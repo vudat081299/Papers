@@ -57,4 +57,5 @@
   .k-table--stack td a { display: inline-block; padding-block: var(--s2); }
   .k-table--stack.k-table--sticky-col th:first-child, .k-table--stack.k-table--sticky-col td:first-child { position: static; box-shadow: none; background: none; }
   .k-table--stack .k-sheet__empty td { text-align: center; }
+  .k-table--stack caption { display: block; width: 100%; }
 }

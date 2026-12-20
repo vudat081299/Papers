@@ -21,7 +21,7 @@
   .k-btn[aria-pressed=true]:not(:disabled):hover { background: var(--ink); color: var(--bg); }
 }
 @media (pointer: coarse) {
-  .k-btn { min-height: var(--h-touch); }
+  .k-btn { min-width: var(--h-touch); min-height: var(--h-touch); }
   .k-icbtn { width: var(--h-touch); height: var(--h-touch); }
 }
 .k-btns { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }

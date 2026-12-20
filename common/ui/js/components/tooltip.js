@@ -71,7 +71,8 @@ Kit.define('tooltip', function (Kit) {
     el.dataset.kTip = '1';
     if (el.hasAttribute('data-term')) el.classList.add('term');
     if (!el.matches('a, button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '0');
-    if (el.classList.contains('term') && !el.hasAttribute('lang')) el.setAttribute('lang', 'en');
+    /* lang="en" chỉ khi chữ hiển thị chính là tên tiếng Anh / khoá / alias trong glossary; chữ tiếng Việt giữ lang của trang. */
+    if (el.classList.contains('term') && !el.hasAttribute('lang') && Kit.glossary && Kit.glossary.get(el.textContent)) el.setAttribute('lang', 'en');
   }
   var missing = [];
   function audit() {
