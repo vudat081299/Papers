@@ -1,5 +1,6 @@
 /* data/collection.js — danh mục các page của repo, trang chủ (index.html) dựng thẻ từ đây ([data-k-collection]).
-   Thêm một page: thêm một mục vào pages. href tính từ gốc repo. title tiếng Anh; desc tiếng Việt, một câu, nói page dạy gì. */
+   Thêm một page: thêm một mục vào pages. href tính từ gốc repo. title tiếng Anh; desc tiếng Việt, một câu, nói page dạy gì.
+   section: mục trên trang chủ (bỏ trống = 'main'); mỗi mục có một div[data-k-collection="<mục>"] trong data/hub.json. */
 window.HUB = {
   root: new URL('../', document.currentScript.src).href,
   pages: [

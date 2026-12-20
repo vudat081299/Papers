@@ -298,7 +298,7 @@ Trong `button.k-quiz__opt` viết chữ và `$…$` thẳng, không cần bọc 
 
 ### Lưới thẻ, chuyển chương — `card-grid.css`, `card-grid.js`, `pager.css`, `pager.js`
 
-- `div[data-k-roadmap]`: lộ trình từ `window.COURSE`. `div[data-k-collection]`: thẻ page từ `window.HUB`.
+- `div[data-k-roadmap]`: lộ trình từ `window.COURSE`. `div[data-k-collection]`: thẻ page từ `window.HUB`; `data-k-collection="<mục>"` chỉ lấy page có `section` bằng mục đó, để trống thì lấy hết.
 - `nav.k-pager[data-k-pager]`: để trống, kit điền Previous / Next (chương đầu: ← Course; chương cuối: Finish → về trang khoá). Viết tay: `a.k-pager__prev`, `a.k-pager__next` > `span` + `b`.
 
 ## Dữ liệu của page
@@ -339,7 +339,7 @@ window.COURSE = {
 
 ### Hub data (`window.HUB`, `data/collection.js`)
 
-`{ root, pages: [{ href, kind, title, desc, tags, feature }] }` — thẻ trang chủ.
+`{ root, pages: [{ href, kind, title, desc, tags, feature, section }] }` — thẻ trang chủ. `section`: mục trên trang chủ (mặc định `main`); mỗi mục là một `div[data-k-collection="<mục>"]` trong `data/hub.json`.
 
 ## Kit.viz
 
