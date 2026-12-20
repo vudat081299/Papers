@@ -1,0 +1,9 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    "Chữ trong dòng: **đậm**, *nghiêng*, `code`, [[Embedding]], [[learning-rate|tốc độ học]], {en|English phrase}, {tip=Giải thích tự do|d_k}, {small|chữ nhỏ}, H{sub|2}O, $\\sqrt{d_k}$, [link](#content), \\*dấu sao thường\\*, giá \\$5.",
+    {"type": "callout", "kind": "tip", "title": "Mẹo", "blocks": ["Một callout dựng từ JSON."]},
+    {"type": "table", "sheet": true, "variants": ["compact"], "num": [1], "head": ["Model", "Params"], "rows": [["base", {"text": "65M", "value": "65"}], {"hl": true, "cells": ["**big**", {"text": "213M", "value": "213"}]}]},
+    {"type": "quiz", "q": "$\\sqrt{64}$ bằng bao nhiêu?", "options": ["4", "8", "16"], "correct": 1, "explain": "$8 \\cdot 8 = 64$."}
+  ]
+}

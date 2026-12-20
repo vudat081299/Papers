@@ -1,0 +1,83 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "title": "Neural Network",
+      "eyebrow": ["Chapter 01", "How networks learn"],
+      "vi": "Mạng nơ-ron — TODO phụ đề",
+      "lead": "TODO: 1–2 câu dẫn. Chạm vào chữ gạch chấm như [[Neuron]] để xem nghĩa.",
+      "meta": {"stars": 5, "readtime": true, "items": ["Paper: TODO"]}
+    },
+    {"type": "tldr", "big": "TODO: một câu nói bản chất.", "items": ["TODO ý 1", "TODO ý 2", "TODO ý 3"]},
+    {
+      "type": "section",
+      "id": "intuition",
+      "level": 1,
+      "title": "TODO: trực giác",
+      "blocks": [
+        "TODO đoạn văn.",
+        {"type": "callout", "title": "Ví von", "kind": "analogy", "blocks": ["TODO."]},
+        {
+          "type": "viz",
+          "id": "viz-main",
+          "title": "TODO tên hình (English)",
+          "attrs": {"data-k-minfont": ""},
+          "goal": "TODO: một câu — người đọc thấy được gì sau khi chơi với hình.",
+          "caption": "TODO: cách dùng hình. **Để ý:** TODO điều cần nhận ra.",
+          "alt": "TODO: bản chữ của hình (các số chính, điều hình cho thấy)."
+        },
+        {"type": "callout", "title": "Lưu ý", "kind": "warn", "blocks": ["TODO hiểu lầm hay gặp."]}
+      ]
+    },
+    {
+      "type": "section",
+      "id": "how-it-works",
+      "level": 2,
+      "title": "TODO: cơ chế",
+      "blocks": [
+        {
+          "type": "formula",
+          "label": "Formula",
+          "tex": "y = \\sigma\\Big(\\sum_i w_i x_i + b\\Big)",
+          "legend": [["$x_i$", "TODO đầu vào"], ["$w_i$", "TODO trọng số"]],
+          "say": "Đọc thành lời: TODO."
+        },
+        {"type": "details", "summary": "TODO: chi tiết sâu", "deep": true, "blocks": ["TODO."]}
+      ]
+    },
+    {
+      "type": "section",
+      "id": "papers",
+      "title": "Paper",
+      "blocks": [
+        {
+          "type": "papers",
+          "items": [
+            {
+              "title": "Learning representations by back-propagating errors",
+              "year": 1986,
+              "href": "https://doi.org/10.1038/323533a0",
+              "authors": "Rumelhart, Hinton, Williams · Nature",
+              "gist": "TODO: đóng góp trong một câu."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "self-check",
+      "title": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "TODO câu hỏi?",
+          "options": ["TODO A", "TODO B (đúng)"],
+          "correct": 1,
+          "explain": "TODO giải thích."
+        }
+      ]
+    }
+  ]
+}

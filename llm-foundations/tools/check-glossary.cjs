@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* tools/check-glossary.cjs — mọi data-term trong llm-foundations/ (mọi .html) phải có trong glossary
+/* tools/check-glossary.cjs — mọi data-term trong llm-foundations/ (mọi .html) và mọi [[Term]] / [[key|chữ]] trong data/*.json phải có trong glossary
    (thuật ngữ chung common/ui/glossary/common-terms.js + thuật ngữ khoá llm-foundations/glossary.js, khớp khoá hoặc alias).
    Chạy: node llm-foundations/tools/check-glossary.cjs   — thoát mã 1 nếu thiếu. Không cần trình duyệt. */
 const fs = require('fs');
@@ -32,7 +32,7 @@ function walk(d, out) {
   for (const f of fs.readdirSync(d, { withFileTypes: true })) {
     const p = path.join(d, f.name);
     if (f.isDirectory()) { if (!['content', 'tools', 'node_modules'].includes(f.name)) walk(p, out); }
-    else if (f.name.endsWith('.html')) out.push(p);
+    else if (f.name.endsWith('.html') || (f.name.endsWith('.json') && path.basename(d) === 'data')) out.push(p);
   }
   return out;
 }
@@ -40,11 +40,14 @@ function walk(d, out) {
 let bad = 0, total = 0;
 for (const file of walk(DIR, [])) {
   const html = fs.readFileSync(file, 'utf8');
-  const re = /data-term="([^"]*)"|<span class="term"(?![^>]*data-term)[^>]*>([^<]*)</g;
+  const json = file.endsWith('.json');
+  // JSON: [[key|chữ]] → key; [[Chữ]] → chữ (kit lấy Kit.slug(chữ) làm khoá). "data-term" trong attrs của khối el cũng được đọc.
+  const re = json ? /(?<!\\)\[\[([^\]|]+)(\|[^\]]*)?\]\]|"data-term": ?"([^"]*)"/g
+    : /data-term="([^"]*)"|<span class="term"(?![^>]*data-term)[^>]*>([^<]*)</g;
   let m;
   while ((m = re.exec(html))) {
     total++;
-    const t = m[1] != null ? m[1] : m[2];
+    const t = json ? (m[3] != null ? m[3] : m[1]) : (m[1] != null ? m[1] : m[2]);
     if (!known.has(slug(t))) {
       bad++;
       const line = html.slice(0, m.index).split('\n').length;

@@ -1,0 +1,475 @@
+/* components/content.js — nội dung của trang nằm ở file JSON riêng; module này tải về và dựng thành markup của kit.
+   Trang: <article class="k-article" data-k-content="../data/06-transformer.json">…</article>
+   Khối dựng ra được chèn vào ĐẦU phần tử mang data-k-content; con có sẵn trong shell (ví dụ nav.k-pager) đứng sau.
+   Bộ nạp (core/loader.js) gọi module này TRƯỚC khi quét trang, nên mọi module khác (glossary, math, toc, tabs, viz…) và
+   hàng đợi KIT_READY chạy trên nội dung đã dựng. Xong phát sự kiện k:content-ready {mount, data}.
+   An toàn: không innerHTML; chữ đi qua textContent; chỉ thẻ / thuộc tính trong danh sách trắng; href lạ (javascript:…) bị bỏ.
+   Cần HTTP (fetch): file:// không chạy — trang hiện hướng dẫn mở qua python3 -m http.server.
+   Định dạng JSON (mọi loại khối, cú pháp chữ trong dòng): common/ui/CONTENT-SCHEMA.md.
+   Xuất: Kit.content.render(data, mount) → Promise, Kit.content.inline(str) → DocumentFragment, Kit.content.blocks(list) → DocumentFragment. */
+Kit.define('content', function (Kit) {
+  'use strict';
+
+  /* ---------- chữ trong dòng ---------- */
+  var SPECIAL = '\\*`[]{}|$';
+  var SPANS = { en: ['span', { lang: 'en' }], small: ['small'], sub: ['sub'], sup: ['sup'], kbd: ['kbd'], mark: ['mark'], s: ['s'], q: ['q'], u: ['u'] };
+
+  function el(tag, attrs) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { if (attrs[k] != null && attrs[k] !== false) e.setAttribute(k, attrs[k] === true ? '' : attrs[k]); });
+    return e;
+  }
+  function safeHref(h) {
+    h = String(h).trim();
+    if (/^[a-z][a-z0-9+.-]*:/i.test(h) && !/^(https?|mailto):/i.test(h)) return null;
+    return h;
+  }
+  /** Tìm cuối một đoạn $…$ / $$…$$ bắt đầu ở i; trả chỉ số ngay sau dấu đóng, hoặc -1. */
+  function mathEnd(s, i) {
+    if (s[i + 1] === '$') { var j = s.indexOf('$$', i + 2); return j < 0 ? -1 : j + 2; }
+    for (var k = i + 1; k < s.length; k++) {
+      if (s[k] === '\\') { k++; continue; }
+      if (s[k] === '$') return k === i + 1 ? -1 : k + 1;
+    }
+    return -1;
+  }
+  /** Đọc s từ i tới khi gặp chuỗi stop (không tính), dựng node vào frag. Trả chỉ số sau stop, hoặc -1 nếu hết chuỗi mà chưa gặp stop. */
+  function parse(s, i, stop, frag) {
+    var buf = '';
+    function flush() { if (buf) { frag.appendChild(document.createTextNode(buf)); buf = ''; } }
+    while (i < s.length) {
+      if (stop && s.startsWith(stop, i)) { flush(); return i + stop.length; }
+      var c = s[i], j, sub;
+      if (c === '\\' && i + 1 < s.length) {
+        var nx = s[i + 1];
+        if (nx === '$') { flush(); frag.appendChild(el('span', { class: 'k-nomath' })).textContent = '$'; i += 2; continue; }   // \$ → dấu $ thường
+        if (SPECIAL.indexOf(nx) >= 0) { buf += nx; i += 2; continue; }
+        buf += c; i++; continue;
+      }
+      if (c === '$') {
+        j = mathEnd(s, i);
+        if (j > 0) { buf += s.slice(i, j); i = j; continue; }            // TeX giữ nguyên chữ, math.js vẽ sau
+        buf += c; i++; continue;
+      }
+      if (c === '\n') { flush(); frag.appendChild(el('br')); i++; continue; }
+      if (c === '`') {
+        j = s.indexOf('`', i + 1);
+        if (j > i) { flush(); var code = el('code'); code.textContent = s.slice(i + 1, j); frag.appendChild(code); i = j + 1; continue; }
+      }
+      if (c === '*') {
+        var strong = s[i + 1] === '*', mark = strong ? '**' : '*';
+        sub = el(strong ? 'b' : 'em');
+        j = parse(s, i + mark.length, mark, sub);
+        if (j > 0 && sub.childNodes.length) { flush(); frag.appendChild(sub); i = j; continue; }
+        buf += mark; i += mark.length; continue;
+      }
+      if (c === '[' && s[i + 1] === '[') {
+        j = s.indexOf(']]', i + 2);
+        if (j > 0) {
+          var raw = s.slice(i + 2, j), bar = raw.indexOf('|');
+          var key = bar >= 0 ? raw.slice(0, bar) : null, txt = bar >= 0 ? raw.slice(bar + 1) : raw;
+          sub = el('span', { class: 'term', 'data-term': key != null ? key : Kit.slug(txt) });
+          parse(txt, 0, null, sub);
+          flush(); frag.appendChild(sub); i = j + 2; continue;
+        }
+      }
+      if (c === '[') {
+        sub = el('a');
+        j = parse(s, i + 1, ']', sub);
+        if (j > 0 && s[j] === '(') {
+          var k = j + 1, href = '';
+          while (k < s.length && s[k] !== ')') { if (s[k] === '\\' && s[k + 1] === ')') k++; href += s[k]; k++; }
+          if (k < s.length) {
+            var safe = safeHref(href);
+            if (safe != null) {
+              sub.setAttribute('href', safe);
+              if (/^https?:/i.test(safe)) { sub.setAttribute('target', '_blank'); sub.setAttribute('rel', 'noopener'); }
+            }
+            flush(); frag.appendChild(sub); i = k + 1; continue;
+          }
+        }
+        buf += c; i++; continue;
+      }
+      if (c === '{') {
+        var m = /^\{(tip=((?:\\.|[^|\\])*)|\.[a-z][\w-]*(?:\.[a-z][\w-]*)*|[a-z]+)\|/i.exec(s.slice(i, i + 400));
+        if (m && (m[2] != null || m[1][0] === '.' || SPANS[m[1]])) {
+          if (m[2] != null) sub = el('abbr', { 'data-tip': m[2].replace(/\\(.)/g, '$1') });
+          else if (m[1][0] === '.') sub = el('span', { class: m[1].slice(1).split('.').join(' ') });
+          else sub = el(SPANS[m[1]][0], SPANS[m[1]][1]);
+          j = parse(s, i + m[0].length, '}', sub);
+          if (j > 0) { flush(); frag.appendChild(sub); i = j; continue; }
+        }
+        buf += c; i++; continue;
+      }
+      buf += c; i++;
+    }
+    flush();
+    return stop ? -1 : i;
+  }
+  /** Chuỗi mini-markup → DocumentFragment. */
+  function inline(s) {
+    var frag = document.createDocumentFragment();
+    if (s == null) return frag;
+    parse(String(s), 0, null, frag);
+    return frag;
+  }
+  function fill(node, text) { node.appendChild(inline(text)); return node; }
+
+  /* ---------- thẻ, thuộc tính được phép (khối "el") ---------- */
+  var TAGS = ('div span p section article aside header footer nav figure figcaption h1 h2 h3 h4 h5 h6 ul ol li dl dt dd ' +
+    'table thead tbody tfoot tr td th caption colgroup col details summary dialog pre code b strong i em small sub sup kbd ' +
+    'mark s u q abbr br hr a blockquote cite time button img').split(' ');
+  var ATTRS = ('id class lang title role dir hidden open colspan rowspan scope type href target rel datetime alt src width height ' +
+    'start reversed tabindex').split(' ');
+  function setAttrs(e, attrs) {
+    if (!attrs) return e;
+    Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      v = v === true ? '' : String(v);
+      var ok = ATTRS.indexOf(k) >= 0 || /^(data|aria)-[a-z0-9_.-]+$/.test(k) || k === 'style';
+      if (!ok) { console.warn('Kit.content: attribute dropped', k); return; }
+      if (k === 'style' && !/^\s*(--[\w-]+\s*:\s*[^;{}<>"]+;?\s*)+$/.test(v)) { console.warn('Kit.content: style must only set --custom-properties', v); return; }
+      if ((k === 'href' || k === 'src') && (v = safeHref(v)) == null) { console.warn('Kit.content: unsafe URL dropped'); return; }
+      if (k === 'type' && e.tagName !== 'BUTTON') return;
+      e.setAttribute(k, v);
+    });
+    return e;
+  }
+  function cls() { return Array.prototype.filter.call(arguments, Boolean).join(' ') || null; }
+  /** Thuộc tính chung mọi khối: id, class (thêm), attrs. */
+  function common(e, b) {
+    if (b.id) e.id = b.id;
+    if (b.class) b.class.split(/\s+/).forEach(function (c) { if (c) e.classList.add(c); });
+    setAttrs(e, b.attrs);
+    return e;
+  }
+
+  /* ---------- khối ---------- */
+  var LEVEL = { 1: 'Basics', 2: 'Deeper', 3: 'Expert' };
+  function blocks(list, parent) {
+    parent = parent || document.createDocumentFragment();
+    (list || []).forEach(function (b) { var n = block(b); if (n) parent.appendChild(n); });
+    return parent;
+  }
+  /** Thân của một khối: mảng khối, hoặc chuỗi (= một đoạn <p>). */
+  function body(v, parent) {
+    if (v == null) return parent;
+    return blocks(typeof v === 'string' ? [v] : v, parent);
+  }
+  function heading(tag, b) {
+    var h = common(el(tag), b);
+    if (b.toc) h.setAttribute('data-toc', b.toc);
+    if (b.tocSkip) h.setAttribute('data-k-toc-skip', '');
+    if (b.lang) h.setAttribute('lang', b.lang);
+    return fill(h, b.text);
+  }
+  function list(tag, b) {
+    var l = common(el(tag), b);
+    (b.items || []).forEach(function (it) {
+      var li = el('li');
+      if (typeof it === 'string') fill(li, it);
+      else { common(li, it); if (it.on) li.classList.add('is-on'); if (it.text != null) fill(li, it.text); body(it.blocks, li); }
+      l.appendChild(li);
+    });
+    return l;
+  }
+  function cell(tag, c, isNum) {
+    var o = (c && typeof c === 'object') ? c : { text: c };
+    var td = common(el(o.th ? 'th' : tag), o);
+    if (o.num != null ? o.num : isNum) td.classList.add('num');
+    if (o.value != null) td.setAttribute('data-value', o.value);
+    if (o.sort) td.setAttribute('data-sort', o.sort);
+    if (o.colspan) td.setAttribute('colspan', o.colspan);
+    if (o.rowspan) td.setAttribute('rowspan', o.rowspan);
+    if (o.label) td.setAttribute('data-label', o.label);
+    if (o.blocks) body(o.blocks, td); else fill(td, o.text == null ? '' : String(o.text));
+    return td;
+  }
+  function table(b) {
+    var t = common(el('table', { class: cls('k-table', (b.variants || []).map(function (v) { return 'k-table--' + v; }).join(' ')) }), b);
+    if (b.sort) t.setAttribute('data-k-sort', '');
+    if (b.filter) t.setAttribute('data-k-filter', b.filter === true ? '' : b.filter);
+    var num = b.num || [];
+    var heads = b.head ? (Array.isArray(b.head[0]) ? b.head : [b.head]) : [];
+    if (heads.length) {
+      var th = el('thead');
+      heads.forEach(function (r) { var tr = el('tr'); r.forEach(function (c, i) { tr.appendChild(cell('th', c, num.indexOf(i) >= 0)); }); th.appendChild(tr); });
+      t.appendChild(th);
+    }
+    var tb = el('tbody');
+    (b.rows || []).forEach(function (r) {
+      var o = Array.isArray(r) ? { cells: r } : r, tr = common(el('tr'), o);
+      if (o.hl) tr.classList.add('is-hl');
+      o.cells.forEach(function (c, i) { tr.appendChild(cell('td', c, num.indexOf(i) >= 0)); });
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    if (b.caption != null) t.appendChild(fill(el('caption'), b.caption));
+    if (!b.sheet) return t;
+    var sheet = el('div', { class: cls('k-sheet', b.sheet === 'flow' ? 'k-sheet--flow' : null) });
+    if (b.sheetStyle) setAttrs(sheet, { style: b.sheetStyle });
+    var sc = el('div', { class: 'k-sheet__scroll' });
+    sc.appendChild(t); sheet.appendChild(sc);
+    return sheet;
+  }
+  function details(b) {
+    var d = common(el('details', { class: cls('k-details', b.deep ? 'k-details--deep' : null) }), b);
+    if (b.open) d.setAttribute('open', '');
+    d.appendChild(fill(el('summary'), b.summary));
+    d.appendChild(body(b.blocks, el('div', { class: 'k-details__body' })));
+    return d;
+  }
+  function viz(b) {
+    var f = common(el('figure', { class: 'k-viz' }), b);
+    var head = el('header', { class: 'k-viz__head' });
+    var h3 = el('h3', { class: 'k-viz__title', 'data-k-toc-skip': '' });
+    h3.appendChild(fill(el('span', { class: 'k-label' }), b.label || 'Interactive'));
+    fill(h3, b.title);
+    head.appendChild(h3);
+    head.appendChild(el('template', { 'data-k-slot': 'head' }));
+    f.appendChild(head);
+    if (b.goal != null) {
+      var g = el('p', { class: 'k-viz__goal' });
+      g.appendChild(fill(el('b'), 'Goal.'));
+      g.appendChild(document.createTextNode(' '));
+      f.appendChild(fill(g, b.goal));
+    }
+    var layout = b.layout || (b.body ? ['body', 'stage', 'ui'] : ['stage', 'ui']);
+    layout.forEach(function (part) {
+      if (part === 'stage') f.appendChild(el('div', { class: cls('k-viz__stage', b.stageClass), 'data-stage': '' }));
+      else if (part === 'body') f.appendChild(body(b.body, el('div', { class: 'k-viz__body' })));
+      else f.appendChild(el('template', { 'data-k-slot': part }));
+    });
+    var cap = el('figcaption', { class: 'k-viz__caption' });
+    body(b.caption, cap);
+    if (b.alt != null) cap.appendChild(details({ summary: 'Text version', blocks: typeof b.alt === 'string' ? [b.alt] : b.alt }));
+    f.appendChild(cap);
+    return f;
+  }
+
+  var R = {
+    p: function (b) { return fill(common(el('p'), b), b.text); },
+    inline: function (b) { return inline(b.text); },
+    h2: function (b) { return heading('h2', b); },
+    h3: function (b) { return heading('h3', b); },
+    h4: function (b) { return heading('h4', b); },
+    ul: function (b) { return list('ul', b); },
+    ol: function (b) { return list('ol', b); },
+    section: function (b) {
+      var s = common(el('section', { class: 'k-section' }), b);
+      var head = el('div', { class: 'k-section__head' });
+      if (b.level) head.appendChild(fill(el('span', { class: 'k-level k-level--' + b.level }), b.levelLabel || LEVEL[b.level]));
+      head.appendChild(heading('h2', { text: b.title, toc: b.toc, id: b.titleId }));
+      s.appendChild(head);
+      return body(b.blocks, s);
+    },
+    hero: function (b) {
+      var h = common(el('header', { class: 'k-hero' }), b);
+      if (b.eyebrow) {
+        var e = el('p', { class: 'k-eyebrow' });
+        (Array.isArray(b.eyebrow) ? b.eyebrow : [b.eyebrow]).forEach(function (x, i) {
+          if (i) e.appendChild(el('span', { class: 'k-meta__sep', 'aria-hidden': 'true' }));
+          e.appendChild(fill(el('span'), x));
+        });
+        h.appendChild(e);
+      }
+      h.appendChild(fill(el('h1', { lang: b.titleLang === undefined ? 'en' : b.titleLang }), b.title));
+      if (b.vi != null) h.appendChild(fill(el('p', { class: 'k-hero__vi' }), b.vi));
+      if (b.lead != null) h.appendChild(fill(el('p', { class: 'k-hero__lead' }), b.lead));
+      if (b.meta) {
+        var m = el('div', { class: 'k-meta' }), parts = [];
+        if (b.meta.stars != null) parts.push(el('span', { class: 'k-stars', 'data-stars': b.meta.stars, 'data-label': b.meta.starsLabel }));
+        if (b.meta.readtime) parts.push(el('span', { 'data-k-readtime': '' }));
+        (b.meta.items || []).forEach(function (x) { parts.push(fill(el('span'), x)); });
+        parts.forEach(function (x, i) { if (i) m.appendChild(document.createTextNode(' ')); m.appendChild(x); });
+        h.appendChild(m);
+      }
+      if (b.actions) h.appendChild(body(b.actions, el('div', { class: 'k-hero__actions' })));
+      return h;
+    },
+    tldr: function (b) {
+      var a = common(el('aside', { class: 'k-tldr', 'aria-label': b.ariaLabel || b.label || 'TL;DR' }), b);
+      a.appendChild(fill(el('span', { class: 'k-tldr__label' }), b.label || 'TL;DR'));
+      if (b.big != null) a.appendChild(fill(el('p', { class: 'k-tldr__big' }), b.big));
+      if (b.items) a.appendChild(list('ul', { items: b.items }));
+      return body(b.blocks, a);
+    },
+    callout: function (b) {
+      var c = common(el('div', { class: cls('k-callout', b.kind ? 'k-callout--' + b.kind : null) }), b);
+      if (b.title != null) c.appendChild(fill(el('p', { class: 'k-callout__title' }), b.title));
+      return body(b.blocks, c);
+    },
+    compare: function (b) {
+      var c = common(el('div', { class: 'k-compare' }), b);
+      (b.items || []).forEach(function (it) {
+        c.appendChild(body(it.blocks, common(el('div', { class: it.kind ? 'k-compare__' + it.kind : null }), it)));
+      });
+      return c;
+    },
+    flow: function (b) {
+      var o = common(el('ol', { class: cls('k-flow', b.arrows ? 'k-flow--arrows' : null) }), b);
+      (b.items || []).forEach(function (it) {
+        var li = common(el('li', { class: it.on ? 'is-on' : null }), it);
+        if (it.title != null) li.appendChild(fill(el('b'), it.title));
+        if (it.text != null) fill(li, it.text);
+        o.appendChild(body(it.blocks, li));
+      });
+      return o;
+    },
+    defs: function (b) {
+      var d = common(el('dl', { class: b.plain ? null : 'k-defs' }), b);
+      (b.items || []).forEach(function (p) { d.appendChild(fill(el('dt'), p[0])); d.appendChild(fill(el('dd'), p[1])); });
+      return d;
+    },
+    math: function (b) {
+      var p = common(el('p'), b);
+      p.appendChild(document.createTextNode('$$' + b.tex + '$$'));
+      return p;
+    },
+    formula: function (b) {
+      var f = common(el('div', { class: 'k-formula' }), b);
+      if (b.label != null) f.appendChild(fill(el('p', { class: 'k-label k-formula__label' }), b.label));
+      var t = el('div', { class: 'k-formula__tex' });
+      t.appendChild(document.createTextNode('$$' + b.tex + '$$'));
+      f.appendChild(t);
+      if (b.legend) f.appendChild(R.defs({ plain: true, class: 'k-formula__legend', items: b.legend }));
+      if (b.say != null) f.appendChild(fill(el('p', { class: 'k-formula__say' }), b.say));
+      return f;
+    },
+    table: table,
+    tabs: function (b) {
+      var t = common(el('div', { class: 'k-tabs' }), b);
+      if (b.default != null) t.setAttribute('data-k-tab-default', b.default);
+      var l = el('div', { class: 'k-tabs__list' });
+      (b.tabs || []).forEach(function (x) { l.appendChild(fill(el('button', { class: 'k-tabs__tab' }), x.label)); });
+      t.appendChild(l);
+      (b.tabs || []).forEach(function (x) { t.appendChild(body(x.blocks, el('div', { class: 'k-tabs__panel' }))); });
+      return t;
+    },
+    stepper: function (b) {
+      var s = common(el('div', { class: 'k-stepper', 'aria-label': b.label }), b);
+      var o = el('ol', { class: 'k-stepper__steps' });
+      (b.steps || []).forEach(function (x) {
+        var li = el('li', { class: 'k-stepper__step' });
+        li.appendChild(fill(el('h4'), x.title));
+        o.appendChild(body(x.blocks != null ? x.blocks : x.text, li));
+      });
+      s.appendChild(o);
+      return s;
+    },
+    details: details,
+    code: function (b) {
+      var pre = common(el('pre'), b), c = el('code', { class: b.lang ? 'language-' + b.lang : null });
+      c.textContent = b.text;
+      pre.appendChild(c);
+      return pre;
+    },
+    papers: function (b) {
+      var w = common(el('div', { class: 'k-papers' }), b);
+      (b.items || []).forEach(function (p) {
+        var a = common(el('article', { class: 'k-paper' }), p);
+        var y = fill(el('div', { class: 'k-paper__year' }), String(p.year));
+        if (p.venue != null) y.appendChild(fill(el('small'), p.venue));
+        a.appendChild(y);
+        var d = el('div');
+        var link = el('a', { href: safeHref(p.href), target: '_blank', rel: 'noopener', lang: p.lang === undefined ? 'en' : p.lang });
+        d.appendChild(el('h3', { class: 'k-paper__title' })).appendChild(fill(link, p.title));
+        if (p.authors != null) d.appendChild(fill(el('p', { class: 'k-paper__authors', lang: p.authorsLang === undefined ? 'en' : p.authorsLang }), p.authors));
+        if (p.gist != null) d.appendChild(fill(el('p', { class: 'k-paper__gist' }), p.gist));
+        if (p.chips || p.notes) {
+          var tags = el('div', { class: 'k-paper__tags' });
+          (p.chips || []).forEach(function (c) {
+            var o = typeof c === 'string' ? { text: c } : c;
+            tags.appendChild(fill(el('span', { class: cls('k-chip', o.variant ? o.variant.split(' ').map(function (v) { return 'k-chip--' + v; }).join(' ') : null) }), o.text));
+          });
+          if (p.notes) tags.appendChild(fill(el('button', { class: 'k-btn k-btn--sm', type: 'button', 'data-k-open': p.notes }), p.notesLabel || 'Paper notes'));
+          d.appendChild(tags);
+        }
+        a.appendChild(d);
+        w.appendChild(a);
+      });
+      return w;
+    },
+    modal: function (b) {
+      var d = common(el('dialog', { class: cls('k-modal', b.center ? 'k-modal--center' : null) }), b);
+      var p = el('div', { class: 'k-modal__panel' });
+      var h = el('div', { class: 'k-modal__head' });
+      h.appendChild(fill(el('h2', { class: 'k-modal__title' }), b.title));
+      p.appendChild(h);
+      p.appendChild(body(b.blocks, el('div', { class: 'k-modal__body' })));
+      d.appendChild(p);
+      return d;
+    },
+    quiz: function (b) {
+      var q = common(el('div', { class: 'k-quiz' }), b);
+      q.appendChild(fill(el('p', { class: 'k-quiz__q' }), b.q));
+      var ul = el('ul', { class: 'k-quiz__opts' });
+      var ok = [].concat(b.correct);
+      (b.options || []).forEach(function (o, i) {
+        var btn = el('button', { class: 'k-quiz__opt', 'data-correct': ok.indexOf(i) >= 0 ? '' : null });
+        ul.appendChild(el('li')).appendChild(fill(btn, o));
+      });
+      q.appendChild(ul);
+      if (b.explain != null) q.appendChild(body(b.explain, el('div', { class: 'k-quiz__explain' })));
+      return q;
+    },
+    viz: viz,
+    el: function (b) {
+      var tag = String(b.tag || 'div').toLowerCase();
+      if (TAGS.indexOf(tag) < 0) { console.warn('Kit.content: tag not allowed', tag); return null; }
+      var e = setAttrs(el(tag), b.attrs);
+      if (b.class) e.className = b.class;
+      if (b.id) e.id = b.id;
+      if (b.text != null) fill(e, b.text);
+      if (b.raw != null) e.appendChild(document.createTextNode(b.raw));
+      return blocks(b.blocks, e);
+    }
+  };
+  function block(b) {
+    if (b == null) return null;
+    if (typeof b === 'string') return fill(el('p'), b);
+    var f = R[b.type];
+    if (!f) { console.warn('Kit.content: unknown block type', b.type); return null; }
+    return f(b);
+  }
+
+  /* ---------- tải + dựng ---------- */
+  function message(mount, text) {
+    var box = el('div', { class: 'k-callout k-callout--danger', role: 'alert' });
+    box.appendChild(fill(el('p', { class: 'k-callout__title' }), 'Content not loaded'));
+    box.appendChild(fill(el('p'), text));
+    mount.insertBefore(box, mount.firstChild);
+  }
+  function render(data, mount) {
+    var frag = blocks(Array.isArray(data) ? data : data.blocks);
+    mount.insertBefore(frag, mount.firstChild);
+    mount.removeAttribute('aria-busy');
+    Kit.emit('content-ready', { mount: mount, data: data });
+    if (location.hash && Kit.anchor) Kit.anchor.start(4000);
+    return Promise.resolve(mount);
+  }
+  function load(mount) {
+    var src = mount.getAttribute('data-k-content');
+    mount.setAttribute('aria-busy', 'true');
+    if (location.protocol === 'file:') {
+      message(mount, 'This page loads its text from {en|' + src.replace(/[\\*`[\]{}|$]/g, '\\$&') + '}, which browsers block on file://. ' +
+        'Serve the repo over HTTP: run `python3 -m http.server` at the repo root, then open `http://localhost:8000/`.');
+      mount.removeAttribute('aria-busy');
+      return Promise.resolve();
+    }
+    return fetch(src, { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + src); return r.json(); })
+      .then(function (data) { return render(data, mount); })
+      .catch(function (e) {
+        console.error('Kit.content:', e);
+        message(mount, 'Could not load `' + src.replace(/`/g, '') + '`. Reload the page; if it persists, check the file exists and is valid JSON.');
+        mount.removeAttribute('aria-busy');
+      });
+  }
+  var api = { inline: inline, blocks: blocks, block: block, render: render, load: load, renderers: R };
+  api.init = function (doc) {
+    return Promise.all(Array.prototype.map.call((doc || document).querySelectorAll('[data-k-content]'), load));
+  };
+  return api;
+});

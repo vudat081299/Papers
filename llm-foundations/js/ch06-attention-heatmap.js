@@ -6,6 +6,10 @@
   var fig = document.getElementById('viz-attention-heatmap');
   if (!fig) return;
   var V = Kit.viz;
+  V.ui(fig, {      // điều khiển (nhãn là của code); lời giải thích của hình ở data/06-transformer.json
+    head: V.ui.btns([{ label: 'Show numbers', act: 'nums', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
+    ui: V.ui.readouts([['row', 'Row'], ['top', 'Top 3']])
+  });
   var TOK = ['Con', 'mèo', 'ngồi', 'trên', 'thảm', 'vì', 'nó', 'mệt'], n = TOK.length;
   var OVR = [[1, 0, 1.5], [2, 1, 2.0], [3, 2, 1.5], [4, 3, 2.0], [5, 2, 1.0], [6, 1, 3.0], [6, 4, 1.5], [7, 6, 2.5], [7, 1, 1.5]];
   var S = V.range(n).map(function (i) { return V.range(n).map(function (j) { return j === i ? 1 : 0; }); });

@@ -431,6 +431,12 @@
           <div class="g-live"><div data-k-roadmap></div></div>
         </section>
 
+        <section class="k-section g-demo" id="content" data-files="js/components/content.js · CONTENT-SCHEMA.md · demo/content-demo.json">
+          <div class="k-section__head"><h2>Content from JSON</h2></div>
+          <p>Nội dung trang nằm ở file JSON, trang chỉ là khung: <code>&lt;article class="k-article" data-k-content="../data/NN-slug.json"&gt;</code>. Kit tải và dựng các khối trước khi chạy mọi component khác. Cần HTTP (không chạy ở <code>file://</code>). Định dạng: <code>common/ui/CONTENT-SCHEMA.md</code>. Khối dưới dựng từ <code>common/ui/demo/content-demo.json</code>:</p>
+          <div class="g-live"><div data-k-content="common/ui/demo/content-demo.json"></div></div>
+        </section>
+
         <section class="k-section g-demo" id="pager" data-files="css/components/pager.css · pager.js">
           <div class="k-section__head"><h2>Pager</h2></div>
           <p>Trên trang chương, để trống <code>&lt;nav class="k-pager" data-k-pager&gt;&lt;/nav&gt;</code>: kit điền theo thứ tự <code>course.js</code>. Viết tay thì như mẫu:</p>

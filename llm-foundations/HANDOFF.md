@@ -7,7 +7,11 @@
 ## CHƯA LÀM
 
 - Rà blind-box cả 10 chương: giao diện, nội dung, UX, logic từng hình tương tác (đã dựng xong và đối chiếu bài báo).
-- Sau rà: tách nội dung (chữ, bảng, quiz, thẻ bài báo, caption) khỏi HTML của trang khoá và từng chương.
+- Tách nội dung ra `data/*.json` cho chương 01–05, 07–10, `index.html`, `glossary.html` (chương 06 đã xong; cách làm: `CLAUDE.md`,
+  mục "Chapter page recipe" → "Tách chương HTML cũ ra JSON"). Chạy thử bộ chuyển đổi trên mọi trang này: chữ khớp 100% với bản cũ;
+  khối `el` còn lại (đúng nhưng dài, xem có nên gọn không): 05 (`div.k-tokens`), 08 (một bảng `table[data-k]`), 10 (link nút
+  "Back to Roadmap"), `index.html` (nhiều `el`: lưới bài báo), `glossary.html`. Hình có `div.k-viz__dock` (01) hoặc
+  `k-viz__body` chứa điều khiển (02, 05, 07, 08, 09): bộ chuyển đổi đưa chúng vào JS (`Kit.viz.ui`), kiểm lại dock trên điện thoại.
 - `tools/`: script tính lại các con số của từng chương (đối chiếu `content/sources.md`).
 
 ## NỢ

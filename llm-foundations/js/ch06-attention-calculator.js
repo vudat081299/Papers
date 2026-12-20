@@ -6,6 +6,12 @@
   var fig = document.getElementById('viz-attention-calculator');
   if (!fig) return;
   var V = Kit.viz;
+  V.ui(fig, {      // điều khiển (nhãn là của code); lời giải thích của hình ở data/06-transformer.json
+    head: V.ui.btns([{ label: 'Causal mask', act: 'mask', pressed: false }, { label: 'Divide by √dₖ', act: 'scale', pressed: true },
+      { label: 'Reset', act: 'reset', ghost: true }]),
+    ui: [V.ui.controls([V.ui.range({ label: 'Multiply Q by c', output: '×1.00', min: 0.25, max: 8, step: 0.25, value: 1, attrs: { 'data-qscale': '' } })]),
+      V.ui.readouts([['row', 'Selected row'], ['sum', 'Row sum'], ['max', 'Largest weight'], ['out', 'Output'], ['calc', 'Cell']])]
+  });
   var TOK = ['con', 'mèo', 'ngủ'], DK = 2;
   var Q0 = [[1, 0], [0, 1], [1, 1]], K0 = [[1, 0], [0, 2], [1, 1]], V0 = [[1, 0], [0, 1], [0.5, 0.5]];
   var st = { Q: Q0, K: K0, V: V0, mask: false, scale: true, c: 1, row: 1, cell: null };

@@ -42,7 +42,8 @@
   };
 
   V.dock = function (fig) {
-    if (!fig || fig.__kDock || fig.getAttribute('data-k-dock') === 'off') return;
+    if (!fig || fig.getAttribute('data-k-dock') === 'off') return;
+    if (fig.__kDock) return fig.__kDock.watch();          // gọi lại (ví dụ V.ui vừa thêm .k-controls): theo dõi khối mới, tính lại
     var mq = matchMedia(NARROW);
     function evaluate() {
       var ctr = Kit.$$(':scope > .k-controls', fig).filter(function (n) { return n.offsetHeight > 0; });
@@ -59,11 +60,17 @@
     }
     var raf = 0;
     function later() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; evaluate(); }); }
-    fig.__kDock = { update: evaluate };
-    Kit.$$(':scope > .k-controls, :scope > .k-readouts', fig).forEach(function (n) { new ResizeObserver(later).observe(n); });
+    var seen = [];
+    function watch() {
+      Kit.$$(':scope > .k-controls, :scope > .k-readouts', fig).forEach(function (n) {
+        if (seen.indexOf(n) < 0) { seen.push(n); new ResizeObserver(later).observe(n); }
+      });
+      evaluate();
+    }
+    fig.__kDock = { update: evaluate, watch: watch };
+    watch();
     if (mq.addEventListener) mq.addEventListener('change', later);
     addEventListener('resize', later);
-    evaluate();
   };
 
   var svg0 = V.svg;
@@ -96,6 +103,7 @@
       }
     });
   }
+  V.a11y = a11y;
   V.init = function () {
     Kit.$$('.k-viz').forEach(function (f) { a11y(f); V.dock(f); });
     scan(document);

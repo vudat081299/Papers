@@ -6,6 +6,11 @@
   var fig = document.getElementById('viz-transformer-flow');
   if (!fig) return;
   var V = Kit.viz, h = Kit.h;
+  V.ui(fig, {      // điều khiển (nhãn là của code); lời giải thích và 9 bước của stepper ở data/06-transformer.json
+    head: V.ui.btns([{ label: 'Pre-LN', pressed: true, attrs: { 'data-ln': 'pre' } }, { label: 'Post-LN', pressed: false, attrs: { 'data-ln': 'post' } },
+      { label: 'Encoder–decoder', act: 'encdec', pressed: false }]),
+    ui: V.ui.readouts([['step', 'Step'], ['shape', 'Tensor shape'], ['ln', 'Sublayer']])
+  });
   var q = function (s) { return fig.querySelector(s); };
   var stage = q('[data-stage]');
   var st = { pre: true, encdec: false, step: 1 };

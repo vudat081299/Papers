@@ -9,21 +9,36 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 |---|---|---|
 | `index.html` + `data/collection.js` | trang chủ | thẻ các page; thêm page thì thêm mục vào `collection.js` |
 | `llm-foundations/` | page nhiều file | khoá LLM Foundations; luật riêng ở `llm-foundations/CLAUDE.md` |
-| `pages/` | bộ sưu tập | page một file HTML, không cần tài liệu riêng |
-| `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md` |
+| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng |
+| `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
 | `common/vendor/` | thư viện | KaTeX chép vào repo, không sửa tay |
 | `kit.html` | trang mẫu | mỗi component một mục, bản chạy + HTML để chép |
-| `templates/` | khuôn | `chapter.html` |
-| `tools/` | công cụ | `smoke.cjs` đo trang trong trình duyệt |
+| `templates/` | khuôn | `chapter.html` (khung) + `chapter.json` (nội dung) |
+| `tools/` | công cụ | `smoke.cjs` đo trang; `snapshot-text.cjs` + `compare-snapshots.cjs` so chữ trước / sau; `html-to-content.cjs` tách nội dung trang cũ ra JSON |
 
 Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 ## Page mới
 
-- Một file HTML: `pages/<tên-tiếng-anh>.html`. Không cần `README` / `CLAUDE` / `HANDOFF`.
+- Một file HTML: `pages/<tên-tiếng-anh>.html` + nội dung ở `pages/data/<tên-tiếng-anh>.json`. Không cần `README` / `CLAUDE` / `HANDOFF`.
 - Nhiều file (chương, data, tools, content): thư mục riêng ở gốc, bắt buộc có `README.md`, `CLAUDE.md`, `HANDOFF.md`.
 - Mọi page có một mục trong `data/collection.js`.
 - Tên file, thư mục: tiếng Anh, chữ thường, nối bằng `-`.
+
+## Nội dung tách khỏi code
+
+- Chữ của mọi page (đoạn văn, tiêu đề, bảng, quiz, callout, thẻ bài báo, lời giải thích của hình) nằm ở file JSON trong thư mục
+  `data/` của page đó: `<page>/data/<tên>.json`; page một file: `pages/data/<tên>.json`. Định dạng: `common/ui/CONTENT-SCHEMA.md`.
+- HTML chỉ là khung: `<head>` (title, description), thanh trên, mount `data-k-content="…json"`, mục lục, pager, chân trang, `<script>`.
+  Không viết chữ nội dung trong HTML.
+- JS chỉ là hành vi: vẽ hình, tính số, nhãn của nút / thanh trượt / readout (dựng bằng `Kit.viz.ui`). Lời giải thích không nằm trong JS.
+- Sửa chữ: chỉ mở file JSON. Sửa giao diện, hành vi: chỉ mở HTML / CSS / JS, không cần đọc JSON.
+- Kit dựng nội dung (`common/ui/js/components/content.js`) trước mọi component khác; viz JS chạy trong `KIT_READY` nên luôn thấy chỗ gắn hình.
+- Trang nội dung cần HTTP (`python3 -m http.server` hoặc GitHub Pages); `file://` không tải được JSON.
+- Chữ trong JSON không có HTML: dùng cú pháp trong dòng của `CONTENT-SCHEMA.md` (`**đậm**`, `[[Term]]`, `$TeX$`, `[chữ](url)`…).
+  Khối không khớp component nào thì dùng khối `el`; mẫu lặp lại thì thêm loại khối vào kit.
+- Đổi cấu trúc mà không đổi chữ (tách nội dung, đổi khối, sửa renderer): chụp `node tools/snapshot-text.cjs <dir> <trang>` trước và sau,
+  `node tools/compare-snapshots.cjs <trước> <sau>` phải sạch (chỉ khác khoảng trắng; thời gian đọc là ghi chú).
 
 ## Bộ tài liệu của một thư mục
 
@@ -42,7 +57,7 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 - Chữ điều hướng bằng tiếng Anh: `<title>`, thanh trên, mục lục, nút, nhãn, tiêu đề popup, tiêu đề cột bảng tra.
 - Thân trang tiếng Việt.
-- Tên khái niệm giữ nguyên tiếng Anh (Embedding, Self-Attention, Learning Rate…), bọc `<span class="term" data-term="…">` để có
+- Tên khái niệm giữ nguyên tiếng Anh (Embedding, Self-Attention, Learning Rate…), bọc `[[Term]]` trong JSON (thành `<span class="term" data-term="…">`) để có
   tooltip giải thích tiếng Việt. Lần đầu khái niệm xuất hiện trong một mục thì bọc; không cần bọc mọi lần.
 - Chữ tiếng Anh trong thân trang tiếng Việt mang `lang="en"` khi là cụm dài (tên bài báo, tiêu đề tiếng Anh).
 - Khái niệm đã có trong glossary thì viết đúng tên tiếng Anh ở mọi chỗ: neuron, vector, token, weight, parameter, layer… (không "nơ-ron", "véc-tơ").
@@ -68,7 +83,7 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 - Vạch chỉ ở một hoặc hai cạnh thì góc vuông; viền đủ bốn cạnh thì bo góc.
 - Không CDN, không font tải từ ngoài, không request ra ngoài site lúc chạy. Thư viện cần dùng thì chép vào `common/vendor/<tên>/`
   kèm `LICENSE` và `VERSION`.
-- Không build, không framework. JS thường (không ES module) để chạy được cả ở `file://`.
+- Không build, không framework. JS thường (không ES module). Trang nội dung cần HTTP (xem "Nội dung tách khỏi code").
 - Truy cập: tương phản đủ, có vòng focus, vùng chạm ≥ 44px trên màn cảm ứng, SVG có `role="img"` và `aria-label`,
   có `prefers-reduced-motion`.
 - Không tràn ngang ở 320 / 390 / 1280px, sáng và tối. Bảng, công thức rộng thì cuộn ngang trong khung (kit tự thêm gợi ý mờ mép).
@@ -92,4 +107,4 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 - Repo public: không ghi tên người thật, nơi làm việc, thông tin riêng — kể cả trong commit message.
 - Một yêu cầu nhiều phần: mỗi phần một commit, trang chạy được ở mọi commit.
 - Đã push thì đừng amend. Force-push phải hỏi chủ repo.
-- File HTML dài: `grep -n '<h2\|<section' <file>` rồi đọc từng đoạn, đừng đọc cả file.
+- File JSON nội dung dài: `grep -n '"type": "section"\|"id"' <file>` rồi đọc từng đoạn, đừng đọc cả file.

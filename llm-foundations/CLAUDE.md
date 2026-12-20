@@ -14,66 +14,75 @@ Luật chung (ngôn ngữ, lớp đọc, kit, glossary, kiểm): `../CLAUDE.md`.
 - Thứ tự, slug, tên chương: `content/outline.md`, mục 3. `course.js` phải khớp; đổi một bên thì đổi bên kia.
 - Sao (★) là mức ưu tiên học để hiểu LLM, không phải độ quan trọng với cả ngành AI; trang khoá ghi rõ câu này.
 - Mỗi con số trong chương truy được về một dòng của `content/sources.md`. Số tính lại thì có script trong `tools/`.
-- Nội dung chữ lấy từ `content/chapters/*.md`; sửa ý thì sửa file nguồn trước, rồi HTML.
+- Nguồn sự thật của chữ: `data/*.json`. `content/chapters/*.md`, `content/00-home.md` là bản lưu trữ (xem `content/README.md`), không sửa
+  để đổi trang. `content/outline.md`, `sources.md`, `glossary.md`, `verify/` vẫn dùng.
 
 ## Khung một chương
 
-- Chép chương mẫu `chapters/06-transformer.html` (khung gốc: `../templates/chapter.html`). Giữ nguyên thanh trên, mục lục, pager, chân trang.
+- Chép chương mẫu: khung `chapters/06-transformer.html` + nội dung `data/06-transformer.json` (khuôn trống: `../templates/chapter.*`).
+  Giữ nguyên thanh trên, mục lục, pager, chân trang.
 - Thứ tự: Hero → TL;DR → các mục dễ → khó (nhãn Basics / Deeper / Expert) → Paper → Self-check → pager.
 - Mỗi chương có ít nhất một hình tương tác `.k-viz` cho ý trung tâm, và ít nhất hai câu Self-check.
 - Thẻ bài báo `.k-paper`: năm, tên gốc (link bản chính thức: arXiv, NeurIPS, Nature, OpenAI), tác giả, đóng góp trong một câu.
-- JS của chương chỉ vẽ hình, đặt trong `KIT_READY`, dùng `Kit.viz`. Không thư viện ngoài.
+- JS của chương chỉ vẽ hình và dựng điều khiển, đặt trong `KIT_READY`, dùng `Kit.viz`. Không thư viện ngoài. Không chữ giải thích trong JS.
 
 ## File dữ liệu
 
 - `course.js`: `ready: false` cho chương chưa dựng xong.
 - `glossary.js` là file sinh: sửa `content/glossary.md` (tên tiếng Việt, alias ở bảng `VI` / `EXTRA` trong `tools/build-glossary.cjs`)
   rồi chạy `node tools/build-glossary.cjs`. Không sửa tay `glossary.js`.
-- `link` của thuật ngữ = `chapters/NN-slug.html#<id>`, id là `{#id}` của mục chứa `[[Term]]` đầu tiên. Nên id trong HTML phải giữ đúng
-  `{#id}` của file nội dung.
+- `link` của thuật ngữ = `chapters/NN-slug.html#<id>`. Đổi `id` của section / h3 trong `data/NN-slug.json` thì sửa link trong
+  `content/glossary.md` rồi build lại glossary.
 
 ## Chapter page recipe
 
-Chương mẫu: `chapters/06-transformer.html` (+ `js/ch06-*.js`). Chép nó thay vì template khi dựng chương mới; giữ khung, thay nội dung.
+Chương mẫu: `chapters/06-transformer.html` (khung) + `data/06-transformer.json` (chữ) + `js/ch06-*.js` (hình).
 
-File:
-- `chapters/NN-slug.html`; JS mỗi hình một file `js/chNN-<viz-id>.js`, nạp bằng `<script src="../js/…">` cuối `<body>`.
-- CSS riêng: `css/chNN.css` chỉ khi kit không làm được và không đáng thành component. Thiếu khả năng chung thì thêm vào kit
-  (`common/ui/`, xem `common/ui/README.md`), ghi README và `kit.html`.
+File của chương NN:
+- `chapters/NN-slug.html`: chỉ khung. `<head>` (title, description), thanh trên, `<article class="k-article" data-k-content="../data/NN-slug.json">`
+  chứa đúng `nav.k-pager[data-k-pager]`, mục lục, chân trang, `<script src="../js/chNN-….js">` cuối `<body>`.
+- `data/NN-slug.json`: mọi chữ. Định dạng `../common/ui/CONTENT-SCHEMA.md`.
+- `js/chNN-<viz-id>.js`: một hình một file; logic + nhãn điều khiển, không chữ giải thích.
+- CSS riêng `css/chNN.css` chỉ khi kit không làm được và không đáng thành component.
 
-Markdown nguồn → markup:
+Sửa chữ: mở `data/NN-slug.json` (`grep -n '"id"' data/NN-slug.json` để tìm mục). Sửa hình: mở `js/chNN-*.js`. Sửa khung: HTML.
 
-| Nguồn (`content/chapters/NN-*.md`) | HTML |
+Nội dung → khối JSON:
+
+| Phần | Khối |
 |---|---|
-| front-matter `nav_title`, `subtitle`, `stars`, `papers` | `header.k-hero`: eyebrow `Chapter NN · <part title>`, `h1 lang=en` = nav_title, `.k-hero__vi` = tên Việt — subtitle, `.k-stars[data-stars]` = sao cao nhất, `Paper: <tác giả>, <năm>` |
-| `> Câu hỏi của bài` | `.k-hero__lead`: câu hỏi + một câu nói chương trả lời bằng gì |
-| `## TL;DR` | `aside.k-tldr`: `.k-tldr__big` một câu bản chất + `ul` 3 ý; ví dụ đời thường → `.k-callout--analogy` ngay sau, có câu "Chỗ ví von không khớp" |
-| `## Trực giác` (L1) | `section.k-section#intuition`, `k-level--1 Basics`; mỗi `### … {#id}` → `h3 id=… data-toc="English"`. Dài thì tách thành 2 `section` (h2 mới, id tiếng Anh), giữ id của h3 |
-| bảng số ví dụ, tính tay nhiều bước | `.k-tabs` một tab một bước; bảng tĩnh `div.k-sheet > div.k-sheet__scroll > table.k-table.k-table--compact` |
-| ```` ```viz ```` | `figure.k-viz#viz-<id>` đặt ngay sau đoạn văn nó minh hoạ (xem dưới) |
-| `## Cách hoạt động` (L2) + ```` ```steps ```` | `section#mechanism`, `k-level--2 Deeper`; steps → `.k-stepper` (h4 `N · English` + câu Việt); mỗi công thức display → `.k-formula` |
-| "Đọc là: …" sau công thức | `dl.k-formula__legend` (ký hiệu → nghĩa) + `p.k-formula__say` "Đọc thành lời: …" |
-| `## Chi tiết … {#deep-dive}` (L3) | `section#deep-dive`, `k-level--3 Expert`; mỗi đoạn in đậm đầu dòng → một `details.k-details.k-details--deep`; bảng trong đó: `k-table--compact` |
-| `## Lưu ý` | `section#pitfalls`, mỗi hiểu lầm một `.k-callout--warn`, tiêu đề `Lưu ý · "<hiểu lầm>"`; không gập |
-| `## Bài báo gốc` | `.k-paper` (năm + hội nghị, tên gốc link, đủ tác giả, gist một câu, chip, nút `Paper notes`) + `dialog.k-modal` chứa Vấn đề / Ý tưởng / Kết quả / Vì sao quan trọng |
-| `## Bảng dữ liệu` | `table.k-table[data-k-sort]` (thêm `data-k-filter` khi > 4 hàng), không bọc `.k-sheet`; cột số `th.num` + `td.num data-value="<số chấm>"`; dòng nhấn `tr.is-hl` |
-| `## Tự kiểm tra` | trắc nghiệm → `.k-quiz`; câu tự luận đổi thành 3–4 lựa chọn, đáp án sai lấy từ lỗi hay gặp; `.k-quiz__explain` giải thích cả vì sao phương án sai là sai |
-| `## Kết nối` | `ol.k-flow.k-flow--arrows`: Trước · Chương này (`li.is-on`) · Tiếp theo · Về sau, link sang chương |
-| `[[Term]]`, `[[Term\|chữ]]` | `<span class="term" data-term="<slug>">chữ</span>`; lần đầu mỗi mục (hero, TL;DR, mỗi h2, caption viz, mỗi details); không trong code, công thức, nút, tiêu đề |
-| `$…$`, `$$…$$` | giữ nguyên; `<` trong TeX viết `&lt;`; công thức dài hơn ~60 ký tự tách dòng bằng `aligned` |
+| tên, tên Việt, câu dẫn, sao, bài báo | `hero`: eyebrow `["Chapter NN", "<part title>"]`, `title` = nav_title, `vi`, `lead` (câu hỏi + chương trả lời bằng gì), `meta` |
+| TL;DR + ví von | `tldr` (`big` một câu + 3 `items`), ngay sau là `callout` `kind: "analogy"` có câu "Chỗ ví von không khớp" |
+| mục dễ (L1) | `section` `id: "intuition"`, `level: 1`; mục con `h3` có `id` + `toc` tiếng Anh |
+| tính tay nhiều bước | `tabs` một tab một bước; bảng tĩnh `table` `sheet: true`, `variants: ["compact"]` |
+| hình | `viz` ngay sau đoạn nó minh hoạ (xem dưới) |
+| cơ chế (L2) | `section` `id: "mechanism"`, `level: 2`; bước → `stepper` (`title` `N · English`); công thức → `formula` (`legend`, `say` "Đọc thành lời: …") |
+| chi tiết (L3) | `section` `id: "deep-dive"`, `level: 3`; mỗi ý → `details` `deep: true` |
+| hiểu lầm | `section` `id: "pitfalls"`; mỗi ý một `callout` `kind: "warn"`, `title: "Lưu ý · \"<hiểu lầm>\""` |
+| bài báo | `papers` (năm, venue, tên gốc + link chính thức, đủ tác giả, gist một câu, chip, `notes`) + `modal` (Vấn đề / Ý tưởng chính / Kết quả / Vì sao quan trọng) |
+| bảng dữ liệu | `table` `sort: true` (thêm `filter` khi > 4 hàng), không `sheet`; cột số trong `num`, ô số có `value` (số chấm); hàng nhấn `hl: true` |
+| tự kiểm | `quiz` ≥ 2 câu; 3–4 lựa chọn, sai lấy từ lỗi hay gặp; `explain` nói cả vì sao phương án sai là sai |
+| kết nối | `flow` `arrows: true`: Trước · Chương này (`on: true`) · Tiếp theo · Về sau, link sang chương |
+| thuật ngữ | `[[Term]]` / `[[key\|chữ]]` lần đầu mỗi mục (hero, TL;DR, mỗi section, caption viz, mỗi details); không trong code, công thức, nút, tiêu đề |
 
-Tiêu đề: `h2` tiếng Việt + `data-toc="English"` (mục lục là điều hướng nên tiếng Anh). Paper / Self-check / nhãn nút, readout, tab: tiếng Anh.
+Tiêu đề section tiếng Việt + `toc` tiếng Anh. Nhãn Paper / Self-check / nút / readout / tab: tiếng Anh.
 
-Một hình `.k-viz`:
-- `header.k-viz__head` (`h3.k-viz__title data-k-toc-skip` có `span.k-label Interactive`; nút toggle `aria-pressed`, nút Reset),
-  `p.k-viz__goal` (`<b>Goal.</b>` + câu goal của spec), `.k-viz__stage[data-stage]`, `.k-controls`, `dl.k-readouts` (`dd[data-k=…]`),
-  `figcaption.k-viz__caption` (cách dùng + `<b>Để ý:</b>` câu notice + constraints) + `details.k-details` "Text version" = alt của spec.
-- JS: `KIT_READY.push(function (Kit) {…})`, tìm figure theo id, chỉ dùng `Kit.viz` (matrix, heatmap, arcs, bars, groupedBars, line, log, clip, arrow, onResize, bind…),
-  màu từ token. Số mặc định phải ra đúng các số "Kiểm" trong spec. Stepper trong hình: đặt trong `.k-viz__body` trước stage,
-  đồng bộ bằng `Kit.on('step', …)`.
-- Số đặt tay để minh hoạ: ghi rõ trong goal và label (`Interactive · illustrative numbers`).
+Một hình:
+- JSON, khối `viz`: `id: "viz-<id>"`, `title` (English), `label` (`Interactive`, hoặc `Interactive · illustrative numbers` khi số đặt tay),
+  `goal` (câu goal), `caption` (cách dùng + `**Để ý:**` câu notice + giới hạn), `alt` (Text version), `body` (stepper trong hình nếu có).
+- JS: `KIT_READY.push(function (Kit) {…})`, tìm figure theo id, câu đầu là `V.ui(fig, {head: …, ui: …})` dựng nút / thanh trượt /
+  readout (`../common/ui/README.md`, mục Visualization), rồi mới `fig.querySelector(...)`. Chỉ dùng `Kit.viz`, màu từ token.
+  Số mặc định phải ra đúng các số "Kiểm" trong spec. Stepper trong hình đồng bộ bằng `Kit.on('step', …)`.
+
+Tách chương HTML cũ ra JSON (đã làm cho 06; cách làm cho chương khác):
+1. Server ở gốc repo. `node tools/snapshot-text.cjs <tmp>/before llm-foundations/chapters/NN-slug.html`.
+2. `node tools/html-to-content.cjs llm-foundations/chapters/NN-slug.html llm-foundations/data/NN-slug.json --shell llm-foundations/chapters/NN-slug.html --ui <tmp>/NN-ui.js`.
+3. Mỗi hình: dán đoạn `Kit.viz.ui(fig, …)` từ `<tmp>/NN-ui.js` vào đầu hàm trong `js/chNN-<id>.js` (gọn lại bằng `V.ui.btns/range/readouts` nếu muốn).
+4. Đọc JSON: khối `el` nào khớp một component thì đổi sang khối đó; xoá ghi chú HTML cũ trong khung.
+5. `node tools/snapshot-text.cjs <tmp>/after …` rồi `node tools/compare-snapshots.cjs <tmp>/before <tmp>/after` phải sạch.
 
 Xong khi:
+- [ ] `compare-snapshots` sạch (khi chỉ đổi cấu trúc) hoặc chữ đổi đúng ý định.
 - [ ] Từ gốc repo: `node llm-foundations/tools/build-glossary.cjs` (nếu sửa glossary), `node llm-foundations/tools/check-glossary.cjs` sạch.
 - [ ] `node tools/smoke.cjs llm-foundations/chapters/NN-slug.html` (server ở gốc repo) sạch (console, tràn ngang, 320/390/1280, sáng/tối).
 - [ ] Chụp 1280 và 390, sáng và tối, nhìn từng hình; bấm mọi nút, kéo mọi thanh trượt, so số với spec.

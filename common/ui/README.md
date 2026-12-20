@@ -15,7 +15,8 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 - Đặt `kit.js` trong `<head>`, không `defer`: file nhỏ, chỉ áp theme đã lưu rồi chờ DOM. Có `defer` vẫn chạy, chỉ có thể chớp màu
   khi người dùng đã chọn theme khác hệ điều hành.
 - Không dùng đường dẫn tuyệt đối `/…`: site chạy dưới `/Papers/` trên GitHub Pages.
-- Chạy ở máy: `python3 -m http.server` ở gốc repo, mở `http://localhost:8000/`. `file://` cũng chạy (module là script thường).
+- Chạy ở máy: `python3 -m http.server` ở gốc repo, mở `http://localhost:8000/`. Trang có `data-k-content` (nội dung ở JSON) cần HTTP;
+  trang không có thì `file://` cũng chạy (module là script thường).
 
 ## Cây file
 
@@ -31,6 +32,8 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
 | `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
+| `CONTENT-SCHEMA.md` | định dạng file nội dung JSON (mọi loại khối, cú pháp chữ trong dòng) |
+| `demo/` | `content-demo.json` cho mục Content của `kit.html` |
 | `../vendor/katex/` | KaTeX (bản 0.19.1, chỉ `.woff2`), nạp lười |
 
 ## Bộ nạp: markup → module
@@ -39,6 +42,7 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 
 | Module | Nạp khi trang có | File |
 |---|---|---|
+| content | `[data-k-content]` — chạy **trước** khi quét: tải JSON, dựng nội dung, rồi mới quét các dòng dưới | `js/components/content.js` |
 | theme | luôn | `js/components/theme.js` |
 | glossary | `.term`, `[data-term]`, `[data-k-glossary-list]` | `glossary/core.js`, `glossary/common-terms.js` |
 | math | `.k-formula`, `.k-math`, `[data-k-math]`, hoặc chữ có `$…$`, `\(…\)`, `\[…\]` | `js/components/math.js` |
@@ -81,7 +85,16 @@ API chung (`js/core/`): `Kit.$`, `Kit.$$`, `Kit.h(tag, attrs, children)`, `Kit.s
 
 `Kit.anchor.settle()` canh lại đích `#neo` (gọi sau khi tự chèn nội dung lớn phía trên đích lúc tải).
 
-Sự kiện (`Kit.on`): `theme {dark}`, `step {index, total, el}`, `tabs {index, el}`, `modal {open, el}`, `ready {modules}`.
+Sự kiện (`Kit.on`): `theme {dark}`, `step {index, total, el}`, `tabs {index, el}`, `modal {open, el}`, `content-ready {mount, data}`, `ready {modules}`.
+
+## Nội dung từ JSON — `content.js`
+
+```html
+<article class="k-article" data-k-content="../data/06-transformer.json"><nav class="k-pager" data-k-pager></nav></article>
+```
+Kit tải file, dựng khối vào đầu mount, phát `k:content-ready`, rồi mới nạp / init mọi module khác và chạy `KIT_READY`. Lỗi tải hoặc
+`file://`: khung đỏ "Content not loaded". Định dạng, mọi loại khối: [`CONTENT-SCHEMA.md`](CONTENT-SCHEMA.md).
+`Kit.content.inline(str)` → fragment từ chữ trong dòng; `Kit.content.blocks(list)` → fragment từ mảng khối; `Kit.content.render(data, mount)`.
 
 ## Component
 
@@ -225,6 +238,18 @@ bảng / hình nhỏ thành lưới (`style="--k-panel-min: 160px"`), `.k-viz__s
 `.k-btns` đặt thẳng trong `figure.k-viz` (ngoài head) có lề và vạch trên như các khối khác.
 Phần không đang nói tới: `.is-dim` (độ mờ = token `--dim`, chữ mờ vẫn ≥ 3:1 ở cả hai theme; đừng tự đặt `opacity` thấp hơn).
 
+**Điều khiển do JS dựng — `js/viz/ui.js`.** Trang có nội dung ở JSON: khối `viz` chỉ chứa lời (tên, goal, caption, Text version);
+nút, thanh trượt, readout là nhãn của code nên JS của hình dựng, ở đầu hàm `KIT_READY`, trước mọi `fig.querySelector`:
+```js
+V.ui(fig, {
+  head: V.ui.btns([{ label: 'Causal mask', act: 'mask', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
+  ui: [V.ui.controls([V.ui.range({ label: 'Multiply Q by c', output: '×1.00', min: 0.25, max: 8, step: 0.25, value: 1, attrs: { 'data-qscale': '' } })]),
+       V.ui.readouts([['row', 'Selected row'], ['sum', 'Row sum']])]
+});
+```
+Mỗi slot thay vào `<template data-k-slot="tên">` do khối `viz` để sẵn (`head` cuối header, `ui` sau stage; thêm chỗ bằng `layout`).
+Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['output', '1.0']]`. Sau khi chèn, kit chạy lại trợ năng và dock.
+
 **Điện thoại (≤ 760px), tự động — `js/viz/mobile.js`:**
 - `.k-controls` (và `.k-readouts` ngay sau nó) dính đáy màn khi hình còn trong tầm nhìn: kéo thanh trượt mà vẫn thấy hình. Kit tự
   gắn `.is-docked` khi figure có đúng một `.k-controls` con trực tiếp đang hiện, cao ≤ 40% màn (readouts dính kèm nếu tổng vẫn ≤ 40%).
@@ -340,7 +365,8 @@ Màu luôn đọc từ token, nên vẽ lại trong `V.onTheme(fn)` là đủ ch
 | `marker.js` | `arrow(svg, {color, size, orient})` → `'url(#id)'` cho `marker-end` / `marker-start` |
 | `clip.js` | `clip(svg, frame \| {x, y, width, height}, parent)` → `<g>` bị cắt trong vùng vẽ, gắn vào DOM lúc gọi |
 | `resize.js` | `onResize(el, fn(w), {min, measure, key})` → vẽ lại khi bề rộng đổi > `min` px (mặc định 4), hoặc khi `key(w)` đổi (ví dụ `w < 520`) |
-| `mobile.js` | `minFont(svg, {px: 11, base: 11, max: 1.6})` → `{k(), update(), stop()}`: đặt `--k-fk` trên svg để chữ cỡ `base` hiện ≥ `px` px (kẹp `max`); cũng bật bằng `V.svg(box, {…, minFont: true})` hoặc `data-k-minfont` trên svg / figure. `fontK(svg)` → hệ số đang áp. `dock(figure)` (kit tự gọi) |
+| `ui.js` | `ui(fig, {head, ui, …})` dựng điều khiển vào chỗ trống của khối viz; `ui.btns(list)`, `ui.range(o)`, `ui.controls(list)`, `ui.readouts(pairs)`, `ui.lit(h-literal)` |
+| `mobile.js` | `minFont(svg, {px: 11, base: 11, max: 1.6})` → `{k(), update(), stop()}`: đặt `--k-fk` trên svg để chữ cỡ `base` hiện ≥ `px` px (kẹp `max`); cũng bật bằng `V.svg(box, {…, minFont: true})` hoặc `data-k-minfont` trên svg / figure. `fontK(svg)` → hệ số đang áp. `dock(figure)` (kit tự gọi; gọi lại sau khi thêm `.k-controls`), `a11y(figure)` |
 
 Lưu ý: rect của heatmap mang `data-r` / `data-c`; điều khiển của trang đừng đặt tên `data-r`, `data-c` (bộ chọn `[data-c]` sẽ trúng ô).
 Chữ, vạch trong SVG: class `k-t-muted`, `k-t-strong`, `k-t-mono`, `k-t-halo` (viền nền quanh chữ đè lên đường), `k-axis`, `k-grid`, `k-node`,

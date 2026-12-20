@@ -2,15 +2,17 @@
    Xuất: Kit.define(name, factory), Kit.use(name) → Promise, Kit.ready(fn), Kit.modules (đã nạp).
    Thêm module: viết js/components/<tên>.js gọi Kit.define('<tên>', …), rồi thêm một dòng vào MANIFEST dưới đây.
    Trang tự viết JS dùng kit: (window.KIT_READY = window.KIT_READY || []).push(function (Kit) { … });
-   — chạy sau khi mọi module của trang đã init, đặt trước hay sau kit.js đều được. */
+   — chạy sau khi mọi module của trang đã init, đặt trước hay sau kit.js đều được.
+   Trang có [data-k-content]: module content tải JSON và dựng nội dung TRƯỚC khi quét, nên KIT_READY luôn thấy nội dung đã dựng. */
 (function (Kit) {
   'use strict';
   var VIZ = ['theme-colors', 'svg', 'scale', 'scale-log', 'axis', 'format', 'plot-line', 'bar', 'grouped-bars', 'heatmap', 'arcs', 'matrix',
-    'slider-bind', 'animate', 'numeric', 'marker', 'clip', 'resize', 'mobile']
+    'slider-bind', 'animate', 'numeric', 'marker', 'clip', 'resize', 'mobile', 'ui']
     .map(function (f) { return 'js/viz/' + f + '.js'; });
   /* name: tên module; files: file tính từ common/ui/; sel: selector CSS hoặc hàm(document) → bool; always: luôn nạp;
      deps: module phải nạp trước. Thứ tự dòng = thứ tự init. */
   var MANIFEST = [
+    { name: 'content', files: ['js/components/content.js'], sel: '[data-k-content]' },   // chạy trước, riêng (xem boot)
     { name: 'theme', files: ['js/components/theme.js'], always: true },
     { name: 'glossary', files: ['glossary/core.js', 'glossary/common-terms.js'], sel: '.term, [data-term], [data-k-glossary-list]' },
     { name: 'math', files: ['js/components/math.js'], sel: hasMath },
@@ -73,8 +75,14 @@
   function safe(fn) { try { fn(Kit); } catch (e) { console.error(e); } }
 
   function boot() {
+    // Trang có nội dung ở file JSON (data-k-content): tải và dựng nó trước, rồi mới quét markup → module.
+    var pre = document.querySelector('[data-k-content]') ? Kit.use('content') : Promise.resolve();
+    pre.then(scan);
+  }
+  function scan() {
     var extra = (window.KIT_NEEDS || []);                  // trang ép nạp thêm: window.KIT_NEEDS = ['viz']
     var need = MANIFEST.filter(function (m) {
+      if (m.name === 'content') return false;
       if (m.always || extra.indexOf(m.name) >= 0) return true;
       return typeof m.sel === 'function' ? m.sel(document) : !!document.querySelector(m.sel);
     });
