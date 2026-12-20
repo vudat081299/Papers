@@ -58,3 +58,6 @@
   .k-table--stack.k-table--sticky-col th:first-child, .k-table--stack.k-table--sticky-col td:first-child { position: static; box-shadow: none; background: none; }
   .k-table--stack .k-sheet__empty td { text-align: center; }
 }
+
+/* Plain (non-sheet) tables from the content renderer: never overflow the column on phones; scroll-hint.js adds the fade. */
+.k-tablewrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }

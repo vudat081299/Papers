@@ -131,6 +131,7 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 ```
 → `div.k-sheet > div.k-sheet__scroll > table.k-table.k-table--compact[data-k-sort][data-k-filter]` (bỏ `sheet` thì không bọc;
 `"sheet": "flow"` → `.k-sheet--flow`; `sheetStyle`: `"--k-sheet-max: 50vh"`). `num`: chỉ số cột (từ 0) mang `.num` ở cả `th` và `td`.
+Không có `sheet` → bảng được bọc `div.k-tablewrap[data-k-scroll-x]` (cuộn ngang trên điện thoại, có dấu mờ báo còn nội dung).
 Ô: chuỗi, hoặc `{text | blocks, value → data-value, num (đè cột), th: true (ô tiêu đề trong tbody), colspan, rowspan, label → data-label, sort → data-sort}`.
 `head` nhiều hàng: mảng các mảng. `variants`: `compact`, `sticky-col`, `nowrap`, `stack`.
 

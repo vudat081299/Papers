@@ -206,7 +206,7 @@ Kit.define('content', function (Kit) {
     });
     t.appendChild(tb);
     if (b.caption != null) t.appendChild(fill(el('caption'), b.caption));
-    if (!b.sheet) return t;
+    if (!b.sheet) { var w = el('div', { class: 'k-tablewrap', 'data-k-scroll-x': '' }); w.appendChild(t); return w; }
     var sheet = el('div', { class: cls('k-sheet', b.sheet === 'flow' ? 'k-sheet--flow' : null) });
     if (b.sheetStyle) setAttrs(sheet, { style: b.sheetStyle });
     var sc = el('div', { class: 'k-sheet__scroll' });
