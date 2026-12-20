@@ -11,6 +11,14 @@ window.HUB = {
       desc: 'Hiểu LLM từ con số 0: từ một neuron tới Transformer, pre-training, RLHF — qua 10 bài báo nền tảng, có hình tương tác.',
       tags: ['Neural Network', 'Transformer', 'RLHF'],
       feature: true
+    },
+    {
+      href: 'pages/thesis-compass.html',
+      kind: 'Master thesis · Plan',
+      title: 'Thesis Compass',
+      desc: 'Kế hoạch luận văn so sánh ARIMA, Prophet và LSTM: vì sao chọn hướng này, cổng quyết định sau hai tuần, lộ trình 26 tuần và lập luận khi còn phân vân.',
+      tags: ['Forecasting', 'Research design', 'Thesis plan'],
+      section: 'master-thesis'
     }
   ]
 };

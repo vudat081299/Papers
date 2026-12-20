@@ -50,6 +50,31 @@
           "blocks": []
         }
       ]
+    },
+    {
+      "type": "el",
+      "id": "master-thesis",
+      "tag": "section",
+      "attrs": {
+        "aria-labelledby": "master-thesis-title"
+      },
+      "blocks": [
+        {
+          "type": "el",
+          "id": "master-thesis-title",
+          "tag": "h2",
+          "class": "k-label",
+          "text": "Master thesis"
+        },
+        {
+          "type": "el",
+          "tag": "div",
+          "attrs": {
+            "data-k-collection": "master-thesis"
+          },
+          "blocks": []
+        }
+      ]
     }
   ]
 }

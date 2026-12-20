@@ -9,7 +9,7 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 |---|---|---|
 | `index.html` + `data/collection.js` | trang chủ | thẻ các page; thêm page thì thêm mục vào `collection.js` |
 | `llm-foundations/` | page nhiều file | khoá LLM Foundations; luật riêng ở `llm-foundations/CLAUDE.md` |
-| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng |
+| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung) + `pages/data/<tên>.glossary.js` (thuật ngữ riêng, nếu có) + `pages/js/<tên>.js` (JS hình, nếu dài), không cần tài liệu riêng |
 | `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
 | `common/vendor/` | thư viện | KaTeX chép vào repo, không sửa tay |
 | `kit.html` | trang mẫu | mỗi component một mục, bản chạy + HTML để chép |
