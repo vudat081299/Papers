@@ -1,7 +1,9 @@
 /* components/tooltip.js — tooltip cho thuật ngữ tiếng Anh.
    Markup: <span class="term" data-term="embedding">Embedding</span>  (thiếu data-term thì tra theo chữ),
            <abbr data-tip="Giải thích ngắn">KV</abbr>  (tooltip chữ tự do, không cần glossary).
-   Rê chuột / focus bàn phím: hiện; rời: ẩn. Chạm: bấm để ghim, bấm ra ngoài hoặc Esc để ẩn.
+   Rê chuột / focus bàn phím: hiện; rời: ẩn. Chạm / bấm: ghim (.is-pinned, có nút ×); chạm ra ngoài, chạm lại thuật ngữ, × hoặc Esc: ẩn.
+   Khi ghim, thân tooltip không chặn chạm (pointer-events: none trừ link và nút ×): chạm vào chữ bị che thì chạm xuyên xuống trang.
+   Thuật ngữ được nối với tooltip bằng aria-describedby khi đang hiện; không dùng aria-expanded (span không phải nút).
    Thuật ngữ thiếu trong glossary: console.warn; ở localhost / file:// gạch đỏ (.term--missing) để tác giả thấy.
    Xuất: Kit.tooltip.show(el, pinned), hide(), missing() → danh sách khoá thiếu. */
 Kit.define('tooltip', function (Kit) {
@@ -12,9 +14,10 @@ Kit.define('tooltip', function (Kit) {
     if (el.hasAttribute('data-tip')) return { short: el.getAttribute('data-tip') };
     return Kit.glossary.get(el.getAttribute('data-term') || el.textContent);
   }
-  function fill(el) {
+  function fill(el, pin) {
     var e = entryOf(el);
     tip.innerHTML = '';
+    if (pin) tip.appendChild(Kit.h('button', { class: 'k-tip__close', type: 'button', 'aria-label': 'Close', html: Kit.icon('close') }));
     if (!e) { tip.appendChild(Kit.h('p', { class: 'k-tip__body' }, 'No glossary entry yet.')); return; }
     if (e.en || e.vi) tip.appendChild(Kit.h('div', { class: 'k-tip__head' }, [
       e.en ? Kit.h('span', { class: 'k-tip__en', lang: 'en' }, e.en) : null,
@@ -45,19 +48,20 @@ Kit.define('tooltip', function (Kit) {
     clearTimeout(hideT); clearTimeout(showT);
     if (cur && cur !== el) hide(true);
     cur = el; pinned = !!pin;
-    fill(el);
+    fill(el, pinned);
     tip.hidden = false;
+    tip.classList.toggle('is-pinned', pinned);
     place(el);
     tip.classList.add('is-on');
     el.setAttribute('aria-describedby', tip.id);
-    if (el.classList.contains('term')) el.setAttribute('aria-expanded', 'true');
+    el.classList.add('is-tip-on');
   }
   function hide(now) {
     clearTimeout(showT);
     if (!cur) return;
     var el = cur;
     el.removeAttribute('aria-describedby');
-    if (el.classList.contains('term')) el.setAttribute('aria-expanded', 'false');
+    el.classList.remove('is-tip-on');
     cur = null; pinned = false;
     tip.classList.remove('is-on');
     if (now) tip.hidden = true; else hideT = setTimeout(function () { if (!cur) tip.hidden = true; }, 160);
@@ -67,10 +71,7 @@ Kit.define('tooltip', function (Kit) {
     el.dataset.kTip = '1';
     if (el.hasAttribute('data-term')) el.classList.add('term');
     if (!el.matches('a, button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '0');
-    if (el.classList.contains('term')) {
-      if (!el.hasAttribute('lang')) el.setAttribute('lang', 'en');
-      el.setAttribute('aria-expanded', 'false');
-    }
+    if (el.classList.contains('term') && !el.hasAttribute('lang')) el.setAttribute('lang', 'en');
   }
   var missing = [];
   function audit() {
@@ -104,6 +105,7 @@ Kit.define('tooltip', function (Kit) {
       document.addEventListener('focusin', function (e) { var el = e.target.closest && e.target.closest(SEL); if (el) { prep(el); show(el, false); } });
       document.addEventListener('focusout', function (e) { if (cur && e.target === cur && !pinned) hide(); });
       document.addEventListener('click', function (e) {
+        if (e.target.closest('.k-tip__close')) { var back = cur; hide(true); if (back && e.detail === 0) back.focus({ preventScroll: true }); return; }
         var el = e.target.closest(SEL);
         if (el && !el.closest('a, button')) { e.preventDefault(); if (cur === el && pinned) hide(); else show(el, true); return; }
         if (!e.target.closest('.k-tip')) hide();

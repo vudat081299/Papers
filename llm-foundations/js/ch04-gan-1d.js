@@ -1,9 +1,12 @@
 /* ch04-gan-1d.js — "Generator vs Discriminator trên một trục số" (chương 04, mục #toy-1d). MÔ HÌNH ĐỒ CHƠI, tất định.
    Ideal: D*(x) = p_data/(p_data+p_g); C(μ,s) = Σ p_data log D* dx + Σ p_g log(1−D*) dx trên lưới 1201 điểm [−3, 9];
      gradient số (h = 1e−4), μ ← μ − 0.5 g_μ, s ← max(0.05, s − 0.5 g_s); khởi đầu μ = 0, s = 1.
-   Realistic: 64 z cố định z_i = Φ⁻¹((i+0.5)/64); D = σ(w0 + w1 x + w2 x²); một bước D (lr 0.1·(1, 0.1, 0.01)) rồi một bước G non-saturating.
+   Realistic: 64 z cố định z_i = Φ⁻¹((i+0.5)/64); D = σ(w0 + w1 x + w2 x²); k bước D (lr 0.1·(1, 0.1, 0.01)) rồi một bước G non-saturating.
    Kiểm (content/verify/gan.md #16): t=20 μ=1.466 s=2.516; t=40 2.796/1.949; t=60 4.000/0.527 C=−1.385; t=200 s=0.509 C=−1.3861;
-   realistic 4000 vòng: lrG .01 → μ≈4.03 s≈0.04; lrG .05 → s≈1e−4. Dùng Kit.viz: svg, linear, axes, line, loop. */
+   realistic 4000 vòng, k=1: lrG .01 → μ≈4.03 s≈0.04; lrG .05 → s≈1e−4 (sụp hẳn).
+   k=50, lrG .01: s không sụp hẳn, dao động ~0.1–0.9 sau vòng 1000, t=4000 μ≈3.99 s≈0.62 (bản python: review fixB/gan2.py).
+   σ(bậc hai) biểu diễn được đúng D* giữa hai chuông, nên collapse ở k=1 là do D học chậm hơn G (D lag), không phải D thiếu capacity.
+   Dùng Kit.viz: svg, linear, axes, line, loop. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-gan-1d');
@@ -39,7 +42,7 @@
   var Z = V.range(64).map(function (i) { return ninv((i + 0.5) / 64); });
   function sig(v) { return 1 / (1 + Math.exp(-v)); }
 
-  var st = { mode: 'ideal', lr: 0.01, speed: 20, t: 0, mu: 0, s: 1, w: [0, 0, 0] };
+  var st = { mode: 'ideal', lr: 0.01, k: 1, speed: 20, t: 0, mu: 0, s: 1, w: [0, 0, 0] };
   function Dreal(x) { return sig(st.w[0] + st.w[1] * x + st.w[2] * x * x); }
   function stepIdeal() {
     var h = 1e-4;
@@ -47,12 +50,15 @@
     st.mu -= 0.5 * gm; st.s = Math.max(0.05, st.s - 0.5 * gs);
   }
   function stepReal() {
-    var g = [0, 0, 0], n = Z.length;
-    Z.forEach(function (z) {
-      var xr = 4 + 0.5 * z, xf = st.mu + st.s * z, kr = (1 - Dreal(xr)) / n, kf = Dreal(xf) / n;
-      g[0] += kr - kf; g[1] += kr * xr - kf * xf; g[2] += kr * xr * xr - kf * xf * xf;
-    });
-    st.w = [st.w[0] + 0.1 * g[0], st.w[1] + 0.1 * g[1] * 0.1, st.w[2] + 0.1 * g[2] * 0.01];
+    var n = Z.length;
+    for (var j = 0; j < st.k; j++) {
+      var g = [0, 0, 0];
+      Z.forEach(function (z) {
+        var xr = 4 + 0.5 * z, xf = st.mu + st.s * z, kr = (1 - Dreal(xr)) / n, kf = Dreal(xf) / n;
+        g[0] += kr - kf; g[1] += kr * xr - kf * xf; g[2] += kr * xr * xr - kf * xf * xf;
+      });
+      st.w = [st.w[0] + 0.1 * g[0], st.w[1] + 0.1 * g[1] * 0.1, st.w[2] + 0.1 * g[2] * 0.01];
+    }
     var dm = 0, ds = 0;
     Z.forEach(function (z) { var x = st.mu + st.s * z, d = (1 - Dreal(x)) * (st.w[1] + 2 * st.w[2] * x); dm += d / n; ds += d * z / n; });
     st.mu += st.lr * dm; st.s += st.lr * ds;
@@ -151,9 +157,12 @@
     }); });
     return bs;
   }
-  seg('data-mode', function (v) { st.mode = v; reset(); });
+  var speedBtns = seg('data-speed', function (v) { st.speed = +v; });
+  function setSpeed(v) { st.speed = v; speedBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-speed') === v)); }); }
+  /* Realistic chạy chậm (μ chỉ nhích ~0.07 sau 50 vòng) → tự chuyển 400 steps/s cho thấy thay đổi trong vài giây. */
+  seg('data-mode', function (v) { st.mode = v; setSpeed(v === 'real' ? 400 : 20); reset(); });
   seg('data-lr', function (v) { st.lr = +v; if (st.mode === 'real') reset(); });
-  seg('data-speed', function (v) { st.speed = +v; });
+  seg('data-kd', function (v) { st.k = +v; if (st.mode === 'real') reset(); });
   q('[data-act=reset]').addEventListener('click', reset);
   V.onTheme(draw);
   V.onResize(stage, function () { draw(); });

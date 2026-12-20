@@ -45,9 +45,15 @@
 .k-nav__chapters a b { color: var(--ink); font-weight: 600; }
 .k-nav__chapters a[aria-current=page] { background: var(--accent-soft); color: var(--ink); }
 @media (hover: hover) { .k-nav__chapters a:hover { background: var(--chip); color: var(--ink); } }
+.k-nav__link--toc { border: 1px solid var(--line); }
+@media (pointer: coarse) {
+  .k-nav__link { min-height: var(--h-touch); }
+  .k-nav__chapters a { min-height: var(--h-touch); align-items: center; }
+}
 @media (max-width: 760px) {
   .k-nav__links { display: none; }
   .k-nav__menu-btn { display: inline-flex !important; }
   .k-nav__panel-links { display: flex; }
-  .k-brand__sub { display: none; }
+  .k-brand__sub { max-width: 34vw; font-size: var(--fs-sm); }
 }
+@media (max-width: 380px) { .k-brand__sub { display: none; } }

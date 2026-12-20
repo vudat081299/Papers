@@ -72,7 +72,7 @@
         <!-- L0 · TL;DR + ví von -->
         <aside class="k-tldr" id="tldr" aria-label="TL;DR">
           <span class="k-tldr__label">TL;DR</span>
-          <p class="k-tldr__big">Một bộ lọc nhỏ trượt khắp ảnh để tìm cùng một mẫu ở mọi chỗ; mạng xếp nhiều lớp lọc như vậy, và lối tắt "+x" giúp xếp được rất sâu.</p>
+          <p class="k-tldr__big">Một bộ lọc nhỏ trượt khắp ảnh để tìm cùng một mẫu ở mọi chỗ; mạng xếp nhiều layer lọc như vậy, và lối tắt "+x" giúp xếp được rất sâu.</p>
           <ul>
             <li>Ảnh là một lưới số rất lớn. Thay vì nối mọi điểm ảnh với mọi neuron (quá nhiều weight), <span class="term" data-term="cnn">CNN</span> dùng một <span class="term" data-term="kernel">kernel</span> nhỏ (ví dụ 3×3) trượt khắp ảnh để tìm cạnh, góc, vân ở mọi chỗ.</li>
             <li>Năm 2012, <span class="term" data-term="alexnet">AlexNet</span> chứng minh: CNN lớn + nhiều dữ liệu (<span class="term" data-term="imagenet">ImageNet</span>) + <span class="term" data-term="gpu">GPU</span> thắng áp đảo các phương pháp cũ.</li>
@@ -82,7 +82,7 @@
 
         <div class="k-callout k-callout--analogy">
           <p class="k-callout__title">Ví von</p>
-          <p>Tìm Waldo trong tranh: bạn không nhìn cả bức tranh cùng lúc mà quét một "khung nhỏ" khắp tranh, tìm cùng một đặc điểm (áo sọc đỏ trắng). Kernel chính là khung nhỏ mang "đặc điểm cần tìm".</p>
+          <p>Trò "Tìm Waldo" (<i lang="en">Where's Waldo?</i> — tìm một nhân vật áo sọc đỏ trắng giữa bức tranh đông người): bạn không nhìn cả bức tranh cùng lúc mà quét một "khung nhỏ" khắp tranh, tìm cùng một đặc điểm (áo sọc đỏ trắng). Kernel chính là khung nhỏ mang "đặc điểm cần tìm".</p>
           <p><b>Chỗ ví von không khớp:</b> bạn biết trước Waldo trông thế nào; còn các số trong kernel do mạng <b>tự học</b>, và mỗi layer có rất nhiều kernel cùng quét, mỗi cái tìm một mẫu khác.</p>
         </div>
 
@@ -173,7 +173,7 @@
           <p><b>Điểm mấu chốt:</b> các con số trong kernel <b>không do người đặt</b> — mạng tự học bằng <span class="term" data-term="gradient-descent">gradient descent</span> (<a href="02-learning.html">chương 02</a>). Layer đầu thường học được kernel giống bộ phát hiện cạnh, màu; layer sâu hơn ghép chúng thành mắt, tai, rồi cả khuôn mặt mèo.</p>
 
           <h3 id="why-conv" data-toc="Why not fully-connected">Vì sao không dùng fully-connected?</h3>
-          <p>Ảnh 224×224×3 có 150.528 số. Nối thẳng vào 4096 neuron cần $150{.}528\times4096\approx616$ <b>triệu</b> weight — chỉ cho một layer. Layer convolution đầu tiên của AlexNet (96 kernel 11×11×3) chỉ có $96\times11\times11\times3=34{.}848$ weight. Hai ý tưởng giúp tiết kiệm:</p>
+          <p>Ảnh 224×224×3 có 150,528 số. Nối thẳng vào 4096 neuron cần $150{,}528\times4096\approx616$ <b>triệu</b> weight — chỉ cho một layer. Layer convolution đầu tiên của AlexNet (96 kernel 11×11×3) chỉ có $96\times11\times11\times3=34{,}848$ weight. Hai ý tưởng giúp tiết kiệm:</p>
           <div class="k-compare">
             <div class="k-compare__good"><h4>Local connectivity</h4><p>Kết nối cục bộ (<span class="term" data-term="local-connectivity">local connectivity</span>): mỗi output chỉ nhìn một vùng nhỏ của ảnh, không nhìn cả ảnh.</p></div>
             <div class="k-compare__good"><h4>Weight sharing</h4><p>Dùng chung weight (<span class="term" data-term="weight-sharing">weight sharing</span>): cùng một kernel dùng cho mọi vị trí — cái cạnh ở góc trái hay góc phải đều là cạnh.</p></div>
@@ -185,41 +185,41 @@
           <div class="k-section__head"><span class="k-level k-level--1">Basics</span><h2 data-toc="AlexNet &amp; ResNet">Hai cột mốc: AlexNet và ResNet</h2></div>
 
           <h3 id="alexnet" data-toc="AlexNet (2012)">AlexNet (2012): cú hích của deep learning</h3>
-          <p>Cuộc thi ILSVRC (một phần của <span class="term" data-term="imagenet">ImageNet</span>): 1,2 triệu ảnh train, 1000 lớp. <span class="term" data-term="alexnet">AlexNet</span>: 5 layer convolution + 3 layer fully-connected, 60 triệu <span class="term" data-term="parameter">parameter</span>, <span class="term" data-term="softmax">softmax</span> 1000 lớp ở cuối. Bốn thứ làm nên khác biệt:</p>
+          <p>Cuộc thi ILSVRC (một phần của <span class="term" data-term="imagenet">ImageNet</span>): 1.2 triệu ảnh train, 1000 lớp. <span class="term" data-term="alexnet">AlexNet</span>: 5 layer convolution + 3 layer fully-connected, 60 triệu <span class="term" data-term="parameter">parameter</span>, <span class="term" data-term="softmax">softmax</span> 1000 lớp ở cuối. Bốn thứ làm nên khác biệt:</p>
           <ol class="k-flow">
             <li><b>Big data</b>Dữ liệu lớn (ImageNet) — đủ lớn để train mạng to, nhưng mạng 60 triệu parameter vẫn <span class="term" data-term="overfitting">overfit</span> nặng nếu thiếu data augmentation và dropout.</li>
             <li><b>GPU</b>Train trên 2 GPU GTX 580 (3 GB mỗi cái) trong 5–6 ngày; mạng được chia đôi qua 2 GPU.</li>
             <li><b>ReLU</b><span class="term" data-term="relu">ReLU</span> thay cho tanh — nhanh hơn ~6 lần để đạt cùng training error trong thí nghiệm của bài báo (CIFAR-10, mạng 4 layer).</li>
-            <li><b>Dropout</b><span class="term" data-term="dropout">Dropout</span> — tắt ngẫu nhiên neuron khi train (xác suất 0,5) ở 2 layer fully-connected đầu, chống overfitting.</li>
+            <li><b>Dropout</b><span class="term" data-term="dropout">Dropout</span> — tắt ngẫu nhiên neuron khi train (xác suất 0.5) ở 2 layer fully-connected đầu, chống overfitting.</li>
           </ol>
-          <p>Kết quả ILSVRC-2012: <b>top-5 error 15,3%</b> (trung bình dự đoán của 7 CNN; một CNN đơn lẻ: 18,2% trên validation), đội hạng hai 26,2%. <span class="term" data-term="top-5-error">Top-5 error</span> = tỉ lệ ảnh mà đáp án đúng <em>không</em> nằm trong 5 dự đoán hàng đầu.</p>
+          <p>Kết quả ILSVRC-2012: <b>top-5 error 15.3%</b> (trung bình dự đoán của 7 CNN; một CNN đơn lẻ: 18.2% trên validation), đội hạng hai 26.2%. <span class="term" data-term="top-5-error">Top-5 error</span> = tỉ lệ ảnh mà đáp án đúng <em>không</em> nằm trong 5 dự đoán hàng đầu.</p>
 
           <h3 id="resnet" data-toc="ResNet (2015)">ResNet (2015): đi sâu bằng lối tắt</h3>
           <p>Suy nghĩ tự nhiên: mạng sâu hơn thì mạnh hơn. Nhưng He et al. thấy điều lạ: mạng thường ("plain") 56 layer có <b>training error cao hơn</b> mạng 20 layer (CIFAR-10). Không phải overfitting (overfitting thì train error thấp, test error cao) — mà là <b>khó tối ưu</b>: gọi là <span class="term" data-term="degradation-problem">degradation problem</span>.</p>
           <div class="k-callout k-callout--note">
             <p class="k-callout__title">Ghi chú</p>
-            <p>Tác giả cho rằng nguyên nhân <em>khó có thể</em> là vanishing gradient: các mạng plain này đều có BatchNorm, và họ kiểm tra thấy gradient lan ngược vẫn có độ lớn bình thường. Lý do thật sự "sẽ được nghiên cứu sau" (bài báo chỉ phỏng đoán plain net hội tụ rất chậm).</p>
+            <p>Tác giả cho rằng nguyên nhân <em>khó có thể</em> là vanishing gradient: các mạng plain này đều có <span class="term" data-term="batch-normalization">BatchNorm</span> (chuẩn hoá output mỗi layer về trung bình 0, phương sai 1 trên từng mini-batch, rồi co giãn lại bằng hai số học được), và họ kiểm tra thấy gradient lan ngược vẫn có độ lớn bình thường. Lý do thật sự "sẽ được nghiên cứu sau" (bài báo chỉ phỏng đoán plain net hội tụ rất chậm).</p>
           </div>
           <p>Lập luận: mạng 56 layer <em>ít nhất</em> phải làm được như mạng 20 layer — chỉ cần 36 layer thêm vào "không làm gì" (trả lại đúng input, gọi là identity). Vậy mà optimizer không tìm ra được. <b>Lời giải:</b> đừng bắt các layer học cả hàm $H(x)$; hãy cho chúng học <b>phần chênh lệch</b> $F(x)=H(x)-x$, rồi cộng input trở lại:</p>
           <p>$$y = F(x) + x$$</p>
           <p>Muốn "không làm gì" thì chỉ cần $F(x)=0$ — đẩy weight về 0 được <em>giả thuyết</em> là dễ hơn (tác giả hỗ trợ bằng thí nghiệm: các residual function học được có đầu ra nhỏ, Fig. 7). Đường "+x" là lối tắt (<span class="term" data-term="skip-connection">skip connection</span>); dạng identity không thêm parameter nào.</p>
           <p>Số liệu ImageNet (top-1 error, validation, Table 2 của bài báo):</p>
           <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-            <thead><tr><th></th><th class="num">18 layer</th><th class="num">34 layer</th></tr></thead>
+            <thead><tr><th></th><th class="num">18 layers</th><th class="num">34 layers</th></tr></thead>
             <tbody>
-              <tr><td><b>Plain</b></td><td class="num">27,94%</td><td class="num">28,54% (<b>tệ hơn</b> 18)</td></tr>
-              <tr class="is-hl"><td><b>ResNet</b></td><td class="num">27,88%</td><td class="num">25,03% (<b>tốt hơn</b> 18)</td></tr>
+              <tr><td><b>Plain</b></td><td class="num">27.94%</td><td class="num">28.54% (<b>tệ hơn</b> 18)</td></tr>
+              <tr class="is-hl"><td><b>ResNet</b></td><td class="num">27.88%</td><td class="num">25.03% (<b>tốt hơn</b> 18)</td></tr>
             </tbody>
           </table></div></div>
 
           <figure class="k-viz" id="viz-residual-gradient">
             <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive · toy model</span>Why the shortcut lets gradient through</h3>
               <div class="k-btns"><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button></div></header>
-            <p class="k-viz__goal"><b>Goal.</b> Thấy gradient qua $L$ layer plain là tích của $L$ hệ số $g$ (dễ teo về 0), còn qua residual là tích của $(1+g)$ nên không teo. Đây là <b>mô hình đồ chơi</b> minh hoạ cấu trúc phép nhân; bài ResNet 2015 không dùng lập luận này để giải thích degradation.</p>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy gradient qua $L$ layer plain là tích của $L$ hệ số $g$ (dễ teo về 0), còn qua residual là tích của $(1+g)$ — khi nhánh $F$ nhỏ ($g$ gần 0) thì tích này ở gần 1, không teo cũng không phình. Đây là <b>mô hình đồ chơi</b> minh hoạ cấu trúc phép nhân; bài ResNet 2015 không dùng lập luận này để giải thích degradation.</p>
             <div class="k-viz__stage" data-stage></div>
             <div class="k-controls">
               <label class="k-control"><span class="k-control__label">Layers L <output></output></span><input class="k-range" type="range" min="1" max="60" step="1" value="20" data-in="L"></label>
-              <label class="k-control"><span class="k-control__label">Local derivative g <output></output></span><input class="k-range" type="range" min="-0.9" max="1.5" step="0.05" value="0.5" data-in="g"></label>
+              <label class="k-control"><span class="k-control__label">Local derivative g <output></output></span><input class="k-range" type="range" min="-0.9" max="1.5" step="0.05" value="0.05" data-in="g"></label>
             </div>
             <dl class="k-readouts">
               <div><dt>Plain gᴸ</dt><dd data-k="plain">—</dd></div>
@@ -227,9 +227,9 @@
               <div><dt>1 + L·g</dt><dd data-k="lin">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Mỗi ô vuông là một layer; gradient đi từ phải (output) sang trái (input). Thanh trên mỗi ô là độ lớn gradient tại layer đó, thang log: vạch giữa là 1, thanh lên là lớn hơn 1, thanh xuống là nhỏ hơn 1 (mũi tên ở đầu thanh: vượt khung). <b>Để ý:</b> $L=20$, $g=0{,}5$: plain $0{,}5^{20}\approx9{,}5\cdot10^{-7}$ (gần như mất); residual $1{,}5^{20}\approx3325$ (không mất, nhưng có thể phình — thực tế cần normalization và khởi tạo nhỏ cho $F$). Kéo $g$ về gần 0 (F gần 0 lúc đầu): $(1+g)^L\approx1+Lg$, tức gần 1 khi $Lg$ nhỏ — gradient đi thẳng qua lối tắt.</p>
+              <p>Mỗi ô vuông là một layer; gradient đi từ phải (output) sang trái (input). Thanh trên mỗi ô là độ lớn gradient tại layer đó, thang log: vạch giữa là 1, thanh lên là lớn hơn 1, thanh xuống là nhỏ hơn 1 (mũi tên ở đầu thanh: vượt khung). <b>Để ý:</b> mặc định $L=20$, $g=0.05$ (nhánh $F$ gần 0, như lúc mới khởi tạo): plain $0.05^{20}\approx9.5\cdot10^{-27}$ — gần như mất hẳn; residual $1.05^{20}\approx2.65$ — vẫn cỡ 1. Kéo $L$ xuống 5: $(1+g)^L=1.276\approx1+Lg=1.25$, lệch 2% — khi $Lg$ nhỏ, gradient gần như đi thẳng qua lối tắt. Nếu $F$ lớn ($g=0.5$): plain $0.5^{20}\approx9.5\cdot10^{-7}$, còn residual $1.5^{20}\approx3325$ — không mất nhưng phình to, nên thực tế còn cần normalization và khởi tạo nhỏ cho $F$.</p>
               <p>Mô hình vô hướng đơn giản hoá: mạng thật là ma trận Jacobian, không phải một số, và bỏ qua ReLU sau phép cộng của ResNet gốc. Lập luận gradient này đến từ phân tích sau (He et al. 2016, "Identity Mappings"), không phải từ bài 2015. Không dùng để dự đoán số liệu thật.</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Plain: $x_{\ell+1}=f_\ell(x_\ell)$ với $\partial x_{\ell+1}/\partial x_\ell=g$, nên gradient tại layer đầu là $g^L$. Residual: $x_{\ell+1}=x_\ell+f_\ell(x_\ell)$, đạo hàm $1+g$, gradient $(1+g)^L$. Với $L=20$, $g=0{,}5$: $9{,}54\cdot10^{-7}$ so với $3325$. Với $g$ âm, $1+g$ có thể nhỏ hơn 1 và residual cũng teo; với $|g|&lt;1$ plain luôn teo.</p></div></details>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Plain: $x_{\ell+1}=f_\ell(x_\ell)$ với $\partial x_{\ell+1}/\partial x_\ell=g$, nên gradient tại layer đầu là $g^L$. Residual: $x_{\ell+1}=x_\ell+f_\ell(x_\ell)$, đạo hàm $1+g$, gradient $(1+g)^L$. Mặc định $L=20$, $g=0.05$: $9.54\cdot10^{-27}$ so với $2.653$. Với $g=0.5$: $9.54\cdot10^{-7}$ so với $3325$. Với $g$ âm, $1+g$ có thể nhỏ hơn 1 và residual cũng teo; với $|g|&lt;1$ plain luôn teo.</p></div></details>
             </figcaption>
           </figure>
         </section>
@@ -311,8 +311,8 @@
               <div><dt>Fully-connected to 4096</dt><dd data-k="fc">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Dải ô là một hàng của ảnh (ô sọc là padding); khung tô là các vị trí kernel đặt được, mỗi bước cách nhau $s$ ô. Khi ảnh dài, chỉ vẽ vài khung đầu và khung cuối. <b>Để ý:</b> bấm <em>Quiz 1</em> (ảnh 32, kernel 5×5) → $H_{out}=28$; <em>Quiz 2</em> (64 kernel 3×3 trên 3 kênh) → 1792 parameter — kéo $H$ đi đâu thì số này cũng không đổi. AlexNet conv1 (96 kernel 11×11×3, stride 4): với 224 ra $54{,}25$ — không nguyên; với 227 ra 55. Cột "fully-connected" so với việc nối cả ảnh $H\times H\times C$ vào 4096 neuron: 224×224×3 cần ≈ 616 triệu weight.</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>$H_{out}=\lfloor(H-k+2p)/s\rfloor+1$; số parameter $=K(k^2C+1)$. Ví dụ: (32, 5, 0, 1) → 28; (224, 11, 0, 4) → 54,25 (bài báo ghi 224, không nguyên); (227, 11, 0, 4) → 55. AlexNet conv1: $96\cdot11\cdot11\cdot3=34.848$ weight + 96 bias $=34.944$ parameter. Fully-connected 224×224×3 → 4096: $150.528\times4096\approx616$ triệu.</p></div></details>
+              <p>Dải ô là một hàng của ảnh (ô sọc là padding); khung tô là các vị trí kernel đặt được, mỗi bước cách nhau $s$ ô. Khi ảnh dài, chỉ vẽ vài khung đầu và khung cuối. <b>Để ý:</b> bấm <em>Quiz 1</em> (ảnh 32, kernel 5×5) → $H_{out}=28$; <em>Quiz 2</em> (64 kernel 3×3 trên 3 kênh) → 1792 parameter — kéo $H$ đi đâu thì số này cũng không đổi. AlexNet conv1 (96 kernel 11×11×3, stride 4): với 224 ra $54.25$ — không nguyên; với 227 ra 55. Cột "fully-connected" so với việc nối cả ảnh $H\times H\times C$ vào 4096 neuron: 224×224×3 cần ≈ 616 triệu weight.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>$H_{out}=\lfloor(H-k+2p)/s\rfloor+1$; số parameter $=K(k^2C+1)$. Ví dụ: (32, 5, 0, 1) → 28; (224, 11, 0, 4) → 54.25 (bài báo ghi 224, không nguyên); (227, 11, 0, 4) → 55. AlexNet conv1: $96\cdot11\cdot11\cdot3=34{,}848$ weight + 96 bias $=34{,}944$ parameter. Fully-connected 224×224×3 → 4096: $150{,}528\times4096\approx616$ triệu.</p></div></details>
             </figcaption>
           </figure>
 
@@ -342,22 +342,22 @@
             </ol>
             <p>Các kích thước "×48", "×192" là do mạng chia đôi trên 2 GPU (mỗi nửa chỉ thấy kênh trên GPU của nó ở conv2, conv4, conv5).</p>
             <ul>
-              <li><b>Lưu ý số học:</b> bài báo ghi input 224×224, nhưng $(224-11)/4+1=54{,}25$ không nguyên; với 227×227 thì ra 55 — một mâu thuẫn đã được cộng đồng ghi nhận. Bản cài đặt hiện đại thường dùng 227 hoặc thêm padding.</li>
-              <li><b>Overlapping pooling</b> (cửa sổ $z=3$, stride $s=2$) giảm top-1/top-5 error 0,4%/0,3% so với $z=s=2$.</li>
-              <li><b>Local Response Normalization</b> — giảm 1,4%/1,2%; ngày nay hầu như được thay bằng <span class="term" data-term="batch-normalization">BatchNorm</span>.</li>
-              <li><b>Huấn luyện:</b> <span class="term" data-term="sgd">SGD</span> batch 128, momentum 0,9, weight decay 0,0005, $\eta_0=0{,}01$ chia 10 khi validation error ngừng cải thiện (3 lần), ~90 epoch. <span class="term" data-term="data-augmentation">Data augmentation</span>: cắt ngẫu nhiên 224×224 từ ảnh 256×256 + lật ngang; thay đổi cường độ màu theo PCA.</li>
+              <li><b>Lưu ý số học:</b> bài báo ghi input 224×224, nhưng $(224-11)/4+1=54.25$ không nguyên; với 227×227 thì ra 55 — một mâu thuẫn đã được cộng đồng ghi nhận. Bản cài đặt hiện đại thường dùng 227 hoặc thêm padding.</li>
+              <li><b>Overlapping pooling</b> (cửa sổ $z=3$, stride $s=2$) giảm top-1/top-5 error 0.4%/0.3% so với $z=s=2$.</li>
+              <li><b>Local Response Normalization</b> — giảm 1.4%/1.2%; ngày nay hầu như được thay bằng <span class="term" data-term="batch-normalization">BatchNorm</span>.</li>
+              <li><b>Huấn luyện:</b> <span class="term" data-term="sgd">SGD</span> batch 128, momentum 0.9, weight decay 0.0005, $\eta_0=0.01$ chia 10 khi validation error ngừng cải thiện (3 lần), ~90 epoch. <span class="term" data-term="data-augmentation">Data augmentation</span>: cắt ngẫu nhiên 224×224 từ ảnh 256×256 + lật ngang; thay đổi cường độ màu theo PCA.</li>
               <li><b>Pre-train rồi fine-tune đã có ở đây:</b> hai trong bảy CNN của bản nộp ILSVRC-2012 được pre-train trên toàn bộ ImageNet Fall 2011 (15 triệu ảnh, 22 nghìn lớp) rồi "fine-tuning" trên ILSVRC-2012 (bài báo, Table 2) — cùng tinh thần với GPT (<a href="07-pretraining.html">ch.07</a>, <a href="09-finetuning-rlhf.html">09</a>), nhưng đây là pre-train <b>có nhãn</b> (supervised); bài báo nói rõ không dùng unsupervised pre-training.</li>
             </ul>
           </div></details>
 
           <details class="k-details k-details--deep"><summary>Ensemble và số liệu chi tiết (Table 2 AlexNet)</summary><div class="k-details__body">
             <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-              <thead><tr><th>Cấu hình</th><th class="num">Top-5 error</th><th>Tập</th></tr></thead>
+              <thead><tr><th>Setup</th><th class="num">Top-5 error</th><th>Set</th></tr></thead>
               <tbody>
-                <tr><td>1 CNN</td><td class="num">18,2%</td><td>val</td></tr>
-                <tr><td>5 CNN</td><td class="num">16,4%</td><td>val</td></tr>
-                <tr><td>1 CNN pre-train trên Fall 2011</td><td class="num">16,6%</td><td>val</td></tr>
-                <tr class="is-hl"><td>7 CNN</td><td class="num">15,3%</td><td>test</td></tr>
+                <tr><td>1 CNN</td><td class="num">18.2%</td><td>val</td></tr>
+                <tr><td>5 CNN</td><td class="num">16.4%</td><td>val</td></tr>
+                <tr><td>1 CNN pre-train trên Fall 2011</td><td class="num">16.6%</td><td>val</td></tr>
+                <tr class="is-hl"><td>7 CNN</td><td class="num">15.3%</td><td>test</td></tr>
               </tbody>
             </table></div></div>
           </div></details>
@@ -372,29 +372,29 @@
             <table class="k-table k-table--compact" data-k-sort>
               <thead><tr><th>Model</th><th class="num">FLOPs (multiply-add)</th></tr></thead>
               <tbody>
-                <tr><td>ResNet-34 (và plain-34)</td><td class="num" data-value="3.6">3,6 tỉ — 18% VGG-19</td></tr>
-                <tr><td>ResNet-50</td><td class="num" data-value="3.8">3,8 tỉ</td></tr>
-                <tr class="is-hl"><td>ResNet-152</td><td class="num" data-value="11.3">11,3 tỉ</td></tr>
-                <tr><td>VGG-16</td><td class="num" data-value="15.3">15,3 tỉ</td></tr>
-                <tr><td>VGG-19</td><td class="num" data-value="19.6">19,6 tỉ</td></tr>
+                <tr><td>ResNet-34 (và plain-34)</td><td class="num" data-value="3.6">3.6 tỉ — 18% VGG-19</td></tr>
+                <tr><td>ResNet-50</td><td class="num" data-value="3.8">3.8 tỉ</td></tr>
+                <tr class="is-hl"><td>ResNet-152</td><td class="num" data-value="11.3">11.3 tỉ</td></tr>
+                <tr><td>VGG-16</td><td class="num" data-value="15.3">15.3 tỉ</td></tr>
+                <tr><td>VGG-19</td><td class="num" data-value="19.6">19.6 tỉ</td></tr>
               </tbody>
             </table>
           </div></details>
 
           <details class="k-details k-details--deep"><summary>Ba kiểu shortcut (Table 3, top-1 val, 34 layer)</summary><div class="k-details__body">
             <table class="k-table k-table--compact" data-k-sort>
-              <thead><tr><th>Kiểu</th><th>Cách làm</th><th class="num">Top-1 error</th></tr></thead>
+              <thead><tr><th>Type</th><th>How</th><th class="num">Top-1 error</th></tr></thead>
               <tbody>
-                <tr><td>(A)</td><td>Đệm số 0 khi tăng kênh</td><td class="num" data-value="25.03">25,03%</td></tr>
-                <tr><td>(B)</td><td>Projection chỉ khi tăng kênh</td><td class="num" data-value="24.52">24,52%</td></tr>
-                <tr><td>(C)</td><td>Mọi shortcut đều là projection</td><td class="num" data-value="24.19">24,19%</td></tr>
+                <tr><td>(A)</td><td>Đệm số 0 khi tăng kênh</td><td class="num" data-value="25.03">25.03%</td></tr>
+                <tr><td>(B)</td><td>Projection chỉ khi tăng kênh</td><td class="num" data-value="24.52">24.52%</td></tr>
+                <tr><td>(C)</td><td>Mọi shortcut đều là projection</td><td class="num" data-value="24.19">24.19%</td></tr>
               </tbody>
             </table>
             <p>Chênh lệch nhỏ nên tác giả kết luận projection không thiết yếu để giải degradation; ResNet-50/101/152 dùng (B).</p>
           </div></details>
 
           <details class="k-details k-details--deep"><summary>Giới hạn của độ sâu: ResNet-1202</summary><div class="k-details__body">
-            <p>ResNet-1202 trên CIFAR-10 (19,4 triệu parameter) có test error 7,93%, <em>tệ hơn</em> ResNet-110 (6,43% là lần tốt nhất trong 5 lần chạy; trung bình 6,61±0,16%) dù training error tương tự (cả hai rất thấp; 1202 layer đạt &lt;0,1%) — tác giả cho là overfitting trên tập dữ liệu nhỏ. Residual giải quyết bài toán <b>tối ưu</b>, không giải quyết overfitting.</p>
+            <p>ResNet-1202 trên CIFAR-10 (19.4 triệu parameter) có test error 7.93%, <em>tệ hơn</em> ResNet-110 (6.43% là lần tốt nhất trong 5 lần chạy; trung bình 6.61±0.16%) dù training error tương tự (cả hai rất thấp; 1202 layer đạt &lt;0.1%) — tác giả cho là overfitting trên tập dữ liệu nhỏ. Residual giải quyết bài toán <b>tối ưu</b>, không giải quyết overfitting.</p>
           </div></details>
 
           <details class="k-details k-details--deep"><summary>Pseudo-code residual block (PyTorch-style)</summary><div class="k-details__body">
@@ -416,7 +416,7 @@
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Mạng sâu hơn kém hơn là do overfitting"</p><p>Degradation problem khác overfitting: chính <b>training error</b> cũng tăng. Đây là vấn đề tối ưu.</p></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Residual = thêm thông tin mới"</p><p>Lối tắt không thêm parameter; nó chỉ đổi cách <em>tham số hoá</em> để việc học "thay đổi nhỏ quanh identity" trở nên dễ.</p></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "AlexNet là CNN đầu tiên"</p><p>Không: LeNet (LeCun et al., 1989–1998) đã dùng CNN để đọc chữ số. AlexNet là CNN <em>lớn</em> đầu tiên thắng thuyết phục trên ImageNet nhờ GPU, ReLU, dropout và dữ liệu lớn.</p></div>
-          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Top-5 error 15,3% nghĩa là đúng 84,7% theo nghĩa thông thường"</p><p>Đúng 84,7% theo nghĩa <em>đáp án nằm trong 5 đoán đầu</em>; top-1 error của AlexNet cao hơn nhiều (ví dụ 37,5% trên ILSVRC-2010).</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Top-5 error 15.3% nghĩa là đúng 84.7% theo nghĩa thông thường"</p><p>Đúng 84.7% theo nghĩa <em>đáp án nằm trong 5 đoán đầu</em>; top-1 error của AlexNet cao hơn nhiều (ví dụ 37.5% trên ILSVRC-2010).</p></div>
         </section>
 
         <!-- PAPER -->
@@ -428,7 +428,7 @@
               <div>
                 <h3 class="k-paper__title"><a href="https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" target="_blank" rel="noopener" lang="en">ImageNet Classification with Deep Convolutional Neural Networks</a></h3>
                 <p class="k-paper__authors" lang="en">Alex Krizhevsky, Ilya Sutskever, Geoffrey E. Hinton</p>
-                <p class="k-paper__gist">CNN lớn (60M parameter) train end-to-end trên GPU với ReLU, dropout, data augmentation — hạ top-5 error ILSVRC-2012 xuống 15,3% so với 26,2% của đội hạng hai.</p>
+                <p class="k-paper__gist">CNN lớn (60M parameter) train end-to-end trên GPU với ReLU, dropout, data augmentation — hạ top-5 error ILSVRC-2012 xuống 15.3% so với 26.2% của đội hạng hai.</p>
                 <div class="k-paper__tags"><span class="k-chip">CNN</span><span class="k-chip">GPU</span><span class="k-chip">ReLU</span><span class="k-chip">Dropout</span><button class="k-btn k-btn--sm" type="button" data-k-open="paper-alexnet">Paper notes</button></div>
               </div>
             </article>
@@ -448,11 +448,11 @@
               <h3>Vấn đề</h3>
               <p>Nhận dạng vật thể trong ảnh thực (1000 lớp) — các phương pháp đặc trưng thủ công (SIFT + Fisher Vector, sparse coding) dừng ở top-5 error ~26%.</p>
               <h3>Ý tưởng chính</h3>
-              <p>CNN lớn (60M parameter, 650.000 neuron) train end-to-end trên GPU, ReLU, dropout, data augmentation.</p>
+              <p>CNN lớn (60M parameter, 650,000 neuron) train end-to-end trên GPU, ReLU, dropout, data augmentation.</p>
               <h3>Kết quả</h3>
               <ul>
-                <li>ILSVRC-2010 test top-1/top-5 37,5%/17,0% (tốt nhất đã công bố trước đó 45,7%/25,7%; thắng cuộc thi 2010: 47,1%/28,2%).</li>
-                <li>ILSVRC-2012 top-5 15,3% (ensemble) so với 26,2% của hạng hai.</li>
+                <li>ILSVRC-2010 test top-1/top-5 37.5%/17.0% (tốt nhất đã công bố trước đó 45.7%/25.7%; thắng cuộc thi 2010: 47.1%/28.2%).</li>
+                <li>ILSVRC-2012 top-5 15.3% (ensemble) so với 26.2% của hạng hai.</li>
               </ul>
               <h3>Vì sao quan trọng với LLM</h3>
               <p>Chứng minh công thức "mô hình lớn + dữ liệu lớn + GPU + gradient descent" — công thức mà LLM đẩy lên cực hạn; và đã dùng pre-train rồi fine-tune.</p>
@@ -469,7 +469,7 @@
               <h3>Kết quả</h3>
               <ul>
                 <li>Mạng 152 layer — sâu gấp 8 lần VGG nhưng ít phức tạp hơn.</li>
-                <li>Ensemble top-5 test 3,57%, giải nhất ILSVRC 2015; ResNet-152 đơn lẻ top-5 val 4,49%.</li>
+                <li>Ensemble top-5 test 3.57%, giải nhất ILSVRC 2015; ResNet-152 đơn lẻ top-5 val 4.49%.</li>
               </ul>
               <h3>Vì sao quan trọng với LLM</h3>
               <p>Mỗi layer Transformer kiểu decoder-only như GPT có 2 residual connection (quanh attention và quanh FFN). Residual connection được coi là yếu tố then chốt để train mạng sâu như GPT-3 (96 layer) — đây là suy luận từ kinh nghiệm chung; bài ResNet chỉ chứng minh trên CNN ảnh.</p>
@@ -484,14 +484,14 @@
           <p>Bấm tiêu đề cột để sắp xếp; gõ vào ô lọc để tìm.</p>
           <h3 id="table-ilsvrc" data-toc="ILSVRC over time">ILSVRC — top-5 error theo thời gian</h3>
           <table class="k-table k-table--sticky-col" data-k-sort data-k-filter="Filter methods…">
-            <thead><tr><th>Phương pháp</th><th class="num">Năm</th><th class="num">Top-5 error</th><th>Tập</th><th>Nguồn</th></tr></thead>
+            <thead><tr><th>Method</th><th class="num">Year</th><th class="num">Top-5 error</th><th>Set</th><th>Source</th></tr></thead>
             <tbody>
-              <tr><td>Sparse coding (tốt nhất cuộc thi 2010)</td><td class="num" data-value="2010">2010</td><td class="num" data-value="28.2">28,2%</td><td>test 2010</td><td>AlexNet Table 1</td></tr>
-              <tr><td>SIFT + Fisher Vectors</td><td class="num" data-value="0">—</td><td class="num" data-value="25.7">25,7%</td><td>test 2010</td><td>AlexNet Table 1</td></tr>
-              <tr><td>Đội hạng hai ILSVRC-2012</td><td class="num" data-value="2012">2012</td><td class="num" data-value="26.2">26,2%</td><td>test 2012</td><td>AlexNet §6</td></tr>
-              <tr class="is-hl"><td><b>AlexNet (7 CNN)</b></td><td class="num" data-value="2012">2012</td><td class="num" data-value="15.3">15,3%</td><td>test 2012</td><td>AlexNet Table 2</td></tr>
-              <tr><td>ResNet-152 (1 mô hình)</td><td class="num" data-value="2015">2015</td><td class="num" data-value="4.49">4,49%</td><td>val</td><td>ResNet Table 4</td></tr>
-              <tr class="is-hl"><td><b>ResNet ensemble</b></td><td class="num" data-value="2015">2015</td><td class="num" data-value="3.57">3,57%</td><td>test</td><td>ResNet §4.1</td></tr>
+              <tr><td>Sparse coding (tốt nhất cuộc thi 2010)</td><td class="num" data-value="2010">2010</td><td class="num" data-value="28.2">28.2%</td><td>test 2010</td><td>AlexNet Table 1</td></tr>
+              <tr><td>SIFT + Fisher Vectors</td><td class="num" data-value="0">—</td><td class="num" data-value="25.7">25.7%</td><td>test 2010</td><td>AlexNet Table 1</td></tr>
+              <tr><td>Đội hạng hai ILSVRC-2012</td><td class="num" data-value="2012">2012</td><td class="num" data-value="26.2">26.2%</td><td>test 2012</td><td>AlexNet §6</td></tr>
+              <tr class="is-hl"><td><b>AlexNet (7 CNN)</b></td><td class="num" data-value="2012">2012</td><td class="num" data-value="15.3">15.3%</td><td>test 2012</td><td>AlexNet Table 2</td></tr>
+              <tr><td>ResNet-152 (1 mô hình)</td><td class="num" data-value="2015">2015</td><td class="num" data-value="4.49">4.49%</td><td>val</td><td>ResNet Table 4</td></tr>
+              <tr class="is-hl"><td><b>ResNet ensemble</b></td><td class="num" data-value="2015">2015</td><td class="num" data-value="3.57">3.57%</td><td>test</td><td>ResNet §4.1</td></tr>
             </tbody>
             <caption>Các dòng khác tập dữ liệu (test 2010 / test 2012 / val) nên chỉ so sánh trong cùng loại.</caption>
           </table>
@@ -500,10 +500,10 @@
           <table class="k-table" data-k-sort>
             <thead><tr><th>Model</th><th class="num">Layers</th><th class="num">Top-1 error</th></tr></thead>
             <tbody>
-              <tr><td>plain-18</td><td class="num">18</td><td class="num" data-value="27.94">27,94%</td></tr>
-              <tr><td>plain-34</td><td class="num">34</td><td class="num" data-value="28.54">28,54%</td></tr>
-              <tr><td>ResNet-18</td><td class="num">18</td><td class="num" data-value="27.88">27,88%</td></tr>
-              <tr class="is-hl"><td><b>ResNet-34 (A)</b></td><td class="num">34</td><td class="num" data-value="25.03">25,03%</td></tr>
+              <tr><td>plain-18</td><td class="num">18</td><td class="num" data-value="27.94">27.94%</td></tr>
+              <tr><td>plain-34</td><td class="num">34</td><td class="num" data-value="28.54">28.54%</td></tr>
+              <tr><td>ResNet-18</td><td class="num">18</td><td class="num" data-value="27.88">27.88%</td></tr>
+              <tr class="is-hl"><td><b>ResNet-34 (A)</b></td><td class="num">34</td><td class="num" data-value="25.03">25.03%</td></tr>
             </tbody>
           </table>
         </section>

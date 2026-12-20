@@ -11,27 +11,27 @@ const md = fs.readFileSync(path.join(DIR, 'content/glossary.md'), 'utf8');
 
 /* Tên tiếng Việt cho cột Vietnamese và tooltip. */
 const VI = {
-  'activation-function': 'Hàm kích hoạt', 'active-parameters': 'Tham số hoạt động', 'adam': 'Thuật toán tối ưu Adam', 'agent': 'Tác nhân',
+  'activation-function': 'Hàm kích hoạt', 'activations': 'Giá trị kích hoạt', 'active-parameters': 'Tham số hoạt động', 'adam': 'Thuật toán tối ưu Adam', 'agent': 'Tác nhân',
   'alexnet': 'Mạng AlexNet', 'alignment': 'Căn chỉnh theo ý người', 'alignment-tax': 'Cái giá của căn chỉnh', 'attention-head': 'Đầu chú ý',
   'attention-weight': 'Trọng số chú ý', 'autoregressive': 'Tự hồi quy', 'backpropagation': 'Lan truyền ngược', 'bias': 'Độ lệch',
   'bleu': 'Điểm BLEU (chất lượng dịch)', 'bpe': 'Gộp cặp byte', 'causal-mask': 'Mặt nạ nhân quả', 'chain-rule': 'Quy tắc chuỗi',
   'chinchilla': 'Mô hình Chinchilla', 'cnn': 'Mạng tích chập', 'compute': 'Lượng tính toán', 'compute-optimal': 'Tối ưu theo compute',
   'context-window': 'Cửa sổ ngữ cảnh', 'convolution': 'Tích chập', 'cosine-similarity': 'Độ tương đồng cosin', 'cross-entropy-loss': 'Hàm mất mát cross-entropy',
   'decode': 'Giai đoạn sinh', 'decoder': 'Bộ giải mã', 'decoder-only': 'Chỉ có bộ giải mã', 'deep-learning': 'Học sâu',
-  'degradation-problem': 'Vấn đề suy giảm', 'derivative': 'Đạo hàm', 'discriminator': 'Mạng phân biệt', 'dropout': 'Tắt ngẫu nhiên nơ-ron',
-  'embedding': 'Véc-tơ nhúng', 'embedding-matrix': 'Ma trận nhúng', 'encoder': 'Bộ mã hoá', 'epoch': 'Một lượt dữ liệu', 'expert': 'Chuyên gia',
+  'degradation-problem': 'Vấn đề suy giảm', 'derivative': 'Đạo hàm', 'discriminator': 'Mạng phân biệt', 'dropout': 'Tắt ngẫu nhiên neuron',
+  'embedding': 'Vector nhúng', 'embedding-matrix': 'Ma trận nhúng', 'encoder': 'Bộ mã hoá', 'epoch': 'Một lượt dữ liệu', 'expert': 'Chuyên gia',
   'feature-map': 'Bản đồ đặc trưng', 'feed-forward-network': 'Mạng truyền thẳng', 'few-shot': 'Vài ví dụ mẫu', 'fine-tuning': 'Tinh chỉnh',
   'flops': 'Số phép tính dấu phẩy động', 'fp16': 'Số thực 16 bit', 'gan': 'Mạng đối kháng sinh', 'generative-model': 'Mô hình sinh',
   'generator': 'Mạng sinh', 'gpt': 'Họ mô hình GPT', 'gpu': 'Bộ xử lý đồ hoạ', 'gradient': 'Gradient (độ dốc)', 'gradient-descent': 'Giảm dần theo gradient',
   'grouped-query-attention': 'Attention chia nhóm query', 'hallucination': 'Ảo giác (bịa thông tin)', 'hidden-layer': 'Lớp ẩn', 'imagenet': 'Bộ dữ liệu ImageNet',
   'in-context-learning': 'Học trong ngữ cảnh', 'inference': 'Suy luận (chạy mô hình)', 'instruction-tuning': 'Tinh chỉnh theo hướng dẫn', 'int4': 'Số nguyên 4 bit',
   'int8': 'Số nguyên 8 bit', 'isoflop': 'Cùng mức FLOPs', 'kernel': 'Bộ lọc', 'key': 'Khoá (nhãn để so khớp)', 'kl-divergence': 'Độ lệch KL',
-  'kv-cache': 'Bộ nhớ đệm Key–Value', 'language-model': 'Mô hình ngôn ngữ', 'latent-vector': 'Véc-tơ ẩn', 'layer': 'Lớp', 'layer-normalization': 'Chuẩn hoá theo lớp',
+  'kv-cache': 'Bộ nhớ đệm Key–Value', 'language-model': 'Mô hình ngôn ngữ', 'latent-vector': 'Vector ẩn', 'layer': 'Lớp', 'layer-normalization': 'Chuẩn hoá theo lớp',
   'learning-rate': 'Tốc độ học', 'linear': 'Tuyến tính', 'load-balancing': 'Cân bằng tải', 'local-connectivity': 'Kết nối cục bộ', 'log-log-plot': 'Đồ thị log-log',
   'logits': 'Điểm thô trước softmax', 'lora': 'Tinh chỉnh hạng thấp', 'loss-function': 'Hàm mất mát', 'minimax': 'Trò chơi minimax', 'mini-batch': 'Lô nhỏ',
   'mixture-of-experts': 'Hỗn hợp chuyên gia', 'mlp': 'Mạng nhiều lớp', 'mode-collapse': 'Sụp mode', 'momentum': 'Quán tính', 'mse': 'Sai số bình phương trung bình',
-  'multi-head-attention': 'Chú ý nhiều đầu', 'multi-query-attention': 'Attention một cặp key/value', 'neural-network': 'Mạng nơ-ron', 'neuron': 'Nơ-ron nhân tạo',
-  'next-token-prediction': 'Đoán token tiếp theo', 'one-hot-vector': 'Véc-tơ one-hot', 'one-shot': 'Một ví dụ mẫu', 'oov': 'Từ ngoài từ điển',
+  'multi-head-attention': 'Chú ý nhiều đầu', 'multi-query-attention': 'Attention một cặp key/value', 'neural-network': 'Mạng neuron', 'neuron': 'Neuron nhân tạo',
+  'next-token-prediction': 'Đoán token tiếp theo', 'one-hot-vector': 'Vector one-hot', 'one-shot': 'Một ví dụ mẫu', 'oov': 'Từ ngoài từ điển',
   'outlier': 'Giá trị ngoại lai', 'overfitting': 'Học vẹt', 'parameter': 'Tham số', 'perplexity': 'Độ phân vân', 'policy': 'Chính sách', 'pooling': 'Gộp',
   'positional-encoding': 'Mã hoá vị trí', 'post-training-quantization': 'Lượng tử hoá sau huấn luyện', 'power-law': 'Luật luỹ thừa', 'ppo': 'Thuật toán PPO',
   'pre-training': 'Tiền huấn luyện', 'prefill': 'Giai đoạn đọc prompt', 'probability-distribution': 'Phân phối xác suất', 'prompt': 'Lời nhắc đầu vào',
@@ -52,6 +52,8 @@ const VI = {
 
 /* Ghi đè / bổ sung (alias, more có TeX). Alias là chữ khác trỏ về cùng mục khi .term không có data-term. */
 const EXTRA = {
+  'activations': { aliases: ['activation', 'activation values'] },
+  'activation-function': { aliases: ['activation function', 'ReLU'] },
   'self-attention': { more: '$\\mathrm{Attention}(Q,K,V)=\\mathrm{softmax}(QK^\\top/\\sqrt{d_k})\\,V$', aliases: ['scaled dot-product'] },
   'scaled-dot-product-attention': { more: 'Chia $\\sqrt{d_k}$ để điểm không quá lớn khi số chiều lớn, tránh softmax bị "gắt" gần one-hot.' },
   'mixture-of-experts': { en: 'Mixture of Experts (MoE)', aliases: ['MoE', 'experts'] },

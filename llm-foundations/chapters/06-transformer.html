@@ -74,7 +74,7 @@
           <ul>
             <li>Sau chương 05, mỗi token là một vector nhưng chưa biết gì về hàng xóm. <span class="term" data-term="self-attention">Self-Attention</span> cho nó "hỏi" cả câu trong một bước.</li>
             <li>Mỗi token có ba vector học được: <span class="term" data-term="query">Query</span> (tôi tìm gì), <span class="term" data-term="key">Key</span> (tôi là gì), <span class="term" data-term="value">Value</span> (tôi mang thông tin gì).</li>
-            <li><span class="term" data-term="transformer">Transformer</span> = xếp chồng nhiều lớp: attention (trộn thông tin giữa các token) + một mạng nhỏ cho từng token + lối tắt (residual) + chuẩn hoá.</li>
+            <li><span class="term" data-term="transformer">Transformer</span> = xếp chồng nhiều block giống nhau, mỗi block gồm: attention (trộn thông tin giữa các token) + một mạng nhỏ cho từng token + lối tắt (residual) + <span class="term" data-term="layer-normalization">LayerNorm</span> (kéo các con số về cỡ vừa phải để chúng không phình to hay teo nhỏ qua nhiều block).</li>
           </ul>
         </aside>
 
@@ -98,24 +98,24 @@
           <h3 id="attention-numbers" data-toc="Attention by hand">Attention bằng số: 3 token</h3>
           <p>Câu "con mèo ngủ" có 3 token. Giả sử sau khi nhân <span class="term" data-term="embedding">Embedding</span> với các ma trận đã học, mỗi token có ba vector 2 chiều (2 chiều cho dễ tính, $d_k=2$):</p>
           <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-              <thead><tr><th>Token</th><th>Query $q$ — tôi tìm gì</th><th>Key $k$ — tôi là gì</th><th>Value $v$ — tôi mang gì</th></tr></thead>
+              <thead><tr><th>Token</th><th class="num">Query $q$<br><small>tôi tìm gì</small></th><th class="num">Key $k$<br><small>tôi là gì</small></th><th class="num">Value $v$<br><small>tôi mang gì</small></th></tr></thead>
               <tbody>
-                <tr><td><b>con</b></td><td class="num">(1; 0)</td><td class="num">(1; 0)</td><td class="num">(1; 0)</td></tr>
-                <tr><td><b>mèo</b></td><td class="num">(0; 1)</td><td class="num">(0; 2)</td><td class="num">(0; 1)</td></tr>
-                <tr><td><b>ngủ</b></td><td class="num">(1; 1)</td><td class="num">(1; 1)</td><td class="num">(0,5; 0,5)</td></tr>
+                <tr><td><b>con</b></td><td class="num">(1, 0)</td><td class="num">(1, 0)</td><td class="num">(1, 0)</td></tr>
+                <tr><td><b>mèo</b></td><td class="num">(0, 1)</td><td class="num">(0, 2)</td><td class="num">(0, 1)</td></tr>
+                <tr><td><b>ngủ</b></td><td class="num">(1, 1)</td><td class="num">(1, 1)</td><td class="num">(0.5, 0.5)</td></tr>
               </tbody>
             </table></div></div>
           <p>Ba bước, mỗi bước một tab:</p>
           <div class="k-tabs">
             <div class="k-tabs__list"><button class="k-tabs__tab">1 · Scores</button><button class="k-tabs__tab">2 · Softmax</button><button class="k-tabs__tab">3 · Weighted sum</button></div>
             <div class="k-tabs__panel">
-              <p><b>Điểm khớp:</b> lấy tích vô hướng (nhân từng cặp số rồi cộng) của query token này với key của từng token, rồi chia $\sqrt{d_k}=\sqrt2\approx1{,}414$. Ví dụ "mèo" hỏi "mèo": $(0\cdot0+1\cdot2)/1{,}414=1{,}414$.</p>
+              <p><b>Điểm khớp:</b> lấy tích vô hướng (nhân từng cặp số rồi cộng) của query token này với key của từng token, rồi chia $\sqrt{d_k}=\sqrt2\approx1.414$. Ví dụ "mèo" hỏi "mèo": $(0\cdot0+1\cdot2)/1.414=1.414$.</p>
               <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
                 <thead><tr><th>query ↓ / key →</th><th class="num">con</th><th class="num">mèo</th><th class="num">ngủ</th></tr></thead>
                 <tbody>
-                  <tr><td><b>con</b></td><td class="num">0,707</td><td class="num">0</td><td class="num">0,707</td></tr>
-                  <tr><td><b>mèo</b></td><td class="num">0</td><td class="num">1,414</td><td class="num">0,707</td></tr>
-                  <tr><td><b>ngủ</b></td><td class="num">0,707</td><td class="num">1,414</td><td class="num">1,414</td></tr>
+                  <tr><td><b>con</b></td><td class="num">0.707</td><td class="num">0</td><td class="num">0.707</td></tr>
+                  <tr><td><b>mèo</b></td><td class="num">0</td><td class="num">1.414</td><td class="num">0.707</td></tr>
+                  <tr><td><b>ngủ</b></td><td class="num">0.707</td><td class="num">1.414</td><td class="num">1.414</td></tr>
                 </tbody>
               </table></div></div>
             </div>
@@ -124,16 +124,16 @@
               <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
                 <thead><tr><th>query ↓ / key →</th><th class="num">con</th><th class="num">mèo</th><th class="num">ngủ</th></tr></thead>
                 <tbody>
-                  <tr><td><b>con</b></td><td class="num">0,401</td><td class="num">0,198</td><td class="num">0,401</td></tr>
-                  <tr class="is-hl"><td><b>mèo</b></td><td class="num">0,140</td><td class="num"><b>0,576</b></td><td class="num">0,284</td></tr>
-                  <tr><td><b>ngủ</b></td><td class="num">0,198</td><td class="num">0,401</td><td class="num">0,401</td></tr>
+                  <tr><td><b>con</b></td><td class="num">0.401</td><td class="num">0.198</td><td class="num">0.401</td></tr>
+                  <tr class="is-hl"><td><b>mèo</b></td><td class="num">0.140</td><td class="num"><b>0.576</b></td><td class="num">0.284</td></tr>
+                  <tr><td><b>ngủ</b></td><td class="num">0.198</td><td class="num">0.401</td><td class="num">0.401</td></tr>
                 </tbody>
               </table></div></div>
             </div>
             <div class="k-tabs__panel">
               <p><b>Trung bình có trọng số các value.</b> Output của "mèo":</p>
-              <p>$$0{,}140\cdot(1;0)+0{,}576\cdot(0;1)+0{,}284\cdot(0{,}5;0{,}5)=(0{,}282;\ 0{,}718)$$</p>
-              <p>Đọc là: lấy 14% thông tin của "con", 57,6% của chính "mèo", 28,4% của "ngủ", cộng lại. Tương tự: con → (0,602; 0,398), ngủ → (0,398; 0,602).</p>
+              <p>$$0.140\cdot(1,0)+0.576\cdot(0,1)+0.284\cdot(0.5,0.5)=(0.282,\ 0.718)$$</p>
+              <p>Đọc là: lấy 14% thông tin của "con", 57.6% của chính "mèo", 28.4% của "ngủ", cộng lại. Tương tự: con → (0.602, 0.398), ngủ → (0.398, 0.602).</p>
             </div>
           </div>
           <p>Mỗi output là vector <b>mới</b> của token, đã pha thông tin từ các token nó chú ý.</p>
@@ -144,13 +144,13 @@
             <thead><tr><th>query ↓ / key →</th><th class="num">con</th><th class="num">mèo</th><th class="num">ngủ</th></tr></thead>
             <tbody>
               <tr><td><b>con</b></td><td class="num">1</td><td class="num">0</td><td class="num">0</td></tr>
-              <tr><td><b>mèo</b></td><td class="num">0,196</td><td class="num">0,804</td><td class="num">0</td></tr>
-              <tr><td><b>ngủ</b></td><td class="num">0,198</td><td class="num">0,401</td><td class="num">0,401</td></tr>
+              <tr><td><b>mèo</b></td><td class="num">0.196</td><td class="num">0.804</td><td class="num">0</td></tr>
+              <tr><td><b>ngủ</b></td><td class="num">0.198</td><td class="num">0.401</td><td class="num">0.401</td></tr>
             </tbody>
           </table></div></div>
-          <p>"con" chỉ nhìn được chính nó → output = (1; 0). "mèo" → (0,196; 0,804). Hàng cuối không đổi vì nó vốn được nhìn mọi token đứng trước.</p>
+          <p>"con" chỉ nhìn được chính nó → output = (1, 0). "mèo" → (0.196, 0.804). Hàng cuối không đổi vì nó vốn được nhìn mọi token đứng trước.</p>
 
-          <figure class="k-viz" id="viz-attention-calculator">
+          <figure class="k-viz" data-k-minfont id="viz-attention-calculator">
             <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Attention calculator: 3 tokens</h3>
               <div class="k-btns">
                 <button class="k-btn k-btn--sm" type="button" data-act="mask" aria-pressed="false">Causal mask</button>
@@ -171,11 +171,11 @@
             </dl>
             <figcaption class="k-viz__caption">
               <p>Sửa số trong Q, K, V; rê chuột hoặc chạm vào ô của S hay A để thấy phép tính; chạm tên token ở hàng cung để đổi token đang hỏi. <b>Để ý:</b> kéo c lên 8 — mỗi hàng của A dồn gần hết vào một ô (gần one-hot). Đó là lý do chia $\sqrt{d_k}$: giữ điểm không quá lớn khi $d_k$ lớn. Q, K, V ở đây cho sẵn; trong mô hình thật chúng bằng $XW_Q$, $XW_K$, $XW_V$ với $W$ học được.</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Với số mặc định và không mask, các hàng của A là (0,401; 0,198; 0,401), (0,140; 0,576; 0,284), (0,198; 0,401; 0,401); output là (0,602; 0,398), (0,282; 0,718), (0,398; 0,602). Bật mask: A = (1; 0; 0), (0,196; 0,804; 0), (0,198; 0,401; 0,401); output (1; 0), (0,196; 0,804), (0,398; 0,602). Cùng số với ba bảng phía trên.</p></div></details>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Với số mặc định và không mask, các hàng của A là (0.401, 0.198, 0.401), (0.140, 0.576, 0.284), (0.198, 0.401, 0.401); output là (0.602, 0.398), (0.282, 0.718), (0.398, 0.602). Bật mask: A = (1, 0, 0), (0.196, 0.804, 0), (0.198, 0.401, 0.401); output (1, 0), (0.196, 0.804), (0.398, 0.602). Cùng số với ba bảng phía trên.</p></div></details>
             </figcaption>
           </figure>
 
-          <figure class="k-viz" id="viz-attention-heatmap">
+          <figure class="k-viz" data-k-minfont id="viz-attention-heatmap">
             <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive · illustrative numbers</span>Reading an attention heatmap</h3>
               <div class="k-btns">
                 <button class="k-btn k-btn--sm" type="button" data-act="nums" aria-pressed="false">Show numbers</button>
@@ -189,7 +189,7 @@
             </dl>
             <figcaption class="k-viz__caption">
               <p>Rê chuột hoặc chạm một hàng để vẽ cung từ token đó tới các token nó nhìn; cung càng dày, weight càng lớn. <b>Để ý:</b> hàng "nó" dồn 64% vào "mèo" — kiểu mẫu hay gặp khi một <span class="term" data-term="attention-head">Attention Head</span> học quan hệ đại từ–danh từ. Head trong mô hình thật thường khó đọc hơn nhiều.</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Điểm đặt tay: mỗi token tự chấm mình 1, chấm token trước 0, trừ vài cặp: mèo→Con 1,5; ngồi→mèo 2; trên→ngồi 1,5; thảm→trên 2; vì→ngồi 1; nó→mèo 3; nó→thảm 1,5; mệt→nó 2,5; mệt→mèo 1,5. Sau softmax, hàng "nó" = Con 0,032 · mèo 0,642 · ngồi 0,032 · trên 0,032 · thảm 0,143 · vì 0,032 · nó 0,087; hàng "mệt" = 0,041 · 0,184 · 0,041 · 0,041 · 0,041 · 0,041 · nó 0,500 · mệt 0,111.</p></div></details>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Điểm đặt tay: mỗi token tự chấm mình 1, chấm token trước 0, trừ vài cặp: mèo→Con 1.5; ngồi→mèo 2; trên→ngồi 1.5; thảm→trên 2; vì→ngồi 1; nó→mèo 3; nó→thảm 1.5; mệt→nó 2.5; mệt→mèo 1.5. Sau softmax, hàng "nó" = Con 0.032 · mèo 0.642 · ngồi 0.032 · trên 0.032 · thảm 0.143 · vì 0.032 · nó 0.087; hàng "mệt" = 0.041 · 0.184 · 0.041 · 0.041 · 0.041 · 0.041 · nó 0.500 · mệt 0.111.</p></div></details>
             </figcaption>
           </figure>
         </section>
@@ -210,15 +210,16 @@
           </ul>
 
           <h3 id="block" data-toc="Transformer block">Lắp thành một Transformer block</h3>
-          <p>Mỗi <span class="term" data-term="transformer-block">Transformer Block</span> có hai tầng. Mỗi tầng có lối tắt (<span class="term" data-term="residual-connection">Residual Connection</span>, chương 03) và chuẩn hoá (<span class="term" data-term="layer-normalization">LayerNorm</span>):</p>
+          <p>Mỗi <span class="term" data-term="transformer-block">Transformer Block</span> có hai phần con (sub-layer): attention và feed-forward. Mỗi sub-layer có lối tắt (<span class="term" data-term="residual-connection">Residual Connection</span>, chương 03) và một bước chuẩn hoá (<span class="term" data-term="layer-normalization">LayerNorm</span>):</p>
           <ol class="k-flow k-flow--arrows">
             <li><b>Attention</b>Trộn thông tin <em>giữa</em> các token.</li>
             <li><b>Feed-Forward</b><span class="term" data-term="feed-forward-network">Feed-Forward Network</span>: một <span class="term" data-term="mlp">MLP</span> 2 layer áp <em>riêng</em> cho từng token — "suy nghĩ" về thông tin vừa thu.</li>
             <li><b>× N</b>Xếp chồng $N$ block: Transformer gốc 6, GPT-3 96.</li>
           </ol>
+          <p><b>LayerNorm làm gì?</b> Với <em>từng token riêng</em>, nó nhìn mọi con số trong vector của token đó (ví dụ 768 số ở GPT-1), trừ đi trung bình của chúng rồi chia cho độ lệch chuẩn. Sau bước này các số nằm quanh 0 với độ lớn cỡ 1. Ví dụ vector (1, 2, 3, 6) có trung bình 3, độ lệch chuẩn ≈ 1.871, nên thành (−1.069, −0.535, 0, 1.604). Cuối cùng nhân và cộng thêm hai vector học được, để mô hình tự chỉnh lại thang đo nếu cần. Nhờ vậy các con số không phình to hay teo nhỏ dần khi đi qua hàng chục block, và việc train ổn định hơn. LayerNorm không trộn thông tin giữa các token. Công thức ở mục <a href="#residual-ln">Residual và LayerNorm</a>.</p>
           <p>Đầu vào: embedding + vị trí. Đầu ra (kiểu GPT): một layer <span class="term" data-term="linear">Linear</span> cho mỗi token trong vocabulary một điểm (<span class="term" data-term="logits">Logits</span>), rồi softmax ra xác suất token tiếp theo.</p>
 
-          <figure class="k-viz" id="viz-transformer-flow">
+          <figure class="k-viz" data-k-minfont id="viz-transformer-flow">
             <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Data flow through a Transformer</h3>
               <div class="k-btns">
                 <button class="k-btn k-btn--sm" type="button" data-ln="pre" aria-pressed="true">Pre-LN</button>
@@ -234,9 +235,9 @@
                   <li class="k-stepper__step"><h4>3 · Masked multi-head attention</h4><p>Mỗi token nhìn chính nó và các token trước, trộn thông tin; residual cộng lại input; LayerNorm. Đây là bước <b>duy nhất</b> trộn thông tin giữa các token. Shape giữ (4, 768).</p></li>
                   <li class="k-stepper__step"><h4>4 · Feed-forward</h4><p>MLP 2 layer cho từng token riêng: 768 → 3072 → 768, rồi residual và LayerNorm.</p></li>
                   <li class="k-stepper__step"><h4>5 · Repeat × N</h4><p>Lặp khối attention + FFN $N$ lần (GPT-1: 12, GPT-3: 96, Transformer gốc: 6). Shape không đổi qua các block.</p></li>
-                  <li class="k-stepper__step"><h4>6 · Final LayerNorm</h4><p>Kiểu pre-LN (GPT-2/3) có thêm một LayerNorm cuối. Kiểu post-LN của bài 2017 không cần, vì LayerNorm đã nằm sau mỗi tầng.</p></li>
-                  <li class="k-stepper__step"><h4>7 · Linear → logits</h4><p>Nhân với một ma trận để mỗi vị trí có một điểm cho từng token trong vocabulary (bài 2017 dùng chung weight này với embedding). Shape (4, V), V là số token trong vocabulary (GPT-2/3: 50.257).</p></li>
-                  <li class="k-stepper__step"><h4>8 · Softmax at the last position</h4><p>Chỉ vector ở vị trí cuối ("thủ") dùng để đoán token tiếp theo. Softmax biến điểm thành xác suất. Ví dụ minh hoạ với 4 ứng viên, logits (4; 2; 1; 0,5): đô 0,823 · phố 0,111 · nhà 0,041 · sông 0,025.</p></li>
+                  <li class="k-stepper__step"><h4>6 · Final LayerNorm</h4><p>Kiểu pre-LN (GPT-2/3) có thêm một LayerNorm cuối. Kiểu post-LN của bài 2017 không cần, vì LayerNorm đã nằm sau mỗi sub-layer.</p></li>
+                  <li class="k-stepper__step"><h4>7 · Linear → logits</h4><p>Nhân với một ma trận để mỗi vị trí có một điểm cho từng token trong vocabulary (bài 2017 dùng chung weight này với embedding). Shape (4, V), V là số token trong vocabulary (GPT-2/3: 50,257).</p></li>
+                  <li class="k-stepper__step"><h4>8 · Softmax at the last position</h4><p>Chỉ vector ở vị trí cuối ("thủ") dùng để đoán token tiếp theo. Softmax biến điểm thành xác suất. Ví dụ minh hoạ với 4 ứng viên, logits (4, 2, 1, 0.5): đô 0.823 · phố 0.111 · nhà 0.041 · sông 0.025.</p></li>
                   <li class="k-stepper__step"><h4>9 · Next token</h4><p>Chọn "đô", nối vào câu thành "Hà Nội là thủ đô", rồi chạy lại từ bước 1 để đoán token kế tiếp.</p></li>
                 </ol>
               </div>
@@ -248,8 +249,8 @@
               <div><dt>Sublayer</dt><dd data-k="ln">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Đọc từ trên xuống. Bấm Next → để đi từng bước; khối đang xét sáng lên. <b>Để ý:</b> attention là bước duy nhất trộn thông tin giữa các token; FFN, LayerNorm và residual xử lý từng token riêng. Bật <em>Encoder–decoder</em> để xem bản gốc dùng cho dịch máy: thêm cột encoder và tầng cross-attention. Xác suất ở bước 8 là minh hoạ (logits đặt tay).</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Chín bước trong khung Step ở trên là bản chữ đầy đủ của sơ đồ. Pre-LN: mỗi tầng tính $x + F(\mathrm{LN}(x))$; post-LN: $\mathrm{LN}(x + F(x))$. Encoder–decoder: encoder đọc câu nguồn không mask; decoder có thêm cross-attention lấy query từ decoder, key và value từ output encoder.</p></div></details>
+              <p>Đọc từ trên xuống. Bấm Next → để đi từng bước; khối đang xét sáng lên. <b>Để ý:</b> attention là bước duy nhất trộn thông tin giữa các token; FFN, LayerNorm và residual xử lý từng token riêng. Bật <em>Encoder–decoder</em> để xem bản gốc dùng cho dịch máy: thêm cột encoder và sub-layer cross-attention. Xác suất ở bước 8 là minh hoạ (logits đặt tay).</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Chín bước trong khung Step ở trên là bản chữ đầy đủ của sơ đồ. Pre-LN: mỗi sub-layer tính $x + F(\mathrm{LN}(x))$; post-LN: $\mathrm{LN}(x + F(x))$. Encoder–decoder: encoder đọc câu nguồn không mask; decoder có thêm cross-attention lấy query từ decoder, key và value từ output encoder.</p></div></details>
             </figcaption>
           </figure>
         </section>
@@ -292,7 +293,7 @@
           <h3 id="multi-head-formula" data-toc="Multi-head formula">Multi-head</h3>
           <div class="k-formula">
             <p class="k-label k-formula__label">Multi-head attention</p>
-            <div class="k-formula__tex">$$\begin{aligned}\mathrm{MultiHead}(Q,K,V)&=\mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)\,W^O\\ \mathrm{head}_i&=\mathrm{Attention}(QW_i^Q,\,KW_i^K,\,VW_i^V)\end{aligned}$$</div>
+            <div class="k-formula__tex">$$\begin{gathered}\mathrm{head}_i=\mathrm{Attention}(Q_i,\,K_i,\,V_i)\\ Q_i=QW_i^Q,\quad K_i=KW_i^K,\quad V_i=VW_i^V\\ \mathrm{MultiHead}=\mathrm{Concat}(\mathrm{head}_1,\dots,\mathrm{head}_h)\,W^O\end{gathered}$$</div>
             <dl class="k-formula__legend">
               <dt>$W_i^Q, W_i^K$</dt><dd>ma trận chiếu riêng của head $i$, cỡ $d_{model}\times d_k$</dd>
               <dt>$W_i^V$</dt><dd>cỡ $d_{model}\times d_v$</dd>
@@ -318,7 +319,19 @@
             <div><h4>Post-LN (bài 2017)</h4><p>$\mathbf x \leftarrow \mathrm{LayerNorm}(\mathbf x+\mathrm{Sublayer}(\mathbf x))$</p></div>
             <div><h4>Pre-LN (GPT-2/3)</h4><p>$\mathbf x\leftarrow\mathbf x+\mathrm{Sublayer}(\mathrm{LayerNorm}(\mathbf x))$</p></div>
           </div>
-          <p>Pre-LN <em>không</em> đến từ bài 2017. Nó thường được báo cáo là ổn định hơn khi mạng rất sâu (kiến thức chung, chưa kiểm trong PDF).</p>
+          <p>Pre-LN <em>không</em> đến từ bài 2017. Nó thường được báo cáo là ổn định hơn khi mạng rất sâu, và train được mà không cần warmup dài (đọc thêm: Xiong et al. 2020, "On Layer Normalization in the Transformer Architecture" — ngoài các bài chính của khoá).</p>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">Layer normalization</p>
+            <div class="k-formula__tex">$$\begin{aligned}\mathrm{LayerNorm}(\mathbf x)&=\boldsymbol\gamma\odot\frac{\mathbf x-\mu}{\sqrt{\sigma^2+\epsilon}}+\boldsymbol\beta\\ \mu=\frac1d\sum_{i=1}^{d}x_i,&\quad \sigma^2=\frac1d\sum_{i=1}^{d}(x_i-\mu)^2\end{aligned}$$</div>
+            <dl class="k-formula__legend">
+              <dt>$\mathbf x$</dt><dd>vector của <b>một</b> token, $d=d_{model}$ số</dd>
+              <dt>$\mu$, $\sigma^2$</dt><dd>trung bình và phương sai của $d$ số đó (tính trong từng token, không qua batch)</dd>
+              <dt>$\boldsymbol\gamma$, $\boldsymbol\beta$</dt><dd>hai vector dài $d$, học được (gain và bias); khởi tạo $\boldsymbol\gamma=\mathbf 1$, $\boldsymbol\beta=\mathbf 0$</dd>
+              <dt>$\epsilon$</dt><dd>số rất nhỏ (ví dụ $10^{-5}$) để không chia cho 0</dd>
+              <dt>$\odot$</dt><dd>nhân từng phần tử</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: chuẩn hoá vector của token về trung bình 0, phương sai 1, rồi co giãn bằng $\boldsymbol\gamma$ và dời bằng $\boldsymbol\beta$. Với $\mathbf x=(1,2,3,6)$: $\mu=3$, $\sigma^2=3.5$, kết quả (bỏ $\epsilon$, $\boldsymbol\gamma=\mathbf 1$, $\boldsymbol\beta=\mathbf 0$) là $(-1.069,\ -0.535,\ 0,\ 1.604)$. Bài 2017 dùng layer normalization của Ba et al. (2016). Khác BatchNorm (chương 03): BatchNorm lấy trung bình theo cả mini-batch, LayerNorm chỉ trong một token, nên không phụ thuộc kích thước batch hay độ dài câu.</p>
+          </div>
 
           <h3 id="sinusoidal" data-toc="Sin/cos positions">Positional encoding sin/cos</h3>
           <div class="k-formula">
@@ -329,14 +342,14 @@
               <dt>$i$</dt><dd>chỉ số cặp chiều; mỗi cặp là một sóng</dd>
               <dt>$10000^{2i/d_{model}}$</dt><dd>độ giãn của sóng: bước sóng từ $2\pi$ tới $10000\cdot2\pi$</dd>
             </dl>
-            <p class="k-formula__say">Đọc thành lời: chiều chẵn lấy sin, chiều lẻ lấy cos của vị trí chia cho một số lớn dần. Ví dụ $d_{model}=4$, vị trí 1 → $(0{,}841;\ 0{,}540;\ 0{,}010;\ 1{,}000)$.</p>
+            <p class="k-formula__say">Đọc thành lời: chiều chẵn lấy sin, chiều lẻ lấy cos của vị trí chia cho một số lớn dần. Ví dụ $d_{model}=4$, vị trí 1 → $(0.841,\ 0.540,\ 0.010,\ 1.000)$.</p>
           </div>
         </section>
 
         <!-- L3 · ĐÀO SÂU -->
         <section class="k-section" id="deep-dive">
           <div class="k-section__head"><span class="k-level k-level--3">Expert</span><h2 data-toc="Deep dive">Đào sâu</h2></div>
-          <p>Cho người muốn đọc code, đếm tham số, hay so với bài báo. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.</p>
+          <p>Cho người muốn đọc code, đếm parameter, hay so với bài báo. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.</p>
 
           <details class="k-details k-details--deep"><summary>Ba cách dùng attention trong bản gốc</summary><div class="k-details__body">
             <p>Bài 2017 là kiến trúc encoder–decoder cho dịch máy, dùng attention ở ba chỗ:</p>
@@ -348,14 +361,14 @@
             <p><span class="term" data-term="decoder-only">Decoder-only</span> (GPT: chỉ giữ (2), bỏ encoder và cross-attention) và encoder-only (BERT) là biến thể về sau, <em>không</em> nằm trong bài này.</p>
           </div></details>
 
-          <details class="k-details k-details--deep"><summary>Đếm tham số</summary><div class="k-details__body">
+          <details class="k-details k-details--deep"><summary>Đếm parameter</summary><div class="k-details__body">
             <p>Bỏ bias và LayerNorm, mỗi block có attention $4d_{model}^2$ ($W_Q, W_K, W_V, W_O$) và FFN $2d_{model}d_{ff}$. Với $d_{ff}=4d_{model}$: $12d_{model}^2$ mỗi block, tổng $N\approx12\,n_{layer}d_{model}^2$ (Kaplan et al., Eq. 2.1).</p>
             <table class="k-table k-table--compact" data-k-sort>
               <thead><tr><th>Model</th><th class="num">$n_{layer}$</th><th class="num">$d_{model}$</th><th class="num">$12\,n_{layer}d_{model}^2$</th><th>Ghi chú</th></tr></thead>
               <tbody>
-                <tr><td>Transformer base, 1 encoder layer</td><td class="num">1</td><td class="num">512</td><td class="num" data-value="3150000">3,15M</td><td>$4\cdot512^2+2\cdot512\cdot2048$</td></tr>
+                <tr><td>Transformer base, 1 encoder layer</td><td class="num">1</td><td class="num">512</td><td class="num" data-value="3150000">3.15M</td><td>$4\cdot512^2+2\cdot512\cdot2048$</td></tr>
                 <tr><td>24 block, $d=1024$</td><td class="num">24</td><td class="num">1024</td><td class="num" data-value="302000000">≈302M</td><td>cộng embedding $50257\cdot1024\approx51$M → gần GPT-3 Medium 350M</td></tr>
-                <tr><td>GPT-3 175B</td><td class="num">96</td><td class="num">12288</td><td class="num" data-value="173900000000">≈173,9B</td><td>+ embedding token 0,62B + vị trí 0,03B ≈ 174,6B</td></tr>
+                <tr><td>GPT-3 175B</td><td class="num">96</td><td class="num">12288</td><td class="num" data-value="173900000000">≈173.9B</td><td>+ embedding token 0.62B + vị trí 0.03B ≈ 174.6B</td></tr>
               </tbody>
             </table>
           </div></details>
@@ -382,6 +395,13 @@
     A = np.exp(S); A /= A.sum(axis=-1, keepdims=True)
     return A @ V                                  # (n, d_v)
 
+def multi_head(X, heads):                         # heads: list h bộ (Wq, Wk, Wv), mỗi ma trận d_model × d_k
+    return np.concatenate([attention(X, *w) for w in heads], axis=-1)   # (n, h·d_v)
+
+def ffn(X, p):                                    # p = (W1, b1, W2, b2); W1: d_model × d_ff
+    W1, b1, W2, b2 = p
+    return np.maximum(0, X @ W1 + b1) @ W2 + b2
+
 def layer_norm(x, g, b, eps=1e-5):
     mu = x.mean(-1, keepdims=True); var = x.var(-1, keepdims=True)
     return g * (x - mu) / np.sqrt(var + eps) + b
@@ -392,16 +412,16 @@ def block_pre_ln(X, p):                           # kiểu GPT-2/3
     return X</code></pre>
           </div></details>
 
-          <details class="k-details k-details--deep"><summary>Siêu tham số huấn luyện bản gốc</summary><div class="k-details__body">
+          <details class="k-details k-details--deep"><summary>Hyperparameter huấn luyện bản gốc</summary><div class="k-details__body">
             <table class="k-table k-table--compact" data-k-filter="Filter settings…">
               <thead><tr><th>Setting</th><th>Value</th></tr></thead>
               <tbody>
-                <tr><td><span class="term" data-term="adam">Adam</span></td><td>$\beta_1=0{,}9$, $\beta_2=0{,}98$, $\epsilon=10^{-9}$</td></tr>
-                <tr><td><span class="term" data-term="learning-rate">Learning Rate</span></td><td>$d_{model}^{-0{,}5}\min(\text{step}^{-0{,}5},\ \text{step}\cdot\text{warmup}^{-1{,}5})$, warmup 4000: tăng tuyến tính 4000 bước đầu rồi giảm theo $1/\sqrt{\text{step}}$</td></tr>
-                <tr><td><span class="term" data-term="dropout">Dropout</span></td><td>0,1 (base) trên output mỗi tầng và trên tổng embedding + positional encoding</td></tr>
-                <tr><td>Label smoothing</td><td>0,1 — làm <span class="term" data-term="perplexity">Perplexity</span> tệ hơn (mô hình học bớt chắc chắn) nhưng accuracy và BLEU tốt hơn</td></tr>
-                <tr><td>Training time</td><td>base 100.000 bước ≈ 12 giờ (0,4 s/bước); big 300.000 bước ≈ 3,5 ngày (1,0 s/bước); một máy 8 GPU P100</td></tr>
-                <tr><td>Inference</td><td>trung bình 5 (base) / 20 (big) checkpoint cuối, beam search cỡ 4, length penalty 0,6</td></tr>
+                <tr><td><span class="term" data-term="adam">Adam</span></td><td>$\beta_1=0.9$, $\beta_2=0.98$, $\epsilon=10^{-9}$</td></tr>
+                <tr><td><span class="term" data-term="learning-rate">Learning Rate</span></td><td>$d_{model}^{-0.5}\min(\text{step}^{-0.5},\ \text{step}\cdot\text{warmup}^{-1.5})$, warmup 4000: tăng tuyến tính 4000 bước đầu rồi giảm theo $1/\sqrt{\text{step}}$</td></tr>
+                <tr><td><span class="term" data-term="dropout">Dropout</span></td><td>0.1 (base) trên output mỗi sub-layer và trên tổng embedding + positional encoding</td></tr>
+                <tr><td>Label smoothing</td><td>0.1 — làm <span class="term" data-term="perplexity">Perplexity</span> tệ hơn (mô hình học bớt chắc chắn) nhưng accuracy và BLEU tốt hơn</td></tr>
+                <tr><td>Training time</td><td>base 100,000 bước ≈ 12 giờ (0.4 s/bước); big 300,000 bước ≈ 3.5 ngày (1.0 s/bước); một máy 8 GPU P100</td></tr>
+                <tr><td>Inference</td><td>trung bình 5 (base) / 20 (big) checkpoint cuối, beam search cỡ 4, length penalty 0.6</td></tr>
                 <tr><td>Embedding</td><td>nhân $\sqrt{d_{model}}$, dùng chung weight với layer trước softmax</td></tr>
               </tbody>
             </table>
@@ -433,7 +453,7 @@ def block_pre_ln(X, p):                           # kiểu GPT-2/3
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Transformer tự biết thứ tự từ"</p><p>Không. Attention không phân biệt thứ tự; thứ tự đến từ positional encoding (và causal mask trong decoder).</p></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Chia √dₖ để chuẩn hoá xác suất"</p><p>Softmax đã làm tổng bằng 1. Chia $\sqrt{d_k}$ là để chỉnh <b>độ gắt</b> của softmax, tránh bão hoà.</p></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "GPT dùng cả encoder và decoder như bài 2017"</p><p>GPT là decoder-only. Bản 2017 là encoder–decoder cho dịch máy.</p></div>
-          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Attention là toàn bộ Transformer"</p><p>Khoảng 2/3 tham số mỗi block nằm ở FFN: $8d^2$ so với $4d^2$ của attention khi $d_{ff}=4d$.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Attention là toàn bộ Transformer"</p><p>Khoảng 2/3 parameter mỗi block nằm ở FFN: $8d^2$ so với $4d^2$ của attention khi $d_{ff}=4d$.</p></div>
         </section>
 
         <!-- PAPER -->
@@ -459,10 +479,10 @@ def block_pre_ln(X, p):                           # kiểu GPT-2/3
               <p>Kiến trúc encoder–decoder bỏ hẳn recurrence và convolution; chỉ dùng multi-head scaled dot-product attention, FFN, residual, LayerNorm và positional encoding.</p>
               <h3>Kết quả</h3>
               <ul>
-                <li>WMT 2014 Anh→Đức: 28,4 <span class="term" data-term="bleu">BLEU</span>, hơn kết quả tốt nhất trước đó (kể cả ensemble) hơn 2 BLEU.</li>
-                <li>Anh→Pháp: 41,8 BLEU (single model) theo abstract và Table 2; mục 6.1 của cùng bản v7 ghi 41,0 — mâu thuẫn nội bộ của bài báo.</li>
-                <li>Big model train 3,5 ngày trên 8 GPU P100 (base: 12 giờ) — chỉ một phần nhỏ chi phí của các mô hình trước.</li>
-                <li>Còn thử phân tích cú pháp tiếng Anh: WSJ F1 91,3 / 92,7 (bán giám sát).</li>
+                <li>WMT 2014 Anh→Đức: 28.4 <span class="term" data-term="bleu">BLEU</span>, hơn kết quả tốt nhất trước đó (kể cả ensemble) hơn 2 BLEU.</li>
+                <li>Anh→Pháp: 41.8 BLEU (single model) theo abstract và Table 2; mục 6.1 của cùng bản v7 ghi 41.0 — mâu thuẫn nội bộ của bài báo.</li>
+                <li>Big model train 3.5 ngày trên 8 GPU P100 (base: 12 giờ) — chỉ một phần nhỏ chi phí của các mô hình trước.</li>
+                <li>Còn thử phân tích cú pháp tiếng Anh: WSJ F1 91.3 / 92.7 (bán giám sát).</li>
               </ul>
               <h3>Vì sao quan trọng với LLM</h3>
               <p>GPT (không thuộc bài này) là chồng các block giống decoder của bài này nhưng bỏ cross-attention. Khả năng song song hoá là điều kiện để train trên hàng trăm tỉ token.</p>
@@ -479,8 +499,8 @@ def block_pre_ln(X, p):                           # kiểu GPT-2/3
           <table class="k-table k-table--sticky-col k-table--nowrap" data-k-sort>
             <thead><tr><th>Model</th><th class="num">$N$</th><th class="num">$d_{model}$</th><th class="num">$d_{ff}$</th><th class="num">$h$</th><th class="num">$d_k=d_v$</th><th class="num">$P_{drop}$</th><th class="num">$\epsilon_{ls}$</th><th class="num">Train steps</th><th class="num">Params</th></tr></thead>
             <tbody>
-              <tr><td><b>base</b></td><td class="num">6</td><td class="num">512</td><td class="num">2048</td><td class="num">8</td><td class="num">64</td><td class="num" data-value="0.1">0,1</td><td class="num" data-value="0.1">0,1</td><td class="num" data-value="100000">100K</td><td class="num" data-value="65">65M</td></tr>
-              <tr><td><b>big</b></td><td class="num">6</td><td class="num">1024</td><td class="num">4096</td><td class="num">16</td><td class="num">64</td><td class="num" data-value="0.3">0,3</td><td class="num" data-value="0.1">0,1</td><td class="num" data-value="300000">300K</td><td class="num" data-value="213">213M</td></tr>
+              <tr><td><b>base</b></td><td class="num">6</td><td class="num">512</td><td class="num">2048</td><td class="num">8</td><td class="num">64</td><td class="num" data-value="0.1">0.1</td><td class="num" data-value="0.1">0.1</td><td class="num" data-value="100000">100K</td><td class="num" data-value="65">65M</td></tr>
+              <tr><td><b>big</b></td><td class="num">6</td><td class="num">1024</td><td class="num">4096</td><td class="num">16</td><td class="num">64</td><td class="num" data-value="0.3">0.3</td><td class="num" data-value="0.1">0.1</td><td class="num" data-value="300000">300K</td><td class="num" data-value="213">213M</td></tr>
             </tbody>
           </table>
 
@@ -488,16 +508,16 @@ def block_pre_ln(X, p):                           # kiểu GPT-2/3
           <table class="k-table k-table--sticky-col" data-k-sort data-k-filter="Filter models…">
             <thead><tr><th>Model</th><th class="num">EN-DE</th><th class="num">EN-FR</th><th class="num">Training cost EN-DE (FLOPs)</th></tr></thead>
             <tbody>
-              <tr><td>GNMT + RL</td><td class="num" data-value="24.6">24,6</td><td class="num" data-value="39.92">39,92</td><td class="num" data-value="2.3e19">2,3·10¹⁹</td></tr>
-              <tr><td>ConvS2S</td><td class="num" data-value="25.16">25,16</td><td class="num" data-value="40.46">40,46</td><td class="num" data-value="9.6e18">9,6·10¹⁸</td></tr>
-              <tr><td>MoE</td><td class="num" data-value="26.03">26,03</td><td class="num" data-value="40.56">40,56</td><td class="num" data-value="2.0e19">2,0·10¹⁹</td></tr>
-              <tr><td>ConvS2S Ensemble</td><td class="num" data-value="26.36">26,36</td><td class="num" data-value="41.29">41,29</td><td class="num" data-value="7.7e19">7,7·10¹⁹</td></tr>
-              <tr class="is-hl"><td><b>Transformer (base)</b></td><td class="num" data-value="27.3">27,3</td><td class="num" data-value="38.1">38,1</td><td class="num" data-value="3.3e18">3,3·10¹⁸</td></tr>
-              <tr class="is-hl"><td><b>Transformer (big)</b></td><td class="num" data-value="28.4">28,4</td><td class="num" data-value="41.8">41,8</td><td class="num" data-value="2.3e19">2,3·10¹⁹</td></tr>
+              <tr><td>GNMT + RL</td><td class="num" data-value="24.6">24.6</td><td class="num" data-value="39.92">39.92</td><td class="num" data-value="2.3e19">2.3·10¹⁹</td></tr>
+              <tr><td>ConvS2S</td><td class="num" data-value="25.16">25.16</td><td class="num" data-value="40.46">40.46</td><td class="num" data-value="9.6e18">9.6·10¹⁸</td></tr>
+              <tr><td>MoE</td><td class="num" data-value="26.03">26.03</td><td class="num" data-value="40.56">40.56</td><td class="num" data-value="2.0e19">2.0·10¹⁹</td></tr>
+              <tr><td>ConvS2S Ensemble</td><td class="num" data-value="26.36">26.36</td><td class="num" data-value="41.29">41.29</td><td class="num" data-value="7.7e19">7.7·10¹⁹</td></tr>
+              <tr class="is-hl"><td><b>Transformer (base)</b></td><td class="num" data-value="27.3">27.3</td><td class="num" data-value="38.1">38.1</td><td class="num" data-value="3.3e18">3.3·10¹⁸</td></tr>
+              <tr class="is-hl"><td><b>Transformer (big)</b></td><td class="num" data-value="28.4">28.4</td><td class="num" data-value="41.8">41.8</td><td class="num" data-value="2.3e19">2.3·10¹⁹</td></tr>
             </tbody>
-            <caption>Bảng lược bỏ ByteNet, ensemble của GNMT/Deep-Att và cột chi phí EN-FR. EN-FR big: 41,8 theo abstract và Table 2; mục 6.1 ghi 41,0.</caption>
+            <caption>Bảng lược bỏ ByteNet, ensemble của GNMT/Deep-Att và cột chi phí EN-FR. EN-FR big: 41.8 theo abstract và Table 2; mục 6.1 ghi 41.0.</caption>
           </table>
-          <p>Transformer base đạt 27,3 BLEU với chi phí train thấp hơn mọi mô hình trong bảng.</p>
+          <p>Transformer base đạt 27.3 BLEU với chi phí train thấp hơn mọi mô hình trong bảng.</p>
         </section>
 
         <!-- TỰ KIỂM -->
@@ -506,21 +526,21 @@ def block_pre_ln(X, p):                           # kiểu GPT-2/3
           <div class="k-quiz">
             <p class="k-quiz__q">1. Với $d_k=64$, điểm thô $q\cdot k=16$. Chia $\sqrt{d_k}$ xong còn bao nhiêu?</p>
             <ul class="k-quiz__opts">
-              <li><button class="k-quiz__opt">0,25</button></li>
+              <li><button class="k-quiz__opt">0.25</button></li>
               <li><button class="k-quiz__opt" data-correct>2</button></li>
               <li><button class="k-quiz__opt">4</button></li>
               <li><button class="k-quiz__opt">16</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>$\sqrt{64}=8$, nên $16/8=2$. Đáp án 0,25 là chia cho 64 (quên căn); 4 là $\sqrt{16}$ (căn nhầm số); 16 là không chia.</p></div>
+            <div class="k-quiz__explain"><p>$\sqrt{64}=8$, nên $16/8=2$. Đáp án 0.25 là chia cho 64 (quên căn); 4 là $\sqrt{16}$ (căn nhầm số); 16 là không chia.</p></div>
           </div>
           <div class="k-quiz">
             <p class="k-quiz__q">2. Trong ví dụ "con mèo ngủ", bật causal mask thì output của "con" là gì?</p>
             <ul class="k-quiz__opts">
-              <li><button class="k-quiz__opt">(0,602; 0,398) — như khi không mask</button></li>
-              <li><button class="k-quiz__opt" data-correct>(1; 0) — chính value của nó</button></li>
-              <li><button class="k-quiz__opt">(0; 0) — vì bị che hết</button></li>
+              <li><button class="k-quiz__opt">(0.602, 0.398) — như khi không mask</button></li>
+              <li><button class="k-quiz__opt" data-correct>(1, 0) — chính value của nó</button></li>
+              <li><button class="k-quiz__opt">(0, 0) — vì bị che hết</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>"con" đứng đầu nên chỉ được nhìn chính nó: weight của nó là 1, nên output = value của nó = (1; 0). Không bao giờ bị che hết vì token luôn nhìn được chính mình. (0,602; 0,398) là kết quả khi được nhìn cả "mèo" và "ngủ".</p></div>
+            <div class="k-quiz__explain"><p>"con" đứng đầu nên chỉ được nhìn chính nó: weight của nó là 1, nên output = value của nó = (1, 0). Không bao giờ bị che hết vì token luôn nhìn được chính mình. (0.602, 0.398) là kết quả khi được nhìn cả "mèo" và "ngủ".</p></div>
           </div>
           <div class="k-quiz">
             <p class="k-quiz__q">3. Thành phần nào <b>trộn thông tin giữa các token</b>?</p>
@@ -542,14 +562,14 @@ def block_pre_ln(X, p):                           # kiểu GPT-2/3
             <div class="k-quiz__explain"><p>Attention "hoán vị tương đương" (permutation-equivariant): đổi chỗ input thì output đổi chỗ theo, còn giá trị y nguyên. Vì vậy mô hình không phân biệt được thứ tự nếu thiếu positional encoding.</p></div>
           </div>
           <div class="k-quiz">
-            <p class="k-quiz__q">5. Ước lượng số tham số của mô hình 24 block, $d_{model}=1024$ (bỏ embedding).</p>
+            <p class="k-quiz__q">5. Ước lượng số parameter của mô hình 24 block, $d_{model}=1024$ (bỏ embedding).</p>
             <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">≈ 12.6M</button></li>
               <li><button class="k-quiz__opt">≈ 25M</button></li>
               <li><button class="k-quiz__opt">≈ 100M</button></li>
               <li><button class="k-quiz__opt" data-correct>≈ 302M</button></li>
-              <li><button class="k-quiz__opt">≈ 1,2B</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>$12\cdot24\cdot1024^2\approx302$M. ≈100M là quên phần FFN ($4d^2$ thay vì $12d^2$); ≈25M là đếm một block. Cộng embedding $50257\cdot1024\approx51$M thì gần GPT-3 Medium 350M.</p></div>
+            <div class="k-quiz__explain"><p>Mỗi block có $12d^2$ parameter (attention $4d^2$ + FFN $8d^2$ khi $d_{ff}=4d$), nên tổng là $12\cdot24\cdot1024^2\approx302$M. ≈12.6M là chỉ đếm một block ($12\cdot1024^2$), quên nhân 24; ≈25M là $24\cdot1024^2$ — quên hệ số 12; ≈100M là quên phần FFN ($4d^2$ thay vì $12d^2$ mỗi block). Cộng embedding $50257\cdot1024\approx51$M thì gần GPT-3 Medium 350M.</p></div>
           </div>
         </section>
 
@@ -557,10 +577,10 @@ def block_pre_ln(X, p):                           # kiểu GPT-2/3
         <section class="k-section" id="connections">
           <div class="k-section__head"><h2 data-toc="Connections">Kết nối</h2></div>
           <ol class="k-flow k-flow--arrows">
-            <li><b>Trước</b><a href="05-tokens-embeddings.html">05 Tokens &amp; Embedding</a> cho vector đầu vào; <a href="01-neural-network.html">01</a> cho FFN và softmax; <a href="03-cnn-resnet.html">03</a> cho residual.</li>
+            <li><b>Trước</b><a href="05-tokens-embeddings.html">05 Tokenization &amp; Embedding</a> cho vector đầu vào; <a href="01-neural-network.html">01 Neural Network</a> cho FFN và softmax; <a href="03-cnn-resnet.html">03 CNN, AlexNet &amp; ResNet</a> cho residual.</li>
             <li class="is-on"><b>Chương này</b>Attention trộn thông tin giữa các token; Transformer xếp chồng attention + FFN.</li>
             <li><b>Tiếp theo</b><a href="07-pretraining.html">07 Pre-training</a>: train kiến trúc này bằng cách đoán token tiếp theo trên kho văn bản khổng lồ.</li>
-            <li><b>Về sau</b><a href="10-inference-efficiency.html">10</a>: chi phí $O(n^2)$ và việc sinh từng token dẫn tới KV cache; FFN nhiều tham số dẫn tới MoE.</li>
+            <li><b>Về sau</b><a href="10-inference-efficiency.html">10 KV Cache, Quantization &amp; MoE</a>: chi phí $O(n^2)$ và việc sinh từng token dẫn tới KV cache; FFN nhiều parameter dẫn tới MoE.</li>
           </ol>
         </section>
 

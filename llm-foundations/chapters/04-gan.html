@@ -103,14 +103,14 @@
           <p>Thu nhỏ bài toán về một trục số, bốn bước, mỗi bước một tab:</p>
           <div class="k-tabs">
             <div class="k-tabs__list"><button class="k-tabs__tab">1 · Data</button><button class="k-tabs__tab">2 · G</button><button class="k-tabs__tab">3 · D</button><button class="k-tabs__tab">4 · Learn</button></div>
-            <div class="k-tabs__panel"><p><b>Dữ liệu thật:</b> các số quanh 4, độ lệch chuẩn 0,5 — một cái chuông hẹp ở 4.</p></div>
+            <div class="k-tabs__panel"><p><b>Dữ liệu thật:</b> các số quanh 4, độ lệch chuẩn 0.5 — một cái chuông hẹp ở 4.</p></div>
             <div class="k-tabs__panel"><p><b>G</b> nhận một số ngẫu nhiên $z$ (<span class="term" data-term="latent-vector">latent vector</span>, ở đây chỉ một số, theo chuông chuẩn quanh 0) và trả về $G(z)=\mu+s\cdot z$ — chỉ có 2 parameter: $\mu$ (dời) và $s$ (giãn). Ban đầu $\mu=0$, $s=1$: chuông giả nằm ở 0, quá rộng.</p></div>
             <div class="k-tabs__panel"><p><b>D</b> nhìn một số $x$ và cho xác suất "thật". Ban đầu dễ: số gần 0 → giả, số gần 4 → thật.</p></div>
             <div class="k-tabs__panel"><p>G nhận được tín hiệu "dịch về phía 4 thì D tin hơn" → $\mu$ tăng dần; rồi $s$ co lại cho khớp độ rộng. Khi phân phối giả trùng phân phối thật, ở mọi vị trí $x$ số mẫu thật và giả như nhau → D tốt nhất cũng chỉ trả lời $1/2$.</p></div>
           </div>
-          <p><b>Tính lại</b> (mô phỏng lý tưởng — D luôn tối ưu, G đi theo gradient, xem hình dưới): sau ~60 bước $\mu\approx4{,}00$, $s\approx0{,}53$; sau 200 bước $s\approx0{,}51$; giá trị mục tiêu tiến về $-\log4\approx-1{,}386$ đúng như định lý của bài báo.</p>
+          <p><b>Kết quả mô phỏng</b> (D luôn tối ưu, G đi theo gradient — xem hình dưới): sau ~60 bước $\mu\approx4.00$, $s\approx0.53$; sau 200 bước $s\approx0.51$; giá trị mục tiêu tiến về $-\log4\approx-1.386$ đúng như định lý của bài báo.</p>
 
-          <figure class="k-viz" id="viz-gan-1d">
+          <figure class="k-viz" id="viz-gan-1d" data-k-minfont>
             <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive · toy model</span>Generator vs Discriminator on a number line</h3>
               <div class="k-btns">
                 <button class="k-btn k-btn--sm" type="button" data-mode="ideal" aria-pressed="true">Ideal D</button>
@@ -124,6 +124,8 @@
             <div class="k-controls">
               <div class="k-control"><span class="k-control__label">Realistic mode: G learning rate</span>
                 <div class="k-btns"><button class="k-btn k-btn--sm" type="button" data-lr="0.01" aria-pressed="true">lrG 0.01</button><button class="k-btn k-btn--sm" type="button" data-lr="0.05" aria-pressed="false">lrG 0.05</button></div></div>
+              <div class="k-control"><span class="k-control__label">Realistic mode: D steps per round k</span>
+                <div class="k-btns"><button class="k-btn k-btn--sm" type="button" data-kd="1" aria-pressed="true">k = 1</button><button class="k-btn k-btn--sm" type="button" data-kd="50" aria-pressed="false">k = 50</button></div></div>
               <div class="k-control"><span class="k-control__label">Play speed</span>
                 <div class="k-btns"><button class="k-btn k-btn--sm" type="button" data-speed="20" aria-pressed="true">20 steps/s</button><button class="k-btn k-btn--sm" type="button" data-speed="400" aria-pressed="false">400 steps/s</button></div></div>
             </div>
@@ -135,12 +137,13 @@
               <div><dt>Status</dt><dd data-k="status">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Đường chấm: phân phối thật $p_{data}=\mathcal N(4;\ 0{,}5)$. Đường liền: phân phối giả $p_g=\mathcal N(\mu;\ s)$. Đường đứt: $D(x)$, đọc theo trục phải 0–1. Dưới cùng: 15 điểm $z$ đều nhau, mũi tên tới $x=G(z)$ — G "dời và giãn" đám điểm (như Figure 1 bài báo). <b>Ideal D</b> (mặc định): D luôn tối ưu, G đi theo gradient của $C(G)$. <b>Realistic</b>: D là một <span class="term" data-term="sigmoid">sigmoid</span> bậc hai, D và G thay nhau cập nhật một bước. Play ở 400 steps/s để chạy nhanh tới 4000 vòng.</p>
-              <p><b>Để ý:</b> Ideal — $p_g$ bám về $p_{data}$, $D^*$ phẳng dần về 0,5, $C\to-\log4$. Realistic — $\mu$ đúng nhưng $s$ co về 0: G chỉ sinh ra "một kiểu" mẫu (<span class="term" data-term="mode-collapse">mode collapse</span>). Hiện tượng này gợi lại "Helvetica scenario" mà bài báo cảnh báo (G gom nhiều $z$ về cùng một $x$). Bài báo gắn nó với việc train G quá nhiều mà không cập nhật D kịp; ở đồ chơi này nguyên nhân là D quá đơn giản (bậc hai), nên chỉ là minh hoạ hình dạng của hiện tượng, không phải tái hiện đúng cơ chế.</p>
+              <p>Đường chấm: phân phối thật $p_{data}$ (chuông quanh 4, độ lệch chuẩn 0.5). Đường liền: phân phối giả $p_g$ (chuông quanh $\mu$, độ lệch chuẩn $s$). Đường đứt: $D(x)$, đọc theo trục phải 0–1. Dưới cùng: 15 điểm $z$ đều nhau, mũi tên tới $x=G(z)$ — G "dời và giãn" đám điểm (như Figure 1 bài báo). <b>Ideal D</b> (mặc định): D luôn tối ưu, G đi theo gradient của $C(G)$. <b>Realistic</b>: D là một <span class="term" data-term="sigmoid">sigmoid</span> của hàm bậc hai, mỗi vòng D cập nhật $k$ bước nhỏ rồi G cập nhật một bước (chế độ này tự chạy 400 steps/s; khoảng 10 giây là tới 4000 vòng).</p>
+              <p><b>Để ý:</b> Ideal — $p_g$ bám về $p_{data}$, $D^*$ phẳng dần về 0.5, $C\to-\log4$. Realistic, $k=1$: $\mu$ về đúng 4 nhưng $s$ co dần về 0: G chỉ còn sinh ra "một kiểu" mẫu (<span class="term" data-term="mode-collapse">mode collapse</span>). Đây chính là "Helvetica scenario" bài báo cảnh báo: G gom nhiều $z$ về cùng một $x$ khi G được train quá nhiều so với D.</p>
+              <p><b>Vì sao sụp?</b> Không phải vì D quá đơn giản: sigmoid của hàm bậc hai vẽ được đúng $D^*$ giữa hai cái chuông. Vấn đề là D học <em>chậm</em> hơn G. D vẫn tin "càng gần 4 càng thật", nên G dồn mọi điểm vào đúng đỉnh đó. Khi D kịp nhận ra đỉnh hẹp ấy toàn đồ giả thì G đã sụp. Bấm $k=50$ (D được 50 bước mỗi vòng): $s$ không sụp hẳn nữa nhưng cũng không đứng yên ở 0.5: nó lên xuống trong khoảng 0.1–0.9 — G co lại, bị D bắt, giãn ra, rồi lại co. Cuộc đuổi bắt không dứt này là một lý do GAN thật khó hội tụ.</p>
               <p>Ideal minh hoạ định lý (D tối ưu ở mỗi bước) — trong thực tế không có D tối ưu. Realistic dùng D bậc hai và mẫu tất định, chỉ là đồ chơi; không suy ra tốc độ hay độ ổn định của GAN thật.</p>
               <details class="k-details"><summary>Text version</summary><div class="k-details__body">
-                <p>Ideal: $D^*(x)=p_{data}/(p_{data}+p_g)$; $C(\mu,s)$ tính trên lưới 1201 điểm của $[-3;9]$; G cập nhật $\mu\leftarrow\mu-0{,}5\,\partial C/\partial\mu$, $s\leftarrow\max(0{,}05;\ s-0{,}5\,\partial C/\partial s)$. Kết quả: t=0: C=−0,023; t=20: μ=1,466, s=2,516; t=40: μ=2,796, s=1,949; t=60: μ=4,000, s=0,527, C=−1,385; t=200: s=0,509, C=−1,3861 ($-\log4=-1{,}3863$).</p>
-                <p>Realistic: 64 mẫu $z$ cố định, $D(x)=\sigma(w_0+w_1x+w_2x^2)$; mỗi vòng một bước D rồi một bước G (non-saturating). Sau 4000 vòng: lrG 0,01 → μ≈4,03, s≈0,04; lrG 0,05 → μ≈4,04, s≈0,0001 — G gom mọi $z$ về gần một điểm.</p>
+                <p>Ideal: $D^*(x)=p_{data}/(p_{data}+p_g)$; $C(\mu,s)$ tính trên lưới 1201 điểm của $[-3, 9]$; G cập nhật $\mu\leftarrow\mu-0.5\,\partial C/\partial\mu$, $s\leftarrow\max(0.05,\ s-0.5\,\partial C/\partial s)$. Kết quả: t=0: C=−0.023; t=20: μ=1.466, s=2.516; t=40: μ=2.796, s=1.949; t=60: μ=4.000, s=0.527, C=−1.385; t=200: s=0.509, C=−1.3861 ($-\log4=-1.3863$).</p>
+                <p>Realistic: 64 mẫu $z$ cố định, $D(x)=\sigma(w_0+w_1x+w_2x^2)$; mỗi vòng $k$ bước D (bước nhỏ, learning rate $0.1\cdot(1,\ 0.1,\ 0.01)$ cho $w_0, w_1, w_2$) rồi một bước G (non-saturating). Sau 4000 vòng với $k=1$: lrG 0.01 → μ≈4.03, s≈0.04; lrG 0.05 → μ≈4.04, s≈0.0001 — G gom mọi $z$ về gần một điểm. Với $k=50$, lrG 0.01: từ vòng 1000 trở đi $s$ dao động trong khoảng 0.1–0.9, không sụp hẳn; vòng 4000: μ≈3.99, s≈0.62.</p>
               </div></details>
             </figcaption>
           </figure>
@@ -180,13 +183,13 @@
             <dl class="k-formula__legend">
               <dt>$p_g$</dt><dd>phân phối của mẫu do G sinh ra</dd>
             </dl>
-            <p class="k-formula__say">Đọc thành lời: tại mỗi $x$, D tốt nhất trả lời đúng "tỉ lệ thật" ở vị trí đó. Nếu $p_g=p_{data}$ thì $D^*=1/2$ ở mọi nơi. Ví dụ $p_{data}(x)=0{,}3$, $p_g(x)=0{,}1$ → $D^*=0{,}3/0{,}4=0{,}75$.</p>
+            <p class="k-formula__say">Đọc thành lời: tại mỗi $x$, D tốt nhất trả lời đúng "tỉ lệ thật" ở vị trí đó. Nếu $p_g=p_{data}$ thì $D^*=1/2$ ở mọi nơi. Ví dụ $p_{data}(x)=0.3$, $p_g(x)=0.1$ → $D^*=0.3/0.4=0.75$.</p>
           </div>
 
           <h3 id="non-saturating" data-toc="Non-saturating trick">Mẹo thực hành: non-saturating loss</h3>
           <p>Lúc đầu G rất dở, D dễ dàng cho $D(G(z))\approx0$ → $\log(1-D(G(z)))$ gần như phẳng, gradient cho G rất yếu. Bài báo (§3) nói có thể cho G <b>maximize</b> $\log D(G(z))$ thay vì minimize $\log(1-D(G(z)))$: cùng điểm cố định của động lực G–D, gradient mạnh hơn lúc đầu. (Algorithm 1 trong bài vẫn viết dạng minimize; dạng maximize là biến thể được đề xuất.)</p>
 
-          <figure class="k-viz" id="viz-g-loss">
+          <figure class="k-viz" id="viz-g-loss" data-k-minfont>
             <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Saturating vs non-saturating generator loss</h3>
               <div class="k-btns"><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button></div></header>
             <p class="k-viz__goal"><b>Goal.</b> Thấy vì sao lúc đầu $\log(1-D)$ cho G gần như không có tín hiệu, còn $-\log D$ thì có. Trục ngang là điểm thô $a$ mà D tính trước sigmoid, $D=\sigma(a)$; G muốn đẩy $a$ sang phải.</p>
@@ -200,7 +203,7 @@
               <div><dt>Slope of −log D</dt><dd data-k="ns">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Hai đường là hai loss G muốn làm <b>nhỏ</b>: $\log(1-D)$ (bản gốc, màu cam) và $-\log D$ (mẹo thực hành, màu xanh). Đoạn thẳng ngắn là tiếp tuyến tại $a$ đang chọn; độ dốc của nó là cường độ tín hiệu gradient G nhận được. <b>Để ý:</b> ở $a=-4{,}6$ ($D\approx0{,}01$, G còn rất dở) đường cam gần như nằm ngang (độ dốc −0,01) còn đường xanh dốc (−0,99). Kéo $a$ sang phải, hai độ dốc đổi vai — nhưng cả hai loss cùng giảm khi $D$ tăng, nên cùng điểm cân bằng.</p>
+              <p>Hai đường là hai loss G muốn làm <b>nhỏ</b>: $\log(1-D)$ (bản gốc, màu cam) và $-\log D$ (mẹo thực hành, màu xanh). Đoạn thẳng ngắn là tiếp tuyến tại $a$ đang chọn; độ dốc của nó là cường độ tín hiệu gradient G nhận được. <b>Để ý:</b> ở $a=-4.6$ ($D\approx0.01$, G còn rất dở) đường cam gần như nằm ngang (độ dốc −0.01) còn đường xanh dốc (−0.99). Kéo $a$ sang phải, hai độ dốc đổi vai — nhưng cả hai loss cùng giảm khi $D$ tăng, nên cùng điểm cân bằng.</p>
               <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Với $D=\sigma(a)$: $\frac{d}{da}\log(1-\sigma(a))=-\sigma(a)=-D$ và $\frac{d}{da}[-\log\sigma(a)]=-(1-\sigma(a))=-(1-D)$. Khi $D\approx0$, bản gốc cho độ dốc ≈ 0 (bão hoà), bản non-saturating cho độ dốc ≈ −1.</p></div></details>
             </figcaption>
           </figure>
@@ -219,7 +222,7 @@
           <details class="k-details k-details--deep"><summary>Theorem 1: cực tiểu toàn cục là $-\log 4$</summary><div class="k-details__body">
             <p>Thay $D^*$ vào:</p>
             <p>$$\begin{aligned}C(G)=\max_D V &= -\log4 + \mathrm{KL}\!\left(p_{data}\,\middle\|\,\tfrac{p_{data}+p_g}{2}\right)+\mathrm{KL}\!\left(p_g\,\middle\|\,\tfrac{p_{data}+p_g}{2}\right)\\ &= -\log 4 + 2\,\mathrm{JSD}(p_{data}\|p_g)\end{aligned}$$</p>
-            <p>Vì <span class="term" data-term="jensen-shannon-divergence">JSD</span> ≥ 0 và bằng 0 khi và chỉ khi hai phân phối bằng nhau, cực tiểu toàn cục là $-\log4$, đạt tại $p_g=p_{data}$. Khi hai phân phối tách rời hoàn toàn, JSD = $\log2$ → $C=0$ (khớp với $C\approx-0{,}023$ lúc đầu của mô phỏng). KL ở đây là <span class="term" data-term="kl-divergence">KL Divergence</span>.</p>
+            <p>Vì <span class="term" data-term="jensen-shannon-divergence">JSD</span> ≥ 0 và bằng 0 khi và chỉ khi hai phân phối bằng nhau, cực tiểu toàn cục là $-\log4$, đạt tại $p_g=p_{data}$. Khi hai phân phối tách rời hoàn toàn, JSD = $\log2$ → $C=0$ (khớp với $C\approx-0.023$ lúc đầu của mô phỏng). KL ở đây là <span class="term" data-term="kl-divergence">KL Divergence</span>.</p>
           </div></details>
 
           <details class="k-details k-details--deep"><summary>Giả định của lý thuyết</summary><div class="k-details__body">
@@ -238,14 +241,14 @@
 
           <details class="k-details k-details--deep"><summary>Vấn đề thực tế: mode collapse, đánh giá, ổn định</summary><div class="k-details__body">
             <ul>
-              <li><b><span class="term" data-term="mode-collapse">Mode collapse</span></b> (bài báo gọi là "Helvetica scenario", §6; tên "mode collapse" xuất hiện về sau): G gom nhiều $z$ về cùng một $x$ → thiếu đa dạng; bài báo cảnh báo xảy ra khi train G quá nhiều mà không cập nhật D (D phải được "đồng bộ" với G).</li>
+              <li><b><span class="term" data-term="mode-collapse">Mode collapse</span></b> (bài báo gọi là "Helvetica scenario", §6; tên "mode collapse" xuất hiện về sau): G gom nhiều $z$ về cùng một $x$ → thiếu đa dạng; bài báo cảnh báo xảy ra khi train G quá nhiều mà không cập nhật D (D phải được "đồng bộ" với G). Chế độ Realistic của hình ở mục Basics tái hiện đúng cơ chế này: D học chậm ($k=1$) thì $s\to0$; cho D nhiều bước hơn ($k=50$) thì không sụp hẳn.</li>
               <li><b>Đánh giá khó:</b> không có $p_g(x)$ tường minh để tính likelihood. Bài báo dùng ước lượng Parzen window và tự thừa nhận phương pháp này có phương sai khá cao, không hoạt động tốt ở không gian nhiều chiều (§5); về sau cộng đồng dùng FID, IS.</li>
               <li><b>Huấn luyện mất ổn định</b> (nhận định chung của cộng đồng, không phải kết quả của bài báo): D quá mạnh → gradient cho G biến mất; các cải tiến về sau: DCGAN (2015), WGAN (2017), spectral normalization (2018), StyleGAN (2019).</li>
             </ul>
           </div></details>
 
           <details class="k-details k-details--deep"><summary>Đối chiếu với LLM</summary><div class="k-details__body">
-            <p>LLM là mô hình sinh có <b>likelihood tường minh</b>: $p(x)=\prod_t p(x_t\mid x_{&lt;t})$ và được train bằng maximum likelihood (<a href="07-pretraining.html">ch.07</a>). GAN không cho likelihood nhưng sinh mẫu một lượt. Phần lớn sinh văn bản hiện nay theo hướng <span class="term" data-term="autoregressive">tự hồi quy</span>; sinh ảnh hiện nay chủ yếu dùng diffusion model (ngoài phạm vi khoá).</p>
+            <p>LLM là mô hình sinh có <b>likelihood tường minh</b>: $p(x)=\prod_t p(x_t\mid x_{&lt;t})$ và được train bằng maximum likelihood (<a href="07-pretraining.html">ch.07</a>). GAN không cho likelihood nhưng sinh mẫu một lượt. Phần lớn sinh văn bản hiện nay theo hướng <span class="term" data-term="autoregressive">autoregressive</span> (sinh từng token, token sau dựa trên các token trước); sinh ảnh hiện nay chủ yếu dùng diffusion model (ngoài phạm vi khoá).</p>
           </div></details>
         </section>
 
@@ -253,9 +256,9 @@
         <section class="k-section" id="pitfalls">
           <div class="k-section__head"><h2 data-toc="Pitfalls">Hiểu lầm thường gặp</h2></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "G học bằng cách sao chép ảnh thật"</p><p>Nghe hợp lý vì kết quả trông giống ảnh thật. Thực tế G <b>không bao giờ nhìn thấy ảnh thật trực tiếp</b> — nó chỉ nhận gradient đi qua D. Mục tiêu là khớp <em>phân phối</em>, không phải chép một mẫu (dù trên dữ liệu nhỏ GAN vẫn có thể ghi nhớ).</p></div>
-          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "D đoán 50% nghĩa là D đã hỏng"</p><p>Ở điểm cân bằng lý tưởng, $D=1/2$ là kết quả <em>đúng</em> — không còn gì để phân biệt. Nhưng trong thực tế D≈0,5 cũng có thể vì D quá yếu; cần nhìn mẫu sinh ra và các chỉ số khác.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "D đoán 50% nghĩa là D đã hỏng"</p><p>Ở điểm cân bằng lý tưởng, $D=1/2$ là kết quả <em>đúng</em> — không còn gì để phân biệt. Nhưng trong thực tế D≈0.5 cũng có thể vì D quá yếu; cần nhìn mẫu sinh ra và các chỉ số khác.</p></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Loss của G giảm nghĩa là ảnh đẹp hơn"</p><p>Hai mạng kéo nhau nên loss từng mạng dao động, không phản ánh chất lượng một cách đơn điệu.</p></div>
-          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Định lý đảm bảo GAN hội tụ"</p><p>Chỉ trong không gian hàm lý tưởng với D tối ưu. Chế độ Realistic của hình ở trên cho thấy mode collapse.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Định lý đảm bảo GAN hội tụ"</p><p>Chỉ trong không gian hàm lý tưởng với D tối ưu. Chế độ Realistic của hình ở trên cho thấy mode collapse khi D học chậm, và dao động không dứt khi D học nhanh hơn.</p></div>
         </section>
 
         <!-- PAPER -->
@@ -312,8 +315,8 @@
             <thead><tr><th>Model</th><th class="num">MNIST</th><th class="num">TFD</th></tr></thead>
             <tbody>
               <tr><td>DBN</td><td class="num" data-value="138">138 ± 2</td><td class="num" data-value="1909">1909 ± 66</td></tr>
-              <tr><td>Stacked CAE</td><td class="num" data-value="121">121 ± 1,6</td><td class="num" data-value="2110">2110 ± 50</td></tr>
-              <tr><td>Deep GSN</td><td class="num" data-value="214">214 ± 1,1</td><td class="num" data-value="1890">1890 ± 29</td></tr>
+              <tr><td>Stacked CAE</td><td class="num" data-value="121">121 ± 1.6</td><td class="num" data-value="2110">2110 ± 50</td></tr>
+              <tr><td>Deep GSN</td><td class="num" data-value="214">214 ± 1.1</td><td class="num" data-value="1890">1890 ± 29</td></tr>
               <tr class="is-hl"><td><b>Adversarial nets</b></td><td class="num" data-value="225">225 ± 2</td><td class="num" data-value="2057">2057 ± 26</td></tr>
             </tbody>
             <caption>Trên TFD, Stacked CAE (2110) cao hơn GAN (2057); bài báo chỉ nói "cạnh tranh". Parzen window có phương sai cao ở không gian nhiều chiều (tác giả tự nêu, §5).</caption>
@@ -324,14 +327,14 @@
         <section class="k-section" id="quiz">
           <div class="k-section__head"><h2 data-toc="Self-check">Tự kiểm tra</h2></div>
           <div class="k-quiz">
-            <p class="k-quiz__q">1. Ở một điểm $x$, $p_{data}(x)=0{,}3$ và $p_g(x)=0{,}1$. $D^*(x)$ là bao nhiêu?</p>
+            <p class="k-quiz__q">1. Ở một điểm $x$, $p_{data}(x)=0.3$ và $p_g(x)=0.1$. $D^*(x)$ là bao nhiêu?</p>
             <ul class="k-quiz__opts">
-              <li><button class="k-quiz__opt">0,25</button></li>
-              <li><button class="k-quiz__opt">0,5</button></li>
-              <li><button class="k-quiz__opt" data-correct>0,75</button></li>
+              <li><button class="k-quiz__opt">0.25</button></li>
+              <li><button class="k-quiz__opt">0.5</button></li>
+              <li><button class="k-quiz__opt" data-correct>0.75</button></li>
               <li><button class="k-quiz__opt">3</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>$0{,}3/(0{,}3+0{,}1)=0{,}75$. 0,25 là lấy $p_g$ làm tử số (tỉ lệ giả); 0,5 là giá trị chỉ đúng khi hai phân phối bằng nhau; 3 là $p_{data}/p_g$ — quên cộng ở mẫu, và không còn là xác suất.</p></div>
+            <div class="k-quiz__explain"><p>$0.3/(0.3+0.1)=0.75$. 0.25 là lấy $p_g$ làm tử số (tỉ lệ giả); 0.5 là giá trị chỉ đúng khi hai phân phối bằng nhau; 3 là $p_{data}/p_g$ — quên cộng ở mẫu, và không còn là xác suất.</p></div>
           </div>
           <div class="k-quiz">
             <p class="k-quiz__q">2. Vì sao lúc đầu nên cho G maximize $\log D(G(z))$ thay vì minimize $\log(1-D(G(z)))$?</p>
@@ -365,11 +368,11 @@
             <p class="k-quiz__q">5. Ở điểm cân bằng lý tưởng, giá trị $V(D^*,G^*)$ bằng bao nhiêu (log tự nhiên)?</p>
             <ul class="k-quiz__opts">
               <li><button class="k-quiz__opt">0</button></li>
-              <li><button class="k-quiz__opt">0,5</button></li>
-              <li><button class="k-quiz__opt" data-correct>$-\log4\approx-1{,}386$</button></li>
-              <li><button class="k-quiz__opt">$-\log2\approx-0{,}693$</button></li>
+              <li><button class="k-quiz__opt">0.5</button></li>
+              <li><button class="k-quiz__opt" data-correct>$-\log4\approx-1.386$</button></li>
+              <li><button class="k-quiz__opt">$-\log2\approx-0.693$</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>$D=1/2$ ở mọi nơi nên $V=\log\frac12+\log\frac12=-\log4$. 0 là giá trị khi hai phân phối tách rời hoàn toàn; 0,5 là giá trị của $D$, không phải $V$; $-\log2$ là quên một trong hai số hạng.</p></div>
+            <div class="k-quiz__explain"><p>$D=1/2$ ở mọi nơi nên $V=\log\frac12+\log\frac12=-\log4$. 0 là giá trị khi hai phân phối tách rời hoàn toàn; 0.5 là giá trị của $D$, không phải $V$; $-\log2$ là quên một trong hai số hạng.</p></div>
           </div>
         </section>
 
@@ -377,10 +380,10 @@
         <section class="k-section" id="connections">
           <div class="k-section__head"><h2 data-toc="Connections">Kết nối</h2></div>
           <ol class="k-flow k-flow--arrows">
-            <li><b>Trước</b><a href="01-neural-network.html">01</a>–<a href="02-learning.html">02</a>: G và D là hai neural network train bằng backprop. <a href="03-cnn-resnet.html">03</a>: trong thực tế G, D thường là CNN.</li>
+            <li><b>Trước</b><a href="01-neural-network.html">01 Neural Network</a>, <a href="02-learning.html">02 Gradient Descent &amp; Backprop</a>: G và D là hai neural network train bằng backprop. <a href="03-cnn-resnet.html">03 CNN, AlexNet &amp; ResNet</a>: trong thực tế G, D thường là CNN.</li>
             <li class="is-on"><b>Chương này</b>Hai mạng đấu nhau để học tạo dữ liệu — một mô hình sinh không có likelihood tường minh.</li>
-            <li><b>Tiếp theo</b><a href="05-tokens-embeddings.html">05 Tokens &amp; Embedding</a>: chuyển sang ngôn ngữ — trước hết phải biến chữ thành số.</li>
-            <li><b>Về sau</b><a href="07-pretraining.html">07</a>: LLM cũng là mô hình sinh, nhưng học bằng cách <span class="term" data-term="next-token-prediction">đoán token tiếp theo</span>, không đối kháng. <a href="09-finetuning-rlhf.html">09</a>: <span class="term" data-term="reward-model">reward model</span> chấm điểm câu trả lời — một mạng đánh giá dẫn dắt mạng sinh, nhưng điểm đó học từ sở thích con người, không phải phân biệt thật/giả.</li>
+            <li><b>Tiếp theo</b><a href="05-tokens-embeddings.html">05 Tokenization &amp; Embedding</a>: chuyển sang ngôn ngữ — trước hết phải biến chữ thành số.</li>
+            <li><b>Về sau</b><a href="07-pretraining.html">07 Pre-training</a>: LLM cũng là mô hình sinh, nhưng học bằng cách <span class="term" data-term="next-token-prediction">đoán token tiếp theo</span>, không đối kháng. <a href="09-finetuning-rlhf.html">09 Fine-tuning &amp; RLHF</a>: <span class="term" data-term="reward-model">reward model</span> chấm điểm câu trả lời — một mạng đánh giá dẫn dắt mạng sinh, nhưng điểm đó học từ sở thích con người, không phải phân biệt thật/giả.</li>
           </ol>
         </section>
 

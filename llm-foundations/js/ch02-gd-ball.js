@@ -33,7 +33,9 @@
     var far = tr.reduce(function (m, w) { return isFinite(w) ? Math.max(m, Math.abs(w - 3)) : m; }, 0);
     var r = Kit.clamp(far * 1.25, 4, 15), ymax = Math.min(250, r * r);
     V.clear(plotBox);
-    var svg = V.svg(plotBox, { w: 640, h: 300, label: 'Parabola L(w) = (w − 3) squared with gradient descent steps' });
+    /* viewBox theo bề rộng thật (320–640) để chữ không bé trên điện thoại. */
+    var W = Math.round(Kit.clamp(plotBox.clientWidth || 640, 320, 640)), H = W < 480 ? 260 : 300;
+    var svg = V.svg(plotBox, { w: W, h: H, minFont: true, label: 'Parabola L(w) = (w − 3) squared with gradient descent steps' });
     var arrow = V.arrow(svg, { color: c.c2, size: 7, orient: 'auto-start-reverse' });
     var fr = V.frame(svg, { m: { l: 48, b: 36, t: 14, r: 14 } });
     var x = V.linear([3 - r, 3 + r], [fr.x0, fr.x1]), y = V.linear([0, ymax], [fr.y0, fr.y1]);
@@ -117,4 +119,5 @@
   ready = true;
   V.onTheme(draw);
   reset();
+  V.onResize(plotBox, draw, { key: function (w) { return Math.round(Kit.clamp(w, 320, 640) / 16); } });
 });

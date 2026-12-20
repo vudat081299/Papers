@@ -9,3 +9,5 @@
 .k-formula__say { margin: var(--s3) 0 0 !important; color: var(--ink-2); font-size: var(--fs-md); }
 .katex { font-size: 1.06em; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 2px; }
+/* Điện thoại: công thức khối nhỏ lại một chút để ít phải kéo ngang; phần còn tràn có gợi ý cuộn (scroll-hint). */
+@media (max-width: 480px) { .katex-display > .katex { font-size: .96em; } }

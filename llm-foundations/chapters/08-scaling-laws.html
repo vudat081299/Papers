@@ -70,11 +70,11 @@
         <!-- L0 · TL;DR + ví von -->
         <aside class="k-tldr" aria-label="TL;DR">
           <span class="k-tldr__label">TL;DR</span>
-          <p class="k-tldr__big">Loss của mô hình ngôn ngữ giảm đều và đoán trước được khi tăng quy mô; với cùng ngân sách, mô hình và dữ liệu nên tăng cùng tỉ lệ — khoảng 20 token cho mỗi parameter.</p>
+          <p class="k-tldr__big">Mô hình to hơn, đọc nhiều dữ liệu hơn, được tính toán nhiều hơn thì đoán chữ sai ít đi — đều đặn tới mức tính trước được. Và với cùng một ngân sách, nên tăng cỡ mô hình và lượng dữ liệu cân nhau.</p>
           <ul>
-            <li>Năm 2020, Kaplan et al. train rất nhiều mô hình <span class="term" data-term="transformer">Transformer</span> (từ 768 đến 1,5 tỉ <span class="term" data-term="parameter">Parameter</span>) và thấy loss giảm theo <span class="term" data-term="power-law">luật luỹ thừa</span> khi tăng số parameter ($N$), số token dữ liệu ($D$) và lượng tính toán ($C$) — thành đường thẳng trên đồ thị log-log.</li>
-            <li>Kaplan khuyên: tăng compute thì dồn phần lớn vào mô hình to hơn. Năm 2022, nhóm <span class="term" data-term="chinchilla">Chinchilla</span> làm lại kỹ hơn và sửa: <b>mô hình và dữ liệu nên tăng cùng tỉ lệ</b>.</li>
-            <li>Bằng chứng: Chinchilla (70B parameter, 1,4T token) thắng Gopher (280B, 300B token) dù dùng cùng compute.</li>
+            <li>Năm 2020, Kaplan et al. train rất nhiều mô hình và thấy: mỗi lần làm mô hình to gấp 10 (hoặc cho đọc nhiều dữ liệu gấp 10), mức sai khi đoán chữ (<span class="term" data-term="loss-function">loss</span>) giảm một tỉ lệ gần như cố định — đều đặn tới mức dự đoán trước được.</li>
+            <li>Kaplan khuyên: có thêm sức máy thì dồn phần lớn vào làm mô hình to hơn. Năm 2022, nhóm <span class="term" data-term="chinchilla">Chinchilla</span> đo lại kỹ hơn và sửa: <b>mô hình to lên bao nhiêu lần thì dữ liệu cũng tăng bấy nhiêu lần</b> — khoảng 20 <span class="term" data-term="token">token</span> cho mỗi <span class="term" data-term="parameter">parameter</span>.</li>
+            <li>Bằng chứng: Chinchilla (70 tỉ parameter, đọc 1,400 tỉ token) thắng Gopher (280 tỉ parameter, chỉ đọc 300 tỉ token) dù tốn cùng lượng tính toán.</li>
           </ul>
         </aside>
 
@@ -90,22 +90,22 @@
 
           <h3 id="log-log" data-toc="Log-log plots">Đồ thị log-log và luật luỹ thừa</h3>
           <p>Trước hết, một mẹo vẽ đồ thị. Trên trục số thường, mỗi vạch cách nhau một lượng <b>cộng thêm</b> bằng nhau: 0, 10, 20, 30… Trên trục <b>log</b>, mỗi vạch cách nhau một lần <b>nhân</b> bằng nhau: 1, 10, 100, 1000… Trục log giúp vẽ chung số rất nhỏ và số rất lớn trên một hình. <span class="term" data-term="log-log-plot">Đồ thị log-log</span> là đồ thị có <b>cả hai</b> trục là trục log.</p>
-          <p><span class="term" data-term="power-law">Luật luỹ thừa</span> là dạng quan hệ $L=(N_c/N)^{\alpha}$: $N$ tăng thì $L$ giảm, nhưng giảm theo <b>tỉ lệ</b>, không theo lượng cố định. Kaplan đo được $\alpha_N\approx0{,}076$ và $N_c\approx8{,}8\times10^{13}$. Ở đây $L$ là <span class="term" data-term="cross-entropy-loss">Cross-Entropy Loss</span> (đơn vị nat/token — càng nhỏ càng đoán chữ giỏi). Tính thử:</p>
+          <p><span class="term" data-term="power-law">Power law</span> (luật luỹ thừa) là dạng quan hệ $L=(N_c/N)^{\alpha_N}$: $N$ tăng thì $L$ giảm, nhưng giảm theo <b>tỉ lệ</b>, không theo lượng cố định. Kaplan đo được $\alpha_N\approx0.076$ và $N_c\approx8.8\times10^{13}$. Ở đây $L$ là <span class="term" data-term="cross-entropy-loss">Cross-Entropy Loss</span> (đơn vị nat/token — càng nhỏ càng đoán chữ giỏi). Tính thử:</p>
           <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-            <thead><tr><th>$N$ (parameter, không tính embedding)</th><th class="num">$L(N)$ (nat/token)</th><th>Đo hay ngoại suy?</th></tr></thead>
+            <thead><tr><th>$N$ (non-embedding parameters)</th><th class="num">$L(N)$ (nat/token)</th><th>Measured or extrapolated?</th></tr></thead>
             <tbody>
-              <tr><td>1 triệu ($10^6$)</td><td class="num">4,02</td><td>trong vùng đo</td></tr>
-              <tr><td>100 triệu ($10^8$)</td><td class="num">2,83</td><td>trong vùng đo</td></tr>
-              <tr><td>1 tỉ ($10^9$)</td><td class="num">2,38</td><td>trong vùng đo</td></tr>
-              <tr><td>10 tỉ ($10^{10}$)</td><td class="num">1,99</td><td><b>ngoại suy</b></td></tr>
-              <tr><td>100 tỉ ($10^{11}$)</td><td class="num">1,67</td><td><b>ngoại suy</b></td></tr>
+              <tr><td>1 triệu ($10^6$)</td><td class="num">4.02</td><td>trong vùng đo</td></tr>
+              <tr><td>100 triệu ($10^8$)</td><td class="num">2.83</td><td>trong vùng đo</td></tr>
+              <tr><td>1 tỉ ($10^9$)</td><td class="num">2.38</td><td>trong vùng đo</td></tr>
+              <tr><td>10 tỉ ($10^{10}$)</td><td class="num">1.99</td><td><b>ngoại suy</b></td></tr>
+              <tr><td>100 tỉ ($10^{11}$)</td><td class="num">1.67</td><td><b>ngoại suy</b></td></tr>
             </tbody>
           </table></div></div>
           <div class="k-callout k-callout--warn">
             <p class="k-callout__title">Lưu ý · hai dòng cuối là ngoại suy</p>
-            <p>Kaplan chỉ đo $N$ từ khoảng $10^3$ đến $1{,}5\times10^9$; các dòng $10^{10}$ và $10^{11}$ là <b>ngoại suy</b> (kéo dài đường kẻ ra ngoài vùng có số liệu). Chính bài báo (§6.3) cũng dự đoán luật phải chững lại trước khoảng $10^{12}$ parameter (loss ~1,7 nat/token), vì loss không thể xuống 0.</p>
+            <p>Kaplan chỉ đo $N$ từ khoảng $10^3$ đến $1.5\times10^9$; các dòng $10^{10}$ và $10^{11}$ là <b>ngoại suy</b> (kéo dài đường kẻ ra ngoài vùng có số liệu). Chính bài báo (§6.3) cũng dự đoán luật phải chững lại trước khoảng $10^{12}$ parameter (loss ~1.7 nat/token), vì loss không thể xuống 0. Dòng $10^{11}$ ra 1.67, đã thấp hơn mốc ~1.7 ấy — thêm một lý do để không tin ngoại suy xa.</p>
           </div>
-          <p>Mỗi lần <b>nhân 10</b> parameter, loss chỉ <b>nhân với</b> $10^{-0{,}076}\approx0{,}84$ (giảm ~16%). Nhân đôi: nhân $2^{-0{,}076}\approx0{,}95$. Trên trục thường, đường cong thoải dần; trên trục log-log nó thành <b>đường thẳng</b> có độ dốc $-0{,}076$ — vì lấy log hai vế cho $\log L = \alpha\log N_c - \alpha\log N$, đúng dạng "$y = b - \alpha x$" của một đường thẳng.</p>
+          <p>Mỗi lần <b>nhân 10</b> parameter, loss chỉ <b>nhân với</b> $10^{-0.076}\approx0.84$ (giảm ~16%). Nhân đôi: nhân $2^{-0.076}\approx0.95$. Trên trục thường, đường cong thoải dần; trên trục log-log nó thành <b>đường thẳng</b> có độ dốc $-0.076$ — vì lấy log hai vế cho $\log L = \alpha_N\log N_c - \alpha_N\log N$, đúng dạng "$y = k - \alpha_N x$" của một đường thẳng.</p>
           <p><b>Ý nghĩa thực tế:</b> cải thiện chậm nhưng <em>dự đoán được</em>. Đo vài mô hình nhỏ, kẻ đường thẳng, là ước lượng được mô hình to sẽ đạt loss bao nhiêu — trước khi bỏ hàng triệu đô train nó.</p>
 
           <figure class="k-viz" id="viz-scaling-loglog">
@@ -114,10 +114,10 @@
                 <button class="k-btn k-btn--sm" type="button" data-act="log" aria-pressed="true">Log-log axes</button>
                 <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
               </div></header>
-            <p class="k-viz__goal"><b>Goal.</b> Thấy cùng một hàm $L(N)=(N_c/N)^{0{,}076}$ là đường cong thoải trên trục thường nhưng là đường thẳng trên trục log-log; mỗi ×10 parameter giảm loss ~16%.</p>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy cùng một hàm $L(N)=(N_c/N)^{0.076}$ là đường cong thoải trên trục thường nhưng là đường thẳng trên trục log-log; mỗi ×10 parameter giảm loss ~16%.</p>
             <div class="k-viz__stage" data-stage></div>
             <div class="k-controls">
-              <label class="k-control"><span class="k-control__label">Exponent α (alpha_N) <output>0.076</output></span><input class="k-range" type="range" min="0.03" max="0.2" step="0.001" value="0.076" data-alpha></label>
+              <label class="k-control"><span class="k-control__label">Exponent α_N <output>0.076</output></span><input class="k-range" type="range" min="0.03" max="0.2" step="0.001" value="0.076" data-alpha></label>
               <label class="k-control"><span class="k-control__label">Cursor N <output>1B</output></span><input class="k-range" type="range" min="6" max="11" step="0.05" value="9" data-cursor></label>
             </div>
             <dl class="k-readouts">
@@ -128,8 +128,8 @@
               <div><dt>Region</dt><dd data-k="region">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Bấm <em>Log-log axes</em> để bật / tắt trục log; kéo thanh <em>Cursor N</em> hoặc rê / chạm lên hình để dò $L$ tại một $N$; kéo $\alpha_N$ để đổi độ dốc. <b>Để ý:</b> trên log-log đó là một đường thẳng, độ dốc đúng bằng $-\alpha$; đường không bao giờ chạm 0 trong vùng vẽ, nhưng bài báo nhấn mạnh xu hướng phải chững lại ở đâu đó trước khi loss bằng 0. Công thức chỉ được kiểm trong khoảng ~$10^3$–$10^9$ parameter (không tính embedding) với dữ liệu WebText2; hằng số phụ thuộc <span class="term" data-term="tokenizer">Tokenizer</span> và dữ liệu. Đoạn trên $1{,}5\times10^9$ là ngoại suy nên vẽ nét đứt, nền gạch chéo.</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Với $\alpha_N=0{,}076$: $L(10^6)=4{,}02$; $L(10^7)=3{,}37$; $L(10^8)=2{,}83$; $L(10^9)=2{,}38$; $L(10^{10})=1{,}99$; $L(10^{11})=1{,}67$ nat/token. Mỗi bước ×10 nhân loss với 0,839. Trên trục log-log các điểm nằm trên một đường thẳng độ dốc −0,076; trên trục thường đường rơi rất nhanh gần $N=0$ rồi gần như nằm ngang. Từ $1{,}5\times10^9$ trở lên là ngoại suy.</p></div></details>
+              <p>Bấm <em>Log-log axes</em> để bật / tắt trục log; kéo thanh <em>Cursor N</em> hoặc rê / chạm lên hình để dò $L$ tại một $N$; kéo $\alpha_N$ để đổi độ dốc. <b>Để ý:</b> trên log-log đó là một đường thẳng, độ dốc đúng bằng $-\alpha_N$. Đoạn trên $1.5\times10^9$ là ngoại suy (nét đứt, nền gạch chéo); vòng tròn §6.3 đánh dấu vùng bài báo cho rằng xu hướng phải chững lại. Hằng số chỉ đúng với dữ liệu WebText2 và <span class="term" data-term="tokenizer">tokenizer</span> của bài.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Với $\alpha_N=0.076$: $L(10^6)=4.02$; $L(10^7)=3.37$; $L(10^8)=2.83$; $L(10^9)=2.38$; $L(10^{10})=1.99$; $L(10^{11})=1.67$ nat/token. Mỗi bước ×10 nhân loss với 0.839. Trên trục log-log các điểm nằm trên một đường thẳng độ dốc −0.076; trên trục thường đường rơi rất nhanh gần $N=0$ rồi gần như nằm ngang. Từ $1.5\times10^9$ trở lên là ngoại suy.</p></div></details>
             </figcaption>
           </figure>
 
@@ -144,16 +144,16 @@
             </div>
             <div class="k-tabs__panel">
               <p>GPT-3: $N=175$B, $D=300$B token.</p>
-              <p>$$6\times175\text{B}\times300\text{B}\approx3{,}15\times10^{23}\ \text{FLOPs}$$</p>
-              <p>Bài GPT-3 ghi 3,14·10²³ — công thức nhanh khớp tới chữ số thứ hai.</p>
+              <p>$$6\times175\text{B}\times300\text{B}\approx3.15\times10^{23}\ \text{FLOPs}$$</p>
+              <p>Bài GPT-3 ghi 3.14·10²³ — công thức nhanh khớp tới chữ số thứ hai.</p>
             </div>
             <div class="k-tabs__panel">
-              <p>Chinchilla: $6\times70\text{B}\times1{,}4\text{T}\approx5{,}9\times10^{23}$. Gopher được báo cáo 5,76·10²³ (đếm kỹ hơn; $6ND$ cho 5,04·10²³) — "cùng ngân sách".</p>
+              <p>Chinchilla: $6\times70\text{B}\times1.4\text{T}\approx5.9\times10^{23}$. Gopher được báo cáo 5.76·10²³ (đếm kỹ hơn; $6ND$ cho 5.04·10²³) — "cùng ngân sách".</p>
               <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
                 <thead><tr><th>Model</th><th class="num">$N$</th><th class="num">$D$</th><th class="num">$6ND$</th><th class="num">Reported</th></tr></thead>
                 <tbody>
-                  <tr><td>Gopher</td><td class="num">280B</td><td class="num">300B</td><td class="num">5,04·10²³</td><td class="num">5,76·10²³</td></tr>
-                  <tr class="is-hl"><td>Chinchilla</td><td class="num">70B</td><td class="num">1,4T</td><td class="num">5,88·10²³</td><td class="num">cùng ngân sách</td></tr>
+                  <tr><td>Gopher</td><td class="num">280B</td><td class="num">300B</td><td class="num">5.04·10²³</td><td class="num">5.76·10²³</td></tr>
+                  <tr class="is-hl"><td>Chinchilla</td><td class="num">70B</td><td class="num">1.4T</td><td class="num">5.88·10²³</td><td class="num">cùng ngân sách</td></tr>
                 </tbody>
               </table></div></div>
             </div>
@@ -168,24 +168,24 @@
           <h3 id="kaplan-vs-chinchilla" data-toc="Kaplan vs Chinchilla">Kaplan (2020) vs Chinchilla (2022)</h3>
           <p>Khi ngân sách <span class="term" data-term="compute">Compute</span> tăng 10 lần, nên chia thế nào?</p>
           <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-            <thead><tr><th>Advice</th><th class="num">Grow $N$</th><th class="num">Grow $D$</th><th>Hệ quả</th></tr></thead>
+            <thead><tr><th>Advice</th><th class="num">Grow $N$</th><th class="num">Grow $D$</th><th>Consequence</th></tr></thead>
             <tbody>
-              <tr><td>Kaplan et al. 2020 ($N\propto C^{0{,}73}$)</td><td class="num">×5,5</td><td class="num">×1,8</td><td>mô hình rất to, dữ liệu tương đối ít (GPT-3: ~1,7 token/parameter)</td></tr>
-              <tr class="is-hl"><td>Hoffmann et al. 2022 ($N\propto C^{0{,}5}$)</td><td class="num">×3,2</td><td class="num">×3,2</td><td>cân bằng, ~20 token/parameter</td></tr>
+              <tr><td>Kaplan et al. 2020 ($N\propto C^{0.73}$)</td><td class="num">×5.5</td><td class="num">×1.8</td><td>mô hình rất to, dữ liệu tương đối ít (GPT-3: ~1.7 token/parameter)</td></tr>
+              <tr class="is-hl"><td>Hoffmann et al. 2022 ($N\propto C^{0.5}$)</td><td class="num">×3.2</td><td class="num">×3.2</td><td>cân bằng, ~20 token/parameter</td></tr>
             </tbody>
           </table></div></div>
-          <p class="k-muted">Chinchilla mô tả lời khuyên của Kaplan là "×5,5 và ×1,8"; theo số mũ 0,73/0,27 thì là ×5,4 và ×1,9. Chính Kaplan (Figure 14) viết gọn là "~5× mô hình, ~2× dữ liệu" cho mỗi 10× compute.</p>
-          <p>Chinchilla kết luận nhiều mô hình lớn thời đó (GPT-3 175B, Gopher 280B, MT-NLG 530B — đều ~300B token) bị <span class="term" data-term="undertrained">train thiếu dữ liệu</span>. Kiểm chứng: Chinchilla 70B train 1,4T token (= 20 token/param) dùng cùng compute với Gopher nhưng tốt hơn trên hầu hết đánh giá.</p>
+          <p class="k-muted">Chinchilla mô tả lời khuyên của Kaplan là "×5.5 và ×1.8"; theo số mũ 0.73/0.27 thì là ×5.4 và ×1.9. Chính Kaplan (Figure 14) viết gọn là "~5× mô hình, ~2× dữ liệu" cho mỗi 10× compute.</p>
+          <p>Chinchilla kết luận nhiều mô hình lớn thời đó (GPT-3 175B, Gopher 280B, MT-NLG 530B — đều ~300B token) bị <span class="term" data-term="undertrained">train thiếu dữ liệu</span>. Kiểm chứng: Chinchilla 70B train 1.4T token (= 20 token/param) dùng cùng compute với Gopher nhưng tốt hơn trên hầu hết đánh giá.</p>
           <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
             <thead><tr><th>Same budget</th><th class="num">Gopher</th><th class="num">Chinchilla</th></tr></thead>
             <tbody>
               <tr><td>Parameters $N$</td><td class="num">280B</td><td class="num">70B</td></tr>
-              <tr><td>Training tokens $D$</td><td class="num">300B</td><td class="num">1,4T</td></tr>
-              <tr><td>Tokens / parameter</td><td class="num">1,1</td><td class="num"><b>20</b></td></tr>
-              <tr><td>Compute (paper)</td><td class="num">5,76·10²³</td><td class="num">cùng ngân sách</td></tr>
-              <tr><td>Compute ($6ND$)</td><td class="num">5,04·10²³</td><td class="num">5,88·10²³</td></tr>
-              <tr><td>Loss dự đoán $\hat L$ (Eq. 10, chúng tôi tính)</td><td class="num">1,993</td><td class="num"><b>1,937</b></td></tr>
-              <tr class="is-hl"><td><span class="term" data-term="mmlu">MMLU</span> 5-shot</td><td class="num">60,0%</td><td class="num"><b>67,6%</b></td></tr>
+              <tr><td>Training tokens $D$</td><td class="num">300B</td><td class="num">1.4T</td></tr>
+              <tr><td>Tokens / parameter</td><td class="num">1.1</td><td class="num"><b>20</b></td></tr>
+              <tr><td>Compute (paper)</td><td class="num">5.76·10²³</td><td class="num">cùng ngân sách</td></tr>
+              <tr><td>Compute ($6ND$)</td><td class="num">5.04·10²³</td><td class="num">5.88·10²³</td></tr>
+              <tr><td>Predicted loss $\hat L$ (Eq. 10, computed here)</td><td class="num">1.993</td><td class="num"><b>1.937</b></td></tr>
+              <tr class="is-hl"><td><span class="term" data-term="mmlu">MMLU</span> 5-shot</td><td class="num">60.0%</td><td class="num"><b>67.6%</b></td></tr>
             </tbody>
           </table></div></div>
           <p><b>Vì sao hai nhóm khác nhau?</b> Chinchilla nêu nguyên nhân chính: Kaplan dùng cùng một lịch giảm <span class="term" data-term="learning-rate">Learning Rate</span> (và số token train cố định) cho mọi mô hình, nên các mô hình train ít token bị đánh giá ở điểm chưa tối ưu → đánh giá thấp lợi ích của thêm dữ liệu. Chinchilla chỉnh lịch learning rate theo độ dài train và dùng nhiều mô hình lớn hơn.</p>
@@ -193,12 +193,12 @@
           <h3 id="rule-of-20" data-toc="Rule of 20">Quy tắc nhanh: 20 token / parameter</h3>
           <p>Ghép $D\approx20N$ với $C\approx6ND$: $C\approx6N\cdot20N=120N^2$, nên $N\approx\sqrt{C/120}$. Thử hai ngân sách:</p>
           <div class="k-compare">
-            <div><h4>Ngân sách $10^{21}$ FLOPs</h4><p>$N\approx\sqrt{10^{21}/120}\approx2{,}9$B parameter, $D\approx20N\approx58$B token.</p></div>
-            <div><h4>Ngân sách Gopher $5{,}76\times10^{23}$</h4><p>$N\approx69$B, $D\approx1{,}39$T token — đúng cỡ Chinchilla.</p></div>
+            <div><h4>Ngân sách $10^{21}$ FLOPs</h4><p>$N\approx\sqrt{10^{21}/120}\approx2.9$B parameter, $D\approx20N\approx58$B token.</p></div>
+            <div><h4>Ngân sách Gopher $5.76\times10^{23}$</h4><p>$N\approx69$B, $D\approx1.39$T token — đúng cỡ Chinchilla.</p></div>
           </div>
           <div class="k-callout k-callout--note">
             <p class="k-callout__title">Ghi chú</p>
-            <p>"20" <b>không</b> phải câu chữ trong bài báo — nó suy ra từ Table 3 của Chinchilla (1B → 20,2B token; 10B → 205,1B; 175B → 3,7T…) và là quy tắc kinh nghiệm, không phải định luật.</p>
+            <p>"20" <b>không</b> phải câu chữ trong bài báo — nó suy ra từ Table 3 của Chinchilla (1B → 20.2B token; 10B → 205.1B; 175B → 3.7T…) và là quy tắc kinh nghiệm, không phải định luật.</p>
           </div>
           <p>Hình dưới vẽ đúng bài toán "cùng ngân sách": giữ $C$ cố định, thử mọi kích cỡ $N$ (dữ liệu tự co lại $D=C/6N$), và xem loss dự đoán. Mỗi đường như vậy gọi là đường <span class="term" data-term="isoflop">IsoFLOP</span> ("cùng số FLOPs").</p>
 
@@ -232,15 +232,11 @@
               <div><dt>Cursor</dt><dd data-k="cur">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Kéo thanh <em>Compute budget</em> (thang log, $10^{18}$ → $10^{26}$) hoặc bấm nút ngân sách có sẵn; rê / chạm lên đường để đọc $N$, $D$, $\hat L$ tại một điểm. Đường mờ là các ngân sách khác (mỗi bậc 10), đường chấm nối đáy của chúng. Bấm <em>Zoom to minimum</em> để nhìn toàn cảnh hoặc phóng to đáy. <b>Để ý:</b> đáy rất <b>phẳng</b> — từ ~30B đến ~70B loss chỉ khác ~0,007, nhiều lựa chọn gần tối ưu. Nhưng 280B (Gopher) thì rõ ràng tệ hơn 70B ở cùng compute. Với công thức Approach 3 (hệ số in trong bài), tỉ lệ $D/N$ tối ưu tăng dần theo $C$ (≈32 ở $10^{19}$, ≈93 ở $5{,}76\times10^{23}$) — khác quy tắc 20 của Approach 1. Chính bài báo ghi Approach 3 dự đoán mô hình tối ưu nhỏ hơn hai cách kia.</p>
-              <div class="k-callout k-callout--warn">
-                <p class="k-callout__title">Lưu ý · 32B trên hình, ~40B trong bài báo</p>
-                <p>Hình dùng đúng các hệ số in ở Eq.(10) ($E=1{,}69$, $A=406{,}4$, $B=410{,}7$, $\alpha=0{,}34$, $\beta=0{,}28$) và cực tiểu hoá chính xác dưới ràng buộc $C=6ND$: ra ~32B tại ngân sách Gopher. Bài báo thì ghi ~40B cho Approach 3 (Figure 4) và ~63–67B cho Approach 1/2; Table A3 của chính bài cũng ngầm cho ~40B. Ta <b>không</b> tái hiện được con số 40B từ các hệ số đã công bố (sai khác ~25% về $N$; đáy rất phẳng nên loss gần như bằng nhau); nguyên nhân có thể là làm tròn hệ số hoặc chi tiết khớp (Huber, L-BFGS) mà bài không in đủ. Hình chỉ để hiểu hình dạng bài toán — không dùng để ra quyết định thật.</p>
-              </div>
-              <p>Chấm mô hình thật đặt ở $(N, \hat L(N, D_{\text{thật}}))$, sáng rõ khi ngân sách đang chọn gần compute $6ND$ của nó. Gopher được báo cáo 5,76·10²³ nhưng $6ND$ chỉ 5,04·10²³, nên chấm Gopher hơi lệch khỏi đường của ngân sách Gopher.</p>
+              <p>Kéo thanh <em>Compute budget</em> (thang log, $10^{18}$ → $10^{26}$) hoặc bấm nút ngân sách có sẵn; rê / chạm lên đường để đọc $N$, $D$, $\hat L$ tại một điểm. Đường mờ là các ngân sách khác (mỗi bậc 10), đường chấm nối đáy của chúng. Bấm <em>Zoom to minimum</em> để nhìn toàn cảnh hoặc phóng to đáy. <b>Để ý:</b> đáy rất <b>phẳng</b> — từ ~30B đến ~70B loss chỉ khác ~0.007, nên có nhiều lựa chọn gần tối ưu. Nhưng 280B (Gopher) rõ ràng tệ hơn 70B ở cùng compute. Hình dùng đúng hệ số in trong bài nên đáy ra ~32B, trong khi bài báo ghi ~40B (xem <a href="#deep-dive">Đào sâu</a>, khối "Approach 3 khó tái hiện").</p>
+              <p>Chấm ◆ là mô hình thật, đặt ở $(N, \hat L(N, D_{\text{thật}}))$, sáng rõ khi ngân sách đang chọn gần compute $6ND$ của nó. Gopher: $6ND$ = 5.04·10²³, thấp hơn số báo cáo 5.76·10²³, nên chấm hơi lệch khỏi đường ngân sách Gopher.</p>
               <details class="k-details"><summary>Text version</summary><div class="k-details__body">
-                <p>Công thức: $\hat L(N,D)=1{,}69+406{,}4/N^{0{,}34}+410{,}7/D^{0{,}28}$ với $D=C/(6N)$. Tại $C=5{,}76\times10^{23}$: cực tiểu $N_{opt}\approx32{,}2$B, $D\approx2{,}98$T, $\hat L\approx1{,}931$; điểm 20 token/param: $N\approx69{,}3$B, $D\approx1{,}39$T, $\hat L\approx1{,}937$. Trên cùng đường: 10B → 1,947; 40B → 1,931; 70B → 1,938; 175B → 1,963; 280B → 1,984; 530B → 2,021.</p>
-                <p>Tại $C=10^{21}$: $N_{opt}\approx1{,}8$B ($D/N\approx50$); điểm 20 token/param $N\approx2{,}9$B, $\hat L\approx2{,}335$. Mô hình thật: GPT-3 (175B, 300B, $6ND=3{,}15\times10^{23}$) $\hat L=2{,}002$; Gopher (280B, 300B, $5{,}04\times10^{23}$) $\hat L=1{,}993$; Chinchilla (70B, 1,4T, $5{,}88\times10^{23}$) $\hat L=1{,}937$. Kết luận bằng lời: mục "Kaplan vs Chinchilla" và "Quy tắc nhanh" ở trên.</p>
+                <p>Công thức: $\hat L(N,D)=1.69+406.4/N^{0.34}+410.7/D^{0.28}$ với $D=C/(6N)$. Tại $C=5.76\times10^{23}$: cực tiểu $N_{opt}\approx32.2$B, $D\approx2.98$T, $\hat L\approx1.931$; điểm 20 token/param: $N\approx69.3$B, $D\approx1.39$T, $\hat L\approx1.937$. Trên cùng đường: 10B → 1.947, 40B → 1.931, 70B → 1.938, 175B → 1.963, 280B → 1.984, 530B → 2.021.</p>
+                <p>Tại $C=10^{21}$: $N_{opt}\approx1.8$B ($D/N\approx50$); điểm 20 token/param $N\approx2.9$B, $\hat L\approx2.335$. Mô hình thật: GPT-3 (175B, 300B, $6ND=3.15\times10^{23}$) $\hat L=2.002$; Gopher (280B, 300B, $5.04\times10^{23}$) $\hat L=1.993$; Chinchilla (70B, 1.4T, $5.88\times10^{23}$) $\hat L=1.937$. Kết luận bằng lời: mục "Kaplan vs Chinchilla" và "Quy tắc nhanh" ở trên.</p>
               </div></details>
             </figcaption>
           </figure>
@@ -249,7 +245,7 @@
         <!-- L2 · CƠ CHẾ -->
         <section class="k-section" id="mechanism">
           <div class="k-section__head"><span class="k-level k-level--2">Deeper</span><h2 data-toc="Mechanism">Cách hoạt động, từng bước</h2></div>
-          <p>Một "scaling law" không được suy ra từ lý thuyết; nó được <b>đo</b>. Quy trình chung của cả hai bài báo:</p>
+          <p>Một <span class="term" data-term="scaling-laws">scaling law</span> không được suy ra từ lý thuyết; nó được <b>đo</b>. Quy trình chung của cả hai bài báo:</p>
           <div class="k-stepper" id="mech-steps" aria-label="How a scaling law is measured, step by step">
             <ol class="k-stepper__steps">
               <li class="k-stepper__step"><h4>1 · Train many models</h4><p>Train nhiều mô hình ở nhiều kích cỡ $N$ và nhiều lượng dữ liệu $D$ (Chinchilla: hơn 400 mô hình, 70M → 16B parameter, 5 → 500B token).</p></li>
@@ -269,17 +265,18 @@
               <dt>$L$</dt><dd>cross-entropy loss trên tập test (nat/token)</dd>
               <dt>$N$</dt><dd>số parameter <b>không tính embedding</b></dd>
               <dt>$D$</dt><dd>số token dữ liệu</dd>
-              <dt>$C_{min}$</dt><dd>compute tối thiểu (PF-day; 1 PF-day $=8{,}64\times10^{19}$ FLOPs)</dd>
-              <dt>$\alpha_N,\ \alpha_D,\ \alpha_C^{min}$</dt><dd>$\approx0{,}076$; $\approx0{,}095$; $\approx0{,}050$</dd>
-              <dt>$N_c,\ D_c,\ C_c^{min}$</dt><dd>$\approx8{,}8\times10^{13}$; $\approx5{,}4\times10^{13}$; $\approx3{,}1\times10^{8}$</dd>
+              <dt>$C_{min}$</dt><dd>compute tối thiểu (PF-day; 1 PF-day $=8.64\times10^{19}$ FLOPs)</dd>
+              <dt>$\alpha_N,\ \alpha_D,\ \alpha_C^{min}$</dt><dd>$\approx0.076$; $\approx0.095$; $\approx0.050$</dd>
+              <dt>$N_c,\ D_c,\ C_c^{min}$</dt><dd>$\approx8.8\times10^{13}$; $\approx5.4\times10^{13}$; $\approx3.1\times10^{8}$</dd>
             </dl>
             <p class="k-formula__say">Đọc thành lời: loss bằng một hằng số chia cho đại lượng đang tăng, mũ một số nhỏ. Mũ càng nhỏ, loss giảm càng chậm. Các hằng số $N_c, D_c$ phụ thuộc tokenizer và dữ liệu, không có ý nghĩa cơ bản.</p>
           </div>
 
           <h3 id="chinchilla-loss" data-toc="Chinchilla loss model">Mô hình loss của Chinchilla (Approach 3)</h3>
+          <p><b>Ký hiệu.</b> Chinchilla dùng lại các chữ $\alpha$, $\beta$, $A$, $B$ với nghĩa riêng. Trong chương này, $\alpha$, $\beta$ <b>không</b> có chỉ số dưới là số mũ của Chinchilla (khác $\alpha_N$, $\alpha_D$ của Kaplan); $B$ là hệ số của phần dữ liệu (khác batch size, viết $B_{\text{batch}}$).</p>
           <div class="k-formula">
             <p class="k-label k-formula__label">Hoffmann et al. 2022, Eq. 10</p>
-            <div class="k-formula__tex">$$\begin{gathered}\hat L(N,D)=E+\frac{A}{N^{\alpha}}+\frac{B}{D^{\beta}}\\ E=1{,}69,\ A=406{,}4,\ B=410{,}7,\ \alpha=0{,}34,\ \beta=0{,}28\end{gathered}$$</div>
+            <div class="k-formula__tex">$$\begin{gathered}\hat L(N,D)=E+\frac{A}{N^{\alpha}}+\frac{B}{D^{\beta}}\\ E=1.69,\ A=406.4,\ B=410.7,\ \alpha=0.34,\ \beta=0.28\end{gathered}$$</div>
             <dl class="k-formula__legend">
               <dt>$E$</dt><dd>phần loss "không thể giảm" (entropy tự nhiên của văn bản)</dd>
               <dt>$A/N^\alpha$</dt><dd>phần thiếu do mô hình hữu hạn</dd>
@@ -294,27 +291,27 @@
             <div class="k-formula__tex">$$\begin{aligned}N_{opt}(C)&=G\left(\frac C6\right)^{a},\quad D_{opt}(C)=G^{-1}\left(\frac C6\right)^{b}\\ a&=\frac{\beta}{\alpha+\beta},\quad b=\frac{\alpha}{\alpha+\beta},\quad G=\left(\frac{\alpha A}{\beta B}\right)^{\frac{1}{\alpha+\beta}}\end{aligned}$$</div>
             <dl class="k-formula__legend">
               <dt>$a,\ b$</dt><dd>$N$ và $D$ tăng theo luỹ thừa nào của compute; $a+b=1$</dd>
-              <dt>$G$</dt><dd>hệ số tỉ lệ; với hệ số Eq. 10, $G\approx1{,}345$</dd>
+              <dt>$G$</dt><dd>hệ số tỉ lệ; với hệ số Eq. 10, $G\approx1.345$</dd>
             </dl>
-            <p class="k-formula__say">Đọc thành lời: <span class="term" data-term="compute-optimal">Compute-optimal</span> nghĩa là $N$ và $D$ đều tăng theo một luỹ thừa của ngân sách. Với Approach 3: $a\approx0{,}46$, $b\approx0{,}54$; Approach 1 và 2 cho $a\approx b\approx0{,}5$ — tức <b>tăng cùng tỉ lệ</b>: ngân sách ×10 thì $N$ ×3,2 và $D$ ×3,2.</p>
+            <p class="k-formula__say">Đọc thành lời: <span class="term" data-term="compute-optimal">Compute-optimal</span> nghĩa là $N$ và $D$ đều tăng theo một luỹ thừa của ngân sách. Với Approach 3: $a\approx0.46$, $b\approx0.54$; Approach 1 và 2 cho $a\approx b\approx0.5$ — tức <b>tăng cùng tỉ lệ</b>: ngân sách ×10 thì $N$ ×3.2 và $D$ ×3.2.</p>
           </div>
         </section>
 
         <!-- L3 · ĐÀO SÂU -->
         <section class="k-section" id="deep-dive">
-          <div class="k-section__head"><span class="k-level k-level--3">Expert</span><h2 data-toc="Deep dive">Chi tiết cho người muốn đào sâu</h2></div>
-          <p>Cho người muốn đối chiếu bài báo hay tự ước lượng ngân sách. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.</p>
+          <div class="k-section__head"><span class="k-level k-level--3">Expert</span><h2 data-toc="Deep dive">Đào sâu</h2></div>
+          <p>Các phát hiện phụ của Kaplan, cách đếm compute, ba cách ước lượng của Chinchilla và chỗ khó tái hiện — để đối chiếu bài báo hoặc tự ước lượng ngân sách.</p>
 
           <details class="k-details k-details--deep"><summary>Kaplan — các phát hiện khác (§1.1)</summary><div class="k-details__body">
             <ul>
               <li>Hình dạng (depth/width, số head) ảnh hưởng rất yếu trong khoảng rộng; quy mô mới quan trọng.</li>
-              <li><span class="term" data-term="overfitting">Overfitting</span> phụ thuộc $N^{0{,}74}/D$: tăng mô hình 8× chỉ cần ~5× dữ liệu để không bị phạt.</li>
+              <li><span class="term" data-term="overfitting">Overfitting</span> phụ thuộc $N^{0.74}/D$: tăng mô hình 8× chỉ cần ~5× dữ liệu để không bị phạt.</li>
               <li>Mô hình lớn <b>hiệu quả mẫu</b> hơn: đạt cùng loss với ít bước / ít dữ liệu hơn.</li>
               <li>Train tối ưu compute = mô hình rất lớn, <b>dừng sớm trước khi hội tụ</b>.</li>
               <li>Batch size tối ưu ~ luỹ thừa của loss; với mô hình lớn nhất họ train: ~1–2 triệu token.</li>
-              <li>Kết hợp: $L(N,D)=\left[(N_c/N)^{\alpha_N/\alpha_D}+D_c/D\right]^{\alpha_D}$ — khớp đồng thời cả $N$ và $D$ (<span class="term" data-term="dropout">Dropout</span> 10%, dừng sớm khi test loss ngừng giảm); khi khớp chung, hằng số hơi khác so với khớp riêng từng luật (ví dụ $\alpha_D\approx0{,}103$ thay vì 0,095).</li>
-              <li>Giới hạn do chính bài báo nêu (§6.3, Phụ lục C): chưa có lý thuyết giải thích các luật; ngoại suy xa thì $L(C_{min})$ và $L(D)$ mâu thuẫn nhau quanh $N^*\sim10^{12}$, $D^*\sim10^{12}$ token, $L^*\sim1{,}7$ nat/token — luật phải chững lại trước điểm đó.</li>
-              <li>Phân bổ compute tối ưu: $N\propto C_{min}^{0{,}73}$, $B\propto C_{min}^{0{,}24}$, $S\propto C_{min}^{0{,}03}$ ($B$ batch size, $S$ số bước).</li>
+              <li>Kết hợp: $L(N,D)=\left[(N_c/N)^{\alpha_N/\alpha_D}+D_c/D\right]^{\alpha_D}$ — khớp đồng thời cả $N$ và $D$ (<span class="term" data-term="dropout">Dropout</span> 10%, dừng sớm khi test loss ngừng giảm); khi khớp chung, hằng số hơi khác so với khớp riêng từng luật (ví dụ $\alpha_D\approx0.103$ thay vì 0.095).</li>
+              <li>Giới hạn do chính bài báo nêu (§6.3, Phụ lục C): chưa có lý thuyết giải thích các luật; ngoại suy xa thì $L(C_{min})$ và $L(D)$ mâu thuẫn nhau quanh $N^*\sim10^{12}$, $D^*\sim10^{12}$ token, $L^*\sim1.7$ nat/token — luật phải chững lại trước điểm đó.</li>
+              <li>Phân bổ compute tối ưu: $N\propto C_{min}^{0.73}$, $B_{\text{batch}}\propto C_{min}^{0.24}$, $S\propto C_{min}^{0.03}$ ($B_{\text{batch}}$ batch size, $S$ số bước).</li>
             </ul>
           </div></details>
 
@@ -326,18 +323,19 @@
             <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
               <thead><tr><th>Approach</th><th class="num">$a$ ($N_{opt}\propto C^a$)</th><th class="num">$b$ ($D_{opt}\propto C^b$)</th></tr></thead>
               <tbody>
-                <tr><td>1. Cực tiểu trên các đường cong train</td><td class="num">0,50 (0,488–0,502)</td><td class="num">0,50 (0,501–0,512)</td></tr>
-                <tr><td>2. IsoFLOP profiles</td><td class="num">0,49 (0,462–0,534)</td><td class="num">0,51 (0,483–0,529)</td></tr>
-                <tr><td>3. Khớp hàm loss tham số</td><td class="num">0,46 (0,454–0,455)</td><td class="num">0,54 (0,542–0,543)</td></tr>
-                <tr><td>Kaplan et al. 2020</td><td class="num">0,73</td><td class="num">0,27</td></tr>
+                <tr><td>1. Fix model sizes, vary training tokens</td><td class="num">0.50 (0.488–0.502)</td><td class="num">0.50 (0.501–0.512)</td></tr>
+                <tr><td>2. IsoFLOP profiles</td><td class="num">0.49 (0.462–0.534)</td><td class="num">0.51 (0.483–0.529)</td></tr>
+                <tr><td>3. Fitting a parametric loss function</td><td class="num">0.46 (0.454–0.455)</td><td class="num">0.54 (0.542–0.543)</td></tr>
+                <tr><td>Kaplan et al. 2020</td><td class="num">0.73</td><td class="num">0.27</td></tr>
               </tbody>
               <caption>Ngoặc: khoảng phân vị 10–90% bằng bootstrap.</caption>
             </table></div></div>
           </div></details>
 
           <details class="k-details k-details--deep"><summary>Approach 3 khó tái hiện từ số công bố</summary><div class="k-details__body">
-            <p>Dùng đúng các số in ở Eq.(10) (0,34; 0,28; $E$, $A$, $B$ như trên) ta được $N_{opt}\approx32$B ở ngân sách Gopher, trong khi bài ghi ~40B cho Approach 3 (Figure 4; Table A3 cũng nhất quán với ~40B). Sai khác khoảng 25% này không giải thích được trọn vẹn bằng các số đã công bố — có thể do làm tròn hệ số hoặc chi tiết khớp mà bài không nêu đủ; vì loss quanh đáy rất phẳng, hai nghiệm cho loss gần như bằng nhau. Cũng vậy, công thức đóng cho $a=\beta/(\alpha+\beta)=0{,}452$, còn Table 2 ghi 0,46.</p>
-            <p>Bài cũng nói Approach 3 cho mô hình tối ưu nhỏ hơn Approach 1/2, do độ cong âm của biên tối ưu và cách loss Huber giảm trọng số các điểm compute thấp. Khi cần con số, dùng Table 3 (Approach 1, ở mục <a href="#tables">Bảng dữ liệu</a>).</p>
+            <p>Hình IsoFLOP ở trên dùng đúng các số in ở Eq. 10 ($E=1.69$, $A=406.4$, $B=410.7$, $\alpha=0.34$, $\beta=0.28$) và cực tiểu hoá chính xác dưới ràng buộc $C=6ND$: ra $N_{opt}\approx32$B ở ngân sách Gopher. Bài báo ghi ~40B cho Approach 3 (Figure 4; Table A3 cũng nhất quán với ~40B) và ~63–67B cho Approach 1/2. Sai khác ~25% về $N$ này không giải thích được trọn vẹn bằng các số đã công bố — có thể do làm tròn hệ số hoặc chi tiết khớp (Huber, L-BFGS) mà bài không in đủ; vì loss quanh đáy rất phẳng, hai nghiệm cho loss gần như bằng nhau. Cũng vậy, công thức đóng cho $a=\beta/(\alpha+\beta)=0.452$, còn Table 2 ghi 0.46. Hình chỉ để hiểu hình dạng bài toán, không để chọn cỡ mô hình thật.</p>
+            <p>Với các hệ số này, tỉ lệ $D/N$ tối ưu tăng dần theo $C$ (≈32 ở $10^{19}$, ≈93 ở $5.76\times10^{23}$) — khác quy tắc 20 của Approach 1.</p>
+            <p>Bài cũng nói Approach 3 cho mô hình tối ưu nhỏ hơn Approach 1/2, do độ cong âm của biên tối ưu và cách loss Huber giảm ảnh hưởng của các điểm compute thấp. Khi cần con số, dùng Table 3 (Approach 1, ở mục <a href="#tables">Bảng dữ liệu</a>).</p>
           </div></details>
 
           <details class="k-details k-details--deep"><summary>Chinchilla vs "inference-optimal"</summary><div class="k-details__body">
@@ -391,9 +389,9 @@
               <p>Đo có hệ thống và khớp luật luỹ thừa.</p>
               <h3>Kết quả</h3>
               <ul>
-                <li>Loss theo $N$, $D$, $C_{min}$ là luật luỹ thừa — đo qua ~6 bậc độ lớn của $N$, ~8 bậc của $C_{min}$, nhưng chỉ ~2 bậc của $D$; $\alpha_N\approx0{,}076$, $\alpha_D\approx0{,}095$, $\alpha_C^{min}\approx0{,}050$.</li>
+                <li>Loss theo $N$, $D$, $C_{min}$ là luật luỹ thừa — đo qua ~6 bậc độ lớn của $N$, ~8 bậc của $C_{min}$, nhưng chỉ ~2 bậc của $D$; $\alpha_N\approx0.076$, $\alpha_D\approx0.095$, $\alpha_C^{min}\approx0.050$.</li>
                 <li>Hình dạng mô hình ít quan trọng.</li>
-                <li>Nên tăng compute chủ yếu cho kích thước ($N\propto C^{0{,}73}$).</li>
+                <li>Nên tăng compute chủ yếu cho kích thước ($N\propto C^{0.73}$).</li>
               </ul>
               <h3>Vì sao quan trọng với LLM</h3>
               <p>Biến việc làm LLM thành bài toán kỹ thuật có thể dự đoán. Cùng nhóm OpenAI; lời khuyên "dồn compute vào mô hình to" khớp với cách GPT-3 (175B, ~300B token) được train.</p>
@@ -409,8 +407,8 @@
               <p>Hơn 400 mô hình, 3 cách ước lượng độc lập; cả ba cho thấy $N$ và $D$ tăng gần cùng tỉ lệ.</p>
               <h3>Kết quả</h3>
               <ul>
-                <li>Chinchilla 70B / 1,4T token, cùng compute với Gopher 280B, vượt Gopher, GPT-3 (175B), Jurassic-1 (178B), MT-NLG (530B) trên nhiều tác vụ.</li>
-                <li>MMLU 67,6% (abstract ghi 67,5%) so với Gopher 60,0%.</li>
+                <li>Chinchilla 70B / 1.4T token, cùng compute với Gopher 280B, vượt Gopher, GPT-3 (175B), Jurassic-1 (178B), MT-NLG (530B) trên nhiều tác vụ.</li>
+                <li>MMLU 67.6% (abstract ghi 67.5%) so với Gopher 60.0%.</li>
               </ul>
               <h3>Vì sao quan trọng với LLM</h3>
               <p>Thay đổi cách cả ngành train mô hình: ít parameter hơn, nhiều dữ liệu hơn; nhấn mạnh dữ liệu là tài nguyên khan hiếm.</p>
@@ -428,12 +426,12 @@
           <table class="k-table k-table--sticky-col" data-k-sort data-k-filter="Filter models…">
             <thead><tr><th>Model</th><th class="num">Parameters</th><th class="num">Training tokens</th><th class="num">Tokens / parameter</th></tr></thead>
             <tbody>
-              <tr><td>LaMDA</td><td class="num" data-value="137e9">137B</td><td class="num" data-value="168e9">168B</td><td class="num" data-value="1.2">1,2</td></tr>
-              <tr><td>GPT-3</td><td class="num" data-value="175e9">175B</td><td class="num" data-value="300e9">300B</td><td class="num" data-value="1.7">1,7</td></tr>
-              <tr><td>Jurassic</td><td class="num" data-value="178e9">178B</td><td class="num" data-value="300e9">300B</td><td class="num" data-value="1.7">1,7</td></tr>
-              <tr><td>Gopher</td><td class="num" data-value="280e9">280B</td><td class="num" data-value="300e9">300B</td><td class="num" data-value="1.1">1,1</td></tr>
-              <tr><td>MT-NLG 530B</td><td class="num" data-value="530e9">530B</td><td class="num" data-value="270e9">270B</td><td class="num" data-value="0.5">0,5</td></tr>
-              <tr class="is-hl"><td><b>Chinchilla</b></td><td class="num" data-value="70e9">70B</td><td class="num" data-value="1.4e12">1,4T</td><td class="num" data-value="20">20</td></tr>
+              <tr><td>LaMDA</td><td class="num" data-value="137e9">137B</td><td class="num" data-value="168e9">168B</td><td class="num" data-value="1.2">1.2</td></tr>
+              <tr><td>GPT-3</td><td class="num" data-value="175e9">175B</td><td class="num" data-value="300e9">300B</td><td class="num" data-value="1.7">1.7</td></tr>
+              <tr><td>Jurassic</td><td class="num" data-value="178e9">178B</td><td class="num" data-value="300e9">300B</td><td class="num" data-value="1.7">1.7</td></tr>
+              <tr><td>Gopher</td><td class="num" data-value="280e9">280B</td><td class="num" data-value="300e9">300B</td><td class="num" data-value="1.1">1.1</td></tr>
+              <tr><td>MT-NLG 530B</td><td class="num" data-value="530e9">530B</td><td class="num" data-value="270e9">270B</td><td class="num" data-value="0.5">0.5</td></tr>
+              <tr class="is-hl"><td><b>Chinchilla</b></td><td class="num" data-value="70e9">70B</td><td class="num" data-value="1.4e12">1.4T</td><td class="num" data-value="20">20</td></tr>
             </tbody>
           </table>
 
@@ -441,15 +439,15 @@
           <table class="k-table k-table--sticky-col k-table--nowrap" data-k-sort data-k-filter="Filter sizes…">
             <thead><tr><th>Parameters</th><th class="num">FLOPs</th><th class="num">FLOPs (Gopher units)</th><th class="num">Tokens</th></tr></thead>
             <tbody>
-              <tr><td data-value="400e6">400M</td><td class="num" data-value="1.92e19">1,92e19</td><td class="num" data-value="0.00003337">1/29.968</td><td class="num" data-value="8.0e9">8,0B</td></tr>
-              <tr><td data-value="1e9">1B</td><td class="num" data-value="1.21e20">1,21e20</td><td class="num" data-value="0.00021004">1/4.761</td><td class="num" data-value="20.2e9">20,2B</td></tr>
-              <tr><td data-value="10e9">10B</td><td class="num" data-value="1.23e22">1,23e22</td><td class="num" data-value="0.02174">1/46</td><td class="num" data-value="205.1e9">205,1B</td></tr>
-              <tr class="is-hl"><td data-value="67e9"><b>67B</b></td><td class="num" data-value="5.76e23">5,76e23</td><td class="num" data-value="1">1</td><td class="num" data-value="1.5e12">1,5T</td></tr>
-              <tr><td data-value="175e9">175B</td><td class="num" data-value="3.85e24">3,85e24</td><td class="num" data-value="6.7">6,7</td><td class="num" data-value="3.7e12">3,7T</td></tr>
-              <tr><td data-value="280e9">280B</td><td class="num" data-value="9.90e24">9,90e24</td><td class="num" data-value="17.2">17,2</td><td class="num" data-value="5.9e12">5,9T</td></tr>
-              <tr><td data-value="520e9">520B</td><td class="num" data-value="3.43e25">3,43e25</td><td class="num" data-value="59.5">59,5</td><td class="num" data-value="11.0e12">11,0T</td></tr>
-              <tr><td data-value="1e12">1T</td><td class="num" data-value="1.27e26">1,27e26</td><td class="num" data-value="221.3">221,3</td><td class="num" data-value="21.2e12">21,2T</td></tr>
-              <tr><td data-value="10e12">10T</td><td class="num" data-value="1.30e28">1,30e28</td><td class="num" data-value="22515.9">22.515,9</td><td class="num" data-value="216.2e12">216,2T</td></tr>
+              <tr><td data-value="400e6">400M</td><td class="num" data-value="1.92e19">1.92e19</td><td class="num" data-value="0.00003337">1/29,968</td><td class="num" data-value="8.0e9">8.0B</td></tr>
+              <tr><td data-value="1e9">1B</td><td class="num" data-value="1.21e20">1.21e20</td><td class="num" data-value="0.00021004">1/4,761</td><td class="num" data-value="20.2e9">20.2B</td></tr>
+              <tr><td data-value="10e9">10B</td><td class="num" data-value="1.23e22">1.23e22</td><td class="num" data-value="0.02174">1/46</td><td class="num" data-value="205.1e9">205.1B</td></tr>
+              <tr class="is-hl"><td data-value="67e9"><b>67B</b></td><td class="num" data-value="5.76e23">5.76e23</td><td class="num" data-value="1">1</td><td class="num" data-value="1.5e12">1.5T</td></tr>
+              <tr><td data-value="175e9">175B</td><td class="num" data-value="3.85e24">3.85e24</td><td class="num" data-value="6.7">6.7</td><td class="num" data-value="3.7e12">3.7T</td></tr>
+              <tr><td data-value="280e9">280B</td><td class="num" data-value="9.90e24">9.90e24</td><td class="num" data-value="17.2">17.2</td><td class="num" data-value="5.9e12">5.9T</td></tr>
+              <tr><td data-value="520e9">520B</td><td class="num" data-value="3.43e25">3.43e25</td><td class="num" data-value="59.5">59.5</td><td class="num" data-value="11.0e12">11.0T</td></tr>
+              <tr><td data-value="1e12">1T</td><td class="num" data-value="1.27e26">1.27e26</td><td class="num" data-value="221.3">221.3</td><td class="num" data-value="21.2e12">21.2T</td></tr>
+              <tr><td data-value="10e12">10T</td><td class="num" data-value="1.30e28">1.30e28</td><td class="num" data-value="22515.9">22,515.9</td><td class="num" data-value="216.2e12">216.2T</td></tr>
             </tbody>
             <caption>Dòng 67B là ngân sách Gopher. Tokens / parameter ≈ 20–22 trên mọi dòng — nguồn gốc của quy tắc "20 token / parameter".</caption>
           </table>
@@ -458,14 +456,14 @@
           <table class="k-table" data-k-sort data-k-filter="Filter rows…">
             <thead><tr><th>Model / baseline</th><th class="num">Accuracy</th></tr></thead>
             <tbody>
-              <tr><td>Ngẫu nhiên</td><td class="num" data-value="25.0">25,0%</td></tr>
-              <tr><td>Người đánh giá trung bình</td><td class="num" data-value="34.5">34,5%</td></tr>
-              <tr><td>GPT-3 5-shot</td><td class="num" data-value="43.9">43,9%</td></tr>
-              <tr><td>Gopher 5-shot</td><td class="num" data-value="60.0">60,0%</td></tr>
-              <tr class="is-hl"><td><b>Chinchilla 5-shot</b></td><td class="num" data-value="67.6">67,6%</td></tr>
-              <tr><td>Chuyên gia (trung bình)</td><td class="num" data-value="89.8">89,8%</td></tr>
+              <tr><td>Ngẫu nhiên</td><td class="num" data-value="25.0">25.0%</td></tr>
+              <tr><td>Người đánh giá trung bình</td><td class="num" data-value="34.5">34.5%</td></tr>
+              <tr><td>GPT-3 5-shot</td><td class="num" data-value="43.9">43.9%</td></tr>
+              <tr><td>Gopher 5-shot</td><td class="num" data-value="60.0">60.0%</td></tr>
+              <tr class="is-hl"><td><b>Chinchilla 5-shot</b></td><td class="num" data-value="67.6">67.6%</td></tr>
+              <tr><td>Chuyên gia (trung bình)</td><td class="num" data-value="89.8">89.8%</td></tr>
             </tbody>
-            <caption>"5-shot": cho mô hình xem 5 ví dụ trong prompt trước câu hỏi (<span class="term" data-term="few-shot">Few-shot</span>). Abstract của bài ghi 67,5%.</caption>
+            <caption>"5-shot": cho mô hình xem 5 ví dụ trong prompt trước câu hỏi (<span class="term" data-term="few-shot">Few-shot</span>). Abstract của bài ghi 67.5%.</caption>
           </table>
         </section>
 
@@ -475,24 +473,24 @@
           <div class="k-quiz">
             <p class="k-quiz__q">1. Theo Kaplan, nhân đôi số parameter thì loss nhân với khoảng bao nhiêu?</p>
             <ul class="k-quiz__opts">
-              <li><button class="k-quiz__opt">0,5 — giảm một nửa</button></li>
-              <li><button class="k-quiz__opt">0,84</button></li>
-              <li><button class="k-quiz__opt" data-correct>0,95</button></li>
-              <li><button class="k-quiz__opt">0,076</button></li>
+              <li><button class="k-quiz__opt">0.5 — giảm một nửa</button></li>
+              <li><button class="k-quiz__opt">0.84</button></li>
+              <li><button class="k-quiz__opt" data-correct>0.95</button></li>
+              <li><button class="k-quiz__opt">0.076</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>$2^{-0{,}076}\approx0{,}95$ — giảm khoảng 5%. 0,84 là khi nhân <b>10</b> lần ($10^{-0{,}076}$); 0,5 là nghĩ loss tỉ lệ nghịch với $N$ (mũ 1 thay vì 0,076); 0,076 là bản thân số mũ, không phải hệ số nhân.</p></div>
+            <div class="k-quiz__explain"><p>$2^{-0.076}\approx0.95$ — giảm khoảng 5%. 0.84 là khi nhân <b>10</b> lần ($10^{-0.076}$); 0.5 là nghĩ loss tỉ lệ nghịch với $N$ (mũ 1 thay vì 0.076); 0.076 là bản thân số mũ, không phải hệ số nhân.</p></div>
           </div>
           <div class="k-quiz">
-            <p class="k-quiz__q">2. Ngân sách $C=1{,}2\times10^{22}$ FLOPs. Theo quy tắc 20 token/param, $N$ và $D$ khoảng bao nhiêu?</p>
+            <p class="k-quiz__q">2. Ngân sách $C=1.2\times10^{22}$ FLOPs. Theo quy tắc 20 token/param, $N$ và $D$ khoảng bao nhiêu?</p>
             <ul class="k-quiz__opts">
               <li><button class="k-quiz__opt" data-correct>$N\approx10\text{B}$, $D\approx200\text{B}$</button></li>
               <li><button class="k-quiz__opt">$N\approx100\text{B}$, $D\approx20\text{B}$</button></li>
               <li><button class="k-quiz__opt">$N\approx2\text{B}$, $D\approx1\text{T}$</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>$N=\sqrt{C/120}=\sqrt{10^{20}}=10^{10}=10$B, $D=20N=200$B — khớp Table 3 (10B ↔ 205,1B token, 1,23e22 FLOPs). Hai phương án kia cũng cho $6ND\approx1{,}2\times10^{22}$, nhưng sai tỉ lệ: 100B / 20B chỉ 0,2 token/param (mô hình quá to so với dữ liệu); 2B / 1T là 500 token/param, xa mức 20.</p></div>
+            <div class="k-quiz__explain"><p>$N=\sqrt{C/120}=\sqrt{10^{20}}=10^{10}=10$B, $D=20N=200$B — khớp Table 3 (10B ↔ 205.1B token, 1.23e22 FLOPs). Hai phương án kia cũng cho $6ND\approx1.2\times10^{22}$, nhưng sai tỉ lệ: 100B / 20B chỉ 0.2 token/param (mô hình quá to so với dữ liệu); 2B / 1T là 500 token/param, xa mức 20.</p></div>
           </div>
           <div class="k-quiz">
-            <p class="k-quiz__q">3. Gopher (280B, 300B token) và Chinchilla (70B, 1,4T token) dùng compute gần bằng nhau. Theo Chinchilla, Gopher…</p>
+            <p class="k-quiz__q">3. Gopher (280B, 300B token) và Chinchilla (70B, 1.4T token) dùng compute gần bằng nhau. Theo Chinchilla, Gopher…</p>
             <ul class="k-quiz__opts">
               <li><button class="k-quiz__opt">quá nhỏ</button></li>
               <li><button class="k-quiz__opt" data-correct>quá to so với dữ liệu</button></li>
@@ -502,14 +500,14 @@
             <div class="k-quiz__explain"><p>Gopher có ~1 token/param, thấp xa mức ~20, nên nằm bên phải đáy chữ U. "Tối ưu" sai vì Chinchilla tốt hơn ở cùng compute; "không so sánh được" sai vì cùng compute chính là cách so sánh; "quá nhỏ" ngược chiều — nó to gấp 4 lần Chinchilla.</p></div>
           </div>
           <div class="k-quiz">
-            <p class="k-quiz__q">4. Trên đồ thị log-log, $L=(N_c/N)^{0{,}076}$ có dạng gì?</p>
+            <p class="k-quiz__q">4. Trên đồ thị log-log, $L=(N_c/N)^{0.076}$ có dạng gì?</p>
             <ul class="k-quiz__opts">
               <li><button class="k-quiz__opt">Đường cong thoải dần, tiến về 0</button></li>
-              <li><button class="k-quiz__opt" data-correct>Đường thẳng, độ dốc −0,076</button></li>
-              <li><button class="k-quiz__opt">Đường thẳng, độ dốc +0,076</button></li>
+              <li><button class="k-quiz__opt" data-correct>Đường thẳng, độ dốc −0.076</button></li>
+              <li><button class="k-quiz__opt">Đường thẳng, độ dốc +0.076</button></li>
               <li><button class="k-quiz__opt">Chữ U</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>$\log L=\alpha\log N_c-\alpha\log N$: một đường thẳng theo $\log N$, độ dốc $-\alpha=-0{,}076$. "Cong thoải dần" là hình trên trục <b>thường</b>; dốc dương thì loss tăng theo $N$; chữ U là đường isoFLOP (giữ $C$ cố định), không phải $L(N)$.</p></div>
+            <div class="k-quiz__explain"><p>$\log L=\alpha\log N_c-\alpha\log N$: một đường thẳng theo $\log N$, độ dốc $-\alpha=-0.076$. "Cong thoải dần" là hình trên trục <b>thường</b>; dốc dương thì loss tăng theo $N$; chữ U là đường isoFLOP (giữ $C$ cố định), không phải $L(N)$.</p></div>
           </div>
           <div class="k-quiz">
             <p class="k-quiz__q">5. Vì sao một công ty có thể cố ý train mô hình <b>nhỏ hơn</b> mức compute-optimal với rất nhiều token?</p>
@@ -528,7 +526,7 @@
           <ol class="k-flow k-flow--arrows">
             <li><b>Trước</b><a href="07-pretraining.html">07 Pre-training</a>: loss pre-training là đại lượng mà scaling laws đo; GPT-3 là điểm dữ liệu quan trọng.</li>
             <li class="is-on"><b>Chương này</b>Loss giảm theo luật luỹ thừa; cùng ngân sách thì mô hình và dữ liệu tăng cùng tỉ lệ.</li>
-            <li><b>Tiếp theo</b><a href="09-finetuning-rlhf.html">09 Fine-tuning &amp; RLHF</a>: mô hình pre-train tốt (loss thấp) vẫn chưa chắc làm theo hướng dẫn — InstructGPT 1,3B được ưa hơn GPT-3 175B: căn chỉnh có thể quan trọng hơn kích thước với người dùng.</li>
+            <li><b>Tiếp theo</b><a href="09-finetuning-rlhf.html">09 Fine-tuning &amp; RLHF</a>: mô hình pre-train tốt (loss thấp) vẫn chưa chắc làm theo hướng dẫn — InstructGPT 1.3B được ưa hơn GPT-3 175B: căn chỉnh có thể quan trọng hơn kích thước với người dùng.</li>
             <li><b>Về sau</b><a href="10-inference-efficiency.html">10</a>: mô hình to đắt khi chạy → quantization, KV cache; MoE tăng parameter mà không tăng compute mỗi token — một cách "lách" scaling.</li>
           </ol>
         </section>

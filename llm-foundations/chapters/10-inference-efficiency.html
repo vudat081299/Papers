@@ -73,9 +73,9 @@
           <span class="k-tldr__label">TL;DR</span>
           <p class="k-tldr__big">Ba mẹo, ba vấn đề: đừng tính lại thứ đã tính, đừng lưu số chính xác hơn mức cần, đừng chạy cả mạng khi chỉ cần một phần.</p>
           <ul>
-            <li><b><span class="term" data-term="kv-cache">KV Cache</span></b> — chống <em>tính lặp</em>: khi sinh từng token, các vector key/value của token cũ không đổi, nên lưu lại dùng tiếp thay vì tính lại. Đổi bộ nhớ lấy tốc độ.</li>
-            <li><b><span class="term" data-term="quantization">Quantization</span></b> — chống <em>nặng</em>: lưu mỗi <span class="term" data-term="weight">Weight</span> bằng ít bit hơn (16 → 8 → 4 bit), mô hình nhẹ đi 2–4 lần, chấp nhận sai số nhỏ.</li>
-            <li><b><span class="term" data-term="mixture-of-experts">Mixture of Experts</span> (MoE)</b> — chống <em>tính thừa</em>: thay một khối FFN to bằng nhiều "chuyên gia", mỗi token chỉ gọi vài chuyên gia. Mô hình có nhiều parameter nhưng mỗi token chỉ dùng một phần.</li>
+            <li><b><span class="term" data-term="kv-cache">KV Cache</span></b> — bỏ <em>tính lặp</em>: khi sinh từng token, các vector <span class="term" data-term="key">key</span> và <span class="term" data-term="value">value</span> (chương 06) của token cũ không đổi, nên lưu lại dùng tiếp thay vì tính lại. Đổi bộ nhớ lấy tốc độ.</li>
+            <li><b><span class="term" data-term="quantization">Quantization</span></b> — giảm <em>dung lượng</em>: lưu mỗi <span class="term" data-term="weight">Weight</span> bằng ít bit hơn (16 → 8 → 4 bit), mô hình nhẹ đi 2–4 lần, chấp nhận sai số nhỏ.</li>
+            <li><b><span class="term" data-term="mixture-of-experts">Mixture of Experts</span> (MoE)</b> — bỏ <em>tính thừa</em>: thay một khối <span class="term" data-term="feed-forward-network">FFN</span> to bằng nhiều "chuyên gia", mỗi token chỉ gọi vài chuyên gia. Mô hình có nhiều parameter nhưng mỗi token chỉ dùng một phần.</li>
           </ul>
         </aside>
 
@@ -104,19 +104,19 @@
           <h3 id="kv-count" data-toc="Counting work">Đếm số lần phải tính</h3>
           <p>Đếm số lần phải tính cặp $k,v$ (cho mỗi layer) khi prompt có $P$ token và sinh $T$ token:</p>
           <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-            <thead><tr><th class="num">$P$</th><th class="num">$T$</th><th class="num">Không cache: $TP+\frac{T(T-1)}{2}$</th><th class="num">Có cache: $P+T-1$</th></tr></thead>
+            <thead><tr><th class="num">$P$</th><th class="num">$T$</th><th class="num">No cache: $TP+\frac{T(T-1)}{2}$</th><th class="num">With cache: $P+T-1$</th></tr></thead>
             <tbody>
               <tr><td class="num">10</td><td class="num">10</td><td class="num">145</td><td class="num">19</td></tr>
-              <tr><td class="num">100</td><td class="num">100</td><td class="num">14.950</td><td class="num">199</td></tr>
-              <tr class="is-hl"><td class="num">1000</td><td class="num">1000</td><td class="num">1.499.500</td><td class="num">1.999</td></tr>
+              <tr><td class="num">100</td><td class="num">100</td><td class="num">14,950</td><td class="num">199</td></tr>
+              <tr class="is-hl"><td class="num">1000</td><td class="num">1000</td><td class="num">1,499,500</td><td class="num">1,999</td></tr>
             </tbody>
           </table></div></div>
           <p>Không cache: chi phí tăng theo <b>bình phương</b> độ dài; có cache: <b>tuyến tính</b>. Đây là số lần tính $k,v$; mỗi bước attention vẫn phải đọc toàn bộ cache, tức $O(n)$ mỗi bước.</p>
 
           <h3 id="kv-memory" data-toc="The price: memory">Cái giá: bộ nhớ</h3>
-          <p>Mỗi token cần lưu $k$ và $v$ ở mọi layer. Với GPT-3 175B (96 layer, 96 head × 128 chiều = 12.288), lưu bằng <span class="term" data-term="fp16">FP16</span> (2 byte mỗi số):</p>
-          <p>$$\begin{aligned}&2\ (k,v)\times96\ \text{layer}\times12288\times2\ \text{byte}\\&\approx4{,}72\ \text{MB mỗi token}\end{aligned}$$</p>
-          <p>Một chuỗi đầy 2048 token ≈ <b>9,66 GB</b> — chỉ cho cache, chưa kể weight, và nhân thêm theo số người dùng cùng lúc. (GB trong chương này = $10^9$ byte.)</p>
+          <p>Mỗi token cần lưu $k$ và $v$ ở mọi layer. Với GPT-3 175B (96 layer, 96 head × 128 chiều = 12,288), lưu bằng <span class="term" data-term="fp16">FP16</span> (2 byte mỗi số):</p>
+          <p>$$\begin{aligned}&2\ (k,v)\times96\ \text{layer}\times12288\times2\ \text{byte}\\&\approx4.72\ \text{MB mỗi token}\end{aligned}$$</p>
+          <p>Một chuỗi đầy 2048 token ≈ <b>9.66 GB</b> — chỉ cho cache, chưa kể weight, và nhân thêm theo số người dùng cùng lúc. (GB trong chương này = $10^9$ byte.)</p>
 
           <h3 id="kv-share" data-toc="MQA and GQA">Giảm cache: cho các head dùng chung K/V</h3>
           <div class="k-compare">
@@ -124,9 +124,9 @@
             <div><h4>MQA</h4><p><span class="term" data-term="multi-query-attention">Multi-Query Attention</span>: mọi head dùng <b>1</b> cặp K/V. Cache nhỏ nhất.</p></div>
             <div class="k-compare__good"><h4>GQA</h4><p><span class="term" data-term="grouped-query-attention">Grouped-Query Attention</span>: chia head thành nhóm, mỗi nhóm một cặp K/V — chất lượng gần multi-head, tốc độ gần MQA.</p></div>
           </div>
-          <p>Ví dụ cấu hình 80 layer, 64 query head, 8 KV head × 128 chiều (kiểu Llama 2 70B), FP16, 4096 token: cache ≈ <b>1,34 GB</b>/chuỗi thay vì 10,7 GB nếu mọi head có K/V riêng (giảm 8 lần). Ý tưởng MQA lấy từ Shazeer 2019 (không nằm trong bộ bài đã đọc — theo kiến thức; bài GQA có mô tả lại).</p>
+          <p>Ví dụ cấu hình 80 layer, 64 query head, 8 KV head × 128 chiều (kiểu Llama 2 70B), FP16, 4096 token: cache ≈ <b>1.34 GB</b>/chuỗi thay vì 10.7 GB nếu mọi head có K/V riêng (giảm 8 lần). MQA do Shazeer đề xuất năm 2019; bài GQA (Ainslie et al. 2023) mô tả lại và so sánh hai cách.</p>
 
-          <figure class="k-viz" id="viz-kv-cache-race">
+          <figure class="k-viz" id="viz-kv-cache-race" data-k-minfont>
             <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Generating tokens: no cache vs cache</h3>
               <div class="k-btns">
                 <button class="k-btn k-btn--sm" type="button" data-act="step">Step</button>
@@ -138,11 +138,11 @@
             <div class="k-controls">
               <label class="k-control"><span class="k-control__label">Prompt tokens P <output></output></span><input class="k-range" type="range" min="1" max="50" step="1" value="4" data-in="p"></label>
               <label class="k-control"><span class="k-control__label">Generated tokens T <output></output></span><input class="k-range" type="range" min="1" max="100" step="1" value="20" data-in="t"></label>
-              <label class="k-control"><span class="k-control__label">Memory config</span>
+              <label class="k-control"><span class="k-control__label">Bytes per token (FP16)</span>
                 <select class="k-select" style="width:100%;min-width:0" data-in="cfg">
-                  <option value="4718592">GPT-3 175B FP16 (4.72 MB/token)</option>
-                  <option value="327680">80L, 8 KV head×128, FP16 (0.328 MB/token)</option>
-                  <option value="2621440">80L, 64 head×128, FP16 (2.62 MB/token)</option>
+                  <option value="4718592">GPT-3 175B · 4.72 MB</option>
+                  <option value="327680">80L GQA-8 · 0.328 MB</option>
+                  <option value="2621440">80L MHA-64 · 2.62 MB</option>
                 </select></label>
             </div>
             <dl class="k-readouts">
@@ -154,8 +154,8 @@
               <div><dt>Cache memory</dt><dd data-k="mem">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Bấm Step để sinh từng token, Play để chạy liền, kéo P và T để đổi độ dài. Ô xám là prompt, ô xanh là token đã sinh, ô cam là token đang phải tính k,v ở bước này, ô có vạch đáy là k,v đã nằm trong <span class="term" data-term="kv-cache">KV Cache</span>; ô viền đứt là token vừa sinh ra. <b>Để ý:</b> ở mỗi bước, có cache vẫn phải làm attention của 1 query với toàn bộ cache (chi phí đọc bộ nhớ tăng theo độ dài) — cache bỏ được phần <b>tính lại</b>, không bỏ được việc <b>đọc</b>. Đếm theo "số token phải chiếu k,v" mỗi layer, bỏ qua hằng số <span class="term" data-term="flops">FLOPs</span>; đủ để thấy bậc tăng.</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Bước $t$ sinh token thứ $t$; chuỗi đang có $P+t-1$ token. Không cache: tính k,v cho cả $P+t-1$ token, tổng $TP+T(T-1)/2$. Có cache: bước 1 (prefill) tính $P$, mỗi bước sau tính 1, tổng $P+T-1$. Với $P=T=10$: 145 so với 19; $P=T=100$: 14.950 so với 199. Bộ nhớ cache = số token × byte mỗi token; GPT-3 175B FP16 là 4.718.592 byte (≈ 4,72 MB) mỗi token, 2048 token ≈ 9,66 GB.</p></div></details>
+              <p>Bấm Step để sinh từng token, Play để chạy liền, kéo P và T để đổi độ dài. Ô xám là prompt, ô xanh là token đã sinh, ô cam là token đang phải tính k,v ở bước này, ô có vạch đáy là k,v đã nằm trong <span class="term" data-term="kv-cache">KV Cache</span>; ô viền đứt là token vừa sinh ra (k,v của nó sẽ được tính ở bước sau, nên chưa tính vào bộ nhớ cache). <b>Để ý:</b> ở mỗi bước, có cache vẫn phải làm attention của 1 query với toàn bộ cache (chi phí đọc bộ nhớ tăng theo độ dài) — cache bỏ được phần <b>tính lại</b>, không bỏ được việc <b>đọc</b>. Đếm theo "số token phải chiếu k,v" mỗi layer, bỏ qua hằng số <span class="term" data-term="flops">FLOPs</span>; đủ để thấy bậc tăng.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Bước $t$ sinh token thứ $t$; chuỗi đang có $P+t-1$ token. Không cache: tính k,v cho cả $P+t-1$ token, tổng $TP+T(T-1)/2$. Có cache: bước 1 (prefill) tính $P$, mỗi bước sau tính 1, tổng $P+T-1$. Với $P=T=10$: 145 so với 19; $P=T=100$: 14,950 so với 199. Bộ nhớ cache sau bước $t$ = $(P+t-1)$ × byte mỗi token (với $P=4$, $T=20$: 23 × 4.72 MB ≈ 108.5 MB); GPT-3 175B FP16 là 4,718,592 byte (≈ 4.72 MB) mỗi token, 2048 token ≈ 9.66 GB.</p></div></details>
             </figcaption>
           </figure>
         </section>
@@ -171,56 +171,58 @@
           <h3 id="q-memory" data-toc="Weight memory">Bộ nhớ weight = số parameter × số byte mỗi parameter</h3>
           <p>Một <span class="term" data-term="parameter">Parameter</span> lưu bằng FP32 tốn 4 byte, <span class="term" data-term="fp16">FP16</span>/BF16 2 byte, <span class="term" data-term="int8">INT8</span> 1 byte, <span class="term" data-term="int4">INT4</span> nửa byte:</p>
           <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-            <thead><tr><th>Mô hình</th><th class="num">FP32 (4 byte)</th><th class="num">FP16/BF16 (2 byte)</th><th class="num">INT8 (1 byte)</th><th class="num">INT4 (0,5 byte)</th></tr></thead>
+            <thead><tr><th>Model</th><th class="num">FP32 (4 byte)</th><th class="num">FP16/BF16 (2 byte)</th><th class="num">INT8 (1 byte)</th><th class="num">INT4 (0.5 byte)</th></tr></thead>
             <tbody>
-              <tr><td>7B</td><td class="num">28 GB</td><td class="num">14 GB</td><td class="num">7 GB</td><td class="num">3,5 GB</td></tr>
+              <tr><td>7B</td><td class="num">28 GB</td><td class="num">14 GB</td><td class="num">7 GB</td><td class="num">3.5 GB</td></tr>
               <tr><td>70B</td><td class="num">280 GB</td><td class="num">140 GB</td><td class="num">70 GB</td><td class="num">35 GB</td></tr>
-              <tr><td>175B</td><td class="num">700 GB</td><td class="num">350 GB</td><td class="num">175 GB</td><td class="num">87,5 GB</td></tr>
+              <tr><td>175B</td><td class="num">700 GB</td><td class="num">350 GB</td><td class="num">175 GB</td><td class="num">87.5 GB</td></tr>
             </tbody>
           </table></div></div>
           <p class="k-muted">(Chưa tính KV cache, activation, và phần phụ như hệ số <span class="term" data-term="scale">Scale</span>.)</p>
 
           <h3 id="q-absmax" data-toc="Absmax by hand">Cách đơn giản nhất: absmax đối xứng</h3>
-          <p>Tìm giá trị tuyệt đối lớn nhất của nhóm weight, chia khoảng $[-\max, \max]$ thành các bậc nguyên, làm tròn từng weight về bậc gần nhất. Ví dụ 8 weight: (0,12; −0,50; 0,33; 0,05; −0,21; 0,48; −0,07; 0,26), max $|w|=0{,}50$.</p>
+          <p>Tìm giá trị tuyệt đối lớn nhất của nhóm weight, chia khoảng $[-\max, \max]$ thành các bậc nguyên, làm tròn từng weight về bậc gần nhất. Ví dụ 8 weight: (0.12; −0.50; 0.33; 0.05; −0.21; 0.48; −0.07; 0.26), max $|w|=0.50$.</p>
           <div class="k-tabs">
             <div class="k-tabs__list"><button class="k-tabs__tab">8 bit</button><button class="k-tabs__tab">4 bit</button><button class="k-tabs__tab">2 bit</button></div>
             <div class="k-tabs__panel">
-              <p>Bậc nguyên −127…127, scale $=0{,}5/127\approx0{,}00394$.</p>
+              <p>Bậc nguyên −127…127, scale $=0.5/127\approx0.00394$.</p>
               <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-                <thead><tr><th>Gốc $w$</th><th class="num">0,12</th><th class="num">−0,50</th><th class="num">0,33</th><th class="num">0,05</th><th class="num">−0,21</th><th class="num">0,48</th><th class="num">−0,07</th><th class="num">0,26</th></tr></thead>
-                <tbody><tr><td>Khôi phục $\hat w$</td><td class="num">0,118</td><td class="num">−0,500</td><td class="num">0,331</td><td class="num">0,051</td><td class="num">−0,209</td><td class="num">0,480</td><td class="num">−0,071</td><td class="num">0,260</td></tr></tbody>
+                <thead><tr><th>Original $w$</th><th class="num">0.12</th><th class="num">−0.50</th><th class="num">0.33</th><th class="num">0.05</th><th class="num">−0.21</th><th class="num">0.48</th><th class="num">−0.07</th><th class="num">0.26</th></tr></thead>
+                <tbody><tr><td>Restored $\hat w$</td><td class="num">0.118</td><td class="num">−0.500</td><td class="num">0.331</td><td class="num">0.051</td><td class="num">−0.209</td><td class="num">0.480</td><td class="num">−0.071</td><td class="num">0.260</td></tr></tbody>
               </table></div></div>
-              <p>Sai số lớn nhất <b>0,0019</b> — gần như không mất gì.</p>
+              <p>Sai số lớn nhất <b>0.0019</b> — gần như không mất gì.</p>
             </div>
             <div class="k-tabs__panel">
-              <p>Bậc nguyên −7…7, scale $=0{,}5/7\approx0{,}0714$.</p>
+              <p>Bậc nguyên −7…7, scale $=0.5/7\approx0.0714$.</p>
               <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-                <thead><tr><th>Gốc $w$</th><th class="num">0,12</th><th class="num">−0,50</th><th class="num">0,33</th><th class="num">0,05</th><th class="num">−0,21</th><th class="num">0,48</th><th class="num">−0,07</th><th class="num">0,26</th></tr></thead>
-                <tbody><tr><td>Khôi phục $\hat w$</td><td class="num">0,143</td><td class="num">−0,500</td><td class="num">0,357</td><td class="num">0,071</td><td class="num">−0,214</td><td class="num">0,500</td><td class="num">−0,071</td><td class="num">0,286</td></tr></tbody>
+                <thead><tr><th>Original $w$</th><th class="num">0.12</th><th class="num">−0.50</th><th class="num">0.33</th><th class="num">0.05</th><th class="num">−0.21</th><th class="num">0.48</th><th class="num">−0.07</th><th class="num">0.26</th></tr></thead>
+                <tbody><tr><td>Restored $\hat w$</td><td class="num">0.143</td><td class="num">−0.500</td><td class="num">0.357</td><td class="num">0.071</td><td class="num">−0.214</td><td class="num">0.500</td><td class="num">−0.071</td><td class="num">0.286</td></tr></tbody>
               </table></div></div>
-              <p>Sai số lớn nhất <b>0,027</b> — chấp nhận được.</p>
+              <p>Sai số lớn nhất <b>0.027</b> — chấp nhận được.</p>
             </div>
             <div class="k-tabs__panel">
-              <p>Bậc nguyên −1…1 (chỉ 3 mức), scale $=0{,}5$.</p>
+              <p>Bậc nguyên −1…1 (chỉ 3 mức), scale $=0.5$.</p>
               <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-                <thead><tr><th>Gốc $w$</th><th class="num">0,12</th><th class="num">−0,50</th><th class="num">0,33</th><th class="num">0,05</th><th class="num">−0,21</th><th class="num">0,48</th><th class="num">−0,07</th><th class="num">0,26</th></tr></thead>
-                <tbody><tr class="is-hl"><td>Khôi phục $\hat w$</td><td class="num">0</td><td class="num">−0,5</td><td class="num">0,5</td><td class="num">0</td><td class="num">0</td><td class="num">0,5</td><td class="num">0</td><td class="num">0,5</td></tr></tbody>
+                <thead><tr><th>Original $w$</th><th class="num">0.12</th><th class="num">−0.50</th><th class="num">0.33</th><th class="num">0.05</th><th class="num">−0.21</th><th class="num">0.48</th><th class="num">−0.07</th><th class="num">0.26</th></tr></thead>
+                <tbody><tr class="is-hl"><td>Restored $\hat w$</td><td class="num">0</td><td class="num">−0.5</td><td class="num">0.5</td><td class="num">0</td><td class="num">0</td><td class="num">0.5</td><td class="num">0</td><td class="num">0.5</td></tr></tbody>
               </table></div></div>
-              <p>Sai số lớn nhất <b>0,24</b>: nhiều weight nhỏ thành 0 — mất thông tin rõ rệt.</p>
+              <p>Sai số lớn nhất <b>0.24</b>: nhiều weight nhỏ thành 0 — mất thông tin rõ rệt.</p>
             </div>
           </div>
 
           <h3 id="q-outlier" data-toc="Outliers">Kẻ thù: outlier</h3>
-          <p>Đổi một weight ($0{,}05$) thành $8{,}0$ — một <span class="term" data-term="outlier">Outlier</span>. Max mới là 8 → scale INT4 $=8/7\approx1{,}14$: mọi weight khác ($|w|\le0{,}5$) đều làm tròn về <b>0</b>. Một giá trị bất thường phá hỏng cả nhóm.</p>
-          <p>LLM.int8() phát hiện trong LLM từ khoảng 6,7B parameter xuất hiện các "đặc trưng outlier" có hệ thống như vậy, và giải bằng cách tách riêng các chiều outlier để tính ở 16 bit (khoảng 0,1% đặc trưng), phần còn lại 8 bit.</p>
+          <p>Lấy lại 8 số ở trên, đổi một số ($0.05$) thành $8.0$ — một <span class="term" data-term="outlier">Outlier</span>, tức giá trị lớn bất thường. Max mới là 8 → scale INT4 $=8/7\approx1.14$: mọi số khác ($|x|\le0.5$) đều làm tròn về <b>0</b>. Cả nhóm dùng chung một scale, nên một giá trị bất thường phá hỏng cả nhóm.</p>
+          <p>Outlier mà bài LLM.int8() phát hiện trong LLM nằm ở <b>activation</b>, không phải ở weight. Weight là các số cố định đã học. Activation là các số "chảy qua" mạng khi chạy: vector của từng token ở mỗi layer, tức đầu vào $X$ của mỗi phép nhân ma trận $XW$.</p>
+          <p>Bài LLM.int8() (Dettmers et al. 2022, §1, §3.2 và §4) đo activation của nhiều mô hình cỡ khác nhau. Từ khoảng 6.7B parameter, một vài chiều (cột) của $X$ có giá trị lớn tới khoảng 20 lần các chiều khác, xuất hiện ở mọi layer. Ở 6.7B có khoảng 150,000 outlier mỗi chuỗi, nhưng chúng chỉ nằm trong 6 chiều, khoảng 0.1% số chiều.</p>
+          <p>Vì sao điều này làm hỏng phép nhân 8 bit: muốn nhân $XW$ bằng số nguyên thì phải lượng tử hoá cả $X$, và mỗi hàng của $X$ (một token) dùng chung một scale. Hàng nào chứa outlier thì scale bị kéo lớn, các số bình thường trong hàng bị làm tròn về 0 — đúng như hình dưới. Cách của LLM.int8(): tách các chiều có giá trị $|x|\ge6$ ra, nhân phần đó ở 16 bit cùng các hàng tương ứng của $W$; 99.9% còn lại nhân ở 8 bit.</p>
 
-          <figure class="k-viz" id="viz-quantize-vector">
-            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Quantizing one weight vector</h3>
+          <figure class="k-viz" id="viz-quantize-vector" data-k-minfont>
+            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Quantizing one vector of 8 numbers</h3>
               <div class="k-btns">
                 <button class="k-btn k-btn--sm" type="button" data-act="outlier" aria-pressed="false">Add outlier</button>
                 <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
               </div></header>
-            <p class="k-viz__goal"><b>Goal.</b> Thấy sai số tăng khi giảm số bit; một outlier làm hỏng độ chính xác của cả nhóm; chia nhóm nhỏ (per-group scale) giảm tác hại.</p>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy sai số tăng khi giảm số bit; một outlier (như các chiều lớn trong activation) làm hỏng độ chính xác của cả nhóm; chia nhóm nhỏ, mỗi nhóm một scale, giảm tác hại. 8 số là số đặt tay, cùng bộ số với ví dụ absmax ở trên.</p>
             <div class="k-viz__stage" data-stage></div>
             <div class="k-controls">
               <label class="k-control"><span class="k-control__label">Bits</span>
@@ -236,8 +238,8 @@
               <div><dt>Memory</dt><dd data-k="mem">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Chấm tròn là weight gốc, chấm vuông là giá trị khôi phục, đoạn nối là sai số; vạch mờ là các mức lượng tử. Kéo chấm tròn để đổi weight. Làm tròn kiểu "nửa về số chẵn" (như NumPy). <b>Để ý:</b> bật outlier rồi chọn 2 nhóm — nhóm không chứa outlier giữ độ chính xác tốt. Đó là lý do các phương pháp thực tế dùng <span class="term" data-term="scale">Scale</span> theo hàng hoặc theo nhóm nhỏ (ví dụ 64–128 phần tử). Đây là lượng tử hoá đối xứng absmax, round-to-nearest; các phương pháp thật (GPTQ, AWQ…) chọn giá trị lượng tử thông minh hơn để bù sai số.</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Không outlier, 1 nhóm: 8 bit → scale 0,003937, sai số lớn nhất 0,0019, MSE ≈ $10^{-6}$; 4 bit → scale 0,07143, sai số lớn nhất 0,0271, MSE 0,00035; 2 bit → scale 0,5, sai số lớn nhất 0,24, MSE 0,0191. Có outlier ($w_4=8$), 4 bit, 1 nhóm → $q=(0,0,0,7,0,0,0,0)$: mọi weight khác thành 0. 8 bit → $q=(2,-8,5,127,-3,8,-1,4)$. Chia 2 nhóm 4 phần tử: nhóm sau (không outlier) ở 4 bit có sai số lớn nhất chỉ 0,014.</p></div></details>
+              <p>Chấm tròn là số gốc $x_i$, chấm vuông là giá trị khôi phục $\hat x_i$, đoạn nối là sai số; vạch mờ là các mức lượng tử. Kéo chấm tròn để đổi số. <em>Add outlier</em> đặt $x_4=8$. Làm tròn kiểu "nửa về số chẵn" (như NumPy). <b>Để ý:</b> bật outlier rồi chọn 2 nhóm — nhóm không chứa outlier giữ độ chính xác tốt. Đó là lý do các phương pháp thực tế dùng <span class="term" data-term="scale">Scale</span> theo hàng hoặc theo nhóm nhỏ (ví dụ 64–128 phần tử); với outlier trong activation, chia nhóm theo hàng không đủ vì outlier nằm trong mọi hàng ở cùng vài cột — nên LLM.int8() tách hẳn các cột ấy ra. Đây là lượng tử hoá đối xứng absmax, round-to-nearest; các phương pháp thật (GPTQ, AWQ…) chọn giá trị lượng tử thông minh hơn để bù sai số.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Không outlier, 1 nhóm: 8 bit → scale 0.003937, sai số lớn nhất 0.0019, MSE ≈ $10^{-6}$; 4 bit → scale 0.07143, sai số lớn nhất 0.0271, MSE 0.00035; 2 bit → scale 0.5, sai số lớn nhất 0.24, MSE 0.0191. Có outlier ($x_4=8$), 4 bit, 1 nhóm → $q=(0, 0, 0, 7, 0, 0, 0, 0)$: mọi weight khác thành 0. 8 bit → $q=(2, -8, 5, 127, -3, 8, -1, 4)$. Chia 2 nhóm 4 phần tử: nhóm sau (không outlier) ở 4 bit có sai số lớn nhất chỉ 0.014.</p></div></details>
             </figcaption>
           </figure>
         </section>
@@ -251,8 +253,8 @@
           </aside>
 
           <h3 id="moe-idea" data-toc="Experts and router">Experts và router</h3>
-          <p>Trong mỗi <span class="term" data-term="transformer-block">Transformer Block</span>, <span class="term" data-term="feed-forward-network">Feed-Forward Network</span> chiếm khoảng 2/3 parameter (chương 06). MoE thay <b>một</b> FFN bằng <b>$E$ FFN</b> (mỗi cái là một <span class="term" data-term="expert">Expert</span>) và một <span class="term" data-term="router">Router</span> nhỏ. Với mỗi token, router chấm điểm các expert, chỉ chọn top-$k$ (thường $k=1$ hoặc 2) để chạy — <span class="term" data-term="top-k-routing">Top-k Routing</span> — rồi cộng kết quả theo trọng số.</p>
-          <p>Ví dụ 4 expert, router cho token "Hà" các <span class="term" data-term="logits">Logits</span> $(2{,}0;\ 1{,}0;\ 0{,}1;\ -1{,}0)$:</p>
+          <p>Trong mỗi <span class="term" data-term="transformer-block">Transformer Block</span>, <span class="term" data-term="feed-forward-network">Feed-Forward Network</span> chiếm khoảng 2/3 parameter (chương 06). MoE thay <b>một</b> FFN bằng <b>$E$ FFN</b> (mỗi cái là một <span class="term" data-term="expert">Expert</span>) và một <span class="term" data-term="router">Router</span> nhỏ. Với mỗi token, router chấm điểm các expert, chỉ chọn top-$k$ (thường $k=1$ hoặc 2) để chạy — <span class="term" data-term="top-k-routing">Top-k Routing</span> — rồi cộng kết quả theo hệ số gate.</p>
+          <p>Ví dụ 4 expert, router cho token "Hà" các <span class="term" data-term="logits">Logits</span> $(2.0;\ 1.0;\ 0.1;\ -1.0)$:</p>
           <div class="k-tabs">
             <div class="k-tabs__list"><button class="k-tabs__tab">1 · Softmax</button><button class="k-tabs__tab">2 · Top-2</button><button class="k-tabs__tab">3 · Mix</button></div>
             <div class="k-tabs__panel">
@@ -260,16 +262,16 @@
               <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
                 <thead><tr><th></th><th class="num">E1</th><th class="num">E2</th><th class="num">E3</th><th class="num">E4</th></tr></thead>
                 <tbody>
-                  <tr><td>Logit</td><td class="num">2,0</td><td class="num">1,0</td><td class="num">0,1</td><td class="num">−1,0</td></tr>
-                  <tr><td>Softmax</td><td class="num">0,638</td><td class="num">0,235</td><td class="num">0,095</td><td class="num">0,032</td></tr>
+                  <tr><td>Logit</td><td class="num">2.0</td><td class="num">1.0</td><td class="num">0.1</td><td class="num">−1.0</td></tr>
+                  <tr><td>Softmax</td><td class="num">0.638</td><td class="num">0.235</td><td class="num">0.095</td><td class="num">0.032</td></tr>
                 </tbody>
               </table></div></div>
             </div>
             <div class="k-tabs__panel">
-              <p>Giữ 2 expert điểm cao nhất: <b>E1 và E2</b>. Chuẩn hoá lại trên 2 expert được chọn: $0{,}638/(0{,}638+0{,}235)=0{,}731$ và $0{,}235/0{,}873=0{,}269$ → trọng số $(0{,}731;\ 0{,}269)$.</p>
+              <p>Giữ 2 expert điểm cao nhất: <b>E1 và E2</b>. Chuẩn hoá lại trên 2 expert được chọn: $0.638/(0.638+0.235)=0.731$ và $0.235/0.873=0.269$ → hệ số gate $(0.731;\ 0.269)$.</p>
             </div>
             <div class="k-tabs__panel">
-              <p>$$\text{Output}=0{,}731\cdot\mathrm{FFN}_1(x)+0{,}269\cdot\mathrm{FFN}_2(x)$$</p>
+              <p>$$\text{Output}=0.731\cdot\mathrm{FFN}_1(x)+0.269\cdot\mathrm{FFN}_2(x)$$</p>
               <p>Expert 3, 4 <b>không chạy</b> cho token này — đó là chỗ tiết kiệm tính toán.</p>
             </div>
           </div>
@@ -278,15 +280,15 @@
           <p>Mixtral 8x7B có 8 expert mỗi layer, chọn 2 → tổng <b>47B</b> parameter nhưng mỗi token chỉ dùng <b>13B</b> — đó là <span class="term" data-term="active-parameters">Active Parameters</span>. (Không phải 56B vì attention và embedding dùng chung, chỉ FFN nhân 8.) Compute mỗi token ~ như mô hình 13B; bộ nhớ phải chứa đủ 47B.</p>
 
           <h3 id="moe-balance" data-toc="Load balancing">Cân bằng tải</h3>
-          <p>Nếu router dồn hầu hết token vào 1 expert, expert đó quá tải, các expert khác không học. <span class="term" data-term="load-balancing">Load Balancing</span>: thêm loss phụ khuyến khích chia đều. Switch Transformer dùng $\alpha N\sum_i f_iP_i$ — bằng $\alpha$ khi phân phối đều, lớn hơn khi lệch. Ví dụ 4 expert với $f=(0{,}7;0{,}1;0{,}1;0{,}1)$, $P=(0{,}6;0{,}15;0{,}15;0{,}1)$: $N\sum f_iP_i=1{,}84$ so với 1,0 khi đều.</p>
+          <p>Nếu router dồn hầu hết token vào 1 expert, expert đó quá tải, các expert khác không học. <span class="term" data-term="load-balancing">Load Balancing</span>: thêm loss phụ khuyến khích chia đều. Switch Transformer dùng $\alpha N\sum_i f_iP_i$, với $f_i$ là tỉ lệ token thật sự gửi tới expert $i$ và $P_i$ là xác suất router trung bình dành cho nó. Chia đều ($f_i=P_i=1/N$) thì loss bằng $\alpha$. Khi router dồn về một expert — expert ấy vừa nhận nhiều token vừa được cho xác suất cao — loss lớn hơn hẳn. Ví dụ 4 expert với $f=(0.7;0.1;0.1;0.1)$, $P=(0.6;0.15;0.15;0.1)$: $N\sum f_iP_i=1.84$ so với 1.0 khi đều. Con số 1 không phải mức sàn tuyệt đối: khi $f$ và $P$ lệch ngược chiều nhau, tổng có thể hơi dưới 1 (hình dưới, mặc định: 0.978). Loss này là một cách "đẩy" về phía chia đều, không phải thước đo chính xác độ lệch.</p>
 
-          <figure class="k-viz" id="viz-moe-router">
+          <figure class="k-viz" id="viz-moe-router" data-k-minfont>
             <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive · illustrative numbers</span>Router sends tokens to experts</h3>
               <div class="k-btns">
                 <button class="k-btn k-btn--sm" type="button" data-act="balance" aria-pressed="false">Balancing pressure</button>
                 <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
               </div></header>
-            <p class="k-viz__goal"><b>Goal.</b> Thấy mỗi token chỉ kích hoạt top-k expert; đếm tải mỗi expert; thấy tác dụng của loss cân bằng. <b>Logits router do chúng tôi đặt tay</b>, không lấy từ mô hình thật.</p>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy mỗi token chỉ kích hoạt top-k expert; đếm tải mỗi expert; thấy tác dụng của loss cân bằng. <b>Logits router đặt tay để minh hoạ</b>, không lấy từ mô hình thật.</p>
             <div class="k-viz__stage" data-stage></div>
             <div class="k-controls">
               <label class="k-control"><span class="k-control__label">Experts per token (k)</span>
@@ -304,8 +306,8 @@
               <div><dt>Aux = N·Σ fᵢPᵢ</dt><dd data-k="aux">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Rê chuột hoặc chạm một token để xem 4 logit, softmax, top-k và trọng số gate của nó. Độ dày mũi tên tỉ lệ với gate; thanh trong hộp expert là số token được gửi tới, vạch đỏ là <span class="term" data-term="capacity-factor">capacity</span>. Token vượt capacity bị "drop": mũi tên đứt, token đi thẳng qua residual. <b>Để ý:</b> kéo λ lớn → E1 quá tải, vượt capacity → token bị drop; aux loss tăng. Bật <em>Balancing pressure</em> → tải đều hơn. "Balancing pressure" là minh hoạ định tính (trừ vào logit mỗi expert $0{,}5\times(\text{tải}/\text{tải trung bình}-1)$, lặp 5 vòng), không phải thuật toán train thật — thật là gradient của aux loss qua <span class="term" data-term="load-balancing">Load Balancing</span>.</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>8 token "Hà Nội là thủ đô của Việt Nam", 4 expert, logits đặt tay. Token "Hà": softmax $(0{,}638;\ 0{,}235;\ 0{,}095;\ 0{,}032)$, top-2 = E1, E2, gate $(0{,}731;\ 0{,}269)$. Mặc định (top-2, λ = 0, capacity factor 1,25): tải E1–E4 = 4, 3, 4, 5; capacity $=\lceil 8\cdot2/4\cdot1{,}25\rceil=5$, không token nào bị drop. λ = 3: E1 nhận cả 8 token, vượt capacity 5 nên 3 lượt bị drop; bật áp lực cân bằng, tải về 5, 3, 3, 5.</p></div></details>
+              <p>Rê chuột hoặc chạm một token để xem 4 logit, softmax, top-k và hệ số gate của nó. Khi kéo λ hay bật áp lực cân bằng, readout hiện cả logit sau khi cộng bias — chính là thứ softmax nhận. Độ dày mũi tên tỉ lệ với gate; thanh trong hộp expert là số token được gửi tới, vạch đỏ là <span class="term" data-term="capacity-factor">capacity</span>. Token vượt capacity bị "drop": mũi tên đứt, token đi thẳng qua residual. <b>Để ý:</b> kéo λ lớn → E1 quá tải, vượt capacity → token bị drop; aux loss tăng. Bật <em>Balancing pressure</em> → tải đều hơn. "Balancing pressure" là minh hoạ định tính (trừ vào logit mỗi expert $0.5\times(\text{tải}/\text{tải trung bình}-1)$, lặp 5 vòng), không phải thuật toán train thật — thật là gradient của aux loss qua <span class="term" data-term="load-balancing">Load Balancing</span>.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>8 token "Hà Nội là thủ đô của Việt Nam", 4 expert, logits đặt tay. Token "Hà": softmax $(0.638;\ 0.235;\ 0.095;\ 0.032)$, top-2 = E1, E2, gate $(0.731;\ 0.269)$. Mặc định (top-2, λ = 0, capacity factor 1.25): tải E1–E4 = 4, 3, 4, 5; capacity $=\lceil 8\cdot2/4\cdot1.25\rceil=5$, không token nào bị drop. λ = 3: E1 nhận cả 8 token, vượt capacity 5 nên 3 lượt bị drop; bật áp lực cân bằng, tải về 5, 3, 3, 5.</p></div></details>
             </figcaption>
           </figure>
         </section>
@@ -336,7 +338,7 @@
               <dt>$n_{token}$, $n_{batch}$</dt><dd>độ dài chuỗi; số chuỗi cùng lúc</dd>
               <dt>$b$</dt><dd>số byte mỗi số (FP16: 2)</dd>
             </dl>
-            <p class="k-formula__say">Đọc thành lời: mỗi token, ở mỗi layer, mỗi KV head lưu một key và một value dài $d_{head}$ số; nhân với số token, số chuỗi và số byte mỗi số. Ví dụ GPT-3: $2\cdot96\cdot96\cdot128\cdot2=4.718.592$ byte mỗi token.</p>
+            <p class="k-formula__say">Đọc thành lời: mỗi token, ở mỗi layer, mỗi KV head lưu một key và một value dài $d_{head}$ số; nhân với số token, số chuỗi và số byte mỗi số. Ví dụ GPT-3: $2\cdot96\cdot96\cdot128\cdot2=4,718,592$ byte mỗi token.</p>
           </div>
 
           <h3 id="absmax-formula" data-toc="Absmax quantization">Lượng tử hoá absmax đối xứng</h3>
@@ -349,20 +351,20 @@
               <dt>$q_i$</dt><dd>số nguyên được lưu</dd>
               <dt>$\hat w_i$</dt><dd>giá trị khôi phục khi tính</dd>
             </dl>
-            <p class="k-formula__say">Đọc thành lời: chia mỗi weight cho scale, làm tròn thành số nguyên trong khoảng cho phép; lúc dùng thì nhân lại với scale. Sai số làm tròn mỗi weight tối đa $s/2$ — với số bit đủ lớn, giảm 1 bit thì $s$ xấp xỉ gấp đôi (từ 4 xuống 2 bit, $s$ tăng 7 lần: 0,0714 → 0,5).</p>
+            <p class="k-formula__say">Đọc thành lời: chia mỗi weight cho scale, làm tròn thành số nguyên trong khoảng cho phép; lúc dùng thì nhân lại với scale. Sai số làm tròn mỗi weight tối đa $s/2$ — với số bit đủ lớn, giảm 1 bit thì $s$ xấp xỉ gấp đôi (từ 4 xuống 2 bit, $s$ tăng 7 lần: 0.0714 → 0.5).</p>
           </div>
 
-          <h3 id="moe-formula" data-toc="MoE layer">Lớp MoE (dạng Mixtral)</h3>
+          <h3 id="moe-formula" data-toc="MoE layer">MoE layer (dạng Mixtral)</h3>
           <div class="k-formula">
             <p class="k-label k-formula__label">MoE layer</p>
             <div class="k-formula__tex">$$y=\sum_{i\in\mathrm{TopK}(x)}\mathrm{softmax}\big(\mathrm{TopK}(xW_g)\big)_i\cdot\mathrm{FFN}_i(x)$$</div>
             <dl class="k-formula__legend">
               <dt>$W_g$</dt><dd>weight của router; $xW_g$ cho một logit mỗi expert</dd>
               <dt>$\mathrm{TopK}$</dt><dd>giữ $k$ logit lớn nhất, các logit khác coi như $-\infty$</dd>
-              <dt>$\mathrm{softmax}(\cdot)_i$</dt><dd>trọng số gate của expert $i$</dd>
+              <dt>$\mathrm{softmax}(\cdot)_i$</dt><dd>hệ số gate của expert $i$</dd>
               <dt>$\mathrm{FFN}_i$</dt><dd>expert thứ $i$; chỉ $k$ expert được chọn mới chạy</dd>
             </dl>
-            <p class="k-formula__say">Đọc thành lời: router chấm điểm mọi expert, giữ $k$ điểm cao nhất, softmax trên chúng thành trọng số, rồi cộng output của đúng $k$ expert đó theo trọng số.</p>
+            <p class="k-formula__say">Đọc thành lời: router chấm điểm mọi expert, giữ $k$ điểm cao nhất, softmax trên chúng thành hệ số gate, rồi cộng output của đúng $k$ expert đó theo hệ số gate.</p>
           </div>
 
           <h3 id="aux-formula" data-toc="Balancing loss">Loss cân bằng (Switch Transformer)</h3>
@@ -375,13 +377,13 @@
               <dt>$P_i$</dt><dd>xác suất router trung bình dành cho expert $i$</dd>
               <dt>$\alpha$</dt><dd>hệ số nhỏ (Switch dùng $10^{-2}$)</dd>
             </dl>
-            <p class="k-formula__say">Đọc thành lời: nhân tỉ lệ token thật với xác suất trung bình của từng expert, cộng lại, nhân $N$ và $\alpha$. Nhỏ nhất khi mọi $f_i=P_i=1/N$.</p>
+            <p class="k-formula__say">Đọc thành lời: nhân tỉ lệ token thật với xác suất trung bình của từng expert, cộng lại, nhân $N$ và $\alpha$. Bằng $\alpha$ khi mọi $f_i=P_i=1/N$. Nếu $f\approx P$ thì $N\sum_i P_i^2\ge1$, nhỏ nhất khi đều; bài báo chỉ nói loss "được tối thiểu dưới phân phối đều" (§2.2). Gradient chỉ đi qua $P_i$ vì $f_i$ (đếm argmax) không đạo hàm được.</p>
           </div>
         </section>
 
         <!-- L3 · ĐÀO SÂU -->
         <section class="k-section" id="deep-dive">
-          <div class="k-section__head"><span class="k-level k-level--3">Expert</span><h2 data-toc="Deep dive">Chi tiết cho người muốn đào sâu</h2></div>
+          <div class="k-section__head"><span class="k-level k-level--3">Expert</span><h2 data-toc="Deep dive">Đào sâu</h2></div>
           <p>Cho kỹ sư cần triển khai hoặc so với bài báo. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.</p>
 
           <details class="k-details k-details--deep"><summary>KV cache — điểm nghẽn thật là băng thông bộ nhớ</summary><div class="k-details__body">
@@ -407,17 +409,17 @@
 
           <details class="k-details k-details--deep"><summary>Quantization — phân loại và phương pháp</summary><div class="k-details__body">
             <ul>
-              <li><b>Weight-only vs weight+activation</b> <em>(phân loại và AWQ/SmoothQuant theo kiến thức chung, không nằm trong bộ bài đã đọc)</em>: weight-only (GPTQ, AWQ) giảm bộ nhớ và băng thông, tính vẫn ở FP16; W8A8 (LLM.int8(), SmoothQuant) nhân INT8 thật.</li>
+              <li><b>Weight-only vs weight+activation</b>: weight-only (GPTQ, AWQ) giảm bộ nhớ và băng thông, tính vẫn ở FP16; W8A8 (LLM.int8(), SmoothQuant) lượng tử hoá cả activation để nhân INT8 thật — nên phải đối phó với outlier trong activation. <span class="k-muted">AWQ (Lin et al. 2023) và SmoothQuant (Xiao et al. 2022) không có thẻ ở mục Bài báo gốc — đọc thêm.</span></li>
               <li><b><span class="term" data-term="post-training-quantization">Post-training Quantization</span> (PTQ) vs quantization-aware training (QAT)</b>: PTQ lượng tử hoá sau khi train (rẻ, phổ biến); QAT mô phỏng lượng tử hoá trong lúc train.</li>
               <li><b>Độ mịn của scale:</b> per-tensor → per-channel/hàng (vector-wise trong LLM.int8()) → per-group (64–128 phần tử) — mịn hơn thì chính xác hơn, tốn thêm bộ nhớ cho scale.</li>
-              <li><b>GPTQ:</b> lượng tử hoá từng cột weight và <b>bù sai số</b> vào các cột chưa lượng tử dựa trên thông tin bậc hai (xấp xỉ Hessian từ dữ liệu hiệu chỉnh); 175B xuống 3–4 bit trong ~4 GPU-giờ, suy giảm không đáng kể; tăng tốc inference ~3,25× (A100) và ~4,5× (A6000) so với FP16.</li>
-              <li><b>LLM.int8():</b> vector-wise quantization + mixed-precision decomposition cho chiều outlier; inference 175B ở 8 bit không suy giảm; giảm một nửa bộ nhớ so với 16 bit.</li>
+              <li><b>GPTQ:</b> lượng tử hoá từng cột weight và <b>bù sai số</b> vào các cột chưa lượng tử dựa trên thông tin bậc hai (xấp xỉ Hessian từ dữ liệu hiệu chỉnh); 175B xuống 3–4 bit trong ~4 GPU-giờ, suy giảm không đáng kể; tăng tốc inference ~3.25× (A100) và ~4.5× (A6000) so với FP16.</li>
+              <li><b>LLM.int8():</b> vector-wise quantization + mixed-precision decomposition cho các chiều outlier của activation; inference 175B ở 8 bit không suy giảm; giảm một nửa bộ nhớ so với 16 bit.</li>
             </ul>
           </div></details>
 
           <details class="k-details k-details--deep"><summary>Định dạng số thực: FP16, BF16, FP8</summary><div class="k-details__body">
             <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-              <thead><tr><th>Format</th><th class="num">Bit mũ</th><th class="num">Bit định trị</th><th>Ghi chú</th></tr></thead>
+              <thead><tr><th>Format</th><th class="num">Exponent bits</th><th class="num">Mantissa bits</th><th>Note</th></tr></thead>
               <tbody>
                 <tr><td><span class="term" data-term="fp16">FP16</span></td><td class="num">5</td><td class="num">10</td><td>dải hẹp hơn FP32</td></tr>
                 <tr><td>BF16</td><td class="num">8</td><td class="num">7</td><td>cùng dải với FP32, kém mịn hơn</td></tr>
@@ -430,9 +432,9 @@
           <details class="k-details k-details--deep"><summary>MoE — lịch sử và chi tiết</summary><div class="k-details__body">
             <ul>
               <li><b>Shazeer et al. 2017:</b> sparsely-gated MoE với <b>noisy top-k gating</b> (thêm nhiễu học được vào logit trước top-k để cân bằng), giữa các layer LSTM; tới 137B parameter, tăng capacity &gt;1000× với chi phí tính toán tăng ít; hai loss cân bằng: importance $w_{imp}\cdot CV(\text{Importance})^2$ và load $w_{load}\cdot CV(\text{Load})^2$ (CV = hệ số biến thiên).</li>
-              <li><b>Switch Transformer 2021:</b> đơn giản hoá thành <b>top-1</b>; capacity factor = (token/expert) × hệ số; token vượt capacity bị bỏ qua (đi qua residual); tới 1,6T parameter; tới 7× tăng tốc pre-training so với T5-Base/T5-Large với cùng tài nguyên tính toán.</li>
+              <li><b>Switch Transformer 2021:</b> đơn giản hoá thành <b>top-1</b>; capacity factor = (token/expert) × hệ số; token vượt capacity bị bỏ qua (đi qua residual); tới 1.6T parameter; tới 7× tăng tốc pre-training so với T5-Base/T5-Large với cùng tài nguyên tính toán.</li>
               <li><b>Mixtral 8x7B (2024):</b> 8 expert SwiGLU/layer, top-2, 47B tổng / 13B active.</li>
-              <li>Bản thân bảng kết quả Transformer 2017 đã có một mô hình MoE (Shazeer 2017) làm đối thủ (EN-DE 26,03 BLEU).</li>
+              <li>Bản thân bảng kết quả Transformer 2017 đã có một mô hình MoE (Shazeer 2017) làm đối thủ (EN-DE 26.03 BLEU).</li>
               <li><b>Chi phí ẩn:</b> tất cả expert phải nằm trong bộ nhớ; giao tiếp giữa GPU khi expert nằm trên nhiều máy (expert parallelism); train kém ổn định hơn; fine-tune dễ overfit hơn.</li>
             </ul>
           </div></details>
@@ -444,7 +446,7 @@
 
         <!-- LƯU Ý -->
         <section class="k-section" id="pitfalls">
-          <div class="k-section__head"><h2 data-toc="Pitfalls">Lưu ý — hiểu lầm thường gặp</h2></div>
+          <div class="k-section__head"><h2 data-toc="Pitfalls">Hiểu lầm thường gặp</h2></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "KV cache làm mô hình thông minh hơn / nhớ cuộc trò chuyện lâu dài"</p><p>Nghe hợp lý vì tên là "cache" (bộ nhớ). Thực ra nó chỉ là tối ưu tính toán: output y hệt như khi tính lại từ đầu. Không có kiến thức mới nào được lưu.</p></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Có KV cache thì sinh token dài không tốn thêm"</p><p>Mỗi bước vẫn phải đọc toàn bộ cache (attention với mọi token cũ) và cache phình theo độ dài — giới hạn số người dùng đồng thời và độ dài ngữ cảnh.</p></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Tại sao không cache Q?"</p><p>Query của token cũ không bao giờ được dùng lại — chỉ token mới cần hỏi. Vì vậy chỉ có K và V được cache.</p></div>
@@ -481,7 +483,7 @@
               <div>
                 <h3 class="k-paper__title"><a href="https://arxiv.org/abs/2208.07339" target="_blank" rel="noopener" lang="en">LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale</a></h3>
                 <p class="k-paper__authors" lang="en">Tim Dettmers, Mike Lewis, Younes Belkada, Luke Zettlemoyer</p>
-                <p class="k-paper__gist">Tách các chiều outlier sang 16 bit, phần còn lại 8 bit: inference tới 175B không suy giảm.</p>
+                <p class="k-paper__gist">Tách các chiều outlier của activation sang 16 bit, phần còn lại 8 bit: inference tới 175B không suy giảm.</p>
                 <div class="k-paper__tags"><span class="k-chip">Quantization</span><span class="k-chip">Outlier</span><button class="k-btn k-btn--sm" type="button" data-k-open="paper-int8">Paper notes</button></div>
               </div>
             </article>
@@ -508,7 +510,7 @@
               <div>
                 <h3 class="k-paper__title"><a href="https://arxiv.org/abs/2101.03961" target="_blank" rel="noopener" lang="en">Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity</a></h3>
                 <p class="k-paper__authors" lang="en">William Fedus, Barret Zoph, Noam Shazeer</p>
-                <p class="k-paper__gist">Top-1 routing, capacity factor, loss cân bằng đơn giản: tới 1,6T parameter, tới 7× tăng tốc pre-training.</p>
+                <p class="k-paper__gist">Top-1 routing, capacity factor, loss cân bằng đơn giản: tới 1.6T parameter, tới 7× tăng tốc pre-training.</p>
                 <div class="k-paper__tags"><span class="k-chip">MoE</span><span class="k-chip">Load Balancing</span><button class="k-btn k-btn--sm" type="button" data-k-open="paper-switch">Paper notes</button></div>
               </div>
             </article>
@@ -528,7 +530,7 @@
             <div class="k-modal__body">
               <h3>Vấn đề</h3><p>Decode bị nghẽn bởi việc đọc K/V của nhiều head.</p>
               <h3>Ý tưởng chính</h3><p>Mọi head dùng chung một K/V (Multi-Query Attention).</p>
-              <h3>Kết quả</h3><p><em>Nội dung theo kiến thức và theo mô tả trong bài GQA; chưa đọc bản gốc.</em></p>
+              <h3>Kết quả</h3><p>Decode nhanh hơn nhiều nhờ đọc ít K/V hơn, đổi lại chất lượng giảm nhẹ. <span class="k-muted">Nguồn: mô tả MQA trong bài GQA (Ainslie et al. 2023); số liệu chi tiết xem bản gốc.</span></p>
               <h3>Vì sao quan trọng với LLM</h3><p>Giảm KV cache nhiều lần, nền cho GQA.</p>
               <p><a href="https://arxiv.org/abs/1911.02150" target="_blank" rel="noopener">arXiv:1911.02150</a></p>
             </div>
@@ -546,8 +548,8 @@
           <dialog class="k-modal" id="paper-int8"><div class="k-modal__panel">
             <div class="k-modal__head"><h2 class="k-modal__title">LLM.int8() (2022)</h2></div>
             <div class="k-modal__body">
-              <h3>Vấn đề</h3><p>Lượng tử hoá 8 bit đơn giản hỏng khi mô hình ≥ ~6,7B do outlier.</p>
-              <h3>Ý tưởng chính</h3><p>Vector-wise quantization + tách chiều outlier (khoảng 0,1% đặc trưng) sang 16 bit.</p>
+              <h3>Vấn đề</h3><p>Lượng tử hoá 8 bit đơn giản hỏng khi mô hình ≥ ~6.7B do outlier trong activation.</p>
+              <h3>Ý tưởng chính</h3><p>Vector-wise quantization (mỗi hàng activation, mỗi cột weight một scale) + tách các chiều activation có outlier (khoảng 0.1% số chiều, ngưỡng $|x|\ge6$) sang phép nhân 16 bit.</p>
               <h3>Kết quả</h3><p>Inference tới 175B không suy giảm, bộ nhớ giảm một nửa so với 16 bit.</p>
               <h3>Vì sao quan trọng với LLM</h3><p>Cho thấy outlier là chướng ngại chính của lượng tử hoá LLM, và cách vượt qua nó.</p>
               <p><a href="https://arxiv.org/abs/2208.07339" target="_blank" rel="noopener">arXiv:2208.07339</a></p>
@@ -558,7 +560,7 @@
             <div class="k-modal__body">
               <h3>Vấn đề</h3><p>Làm tròn ngây thơ xuống 3–4 bit làm mô hình lớn suy giảm rõ.</p>
               <h3>Ý tưởng chính</h3><p>Lượng tử hoá một lượt (post-training) dựa trên thông tin bậc hai: lượng tử từng cột rồi bù sai số vào các cột còn lại.</p>
-              <h3>Kết quả</h3><p>175B → 3–4 bit trong ~4 GPU-giờ; chạy 175B trên một GPU; tăng tốc ~3,25× (A100) đến ~4,5× (A6000).</p>
+              <h3>Kết quả</h3><p>175B → 3–4 bit trong ~4 GPU-giờ; chạy 175B trên một GPU; tăng tốc ~3.25× (A100) đến ~4.5× (A6000).</p>
               <h3>Vì sao quan trọng với LLM</h3><p>Mở đường chạy mô hình rất lớn trên phần cứng ít bộ nhớ.</p>
               <p><a href="https://arxiv.org/abs/2210.17323" target="_blank" rel="noopener">arXiv:2210.17323</a></p>
             </div>
@@ -578,7 +580,7 @@
             <div class="k-modal__body">
               <h3>Vấn đề</h3><p>MoE phức tạp, tốn giao tiếp và train không ổn định.</p>
               <h3>Ý tưởng chính</h3><p>Top-1 routing, capacity factor, loss cân bằng đơn giản $\alpha N\sum f_iP_i$.</p>
-              <h3>Kết quả</h3><p>Tới 7× tăng tốc pre-training (so với T5-Base/Large, cùng tài nguyên tính toán); tới 1,6T parameter.</p>
+              <h3>Kết quả</h3><p>Tới 7× tăng tốc pre-training (so với T5-Base/Large, cùng tài nguyên tính toán); tới 1.6T parameter.</p>
               <h3>Vì sao quan trọng với LLM</h3><p>Cho thấy MoE đơn giản vẫn scale tốt — công thức chuẩn cho các MoE về sau.</p>
               <p><a href="https://arxiv.org/abs/2101.03961" target="_blank" rel="noopener">arXiv:2101.03961</a></p>
             </div>
@@ -602,17 +604,17 @@
 
           <h3 id="table-kv" data-toc="KV cache by config">KV cache theo cấu hình (FP16)</h3>
           <table class="k-table k-table--sticky-col" data-k-sort>
-            <thead><tr><th>Cấu hình</th><th>KV head × $d_{head}$</th><th class="num">Byte / token</th><th class="num">2048 token</th><th class="num">4096 token</th></tr></thead>
+            <thead><tr><th>Config</th><th>KV head × $d_{head}$</th><th class="num">Bytes / token</th><th class="num">2048 tokens</th><th class="num">4096 tokens</th></tr></thead>
             <tbody>
-              <tr><td>GPT-3 175B (96 layer, MHA)</td><td>96 × 128</td><td class="num" data-value="4718592">4,72 MB</td><td class="num" data-value="9.66">9,66 GB</td><td class="num" data-value="19.3">19,3 GB</td></tr>
-              <tr><td>80 layer, MHA 64 head</td><td>64 × 128</td><td class="num" data-value="2621440">2,62 MB</td><td class="num" data-value="5.37">5,37 GB</td><td class="num" data-value="10.7">10,7 GB</td></tr>
-              <tr class="is-hl"><td>80 layer, GQA 8 KV head</td><td>8 × 128</td><td class="num" data-value="327680">0,328 MB</td><td class="num" data-value="0.67">0,67 GB</td><td class="num" data-value="1.34">1,34 GB</td></tr>
+              <tr><td>GPT-3 175B (96 layer, MHA)</td><td>96 × 128</td><td class="num" data-value="4718592">4.72 MB</td><td class="num" data-value="9.66">9.66 GB</td><td class="num" data-value="19.3">19.3 GB</td></tr>
+              <tr><td>80 layer, MHA 64 head</td><td>64 × 128</td><td class="num" data-value="2621440">2.62 MB</td><td class="num" data-value="5.37">5.37 GB</td><td class="num" data-value="10.7">10.7 GB</td></tr>
+              <tr class="is-hl"><td>80 layer, GQA 8 KV head</td><td>8 × 128</td><td class="num" data-value="327680">0.328 MB</td><td class="num" data-value="0.67">0.67 GB</td><td class="num" data-value="1.34">1.34 GB</td></tr>
             </tbody>
           </table>
 
           <h3 id="table-compare" data-toc="Three tricks compared">So sánh ba kỹ thuật</h3>
           <table class="k-table" data-k-sort>
-            <thead><tr><th>Kỹ thuật</th><th>Giải quyết</th><th>Đánh đổi</th><th>Thay đổi output?</th></tr></thead>
+            <thead><tr><th>Technique</th><th>Solves</th><th>Trade-off</th><th>Changes output?</th></tr></thead>
             <tbody>
               <tr class="is-hl"><td>KV cache</td><td>tính lặp khi decode</td><td>tốn bộ nhớ theo độ dài × batch</td><td>Không (chính xác)</td></tr>
               <tr><td>MQA/GQA</td><td>KV cache quá lớn</td><td>giảm nhẹ chất lượng; cần train/uptrain</td><td>Có (kiến trúc khác)</td></tr>
@@ -622,15 +624,15 @@
           </table>
 
           <h3 id="memory-calculator" data-toc="Memory calculator">Máy tính bộ nhớ</h3>
-          <figure class="k-viz" id="viz-memory-calculator">
+          <figure class="k-viz" id="viz-memory-calculator" data-k-minfont>
             <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive · calculator</span>How much GPU memory does a model need?</h3>
               <div class="k-btns"><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button></div></header>
             <p class="k-viz__goal"><b>Goal.</b> Tự tính bộ nhớ weight (parameter × byte mỗi parameter) cho từng định dạng, và bộ nhớ KV cache theo công thức ở mục Cách hoạt động. GB = $10^9$ byte; chưa tính activation và scale.</p>
             <div class="k-viz__stage" data-stage></div>
-            <div class="k-controls">
+            <div class="k-controls" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr))">
               <label class="k-control"><span class="k-control__label">Parameters (billions)</span><input class="k-input" type="number" min="0.1" max="2000" step="0.1" value="70" data-in="params"></label>
               <label class="k-control"><span class="k-control__label">KV preset</span>
-                <select class="k-select" style="width:100%;min-width:0" data-in="preset"><option value="80,8,128">80 layer, GQA 8 KV head × 128</option><option value="80,64,128">80 layer, MHA 64 head × 128</option><option value="96,96,128">GPT-3 175B, 96 × 128</option><option value="custom">Custom</option></select></label>
+                <select class="k-select" style="width:100%;min-width:0" data-in="preset"><option value="80,8,128">80L GQA 8 × 128</option><option value="80,64,128">80L MHA 64 × 128</option><option value="96,96,128">GPT-3 96 × 128</option><option value="custom">Custom</option></select></label>
               <label class="k-control"><span class="k-control__label">Layers</span><input class="k-input" type="number" min="1" max="200" step="1" value="80" data-in="layers"></label>
               <label class="k-control"><span class="k-control__label">KV heads</span><input class="k-input" type="number" min="1" max="256" step="1" value="8" data-in="heads"></label>
               <label class="k-control"><span class="k-control__label">Head dim</span><input class="k-input" type="number" min="1" max="1024" step="1" value="128" data-in="dhead"></label>
@@ -645,8 +647,8 @@
               <div><dt>INT4 weights + KV</dt><dd data-k="tot">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Gõ số parameter và cấu hình; bảng tự tính lại. <b>Để ý:</b> với 70B và cấu hình GQA 8 KV head, 4096 token, cache chỉ 1,34 GB — nhỏ hơn nhiều so với 35 GB weight INT4; đổi sang MHA 64 head (10,7 GB) hoặc batch 32 thì cache bắt đầu lấn weight.</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Weight = parameter × byte: FP32 4, FP16/BF16 2, INT8 1, INT4 0,5 byte. 70B → 280 / 140 / 70 / 35 GB. KV cache = $2\times n_{layer}\times n_{kv\_head}\times d_{head}\times n_{token}\times n_{batch}\times b$; 80 layer × 8 KV head × 128, FP16, 4096 token → 327.680 byte/token, ≈ 1,34 GB.</p></div></details>
+              <p>Gõ số parameter và cấu hình; bảng tự tính lại. <b>Để ý:</b> với 70B và cấu hình GQA 8 KV head, 4096 token, cache chỉ 1.34 GB — nhỏ hơn nhiều so với 35 GB weight INT4; đổi sang MHA 64 head (10.7 GB) hoặc batch 32 thì cache bắt đầu lấn weight.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Weight = parameter × byte: FP32 4, FP16/BF16 2, INT8 1, INT4 0.5 byte. 70B → 280 / 140 / 70 / 35 GB. KV cache = $2\times n_{layer}\times n_{kv\_head}\times d_{head}\times n_{token}\times n_{batch}\times b$; 80 layer × 8 KV head × 128, FP16, 4096 token → 327,680 byte/token, ≈ 1.34 GB.</p></div></details>
             </figcaption>
           </figure>
         </section>
@@ -657,22 +659,22 @@
           <div class="k-quiz">
             <p class="k-quiz__q">1. Mô hình 13B lưu INT4 cần khoảng bao nhiêu GB cho weight?</p>
             <ul class="k-quiz__opts">
-              <li><button class="k-quiz__opt">3,25 GB</button></li>
-              <li><button class="k-quiz__opt" data-correct>6,5 GB</button></li>
+              <li><button class="k-quiz__opt">3.25 GB</button></li>
+              <li><button class="k-quiz__opt" data-correct>6.5 GB</button></li>
               <li><button class="k-quiz__opt">13 GB</button></li>
               <li><button class="k-quiz__opt">52 GB</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>INT4 = 0,5 byte mỗi parameter: $13\times0{,}5=6{,}5$ GB (chưa kể scale và phần phụ). 13 GB là INT8 (1 byte); 52 GB là FP32 (4 byte); 3,25 GB là nhầm 4 bit thành 0,25 byte.</p></div>
+            <div class="k-quiz__explain"><p>INT4 = 0.5 byte mỗi parameter: $13\times0.5=6.5$ GB (chưa kể scale và phần phụ). 13 GB là INT8 (1 byte); 52 GB là FP32 (4 byte); 3.25 GB là nhầm 4 bit thành 0.25 byte.</p></div>
           </div>
           <div class="k-quiz">
             <p class="k-quiz__q">2. Mô hình 32 layer, 32 head × 128, multi-head, FP16. KV cache cho 1 chuỗi 4096 token khoảng bao nhiêu?</p>
             <ul class="k-quiz__opts">
-              <li><button class="k-quiz__opt">0,52 MB</button></li>
-              <li><button class="k-quiz__opt">1,07 GB</button></li>
-              <li><button class="k-quiz__opt" data-correct>2,15 GB</button></li>
-              <li><button class="k-quiz__opt">4,29 GB</button></li>
+              <li><button class="k-quiz__opt">0.52 MB</button></li>
+              <li><button class="k-quiz__opt">1.07 GB</button></li>
+              <li><button class="k-quiz__opt" data-correct>2.15 GB</button></li>
+              <li><button class="k-quiz__opt">4.29 GB</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>$2\cdot32\cdot32\cdot128\cdot2=524.288$ byte/token ≈ 0,52 MB; × 4096 ≈ 2,15 GB. 0,52 MB là mới tính cho một token; 1,07 GB là quên hệ số 2 (key <em>và</em> value); 4,29 GB là dùng 4 byte (FP32) thay vì 2.</p></div>
+            <div class="k-quiz__explain"><p>$2\cdot32\cdot32\cdot128\cdot2=524,288$ byte/token ≈ 0.52 MB; × 4096 ≈ 2.15 GB. 0.52 MB là mới tính cho một token; 1.07 GB là quên hệ số 2 (key <em>và</em> value); 4.29 GB là dùng 4 byte (FP32) thay vì 2.</p></div>
           </div>
           <div class="k-quiz">
             <p class="k-quiz__q">3. KV cache lưu gì?</p>
@@ -685,14 +687,14 @@
             <div class="k-quiz__explain"><p>Q của token cũ không bao giờ dùng lại, nên không cần lưu; weight không phải cache; xác suất không cần cho bước sau. Chỉ K và V của token cũ được token mới đọc lại ở mỗi bước.</p></div>
           </div>
           <div class="k-quiz">
-            <p class="k-quiz__q">4. Lượng tử hoá 4 bit absmax với max $|w|=0{,}7$. Weight 0,23 được lưu thành số nguyên nào, khôi phục thành bao nhiêu?</p>
+            <p class="k-quiz__q">4. Lượng tử hoá 4 bit absmax với max $|w|=0.7$. Weight 0.23 được lưu thành số nguyên nào, khôi phục thành bao nhiêu?</p>
             <ul class="k-quiz__opts">
-              <li><button class="k-quiz__opt" data-correct>$q=2$, $\hat w=0{,}2$</button></li>
-              <li><button class="k-quiz__opt">$q=3$, $\hat w=0{,}3$</button></li>
-              <li><button class="k-quiz__opt">$q=3$, $\hat w\approx0{,}26$</button></li>
-              <li><button class="k-quiz__opt">$q=2{,}3$, $\hat w=0{,}23$ — không mất gì</button></li>
+              <li><button class="k-quiz__opt" data-correct>$q=2$, $\hat w=0.2$</button></li>
+              <li><button class="k-quiz__opt">$q=3$, $\hat w=0.3$</button></li>
+              <li><button class="k-quiz__opt">$q=3$, $\hat w\approx0.26$</button></li>
+              <li><button class="k-quiz__opt">$q=2.3$, $\hat w=0.23$ — không mất gì</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>$s=0{,}7/7=0{,}1$; $0{,}23/0{,}1=2{,}3$ → làm tròn $q=2$, $\hat w=0{,}2$ (sai số 0,03). Sai số làm tròn không bao giờ vượt $s/2=0{,}05$. $q=3$ là làm tròn lên; $\hat w\approx0{,}26$ là chia cho 8 thay vì $2^{3}-1=7$; $q$ phải là số nguyên nên không thể là 2,3.</p></div>
+            <div class="k-quiz__explain"><p>$s=0.7/7=0.1$; $0.23/0.1=2.3$ → làm tròn $q=2$, $\hat w=0.2$ (sai số 0.03). Sai số làm tròn không bao giờ vượt $s/2=0.05$. $q=3$ là làm tròn lên; $\hat w\approx0.26$ là chia cho 8 thay vì $2^{3}-1=7$; $q$ phải là số nguyên nên không thể là 2.3.</p></div>
           </div>
           <div class="k-quiz">
             <p class="k-quiz__q">5. MoE 8 expert, top-2, mỗi expert FFN 5B parameter, phần dùng chung (attention, embedding) 2B. Tổng parameter và parameter hoạt động mỗi token?</p>
@@ -710,7 +712,7 @@
         <section class="k-section" id="connections">
           <div class="k-section__head"><h2 data-toc="Connections">Kết nối</h2></div>
           <ol class="k-flow k-flow--arrows">
-            <li><b>Trước</b><a href="06-transformer.html">06</a>: K, V, attention, FFN, causal mask là lý do cache đúng; <a href="07-pretraining.html">07</a>: sinh tuần tự từng token; <a href="08-scaling-laws.html">08</a>: đếm parameter, compute — MoE thay đổi phép đếm; <a href="01-neural-network.html">01</a>: FFN = MLP.</li>
+            <li><b>Trước</b><a href="06-transformer.html">Chương 06 Self-Attention &amp; Transformer</a>: K, V, attention, FFN, causal mask là lý do cache đúng; <a href="07-pretraining.html">Chương 07 Pre-training</a>: sinh tuần tự từng token; <a href="08-scaling-laws.html">Chương 08 Scaling Laws</a>: đếm parameter, compute — MoE thay đổi phép đếm; <a href="01-neural-network.html">Chương 01 Neural Network</a>: FFN = MLP.</li>
             <li class="is-on"><b>Chương này</b>KV cache bỏ tính lặp, quantization làm mô hình nhẹ, MoE bỏ tính thừa.</li>
             <li><b>Tiếp theo</b>Hết khoá — quay lại <a href="../index.html">Roadmap</a> để xem toàn cảnh.</li>
             <li><b>Về sau</b>Đọc các bài báo gốc ở <a href="../index.html#papers">Papers</a> và thử máy tính bộ nhớ với mô hình bạn định chạy.</li>

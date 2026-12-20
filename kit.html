@@ -29,7 +29,7 @@
 <body>
   <a class="k-skip" href="#main">Skip to content</a>
   <header class="k-nav">
-    <div class="k-nav__in">
+    <nav class="k-nav__in" aria-label="Primary">
       <a class="k-brand" href="index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ UI Kit</span></a>
       <ul class="k-nav__links">
         <li><a class="k-nav__link" href="index.html">Pages</a></li>
@@ -44,7 +44,7 @@
       <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-    </div>
+    </nav>
     <div class="k-nav__panel" hidden>
       <div class="k-nav__panel-in">
         <ul class="k-nav__panel-links">
@@ -97,7 +97,7 @@
 
         <section class="k-section g-demo" id="shell" data-files="nav.css · nav.js · theme-toggle.css · theme.js · scroll-progress.css/.js · toc.css/.js">
           <div class="k-section__head"><h2>Page shell</h2></div>
-          <p>Thanh trên (chữ tiếng Anh), nút theme, vạch tiến độ đọc 2px dưới thanh trên, mục lục <em lang="en">On this page</em> bên phải (≥ 1100px) tự dựng từ h2/h3. Màn hẹp: nút tròn ở góc dưới hiện phần trăm đã đọc, bấm mở mục lục. Xem khung đầy đủ ở <code>templates/chapter.html</code>.</p>
+          <p>Thanh trên (chữ tiếng Anh), nút theme, vạch tiến độ đọc 2px dưới thanh trên, mục lục <em lang="en">On this page</em> bên phải (≥ 1100px) tự dựng từ h2/h3. Màn &lt; 1100px: vạch 2px ẩn, thay bằng vòng % nhỏ nằm trong thanh trên cạnh nút Menu (không che nội dung, nằm dưới popup); bấm mở mục lục trong tấm đáy. Bảng Menu trên điện thoại có thêm nút <em lang="en">On this page</em>. Thanh trên không có <code>&lt;nav&gt;</code> thì kit gắn <code>role="navigation" aria-label="Primary"</code> cho <code>.k-nav__in</code> (mẫu mới dùng thẳng <code>&lt;nav class="k-nav__in" aria-label="Primary"&gt;</code>). Mở trang bằng link <code>#neo</code>: kit canh lại đích khi trang còn cao thêm (KaTeX, viz, font) — <code>js/core/anchor.js</code>. Xem khung đầy đủ ở <code>templates/chapter.html</code>.</p>
           <pre><code>&lt;header class="k-nav"&gt; … &lt;div class="k-progress"&gt;&lt;span class="k-progress__bar"&gt;&lt;/span&gt;&lt;/div&gt;&lt;/header&gt;
 &lt;div class="k-page"&gt;
   &lt;main class="k-main" id="main"&gt;&lt;article class="k-article"&gt; … &lt;/article&gt;&lt;/main&gt;
@@ -110,7 +110,7 @@
           <div class="g-live">
             <header class="k-hero" style="padding:0">
               <p class="k-eyebrow"><span>Chapter 06</span><span class="k-meta__sep" aria-hidden="true"></span><span>Language models</span></p>
-              <h1 lang="en">Self-Attention</h1>
+              <p class="k-hero__title" lang="en">Self-Attention</p>
               <p class="k-hero__vi">Cơ chế tự chú ý</p>
               <p class="k-hero__lead">Mỗi từ tự hỏi: “mình nên nhìn vào từ nào khác?”</p>
               <div class="k-meta"><span class="k-stars" data-stars="5"></span><span data-k-readtime></span><span>Paper: 2017</span></div>
@@ -199,7 +199,7 @@
 
         <section class="k-section g-demo" id="sheet" data-files="css/components/table-sheet.css · table-sheet.js">
           <div class="k-section__head"><h2>Spreadsheet table</h2></div>
-          <p>Tiêu đề dính, sọc, cột số canh phải; <code>data-k-sort</code> bấm tiêu đề để sắp xếp, <code>data-k-filter</code> thêm ô lọc.</p>
+          <p>Tiêu đề dính, sọc, cột số canh phải (cột mà mọi ô là <code>td.num</code> thì tiêu đề tự canh phải theo); <code>data-k-sort</code> bấm tiêu đề để sắp xếp, <code>data-k-filter</code> thêm ô lọc. Bảng, công thức rộng hơn khung: mép còn nội dung mờ dần (<code>scroll-hint.js</code>, tự gắn). <code>.k-sheet--flow</code>: bảng cao theo trang, không khung cuộn lồng. <code>.k-table--stack</code>: ≤ 640px mỗi hàng thành một thẻ (như trang Glossary).</p>
           <div class="g-live">
             <table class="k-table k-table--sticky-col" data-k-sort data-k-filter="Filter models…">
               <thead><tr><th>Model</th><th class="num">Year</th><th class="num">Params (B)</th><th class="num">Tokens (B)</th><th>Paper</th></tr></thead>
@@ -211,6 +211,25 @@
               </tbody>
               <caption>Hàng tô nền: <code>tr.is-hl</code>.</caption>
             </table>
+            <div class="k-sheet"><div class="k-sheet__scroll">
+              <table class="k-table k-table--compact k-table--nowrap">
+                <thead><tr><th>Model</th><th>Layers</th><th>d_model</th><th>Heads</th><th>d_ff</th><th>Context</th><th>Params</th><th>Tokens</th></tr></thead>
+                <tbody>
+                  <tr><td>GPT-3 Small</td><td class="num">12</td><td class="num">768</td><td class="num">12</td><td class="num">3,072</td><td class="num">2,048</td><td class="num">125M</td><td class="num">300B</td></tr>
+                  <tr><td>GPT-3 175B</td><td class="num">96</td><td class="num">12,288</td><td class="num">96</td><td class="num">49,152</td><td class="num">2,048</td><td class="num">175B</td><td class="num">300B</td></tr>
+                </tbody>
+                <caption>Bảng rộng: trên điện thoại kéo ngang, mép phải mờ báo còn cột. Tiêu đề cột số tự canh phải.</caption>
+              </table>
+            </div></div>
+            <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll">
+              <table class="k-table k-table--stack">
+                <thead><tr><th>Term</th><th>Vietnamese</th><th>Meaning</th></tr></thead>
+                <tbody>
+                  <tr><td><b lang="en">Embedding</b></td><td class="k-muted">Vector nhúng</td><td>Biểu diễn mỗi token bằng một dãy số.</td></tr>
+                  <tr><td><b lang="en">Softmax</b></td><td class="k-muted">Hàm softmax</td><td data-label="Note">Đổi điểm thành xác suất, cộng lại bằng 1.</td></tr>
+                </tbody>
+              </table>
+            </div></div>
           </div>
         </section>
 
@@ -233,8 +252,9 @@
         <section class="k-section g-demo" id="viz" data-files="figure-viz.css · controls.css · js/viz/*.js (Kit.viz)">
           <div class="k-section__head"><h2>Visualization</h2></div>
           <p>Khung <code>figure.k-viz</code> + helper <code>Kit.viz</code>: SVG, thang đo, trục, đường, cột, heatmap, nối thanh trượt, vòng lặp, softmax… Màu đọc từ token nên tự đổi theo theme. JS của mẫu nằm cuối trang này.</p>
+          <p>Điện thoại (≤ 760px): <code>.k-controls</code> (và <code>.k-readouts</code> ngay sau) tự dính đáy màn khi hình còn trong tầm nhìn, nên kéo thanh trượt vẫn thấy hình (tắt: <code>data-k-dock="off"</code>; tự bọc: <code>div.k-viz__dock</code>; đưa điều khiển lên trên: <code>.k-viz--controls-top</code>). Chữ SVG không bé hơn 11px: <code>V.svg(box, {…, minFont: true})</code>, <code>V.minFont(svg)</code> hoặc <code>data-k-minfont</code> trên figure (hai mẫu dưới có bật). Phần không đang nói tới: <code>.is-dim</code> (token <code>--dim</code>).</p>
           <div class="g-live">
-            <figure class="k-viz" id="viz-gd">
+            <figure class="k-viz" id="viz-gd" data-k-minfont>
               <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interactive</span>Gradient Descent trên một parabol</h3>
                 <div class="k-btns"><button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="step">Step</button><button class="k-btn k-btn--sm" type="button" data-act="play">Play</button><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button></div></header>
               <div class="k-viz__stage" data-stage></div>
@@ -277,7 +297,7 @@
           <div class="k-section__head"><h2>Log scale, clip, arrows, grouped bars</h2></div>
           <p><code>V.log</code> + <code>V.axes({xMinor: true})</code>: trục log có vạch phụ. <code>V.compact</code>: 1e9 → "1B". <code>V.clip(svg, frame)</code>: lớp hình bị cắt trong vùng vẽ. <code>V.arrow(svg, {color})</code>: đầu mũi tên cho <code>marker-end</code>. <code>V.groupedBars</code>: cột theo nhóm. <code>V.onResize(el, draw)</code>: vẽ lại theo bề rộng thật. Chữ đè lên đường: class <code>k-t-halo</code>. Hàng nút đặt thẳng trong figure: <code>.k-btns</code>. Số minh hoạ.</p>
           <div class="g-live">
-            <figure class="k-viz" id="viz-helpers-demo">
+            <figure class="k-viz" id="viz-helpers-demo" data-k-minfont>
               <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interactive · illustrative numbers</span>Power law on log–log axes</h3></header>
               <div class="k-viz__stage" data-stage></div>
               <div class="k-btns"><button class="k-btn k-btn--sm" type="button" data-a="0.05">α 0.05</button><button class="k-btn k-btn--sm" type="button" data-a="0.076" aria-pressed="true">α 0.076</button><button class="k-btn k-btn--sm" type="button" data-a="0.1">α 0.1</button></div>
@@ -285,7 +305,7 @@
                 <label class="k-control"><span class="k-control__label">N (log) <output>1B</output></span><input class="k-range" type="range" min="6" max="12" step="0.1" value="9" data-logn></label>
               </div>
               <dl class="k-readouts"><div><dt>N</dt><dd data-k="n">—</dd></div><div><dt>L(N)</dt><dd data-k="l">—</dd></div></dl>
-              <figcaption class="k-viz__caption">Trái: $L(N) = (8{,}8\cdot10^{13}/N)^{\alpha}$ là đường thẳng trên trục log–log; phần đường ngoài khung bị cắt. Phải: hai chuỗi cột mỗi nhóm.</figcaption>
+              <figcaption class="k-viz__caption">Trái: $L(N) = (8.8\cdot10^{13}/N)^{\alpha}$ là đường thẳng trên trục log–log; phần đường ngoài khung bị cắt. Phải: hai chuỗi cột mỗi nhóm.</figcaption>
             </figure>
           </div>
         </section>

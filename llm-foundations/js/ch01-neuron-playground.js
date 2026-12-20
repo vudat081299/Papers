@@ -13,7 +13,7 @@
   var out = function (k) { return q('[data-k="' + k + '"]'); };
   var stage = q('[data-stage]');
   var W0 = [0.6, 0.4, -0.9], B0 = -0.2;
-  var NAMES = ['Nắng', 'Bạn đi cùng', 'Sắp thi'];
+  var NAMES = ['Sunny', 'Friend', 'Exam'];
   var st = { x: [1, 1, 1], w: W0.slice(), b: B0, fn: 'sigmoid' };
 
   var FN = {
@@ -40,7 +40,7 @@
   function drawNeuron(z, a) {
     V.clear(boxN);
     var c = V.colors();
-    var svg = V.svg(boxN, { w: 380, h: 250, label: 'Diagram of one neuron: three inputs with weighted arrows, a bias, and the output' });
+    var svg = V.svg(boxN, { w: 380, h: 250, minFont: true, label: 'Diagram of one neuron: three inputs with weighted arrows, a bias, and the output' });
     var cx = 250, cy = 112, r = 34;
     var ys = [40, 112, 184];
     ys.forEach(function (y, i) {
@@ -77,7 +77,7 @@
   function drawFn(z, a) {
     V.clear(boxF);
     var c = V.colors(), F = FN[st.fn];
-    var svg = V.svg(boxF, { w: 380, h: 250, label: 'Graph of the activation ' + F.name + ' with the current point' });
+    var svg = V.svg(boxF, { w: 380, h: 250, minFont: true, label: 'Graph of the activation ' + F.name + ' with the current point' });
     var fr = V.frame(svg, { m: { l: 40, b: 34, t: 12, r: 12 } });
     var x = V.linear([-6, 6], [fr.x0, fr.x1]), y = V.linear(F.y, [fr.y0, fr.y1]);
     V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'z', yLabel: F.name, xTicks: [-6, -4, -2, 0, 2, 4, 6] });

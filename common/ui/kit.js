@@ -4,7 +4,7 @@
    1. Tự định vị: lấy thư mục của chính nó từ document.currentScript.src → Kit.base. Không dùng đường dẫn tuyệt đối /…,
       nên chạy được ở file://, python3 -m http.server và GitHub Pages dưới /Papers/.
    2. Đặt theme đã lưu lên <html> ngay (không chớp màu) — chưa lưu thì CSS tự theo hệ điều hành.
-   3. Nạp năm file core theo thứ tự; core/loader.js quét trang và chỉ nạp module mà trang có markup tương ứng.
+   3. Nạp sáu file core theo thứ tự; core/loader.js quét trang và chỉ nạp module mà trang có markup tương ứng.
    Module là script thường (không phải ES module) để chạy được cả ở file://. Tài liệu: common/ui/README.md. */
 (function () {
   'use strict';
@@ -18,7 +18,7 @@
     var t = localStorage.getItem('hub-theme');           // khoá chung với vudat081299.github.io (cùng origin)
     if (t === 'dark' || t === 'light') document.documentElement.classList.add(t);
   } catch (e) { /* bộ nhớ bị chặn: theo hệ điều hành */ }
-  ['js/core/dom.js', 'js/core/base-url.js', 'js/core/events.js', 'js/core/storage.js', 'js/core/loader.js'].forEach(function (f) {
+  ['js/core/dom.js', 'js/core/base-url.js', 'js/core/events.js', 'js/core/storage.js', 'js/core/anchor.js', 'js/core/loader.js'].forEach(function (f) {
     var s = document.createElement('script');
     s.src = Kit.base + f;
     s.async = false;                                     // script chèn động mà async=false chạy đúng thứ tự chèn

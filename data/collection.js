@@ -7,7 +7,7 @@ window.HUB = {
       href: 'llm-foundations/',
       kind: 'Course · 10 chapters',
       title: 'LLM Foundations',
-      desc: 'Hiểu LLM từ con số 0: từ một nơ-ron tới Transformer, pre-training, RLHF — qua 10 bài báo nền tảng, có hình tương tác.',
+      desc: 'Hiểu LLM từ con số 0: từ một neuron tới Transformer, pre-training, RLHF — qua 10 bài báo nền tảng, có hình tương tác.',
       tags: ['Neural Network', 'Transformer', 'RLHF'],
       feature: true
     }

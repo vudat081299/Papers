@@ -1,7 +1,7 @@
 /* ch03-conv-size.js — "Máy tính kích thước output và số parameter" (chương 03, mục #output-size).
    H_out = ⌊(H − k + 2p)/s⌋ + 1; params = K·(k·k·C + 1); so với fully-connected H·H·C → 4096.
-   Kiểm (content/chapters/03-cnn-resnet.md): (32, 5, 0, 1) → 28; 64 kernel 3×3×3 → 1792; AlexNet conv1 (11, s4): 224 → 54,25, 227 → 55;
-   96·11·11·3 = 34.848 weight; 224·224·3·4096 ≈ 616 triệu. Dùng Kit.viz: svg, bind. */
+   Kiểm (content/chapters/03-cnn-resnet.md): (32, 5, 0, 1) → 28; 64 kernel 3×3×3 → 1792; AlexNet conv1 (11, s4): 224 → 54.25, 227 → 55;
+   96·11·11·3 = 34,848 weight; 224·224·3·4096 ≈ 616 triệu. Dùng Kit.viz: svg, bind. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-conv-size');
@@ -10,12 +10,14 @@
   var q = function (s) { return fig.querySelector(s); };
   var stage = q('[data-stage]');
   var st = { H: 5, k: 3, p: 0, s: 1, C: 1, K: 1 };
-  var W = 680, HH = 150, X0 = 10, X1 = W - 10;
-  var svg = V.svg(stage, { w: W, h: HH, label: 'One row of the padded input with the kernel positions' });
+  /* viewBox theo bề rộng thật (320–680) để chữ không bé trên điện thoại; vẽ lại khi đổi cỡ. */
+  var W = 680, HH = 150, X0 = 10, X1 = W - 10, svg = null;
   function n(x) { return Math.round(x).toLocaleString('en-US'); }
 
   function draw() {
-    V.clear(svg);
+    W = Math.round(Kit.clamp((stage.clientWidth || 704) - 24, 320, 680)); X1 = W - 10;
+    V.clear(stage);
+    svg = V.svg(stage, { w: W, h: HH, minFont: true, label: 'One row of the padded input with the kernel positions' });
     var c = V.colors(), H = st.H, k = st.k, p = st.p, s = st.s;
     var N = H + 2 * p, span = H - k + 2 * p, exact = span / s + 1, Hout = Math.floor(span / s) + 1;
     var cw = (X1 - X0) / N, sy = 100, sh = 18;
@@ -73,4 +75,5 @@
   q('[data-act=reset]').addEventListener('click', function () { preset(PRE.reset); });
   V.onTheme(draw);
   draw();
+  V.onResize(stage, draw, { key: function (w) { return Math.round(Kit.clamp(w - 24, 320, 680) / 16); } });
 });

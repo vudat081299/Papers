@@ -6,7 +6,7 @@
 (function (Kit) {
   'use strict';
   var VIZ = ['theme-colors', 'svg', 'scale', 'scale-log', 'axis', 'format', 'plot-line', 'bar', 'grouped-bars', 'heatmap', 'arcs', 'matrix',
-    'slider-bind', 'animate', 'numeric', 'marker', 'clip', 'resize']
+    'slider-bind', 'animate', 'numeric', 'marker', 'clip', 'resize', 'mobile']
     .map(function (f) { return 'js/viz/' + f + '.js'; });
   /* name: tên module; files: file tính từ common/ui/; sel: selector CSS hoặc hàm(document) → bool; always: luôn nạp;
      deps: module phải nạp trước. Thứ tự dòng = thứ tự init. */
@@ -21,7 +21,8 @@
     { name: 'tooltip', files: ['js/components/tooltip.js'], sel: '.term, [data-term], [data-tip]', deps: ['glossary'] },
     { name: 'expand', files: ['js/components/expand.js'], sel: 'details.k-details, details.k-reveal, [data-k-expand-all]' },
     { name: 'tabs', files: ['js/components/tabs.js'], sel: '.k-tabs' },
-    { name: 'table-sheet', files: ['js/components/table-sheet.js'], sel: 'table[data-k-sort], table[data-k-filter], [data-k-glossary-list]' },
+    { name: 'table-sheet', files: ['js/components/table-sheet.js'], sel: 'table.k-table, table[data-k-sort], table[data-k-filter], [data-k-glossary-list]' },
+    { name: 'scroll-hint', files: ['js/components/scroll-hint.js'], sel: function (d) { return !!d.querySelector('.k-table, .k-formula, .k-viz, [data-k-scroll-x]') || hasMath(d); } },
     { name: 'glossary-list', files: ['js/components/glossary-list.js'], sel: '[data-k-glossary-list]', deps: ['glossary', 'table-sheet', 'tooltip'] },
     { name: 'stepper', files: ['js/components/stepper.js'], sel: '.k-stepper' },
     { name: 'quiz', files: ['js/components/quiz.js'], sel: '.k-quiz' },

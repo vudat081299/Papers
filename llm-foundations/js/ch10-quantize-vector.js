@@ -1,4 +1,5 @@
-/* ch10-quantize-vector.js — "Lượng tử hoá một vector weight" (chương 10, mục #quantization).
+/* ch10-quantize-vector.js — "Lượng tử hoá một vector 8 số" (chương 10, mục #q-outlier). Nhãn x1…x8: vector có thể là weight hay
+   activation; outlier (x4 = 8) mô phỏng chiều outlier trong activation như LLM.int8() mô tả.
    Absmax đối xứng: q_max = 2^(b−1) − 1; scale = max|w_nhóm| / q_max; q = clip(round(w/scale), ±q_max); ŵ = q·scale.
    round = làm tròn nửa về số chẵn (như NumPy). Nhóm: 1 × 8 hoặc 2 × 4 (mỗi nhóm một scale). Outlier: w[3] = 8.0.
    Kiểm (content): b=8 → scale 0.003937, max err 0.0019, MSE ≈ 1e−6; b=4 → 0.07143, 0.0271, 0.00035; b=2 → 0.5, 0.24, 0.0191;
@@ -46,7 +47,7 @@
   var tableBox = h('div', { class: 'k-sheet', style: 'margin-top:12px' });
   stage.appendChild(svgBox); stage.appendChild(tableBox);
   var svg = null, frozen = null, calc = null;
-  var ROW = 96, W = 620, M = 72;
+  var ROW = 108, W = 620, M = 72;
   function fitW() { return Math.max(320, Math.min(640, Math.round(stage.clientWidth - 24))); }
 
   function f4(x) { return Math.abs(x) < 5e-5 ? '0' : (+x).toFixed(4); }
@@ -55,14 +56,14 @@
     var c = V.colors();
     W = fitW(); M = W < 480 ? 56 : 72;
     V.clear(svgBox);
-    svg = V.svg(svgBox, { w: W, h: ROW * st.groups + 8, label: 'Number line: original weights as circles, quantized values as squares, ' + st.bits + ' bits' });
+    svg = V.svg(svgBox, { w: W, h: ROW * st.groups + 8, label: 'Number line: original values as circles, quantized values as squares, ' + st.bits + ' bits' });
     calc.groups.forEach(function (G, gi) {
       var D = frozen && frozen[gi] ? frozen[gi] : G.max * 1.08;
-      var y0 = 8 + gi * ROW, ax = y0 + 52;
+      var y0 = 8 + gi * ROW, ax = y0 + 64; /* chừa chỗ: dòng scale (y0+12) không chạm nhãn x ở làn trên (ax − 33) */
       var x = V.linear([-D, D], [M, W - M]);
       G.x = x; G.ax = ax;
       var g = V.el('g', null, svg);
-      V.text(g, M, y0 + 10, (st.groups > 1 ? 'Group ' + (gi + 1) + ' · ' : '') + 'scale s = ' + V.fmt(G.s, 6) + ' · ' + (2 * G.qm + 1) + ' levels', { class: 'k-t-muted' });
+      V.text(g, M, y0 + 12, (st.groups > 1 ? 'Group ' + (gi + 1) + ' · ' : '') + 'scale s = ' + V.fmt(G.s, 6) + ' · ' + (2 * G.qm + 1) + ' levels', { class: 'k-t-muted' });
       /* vạch mức lượng tử */
       var step = G.s, n = G.qm;
       var stride = n > 60 ? 4 : 1;
@@ -75,8 +76,14 @@
       V.text(g, M - 6, ax + 4, V.fmt(-D, 3), { class: 'k-t-muted k-t-mono', 'text-anchor': 'end' });
       V.text(g, W - M + 6, ax + 4, V.fmt(D, 3), { class: 'k-t-muted k-t-mono', 'text-anchor': 'start' });
       V.text(g, x(0), ax + 30, '0', { class: 'k-t-muted k-t-mono', 'text-anchor': 'middle' });
-      G.idx.forEach(function (i, j) {
-        var r = calc.rows[i], lane = j % 2 === 0 ? -1 : 1;
+      /* Làn trên / dưới xen kẽ theo thứ tự vị trí trên trục (không theo chỉ số) để nhãn kề nhau không chồng lên nhau;
+         nhãn còn quá gần nhãn trước cùng làn (< 18 đơn vị) thì bỏ — bảng bên dưới vẫn ghi đủ. */
+      var order = G.idx.slice().sort(function (a, b) { return calc.rows[a].w - calc.rows[b].w; });
+      var laneOf = {}, lastX = { '-1': -1e9, '1': -1e9 };
+      order.forEach(function (i, k) { laneOf[i] = k % 2 === 0 ? -1 : 1; });
+      order.forEach(function (i) { var xx = x(calc.rows[i].w); laneOf['L' + i] = xx - lastX[laneOf[i]] >= 18; if (laneOf['L' + i]) lastX[laneOf[i]] = xx; });
+      G.idx.forEach(function (i) {
+        var r = calc.rows[i], lane = laneOf[i];
         var xo = x(r.w), xh = x(r.hat), yo = ax + 22 * lane;
         var col = r.q === 0 && r.w !== 0 ? c.c2 : c.c1;
         V.el('line', { x1: xo, x2: xh, y1: yo, y2: ax, stroke: col, 'stroke-width': 1.5, opacity: 0.7 }, g);
@@ -85,7 +92,7 @@
         dot.setAttribute('class', 'k-hot');
         dot.setAttribute('tabindex', '0');
         dot.setAttribute('role', 'slider');
-        dot.setAttribute('aria-label', 'Weight ' + (i + 1) + ' = ' + V.fmt(r.w, 3));
+        dot.setAttribute('aria-label', 'Value x' + (i + 1) + ' = ' + V.fmt(r.w, 3));
         dot.style.cursor = 'ew-resize';
         dot.style.touchAction = 'none';
         dot.addEventListener('pointerdown', function (e) { startDrag(e, i, gi); });
@@ -95,7 +102,7 @@
           e.preventDefault(); st.w[i] = Math.max(-1, Math.min(1, +(st.w[i] + d).toFixed(2))); draw();
           var again = svg.querySelectorAll('circle.k-hot')[i]; if (again) again.focus();
         });
-        V.text(g, xo, yo + (lane < 0 ? -11 : 19), 'w' + (i + 1), { class: 'k-t-muted', 'text-anchor': 'middle' });
+        if (laneOf['L' + i]) V.text(g, xo, yo + (lane < 0 ? -11 : 19), 'x' + (i + 1), { class: 'k-t-muted', 'text-anchor': 'middle' });
       });
     });
     table();
@@ -119,20 +126,20 @@
   function table() {
     V.clear(tableBox);
     var sc = h('div', { class: 'k-sheet__scroll' });
-    var head = h('tr', null, [h('th', null, ''), ].concat(calc.rows.map(function (r) { return h('th', { class: 'num' }, 'w' + (r.i + 1)); })));
+    var head = h('tr', null, [h('th', null, ''), ].concat(calc.rows.map(function (r) { return h('th', { class: 'num' }, 'x' + (r.i + 1)); })));
     function row(name, f, cls) {
       return h('tr', { class: cls || null }, [h('td', null, name)].concat(calc.rows.map(function (r) {
         var z = r.q === 0 && r.w !== 0;
-        return h('td', { class: 'num', style: z && name !== 'w' ? 'color:var(--c2);font-weight:700' : null }, f(r));
+        return h('td', { class: 'num', style: z && name !== 'x' ? 'color:var(--c2);font-weight:700' : null }, f(r));
       })));
     }
     var t = h('table', { class: 'k-table k-table--compact k-table--nowrap' }, [
       h('thead', null, head),
       h('tbody', null, [
-        row('w', function (r) { return V.fmt(r.w, 3); }),
+        row('x', function (r) { return V.fmt(r.w, 3); }),
         row('q', function (r) { return String(r.q); }),
-        row('ŵ', function (r) { return f4(r.hat); }),
-        row('|w − ŵ|', function (r) { return f4(r.err); })
+        row('x̂', function (r) { return f4(r.hat); }),
+        row('|x − x̂|', function (r) { return f4(r.err); })
       ])
     ]);
     sc.appendChild(t); tableBox.appendChild(sc);

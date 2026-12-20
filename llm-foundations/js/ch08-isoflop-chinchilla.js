@@ -28,6 +28,7 @@
   function nOpt(c) { return G * Math.pow(c / 6, EA); }
   var fmtN = V.compact;
   function fmtC(c) { return c.toExponential(2).replace('e+', 'e'); }
+  function innerW() { var cs = getComputedStyle(stage); return Math.max(280, Math.round(stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))); }
   function halo(o) { o.class = (o.class ? o.class + ' ' : '') + 'k-t-halo'; return o; }
   function nearGopher() { return Math.abs(Math.log10(st.c) - Math.log10(C0)) < 0.015; }
   /* Khoảng N có L̂ ≤ min + 0.01 (đáy phẳng), dò trên lưới log. */
@@ -40,13 +41,28 @@
     return [lo, hi];
   }
 
+  function legend(col) {
+    function it(sw, txt) { return Kit.h('li', null, [sw, txt]); }
+    function sw(cls, c) { return Kit.h('span', { class: 'k-swatch' + (cls ? ' ' + cls : ''), style: '--c: ' + c }); }
+    var items = [
+      it(sw('k-swatch--line', col.c1), 'this budget'),
+      it(sw('k-swatch--line', col.ink4), 'other budgets (×10)'),
+      it(sw('k-swatch--dot', col.c1), '(a) minimum'),
+      it(sw('', col.c3), '(b) 20 tok/param')
+    ];
+    if (st.models) items.push(it(sw('k-swatch--dot', col.c2), 'real models'));
+    if (nearGopher()) items.push(it(sw('k-swatch--line', col.warn), "paper's optimum"));
+    return Kit.h('ul', { class: 'k-legend', style: 'margin-top: var(--s2)' }, items);
+  }
+
   var svg, x, y, fr, curG, narrow = false;
   function draw() {
     V.clear(stage);
     var col = V.colors(), c = st.c;
     var no = nOpt(c), lo = Liso(no, c), n20 = Math.sqrt(c / 120), l20 = Liso(n20, c);
     narrow = stage.clientWidth < 520;
-    svg = V.svg(stage, { w: narrow ? 360 : 640, h: narrow ? 340 : 380, label: 'IsoFLOP curve: predicted loss versus model size at compute ' + fmtC(c) + ' FLOPs' });
+    /* Hẹp: viewBox = bề rộng thật của stage để chữ SVG giữ ~11px trên điện thoại. */
+    svg = V.svg(stage, { w: narrow ? innerW() : 640, h: narrow ? 360 : 380, label: 'IsoFLOP curve: predicted loss versus model size at compute ' + fmtC(c) + ' FLOPs' });
     fr = V.frame(svg, { m: { t: 26, r: 14, b: 46, l: narrow ? 46 : 52 } });
     x = V.log([NMIN, NMAX], [fr.x0, fr.x1]);
     var yd = st.zoom ? [lo - 0.04, lo + 0.4] : [1.7, 4.0];
@@ -94,11 +110,12 @@
     /* (b) 20 tok/param, (a) cực tiểu */
     var bx = x(n20), by = y(l20);
     V.el('rect', { x: bx - 5, y: by - 5, width: 10, height: 10, fill: col.surface, stroke: col.c3, 'stroke-width': 2.5 }, svg);
-    V.text(svg, bx + 8, by - 9, '20 tok/param', halo({ class: 'k-t-muted' }));
+    V.text(svg, bx, by - 10, '(b)', halo({ class: 'k-t-strong', 'text-anchor': 'middle' }));
     var ax = x(no), ay = y(lo);
     V.circle(svg, ax, ay, { r: 6.5, color: col.c1 });
-    V.text(svg, ax - 9, ay - 10, 'min ' + V.fmt(lo, 3), halo({ class: 'k-t-strong', 'text-anchor': 'end' }));
-    V.text(svg, fr.x0 + 8, fr.y0 - 10, 'C = ' + fmtC(c) + ' FLOPs', halo({ class: 'k-t-strong' }));
+    V.text(svg, ax - 9, ay - 10, '(a) min ' + V.fmt(lo, 3), halo({ class: 'k-t-strong', 'text-anchor': 'end' }));
+    /* Chú giải bằng HTML dưới hình thay cho nhãn chữ trong SVG (nhãn cũ đè lên nhau ở màn hẹp). */
+    stage.appendChild(legend(col));
 
     curG = V.el('g', null, svg);
     svg.addEventListener('pointermove', pick);
@@ -120,7 +137,7 @@
   function row(name, n, cls) {
     var c = st.c, d = c / (6 * n);
     return '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + name + '</td><td class="num">' + fmtN(n) + '</td><td class="num">' + fmtN(d) +
-      '</td><td class="num">' + (d / n < 0.1 ? (d / n).toExponential(1).replace('e', '·10^') : d / n < 10 ? V.fmt(d / n, 2) : Math.round(d / n)) + '</td><td class="num">' + V.fmt(Liso(n, c), 3) + '</td></tr>';
+      '</td><td class="num">' + (d / n < 0.01 ? '< 0.01' : d / n < 10 ? V.fmt(d / n, 2) : Math.round(d / n)) + '</td><td class="num">' + V.fmt(Liso(n, c), 3) + '</td></tr>';
   }
   function paintCursor() {
     var col = V.colors(), c = st.c, n = st.cur, l = Liso(n, c);
@@ -130,7 +147,7 @@
     if (cy >= fr.y1 && cy <= fr.y0) V.circle(curG, cx, cy, { r: 4.5, color: col.ink });
     q('[data-k=cur]').textContent = 'N ' + fmtN(n) + ' · D ' + fmtN(c / 6 / n) + ' · L̂ ' + V.fmt(l, 3);
     var no = nOpt(c);
-    q('[data-k=table] tbody').innerHTML = row('(a) Minimum', no, 'is-hl') + row('(b) 20 tok/param', Math.sqrt(c / 120)) + row('Cursor', n);
+    q('[data-k=table] tbody').innerHTML = row(narrow ? '(a)' : '(a) Minimum', no, 'is-hl') + row(narrow ? '(b)' : '(b) 20 tok/param', Math.sqrt(c / 120)) + row('Cursor', n);
   }
 
   var slider = q('[data-logc]');

@@ -46,8 +46,8 @@
   stage.appendChild(arch);
 
   /* Bảng xếp hạng + cặp. */
-  var rankPanel = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'Ranking (best → worst) · use ↑ ↓'));
-  var pairPanel = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'Pairs (y_w, y_l) for the reward model'));
+  var rankPanel = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'Step 2 · Ranking (best → worst) · use ↑ ↓'));
+  var pairPanel = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'Step 2 · Pairs (y_w, y_l) for the reward model'));
   var list = h('ol', { style: 'list-style: none; margin: 0; padding: 0; display: grid; gap: 4px' });
   var chips = h('div', { style: 'display: flex; flex-wrap: wrap; gap: 4px' });
   rankPanel.appendChild(list); pairPanel.appendChild(chips);
@@ -100,7 +100,7 @@
       el.classList.toggle('is-on', on);
       el.classList.toggle('is-dim', c !== col);
     });
-    panels.style.opacity = col === 1 ? '1' : '.6';
+    /* Không làm mờ bảng xếp hạng ở bước 1, 3: mờ thì chữ trong theme tối gần như mất (review UI #6). Nhãn "Step 2" đủ báo ngữ cảnh. */
     out('stage').textContent = STAGE[col] + ' (' + st.step + ' / 9)';
     out('human').textContent = HUMAN[col];
     out('trained').textContent = TRAINED[col];

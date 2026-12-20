@@ -3,7 +3,8 @@
    matrix: mảng hai chiều [hàng][cột]. diverging: âm (c2) ← 0 → dương (c1); mặc định tuần tự nền → c1.
    Ô null / NaN / ±Infinity = ô bị che (ví dụ causal mask): kẻ sọc, không màu, không số, không tính vào min / max.
    values: true để in số trong ô (chữ đen / trắng tự chọn theo nền). onHover(i, j, v), onLeave(), onClick(i, j).
-   hm.update(matrix), hm.focus(r, c) (c bỏ trống = cả hàng), hm.focus(null) bỏ tô. */
+   hm.update(matrix), hm.focus(r, c) (c bỏ trống = cả hàng), hm.focus(null) bỏ tô. hm.layout = {left, top, cell, w, h} (viewBox).
+   minFont: true → V.minFont trên svg; nhãn hàng / cột luôn được cắt "…" cho vừa ô (chữ đủ trong <title>), kể cả khi chữ được phóng. */
 (function (Kit) {
   'use strict';
   var V = Kit.viz;
@@ -14,8 +15,21 @@
     var svg = V.svg(container, { w: lw + C * cell + 2, h: th + R * cell + 2, label: o.label || 'Heatmap' });
     if (o.maxW) svg.style.maxWidth = o.maxW + 'px';
     var tip = V.tip(container);
-    (o.cols || []).forEach(function (t, j) { V.text(svg, lw + j * cell + cell / 2, th - 9, String(t), { 'text-anchor': 'middle', class: 'k-t-mono' }); });
-    (o.rows || []).forEach(function (t, i) { V.text(svg, lw - 8, th + i * cell + cell / 2 + 4, String(t), { 'text-anchor': 'end', class: 'k-t-mono' }); });
+    var labels = [];   // [text node, chuỗi gốc, bề rộng tối đa (đơn vị viewBox)]
+    (o.cols || []).forEach(function (t, j) { labels.push([V.text(svg, lw + j * cell + cell / 2, th - 9, String(t), { 'text-anchor': 'middle', class: 'k-t-mono' }), String(t), cell - 4]); });
+    (o.rows || []).forEach(function (t, i) { labels.push([V.text(svg, lw - 8, th + i * cell + cell / 2 + 4, String(t), { 'text-anchor': 'end', class: 'k-t-mono' }), String(t), lw - 12]); });
+    /* Nhãn dài hơn ô (hoặc phóng to bởi V.minFont trên màn hẹp) thì cắt bằng "…", chữ đủ nằm trong <title> (rê chuột thấy). */
+    function fitLabels() {
+      var k = V.fontK(svg), ch = 6.7 * k;   // bề rộng một ký tự mono 11px ≈ 6.7 đơn vị
+      labels.forEach(function (L) {
+        var max = Math.max(1, Math.floor(L[2] / ch)), s = L[1];
+        L[0].textContent = s.length > max ? s.slice(0, Math.max(1, max - 1)) + '…' : s;
+        if (s.length > max) V.el('title', { text: s }, L[0]);
+      });
+    }
+    fitLabels();
+    if (o.minFont) V.minFont(svg, Object.assign({ onChange: fitLabels }, typeof o.minFont === 'object' ? o.minFont : {}));
+    else if (labels.length) new ResizeObserver(function () { fitLabels(); }).observe(svg);
     var rects = [], texts = [];
     for (var i = 0; i < R; i++) {
       rects.push([]); texts.push([]);
@@ -23,7 +37,7 @@
         var r = V.el('rect', { class: 'k-cell' + (o.onClick ? ' k-hot' : ''), x: lw + j * cell, y: th + i * cell, width: cell, height: cell, rx: 2 }, svg);
         r.dataset.r = i; r.dataset.c = j;
         rects[i].push(r);
-        texts[i].push(o.values ? V.text(svg, lw + j * cell + cell / 2, th + i * cell + cell / 2 + 4, '', { 'text-anchor': 'middle', class: 'k-t-mono', 'pointer-events': 'none' }) : null);
+        texts[i].push(o.values ? V.text(svg, lw + j * cell + cell / 2, th + i * cell + cell / 2 + 4, '', { 'text-anchor': 'middle', class: 'k-t-mono k-t-fixed', 'pointer-events': 'none' }) : null);
       }
     }
     function ok(v) { return v != null && isFinite(v); }
@@ -56,6 +70,7 @@
     V.onTheme(paint);
     return {
       el: svg,
+      layout: { left: lw, top: th, cell: cell, w: lw + C * cell + 2, h: th + R * cell + 2 },   // để canh hàng token (V.arcs align) theo cột
       update: function (m) { M = m; paint(); },
       focus: function (r, c) { if (r == null) r = -1; rects.forEach(function (row, i) { row.forEach(function (x, j) { x.classList.toggle('is-focus', i === r && (c == null || j === c)); }); }); }
     };

@@ -70,7 +70,7 @@
       var g = V.el('g', { class: 'k-hot', tabindex: 0, role: 'button', 'aria-label': w.id + ' (' + w.en + '), drag or use arrow keys to move' }, gPts);
       V.el('circle', { r: 16, fill: 'transparent' }, g);
       var c = V.el('circle', { r: 6.5, class: 'k-node', 'stroke-width': 2 }, g);
-      var t = V.text(g, 10, -10, w.id, { class: 'k-t-strong', style: 'font-size:14px;paint-order:stroke;stroke:var(--bg);stroke-width:3px' });
+      var t = V.text(g, 10, -10, w.id, { class: 'k-t-strong', style: 'font-size:calc(14px * var(--k-fk, 1));paint-order:stroke;stroke:var(--bg);stroke-width:3px' });
       ptEls.push({ g: g, c: c, t: t });
       g.addEventListener('pointerdown', function (e) { e.preventDefault(); drag = i; g.setPointerCapture && g.setPointerCapture(e.pointerId); });
       g.addEventListener('keydown', function (e) {
@@ -112,7 +112,7 @@
       for (var k = 0; k < 10; k++) { var r = k % 2 ? 2.6 : 6.2, a = -Math.PI / 2 + k * Math.PI / 5; star.push(tx + r * Math.cos(a), ty + r * Math.sin(a)); }
       V.el('circle', { cx: tx, cy: ty, r: 13, fill: 'none', stroke: C.c1, 'stroke-width': 1.5, 'stroke-dasharray': '3 3' }, gTop);
       V.el('polygon', { points: star.join(','), fill: C.c1 }, gTop);
-      V.text(gTop, tx + 14, ty + 22, '★ ' + pt(T), { class: 'k-t-mono', style: 'font-size:13px;paint-order:stroke;stroke:var(--bg);stroke-width:3px;fill:var(--c1)' });
+      V.text(gTop, tx + 14, ty + 22, '★ ' + pt(T), { class: 'k-t-mono', style: 'font-size:calc(13px * var(--k-fk, 1));paint-order:stroke;stroke:var(--bg);stroke-width:3px;fill:var(--c1)' });
     }
     WORDS.forEach(function (w, i) {
       var e = ptEls[i];

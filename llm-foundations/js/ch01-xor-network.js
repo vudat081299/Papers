@@ -74,7 +74,7 @@
   function paint() {
     var c = V.colors();
     V.clear(boxP);
-    var svg = V.svg(boxP, { w: 320, h: 320, label: 'Input plane with the four XOR points, shaded by the network output' });
+    var svg = V.svg(boxP, { w: 320, h: 320, minFont: true, label: 'Input plane with the four XOR points, shaded by the network output' });
     var fr = V.frame(svg, { m: { l: 46, b: 36, t: 10, r: 10 } });
     var x = V.linear([-0.5, 1.5], [fr.x0, fr.x1]), y = V.linear([-0.5, 1.5], [fr.y0, fr.y1]);
     V.el('image', { href: background(), x: fr.x0, y: fr.y1, width: fr.w, height: fr.h, preserveAspectRatio: 'none' }, svg);

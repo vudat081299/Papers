@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f5f6f3">
   <title>Neural Network — LLM Foundations</title>
-  <meta name="description" content="Mạng nơ-ron giải thích dễ hiểu: một neuron nhân input với weight, cộng bias, cho qua activation; nhiều layer tạo đặc trưng mới — tính tay từng con số, có hình tương tác.">
+  <meta name="description" content="Neural network giải thích dễ hiểu: một neuron nhân input với weight, cộng bias, cho qua activation; nhiều layer tạo đặc trưng mới — tính tay từng con số, có hình tương tác.">
   <link rel="stylesheet" href="../../common/ui/kit.css">
   <script src="../../common/ui/kit.js"></script>
   <script src="../course.js"></script>
@@ -58,8 +58,8 @@
         <header class="k-hero" id="title">
           <p class="k-eyebrow"><span>Chapter 01</span><span class="k-meta__sep" aria-hidden="true"></span><span>How networks learn</span></p>
           <h1 lang="en">Neural Network</h1>
-          <p class="k-hero__vi">Mạng nơ-ron — neuron nhân tạo: cộng có trọng số rồi quyết định</p>
-          <p class="k-hero__lead">Một "mạng nơ-ron" thật ra tính cái gì? Chương này trả lời bằng một ví dụ tính tay: một <span class="term" data-term="neuron">Neuron</span> chỉ nhân, cộng, rồi "bật/tắt" — và xếp nhiều neuron thành <span class="term" data-term="neural-network">Neural Network</span> thì giải được bài mà một neuron chịu thua. Chạm vào chữ gạch chấm để xem nghĩa.</p>
+          <p class="k-hero__vi">Mạng neuron — mỗi neuron cộng có trọng số rồi quyết định</p>
+          <p class="k-hero__lead">Một "mạng neuron" thật ra tính cái gì? Chương này trả lời bằng một ví dụ tính tay: một <span class="term" data-term="neuron">Neuron</span> chỉ nhân, cộng, rồi "bật/tắt" — và xếp nhiều neuron thành <span class="term" data-term="neural-network">Neural Network</span> thì giải được bài mà một neuron chịu thua. Chạm vào chữ gạch chấm để xem nghĩa.</p>
           <div class="k-meta">
             <span class="k-stars" data-stars="5" data-label="Learning priority 5 of 5"></span>
             <span data-k-readtime></span>
@@ -91,44 +91,44 @@
           <h3 id="one-neuron" data-toc="Weighted vote">Một neuron = cân nhắc có trọng số</h3>
           <p>Ví dụ "đi chơi hay không" với 3 input (1 = có, 0 = không). Mỗi input có một <span class="term" data-term="weight">Weight</span>; neuron còn có một <span class="term" data-term="bias">Bias</span> $b$:</p>
           <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-            <thead><tr><th>Input</th><th>Ý nghĩa</th><th class="num">Giá trị</th><th class="num">Weight</th></tr></thead>
+            <thead><tr><th>Input</th><th>Meaning</th><th class="num">Value</th><th class="num">Weight</th></tr></thead>
             <tbody>
-              <tr><td>$x_1$</td><td>Trời nắng</td><td class="num">1</td><td class="num">0,6</td></tr>
-              <tr><td>$x_2$</td><td>Có bạn đi cùng</td><td class="num">1</td><td class="num">0,4</td></tr>
-              <tr><td>$x_3$</td><td>Sắp thi</td><td class="num">1</td><td class="num">−0,9</td></tr>
-              <tr><td>Bias $b$</td><td>"độ khó tính"</td><td class="num"></td><td class="num">−0,2</td></tr>
+              <tr><td>$x_1$</td><td>Trời nắng (Sunny)</td><td class="num">1</td><td class="num">0.6</td></tr>
+              <tr><td>$x_2$</td><td>Có bạn đi cùng (Friend)</td><td class="num">1</td><td class="num">0.4</td></tr>
+              <tr><td>$x_3$</td><td>Sắp thi (Exam)</td><td class="num">1</td><td class="num">−0.9</td></tr>
+              <tr><td>Bias $b$</td><td>"độ khó tính"</td><td class="num"></td><td class="num">−0.2</td></tr>
             </tbody>
           </table></div></div>
-          <p>Hai bước, mỗi bước một tab:</p>
+          <p>Ba tab: hai bước tính, rồi thử đổi tình huống.</p>
           <div class="k-tabs">
             <div class="k-tabs__list"><button class="k-tabs__tab">1 · Weighted sum</button><button class="k-tabs__tab">2 · Sigmoid</button><button class="k-tabs__tab">3 · Other situations</button></div>
             <div class="k-tabs__panel">
               <p><b>Cộng có trọng số:</b> nhân mỗi input với weight của nó, cộng hết, cộng thêm bias.</p>
-              <p>$$z = 0{,}6\cdot1 + 0{,}4\cdot1 + (-0{,}9)\cdot1 + (-0{,}2) = -0{,}1$$</p>
-              <p>Đọc là: nắng góp +0,6, bạn đi cùng góp +0,4, sắp thi kéo −0,9, tính khó tính kéo thêm −0,2. Tổng "điểm" $z = -0{,}1$.</p>
+              <p>$$z = 0.6\cdot1 + 0.4\cdot1 + (-0.9)\cdot1 + (-0.2) = -0.1$$</p>
+              <p>Đọc là: nắng góp +0.6, bạn đi cùng góp +0.4, sắp thi kéo −0.9, tính khó tính kéo thêm −0.2. Tổng "điểm" $z = -0.1$.</p>
             </div>
             <div class="k-tabs__panel">
               <p><b>Đưa qua <span class="term" data-term="sigmoid">Sigmoid</span></b> để được một con số trong khoảng 0–1, đọc như "mức muốn đi":</p>
-              <p>$$\sigma(-0{,}1) = \dfrac{1}{1+e^{0{,}1}} \approx 0{,}475$$</p>
-              <p>Dưới 0,5 → hơi nghiêng về "không đi".</p>
+              <p>$$\sigma(-0.1) = \dfrac{1}{1+e^{0.1}} \approx 0.475$$</p>
+              <p>Dưới 0.5 → hơi nghiêng về "không đi".</p>
             </div>
             <div class="k-tabs__panel">
               <p><b>Đổi tình huống</b> (cùng weight, cùng bias):</p>
               <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-                <thead><tr><th class="num">Nắng</th><th class="num">Bạn đi cùng</th><th class="num">Sắp thi</th><th class="num">$z$</th><th class="num">$\sigma(z)$</th><th>Kết luận</th></tr></thead>
+                <thead><tr><th class="num">Sunny</th><th class="num">Friend</th><th class="num">Exam</th><th class="num">$z$</th><th class="num">$\sigma(z)$</th><th>Decision</th></tr></thead>
                 <tbody>
-                  <tr><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">−0,1</td><td class="num">0,475</td><td>hơi không</td></tr>
-                  <tr class="is-hl"><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0,8</td><td class="num">0,690</td><td>đi</td></tr>
-                  <tr><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0,4</td><td class="num">0,599</td><td>hơi đi</td></tr>
-                  <tr><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">−0,7</td><td class="num">0,332</td><td>không</td></tr>
+                  <tr><td class="num">1</td><td class="num">1</td><td class="num">1</td><td class="num">−0.1</td><td class="num">0.475</td><td>hơi không</td></tr>
+                  <tr class="is-hl"><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0.8</td><td class="num">0.690</td><td>đi</td></tr>
+                  <tr><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0.4</td><td class="num">0.599</td><td>hơi đi</td></tr>
+                  <tr><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">−0.7</td><td class="num">0.332</td><td>không</td></tr>
                 </tbody>
               </table></div></div>
             </div>
           </div>
-          <p>Quan sát: weight âm (sắp thi) kéo quyết định xuống; bias âm làm neuron "khó tính" hơn — cần nhiều lý do tích cực hơn mới vượt 0,5.</p>
+          <p>Quan sát: weight âm (sắp thi) kéo quyết định xuống; bias âm làm neuron "khó tính" hơn — cần nhiều lý do tích cực hơn mới vượt 0.5.</p>
           <div class="k-callout k-callout--tip">
             <p class="k-callout__title">Điều quan trọng nhất</p>
-            <p>Máy không được ai dặn "sắp thi thì trừ 0,9". Các con số 0,6; 0,4; −0,9; −0,2 là thứ mạng <b>tự học</b> từ dữ liệu (<a href="02-learning.html">chương 02</a>). "Huấn luyện mạng" = tìm các weight và bias tốt.</p>
+            <p>Máy không được ai dặn "sắp thi thì trừ 0.9". Các con số 0.6, 0.4, −0.9, −0.2 là thứ mạng <b>tự học</b> từ dữ liệu (<a href="02-learning.html">chương 02</a>). "Huấn luyện mạng" = tìm các weight và bias tốt.</p>
           </div>
 
           <figure class="k-viz" id="viz-neuron-playground">
@@ -152,10 +152,15 @@
                   <option value="step">step (z &gt; 0 → 1)</option>
                   <option value="none">none (identity)</option>
                 </select></label>
-              <label class="k-control"><span class="k-control__label">w₁ (sunny) <output></output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="0.6" data-w="0"></label>
-              <label class="k-control"><span class="k-control__label">w₂ (friend) <output></output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="0.4" data-w="1"></label>
-              <label class="k-control"><span class="k-control__label">w₃ (exam) <output></output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="-0.9" data-w="2"></label>
-              <label class="k-control"><span class="k-control__label">Bias b <output></output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="-0.2" data-b></label>
+            </div>
+            <!-- Thanh trượt bọc trong .k-viz__dock: trên điện thoại dính đáy màn hình để kéo mà vẫn thấy sơ đồ. -->
+            <div class="k-viz__dock">
+              <div class="k-controls" style="grid-template-columns: repeat(2, minmax(0, 1fr))">
+                <label class="k-control"><span class="k-control__label">w₁ (sunny) <output></output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="0.6" data-w="0"></label>
+                <label class="k-control"><span class="k-control__label">w₂ (friend) <output></output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="0.4" data-w="1"></label>
+                <label class="k-control"><span class="k-control__label">w₃ (exam) <output></output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="-0.9" data-w="2"></label>
+                <label class="k-control"><span class="k-control__label">Bias b <output></output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="-0.2" data-b></label>
+              </div>
             </div>
             <dl class="k-readouts">
               <div><dt>Weighted sum</dt><dd data-k="sum">—</dd></div>
@@ -164,8 +169,8 @@
               <div><dt>Decision</dt><dd data-k="dec">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Bấm các nút input để bật/tắt từng lý do, kéo thanh trượt để đổi <span class="term" data-term="weight">Weight</span> và bias, đổi activation ở ô chọn. Mũi tên càng dày, |weight| càng lớn; xanh dương = weight dương, cam = weight âm; mũi tên mờ nét đứt là input đang bằng 0 nên không góp gì. <b>Để ý:</b> mặc định ra $z=-0{,}10$, $\sigma=0{,}475$. Tắt x₃ (sắp thi = 0) → $z=0{,}80$, $\sigma=0{,}690$. Kéo $b$ từ −0,2 xuống −1,5: cần nhiều input "1" hơn mới vượt 0,5. Đổi dấu $w_3$: "sắp thi" thành lý do để đi. Giá trị cụ thể chỉ đúng với các weight mặc định; đây là ví dụ đồ chơi, không phải mô hình thật.</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Với weight (0,6; 0,4; −0,9), bias −0,2 và sigmoid: input (1,1,1) → $z=-0{,}1$, $\sigma=0{,}475$ (hơi không); (1,1,0) → 0,8 và 0,690 (đi); (1,0,0) → 0,4 và 0,599 (hơi đi); (0,1,1) → −0,7 và 0,332 (không). Cùng thông tin với bảng 4 tình huống ở tab 3 phía trên.</p></div></details>
+              <p>Bấm các nút input để bật/tắt từng lý do (Sunny = trời nắng, Friend = có bạn đi cùng, Exam = sắp thi), kéo thanh trượt để đổi <span class="term" data-term="weight">Weight</span> và bias, đổi activation ở ô chọn. Mũi tên càng dày, |weight| càng lớn; xanh dương = weight dương, cam = weight âm; mũi tên mờ nét đứt là input đang bằng 0 nên không góp gì. <b>Để ý:</b> mặc định ra $z=-0.10$, $\sigma=0.475$. Tắt x₃ (sắp thi = 0) → $z=0.80$, $\sigma=0.690$. Kéo $b$ từ −0.2 xuống −1.5: cần nhiều input "1" hơn mới vượt 0.5. Đổi dấu $w_3$: "sắp thi" thành lý do để đi. Giá trị cụ thể chỉ đúng với các weight mặc định; đây là ví dụ đồ chơi, không phải mô hình thật.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Với weight (0.6, 0.4, −0.9), bias −0.2 và sigmoid: input (1,1,1) → $z=-0.1$, $\sigma=0.475$ (hơi không); (1,1,0) → 0.8 và 0.690 (đi); (1,0,0) → 0.4 và 0.599 (hơi đi); (0,1,1) → −0.7 và 0.332 (không). Cùng thông tin với bảng 4 tình huống ở tab 3 phía trên.</p></div></details>
             </figcaption>
           </figure>
         </section>
@@ -219,7 +224,7 @@
               </div></header>
             <p class="k-viz__goal"><b>Goal.</b> Thấy một neuron (một đường thẳng) không tách được XOR, còn 2 neuron ẩn + ReLU thì được — và bỏ ReLU thì lại mất khả năng ấy.</p>
             <div class="k-viz__stage" data-stage></div>
-            <div class="k-controls" data-mode-a>
+            <div class="k-controls" data-mode-a style="grid-template-columns: repeat(3, minmax(0, 1fr))">
               <label class="k-control"><span class="k-control__label">w₁ <output></output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="1" data-xw="0"></label>
               <label class="k-control"><span class="k-control__label">w₂ <output></output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="1" data-xw="1"></label>
               <label class="k-control"><span class="k-control__label">Bias b <output></output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="-0.5" data-xb></label>
@@ -230,8 +235,8 @@
               <div><dt>Output rule</dt><dd data-k="rule">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Chấm cam = XOR bằng 1, chấm xám = XOR bằng 0; chấm có vòng đỏ là bị phân loại sai. Nền tô theo output của mạng (đậm = gần 1); nét đứt là nơi output bằng 0,5. Mode A: kéo $w_1, w_2, b$ để xoay và dời đường thẳng. <b>Để ý:</b> Mode A không bao giờ đạt 4/4 dù bạn kéo thế nào. Mode B đạt 4/4: vùng "1" là một <em>dải</em> giữa hai đường song song — thứ một đường thẳng không làm được. Mode C lại thành một đường thẳng — mất khả năng, vì thiếu phi tuyến. Ngưỡng 0,5 chỉ là quy ước của hình.</p>
-              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Mode A (một neuron, output 1 khi $w_1x_1+w_2x_2+b&gt;0$): tối đa 3/4 điểm đúng; mặc định $w_1=w_2=1$, $b=-0{,}5$ là phép OR, sai ở (1,1). Mode B: $y=\mathrm{ReLU}(x_1+x_2)-2\,\mathrm{ReLU}(x_1+x_2-1)$ cho 0, 1, 1, 0 — đúng cả 4 (bảng $h_1, h_2, y$ ở trên). Mode C: bỏ ReLU, $y=(x_1+x_2)-2(x_1+x_2-1)=-(x_1+x_2)+2$ cho 2, 1, 1, 0 — sai ở (0,0), còn 3/4.</p></div></details>
+              <p>Chấm cam = XOR bằng 1, chấm xám = XOR bằng 0; chấm có vòng đỏ là bị phân loại sai. Nền tô theo output của mạng (đậm = gần 1); nét đứt là nơi output bằng 0.5. Mode A: kéo $w_1, w_2, b$ để xoay và dời đường thẳng. <b>Để ý:</b> Mode A không bao giờ đạt 4/4 dù bạn kéo thế nào. Mode B đạt 4/4: vùng "1" là một <em>dải</em> giữa hai đường song song — thứ một đường thẳng không làm được. Mode C lại thành một đường thẳng — mất khả năng, vì thiếu phi tuyến. Ngưỡng 0.5 chỉ là quy ước của hình.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Mode A (một neuron, output 1 khi $w_1x_1+w_2x_2+b&gt;0$): tối đa 3/4 điểm đúng; mặc định $w_1=w_2=1$, $b=-0.5$ là phép OR, sai ở (1,1). Mode B: $y=\mathrm{ReLU}(x_1+x_2)-2\,\mathrm{ReLU}(x_1+x_2-1)$ cho 0, 1, 1, 0 — đúng cả 4 (bảng $h_1, h_2, y$ ở trên). Mode C: bỏ ReLU, $y=(x_1+x_2)-2(x_1+x_2-1)=-(x_1+x_2)+2$ cho 2, 1, 1, 0 — sai ở (0,0), còn 3/4.</p></div></details>
             </figcaption>
           </figure>
         </section>
@@ -291,26 +296,26 @@
 
           <h3 id="activations" data-toc="Activations">Các activation hay gặp</h3>
           <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-            <thead><tr><th>Tên</th><th>Công thức</th><th>Miền giá trị</th><th>Dùng ở đâu</th></tr></thead>
+            <thead><tr><th>Name</th><th>Formula</th><th>Range</th><th>Used in</th></tr></thead>
             <tbody>
               <tr><td>Sigmoid</td><td>$\sigma(z)=\frac{1}{1+e^{-z}}$</td><td>(0, 1)</td><td>output nhị phân, cổng (gate)</td></tr>
               <tr><td>tanh</td><td>$\tanh z$</td><td>(−1, 1)</td><td>RNN cũ</td></tr>
               <tr><td>ReLU</td><td>$\max(0,z)$</td><td>[0, ∞)</td><td>CNN (AlexNet), Transformer gốc</td></tr>
-              <tr><td>GELU</td><td>$z\,\Phi(z)$ ($\Phi$: CDF chuẩn)</td><td>≈[−0,17, ∞)</td><td>GPT-1 trở đi, BERT</td></tr>
+              <tr><td>GELU</td><td>$z\,\Phi(z)$ ($\Phi$: CDF chuẩn)</td><td>≈[−0.17, ∞)</td><td>GPT-1 trở đi, BERT</td></tr>
               <tr><td>Softmax (cho cả vector)</td><td>$\mathrm{softmax}(\mathbf z)_i=\frac{e^{z_i}}{\sum_j e^{z_j}}$</td><td>(0, 1), tổng = 1</td><td>layer output nhiều lớp; attention (ch.06)</td></tr>
             </tbody>
           </table></div></div>
-          <p><span class="term" data-term="softmax">Softmax</span> biến một vector điểm bất kỳ thành phân phối xác suất: số lớn → xác suất lớn, tất cả dương và cộng lại bằng 1. Ví dụ $\mathbf z=(2;\ 1;\ 0{,}1)$ → $(0{,}659;\ 0{,}242;\ 0{,}099)$.</p>
+          <p><span class="term" data-term="softmax">Softmax</span> biến một vector điểm bất kỳ thành phân phối xác suất: số lớn → xác suất lớn, tất cả dương và cộng lại bằng 1. Ví dụ $\mathbf z=(2,\ 1,\ 0.1)$ → $(0.659,\ 0.242,\ 0.099)$.</p>
         </section>
 
         <!-- L3 · ĐÀO SÂU -->
         <section class="k-section" id="deep-dive">
           <div class="k-section__head"><span class="k-level k-level--3">Expert</span><h2 data-toc="Deep dive">Đào sâu</h2></div>
-          <p>Cho người muốn đếm tham số, đọc code hay biết giới hạn lý thuyết. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.</p>
+          <p>Cho người muốn đếm parameter, đọc code hay biết giới hạn lý thuyết. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.</p>
 
           <details class="k-details k-details--deep"><summary>Đếm parameter</summary><div class="k-details__body">
             <p>Layer fully-connected (dense) từ $n$ input sang $m$ output có $mn + m$ <span class="term" data-term="parameter">Parameter</span> ($mn$ weight, $m$ bias). MLP 784→128→10 (ảnh MNIST 28×28):</p>
-            <p>$$784\cdot128+128 + 128\cdot10+10 = 101{.}770$$</p>
+            <p>$$784\cdot128+128 + 128\cdot10+10 = 101{,}770$$</p>
           </div></details>
 
           <details class="k-details k-details--deep"><summary>Universal approximation</summary><div class="k-details__body">
@@ -336,7 +341,7 @@ def mlp_forward(x, params):
             <ul>
               <li>Xavier/Glorot: $\mathrm{Var}(w)=2/(n_{in}+n_{out})$ (cho tanh).</li>
               <li>He: $\mathrm{Var}(w)=2/n_{in}$ (cho ReLU).</li>
-              <li>GPT-1 dùng $\mathcal N(0;\ 0{,}02)$.</li>
+              <li>GPT-1 dùng phân phối chuẩn $\mathcal N(0,\ 0.02^2)$, tức độ lệch chuẩn 0.02.</li>
             </ul>
           </div></details>
 
@@ -355,20 +360,21 @@ def mlp_forward(x, params):
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Neural network bắt chước bộ não"</p><p>Nghe hợp lý vì tên gọi và hình vẽ giống tế bào thần kinh. Thực tế chỉ là cảm hứng ban đầu; neuron nhân tạo là phép nhân–cộng–hàm số, cách học (backprop) không giống cơ chế sinh học đã biết. Nên nghĩ: "một hàm số có nhiều núm vặn".</p></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Mỗi neuron hiểu một khái niệm rõ ràng"</p><p>Trong ví dụ đồ chơi thì có ($h_1$ = "ít nhất một"). Trong mạng thật, một khái niệm thường được biểu diễn rải trên nhiều neuron và một neuron tham gia nhiều khái niệm.</p></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Thêm layer là luôn tốt hơn"</p><p>Không có phi tuyến thì thêm layer vô ích (vẫn tuyến tính). Có phi tuyến thì mạng sâu mạnh hơn nhưng khó train hơn — <a href="03-cnn-resnet.html">chương 03</a> (ResNet) giải thích.</p></div>
-          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Output sigmoid 0,475 nghĩa là xác suất thật 47,5%"</p><p>Chỉ đúng nếu mạng được train với loss phù hợp và được hiệu chỉnh (calibrated); với weight tự đặt như ví dụ thì đó chỉ là một con số trong (0, 1).</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Output sigmoid 0.475 nghĩa là xác suất thật 47.5%"</p><p>Chỉ đúng nếu mạng được train với loss phù hợp và được hiệu chỉnh (calibrated); với weight tự đặt như ví dụ thì đó chỉ là một con số trong (0, 1).</p></div>
           <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Bias là thiên kiến"</p><p>Bias ở đây không phải "thiên kiến" theo nghĩa xã hội — chỉ là số cộng thêm để dời ngưỡng.</p></div>
         </section>
 
         <!-- PAPER -->
         <section class="k-section" id="papers">
           <div class="k-section__head"><h2 data-toc="Background">Bối cảnh lịch sử</h2></div>
-          <p>Chương này là nền tảng chung, không gắn với một bài báo trong danh sách của khoá. Các mốc dưới đây là <b>tóm tắt từ kiến thức chuẩn, chưa đối chiếu nguồn gốc</b>.</p>
+          <p>Chương này là nền tảng chung, không gắn với một bài báo trong danh sách của khoá.</p>
           <ol class="k-flow k-flow--arrows">
             <li><b>1943</b>McCulloch &amp; Pitts: ý tưởng neuron nhân tạo.</li>
             <li><b>1958</b>Rosenblatt: Perceptron.</li>
             <li><b>1969</b>Minsky &amp; Papert, sách <em>Perceptrons</em>: phân tích giới hạn của perceptron một layer (ví dụ không giải được XOR).</li>
             <li class="is-on"><b>1986</b>Cách <b>huấn luyện</b> mạng nhiều layer — bài báo nằm ở <a href="02-learning.html#papers">chương 02</a>.</li>
           </ol>
+          <p class="k-muted"><b>Nguồn:</b> các mốc trên tóm tắt theo mô tả chuẩn trong giáo trình và bài tổng quan lịch sử (ví dụ Schmidhuber 2015, <i lang="en">Deep Learning in Neural Networks: An Overview</i>); khoá không đọc lại bản gốc của từng công trình.</p>
         </section>
 
         <!-- BẢNG DỮ LIỆU -->
@@ -377,12 +383,12 @@ def mlp_forward(x, params):
           <p>Bấm tiêu đề cột để sắp xếp.</p>
           <h3 id="table-activations" data-toc="Activation cheat sheet">So sánh các activation</h3>
           <table class="k-table k-table--sticky-col" data-k-sort>
-            <thead><tr><th>Activation</th><th data-sort="none">Công thức</th><th data-sort="none">Đạo hàm</th><th>Ưu điểm</th><th>Nhược điểm</th></tr></thead>
+            <thead><tr><th>Activation</th><th data-sort="none">Formula</th><th data-sort="none">Derivative</th><th>Pros</th><th>Cons</th></tr></thead>
             <tbody>
-              <tr><td><b>Sigmoid</b></td><td>$1/(1+e^{-z})$</td><td>$\sigma(1-\sigma)$, tối đa 0,25</td><td>output như xác suất</td><td>bão hoà → gradient nhỏ</td></tr>
+              <tr><td><b>Sigmoid</b></td><td>$1/(1+e^{-z})$</td><td>$\sigma(1-\sigma)$, tối đa 0.25</td><td>output như xác suất</td><td>bão hoà → gradient nhỏ</td></tr>
               <tr><td><b>tanh</b></td><td>$\tanh z$</td><td>$1-\tanh^2 z$</td><td>đối xứng quanh 0</td><td>bão hoà</td></tr>
               <tr class="is-hl"><td><b>ReLU</b></td><td>$\max(0,z)$</td><td>1 nếu $z&gt;0$, 0 nếu $z&lt;0$</td><td>rẻ, không bão hoà phía dương</td><td>dead ReLU</td></tr>
-              <tr><td><b>GELU</b></td><td>$z\Phi(z)$</td><td>trơn</td><td>trơn, dùng trong GPT</td><td>đắt hơn ReLU một chút</td></tr>
+              <tr><td><b>GELU</b></td><td>$z\Phi(z)$</td><td>$\Phi(z)+z\,\phi(z)$ ($\phi$: mật độ chuẩn)</td><td>trơn, dùng trong GPT</td><td>đắt hơn ReLU một chút</td></tr>
             </tbody>
           </table>
         </section>
@@ -391,23 +397,23 @@ def mlp_forward(x, params):
         <section class="k-section" id="quiz">
           <div class="k-section__head"><h2 data-toc="Self-check">Tự kiểm tra</h2></div>
           <div class="k-quiz">
-            <p class="k-quiz__q">1. Neuron có $w=(1;\ -2)$, $b=0{,}5$, input $x=(3;\ 1)$. Tính $z$ và $\mathrm{ReLU}(z)$.</p>
+            <p class="k-quiz__q">1. Neuron có $w=(1,\ -2)$, $b=0.5$, input $x=(3,\ 1)$. Tính $z$ và $\mathrm{ReLU}(z)$.</p>
             <ul class="k-quiz__opts">
-              <li><button class="k-quiz__opt" data-correct>$z=1{,}5$; ReLU $=1{,}5$</button></li>
+              <li><button class="k-quiz__opt" data-correct>$z=1.5$; ReLU $=1.5$</button></li>
               <li><button class="k-quiz__opt">$z=1$; ReLU $=1$</button></li>
-              <li><button class="k-quiz__opt">$z=5{,}5$; ReLU $=5{,}5$</button></li>
-              <li><button class="k-quiz__opt">$z=1{,}5$; ReLU $=0$</button></li>
+              <li><button class="k-quiz__opt">$z=5.5$; ReLU $=5.5$</button></li>
+              <li><button class="k-quiz__opt">$z=1.5$; ReLU $=0$</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>Nhân từng cặp, cộng, cộng bias: $1\cdot3+(-2)\cdot1+0{,}5=1{,}5$; ReLU giữ nguyên số dương. $z=1$ là quên bias; $5{,}5$ là bỏ dấu trừ của $w_2$; ReLU $=0$ là nhầm ReLU với "bật/tắt" — ReLU chỉ cắt số âm.</p></div>
+            <div class="k-quiz__explain"><p>Nhân từng cặp, cộng, cộng bias: $1\cdot3+(-2)\cdot1+0.5=1.5$; ReLU giữ nguyên số dương. $z=1$ là quên bias; $5.5$ là bỏ dấu trừ của $w_2$; ReLU $=0$ là nhầm ReLU với "bật/tắt" — ReLU chỉ cắt số âm.</p></div>
           </div>
           <div class="k-quiz">
-            <p class="k-quiz__q">2. Tăng bias của neuron "đi chơi" từ −0,2 lên +0,5 (giữ weight, tình huống (1,1,1)). Kết luận đổi thế nào?</p>
+            <p class="k-quiz__q">2. Tăng bias của neuron "đi chơi" từ −0.2 lên +0.5 (giữ weight, tình huống (1,1,1)). Kết luận đổi thế nào?</p>
             <ul class="k-quiz__opts">
               <li><button class="k-quiz__opt">Không đổi — bias không phụ thuộc input nên không ảnh hưởng quyết định</button></li>
-              <li><button class="k-quiz__opt" data-correct>$z=0{,}6$, $\sigma\approx0{,}646$ → chuyển sang "đi"</button></li>
-              <li><button class="k-quiz__opt">$z=0{,}6$, $\sigma\approx0{,}354$ → vẫn "không đi"</button></li>
+              <li><button class="k-quiz__opt" data-correct>$z=0.6$, $\sigma\approx0.646$ → chuyển sang "đi"</button></li>
+              <li><button class="k-quiz__opt">$z=0.6$, $\sigma\approx0.354$ → vẫn "không đi"</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>$0{,}6+0{,}4-0{,}9+0{,}5=0{,}6$ và $\sigma(0{,}6)\approx0{,}646&gt;0{,}5$. Bias dương làm neuron "dễ tính" hơn — dời ngưỡng. Bias cộng vào mọi tình huống nên chắc chắn ảnh hưởng; $0{,}354$ là $1-\sigma(0{,}6)$, tức nhầm dấu trong $e^{-z}$.</p></div>
+            <div class="k-quiz__explain"><p>$0.6+0.4-0.9+0.5=0.6$ và $\sigma(0.6)\approx0.646&gt;0.5$. Bias dương làm neuron "dễ tính" hơn — dời ngưỡng. Bias cộng vào mọi tình huống nên chắc chắn ảnh hưởng; $0.354$ là $1-\sigma(0.6)$, tức nhầm dấu trong $e^{-z}$.</p></div>
           </div>
           <div class="k-quiz">
             <p class="k-quiz__q">3. Một bạn nói: "Mạng 10 layer không có activation mạnh hơn mạng 1 layer." Đúng hay sai?</p>
@@ -428,13 +434,13 @@ def mlp_forward(x, params):
             <div class="k-quiz__explain"><p>Ở (1,1): $h_1=2$, $h_2=1$, nên $y=2-1=1$ — sai. Hệ số −2 là để "trừ bù" đúng lượng thừa khi cả hai input bật: $2-2\cdot1=0$. Ra 2 là quên trừ $h_2$.</p></div>
           </div>
           <div class="k-quiz">
-            <p class="k-quiz__q">5. Softmax của $(1;\ 1;\ 1)$ là gì?</p>
+            <p class="k-quiz__q">5. Softmax của $(1,\ 1,\ 1)$ là gì?</p>
             <ul class="k-quiz__opts">
-              <li><button class="k-quiz__opt">$(1;\ 1;\ 1)$</button></li>
-              <li><button class="k-quiz__opt" data-correct>$(1/3;\ 1/3;\ 1/3)$</button></li>
-              <li><button class="k-quiz__opt">$(e;\ e;\ e)$</button></li>
+              <li><button class="k-quiz__opt">$(1,\ 1,\ 1)$</button></li>
+              <li><button class="k-quiz__opt" data-correct>$(1/3,\ 1/3,\ 1/3)$</button></li>
+              <li><button class="k-quiz__opt">$(e,\ e,\ e)$</button></li>
             </ul>
-            <div class="k-quiz__explain"><p>Các điểm bằng nhau → xác suất bằng nhau; softmax chỉ quan tâm <em>chênh lệch</em> giữa các điểm. $(1;1;1)$ không cộng lại bằng 1; $(e;e;e)$ là quên chia cho tổng.</p></div>
+            <div class="k-quiz__explain"><p>Các điểm bằng nhau → xác suất bằng nhau; softmax chỉ quan tâm <em>chênh lệch</em> giữa các điểm. $(1, 1, 1)$ không cộng lại bằng 1; $(e, e, e)$ là quên chia cho tổng.</p></div>
           </div>
         </section>
 

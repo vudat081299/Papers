@@ -1,6 +1,6 @@
 /* ch03-residual-gradient.js — "Vì sao lối tắt giúp gradient đi qua mạng sâu" (chương 03, mục #resnet). MÔ HÌNH ĐỒ CHƠI vô hướng.
    Plain: x_{l+1} = f(x_l), đạo hàm g → gradient tại layer l (đếm từ trái, 1..L) = g^(L−l+1). Residual: đạo hàm 1+g → (1+g)^(L−l+1).
-   Kiểm (content/verify/resnet.md): L=20, g=0.5 → plain 0.5^20 = 9.54e−7, residual 1.5^20 = 3325. Dùng Kit.viz: svg, linear, bind. */
+   Kiểm: mặc định L=20, g=0.05 → plain 9.54e−27, residual 1.05^20 = 2.653, 1+Lg = 2 (25% off); g=0.5 → plain 9.54e−7, residual 3325. Dùng Kit.viz: svg, linear, bind. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-residual-gradient');
@@ -8,7 +8,7 @@
   var V = Kit.viz;
   var q = function (s) { return fig.querySelector(s); };
   var stage = q('[data-stage]');
-  var st = { L: 20, g: 0.5 };
+  var st = { L: 20, g: 0.05 };
   /* Bề rộng viewBox theo bề rộng thật của sân khấu (chữ không bị thu nhỏ trên điện thoại); vẽ lại khi đổi cỡ. */
   var W = 680, H = 340, LX = 76, RX = 12, LOG = 8, BAR = 44, svg = null;
   var ROWS = [{ name: 'Plain', y: 80, res: false }, { name: 'Residual', y: 226, res: true }];
@@ -17,7 +17,7 @@
     var a = Math.abs(x);
     if (a === 0) return '0';
     if (a >= 1e4 || a < 1e-3) return x.toExponential(2).replace('+', '').replace('-', '−');
-    return String(+x.toPrecision(4));
+    return String(+x.toPrecision(4)).replace('-', '−');
   }
   function draw() {
     W = Math.round(Math.max(320, Math.min(680, stage.clientWidth - 24 || 680)));
@@ -58,11 +58,13 @@
     });
     q('[data-k=plain]').textContent = fmtG(Math.pow(g, L));
     q('[data-k=res]').textContent = fmtG(Math.pow(1 + g, L));
-    q('[data-k=lin]').textContent = fmtG(1 + L * g) + (Math.abs(L * g) < 0.3 ? ' ≈ (1+g)ᴸ' : ' (far from (1+g)ᴸ: L·g large)');
+    /* So 1 + L·g với (1+g)ᴸ bằng độ lệch tương đối, không phán "lớn / nhỏ". */
+    var r = Math.pow(1 + g, L), lin = 1 + L * g, gap = r > 0 ? Math.abs(lin - r) / r : Infinity;
+    q('[data-k=lin]').textContent = fmtG(lin) + (gap < 0.01 ? ' ≈ (1+g)ᴸ' : gap < 10 ? ' · ' + Math.round(gap * 100) + '% off (1+g)ᴸ' : ' · far from (1+g)ᴸ');
   }
   var bL = V.bind(q('[data-in=L]'), function (v) { st.L = v; draw(); }, { fmt: function (v) { return String(v); } });
   var bg = V.bind(q('[data-in=g]'), function (v) { st.g = v; draw(); }, { fmt: function (v) { return v.toFixed(2); } });
-  q('[data-act=reset]').addEventListener('click', function () { bL.set(20); bg.set(0.5); });
+  q('[data-act=reset]').addEventListener('click', function () { bL.set(20); bg.set(0.05); });
   V.onTheme(draw);
   V.onResize(stage, function () { draw(); });
   draw();

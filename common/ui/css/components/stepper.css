@@ -5,6 +5,7 @@
 .k-stepper__dots { display: flex; flex: 1; gap: 4px; min-width: 0; }
 .k-stepper__dot { position: relative; flex: 1; max-width: 64px; height: 4px; padding: 0; border: 0; border-radius: var(--r-pill); background: var(--line); transition: background var(--dur) var(--ease); }
 .k-stepper__dot::before { content: ""; position: absolute; inset: -10px 0; }
+@media (pointer: coarse) { .k-stepper__dot::before { inset: -20px 0; } }
 .k-stepper__dot.is-done { background: color-mix(in srgb, var(--accent-strong) 50%, var(--line)); }
 .k-stepper__dot.is-on { background: var(--accent-strong); }
 .k-stepper__steps { margin: 0 !important; padding: 0 !important; list-style: none; }

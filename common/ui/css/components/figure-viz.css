@@ -1,6 +1,6 @@
 /* KHUNG VISUALIZATION — figure.k-viz: đầu (tiêu đề + nút), sân khấu (svg/canvas), điều khiển, số đọc, chú thích.
    Chữ và vạch trong SVG do Kit.viz vẽ dùng class k-t-* / k-axis / k-grid, không ghi mã màu. */
-.k-viz { margin: var(--s6) 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.k-viz { margin: var(--s6) 0; overflow: hidden; overflow: clip; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
 .k-viz__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
 .k-viz__title { flex: 1 1 220px; margin: 0 !important; color: var(--ink); font: 650 var(--fs-md)/1.35 var(--display) !important; letter-spacing: 0 !important; }
 .k-viz__title .k-label { display: block; margin-bottom: 2px; }
@@ -30,31 +30,35 @@
 .k-swatch--line { height: 0; border-top: 2.5px solid var(--c, var(--c1)); border-radius: 0; background: none; }
 .k-swatch--dot { width: 10px; height: 10px; border-radius: 50%; }
 .k-svg { overflow: visible; font-family: var(--sans); }
-.k-svg text { fill: var(--ink-2); font-size: 12px; }
-.k-svg .k-t-muted { fill: var(--ink-3); font-size: 11px; }
+.k-svg text { fill: var(--ink-2); font-size: calc(12px * var(--k-fk, 1)); }
+.k-svg .k-t-muted { fill: var(--ink-3); font-size: calc(11px * var(--k-fk, 1)); }
 .k-svg .k-t-strong { fill: var(--ink); font-weight: 650; }
-.k-svg .k-t-mono { font-family: var(--mono); font-size: 11px; }
+.k-svg .k-t-mono { font-family: var(--mono); font-size: calc(11px * var(--k-fk, 1)); }
+/* Chữ không phóng theo --k-fk (V.minFont): số trong ô nhỏ, nhãn đã tự canh cỡ. */
+.k-svg .k-t-fixed { font-size: 11px; }
 /* Viền nền quanh chữ đặt đè lên đường / lưới để vẫn đọc được. */
 .k-svg .k-t-halo { paint-order: stroke; stroke: var(--bg); stroke-width: 3.5px; stroke-linejoin: round; }
 .k-svg .k-axis line, .k-svg .k-axis path { fill: none; stroke: var(--c-axis); stroke-width: 1; }
-.k-svg .k-axis text { fill: var(--ink-3); font: 500 11px var(--mono); }
+.k-svg .k-axis text { fill: var(--ink-3); font: 500 calc(11px * var(--k-fk, 1)) var(--mono); }
 .k-svg .k-grid line { stroke: var(--c-grid); stroke-width: 1; }
 .k-svg .k-node { fill: var(--surface); stroke: var(--ink-3); stroke-width: 1.5; }
 .k-svg .k-edge { fill: none; stroke: var(--ink-4); }
 .k-svg .k-cell { stroke: var(--surface); stroke-width: 1; }
 .k-svg .k-cell.is-focus { stroke: var(--ink); stroke-width: 2; }
 .k-svg .k-hot { cursor: pointer; }
-.k-svg .k-cell.is-masked { fill: var(--chip); stroke: var(--line); stroke-dasharray: 3 3; }
+.k-svg .k-cell.is-masked { fill: var(--chip); stroke: var(--ink-4); stroke-dasharray: 3 3; }
 /* Cung attention (viz/arcs.js) */
 .k-svg .k-arc-tok rect { fill: var(--surface); stroke: var(--line); stroke-width: 1; transition: opacity var(--dur) var(--ease); }
 .k-svg .k-arc-tok text { fill: var(--ink); font-family: var(--mono); }
 .k-svg .k-arc-tok.is-from rect { stroke: var(--c2); stroke-width: 2; }
 .k-svg .k-arc-tok.is-from text { font-weight: 700; }
-.k-svg .k-arc-tok.is-masked { opacity: .4; }
+.k-svg .k-arc-tok.is-masked { opacity: var(--dim); }
 .k-svg .k-arc-tok:focus-visible { outline: none; }
 .k-svg .k-arc-tok:focus-visible rect { stroke: var(--ring); stroke-width: 2; }
-.k-svg .k-arc-val { fill: var(--ink); font-size: 12px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.k-svg .k-arc-val { fill: var(--ink); font-size: calc(12px * var(--k-fk, 1)); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
 
+/* Phần không đang nói tới trong một hình: .is-dim (độ mờ theo token --dim, chữ vẫn đọc được ở cả hai theme). */
+.k-viz .is-dim { opacity: var(--dim); }
 .k-viz-tip { position: absolute; z-index: 5; padding: 4px 8px; border-radius: var(--r-xs); background: var(--ink); color: var(--bg); font: 500 12px/1.4 var(--mono); white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 8px)); }
 /* Hàng token / ô chữ (Tokenization, Attention…) */
 .k-tokens { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--s3) 0; }
@@ -67,3 +71,19 @@
 .k-token small { margin-left: 6px; color: var(--ink-3); font-size: 10px; }
 .k-token--unknown { --c: var(--danger); border-style: dashed; }   /* ký hiệu ngoài từ điển: [UNK], OOV */
 .k-token[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+/* MÀN HẸP (viz/mobile.js) — khối điều khiển dính đáy màn khi hình còn trong tầm nhìn; kéo thanh trượt mà vẫn thấy hình.
+   Kit tự thêm .is-docked (một .k-controls, cao ≤ 40% màn). .k-viz__dock: khối dính do tác giả tự bọc. --k-dock-ro: cao của .k-readouts. */
+@media (max-width: 760px) {
+  .k-viz.is-docked > .k-controls, .k-viz.is-docked-ro > .k-readouts, .k-viz__dock {
+    position: sticky; bottom: 0; z-index: 6; background: var(--surface); box-shadow: var(--shadow-dock);
+  }
+  .k-viz.is-docked-ro > .k-controls { bottom: var(--k-dock-ro, 0px); box-shadow: none; }
+  .k-viz.is-docked > .k-controls { padding-bottom: var(--s2); }
+  .k-viz.is-docked-ro > .k-readouts { padding-bottom: calc(var(--s2) + var(--sa-b)); }
+  /* Điều khiển trên sân khấu (tuỳ chọn cho từng hình). */
+  .k-viz--controls-top { display: flex; flex-direction: column; }
+  .k-viz--controls-top > .k-viz__head { order: -3; }
+  .k-viz--controls-top > .k-viz__goal { order: -2; }
+  .k-viz--controls-top > .k-controls { order: -1; border-top: 0; border-bottom: 1px solid var(--line-2); }
+}

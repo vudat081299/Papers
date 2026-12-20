@@ -13,7 +13,7 @@
 .k-btn--primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .k-btn--ghost, .k-icbtn--ghost { border-color: transparent; background: transparent; }
 .k-btn[aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
-.k-btn:disabled, .k-icbtn:disabled { opacity: .45; cursor: default; }
+.k-btn:disabled, .k-icbtn:disabled { opacity: .55; cursor: default; }
 @media (hover: hover) {
   .k-btn:not(:disabled):hover, .k-icbtn:not(:disabled):hover { background: var(--surface-2); color: var(--ink); }
   .k-btn--ghost:not(:disabled):hover, .k-icbtn--ghost:not(:disabled):hover { background: var(--chip); }
@@ -32,7 +32,7 @@
 }
 .k-input::placeholder { color: var(--ink-3); opacity: 1; }
 .k-input:focus { border-color: var(--ring); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
-.k-select { height: var(--h-sm); padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-sm); }
+.k-select { max-width: 100%; height: var(--h-sm); padding: 0 var(--s3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-sm); }
 .k-range { width: 100%; height: var(--h-sm); margin: 0; background: transparent; -webkit-appearance: none; appearance: none; }
 .k-range::-webkit-slider-runnable-track { height: 4px; border-radius: var(--r-pill); background: linear-gradient(var(--accent-strong), var(--accent-strong)) 0 / var(--k-fill, 50%) 100% no-repeat, var(--line); }
 .k-range::-moz-range-track { height: 4px; border-radius: var(--r-pill); background: var(--line); }
@@ -42,7 +42,8 @@
 .k-range:focus-visible { outline-offset: 4px; }
 @media (pointer: coarse) {
   .k-range { height: var(--h-touch); }
-  .k-input { height: var(--h-touch); font-size: 16px; }
+  .k-input, .k-sheet__tools .k-input { height: var(--h-touch); font-size: 16px; }
+  .k-select { height: var(--h-touch); font-size: 16px; }
 }
 .k-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: end; gap: var(--s2) var(--s5); padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
 .k-control { display: grid; gap: 2px; min-width: 0; margin: 0; }

@@ -33,5 +33,5 @@
 .k-arch__add::before { content: "+"; }
 .k-arch .is-on { border-color: var(--accent-strong); background: var(--accent-soft); }
 .k-arch .k-arch__box.is-on { box-shadow: 0 0 0 1px var(--accent-strong); }
-.k-arch .is-dim { opacity: .42; }
+.k-arch .is-dim { opacity: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .k-arch__box, .k-arch__group { transition: none; } }

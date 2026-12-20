@@ -1,5 +1,5 @@
 /* viz/slider-bind.js — nối điều khiển với hàm vẽ.
-   V.bind(input, fn, {output, fmt}) → gọi fn(giá trị số) ngay và mỗi lần kéo; tô phần đã kéo của .k-range; ghi <output>.
+   V.bind(input, fn, {output, fmt}) → gọi fn(giá trị số) ngay và mỗi lần kéo; tô phần đã kéo của .k-range; ghi <output>; aria-valuetext = chữ đã định dạng.
      Trả {get(), set(v)}. output: phần tử hoặc selector; mặc định <output> trong cùng .k-control.
    V.control(parent, {label, min, max, step, value, fmt, onInput}) → dựng sẵn một .k-control (nhãn + output + thanh trượt). */
 (function (Kit) {
@@ -17,6 +17,7 @@
         input.style.setProperty('--k-fill', p + '%');
       }
       if (out) out.textContent = fmt(v);
+      if (input.type === 'range') input.setAttribute('aria-valuetext', fmt(v));
       fn(v);
     }
     input.addEventListener('input', run);

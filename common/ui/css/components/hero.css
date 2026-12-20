@@ -1,8 +1,8 @@
-/* HERO — nhãn nhỏ (eyebrow), tên khái niệm tiếng Anh (h1), tên tiếng Việt, đoạn dẫn, hàng meta (sao, phút đọc…) */
+/* HERO — nhãn nhỏ (eyebrow), tên khái niệm tiếng Anh (h1; .k-hero__title khi trang đã có h1, ví dụ mẫu trong kit.html), tên tiếng Việt, đoạn dẫn, hàng meta (sao, phút đọc…) */
 .k-hero { padding: clamp(28px, 6vw, 72px) 0 var(--s5); }
 .k-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0 0 var(--s3); color: var(--ink-3); font: 500 var(--fs-xs)/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .k-eyebrow a { color: inherit; }
-.k-hero h1 { margin: 0; color: var(--ink); font: 750 var(--fs-h1)/1.04 var(--display); letter-spacing: -.035em; }
+.k-hero h1, .k-hero__title { margin: 0; color: var(--ink); font: 750 var(--fs-h1)/1.04 var(--display); letter-spacing: -.035em; }
 .k-hero__vi { margin: var(--s2) 0 0; color: var(--ink-3); font-size: var(--fs-lg); }
 .k-hero__lead { max-width: 62ch; margin: var(--s4) 0 0; color: var(--ink-2); font-size: var(--fs-lg); line-height: 1.6; }
 .k-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s4); color: var(--ink-3); font-size: var(--fs-sm); }

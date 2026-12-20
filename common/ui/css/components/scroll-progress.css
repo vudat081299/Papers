@@ -1,9 +1,13 @@
-/* CHỈ BÁO CUỘN — vạch 2px ở đáy thanh trên; trên máy < 1100px thêm nút tròn nhỏ (vòng tiến độ) mở mục lục. */
+/* CHỈ BÁO CUỘN — một widget gọn tuỳ khổ màn:
+   ≥ 1100px: vạch 2px ở đáy thanh trên (mục lục bên đã cho biết đang ở đâu).
+   < 1100px: vòng % nhỏ nằm TRONG thanh trên, cạnh nút Menu (.k-fab, kit tự thêm khi trang có mục lục); bấm mở "On this page".
+   Nằm trong thanh trên nên không che nội dung, và popup (<dialog>, lớp trên cùng) luôn phủ lên nó.
+   Trang không có .k-nav: vòng nổi góc phải dưới như cũ. */
 .k-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: var(--progress-h); pointer-events: none; }
 .k-progress__bar { display: block; width: 100%; height: 100%; background: var(--accent); transform: scaleX(var(--k-progress, 0)); transform-origin: 0 50%; }
 .k-fab {
   position: fixed; right: max(var(--s4), var(--sa-r)); bottom: calc(var(--s4) + var(--sa-b)); z-index: 35;
-  display: none; place-items: center; width: 44px; height: 44px; padding: 0;
+  display: none; place-items: center; width: var(--h-touch); height: var(--h-touch); padding: 0;
   border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop);
   opacity: 0; transform: translateY(8px); pointer-events: none;
   transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
@@ -13,4 +17,15 @@
 .k-fab__track { fill: none; stroke: var(--line); stroke-width: 3; }
 .k-fab__val { fill: none; stroke: var(--accent-strong); stroke-width: 3; stroke-linecap: round; }
 .k-fab__txt { position: relative; font: 600 10px/1 var(--mono); }
-@media (max-width: 1099px) { .k-fab { display: grid; } }
+/* Trong thanh trên: không nổi, không bóng; vòng 30px trong vùng bấm 44px. */
+.k-nav .k-fab {
+  position: relative; right: auto; bottom: auto; z-index: auto;
+  border: 0; background: transparent; box-shadow: none; opacity: 1; transform: none; pointer-events: auto;
+}
+.k-nav .k-fab svg { inset: 7px; width: 30px; height: 30px; }
+.k-nav .k-fab__txt { font-size: 9px; letter-spacing: -.02em; }
+@media (hover: hover) { .k-nav .k-fab:hover { background: var(--chip); } }
+@media (max-width: 1099px) {
+  .k-fab { display: grid; }
+  .k-nav:has(.k-fab) .k-progress { display: none; }
+}

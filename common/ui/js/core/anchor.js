@@ -1,0 +1,49 @@
+/* core/anchor.js — mở trang bằng link có #neo: giữ tiêu đề đích ngay dưới thanh trên kể cả khi trang còn cao thêm sau khi tải
+   (KaTeX, hình viz, font, khối gập mở ra). Trình duyệt chỉ cuộn một lần lúc đầu, nên nội dung phía trên lớn thêm làm người đọc
+   rơi xuống quá đích. Ở đây: canh lại đích mỗi khi bố cục đổi, trong tối đa 4 giây, và dừng ngay khi người đọc tự cuộn / bấm.
+   Không chạy khi tải lại / quay lại (trình duyệt tự khôi phục vị trí cũ). Độ lệch = scroll-padding-top của <html> + scroll-margin-top của đích. */
+(function (Kit) {
+  'use strict';
+  var stopAt = 0, target = null, ro = null;
+  function find() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    return id ? document.getElementById(id) || document.getElementsByName(id)[0] || null : null;
+  }
+  function offset(el) {
+    var cs = getComputedStyle(document.documentElement);
+    return (parseFloat(cs.scrollPaddingTop) || 0) + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+  }
+  function settle() {
+    if (!target || Date.now() > stopAt) return stop();
+    if (!target.isConnected || target.getClientRects().length === 0) return;
+    var d = target.getBoundingClientRect().top - offset(target);
+    var max = document.documentElement.scrollHeight - innerHeight;
+    if (Math.abs(d) > 2 && !(d > 0 && scrollY >= max - 1)) window.scrollTo({ top: scrollY + d, behavior: 'instant' });
+  }
+  var raf = 0;
+  function later() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; settle(); }); }
+  function stop() {
+    target = null;
+    if (ro) { ro.disconnect(); ro = null; }
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) { removeEventListener(t, stop, true); });
+  }
+  function start(ms) {
+    stop();
+    target = find();
+    if (!target) return;
+    stopAt = Date.now() + ms;
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) { addEventListener(t, stop, { capture: true, passive: true }); });
+    ro = new ResizeObserver(later);
+    ro.observe(document.body);
+    later();
+    setTimeout(settle, ms - 50);
+  }
+  Kit.anchor = { settle: settle, start: start };
+  var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (location.hash && !(nav && (nav.type === 'reload' || nav.type === 'back_forward'))) {
+    var go = function () { start(4000); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+    addEventListener('load', later);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  }
+})(window.Kit);

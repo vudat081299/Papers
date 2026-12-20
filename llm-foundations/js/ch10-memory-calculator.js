@@ -1,6 +1,6 @@
 /* ch10-memory-calculator.js — "Máy tính bộ nhớ" (chương 10, mục #memory-calculator).
    Weight = parameter × byte (FP32 4, FP16/BF16 2, INT8 1, INT4 0.5). KV = 2 × n_layer × n_kv_head × d_head × n_token × n_batch × b.
-   GB = 1e9 byte. Kiểm: 70B → 280 / 140 / 70 / 35 GB; 80L × 8 × 128, FP16, 4096 token → 327.680 B/token, 1,34 GB. Bảng: .k-table (kit). */
+   GB = 1e9 byte. Kiểm: 70B → 280 / 140 / 70 / 35 GB; 80L × 8 × 128, FP16, 4096 token → 327,680 B/token, 1.34 GB. Bảng: .k-table (kit). */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-memory-calculator');
@@ -40,7 +40,9 @@
     ])));
     var vals = FMT.map(function (f) { return (P * f[1] + kv) / 1e9; });
     if (!bars) {
-      bars = V.bars(barBox, vals, { labels: FMT.map(function (f) { return f[0] + ' + KV'; }), w: 560, labelW: 132, fmt: function (x) { return V.fmt(x, x >= 100 ? 0 : x >= 10 ? 1 : 2) + ' GB'; }, label: 'Total memory per weight format, GB' });
+      /* viewBox theo bề rộng thật (tối thiểu 300) để chữ không teo trên điện thoại; vẽ lại khi đổi cỡ (V.onResize dưới). */
+      var bw = Math.max(300, Math.min(560, Math.round(barBox.clientWidth || 560)));
+      bars = V.bars(barBox, vals, { labels: FMT.map(function (f) { return f[0] + ' + KV'; }), w: bw, labelW: bw < 420 ? 118 : 132, fmt: function (x) { return V.fmt(x, x >= 100 ? 0 : x >= 10 ? 1 : 2) + ' GB'; }, label: 'Total memory per weight format, GB' });
     } else bars.update(vals);
     out('per').textContent = per.toLocaleString('en-US') + ' B';
     out('kv').textContent = gb(kv);
@@ -56,5 +58,6 @@
   ['params', 'tokens', 'batch'].forEach(function (k) { IN[k].addEventListener('input', paint); });
   IN.kvb.addEventListener('change', paint);
   q('[data-act=reset]').addEventListener('click', function () { Object.keys(DEF).forEach(function (k) { IN[k].value = DEF[k]; }); paint(); });
+  V.onResize(barBox, function () { V.clear(barBox); bars = null; paint(); }, { min: 8 });
   paint();
 });

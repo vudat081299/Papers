@@ -35,10 +35,10 @@
   function drawData() {
     var c = V.colors();
     V.clear(boxD);
-    var svg = V.svg(boxD, { w: 360, h: 270, label: 'Four data points, the current fitted line and the error of each point' });
+    var svg = V.svg(boxD, { w: 360, h: 270, minFont: true, label: 'Four data points, the current fitted line and the error of each point' });
     var fr = V.frame(svg, { m: { l: 40, b: 36, t: 10, r: 10 } });
     var x = V.linear([0, 5], [fr.x0, fr.x1]), y = V.linear([-1, 10], [fr.y0, fr.y1]);
-    V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'Giờ học x', yLabel: 'Điểm y', xTicks: [0, 1, 2, 3, 4, 5], yTicks: [0, 2, 4, 6, 8, 10] });
+    V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'Hours x', yLabel: 'Score y', xTicks: [0, 1, 2, 3, 4, 5], yTicks: [0, 2, 4, 6, 8, 10] });
     var g = V.clip(svg, fr);
     if (st.best) V.line(g, [[0, BEST[1]], [5, BEST[0] * 5 + BEST[1]]], { x: x, y: y, color: c.ink3, width: 1.5, dash: '6 4' });
     X.forEach(function (xi, i) {
@@ -53,7 +53,7 @@
   function drawLoss() {
     var c = V.colors();
     V.clear(boxL);
-    var svg = V.svg(boxL, { w: 360, h: 270, label: 'Loss after each gradient descent step, logarithmic vertical axis' });
+    var svg = V.svg(boxL, { w: 360, h: 270, minFont: true, label: 'Loss after each gradient descent step, logarithmic vertical axis' });
     var fr = V.frame(svg, { m: { l: 48, b: 36, t: 10, r: 14 } });
     var nmax = Math.max(10, st.n);
     var x = V.linear([0, nmax], [fr.x0, fr.x1]), y = V.linear([-2, 2], [fr.y0, fr.y1]);

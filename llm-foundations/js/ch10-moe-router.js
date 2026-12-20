@@ -85,7 +85,7 @@
       var g = V.el('g', { class: 'k-hot', tabindex: 0, role: 'button', 'aria-label': 'Token ' + TOK[i] }, svg);
       var anyDrop = t.kept.indexOf(false) >= 0;
       tokRects.push({ el: V.el('rect', { x: TX, y: ty(i), width: TW, height: 26, rx: 6 }, g), drop: anyDrop });
-      V.text(g, TX + TW / 2, ty(i) + 17, TOK[i], { 'text-anchor': 'middle', class: 'k-t-mono', style: { fontSize: '13px', fill: c.ink } });
+      V.text(g, TX + TW / 2, ty(i) + 17, TOK[i], { 'text-anchor': 'middle', class: 'k-t-mono', style: { fill: c.ink } });
       g.addEventListener('mouseenter', function () { st.sel = i; paintSel(); });
       g.addEventListener('mouseleave', function () { st.sel = st.pinned; paintSel(); });
       g.addEventListener('click', function () { st.pinned = i; st.sel = i; paintSel(); });
@@ -129,13 +129,17 @@
   function f3(a) { return '(' + a.map(function (x) { return x.toFixed(3); }).join(', ') + ')'; }
   function readouts() {
     var t = calc.toks[st.sel];
-    out('tok').textContent = TOK[st.sel] + ' · logits ' + '(' + LOG[st.sel].join(', ') + ')';
+    /* Hiện logit đã cộng bias (λ và áp lực cân bằng) — đúng thứ softmax nhận, để người đọc tính lại được. */
+    var raw = LOG[st.sel], eff = raw.map(function (v, i) { return v + calc.bias[i]; });
+    var biased = calc.bias.some(function (b) { return Math.abs(b) > 1e-9; });
+    out('tok').textContent = TOK[st.sel] + ' · logits (' + raw.join(', ') + ')' +
+      (biased ? ' + bias → (' + eff.map(function (v) { return +v.toFixed(3); }).join(', ') + ')' : '');
     out('p').textContent = f3(t.p);
     out('gate').textContent = t.top.map(function (e, j) { return 'E' + (e + 1) + ' ' + t.gate[j].toFixed(3) + (t.kept[j] ? '' : ' (dropped)'); }).join(' · ');
     out('load').textContent = calc.load.join(', ');
     out('capv').textContent = calc.cap + ' = ceil(8·' + st.k + '/4 × ' + st.cf.toFixed(2) + ')';
     out('drop').textContent = String(calc.dropped);
-    out('aux').textContent = calc.aux.toFixed(3) + ' (1.000 = even)';
+    out('aux').textContent = calc.aux.toFixed(3) + ' (≈1 when even)';
   }
 
   var kSel = q('[data-in=k]'), balBtn = q('[data-act=balance]');

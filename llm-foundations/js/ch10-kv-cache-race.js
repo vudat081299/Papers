@@ -1,8 +1,8 @@
 /* ch10-kv-cache-race.js — "Sinh token: không cache vs có cache" (chương 10, mục #kv-cache).
    Bước t (1..T) sinh token thứ t; chuỗi vào có P + t − 1 token.
    Không cache: tính k,v cho cả P + t − 1 token; cộng dồn = t·P + t(t−1)/2.  Có cache: bước 1 (prefill) P, sau đó 1; cộng dồn = P + t − 1.
-   Bộ nhớ cache sau bước t = (P + t) × byte/token; byte/token = 2 × n_layer × n_kv_head × d_head × 2 byte.
-   Kiểm (content/chapters/10-inference-efficiency.md): P=T=10 → 145 vs 19; GPT-3 4.718.592 byte/token. Dùng Kit.viz: svg, axes, line, loop. */
+   Bộ nhớ cache sau bước t = (P + t − 1) × byte/token (= số k,v đã tính; token vừa sinh chưa có k,v), 0 ở t = 0; byte/token = 2 × n_layer × n_kv_head × d_head × 2 byte.
+   Kiểm: P=T=10 → 145 vs 19; GPT-3 4,718,592 byte/token; P=4, T=20 → 23 token × 4.718592 MB = 108.5 MB. Dùng Kit.viz: svg, axes, line, loop. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-kv-cache-race');
@@ -19,7 +19,8 @@
   function withCache(t, P) { return t < 1 ? 0 : P + t - 1; }
   function bytes(n) {
     if (n >= 1e9) return V.fmt(n / 1e9, 2) + ' GB';
-    if (n >= 1e6) return V.fmt(n / 1e6, n >= 1e8 ? 0 : 1) + ' MB';
+    if (n >= 1e6) return V.fmt(n / 1e6, 1) + ' MB';
+    if (n <= 0) return '0 B';
     return V.fmt(n / 1e3, 0) + ' kB';
   }
   function num(n) { return n.toLocaleString('en-US'); }
@@ -98,13 +99,13 @@
     drawLane(A, 'nc'); drawLane(B, 'c');
     var stepNC = t >= 1 ? P + t - 1 : 0, stepC = t < 1 ? 0 : t === 1 ? P : 1;
     A.meta.textContent = 'this step: ' + stepNC + ' · total: ' + num(noCache(t, P));
-    B.meta.textContent = 'this step: ' + stepC + (t === 1 ? ' (prefill)' : '') + ' · total: ' + num(withCache(t, P)) + ' · cache: ' + bytes((t >= 1 ? P + t : P) * st.bpt);
+    B.meta.textContent = 'this step: ' + stepC + (t === 1 ? ' (prefill)' : '') + ' · total: ' + num(withCache(t, P)) + ' · cache: ' + bytes(withCache(t, P) * st.bpt);
     out('step').textContent = t + ' / ' + st.T + (t === 1 ? ' · prefill' : t > 1 ? ' · decode' : '');
     out('nc').textContent = num(noCache(t, P));
     out('c').textContent = num(withCache(t, P));
     out('now').textContent = stepNC + ' vs ' + stepC;
     out('read').textContent = (t >= 1 ? P + t - 1 : 0) + ' cached k,v';
-    out('mem').textContent = bytes((t >= 1 ? P + t : P) * st.bpt) + ' (' + num(st.bpt) + ' B/token)';
+    out('mem').textContent = bytes(withCache(t, P) * st.bpt) + ' = ' + num(withCache(t, P)) + ' × ' + num(st.bpt) + ' B';
     drawChart();
   }
 

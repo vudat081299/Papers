@@ -1,0 +1,5 @@
+/* GỢI Ý CUỘN NGANG — scroll-hint.js gắn .k-scrollx + data-k-at lên khối rộng hơn khung (bảng, công thức, bảng trong viz).
+   Mép còn nội dung mờ dần 28px (mask chỉ làm mờ, không đổi màu), nên người đọc thấy bảng / công thức chưa hết. */
+.k-scrollx { --k-fade-l: 28px; --k-fade-r: 28px; -webkit-mask-image: linear-gradient(to right, transparent 0, black var(--k-fade-l), black calc(100% - var(--k-fade-r)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, black var(--k-fade-l), black calc(100% - var(--k-fade-r)), transparent 100%); }
+.k-scrollx[data-k-at=start] { --k-fade-l: 0px; }
+.k-scrollx[data-k-at=end] { --k-fade-r: 0px; }

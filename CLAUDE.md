@@ -45,6 +45,9 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 - Tên khái niệm giữ nguyên tiếng Anh (Embedding, Self-Attention, Learning Rate…), bọc `<span class="term" data-term="…">` để có
   tooltip giải thích tiếng Việt. Lần đầu khái niệm xuất hiện trong một mục thì bọc; không cần bọc mọi lần.
 - Chữ tiếng Anh trong thân trang tiếng Việt mang `lang="en"` khi là cụm dài (tên bài báo, tiêu đề tiếng Anh).
+- Khái niệm đã có trong glossary thì viết đúng tên tiếng Anh ở mọi chỗ: neuron, vector, token, weight, parameter, layer… (không "nơ-ron", "véc-tơ").
+- Số: dấu chấm thập phân, dấu phẩy ngăn hàng nghìn (0.823, 617,558,016) — trong chữ, bảng, quiz, hình, glossary.
+- Không để lọt ghi chú quy trình ("chưa kiểm PDF"…). Nguồn ngoài bài báo chính: ghi chú "Nguồn" cho người đọc.
 
 ## Nội dung: đơn giản trước, chi tiết sau
 
@@ -68,7 +71,9 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 - Không build, không framework. JS thường (không ES module) để chạy được cả ở `file://`.
 - Truy cập: tương phản đủ, có vòng focus, vùng chạm ≥ 44px trên màn cảm ứng, SVG có `role="img"` và `aria-label`,
   có `prefers-reduced-motion`.
-- Không tràn ngang ở 320 / 390 / 1280px, sáng và tối.
+- Không tràn ngang ở 320 / 390 / 1280px, sáng và tối. Bảng, công thức rộng thì cuộn ngang trong khung (kit tự thêm gợi ý mờ mép).
+- Hình tương tác trên điện thoại: chữ SVG ≥ 11px thật (`V.minFont` / `data-k-minfont`, hoặc vẽ lại ở bề rộng thật); điều khiển phải thấy được
+  khi kéo (kit tự dính `.k-controls` đáy màn; khối cao thì `div.k-viz__dock`). Chi tiết: `common/ui/README.md`, mục Visualization.
 
 ## Glossary
 

@@ -20,7 +20,11 @@
   var arcBox = Kit.h('div', { class: 'k-viz__panel' });
   var hmBox = Kit.h('div', { class: 'k-viz__panel' });
   stage.appendChild(arcBox); stage.appendChild(hmBox);
-  var arcs = V.arcs(arcBox, TOK, { gap: 76, h: 170, maxW: 640, label: 'Attention arcs of the selected row over the sentence' });
+  /* Điện thoại: arcs.js vẽ viewBox rộng n·gap rồi co lại, chữ token có font-size inline (không theo --k-fk) → bé ~8px.
+     Chọn gap theo bề rộng lúc dựng để 1 đơn vị ≈ 1px (tạm, chờ arcs.js hỗ trợ minFont). */
+  var narrow = (stage.clientWidth || 640) < 520;
+  var arcs = V.arcs(arcBox, TOK, narrow ? { gap: 42, fontSize: 12, h: 150, maxW: 336, label: 'Attention arcs of the selected row over the sentence' }
+    : { gap: 76, h: 170, maxW: 640, label: 'Attention arcs of the selected row over the sentence' });
   var row = 6, pinned = 6, showNums = false, hm = null;
 
   function build() {
@@ -34,7 +38,7 @@
     row = i;
     if (!temp) pinned = i;
     hm.focus(i);
-    arcs.update(i, A[i], { values: showNums, min: 0.03 });
+    arcs.update(i, A[i], { values: showNums && !narrow, min: 0.03 });   /* hẹp: nhãn số trên cung chồng nhau → số chỉ hiện trong heatmap */
     var top3 = A[i].map(function (w, j) { return [w, j]; }).filter(function (p) { return p[0] != null; })
       .sort(function (a, b) { return b[0] - a[0]; }).slice(0, 3);
     q('[data-k=row]').textContent = TOK[i];

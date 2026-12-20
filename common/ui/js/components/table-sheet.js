@@ -1,7 +1,8 @@
 /* components/table-sheet.js — bảng kiểu spreadsheet.
    <table class="k-table" data-k-sort data-k-filter>…</table>: Kit bọc bảng trong .k-sheet (thanh công cụ + khung cuộn, tiêu đề dính).
    data-k-sort: bấm tiêu đề cột để sắp xếp (số tự nhận ra; th[data-sort="text|num|none"] để ép). data-k-filter: ô lọc hàng
-   (giá trị thuộc tính = placeholder). Cột số: thêm class "num" vào th/td. Xuất: Kit.tableSheet.enhance(table). */
+   (giá trị thuộc tính = placeholder). Cột số: thêm class "num" vào th/td. Mọi table.k-table: cột mà mọi ô thân là td.num thì th
+   của cột cũng được thêm .num (tiêu đề canh phải theo số). Xuất: Kit.tableSheet.enhance(table), alignNum(table). */
 Kit.define('table-sheet', function (Kit) {
   'use strict';
   function cellVal(td, mode) {
@@ -61,8 +62,21 @@ Kit.define('table-sheet', function (Kit) {
       });
     }
   }
+  function alignNum(table) {
+    var head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1], body = table.tBodies[0];
+    if (!head || !body || !body.rows.length) return;
+    Array.prototype.forEach.call(head.cells, function (th, col) {
+      if (th.colSpan > 1 || th.classList.contains('num')) return;
+      var all = Array.prototype.every.call(body.rows, function (r) { var c = r.cells[col]; return !c || r.cells.length !== head.cells.length || c.classList.contains('num'); });
+      var any = Array.prototype.some.call(body.rows, function (r) { var c = r.cells[col]; return c && c.classList.contains('num'); });
+      if (all && any) th.classList.add('num');
+    });
+  }
   return {
-    enhance: enhance,
-    init: function () { Kit.$$('table[data-k-sort], table[data-k-filter]').forEach(enhance); }
+    enhance: enhance, alignNum: alignNum,
+    init: function () {
+      Kit.$$('table.k-table').forEach(alignNum);
+      Kit.$$('table[data-k-sort], table[data-k-filter]').forEach(enhance);
+    }
   };
 });

@@ -27,7 +27,7 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | `css/base/` | `reset.css`, `elements.css` (chữ trong `.k-article`), `layout.css` (khung trang, cột đọc) |
 | `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` (riêng `matrix.css` đi với `js/viz/matrix.js`) |
 | `css/utilities/utilities.css` | lớp một việc, luật in |
-| `js/core/` | `dom.js`, `base-url.js`, `events.js`, `storage.js`, `loader.js` (bản đồ markup → module) |
+| `js/core/` | `dom.js`, `base-url.js`, `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `loader.js` (bản đồ markup → module) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
 | `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
@@ -49,7 +49,8 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | tooltip | `.term`, `[data-term]`, `[data-tip]` | `js/components/tooltip.js` |
 | expand | `details.k-details`, `details.k-reveal`, `[data-k-expand-all]` | `js/components/expand.js` |
 | tabs | `.k-tabs` | `js/components/tabs.js` |
-| table-sheet | `table[data-k-sort]`, `table[data-k-filter]` | `js/components/table-sheet.js` |
+| table-sheet | `table.k-table`, `table[data-k-sort]`, `table[data-k-filter]` | `js/components/table-sheet.js` |
+| scroll-hint | `.k-table`, `.k-formula`, `.k-viz`, `[data-k-scroll-x]`, hoặc trang có TeX | `js/components/scroll-hint.js` |
 | glossary-list | `[data-k-glossary-list]` | `js/components/glossary-list.js` |
 | stepper | `.k-stepper` | `js/components/stepper.js` |
 | quiz | `.k-quiz` | `js/components/quiz.js` |
@@ -78,6 +79,8 @@ API chung (`js/core/`): `Kit.$`, `Kit.$$`, `Kit.h(tag, attrs, children)`, `Kit.s
 `Kit.url(rel)`, `Kit.root`, `Kit.loadScript`, `Kit.loadCss`, `Kit.isCurrent(href)`, `Kit.on(name, fn)`, `Kit.emit(name, detail)`,
 `Kit.store.get/set/remove`, `Kit.define`, `Kit.use`, `Kit.ready`.
 
+`Kit.anchor.settle()` canh lại đích `#neo` (gọi sau khi tự chèn nội dung lớn phía trên đích lúc tải).
+
 Sự kiện (`Kit.on`): `theme {dark}`, `step {index, total, el}`, `tabs {index, el}`, `modal {open, el}`, `ready {modules}`.
 
 ## Component
@@ -89,14 +92,14 @@ Class có tiền tố `k-`. Ngoại lệ: `.term`. Chữ trên nút, nhãn, tiê
 ```html
 <a class="k-skip" href="#main">Skip to content</a>
 <header class="k-nav">
-  <div class="k-nav__in">
+  <nav class="k-nav__in" aria-label="Primary">
     <a class="k-brand" href="…"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ Page</span></a>
     <ul class="k-nav__links"><li><a class="k-nav__link" href="…">Roadmap</a></li>
       <li><button class="k-nav__link" type="button" data-k-nav-toggle>Chapters …</button></li></ul>
     <span class="k-nav__spacer"></span>
     <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">…</button>
     <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">…</button>
-  </div>
+  </nav>
   <div class="k-nav__panel" hidden><div class="k-nav__panel-in">
     <ul class="k-nav__panel-links">…link lặp lại cho điện thoại…</ul>
     <ol class="k-nav__chapters" data-k-chapters></ol>
@@ -112,11 +115,16 @@ Class có tiền tố `k-`. Ngoại lệ: `.term`. Chữ trên nút, nhãn, tiê
 
 - `data-k-theme`: nút theme. Khoá `localStorage['hub-theme']` (chung với vudat081299.github.io vì cùng origin). Chưa chọn thì theo hệ
   điều hành. `Kit.theme.isDark()`, `set('dark'|'light'|null)`, `toggle()`.
-- `data-k-nav-toggle`: mở / đóng `.k-nav__panel`. ≤ 760px: link ngang ẩn, nút Menu hiện. `[data-k-chapters]` điền từ `window.COURSE`.
-- `.k-progress`: vạch tiến độ đọc 2px (`--k-progress` 0–1 trên `<html>`).
+- `nav.k-nav__in[aria-label=Primary]`: landmark điều hướng chính (trang cũ dùng `div.k-nav__in` thì kit tự gắn `role=navigation`).
+- `data-k-nav-toggle`: mở / đóng `.k-nav__panel`. ≤ 760px: link ngang ẩn, nút Menu hiện; trang có mục lục thì bảng Menu có thêm nút
+  `On this page`. `[data-k-chapters]` điền từ `window.COURSE`. Màn cảm ứng: mọi link của thanh trên, bảng Menu cao ≥ 44px.
+- `.k-progress`: vạch tiến độ đọc 2px (`--k-progress` 0–1 trên `<html>`), chỉ ≥ 1100px.
+- Mở trang bằng `#neo`: `core/anchor.js` canh lại đích (dưới thanh trên) khi trang còn cao thêm (KaTeX, viz, font) trong 4 giây
+  đầu, dừng khi người đọc tự cuộn. Độ lệch đặt một chỗ: `html { scroll-padding-top }`; đừng thêm `scroll-margin-top`.
 - `[data-k-toc]`: mục lục từ h2/h3 của `.k-article`; `data-k-toc="h2"` chỉ lấy h2. Bỏ qua tiêu đề có class, tiêu đề trong component,
   và `[data-k-toc-skip]`. `data-toc="Nhãn ngắn"` trên tiêu đề để đổi chữ trong mục lục. Trang có khối gập thì có thêm nút Expand all.
-  < 1100px: nút tròn `.k-fab` (vòng % đã đọc) mở mục lục trong tấm đáy.
+  < 1100px: vòng % đã đọc `.k-fab` (kit tự thêm) nằm trong thanh trên, trước nút Menu — không che nội dung, popup phủ lên nó;
+  bấm mở mục lục trong tấm đáy. Trang không có `.k-nav`: vòng nổi góc phải dưới.
 - `.k-page--wide`: bỏ cột đọc hẹp. `.k-wrap`: khổ rộng cho trang không có mục lục.
 
 ### Chữ — `elements.css`
@@ -136,7 +144,7 @@ Thêm: `.k-lead`, `.k-muted`, `.k-label` (nhãn mono chữ hoa), `dl.k-defs` (th
 
 ### Hero — `hero.css`
 
-`header.k-hero` > `p.k-eyebrow`, `h1` (tên tiếng Anh, `lang="en"`), `p.k-hero__vi`, `p.k-hero__lead`, `div.k-meta`
+`header.k-hero` > `p.k-eyebrow`, `h1` (tên tiếng Anh, `lang="en"`; trang đã có h1 thì dùng `p.k-hero__title`), `p.k-hero__vi`, `p.k-hero__lead`, `div.k-meta`
 (`span.k-stars[data-stars]`, `span[data-k-readtime]`, `span.k-meta__sep`), `div.k-hero__actions`.
 
 ### TL;DR và callout — `callout.css`
@@ -156,7 +164,9 @@ Thêm: `.k-lead`, `.k-muted`, `.k-label` (nhãn mono chữ hoa), `dl.k-defs` (th
 <span class="term" data-term="embedding">Embedding</span>   <!-- tra glossary -->
 <abbr data-tip="Giải thích tự do">d_k</abbr>                  <!-- không qua glossary -->
 ```
-Rê chuột / Tab: hiện; chạm: ghim, chạm ngoài hoặc Esc: ẩn. Thiếu `data-term` thì tra theo chữ (khớp cả `aliases`).
+Rê chuột / Tab: hiện; chạm / bấm: ghim (có nút ×); chạm ngoài, ×, hoặc Esc: ẩn. Khi ghim, thân tooltip không chặn chạm (chạm xuyên
+xuống chữ bị che). Thuật ngữ nối tooltip bằng `aria-describedby`; class `.is-tip-on` khi đang hiện. Màn cảm ứng: vùng chạm của `.term`
+cao hơn chữ (đệm dọc, không đổi chiều cao dòng). Thiếu `data-term` thì tra theo chữ (khớp cả `aliases`).
 Thuật ngữ không có trong glossary: `console.warn`, và gạch đỏ khi chạy ở localhost / `file://`. `Kit.tooltip.missing()`.
 
 ### Khối gập — `expand.css`, `expand.js`
@@ -182,9 +192,12 @@ Mặc định tấm đáy; `.k-modal--center` là hộp giữa. Nút × tự th�
 
 ### Bảng spreadsheet — `table-sheet.css`, `table-sheet.js`
 
-`table.k-table[data-k-sort][data-k-filter="Placeholder…"]`. Cột số: `th.num`, `td.num`. `th[data-sort="none|text|num"]`,
+`table.k-table[data-k-sort][data-k-filter="Placeholder…"]`. Cột số: `th.num`, `td.num` (canh phải, `tabular-nums`; cột mà mọi ô
+thân là `td.num` thì kit tự thêm `.num` cho `th`). Bảng rộng hơn khung: mép còn cột mờ dần (scroll-hint, tự gắn; cũng cho công thức). `th[data-sort="none|text|num"]`,
 `td[data-value]` (giá trị sắp xếp khác chữ hiện). Biến thể: `.k-table--sticky-col`, `--compact`, `--nowrap`; hàng `tr.is-hl`.
-Cao tối đa khung cuộn: `style="--k-sheet-max: 50vh"` trên `.k-sheet`.
+Cao tối đa khung cuộn: `style="--k-sheet-max: 50vh"` trên `.k-sheet`. `.k-sheet--flow`: bảng cao theo trang, tiêu đề dính dưới thanh
+trên, không khung cuộn lồng (bảng hẹp). `.k-table--stack`: ≤ 640px mỗi hàng thành một thẻ, hàng tiêu đề thành dãy nút sắp xếp;
+`td[data-label]` hiện nhãn nhỏ. Màn cảm ứng: nút sắp xếp có vùng chạm ≥ 44px (pseudo-element).
 
 ### Công thức — `formula.css`, `math.js`
 
@@ -210,6 +223,14 @@ Thêm: `p.k-viz__goal` (câu mục tiêu, ngay dưới head: `<b>Goal.</b> …`)
 bảng / hình nhỏ thành lưới (`style="--k-panel-min: 160px"`), `.k-viz__stage--flush`, `.k-viz__body`, `ul.k-legend` > `li` > `span.k-swatch(--line|--dot)` với `style="--c: var(--c2)"`,
 `div.k-tokens` > `span.k-token` (`style="--c: var(--c3)"`, `<small>` id; `.k-token--unknown`: viền đứt màu danger cho `[UNK]` / OOV).
 `.k-btns` đặt thẳng trong `figure.k-viz` (ngoài head) có lề và vạch trên như các khối khác.
+Phần không đang nói tới: `.is-dim` (độ mờ = token `--dim`, chữ mờ vẫn ≥ 3:1 ở cả hai theme; đừng tự đặt `opacity` thấp hơn).
+
+**Điện thoại (≤ 760px), tự động — `js/viz/mobile.js`:**
+- `.k-controls` (và `.k-readouts` ngay sau nó) dính đáy màn khi hình còn trong tầm nhìn: kéo thanh trượt mà vẫn thấy hình. Kit tự
+  gắn `.is-docked` khi figure có đúng một `.k-controls` con trực tiếp đang hiện, cao ≤ 40% màn (readouts dính kèm nếu tổng vẫn ≤ 40%).
+  Tắt: `data-k-dock="off"`. Bố cục khác: bọc phần phải luôn thấy trong `div.k-viz__dock` (con trực tiếp của figure, luôn dính).
+  `.k-viz--controls-top`: đưa `.k-controls` lên trên sân khấu. `.k-viz` dùng `overflow: clip` (không phải hidden) để sticky chạy.
+- Chữ SVG không bé hơn 11px: xem `V.minFont` ở bảng Kit.viz.
 
 ### Sơ đồ kiến trúc — `arch.css` (chỉ CSS)
 
@@ -319,9 +340,15 @@ Màu luôn đọc từ token, nên vẽ lại trong `V.onTheme(fn)` là đủ ch
 | `marker.js` | `arrow(svg, {color, size, orient})` → `'url(#id)'` cho `marker-end` / `marker-start` |
 | `clip.js` | `clip(svg, frame \| {x, y, width, height}, parent)` → `<g>` bị cắt trong vùng vẽ, gắn vào DOM lúc gọi |
 | `resize.js` | `onResize(el, fn(w), {min, measure, key})` → vẽ lại khi bề rộng đổi > `min` px (mặc định 4), hoặc khi `key(w)` đổi (ví dụ `w < 520`) |
+| `mobile.js` | `minFont(svg, {px: 11, base: 11, max: 1.6})` → `{k(), update(), stop()}`: đặt `--k-fk` trên svg để chữ cỡ `base` hiện ≥ `px` px (kẹp `max`); cũng bật bằng `V.svg(box, {…, minFont: true})` hoặc `data-k-minfont` trên svg / figure. `fontK(svg)` → hệ số đang áp. `dock(figure)` (kit tự gọi) |
 
 Lưu ý: rect của heatmap mang `data-r` / `data-c`; điều khiển của trang đừng đặt tên `data-r`, `data-c` (bộ chọn `[data-c]` sẽ trúng ô).
 Chữ, vạch trong SVG: class `k-t-muted`, `k-t-strong`, `k-t-mono`, `k-t-halo` (viền nền quanh chữ đè lên đường), `k-axis`, `k-grid`, `k-node`,
 `k-edge`, `k-cell`; không ghi mã màu.
-SVG co theo khung: vẽ lại ở bề rộng thật (`V.onResize`) và đổi viewBox hẹp khi khung < ~520px để chữ không bé trên điện thoại.
+Chữ SVG trên điện thoại (≥ 11px thật):
+1. Tốt nhất: vẽ lại ở bề rộng thật — `V.onResize(stage, w => draw(w))`, viewBox rộng đúng `w` (1 đơn vị = 1px), bố cục hẹp khi `w < 520`.
+2. Lưới an toàn: `V.minFont(svg)` / `minFont: true` / `data-k-minfont`. CSS nhân cỡ chữ của `.k-svg text` (12), `.k-t-muted`, `.k-t-mono`,
+   `.k-axis text` (11), `.k-arc-val` (12) với `--k-fk`. `.k-t-fixed`: chữ không phóng (số trong ô heatmap). Cỡ chữ inline
+   (`style="font-size:13px"`) không được nhân: dùng class hoặc `calc(13px * var(--k-fk, 1))`. Bật xong thì xem ảnh 390px, dời nhãn chồng nhau
+   (JS đo chữ thì nhân với `V.fontK(svg)`).
 Mẫu đầy đủ (gradient descent, attention heatmap, softmax bars, log–log + grouped bars): script cuối `kit.html`.

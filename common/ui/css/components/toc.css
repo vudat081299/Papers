@@ -18,6 +18,8 @@
 @media (hover: hover) { .k-toc__list a:hover { color: var(--ink); } }
 .k-toc__foot { display: grid; justify-items: start; gap: var(--s2); margin-top: var(--s4); }
 /* Mục lục trong tấm đáy (điện thoại) */
-.k-modal .k-toc__list a { padding-block: var(--s2); font-size: var(--fs-md); }
+.k-modal .k-toc__list a { display: flex; align-items: center; min-height: var(--h-touch); padding-block: var(--s1); font-size: var(--fs-md); }
 .k-anchor { margin-left: .35em; color: var(--ink-4); font-weight: 400; text-decoration: none; opacity: 0; transition: opacity var(--dur) var(--ease); }
 h2:hover > .k-anchor, h3:hover > .k-anchor, .k-anchor:focus-visible { opacity: 1; }
+/* Màn cảm ứng không rê chuột được nên neo # không bao giờ hiện: bỏ hẳn để khỏi thành vùng chạm vô hình 15px cạnh tiêu đề. */
+@media (hover: none) and (pointer: coarse) { .k-anchor { display: none; } }

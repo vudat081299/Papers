@@ -1,0 +1,108 @@
+/* viz/mobile.js — hình tương tác trên màn hẹp: chữ SVG không bé hơn ngưỡng, điều khiển luôn trong tầm mắt khi kéo.
+   V.minFont(svg, {px = 11, base = 11, max = 1.6}) → {k(), update(), stop()}
+     Đo tỉ lệ thật (px màn hình / đơn vị viewBox) và đặt --k-fk trên svg sao cho chữ cỡ `base` hiện ≥ `px` px, kẹp ở `max` lần.
+     CSS của chữ SVG (.k-svg text, .k-t-muted, .k-t-mono, .k-axis text, .k-arc-val) nhân cỡ với --k-fk. Chữ có class .k-t-fixed
+     (ví dụ số trong ô heatmap) giữ nguyên cỡ. Tự cập nhật khi svg đổi cỡ hoặc đổi viewBox. Cũng bật được bằng
+     V.svg(box, {…, minFont: true}) hoặc thuộc tính data-k-minfont trên svg / figure.k-viz (kit tự quét lúc nạp).
+     Chữ đặt font-size inline (style) không được nhân: dùng class, hoặc style="font-size: calc(13px * var(--k-fk, 1))".
+   V.fontK(svg) → hệ số đang áp (1 khi không phóng) — dùng khi JS tự đo bề rộng chữ để xếp nhãn.
+   V.dock(figure) — ≤ 760px: .k-controls (và .k-readouts ngay sau nó) dính đáy màn hình khi hình còn trong tầm nhìn, để kéo thanh
+     trượt mà vẫn thấy hình. Kit tự gọi cho mọi figure.k-viz. Chỉ dock khi figure có đúng một .k-controls con trực tiếp đang hiện, cao ≤ 40% màn
+     (.k-readouts dính kèm nếu tổng vẫn ≤ 40%). Tắt: data-k-dock="off" trên figure. Bố cục khác: bọc khối cần dính trong div.k-viz__dock (luôn dính ở ≤ 760px).
+   Trợ năng (tự chạy): dấu ngăn ẩn sau nhãn "Interactive" của tiêu đề; thanh trượt / ô chọn trong .k-control nhận aria-label cố định;
+   thanh trượt có <output> thì aria-valuetext = chữ trong output.
+   Thêm .k-viz--controls-top trên figure: ≤ 760px đưa .k-controls lên trên sân khấu (dùng khi điều khiển cao, sân khấu ngắn). */
+(function (Kit) {
+  'use strict';
+  var V = Kit.viz;
+  var NARROW = '(max-width: 760px)';
+
+  V.fontK = function (svg) { return (svg && svg.__kFk) || 1; };
+
+  V.minFont = function (svg, o) {
+    o = o || {};
+    if (svg.__kMinFont) return svg.__kMinFont;
+    var px = o.px || 11, base = o.base || 11, max = o.max || 1.6;
+    function update() {
+      var vb = svg.viewBox && svg.viewBox.baseVal, w = svg.getBoundingClientRect().width;
+      if (!vb || !vb.width || !w) return;
+      var k = Kit.clamp(px / (base * (w / vb.width)), 1, max);
+      k = Math.round(k * 100) / 100;
+      if (k === svg.__kFk) return;
+      svg.__kFk = k;
+      if (k === 1) svg.style.removeProperty('--k-fk'); else svg.style.setProperty('--k-fk', String(k));
+      if (o.onChange) o.onChange(k);
+    }
+    var ro = new ResizeObserver(update), mo = new MutationObserver(update);
+    ro.observe(svg);
+    mo.observe(svg, { attributes: true, attributeFilter: ['viewBox'] });
+    svg.setAttribute('data-k-minfont', '');
+    update();
+    return (svg.__kMinFont = { k: function () { return V.fontK(svg); }, update: update, stop: function () { ro.disconnect(); mo.disconnect(); svg.__kMinFont = null; } });
+  };
+
+  V.dock = function (fig) {
+    if (!fig || fig.__kDock || fig.getAttribute('data-k-dock') === 'off') return;
+    var mq = matchMedia(NARROW);
+    function evaluate() {
+      var ctr = Kit.$$(':scope > .k-controls', fig).filter(function (n) { return n.offsetHeight > 0; });
+      var ok = mq.matches && ctr.length === 1 && !Kit.$(':scope > .k-viz__dock', fig);
+      var ro = null, max = innerHeight * 0.4;
+      if (ok) {
+        ro = ctr[0].nextElementSibling;
+        if (!ro || !ro.classList.contains('k-readouts') || ctr[0].offsetHeight + ro.offsetHeight > max) ro = null;
+        ok = ctr[0].offsetHeight <= max;
+      }
+      fig.classList.toggle('is-docked', ok);
+      fig.classList.toggle('is-docked-ro', ok && !!ro);
+      if (ok && ro) fig.style.setProperty('--k-dock-ro', ro.offsetHeight + 'px'); else fig.style.removeProperty('--k-dock-ro');
+    }
+    var raf = 0;
+    function later() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; evaluate(); }); }
+    fig.__kDock = { update: evaluate };
+    Kit.$$(':scope > .k-controls, :scope > .k-readouts', fig).forEach(function (n) { new ResizeObserver(later).observe(n); });
+    if (mq.addEventListener) mq.addEventListener('change', later);
+    addEventListener('resize', later);
+    evaluate();
+  };
+
+  var svg0 = V.svg;
+  V.svg = function (container, o) {
+    var s = svg0(container, o);
+    if (o && o.minFont) V.minFont(s, typeof o.minFont === 'object' ? o.minFont : null);
+    return s;
+  };
+
+  function scan(root) {
+    Kit.$$('svg[data-k-minfont], [data-k-minfont] svg.k-svg', root).forEach(function (s) { if (!s.__kMinFont) V.minFont(s); });
+  }
+  /* Trợ năng chung cho mọi viz: tiêu đề "Interactive" + tên đọc liền nhau → chèn dấu ngăn chỉ cho trình đọc màn hình;
+     thanh trượt trong label.k-control có tên cố định (chữ nhãn, không gồm số đang đổi trong <output>). */
+  function a11y(fig) {
+    Kit.$$('.k-viz__title > .k-label', fig).forEach(function (l) {
+      if (!l.nextSibling || (l.nextSibling.classList && l.nextSibling.classList.contains('k-sr'))) return;
+      l.parentNode.insertBefore(Kit.h('span', { class: 'k-sr' }, ': '), l.nextSibling);
+    });
+    Kit.$$('.k-control', fig).forEach(function (c) {
+      var inp = Kit.$('input.k-range, select', c), lab = Kit.$('.k-control__label', c);
+      if (!inp || !lab || inp.hasAttribute('aria-label') || inp.hasAttribute('aria-labelledby')) return;
+      var t = Array.prototype.filter.call(lab.childNodes, function (n) { return n.nodeName !== 'OUTPUT'; })
+        .map(function (n) { return n.textContent; }).join('').replace(/\s+/g, ' ').trim();
+      if (t) inp.setAttribute('aria-label', t);
+      var out = Kit.$('output', lab);
+      if (out && inp.type === 'range') {   // giá trị đọc cho trình đọc màn hình = chữ trong <output> (đơn vị, định dạng của trang)
+        var sync = function () { setTimeout(function () { var v = out.textContent.trim(); if (v) inp.setAttribute('aria-valuetext', v); }, 0); };
+        inp.addEventListener('input', sync); inp.addEventListener('change', sync); sync();
+      }
+    });
+  }
+  V.init = function () {
+    Kit.$$('.k-viz').forEach(function (f) { a11y(f); V.dock(f); });
+    scan(document);
+    // Hình vẽ lại sau khi tải (svg mới trong figure[data-k-minfont]): quét lại.
+    if (!Kit.$('.k-viz[data-k-minfont], [data-k-viz][data-k-minfont]')) return;
+    var pending = 0;
+    new MutationObserver(function () { if (!pending) pending = requestAnimationFrame(function () { pending = 0; scan(document); }); })
+      .observe(document.body, { childList: true, subtree: true });
+  };
+})(window.Kit);

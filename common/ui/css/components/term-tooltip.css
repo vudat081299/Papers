@@ -4,7 +4,7 @@
   text-decoration: underline dotted var(--ink-4); text-decoration-thickness: 1.5px; text-underline-offset: .22em;
   transition: text-decoration-color var(--dur) var(--ease), background var(--dur) var(--ease);
 }
-.term:hover, .term[aria-expanded=true] { background: var(--accent-soft); text-decoration-color: var(--ink); }
+.term:hover, .term.is-tip-on { background: var(--accent-soft); text-decoration-color: var(--ink); }
 .term--missing { text-decoration-color: var(--danger); }
 .k-tip {
   position: fixed; left: 0; top: 0; z-index: 90;
@@ -15,9 +15,20 @@
   transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 .k-tip.is-on { opacity: 1; transform: none; pointer-events: auto; }
+/* Ghim bằng chạm: chạm xuyên qua thân tooltip xuống trang; chỉ link và nút × nhận chạm. */
+.k-tip.is-pinned { padding-right: calc(var(--s3) + 32px); pointer-events: none; }
+.k-tip.is-pinned a, .k-tip.is-pinned button { pointer-events: auto; }
+.k-tip__close {
+  position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: var(--h); height: var(--h); padding: 0;
+  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-3);
+}
+.k-tip__close svg { width: 16px; height: 16px; }
+@media (hover: hover) { .k-tip__close:hover { background: var(--chip); color: var(--ink); } }
+/* Màn cảm ứng: vùng chạm của thuật ngữ cao hơn chữ (đệm dọc của phần tử inline không đổi chiều cao dòng). */
+@media (pointer: coarse) { .term { padding-block: .4em; -webkit-box-decoration-break: clone; box-decoration-break: clone; } }
 .k-tip__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s2); margin-bottom: 4px; }
 .k-tip__en { color: var(--ink); font-weight: 650; }
 .k-tip__vi { color: var(--ink-3); font-size: 13px; }
 .k-tip__body { margin: 0; }
 .k-tip__more { margin: var(--s2) 0 0; padding-top: var(--s2); border-top: 1px solid var(--line-2); color: var(--ink-3); font-size: 13px; }
-.k-tip__link { display: inline-block; margin-top: var(--s2); color: var(--ink); font: 500 var(--fs-xs)/1.4 var(--mono); }
+.k-tip__link { display: inline-block; margin-top: var(--s1); padding-block: var(--s1); color: var(--ink); font: 500 var(--fs-xs)/1.4 var(--mono); }

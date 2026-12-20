@@ -1,6 +1,6 @@
 /* ch08-scaling-loglog.js — "Luật luỹ thừa trên trục log-log" (chương 08, mục #log-log).
-   L(N) = (N_c / N)^α, N_c = 8.8e13 (Kaplan Eq. 1.1). Nút: trục log-log ↔ trục thường; thanh α ∈ [0.03, 0.2]; con trỏ N ∈ [1e6, 1e11].
-   Đoạn N > 1.5e9 là ngoại suy (Kaplan đo tới ~1.5e9) → nét đứt, nền gạch chéo. Mốc §6.3: N* ~ 1e12, L* ~ 1.7.
+   L(N) = (N_c / N)^α_N, N_c = 8.8e13 (Kaplan Eq. 1.1). Nút: trục log-log ↔ trục thường; thanh α_N ∈ [0.03, 0.2]; con trỏ N ∈ [1e6, 1e11].
+   Đoạn N > 1.5e9 là ngoại suy (Kaplan đo tới ~1.5e9) → nét đứt, nền gạch chéo. Mốc §6.3: N* ~ 1e12, L* ~ 1.7 (nhãn ở góc dưới phải, vạch dẫn).
    Kiểm (content/verify/kaplan.md #10, α = 0.076): L(1e6)=4.02, L(1e8)=2.83, L(1e9)=2.38, L(1e10)=1.99, L(1e11)=1.67; L(10N)/L(N)=0.839.
    Thang log, vạch phụ, số gọn (1B), vùng cắt, viền chữ, vẽ lại theo bề rộng: Kit.viz (log, compact, clip, k-t-halo, onResize). */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
@@ -15,6 +15,7 @@
   var L = function (n) { return Math.pow(NC / n, st.alpha); };
 
   var fmtN = V.compact;
+  function innerW() { var cs = getComputedStyle(stage); return Math.max(280, Math.round(stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))); }
   function halo(o) { o.class = (o.class ? o.class + ' ' : '') + 'k-t-halo'; return o; }
 
   var svg, x, y, fr, cursorG, narrow = false;
@@ -22,7 +23,8 @@
     V.clear(stage);
     var c = V.colors();
     narrow = stage.clientWidth < 520;
-    svg = V.svg(stage, { w: narrow ? 360 : 640, h: narrow ? 330 : 370, label: 'Kaplan power law L(N) = (8.8e13 / N)^alpha, ' + (st.log ? 'log-log axes' : 'linear axes') });
+    /* Hẹp: viewBox = bề rộng thật của stage để chữ SVG giữ ~11px (không bị co nhỏ trên điện thoại). */
+    svg = V.svg(stage, { w: narrow ? innerW() : 640, h: narrow ? 330 : 370, label: 'Kaplan power law L(N) = (8.8e13 / N)^alpha_N, ' + (st.log ? 'log-log axes' : 'linear axes') });
     fr = V.frame(svg, { m: { t: 22, r: 14, b: 46, l: narrow ? 44 : 52 } });
     var xt, yt, fx, fy;
     if (st.log) {
@@ -46,8 +48,11 @@
 
     V.axes(svg, { x: x, y: y, frame: fr, xTicks: xt, yTicks: yt, fmtX: fx, fmtY: fy, grid: st.log ? 'both' : true, xMinor: st.log,
       xLabel: (narrow ? 'N' : 'N — non-embedding parameters') + (st.log ? ' (log scale)' : ''), yLabel: narrow ? 'Loss L' : 'Loss L (nat/token)' + (st.log ? ', log' : '') });
-    V.text(svg, xm + 6, fr.y1 + 13, 'extrapolated →', { class: 'k-t-muted' });
-    if (st.log) V.text(svg, xm - 6, fr.y1 + 13, '← measured (Kaplan)', { class: 'k-t-muted', 'text-anchor': 'end' });
+    /* Trục thường: mốc 1.5e9 dính sát trục tung, nhãn sẽ đè số liệu → chỉ ghi nhãn vùng trên log-log. */
+    if (st.log) {
+      V.text(svg, xm + 6, fr.y1 + 13, 'extrapolated →', halo({ class: 'k-t-muted' }));
+      V.text(svg, xm - 6, fr.y1 + 13, '← measured (Kaplan)', halo({ class: 'k-t-muted', 'text-anchor': 'end' }));
+    } else V.text(svg, fr.x1 - 8, fr.y1 + 13, 'hatched: extrapolated', halo({ class: 'k-t-muted', 'text-anchor': 'end' }));
 
     var plot = V.clip(svg, fr);
     var lo = NMIN;
@@ -63,7 +68,11 @@
     /* Mốc §6.3 */
     var sx = x(1e12), sy = y(1.7);
     V.el('circle', { cx: sx, cy: sy, r: 5, fill: 'none', stroke: c.warn, 'stroke-width': 2 }, svg);
-    if (!narrow) V.text(svg, sx - 4, sy - 12, '§6.3: trend must level off near here', halo({ class: 'k-t-muted', 'text-anchor': 'end' }));
+    /* Nhãn §6.3 đặt ở góc dưới phải (vùng trống dưới đường), nối bằng vạch dẫn — tránh đè nhãn số 1.99 / 1.67. */
+    var ly = fr.y0 - 10;
+    V.el('line', { x1: sx, y1: sy + 6, x2: sx, y2: ly - 22, stroke: c.warn, 'stroke-width': 1, 'stroke-dasharray': '2 2' }, svg);
+    V.text(svg, sx - 8, ly - 14, narrow ? '§6.3: must level off' : '§6.3: trend must level off', halo({ class: 'k-t-muted', 'text-anchor': 'end' }));
+    V.text(svg, sx - 8, ly, narrow ? 'near L ≈ 1.7' : 'before L ≈ 1.7 (circle)', halo({ class: 'k-t-muted', 'text-anchor': 'end' }));
 
     /* Các điểm 1e6 … 1e11 */
     var lastX = -1e9;
@@ -107,7 +116,7 @@
     q('[data-k=n]').textContent = fmtN(n);
     q('[data-k=l]').textContent = V.fmt(l, 3);
     q('[data-k=ratio]').textContent = V.fmt(l2 / l, 3) + ' (−' + V.fmt((1 - l2 / l) * 100, 1) + '%)';
-    q('[data-k=slope]').textContent = '−α = −' + V.fmt(st.alpha, 3);
+    q('[data-k=slope]').textContent = '−α_N = −' + V.fmt(st.alpha, 3);
     q('[data-k=region]').textContent = n <= MEAS ? 'measured range' : 'extrapolated';
   }
 

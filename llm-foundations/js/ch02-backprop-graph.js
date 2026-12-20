@@ -31,14 +31,27 @@
   function raw(v) { return (v < 0 ? '−' : '') + Math.abs(+v.toFixed(4)); }
   function par(v) { return v < 0 ? '(' + raw(v) + ')' : raw(v); }
 
-  /* Bố cục (viewBox 950 × 300); trên màn hẹp khung cuộn ngang (min-width 720px). */
-  var N = {
+  /* Bố cục rộng (viewBox 950 × 300) khi sân khấu ≥ 600px; hẹp hơn thì xếp dọc (viewBox = bề rộng thật × 560), không cuộn ngang. */
+  var NW = {
     x: { t: 'leaf', cx: 60, cy: 56 }, w: { t: 'leaf', cx: 60, cy: 204 },
     mul: { t: 'op', cx: 220, cy: 130, s: '×' }, b: { t: 'leaf', cx: 400, cy: 252 },
     add: { t: 'op', cx: 400, cy: 130, s: '+' }, sig: { t: 'op', cx: 580, cy: 130, s: 'σ' },
     y: { t: 'leaf', cx: 760, cy: 252 }, loss: { t: 'op', cx: 760, cy: 130, s: '½(a−y)²', wide: true },
     L: { t: 'leaf', cx: 890, cy: 130 }
   };
+  function narrowNodes(W) {
+    var cx = W / 2;
+    return {
+      x: { t: 'leaf', cx: cx - 100, cy: 40 }, w: { t: 'leaf', cx: cx + 100, cy: 40 },
+      mul: { t: 'op', cx: cx, cy: 125, s: '×' }, b: { t: 'leaf', cx: cx + 122, cy: 225 },
+      add: { t: 'op', cx: cx, cy: 225, s: '+' }, sig: { t: 'op', cx: cx, cy: 325, s: 'σ' },
+      y: { t: 'leaf', cx: cx + 122, cy: 425 }, loss: { t: 'op', cx: cx, cy: 425, s: '½(a−y)²', wide: true },
+      L: { t: 'leaf', cx: cx, cy: 515 }
+    };
+  }
+  /* Vị trí nhãn của từng cạnh khi xếp dọc (thay cột 8 của E). */
+  var POS_NARROW = { x: 'dl', w: 'dr', wx: 'vv', b: 'hb', z: 'vv', a: 'vv', y: 'hb', L: 'vv' };
+  var N = NW, narrow = false;
   /* Cạnh: [từ, tới, tên, khoá giá trị, khoá gradient, bước hiện giá trị, bước hiện gradient, vị trí nhãn]. */
   var E = [
     ['x', 'mul', 'x', 'x', 'dX', 0, 8, 'diag-up'], ['w', 'mul', 'w', 'w', 'dW', 0, 8, 'diag-down'],
@@ -48,8 +61,8 @@
   ];
   var ACTIVE = { 1: ['mul'], 2: ['add'], 3: ['sig'], 4: ['loss'], 5: ['loss', 'L'], 6: ['sig'], 7: ['add'], 8: ['mul'], 9: ['w', 'b'] };
 
-  var wrap = Kit.h('div', { style: 'overflow-x: auto; -webkit-overflow-scrolling: touch' });
-  var inner = Kit.h('div', { style: 'min-width: 720px' });
+  var wrap = Kit.h('div');
+  var inner = Kit.h('div');
   wrap.appendChild(inner);
   var legend = Kit.h('ul', { class: 'k-legend', style: 'margin-top: var(--s2)' }, [
     Kit.h('li', null, [Kit.h('span', { class: 'k-swatch', style: '--c: var(--c1)' }), 'value (forward)']),
@@ -73,24 +86,34 @@
     var c = V.colors(), p = st.p, r = compute(p), s = st.step;
     var val = { x: p.x, w: p.w, b: p.b, y: p.y, wx: r.wx, z: r.z, a: r.a, L: r.L };
     var grad = { dX: r.dX, dW: r.dW, dWX: r.dWX, dB: r.dB, dZ: r.dZ, dA: r.dA, one: 1 };
+    var sw0 = (stage.clientWidth || 884) - 24;
+    narrow = sw0 < 600;
+    var W = narrow ? Math.round(Math.max(330, Math.min(560, sw0))) : 950, H = narrow ? 560 : 300;
+    N = narrow ? narrowNodes(W) : NW;
     V.clear(inner);
-    var svg = V.svg(inner, { w: 950, h: 300, label: 'Computational graph of one sigmoid neuron with forward values and backward gradients' });
+    var svg = V.svg(inner, { w: W, h: H, label: 'Computational graph of one sigmoid neuron with forward values and backward gradients' });
     var arrow = V.arrow(svg, { color: c.ink3, size: 6 });
     var halo = { paintOrder: 'stroke', stroke: c.bg, strokeWidth: '4px', strokeLinejoin: 'round' };
     E.forEach(function (e) {
       var g = edgeEnds(e[0], e[1]);
       V.el('line', Object.assign({ stroke: c.ink4, 'stroke-width': 1.6, 'marker-end': arrow }, g), svg);
-      var mx = (g.x1 + g.x2) / 2, my = (g.y1 + g.y2) / 2, showV = s >= e[5], showG = e[4] && s >= e[6];
+      var mx = (g.x1 + g.x2) / 2, my = (g.y1 + g.y2) / 2, showG = e[4] && s >= e[6];
+      /* Xếp dọc: cạnh b → +, y → loss quá ngắn; ô lá đã ghi giá trị nên bỏ nhãn giá trị trên cạnh. */
+      var showV = s >= e[5] && !(narrow && (e[0] === 'b' || e[0] === 'y'));
       var vs = e[2] + ' = ' + (e[5] === 0 ? raw(val[e[3]]) : f4(val[e[3]])), gs = '∂L/∂' + e[2] + ' = ' + f4(grad[e[4]]);
       if (e[4] === 'one') gs = '∂L/∂L = 1';
-      var pv, pg, anc = 'middle';
-      if (e[7] === 'h') { pv = [mx, my - 9]; pg = [mx, my + 19]; }
-      else if (e[7] === 'h-short') { pv = [mx, my - 30]; pg = [mx, my + 38]; }
-      else if (e[7] === 'v') { pv = [mx - 8, my + 4]; pg = [mx + 8, my + 4]; }
-      else if (e[7] === 'diag-up') { pv = [mx + 14, my - 10]; pg = [mx - 20, my + 20]; }
+      var pv, pg, anc = 'middle', mode = narrow ? POS_NARROW[e[2]] : e[7], ancV = null, ancG = null;
+      if (mode === 'vv') { pv = [mx - 12, my + 4]; pg = [mx + 12, my + 4]; ancV = 'end'; ancG = 'start'; }
+      else if (mode === 'hb') { pv = [mx, my - 9]; pg = [N.add.cx + 30, my + 30]; ancG = 'start'; }
+      else if (mode === 'dl') { pv = [mx - 12, my - 6]; pg = [mx - 8, my + 16]; ancV = ancG = 'end'; }
+      else if (mode === 'dr') { pv = [mx + 12, my - 6]; pg = [mx + 8, my + 16]; ancV = ancG = 'start'; }
+      else if (mode === 'h') { pv = [mx, my - 9]; pg = [mx, my + 19]; }
+      else if (mode === 'h-short') { pv = [mx, my - 30]; pg = [mx, my + 38]; }
+      else if (mode === 'v') { pv = [mx - 8, my + 4]; pg = [mx + 8, my + 4]; }
+      else if (mode === 'diag-up') { pv = [mx + 14, my - 10]; pg = [mx - 20, my + 20]; }
       else { pv = [mx - 20, my - 8]; pg = [mx + 16, my + 24]; }
-      if (showV) V.text(svg, pv[0], pv[1], vs, { 'text-anchor': e[7] === 'v' ? 'end' : anc, class: 'k-t-mono', style: Object.assign({ fill: c.c1, fontWeight: 600 }, halo) });
-      if (showG) V.text(svg, pg[0], pg[1], gs, { 'text-anchor': e[7] === 'v' ? 'start' : anc, class: 'k-t-mono', style: Object.assign({ fill: c.c2, fontWeight: 600 }, halo) });
+      if (showV) V.text(svg, pv[0], pv[1], vs, { 'text-anchor': ancV || (mode === 'v' ? 'end' : anc), class: 'k-t-mono', style: Object.assign({ fill: c.c1, fontWeight: 600 }, halo) });
+      if (showG) V.text(svg, pg[0], pg[1], gs, { 'text-anchor': ancG || (mode === 'v' ? 'start' : anc), class: 'k-t-mono', style: Object.assign({ fill: c.c2, fontWeight: 600 }, halo) });
     });
     var act = ACTIVE[s] || [];
     Object.keys(N).forEach(function (k) {
@@ -99,7 +122,7 @@
       if (n.t === 'op') {
         if (n.wide) V.el('rect', { x: n.cx - 44, y: n.cy - 20, width: 88, height: 40, rx: 20, fill: c.surface, stroke: stroke, 'stroke-width': sw }, svg);
         else V.el('circle', { cx: n.cx, cy: n.cy, r: 22, fill: c.surface, stroke: stroke, 'stroke-width': sw }, svg);
-        V.text(svg, n.cx, n.cy + 5, n.s, { 'text-anchor': 'middle', class: 'k-t-strong', style: { fontSize: n.wide ? '13px' : '17px' } });
+        V.text(svg, n.cx, n.cy + 5, n.s, { 'text-anchor': 'middle', class: 'k-t-strong', style: { fontSize: n.wide ? 'calc(13px * var(--k-fk, 1))' : 'calc(17px * var(--k-fk, 1))' } });
       } else {
         var hw = n.small ? 28 : 44;
         V.el('rect', { x: n.cx - hw, y: n.cy - 18, width: hw * 2, height: 36, rx: 7, fill: c.surface2, stroke: stroke, 'stroke-width': sw }, svg);
@@ -150,4 +173,5 @@
   });
   V.onTheme(draw);
   draw();
+  V.onResize(stage, draw, { key: function (w) { return w < 600 ? 'n' + Math.round(Math.min(560, w) / 20) : 'w'; } });
 });

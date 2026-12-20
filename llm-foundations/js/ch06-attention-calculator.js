@@ -63,7 +63,7 @@
     out('row').textContent = TOK[i];
     out('sum').textContent = f3(row.reduce(function (a, b) { return a + b; }, 0));
     out('max').textContent = f3(Math.max.apply(null, row)) + ' → ' + TOK[V.argmax(row)];
-    out('out').textContent = '(' + f3(calc.Out[i][0]) + '; ' + f3(calc.Out[i][1]) + ')';
+    out('out').textContent = '(' + f3(calc.Out[i][0]) + ', ' + f3(calc.Out[i][1]) + ')';
     var expl = out('calc');
     if (cell) {
       var j = cell[1], qi = st.Q[i], kj = st.K[j];
