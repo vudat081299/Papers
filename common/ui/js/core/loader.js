@@ -5,7 +5,7 @@
    — chạy sau khi mọi module của trang đã init, đặt trước hay sau kit.js đều được. */
 (function (Kit) {
   'use strict';
-  var VIZ = ['theme-colors', 'svg', 'scale', 'axis', 'plot-line', 'bar', 'heatmap', 'slider-bind', 'animate', 'numeric']
+  var VIZ = ['theme-colors', 'svg', 'scale', 'axis', 'plot-line', 'bar', 'heatmap', 'arcs', 'matrix', 'slider-bind', 'animate', 'numeric']
     .map(function (f) { return 'js/viz/' + f + '.js'; });
   /* name: tên module; files: file tính từ common/ui/; sel: selector CSS hoặc hàm(document) → bool; always: luôn nạp;
      deps: module phải nạp trước. Thứ tự dòng = thứ tự init. */

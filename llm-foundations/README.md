@@ -13,9 +13,11 @@ Live: <https://vudat081299.github.io/Papers/llm-foundations/>
 | `chapters/NN-slug.html` | một chương một file, chép từ `../templates/chapter.html` |
 | `glossary.html` | bảng mọi thuật ngữ, dựng từ glossary (không viết tay) |
 | `course.js` | danh sách chương (`window.COURSE`): một nguồn cho lộ trình, menu Chapters, Previous / Next |
-| `glossary.js` | thuật ngữ riêng của khoá (`window.GLOSSARY`) |
+| `glossary.js` | thuật ngữ riêng của khoá (`window.GLOSSARY`), **sinh** từ `content/glossary.md` bằng `tools/build-glossary.cjs` |
+| `js/chNN-<viz>.js` | JS của một hình tương tác trong chương NN, một hình một file |
+| `css/` | CSS riêng của chương, chỉ khi không thể đưa vào kit (hiện trống) |
 | `content/` | nội dung nguồn: `outline.md` (dàn ý, thứ tự chương, lý do gộp), `chapters/*.md`, `sources.md` (nguồn từng con số), `glossary.md` |
-| `tools/` | cổng kiểm riêng của khoá (tính lại số trong chương) |
+| `tools/` | `build-glossary.cjs` (sinh `glossary.js`), `check-glossary.cjs` (mọi `data-term` có trong glossary); sau này: script tính lại số |
 
 Luật riêng: [CLAUDE.md](CLAUDE.md). Việc dở: [HANDOFF.md](HANDOFF.md). Luật chung của repo: [`../CLAUDE.md`](../CLAUDE.md).
 
@@ -24,13 +26,11 @@ Luật riêng: [CLAUDE.md](CLAUDE.md). Việc dở: [HANDOFF.md](HANDOFF.md). Lu
 ```bash
 cd ..   # gốc repo
 python3 -m http.server 8000      # mở http://localhost:8000/llm-foundations/
-node tools/smoke.cjs llm-foundations/index.html llm-foundations/chapters/01-neural-network.html
+node tools/smoke.cjs llm-foundations/index.html llm-foundations/chapters/06-transformer.html
+node llm-foundations/tools/build-glossary.cjs   # sau khi sửa content/glossary.md
+node llm-foundations/tools/check-glossary.cjs   # mọi data-term có trong glossary
 ```
 
 ## Thêm hoặc dựng một chương
 
-1. Nội dung nguồn ở `content/chapters/NN-slug.md` (đã có dàn ý và lời giải thích theo lớp).
-2. Chép `../templates/chapter.html` thành `chapters/NN-slug.html`, đổi `<title>`, hero, điền các mục theo đúng thứ tự trong file nội dung.
-3. Mỗi thuật ngữ mới bọc `.term` và có mục trong `glossary.js`.
-4. Trong `course.js`, đổi `ready: true` cho chương ấy (thẻ lộ trình và Previous / Next mới trỏ tới nó).
-5. Chạy `node ../tools/smoke.cjs` qua HTTP; bấm thử mọi hình tương tác.
+Làm theo mục "Chapter page recipe" trong [CLAUDE.md](CLAUDE.md). Chương mẫu: `chapters/06-transformer.html`.

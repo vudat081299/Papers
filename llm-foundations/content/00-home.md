@@ -67,7 +67,7 @@ Mẹo: trước khi đọc phần giải thích, thử **đoán** kết quả c�
 | Năm | Bài báo | Một câu | Chương |
 |---|---|---|---|
 | 1986 | Rumelhart, Hinton, Williams — *Learning representations by back-propagating errors* ([doi](https://doi.org/10.1038/323533a0)) | Lan truyền ngược sai số giúp mạng nhiều layer tự học đặc trưng ẩn. | 02 |
-| 2012 | Krizhevsky, Sutskever, Hinton — *ImageNet Classification with Deep Convolutional Neural Networks* ([link](https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)) | CNN lớn + GPU + ReLU + dropout: top-5 error 15,3% so với 26,2% của đội hạng hai. | 03 |
+| 2012 | Krizhevsky, Sutskever, Hinton — *ImageNet Classification with Deep Convolutional Neural Networks* ([link](https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)) | CNN lớn + GPU + ReLU + dropout: top-5 error 15,3% (ensemble 7 CNN; 1 CNN: 18,2%) so với 26,2% của đội hạng hai. | 03 |
 | 2014 | Goodfellow et al. — *Generative Adversarial Nets* ([arXiv](https://arxiv.org/abs/1406.2661)) | Hai mạng thi đấu; cân bằng khi dữ liệu giả không phân biệt được với thật. | 04 |
 | 2015 | He, Zhang, Ren, Sun — *Deep Residual Learning for Image Recognition* ([arXiv](https://arxiv.org/abs/1512.03385)) | Lối tắt y = F(x) + x cho phép train mạng 152 layer. | 03 |
 | 2017 | Vaswani et al. — *Attention Is All You Need* ([arXiv](https://arxiv.org/abs/1706.03762)) | Transformer: chỉ dùng attention, song song hoá được; nền của mọi LLM. | 06 |

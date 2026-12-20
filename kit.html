@@ -260,6 +260,44 @@
           </div>
         </section>
 
+        <section class="k-section g-demo" id="matrix" data-files="matrix.css · js/viz/matrix.js · js/viz/arcs.js · heatmap.js (null = masked)">
+          <div class="k-section__head"><h2>Matrix, arcs &amp; masked heatmap</h2></div>
+          <p><code>V.matrix</code>: ma trận nhỏ có ngoặc, sửa được từng ô. <code>V.arcs</code>: cung từ một token tới các token nó nhìn, dày theo weight. Heatmap nhận ô <code>null</code> là ô bị che. <code>.k-viz__goal</code> là câu mục tiêu; <code>.k-viz__panels</code> xếp nhiều bảng nhỏ. JS của mẫu nằm cuối trang.</p>
+          <div class="g-live">
+            <figure class="k-viz" id="viz-matrix">
+              <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interactive</span>Edit Q, see causal weights</h3></header>
+              <p class="k-viz__goal"><b>Goal.</b> Sửa một ô của Q; weight và cung cập nhật ngay.</p>
+              <div class="k-viz__stage" data-stage></div>
+              <figcaption class="k-viz__caption">Chạm một token ở hàng cung để đổi token đang hỏi.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="k-section g-demo" id="arch" data-files="css/components/arch.css (CSS only)">
+          <div class="k-section__head"><h2>Architecture diagram</h2></div>
+          <p>Chồng khối theo luồng dữ liệu: <code>.k-arch__box</code>, mũi tên <code>.k-arch__arrow</code>, khung lặp <code>.k-arch__group[data-repeat]</code>, đường tắt <code>.k-arch__res</code> + nút cộng <code>.k-arch__add</code>. Trạng thái <code>.is-on</code> / <code>.is-dim</code> do JS của trang đặt. Hai cột: <code>.k-arch--cols</code>.</p>
+          <div class="g-live">
+            <div class="k-arch">
+              <div class="k-arch__col">
+                <p class="k-arch__title">Decoder block</p>
+                <div class="k-arch__box k-arch__box--io"><b>Input</b><span class="k-arch__shape">(n, d)</span></div>
+                <span class="k-arch__arrow" aria-hidden="true"></span>
+                <div class="k-arch__group" data-repeat="× N">
+                  <div class="k-arch__res" data-label="residual">
+                    <div class="k-arch__box" style="--c: var(--ink-4)"><b>LayerNorm</b></div>
+                    <span class="k-arch__arrow" aria-hidden="true"></span>
+                    <div class="k-arch__box is-on" style="--c: var(--c1)"><b>Attention</b><span>trộn giữa các token</span><span class="k-arch__shape">(n, d)</span></div>
+                    <span class="k-arch__arrow" aria-hidden="true"></span>
+                    <div class="k-arch__add" aria-label="add residual"></div>
+                  </div>
+                  <span class="k-arch__arrow" aria-hidden="true"></span>
+                  <div class="k-arch__box is-dim" style="--c: var(--c4)"><b>FFN</b><span class="k-arch__shape">(n, d)</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="k-section g-demo" id="stepper" data-files="css/components/stepper.css · stepper.js">
           <div class="k-section__head"><h2>Stepper</h2></div>
           <p>Đi từng bước một; phát sự kiện <code>k:step</code> để hình khác đồng bộ (ở đây: tô ô trong luồng bên dưới).</p>
@@ -442,6 +480,20 @@
       var hm = V.heatmap(hmBox, weights(1), { rows: toks, cols: toks, min: 0, max: 1, values: true, cell: 52, maxW: 300, label: 'Causal attention weights' });
       var bars = V.bars(barBox, weights(1)[3], { labels: toks, max: 1, label: 'Attention of the last token' });
       V.bind(fa.querySelector('[data-temp]'), function (t) { var W = weights(t); hm.update(W); bars.update(W[3]); }, { fmt: function (v) { return v.toFixed(1); } });
+
+      /* 2b. Matrix + arcs + masked heatmap */
+      var fm = document.getElementById('viz-matrix'), sm = fm.querySelector('[data-stage]');
+      var tk = ['A', 'B', 'C'], Qm = [[1, 0], [0, 1], [1, 1]], Km = [[1, 0], [0, 2], [1, 1]], sel = 2;
+      var pan = Kit.h('div', { class: 'k-viz__panels' }); sm.appendChild(pan);
+      var p1 = Kit.h('div', { class: 'k-viz__panel' }), p2 = Kit.h('div', { class: 'k-viz__panel' }), p3 = Kit.h('div', { class: 'k-viz__panel' });
+      pan.appendChild(p1); pan.appendChild(p2); sm.appendChild(p3);
+      function wts() { return Qm.map(function (q, i) { var w = V.softmax(Km.map(function (k, j) { return j <= i ? V.dot(q, k) / Math.SQRT2 : -Infinity; })); return w.map(function (x, j) { return j <= i ? x : null; }); }); }
+      var hmm = V.heatmap(p2, wts(), { rows: tk, cols: tk, min: 0, max: 1, values: true, cell: 44, maxW: 220, label: 'Masked weights' });
+      var ar = V.arcs(p3, tk, { gap: 90, h: 130, maxW: 360, label: 'Arcs' });
+      function upd() { var W = wts(); hmm.update(W); hmm.focus(sel); ar.update(sel, W[sel], { values: true }); }
+      V.matrix(p1, Qm, { name: 'Q', rows: tk, cols: ['d1', 'd2'], editable: true, step: 0.5, onChange: function (m) { Qm = m; upd(); } });
+      ar.onPick(function (i) { sel = i; upd(); });
+      upd();
 
       /* 3. Stepper ↔ flow */
       var flow = Kit.$$('#demo-flow > li');

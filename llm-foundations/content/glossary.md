@@ -144,3 +144,11 @@
 | Weight Sharing | weight-sharing | Dùng cùng một bộ weight ở nhiều vị trí (ví dụ cùng kernel cho mọi chỗ trong ảnh). | | 03 |
 | XOR | xor | Phép "hoặc loại trừ": đúng khi đúng một trong hai input là 1; một neuron đơn không giải được. | | 01 |
 | Zero-shot | zero-shot | Yêu cầu mô hình làm tác vụ chỉ bằng mô tả, không kèm ví dụ mẫu. | | 07 |
+| BLEU | bleu | Điểm 0–100 đo bản dịch máy giống bản dịch của người tới đâu, dựa trên các cụm từ trùng nhau. | Transformer big: 28,4 BLEU Anh→Đức (WMT 2014). | 06 |
+| Causal Mask | causal-mask | Che các token phía sau: mỗi token chỉ được nhìn chính nó và các token đứng trước, để không "nhìn trộm" đáp án. | Đặt điểm bằng −∞ trước softmax nên weight bằng 0. | 06 |
+| Instruction Tuning | instruction-tuning | Fine-tune mô hình trên nhiều cặp (yêu cầu, câu trả lời mẫu) để nó quen làm theo lời dặn. | SFT trên dữ liệu dạng hướng dẫn. | 09 |
+| IsoFLOP | isoflop | Một nhóm mô hình cùng tổng compute nhưng chia khác nhau giữa kích thước và dữ liệu; dùng để tìm cách chia tốt nhất. | Chinchilla, cách 2. | 08 |
+| Latent Vector | latent-vector | Vector nhiễu ngẫu nhiên đưa vào generator; mỗi vector khác nhau cho ra một mẫu khác nhau. | Ký hiệu z. | 04 |
+| RNN | rnn | Recurrent Neural Network: mạng đọc chuỗi từng phần tử một, mang theo một "bộ nhớ" nhỏ cập nhật sau mỗi bước. | Tuần tự nên khó chạy song song; Transformer thay nó. | 06 |
+| Sampling | sampling | Chọn token tiếp theo bằng cách rút ngẫu nhiên theo xác suất mô hình đưa ra, thay vì luôn lấy token cao nhất. | Mỗi lần chạy có thể ra kết quả khác. | 07 |
+| Word2Vec | word2vec | Phương pháp (2013) học embedding của từ từ các từ hay đi cùng nó; tiền thân của embedding trong LLM. | Mikolov et al. 2013; king − man + woman ≈ queen. | 05 |

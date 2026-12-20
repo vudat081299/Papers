@@ -1,0 +1,37 @@
+/* SƠ ĐỒ KIẾN TRÚC — chồng khối theo luồng dữ liệu (Transformer, ResNet, MoE…). Chỉ CSS; JS của trang dựng / đổi trạng thái.
+   div.k-arch > div.k-arch__col (> p.k-arch__title) > các phần tử theo thứ tự luồng:
+     div.k-arch__box (> b tên, span chú thích, span.k-arch__shape bên phải), span.k-arch__arrow (mũi tên ↓ giữa hai khối),
+     div.k-arch__group[data-repeat="× N"] (khung nét đứt cho phần lặp), div.k-arch__res[data-label="residual"] (đường tắt bên trái),
+     div.k-arch__add (nút ⊕ cộng residual).
+   Nhiều cột cạnh nhau (encoder | decoder): .k-arch--cols. Trạng thái: .is-on (đang nói tới), .is-dim (mờ), [hidden].
+   Màu chấm trước tên: style="--c: var(--c3)" trên .k-arch__box. */
+.k-arch { display: grid; gap: var(--s4); margin: 0; }
+.k-arch--cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); align-items: end; }
+.k-arch__col { display: flex; flex-direction: column; align-items: stretch; gap: 0; min-width: 0; }
+.k-arch__title { margin: 0 0 var(--s2) !important; color: var(--ink-3); font: 600 var(--fs-xs)/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.k-arch__box {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s2); min-width: 0; padding: var(--s2) var(--s3);
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface);
+  color: var(--ink-2); font-size: 13px; line-height: 1.4;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.k-arch__box > b { color: var(--ink); font-size: var(--fs-sm); font-weight: 650; }
+.k-arch__box > b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c, var(--ink-4)); vertical-align: 1px; }
+.k-arch__shape { margin-left: auto; color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); white-space: nowrap; }
+.k-arch__box--io { border-style: dashed; background: transparent; }
+.k-arch__arrow { display: block; height: 18px; color: var(--ink-4); font: 600 12px/18px var(--mono); text-align: center; }
+.k-arch__arrow::before { content: "↓"; }
+.k-arch__group { position: relative; display: flex; flex-direction: column; padding: var(--s5) var(--s3) var(--s3); border: 1px dashed var(--ink-4); border-radius: var(--r); transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+.k-arch__group[data-repeat]::after {
+  content: attr(data-repeat); position: absolute; top: 6px; right: var(--s3);
+  color: var(--ink-3); font: 650 var(--fs-xs)/1.2 var(--mono);
+}
+.k-arch__res { position: relative; display: flex; flex-direction: column; padding-left: 22px; }
+.k-arch__res::before { content: ""; position: absolute; top: -9px; bottom: 14px; left: 6px; width: 10px; border-top: 1.5px solid var(--ink-4); border-bottom: 1.5px solid var(--ink-4); border-left: 1.5px solid var(--ink-4); }
+.k-arch__res[data-label]::after { content: attr(data-label); position: absolute; top: 50%; left: -2px; color: var(--ink-3); font: 500 10px/1 var(--mono); transform: rotate(-90deg) translateX(50%); transform-origin: left top; white-space: nowrap; }
+.k-arch__add { display: grid; place-items: center; align-self: center; width: 26px; height: 26px; border: 1.5px solid var(--ink-3); border-radius: 50%; background: var(--surface); color: var(--ink); font: 700 15px/1 var(--mono); }
+.k-arch__add::before { content: "+"; }
+.k-arch .is-on { border-color: var(--accent-strong); background: var(--accent-soft); }
+.k-arch .k-arch__box.is-on { box-shadow: 0 0 0 1px var(--accent-strong); }
+.k-arch .is-dim { opacity: .42; }
+@media (prefers-reduced-motion: reduce) { .k-arch__box, .k-arch__group { transition: none; } }

@@ -1,0 +1,63 @@
+/* viz/matrix.js — ma trận nhỏ dạng bảng HTML có ngoặc, sửa được từng ô (Q, K, V, output…). CSS: css/components/matrix.css.
+   const m = V.matrix(container, M, {name, rows, cols, editable, step, digits, label, onChange});
+   name: chữ in đậm bên trái (TeX được: 'Q'); rows / cols: nhãn hàng / cột; editable: ô là <input type=number>;
+   onChange(M) gọi mỗi lần sửa (M là bản sao số). m.get(), m.set(M), m.mark(r, c, cls) tô hàng r (c bỏ trống)
+   hoặc ô (r, c) bằng class cls (mặc định 'is-hl'); m.mark(null) bỏ tô. */
+(function (Kit) {
+  'use strict';
+  var V = Kit.viz;
+  V.matrix = function (container, M, o) {
+    o = o || {};
+    var R = M.length, C = (M[0] || []).length, digits = o.digits == null ? 3 : o.digits;
+    var cells = [];
+    var table = Kit.h('table', { class: 'k-matrix__grid' });
+    if (o.cols) {
+      var hr = Kit.h('tr', null, [Kit.h('th', { 'aria-hidden': 'true' })].concat(o.cols.map(function (c) { return Kit.h('th', { scope: 'col' }, String(c)); })));
+      table.appendChild(Kit.h('thead', null, hr));
+    }
+    var body = Kit.h('tbody');
+    for (var i = 0; i < R; i++) {
+      var tr = Kit.h('tr');
+      tr.appendChild(Kit.h('th', { scope: 'row' }, o.rows ? String(o.rows[i]) : ''));
+      cells.push([]);
+      for (var j = 0; j < C; j++) {
+        var td = Kit.h('td');
+        var cell;
+        if (o.editable) {
+          cell = Kit.h('input', { class: 'k-matrix__in', type: 'number', inputmode: 'decimal', step: o.step || 0.1,
+            'aria-label': (o.name || 'M') + ' ' + (o.rows ? o.rows[i] : i + 1) + ', ' + (o.cols ? o.cols[j] : j + 1) });
+          cell.addEventListener('input', changed);
+        } else {
+          cell = Kit.h('span', { class: 'k-matrix__v' });
+        }
+        td.appendChild(cell);
+        tr.appendChild(td);
+        cells[i].push({ td: td, el: cell });
+      }
+      body.appendChild(tr);
+    }
+    table.appendChild(body);
+    var root = Kit.h('div', { class: 'k-matrix', role: 'group', 'aria-label': o.label || o.name || 'Matrix' },
+      [o.name ? Kit.h('span', { class: 'k-matrix__name' }, o.name) : null, Kit.h('div', { class: 'k-matrix__br' }, table)]);
+    container.appendChild(root);
+    function fmt(v) { return isFinite(v) ? String(+v.toFixed(digits)) : '—'; }
+    function set(m) {
+      M = m.map(function (r) { return r.slice(); });
+      cells.forEach(function (row, i) { row.forEach(function (c, j) {
+        if (o.editable) { if (document.activeElement !== c.el) c.el.value = fmt(M[i][j]); }
+        else c.el.textContent = fmt(M[i][j]);
+      }); });
+    }
+    function changed() {
+      cells.forEach(function (row, i) { row.forEach(function (c, j) { var v = parseFloat(c.el.value); M[i][j] = isFinite(v) ? v : 0; }); });
+      if (o.onChange) o.onChange(get());
+    }
+    function get() { return M.map(function (r) { return r.slice(); }); }
+    function mark(r, c, cls) {
+      cls = cls || 'is-hl';
+      cells.forEach(function (row, i) { row.forEach(function (x, j) { x.td.classList.toggle(cls, r != null && i === r && (c == null || j === c)); }); });
+    }
+    set(M);
+    return { el: root, get: get, set: set, mark: mark };
+  };
+})(window.Kit);

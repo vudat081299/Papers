@@ -7,6 +7,13 @@
 .k-viz__stage { position: relative; display: block; padding: var(--s3); background: var(--bg); }
 .k-viz__stage > svg, .k-viz__stage > canvas { display: block; width: 100%; height: auto; }
 .k-viz__stage--flush { padding: 0; }
+.k-viz__goal { margin: 0 !important; padding: var(--s2) var(--s4); border-bottom: 1px solid var(--line-2); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.55; }
+.k-viz__goal > b:first-child { margin-right: var(--s1); color: var(--ink); }
+/* Nhiều bảng / hình nhỏ trong một sân khấu: .k-viz__panels > .k-viz__panel (> p.k-label tiêu đề). --k-panel-min đổi bề rộng tối thiểu. */
+.k-viz__panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--k-panel-min, 200px)), 1fr)); align-items: start; gap: var(--s4); }
+.k-viz__panels + .k-viz__panels { margin-top: var(--s4); }
+.k-viz__panel { min-width: 0; overflow-x: auto; }
+.k-viz__panel > .k-label { margin: 0 0 var(--s2) !important; }
 .k-viz__body { padding: var(--s3) var(--s4); }
 .k-viz__body > :last-child { margin-bottom: 0; }
 .k-viz__caption { padding: var(--s3) var(--s4) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
@@ -33,6 +40,17 @@
 .k-svg .k-cell { stroke: var(--surface); stroke-width: 1; }
 .k-svg .k-cell.is-focus { stroke: var(--ink); stroke-width: 2; }
 .k-svg .k-hot { cursor: pointer; }
+.k-svg .k-cell.is-masked { fill: var(--chip); stroke: var(--line); stroke-dasharray: 3 3; }
+/* Cung attention (viz/arcs.js) */
+.k-svg .k-arc-tok rect { fill: var(--surface); stroke: var(--line); stroke-width: 1; transition: opacity var(--dur) var(--ease); }
+.k-svg .k-arc-tok text { fill: var(--ink); font-family: var(--mono); }
+.k-svg .k-arc-tok.is-from rect { stroke: var(--c2); stroke-width: 2; }
+.k-svg .k-arc-tok.is-from text { font-weight: 700; }
+.k-svg .k-arc-tok.is-masked { opacity: .4; }
+.k-svg .k-arc-tok:focus-visible { outline: none; }
+.k-svg .k-arc-tok:focus-visible rect { stroke: var(--ring); stroke-width: 2; }
+.k-svg .k-arc-val { fill: var(--ink); font-size: 12px; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+
 .k-viz-tip { position: absolute; z-index: 5; padding: 4px 8px; border-radius: var(--r-xs); background: var(--ink); color: var(--bg); font: 500 12px/1.4 var(--mono); white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 8px)); }
 /* Hàng token / ô chữ (Tokenization, Attention…) */
 .k-tokens { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--s3) 0; }

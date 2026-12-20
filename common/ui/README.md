@@ -25,7 +25,7 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | `kit.js` | file vào: tự định vị, áp theme, nạp `js/core/*` |
 | `css/tokens/` | `colors.css` (sáng, tối), `typography.css`, `spacing.css` (khoảng, bo, cao, khổ), `motion.css` |
 | `css/base/` | `reset.css`, `elements.css` (chữ trong `.k-article`), `layout.css` (khung trang, cột đọc) |
-| `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` |
+| `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` (riêng `matrix.css` đi với `js/viz/matrix.js`) |
 | `css/utilities/utilities.css` | lớp một việc, luật in |
 | `js/core/` | `dom.js`, `base-url.js`, `events.js`, `storage.js`, `loader.js` (bản đồ markup → module) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
@@ -206,8 +206,23 @@ Macro: `\R`, `\E`, `\softmax`. Khung:
   <figcaption class="k-viz__caption">Đọc hình thế nào.</figcaption>
 </figure>
 ```
-Thêm: `.k-viz__stage--flush`, `.k-viz__body`, `ul.k-legend` > `li` > `span.k-swatch(--line|--dot)` với `style="--c: var(--c2)"`,
+Thêm: `p.k-viz__goal` (câu mục tiêu, ngay dưới head: `<b>Goal.</b> …`), `.k-viz__panels` > `.k-viz__panel` (> `p.k-label`) xếp nhiều
+bảng / hình nhỏ thành lưới (`style="--k-panel-min: 160px"`), `.k-viz__stage--flush`, `.k-viz__body`, `ul.k-legend` > `li` > `span.k-swatch(--line|--dot)` với `style="--c: var(--c2)"`,
 `div.k-tokens` > `span.k-token` (`style="--c: var(--c3)"`, `<small>` id).
+
+### Sơ đồ kiến trúc — `arch.css` (chỉ CSS)
+
+```html
+<div class="k-arch"><div class="k-arch__col"><p class="k-arch__title">Decoder</p>
+  <div class="k-arch__box" style="--c: var(--c1)"><b>Attention</b><span>ghi chú</span><span class="k-arch__shape">(n, d)</span></div>
+  <span class="k-arch__arrow" aria-hidden="true"></span>
+  <div class="k-arch__group" data-repeat="× N">
+    <div class="k-arch__res" data-label="residual">…khối…<div class="k-arch__add" aria-label="add residual"></div></div>
+  </div>
+</div></div>
+```
+`.k-arch--cols`: nhiều cột cạnh nhau (encoder | decoder), tự xếp dọc trên điện thoại. `.k-arch__box--io`: ô vào / ra (viền đứt).
+Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ). Mẫu đồng bộ với stepper: `llm-foundations/js/ch06-transformer-flow.js`.
 
 ### Nút, ô nhập — `controls.css`
 
@@ -290,10 +305,13 @@ Màu luôn đọc từ token, nên vẽ lại trong `V.onTheme(fn)` là đủ ch
 | `axis.js` | `frame(svg, {m})`, `axes(svg, {x, y, frame, xLabel, yLabel, grid})`, `fmt(v, digits)` |
 | `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, area})`, `dot(parent, cx, cy, {r, color})`, `fn(f, [a, b], n)` |
 | `bar.js` | `bars(box, values, {labels, max, fmt, highlight})` → `{update(values)}` |
-| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, values, cell})` → `{update(M), focus(r, c)}` |
+| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, values, cell, maxW, fmt, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; ô `null` / `±Infinity` = bị che (kẻ đứt, không số); `focus(r)` tô cả hàng, `focus(null)` bỏ |
+| `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight |
+| `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, onChange})` → `{get(), set(M), mark(r, c, cls)}` — bảng HTML có ngoặc, CSS ở `matrix.css` |
 | `slider-bind.js` | `bind(input, fn, {output, fmt})` → `{get, set}`, `control(parent, {label, min, max, step, value, onInput})` |
 | `animate.js` | `loop(fn(dt, t))` → `{start, stop, toggle, running}`, `tween(from, to, ms, fn)`, `ease`, `reduced` |
 | `numeric.js` | `softmax(z, T)`, `dot`, `matvec`, `matmul`, `transpose`, `rng(seed)`, `randn(rng)`, `range`, `sum`, `argmax`, `round` |
 
+Lưu ý: rect của heatmap mang `data-r` / `data-c`; điều khiển của trang đừng đặt tên `data-r`, `data-c` (bộ chọn `[data-c]` sẽ trúng ô).
 Chữ, vạch trong SVG: class `k-t-muted`, `k-t-strong`, `k-t-mono`, `k-axis`, `k-grid`, `k-node`, `k-edge`, `k-cell`; không ghi mã màu.
 Mẫu đầy đủ (gradient descent, attention heatmap, softmax bars): script cuối `kit.html`.
