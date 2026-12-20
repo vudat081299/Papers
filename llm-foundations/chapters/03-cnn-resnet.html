@@ -1,0 +1,592 @@
+<!doctype html>
+<!-- Chương 03 — CNN, AlexNet &amp; ResNet. Nguồn chữ: content/chapters/03-cnn-resnet.md (đã kiểm: content/verify/alexnet.md, resnet.md).
+     Hình tương tác: js/ch03-*.js (mỗi hình một file). Cách dựng một chương: llm-foundations/CLAUDE.md, mục "Chapter page recipe". -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>CNN, AlexNet &amp; ResNet — LLM Foundations</title>
+  <meta name="description" content="CNN, AlexNet và ResNet giải thích dễ hiểu: kernel nhỏ trượt khắp ảnh để tìm mẫu, tính tay một feature map, và lối tắt residual giúp train mạng 152 layer.">
+  <link rel="stylesheet" href="../../common/ui/kit.css">
+  <script src="../../common/ui/kit.js"></script>
+  <script src="../course.js"></script>
+  <script src="../glossary.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+
+  <header class="k-nav">
+    <div class="k-nav__in">
+      <a class="k-brand" href="../../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ LLM Foundations</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="../index.html">Roadmap</a></li>
+        <li><button class="k-nav__link" type="button" data-k-nav-toggle>Chapters <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></li>
+        <li><a class="k-nav__link" href="../index.html#papers">Papers</a></li>
+        <li><a class="k-nav__link" href="../glossary.html">Glossary</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">
+        <svg class="k-ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>
+        <svg class="k-ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+      </button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="../index.html">Roadmap</a></li>
+          <li><a class="k-nav__link" href="../index.html#papers">Papers</a></li>
+          <li><a class="k-nav__link" href="../glossary.html">Glossary</a></li>
+          <li><a class="k-nav__link" href="../../index.html">All pages</a></li>
+        </ul>
+        <p class="k-nav__group">Chapters</p>
+        <ol class="k-nav__chapters" data-k-chapters></ol>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+
+
+
+        <!-- L0 · HERO -->
+        <header class="k-hero">
+          <p class="k-eyebrow"><span>Chapter 03</span><span class="k-meta__sep" aria-hidden="true"></span><span>Deep learning classics</span></p>
+          <h1 lang="en">CNN, AlexNet &amp; ResNet</h1>
+          <p class="k-hero__vi">Mạng tích chập — nhìn ảnh bằng bộ lọc trượt, đi thật sâu nhờ lối tắt</p>
+          <p class="k-hero__lead">Làm sao một mạng nhận ra con mèo trong ảnh — và vì sao mạng rất sâu lại học được? Chương này trả lời bằng <span class="term" data-term="cnn">CNN</span> (một bộ lọc nhỏ trượt khắp ảnh) và <span class="term" data-term="residual-connection">Residual Connection</span> (lối tắt cộng input vào output) — lối tắt mà về sau mọi <span class="term" data-term="transformer">Transformer</span> đều dùng. Chạm vào chữ gạch chấm để xem nghĩa.</p>
+          <div class="k-meta">
+            <span class="k-stars" data-stars="3" data-label="Learning priority 3 of 5"></span>
+            <span data-k-readtime></span>
+            <span lang="en">Paper: Krizhevsky et al., 2012 · He et al., 2015</span>
+          </div>
+        </header>
+
+        <!-- L0 · TL;DR + ví von -->
+        <aside class="k-tldr" id="tldr" aria-label="TL;DR">
+          <span class="k-tldr__label">TL;DR</span>
+          <p class="k-tldr__big">Một bộ lọc nhỏ trượt khắp ảnh để tìm cùng một mẫu ở mọi chỗ; mạng xếp nhiều lớp lọc như vậy, và lối tắt "+x" giúp xếp được rất sâu.</p>
+          <ul>
+            <li>Ảnh là một lưới số rất lớn. Thay vì nối mọi điểm ảnh với mọi neuron (quá nhiều weight), <span class="term" data-term="cnn">CNN</span> dùng một <span class="term" data-term="kernel">kernel</span> nhỏ (ví dụ 3×3) trượt khắp ảnh để tìm cạnh, góc, vân ở mọi chỗ.</li>
+            <li>Năm 2012, <span class="term" data-term="alexnet">AlexNet</span> chứng minh: CNN lớn + nhiều dữ liệu (<span class="term" data-term="imagenet">ImageNet</span>) + <span class="term" data-term="gpu">GPU</span> thắng áp đảo các phương pháp cũ.</li>
+            <li>Năm 2015, <span class="term" data-term="resnet">ResNet</span> thêm lối tắt (<span class="term" data-term="residual-connection">residual connection</span>) để train được mạng sâu 152 layer — lối tắt này về sau nằm trong mọi Transformer.</li>
+          </ul>
+        </aside>
+
+        <div class="k-callout k-callout--analogy">
+          <p class="k-callout__title">Ví von</p>
+          <p>Tìm Waldo trong tranh: bạn không nhìn cả bức tranh cùng lúc mà quét một "khung nhỏ" khắp tranh, tìm cùng một đặc điểm (áo sọc đỏ trắng). Kernel chính là khung nhỏ mang "đặc điểm cần tìm".</p>
+          <p><b>Chỗ ví von không khớp:</b> bạn biết trước Waldo trông thế nào; còn các số trong kernel do mạng <b>tự học</b>, và mỗi layer có rất nhiều kernel cùng quét, mỗi cái tìm một mẫu khác.</p>
+        </div>
+
+        <!-- L1 · TRỰC GIÁC: convolution -->
+        <section class="k-section" id="intuition">
+          <div class="k-section__head"><span class="k-level k-level--1">Basics</span><h2 data-toc="Convolution">Trượt một bộ lọc trên ảnh</h2></div>
+
+          <h3 id="convolution" data-toc="Convolution by hand">Convolution: tính tay trên ảnh 5×5</h3>
+          <p>Ảnh xám 5×5 (0 = đen, 9 = trắng): nửa trái tối, nửa phải sáng — có một <b>cạnh dọc</b> ở giữa. Ta dò nó bằng một kernel 3×3. Phép này gọi là <span class="term" data-term="convolution">Convolution</span>; ba bước, mỗi bước một tab:</p>
+          <div class="k-tabs">
+            <div class="k-tabs__list"><button class="k-tabs__tab">1 · Image</button><button class="k-tabs__tab">2 · Kernel</button><button class="k-tabs__tab">3 · Feature map</button></div>
+            <div class="k-tabs__panel">
+              <p><b>Ảnh 5×5.</b> Mỗi ô là độ sáng một điểm ảnh. Hai cột phải bằng 9 (trắng), ba cột trái bằng 0 (đen).</p>
+              <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                <tbody>
+                  <tr><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">9</td><td class="num">9</td></tr>
+                  <tr><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">9</td><td class="num">9</td></tr>
+                  <tr><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">9</td><td class="num">9</td></tr>
+                  <tr><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">9</td><td class="num">9</td></tr>
+                  <tr><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">9</td><td class="num">9</td></tr>
+                </tbody>
+              </table></div></div>
+            </div>
+            <div class="k-tabs__panel">
+              <p><b>Kernel "phát hiện cạnh dọc" 3×3.</b> Cột trái −1, cột phải +1: số lớn khi bên phải sáng hơn bên trái.</p>
+              <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                <tbody>
+                  <tr><td class="num">−1</td><td class="num">0</td><td class="num">1</td></tr>
+                  <tr><td class="num">−1</td><td class="num">0</td><td class="num">1</td></tr>
+                  <tr><td class="num">−1</td><td class="num">0</td><td class="num">1</td></tr>
+                </tbody>
+              </table></div></div>
+            </div>
+            <div class="k-tabs__panel">
+              <p><b>Trượt và cộng.</b> Đặt kernel lên góc trên-trái, nhân từng cặp ô chồng nhau rồi cộng → 1 số. Trượt sang phải 1 ô, làm lại… Kết quả là một <span class="term" data-term="feature-map">feature map</span> 3×3:</p>
+              <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                <tbody>
+                  <tr><td class="num">0</td><td class="num"><b>27</b></td><td class="num"><b>27</b></td></tr>
+                  <tr><td class="num">0</td><td class="num"><b>27</b></td><td class="num"><b>27</b></td></tr>
+                  <tr><td class="num">0</td><td class="num"><b>27</b></td><td class="num"><b>27</b></td></tr>
+                </tbody>
+              </table></div></div>
+              <ul>
+                <li>Ở vùng toàn đen: $(-1)\cdot0\cdot3 + 1\cdot0\cdot3 = 0$ → "không có cạnh".</li>
+                <li>Ở vùng có cạnh: cột trái kernel gặp 0, cột phải gặp 9: $(-1\cdot0)\cdot3 + (1\cdot9)\cdot3 = 27$ → "có cạnh mạnh".</li>
+              </ul>
+            </div>
+          </div>
+          <p>Dùng kernel cạnh <b>ngang</b> (kernel trên xoay ngang) trên cùng ảnh → toàn số 0: ảnh này không có cạnh ngang. Mỗi kernel là một "câu hỏi" về ảnh.</p>
+
+          <figure class="k-viz" id="viz-conv-slider">
+            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Kernel sliding over an image</h3>
+              <div class="k-btns">
+                <button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="step">Step</button>
+                <button class="k-btn k-btn--sm" type="button" data-act="play" aria-pressed="false">Play</button>
+                <button class="k-btn k-btn--sm" type="button" data-act="relu" aria-pressed="false">ReLU</button>
+                <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
+              </div></header>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy convolution = nhân từng ô rồi cộng, lặp ở mọi vị trí; kernel khác nhau phát hiện mẫu khác nhau.</p>
+            <div class="k-viz__stage" data-stage></div>
+            <div class="k-controls">
+              <label class="k-control"><span class="k-control__label">Image</span>
+                <select class="k-select" data-sel="img">
+                  <option value="v">Vertical edge (cạnh dọc)</option>
+                  <option value="h">Horizontal edge (cạnh ngang)</option>
+                  <option value="d">Diagonal (chéo)</option>
+                </select></label>
+              <label class="k-control"><span class="k-control__label">Kernel</span>
+                <select class="k-select" data-sel="ker">
+                  <option value="v">Vertical edge (−1 0 1)</option>
+                  <option value="h">Horizontal edge (chuyển vị)</option>
+                  <option value="b">Blur (mọi ô 1/9)</option>
+                  <option value="c">Custom (tự chỉnh)</option>
+                </select></label>
+            </div>
+            <dl class="k-readouts">
+              <div><dt>Position</dt><dd data-k="pos">—</dd></div>
+              <div><dt>Window sum</dt><dd data-k="sum">—</dd></div>
+              <div><dt>Feature map</dt><dd data-k="fm">—</dd></div>
+              <div><dt>Output size</dt><dd data-k="size">(5 − 3) / 1 + 1 = 3 → 3×3</dd></div>
+            </dl>
+            <figcaption class="k-viz__caption">
+              <p>Bấm Step để trượt khung tím từng ô (theo hàng), Play để tự chạy; chạm một ô của feature map để nhảy tới vị trí đó. Kernel: ô cam là số âm, ô xanh là số dương. Chọn <em>Custom</em> để tự gõ 9 số (mặc định là kernel cạnh dọc đảo dấu: 1, 0, −1). <b>Để ý:</b> ảnh cạnh dọc + kernel cạnh dọc → ba hàng (0, 27, 27). Cùng ảnh + kernel cạnh ngang → toàn 0. Bật <span class="term" data-term="relu">ReLU</span> với kernel đảo dấu → toàn 0: cạnh "tối→sáng" và "sáng→tối" là hai mẫu khác nhau. Ảnh 5×5, kernel 3×3, <span class="term" data-term="stride">stride</span> 1 → output 3×3 = (5−3)/1+1. Phép tính ở đây (không lật kernel) đúng ra là cross-correlation — quy ước các thư viện deep learning gọi là convolution.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Mỗi ô của feature map = tổng 9 tích giữa khung 3×3 của ảnh và kernel. Ảnh cạnh dọc (ba cột trái 0, hai cột phải 9) với kernel cạnh dọc (−1, 0, 1 mỗi hàng) cho ba hàng giống nhau (0, 27, 27): vùng đen cho 0, vùng có cạnh cho $1\cdot9\cdot3=27$. Cùng ảnh với kernel cạnh ngang cho toàn 0. Kernel đảo dấu cho (0, −27, −27); qua ReLU thành toàn 0.</p></div></details>
+            </figcaption>
+          </figure>
+
+          <p><b>Điểm mấu chốt:</b> các con số trong kernel <b>không do người đặt</b> — mạng tự học bằng <span class="term" data-term="gradient-descent">gradient descent</span> (<a href="02-learning.html">chương 02</a>). Layer đầu thường học được kernel giống bộ phát hiện cạnh, màu; layer sâu hơn ghép chúng thành mắt, tai, rồi cả khuôn mặt mèo.</p>
+
+          <h3 id="why-conv" data-toc="Why not fully-connected">Vì sao không dùng fully-connected?</h3>
+          <p>Ảnh 224×224×3 có 150.528 số. Nối thẳng vào 4096 neuron cần $150{.}528\times4096\approx616$ <b>triệu</b> weight — chỉ cho một layer. Layer convolution đầu tiên của AlexNet (96 kernel 11×11×3) chỉ có $96\times11\times11\times3=34{.}848$ weight. Hai ý tưởng giúp tiết kiệm:</p>
+          <div class="k-compare">
+            <div class="k-compare__good"><h4>Local connectivity</h4><p>Kết nối cục bộ (<span class="term" data-term="local-connectivity">local connectivity</span>): mỗi output chỉ nhìn một vùng nhỏ của ảnh, không nhìn cả ảnh.</p></div>
+            <div class="k-compare__good"><h4>Weight sharing</h4><p>Dùng chung weight (<span class="term" data-term="weight-sharing">weight sharing</span>): cùng một kernel dùng cho mọi vị trí — cái cạnh ở góc trái hay góc phải đều là cạnh.</p></div>
+          </div>
+        </section>
+
+        <!-- L1 · TRỰC GIÁC: hai cột mốc -->
+        <section class="k-section" id="milestones">
+          <div class="k-section__head"><span class="k-level k-level--1">Basics</span><h2 data-toc="AlexNet &amp; ResNet">Hai cột mốc: AlexNet và ResNet</h2></div>
+
+          <h3 id="alexnet" data-toc="AlexNet (2012)">AlexNet (2012): cú hích của deep learning</h3>
+          <p>Cuộc thi ILSVRC (một phần của <span class="term" data-term="imagenet">ImageNet</span>): 1,2 triệu ảnh train, 1000 lớp. <span class="term" data-term="alexnet">AlexNet</span>: 5 layer convolution + 3 layer fully-connected, 60 triệu <span class="term" data-term="parameter">parameter</span>, <span class="term" data-term="softmax">softmax</span> 1000 lớp ở cuối. Bốn thứ làm nên khác biệt:</p>
+          <ol class="k-flow">
+            <li><b>Big data</b>Dữ liệu lớn (ImageNet) — đủ lớn để train mạng to, nhưng mạng 60 triệu parameter vẫn <span class="term" data-term="overfitting">overfit</span> nặng nếu thiếu data augmentation và dropout.</li>
+            <li><b>GPU</b>Train trên 2 GPU GTX 580 (3 GB mỗi cái) trong 5–6 ngày; mạng được chia đôi qua 2 GPU.</li>
+            <li><b>ReLU</b><span class="term" data-term="relu">ReLU</span> thay cho tanh — nhanh hơn ~6 lần để đạt cùng training error trong thí nghiệm của bài báo (CIFAR-10, mạng 4 layer).</li>
+            <li><b>Dropout</b><span class="term" data-term="dropout">Dropout</span> — tắt ngẫu nhiên neuron khi train (xác suất 0,5) ở 2 layer fully-connected đầu, chống overfitting.</li>
+          </ol>
+          <p>Kết quả ILSVRC-2012: <b>top-5 error 15,3%</b> (trung bình dự đoán của 7 CNN; một CNN đơn lẻ: 18,2% trên validation), đội hạng hai 26,2%. <span class="term" data-term="top-5-error">Top-5 error</span> = tỉ lệ ảnh mà đáp án đúng <em>không</em> nằm trong 5 dự đoán hàng đầu.</p>
+
+          <h3 id="resnet" data-toc="ResNet (2015)">ResNet (2015): đi sâu bằng lối tắt</h3>
+          <p>Suy nghĩ tự nhiên: mạng sâu hơn thì mạnh hơn. Nhưng He et al. thấy điều lạ: mạng thường ("plain") 56 layer có <b>training error cao hơn</b> mạng 20 layer (CIFAR-10). Không phải overfitting (overfitting thì train error thấp, test error cao) — mà là <b>khó tối ưu</b>: gọi là <span class="term" data-term="degradation-problem">degradation problem</span>.</p>
+          <div class="k-callout k-callout--note">
+            <p class="k-callout__title">Ghi chú</p>
+            <p>Tác giả cho rằng nguyên nhân <em>khó có thể</em> là vanishing gradient: các mạng plain này đều có BatchNorm, và họ kiểm tra thấy gradient lan ngược vẫn có độ lớn bình thường. Lý do thật sự "sẽ được nghiên cứu sau" (bài báo chỉ phỏng đoán plain net hội tụ rất chậm).</p>
+          </div>
+          <p>Lập luận: mạng 56 layer <em>ít nhất</em> phải làm được như mạng 20 layer — chỉ cần 36 layer thêm vào "không làm gì" (trả lại đúng input, gọi là identity). Vậy mà optimizer không tìm ra được. <b>Lời giải:</b> đừng bắt các layer học cả hàm $H(x)$; hãy cho chúng học <b>phần chênh lệch</b> $F(x)=H(x)-x$, rồi cộng input trở lại:</p>
+          <p>$$y = F(x) + x$$</p>
+          <p>Muốn "không làm gì" thì chỉ cần $F(x)=0$ — đẩy weight về 0 được <em>giả thuyết</em> là dễ hơn (tác giả hỗ trợ bằng thí nghiệm: các residual function học được có đầu ra nhỏ, Fig. 7). Đường "+x" là lối tắt (<span class="term" data-term="skip-connection">skip connection</span>); dạng identity không thêm parameter nào.</p>
+          <p>Số liệu ImageNet (top-1 error, validation, Table 2 của bài báo):</p>
+          <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+            <thead><tr><th></th><th class="num">18 layer</th><th class="num">34 layer</th></tr></thead>
+            <tbody>
+              <tr><td><b>Plain</b></td><td class="num">27,94%</td><td class="num">28,54% (<b>tệ hơn</b> 18)</td></tr>
+              <tr class="is-hl"><td><b>ResNet</b></td><td class="num">27,88%</td><td class="num">25,03% (<b>tốt hơn</b> 18)</td></tr>
+            </tbody>
+          </table></div></div>
+
+          <figure class="k-viz" id="viz-residual-gradient">
+            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive · toy model</span>Why the shortcut lets gradient through</h3>
+              <div class="k-btns"><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button></div></header>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy gradient qua $L$ layer plain là tích của $L$ hệ số $g$ (dễ teo về 0), còn qua residual là tích của $(1+g)$ nên không teo. Đây là <b>mô hình đồ chơi</b> minh hoạ cấu trúc phép nhân; bài ResNet 2015 không dùng lập luận này để giải thích degradation.</p>
+            <div class="k-viz__stage" data-stage></div>
+            <div class="k-controls">
+              <label class="k-control"><span class="k-control__label">Layers L <output></output></span><input class="k-range" type="range" min="1" max="60" step="1" value="20" data-in="L"></label>
+              <label class="k-control"><span class="k-control__label">Local derivative g <output></output></span><input class="k-range" type="range" min="-0.9" max="1.5" step="0.05" value="0.5" data-in="g"></label>
+            </div>
+            <dl class="k-readouts">
+              <div><dt>Plain gᴸ</dt><dd data-k="plain">—</dd></div>
+              <div><dt>Residual (1+g)ᴸ</dt><dd data-k="res">—</dd></div>
+              <div><dt>1 + L·g</dt><dd data-k="lin">—</dd></div>
+            </dl>
+            <figcaption class="k-viz__caption">
+              <p>Mỗi ô vuông là một layer; gradient đi từ phải (output) sang trái (input). Thanh trên mỗi ô là độ lớn gradient tại layer đó, thang log: vạch giữa là 1, thanh lên là lớn hơn 1, thanh xuống là nhỏ hơn 1 (mũi tên ở đầu thanh: vượt khung). <b>Để ý:</b> $L=20$, $g=0{,}5$: plain $0{,}5^{20}\approx9{,}5\cdot10^{-7}$ (gần như mất); residual $1{,}5^{20}\approx3325$ (không mất, nhưng có thể phình — thực tế cần normalization và khởi tạo nhỏ cho $F$). Kéo $g$ về gần 0 (F gần 0 lúc đầu): $(1+g)^L\approx1+Lg$, tức gần 1 khi $Lg$ nhỏ — gradient đi thẳng qua lối tắt.</p>
+              <p>Mô hình vô hướng đơn giản hoá: mạng thật là ma trận Jacobian, không phải một số, và bỏ qua ReLU sau phép cộng của ResNet gốc. Lập luận gradient này đến từ phân tích sau (He et al. 2016, "Identity Mappings"), không phải từ bài 2015. Không dùng để dự đoán số liệu thật.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Plain: $x_{\ell+1}=f_\ell(x_\ell)$ với $\partial x_{\ell+1}/\partial x_\ell=g$, nên gradient tại layer đầu là $g^L$. Residual: $x_{\ell+1}=x_\ell+f_\ell(x_\ell)$, đạo hàm $1+g$, gradient $(1+g)^L$. Với $L=20$, $g=0{,}5$: $9{,}54\cdot10^{-7}$ so với $3325$. Với $g$ âm, $1+g$ có thể nhỏ hơn 1 và residual cũng teo; với $|g|&lt;1$ plain luôn teo.</p></div></details>
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- L2 · CƠ CHẾ -->
+        <section class="k-section" id="mechanism">
+          <div class="k-section__head"><span class="k-level k-level--2">Deeper</span><h2 data-toc="Mechanism">Cách hoạt động, từng bước</h2></div>
+          <p>Một CNN phân loại ảnh, từ điểm ảnh tới xác suất 1000 lớp:</p>
+          <div class="k-stepper" id="cnn-steps" aria-label="A CNN, step by step">
+            <ol class="k-stepper__steps">
+              <li class="k-stepper__step"><h4>1 · Input</h4><p>Ảnh $H\times W\times C$, ví dụ 224×224×3 kênh màu.</p></li>
+              <li class="k-stepper__step"><h4>2 · Convolution</h4><p>$K$ kernel kích thước $k\times k\times C$ trượt với bước (stride) $s$ → $K$ feature map.</p></li>
+              <li class="k-stepper__step"><h4>3 · ReLU</h4><p>Áp activation ReLU lên từng phần tử: giữ số dương, đổi số âm thành 0.</p></li>
+              <li class="k-stepper__step"><h4>4 · Pooling</h4><p><span class="term" data-term="pooling">Pooling</span> (ví dụ max-pooling 3×3, stride 2): thu nhỏ feature map, giữ giá trị lớn nhất mỗi vùng.</p></li>
+              <li class="k-stepper__step"><h4>5 · Repeat</h4><p>Lặp lại conv → ReLU → (pool) nhiều lần: ảnh nhỏ dần, số kênh (đặc trưng) tăng dần.</p></li>
+              <li class="k-stepper__step"><h4>6 · Classify</h4><p>Duỗi phẳng, qua vài layer fully-connected, softmax ra xác suất 1000 lớp.</p></li>
+              <li class="k-stepper__step"><h4>7 · Residual (ResNet)</h4><p>Mỗi khối 2–3 conv có đường tắt cộng input vào output: $y = F(x) + x$.</p></li>
+            </ol>
+          </div>
+
+          <h3 id="conv-formula" data-toc="Conv formula">Convolution 2D</h3>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">2D convolution, one kernel, C input channels</p>
+            <div class="k-formula__tex">$$\text{out}[i,j] = b + \sum_{c=1}^{C}\sum_{u=0}^{k-1}\sum_{v=0}^{k-1} K[c,u,v]\cdot I[c,\ s\,i+u,\ s\,j+v]$$</div>
+            <dl class="k-formula__legend">
+              <dt>$I$</dt><dd>input có $C$ kênh</dd>
+              <dt>$K$</dt><dd>kernel kích thước $k\times k$ cho mỗi kênh</dd>
+              <dt>$s$</dt><dd>stride — bước trượt</dd>
+              <dt>$b$</dt><dd>bias</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: tại ô $(i, j)$ của output, cộng tích của kernel với vùng ảnh nó đang phủ, qua mọi kênh và mọi ô của kernel, rồi cộng bias. Mỗi kernel cho ra <b>một</b> feature map.</p>
+          </div>
+
+          <h3 id="output-size" data-toc="Output size">Kích thước output và số parameter</h3>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">Output size</p>
+            <div class="k-formula__tex">$$H_{out} = \left\lfloor\frac{H - k + 2p}{s}\right\rfloor + 1$$</div>
+            <dl class="k-formula__legend">
+              <dt>$H$</dt><dd>chiều cao input</dd>
+              <dt>$k$</dt><dd>kích thước kernel</dd>
+              <dt>$p$</dt><dd>padding — số hàng 0 đệm thêm mỗi bên (0 nếu không đệm)</dd>
+              <dt>$\lfloor\cdot\rfloor$</dt><dd>làm tròn xuống</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: đếm xem kernel đặt được bao nhiêu chỗ khi trượt từng bước $s$ trên ảnh đã đệm. Ví dụ ảnh 5, kernel 3, stride 1: $(5-3)/1+1=3$.</p>
+          </div>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">Parameters of a conv layer</p>
+            <div class="k-formula__tex">$$\#\text{params} = K\cdot(k\cdot k\cdot C + 1)$$</div>
+            <dl class="k-formula__legend">
+              <dt>$K$</dt><dd>số kernel (= số feature map ra)</dd>
+              <dt>$k\cdot k\cdot C$</dt><dd>số weight của một kernel</dd>
+              <dt>$+1$</dt><dd>bias của kernel đó</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: số parameter <b>không phụ thuộc kích thước ảnh</b> — nhờ weight sharing.</p>
+          </div>
+
+          <figure class="k-viz" id="viz-conv-size">
+            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Output size &amp; parameter calculator</h3>
+              <div class="k-btns">
+                <button class="k-btn k-btn--sm" type="button" data-preset="quiz1">Quiz 1</button>
+                <button class="k-btn k-btn--sm" type="button" data-preset="quiz2">Quiz 2</button>
+                <button class="k-btn k-btn--sm" type="button" data-preset="alex224">AlexNet @224</button>
+                <button class="k-btn k-btn--sm" type="button" data-preset="alex227">@227</button>
+                <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
+              </div></header>
+            <p class="k-viz__goal"><b>Goal.</b> Thử hai công thức trên: thấy kernel đặt được ở bao nhiêu chỗ trên một hàng ảnh, và số parameter của layer chỉ phụ thuộc $K$, $k$, $C$ — không phụ thuộc $H$.</p>
+            <div class="k-viz__stage" data-stage></div>
+            <div class="k-controls">
+              <label class="k-control"><span class="k-control__label">Input H <output></output></span><input class="k-range" type="range" min="5" max="256" step="1" value="5" data-in="H"></label>
+              <label class="k-control"><span class="k-control__label">Kernel k <output></output></span><input class="k-range" type="range" min="1" max="11" step="1" value="3" data-in="k"></label>
+              <label class="k-control"><span class="k-control__label">Padding p <output></output></span><input class="k-range" type="range" min="0" max="5" step="1" value="0" data-in="p"></label>
+              <label class="k-control"><span class="k-control__label">Stride s <output></output></span><input class="k-range" type="range" min="1" max="4" step="1" value="1" data-in="s"></label>
+              <label class="k-control"><span class="k-control__label">Input channels C <output></output></span><input class="k-range" type="range" min="1" max="256" step="1" value="1" data-in="C"></label>
+              <label class="k-control"><span class="k-control__label">Kernels K <output></output></span><input class="k-range" type="range" min="1" max="384" step="1" value="1" data-in="K"></label>
+            </div>
+            <dl class="k-readouts">
+              <div><dt>Hₒᵤₜ</dt><dd data-k="out">—</dd></div>
+              <div><dt>Conv params</dt><dd data-k="params">—</dd></div>
+              <div><dt>Fully-connected to 4096</dt><dd data-k="fc">—</dd></div>
+            </dl>
+            <figcaption class="k-viz__caption">
+              <p>Dải ô là một hàng của ảnh (ô sọc là padding); khung tô là các vị trí kernel đặt được, mỗi bước cách nhau $s$ ô. Khi ảnh dài, chỉ vẽ vài khung đầu và khung cuối. <b>Để ý:</b> bấm <em>Quiz 1</em> (ảnh 32, kernel 5×5) → $H_{out}=28$; <em>Quiz 2</em> (64 kernel 3×3 trên 3 kênh) → 1792 parameter — kéo $H$ đi đâu thì số này cũng không đổi. AlexNet conv1 (96 kernel 11×11×3, stride 4): với 224 ra $54{,}25$ — không nguyên; với 227 ra 55. Cột "fully-connected" so với việc nối cả ảnh $H\times H\times C$ vào 4096 neuron: 224×224×3 cần ≈ 616 triệu weight.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>$H_{out}=\lfloor(H-k+2p)/s\rfloor+1$; số parameter $=K(k^2C+1)$. Ví dụ: (32, 5, 0, 1) → 28; (224, 11, 0, 4) → 54,25 (bài báo ghi 224, không nguyên); (227, 11, 0, 4) → 55. AlexNet conv1: $96\cdot11\cdot11\cdot3=34.848$ weight + 96 bias $=34.944$ parameter. Fully-connected 224×224×3 → 4096: $150.528\times4096\approx616$ triệu.</p></div></details>
+            </figcaption>
+          </figure>
+
+          <h3 id="residual-formula" data-toc="Residual block">Residual block</h3>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">Residual block</p>
+            <div class="k-formula__tex">$$\mathbf y = \mathcal F(\mathbf x, \{W_i\}) + \mathbf x$$</div>
+            <dl class="k-formula__legend">
+              <dt>$\mathcal F$</dt><dd>"nhánh chính": 2–3 layer conv (+ BatchNorm, ReLU) với weight $W_i$</dd>
+              <dt>$+\mathbf x$</dt><dd>lối tắt identity, không có parameter</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: output bằng phần nhánh chính học được cộng với chính input. Khi số kênh của $\mathcal F(\mathbf x)$ khác $\mathbf x$, bài báo có hai cách: (A) giữ identity và đệm thêm số 0 cho đủ kênh (không thêm parameter), hoặc (B) dùng phép chiếu $W_s\mathbf x$ (conv 1×1) thay cho $\mathbf x$.</p>
+          </div>
+        </section>
+
+        <!-- L3 · ĐÀO SÂU -->
+        <section class="k-section" id="deep-dive">
+          <div class="k-section__head"><span class="k-level k-level--3">Expert</span><h2 data-toc="Deep dive">Đào sâu</h2></div>
+          <p>Cho người muốn đọc kiến trúc, cài đặt, hay so với bài báo. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.</p>
+
+          <details class="k-details k-details--deep"><summary>Kiến trúc AlexNet (§3.5 bài báo)</summary><div class="k-details__body">
+            <ol class="k-flow k-flow--arrows">
+              <li><b>conv1</b>96 kernel 11×11×3, stride 4 → LRN, max-pool</li>
+              <li><b>conv2</b>256 kernel 5×5×48 → LRN, max-pool</li>
+              <li><b>conv3–5</b>384 3×3×256 → 384 3×3×192 → 256 3×3×192 → max-pool</li>
+              <li><b>FC</b>4096 → 4096 → 1000 + softmax</li>
+            </ol>
+            <p>Các kích thước "×48", "×192" là do mạng chia đôi trên 2 GPU (mỗi nửa chỉ thấy kênh trên GPU của nó ở conv2, conv4, conv5).</p>
+            <ul>
+              <li><b>Lưu ý số học:</b> bài báo ghi input 224×224, nhưng $(224-11)/4+1=54{,}25$ không nguyên; với 227×227 thì ra 55 — một mâu thuẫn đã được cộng đồng ghi nhận. Bản cài đặt hiện đại thường dùng 227 hoặc thêm padding.</li>
+              <li><b>Overlapping pooling</b> (cửa sổ $z=3$, stride $s=2$) giảm top-1/top-5 error 0,4%/0,3% so với $z=s=2$.</li>
+              <li><b>Local Response Normalization</b> — giảm 1,4%/1,2%; ngày nay hầu như được thay bằng <span class="term" data-term="batch-normalization">BatchNorm</span>.</li>
+              <li><b>Huấn luyện:</b> <span class="term" data-term="sgd">SGD</span> batch 128, momentum 0,9, weight decay 0,0005, $\eta_0=0{,}01$ chia 10 khi validation error ngừng cải thiện (3 lần), ~90 epoch. <span class="term" data-term="data-augmentation">Data augmentation</span>: cắt ngẫu nhiên 224×224 từ ảnh 256×256 + lật ngang; thay đổi cường độ màu theo PCA.</li>
+              <li><b>Pre-train rồi fine-tune đã có ở đây:</b> hai trong bảy CNN của bản nộp ILSVRC-2012 được pre-train trên toàn bộ ImageNet Fall 2011 (15 triệu ảnh, 22 nghìn lớp) rồi "fine-tuning" trên ILSVRC-2012 (bài báo, Table 2) — cùng tinh thần với GPT (<a href="07-pretraining.html">ch.07</a>, <a href="09-finetuning-rlhf.html">09</a>), nhưng đây là pre-train <b>có nhãn</b> (supervised); bài báo nói rõ không dùng unsupervised pre-training.</li>
+            </ul>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Ensemble và số liệu chi tiết (Table 2 AlexNet)</summary><div class="k-details__body">
+            <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+              <thead><tr><th>Cấu hình</th><th class="num">Top-5 error</th><th>Tập</th></tr></thead>
+              <tbody>
+                <tr><td>1 CNN</td><td class="num">18,2%</td><td>val</td></tr>
+                <tr><td>5 CNN</td><td class="num">16,4%</td><td>val</td></tr>
+                <tr><td>1 CNN pre-train trên Fall 2011</td><td class="num">16,6%</td><td>val</td></tr>
+                <tr class="is-hl"><td>7 CNN</td><td class="num">15,3%</td><td>test</td></tr>
+              </tbody>
+            </table></div></div>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>ResNet — vì sao gradient đi qua dễ</summary><div class="k-details__body">
+            <p>Với $\mathbf x_{\ell+1}=\mathbf x_\ell+\mathcal F(\mathbf x_\ell)$, Jacobian là $I + \partial\mathcal F/\partial\mathbf x_\ell$. Qua nhiều block, gradient chứa một số hạng đi thẳng qua tích các ma trận đơn vị — không bị nhân dồn bởi các Jacobian nhỏ. Bản vô hướng của ý này chính là hình "Why the shortcut lets gradient through" ở trên.</p>
+            <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý nguồn</p><p>Lập luận gradient này <b>không có trong bài ResNet 2015</b> — bài đó còn nói degradation khó có thể do <span class="term" data-term="vanishing-gradient">vanishing gradient</span> vì mạng plain đã có BatchNorm. Phân tích dựa trên $I+\partial\mathcal F/\partial\mathbf x$ là của He et al. 2016, "Identity Mappings in Deep Residual Networks", và chính xác khi <em>không</em> có ReLU sau phép cộng (kiểu pre-activation); khối gốc ở pseudo-code bên dưới có ReLU sau phép cộng nên chỉ gần đúng.</p></div>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Bottleneck block và chi phí tính toán</summary><div class="k-details__body">
+            <p>ResNet-50/101/152 dùng bottleneck: conv 1×1 giảm kênh → conv 3×3 → conv 1×1 tăng kênh, để giảm chi phí. Lối tắt identity đặc biệt quan trọng ở đây: đổi sang projection sẽ làm gấp đôi độ phức tạp và kích thước mô hình. Các độ sâu trong bài: 18/34/50/101/152 layer.</p>
+            <table class="k-table k-table--compact" data-k-sort>
+              <thead><tr><th>Model</th><th class="num">FLOPs (multiply-add)</th></tr></thead>
+              <tbody>
+                <tr><td>ResNet-34 (và plain-34)</td><td class="num" data-value="3.6">3,6 tỉ — 18% VGG-19</td></tr>
+                <tr><td>ResNet-50</td><td class="num" data-value="3.8">3,8 tỉ</td></tr>
+                <tr class="is-hl"><td>ResNet-152</td><td class="num" data-value="11.3">11,3 tỉ</td></tr>
+                <tr><td>VGG-16</td><td class="num" data-value="15.3">15,3 tỉ</td></tr>
+                <tr><td>VGG-19</td><td class="num" data-value="19.6">19,6 tỉ</td></tr>
+              </tbody>
+            </table>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Ba kiểu shortcut (Table 3, top-1 val, 34 layer)</summary><div class="k-details__body">
+            <table class="k-table k-table--compact" data-k-sort>
+              <thead><tr><th>Kiểu</th><th>Cách làm</th><th class="num">Top-1 error</th></tr></thead>
+              <tbody>
+                <tr><td>(A)</td><td>Đệm số 0 khi tăng kênh</td><td class="num" data-value="25.03">25,03%</td></tr>
+                <tr><td>(B)</td><td>Projection chỉ khi tăng kênh</td><td class="num" data-value="24.52">24,52%</td></tr>
+                <tr><td>(C)</td><td>Mọi shortcut đều là projection</td><td class="num" data-value="24.19">24,19%</td></tr>
+              </tbody>
+            </table>
+            <p>Chênh lệch nhỏ nên tác giả kết luận projection không thiết yếu để giải degradation; ResNet-50/101/152 dùng (B).</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Giới hạn của độ sâu: ResNet-1202</summary><div class="k-details__body">
+            <p>ResNet-1202 trên CIFAR-10 (19,4 triệu parameter) có test error 7,93%, <em>tệ hơn</em> ResNet-110 (6,43% là lần tốt nhất trong 5 lần chạy; trung bình 6,61±0,16%) dù training error tương tự (cả hai rất thấp; 1202 layer đạt &lt;0,1%) — tác giả cho là overfitting trên tập dữ liệu nhỏ. Residual giải quyết bài toán <b>tối ưu</b>, không giải quyết overfitting.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Pseudo-code residual block (PyTorch-style)</summary><div class="k-details__body">
+<pre><code>def residual_block(x):
+    out = relu(bn1(conv3x3_a(x)))
+    out = bn2(conv3x3_b(out))
+    return relu(out + x)        # lối tắt identity</code></pre>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Từ CNN sang Transformer</summary><div class="k-details__body">
+            <p>Transformer bỏ convolution nhưng giữ residual connection quanh <em>mọi</em> sub-layer (attention và FFN), theo sau là <span class="term" data-term="layer-normalization">LayerNorm</span>, tức $\mathrm{LayerNorm}(x+\mathrm{Sublayer}(x))$ (<a href="06-transformer.html">ch.06</a>); bài "Attention Is All You Need" trích dẫn ResNet cho ý tưởng này.</p>
+          </div></details>
+        </section>
+
+        <!-- LƯU Ý -->
+        <section class="k-section" id="pitfalls">
+          <div class="k-section__head"><h2 data-toc="Pitfalls">Hiểu lầm thường gặp</h2></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Kernel do kỹ sư thiết kế"</p><p>Nghe hợp lý vì ví dụ kernel cạnh dọc rất "có chủ ý". Trong CNN, kernel là weight được học; ví dụ chỉ minh hoạ loại mẫu mà kernel học được thường giống.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Mạng sâu hơn kém hơn là do overfitting"</p><p>Degradation problem khác overfitting: chính <b>training error</b> cũng tăng. Đây là vấn đề tối ưu.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Residual = thêm thông tin mới"</p><p>Lối tắt không thêm parameter; nó chỉ đổi cách <em>tham số hoá</em> để việc học "thay đổi nhỏ quanh identity" trở nên dễ.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "AlexNet là CNN đầu tiên"</p><p>Không: LeNet (LeCun et al., 1989–1998) đã dùng CNN để đọc chữ số. AlexNet là CNN <em>lớn</em> đầu tiên thắng thuyết phục trên ImageNet nhờ GPU, ReLU, dropout và dữ liệu lớn.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Top-5 error 15,3% nghĩa là đúng 84,7% theo nghĩa thông thường"</p><p>Đúng 84,7% theo nghĩa <em>đáp án nằm trong 5 đoán đầu</em>; top-1 error của AlexNet cao hơn nhiều (ví dụ 37,5% trên ILSVRC-2010).</p></div>
+        </section>
+
+        <!-- PAPER -->
+        <section class="k-section" id="papers">
+          <div class="k-section__head"><h2 data-toc="Papers">Bài báo gốc</h2></div>
+          <div class="k-papers">
+            <article class="k-paper">
+              <div class="k-paper__year">2012<small>NIPS</small></div>
+              <div>
+                <h3 class="k-paper__title"><a href="https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" target="_blank" rel="noopener" lang="en">ImageNet Classification with Deep Convolutional Neural Networks</a></h3>
+                <p class="k-paper__authors" lang="en">Alex Krizhevsky, Ilya Sutskever, Geoffrey E. Hinton</p>
+                <p class="k-paper__gist">CNN lớn (60M parameter) train end-to-end trên GPU với ReLU, dropout, data augmentation — hạ top-5 error ILSVRC-2012 xuống 15,3% so với 26,2% của đội hạng hai.</p>
+                <div class="k-paper__tags"><span class="k-chip">CNN</span><span class="k-chip">GPU</span><span class="k-chip">ReLU</span><span class="k-chip">Dropout</span><button class="k-btn k-btn--sm" type="button" data-k-open="paper-alexnet">Paper notes</button></div>
+              </div>
+            </article>
+            <article class="k-paper">
+              <div class="k-paper__year">2015<small>CVPR 2016</small></div>
+              <div>
+                <h3 class="k-paper__title"><a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener" lang="en">Deep Residual Learning for Image Recognition</a></h3>
+                <p class="k-paper__authors" lang="en">Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun (Microsoft Research)</p>
+                <p class="k-paper__gist">Cho các layer học phần dư $F(x)$ rồi cộng lối tắt identity, $y=F(x)+x$ — train được mạng 152 layer và thắng ILSVRC 2015.</p>
+                <div class="k-paper__tags"><span class="k-chip">Residual Connection</span><span class="k-chip">Degradation</span><button class="k-btn k-btn--sm" type="button" data-k-open="paper-resnet">Paper notes</button></div>
+              </div>
+            </article>
+          </div>
+          <dialog class="k-modal" id="paper-alexnet"><div class="k-modal__panel">
+            <div class="k-modal__head"><h2 class="k-modal__title">ImageNet Classification with Deep CNNs (2012)</h2></div>
+            <div class="k-modal__body">
+              <h3>Vấn đề</h3>
+              <p>Nhận dạng vật thể trong ảnh thực (1000 lớp) — các phương pháp đặc trưng thủ công (SIFT + Fisher Vector, sparse coding) dừng ở top-5 error ~26%.</p>
+              <h3>Ý tưởng chính</h3>
+              <p>CNN lớn (60M parameter, 650.000 neuron) train end-to-end trên GPU, ReLU, dropout, data augmentation.</p>
+              <h3>Kết quả</h3>
+              <ul>
+                <li>ILSVRC-2010 test top-1/top-5 37,5%/17,0% (tốt nhất đã công bố trước đó 45,7%/25,7%; thắng cuộc thi 2010: 47,1%/28,2%).</li>
+                <li>ILSVRC-2012 top-5 15,3% (ensemble) so với 26,2% của hạng hai.</li>
+              </ul>
+              <h3>Vì sao quan trọng với LLM</h3>
+              <p>Chứng minh công thức "mô hình lớn + dữ liệu lớn + GPU + gradient descent" — công thức mà LLM đẩy lên cực hạn; và đã dùng pre-train rồi fine-tune.</p>
+              <p><a href="https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" target="_blank" rel="noopener">NeurIPS proceedings</a></p>
+            </div>
+          </div></dialog>
+          <dialog class="k-modal" id="paper-resnet"><div class="k-modal__panel">
+            <div class="k-modal__head"><h2 class="k-modal__title">Deep Residual Learning (2015)</h2></div>
+            <div class="k-modal__body">
+              <h3>Vấn đề</h3>
+              <p>Mạng plain sâu hơn lại có training error cao hơn (degradation).</p>
+              <h3>Ý tưởng chính</h3>
+              <p>Học phần dư $F(x)$ và cộng lối tắt identity: $y=F(x)+x$.</p>
+              <h3>Kết quả</h3>
+              <ul>
+                <li>Mạng 152 layer — sâu gấp 8 lần VGG nhưng ít phức tạp hơn.</li>
+                <li>Ensemble top-5 test 3,57%, giải nhất ILSVRC 2015; ResNet-152 đơn lẻ top-5 val 4,49%.</li>
+              </ul>
+              <h3>Vì sao quan trọng với LLM</h3>
+              <p>Mỗi layer Transformer kiểu decoder-only như GPT có 2 residual connection (quanh attention và quanh FFN). Residual connection được coi là yếu tố then chốt để train mạng sâu như GPT-3 (96 layer) — đây là suy luận từ kinh nghiệm chung; bài ResNet chỉ chứng minh trên CNN ảnh.</p>
+              <p><a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener">arXiv:1512.03385</a></p>
+            </div>
+          </div></dialog>
+        </section>
+
+        <!-- BẢNG DỮ LIỆU -->
+        <section class="k-section" id="tables">
+          <div class="k-section__head"><h2 data-toc="Data tables">Bảng dữ liệu</h2></div>
+          <p>Bấm tiêu đề cột để sắp xếp; gõ vào ô lọc để tìm.</p>
+          <h3 id="table-ilsvrc" data-toc="ILSVRC over time">ILSVRC — top-5 error theo thời gian</h3>
+          <table class="k-table k-table--sticky-col" data-k-sort data-k-filter="Filter methods…">
+            <thead><tr><th>Phương pháp</th><th class="num">Năm</th><th class="num">Top-5 error</th><th>Tập</th><th>Nguồn</th></tr></thead>
+            <tbody>
+              <tr><td>Sparse coding (tốt nhất cuộc thi 2010)</td><td class="num" data-value="2010">2010</td><td class="num" data-value="28.2">28,2%</td><td>test 2010</td><td>AlexNet Table 1</td></tr>
+              <tr><td>SIFT + Fisher Vectors</td><td class="num" data-value="0">—</td><td class="num" data-value="25.7">25,7%</td><td>test 2010</td><td>AlexNet Table 1</td></tr>
+              <tr><td>Đội hạng hai ILSVRC-2012</td><td class="num" data-value="2012">2012</td><td class="num" data-value="26.2">26,2%</td><td>test 2012</td><td>AlexNet §6</td></tr>
+              <tr class="is-hl"><td><b>AlexNet (7 CNN)</b></td><td class="num" data-value="2012">2012</td><td class="num" data-value="15.3">15,3%</td><td>test 2012</td><td>AlexNet Table 2</td></tr>
+              <tr><td>ResNet-152 (1 mô hình)</td><td class="num" data-value="2015">2015</td><td class="num" data-value="4.49">4,49%</td><td>val</td><td>ResNet Table 4</td></tr>
+              <tr class="is-hl"><td><b>ResNet ensemble</b></td><td class="num" data-value="2015">2015</td><td class="num" data-value="3.57">3,57%</td><td>test</td><td>ResNet §4.1</td></tr>
+            </tbody>
+            <caption>Các dòng khác tập dữ liệu (test 2010 / test 2012 / val) nên chỉ so sánh trong cùng loại.</caption>
+          </table>
+
+          <h3 id="table-plain-resnet" data-toc="Plain vs ResNet">Plain vs ResNet (ImageNet val top-1, 10-crop)</h3>
+          <table class="k-table" data-k-sort>
+            <thead><tr><th>Model</th><th class="num">Layers</th><th class="num">Top-1 error</th></tr></thead>
+            <tbody>
+              <tr><td>plain-18</td><td class="num">18</td><td class="num" data-value="27.94">27,94%</td></tr>
+              <tr><td>plain-34</td><td class="num">34</td><td class="num" data-value="28.54">28,54%</td></tr>
+              <tr><td>ResNet-18</td><td class="num">18</td><td class="num" data-value="27.88">27,88%</td></tr>
+              <tr class="is-hl"><td><b>ResNet-34 (A)</b></td><td class="num">34</td><td class="num" data-value="25.03">25,03%</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- TỰ KIỂM -->
+        <section class="k-section" id="quiz">
+          <div class="k-section__head"><h2 data-toc="Self-check">Tự kiểm tra</h2></div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">1. Ảnh 32×32, kernel 5×5, stride 1, không padding. Feature map kích thước bao nhiêu?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">27×27</button></li>
+              <li><button class="k-quiz__opt" data-correct>28×28</button></li>
+              <li><button class="k-quiz__opt">30×30</button></li>
+              <li><button class="k-quiz__opt">32×32</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>$(32-5)/1+1=28$. 27 là quên "+1"; 30 là trừ nhầm kernel 3×3; 32 là tưởng output giữ nguyên cỡ — chỉ đúng khi có padding $p=2$.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">2. Layer conv có 64 kernel 3×3 trên input 3 kênh. Bao nhiêu parameter (kể cả bias)?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">640</button></li>
+              <li><button class="k-quiz__opt">1728</button></li>
+              <li><button class="k-quiz__opt" data-correct>1792</button></li>
+              <li><button class="k-quiz__opt">Tuỳ kích thước ảnh</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>$64\times(3\cdot3\cdot3+1)=1792$. 640 là quên 3 kênh ($64\cdot10$); 1728 là quên bias. Số parameter không phụ thuộc kích thước ảnh nhờ weight sharing.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">3. Mạng 56 layer có training error <b>cao hơn</b> mạng 20 layer. Nguyên nhân chính theo ResNet là gì?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">Overfitting</button></li>
+              <li><button class="k-quiz__opt" data-correct>Khó tối ưu</button></li>
+              <li><button class="k-quiz__opt">Thiếu dữ liệu</button></li>
+              <li><button class="k-quiz__opt">GPU quá yếu</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Overfitting làm <em>test</em> error cao nhưng <em>train</em> error thấp; ở đây train error cũng cao. Thiếu dữ liệu và GPU yếu không giải thích được việc mạng nông hơn trên cùng dữ liệu, cùng GPU lại tốt hơn.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">4. Vì sao $y=F(x)+x$ giúp mạng dễ học "không làm gì"?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">Vì lối tắt thêm nhiều parameter hơn</button></li>
+              <li><button class="k-quiz__opt" data-correct><span>Vì chỉ cần $F(x)=0$, tức weight ≈ 0</span></button></li>
+              <li><button class="k-quiz__opt"><span>Vì $x$ bỏ qua hết các layer nên mạng không cần học</span></button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Muốn ra đúng input thì chỉ cần nhánh $F$ ra 0; tác giả giả thuyết đẩy weight về 0 dễ hơn bắt nhiều layer phi tuyến xấp xỉ đúng hàm identity. Lối tắt identity không thêm parameter nào; và $F$ vẫn học — nó học phần <em>chênh lệch</em> so với input.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">5. Thứ nào <b>không</b> nằm trong bốn yếu tố làm AlexNet thành công?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">Dữ liệu lớn ImageNet</button></li>
+              <li><button class="k-quiz__opt">ReLU và dropout</button></li>
+              <li><button class="k-quiz__opt" data-correct>Residual connection</button></li>
+              <li><button class="k-quiz__opt">Train trên GPU</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Bốn yếu tố: ImageNet, GPU, ReLU, dropout (thêm data augmentation). Residual connection đến 3 năm sau, với ResNet 2015.</p></div>
+          </div>
+        </section>
+
+        <!-- KẾT NỐI -->
+        <section class="k-section" id="connections">
+          <div class="k-section__head"><h2 data-toc="Connections">Kết nối</h2></div>
+          <ol class="k-flow k-flow--arrows">
+            <li><b>Trước</b><a href="02-learning.html">02 Learning</a>: công cụ học (backprop, gradient descent).</li>
+            <li class="is-on"><b>Chương này</b>Dùng công cụ đó cho mạng rất to, rất sâu; gặp vấn đề tối ưu, và residual là lời giải.</li>
+            <li><b>Tiếp theo</b><a href="04-gan.html">04 GAN</a>: dùng mạng (thường là CNN) để <b>tạo</b> ảnh chứ không chỉ phân loại.</li>
+            <li><b>Về sau</b><a href="06-transformer.html">06</a>: Transformer giữ residual connection; <a href="07-pretraining.html">07</a>, <a href="09-finetuning-rlhf.html">09</a>: tinh thần "pre-train trên dữ liệu lớn rồi fine-tune" đã xuất hiện trong AlexNet.</li>
+          </ol>
+        </section>
+
+        <nav class="k-pager" data-k-pager></nav>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">LLM Foundations · Papers</span>
+    <nav aria-label="Footer"><a href="../index.html">Roadmap</a><a href="../glossary.html">Glossary</a><a href="../../index.html">All pages</a></nav>
+  </div></footer>
+
+
+  <script src="../js/ch03-conv-slider.js"></script>
+  <script src="../js/ch03-residual-gradient.js"></script>
+  <script src="../js/ch03-conv-size.js"></script>
+</body>
+</html>

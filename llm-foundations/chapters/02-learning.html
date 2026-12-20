@@ -1,0 +1,533 @@
+<!doctype html>
+<!-- Chương 02 — Gradient Descent & Backpropagation. Nguồn chữ: content/chapters/02-learning.md (đã kiểm: content/verify/backprop-nn.md).
+     Hình tương tác: js/ch02-*.js (mỗi hình một file). Cách dựng một chương: llm-foundations/CLAUDE.md, mục "Chapter page recipe". -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Gradient Descent &amp; Backpropagation — LLM Foundations</title>
+  <meta name="description" content="Gradient descent và backpropagation giải thích dễ hiểu: đo sai bằng loss, đi ngược độ dốc, tính gradient cho mọi weight bằng chain rule — tính tay từng con số, có hình tương tác.">
+  <link rel="stylesheet" href="../../common/ui/kit.css">
+  <script src="../../common/ui/kit.js"></script>
+  <script src="../course.js"></script>
+  <script src="../glossary.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+
+  <header class="k-nav">
+    <div class="k-nav__in">
+      <a class="k-brand" href="../../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ LLM Foundations</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="../index.html">Roadmap</a></li>
+        <li><button class="k-nav__link" type="button" data-k-nav-toggle>Chapters <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></li>
+        <li><a class="k-nav__link" href="../index.html#papers">Papers</a></li>
+        <li><a class="k-nav__link" href="../glossary.html">Glossary</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">
+        <svg class="k-ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>
+        <svg class="k-ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+      </button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="../index.html">Roadmap</a></li>
+          <li><a class="k-nav__link" href="../index.html#papers">Papers</a></li>
+          <li><a class="k-nav__link" href="../glossary.html">Glossary</a></li>
+          <li><a class="k-nav__link" href="../../index.html">All pages</a></li>
+        </ul>
+        <p class="k-nav__group">Chapters</p>
+        <ol class="k-nav__chapters" data-k-chapters></ol>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+
+        <!-- L0 · HERO -->
+        <header class="k-hero" id="title">
+          <p class="k-eyebrow"><span>Chapter 02</span><span class="k-meta__sep" aria-hidden="true"></span><span>How networks learn</span></p>
+          <h1 lang="en">Gradient Descent &amp; Backpropagation</h1>
+          <p class="k-hero__vi">Học từ sai số — đo sai, tìm hướng sửa, sửa từng chút</p>
+          <p class="k-hero__lead">Mạng tự tìm ra weight tốt bằng cách nào? Chương này trả lời bằng ba bước tính tay: đo sai bằng <span class="term" data-term="loss-function">loss</span>, đi xuống dốc bằng <span class="term" data-term="gradient-descent">Gradient Descent</span>, và tính độ dốc cho mọi weight cùng lúc bằng <span class="term" data-term="backpropagation">Backpropagation</span>. Chạm vào chữ gạch chấm để xem nghĩa.</p>
+          <div class="k-meta">
+            <span class="k-stars" data-stars="5" data-label="Learning priority 5 of 5"></span>
+            <span data-k-readtime></span>
+            <span lang="en">Paper: Rumelhart, Hinton &amp; Williams, 1986</span>
+          </div>
+        </header>
+
+        <!-- L0 · TL;DR + ví von -->
+        <aside class="k-tldr" id="tldr" aria-label="TL;DR">
+          <span class="k-tldr__label">TL;DR</span>
+          <p class="k-tldr__big">Đo mạng sai bao nhiêu, xem nhích mỗi weight theo hướng nào thì bớt sai, rồi nhích một chút — lặp lại hàng nghìn lần.</p>
+          <ul>
+            <li>Ta đo mạng sai bao nhiêu bằng một con số gọi là <span class="term" data-term="loss-function">loss</span>. Loss càng nhỏ càng tốt.</li>
+            <li><span class="term" data-term="gradient-descent">Gradient Descent</span>: xem nếu nhích mỗi <span class="term" data-term="weight">weight</span> lên một chút thì loss tăng hay giảm, rồi chỉnh weight theo hướng làm loss giảm.</li>
+            <li><span class="term" data-term="backpropagation">Backpropagation</span> là mẹo tính nhanh "nhích weight này thì loss đổi bao nhiêu" cho <b>mọi</b> weight cùng lúc, bằng cách đi ngược từ output về input.</li>
+          </ul>
+        </aside>
+
+        <div class="k-callout k-callout--analogy">
+          <p class="k-callout__title">Ví von</p>
+          <p>Đứng trên đồi trong sương mù, muốn xuống thung lũng. Không thấy đường, bạn dò dưới chân xem phía nào dốc xuống nhất (<span class="term" data-term="gradient">Gradient</span>), bước một bước (<span class="term" data-term="learning-rate">learning rate</span> = độ dài bước), rồi dò lại.</p>
+          <p><b>Chỗ ví von không khớp:</b> thuật toán không có quán tính như quả bóng lăn, và không bảo đảm tới chỗ thấp nhất của cả vùng.</p>
+        </div>
+
+        <!-- L1 · TRỰC GIÁC: loss, gradient, learning rate -->
+        <section class="k-section" id="intuition">
+          <div class="k-section__head"><span class="k-level k-level--1">Basics</span><h2 data-toc="Intuition">Đo sai, tìm hướng, bước đi</h2></div>
+
+          <h3 id="loss" data-toc="1 · Loss">Bước 1 — đo sai số bằng loss</h3>
+          <p>Muốn mạng dự đoán điểm thi từ số giờ học. Dữ liệu: (1 giờ → 2,1 điểm), (2 → 3,9), (3 → 6,2), (4 → 7,8). Mô hình đơn giản nhất: $\hat y = w\cdot x + b$ (đọc "y mũ" — điểm mạng đoán). Với $w=0, b=0$ mạng đoán 0 cho mọi người — sai hết.</p>
+          <p><span class="term" data-term="loss-function">Loss Function</span> phổ biến cho dự đoán số là <b>trung bình bình phương sai số</b> (<span class="term" data-term="mse">MSE</span>): $L=\frac1n\sum(\hat y_i - y_i)^2$ — lấy từng sai số, bình phương (cho khỏi âm và phạt nặng lỗi lớn), rồi lấy trung bình.</p>
+          <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+            <thead><tr><th class="num">Giờ học $x$</th><th class="num">Điểm thật $y$</th><th class="num">Đoán $\hat y$ ($w=b=0$)</th><th class="num">Sai số</th><th class="num">Bình phương</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1</td><td class="num">2,1</td><td class="num">0</td><td class="num">−2,1</td><td class="num">4,41</td></tr>
+              <tr><td class="num">2</td><td class="num">3,9</td><td class="num">0</td><td class="num">−3,9</td><td class="num">15,21</td></tr>
+              <tr><td class="num">3</td><td class="num">6,2</td><td class="num">0</td><td class="num">−6,2</td><td class="num">38,44</td></tr>
+              <tr><td class="num">4</td><td class="num">7,8</td><td class="num">0</td><td class="num">−7,8</td><td class="num">60,84</td></tr>
+              <tr class="is-hl"><td colspan="4"><b>Trung bình = loss</b></td><td class="num"><b>≈ 29,73</b></td></tr>
+            </tbody>
+          </table></div></div>
+          <p>Loss càng nhỏ càng tốt; mục tiêu "học" là tìm $w,b$ làm loss nhỏ nhất.</p>
+
+          <h3 id="gradient" data-toc="2 · Gradient">Bước 2 — gradient chỉ hướng</h3>
+          <p>Lấy hàm đơn giản hơn để nhìn rõ: $L(w)=(w-3)^2$ (nhỏ nhất tại $w=3$). Độ dốc (<span class="term" data-term="derivative">đạo hàm</span>) là $L'(w)=2(w-3)$.</p>
+          <div class="k-compare">
+            <div><h4>Tại $w=0$</h4><p>Độ dốc $=-6$ (âm) → tăng $w$ thì $L$ giảm → nên <b>tăng</b> $w$.</p></div>
+            <div><h4>Tại $w=5$</h4><p>Độ dốc $=+4$ (dương) → nên <b>giảm</b> $w$.</p></div>
+          </div>
+          <p>Quy tắc chung: <b>đi ngược dấu của độ dốc</b>. Với nhiều weight, vector các độ dốc riêng gọi là <span class="term" data-term="gradient">Gradient</span> $\nabla L$; nó chỉ hướng loss <em>tăng</em> nhanh nhất tại chỗ đang đứng, nên ta đi theo $-\nabla L$.</p>
+
+          <h3 id="learning-rate" data-toc="3 · Learning rate">Bước 3 — bước bao xa: learning rate</h3>
+          <p>Cập nhật: $w \leftarrow w - \eta\, L'(w)$, với $\eta$ (đọc "eta") là <span class="term" data-term="learning-rate">Learning Rate</span>. Với $L=(w-3)^2$ và $w_0=0$, khoảng cách tới đáy $w-3$ được nhân với $(1-2\eta)$ sau mỗi bước:</p>
+          <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+            <thead><tr><th class="num">$\eta$</th><th class="num">Hệ số $(1-2\eta)$</th><th>$w$ sau 8 bước</th><th>Hành vi</th></tr></thead>
+            <tbody>
+              <tr><td class="num">0,05</td><td class="num">0,9</td><td>0 → 0,3 → 0,57 → … → 1,71</td><td>chậm, còn xa 3</td></tr>
+              <tr class="is-hl"><td class="num">0,4</td><td class="num">0,2</td><td>0 → 2,4 → 2,88 → 2,976 → … → 3,000</td><td>nhanh, ổn định</td></tr>
+              <tr><td class="num">0,9</td><td class="num">−0,8</td><td>0 → 5,4 → 1,08 → 4,54 → … → 2,50</td><td>nhảy qua lại, vẫn hội tụ (chậm)</td></tr>
+              <tr><td class="num">1,1</td><td class="num">−1,2</td><td>0 → 6,6 → −1,32 → 8,18 → … → −9,90</td><td><b>phân kỳ</b> — càng lúc càng xa</td></tr>
+            </tbody>
+          </table></div></div>
+          <p>Với riêng hàm này: hội tụ khi $0&lt;\eta&lt;1$ (dao động qua lại quanh 3 khi $0{,}5&lt;\eta&lt;1$, đi một chiều khi $0&lt;\eta&lt;0{,}5$), $\eta=1$ thì nhảy mãi giữa 0 và 6 (hệ số −1, không hội tụ cũng không phân kỳ), phân kỳ khi $\eta&gt;1$.</p>
+          <div class="k-callout k-callout--note">
+            <p class="k-callout__title">Ghi chú</p>
+            <p>Ngưỡng cụ thể <b>chỉ đúng cho hàm này</b> (phụ thuộc độ cong của hàm); với mạng thật, người ta thử nghiệm để chọn $\eta$.</p>
+          </div>
+
+          <figure class="k-viz" id="viz-gd-ball">
+            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Gradient descent on a loss curve</h3>
+              <div class="k-btns">
+                <button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="step">Step</button>
+                <button class="k-btn k-btn--sm" type="button" data-act="play" aria-pressed="false">Play</button>
+                <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
+              </div></header>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy learning rate quá nhỏ → chậm; vừa → nhanh; lớn → dao động; quá lớn → phân kỳ. Hàm loss: $L(w)=(w-3)^2$.</p>
+            <div class="k-viz__stage" data-stage></div>
+            <div class="k-controls">
+              <label class="k-control"><span class="k-control__label">Learning rate η <output></output></span><input class="k-range" type="range" min="0.01" max="1.2" step="0.01" value="0.05" data-eta></label>
+              <div class="k-control"><span class="k-control__label">Presets</span>
+                <div class="k-btns">
+                  <button class="k-btn k-btn--sm" type="button" data-preset="0.05" aria-pressed="true">0.05</button>
+                  <button class="k-btn k-btn--sm" type="button" data-preset="0.4" aria-pressed="false">0.4</button>
+                  <button class="k-btn k-btn--sm" type="button" data-preset="0.9" aria-pressed="false">0.9</button>
+                  <button class="k-btn k-btn--sm" type="button" data-preset="1.1" aria-pressed="false">1.1</button>
+                </div></div>
+              <label class="k-control"><span class="k-control__label">Start w₀ <output></output></span><input class="k-range" type="range" min="-5" max="10" step="0.5" value="0" data-w0></label>
+            </div>
+            <dl class="k-readouts">
+              <div><dt>Step k</dt><dd data-k="k">—</dd></div>
+              <div><dt>w_k</dt><dd data-k="w">—</dd></div>
+              <div><dt>L(w_k)</dt><dd data-k="loss">—</dd></div>
+              <div><dt>Gradient 2(w−3)</dt><dd data-k="grad">—</dd></div>
+              <div><dt>Factor 1−2η</dt><dd data-k="factor">—</dd></div>
+              <div><dt>Behaviour</dt><dd data-k="status">—</dd></div>
+            </dl>
+            <figcaption class="k-viz__caption">
+              <p>Bấm Step để đi một bước (tối đa 30), Play để tự chạy (mỗi bước 0,5 giây). Đổi η bằng thanh trượt hoặc nút preset; đổi điểm xuất phát $w_0$. Chấm cam là vị trí hiện tại, nét xanh nhạt là tiếp tuyến (độ dốc $2(w-3)$), mũi tên cong nối các bước. Bảng dưới hình ghi từng bước. <b>Để ý:</b> η = 0,05: 8 bước mới tới 1,71. η = 0,4: tới bước 3 đã 2,976. η = 0,9: nhảy hai bên 3 nhưng biên độ nhỏ dần (×0,8). η = 1,1: biên độ ×1,2 mỗi bước → phân kỳ. η = 0,5: tới đúng 3 sau 1 bước (hệ số 0). Ngưỡng $0&lt;\eta&lt;1$ chỉ đúng cho $L=(w-3)^2$, không khái quát cho hàm khác.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Xuất phát $w_0=0$: η = 0,05 → sau 8 bước $w=1{,}71$ (chậm); η = 0,4 → 2,4; 2,88; 2,976; … tới 3,000 (nhanh, ổn định); η = 0,9 → 5,4; 1,08; 4,54; … 2,50 sau 8 bước (dao động, hội tụ chậm); η = 1,1 → 6,6; −1,32; 8,18; … −9,90 sau 8 bước (phân kỳ). Cùng kết quả với bảng 4 giá trị η ở trên.</p></div></details>
+            </figcaption>
+          </figure>
+
+          <h3 id="line-fit" data-toc="Fitting a line">Áp vào bài điểm thi</h3>
+          <p>Với bài điểm thi, gradient có hai thành phần — theo $w$ và theo $b$ — và ta chỉnh cả hai cùng lúc, $\eta=0{,}05$. Loss giảm $29{,}73 \to 0{,}86$ (sau 1 bước) $\to 0{,}075$ (2 bước) $\to 0{,}046$ (10 bước) $\to 0{,}021$ (200 bước), tiến về nghiệm tốt nhất $w\approx1{,}94$, $b\approx0{,}15$.</p>
+
+          <figure class="k-viz" id="viz-line-fit">
+            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Gradient descent fits a straight line</h3>
+              <div class="k-btns">
+                <button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="step">Step</button>
+                <button class="k-btn k-btn--sm" type="button" data-act="step10">+10</button>
+                <button class="k-btn k-btn--sm" type="button" data-act="play" aria-pressed="false">Play</button>
+                <button class="k-btn k-btn--sm" type="button" data-act="best" aria-pressed="false">Best fit</button>
+                <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
+              </div></header>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy gradient descent chỉnh đồng thời $w$ và $b$; loss giảm rất nhanh lúc đầu rồi chậm dần.</p>
+            <div class="k-viz__stage" data-stage></div>
+            <div class="k-controls">
+              <div class="k-control"><span class="k-control__label">Learning rate η</span>
+                <div class="k-btns">
+                  <button class="k-btn k-btn--sm" type="button" data-lfeta="0.01" aria-pressed="false">0.01</button>
+                  <button class="k-btn k-btn--sm" type="button" data-lfeta="0.05" aria-pressed="true">0.05</button>
+                  <button class="k-btn k-btn--sm" type="button" data-lfeta="0.1" aria-pressed="false">0.1</button>
+                </div></div>
+            </div>
+            <dl class="k-readouts">
+              <div><dt>Step</dt><dd data-k="n">—</dd></div>
+              <div><dt>w</dt><dd data-k="w">—</dd></div>
+              <div><dt>b</dt><dd data-k="b">—</dd></div>
+              <div><dt>Loss (MSE)</dt><dd data-k="loss">—</dd></div>
+              <div><dt>∂L/∂w</dt><dd data-k="gw">—</dd></div>
+              <div><dt>∂L/∂b</dt><dd data-k="gb">—</dd></div>
+            </dl>
+            <figcaption class="k-viz__caption">
+              <p>Trái: 4 điểm dữ liệu, đường đoán $\hat y=wx+b$ hiện tại, và đoạn thẳng đứng cam là sai số của từng điểm. Phải: loss theo số bước, trục dọc dạng log (mỗi vạch gấp 10 lần). Bấm Step, +10 hoặc Play (tối đa 300 bước); đổi η thì chạy lại từ $w=b=0$. Best fit hiện nghiệm tối ưu (nét đứt). <b>Để ý:</b> với η = 0,05: loss 29,725 → 0,862 → 0,075 → … (bước 10: 0,046; bước 200: 0,021). Nghiệm tối ưu (least squares) $w=1{,}94$, $b=0{,}15$. η = 0,1 vẫn hội tụ với dữ liệu này nhưng dao động hơn; không hứa hẹn cho dữ liệu khác.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Xuất phát $w=b=0$ (loss 29,725), η = 0,05: sau 1 bước loss 0,862, sau 2 bước 0,075, sau 10 bước 0,046, sau 200 bước 0,021; $w, b$ tiến về nghiệm tốt nhất $w\approx1{,}94$, $b\approx0{,}15$ (sau 200 bước còn khoảng 1,93 và 0,17). Cùng các mốc ở đoạn văn phía trên.</p></div></details>
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- L1 · TRỰC GIÁC: backprop -->
+        <section class="k-section" id="backprop">
+          <div class="k-section__head"><span class="k-level k-level--1">Basics</span><h2 data-toc="Backpropagation">Mạng nhiều layer: lan truyền ngược</h2></div>
+
+          <h3 id="backprop-intuition" data-toc="4 · Chain rule">Bước 4 — chain rule: nhân các mắt xích</h3>
+          <p>Với mạng thật có hàng triệu weight, ta cần đạo hàm của loss theo <b>từng</b> weight. Loss phụ thuộc weight qua một chuỗi phép tính (weight → tổng $z$ → activation $a$ → loss). <span class="term" data-term="chain-rule">Chain Rule</span> (quy tắc chuỗi) nói: <em>tốc độ thay đổi qua cả chuỗi = tích các tốc độ thay đổi của từng mắt xích.</em></p>
+          <div class="k-callout k-callout--analogy">
+            <p class="k-callout__title">Ví von</p>
+            <p>Bánh răng: bánh A quay 1 vòng làm B quay 3 vòng, B quay 1 vòng làm C quay 2 vòng → A quay 1 vòng làm C quay $3\times2=6$ vòng.</p>
+            <p><b>Chỗ ví von không khớp:</b> tỉ số của bánh răng cố định, còn "tỉ số" của mỗi mắt xích trong mạng đổi theo giá trị đang tính (ví dụ độ dốc của sigmoid tại điểm đó).</p>
+          </div>
+          <p><b>Ví dụ số (1 neuron sigmoid):</b> $x=1$, $w=0{,}8$, $b=-0{,}2$, đáp án đúng $y=1$, loss $L=\frac12(a-y)^2$. Ba bước, mỗi bước một tab:</p>
+          <div class="k-tabs">
+            <div class="k-tabs__list"><button class="k-tabs__tab">1 · Forward</button><button class="k-tabs__tab">2 · Backward</button><button class="k-tabs__tab">3 · Update</button></div>
+            <div class="k-tabs__panel">
+              <p><b>Chiều xuôi (forward):</b> tính lần lượt từ input tới loss.</p>
+              <ul>
+                <li>$z=wx+b=0{,}6$</li>
+                <li>$a=\sigma(0{,}6)=0{,}6457$</li>
+                <li>$L=\frac12(0{,}6457-1)^2=0{,}0628$</li>
+              </ul>
+            </div>
+            <div class="k-tabs__panel">
+              <p><b>Chiều ngược (backward)</b> — đi từ loss về weight, mỗi bước nhân thêm một mắt xích:</p>
+              <ul>
+                <li>$\partial L/\partial a = a-y = -0{,}3543$</li>
+                <li>$\partial a/\partial z = a(1-a) = 0{,}2288$ → $\partial L/\partial z = -0{,}3543\times0{,}2288 = -0{,}0811$</li>
+                <li>$\partial z/\partial w = x = 1$ → $\partial L/\partial w = -0{,}0811$; $\partial z/\partial b=1$ → $\partial L/\partial b=-0{,}0811$</li>
+              </ul>
+              <p>Đọc là: "$\partial L/\partial w$" = nhích $w$ thêm một chút xíu thì loss đổi bao nhiêu lần chừng ấy.</p>
+            </div>
+            <div class="k-tabs__panel">
+              <p><b>Cập nhật:</b> gradient âm → tăng $w$ và $b$. Với $\eta=1$: $w=0{,}881$, $b=-0{,}119$, khi đó $a=0{,}682$ và loss giảm từ 0,0628 xuống 0,0506.</p>
+              <p>Kiểm bằng sai phân hữu hạn: $\frac{L(w+\epsilon)-L(w-\epsilon)}{2\epsilon}=-0{,}0811$ — khớp.</p>
+            </div>
+          </div>
+          <p><b>Vì sao "back"?</b> Đại lượng $\partial L/\partial z$ ở một layer được <b>dùng lại</b> để tính gradient cho mọi weight đi vào layer đó <em>và</em> cho layer phía trước. Đi ngược một lượt là có gradient cho tất cả weight, với chi phí chỉ cỡ vài lần một lượt forward — thay vì thử nhích từng weight một (hàng triệu lượt forward).</p>
+
+          <figure class="k-viz" id="viz-backprop-graph">
+            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Computational graph: forward, then backward</h3>
+              <div class="k-btns">
+                <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
+              </div></header>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy giá trị chảy xuôi và gradient chảy ngược; mỗi nút nhân thêm đạo hàm cục bộ của nó.</p>
+            <div class="k-viz__body">
+              <div class="k-stepper" id="bp-steps" aria-label="Forward and backward pass of one sigmoid neuron">
+                <ol class="k-stepper__steps">
+                  <li class="k-stepper__step"><h4>0 · Start</h4><p>Có input $x$, weight $w$, bias $b$ và đáp án $y$. Chưa tính gì.</p></li>
+                  <li class="k-stepper__step"><h4>1 · Forward ×</h4><p>Nhân: $wx$.</p></li>
+                  <li class="k-stepper__step"><h4>2 · Forward +</h4><p>Cộng bias: $z = wx + b$.</p></li>
+                  <li class="k-stepper__step"><h4>3 · Forward σ</h4><p>Sigmoid: $a = \sigma(z)$.</p></li>
+                  <li class="k-stepper__step"><h4>4 · Forward loss</h4><p>Loss: $L = \frac12(a-y)^2$. Hết chiều xuôi.</p></li>
+                  <li class="k-stepper__step"><h4>5 · Backward loss</h4><p>Bắt đầu từ cuối: $\partial L/\partial L = 1$, rồi $\partial L/\partial a = a - y$.</p></li>
+                  <li class="k-stepper__step"><h4>6 · Backward σ</h4><p>Nhân với đạo hàm cục bộ của sigmoid $a(1-a)$: được $\partial L/\partial z$.</p></li>
+                  <li class="k-stepper__step"><h4>7 · Backward +</h4><p>Nút cộng chuyền gradient nguyên vẹn cho cả hai nhánh: $\partial L/\partial(wx) = \partial L/\partial b = \partial L/\partial z$.</p></li>
+                  <li class="k-stepper__step"><h4>8 · Backward ×</h4><p>Nút nhân đổi chéo: $\partial L/\partial w = \partial L/\partial z\cdot x$, $\partial L/\partial x = \partial L/\partial z\cdot w$.</p></li>
+                  <li class="k-stepper__step"><h4>9 · Update weights</h4><p>$w' = w - \eta\,\partial L/\partial w$, $b' = b - \eta\,\partial L/\partial b$; chạy forward lại để xem loss mới.</p></li>
+                </ol>
+              </div>
+            </div>
+            <div class="k-viz__stage" data-stage></div>
+            <div class="k-controls">
+              <label class="k-control"><span class="k-control__label">x</span><input class="k-input" type="number" step="0.1" value="1" data-in="x"></label>
+              <label class="k-control"><span class="k-control__label">w</span><input class="k-input" type="number" step="0.1" value="0.8" data-in="w"></label>
+              <label class="k-control"><span class="k-control__label">b</span><input class="k-input" type="number" step="0.1" value="-0.2" data-in="b"></label>
+              <label class="k-control"><span class="k-control__label">Target y</span><input class="k-input" type="number" step="0.1" value="1" data-in="y"></label>
+              <label class="k-control"><span class="k-control__label">Learning rate η</span><input class="k-input" type="number" step="0.1" value="1" data-in="eta"></label>
+            </div>
+            <dl class="k-readouts">
+              <div><dt>Step</dt><dd data-k="step">—</dd></div>
+              <div><dt>This step</dt><dd data-k="calc">—</dd></div>
+              <div><dt>Loss</dt><dd data-k="loss">—</dd></div>
+              <div><dt>Gradient check</dt><dd data-k="check">—</dd></div>
+            </dl>
+            <figcaption class="k-viz__caption">
+              <p>Bấm Next → để đi từng bước (phím ← → cũng được); sửa $x, w, b, y, \eta$ trong ô số. Trên mỗi cạnh: số xanh phía trên là giá trị chiều xuôi, số cam phía dưới là gradient $\partial L/\partial(\cdot)$ của <span class="term" data-term="backpropagation">Backpropagation</span>; nút đang tính được tô viền. <b>Để ý:</b> mặc định $z=0{,}6$, $a=0{,}6457$, $L=0{,}0628$; $\partial L/\partial a=-0{,}3543$; $\partial L/\partial z=-0{,}0811$; $\partial L/\partial w=\partial L/\partial b=-0{,}0811$; sau cập nhật $L=0{,}0506$. Mỗi gradient ở bước sau = gradient bước trước × một đạo hàm cục bộ (chain rule). Hiển thị 4 chữ số thập phân.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Forward: $wx=0{,}8$; $z=0{,}6$; $a=0{,}6457$; $L=0{,}0628$. Backward: $\partial L/\partial a=-0{,}3543$; $\partial L/\partial z=-0{,}3543\times0{,}2288=-0{,}0811$; $\partial L/\partial(wx)=\partial L/\partial b=-0{,}0811$; $\partial L/\partial w=-0{,}0811\times1=-0{,}0811$; $\partial L/\partial x=-0{,}0811\times0{,}8=-0{,}0649$. Update với $\eta=1$: $w=0{,}8811$, $b=-0{,}1189$, $a=0{,}682$, loss 0,0506. Cùng ví dụ số trong tab phía trên.</p></div></details>
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- L2 · CƠ CHẾ -->
+        <section class="k-section" id="mechanism">
+          <div class="k-section__head"><span class="k-level k-level--2">Deeper</span><h2 data-toc="Mechanism">Cách hoạt động, từng bước</h2></div>
+          <p>Một vòng huấn luyện của mạng thật, lặp lại hàng nghìn tới hàng triệu lần:</p>
+          <div class="k-stepper" id="mech-steps" aria-label="One training iteration, step by step">
+            <ol class="k-stepper__steps">
+              <li class="k-stepper__step"><h4>1 · Forward</h4><p>Đưa một <span class="term" data-term="mini-batch">mini-batch</span> dữ liệu qua mạng, lưu lại các giá trị trung gian $z$, $a$ của từng layer.</p></li>
+              <li class="k-stepper__step"><h4>2 · Loss</h4><p>Tính loss $L$ so với đáp án.</p></li>
+              <li class="k-stepper__step"><h4>3 · Backward</h4><p>Từ $\partial L/\partial(\text{output})$, đi ngược từng layer; mỗi layer nhận gradient theo output của nó, tính gradient theo weight/bias của nó và gradient theo input để chuyền cho layer trước.</p></li>
+              <li class="k-stepper__step"><h4>4 · Update</h4><p>$\theta \leftarrow \theta - \eta \nabla_\theta L$ cho mọi parameter.</p></li>
+              <li class="k-stepper__step"><h4>5 · Repeat</h4><p>Lặp lại với mini-batch tiếp theo; hết dữ liệu một lượt = 1 <span class="term" data-term="epoch">epoch</span>.</p></li>
+            </ol>
+          </div>
+
+          <h3 id="update-rule" data-toc="Update rule">Luật cập nhật gradient descent</h3>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">Gradient descent update</p>
+            <div class="k-formula__tex">$$\theta \leftarrow \theta - \eta\,\nabla_\theta L(\theta)$$</div>
+            <dl class="k-formula__legend">
+              <dt>$\theta$</dt><dd>toàn bộ <span class="term" data-term="parameter">parameter</span> (mọi weight, bias)</dd>
+              <dt>$\nabla_\theta L$</dt><dd>gradient: vector gồm đạo hàm riêng $\partial L/\partial\theta_j$ của loss theo từng parameter</dd>
+              <dt>$\eta$</dt><dd>learning rate</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: mỗi parameter lùi một đoạn bằng learning rate nhân độ dốc của nó. Độ dời thực tế của $\theta$ mỗi bước là $\eta\|\nabla L\|$ — phụ thuộc cả độ dốc tại chỗ, không chỉ $\eta$.</p>
+          </div>
+
+          <h3 id="chain-rule-layer" data-toc="Backprop formulas">Chain rule cho một layer</h3>
+          <p>Layer $\mathbf z = W\mathbf a_{prev}+\mathbf b$, $\mathbf a = f(\mathbf z)$:</p>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">Backpropagation through one layer</p>
+            <div class="k-formula__tex">$$\begin{aligned}\boldsymbol\delta &amp;= \frac{\partial L}{\partial \mathbf z} = \frac{\partial L}{\partial \mathbf a}\odot f'(\mathbf z)\\[6pt] \frac{\partial L}{\partial W} &amp;= \boldsymbol\delta\,\mathbf a_{prev}^\top,\qquad \frac{\partial L}{\partial \mathbf b} = \boldsymbol\delta\\[6pt] \frac{\partial L}{\partial \mathbf a_{prev}} &amp;= W^\top\boldsymbol\delta\end{aligned}$$</div>
+            <dl class="k-formula__legend">
+              <dt>$\boldsymbol\delta$</dt><dd>"delta", sai số tại layer: gradient của loss theo tổng $\mathbf z$</dd>
+              <dt>$\odot$</dt><dd>nhân từng phần tử</dd>
+              <dt>$\mathbf a_{prev}$</dt><dd>input của layer (output của layer trước)</dd>
+              <dt>$W^\top$</dt><dd>ma trận weight chuyển vị</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: gradient của weight = delta × input của layer; gradient chuyền về layer trước = ma trận weight chuyển vị × delta. Ba công thức này lặp lại cho mọi layer — đó là toàn bộ backprop.</p>
+          </div>
+
+          <h3 id="variants" data-toc="SGD variants">Biến thể theo lượng dữ liệu mỗi bước</h3>
+          <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+            <thead><tr><th>Tên</th><th>Gradient tính trên</th><th>Ghi chú</th></tr></thead>
+            <tbody>
+              <tr><td>(Batch) Gradient Descent</td><td>toàn bộ dữ liệu</td><td>chính xác nhưng chậm với dữ liệu lớn</td></tr>
+              <tr><td><span class="term" data-term="sgd">SGD</span> (stochastic)</td><td>1 mẫu</td><td>nhiễu, rẻ</td></tr>
+              <tr class="is-hl"><td>Mini-batch SGD</td><td>B mẫu (ví dụ 128)</td><td>chuẩn thực tế; AlexNet batch 128</td></tr>
+            </tbody>
+          </table></div></div>
+          <p>Trong thực tế "SGD" thường được dùng để chỉ mini-batch SGD. Các optimizer hiện đại thêm <span class="term" data-term="momentum">Momentum</span> (nhớ hướng cũ — AlexNet dùng 0,9) hoặc <span class="term" data-term="adam">Adam</span> (tự điều chỉnh bước cho từng parameter — Transformer, GPT dùng).</p>
+        </section>
+
+        <!-- L3 · ĐÀO SÂU -->
+        <section class="k-section" id="deep-dive">
+          <div class="k-section__head"><span class="k-level k-level--3">Expert</span><h2 data-toc="Deep dive">Đào sâu</h2></div>
+          <p>Cho người muốn tự viết backward, hiểu chi phí, hay chọn learning rate cho mô hình thật. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.</p>
+
+          <details class="k-details k-details--deep"><summary>Ví dụ 2 layer có ReLU</summary><div class="k-details__body">
+            <p>$x=2$, $w_1=0{,}5$, $w_2=-1$, $y=1$, $L=(\hat y-y)^2$.</p>
+            <ul>
+              <li>Xuôi: $h=\mathrm{ReLU}(w_1x)=1$, $\hat y=w_2h=-1$, $L=4$.</li>
+              <li>Ngược: $\partial L/\partial\hat y=2(\hat y-y)=-4$; $\partial L/\partial w_2=-4\cdot h=-4$; $\partial L/\partial h=-4\cdot w_2=4$; $\partial L/\partial w_1=4\cdot\mathbb 1[w_1x&gt;0]\cdot x=8$.</li>
+            </ul>
+            <p>Lưu ý gradient theo $w_1$ phụ thuộc vào $w_2$ — layer sau "báo" cho layer trước.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Reverse-mode autodiff và chi phí 6N</summary><div class="k-details__body">
+            <p>Backprop là trường hợp riêng của reverse-mode automatic differentiation: với hàm $f:\mathbb R^n\to\mathbb R$ (nhiều parameter → 1 loss), reverse mode tính toàn bộ gradient với chi phí $O(1)$ lần chi phí forward (thường ~2–3×). Forward mode sẽ cần $n$ lượt.</p>
+            <p>Đây là lý do Kaplan et al. (<a href="08-scaling-laws.html">ch.08</a>) ước lượng compute huấn luyện ≈ 3 × forward: forward ≈ $2N$ FLOPs/token, backward ≈ $4N$, tổng ≈ $6N$.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Cài đặt tối thiểu (NumPy): MLP 1 hidden layer, MSE</summary><div class="k-details__body">
+<pre><code>def train_step(X, Y, W1, b1, W2, b2, lr):
+    Z1 = X @ W1 + b1; H = np.maximum(0, Z1)        # forward
+    Yh = H @ W2 + b2
+    L = ((Yh - Y) ** 2).mean()
+    dYh = 2 * (Yh - Y) / Y.size                     # backward
+    dW2 = H.T @ dYh;  db2 = dYh.sum(0)
+    dH = dYh @ W2.T;  dZ1 = dH * (Z1 &gt; 0)
+    dW1 = X.T @ dZ1;  db1 = dZ1.sum(0)
+    for P, G in ((W1, dW1), (b1, db1), (W2, dW2), (b2, db2)):
+        P -= lr * G                                  # cập nhật tại chỗ
+    return L</code></pre>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Kiểm gradient (gradient check)</summary><div class="k-details__body">
+            <p>So gradient backprop với $\frac{L(\theta+\epsilon e_j)-L(\theta-\epsilon e_j)}{2\epsilon}$, $\epsilon\approx10^{-5}$ (float64); sai lệch tương đối nên &lt; $10^{-6}$. Bắt buộc khi tự viết backward.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Vanishing / exploding gradient</summary><div class="k-details__body">
+            <p>Gradient tới layer đầu là tích của nhiều đạo hàm cục bộ. Sigmoid có $\sigma'\le0{,}25$ → tích nhiều số ≤ 0,25 tiến về 0 (vanishing); weight lớn → tích phình to (exploding).</p>
+            <p>Giải pháp: ReLU, khởi tạo đúng thang đo, normalization (BatchNorm/LayerNorm), <span class="term" data-term="residual-connection">residual connection</span> (<a href="03-cnn-resnet.html">ch.03</a>), gradient clipping.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Learning-rate schedule</summary><div class="k-details__body">
+            <p>Hầu hết mô hình lớn dùng <em>warmup</em> (tăng dần $\eta$ lúc đầu) rồi giảm dần.</p>
+            <ul>
+              <li>Transformer gốc: $\eta = d_{model}^{-0{,}5}\cdot\min(\text{step}^{-0{,}5},\ \text{step}\cdot\text{warmup}^{-1{,}5})$, warmup = 4000.</li>
+              <li>AlexNet: $\eta_0=0{,}01$, chia 10 khi validation error ngừng giảm.</li>
+            </ul>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Hội tụ: cực tiểu cục bộ và điểm yên ngựa</summary><div class="k-details__body">
+            <p>GD chỉ đảm bảo (với $\eta$ đủ nhỏ, hàm trơn) tiến về điểm có $\nabla L\approx0$: có thể là cực tiểu cục bộ hay <span class="term" data-term="saddle-point">điểm yên ngựa</span>. Với mạng sâu, loss không lồi; thực nghiệm cho thấy các cực tiểu tìm được thường đủ tốt, nhưng đây là quan sát thực nghiệm, không phải định lý tổng quát.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Overfitting và cách chia dữ liệu</summary><div class="k-details__body">
+            <p>Loss được tối ưu là loss trên <b>tập train</b>; thứ ta quan tâm là hiệu năng trên dữ liệu mới. Chia dữ liệu: train / validation (chọn siêu tham số, early stopping) / test (báo cáo cuối, không chạm vào khi tinh chỉnh).</p>
+            <p><span class="term" data-term="overfitting">Overfitting</span> = train loss giảm nhưng validation loss tăng.</p>
+          </div></details>
+        </section>
+
+        <!-- LƯU Ý -->
+        <section class="k-section" id="pitfalls">
+          <div class="k-section__head"><h2 data-toc="Pitfalls">Hiểu lầm thường gặp</h2></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Gradient chỉ thẳng tới đáy"</p><p>Nghe hợp lý vì nó chỉ hướng "dốc nhất". Nhưng đó là dốc nhất <em>tại chỗ đứng</em>; đường tới đáy có thể cong. Vì vậy cần nhiều bước nhỏ.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Learning rate càng lớn học càng nhanh"</p><p>Chỉ đến một ngưỡng; vượt ngưỡng thì dao động rồi phân kỳ (bảng η = 1,1).</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Backpropagation là thuật toán học"</p><p>Chính xác hơn: backprop là thuật toán <b>tính gradient</b>; còn <b>học</b> là gradient descent (hoặc Adam…) dùng gradient đó để cập nhật. Hai thứ thường được gọi chung.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Loss = 0 là hoàn hảo"</p><p>Loss train bằng 0 thường là dấu hiệu học thuộc (overfitting). Hãy nhìn validation loss.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "GD luôn tìm được nghiệm tốt nhất"</p><p>Không có bảo đảm với hàm không lồi; có thể dừng ở cực tiểu cục bộ/điểm yên ngựa; với η quá lớn còn không hội tụ.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Bài báo 1986 phát minh ra backprop"</p><p>Không từ con số 0. Ý tưởng reverse-mode differentiation có trước (Linnainmaa 1970 cho tự động vi phân; Werbos 1974 đề xuất dùng cho mạng, áp dụng rõ hơn ở 1982 — theo kiến thức chuẩn, chưa đối chiếu nguồn gốc). Đóng góp của bài 1986 là cho thấy rõ ràng, thuyết phục rằng backprop giúp mạng nhiều layer <b>học được các đặc trưng ẩn có ý nghĩa</b> — và làm nó phổ biến.</p></div>
+        </section>
+
+        <!-- PAPER -->
+        <section class="k-section" id="papers">
+          <div class="k-section__head"><h2 data-toc="Paper">Bài báo gốc</h2></div>
+          <div class="k-papers">
+            <article class="k-paper">
+              <div class="k-paper__year">1986<small>Nature</small></div>
+              <div>
+                <h3 class="k-paper__title"><a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener" lang="en">Learning representations by back-propagating errors</a></h3>
+                <p class="k-paper__authors" lang="en">David E. Rumelhart, Geoffrey E. Hinton, Ronald J. Williams · Nature 323, 533–536</p>
+                <p class="k-paper__gist">Truyền ngược sai số ở output qua mạng bằng chain rule để chỉnh cả weight của hidden unit — và cho thấy các hidden unit tự học được đặc trưng có ý nghĩa.</p>
+                <div class="k-paper__tags"><span class="k-chip">Backpropagation</span><span class="k-chip">Gradient Descent</span><button class="k-btn k-btn--sm" type="button" data-k-open="paper-rhw86">Paper notes</button></div>
+              </div>
+            </article>
+          </div>
+          <dialog class="k-modal" id="paper-rhw86"><div class="k-modal__panel">
+            <div class="k-modal__head"><h2 class="k-modal__title">Learning representations by back-propagating errors (1986)</h2></div>
+            <div class="k-modal__body">
+              <h3>Vấn đề</h3>
+              <p>Perceptron một layer không giải được các bài như XOR; mạng nhiều layer thì có khả năng, nhưng thời đó chưa có thủ tục huấn luyện hidden unit được áp dụng rộng rãi (không có "đáp án" cho chúng).</p>
+              <h3>Ý tưởng chính</h3>
+              <p>Dùng sai số ở output, truyền ngược qua mạng bằng chain rule để biết mỗi weight — kể cả weight của hidden unit — đóng góp bao nhiêu vào sai số; chỉnh weight theo gradient descent.</p>
+              <h3>Kết quả</h3>
+              <p>Các hidden unit tự học được đặc trưng có ý nghĩa của bài toán. Bài báo minh hoạ trên các bài toán nhỏ như phát hiện đối xứng với rất ít hidden unit, và bài toán cây gia phả với mã hoá phân tán của từng người/quan hệ; bài cũng nói thủ tục có thể kẹt ở cực tiểu cục bộ nhưng trong các ví dụ của họ hiếm khi là vấn đề lớn.</p>
+              <h3>Chi tiết kỹ thuật</h3>
+              <p><em>Tóm tắt từ kiến thức chuẩn, chưa đối chiếu PDF.</em> Bài dùng unit logistic $y_j=1/(1+e^{-x_j})$ với $x_j=\sum_i y_i w_{ji}$, sai số $E=\frac12\sum_c\sum_j(y_{j,c}-d_{j,c})^2$, lan truyền ngược $\partial E/\partial y\to\partial E/\partial x=\partial E/\partial y\cdot y(1-y)\to\partial E/\partial w_{ji}=\partial E/\partial x_j\cdot y_i$, và cập nhật $\Delta w=-\varepsilon\,\partial E/\partial w$, có thêm biến thể momentum $\Delta w(t)=-\varepsilon\,\partial E/\partial w(t)+\alpha\,\Delta w(t-1)$. Ví dụ "neuron sigmoid + ½(a−y)²" ở Bước 4 cùng dạng với các công thức này.</p>
+              <h3>Vì sao quan trọng với LLM</h3>
+              <p>Mọi LLM ngày nay — kể cả GPT có hàng trăm tỉ parameter — vẫn được huấn luyện bằng đúng nguyên lý này: forward, tính loss, backprop, cập nhật.</p>
+              <h3>Ghi chú nguồn</h3>
+              <p>Không truy cập được toàn văn trong phiên soạn (paywall); toàn bộ mục này là <b>tóm tắt từ kiến thức chuẩn, chưa đối chiếu PDF</b>.</p>
+              <p><a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener">doi:10.1038/323533a0</a></p>
+            </div>
+          </div></dialog>
+        </section>
+
+        <!-- BẢNG DỮ LIỆU -->
+        <section class="k-section" id="tables">
+          <div class="k-section__head"><h2 data-toc="Data tables">Bảng dữ liệu</h2></div>
+          <p>Bấm tiêu đề cột để sắp xếp.</p>
+          <h3 id="table-optimizers" data-toc="Optimizers">Các optimizer trong khoá này</h3>
+          <table class="k-table k-table--sticky-col" data-k-sort>
+            <thead><tr><th>Optimizer</th><th>Ý tưởng</th><th data-sort="none">Siêu tham số tiêu biểu</th><th>Ai dùng (trong khoá này)</th></tr></thead>
+            <tbody>
+              <tr><td><b>SGD</b></td><td>$\theta\leftarrow\theta-\eta g$</td><td>$\eta$</td><td>—</td></tr>
+              <tr><td><b>SGD + momentum</b></td><td>trung bình động của gradient</td><td>$\eta$, momentum 0,9</td><td>AlexNet (batch 128, weight decay 0,0005)</td></tr>
+              <tr class="is-hl"><td><b>Adam</b></td><td>momentum + chia theo căn trung bình bình phương gradient</td><td>$\beta_1=0{,}9$, $\beta_2=0{,}98$ hoặc 0,999, $\epsilon$</td><td>Transformer ($\beta_2=0{,}98$, $\epsilon=10^{-9}$), GPT-1 (lr tối đa 2,5e-4)</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- TỰ KIỂM -->
+        <section class="k-section" id="quiz">
+          <div class="k-section__head"><h2 data-toc="Self-check">Tự kiểm tra</h2></div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">1. Với $L=(w-3)^2$, đang ở $w=5$, $\eta=0{,}25$. $w$ mới là bao nhiêu?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">6</button></li>
+              <li><button class="k-quiz__opt" data-correct>4</button></li>
+              <li><button class="k-quiz__opt">4,5</button></li>
+              <li><button class="k-quiz__opt">3</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>$5-0{,}25\cdot2\cdot(5-3)=4$. Gradient dương (4) → giảm $w$. Ra 6 là đi <em>cùng</em> dấu gradient; 4,5 là quên hệ số 2 trong đạo hàm; 3 là tưởng một bước luôn tới đáy.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">2. Dự đoán: với $L=(w-3)^2$ và $\eta=0{,}5$ thì sao?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt" data-correct>Tới đúng $w=3$ sau 1 bước</button></li>
+              <li><button class="k-quiz__opt">Dao động qua lại quanh 3 rồi mới hội tụ</button></li>
+              <li><button class="k-quiz__opt">Phân kỳ</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Hệ số $(1-2\eta)=0$ nên khoảng cách tới đáy về 0 ngay. Dao động chỉ xảy ra khi $0{,}5&lt;\eta&lt;1$; phân kỳ khi $\eta&gt;1$. Đây là trường hợp đặc biệt của hàm bậc hai; mạng thật không có "bước hoàn hảo" như vậy.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">3. Trong ví dụ neuron sigmoid, đổi $x=1$ thành $x=2$ (giữ $w=0{,}8$, $b=-0{,}2$, $y=1$). Độ lớn của $\partial L/\partial w$ so với 0,0811 thế nào?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">Gấp đôi: 0,1622, vì gradient = δ × x</button></li>
+              <li><button class="k-quiz__opt" data-correct>Giảm: còn 0,0628</button></li>
+              <li><button class="k-quiz__opt">Không đổi: 0,0811</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>$z=1{,}4$, $a=0{,}802$, $\partial L/\partial a=-0{,}198$, $a(1-a)=0{,}159$ → $\delta=-0{,}0314$, $\partial L/\partial w=\delta\cdot x=-0{,}0628$. Nhiều người chỉ nghĩ "x gấp đôi thì gradient gấp đôi", nhưng $x$ còn làm $z$ và $a$ đổi: $a$ đã gần đáp án nên sai số nhỏ hơn, và sigmoid bão hoà hơn. Phải tính lại cả chuỗi. Thử ngay trong hình "Computational graph" ở trên.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">4. Backpropagation dùng để làm gì?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">Chọn learning rate</button></li>
+              <li><button class="k-quiz__opt" data-correct>Tính gradient của loss theo mọi parameter</button></li>
+              <li><button class="k-quiz__opt">Tránh overfitting</button></li>
+              <li><button class="k-quiz__opt">Khởi tạo weight</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Learning rate là siêu tham số do người chọn/thử; tránh overfitting cần regularization, validation; khởi tạo weight là bước riêng trước khi train.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">5. Train loss giảm đều nhưng validation loss tăng từ epoch 5. Chuyện gì đang xảy ra và nên làm gì?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">Learning rate quá nhỏ — tăng η và train tiếp</button></li>
+              <li><button class="k-quiz__opt" data-correct>Overfitting — dừng sớm quanh epoch 5, thêm dữ liệu hoặc regularization</button></li>
+              <li><button class="k-quiz__opt">Mô hình chưa học đủ — train thêm nhiều epoch</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Train loss vẫn giảm nghĩa là tối ưu đang chạy tốt, nên vấn đề không phải η hay "chưa học đủ". Validation loss tăng = mạng đang học thuộc tập train. Cách xử lý: early stopping, thêm dữ liệu, regularization (dropout, weight decay). Train thêm chỉ làm nặng hơn.</p></div>
+          </div>
+        </section>
+
+        <!-- KẾT NỐI -->
+        <section class="k-section" id="connections">
+          <div class="k-section__head"><h2 data-toc="Connections">Kết nối</h2></div>
+          <ol class="k-flow k-flow--arrows">
+            <li><b>Trước</b><a href="01-neural-network.html">01 Neural Network</a>: ta có mạng với weight, nhưng weight đặt bằng tay.</li>
+            <li class="is-on"><b>Chương này</b>Cách tự tìm weight: loss đo sai, gradient descent đi xuống dốc, backprop tính gradient.</li>
+            <li><b>Tiếp theo</b><a href="03-cnn-resnet.html">03 CNN &amp; ResNet</a>: áp dụng cho ảnh — mạng rất to (AlexNet 60 triệu parameter) và rất sâu (ResNet 152 layer) gặp vấn đề gradient; residual connection là lời giải.</li>
+            <li><b>Về sau</b>Pre-training (<a href="07-pretraining.html">07</a>) chỉ là gradient descent trên loss "đoán token tiếp theo" với dữ liệu khổng lồ; scaling laws (<a href="08-scaling-laws.html">08</a>) đo loss theo quy mô; RLHF (<a href="09-finetuning-rlhf.html">09</a>) vẫn dùng gradient nhưng tín hiệu là "reward" thay vì đáp án cố định.</li>
+          </ol>
+        </section>
+
+        <nav class="k-pager" data-k-pager></nav>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">LLM Foundations · Papers</span>
+    <nav aria-label="Footer"><a href="../index.html">Roadmap</a><a href="../glossary.html">Glossary</a><a href="../../index.html">All pages</a></nav>
+  </div></footer>
+
+  <script src="../js/ch02-gd-ball.js"></script>
+  <script src="../js/ch02-line-fit.js"></script>
+  <script src="../js/ch02-backprop-graph.js"></script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!doctype html>
+<!-- Chương 09 — Fine-tuning & RLHF. Nguồn chữ: content/chapters/09-finetuning-rlhf.md (đã kiểm: content/verify/instructgpt.md, efficiency-refs.md).
+     Hình tương tác: js/ch09-*.js (mỗi hình một file). Cách dựng một chương: llm-foundations/CLAUDE.md, mục "Chapter page recipe". -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Fine-tuning &amp; RLHF — LLM Foundations</title>
+  <meta name="description" content="Fine-tuning và RLHF giải thích dễ hiểu: SFT trên câu trả lời mẫu, reward model học từ so sánh, PPO với dây buộc KL — công thức InstructGPT biến mô hình nối chữ thành trợ lý.">
+  <link rel="stylesheet" href="../../common/ui/kit.css">
+  <script src="../../common/ui/kit.js"></script>
+  <script src="../course.js"></script>
+  <script src="../glossary.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+
+  <header class="k-nav">
+    <div class="k-nav__in">
+      <a class="k-brand" href="../../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ LLM Foundations</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="../index.html">Roadmap</a></li>
+        <li><button class="k-nav__link" type="button" data-k-nav-toggle>Chapters <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></li>
+        <li><a class="k-nav__link" href="../index.html#papers">Papers</a></li>
+        <li><a class="k-nav__link" href="../glossary.html">Glossary</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">
+        <svg class="k-ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>
+        <svg class="k-ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+      </button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="../index.html">Roadmap</a></li>
+          <li><a class="k-nav__link" href="../index.html#papers">Papers</a></li>
+          <li><a class="k-nav__link" href="../glossary.html">Glossary</a></li>
+          <li><a class="k-nav__link" href="../../index.html">All pages</a></li>
+        </ul>
+        <p class="k-nav__group">Chapters</p>
+        <ol class="k-nav__chapters" data-k-chapters></ol>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+
+        <!-- L0 · HERO -->
+        <header class="k-hero">
+          <p class="k-eyebrow"><span>Chapter 09</span><span class="k-meta__sep" aria-hidden="true"></span><span>Scale, alignment &amp; efficiency</span></p>
+          <h1 lang="en">Fine-tuning &amp; RLHF</h1>
+          <p class="k-hero__vi">Tinh chỉnh và học từ phản hồi — dạy mô hình làm theo ý con người</p>
+          <p class="k-hero__lead">Mô hình pre-train giỏi nối chữ. Làm sao biến nó thành trợ lý làm đúng điều ta yêu cầu? Chương này trả lời bằng <span class="term" data-term="fine-tuning">Fine-tuning</span> trên câu trả lời mẫu, rồi <span class="term" data-term="rlhf">RLHF</span>: học "khẩu vị" của con người từ các phép so sánh và tối ưu theo nó — nhưng có dây buộc. Chạm vào chữ gạch chấm để xem nghĩa.</p>
+          <div class="k-meta">
+            <span class="k-stars" data-stars="4" data-label="Learning priority 4 of 5"></span>
+            <span data-k-readtime></span>
+            <span lang="en">Paper: Ouyang et al., 2022</span>
+          </div>
+        </header>
+
+        <!-- L0 · TL;DR + ví von -->
+        <aside class="k-tldr" aria-label="TL;DR">
+          <span class="k-tldr__label">TL;DR</span>
+          <p class="k-tldr__big">Dạy mẫu vài câu trả lời tốt, rồi cho người so sánh "câu nào hay hơn", và để mô hình tự điều chỉnh cho được khen nhiều hơn — mà không đi quá xa chính nó lúc đầu.</p>
+          <ul>
+            <li><span class="term" data-term="fine-tuning">Fine-tuning</span>: train tiếp mô hình đã pre-train trên một lượng dữ liệu nhỏ, chọn lọc, để nó giỏi một việc cụ thể — ví dụ trả lời theo hướng dẫn.</li>
+            <li><span class="term" data-term="reinforcement-learning">Reinforcement Learning</span> (học tăng cường): học bằng cách <b>thử rồi nhận điểm thưởng</b> thay vì được cho đáp án mẫu.</li>
+            <li><span class="term" data-term="rlhf">RLHF</span> gồm 3 bước: fine-tune trên câu mẫu → dạy một mô hình chấm điểm theo sở thích người → tối ưu bằng RL. InstructGPT 1,3B được người đánh giá <b>ưa hơn</b> GPT-3 175B (lớn hơn 100 lần).</li>
+          </ul>
+        </aside>
+
+        <div class="k-callout k-callout--analogy">
+          <p class="k-callout__title">Ví von</p>
+          <p>Học nấu ăn. Pre-training = đọc hàng nghìn cuốn sách dạy nấu (biết nhiều, nhưng chưa nấu theo ý ai). Fine-tuning = đầu bếp hướng dẫn làm mẫu vài món. RLHF = nấu cho khách nếm, khách so sánh hai đĩa "đĩa nào ngon hơn", bạn điều chỉnh để được khen nhiều hơn — nhưng không được đổi phong cách quá xa những gì đã học.</p>
+          <p><b>Chỗ ví von không khớp:</b> "khách" trong RLHF phần lớn là một <em>mô hình</em> bắt chước khẩu vị người, không phải người thật nếm từng đĩa — nên nó có thể bị lừa, và nếu chiều nó quá đà, mô hình có thể chiều khách theo cách kỳ quặc.</p>
+        </div>
+
+        <!-- L1 · TRỰC GIÁC -->
+        <section class="k-section" id="intuition">
+          <div class="k-section__head"><span class="k-level k-level--1">Basics</span><h2 data-toc="Intuition">Từ nối chữ tới trợ lý</h2></div>
+
+          <h3 id="misaligned" data-toc="Why not aligned?">Vì sao mô hình pre-train chưa "nghe lời"?</h3>
+          <p><span class="term" data-term="pre-training">Pre-training</span> dạy "đoán token tiếp theo trên văn bản Internet". Mục tiêu đó <b>khác</b> mục tiêu "làm theo hướng dẫn của người dùng một cách hữu ích và an toàn". Gõ "Giải thích trọng lực cho trẻ 6 tuổi", GPT-3 có thể nối thêm… một danh sách câu hỏi tương tự (vì trên mạng hay có danh sách như vậy), hoặc bịa thông tin. Bài InstructGPT gọi đây là mục tiêu language modeling bị <b>lệch</b> (misaligned) so với ý người dùng — bài toán <span class="term" data-term="alignment">Alignment</span>.</p>
+
+          <h3 id="sft" data-toc="SFT">Fine-tuning có giám sát (SFT)</h3>
+          <p>Thuê người viết câu trả lời mẫu cho các prompt thật ("Viết email xin nghỉ ốm", "Tóm tắt đoạn này"…). Train tiếp mô hình bằng chính loss đoán token (<a href="07-pretraining.html#logits-softmax">chương 07</a>), nhưng chỉ trên dữ liệu này — gọi là <span class="term" data-term="supervised-fine-tuning">SFT</span>. InstructGPT: ~13 nghìn prompt cho bước này. Mô hình học <b>định dạng và thái độ</b> của một trợ lý.</p>
+          <p>Giới hạn: viết câu trả lời hoàn hảo tốn công; và người dễ <b>so sánh</b> hai câu trả lời hơn là tự viết câu tốt nhất.</p>
+
+          <h3 id="rl-basics" data-toc="RL in 1 minute">Học tăng cường trong 1 phút</h3>
+          <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+            <thead><tr><th>Khái niệm</th><th>Trong trò chơi</th><th>Trong LLM</th></tr></thead>
+            <tbody>
+              <tr><td><span class="term" data-term="agent">Agent</span></td><td>người chơi</td><td>mô hình ngôn ngữ</td></tr>
+              <tr><td><span class="term" data-term="policy">Policy</span> $\pi$</td><td>chiến thuật: ở tình huống này làm gì</td><td>phân phối xác suất trên câu trả lời cho mỗi prompt</td></tr>
+              <tr><td>Hành động</td><td>một nước đi</td><td>sinh một câu trả lời (chuỗi token)</td></tr>
+              <tr><td><span class="term" data-term="reward">Reward</span></td><td>điểm số</td><td>điểm của reward model</td></tr>
+              <tr><td>Mục tiêu</td><td>tối đa tổng điểm</td><td>tối đa điểm kỳ vọng của câu trả lời</td></tr>
+            </tbody>
+          </table></div></div>
+          <p>Khác học có giám sát: không ai nói "câu trả lời đúng là X"; chỉ nói "câu này được 0,8 điểm". Mô hình phải tự tăng xác suất của câu trả lời điểm cao và giảm câu điểm thấp.</p>
+        </section>
+
+        <!-- L1 · KHẨU VỊ VÀ DÂY BUỘC -->
+        <section class="k-section" id="preferences">
+          <div class="k-section__head"><span class="k-level k-level--1">Basics</span><h2 data-toc="Preferences &amp; KL leash">Học khẩu vị, rồi tối ưu có dây buộc</h2></div>
+
+          <h3 id="reward-model" data-toc="Reward model">Reward model: học "khẩu vị" từ so sánh</h3>
+          <p>Người gán nhãn xem $K$ câu trả lời (InstructGPT: $K$ từ 4 đến 9) cho cùng một prompt và <b>xếp hạng</b>. Mỗi xếp hạng cho $\binom K2$ cặp so sánh (K = 4 → 6 cặp; K = 9 → 36 cặp). <span class="term" data-term="reward-model">Reward Model</span> $r_\theta(x,y)$ — một mạng cho ra <b>một con số</b> — được train sao cho câu được ưa ($y_w$) có điểm cao hơn câu bị chê ($y_l$).</p>
+          <p>Xác suất "người thích $y_w$ hơn" mô hình hoá là $\sigma(r(y_w)-r(y_l))$, với $\sigma$ là hàm <span class="term" data-term="sigmoid">sigmoid</span>. Ví dụ:</p>
+          <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+            <thead><tr><th class="num">$r(y_w)$</th><th class="num">$r(y_l)$</th><th class="num">$\sigma(\text{chênh})$</th><th class="num">Loss $-\log\sigma$</th><th>Nhận xét</th></tr></thead>
+            <tbody>
+              <tr><td class="num">1,2</td><td class="num">0,4</td><td class="num">0,690</td><td class="num">0,371</td><td>xếp đúng, chưa chắc lắm</td></tr>
+              <tr><td class="num">2,0</td><td class="num">−1,0</td><td class="num">0,953</td><td class="num">0,049</td><td>đã xếp đúng rõ ràng</td></tr>
+              <tr class="is-hl"><td class="num">0,4</td><td class="num">1,2</td><td class="num">0,310</td><td class="num">1,171</td><td>xếp ngược → phạt nặng</td></tr>
+            </tbody>
+          </table></div></div>
+          <p>Chỉ <b>chênh lệch</b> điểm có ý nghĩa — cộng cùng một số vào mọi điểm không đổi loss.</p>
+
+          <figure class="k-viz" id="viz-rlhf-pipeline">
+            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>RLHF in 3 stages</h3>
+              <div class="k-btns">
+                <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
+              </div></header>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy luồng dữ liệu và mô hình qua 3 bước: cái gì được train ở mỗi bước, dữ liệu do ai tạo.</p>
+            <div class="k-viz__body">
+              <div class="k-stepper" id="rlhf-steps" aria-label="RLHF pipeline, step by step">
+                <ol class="k-stepper__steps">
+                  <li class="k-stepper__step"><h4>1.1 · SFT: sample a prompt</h4><p>Lấy một prompt thật (từ API hoặc do người gán nhãn viết), ví dụ "Giải thích trọng lực cho trẻ 6 tuổi".</p></li>
+                  <li class="k-stepper__step"><h4>1.2 · SFT: a labeler writes the answer</h4><p>Người gán nhãn <b>viết</b> câu trả lời mẫu mong muốn.</p></li>
+                  <li class="k-stepper__step"><h4>1.3 · SFT: fine-tune GPT-3</h4><p>Fine-tune GPT-3 trên các cặp (prompt, câu mẫu) bằng loss đoán token. ~13k prompt.</p></li>
+                  <li class="k-stepper__step"><h4>2.1 · RM: sample K answers</h4><p>Với một prompt, mô hình sinh $K$ câu trả lời (ở đây A, B, C, D).</p></li>
+                  <li class="k-stepper__step"><h4>2.2 · RM: a labeler ranks them</h4><p>Người gán nhãn chỉ <b>so sánh và xếp hạng</b>, ví dụ D &gt; C &gt; A &gt; B. Thử đổi thứ hạng bằng nút ↑ ↓ bên dưới.</p></li>
+                  <li class="k-stepper__step"><h4>2.3 · RM: train on pairs</h4><p>Mỗi xếp hạng tách thành $\binom K2$ cặp (thắng, thua); train reward model (6B) để câu thắng có điểm cao hơn. ~33k prompt.</p></li>
+                  <li class="k-stepper__step"><h4>3.1 · PPO: policy writes an answer</h4><p>Prompt mới; policy (khởi tạo từ SFT) sinh một câu trả lời.</p></li>
+                  <li class="k-stepper__step"><h4>3.2 · PPO: RM scores it</h4><p>Reward model chấm điểm $r$; trừ đi phạt KL nếu policy đi xa mô hình SFT.</p></li>
+                  <li class="k-stepper__step"><h4>3.3 · PPO: update the policy</h4><p>PPO cập nhật policy; bản PPO-ptx trộn thêm gradient pre-training. ~31k prompt. Không cần người ở bước này.</p></li>
+                </ol>
+              </div>
+            </div>
+            <div class="k-viz__stage" data-stage></div>
+            <dl class="k-readouts">
+              <div><dt>Stage</dt><dd data-k="stage">—</dd></div>
+              <div><dt>Human role</dt><dd data-k="human">—</dd></div>
+              <div><dt>Trained here</dt><dd data-k="trained">—</dd></div>
+              <div><dt>Ranking</dt><dd data-k="rank">—</dd></div>
+              <div><dt>Pairs C(K,2)</dt><dd data-k="pairs">—</dd></div>
+            </dl>
+            <figcaption class="k-viz__caption">
+              <p>Bấm Next → để đi từng bước con; khối đang xét sáng lên. Ở bước 2, đổi thứ hạng bằng ↑ ↓ và kéo thanh K để xem danh sách cặp $(y_w, y_l)$ sinh ra. <b>Để ý:</b> chỉ bước 1 cần người <b>viết</b>; bước 2 người chỉ <b>so sánh</b>; bước 3 không cần người — <span class="term" data-term="reward-model">reward model</span> thay người chấm. Số prompt theo §3.2 bài báo.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Bước 1 SFT: prompt → người gán nhãn viết câu mẫu → fine-tune GPT-3 (~13k prompt). Bước 2 RM: prompt → mô hình sinh K câu (A, B, C, D) → người xếp hạng D &gt; C &gt; A &gt; B → 6 cặp (D,C), (D,A), (D,B), (C,A), (C,B), (A,B) → train reward model 6B (~33k prompt). Bước 3 PPO: prompt mới → policy sinh câu → RM chấm r → PPO cập nhật policy, có phạt KL so với SFT và trộn gradient pre-training (PPO-ptx) (~31k prompt). Số cặp = K(K−1)/2.</p></div></details>
+            </figcaption>
+          </figure>
+
+          <h3 id="kl-leash" data-toc="KL leash">Tối ưu bằng RL — nhưng có dây buộc</h3>
+          <p>Bước 3 dùng thuật toán <span class="term" data-term="ppo">PPO</span> để chỉnh mô hình (policy) sao cho câu trả lời có reward cao. Nguy hiểm: reward model chỉ là xấp xỉ khẩu vị con người; tối ưu mạnh quá, policy tìm ra "lỗ hổng" — câu trả lời được chấm cao nhưng thực ra tệ (<span class="term" data-term="reward-hacking">reward hacking</span>). Giải pháp: phạt khi policy đi quá xa mô hình SFT ban đầu, bằng <span class="term" data-term="kl-divergence">KL divergence</span> với hệ số $\beta$.</p>
+          <p>Ví dụ đồ chơi: 4 câu trả lời có thể, mô hình SFT cho xác suất (0,4; 0,3; 0,2; 0,1), reward (0; 1; 2; −1). Bài toán "tối đa reward − β·KL" có nghiệm $\pi^*\propto\pi_{SFT}\cdot e^{r/\beta}$ (đây là kết quả toán học chuẩn của bài toán KL-regularized, <b>không phải</b> từ bài InstructGPT — xem <a href="#deep-dive">Deep dive</a>; bài báo dùng PPO để tối ưu xấp xỉ):</p>
+          <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact k-table--nowrap">
+            <thead><tr><th>$\beta$</th><th class="num">A lan man (r=0)</th><th class="num">B đúng nhưng cộc lốc (r=1)</th><th class="num">C đúng, rõ ràng (r=2)</th><th class="num">D bịa (r=−1)</th><th class="num">Reward TB</th><th class="num">KL</th></tr></thead>
+            <tbody>
+              <tr><td>0,1 (dây lỏng)</td><td class="num">0,000</td><td class="num">0,000</td><td class="num"><b>1,000</b></td><td class="num">0,000</td><td class="num">2,00</td><td class="num">1,61</td></tr>
+              <tr><td>0,5</td><td class="num">0,030</td><td class="num">0,164</td><td class="num">0,806</td><td class="num">0,001</td><td class="num">1,77</td><td class="num">0,94</td></tr>
+              <tr class="is-hl"><td>1</td><td class="num">0,147</td><td class="num">0,299</td><td class="num">0,541</td><td class="num">0,013</td><td class="num">1,37</td><td class="num">0,36</td></tr>
+              <tr><td>5 (dây chặt)</td><td class="num">0,349</td><td class="num">0,320</td><td class="num">0,260</td><td class="num">0,071</td><td class="num">0,77</td><td class="num">0,02</td></tr>
+              <tr><td>SFT ban đầu</td><td class="num">0,4</td><td class="num">0,3</td><td class="num">0,2</td><td class="num">0,1</td><td class="num">0,60</td><td class="num">0</td></tr>
+            </tbody>
+          </table></div></div>
+          <p>$\beta$ nhỏ: dồn hết vào câu điểm cao nhất — tốt nếu reward đúng, <b>rất nguy hiểm nếu reward sai</b>. $\beta$ lớn: gần như không đổi gì.</p>
+
+          <figure class="k-viz" id="viz-kl-policy">
+            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive · illustrative numbers</span>Reward vs KL: the β leash</h3>
+              <div class="k-btns">
+                <button class="k-btn k-btn--sm" type="button" data-act="wrong" aria-pressed="false">Reward model is wrong</button>
+                <button class="k-btn k-btn--sm" type="button" data-act="edit" aria-pressed="false">Edit rewards &amp; SFT</button>
+                <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
+              </div></header>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy policy tối ưu $\pi^*\propto\pi_{SFT}\cdot e^{r/\beta}$ dịch dần từ SFT sang câu điểm cao khi β giảm; reward trung bình tăng nhưng KL (độ lệch) cũng tăng. <b>Bài toán đồ chơi, số do chúng tôi đặt.</b></p>
+            <div class="k-viz__stage" data-stage></div>
+            <div class="k-controls">
+              <label class="k-control"><span class="k-control__label">KL coefficient β (log scale) <output>1</output></span><input class="k-range" type="range" min="-1.3" max="2" step="any" value="0" data-beta></label>
+              <div class="k-btns" role="group" aria-label="β presets">
+                <button class="k-btn k-btn--sm" type="button" data-b="0.1">β 0.1</button>
+                <button class="k-btn k-btn--sm" type="button" data-b="0.5">β 0.5</button>
+                <button class="k-btn k-btn--sm" type="button" data-b="1">β 1</button>
+                <button class="k-btn k-btn--sm" type="button" data-b="5">β 5</button>
+              </div>
+            </div>
+            <div class="k-controls" data-edit-box hidden></div>
+            <dl class="k-readouts">
+              <div><dt>π*</dt><dd data-k="pi">—</dd></div>
+              <div><dt>E[r] (RM score)</dt><dd data-k="er">—</dd></div>
+              <div><dt>KL(π*‖π_SFT)</dt><dd data-k="kl">—</dd></div>
+              <div><dt>True quality</dt><dd data-k="true">—</dd></div>
+            </dl>
+            <figcaption class="k-viz__caption">
+              <p>Kéo β (thang log, 0,05 → 100) hoặc bấm nút β có sẵn. Cột xám = $\pi_{SFT}$, cột màu = $\pi^*$; đồ thị phải là đường cong đánh đổi E[r] theo KL khi β chạy hết dải, chấm tròn là β hiện tại. Bật <em>Reward model is wrong</em>: r(D bịa) đổi từ −1 thành 3 — reward model bị lừa; "True quality" vẫn tính D = −1. <b>Để ý:</b> khi reward model sai, β nhỏ làm $\pi^*$ dồn vào câu <b>bịa</b> — minh hoạ <span class="term" data-term="reward-hacking">reward hacking</span> / tối ưu quá đà; β lớn bảo vệ nhờ giữ gần SFT. Đây là bài toán một bước (bandit) có nghiệm dạng đóng; PPO thật tối ưu xấp xỉ bằng gradient trên không gian câu trả lời khổng lồ, không đạt đúng nghiệm này.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Với $\pi_{SFT}$ = (0,4; 0,3; 0,2; 0,1) và r = (0; 1; 2; −1): β = 0,1 → π* ≈ (0; 0,0001; 0,9999; 0), E[r] = 2,00, KL = 1,609; β = 0,5 → (0,030; 0,164; 0,806; 0,001), E[r] = 1,774, KL = 0,942; β = 1 → (0,147; 0,299; 0,541; 0,013), E[r] = 1,368, KL = 0,364; β = 5 → (0,349; 0,320; 0,260; 0,071), E[r] = 0,769, KL = 0,017. Cùng số với bảng β ở trên.</p></div></details>
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- L2 · CƠ CHẾ -->
+        <section class="k-section" id="mechanism">
+          <div class="k-section__head"><span class="k-level k-level--2">Deeper</span><h2 data-toc="Mechanism">Cách hoạt động, từng bước</h2></div>
+          <div class="k-stepper" id="mech-steps" aria-label="InstructGPT recipe, step by step">
+            <ol class="k-stepper__steps">
+              <li class="k-stepper__step"><h4>0 · Pre-trained model</h4><p>Có mô hình pre-trained (GPT-3).</p></li>
+              <li class="k-stepper__step"><h4>1 · SFT</h4><p>Người gán nhãn viết câu trả lời mẫu cho prompt; fine-tune bằng cross-entropy (16 epoch trong InstructGPT).</p></li>
+              <li class="k-stepper__step"><h4>2 · Reward model</h4><p>Lấy SFT, bỏ layer unembedding, thêm đầu ra 1 số; người xếp hạng $K$ câu trả lời; train bằng loss so sánh cặp.</p></li>
+              <li class="k-stepper__step"><h4>3 · PPO</h4><p>Với prompt mới, policy (khởi tạo từ SFT) sinh câu trả lời; reward $= r_\theta-\beta\,(\log\pi_{RL}-\log\pi_{SFT})$ theo từng token; cập nhật bằng PPO. Biến thể PPO-ptx trộn thêm gradient pre-training.</p></li>
+              <li class="k-stepper__step"><h4>4 · Evaluate</h4><p>Người gán nhãn so sánh output của các mô hình trên prompt của khách hàng không có trong dữ liệu train.</p></li>
+            </ol>
+          </div>
+
+          <h3 id="rm-loss" data-toc="Reward model loss">Loss của reward model</h3>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">Pairwise ranking loss (InstructGPT, Eq. 1)</p>
+            <div class="k-formula__tex">$$\mathrm{loss}(\theta)=-\frac{1}{\binom K2}\,\mathbb E_{(x,y_w,y_l)\sim D}\Big[\log\sigma\big(r_\theta(x,y_w)-r_\theta(x,y_l)\big)\Big]$$</div>
+            <dl class="k-formula__legend">
+              <dt>$x$</dt><dd>prompt</dd>
+              <dt>$y_w,\ y_l$</dt><dd>câu được ưa hơn và câu kém hơn trong một cặp</dd>
+              <dt>$r_\theta(x,y)$</dt><dd>điểm (một số thực) reward model cho</dd>
+              <dt>$\sigma$</dt><dd>sigmoid</dd>
+              <dt>$D$</dt><dd>tập so sánh của người</dd>
+              <dt>$\binom K2$</dt><dd>số cặp từ một prompt; chia để lấy trung bình</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: với mỗi cặp, lấy điểm câu thắng trừ điểm câu thua, cho qua sigmoid, lấy log, đổi dấu, rồi trung bình. Loss nhỏ khi $r(y_w)$ lớn hơn hẳn $r(y_l)$.</p>
+          </div>
+
+          <h3 id="rl-objective" data-toc="RL objective">Mục tiêu RL</h3>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">PPO-ptx objective (InstructGPT, Eq. 2)</p>
+            <div class="k-formula__tex">$$\begin{aligned}\mathrm{objective}(\phi)=\ &\mathbb E_{(x,y)\sim D_{\pi_\phi^{RL}}}\!\left[r_\theta(x,y)-\beta\log\frac{\pi_\phi^{RL}(y\mid x)}{\pi^{SFT}(y\mid x)}\right]\\ &+\gamma\,\mathbb E_{x\sim D_{pretrain}}\big[\log\pi_\phi^{RL}(x)\big]\end{aligned}$$</div>
+            <dl class="k-formula__legend">
+              <dt>$\pi_\phi^{RL}$</dt><dd>policy đang học (parameter $\phi$)</dd>
+              <dt>$\pi^{SFT}$</dt><dd>mô hình SFT (đóng băng)</dd>
+              <dt>$\beta\log(\pi^{RL}/\pi^{SFT})$</dt><dd>trung bình ra là KL divergence — phạt khi đi xa SFT</dd>
+              <dt>$\gamma$</dt><dd>hệ số giữ khả năng language modeling trên dữ liệu pre-training ("PPO-ptx"); PPO thường: $\gamma=0$</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: tối đa điểm reward model, trừ phạt vì lệch khỏi SFT, cộng thêm một phần log-xác suất trên văn bản pre-training. InstructGPT trong bài = PPO-ptx.</p>
+          </div>
+
+          <h3 id="finetune-general" data-toc="Fine-tuning in general">Fine-tuning nói chung</h3>
+          <p>GPT-1: thêm đầu ra mới $W_y$, tối ưu $L_2+\lambda L_1$ (<a href="07-pretraining.html#finetune-eq">chương 07</a>). Fine-tuning = tiếp tục gradient descent từ weight đã pre-train, với <span class="term" data-term="learning-rate">learning rate</span> nhỏ hơn (GPT-1: 6,25e-5 so với 2,5e-4 khi pre-train), ít epoch.</p>
+        </section>
+
+        <!-- L3 · ĐÀO SÂU -->
+        <section class="k-section" id="deep-dive">
+          <div class="k-section__head"><span class="k-level k-level--3">Expert</span><h2 data-toc="Deep dive">Đào sâu</h2></div>
+          <p>Cho người muốn đối chiếu bài báo hay tự cài đặt. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.</p>
+
+          <details class="k-details k-details--deep"><summary>Chi tiết InstructGPT (§3)</summary><div class="k-details__body">
+            <ul>
+              <li>40 người gán nhãn được tuyển qua bài kiểm tra sàng lọc; đồng thuận giữa người gán nhãn train 72,6 ± 1,5%.</li>
+              <li>Dữ liệu: SFT ~13k prompt (API + người gán nhãn viết), RM 33k, PPO 31k (chỉ từ API); lọc thông tin cá nhân.</li>
+              <li>SFT: 16 epoch, cosine LR decay, residual dropout 0,2; <span class="term" data-term="overfitting">overfit</span> validation loss sau 1 epoch nhưng train thêm vẫn tăng điểm RM và điểm ưa thích của người.</li>
+              <li>RM: dùng mô hình 6B (175B không ổn định); train toàn bộ $\binom K2$ cặp của một prompt như <b>một phần tử batch</b> — tránh overfit (nếu xáo trộn các cặp, mỗi câu được dùng $K-1$ lần trong một epoch → overfit) và chỉ cần $K$ lượt forward thay vì $\binom K2$. Chuẩn hoá bias để câu mẫu của người có điểm trung bình 0.</li>
+              <li>RL: môi trường dạng bandit — mỗi episode 1 prompt, 1 câu trả lời, 1 reward; KL phạt theo từng token; value function khởi tạo từ RM.</li>
+            </ul>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>PPO trong một đoạn</summary><div class="k-details__body">
+            <p>Policy gradient tăng log-xác suất của hành động có advantage dương; <span class="term" data-term="ppo">PPO</span> "kẹp" tỉ lệ $\pi_{new}/\pi_{old}$ trong $[1-\epsilon,1+\epsilon]$ để mỗi lần cập nhật không đi quá xa:</p>
+            <p>$$L^{CLIP}=\mathbb E\big[\min\big(\rho A,\ \mathrm{clip}(\rho,1-\epsilon,1+\epsilon)\,A\big)\big]$$</p>
+            <p>Đọc là: $\rho=\pi_{new}/\pi_{old}$ là tỉ lệ xác suất mới / cũ của hành động; $A$ là advantage (hành động tốt hơn trung bình bao nhiêu); $\epsilon\approx0{,}2$. Lấy min nên không được lợi khi đẩy $\rho$ ra ngoài khoảng kẹp (Schulman et al. 2017; <em>theo kiến thức, không nằm trong bộ bài đã đọc</em>).</p>
+            <p>Cần thêm một value model để ước lượng advantage — tức RLHF chạy cùng lúc 4 mô hình: policy, SFT (tham chiếu), RM, value.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Nghiệm dạng đóng của bài toán KL-regularized</summary><div class="k-details__body">
+            <p>$$\max_\pi\ \mathbb E_{y\sim\pi}[r(y)]-\beta\,\mathrm{KL}(\pi\,\|\,\pi_{ref})\ \Rightarrow\ \pi^*(y)=\frac1Z\,\pi_{ref}(y)\,e^{r(y)/\beta}$$</p>
+            <p>Đọc là: $Z$ là hằng số chuẩn hoá để tổng xác suất bằng 1; $\pi_{ref}$ là mô hình tham chiếu (ở đây SFT). Dẫn ra bằng nhân tử Lagrange (dạng phân phối Gibbs). Đây là cơ sở của DPO (Rafailov et al. 2023 — đọc thêm), phương pháp tối ưu trực tiếp trên dữ liệu so sánh mà không cần RM và PPO riêng. Viz "β leash" ở trên tính đúng công thức này.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>LoRA — fine-tune rẻ (đọc thêm, Hu et al. 2021)</summary><div class="k-details__body">
+            <p><span class="term" data-term="lora">LoRA</span> đóng băng $W_0$, chỉ học cập nhật hạng thấp:</p>
+            <p>$$W=W_0+\frac{\alpha}{r}BA,\qquad B\in\mathbb R^{d\times r},\ A\in\mathbb R^{r\times k},\ r\ll\min(d,k)$$</p>
+            <p>Đọc là: $W_0$ là weight đã pre-train (không đổi); $B$ và $A$ là hai ma trận "mỏng" được học; $r$ là hạng (rất nhỏ); $\alpha/r$ là hệ số nhân. $B$ khởi tạo 0, $A$ khởi tạo ngẫu nhiên Gauss — nên lúc đầu mô hình y nguyên.</p>
+            <table class="k-table k-table--compact">
+              <thead><tr><th>Ví dụ: một ma trận $12288\times12288$</th><th class="num">Tham số học</th></tr></thead>
+              <tbody>
+                <tr><td>Full fine-tuning</td><td class="num">151 triệu</td></tr>
+                <tr class="is-hl"><td>LoRA, $r=8$: $2\cdot12288\cdot8$</td><td class="num">196.608 (ít hơn 768 lần)</td></tr>
+              </tbody>
+            </table>
+            <p>Bài LoRA báo cáo với GPT-3 175B: giảm số tham số cần train tới 10.000 lần (checkpoint 350 GB → 35 MB) và bộ nhớ GPU 3 lần.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Pseudo-code: RM loss cho một prompt</summary><div class="k-details__body">
+<pre><code>def rm_loss(rewards, ranking):            # rewards: (K,), ranking: chỉ số từ tốt nhất → tệ nhất
+    loss, pairs = 0.0, 0
+    for i in range(len(ranking)):
+        for j in range(i + 1, len(ranking)):
+            w, l = ranking[i], ranking[j]
+            loss += -np.log(1 / (1 + np.exp(-(rewards[w] - rewards[l]))))
+            pairs += 1
+    return loss / pairs                   # chia C(K,2)</code></pre>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Kết quả &amp; giới hạn (InstructGPT §1, §4, §5)</summary><div class="k-details__body">
+            <ul>
+              <li>175B InstructGPT được ưa hơn GPT-3 175B 85 ± 3% số lần; hơn GPT-3 có few-shot prompt 71 ± 4%.</li>
+              <li>TruthfulQA: trả lời trung thực &amp; có thông tin khoảng gấp đôi GPT-3; tỉ lệ "bịa" (<span class="term" data-term="hallucination">hallucination</span>) trên tác vụ closed-domain 21% vs 41%.</li>
+              <li>Ít nội dung độc hại hơn ~25% khi được yêu cầu lịch sự; không cải thiện đáng kể về thiên kiến (Winogender, CrowS-Pairs).</li>
+              <li><span class="term" data-term="alignment-tax">Alignment tax</span>: giảm điểm trên SQuAD, DROP, HellaSwag, dịch Pháp→Anh WMT15; PPO-ptx giảm mạnh mức giảm này (thậm chí vượt GPT-3 trên HellaSwag) nhưng vẫn còn tụt so với GPT-3 trên DROP, SQuAD v2 và dịch thuật (§5.2, Hình 29).</li>
+              <li>Mô hình được căn chỉnh theo sở thích <b>của một nhóm cụ thể</b> (người gán nhãn, nhà nghiên cứu), không phải "giá trị nhân loại" nói chung — bài báo nói rõ.</li>
+              <li>So với GPT-3 fine-tune trên FLAN / T0 (tập tác vụ NLP công khai), trên phân phối prompt của API, tỉ lệ thắng so với baseline SFT là 73,4 ± 2% (InstructGPT) vs 26,8 ± 2% (T0) và 29,8 ± 2% (FLAN); đối đầu trực tiếp, InstructGPT 175B được ưa hơn FLAN 78 ± 4% và T0 79 ± 4% (§4.2).</li>
+            </ul>
+          </div></details>
+        </section>
+
+        <!-- LƯU Ý -->
+        <section class="k-section" id="pitfalls">
+          <div class="k-section__head"><h2 data-toc="Pitfalls">Hiểu lầm thường gặp</h2></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "RLHF dạy mô hình kiến thức mới"</p><p>Nghe hợp lý vì mô hình sau RLHF có vẻ "thông minh hơn". Phần lớn kiến thức đến từ pre-training; RLHF chủ yếu đổi <b>hành vi</b>: định dạng, làm theo hướng dẫn, từ chối, mức thận trọng. Số liệu: chỉ vài chục nghìn prompt so với hàng trăm tỉ token pre-train.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Reward model biết sự thật"</p><p>RM học điều người gán nhãn <em>thích</em>; nếu người thích câu trả lời tự tin, RM có thể thưởng câu tự tin nhưng sai.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Càng tối ưu reward càng tốt"</p><p>Quá mức thì reward hacking; vì vậy có KL penalty (xem hình "β leash" ở <a href="#kl-leash">trên</a>).</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Reinforcement learning = robot, game, không liên quan LLM"</p><p>RLHF là RL: policy là LLM, hành động là câu trả lời, reward từ RM.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "InstructGPT 1,3B giỏi hơn GPT-3 175B về mọi mặt"</p><p>Kết quả là <b>người gán nhãn ưa hơn</b> trên phân phối prompt của API; trên vài benchmark NLP công khai còn bị giảm (alignment tax). Đó là đo "hữu ích theo người dùng", không phải năng lực tổng quát.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Fine-tuning luôn cần cập nhật mọi weight"</p><p>LoRA và các phương pháp tương tự chỉ học một phần rất nhỏ.</p></div>
+        </section>
+
+        <!-- PAPER -->
+        <section class="k-section" id="papers">
+          <div class="k-section__head"><h2 data-toc="Papers">Bài báo gốc</h2></div>
+          <div class="k-papers">
+            <article class="k-paper">
+              <div class="k-paper__year">2022<small>NeurIPS</small></div>
+              <div>
+                <h3 class="k-paper__title"><a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener" lang="en">Training language models to follow instructions with human feedback</a></h3>
+                <p class="k-paper__authors" lang="en">Long Ouyang, Jeff Wu, Xu Jiang, Diogo Almeida, Carroll L. Wainwright, Pamela Mishkin, and colleagues (OpenAI)</p>
+                <p class="k-paper__gist">SFT trên câu trả lời mẫu → reward model từ xếp hạng → PPO với KL penalty: công thức biến mô hình nối chữ thành trợ lý (InstructGPT).</p>
+                <div class="k-paper__tags"><span class="k-chip">InstructGPT</span><span class="k-chip">RLHF</span><span class="k-chip">SFT</span><button class="k-btn k-btn--sm" type="button" data-k-open="paper-instructgpt">Paper notes</button></div>
+              </div>
+            </article>
+            <article class="k-paper">
+              <div class="k-paper__year">2021<small>arXiv</small></div>
+              <div>
+                <h3 class="k-paper__title"><a href="https://arxiv.org/abs/2106.09685" target="_blank" rel="noopener" lang="en">LoRA: Low-Rank Adaptation of Large Language Models</a></h3>
+                <p class="k-paper__authors" lang="en">Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen</p>
+                <p class="k-paper__gist">Đóng băng weight gốc, chỉ học cập nhật hạng thấp $BA$ — giảm tới 10.000 lần số tham số cần train với GPT-3.</p>
+                <div class="k-paper__tags"><span class="k-chip k-chip--outline">Further reading</span><span class="k-chip">LoRA</span></div>
+              </div>
+            </article>
+            <article class="k-paper">
+              <div class="k-paper__year">2017<small>arXiv</small></div>
+              <div>
+                <h3 class="k-paper__title"><a href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener" lang="en">Proximal Policy Optimization Algorithms</a></h3>
+                <p class="k-paper__authors" lang="en">John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, Oleg Klimov</p>
+                <p class="k-paper__gist">Thuật toán RL "kẹp" mức thay đổi của policy mỗi lần cập nhật — được InstructGPT dùng ở bước 3.</p>
+                <div class="k-paper__tags"><span class="k-chip k-chip--outline">Further reading</span><span class="k-chip">PPO</span></div>
+              </div>
+            </article>
+          </div>
+          <p>Liên quan: GPT-1 (2018) — fine-tune với $L_3=L_2+\lambda L_1$, xem <a href="07-pretraining.html#papers">chương 07</a>.</p>
+          <dialog class="k-modal" id="paper-instructgpt"><div class="k-modal__panel">
+            <div class="k-modal__head"><h2 class="k-modal__title">InstructGPT (2022)</h2></div>
+            <div class="k-modal__body">
+              <h3>Vấn đề</h3>
+              <p>Mô hình lớn hơn không tự động làm theo ý người dùng tốt hơn; có thể bịa, độc hại, không hữu ích.</p>
+              <h3>Ý tưởng chính</h3>
+              <p>SFT trên câu trả lời mẫu → reward model từ xếp hạng → PPO với KL penalty (+ trộn gradient pre-training).</p>
+              <h3>Kết quả</h3>
+              <ul>
+                <li>InstructGPT 1,3B được ưa hơn GPT-3 175B dù ít hơn 100× parameter.</li>
+                <li>175B InstructGPT thắng GPT-3 85 ± 3%.</li>
+                <li>Bịa giảm trên tác vụ closed-domain (21% vs 41%).</li>
+                <li>Alignment tax nhỏ khi dùng PPO-ptx.</li>
+              </ul>
+              <h3>Vì sao quan trọng với LLM</h3>
+              <p>Là công thức nền của các trợ lý chat (ChatGPT và những mô hình tương tự) — biến mô hình nối chữ thành trợ lý.</p>
+              <p><a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">arXiv:2203.02155</a></p>
+            </div>
+          </div></dialog>
+        </section>
+
+        <!-- BẢNG DỮ LIỆU -->
+        <section class="k-section" id="tables">
+          <div class="k-section__head"><h2 data-toc="Data tables">Bảng dữ liệu</h2></div>
+          <p>Bấm tiêu đề cột để sắp xếp; gõ vào ô lọc để tìm.</p>
+          <h3 id="table-methods" data-toc="Adaptation methods">Các cách thích nghi một mô hình</h3>
+          <table class="k-table k-table--sticky-col" data-k-sort data-k-filter="Filter methods…">
+            <thead><tr><th>Phương pháp</th><th>Cập nhật weight?</th><th>Dữ liệu cần</th><th>Ví dụ</th></tr></thead>
+            <tbody>
+              <tr><td>Prompting zero / few-shot</td><td>Không</td><td>vài ví dụ trong prompt</td><td>GPT-3 (<a href="07-pretraining.html#gpt3">ch.07</a>)</td></tr>
+              <tr><td>Full fine-tuning</td><td>Toàn bộ</td><td>hàng nghìn ví dụ có nhãn</td><td>GPT-1 trên từng tác vụ</td></tr>
+              <tr><td>LoRA</td><td>Ma trận hạng thấp $BA$</td><td>như fine-tuning</td><td>giảm 10.000× tham số train (GPT-3)</td></tr>
+              <tr class="is-hl"><td>SFT (instruction)</td><td>Toàn bộ</td><td>câu trả lời mẫu (~13k prompt)</td><td>InstructGPT bước 1</td></tr>
+              <tr class="is-hl"><td>RLHF (PPO)</td><td>Toàn bộ policy</td><td>xếp hạng (~33k prompt) + prompt RL (~31k)</td><td>InstructGPT bước 2–3</td></tr>
+            </tbody>
+          </table>
+
+          <h3 id="table-instructgpt-data" data-toc="InstructGPT data">Dữ liệu InstructGPT (§3.2, §3.4)</h3>
+          <table class="k-table k-table--sticky-col" data-k-sort>
+            <thead><tr><th>Bước</th><th>Dữ liệu</th><th class="num">Số prompt train</th><th>Ai tạo</th></tr></thead>
+            <tbody>
+              <tr><td>SFT</td><td>câu trả lời mẫu</td><td class="num" data-value="13000">~13k</td><td>người gán nhãn viết</td></tr>
+              <tr><td>RM</td><td>xếp hạng K = 4–9 câu</td><td class="num" data-value="33000">33k</td><td>người gán nhãn so sánh</td></tr>
+              <tr><td>PPO</td><td>chỉ prompt</td><td class="num" data-value="31000">31k</td><td>từ API, RM chấm</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- TỰ KIỂM -->
+        <section class="k-section" id="quiz">
+          <div class="k-section__head"><h2 data-toc="Self-check">Tự kiểm tra</h2></div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">1. Người gán nhãn xếp hạng $K=5$ câu trả lời. Được bao nhiêu cặp so sánh?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">4</button></li>
+              <li><button class="k-quiz__opt" data-correct>10</button></li>
+              <li><button class="k-quiz__opt">20</button></li>
+              <li><button class="k-quiz__opt">25</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>$\binom52=5\cdot4/2=10$. 4 là chỉ đếm các cặp kề nhau trong thứ hạng; 20 là đếm cặp có thứ tự (quên chia 2); 25 là $5^2$, tính cả cặp một câu với chính nó.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">2. $r(y_w)=0{,}5$ và $r(y_l)=0{,}5$. Loss của cặp này bằng bao nhiêu?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">0 — hai điểm bằng nhau nên không phạt</button></li>
+              <li><button class="k-quiz__opt">0,5</button></li>
+              <li><button class="k-quiz__opt" data-correct>≈ 0,693</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Chênh lệch 0 → $\sigma(0)=0{,}5$ → loss $-\ln0{,}5=\ln2\approx0{,}693$: RM chưa phân biệt được nên vẫn bị phạt. Loss = 0 chỉ khi câu thắng hơn hẳn (chênh → ∞); 0,5 là nhầm $\sigma(0)$ với loss.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">3. Vai trò của số hạng $\beta\log(\pi^{RL}/\pi^{SFT})$ là:</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">Tăng tốc train</button></li>
+              <li><button class="k-quiz__opt" data-correct>Giữ policy không đi quá xa mô hình SFT để tránh khai thác lỗ hổng của RM</button></li>
+              <li><button class="k-quiz__opt">Tăng reward</button></li>
+              <li><button class="k-quiz__opt">Giảm số parameter</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Số hạng này <em>trừ</em> vào reward nên không thể "tăng reward"; nó cũng không liên quan tốc độ hay kích thước mô hình. Nó là phạt KL — dây buộc β.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">4. Trong ví dụ đồ chơi, nếu RM bị lừa và cho câu "bịa" điểm cao nhất, nên chọn β thế nào để an toàn hơn?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt" data-correct>β lớn</button></li>
+              <li><button class="k-quiz__opt">β nhỏ</button></li>
+              <li><button class="k-quiz__opt">β không ảnh hưởng</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>β lớn giữ policy gần SFT (vốn cho câu bịa chỉ 10%). β nhỏ làm policy dồn gần hết vào câu RM chấm cao nhất — chính là câu bịa. Thử với nút "Reward model is wrong" ở hình β leash.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">5. Vì sao InstructGPT cho người <b>so sánh</b> thay vì chấm điểm tuyệt đối?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt" data-correct>So sánh dễ và ít chủ quan hơn chấm điểm tuyệt đối; loss lại chỉ cần chênh lệch điểm</button></li>
+              <li><button class="k-quiz__opt">So sánh cho mô hình thêm kiến thức mới</button></li>
+              <li><button class="k-quiz__opt">PPO chỉ nhận đầu vào nhị phân thắng / thua</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Đây là nhận định chung của hướng RLHF (bài InstructGPT kế thừa từ Stiennon et al. 2020, không tự chứng minh). So sánh không thêm kiến thức; PPO nhận reward là số thực do RM cho, không phải nhãn nhị phân.</p></div>
+          </div>
+        </section>
+
+        <!-- KẾT NỐI -->
+        <section class="k-section" id="connections">
+          <div class="k-section__head"><h2 data-toc="Connections">Kết nối</h2></div>
+          <ol class="k-flow k-flow--arrows">
+            <li><b>Trước</b><a href="07-pretraining.html">07</a> cho mô hình pre-trained và loss token (dùng lại cho SFT); <a href="02-learning.html">02</a> cho gradient; <a href="04-gan.html">04</a> cho ý "một mạng đánh giá dẫn dắt mạng sinh" (ở đây đánh giá theo sở thích người, không phải thật / giả).</li>
+            <li class="is-on"><b>Chương này</b>SFT → reward model từ so sánh → PPO có dây buộc KL.</li>
+            <li><b>Tiếp theo</b><a href="10-inference-efficiency.html">10</a>: đã có trợ lý tốt — giờ làm sao chạy nó nhanh và rẻ cho hàng triệu người: KV cache, quantization, MoE.</li>
+          </ol>
+        </section>
+
+        <nav class="k-pager" data-k-pager></nav>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">LLM Foundations · Papers</span>
+    <nav aria-label="Footer"><a href="../index.html">Roadmap</a><a href="../glossary.html">Glossary</a><a href="../../index.html">All pages</a></nav>
+  </div></footer>
+
+  <script src="../js/ch09-rlhf-pipeline.js"></script>
+  <script src="../js/ch09-kl-policy.js"></script>
+</body>
+</html>

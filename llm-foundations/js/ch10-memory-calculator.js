@@ -1,0 +1,60 @@
+/* ch10-memory-calculator.js — "Máy tính bộ nhớ" (chương 10, mục #memory-calculator).
+   Weight = parameter × byte (FP32 4, FP16/BF16 2, INT8 1, INT4 0.5). KV = 2 × n_layer × n_kv_head × d_head × n_token × n_batch × b.
+   GB = 1e9 byte. Kiểm: 70B → 280 / 140 / 70 / 35 GB; 80L × 8 × 128, FP16, 4096 token → 327.680 B/token, 1,34 GB. Bảng: .k-table (kit). */
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  'use strict';
+  var fig = document.getElementById('viz-memory-calculator');
+  if (!fig) return;
+  var V = Kit.viz, h = Kit.h;
+  var q = function (s) { return fig.querySelector(s); };
+  var out = function (k) { return q('[data-k="' + k + '"]'); };
+  var stage = q('[data-stage]');
+  var FMT = [['FP32', 4], ['FP16 / BF16', 2], ['INT8', 1], ['INT4', 0.5]];
+  var IN = {};
+  ['params', 'preset', 'layers', 'heads', 'dhead', 'tokens', 'batch', 'kvb'].forEach(function (k) { IN[k] = q('[data-in=' + k + ']'); });
+  var DEF = { params: 70, preset: '80,8,128', layers: 80, heads: 8, dhead: 128, tokens: 4096, batch: 1, kvb: '2' };
+
+  function val(k) { var v = parseFloat(IN[k].value); return isFinite(v) && v > 0 ? v : 0; }
+  function gb(b) { return b >= 1e9 ? V.fmt(b / 1e9, b >= 1e11 ? 0 : b >= 1e10 ? 1 : 2) + ' GB' : b >= 1e6 ? V.fmt(b / 1e6, 1) + ' MB' : V.fmt(b / 1e3, 1) + ' kB'; }
+
+  var sheet = h('div', { class: 'k-sheet' });
+  var barBox = h('div', { style: 'margin-top:12px' });
+  stage.appendChild(sheet); stage.appendChild(barBox);
+  var bars = null;
+
+  function paint() {
+    var P = val('params') * 1e9;
+    var per = 2 * val('layers') * val('heads') * val('dhead') * val('kvb');
+    var kv = per * val('tokens') * val('batch');
+    V.clear(sheet);
+    var rows = FMT.map(function (f) {
+      var w = P * f[1];
+      return h('tr', { class: f[0] === 'INT4' ? 'is-hl' : null }, [
+        h('td', null, f[0]), h('td', { class: 'num' }, String(f[1])),
+        h('td', { class: 'num' }, gb(w)), h('td', { class: 'num' }, gb(kv)), h('td', { class: 'num' }, gb(w + kv))
+      ]);
+    });
+    sheet.appendChild(h('div', { class: 'k-sheet__scroll' }, h('table', { class: 'k-table k-table--compact' }, [
+      h('thead', null, h('tr', null, [h('th', null, 'Weight format'), h('th', { class: 'num' }, 'Byte / param'), h('th', { class: 'num' }, 'Weights'), h('th', { class: 'num' }, 'KV cache'), h('th', { class: 'num' }, 'Total')])),
+      h('tbody', null, rows)
+    ])));
+    var vals = FMT.map(function (f) { return (P * f[1] + kv) / 1e9; });
+    if (!bars) {
+      bars = V.bars(barBox, vals, { labels: FMT.map(function (f) { return f[0] + ' + KV'; }), w: 560, labelW: 132, fmt: function (x) { return V.fmt(x, x >= 100 ? 0 : x >= 10 ? 1 : 2) + ' GB'; }, label: 'Total memory per weight format, GB' });
+    } else bars.update(vals);
+    out('per').textContent = per.toLocaleString('en-US') + ' B';
+    out('kv').textContent = gb(kv);
+    out('tot').textContent = gb(P * 0.5 + kv);
+  }
+  IN.preset.addEventListener('change', function () {
+    if (IN.preset.value === 'custom') return;
+    var p = IN.preset.value.split(',');
+    IN.layers.value = p[0]; IN.heads.value = p[1]; IN.dhead.value = p[2];
+    paint();
+  });
+  ['layers', 'heads', 'dhead'].forEach(function (k) { IN[k].addEventListener('input', function () { IN.preset.value = 'custom'; paint(); }); });
+  ['params', 'tokens', 'batch'].forEach(function (k) { IN[k].addEventListener('input', paint); });
+  IN.kvb.addEventListener('change', paint);
+  q('[data-act=reset]').addEventListener('click', function () { Object.keys(DEF).forEach(function (k) { IN[k].value = DEF[k]; }); paint(); });
+  paint();
+});

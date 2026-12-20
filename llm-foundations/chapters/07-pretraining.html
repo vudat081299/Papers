@@ -1,0 +1,546 @@
+<!doctype html>
+<!-- Chương 07 — Pre-training. Nguồn chữ: content/chapters/07-pretraining.md (đã kiểm: content/verify/gpt1.md, gpt3.md).
+     Hình tương tác: js/ch07-*.js (mỗi hình một file). Cách dựng một chương: llm-foundations/CLAUDE.md, mục "Chapter page recipe". -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Pre-training — LLM Foundations</title>
+  <meta name="description" content="Pre-training giải thích dễ hiểu: mô hình đọc văn bản khổng lồ và tập đoán token tiếp theo; softmax, temperature, cross-entropy; GPT-1 fine-tune và GPT-3 few-shot.">
+  <link rel="stylesheet" href="../../common/ui/kit.css">
+  <script src="../../common/ui/kit.js"></script>
+  <script src="../course.js"></script>
+  <script src="../glossary.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+
+  <header class="k-nav">
+    <div class="k-nav__in">
+      <a class="k-brand" href="../../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ LLM Foundations</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="../index.html">Roadmap</a></li>
+        <li><button class="k-nav__link" type="button" data-k-nav-toggle>Chapters <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></li>
+        <li><a class="k-nav__link" href="../index.html#papers">Papers</a></li>
+        <li><a class="k-nav__link" href="../glossary.html">Glossary</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">
+        <svg class="k-ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>
+        <svg class="k-ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+      </button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="../index.html">Roadmap</a></li>
+          <li><a class="k-nav__link" href="../index.html#papers">Papers</a></li>
+          <li><a class="k-nav__link" href="../glossary.html">Glossary</a></li>
+          <li><a class="k-nav__link" href="../../index.html">All pages</a></li>
+        </ul>
+        <p class="k-nav__group">Chapters</p>
+        <ol class="k-nav__chapters" data-k-chapters></ol>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+
+        <!-- L0 · HERO -->
+        <header class="k-hero">
+          <p class="k-eyebrow"><span>Chapter 07</span><span class="k-meta__sep" aria-hidden="true"></span><span>Language models</span></p>
+          <h1 lang="en">Pre-training</h1>
+          <p class="k-hero__vi">Tiền huấn luyện — học bằng cách đoán từ tiếp theo, từ GPT-1 đến GPT-3</p>
+          <p class="k-hero__lead">Không ai gán nhãn cho Internet. Vậy mô hình học từ đâu? Chương này trả lời bằng <span class="term" data-term="pre-training">Pre-training</span>: cho mô hình đọc thật nhiều văn bản và tập <span class="term" data-term="next-token-prediction">đoán token tiếp theo</span> — đáp án nằm sẵn trong chính văn bản. Chạm vào chữ gạch chấm để xem nghĩa.</p>
+          <div class="k-meta">
+            <span class="k-stars" data-stars="5" data-label="Learning priority 5 of 5"></span>
+            <span data-k-readtime></span>
+            <span lang="en">Paper: Radford et al., 2018 · Brown et al., 2020</span>
+          </div>
+        </header>
+
+        <!-- L0 · TL;DR + ví von -->
+        <aside class="k-tldr" aria-label="TL;DR">
+          <span class="k-tldr__label">TL;DR</span>
+          <p class="k-tldr__big">Cho mô hình đọc một lượng văn bản khổng lồ và tập đúng một việc: đoán token tiếp theo. Văn bản tự chứa sẵn đáp án, nên không cần người gán nhãn.</p>
+          <ul>
+            <li>Để đoán giỏi "Thủ đô của Pháp là …", mô hình buộc phải nắm ngữ pháp, kiến thức, cả một phần suy luận. Đó là <span class="term" data-term="pre-training">Pre-training</span>.</li>
+            <li><span class="term" data-term="gpt">GPT</span>-1 (2018): pre-train rồi tinh chỉnh nhẹ cho từng tác vụ — rất hiệu quả.</li>
+            <li>GPT-3 (2020): mô hình đủ lớn làm được tác vụ mới chỉ từ vài ví dụ trong câu lệnh, <b>không cần train thêm</b>.</li>
+          </ul>
+        </aside>
+
+        <div class="k-callout k-callout--analogy">
+          <p class="k-callout__title">Ví von</p>
+          <p>Trò chơi điền từ. Người đọc rất nhiều sách sẽ điền "Hà Nội là thủ ___" ngay lập tức. Họ không học thuộc câu đó — họ hấp thụ quy luật từ hàng nghìn câu.</p>
+          <p><b>Chỗ ví von không khớp:</b> mô hình học <b>xác suất</b> của chuỗi chữ, không có cơ chế tự kiểm chứng sự thật. Điền trôi chảy không đồng nghĩa với đúng.</p>
+        </div>
+
+        <!-- L1 · TRỰC GIÁC -->
+        <section class="k-section" id="intuition">
+          <div class="k-section__head"><span class="k-level k-level--1">Basics</span><h2 data-toc="Intuition">Đoán token tiếp theo</h2></div>
+
+          <h3 id="self-supervised" data-toc="Self-supervised">Một câu = nhiều bài tập</h3>
+          <p>Câu "Hà Nội là thủ đô" (đã tách <span class="term" data-term="token">Token</span>) cho ra 4 bài tập dự đoán, tất cả tự động:</p>
+          <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+            <thead><tr><th>Ngữ cảnh (input)</th><th>Đáp án (token tiếp theo)</th></tr></thead>
+            <tbody>
+              <tr><td>Hà</td><td><b>Nội</b></td></tr>
+              <tr><td>Hà Nội</td><td><b>là</b></td></tr>
+              <tr><td>Hà Nội là</td><td><b>thủ</b></td></tr>
+              <tr><td>Hà Nội là thủ</td><td><b>đô</b></td></tr>
+            </tbody>
+          </table></div></div>
+          <p>Nhờ <span class="term" data-term="causal-mask">Causal Mask</span> (<a href="06-transformer.html#causal-mask">chương 06</a>), Transformer làm <b>cả 4 bài cùng lúc</b> trong một lượt forward: vị trí $t$ chỉ nhìn các token $\le t$ và dự đoán token $t+1$. Cách học "tự tạo nhãn từ dữ liệu" này gọi là <span class="term" data-term="self-supervised-learning">self-supervised learning</span>.</p>
+
+          <h3 id="logits-softmax" data-toc="Logits → probabilities">Từ điểm số đến xác suất</h3>
+          <p>Ở vị trí cuối ("thủ"), mô hình cho mỗi token trong vocabulary một điểm (<span class="term" data-term="logits">logit</span>). Giả sử chỉ xét 4 ứng viên. <span class="term" data-term="softmax">Softmax</span> biến điểm thành xác suất cộng lại bằng 1:</p>
+          <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+            <thead><tr><th>Token</th><th class="num">Logit</th><th class="num">Xác suất (softmax, $T=1$)</th></tr></thead>
+            <tbody>
+              <tr class="is-hl"><td><b>đô</b></td><td class="num">4,0</td><td class="num">0,823</td></tr>
+              <tr><td>phố</td><td class="num">2,0</td><td class="num">0,111</td></tr>
+              <tr><td>nhà</td><td class="num">1,0</td><td class="num">0,041</td></tr>
+              <tr><td>sông</td><td class="num">0,5</td><td class="num">0,025</td></tr>
+            </tbody>
+          </table></div></div>
+          <p><b>Loss</b> cho vị trí này là <span class="term" data-term="cross-entropy-loss">cross-entropy</span>: $-\log p(\text{đáp án đúng}) = -\log 0{,}823 = 0{,}195$. Nếu mô hình chỉ cho "đô" 1% thì loss $=-\log0{,}01=4{,}6$ — phạt nặng. Training = <span class="term" data-term="gradient-descent">gradient descent</span> (chương 02) làm loss trung bình trên hàng trăm tỉ vị trí nhỏ đi.</p>
+
+          <h3 id="temperature" data-toc="Temperature">Sinh văn bản và temperature</h3>
+          <p>Khi dùng mô hình để viết, ta lặp: tính xác suất → chọn một token → nối vào → tính tiếp. Cách sinh từng token rồi nối vào này gọi là <span class="term" data-term="autoregressive">tự hồi quy</span>. Có hai cách chọn:</p>
+          <div class="k-compare">
+            <div><h4>Greedy</h4><p>Luôn chọn token xác suất cao nhất — ổn định nhưng dễ lặp.</p></div>
+            <div><h4>Sampling</h4><p>Rút ngẫu nhiên theo xác suất (<span class="term" data-term="sampling">Sampling</span>) — đa dạng hơn.</p></div>
+          </div>
+          <p><span class="term" data-term="temperature">Temperature</span> $T$ chỉnh độ "liều": chia logits cho $T$ trước softmax.</p>
+          <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+            <thead><tr><th>$T$</th><th class="num">đô</th><th class="num">phố</th><th class="num">nhà</th><th class="num">sông</th></tr></thead>
+            <tbody>
+              <tr><td>0,5 (thận trọng)</td><td class="num">0,979</td><td class="num">0,018</td><td class="num">0,002</td><td class="num">0,001</td></tr>
+              <tr class="is-hl"><td>1</td><td class="num">0,823</td><td class="num">0,111</td><td class="num">0,041</td><td class="num">0,025</td></tr>
+              <tr><td>2 (liều)</td><td class="num">0,567</td><td class="num">0,208</td><td class="num">0,126</td><td class="num">0,098</td></tr>
+            </tbody>
+          </table></div></div>
+          <p>$T\to0$ tiến về greedy; $T$ lớn tiến về chọn đều. Temperature <b>không</b> làm mô hình biết thêm gì — chỉ đổi cách rút từ cùng một phân phối.</p>
+
+          <figure class="k-viz" id="viz-next-token-temperature">
+            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive · illustrative numbers</span>Next-token prediction with temperature</h3>
+              <div class="k-btns">
+                <button class="k-btn k-btn--sm" type="button" data-act="logits" aria-pressed="false">Edit logits</button>
+                <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
+              </div></header>
+            <p class="k-viz__goal"><b>Goal.</b> Thấy softmax biến logits thành xác suất; temperature làm phân phối nhọn hơn hay phẳng hơn; sampling cho kết quả khác nhau mỗi lần. <b>Logits do chúng tôi đặt tay</b>, không lấy từ mô hình thật.</p>
+            <div class="k-viz__stage" data-stage></div>
+            <div class="k-controls">
+              <label class="k-control"><span class="k-control__label">Temperature T <output>1.00</output></span><input class="k-range" type="range" min="0.1" max="3" step="0.05" value="1" data-temp></label>
+              <div class="k-btns">
+                <button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="one">Sample 1</button>
+                <button class="k-btn k-btn--sm" type="button" data-act="hundred">Sample 100</button>
+                <button class="k-btn k-btn--sm" type="button" data-act="greedy">Greedy</button>
+              </div>
+            </div>
+            <div class="k-controls" data-logit-box hidden></div>
+            <dl class="k-readouts">
+              <div><dt>p(đô)</dt><dd data-k="p">—</dd></div>
+              <div><dt>Loss if answer = đô</dt><dd data-k="loss">—</dd></div>
+              <div><dt>Picked token</dt><dd data-k="pick">—</dd></div>
+              <div><dt>Samples drawn</dt><dd data-k="n">—</dd></div>
+            </dl>
+            <figcaption class="k-viz__caption">
+              <p>Kéo thanh T; bấm <em>Sample 1</em> hay <em>Sample 100</em> để rút token theo xác suất (bộ số ngẫu nhiên có seed cố định 42, nên cùng thao tác cho cùng kết quả; đổi T hay logits thì bảng đếm làm lại từ đầu). <em>Greedy</em> luôn lấy token cao nhất. <b>Để ý:</b> kéo T về 0,1: gần như luôn "đô". T = 3: "sông" xuất hiện khá thường. Loss phụ thuộc T chỉ vì ta tính loss trên phân phối đã chỉnh; khi <b>train</b>, T = 1. Mô hình thật có khoảng 50.000 ứng viên chứ không phải 4.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Logits mặc định (4; 2; 1; 0,5) cho đô, phố, nhà, sông. T = 1 → xác suất (0,823; 0,111; 0,041; 0,025), loss −ln p(đô) = 0,195. T = 0,5 → (0,979; 0,018; 0,002; 0,001). T = 2 → (0,567; 0,208; 0,126; 0,098). Cùng số với hai bảng ở mục "Từ điểm số đến xác suất" và "Sinh văn bản và temperature".</p></div></details>
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- L1 · GPT-1 → GPT-3 -->
+        <section class="k-section" id="gpt-family">
+          <div class="k-section__head"><span class="k-level k-level--1">Basics</span><h2 data-toc="GPT-1 → GPT-3">Từ GPT-1 tới GPT-3</h2></div>
+
+          <h3 id="gpt1" data-toc="GPT-1: fine-tune">GPT-1: pre-train rồi fine-tune</h3>
+          <p>GPT-1 (2018): Transformer <span class="term" data-term="decoder-only">decoder-only</span> 12 layer, pre-train trên BooksCorpus (hơn 7.000 cuốn sách chưa xuất bản — văn bản dài, liền mạch). Sau đó với mỗi tác vụ có nhãn (phân loại, trả lời câu hỏi, suy luận văn bản…), thêm <b>một layer linear nhỏ</b> ở đầu ra và train tiếp vài <span class="term" data-term="epoch">epoch</span> (<span class="term" data-term="fine-tuning">fine-tuning</span> — chi tiết ở <a href="09-finetuning-rlhf.html">chương 09</a>).</p>
+          <p>Các input có cấu trúc (cặp câu, câu hỏi + đáp án) được nối thành một chuỗi token với ký hiệu phân cách. Kết quả: đứng đầu 9/12 tác vụ; bỏ bước pre-training thì điểm trung bình giảm 14,8 điểm (74,7 → 59,9).</p>
+
+          <h3 id="gpt3" data-toc="GPT-3: few-shot">GPT-3: không cần fine-tune — chỉ cần ví dụ trong prompt</h3>
+          <p>GPT-3 (2020): cùng ý tưởng nhưng 175 tỉ <span class="term" data-term="parameter">parameter</span> (gấp 10 lần mọi mô hình ngôn ngữ không thưa trước đó), train trên 300 tỉ token. Phát hiện chính: mô hình làm được tác vụ mới chỉ bằng cách đọc mô tả và vài ví dụ trong <span class="term" data-term="prompt">prompt</span> — gọi là <span class="term" data-term="in-context-learning">in-context learning</span>. Không có gradient, weight không đổi.</p>
+<pre><code>Dịch tiếng Anh sang tiếng Pháp:      ← mô tả tác vụ
+sea otter => loutre de mer           ← ví dụ 1
+cheese =>                            ← câu cần làm</code></pre>
+          <ul>
+            <li><span class="term" data-term="zero-shot">Zero-shot</span>: chỉ mô tả tác vụ, không ví dụ.</li>
+            <li><span class="term" data-term="one-shot">One-shot</span>: 1 ví dụ.</li>
+            <li><span class="term" data-term="few-shot">Few-shot</span>: vài ví dụ (GPT-3 thường dùng 10–100, giới hạn bởi <span class="term" data-term="context-window">cửa sổ ngữ cảnh</span> 2048 token).</li>
+          </ul>
+          <p>Ví dụ số: TriviaQA (trả lời câu hỏi kiến thức) — 64,3% zero-shot, 68,0% one-shot, 71,2% few-shot. Theo bài báo (§1, Figure 1.2), mô hình lớn hơn tận dụng thông tin trong prompt tốt hơn: khoảng cách giữa zero-, one- và few-shot <em>thường</em> tăng theo kích thước (không phải tác vụ nào cũng vậy).</p>
+
+          <figure class="k-viz" id="viz-shots-vs-size">
+            <header class="k-viz__head"><h3 class="k-viz__title" data-k-toc-skip><span class="k-label">Interactive</span>Zero / one / few-shot vs fine-tuning</h3>
+              <div class="k-btns">
+                <button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button>
+              </div></header>
+            <p class="k-viz__goal"><b>Goal.</b> Phân biệt rõ in-context learning (không cập nhật weight) với fine-tuning (cập nhật weight), và thấy few-shot mạnh dần khi thêm ví dụ trong prompt.</p>
+            <div class="k-viz__body"><div class="k-btns" role="group" aria-label="Mode">
+              <button class="k-btn k-btn--sm" type="button" data-mode="ft" aria-pressed="false">Fine-tuning</button>
+              <button class="k-btn k-btn--sm" type="button" data-mode="0" aria-pressed="true">Zero-shot</button>
+              <button class="k-btn k-btn--sm" type="button" data-mode="1" aria-pressed="false">One-shot</button>
+              <button class="k-btn k-btn--sm" type="button" data-mode="3" aria-pressed="false">Few-shot</button>
+            </div></div>
+            <div class="k-viz__stage" data-stage></div>
+            <div class="k-controls"><div class="k-btns">
+              <button class="k-btn k-btn--sm" type="button" data-act="less" aria-label="Remove one example">− example</button>
+              <button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="more" aria-label="Add one example">+ example</button>
+            </div></div>
+            <dl class="k-readouts">
+              <div><dt>Mode</dt><dd data-k="mode">—</dd></div>
+              <div><dt>Examples</dt><dd data-k="ex">—</dd></div>
+              <div><dt>Weights updated?</dt><dd data-k="w">—</dd></div>
+              <div><dt>Prompt length</dt><dd data-k="len">—</dd></div>
+              <div><dt>TriviaQA, 175B</dt><dd data-k="acc">—</dd></div>
+            </dl>
+            <figcaption class="k-viz__caption">
+              <p>Chọn chế độ ở hàng nút trên; bấm <em>+ example</em> / <em>− example</em> (0–3 ví dụ) để thấy prompt dài thêm. Độ dài prompt đếm theo từ và ký hiệu — chỉ để minh hoạ, không phải số token thật. <b>Để ý:</b> thêm ví dụ = thêm chữ vào input, không đổi weight. Cái giá: prompt dài hơn → tốn <span class="term" data-term="context-window">context window</span> và tính toán. Biểu đồ chỉ dùng 3 số TriviaQA của GPT-3 175B trích từ bài báo (§3.1.2, Table 3.3); không vẽ đường cong theo kích thước.</p>
+              <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>Zero-shot: chỉ mô tả tác vụ rồi câu cần làm. One-shot: thêm 1 ví dụ. Few-shot: vài ví dụ (GPT-3 thường dùng 10–100). Cả ba không cập nhật weight. Fine-tuning: mỗi ví dụ là một bước gradient cập nhật weight, rồi prompt chỉ còn câu cần làm. TriviaQA, GPT-3 175B: zero-shot 64,3%, one-shot 68,0%, few-shot 71,2%.</p></div></details>
+            </figcaption>
+          </figure>
+        </section>
+
+        <!-- L2 · CƠ CHẾ -->
+        <section class="k-section" id="mechanism">
+          <div class="k-section__head"><span class="k-level k-level--2">Deeper</span><h2 data-toc="Mechanism">Cách hoạt động, từng bước</h2></div>
+          <p>Quy trình pre-train một <span class="term" data-term="language-model">Language Model</span> kiểu GPT, từ dữ liệu thô tới mô hình dùng được:</p>
+          <div class="k-stepper" id="mech-steps" aria-label="Pre-training pipeline, step by step">
+            <ol class="k-stepper__steps">
+              <li class="k-stepper__step"><h4>1 · Collect &amp; clean data</h4><p>Thu thập và làm sạch dữ liệu. GPT-3: lọc Common Crawl theo độ giống dữ liệu chất lượng cao, khử trùng lặp, trộn thêm sách, Wikipedia.</p></li>
+              <li class="k-stepper__step"><h4>2 · Tokenize &amp; chunk</h4><p>Tokenize toàn bộ (<a href="05-tokens-embeddings.html">chương 05</a>), cắt thành các đoạn dài bằng context window (GPT-1: 512, GPT-3: 2048 token).</p></li>
+              <li class="k-stepper__step"><h4>3 · Forward</h4><p>Đưa một batch qua Transformer decoder-only với causal mask; mỗi vị trí cho một phân phối xác suất token tiếp theo.</p></li>
+              <li class="k-stepper__step"><h4>4 · Loss &amp; update</h4><p>Loss = trung bình cross-entropy trên mọi vị trí; backprop; cập nhật bằng <span class="term" data-term="adam">Adam</span> với learning-rate schedule (warmup rồi giảm).</p></li>
+              <li class="k-stepper__step"><h4>5 · Repeat</h4><p>Lặp đến khi hết ngân sách token / compute (GPT-3: 300 tỉ token).</p></li>
+              <li class="k-stepper__step"><h4>6 · Use</h4><p>(a) fine-tune cho tác vụ (GPT-1), hoặc (b) prompt zero / one / few-shot (GPT-3), hoặc (c) tiếp tục căn chỉnh theo hướng dẫn (<a href="09-finetuning-rlhf.html">chương 09</a>).</p></li>
+            </ol>
+          </div>
+
+          <h3 id="objective" data-toc="LM objective">Mục tiêu pre-training</h3>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">Language modeling objective (GPT-1, Eq. 1)</p>
+            <div class="k-formula__tex">$$L_1(\mathcal U)=\sum_i \log P(u_i\mid u_{i-k},\dots,u_{i-1};\Theta)$$</div>
+            <dl class="k-formula__legend">
+              <dt>$\mathcal U=\{u_1,\dots,u_n\}$</dt><dd>kho văn bản đã tách token</dd>
+              <dt>$k$</dt><dd>độ dài ngữ cảnh</dd>
+              <dt>$P(u_i\mid\cdot)$</dt><dd>xác suất mô hình (parameter $\Theta$) gán cho token thật $u_i$ khi biết $k$ token trước</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: cộng log-xác suất mà mô hình gán cho từng token thật, khi biết các token đứng trước nó. Ta <b>maximize</b> tổng này — tương đương <b>minimize</b> cross-entropy $-\frac1n L_1$.</p>
+          </div>
+
+          <h3 id="model-eq" data-toc="Model equations">Mô hình</h3>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">GPT-1 model (Eq. 2)</p>
+            <div class="k-formula__tex">$$\begin{aligned}h_0&=UW_e+W_p\\ h_l&=\mathrm{transformer\_block}(h_{l-1})\\ P(u)&=\mathrm{softmax}(h_nW_e^\top)\end{aligned}$$</div>
+            <dl class="k-formula__legend">
+              <dt>$U$</dt><dd>các token ngữ cảnh (dạng one-hot)</dd>
+              <dt>$W_e$</dt><dd>ma trận embedding token</dd>
+              <dt>$W_p$</dt><dd>embedding vị trí (học được)</dd>
+              <dt>$h_l$</dt><dd>trạng thái sau block $l$</dd>
+              <dt>$W_e^\top$</dt><dd>dùng lại ở đầu ra (chia sẻ weight) để ra logits trên vocabulary</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: tra embedding token, cộng embedding vị trí, cho qua $n$ block Transformer, rồi nhân với chính ma trận embedding (lật lại) để có điểm cho từng token, softmax ra xác suất.</p>
+          </div>
+
+          <h3 id="perplexity" data-toc="Perplexity">Perplexity</h3>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">Perplexity</p>
+            <div class="k-formula__tex">$$\mathrm{PPL}=\exp(\text{cross-entropy trung bình})$$</div>
+            <dl class="k-formula__legend">
+              <dt>$\mathrm{PPL}$</dt><dd>"mô hình phân vân giữa khoảng bao nhiêu lựa chọn"</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: lấy e mũ loss trung bình. Loss 0,195 ↔ <span class="term" data-term="perplexity">Perplexity</span> 1,22. Đoán đều trên 50.257 token (kích thước vocabulary GPT-2/GPT-3 — kiến thức chung, không nằm trong bài GPT-3) ↔ loss $\ln50257=10{,}82$ nat.</p>
+          </div>
+
+          <h3 id="finetune-eq" data-toc="Fine-tuning objective">Fine-tuning có nhãn</h3>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">Supervised fine-tuning (GPT-1, Eq. 3–5)</p>
+            <div class="k-formula__tex">$$\begin{aligned}P(y\mid x_1,\dots,x_m)&=\mathrm{softmax}(h_l^mW_y)\\ L_2&=\textstyle\sum\log P(y\mid x)\\ L_3&=L_2+\lambda L_1\end{aligned}$$</div>
+            <dl class="k-formula__legend">
+              <dt>$h_l^m$</dt><dd>trạng thái của token cuối ($m$) ở block cuối</dd>
+              <dt>$W_y$</dt><dd>layer linear mới thêm cho tác vụ</dd>
+              <dt>$\lambda$</dt><dd>hệ số của mục tiêu language model phụ trợ ($\lambda=0{,}5$)</dd>
+            </dl>
+            <p class="k-formula__say">Đọc thành lời: lấy vector của token cuối, nhân $W_y$ để ra nhãn; tối ưu log-xác suất nhãn đúng, cộng thêm một nửa mục tiêu đoán token để giữ khả năng ngôn ngữ.</p>
+          </div>
+        </section>
+
+        <!-- L3 · ĐÀO SÂU -->
+        <section class="k-section" id="deep-dive">
+          <div class="k-section__head"><span class="k-level k-level--3">Expert</span><h2 data-toc="Deep dive">Đào sâu</h2></div>
+          <p>Cho người muốn đối chiếu bài báo, cài đặt, hay đếm chi phí. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.</p>
+
+          <details class="k-details k-details--deep"><summary>GPT-1: siêu tham số (§4.1)</summary><div class="k-details__body">
+            <table class="k-table k-table--compact" data-k-filter="Filter settings…">
+              <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+              <tbody>
+                <tr><td>Kiến trúc</td><td>12 layer decoder-only, $d_{model}=768$, 12 head, FFN 3072; GELU; positional embedding học được</td></tr>
+                <tr><td>Optimizer</td><td>Adam, lr tối đa 2,5e-4 (tăng tuyến tính 2000 bước đầu rồi cosine về 0)</td></tr>
+                <tr><td>Pre-train</td><td>100 epoch, batch 64 chuỗi × 512 token</td></tr>
+                <tr><td>Tokenizer</td><td><span class="term" data-term="bpe">BPE</span> 40.000 merges</td></tr>
+                <tr><td>Khởi tạo</td><td>$\mathcal N(0;\,0{,}02)$</td></tr>
+                <tr><td>Fine-tune</td><td>lr 6,25e-5, batch 32, 3 epoch, dropout 0,1 ở classifier, warmup 0,2%</td></tr>
+              </tbody>
+            </table>
+            <p>Bài báo <b>không</b> ghi số parameter. Ước lượng của chúng tôi: $12\cdot12\cdot768^2+40478\cdot768+512\cdot768\approx116$M (40.478 là kích thước vocabulary trong mã nguồn công bố — kiến thức chung, không có trong bài; con số hay được nhắc là 117M).</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Ablation GPT-1 (§5)</summary><div class="k-details__body">
+            <ul>
+              <li>Bỏ LM phụ trợ khi fine-tune — có lợi cho tập lớn (NLI, QQP), không lợi cho tập nhỏ.</li>
+              <li>Thay Transformer bằng LSTM 2048 unit → giảm trung bình 5,6 điểm.</li>
+              <li>Bỏ pre-training → giảm 14,8 điểm (74,7 → 59,9 điểm trung bình). Bài viết "14.8% decrease" nhưng thực ra là hiệu số điểm; tương đối khoảng 19,8%.</li>
+            </ul>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Input transformation (§3.3)</summary><div class="k-details__body">
+            <p>Thêm token bắt đầu / kết thúc khởi tạo ngẫu nhiên.</p>
+            <ul>
+              <li><b>Entailment</b>: nối premise + ký hiệu phân cách (<code>$</code>) + hypothesis.</li>
+              <li><b>Similarity</b> (hai câu không có thứ tự): đưa cả hai thứ tự, xử lý độc lập rồi cộng element-wise biểu diễn cuối.</li>
+              <li><b>QA / commonsense</b>: với mỗi đáp án $a_k$ tạo chuỗi $[z;\,q;\,\delta;\,a_k]$ ($\delta$ là ký hiệu phân cách), xử lý độc lập rồi softmax qua các đáp án.</li>
+            </ul>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>GPT-1 zero-shot (§5)</summary><div class="k-details__body">
+            <p>Không fine-tune, dùng heuristic: CoLA — ngưỡng log-prob trung bình; SST-2 — thêm "very" rồi so xác suất "positive" / "negative"; RACE — chọn đáp án có log-prob cao nhất; DPRD — thay đại từ. Hiệu năng tăng đều theo số bước pre-train; LSTM dao động nhiều hơn Transformer. Perplexity trên BooksCorpus: 18,4.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>GPT-3: kiến trúc và compute (§2)</summary><div class="k-details__body">
+            <p>Kiến trúc như GPT-2 (pre-LN, khởi tạo sửa đổi, tokenization reversible) + xen kẽ dense và locally banded sparse attention. 8 kích cỡ (<a href="#table-gpt3">bảng dữ liệu</a>), cùng 300B token. Compute của 175B: 3,14·10²³ <span class="term" data-term="flops">FLOPs</span> ≈ 3640 PF-day (Table D.1). Kiểm bằng $6ND$:</p>
+            <p>$$6ND=6\cdot175\text{B}\cdot300\text{B}=3{,}15\cdot10^{23}$$</p>
+            <p>Đọc là: mỗi token đi qua mỗi parameter tốn khoảng 6 phép tính (2 forward + 4 backward); $N$ là số parameter, $D$ số token train.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Dữ liệu GPT-3 (Table 2.2)</summary><div class="k-details__body">
+            <p>Lấy mẫu không theo kích thước — dữ liệu chất lượng cao được lặp nhiều hơn.</p>
+            <table class="k-table k-table--compact" data-k-sort data-k-filter="Filter sources…">
+              <thead><tr><th>Nguồn</th><th class="num">Token</th><th class="num">Tỉ trọng trong mix</th><th class="num">Số epoch khi train 300B</th></tr></thead>
+              <tbody>
+                <tr><td>Common Crawl (lọc)</td><td class="num" data-value="410">410 tỉ</td><td class="num" data-value="60">60%</td><td class="num" data-value="0.44">0,44</td></tr>
+                <tr><td>WebText2</td><td class="num" data-value="19">19 tỉ</td><td class="num" data-value="22">22%</td><td class="num" data-value="2.9">2,9</td></tr>
+                <tr><td>Books1</td><td class="num" data-value="12">12 tỉ</td><td class="num" data-value="8">8%</td><td class="num" data-value="1.9">1,9</td></tr>
+                <tr><td>Books2</td><td class="num" data-value="55">55 tỉ</td><td class="num" data-value="8">8%</td><td class="num" data-value="0.43">0,43</td></tr>
+                <tr><td>Wikipedia</td><td class="num" data-value="3">3 tỉ</td><td class="num" data-value="3">3%</td><td class="num" data-value="3.4">3,4</td></tr>
+              </tbody>
+            </table>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Rò rỉ dữ liệu đánh giá (contamination)</summary><div class="k-details__body">
+            <p>Dữ liệu web có thể chứa sẵn đề thi benchmark. GPT-3 dành hẳn một phần phân tích việc này (§4): tác giả đã lọc các phần trùng với tập dev/test của benchmark, nhưng một lỗi trong bước lọc khiến còn sót một số phần trùng, và vì chi phí train quá lớn nên không train lại (§2.2). Khi đọc số liệu few-shot cần nhớ điều này.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Giải mã nâng cao: top-k, top-p, beam search</summary><div class="k-details__body">
+            <ul>
+              <li><b>Top-k</b>: chỉ rút trong k token cao nhất.</li>
+              <li><b>Top-p / nucleus</b>: rút trong tập nhỏ nhất có tổng xác suất ≥ p.</li>
+              <li><b>Beam search</b>: giữ nhiều nhánh — Transformer gốc dùng beam 4 cho dịch máy.</li>
+            </ul>
+            <p>Tất cả chỉ đổi cách <b>chọn</b> từ phân phối, không đổi mô hình.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Cài đặt loss (PyTorch-style)</summary><div class="k-details__body">
+<pre><code>logits = model(tokens[:, :-1])                  # (B, T-1, V)
+loss = F.cross_entropy(logits.reshape(-1, V),   # dự đoán ở vị trí t
+                       tokens[:, 1:].reshape(-1))  # đáp án = token t+1</code></pre>
+            <p>Dịch input sang trái một token để lấy đáp án: mỗi vị trí $t$ được chấm bằng token $t+1$.</p>
+          </div></details>
+
+          <details class="k-details k-details--deep"><summary>Ba thứ hay bị nhầm: loss, metric, chất lượng cảm nhận</summary><div class="k-details__body">
+            <p>Loss train (cross-entropy trên token), metric đánh giá (độ chính xác trên benchmark, BLEU…), và chất lượng cảm nhận của người dùng — liên quan nhưng không trùng nhau. <a href="09-finetuning-rlhf.html">Chương 09</a> cho thấy loss pre-training thấp chưa có nghĩa là làm theo ý người dùng.</p>
+          </div></details>
+        </section>
+
+        <!-- LƯU Ý -->
+        <section class="k-section" id="pitfalls">
+          <div class="k-section__head"><h2 data-toc="Pitfalls">Hiểu lầm thường gặp</h2></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Mô hình tra cứu Internet khi trả lời"</p><p>Nghe hợp lý vì nó biết nhiều. Một LLM thuần chỉ dùng parameter đã học (và chữ trong prompt); không có cơ sở dữ liệu để tra, trừ khi được nối thêm công cụ tìm kiếm.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Few-shot = mô hình đang học (train) từ ví dụ"</p><p>Weight không đổi; ví dụ chỉ là input. Tắt cuộc trò chuyện, "kiến thức" từ ví dụ mất.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Đoán token tiếp theo thì chỉ học được ngữ pháp"</p><p>Để đoán tốt trên văn bản đa dạng, mô hình phải nắm cả kiến thức thế giới và quy luật suy luận xuất hiện trong văn bản — dù vẫn sai ở nhiều chỗ (GPT-3 cộng 2 chữ số đúng 100% nhưng cộng 3 chữ số chỉ 80,2% ở few-shot).</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Temperature cao làm mô hình sáng tạo / thông minh hơn"</p><p>Nó chỉ làm phân phối phẳng hơn: đa dạng hơn nhưng cũng dễ sai hơn.</p></div>
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý · "Xác suất cao = đúng sự thật"</p><p>Mô hình học cái <em>thường xuất hiện</em> trong dữ liệu, không phải cái <em>đúng</em>. Đây là gốc của việc "bịa" (<span class="term" data-term="hallucination">hallucination</span>), <a href="09-finetuning-rlhf.html">chương 09</a> bàn tiếp.</p></div>
+        </section>
+
+        <!-- PAPER -->
+        <section class="k-section" id="papers">
+          <div class="k-section__head"><h2 data-toc="Papers">Bài báo gốc</h2></div>
+          <div class="k-papers">
+            <article class="k-paper">
+              <div class="k-paper__year">2018<small>OpenAI</small></div>
+              <div>
+                <h3 class="k-paper__title"><a href="https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf" target="_blank" rel="noopener" lang="en">Improving Language Understanding by Generative Pre-Training</a></h3>
+                <p class="k-paper__authors" lang="en">Alec Radford, Karthik Narasimhan, Tim Salimans, Ilya Sutskever</p>
+                <p class="k-paper__gist">Pre-train Transformer decoder bằng language modeling trên văn bản không nhãn, rồi fine-tune với thay đổi kiến trúc tối thiểu — khởi đầu dòng GPT.</p>
+                <div class="k-paper__tags"><span class="k-chip">GPT-1</span><span class="k-chip">Pre-training</span><span class="k-chip">Fine-tuning</span><button class="k-btn k-btn--sm" type="button" data-k-open="paper-gpt1">Paper notes</button></div>
+              </div>
+            </article>
+            <article class="k-paper">
+              <div class="k-paper__year">2020<small>NeurIPS</small></div>
+              <div>
+                <h3 class="k-paper__title"><a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener" lang="en">Language Models are Few-Shot Learners</a></h3>
+                <p class="k-paper__authors" lang="en">Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, and 26 other authors (OpenAI)</p>
+                <p class="k-paper__gist">Scale lên 175B parameter và đánh giá trong chế độ zero / one / few-shot, không cập nhật gradient — "prompt" thành giao diện mới để dùng mô hình.</p>
+                <div class="k-paper__tags"><span class="k-chip">GPT-3</span><span class="k-chip">Few-shot</span><span class="k-chip">In-context learning</span><button class="k-btn k-btn--sm" type="button" data-k-open="paper-gpt3">Paper notes</button></div>
+              </div>
+            </article>
+          </div>
+          <dialog class="k-modal" id="paper-gpt1"><div class="k-modal__panel">
+            <div class="k-modal__head"><h2 class="k-modal__title">GPT-1 (2018)</h2></div>
+            <div class="k-modal__body">
+              <h3>Vấn đề</h3>
+              <p>Dữ liệu có nhãn cho từng tác vụ ngôn ngữ thì ít; văn bản không nhãn thì rất nhiều.</p>
+              <h3>Ý tưởng chính</h3>
+              <p>Pre-train Transformer decoder bằng language modeling trên văn bản không nhãn, rồi fine-tune với thay đổi kiến trúc tối thiểu (chỉ thêm 1 layer linear + token phân cách).</p>
+              <h3>Kết quả</h3>
+              <ul>
+                <li>SOTA 9/12 tác vụ.</li>
+                <li>+8,9% Story Cloze, +5,7% RACE, +1,5% MultiNLI (tuyệt đối).</li>
+              </ul>
+              <h3>Vì sao quan trọng với LLM</h3>
+              <p>Khởi đầu dòng GPT; xác lập công thức "pre-train tổng quát → thích nghi cho tác vụ".</p>
+              <p><a href="https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf" target="_blank" rel="noopener">OpenAI PDF</a></p>
+            </div>
+          </div></dialog>
+          <dialog class="k-modal" id="paper-gpt3"><div class="k-modal__panel">
+            <div class="k-modal__head"><h2 class="k-modal__title">GPT-3 (2020)</h2></div>
+            <div class="k-modal__body">
+              <h3>Vấn đề</h3>
+              <p>Fine-tune vẫn cần hàng nghìn–chục nghìn ví dụ cho mỗi tác vụ; con người chỉ cần vài ví dụ hoặc một câu hướng dẫn.</p>
+              <h3>Ý tưởng chính</h3>
+              <p>Scale lên 175B parameter và đánh giá trong chế độ zero / one / few-shot, không cập nhật gradient.</p>
+              <h3>Kết quả</h3>
+              <ul>
+                <li>Mạnh trên nhiều tác vụ (TriviaQA few-shot 71,2%).</li>
+                <li>Người đọc chỉ phân biệt được tin ngắn (~200 từ) do GPT-3 175B viết với bài thật ở mức ~52% (gần đoán may).</li>
+                <li>Nêu rõ các tác vụ còn yếu và vấn đề rò rỉ dữ liệu.</li>
+              </ul>
+              <h3>Vì sao quan trọng với LLM</h3>
+              <p>Cho thấy "prompt" là giao diện mới để dùng mô hình; là nền của ChatGPT sau khi được căn chỉnh (<a href="09-finetuning-rlhf.html">chương 09</a>).</p>
+              <p><a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener">arXiv:2005.14165</a></p>
+            </div>
+          </div></dialog>
+        </section>
+
+        <!-- BẢNG DỮ LIỆU -->
+        <section class="k-section" id="tables">
+          <div class="k-section__head"><h2 data-toc="Data tables">Bảng dữ liệu</h2></div>
+          <p>Bấm tiêu đề cột để sắp xếp; gõ vào ô lọc để tìm.</p>
+          <h3 id="table-gpt3" data-toc="GPT-3 sizes">Các mô hình GPT-3 (Table 2.1; tất cả train 300B token)</h3>
+          <table class="k-table k-table--sticky-col k-table--nowrap" data-k-sort data-k-filter="Filter models…">
+            <thead><tr><th>Model</th><th class="num">$n_{params}$</th><th class="num">$n_{layers}$</th><th class="num">$d_{model}$</th><th class="num">$n_{heads}$</th><th class="num">$d_{head}$</th><th class="num">Batch (tokens)</th><th class="num">Learning rate</th></tr></thead>
+            <tbody>
+              <tr><td>GPT-3 Small</td><td class="num" data-value="125000000">125M</td><td class="num">12</td><td class="num">768</td><td class="num">12</td><td class="num">64</td><td class="num" data-value="500000">0,5M</td><td class="num" data-value="0.0006">6,0·10⁻⁴</td></tr>
+              <tr><td>GPT-3 Medium</td><td class="num" data-value="350000000">350M</td><td class="num">24</td><td class="num">1024</td><td class="num">16</td><td class="num">64</td><td class="num" data-value="500000">0,5M</td><td class="num" data-value="0.0003">3,0·10⁻⁴</td></tr>
+              <tr><td>GPT-3 Large</td><td class="num" data-value="760000000">760M</td><td class="num">24</td><td class="num">1536</td><td class="num">16</td><td class="num">96</td><td class="num" data-value="500000">0,5M</td><td class="num" data-value="0.00025">2,5·10⁻⁴</td></tr>
+              <tr><td>GPT-3 XL</td><td class="num" data-value="1300000000">1,3B</td><td class="num">24</td><td class="num">2048</td><td class="num">24</td><td class="num">128</td><td class="num" data-value="1000000">1M</td><td class="num" data-value="0.0002">2,0·10⁻⁴</td></tr>
+              <tr><td>GPT-3 2.7B</td><td class="num" data-value="2700000000">2,7B</td><td class="num">32</td><td class="num">2560</td><td class="num">32</td><td class="num">80</td><td class="num" data-value="1000000">1M</td><td class="num" data-value="0.00016">1,6·10⁻⁴</td></tr>
+              <tr><td>GPT-3 6.7B</td><td class="num" data-value="6700000000">6,7B</td><td class="num">32</td><td class="num">4096</td><td class="num">32</td><td class="num">128</td><td class="num" data-value="2000000">2M</td><td class="num" data-value="0.00012">1,2·10⁻⁴</td></tr>
+              <tr><td>GPT-3 13B</td><td class="num" data-value="13000000000">13,0B</td><td class="num">40</td><td class="num">5140*</td><td class="num">40</td><td class="num">128</td><td class="num" data-value="2000000">2M</td><td class="num" data-value="0.0001">1,0·10⁻⁴</td></tr>
+              <tr class="is-hl"><td><b>GPT-3 175B</b></td><td class="num" data-value="175000000000">175,0B</td><td class="num">96</td><td class="num">12288</td><td class="num">96</td><td class="num">128</td><td class="num" data-value="3200000">3,2M</td><td class="num" data-value="0.00006">0,6·10⁻⁴</td></tr>
+            </tbody>
+          </table>
+          <p class="k-muted">* Ô $d_{model}=5140$ của 13B là đúng như in trong bài; $40\times128=5120$ nên có thể là lỗi in. Mọi mô hình dùng $n_{ctx}=2048$, $d_{ff}=4d_{model}$.</p>
+
+          <h3 id="table-gpt1-gpt3" data-toc="GPT-1 vs GPT-3">GPT-1 và GPT-3</h3>
+          <div class="k-sheet"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+            <thead><tr><th></th><th>GPT-1 (2018)</th><th>GPT-3 175B (2020)</th></tr></thead>
+            <tbody>
+              <tr><td>Layer / $d_{model}$ / head</td><td>12 / 768 / 12</td><td>96 / 12288 / 96</td></tr>
+              <tr><td>Parameter</td><td>~116M (ước lượng, bài không ghi)</td><td>175B</td></tr>
+              <tr><td>Context window</td><td>512</td><td>2048</td></tr>
+              <tr><td>Dữ liệu</td><td>BooksCorpus (&gt;7.000 sách)</td><td>~300B token từ CC, WebText2, Books, Wikipedia</td></tr>
+              <tr><td>Cách dùng cho tác vụ</td><td>fine-tune</td><td>zero / one / few-shot (không cập nhật weight)</td></tr>
+            </tbody>
+          </table></div></div>
+        </section>
+
+        <!-- TỰ KIỂM -->
+        <section class="k-section" id="quiz">
+          <div class="k-section__head"><h2 data-toc="Self-check">Tự kiểm tra</h2></div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">1. Câu "con mèo ngủ ngon" (4 token) cho ra bao nhiêu bài tập dự đoán token tiếp theo?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">1</button></li>
+              <li><button class="k-quiz__opt" data-correct>3</button></li>
+              <li><button class="k-quiz__opt">4</button></li>
+              <li><button class="k-quiz__opt">6</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>3 bài: con→mèo, con mèo→ngủ, con mèo ngủ→ngon. Không phải 4 vì token cuối không có "token tiếp theo" để làm đáp án; không phải 1 vì <em>mọi</em> vị trí đều là một bài tập; 6 là số cặp token, không liên quan.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">2. Mô hình cho token đúng xác suất 0,5. Cross-entropy (log tự nhiên) là bao nhiêu?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">0,301</button></li>
+              <li><button class="k-quiz__opt">0,5</button></li>
+              <li><button class="k-quiz__opt" data-correct>≈ 0,693</button></li>
+              <li><button class="k-quiz__opt">1</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>$-\ln0{,}5=\ln2\approx0{,}693$. 0,301 là dùng log cơ số 10; 0,5 là lấy thẳng xác suất; 1 là log cơ số 2 (đơn vị bit) — cùng ý nhưng sai đơn vị đề hỏi.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">3. Few-shot trong GPT-3 nghĩa là:</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">Fine-tune trên vài ví dụ</button></li>
+              <li><button class="k-quiz__opt" data-correct>Đặt vài ví dụ trong prompt, không cập nhật weight</button></li>
+              <li><button class="k-quiz__opt">Train với batch nhỏ</button></li>
+              <li><button class="k-quiz__opt">Dùng vài mô hình cùng lúc</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Few-shot là in-context learning: ví dụ chỉ là chữ trong input. Phương án đầu là fine-tuning (có gradient, weight đổi); batch nhỏ và nhiều mô hình không liên quan.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">4. Hạ temperature từ 1 xuống 0,5 thì xác suất của token đứng đầu ("đô") thay đổi thế nào?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt" data-correct>Tăng (0,823 → 0,979)</button></li>
+              <li><button class="k-quiz__opt">Giảm</button></li>
+              <li><button class="k-quiz__opt">Không đổi — temperature chỉ ảnh hưởng token hiếm</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Chia logits cho số &lt; 1 làm chênh lệch giữa chúng lớn hơn, nên softmax nhọn hơn và token đầu chiếm nhiều hơn. "Giảm" xảy ra khi tăng T; temperature đổi mọi xác suất, không riêng token hiếm.</p></div>
+          </div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">5. Vì sao pre-training không cần người gán nhãn?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">Văn bản trên Internet đã được người gán nhãn sẵn</button></li>
+              <li><button class="k-quiz__opt" data-correct>Nhãn (token tiếp theo) có sẵn trong chính văn bản</button></li>
+              <li><button class="k-quiz__opt">Mô hình tự bịa nhãn ngẫu nhiên rồi sửa dần</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>Mỗi vị trí trong câu lấy token ngay sau làm đáp án — self-supervised. Internet không có nhãn sẵn; nhãn cũng không ngẫu nhiên mà là token thật.</p></div>
+          </div>
+        </section>
+
+        <!-- KẾT NỐI -->
+        <section class="k-section" id="connections">
+          <div class="k-section__head"><h2 data-toc="Connections">Kết nối</h2></div>
+          <ol class="k-flow k-flow--arrows">
+            <li><b>Trước</b><a href="05-tokens-embeddings.html">05</a> cho token; <a href="06-transformer.html">06</a> cho Transformer decoder + causal mask; <a href="02-learning.html">02</a> cho gradient descent.</li>
+            <li class="is-on"><b>Chương này</b>Đoán token tiếp theo trên văn bản khổng lồ; GPT-1 fine-tune, GPT-3 few-shot.</li>
+            <li><b>Tiếp theo</b><a href="08-scaling-laws.html">08 Scaling Laws</a>: GPT-3 to hơn GPT-1 hơn 1000 lần. To bao nhiêu là đủ, và nên tăng parameter hay dữ liệu?</li>
+            <li><b>Về sau</b><a href="09-finetuning-rlhf.html">09</a>: GPT-3 giỏi nối chữ nhưng chưa chắc làm theo ý người dùng → fine-tuning và RLHF. <a href="10-inference-efficiency.html">10</a>: sinh từng token tuần tự → KV cache.</li>
+          </ol>
+        </section>
+
+        <nav class="k-pager" data-k-pager></nav>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">LLM Foundations · Papers</span>
+    <nav aria-label="Footer"><a href="../index.html">Roadmap</a><a href="../glossary.html">Glossary</a><a href="../../index.html">All pages</a></nav>
+  </div></footer>
+
+  <script src="../js/ch07-next-token-temperature.js"></script>
+  <script src="../js/ch07-shots-vs-size.js"></script>
+</body>
+</html>
