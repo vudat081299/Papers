@@ -32,7 +32,7 @@ Bước 1 — [[Tokenization]]: cắt văn bản thành các mảnh nhỏ gọi 
 
 Ý tưởng: bắt đầu từ ký tự, **lặp lại**: đếm mọi cặp ký hiệu đứng cạnh nhau, gộp cặp xuất hiện nhiều nhất thành một ký hiệu mới. Mỗi lần gộp thêm một mục vào từ điển.
 
-Ví dụ đồ chơi trong bài báo BPE (Sennrich et al.): từ và số lần xuất hiện — *low* ×5, *lower* ×2, *newest* ×6, *widest* ×3. Ký hiệu `</w>` đánh dấu cuối từ.
+Ví dụ đồ chơi lấy từ đoạn mã Algorithm 1 của bài báo BPE (Sennrich et al.; hình 1 của bài dùng một từ điển nhỏ khác, {low, lowest, newer, wider}): từ và số lần xuất hiện — *low* ×5, *lower* ×2, *newest* ×6, *widest* ×3. Ký hiệu `</w>` đánh dấu cuối từ.
 
 | Lần gộp | Cặp được gộp | Số lần xuất hiện | Kết quả (các từ sau khi gộp) |
 |---|---|---|---|
@@ -50,7 +50,7 @@ Ví dụ đồ chơi trong bài báo BPE (Sennrich et al.): từ và số lần 
 
 (Khi nhiều cặp hoà số lần, chọn cặp gặp trước khi quét các từ theo thứ tự liệt kê, từ trái sang phải — quy tắc của đoạn mã trong bài báo; đã chạy lại bằng Python.)
 
-**Dùng từ điển đã học để cắt từ mới:** từ "lower" (không có trong dữ liệu nếu ta bỏ nó đi) vẫn cắt được thành các mảnh đã biết: áp lần lượt các luật gộp → `low e r </w>`. Không bao giờ bị "không biết" vì ký tự đơn luôn có trong từ điển.
+**Dùng từ điển đã học để cắt từ mới:** một từ chưa từng thấy vẫn cắt được thành các mảnh đã biết: tách thành ký tự rồi áp lần lượt các luật gộp. Ví dụ "lower" sau 10 lần gộp ở bảng trên → `low e r </w>`. (Bài báo, với từ điển hình 1 {low, lowest, newer, wider}, cho "lower" → "low er·", vì ở đó luật `e r` đã được học.) Chỉ còn "không biết" nếu gặp ký tự chưa từng xuất hiện khi học (chú thích 3 của bài báo); byte-level BPE (mục Deep dive) tránh được chuyện này.
 
 ### Token ID {#token-id}
 
@@ -60,7 +60,7 @@ Sau khi có từ điển, mỗi token gán một số nguyên. Câu → dãy s�
 |---|---|---|---|---|---|
 | ID | 1012 | 2045 | 87 | 3310 | 4721 |
 
-Tokenizer thật có thể cắt tiếng Việt thành nhiều mảnh hơn (ví dụ dấu thanh, chữ có dấu bị tách thành nhiều byte), tuỳ dữ liệu nó được học. Vì vậy cùng một nội dung, số token có thể khác nhau giữa các ngôn ngữ — ảnh hưởng chi phí và độ dài ngữ cảnh.
+Tokenizer thật có thể cắt tiếng Việt thành nhiều mảnh hơn (ví dụ chữ có dấu bị tách thành nhiều byte), nhất là khi dữ liệu học tokenizer ít tiếng Việt — tuỳ từng tokenizer. Vì vậy cùng một nội dung, số token có thể khác nhau giữa các ngôn ngữ — ảnh hưởng chi phí và độ dài ngữ cảnh.
 
 ```viz
 id: bpe-stepper
@@ -149,7 +149,7 @@ $$\cos(\mathbf u,\mathbf v)=\frac{\mathbf u\cdot\mathbf v}{\|\mathbf u\|\,\|\mat
 
 Đọc là: tích vô hướng chia cho tích độ dài; 1 = cùng hướng, 0 = vuông góc, −1 = ngược hướng.
 
-**Embedding được học thế nào?** Các hàng của $E$ chỉ là parameter như mọi weight khác. Khi train mô hình (ví dụ đoán token tiếp theo — ch.07), gradient chảy ngược tới đúng những hàng của các token xuất hiện trong batch và chỉnh chúng. Token xuất hiện trong ngữ cảnh giống nhau nhận gradient giống nhau → vector dần gần nhau.
+**Embedding được học thế nào?** Các hàng của $E$ chỉ là parameter như mọi weight khác. Khi train mô hình (ví dụ đoán token tiếp theo — ch.07), gradient chảy ngược tới đúng những hàng của các token xuất hiện trong batch và chỉnh chúng (khi embedding đầu vào không dùng chung với layer đầu ra). Token xuất hiện trong ngữ cảnh giống nhau nhận gradient giống nhau → vector dần gần nhau.
 
 ## Chi tiết cho người muốn đào sâu {#deep-dive .collapsible}
 
@@ -175,8 +175,8 @@ for _ in range(10):
 ```
 
 **Biến thể dùng trong LLM:**
-- **Byte-level BPE** (GPT-2/GPT-3): bắt đầu từ 256 byte thay vì ký tự Unicode → mọi chuỗi đều mã hoá được, không cần token "không biết". GPT-2/GPT-3 có vocabulary 50.257 token (kiến thức chung về mã nguồn GPT-2; bài GPT-3 chỉ ghi dùng cùng "reversible tokenization" như GPT-2).
-- **WordPiece** (BERT; Transformer gốc dùng word-piece 32.000 cho EN-FR): chọn cặp gộp theo mức tăng likelihood thay vì tần suất thô.
+- **Byte-level BPE** (GPT-2/GPT-3): bắt đầu từ 256 byte thay vì ký tự Unicode → mọi chuỗi đều mã hoá được, không cần token "không biết". GPT-2/GPT-3 có vocabulary 50.257 token (kiến thức chung về GPT-2, gồm 256 byte + 50.000 lần gộp + 1 token đặc biệt; không phải từ bài BPE; bài GPT-3 chỉ ghi dùng cùng "reversible tokenization" như GPT-2).
+- **WordPiece** (BERT; Transformer gốc dùng word-piece 32.000 cho EN-FR): chọn cặp gộp theo mức tăng likelihood thay vì tần suất thô. *(Mô tả WordPiece, Unigram và SentencePiece dưới đây là kiến thức chung ngoài các bài báo của khoá.)*
 - **Unigram LM / SentencePiece:** bắt đầu từ từ điển lớn rồi tỉa bớt theo xác suất; SentencePiece xử lý dấu cách như ký tự thường (hữu ích cho ngôn ngữ không tách từ bằng dấu cách).
 - Số liệu trong khoá: Transformer gốc — BPE ~37.000 token dùng chung Anh–Đức; GPT-1 — BPE 40.000 lần gộp.
 
@@ -184,9 +184,9 @@ for _ in range(10):
 
 **Trade-off kích thước vocabulary $V$:** $V$ lớn → chuỗi ngắn hơn (rẻ attention, ngữ cảnh "chứa" nhiều chữ hơn) nhưng ma trận embedding/softmax lớn và token hiếm ít được học. $V$ nhỏ → ngược lại.
 
-**Hệ quả kỳ lạ của tokenization (thực hành):** mô hình "nhìn" token chứ không nhìn chữ cái → các tác vụ như đếm chữ cái trong một từ, đảo ngược chuỗi, số học với số dài trở nên khó hơn mong đợi; cùng một từ có/không có dấu cách phía trước là hai token khác nhau.
+**Hệ quả kỳ lạ của tokenization (thực hành):** mô hình "nhìn" token chứ không nhìn chữ cái → các tác vụ như đếm chữ cái trong một từ, đảo ngược chuỗi, số học với số dài thường được cho là khó hơn mong đợi một phần vì lý do này (không phải nguyên nhân duy nhất); cùng một từ có/không có dấu cách phía trước là hai token khác nhau.
 
-**Tiền thân của embedding học được:** word2vec (Mikolov et al. 2013) và GloVe (2014) học embedding riêng từ ngữ cảnh đồng xuất hiện; phép analogy king − man + woman ≈ queen nổi tiếng từ word2vec. GPT-1 nhắc đến việc dùng word embedding pre-trained là bằng chứng sớm cho lợi ích của học không giám sát. Trong LLM, embedding được học **cùng** mô hình và vector của một token ở layer sâu còn phụ thuộc ngữ cảnh (sau attention, ch.06) — "contextual embedding".
+**Tiền thân của embedding học được:** word2vec (Mikolov et al. 2013) và GloVe (2014) học embedding riêng từ ngữ cảnh đồng xuất hiện; phép analogy king − man + woman ≈ queen nổi tiếng từ word2vec (kiến thức chung ngoài các bài báo của khoá; nó chỉ đúng xấp xỉ, và thường phải loại các từ đầu vào khỏi kết quả). GPT-1 nhắc đến việc dùng word embedding pre-trained là bằng chứng sớm cho lợi ích của học không giám sát. Trong LLM, embedding được học **cùng** mô hình và vector của một token ở layer sâu còn phụ thuộc ngữ cảnh (sau attention, ch.06) — "contextual embedding".
 
 ## Lưu ý / hiểu lầm thường gặp {#pitfalls}
 
@@ -205,7 +205,7 @@ Danh sách 10 bài báo chính không có bài riêng về tokenization/embeddin
 - **Link:** https://arxiv.org/abs/1508.07909
 - **Vấn đề:** dịch máy dùng từ điển từ cố định, không dịch được từ hiếm/từ mới.
 - **Ý tưởng chính:** chuyển thuật toán nén BPE thành cách học các đơn vị subword; mạng làm việc trên chuỗi subword.
-- **Kết quả:** dịch được từ mới qua các mảnh quen; ví dụ từ OOV "lower" được tách "low er".
+- **Kết quả:** dịch được từ mới qua các mảnh quen; ví dụ từ OOV "lower" được tách "low er·" (từ điển hình 1); tốt hơn baseline back-off dictionary tới 1,1 BLEU (EN→DE) và 1,3 BLEU (EN→RU).
 - **Vì sao quan trọng với LLM:** BPE (dạng byte-level) là tokenizer của GPT-2, GPT-3 và nhiều LLM khác.
 
 **Liên quan trong danh sách chính:** Transformer 2017 (§5.1: BPE 37K / word-piece 32K), GPT-1 2018 (§4.1: BPE 40.000 merges; embedding token $W_e$ và embedding vị trí $W_p$ được học).

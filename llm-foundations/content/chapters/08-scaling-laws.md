@@ -16,7 +16,7 @@ next: finetuning-rlhf
 
 ## TL;DR {#tldr}
 
-Năm 2020, Kaplan et al. đo hàng trăm mô hình và thấy loss của mô hình ngôn ngữ giảm **đều và dự đoán được** khi tăng số parameter ($N$), số token dữ liệu ($D$) và lượng tính toán ($C$) — theo dạng [[Power Law|luật luỹ thừa]], thành đường thẳng trên đồ thị log-log. Họ khuyên: tăng compute thì dồn phần lớn vào mô hình to hơn. Năm 2022, nhóm Chinchilla làm lại kỹ hơn và sửa: **mô hình và dữ liệu nên tăng cùng tỉ lệ** — khoảng **20 token cho mỗi parameter**. Mô hình Chinchilla (70B, 1,4T token) thắng Gopher (280B, 300B token) dù dùng cùng compute.
+Năm 2020, Kaplan et al. train rất nhiều mô hình Transformer (từ 768 đến 1,5 tỉ parameter) và thấy loss của mô hình ngôn ngữ giảm **đều và dự đoán được** khi tăng số parameter ($N$), số token dữ liệu ($D$) và lượng tính toán ($C$) — theo dạng [[Power Law|luật luỹ thừa]], thành đường thẳng trên đồ thị log-log. Họ khuyên: tăng compute thì dồn phần lớn vào mô hình to hơn. Năm 2022, nhóm Chinchilla làm lại kỹ hơn và sửa: **mô hình và dữ liệu nên tăng cùng tỉ lệ** — khoảng **20 token cho mỗi parameter**. Mô hình Chinchilla (70B, 1,4T token) thắng Gopher (280B, 300B token) dù dùng cùng compute.
 
 **Ví dụ đời thường:** ôn thi với thời gian cố định. "Mô hình to" giống một bộ não có sức chứa lớn; "dữ liệu" giống số bài tập làm được. Bộ não rất lớn nhưng chỉ làm vài bài thì phí; làm cả nghìn bài với bộ não quá nhỏ cũng phí. Có một cách chia thời gian tối ưu. *Giới hạn:* ở đây "thời gian" là FLOPs, và cách chia tối ưu được đo bằng thực nghiệm, không suy ra từ nguyên lý.
 
@@ -33,6 +33,8 @@ Luật luỹ thừa: $L=(N_c/N)^{\alpha}$. Kaplan đo được $\alpha_N\approx0
 | 1 tỉ ($10^9$) | 2,38 |
 | 10 tỉ ($10^{10}$) | 1,99 |
 | 100 tỉ ($10^{11}$) | 1,67 |
+
+**Lưu ý:** Kaplan chỉ đo $N$ từ khoảng $10^3$ đến $1{,}5\times10^9$; các dòng $10^{10}$ và $10^{11}$ là **ngoại suy**. Chính bài báo (§6.3) cũng dự đoán luật phải chững lại trước khoảng $10^{12}$ parameter (loss ~1,7 nat/token), vì loss không thể xuống 0.
 
 Mỗi lần **nhân 10** parameter, loss chỉ **nhân với** $10^{-0{,}076}\approx0{,}84$ (giảm ~16%). Nhân đôi: nhân $2^{-0{,}076}\approx0{,}95$. Trên trục thường, đường cong thoải dần; trên [[Log-log Plot|trục log-log]] nó thành **đường thẳng** độ dốc $-0{,}076$ — vì $\log L = \alpha\log N_c - \alpha\log N$.
 
@@ -55,11 +57,11 @@ Khi ngân sách tăng 10 lần, nên chia thế nào?
 | Kaplan et al. 2020 ($N\propto C^{0{,}73}$) | ×5,5 | ×1,8 | mô hình rất to, dữ liệu tương đối ít (GPT-3: ~1,7 token/parameter) |
 | Hoffmann et al. 2022 ($N\propto C^{0{,}5}$) | ×3,2 | ×3,2 | cân bằng, ~20 token/parameter |
 
-(Chinchilla mô tả lời khuyên của Kaplan là "×5,5 và ×1,8"; theo số mũ 0,73/0,27 thì là ×5,4 và ×1,9.)
+(Chinchilla mô tả lời khuyên của Kaplan là "×5,5 và ×1,8"; theo số mũ 0,73/0,27 thì là ×5,4 và ×1,9. Chính Kaplan (Figure 14) viết gọn là "~5× mô hình, ~2× dữ liệu" cho mỗi 10× compute.)
 
 Chinchilla kết luận nhiều mô hình lớn thời đó (GPT-3 175B, Gopher 280B, MT-NLG 530B — đều ~300B token) bị **[[Undertrained|train thiếu dữ liệu]]**. Kiểm chứng: Chinchilla 70B train 1,4T token (= 20 token/param) dùng cùng compute với Gopher nhưng tốt hơn trên hầu hết đánh giá; MMLU 5-shot 67,6% so với 60,0% của Gopher.
 
-**Vì sao hai nhóm khác nhau?** Chinchilla nêu nguyên nhân chính: Kaplan dùng cùng một lịch giảm learning rate (và số bước train cố định) cho mọi mô hình, nên các mô hình train ít token bị đánh giá ở điểm chưa tối ưu → đánh giá thấp lợi ích của thêm dữ liệu. Chinchilla chỉnh lịch learning rate theo độ dài train và dùng nhiều mô hình lớn hơn.
+**Vì sao hai nhóm khác nhau?** Chinchilla nêu nguyên nhân chính: Kaplan dùng cùng một lịch giảm learning rate (và số token train cố định) cho mọi mô hình, nên các mô hình train ít token bị đánh giá ở điểm chưa tối ưu → đánh giá thấp lợi ích của thêm dữ liệu. Chinchilla chỉnh lịch learning rate theo độ dài train và dùng nhiều mô hình lớn hơn.
 
 ### Quy tắc nhanh: 20 token / parameter {#rule-of-20}
 
@@ -107,9 +109,9 @@ compute: |
   Tại C=1e21: N_opt ≈ 1.8B (D/N≈50); 20 tok/param: N≈2.9B, L≈2.335.
 notice: |
   Đáy rất PHẲNG: từ ~30B đến ~70B loss chỉ khác ~0.007 — nhiều lựa chọn gần tối ưu. Nhưng 280B (Gopher) thì rõ ràng tệ hơn 70B ở cùng compute.
-  Với công thức Approach 3 (hệ số đã làm tròn), tỉ lệ D/N tối ưu tăng dần theo C (≈32 ở 1e19, ≈93 ở 5.76e23) — khác quy tắc 20 của Approach 1. Chính bài báo ghi Approach 3 dự đoán mô hình tối ưu nhỏ hơn hai cách kia.
+  Với công thức Approach 3 (hệ số in trong bài), tỉ lệ D/N tối ưu tăng dần theo C (≈32 ở 1e19, ≈93 ở 5.76e23) — khác quy tắc 20 của Approach 1. Chính bài báo ghi Approach 3 dự đoán mô hình tối ưu nhỏ hơn hai cách kia.
 constraints: |
-  Dùng hệ số đã làm tròn (α=0.34, β=0.28) nên vị trí đáy nhạy: ta được ~32B tại ngân sách Gopher, còn bài báo báo ~40B cho Approach 3 (và Approach 1/2 cho ~63–67B). Ghi chú điều này trên hình. Không dùng để ra quyết định thật.
+  Hình dùng đúng các hệ số in ở Eq.(10) (E=1.69, A=406.4, B=410.7, α=0.34, β=0.28) và cực tiểu hoá chính xác dưới ràng buộc C=6ND: ra ~32B tại ngân sách Gopher. Bài báo thì ghi ~40B cho Approach 3 (Figure 4) và ~63–67B cho Approach 1/2; Table A3 của chính bài cũng ngầm cho ~40B. Ta KHÔNG tái hiện được con số 40B từ các hệ số đã công bố (sai khác ~25% về N; đáy rất phẳng nên loss gần như bằng nhau); nguyên nhân có thể là làm tròn hệ số / chi tiết khớp (Huber, L-BFGS) mà bài không in đủ. Ghi chú điều này trên hình. Không dùng để ra quyết định thật.
 alt: Mục "Kaplan vs Chinchilla" và "Quy tắc nhanh" nêu kết luận; phần compute liệt kê các giá trị.
 ```
 
@@ -149,7 +151,8 @@ $$N_{opt}(C)=G\left(\frac C6\right)^{a},\quad D_{opt}(C)=G^{-1}\left(\frac C6\ri
 - Mô hình lớn **hiệu quả mẫu** hơn: đạt cùng loss với ít bước/ít dữ liệu hơn.
 - Train tối ưu compute = mô hình rất lớn, **dừng sớm trước khi hội tụ**.
 - Batch size tối ưu ~ luỹ thừa của loss; với mô hình lớn nhất họ train: ~1–2 triệu token.
-- Kết hợp: $L(N,D)=\left[(N_c/N)^{\alpha_N/\alpha_D}+D_c/D\right]^{\alpha_D}$.
+- Kết hợp: $L(N,D)=\left[(N_c/N)^{\alpha_N/\alpha_D}+D_c/D\right]^{\alpha_D}$ — khớp đồng thời cả $N$ và $D$ (dropout 10%, dừng sớm khi test loss ngừng giảm); khi khớp chung, hằng số hơi khác so với khớp riêng từng luật (ví dụ $\alpha_D\approx0{,}103$ thay vì 0,095).
+- Giới hạn do chính bài báo nêu (§6.3, Phụ lục C): chưa có lý thuyết giải thích các luật; ngoại suy xa thì L(C_min) và L(D) mâu thuẫn nhau quanh $N^*\sim10^{12}$, $D^*\sim10^{12}$ token, $L^*\sim1{,}7$ nat/token — luật phải chững lại trước điểm đó.
 - Phân bổ compute tối ưu: $N\propto C_{min}^{0{,}73}$, $B\propto C_{min}^{0{,}24}$, $S\propto C_{min}^{0{,}03}$.
 
 **Đếm compute chi tiết (Kaplan Table 1):** forward ≈ $2N+2n_{layer}n_{ctx}d_{attn}$ FLOPs/token; phần phụ thuộc ngữ cảnh nhỏ khi $d_{model}\gg n_{ctx}/12$. Training ≈ 3× forward ⇒ $6N$/token.
@@ -165,7 +168,7 @@ $$N_{opt}(C)=G\left(\frac C6\right)^{a},\quad D_{opt}(C)=G^{-1}\left(\frac C6\ri
 
 (Ngoặc: khoảng phân vị 10–90% bằng bootstrap.)
 
-**Approach 3 nhạy với làm tròn:** dùng đúng các số công bố (0,34; 0,28) ta được $N_{opt}\approx32$B ở ngân sách Gopher, trong khi bài ghi ~40B cho Approach 3 (Figure 4). Bài cũng nói Approach 3 cho mô hình tối ưu nhỏ hơn Approach 1/2, do độ cong âm của biên tối ưu và cách loss Huber giảm trọng số các điểm compute thấp. Khi cần con số, dùng Table 3 (Approach 1).
+**Approach 3 khó tái hiện từ số công bố:** dùng đúng các số in ở Eq.(10) (0,34; 0,28; E, A, B như trên) ta được $N_{opt}\approx32$B ở ngân sách Gopher, trong khi bài ghi ~40B cho Approach 3 (Figure 4; Table A3 cũng nhất quán với ~40B). Sai khác khoảng 25% này không giải thích được trọn vẹn bằng các số đã công bố — có thể do làm tròn hệ số hoặc chi tiết khớp mà bài không nêu đủ; vì loss quanh đáy rất phẳng, hai nghiệm cho loss gần như bằng nhau. Cũng vậy, công thức đóng cho $a=\beta/(\alpha+\beta)=0{,}452$, còn Table 2 ghi 0,46. Bài cũng nói Approach 3 cho mô hình tối ưu nhỏ hơn Approach 1/2, do độ cong âm của biên tối ưu và cách loss Huber giảm trọng số các điểm compute thấp. Khi cần con số, dùng Table 3 (Approach 1).
 
 **Chinchilla vs "inference-optimal":** compute-optimal tối ưu **chi phí train** cho một loss. Nếu mô hình sẽ phục vụ rất nhiều người, người ta thường train mô hình **nhỏ hơn với nhiều token hơn** mức Chinchilla (vượt xa 20 token/param) để rẻ khi chạy — đánh đổi compute train lấy chi phí inference. Chinchilla tự nêu lợi ích: mô hình nhỏ hơn thì fine-tune và inference rẻ hơn.
 
@@ -186,8 +189,8 @@ $$N_{opt}(C)=G\left(\frac C6\right)^{a},\quad D_{opt}(C)=G^{-1}\left(\frac C6\ri
 - **Link:** https://arxiv.org/abs/2001.08361
 - **Vấn đề:** hiệu năng mô hình ngôn ngữ phụ thuộc thế nào vào kích thước, dữ liệu, compute, kiến trúc?
 - **Ý tưởng chính:** đo có hệ thống và khớp luật luỹ thừa.
-- **Kết quả:** loss theo $N$, $D$, $C$ là luật luỹ thừa qua hơn 6–8 bậc độ lớn ($\alpha_N\approx0{,}076$, $\alpha_D\approx0{,}095$, $\alpha_C\approx0{,}050$); hình dạng mô hình ít quan trọng; nên tăng compute chủ yếu cho kích thước ($N\propto C^{0{,}73}$).
-- **Vì sao quan trọng với LLM:** biến việc làm LLM thành bài toán kỹ thuật có thể dự đoán; là cơ sở cho quyết định train GPT-3.
+- **Kết quả:** loss theo $N$, $D$, $C_{min}$ là luật luỹ thừa (đo qua ~6 bậc độ lớn của $N$, ~8 bậc của $C_{min}$, nhưng chỉ ~2 bậc của $D$; $\alpha_N\approx0{,}076$, $\alpha_D\approx0{,}095$, $\alpha_C^{min}\approx0{,}050$); hình dạng mô hình ít quan trọng; nên tăng compute chủ yếu cho kích thước ($N\propto C^{0{,}73}$).
+- **Vì sao quan trọng với LLM:** biến việc làm LLM thành bài toán kỹ thuật có thể dự đoán; cùng nhóm OpenAI; lời khuyên "dồn compute vào mô hình to" khớp với cách GPT-3 (175B, ~300B token) được train.
 
 **2022 · Training Compute-Optimal Large Language Models (Chinchilla)**
 - **Tác giả:** Jordan Hoffmann, Sebastian Borgeaud, Arthur Mensch, Elena Buchatskaya, Trevor Cai, Eliza Rutherford và các cộng sự (DeepMind)

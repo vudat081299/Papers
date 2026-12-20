@@ -201,7 +201,7 @@ Quy ước ở đây là **hàng = mẫu** ($xW$, $W\in\mathbb R^{n_{in}\times n
 
 ## Bài báo gốc {#papers}
 
-Chương này là nền tảng chung, không gắn với một bài báo trong danh sách. Ý tưởng neuron nhân tạo có từ McCulloch & Pitts (1943) và Perceptron của Rosenblatt (1958); giới hạn "một neuron không giải được XOR" được Minsky & Papert phân tích (1969). Cách **huấn luyện** mạng nhiều layer — bài báo 1986 — nằm ở chương 02.
+Chương này là nền tảng chung, không gắn với một bài báo trong danh sách. Ý tưởng neuron nhân tạo có từ McCulloch & Pitts (1943) và Perceptron của Rosenblatt (1958); giới hạn của perceptron một layer (ví dụ không giải được XOR) được Minsky & Papert phân tích trong sách *Perceptrons* (1969). (Tóm tắt từ kiến thức chuẩn, chưa đối chiếu nguồn gốc.) Cách **huấn luyện** mạng nhiều layer — bài báo 1986 — nằm ở chương 02.
 
 ## Bảng dữ liệu {#tables}
 

@@ -47,7 +47,7 @@ Cập nhật: $w \leftarrow w - \eta\, L'(w)$, với $\eta$ (eta) là [[Learning
 | 0,9 | −0,8 | 0 → 5,4 → 1,08 → 4,54 → … → 2,50 | nhảy qua lại, vẫn hội tụ (chậm) |
 | 1,1 | −1,2 | 0 → 6,6 → −1,32 → 8,18 → … → −9,90 | **phân kỳ** — càng lúc càng xa |
 
-Với riêng hàm này: hội tụ khi $0<\eta<1$, phân kỳ khi $\eta>1$. Ngưỡng cụ thể **chỉ đúng cho hàm này** (phụ thuộc độ cong của hàm); với mạng thật, người ta thử nghiệm để chọn $\eta$.
+Với riêng hàm này: hội tụ khi $0<\eta<1$ (dao động qua lại quanh 3 khi $0{,}5<\eta<1$, đi một chiều khi $0<\eta<0{,}5$), $\eta=1$ thì nhảy mãi giữa 0 và 6 (hệ số −1, không hội tụ cũng không phân kỳ), phân kỳ khi $\eta>1$. Ngưỡng cụ thể **chỉ đúng cho hàm này** (phụ thuộc độ cong của hàm); với mạng thật, người ta thử nghiệm để chọn $\eta$.
 
 Áp vào bài điểm thi (gradient theo cả $w$ và $b$, $\eta=0{,}05$): loss giảm $29{,}73 \to 0{,}86$ (sau 1 bước) $\to 0{,}075$ (2 bước) $\to 0{,}046$ (10 bước) $\to 0{,}021$ (200 bước), tiến về nghiệm tốt nhất $w\approx1{,}94$, $b\approx0{,}15$.
 
@@ -204,18 +204,19 @@ def train_step(X, Y, W1, b1, W2, b2, lr):
 - **"Backpropagation là thuật toán học."** Chính xác hơn: backprop là thuật toán **tính gradient**; còn **học** là gradient descent (hoặc Adam…) dùng gradient đó để cập nhật. Hai thứ thường được gọi chung.
 - **"Loss = 0 là hoàn hảo."** Loss train bằng 0 thường là dấu hiệu học thuộc (overfitting). Hãy nhìn validation loss.
 - **"GD luôn tìm được nghiệm tốt nhất."** Không có bảo đảm với hàm không lồi; có thể dừng ở cực tiểu cục bộ/điểm yên ngựa; với η quá lớn còn không hội tụ.
-- **Bài báo 1986 không "phát minh" backprop từ con số 0.** Ý tưởng reverse-mode differentiation có trước (Linnainmaa 1970, Werbos 1974). Đóng góp của bài 1986 là cho thấy rõ ràng, thuyết phục rằng backprop giúp mạng nhiều layer **học được các đặc trưng ẩn có ý nghĩa** — và làm nó phổ biến.
+- **Bài báo 1986 không "phát minh" backprop từ con số 0.** Ý tưởng reverse-mode differentiation có trước (Linnainmaa 1970 cho tự động vi phân; Werbos 1974 đề xuất dùng cho mạng, áp dụng rõ hơn ở 1982 — theo kiến thức chuẩn, chưa đối chiếu nguồn gốc). Đóng góp của bài 1986 là cho thấy rõ ràng, thuyết phục rằng backprop giúp mạng nhiều layer **học được các đặc trưng ẩn có ý nghĩa** — và làm nó phổ biến.
 
 ## Bài báo gốc {#papers}
 
 **1986 · Learning representations by back-propagating errors**
 - **Tác giả:** David E. Rumelhart, Geoffrey E. Hinton, Ronald J. Williams (Nature 323, 533–536)
 - **Link:** https://doi.org/10.1038/323533a0
-- **Vấn đề:** Perceptron một layer không giải được các bài như XOR; mạng nhiều layer thì có khả năng, nhưng không ai biết cách huấn luyện các hidden unit (không có "đáp án" cho chúng).
+- **Vấn đề:** Perceptron một layer không giải được các bài như XOR; mạng nhiều layer thì có khả năng, nhưng thời đó chưa có thủ tục huấn luyện hidden unit được áp dụng rộng rãi (không có "đáp án" cho chúng).
 - **Ý tưởng chính:** dùng sai số ở output, truyền ngược qua mạng bằng chain rule để biết mỗi weight — kể cả weight của hidden unit — đóng góp bao nhiêu vào sai số; chỉnh weight theo gradient descent.
-- **Kết quả:** các hidden unit tự học được đặc trưng có ý nghĩa của bài toán (bài báo minh hoạ trên các bài toán nhỏ như phát hiện đối xứng, cây gia phả).
+- **Kết quả:** các hidden unit tự học được đặc trưng có ý nghĩa của bài toán (bài báo minh hoạ trên các bài toán nhỏ như phát hiện đối xứng với rất ít hidden unit, và bài toán cây gia phả với mã hoá phân tán của từng người/quan hệ; bài cũng nói thủ tục có thể kẹt ở cực tiểu cục bộ nhưng trong các ví dụ của họ hiếm khi là vấn đề lớn).
+- **Chi tiết kỹ thuật (tóm tắt từ kiến thức chuẩn, chưa đối chiếu PDF):** bài dùng unit logistic $y_j=1/(1+e^{-x_j})$ với $x_j=\sum_i y_i w_{ji}$, sai số $E=\frac12\sum_c\sum_j(y_{j,c}-d_{j,c})^2$, lan truyền ngược $\partial E/\partial y\to\partial E/\partial x=\partial E/\partial y\cdot y(1-y)\to\partial E/\partial w_{ji}=\partial E/\partial x_j\cdot y_i$, và cập nhật $\Delta w=-\varepsilon\,\partial E/\partial w$, có thêm biến thể momentum $\Delta w(t)=-\varepsilon\,\partial E/\partial w(t)+\alpha\,\Delta w(t-1)$. Ví dụ "neuron sigmoid + ½(a−y)²" ở Bước 4 cùng dạng với các công thức này.
 - **Vì sao quan trọng với LLM:** mọi LLM ngày nay — kể cả GPT có hàng trăm tỉ parameter — vẫn được huấn luyện bằng đúng nguyên lý này: forward, tính loss, backprop, cập nhật.
-- *Ghi chú nguồn:* không truy cập được toàn văn trong phiên soạn (paywall); nội dung tóm tắt theo kiến thức chuẩn — xem `sources.md`.
+- *Ghi chú nguồn:* không truy cập được toàn văn trong phiên soạn (paywall); toàn bộ mục này là **tóm tắt từ kiến thức chuẩn, chưa đối chiếu PDF** — xem `sources.md`.
 
 ## Bảng dữ liệu {#tables}
 

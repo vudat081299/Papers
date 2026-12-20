@@ -118,7 +118,7 @@ Một token có thể cần nhiều loại thông tin cùng lúc: "ai là chủ 
 
 ### Thứ tự từ ở đâu? Positional encoding {#positional}
 
-Attention chỉ là tổng có trọng số — nếu đảo thứ tự token, các cặp điểm vẫn y nguyên (chỉ đổi chỗ). "Mèo cắn chó" và "chó cắn mèo" sẽ giống nhau! Vì vậy cộng thêm vào embedding một vector **mã hoá vị trí** ([[Positional Encoding|positional encoding]]). Transformer gốc dùng sóng sin/cos với nhiều tần số; GPT học trực tiếp một vector cho mỗi vị trí. Bài gốc thử cả hai và thấy kết quả gần như nhau.
+Attention chỉ là tổng có trọng số — nếu đảo thứ tự token, các cặp điểm vẫn y nguyên (chỉ đổi chỗ). "Mèo cắn chó" và "chó cắn mèo" sẽ giống nhau! Vì vậy cộng thêm vào embedding một vector **mã hoá vị trí** ([[Positional Encoding|positional encoding]]). Transformer gốc dùng sóng sin/cos với nhiều tần số (tác giả chọn vì giả thuyết nó giúp học vị trí tương đối và có thể ngoại suy sang câu dài hơn lúc train); GPT (không thuộc bài này) học trực tiếp một vector cho mỗi vị trí. Bài gốc thử cả hai và thấy kết quả gần như nhau (Table 3, hàng E).
 
 ### Lắp thành một Transformer block {#block}
 
@@ -154,7 +154,7 @@ alt: Danh sách bước trong khối steps của mục "Cách hoạt động".
 - step: "Điểm: S = Q Kᵀ / √d_k (n × n). Nếu là decoder: cộng mask (−∞ ở j > i)."
 - step: "Weight: A = softmax(S) theo hàng."
 - step: "Output head: A V. Ghép h head → nhân W_O."
-- step: "Residual + LayerNorm: X ← LayerNorm(X + Attention(X))."
+- step: "Residual + LayerNorm (kiểu post-LN của bài 2017): X ← LayerNorm(X + Attention(X))."
 - step: "FFN cho từng token: X ← LayerNorm(X + FFN(X)), FFN(x) = max(0, xW_1 + b_1)W_2 + b_2."
 - step: "Lặp N block. Cuối cùng: logits = X W_outᵀ, softmax → xác suất token tiếp theo."
 ```
@@ -165,7 +165,7 @@ $$\mathrm{Attention}(Q,K,V)=\mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\r
 
 Đọc là: $Q\in\mathbb R^{n\times d_k}$ — mỗi hàng là query của một token; $K\in\mathbb R^{n\times d_k}$ — key; $V\in\mathbb R^{n\times d_v}$ — value; $QK^\top$ là bảng $n\times n$ điểm khớp giữa mọi cặp token; chia $\sqrt{d_k}$ để điểm không quá lớn; softmax theo hàng biến điểm thành weight cộng lại bằng 1; nhân $V$ lấy trung bình có trọng số.
 
-**Vì sao chia $\sqrt{d_k}$?** Nếu các thành phần của $q,k$ độc lập, trung bình 0, phương sai 1 thì $q\cdot k=\sum_{i=1}^{d_k}q_ik_i$ có phương sai $d_k$ (bài báo, chú thích 4; mô phỏng với $d_k=64$ cho phương sai ≈ 63,9). Điểm lớn đẩy softmax vào vùng gần one-hot, gradient rất nhỏ. Chia $\sqrt{d_k}$ đưa phương sai về 1.
+**Vì sao chia $\sqrt{d_k}$?** Nếu các thành phần của $q,k$ độc lập, trung bình 0, phương sai 1 thì $q\cdot k=\sum_{i=1}^{d_k}q_ik_i$ có phương sai $d_k$ (bài báo, chú thích 4; mô phỏng với $d_k=64$ cho phương sai ≈ 64). Tác giả **phỏng đoán** ("we suspect") rằng điểm lớn đẩy softmax vào vùng gần one-hot, nơi gradient cực nhỏ; họ dẫn thêm một thí nghiệm khác cho thấy additive attention hơn dot-product *không* scale khi $d_k$ lớn. Chia $\sqrt{d_k}$ đưa phương sai về 1 (đúng với giả thiết độc lập trên).
 
 **Multi-head:**
 
@@ -179,7 +179,7 @@ $$\mathrm{FFN}(x)=\max(0,\ xW_1+b_1)W_2+b_2$$
 
 Đọc là: $W_1\in\mathbb R^{d_{model}\times d_{ff}}$ mở rộng (Transformer gốc: 512 → 2048), ReLU, rồi $W_2$ thu về $d_{model}$. Cùng weight cho mọi vị trí trong một layer; khác weight giữa các layer.
 
-**Residual + LayerNorm (bản gốc, "post-LN"):** $\ \mathbf x \leftarrow \mathrm{LayerNorm}(\mathbf x+\mathrm{Sublayer}(\mathbf x))$. GPT-2/GPT-3 dùng "pre-LN": $\mathbf x\leftarrow\mathbf x+\mathrm{Sublayer}(\mathrm{LayerNorm}(\mathbf x))$ — thường ổn định hơn khi rất sâu.
+**Residual + LayerNorm (bản gốc, "post-LN"):** $\ \mathbf x \leftarrow \mathrm{LayerNorm}(\mathbf x+\mathrm{Sublayer}(\mathbf x))$. Các mô hình GPT-2/GPT-3 dùng "pre-LN" (*không* phải từ bài 2017): $\mathbf x\leftarrow\mathbf x+\mathrm{Sublayer}(\mathrm{LayerNorm}(\mathbf x))$ — thường được báo cáo là ổn định hơn khi rất sâu (kiến thức chung, chưa kiểm trong PDF).
 
 **Positional encoding sin/cos:**
 
@@ -189,7 +189,7 @@ $$PE_{(pos,2i)}=\sin\!\left(\frac{pos}{10000^{2i/d_{model}}}\right),\quad PE_{(p
 
 ## Chi tiết cho người muốn đào sâu {#deep-dive .collapsible}
 
-**Ba cách dùng attention trong bản gốc (encoder–decoder, dịch máy):** (1) self-attention trong [[Encoder|encoder]] — nhìn mọi vị trí; (2) masked self-attention trong [[Decoder|decoder]]; (3) encoder–decoder (cross) attention — query từ decoder, key/value từ output encoder. GPT là **[[Decoder-only|decoder-only]]**: chỉ có (2), bỏ cross-attention. BERT là encoder-only.
+**Ba cách dùng attention trong bản gốc (encoder–decoder, dịch máy):** (1) self-attention trong [[Encoder|encoder]] — nhìn mọi vị trí; (2) masked self-attention trong [[Decoder|decoder]]; (3) encoder–decoder (cross) attention — query từ decoder, key/value từ output encoder. Bài 2017 chỉ trình bày kiến trúc encoder–decoder. **[[Decoder-only|Decoder-only]]** (GPT: chỉ giữ (2), bỏ encoder và cross-attention) và encoder-only (BERT) là các biến thể về sau — *không* nằm trong bài này.
 
 **Đếm parameter (bỏ bias, LayerNorm):** mỗi block có attention $4d_{model}^2$ ($W_Q,W_K,W_V,W_O$) + FFN $2d_{model}d_{ff}$. Với $d_{ff}=4d_{model}$: $12d_{model}^2$ mỗi block, tổng $N\approx12\,n_{layer}d_{model}^2$ (Kaplan et al., Eq. 2.1). Kiểm: GPT-3 175B ($n_{layer}=96$, $d_{model}=12288$): $12\cdot96\cdot12288^2\approx173{,}9$B, cộng embedding token $50257\cdot12288\approx0{,}62$B và vị trí $2048\cdot12288\approx0{,}03$B → ≈174,6B ≈ 175B. Encoder layer Transformer base: $4\cdot512^2+2\cdot512\cdot2048=3{,}15$M.
 
@@ -201,7 +201,7 @@ $$PE_{(pos,2i)}=\sin\!\left(\frac{pos}{10000^{2i/d_{model}}}\right),\quad PE_{(p
 | Recurrent (RNN) | $O(n\cdot d^2)$ | $O(n)$ | $O(n)$ |
 | Convolution (kernel $k$) | $O(k\cdot n\cdot d^2)$ | $O(1)$ | $O(\log_k n)$ |
 
-Chi phí $O(n^2)$ theo độ dài ngữ cảnh là lý do ngữ cảnh dài đắt — và là động lực của KV cache, sparse/flash attention (ch.10; GPT-3 đã xen kẽ dense và sparse attention).
+Bài báo lưu ý self-attention nhanh hơn recurrent khi $n<d$ (thường đúng với câu dịch dùng word-piece/BPE); với convolution, $O(\log_k n)$ áp dụng cho dilated convolution (kernel liền nhau cần $O(n/k)$ layer). Chi phí $O(n^2)$ theo độ dài ngữ cảnh là lý do ngữ cảnh dài đắt — và là động lực của KV cache, sparse/flash attention (ch.10; GPT-3 đã xen kẽ dense và sparse attention).
 
 **Cài đặt NumPy (một head, có mask):**
 
@@ -225,7 +225,7 @@ def block_pre_ln(X, p):                           # kiểu GPT-2/3
     return X
 ```
 
-**Siêu tham số huấn luyện bản gốc:** Adam ($\beta_1=0{,}9$, $\beta_2=0{,}98$, $\epsilon=10^{-9}$); learning rate $d_{model}^{-0{,}5}\min(\text{step}^{-0{,}5},\text{step}\cdot\text{warmup}^{-1{,}5})$ với warmup 4000; residual dropout 0,1 (base); label smoothing 0,1 (làm perplexity tệ hơn nhưng BLEU tốt hơn). Big model: 300.000 bước, 3,5 ngày trên 8 GPU P100. Embedding nhân với $\sqrt{d_{model}}$ và chia sẻ weight với layer pre-softmax.
+**Siêu tham số huấn luyện bản gốc:** Adam ($\beta_1=0{,}9$, $\beta_2=0{,}98$, $\epsilon=10^{-9}$); learning rate $d_{model}^{-0{,}5}\min(\text{step}^{-0{,}5},\text{step}\cdot\text{warmup}^{-1{,}5})$ với warmup 4000; residual dropout 0,1 (base); dropout còn áp lên tổng embedding + positional encoding; label smoothing 0,1 (làm perplexity tệ hơn, vì mô hình học cách bớt chắc chắn, nhưng accuracy và BLEU tốt hơn). Learning rate tăng tuyến tính trong 4000 bước đầu rồi giảm tỉ lệ với $1/\sqrt{\text{step}}$. Base: 100.000 bước ≈ 12 giờ (0,4 s/bước); big: 300.000 bước ≈ 3,5 ngày (1,0 s/bước), đều trên một máy 8 GPU P100. Khi suy luận: trung bình 5 (base) / 20 (big) checkpoint cuối, beam search cỡ 4, length penalty 0,6. Embedding nhân với $\sqrt{d_{model}}$ và chia sẻ weight với layer pre-softmax.
 
 **Biến thể hiện đại (để đọc code LLM ngày nay):** RoPE (rotary position embedding) thay positional encoding cộng; RMSNorm thay LayerNorm; SwiGLU thay ReLU trong FFN; multi-query/grouped-query attention (ch.10) để giảm KV cache; FlashAttention (tính attention chính xác nhưng tối ưu bộ nhớ).
 
@@ -246,9 +246,9 @@ def block_pre_ln(X, p):                           # kiểu GPT-2/3
 - **Tác giả:** Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Łukasz Kaiser, Illia Polosukhin (NIPS 2017)
 - **Link:** https://arxiv.org/abs/1706.03762
 - **Vấn đề:** dịch máy dùng RNN/CNN + attention — tuần tự, khó song song, khó nắm phụ thuộc xa.
-- **Ý tưởng chính:** bỏ hẳn recurrence và convolution; chỉ dùng attention (multi-head, scaled dot-product) + FFN + residual + LayerNorm + positional encoding.
-- **Kết quả:** WMT 2014 Anh→Đức 28,4 BLEU (hơn kết quả tốt nhất trước đó, kể cả ensemble, hơn 2 BLEU); Anh→Pháp 41,8 BLEU theo abstract và Table 2 (mục 6.1 của cùng bản v7 ghi 41,0 — mâu thuẫn nội bộ của bài báo); big model train 3,5 ngày trên 8 GPU P100, chi phí chỉ là một phần nhỏ so với các mô hình trước.
-- **Vì sao quan trọng với LLM:** mọi GPT là chồng các decoder block của bài này; khả năng song song hoá là điều kiện để train trên hàng trăm tỉ token.
+- **Ý tưởng chính (kiến trúc encoder–decoder):** bỏ hẳn recurrence và convolution; chỉ dùng attention (multi-head, scaled dot-product) + FFN + residual + LayerNorm + positional encoding.
+- **Kết quả:** WMT 2014 Anh→Đức 28,4 BLEU (hơn kết quả tốt nhất trước đó, kể cả ensemble, hơn 2 BLEU); Anh→Pháp 41,8 BLEU (single model) theo abstract và Table 2 (mục 6.1 của cùng bản v7 ghi 41,0 — mâu thuẫn nội bộ của bài báo); big model train 3,5 ngày trên 8 GPU P100 (base: 12 giờ), chi phí chỉ là một phần nhỏ so với các mô hình trước. Bài còn thử parsing cú pháp tiếng Anh (WSJ F1 91,3 / 92,7 bán giám sát).
+- **Vì sao quan trọng với LLM:** GPT (không thuộc bài này) là chồng các block giống decoder của bài này nhưng bỏ cross-attention; khả năng song song hoá là điều kiện để train trên hàng trăm tỉ token.
 
 ## Bảng dữ liệu {#tables}
 

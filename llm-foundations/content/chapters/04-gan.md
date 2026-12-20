@@ -64,7 +64,7 @@ compute: |
     Kết quả kiểm bằng Python (4000 vòng): lrG=0.01 → μ≈4.03, s≈0.04; lrG=0.05 → μ≈4.04, s≈0.0001 — G gom mọi z về gần một điểm (mode collapse), dù μ đúng.
 notice: |
   Lý tưởng: p_g bám về p_data, D* phẳng dần về 0.5, C → −log 4.
-  Thực tế: μ đúng nhưng s co về 0 — G chỉ sinh ra "một kiểu" mẫu. Đây là minh hoạ của "Helvetica scenario"/mode collapse mà bài báo cảnh báo.
+  Thực tế: μ đúng nhưng s co về 0 — G chỉ sinh ra "một kiểu" mẫu. Hiện tượng này gợi lại "Helvetica scenario" mà bài báo cảnh báo (G gom nhiều z về cùng một x). Lưu ý: bài báo gắn nó với việc train G quá nhiều mà không cập nhật D kịp; ở đồ chơi này nguyên nhân là D quá đơn giản (bậc hai) nên chỉ là minh hoạ hình dạng của hiện tượng, không phải tái hiện đúng cơ chế.
 constraints: |
   Mode lý tưởng minh hoạ định lý (D tối ưu ở mỗi bước) — trong thực tế không có D tối ưu. Mode thực tế dùng D bậc hai và mẫu tất định, chỉ là đồ chơi; không suy ra tốc độ hay độ ổn định của GAN thật.
 alt: Đoạn "Ví dụ một chiều" và dòng "Tính lại" mô tả diễn biến; mục Lưu ý mô tả mode collapse.
@@ -76,7 +76,7 @@ alt: Đoạn "Ví dụ một chiều" và dòng "Tính lại" mô tả diễn bi
 - step: "Lấy một mini-batch m mẫu thật x từ dữ liệu."
 - step: "Lấy m vector nhiễu z (ví dụ Gaussian), cho qua G được m mẫu giả G(z)."
 - step: "Cập nhật D (k bước): tăng log D(x) trên mẫu thật và log(1 − D(G(z))) trên mẫu giả — tức là phân loại thật/giả tốt hơn."
-- step: "Cập nhật G (1 bước): làm D(G(z)) tăng — gradient đi xuyên qua D về G (backprop)."
+- step: "Cập nhật G (1 bước, với một mini-batch nhiễu mới): làm D(G(z)) tăng — gradient đi xuyên qua D về G (backprop). Algorithm 1 viết là giảm log(1 − D(G(z))); bản \"tăng log D(G(z))\" là mẹo thực hành ở dưới."
 - step: "Lặp lại. Bài báo dùng k = 1."
 ```
 
@@ -92,7 +92,7 @@ $$D^*_G(x) = \frac{p_{data}(x)}{p_{data}(x)+p_g(x)}$$
 
 Đọc là: $p_g$ là phân phối của mẫu do G sinh ra. Tại mỗi $x$, D tốt nhất trả lời đúng "tỉ lệ thật" ở vị trí đó. Nếu $p_g=p_{data}$ thì $D^*=1/2$ ở mọi nơi.
 
-**Mẹo thực hành (non-saturating loss):** lúc đầu G rất dở, D dễ dàng cho $D(G(z))\approx0$ → $\log(1-D(G(z)))$ gần như phẳng, gradient cho G rất yếu. Bài báo đề xuất cho G **maximize** $\log D(G(z))$ thay vì minimize $\log(1-D(G(z)))$: cùng điểm cân bằng, gradient mạnh hơn lúc đầu.
+**Mẹo thực hành (non-saturating loss):** lúc đầu G rất dở, D dễ dàng cho $D(G(z))\approx0$ → $\log(1-D(G(z)))$ gần như phẳng, gradient cho G rất yếu. Bài báo (§3) nói có thể cho G **maximize** $\log D(G(z))$ thay vì minimize $\log(1-D(G(z)))$: cùng điểm cố định của động lực G–D, gradient mạnh hơn lúc đầu. (Algorithm 1 trong bài vẫn viết dạng minimize; dạng maximize là biến thể được đề xuất.)
 
 ## Chi tiết cho người muốn đào sâu {#deep-dive .collapsible}
 
@@ -115,9 +115,9 @@ for số vòng lặp:
 Bài báo dùng $k=1$ và momentum.
 
 **Vấn đề thực tế:**
-- **[[Mode Collapse|Mode collapse]]** ("Helvetica scenario" trong bài): G gom nhiều $z$ về cùng một $x$ → thiếu đa dạng.
-- **Đánh giá khó:** không có $p_g(x)$ tường minh để tính likelihood. Bài báo dùng ước lượng Parzen window (đã bị phê bình là kém tin cậy với dữ liệu nhiều chiều); về sau cộng đồng dùng FID, IS.
-- **Huấn luyện mất ổn định:** D quá mạnh → gradient cho G biến mất; các cải tiến về sau: DCGAN (2015), WGAN (2017), spectral normalization (2018), StyleGAN (2019).
+- **[[Mode Collapse|Mode collapse]]** (bài báo gọi là "Helvetica scenario", §6; tên "mode collapse" xuất hiện về sau): G gom nhiều $z$ về cùng một $x$ → thiếu đa dạng; bài báo cảnh báo xảy ra khi train G quá nhiều mà không cập nhật D (D phải được "đồng bộ" với G).
+- **Đánh giá khó:** không có $p_g(x)$ tường minh để tính likelihood. Bài báo dùng ước lượng Parzen window và tự thừa nhận phương pháp này có phương sai khá cao, không hoạt động tốt ở không gian nhiều chiều (§5); về sau cộng đồng dùng FID, IS.
+- **Huấn luyện mất ổn định** (nhận định chung của cộng đồng, không phải kết quả của bài báo): D quá mạnh → gradient cho G biến mất; các cải tiến về sau: DCGAN (2015), WGAN (2017), spectral normalization (2018), StyleGAN (2019).
 
 **Đối chiếu với LLM:** LLM là mô hình sinh có **likelihood tường minh**: $p(x)=\prod_t p(x_t\mid x_{<t})$ và được train bằng maximum likelihood (ch.07). GAN không cho likelihood nhưng sinh mẫu một lượt. Phần lớn sinh văn bản hiện nay theo hướng tự hồi quy; sinh ảnh hiện nay chủ yếu dùng diffusion model (ngoài phạm vi khoá).
 
@@ -164,7 +164,7 @@ Bài báo dùng $k=1$ và momentum.
 3. Trắc nghiệm: Generator học từ (A) ảnh thật trực tiếp; (B) gradient đi qua Discriminator; (C) nhãn lớp; (D) reward từ con người.
    **Đáp án:** B. **Giải thích:** A sai — G không nhận ảnh thật; C không có trong GAN gốc; D là RLHF (ch.09).
 4. Một GAN tạo ra 1000 ảnh mặt người nhưng gần như giống hệt nhau. Gọi hiện tượng này là gì?
-   **Đáp án:** mode collapse ("Helvetica scenario").
+   **Đáp án:** mode collapse (bài báo gốc gọi là "Helvetica scenario").
 5. Ở điểm cân bằng lý tưởng, giá trị $V(D^*,G^*)$ bằng bao nhiêu?
    **Đáp án:** $-\log4\approx-1{,}386$ (với log tự nhiên). **Giải thích:** $\log\frac12+\log\frac12$.
 

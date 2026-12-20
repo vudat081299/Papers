@@ -39,7 +39,7 @@ Ba mẹo, ba vấn đề:
 | 100 | 100 | 14.950 | 199 |
 | 1000 | 1000 | 1.499.500 | 1.999 |
 
-Không cache: chi phí tăng theo **bình phương** độ dài; có cache: **tuyến tính**.
+Không cache: chi phí tăng theo **bình phương** độ dài; có cache: **tuyến tính** (đây là số lần tính $k,v$; mỗi bước attention vẫn phải đọc toàn bộ cache, tức $O(n)$ mỗi bước). GB trong chương này = $10^9$ byte.
 
 **Cái giá: bộ nhớ.** Mỗi token cần lưu $k$ và $v$ ở mọi layer. Với GPT-3 175B (96 layer, 96 head × 128 chiều = 12.288), lưu bằng FP16 (2 byte/số):
 
@@ -47,7 +47,7 @@ $$2\ (k,v)\times96\ \text{layer}\times12288\times2\ \text{byte}\approx4{,}72\ \t
 
 Một chuỗi đầy 2048 token ≈ **9,66 GB** — chỉ cho cache, chưa kể weight, và nhân thêm theo số người dùng cùng lúc.
 
-**Giảm cache:** cho nhiều head query **dùng chung** key/value. [[Multi-Query Attention]] (MQA): mọi head dùng 1 cặp K/V. [[Grouped-Query Attention]] (GQA): chia head thành nhóm, mỗi nhóm một cặp K/V — chất lượng gần multi-head, tốc độ gần MQA. Ví dụ cấu hình 80 layer, 64 query head, 8 KV head × 128 chiều, FP16, 4096 token: cache ≈ 1,34 GB/chuỗi thay vì 10,7 GB nếu mọi head có K/V riêng (giảm 8 lần).
+**Giảm cache:** cho nhiều head query **dùng chung** key/value. [[Multi-Query Attention]] (MQA): mọi head dùng 1 cặp K/V. [[Grouped-Query Attention]] (GQA): chia head thành nhóm, mỗi nhóm một cặp K/V — chất lượng gần multi-head, tốc độ gần MQA. Ý tưởng MQA lấy từ Shazeer 2019 (không nằm trong bộ bài đã đọc — theo kiến thức, bài GQA có mô tả lại). Ví dụ cấu hình 80 layer, 64 query head, 8 KV head × 128 chiều (kiểu Llama 2 70B), FP16, 4096 token: cache ≈ 1,34 GB/chuỗi thay vì 10,7 GB nếu mọi head có K/V riêng (giảm 8 lần).
 
 ```viz
 id: kv-cache-race
@@ -98,7 +98,7 @@ Ví dụ 8 weight: $(0{,}12;\ -0{,}50;\ 0{,}33;\ 0{,}05;\ -0{,}21;\ 0{,}48;\ -0{
 
 8 bit gần như không mất gì; 4 bit chấp nhận được; 2 bit kiểu ngây thơ thì nhiều weight nhỏ thành 0 — mất thông tin rõ rệt.
 
-**Kẻ thù: [[Outlier|outlier]].** Đổi một weight ($0{,}05$) thành $8{,}0$. Max mới là 8 → scale INT4 $=8/7\approx1{,}14$: mọi weight khác (|w| ≤ 0,5) đều làm tròn về **0**. Một giá trị bất thường phá hỏng cả nhóm. LLM.int8() phát hiện trong LLM từ khoảng 6,7B parameter xuất hiện các "đặc trưng outlier" có hệ thống như vậy, và giải bằng cách tách riêng các chiều outlier để tính ở 16 bit (chưa tới 0,1% giá trị), phần còn lại 8 bit.
+**Kẻ thù: [[Outlier|outlier]].** Đổi một weight ($0{,}05$) thành $8{,}0$. Max mới là 8 → scale INT4 $=8/7\approx1{,}14$: mọi weight khác (|w| ≤ 0,5) đều làm tròn về **0**. Một giá trị bất thường phá hỏng cả nhóm. LLM.int8() phát hiện trong LLM từ khoảng 6,7B parameter xuất hiện các "đặc trưng outlier" có hệ thống như vậy, và giải bằng cách tách riêng các chiều outlier để tính ở 16 bit (khoảng 0,1% đặc trưng), phần còn lại 8 bit.
 
 ```viz
 id: quantize-vector
@@ -178,7 +178,7 @@ $$\text{KV bytes} = 2\times n_{layer}\times n_{kv\_head}\times d_{head}\times n_
 
 $$s=\frac{\max_i|w_i|}{2^{b-1}-1},\qquad q_i=\mathrm{clip}\!\left(\mathrm{round}\!\left(\frac{w_i}{s}\right),-(2^{b-1}-1),\,2^{b-1}-1\right),\qquad \hat w_i=q_i\cdot s$$
 
-Đọc là: $b$ số bit; $s$ hệ số scale (lưu ở độ chính xác cao, một số cho cả nhóm); $q_i$ số nguyên được lưu; $\hat w_i$ giá trị khôi phục khi tính. Sai số làm tròn mỗi weight tối đa $s/2$ — giảm 1 bit thì $s$ gần gấp đôi.
+Đọc là: $b$ số bit; $s$ hệ số scale (lưu ở độ chính xác cao, một số cho cả nhóm); $q_i$ số nguyên được lưu; $\hat w_i$ giá trị khôi phục khi tính. Sai số làm tròn mỗi weight tối đa $s/2$ — với số bit đủ lớn, giảm 1 bit thì $s$ xấp xỉ gấp đôi (từ 4 xuống 2 bit, $s$ tăng 7 lần: 0,0714 → 0,5).
 
 **Lớp MoE (dạng Mixtral):**
 
@@ -209,7 +209,7 @@ def decode_step(x_new, cache, Wq, Wk, Wv):
 ```
 
 **Quantization — phân loại:**
-- **Weight-only vs weight+activation:** weight-only (GPTQ, AWQ) giảm bộ nhớ và băng thông, tính vẫn ở FP16; W8A8 (LLM.int8(), SmoothQuant) nhân INT8 thật.
+- **Weight-only vs weight+activation:** *(phân loại và AWQ/SmoothQuant theo kiến thức chung, không nằm trong bộ bài đã đọc)* weight-only (GPTQ, AWQ) giảm bộ nhớ và băng thông, tính vẫn ở FP16; W8A8 (LLM.int8(), SmoothQuant) nhân INT8 thật.
 - **Post-training quantization (PTQ)** vs **quantization-aware training (QAT)**: PTQ lượng tử hoá sau khi train (rẻ, phổ biến); QAT mô phỏng lượng tử hoá trong lúc train.
 - **Độ mịn của scale:** per-tensor → per-channel/hàng (vector-wise trong LLM.int8()) → per-group (64–128 phần tử) — mịn hơn thì chính xác hơn, tốn thêm bộ nhớ cho scale.
 - **GPTQ:** lượng tử hoá từng cột weight và **bù sai số** vào các cột chưa lượng tử dựa trên thông tin bậc hai (xấp xỉ Hessian từ dữ liệu hiệu chỉnh); 175B xuống 3–4 bit trong ~4 GPU-giờ, suy giảm không đáng kể; tăng tốc inference ~3,25× (A100) và ~4,5× (A6000) so với FP16.
@@ -217,8 +217,8 @@ def decode_step(x_new, cache, Wq, Wk, Wv):
 - **Định dạng số thực:** FP16 (5 bit mũ, 10 bit định trị), BF16 (8 bit mũ, 7 bit định trị — cùng dải với FP32), FP8 (E4M3/E5M2). INT4 thường kèm scale per-group.
 
 **MoE — lịch sử & chi tiết:**
-- Shazeer et al. 2017: sparsely-gated MoE với **noisy top-k gating** (thêm nhiễu học được vào logit trước top-k để cân bằng), giữa các layer LSTM; tới 137B parameter, tăng capacity >1000× với chi phí tính toán tăng ít; loss cân bằng importance $w\cdot CV(\text{Importance})^2$.
-- Switch Transformer 2021: đơn giản hoá thành **top-1**; capacity factor = (token/expert) × hệ số; token vượt capacity bị bỏ qua (đi qua residual); tới 1,6T parameter; ~7× nhanh hơn khi pre-training so với T5 cùng FLOPs mỗi token.
+- Shazeer et al. 2017: sparsely-gated MoE với **noisy top-k gating** (thêm nhiễu học được vào logit trước top-k để cân bằng), giữa các layer LSTM; tới 137B parameter, tăng capacity >1000× với chi phí tính toán tăng ít; hai loss cân bằng: importance $w_{imp}\cdot CV(\text{Importance})^2$ và load $w_{load}\cdot CV(\text{Load})^2$ (CV = hệ số biến thiên).
+- Switch Transformer 2021: đơn giản hoá thành **top-1**; capacity factor = (token/expert) × hệ số; token vượt capacity bị bỏ qua (đi qua residual); tới 1,6T parameter; tới 7× tăng tốc pre-training so với T5-Base/T5-Large với cùng tài nguyên tính toán.
 - Mixtral 8x7B (2024): 8 expert SwiGLU/layer, top-2, 47B tổng / 13B active.
 - Bản thân bảng kết quả Transformer 2017 đã có một mô hình MoE (Shazeer 2017) làm đối thủ (EN-DE 26,03 BLEU).
 - **Chi phí ẩn:** tất cả expert phải nằm trong bộ nhớ; giao tiếp giữa GPU khi expert nằm trên nhiều máy (expert parallelism); train kém ổn định hơn; fine-tune dễ overfit hơn.
@@ -239,10 +239,10 @@ def decode_step(x_new, cache, Wq, Wk, Wv):
 Danh sách 10 bài báo chính không có bài riêng cho ba kỹ thuật này. Các bài **đọc thêm** chính thống:
 
 **2019 · Fast Transformer Decoding: One Write-Head is All You Need (MQA)** — Noam Shazeer. https://arxiv.org/abs/1911.02150
-- **Vấn đề:** decode bị nghẽn bởi việc đọc K/V của nhiều head. **Ý tưởng:** mọi head dùng chung một K/V. **Vì sao quan trọng:** giảm KV cache nhiều lần, nền cho GQA.
+- **Vấn đề:** decode bị nghẽn bởi việc đọc K/V của nhiều head. **Ý tưởng:** mọi head dùng chung một K/V. *(Nội dung theo kiến thức và theo mô tả trong bài GQA; chưa đọc bản gốc.)* **Vì sao quan trọng:** giảm KV cache nhiều lần, nền cho GQA.
 
 **2023 · GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints** — Ainslie et al. https://arxiv.org/abs/2305.13245
-- **Ý tưởng:** số KV head trung gian giữa 1 (MQA) và h (MHA); "uptrain" từ checkpoint multi-head. **Kết quả:** chất lượng gần MHA, tốc độ gần MQA.
+- **Ý tưởng:** số KV head trung gian giữa 1 (MQA) và h (MHA); "uptrain" từ checkpoint multi-head. **Kết quả:** chất lượng gần MHA, tốc độ gần MQA; uptrain chỉ cần ~5% compute pre-training gốc.
 
 **2022 · LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale** — Dettmers, Lewis, Belkada, Zettlemoyer. https://arxiv.org/abs/2208.07339
 - **Vấn đề:** lượng tử hoá 8 bit đơn giản hỏng khi mô hình ≥ ~6,7B do outlier. **Ý tưởng:** vector-wise quantization + tách chiều outlier sang 16 bit. **Kết quả:** inference tới 175B không suy giảm, bộ nhớ giảm một nửa.
@@ -251,10 +251,10 @@ Danh sách 10 bài báo chính không có bài riêng cho ba kỹ thuật này. 
 - **Ý tưởng:** lượng tử hoá một lượt dựa trên thông tin bậc hai. **Kết quả:** 175B → 3–4 bit trong ~4 GPU-giờ; chạy 175B trên một GPU; tăng tốc ~3,25–4,5×.
 
 **2017 · Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer** — Shazeer et al. https://arxiv.org/abs/1701.06538
-- **Ý tưởng:** noisy top-k gating chọn vài expert trong hàng nghìn. **Kết quả:** tới 137B parameter, capacity tăng >1000×.
+- **Ý tưởng:** noisy top-k gating chọn vài expert trong hàng nghìn. **Kết quả:** tới 137B parameter (đặt giữa các layer LSTM), capacity tăng >1000×.
 
 **2021 · Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity** — Fedus, Zoph, Shazeer. https://arxiv.org/abs/2101.03961
-- **Ý tưởng:** top-1 routing, capacity factor, loss cân bằng đơn giản. **Kết quả:** ~7× tăng tốc pre-training cùng FLOPs; tới 1,6T parameter.
+- **Ý tưởng:** top-1 routing, capacity factor, loss cân bằng đơn giản. **Kết quả:** tới 7× tăng tốc pre-training (so với T5-Base/Large, cùng tài nguyên); tới 1,6T parameter.
 
 **2024 · Mixtral of Experts** — Jiang et al. (Mistral AI). https://arxiv.org/abs/2401.04088
 - **Ý tưởng:** 8 expert/layer, top-2. **Kết quả:** 47B tổng, 13B active; cạnh tranh với các mô hình dense lớn hơn nhiều.

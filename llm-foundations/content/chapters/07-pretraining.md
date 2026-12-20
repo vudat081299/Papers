@@ -60,7 +60,7 @@ Khi dùng mô hình để viết, ta lặp: tính xác suất → chọn một t
 |---|---|---|---|---|
 | 0,5 (thận trọng) | 0,979 | 0,018 | 0,002 | 0,001 |
 | 1 | 0,823 | 0,111 | 0,041 | 0,025 |
-| 2 (liều) | 0,567 | 0,209 | 0,126 | 0,099 |
+| 2 (liều) | 0,567 | 0,208 | 0,126 | 0,098 |
 
 $T\to0$ tiến về greedy; $T$ lớn tiến về chọn đều. Temperature **không** làm mô hình biết thêm gì — chỉ đổi cách rút từ cùng một phân phối.
 
@@ -78,7 +78,7 @@ controls:
 compute: |
   p_i = exp(z_i/T) / Σ_j exp(z_j/T) (trừ max trước khi exp)
   loss = −ln p(đô)
-  Kiểm: T=1 → (0.823, 0.111, 0.041, 0.025), loss 0.195; T=0.5 → (0.979, 0.018, 0.002, 0.001); T=2 → (0.567, 0.209, 0.126, 0.099).
+  Kiểm: T=1 → (0.823, 0.111, 0.041, 0.025), loss 0.195; T=0.5 → (0.979, 0.018, 0.002, 0.001); T=2 → (0.567, 0.208, 0.126, 0.098).
 notice: Kéo T về 0.1: gần như luôn "đô". T=3: "sông" xuất hiện khá thường. Loss phụ thuộc T chỉ vì ta tính loss trên phân phối đã chỉnh; khi TRAIN, T=1.
 constraints: Logits đặt tay; mô hình thật có ~50.000 ứng viên chứ không phải 4.
 alt: Hai bảng ở mục "Từ điểm số đến xác suất" và "Sinh văn bản và temperature".
@@ -86,7 +86,7 @@ alt: Hai bảng ở mục "Từ điểm số đến xác suất" và "Sinh văn 
 
 ### GPT-1: pre-train rồi fine-tune {#gpt1}
 
-GPT-1 (2018): Transformer decoder-only 12 layer, pre-train trên BooksCorpus (hơn 7.000 cuốn sách chưa xuất bản — văn bản dài, liền mạch). Sau đó với mỗi tác vụ có nhãn (phân loại, trả lời câu hỏi, suy luận văn bản…), thêm **một layer linear nhỏ** ở đầu ra và train tiếp vài epoch ([[Fine-tuning|fine-tuning]] — chi tiết ở ch.09). Các input có cấu trúc (cặp câu, câu hỏi + đáp án) được nối thành một chuỗi token với ký hiệu phân cách. Kết quả: đứng đầu 9/12 tác vụ; bỏ bước pre-training thì điểm trung bình giảm 14,8%.
+GPT-1 (2018): Transformer decoder-only 12 layer, pre-train trên BooksCorpus (hơn 7.000 cuốn sách chưa xuất bản — văn bản dài, liền mạch). Sau đó với mỗi tác vụ có nhãn (phân loại, trả lời câu hỏi, suy luận văn bản…), thêm **một layer linear nhỏ** ở đầu ra và train tiếp vài epoch ([[Fine-tuning|fine-tuning]] — chi tiết ở ch.09). Các input có cấu trúc (cặp câu, câu hỏi + đáp án) được nối thành một chuỗi token với ký hiệu phân cách. Kết quả: đứng đầu 9/12 tác vụ; bỏ bước pre-training thì điểm trung bình giảm 14,8 điểm (74,7 → 59,9).
 
 ### GPT-3: không cần fine-tune — chỉ cần ví dụ trong prompt {#gpt3}
 
@@ -102,7 +102,7 @@ cheese =>                            ← câu cần làm
 - [[One-shot]]: 1 ví dụ.
 - [[Few-shot]]: vài ví dụ (GPT-3 thường dùng 10–100, giới hạn bởi [[Context Window|cửa sổ ngữ cảnh]] 2048 token).
 
-Ví dụ số: TriviaQA (trả lời câu hỏi kiến thức) — 64,3% zero-shot, 68,0% one-shot, 71,2% few-shot. Mô hình lớn hơn tận dụng ví dụ trong prompt tốt hơn (khoảng cách giữa zero-shot và few-shot tăng theo kích thước).
+Ví dụ số: TriviaQA (trả lời câu hỏi kiến thức) — 64,3% zero-shot, 68,0% one-shot, 71,2% few-shot. Theo bài báo (§1, Figure 1.2), mô hình lớn hơn tận dụng thông tin trong prompt tốt hơn: khoảng cách giữa zero-, one- và few-shot *thường* tăng theo kích thước (không phải tác vụ nào cũng vậy).
 
 ```viz
 id: shots-vs-size
@@ -113,7 +113,7 @@ draw: |
   Panel phải: bảng TriviaQA của GPT-3 175B: 0S 64.3, 1S 68.0, FS 71.2 dưới dạng 3 thanh.
 controls:
   - Tabs chọn thẻ prompt; nút "+ thêm ví dụ" (0..3) để thấy prompt dài thêm và đếm token minh hoạ.
-compute: Chỉ hiển thị dữ liệu từ bài báo (GPT-3 §1).
+compute: Chỉ hiển thị dữ liệu từ bài báo (GPT-3 §3.1.2, Table 3.3).
 notice: Thêm ví dụ = thêm chữ vào input, không đổi weight. Chi phí: prompt dài hơn → tốn context window và tính toán.
 constraints: Không vẽ đường cong theo kích thước với số liệu bịa — chỉ dùng 3 số TriviaQA đã trích.
 alt: Danh sách zero/one/few-shot và các số TriviaQA trong mục "GPT-3".
@@ -142,7 +142,7 @@ $$h_0=UW_e+W_p,\qquad h_l=\mathrm{transformer\_block}(h_{l-1}),\qquad P(u)=\math
 
 Đọc là: $U$ là các token ngữ cảnh (dạng one-hot); $W_e$ ma trận embedding token; $W_p$ embedding vị trí (học được); $h_l$ trạng thái sau block $l$; ở đầu ra dùng lại $W_e^\top$ (chia sẻ weight) để ra logits trên vocabulary.
 
-**Perplexity:** $\mathrm{PPL}=\exp(\text{cross-entropy trung bình})$ — "mô hình phân vân giữa khoảng bao nhiêu lựa chọn". Loss 0,195 ↔ PPL 1,22; đoán đều trên 50.257 token ↔ loss $\ln50257=10{,}82$ nat.
+**Perplexity:** $\mathrm{PPL}=\exp(\text{cross-entropy trung bình})$ — "mô hình phân vân giữa khoảng bao nhiêu lựa chọn". Loss 0,195 ↔ PPL 1,22; đoán đều trên 50.257 token (kích thước vocabulary GPT-2/GPT-3 — kiến thức chung, không nằm trong bài GPT-3) ↔ loss $\ln50257=10{,}82$ nat.
 
 **Fine-tuning có nhãn (GPT-1, Eq. 3–5):** $P(y\mid x_1..x_m)=\mathrm{softmax}(h_l^mW_y)$, $L_2=\sum\log P(y\mid x)$, và tối ưu $L_3=L_2+\lambda L_1$ ($\lambda=0{,}5$) — giữ thêm mục tiêu language model như phụ trợ.
 
@@ -150,7 +150,11 @@ $$h_0=UW_e+W_p,\qquad h_l=\mathrm{transformer\_block}(h_{l-1}),\qquad P(u)=\math
 
 **GPT-1 (§4.1):** 12 layer decoder-only, $d_{model}=768$, 12 head, FFN 3072; Adam, lr tối đa 2,5e-4 (tăng tuyến tính 2000 bước đầu rồi cosine về 0); 100 epoch, batch 64 chuỗi × 512 token; BPE 40.000 merges; GELU; khởi tạo $\mathcal N(0;0{,}02)$; positional embedding học được. Fine-tune: lr 6,25e-5, batch 32, 3 epoch, dropout 0,1 ở classifier, warmup 0,2%. Bài báo **không** ghi số parameter; ước lượng của chúng tôi: $12\cdot12\cdot768^2+40478\cdot768+512\cdot768\approx116$M (40.478 là kích thước vocabulary trong mã nguồn công bố — kiến thức chung, không có trong bài; con số hay được nhắc là 117M).
 
-**Ablation GPT-1 (§5):** bỏ LM phụ trợ khi fine-tune — có lợi cho tập lớn (NLI, QQP), không lợi cho tập nhỏ; thay Transformer bằng LSTM 2048 unit → giảm trung bình 5,6 điểm; bỏ pre-training → giảm 14,8%.
+**Ablation GPT-1 (§5):** bỏ LM phụ trợ khi fine-tune — có lợi cho tập lớn (NLI, QQP), không lợi cho tập nhỏ; thay Transformer bằng LSTM 2048 unit → giảm trung bình 5,6 điểm; bỏ pre-training → giảm 14,8 điểm (74,7 → 59,9 điểm trung bình; bài viết "14.8% decrease" nhưng thực ra là hiệu số điểm, tương đối khoảng 19,8%).
+
+**Input transformation (§3.3):** thêm token bắt đầu/kết thúc khởi tạo ngẫu nhiên. *Entailment*: nối premise + $ + hypothesis. *Similarity* (hai câu không có thứ tự): đưa cả hai thứ tự, xử lý độc lập rồi cộng element-wise biểu diễn cuối. *QA / commonsense*: với mỗi đáp án $a_k$ tạo chuỗi $[z;q;\$;a_k]$, xử lý độc lập rồi softmax qua các đáp án.
+
+**Zero-shot (§5):** không fine-tune, dùng heuristic (CoLA: ngưỡng log-prob trung bình; SST-2: thêm "very" rồi so xác suất "positive"/"negative"; RACE: chọn đáp án có log-prob cao nhất; DPRD: thay đại từ). Hiệu năng tăng đều theo số bước pre-train; LSTM dao động nhiều hơn Transformer. Perplexity trên BooksCorpus: 18,4.
 
 **GPT-3 (§2):** kiến trúc như GPT-2 (pre-LN, khởi tạo sửa đổi, tokenization reversible) + xen kẽ dense và locally banded sparse attention. 8 kích cỡ (bảng dưới), cùng 300B token. Compute 175B: 3,14·10²³ FLOPs ≈ 3640 PF-day (Table D.1; kiểm bằng $6ND=6\cdot175\text{B}\cdot300\text{B}=3{,}15\cdot10^{23}$).
 
@@ -164,7 +168,7 @@ $$h_0=UW_e+W_p,\qquad h_l=\mathrm{transformer\_block}(h_{l-1}),\qquad P(u)=\math
 | Books2 | 55 tỉ | 8% | 0,43 |
 | Wikipedia | 3 tỉ | 3% | 3,4 |
 
-**Rò rỉ dữ liệu đánh giá (contamination):** dữ liệu web có thể chứa sẵn đề thi benchmark. GPT-3 dành hẳn một phần phân tích việc này (§4); khi đọc số liệu few-shot cần nhớ điều này.
+**Rò rỉ dữ liệu đánh giá (contamination):** dữ liệu web có thể chứa sẵn đề thi benchmark. GPT-3 dành hẳn một phần phân tích việc này (§4): tác giả đã lọc các phần trùng với tập dev/test của benchmark, nhưng một lỗi trong bước lọc khiến còn sót một số phần trùng, và vì chi phí train quá lớn nên không train lại (§2.2). Khi đọc số liệu few-shot cần nhớ điều này.
 
 **Giải mã nâng cao:** top-k (chỉ rút trong k token cao nhất), top-p / nucleus (rút trong tập nhỏ nhất có tổng xác suất ≥ p), beam search (giữ nhiều nhánh — Transformer gốc dùng beam 4 cho dịch máy). Tất cả chỉ đổi cách **chọn** từ phân phối, không đổi mô hình.
 
@@ -201,7 +205,7 @@ loss = F.cross_entropy(logits.reshape(-1, V),   # dự đoán ở vị trí t
 - **Link:** https://arxiv.org/abs/2005.14165
 - **Vấn đề:** fine-tune vẫn cần hàng nghìn–chục nghìn ví dụ cho mỗi tác vụ; con người chỉ cần vài ví dụ hoặc một câu hướng dẫn.
 - **Ý tưởng chính:** scale lên 175B parameter và đánh giá trong chế độ zero/one/few-shot, không cập nhật gradient.
-- **Kết quả:** mạnh trên nhiều tác vụ (TriviaQA few-shot 71,2%); người đọc chỉ phân biệt được bài báo do GPT-3 175B viết với bài thật ở mức ~52% (gần đoán may); đồng thời nêu rõ các tác vụ còn yếu và vấn đề rò rỉ dữ liệu.
+- **Kết quả:** mạnh trên nhiều tác vụ (TriviaQA few-shot 71,2%); người đọc chỉ phân biệt được tin ngắn (~200 từ) do GPT-3 175B viết với bài thật ở mức ~52% (gần đoán may); đồng thời nêu rõ các tác vụ còn yếu và vấn đề rò rỉ dữ liệu.
 - **Vì sao quan trọng với LLM:** cho thấy "prompt" là giao diện mới để dùng mô hình; là nền của ChatGPT sau khi được căn chỉnh (ch.09).
 
 ## Bảng dữ liệu {#tables}
@@ -218,6 +222,8 @@ loss = F.cross_entropy(logits.reshape(-1, V),   # dự đoán ở vị trí t
 | GPT-3 6.7B | 6,7B | 32 | 4096 | 32 | 128 | 2M | 1,2·10⁻⁴ |
 | GPT-3 13B | 13,0B | 40 | 5140 | 40 | 128 | 2M | 1,0·10⁻⁴ |
 | GPT-3 175B | 175,0B | 96 | 12288 | 96 | 128 | 3,2M | 0,6·10⁻⁴ |
+
+*Lưu ý:* ô $d_{model}=5140$ của 13B là đúng như in trong bài; $40\times128=5120$ nên có thể là lỗi in. Mọi mô hình dùng $n_{ctx}=2048$, $d_{ff}=4d_{model}$.
 
 **GPT-1 vs GPT-3:**
 

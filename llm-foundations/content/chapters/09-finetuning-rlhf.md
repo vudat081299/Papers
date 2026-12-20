@@ -62,13 +62,13 @@ Chỉ **chênh lệch** điểm có ý nghĩa — cộng cùng một số vào m
 
 Bước 3 dùng thuật toán [[PPO]] để chỉnh mô hình (policy) sao cho câu trả lời có reward cao. Nguy hiểm: reward model chỉ là xấp xỉ khẩu vị con người; tối ưu mạnh quá, policy tìm ra "lỗ hổng" — câu trả lời được chấm cao nhưng thực ra tệ ([[Reward Hacking|reward hacking]]). Giải pháp: phạt khi policy đi quá xa mô hình SFT ban đầu, bằng [[KL Divergence|KL divergence]] với hệ số $\beta$.
 
-Ví dụ đồ chơi: 4 câu trả lời có thể, mô hình SFT cho xác suất (0,4; 0,3; 0,2; 0,1), reward (0; 1; 2; −1). Bài toán "tối đa reward − β·KL" có nghiệm $\pi^*\propto\pi_{SFT}\cdot e^{r/\beta}$:
+Ví dụ đồ chơi: 4 câu trả lời có thể, mô hình SFT cho xác suất (0,4; 0,3; 0,2; 0,1), reward (0; 1; 2; −1). Bài toán "tối đa reward − β·KL" có nghiệm $\pi^*\propto\pi_{SFT}\cdot e^{r/\beta}$ (đây là kết quả toán học chuẩn của bài toán KL-regularized, **không phải** từ bài InstructGPT — xem phần Deep dive; bài báo dùng PPO để tối ưu xấp xỉ):
 
 | $\beta$ | A lan man (r=0) | B đúng nhưng cộc lốc (r=1) | C đúng, rõ ràng (r=2) | D bịa (r=−1) | Reward TB | KL |
 |---|---|---|---|---|---|---|
 | 0,1 (dây lỏng) | 0,000 | 0,000 | **1,000** | 0,000 | 2,00 | 1,61 |
 | 0,5 | 0,030 | 0,164 | 0,806 | 0,001 | 1,77 | 0,94 |
-| 1 | 0,147 | 0,299 | 0,541 | 0,014 | 1,37 | 0,36 |
+| 1 | 0,147 | 0,299 | 0,541 | 0,013 | 1,37 | 0,36 |
 | 5 (dây chặt) | 0,349 | 0,320 | 0,260 | 0,071 | 0,77 | 0,02 |
 | SFT ban đầu | 0,4 | 0,3 | 0,2 | 0,1 | 0,60 | 0 |
 
@@ -106,7 +106,7 @@ controls:
   - toggle "reward model sai"
 compute: |
   w_i = π_SFT,i · exp(r_i/β); π*_i = w_i / Σ w ; E[r] = Σ π*_i r_i ; KL = Σ π*_i ln(π*_i/π_SFT,i)
-  Kiểm (π_SFT=(.4,.3,.2,.1), r=(0,1,2,−1)): β=0.1 → (0,0.0001,0.9999,0), E[r]=2.00, KL=1.609; β=0.5 → (.030,.164,.806,.001), E[r]=1.774, KL=0.942; β=1 → (.147,.299,.541,.014), E[r]=1.368, KL=0.364; β=5 → (.349,.320,.260,.071), E[r]=0.769, KL=0.017.
+  Kiểm (π_SFT=(.4,.3,.2,.1), r=(0,1,2,−1)): β=0.1 → (0,0.0001,0.9999,0), E[r]=2.00, KL=1.609; β=0.5 → (.030,.164,.806,.001), E[r]=1.774, KL=0.942; β=1 → (.147,.299,.541,.013), E[r]=1.368, KL=0.364; β=5 → (.349,.320,.260,.071), E[r]=0.769, KL=0.017.
 notice: Khi bật "reward model sai", β nhỏ làm π* dồn vào câu BỊA — minh hoạ reward hacking/over-optimization; β lớn bảo vệ nhờ giữ gần SFT.
 constraints: Bài toán đồ chơi một bước (bandit) với nghiệm dạng đóng; PPO thật tối ưu xấp xỉ bằng gradient trên không gian câu trả lời khổng lồ, không đạt đúng nghiệm này.
 alt: Bảng β trong mục "Tối ưu bằng RL — nhưng có dây buộc".
@@ -145,11 +145,11 @@ $$\mathrm{objective}(\phi)=\mathbb E_{(x,y)\sim D_{\pi_\phi^{RL}}}\!\left[r_\the
 - RM: dùng mô hình 6B (175B không ổn định); train toàn bộ $\binom K2$ cặp của một prompt như **một phần tử batch** — tránh overfit (nếu xáo trộn các cặp, mỗi câu được dùng $K-1$ lần trong một epoch → overfit) và chỉ cần $K$ lượt forward thay vì $\binom K2$. Chuẩn hoá bias để câu mẫu của người có điểm trung bình 0.
 - RL: môi trường dạng bandit — mỗi episode 1 prompt, 1 câu trả lời, 1 reward; KL phạt theo từng token; value function khởi tạo từ RM.
 
-**PPO trong một đoạn:** policy gradient tăng log-xác suất của hành động có advantage dương; PPO "kẹp" tỉ lệ $\pi_{new}/\pi_{old}$ trong $[1-\epsilon,1+\epsilon]$ để mỗi lần cập nhật không đi quá xa: $L^{CLIP}=\mathbb E[\min(\rho A,\ \mathrm{clip}(\rho,1-\epsilon,1+\epsilon)A)]$ (Schulman et al. 2017). Cần thêm một value model để ước lượng advantage — tức RLHF chạy cùng lúc 4 mô hình: policy, SFT (tham chiếu), RM, value.
+**PPO trong một đoạn:** policy gradient tăng log-xác suất của hành động có advantage dương; PPO "kẹp" tỉ lệ $\pi_{new}/\pi_{old}$ trong $[1-\epsilon,1+\epsilon]$ để mỗi lần cập nhật không đi quá xa: $L^{CLIP}=\mathbb E[\min(\rho A,\ \mathrm{clip}(\rho,1-\epsilon,1+\epsilon)A)]$ (Schulman et al. 2017, $\rho=\pi_{new}/\pi_{old}$, $\epsilon\approx0{,}2$; *theo kiến thức, không nằm trong bộ bài đã đọc*). Cần thêm một value model để ước lượng advantage — tức RLHF chạy cùng lúc 4 mô hình: policy, SFT (tham chiếu), RM, value.
 
 **Nghiệm dạng đóng của bài toán KL-regularized:** $\max_\pi\ \mathbb E_{y\sim\pi}[r(y)]-\beta\,\mathrm{KL}(\pi\|\pi_{ref})$ có nghiệm $\pi^*(y)=\frac1Z\pi_{ref}(y)e^{r(y)/\beta}$ (dùng nhân tử Lagrange; Gibbs). Đây là cơ sở của DPO (Rafailov et al. 2023 — đọc thêm), phương pháp tối ưu trực tiếp trên dữ liệu so sánh mà không cần RM và PPO riêng.
 
-**LoRA — fine-tune rẻ (đọc thêm, Hu et al. 2021):** đóng băng $W_0$, chỉ học cập nhật hạng thấp $\Delta W=BA$, $B\in\mathbb R^{d\times r}$, $A\in\mathbb R^{r\times k}$, $r\ll\min(d,k)$; $B$ khởi tạo 0 nên lúc đầu mô hình y nguyên. Ví dụ một ma trận $12288\times12288$ với $r=8$: $2\cdot12288\cdot8=196.608$ tham số học thay vì 151 triệu (ít hơn 768 lần cho ma trận đó). Bài LoRA báo cáo với GPT-3 175B: giảm số tham số cần train 10.000 lần, bộ nhớ GPU 3 lần.
+**LoRA — fine-tune rẻ (đọc thêm, Hu et al. 2021):** đóng băng $W_0$, chỉ học cập nhật hạng thấp $\Delta W=BA$, $B\in\mathbb R^{d\times r}$, $A\in\mathbb R^{r\times k}$, $r\ll\min(d,k)$; $B$ khởi tạo 0 nên lúc đầu mô hình y nguyên. Ví dụ một ma trận $12288\times12288$ với $r=8$: $2\cdot12288\cdot8=196.608$ tham số học thay vì 151 triệu (ít hơn 768 lần cho ma trận đó). Bài LoRA báo cáo với GPT-3 175B: giảm số tham số cần train tới 10.000 lần (checkpoint 350 GB → 35 MB) và bộ nhớ GPU 3 lần; $\Delta W$ được nhân hệ số $\alpha/r$, $A$ khởi tạo ngẫu nhiên Gauss, $B=0$.
 
 **Pseudo-code RM loss cho một prompt:**
 
@@ -168,9 +168,9 @@ def rm_loss(rewards, ranking):            # rewards: (K,), ranking: chỉ số t
 - 175B InstructGPT được ưa hơn GPT-3 175B 85 ± 3% số lần; hơn GPT-3 có few-shot prompt 71 ± 4%.
 - TruthfulQA: trả lời trung thực & có thông tin khoảng gấp đôi GPT-3; tỉ lệ "bịa" trên tác vụ closed-domain 21% vs 41%.
 - Ít nội dung độc hại hơn ~25% khi được yêu cầu lịch sự; không cải thiện đáng kể về thiên kiến (Winogender, CrowS-Pairs).
-- [[Alignment Tax|Alignment tax]]: giảm điểm trên SQuAD, DROP, HellaSwag, dịch Pháp→Anh WMT15; PPO-ptx giảm phần lớn mức giảm này.
+- [[Alignment Tax|Alignment tax]]: giảm điểm trên SQuAD, DROP, HellaSwag, dịch Pháp→Anh WMT15; PPO-ptx giảm mạnh mức giảm này (thậm chí vượt GPT-3 trên HellaSwag) nhưng vẫn còn tụt so với GPT-3 trên DROP, SQuAD v2 và dịch thuật (§5.2, Hình 29).
 - Mô hình được căn chỉnh theo sở thích **của một nhóm cụ thể** (người gán nhãn, nhà nghiên cứu), không phải "giá trị nhân loại" nói chung — bài báo nói rõ.
-- So với GPT-3 fine-tune trên FLAN/T0 (tập tác vụ NLP công khai), InstructGPT thắng 73,4% vs 26,8% (T0) và 29,8% (FLAN) trên phân phối prompt của API.
+- So với GPT-3 fine-tune trên FLAN/T0 (tập tác vụ NLP công khai), trên phân phối prompt của API, tỉ lệ thắng so với baseline SFT là 73,4 ± 2% (InstructGPT) vs 26,8 ± 2% (T0) và 29,8 ± 2% (FLAN); đối đầu trực tiếp, InstructGPT 175B được ưa hơn FLAN 78 ± 4% và T0 79 ± 4% (§4.2).
 
 ## Lưu ý / hiểu lầm thường gặp {#pitfalls}
 
@@ -188,7 +188,7 @@ def rm_loss(rewards, ranking):            # rewards: (K,), ranking: chỉ số t
 - **Link:** https://arxiv.org/abs/2203.02155
 - **Vấn đề:** mô hình lớn hơn không tự động làm theo ý người dùng tốt hơn; có thể bịa, độc hại, không hữu ích.
 - **Ý tưởng chính:** SFT trên câu trả lời mẫu → reward model từ xếp hạng → PPO với KL penalty (+ trộn gradient pre-training).
-- **Kết quả:** InstructGPT 1,3B được ưa hơn GPT-3 175B dù ít hơn 100× parameter; 175B InstructGPT thắng GPT-3 85 ± 3%; bịa giảm (21% vs 41%); alignment tax nhỏ khi dùng PPO-ptx.
+- **Kết quả:** InstructGPT 1,3B được ưa hơn GPT-3 175B dù ít hơn 100× parameter; 175B InstructGPT thắng GPT-3 85 ± 3%; bịa giảm trên tác vụ closed-domain (21% vs 41%); alignment tax nhỏ khi dùng PPO-ptx.
 - **Vì sao quan trọng với LLM:** là công thức nền của các trợ lý chat (ChatGPT và những mô hình tương tự) — biến mô hình nối chữ thành trợ lý.
 
 **Liên quan:** GPT-1 (2018) — fine-tune với $L_3=L_2+\lambda L_1$ (ch.07). LoRA (2021, đọc thêm): https://arxiv.org/abs/2106.09685. PPO (2017, đọc thêm): https://arxiv.org/abs/1707.06347.
@@ -222,7 +222,7 @@ def rm_loss(rewards, ranking):            # rewards: (K,), ranking: chỉ số t
 4. Dự đoán: trong ví dụ đồ chơi, nếu RM bị lừa và cho câu "bịa" điểm cao nhất, nên chọn β lớn hay nhỏ để an toàn hơn?
    **Đáp án:** β lớn — policy ở gần SFT (vốn cho câu bịa chỉ 10%).
 5. Vì sao InstructGPT dùng **so sánh** thay vì yêu cầu người chấm điểm tuyệt đối?
-   **Đáp án:** con người so sánh hai câu nhất quán hơn chấm điểm tuyệt đối; và loss chỉ cần chênh lệch điểm.
+   **Đáp án:** so sánh dễ hơn và ít chủ quan hơn chấm điểm tuyệt đối (nhận định chung của hướng RLHF, bài InstructGPT kế thừa từ Stiennon et al. 2020 chứ không tự chứng minh); và loss chỉ cần chênh lệch điểm.
 
 ## Kết nối {#connections}
 
