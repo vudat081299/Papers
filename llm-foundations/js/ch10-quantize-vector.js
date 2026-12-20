@@ -155,7 +155,6 @@
     draw();
   });
   V.onTheme(draw);
-  var lastW = 0;
-  new ResizeObserver(function () { var w = fitW(); if (w !== lastW && !frozen) { lastW = w; draw(); } }).observe(stage);
+  V.onResize(stage, function () { if (!frozen) draw(); }, { measure: fitW, min: 0 });
   draw();
 });

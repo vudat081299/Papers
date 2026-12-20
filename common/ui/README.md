@@ -208,7 +208,8 @@ Macro: `\R`, `\E`, `\softmax`. Khung:
 ```
 Thêm: `p.k-viz__goal` (câu mục tiêu, ngay dưới head: `<b>Goal.</b> …`), `.k-viz__panels` > `.k-viz__panel` (> `p.k-label`) xếp nhiều
 bảng / hình nhỏ thành lưới (`style="--k-panel-min: 160px"`), `.k-viz__stage--flush`, `.k-viz__body`, `ul.k-legend` > `li` > `span.k-swatch(--line|--dot)` với `style="--c: var(--c2)"`,
-`div.k-tokens` > `span.k-token` (`style="--c: var(--c3)"`, `<small>` id).
+`div.k-tokens` > `span.k-token` (`style="--c: var(--c3)"`, `<small>` id; `.k-token--unknown`: viền đứt màu danger cho `[UNK]` / OOV).
+`.k-btns` đặt thẳng trong `figure.k-viz` (ngoài head) có lề và vạch trên như các khối khác.
 
 ### Sơ đồ kiến trúc — `arch.css` (chỉ CSS)
 
@@ -247,11 +248,12 @@ Next, phím ← →. Đồng bộ hình: `Kit.on('step', d => { if (d.el.id === 
 ### Tự kiểm — `quiz.css`, `quiz.js`
 
 `div.k-quiz` > `p.k-quiz__q`, `ul.k-quiz__opts > li > button.k-quiz__opt` (đáp án đúng có `data-correct`), `div.k-quiz__explain`.
+Trong `button.k-quiz__opt` viết chữ và `$…$` thẳng, không cần bọc `span`: nút là khối thường nên chữ lẫn công thức xuống dòng tự nhiên.
 
 ### Lưới thẻ, chuyển chương — `card-grid.css`, `card-grid.js`, `pager.css`, `pager.js`
 
 - `div[data-k-roadmap]`: lộ trình từ `window.COURSE`. `div[data-k-collection]`: thẻ page từ `window.HUB`.
-- `nav.k-pager[data-k-pager]`: để trống, kit điền Previous / Next. Viết tay: `a.k-pager__prev`, `a.k-pager__next` > `span` + `b`.
+- `nav.k-pager[data-k-pager]`: để trống, kit điền Previous / Next (chương đầu: ← Course; chương cuối: Finish → về trang khoá). Viết tay: `a.k-pager__prev`, `a.k-pager__next` > `span` + `b`.
 
 ## Dữ liệu của page
 
@@ -300,18 +302,26 @@ Màu luôn đọc từ token, nên vẽ lại trong `V.onTheme(fn)` là đủ ch
 | File | Hàm |
 |---|---|
 | `theme-colors.js` | `colors()`, `series(i)`, `rgb(css)`, `mix(a, b, t)`, `seq(t)`, `div(t)`, `inkOn(bg)`, `onTheme(fn)` |
-| `svg.js` | `svg(box, {w, h, label})`, `el(tag, attrs, parent)`, `text(p, x, y, s, attrs)`, `clear(n)`, `canvas(box, {h})`, `tip(stage)`, `point(svg, e)` |
+| `svg.js` | `svg(box, {w, h, label})`, `el(tag, attrs, parent)`, `text(p, x, y, s, attrs)`, `clear(n)`, `defs(svg)`, `canvas(box, {h})`, `tip(stage)`, `point(svg, e)` (toạ độ chuột → viewBox) |
 | `scale.js` | `linear(domain, range)` (`.invert`, `.ticks`), `band(n, range, pad)`, `ticks(a, b, n)` |
-| `axis.js` | `frame(svg, {m})`, `axes(svg, {x, y, frame, xLabel, yLabel, grid})`, `fmt(v, digits)` |
-| `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, area})`, `dot(parent, cx, cy, {r, color})`, `fn(f, [a, b], n)` |
+| `scale-log.js` | `log(domain, range)` thang log10 (`.invert`, `.ticks()` các bậc 10, `.minor()` 2…9 × 10^k) |
+| `axis.js` | `frame(svg, {m})`, `axes(svg, {x, y, frame, xTicks, yTicks, fmtX, fmtY, xLabel, yLabel, grid, xMinor, yMinor})`, `fmt(v, digits)`; `xMinor: true` lấy `x.minor()` |
+| `format.js` | `compact(x, digits)`: 1e9 → `1B`, 3.22e10 → `32.2B`, 1.4e12 → `1.4T` |
+| `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, area})`, `circle(parent, cx, cy, {r, color, ring})` (chấm tròn), `fn(f, [a, b], n)` |
 | `bar.js` | `bars(box, values, {labels, max, fmt, highlight})` → `{update(values)}` |
+| `grouped-bars.js` | `groupedBars(parent, groups, {band, y, base, gap, rx, attrs(i, j, v)})` → `{rects, x(i, j), w}` — cột đứng, mỗi nhóm K chuỗi |
 | `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, values, cell, maxW, fmt, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; ô `null` / `±Infinity` = bị che (kẻ đứt, không số); `focus(r)` tô cả hàng, `focus(null)` bỏ |
 | `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight |
 | `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, onChange})` → `{get(), set(M), mark(r, c, cls)}` — bảng HTML có ngoặc, CSS ở `matrix.css` |
 | `slider-bind.js` | `bind(input, fn, {output, fmt})` → `{get, set}`, `control(parent, {label, min, max, step, value, onInput})` |
 | `animate.js` | `loop(fn(dt, t))` → `{start, stop, toggle, running}`, `tween(from, to, ms, fn)`, `ease`, `reduced` |
-| `numeric.js` | `softmax(z, T)`, `dot`, `matvec`, `matmul`, `transpose`, `rng(seed)`, `randn(rng)`, `range`, `sum`, `argmax`, `round` |
+| `numeric.js` | `softmax(z, T)`, `dot(a, b)` (tích vô hướng), `matvec`, `matmul`, `transpose`, `rng(seed)`, `randn(rng)`, `range`, `sum`, `argmax`, `round` |
+| `marker.js` | `arrow(svg, {color, size, orient})` → `'url(#id)'` cho `marker-end` / `marker-start` |
+| `clip.js` | `clip(svg, frame \| {x, y, width, height}, parent)` → `<g>` bị cắt trong vùng vẽ, gắn vào DOM lúc gọi |
+| `resize.js` | `onResize(el, fn(w), {min, measure, key})` → vẽ lại khi bề rộng đổi > `min` px (mặc định 4), hoặc khi `key(w)` đổi (ví dụ `w < 520`) |
 
 Lưu ý: rect của heatmap mang `data-r` / `data-c`; điều khiển của trang đừng đặt tên `data-r`, `data-c` (bộ chọn `[data-c]` sẽ trúng ô).
-Chữ, vạch trong SVG: class `k-t-muted`, `k-t-strong`, `k-t-mono`, `k-axis`, `k-grid`, `k-node`, `k-edge`, `k-cell`; không ghi mã màu.
-Mẫu đầy đủ (gradient descent, attention heatmap, softmax bars): script cuối `kit.html`.
+Chữ, vạch trong SVG: class `k-t-muted`, `k-t-strong`, `k-t-mono`, `k-t-halo` (viền nền quanh chữ đè lên đường), `k-axis`, `k-grid`, `k-node`,
+`k-edge`, `k-cell`; không ghi mã màu.
+SVG co theo khung: vẽ lại ở bề rộng thật (`V.onResize`) và đổi viewBox hẹp khi khung < ~520px để chữ không bé trên điện thoại.
+Mẫu đầy đủ (gradient descent, attention heatmap, softmax bars, log–log + grouped bars): script cuối `kit.html`.

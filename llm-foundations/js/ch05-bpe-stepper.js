@@ -35,7 +35,7 @@
   }
   function chip(sym, k, o) {
     o = o || {};
-    var attrs = { class: 'k-token', style: '--c: ' + (o.unk ? 'var(--danger)' : colorOf(sym, k)) + (o.unk ? ';border-style:dashed' : '') };
+    var attrs = o.unk ? { class: 'k-token k-token--unknown' } : { class: 'k-token', style: '--c: ' + colorOf(sym, k) };
     if (o.fresh) attrs['aria-pressed'] = 'true';
     if (o.unk) attrs.title = 'Unknown: ký tự chưa gặp khi học';
     return h('span', attrs, sym);

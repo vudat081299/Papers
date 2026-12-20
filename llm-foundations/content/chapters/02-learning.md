@@ -67,7 +67,7 @@ compute: |
   w_{k+1} = w_k − η·2(w_k − 3)   ⇔  w_{k+1} − 3 = (1 − 2η)(w_k − 3)
   Nếu |w_k| > 1e6 thì dừng và hiện "Diverged".
 notice: |
-  η=0.05: 8 bước mới tới 1.71. η=0.4: 4 bước đã 2.976. η=0.9: nhảy hai bên 3 nhưng biên độ nhỏ dần (×0.8).
+  η=0.05: 8 bước mới tới 1.71. η=0.4: tới bước 3 đã 2.976. η=0.9: nhảy hai bên 3 nhưng biên độ nhỏ dần (×0.8).
   η=1.1: biên độ ×1.2 mỗi bước → phân kỳ. η=0.5: tới đúng 3 sau 1 bước (hệ số 0).
 constraints: Ngưỡng 0<η<1 chỉ đúng cho L=(w−3)². Không khái quát cho hàm khác.
 alt: Bảng 4 giá trị η trong mục "Bước 3" chứa cùng kết quả.

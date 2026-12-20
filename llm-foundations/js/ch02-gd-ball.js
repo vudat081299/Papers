@@ -34,15 +34,11 @@
     var r = Kit.clamp(far * 1.25, 4, 15), ymax = Math.min(250, r * r);
     V.clear(plotBox);
     var svg = V.svg(plotBox, { w: 640, h: 300, label: 'Parabola L(w) = (w − 3) squared with gradient descent steps' });
-    var defs = V.el('defs', {}, svg);
-    var mk = V.el('marker', { id: 'gd-ball-arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs);
-    V.el('path', { d: 'M0,0 L10,5 L0,10 z', fill: c.c2 }, mk);
+    var arrow = V.arrow(svg, { color: c.c2, size: 7, orient: 'auto-start-reverse' });
     var fr = V.frame(svg, { m: { l: 48, b: 36, t: 14, r: 14 } });
     var x = V.linear([3 - r, 3 + r], [fr.x0, fr.x1]), y = V.linear([0, ymax], [fr.y0, fr.y1]);
     V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'w', yLabel: 'L(w)' });
-    var clip = V.el('clipPath', { id: 'gd-ball-clip' }, defs);
-    V.el('rect', { x: fr.x0, y: fr.y1, width: fr.w, height: fr.h }, clip);
-    var g = V.el('g', { 'clip-path': 'url(#gd-ball-clip)' }, svg);
+    var g = V.clip(svg, fr);
     V.line(g, V.fn(L, [3 - r, 3 + r], 200), { x: x, y: y, area: true, y0: 0 });
     V.el('line', { x1: x(3), x2: x(3), y1: fr.y0, y2: fr.y1, stroke: c.ink4, 'stroke-dasharray': '3 4' }, g);
     V.text(g, x(3) + 4, fr.y1 + 12, 'min at w = 3', { class: 'k-t-muted' });
@@ -54,7 +50,7 @@
       var x1 = x(a), y1 = y(L(a)), x2 = x(b), y2 = y(L(b));
       var mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 18 - Math.abs(x2 - x1) * 0.12;
       V.el('path', { d: 'M' + x1 + ',' + y1 + ' Q' + mx + ',' + my + ' ' + x2 + ',' + y2, fill: 'none', stroke: c.c2, 'stroke-width': 1.4,
-        opacity: 0.35 + 0.65 * i / tr.length, 'marker-end': 'url(#gd-ball-arrow)' }, g);
+        opacity: 0.35 + 0.65 * i / tr.length, 'marker-end': arrow }, g);
     }
     tr.forEach(function (w, i) { if (vis(w) && i < tr.length - 1) pt(g, x(w), y(L(w)), 3.5, c.c2); });
     if (vis(wk)) {

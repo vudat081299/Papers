@@ -75,13 +75,11 @@
     var grad = { dX: r.dX, dW: r.dW, dWX: r.dWX, dB: r.dB, dZ: r.dZ, dA: r.dA, one: 1 };
     V.clear(inner);
     var svg = V.svg(inner, { w: 950, h: 300, label: 'Computational graph of one sigmoid neuron with forward values and backward gradients' });
-    var defs = V.el('defs', {}, svg);
-    var mk = V.el('marker', { id: 'bp-arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }, defs);
-    V.el('path', { d: 'M0,0 L10,5 L0,10 z', fill: c.ink3 }, mk);
+    var arrow = V.arrow(svg, { color: c.ink3, size: 6 });
     var halo = { paintOrder: 'stroke', stroke: c.bg, strokeWidth: '4px', strokeLinejoin: 'round' };
     E.forEach(function (e) {
       var g = edgeEnds(e[0], e[1]);
-      V.el('line', Object.assign({ stroke: c.ink4, 'stroke-width': 1.6, 'marker-end': 'url(#bp-arrow)' }, g), svg);
+      V.el('line', Object.assign({ stroke: c.ink4, 'stroke-width': 1.6, 'marker-end': arrow }, g), svg);
       var mx = (g.x1 + g.x2) / 2, my = (g.y1 + g.y2) / 2, showV = s >= e[5], showG = e[4] && s >= e[6];
       var vs = e[2] + ' = ' + (e[5] === 0 ? raw(val[e[3]]) : f4(val[e[3]])), gs = '∂L/∂' + e[2] + ' = ' + f4(grad[e[4]]);
       if (e[4] === 'one') gs = '∂L/∂L = 1';

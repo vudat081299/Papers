@@ -18,7 +18,8 @@
 
   function chip(s, c, o) {
     o = o || {};
-    return h('span', { class: 'k-token', style: '--c: var(' + c + ')' + (o.bad ? ';border-style:dashed' : ''), title: o.title || null }, s);
+    return o.bad ? h('span', { class: 'k-token k-token--unknown', title: o.title || null }, s)
+      : h('span', { class: 'k-token', style: '--c: var(' + c + ')', title: o.title || null }, s);
   }
   function row(title, note, chips) {
     return h('div', { class: 'k-viz__panel', style: 'margin-bottom: var(--s3)' }, [

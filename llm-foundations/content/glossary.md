@@ -15,8 +15,10 @@
 | Attention Weight | attention-weight | Con số cho biết một token "chú ý" bao nhiêu tới token khác; mỗi hàng cộng lại bằng 1. | Ra từ softmax của QKᵀ/√d_k. | 06 |
 | Autoregressive | autoregressive | Sinh lần lượt từng phần tử, mỗi phần tử dựa trên các phần tử đã sinh trước đó. | GPT sinh văn bản theo cách này. | 07 |
 | Backpropagation | backpropagation | Thuật toán tính gradient của loss theo mọi weight bằng chain rule, đi ngược từ output về input. | Là cách tính gradient; còn cập nhật weight là việc của gradient descent. | 02 |
+| Batch Normalization | batch-normalization | Chuẩn hoá đầu ra mỗi layer theo trung bình và độ lệch chuẩn của mini-batch, giúp train ổn định và nhanh hơn. | Ioffe & Szegedy 2015; ResNet đặt sau mỗi conv. | 03 |
 | Bias | bias | Số cộng thêm vào tổng có trọng số của neuron, giúp dời ngưỡng kích hoạt. | Không phải "thiên kiến" theo nghĩa xã hội. | 01 |
 | BPE | bpe | Byte-Pair Encoding: tạo từ điển token bằng cách lặp lại việc gộp cặp ký hiệu xuất hiện nhiều nhất. | Sennrich et al. 2016; GPT-2/3 dùng byte-level BPE. | 05 |
+| Capacity Factor | capacity-factor | Hệ số quy định mỗi expert nhận tối đa bao nhiêu token trong một lượt; token vượt mức bỏ qua expert, chỉ đi qua residual. | capacity = ⌈số token × k / số expert × capacity factor⌉ (Switch Transformer). | 10 |
 | Chain Rule | chain-rule | Quy tắc chuỗi: đạo hàm qua một chuỗi hàm bằng tích đạo hàm của từng mắt xích. | Nền toán học của backpropagation. | 02 |
 | Chinchilla | chinchilla | Mô hình 70B của DeepMind (2022), train 1,4T token, chứng minh nên tăng dữ liệu cùng tỉ lệ với kích thước. | | 08 |
 | CNN | cnn | Convolutional Neural Network: mạng dùng bộ lọc nhỏ trượt khắp ảnh để phát hiện mẫu cục bộ. | | 03 |
@@ -26,6 +28,7 @@
 | Convolution | convolution | Phép trượt một kernel trên dữ liệu, nhân từng ô rồi cộng để tạo feature map. | Trong deep learning thực ra là cross-correlation (không lật kernel). | 03 |
 | Cosine Similarity | cosine-similarity | Độ giống giữa hai vector đo bằng góc giữa chúng: 1 cùng hướng, 0 vuông góc, −1 ngược hướng. | | 05 |
 | Cross-entropy Loss | cross-entropy-loss | Loss đo mức "ngạc nhiên": âm log xác suất mô hình gán cho đáp án đúng. | Loss chuẩn của pre-training. | 07 |
+| Data Augmentation | data-augmentation | Tạo thêm ảnh train bằng cắt, lật, đổi màu ảnh có sẵn để giảm overfitting. | AlexNet: cắt ngẫu nhiên 224×224 từ ảnh 256×256, lật ngang, đổi cường độ màu theo PCA. | 03 |
 | Decode | decode | Giai đoạn sinh từng token một sau khi đã xử lý prompt. | Thường bị giới hạn bởi băng thông bộ nhớ. | 10 |
 | Decoder | decoder | Phần Transformer sinh output, dùng causal mask để không nhìn token tương lai. | | 06 |
 | Decoder-only | decoder-only | Kiến trúc Transformer chỉ có các decoder block (không encoder), dùng cho GPT. | | 06 |
@@ -60,6 +63,7 @@
 | Inference | inference | Dùng mô hình đã train để đưa ra dự đoán hoặc sinh văn bản (không cập nhật weight). | | 10 |
 | INT4 | int4 | Số nguyên 4 bit (16 mức); dùng để lưu weight đã lượng tử hoá, nhẹ gấp 4 lần FP16. | | 10 |
 | INT8 | int8 | Số nguyên 8 bit (256 mức); lưu weight nhẹ gấp 2 lần FP16. | | 10 |
+| Jensen–Shannon Divergence | jensen-shannon-divergence | Độ khác nhau đối xứng giữa hai phân phối; bằng 0 khi trùng nhau, tối đa log 2. | Với D tối ưu, cost của G trong GAN bằng −log 4 + 2·JSD(p_data ‖ p_g). | 04 |
 | Kernel | kernel | Bộ lọc nhỏ (ví dụ 3×3) chứa các weight, trượt trên ảnh để phát hiện một mẫu. | Còn gọi filter. | 03 |
 | Key | key | Vector "nhãn" của mỗi token, được so với query để tính mức liên quan trong attention. | K = XW_K. | 06 |
 | KL Divergence | kl-divergence | Độ đo khác biệt giữa hai phân phối xác suất; bằng 0 khi hai phân phối giống hệt. | RLHF dùng để giữ policy gần mô hình SFT. | 09 |
@@ -79,6 +83,7 @@
 | Mini-batch | mini-batch | Một nhóm nhỏ mẫu (ví dụ 128) dùng để ước lượng gradient cho một bước cập nhật. | | 02 |
 | Mixture of Experts | mixture-of-experts | Kiến trúc có nhiều expert song song và một router chọn vài expert cho mỗi token. | MoE. | 10 |
 | MLP | mlp | Multilayer perceptron: các layer fully-connected nối tiếp với activation phi tuyến. | Còn gọi feed-forward network. | 01 |
+| MMLU | mmlu | Bộ đề trắc nghiệm 57 môn đo kiến thức tổng quát của mô hình ngôn ngữ. | Chinchilla 5-shot: 67,6% so với 60,0% của Gopher. | 08 |
 | Mode Collapse | mode-collapse | Khi generator của GAN chỉ tạo ra vài kiểu mẫu giống nhau, mất tính đa dạng. | Bài GAN gọi là "Helvetica scenario". | 04 |
 | Momentum | momentum | Kỹ thuật tối ưu cộng dồn hướng các bước trước để đi nhanh và mượt hơn. | AlexNet: 0,9. | 02 |
 | MSE | mse | Mean Squared Error: trung bình bình phương sai số giữa dự đoán và đáp án. | | 02 |
@@ -92,6 +97,7 @@
 | OOV | oov | Out-of-vocabulary: từ không có trong từ điển của tokenizer. | Byte-level BPE loại bỏ OOV. | 05 |
 | Outlier | outlier | Giá trị lớn bất thường so với phần còn lại; làm lượng tử hoá kém chính xác cho cả nhóm. | LLM.int8(): xuất hiện có hệ thống từ ~6,7B. | 10 |
 | Overfitting | overfitting | Mô hình học thuộc dữ liệu train, làm tốt trên train nhưng kém trên dữ liệu mới. | | 02 |
+| PagedAttention | pagedattention | Quản lý KV cache theo các trang nhỏ cố định, như bộ nhớ ảo của hệ điều hành, để đỡ phân mảnh bộ nhớ GPU. | Kwon et al. 2023, dùng trong vLLM. | 10 |
 | Parameter | parameter | Con số mô hình học được (weight, bias); "kích thước mô hình" là số parameter. | | 01 |
 | Perplexity | perplexity | exp(cross-entropy): mô hình "phân vân" giữa khoảng bao nhiêu lựa chọn mỗi token. | | 07 |
 | Policy | policy | Trong reinforcement learning: quy tắc chọn hành động; với LLM là phân phối xác suất trên câu trả lời. | | 09 |
@@ -139,6 +145,7 @@
 | Transformer Block | transformer-block | Một tầng Transformer: attention + FFN, mỗi phần có residual connection và LayerNorm. | | 06 |
 | Undertrained | undertrained | Mô hình train trên quá ít dữ liệu so với kích thước của nó (theo tiêu chí compute-optimal). | Chinchilla: GPT-3, Gopher bị undertrained. | 08 |
 | Value | value | Vector "nội dung" mỗi token đóng góp vào output attention, theo attention weight. | V = XW_V. | 06 |
+| Vanishing Gradient | vanishing-gradient | Gradient nhỏ dần khi lan ngược qua nhiều layer, làm các layer đầu gần như không học. | Sigmoid có đạo hàm ≤ 0,25 nên tích qua nhiều layer tiến về 0. Chữa: ReLU, khởi tạo đúng, normalization, residual. | 03 |
 | Vocabulary | vocabulary | Danh sách cố định mọi token mà tokenizer biết, mỗi token một ID. | GPT-2/3: 50.257. | 05 |
 | Weight | weight | Con số "mức quan trọng" nhân với mỗi input của neuron; được học từ dữ liệu. | | 01 |
 | Weight Sharing | weight-sharing | Dùng cùng một bộ weight ở nhiều vị trí (ví dụ cùng kernel cho mọi chỗ trong ảnh). | | 03 |

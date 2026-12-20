@@ -68,9 +68,6 @@
     svg = V.svg(stage, { w: W, h: H, label: 'Real and generated distributions on a number line, with the discriminator curve' });
     var c = V.colors(), m = { l: 34, r: 34, t: 14, b: 0 }, yTop = 14, yBot = 196, zY = 296;
     var x = V.linear([-3, 9], [m.l, W - m.r]), y = V.linear([0, 1], [yBot, yTop]);
-    var clipId = Kit.uid('gan-clip');
-    var defs = V.el('defs', null, svg), cp = V.el('clipPath', { id: clipId }, defs);
-    V.el('rect', { x: m.l, y: yTop - 2, width: W - m.l - m.r, height: yBot - yTop + 2 }, cp);
     /* lưới + trục */
     var gg = V.el('g', { class: 'k-grid' }, svg);
     [0.25, 0.5, 0.75, 1].forEach(function (v) { V.el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, gg); });
@@ -80,7 +77,7 @@
     V.text(ax, W - m.r + 4, y(1) + 4, '1', {}); V.text(ax, W - m.r + 4, y(0.5) + 4, '½', {}); V.text(ax, W - m.r + 4, y(0) + 4, '0', {});
     V.text(svg, W - 4, yTop - 2, 'D', { 'text-anchor': 'end', class: 'k-t-muted' });
     V.el('line', { x1: m.l, x2: W - m.r, y1: y(0.5), y2: y(0.5), stroke: c.ink4, 'stroke-dasharray': '1 4' }, svg);
-    var plot = V.el('g', { 'clip-path': 'url(#' + clipId + ')' }, svg);
+    var plot = V.clip(svg, { x: m.l, y: yTop - 2, width: W - m.l - m.r, height: yBot - yTop + 2 });
     var sub = XS.filter(function (_, i) { return i % 4 === 0; });
     var pg = sub.map(function (xx) { return [xx, pdf(xx, st.mu, st.s)]; });
     var dcurve = sub.map(function (xx) {
@@ -99,8 +96,8 @@
       var z = -2.1 + k * 0.3, gx = st.mu + st.s * z;
       var inR = gx >= -3 && gx <= 9, tx = x(Math.max(-3, Math.min(9, gx)));
       V.el('line', { x1: x(z), y1: zY - 3, x2: tx, y2: yBot + 22, stroke: c.c3, 'stroke-opacity': inR ? 0.55 : 0.2, 'stroke-width': 1.2 }, svg);
-      V.dot(svg, x(z), zY, { r: 3, color: c.ink3, ring: false });
-      if (inR) V.dot(svg, tx, yBot + 22, { r: 2.5, color: c.c3, ring: false });
+      V.circle(svg, x(z), zY, { r: 3, color: c.ink3, ring: false });
+      if (inR) V.circle(svg, tx, yBot + 22, { r: 2.5, color: c.c3, ring: false });
     }
     V.text(svg, x(0), zY + 18, 'z ~ N(0, 1) · arrows: x = G(z) = μ + s·z', { 'text-anchor': 'middle', class: 'k-t-muted' });
     /* chú giải */
@@ -159,7 +156,6 @@
   seg('data-speed', function (v) { st.speed = +v; });
   q('[data-act=reset]').addEventListener('click', reset);
   V.onTheme(draw);
-  var lastW = 0;
-  new ResizeObserver(function () { var w = stage.clientWidth; if (Math.abs(w - lastW) > 4) { lastW = w; draw(); } }).observe(stage);
+  V.onResize(stage, function () { draw(); });
   draw();
 });

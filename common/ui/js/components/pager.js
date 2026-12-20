@@ -1,5 +1,5 @@
 /* components/pager.js — <nav class="k-pager" data-k-pager></nav> ở cuối chương → Previous / Next theo thứ tự window.COURSE.chapters.
-   Chương đầu: Previous trỏ về trang khoá (COURSE.home, mặc định index.html). Chương chưa sẵn (ready: false) bị bỏ qua.
+   Chương đầu: Previous trỏ về trang khoá (COURSE.home, mặc định index.html); chương cuối: Finish trỏ về trang khoá. Chương chưa sẵn (ready: false) bị bỏ qua.
    Nav đã có link viết tay thì giữ nguyên. */
 Kit.define('pager', function (Kit) {
   'use strict';
@@ -20,6 +20,7 @@ Kit.define('pager', function (Kit) {
         nav.appendChild(prev ? link('k-pager__prev', '← Previous', new URL(prev.href, C.root).href, prev.num + ' · ' + prev.title)
           : link('k-pager__prev', '← Course', home, C.title || 'Home'));
         if (next) nav.appendChild(link('k-pager__next', 'Next →', new URL(next.href, C.root).href, next.num + ' · ' + next.title));
+        else if (i >= 0) nav.appendChild(link('k-pager__next', 'Finish →', home, C.title || 'Home'));
       });
     }
   };

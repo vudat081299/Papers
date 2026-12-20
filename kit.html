@@ -255,7 +255,7 @@
             </figure>
 
             <p class="k-label">Tokens</p>
-            <div class="k-tokens"><span class="k-token" style="--c: var(--c1)">Hello<small>9906</small></span><span class="k-token" style="--c: var(--c2)">,<small>11</small></span><span class="k-token" style="--c: var(--c3)"> world<small>1917</small></span><span class="k-token" style="--c: var(--c4)">!<small>0</small></span></div>
+            <div class="k-tokens"><span class="k-token" style="--c: var(--c1)">Hello<small>9906</small></span><span class="k-token" style="--c: var(--c2)">,<small>11</small></span><span class="k-token" style="--c: var(--c3)"> world<small>1917</small></span><span class="k-token" style="--c: var(--c4)">!<small>0</small></span><span class="k-token k-token--unknown" title="Unknown symbol">[UNK]</span></div>
             <ul class="k-legend"><li><span class="k-swatch"></span>Series 1</li><li><span class="k-swatch k-swatch--line" style="--c: var(--c2)"></span>Series 2</li><li><span class="k-swatch k-swatch--dot" style="--c: var(--c3)"></span>Point</li></ul>
           </div>
         </section>
@@ -269,6 +269,23 @@
               <p class="k-viz__goal"><b>Goal.</b> Sửa một ô của Q; weight và cung cập nhật ngay.</p>
               <div class="k-viz__stage" data-stage></div>
               <figcaption class="k-viz__caption">Chạm một token ở hàng cung để đổi token đang hỏi.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="k-section g-demo" id="viz-helpers" data-files="scale-log.js · format.js · clip.js · marker.js · grouped-bars.js · resize.js · figure-viz.css (.k-t-halo)">
+          <div class="k-section__head"><h2>Log scale, clip, arrows, grouped bars</h2></div>
+          <p><code>V.log</code> + <code>V.axes({xMinor: true})</code>: trục log có vạch phụ. <code>V.compact</code>: 1e9 → "1B". <code>V.clip(svg, frame)</code>: lớp hình bị cắt trong vùng vẽ. <code>V.arrow(svg, {color})</code>: đầu mũi tên cho <code>marker-end</code>. <code>V.groupedBars</code>: cột theo nhóm. <code>V.onResize(el, draw)</code>: vẽ lại theo bề rộng thật. Chữ đè lên đường: class <code>k-t-halo</code>. Hàng nút đặt thẳng trong figure: <code>.k-btns</code>. Số minh hoạ.</p>
+          <div class="g-live">
+            <figure class="k-viz" id="viz-helpers-demo">
+              <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interactive · illustrative numbers</span>Power law on log–log axes</h3></header>
+              <div class="k-viz__stage" data-stage></div>
+              <div class="k-btns"><button class="k-btn k-btn--sm" type="button" data-a="0.05">α 0.05</button><button class="k-btn k-btn--sm" type="button" data-a="0.076" aria-pressed="true">α 0.076</button><button class="k-btn k-btn--sm" type="button" data-a="0.1">α 0.1</button></div>
+              <div class="k-controls">
+                <label class="k-control"><span class="k-control__label">N (log) <output>1B</output></span><input class="k-range" type="range" min="6" max="12" step="0.1" value="9" data-logn></label>
+              </div>
+              <dl class="k-readouts"><div><dt>N</dt><dd data-k="n">—</dd></div><div><dt>L(N)</dt><dd data-k="l">—</dd></div></dl>
+              <figcaption class="k-viz__caption">Trái: $L(N) = (8{,}8\cdot10^{13}/N)^{\alpha}$ là đường thẳng trên trục log–log; phần đường ngoài khung bị cắt. Phải: hai chuỗi cột mỗi nhóm.</figcaption>
             </figure>
           </div>
         </section>
@@ -380,7 +397,7 @@
               <p class="k-quiz__q">Learning rate quá lớn thì điều gì xảy ra?</p>
               <ul class="k-quiz__opts">
                 <li><button class="k-quiz__opt">Học chậm hơn nhưng chắc chắn hội tụ</button></li>
-                <li><button class="k-quiz__opt" data-correct>Bước nhảy qua đáy, loss dao động hoặc tăng vọt</button></li>
+                <li><button class="k-quiz__opt" data-correct>Bước nhảy qua đáy: khi $\eta &gt; 1$ thì $|1-2\eta| &gt; 1$, loss dao động hoặc tăng vọt</button></li>
                 <li><button class="k-quiz__opt">Không ảnh hưởng gì</button></li>
               </ul>
               <div class="k-quiz__explain"><p>Mỗi bước $w \leftarrow w - \eta \cdot 2w = (1-2\eta)w$; khi $\eta &gt; 1$ thì $|1-2\eta| &gt; 1$ nên $w$ lớn dần.</p></div>
@@ -456,7 +473,7 @@
         V.line(svg, V.fn(function (t) { return t * t; }, [-3, 3]), { x: x, y: y, area: true, y0: 0 });
         var pts = trail.filter(function (t) { return Math.abs(t) <= 3; }).map(function (t) { return [t, t * t]; });
         if (pts.length > 1) V.line(svg, pts, { x: x, y: y, color: V.colors().c2, width: 1.5, dash: '4 4' });
-        pts.forEach(function (p, i) { V.dot(svg, x(p[0]), y(p[1]), { r: i === pts.length - 1 ? 6 : 3.5, color: V.colors().c2 }); });
+        pts.forEach(function (p, i) { V.circle(svg, x(p[0]), y(p[1]), { r: i === pts.length - 1 ? 6 : 3.5, color: V.colors().c2 }); });
         out('n').textContent = n; out('w').textContent = V.fmt(w, 3); out('loss').textContent = Math.abs(w) > 1e6 ? '∞' : V.fmt(w * w, 4);
       }
       function step() { w = w - lr * 2 * w; n++; trail.push(w); if (trail.length > 40) trail.shift(); draw(); return Math.abs(w) > 1e-3 && Math.abs(w) < 50 && n < 200; }
@@ -494,6 +511,43 @@
       V.matrix(p1, Qm, { name: 'Q', rows: tk, cols: ['d1', 'd2'], editable: true, step: 0.5, onChange: function (m) { Qm = m; upd(); } });
       ar.onPick(function (i) { sel = i; upd(); });
       upd();
+
+      /* 2c. Log scale + minor ticks, compact numbers, clip, arrow, halo, grouped bars, onResize */
+      var fl = document.getElementById('viz-helpers-demo'), sl = fl.querySelector('[data-stage]');
+      var pl = Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 260px' }); sl.appendChild(pl);
+      var pA = Kit.h('div', { class: 'k-viz__panel' }), pB = Kit.h('div', { class: 'k-viz__panel' }); pl.appendChild(pA); pl.appendChild(pB);
+      var alpha = 0.076, logN = 9, Lp = function (n) { return Math.pow(8.8e13 / n, alpha); };
+      function drawHelpers() {
+        V.clear(pA); V.clear(pB);
+        var c = V.colors(), n = Math.pow(10, logN);
+        var svg = V.svg(pA, { w: 360, h: 240, label: 'Power law L(N) on log-log axes' });
+        var f = V.frame(svg, { m: { l: 40, b: 36, t: 12, r: 12 } });
+        var x = V.log([1e6, 1e12], [f.x0, f.x1]), y = V.log([1, 6], [f.y0, f.y1]);
+        V.axes(svg, { x: x, y: y, frame: f, xTicks: x.ticks().filter(function (v, i) { return i % 2 === 0; }), yTicks: [1, 2, 3, 4, 6], fmtX: V.compact, xMinor: true, grid: 'both', xLabel: 'N (log scale)', yLabel: 'L (log)' });
+        V.line(V.clip(svg, f), V.fn(function (t) { return Lp(Math.pow(10, t)); }, [5, 13]).map(function (p) { return [Math.pow(10, p[0]), p[1]]; }), { x: x, y: y, color: c.c1, width: 2.5 });
+        var px = x(n), py = y(Lp(n));
+        V.circle(svg, px, py, { r: 5, color: c.c2 });
+        V.el('line', { x1: px + 40, y1: py - 34, x2: px + 7, y2: py - 6, stroke: c.c2, 'stroke-width': 1.5, 'marker-end': V.arrow(svg, { color: c.c2 }) }, svg);
+        V.text(svg, px + 42, py - 38, 'N = ' + V.compact(n), { class: 'k-t-strong k-t-halo' });
+        var svgB = V.svg(pB, { w: 360, h: 240, label: 'Grouped bars: two series for four groups' });
+        var fb = V.frame(svgB, { m: { l: 36, b: 28, t: 12, r: 8 } }), yb = V.linear([0, 0.6], [fb.y0, fb.y1]), band = V.band(4, [fb.x0, fb.x1], 0.25);
+        V.axes(svgB, { x: V.linear([0, 1], [fb.x0, fb.x1]), y: yb, frame: fb, xTicks: [], yTicks: [0, 0.2, 0.4, 0.6] });
+        V.groupedBars(svgB, [[0.4, 0.15], [0.3, 0.25], [0.2, 0.55], [0.1, 0.05]], { band: band, y: yb });
+        ['A', 'B', 'C', 'D'].forEach(function (t, i) { V.text(svgB, band.center(i), fb.y0 + 16, t, { 'text-anchor': 'middle', class: 'k-t-strong' }); });
+        fl.querySelector('[data-k=n]').textContent = V.compact(n);
+        fl.querySelector('[data-k=l]').textContent = V.fmt(Lp(n), 3);
+      }
+      V.bind(fl.querySelector('[data-logn]'), function (v) { logN = v; drawHelpers(); }, { fmt: function (v) { return V.compact(Math.pow(10, v)); } });
+      Kit.$$('[data-a]', fl).forEach(function (b) {
+        b.addEventListener('click', function () {
+          alpha = +b.getAttribute('data-a');
+          Kit.$$('[data-a]', fl).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+          drawHelpers();
+        });
+      });
+      drawHelpers();
+      V.onTheme(drawHelpers);
+      V.onResize(pA, drawHelpers);
 
       /* 3. Stepper ↔ flow */
       var flow = Kit.$$('#demo-flow > li');

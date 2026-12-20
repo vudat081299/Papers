@@ -1,6 +1,6 @@
 /* viz/axis.js — trục và lưới. V.frame(svg, {m: {t, r, b, l}}) → {x0, x1, y0, y1, w, h, g} vùng vẽ bên trong lề;
-   V.axes(svg, {x, y, frame, xTicks, yTicks, xLabel, yLabel, fmtX, fmtY, grid}) vẽ lưới mờ + trục + nhãn, trả <g>.
-   x, y là thang V.linear đã khớp với frame. */
+   V.axes(svg, {x, y, frame, xTicks, yTicks, xLabel, yLabel, fmtX, fmtY, grid, xMinor, yMinor}) vẽ lưới mờ + trục + nhãn, trả <g>.
+   x, y là thang V.linear hoặc V.log đã khớp với frame. xMinor / yMinor: true (lấy scale.minor(), thang log) hoặc mảng giá trị → vạch phụ ngắn. */
 (function (Kit) {
   'use strict';
   var V = Kit.viz;
@@ -36,6 +36,13 @@
       V.el('line', { x1: f.x0 - 4, x2: f.x0, y1: y(v), y2: y(v) }, ax);
       V.text(ax, f.x0 - 7, y(v) + 4, fy(v), { 'text-anchor': 'end' });
     });
+    var xm = o.xMinor === true ? (x.minor ? x.minor() : []) : (o.xMinor || []);
+    var ym = o.yMinor === true ? (y.minor ? y.minor() : []) : (o.yMinor || []);
+    if (xm.length || ym.length) {
+      var mg = V.el('g', { class: 'k-axis k-axis--minor' }, g);
+      xm.forEach(function (v) { V.el('line', { x1: x(v), x2: x(v), y1: f.y0, y2: f.y0 + 2.5 }, mg); });
+      ym.forEach(function (v) { V.el('line', { x1: f.x0 - 2.5, x2: f.x0, y1: y(v), y2: y(v) }, mg); });
+    }
     if (o.xLabel) V.text(g, (f.x0 + f.x1) / 2, svg.H - 4, o.xLabel, { 'text-anchor': 'middle', class: 'k-t-muted' });
     if (o.yLabel) V.text(g, 12, (f.y0 + f.y1) / 2, o.yLabel, { 'text-anchor': 'middle', class: 'k-t-muted', transform: 'rotate(-90 12 ' + (f.y0 + f.y1) / 2 + ')' });
     return g;

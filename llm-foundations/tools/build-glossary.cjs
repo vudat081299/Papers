@@ -44,7 +44,10 @@ const VI = {
   'token': 'Mảnh chữ', 'token-id': 'Số hiệu token', 'tokenization': 'Tách token', 'tokenizer': 'Bộ tách token', 'top-5-error': 'Lỗi top-5',
   'top-k-routing': 'Định tuyến top-k', 'transformer': 'Kiến trúc Transformer', 'transformer-block': 'Khối Transformer', 'undertrained': 'Huấn luyện chưa đủ',
   'value': 'Giá trị (nội dung)', 'vocabulary': 'Từ điển token', 'weight': 'Trọng số', 'weight-sharing': 'Dùng chung trọng số', 'word2vec': 'Phương pháp Word2Vec',
-  'xor': 'Phép XOR', 'zero-shot': 'Không ví dụ mẫu'
+  'xor': 'Phép XOR', 'zero-shot': 'Không ví dụ mẫu',
+  'batch-normalization': 'Chuẩn hoá theo lô', 'capacity-factor': 'Hệ số sức chứa của expert', 'data-augmentation': 'Tăng cường dữ liệu',
+  'jensen-shannon-divergence': 'Độ lệch Jensen–Shannon', 'mmlu': 'Bộ đề MMLU', 'pagedattention': 'Quản lý KV cache theo trang',
+  'vanishing-gradient': 'Gradient biến mất'
 };
 
 /* Ghi đè / bổ sung (alias, more có TeX). Alias là chữ khác trỏ về cùng mục khi .term không có data-term. */
@@ -73,7 +76,11 @@ const EXTRA = {
   'query': { aliases: ['queries'] },
   'key': { aliases: ['keys'] },
   'value': { aliases: ['values'] },
-  'encoder': { aliases: ['encoder-only'] }
+  'encoder': { aliases: ['encoder-only'] },
+  'batch-normalization': { aliases: ['BatchNorm', 'batch norm'] },
+  'jensen-shannon-divergence': { aliases: ['JSD', 'Jensen-Shannon'] },
+  'vanishing-gradient': { aliases: ['vanishing gradients'] },
+  'capacity-factor': { aliases: ['capacity'] }
 };
 
 const rows = md.split('\n').filter(l => /^\| /.test(l)).slice(2)

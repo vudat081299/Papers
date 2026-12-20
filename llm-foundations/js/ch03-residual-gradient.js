@@ -64,7 +64,6 @@
   var bg = V.bind(q('[data-in=g]'), function (v) { st.g = v; draw(); }, { fmt: function (v) { return v.toFixed(2); } });
   q('[data-act=reset]').addEventListener('click', function () { bL.set(20); bg.set(0.5); });
   V.onTheme(draw);
-  var lastW = 0;
-  new ResizeObserver(function () { var w = stage.clientWidth; if (Math.abs(w - lastW) > 4) { lastW = w; draw(); } }).observe(stage);
+  V.onResize(stage, function () { draw(); });
   draw();
 });

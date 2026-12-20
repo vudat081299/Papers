@@ -1,6 +1,6 @@
 /* viz/plot-line.js — đường và điểm. V.path(points, x, y) → chuỗi d ("M…L…"; điểm NaN làm đứt đường);
    V.line(parent, points, {x, y, color, width, dash, area, y0, label}) → <path>; points là [[x, y], …] hoặc [{x, y}, …];
-   area: tô vùng dưới đường tới y0; V.dot(parent, cx, cy, {r, color, ring}) → <circle>;
+   area: tô vùng dưới đường tới y0; V.circle(parent, cx, cy, {r, color, ring}) → <circle> (chấm tròn; V.dot là tích vô hướng ở numeric.js);
    V.fn(f, [a, b], n) → n+1 điểm của hàm f trên [a, b]. */
 (function (Kit) {
   'use strict';
@@ -26,7 +26,7 @@
     }
     return V.el('path', { d: V.path(pts, o.x, o.y), fill: 'none', stroke: c, 'stroke-width': o.width || 2, 'stroke-dasharray': o.dash || null, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'aria-label': o.label || null }, parent);
   };
-  V.dot = function (parent, cx, cy, o) {
+  V.circle = function (parent, cx, cy, o) {
     o = o || {};
     return V.el('circle', { cx: cx, cy: cy, r: o.r || 5, fill: o.color || V.colors().c1, stroke: o.ring || V.colors().surface, 'stroke-width': o.ring === false ? 0 : 2 }, parent);
   };

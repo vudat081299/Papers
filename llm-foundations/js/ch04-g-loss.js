@@ -33,7 +33,7 @@
     [[sat, -D, c.c2], [ns, -(1 - D), c.c1]].forEach(function (k) {
       var y0 = k[0](a), h = 1.3;
       V.el('line', { x1: x(a - h), y1: y(y0 - k[1] * h), x2: x(a + h), y2: y(y0 + k[1] * h), stroke: c.ink, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, svg);
-      V.dot(svg, x(a), y(y0), { r: 5, color: k[2] });
+      V.circle(svg, x(a), y(y0), { r: 5, color: k[2] });
     });
     V.el('line', { x1: x(a), x2: x(a), y1: f.y0, y2: f.y1, stroke: c.ink4, 'stroke-dasharray': '2 4' }, svg);
     [['log(1 − D)  original', c.c2], ['−log D  non-saturating', c.c1]].forEach(function (l, i) {
@@ -48,7 +48,6 @@
   var b = V.bind(q('[data-in=a]'), function (v) { st.a = v; draw(); }, { fmt: function (v) { return v.toFixed(1); } });
   q('[data-act=reset]').addEventListener('click', function () { b.set(-4.6); });
   V.onTheme(draw);
-  var lastW = 0;
-  new ResizeObserver(function () { var w = stage.clientWidth; if (Math.abs(w - lastW) > 4) { lastW = w; draw(); } }).observe(stage);
+  V.onResize(stage, function () { draw(); });
   draw();
 });

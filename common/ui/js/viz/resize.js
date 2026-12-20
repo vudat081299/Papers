@@ -1,0 +1,23 @@
+/* viz/resize.js — vẽ lại theo bề rộng thật của khung (SVG viewBox đổi theo màn hình để chữ không bé tí trên điện thoại).
+   V.onResize(el, fn(w), {min, measure, key}) → ResizeObserver.
+   - Mặc định: gọi fn khi bề rộng (el.clientWidth) đổi quá `min` px (mặc định 4); lần đo đầu luôn gọi.
+   - measure(): thay cách đo (ví dụ bề rộng đã kẹp). key(w): chỉ gọi khi giá trị key đổi (ví dụ w < 520 → bố cục hẹp);
+     key được tính ngay lúc đăng ký, nên đăng ký sau lần vẽ đầu. */
+(function (Kit) {
+  'use strict';
+  var V = Kit.viz;
+  V.onResize = function (el, fn, o) {
+    o = o || {};
+    var min = o.min == null ? 4 : o.min;
+    var measure = o.measure || function () { return el.clientWidth; };
+    var last = o.key ? o.key(measure()) : 0;
+    var ro = new ResizeObserver(function () {
+      var w = measure();
+      if (o.key) { var k = o.key(w); if (k === last) return; last = k; }
+      else { if (min === 0 ? w === last : Math.abs(w - last) <= min) return; last = w; }
+      fn(w);
+    });
+    ro.observe(el);
+    return ro;
+  };
+})(window.Kit);

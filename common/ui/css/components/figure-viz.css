@@ -15,6 +15,8 @@
 .k-viz__panel { min-width: 0; overflow-x: auto; }
 .k-viz__panel > .k-label { margin: 0 0 var(--s2) !important; }
 .k-viz__body { padding: var(--s3) var(--s4); }
+/* Hàng nút đặt thẳng trong figure (ngoài head / body / controls) cũng có lề như các khối khác. */
+.k-viz > .k-btns { padding: var(--s2) var(--s4); border-top: 1px solid var(--line-2); }
 .k-viz__body > :last-child { margin-bottom: 0; }
 .k-viz__caption { padding: var(--s3) var(--s4) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
 .k-viz__caption > :last-child { margin-bottom: 0; }
@@ -32,6 +34,8 @@
 .k-svg .k-t-muted { fill: var(--ink-3); font-size: 11px; }
 .k-svg .k-t-strong { fill: var(--ink); font-weight: 650; }
 .k-svg .k-t-mono { font-family: var(--mono); font-size: 11px; }
+/* Viền nền quanh chữ đặt đè lên đường / lưới để vẫn đọc được. */
+.k-svg .k-t-halo { paint-order: stroke; stroke: var(--bg); stroke-width: 3.5px; stroke-linejoin: round; }
 .k-svg .k-axis line, .k-svg .k-axis path { fill: none; stroke: var(--c-axis); stroke-width: 1; }
 .k-svg .k-axis text { fill: var(--ink-3); font: 500 11px var(--mono); }
 .k-svg .k-grid line { stroke: var(--c-grid); stroke-width: 1; }
@@ -61,4 +65,5 @@
   color: var(--ink); font: 500 13px/1 var(--mono); white-space: pre;
 }
 .k-token small { margin-left: 6px; color: var(--ink-3); font-size: 10px; }
+.k-token--unknown { --c: var(--danger); border-style: dashed; }   /* ký hiệu ngoài từ điển: [UNK], OOV */
 .k-token[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 1px; }

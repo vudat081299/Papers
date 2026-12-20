@@ -48,12 +48,11 @@
     var c = V.colors(), f = V.frame(svgB, { m: { t: 16, r: 8, b: 46, l: 36 } });
     var y = V.linear([0, 1], [f.y0, f.y1]), band = V.band(4, [f.x0, f.x1], 0.25);
     V.axes(svgB, { y: y, x: V.linear([0, 1], [f.x0, f.x1]), xTicks: [], frame: f, yTicks: 5, fmtY: function (v) { return v.toFixed(1); }, grid: true });
+    var gb = V.groupedBars(svgB, p.map(function (v, i) { return [v, pi[i]]; }), { band: band, y: y, base: f.y0, gap: 4,
+      attrs: function (i, j) { return j === 0 ? { fill: c.ink4, opacity: 0.55 } : { fill: st.wrong && i === 3 ? c.c2 : c.c1 }; } });
     for (var i = 0; i < 4; i++) {
-      var x = band.x(i), bw = band.bw / 2 - 2;
-      V.el('rect', { x: x, y: y(p[i]), width: bw, height: f.y0 - y(p[i]), rx: 2, fill: c.ink4, opacity: 0.55 }, svgB);
       var fooled = st.wrong && i === 3;
-      V.el('rect', { x: x + bw + 4, y: y(pi[i]), width: bw, height: Math.max(0, f.y0 - y(pi[i])), rx: 2, fill: fooled ? c.c2 : c.c1 }, svgB);
-      V.text(svgB, x + bw + 4 + bw / 2, y(pi[i]) - 4, pi[i].toFixed(3), { 'text-anchor': 'middle', class: 'k-t-mono' });
+      V.text(svgB, gb.x(i, 1) + gb.w / 2, y(pi[i]) - 4, pi[i].toFixed(3), { 'text-anchor': 'middle', class: 'k-t-mono' });
       V.text(svgB, band.center(i), f.y0 + 16, NAME[i], { 'text-anchor': 'middle', class: 'k-t-strong' });
       V.text(svgB, band.center(i), f.y0 + 32, 'r = ' + V.fmt(r[i]) + (fooled ? ' (fooled)' : ''), { 'text-anchor': 'middle', class: 'k-t-muted' });
     }
@@ -77,8 +76,8 @@
     V.line(svgC, pts, { x: x, y: y, color: c.c1, width: 2 });
     if (st.wrong) V.line(svgC, tru, { x: x, y: y, color: c.c2, width: 2, dash: '5 4' });
     var cur = solve(st.beta, p, rRM);
-    V.dot(svgC, x(cur.kl), y(ex(cur.pi, rRM)), { r: 5, color: c.c1});
-    if (st.wrong) V.dot(svgC, x(cur.kl), y(ex(cur.pi, st.r)), { r: 5, color: c.c2});
+    V.circle(svgC, x(cur.kl), y(ex(cur.pi, rRM)), { r: 5, color: c.c1});
+    if (st.wrong) V.circle(svgC, x(cur.kl), y(ex(cur.pi, st.r)), { r: 5, color: c.c2});
     V.text(svgC, x(cur.kl) + 8, y(ex(cur.pi, rRM)) - 8, 'β = ' + fmtB(st.beta), { class: 'k-t-mono' });
   }
 

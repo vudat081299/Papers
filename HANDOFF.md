@@ -2,11 +2,11 @@
 
 ## ĐANG LÀM
 
-- Dựng 10 chương của `llm-foundations/` từ `llm-foundations/content/` bằng `templates/chapter.html` (xem `llm-foundations/HANDOFF.md`).
+- (trống)
 
 ## CHƯA LÀM
 
-- Bật GitHub Pages cho repo (Settings → Pages → Deploy from a branch, thư mục `/ (root)`), rồi kiểm `https://vudat081299.github.io/Papers/`.
+- Rà blind-box `llm-foundations/` (xem `llm-foundations/HANDOFF.md`), rồi tách nội dung khỏi code cho mọi page.
 - `pages/` chưa có trang nào; trang một file đầu tiên thì thêm mục vào `data/collection.js`.
 
 ## NỢ
@@ -16,4 +16,5 @@
 
 ## CHỜ CHỦ TRANG
 
-- (trống)
+- Bật GitHub Pages cho repo (Settings → Pages → Deploy from a branch, thư mục `/ (root)`), rồi kiểm `https://vudat081299.github.io/Papers/`.
+  Không bật được từ máy dựng trang (API Pages bị chặn).

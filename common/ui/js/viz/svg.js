@@ -1,6 +1,6 @@
 /* viz/svg.js — dựng SVG / canvas và tooltip nhỏ trong khung viz.
    Xuất: V.svg(container, {w, h, label}) → <svg class="k-svg" viewBox="0 0 w h"> co giãn theo bề rộng;
-   V.el(tag, attrs, parent) → phần tử SVG; V.text(parent, x, y, str, attrs); V.clear(node);
+   V.el(tag, attrs, parent) → phần tử SVG; V.text(parent, x, y, str, attrs); V.clear(node); V.defs(svg) → <defs> của svg;
    V.canvas(container, {h, label}) → {canvas, ctx, w, h, resize()} (nét theo devicePixelRatio, tự đo lại khi đổi cỡ);
    V.tip(stage) → {show(x, y, text), hide()} — x, y tính theo pixel trong stage. */
 (function (Kit) {
@@ -22,6 +22,8 @@
   V.text = function (parent, x, y, str, attrs) {
     return V.el('text', Object.assign({ x: x, y: y, text: str }, attrs || {}), parent);
   };
+  /** <defs> con trực tiếp của svg (tạo nếu chưa có) — nơi marker.js, clip.js đặt định nghĩa. */
+  V.defs = function (svg) { return svg.querySelector(':scope > defs') || V.el('defs', null, svg); };
   V.clear = function (n) { while (n && n.firstChild) n.removeChild(n.firstChild); return n; };
   V.svg = function (container, o) {
     o = o || {};

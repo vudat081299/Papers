@@ -4,7 +4,7 @@
    Kiểm (content/verify/chinchilla.md) tại C = 5.76e23: N_opt ≈ 32.2B, D ≈ 2.98T, L̂ ≈ 1.931; 20 tok/param: 69.3B, 1.39T, 1.937;
    trên đường: 10B 1.947 · 40B 1.931 · 70B 1.938 · 175B 1.963 · 280B 1.984 · 530B 2.021. C = 1e21: N_opt ≈ 1.8B (D/N ≈ 50), 20 tok/param 2.9B, 2.335.
    Bài báo ghi ~40B (Approach 3, Figure 4) và 67B (Table 3, Approach 1) ở ngân sách Gopher — vẽ mốc khi C ≈ 5.76e23, xem chú thích hình.
-   Trục log viết tại chỗ (logScale) vì kit chưa có thang log — ứng viên đưa lên Kit.viz. */
+   Thang log, vạch phụ, số gọn (32.2B), vùng cắt, viền chữ, vẽ lại theo bề rộng: Kit.viz (log, compact, clip, k-t-halo, onResize). */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-isoflop-chinchilla');
@@ -26,20 +26,9 @@
   function Lhat(n, d) { return E + A / Math.pow(n, AL) + B / Math.pow(d, BE); }
   function Liso(n, c) { return Lhat(n, c / (6 * n)); }
   function nOpt(c) { return G * Math.pow(c / 6, EA); }
-  function logScale(d, r) {
-    var l0 = Math.log10(d[0]), l1 = Math.log10(d[1]);
-    var f = function (x) { return r[0] + (Math.log10(x) - l0) * (r[1] - r[0]) / (l1 - l0); };
-    f.invert = function (y) { return Math.pow(10, l0 + (y - r[0]) * (l1 - l0) / (r[1] - r[0])); };
-    f.domain = d; f.range = r;
-    return f;
-  }
-  function fmtN(x) {
-    var u = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
-    for (var i = 0; i < u.length; i++) if (x >= u[i][0] * 0.9995) return String(+(x / u[i][0]).toPrecision(3)) + u[i][1];
-    return String(+x.toPrecision(3));
-  }
+  var fmtN = V.compact;
   function fmtC(c) { return c.toExponential(2).replace('e+', 'e'); }
-  function halo(o) { var c = V.colors(); return Object.assign({ stroke: c.bg, 'stroke-width': 3.5, 'stroke-linejoin': 'round', 'paint-order': 'stroke' }, o); }
+  function halo(o) { o.class = (o.class ? o.class + ' ' : '') + 'k-t-halo'; return o; }
   function nearGopher() { return Math.abs(Math.log10(st.c) - Math.log10(C0)) < 0.015; }
   /* Khoảng N có L̂ ≤ min + 0.01 (đáy phẳng), dò trên lưới log. */
   function flatBand(c, lmin) {
@@ -59,23 +48,19 @@
     narrow = stage.clientWidth < 520;
     svg = V.svg(stage, { w: narrow ? 360 : 640, h: narrow ? 340 : 380, label: 'IsoFLOP curve: predicted loss versus model size at compute ' + fmtC(c) + ' FLOPs' });
     fr = V.frame(svg, { m: { t: 26, r: 14, b: 46, l: narrow ? 46 : 52 } });
-    x = logScale([NMIN, NMAX], [fr.x0, fr.x1]);
+    x = V.log([NMIN, NMAX], [fr.x0, fr.x1]);
     var yd = st.zoom ? [lo - 0.04, lo + 0.4] : [1.7, 4.0];
     y = V.linear(yd, [fr.y0, fr.y1]);
-    var defs = V.el('defs', null, svg), cid = Kit.uid('k08-iso');
-    V.el('rect', { x: fr.x0, y: fr.y1, width: fr.w, height: fr.h }, V.el('clipPath', { id: cid }, defs));
 
     /* Đáy phẳng: dải dọc */
     var band = flatBand(c, lo);
     V.el('rect', { x: x(band[0]), y: fr.y1, width: Math.max(1, x(band[1]) - x(band[0])), height: fr.h, fill: col.c1, 'fill-opacity': 0.1 }, svg);
 
-    V.axes(svg, { x: x, y: y, frame: fr, xTicks: narrow ? [1e7, 1e9, 1e11, 1e13] : [1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13], yTicks: narrow ? 5 : 6, fmtX: fmtN,
+    V.axes(svg, { x: x, y: y, frame: fr, xTicks: narrow ? [1e7, 1e9, 1e11, 1e13] : [1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13], yTicks: narrow ? 5 : 6, fmtX: fmtN, xMinor: true,
       fmtY: function (v) { return V.fmt(v, st.zoom ? 2 : 1); }, grid: 'both',
       xLabel: narrow ? 'N (log); D = C / 6N' : 'N — parameters (log scale); D = C / 6N shrinks to the right', yLabel: 'Predicted loss L̂' });
-    var mg = V.el('g', { class: 'k-axis' }, svg);
-    for (var e = 7; e < 13; e++) for (var k = 2; k <= 9; k++) V.el('line', { x1: x(k * Math.pow(10, e)), x2: x(k * Math.pow(10, e)), y1: fr.y0, y2: fr.y0 + 2.5 }, mg);
 
-    var plot = V.el('g', { 'clip-path': 'url(#' + cid + ')' }, svg);
+    var plot = V.clip(svg, fr);
     function curve(cc) {
       var pts = [];
       for (var i = 0; i <= 360; i++) { var n = Math.pow(10, 7 + 6 * i / 360); pts.push([n, Liso(n, cc)]); }
@@ -111,7 +96,7 @@
     V.el('rect', { x: bx - 5, y: by - 5, width: 10, height: 10, fill: col.surface, stroke: col.c3, 'stroke-width': 2.5 }, svg);
     V.text(svg, bx + 8, by - 9, '20 tok/param', halo({ class: 'k-t-muted' }));
     var ax = x(no), ay = y(lo);
-    V.dot(svg, ax, ay, { r: 6.5, color: col.c1 });
+    V.circle(svg, ax, ay, { r: 6.5, color: col.c1 });
     V.text(svg, ax - 9, ay - 10, 'min ' + V.fmt(lo, 3), halo({ class: 'k-t-strong', 'text-anchor': 'end' }));
     V.text(svg, fr.x0 + 8, fr.y0 - 10, 'C = ' + fmtC(c) + ' FLOPs', halo({ class: 'k-t-strong' }));
 
@@ -142,7 +127,7 @@
     V.clear(curG);
     var cx = x(n), cy = y(l);
     V.el('line', { x1: cx, x2: cx, y1: fr.y0, y2: fr.y1, stroke: col.ink3, 'stroke-dasharray': '2 3' }, curG);
-    if (cy >= fr.y1 && cy <= fr.y0) V.dot(curG, cx, cy, { r: 4.5, color: col.ink });
+    if (cy >= fr.y1 && cy <= fr.y0) V.circle(curG, cx, cy, { r: 4.5, color: col.ink });
     q('[data-k=cur]').textContent = 'N ' + fmtN(n) + ' · D ' + fmtN(c / 6 / n) + ' · L̂ ' + V.fmt(l, 3);
     var no = nOpt(c);
     q('[data-k=table] tbody').innerHTML = row('(a) Minimum', no, 'is-hl') + row('(b) 20 tok/param', Math.sqrt(c / 120)) + row('Cursor', n);
@@ -174,5 +159,5 @@
   });
   setC(C0);
   V.onTheme(draw);
-  new ResizeObserver(function () { if ((stage.clientWidth < 520) !== narrow) draw(); }).observe(stage);
+  V.onResize(stage, draw, { key: function (w) { return w < 520; } });
 });

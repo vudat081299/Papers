@@ -143,7 +143,6 @@
     st.P = 4; pIn.set(4); tIn.set(20); st.t = 20; paint();
   });
   V.onTheme(drawChart);
-  var lastW = 0;
-  new ResizeObserver(function () { var w = chartBox.clientWidth; if (Math.abs(w - lastW) > 8) { lastW = w; drawChart(); } }).observe(chartBox);
+  V.onResize(chartBox, function () { drawChart(); }, { min: 8 });
   paint();
 });

@@ -68,7 +68,7 @@ Một hình `.k-viz`:
 - `header.k-viz__head` (`h3.k-viz__title data-k-toc-skip` có `span.k-label Interactive`; nút toggle `aria-pressed`, nút Reset),
   `p.k-viz__goal` (`<b>Goal.</b>` + câu goal của spec), `.k-viz__stage[data-stage]`, `.k-controls`, `dl.k-readouts` (`dd[data-k=…]`),
   `figcaption.k-viz__caption` (cách dùng + `<b>Để ý:</b>` câu notice + constraints) + `details.k-details` "Text version" = alt của spec.
-- JS: `KIT_READY.push(function (Kit) {…})`, tìm figure theo id, chỉ dùng `Kit.viz` (matrix, heatmap, arcs, bars, line, bind…),
+- JS: `KIT_READY.push(function (Kit) {…})`, tìm figure theo id, chỉ dùng `Kit.viz` (matrix, heatmap, arcs, bars, groupedBars, line, log, clip, arrow, onResize, bind…),
   màu từ token. Số mặc định phải ra đúng các số "Kiểm" trong spec. Stepper trong hình: đặt trong `.k-viz__body` trước stage,
   đồng bộ bằng `Kit.on('step', …)`.
 - Số đặt tay để minh hoạ: ghi rõ trong goal và label (`Interactive · illustrative numbers`).

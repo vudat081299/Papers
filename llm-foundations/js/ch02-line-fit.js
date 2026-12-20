@@ -39,9 +39,7 @@
     var fr = V.frame(svg, { m: { l: 40, b: 36, t: 10, r: 10 } });
     var x = V.linear([0, 5], [fr.x0, fr.x1]), y = V.linear([-1, 10], [fr.y0, fr.y1]);
     V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'Giờ học x', yLabel: 'Điểm y', xTicks: [0, 1, 2, 3, 4, 5], yTicks: [0, 2, 4, 6, 8, 10] });
-    var defs = V.el('defs', {}, svg), clip = V.el('clipPath', { id: 'line-fit-clip' }, defs);
-    V.el('rect', { x: fr.x0, y: fr.y1, width: fr.w, height: fr.h }, clip);
-    var g = V.el('g', { 'clip-path': 'url(#line-fit-clip)' }, svg);
+    var g = V.clip(svg, fr);
     if (st.best) V.line(g, [[0, BEST[1]], [5, BEST[0] * 5 + BEST[1]]], { x: x, y: y, color: c.ink3, width: 1.5, dash: '6 4' });
     X.forEach(function (xi, i) {
       var yh = st.w * xi + st.b;

@@ -304,7 +304,7 @@
               <div><dt>Aux = N·Σ fᵢPᵢ</dt><dd data-k="aux">—</dd></div>
             </dl>
             <figcaption class="k-viz__caption">
-              <p>Rê chuột hoặc chạm một token để xem 4 logit, softmax, top-k và trọng số gate của nó. Độ dày mũi tên tỉ lệ với gate; thanh trong hộp expert là số token được gửi tới, vạch đỏ là <abbr data-tip="Số token tối đa một expert nhận trong một lượt: ceil(số token × k / số expert × capacity factor). Token vượt mức bị bỏ qua expert và chỉ đi qua residual.">capacity</abbr>. Token vượt capacity bị "drop": mũi tên đứt, token đi thẳng qua residual. <b>Để ý:</b> kéo λ lớn → E1 quá tải, vượt capacity → token bị drop; aux loss tăng. Bật <em>Balancing pressure</em> → tải đều hơn. "Balancing pressure" là minh hoạ định tính (trừ vào logit mỗi expert $0{,}5\times(\text{tải}/\text{tải trung bình}-1)$, lặp 5 vòng), không phải thuật toán train thật — thật là gradient của aux loss qua <span class="term" data-term="load-balancing">Load Balancing</span>.</p>
+              <p>Rê chuột hoặc chạm một token để xem 4 logit, softmax, top-k và trọng số gate của nó. Độ dày mũi tên tỉ lệ với gate; thanh trong hộp expert là số token được gửi tới, vạch đỏ là <span class="term" data-term="capacity-factor">capacity</span>. Token vượt capacity bị "drop": mũi tên đứt, token đi thẳng qua residual. <b>Để ý:</b> kéo λ lớn → E1 quá tải, vượt capacity → token bị drop; aux loss tăng. Bật <em>Balancing pressure</em> → tải đều hơn. "Balancing pressure" là minh hoạ định tính (trừ vào logit mỗi expert $0{,}5\times(\text{tải}/\text{tải trung bình}-1)$, lặp 5 vòng), không phải thuật toán train thật — thật là gradient của aux loss qua <span class="term" data-term="load-balancing">Load Balancing</span>.</p>
               <details class="k-details"><summary>Text version</summary><div class="k-details__body"><p>8 token "Hà Nội là thủ đô của Việt Nam", 4 expert, logits đặt tay. Token "Hà": softmax $(0{,}638;\ 0{,}235;\ 0{,}095;\ 0{,}032)$, top-2 = E1, E2, gate $(0{,}731;\ 0{,}269)$. Mặc định (top-2, λ = 0, capacity factor 1,25): tải E1–E4 = 4, 3, 4, 5; capacity $=\lceil 8\cdot2/4\cdot1{,}25\rceil=5$, không token nào bị drop. λ = 3: E1 nhận cả 8 token, vượt capacity 5 nên 3 lượt bị drop; bật áp lực cân bằng, tải về 5, 3, 3, 5.</p></div></details>
             </figcaption>
           </figure>
@@ -389,7 +389,7 @@
             <ul>
               <li>batch nhiều chuỗi để dùng chung một lần đọc weight;</li>
               <li>giảm cache (MQA/GQA, lượng tử hoá cache về 8 bit);</li>
-              <li>quản lý cache theo trang để tránh phân mảnh (<abbr data-tip="Quản lý KV cache theo các trang nhỏ cố định, như bộ nhớ ảo của hệ điều hành — dùng trong vLLM. Đọc thêm, ngoài bộ bài của khoá.">PagedAttention</abbr>/vLLM — đọc thêm);</li>
+              <li>quản lý cache theo trang để tránh phân mảnh (<span class="term" data-term="pagedattention">PagedAttention</span>/vLLM — đọc thêm);</li>
               <li>sliding-window attention giới hạn cache.</li>
             </ul>
             <p><span class="term" data-term="prefill">Prefill</span> thì ngược lại — nặng tính toán, song song tốt.</p>
@@ -733,10 +733,7 @@
           <p><a class="k-btn k-btn--primary" href="../index.html">Back to Roadmap</a></p>
         </section>
 
-        <nav class="k-pager" aria-label="Chapter navigation">
-          <a class="k-pager__prev" href="09-finetuning-rlhf.html"><span>← Previous</span><b lang="en">09 · Fine-tuning &amp; RLHF</b></a>
-          <a class="k-pager__next" href="../index.html"><span>Finish →</span><b lang="en">Course roadmap</b></a>
-        </nav>
+        <nav class="k-pager" data-k-pager></nav>
       </article>
     </main>
     <aside class="k-toc" data-k-toc></aside>

@@ -148,7 +148,6 @@
     st.sel = 0; st.pinned = 0; skew.set(0); cap.set(1.25); draw();
   });
   V.onTheme(draw);
-  var lastW = 0;
-  new ResizeObserver(function () { var w = stage.clientWidth; if (Math.abs(w - lastW) > 8) { lastW = w; draw(); } }).observe(stage);
+  V.onResize(stage, function () { draw(); }, { min: 8 });
   draw();
 });
