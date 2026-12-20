@@ -1,0 +1,21 @@
+/* TOKEN KHOẢNG CÁCH, BO GÓC, CHIỀU CAO ĐIỀU KHIỂN, KHỔ BỐ CỤC */
+:root {
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  --r-xs: 4px;    /* huy hiệu, phím */
+  --r-sm: 8px;    /* nút, ô nhập */
+  --r: 12px;      /* thẻ, khối */
+  --r-lg: 16px;   /* bề mặt lớn: viz, hộp thoại */
+  --r-pill: 999px;
+  --h-xs: 22px; --h-sm: 32px; --h: 40px; --h-touch: 44px;
+  --ring-w: 2px;
+  --nav-h: 56px;
+  --measure: 740px;       /* cột đọc */
+  --toc-w: 232px;
+  --wide: 1240px;         /* khổ rộng: thanh trên, trang chủ */
+  --gap: clamp(20px, 4vw, 56px);
+  --pad: clamp(16px, 4vw, 32px);
+  --progress-h: 2px;
+  --sheet-w: clamp(560px, 56vw, 920px);
+  --sa-b: env(safe-area-inset-bottom, 0px);
+  --sa-r: env(safe-area-inset-right, 0px);
+}

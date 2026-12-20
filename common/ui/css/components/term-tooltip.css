@@ -1,0 +1,23 @@
+/* THUẬT NGỮ + TOOLTIP — .term (chữ tiếng Anh, gạch chấm) → rê / focus / chạm hiện .k-tip từ glossary */
+.term {
+  border-radius: 2px; color: inherit; font: inherit; cursor: help;
+  text-decoration: underline dotted var(--ink-4); text-decoration-thickness: 1.5px; text-underline-offset: .22em;
+  transition: text-decoration-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.term:hover, .term[aria-expanded=true] { background: var(--accent-soft); text-decoration-color: var(--ink); }
+.term--missing { text-decoration-color: var(--danger); }
+.k-tip {
+  position: fixed; left: 0; top: 0; z-index: 90;
+  width: max-content; max-width: min(340px, calc(100vw - 24px)); padding: var(--s3);
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-pop);
+  color: var(--ink-2); font: 400 var(--fs-sm)/1.55 var(--sans); text-align: left;
+  opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.k-tip.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.k-tip__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s2); margin-bottom: 4px; }
+.k-tip__en { color: var(--ink); font-weight: 650; }
+.k-tip__vi { color: var(--ink-3); font-size: 13px; }
+.k-tip__body { margin: 0; }
+.k-tip__more { margin: var(--s2) 0 0; padding-top: var(--s2); border-top: 1px solid var(--line-2); color: var(--ink-3); font-size: 13px; }
+.k-tip__link { display: inline-block; margin-top: var(--s2); color: var(--ink); font: 500 var(--fs-xs)/1.4 var(--mono); }

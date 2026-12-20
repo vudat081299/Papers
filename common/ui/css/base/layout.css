@@ -1,0 +1,21 @@
+/* BỐ CỤC TRANG — thanh trên · (cột đọc | mục lục bên) · chân trang. Mục lục chỉ hiện ≥ 1100px. */
+.k-wrap { width: 100%; max-width: var(--wide); margin-inline: auto; padding-inline: var(--pad); }
+.k-page {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap);
+  width: 100%; max-width: calc(var(--measure) + 2 * var(--pad));
+  margin-inline: auto; padding: 0 var(--pad) var(--s8);
+}
+.k-page--wide { max-width: var(--wide); }
+.k-main { min-width: 0; }
+.k-article > * + * { margin-top: 0; }
+@media (min-width: 1100px) {
+  .k-page:has(> .k-toc) {
+    grid-template-columns: minmax(0, var(--measure)) var(--toc-w);
+    max-width: calc(var(--measure) + var(--toc-w) + var(--gap) + 2 * var(--pad));
+  }
+}
+/* Mục: section.k-section bọc mỗi h2; đầu mục có nhãn độ sâu (badge.css) */
+.k-section { scroll-margin-top: calc(var(--nav-h) + var(--s4)); }
+.k-section__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: var(--s8) 0 var(--s3); }
+.k-section__head h2 { flex-basis: 100%; margin: 0 !important; }
+.k-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--s4); }

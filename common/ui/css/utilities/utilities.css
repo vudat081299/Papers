@@ -1,0 +1,12 @@
+/* TIỆN ÍCH — lớp một việc, và luật in */
+.k-center { text-align: center; }
+.k-nowrap { white-space: nowrap; }
+.k-mono { font-family: var(--mono); }
+.k-mt-0 { margin-top: 0 !important; }
+.k-mb-0 { margin-bottom: 0 !important; }
+.k-notice { margin: var(--s3) 0; padding: var(--s3) var(--s4); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); border-radius: var(--r); background: var(--warn-soft); color: var(--ink); font-size: var(--fs-sm); }
+@media print {
+  .k-nav, .k-toc, .k-fab, .k-pager, .k-footer, .k-controls { display: none !important; }
+  .k-details, .k-viz, .k-callout { break-inside: avoid; }
+  html, body { background: #fff; }
+}

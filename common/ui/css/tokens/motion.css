@@ -1,0 +1,11 @@
+/* TOKEN CHUYỂN ĐỘNG — mọi transition / animation dùng các biến này; giảm chuyển động thì tắt hết. */
+:root {
+  --dur: .16s;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur-sheet: .3s;
+  --dur-close: .18s;
+  --ease-sheet: cubic-bezier(.32, .72, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}

@@ -1,0 +1,90 @@
+# Repo Papers — luật chung
+
+Site tĩnh trên GitHub Pages (`https://vudat081299.github.io/Papers/`): một trang chủ trỏ tới nhiều page, mỗi page giải thích một
+chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọi page. Luật riêng của một page nằm ở `CLAUDE.md` trong thư mục của nó.
+
+## Bản đồ
+
+| Đường dẫn | Loại | Là gì |
+|---|---|---|
+| `index.html` + `data/collection.js` | trang chủ | thẻ các page; thêm page thì thêm mục vào `collection.js` |
+| `llm-foundations/` | page nhiều file | khoá LLM Foundations; luật riêng ở `llm-foundations/CLAUDE.md` |
+| `pages/` | bộ sưu tập | page một file HTML, không cần tài liệu riêng |
+| `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md` |
+| `common/vendor/` | thư viện | KaTeX chép vào repo, không sửa tay |
+| `kit.html` | trang mẫu | mỗi component một mục, bản chạy + HTML để chép |
+| `templates/` | khuôn | `chapter.html` |
+| `tools/` | công cụ | `smoke.cjs` đo trang trong trình duyệt |
+
+Thư mục mới ở gốc thì thêm một dòng ở đây.
+
+## Page mới
+
+- Một file HTML: `pages/<tên-tiếng-anh>.html`. Không cần `README` / `CLAUDE` / `HANDOFF`.
+- Nhiều file (chương, data, tools, content): thư mục riêng ở gốc, bắt buộc có `README.md`, `CLAUDE.md`, `HANDOFF.md`.
+- Mọi page có một mục trong `data/collection.js`.
+- Tên file, thư mục: tiếng Anh, chữ thường, nối bằng `-`.
+
+## Bộ tài liệu của một thư mục
+
+- `README.md`: là gì, cấu trúc, cách chạy, cách thêm nội dung.
+- `CLAUDE.md`: luật đang áp dụng. Không nhật ký, không ngày tháng. Tối đa 200 dòng.
+- `HANDOFF.md`: việc dở, chỉ bốn mục `ĐANG LÀM`, `CHƯA LÀM`, `NỢ`, `CHỜ CHỦ TRANG`. Hết việc thì để trống mục, đừng kể lại việc đã xong.
+- Không tạo `DECISIONS.md`. Luật cần giữ thì ghi thẳng vào `CLAUDE.md` của đúng thư mục.
+
+## Viết tài liệu
+
+- Mỗi dòng một ý, câu ngắn, nói thẳng việc phải làm hoặc không được làm.
+- Chỉ ghi luật đang áp dụng, lệnh chạy, đường dẫn. "Vì sao" tối đa một câu, chỉ khi thiếu nó người đọc sẽ làm sai.
+- Điều file khác đã ghi thì trỏ tới, đừng chép lại.
+
+## Ngôn ngữ trên trang
+
+- Chữ điều hướng bằng tiếng Anh: `<title>`, thanh trên, mục lục, nút, nhãn, tiêu đề popup, tiêu đề cột bảng tra.
+- Thân trang tiếng Việt.
+- Tên khái niệm giữ nguyên tiếng Anh (Embedding, Self-Attention, Learning Rate…), bọc `<span class="term" data-term="…">` để có
+  tooltip giải thích tiếng Việt. Lần đầu khái niệm xuất hiện trong một mục thì bọc; không cần bọc mọi lần.
+- Chữ tiếng Anh trong thân trang tiếng Việt mang `lang="en"` khi là cụm dài (tên bài báo, tiêu đề tiếng Anh).
+
+## Nội dung: đơn giản trước, chi tiết sau
+
+- Thứ người đọc thấy đầu tiên phải đơn giản mà đủ: hero một câu, TL;DR đọc xong là nắm ý chính.
+- Đi từ dễ tới khó. Chi tiết sâu nằm ngay sau ý nó mở rộng, trong `details.k-details`, popup `.k-modal`, hoặc bảng `.k-table`.
+- Phần mở đầu của mỗi mục đọc được bởi học sinh phổ thông; công thức, chứng minh, số liệu bài báo để ở lớp sâu cho người đã biết.
+- Ý nào visualize được thì visualize. Mọi con số trong hình tương tác phải tính thật, và hình làm đúng điều lời văn hứa.
+- Kiến thức, số liệu, công thức: tự tra bài báo gốc và làm cho đúng; ghi nguồn. Không bịa số.
+- Không câu độn, không câu tự khen trang, không câu nói với người đặt trang.
+
+## Giao diện
+
+- Chỉ dùng component của `common/ui/`. Thiếu component thì thêm vào kit (CSS + JS cùng tên, một dòng ở `kit.css` và `MANIFEST`,
+  một mục ở `kit.html`), đừng viết riêng trong một page. `<style>` riêng của page chỉ cho bố cục đặc thù và chỉ dùng token.
+- Mọi page gắn đúng hai file kit bằng đường dẫn tương đối, `kit.js` trong `<head>`, không `defer`. Không đường dẫn tuyệt đối `/…`.
+- Màu, cỡ, bo góc, khoảng cách: chỉ dùng token (`common/ui/css/tokens/`). Không mã màu thô trong component hay page.
+- Theme lần đầu theo hệ điều hành; nút theme lưu lựa chọn ở `localStorage['hub-theme']` và lựa chọn ấy thắng.
+- Vạch chỉ ở một hoặc hai cạnh thì góc vuông; viền đủ bốn cạnh thì bo góc.
+- Không CDN, không font tải từ ngoài, không request ra ngoài site lúc chạy. Thư viện cần dùng thì chép vào `common/vendor/<tên>/`
+  kèm `LICENSE` và `VERSION`.
+- Không build, không framework. JS thường (không ES module) để chạy được cả ở `file://`.
+- Truy cập: tương phản đủ, có vòng focus, vùng chạm ≥ 44px trên màn cảm ứng, SVG có `role="img"` và `aria-label`,
+  có `prefers-reduced-motion`.
+- Không tràn ngang ở 320 / 390 / 1280px, sáng và tối.
+
+## Glossary
+
+- Thuật ngữ chung mọi page: `common/ui/glossary/common-terms.js`. Thuật ngữ riêng: `<page>/glossary.js` (tầng page thắng khi trùng).
+- Mỗi `.term` trên trang phải có mục trong glossary; thiếu thì kit gạch đỏ khi chạy ở máy và báo ở console.
+- Khuôn một mục: `common/ui/README.md`, mục Glossary.
+
+## Kiểm trước khi commit
+
+- `python3 -m http.server 8000` rồi `node tools/smoke.cjs`: không lỗi console, không request ra ngoài, không tràn ngang.
+- Sửa kit thì mở `kit.html` và vài trang đại diện, sáng và tối, máy tính và điện thoại.
+- Trang có hình tương tác: bấm thử mọi nút, kéo mọi thanh trượt, so số hiện ra với số tính tay.
+
+## Git
+
+- Repo public: không ghi tên người thật, nơi làm việc, thông tin riêng — kể cả trong commit message.
+- Một yêu cầu nhiều phần: mỗi phần một commit, trang chạy được ở mọi commit.
+- Đã push thì đừng amend. Force-push phải hỏi chủ repo.
+- File HTML dài: `grep -n '<h2\|<section' <file>` rồi đọc từng đoạn, đừng đọc cả file.

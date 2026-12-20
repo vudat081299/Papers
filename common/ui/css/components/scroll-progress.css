@@ -1,0 +1,16 @@
+/* CHỈ BÁO CUỘN — vạch 2px ở đáy thanh trên; trên máy < 1100px thêm nút tròn nhỏ (vòng tiến độ) mở mục lục. */
+.k-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: var(--progress-h); pointer-events: none; }
+.k-progress__bar { display: block; width: 100%; height: 100%; background: var(--accent); transform: scaleX(var(--k-progress, 0)); transform-origin: 0 50%; }
+.k-fab {
+  position: fixed; right: max(var(--s4), var(--sa-r)); bottom: calc(var(--s4) + var(--sa-b)); z-index: 35;
+  display: none; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop);
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.k-fab.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.k-fab svg { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); transform: rotate(-90deg); }
+.k-fab__track { fill: none; stroke: var(--line); stroke-width: 3; }
+.k-fab__val { fill: none; stroke: var(--accent-strong); stroke-width: 3; stroke-linecap: round; }
+.k-fab__txt { position: relative; font: 600 10px/1 var(--mono); }
+@media (max-width: 1099px) { .k-fab { display: grid; } }

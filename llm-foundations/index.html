@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- Trang gốc khoá LLM Foundations: lộ trình (dựng từ course.js) + dòng thời gian bài báo.
+     Người dựng trang: điền mục "How to read" và "Papers" theo llm-foundations/content/outline.md; giữ nav y như khuôn. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>LLM Foundations — From one neuron to ChatGPT</title>
+  <meta name="description" content="Hiểu LLM từ con số 0: Neural Network, Backpropagation, Transformer, Pre-training, RLHF… qua 10 bài báo nền tảng.">
+  <link rel="stylesheet" href="../common/ui/kit.css">
+  <script src="../common/ui/kit.js"></script>
+  <script src="course.js"></script>
+  <script src="glossary.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+  <header class="k-nav">
+    <div class="k-nav__in">
+      <a class="k-brand" href="../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ LLM Foundations</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="index.html">Roadmap</a></li>
+        <li><button class="k-nav__link" type="button" data-k-nav-toggle>Chapters <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></li>
+        <li><a class="k-nav__link" href="index.html#papers">Papers</a></li>
+        <li><a class="k-nav__link" href="glossary.html">Glossary</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">
+        <svg class="k-ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>
+        <svg class="k-ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+      </button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="index.html">Roadmap</a></li>
+          <li><a class="k-nav__link" href="index.html#papers">Papers</a></li>
+          <li><a class="k-nav__link" href="glossary.html">Glossary</a></li>
+          <li><a class="k-nav__link" href="../index.html">All pages</a></li>
+        </ul>
+        <p class="k-nav__group">Chapters</p>
+        <ol class="k-nav__chapters" data-k-chapters></ol>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <main class="k-wrap" id="main">
+    <div class="k-article">
+      <header class="k-hero">
+        <p class="k-eyebrow">Course · 10 chapters</p>
+        <h1 lang="en">LLM Foundations</h1>
+        <p class="k-hero__vi">Hiểu mô hình ngôn ngữ lớn từ con số 0</p>
+        <p class="k-hero__lead">Từ một <span class="term" data-term="neuron">Neuron</span> đơn lẻ tới <span class="term" data-term="transformer">Transformer</span>, <span class="term" data-term="pre-training">Pre-training</span> và <span class="term" data-term="rlhf">RLHF</span> — đi từ dễ tới khó, mỗi khái niệm có hình kéo thử.</p>
+      </header>
+      <section id="roadmap" aria-label="Roadmap">
+        <div data-k-roadmap></div>
+      </section>
+      <section class="k-section" id="papers">
+        <div class="k-section__head"><h2>Papers</h2></div>
+        <p>TODO (người dựng trang): dòng thời gian 10 bài báo — dùng .k-papers / .k-paper, mỗi thẻ ghi chương liên quan.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">LLM Foundations · Papers</span>
+    <nav aria-label="Footer"><a href="glossary.html">Glossary</a><a href="../index.html">All pages</a><a href="../kit.html">UI Kit</a></nav>
+  </div></footer>
+</body>
+</html>

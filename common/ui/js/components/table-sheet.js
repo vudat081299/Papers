@@ -1,0 +1,68 @@
+/* components/table-sheet.js — bảng kiểu spreadsheet.
+   <table class="k-table" data-k-sort data-k-filter>…</table>: Kit bọc bảng trong .k-sheet (thanh công cụ + khung cuộn, tiêu đề dính).
+   data-k-sort: bấm tiêu đề cột để sắp xếp (số tự nhận ra; th[data-sort="text|num|none"] để ép). data-k-filter: ô lọc hàng
+   (giá trị thuộc tính = placeholder). Cột số: thêm class "num" vào th/td. Xuất: Kit.tableSheet.enhance(table). */
+Kit.define('table-sheet', function (Kit) {
+  'use strict';
+  function cellVal(td, mode) {
+    var raw = td ? (td.getAttribute('data-value') || td.textContent.trim()) : '';
+    if (mode === 'num') { var n = parseFloat(raw.replace(/[ ,_]/g, '').replace(/[^0-9eE.+\-]/g, '')); return isNaN(n) ? -Infinity : n; }
+    return raw.toLowerCase();
+  }
+  function enhance(table) {
+    if (table.dataset.kSheet) return;
+    table.dataset.kSheet = '1';
+    var sheet = table.closest('.k-sheet');
+    if (!sheet) {
+      sheet = Kit.h('div', { class: 'k-sheet' });
+      table.parentNode.insertBefore(sheet, table);
+      var scroll = Kit.h('div', { class: 'k-sheet__scroll' });
+      sheet.appendChild(scroll); scroll.appendChild(table);
+    }
+    var tbody = table.tBodies[0];
+    if (!tbody) return;
+    var rows = Array.prototype.slice.call(tbody.rows);
+    var count = Kit.h('span', { class: 'k-sheet__count', 'aria-live': 'polite' });
+    function setCount(n) { count.textContent = n === rows.length ? rows.length + ' rows' : n + ' / ' + rows.length + ' rows'; }
+    if (table.hasAttribute('data-k-filter')) {
+      var empty = Kit.h('tr', { class: 'k-sheet__empty', hidden: true }, Kit.h('td', { colspan: String((table.tHead && table.tHead.rows[0].cells.length) || 1) }, 'No matching rows'));
+      tbody.appendChild(empty);
+      var input = Kit.h('input', { class: 'k-input', type: 'search', placeholder: table.getAttribute('data-k-filter') || 'Filter rows…', 'aria-label': 'Filter rows' });
+      var norm = function (s) { return Kit.slug(s).replace(/-/g, ' '); };
+      input.addEventListener('input', function () {
+        var q = norm(input.value), n = 0;
+        rows.forEach(function (r) { var ok = !q || norm(r.textContent).indexOf(q) >= 0; r.hidden = !ok; if (ok) n++; });
+        empty.hidden = n > 0; setCount(n);
+      });
+      sheet.insertBefore(Kit.h('div', { class: 'k-sheet__tools' }, [input, count]), sheet.firstChild);
+      setCount(rows.length);
+    }
+    if (table.hasAttribute('data-k-sort') && table.tHead) {
+      var ths = Array.prototype.slice.call(table.tHead.rows[0].cells);
+      ths.forEach(function (th, col) {
+        if (th.getAttribute('data-sort') === 'none') return;
+        var mode = th.getAttribute('data-sort') || (th.classList.contains('num') || rows.every(function (r) { var c = r.cells[col]; return !c || !c.textContent.trim() || !isNaN(parseFloat(c.textContent.replace(/[ ,_%]/g, ''))); }) ? 'num' : 'text');
+        var btn = Kit.h('button', { class: 'k-sort', type: 'button' });
+        while (th.firstChild) btn.appendChild(th.firstChild);
+        th.appendChild(btn);
+        th.setAttribute('aria-sort', 'none');
+        btn.addEventListener('click', function () {
+          var dir = btn.getAttribute('data-dir') === 'asc' ? 'desc' : 'asc';
+          ths.forEach(function (o) { o.setAttribute('aria-sort', 'none'); var b = Kit.$('.k-sort', o); if (b) b.removeAttribute('data-dir'); });
+          btn.setAttribute('data-dir', dir);
+          th.setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending');
+          var sorted = rows.slice().sort(function (a, b) {
+            var x = cellVal(a.cells[col], mode), y = cellVal(b.cells[col], mode);
+            var c = mode === 'num' ? x - y : String(x).localeCompare(String(y), 'vi');
+            return dir === 'asc' ? c : -c;
+          });
+          sorted.forEach(function (r) { tbody.insertBefore(r, tbody.querySelector('.k-sheet__empty')); });
+        });
+      });
+    }
+  }
+  return {
+    enhance: enhance,
+    init: function () { Kit.$$('table[data-k-sort], table[data-k-filter]').forEach(enhance); }
+  };
+});

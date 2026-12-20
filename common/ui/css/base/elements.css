@@ -1,0 +1,30 @@
+/* CHỮ TRONG BÀI (.k-article): tiêu đề, đoạn, link, code, danh sách, trích dẫn, danh sách định nghĩa.
+   Bọc trong :where() để độ ưu tiên thấp: class của component (k-modal__title, k-paper__title…) luôn thắng mà không cần !important. */
+:where(.k-article) h1, :where(.k-article) h2, :where(.k-article) h3, :where(.k-article) h4 { color: var(--ink); font-family: var(--display); letter-spacing: -.015em; }
+:where(.k-article) h2 { margin: var(--s8) 0 var(--s3); font-size: var(--fs-h2); line-height: var(--lh-tight); font-weight: 700; }
+:where(.k-article) h3 { margin: var(--s6) 0 var(--s2); font-size: var(--fs-h3); line-height: 1.3; font-weight: 650; }
+:where(.k-article) h4 { margin: var(--s5) 0 var(--s2); font-size: var(--fs-body); line-height: 1.35; font-weight: 650; }
+:where(.k-article) p, :where(.k-article) li { color: var(--ink-2); }
+:where(.k-article) p { margin: 0 0 var(--s4); }
+:where(.k-article) strong, :where(.k-article) b { color: var(--ink); font-weight: 650; }
+:where(.k-article) ul, :where(.k-article) ol { margin: 0 0 var(--s4); padding-left: 1.3em; }
+:where(.k-article) li + li { margin-top: var(--s1); }
+:where(.k-article) li::marker { color: var(--ink-4); }
+:where(.k-article) a:not([class]) { color: var(--link); text-decoration: underline 1px var(--link-line); text-underline-offset: .2em; }
+:where(.k-article) a:not([class]):hover { text-decoration-color: currentColor; }
+:where(.k-article) code, .k-code { padding: .1em .35em; border-radius: var(--r-xs); background: var(--chip); color: var(--ink); font: 500 .88em/1.4 var(--mono); }
+:where(.k-article) pre { margin: 0 0 var(--s4); padding: var(--s3) var(--s4); overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font: 500 var(--fs-sm)/1.6 var(--mono); }
+:where(.k-article) pre code { padding: 0; background: none; font-size: inherit; }
+:where(.k-article) hr { margin: var(--s7) 0; border: 0; border-top: 1px solid var(--line); }
+/* Vạch một cạnh: góc vuông (học từ vudat081299 REPO-025) */
+:where(.k-article) blockquote { margin: 0 0 var(--s4); padding: var(--s1) 0 var(--s1) var(--s4); border-left: 3px solid var(--line); color: var(--ink-2); }
+.k-lead { font-size: var(--fs-lg); line-height: 1.6; color: var(--ink-2); }
+.k-muted { color: var(--ink-3); }
+.k-label { margin: 0; color: var(--ink-3); font: 500 var(--fs-xs)/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.k-defs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s2) var(--s4); margin: var(--s4) 0; }
+.k-defs dt { color: var(--ink); font-weight: 650; }
+.k-defs dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .k-defs { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .k-defs dd { margin-bottom: var(--s2); }
+}

@@ -1,0 +1,93 @@
+/* core/loader.js — bản đồ "markup → module", nạp đúng thứ trang cần, gọi init theo thứ tự, rồi chạy hàng đợi KIT_READY.
+   Xuất: Kit.define(name, factory), Kit.use(name) → Promise, Kit.ready(fn), Kit.modules (đã nạp).
+   Thêm module: viết js/components/<tên>.js gọi Kit.define('<tên>', …), rồi thêm một dòng vào MANIFEST dưới đây.
+   Trang tự viết JS dùng kit: (window.KIT_READY = window.KIT_READY || []).push(function (Kit) { … });
+   — chạy sau khi mọi module của trang đã init, đặt trước hay sau kit.js đều được. */
+(function (Kit) {
+  'use strict';
+  var VIZ = ['theme-colors', 'svg', 'scale', 'axis', 'plot-line', 'bar', 'heatmap', 'slider-bind', 'animate', 'numeric']
+    .map(function (f) { return 'js/viz/' + f + '.js'; });
+  /* name: tên module; files: file tính từ common/ui/; sel: selector CSS hoặc hàm(document) → bool; always: luôn nạp;
+     deps: module phải nạp trước. Thứ tự dòng = thứ tự init. */
+  var MANIFEST = [
+    { name: 'theme', files: ['js/components/theme.js'], always: true },
+    { name: 'glossary', files: ['glossary/core.js', 'glossary/common-terms.js'], sel: '.term, [data-term], [data-k-glossary-list]' },
+    { name: 'math', files: ['js/components/math.js'], sel: hasMath },
+    { name: 'modal', files: ['js/components/modal.js'], sel: 'dialog.k-modal, [data-k-open], [data-k-toc]' },
+    { name: 'nav', files: ['js/components/nav.js'], sel: '.k-nav' },
+    { name: 'scroll-progress', files: ['js/components/scroll-progress.js'], sel: '.k-progress, .k-fab, [data-k-toc]' },
+    { name: 'toc', files: ['js/components/toc.js'], sel: '[data-k-toc]', deps: ['modal'] },
+    { name: 'tooltip', files: ['js/components/tooltip.js'], sel: '.term, [data-term], [data-tip]', deps: ['glossary'] },
+    { name: 'expand', files: ['js/components/expand.js'], sel: 'details.k-details, details.k-reveal, [data-k-expand-all]' },
+    { name: 'tabs', files: ['js/components/tabs.js'], sel: '.k-tabs' },
+    { name: 'table-sheet', files: ['js/components/table-sheet.js'], sel: 'table[data-k-sort], table[data-k-filter], [data-k-glossary-list]' },
+    { name: 'glossary-list', files: ['js/components/glossary-list.js'], sel: '[data-k-glossary-list]', deps: ['glossary', 'table-sheet', 'tooltip'] },
+    { name: 'stepper', files: ['js/components/stepper.js'], sel: '.k-stepper' },
+    { name: 'quiz', files: ['js/components/quiz.js'], sel: '.k-quiz' },
+    { name: 'badge', files: ['js/components/badge.js'], sel: '.k-stars, [data-k-readtime]' },
+    { name: 'card-grid', files: ['js/components/card-grid.js'], sel: '[data-k-roadmap], [data-k-collection]', deps: ['badge'] },
+    { name: 'pager', files: ['js/components/pager.js'], sel: '[data-k-pager]' },
+    { name: 'viz', files: VIZ, sel: '.k-viz, [data-k-viz]' }
+  ];
+  var byName = {};
+  MANIFEST.forEach(function (m) { byName[m.name] = m; });
+
+  function hasMath(doc) {
+    if (doc.querySelector('.k-formula, .k-math, [data-k-math]')) return true;
+    var main = doc.querySelector('main') || doc.body;
+    return /\$[^$\s][^$]*\$|\\\(|\\\[/.test(main.textContent);
+  }
+
+  var defined = {};       // name → object trả về từ factory
+  var started = {};       // name → Promise (đã nạp + init)
+  var booted = false;
+  Kit.modules = defined;
+
+  /** Module gọi khi file của nó chạy: Kit.define('tabs', function (Kit) { return { init: fn, …api } }). */
+  Kit.define = function (name, factory) {
+    var api = factory(Kit) || {};
+    defined[name] = api;
+    if (name && !Kit[camel(name)]) Kit[camel(name)] = api;   // Kit.tabs, Kit.tableSheet, …
+  };
+  function camel(s) { return s.replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); }); }
+
+  /** Nạp (một lần) một module cùng deps, rồi init nó. */
+  Kit.use = function (name) {
+    if (started[name]) return started[name];
+    var m = byName[name];
+    if (!m) return Promise.reject(new Error('Kit: unknown module ' + name));
+    started[name] = Promise.all((m.deps || []).map(Kit.use))
+      .then(function () { return Promise.all(m.files.map(function (f) { return Kit.loadScript(Kit.url(f)); })); })
+      .then(function () {
+        var api = defined[name];
+        return api && typeof api.init === 'function' ? api.init(document) : null;
+      })
+      .catch(function (e) { console.error(e); });
+    return started[name];
+  };
+
+  var queue = [];
+  Kit.ready = function (fn) { if (booted) safe(fn); else queue.push(fn); };
+  function safe(fn) { try { fn(Kit); } catch (e) { console.error(e); } }
+
+  function boot() {
+    var extra = (window.KIT_NEEDS || []);                  // trang ép nạp thêm: window.KIT_NEEDS = ['viz']
+    var need = MANIFEST.filter(function (m) {
+      if (m.always || extra.indexOf(m.name) >= 0) return true;
+      return typeof m.sel === 'function' ? m.sel(document) : !!document.querySelector(m.sel);
+    });
+    // Nạp tuần tự theo thứ tự MANIFEST để init đúng thứ tự (theme trước, viz sau cùng).
+    need.reduce(function (p, m) { return p.then(function () { return Kit.use(m.name); }); }, Promise.resolve())
+      .then(function () {
+        booted = true;
+        var q = window.KIT_READY || [];
+        queue.concat(q).forEach(safe);
+        queue = [];
+        window.KIT_READY = { push: function (fn) { safe(fn); } };
+        document.documentElement.classList.add('k-ready');
+        Kit.emit('ready', { modules: Object.keys(defined) });
+      });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})(window.Kit);

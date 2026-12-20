@@ -1,0 +1,8 @@
+/* SO SÁNH HAI / BA CỘT (Trước – Sau, A vs B) */
+.k-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--s3); margin: var(--s5) 0; }
+.k-compare > * { min-width: 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.k-compare h4 { margin: 0 0 var(--s1) !important; font-size: var(--fs-md) !important; }
+.k-compare p, .k-compare li { font-size: var(--fs-md); }
+.k-compare > * > :last-child { margin-bottom: 0; }
+.k-compare__good { border-color: color-mix(in srgb, var(--tip) 40%, var(--line)) !important; }
+.k-compare__bad { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)) !important; }

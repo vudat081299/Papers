@@ -1,0 +1,13 @@
+/* THẺ BÀI BÁO — năm, tên (link), tác giả, đóng góp một câu, chip khái niệm */
+.k-papers { display: grid; gap: var(--s3); margin: var(--s5) 0; }
+.k-paper { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s4); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.k-paper__year { padding-top: 2px; color: var(--ink); font: 700 20px/1 var(--mono); letter-spacing: -.02em; }
+.k-paper__year small { display: block; margin-top: 6px; color: var(--ink-3); font: 500 var(--fs-2xs)/1.2 var(--mono); letter-spacing: 0; }
+.k-paper__title { margin: 0 !important; font: 650 var(--fs-md)/1.4 var(--sans) !important; letter-spacing: 0 !important; }
+.k-paper__title a { color: var(--ink); text-decoration: underline var(--link-line); text-underline-offset: .2em; }
+.k-paper__title a:hover { text-decoration-color: currentColor; }
+.k-paper__title a[target=_blank]::after { content: " ↗"; color: var(--ink-3); font-size: .9em; }
+.k-paper__authors { margin: 2px 0 0 !important; color: var(--ink-3) !important; font-size: 13px; }
+.k-paper__gist { margin: var(--s2) 0 0 !important; color: var(--ink-2); font-size: var(--fs-md); line-height: 1.6; }
+.k-paper__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: var(--s2); }
+@media (max-width: 480px) { .k-paper { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } }

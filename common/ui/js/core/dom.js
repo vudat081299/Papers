@@ -1,0 +1,49 @@
+/* core/dom.js — tiện ích DOM dùng chung. Xuất: Kit.$, Kit.$$, Kit.h, Kit.slug, Kit.uid, Kit.clamp, Kit.icon. */
+(function (Kit) {
+  'use strict';
+  Kit.$ = function (sel, root) { return (root || document).querySelector(sel); };
+  Kit.$$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  /** Kit.h('button', {class: 'k-btn', type: 'button', onclick: fn}, 'Text' | Node | [..]) → Element.
+      Thuộc tính bắt đầu bằng "on" là sự kiện; "html" gán innerHTML (chỉ dùng cho chuỗi tin cậy). */
+  Kit.h = function (tag, attrs, children) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k.slice(0, 2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+      else if (k === 'html') el.innerHTML = v;
+      else if (k === 'text') el.textContent = v;
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    append(el, children);
+    return el;
+  };
+  function append(el, c) {
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) c.forEach(function (x) { append(el, x); });
+    else el.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c)));
+  }
+  /** Chữ → id an toàn (bỏ dấu tiếng Việt, đ → d). */
+  Kit.slug = function (s) {
+    return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'section';
+  };
+  var n = 0;
+  Kit.uid = function (p) { return (p || 'k') + '-' + (++n).toString(36); };
+  Kit.clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  /** Icon SVG nét (stroke = currentColor). Tên: moon, sun, menu, chev, close, play, pause, reset, list. */
+  var P = {
+    moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/>',
+    sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    chev: '<path d="m6 9 6 6 6-6"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    play: '<path d="M7 5v14l11-7z"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    reset: '<path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/>',
+    list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'
+  };
+  Kit.icon = function (name, cls) {
+    return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || '') + '</svg>';
+  };
+})(window.Kit);

@@ -1,0 +1,11 @@
+/* CÔNG THỨC — KaTeX vẽ $…$ (trong câu) và $$…$$ (khối). .k-formula: khung + chú giải từng ký hiệu + câu đọc thành lời. */
+.k-formula { margin: var(--s5) 0; padding: var(--s4) var(--s4) var(--s3); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.k-formula__label { margin: 0 0 var(--s2); }
+.k-formula__tex { overflow-x: auto; overflow-y: hidden; padding: var(--s1) 0; color: var(--ink); }
+.k-formula__tex .katex-display { margin: var(--s2) 0; }
+.k-formula__legend { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s1) var(--s4); margin: var(--s3) 0 0; padding-top: var(--s3); border-top: 1px dashed var(--line); font-size: var(--fs-sm); }
+.k-formula__legend dt { color: var(--ink); text-align: right; }
+.k-formula__legend dd { margin: 0; color: var(--ink-2); }
+.k-formula__say { margin: var(--s3) 0 0 !important; color: var(--ink-2); font-size: var(--fs-md); }
+.katex { font-size: 1.06em; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 2px; }

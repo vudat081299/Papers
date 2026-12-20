@@ -1,0 +1,173 @@
+<!doctype html>
+<!--
+  KHUÔN CHƯƠNG — chép thành llm-foundations/chapters/NN-slug.html rồi điền.
+  Đường dẫn ở đây đúng cho file nằm trong llm-foundations/chapters/ (lên hai cấp là gốc repo).
+  Luật: chữ điều hướng tiếng Anh (title, nav, nút, nhãn); thân tiếng Việt; tên khái niệm giữ tiếng Anh, bọc .term để có tooltip.
+  Thứ tự lớp đọc: Hero → TL;DR (đủ hiểu ý chính) → các mục dễ → khó; chi tiết sâu nằm trong details.k-details / popup.
+  Xoá mọi chú thích <!– TODO … –> khi điền xong. Mẫu đầy đủ từng component: kit.html ở gốc repo.
+-->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Neural Network — LLM Foundations</title>
+  <meta name="description" content="TODO: một câu tiếng Việt nói chương dạy gì.">
+  <link rel="stylesheet" href="../../common/ui/kit.css">
+  <script src="../../common/ui/kit.js"></script>
+  <script src="../course.js"></script>
+  <script src="../glossary.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+
+  <header class="k-nav">
+    <div class="k-nav__in">
+      <a class="k-brand" href="../../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ LLM Foundations</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="../index.html">Roadmap</a></li>
+        <li><button class="k-nav__link" type="button" data-k-nav-toggle>Chapters <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></li>
+        <li><a class="k-nav__link" href="../index.html#papers">Papers</a></li>
+        <li><a class="k-nav__link" href="../glossary.html">Glossary</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">
+        <svg class="k-ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>
+        <svg class="k-ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
+      </button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="../index.html">Roadmap</a></li>
+          <li><a class="k-nav__link" href="../index.html#papers">Papers</a></li>
+          <li><a class="k-nav__link" href="../glossary.html">Glossary</a></li>
+          <li><a class="k-nav__link" href="../../index.html">All pages</a></li>
+        </ul>
+        <p class="k-nav__group">Chapters</p>
+        <ol class="k-nav__chapters" data-k-chapters></ol>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+
+        <!-- LỚP 0 — HERO: tên khái niệm (EN), tên tiếng Việt, một câu dẫn ai cũng hiểu -->
+        <header class="k-hero">
+          <p class="k-eyebrow"><span>Chapter 01</span><span class="k-meta__sep" aria-hidden="true"></span><span>How networks learn</span></p>
+          <h1 lang="en">Neural Network</h1>
+          <p class="k-hero__vi">Mạng nơ-ron — TODO phụ đề</p>
+          <p class="k-hero__lead">TODO: 1–2 câu dẫn. Chạm vào chữ gạch chấm như <span class="term" data-term="neuron">Neuron</span> để xem nghĩa.</p>
+          <div class="k-meta">
+            <span class="k-stars" data-stars="5"></span>
+            <span data-k-readtime></span>
+            <span>Paper: TODO</span>
+          </div>
+        </header>
+
+        <!-- LỚP 1 — TL;DR: đọc xong khối này là đủ ý chính -->
+        <aside class="k-tldr" aria-label="TL;DR">
+          <span class="k-tldr__label">TL;DR</span>
+          <p class="k-tldr__big">TODO: một câu nói bản chất.</p>
+          <ul>
+            <li>TODO ý 1</li>
+            <li>TODO ý 2</li>
+            <li>TODO ý 3</li>
+          </ul>
+        </aside>
+
+        <!-- LỚP 2 — CÁC MỤC, DỄ → KHÓ. Mỗi mục: một section.k-section, một h2. Nhãn độ sâu: Basics / Deeper / Expert. -->
+        <section class="k-section" id="intuition">
+          <div class="k-section__head"><span class="k-level k-level--1">Basics</span><h2>TODO: trực giác</h2></div>
+          <p>TODO đoạn văn.</p>
+          <div class="k-callout k-callout--analogy"><p class="k-callout__title">Ví von</p><p>TODO.</p></div>
+
+          <figure class="k-viz" id="viz-main">
+            <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interactive</span>TODO tên hình</h3>
+              <button class="k-btn k-btn--sm" type="button" data-act="reset">Reset</button></header>
+            <div class="k-viz__stage" data-stage></div>
+            <div class="k-controls">
+              <label class="k-control"><span class="k-control__label">Weight <output>0.5</output></span><input class="k-range" type="range" min="-2" max="2" step="0.1" value="0.5" data-w></label>
+            </div>
+            <dl class="k-readouts"><div><dt>Output</dt><dd data-out>—</dd></div></dl>
+            <figcaption class="k-viz__caption">TODO: đọc hình thế nào, kéo thử gì.</figcaption>
+          </figure>
+
+          <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý</p><p>TODO hiểu lầm hay gặp.</p></div>
+        </section>
+
+        <section class="k-section" id="how-it-works">
+          <div class="k-section__head"><span class="k-level k-level--2">Deeper</span><h2>TODO: cơ chế</h2></div>
+          <div class="k-formula">
+            <p class="k-label k-formula__label">Formula</p>
+            <div class="k-formula__tex">$$y = \sigma\Big(\sum_i w_i x_i + b\Big)$$</div>
+            <dl class="k-formula__legend"><dt>$x_i$</dt><dd>TODO đầu vào</dd><dt>$w_i$</dt><dd>TODO trọng số</dd></dl>
+            <p class="k-formula__say">Đọc thành lời: TODO.</p>
+          </div>
+          <details class="k-details k-details--deep"><summary>TODO: chi tiết sâu</summary><div class="k-details__body"><p>TODO.</p></div></details>
+        </section>
+
+        <section class="k-section" id="papers">
+          <div class="k-section__head"><h2>Paper</h2></div>
+          <div class="k-papers">
+            <article class="k-paper">
+              <div class="k-paper__year">1986</div>
+              <div>
+                <h3 class="k-paper__title"><a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener" lang="en">Learning representations by back-propagating errors</a></h3>
+                <p class="k-paper__authors" lang="en">Rumelhart, Hinton, Williams · Nature</p>
+                <p class="k-paper__gist">TODO: đóng góp trong một câu.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="k-section" id="self-check">
+          <div class="k-section__head"><h2>Self-check</h2></div>
+          <div class="k-quiz">
+            <p class="k-quiz__q">TODO câu hỏi?</p>
+            <ul class="k-quiz__opts">
+              <li><button class="k-quiz__opt">TODO A</button></li>
+              <li><button class="k-quiz__opt" data-correct>TODO B (đúng)</button></li>
+            </ul>
+            <div class="k-quiz__explain"><p>TODO giải thích.</p></div>
+          </div>
+        </section>
+
+        <nav class="k-pager" data-k-pager></nav>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">LLM Foundations · Papers</span>
+    <nav aria-label="Footer"><a href="../index.html">Roadmap</a><a href="../glossary.html">Glossary</a><a href="../../index.html">All pages</a></nav>
+  </div></footer>
+
+  <!-- JS riêng của chương: chỉ vẽ viz. Dùng hàng đợi KIT_READY để chạy sau khi kit sẵn sàng. -->
+  <script>
+    (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+      var V = Kit.viz, fig = document.getElementById('viz-main');
+      var stage = fig.querySelector('[data-stage]');
+      function draw(w) {
+        V.clear(stage);
+        var svg = V.svg(stage, { w: 560, h: 220, label: 'TODO mô tả hình cho trình đọc màn hình' });
+        var f = V.frame(svg), x = V.linear([-3, 3], [f.x0, f.x1]), y = V.linear([-1, 1], [f.y0, f.y1]);
+        V.axes(svg, { x: x, y: y, frame: f, xLabel: 'x', yLabel: 'y' });
+        V.line(svg, V.fn(function (t) { return Math.tanh(w * t); }, [-3, 3]), { x: x, y: y });
+        fig.querySelector('[data-out]').textContent = V.fmt(Math.tanh(w), 3);
+      }
+      var w = V.bind(fig.querySelector('[data-w]'), draw, { fmt: function (v) { return v.toFixed(1); } });
+      fig.querySelector('[data-act=reset]').addEventListener('click', function () { w.set(0.5); });
+      V.onTheme(function () { draw(w.get()); });
+    });
+  </script>
+</body>
+</html>

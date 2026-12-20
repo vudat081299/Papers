@@ -1,0 +1,27 @@
+/* TL;DR + CALLOUT (Lưu ý, Mẹo, Cảnh báo, Ví von, Chuyên sâu) — viền đủ bốn cạnh nên bo góc được */
+.k-tldr {
+  margin: var(--s5) 0; padding: var(--s4) var(--s5);
+  border: 1px solid color-mix(in srgb, var(--accent-strong) 45%, var(--line)); border-radius: var(--r-lg);
+  background: var(--accent-soft);
+}
+.k-tldr__label { display: inline-flex; align-items: center; height: var(--h-xs); margin-bottom: var(--s2); padding: 0 var(--s2); border-radius: var(--r-xs); background: var(--accent); color: var(--on-accent); font: 600 var(--fs-2xs)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.k-tldr__big { margin: 0 0 var(--s2) !important; color: var(--ink) !important; font: 650 var(--fs-lg)/1.45 var(--display); }
+.k-tldr p, .k-tldr li { color: var(--ink); }
+.k-tldr ul { padding-left: 1.2em; }
+.k-tldr > :last-child { margin-bottom: 0; }
+.k-callout {
+  --k-c: var(--note); --k-c-soft: var(--note-soft); --k-icon: "i";
+  margin: var(--s5) 0; padding: var(--s3) var(--s4);
+  border: 1px solid color-mix(in srgb, var(--k-c) 30%, var(--line)); border-radius: var(--r);
+  background: var(--k-c-soft);
+}
+.k-callout__title { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s1) !important; color: var(--k-c) !important; font: 650 var(--fs-sm)/1.4 var(--sans); }
+.k-callout__title::before { content: var(--k-icon); display: inline-grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--k-c); color: var(--surface); font: 700 12px/1 var(--mono); }
+.k-callout p, .k-callout li { color: var(--ink-2); font-size: var(--fs-md); line-height: 1.65; }
+.k-callout > :last-child { margin-bottom: 0; }
+.k-callout--note { --k-c: var(--note); --k-c-soft: var(--note-soft); --k-icon: "i"; }
+.k-callout--tip { --k-c: var(--tip); --k-c-soft: var(--tip-soft); --k-icon: "✓"; }
+.k-callout--warn { --k-c: var(--warn); --k-c-soft: var(--warn-soft); --k-icon: "!"; }
+.k-callout--danger { --k-c: var(--danger); --k-c-soft: var(--danger-soft); --k-icon: "×"; }
+.k-callout--analogy { --k-c: var(--analogy); --k-c-soft: var(--analogy-soft); --k-icon: "≈"; }
+.k-callout--deep { --k-c: var(--ink-2); --k-c-soft: var(--surface-2); --k-icon: "∑"; }

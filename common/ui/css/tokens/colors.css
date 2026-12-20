@@ -1,0 +1,89 @@
+/* TOKEN MÀU — theme sáng ở :root; tối khi html.dark, hoặc khi hệ điều hành tối mà người dùng chưa chọn (html không có .light).
+   Bộ màu tối khai hai lần (media + html.dark) vì CSS không gộp được hai điều kiện ấy; sửa một chỗ thì sửa cả chỗ kia.
+   Component chỉ dùng biến ở đây, không ghi mã màu thô. Một màu nhấn: --accent (xanh lá), không làm chữ trên nền sáng. */
+:root {
+  color-scheme: light;
+  --bg: #f5f6f3;
+  --surface: #ffffff;
+  --surface-2: #eceee9;
+  --ink: #0b0f0c;
+  --ink-2: #3f4741;
+  --ink-3: #5b645e;            /* chữ phụ, ≥ 5:1 */
+  --ink-4: #7a837d;            /* vạch, biểu tượng mờ — không làm chữ */
+  --line: #d6dad4;
+  --line-2: #e6e9e4;
+  --accent: #22c55e;
+  --on-accent: #052e16;
+  --accent-strong: #15803d;    /* vạch trạng thái cần ≥ 3:1 trên nền sáng */
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --ring: var(--ink);
+  --link: var(--ink);
+  --link-line: color-mix(in srgb, var(--ink) 35%, transparent);
+  --chip: rgba(11, 15, 12, .05);
+  --scrim: rgba(11, 15, 12, .40);
+  --sb-thumb: color-mix(in srgb, var(--ink) 24%, transparent);
+  --sb-thumb-on: color-mix(in srgb, var(--ink) 45%, transparent);
+  --shadow-1: 0 1px 2px rgba(11, 15, 12, .05), 0 1px 1px rgba(11, 15, 12, .03);
+  --shadow-pop: 0 20px 48px -16px rgba(11, 15, 12, .30), 0 6px 14px -6px rgba(11, 15, 12, .12);
+  --shadow: 0 24px 60px -18px rgba(11, 15, 12, .35), 0 2px 6px rgba(11, 15, 12, .06);
+  /* Ngữ nghĩa của callout: màu nhãn (≥ 4,5:1) và nền nhạt pha từ nó */
+  --note: #1d4ed8;
+  --tip: #15803d;
+  --warn: #a16207;
+  --danger: #b42318;
+  --analogy: #7c3aed;
+  --star: #b7791f;
+  /* Dữ liệu (biểu đồ). Kit.viz đọc các biến này nên biểu đồ đổi màu theo theme. */
+  --c1: #2563eb;   /* chuỗi chính, giá trị dương */
+  --c2: #c2410c;   /* chuỗi so sánh, giá trị âm */
+  --c3: #0a7a3c;
+  --c4: #7c3aed;
+  --c5: #be185d;
+  --c6: #0f766e;
+  --c-axis: var(--ink-4);
+  --c-grid: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+    --bg: #090b0a; --surface: #101412; --surface-2: #171c19;
+    --ink: #eef2ed; --ink-2: #b4bdb6; --ink-3: #8d9891; --ink-4: #5f6a63;
+    --line: #262d29; --line-2: #1a201c;
+    --accent: #4ade80; --on-accent: #052e16; --accent-strong: #4ade80;
+    --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+    --ring: var(--accent); --link-line: color-mix(in srgb, var(--ink) 40%, transparent);
+    --chip: rgba(255, 255, 255, .06); --scrim: rgba(0, 0, 0, .62);
+    --sb-thumb: color-mix(in srgb, var(--ink) 22%, transparent); --sb-thumb-on: color-mix(in srgb, var(--ink) 42%, transparent);
+    --shadow-1: 0 0 0 1px rgba(255, 255, 255, .02);
+    --shadow-pop: 0 24px 60px -16px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .05);
+    --shadow: 0 30px 80px -20px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .03);
+    --note: #8ab4ff; --tip: #5be08f; --warn: #f5c451; --danger: #ff8a7a; --analogy: #c4a5ff; --star: #f5c451;
+    --c1: #7aa7ff; --c2: #fb923c; --c3: #5be08f; --c4: #b794ff; --c5: #f472b6; --c6: #2dd4bf;
+    --c-grid: color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+}
+html.dark {
+  color-scheme: dark;
+  --bg: #090b0a; --surface: #101412; --surface-2: #171c19;
+  --ink: #eef2ed; --ink-2: #b4bdb6; --ink-3: #8d9891; --ink-4: #5f6a63;
+  --line: #262d29; --line-2: #1a201c;
+  --accent: #4ade80; --on-accent: #052e16; --accent-strong: #4ade80;
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --ring: var(--accent); --link-line: color-mix(in srgb, var(--ink) 40%, transparent);
+  --chip: rgba(255, 255, 255, .06); --scrim: rgba(0, 0, 0, .62);
+  --sb-thumb: color-mix(in srgb, var(--ink) 22%, transparent); --sb-thumb-on: color-mix(in srgb, var(--ink) 42%, transparent);
+  --shadow-1: 0 0 0 1px rgba(255, 255, 255, .02);
+  --shadow-pop: 0 24px 60px -16px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .05);
+  --shadow: 0 30px 80px -20px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .03);
+  --note: #8ab4ff; --tip: #5be08f; --warn: #f5c451; --danger: #ff8a7a; --analogy: #c4a5ff; --star: #f5c451;
+  --c1: #7aa7ff; --c2: #fb923c; --c3: #5be08f; --c4: #b794ff; --c5: #f472b6; --c6: #2dd4bf;
+  --c-grid: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+/* Màu pha (tính từ màu gốc, nên không cần khai lại ở theme tối) */
+:root {
+  --note-soft: color-mix(in srgb, var(--note) 8%, var(--surface));
+  --tip-soft: color-mix(in srgb, var(--tip) 8%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 10%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  --analogy-soft: color-mix(in srgb, var(--analogy) 8%, var(--surface));
+}

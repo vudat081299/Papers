@@ -1,0 +1,21 @@
+/* LUỒNG BƯỚC (pipeline) — ngang trên máy tính, dọc trên điện thoại; .is-on tô bước đang nói tới */
+.k-flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--s2); margin: var(--s5) 0; padding: 0 !important; list-style: none; counter-reset: k-flow; }
+.k-flow > li {
+  position: relative; flex: 1 1 150px; min-width: 0; margin: 0 !important; padding: var(--s3);
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
+  color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.45; counter-increment: k-flow;
+}
+.k-flow > li::before { content: counter(k-flow, decimal-leading-zero); display: block; margin-bottom: 2px; color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); }
+.k-flow > li b { display: block; color: var(--ink); font-size: var(--fs-md); }
+.k-flow > li.is-on { border-color: var(--accent-strong); background: var(--accent-soft); }
+.k-flow--arrows { gap: var(--s5); }
+.k-flow--arrows > li:not(:last-child)::after {
+  content: "→"; position: absolute; top: 50%; right: calc(-1 * var(--s5) / 2 - 10px); z-index: 1;
+  display: grid; place-items: center; width: 20px; height: 20px; transform: translateY(-50%);
+  color: var(--ink-3); font: 600 14px/1 var(--mono);
+}
+@media (max-width: 640px) {
+  .k-flow { flex-direction: column; }
+  .k-flow > li { flex-basis: auto; }
+  .k-flow--arrows > li:not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: calc(-1 * var(--s5) / 2 - 10px); left: 50%; transform: translateX(-50%); }
+}

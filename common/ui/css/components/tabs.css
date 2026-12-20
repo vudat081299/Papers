@@ -1,0 +1,12 @@
+/* TABS — nhóm nút dạng viên (segmented); Kit gắn role/aria theo thứ tự tab ↔ panel */
+.k-tabs { margin: var(--s5) 0; }
+.k-tabs__list { display: inline-flex; max-width: 100%; gap: 2px; padding: 3px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2); scrollbar-width: none; }
+.k-tabs__tab {
+  flex: none; min-height: var(--h-sm); padding: 0 var(--s3); border: 0; border-radius: 6px; background: transparent;
+  color: var(--ink-3); font: 600 13px/1 var(--sans); white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.k-tabs__tab[aria-selected=true] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1), 0 0 0 1px var(--line); }
+@media (hover: hover) { .k-tabs__tab:hover { color: var(--ink); } }
+.k-tabs__panel { padding-top: var(--s4); }
+.k-tabs__panel > :last-child { margin-bottom: 0; }

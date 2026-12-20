@@ -1,0 +1,46 @@
+/* POPUP — <dialog class="k-modal">: mặc định tấm đáy trồi lên (≤ 90% cao, cuộn bên trong); .k-modal--center là hộp giữa.
+   Đóng: nút [data-k-close], Esc, bấm lớp mờ. Học từ md-annotate / probability-statistics. */
+.k-modal {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; overscroll-behavior: contain;
+  background: var(--scrim); color: var(--ink);
+}
+.k-modal::backdrop { background: transparent; }
+.k-modal[open] { display: flex; }
+.k-modal__panel {
+  display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  width: min(var(--sheet-w), 100vw); max-height: 90dvh; margin: auto auto 0;
+  border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--surface); box-shadow: var(--shadow);
+}
+.k-modal__panel::before { content: ""; flex: none; align-self: center; width: 36px; height: 4px; margin-top: var(--s2); border-radius: var(--r-pill); background: var(--line); }
+.k-modal__head { flex: none; display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3) var(--s3) var(--s5); border-bottom: 1px solid var(--line); }
+.k-modal__title { flex: 1; margin: 0; color: var(--ink); font: 650 var(--fs-lg)/1.3 var(--display); letter-spacing: -.01em; }
+.k-modal__body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: var(--s4) var(--s5) calc(var(--s5) + var(--sa-b)); }
+.k-modal__body > :first-child { margin-top: 0; }
+.k-modal__body > :last-child { margin-bottom: 0; }
+.k-modal__body p, .k-modal__body li { color: var(--ink-2); }
+.k-modal__body p { margin: 0 0 var(--s3); }
+.k-modal__body h3 { margin: var(--s5) 0 var(--s2); color: var(--ink); font: 650 var(--fs-body)/1.35 var(--display); }
+.k-modal--center .k-modal__panel { width: min(620px, calc(100vw - 2 * var(--s4))); max-height: min(84dvh, 760px); margin: auto; border-bottom: 1px solid var(--line); border-radius: var(--r-lg); }
+.k-modal--center .k-modal__panel::before { display: none; }
+.k-modal--center .k-modal__head { padding-top: var(--s3); }
+@media (prefers-reduced-motion: no-preference) {
+  .k-modal[open] { animation: k-fade var(--dur-sheet) ease-out; }
+  .k-modal[open] .k-modal__panel { animation: k-sheet-in var(--dur-sheet) var(--ease-sheet); }
+  .k-modal--center[open] .k-modal__panel { animation: k-pop-in var(--dur-sheet) var(--ease-sheet); }
+  .k-modal.is-closing { animation: k-fade-out var(--dur-close) ease-in forwards; }
+  .k-modal.is-closing .k-modal__panel { animation: k-sheet-out var(--dur-close) ease-in forwards; }
+  .k-modal--center.is-closing .k-modal__panel { animation: k-pop-out var(--dur-close) ease-in forwards; }
+}
+@keyframes k-fade { from { background-color: transparent; } }
+@keyframes k-fade-out { to { background-color: transparent; } }
+@keyframes k-sheet-in { from { transform: translateY(100%); } }
+@keyframes k-sheet-out { to { transform: translateY(100%); } }
+@keyframes k-pop-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+@keyframes k-pop-out { to { opacity: 0; transform: translateY(8px) scale(.98); } }
+@media (max-width: 720px) {
+  .k-modal__panel { width: 100vw; border-inline: 0; }
+  .k-modal__head { padding-left: var(--s4); }
+  .k-modal__body { padding-inline: var(--s4); }
+}

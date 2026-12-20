@@ -1,0 +1,20 @@
+/* HUY HIỆU — sao ưu tiên (.k-stars, Kit vẽ theo data-stars), nhãn độ sâu (.k-level), chip, phím */
+.k-stars { display: inline-flex; gap: 1px; font-size: 15px; line-height: 1; white-space: nowrap; }
+.k-stars__on { color: var(--star); }
+.k-stars__off { color: var(--line); }
+.k-level {
+  display: inline-flex; align-items: center; gap: 6px; height: var(--h-xs); padding: 0 var(--s2);
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface);
+  color: var(--ink-3); font: 500 var(--fs-2xs)/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap;
+}
+.k-level::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-strong); }
+.k-level--2::before { background: var(--warn); }
+.k-level--3::before { background: var(--danger); }
+.k-chip {
+  display: inline-flex; align-items: center; gap: var(--s1); height: var(--h-xs); padding: 0 var(--s2);
+  border-radius: var(--r-pill); background: var(--chip); color: var(--ink-2);
+  font: 500 12px/1 var(--sans); text-decoration: none; white-space: nowrap;
+}
+.k-chip--accent { background: var(--accent); color: var(--on-accent); }
+.k-chip--outline { border: 1px solid var(--line); background: transparent; }
+.k-kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: var(--r-xs); background: var(--surface); font: 500 var(--fs-xs)/1.4 var(--mono); text-align: center; }

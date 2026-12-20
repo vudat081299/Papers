@@ -1,0 +1,8 @@
+/* NÚT ĐỔI THEME — một nút .k-icbtn chứa hai icon: trăng (đang sáng) và mặt trời (đang tối) */
+.k-theme .k-ic-sun { display: none; }
+html.dark .k-theme .k-ic-sun { display: block; }
+html.dark .k-theme .k-ic-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  html:not(.light) .k-theme .k-ic-sun { display: block; }
+  html:not(.light) .k-theme .k-ic-moon { display: none; }
+}

@@ -1,0 +1,5 @@
+/* CHÂN TRANG */
+.k-footer { border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
+.k-footer__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s5); max-width: var(--wide); margin-inline: auto; padding: var(--s5) var(--pad) calc(var(--s6) + var(--sa-b)); }
+.k-footer a { color: var(--ink-2); }
+.k-footer nav { display: flex; flex-wrap: wrap; gap: var(--s4); }

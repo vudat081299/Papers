@@ -1,0 +1,37 @@
+/* LLM Foundations / Papers — UI kit, file vào (entry). Chỉ có @import; luật nằm ở css/**.
+   Thứ tự là cascade: token → nền → component → tiện ích. Thêm component: tạo css/components/<tên>.css rồi thêm một dòng ở đây.
+   Trang chỉ link file này: <link rel="stylesheet" href="<đường-tương-đối>/common/ui/kit.css">. Tài liệu: common/ui/README.md. */
+@import url("css/tokens/colors.css");
+@import url("css/tokens/typography.css");
+@import url("css/tokens/spacing.css");
+@import url("css/tokens/motion.css");
+
+@import url("css/base/reset.css");
+@import url("css/base/elements.css");
+@import url("css/base/layout.css");
+
+@import url("css/components/nav.css");
+@import url("css/components/theme-toggle.css");
+@import url("css/components/scroll-progress.css");
+@import url("css/components/toc.css");
+@import url("css/components/hero.css");
+@import url("css/components/callout.css");
+@import url("css/components/compare.css");
+@import url("css/components/flow.css");
+@import url("css/components/term-tooltip.css");
+@import url("css/components/expand.css");
+@import url("css/components/modal.css");
+@import url("css/components/tabs.css");
+@import url("css/components/table-sheet.css");
+@import url("css/components/formula.css");
+@import url("css/components/figure-viz.css");
+@import url("css/components/controls.css");
+@import url("css/components/stepper.css");
+@import url("css/components/paper-card.css");
+@import url("css/components/badge.css");
+@import url("css/components/quiz.css");
+@import url("css/components/pager.css");
+@import url("css/components/footer.css");
+@import url("css/components/card-grid.css");
+
+@import url("css/utilities/utilities.css");

@@ -1,0 +1,43 @@
+/* components/quiz.js — tự kiểm nhiều lựa chọn.
+   <div class="k-quiz"><p class="k-quiz__q">Câu hỏi?</p><ul class="k-quiz__opts">
+     <li><button class="k-quiz__opt">Sai</button></li><li><button class="k-quiz__opt" data-correct>Đúng</button></li></ul>
+   <div class="k-quiz__explain">Giải thích (ẩn tới khi trả lời)</div></div>
+   Bấm một đáp án: khoá các nút, tô đúng / sai, hiện giải thích, nút Try again. */
+Kit.define('quiz', function (Kit) {
+  'use strict';
+  function setup(q) {
+    var opts = Kit.$$('.k-quiz__opt', q), ex = Kit.$('.k-quiz__explain', q);
+    if (!opts.length) return;
+    if (ex) { ex.hidden = true; ex.setAttribute('aria-live', 'polite'); }
+    var verdict = Kit.h('p', { class: 'k-quiz__verdict' });
+    if (ex) ex.insertBefore(verdict, ex.firstChild);
+    var again = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', hidden: true }, 'Try again');
+    q.appendChild(Kit.h('div', { class: 'k-quiz__foot' }, again));
+    opts.forEach(function (b, i) {
+      b.type = 'button';
+      b.setAttribute('data-key', String.fromCharCode(65 + i));
+      b.addEventListener('click', function () {
+        var right = b.hasAttribute('data-correct');
+        opts.forEach(function (o) {
+          o.disabled = true;
+          if (o.hasAttribute('data-correct')) o.classList.add('is-right');
+        });
+        if (!right) b.classList.add('is-wrong');
+        verdict.textContent = right ? 'Chính xác!' : 'Chưa đúng — xem giải thích:';
+        if (ex) ex.hidden = false;
+        again.hidden = false;
+      });
+    });
+    again.addEventListener('click', function () {
+      opts.forEach(function (o) {
+        o.disabled = false;
+        o.classList.toggle('is-right', false);
+        o.classList.toggle('is-wrong', false);
+      });
+      if (ex) ex.hidden = true;
+      again.hidden = true;
+      opts[0].focus();
+    });
+  }
+  return { init: function () { Kit.$$('.k-quiz').forEach(setup); } };
+});

@@ -1,0 +1,46 @@
+/* KHUNG VISUALIZATION — figure.k-viz: đầu (tiêu đề + nút), sân khấu (svg/canvas), điều khiển, số đọc, chú thích.
+   Chữ và vạch trong SVG do Kit.viz vẽ dùng class k-t-* / k-axis / k-grid, không ghi mã màu. */
+.k-viz { margin: var(--s6) 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.k-viz__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
+.k-viz__title { flex: 1 1 220px; margin: 0 !important; color: var(--ink); font: 650 var(--fs-md)/1.35 var(--display) !important; letter-spacing: 0 !important; }
+.k-viz__title .k-label { display: block; margin-bottom: 2px; }
+.k-viz__stage { position: relative; display: block; padding: var(--s3); background: var(--bg); }
+.k-viz__stage > svg, .k-viz__stage > canvas { display: block; width: 100%; height: auto; }
+.k-viz__stage--flush { padding: 0; }
+.k-viz__body { padding: var(--s3) var(--s4); }
+.k-viz__body > :last-child { margin-bottom: 0; }
+.k-viz__caption { padding: var(--s3) var(--s4) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
+.k-viz__caption > :last-child { margin-bottom: 0; }
+.k-readouts { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); margin: 0; padding: var(--s2) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-3); font-size: 13px; }
+.k-readouts > div { display: flex; align-items: baseline; gap: var(--s2); }
+.k-readouts dt { margin: 0; }
+.k-readouts dd { margin: 0; color: var(--ink); font: 600 13px/1.6 var(--mono); }
+.k-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: 0; padding: 0 !important; color: var(--ink-2); font-size: 13px; list-style: none; }
+.k-legend li { display: inline-flex; align-items: center; gap: var(--s2); margin: 0 !important; }
+.k-swatch { flex: none; width: 14px; height: 10px; border-radius: 3px; background: var(--c, var(--c1)); }
+.k-swatch--line { height: 0; border-top: 2.5px solid var(--c, var(--c1)); border-radius: 0; background: none; }
+.k-swatch--dot { width: 10px; height: 10px; border-radius: 50%; }
+.k-svg { overflow: visible; font-family: var(--sans); }
+.k-svg text { fill: var(--ink-2); font-size: 12px; }
+.k-svg .k-t-muted { fill: var(--ink-3); font-size: 11px; }
+.k-svg .k-t-strong { fill: var(--ink); font-weight: 650; }
+.k-svg .k-t-mono { font-family: var(--mono); font-size: 11px; }
+.k-svg .k-axis line, .k-svg .k-axis path { fill: none; stroke: var(--c-axis); stroke-width: 1; }
+.k-svg .k-axis text { fill: var(--ink-3); font: 500 11px var(--mono); }
+.k-svg .k-grid line { stroke: var(--c-grid); stroke-width: 1; }
+.k-svg .k-node { fill: var(--surface); stroke: var(--ink-3); stroke-width: 1.5; }
+.k-svg .k-edge { fill: none; stroke: var(--ink-4); }
+.k-svg .k-cell { stroke: var(--surface); stroke-width: 1; }
+.k-svg .k-cell.is-focus { stroke: var(--ink); stroke-width: 2; }
+.k-svg .k-hot { cursor: pointer; }
+.k-viz-tip { position: absolute; z-index: 5; padding: 4px 8px; border-radius: var(--r-xs); background: var(--ink); color: var(--bg); font: 500 12px/1.4 var(--mono); white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 8px)); }
+/* Hàng token / ô chữ (Tokenization, Attention…) */
+.k-tokens { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--s3) 0; }
+.k-token {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 var(--s2);
+  border: 1px solid color-mix(in srgb, var(--c, var(--c1)) 40%, transparent); border-radius: 6px;
+  background: color-mix(in srgb, var(--c, var(--c1)) 16%, var(--surface));
+  color: var(--ink); font: 500 13px/1 var(--mono); white-space: pre;
+}
+.k-token small { margin-left: 6px; color: var(--ink-3); font-size: 10px; }
+.k-token[aria-pressed=true] { outline: 2px solid var(--ink); outline-offset: 1px; }
