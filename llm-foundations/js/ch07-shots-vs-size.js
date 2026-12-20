@@ -6,6 +6,7 @@
   'use strict';
   var fig = document.getElementById('viz-shots-vs-size');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-viz__body", ["div.k-btns", { "role": "group", "aria-label": "Mode" }, ["button.k-btn.k-btn--sm", { "type": "button", "data-mode": "ft", "aria-pressed": "false" }, "Fine-tuning"], ["button.k-btn.k-btn--sm", { "type": "button", "data-mode": "0", "aria-pressed": "true" }, "Zero-shot"], ["button.k-btn.k-btn--sm", { "type": "button", "data-mode": "1", "aria-pressed": "false" }, "One-shot"], ["button.k-btn.k-btn--sm", { "type": "button", "data-mode": "3", "aria-pressed": "false" }, "Few-shot"] ] ] ], "ui2": [ ["div.k-controls", ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "less", "aria-label": "Remove one example" }, "− example"], ["button.k-btn.k-btn--sm.k-btn--primary", { "type": "button", "data-act": "more", "aria-label": "Add one example" }, "+ example"] ] ], ["dl.k-readouts", ["div", ["dt", "Mode"], ["dd", { "data-k": "mode" }, "—"] ], ["div", ["dt", "Examples"], ["dd", { "data-k": "ex" }, "—"] ], ["div", ["dt", "Weights updated?"], ["dd", { "data-k": "w" }, "—"] ], ["div", ["dt", "Prompt length"], ["dd", { "data-k": "len" }, "—"] ], ["div", ["dt", "TriviaQA, 175B"], ["dd", { "data-k": "acc" }, "—"] ] ] ] });
   var V = Kit.viz, h = Kit.h;
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };

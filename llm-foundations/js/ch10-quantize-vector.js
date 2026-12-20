@@ -8,6 +8,7 @@
   'use strict';
   var fig = document.getElementById('viz-quantize-vector');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "outlier", "aria-pressed": "false" }, "Add outlier"], ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["label.k-control", ["span.k-control__label", "Bits"], ["select.k-select", { "style": "width:100%;min-width:0", "data-in": "bits" }, ["option", { "value": "8" }, "8 bit (−127…127)"], ["option", { "value": "4" }, "4 bit (−7…7)"], ["option", { "value": "3" }, "3 bit (−3…3)"], ["option", { "value": "2" }, "2 bit (−1…1)"] ] ], ["label.k-control", ["span.k-control__label", "Scale groups"], ["select.k-select", { "style": "width:100%;min-width:0", "data-in": "groups" }, ["option", { "value": "1" }, "1 group of 8"], ["option", { "value": "2" }, "2 groups of 4 (own scale each)"] ] ] ], ["dl.k-readouts", ["div", ["dt", "Scale"], ["dd", { "data-k": "scale" }, "—"] ], ["div", ["dt", "Max error"], ["dd", { "data-k": "max" }, "—"] ], ["div", ["dt", "MSE"], ["dd", { "data-k": "mse" }, "—"] ], ["div", ["dt", "Rounded to 0"], ["dd", { "data-k": "zero" }, "—"] ], ["div", ["dt", "Memory"], ["dd", { "data-k": "mem" }, "—"] ] ] ] });
   var V = Kit.viz, h = Kit.h;
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
@@ -75,7 +76,9 @@
       V.el('line', { x1: M, x2: W - M, y1: ax, y2: ax, stroke: c.axis }, g);
       V.text(g, M - 6, ax + 4, V.fmt(-D, 3), { class: 'k-t-muted k-t-mono', 'text-anchor': 'end' });
       V.text(g, W - M + 6, ax + 4, V.fmt(D, 3), { class: 'k-t-muted k-t-mono', 'text-anchor': 'start' });
-      V.text(g, x(0), ax + 30, '0', { class: 'k-t-muted k-t-mono', 'text-anchor': 'middle' });
+      /* nhãn '0' chỉ vẽ khi không có chấm / nhãn x_i ở làn dưới nằm sát (< 22 đơn vị) */
+      var zeroFree = G.idx.every(function (i) { return Math.abs(x(calc.rows[i].w) - x(0)) >= 22; });
+      if (zeroFree) V.text(g, x(0), ax + 30, '0', { class: 'k-t-muted k-t-mono k-t-halo', 'text-anchor': 'middle' });
       /* Làn trên / dưới xen kẽ theo thứ tự vị trí trên trục (không theo chỉ số) để nhãn kề nhau không chồng lên nhau;
          nhãn còn quá gần nhãn trước cùng làn (< 18 đơn vị) thì bỏ — bảng bên dưới vẫn ghi đủ. */
       var order = G.idx.slice().sort(function (a, b) { return calc.rows[a].w - calc.rows[b].w; });
@@ -102,7 +105,7 @@
           e.preventDefault(); st.w[i] = Math.max(-1, Math.min(1, +(st.w[i] + d).toFixed(2))); draw();
           var again = svg.querySelectorAll('circle.k-hot')[i]; if (again) again.focus();
         });
-        if (laneOf['L' + i]) V.text(g, xo, yo + (lane < 0 ? -11 : 19), 'x' + (i + 1), { class: 'k-t-muted', 'text-anchor': 'middle' });
+        if (laneOf['L' + i]) V.text(g, xo, yo + (lane < 0 ? -11 : 19), 'x' + (i + 1), { class: 'k-t-muted k-t-halo', 'text-anchor': 'middle' });
       });
     });
     table();

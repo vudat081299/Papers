@@ -1,11 +1,12 @@
 /* ch02-gd-ball.js — "Gradient descent trên đường cong loss" (chương 02, mục #learning-rate).
    L(w) = (w − 3)², w_{k+1} = w_k − η·2(w_k − 3) ⇔ w_{k+1} − 3 = (1 − 2η)(w_k − 3). Tối đa 30 bước; |w| > 1e6 → "Diverged".
    Khung nhìn tự co giãn quanh 3: nửa bề rộng r ∈ [4, 15] (tối đa w ∈ [−12, 18]), trục L ∈ [0, min(250, r²)], phần vượt bị cắt.
-   Kiểm (content/chapters/02-learning.md, bảng η): w0 = 0, sau 8 bước: η 0.05 → 1.709; 0.4 → 3.000; 0.9 → 2.497; 1.1 → −9.900. */
+   Kiểm (data/02-learning.json, bảng η): w0 = 0, sau 8 bước: η 0.05 → 1.709; 0.4 → 3.000; 0.9 → 2.497; 1.1 → −9.900. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-gd-ball');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--primary", { "type": "button", "data-act": "step" }, "Step"], ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "play", "aria-pressed": "false" }, "Play"], ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["label.k-control", ["span.k-control__label", "Learning rate η ", ["output"] ], ["input.k-range", { "type": "range", "min": "0.01", "max": "1.2", "step": "0.01", "value": "0.05", "data-eta": "" } ] ], ["div.k-control", ["span.k-control__label", "Presets"], ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-preset": "0.05", "aria-pressed": "true" }, "0.05"], ["button.k-btn.k-btn--sm", { "type": "button", "data-preset": "0.4", "aria-pressed": "false" }, "0.4"], ["button.k-btn.k-btn--sm", { "type": "button", "data-preset": "0.9", "aria-pressed": "false" }, "0.9"], ["button.k-btn.k-btn--sm", { "type": "button", "data-preset": "1.1", "aria-pressed": "false" }, "1.1"] ] ], ["label.k-control", ["span.k-control__label", "Start w₀ ", ["output"] ], ["input.k-range", { "type": "range", "min": "-5", "max": "10", "step": "0.5", "value": "0", "data-w0": "" } ] ] ], ["dl.k-readouts", ["div", ["dt", "Step k"], ["dd", { "data-k": "k" }, "—"] ], ["div", ["dt", "w_k"], ["dd", { "data-k": "w" }, "—"] ], ["div", ["dt", "L(w_k)"], ["dd", { "data-k": "loss" }, "—"] ], ["div", ["dt", "Gradient 2(w−3)"], ["dd", { "data-k": "grad" }, "—"] ], ["div", ["dt", "Factor 1−2η"], ["dd", { "data-k": "factor" }, "—"] ], ["div", ["dt", "Behaviour"], ["dd", { "data-k": "status" }, "—"] ] ] ] });
   var V = Kit.viz;
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };

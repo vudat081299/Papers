@@ -7,6 +7,7 @@
   'use strict';
   var fig = document.getElementById('viz-embedding-space');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "exclude", "aria-pressed": "true" }, "Exclude inputs"], ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["label.k-control", ["span.k-control__label", "A (from)"], ["select.k-select", { "data-role": "a", "aria-label": "Word A", "style": "width:100%" } ] ], ["label.k-control", ["span.k-control__label", "B (to)"], ["select.k-select", { "data-role": "b", "aria-label": "Word B", "style": "width:100%" } ] ], ["label.k-control", ["span.k-control__label", "C (apply to)"], ["select.k-select", { "data-role": "c", "aria-label": "Word C", "style": "width:100%" } ] ] ], ["dl.k-readouts", ["div", ["dt", "★ ="], ["dd", { "data-k": "formula" }, "—"] ], ["div", ["dt", "Target ★"], ["dd", { "data-k": "target" }, "—"] ], ["div", ["dt", "Nearest by cosine"], ["dd", { "data-k": "cos" }, "—"] ], ["div", ["dt", "Nearest by distance"], ["dd", { "data-k": "dist" }, "—"] ] ] ] });
   var V = Kit.viz, h = Kit.h;
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };

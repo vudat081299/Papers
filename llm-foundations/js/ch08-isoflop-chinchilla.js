@@ -10,6 +10,16 @@
   var fig = document.getElementById('viz-isoflop-chinchilla');
   if (!fig) return;
   var V = Kit.viz;
+  V.ui(fig, {      // điều khiển (nhãn là của code); lời giải thích của hình ở data/08-scaling-laws.json
+    head: V.ui.btns([{ label: 'Real models', act: 'models', pressed: true }, { label: 'Zoom to minimum', act: 'zoom', pressed: true }, { label: 'Reset', act: 'reset', ghost: true }]),
+    ui: V.ui.controls([
+      V.ui.range({ label: 'Compute budget C (FLOPs)', output: '5.76e23', min: 18, max: 26, step: 0.01, value: 23.76, attrs: { 'data-logc': '' } }),
+      ['div.k-btns', { role: 'group', 'aria-label': 'Budget presets' },
+        ['button.k-btn.k-btn--sm', { type: 'button', 'data-preset': '3.15e23' }, 'GPT-3 budget'],
+        ['button.k-btn.k-btn--sm', { type: 'button', 'data-preset': '5.76e23' }, 'Gopher budget'],
+        ['button.k-btn.k-btn--sm', { type: 'button', 'data-preset': '1e21' }, '10²¹']]]),
+    ui2: V.ui.readouts([['c', 'C'], ['nopt', 'Optimal N'], ['flat', 'Flat bottom (L̂ ≤ min + 0.01)'], ['cur', 'Cursor']])
+  });
   var q = function (s) { return fig.querySelector(s); };
   var stage = q('[data-stage]');
   var E = 1.69, A = 406.4, B = 410.7, AL = 0.34, BE = 0.28;

@@ -8,6 +8,13 @@
   var fig = document.getElementById('viz-scaling-loglog');
   if (!fig) return;
   var V = Kit.viz;
+  V.ui(fig, {      // điều khiển (nhãn là của code); lời giải thích của hình ở data/08-scaling-laws.json
+    head: V.ui.btns([{ label: 'Log-log axes', act: 'log', pressed: true }, { label: 'Reset', act: 'reset', ghost: true }]),
+    ui: [V.ui.controls([
+      V.ui.range({ label: 'Exponent α_N', output: '0.076', min: 0.03, max: 0.2, step: 0.001, value: 0.076, attrs: { 'data-alpha': '' } }),
+      V.ui.range({ label: 'Cursor N', output: '1B', min: 6, max: 11, step: 0.05, value: 9, attrs: { 'data-cursor': '' } })]),
+      V.ui.readouts([['n', 'N'], ['l', 'L(N)'], ['ratio', 'L(10N) / L(N)'], ['slope', 'Log-log slope'], ['region', 'Region']])]
+  });
   var q = function (s) { return fig.querySelector(s); };
   var stage = q('[data-stage]');
   var NC = 8.8e13, A0 = 0.076, MEAS = 1.5e9, NMIN = 1e6, NMAX = 1e12;
@@ -18,7 +25,7 @@
   function innerW() { var cs = getComputedStyle(stage); return Math.max(280, Math.round(stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))); }
   function halo(o) { o.class = (o.class ? o.class + ' ' : '') + 'k-t-halo'; return o; }
 
-  var svg, x, y, fr, cursorG, narrow = false;
+  var svg, x, y, fr, cursorG, lblG, narrow = false;
   function draw() {
     V.clear(stage);
     var c = V.colors();
@@ -74,19 +81,14 @@
     V.text(svg, sx - 8, ly - 14, narrow ? '§6.3: must level off' : '§6.3: trend must level off', halo({ class: 'k-t-muted', 'text-anchor': 'end' }));
     V.text(svg, sx - 8, ly, narrow ? 'near L ≈ 1.7' : 'before L ≈ 1.7 (circle)', halo({ class: 'k-t-muted', 'text-anchor': 'end' }));
 
-    /* Các điểm 1e6 … 1e11 */
-    var lastX = -1e9;
+    /* Các điểm 1e6 … 1e11 (chấm ở đây; số nằm trong lblG, vẽ lại cùng con trỏ để né nó) */
     for (var p = 6; p <= 11; p++) {
       n = Math.pow(10, p);
-      var px = x(n), py = y(L(n));
+      var py = y(L(n));
       if (py < fr.y1 || py > fr.y0) continue;
-      V.circle(svg, px, py, { r: 4, color: c.c1 });
-      if (px - lastX > 34) {
-        var first = p === 6 || !st.log;
-        V.text(svg, px + (first ? 6 : 0), py - 10, V.fmt(L(n), 2), halo({ class: 'k-t-mono', 'text-anchor': first ? 'start' : 'middle' }));
-        lastX = px;
-      }
+      V.circle(svg, x(n), py, { r: 4, color: c.c1 });
     }
+    lblG = V.el('g', null, svg);
     cursorG = V.el('g', null, svg);
     svg.addEventListener('pointermove', pick);
     svg.addEventListener('pointerdown', pick);
@@ -102,12 +104,24 @@
 
   function paintCursor() {
     var c = V.colors();
-    V.clear(cursorG);
+    V.clear(cursorG); V.clear(lblG);
     var n = st.cur, l = L(n), n2 = n * 10, l2 = L(n2);
     var cx = x(n), cy = y(l);
+    var x2 = x(n2), y2 = y(l2);
+    /* Số trên các điểm 1e6 … 1e11: bỏ số nào nằm sát con trỏ hoặc sát điểm ×10 (đã có readout và nhãn ×10). */
+    var lastX = -1e9;
+    for (var p = 6; p <= 11; p++) {
+      var pn = Math.pow(10, p), px = x(pn), py = y(L(pn));
+      if (py < fr.y1 || py > fr.y0) continue;
+      if (Math.abs(px - cx) < 30 || (st.log && Math.abs(px - x2) < 30)) continue;
+      if (px - lastX > 34) {
+        var first = p === 6 || !st.log;
+        V.text(lblG, px + (first ? 6 : 0), py - 10, V.fmt(L(pn), 2), halo({ class: 'k-t-mono', 'text-anchor': first ? 'start' : 'middle' }));
+        lastX = px;
+      }
+    }
     V.el('line', { x1: cx, x2: cx, y1: fr.y0, y2: fr.y1, stroke: c.ink3, 'stroke-dasharray': '2 3' }, cursorG);
     if (cy >= fr.y1 && cy <= fr.y0) V.circle(cursorG, cx, cy, { r: 6, color: c.c2 });
-    var x2 = x(n2), y2 = y(l2);
     if (st.log && y2 >= fr.y1 && y2 <= fr.y0 && cy >= fr.y1 && cy <= fr.y0) { /* bậc ×10: chỉ vẽ trên log-log */
       V.el('path', { d: 'M' + cx + ',' + cy + 'H' + x2 + 'V' + y2, fill: 'none', stroke: c.c2, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, cursorG);
       V.circle(cursorG, x2, y2, { r: 4, color: c.c2 });

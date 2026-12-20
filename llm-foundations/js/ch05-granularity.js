@@ -7,6 +7,7 @@
   'use strict';
   var fig = document.getElementById('viz-granularity');
   if (!fig || !window.CH05_BPE) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["label.k-control", ["span.k-control__label", "Type a few words (a–z)"], ["input.k-input", { "type": "text", "data-text": "", "autocomplete": "off", "spellcheck": "false", "aria-label": "Text to tokenize" } ] ], ["div.k-control", ["span.k-control__label", "Presets"], ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-preset": "low lowest wider" }, "low lowest wider"], ["button.k-btn.k-btn--sm", { "type": "button", "data-preset": "newest widest" }, "newest widest"], ["button.k-btn.k-btn--sm", { "type": "button", "data-preset": "lowly bowl" }, "lowly bowl"] ] ] ], ["dl.k-readouts", ["div", ["dt", "Word tokens"], ["dd", { "data-k": "word" }, "—"] ], ["div", ["dt", "Character tokens"], ["dd", { "data-k": "char" }, "—"] ], ["div", ["dt", "BPE tokens"], ["dd", { "data-k": "bpe" }, "—"] ] ] ] });
   var B = window.CH05_BPE, h = Kit.h, V = Kit.viz;
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };

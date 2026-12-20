@@ -5,6 +5,7 @@
   'use strict';
   var fig = document.getElementById('viz-text-to-vectors');
   if (!fig) return;
+  Kit.viz.ui(fig, { "ui": [ ["dl.k-readouts", ["div", ["dt", "Step"], ["dd", { "data-k": "step" }, "—"] ], ["div", ["dt", "Shape"], ["dd", { "data-k": "shape" }, "—"] ], ["div", ["dt", "Learned by gradient descent?"], ["dd", { "data-k": "learn" }, "—"] ] ] ] });
   var h = Kit.h;
   var q = function (s) { return fig.querySelector(s); };
   var stage = q('[data-stage]');

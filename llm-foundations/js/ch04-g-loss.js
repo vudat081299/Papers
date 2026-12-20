@@ -6,6 +6,7 @@
   'use strict';
   var fig = document.getElementById('viz-g-loss');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["label.k-control", ["span.k-control__label", "D's raw score a on a fake sample ", ["output"] ], ["input.k-range", { "type": "range", "min": "-6", "max": "6", "step": "0.1", "value": "-4.6", "data-in": "a" } ] ] ], ["dl.k-readouts", ["div", ["dt", "D(G(z)) = σ(a)"], ["dd", { "data-k": "d" }, "—"] ], ["div", ["dt", "Slope of log(1 − D)"], ["dd", { "data-k": "sat" }, "—"] ], ["div", ["dt", "Slope of −log D"], ["dd", { "data-k": "ns" }, "—"] ] ] ] });
   var V = Kit.viz;
   var q = function (s) { return fig.querySelector(s); };
   var stage = q('[data-stage]');

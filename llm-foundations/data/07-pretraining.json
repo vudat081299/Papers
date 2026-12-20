@@ -1,0 +1,786 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "title": "Pre-training",
+      "eyebrow": ["Chapter 07", "Language models"],
+      "vi": "Tiền huấn luyện — học bằng cách đoán từ tiếp theo, từ GPT-1 đến GPT-3",
+      "lead": "Không ai gán nhãn cho Internet. Vậy mô hình học từ đâu? Chương này trả lời bằng [[Pre-training]]: cho mô hình đọc thật nhiều văn bản và tập đoán token tiếp theo ([[next-token prediction]]) — đáp án nằm sẵn trong chính văn bản. Chạm vào chữ gạch chấm để xem nghĩa.",
+      "meta": {
+        "stars": 5,
+        "starsLabel": "Learning priority 5 of 5",
+        "readtime": true,
+        "items": ["{en|Paper: Radford et al., 2018 · Brown et al., 2020}"]
+      }
+    },
+    {
+      "type": "tldr",
+      "big": "Cho mô hình đọc một lượng văn bản khổng lồ và tập đúng một việc: đoán token tiếp theo. Văn bản tự chứa sẵn đáp án, nên không cần người gán nhãn.",
+      "items": [
+        "Để đoán giỏi \"Thủ đô của Pháp là …\", mô hình buộc phải nắm ngữ pháp, kiến thức, cả một phần suy luận. Đó là [[Pre-training]].",
+        "[[GPT]]-1 (2018): pre-train rồi tinh chỉnh nhẹ cho từng tác vụ — rất hiệu quả.",
+        "GPT-3 (2020): mô hình đủ lớn làm được tác vụ mới chỉ từ vài ví dụ trong câu lệnh, **không cần train thêm**."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Ví von",
+      "kind": "analogy",
+      "blocks": [
+        "Trò chơi điền từ. Người đọc rất nhiều sách sẽ điền \"Hà Nội là thủ ___\" ngay lập tức. Họ không học thuộc câu đó — họ hấp thụ quy luật từ hàng nghìn câu.",
+        "**Chỗ ví von không khớp:** mô hình học **xác suất** của chuỗi chữ, không có cơ chế tự kiểm chứng sự thật. Điền trôi chảy không đồng nghĩa với đúng."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "intuition",
+      "level": 1,
+      "title": "Đoán token tiếp theo",
+      "toc": "Intuition",
+      "blocks": [
+        {"type": "h3", "id": "self-supervised", "toc": "Self-supervised", "text": "Một câu = nhiều bài tập"},
+        "Câu \"Hà Nội là thủ đô\" (đã tách [[Token]]) cho ra 4 bài tập dự đoán, tất cả tự động:",
+        {
+          "type": "table",
+          "variants": ["compact"],
+          "head": ["Context (input)", "Target (next token)"],
+          "rows": [["Hà", "**Nội**"], ["Hà Nội", "**là**"], ["Hà Nội là", "**thủ**"], ["Hà Nội là thủ", "**đô**"]],
+          "sheet": true
+        },
+        "Nhờ [[Causal Mask]] ([chương 06](06-transformer.html#causal-mask)), Transformer làm **cả 4 bài cùng lúc** trong một lượt forward: vị trí $t$ chỉ nhìn các token $\\le t$ và dự đoán token $t+1$. Cách học \"tự tạo nhãn từ dữ liệu\" này gọi là [[self-supervised learning]].",
+        {
+          "type": "h3",
+          "id": "logits-softmax",
+          "toc": "Logits → probabilities",
+          "text": "Từ điểm số đến xác suất"
+        },
+        "Ở vị trí cuối (\"thủ\"), mô hình cho mỗi token trong vocabulary một điểm ([[logits|logit]]). Giả sử chỉ xét 4 ứng viên. [[Softmax]] biến điểm thành xác suất cộng lại bằng 1:",
+        {
+          "type": "table",
+          "variants": ["compact"],
+          "num": [1, 2],
+          "head": ["Token", "Logit", "Probability (softmax, $T=1$)"],
+          "rows": [
+            {"hl": true, "cells": ["**đô**", "4.0", "0.823"]},
+            ["phố", "2.0", "0.111"],
+            ["nhà", "1.0", "0.041"],
+            ["sông", "0.5", "0.025"]
+          ],
+          "sheet": true
+        },
+        "**Loss** cho vị trí này là [[cross-entropy-loss|cross-entropy]]: $-\\log p(\\text{đáp án đúng}) = -\\log 0.823 = 0.195$. Nếu mô hình chỉ cho \"đô\" 1% thì loss $=-\\log0.01=4.6$ — phạt nặng. Training = [[gradient descent]] (chương 02) làm loss trung bình trên hàng trăm tỉ vị trí nhỏ đi.",
+        {"type": "h3", "id": "temperature", "toc": "Temperature", "text": "Sinh văn bản và temperature"},
+        "Khi dùng mô hình để viết, ta lặp: tính xác suất → chọn một token → nối vào → tính tiếp. Cách sinh từng token rồi nối vào này gọi là [[autoregressive]] (tự hồi quy). Có hai cách chọn:",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [{"type": "h4", "text": "Greedy"}, "Luôn chọn token xác suất cao nhất — ổn định nhưng dễ lặp."]
+            },
+            {
+              "blocks": [
+                {"type": "h4", "text": "Sampling"},
+                "Rút ngẫu nhiên theo xác suất ([[Sampling]]) — đa dạng hơn."
+              ]
+            }
+          ]
+        },
+        "[[Temperature]] $T$ chỉnh độ \"liều\": chia logits cho $T$ trước softmax.",
+        {
+          "type": "table",
+          "variants": ["compact"],
+          "num": [1, 2, 3, 4],
+          "head": ["$T$", "đô", "phố", "nhà", "sông"],
+          "rows": [
+            ["0.5 (thận trọng)", "0.979", "0.018", "0.002", "0.001"],
+            {"hl": true, "cells": ["1", "0.823", "0.111", "0.041", "0.025"]},
+            ["2 (liều)", "0.567", "0.208", "0.126", "0.098"]
+          ],
+          "sheet": true
+        },
+        "$T\\to0$ tiến về greedy; $T$ lớn tiến về chọn đều. Temperature **không** làm mô hình biết thêm gì — chỉ đổi cách rút từ cùng một phân phối.",
+        {
+          "type": "viz",
+          "id": "viz-next-token-temperature",
+          "title": "Next-token prediction with temperature",
+          "label": "Interactive · illustrative numbers",
+          "goal": "Thấy softmax biến logits thành xác suất; temperature làm phân phối nhọn hơn hay phẳng hơn; sampling cho kết quả khác nhau mỗi lần. **Logits do chúng tôi đặt tay**, không lấy từ mô hình thật.",
+          "caption": "Kéo thanh T; bấm *Sample 1* hay *Sample 100* để rút token theo xác suất (bộ số ngẫu nhiên có seed cố định 42, nên cùng thao tác cho cùng kết quả; đổi T hay logits thì bảng đếm làm lại từ đầu). *Greedy* luôn lấy token cao nhất. **Để ý:** T = 0.1 gần như luôn ra \"đô\"; T = 3 thì \"sông\" ra khá thường. Khi **train**, T luôn bằng 1 — readout loss ở đây chỉ để so. Mô hình thật có khoảng 50,000 ứng viên chứ không phải 4.",
+          "alt": "Logits mặc định (4, 2, 1, 0.5) cho đô, phố, nhà, sông. T = 1 → xác suất (0.823, 0.111, 0.041, 0.025), loss −ln p(đô) = 0.195. T = 0.5 → (0.979, 0.018, 0.002, 0.001). T = 2 → (0.567, 0.208, 0.126, 0.098). Cùng số với hai bảng ở mục \"Từ điểm số đến xác suất\" và \"Sinh văn bản và temperature\"."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "gpt-family",
+      "level": 1,
+      "title": "Từ GPT-1 tới GPT-3",
+      "toc": "GPT-1 → GPT-3",
+      "blocks": [
+        {"type": "h3", "id": "gpt1", "toc": "GPT-1: fine-tune", "text": "GPT-1: pre-train rồi fine-tune"},
+        "GPT-1 (2018): Transformer [[decoder-only]] 12 layer, pre-train trên BooksCorpus (hơn 7,000 cuốn sách chưa xuất bản — văn bản dài, liền mạch). Sau đó với mỗi tác vụ có nhãn (phân loại, trả lời câu hỏi, suy luận văn bản…), thêm **một layer linear nhỏ** ở đầu ra và train tiếp vài [[epoch]] ([[fine-tuning]] — chi tiết ở [chương 09](09-finetuning-rlhf.html)).",
+        "Các input có cấu trúc (cặp câu, câu hỏi + đáp án) được nối thành một chuỗi token với ký hiệu phân cách. Kết quả: đứng đầu 9/12 tác vụ; bỏ bước pre-training thì điểm trung bình giảm 14.8 điểm (74.7 → 59.9).",
+        {
+          "type": "h3",
+          "id": "gpt3",
+          "toc": "GPT-3: few-shot",
+          "text": "GPT-3: không cần fine-tune — chỉ cần ví dụ trong prompt"
+        },
+        "GPT-3 (2020): cùng ý tưởng nhưng 175 tỉ [[parameter]] (gấp 10 lần mọi mô hình ngôn ngữ không thưa trước đó), train trên 300 tỉ token. Phát hiện chính: mô hình làm được tác vụ mới chỉ bằng cách đọc mô tả và vài ví dụ trong [[prompt]] — gọi là [[in-context learning]]. Không có gradient, weight không đổi.",
+        {
+          "type": "code",
+          "text": "Dịch tiếng Anh sang tiếng Pháp:      ← mô tả tác vụ\nsea otter => loutre de mer           ← ví dụ 1\ncheese =>                            ← câu cần làm"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "[[Zero-shot]]: chỉ mô tả tác vụ, không ví dụ.",
+            "[[One-shot]]: 1 ví dụ.",
+            "[[Few-shot]]: vài ví dụ (GPT-3 thường dùng 10–100, giới hạn bởi [[context window]] 2048 token)."
+          ]
+        },
+        "Ví dụ số: TriviaQA (trả lời câu hỏi kiến thức) — 64.3% zero-shot, 68.0% one-shot, 71.2% few-shot. Theo bài báo (§1, Figure 1.2), mô hình lớn hơn tận dụng thông tin trong prompt tốt hơn: khoảng cách giữa zero-, one- và few-shot *thường* tăng theo kích thước (không phải tác vụ nào cũng vậy).",
+        {
+          "type": "viz",
+          "id": "viz-shots-vs-size",
+          "title": "Zero / one / few-shot vs fine-tuning",
+          "goal": "Phân biệt rõ in-context learning (không cập nhật weight) với fine-tuning (cập nhật weight), và thấy few-shot mạnh dần khi thêm ví dụ trong prompt.",
+          "layout": ["ui", "stage", "ui2"],
+          "caption": "Chọn chế độ ở hàng nút trên; bấm *+ example* / *− example* (0–3 ví dụ) để thấy prompt dài thêm. Độ dài prompt đếm theo từ và ký hiệu — chỉ để minh hoạ, không phải số token thật. **Để ý:** thêm ví dụ = thêm chữ vào input, không đổi weight. Cái giá: prompt dài hơn → tốn [[context window]] và tính toán. Biểu đồ chỉ dùng 3 số TriviaQA của GPT-3 175B trích từ bài báo (§3.1.2, Table 3.3); không vẽ đường cong theo kích thước.",
+          "alt": "Zero-shot: chỉ mô tả tác vụ rồi câu cần làm. One-shot: thêm 1 ví dụ. Few-shot: vài ví dụ (GPT-3 thường dùng 10–100). Cả ba không cập nhật weight. Fine-tuning: mỗi ví dụ là một bước gradient cập nhật weight, rồi prompt chỉ còn câu cần làm. TriviaQA, GPT-3 175B: zero-shot 64.3%, one-shot 68.0%, few-shot 71.2%."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mechanism",
+      "level": 2,
+      "title": "Cách hoạt động, từng bước",
+      "toc": "Mechanism",
+      "blocks": [
+        {"type": "h3", "id": "pretrain-pipeline", "toc": "Pipeline", "text": "Pipeline pre-train"},
+        "Quy trình pre-train một [[Language Model]] kiểu GPT, từ dữ liệu thô tới mô hình dùng được:",
+        {
+          "type": "stepper",
+          "id": "mech-steps",
+          "label": "Pre-training pipeline, step by step",
+          "steps": [
+            {
+              "title": "1 · Collect & clean data",
+              "text": "Thu thập và làm sạch dữ liệu. GPT-3: lọc Common Crawl theo độ giống dữ liệu chất lượng cao, khử trùng lặp, trộn thêm sách, Wikipedia."
+            },
+            {
+              "title": "2 · Tokenize & chunk",
+              "text": "Tokenize toàn bộ ([chương 05](05-tokens-embeddings.html)), cắt thành các đoạn dài bằng context window (GPT-1: 512, GPT-3: 2048 token)."
+            },
+            {
+              "title": "3 · Forward",
+              "text": "Đưa một batch qua Transformer decoder-only với causal mask; mỗi vị trí cho một phân phối xác suất token tiếp theo."
+            },
+            {
+              "title": "4 · Loss & update",
+              "text": "Loss = trung bình cross-entropy trên mọi vị trí; backprop; cập nhật bằng [[Adam]] với learning-rate schedule (warmup rồi giảm)."
+            },
+            {
+              "title": "5 · Repeat",
+              "text": "Lặp đến khi hết ngân sách token / compute (GPT-3: 300 tỉ token)."
+            },
+            {
+              "title": "6 · Use",
+              "text": "(a) fine-tune cho tác vụ (GPT-1), hoặc (b) prompt zero / one / few-shot (GPT-3), hoặc (c) tiếp tục căn chỉnh theo hướng dẫn ([chương 09](09-finetuning-rlhf.html))."
+            }
+          ]
+        },
+        {"type": "h3", "id": "objective", "toc": "LM objective", "text": "Mục tiêu pre-training"},
+        {
+          "type": "formula",
+          "label": "Language modeling objective (GPT-1, Eq. 1)",
+          "tex": "L_1(\\mathcal U)=\\sum_i \\log P(u_i\\mid u_{i-k},\\dots,u_{i-1};\\Theta)",
+          "legend": [
+            ["$\\mathcal U=\\{u_1,\\dots,u_n\\}$", "kho văn bản đã tách token"],
+            ["$k$", "độ dài ngữ cảnh"],
+            [
+              "$P(u_i\\mid\\cdot)$",
+              "xác suất mô hình (parameter $\\Theta$) gán cho token thật $u_i$ khi biết $k$ token trước"
+            ]
+          ],
+          "say": "Đọc thành lời: cộng log-xác suất mà mô hình gán cho từng token thật, khi biết các token đứng trước nó. Ta **maximize** tổng này — tương đương **minimize** cross-entropy $-\\frac1n L_1$."
+        },
+        {"type": "h3", "id": "model-eq", "toc": "Model equations", "text": "Mô hình"},
+        {
+          "type": "formula",
+          "label": "GPT-1 model (Eq. 2)",
+          "tex": "\\begin{aligned}h_0&=UW_e+W_p\\\\ h_l&=\\mathrm{transformer\\_block}(h_{l-1})\\\\ P(u)&=\\mathrm{softmax}(h_nW_e^\\top)\\end{aligned}",
+          "legend": [
+            ["$U$", "các token ngữ cảnh (dạng one-hot)"],
+            ["$W_e$", "ma trận embedding token"],
+            ["$W_p$", "embedding vị trí (học được)"],
+            ["$h_l$", "trạng thái sau block $l$"],
+            ["$W_e^\\top$", "dùng lại ở đầu ra (chia sẻ weight) để ra logits trên vocabulary"]
+          ],
+          "say": "Đọc thành lời: tra embedding token, cộng embedding vị trí, cho qua $n$ block Transformer, rồi nhân với chính ma trận embedding (lật lại) để có điểm cho từng token, softmax ra xác suất."
+        },
+        {"type": "h3", "id": "perplexity", "toc": "Perplexity", "text": "Perplexity"},
+        {
+          "type": "formula",
+          "label": "Perplexity",
+          "tex": "\\mathrm{PPL}=\\exp(\\text{cross-entropy trung bình})",
+          "legend": [
+            ["$\\mathrm{PPL}$", "\"mô hình phân vân giữa khoảng bao nhiêu lựa chọn\""]
+          ],
+          "say": "Đọc thành lời: lấy e mũ loss trung bình. Loss 0.195 ↔ [[Perplexity]] 1.22. Đoán đều trên 50,257 token (kích thước vocabulary của GPT-2, GPT-3 dùng lại; nguồn: bài GPT-2, Radford et al. 2019) ↔ loss $\\ln50257=10.82$ nat."
+        },
+        {"type": "h3", "id": "finetune-eq", "toc": "Fine-tuning objective", "text": "Fine-tuning có nhãn"},
+        {
+          "type": "formula",
+          "label": "Supervised fine-tuning (GPT-1, Eq. 3–5)",
+          "tex": "\\begin{aligned}P(y\\mid x_1,\\dots,x_m)&=\\mathrm{softmax}(h_l^mW_y)\\\\ L_2&=\\textstyle\\sum\\log P(y\\mid x)\\\\ L_3&=L_2+\\lambda L_1\\end{aligned}",
+          "legend": [
+            ["$h_l^m$", "trạng thái của token cuối ($m$) ở block cuối"],
+            ["$W_y$", "layer linear mới thêm cho tác vụ"],
+            ["$\\lambda$", "hệ số của mục tiêu language model phụ trợ ($\\lambda=0.5$)"]
+          ],
+          "say": "Đọc thành lời: lấy vector của token cuối, nhân $W_y$ để ra nhãn; tối ưu log-xác suất nhãn đúng, cộng thêm một nửa mục tiêu đoán token để giữ khả năng ngôn ngữ."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "deep-dive",
+      "level": 3,
+      "title": "Đào sâu",
+      "toc": "Deep dive",
+      "blocks": [
+        "Siêu tham số, ablation và chi phí của GPT-1 và GPT-3 — đủ để đối chiếu bài báo hoặc tự dựng lại.",
+        {
+          "type": "details",
+          "summary": "GPT-1: siêu tham số (§4.1)",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "table",
+              "variants": ["compact"],
+              "filter": "Filter settings…",
+              "head": ["Setting", "Value"],
+              "rows": [
+                [
+                  "Architecture",
+                  "12 layer decoder-only, $d_{model}=768$, 12 head, FFN 3072; GELU; positional embedding học được"
+                ],
+                ["Optimizer", "Adam, lr tối đa 2.5e-4 (tăng tuyến tính 2000 bước đầu rồi cosine về 0)"],
+                ["Pre-train", "100 epoch, batch 64 chuỗi × 512 token"],
+                ["Tokenizer", "[[BPE]] 40,000 merges"],
+                [
+                  "Init",
+                  "weight rút từ phân phối chuẩn $\\mathcal N(0,\\,0.02^2)$: trung bình 0, độ lệch chuẩn 0.02"
+                ],
+                ["Fine-tune", "lr 6.25e-5, batch 32, 3 epoch, dropout 0.1 ở classifier, warmup 0.2%"]
+              ]
+            },
+            "Bài báo **không** ghi số parameter. Ước lượng của chúng tôi: $12\\cdot12\\cdot768^2+40478\\cdot768+512\\cdot768\\approx116$M (40,478 là kích thước vocabulary trong mã nguồn GPT-1 do OpenAI công bố, bài báo không ghi; con số hay được nhắc là 117M)."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Ablation GPT-1 (§5)",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Mục tiêu LM phụ trợ khi fine-tune ($\\lambda L_1$ trong $L_3$) giúp các tập lớn (NLI, QQP); với tập nhỏ, bỏ nó đi gần như không thiệt (Table 5). Bài báo: \"larger datasets benefit from the auxiliary objective but smaller datasets do not\".",
+                "Thay Transformer bằng LSTM 2048 unit → giảm trung bình 5.6 điểm.",
+                "Bỏ pre-training → giảm 14.8 điểm (74.7 → 59.9 điểm trung bình). Bài báo ghi \"14.8% decrease\" nhưng thực ra đó là hiệu số điểm; giảm tương đối khoảng 19.8%."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Input transformation (§3.3)",
+          "deep": true,
+          "blocks": [
+            "Thêm token bắt đầu / kết thúc khởi tạo ngẫu nhiên.",
+            {
+              "type": "ul",
+              "items": [
+                "**Entailment**: nối premise + ký hiệu phân cách (`$`) + hypothesis.",
+                "**Similarity** (hai câu không có thứ tự): đưa cả hai thứ tự, xử lý độc lập rồi cộng element-wise biểu diễn cuối.",
+                "**QA / commonsense**: với mỗi đáp án $a_k$ tạo chuỗi $[z;\\,q;\\,\\delta;\\,a_k]$ ($\\delta$ là ký hiệu phân cách), xử lý độc lập rồi softmax qua các đáp án."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "GPT-1 zero-shot (§5)",
+          "deep": true,
+          "blocks": [
+            "Không fine-tune, dùng heuristic: CoLA — ngưỡng log-prob trung bình; SST-2 — thêm \"very\" rồi so xác suất \"positive\" / \"negative\"; RACE — chọn đáp án có log-prob cao nhất; DPRD — thay đại từ. Hiệu năng tăng đều theo số bước pre-train; LSTM dao động nhiều hơn Transformer. Perplexity trên BooksCorpus: 18.4."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "GPT-3: kiến trúc và compute (§2)",
+          "deep": true,
+          "blocks": [
+            "Kiến trúc như GPT-2 (pre-LN, khởi tạo sửa đổi, tokenization reversible) + xen kẽ dense và locally banded sparse attention. 8 kích cỡ ([bảng dữ liệu](#table-gpt3)), cùng 300B token. Compute của 175B: 3.14·10²³ [[FLOPs]] ≈ 3640 PF-day (Table D.1). Kiểm bằng $6ND$:",
+            {"type": "math", "tex": "6ND=6\\cdot175\\text{B}\\cdot300\\text{B}=3.15\\cdot10^{23}"},
+            "Đọc là: mỗi token đi qua mỗi parameter tốn khoảng 6 phép tính (2 forward + 4 backward); $N$ là số parameter, $D$ số token train.",
+            "Siêu tham số train dùng chung cho mọi cỡ GPT-3 (Phụ lục B; learning rate và batch của từng cỡ: [bảng dữ liệu](#table-gpt3)):",
+            {
+              "type": "table",
+              "variants": ["compact"],
+              "head": ["Setting", "Value"],
+              "rows": [
+                ["Optimizer", "Adam, $\\beta_1=0.9$, $\\beta_2=0.95$, $\\epsilon=10^{-8}$"],
+                ["Gradient clipping", "global norm 1.0"],
+                [
+                  "LR schedule",
+                  "warmup tuyến tính 375M token đầu; cosine decay về 10% trong 260B token, sau đó giữ 10%"
+                ],
+                [
+                  "Batch size",
+                  "tăng tuyến tính từ 32k token lên cỡ đầy đủ trong 4–12B token đầu (tuỳ cỡ mô hình)"
+                ],
+                ["Weight decay", "0.1"],
+                ["Sequence", "luôn đủ 2048 token; ghép nhiều văn bản ngắn, ngăn bằng token end-of-text"]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Dữ liệu GPT-3 (Table 2.2)",
+          "deep": true,
+          "blocks": [
+            "Lấy mẫu không theo kích thước — dữ liệu chất lượng cao được lặp nhiều hơn.",
+            {
+              "type": "table",
+              "variants": ["compact"],
+              "sort": true,
+              "filter": "Filter sources…",
+              "num": [1, 2, 3],
+              "head": ["Source", "Tokens", "Weight in mix", "Epochs over 300B"],
+              "rows": [
+                [
+                  "Common Crawl (lọc)",
+                  {"value": "410", "text": "410 tỉ"},
+                  {"value": "60", "text": "60%"},
+                  {"value": "0.44", "text": "0.44"}
+                ],
+                [
+                  "WebText2",
+                  {"value": "19", "text": "19 tỉ"},
+                  {"value": "22", "text": "22%"},
+                  {"value": "2.9", "text": "2.9"}
+                ],
+                [
+                  "Books1",
+                  {"value": "12", "text": "12 tỉ"},
+                  {"value": "8", "text": "8%"},
+                  {"value": "1.9", "text": "1.9"}
+                ],
+                [
+                  "Books2",
+                  {"value": "55", "text": "55 tỉ"},
+                  {"value": "8", "text": "8%"},
+                  {"value": "0.43", "text": "0.43"}
+                ],
+                [
+                  "Wikipedia",
+                  {"value": "3", "text": "3 tỉ"},
+                  {"value": "3", "text": "3%"},
+                  {"value": "3.4", "text": "3.4"}
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Rò rỉ dữ liệu đánh giá (contamination)",
+          "deep": true,
+          "blocks": [
+            "Dữ liệu web có thể chứa sẵn đề thi benchmark. GPT-3 dành hẳn một phần phân tích việc này (§4): tác giả đã lọc các phần trùng với tập dev/test của benchmark, nhưng một lỗi trong bước lọc khiến còn sót một số phần trùng, và vì chi phí train quá lớn nên không train lại (§2.2). Khi đọc số liệu few-shot cần nhớ điều này."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Giải mã nâng cao: top-k, top-p, beam search",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Top-k**: chỉ rút trong k token cao nhất.",
+                "**Top-p / nucleus**: rút trong tập nhỏ nhất có tổng xác suất ≥ p.",
+                "**Beam search**: giữ nhiều nhánh — Transformer gốc dùng beam 4 cho dịch máy."
+              ]
+            },
+            "Tất cả chỉ đổi cách **chọn** từ phân phối, không đổi mô hình."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Cài đặt loss (PyTorch-style)",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "code",
+              "text": "logits = model(tokens[:, :-1])                  # (B, T-1, V)\nloss = F.cross_entropy(logits.reshape(-1, V),   # dự đoán ở vị trí t\n                       tokens[:, 1:].reshape(-1))  # đáp án = token t+1"
+            },
+            "Dịch input sang trái một token để lấy đáp án: mỗi vị trí $t$ được chấm bằng token $t+1$."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Ba thứ hay bị nhầm: loss, metric, chất lượng cảm nhận",
+          "deep": true,
+          "blocks": [
+            "Loss train (cross-entropy trên token), metric đánh giá (độ chính xác trên benchmark, BLEU…), và chất lượng cảm nhận của người dùng — liên quan nhưng không trùng nhau. [Chương 09](09-finetuning-rlhf.html) cho thấy loss pre-training thấp chưa có nghĩa là làm theo ý người dùng."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "pitfalls",
+      "title": "Hiểu lầm thường gặp",
+      "toc": "Pitfalls",
+      "blocks": [
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Mô hình tra cứu Internet khi trả lời\"",
+          "kind": "warn",
+          "blocks": [
+            "Nghe hợp lý vì nó biết nhiều. Một LLM thuần chỉ dùng parameter đã học (và chữ trong prompt); không có cơ sở dữ liệu để tra, trừ khi được nối thêm công cụ tìm kiếm."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Few-shot = mô hình đang học (train) từ ví dụ\"",
+          "kind": "warn",
+          "blocks": ["Weight không đổi; ví dụ chỉ là input. Tắt cuộc trò chuyện, \"kiến thức\" từ ví dụ mất."]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Đoán token tiếp theo thì chỉ học được ngữ pháp\"",
+          "kind": "warn",
+          "blocks": [
+            "Để đoán tốt trên văn bản đa dạng, mô hình phải nắm cả kiến thức thế giới và quy luật suy luận xuất hiện trong văn bản — dù vẫn sai ở nhiều chỗ (GPT-3 cộng 2 chữ số đúng 100% nhưng cộng 3 chữ số chỉ 80.2% ở few-shot)."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Temperature cao làm mô hình sáng tạo / thông minh hơn\"",
+          "kind": "warn",
+          "blocks": ["Nó chỉ làm phân phối phẳng hơn: đa dạng hơn nhưng cũng dễ sai hơn."]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Xác suất cao = đúng sự thật\"",
+          "kind": "warn",
+          "blocks": [
+            "Mô hình học cái *thường xuất hiện* trong dữ liệu, không phải cái *đúng*. Đây là gốc của việc \"bịa\" ([[hallucination]]), [chương 09](09-finetuning-rlhf.html) bàn tiếp."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "papers",
+      "title": "Bài báo gốc",
+      "toc": "Papers",
+      "blocks": [
+        {
+          "type": "papers",
+          "items": [
+            {
+              "title": "Improving Language Understanding by Generative Pre-Training",
+              "year": 2018,
+              "venue": "OpenAI",
+              "href": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
+              "authors": "Alec Radford, Karthik Narasimhan, Tim Salimans, Ilya Sutskever",
+              "gist": "Pre-train Transformer decoder bằng language modeling trên văn bản không nhãn, rồi fine-tune với thay đổi kiến trúc tối thiểu — khởi đầu dòng GPT.",
+              "chips": ["GPT-1", "Pre-training", "Fine-tuning"],
+              "notes": "paper-gpt1"
+            },
+            {
+              "title": "Language Models are Few-Shot Learners",
+              "year": 2020,
+              "venue": "NeurIPS",
+              "href": "https://arxiv.org/abs/2005.14165",
+              "authors": "Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, and 26 other authors (OpenAI)",
+              "gist": "Scale lên 175B parameter và đánh giá trong chế độ zero / one / few-shot, không cập nhật gradient — \"prompt\" thành giao diện mới để dùng mô hình.",
+              "chips": ["GPT-3", "Few-shot", "In-context learning"],
+              "notes": "paper-gpt3"
+            }
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-gpt1",
+          "title": "GPT-1 (2018)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "Dữ liệu có nhãn cho từng tác vụ ngôn ngữ thì ít; văn bản không nhãn thì rất nhiều.",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "Pre-train Transformer decoder bằng language modeling trên văn bản không nhãn, rồi fine-tune với thay đổi kiến trúc tối thiểu (chỉ thêm 1 layer linear + token phân cách).",
+            {"type": "h3", "text": "Kết quả"},
+            {
+              "type": "ul",
+              "items": ["SOTA 9/12 tác vụ.", "+8.9% Story Cloze, +5.7% RACE, +1.5% MultiNLI (tuyệt đối)."]
+            },
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "Khởi đầu dòng GPT; xác lập công thức \"pre-train tổng quát → thích nghi cho tác vụ\".",
+            "[OpenAI PDF](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)"
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-gpt3",
+          "title": "GPT-3 (2020)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "Fine-tune vẫn cần hàng nghìn–chục nghìn ví dụ cho mỗi tác vụ; con người chỉ cần vài ví dụ hoặc một câu hướng dẫn.",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "Scale lên 175B parameter và đánh giá trong chế độ zero / one / few-shot, không cập nhật gradient.",
+            {"type": "h3", "text": "Kết quả"},
+            {
+              "type": "ul",
+              "items": [
+                "Mạnh trên nhiều tác vụ (TriviaQA few-shot 71.2%).",
+                "Người đọc chỉ phân biệt được tin ngắn (~200 từ) do GPT-3 175B viết với bài thật ở mức ~52% (gần đoán may).",
+                "Nêu rõ các tác vụ còn yếu và vấn đề rò rỉ dữ liệu."
+              ]
+            },
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "Cho thấy \"prompt\" là giao diện mới để dùng mô hình; là nền của ChatGPT sau khi được căn chỉnh ([chương 09](09-finetuning-rlhf.html)).",
+            "[arXiv:2005.14165](https://arxiv.org/abs/2005.14165)"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "tables",
+      "title": "Bảng dữ liệu",
+      "toc": "Data tables",
+      "blocks": [
+        "Bấm tiêu đề cột để sắp xếp; gõ vào ô lọc để tìm.",
+        {
+          "type": "h3",
+          "id": "table-gpt3",
+          "toc": "GPT-3 sizes",
+          "text": "Các mô hình GPT-3 (Table 2.1; tất cả train 300B token)"
+        },
+        {
+          "type": "table",
+          "variants": ["sticky-col", "nowrap"],
+          "sort": true,
+          "filter": "Filter models…",
+          "num": [1, 2, 3, 4, 5, 6, 7],
+          "head": [
+            "Model",
+            "$n_{params}$",
+            "$n_{layers}$",
+            "$d_{model}$",
+            "$n_{heads}$",
+            "$d_{head}$",
+            "Batch (tokens)",
+            "Learning rate"
+          ],
+          "rows": [
+            [
+              "GPT-3 Small",
+              {"value": "125000000", "text": "125M"},
+              "12",
+              "768",
+              "12",
+              "64",
+              {"value": "500000", "text": "0.5M"},
+              {"value": "0.0006", "text": "6.0·10⁻⁴"}
+            ],
+            [
+              "GPT-3 Medium",
+              {"value": "350000000", "text": "350M"},
+              "24",
+              "1024",
+              "16",
+              "64",
+              {"value": "500000", "text": "0.5M"},
+              {"value": "0.0003", "text": "3.0·10⁻⁴"}
+            ],
+            [
+              "GPT-3 Large",
+              {"value": "760000000", "text": "760M"},
+              "24",
+              "1536",
+              "16",
+              "96",
+              {"value": "500000", "text": "0.5M"},
+              {"value": "0.00025", "text": "2.5·10⁻⁴"}
+            ],
+            [
+              "GPT-3 XL",
+              {"value": "1300000000", "text": "1.3B"},
+              "24",
+              "2048",
+              "24",
+              "128",
+              {"value": "1000000", "text": "1M"},
+              {"value": "0.0002", "text": "2.0·10⁻⁴"}
+            ],
+            [
+              "GPT-3 2.7B",
+              {"value": "2700000000", "text": "2.7B"},
+              "32",
+              "2560",
+              "32",
+              "80",
+              {"value": "1000000", "text": "1M"},
+              {"value": "0.00016", "text": "1.6·10⁻⁴"}
+            ],
+            [
+              "GPT-3 6.7B",
+              {"value": "6700000000", "text": "6.7B"},
+              "32",
+              "4096",
+              "32",
+              "128",
+              {"value": "2000000", "text": "2M"},
+              {"value": "0.00012", "text": "1.2·10⁻⁴"}
+            ],
+            [
+              "GPT-3 13B",
+              {"value": "13000000000", "text": "13.0B"},
+              "40",
+              "5140\\*",
+              "40",
+              "128",
+              {"value": "2000000", "text": "2M"},
+              {"value": "0.0001", "text": "1.0·10⁻⁴"}
+            ],
+            {
+              "hl": true,
+              "cells": [
+                "**GPT-3 175B**",
+                {"value": "175000000000", "text": "175.0B"},
+                "96",
+                "12288",
+                "96",
+                "128",
+                {"value": "3200000", "text": "3.2M"},
+                {"value": "0.00006", "text": "0.6·10⁻⁴"}
+              ]
+            }
+          ]
+        },
+        {
+          "type": "p",
+          "class": "k-muted",
+          "text": "\\* Ô $d_{model}=5140$ của 13B là đúng như in trong bài; $40\\times128=5120$ nên có thể là lỗi in. Mọi mô hình dùng $n_{ctx}=2048$, $d_{ff}=4d_{model}$."
+        },
+        {"type": "h3", "id": "table-gpt1-gpt3", "toc": "GPT-1 vs GPT-3", "text": "GPT-1 và GPT-3"},
+        {
+          "type": "table",
+          "variants": ["compact"],
+          "head": ["", "GPT-1 (2018)", "GPT-3 175B (2020)"],
+          "rows": [
+            ["Layer / $d_{model}$ / head", "12 / 768 / 12", "96 / 12288 / 96"],
+            ["Parameter", "~116M (ước lượng, bài không ghi)", "175B"],
+            ["Context window", "512", "2048"],
+            ["Data", "BooksCorpus (>7,000 sách)", "~300B token từ CC, WebText2, Books, Wikipedia"],
+            ["Use on a task", "fine-tune", "zero / one / few-shot (không cập nhật weight)"]
+          ],
+          "sheet": true
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quiz",
+      "title": "Tự kiểm tra",
+      "toc": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "1. Câu \"con mèo ngủ ngon\" (4 token) cho ra bao nhiêu bài tập dự đoán token tiếp theo?",
+          "options": ["1", "3", "4", "6"],
+          "correct": 1,
+          "explain": "3 bài: con→mèo, con mèo→ngủ, con mèo ngủ→ngon. Không phải 4 vì token cuối không có \"token tiếp theo\" để làm đáp án; không phải 1 vì *mọi* vị trí đều là một bài tập; 6 là số cặp token, không liên quan."
+        },
+        {
+          "type": "quiz",
+          "q": "2. Mô hình cho token đúng xác suất 0.5. Cross-entropy (log tự nhiên) là bao nhiêu?",
+          "options": ["0.301", "0.5", "≈ 0.693", "1"],
+          "correct": 2,
+          "explain": "$-\\ln0.5=\\ln2\\approx0.693$. 0.301 là dùng log cơ số 10; 0.5 là lấy thẳng xác suất; 1 là log cơ số 2 (đơn vị bit) — cùng ý nhưng sai đơn vị đề hỏi."
+        },
+        {
+          "type": "quiz",
+          "q": "3. Few-shot trong GPT-3 nghĩa là:",
+          "options": [
+            "Fine-tune trên vài ví dụ",
+            "Đặt vài ví dụ trong prompt, không cập nhật weight",
+            "Train với batch nhỏ",
+            "Dùng vài mô hình cùng lúc"
+          ],
+          "correct": 1,
+          "explain": "Few-shot là in-context learning: ví dụ chỉ là chữ trong input. Phương án đầu là fine-tuning (có gradient, weight đổi); batch nhỏ và nhiều mô hình không liên quan."
+        },
+        {
+          "type": "quiz",
+          "q": "4. Hạ temperature từ 1 xuống 0.5 thì xác suất của token đứng đầu (\"đô\") thay đổi thế nào?",
+          "options": ["Tăng (0.823 → 0.979)", "Giảm", "Không đổi — temperature chỉ ảnh hưởng token hiếm"],
+          "correct": 0,
+          "explain": "Chia logits cho số < 1 làm chênh lệch giữa chúng lớn hơn, nên softmax nhọn hơn và token đầu chiếm nhiều hơn. \"Giảm\" xảy ra khi tăng T; temperature đổi mọi xác suất, không riêng token hiếm."
+        },
+        {
+          "type": "quiz",
+          "q": "5. Vì sao pre-training không cần người gán nhãn?",
+          "options": [
+            "Văn bản trên Internet đã được người gán nhãn sẵn",
+            "Nhãn (token tiếp theo) có sẵn trong chính văn bản",
+            "Mô hình tự bịa nhãn ngẫu nhiên rồi sửa dần"
+          ],
+          "correct": 1,
+          "explain": "Mỗi vị trí trong câu lấy token ngay sau làm đáp án — self-supervised. Internet không có nhãn sẵn; nhãn cũng không ngẫu nhiên mà là token thật."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Kết nối",
+      "toc": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Trước",
+              "text": "[05](05-tokens-embeddings.html) cho token; [06](06-transformer.html) cho Transformer decoder + causal mask; [02](02-learning.html) cho gradient descent."
+            },
+            {
+              "title": "Chương này",
+              "on": true,
+              "text": "Đoán token tiếp theo trên văn bản khổng lồ; GPT-1 fine-tune, GPT-3 few-shot."
+            },
+            {
+              "title": "Tiếp theo",
+              "text": "[08 Scaling Laws](08-scaling-laws.html): GPT-3 to hơn GPT-1 hơn 1000 lần. To bao nhiêu là đủ, và nên tăng parameter hay dữ liệu?"
+            },
+            {
+              "title": "Về sau",
+              "text": "[09](09-finetuning-rlhf.html): GPT-3 giỏi nối chữ nhưng chưa chắc làm theo ý người dùng → fine-tuning và RLHF. [10](10-inference-efficiency.html): sinh từng token tuần tự → KV cache."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

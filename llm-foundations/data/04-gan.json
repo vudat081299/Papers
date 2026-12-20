@@ -1,0 +1,460 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "title": "GAN",
+      "eyebrow": ["Chapter 04", "Deep learning classics", "Side branch"],
+      "vi": "Mạng đối kháng sinh dữ liệu — hai mạng thi đấu: kẻ làm giả và người kiểm định",
+      "lead": "Làm sao dạy máy *tạo ra* dữ liệu mới trông như thật, khi không có \"đáp án\" cho từng ảnh cần tạo? Chương này trả lời bằng [[GAN]]: cho một mạng làm giả và một mạng bắt giả đấu với nhau, cho tới khi đồ giả không còn phân biệt được. Chạm vào chữ gạch chấm để xem nghĩa.",
+      "meta": {
+        "stars": 2,
+        "starsLabel": "Learning priority 2 of 5",
+        "readtime": true,
+        "items": ["{en|Paper: Goodfellow et al., 2014}"]
+      }
+    },
+    {
+      "type": "callout",
+      "title": "Nhánh phụ · Side branch",
+      "kind": "note",
+      "blocks": [
+        "Người chỉ muốn hiểu LLM có thể đọc TL;DR rồi sang [chương 05](05-tokens-embeddings.html). **Vì sao chỉ ★2:** LLM không dùng cơ chế đối kháng này; LLM tạo văn bản bằng cách đoán từng token ([ch.07](07-pretraining.html)). GAN có giá trị ở đây vì nó cho thấy một cách khác để \"học tạo dữ liệu\", và cách hai mục tiêu có thể kéo nhau (giống phần reward model ở [ch.09](09-finetuning-rlhf.html))."
+      ]
+    },
+    {
+      "type": "tldr",
+      "id": "tldr",
+      "big": "Một mạng làm giả, một mạng bắt giả; cả hai cùng giỏi lên cho tới khi đồ giả giống thật đến mức người bắt chỉ còn đoán may rủi 50/50.",
+      "items": [
+        "[[Generator]] (G) biến một dãy số ngẫu nhiên thành một mẫu giả (ví dụ ảnh).",
+        "[[Discriminator]] (D) xem một mẫu và đoán nó thật hay giả.",
+        "D học để bắt giả giỏi hơn; G học để lừa D giỏi hơn. Nếu cả hai đủ mạnh và quá trình học diễn ra tốt, G tạo ra mẫu giống dữ liệu thật đến mức D chỉ còn đoán 50/50."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Ví von",
+      "kind": "analogy",
+      "blocks": [
+        "Kẻ làm tiền giả và cảnh sát. Cảnh sát học phát hiện tiền giả; kẻ làm giả rút kinh nghiệm từ những lần bị bắt để làm tinh vi hơn.",
+        "**Chỗ ví von không khớp:** trong GAN, G học trực tiếp từ \"lý do\" D nghi ngờ (gradient của D), không chỉ từ kết quả bị bắt hay không."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "intuition",
+      "level": 1,
+      "title": "Tạo dữ liệu giống thật nghĩa là gì?",
+      "toc": "Intuition",
+      "blocks": [
+        {"type": "h3", "id": "distribution", "toc": "Distribution", "text": "\"Phân phối\" là gì?"},
+        "Đo chiều cao 1000 học sinh, vẽ biểu đồ: phần lớn quanh 1m60, ít người rất cao hay rất thấp — hình cái chuông. Hình dạng đó gọi là [[probability-distribution|phân phối]] của dữ liệu.",
+        "\"Tạo dữ liệu giống thật\" = tạo mẫu mới sao cho **đám mẫu giả có cùng hình dạng phân phối** với đám mẫu thật. Không phải chép lại một mẫu thật cụ thể. Đó là việc của mọi [[Generative Model]].",
+        {"type": "h3", "id": "toy-1d", "toc": "A 1-D example", "text": "Ví dụ một chiều"},
+        "Thu nhỏ bài toán về một trục số, bốn bước, mỗi bước một tab:",
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "1 · Data",
+              "blocks": ["**Dữ liệu thật:** các số quanh 4, độ lệch chuẩn 0.5 — một cái chuông hẹp ở 4."]
+            },
+            {
+              "label": "2 · G",
+              "blocks": [
+                "**G** nhận một số ngẫu nhiên $z$ ([[latent vector]], ở đây chỉ một số, theo chuông chuẩn quanh 0) và trả về $G(z)=\\mu+s\\cdot z$ — chỉ có 2 parameter: $\\mu$ (dời) và $s$ (giãn). Ban đầu $\\mu=0$, $s=1$: chuông giả nằm ở 0, quá rộng."
+              ]
+            },
+            {
+              "label": "3 · D",
+              "blocks": ["**D** nhìn một số $x$ và cho xác suất \"thật\". Ban đầu dễ: số gần 0 → giả, số gần 4 → thật."]
+            },
+            {
+              "label": "4 · Learn",
+              "blocks": [
+                "G nhận được tín hiệu \"dịch về phía 4 thì D tin hơn\" → $\\mu$ tăng dần; rồi $s$ co lại cho khớp độ rộng. Khi phân phối giả trùng phân phối thật, ở mọi vị trí $x$ số mẫu thật và giả như nhau → D tốt nhất cũng chỉ trả lời $1/2$."
+              ]
+            }
+          ]
+        },
+        "**Kết quả mô phỏng** (D luôn tối ưu, G đi theo gradient — xem hình dưới): sau ~60 bước $\\mu\\approx4.00$, $s\\approx0.53$; sau 200 bước $s\\approx0.51$; giá trị mục tiêu tiến về $-\\log4\\approx-1.386$ đúng như định lý của bài báo.",
+        {
+          "type": "viz",
+          "id": "viz-gan-1d",
+          "title": "Generator vs Discriminator on a number line",
+          "label": "Interactive · toy model",
+          "attrs": {"data-k-minfont": ""},
+          "goal": "Thấy phân phối giả (G) dịch dần và co lại cho khớp phân phối thật; $D^* = p_{data}/(p_{data}+p_g)$ dần phẳng về $1/2$.",
+          "caption": [
+            "Đường chấm: phân phối thật $p_{data}$ (chuông quanh 4, độ lệch chuẩn 0.5). Đường liền: phân phối giả $p_g$ (chuông quanh $\\mu$, độ lệch chuẩn $s$). Đường đứt: $D(x)$, đọc theo trục phải 0–1. Dưới cùng: 15 điểm $z$ đều nhau, mũi tên tới $x=G(z)$ — G \"dời và giãn\" đám điểm (như Figure 1 bài báo). **Ideal D** (mặc định): D luôn tối ưu, G đi theo gradient của $C(G)$. **Realistic**: D là một [[sigmoid]] của hàm bậc hai, mỗi vòng D cập nhật $k$ bước nhỏ rồi G cập nhật một bước (chế độ này tự chạy 400 steps/s; khoảng 10 giây là tới 4000 vòng).",
+            "**Để ý:** Ideal — $p_g$ bám về $p_{data}$, $D^*$ phẳng dần về 0.5, $C\\to-\\log4$. Realistic, $k=1$: $\\mu$ về đúng 4 nhưng $s$ co dần về 0: G chỉ còn sinh ra \"một kiểu\" mẫu ([[mode collapse]]). Đây chính là \"Helvetica scenario\" bài báo cảnh báo: G gom nhiều $z$ về cùng một $x$ khi G được train quá nhiều so với D.",
+            "**Vì sao sụp?** Không phải vì D quá đơn giản: sigmoid của hàm bậc hai vẽ được đúng $D^*$ giữa hai cái chuông. Vấn đề là D học *chậm* hơn G. D vẫn tin \"càng gần 4 càng thật\", nên G dồn mọi điểm vào đúng đỉnh đó. Khi D kịp nhận ra đỉnh hẹp ấy toàn đồ giả thì G đã sụp. Bấm $k=50$ (D được 50 bước mỗi vòng): $s$ không sụp hẳn nữa nhưng cũng không đứng yên ở 0.5: nó lên xuống trong khoảng 0.1–0.9 — G co lại, bị D bắt, giãn ra, rồi lại co. Cuộc đuổi bắt không dứt này là một lý do GAN thật khó hội tụ.",
+            "Ideal minh hoạ định lý (D tối ưu ở mỗi bước) — trong thực tế không có D tối ưu. Realistic dùng D bậc hai và mẫu tất định, chỉ là đồ chơi; không suy ra tốc độ hay độ ổn định của GAN thật."
+          ],
+          "alt": [
+            "Ideal: $D^*(x)=p_{data}/(p_{data}+p_g)$; $C(\\mu,s)$ tính trên lưới 1201 điểm của $[-3, 9]$; G cập nhật $\\mu\\leftarrow\\mu-0.5\\,\\partial C/\\partial\\mu$, $s\\leftarrow\\max(0.05,\\ s-0.5\\,\\partial C/\\partial s)$. Kết quả: t=0: C=−0.023; t=20: μ=1.466, s=2.516; t=40: μ=2.796, s=1.949; t=60: μ=4.000, s=0.527, C=−1.385; t=200: s=0.509, C=−1.3861 ($-\\log4=-1.3863$).",
+            "Realistic: 64 mẫu $z$ cố định, $D(x)=\\sigma(w_0+w_1x+w_2x^2)$; mỗi vòng $k$ bước D (bước nhỏ, learning rate $0.1\\cdot(1,\\ 0.1,\\ 0.01)$ cho $w_0, w_1, w_2$) rồi một bước G (non-saturating). Sau 4000 vòng với $k=1$: lrG 0.01 → μ≈4.03, s≈0.04; lrG 0.05 → μ≈4.04, s≈0.0001 — G gom mọi $z$ về gần một điểm. Với $k=50$, lrG 0.01: từ vòng 1000 trở đi $s$ dao động trong khoảng 0.1–0.9, không sụp hẳn; vòng 4000: μ≈3.99, s≈0.62."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mechanism",
+      "level": 2,
+      "title": "Cách hoạt động, từng bước",
+      "toc": "Mechanism",
+      "blocks": [
+        {"type": "h3", "id": "training-loop", "toc": "Training loop", "text": "Một vòng huấn luyện"},
+        "Một vòng huấn luyện GAN, với hai mạng D và G train bằng [[backpropagation|backprop]]:",
+        {
+          "type": "stepper",
+          "id": "gan-steps",
+          "label": "One GAN training round, step by step",
+          "steps": [
+            {"title": "1 · Real batch", "text": "Lấy một [[mini-batch]] $m$ mẫu thật $x$ từ dữ liệu."},
+            {
+              "title": "2 · Fake batch",
+              "text": "Lấy $m$ vector nhiễu $z$ (ví dụ Gaussian), cho qua G được $m$ mẫu giả $G(z)$."
+            },
+            {
+              "title": "3 · Update D (k steps)",
+              "text": "Tăng $\\log D(x)$ trên mẫu thật và $\\log(1 - D(G(z)))$ trên mẫu giả — tức là phân loại thật/giả tốt hơn."
+            },
+            {
+              "title": "4 · Update G (1 step)",
+              "text": "Với một mini-batch nhiễu mới: làm $D(G(z))$ tăng — gradient đi xuyên qua D về G (backprop). Algorithm 1 viết là giảm $\\log(1 - D(G(z)))$; bản \"tăng $\\log D(G(z))$\" là mẹo thực hành ở dưới."
+            },
+            {"title": "5 · Repeat", "text": "Lặp lại. Bài báo dùng $k = 1$."}
+          ]
+        },
+        {"type": "h3", "id": "minimax", "toc": "Minimax objective", "text": "Hàm mục tiêu: trò chơi minimax"},
+        {
+          "type": "formula",
+          "label": "GAN value function",
+          "tex": "\\begin{aligned}\\min_G\\max_D\\ V(D,G) = {}&\\mathbb E_{x\\sim p_{data}}[\\log D(x)]\\\\ &+ \\mathbb E_{z\\sim p_z}[\\log(1-D(G(z)))]\\end{aligned}",
+          "legend": [
+            ["$D(x)\\in(0,1)$", "xác suất D cho rằng $x$ là thật"],
+            ["$G(z)$", "mẫu giả tạo từ nhiễu $z$"],
+            ["$p_{data}$, $p_z$", "phân phối dữ liệu thật; phân phối nhiễu"],
+            ["$\\mathbb E$", "\"trung bình theo\""]
+          ],
+          "say": "Đọc thành lời: D muốn $V$ **lớn** (cho mẫu thật điểm gần 1, mẫu giả gần 0); G muốn $V$ **nhỏ** (làm $D(G(z))$ gần 1). Đây là một trò chơi [[minimax]]."
+        },
+        {"type": "h3", "id": "optimal-d", "toc": "Optimal D", "text": "D tối ưu khi G cố định"},
+        {
+          "type": "formula",
+          "label": "Optimal discriminator",
+          "tex": "D^*_G(x) = \\frac{p_{data}(x)}{p_{data}(x)+p_g(x)}",
+          "legend": [
+            ["$p_g$", "phân phối của mẫu do G sinh ra"]
+          ],
+          "say": "Đọc thành lời: tại mỗi $x$, D tốt nhất trả lời đúng \"tỉ lệ thật\" ở vị trí đó. Nếu $p_g=p_{data}$ thì $D^*=1/2$ ở mọi nơi. Ví dụ $p_{data}(x)=0.3$, $p_g(x)=0.1$ → $D^*=0.3/0.4=0.75$."
+        },
+        {
+          "type": "h3",
+          "id": "non-saturating",
+          "toc": "Non-saturating trick",
+          "text": "Mẹo thực hành: non-saturating loss"
+        },
+        "Lúc đầu G rất dở, D dễ dàng cho $D(G(z))\\approx0$ → $\\log(1-D(G(z)))$ gần như phẳng, gradient cho G rất yếu. Bài báo (§3) nói có thể cho G **maximize** $\\log D(G(z))$ thay vì minimize $\\log(1-D(G(z)))$: cùng điểm cố định của động lực G–D, gradient mạnh hơn lúc đầu. (Algorithm 1 trong bài vẫn viết dạng minimize; dạng maximize là biến thể được đề xuất.)",
+        {
+          "type": "viz",
+          "id": "viz-g-loss",
+          "title": "Saturating vs non-saturating generator loss",
+          "attrs": {"data-k-minfont": ""},
+          "goal": "Thấy vì sao lúc đầu $\\log(1-D)$ cho G gần như không có tín hiệu, còn $-\\log D$ thì có. Trục ngang là điểm thô $a$ mà D tính trước sigmoid, $D=\\sigma(a)$; G muốn đẩy $a$ sang phải.",
+          "caption": "Hai đường là hai loss G muốn làm **nhỏ**: $\\log(1-D)$ (bản gốc, màu cam) và $-\\log D$ (mẹo thực hành, màu xanh). Đoạn thẳng ngắn là tiếp tuyến tại $a$ đang chọn; độ dốc của nó là cường độ tín hiệu gradient G nhận được. **Để ý:** ở $a=-4.6$ ($D\\approx0.01$, G còn rất dở) đường cam gần như nằm ngang (độ dốc −0.01) còn đường xanh dốc (−0.99). Kéo $a$ sang phải, hai độ dốc đổi vai — nhưng cả hai loss cùng giảm khi $D$ tăng, nên cùng điểm cân bằng.",
+          "alt": "Với $D=\\sigma(a)$: $\\frac{d}{da}\\log(1-\\sigma(a))=-\\sigma(a)=-D$ và $\\frac{d}{da}[-\\log\\sigma(a)]=-(1-\\sigma(a))=-(1-D)$. Khi $D\\approx0$, bản gốc cho độ dốc ≈ 0 (bão hoà), bản non-saturating cho độ dốc ≈ −1."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "deep-dive",
+      "level": 3,
+      "title": "Đào sâu",
+      "toc": "Deep dive",
+      "blocks": [
+        "Cho người muốn đọc chứng minh, thuật toán, hay so với LLM. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.",
+        {
+          "type": "details",
+          "summary": "Chứng minh $D^*$ (Proposition 1)",
+          "deep": true,
+          "blocks": [
+            {"type": "math", "tex": "V=\\int_x p_{data}(x)\\log D(x) + p_g(x)\\log(1-D(x))\\,dx"},
+            "Với mỗi $x$, hàm $y\\mapsto a\\log y + b\\log(1-y)$ đạt cực đại trên $[0,1]$ tại $y=a/(a+b)$ (đạo hàm $a/y - b/(1-y)=0$). Thay $a=p_{data}(x)$, $b=p_g(x)$ ra $D^*$."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Theorem 1: cực tiểu toàn cục là $-\\log 4$",
+          "deep": true,
+          "blocks": [
+            "Thay $D^*$ vào:",
+            {
+              "type": "math",
+              "tex": "\\begin{aligned}C(G)=\\max_D V &= -\\log4 + \\mathrm{KL}\\!\\left(p_{data}\\,\\middle\\|\\,\\tfrac{p_{data}+p_g}{2}\\right)+\\mathrm{KL}\\!\\left(p_g\\,\\middle\\|\\,\\tfrac{p_{data}+p_g}{2}\\right)\\\\ &= -\\log 4 + 2\\,\\mathrm{JSD}(p_{data}\\|p_g)\\end{aligned}"
+            },
+            "Vì [[jensen-shannon-divergence|JSD]] ≥ 0 và bằng 0 khi và chỉ khi hai phân phối bằng nhau, cực tiểu toàn cục là $-\\log4$, đạt tại $p_g=p_{data}$. Khi hai phân phối tách rời hoàn toàn, JSD = $\\log2$ → $C=0$ (khớp với $C\\approx-0.023$ lúc đầu của mô phỏng). KL ở đây là [[KL Divergence]]."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Giả định của lý thuyết",
+          "deep": true,
+          "blocks": [
+            "Kết quả trong không gian hàm *non-parametric* (G, D có capacity vô hạn, D được tối ưu đến cùng mỗi bước). Mạng thật có capacity hữu hạn và chỉ cập nhật vài bước → không có bảo đảm hội tụ; thực tế GAN nổi tiếng khó train."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Algorithm 1 (bài báo)",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "code",
+              "text": "for số vòng lặp:\n    for k bước:\n        lấy {z_1..z_m} ~ p_z ; {x_1..x_m} ~ p_data\n        D: đi LÊN theo ∇_θd (1/m) Σ [log D(x_i) + log(1 − D(G(z_i)))]\n    lấy {z_1..z_m} ~ p_z\n    G: đi XUỐNG theo ∇_θg (1/m) Σ log(1 − D(G(z_i)))     # thực hành: đi LÊN theo log D(G(z_i))"
+            },
+            "Bài báo dùng $k=1$ và [[momentum]]."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Vấn đề thực tế: mode collapse, đánh giá, ổn định",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**[[Mode collapse]]** (bài báo gọi là \"Helvetica scenario\", §6; tên \"mode collapse\" xuất hiện về sau): G gom nhiều $z$ về cùng một $x$ → thiếu đa dạng; bài báo cảnh báo xảy ra khi train G quá nhiều mà không cập nhật D (D phải được \"đồng bộ\" với G). Chế độ Realistic của hình ở mục Basics tái hiện đúng cơ chế này: D học chậm ($k=1$) thì $s\\to0$; cho D nhiều bước hơn ($k=50$) thì không sụp hẳn.",
+                "**Đánh giá khó:** không có $p_g(x)$ tường minh để tính likelihood. Bài báo dùng ước lượng Parzen window và tự thừa nhận phương pháp này có phương sai khá cao, không hoạt động tốt ở không gian nhiều chiều (§5); về sau cộng đồng dùng FID, IS.",
+                "**Huấn luyện mất ổn định** (nhận định chung của cộng đồng, không phải kết quả của bài báo): D quá mạnh → gradient cho G biến mất; các cải tiến về sau: DCGAN (2015), WGAN (2017), spectral normalization (2018), StyleGAN (2019)."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Đối chiếu với LLM",
+          "deep": true,
+          "blocks": [
+            "LLM là mô hình sinh có **likelihood tường minh**: $p(x)=\\prod_t p(x_t\\mid x_{<t})$ và được train bằng maximum likelihood ([ch.07](07-pretraining.html)). GAN không cho likelihood nhưng sinh mẫu một lượt. Phần lớn sinh văn bản hiện nay theo hướng [[autoregressive]] (sinh từng token, token sau dựa trên các token trước); sinh ảnh hiện nay chủ yếu dùng diffusion model (ngoài phạm vi khoá)."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "pitfalls",
+      "title": "Hiểu lầm thường gặp",
+      "toc": "Pitfalls",
+      "blocks": [
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"G học bằng cách sao chép ảnh thật\"",
+          "kind": "warn",
+          "blocks": [
+            "Nghe hợp lý vì kết quả trông giống ảnh thật. Thực tế G **không bao giờ nhìn thấy ảnh thật trực tiếp** — nó chỉ nhận gradient đi qua D. Mục tiêu là khớp *phân phối*, không phải chép một mẫu (dù trên dữ liệu nhỏ GAN vẫn có thể ghi nhớ)."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"D đoán 50% nghĩa là D đã hỏng\"",
+          "kind": "warn",
+          "blocks": [
+            "Ở điểm cân bằng lý tưởng, $D=1/2$ là kết quả *đúng* — không còn gì để phân biệt. Nhưng trong thực tế D≈0.5 cũng có thể vì D quá yếu; cần nhìn mẫu sinh ra và các chỉ số khác."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Loss của G giảm nghĩa là ảnh đẹp hơn\"",
+          "kind": "warn",
+          "blocks": ["Hai mạng kéo nhau nên loss từng mạng dao động, không phản ánh chất lượng một cách đơn điệu."]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Định lý đảm bảo GAN hội tụ\"",
+          "kind": "warn",
+          "blocks": [
+            "Chỉ trong không gian hàm lý tưởng với D tối ưu. Chế độ Realistic của hình ở trên cho thấy mode collapse khi D học chậm, và dao động không dứt khi D học nhanh hơn."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "papers",
+      "title": "Bài báo gốc",
+      "toc": "Paper",
+      "blocks": [
+        {
+          "type": "papers",
+          "items": [
+            {
+              "title": "Generative Adversarial Nets",
+              "year": 2014,
+              "venue": "NIPS",
+              "href": "https://arxiv.org/abs/1406.2661",
+              "authors": "Ian J. Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley, Sherjil Ozair, Aaron Courville, Yoshua Bengio",
+              "gist": "Biến việc học mô hình sinh thành trò chơi giữa G và D, chỉ cần backprop, không cần Markov chain; chứng minh cân bằng toàn cục tại $p_g=p_{data}$.",
+              "chips": ["GAN", "Generative Model", "Minimax"],
+              "notes": "paper-gan"
+            }
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-gan",
+          "title": "Generative Adversarial Nets (2014)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "Các mô hình sinh sâu thời đó cần tính toán xác suất khó (Markov chain, suy luận xấp xỉ).",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "Biến việc học mô hình sinh thành trò chơi giữa G và D; chỉ cần backprop, không cần Markov chain.",
+            {"type": "h3", "text": "Kết quả"},
+            {
+              "type": "ul",
+              "items": [
+                "Chứng minh cân bằng toàn cục tại $p_g=p_{data}$ (giá trị $-\\log4$, $D=1/2$).",
+                "Thử trên MNIST, TFD, CIFAR-10; ước lượng Parzen log-likelihood MNIST 225 ± 2, TFD 2057 ± 26 — cạnh tranh với các phương pháp đương thời."
+              ]
+            },
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "Gián tiếp — làm quen với tư duy \"mô hình sinh\" và \"hai mục tiêu tối ưu kéo nhau\"; ý tưởng dùng một mạng đánh giá để dẫn dắt mạng sinh có họ hàng xa với reward model trong RLHF (ch.09), dù cơ chế khác.",
+            "[arXiv:1406.2661](https://arxiv.org/abs/1406.2661)"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "tables",
+      "title": "Bảng dữ liệu",
+      "toc": "Data tables",
+      "blocks": [
+        {"type": "h3", "id": "table-roles", "toc": "D vs G", "text": "Discriminator và Generator"},
+        {
+          "type": "table",
+          "variants": ["compact", "sticky-col"],
+          "head": ["", "Discriminator D", "Generator G"],
+          "rows": [
+            ["**Input**", "mẫu $x$ (thật hoặc giả)", "nhiễu $z\\sim p_z$"],
+            ["**Output**", "xác suất \"thật\" $\\in(0,1)$", "mẫu giả $G(z)$"],
+            ["**Muốn**", "$D(x)\\to1$, $D(G(z))\\to0$", "$D(G(z))\\to1$"],
+            ["**Loss (thực hành)**", "$-\\log D(x)-\\log(1-D(G(z)))$", "$-\\log D(G(z))$"],
+            {"hl": true, "cells": ["**Tại cân bằng lý tưởng**", "$D=1/2$ mọi nơi", "$p_g=p_{data}$"]}
+          ],
+          "sheet": true
+        },
+        {
+          "type": "h3",
+          "id": "table-parzen",
+          "toc": "Parzen log-likelihood",
+          "text": "Parzen log-likelihood (GAN Table 1)"
+        },
+        "Bấm tiêu đề cột để sắp xếp. Cao hơn là tốt hơn; ± là sai số chuẩn.",
+        {
+          "type": "table",
+          "variants": ["sticky-col"],
+          "sort": true,
+          "num": [1, 2],
+          "head": ["Model", "MNIST", "TFD"],
+          "rows": [
+            ["DBN", {"value": "138", "text": "138 ± 2"}, {"value": "1909", "text": "1909 ± 66"}],
+            ["Stacked CAE", {"value": "121", "text": "121 ± 1.6"}, {"value": "2110", "text": "2110 ± 50"}],
+            ["Deep GSN", {"value": "214", "text": "214 ± 1.1"}, {"value": "1890", "text": "1890 ± 29"}],
+            {
+              "hl": true,
+              "cells": [
+                "**Adversarial nets**",
+                {"value": "225", "text": "225 ± 2"},
+                {"value": "2057", "text": "2057 ± 26"}
+              ]
+            }
+          ],
+          "caption": "Trên TFD, Stacked CAE (2110) cao hơn GAN (2057); bài báo chỉ nói \"cạnh tranh\". Parzen window có phương sai cao ở không gian nhiều chiều (tác giả tự nêu, §5)."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quiz",
+      "title": "Tự kiểm tra",
+      "toc": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "1. Ở một điểm $x$, $p_{data}(x)=0.3$ và $p_g(x)=0.1$. $D^*(x)$ là bao nhiêu?",
+          "options": ["0.25", "0.5", "0.75", "3"],
+          "correct": 2,
+          "explain": "$0.3/(0.3+0.1)=0.75$. 0.25 là lấy $p_g$ làm tử số (tỉ lệ giả); 0.5 là giá trị chỉ đúng khi hai phân phối bằng nhau; 3 là $p_{data}/p_g$ — quên cộng ở mẫu, và không còn là xác suất."
+        },
+        {
+          "type": "quiz",
+          "q": "2. Vì sao lúc đầu nên cho G maximize $\\log D(G(z))$ thay vì minimize $\\log(1-D(G(z)))$?",
+          "options": [
+            "Vì nó cho một điểm cân bằng khác, tốt hơn",
+            "Vì lúc đầu $D(G(z))\\approx0$, $\\log(1-D)$ gần phẳng nên gradient yếu, còn $\\log D$ dốc",
+            "Vì $\\log(1-D)$ không tính được khi $D=0$"
+          ],
+          "correct": 1,
+          "explain": "Cùng điểm cố định của động lực G–D, chỉ khác độ mạnh gradient lúc đầu. $\\log(1-0)=0$ vẫn tính được — vấn đề là nó gần phẳng, không phải không xác định."
+        },
+        {
+          "type": "quiz",
+          "q": "3. Generator học từ đâu?",
+          "options": ["Ảnh thật, trực tiếp", "Gradient đi qua Discriminator", "Nhãn lớp", "Reward từ con người"],
+          "correct": 1,
+          "explain": "G không nhận ảnh thật; nhãn lớp không có trong GAN gốc; reward từ con người là RLHF (ch.09)."
+        },
+        {
+          "type": "quiz",
+          "q": "4. Một GAN tạo ra 1000 ảnh mặt người nhưng gần như giống hệt nhau. Gọi hiện tượng này là gì?",
+          "options": ["Overfitting", "Mode collapse", "Vanishing gradient"],
+          "correct": 1,
+          "explain": "Mode collapse (bài báo gốc gọi là \"Helvetica scenario\"): G gom nhiều $z$ về cùng một $x$. Overfitting là ghi nhớ dữ liệu train — ảnh vẫn có thể đa dạng; vanishing gradient là tín hiệu học yếu, có thể là một nguyên nhân chứ không phải tên hiện tượng."
+        },
+        {
+          "type": "quiz",
+          "q": "5. Ở điểm cân bằng lý tưởng, giá trị $V(D^*,G^*)$ bằng bao nhiêu (log tự nhiên)?",
+          "options": ["0", "0.5", "$-\\log4\\approx-1.386$", "$-\\log2\\approx-0.693$"],
+          "correct": 2,
+          "explain": "$D=1/2$ ở mọi nơi nên $V=\\log\\frac12+\\log\\frac12=-\\log4$. 0 là giá trị khi hai phân phối tách rời hoàn toàn; 0.5 là giá trị của $D$, không phải $V$; $-\\log2$ là quên một trong hai số hạng."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Kết nối",
+      "toc": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Trước",
+              "text": "[01 Neural Network](01-neural-network.html), [02 Gradient Descent & Backprop](02-learning.html): G và D là hai neural network train bằng backprop. [03 CNN, AlexNet & ResNet](03-cnn-resnet.html): trong thực tế G, D thường là CNN."
+            },
+            {
+              "title": "Chương này",
+              "on": true,
+              "text": "Hai mạng đấu nhau để học tạo dữ liệu — một mô hình sinh không có likelihood tường minh."
+            },
+            {
+              "title": "Tiếp theo",
+              "text": "[05 Tokenization & Embedding](05-tokens-embeddings.html): chuyển sang ngôn ngữ — trước hết phải biến chữ thành số."
+            },
+            {
+              "title": "Về sau",
+              "text": "[07 Pre-training](07-pretraining.html): LLM cũng là mô hình sinh, nhưng học bằng cách [[next-token-prediction|đoán token tiếp theo]], không đối kháng. [09 Fine-tuning & RLHF](09-finetuning-rlhf.html): [[reward model]] chấm điểm câu trả lời — một mạng đánh giá dẫn dắt mạng sinh, nhưng điểm đó học từ sở thích con người, không phải phân biệt thật/giả."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

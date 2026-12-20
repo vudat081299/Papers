@@ -1,0 +1,982 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "id": "title",
+      "title": "KV Cache, Quantization & MoE",
+      "eyebrow": ["Chapter 10", "Scale, alignment & efficiency"],
+      "vi": "Chạy LLM nhanh và rẻ — nhanh hơn, nhẹ hơn, tốn ít tính toán hơn",
+      "lead": "Một mô hình hàng trăm tỉ [[Parameter]] — làm sao trả lời nhanh, vừa bộ nhớ [[GPU]], và không tốn quá nhiều tính toán? Chương cuối trả lời bằng ba mẹo, mỗi mẹo chống một vấn đề: [[KV Cache]] (chống tính lặp), [[Quantization]] (chống nặng) và [[Mixture of Experts]] (chống tính thừa).",
+      "meta": {
+        "stars": 4,
+        "starsLabel": "Learning priority 4 of 5",
+        "readtime": true,
+        "items": [
+          "{en|Papers: Shazeer 2017, 2019 · Dettmers et al. 2022 · Frantar et al. 2022 · Fedus et al. 2021 · Ainslie et al. 2023 · Jiang et al. 2024}"
+        ]
+      }
+    },
+    {
+      "type": "tldr",
+      "id": "tldr",
+      "big": "Ba mẹo, ba vấn đề: đừng tính lại thứ đã tính, đừng lưu số chính xác hơn mức cần, đừng chạy cả mạng khi chỉ cần một phần.",
+      "items": [
+        "**[[KV Cache]]** — bỏ *tính lặp*: khi sinh từng token, các vector [[key]] và [[value]] (chương 06) của token cũ không đổi, nên lưu lại dùng tiếp thay vì tính lại. Đổi bộ nhớ lấy tốc độ.",
+        "**[[Quantization]]** — giảm *dung lượng*: lưu mỗi [[Weight]] bằng ít bit hơn (16 → 8 → 4 bit), mô hình nhẹ đi 2–4 lần, chấp nhận sai số nhỏ.",
+        "**[[Mixture of Experts]] (MoE)** — bỏ *tính thừa*: thay một khối [[feed-forward-network|FFN]] to bằng nhiều \"chuyên gia\", mỗi token chỉ gọi vài chuyên gia. Mô hình có nhiều parameter nhưng mỗi token chỉ dùng một phần."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Ví von",
+      "kind": "analogy",
+      "blocks": [
+        {
+          "type": "ul",
+          "items": [
+            "**KV cache** — làm bài toán dài: ghi kết quả trung gian ra giấy nháp thay vì tính lại từ đầu mỗi bước.",
+            "**Quantization** — lưu ảnh JPEG thay vì ảnh RAW: nhẹ hơn nhiều, mắt khó thấy khác.",
+            "**MoE** — bệnh viện có nhiều bác sĩ chuyên khoa; lễ tân (router) chỉ gửi bạn tới 1–2 bác sĩ phù hợp chứ không khám tất cả."
+          ]
+        },
+        "**Chỗ ví von không khớp:** giấy nháp vẫn phải *đọc lại* toàn bộ ở mỗi bước — cache bỏ được việc tính lại, không bỏ được việc đọc. Quantization làm tròn từng con số chứ không nén theo vùng như JPEG. Và \"chuyên gia\" trong MoE không chuyên về chủ đề nào rõ ràng (toán, lịch sử…): router chọn cho từng token, ở từng layer."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "kv-cache",
+      "level": 1,
+      "title": "Phần A — KV cache: đừng tính lại",
+      "toc": "A · KV Cache",
+      "blocks": [
+        {
+          "type": "tldr",
+          "label": "TL;DR · Part A",
+          "ariaLabel": "TL;DR Part A",
+          "big": "Lưu key và value của token cũ để mỗi bước chỉ tính cho token mới: hết tính lặp, đổi lại bộ nhớ lớn dần theo độ dài."
+        },
+        {"type": "h3", "id": "kv-sequential", "toc": "Why a cache", "text": "Sinh văn bản là tuần tự"},
+        "Để viết \"Hà Nội là thủ đô\", mô hình phải có \"đô\" trước khi đoán token sau đó. Đây là giai đoạn [[Inference]]: mỗi bước, token mới cần attention tới **mọi token trước** — tức cần [[Key]] $K$ và [[Value]] $V$ của chúng (chương 06).",
+        "**Quan sát then chốt:** nhờ [[Causal Mask]], $K$ và $V$ của token cũ **không bao giờ đổi** khi thêm token mới (token cũ không nhìn token mới). Vậy tính một lần, cất vào bộ nhớ (cache), mỗi bước chỉ tính $q,k,v$ cho **token mới** rồi nối $k,v$ vào cache.",
+        {"type": "h3", "id": "kv-count", "toc": "Counting work", "text": "Đếm số lần phải tính"},
+        "Đếm số lần phải tính cặp $k,v$ (cho mỗi layer) khi prompt có $P$ token và sinh $T$ token:",
+        {
+          "type": "table",
+          "variants": ["compact"],
+          "num": [0, 1, 2, 3],
+          "head": ["$P$", "$T$", "No cache: $TP+\\frac{T(T-1)}{2}$", "With cache: $P+T-1$"],
+          "rows": [
+            ["10", "10", "145", "19"],
+            ["100", "100", "14,950", "199"],
+            {"hl": true, "cells": ["1000", "1000", "1,499,500", "1,999"]}
+          ],
+          "sheet": true
+        },
+        "Không cache: chi phí tăng theo **bình phương** độ dài; có cache: **tuyến tính**. Đây là số lần tính $k,v$; mỗi bước attention vẫn phải đọc toàn bộ cache, tức $O(n)$ mỗi bước.",
+        {"type": "h3", "id": "kv-memory", "toc": "The price: memory", "text": "Cái giá: bộ nhớ"},
+        "Mỗi token cần lưu $k$ và $v$ ở mọi layer. Với GPT-3 175B (96 layer, 96 head × 128 chiều = 12,288), lưu bằng [[FP16]] (2 byte mỗi số):",
+        {
+          "type": "math",
+          "tex": "\\begin{aligned}&2\\ (k,v)\\times96\\ \\text{layer}\\times12288\\times2\\ \\text{byte}\\\\&\\approx4.72\\ \\text{MB mỗi token}\\end{aligned}"
+        },
+        "Một chuỗi đầy 2048 token ≈ **9.66 GB** — chỉ cho cache, chưa kể weight, và nhân thêm theo số người dùng cùng lúc. (GB trong chương này = $10^9$ byte.)",
+        {
+          "type": "h3",
+          "id": "kv-share",
+          "toc": "MQA and GQA",
+          "text": "Giảm cache: cho các head dùng chung K/V"
+        },
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {"type": "h4", "text": "Multi-head (thường)"},
+                "Mỗi [[Attention Head]] có một cặp K/V riêng. Chất lượng tốt nhất, cache to nhất."
+              ]
+            },
+            {
+              "blocks": [
+                {"type": "h4", "text": "MQA"},
+                "[[Multi-Query Attention]]: mọi head dùng **1** cặp K/V. Cache nhỏ nhất."
+              ]
+            },
+            {
+              "kind": "good",
+              "blocks": [
+                {"type": "h4", "text": "GQA"},
+                "[[Grouped-Query Attention]]: chia head thành nhóm, mỗi nhóm một cặp K/V — chất lượng gần multi-head, tốc độ gần MQA."
+              ]
+            }
+          ]
+        },
+        "Ví dụ cấu hình 80 layer, 64 query head, 8 KV head × 128 chiều (kiểu Llama 2 70B), FP16, 4096 token: cache ≈ **1.34 GB**/chuỗi thay vì 10.7 GB nếu mọi head có K/V riêng (giảm 8 lần). MQA do Shazeer đề xuất năm 2019; bài GQA (Ainslie et al. 2023) mô tả lại và so sánh hai cách.",
+        {
+          "type": "viz",
+          "id": "viz-kv-cache-race",
+          "title": "Generating tokens: no cache vs cache",
+          "attrs": {"data-k-minfont": ""},
+          "goal": "Thấy không cache phải tính lại K,V của mọi token cũ ở mỗi bước (chi phí tăng dần), có cache chỉ tính cho token mới (chi phí mỗi bước không đổi) nhưng bộ nhớ cache lớn dần.",
+          "caption": "Bấm Step để sinh từng token, Play để chạy liền, kéo P và T để đổi độ dài. Ô xám là prompt, ô xanh là token đã sinh, ô cam là token đang phải tính k,v ở bước này, ô có vạch đáy là k,v đã nằm trong [[KV Cache]]; ô viền đứt là token vừa sinh ra (k,v của nó sẽ được tính ở bước sau, nên chưa tính vào bộ nhớ cache). **Để ý:** ở mỗi bước, có cache vẫn phải làm attention của 1 query với toàn bộ cache (chi phí đọc bộ nhớ tăng theo độ dài) — cache bỏ được phần **tính lại**, không bỏ được việc **đọc**. Đếm theo \"số token phải chiếu k,v\" mỗi layer, bỏ qua hằng số [[FLOPs]]; đủ để thấy bậc tăng.",
+          "alt": "Bước $t$ sinh token thứ $t$; chuỗi đang có $P+t-1$ token. Không cache: tính k,v cho cả $P+t-1$ token, tổng $TP+T(T-1)/2$. Có cache: bước 1 (prefill) tính $P$, mỗi bước sau tính 1, tổng $P+T-1$. Với $P=T=10$: 145 so với 19; $P=T=100$: 14,950 so với 199. Bộ nhớ cache sau bước $t$ = $(P+t-1)$ × byte mỗi token (với $P=4$, $T=20$: 23 × 4.72 MB ≈ 108.5 MB); GPT-3 175B FP16 là 4,718,592 byte (≈ 4.72 MB) mỗi token, 2048 token ≈ 9.66 GB."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quantization",
+      "level": 1,
+      "title": "Phần B — Quantization: lưu số bằng ít bit hơn",
+      "toc": "B · Quantization",
+      "blocks": [
+        {
+          "type": "tldr",
+          "label": "TL;DR · Part B",
+          "ariaLabel": "TL;DR Part B",
+          "big": "Làm tròn mỗi weight về một trong ít mức nguyên: mô hình nhẹ 2–4 lần, sai số nhỏ — trừ khi bit quá ít hoặc có một giá trị bất thường."
+        },
+        {
+          "type": "h3",
+          "id": "q-memory",
+          "toc": "Weight memory",
+          "text": "Bộ nhớ weight = số parameter × số byte mỗi parameter"
+        },
+        "Một [[Parameter]] lưu bằng FP32 tốn 4 byte, [[FP16]]/BF16 2 byte, [[INT8]] 1 byte, [[INT4]] nửa byte:",
+        {
+          "type": "table",
+          "variants": ["compact"],
+          "num": [1, 2, 3, 4],
+          "head": ["Model", "FP32 (4 byte)", "FP16/BF16 (2 byte)", "INT8 (1 byte)", "INT4 (0.5 byte)"],
+          "rows": [
+            ["7B", "28 GB", "14 GB", "7 GB", "3.5 GB"],
+            ["70B", "280 GB", "140 GB", "70 GB", "35 GB"],
+            ["175B", "700 GB", "350 GB", "175 GB", "87.5 GB"]
+          ],
+          "sheet": true
+        },
+        {
+          "type": "p",
+          "class": "k-muted",
+          "text": "(Chưa tính KV cache, activation, và phần phụ như hệ số [[Scale]].)"
+        },
+        {
+          "type": "h3",
+          "id": "q-absmax",
+          "toc": "Absmax by hand",
+          "text": "Cách đơn giản nhất: absmax đối xứng"
+        },
+        "Tìm giá trị tuyệt đối lớn nhất của nhóm weight, chia khoảng $[-\\max, \\max]$ thành các bậc nguyên, làm tròn từng weight về bậc gần nhất. Ví dụ 8 weight: (0.12; −0.50; 0.33; 0.05; −0.21; 0.48; −0.07; 0.26), max $|w|=0.50$.",
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "8 bit",
+              "blocks": [
+                "Bậc nguyên −127…127, scale $=0.5/127\\approx0.00394$.",
+                {
+                  "type": "table",
+                  "variants": ["compact"],
+                  "num": [1, 2, 3, 4, 5, 6, 7, 8],
+                  "head": ["Original $w$", "0.12", "−0.50", "0.33", "0.05", "−0.21", "0.48", "−0.07", "0.26"],
+                  "rows": [
+                    [
+                      "Restored $\\hat w$",
+                      "0.118",
+                      "−0.500",
+                      "0.331",
+                      "0.051",
+                      "−0.209",
+                      "0.480",
+                      "−0.071",
+                      "0.260"
+                    ]
+                  ],
+                  "sheet": true
+                },
+                "Sai số lớn nhất **0.0019** — gần như không mất gì."
+              ]
+            },
+            {
+              "label": "4 bit",
+              "blocks": [
+                "Bậc nguyên −7…7, scale $=0.5/7\\approx0.0714$.",
+                {
+                  "type": "table",
+                  "variants": ["compact"],
+                  "num": [1, 2, 3, 4, 5, 6, 7, 8],
+                  "head": ["Original $w$", "0.12", "−0.50", "0.33", "0.05", "−0.21", "0.48", "−0.07", "0.26"],
+                  "rows": [
+                    [
+                      "Restored $\\hat w$",
+                      "0.143",
+                      "−0.500",
+                      "0.357",
+                      "0.071",
+                      "−0.214",
+                      "0.500",
+                      "−0.071",
+                      "0.286"
+                    ]
+                  ],
+                  "sheet": true
+                },
+                "Sai số lớn nhất **0.027** — chấp nhận được."
+              ]
+            },
+            {
+              "label": "2 bit",
+              "blocks": [
+                "Bậc nguyên −1…1 (chỉ 3 mức), scale $=0.5$.",
+                {
+                  "type": "table",
+                  "variants": ["compact"],
+                  "num": [1, 2, 3, 4, 5, 6, 7, 8],
+                  "head": ["Original $w$", "0.12", "−0.50", "0.33", "0.05", "−0.21", "0.48", "−0.07", "0.26"],
+                  "rows": [
+                    {
+                      "hl": true,
+                      "cells": ["Restored $\\hat w$", "0", "−0.5", "0.5", "0", "0", "0.5", "0", "0.5"]
+                    }
+                  ],
+                  "sheet": true
+                },
+                "Sai số lớn nhất **0.24**: nhiều weight nhỏ thành 0 — mất thông tin rõ rệt."
+              ]
+            }
+          ]
+        },
+        {"type": "h3", "id": "q-outlier", "toc": "Outliers", "text": "Kẻ thù: outlier"},
+        "Lấy lại 8 số ở trên, đổi một số ($0.05$) thành $8.0$ — một [[Outlier]], tức giá trị lớn bất thường. Max mới là 8 → scale INT4 $=8/7\\approx1.14$: mọi số khác ($|x|\\le0.5$) đều làm tròn về **0**. Cả nhóm dùng chung một scale, nên một giá trị bất thường phá hỏng cả nhóm.",
+        "Outlier mà bài LLM.int8() phát hiện trong LLM nằm ở **activation**, không phải ở weight. Weight là các số cố định đã học. Activation là các số \"chảy qua\" mạng khi chạy: vector của từng token ở mỗi layer, tức đầu vào $X$ của mỗi phép nhân ma trận $XW$.",
+        "Bài LLM.int8() (Dettmers et al. 2022, §1, §3.2 và §4) đo activation của nhiều mô hình cỡ khác nhau. Từ khoảng 6.7B parameter, một vài chiều (cột) của $X$ có giá trị lớn tới khoảng 20 lần các chiều khác, xuất hiện ở mọi layer. Ở 6.7B có khoảng 150,000 outlier mỗi chuỗi, nhưng chúng chỉ nằm trong 6 chiều, khoảng 0.1% số chiều.",
+        "Vì sao điều này làm hỏng phép nhân 8 bit: muốn nhân $XW$ bằng số nguyên thì phải lượng tử hoá cả $X$, và mỗi hàng của $X$ (một token) dùng chung một scale. Hàng nào chứa outlier thì scale bị kéo lớn, các số bình thường trong hàng bị làm tròn về 0 — đúng như hình dưới. Cách của LLM.int8(): tách các chiều có giá trị $|x|\\ge6$ ra, nhân phần đó ở 16 bit cùng các hàng tương ứng của $W$; 99.9% còn lại nhân ở 8 bit.",
+        {
+          "type": "viz",
+          "id": "viz-quantize-vector",
+          "title": "Quantizing one vector of 8 numbers",
+          "attrs": {"data-k-minfont": ""},
+          "goal": "Thấy sai số tăng khi giảm số bit; một outlier (như các chiều lớn trong activation) làm hỏng độ chính xác của cả nhóm; chia nhóm nhỏ, mỗi nhóm một scale, giảm tác hại. 8 số là số đặt tay, cùng bộ số với ví dụ absmax ở trên.",
+          "caption": "Chấm tròn là số gốc $x_i$, chấm vuông là giá trị khôi phục $\\hat x_i$, đoạn nối là sai số; vạch mờ là các mức lượng tử. Kéo chấm tròn để đổi số. *Add outlier* đặt $x_4=8$. Làm tròn kiểu \"nửa về số chẵn\" (như NumPy). **Để ý:** bật outlier rồi chọn 2 nhóm — nhóm không chứa outlier giữ độ chính xác tốt. Đó là lý do các phương pháp thực tế dùng [[Scale]] theo hàng hoặc theo nhóm nhỏ (ví dụ 64–128 phần tử); với outlier trong activation, chia nhóm theo hàng không đủ vì outlier nằm trong mọi hàng ở cùng vài cột — nên LLM.int8() tách hẳn các cột ấy ra. Đây là lượng tử hoá đối xứng absmax, round-to-nearest; các phương pháp thật (GPTQ, AWQ…) chọn giá trị lượng tử thông minh hơn để bù sai số.",
+          "alt": "Không outlier, 1 nhóm: 8 bit → scale 0.003937, sai số lớn nhất 0.0019, MSE ≈ $10^{-6}$; 4 bit → scale 0.07143, sai số lớn nhất 0.0271, MSE 0.00035; 2 bit → scale 0.5, sai số lớn nhất 0.24, MSE 0.0191. Có outlier ($x_4=8$), 4 bit, 1 nhóm → $q=(0, 0, 0, 7, 0, 0, 0, 0)$: mọi weight khác thành 0. 8 bit → $q=(2, -8, 5, 127, -3, 8, -1, 4)$. Chia 2 nhóm 4 phần tử: nhóm sau (không outlier) ở 4 bit có sai số lớn nhất chỉ 0.014."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "moe",
+      "level": 1,
+      "title": "Phần C — Mixture of Experts: chỉ gọi vài chuyên gia",
+      "toc": "C · Mixture of Experts",
+      "blocks": [
+        {
+          "type": "tldr",
+          "label": "TL;DR · Part C",
+          "ariaLabel": "TL;DR Part C",
+          "big": "Nhiều FFN \"chuyên gia\", mỗi token chỉ chạy top-k: tổng parameter lớn, nhưng tính toán mỗi token như mô hình nhỏ — bộ nhớ vẫn phải chứa đủ."
+        },
+        {"type": "h3", "id": "moe-idea", "toc": "Experts and router", "text": "Experts và router"},
+        "Trong mỗi [[Transformer Block]], [[Feed-Forward Network]] chiếm khoảng 2/3 parameter (chương 06). MoE thay **một** FFN bằng **$E$ FFN** (mỗi cái là một [[Expert]]) và một [[Router]] nhỏ. Với mỗi token, router chấm điểm các expert, chỉ chọn top-$k$ (thường $k=1$ hoặc 2) để chạy — [[Top-k Routing]] — rồi cộng kết quả theo hệ số gate.",
+        "Ví dụ 4 expert, router cho token \"Hà\" các [[Logits]] $(2.0;\\ 1.0;\\ 0.1;\\ -1.0)$:",
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "1 · Softmax",
+              "blocks": [
+                "[[Softmax]] biến điểm thành xác suất cộng lại bằng 1:",
+                {
+                  "type": "table",
+                  "variants": ["compact"],
+                  "num": [1, 2, 3, 4],
+                  "head": ["", "E1", "E2", "E3", "E4"],
+                  "rows": [["Logit", "2.0", "1.0", "0.1", "−1.0"], ["Softmax", "0.638", "0.235", "0.095", "0.032"]],
+                  "sheet": true
+                }
+              ]
+            },
+            {
+              "label": "2 · Top-2",
+              "blocks": [
+                "Giữ 2 expert điểm cao nhất: **E1 và E2**. Chuẩn hoá lại trên 2 expert được chọn: $0.638/(0.638+0.235)=0.731$ và $0.235/0.873=0.269$ → hệ số gate $(0.731;\\ 0.269)$."
+              ]
+            },
+            {
+              "label": "3 · Mix",
+              "blocks": [
+                {
+                  "type": "math",
+                  "tex": "\\text{Output}=0.731\\cdot\\mathrm{FFN}_1(x)+0.269\\cdot\\mathrm{FFN}_2(x)"
+                },
+                "Expert 3, 4 **không chạy** cho token này — đó là chỗ tiết kiệm tính toán."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "moe-active",
+          "toc": "Total vs active params",
+          "text": "Tổng parameter vs parameter hoạt động"
+        },
+        "Mixtral 8x7B có 8 expert mỗi layer, chọn 2 → tổng **47B** parameter nhưng mỗi token chỉ dùng **13B** — đó là [[Active Parameters]]. (Không phải 56B vì attention và embedding dùng chung, chỉ FFN nhân 8.) Compute mỗi token ~ như mô hình 13B; bộ nhớ phải chứa đủ 47B.",
+        {"type": "h3", "id": "moe-balance", "toc": "Load balancing", "text": "Cân bằng tải"},
+        "Nếu router dồn hầu hết token vào 1 expert, expert đó quá tải, các expert khác không học. [[Load Balancing]]: thêm loss phụ khuyến khích chia đều. Switch Transformer dùng $\\alpha N\\sum_i f_iP_i$, với $f_i$ là tỉ lệ token thật sự gửi tới expert $i$ và $P_i$ là xác suất router trung bình dành cho nó. Chia đều ($f_i=P_i=1/N$) thì loss bằng $\\alpha$. Khi router dồn về một expert — expert ấy vừa nhận nhiều token vừa được cho xác suất cao — loss lớn hơn hẳn. Ví dụ 4 expert với $f=(0.7;0.1;0.1;0.1)$, $P=(0.6;0.15;0.15;0.1)$: $N\\sum f_iP_i=1.84$ so với 1.0 khi đều. Con số 1 không phải mức sàn tuyệt đối: khi $f$ và $P$ lệch ngược chiều nhau, tổng có thể hơi dưới 1 (hình dưới, mặc định: 0.978). Loss này là một cách \"đẩy\" về phía chia đều, không phải thước đo chính xác độ lệch.",
+        {
+          "type": "viz",
+          "id": "viz-moe-router",
+          "title": "Router sends tokens to experts",
+          "label": "Interactive · illustrative numbers",
+          "attrs": {"data-k-minfont": ""},
+          "goal": "Thấy mỗi token chỉ kích hoạt top-k expert; đếm tải mỗi expert; thấy tác dụng của loss cân bằng. **Logits router đặt tay để minh hoạ**, không lấy từ mô hình thật.",
+          "caption": "Rê chuột hoặc chạm một token để xem 4 logit, softmax, top-k và hệ số gate của nó. Khi kéo λ hay bật áp lực cân bằng, readout hiện cả logit sau khi cộng bias — chính là thứ softmax nhận. Độ dày mũi tên tỉ lệ với gate; thanh trong hộp expert là số token được gửi tới, vạch đỏ là [[capacity-factor|capacity]]. Token vượt capacity bị \"drop\": mũi tên đứt, token đi thẳng qua residual. **Để ý:** kéo λ lớn → E1 quá tải, vượt capacity → token bị drop; aux loss tăng. Bật *Balancing pressure* → tải đều hơn. \"Balancing pressure\" là minh hoạ định tính (trừ vào logit mỗi expert $0.5\\times(\\text{tải}/\\text{tải trung bình}-1)$, lặp 5 vòng), không phải thuật toán train thật — thật là gradient của aux loss qua [[Load Balancing]].",
+          "alt": "8 token \"Hà Nội là thủ đô của Việt Nam\", 4 expert, logits đặt tay. Token \"Hà\": softmax $(0.638;\\ 0.235;\\ 0.095;\\ 0.032)$, top-2 = E1, E2, gate $(0.731;\\ 0.269)$. Mặc định (top-2, λ = 0, capacity factor 1.25): tải E1–E4 = 4, 3, 4, 5; capacity $=\\lceil 8\\cdot2/4\\cdot1.25\\rceil=5$, không token nào bị drop. λ = 3: E1 nhận cả 8 token, vượt capacity 5 nên 3 lượt bị drop; bật áp lực cân bằng, tải về 5, 3, 3, 5."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mechanism",
+      "level": 2,
+      "title": "Cách hoạt động: một lượt sinh token",
+      "toc": "Mechanism",
+      "blocks": [
+        "Ba mẹo cùng có mặt khi một LLM hiện đại trả lời bạn. Bấm Next để đi qua một lượt.",
+        {"type": "h3", "id": "mech-pass", "toc": "One generation pass", "text": "Năm bước của một lượt"},
+        {
+          "type": "stepper",
+          "id": "mech-steps",
+          "label": "One generation pass with all three tricks",
+          "steps": [
+            {
+              "title": "1 · Prefill",
+              "text": "[[Prefill]]: đưa toàn bộ prompt vào một lượt (song song), tính và lưu K,V của mọi token ở mọi layer vào cache."
+            },
+            {
+              "title": "2 · Decode step t",
+              "text": "[[Decode]]: chỉ đưa token mới nhất vào; mỗi layer tính q,k,v cho nó, nối k,v vào cache, attention q với toàn bộ cache."
+            },
+            {
+              "title": "3 · MoE block",
+              "text": "Trong mỗi block MoE: router chọn top-k expert cho token, chạy các expert đó, cộng theo gate."
+            },
+            {
+              "title": "4 · Quantized matmul",
+              "text": "Các phép nhân ma trận dùng weight đã lượng tử hoá (giải lượng tử từng khối khi tính, hoặc nhân trực tiếp INT8)."
+            },
+            {"title": "5 · Next token", "text": "Logits → chọn token → lặp lại decode."}
+          ]
+        },
+        {"type": "h3", "id": "kv-formula", "toc": "KV cache size", "text": "Bộ nhớ KV cache"},
+        {
+          "type": "formula",
+          "label": "KV cache size",
+          "tex": "\\begin{aligned}\\text{KV bytes}=\\;&2\\times n_{layer}\\times n_{kv\\_head}\\times d_{head}\\\\&\\times n_{token}\\times n_{batch}\\times b\\end{aligned}",
+          "legend": [
+            ["$2$", "một cho key, một cho value"],
+            ["$n_{layer}$", "số layer"],
+            [
+              "$n_{kv\\_head}$",
+              "số head có K/V riêng: = số head nếu multi-head thường, 1 nếu MQA, số nhóm nếu GQA"
+            ],
+            ["$d_{head}$", "số chiều mỗi head"],
+            ["$n_{token}$, $n_{batch}$", "độ dài chuỗi; số chuỗi cùng lúc"],
+            ["$b$", "số byte mỗi số (FP16: 2)"]
+          ],
+          "say": "Đọc thành lời: mỗi token, ở mỗi layer, mỗi KV head lưu một key và một value dài $d_{head}$ số; nhân với số token, số chuỗi và số byte mỗi số. Ví dụ GPT-3: $2\\cdot96\\cdot96\\cdot128\\cdot2=4,718,592$ byte mỗi token."
+        },
+        {
+          "type": "h3",
+          "id": "absmax-formula",
+          "toc": "Absmax quantization",
+          "text": "Lượng tử hoá absmax đối xứng"
+        },
+        {
+          "type": "formula",
+          "label": "Symmetric absmax quantization",
+          "tex": "\\begin{aligned}s&=\\frac{\\max_i|w_i|}{2^{b-1}-1}\\\\ q_i&=\\mathrm{clip}\\!\\left(\\mathrm{round}\\!\\left(\\frac{w_i}{s}\\right),\\,-(2^{b-1}-1),\\,2^{b-1}-1\\right)\\\\ \\hat w_i&=q_i\\cdot s\\end{aligned}",
+          "legend": [
+            ["$b$", "số bit"],
+            ["$s$", "hệ số scale, lưu ở độ chính xác cao, một số cho cả nhóm"],
+            ["$q_i$", "số nguyên được lưu"],
+            ["$\\hat w_i$", "giá trị khôi phục khi tính"]
+          ],
+          "say": "Đọc thành lời: chia mỗi weight cho scale, làm tròn thành số nguyên trong khoảng cho phép; lúc dùng thì nhân lại với scale. Sai số làm tròn mỗi weight tối đa $s/2$ — với số bit đủ lớn, giảm 1 bit thì $s$ xấp xỉ gấp đôi (từ 4 xuống 2 bit, $s$ tăng 7 lần: 0.0714 → 0.5)."
+        },
+        {"type": "h3", "id": "moe-formula", "toc": "MoE layer", "text": "MoE layer (dạng Mixtral)"},
+        {
+          "type": "formula",
+          "label": "MoE layer",
+          "tex": "y=\\sum_{i\\in\\mathrm{TopK}(x)}\\mathrm{softmax}\\big(\\mathrm{TopK}(xW_g)\\big)_i\\cdot\\mathrm{FFN}_i(x)",
+          "legend": [
+            ["$W_g$", "weight của router; $xW_g$ cho một logit mỗi expert"],
+            ["$\\mathrm{TopK}$", "giữ $k$ logit lớn nhất, các logit khác coi như $-\\infty$"],
+            ["$\\mathrm{softmax}(\\cdot)_i$", "hệ số gate của expert $i$"],
+            ["$\\mathrm{FFN}_i$", "expert thứ $i$; chỉ $k$ expert được chọn mới chạy"]
+          ],
+          "say": "Đọc thành lời: router chấm điểm mọi expert, giữ $k$ điểm cao nhất, softmax trên chúng thành hệ số gate, rồi cộng output của đúng $k$ expert đó theo hệ số gate."
+        },
+        {
+          "type": "h3",
+          "id": "aux-formula",
+          "toc": "Balancing loss",
+          "text": "Loss cân bằng (Switch Transformer)"
+        },
+        {
+          "type": "formula",
+          "label": "Load-balancing auxiliary loss",
+          "tex": "\\mathcal L_{aux}=\\alpha\\cdot N\\cdot\\sum_{i=1}^{N}f_i\\cdot P_i",
+          "legend": [
+            ["$N$", "số expert"],
+            ["$f_i$", "tỉ lệ token thực sự được gửi tới expert $i$"],
+            ["$P_i$", "xác suất router trung bình dành cho expert $i$"],
+            ["$\\alpha$", "hệ số nhỏ (Switch dùng $10^{-2}$)"]
+          ],
+          "say": "Đọc thành lời: nhân tỉ lệ token thật với xác suất trung bình của từng expert, cộng lại, nhân $N$ và $\\alpha$. Bằng $\\alpha$ khi mọi $f_i=P_i=1/N$. Nếu $f\\approx P$ thì $N\\sum_i P_i^2\\ge1$, nhỏ nhất khi đều; bài báo chỉ nói loss \"được tối thiểu dưới phân phối đều\" (§2.2). Gradient chỉ đi qua $P_i$ vì $f_i$ (đếm argmax) không đạo hàm được."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "deep-dive",
+      "level": 3,
+      "title": "Đào sâu",
+      "toc": "Deep dive",
+      "blocks": [
+        "Cho kỹ sư cần triển khai hoặc so với bài báo. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.",
+        {
+          "type": "details",
+          "summary": "KV cache — điểm nghẽn thật là băng thông bộ nhớ",
+          "deep": true,
+          "blocks": [
+            "[[Decode]] mỗi bước chỉ có 1 token/chuỗi nên phép nhân ma trận \"mỏng\"; thời gian chủ yếu là **đọc** weight và cache từ bộ nhớ GPU. Vì thế:",
+            {
+              "type": "ul",
+              "items": [
+                "batch nhiều chuỗi để dùng chung một lần đọc weight;",
+                "giảm cache (MQA/GQA, lượng tử hoá cache về 8 bit);",
+                "quản lý cache theo trang để tránh phân mảnh ([[PagedAttention]]/vLLM — đọc thêm);",
+                "sliding-window attention giới hạn cache."
+              ]
+            },
+            "[[Prefill]] thì ngược lại — nặng tính toán, song song tốt."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Pseudo-code: decode với cache (một layer, một head)",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "code",
+              "text": "def decode_step(x_new, cache, Wq, Wk, Wv):\n    q, k, v = x_new @ Wq, x_new @ Wk, x_new @ Wv     # chỉ cho token mới: (1, d)\n    cache['K'] = np.vstack([cache['K'], k])           # (t, d)\n    cache['V'] = np.vstack([cache['V'], v])\n    s = (q @ cache['K'].T) / np.sqrt(q.shape[-1])     # (1, t) — không cần mask: cache chỉ chứa quá khứ\n    a = np.exp(s - s.max()); a /= a.sum()\n    return a @ cache['V']"
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Quantization — phân loại và phương pháp",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Weight-only vs weight+activation**: weight-only (GPTQ, AWQ) giảm bộ nhớ và băng thông, tính vẫn ở FP16; W8A8 (LLM.int8(), SmoothQuant) lượng tử hoá cả activation để nhân INT8 thật — nên phải đối phó với outlier trong activation. {.k-muted|AWQ (Lin et al. 2023) và SmoothQuant (Xiao et al. 2022) không có thẻ ở mục Bài báo gốc — đọc thêm.}",
+                "**[[Post-training Quantization]] (PTQ) vs quantization-aware training (QAT)**: PTQ lượng tử hoá sau khi train (rẻ, phổ biến); QAT mô phỏng lượng tử hoá trong lúc train.",
+                "**Độ mịn của scale:** per-tensor → per-channel/hàng (vector-wise trong LLM.int8()) → per-group (64–128 phần tử) — mịn hơn thì chính xác hơn, tốn thêm bộ nhớ cho scale.",
+                "**GPTQ:** lượng tử hoá từng cột weight và **bù sai số** vào các cột chưa lượng tử dựa trên thông tin bậc hai (xấp xỉ Hessian từ dữ liệu hiệu chỉnh); 175B xuống 3–4 bit trong ~4 GPU-giờ, suy giảm không đáng kể; tăng tốc inference ~3.25× (A100) và ~4.5× (A6000) so với FP16.",
+                "**LLM.int8():** vector-wise quantization + mixed-precision decomposition cho các chiều outlier của activation; inference 175B ở 8 bit không suy giảm; giảm một nửa bộ nhớ so với 16 bit."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Định dạng số thực: FP16, BF16, FP8",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "table",
+              "variants": ["compact"],
+              "num": [1, 2],
+              "head": ["Format", "Exponent bits", "Mantissa bits", "Note"],
+              "rows": [
+                ["[[FP16]]", "5", "10", "dải hẹp hơn FP32"],
+                ["BF16", "8", "7", "cùng dải với FP32, kém mịn hơn"],
+                ["FP8 E4M3 / E5M2", "4 / 5", "3 / 2", "hai biến thể 8 bit"]
+              ],
+              "sheet": true
+            },
+            "[[INT4]] thường kèm scale per-group."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "MoE — lịch sử và chi tiết",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Shazeer et al. 2017:** sparsely-gated MoE với **noisy top-k gating** (thêm nhiễu học được vào logit trước top-k để cân bằng), giữa các layer LSTM; tới 137B parameter, tăng capacity >1000× với chi phí tính toán tăng ít; hai loss cân bằng: importance $w_{imp}\\cdot CV(\\text{Importance})^2$ và load $w_{load}\\cdot CV(\\text{Load})^2$ (CV = hệ số biến thiên).",
+                "**Switch Transformer 2021:** đơn giản hoá thành **top-1**; capacity factor = (token/expert) × hệ số; token vượt capacity bị bỏ qua (đi qua residual); tới 1.6T parameter; tới 7× tăng tốc pre-training so với T5-Base/T5-Large với cùng tài nguyên tính toán.",
+                "**Mixtral 8x7B (2024):** 8 expert SwiGLU/layer, top-2, 47B tổng / 13B active.",
+                "Bản thân bảng kết quả Transformer 2017 đã có một mô hình MoE (Shazeer 2017) làm đối thủ (EN-DE 26.03 BLEU).",
+                "**Chi phí ẩn:** tất cả expert phải nằm trong bộ nhớ; giao tiếp giữa GPU khi expert nằm trên nhiều máy (expert parallelism); train kém ổn định hơn; fine-tune dễ overfit hơn."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Kết hợp với scaling laws (chương 08)",
+          "deep": true,
+          "blocks": [
+            "MoE cho phép tăng $N$ mà giữ compute/token gần như cố định — nên luật \"$C\\approx6ND$\" của [[Scaling Laws]] phải dùng **parameter hoạt động** cho compute; còn bộ nhớ dùng tổng parameter."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "pitfalls",
+      "title": "Hiểu lầm thường gặp",
+      "toc": "Pitfalls",
+      "blocks": [
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"KV cache làm mô hình thông minh hơn / nhớ cuộc trò chuyện lâu dài\"",
+          "kind": "warn",
+          "blocks": [
+            "Nghe hợp lý vì tên là \"cache\" (bộ nhớ). Thực ra nó chỉ là tối ưu tính toán: output y hệt như khi tính lại từ đầu. Không có kiến thức mới nào được lưu."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Có KV cache thì sinh token dài không tốn thêm\"",
+          "kind": "warn",
+          "blocks": [
+            "Mỗi bước vẫn phải đọc toàn bộ cache (attention với mọi token cũ) và cache phình theo độ dài — giới hạn số người dùng đồng thời và độ dài ngữ cảnh."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Tại sao không cache Q?\"",
+          "kind": "warn",
+          "blocks": [
+            "Query của token cũ không bao giờ được dùng lại — chỉ token mới cần hỏi. Vì vậy chỉ có K và V được cache."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Quantization 4 bit = mô hình ngu đi 4 lần\"",
+          "kind": "warn",
+          "blocks": [
+            "Sai số tăng nhưng với phương pháp tốt (GPTQ, nhóm scale nhỏ), suy giảm trên nhiều tác vụ là nhỏ. Tuy nhiên 2–3 bit thì suy giảm thường rõ hơn; cần đo trên tác vụ của bạn."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"MoE 47B thì chạy nhanh như 47B dense… hoặc nhẹ như 13B\"",
+          "kind": "warn",
+          "blocks": ["Compute mỗi token như ~13B, nhưng **bộ nhớ** phải chứa đủ 47B."]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Mỗi expert là chuyên gia một chủ đề (toán, lịch sử…)\"",
+          "kind": "warn",
+          "blocks": [
+            "Router học phân chia để giảm loss; phân tích của Mixtral cho thấy việc chọn expert gắn với cú pháp/token nhiều hơn là với chủ đề rõ ràng. Tên \"chuyên gia\" chỉ là ẩn dụ."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "papers",
+      "title": "Bài báo gốc",
+      "toc": "Papers",
+      "blocks": [
+        "Danh sách 10 bài báo chính của khoá không có bài riêng cho ba kỹ thuật này. Đây là các bài **đọc thêm** chính thống. **Vì sao cả ba quan trọng với LLM:** chúng quyết định một LLM chạy được trên phần cứng nào, phục vụ được bao nhiêu người, và tốn bao nhiêu tiền mỗi câu trả lời.",
+        {
+          "type": "papers",
+          "items": [
+            {
+              "title": "Fast Transformer Decoding: One Write-Head is All You Need",
+              "year": 2019,
+              "venue": "arXiv",
+              "href": "https://arxiv.org/abs/1911.02150",
+              "authors": "Noam Shazeer",
+              "gist": "Mọi head dùng chung một cặp K/V (MQA) — giảm KV cache nhiều lần, nền cho GQA.",
+              "chips": ["KV Cache", "MQA"],
+              "notes": "paper-mqa"
+            },
+            {
+              "title": "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints",
+              "year": 2023,
+              "venue": "EMNLP",
+              "href": "https://arxiv.org/abs/2305.13245",
+              "authors": "Joshua Ainslie, James Lee-Thorp, Michiel de Jong, Yury Zemlyanskiy, Federico Lebrón, Sumit Sanghai",
+              "gist": "Số KV head trung gian giữa MQA và multi-head: chất lượng gần MHA, tốc độ gần MQA.",
+              "chips": ["KV Cache", "GQA"],
+              "notes": "paper-gqa"
+            },
+            {
+              "title": "LLM.int8(): 8-bit Matrix Multiplication for Transformers at Scale",
+              "year": 2022,
+              "venue": "NeurIPS",
+              "href": "https://arxiv.org/abs/2208.07339",
+              "authors": "Tim Dettmers, Mike Lewis, Younes Belkada, Luke Zettlemoyer",
+              "gist": "Tách các chiều outlier của activation sang 16 bit, phần còn lại 8 bit: inference tới 175B không suy giảm.",
+              "chips": ["Quantization", "Outlier"],
+              "notes": "paper-int8"
+            },
+            {
+              "title": "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers",
+              "year": 2022,
+              "venue": "arXiv",
+              "href": "https://arxiv.org/abs/2210.17323",
+              "authors": "Elias Frantar, Saleh Ashkboos, Torsten Hoefler, Dan Alistarh",
+              "gist": "Lượng tử hoá một lượt dựa trên thông tin bậc hai: 175B xuống 3–4 bit trong ~4 GPU-giờ.",
+              "chips": ["Quantization", "PTQ"],
+              "notes": "paper-gptq"
+            },
+            {
+              "title": "Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer",
+              "year": 2017,
+              "venue": "ICLR",
+              "href": "https://arxiv.org/abs/1701.06538",
+              "authors": "Noam Shazeer, Azalia Mirhoseini, Krzysztof Maziarz, Andy Davis, Quoc Le, Geoffrey Hinton, Jeff Dean",
+              "gist": "Noisy top-k gating chọn vài expert trong hàng nghìn: tới 137B parameter, capacity tăng >1000×.",
+              "chips": ["MoE", "Router"],
+              "notes": "paper-sgmoe"
+            },
+            {
+              "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity",
+              "year": 2021,
+              "venue": "arXiv",
+              "href": "https://arxiv.org/abs/2101.03961",
+              "authors": "William Fedus, Barret Zoph, Noam Shazeer",
+              "gist": "Top-1 routing, capacity factor, loss cân bằng đơn giản: tới 1.6T parameter, tới 7× tăng tốc pre-training.",
+              "chips": ["MoE", "Load Balancing"],
+              "notes": "paper-switch"
+            },
+            {
+              "title": "Mixtral of Experts",
+              "year": 2024,
+              "venue": "arXiv",
+              "href": "https://arxiv.org/abs/2401.04088",
+              "authors": "Albert Q. Jiang, Alexandre Sablayrolles, Antoine Roux, Arthur Mensch, Blanche Savary, Chris Bamford, Devendra Singh Chaplot, Diego de las Casas, Emma Bou Hanna, Florian Bressand, Gianna Lengyel, Guillaume Bour, Guillaume Lample, Lélio Renard Lavaud, Lucile Saulnier, Marie-Anne Lachaux, Pierre Stock, Sandeep Subramanian, Sophia Yang, Szymon Antoniak, Teven Le Scao, Théophile Gervet, Thibaut Lavril, Thomas Wang, Timothée Lacroix, William El Sayed",
+              "gist": "8 expert mỗi layer, top-2: 47B tổng, 13B active, cạnh tranh với các mô hình dense lớn hơn nhiều.",
+              "chips": ["MoE", "Active Parameters"],
+              "notes": "paper-mixtral"
+            }
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-mqa",
+          "title": "Fast Transformer Decoding — MQA (2019)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "Decode bị nghẽn bởi việc đọc K/V của nhiều head.",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "Mọi head dùng chung một K/V (Multi-Query Attention).",
+            {"type": "h3", "text": "Kết quả"},
+            "Decode nhanh hơn nhiều nhờ đọc ít K/V hơn, đổi lại chất lượng giảm nhẹ. {.k-muted|Nguồn: mô tả MQA trong bài GQA (Ainslie et al. 2023); số liệu chi tiết xem bản gốc.}",
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "Giảm KV cache nhiều lần, nền cho GQA.",
+            "[arXiv:1911.02150](https://arxiv.org/abs/1911.02150)"
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-gqa",
+          "title": "GQA (2023)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "MQA nhanh nhưng giảm chất lượng; multi-head tốt nhưng KV cache to.",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "Số KV head trung gian giữa 1 (MQA) và $h$ (MHA); \"uptrain\" từ checkpoint multi-head (gộp các KV head bằng trung bình).",
+            {"type": "h3", "text": "Kết quả"},
+            "Chất lượng gần MHA, tốc độ gần MQA; uptrain chỉ cần ~5% compute pre-training gốc.",
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "Cấu hình kiểu Llama 2 70B (8 KV head cho 64 query head) giảm KV cache 8 lần.",
+            "[arXiv:2305.13245](https://arxiv.org/abs/2305.13245)"
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-int8",
+          "title": "LLM.int8() (2022)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "Lượng tử hoá 8 bit đơn giản hỏng khi mô hình ≥ ~6.7B do outlier trong activation.",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "Vector-wise quantization (mỗi hàng activation, mỗi cột weight một scale) + tách các chiều activation có outlier (khoảng 0.1% số chiều, ngưỡng $|x|\\ge6$) sang phép nhân 16 bit.",
+            {"type": "h3", "text": "Kết quả"},
+            "Inference tới 175B không suy giảm, bộ nhớ giảm một nửa so với 16 bit.",
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "Cho thấy outlier là chướng ngại chính của lượng tử hoá LLM, và cách vượt qua nó.",
+            "[arXiv:2208.07339](https://arxiv.org/abs/2208.07339)"
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-gptq",
+          "title": "GPTQ (2022)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "Làm tròn ngây thơ xuống 3–4 bit làm mô hình lớn suy giảm rõ.",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "Lượng tử hoá một lượt (post-training) dựa trên thông tin bậc hai: lượng tử từng cột rồi bù sai số vào các cột còn lại.",
+            {"type": "h3", "text": "Kết quả"},
+            "175B → 3–4 bit trong ~4 GPU-giờ; chạy 175B trên một GPU; tăng tốc ~3.25× (A100) đến ~4.5× (A6000).",
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "Mở đường chạy mô hình rất lớn trên phần cứng ít bộ nhớ.",
+            "[arXiv:2210.17323](https://arxiv.org/abs/2210.17323)"
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-sgmoe",
+          "title": "Sparsely-Gated Mixture-of-Experts (2017)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "Tăng capacity của mạng thì chi phí tính toán tăng theo.",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "Noisy top-k gating chọn vài expert trong hàng nghìn; hai loss phụ (importance, load) để cân bằng.",
+            {"type": "h3", "text": "Kết quả"},
+            "Tới 137B parameter (đặt giữa các layer LSTM), capacity tăng >1000× với chi phí tính toán tăng ít.",
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "Ý tưởng gốc của mọi LLM MoE ngày nay.",
+            "[arXiv:1701.06538](https://arxiv.org/abs/1701.06538)"
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-switch",
+          "title": "Switch Transformers (2021)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "MoE phức tạp, tốn giao tiếp và train không ổn định.",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "Top-1 routing, capacity factor, loss cân bằng đơn giản $\\alpha N\\sum f_iP_i$.",
+            {"type": "h3", "text": "Kết quả"},
+            "Tới 7× tăng tốc pre-training (so với T5-Base/Large, cùng tài nguyên tính toán); tới 1.6T parameter.",
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "Cho thấy MoE đơn giản vẫn scale tốt — công thức chuẩn cho các MoE về sau.",
+            "[arXiv:2101.03961](https://arxiv.org/abs/2101.03961)"
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-mixtral",
+          "title": "Mixtral of Experts (2024)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "Mô hình dense mạnh thì tốn compute cho mỗi token.",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "8 expert SwiGLU mỗi layer, top-2, softmax trên 2 logit được chọn.",
+            {"type": "h3", "text": "Kết quả"},
+            "47B tổng, 13B active; cạnh tranh với các mô hình dense lớn hơn nhiều. Phân tích routing: expert gắn với cú pháp/token hơn là chủ đề.",
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "MoE mã nguồn mở đầu tiên được dùng rộng rãi; minh hoạ rõ khác biệt tổng và active parameter.",
+            "[arXiv:2401.04088](https://arxiv.org/abs/2401.04088)"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "tables",
+      "title": "Bảng dữ liệu",
+      "toc": "Data tables",
+      "blocks": [
+        "Bấm tiêu đề cột để sắp xếp. Cuối mục có máy tính bộ nhớ để thử cấu hình của bạn.",
+        {"type": "h3", "id": "table-kv", "toc": "KV cache by config", "text": "KV cache theo cấu hình (FP16)"},
+        {
+          "type": "table",
+          "variants": ["sticky-col"],
+          "sort": true,
+          "num": [2, 3, 4],
+          "head": ["Config", "KV head × $d_{head}$", "Bytes / token", "2048 tokens", "4096 tokens"],
+          "rows": [
+            [
+              "GPT-3 175B (96 layer, MHA)",
+              "96 × 128",
+              {"value": "4718592", "text": "4.72 MB"},
+              {"value": "9.66", "text": "9.66 GB"},
+              {"value": "19.3", "text": "19.3 GB"}
+            ],
+            [
+              "80 layer, MHA 64 head",
+              "64 × 128",
+              {"value": "2621440", "text": "2.62 MB"},
+              {"value": "5.37", "text": "5.37 GB"},
+              {"value": "10.7", "text": "10.7 GB"}
+            ],
+            {
+              "hl": true,
+              "cells": [
+                "80 layer, GQA 8 KV head",
+                "8 × 128",
+                {"value": "327680", "text": "0.328 MB"},
+                {"value": "0.67", "text": "0.67 GB"},
+                {"value": "1.34", "text": "1.34 GB"}
+              ]
+            }
+          ]
+        },
+        {"type": "h3", "id": "table-compare", "toc": "Three tricks compared", "text": "So sánh ba kỹ thuật"},
+        {
+          "type": "table",
+          "sort": true,
+          "head": ["Technique", "Solves", "Trade-off", "Changes output?"],
+          "rows": [
+            {
+              "hl": true,
+              "cells": ["KV cache", "tính lặp khi decode", "tốn bộ nhớ theo độ dài × batch", "Không (chính xác)"]
+            },
+            ["MQA/GQA", "KV cache quá lớn", "giảm nhẹ chất lượng; cần train/uptrain", "Có (kiến trúc khác)"],
+            ["Quantization", "weight quá nặng, băng thông", "sai số làm tròn", "Có (xấp xỉ)"],
+            [
+              "MoE",
+              "compute/token quá lớn khi tăng parameter",
+              "bộ nhớ lớn, cân bằng tải, giao tiếp",
+              "Có (kiến trúc khác)"
+            ]
+          ]
+        },
+        {"type": "h3", "id": "memory-calculator", "toc": "Memory calculator", "text": "Máy tính bộ nhớ"},
+        {
+          "type": "viz",
+          "id": "viz-memory-calculator",
+          "title": "How much GPU memory does a model need?",
+          "label": "Interactive · calculator",
+          "attrs": {"data-k-minfont": "", "data-k-dock": "off"},
+          "goal": "Tự tính bộ nhớ weight (parameter × byte mỗi parameter) cho từng định dạng, và bộ nhớ KV cache theo công thức ở mục Cách hoạt động. GB = $10^9$ byte; chưa tính activation và scale.",
+          "caption": "Gõ số parameter và cấu hình; bảng tự tính lại. **Để ý:** với 70B và cấu hình GQA 8 KV head, 4096 token, cache chỉ 1.34 GB — nhỏ hơn nhiều so với 35 GB weight INT4; đổi sang MHA 64 head (10.7 GB) hoặc batch 32 thì cache bắt đầu lấn weight.",
+          "alt": "Weight = parameter × byte: FP32 4, FP16/BF16 2, INT8 1, INT4 0.5 byte. 70B → 280 / 140 / 70 / 35 GB. KV cache = $2\\times n_{layer}\\times n_{kv\\_head}\\times d_{head}\\times n_{token}\\times n_{batch}\\times b$; 80 layer × 8 KV head × 128, FP16, 4096 token → 327,680 byte/token, ≈ 1.34 GB."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quiz",
+      "title": "Tự kiểm tra",
+      "toc": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "1. Mô hình 13B lưu INT4 cần khoảng bao nhiêu GB cho weight?",
+          "options": ["3.25 GB", "6.5 GB", "13 GB", "52 GB"],
+          "correct": 1,
+          "explain": "INT4 = 0.5 byte mỗi parameter: $13\\times0.5=6.5$ GB (chưa kể scale và phần phụ). 13 GB là INT8 (1 byte); 52 GB là FP32 (4 byte); 3.25 GB là nhầm 4 bit thành 0.25 byte."
+        },
+        {
+          "type": "quiz",
+          "q": "2. Mô hình 32 layer, 32 head × 128, multi-head, FP16. KV cache cho 1 chuỗi 4096 token khoảng bao nhiêu?",
+          "options": ["0.52 MB", "1.07 GB", "2.15 GB", "4.29 GB"],
+          "correct": 2,
+          "explain": "$2\\cdot32\\cdot32\\cdot128\\cdot2=524,288$ byte/token ≈ 0.52 MB; × 4096 ≈ 2.15 GB. 0.52 MB là mới tính cho một token; 1.07 GB là quên hệ số 2 (key *và* value); 4.29 GB là dùng 4 byte (FP32) thay vì 2."
+        },
+        {
+          "type": "quiz",
+          "q": "3. KV cache lưu gì?",
+          "options": [
+            "Q, K, V của mọi token",
+            "K và V của các token đã xử lý",
+            "Weight của mô hình",
+            "Xác suất các token"
+          ],
+          "correct": 1,
+          "explain": "Q của token cũ không bao giờ dùng lại, nên không cần lưu; weight không phải cache; xác suất không cần cho bước sau. Chỉ K và V của token cũ được token mới đọc lại ở mỗi bước."
+        },
+        {
+          "type": "quiz",
+          "q": "4. Lượng tử hoá 4 bit absmax với max $|w|=0.7$. Weight 0.23 được lưu thành số nguyên nào, khôi phục thành bao nhiêu?",
+          "options": [
+            "$q=2$, $\\hat w=0.2$",
+            "$q=3$, $\\hat w=0.3$",
+            "$q=3$, $\\hat w\\approx0.26$",
+            "$q=2.3$, $\\hat w=0.23$ — không mất gì"
+          ],
+          "correct": 0,
+          "explain": "$s=0.7/7=0.1$; $0.23/0.1=2.3$ → làm tròn $q=2$, $\\hat w=0.2$ (sai số 0.03). Sai số làm tròn không bao giờ vượt $s/2=0.05$. $q=3$ là làm tròn lên; $\\hat w\\approx0.26$ là chia cho 8 thay vì $2^{3}-1=7$; $q$ phải là số nguyên nên không thể là 2.3."
+        },
+        {
+          "type": "quiz",
+          "q": "5. MoE 8 expert, top-2, mỗi expert FFN 5B parameter, phần dùng chung (attention, embedding) 2B. Tổng parameter và parameter hoạt động mỗi token?",
+          "options": [
+            "40B tổng, 10B hoạt động",
+            "42B tổng, 12B hoạt động",
+            "42B tổng, 7B hoạt động",
+            "42B tổng, 42B hoạt động"
+          ],
+          "correct": 1,
+          "explain": "Tổng $2+8\\cdot5=42$B; hoạt động $2+2\\cdot5=12$B. 40B/10B là quên phần dùng chung; 7B là chỉ tính 1 expert (top-1); 42B hoạt động là quên rằng chỉ top-2 expert chạy."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Kết nối",
+      "toc": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Trước",
+              "text": "[Chương 06 Self-Attention & Transformer](06-transformer.html): K, V, attention, FFN, causal mask là lý do cache đúng; [Chương 07 Pre-training](07-pretraining.html): sinh tuần tự từng token; [Chương 08 Scaling Laws](08-scaling-laws.html): đếm parameter, compute — MoE thay đổi phép đếm; [Chương 01 Neural Network](01-neural-network.html): FFN = MLP."
+            },
+            {
+              "title": "Chương này",
+              "on": true,
+              "text": "KV cache bỏ tính lặp, quantization làm mô hình nhẹ, MoE bỏ tính thừa."
+            },
+            {"title": "Tiếp theo", "text": "Hết khoá — quay lại [Roadmap](../index.html) để xem toàn cảnh."},
+            {
+              "title": "Về sau",
+              "text": "Đọc các bài báo gốc ở [Papers](../index.html#papers) và thử máy tính bộ nhớ với mô hình bạn định chạy."
+            }
+          ]
+        },
+        {"type": "h3", "id": "course-wrap-up", "toc": "Course wrap-up", "text": "Tổng kết khoá"},
+        "Bạn đã đi từ một neuron tới cách một LLM được chạy hiệu quả:",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {"title": "01", "text": "[một neuron](01-neural-network.html)"},
+            {"title": "02", "text": "[cách học](02-learning.html)"},
+            {"title": "03", "text": "[nhìn ảnh và lối tắt](03-cnn-resnet.html)"},
+            {"title": "04", "text": "[mô hình sinh](04-gan.html)"},
+            {"title": "05", "text": "[chữ thành vector](05-tokens-embeddings.html)"},
+            {"title": "06", "text": "[Transformer](06-transformer.html)"},
+            {"title": "07", "text": "[pre-training](07-pretraining.html)"},
+            {"title": "08", "text": "[quy mô](08-scaling-laws.html)"},
+            {"title": "09", "text": "[căn chỉnh](09-finetuning-rlhf.html)"},
+            {"title": "10", "on": true, "text": "chạy hiệu quả"}
+          ]
+        },
+        {
+          "type": "el",
+          "tag": "p",
+          "blocks": [
+            {
+              "type": "el",
+              "tag": "a",
+              "class": "k-btn k-btn--primary",
+              "attrs": {"href": "../index.html"},
+              "text": "Back to Roadmap"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

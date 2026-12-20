@@ -6,6 +6,7 @@
   'use strict';
   var fig = document.getElementById('viz-embedding-lookup');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["label.k-control", ["span.k-control__label", "Size of E"], ["select.k-select", { "data-size": "", "aria-label": "Embedding matrix size", "style": "width:100%" }, ["option", { "value": "toy" }, "Toy: V = 5, d = 2"], ["option", { "value": "quiz" }, "V = 50,000, d = 768"], ["option", { "value": "gpt3" }, "GPT-3 175B: V = 50,257, d = 12,288"] ] ] ], ["dl.k-readouts", ["div", ["dt", "Token → ID"], ["dd", { "data-k": "id" }, "—"] ], ["div", ["dt", "Row picked"], ["dd", { "data-k": "row" }, "—"] ], ["div", ["dt", "V × d"], ["dd", { "data-k": "size" }, "—"] ], ["div", ["dt", "Parameters"], ["dd", { "data-k": "params" }, "—"] ] ] ] });
   var V = Kit.viz, h = Kit.h;
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };

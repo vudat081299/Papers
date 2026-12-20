@@ -1,6 +1,5 @@
 <!doctype html>
-<!-- Trang gốc khoá LLM Foundations: lộ trình (dựng từ course.js) + dòng thời gian bài báo.
-     Chữ lấy từ llm-foundations/content/00-home.md; giữ nav y như khuôn. -->
+<!-- Trang gốc khoá LLM Foundations. File này chỉ là khung. Chữ: data/home.json. Lộ trình dựng từ course.js (data-k-roadmap). -->
 <html lang="vi">
 <head>
   <meta charset="utf-8">
@@ -13,6 +12,11 @@
   <script src="../common/ui/kit.js"></script>
   <script src="course.js"></script>
   <script src="glossary.js"></script>
+  <style>/* giữ chỗ cho phần dựng muộn (JSON + roadmap từ course.js) để chân trang / dòng thời gian không nhảy (CLS) */
+    .k-article[data-k-content] { min-height: 2400px; }
+    [data-k-roadmap] { min-height: 1730px; }
+    @media (min-width: 721px) { [data-k-roadmap] { min-height: 880px; } }
+  </style>
 </head>
 <body>
   <a class="k-skip" href="#main">Skip to content</a>
@@ -50,116 +54,7 @@
   </header>
 
   <main class="k-wrap" id="main">
-    <div class="k-article">
-      <header class="k-hero">
-        <p class="k-eyebrow">Course · 10 chapters</p>
-        <h1 lang="en">LLM Foundations</h1>
-        <p class="k-hero__vi">Hiểu mô hình ngôn ngữ lớn từ con số 0</p>
-        <p class="k-hero__lead">Từ một <span class="term" data-term="neuron">Neuron</span> đơn lẻ tới <span class="term" data-term="transformer">Transformer</span>, <span class="term" data-term="pre-training">Pre-training</span> và <span class="term" data-term="rlhf">RLHF</span> — đi từ dễ tới khó, mỗi khái niệm có hình kéo thử.</p>
-      </header>
-      <section id="roadmap" aria-label="Roadmap">
-        <div class="k-callout k-callout--note"><p class="k-callout__title">Về số sao</p>
-          <p>Sao (★) là <b>mức ưu tiên học nếu mục tiêu là hiểu LLM</b>, không phải độ quan trọng của khái niệm với cả ngành AI. CNN và GAN là bước ngoặt lớn của thị giác máy tính và sinh ảnh, nhưng chỉ được 3 và 2 sao ở đây vì LLM không dùng trực tiếp chúng.</p></div>
-        <div data-k-roadmap></div>
-      </section>
-      <section class="k-section" id="papers">
-        <div class="k-section__head"><h2 data-toc="Papers">Dòng thời gian 10 bài báo</h2></div>
-        <p>Mười bài báo nền tảng, xếp theo năm. Mỗi thẻ trỏ tới chương giải thích bài đó.</p>
-        <div class="k-papers">
-          <article class="k-paper">
-            <div class="k-paper__year">1986<small>Nature</small></div>
-            <div>
-              <h3 class="k-paper__title"><a href="https://doi.org/10.1038/323533a0" target="_blank" rel="noopener" lang="en">Learning representations by back-propagating errors</a></h3>
-              <p class="k-paper__authors" lang="en">David E. Rumelhart, Geoffrey E. Hinton, Ronald J. Williams</p>
-              <p class="k-paper__gist">Lan truyền ngược sai số giúp mạng nhiều layer tự học đặc trưng ẩn.</p>
-              <div class="k-paper__tags"><a class="k-btn k-btn--sm" href="chapters/02-learning.html">Chapter 02 →</a></div>
-            </div>
-          </article>
-          <article class="k-paper">
-            <div class="k-paper__year">2012<small>NIPS</small></div>
-            <div>
-              <h3 class="k-paper__title"><a href="https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html" target="_blank" rel="noopener" lang="en">ImageNet Classification with Deep Convolutional Neural Networks</a></h3>
-              <p class="k-paper__authors" lang="en">Alex Krizhevsky, Ilya Sutskever, Geoffrey E. Hinton</p>
-              <p class="k-paper__gist">CNN lớn + GPU + ReLU + dropout: top-5 error 15.3% (ensemble 7 CNN; 1 CNN: 18.2%) so với 26.2% của đội hạng hai.</p>
-              <div class="k-paper__tags"><a class="k-btn k-btn--sm" href="chapters/03-cnn-resnet.html">Chapter 03 →</a></div>
-            </div>
-          </article>
-          <article class="k-paper">
-            <div class="k-paper__year">2014<small>NIPS</small></div>
-            <div>
-              <h3 class="k-paper__title"><a href="https://arxiv.org/abs/1406.2661" target="_blank" rel="noopener" lang="en">Generative Adversarial Nets</a></h3>
-              <p class="k-paper__authors" lang="en">Ian J. Goodfellow et al.</p>
-              <p class="k-paper__gist">Hai mạng thi đấu; cân bằng khi dữ liệu giả không phân biệt được với thật.</p>
-              <div class="k-paper__tags"><a class="k-btn k-btn--sm" href="chapters/04-gan.html">Chapter 04 →</a></div>
-            </div>
-          </article>
-          <article class="k-paper">
-            <div class="k-paper__year">2015<small>arXiv</small></div>
-            <div>
-              <h3 class="k-paper__title"><a href="https://arxiv.org/abs/1512.03385" target="_blank" rel="noopener" lang="en">Deep Residual Learning for Image Recognition</a></h3>
-              <p class="k-paper__authors" lang="en">Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun</p>
-              <p class="k-paper__gist">Lối tắt $y = F(x) + x$ cho phép train mạng 152 layer.</p>
-              <div class="k-paper__tags"><a class="k-btn k-btn--sm" href="chapters/03-cnn-resnet.html">Chapter 03 →</a></div>
-            </div>
-          </article>
-          <article class="k-paper">
-            <div class="k-paper__year">2017<small>NIPS</small></div>
-            <div>
-              <h3 class="k-paper__title"><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener" lang="en">Attention Is All You Need</a></h3>
-              <p class="k-paper__authors" lang="en">Ashish Vaswani et al.</p>
-              <p class="k-paper__gist">Transformer: chỉ dùng attention, song song hoá được; nền của mọi LLM.</p>
-              <div class="k-paper__tags"><a class="k-btn k-btn--sm" href="chapters/06-transformer.html">Chapter 06 →</a></div>
-            </div>
-          </article>
-          <article class="k-paper">
-            <div class="k-paper__year">2018<small>OpenAI</small></div>
-            <div>
-              <h3 class="k-paper__title"><a href="https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf" target="_blank" rel="noopener" lang="en">Improving Language Understanding by Generative Pre-Training</a></h3>
-              <p class="k-paper__authors" lang="en">Alec Radford et al.</p>
-              <p class="k-paper__gist">GPT-1: pre-train đoán token tiếp theo, rồi fine-tune cho từng tác vụ.</p>
-              <div class="k-paper__tags"><a class="k-btn k-btn--sm" href="chapters/07-pretraining.html">Chapter 07 →</a></div>
-            </div>
-          </article>
-          <article class="k-paper">
-            <div class="k-paper__year">2020<small>arXiv</small></div>
-            <div>
-              <h3 class="k-paper__title"><a href="https://arxiv.org/abs/2001.08361" target="_blank" rel="noopener" lang="en">Scaling Laws for Neural Language Models</a></h3>
-              <p class="k-paper__authors" lang="en">Jared Kaplan et al.</p>
-              <p class="k-paper__gist">Loss giảm theo luật luỹ thừa khi tăng parameter, dữ liệu, compute.</p>
-              <div class="k-paper__tags"><a class="k-btn k-btn--sm" href="chapters/08-scaling-laws.html">Chapter 08 →</a></div>
-            </div>
-          </article>
-          <article class="k-paper">
-            <div class="k-paper__year">2020<small>NeurIPS</small></div>
-            <div>
-              <h3 class="k-paper__title"><a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener" lang="en">Language Models are Few-Shot Learners</a></h3>
-              <p class="k-paper__authors" lang="en">Tom B. Brown et al.</p>
-              <p class="k-paper__gist">GPT-3 175B làm tác vụ mới chỉ từ vài ví dụ trong prompt.</p>
-              <div class="k-paper__tags"><a class="k-btn k-btn--sm" href="chapters/07-pretraining.html">Chapter 07 →</a></div>
-            </div>
-          </article>
-          <article class="k-paper">
-            <div class="k-paper__year">2022<small>NeurIPS</small></div>
-            <div>
-              <h3 class="k-paper__title"><a href="https://arxiv.org/abs/2203.15556" target="_blank" rel="noopener" lang="en">Training Compute-Optimal Large Language Models</a></h3>
-              <p class="k-paper__authors" lang="en">Jordan Hoffmann et al.</p>
-              <p class="k-paper__gist">Chinchilla: tăng dữ liệu cùng tỉ lệ với kích thước (~20 token/parameter).</p>
-              <div class="k-paper__tags"><a class="k-btn k-btn--sm" href="chapters/08-scaling-laws.html">Chapter 08 →</a></div>
-            </div>
-          </article>
-          <article class="k-paper">
-            <div class="k-paper__year">2022<small>NeurIPS</small></div>
-            <div>
-              <h3 class="k-paper__title"><a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener" lang="en">Training language models to follow instructions with human feedback</a></h3>
-              <p class="k-paper__authors" lang="en">Long Ouyang et al.</p>
-              <p class="k-paper__gist">InstructGPT: RLHF làm mô hình 1.3B được ưa hơn GPT-3 175B.</p>
-              <div class="k-paper__tags"><a class="k-btn k-btn--sm" href="chapters/09-finetuning-rlhf.html">Chapter 09 →</a></div>
-            </div>
-          </article>
-        </div>
-        <p class="k-muted">Kỹ thuật không có bài báo riêng trong danh sách (Tokenization / BPE, KV cache, Quantization, MoE) có mục đọc thêm ở chương 05 và 10.</p>
-      </section>
-    </div>
+    <div class="k-article" data-k-content="data/home.json"></div>
   </main>
 
   <footer class="k-footer"><div class="k-footer__in">

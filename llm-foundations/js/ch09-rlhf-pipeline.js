@@ -7,6 +7,10 @@
   var fig = document.getElementById('viz-rlhf-pipeline');
   if (!fig) return;
   var V = Kit.viz, h = Kit.h;
+  V.ui(fig, {      // điều khiển (nhãn là của code); lời giải thích và 9 bước của stepper ở data/09-finetuning-rlhf.json
+    head: V.ui.btns([{ label: 'Reset', act: 'reset', ghost: true }]),
+    ui: V.ui.readouts([['stage', 'Stage'], ['human', 'Human role'], ['trained', 'Trained here'], ['rank', 'Ranking'], ['pairs', 'Pairs C(K,2)']])
+  });
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
   var stage = q('[data-stage]');

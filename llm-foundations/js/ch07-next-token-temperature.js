@@ -6,6 +6,7 @@
   'use strict';
   var fig = document.getElementById('viz-next-token-temperature');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "logits", "aria-pressed": "false" }, "Edit logits"], ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["label.k-control", ["span.k-control__label", "Temperature T ", ["output", "1.00"] ], ["input.k-range", { "type": "range", "min": "0.1", "max": "3", "step": "0.05", "value": "1", "data-temp": "" } ] ], ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--primary", { "type": "button", "data-act": "one" }, "Sample 1"], ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "hundred" }, "Sample 100"], ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "greedy" }, "Greedy"] ] ], ["div.k-controls", { "data-logit-box": "", "hidden": "" } ], ["dl.k-readouts", ["div", ["dt", "p(đô)"], ["dd", { "data-k": "p" }, "—"] ], ["div", ["dt", "Loss if answer = đô"], ["dd", { "data-k": "loss" }, "—"] ], ["div", ["dt", "Picked token"], ["dd", { "data-k": "pick" }, "—"] ], ["div", ["dt", "Samples drawn"], ["dd", { "data-k": "n" }, "—"] ] ] ] });
   var V = Kit.viz, h = Kit.h;
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };

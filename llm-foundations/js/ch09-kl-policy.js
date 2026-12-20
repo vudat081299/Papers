@@ -9,6 +9,16 @@
   var fig = document.getElementById('viz-kl-policy');
   if (!fig) return;
   var V = Kit.viz, h = Kit.h;
+  V.ui(fig, {      // điều khiển (nhãn là của code); lời giải thích của hình ở data/09-finetuning-rlhf.json
+    head: V.ui.btns([{ label: 'Reward model is wrong', act: 'wrong', pressed: false }, { label: 'Edit rewards & SFT', act: 'edit', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
+    ui: [V.ui.controls([
+      V.ui.range({ label: 'KL coefficient β (log scale)', output: '1', min: -1.3, max: 2, step: 'any', value: 0, attrs: { 'data-beta': '' } }),
+      ['div.k-btns', { role: 'group', 'aria-label': 'β presets' },
+        ['button.k-btn.k-btn--sm', { type: 'button', 'data-b': '0.1' }, 'β 0.1'], ['button.k-btn.k-btn--sm', { type: 'button', 'data-b': '0.5' }, 'β 0.5'],
+        ['button.k-btn.k-btn--sm', { type: 'button', 'data-b': '1' }, 'β 1'], ['button.k-btn.k-btn--sm', { type: 'button', 'data-b': '5' }, 'β 5']]]),
+      ['div.k-controls', { 'data-edit-box': '', hidden: '' }],
+      V.ui.readouts([['pi', 'π*'], ['er', 'E[r] (RM score)'], ['kl', 'KL(π*‖π_SFT)'], ['true', 'True quality']])]
+  });
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
   var stage = q('[data-stage]');

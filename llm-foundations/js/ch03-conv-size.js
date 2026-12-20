@@ -6,6 +6,13 @@
   'use strict';
   var fig = document.getElementById('viz-conv-size');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-preset": "quiz1" }, "Quiz 1"], ["button.k-btn.k-btn--sm", { "type": "button", "data-preset": "quiz2" }, "Quiz 2"], ["button.k-btn.k-btn--sm", { "type": "button", "data-preset": "alex224" }, "AlexNet @224"], ["button.k-btn.k-btn--sm", { "type": "button", "data-preset": "alex227" }, "@227"], ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ],
+    /* Nhóm 1 (H, k, p, s) quyết định hình vẽ, dính đáy màn điện thoại cùng Hout; nhóm 2 (C, K) chỉ đổi số parameter, nằm dưới. */
+    "ui": [ ["div.k-viz__dock",
+        ["div.k-controls", { "style": "grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr))" }, ["label.k-control", ["span.k-control__label", "Input H ", ["output"] ], ["input.k-range", { "type": "range", "min": "5", "max": "256", "step": "1", "value": "5", "data-in": "H" } ] ], ["label.k-control", ["span.k-control__label", "Kernel k ", ["output"] ], ["input.k-range", { "type": "range", "min": "1", "max": "11", "step": "1", "value": "3", "data-in": "k" } ] ], ["label.k-control", ["span.k-control__label", "Padding p ", ["output"] ], ["input.k-range", { "type": "range", "min": "0", "max": "5", "step": "1", "value": "0", "data-in": "p" } ] ], ["label.k-control", ["span.k-control__label", "Stride s ", ["output"] ], ["input.k-range", { "type": "range", "min": "1", "max": "4", "step": "1", "value": "1", "data-in": "s" } ] ] ],
+        ["dl.k-readouts", ["div", ["dt", "Hₒᵤₜ"], ["dd", { "data-k": "out" }, "—"] ] ] ],
+      ["div.k-controls", { "style": "grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr))" }, ["label.k-control", ["span.k-control__label", "Input channels C ", ["output"] ], ["input.k-range", { "type": "range", "min": "1", "max": "256", "step": "1", "value": "1", "data-in": "C" } ] ], ["label.k-control", ["span.k-control__label", "Kernels K ", ["output"] ], ["input.k-range", { "type": "range", "min": "1", "max": "384", "step": "1", "value": "1", "data-in": "K" } ] ] ],
+      ["dl.k-readouts", ["div", ["dt", "Conv params"], ["dd", { "data-k": "params" }, "—"] ], ["div", ["dt", "Fully-connected to 4096"], ["dd", { "data-k": "fc" }, "—"] ] ] ] });
   var V = Kit.viz;
   var q = function (s) { return fig.querySelector(s); };
   var stage = q('[data-stage]');

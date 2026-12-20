@@ -1,0 +1,710 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "title": "Tokenization & Embedding",
+      "eyebrow": ["Chapter 05", "Language models"],
+      "vi": "Biến chữ thành số — cắt thành mảnh, rồi đổi mỗi mảnh thành một vector",
+      "lead": "[[Neural network]] chỉ hiểu số. Làm sao đưa câu \"Hà Nội là thủ đô\" vào mạng? Chương này trả lời bằng hai bước: [[Tokenization]] cắt chữ thành mảnh và đánh số, rồi [[Embedding]] đổi mỗi số thành một dãy số có nghĩa. Chạm vào chữ gạch chấm để xem nghĩa.",
+      "meta": {
+        "stars": 5,
+        "starsLabel": "Learning priority 5 of 5",
+        "readtime": true,
+        "items": ["{en|Paper: Sennrich et al., 2016}"]
+      }
+    },
+    {
+      "type": "tldr",
+      "big": "Cắt chữ thành mảnh và đánh số cho từng mảnh, rồi đổi mỗi số thành một dãy số học được, sao cho mảnh gần nghĩa thì dãy số gần nhau.",
+      "items": [
+        "Bước 1 — [[Tokenization]]: cắt văn bản thành các mảnh nhỏ gọi là [[token]] (cả từ, một phần từ, hay một ký tự).",
+        "Mỗi token có một số thứ tự ([[token ID]]) trong một \"từ điển\" cố định ([[vocabulary]]).",
+        "Bước 2 — [[Embedding]]: đổi mỗi ID thành một vector mà mạng học được; token có nghĩa gần nhau thì vector gần nhau."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Ví von",
+      "kind": "analogy",
+      "blocks": [
+        "Cuốn từ điển đánh số mục từ. Tokenization giống việc cắt câu thành từng mảnh, tra mỗi mảnh trong một cuốn từ điển cố định và ghi lại **số mục từ** của nó — đó là token ID. Nếu mảnh \"là\" xuất hiện ba lần trong một đoạn văn thì cả ba lần đều ghi cùng một số. Số mục từ cho biết \"đây là mảnh nào\", **không** cho biết mảnh đứng ở đâu trong câu; thứ tự trong câu được báo riêng bằng [[positional encoding]] (chương 06).",
+        "Embedding giống việc gắn cho mỗi mục từ một \"toạ độ\" trên tấm bản đồ nghĩa — mục từ gần nghĩa thì đặt gần nhau.",
+        "**Chỗ ví von không khớp:** từ điển thật xếp mục từ theo vần A, B, C; token ID chỉ là số gán sẵn (thường theo thứ tự BPE học được), không theo vần, cũng không theo nghĩa. Còn \"bản đồ\" trong LLM có hàng nghìn chiều chứ không phải 2 chiều, và toạ độ được **học** ra chứ không do ai sắp."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "intuition",
+      "level": 1,
+      "title": "Cắt chữ thành token",
+      "toc": "Tokenization",
+      "blocks": [
+        {
+          "type": "h3",
+          "id": "why-subword",
+          "toc": "Why subwords",
+          "text": "Vì sao không cắt theo từ? Cũng không theo ký tự?"
+        },
+        "Có ba cách cắt một câu. Mỗi cách đánh đổi giữa kích thước từ điển và độ dài chuỗi:",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "kind": "bad",
+              "blocks": [
+                {"type": "h4", "text": "Theo từ"},
+                "Từ điển phải chứa mọi từ → quá lớn. Gặp từ mới (tên riêng, từ lóng, lỗi chính tả) thì bó tay — gọi là từ ngoài từ điển ([[OOV]])."
+              ]
+            },
+            {
+              "kind": "bad",
+              "blocks": [
+                {"type": "h4", "text": "Theo ký tự"},
+                "Từ điển nhỏ (vài trăm ký tự), không bao giờ gặp OOV. Nhưng câu trở nên rất dài, mạng phải tự ghép chữ thành nghĩa từ đầu → tốn tính toán."
+              ]
+            },
+            {
+              "kind": "good",
+              "blocks": [
+                {"type": "h4", "text": "Theo subword"},
+                "[[Subword]] (mảnh từ): từ phổ biến giữ nguyên (\"the\"), từ hiếm cắt thành mảnh quen (\"lower\" → \"low\" + \"er\"). Cân bằng giữa hai cách trên."
+              ]
+            }
+          ]
+        },
+        "[[BPE]] là thuật toán tạo ra các mảnh subword này. Thử ba cách cắt trên cùng một dòng chữ:",
+        {
+          "type": "viz",
+          "id": "viz-granularity",
+          "title": "Word vs character vs subword",
+          "label": "Interactive · toy vocabulary",
+          "attrs": {"data-k-minfont": ""},
+          "goal": "Thấy vì sao subword là điểm cân bằng: cắt theo từ gặp từ lạ là bó tay, cắt theo ký tự thì chuỗi rất dài. Cả ba từ điển đều học từ cùng một kho đồ chơi 4 từ (low, lower, newest, widest) — **không phải tokenizer thật**.",
+          "caption": "Gõ vài từ tiếng Anh viết thường; mỗi dòng là một cách cắt, mỗi ô là một token. `</w>` đánh dấu cuối từ. **Để ý:** với \"low lowest wider\", cắt theo từ chỉ có 3 token nhưng 2 là [[OOV]]; cắt theo ký tự không mất gì nhưng dài 17 token; BPE vừa không mất gì vừa chỉ 8 token — \"lowest\" thành `low` + `est</w>`, hai mảnh đã học. Gõ chữ không có trong kho (ví dụ \"b\") để thấy ký tự lạ thành \"unknown\" — byte-level BPE (Deep dive) tránh được chuyện này.",
+          "alt": "Kho: low ×5, lower ×2, newest ×6, widest ×3. Từ điển theo từ = 4 từ; theo ký tự = 11 ký hiệu (l, o, w, e, r, n, s, t, i, d, </w>); BPE = 11 + 10 luật gộp = 21. Câu \"low lowest wider\": theo từ → low · \\[OOV\\] · \\[OOV\\] (3 token); theo ký tự → 4 + 7 + 6 = 17 token; BPE → low</w> · low est</w> · wi d e r </w> (1 + 2 + 5 = 8 token)."
+        },
+        {"type": "h3", "id": "bpe", "toc": "BPE", "text": "BPE: gộp cặp xuất hiện nhiều nhất"},
+        "Ý tưởng: bắt đầu từ ký tự, rồi **lặp lại**: đếm mọi cặp ký hiệu đứng cạnh nhau, gộp cặp xuất hiện nhiều nhất thành một ký hiệu mới. Mỗi lần gộp thêm một mục vào từ điển.",
+        "Ví dụ đồ chơi lấy từ đoạn mã Algorithm 1 của bài báo BPE (Sennrich et al.; hình 1 của bài dùng một từ điển nhỏ khác, \\{low, lowest, newer, wider\\}): từ và số lần xuất hiện — *low* ×5, *lower* ×2, *newest* ×6, *widest* ×3. Ký hiệu `</w>` đánh dấu cuối từ.",
+        {
+          "type": "table",
+          "variants": ["compact"],
+          "num": [0, 2],
+          "head": ["Lần gộp", "Cặp được gộp", "Số lần", "Kết quả (các từ sau khi gộp)"],
+          "rows": [
+            ["0", "—", "—", "`l o w </w>` · `l o w e r </w>` · `n e w e s t </w>` · `w i d e s t </w>`"],
+            {
+              "hl": true,
+              "cells": ["1", "e + s → `es`", "9 (6 newest + 3 widest)", "`n e w es t </w>`, `w i d es t </w>`"]
+            },
+            ["2", "es + t → `est`", "9", "`n e w est </w>`, `w i d est </w>`"],
+            ["3", "est + `</w>` → `est</w>`", "9", "`n e w est</w>`, `w i d est</w>`"],
+            ["4", "l + o → `lo`", "7 (5 + 2)", "`lo w </w>`, `lo w e r </w>`"],
+            ["5", "lo + w → `low`", "7", "`low </w>`, `low e r </w>`"],
+            ["6", "n + e → `ne`", "6", "`ne w est</w>`"],
+            ["7", "ne + w → `new`", "6", "`new est</w>`"],
+            ["8", "new + est`</w>` → `newest</w>`", "6", "`newest</w>`"],
+            ["9", "low + `</w>` → `low</w>`", "5", "`low</w>`"],
+            ["10", "w + i → `wi`", "3", "`wi d est</w>`"]
+          ],
+          "sheet": true,
+          "sheetStyle": "--k-sheet-max: 70vh"
+        },
+        {
+          "type": "p",
+          "class": "k-muted",
+          "text": "Khi nhiều cặp hoà số lần, chọn cặp gặp trước khi quét các từ theo thứ tự liệt kê, từ trái sang phải — quy tắc của đoạn mã trong bài báo; đã chạy lại bằng Python."
+        },
+        {
+          "type": "viz",
+          "id": "viz-bpe-stepper",
+          "title": "BPE, one merge at a time",
+          "attrs": {"data-k-minfont": ""},
+          "goal": "Thấy BPE chỉ là \"đếm cặp – gộp cặp nhiều nhất – lặp lại\"; từ điển lớn dần và từ được cắt ngắn dần. Mọi con số do thuật toán thật tính trực tiếp trong trình duyệt.",
+          "caption": "Bấm Step → (hoặc kéo thanh Merges) để gộp một cặp. Ô có viền đậm là ký hiệu vừa được tạo; cùng màu = cùng luật gộp. Bảng giữa đếm các cặp *cho lần gộp kế tiếp* (mỗi cặp nhân với số lần từ xuất hiện); dòng tô là cặp sẽ thắng, \"tie\" là cặp hoà nhưng gặp sau nên thua. \"Vocabulary\" = số ký tự gốc + số lần gộp. **Để ý:** cặp phổ biến được gộp trước; đuôi \"est\" chung cho newest/widest được học sớm; từ mới vẫn cắt được — \"lower\" sau 10 lần gộp thành `low · e · r · </w>`. Với kho tiếng Việt, \"nh\" (phụ âm ghép) được học đầu tiên. Kho tiếng Việt chỉ là đồ chơi để thử, không đại diện cho tokenizer thật.",
+          "alt": "Bảng 10 lần gộp ngay phía trên mô tả đầy đủ kho Sennrich: es (9), est (9), est</w> (9), lo (7), low (7), ne (6), new (6), newest</w> (6), low</w> (5), wi (3); từ điển tăng từ 11 lên 21. Kho tiếng Việt (nha ×4, nhanh ×3, nhan ×2, 4 ký hiệu gốc n, h, a, </w>): n+h (12), nh+a (9), nha+</w> (4), nha+nh (3, hoà với nh+</w>), nhanh+</w> (3), nha+n (2, hoà với n+</w>), rồi nhan+</w> (2) — sau 7 lần gộp mỗi từ là một ký hiệu."
+        },
+        "**Dùng từ điển đã học để cắt từ mới:** một từ chưa từng thấy vẫn cắt được thành các mảnh đã biết — tách thành ký tự rồi áp lần lượt các luật gộp. Ví dụ \"lower\" sau 10 lần gộp ở bảng trên → `low e r </w>`. (Bài báo, với từ điển hình 1 \\{low, lowest, newer, wider\\}, cho \"lower\" → \"low er·\", vì ở đó luật `e r` đã được học.) Chỉ còn \"không biết\" nếu gặp ký tự chưa từng xuất hiện khi học (chú thích 3 của bài báo); byte-level BPE (mục [Deep dive](#deep-dive)) tránh được chuyện này.",
+        {"type": "h3", "id": "token-id", "toc": "Token IDs", "text": "Token ID"},
+        "Sau khi có từ điển, mỗi token gán một số nguyên. Câu → dãy số. Ví dụ minh hoạ (**ID tự đặt**, không phải của tokenizer thật):",
+        {
+          "type": "el",
+          "tag": "div",
+          "class": "k-tokens",
+          "attrs": {"aria-label": "Illustrative tokens with made-up IDs"},
+          "blocks": [
+            {
+              "type": "el",
+              "tag": "span",
+              "class": "k-token",
+              "attrs": {"style": "--c: var(--c1)"},
+              "text": "Hà{small|1012}"
+            },
+            {
+              "type": "el",
+              "tag": "span",
+              "class": "k-token",
+              "attrs": {"style": "--c: var(--c2)"},
+              "text": "␣Nội{small|2045}"
+            },
+            {
+              "type": "el",
+              "tag": "span",
+              "class": "k-token",
+              "attrs": {"style": "--c: var(--c3)"},
+              "text": "␣là{small|87}"
+            },
+            {
+              "type": "el",
+              "tag": "span",
+              "class": "k-token",
+              "attrs": {"style": "--c: var(--c4)"},
+              "text": "␣thủ{small|3310}"
+            },
+            {
+              "type": "el",
+              "tag": "span",
+              "class": "k-token",
+              "attrs": {"style": "--c: var(--c5)"},
+              "text": "␣đô{small|4721}"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "variants": ["compact"],
+          "head": ["Token", "`Hà`", "`␣Nội`", "`␣là`", "`␣thủ`", "`␣đô`"],
+          "rows": [
+            [
+              "**ID**",
+              {"num": true, "text": "1012"},
+              {"num": true, "text": "2045"},
+              {"num": true, "text": "87"},
+              {"num": true, "text": "3310"},
+              {"num": true, "text": "4721"}
+            ]
+          ],
+          "sheet": true
+        },
+        "Ký hiệu ␣ là dấu cách: dấu cách đứng *trước* \"Nội\" thuộc về chính token \"␣Nội\". ID chỉ nói \"mảnh nào\", không nói \"ở vị trí thứ mấy\" — vị trí là thông tin riêng, thêm vào ở chương 06. Tokenizer thật có thể cắt tiếng Việt thành nhiều mảnh hơn (ví dụ chữ có dấu bị tách thành nhiều byte), nhất là khi dữ liệu học tokenizer ít tiếng Việt — tuỳ từng tokenizer. Vì vậy cùng một nội dung, số token có thể khác nhau giữa các ngôn ngữ — ảnh hưởng chi phí và độ dài ngữ cảnh ([[context window]])."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "vectors",
+      "level": 1,
+      "title": "Từ số thứ tự tới vector có nghĩa",
+      "toc": "Embedding",
+      "blocks": [
+        {
+          "type": "h3",
+          "id": "embedding",
+          "toc": "Embedding space",
+          "text": "Embedding: mỗi token thành một điểm trong không gian"
+        },
+        "Một ID như 4721 không mang nghĩa — 4721 không \"gần\" 4720 về nghĩa. Ta cần cách biểu diễn mà **khoảng cách phản ánh nghĩa**. [[Embedding]] gán cho mỗi token một vector, ví dụ 2 chiều để vẽ được:",
+        {
+          "type": "table",
+          "variants": ["compact", "nowrap"],
+          "num": [1],
+          "head": ["Từ", "Vector (đồ chơi, tự đặt)"],
+          "rows": [
+            ["**vua** (king)", "(3, 3)"],
+            ["**nữ hoàng** (queen)", "(3, 1)"],
+            ["**đàn ông** (man)", "(1, 3)"],
+            ["**phụ nữ** (woman)", "(1, 1)"],
+            ["**quả táo** (apple)", "(−2, −1)"]
+          ],
+          "sheet": true
+        },
+        "Ở ví dụ này trục ngang giống \"mức hoàng gia\", trục dọc giống \"mức nam tính\". Phép tính nổi tiếng: vua − đàn ông + phụ nữ $=(3,3)-(1,3)+(1,1)=(3,1)$ = nữ hoàng.",
+        "**Đo độ giống bằng [[cosine similarity]]** (góc giữa hai vector): $\\cos(\\text{vua},\\text{nữ hoàng})=0.894$ (gần), $\\cos(\\text{vua},\\text{táo})=-0.949$ (ngược hướng). Cosine chỉ nhìn *hướng*, không nhìn độ dài.",
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "1 · Dot product",
+              "blocks": [
+                "**Tích vô hướng** (nhân từng cặp số rồi cộng): vua · nữ hoàng $=3\\cdot3+3\\cdot1=12$; vua · táo $=3\\cdot(-2)+3\\cdot(-1)=-9$."
+              ]
+            },
+            {
+              "label": "2 · Lengths",
+              "blocks": [
+                "**Độ dài** mỗi vector (định lý Pythagore): $\\|\\text{vua}\\|=\\sqrt{3^2+3^2}=\\sqrt{18}\\approx4.243$; $\\|\\text{nữ hoàng}\\|=\\sqrt{10}\\approx3.162$; $\\|\\text{táo}\\|=\\sqrt5\\approx2.236$."
+              ]
+            },
+            {
+              "label": "3 · Divide",
+              "blocks": [
+                "**Chia tích vô hướng cho tích độ dài:** $12/(4.243\\cdot3.162)\\approx0.894$ và $-9/(4.243\\cdot2.236)\\approx-0.949$. Gần 1 = cùng hướng, gần −1 = ngược hướng."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Rất quan trọng",
+          "kind": "warn",
+          "blocks": [
+            "Vector ở đây do chúng tôi đặt tay để minh hoạ. Trong mô hình thật, vector có hàng trăm đến hàng nghìn chiều (mô hình cỡ GPT-3, chương 07: 12,288 chiều), được **học bằng [[gradient descent]]** cùng phần còn lại của mạng, và các chiều thường không có nghĩa rõ ràng như \"hoàng gia\"."
+          ]
+        },
+        {
+          "type": "viz",
+          "id": "viz-embedding-space",
+          "title": "2-D embedding space and analogies",
+          "label": "Interactive · illustrative numbers",
+          "attrs": {"data-k-minfont": ""},
+          "goal": "Thấy từ gần nghĩa nằm gần nhau; phép cộng trừ vector có thể \"chuyển\" một thuộc tính; cosine đo góc. **Vector đặt tay, 2 chiều** — chỉ minh hoạ hình học, không phải dữ liệu học được.",
+          "caption": "Mũi tên liền đi từ A tới B; mũi tên đứt là cùng mũi tên đó đặt ở C, đầu mũi tên là ★ = B − A + C. Kéo-thả một điểm (bắt lưới 0.5), hoặc Tab tới điểm rồi dùng phím mũi tên. Bảng bên sắp theo [[cosine-similarity|cosine]] với ★. **Để ý:** analogy chính xác chỉ vì dữ liệu đặt tay \"song song hoàn hảo\". Kéo lệch một điểm → kết quả không còn đúng tuyệt đối. Tắt *Exclude inputs* rồi kéo lệch \"nữ hoàng\" để thấy từ gần nhất có thể lại là \"vua\" — trong embedding thật, phải loại các từ đầu vào thì analogy mới thường cho đúng.",
+          "alt": "Vector: vua (3, 3), nữ hoàng (3, 1), đàn ông (1, 3), phụ nữ (1, 1), quả táo (−2, −1). Mặc định A = đàn ông, B = vua, C = phụ nữ: ★ = (3, 1). Cosine của ★ với nữ hoàng 1.000 · vua 0.894 · phụ nữ 0.894 · đàn ông 0.600 · quả táo −0.990. Từ gần nhất (đã loại từ đầu vào) là nữ hoàng, khoảng cách 0."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mechanism",
+      "level": 2,
+      "title": "Cách hoạt động, từng bước",
+      "toc": "Mechanism",
+      "blocks": [
+        "Từ văn bản thô tới vector đi vào [[Transformer]], rồi quay lại thành chữ:",
+        {
+          "type": "viz",
+          "id": "viz-text-to-vectors",
+          "title": "From text to vectors and back",
+          "label": "Interactive · illustrative IDs",
+          "attrs": {"data-k-minfont": ""},
+          "goal": "Nối hai bước của chương thành một luồng: tokenizer (học một lần, cố định) → ID → tra bảng embedding → Transformer → xác suất trên cả vocabulary → chữ. ID của \"Hà Nội là thủ đô\" là số tự đặt.",
+          "body": [
+            {
+              "type": "stepper",
+              "id": "pipeline-steps",
+              "label": "Text to vectors, step by step",
+              "steps": [
+                {
+                  "title": "1 · Train the tokenizer",
+                  "text": "Một lần, trước khi train mô hình: chạy BPE trên kho văn bản lớn đến khi từ điển đạt kích thước $V$ (ví dụ ~50,000)."
+                },
+                {
+                  "title": "2 · Encode",
+                  "text": "Văn bản → chuỗi token → chuỗi ID $x_1,\\dots,x_n$ (mỗi ID trong $0..V-1$)."
+                },
+                {
+                  "title": "3 · Embedding lookup",
+                  "text": "Mỗi ID $x_t$ lấy hàng thứ $x_t$ của ma trận $E$ (kích thước $V\\times d_{model}$) → vector $\\mathbf e_t$."
+                },
+                {
+                  "title": "4 · Into the Transformer",
+                  "text": "Thêm thông tin vị trí (chương 06). Chuỗi vector đi vào Transformer."
+                },
+                {
+                  "title": "5 · Decode",
+                  "text": "Ở đầu ra, mô hình cho xác suất trên $V$ token; chọn một ID → giải mã ngược thành chữ."
+                }
+              ]
+            }
+          ],
+          "caption": "Bấm Next → để đi từng bước; khối đang xét sáng lên. **Để ý:** tokenizer không học bằng gradient — nó cố định từ trước; còn ma trận [[embedding matrix]] là [[parameter]] như mọi weight khác. Dấu ▮▮▮▮ chỉ tượng trưng cho $d_{model}$ con số của mỗi vector.",
+          "alt": "Năm bước trong khung Step ở trên là bản chữ đầy đủ của sơ đồ. Shape: từ điển $V$ mục → (5,) ID → (5, $d_{model}$) vector → (5, $d_{model}$) sau Transformer → ($V$,) xác suất ở vị trí cuối."
+        },
+        {
+          "type": "h3",
+          "id": "lookup",
+          "toc": "Lookup = one-hot × E",
+          "text": "Embedding là tra một hàng của ma trận"
+        },
+        {
+          "type": "formula",
+          "label": "Embedding lookup",
+          "tex": "\\begin{aligned}\\mathbf e_t &= E[x_t,:] = \\mathbf o_{x_t}^\\top E\\\\ E&\\in\\mathbb R^{V\\times d_{model}}\\end{aligned}",
+          "legend": [
+            ["$x_t$", "ID của token thứ $t$"],
+            [
+              "$E$",
+              "[[embedding-matrix|ma trận embedding]]: $V$ hàng (mỗi token một hàng), $d_{model}$ cột (số chiều của vector)"
+            ],
+            ["$\\mathbf o_{x_t}$", "[[one-hot-vector|vector one-hot]]: toàn 0, riêng vị trí $x_t$ bằng 1"],
+            ["$\\mathbf e_t$", "vector embedding của token thứ $t$, dài $d_{model}$"]
+          ],
+          "say": "Đọc thành lời: vector của token thứ $t$ chính là hàng số $x_t$ của $E$. Nhân one-hot với $E$ chỉ là lấy ra một hàng — nên trong code ta tra bảng trực tiếp cho rẻ."
+        },
+        {
+          "type": "viz",
+          "id": "viz-embedding-lookup",
+          "title": "One-hot × E picks one row",
+          "label": "Interactive · illustrative numbers",
+          "attrs": {"data-k-minfont": ""},
+          "goal": "Thấy phép nhân $\\mathbf o^\\top E$ không làm gì ngoài chọn đúng một hàng, và đếm ma trận $E$ thật lớn cỡ nào. $E$ ở đây là 5 vector đặt tay của mục trên ($V=5$, $d_{model}=2$).",
+          "caption": "Chạm một token: số 1 trong vector one-hot $\\mathbf o$ \"bật\" đúng hàng của $E$, kết quả $\\mathbf e$ bằng hàng đó. Đổi \"Size of E\" để đếm [[parameter]] = $V\\times d_{model}$. **Để ý:** với GPT-3, riêng bảng tra này đã ≈ 617.6 triệu parameter — nhưng chỉ ~0.35% tổng 175 tỉ.",
+          "alt": "Chọn \"nữ hoàng\" (ID 1): $\\mathbf o=(0,1,0,0,0)$, $\\mathbf o^\\top E=$ hàng 1 $=(3, 1)$. Số parameter: 5 × 2 = 10; 50,000 × 768 = 38,400,000; 50,257 × 12,288 = 617,558,016 ≈ 617.6 triệu."
+        },
+        {"type": "h3", "id": "cosine", "toc": "Cosine similarity", "text": "Cosine similarity"},
+        {
+          "type": "formula",
+          "label": "Cosine similarity",
+          "tex": "\\cos(\\mathbf u,\\mathbf v)=\\frac{\\mathbf u\\cdot\\mathbf v}{\\|\\mathbf u\\|\\,\\|\\mathbf v\\|}\\in[-1,1]",
+          "legend": [
+            ["$\\mathbf u\\cdot\\mathbf v$", "tích vô hướng: nhân từng cặp thành phần rồi cộng"],
+            ["$\\|\\mathbf u\\|$", "độ dài vector: căn của tổng bình phương các thành phần"]
+          ],
+          "say": "Đọc thành lời: tích vô hướng chia cho tích độ dài; 1 = cùng hướng, 0 = vuông góc, −1 = ngược hướng."
+        },
+        {"type": "h3", "id": "learned", "toc": "How E is learned", "text": "Embedding được học thế nào?"},
+        "Các hàng của $E$ chỉ là [[parameter]] như mọi weight khác. Khi train mô hình (ví dụ [[next-token-prediction|đoán token tiếp theo]] — chương 07), gradient chảy ngược tới đúng những hàng của các token xuất hiện trong batch và chỉnh chúng (khi embedding đầu vào không dùng chung với layer đầu ra). Token xuất hiện trong ngữ cảnh giống nhau nhận gradient giống nhau → vector dần gần nhau."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "deep-dive",
+      "level": 3,
+      "title": "Đào sâu",
+      "toc": "Deep dive",
+      "blocks": [
+        "Cho người muốn đọc code, đếm parameter, hay so với bài báo. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.",
+        {
+          "type": "details",
+          "summary": "BPE: pseudo-code của Sennrich et al. (Algorithm 1, rút gọn)",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "code",
+              "text": "import re, collections\ndef get_stats(vocab):\n    pairs = collections.defaultdict(int)\n    for word, freq in vocab.items():\n        s = word.split()\n        for i in range(len(s) - 1):\n            pairs[s[i], s[i + 1]] += freq\n    return pairs\ndef merge_vocab(pair, v_in):\n    bigram = re.escape(' '.join(pair))\n    p = re.compile(r'(?<!\\S)' + bigram + r'(?!\\S)')\n    return {p.sub(''.join(pair), w): f for w, f in v_in.items()}\nvocab = {'l o w </w>': 5, 'l o w e r </w>': 2, 'n e w e s t </w>': 6, 'w i d e s t </w>': 3}\nfor _ in range(10):\n    pairs = get_stats(vocab); best = max(pairs, key=pairs.get)\n    vocab = merge_vocab(best, vocab)"
+            },
+            "`max` trên dict của Python trả cặp được chèn trước khi hoà — đó là quy tắc hoà dùng ở bảng và hình phía trên. Bản JavaScript của hình: `llm-foundations/js/ch05-bpe-core.js`."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Biến thể dùng trong LLM",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Byte-level BPE** ([[GPT]]-2/GPT-3): bắt đầu từ 256 byte thay vì ký tự Unicode → mọi chuỗi đều mã hoá được, không cần token \"không biết\". GPT-2/GPT-3 có vocabulary 50,257 token = 256 byte + 50,000 lần gộp + 1 token đặc biệt (nguồn: báo cáo GPT-2, Radford et al. 2019, và bộ tokenizer họ công bố; bài GPT-3 chỉ ghi dùng cùng \"reversible tokenization\" như GPT-2).",
+                "**WordPiece** (BERT; Transformer gốc dùng word-piece 32,000 cho EN-FR): chọn cặp gộp theo mức tăng likelihood thay vì tần suất thô.",
+                "**Unigram LM:** ngược với BPE — bắt đầu từ từ điển lớn rồi tỉa dần: mỗi vòng bỏ những mảnh mà nếu bỏ đi thì mô hình xác suất của kho văn bản kém đi ít nhất.",
+                "**SentencePiece** không phải một thuật toán riêng mà là một **thư viện** cài đặt cả BPE lẫn Unigram LM. Điểm khác: nó xử lý dấu cách như một ký tự thường (viết thành ▁), nên dùng được cho ngôn ngữ không tách từ bằng dấu cách.",
+                "Số liệu trong khoá: Transformer gốc — BPE ~37,000 token dùng chung Anh–Đức; GPT-1 — BPE 40,000 lần gộp."
+              ]
+            },
+            {
+              "type": "p",
+              "class": "k-muted",
+              "text": "Nguồn (đọc thêm, ngoài các bài chính của khoá): WordPiece — Schuster & Nakajima 2012; Unigram LM — Kudo 2018; SentencePiece — Kudo & Richardson 2018."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Kích thước và chi phí; dùng chung weight",
+          "deep": true,
+          "blocks": [
+            "Ma trận embedding GPT-3 175B: $50{,}257\\times12{,}288\\approx617.6$ triệu parameter (~0.35% tổng). Nhiều mô hình **chia sẻ weight** ([[weight sharing]]) giữa embedding đầu vào và layer [[softmax]] đầu ra — Transformer gốc, GPT-1:",
+            {
+              "type": "formula",
+              "label": "GPT-1 output, tied embedding",
+              "tex": "P(u)=\\mathrm{softmax}\\!\\left(h_nW_e^\\top\\right)",
+              "legend": [
+                ["$h_n$", "vector ở layer cuối của vị trí đang đoán"],
+                ["$W_e$", "ma trận embedding token — cùng ma trận dùng ở đầu vào"]
+              ],
+              "say": "Đọc thành lời: so vector cuối với embedding của mọi token (tích vô hướng), softmax thành xác suất token tiếp theo."
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Trade-off kích thước vocabulary V",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "compare",
+              "items": [
+                {
+                  "blocks": [
+                    {"type": "p", "text": "**$V$ lớn**"},
+                    "Chuỗi ngắn hơn (rẻ attention, ngữ cảnh \"chứa\" nhiều chữ hơn) nhưng ma trận embedding/softmax lớn và token hiếm ít được học."
+                  ]
+                },
+                {
+                  "blocks": [
+                    {"type": "p", "text": "**$V$ nhỏ**"},
+                    "Ngược lại: ma trận nhỏ, mỗi token được học nhiều, nhưng chuỗi dài hơn."
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Hệ quả kỳ lạ của tokenization (thực hành)",
+          "deep": true,
+          "blocks": [
+            "Mô hình \"nhìn\" token chứ không nhìn chữ cái → các tác vụ như đếm chữ cái trong một từ, đảo ngược chuỗi, số học với số dài thường được cho là khó hơn mong đợi một phần vì lý do này (không phải nguyên nhân duy nhất). Cùng một từ có/không có dấu cách phía trước là hai token khác nhau."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Tiền thân: word2vec, GloVe và contextual embedding",
+          "deep": true,
+          "blocks": [
+            "[[Word2Vec]] (Mikolov et al. 2013) và GloVe (2014) học embedding riêng từ ngữ cảnh đồng xuất hiện; phép analogy king − man + woman ≈ queen nổi tiếng từ word2vec (đọc thêm: Mikolov et al. 2013, ngoài các bài chính của khoá). Phép này chỉ đúng xấp xỉ, và thường phải loại các từ đầu vào khỏi kết quả.",
+            "GPT-1 nhắc đến việc dùng word embedding pre-trained là bằng chứng sớm cho lợi ích của học không giám sát. Trong LLM, embedding được học **cùng** mô hình, và vector của một token ở layer sâu còn phụ thuộc ngữ cảnh (sau attention, chương 06) — \"contextual embedding\"."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "pitfalls",
+      "title": "Hiểu lầm thường gặp",
+      "toc": "Pitfalls",
+      "blocks": [
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"1 token = 1 từ\"",
+          "kind": "warn",
+          "blocks": [
+            "Nghe hợp lý vì ví dụ tiếng Anh thường như vậy. Thực tế một từ có thể là nhiều token (từ hiếm, tiếng Việt có dấu, số dài), và một token có thể gồm cả dấu cách phía trước."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Token ID mang nghĩa\"",
+          "kind": "warn",
+          "blocks": ["ID chỉ là số thứ tự; nghĩa nằm ở vector embedding mà mô hình học."]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Phép analogy luôn đúng\"",
+          "kind": "warn",
+          "blocks": [
+            "Với embedding thật, quan hệ chỉ *gần* song song; kết quả gần nhất thường lại là một trong các từ đầu vào (ví dụ \"vua\") nếu không loại trừ chúng. Analogy là xu hướng thống kê, không phải luật."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Embedding là cố định cho mỗi từ\"",
+          "kind": "warn",
+          "blocks": [
+            "Embedding *đầu vào* (hàng của $E$) cố định cho mỗi token; nhưng biểu diễn bên trong mô hình sau các layer attention thay đổi theo ngữ cảnh (\"bank\" bờ sông vs ngân hàng)."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Tokenizer được train cùng mô hình\"",
+          "kind": "warn",
+          "blocks": [
+            "Thường thì không: [[tokenizer]] (BPE) được xây trước, cố định; chỉ embedding và phần còn lại mới học bằng gradient descent."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "papers",
+      "title": "Bài báo gốc",
+      "toc": "Paper",
+      "blocks": [
+        "Danh sách 10 bài báo chính không có bài riêng về tokenization/embedding; bài dưới đây là **đọc thêm**.",
+        {
+          "type": "papers",
+          "items": [
+            {
+              "title": "Neural Machine Translation of Rare Words with Subword Units",
+              "year": 2016,
+              "venue": "ACL",
+              "href": "https://arxiv.org/abs/1508.07909",
+              "authors": "Rico Sennrich, Barry Haddow, Alexandra Birch",
+              "gist": "Chuyển thuật toán nén BPE thành cách học các đơn vị subword, để mạng dịch được cả từ hiếm và từ chưa từng thấy.",
+              "chips": ["Tokenization", "BPE", {"text": "Further reading", "variant": "outline"}],
+              "notes": "paper-bpe"
+            }
+          ]
+        },
+        "**Liên quan trong danh sách chính:** Transformer 2017 (§5.1: BPE 37K / word-piece 32K — [chương 06](06-transformer.html)), GPT-1 2018 (§4.1: BPE 40,000 merges; embedding token $W_e$ và embedding vị trí $W_p$ được học — [chương 07](07-pretraining.html)).",
+        {
+          "type": "modal",
+          "id": "paper-bpe",
+          "title": "Neural Machine Translation of Rare Words with Subword Units (2016)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "Dịch máy dùng từ điển từ cố định, không dịch được từ hiếm/từ mới.",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "Chuyển thuật toán nén BPE thành cách học các đơn vị subword; mạng làm việc trên chuỗi subword.",
+            {"type": "h3", "text": "Kết quả"},
+            {
+              "type": "ul",
+              "items": [
+                "Dịch được từ mới qua các mảnh quen; ví dụ từ OOV \"lower\" được tách \"low er·\" (từ điển hình 1).",
+                "Tốt hơn baseline back-off dictionary tới 1.1 [[BLEU]] (EN→DE) và 1.3 BLEU (EN→RU)."
+              ]
+            },
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "BPE (dạng byte-level) là tokenizer của GPT-2, GPT-3 và nhiều LLM khác.",
+            "[arXiv:1508.07909](https://arxiv.org/abs/1508.07909)"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "tables",
+      "title": "Bảng dữ liệu",
+      "toc": "Data tables",
+      "blocks": [
+        "Bấm tiêu đề cột để sắp xếp.",
+        {
+          "type": "h3",
+          "id": "table-vocab",
+          "toc": "Vocabulary sizes",
+          "text": "Tokenizer và kích thước embedding"
+        },
+        {
+          "type": "table",
+          "variants": ["sticky-col"],
+          "sort": true,
+          "num": [2, 3],
+          "head": ["Model", "Tokenizer", "Vocabulary", "$d_{model}$", "Source"],
+          "rows": [
+            [
+              "**Transformer (EN-DE)**",
+              "BPE dùng chung",
+              {"value": "37000", "text": "~37,000"},
+              {"value": "512", "text": "512 (base) / 1024 (big)"},
+              "Transformer §5.1, Table 3"
+            ],
+            [
+              "**Transformer (EN-FR)**",
+              "word-piece",
+              {"value": "32000", "text": "32,000"},
+              {"value": "512", "text": "512 / 1024"},
+              "Transformer §5.1"
+            ],
+            [
+              "**GPT-1**",
+              "BPE",
+              {"value": "40000", "text": "40,000 merges"},
+              {"value": "768", "text": "768"},
+              "GPT-1 §4.1"
+            ],
+            {
+              "hl": true,
+              "cells": [
+                "**GPT-3 175B**",
+                "byte-level BPE (như GPT-2)",
+                {"value": "50257", "text": "50,257 (tokenizer GPT-2)"},
+                {"value": "12288", "text": "12,288"},
+                "GPT-3 §2.1, Table 2.1"
+              ]
+            }
+          ]
+        },
+        {"type": "h3", "id": "table-granularity", "toc": "Word / char / subword", "text": "Ba cách cắt"},
+        {
+          "type": "table",
+          "variants": ["sticky-col"],
+          "sort": true,
+          "head": ["Cách cắt", "Kích thước từ điển", "Độ dài chuỗi", "OOV"],
+          "rows": [
+            ["**Theo từ**", "rất lớn", "ngắn", "có"],
+            ["**Theo ký tự**", "nhỏ", "rất dài", "không"],
+            {
+              "hl": true,
+              "cells": ["**Subword (BPE)**", "vừa (chọn được)", "vừa", "không (byte-level) / hiếm"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quiz",
+      "title": "Tự kiểm tra",
+      "toc": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "1. Trong ví dụ BPE (low ×5, lower ×2, newest ×6, widest ×3), vì sao cặp `e s` được gộp đầu tiên?",
+          "options": [
+            "Vì \"e\" là chữ cái xuất hiện nhiều nhất",
+            "Vì nó xuất hiện 9 lần — nhiều nhất, hoà với `s t` và `t </w>`, và được gặp trước",
+            "Vì nó có mặt trong cả 4 từ",
+            "Vì BPE gộp theo thứ tự bảng chữ cái"
+          ],
+          "correct": 1,
+          "explain": "Cặp `e s` xuất hiện 6 lần trong newest + 3 lần trong widest = 9, nhiều nhất; `s t` và `t </w>` cũng 9 nhưng gặp sau khi quét, nên quy tắc hoà chọn `e s`. BPE đếm *cặp* chứ không đếm chữ cái lẻ (\"e\" đứng cạnh nhiều chữ khác nhau); `e s` không có trong \"low\"/\"lower\"; thứ tự bảng chữ cái không liên quan."
+        },
+        {
+          "type": "quiz",
+          "q": "2. Ma trận embedding có $V=50{,}000$, $d_{model}=768$. Bao nhiêu parameter?",
+          "options": ["50,768", "3,840,000", "38,400,000 (38.4 triệu)", "76,800,000"],
+          "correct": 2,
+          "explain": "Mỗi token một hàng 768 số: $50{,}000\\times768=38{,}400{,}000$. 50,768 là cộng thay vì nhân; 3,840,000 là lệch một chữ số 0; 76,800,000 là đếm thêm một ma trận đầu ra riêng — câu hỏi chỉ hỏi ma trận embedding (và nhiều mô hình còn dùng chung nó cho đầu ra)."
+        },
+        {
+          "type": "quiz",
+          "q": "3. Nhân vector one-hot của token ID 7 với ma trận $E$ cho ra:",
+          "options": ["Tổng các hàng của $E$", "Hàng thứ 7 của $E$", "Cột thứ 7 của $E$", "Số 7"],
+          "correct": 1,
+          "explain": "One-hot chỉ có 1 ở vị trí 7 nên \"chọn\" đúng hàng đó. Tổng các hàng là khi nhân với vector toàn 1; cột thứ 7 sai chiều (cột ứng với một chiều của vector, không phải một token); kết quả là một vector $d_{model}$ số, không phải một số."
+        },
+        {
+          "type": "quiz",
+          "q": "4. Cosine của $(1,0)$ và $(0,2)$ bằng bao nhiêu?",
+          "options": ["0", "0.5", "1", "−1"],
+          "correct": 0,
+          "explain": "Tích vô hướng $1\\cdot0+0\\cdot2=0$, nên cosine = 0: hai vector vuông góc. Độ dài khác nhau (1 và 2) không ảnh hưởng cosine — 0.5 là nhầm sang tỉ số độ dài. 1 nghĩa là cùng hướng, −1 là ngược hướng."
+        },
+        {
+          "type": "quiz",
+          "q": "5. Vì sao byte-level BPE không bao giờ gặp token \"không biết\"?",
+          "options": [
+            "Vì từ điển 50,257 token đủ chứa mọi từ",
+            "Vì mọi văn bản đều là chuỗi byte, và 256 byte đơn đều nằm trong từ điển từ đầu",
+            "Vì nó tự thay từ lạ bằng một token \\[UNK\\]",
+            "Vì tokenizer được train tiếp trong lúc mô hình chạy"
+          ],
+          "correct": 1,
+          "explain": "Trường hợp xấu nhất, một từ lạ bị cắt tới từng byte — nhưng byte nào cũng có sẵn. 50,257 token không thể chứa mọi từ; thay bằng \\[UNK\\] chính là \"không biết\"; tokenizer cố định sau khi học, không train tiếp."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Kết nối",
+      "toc": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Trước",
+              "text": "[01 Neural Network](01-neural-network.html), [02 Gradient Descent & Backprop](02-learning.html): vector, ma trận weight, học bằng gradient — embedding chỉ là thêm một ma trận weight."
+            },
+            {
+              "title": "Chương này",
+              "on": true,
+              "text": "Cắt chữ thành token, đánh số, rồi tra bảng để mỗi token thành một vector học được."
+            },
+            {
+              "title": "Tiếp theo",
+              "text": "[06 Self-Attention & Transformer](06-transformer.html): mỗi token giờ là một vector, nhưng vector của \"đô\" chưa biết nó đứng sau \"thủ\". [[Self-Attention]] cho các vector \"nhìn\" nhau để hiểu ngữ cảnh."
+            },
+            {
+              "title": "Về sau",
+              "text": "[07 Pre-training](07-pretraining.html): layer cuối biến vector thành xác suất trên cả vocabulary để đoán token tiếp theo; [10 KV Cache, Quantization & MoE](10-inference-efficiency.html): số token quyết định kích thước [[KV Cache]]."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

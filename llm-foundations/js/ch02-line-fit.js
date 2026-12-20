@@ -1,11 +1,12 @@
 /* ch02-line-fit.js — "Gradient descent khớp một đường thẳng" (chương 02, mục #line-fit).
    Dữ liệu (1, 2.1), (2, 3.9), (3, 6.2), (4, 7.8); ŷ = w·x + b; L = mean((ŷ − y)²);
    ∂L/∂w = mean(2(ŷ − y)x), ∂L/∂b = mean(2(ŷ − y)); cập nhật đồng thời. Xuất phát w = b = 0; tối đa 300 bước.
-   Kiểm (content/chapters/02-learning.md): η = 0.05 → L 29.725 → 0.862 → 0.075; bước 10: 0.046; bước 200: 0.021. OLS: w = 1.94, b = 0.15. */
+   Kiểm (data/02-learning.json): η = 0.05 → L 29.725 → 0.862 → 0.075; bước 10: 0.046; bước 200: 0.021. OLS: w = 1.94, b = 0.15. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-line-fit');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--primary", { "type": "button", "data-act": "step" }, "Step"], ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "step10" }, "+10"], ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "play", "aria-pressed": "false" }, "Play"], ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "best", "aria-pressed": "false" }, "Best fit"], ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["div.k-control", ["span.k-control__label", "Learning rate η"], ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-lfeta": "0.01", "aria-pressed": "false" }, "0.01"], ["button.k-btn.k-btn--sm", { "type": "button", "data-lfeta": "0.05", "aria-pressed": "true" }, "0.05"], ["button.k-btn.k-btn--sm", { "type": "button", "data-lfeta": "0.1", "aria-pressed": "false" }, "0.1"] ] ] ], ["dl.k-readouts", ["div", ["dt", "Step"], ["dd", { "data-k": "n" }, "—"] ], ["div", ["dt", "w"], ["dd", { "data-k": "w" }, "—"] ], ["div", ["dt", "b"], ["dd", { "data-k": "b" }, "—"] ], ["div", ["dt", "Loss (MSE)"], ["dd", { "data-k": "loss" }, "—"] ], ["div", ["dt", "∂L/∂w"], ["dd", { "data-k": "gw" }, "—"] ], ["div", ["dt", "∂L/∂b"], ["dd", { "data-k": "gb" }, "—"] ] ] ] });
   var V = Kit.viz;
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };

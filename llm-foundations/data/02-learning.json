@@ -1,0 +1,670 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "id": "title",
+      "title": "Gradient Descent & Backpropagation",
+      "eyebrow": ["Chapter 02", "How networks learn"],
+      "vi": "Học từ sai số — đo sai, tìm hướng sửa, sửa từng chút",
+      "lead": "Mạng tự tìm ra weight tốt bằng cách nào? Chương này trả lời bằng ba bước tính tay: đo sai bằng [[loss-function|loss]], đi xuống dốc bằng [[Gradient Descent]], và tính độ dốc cho mọi weight cùng lúc bằng [[Backpropagation]]. Chạm vào chữ gạch chấm để xem nghĩa.",
+      "meta": {
+        "stars": 5,
+        "starsLabel": "Learning priority 5 of 5",
+        "readtime": true,
+        "items": ["{en|Paper: Rumelhart, Hinton & Williams, 1986}"]
+      }
+    },
+    {
+      "type": "tldr",
+      "id": "tldr",
+      "big": "Đo mạng sai bao nhiêu, xem nhích mỗi weight theo hướng nào thì bớt sai, rồi nhích một chút — lặp lại hàng nghìn lần.",
+      "items": [
+        "Ta đo mạng sai bao nhiêu bằng một con số gọi là [[loss-function|loss]]. Loss càng nhỏ càng tốt.",
+        "[[Gradient Descent]]: xem nếu nhích mỗi [[weight]] lên một chút thì loss tăng hay giảm, rồi chỉnh weight theo hướng làm loss giảm.",
+        "[[Backpropagation]] là mẹo tính nhanh \"nhích weight này thì loss đổi bao nhiêu\" cho **mọi** weight cùng lúc, bằng cách đi ngược từ output về input."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Ví von",
+      "kind": "analogy",
+      "blocks": [
+        "Đứng trên đồi trong sương mù, muốn xuống thung lũng. Không thấy đường, bạn dò dưới chân xem phía nào dốc xuống nhất ([[Gradient]]), bước một bước ([[learning rate]] = độ dài bước), rồi dò lại.",
+        "**Chỗ ví von không khớp:** người đi bộ có thể lấy đà, còn gradient descent cơ bản thì không — mỗi bước chỉ nhìn độ dốc ngay dưới chân (biến thể [[Momentum]] ở phần sau mới thêm \"đà\"); và thuật toán không bảo đảm tới chỗ thấp nhất của cả vùng."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "intuition",
+      "level": 1,
+      "title": "Đo sai, tìm hướng, bước đi",
+      "toc": "Intuition",
+      "blocks": [
+        {"type": "h3", "id": "loss", "toc": "1 · Loss", "text": "Bước 1 — đo sai số bằng loss"},
+        "Muốn mạng dự đoán điểm thi từ số giờ học. Dữ liệu: (1 giờ → 2.1 điểm), (2 → 3.9), (3 → 6.2), (4 → 7.8). Mô hình đơn giản nhất: $\\hat y = w\\cdot x + b$ (đọc \"y mũ\" — điểm mạng đoán). Với $w=0, b=0$ mạng đoán 0 cho mọi người — sai hết.",
+        "[[Loss Function]] phổ biến cho dự đoán số là **trung bình bình phương sai số** ([[MSE]]): $L=\\frac1n\\sum(\\hat y_i - y_i)^2$ — lấy từng sai số, bình phương (cho khỏi âm và phạt nặng lỗi lớn), rồi lấy trung bình.",
+        {
+          "type": "table",
+          "variants": ["compact"],
+          "head": [
+            {"num": true, "text": "Hours $x$"},
+            {"num": true, "text": "True score $y$"},
+            {"num": true, "text": "Guess $\\hat y$ ($w=b=0$)"},
+            {"num": true, "text": "Error"},
+            {"num": true, "text": "Squared"}
+          ],
+          "rows": [
+            [
+              {"num": true, "text": "1"},
+              {"num": true, "text": "2.1"},
+              {"num": true, "text": "0"},
+              {"num": true, "text": "−2.1"},
+              {"num": true, "text": "4.41"}
+            ],
+            [
+              {"num": true, "text": "2"},
+              {"num": true, "text": "3.9"},
+              {"num": true, "text": "0"},
+              {"num": true, "text": "−3.9"},
+              {"num": true, "text": "15.21"}
+            ],
+            [
+              {"num": true, "text": "3"},
+              {"num": true, "text": "6.2"},
+              {"num": true, "text": "0"},
+              {"num": true, "text": "−6.2"},
+              {"num": true, "text": "38.44"}
+            ],
+            [
+              {"num": true, "text": "4"},
+              {"num": true, "text": "7.8"},
+              {"num": true, "text": "0"},
+              {"num": true, "text": "−7.8"},
+              {"num": true, "text": "60.84"}
+            ],
+            {
+              "hl": true,
+              "cells": [{"colspan": 4, "text": "**Trung bình = loss**"}, {"num": true, "text": "**≈ 29.73**"}]
+            }
+          ],
+          "sheet": true
+        },
+        "Loss càng nhỏ càng tốt; mục tiêu \"học\" là tìm $w,b$ làm loss nhỏ nhất.",
+        {"type": "h3", "id": "gradient", "toc": "2 · Gradient", "text": "Bước 2 — gradient chỉ hướng"},
+        "Lấy hàm đơn giản hơn để nhìn rõ: $L(w)=(w-3)^2$ (nhỏ nhất tại $w=3$). Câu hỏi ở mỗi chỗ đứng: **nhích $w$ sang phải một chút thì $L$ tăng hay giảm, và nhanh cỡ nào?** Con số trả lời câu hỏi đó gọi là **độ dốc**.",
+        "Đo độ dốc không cần công thức gì: nhích $w$ một lượng rất nhỏ rồi chia \"$L$ đổi bao nhiêu\" cho \"$w$ đổi bao nhiêu\". Tại $w=0$: $L(0)=9$, $L(0.001)=8.994$ — $L$ giảm khoảng $0.006$ khi $w$ tăng $0.001$, nên độ dốc $\\approx -0.006/0.001=-6$. Dấu âm nghĩa là đi sang phải thì xuống dốc.",
+        "Toán học gọi độ dốc này là [[derivative|đạo hàm]] (lớp 11 mới học), viết $L'(w)$. Chưa học cũng không sao: chỉ cần hiểu $L'(w)$ là \"độ dốc tại $w$\". Với $(w-3)^2$, có sẵn công thức $L'(w)=2(w-3)$ — thử thay $w=0$ được $-6$, đúng như vừa đo.",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {"type": "h4", "text": "Tại $w=0$"},
+                "Độ dốc $=-6$ (âm) → tăng $w$ thì $L$ giảm → nên **tăng** $w$."
+              ]
+            },
+            {"blocks": [{"type": "h4", "text": "Tại $w=5$"}, "Độ dốc $=+4$ (dương) → nên **giảm** $w$."]}
+          ]
+        },
+        "Quy tắc chung: **đi ngược dấu của độ dốc**. Với nhiều weight, vector các độ dốc riêng gọi là [[Gradient]] $\\nabla L$; nó chỉ hướng loss *tăng* nhanh nhất tại chỗ đang đứng, nên ta đi theo $-\\nabla L$.",
+        {
+          "type": "h3",
+          "id": "learning-rate",
+          "toc": "3 · Learning rate",
+          "text": "Bước 3 — bước bao xa: learning rate"
+        },
+        "Cập nhật: $w \\leftarrow w - \\eta\\, L'(w)$, với $\\eta$ (đọc \"eta\") là [[Learning Rate]]. Với $L=(w-3)^2$ và $w_0=0$, khoảng cách tới đáy $w-3$ được nhân với $(1-2\\eta)$ sau mỗi bước:",
+        {
+          "type": "table",
+          "variants": ["compact"],
+          "num": [0, 1],
+          "head": ["$\\eta$", "Factor $(1-2\\eta)$", "$w$ after 8 steps", "Behaviour"],
+          "rows": [
+            ["0.05", "0.9", "0 → 0.3 → 0.57 → … → 1.71", "chậm, còn xa 3"],
+            {"hl": true, "cells": ["0.4", "0.2", "0 → 2.4 → 2.88 → 2.976 → … → 3.000", "nhanh, ổn định"]},
+            ["0.9", "−0.8", "0 → 5.4 → 1.08 → 4.54 → … → 2.50", "nhảy qua lại, vẫn hội tụ (chậm)"],
+            ["1.1", "−1.2", "0 → 6.6 → −1.32 → 8.18 → … → −9.90", "**phân kỳ** — càng lúc càng xa"]
+          ],
+          "sheet": true
+        },
+        "Với riêng hàm này: hội tụ khi $0<\\eta<1$ (dao động qua lại quanh 3 khi $0.5<\\eta<1$, đi một chiều khi $0<\\eta<0.5$), $\\eta=1$ thì nhảy mãi giữa 0 và 6 (hệ số −1, không hội tụ cũng không phân kỳ), phân kỳ khi $\\eta>1$.",
+        {
+          "type": "callout",
+          "title": "Ghi chú",
+          "kind": "note",
+          "blocks": [
+            "Ngưỡng cụ thể **chỉ đúng cho hàm này** (phụ thuộc độ cong của hàm); với mạng thật, người ta thử nghiệm để chọn $\\eta$."
+          ]
+        },
+        {
+          "type": "viz",
+          "id": "viz-gd-ball",
+          "title": "Gradient descent on a loss curve",
+          "goal": "Thấy learning rate quá nhỏ → chậm; vừa → nhanh; lớn → dao động; quá lớn → phân kỳ. Hàm loss: $L(w)=(w-3)^2$.",
+          "caption": "Bấm Step để đi một bước (tối đa 30), Play để tự chạy (mỗi bước 0.5 giây). Đổi η bằng thanh trượt hoặc nút preset; đổi điểm xuất phát $w_0$. Chấm cam là vị trí hiện tại, nét xanh nhạt là tiếp tuyến (độ dốc $2(w-3)$), mũi tên cong nối các bước. Bảng dưới hình ghi từng bước. **Để ý:** η = 0.05: 8 bước mới tới 1.71. η = 0.4: tới bước 3 đã 2.976. η = 0.9: nhảy hai bên 3 nhưng biên độ nhỏ dần (×0.8). η = 1.1: biên độ ×1.2 mỗi bước → phân kỳ. η = 0.5: tới đúng 3 sau 1 bước (hệ số 0). Ngưỡng $0<\\eta<1$ chỉ đúng cho $L=(w-3)^2$, không khái quát cho hàm khác.",
+          "alt": "Xuất phát $w_0=0$: η = 0.05 → sau 8 bước $w=1.71$ (chậm); η = 0.4 → 2.4; 2.88; 2.976; … tới 3.000 (nhanh, ổn định); η = 0.9 → 5.4; 1.08; 4.54; … 2.50 sau 8 bước (dao động, hội tụ chậm); η = 1.1 → 6.6; −1.32; 8.18; … −9.90 sau 8 bước (phân kỳ). Cùng kết quả với bảng 4 giá trị η ở trên."
+        },
+        {"type": "h3", "id": "line-fit", "toc": "Fitting a line", "text": "Áp vào bài điểm thi"},
+        "Với bài điểm thi, gradient có hai thành phần — theo $w$ và theo $b$ — và ta chỉnh cả hai cùng lúc, $\\eta=0.05$. Loss giảm $29.73 \\to 0.86$ (sau 1 bước) $\\to 0.075$ (2 bước) $\\to 0.046$ (10 bước) $\\to 0.021$ (200 bước), tiến về nghiệm tốt nhất $w\\approx1.94$, $b\\approx0.15$.",
+        {
+          "type": "viz",
+          "id": "viz-line-fit",
+          "title": "Gradient descent fits a straight line",
+          "goal": "Thấy gradient descent chỉnh đồng thời $w$ và $b$; loss giảm rất nhanh lúc đầu rồi chậm dần.",
+          "caption": "Khung {en|*Data and current line*}: 4 điểm dữ liệu, đường đoán $\\hat y=wx+b$ hiện tại, và đoạn thẳng đứng cam là sai số của từng điểm. Khung {en|*Loss vs. step*}: loss theo số bước, trục dọc dạng log (mỗi vạch gấp 10 lần). Bấm Step, +10 hoặc Play (tối đa 300 bước); đổi η thì chạy lại từ $w=b=0$. Best fit hiện nghiệm tối ưu (nét đứt). **Để ý:** với η = 0.05: loss 29.725 → 0.862 → 0.075 → … (bước 10: 0.046; bước 200: 0.021). Nghiệm tối ưu (least squares) $w=1.94$, $b=0.15$. η = 0.1 vẫn hội tụ với dữ liệu này nhưng dao động hơn; không hứa hẹn cho dữ liệu khác.",
+          "alt": "Xuất phát $w=b=0$ (loss 29.725), η = 0.05: sau 1 bước loss 0.862, sau 2 bước 0.075, sau 10 bước 0.046, sau 200 bước 0.021; $w, b$ tiến về nghiệm tốt nhất $w\\approx1.94$, $b\\approx0.15$ (sau 200 bước còn khoảng 1.93 và 0.17). Cùng các mốc ở đoạn văn phía trên."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "backprop",
+      "level": 1,
+      "title": "Mạng nhiều layer: lan truyền ngược",
+      "toc": "Backpropagation",
+      "blocks": [
+        {
+          "type": "h3",
+          "id": "backprop-intuition",
+          "toc": "4 · Chain rule",
+          "text": "Bước 4 — chain rule: nhân các mắt xích"
+        },
+        "Với mạng thật có hàng triệu weight, ta cần đạo hàm của loss theo **từng** weight. Loss phụ thuộc weight qua một chuỗi phép tính (weight → tổng $z$ → activation $a$ → loss). [[Chain Rule]] (quy tắc chuỗi) nói: *tốc độ thay đổi qua cả chuỗi = tích các tốc độ thay đổi của từng mắt xích.*",
+        {
+          "type": "callout",
+          "title": "Ví von",
+          "kind": "analogy",
+          "blocks": [
+            "Bánh răng: bánh A quay 1 vòng làm B quay 3 vòng, B quay 1 vòng làm C quay 2 vòng → A quay 1 vòng làm C quay $3\\times2=6$ vòng.",
+            "**Chỗ ví von không khớp:** tỉ số của bánh răng cố định, còn \"tỉ số\" của mỗi mắt xích trong mạng đổi theo giá trị đang tính (ví dụ độ dốc của sigmoid tại điểm đó)."
+          ]
+        },
+        "Ký hiệu $\\partial L/\\partial w$ (đọc \"đạo hàm riêng của $L$ theo $w$\") chỉ là độ dốc của loss khi nhích riêng weight $w$, giữ các số khác nguyên — giống $L'(w)$ ở Bước 2, nhưng dùng khi có nhiều weight.",
+        "**Ví dụ số (1 neuron sigmoid):** $x=1$, $w=0.8$, $b=-0.2$, đáp án đúng $y=1$, loss $L=\\frac12(a-y)^2$. Ba bước, mỗi bước một tab:",
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "1 · Forward",
+              "blocks": [
+                "**Chiều xuôi (forward):** tính lần lượt từ input tới loss.",
+                {
+                  "type": "ul",
+                  "items": ["$z=wx+b=0.6$", "$a=\\sigma(0.6)=0.6457$", "$L=\\frac12(0.6457-1)^2=0.0628$"]
+                }
+              ]
+            },
+            {
+              "label": "2 · Backward",
+              "blocks": [
+                "**Chiều ngược (backward)** — đi từ loss về weight, mỗi bước nhân thêm một mắt xích:",
+                {
+                  "type": "ul",
+                  "items": [
+                    "$\\partial L/\\partial a = a-y = -0.3543$",
+                    "$\\partial a/\\partial z = a(1-a) = 0.2288$ → $\\partial L/\\partial z = -0.3543\\times0.2288 = -0.0811$",
+                    "$\\partial z/\\partial w = x = 1$ → $\\partial L/\\partial w = -0.0811$; $\\partial z/\\partial b=1$ → $\\partial L/\\partial b=-0.0811$"
+                  ]
+                },
+                "Đọc là: nhích $w$ thêm một lượng rất nhỏ $\\varepsilon$ thì loss đổi khoảng $(\\partial L/\\partial w)\\cdot\\varepsilon$ — ở đây giảm khoảng $0.0811\\,\\varepsilon$."
+              ]
+            },
+            {
+              "label": "3 · Update",
+              "blocks": [
+                "**Cập nhật:** gradient âm → tăng $w$ và $b$. Với $\\eta=1$: $w=0.881$, $b=-0.119$, khi đó $a=0.682$ và loss giảm từ 0.0628 xuống 0.0506.",
+                "Kiểm bằng sai phân hữu hạn: $\\frac{L(w+\\epsilon)-L(w-\\epsilon)}{2\\epsilon}=-0.0811$ — khớp."
+              ]
+            }
+          ]
+        },
+        "**Vì sao \"back\"?** Đại lượng $\\partial L/\\partial z$ ở một layer được **dùng lại** để tính gradient cho mọi weight đi vào layer đó *và* cho layer phía trước. Đi ngược một lượt là có gradient cho tất cả weight, với chi phí chỉ cỡ vài lần một lượt forward — thay vì thử nhích từng weight một (hàng triệu lượt forward).",
+        {
+          "type": "viz",
+          "id": "viz-backprop-graph",
+          "title": "Computational graph: forward, then backward",
+          "goal": "Thấy giá trị chảy xuôi và gradient chảy ngược; mỗi nút nhân thêm đạo hàm cục bộ của nó.",
+          "body": [
+            {
+              "type": "stepper",
+              "id": "bp-steps",
+              "label": "Forward and backward pass of one sigmoid neuron",
+              "steps": [
+                {
+                  "title": "0 · Start",
+                  "text": "Có input $x$, weight $w$, bias $b$ và đáp án $y$. Chưa tính gì."
+                },
+                {"title": "1 · Forward ×", "text": "Nhân: $wx$."},
+                {"title": "2 · Forward +", "text": "Cộng bias: $z = wx + b$."},
+                {"title": "3 · Forward σ", "text": "Sigmoid: $a = \\sigma(z)$."},
+                {"title": "4 · Forward loss", "text": "Loss: $L = \\frac12(a-y)^2$. Hết chiều xuôi."},
+                {
+                  "title": "5 · Backward loss",
+                  "text": "Bắt đầu từ cuối: $\\partial L/\\partial L = 1$, rồi $\\partial L/\\partial a = a - y$."
+                },
+                {
+                  "title": "6 · Backward σ",
+                  "text": "Nhân với đạo hàm cục bộ của sigmoid $a(1-a)$: được $\\partial L/\\partial z$."
+                },
+                {
+                  "title": "7 · Backward +",
+                  "text": "Nút cộng chuyền gradient nguyên vẹn cho cả hai nhánh: $\\partial L/\\partial(wx) = \\partial L/\\partial b = \\partial L/\\partial z$."
+                },
+                {
+                  "title": "8 · Backward ×",
+                  "text": "Nút nhân đổi chéo: $\\partial L/\\partial w = \\partial L/\\partial z\\cdot x$, $\\partial L/\\partial x = \\partial L/\\partial z\\cdot w$."
+                },
+                {
+                  "title": "9 · Update weights",
+                  "text": "$w' = w - \\eta\\,\\partial L/\\partial w$, $b' = b - \\eta\\,\\partial L/\\partial b$; chạy forward lại để xem loss mới."
+                }
+              ]
+            }
+          ],
+          "caption": "Bấm Next → để đi từng bước (phím ← → cũng được); sửa $x, w, b, y, \\eta$ trong ô số. Trên mỗi cạnh: số xanh (phía trên cạnh, hoặc bên trái khi hình xếp dọc trên điện thoại) là giá trị chiều xuôi, số cam (phía dưới, hoặc bên phải) là gradient $\\partial L/\\partial(\\cdot)$ của [[Backpropagation]]; nút đang tính được tô viền. **Để ý:** mặc định $z=0.6$, $a=0.6457$, $L=0.0628$; $\\partial L/\\partial a=-0.3543$; $\\partial L/\\partial z=-0.0811$; $\\partial L/\\partial w=\\partial L/\\partial b=-0.0811$; sau cập nhật $L=0.0506$. Mỗi gradient ở bước sau = gradient bước trước × một đạo hàm cục bộ (chain rule). Hiển thị 4 chữ số thập phân.",
+          "alt": "Forward: $wx=0.8$; $z=0.6$; $a=0.6457$; $L=0.0628$. Backward: $\\partial L/\\partial a=-0.3543$; $\\partial L/\\partial z=-0.3543\\times0.2288=-0.0811$; $\\partial L/\\partial(wx)=\\partial L/\\partial b=-0.0811$; $\\partial L/\\partial w=-0.0811\\times1=-0.0811$; $\\partial L/\\partial x=-0.0811\\times0.8=-0.0649$. Update với $\\eta=1$: $w=0.8811$, $b=-0.1189$, $a=0.682$, loss 0.0506. Cùng ví dụ số trong tab phía trên."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mechanism",
+      "level": 2,
+      "title": "Cách hoạt động, từng bước",
+      "toc": "Mechanism",
+      "blocks": [
+        {"type": "h3", "id": "training-loop", "toc": "Training loop", "text": "Một vòng huấn luyện"},
+        "Một vòng huấn luyện của mạng thật, lặp lại hàng nghìn tới hàng triệu lần:",
+        {
+          "type": "stepper",
+          "id": "mech-steps",
+          "label": "One training iteration, step by step",
+          "steps": [
+            {
+              "title": "1 · Forward",
+              "text": "Đưa một [[mini-batch]] dữ liệu qua mạng, lưu lại các giá trị trung gian $z$, $a$ của từng layer."
+            },
+            {"title": "2 · Loss", "text": "Tính loss $L$ so với đáp án."},
+            {
+              "title": "3 · Backward",
+              "text": "Từ $\\partial L/\\partial(\\text{output})$, đi ngược từng layer; mỗi layer nhận gradient theo output của nó, tính gradient theo weight/bias của nó và gradient theo input để chuyền cho layer trước."
+            },
+            {
+              "title": "4 · Update",
+              "text": "$\\theta \\leftarrow \\theta - \\eta \\nabla_\\theta L$ cho mọi parameter."
+            },
+            {
+              "title": "5 · Repeat",
+              "text": "Lặp lại với mini-batch tiếp theo; hết dữ liệu một lượt = 1 [[epoch]]."
+            }
+          ]
+        },
+        {"type": "h3", "id": "update-rule", "toc": "Update rule", "text": "Luật cập nhật gradient descent"},
+        {
+          "type": "formula",
+          "label": "Gradient descent update",
+          "tex": "\\theta \\leftarrow \\theta - \\eta\\,\\nabla_\\theta L(\\theta)",
+          "legend": [
+            ["$\\theta$", "toàn bộ [[parameter]] (mọi weight, bias)"],
+            [
+              "$\\nabla_\\theta L$",
+              "gradient: vector gồm đạo hàm riêng $\\partial L/\\partial\\theta_j$ của loss theo từng parameter"
+            ],
+            ["$\\eta$", "learning rate"]
+          ],
+          "say": "Đọc thành lời: mỗi parameter lùi một đoạn bằng learning rate nhân độ dốc của nó. Độ dời thực tế của $\\theta$ mỗi bước là $\\eta\\|\\nabla L\\|$ — phụ thuộc cả độ dốc tại chỗ, không chỉ $\\eta$."
+        },
+        {
+          "type": "h3",
+          "id": "chain-rule-layer",
+          "toc": "Backprop formulas",
+          "text": "Chain rule cho một layer"
+        },
+        "Layer $\\mathbf z = W\\mathbf a_{prev}+\\mathbf b$, $\\mathbf a = f(\\mathbf z)$:",
+        {
+          "type": "formula",
+          "label": "Backpropagation through one layer",
+          "tex": "\\begin{aligned}\\boldsymbol\\delta &= \\frac{\\partial L}{\\partial \\mathbf z} = \\frac{\\partial L}{\\partial \\mathbf a}\\odot f'(\\mathbf z)\\\\[6pt] \\frac{\\partial L}{\\partial W} &= \\boldsymbol\\delta\\,\\mathbf a_{prev}^\\top,\\qquad \\frac{\\partial L}{\\partial \\mathbf b} = \\boldsymbol\\delta\\\\[6pt] \\frac{\\partial L}{\\partial \\mathbf a_{prev}} &= W^\\top\\boldsymbol\\delta\\end{aligned}",
+          "legend": [
+            ["$\\boldsymbol\\delta$", "\"delta\", sai số tại layer: gradient của loss theo tổng $\\mathbf z$"],
+            ["$\\odot$", "nhân từng phần tử"],
+            ["$\\mathbf a_{prev}$", "input của layer (output của layer trước)"],
+            ["$W^\\top$", "ma trận weight chuyển vị"]
+          ],
+          "say": "Đọc thành lời: gradient của weight = delta × input của layer; gradient chuyền về layer trước = ma trận weight chuyển vị × delta. Ba công thức này lặp lại cho mọi layer — đó là toàn bộ backprop."
+        },
+        {
+          "type": "h3",
+          "id": "variants",
+          "toc": "SGD variants",
+          "text": "Biến thể theo lượng dữ liệu mỗi bước"
+        },
+        {
+          "type": "table",
+          "variants": ["compact"],
+          "head": ["Name", "Gradient computed on", "Notes"],
+          "rows": [
+            ["(Batch) Gradient Descent", "toàn bộ dữ liệu", "chính xác nhưng chậm với dữ liệu lớn"],
+            ["[[SGD]] (stochastic)", "1 mẫu", "nhiễu, rẻ"],
+            {"hl": true, "cells": ["Mini-batch SGD", "B mẫu (ví dụ 128)", "chuẩn thực tế; AlexNet batch 128"]}
+          ],
+          "sheet": true
+        },
+        "Trong thực tế \"SGD\" thường được dùng để chỉ mini-batch SGD. Các optimizer hiện đại thêm [[Momentum]] (nhớ hướng cũ — AlexNet dùng 0.9) hoặc [[Adam]] (tự điều chỉnh bước cho từng parameter — Transformer, GPT dùng)."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "deep-dive",
+      "level": 3,
+      "title": "Đào sâu",
+      "toc": "Deep dive",
+      "blocks": [
+        "Cho người muốn tự viết backward, hiểu chi phí, hay chọn learning rate cho mô hình thật. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.",
+        {
+          "type": "details",
+          "summary": "Ví dụ 2 layer có ReLU",
+          "deep": true,
+          "blocks": [
+            "$x=2$, $w_1=0.5$, $w_2=-1$, $y=1$, $L=(\\hat y-y)^2$.",
+            {
+              "type": "ul",
+              "items": [
+                "Xuôi: $h=\\mathrm{ReLU}(w_1x)=1$, $\\hat y=w_2h=-1$, $L=4$.",
+                "Ngược: $\\partial L/\\partial\\hat y=2(\\hat y-y)=-4$; $\\partial L/\\partial w_2=-4\\cdot h=-4$; $\\partial L/\\partial h=-4\\cdot w_2=4$; $\\partial L/\\partial w_1=4\\cdot\\mathbb 1[w_1x>0]\\cdot x=8$."
+              ]
+            },
+            "Lưu ý gradient theo $w_1$ phụ thuộc vào $w_2$ — layer sau \"báo\" cho layer trước."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Reverse-mode autodiff và chi phí 6N",
+          "deep": true,
+          "blocks": [
+            "Backprop là trường hợp riêng của reverse-mode automatic differentiation: với hàm $f:\\mathbb R^n\\to\\mathbb R$ (nhiều parameter → 1 loss), reverse mode tính toàn bộ gradient với chi phí $O(1)$ lần chi phí forward (thường ~2–3×). Forward mode sẽ cần $n$ lượt.",
+            "Đây là lý do Kaplan et al. ([ch.08](08-scaling-laws.html)) ước lượng compute huấn luyện ≈ 3 × forward: forward ≈ $2N$ FLOPs/token, backward ≈ $4N$, tổng ≈ $6N$."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Cài đặt tối thiểu (NumPy): MLP 1 hidden layer, MSE",
+          "deep": true,
+          "blocks": [
+            {
+              "type": "code",
+              "text": "def train_step(X, Y, W1, b1, W2, b2, lr):\n    Z1 = X @ W1 + b1; H = np.maximum(0, Z1)        # forward\n    Yh = H @ W2 + b2\n    L = ((Yh - Y) ** 2).mean()\n    dYh = 2 * (Yh - Y) / Y.size                     # backward\n    dW2 = H.T @ dYh;  db2 = dYh.sum(0)\n    dH = dYh @ W2.T;  dZ1 = dH * (Z1 > 0)\n    dW1 = X.T @ dZ1;  db1 = dZ1.sum(0)\n    for P, G in ((W1, dW1), (b1, db1), (W2, dW2), (b2, db2)):\n        P -= lr * G                                  # cập nhật tại chỗ\n    return L"
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Kiểm gradient (gradient check)",
+          "deep": true,
+          "blocks": [
+            "So gradient backprop với $\\frac{L(\\theta+\\epsilon e_j)-L(\\theta-\\epsilon e_j)}{2\\epsilon}$, $\\epsilon\\approx10^{-5}$ (float64); sai lệch tương đối nên < $10^{-6}$. Bắt buộc khi tự viết backward."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Vanishing / exploding gradient",
+          "deep": true,
+          "blocks": [
+            "Gradient tới layer đầu là tích của nhiều đạo hàm cục bộ. Sigmoid có $\\sigma'\\le0.25$ → tích nhiều số ≤ 0.25 tiến về 0 (vanishing); weight lớn → tích phình to (exploding).",
+            "Cách giảm nhẹ: ReLU, khởi tạo đúng thang đo, normalization (BatchNorm/LayerNorm), gradient clipping. [[Residual connection]] ([ch.03](03-cnn-resnet.html)) giúp tối ưu mạng rất sâu dễ hơn; nhưng bài ResNet 2015 cho rằng vấn đề nó giải (degradation) *khó có thể* do vanishing gradient, vì mạng plain đã có BatchNorm. Lập luận \"gradient đi thẳng qua lối tắt\" đến sau, từ He et al. 2016, {en|*Identity Mappings in Deep Residual Networks*}."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Learning-rate schedule",
+          "deep": true,
+          "blocks": [
+            "Hầu hết mô hình lớn dùng *warmup* (tăng dần $\\eta$ lúc đầu) rồi giảm dần.",
+            {
+              "type": "ul",
+              "items": [
+                "Transformer gốc: $\\eta = d_{model}^{-0.5}\\cdot\\min(\\text{step}^{-0.5},\\ \\text{step}\\cdot\\text{warmup}^{-1.5})$, warmup = 4000.",
+                "AlexNet: $\\eta_0=0.01$, chia 10 khi validation error ngừng giảm."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Hội tụ: cực tiểu cục bộ và điểm yên ngựa",
+          "deep": true,
+          "blocks": [
+            "GD chỉ đảm bảo (với $\\eta$ đủ nhỏ, hàm trơn) tiến về điểm có $\\nabla L\\approx0$: có thể là cực tiểu cục bộ hay [[saddle-point|điểm yên ngựa]]. Với mạng sâu, loss không lồi; thực nghiệm cho thấy các cực tiểu tìm được thường đủ tốt, nhưng đây là quan sát thực nghiệm, không phải định lý tổng quát."
+          ]
+        },
+        {
+          "type": "details",
+          "summary": "Overfitting và cách chia dữ liệu",
+          "deep": true,
+          "blocks": [
+            "Loss được tối ưu là loss trên **tập train**; thứ ta quan tâm là hiệu năng trên dữ liệu mới. Chia dữ liệu: train / validation (chọn hyperparameter, early stopping) / test (báo cáo cuối, không chạm vào khi tinh chỉnh).",
+            "[[Overfitting]] = train loss giảm nhưng validation loss tăng."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "pitfalls",
+      "title": "Hiểu lầm thường gặp",
+      "toc": "Pitfalls",
+      "blocks": [
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Gradient chỉ thẳng tới đáy\"",
+          "kind": "warn",
+          "blocks": [
+            "Nghe hợp lý vì nó chỉ hướng \"dốc nhất\". Nhưng đó là dốc nhất *tại chỗ đứng*; đường tới đáy có thể cong. Vì vậy cần nhiều bước nhỏ."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Learning rate càng lớn học càng nhanh\"",
+          "kind": "warn",
+          "blocks": ["Chỉ đến một ngưỡng; vượt ngưỡng thì dao động rồi phân kỳ (bảng η = 1.1)."]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Backpropagation là thuật toán học\"",
+          "kind": "warn",
+          "blocks": [
+            "Chính xác hơn: backprop là thuật toán **tính gradient**; còn **học** là gradient descent (hoặc Adam…) dùng gradient đó để cập nhật. Hai thứ thường được gọi chung."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Loss = 0 là hoàn hảo\"",
+          "kind": "warn",
+          "blocks": ["Loss train bằng 0 thường là dấu hiệu học thuộc (overfitting). Hãy nhìn validation loss."]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"GD luôn tìm được nghiệm tốt nhất\"",
+          "kind": "warn",
+          "blocks": [
+            "Không có bảo đảm với hàm không lồi; có thể dừng ở cực tiểu cục bộ/điểm yên ngựa; với η quá lớn còn không hội tụ."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Lưu ý · \"Bài báo 1986 phát minh ra backprop\"",
+          "kind": "warn",
+          "blocks": [
+            "Không từ con số 0. Ý tưởng reverse-mode differentiation có trước (Linnainmaa 1970 cho vi phân tự động; Werbos 1974 đề xuất dùng cho mạng, áp dụng rõ hơn năm 1982 — theo bài tổng quan lịch sử của Schmidhuber 2015). Đóng góp của bài 1986 là cho thấy rõ ràng, thuyết phục rằng backprop giúp mạng nhiều layer **học được các đặc trưng ẩn có ý nghĩa** — và làm nó phổ biến."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "papers",
+      "title": "Bài báo gốc",
+      "toc": "Paper",
+      "blocks": [
+        {
+          "type": "papers",
+          "items": [
+            {
+              "title": "Learning representations by back-propagating errors",
+              "year": 1986,
+              "venue": "Nature",
+              "href": "https://doi.org/10.1038/323533a0",
+              "authors": "David E. Rumelhart, Geoffrey E. Hinton, Ronald J. Williams · Nature 323, 533–536",
+              "gist": "Truyền ngược sai số ở output qua mạng bằng chain rule để chỉnh cả weight của hidden unit — và cho thấy các hidden unit tự học được đặc trưng có ý nghĩa.",
+              "chips": ["Backpropagation", "Gradient Descent"],
+              "notes": "paper-rhw86"
+            }
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-rhw86",
+          "title": "Learning representations by back-propagating errors (1986)",
+          "blocks": [
+            {"type": "h3", "text": "Vấn đề"},
+            "Perceptron một layer không giải được các bài như XOR; mạng nhiều layer thì có khả năng, nhưng thời đó chưa có thủ tục huấn luyện hidden unit được áp dụng rộng rãi (không có \"đáp án\" cho chúng).",
+            {"type": "h3", "text": "Ý tưởng chính"},
+            "Dùng sai số ở output, truyền ngược qua mạng bằng chain rule để biết mỗi weight — kể cả weight của hidden unit — đóng góp bao nhiêu vào sai số; chỉnh weight theo gradient descent.",
+            {"type": "h3", "text": "Kết quả"},
+            "Các hidden unit tự học được đặc trưng có ý nghĩa của bài toán. Bài báo minh hoạ trên các bài toán nhỏ như phát hiện đối xứng với rất ít hidden unit, và bài toán cây gia phả với mã hoá phân tán của từng người/quan hệ; bài cũng nói thủ tục có thể kẹt ở cực tiểu cục bộ nhưng trong các ví dụ của họ hiếm khi là vấn đề lớn.",
+            {"type": "h3", "text": "Chi tiết kỹ thuật"},
+            "Bài dùng unit logistic $y_j=1/(1+e^{-x_j})$ với $x_j=\\sum_i y_i w_{ji}$, sai số $E=\\frac12\\sum_c\\sum_j(y_{j,c}-d_{j,c})^2$, lan truyền ngược $\\partial E/\\partial y\\to\\partial E/\\partial x=\\partial E/\\partial y\\cdot y(1-y)\\to\\partial E/\\partial w_{ji}=\\partial E/\\partial x_j\\cdot y_i$, và cập nhật $\\Delta w=-\\varepsilon\\,\\partial E/\\partial w$, có thêm biến thể momentum $\\Delta w(t)=-\\varepsilon\\,\\partial E/\\partial w(t)+\\alpha\\,\\Delta w(t-1)$. Ví dụ \"neuron sigmoid + ½(a−y)²\" ở Bước 4 cùng dạng với các công thức này.",
+            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            "Mọi LLM ngày nay — kể cả GPT có hàng trăm tỉ parameter — vẫn được huấn luyện bằng đúng nguyên lý này: forward, tính loss, backprop, cập nhật.",
+            {"type": "h3", "text": "Nguồn"},
+            "Bài gốc (Nature 1986) không truy cập được toàn văn; các mục trên tóm tắt theo mô tả chuẩn trong giáo trình, chưa so từng ký hiệu với bản in.",
+            "[doi:10.1038/323533a0](https://doi.org/10.1038/323533a0)"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "tables",
+      "title": "Bảng dữ liệu",
+      "toc": "Data tables",
+      "blocks": [
+        "Bấm tiêu đề cột để sắp xếp.",
+        {"type": "h3", "id": "table-optimizers", "toc": "Optimizers", "text": "Các optimizer trong khoá này"},
+        {
+          "type": "table",
+          "variants": ["sticky-col"],
+          "sort": true,
+          "head": [
+            "Optimizer",
+            "Idea",
+            {"sort": "none", "text": "Typical hyperparameters"},
+            "Used by (in this course)"
+          ],
+          "rows": [
+            ["**SGD**", "$\\theta\\leftarrow\\theta-\\eta g$", "$\\eta$", "—"],
+            [
+              "**SGD + momentum**",
+              "trung bình động của gradient",
+              "$\\eta$, momentum 0.9",
+              "AlexNet (batch 128, weight decay 0.0005)"
+            ],
+            {
+              "hl": true,
+              "cells": [
+                "**Adam**",
+                "momentum + chia theo căn trung bình bình phương gradient",
+                "$\\beta_1=0.9$, $\\beta_2=0.98$ hoặc 0.999, $\\epsilon$",
+                "Transformer ($\\beta_2=0.98$, $\\epsilon=10^{-9}$), GPT-1 (lr tối đa 2.5e-4)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quiz",
+      "title": "Tự kiểm tra",
+      "toc": "Self-check",
+      "blocks": [
+        {
+          "type": "quiz",
+          "q": "1. Với $L=(w-3)^2$, đang ở $w=5$, $\\eta=0.25$. $w$ mới là bao nhiêu?",
+          "options": ["6", "4", "4.5", "3"],
+          "correct": 1,
+          "explain": "$5-0.25\\cdot2\\cdot(5-3)=4$. Gradient dương (4) → giảm $w$. Ra 6 là đi *cùng* dấu gradient; 4.5 là quên hệ số 2 trong đạo hàm; 3 là tưởng một bước luôn tới đáy."
+        },
+        {
+          "type": "quiz",
+          "q": "2. Dự đoán: với $L=(w-3)^2$ và $\\eta=0.5$ thì sao?",
+          "options": ["Tới đúng $w=3$ sau 1 bước", "Dao động qua lại quanh 3 rồi mới hội tụ", "Phân kỳ"],
+          "correct": 0,
+          "explain": "Hệ số $(1-2\\eta)=0$ nên khoảng cách tới đáy về 0 ngay. Dao động chỉ xảy ra khi $0.5<\\eta<1$; phân kỳ khi $\\eta>1$. Đây là trường hợp đặc biệt của hàm bậc hai; mạng thật không có \"bước hoàn hảo\" như vậy."
+        },
+        {
+          "type": "quiz",
+          "q": "3. Trong ví dụ neuron sigmoid, đổi $x=1$ thành $x=2$ (giữ $w=0.8$, $b=-0.2$, $y=1$). Độ lớn của $\\partial L/\\partial w$ so với 0.0811 thế nào?",
+          "options": ["Gấp đôi: 0.1622, vì gradient = δ × x", "Giảm: còn 0.0628", "Không đổi: 0.0811"],
+          "correct": 1,
+          "explain": "$z=1.4$, $a=0.802$, $\\partial L/\\partial a=-0.198$, $a(1-a)=0.159$ → $\\delta=-0.0314$, $\\partial L/\\partial w=\\delta\\cdot x=-0.0628$. Nhiều người chỉ nghĩ \"x gấp đôi thì gradient gấp đôi\", nhưng $x$ còn làm $z$ và $a$ đổi: $a$ đã gần đáp án nên sai số nhỏ hơn, và sigmoid bão hoà hơn. Phải tính lại cả chuỗi. Thử ngay trong hình \"Computational graph\" ở trên."
+        },
+        {
+          "type": "quiz",
+          "q": "4. Backpropagation dùng để làm gì?",
+          "options": [
+            "Chọn learning rate",
+            "Tính gradient của loss theo mọi parameter",
+            "Tránh overfitting",
+            "Khởi tạo weight"
+          ],
+          "correct": 1,
+          "explain": "Backprop chỉ **tính** gradient của loss theo mọi parameter, trong một lượt đi ngược; việc dùng gradient đó để học là của gradient descent (hay Adam). Các phương án khác: learning rate là hyperparameter do người chọn/thử; tránh overfitting cần regularization, validation; khởi tạo weight là bước riêng trước khi train."
+        },
+        {
+          "type": "quiz",
+          "q": "5. Train loss giảm đều nhưng validation loss tăng từ epoch 5. Chuyện gì đang xảy ra và nên làm gì?",
+          "options": [
+            "Learning rate quá nhỏ — tăng η và train tiếp",
+            "Overfitting — dừng sớm quanh epoch 5, thêm dữ liệu hoặc regularization",
+            "Mô hình chưa học đủ — train thêm nhiều epoch"
+          ],
+          "correct": 1,
+          "explain": "Train loss vẫn giảm nghĩa là tối ưu đang chạy tốt, nên vấn đề không phải η hay \"chưa học đủ\". Validation loss tăng = mạng đang học thuộc tập train. Cách xử lý: early stopping, thêm dữ liệu, regularization (dropout, weight decay). Train thêm chỉ làm nặng hơn."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "connections",
+      "title": "Kết nối",
+      "toc": "Connections",
+      "blocks": [
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Trước",
+              "text": "[01 Neural Network](01-neural-network.html): ta có mạng với weight, nhưng weight đặt bằng tay."
+            },
+            {
+              "title": "Chương này",
+              "on": true,
+              "text": "Cách tự tìm weight: loss đo sai, gradient descent đi xuống dốc, backprop tính gradient."
+            },
+            {
+              "title": "Tiếp theo",
+              "text": "[03 CNN & ResNet](03-cnn-resnet.html): áp dụng cho ảnh — mạng rất to (AlexNet 60 triệu parameter) và rất sâu (ResNet 152 layer). Mạng rất sâu khó tối ưu (degradation); residual connection là lời giải — chương 03 giải thích vì sao đây không đơn giản là vanishing gradient."
+            },
+            {
+              "title": "Về sau",
+              "text": "Pre-training ([07](07-pretraining.html)) chỉ là gradient descent trên loss \"đoán token tiếp theo\" với dữ liệu khổng lồ; scaling laws ([08](08-scaling-laws.html)) đo loss theo quy mô; RLHF ([09](09-finetuning-rlhf.html)) vẫn dùng gradient nhưng tín hiệu là \"reward\" thay vì đáp án cố định."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

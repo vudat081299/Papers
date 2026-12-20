@@ -5,6 +5,27 @@
   'use strict';
   var fig = document.getElementById('viz-memory-calculator');
   if (!fig) return;
+  /* Điều khiển: cấu hình KV ở khối trên; 2 ô hay chỉnh nhất + readout nằm trong .k-viz__dock (dính đáy màn ≤ 760px) để thấy kết quả khi gõ. */
+  var inp = function (label, key, min, max, step, value) {
+    return ['label.k-control', ['span.k-control__label', label], ['input.k-input', { type: 'number', min: min, max: max, step: step, value: value, 'data-in': key }]];
+  };
+  var sel = function (label, key, opts) {
+    return ['label.k-control', ['span.k-control__label', label], ['select.k-select', { style: 'width:100%;min-width:0', 'data-in': key }].concat(opts.map(function (o) { return ['option', { value: o[0] }, o[1]]; }))];
+  };
+  var GRID = { style: 'grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr))' };
+  Kit.viz.ui(fig, {
+    head: Kit.viz.ui.btns([{ label: 'Reset', act: 'reset', ghost: true }]),
+    ui: [
+      ['div.k-controls', GRID,
+        sel('KV preset', 'preset', [['80,8,128', '80L GQA 8 × 128'], ['80,64,128', '80L MHA 64 × 128'], ['96,96,128', 'GPT-3 96 × 128'], ['custom', 'Custom']]),
+        inp('Layers', 'layers', 1, 200, 1, 80), inp('KV heads', 'heads', 1, 256, 1, 8), inp('Head dim', 'dhead', 1, 1024, 1, 128),
+        inp('Batch (sequences)', 'batch', 1, 1024, 1, 1), sel('KV format', 'kvb', [['2', 'FP16 (2 byte)'], ['1', 'INT8 (1 byte)'], ['4', 'FP32 (4 byte)']])],
+      ['div.k-viz__dock',
+        ['div.k-controls', GRID,
+          inp('Parameters (billions)', 'params', 0.1, 2000, 0.1, 70), inp('Tokens per sequence', 'tokens', 1, 1000000, 1, 4096)],
+        Kit.viz.ui.readouts([['per', 'KV bytes / token'], ['kv', 'KV cache total'], ['tot', 'INT4 weights + KV']])]
+    ]
+  });
   var V = Kit.viz, h = Kit.h;
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };

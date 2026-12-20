@@ -8,6 +8,7 @@
   'use strict';
   var fig = document.getElementById('viz-moe-router');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "balance", "aria-pressed": "false" }, "Balancing pressure"], ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["label.k-control", ["span.k-control__label", "Experts per token (k)"], ["select.k-select", { "style": "width:100%;min-width:0", "data-in": "k" }, ["option", { "value": "2" }, "top-2 (Mixtral)"], ["option", { "value": "1" }, "top-1 (Switch)"] ] ], ["label.k-control", ["span.k-control__label", "Router skew λ toward E1 ", ["output"] ], ["input.k-range", { "type": "range", "min": "0", "max": "3", "step": "0.1", "value": "0", "data-in": "skew" } ] ], ["label.k-control", ["span.k-control__label", "Capacity factor ", ["output"] ], ["input.k-range", { "type": "range", "min": "1", "max": "2", "step": "0.05", "value": "1.25", "data-in": "cap" } ] ] ], ["dl.k-readouts", ["div", ["dt", "Token"], ["dd", { "data-k": "tok" }, "—"] ], ["div", ["dt", "Softmax p"], ["dd", { "data-k": "p" }, "—"] ], ["div", ["dt", "Gate"], ["dd", { "data-k": "gate" }, "—"] ], ["div", ["dt", "Load E1–E4"], ["dd", { "data-k": "load" }, "—"] ], ["div", ["dt", "Capacity"], ["dd", { "data-k": "capv" }, "—"] ], ["div", ["dt", "Dropped"], ["dd", { "data-k": "drop" }, "—"] ], ["div", ["dt", "Aux = N·Σ fᵢPᵢ"], ["dd", { "data-k": "aux" }, "—"] ] ] ] });
   var V = Kit.viz;
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
@@ -67,7 +68,6 @@
     svg = V.svg(stage, { w: W, h: H, label: 'Router diagram: 8 tokens on the left, 4 experts on the right, arrows show top-' + st.k + ' routing' });
     /* router (phễu) */
     V.el('path', { d: 'M' + RX + ',40 L' + (RX + RW) + ',120 L' + (RX + RW) + ',240 L' + RX + ',320 Z', fill: c.surface2, stroke: c.line }, svg);
-    V.text(svg, RX + RW / 2, H / 2 + 4, 'Router', { 'text-anchor': 'middle', class: 'k-t-strong' });
     /* mũi tên */
     var gArr = V.el('g', null, svg);
     arrows = []; tokRects = [];
@@ -80,6 +80,8 @@
         arrows.push({ el: a, i: i, kept: kept });
       });
     });
+    /* nhãn router vẽ SAU mũi tên, có viền nền để mũi tên không cắt chữ */
+    V.text(svg, RX + RW / 2, H / 2 + 4, 'Router', { 'text-anchor': 'middle', class: 'k-t-strong k-t-halo', style: { stroke: c.surface2 } });
     /* token */
     calc.toks.forEach(function (t, i) {
       var g = V.el('g', { class: 'k-hot', tabindex: 0, role: 'button', 'aria-label': 'Token ' + TOK[i] }, svg);

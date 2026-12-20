@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Bảng thuật ngữ của khoá: dựng từ glossary chung của kit + llm-foundations/glossary.js. Không viết bảng tay. -->
+<!-- Bảng thuật ngữ. File này chỉ là khung. Chữ: data/glossary-page.json; thuật ngữ: glossary.js (bảng dựng từ [data-k-glossary-list]). -->
 <html lang="vi">
 <head>
   <meta charset="utf-8">
@@ -12,6 +12,9 @@
   <script src="../common/ui/kit.js"></script>
   <script src="course.js"></script>
   <script src="glossary.js"></script>
+  <style>/* giữ chỗ cho bảng thuật ngữ dựng muộn để chân trang không nhảy (CLS) */
+    .k-article[data-k-content] { min-height: 2400px; }
+  </style>
 </head>
 <body>
   <a class="k-skip" href="#main">Skip to content</a>
@@ -49,14 +52,7 @@
   </header>
 
   <main class="k-wrap" id="main">
-    <div class="k-article">
-      <header class="k-hero">
-        <p class="k-eyebrow">Reference</p>
-        <h1 lang="en">Glossary</h1>
-        <p class="k-hero__lead">Mọi thuật ngữ của khoá. Trong bài, chữ có gạch chấm là thuật ngữ: rê chuột hoặc chạm để xem nghĩa ngắn.</p>
-      </header>
-      <div data-k-glossary-list></div>
-    </div>
+    <div class="k-article" data-k-content="data/glossary-page.json"></div>
   </main>
 
   <footer class="k-footer"><div class="k-footer__in">

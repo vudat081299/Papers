@@ -1,0 +1,55 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "el",
+      "tag": "header",
+      "class": "k-hero",
+      "blocks": [
+        {
+          "type": "p",
+          "class": "k-eyebrow",
+          "text": "Knowledge index"
+        },
+        {
+          "type": "el",
+          "tag": "h1",
+          "attrs": {
+            "lang": "en"
+          },
+          "text": "Foundational ideas, explained."
+        },
+        {
+          "type": "p",
+          "class": "k-hero__lead",
+          "text": "Đọc bài báo nền tảng, rồi giải thích lại sao cho học sinh phổ thông cũng hiểu — có hình kéo thử, công thức và chỗ đào sâu cho người đã biết."
+        }
+      ]
+    },
+    {
+      "type": "el",
+      "id": "pages",
+      "tag": "section",
+      "attrs": {
+        "aria-labelledby": "pages-title"
+      },
+      "blocks": [
+        {
+          "type": "el",
+          "id": "pages-title",
+          "tag": "h2",
+          "class": "k-label",
+          "text": "Pages"
+        },
+        {
+          "type": "el",
+          "tag": "div",
+          "attrs": {
+            "data-k-collection": ""
+          },
+          "blocks": []
+        }
+      ]
+    }
+  ]
+}

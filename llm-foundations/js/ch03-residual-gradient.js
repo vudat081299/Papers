@@ -5,6 +5,7 @@
   'use strict';
   var fig = document.getElementById('viz-residual-gradient');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["label.k-control", ["span.k-control__label", "Layers L ", ["output"] ], ["input.k-range", { "type": "range", "min": "1", "max": "60", "step": "1", "value": "20", "data-in": "L" } ] ], ["label.k-control", ["span.k-control__label", "Local derivative g ", ["output"] ], ["input.k-range", { "type": "range", "min": "-0.9", "max": "1.5", "step": "0.05", "value": "0.05", "data-in": "g" } ] ] ], ["dl.k-readouts", ["div", ["dt", "Plain gᴸ"], ["dd", { "data-k": "plain" }, "—"] ], ["div", ["dt", "Residual (1+g)ᴸ"], ["dd", { "data-k": "res" }, "—"] ], ["div", ["dt", "1 + L·g"], ["dd", { "data-k": "lin" }, "—"] ] ] ] });
   var V = Kit.viz;
   var q = function (s) { return fig.querySelector(s); };
   var stage = q('[data-stage]');

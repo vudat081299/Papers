@@ -1,12 +1,13 @@
 /* ch02-backprop-graph.js — "Đồ thị tính toán: forward rồi backward" (chương 02, mục #backprop-intuition).
    Đồ thị: [x], [w] → (×) → wx; wx, [b] → (+) → z → (σ) → a; a, [y] → (½(a−y)²) → [L]. Stepper #bp-steps 10 bước (0 … 9):
    1–4 forward (×, +, σ, loss), 5–8 backward (loss, σ, +, ×), 9 cập nhật w, b. Trên mỗi cạnh: giá trị forward (c1, trên), ∂L/∂(cạnh) (c2, dưới).
-   Kiểm (content/chapters/02-learning.md, viz backprop-graph): z = 0.6, a = 0.6457, L = 0.0628; ∂L/∂a = −0.3543; ∂L/∂z = −0.0811;
+   Kiểm (data/02-learning.json, viz backprop-graph): z = 0.6, a = 0.6457, L = 0.0628; ∂L/∂a = −0.3543; ∂L/∂z = −0.0811;
    ∂L/∂w = ∂L/∂b = −0.0811; sau cập nhật (η = 1) L = 0.0506. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-backprop-graph');
   if (!fig) return;
+  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", { "style": "grid-template-columns: repeat(3, minmax(0, 1fr))" }, ["label.k-control", ["span.k-control__label", "x"], ["input.k-input", { "type": "number", "step": "0.1", "value": "1", "data-in": "x" } ] ], ["label.k-control", ["span.k-control__label", "w"], ["input.k-input", { "type": "number", "step": "0.1", "value": "0.8", "data-in": "w" } ] ], ["label.k-control", ["span.k-control__label", "b"], ["input.k-input", { "type": "number", "step": "0.1", "value": "-0.2", "data-in": "b" } ] ], ["label.k-control", ["span.k-control__label", "Target y"], ["input.k-input", { "type": "number", "step": "0.1", "value": "1", "data-in": "y" } ] ], ["label.k-control", ["span.k-control__label", "Learning rate η"], ["input.k-input", { "type": "number", "step": "0.1", "value": "1", "data-in": "eta" } ] ] ], ["dl.k-readouts", ["div", ["dt", "Step"], ["dd", { "data-k": "step" }, "—"] ], ["div", ["dt", "This step"], ["dd", { "data-k": "calc" }, "—"] ], ["div", ["dt", "Loss"], ["dd", { "data-k": "loss" }, "—"] ], ["div", ["dt", "Gradient check"], ["dd", { "data-k": "check" }, "—"] ] ] ] });
   var V = Kit.viz;
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
@@ -51,7 +52,7 @@
   }
   /* Vị trí nhãn của từng cạnh khi xếp dọc (thay cột 8 của E). */
   var POS_NARROW = { x: 'dl', w: 'dr', wx: 'vv', b: 'hb', z: 'vv', a: 'vv', y: 'hb', L: 'vv' };
-  var N = NW, narrow = false;
+  var N = NW, narrow = false, LHW = 44;   // LHW: nửa bề rộng ô lá (nở ra khi chữ được phóng bởi minFont)
   /* Cạnh: [từ, tới, tên, khoá giá trị, khoá gradient, bước hiện giá trị, bước hiện gradient, vị trí nhãn]. */
   var E = [
     ['x', 'mul', 'x', 'x', 'dX', 0, 8, 'diag-up'], ['w', 'mul', 'w', 'w', 'dW', 0, 8, 'diag-down'],
@@ -75,7 +76,7 @@
     var dx = B.cx - A.cx, dy = B.cy - A.cy, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
     function pad(n, ux2, uy2) {
       if (n.t === 'op') return n.wide ? (Math.abs(ux2) > Math.abs(uy2) ? 46 : 22) : 24;
-      var hw = n.small ? 30 : 46, hh = 20;
+      var hw = LHW + 2, hh = 20;
       return Math.min(Math.abs(ux2) > 1e-6 ? hw / Math.abs(ux2) : 1e9, Math.abs(uy2) > 1e-6 ? hh / Math.abs(uy2) : 1e9);
     }
     var pa = pad(A, ux, uy), pb = pad(B, ux, uy) + 4;
@@ -91,7 +92,9 @@
     var W = narrow ? Math.round(Math.max(330, Math.min(560, sw0))) : 950, H = narrow ? 560 : 300;
     N = narrow ? narrowNodes(W) : NW;
     V.clear(inner);
-    var svg = V.svg(inner, { w: W, h: H, label: 'Computational graph of one sigmoid neuron with forward values and backward gradients' });
+    var svg = V.svg(inner, { w: W, h: H, label: 'Computational graph of one sigmoid neuron with forward values and backward gradients', minFont: true });
+    var fk = V.fontK(svg);   // bố cục rộng thu nhỏ trong sân khấu hẹp → chữ được phóng để ≥ 11px; nhãn cạnh nâng lên, ô lá nở ra
+    LHW = Math.round(44 * fk);
     var arrow = V.arrow(svg, { color: c.ink3, size: 6 });
     var halo = { paintOrder: 'stroke', stroke: c.bg, strokeWidth: '4px', strokeLinejoin: 'round' };
     E.forEach(function (e) {
@@ -107,7 +110,7 @@
       else if (mode === 'hb') { pv = [mx, my - 9]; pg = [N.add.cx + 30, my + 30]; ancG = 'start'; }
       else if (mode === 'dl') { pv = [mx - 12, my - 6]; pg = [mx - 8, my + 16]; ancV = ancG = 'end'; }
       else if (mode === 'dr') { pv = [mx + 12, my - 6]; pg = [mx + 8, my + 16]; ancV = ancG = 'start'; }
-      else if (mode === 'h') { pv = [mx, my - 9]; pg = [mx, my + 19]; }
+      else if (mode === 'h') { pv = [mx, fk > 1.05 ? my - 30 : my - 9]; pg = [mx, fk > 1.05 ? my + 40 : my + 19]; }
       else if (mode === 'h-short') { pv = [mx, my - 30]; pg = [mx, my + 38]; }
       else if (mode === 'v') { pv = [mx - 8, my + 4]; pg = [mx + 8, my + 4]; }
       else if (mode === 'diag-up') { pv = [mx + 14, my - 10]; pg = [mx - 20, my + 20]; }
@@ -124,7 +127,7 @@
         else V.el('circle', { cx: n.cx, cy: n.cy, r: 22, fill: c.surface, stroke: stroke, 'stroke-width': sw }, svg);
         V.text(svg, n.cx, n.cy + 5, n.s, { 'text-anchor': 'middle', class: 'k-t-strong', style: { fontSize: n.wide ? 'calc(13px * var(--k-fk, 1))' : 'calc(17px * var(--k-fk, 1))' } });
       } else {
-        var hw = n.small ? 28 : 44;
+        var hw = LHW;
         V.el('rect', { x: n.cx - hw, y: n.cy - 18, width: hw * 2, height: 36, rx: 7, fill: c.surface2, stroke: stroke, 'stroke-width': sw }, svg);
         var label = k;
         if (k === 'L') label = s >= 4 ? 'L = ' + f4(r.L) : 'L = ?';
