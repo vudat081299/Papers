@@ -119,6 +119,7 @@
         {
           "type": "viz",
           "id": "viz-bpe-stepper",
+          "texts": {"no-pairs": "Không còn cặp nào: mỗi từ đã là một ký hiệu.", "no-rules": "Chưa có luật nào — bấm Step.", "no-word": "Gõ một từ vào ô \"Try a word\"."},
           "title": "BPE, one merge at a time",
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy BPE chỉ là \"đếm cặp – gộp cặp nhiều nhất – lặp lại\"; từ điển lớn dần và từ được cắt ngắn dần. Mọi con số do thuật toán thật tính trực tiếp trong trình duyệt.",
@@ -254,6 +255,7 @@
         {
           "type": "viz",
           "id": "viz-embedding-space",
+          "texts": {"note-exclude": "Từ đầu vào (A, B, C) bị loại khỏi kết quả gần nhất — mờ đi.", "note-include": "Đang tính cả từ đầu vào."},
           "title": "2-D embedding space and analogies",
           "label": "Interactive · illustrative numbers",
           "attrs": {"data-k-minfont": ""},

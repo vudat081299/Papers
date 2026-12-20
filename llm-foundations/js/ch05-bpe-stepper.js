@@ -57,7 +57,7 @@
     /* bảng cặp */
     V.clear(pairsBox);
     if (!s.pairs.length) {
-      pairsBox.appendChild(h('p', { class: 'k-muted', style: 'margin:0;font-size:13px' }, 'Không còn cặp nào: mỗi từ đã là một ký hiệu.'));
+      pairsBox.appendChild(h('p', { class: 'k-muted', style: 'margin:0;font-size:13px' }, V.ui.text(fig, 'no-pairs')));
     } else {
       var top = B.best(s.pairs);
       var sorted = s.pairs.slice().sort(function (x, y) { return y.n - x.n || x.order - y.order; });
@@ -78,7 +78,7 @@
     /* luật */
     V.clear(rulesBox);
     var learned = st.model.merges.slice(0, st.k);
-    if (!learned.length) rulesBox.appendChild(h('li', { class: 'k-muted', style: 'list-style:none;margin-left:-1.6em;font-family:var(--sans)' }, 'Chưa có luật nào — bấm Step.'));
+    if (!learned.length) rulesBox.appendChild(h('li', { class: 'k-muted', style: 'list-style:none;margin-left:-1.6em;font-family:var(--sans)' }, V.ui.text(fig, 'no-rules')));
     learned.forEach(function (r, i) {
       rulesBox.appendChild(h('li', { style: i === st.k - 1 ? 'font-weight:700;color:var(--ink)' : 'color:var(--ink-2)' },
         [r.a + ' + ' + r.b + ' → ', chip(r.out, st.k), h('span', { class: 'k-muted' }, '  (' + r.n + ')')]));
@@ -94,7 +94,7 @@
       tryBox.appendChild(tokRow(seg.map(function (x) { return chip(x.s, st.k, { unk: x.unk }); }),
         h('span', { class: 'k-muted', style: 'font: 500 12px var(--mono); margin-left: 4px' }, '"' + w + '" → ' + seg.length + ' token' + (seg.length > 1 ? 's' : ''))));
     });
-    if (!words.length) tryBox.appendChild(h('p', { class: 'k-muted', style: 'margin:0;font-size:13px' }, 'Gõ một từ vào ô "Try a word".'));
+    if (!words.length) tryBox.appendChild(h('p', { class: 'k-muted', style: 'margin:0;font-size:13px' }, V.ui.text(fig, 'no-word')));
     /* readouts */
     var total = s.words.reduce(function (a, w) { return a + w.sym.length * w.f; }, 0);
     var nextP = s.pairs.length ? B.best(s.pairs) : null;

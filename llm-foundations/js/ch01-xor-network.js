@@ -105,9 +105,7 @@
       return Kit.h('tr', { class: r.ok ? null : 'is-hl' }, cells.map(function (t, i) { return Kit.h('td', { class: i ? 'num' : null }, t); }));
     }));
     boxT.appendChild(Kit.h('div', { class: 'k-sheet' }, Kit.h('div', { class: 'k-sheet__scroll' }, Kit.h('table', { class: 'k-table k-table--compact' }, [thead, tbody]))));
-    var note = st.mode === 'A' ? 'Một neuron: output 1 khi z > 0. Đường đứt là z = 0.'
-      : st.mode === 'B' ? 'h₁ = ReLU(x₁+x₂), h₂ = ReLU(x₁+x₂−1), y = h₁ − 2h₂. Vùng "1" là dải giữa hai đường đứt.'
-      : 'Bỏ ReLU: y = (x₁+x₂) − 2(x₁+x₂−1) = −(x₁+x₂) + 2 — lại là một mặt phẳng nghiêng, chỉ một đường ranh giới.';
+    var note = V.ui.text(fig, 'note-' + st.mode);   // chữ: data/01-neural-network.json, viz-xor-network.texts
     boxT.appendChild(Kit.h('p', { class: 'k-muted', style: 'margin: var(--s2) 0 0; font-size: 13px' }, note));
 
     out('mode').textContent = NAME[st.mode];

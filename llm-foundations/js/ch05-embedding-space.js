@@ -140,7 +140,7 @@
       h('thead', null, h('tr', null, [h('th', null, 'Word'), h('th', { class: 'num' }, 'cos(★, w)'), h('th', { class: 'num' }, 'Distance'), h('th', { class: 'num' }, 'Vector')])),
       tbody]))));
     tblHost.appendChild(h('p', { class: 'k-muted', style: 'margin:var(--s2) 0 0;font-size:13px' },
-      st.exclude ? 'Từ đầu vào (A, B, C) bị loại khỏi kết quả gần nhất — mờ đi.' : 'Đang tính cả từ đầu vào.'));
+      V.ui.text(fig, st.exclude ? 'note-exclude' : 'note-include')));   // chữ: data/05-tokens-embeddings.json, viz-embedding-space.texts
     out('formula').textContent = WORDS[st.b].id + ' − ' + WORDS[st.a].id + ' + ' + WORDS[st.c].id;
     out('target').textContent = pt(T);
     out('cos').textContent = bestCos ? bestCos.w.id + ' · ' + f3(bestCos.cos) : '—';

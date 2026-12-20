@@ -54,8 +54,7 @@
     }
     var idx = st.ft ? -1 : Math.min(st.k, 2);
     bars.update(ACC, { highlight: idx });
-    note.textContent = st.ft ? 'GPT-3 không fine-tune; bài báo chỉ báo cáo ba chế độ in-context.'
-      : 'Few-shot trong bài dùng nhiều ví dụ hơn (thường 10–100); ở đây chỉ hiện tối đa 3.';
+    note.replaceChildren(V.ui.text(fig, st.ft ? 'note-ft' : 'note-shots'));   // chữ: data/07-pretraining.json, viz-shots-vs-size.texts
     out('mode').textContent = mode();
     out('ex').textContent = st.ft ? st.k + ' (in training data)' : st.k + ' (in the prompt)';
     out('w').textContent = st.ft ? 'Yes — ' + st.k + ' gradient step' + (st.k > 1 ? 's' : '') : 'No — frozen';

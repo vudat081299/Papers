@@ -74,9 +74,10 @@ Một hình:
   readout (`../common/ui/README.md`, mục Visualization), rồi mới `fig.querySelector(...)`. Chỉ dùng `Kit.viz`, màu từ token.
   Số mặc định phải ra đúng các số "Kiểm" trong spec. Stepper trong hình đồng bộ bằng `Kit.on('step', …)`.
 
-Tách chương HTML cũ ra JSON (đã làm cho 06; cách làm cho chương khác):
+Tách trang HTML cũ ra JSON (mọi trang của khoá đã tách; cách làm khi có trang HTML cũ mới):
 1. Server ở gốc repo. `node tools/snapshot-text.cjs <tmp>/before llm-foundations/chapters/NN-slug.html`.
 2. `node tools/html-to-content.cjs llm-foundations/chapters/NN-slug.html llm-foundations/data/NN-slug.json --shell llm-foundations/chapters/NN-slug.html --ui <tmp>/NN-ui.js`.
+   Mount không phải `article.k-article` (trang gốc khoá: `div.k-article`): thêm `--mount "div.k-article"`. Đọc lại khung ghi ra trước khi giữ.
 3. Mỗi hình: dán đoạn `Kit.viz.ui(fig, …)` từ `<tmp>/NN-ui.js` vào đầu hàm trong `js/chNN-<id>.js` (gọn lại bằng `V.ui.btns/range/readouts` nếu muốn).
 4. Đọc JSON: khối `el` nào khớp một component thì đổi sang khối đó; xoá ghi chú HTML cũ trong khung.
 5. `node tools/snapshot-text.cjs <tmp>/after …` rồi `node tools/compare-snapshots.cjs <tmp>/before <tmp>/after` phải sạch.

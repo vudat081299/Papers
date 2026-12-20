@@ -7,6 +7,8 @@
      (thẻ + class + thuộc tính) — vẫn đúng, chỉ dài hơn. Đọc lại và gọn hoá bằng tay nếu muốn.
    - --shell: ghi bản HTML chỉ còn khung (mount rỗng có data-k-content, giữ nav.k-pager). Không ghi đè trang gốc trừ khi trỏ đúng nó.
    - --ui: ghi đoạn Kit.viz.ui(...) cho từng hình (nút, thanh trượt, readout lấy nguyên từ HTML cũ) để dán vào đầu hàm của js/chNN-*.js.
+   - --mount: selector của mount khi không phải article.k-article (ví dụ "div.k-article"); --shell tìm đúng thẻ đó trong nguồn
+     (thẻ cùng tên thứ n, bỏ qua chú thích HTML), không lấy thẻ cùng tên đầu tiên của file.
    - --src: giá trị data-k-content trong shell (mặc định: đường tương đối từ shell tới <ra.json>).
    Xong phải kiểm: tools/snapshot-text.cjs trước / sau + tools/compare-snapshots.cjs sạch. */
 const fs = require('fs');
@@ -587,7 +589,8 @@ function convert({ html, mountSel }) {
   }
 
   const blocks = blocksOf(mount);
-  return { blocks, ui, warnings, mountTag: mount.tagName.toLowerCase(), mountClass: mount.className };
+  return { blocks, ui, warnings, mountTag: mount.tagName.toLowerCase(), mountClass: mount.className,
+    mountIndex: Array.prototype.indexOf.call(doc.getElementsByTagName(mount.tagName), mount) };
 }
 
 /* ======== Node ======== */
@@ -648,14 +651,19 @@ if (require.main === module) (async () => {
   if (shell) {
     const rel = arg('--src') || path.relative(path.dirname(shell), out).split(path.sep).join('/');
     let s = html;
-    const open = r.mountTag === 'article' ? /<article class="k-article"[^>]*>/ : new RegExp('<' + r.mountTag + '\\b[^>]*>');
-    const m = open.exec(s);
+    // Thẻ mở của mount = thẻ <tag> thứ mountIndex trong nguồn (bỏ chú thích HTML để đếm đúng). Trước đây lấy thẻ <div> đầu tiên
+    // của file khi mount là div.k-article (trang gốc khoá) → khung bị cắt sai.
+    const masked = s.replace(/<!--[\s\S]*?-->/g, c => ' '.repeat(c.length));
+    const open = new RegExp('<' + r.mountTag + '\\b[^>]*>', 'g');
+    let m = null;
+    for (let n = 0, x; (x = open.exec(masked)); n++) if (n === r.mountIndex) { m = x; break; }
+    if (m && r.mountClass && !m[0].includes(r.mountClass.split(' ')[0])) m = null;
     if (!m) { console.error('cannot find mount open tag in source; write the shell by hand'); process.exit(1); }
     // thẻ đóng khớp (bỏ qua thẻ cùng tên lồng bên trong, ví dụ article.k-paper)
     const re = new RegExp('<(/?)' + r.mountTag + '\\b[^>]*>', 'g');
     re.lastIndex = m.index + m[0].length;
     let depth = 1, close = -1, mm;
-    while ((mm = re.exec(s))) { depth += mm[1] ? -1 : 1; if (!depth) { close = mm.index; break; } }
+    while ((mm = re.exec(masked))) { depth += mm[1] ? -1 : 1; if (!depth) { close = mm.index; break; } }
     if (close < 0) { console.error('cannot find matching close tag; write the shell by hand'); process.exit(1); }
     const inner = s.slice(m.index + m[0].length, close);
     const pager = /<nav class="k-pager"[^>]*><\/nav>/.exec(inner);

@@ -37,23 +37,51 @@ function walk(d, out) {
   return out;
 }
 
-let bad = 0, total = 0;
-for (const file of walk(DIR, [])) {
-  const html = fs.readFileSync(file, 'utf8');
-  const json = file.endsWith('.json');
-  // JSON: [[key|chữ]] → key; [[Chữ]] → chữ (kit lấy Kit.slug(chữ) làm khoá). "data-term" trong attrs của khối el cũng được đọc.
-  const re = json ? /(?<!\\)\[\[([^\]|]+)(\|[^\]]*)?\]\]|"data-term": ?"([^"]*)"/g
-    : /data-term="([^"]*)"|<span class="term"(?![^>]*data-term)[^>]*>([^<]*)</g;
-  let m;
-  while ((m = re.exec(html))) {
-    total++;
-    const t = json ? (m[3] != null ? m[3] : m[1]) : (m[1] != null ? m[1] : m[2]);
-    if (!known.has(slug(t))) {
-      bad++;
-      const line = html.slice(0, m.index).split('\n').length;
-      console.log('✗ ' + path.relative(ROOT, file) + ':' + line + '  "' + t + '"');
+/* JSON: đọc bằng JSON.parse, chỉ quét giá trị chuỗi (không quét chữ thô của file, nên mảng lồng như [["$p_g$", …]] không bị
+   nhầm là [[thuật ngữ]]). [[key|chữ]] → key; [[Chữ]] → chữ (kit lấy Kit.slug(chữ) làm khoá); "\[" là dấu [ thường.
+   "data-term" trong attrs của khối el cũng được đọc. */
+function termsInString(s, out) {
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === '\\') { i++; continue; }
+    if (s[i] === '[' && s[i + 1] === '[') {
+      const j = s.indexOf(']]', i + 2);
+      if (j < 0) return;
+      const raw = s.slice(i + 2, j), bar = raw.indexOf('|');
+      out.push(bar >= 0 ? raw.slice(0, bar) : raw);
+      i = j + 1;
     }
   }
+}
+function termsInJson(v, out) {
+  if (typeof v === 'string') termsInString(v, out);
+  else if (Array.isArray(v)) v.forEach(x => termsInJson(x, out));
+  else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) {
+    if (k === 'data-term' && typeof x === 'string') out.push(x); else termsInJson(x, out);
+  }
+  return out;
+}
+
+let bad = 0, total = 0;
+function check(file, t, where) {
+  total++;
+  if (known.has(slug(t))) return;
+  bad++;
+  console.log('✗ ' + path.relative(ROOT, file) + where + '  "' + t + '"');
+}
+for (const file of walk(DIR, [])) {
+  const text = fs.readFileSync(file, 'utf8');
+  if (file.endsWith('.json')) {
+    let data;
+    try { data = JSON.parse(text); } catch (e) { bad++; console.log('✗ ' + path.relative(ROOT, file) + '  invalid JSON: ' + e.message); continue; }
+    for (const t of termsInJson(data, [])) {
+      const at = text.indexOf('[[' + t), line = at >= 0 ? ':' + text.slice(0, at).split('\n').length : '';
+      check(file, t, line);
+    }
+    continue;
+  }
+  const re = /data-term="([^"]*)"|<span class="term"(?![^>]*data-term)[^>]*>([^<]*)</g;
+  let m;
+  while ((m = re.exec(text))) check(file, m[1] != null ? m[1] : m[2], ':' + text.slice(0, m.index).split('\n').length);
 }
 console.log(bad ? bad + ' unknown of ' + total + ' terms' : 'all ' + total + ' terms known (' + known.size + ' keys + aliases)');
 process.exit(bad ? 1 : 0);

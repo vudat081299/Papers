@@ -6,16 +6,12 @@
 
 ## CHƯA LÀM
 
-- Rà blind-box cả 10 chương: giao diện, nội dung, UX, logic từng hình tương tác (đã dựng xong và đối chiếu bài báo).
-- Tách nội dung ra `data/*.json` cho chương 01–05, 07–10, `index.html`, `glossary.html` (chương 06 đã xong; cách làm: `CLAUDE.md`,
-  mục "Chapter page recipe" → "Tách chương HTML cũ ra JSON"). Chạy thử bộ chuyển đổi trên mọi trang này: chữ khớp 100% với bản cũ;
-  khối `el` còn lại (đúng nhưng dài, xem có nên gọn không): 05 (`div.k-tokens`), 08 (một bảng `table[data-k]`), 10 (link nút
-  "Back to Roadmap"), `index.html` (nhiều `el`: lưới bài báo), `glossary.html`. Hình có `div.k-viz__dock` (01) hoặc
-  `k-viz__body` chứa điều khiển (02, 05, 07, 08, 09): bộ chuyển đổi đưa chúng vào JS (`Kit.viz.ui`), kiểm lại dock trên điện thoại.
 - `tools/`: script tính lại các con số của từng chương (đối chiếu `content/sources.md`).
 
 ## NỢ
 
+- Khối `el` còn lại (đúng, chỉ dài): `data/05-tokens-embeddings.json` (6, hàng `div.k-tokens`), `data/10-inference-efficiency.json` (2),
+  `data/glossary-page.json` (3), `data/home.json` (4). Mẫu nào lặp lại thì thêm loại khối vào kit.
 - Chương 09: câu thêm trong callout ví von ("khách" trong RLHF phần lớn là mô hình) không có trong `content/chapters/09-*.md` — xác nhận hoặc bỏ.
 - Chương 09: LoRA, PPO là thẻ đọc thêm, chưa có popup Paper notes.
 - Chương 01: chưa có thẻ bài báo; dòng thời gian bối cảnh ghi "chưa đối chiếu".

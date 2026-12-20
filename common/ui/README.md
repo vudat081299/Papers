@@ -28,6 +28,7 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | `css/base/` | `reset.css`, `elements.css` (chữ trong `.k-article`), `layout.css` (khung trang, cột đọc) |
 | `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` (riêng `matrix.css` đi với `js/viz/matrix.js`) |
 | `css/utilities/utilities.css` | lớp một việc, luật in |
+| `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
 | `js/core/` | `dom.js`, `base-url.js`, `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `loader.js` (bản đồ markup → module) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
@@ -365,7 +366,7 @@ Màu luôn đọc từ token, nên vẽ lại trong `V.onTheme(fn)` là đủ ch
 | `marker.js` | `arrow(svg, {color, size, orient})` → `'url(#id)'` cho `marker-end` / `marker-start` |
 | `clip.js` | `clip(svg, frame \| {x, y, width, height}, parent)` → `<g>` bị cắt trong vùng vẽ, gắn vào DOM lúc gọi |
 | `resize.js` | `onResize(el, fn(w), {min, measure, key})` → vẽ lại khi bề rộng đổi > `min` px (mặc định 4), hoặc khi `key(w)` đổi (ví dụ `w < 520`) |
-| `ui.js` | `ui(fig, {head, ui, …})` dựng điều khiển vào chỗ trống của khối viz; `ui.btns(list)`, `ui.range(o)`, `ui.controls(list)`, `ui.readouts(pairs)`, `ui.lit(h-literal)` |
+| `ui.js` | `ui(fig, {head, ui, …})` dựng điều khiển vào chỗ trống của khối viz; `ui.btns(list)`, `ui.range(o)`, `ui.controls(list)`, `ui.readouts(pairs)`, `ui.lit(h-literal)`, `ui.text(fig, key)` (lời trong trường `texts` của khối viz) |
 | `mobile.js` | `minFont(svg, {px: 11, base: 11, max: 1.6})` → `{k(), update(), stop()}`: đặt `--k-fk` trên svg để chữ cỡ `base` hiện ≥ `px` px (kẹp `max`); cũng bật bằng `V.svg(box, {…, minFont: true})` hoặc `data-k-minfont` trên svg / figure. `fontK(svg)` → hệ số đang áp. `dock(figure)` (kit tự gọi; gọi lại sau khi thêm `.k-controls`), `a11y(figure)` |
 
 Lưu ý: rect của heatmap mang `data-r` / `data-c`; điều khiển của trang đừng đặt tên `data-r`, `data-c` (bộ chọn `[data-c]` sẽ trúng ô).

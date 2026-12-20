@@ -179,6 +179,7 @@
         {
           "type": "viz",
           "id": "viz-xor-network",
+          "texts": {"note-A": "Một neuron: output 1 khi z > 0. Đường đứt là z = 0.", "note-B": "h₁ = ReLU(x₁+x₂), h₂ = ReLU(x₁+x₂−1), y = h₁ − 2h₂. Vùng \"1\" là dải giữa hai đường đứt.", "note-C": "Bỏ ReLU: y = (x₁+x₂) − 2(x₁+x₂−1) = −(x₁+x₂) + 2 — lại là một mặt phẳng nghiêng, chỉ một đường ranh giới."},
           "title": "XOR: one straight line is not enough",
           "goal": "Thấy một neuron (một đường thẳng) không tách được XOR, còn 2 neuron ẩn + ReLU thì được — và bỏ ReLU thì lại mất khả năng ấy.",
           "caption": "Chấm cam = XOR bằng 1, chấm xám = XOR bằng 0; chấm có vòng đỏ là bị phân loại sai. Nền tô theo output của mạng (đậm = gần 1); nét đứt là nơi output bằng 0.5. Mode A: kéo $w_1, w_2, b$ để xoay và dời đường thẳng. **Để ý:** Mode A không bao giờ đạt 4/4 dù bạn kéo thế nào. Mode B đạt 4/4: vùng \"1\" là một *dải* giữa hai đường song song — thứ một đường thẳng không làm được. Mode C lại thành một đường thẳng — mất khả năng, vì thiếu phi tuyến. Ngưỡng 0.5 chỉ là quy ước của hình.",

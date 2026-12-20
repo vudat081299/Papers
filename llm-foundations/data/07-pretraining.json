@@ -144,6 +144,7 @@
         {
           "type": "viz",
           "id": "viz-shots-vs-size",
+          "texts": {"note-ft": "GPT-3 không fine-tune; bài báo chỉ báo cáo ba chế độ in-context.", "note-shots": "Few-shot trong bài dùng nhiều ví dụ hơn (thường 10–100); ở đây chỉ hiện tối đa 3."},
           "title": "Zero / one / few-shot vs fine-tuning",
           "goal": "Phân biệt rõ in-context learning (không cập nhật weight) với fine-tuning (cập nhật weight), và thấy few-shot mạnh dần khi thêm ví dụ trong prompt.",
           "layout": ["ui", "stage", "ui2"],

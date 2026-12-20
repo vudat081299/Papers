@@ -41,469 +41,127 @@
       "blocks": [
         "Mười bài báo nền tảng, xếp theo năm. Mỗi thẻ trỏ tới chương giải thích bài đó.",
         {
-          "type": "el",
-          "tag": "div",
-          "class": "k-papers",
-          "blocks": [
+          "type": "papers",
+          "items": [
             {
-              "type": "el",
-              "tag": "article",
-              "class": "k-paper",
-              "blocks": [
-                {"type": "el", "tag": "div", "class": "k-paper__year", "text": "1986{small|Nature}"},
-                {
-                  "type": "el",
-                  "tag": "div",
-                  "blocks": [
-                    {
-                      "type": "el",
-                      "tag": "h3",
-                      "class": "k-paper__title",
-                      "text": "{en|[Learning representations by back-propagating errors](https://doi.org/10.1038/323533a0)}"
-                    },
-                    {
-                      "type": "el",
-                      "tag": "p",
-                      "class": "k-paper__authors",
-                      "attrs": {"lang": "en"},
-                      "text": "David E. Rumelhart, Geoffrey E. Hinton, Ronald J. Williams"
-                    },
-                    {
-                      "type": "p",
-                      "class": "k-paper__gist",
-                      "text": "Lan truyền ngược sai số giúp mạng nhiều layer tự học đặc trưng ẩn."
-                    },
-                    {
-                      "type": "el",
-                      "tag": "div",
-                      "class": "k-paper__tags",
-                      "blocks": [
-                        {
-                          "type": "el",
-                          "tag": "a",
-                          "class": "k-btn k-btn--sm",
-                          "attrs": {"href": "chapters/02-learning.html"},
-                          "text": "Chapter 02 →"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "year": 1986,
+              "venue": "Nature",
+              "title": "Learning representations by back-propagating errors",
+              "href": "https://doi.org/10.1038/323533a0",
+              "authors": "David E. Rumelhart, Geoffrey E. Hinton, Ronald J. Williams",
+              "gist": "Lan truyền ngược sai số giúp mạng nhiều layer tự học đặc trưng ẩn.",
+              "chapter": {
+                "href": "chapters/02-learning.html",
+                "label": "Chapter 02 →"
+              }
             },
             {
-              "type": "el",
-              "tag": "article",
-              "class": "k-paper",
-              "blocks": [
-                {"type": "el", "tag": "div", "class": "k-paper__year", "text": "2012{small|NIPS}"},
-                {
-                  "type": "el",
-                  "tag": "div",
-                  "blocks": [
-                    {
-                      "type": "el",
-                      "tag": "h3",
-                      "class": "k-paper__title",
-                      "text": "{en|[ImageNet Classification with Deep Convolutional Neural Networks](https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)}"
-                    },
-                    {
-                      "type": "el",
-                      "tag": "p",
-                      "class": "k-paper__authors",
-                      "attrs": {"lang": "en"},
-                      "text": "Alex Krizhevsky, Ilya Sutskever, Geoffrey E. Hinton"
-                    },
-                    {
-                      "type": "p",
-                      "class": "k-paper__gist",
-                      "text": "CNN lớn + GPU + ReLU + dropout: top-5 error 15.3% (ensemble 7 CNN; 1 CNN: 18.2%) so với 26.2% của đội hạng hai."
-                    },
-                    {
-                      "type": "el",
-                      "tag": "div",
-                      "class": "k-paper__tags",
-                      "blocks": [
-                        {
-                          "type": "el",
-                          "tag": "a",
-                          "class": "k-btn k-btn--sm",
-                          "attrs": {"href": "chapters/03-cnn-resnet.html"},
-                          "text": "Chapter 03 →"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "year": 2012,
+              "venue": "NIPS",
+              "title": "ImageNet Classification with Deep Convolutional Neural Networks",
+              "href": "https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html",
+              "authors": "Alex Krizhevsky, Ilya Sutskever, Geoffrey E. Hinton",
+              "gist": "CNN lớn + GPU + ReLU + dropout: top-5 error 15.3% (ensemble 7 CNN; 1 CNN: 18.2%) so với 26.2% của đội hạng hai.",
+              "chapter": {
+                "href": "chapters/03-cnn-resnet.html",
+                "label": "Chapter 03 →"
+              }
             },
             {
-              "type": "el",
-              "tag": "article",
-              "class": "k-paper",
-              "blocks": [
-                {"type": "el", "tag": "div", "class": "k-paper__year", "text": "2014{small|NIPS}"},
-                {
-                  "type": "el",
-                  "tag": "div",
-                  "blocks": [
-                    {
-                      "type": "el",
-                      "tag": "h3",
-                      "class": "k-paper__title",
-                      "text": "{en|[Generative Adversarial Nets](https://arxiv.org/abs/1406.2661)}"
-                    },
-                    {
-                      "type": "el",
-                      "tag": "p",
-                      "class": "k-paper__authors",
-                      "attrs": {"lang": "en"},
-                      "text": "Ian J. Goodfellow et al."
-                    },
-                    {
-                      "type": "p",
-                      "class": "k-paper__gist",
-                      "text": "Hai mạng thi đấu; cân bằng khi dữ liệu giả không phân biệt được với thật."
-                    },
-                    {
-                      "type": "el",
-                      "tag": "div",
-                      "class": "k-paper__tags",
-                      "blocks": [
-                        {
-                          "type": "el",
-                          "tag": "a",
-                          "class": "k-btn k-btn--sm",
-                          "attrs": {"href": "chapters/04-gan.html"},
-                          "text": "Chapter 04 →"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "year": 2014,
+              "venue": "NIPS",
+              "title": "Generative Adversarial Nets",
+              "href": "https://arxiv.org/abs/1406.2661",
+              "authors": "Ian J. Goodfellow et al.",
+              "gist": "Hai mạng thi đấu; cân bằng khi dữ liệu giả không phân biệt được với thật.",
+              "chapter": {
+                "href": "chapters/04-gan.html",
+                "label": "Chapter 04 →"
+              }
             },
             {
-              "type": "el",
-              "tag": "article",
-              "class": "k-paper",
-              "blocks": [
-                {"type": "el", "tag": "div", "class": "k-paper__year", "text": "2015{small|arXiv}"},
-                {
-                  "type": "el",
-                  "tag": "div",
-                  "blocks": [
-                    {
-                      "type": "el",
-                      "tag": "h3",
-                      "class": "k-paper__title",
-                      "text": "{en|[Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385)}"
-                    },
-                    {
-                      "type": "el",
-                      "tag": "p",
-                      "class": "k-paper__authors",
-                      "attrs": {"lang": "en"},
-                      "text": "Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun"
-                    },
-                    {
-                      "type": "p",
-                      "class": "k-paper__gist",
-                      "text": "Lối tắt $y = F(x) + x$ cho phép train mạng 152 layer."
-                    },
-                    {
-                      "type": "el",
-                      "tag": "div",
-                      "class": "k-paper__tags",
-                      "blocks": [
-                        {
-                          "type": "el",
-                          "tag": "a",
-                          "class": "k-btn k-btn--sm",
-                          "attrs": {"href": "chapters/03-cnn-resnet.html"},
-                          "text": "Chapter 03 →"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "year": 2015,
+              "venue": "arXiv",
+              "title": "Deep Residual Learning for Image Recognition",
+              "href": "https://arxiv.org/abs/1512.03385",
+              "authors": "Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun",
+              "gist": "Lối tắt $y = F(x) + x$ cho phép train mạng 152 layer.",
+              "chapter": {
+                "href": "chapters/03-cnn-resnet.html",
+                "label": "Chapter 03 →"
+              }
             },
             {
-              "type": "el",
-              "tag": "article",
-              "class": "k-paper",
-              "blocks": [
-                {"type": "el", "tag": "div", "class": "k-paper__year", "text": "2017{small|NIPS}"},
-                {
-                  "type": "el",
-                  "tag": "div",
-                  "blocks": [
-                    {
-                      "type": "el",
-                      "tag": "h3",
-                      "class": "k-paper__title",
-                      "text": "{en|[Attention Is All You Need](https://arxiv.org/abs/1706.03762)}"
-                    },
-                    {
-                      "type": "el",
-                      "tag": "p",
-                      "class": "k-paper__authors",
-                      "attrs": {"lang": "en"},
-                      "text": "Ashish Vaswani et al."
-                    },
-                    {
-                      "type": "p",
-                      "class": "k-paper__gist",
-                      "text": "Transformer: chỉ dùng attention, song song hoá được; nền của mọi LLM."
-                    },
-                    {
-                      "type": "el",
-                      "tag": "div",
-                      "class": "k-paper__tags",
-                      "blocks": [
-                        {
-                          "type": "el",
-                          "tag": "a",
-                          "class": "k-btn k-btn--sm",
-                          "attrs": {"href": "chapters/06-transformer.html"},
-                          "text": "Chapter 06 →"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "year": 2017,
+              "venue": "NIPS",
+              "title": "Attention Is All You Need",
+              "href": "https://arxiv.org/abs/1706.03762",
+              "authors": "Ashish Vaswani et al.",
+              "gist": "Transformer: chỉ dùng attention, song song hoá được; nền của mọi LLM.",
+              "chapter": {
+                "href": "chapters/06-transformer.html",
+                "label": "Chapter 06 →"
+              }
             },
             {
-              "type": "el",
-              "tag": "article",
-              "class": "k-paper",
-              "blocks": [
-                {"type": "el", "tag": "div", "class": "k-paper__year", "text": "2018{small|OpenAI}"},
-                {
-                  "type": "el",
-                  "tag": "div",
-                  "blocks": [
-                    {
-                      "type": "el",
-                      "tag": "h3",
-                      "class": "k-paper__title",
-                      "text": "{en|[Improving Language Understanding by Generative Pre-Training](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf)}"
-                    },
-                    {
-                      "type": "el",
-                      "tag": "p",
-                      "class": "k-paper__authors",
-                      "attrs": {"lang": "en"},
-                      "text": "Alec Radford et al."
-                    },
-                    {
-                      "type": "p",
-                      "class": "k-paper__gist",
-                      "text": "GPT-1: pre-train đoán token tiếp theo, rồi fine-tune cho từng tác vụ."
-                    },
-                    {
-                      "type": "el",
-                      "tag": "div",
-                      "class": "k-paper__tags",
-                      "blocks": [
-                        {
-                          "type": "el",
-                          "tag": "a",
-                          "class": "k-btn k-btn--sm",
-                          "attrs": {"href": "chapters/07-pretraining.html"},
-                          "text": "Chapter 07 →"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "year": 2018,
+              "venue": "OpenAI",
+              "title": "Improving Language Understanding by Generative Pre-Training",
+              "href": "https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf",
+              "authors": "Alec Radford et al.",
+              "gist": "GPT-1: pre-train đoán token tiếp theo, rồi fine-tune cho từng tác vụ.",
+              "chapter": {
+                "href": "chapters/07-pretraining.html",
+                "label": "Chapter 07 →"
+              }
             },
             {
-              "type": "el",
-              "tag": "article",
-              "class": "k-paper",
-              "blocks": [
-                {"type": "el", "tag": "div", "class": "k-paper__year", "text": "2020{small|arXiv}"},
-                {
-                  "type": "el",
-                  "tag": "div",
-                  "blocks": [
-                    {
-                      "type": "el",
-                      "tag": "h3",
-                      "class": "k-paper__title",
-                      "text": "{en|[Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361)}"
-                    },
-                    {
-                      "type": "el",
-                      "tag": "p",
-                      "class": "k-paper__authors",
-                      "attrs": {"lang": "en"},
-                      "text": "Jared Kaplan et al."
-                    },
-                    {
-                      "type": "p",
-                      "class": "k-paper__gist",
-                      "text": "Loss giảm theo luật luỹ thừa khi tăng parameter, dữ liệu, compute."
-                    },
-                    {
-                      "type": "el",
-                      "tag": "div",
-                      "class": "k-paper__tags",
-                      "blocks": [
-                        {
-                          "type": "el",
-                          "tag": "a",
-                          "class": "k-btn k-btn--sm",
-                          "attrs": {"href": "chapters/08-scaling-laws.html"},
-                          "text": "Chapter 08 →"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "year": 2020,
+              "venue": "arXiv",
+              "title": "Scaling Laws for Neural Language Models",
+              "href": "https://arxiv.org/abs/2001.08361",
+              "authors": "Jared Kaplan et al.",
+              "gist": "Loss giảm theo luật luỹ thừa khi tăng parameter, dữ liệu, compute.",
+              "chapter": {
+                "href": "chapters/08-scaling-laws.html",
+                "label": "Chapter 08 →"
+              }
             },
             {
-              "type": "el",
-              "tag": "article",
-              "class": "k-paper",
-              "blocks": [
-                {"type": "el", "tag": "div", "class": "k-paper__year", "text": "2020{small|NeurIPS}"},
-                {
-                  "type": "el",
-                  "tag": "div",
-                  "blocks": [
-                    {
-                      "type": "el",
-                      "tag": "h3",
-                      "class": "k-paper__title",
-                      "text": "{en|[Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165)}"
-                    },
-                    {
-                      "type": "el",
-                      "tag": "p",
-                      "class": "k-paper__authors",
-                      "attrs": {"lang": "en"},
-                      "text": "Tom B. Brown et al."
-                    },
-                    {
-                      "type": "p",
-                      "class": "k-paper__gist",
-                      "text": "GPT-3 175B làm tác vụ mới chỉ từ vài ví dụ trong prompt."
-                    },
-                    {
-                      "type": "el",
-                      "tag": "div",
-                      "class": "k-paper__tags",
-                      "blocks": [
-                        {
-                          "type": "el",
-                          "tag": "a",
-                          "class": "k-btn k-btn--sm",
-                          "attrs": {"href": "chapters/07-pretraining.html"},
-                          "text": "Chapter 07 →"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "year": 2020,
+              "venue": "NeurIPS",
+              "title": "Language Models are Few-Shot Learners",
+              "href": "https://arxiv.org/abs/2005.14165",
+              "authors": "Tom B. Brown et al.",
+              "gist": "GPT-3 175B làm tác vụ mới chỉ từ vài ví dụ trong prompt.",
+              "chapter": {
+                "href": "chapters/07-pretraining.html",
+                "label": "Chapter 07 →"
+              }
             },
             {
-              "type": "el",
-              "tag": "article",
-              "class": "k-paper",
-              "blocks": [
-                {"type": "el", "tag": "div", "class": "k-paper__year", "text": "2022{small|NeurIPS}"},
-                {
-                  "type": "el",
-                  "tag": "div",
-                  "blocks": [
-                    {
-                      "type": "el",
-                      "tag": "h3",
-                      "class": "k-paper__title",
-                      "text": "{en|[Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556)}"
-                    },
-                    {
-                      "type": "el",
-                      "tag": "p",
-                      "class": "k-paper__authors",
-                      "attrs": {"lang": "en"},
-                      "text": "Jordan Hoffmann et al."
-                    },
-                    {
-                      "type": "p",
-                      "class": "k-paper__gist",
-                      "text": "Chinchilla: tăng dữ liệu cùng tỉ lệ với kích thước (~20 token/parameter)."
-                    },
-                    {
-                      "type": "el",
-                      "tag": "div",
-                      "class": "k-paper__tags",
-                      "blocks": [
-                        {
-                          "type": "el",
-                          "tag": "a",
-                          "class": "k-btn k-btn--sm",
-                          "attrs": {"href": "chapters/08-scaling-laws.html"},
-                          "text": "Chapter 08 →"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "year": 2022,
+              "venue": "NeurIPS",
+              "title": "Training Compute-Optimal Large Language Models",
+              "href": "https://arxiv.org/abs/2203.15556",
+              "authors": "Jordan Hoffmann et al.",
+              "gist": "Chinchilla: tăng dữ liệu cùng tỉ lệ với kích thước (~20 token/parameter).",
+              "chapter": {
+                "href": "chapters/08-scaling-laws.html",
+                "label": "Chapter 08 →"
+              }
             },
             {
-              "type": "el",
-              "tag": "article",
-              "class": "k-paper",
-              "blocks": [
-                {"type": "el", "tag": "div", "class": "k-paper__year", "text": "2022{small|NeurIPS}"},
-                {
-                  "type": "el",
-                  "tag": "div",
-                  "blocks": [
-                    {
-                      "type": "el",
-                      "tag": "h3",
-                      "class": "k-paper__title",
-                      "text": "{en|[Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155)}"
-                    },
-                    {
-                      "type": "el",
-                      "tag": "p",
-                      "class": "k-paper__authors",
-                      "attrs": {"lang": "en"},
-                      "text": "Long Ouyang et al."
-                    },
-                    {
-                      "type": "p",
-                      "class": "k-paper__gist",
-                      "text": "InstructGPT: RLHF làm mô hình 1.3B được ưa hơn GPT-3 175B."
-                    },
-                    {
-                      "type": "el",
-                      "tag": "div",
-                      "class": "k-paper__tags",
-                      "blocks": [
-                        {
-                          "type": "el",
-                          "tag": "a",
-                          "class": "k-btn k-btn--sm",
-                          "attrs": {"href": "chapters/09-finetuning-rlhf.html"},
-                          "text": "Chapter 09 →"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
+              "year": 2022,
+              "venue": "NeurIPS",
+              "title": "Training language models to follow instructions with human feedback",
+              "href": "https://arxiv.org/abs/2203.02155",
+              "authors": "Long Ouyang et al.",
+              "gist": "InstructGPT: RLHF làm mô hình 1.3B được ưa hơn GPT-3 175B.",
+              "chapter": {
+                "href": "chapters/09-finetuning-rlhf.html",
+                "label": "Chapter 09 →"
+              }
             }
           ]
         },

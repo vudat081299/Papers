@@ -147,9 +147,7 @@
           "type": "formula",
           "label": "Optimal discriminator",
           "tex": "D^*_G(x) = \\frac{p_{data}(x)}{p_{data}(x)+p_g(x)}",
-          "legend": [
-            ["$p_g$", "phân phối của mẫu do G sinh ra"]
-          ],
+          "legend": [["$p_g$", "phân phối của mẫu do G sinh ra"]],
           "say": "Đọc thành lời: tại mỗi $x$, D tốt nhất trả lời đúng \"tỉ lệ thật\" ở vị trí đó. Nếu $p_g=p_{data}$ thì $D^*=1/2$ ở mọi nơi. Ví dụ $p_{data}(x)=0.3$, $p_g(x)=0.1$ → $D^*=0.3/0.4=0.75$."
         },
         {

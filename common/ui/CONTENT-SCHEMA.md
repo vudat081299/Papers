@@ -143,7 +143,8 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 {"type": "details", "deep": true, "summary": "Đếm parameter", "blocks": [ … ]}
 ```
 → `div.k-tabs > div.k-tabs__list > button.k-tabs__tab…` + `div.k-tabs__panel…` (`default` → `data-k-tab-default`);
-`div.k-stepper#id[aria-label] > ol.k-stepper__steps > li.k-stepper__step > h4 + …`;
+`div.k-stepper#id[aria-label] > ol.k-stepper__steps > li.k-stepper__step > h4.k-stepper__title + …` (cấp tiêu đề tự chỉnh: một cấp dưới
+tiêu đề gần nhất phía trước, ví dụ stepper ngay dưới h2 của section → h3);
 `details.k-details(.k-details--deep) > summary + div.k-details__body` (`open: true` mở sẵn).
 
 ### `code`
@@ -163,7 +164,8 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 ```
 → `div.k-papers > article.k-paper > div.k-paper__year(<small>venue) + div > h3.k-paper__title > a[target=_blank][lang=en] +
 p.k-paper__authors[lang=en] + p.k-paper__gist + div.k-paper__tags(span.k-chip…, button[data-k-open=notes] "Paper notes")`
-(`notesLabel`, `lang`, `authorsLang` đổi mặc định); `dialog.k-modal#id > div.k-modal__panel > div.k-modal__head > h2.k-modal__title + div.k-modal__body`
+(`notesLabel`, `lang`, `authorsLang` đổi mặc định). `chapter`: link sang chương giải thích bài, `{"href": "chapters/02-learning.html",
+"label": "Chapter 02 →"}` (hoặc chuỗi href, nhãn mặc định "Read chapter →") → `a.k-btn.k-btn--sm` cuối `k-paper__tags`; `dialog.k-modal#id > div.k-modal__panel > div.k-modal__head > h2.k-modal__title + div.k-modal__body`
 (`center: true` → `.k-modal--center`).
 
 ### `quiz`
@@ -200,6 +202,8 @@ p.k-paper__authors[lang=en] + p.k-paper__gist + div.k-paper__tags(span.k-chip…
 - JSON giữ lời của hình: tên, goal, caption (cách dùng + "Để ý"), alt (Text version), chữ trong `body` (ví dụ các bước của stepper).
 - Nút, thanh trượt, ô chọn, readout: JS của hình dựng bằng `Kit.viz.ui(fig, {head: […], ui: […]})` (xem `README.md`, mục Visualization),
   thay vào đúng chỗ `<template data-k-slot>`.
+- `texts`: lời đổi theo trạng thái của hình (ghi chú dưới bảng, thông báo khi trống), `{"note-A": "chữ…"}` → `<template data-k-text="note-A">`;
+  JS lấy bằng `Kit.viz.ui.text(fig, "note-A")` (DocumentFragment, đã đọc chữ trong dòng). Lời giải thích không viết trong JS.
 - `label` mặc định `Interactive`. `stageClass`: class thêm cho stage (`k-viz__stage--flush`).
 - `layout`: thứ tự các phần giữa goal và caption, mặc định `["body", "stage", "ui"]` (không có body: `["stage", "ui"]`). Tên khác
   `body` / `stage` là chỗ trống cho JS, ví dụ `["stage", "ui", "body", "ui2"]` → JS gọi `V.ui(fig, {ui: […], ui2: […]})`.

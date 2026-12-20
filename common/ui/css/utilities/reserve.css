@@ -1,0 +1,10 @@
+/* utilities/reserve.css — giữ chỗ cho phần JS dựng muộn để trang không nhảy (CLS); không cần CSS trong khung HTML.
+   - Bài dài dựng từ JSON (.k-article[data-k-content]): cao tối thiểu tới khi kit xong (html.k-ready), nên chân trang / pager nằm dưới màn lúc chờ.
+   - Mount luôn là flow-root: margin của con có sẵn (pager) không lọt ra ngoài khi mount còn trống.
+   - Lộ trình khoá (data-k-roadmap) còn trống: chỗ cho 10 thẻ chương; đổi bằng --k-roadmap-reserve trên phần tử cha nếu khoá khác cỡ. */
+html:not(.k-ready) .k-article[data-k-content] { min-height: 2400px; }
+[data-k-roadmap]:empty { min-height: var(--k-roadmap-reserve, 1730px); }
+@media (min-width: 721px) {
+  [data-k-roadmap]:empty { min-height: var(--k-roadmap-reserve-wide, 880px); }
+}
+[data-k-content] { display: flow-root; }

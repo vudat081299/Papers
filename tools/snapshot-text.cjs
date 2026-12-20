@@ -8,13 +8,16 @@
    Chạy (server ở gốc repo):
      python3 -m http.server 8000
      node tools/snapshot-text.cjs <thư-mục-ra> [trang.html …]     # không ghi trang: mọi *.html trừ templates/
-   BASE đổi gốc URL (mặc định http://127.0.0.1:8000/). So hai lần chụp: tools/compare-snapshots.cjs. */
+   BASE đổi gốc URL (mặc định http://127.0.0.1:8000/); TIMEOUT=<ms> chờ mỗi trang (mặc định 60000). So hai lần chụp: tools/compare-snapshots.cjs. */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
-const BASE = process.env.BASE || 'http://127.0.0.1:8000/';
+/* Gốc URL: biến BASE (mặc định http://127.0.0.1:8000/, luôn thêm '/' cuối để chạy được dưới thư mục con, ví dụ …/Papers). */
+const BASE = (process.env.BASE || 'http://127.0.0.1:8000/').replace(/\/?$/, '/');
+/* Trang: đường tính từ gốc repo; đường tuyệt đối / tính từ thư mục đang đứng cũng nhận (đổi về đường từ gốc repo). */
+const rel = p => { const abs = path.resolve(p); return fs.existsSync(abs) && abs.startsWith(ROOT + path.sep) ? path.relative(ROOT, abs).split(path.sep).join('/') : p; };
 const SKIP = new Set(['templates', 'node_modules', '.git', 'common']);
 
 function walk(dir, out) {
@@ -118,7 +121,7 @@ async function capture() {
 (async () => {
   const [dir, ...rest] = process.argv.slice(2);
   if (!dir) { console.error('usage: node tools/snapshot-text.cjs <out-dir> [page.html …]'); process.exit(2); }
-  const pages = rest.length ? rest : walk(ROOT, []);
+  const pages = rest.length ? rest.map(rel) : walk(ROOT, []);
   fs.mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch();
   let bad = 0;
@@ -128,7 +131,7 @@ async function capture() {
     const errs = [];
     pg.on('pageerror', e => errs.push('js: ' + e.message));
     pg.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-    await pg.goto(new URL(page, BASE).href, { waitUntil: 'networkidle' });
+    await pg.goto(new URL(page, BASE).href, { waitUntil: 'networkidle', timeout: +process.env.TIMEOUT || 60000 });
     const snap = await pg.evaluate(capture);
     snap.page = page;
     snap.errors = errs;

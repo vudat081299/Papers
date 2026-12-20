@@ -93,7 +93,7 @@
           "rows": [
             ["1.2", "0.4", "0.690", "0.371", "xếp đúng, chưa chắc lắm"],
             ["2.0", "−1.0", "0.953", "0.049", "đã xếp đúng rõ ràng"],
-            {"hl": true, "cells": ["0.4", "1.2", "0.310", "1,171", "xếp ngược → phạt nặng"]}
+            {"hl": true, "cells": ["0.4", "1.2", "0.310", "1.171", "xếp ngược → phạt nặng"]}
           ],
           "sheet": true
         },
@@ -185,7 +185,7 @@
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy policy tối ưu $\\pi^*\\propto\\pi_{SFT}\\cdot e^{r/\\beta}$ dịch dần từ SFT sang câu điểm cao khi β giảm; reward trung bình tăng nhưng KL (độ lệch) cũng tăng. **Bài toán đồ chơi, số đặt tay để minh hoạ.**",
           "caption": "Kéo β (thang log, 0.05 → 100) hoặc bấm nút β có sẵn. Cột xám = $\\pi_{SFT}$, cột màu = $\\pi^*$; đồ thị phải là đường cong đánh đổi E\\[r\\] theo KL khi β chạy hết dải, chấm tròn là β hiện tại. Bật *Reward model is wrong*: r(D bịa) đổi từ −1 thành 3 — reward model bị lừa; \"True quality\" vẫn tính D = −1. **Để ý:** khi reward model sai, β nhỏ làm $\\pi^*$ dồn vào câu **bịa** — minh hoạ [[reward hacking]] / tối ưu quá đà; β lớn bảo vệ nhờ giữ gần SFT. Đây là bài toán một bước (bandit) có nghiệm dạng đóng; PPO thật tối ưu xấp xỉ bằng gradient trên không gian câu trả lời khổng lồ, không đạt đúng nghiệm này.",
-          "alt": "Với $\\pi_{SFT}$ = (0.4; 0.3; 0.2; 0.1) và r = (0; 1; 2; −1): β = 0.1 → π\\* ≈ (0; 0.0001; 0.9999; 0), E\\[r\\] = 2.00, KL = 1,609; β = 0.5 → (0.030; 0.164; 0.806; 0.001), E\\[r\\] = 1,774, KL = 0.942; β = 1 → (0.147; 0.299; 0.541; 0.013), E\\[r\\] = 1,368, KL = 0.364; β = 5 → (0.349; 0.320; 0.260; 0.071), E\\[r\\] = 0.769, KL = 0.017. Cùng số với bảng β ở trên."
+          "alt": "Với $\\pi_{SFT}$ = (0.4; 0.3; 0.2; 0.1) và r = (0; 1; 2; −1): β = 0.1 → π\\* ≈ (0; 0.0001; 0.9999; 0), E\\[r\\] = 2.00, KL = 1.609; β = 0.5 → (0.030; 0.164; 0.806; 0.001), E\\[r\\] = 1.774, KL = 0.942; β = 1 → (0.147; 0.299; 0.541; 0.013), E\\[r\\] = 1.368, KL = 0.364; β = 5 → (0.349; 0.320; 0.260; 0.071), E\\[r\\] = 0.769, KL = 0.017. Cùng số với bảng β ở trên."
         }
       ]
     },

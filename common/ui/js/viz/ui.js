@@ -7,6 +7,7 @@
      Phần tử: Node, hoặc mảng h-literal [tag, attrs?, ...con] — tag viết được 'div.k-controls', con là chuỗi hoặc h-literal.
    Lối tắt: V.ui.btns([{label, act, pressed, ghost, attrs}]) → div.k-btns; V.ui.range({label, output, min, max, step, value, attrs})
      → label.k-control; V.ui.controls([...]) → div.k-controls; V.ui.readouts([[key, 'Label'], …]) → dl.k-readouts (dd[data-k=key]).
+   V.ui.text(fig, key) → lời trong trường "texts" của khối viz (ghi chú đổi theo trạng thái), dạng DocumentFragment.
    Sau khi chèn: chạy lại trợ năng (aria-label thanh trượt) và dock điện thoại cho figure. */
 (function (Kit) {
   'use strict';
@@ -40,6 +41,14 @@
     return { el: function (s) { return Kit.$(s, fig); }, all: function (s) { return Kit.$$(s, fig); } };
   };
   V.ui.lit = lit;
+  /** Lời của hình đặt trong JSON (khối viz, trường "texts": {key: "chữ"}) → DocumentFragment (đã đọc cú pháp trong dòng).
+      Thiếu key: console.warn và trả chuỗi rỗng, để lời giải thích không quay lại nằm trong JS. */
+  V.ui.text = function (fig, key) {
+    if (typeof fig === 'string') fig = document.getElementById(fig);
+    var t = fig && Kit.$('template[data-k-text="' + key + '"]', fig);
+    if (!t) { console.warn('Kit.viz.ui.text: missing text', key); return document.createTextNode(''); }
+    return document.importNode(t.content, true);   // .term bên trong: tooltip bắt theo sự kiện, không cần quét lại
+  };
   V.ui.btns = function (list) {
     return Kit.h('div', { class: 'k-btns' }, list.map(function (b) {
       var a = Object.assign({ class: 'k-btn k-btn--sm' + (b.ghost ? ' k-btn--ghost' : ''), type: 'button' }, b.attrs || {});

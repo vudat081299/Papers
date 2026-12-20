@@ -241,6 +241,12 @@ Kit.define('content', function (Kit) {
       else if (part === 'body') f.appendChild(body(b.body, el('div', { class: 'k-viz__body' })));
       else f.appendChild(el('template', { 'data-k-slot': part }));
     });
+    // Lời đổi theo trạng thái của hình (ghi chú dưới bảng, thông báo khi trống…): JSON giữ chữ, JS lấy bằng V.ui.text(fig, key).
+    Object.keys(b.texts || {}).forEach(function (k) {
+      var t = el('template', { 'data-k-text': k });
+      t.content.appendChild(inline(b.texts[k]));
+      f.appendChild(t);
+    });
     var cap = el('figcaption', { class: 'k-viz__caption' });
     body(b.caption, cap);
     if (b.alt != null) cap.appendChild(details({ summary: 'Text version', blocks: typeof b.alt === 'string' ? [b.alt] : b.alt }));
@@ -352,7 +358,7 @@ Kit.define('content', function (Kit) {
       var o = el('ol', { class: 'k-stepper__steps' });
       (b.steps || []).forEach(function (x) {
         var li = el('li', { class: 'k-stepper__step' });
-        li.appendChild(fill(el('h4'), x.title));
+        li.appendChild(fill(el('h4', { class: 'k-stepper__title' }), x.title));   // cấp tiêu đề chỉnh lại theo ngữ cảnh: levels()
         o.appendChild(body(x.blocks != null ? x.blocks : x.text, li));
       });
       s.appendChild(o);
@@ -377,13 +383,17 @@ Kit.define('content', function (Kit) {
         d.appendChild(el('h3', { class: 'k-paper__title' })).appendChild(fill(link, p.title));
         if (p.authors != null) d.appendChild(fill(el('p', { class: 'k-paper__authors', lang: p.authorsLang === undefined ? 'en' : p.authorsLang }), p.authors));
         if (p.gist != null) d.appendChild(fill(el('p', { class: 'k-paper__gist' }), p.gist));
-        if (p.chips || p.notes) {
+        if (p.chips || p.notes || p.chapter) {
           var tags = el('div', { class: 'k-paper__tags' });
           (p.chips || []).forEach(function (c) {
             var o = typeof c === 'string' ? { text: c } : c;
             tags.appendChild(fill(el('span', { class: cls('k-chip', o.variant ? o.variant.split(' ').map(function (v) { return 'k-chip--' + v; }).join(' ') : null) }), o.text));
           });
           if (p.notes) tags.appendChild(fill(el('button', { class: 'k-btn k-btn--sm', type: 'button', 'data-k-open': p.notes }), p.notesLabel || 'Paper notes'));
+          if (p.chapter) {
+            var ch = typeof p.chapter === 'string' ? { href: p.chapter } : p.chapter;
+            tags.appendChild(fill(el('a', { class: 'k-btn k-btn--sm', href: safeHref(ch.href) }), ch.label || 'Read chapter →'));
+          }
           d.appendChild(tags);
         }
         a.appendChild(d);
@@ -441,8 +451,24 @@ Kit.define('content', function (Kit) {
     box.appendChild(fill(el('p'), text));
     mount.insertBefore(box, mount.firstChild);
   }
+  /** Tiêu đề bước của stepper lấy cấp theo ngữ cảnh: một cấp dưới tiêu đề gần nhất phía trước (h2 → h3, h3 → h4…), để thứ tự
+      tiêu đề không nhảy cấp. Mặc định h4 (khi đứng sau h3). */
+  function levels(root) {
+    var last = 1;
+    Array.prototype.forEach.call(root.querySelectorAll('h1, h2, h3, h4, h5, h6'), function (h) {
+      var n = +h.tagName[1];
+      if (!h.classList.contains('k-stepper__title')) { last = n; return; }
+      var want = Math.min(6, last + 1);
+      if (want === n) return;
+      var r = document.createElement('h' + want);
+      Array.prototype.forEach.call(h.attributes, function (a) { r.setAttribute(a.name, a.value); });
+      while (h.firstChild) r.appendChild(h.firstChild);
+      h.parentNode.replaceChild(r, h);
+    });
+    return root;
+  }
   function render(data, mount) {
-    var frag = blocks(Array.isArray(data) ? data : data.blocks);
+    var frag = levels(blocks(Array.isArray(data) ? data : data.blocks));
     mount.insertBefore(frag, mount.firstChild);
     mount.removeAttribute('aria-busy');
     Kit.emit('content-ready', { mount: mount, data: data });

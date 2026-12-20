@@ -1,5 +1,5 @@
 /* components/badge.js — <span class="k-stars" data-stars="4"></span> → ★★★★☆ (đọc màn hình: "Priority 4 of 5");
-   <span data-k-readtime></span> → "~12 min read" tính từ chữ trong .k-article (200 từ / phút).
+   <span data-k-readtime></span> → "~12 min read" tính từ chữ trong .k-article (200 từ / phút; không đếm hình, điều khiển).
    Xuất: Kit.badge.stars(el, n), Kit.badge.readTime(). */
 Kit.define('badge', function (Kit) {
   'use strict';
@@ -11,10 +11,19 @@ Kit.define('badge', function (Kit) {
     el.setAttribute('aria-label', (el.getAttribute('data-label') || 'Priority') + ' ' + n + ' of ' + max);
     for (var i = 0; i < max; i++) el.appendChild(Kit.h('span', { class: i < n ? 'k-stars__on' : 'k-stars__off', 'aria-hidden': 'true' }, '★'));
   }
+  /* Đếm chữ của bài: bỏ phần JS vẽ (svg, stage, điều khiển, readout) và bản MathML trùng của KaTeX; chèn khoảng trắng ở ranh giới
+     khối, vì nội dung dựng từ JSON không có khoảng trắng giữa các thẻ (textContent sẽ dính "từ</p><p>từ" thành một từ). */
+  var SKIP = 'svg, .k-viz__stage, .k-controls, .k-readouts, .katex-mathml, script, style, template';
+  var BLOCK = 'p, li, h1, h2, h3, h4, h5, h6, dt, dd, td, th, tr, div, section, article, header, aside, figure, figcaption, caption, ' +
+    'summary, details, dialog, pre, blockquote, button, nav, ul, ol, dl, table, br';
   function readTime() {
     var a = Kit.$('.k-article') || Kit.$('main');
-    var words = a ? a.textContent.trim().split(/\s+/).length : 0;
-    return Math.max(1, Math.round(words / 200));
+    if (!a) return 1;
+    var c = a.cloneNode(true);
+    Array.prototype.forEach.call(c.querySelectorAll(SKIP), function (n) { n.remove(); });
+    Array.prototype.forEach.call(c.querySelectorAll(BLOCK), function (n) { n.appendChild(document.createTextNode(' ')); });
+    var t = c.textContent.trim();
+    return Math.max(1, Math.round((t ? t.split(/\s+/).length : 0) / 200));
   }
   return {
     stars: stars,

@@ -12,7 +12,7 @@ Kit.define('stepper', function (Kit) {
     var count = Kit.h('span', { class: 'k-stepper__count', 'aria-live': 'polite' });
     var dots = Kit.h('div', { class: 'k-stepper__dots' });
     var dotEls = steps.map(function (s, j) {
-      var t = (Kit.$('h4, h3, b', s) || {}).textContent || ('Step ' + (j + 1));
+      var t = (Kit.$('.k-stepper__title, h4, h3, b', s) || {}).textContent || ('Step ' + (j + 1));
       var d = Kit.h('button', { class: 'k-stepper__dot', type: 'button', 'aria-label': 'Step ' + (j + 1) + ': ' + t, title: t });
       d.addEventListener('click', function () { go(j); });
       dots.appendChild(d);

@@ -31,7 +31,8 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
   `data/` của page đó: `<page>/data/<tên>.json`; page một file: `pages/data/<tên>.json`. Định dạng: `common/ui/CONTENT-SCHEMA.md`.
 - HTML chỉ là khung: `<head>` (title, description), thanh trên, mount `data-k-content="…json"`, mục lục, pager, chân trang, `<script>`.
   Không viết chữ nội dung trong HTML.
-- JS chỉ là hành vi: vẽ hình, tính số, nhãn của nút / thanh trượt / readout (dựng bằng `Kit.viz.ui`). Lời giải thích không nằm trong JS.
+- JS chỉ là hành vi: vẽ hình, tính số, nhãn của nút / thanh trượt / readout (dựng bằng `Kit.viz.ui`). Lời giải thích không nằm trong JS;
+  lời đổi theo trạng thái của hình đặt ở trường `texts` của khối `viz`, JS lấy bằng `Kit.viz.ui.text(fig, key)`.
 - Sửa chữ: chỉ mở file JSON. Sửa giao diện, hành vi: chỉ mở HTML / CSS / JS, không cần đọc JSON.
 - Kit dựng nội dung (`common/ui/js/components/content.js`) trước mọi component khác; viz JS chạy trong `KIT_READY` nên luôn thấy chỗ gắn hình.
 - Trang nội dung cần HTTP (`python3 -m http.server` hoặc GitHub Pages); `file://` không tải được JSON.
@@ -76,7 +77,8 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 ## Giao diện
 
 - Chỉ dùng component của `common/ui/`. Thiếu component thì thêm vào kit (CSS + JS cùng tên, một dòng ở `kit.css` và `MANIFEST`,
-  một mục ở `kit.html`), đừng viết riêng trong một page. `<style>` riêng của page chỉ cho bố cục đặc thù và chỉ dùng token.
+  một mục ở `kit.html`), đừng viết riêng trong một page. Khung HTML không có `<style>`; CSS riêng (hiếm) ở file `css/` của page, chỉ dùng token.
+  Giữ chỗ chống nhảy trang (CLS) cho phần JS dựng muộn: `common/ui/css/utilities/reserve.css`.
 - Mọi page gắn đúng hai file kit bằng đường dẫn tương đối, `kit.js` trong `<head>`, không `defer`. Không đường dẫn tuyệt đối `/…`.
 - Màu, cỡ, bo góc, khoảng cách: chỉ dùng token (`common/ui/css/tokens/`). Không mã màu thô trong component hay page.
 - Theme lần đầu theo hệ điều hành; nút theme lưu lựa chọn ở `localStorage['hub-theme']` và lựa chọn ấy thắng.
@@ -98,7 +100,8 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 ## Kiểm trước khi commit
 
-- `python3 -m http.server 8000` rồi `node tools/smoke.cjs`: không lỗi console, không request ra ngoài, không tràn ngang.
+- `python3 -m http.server 8000` rồi `node tools/smoke.cjs`: không lỗi console, không request ra ngoài, không tràn ngang
+  (cả repo mất vài phút; `--timeout`, `BASE`: `README.md`, mục Chạy ở máy).
 - Sửa kit thì mở `kit.html` và vài trang đại diện, sáng và tối, máy tính và điện thoại.
 - Trang có hình tương tác: bấm thử mọi nút, kéo mọi thanh trượt, so số hiện ra với số tính tay.
 

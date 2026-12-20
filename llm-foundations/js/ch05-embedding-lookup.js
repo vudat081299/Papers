@@ -1,7 +1,7 @@
 /* ch05-embedding-lookup.js — "Embedding = tra một hàng của E" (chương 05, mục #mechanism).
    Từ điển đồ chơi 5 token (ID 0–4), E là 5 × 2 lấy đúng các vector đặt tay của mục #embedding.
    Chọn một ID → vector one-hot o (1 × 5) · E (5 × 2) = đúng hàng ID của E. Thêm máy tính số parameter V × d_model.
-   Kiểm: 50.000 × 768 = 38.400.000 (Tự kiểm tra, câu 2); 50.257 × 12.288 = 617.558.016 ≈ 617,6 triệu (Deep dive, GPT-3). */
+   Kiểm: 50,000 × 768 = 38,400,000 (Tự kiểm tra, câu 2); 50,257 × 12,288 = 617,558,016 ≈ 617.6 triệu (Deep dive, GPT-3). */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-embedding-lookup');
