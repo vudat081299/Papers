@@ -1,0 +1,184 @@
+/* TOKEN: màu, chữ, khoảng cách, bo góc, chiều cao, chuyển động; theme sáng ở :root, tối ở html.dark.
+   Mã màu, cỡ chữ và bán kính chỉ khai ở file này (tools/lint.py kiểm). Nền, mực, font chép từ trang chủ.
+   Một màu xanh: --accent, sáng. Mọi sắc xanh khác pha từ nó; chữ không bao giờ màu xanh trên nền sáng. */
+:root {
+  --bg:        #f5f6f3;
+  --surface:   #ffffff;
+  --surface-2: #eceee9;
+  --ink:       #0b0f0c;
+  --ink-2:     #464e48;
+  --ink-3:     #5b645e;              /* chữ phụ: ≥ 5:1 trên mọi nền */
+  --ink-4:     #7a837d;              /* chỉ cho vạch, viền trạng thái, biểu tượng mờ: ≥ 3:1, không cho chữ */
+  --line:      #d6dad4;
+  --line-2:    #e6e9e4;
+  --danger:    #b42318;
+
+  /* Xanh duy nhất. Chữ trên nó: --on-accent (6,5:1). Trên nền sáng nó chỉ ~2,3:1, nên không làm chữ. */
+  --accent:      #22c55e;
+  --on-accent:   #052e16;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);   /* nền nhạt: thẻ chọn, rê chip */
+  --accent-line: color-mix(in srgb, var(--accent) 55%, transparent);   /* gạch chân highlight, vạch trang trí */
+  --hl:          color-mix(in srgb, var(--accent) 16%, transparent);
+  --hl-2:        color-mix(in srgb, var(--accent) 28%, transparent);
+  --hl-pend:     color-mix(in srgb, var(--accent) 36%, transparent);
+  --hl-mirror:   color-mix(in srgb, var(--accent) 38%, transparent);
+  /* Chỉ báo trạng thái không phải chữ cần ≥ 3:1: nền sáng dùng mực, nền tối dùng --accent. */
+  --ring:      var(--ink);           /* vòng focus, viền ô nhập đang gõ */
+  --edge-on:   var(--ink-4);         /* viền của thẻ / hàng đang chọn */
+  --done-edge: #15803d;              /* viền dấu ✓ đã đọc, ô đánh dấu đã chọn: --accent trên nền sáng chỉ ~2,3:1 */
+
+  --sb-thumb:    color-mix(in srgb, var(--ink) 26%, transparent);   /* con trượt thanh cuộn, cả thanh tự vẽ */
+  --sb-thumb-on: color-mix(in srgb, var(--ink) 45%, transparent);
+  --scrim:     rgba(11, 15, 12, .38);
+  --scrim-live: rgba(11, 15, 12, .2);   /* hộp Settings: mờ nhẹ, vẫn đọc được thay đổi phía sau */
+  --chip:      rgba(11, 15, 12, .05);
+  --kbd-on-accent: color-mix(in srgb, var(--on-accent) 8%, transparent);   /* chữ --on-accent trên nó ≥ 4,5:1 */
+  --lift:      0 1px 3px rgba(11, 15, 12, .12);
+  --shadow:    0 24px 60px -18px rgba(11, 15, 12, .35), 0 2px 6px rgba(11, 15, 12, .06);
+  --shadow-1:  0 1px 2px rgba(11, 15, 12, .05), 0 1px 1px rgba(11, 15, 12, .03);
+  --shadow-pop: 0 20px 48px -16px rgba(11, 15, 12, .30), 0 6px 14px -6px rgba(11, 15, 12, .12);
+  --tab-on:    var(--surface);       /* nền mục đang chọn của nhóm tab */
+  --tab-ring:  var(--lift);
+
+  /* Tô màu tab Source, theo tinh thần VS Code Light+; ≥ 4,5:1 trên nền và trên highlight. */
+  --sx-head:   #800000;
+  --sx-punct:  #9000c0;
+  --sx-link:   #0451a5;
+  --sx-url:    #005a9e;
+  --sx-code:   #6f5520;
+  --sx-tag:    #1b6b82;
+  --sx-string: #a31515;
+  /* Preview kiểu GitHub (màu Primer, sáng; MDAN-006) */
+  --gh-fg: #1f2328; --gh-muted: #59636e; --gh-border: #d1d9e0; --gh-border-muted: #d1d9e0b3; --gh-subtle: #f6f8fa;
+  --gh-link: #0969da; --gh-code-bg: #818b981f; --gh-row: #f6f8fa;
+  --gh-note: #0969da; --gh-tip: #1a7f37; --gh-important: #8250df; --gh-warning: #9a6700; --gh-caution: #d1242f;
+  --hl-keyword: #cf222e; --hl-title: #8250df; --hl-string: #0a3069; --hl-number: #0550ae; --hl-comment: #59636e;
+  --hl-builtin: #953800; --hl-name: #116329; --hl-add-bg: #dafbe1; --hl-add: #116329; --hl-del-bg: #ffebe9; --hl-del: #82071e;
+  --gh-r: 6px;                         /* bo góc khối code của GitHub */
+
+  /* Chữ: năm cỡ, ba độ cao dòng, ba độ đậm (400, 500 mono, 600). */
+  --fs-xs: 12px;                       /* mono: nhãn, số đếm, huy hiệu, phím, số dòng */
+  --fs-sm: 13px;                       /* chữ phụ, trích dẫn, chip, mã */
+  --fs-md: 14px;                       /* thân giao diện, nút, tab, ô nhập */
+  --fs-lg: 16px;                       /* tiêu đề hộp thoại; Preview mặc định */
+  --fs-xl: 20px;                       /* tiêu đề trang, thẻ bắt đầu */
+  --lh-tight: 1.25;
+  --lh:       1.5;
+  --lh-code:  1.7;
+  --md-fs: var(--fs-lg);               /* cỡ chữ Preview; hộp Layout đặt lại trên <html> */
+
+  /* Khoảng cách, bo góc (vật lồng trong bo nhỏ hơn vật chứa), chiều cao điều khiển, chuyển động */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r-xs: 4px;                         /* mục trong nhóm tab, huy hiệu, phím */
+  --r-sm: 8px;                         /* nút, ô nhập, nhóm tab, hàng */
+  --r:    12px;                        /* thẻ, khối trong panel, toast */
+  --r-lg: 16px;                        /* bề mặt: văn bản, panel, hộp thoại, hộp nhận xét, tấm trượt */
+  --r-pill: 999px;                     /* viên thuốc; nút vuông thì tròn */
+  --h-xs: 20px;                        /* huy hiệu, số thứ tự nhận xét */
+  --h-sm: 32px;                        /* nhỏ: mục trong nhóm tab, chip, nút trong thẻ */
+  --h-md: 36px;                        /* vừa: hàng cây file, nút đầu cây */
+  --h:    40px;                        /* mặc định: nút, ô nhập, nhóm tab */
+  --h-touch: 44px;                     /* màn cảm ứng, điện thoại */
+  --dur: .16s; --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease-io: cubic-bezier(.4, 0, .2, 1);   /* vào ra êm: hiện / ẩn tại chỗ, cao đổi theo nội dung */
+  --dur-sheet: .22s;                   /* tấm trượt mở ra (đáy, trái) */
+  --icon: 16px; --icon-lg: 18px;       /* biểu tượng svg; trong nút biểu tượng cỡ thường */
+  --ring-w: 2px;                       /* vòng focus bàn phím */
+  /* Chữ gợi ý bị cắt (chip, hàng Hints; MDAN-087): đuôi mờ dần thay cho "…". Mặt nạ chỉ dùng độ đục, nên hợp cả hai theme. */
+  --fade-w: 40px;
+  --fade-r: linear-gradient(to right, #000 calc(100% - var(--fade-w)), transparent);
+
+  --pad: 24px;                         /* lề trang trong vùng làm việc */
+  --wrap-f: .7; --wrap-min: 1280px;    /* vùng làm việc: phần khung nhìn còn lại, sàn (MDAN-005; ui/layout.js đổi, ui/tree.js đọc) */
+  --bar-h: 60px;
+  --side: 360px;                       /* bề rộng panel; người dùng kéo được 320–560, lưu ở prefs.side */
+  --rail: 56px;                        /* panel thu gọn thành thanh dọc */
+  --drag-w: 8px; --drag-bar: 3px;      /* mép kéo (panel, cây, vách Split): vùng bấm, vạch khi rê / kéo */
+  --dock-gap: 10px;                    /* nút nổi, viên thuốc, toast nằm trên thanh đáy cách chừng này */
+  --tree: 248px;                       /* bề rộng cây file (css/tree.css); kéo được 180–420, lưu ở prefs.treeW */
+  --tree-step: 12px;                   /* thụt mỗi cấp của cây file, đều mọi độ sâu; cảm ứng 14px (css/tree.css) */
+  /* Vùng an toàn (tai thỏ, thanh home; viewport-fit=cover) và bàn phím ảo che đáy khung nhìn (--kb, ui/dom.js đặt). */
+  --sa-t: env(safe-area-inset-top, 0px); --sa-r: env(safe-area-inset-right, 0px);
+  --sa-b: env(safe-area-inset-bottom, 0px); --sa-l: env(safe-area-inset-left, 0px);
+  --kb: 0px;
+  /* Tay nắm của mọi tấm đáy: ba lớp nền (hai đầu tròn, thân), vẽ trên border-box nên không bị overflow cắt. */
+  --grip: radial-gradient(circle closest-side, var(--ink-4) 92%, transparent) calc(50% - 16px) var(--s2) / 4px 4px no-repeat border-box,
+          radial-gradient(circle closest-side, var(--ink-4) 92%, transparent) calc(50% + 16px) var(--s2) / 4px 4px no-repeat border-box,
+          linear-gradient(var(--ink-4), var(--ink-4)) center var(--s2) / 32px 4px no-repeat border-box;
+  --lane-w: 16px;                      /* làn dấu đã đọc cạnh khối (css/review.css, MDAN-013) */
+  --ic-box: 14px;                      /* mọi ô đánh dấu: dấu đã đọc (bộ dấu ở đầu css/review.css), ô đánh dấu của form */
+  --ic-edge: 1.5px;                    /* viền ô đánh dấu */
+  /* Dấu ✓ là ảnh, không phải ký tự (ký tự lệch theo font): một chỗ khai báo, mọi ô đánh dấu dùng lại. Màu nằm trong ảnh:
+     --ic-check là --on-accent (trên --accent), --ic-check-hint là --ink-3 (✓ mờ, gợi ý); đổi token màu thì đổi cả đây. */
+  --ic-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.4 2.4 4.6-5' fill='none' stroke='%23052e16' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --ic-check-hint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.4 2.4 4.6-5' fill='none' stroke='%235b645e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* × của ô tìm: chỉ là hình (mask), màu do nơi dùng tô. */
+  --ic-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4l8 8M12 4l-8 8' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  --mm-w: 6px;                         /* thanh cuộn tự vẽ và dải tiến độ cạnh phải khung, bằng con trượt của thanh cuộn
+                                          mảnh (scrollbar-width: thin: con trượt 6px trong rãnh 10px; css/reading.css) */
+  --mm-p: 1px;                         /* lề ngoài hai cột */
+  --mm-gap: 4px;                       /* khe giữa thanh cuộn tự vẽ và dải; ui/minimap.js làm tròn ba số theo điểm ảnh thật */
+
+  --display: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans:    'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono:    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+html.dark {
+  --ic-check-hint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.3l2.4 2.4 4.6-5' fill='none' stroke='%238d9891' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --bg:        #090b0a;
+  --surface:   #101412;
+  --surface-2: #171c19;
+  --ink:       #eef2ed;
+  --ink-2:     #a9b3ac;
+  --ink-3:     #8d9891;
+  --ink-4:     #5f6a63;
+  --line:      #262d29;
+  --line-2:    #1a201c;
+  --danger:    #ff8a7a;
+
+  --accent:      #4ade80;
+  --on-accent:   #052e16;            /* 8,5:1 */
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 38%, transparent);
+  /* Nền tối: phủ mỏng, để chữ màu (--sx-*) vẫn ≥ 4,5:1 trên highlight. */
+  --hl:          color-mix(in srgb, var(--accent) 9%, transparent);
+  --hl-2:        color-mix(in srgb, var(--accent) 15%, transparent);
+  --hl-pend:     color-mix(in srgb, var(--accent) 22%, transparent);
+  --hl-mirror:   color-mix(in srgb, var(--accent) 38%, transparent);
+  --ring:      var(--accent);
+  --edge-on:   var(--accent);
+  --done-edge: var(--accent);
+
+  --scrim:     rgba(0, 0, 0, .62);
+  --scrim-live: rgba(0, 0, 0, .42);
+  --chip:      rgba(255, 255, 255, .06);
+  --kbd-on-accent: color-mix(in srgb, var(--on-accent) 8%, transparent);
+  --lift:      0 1px 3px rgba(0, 0, 0, .5);
+  --shadow:    0 30px 80px -20px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .02);
+  --shadow-1:  0 0 0 1px rgba(255, 255, 255, .01);
+  --shadow-pop: 0 24px 60px -16px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .05);
+  --tab-on:    var(--line);
+  --tab-ring:  inset 0 0 0 1px var(--accent-line);
+
+  /* Dark+ */
+  --sx-head:   #6cb0ef;
+  --sx-punct:  #d49bd0;
+  --sx-link:   #4fc1ff;
+  --sx-url:    #5aa9ff;
+  --sx-code:   #dba088;
+  --sx-tag:    #4ec9b0;
+  --sx-string: #d7ba7d;
+  /* Preview kiểu GitHub (màu Primer, tối) */
+  --gh-fg: #f0f6fc; --gh-muted: #9198a1; --gh-border: #3d444d; --gh-border-muted: #3d444db3; --gh-subtle: #151b23;
+  --gh-link: #4493f8; --gh-code-bg: #656c7633; --gh-row: #151b23;
+  --gh-note: #4493f8; --gh-tip: #3fb950; --gh-important: #ab7df8; --gh-warning: #d29922; --gh-caution: #f85149;
+  --hl-keyword: #ff7b72; --hl-title: #d2a8ff; --hl-string: #a5d6ff; --hl-number: #79c0ff; --hl-comment: #9198a1;
+  --hl-builtin: #ffa657; --hl-name: #7ee787; --hl-add-bg: #033a16; --hl-add: #aff5b4; --hl-del-bg: #67060c; --hl-del: #ffdcd7;
+}
+
+/* Theo khổ màn: thanh đáy (≤ 1080px; nằm ngang thấp thì gọn), lề trang và thanh trên của điện thoại (≤ 720px).
+   --dock-h: cao thanh đáy kể cả viền trên, chưa kể vùng an toàn; đệm đáy trang, đáy cột cây, chỗ của nút nổi / viên thuốc /
+   toast đều đo từ nó. */
+@media (max-width: 1080px) { :root { --dock-h: calc(var(--h) + 2 * var(--s3) + 1px); } }
+@media (max-width: 1080px) and (max-height: 500px) { :root { --dock-h: calc(var(--h-touch) + 2 * var(--s1)); } }
+@media (max-width: 720px) { :root { --pad: var(--s4); --bar-h: 56px; } }

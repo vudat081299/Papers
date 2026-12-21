@@ -1,0 +1,33 @@
+/* Dải tiến độ (MDAN-016; ui/minimap.js). Dấu gợi ý trên làn và hàng gợi ý của tab Review: review.css. Nạp sau review.css.
+   Đã đọc là --accent đặc; đã đổi chữ rỗng viền --ink-3 (≥ 3:1); chưa đọc nhạt --line; gợi ý nền --hl-2 viền đứt. */
+
+/* DẢI TIẾN ĐỘ: fixed, JS đặt left / top / height sát mép phải khung. Hai cột: thanh cuộn tự vẽ (.ma-mm__col: con trượt
+   xám, chấm nhận xét) rồi dải đơn vị (.ma-mm__in). Ở Split thanh tự vẽ thay thanh cuộn hệ thống của khung (ẩn ở views.css).
+   Vùng bấm chỉ rộng bằng hai cột: phần lề phải còn lại vẫn là nền để kéo bôi đen (MDAN-016). */
+.ma-mm {
+  position: fixed; z-index: 20; width: calc(var(--mm-p) * 2 + var(--mm-w) * 2 + var(--mm-gap)); cursor: pointer; touch-action: none;
+  -webkit-user-select: none; user-select: none;
+}
+.ma-mm > * { pointer-events: none; }
+/* Dải đơn vị, hai đầu bo tròn; cột khung nhìn (.ma-mm__view) riêng bên trái, cách --mm-gap. Rãnh nhạt cao hết dải: đơn vị
+   đầu / cuối cách mép khung một khoảng đệm, không có rãnh thì dải trông ngắn hơn đường đi của con trượt. */
+.ma-mm__in {
+  position: absolute; top: 0; bottom: 0; right: var(--mm-p); width: var(--mm-w); border-radius: var(--r-pill); overflow: hidden;
+  background: var(--line-2);
+}
+.ma-mm__col { position: absolute; top: 0; bottom: 0; left: var(--mm-p); width: var(--mm-w); }
+.ma-mm__s { position: absolute; left: 0; right: 0; border-radius: 1px; background: var(--line); }
+.ma-mm__s:first-child { border-top-left-radius: var(--r-pill); border-top-right-radius: var(--r-pill); }
+.ma-mm__s:last-of-type { border-bottom-left-radius: var(--r-pill); border-bottom-right-radius: var(--r-pill); }
+.ma-mm__s.is-done { background: var(--accent); }
+.ma-mm__s.is-changed { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ink-3); }
+.ma-mm__s.is-sug { background: var(--hl-2); outline: 1px dashed var(--ink-4); outline-offset: -1px; }
+/* Con trượt: xám như thanh cuộn hệ thống, đậm hơn khi rê / kéo. Chấm nhận xét nằm trên nó: tròn mực, viền nền để nổi. */
+.ma-mm__view { position: absolute; left: 0; right: 0; border-radius: var(--r-pill); background: var(--sb-thumb); }
+@media (hover: hover) { .ma-mm:hover .ma-mm__view, .ma-mm.is-drag .ma-mm__view { background: var(--sb-thumb-on); } }
+.ma-mm__dot {
+  position: absolute; left: 0; width: var(--mm-w); height: var(--mm-w); margin-top: calc(var(--mm-w) / -2);
+  border-radius: var(--r-pill); background: var(--ink); box-shadow: 0 0 0 1px var(--surface);
+}
+/* Màn cảm ứng: chỉ để xem (vạch mảnh không đạt --h-touch, lại nằm chỗ ngón tay vuốt). Điện thoại: ui/minimap.js ẩn. */
+@media (pointer: coarse) { .ma-mm { pointer-events: none; } }

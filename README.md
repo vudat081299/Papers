@@ -12,6 +12,8 @@ Live: <https://vudat081299.github.io/Papers/>
 | `index.html` | trang chủ: thẻ các page, dựng từ `data/collection.js` |
 | `data/collection.js` | danh mục page (`window.HUB`) |
 | `llm-foundations/` | khoá *LLM Foundations*: hiểu LLM từ một nơ-ron tới RLHF (page nhiều file, có bộ tài liệu riêng) |
+| `step-planner/` | app chép nguyên từ `vudat081299.github.io`: lập kế hoạch dự án theo bước (có bộ tài liệu riêng) |
+| `md-annotate/` | app chép nguyên: nhận xét lên văn bản markdown, gom thành prompt (có bộ tài liệu riêng) |
 | `pages/` | chỗ cho page một file HTML (chưa có); chữ ở `pages/data/<tên>.json` |
 | `common/ui/` | UI kit dùng chung: CSS, JS, glossary, helper vẽ hình — tài liệu: [`common/ui/README.md`](common/ui/README.md) |
 | `common/vendor/` | thư viện ngoài chép vào repo (KaTeX) |

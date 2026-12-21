@@ -1,0 +1,575 @@
+<!doctype html>
+<!--
+  Markdown Annotate — bôi đen đoạn văn markdown, ghi nhận xét, gom thành một prompt.
+  Luật và bản đồ code: md-annotate/CLAUDE.md. File này chỉ có markup; CSS ở css/, JS ở js/ (vào: js/main.js).
+  Chữ lặp ở data/ (REPO-001): gợi ý mặc định hints.json, bảng phím tắt shortcuts.json.
+  Nền, mực, font theo trang chủ; một màu xanh sáng riêng, token ở css/tokens.css (REPO-028); theme dùng khoá chung 'hub-theme' (REPO-024).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" id="theme-color" content="#f5f6f3" />
+    <title>Markdown Annotate</title>
+    <meta name="description" content="Select passages of a markdown text, comment on them, and gather the comments into one prompt for an AI." />
+
+    <script>
+      /* Theme trước lần vẽ đầu. Khoá 'hub-theme' dùng chung cả site; chưa chọn thì theo hệ điều hành. */
+      (function () {
+        var v;
+        try { v = localStorage.getItem('hub-theme'); } catch (e) {}
+        var dark = v ? v === 'dark'
+                     : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.classList.add('dark');
+        var m = document.getElementById('theme-color');
+        if (m) m.setAttribute('content', dark ? '#090b0a' : '#f5f6f3');
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+
+    <!-- Thứ tự nạp là thứ tự cascade: đừng đổi. -->
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/views.css" />
+    <link rel="stylesheet" href="css/panel.css" />
+    <link rel="stylesheet" href="css/tree.css" />
+    <link rel="stylesheet" href="css/popup.css" />
+    <link rel="stylesheet" href="css/dialogs.css" />
+    <link rel="stylesheet" href="css/focus.css" />
+    <link rel="stylesheet" href="css/review.css" />
+    <link rel="stylesheet" href="css/reading.css" />
+  </head>
+
+  <body>
+    <header class="ma-bar">
+      <div class="ma-wrap ma-bar__in">
+        <!-- Ẩn / hiện cây file (ui/tree.js), mọi phiên. hidden chỉ tới lần vẽ cây đầu lúc khởi động (renderTree). -->
+        <button class="ma-icbtn" id="btn-tree" type="button" aria-controls="tree" aria-expanded="false" aria-keyshortcuts="Control+B Meta+B"
+                aria-label="Show files" title="Show files" hidden>
+          <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M9.5 4.5v15M6 8.5h1.5M6 11.5h1.5" /></svg>
+        </button>
+        <a class="ma-brand" href="../" aria-label="Back to home">
+          <span class="ma-brand__mark" aria-hidden="true"></span>
+          <span class="ma-brand__txt"><span class="ma-brand__own">vudat081299 / </span><b>md-annotate</b></span>
+        </a>
+        <span class="ma-bar__sp"></span>
+        <!-- .ma-bar__opt: điện thoại (≤ 720px) ẩn, có ở menu More (#btn-more, ui/bar.js). -->
+        <button class="ma-btn ma-bar__opt" id="btn-new" type="button" title="New session">
+          <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <span class="ma-btn__lbl">New session</span>
+        </button>
+        <button class="ma-btn" id="btn-hist" type="button" title="Session history">
+          <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></svg>
+          <span class="ma-btn__lbl">History</span>
+          <span class="ma-badge ma-btn__lbl" id="hist-n"></span>
+        </button>
+        <button class="ma-icbtn" id="btn-layout" type="button" aria-label="Settings" title="Settings: layout, focus mode, shortcuts">
+          <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+        </button>
+        <button class="ma-icbtn ma-bar__opt" id="theme" type="button" aria-label="Toggle light / dark" title="Light / dark">
+          <svg class="ma-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z" />
+          </svg>
+          <svg class="ma-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2" />
+            <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" />
+          </svg>
+        </button>
+        <button class="ma-icbtn ma-bar__more" id="btn-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="bar-menu"
+                aria-label="More" title="More">
+          <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2zM12 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2zM19 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2z" /></svg>
+        </button>
+      </div>
+    </header>
+    <!-- Menu More của thanh trên ở điện thoại: mỗi mục bấm nút thật của nó (data-for). Kiểu .ma-menu (css/tree.css). -->
+    <div class="ma-menu" id="bar-menu" role="menu" aria-label="More" tabindex="-1">
+      <button class="ma-menu__i" type="button" role="menuitem" tabindex="-1" data-for="btn-new">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+        <span>New session</span>
+      </button>
+      <button class="ma-menu__i" type="button" role="menuitem" tabindex="-1" data-for="theme">
+        <svg class="ma-to-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z" /></svg>
+        <svg class="ma-to-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6" /></svg>
+        <span id="bar-theme">Dark theme</span>
+      </button>
+      <button class="ma-menu__i" type="button" role="menuitem" tabindex="-1" data-for="btn-keys">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8" /></svg>
+        <span>Help</span>
+      </button>
+    </div>
+
+    <!-- Cây folder + file của phiên (ui/tree.js): cột fixed sát mép trái màn hình (html.ma-tree-on), điện thoại thì
+         nằm trong tấm trượt trái #dlg-tree, mở bằng #btn-tree. Thân là chỗ cuộn. -->
+    <nav class="ma-tree" id="tree" aria-label="Files">
+      <div class="ma-tree__grip" id="tree-grip" role="separator" aria-orientation="vertical" tabindex="0"
+           aria-label="Resize file list" title="Drag to resize"></div>
+      <!-- Đầu cây một hàng: nhãn Files nhỏ trên tên phiên, New file, New folder, ⋯ (#tree-head-menu), Close (chỉ tấm trượt). -->
+      <div class="ma-tree__head">
+        <span class="ma-tree__t"><span class="ma-tree__k">Files</span><span class="ma-tree__n" id="tree-title"></span></span>
+        <button class="ma-icbtn ma-icbtn--bare ma-icbtn--sm" type="button" id="tree-new-file" aria-label="New file" title="New file"></button>
+        <button class="ma-icbtn ma-icbtn--bare ma-icbtn--sm" type="button" id="tree-new-dir" aria-label="New folder" title="New folder"></button>
+        <button class="ma-icbtn ma-icbtn--bare ma-icbtn--sm" type="button" id="tree-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tree-head-menu"
+                aria-label="More file actions" title="Import, download, collapse"></button>
+        <button class="ma-icbtn ma-icbtn--bare ma-icbtn--sm ma-tree__close" type="button" data-close aria-label="Close files" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+        <input type="file" id="tree-dir-in" webkitdirectory multiple hidden />
+      </div>
+      <!-- Lọc file theo mẫu (ui/tree.js, MDAN-068): RegExp trên tên file; ẩn khi phiên ≤ 1 file. -->
+      <div class="ma-tree__find" id="tree-find" hidden>
+        <input class="ma-input ma-tree__q" id="tree-q" type="search" spellcheck="false" autocomplete="off" enterkeyhint="search"
+               placeholder="Filter files (regex)" aria-label="Filter files by name" aria-controls="tree-list"
+               aria-describedby="tree-q-note"
+               title="Matches file names, any case. Plain text finds names containing it; a regular expression works too, e.g. ^a.b.*\.text$ finds axb-notes.text. Esc clears. More in Help (?)." />
+        <p class="ma-tree__find-n" id="tree-q-note">Not a regex: matching plain text</p>
+      </div>
+      <!-- Menu ⋯ của đầu cây (kiểu .ma-menu, popover); nằm trong #tree để theo cây vào tấm trượt. Biểu tượng: ui/tree.js. -->
+      <div class="ma-menu" id="tree-head-menu" role="menu" aria-label="File list actions">
+        <button class="ma-menu__i" type="button" role="menuitem" tabindex="-1" id="tree-import" title="Import a folder from disk (a copy)"><span>Import folder…</span></button>
+        <button class="ma-menu__i" type="button" role="menuitem" tabindex="-1" id="tree-zip" title="Download all files as .zip"><span>Download .zip</span></button>
+        <div class="ma-menu__sep" role="separator"></div>
+        <button class="ma-menu__i" type="button" role="menuitem" tabindex="-1" id="tree-collapse" title="Collapse all folders"><span>Collapse all</span></button>
+      </div>
+      <div class="ma-tree__body" id="tree-body">
+        <!-- Khối hàng: vạch thụt (#tree-guides, ui/tree.js vẽ) dưới danh sách; rộng hơn thân khi cây sâu (thân cuộn ngang). -->
+        <div class="ma-tree__rows" id="tree-rows">
+          <div class="ma-tree__guides" id="tree-guides" aria-hidden="true"></div>
+          <ul class="ma-tree__list" id="tree-list" role="tree" aria-label="Files"></ul>
+        </div>
+        <p class="ma-tree__none" id="tree-none">No file names match</p>
+        <!-- Phiên ≤ 1 mục (ui/tree.js .is-sparse): gợi ý thả file / nạp folder. -->
+        <div class="ma-tree__hint" id="tree-hint">
+          <p class="ma-tree__hint-t"><span class="ma-tree__hint-p">Drop files or a folder here</span><span class="ma-tree__hint-c">Add files from your device</span></p>
+          <button class="ma-btn ma-btn--quiet ma-tree__hint-b" type="button" id="tree-hint-import">Import folder…</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="ma-wrap ma-grid">
+      <div class="ma-left">
+      <div class="ma-head">
+        <h1>Markdown Annotate</h1>
+      </div>
+
+      <p class="ma-notice" id="file-notice" hidden>
+        This page is open via <code>file://</code>, so it can't run. Run <code>python3 -m http.server</code>
+        in the repo root and open <code>http://localhost:8000/md-annotate/</code>.
+      </p>
+
+        <section class="ma-doc" id="doc" aria-label="Document">
+          <div class="ma-doc__bar">
+            <input class="ma-docname" id="s-name" type="text" autocomplete="off" spellcheck="false"
+                   aria-label="Session name" title="Session name: click to rename" placeholder="Session name" />
+            <div class="ma-tabs ma-tabs--line" role="tablist" aria-label="View mode">
+              <button class="ma-tab" role="tab" type="button" data-view="edit" id="tab-edit">Edit</button>
+              <button class="ma-tab" role="tab" type="button" data-view="src">Source</button>
+              <button class="ma-tab" role="tab" type="button" data-view="view" id="tab-view">Preview</button>
+              <button class="ma-tab" role="tab" type="button" data-view="split" id="tab-split">Split</button>
+            </div>
+            <span class="ma-doc__meta" id="doc-meta"></span>
+          </div>
+
+          <div class="ma-edit" id="pane-edit">
+            <input type="file" id="file-in" class="ma-sr" tabindex="-1" aria-hidden="true" accept=".md,.markdown,.txt,text/markdown,text/plain" />
+            <div class="ma-start" id="start">
+              <div>
+                <span class="ma-start__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7l-4-4z" /><path d="M14 3v4h4M9 13h6M9 17h4" /></svg>
+                </span>
+                <h2>Start with a markdown text</h2>
+                <p>Paste it, drop a <code>.md</code> file anywhere on this card, or try the sample.</p>
+              </div>
+              <div class="ma-start__acts">
+                <button class="ma-btn ma-btn--go" type="button" id="btn-paste">Paste from clipboard</button>
+                <button class="ma-btn js-open" type="button">Open .md file</button>
+                <button class="ma-btn" type="button" id="btn-sample">Sample text</button>
+              </div>
+              <ol class="ma-steps" aria-label="How it works">
+                <li><span class="ma-steps__n">1</span><span><b>Paste</b> your markdown</span></li>
+                <li><span class="ma-steps__n">2</span><span><b>Select</b> a passage and add a comment</span></li>
+                <li><span class="ma-steps__n">3</span><span><b>Copy prompt</b> and paste it into your AI</span></li>
+              </ol>
+            </div>
+            <textarea class="ma-ta" id="src-input" spellcheck="false" aria-label="Markdown text"
+                      placeholder="…or type or paste markdown here (Ctrl/⌘ + V)"></textarea>
+            <!-- Lề số dòng của ô chữ (ui/edit-lines.js): lớp chồng lên, không nhận chuột. -->
+            <div class="ma-edln" id="ed-ln" aria-hidden="true"><div class="ma-edln__in" id="ed-lines"></div></div>
+            <div class="ma-edit__tools" id="edit-tools">
+              <button class="ma-btn js-open" type="button">
+                <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7l-4-4z" /><path d="M14 3v4h4M12 11v6M9 14l3-3 3 3" /></svg>
+                Open .md file
+              </button>
+              <button class="ma-btn" type="button" id="btn-sample-2">Sample text</button>
+              <button class="ma-btn ma-btn--quiet ma-btn--danger" type="button" id="btn-clear">Clear text</button>
+              <span class="ma-hint">or drop a file on this card</span>
+            </div>
+            <p class="ma-edit__note" id="edit-note" hidden></p>
+          </div>
+
+          <div class="ma-views" id="views" data-mode="view">
+            <div class="ma-view" id="wrap-src">
+              <div class="ma-view__head">
+                <span class="ma-view__lbl ma-label">Source</span>
+                <label class="ma-syn" title="Color the syntax in the Source view"><input type="checkbox" id="syn" /> Syntax colors</label>
+              </div>
+              <pre class="ma-src" id="v-src"></pre>
+            </div>
+            <div class="ma-divider" id="divider" role="separator" aria-orientation="vertical" tabindex="0"
+                 aria-label="Resize panes" title="Drag to resize" hidden></div>
+            <div class="ma-view" id="wrap-md">
+              <div class="ma-view__lbl ma-label">Preview</div>
+              <article class="ma-md" id="v-md"></article>
+            </div>
+          </div>
+
+          <div class="ma-empty" id="empty" hidden>
+            <p>No text yet. Paste one in the Edit tab.</p>
+            <button class="ma-btn ma-btn--go" type="button" id="btn-goedit">Go to Edit</button>
+          </div>
+        </section>
+      </div>
+
+        <!-- Cột phải: một panel. Thân là chỗ cuộn duy nhất; thanh đáy (nút chép) luôn thấy, dù bao nhiêu nhận xét.
+             Máy ≤ 1080px: panel nằm trong tấm trượt đáy #dlg-panel, mở từ thanh đáy. -->
+        <aside class="ma-panel" id="panel" aria-label="Comments, prompt and review">
+          <div class="ma-panel__grip" id="panel-grip" role="separator" aria-orientation="vertical" tabindex="0"
+               aria-label="Resize panel" title="Drag to resize"></div>
+          <div class="ma-rail">
+            <button class="ma-icbtn ma-icbtn--bare" type="button" id="btn-unrail" aria-label="Expand panel" title="Expand panel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+            </button>
+            <button class="ma-rail__n" type="button" id="rail-n" title="Comments" aria-label="Show comments"></button>
+            <button class="ma-rail__n" type="button" id="rail-rv" title="Review progress" hidden></button>
+            <span class="ma-rail__sp"></span>
+            <button class="ma-icbtn ma-icbtn--bare" type="button" id="rail-export" aria-label="Download .md" title="Download .md">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14" /></svg>
+            </button>
+            <button class="ma-btn ma-btn--go ma-copy ma-rail__copy" type="button" id="rail-copy" title="Copy prompt">
+              <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h9" /></svg>
+              <span class="ma-copy__lbl ma-sr">Copy prompt</span>
+            </button>
+          </div>
+          <div class="ma-panel__head">
+            <div class="ma-seg" role="tablist" aria-label="Panel content">
+              <button class="ma-ptab" role="tab" type="button" id="ptab-list" data-pane="list" aria-controls="pane-list">
+                Comments <span class="ma-ptab__n" id="n-comments"></span>
+              </button>
+              <button class="ma-ptab" role="tab" type="button" id="ptab-prompt" data-pane="prompt" aria-controls="pane-prompt">Prompt</button>
+              <button class="ma-ptab" role="tab" type="button" id="ptab-review" data-pane="review" aria-controls="pane-review">
+                Review <span class="ma-ptab__n" id="n-review"></span>
+              </button>
+            </div>
+            <button class="ma-icbtn ma-icbtn--bare" type="button" id="btn-hints" aria-label="Comment hints" title="Manage comment hints">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1V16h5v-.1c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z" /></svg>
+            </button>
+            <button class="ma-icbtn ma-icbtn--bare" type="button" id="btn-rail" aria-label="Collapse panel" title="Collapse panel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+            </button>
+            <button class="ma-icbtn ma-icbtn--bare ma-panel__close" type="button" data-close aria-label="Close">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+
+          <div class="ma-panel__body" id="panel-body">
+            <div class="ma-pane" id="pane-list" role="tabpanel" aria-labelledby="ptab-list">
+              <div class="ma-blank" id="list-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z" /><path d="M8 9h8M8 12h5" /></svg>
+                <p><b>No comments yet</b>Select a passage in the document to add one.</p>
+              </div>
+              <ol class="ma-list" id="list"></ol>
+            </div>
+
+            <div class="ma-pane" id="pane-prompt" role="tabpanel" aria-labelledby="ptab-prompt" hidden>
+              <details class="ma-opts" id="opts">
+                <summary>
+                  <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+                  <span>Options</span>
+                  <span class="ma-opts__sum" id="opts-sum"></span>
+                  <svg class="ma-opts__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                </summary>
+                <div class="ma-opts__in">
+                  <div class="ma-fmt" role="radiogroup" aria-label="Quote style">
+                    <label><input type="radio" name="fmt" value="inline" /><span>"Quote" — comment</span></label>
+                    <label><input type="radio" name="fmt" value="block" /><span>&gt; Block quote</span></label>
+                  </div>
+                  <label class="ma-check" id="all-row" title="One prompt with the comments of every file in this session" hidden><input type="checkbox" id="p-all" /> All files</label>
+                  <label class="ma-check"><input type="checkbox" id="line-nums" /> Line numbers</label>
+                  <label class="ma-pathrow" id="path-row" title="Folder of these files on disk: locations become folder/file:line">
+                    <span class="ma-label">Folder</span>
+                    <input class="ma-input" id="p-path" type="text" spellcheck="false" autocomplete="off"
+                           placeholder="docs/ (optional)" aria-label="Folder path on disk, locations become folder/file:line" />
+                  </label>
+                  <label class="ma-check" id="rv-prompt-row" title="Adds a line listing the lines you marked reviewed, so the AI knows those parts are fine"><input type="checkbox" id="rv-prompt" /> Say which lines I reviewed</label>
+                  <label class="ma-check"><input type="checkbox" id="inc-doc" /> Include the full text at the end</label>
+                  <div class="ma-opts__field">
+                    <span class="ma-opts__lbl"><label class="ma-label" for="p-head">Header</label>
+                      <button class="ma-link" type="button" id="btn-headtpl"
+                              data-tpl="Sửa văn bản markdown theo từng nhận xét dưới đây. Mỗi mục trích nguyên văn một đoạn và nói cần sửa gì. Giữ nguyên phần còn lại, rồi trả về toàn bộ văn bản đã sửa.">Use template</button></span>
+                    <textarea class="ma-ta" id="p-head" rows="2" placeholder="VD: Sửa văn bản theo các nhận xét dưới đây."></textarea>
+                  </div>
+                  <div class="ma-opts__field">
+                    <label class="ma-label" for="p-foot">Footer</label>
+                    <textarea class="ma-ta" id="p-foot" rows="2" placeholder="VD: Liệt kê những chỗ đã sửa."></textarea>
+                  </div>
+                </div>
+              </details>
+              <pre class="ma-out" id="out" tabindex="0" aria-label="Prompt" data-ph="The prompt appears here once you add comments."></pre>
+            </div>
+
+            <!-- Tab Review (ui/review-panel.js): tiến độ, dàn ý section, đơn vị chưa đọc kế tiếp, làm mờ. -->
+            <div class="ma-pane" id="pane-review" role="tabpanel" aria-labelledby="ptab-review" hidden>
+              <div class="ma-blank" id="rv-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10" /></svg>
+                <p><b>Nothing to review yet</b>Paste a text, then mark blocks as you read them.</p>
+              </div>
+              <div class="ma-rv" id="rv-body" hidden>
+                <div class="ma-rv__prog">
+                  <div class="ma-rv__nums"><span class="ma-rv__pct" id="rv-pct"></span><span class="ma-rv__sub" id="rv-sub"></span></div>
+                  <div class="ma-rv__bar" id="rv-bar" role="progressbar" aria-label="Reviewed" aria-valuemin="0" aria-valuemax="100"><span id="rv-fill"></span></div>
+                </div>
+                <div class="ma-rv__acts">
+                  <button class="ma-btn" type="button" id="rv-next" title="Scroll to the next block you have not reviewed (J)">Next unreviewed ↓</button>
+                  <label class="ma-check" title="Fade reviewed blocks, for a top-to-bottom pass"><input type="checkbox" id="rv-dim" /> Dim reviewed</label>
+                  <label class="ma-check" title="When a block has sat in the reading band long enough to read it and you scroll past it, show a pale green ✓ beside it. Nothing is marked until you accept it"><input type="checkbox" id="rv-suggest" /> Suggest from reading time</label>
+                </div>
+                <!-- Gợi ý theo thời gian đọc (ui/dwell.js, MDAN-016): chỉ gợi ý, người dùng chấp nhận mới thành dấu. -->
+                <div class="ma-rv__sug" id="rv-sug" hidden>
+                  <span class="ma-rv__sugt" id="rv-sug-t"></span>
+                  <button class="ma-btn ma-btn--go" type="button" id="rv-sug-ok" title="Mark every block with a pale green ✓ reviewed"></button>
+                  <button class="ma-link" type="button" id="rv-sug-x" title="Hide these suggestions">Dismiss</button>
+                </div>
+                <p class="ma-rv__lost" id="rv-lost" hidden><span id="rv-lost-t"></span><button class="ma-link" type="button" id="rv-lost-x">Dismiss</button></p>
+                <ol class="ma-rvs-list" id="rv-secs" aria-label="Sections"></ol>
+                <p class="ma-sub ma-rv__keys ma-only-mouse"><kbd>X</kbd> mark the block in the reading band (gray dashed ✓ beside it) · <kbd>⇧ X</kbd> its section ·
+                  <kbd>J</kbd> / <kbd>K</kbd> next / previous unreviewed. Or click the thin lane beside a block.</p>
+                <p class="ma-sub ma-only-touch">Tap <b>✓ Done · next</b> at the bottom right to mark the block in the reading band
+                  (gray dashed ✓ beside it) and go to the next unreviewed one. When blocks look read (pale green ✓), the same
+                  button offers <b>Accept N</b>.</p>
+                <div><button class="ma-btn ma-btn--quiet ma-btn--danger" type="button" id="rv-clear">Clear all marks</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="ma-panel__foot">
+            <div class="ma-foot__stat"><span id="foot-n"></span><span id="out-n"></span></div>
+            <div class="ma-foot__row">
+              <button class="ma-icbtn" type="button" id="btn-export" aria-label="Download the prompt as .md" title="Download .md">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 20h14" /></svg>
+              </button>
+              <button class="ma-btn ma-btn--go ma-copy" type="button" id="btn-copy">
+                <svg class="ma-i ma-copy__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h9" /></svg>
+                <span class="ma-copy__lbl">Copy prompt</span>
+                <kbd class="ma-kbd js-copy-kbd" aria-hidden="true"></kbd>
+              </button>
+            </div>
+          </div>
+        </aside>
+    </main>
+
+    <!-- Nền mờ sau tấm đáy của hộp nhận xét (ui/popup.js); không có khi chọn nhiều dòng -->
+    <div class="ma-scrim" id="pop-scrim" hidden></div>
+    <!-- Hộp nhận xét: mở khi bôi đen (chuột) hoặc bấm nút nổi (cảm ứng, bàn phím) -->
+    <div class="ma-pop" id="pop" role="dialog" aria-label="Comment on the selected passage" hidden>
+      <!-- Chỉ khi chọn nhiều dòng (ui/picks.js): số dòng, nhãn, nút Done (thoát chế độ chọn dòng), nút kéo hộp -->
+      <div class="ma-pop__head" id="pop-head" hidden>
+        <span class="ma-pop__sum" id="pop-sum" title="Click more line numbers to add or remove lines"></span>
+        <button class="ma-btn ma-btn--quiet ma-pop__done" type="button" id="pop-done" title="Leave line picking and drop the lines (Esc)">
+          <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          <span>Done</span>
+        </button>
+        <button class="ma-icbtn ma-icbtn--bare ma-pop__grip" type="button" id="pop-grip" aria-label="Move comment box (drag, or use arrow keys)" title="Drag to move">
+          <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" /></svg>
+        </button>
+      </div>
+      <p class="ma-pop__q" id="pop-q"></p>
+      <p class="ma-pop__warn" id="pop-warn" hidden></p>
+      <div class="ma-chips" id="pop-chips"></div>
+      <textarea class="ma-ta" id="pop-text" rows="2" placeholder="Comment… (or pick a hint)" aria-label="Comment"></textarea>
+      <div class="ma-pop__bar">
+        <span class="ma-pop__keys"><kbd>Enter</kbd> save · <kbd>⇧ Enter</kbd> new line · <kbd>Esc</kbd> close</span>
+        <!-- ui/review.js: đánh dấu đã đọc các khối chạm đoạn này -->
+        <button class="ma-btn ma-btn--quiet ma-pop__rv" type="button" id="pop-rv" hidden><span id="pop-rv-t"></span><span class="ma-pop__rvl" id="pop-rv-l"></span></button>
+        <button class="ma-btn ma-btn--quiet ma-btn--danger" type="button" id="pop-del" hidden>Delete</button>
+        <button class="ma-btn ma-btn--quiet" type="button" id="pop-cancel">Cancel</button>
+        <button class="ma-btn ma-btn--go" type="button" id="pop-save">Save</button>
+      </div>
+    </div>
+
+    <button class="ma-btn ma-btn--go ma-fab" type="button" id="fab" hidden>Comment on selection</button>
+    <!-- Máy hẹp / cảm ứng (ui/review.js): đánh dấu đơn vị ở dải đọc rồi tới đơn vị chưa đọc kế tiếp. Sau #fab (CSS ẩn khi #fab hiện). -->
+    <button class="ma-btn ma-btn--go ma-rvpill" type="button" id="rv-pill" hidden title="Mark the block in the reading band reviewed, then go to the next unreviewed one"><span id="rv-pill-t"></span></button>
+
+    <div class="ma-dock" id="dock">
+      <button class="ma-btn ma-btn--quiet ma-dock__list" type="button" id="dock-n" aria-haspopup="dialog"></button>
+      <button class="ma-btn ma-btn--quiet ma-dock__rv" type="button" id="dock-rv" aria-haspopup="dialog" title="Review progress" hidden></button>
+      <button class="ma-btn ma-btn--go ma-copy" type="button" id="dock-copy">
+        <svg class="ma-i ma-copy__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h9" /></svg>
+        <span class="ma-copy__lbl">Copy prompt</span>
+      </button>
+    </div>
+
+    <div class="ma-toast" id="toast" role="status" aria-live="polite" hidden></div>
+    <span class="ma-sr" id="sr-live" role="status" aria-live="polite"></span>
+
+    <dialog class="ma-dlg" id="dlg-hist" aria-labelledby="dlg-hist-t">
+      <div class="ma-dlg__in">
+        <div class="ma-dlg__h">
+          <h2 id="dlg-hist-t">Session history</h2>
+          <button class="ma-icbtn ma-icbtn--bare" type="button" data-close aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="ma-dlg__b">
+          <p class="ma-sub">Each session is one text with its comments, saved automatically in this browser. <span id="hist-usage"></span></p>
+          <ol class="ma-rows" id="hist-list"></ol>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="ma-dlg ma-dlg--panel" id="dlg-panel" aria-label="Comments, prompt and review"></dialog>
+    <dialog class="ma-dlg ma-dlg--tree" id="dlg-tree" aria-label="Files"></dialog>
+
+    <dialog class="ma-dlg ma-dlg--center ma-dlg--live" id="dlg-layout" aria-labelledby="dlg-layout-t">
+      <div class="ma-dlg__in">
+        <div class="ma-dlg__h">
+          <h2 id="dlg-layout-t">Settings</h2>
+          <button class="ma-btn ma-btn--quiet ma-dlg__act" type="button" id="btn-keys" aria-haspopup="dialog" title="Help: shortcuts and searching files (?)">
+            <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2" /><path d="M6.5 10h1M10.5 10h1M14.5 10h1M18 10h-.5M8 14h8" /></svg>
+            <span>Help</span>
+          </button>
+          <button class="ma-icbtn ma-icbtn--bare" type="button" data-close aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="ma-dlg__b">
+          <p class="ma-sub">Changes apply as you drag and are saved in this browser.</p>
+          <div class="ma-set ma-set--wrap">
+            <div class="ma-set__h"><label for="set-wrap">Workspace width</label><output id="set-wrap-o" for="set-wrap"></output></div>
+            <input type="range" id="set-wrap" min="50" max="100" step="5" />
+            <p class="ma-sub">Auto = 70% of the screen, at least 1280px. Split needs about 420px per pane.</p>
+          </div>
+          <div class="ma-set">
+            <div class="ma-set__h"><label class="ma-check" for="set-measure-on"><input type="checkbox" id="set-measure-on" /> Limit Preview line length</label><output id="set-measure-o" for="set-measure"></output></div>
+            <input type="range" id="set-measure" min="50" max="140" step="5" aria-label="Preview line length in characters" />
+            <p class="ma-sub">45–75 characters per line reads best for long text. Off = fill the pane.</p>
+          </div>
+          <div class="ma-set">
+            <div class="ma-set__h"><label for="set-fs">Preview text size</label><output id="set-fs-o" for="set-fs"></output></div>
+            <input type="range" id="set-fs" min="13" max="22" step="1" />
+          </div>
+          <div class="ma-set ma-set--sync">
+            <div class="ma-set__h"><label class="ma-check" for="set-sync"><input type="checkbox" id="set-sync" /> Sync scroll in Split</label></div>
+            <p class="ma-sub">Scrolling one pane scrolls the other so the same passage sits in the middle of both.</p>
+          </div>
+          <div class="ma-set ma-set--focus">
+            <div class="ma-set__h"><label class="ma-check" for="set-focus"><input type="checkbox" id="set-focus" /> Focus mode</label><output id="set-dim-o" for="set-dim"></output></div>
+            <div class="ma-fmt" role="radiogroup" aria-label="Which section stays bright">
+              <label><input type="radio" name="focusby" value="pointer" /><span>Follow pointer</span></label>
+              <label><input type="radio" name="focusby" value="band" /><span>Reading band 25–50%</span></label>
+            </div>
+            <p class="ma-sub" id="set-focus-touch" hidden>On a touch screen Focus follows the reading band.</p>
+            <input type="range" id="set-dim" min="10" max="70" step="5" aria-label="Brightness of the dimmed text" />
+            <p class="ma-sub">A section runs from a heading to the next heading. Follow pointer: the section under the mouse.
+              Reading band: the first section between 25% and 50% of the pane's height, updated as you scroll. In Split
+              the matching section in the other pane stays bright too.</p>
+          </div>
+          <div class="ma-set">
+            <div class="ma-set__h"><label class="ma-check" for="set-rvdim"><input type="checkbox" id="set-rvdim" /> Dim reviewed blocks</label><output id="set-rvdimv-o" for="set-rvdimv"></output></div>
+            <input type="range" id="set-rvdimv" min="10" max="80" step="5" aria-label="Brightness of reviewed blocks" />
+            <p class="ma-sub">Fades the blocks you marked reviewed, for a top-to-bottom pass. Same switch as Dim reviewed in the Review tab.</p>
+          </div>
+          <div><button class="ma-btn ma-btn--quiet" type="button" id="set-reset">Reset to defaults</button></div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Help: hai phần, chữ ở data/shortcuts.json và data/search-help.json, ui/help.js vẽ bằng cùng một vòng lặp (REPO-001). -->
+    <dialog class="ma-dlg ma-dlg--center" id="dlg-keys" aria-labelledby="dlg-keys-t">
+      <div class="ma-dlg__in">
+        <div class="ma-dlg__h">
+          <h2 id="dlg-keys-t">Help</h2>
+          <button class="ma-icbtn ma-icbtn--bare" type="button" data-close aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="ma-dlg__b">
+          <section class="ma-help" aria-labelledby="help-keys-t">
+            <h3 class="ma-help__h ma-label" id="help-keys-t">Shortcuts and gestures</h3>
+            <p class="ma-sub">Recently added keys, clicks and taps.</p>
+            <p class="ma-sub ma-only-touch">On a touch screen: long-press a line number to pick lines.</p>
+            <div class="ma-keys__all" id="keys-list"></div>
+          </section>
+          <section class="ma-help" aria-labelledby="help-find-t">
+            <h3 class="ma-help__h ma-label" id="help-find-t">Searching files</h3>
+            <div class="ma-keys__all" id="find-help-list"></div>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="ma-dlg" id="dlg-hints" aria-labelledby="dlg-hints-t">
+      <div class="ma-dlg__in">
+        <div class="ma-dlg__h">
+          <h2 id="dlg-hints-t">Comment hints</h2>
+          <button class="ma-icbtn ma-icbtn--bare" type="button" data-close aria-label="Close">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <div class="ma-dlg__b">
+          <p class="ma-sub">Each session keeps its own hints, ranked by how often you use them in it. Share = (uses + 1) / (total uses + number of hints),
+            shown after 5 comments. Every comment you save becomes a hint.</p>
+          <p class="ma-sub" id="hints-seed-note" hidden></p>
+          <form class="ma-addrow" id="hint-add">
+            <input class="ma-input" id="hint-add-in" type="text" placeholder="Add a hint…" aria-label="New hint" />
+            <button class="ma-btn" type="submit">Add</button>
+          </form>
+          <ol class="ma-rows" id="hints-list"></ol>
+          <div><button class="ma-btn ma-btn--quiet ma-btn--danger" type="button" id="hints-reset">Reset usage counts</button></div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Văn bản mẫu: khối độc nhất, nên nằm ở HTML (REPO-001). -->
+    <script type="text/plain" id="sample-md"># How to use Markdown Annotate
+
+This page lets you **comment on individual passages** of a markdown text, then gathers every comment into one prompt you can paste into an AI chat.
+
+## Three steps
+
+1. Paste your text in the *Edit* tab.
+2. Select a passage in *Source* or *Preview*, then type a comment or pick a hint.
+3. Click **Copy prompt** and paste it into the chat.
+
+## Tips
+
+- Hints are ranked by how often you use them; every comment you save becomes a hint too.
+- Edit the text and each comment finds its quote again; a quote that is gone gets flagged.
+- Everything is saved in this browser; *History* reopens earlier sessions.
+
+> Try selecting this sentence, then pick the hint "Viết gọn lại".
+
+| Key | Action |
+|---|---|
+| Enter | Save the comment |
+| Shift + Enter | New line |
+| Esc | Close the comment box |
+
+`Ctrl/⌘ + Enter` also saves, and `Ctrl/⌘ + Shift + C` copies the prompt.
+</script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"
+            integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"
+            integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
+
+    <script>
+      /* Module ES không chạy qua file://: báo cách mở qua HTTP. */
+      if (location.protocol === 'file:') document.getElementById('file-notice').hidden = false;
+    </script>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

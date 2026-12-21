@@ -9,6 +9,8 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 |---|---|---|
 | `index.html` + `data/collection.js` | trang chủ | thẻ các page; thêm page thì thêm mục vào `collection.js` |
 | `llm-foundations/` | page nhiều file | khoá LLM Foundations; luật riêng ở `llm-foundations/CLAUDE.md` |
+| `step-planner/` | app chép nguyên | Data Science Step Planner; luật riêng ở `step-planner/CLAUDE.md` |
+| `md-annotate/` | app chép nguyên | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
 | `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng |
 | `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
 | `common/vendor/` | thư viện | KaTeX chép vào repo, không sửa tay |
@@ -40,6 +42,14 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
   Khối không khớp component nào thì dùng khối `el`; mẫu lặp lại thì thêm loại khối vào kit.
 - Đổi cấu trúc mà không đổi chữ (tách nội dung, đổi khối, sửa renderer): chụp `node tools/snapshot-text.cjs <dir> <trang>` trước và sau,
   `node tools/compare-snapshots.cjs <trước> <sau>` phải sạch (chỉ khác khoảng trắng; thời gian đọc là ghi chú).
+
+## App chép nguyên (step-planner, md-annotate)
+
+- Hai thư mục này chép nguyên từ `vudat081299.github.io` (commit `da6529a`); luật của chúng ở `CLAUDE.md` trong thư mục.
+- Không áp luật kit, nội dung JSON theo `CONTENT-SCHEMA.md`, không CDN, không `DECISIONS.md`.
+- Đồng bộ bằng cách chép lại từ repo nguồn (`cp -a`). Không sửa tay, trừ khi sửa một đường dẫn bị hỏng do đổi chỗ.
+- `md-annotate` tải marked, DOMPurify từ cdnjs và font từ Google Fonts; `step-planner` tải font từ Google Fonts.
+- Mỗi app có mục trong `data/collection.js`; `href="../"` của chúng trỏ về trang chủ này.
 
 ## Bộ tài liệu của một thư mục
 

@@ -1,0 +1,189 @@
+/* Hộp nhận xét (nổi, hay tấm đáy ở máy hẹp / cảm ứng), chip gợi ý, nút nổi Comment on selection, thanh đáy (dock), toast.
+   Mỗi component một đoạn liền, kể cả luật của màn cảm ứng / điện thoại cho nó. */
+
+/* HỘP NHẬN XÉT: khung soạn nổi — trích dẫn 2 dòng mờ dần, gợi ý nhẹ, nút Save sáng. */
+.ma-pop {
+  position: absolute; z-index: 60; width: min(440px, calc(100vw - 2 * var(--s4)));
+  background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-pop); padding: var(--s3);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ma-pop:not([hidden]) { animation: ma-pop-in var(--dur) var(--ease); }
+}
+@keyframes ma-pop-in { from { opacity: 0; transform: translateY(4px) scale(.985); } to { opacity: 1; transform: none; } }
+/* Vạch trái một cạnh, không bo (REPO-025). Dài quá 2 dòng thì mờ dần. */
+.ma-pop__q {
+  margin: 0 0 var(--s3); padding: 0 0 0 var(--s2); border-left: 2px solid var(--accent);
+  font-size: var(--fs-sm); line-height: var(--lh); color: var(--ink-2); max-height: 3em; overflow: hidden; overflow-wrap: anywhere;
+}
+.ma-pop__q.is-long {
+  -webkit-mask-image: linear-gradient(to bottom, var(--ink) 35%, transparent 100%);
+  mask-image: linear-gradient(to bottom, var(--ink) 35%, transparent 100%);
+}
+/* Hàng đầu khi chọn nhiều dòng: "3 lines · L12, L15-16" và nút kéo hộp (ui/picks.js). */
+.ma-pop__head { display: flex; align-items: center; gap: var(--s2); margin: calc(-1 * var(--s1)) calc(-1 * var(--s1)) var(--s2) 0; }
+.ma-pop__sum { flex: 1 1 auto; min-width: 0; font: 500 var(--fs-xs)/var(--lh-tight) var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+.ma-pop__done { min-height: var(--h-sm); padding: 0 var(--s2); font-size: var(--fs-sm); }
+.ma-pop__grip { width: var(--h-sm); height: var(--h-sm); color: var(--ink-3); cursor: grab; touch-action: none; }
+.ma-pop.is-moving .ma-pop__grip { cursor: grabbing; color: var(--ink); background: var(--chip); }
+.ma-pop.is-moving { user-select: none; -webkit-user-select: none; }
+@media (hover: hover) { .ma-pop__grip:hover { color: var(--ink); background: var(--chip); } }
+.ma-pop__q.is-lines { white-space: pre-line; }
+.ma-pop__warn { margin: 0 0 var(--s2); font-size: var(--fs-sm); color: var(--danger); }
+#pop-text { min-height: 64px; font: 400 var(--fs-md)/var(--lh) var(--sans); background: var(--bg); }
+#pop-text:not(:focus) { outline-color: var(--line-2); }
+.ma-pop__bar { display: flex; align-items: center; justify-content: flex-end; gap: var(--s1); margin-top: var(--s3); }
+/* Nút trong hộp nổi: cỡ nhỏ (--h-sm), như nút trong thẻ; tấm trượt đáy thì về --h-touch. */
+.ma-pop__bar .ma-btn { min-height: var(--h-sm); padding: 0 var(--s3); font-size: var(--fs-sm); }
+.ma-pop__keys { flex: 1 1 auto; min-width: 0; margin-right: auto; font-size: var(--fs-xs); line-height: 1.8; color: var(--ink-3); }
+/* Nút ✓ Reviewed (ui/review.js) kèm nhãn dòng (mono, mờ), đầu hàng nút; có nó thì dòng phím tắt lên một hàng riêng. */
+.ma-pop__rv { gap: var(--s1); margin-right: auto; }
+.ma-pop__bar:has(> .ma-pop__rv:not([hidden])) { flex-wrap: wrap; }
+.ma-pop__bar:has(> .ma-pop__rv:not([hidden])) .ma-pop__keys { flex-basis: 100%; }
+.ma-pop__rvl { font: 500 var(--fs-xs)/1 var(--mono); color: var(--ink-3); }
+@media (max-width: 720px), (pointer: coarse) {
+  .ma-pop__done { min-height: var(--h-touch); }
+  .ma-pop__grip { width: var(--h-touch); height: var(--h-touch); }
+  #pop-text { font-size: var(--fs-lg); }
+}
+/* TẤM ĐÁY: máy hẹp hoặc màn cảm ứng (ui/popup.js gắn .is-sheet). Tay nắm, trượt lên khi mở (như mọi tấm đáy); chip gợi ý một
+   hàng cuộn ngang. Nền mờ phía sau là #pop-scrim (lớp fixed riêng, như hộp thoại: dialogs.css), nhẹ hơn hộp thoại
+   (--scrim-live, vì không chặn chạm: chạm ra ngoài vẫn tới trang và đóng hộp); ui/popup.js chỉ hiện nó khi không chọn nhiều
+   dòng (MDAN-026). Lớp hiện ngay, không mờ dần. Bàn phím ảo mở (--kb, ui/dom.js): tấm nằm trên nó. */
+.ma-scrim { position: fixed; inset: 0; z-index: 59; pointer-events: none; background-color: var(--scrim-live); }   /* ngay dưới .ma-pop (60) */
+.ma-pop.is-sheet {
+  position: fixed; left: 0; right: 0; bottom: var(--kb); top: auto; width: auto; overflow: auto; overscroll-behavior: contain;
+  max-height: min(82vh, calc(var(--vvh, 100vh) - var(--s4)));   /* --vvh: khung nhìn còn lại khi bàn phím mở (ui/dom.js) */
+  border: 0; border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: var(--shadow-pop);
+  border-top: var(--r-lg) solid transparent;   /* tấm cuộn được: thanh cuộn dừng cách góc bo một bán kính (như .ma-dlg__b) */
+  padding: calc(var(--s4) + var(--s2) - var(--r-lg)) max(var(--s4), var(--sa-r)) calc(var(--s4) + var(--sa-b)) max(var(--s4), var(--sa-l));
+  background: var(--grip), var(--surface);
+}
+@media (prefers-reduced-motion: no-preference) { .ma-pop.is-sheet:not([hidden]) { animation: ma-sheet-in var(--dur-sheet) var(--ease); } }
+/* Đáy trang thêm chỗ bằng tấm khi tấm mở (ui/popup.js), để dòng cuối văn bản cuộn lên được trên tấm. */
+html.ma-sheet-sp body { padding-bottom: max(calc(var(--dock-h, 0px) + var(--sa-b)), var(--sheet-h)); }
+.ma-pop.is-sheet .ma-chips {
+  flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--s4)); padding-inline: var(--s4);
+  scroll-padding-inline: var(--s4); scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.ma-pop.is-sheet .ma-chips::-webkit-scrollbar { display: none; }
+.ma-pop.is-sheet .ma-chip { flex: none; min-height: var(--h-touch); }
+.ma-pop.is-sheet #pop-text { resize: none; }
+.ma-pop.is-sheet .ma-btn { min-height: var(--h-touch); flex: 1; }
+.ma-pop.is-sheet .ma-pop__keys { display: none; }
+/* Chọn dòng ở điện thoại nằm ngang: tấm gọn (bỏ trích dẫn, chip; dòng đã chọn tô ngay trên trang), để còn thấy lề số. */
+@media (max-height: 500px) {
+  .ma-pop.is-sheet:has(#pop-head:not([hidden])) :is(.ma-pop__q, .ma-chips) { display: none; }
+  .ma-pop.is-sheet:has(#pop-head:not([hidden])) #pop-text { height: var(--h-touch); min-height: var(--h-touch); }
+}
+
+/* CHIP GỢI Ý: viên thuốc cao --chip-h (--h-sm, cảm ứng --h-touch), nền --chip, không viền; rê: nền --accent-soft. Gọn: 5
+   chip và "+N" (.ma-chip--more); mở hết (giữ ⌘/Ctrl, bấm "+N"), hộp nổi cao tối đa --chip-rows hàng (5 hàng trọn, nửa hàng
+   thứ 6 báo còn nữa) rồi cuộn dọc; chip thêm (.is-new) hiện dần. Đệm bù bằng lề âm (vòng focus, chữ phím không bị cắt),
+   rãnh thanh cuộn giữ sẵn (cuộn hay không, chip xếp hàng như nhau); cao đổi thì trượt êm (calc-size). Giữ ⌘/Ctrl (.is-keys):
+   chữ phím .ma-chip__k (Z, CC…) hiện ở góc trên trái chip, không chiếm chỗ, nên hiện / ẩn không dời chip nào. Cao đổi theo
+   nội dung (auto → auto) thì CSS không có điểm đầu: ui/popup.js đặt cao cũ một lần vẽ rồi bỏ. */
+.ma-chips {
+  --chip-h: var(--h-sm); --chip-k: calc(var(--h-xs) - var(--s1)); --chip-k-at: calc(-1.5 * var(--s1));   /* cỡ, chỗ của chữ phím */
+  display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3);
+}
+.ma-pop:not(.is-sheet) .ma-chips {
+  --chip-rows: 5.5;
+  --chips-max: calc(var(--s2) + var(--chip-rows) * var(--chip-h) + (var(--chip-rows) - .5) * var(--s2));
+  max-height: var(--chips-max); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
+  margin: calc(-1 * var(--s2)) calc(-1 * var(--s3)) calc(var(--s3) - var(--s1)) calc(-1 * var(--s2));
+  padding: var(--s2) var(--s1) var(--s1) var(--s2); scroll-padding-block: var(--s2) var(--s1);
+}
+@supports (height: calc-size(auto, size)) {
+  .ma-pop:not(.is-sheet) .ma-chips { max-height: none; height: calc-size(auto, min(size, var(--chips-max))); }
+}
+.ma-chip {
+  position: relative; display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--chip-h); max-width: 100%;
+  padding: 0 var(--s3); border: 0; border-radius: var(--r-pill); background: var(--chip); color: var(--ink-2);
+  font-size: var(--fs-sm); line-height: var(--lh-tight); text-align: left;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+@media (hover: hover) { .ma-chip:hover { background: var(--accent-soft); color: var(--ink); } }
+.ma-chip__t { min-width: 0; overflow: hidden; white-space: nowrap; }
+/* Gợi ý dài (80 ký tự đầu, is-cut) hay chữ tràn chip (is-over, ui/hints.js markOver): đuôi mờ dần, không "…". */
+.ma-chip__t:is(.is-cut, .is-over) { -webkit-mask-image: var(--fade-r); mask-image: var(--fade-r); }
+.ma-chip__p { font: 500 var(--fs-xs)/1 var(--mono); color: var(--ink-3); }
+.ma-chip--more { font: 500 var(--fs-xs)/1 var(--mono); min-width: var(--h); justify-content: center; }
+.ma-chip__k {
+  position: absolute; top: var(--chip-k-at); left: var(--chip-k-at); pointer-events: none;
+  display: grid; place-items: center; min-width: var(--chip-k); height: var(--chip-k); padding: 0 var(--s1);
+  border-radius: var(--r-pill); background: var(--ink-2); color: var(--surface); box-shadow: 0 0 0 var(--ring-w) var(--surface);
+  font: 500 var(--fs-xs)/1 var(--mono); white-space: nowrap;
+  opacity: 0; scale: .8;
+}
+.ma-pop.is-keys .ma-chip__k { opacity: 1; scale: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .ma-pop:not(.is-sheet) .ma-chips { transition: height var(--dur) var(--ease-io); }
+  .ma-chip__k { transition: opacity var(--dur) var(--ease-io), scale var(--dur) var(--ease-io); }
+  @starting-style { .ma-pop.is-keys .ma-chip__k { opacity: 0; scale: .8; } }   /* chip vẽ lại lúc giữ phím: chữ phím vẫn hiện dần */
+  .ma-chip.is-new { animation: ma-chip-in var(--dur) var(--ease-io) backwards; }
+}
+@keyframes ma-chip-in { from { opacity: 0; scale: .96; } }
+@media (max-width: 720px), (pointer: coarse) { .ma-chips { --chip-h: var(--h-touch); } }
+
+/* NÚT NỔI khi có vùng chọn (cảm ứng, bàn phím). ≤ 1080px: trên thanh đáy. */
+.ma-fab {
+  position: fixed; z-index: 55; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--s5) + var(--sa-b));
+  min-height: var(--h-touch); padding: 0 var(--s5); border-radius: var(--r-pill); box-shadow: var(--shadow-pop);
+}
+/* Đoạn chọn ở nửa dưới: nút lên đỉnh, ngay dưới thanh trên (--fab-top: đáy thanh trên, ui/selection.js). */
+.ma-fab.is-top { top: calc(max(var(--fab-top, 0px), var(--sa-t)) + var(--s3)); bottom: auto; }
+@media (max-width: 1080px) { .ma-fab { bottom: calc(var(--dock-h) + var(--dock-gap) + var(--sa-b)); } }
+
+/* THANH ĐÁY (≤ 1080px, cao --dock-h ở tokens.css): số nhận xét (mở panel trong tấm trượt), ✓ % đã đọc, nút chép. Trang
+   chừa đáy cho nó. Điện thoại, thẻ bắt đầu đang hiện: không thanh đáy (nút chép chưa có gì để chép mà che bước 3). */
+.ma-dock { display: none; }
+@media (max-width: 1080px) {
+  body { padding-bottom: calc(var(--dock-h) + var(--sa-b)); }
+  .ma-dock {
+    display: flex; align-items: center; gap: var(--s2); position: fixed; z-index: 40; left: 0; right: 0; bottom: 0;
+    height: calc(var(--dock-h) + var(--sa-b));
+    padding: 0 max(var(--s4), calc((100vw - 720px) / 2), var(--sa-r)) var(--sa-b) max(var(--s4), calc((100vw - 720px) / 2), var(--sa-l));
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+  }
+  .ma-dock .ma-copy { flex: 0 1 220px; }
+  .ma-dock__list { margin-right: auto; padding: 0 var(--s3) 0 var(--s2); }
+  .ma-dock__list::after { content: ''; width: 7px; height: 7px; margin-left: 2px; border: solid currentColor; border-width: 2px 2px 0 0; transform: translateY(2px) rotate(-45deg); }
+}
+.ma-dock__rv { flex: none; padding: 0 var(--s3); font: 500 var(--fs-xs)/1 var(--mono); }
+@media (max-width: 720px) {
+  body:has(#start:not([hidden])) { padding-bottom: var(--sa-b); }
+  body:has(#start:not([hidden])) .ma-dock { display: none; }
+}
+
+/* TOAST: nền đảo (mực), chữ nền, một dòng nếu đủ chỗ. width: max-content: left 50% không được bóp hộp còn nửa khung nhìn.
+   Nút Undo: chữ đậm trên nền mờ của chính màu chữ, đọc được ở cả hai theme. ≤ 1080px: trên thanh đáy; điện thoại: rộng hết,
+   trừ lề. Bàn phím ảo mở (--kb): nằm trên nó. */
+.ma-toast {
+  position: fixed; z-index: 80; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--s5) + var(--sa-b) + var(--kb));
+  width: max-content; max-width: min(560px, calc(100vw - 2 * var(--s4)));
+  display: flex; align-items: center; gap: var(--s3); min-height: calc(var(--h-sm) + 2 * var(--s2)); padding: var(--s2) var(--s4);
+  background: var(--ink); color: var(--bg); border-radius: var(--r); box-shadow: var(--shadow-pop);
+  font-size: var(--fs-sm); line-height: var(--lh-tight);
+  pointer-events: none;   /* không chặn bôi đen chữ nằm dưới; chỉ nút Hoàn tác nhận bấm */
+}
+.ma-toast > span { flex: 1 1 auto; min-width: 0; }
+.ma-toast:has(.ma-toast__btn) { padding-right: var(--s2); }
+.ma-toast__btn {
+  pointer-events: auto; flex: none; min-height: var(--h-sm); padding: 0 var(--s3);
+  border: 0; border-radius: var(--r-sm); background: color-mix(in srgb, var(--bg) 14%, transparent); color: var(--bg);
+  font: 600 var(--fs-sm)/1 var(--sans); transition: background var(--dur) var(--ease);
+}
+@media (hover: hover) { .ma-toast__btn:hover { background: color-mix(in srgb, var(--bg) 24%, transparent); } }
+.ma-toast__btn:active { background: color-mix(in srgb, var(--bg) 30%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .ma-toast:not([hidden]) { animation: ma-toast-in var(--dur) var(--ease); }
+}
+@keyframes ma-toast-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 1080px) { .ma-toast { bottom: calc(var(--dock-h) + var(--dock-gap) + var(--sa-b) + var(--kb)); } }
+@media (max-width: 720px) { .ma-toast { left: max(var(--s4), var(--sa-l)); right: max(var(--s4), var(--sa-r)); transform: none; width: auto; max-width: none; } }
+@media (max-width: 720px), (pointer: coarse) { .ma-toast__btn { min-height: var(--h-touch); } }
