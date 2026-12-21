@@ -1,0 +1,107 @@
+/* core/libs.js — một chỗ duy nhất khai báo thư viện ngoài (CDN) và font ngoài, kèm adapter nạp chúng.
+   Page và component không ghi URL ngoài: thêm mục ở LIBS / FONTS dưới đây rồi gọi Kit.lib(name) / Kit.font(name).
+   Thêm thư viện: ghim version, URL đúng bản đó, SRI sha384 của từng file:
+     curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A
+   Xuất: Kit.lib(name) → Promise (nạp css + js một lần, js theo thứ tự, có integrity; xong khi mọi global có mặt),
+         Kit.libs (registry, chỉ đọc), Kit.font(name) (preconnect + stylesheet), Kit.fonts.
+   Node (tools/smoke.cjs) require file này để lấy danh sách host được phép: require(...).hosts. */
+(function (root) {
+  'use strict';
+  var JSD = 'https://cdn.jsdelivr.net/npm/';
+  /* name: { version, provider, css: [{url, integrity}], js: [{url, integrity}] (nạp theo thứ tự), globals: tên trên window phải có sau khi nạp }.
+     Font của KaTeX nằm theo đường tương đối trong katex.min.css, nên tự tải từ cùng CDN. */
+  var LIBS = {
+    katex: {
+      version: '0.19.1',
+      provider: 'jsdelivr',
+      license: 'MIT',
+      css: [
+        { url: JSD + 'katex@0.19.1/dist/katex.min.css', integrity: 'sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG' }
+      ],
+      js: [
+        { url: JSD + 'katex@0.19.1/dist/katex.min.js', integrity: 'sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE' },
+        { url: JSD + 'katex@0.19.1/dist/contrib/auto-render.min.js', integrity: 'sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz' }
+      ],
+      globals: ['katex', 'renderMathInElement']
+    }
+  };
+  /* name: { provider: 'google', family: '<tham số family của css2>' }. Google Fonts trả CSS động nên không có SRI.
+     Ví dụ: inter: { provider: 'google', family: 'Inter:wght@400;600;700' } → Kit.font('inter'). */
+  var FONTS = {};
+  var FONT_HOSTS = { google: ['fonts.googleapis.com', 'fonts.gstatic.com'] };
+
+  function hosts() {
+    var out = {};
+    Object.keys(LIBS).forEach(function (k) {
+      (LIBS[k].css || []).concat(LIBS[k].js || []).forEach(function (f) { out[new URL(f.url).host] = 1; });
+    });
+    Object.keys(FONTS).forEach(function (k) { (FONT_HOSTS[FONTS[k].provider] || []).forEach(function (h) { out[h] = 1; }); });
+    return Object.keys(out);
+  }
+
+  if (typeof module === 'object' && module.exports) { module.exports = { libs: LIBS, fonts: FONTS, hosts: hosts() }; return; }
+
+  var Kit = root.Kit;
+  var freeze = function (o) {
+    Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k] === 'object') freeze(o[k]); });
+    return Object.freeze(o);
+  };
+  Kit.libs = freeze(LIBS);
+  Kit.fonts = freeze(FONTS);
+
+  /* Một thẻ <script> / <link> ngoài, có integrity + crossorigin; lỗi mạng hoặc sai SRI → reject. */
+  function tag(kind, f) {
+    return new Promise(function (ok, fail) {
+      var el = document.createElement(kind === 'css' ? 'link' : 'script');
+      if (kind === 'css') { el.rel = 'stylesheet'; el.href = f.url; } else { el.src = f.url; el.async = false; }
+      if (f.integrity) el.integrity = f.integrity;
+      el.crossOrigin = 'anonymous';
+      el.referrerPolicy = 'no-referrer';
+      el.onload = function () { ok(); };
+      el.onerror = function () { fail(new Error('cannot load ' + f.url)); };
+      document.head.appendChild(el);
+    });
+  }
+  function present(globals) { return (globals || []).every(function (g) { return !!root[g]; }); }
+
+  var loading = {};
+  /** Kit.lib('katex').then(…): nạp một lần; reject (kèm console.error) khi không nạp được, trang tự chọn cách lùi. */
+  Kit.lib = function (name) {
+    if (loading[name]) return loading[name];
+    var L = LIBS[name];
+    if (!L) return Promise.reject(new Error('Kit.lib: unknown library "' + name + '" (declare it in common/ui/js/core/libs.js)'));
+    if (present(L.globals)) return (loading[name] = Promise.resolve(L));
+    var css = (L.css || []).map(function (f) { return tag('css', f); });
+    var js = (L.js || []).reduce(function (p, f) { return p.then(function () { return tag('js', f); }); }, Promise.resolve());
+    loading[name] = Promise.all(css.concat(js)).then(function () {
+      if (!present(L.globals)) throw new Error('globals missing: ' + L.globals.join(', '));
+      return L;
+    }).catch(function (e) {
+      console.error('Kit.lib(' + name + '@' + L.version + '): ' + e.message);
+      throw e;
+    });
+    return loading[name];
+  };
+
+  var fontDone = {};
+  /** Kit.font('inter'): chèn preconnect + stylesheet một lần. Font lỗi thì trình duyệt dùng font dự phòng của token. */
+  Kit.font = function (name) {
+    var F = FONTS[name];
+    if (!F) { console.error('Kit.font: unknown font "' + name + '" (declare it in common/ui/js/core/libs.js)'); return; }
+    if (fontDone[name]) return;
+    fontDone[name] = true;
+    if (F.provider === 'google') {
+      FONT_HOSTS.google.forEach(function (h) {
+        if (document.querySelector('link[rel="preconnect"][href="https://' + h + '"]')) return;
+        var p = document.createElement('link');
+        p.rel = 'preconnect'; p.href = 'https://' + h;
+        if (h === 'fonts.gstatic.com') p.crossOrigin = 'anonymous';
+        document.head.appendChild(p);
+      });
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=' + F.family.replace(/ /g, '+') + '&display=swap';
+      document.head.appendChild(l);
+    }
+  };
+})(typeof window !== 'undefined' ? window : this);

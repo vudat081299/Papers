@@ -13,7 +13,6 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 | `md-annotate/` | app chép nguyên | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
 | `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng |
 | `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
-| `common/vendor/` | thư viện | KaTeX chép vào repo, không sửa tay |
 | `kit.html` | trang mẫu | mỗi component một mục, bản chạy + HTML để chép |
 | `templates/` | khuôn | `chapter.html` (khung) + `chapter.json` (nội dung) |
 | `tools/` | công cụ | `smoke.cjs` đo trang; `snapshot-text.cjs` + `compare-snapshots.cjs` so chữ trước / sau; `html-to-content.cjs` tách nội dung trang cũ ra JSON |
@@ -46,9 +45,9 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 ## App chép nguyên (step-planner, md-annotate)
 
 - Hai thư mục này chép nguyên từ `vudat081299.github.io` (commit `da6529a`); luật của chúng ở `CLAUDE.md` trong thư mục.
-- Không áp luật kit, nội dung JSON theo `CONTENT-SCHEMA.md`, không CDN, không `DECISIONS.md`.
+- Không áp luật kit, nội dung JSON theo `CONTENT-SCHEMA.md`, luật `libs.js` / `Kit.lib`, không `DECISIONS.md`.
 - Đồng bộ bằng cách chép lại từ repo nguồn (`cp -a`). Không sửa tay, trừ khi sửa một đường dẫn bị hỏng do đổi chỗ.
-- `md-annotate` tải marked, DOMPurify từ cdnjs và font từ Google Fonts; `step-planner` tải font từ Google Fonts.
+- Chúng giữ link CDN riêng: `md-annotate` tải marked, DOMPurify từ cdnjs và font từ Google Fonts; `step-planner` tải font từ Google Fonts.
 - Mỗi app có mục trong `data/collection.js`; `href="../"` của chúng trỏ về trang chủ này.
 
 ## Bộ tài liệu của một thư mục
@@ -93,8 +92,10 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 - Màu, cỡ, bo góc, khoảng cách: chỉ dùng token (`common/ui/css/tokens/`). Không mã màu thô trong component hay page.
 - Theme lần đầu theo hệ điều hành; nút theme lưu lựa chọn ở `localStorage['hub-theme']` và lựa chọn ấy thắng.
 - Vạch chỉ ở một hoặc hai cạnh thì góc vuông; viền đủ bốn cạnh thì bo góc.
-- Không CDN, không font tải từ ngoài, không request ra ngoài site lúc chạy. Thư viện cần dùng thì chép vào `common/vendor/<tên>/`
-  kèm `LICENSE` và `VERSION`.
+- Thư viện, font ngoài (CDN, Google Fonts) được dùng khi tiện và có ích. Mỗi cái khai báo một lần ở `common/ui/js/core/libs.js`:
+  ghim version, có SRI `integrity` (sha384) khi provider cho phép.
+- Nạp qua adapter `Kit.lib(name)` / `Kit.font(name)`. Page và component không ghi URL ngoài; thiếu thì thêm mục vào `libs.js`.
+- Thư viện ngoài nạp hỏng thì trang vẫn đọc được (lùi về chữ thô, báo ở console). Cách dùng: `common/ui/README.md`, mục External libraries.
 - Không build, không framework. JS thường (không ES module). Trang nội dung cần HTTP (xem "Nội dung tách khỏi code").
 - Truy cập: tương phản đủ, có vòng focus, vùng chạm ≥ 44px trên màn cảm ứng, SVG có `role="img"` và `aria-label`,
   có `prefers-reduced-motion`.
@@ -110,7 +111,7 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 ## Kiểm trước khi commit
 
-- `python3 -m http.server 8000` rồi `node tools/smoke.cjs`: không lỗi console, không request ra ngoài, không tràn ngang
+- `python3 -m http.server 8000` rồi `node tools/smoke.cjs`: không lỗi console, không request ra host không khai báo ở `libs.js`, không tràn ngang
   (cả repo mất vài phút; `--timeout`, `BASE`: `README.md`, mục Chạy ở máy).
 - Sửa kit thì mở `kit.html` và vài trang đại diện, sáng và tối, máy tính và điện thoại.
 - Trang có hình tương tác: bấm thử mọi nút, kéo mọi thanh trượt, so số hiện ra với số tính tay.

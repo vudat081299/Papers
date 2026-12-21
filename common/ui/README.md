@@ -1,6 +1,6 @@
 # `common/ui/` — UI kit dùng chung
 
-Mọi page của repo, ở bất kỳ độ sâu nào, dùng chung bộ này. Không build, không CDN, không font ngoài.
+Mọi page của repo, ở bất kỳ độ sâu nào, dùng chung bộ này. Không build. Thư viện, font ngoài chỉ nạp qua `Kit.lib` / `Kit.font` (mục External libraries).
 Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở gốc repo. Khuôn một chương: [`templates/chapter.html`](../../templates/chapter.html).
 
 ## Gắn vào một trang
@@ -29,13 +29,12 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` (riêng `matrix.css` đi với `js/viz/matrix.js`) |
 | `css/utilities/utilities.css` | lớp một việc, luật in |
 | `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
-| `js/core/` | `dom.js`, `base-url.js`, `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `loader.js` (bản đồ markup → module) |
+| `js/core/` | `dom.js`, `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `loader.js` (bản đồ markup → module) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
 | `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
 | `CONTENT-SCHEMA.md` | định dạng file nội dung JSON (mọi loại khối, cú pháp chữ trong dòng) |
 | `demo/` | `content-demo.json` cho mục Content của `kit.html` |
-| `../vendor/katex/` | KaTeX (bản 0.19.1, chỉ `.woff2`), nạp lười |
 
 ## Bộ nạp: markup → module
 
@@ -83,11 +82,23 @@ thêm một dòng `@import` vào `kit.css` và một dòng vào `MANIFEST`, thê
 
 API chung (`js/core/`): `Kit.$`, `Kit.$$`, `Kit.h(tag, attrs, children)`, `Kit.slug`, `Kit.uid`, `Kit.clamp`, `Kit.icon(name)`,
 `Kit.url(rel)`, `Kit.root`, `Kit.loadScript`, `Kit.loadCss`, `Kit.isCurrent(href)`, `Kit.on(name, fn)`, `Kit.emit(name, detail)`,
-`Kit.store.get/set/remove`, `Kit.define`, `Kit.use`, `Kit.ready`.
+`Kit.store.get/set/remove`, `Kit.define`, `Kit.use`, `Kit.ready`, `Kit.lib(name)`, `Kit.libs`, `Kit.font(name)`.
 
 `Kit.anchor.settle()` canh lại đích `#neo` (gọi sau khi tự chèn nội dung lớn phía trên đích lúc tải).
 
 Sự kiện (`Kit.on`): `theme {dark}`, `step {index, total, el}`, `tabs {index, el}`, `modal {open, el}`, `menu {value, item, menu}`, `content-ready {mount, data}`, `ready {modules}`.
+
+## External libraries (`Kit.lib`)
+
+- Registry duy nhất: `js/core/libs.js`. `LIBS`: thư viện CDN (version ghim, `css` / `js` kèm SRI `integrity`, `globals` phải có sau khi nạp).
+  `FONTS`: font ngoài (`provider: 'google'`, `family` theo tham số `css2`).
+- Page và component không ghi URL ngoài. Cần thư viện mới: thêm mục vào `LIBS`, tính SRI bằng
+  `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
+- `Kit.lib('katex')` → Promise: nạp css + js một lần (js theo thứ tự, `crossorigin="anonymous"`), xong khi mọi `globals` có mặt.
+  Lỗi mạng / sai SRI / thiếu global: `console.error` một dòng và reject; component tự lùi (KaTeX: giữ nguyên TeX, hiện `.k-callout--warn`).
+- `Kit.libs`: registry chỉ đọc. `Kit.font('<tên>')`: chèn `preconnect` + stylesheet một lần; font lỗi thì dùng font dự phòng của token.
+- Đang khai báo: `katex` 0.19.1 (jsDelivr, gồm `contrib/auto-render`; font KaTeX tự tải theo `katex.min.css`). Chưa có font ngoài.
+- `tools/smoke.cjs` `require` file này: request ra host không có trong registry là lỗi.
 
 ## Nội dung từ JSON — `content.js`
 
@@ -220,6 +231,7 @@ TeX thẳng trong chữ: `$x$`, `$$…$$`, `\(…\)`, `\[…\]`; `\$` cho dấu 
 Macro: `\R`, `\E`, `\softmax`. Khung:
 `div.k-formula` > `p.k-label.k-formula__label`, `div.k-formula__tex`, `dl.k-formula__legend` (dt ký hiệu, dd nghĩa), `p.k-formula__say`.
 `Kit.math.render(el)` sau khi chèn chữ mới; `Kit.math.tex(src, el, display)`; `Kit.math.ready`.
+KaTeX nạp qua `Kit.lib('katex')`; nạp hỏng thì giữ nguyên TeX và hiện một `.k-callout--warn` đầu bài.
 
 ### Visualization — `figure-viz.css`, `controls.css`
 

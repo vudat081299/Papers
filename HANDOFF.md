@@ -21,4 +21,4 @@
 
 - Bật GitHub Pages: Settings → Pages → Source = *Deploy from a branch* → nhánh `claude/eloquent-heisenberg-d5el8g`, thư mục `/ (root)`;
   rồi kiểm `https://vudat081299.github.io/Papers/`. Không bật được từ máy dựng trang (API Pages bị chặn).
-- `step-planner/` và `md-annotate/` chép nguyên từ `vudat081299.github.io`: giữ hay bỏ `DECISIONS.md` của chúng, và giữ hay thay CDN (cdnjs, Google Fonts) bằng bản chép vào `common/vendor/`.
+- `step-planner/` và `md-annotate/` chép nguyên từ `vudat081299.github.io`: giữ hay bỏ `DECISIONS.md` của chúng.

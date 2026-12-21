@@ -332,9 +332,9 @@
           </div>
         </section>
 
-        <section class="k-section g-demo" id="formula" data-files="css/components/formula.css · math.js · common/vendor/katex/">
+        <section class="k-section g-demo" id="formula" data-files="css/components/formula.css · math.js · core/libs.js">
           <div class="k-section__head"><h3>Formula</h3></div>
-          <p>Viết TeX thẳng trong chữ: $x$ trong câu, <code>$$…$$</code> thành khối. KaTeX nạp từ <code>common/vendor/katex/</code>, chỉ khi trang có công thức.</p>
+          <p>Viết TeX thẳng trong chữ: $x$ trong câu, <code>$$…$$</code> thành khối. KaTeX nạp từ CDN qua <code>Kit.lib('katex')</code> (khai báo ở <code>common/ui/js/core/libs.js</code>), chỉ khi trang có công thức.</p>
           <div class="g-live">
             <div class="k-formula">
               <p class="k-label k-formula__label">Formula</p>
