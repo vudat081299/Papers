@@ -7,7 +7,11 @@ Kit.define('modal', function (Kit) {
   var opener = null;
   function open(x) {
     var d = get(x);
-    if (!d || d.open) return;
+    if (!d) return;
+    if (d.open) {   // đang đóng dở (hiệu ứng 180 ms): huỷ đóng, giữ popup mở
+      if (d.classList.contains('is-closing')) { clearTimeout(d._kClose); d.classList.remove('is-closing'); }
+      return;
+    }
     opener = document.activeElement;
     d.classList.remove('is-closing');
     d.showModal();
@@ -27,7 +31,7 @@ Kit.define('modal', function (Kit) {
     };
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
     d.classList.add('is-closing');
-    setTimeout(done, 180);
+    d._kClose = setTimeout(done, 180);
   }
   function wire(d) {
     if (d.dataset.kWired) return;
@@ -40,8 +44,13 @@ Kit.define('modal', function (Kit) {
       if (!Kit.$('[data-k-close]', head)) head.appendChild(Kit.h('button', { class: 'k-icbtn k-icbtn--ghost', type: 'button', 'data-k-close': '', 'aria-label': 'Close', html: Kit.icon('close') }));
     });
     d.addEventListener('cancel', function (e) { e.preventDefault(); close(d); });
+    // Lớp mờ: chỉ đóng khi nhấn và thả đều trên lớp mờ (kéo bôi chữ trong popup rồi thả ra ngoài thì không đóng).
+    var downOut = false;
+    d.addEventListener('pointerdown', function (e) { downOut = e.target === d; });
     d.addEventListener('click', function (e) {
-      if (e.target === d || e.target.closest('[data-k-close]')) close(d);
+      var out = e.target === d && downOut;
+      downOut = false;
+      if (out || e.target.closest('[data-k-close]')) close(d);
     });
   }
   function create(o) {

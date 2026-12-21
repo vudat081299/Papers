@@ -1,6 +1,7 @@
 /* components/theme.js — sáng / tối. Lần đầu theo hệ điều hành; bấm nút [data-k-theme] thì lựa chọn được lưu
    (localStorage 'hub-theme', chung cả site) và thắng. Xuất: Kit.theme.isDark(), Kit.theme.set('dark'|'light'|null), toggle().
-   Phát k:theme {dark} mỗi khi theme thật sự đổi (viz vẽ lại theo đó). */
+   Phát k:theme {dark} mỗi khi theme thật sự đổi (viz vẽ lại theo đó).
+   Nút là công tắc: tên cố định "Dark theme", trạng thái ở aria-pressed (không đổi nhãn theo trạng thái, tránh báo hai lần). */
 Kit.define('theme', function (Kit) {
   'use strict';
   var KEY = 'hub-theme';
@@ -12,8 +13,8 @@ Kit.define('theme', function (Kit) {
     var d = isDark();
     Kit.$$('[data-k-theme]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(d));
-      b.setAttribute('aria-label', d ? 'Switch to light theme' : 'Switch to dark theme');
-      b.title = d ? 'Light theme' : 'Dark theme';
+      b.setAttribute('aria-label', 'Dark theme');
+      b.title = 'Dark theme';
     });
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();

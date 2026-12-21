@@ -5,6 +5,13 @@
    của cột cũng được thêm .num (tiêu đề canh phải theo số). Xuất: Kit.tableSheet.enhance(table), alignNum(table). */
 Kit.define('table-sheet', function (Kit) {
   'use strict';
+  /* Chữ để lọc: bỏ dấu (NFD), đ → d, chữ thường, bỏ dấu phẩy ngăn hàng nghìn (1,400 = 1400),
+     mọi chuỗi không phải chữ / số thành một dấu cách; không cắt độ dài.
+     Ô lọc rỗng → mọi hàng; ô lọc chỉ có ký hiệu (—, -, …) → so nguyên văn. */
+  function fold(s) {
+    return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd')
+      .toLowerCase().replace(/(\d),(?=\d{3})/g, '$1').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  }
   function cellVal(td, mode) {
     var raw = td ? (td.getAttribute('data-value') || td.textContent.trim()) : '';
     if (mode === 'num') { var n = parseFloat(raw.replace(/[ ,_]/g, '').replace(/[^0-9eE.+\-]/g, '')); return isNaN(n) ? -Infinity : n; }
@@ -29,10 +36,13 @@ Kit.define('table-sheet', function (Kit) {
       var empty = Kit.h('tr', { class: 'k-sheet__empty', hidden: true }, Kit.h('td', { colspan: String((table.tHead && table.tHead.rows[0].cells.length) || 1) }, 'No matching rows'));
       tbody.appendChild(empty);
       var input = Kit.h('input', { class: 'k-input', type: 'search', placeholder: table.getAttribute('data-k-filter') || 'Filter rows…', 'aria-label': 'Filter rows' });
-      var norm = function (s) { return Kit.slug(s).replace(/-/g, ' '); };
       input.addEventListener('input', function () {
-        var q = norm(input.value), n = 0;
-        rows.forEach(function (r) { var ok = !q || norm(r.textContent).indexOf(q) >= 0; r.hidden = !ok; if (ok) n++; });
+        var raw = input.value.trim().toLowerCase(), q = fold(raw), n = 0;
+        rows.forEach(function (r) {
+          var t = Array.prototype.map.call(r.cells, function (c) { return c.textContent; }).join(' ');   // ô cách nhau một dấu cách
+          var ok = !raw || (q ? fold(t).indexOf(q) >= 0 : t.toLowerCase().indexOf(raw) >= 0);
+          r.hidden = !ok; if (ok) n++;
+        });
         empty.hidden = n > 0; setCount(n);
       });
       sheet.insertBefore(Kit.h('div', { class: 'k-sheet__tools' }, [input, count]), sheet.firstChild);

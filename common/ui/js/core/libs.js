@@ -49,23 +49,32 @@
   Kit.libs = freeze(LIBS);
   Kit.fonts = freeze(FONTS);
 
-  /* Một thẻ <script> / <link> ngoài, có integrity + crossorigin; lỗi mạng hoặc sai SRI → reject. */
+  /* Một thẻ <script> / <link> ngoài, có integrity + crossorigin; lỗi mạng hoặc sai SRI → reject.
+     Script async = true: CDN chậm không chặn hàng đợi script của kit (base-url.js nạp module async = false);
+     thứ tự các file của một thư viện giữ bằng chuỗi promise trong Kit.lib. Tải xong một url thì nhớ, lỗi thì quên để thử lại. */
+  var tags = {};
   function tag(kind, f) {
-    return new Promise(function (ok, fail) {
+    if (tags[f.url]) return tags[f.url];
+    return (tags[f.url] = new Promise(function (ok, fail) {
       var el = document.createElement(kind === 'css' ? 'link' : 'script');
-      if (kind === 'css') { el.rel = 'stylesheet'; el.href = f.url; } else { el.src = f.url; el.async = false; }
+      if (kind === 'css') { el.rel = 'stylesheet'; el.href = f.url; } else { el.src = f.url; el.async = true; }
       if (f.integrity) el.integrity = f.integrity;
       el.crossOrigin = 'anonymous';
       el.referrerPolicy = 'no-referrer';
       el.onload = function () { ok(); };
-      el.onerror = function () { fail(new Error('cannot load ' + f.url)); };
+      el.onerror = function () {
+        delete tags[f.url];
+        if (el.parentNode) el.parentNode.removeChild(el);
+        fail(new Error('cannot load ' + f.url));
+      };
       document.head.appendChild(el);
-    });
+    }));
   }
   function present(globals) { return (globals || []).every(function (g) { return !!root[g]; }); }
 
   var loading = {};
-  /** Kit.lib('katex').then(…): nạp một lần; reject (kèm console.error) khi không nạp được, trang tự chọn cách lùi. */
+  /** Kit.lib('katex').then(…): nạp một lần; reject (kèm console.error) khi không nạp được, trang tự chọn cách lùi.
+      Promise bị reject không được nhớ: gọi lại sau khi mạng trở lại thì nạp lại. */
   Kit.lib = function (name) {
     if (loading[name]) return loading[name];
     var L = LIBS[name];
@@ -78,6 +87,7 @@
       return L;
     }).catch(function (e) {
       console.error('Kit.lib(' + name + '@' + L.version + '): ' + e.message);
+      delete loading[name];
       throw e;
     });
     return loading[name];

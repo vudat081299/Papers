@@ -1,6 +1,7 @@
 /* components/stepper.js — đi từng bước.
    <div class="k-stepper" aria-label="Tên"><ol class="k-stepper__steps"><li class="k-stepper__step"><h4>…</h4><p>…</p></li>…</ol></div>
-   Kit thêm thanh trên (Step n / N + vạch bấm được) và chân (Previous · Show all · Next). Phím ← → khi focus trong stepper.
+   Kit thêm thanh trên (Step n / N + vạch bấm được) và chân (Previous · Show all · Next). Phím ← → khi focus trong stepper (trừ lúc Show all).
+   Show all là nút bật / tắt: nhãn cố định, trạng thái ở aria-pressed. Nút đang focus bị khoá (Next ở bước cuối…) thì focus sang nút kia.
    Phát k:step {index, total, el} — viz đồng bộ theo bước: Kit.on('step', d => { if (d.el.id === 'x') … }).
    Xuất: Kit.stepper.go(el, index). */
 Kit.define('stepper', function (Kit) {
@@ -36,8 +37,10 @@ Kit.define('stepper', function (Kit) {
         d.setAttribute('aria-current', k === i ? 'step' : 'false');
       });
       count.textContent = all ? 'All ' + n + ' steps' : 'Step ' + (i + 1) + ' / ' + n;
+      var had = document.activeElement;
       prev.disabled = all || i === 0;
       next.disabled = all || i === n - 1;
+      if ((had === prev || had === next) && had.disabled) (had === next ? (prev.disabled ? toggle : prev) : (next.disabled ? toggle : next)).focus();
       if (!quiet) Kit.emit('step', { index: i, total: n, el: root });
     }
     root._kGo = go;
@@ -47,11 +50,10 @@ Kit.define('stepper', function (Kit) {
       all = !all;
       root.classList.toggle('is-all', all);
       toggle.setAttribute('aria-pressed', String(all));
-      toggle.textContent = all ? 'One at a time' : 'Show all';
       go(i, true);
     });
     root.addEventListener('keydown', function (e) {
-      if (e.target.matches('input, textarea, select')) return;
+      if (all || e.target.matches('input, textarea, select')) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); }
     });

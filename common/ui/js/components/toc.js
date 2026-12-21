@@ -3,7 +3,7 @@
    Markup: <aside class="k-toc" data-k-toc></aside>  (data-k-toc="h2" để chỉ lấy h2). Trang có details.k-details thì thêm nút Expand all. */
 Kit.define('toc', function (Kit) {
   'use strict';
-  var links = [], heads = [], sheet;
+  var links = [], heads = [], marks = [], sheet;
   function build(box) {
     var article = Kit.$('.k-article') || Kit.$('main');
     if (!article) return;
@@ -37,14 +37,16 @@ Kit.define('toc', function (Kit) {
     foot.appendChild(Kit.h('a', { class: 'k-btn k-btn--sm k-btn--ghost', href: '#top' }, '↑ Back to top'));
     box.appendChild(foot);
     links = Kit.$$('a', list);
+    // Scroll-spy đo đúng phần tử link nhảy tới: section (khi link trỏ id của section) hoặc chính tiêu đề.
+    marks = heads.map(function (h) { return (h.dataset.kTarget && document.getElementById(h.dataset.kTarget)) || h; });
     return list;
   }
   function spy() {
     var y = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 72) + 8;
     var cur = -1;
-    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top <= y) cur = i; });
+    marks.forEach(function (m, i) { if (m.getBoundingClientRect().top <= y) cur = i; });
     var bottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-    if (bottom && heads.length) cur = heads.length - 1;
+    if (bottom && marks.length) cur = marks.length - 1;
     [links, sheet ? Kit.$$('a', sheet) : []].forEach(function (set) {
       set.forEach(function (a, i) {
         a.classList.toggle('is-active', i === cur);
