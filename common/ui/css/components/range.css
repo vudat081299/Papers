@@ -1,0 +1,9 @@
+/* THANH TRƯỢT — input.k-range. Phần đã kéo tô theo --k-fill: V.bind (hình) hoặc js/components/range.js (thanh trượt chưa nối) đặt. */
+.k-range { width: 100%; height: var(--h-sm); margin: 0; background: transparent; -webkit-appearance: none; appearance: none; }
+.k-range::-webkit-slider-runnable-track { height: 4px; border-radius: var(--r-pill); background: linear-gradient(var(--accent-strong), var(--accent-strong)) 0 / var(--k-fill, 50%) 100% no-repeat, var(--line); }
+.k-range::-moz-range-track { height: 4px; border-radius: var(--r-pill); background: var(--line); }
+.k-range::-moz-range-progress { height: 4px; border-radius: var(--r-pill); background: var(--accent-strong); }
+.k-range::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; border: 2px solid var(--surface); border-radius: var(--r-pill); background: var(--accent-strong); box-shadow: 0 0 0 1px var(--ink-4); -webkit-appearance: none; appearance: none; }
+.k-range::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid var(--surface); border-radius: var(--r-pill); background: var(--accent-strong); box-shadow: 0 0 0 1px var(--ink-4); }
+.k-range:focus-visible { outline-offset: 4px; }
+@media (pointer: coarse) { .k-range { height: var(--h-touch); } }

@@ -1,13 +1,14 @@
 /* DROPDOWN — hai dạng, JS ở js/components/dropdown.js:
-   1. Ô chọn: <select data-k-dropdown> được thay giao diện bằng nút .k-dd__btn (role=combobox) + danh sách nổi .k-dd__pop (listbox).
+   1. Ô chọn: mọi <select> (trừ data-k-dropdown="off", multiple, size > 1) được thay giao diện bằng nút .k-dd__btn (role=combobox) + danh sách nổi .k-dd__pop (listbox).
       <select> vẫn trong DOM, giữ value, vẫn phát change; ẩn khỏi mắt (.k-dd__native).
    2. Menu hành động: .k-menu > nút [data-k-menu] + .k-menu__list (role=menu) gồm .k-menu__item, .k-menu__sep, .k-menu__group.
    Danh sách nổi ở lớp trên cùng (popover; trình duyệt cũ: position fixed), canh dưới nút, thiếu chỗ thì lật lên. */
 
 /* Nút mở của ô chọn */
+/* !important: thắng style="width:100%" viết sẵn trên select (select ẩn mà rộng 100% khối chứa gần nhất thì tràn ngang trang) */
 select.k-dd__native {
-  position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; border: 0;
-  opacity: 0; pointer-events: none; clip-path: inset(50%);
+  position: absolute; width: 1px !important; min-width: 0 !important; max-width: 1px !important; height: 1px !important; min-height: 0;
+  margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; clip-path: inset(50%); overflow: hidden;
 }
 .k-dd__btn {
   display: flex; align-items: center; gap: var(--s2); width: 100%; min-width: 0; min-height: var(--h); padding: 0 var(--s2) 0 var(--s3);
@@ -45,6 +46,7 @@ select.k-dd__native {
 
 .k-dd__search { flex: none; padding: var(--s1); border-bottom: 1px solid var(--line-2); }
 .k-dd__search .k-input { height: var(--h-sm); }
+@media (pointer: coarse) { .k-dd__search .k-input { height: var(--h-touch); } }
 .k-dd__list { flex: 1 1 auto; min-height: 0; padding: var(--s1); overflow: auto; overscroll-behavior: contain; }
 .k-dd__empty { margin: 0; padding: var(--s2) var(--s3); color: var(--ink-3); font-size: var(--fs-sm); }
 

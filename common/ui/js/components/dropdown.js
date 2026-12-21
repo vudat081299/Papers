@@ -1,15 +1,18 @@
 /* dropdown.js — ô chọn tự dựng và menu hành động. CSS: css/components/dropdown.css. Tài liệu: common/ui/README.md, mục Dropdown.
-   1. Ô chọn (mẫu WAI-ARIA select-only combobox): <select data-k-dropdown> → nút role=combobox + danh sách nổi role=listbox.
-      <select> vẫn là nguồn giá trị: form vẫn gửi, JS gán .value / .selectedIndex hay thay <option> thì nút tự cập nhật,
-      chọn một mục thì đặt value và phát input + change trên <select>. <optgroup> → nhóm có tiêu đề; option disabled → không chọn được.
+   1. Ô chọn (mẫu WAI-ARIA select-only combobox): MỌI <select> của trang → nút role=combobox + danh sách nổi role=listbox.
+      Bỏ qua: data-k-dropdown="off" (trên select hoặc phần tử bọc), multiple, size > 1. Select chèn sau khi tải: tự bắt (MutationObserver).
+      <select> vẫn là nguồn giá trị: form vẫn gửi; JS gán .value / .selectedIndex / option.selected, thay <option>, đổi disabled
+      thì nút tự cập nhật; chọn một mục thì đặt option.selected và phát input + change trên <select>.
+      <optgroup> → nhóm có tiêu đề; option disabled → không chọn được.
       data-k-dropdown="search" (hoặc thuộc tính data-k-search): thêm ô lọc ở đầu danh sách. data-hint trên option: dòng phụ.
       data-k-size="sm": nút cao 32px (màn cảm ứng vẫn 44px).
    2. Menu (mẫu WAI-ARIA menu button): .k-menu > button[data-k-menu] + .k-menu__list > .k-menu__item (button | a).
       Chọn một mục: phát CustomEvent "k-menu" (bubbles) trên .k-menu, detail {value, item}, và Kit.emit('menu', {value, item, menu}).
-   Phím — ô chọn: ↓ ↑ Enter Space mở; khi mở: ↓ ↑ Home End PageUp PageDown, gõ chữ nhảy tới mục, Enter / Space chọn, Esc đóng, Tab chọn rồi đi tiếp.
+   Phím — ô chọn: ↓ ↑ Home End hoặc gõ chữ mở; khi mở: ↓ ↑ Home End PageUp PageDown, gõ chữ nhảy tới mục, Enter / Space chọn, Esc đóng, Tab chọn rồi đi tiếp.
    Menu: ↓ / Enter / Space mở ở mục đầu, ↑ mở ở mục cuối; khi mở: ↓ ↑ (vòng), Home End, gõ chữ, Enter / Space chạy, Esc / Tab đóng.
-   Bấm ra ngoài: đóng. Cuộn: danh sách đi theo nút, nút khuất thì đóng. Đổi cỡ cửa sổ: đóng.
-   API: Kit.dropdown.init(root) (quét lại sau khi tự chèn markup), enhance(select), menu(trigger), close(). */
+   Bấm ra ngoài: đóng. Cuộn: danh sách đi theo nút, nút khuất thì đóng. Đổi bề ngang cửa sổ: đóng; đổi chiều cao (bàn phím ảo): đặt lại chỗ.
+   Trong <dialog> đang mở: danh sách gắn vào dialog (ngoài dialog là inert).
+   API: Kit.dropdown.init(root), enhance(select), sync(select), menu(trigger), close(). */
 Kit.define('dropdown', function (Kit) {
   'use strict';
   var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -17,6 +20,8 @@ Kit.define('dropdown', function (Kit) {
   var cur = null;            // danh sách đang mở: {kind, pop, anchor, …}
   var typed = '', typedAt = 0;
   var bound = false;
+  /* Bấm (hoặc Space) lên nút đang mở chỉ để đóng: nuốt đúng cú click đi kèm. until = Infinity khi còn giữ, = thả + 400ms sau khi thả. */
+  var swallow = null;        // {el, until}
 
   function fold(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim(); }
   function typeahead(ch) {
@@ -30,12 +35,13 @@ Kit.define('dropdown', function (Kit) {
   function place() {
     if (!cur) return;
     var pop = cur.pop, r = cur.anchor.getBoundingClientRect(), gap = 4, edge = 8;
+    var vv = window.visualViewport, vh = vv ? Math.min(innerHeight, vv.height + vv.offsetTop) : innerHeight;   // trừ bàn phím ảo
     var maxX = innerWidth - edge, minX = edge;
     pop.style.minWidth = Math.round(Math.min(Math.max(r.width, cur.kind === 'menu' ? 180 : 0), maxX - minX)) + 'px';
     pop.style.maxWidth = Math.floor(maxX - minX) + 'px';
     pop.style.maxHeight = '';
     var ph = pop.offsetHeight, pw = pop.offsetWidth;
-    var below = innerHeight - r.bottom - gap - edge, above = r.top - gap - edge;
+    var below = vh - r.bottom - gap - edge, above = r.top - gap - edge;
     var up = ph > below && above > below;
     var room = Math.max(Math.min(up ? above : below, 420), 140);
     pop.style.maxHeight = Math.floor(room) + 'px';
@@ -88,22 +94,39 @@ Kit.define('dropdown', function (Kit) {
     bound = true;
     document.addEventListener('pointerdown', function (e) {
       if (!cur || cur.pop.contains(e.target)) return;
-      if (cur.anchor.contains(e.target)) cur.anchor.setAttribute('data-k-dd-just', '');   // bấm lại nút mở: chỉ đóng
+      if (cur.anchor.contains(e.target)) swallow = { el: cur.anchor, until: Infinity };   // bấm lại nút mở: chỉ đóng
       close(false);
     }, true);
+    document.addEventListener('pointerup', function () { if (swallow && swallow.until === Infinity) swallow.until = Date.now() + 400; }, true);
+    document.addEventListener('pointercancel', function () { swallow = null; }, true);   // cuộn bằng cảm ứng: không có click theo sau
     document.addEventListener('scroll', function (e) {
       if (!cur || (e.target.nodeType === 1 && cur.pop.contains(e.target))) return;
       if (anchorShown(cur.anchor)) place(); else close(false);
     }, true);
-    window.addEventListener('resize', function () { close(false); });
+    var onResize = function () { if (!cur) return; if (innerWidth !== cur.w) close(false); else place(); };
+    window.addEventListener('resize', onResize);
+    if (window.visualViewport) visualViewport.addEventListener('resize', onResize);
     document.addEventListener('focusin', function (e) {
       if (cur && !cur.pop.contains(e.target) && e.target !== cur.anchor) close(false);
     });
   }
   function consumeJust(btn) {
-    if (!btn.hasAttribute('data-k-dd-just')) return false;
-    btn.removeAttribute('data-k-dd-just');
-    return true;
+    var s = swallow;
+    swallow = null;
+    return !!s && s.el === btn && Date.now() <= s.until;
+  }
+  function guardKey(el) {            // Space đã chọn / đóng trên keydown: nút sẽ nhận click lúc nhả phím
+    swallow = { el: el, until: Infinity };
+  }
+  function keyGuardRelease(e) {
+    if (e.key === ' ' && swallow && swallow.el === e.currentTarget) swallow.until = Date.now() + 100;
+  }
+  /* Bấm vào chỗ không chọn được trong danh sách (tiêu đề nhóm, thanh cuộn, lề): giữ focus ở chỗ cũ để phím vẫn chạy. */
+  function keepFocus(pop, except) {
+    pop.addEventListener('mousedown', function (e) {
+      if (except && except(e.target)) return;
+      e.preventDefault();
+    });
   }
 
   /* ================= 1. Ô CHỌN ================= */
@@ -121,9 +144,12 @@ Kit.define('dropdown', function (Kit) {
     } else if (sel.name) btn.setAttribute('aria-label', sel.name);
   }
 
+  function skip(sel) {
+    return !sel || sel.tagName !== 'SELECT' || sel.multiple || sel.size > 1 || !!sel.closest('[data-k-dropdown="off"]');
+  }
   function enhance(sel) {
-    if (!sel || sel.tagName !== 'SELECT' || sel.multiple || sel.hasAttribute('data-k-dd-on')) return null;
-    sel.setAttribute('data-k-dd-on', '');
+    if (skip(sel) || sel._kdd) return null;
+    patchProto();
     var search = sel.getAttribute('data-k-dropdown') === 'search' || sel.hasAttribute('data-k-search');
     var val = Kit.h('span', { class: 'k-dd__val', 'data-placeholder': sel.getAttribute('data-placeholder') || '' });
     var btn = Kit.h('button', {
@@ -135,27 +161,25 @@ Kit.define('dropdown', function (Kit) {
     if (sel.id) btn.id = sel.id + '-k-dd';
     labelFor(sel, btn);                     // trước khi chèn nút: nút sẽ thành phần tử được <label> trỏ tới (bấm nhãn mở danh sách)
     sel.before(btn);
+    sel.setAttribute('data-k-dd-on', '');
     sel.classList.add('k-dd__native');
     sel.tabIndex = -1;
     sel.setAttribute('aria-hidden', 'true');
     var st = { sel: sel, btn: btn, val: val, search: search };
     btn._kdd = st;
+    sel._kdd = st;
 
     function refresh() {
       var o = sel.options[sel.selectedIndex];
       val.textContent = o ? o.textContent : '';
       btn.title = val.textContent;
-      btn.disabled = sel.disabled;
+      btn.disabled = sel.matches(':disabled');
+      btn.hidden = sel.hidden;
     }
     st.refresh = refresh;
-    /* Gán value / selectedIndex bằng JS không phát sự kiện: bọc setter của chính phần tử này để nút luôn khớp. */
-    ['value', 'selectedIndex'].forEach(function (prop) {
-      var d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, prop);
-      Object.defineProperty(sel, prop, { configurable: true, get: function () { return d.get.call(this); }, set: function (v) { d.set.call(this, v); refresh(); } });
-    });
-    new MutationObserver(refresh).observe(sel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'selected', 'label'] });
+    new MutationObserver(refresh).observe(sel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled', 'selected', 'label', 'hidden'] });
     sel.addEventListener('change', refresh);
-    sel.addEventListener('focus', function () { btn.focus(); });          // bấm vào <label> của select: focus sang nút
+    sel.addEventListener('focus', function () { btn.focus(); });          // bấm vào <label for> của select: focus sang nút
     if (sel.form) sel.form.addEventListener('reset', function () { setTimeout(refresh, 0); });
 
     btn.addEventListener('click', function () {
@@ -169,18 +193,38 @@ Kit.define('dropdown', function (Kit) {
       else if (k === 'Home' || k === 'End') { e.preventDefault(); openSelect(st, k === 'Home' ? 'first' : 'last'); }
       else if (k.length === 1 && k !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openSelect(st, null, k); }
     });
-    btn.addEventListener('keyup', function (e) {
-      if (e.key === ' ' && btn.hasAttribute('data-k-dd-just')) setTimeout(function () { btn.removeAttribute('data-k-dd-just'); }, 0);
-    });
+    btn.addEventListener('keyup', keyGuardRelease);
     refresh();
     return btn;
+  }
+  /** Cập nhật nút theo <select> (khi đổi giá trị bằng đường kit không bắt được). */
+  function sync(sel) { if (sel && sel._kdd) sel._kdd.refresh(); }
+
+  /* Gán .value / .selectedIndex / option.selected bằng JS không phát sự kiện, cũng không đổi thuộc tính (MutationObserver không thấy):
+     bọc setter một lần ở prototype; chỉ select đã gắn kit (sel._kdd) bị ảnh hưởng. */
+  var patched = false;
+  function patchProto() {
+    if (patched) return;
+    patched = true;
+    function wrap(proto, prop, owner) {
+      var d = Object.getOwnPropertyDescriptor(proto, prop);
+      if (!d || !d.set) return;
+      Object.defineProperty(proto, prop, {
+        configurable: true, enumerable: d.enumerable, get: d.get,
+        set: function (v) { d.set.call(this, v); var s = owner(this); if (s && s._kdd) s._kdd.refresh(); }
+      });
+    }
+    var self = function (el) { return el; };
+    wrap(HTMLSelectElement.prototype, 'value', self);
+    wrap(HTMLSelectElement.prototype, 'selectedIndex', self);
+    wrap(HTMLOptionElement.prototype, 'selected', function (o) { return o.closest('select'); });
   }
 
   function openSelect(st, where, ch) {
     close(false);
     bindGlobal();
     var sel = st.sel, btn = st.btn, id = Kit.uid('k-dd');
-    var list = Kit.h('div', { class: 'k-dd__list', role: 'listbox', id: id + '-list', tabindex: '-1' });
+    var list = Kit.h('div', { class: 'k-dd__list', role: 'listbox', id: id + '-list' });
     var lb = btn.getAttribute('aria-labelledby'), la = btn.getAttribute('aria-label');
     if (lb) list.setAttribute('aria-labelledby', lb); else if (la) list.setAttribute('aria-label', la);
     var pop = Kit.h('div', { class: 'k-dd__pop', id: id });
@@ -213,9 +257,12 @@ Kit.define('dropdown', function (Kit) {
     }
     pop.appendChild(list);
     if (empty) pop.appendChild(empty);
-    (btn.closest('dialog[open]') && !hasPopover ? btn.closest('dialog') : document.body).appendChild(pop);
+    keepFocus(pop, function (t) { return t === input; });
+    pop.addEventListener('keydown', function (e) { if (e.target !== input) selectKey(e); });
+    st.refresh();
+    (btn.closest('dialog[open]') || document.body).appendChild(pop);   // ngoài <dialog> modal là inert: gắn vào chính dialog
     showPop(pop);
-    cur = { kind: 'select', st: st, pop: pop, anchor: btn, list: list, items: items, input: input, empty: empty, focusEl: input || btn, active: -1 };
+    cur = { kind: 'select', st: st, pop: pop, anchor: btn, list: list, items: items, input: input, empty: empty, focusEl: input || btn, active: -1, w: innerWidth };
     btn.setAttribute('aria-expanded', 'true');
     btn.setAttribute('aria-controls', list.id);
     place();
@@ -278,10 +325,10 @@ Kit.define('dropdown', function (Kit) {
   function pick(i, viaKey) {
     if (!cur || !usable(i)) return;
     var st = cur.st, o = cur.items[i].opt, changed = !o.selected;
-    if (viaKey === ' ') st.btn.setAttribute('data-k-dd-just', '');      // Space trên nút: chặn click tự mở lại lúc nhả phím
+    if (viaKey === ' ') guardKey(st.btn);      // Space trên nút: chặn click tự mở lại lúc nhả phím
     close(true);
     if (!changed) return;
-    st.sel.value = o.value;
+    o.selected = true;                          // không dùng sel.value: hai option trùng value thì chọn nhầm mục đầu
     st.sel.dispatchEvent(new Event('input', { bubbles: true }));
     st.sel.dispatchEvent(new Event('change', { bubbles: true }));
   }
@@ -338,7 +385,9 @@ Kit.define('dropdown', function (Kit) {
     trigger.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openMenu(st, e.key === 'ArrowDown' ? 'first' : 'last'); }
     });
+    trigger.addEventListener('keyup', keyGuardRelease);
     list.addEventListener('keydown', menuKey);
+    keepFocus(list, function (t) { var it = t.closest && t.closest('.k-menu__item'); return it && it.getAttribute('aria-disabled') !== 'true'; });
     list.addEventListener('pointermove', function (e) {
       var it = e.target.closest && e.target.closest('.k-menu__item');
       if (it && cur && cur.pop === list && document.activeElement !== it && it.getAttribute('aria-disabled') !== 'true') it.focus({ preventScroll: true });
@@ -361,7 +410,7 @@ Kit.define('dropdown', function (Kit) {
     var its = st.items().filter(function (it) { return it.getAttribute('aria-disabled') !== 'true'; });
     st.list.hidden = false;
     showPop(st.list);
-    cur = { kind: 'menu', st: st, pop: st.list, anchor: st.trigger, items: its };
+    cur = { kind: 'menu', st: st, pop: st.list, anchor: st.trigger, items: its, w: innerWidth };
     st.trigger.setAttribute('aria-expanded', 'true');
     place();
     var first = where === 'last' ? its[its.length - 1] : its[0];
@@ -377,7 +426,7 @@ Kit.define('dropdown', function (Kit) {
     else if (k === 'End') its[n - 1].focus();
     else if (k === 'Escape') close(true);
     else if (k === 'Tab') { close(true); return; }       // Tab đi tiếp từ nút mở
-    else if (k === ' ' && i >= 0) its[i].click();
+    else if (k === ' ' && i >= 0) { guardKey(cur.anchor); its[i].click(); }
     else if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
       var t = typeahead(k), start = t.length > 1 ? Math.max(i, 0) : i + 1;
       for (var d = 0; d < n; d++) { var j = (start + d) % n; if (fold(its[j].textContent).indexOf(t) === 0) { its[j].focus(); break; } }
@@ -386,11 +435,24 @@ Kit.define('dropdown', function (Kit) {
     e.stopPropagation();
   }
 
+  var watching = false;
   function init(root) {
     root = root || document;
-    Kit.$$('select[data-k-dropdown]', root).forEach(enhance);
+    Kit.$$('select', root).forEach(enhance);
     Kit.$$('[data-k-menu]', root).forEach(menu);
+    if (watching || !document.body) return;
+    watching = true;
+    /* Select / menu do JS chèn sau (hình tự dựng, nội dung nạp muộn): gắn ngay trong microtask, trước khi trình duyệt vẽ. */
+    new MutationObserver(function (recs) {
+      recs.forEach(function (r) {
+        Array.prototype.forEach.call(r.addedNodes, function (n) {
+          if (n.nodeType !== 1) return;
+          if (n.tagName === 'SELECT') enhance(n); else if (n.firstElementChild) init(n);
+          if (n.hasAttribute('data-k-menu')) menu(n);
+        });
+      });
+    }).observe(document.body, { childList: true, subtree: true });
   }
 
-  return { init: init, enhance: enhance, menu: menu, close: function () { close(false); } };
+  return { init: init, enhance: enhance, sync: sync, menu: menu, close: function () { close(false); } };
 });

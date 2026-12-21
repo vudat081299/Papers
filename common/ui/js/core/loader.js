@@ -22,7 +22,8 @@
     { name: 'toc', files: ['js/components/toc.js'], sel: '[data-k-toc]', deps: ['modal'] },
     { name: 'tooltip', files: ['js/components/tooltip.js'], sel: '.term, [data-term], [data-tip]', deps: ['glossary'] },
     { name: 'expand', files: ['js/components/expand.js'], sel: 'details.k-details, details.k-reveal, [data-k-expand-all]' },
-    { name: 'dropdown', files: ['js/components/dropdown.js'], sel: 'select[data-k-dropdown], [data-k-menu]' },
+    { name: 'dropdown', files: ['js/components/dropdown.js'], sel: 'select, [data-k-menu], .k-viz, [data-k-viz]' },   // .k-viz: hình hay tự dựng <select> trong KIT_READY
+    { name: 'range', files: ['js/components/range.js'], sel: 'input.k-range' },
     { name: 'tabs', files: ['js/components/tabs.js'], sel: '.k-tabs' },
     { name: 'table-sheet', files: ['js/components/table-sheet.js'], sel: 'table.k-table, table[data-k-sort], table[data-k-filter], [data-k-glossary-list]' },
     { name: 'scroll-hint', files: ['js/components/scroll-hint.js'], sel: function (d) { return !!d.querySelector('.k-table, .k-formula, .k-viz, [data-k-scroll-x]') || hasMath(d); } },

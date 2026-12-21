@@ -52,7 +52,8 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | toc | `[data-k-toc]` | `js/components/toc.js` |
 | tooltip | `.term`, `[data-term]`, `[data-tip]` | `js/components/tooltip.js` |
 | expand | `details.k-details`, `details.k-reveal`, `[data-k-expand-all]` | `js/components/expand.js` |
-| dropdown | `select[data-k-dropdown]`, `[data-k-menu]` (hình dựng bằng `V.ui` thì tự nạp) | `js/components/dropdown.js` |
+| dropdown | `select`, `[data-k-menu]`, `.k-viz`, `[data-k-viz]` (hình hay tự dựng `<select>`) | `js/components/dropdown.js` |
+| range | `input.k-range` | `js/components/range.js` |
 | tabs | `.k-tabs` | `js/components/tabs.js` |
 | table-sheet | `table.k-table`, `table[data-k-sort]`, `table[data-k-filter]` | `js/components/table-sheet.js` |
 | scroll-hint | `.k-table`, `.k-formula`, `.k-viz`, `[data-k-scroll-x]`, hoặc trang có TeX | `js/components/scroll-hint.js` |
@@ -303,7 +304,7 @@ Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ).
 
 ### Dropdown — `dropdown.css`, `dropdown.js`
 
-Ô chọn: viết `<select>` thường, thêm `data-k-dropdown`; kit thay giao diện, `<select>` vẫn trong DOM.
+Ô chọn: mọi `<select>` của trang tự thành dropdown của kit (nút `role=combobox` + danh sách nổi `role=listbox`); `<select>` vẫn trong DOM, ẩn.
 ```html
 <label class="k-control"><span class="k-control__label">Precision</span>
   <select class="k-select" name="precision" data-k-dropdown="search">
@@ -311,14 +312,21 @@ Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ).
     <option value="1" data-hint="1 byte per weight">INT8</option><option value="0.5" disabled>INT4</option>
   </select></label>
 ```
-- Thuộc tính trên `<select>`: `data-k-dropdown` (`="search"`: ô lọc; chữ gợi ý ở `data-k-search="Filter…"`), `data-k-size="sm"` (nút 32px),
+- Mặc định bật, không cần thuộc tính. Giữ ô gốc của trình duyệt: `data-k-dropdown="off"` trên `<select>` hoặc phần tử bọc nó.
+  Kit cũng bỏ qua `multiple` và `size > 1`.
+- Select chèn sau khi tải (hình `V.ui`, nội dung JS): tự gắn trong cùng microtask (MutationObserver), không nhảy trang.
+  Loader nạp module khi trang có `select`, `[data-k-menu]` hoặc `.k-viz`; trang khác tự dựng select bằng JS thì `KIT_NEEDS = ['dropdown']`.
+- Thuộc tính trên `<select>`: `data-k-dropdown="search"` (ô lọc; chữ gợi ý ở `data-k-search="Filter…"`), `data-k-size="sm"` (nút 32px),
   `data-placeholder`. Trên `<option>`: `disabled`, `data-hint` (dòng phụ), `title`. `<optgroup label>` thành nhóm có tiêu đề.
-- Sự kiện: chọn mục thì `<select>` phát `input` + `change` như chọn thật; form vẫn gửi `name=value`.
-  JS gán `.value` / `.selectedIndex` hay thay `<option>`: nút tự cập nhật (không phát sự kiện).
-- Tên đọc màn hình: `aria-label` của select, hoặc `.k-control__label` / `<label>` của nó.
+- Sự kiện: chọn mục thì kit đặt `option.selected` (đúng mục dù trùng `value`), `<select>` phát `input` + `change`; form vẫn gửi `name=value`.
+- Nút tự khớp với `<select>` khi JS gán `.value`, `.selectedIndex`, `option.selected` (kit bọc setter ở prototype), thêm / bớt / sửa `<option>`,
+  đổi `disabled` / `hidden` / `label`, `form.reset()`. Không phát sự kiện, giống select gốc.
+  Đường khác (vd. `option.defaultSelected` rồi reset tay): gọi `Kit.dropdown.sync(select)`.
+- Tên đọc màn hình: `aria-label` của select, hoặc `.k-control__label` / `<label>` của nó. Bấm `<label>` bọc ngoài thì mở danh sách.
 - Phím (nút `role=combobox`): ↓ ↑ Home End hoặc gõ chữ mở; khi mở: ↓ ↑ Home End PageUp PageDown, gõ chữ nhảy tới mục, Enter / Space chọn,
   Esc đóng không đổi, Tab chọn mục đang trỏ rồi đi tiếp. Có ô lọc thì focus vào ô lọc, ↓ ↑ Enter vẫn chạy.
-- Không có `data-k-dropdown`: `.k-select` là ô chọn gốc của trình duyệt (các hình chương 10 đang dùng).
+  Bấm tiêu đề nhóm, thanh cuộn hay lề danh sách không lấy focus, phím vẫn chạy.
+- Trong `<dialog>` đang mở (`.k-modal`): danh sách gắn vào chính dialog, vẫn chọn được bằng chuột / chạm.
 
 Menu hành động (WAI-ARIA menu button):
 ```html
@@ -337,13 +345,20 @@ Menu hành động (WAI-ARIA menu button):
 - Chọn mục: `.k-menu` phát `k-menu` (bubbles, `detail {value, item}`; `value` = `data-value` hoặc chữ của mục) và `Kit.on('menu', …)`.
 - Phím: ↓ / Enter / Space mở ở mục đầu, ↑ mở ở mục cuối; khi mở: ↓ ↑ (vòng), Home End, gõ chữ, Enter / Space chạy, Esc đóng về nút, Tab đóng.
 
-Chung: danh sách nổi ở lớp trên cùng (popover), canh dưới nút, gần đáy màn thì lật lên; bấm ra ngoài đóng; cuộn thì đi theo nút
-(nút khuất thì đóng). Mục cao ≥ 44px trên màn cảm ứng. Markup chèn sau khi tải: `Kit.dropdown.init(root)` (hình dựng bằng `V.ui` thì kit tự gọi).
-API: `Kit.dropdown.enhance(select)`, `menu(trigger)`, `close()`.
+Chung: danh sách nổi ở lớp trên cùng (popover), canh dưới nút, gần đáy màn (hoặc bàn phím ảo) thì lật lên; bấm ra ngoài đóng;
+bấm lại nút mở thì chỉ đóng; cuộn thì đi theo nút (nút khuất thì đóng); đổi bề ngang cửa sổ thì đóng, đổi chiều cao thì đặt lại chỗ.
+Mục và ô lọc cao ≥ 44px trên màn cảm ứng.
+API: `Kit.dropdown.init(root)` (quét lại; thường không cần), `enhance(select)`, `sync(select)`, `menu(trigger)`, `close()`.
 
-### Ô nhập — `controls.css`
+### Ô nhập — `controls.css`, `range.css`, `range.js`
 
-`.k-input`, `.k-select` (ô chọn gốc), `.k-range`; lưới `.k-controls` > `label.k-control` > `span.k-control__label` (+ `output`) và ô.
+`.k-input`, `.k-select`, `.k-range`; lưới `.k-controls` > `label.k-control` > `span.k-control__label` (+ `output`) và ô.
+- `.k-controls` có lề và vạch trên để nằm dưới hình; đứng riêng ngoài hình: thêm `.k-controls--bare`.
+- `<select class="k-select">` thành dropdown của kit (mục Dropdown); `data-k-dropdown="off"` giữ ô gốc, khi đó `.k-select` tạo dáng.
+- Thanh trượt nối bằng `V.bind` (mọi hình): `V.bind` tô phần đã kéo, ghi `<output>`, đặt `aria-valuetext`, đánh dấu `data-k-bound`.
+- Thanh trượt chưa nối: `range.js` làm việc ấy khi kéo (chuột, chạm, phím): số theo số chữ số thập phân của `step`,
+  đơn vị ở `data-k-unit="…"`; ghi vào `<output>` trong cùng `.k-control` nếu có. Trang tự lo số: `data-k-range="off"`.
+  Thanh trượt chèn sau khi tải: tô lần đầu bằng `Kit.range.sync(input)` hoặc `Kit.range.init(root)`.
 
 ### Stepper — `stepper.css`, `stepper.js`
 

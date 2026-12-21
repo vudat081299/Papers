@@ -204,11 +204,11 @@
 
         <section class="k-section g-demo" id="dropdown" data-files="css/components/dropdown.css · js/components/dropdown.js">
           <div class="k-section__head"><h3>Dropdown</h3></div>
-          <p>Ô chọn: viết <code>&lt;select data-k-dropdown&gt;</code> như thường, kit thay giao diện bằng nút + danh sách nổi; <code>&lt;select&gt;</code> vẫn giữ giá trị và phát <code>change</code>, form vẫn gửi. <code>&lt;optgroup&gt;</code> thành nhóm, <code>disabled</code> không chọn được, <code>data-k-dropdown="search"</code> thêm ô lọc. Menu hành động: <code>.k-menu</code> với nút <code>data-k-menu</code>. Phím: ↑ ↓ Home End, gõ chữ để nhảy, Enter / Space chọn, Esc đóng. Gần đáy màn thì danh sách lật lên.</p>
+          <p>Ô chọn: mọi <code>&lt;select&gt;</code> của trang tự thành nút + danh sách nổi, kể cả select do JS chèn sau; <code>&lt;select&gt;</code> vẫn giữ giá trị và phát <code>input</code> / <code>change</code>, form vẫn gửi, JS gán <code>.value</code> hay <code>option.selected</code> thì nút tự đổi. Giữ ô gốc của trình duyệt: <code>data-k-dropdown="off"</code>. <code>&lt;optgroup&gt;</code> thành nhóm, <code>disabled</code> không chọn được, <code>data-k-dropdown="search"</code> thêm ô lọc. Trong popup vẫn chọn được (thử nút Open dialog ở mục Popup). Menu hành động: <code>.k-menu</code> với nút <code>data-k-menu</code>. Phím: ↑ ↓ Home End, gõ chữ để nhảy, Enter / Space chọn, Esc đóng. Gần đáy màn thì danh sách lật lên.</p>
           <div class="g-live">
-            <div class="k-controls" style="padding:0;border:0">
+            <div class="k-controls k-controls--bare">
               <label class="k-control"><span class="k-control__label">Model</span>
-                <select class="k-select" name="model" data-k-dropdown>
+                <select class="k-select" name="model">
                   <option value="gpt2">GPT-2 · 1.5B</option>
                   <option value="gpt3" selected>GPT-3 · 175B</option>
                   <option value="chinchilla" data-hint="70B parameters, 1.4T tokens">Chinchilla · 70B</option>
@@ -254,14 +254,15 @@
           </div>
         </section>
 
-        <section class="k-section g-demo" id="controls" data-files="css/components/controls.css">
+        <section class="k-section g-demo" id="controls" data-files="css/components/controls.css · range.css · js/components/range.js">
           <div class="k-section__head"><h3>Inputs</h3></div>
-          <p>Ô nhập, ô chọn gốc của trình duyệt (<code>.k-select</code>, không có <code>data-k-dropdown</code>), thanh trượt. Trong hình tương tác: bọc bằng <code>label.k-control</code> trong <code>div.k-controls</code>.</p>
+          <p>Ô nhập, ô chọn, thanh trượt. Trong hình tương tác: bọc bằng <code>label.k-control</code> trong <code>div.k-controls</code>; đứng riêng ngoài hình: thêm <code>.k-controls--bare</code>. <code>&lt;select class="k-select"&gt;</code> tự thành dropdown của kit; <code>data-k-dropdown="off"</code> giữ ô gốc của trình duyệt. Thanh trượt chưa nối bằng <code>V.bind</code>: kit tự tô phần đã kéo và ghi số vào <code>&lt;output&gt;</code> của nhãn.</p>
           <div class="g-live">
-            <div class="k-controls" style="padding:0;border:0">
+            <div class="k-controls k-controls--bare">
               <label class="k-control"><span class="k-control__label">Search</span><input class="k-input" type="search" placeholder="Search…"></label>
-              <label class="k-control"><span class="k-control__label">Native select</span><select class="k-select" style="width:100%"><option>top-2 (Mixtral)</option><option>top-1 (Switch)</option></select></label>
-              <label class="k-control"><span class="k-control__label">Temperature</span><input class="k-range" type="range" min="0.1" max="3" step="0.1" value="1"></label>
+              <label class="k-control"><span class="k-control__label">Select</span><select class="k-select"><option>top-2 (Mixtral)</option><option>top-1 (Switch)</option></select></label>
+              <label class="k-control"><span class="k-control__label">Native select (opt-out)</span><select class="k-select" data-k-dropdown="off"><option>top-2 (Mixtral)</option><option>top-1 (Switch)</option></select></label>
+              <label class="k-control"><span class="k-control__label">Temperature <output></output></span><input class="k-range" type="range" min="0.1" max="3" step="0.1" value="1"></label>
             </div>
           </div>
         </section>
@@ -405,7 +406,8 @@
             </div></dialog>
             <dialog class="k-modal k-modal--center" id="demo-center"><div class="k-modal__panel">
               <div class="k-modal__head"><h2 class="k-modal__title">Quick note</h2></div>
-              <div class="k-modal__body"><p>Hộp giữa màn hình cho ghi chú ngắn.</p></div>
+              <div class="k-modal__body"><p>Hộp giữa màn hình cho ghi chú ngắn.</p>
+                <label class="k-control"><span class="k-control__label">Batch size</span><select class="k-select" name="batch"><option>1</option><option selected>8</option><option>32</option><option>128</option></select></label></div>
             </div></dialog>
             <dialog class="k-modal" id="demo-glossary"><div class="k-modal__panel">
               <div class="k-modal__head"><h2 class="k-modal__title">Glossary</h2></div>
@@ -546,7 +548,7 @@
           <p class="k-lead">Khung hình tương tác, điều khiển dính đáy màn, helper Kit.viz.</p>
 
         <section class="k-section g-demo" id="viz" data-files="figure-viz.css · controls.css · js/viz/*.js (Kit.viz)">
-          <div class="k-section__head"><h3>Visualization</h3></div>
+          <div class="k-section__head"><h3>Interactive figure</h3></div>
           <p>Khung <code>figure.k-viz</code> + helper <code>Kit.viz</code>: SVG, thang đo, trục, đường, cột, heatmap, nối thanh trượt, vòng lặp, softmax… Màu đọc từ token nên tự đổi theo theme. JS của mẫu nằm cuối trang này.</p>
           <p>Điện thoại (≤ 760px): <code>.k-controls</code> (và <code>.k-readouts</code> ngay sau) tự dính đáy màn khi hình còn trong tầm nhìn, nên kéo thanh trượt vẫn thấy hình (tắt: <code>data-k-dock="off"</code>; tự bọc: <code>div.k-viz__dock</code>; đưa điều khiển lên trên: <code>.k-viz--controls-top</code>). Chữ SVG không bé hơn 11px: <code>V.svg(box, {…, minFont: true})</code>, <code>V.minFont(svg)</code> hoặc <code>data-k-minfont</code> trên figure (hai mẫu dưới có bật). Phần không đang nói tới: <code>.is-dim</code> (token <code>--dim</code>).</p>
           <div class="g-live">
