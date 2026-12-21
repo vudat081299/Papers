@@ -10,8 +10,9 @@
   --ink-2: #3f4741;
   --ink-3: #5b645e;            /* chữ phụ, ≥ 5:1 */
   --ink-4: #7a837d;            /* vạch, biểu tượng mờ — không làm chữ */
-  --line: #d6dad4;
+  --line: #d6dad4;              /* vạch chia, viền thẻ / khối */
   --line-2: #e6e9e4;
+  --line-strong: #838b85;      /* viền điều khiển (ô nhập, ô chọn, nút viền, lựa chọn quiz): ≥ 3:1 trên --bg / --surface / --surface-2 */
   --accent: #22c55e;
   --on-accent: #052e16;
   --accent-strong: #15803d;    /* vạch trạng thái cần ≥ 3:1 trên nền sáng */
@@ -30,7 +31,7 @@
   /* Ngữ nghĩa của callout: màu nhãn (≥ 4,5:1) và nền nhạt pha từ nó */
   --note: #1d4ed8;
   --tip: #15803d;
-  --warn: #a16207;
+  --warn: #965a05;            /* ≥ 4.5:1 trên --warn-soft */
   --danger: #b42318;
   --analogy: #7c3aed;
   --star: #b7791f;
@@ -50,7 +51,7 @@
     color-scheme: dark;
     --bg: #090b0a; --surface: #101412; --surface-2: #171c19;
     --ink: #eef2ed; --ink-2: #b4bdb6; --ink-3: #8d9891; --ink-4: #5f6a63;
-    --line: #262d29; --line-2: #1a201c;
+    --line: #262d29; --line-2: #1a201c; --line-strong: #636e67;
     --accent: #4ade80; --on-accent: #052e16; --accent-strong: #4ade80;
     --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
     --ring: var(--accent); --link-line: color-mix(in srgb, var(--ink) 40%, transparent);
@@ -70,7 +71,7 @@ html.dark {
   color-scheme: dark;
   --bg: #090b0a; --surface: #101412; --surface-2: #171c19;
   --ink: #eef2ed; --ink-2: #b4bdb6; --ink-3: #8d9891; --ink-4: #5f6a63;
-  --line: #262d29; --line-2: #1a201c;
+  --line: #262d29; --line-2: #1a201c; --line-strong: #636e67;
   --accent: #4ade80; --on-accent: #052e16; --accent-strong: #4ade80;
   --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
   --ring: var(--accent); --link-line: color-mix(in srgb, var(--ink) 40%, transparent);
@@ -79,7 +80,7 @@ html.dark {
   --shadow-1: 0 0 0 1px rgba(255, 255, 255, .02);
   --shadow-pop: 0 24px 60px -16px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .05);
   --shadow: 0 30px 80px -20px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .03);
-    --shadow-dock: 0 -1px 0 var(--line), 0 -12px 20px -14px rgba(0, 0, 0, .9);
+  --shadow-dock: 0 -1px 0 var(--line), 0 -12px 20px -14px rgba(0, 0, 0, .9);
   --note: #8ab4ff; --tip: #5be08f; --warn: #f5c451; --danger: #ff8a7a; --analogy: #c4a5ff; --star: #f5c451;
   --c1: #7aa7ff; --c2: #fb923c; --c3: #5be08f; --c4: #b794ff; --c5: #f472b6; --c6: #2dd4bf;
   --c-grid: color-mix(in srgb, var(--ink) 10%, transparent);

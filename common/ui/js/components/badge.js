@@ -1,6 +1,7 @@
 /* components/badge.js — <span class="k-stars" data-stars="4"></span> → ★★★★☆ (đọc màn hình: "Priority 4 of 5");
    <span data-k-readtime></span> → "~12 min read" tính từ chữ trong .k-article (200 từ / phút; không đếm hình, điều khiển).
-   Xuất: Kit.badge.stars(el, n), Kit.badge.readTime(). */
+   data-k-readtime="<selector>": đếm khối tổ tiên gần nhất khớp selector (ví dụ ".k-hero" cho bản mẫu trong kit.html).
+   Xuất: Kit.badge.stars(el, n), Kit.badge.readTime(root). */
 Kit.define('badge', function (Kit) {
   'use strict';
   function stars(el, n) {
@@ -16,8 +17,8 @@ Kit.define('badge', function (Kit) {
   var SKIP = 'svg, .k-viz__stage, .k-controls, .k-readouts, .katex-mathml, script, style, template';
   var BLOCK = 'p, li, h1, h2, h3, h4, h5, h6, dt, dd, td, th, tr, div, section, article, header, aside, figure, figcaption, caption, ' +
     'summary, details, dialog, pre, blockquote, button, nav, ul, ol, dl, table, br';
-  function readTime() {
-    var a = Kit.$('.k-article') || Kit.$('main');
+  function readTime(root) {
+    var a = root || Kit.$('.k-article') || Kit.$('main');
     if (!a) return 1;
     var c = a.cloneNode(true);
     Array.prototype.forEach.call(c.querySelectorAll(SKIP), function (n) { n.remove(); });
@@ -32,8 +33,12 @@ Kit.define('badge', function (Kit) {
       Kit.$$('.k-stars[data-stars]').forEach(function (el) { stars(el, parseFloat(el.getAttribute('data-stars'))); });
       var rt = Kit.$$('[data-k-readtime]');
       if (rt.length) {
-        var m = readTime();
-        rt.forEach(function (el) { el.textContent = '~' + m + ' min read'; });
+        var m = null;
+        rt.forEach(function (el) {
+          var sel = el.getAttribute('data-k-readtime'), root = sel && el.closest(sel);
+          if (!root && m == null) m = readTime();
+          el.textContent = '~' + (root ? readTime(root) : m) + ' min read';
+        });
       }
     }
   };

@@ -27,6 +27,9 @@
 /* Vùng bấm của nút sắp xếp rộng hơn chữ (≥ 44px cao trên màn cảm ứng) mà không làm hàng tiêu đề cao thêm. */
 .k-sort::before { content: ""; position: absolute; inset: -6px -8px; }
 @media (pointer: coarse) { .k-sort::before { inset: -14px -10px; } }
+/* Bảng thường: vùng bấm phủ cả ô tiêu đề (th sticky là khối chứa của ::before). */
+.k-table thead th > .k-sort { position: static; }
+.k-table thead th > .k-sort::before { inset: 0; }
 .k-sheet__empty td { padding: var(--s5) !important; color: var(--ink-3); text-align: center !important; }
 .k-table thead th.num { font: 600 13px/1.3 var(--sans); }
 .k-table--nowrap td { white-space: nowrap; }
@@ -47,6 +50,7 @@
   .k-sheet--flow .k-table--stack thead { position: sticky; top: var(--nav-h); z-index: 2; }
   .k-table--stack thead th { position: static; display: flex; align-items: center; min-height: var(--h-touch); padding: 0 !important; border: 0; background: none; }
   .k-table--stack thead th:not([aria-sort]) { display: none; }
+  .k-table--stack thead th > .k-sort { position: relative; }
   .k-table--stack thead th .k-sort::before { inset: -10px -8px; }
   .k-table--stack tbody tr { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
   .k-table--stack tbody tr:last-child { border-bottom: 0; }

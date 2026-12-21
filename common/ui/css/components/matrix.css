@@ -12,7 +12,7 @@
 .k-matrix__grid td { padding: 0; border-radius: var(--r-xs); text-align: center; transition: background var(--dur) var(--ease); }
 .k-matrix__v { display: inline-block; min-width: 3.4em; padding: 4px 4px; color: var(--ink); }
 .k-matrix__in {
-  width: 3.6em; height: var(--h-sm); padding: 0 4px; border: 1px solid var(--line); border-radius: var(--r-xs);
+  width: 3.6em; height: var(--h-sm); padding: 0 4px; border: 1px solid var(--line-strong); border-radius: var(--r-xs);
   background: var(--surface); color: var(--ink); font: inherit; text-align: center; -moz-appearance: textfield; appearance: textfield;
 }
 .k-matrix__in::-webkit-inner-spin-button, .k-matrix__in::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }

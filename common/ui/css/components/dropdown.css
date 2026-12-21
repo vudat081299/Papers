@@ -12,7 +12,7 @@ select.k-dd__native {
 }
 .k-dd__btn {
   display: flex; align-items: center; gap: var(--s2); width: 100%; min-width: 0; min-height: var(--h); padding: 0 var(--s2) 0 var(--s3);
-  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface);
   color: var(--ink); font: 500 var(--fs-sm)/1.3 var(--sans); text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
@@ -24,7 +24,7 @@ select.k-dd__native {
 .k-dd__btn[aria-expanded=true], .k-dd__btn:focus-visible { border-color: var(--ring); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
 .k-dd__btn[aria-expanded=true] > svg, .k-menu [data-k-menu][aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
 .k-dd__btn:disabled { opacity: .55; cursor: default; }
-@media (hover: hover) { .k-dd__btn:not(:disabled):hover { border-color: var(--ink-4); } }
+@media (hover: hover) { .k-dd__btn:not(:disabled):hover { border-color: var(--ink-3); } }
 @media (pointer: coarse) { .k-dd__btn, .k-dd__btn--sm { min-height: var(--h-touch); font-size: 16px; } }
 
 /* Danh sách nổi (chung cho ô chọn và menu) */

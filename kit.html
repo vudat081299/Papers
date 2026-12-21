@@ -10,37 +10,10 @@
   <title>UI Kit — Papers</title>
   <meta name="description" content="Bộ component dùng chung của repo Papers: mẫu chạy thật và HTML để chép.">
   <link rel="stylesheet" href="common/ui/kit.css">
+  <link rel="stylesheet" href="common/ui/demo/gallery.css">
   <script src="common/ui/kit.js"></script>
   <script src="llm-foundations/course.js"></script>
   <script src="llm-foundations/glossary.js"></script>
-  <style>
-    /* Chỉ cho trang mẫu: khung bản chạy, nhãn module, đoạn code. */
-    .g-live { margin: var(--s4) 0 var(--s2); padding: var(--s4); border: 1px dashed var(--line); border-radius: var(--r); background: var(--bg); }
-    .g-live > :first-child { margin-top: 0 !important; }
-    .g-live > :last-child { margin-bottom: 0 !important; }
-    .g-live > .k-label { margin: var(--s4) 0 var(--s2) !important; }
-    .g-files { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 var(--s3); }
-    .g-code { margin: 0 !important; max-height: 420px; font-size: 12.5px !important; }
-    .g-code-wrap { margin-top: var(--s2) !important; }
-    .g-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s2); }
-    .g-swatches div { padding: var(--s2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font: 500 11px/1.4 var(--mono); color: var(--ink-3); }
-    .g-cat > .k-section__head { padding-top: var(--s5); border-top: 2px solid var(--ink); }
-    .g-cat > .k-section__head h2 { font-size: var(--fs-h2); }
-    .g-cat .g-demo > .k-section__head { margin-top: var(--s7); }
-    .g-cat > .k-lead + .g-demo > .k-section__head { margin-top: var(--s5); }
-    .g-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--s3); margin: var(--s6) 0 0; }
-    .g-index > div { padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
-    .g-index__title { margin: 0 0 var(--s1) !important; font-weight: 700; font-size: var(--fs-md); }
-    .g-index__title a { color: var(--ink); text-decoration: none; }
-    .g-index ul { display: flex; flex-wrap: wrap; gap: 2px var(--s3); margin: 0 !important; padding: 0 !important; list-style: none; font-size: var(--fs-sm); }
-    .g-index li { margin: 0 !important; }
-    .g-index li a { color: var(--ink-3); }
-    .g-type p { margin: 0 0 var(--s1) !important; line-height: 1.3; overflow-wrap: anywhere; }
-    .g-space, .g-radius { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); margin-bottom: var(--s3); font: 500 11px/1.4 var(--mono); color: var(--ink-3); }
-    .g-space span::before { content: ""; display: block; width: var(--w); height: var(--w); margin-bottom: 4px; background: var(--accent); }
-    .g-radius span::before { content: ""; display: block; width: 56px; height: 40px; margin-bottom: 4px; border: 1px solid var(--ink-4); border-radius: var(--r); background: var(--surface-2); }
-    .g-swatches i { display: block; height: 28px; margin-bottom: 6px; border-radius: var(--r-xs); background: var(--c); border: 1px solid var(--line); }
-  </style>
 </head>
 <body>
   <a class="k-skip" href="#main">Skip to content</a>
@@ -82,7 +55,7 @@
           <h1 lang="en">UI Kit</h1>
           <p class="k-hero__vi">Bộ component dùng chung cho mọi page của repo</p>
           <p class="k-hero__lead">Trang nào cũng chỉ cần hai dòng: <code>kit.css</code> và <code>kit.js</code>. Kit tự nạp đúng module cho markup có trên trang. Mỗi mục dưới đây có bản chạy thật, file module và đoạn HTML để chép.</p>
-          <div class="k-meta"><span>Tokens · 26 components in 9 groups · Kit.viz</span><span class="k-meta__sep" aria-hidden="true"></span><a href="common/ui/README.md">API reference (README)</a></div>
+          <div class="k-meta"><span data-g-count>Tokens · components · Kit.viz</span><span class="k-meta__sep" aria-hidden="true"></span><a href="common/ui/README.md">API reference (README)</a></div>
         </header>
 
         <nav class="g-index" aria-label="Component categories" data-k-toc-skip></nav>
@@ -108,27 +81,13 @@
         <section class="k-section g-demo" id="tokens" data-files="css/tokens/colors.css · typography.css · spacing.css · motion.css">
           <div class="k-section__head"><h3>Tokens</h3></div>
           <p>Màu chỉ khai ở <code>colors.css</code> (sáng ở <code>:root</code>, tối ở <code>html.dark</code> và theo hệ điều hành). Component không ghi mã màu thô. Bảng màu dữ liệu <code>--c1…--c6</code> dành cho biểu đồ.</p>
-          <div class="g-live">
-            <div class="g-swatches">
-              <div><i style="--c: var(--bg)"></i>--bg</div><div><i style="--c: var(--surface)"></i>--surface</div><div><i style="--c: var(--ink)"></i>--ink</div><div><i style="--c: var(--ink-3)"></i>--ink-3</div>
-              <div><i style="--c: var(--accent)"></i>--accent</div><div><i style="--c: var(--line)"></i>--line</div>
-              <div><i style="--c: var(--c1)"></i>--c1</div><div><i style="--c: var(--c2)"></i>--c2</div><div><i style="--c: var(--c3)"></i>--c3</div><div><i style="--c: var(--c4)"></i>--c4</div><div><i style="--c: var(--c5)"></i>--c5</div><div><i style="--c: var(--c6)"></i>--c6</div>
-            </div>
+          <div class="g-live" data-g-snippet="off">
+            <div class="g-swatches" data-g-tokens="color"></div>
             <p class="k-label">Type scale</p>
-            <div class="g-type">
-              <p style="font-size:var(--fs-h2)">--fs-h2 · Self-Attention</p>
-              <p style="font-size:var(--fs-h3)">--fs-h3 · Self-Attention</p>
-              <p style="font-size:var(--fs-body)">--fs-body · Mỗi từ tự hỏi nên nhìn vào từ nào.</p>
-              <p style="font-size:var(--fs-sm)">--fs-sm · Nhãn, nút, chú thích</p>
-              <p style="font-size:var(--fs-xs);font-family:var(--mono)">--fs-xs · --mono 0.823</p>
-            </div>
+            <div class="g-type" data-g-tokens="type"></div>
             <p class="k-label">Spacing &amp; radius</p>
-            <div class="g-space">
-              <span style="--w: var(--s1)">--s1</span><span style="--w: var(--s2)">--s2</span><span style="--w: var(--s3)">--s3</span><span style="--w: var(--s4)">--s4</span><span style="--w: var(--s5)">--s5</span><span style="--w: var(--s6)">--s6</span><span style="--w: var(--s7)">--s7</span>
-            </div>
-            <div class="g-radius">
-              <span style="--r: var(--r-xs)">--r-xs</span><span style="--r: var(--r-sm)">--r-sm</span><span style="--r: var(--r)">--r</span><span style="--r: var(--r-lg)">--r-lg</span><span style="--r: var(--r-pill)">--r-pill</span>
-            </div>
+            <div class="g-space" data-g-tokens="space"></div>
+            <div class="g-radius" data-g-tokens="radius"></div>
           </div>
         </section>
 
@@ -152,7 +111,7 @@
           <div class="k-section__head"><h3>Pager</h3></div>
           <p>Trên trang chương, để trống <code>&lt;nav class="k-pager" data-k-pager&gt;&lt;/nav&gt;</code>: kit điền theo thứ tự <code>course.js</code>. Viết tay thì như mẫu:</p>
           <div class="g-live">
-            <nav class="k-pager" style="margin:0;padding:0;border:0" aria-label="Chapter navigation">
+            <nav class="k-pager" aria-label="Chapter navigation">
               <a class="k-pager__prev" href="#pager"><span>← Previous</span><b>05 · Tokenization &amp; Embedding</b></a>
               <a class="k-pager__next" href="#pager"><span>Next →</span><b>07 · Pre-training</b></a>
             </nav>
@@ -288,12 +247,12 @@
         <section class="k-section g-demo" id="hero" data-files="css/components/hero.css · badge.js">
           <div class="k-section__head"><h3>Hero</h3></div>
           <div class="g-live">
-            <header class="k-hero" style="padding:0">
+            <header class="k-hero">
               <p class="k-eyebrow"><span>Chapter 06</span><span class="k-meta__sep" aria-hidden="true"></span><span>Language models</span></p>
               <p class="k-hero__title" lang="en">Self-Attention</p>
               <p class="k-hero__vi">Cơ chế tự chú ý</p>
               <p class="k-hero__lead">Mỗi từ tự hỏi: “mình nên nhìn vào từ nào khác?”</p>
-              <div class="k-meta"><span class="k-stars" data-stars="5"></span><span data-k-readtime></span><span>Paper: 2017</span></div>
+              <div class="k-meta"><span class="k-stars" data-stars="5"></span><span data-k-readtime=".k-hero"></span><span>Paper: 2017</span></div>
             </header>
           </div>
         </section>
@@ -326,8 +285,8 @@
           <div class="k-section__head"><h3>Compare &amp; definitions</h3></div>
           <div class="g-live">
             <div class="k-compare">
-              <div class="k-compare__bad"><h4>Kaplan (2020)</h4><p>Tăng tham số nhanh hơn dữ liệu.</p></div>
-              <div class="k-compare__good"><h4>Chinchilla (2022)</h4><p>Tăng cả hai cùng nhịp: ~20 token mỗi tham số.</p></div>
+              <div class="k-compare__bad"><h4>Kaplan (2020)</h4><p>Tăng parameter nhanh hơn dữ liệu.</p></div>
+              <div class="k-compare__good"><h4>Chinchilla (2022)</h4><p>Tăng cả hai cùng nhịp: ~20 token mỗi parameter.</p></div>
             </div>
             <dl class="k-defs"><dt lang="en">Policy</dt><dd>Quy tắc chọn hành động (ở đây: chính LLM).</dd><dt lang="en">Reward</dt><dd>Điểm thưởng cho một câu trả lời.</dd></dl>
           </div>
@@ -367,7 +326,13 @@
                     <div class="k-arch__add" aria-label="add residual"></div>
                   </div>
                   <span class="k-arch__arrow" aria-hidden="true"></span>
-                  <div class="k-arch__box is-dim" style="--c: var(--c4)"><b>FFN</b><span class="k-arch__shape">(n, d)</span></div>
+                  <div class="k-arch__res" data-label="residual">
+                    <div class="k-arch__box is-dim" style="--c: var(--ink-4)"><b>LayerNorm</b></div>
+                    <span class="k-arch__arrow" aria-hidden="true"></span>
+                    <div class="k-arch__box is-dim" style="--c: var(--c4)"><b>FFN</b><span>xử lý từng token</span><span class="k-arch__shape">(n, d)</span></div>
+                    <span class="k-arch__arrow" aria-hidden="true"></span>
+                    <div class="k-arch__add" aria-label="add residual"></div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -386,7 +351,7 @@
           <div class="g-live">
             <details class="k-details"><summary>Vì sao cần activation phi tuyến? <span class="k-level k-level--2">Deeper</span></summary><div class="k-details__body"><p>Chồng nhiều phép tuyến tính vẫn chỉ là một phép tuyến tính: $W_2(W_1x) = (W_2W_1)x$.</p></div></details>
             <details class="k-details k-details--deep"><summary>Chứng minh đầy đủ</summary><div class="k-details__body"><p>Dành cho người muốn đọc kỹ.</p></div></details>
-            <details class="k-reveal"><summary>Show answer</summary><div class="k-reveal__body"><p>Đáp án: 0,73.</p></div></details>
+            <details class="k-reveal"><summary>Show answer</summary><div class="k-reveal__body"><p>Đáp án: 0.73.</p></div></details>
             <button class="k-btn k-btn--sm" type="button" data-k-expand-all>Expand all</button>
           </div>
         </section>
@@ -420,7 +385,7 @@
           <div class="k-section__head"><h3>Term tooltip</h3></div>
           <p>Tên khái niệm giữ tiếng Anh, bọc <code>.term</code>; rê chuột, Tab tới, hoặc chạm để xem nghĩa tiếng Việt từ glossary. <code>data-tip</code> cho giải thích tự do không qua glossary. Thuật ngữ chưa có trong glossary: gạch đỏ khi chạy ở máy (localhost / file://).</p>
           <div class="g-live">
-            <p>Một <span class="term" data-term="large-language-model">LLM</span> đọc chữ dưới dạng <span class="term" data-term="token">Token</span>, đổi mỗi token thành một <span class="term" data-term="embedding">Embedding</span>, rồi cho chúng “nhìn nhau” bằng <span class="term" data-term="self-attention">Self-Attention</span>. Ký hiệu <abbr data-tip="Số chiều của véc-tơ key; chia cho √d_k để điểm số không quá lớn.">d_k</abbr> dùng <code>data-tip</code>.</p>
+            <p>Một <span class="term" data-term="large-language-model">LLM</span> đọc chữ dưới dạng <span class="term" data-term="token">Token</span>, đổi mỗi token thành một <span class="term" data-term="embedding">Embedding</span>, rồi cho chúng “nhìn nhau” bằng <span class="term" data-term="self-attention">Self-Attention</span>. Ký hiệu <abbr data-tip="Số chiều của vector key; chia cho √d_k để điểm số không quá lớn.">d_k</abbr> dùng <code>data-tip</code>.</p>
           </div>
         </section>
 
@@ -550,9 +515,9 @@
         <section class="k-section g-demo" id="viz" data-files="figure-viz.css · controls.css · js/viz/*.js (Kit.viz)">
           <div class="k-section__head"><h3>Interactive figure</h3></div>
           <p>Khung <code>figure.k-viz</code> + helper <code>Kit.viz</code>: SVG, thang đo, trục, đường, cột, heatmap, nối thanh trượt, vòng lặp, softmax… Màu đọc từ token nên tự đổi theo theme. JS của mẫu nằm cuối trang này.</p>
-          <p>Điện thoại (≤ 760px): <code>.k-controls</code> (và <code>.k-readouts</code> ngay sau) tự dính đáy màn khi hình còn trong tầm nhìn, nên kéo thanh trượt vẫn thấy hình (tắt: <code>data-k-dock="off"</code>; tự bọc: <code>div.k-viz__dock</code>; đưa điều khiển lên trên: <code>.k-viz--controls-top</code>). Chữ SVG không bé hơn 11px: <code>V.svg(box, {…, minFont: true})</code>, <code>V.minFont(svg)</code> hoặc <code>data-k-minfont</code> trên figure (hai mẫu dưới có bật). Phần không đang nói tới: <code>.is-dim</code> (token <code>--dim</code>).</p>
+          <p>Điện thoại (≤ 760px): <code>.k-controls</code> (và <code>.k-readouts</code> ngay sau) tự dính đáy màn khi hình còn trong tầm nhìn, nên kéo thanh trượt vẫn thấy hình (tắt: <code>data-k-dock="off"</code>; tự bọc: <code>div.k-viz__dock</code>; đưa điều khiển lên trên: <code>.k-viz--controls-top</code>). Chữ SVG không bé hơn 11px: vẽ lại theo bề rộng thật bằng <code>V.onResize</code> (viewBox = bề rộng, hai mẫu dưới), hoặc phóng chữ bằng <code>V.svg(box, {…, minFont: true})</code>, <code>V.minFont(svg)</code>, <code>data-k-minfont</code> trên figure (mẫu Log scale). Phần không đang nói tới: <code>.is-dim</code> (token <code>--dim</code>).</p>
           <div class="g-live">
-            <figure class="k-viz" id="viz-gd" data-k-minfont>
+            <figure class="k-viz" id="viz-gd">
               <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interactive</span>Gradient Descent trên một parabol</h3>
                 <div class="k-btns"><button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="step">Step</button><button class="k-btn k-btn--sm" type="button" data-act="play">Play</button><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button></div></header>
               <div class="k-viz__stage" data-stage></div>
@@ -565,7 +530,7 @@
 
             <figure class="k-viz" id="viz-attn">
               <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Heatmap + bars</span>Attention weights và softmax temperature</h3></header>
-              <div class="k-viz__stage" data-stage style="display:grid;gap:12px"></div>
+              <div class="k-viz__stage" data-stage></div>
               <div class="k-controls">
                 <label class="k-control"><span class="k-control__label">Temperature <output>1.0</output></span><input class="k-range" type="range" min="0.1" max="3" step="0.1" value="1" data-temp></label>
               </div>
@@ -648,19 +613,54 @@
         });
         head.after(files);
         var live = sec.querySelector('.g-live');
-        if (!live) return;
+        if (!live || live.getAttribute('data-g-snippet') === 'off') return;
+        /* Bản để chép: bỏ móc riêng của trang mẫu (data-g-*), phút đọc đếm cả bài như trên trang thật. */
+        var copy = live.cloneNode(true);
+        copy.querySelectorAll('*').forEach(function (el) {
+          Array.prototype.slice.call(el.attributes).forEach(function (a) { if (a.name.indexOf('data-g-') === 0) el.removeAttribute(a.name); });
+        });
+        copy.querySelectorAll('[data-k-readtime]').forEach(function (el) { el.setAttribute('data-k-readtime', ''); });
         var d = document.createElement('details');
         d.className = 'k-details g-code-wrap';
+        d.setAttribute('data-k-expand-skip', '');   // nút Expand all của mục Expand không mở khung code
         d.innerHTML = '<summary>HTML</summary><div class="k-details__body"><pre class="g-code"><code></code></pre></div>';
-        d.querySelector('code').textContent = dedent(live.innerHTML);
+        d.querySelector('code').textContent = dedent(copy.innerHTML);
         live.after(d);
       });
+    })();
+
+    /* Bảng token: dựng từ danh sách tên biến (màu, cỡ chữ, khoảng cách, bo góc) */
+    (function () {
+      function fill(kind, names, make) {
+        var box = document.querySelector('[data-g-tokens="' + kind + '"]');
+        names.forEach(function (n) { box.appendChild(make(n)); });
+      }
+      function el(tag, prop, n, text) {
+        var e = document.createElement(tag);
+        if (prop) e.style.setProperty(prop, 'var(' + n + ')');
+        e.textContent = text || n;
+        return e;
+      }
+      fill('color', ['--bg', '--surface', '--ink', '--ink-3', '--accent', '--line', '--line-strong', '--c1', '--c2', '--c3', '--c4', '--c5', '--c6'], function (n) {
+        var d = document.createElement('div'), i = document.createElement('i');
+        i.style.setProperty('--g-c', 'var(' + n + ')'); d.appendChild(i); d.appendChild(document.createTextNode(n)); return d;
+      });
+      var say = { '--fs-h2': 'Self-Attention', '--fs-h3': 'Self-Attention', '--fs-body': 'Mỗi từ tự hỏi nên nhìn vào từ nào.', '--fs-sm': 'Nhãn, nút, chú thích', '--fs-xs': '--mono 0.823' };
+      fill('type', Object.keys(say), function (n) {
+        var p = el('p', 'font-size', n, n + ' · ' + say[n]);
+        if (n === '--fs-xs') p.style.fontFamily = 'var(--mono)';
+        return p;
+      });
+      fill('space', ['--s1', '--s2', '--s3', '--s4', '--s5', '--s6', '--s7'], function (n) { return el('span', '--g-w', n); });
+      fill('radius', ['--r-xs', '--r-sm', '--r', '--r-lg', '--r-pill'], function (n) { return el('span', '--g-r', n); });
     })();
 
     /* Mục lục theo nhóm ở đầu trang: dựng từ chính các nhóm .g-cat */
     (function () {
       var nav = document.querySelector('.g-index');
-      document.querySelectorAll('.g-cat').forEach(function (cat) {
+      var cats = document.querySelectorAll('.g-cat'), demos = document.querySelectorAll('.g-cat .g-demo:not(#setup):not(#tokens)');
+      document.querySelector('[data-g-count]').textContent = 'Tokens · ' + demos.length + ' components in ' + cats.length + ' groups · Kit.viz';
+      cats.forEach(function (cat) {
         var box = document.createElement('div'), h = document.createElement('p'), a = document.createElement('a'), ul = document.createElement('ul');
         h.className = 'g-index__title';
         a.href = '#' + cat.id; a.textContent = cat.querySelector('h2').textContent; h.appendChild(a); box.appendChild(h);
@@ -689,7 +689,9 @@
       var out = function (k) { return fig.querySelector('[data-k="' + k + '"]'); };
       function draw() {
         V.clear(stage);
-        var svg = V.svg(stage, { w: 600, h: 260, label: 'Parabola L(w) = w squared with gradient descent steps' });
+        /* Vẽ theo bề rộng thật của sân khấu (trừ lề 2 × 12px): viewBox = px màn hình nên chữ 11px vẫn là 11px trên điện thoại. */
+        var W = Math.round(Math.max(200, Math.min(600, stage.clientWidth - 24 || 600)));
+        var svg = V.svg(stage, { w: W, h: W < 420 ? 220 : 260, label: 'Parabola L(w) = w squared with gradient descent steps' });
         var f = V.frame(svg, { m: { l: 40, b: 34 } });
         var x = V.linear([-3, 3], [f.x0, f.x1]), y = V.linear([0, 9], [f.y0, f.y1]);
         V.axes(svg, { x: x, y: y, frame: f, xLabel: 'w', yLabel: 'Loss' });
@@ -708,6 +710,7 @@
       fig.querySelector('[data-act=reset]').addEventListener('click', reset);
       play.addEventListener('click', function () { loop.toggle(); play.textContent = loop.running ? 'Pause' : 'Play'; });
       V.onTheme(draw);
+      V.onResize(stage, draw);
 
       /* 2. Attention heatmap + bars */
       var fa = document.getElementById('viz-attn'), st = fa.querySelector('[data-stage]');
@@ -715,11 +718,18 @@
       var S = [[2.0, 0.2, 0.1, 0.0], [0.6, 2.2, 0.4, 0.1], [0.3, 1.8, 1.2, 0.2], [0.1, 0.9, 1.6, 1.0]];
       var masked = function (row, i) { return row.map(function (s, j) { return j <= i ? s : -Infinity; }); };
       function weights(t) { return S.map(function (row, i) { return V.softmax(masked(row, i), t); }); }
-      var hmBox = Kit.h('div'), barBox = Kit.h('div');
+      var hmBox = Kit.h('div'), barBox = Kit.h('div'), temp = 1, hm, bars;
       st.appendChild(hmBox); st.appendChild(barBox);
-      var hm = V.heatmap(hmBox, weights(1), { rows: toks, cols: toks, min: 0, max: 1, values: true, cell: 52, maxW: 300, label: 'Causal attention weights' });
-      var bars = V.bars(barBox, weights(1)[3], { labels: toks, max: 1, label: 'Attention of the last token' });
-      V.bind(fa.querySelector('[data-temp]'), function (t) { var W = weights(t); hm.update(W); bars.update(W[3]); }, { fmt: function (v) { return v.toFixed(1); } });
+      /* Dựng lại theo bề rộng thật (ô heatmap ≤ 52, thanh ≤ 560 đơn vị) để chữ không bị thu nhỏ dưới 11px trên điện thoại. */
+      function buildAttn() {
+        var Wd = Math.max(200, hmBox.clientWidth || 560), W = weights(temp);
+        V.clear(hmBox); V.clear(barBox);
+        hm = V.heatmap(hmBox, W, { rows: toks, cols: toks, min: 0, max: 1, values: true, cell: Math.min(52, Math.floor((Wd - 74) / 4)), maxW: 300, label: 'Causal attention weights' });
+        bars = V.bars(barBox, W[3], { labels: toks, max: 1, w: Math.min(560, Wd), labelW: Wd < 400 ? 64 : 110, label: 'Attention of the last token' });
+      }
+      buildAttn();
+      V.bind(fa.querySelector('[data-temp]'), function (t) { temp = t; var W = weights(t); hm.update(W); bars.update(W[3]); }, { fmt: function (v) { return v.toFixed(1); } });
+      V.onResize(hmBox, buildAttn, { key: function (w) { return Math.round(Math.min(560, w) / 16); } });
 
       /* 2b. Matrix + arcs + masked heatmap */
       var fm = document.getElementById('viz-matrix'), sm = fm.querySelector('[data-stage]');

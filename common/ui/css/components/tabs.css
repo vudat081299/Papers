@@ -8,6 +8,6 @@
 }
 .k-tabs__tab[aria-selected=true] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1), 0 0 0 1px var(--line); }
 @media (hover: hover) { .k-tabs__tab:hover { color: var(--ink); } }
-@media (pointer: coarse) { .k-tabs__tab { min-height: var(--h); } }
+@media (pointer: coarse) { .k-tabs__tab { min-height: var(--h-touch); } }
 .k-tabs__panel { padding-top: var(--s4); }
 .k-tabs__panel > :last-child { margin-bottom: 0; }

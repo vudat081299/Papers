@@ -44,7 +44,7 @@
 
   /* Ảnh: lưới xám tự vẽ (màu điểm ảnh là dữ liệu, không phải màu giao diện) + khung trượt màu c4. */
   var CS = 34;
-  var svgI = V.svg(pImg, { w: 5 * CS + 4, h: 5 * CS + 4, label: 'Input image 5 by 5 with the sliding 3 by 3 window' });
+  var svgI = V.svg(pImg, { w: 5 * CS + 4, h: 5 * CS + 4, label: 'Input image 5 by 5 with the sliding 3 by 3 window', minFont: true });
   svgI.style.maxWidth = '190px';
   var gI = V.el('g', { transform: 'translate(2,2)' }, svgI), cellsI = [];
   R5.forEach(function (i) { cellsI.push(R5.map(function (j) {

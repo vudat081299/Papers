@@ -1,9 +1,10 @@
 /* components/expand.js — khối gập. Nút [data-k-expand-all] mở / đóng mọi details.k-details trong trang ("Expand all" ⇄ "Collapse all").
+   Khối không thuộc nội dung đọc (ví dụ khung code của kit.html) thêm data-k-expand-skip (trên details hoặc tổ tiên): nút bỏ qua nó.
    Link #id trỏ vào bên trong một khối gập thì tự mở khối ấy. Viz bên trong khối vừa mở nhận sự kiện resize để vẽ lại.
    Xuất: Kit.expand.all(open). */
 Kit.define('expand', function (Kit) {
   'use strict';
-  function list() { return Kit.$$('details.k-details'); }
+  function list() { return Kit.$$('details.k-details').filter(function (d) { return !d.closest('[data-k-expand-skip]'); }); }
   function sync() {
     var open = list().length && list().every(function (d) { return d.open; });
     Kit.$$('[data-k-expand-all]').forEach(function (b) {

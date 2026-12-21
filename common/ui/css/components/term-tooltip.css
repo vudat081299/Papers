@@ -24,8 +24,11 @@
 }
 .k-tip__close svg { width: 16px; height: 16px; }
 @media (hover: hover) { .k-tip__close:hover { background: var(--chip); color: var(--ink); } }
-/* Màn cảm ứng: vùng chạm của thuật ngữ cao hơn chữ (đệm dọc của phần tử inline không đổi chiều cao dòng). */
-@media (pointer: coarse) { .term { padding-block: .4em; -webkit-box-decoration-break: clone; box-decoration-break: clone; } }
+/* Màn cảm ứng: vùng chạm của thuật ngữ ≥ 44 × 44px bằng lớp trong suốt (::after), dòng chữ không cao thêm, nền tô chỉ quanh chữ. */
+@media (pointer: coarse) {
+  .term, abbr[data-tip] { position: relative; }
+  .term::after, abbr[data-tip]::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, var(--h-touch)); height: var(--h-touch); transform: translate(-50%, -50%); }
+}
 .k-tip__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s2); margin-bottom: 4px; }
 .k-tip__en { color: var(--ink); font-weight: 650; }
 .k-tip__vi { color: var(--ink-3); font-size: 13px; }

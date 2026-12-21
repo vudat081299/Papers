@@ -16,7 +16,7 @@
 /* Tiêu đề bước dựng từ JSON: cấp h3–h6 theo ngữ cảnh, nhưng luôn trông như h4. */
 .k-stepper__step .k-stepper__title { margin: 0 0 var(--s2) !important; color: var(--ink); font: 650 var(--fs-body)/1.35 var(--display); letter-spacing: -.015em; }
 .k-stepper.is-all .k-stepper__step + .k-stepper__step { border-top: 1px dashed var(--line); }
-.k-stepper__nav { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
+.k-stepper__nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
 .k-stepper__nav > :last-child { margin-left: auto; }
 @media (prefers-reduced-motion: no-preference) { .k-stepper__step.is-enter { animation: k-step-in .24s var(--ease); } }
 @keyframes k-step-in { from { opacity: 0; transform: translateX(8px); } }

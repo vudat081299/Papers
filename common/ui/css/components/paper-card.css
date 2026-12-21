@@ -7,6 +7,11 @@
 .k-paper__title a { color: var(--ink); text-decoration: underline var(--link-line); text-underline-offset: .2em; }
 .k-paper__title a:hover { text-decoration-color: currentColor; }
 .k-paper__title a[target=_blank]::after { content: " ↗"; color: var(--ink-3); font-size: .9em; }
+/* Màn cảm ứng: vùng chạm của tên bài ≥ 44px cao (lớp trong suốt ::before, dòng chữ không đổi). */
+@media (pointer: coarse) {
+  .k-paper__title a { position: relative; }
+  .k-paper__title a::before { content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: var(--h-touch); transform: translateY(-50%); }
+}
 .k-paper__authors { margin: 2px 0 0 !important; color: var(--ink-3) !important; font-size: 13px; }
 .k-paper__gist { margin: var(--s2) 0 0 !important; color: var(--ink-2); font-size: var(--fs-md); line-height: 1.6; }
 .k-paper__tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: var(--s2); }
