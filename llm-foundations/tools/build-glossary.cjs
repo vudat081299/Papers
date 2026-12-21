@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* tools/build-glossary.cjs — sinh llm-foundations/glossary.js từ content/glossary.md.
-   Nguồn chữ: content/glossary.md (cột term, slug, short_vi, note, chapter). Tên tiếng Việt và alias: bảng VI / EXTRA dưới đây.
-   link = chapters/NN-slug.html#<id của mục có [[Term]] đầu tiên trong chương ấy> (id lấy từ {#id} của heading trong content/chapters).
+   Nguồn: content/glossary.md (cột term, slug, short_vi, note, chapter). Tên tiếng Việt và alias: bảng VI / EXTRA dưới đây.
+   link = chapters/NN-slug.html#<id của mục có [[Term]] đầu tiên trong chương ấy> (id của section / h3 trong data/NN-slug.json).
    Chạy: node llm-foundations/tools/build-glossary.cjs   (sửa glossary.md hoặc bảng dưới rồi chạy lại; đừng sửa tay glossary.js). */
 const fs = require('fs');
 const path = require('path');
@@ -88,35 +88,38 @@ const EXTRA = {
 const rows = md.split('\n').filter(l => /^\| /.test(l)).slice(2)
   .map(l => l.replace(/^\|\s*|\s*\|\s*$/g, '').split(/\s*\|\s*/));
 
-/* Mục dạy thuật ngữ: [[Term đầu tiên trong chương → id heading {#id} gần nhất phía trên (bỏ #title). */
-const chapDir = path.join(DIR, 'content/chapters');
+/* Mục dạy thuật ngữ: [[Term]] / [[key|chữ]] đầu tiên trong data/NN-slug.json, theo thứ tự đọc.
+   Id lấy từ block section / h3 gần nhất phía trên (hero: anchor của TL;DR). */
+const dataDir = path.join(DIR, 'data');
 const chapters = {};
-for (const f of fs.readdirSync(chapDir)) {
-  const m = f.match(/^(\d\d)-(.+)\.md$/);
-  if (m) chapters[m[1]] = { file: f.replace(/\.md$/, '.html'), text: fs.readFileSync(path.join(chapDir, f), 'utf8') };
+for (const f of fs.readdirSync(dataDir)) {
+  const m = f.match(/^(\d\d)-(.+)\.json$/);
+  if (m) {
+    const strings = []; /* [{id, text}] theo thứ tự tài liệu */
+    const doc = JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8')).blocks;
+    const tl = doc.find(b => b.type === 'tldr' && b.id);
+    let id = tl ? tl.id : null; /* hero nằm ngay trên TL;DR: dùng anchor của TL;DR */
+    (function walk(v) {
+      if (typeof v === 'string') strings.push({ id, text: v });
+      else if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === 'object') {
+        if ((v.type === 'section' || v.type === 'h3' || v.type === 'tldr') && v.id) id = v.id;
+        Object.keys(v).forEach(k => walk(v[k]));
+      }
+    })(doc);
+    chapters[m[1]] = { file: f.replace(/\.json$/, '.html'), strings };
+  }
 }
-function anchorFor(ch, term) {
+function anchorFor(ch, term, slug) {
   const c = chapters[ch];
   if (!c) return null;
-  const lines = c.text.split('\n');
-  const esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const tagged = new RegExp('\\[\\[' + esc + '(\\||\\]\\])', 'i');
-  const plain = new RegExp('(^|[^\\w-])' + esc + '([^\\w-]|$)', 'i');
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const tagged = new RegExp('\\[\\[(' + esc(term) + '|' + esc(slug) + ')(\\||\\]\\])', 'i');
+  const plain = new RegExp('(^|[^\\w-])' + esc(term) + '([^\\w-]|$)', 'i');
   let pick = null;
   for (const re of [tagged, plain]) {
-    let id = null, inFront = false, inFence = false;
-    for (let i = 0; i < lines.length; i++) {
-      const l = lines[i];
-      if (i === 0 && l === '---') { inFront = true; continue; }
-      if (inFront) { if (l === '---') inFront = false; continue; }
-      if (/^```/.test(l)) { inFence = !inFence; continue; }
-      if (inFence) continue;
-      const h = l.match(/^#{1,4} .*\{#([\w-]+)/);
-      if (h) { id = h[1] === 'title' ? null : h[1]; if (id && re.test(l.replace(/\{#.*$/, ''))) { pick = id; break; } continue; }
-      if (/^#{1,4} /.test(l)) continue;
-      if (re.test(l)) { pick = id; break; }
-    }
-    if (pick) break;
+    const hit = c.strings.find(s => re.test(s.text));
+    if (hit) { pick = hit.id; break; }
   }
   return 'chapters/' + c.file + (pick ? '#' + pick : '');
 }
@@ -128,7 +131,7 @@ for (const [term, slug, short, note, ch] of rows) {
   const e = { en: term, vi: VI[slug], short: short };
   if (!e.vi) missingVi.push(slug);
   if (note) e.more = note;
-  const link = anchorFor(ch, term);
+  const link = anchorFor(ch, term, slug);
   if (link) e.link = link;
   Object.assign(e, EXTRA[slug] || {});
   out[slug] = e;

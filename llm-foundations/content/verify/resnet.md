@@ -30,4 +30,4 @@
 - Thêm: FLOPs 50-layer 3,8 tỉ; 152-layer 11,3 tỉ vs VGG-16/19 15,3/19,6 tỉ — §4.1.
 - Sửa dòng CIFAR: 6,43% = best of 5 (mean 6,61±0,16); 1202-layer train error <0,1%.
 - Thêm dòng nguồn ngoài: gradient/Jacobian analysis = He et al. 2016 (arXiv:1603.05027), không thuộc bài 2015.
-- 00-home.md dòng 72 ("cho phép train mạng 152 layer"): OK, không cần sửa.
+- data/home.json ("cho phép train mạng 152 layer"): OK, không cần sửa.

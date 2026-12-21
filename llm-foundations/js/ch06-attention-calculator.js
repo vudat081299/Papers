@@ -1,6 +1,6 @@
 /* ch06-attention-calculator.js — "Máy tính attention 3 token" (chương 06, mục #causal-mask).
    Q, K, V (3×2) sửa được → S = c·Q·Kᵀ / √d_k (tuỳ chọn chia), causal mask tuỳ chọn → A = softmax theo hàng → Out = A·V.
-   Số mặc định khớp content/chapters/06-transformer.md (bảng "Attention bằng số" và "causal mask"). Dùng Kit.viz: matrix, heatmap, arcs. */
+   Số mặc định khớp data/06-transformer.json (mục "Attention bằng số" và #causal-mask). Dùng Kit.viz: matrix, heatmap, arcs. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-attention-calculator');

@@ -1,5 +1,5 @@
 /* ch05-text-to-vectors.js — "Từ chữ tới vector rồi quay lại chữ" (chương 05, mục #mechanism).
-   Sơ đồ .k-arch 5 khối đồng bộ với stepper #pipeline-steps (5 bước của content/chapters/05-tokens-embeddings.md, ```steps).
+   Sơ đồ .k-arch 5 khối đồng bộ với stepper #pipeline-steps (5 bước trong data/05-tokens-embeddings.json, khối stepper).
    ID của "Hà Nội là thủ đô" là số TỰ ĐẶT minh hoạ (1012, 2045, 87, 3310, 4721), không phải của tokenizer thật. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';

@@ -34,4 +34,4 @@ Totals: OK 15, fixed 5 (#6,7,13,14/15 merged as 2 edits to viz + deep-dive), fla
 - Add row: "Datasets MNIST, TFD, CIFAR-10; D dùng maxout + dropout; G dùng ReLU/sigmoid | §5 | PDF".
 - Add row: "Prop.2: hội tụ nếu D tối ưu mỗi bước, p_g cập nhật đủ nhỏ (non-parametric) | §4.2 | PDF".
 - Source line 14: note "arXiv v1, 10 Jun 2014; NIPS 2014 là venue (ngoài PDF)".
-- 00-home timeline row 2014: OK, no change.
+- data/home.json timeline row 2014: OK, no change.

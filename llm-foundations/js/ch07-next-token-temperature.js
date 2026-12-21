@@ -1,6 +1,6 @@
 /* ch07-next-token-temperature.js — "Đoán token tiếp theo với temperature" (chương 07, mục #temperature).
    p_i = softmax(z / T) (trừ max trước exp, V.softmax); loss = −ln p(đô). Rút mẫu bằng V.rng(42) (mulberry32) — tất định;
-   đổi T hay logits thì đặt lại bộ đếm và seed. Số mặc định khớp content/chapters/07-pretraining.md:
+   đổi T hay logits thì đặt lại bộ đếm và seed. Số mặc định khớp data/07-pretraining.json:
    T=1 → (0.823, 0.111, 0.041, 0.025), loss 0.195; T=0.5 → (0.979, 0.018, 0.002, 0.001); T=2 → (0.567, 0.208, 0.126, 0.098). */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';

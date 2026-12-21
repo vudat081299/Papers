@@ -1,6 +1,6 @@
 /* ch03-conv-slider.js — "Kernel trượt trên ảnh" (chương 03, mục #convolution).
    Ảnh 5×5, kernel 3×3, stride 1, không padding → feature map 3×3: out[i][j] = Σ_u Σ_v I[i+u][j+v]·K[u][v] (cross-correlation).
-   Kiểm (content/chapters/03-cnn-resnet.md, spec conv-slider): ảnh cạnh dọc + kernel cạnh dọc → ba hàng (0, 27, 27);
+   Kiểm (data/03-cnn-resnet.json, viz conv-slider): ảnh cạnh dọc + kernel cạnh dọc → ba hàng (0, 27, 27);
    kernel cạnh ngang → toàn 0; kernel đảo dấu (Custom mặc định) + ReLU → toàn 0. Dùng Kit.viz: svg, heatmap, matrix, loop. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';

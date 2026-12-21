@@ -14,8 +14,8 @@ Luật chung (ngôn ngữ, lớp đọc, kit, glossary, kiểm): `../CLAUDE.md`.
 - Thứ tự, slug, tên chương: `content/outline.md`, mục 3. `course.js` phải khớp; đổi một bên thì đổi bên kia.
 - Sao (★) là mức ưu tiên học để hiểu LLM, không phải độ quan trọng với cả ngành AI; trang khoá ghi rõ câu này.
 - Mỗi con số trong chương truy được về một dòng của `content/sources.md`. Số tính lại thì có script trong `tools/`.
-- Nguồn sự thật của chữ: `data/*.json`. `content/chapters/*.md`, `content/00-home.md` là bản lưu trữ (xem `content/README.md`), không sửa
-  để đổi trang. `content/outline.md`, `sources.md`, `glossary.md`, `verify/` vẫn dùng.
+- Nguồn sự thật của chữ: `data/*.json`. `content/` chỉ giữ dàn ý, nguồn số, glossary và biên bản đối chiếu
+  (xem `content/README.md`); không chứa chữ của trang.
 
 ## Khung một chương
 

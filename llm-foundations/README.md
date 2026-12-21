@@ -17,7 +17,7 @@ Live: <https://vudat081299.github.io/Papers/llm-foundations/>
 | `glossary.js` | thuật ngữ riêng của khoá (`window.GLOSSARY`), **sinh** từ `content/glossary.md` bằng `tools/build-glossary.cjs` |
 | `js/chNN-<viz>.js` | JS của một hình tương tác trong chương NN, một hình một file: logic + nhãn điều khiển |
 | `css/` | CSS riêng của chương, chỉ khi không thể đưa vào kit (hiện trống) |
-| `content/` | `outline.md` (dàn ý, thứ tự chương), `sources.md` (nguồn từng con số), `glossary.md`, `verify/`; `chapters/*.md` là bản lưu trữ (xem `content/README.md`) |
+| `content/` | `outline.md` (dàn ý, thứ tự chương), `sources.md` (nguồn từng con số), `glossary.md`, `verify/`; `README.md` nói từng file dùng làm gì |
 | `tools/` | `build-glossary.cjs` (sinh `glossary.js`), `check-glossary.cjs` (mọi `data-term` có trong glossary); sau này: script tính lại số |
 
 Luật riêng: [CLAUDE.md](CLAUDE.md). Việc dở: [HANDOFF.md](HANDOFF.md). Luật chung của repo: [`../CLAUDE.md`](../CLAUDE.md).
