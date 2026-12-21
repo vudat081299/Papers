@@ -36,6 +36,9 @@
       nodes.forEach(function (n) { at.parentNode.insertBefore(n, at); });
       at.remove();
     });
+    if (Kit.$('select[data-k-dropdown], [data-k-menu]', fig)) {      // ô chọn / menu tự dựng: nạp module khi hình cần
+      (Kit.dropdown ? Promise.resolve() : Kit.use('dropdown')).then(function () { Kit.dropdown.init(fig); });
+    }
     if (V.a11y) V.a11y(fig);
     if (V.dock) V.dock(fig);
     return { el: function (s) { return Kit.$(s, fig); }, all: function (s) { return Kit.$$(s, fig); } };

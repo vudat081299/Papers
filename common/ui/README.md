@@ -53,6 +53,7 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | toc | `[data-k-toc]` | `js/components/toc.js` |
 | tooltip | `.term`, `[data-term]`, `[data-tip]` | `js/components/tooltip.js` |
 | expand | `details.k-details`, `details.k-reveal`, `[data-k-expand-all]` | `js/components/expand.js` |
+| dropdown | `select[data-k-dropdown]`, `[data-k-menu]` (hình dựng bằng `V.ui` thì tự nạp) | `js/components/dropdown.js` |
 | tabs | `.k-tabs` | `js/components/tabs.js` |
 | table-sheet | `table.k-table`, `table[data-k-sort]`, `table[data-k-filter]` | `js/components/table-sheet.js` |
 | scroll-hint | `.k-table`, `.k-formula`, `.k-viz`, `[data-k-scroll-x]`, hoặc trang có TeX | `js/components/scroll-hint.js` |
@@ -86,7 +87,7 @@ API chung (`js/core/`): `Kit.$`, `Kit.$$`, `Kit.h(tag, attrs, children)`, `Kit.s
 
 `Kit.anchor.settle()` canh lại đích `#neo` (gọi sau khi tự chèn nội dung lớn phía trên đích lúc tải).
 
-Sự kiện (`Kit.on`): `theme {dark}`, `step {index, total, el}`, `tabs {index, el}`, `modal {open, el}`, `content-ready {mount, data}`, `ready {modules}`.
+Sự kiện (`Kit.on`): `theme {dark}`, `step {index, total, el}`, `tabs {index, el}`, `modal {open, el}`, `menu {value, item, menu}`, `content-ready {mount, data}`, `ready {modules}`.
 
 ## Nội dung từ JSON — `content.js`
 
@@ -272,10 +273,65 @@ Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['out
 `.k-arch--cols`: nhiều cột cạnh nhau (encoder | decoder), tự xếp dọc trên điện thoại. `.k-arch__box--io`: ô vào / ra (viền đứt).
 Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ). Mẫu đồng bộ với stepper: `llm-foundations/js/ch06-transformer-flow.js`.
 
-### Nút, ô nhập — `controls.css`
+### Nút — `button.css` (chỉ CSS)
 
-`.k-btn` (`--primary`, `--ghost`, `--sm`, `[aria-pressed=true]`), `.k-icbtn` (`--ghost`, `--sm`), `.k-btns` (hàng nút),
-`.k-input`, `.k-select`, `.k-range`.
+```html
+<button class="k-btn k-btn--primary" type="button">Run</button>
+<button class="k-icbtn k-icbtn--ghost" type="button" aria-label="Reset">…svg…</button>
+<div class="k-btn-group" role="group" aria-label="Precision">
+  <button class="k-btn k-btn--sm" type="button" aria-pressed="true">FP16</button><button class="k-btn k-btn--sm" type="button" aria-pressed="false">INT8</button>
+</div>
+```
+- `.k-btn`: chữ, kèm icon `<svg aria-hidden="true">` được. `.k-icbtn`: chỉ icon, bắt buộc `aria-label`.
+- Biến thể: mặc định (= `--secondary`, viền), `--primary`, `--ghost`, `--danger` (thêm `--primary` để nền đỏ). `.k-icbtn`: `--ghost`, `--danger`.
+- Cỡ: mặc định 40px, `--sm` 32px; màn cảm ứng luôn ≥ 44px. `.k-btn--block`: rộng hết hàng.
+- Trạng thái: `disabled` (thẻ `<a>`: `aria-disabled="true"`), `.k-btn[aria-pressed=true]` nút bật / tắt (trang tự đổi giá trị),
+  `aria-busy="true"` + `disabled` hiện vòng quay. `.k-icbtn[aria-pressed]` không đổi dáng (nút theme dùng nó).
+- `.k-btns`: hàng nút có khoảng cách. `.k-btn-group[role=group][aria-label]`: nút dính liền.
+
+### Dropdown — `dropdown.css`, `dropdown.js`
+
+Ô chọn: viết `<select>` thường, thêm `data-k-dropdown`; kit thay giao diện, `<select>` vẫn trong DOM.
+```html
+<label class="k-control"><span class="k-control__label">Precision</span>
+  <select class="k-select" name="precision" data-k-dropdown="search">
+    <optgroup label="Float"><option value="2" selected>FP16</option></optgroup>
+    <option value="1" data-hint="1 byte per weight">INT8</option><option value="0.5" disabled>INT4</option>
+  </select></label>
+```
+- Thuộc tính trên `<select>`: `data-k-dropdown` (`="search"`: ô lọc; chữ gợi ý ở `data-k-search="Filter…"`), `data-k-size="sm"` (nút 32px),
+  `data-placeholder`. Trên `<option>`: `disabled`, `data-hint` (dòng phụ), `title`. `<optgroup label>` thành nhóm có tiêu đề.
+- Sự kiện: chọn mục thì `<select>` phát `input` + `change` như chọn thật; form vẫn gửi `name=value`.
+  JS gán `.value` / `.selectedIndex` hay thay `<option>`: nút tự cập nhật (không phát sự kiện).
+- Tên đọc màn hình: `aria-label` của select, hoặc `.k-control__label` / `<label>` của nó.
+- Phím (nút `role=combobox`): ↓ ↑ Home End hoặc gõ chữ mở; khi mở: ↓ ↑ Home End PageUp PageDown, gõ chữ nhảy tới mục, Enter / Space chọn,
+  Esc đóng không đổi, Tab chọn mục đang trỏ rồi đi tiếp. Có ô lọc thì focus vào ô lọc, ↓ ↑ Enter vẫn chạy.
+- Không có `data-k-dropdown`: `.k-select` là ô chọn gốc của trình duyệt (các hình chương 10 đang dùng).
+
+Menu hành động (WAI-ARIA menu button):
+```html
+<div class="k-menu">
+  <button class="k-btn" type="button" data-k-menu>Actions …chev…</button>
+  <div class="k-menu__list">
+    <button class="k-menu__item" type="button" data-value="copy">Copy link</button>
+    <a class="k-menu__item" href="…">Open</a>
+    <button class="k-menu__item" type="button" disabled>Archive</button>
+    <hr class="k-menu__sep"><p class="k-menu__group">Danger zone</p>
+    <button class="k-menu__item k-menu__item--danger" type="button" data-value="delete">Delete</button>
+  </div>
+</div>
+```
+- Kit gắn `role=menu` / `menuitem`, `aria-haspopup`, `aria-expanded`, `aria-controls`. Mục `disabled` bị bỏ qua khi đi phím.
+- Chọn mục: `.k-menu` phát `k-menu` (bubbles, `detail {value, item}`; `value` = `data-value` hoặc chữ của mục) và `Kit.on('menu', …)`.
+- Phím: ↓ / Enter / Space mở ở mục đầu, ↑ mở ở mục cuối; khi mở: ↓ ↑ (vòng), Home End, gõ chữ, Enter / Space chạy, Esc đóng về nút, Tab đóng.
+
+Chung: danh sách nổi ở lớp trên cùng (popover), canh dưới nút, gần đáy màn thì lật lên; bấm ra ngoài đóng; cuộn thì đi theo nút
+(nút khuất thì đóng). Mục cao ≥ 44px trên màn cảm ứng. Markup chèn sau khi tải: `Kit.dropdown.init(root)` (hình dựng bằng `V.ui` thì kit tự gọi).
+API: `Kit.dropdown.enhance(select)`, `menu(trigger)`, `close()`.
+
+### Ô nhập — `controls.css`
+
+`.k-input`, `.k-select` (ô chọn gốc), `.k-range`; lưới `.k-controls` > `label.k-control` > `span.k-control__label` (+ `output`) và ô.
 
 ### Stepper — `stepper.css`, `stepper.js`
 

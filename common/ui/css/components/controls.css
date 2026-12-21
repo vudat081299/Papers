@@ -1,30 +1,4 @@
-/* ĐIỀU KHIỂN — nút (.k-btn, .k-icbtn), ô nhập, thanh trượt, ô chọn; lưới .k-controls dưới một viz */
-.k-btn, .k-icbtn {
-  display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--s2);
-  min-height: var(--h); padding: 0 var(--s4);
-  border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface);
-  color: var(--ink-2); font: 600 var(--fs-sm)/1 var(--sans); text-decoration: none; white-space: nowrap;
-  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease), filter var(--dur) var(--ease);
-}
-.k-icbtn { width: var(--h); height: var(--h); min-height: 0; padding: 0; }
-.k-btn svg, .k-icbtn svg { flex: none; width: 18px; height: 18px; }
-.k-btn--sm { min-height: var(--h-sm); padding: 0 var(--s3); font-size: 13px; }
-.k-icbtn--sm { width: var(--h-sm); height: var(--h-sm); }
-.k-btn--primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.k-btn--ghost, .k-icbtn--ghost { border-color: transparent; background: transparent; }
-.k-btn[aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
-.k-btn:disabled, .k-icbtn:disabled { opacity: .55; cursor: default; }
-@media (hover: hover) {
-  .k-btn:not(:disabled):hover, .k-icbtn:not(:disabled):hover { background: var(--surface-2); color: var(--ink); }
-  .k-btn--ghost:not(:disabled):hover, .k-icbtn--ghost:not(:disabled):hover { background: var(--chip); }
-  .k-btn--primary:not(:disabled):hover { background: var(--accent); color: var(--on-accent); filter: brightness(1.06); }
-  .k-btn[aria-pressed=true]:not(:disabled):hover { background: var(--ink); color: var(--bg); }
-}
-@media (pointer: coarse) {
-  .k-btn { min-height: var(--h-touch); }
-  .k-icbtn { width: var(--h-touch); height: var(--h-touch); }
-}
-.k-btns { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+/* ĐIỀU KHIỂN — ô nhập, thanh trượt, ô chọn gốc; lưới .k-controls dưới một viz. Nút: button.css. Ô chọn tự dựng: dropdown.css */
 .k-input {
   width: 100%; min-width: 0; height: var(--h); padding: 0 var(--s3);
   border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-sm);

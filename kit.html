@@ -18,11 +18,27 @@
     .g-live { margin: var(--s4) 0 var(--s2); padding: var(--s4); border: 1px dashed var(--line); border-radius: var(--r); background: var(--bg); }
     .g-live > :first-child { margin-top: 0 !important; }
     .g-live > :last-child { margin-bottom: 0 !important; }
+    .g-live > .k-label { margin: var(--s4) 0 var(--s2) !important; }
     .g-files { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 var(--s3); }
     .g-code { margin: 0 !important; max-height: 420px; font-size: 12.5px !important; }
     .g-code-wrap { margin-top: var(--s2) !important; }
     .g-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s2); }
     .g-swatches div { padding: var(--s2); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font: 500 11px/1.4 var(--mono); color: var(--ink-3); }
+    .g-cat > .k-section__head { padding-top: var(--s5); border-top: 2px solid var(--ink); }
+    .g-cat > .k-section__head h2 { font-size: var(--fs-h2); }
+    .g-cat .g-demo > .k-section__head { margin-top: var(--s7); }
+    .g-cat > .k-lead + .g-demo > .k-section__head { margin-top: var(--s5); }
+    .g-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: var(--s3); margin: var(--s6) 0 0; }
+    .g-index > div { padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+    .g-index__title { margin: 0 0 var(--s1) !important; font-weight: 700; font-size: var(--fs-md); }
+    .g-index__title a { color: var(--ink); text-decoration: none; }
+    .g-index ul { display: flex; flex-wrap: wrap; gap: 2px var(--s3); margin: 0 !important; padding: 0 !important; list-style: none; font-size: var(--fs-sm); }
+    .g-index li { margin: 0 !important; }
+    .g-index li a { color: var(--ink-3); }
+    .g-type p { margin: 0 0 var(--s1) !important; line-height: 1.3; overflow-wrap: anywhere; }
+    .g-space, .g-radius { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s3); margin-bottom: var(--s3); font: 500 11px/1.4 var(--mono); color: var(--ink-3); }
+    .g-space span::before { content: ""; display: block; width: var(--w); height: var(--w); margin-bottom: 4px; background: var(--accent); }
+    .g-radius span::before { content: ""; display: block; width: 56px; height: 40px; margin-bottom: 4px; border: 1px solid var(--ink-4); border-radius: var(--r); background: var(--surface-2); }
     .g-swatches i { display: block; height: 28px; margin-bottom: 6px; border-radius: var(--r-xs); background: var(--c); border: 1px solid var(--line); }
   </style>
 </head>
@@ -66,11 +82,17 @@
           <h1 lang="en">UI Kit</h1>
           <p class="k-hero__vi">Bộ component dùng chung cho mọi page của repo</p>
           <p class="k-hero__lead">Trang nào cũng chỉ cần hai dòng: <code>kit.css</code> và <code>kit.js</code>. Kit tự nạp đúng module cho markup có trên trang. Mỗi mục dưới đây có bản chạy thật, file module và đoạn HTML để chép.</p>
-          <div class="k-meta"><span>Tokens · 24 components · Kit.viz</span><span class="k-meta__sep" aria-hidden="true"></span><a href="common/ui/README.md">API reference (README)</a></div>
+          <div class="k-meta"><span>Tokens · 26 components in 9 groups · Kit.viz</span><span class="k-meta__sep" aria-hidden="true"></span><a href="common/ui/README.md">API reference (README)</a></div>
         </header>
 
+        <nav class="g-index" aria-label="Component categories" data-k-toc-skip></nav>
+
+        <section class="k-section g-cat" id="cat-foundations">
+          <div class="k-section__head"><h2>Foundations</h2></div>
+          <p class="k-lead">Hai dòng gắn kit và các token (màu, chữ, khoảng cách) mà mọi component dùng.</p>
+
         <section class="k-section g-demo" id="setup" data-files="common/ui/kit.css · common/ui/kit.js">
-          <div class="k-section__head"><h2>Setup</h2></div>
+          <div class="k-section__head"><h3>Setup</h3></div>
           <p>Trong <code>&lt;head&gt;</code>, đường dẫn tương đối tới gốc repo (từ <code>llm-foundations/chapters/</code> là <code>../../</code>). Đặt <code>kit.js</code> trong head, không <code>defer</code>, để theme đã lưu được áp trước lần vẽ đầu.</p>
           <pre><code>&lt;link rel="stylesheet" href="../../common/ui/kit.css"&gt;
 &lt;script src="../../common/ui/kit.js"&gt;&lt;/script&gt;
@@ -84,7 +106,7 @@
         </section>
 
         <section class="k-section g-demo" id="tokens" data-files="css/tokens/colors.css · typography.css · spacing.css · motion.css">
-          <div class="k-section__head"><h2>Tokens</h2></div>
+          <div class="k-section__head"><h3>Tokens</h3></div>
           <p>Màu chỉ khai ở <code>colors.css</code> (sáng ở <code>:root</code>, tối ở <code>html.dark</code> và theo hệ điều hành). Component không ghi mã màu thô. Bảng màu dữ liệu <code>--c1…--c6</code> dành cho biểu đồ.</p>
           <div class="g-live">
             <div class="g-swatches">
@@ -92,11 +114,32 @@
               <div><i style="--c: var(--accent)"></i>--accent</div><div><i style="--c: var(--line)"></i>--line</div>
               <div><i style="--c: var(--c1)"></i>--c1</div><div><i style="--c: var(--c2)"></i>--c2</div><div><i style="--c: var(--c3)"></i>--c3</div><div><i style="--c: var(--c4)"></i>--c4</div><div><i style="--c: var(--c5)"></i>--c5</div><div><i style="--c: var(--c6)"></i>--c6</div>
             </div>
+            <p class="k-label">Type scale</p>
+            <div class="g-type">
+              <p style="font-size:var(--fs-h2)">--fs-h2 · Self-Attention</p>
+              <p style="font-size:var(--fs-h3)">--fs-h3 · Self-Attention</p>
+              <p style="font-size:var(--fs-body)">--fs-body · Mỗi từ tự hỏi nên nhìn vào từ nào.</p>
+              <p style="font-size:var(--fs-sm)">--fs-sm · Nhãn, nút, chú thích</p>
+              <p style="font-size:var(--fs-xs);font-family:var(--mono)">--fs-xs · --mono 0.823</p>
+            </div>
+            <p class="k-label">Spacing &amp; radius</p>
+            <div class="g-space">
+              <span style="--w: var(--s1)">--s1</span><span style="--w: var(--s2)">--s2</span><span style="--w: var(--s3)">--s3</span><span style="--w: var(--s4)">--s4</span><span style="--w: var(--s5)">--s5</span><span style="--w: var(--s6)">--s6</span><span style="--w: var(--s7)">--s7</span>
+            </div>
+            <div class="g-radius">
+              <span style="--r: var(--r-xs)">--r-xs</span><span style="--r: var(--r-sm)">--r-sm</span><span style="--r: var(--r)">--r</span><span style="--r: var(--r-lg)">--r-lg</span><span style="--r: var(--r-pill)">--r-pill</span>
+            </div>
           </div>
         </section>
 
+        </section>
+
+        <section class="k-section g-cat" id="cat-layout">
+          <div class="k-section__head"><h2>Layout &amp; navigation</h2></div>
+          <p class="k-lead">Khung trang: thanh trên, mục lục, tiến độ đọc, chân trang, chuyển chương.</p>
+
         <section class="k-section g-demo" id="shell" data-files="nav.css · nav.js · theme-toggle.css · theme.js · scroll-progress.css/.js · toc.css/.js">
-          <div class="k-section__head"><h2>Page shell</h2></div>
+          <div class="k-section__head"><h3>Page shell</h3></div>
           <p>Thanh trên (chữ tiếng Anh), nút theme, vạch tiến độ đọc 2px dưới thanh trên, mục lục <em lang="en">On this page</em> bên phải (≥ 1100px) tự dựng từ h2/h3. Màn &lt; 1100px: vạch 2px ẩn, thay bằng vòng % nhỏ nằm trong thanh trên cạnh nút Menu (không che nội dung, nằm dưới popup); bấm mở mục lục trong tấm đáy. Bảng Menu trên điện thoại có thêm nút <em lang="en">On this page</em>. Thanh trên không có <code>&lt;nav&gt;</code> thì kit gắn <code>role="navigation" aria-label="Primary"</code> cho <code>.k-nav__in</code> (mẫu mới dùng thẳng <code>&lt;nav class="k-nav__in" aria-label="Primary"&gt;</code>). Mở trang bằng link <code>#neo</code>: kit canh lại đích khi trang còn cao thêm (KaTeX, viz, font) — <code>js/core/anchor.js</code>. Xem khung đầy đủ ở <code>templates/chapter.html</code>.</p>
           <pre><code>&lt;header class="k-nav"&gt; … &lt;div class="k-progress"&gt;&lt;span class="k-progress__bar"&gt;&lt;/span&gt;&lt;/div&gt;&lt;/header&gt;
 &lt;div class="k-page"&gt;
@@ -105,8 +148,144 @@
 &lt;/div&gt;</code></pre>
         </section>
 
+        <section class="k-section g-demo" id="pager" data-files="css/components/pager.css · pager.js">
+          <div class="k-section__head"><h3>Pager</h3></div>
+          <p>Trên trang chương, để trống <code>&lt;nav class="k-pager" data-k-pager&gt;&lt;/nav&gt;</code>: kit điền theo thứ tự <code>course.js</code>. Viết tay thì như mẫu:</p>
+          <div class="g-live">
+            <nav class="k-pager" style="margin:0;padding:0;border:0" aria-label="Chapter navigation">
+              <a class="k-pager__prev" href="#pager"><span>← Previous</span><b>05 · Tokenization &amp; Embedding</b></a>
+              <a class="k-pager__next" href="#pager"><span>Next →</span><b>07 · Pre-training</b></a>
+            </nav>
+          </div>
+        </section>
+
+        </section>
+
+        <section class="k-section g-cat" id="cat-actions">
+          <div class="k-section__head"><h2>Actions &amp; inputs</h2></div>
+          <p class="k-lead">Nút, ô chọn, menu, ô nhập, thanh trượt, tab.</p>
+
+        <section class="k-section g-demo" id="buttons" data-files="css/components/button.css (CSS only)">
+          <div class="k-section__head"><h3>Button</h3></div>
+          <p>Một component nút cho mọi chỗ: thanh trên, popup, stepper, quiz, viz. <code>.k-btn</code> có chữ (kèm icon được), <code>.k-icbtn</code> chỉ icon (bắt buộc <code>aria-label</code>). Màn cảm ứng: luôn cao ≥ 44px. Nút đổi theme là một <code>.k-icbtn--ghost</code>.</p>
+          <div class="g-live">
+            <p class="k-label">Variants</p>
+            <div class="k-btns">
+              <button class="k-btn k-btn--primary" type="button">Primary</button>
+              <button class="k-btn" type="button">Secondary</button>
+              <button class="k-btn k-btn--ghost" type="button">Ghost</button>
+              <button class="k-btn k-btn--danger" type="button">Delete</button>
+              <button class="k-btn k-btn--danger k-btn--primary" type="button">Delete all</button>
+            </div>
+            <p class="k-label">Sizes, icons, states</p>
+            <div class="k-btns">
+              <button class="k-btn k-btn--sm" type="button">Small</button>
+              <button class="k-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>Play</button>
+              <button class="k-btn" type="button" aria-pressed="true">Pressed</button>
+              <button class="k-btn" type="button" disabled>Disabled</button>
+              <button class="k-btn k-btn--primary" type="button" aria-busy="true" disabled>Saving</button>
+              <a class="k-btn k-btn--ghost" href="#buttons">Link as button</a>
+            </div>
+            <p class="k-label">Icon only</p>
+            <div class="k-btns">
+              <button class="k-icbtn" type="button" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
+              <button class="k-icbtn k-icbtn--ghost" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+              <button class="k-icbtn k-icbtn--sm" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+              <button class="k-icbtn k-icbtn--danger" type="button" aria-label="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+            </div>
+            <p class="k-label">Group (toggle)</p>
+            <div class="k-btn-group" role="group" aria-label="Precision">
+              <button class="k-btn k-btn--sm" type="button" aria-pressed="true">FP16</button>
+              <button class="k-btn k-btn--sm" type="button" aria-pressed="false">INT8</button>
+              <button class="k-btn k-btn--sm" type="button" aria-pressed="false">INT4</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="k-section g-demo" id="dropdown" data-files="css/components/dropdown.css · js/components/dropdown.js">
+          <div class="k-section__head"><h3>Dropdown</h3></div>
+          <p>Ô chọn: viết <code>&lt;select data-k-dropdown&gt;</code> như thường, kit thay giao diện bằng nút + danh sách nổi; <code>&lt;select&gt;</code> vẫn giữ giá trị và phát <code>change</code>, form vẫn gửi. <code>&lt;optgroup&gt;</code> thành nhóm, <code>disabled</code> không chọn được, <code>data-k-dropdown="search"</code> thêm ô lọc. Menu hành động: <code>.k-menu</code> với nút <code>data-k-menu</code>. Phím: ↑ ↓ Home End, gõ chữ để nhảy, Enter / Space chọn, Esc đóng. Gần đáy màn thì danh sách lật lên.</p>
+          <div class="g-live">
+            <div class="k-controls" style="padding:0;border:0">
+              <label class="k-control"><span class="k-control__label">Model</span>
+                <select class="k-select" name="model" data-k-dropdown>
+                  <option value="gpt2">GPT-2 · 1.5B</option>
+                  <option value="gpt3" selected>GPT-3 · 175B</option>
+                  <option value="chinchilla" data-hint="70B parameters, 1.4T tokens">Chinchilla · 70B</option>
+                  <option value="palm" disabled>PaLM · 540B (not public)</option>
+                  <option value="llama2">Llama 2 · 70B</option>
+                </select>
+              </label>
+              <label class="k-control"><span class="k-control__label">Precision</span>
+                <select class="k-select" name="precision" data-k-dropdown="search">
+                  <optgroup label="Float">
+                    <option value="4">FP32 (4 byte)</option>
+                    <option value="2" selected>FP16 / BF16 (2 byte)</option>
+                  </optgroup>
+                  <optgroup label="Integer">
+                    <option value="1">INT8 (1 byte)</option>
+                    <option value="0.5">INT4 (0.5 byte)</option>
+                  </optgroup>
+                </select>
+              </label>
+            </div>
+            <p class="k-muted" aria-live="polite">Value: <output data-g-dd-out>gpt3 · 2</output></p>
+            <div class="k-btns">
+              <div class="k-menu">
+                <button class="k-btn" type="button" data-k-menu>Actions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                <div class="k-menu__list">
+                  <button class="k-menu__item" type="button" data-value="copy">Copy link</button>
+                  <button class="k-menu__item" type="button" data-value="duplicate">Duplicate</button>
+                  <a class="k-menu__item" href="#dropdown">Jump to Dropdown</a>
+                  <button class="k-menu__item" type="button" data-value="archive" disabled>Archive</button>
+                  <hr class="k-menu__sep">
+                  <p class="k-menu__group">Danger zone</p>
+                  <button class="k-menu__item k-menu__item--danger" type="button" data-value="delete">Delete</button>
+                </div>
+              </div>
+              <div class="k-menu">
+                <button class="k-icbtn k-icbtn--ghost" type="button" data-k-menu aria-label="More options"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+                <div class="k-menu__list">
+                  <button class="k-menu__item" type="button" data-value="rename">Rename</button>
+                  <button class="k-menu__item" type="button" data-value="export">Export</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="k-section g-demo" id="controls" data-files="css/components/controls.css">
+          <div class="k-section__head"><h3>Inputs</h3></div>
+          <p>Ô nhập, ô chọn gốc của trình duyệt (<code>.k-select</code>, không có <code>data-k-dropdown</code>), thanh trượt. Trong hình tương tác: bọc bằng <code>label.k-control</code> trong <code>div.k-controls</code>.</p>
+          <div class="g-live">
+            <div class="k-controls" style="padding:0;border:0">
+              <label class="k-control"><span class="k-control__label">Search</span><input class="k-input" type="search" placeholder="Search…"></label>
+              <label class="k-control"><span class="k-control__label">Native select</span><select class="k-select" style="width:100%"><option>top-2 (Mixtral)</option><option>top-1 (Switch)</option></select></label>
+              <label class="k-control"><span class="k-control__label">Temperature</span><input class="k-range" type="range" min="0.1" max="3" step="0.1" value="1"></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="k-section g-demo" id="tabs" data-files="css/components/tabs.css · tabs.js">
+          <div class="k-section__head"><h3>Tabs</h3></div>
+          <div class="g-live">
+            <div class="k-tabs">
+              <div class="k-tabs__list"><button class="k-tabs__tab">Intuition</button><button class="k-tabs__tab">Math</button><button class="k-tabs__tab">Code</button></div>
+              <div class="k-tabs__panel"><p>Mỗi bước đi ngược hướng gradient.</p></div>
+              <div class="k-tabs__panel"><p>$w \leftarrow w - \eta\, \nabla_w L$</p></div>
+              <div class="k-tabs__panel"><pre><code>w = w - lr * grad</code></pre></div>
+            </div>
+          </div>
+        </section>
+
+        </section>
+
+        <section class="k-section g-cat" id="cat-content-blocks">
+          <div class="k-section__head"><h2>Content</h2></div>
+          <p class="k-lead">Khối chữ của thân bài: mở đầu, tóm tắt, ghi chú, so sánh, công thức, sơ đồ.</p>
+
         <section class="k-section g-demo" id="hero" data-files="css/components/hero.css · badge.js">
-          <div class="k-section__head"><h2>Hero</h2></div>
+          <div class="k-section__head"><h3>Hero</h3></div>
           <div class="g-live">
             <header class="k-hero" style="padding:0">
               <p class="k-eyebrow"><span>Chapter 06</span><span class="k-meta__sep" aria-hidden="true"></span><span>Language models</span></p>
@@ -119,7 +298,7 @@
         </section>
 
         <section class="k-section g-demo" id="tldr" data-files="css/components/callout.css">
-          <div class="k-section__head"><h2>TL;DR</h2></div>
+          <div class="k-section__head"><h3>TL;DR</h3></div>
           <p>Khối đầu bài: đọc xong là đủ ý chính. Một câu lớn + tối đa ba gạch.</p>
           <div class="g-live">
             <aside class="k-tldr" aria-label="TL;DR">
@@ -131,7 +310,7 @@
         </section>
 
         <section class="k-section g-demo" id="callouts" data-files="css/components/callout.css">
-          <div class="k-section__head"><h2>Callouts</h2></div>
+          <div class="k-section__head"><h3>Callouts</h3></div>
           <div class="g-live">
             <div class="k-callout k-callout--note"><p class="k-callout__title">Ghi chú</p><p>Thông tin thêm, không bắt buộc.</p></div>
             <div class="k-callout k-callout--tip"><p class="k-callout__title">Mẹo</p><p>Cách nhớ nhanh hoặc cách làm tốt hơn.</p></div>
@@ -142,16 +321,66 @@
           </div>
         </section>
 
-        <section class="k-section g-demo" id="terms" data-files="term-tooltip.css · tooltip.js · glossary/core.js · glossary/common-terms.js">
-          <div class="k-section__head"><h2>Term tooltip</h2></div>
-          <p>Tên khái niệm giữ tiếng Anh, bọc <code>.term</code>; rê chuột, Tab tới, hoặc chạm để xem nghĩa tiếng Việt từ glossary. <code>data-tip</code> cho giải thích tự do không qua glossary. Thuật ngữ chưa có trong glossary: gạch đỏ khi chạy ở máy (localhost / file://).</p>
+        <section class="k-section g-demo" id="blocks" data-files="compare.css · flow.css · base/elements.css (.k-defs)">
+          <div class="k-section__head"><h3>Compare &amp; definitions</h3></div>
           <div class="g-live">
-            <p>Một <span class="term" data-term="large-language-model">LLM</span> đọc chữ dưới dạng <span class="term" data-term="token">Token</span>, đổi mỗi token thành một <span class="term" data-term="embedding">Embedding</span>, rồi cho chúng “nhìn nhau” bằng <span class="term" data-term="self-attention">Self-Attention</span>. Ký hiệu <abbr data-tip="Số chiều của véc-tơ key; chia cho √d_k để điểm số không quá lớn.">d_k</abbr> dùng <code>data-tip</code>.</p>
+            <div class="k-compare">
+              <div class="k-compare__bad"><h4>Kaplan (2020)</h4><p>Tăng tham số nhanh hơn dữ liệu.</p></div>
+              <div class="k-compare__good"><h4>Chinchilla (2022)</h4><p>Tăng cả hai cùng nhịp: ~20 token mỗi tham số.</p></div>
+            </div>
+            <dl class="k-defs"><dt lang="en">Policy</dt><dd>Quy tắc chọn hành động (ở đây: chính LLM).</dd><dt lang="en">Reward</dt><dd>Điểm thưởng cho một câu trả lời.</dd></dl>
           </div>
         </section>
 
+        <section class="k-section g-demo" id="formula" data-files="css/components/formula.css · math.js · common/vendor/katex/">
+          <div class="k-section__head"><h3>Formula</h3></div>
+          <p>Viết TeX thẳng trong chữ: $x$ trong câu, <code>$$…$$</code> thành khối. KaTeX nạp từ <code>common/vendor/katex/</code>, chỉ khi trang có công thức.</p>
+          <div class="g-live">
+            <div class="k-formula">
+              <p class="k-label k-formula__label">Formula</p>
+              <div class="k-formula__tex">$$\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$</div>
+              <dl class="k-formula__legend">
+                <dt>$Q, K, V$</dt><dd>Query, Key, Value — ba ma trận chiếu từ embedding</dd>
+                <dt>$d_k$</dt><dd>số chiều của key</dd>
+              </dl>
+              <p class="k-formula__say">Đọc thành lời: so query với mọi key, đổi điểm thành xác suất, rồi lấy trung bình có trọng số của các value.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="k-section g-demo" id="arch" data-files="css/components/arch.css (CSS only)">
+          <div class="k-section__head"><h3>Architecture diagram</h3></div>
+          <p>Chồng khối theo luồng dữ liệu: <code>.k-arch__box</code>, mũi tên <code>.k-arch__arrow</code>, khung lặp <code>.k-arch__group[data-repeat]</code>, đường tắt <code>.k-arch__res</code> + nút cộng <code>.k-arch__add</code>. Trạng thái <code>.is-on</code> / <code>.is-dim</code> do JS của trang đặt. Hai cột: <code>.k-arch--cols</code>.</p>
+          <div class="g-live">
+            <div class="k-arch">
+              <div class="k-arch__col">
+                <p class="k-arch__title">Decoder block</p>
+                <div class="k-arch__box k-arch__box--io"><b>Input</b><span class="k-arch__shape">(n, d)</span></div>
+                <span class="k-arch__arrow" aria-hidden="true"></span>
+                <div class="k-arch__group" data-repeat="× N">
+                  <div class="k-arch__res" data-label="residual">
+                    <div class="k-arch__box" style="--c: var(--ink-4)"><b>LayerNorm</b></div>
+                    <span class="k-arch__arrow" aria-hidden="true"></span>
+                    <div class="k-arch__box is-on" style="--c: var(--c1)"><b>Attention</b><span>trộn giữa các token</span><span class="k-arch__shape">(n, d)</span></div>
+                    <span class="k-arch__arrow" aria-hidden="true"></span>
+                    <div class="k-arch__add" aria-label="add residual"></div>
+                  </div>
+                  <span class="k-arch__arrow" aria-hidden="true"></span>
+                  <div class="k-arch__box is-dim" style="--c: var(--c4)"><b>FFN</b><span class="k-arch__shape">(n, d)</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        </section>
+
+        <section class="k-section g-cat" id="cat-disclosure">
+          <div class="k-section__head"><h2>Disclosure &amp; overlays</h2></div>
+          <p class="k-lead">Chi tiết sâu nằm sau một cú bấm: khối gập, popup, tooltip thuật ngữ.</p>
+
         <section class="k-section g-demo" id="expand" data-files="css/components/expand.css · expand.js">
-          <div class="k-section__head"><h2>Expand</h2></div>
+          <div class="k-section__head"><h3>Expand</h3></div>
           <p>Chi tiết sâu đặt ngay sau ý nó mở rộng. Nút <em lang="en">Expand all</em> (có sẵn ở mục lục khi trang có khối gập) mở tất cả để đọc liền.</p>
           <div class="g-live">
             <details class="k-details"><summary>Vì sao cần activation phi tuyến? <span class="k-level k-level--2">Deeper</span></summary><div class="k-details__body"><p>Chồng nhiều phép tuyến tính vẫn chỉ là một phép tuyến tính: $W_2(W_1x) = (W_2W_1)x$.</p></div></details>
@@ -162,7 +391,7 @@
         </section>
 
         <section class="k-section g-demo" id="modal" data-files="css/components/modal.css · modal.js">
-          <div class="k-section__head"><h2>Popup</h2></div>
+          <div class="k-section__head"><h3>Popup</h3></div>
           <p>Mặc định tấm đáy trồi lên (cao theo nội dung, tối đa 90%, cuộn bên trong). <code>.k-modal--center</code> cho nội dung ngắn. Đóng: ×, Esc, bấm nền mờ.</p>
           <div class="g-live">
             <div class="k-btns">
@@ -185,20 +414,22 @@
           </div>
         </section>
 
-        <section class="k-section g-demo" id="tabs" data-files="css/components/tabs.css · tabs.js">
-          <div class="k-section__head"><h2>Tabs</h2></div>
+        <section class="k-section g-demo" id="terms" data-files="term-tooltip.css · tooltip.js · glossary/core.js · glossary/common-terms.js">
+          <div class="k-section__head"><h3>Term tooltip</h3></div>
+          <p>Tên khái niệm giữ tiếng Anh, bọc <code>.term</code>; rê chuột, Tab tới, hoặc chạm để xem nghĩa tiếng Việt từ glossary. <code>data-tip</code> cho giải thích tự do không qua glossary. Thuật ngữ chưa có trong glossary: gạch đỏ khi chạy ở máy (localhost / file://).</p>
           <div class="g-live">
-            <div class="k-tabs">
-              <div class="k-tabs__list"><button class="k-tabs__tab">Intuition</button><button class="k-tabs__tab">Math</button><button class="k-tabs__tab">Code</button></div>
-              <div class="k-tabs__panel"><p>Mỗi bước đi ngược hướng gradient.</p></div>
-              <div class="k-tabs__panel"><p>$w \leftarrow w - \eta\, \nabla_w L$</p></div>
-              <div class="k-tabs__panel"><pre><code>w = w - lr * grad</code></pre></div>
-            </div>
+            <p>Một <span class="term" data-term="large-language-model">LLM</span> đọc chữ dưới dạng <span class="term" data-term="token">Token</span>, đổi mỗi token thành một <span class="term" data-term="embedding">Embedding</span>, rồi cho chúng “nhìn nhau” bằng <span class="term" data-term="self-attention">Self-Attention</span>. Ký hiệu <abbr data-tip="Số chiều của véc-tơ key; chia cho √d_k để điểm số không quá lớn.">d_k</abbr> dùng <code>data-tip</code>.</p>
           </div>
         </section>
 
+        </section>
+
+        <section class="k-section g-cat" id="cat-data">
+          <div class="k-section__head"><h2>Data</h2></div>
+          <p class="k-lead">Bảng tra, huy hiệu, lưới thẻ.</p>
+
         <section class="k-section g-demo" id="sheet" data-files="css/components/table-sheet.css · table-sheet.js">
-          <div class="k-section__head"><h2>Spreadsheet table</h2></div>
+          <div class="k-section__head"><h3>Spreadsheet table</h3></div>
           <p>Tiêu đề dính, sọc, cột số canh phải (cột mà mọi ô là <code>td.num</code> thì tiêu đề tự canh phải theo); <code>data-k-sort</code> bấm tiêu đề để sắp xếp, <code>data-k-filter</code> thêm ô lọc. Bảng, công thức rộng hơn khung: mép còn nội dung mờ dần (<code>scroll-hint.js</code>, tự gắn). <code>.k-sheet--flow</code>: bảng cao theo trang, không khung cuộn lồng. <code>.k-table--stack</code>: ≤ 640px mỗi hàng thành một thẻ (như trang Glossary).</p>
           <div class="g-live">
             <table class="k-table k-table--sticky-col" data-k-sort data-k-filter="Filter models…">
@@ -233,24 +464,89 @@
           </div>
         </section>
 
-        <section class="k-section g-demo" id="formula" data-files="css/components/formula.css · math.js · common/vendor/katex/">
-          <div class="k-section__head"><h2>Formula</h2></div>
-          <p>Viết TeX thẳng trong chữ: $x$ trong câu, <code>$$…$$</code> thành khối. KaTeX nạp từ <code>common/vendor/katex/</code>, chỉ khi trang có công thức.</p>
+        <section class="k-section g-demo" id="badges" data-files="css/components/badge.css · badge.js">
+          <div class="k-section__head"><h3>Badges</h3></div>
           <div class="g-live">
-            <div class="k-formula">
-              <p class="k-label k-formula__label">Formula</p>
-              <div class="k-formula__tex">$$\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$</div>
-              <dl class="k-formula__legend">
-                <dt>$Q, K, V$</dt><dd>Query, Key, Value — ba ma trận chiếu từ embedding</dd>
-                <dt>$d_k$</dt><dd>số chiều của key</dd>
-              </dl>
-              <p class="k-formula__say">Đọc thành lời: so query với mọi key, đổi điểm thành xác suất, rồi lấy trung bình có trọng số của các value.</p>
+            <div class="k-btns">
+              <span class="k-stars" data-stars="4"></span>
+              <span class="k-level k-level--1">Basics</span><span class="k-level k-level--2">Deeper</span><span class="k-level k-level--3">Expert</span>
+              <span class="k-chip">Chip</span><span class="k-chip k-chip--accent">New</span><span class="k-chip k-chip--outline">Outline</span>
+              <kbd class="k-kbd">Esc</kbd>
             </div>
           </div>
         </section>
 
-        <section class="k-section g-demo" id="viz" data-files="figure-viz.css · controls.css · js/viz/*.js (Kit.viz)">
+        <section class="k-section g-demo" id="cards" data-files="css/components/card-grid.css · card-grid.js · llm-foundations/course.js">
+          <div class="k-section__head"><h3>Roadmap cards</h3></div>
+          <p><code>data-k-roadmap</code> dựng từ <code>window.COURSE</code>; <code>data-k-collection</code> (trang chủ) dựng từ <code>window.HUB</code>. Chương chưa xong (<code>ready: false</code>) hiện viền đứt, không bấm được.</p>
+          <div class="g-live"><div data-k-roadmap></div></div>
+        </section>
+
+        </section>
+
+        <section class="k-section g-cat" id="cat-learning">
+          <div class="k-section__head"><h2>Learning</h2></div>
+          <p class="k-lead">Đi từng bước, tự kiểm, thẻ bài báo.</p>
+
+        <section class="k-section g-demo" id="stepper" data-files="css/components/stepper.css · stepper.js">
+          <div class="k-section__head"><h3>Stepper</h3></div>
+          <p>Đi từng bước một; phát sự kiện <code>k:step</code> để hình khác đồng bộ (ở đây: tô ô trong luồng bên dưới).</p>
+          <div class="g-live">
+            <div class="k-stepper" id="demo-stepper" aria-label="RLHF steps">
+              <ol class="k-stepper__steps">
+                <li class="k-stepper__step"><h4>1 · Supervised fine-tuning</h4><p>Người viết câu trả lời mẫu; mô hình học bắt chước.</p></li>
+                <li class="k-stepper__step"><h4>2 · Reward model</h4><p>Người xếp hạng vài câu trả lời; một mô hình học cách chấm điểm như người.</p></li>
+                <li class="k-stepper__step"><h4>3 · Reinforcement learning</h4><p>LLM sinh câu trả lời, reward model chấm, PPO cập nhật LLM để điểm cao hơn.</p></li>
+              </ol>
+            </div>
+            <ol class="k-flow k-flow--arrows" id="demo-flow">
+              <li><b>SFT</b>Học từ câu trả lời mẫu</li>
+              <li><b>Reward model</b>Học chấm điểm</li>
+              <li><b>PPO</b>Tối ưu theo điểm</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="k-section g-demo" id="quiz" data-files="css/components/quiz.css · quiz.js">
+          <div class="k-section__head"><h3>Self-check</h3></div>
+          <div class="g-live">
+            <div class="k-quiz">
+              <p class="k-quiz__q">Learning rate quá lớn thì điều gì xảy ra?</p>
+              <ul class="k-quiz__opts">
+                <li><button class="k-quiz__opt">Học chậm hơn nhưng chắc chắn hội tụ</button></li>
+                <li><button class="k-quiz__opt" data-correct>Bước nhảy qua đáy: khi $\eta &gt; 1$ thì $|1-2\eta| &gt; 1$, loss dao động hoặc tăng vọt</button></li>
+                <li><button class="k-quiz__opt">Không ảnh hưởng gì</button></li>
+              </ul>
+              <div class="k-quiz__explain"><p>Mỗi bước $w \leftarrow w - \eta \cdot 2w = (1-2\eta)w$; khi $\eta &gt; 1$ thì $|1-2\eta| &gt; 1$ nên $w$ lớn dần.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="k-section g-demo" id="papers" data-files="css/components/paper-card.css">
+          <div class="k-section__head"><h3>Paper card</h3></div>
+          <div class="g-live">
+            <div class="k-papers">
+              <article class="k-paper">
+                <div class="k-paper__year">2017<small>NeurIPS</small></div>
+                <div>
+                  <h3 class="k-paper__title"><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener" lang="en">Attention Is All You Need</a></h3>
+                  <p class="k-paper__authors" lang="en">Vaswani et al.</p>
+                  <p class="k-paper__gist">Bỏ hẳn mạng hồi quy, chỉ dùng attention — ra đời kiến trúc Transformer.</p>
+                  <div class="k-paper__tags"><span class="k-chip">Self-Attention</span><span class="k-chip">Transformer</span></div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        </section>
+
+        <section class="k-section g-cat" id="cat-visualization">
           <div class="k-section__head"><h2>Visualization</h2></div>
+          <p class="k-lead">Khung hình tương tác, điều khiển dính đáy màn, helper Kit.viz.</p>
+
+        <section class="k-section g-demo" id="viz" data-files="figure-viz.css · controls.css · js/viz/*.js (Kit.viz)">
+          <div class="k-section__head"><h3>Visualization</h3></div>
           <p>Khung <code>figure.k-viz</code> + helper <code>Kit.viz</code>: SVG, thang đo, trục, đường, cột, heatmap, nối thanh trượt, vòng lặp, softmax… Màu đọc từ token nên tự đổi theo theme. JS của mẫu nằm cuối trang này.</p>
           <p>Điện thoại (≤ 760px): <code>.k-controls</code> (và <code>.k-readouts</code> ngay sau) tự dính đáy màn khi hình còn trong tầm nhìn, nên kéo thanh trượt vẫn thấy hình (tắt: <code>data-k-dock="off"</code>; tự bọc: <code>div.k-viz__dock</code>; đưa điều khiển lên trên: <code>.k-viz--controls-top</code>). Chữ SVG không bé hơn 11px: <code>V.svg(box, {…, minFont: true})</code>, <code>V.minFont(svg)</code> hoặc <code>data-k-minfont</code> trên figure (hai mẫu dưới có bật). Phần không đang nói tới: <code>.is-dim</code> (token <code>--dim</code>).</p>
           <div class="g-live">
@@ -281,7 +577,7 @@
         </section>
 
         <section class="k-section g-demo" id="matrix" data-files="matrix.css · js/viz/matrix.js · js/viz/arcs.js · heatmap.js (null = masked)">
-          <div class="k-section__head"><h2>Matrix, arcs &amp; masked heatmap</h2></div>
+          <div class="k-section__head"><h3>Matrix, arcs &amp; masked heatmap</h3></div>
           <p><code>V.matrix</code>: ma trận nhỏ có ngoặc, sửa được từng ô. <code>V.arcs</code>: cung từ một token tới các token nó nhìn, dày theo weight. Heatmap nhận ô <code>null</code> là ô bị che. <code>.k-viz__goal</code> là câu mục tiêu; <code>.k-viz__panels</code> xếp nhiều bảng nhỏ. JS của mẫu nằm cuối trang.</p>
           <div class="g-live">
             <figure class="k-viz" id="viz-matrix">
@@ -294,7 +590,7 @@
         </section>
 
         <section class="k-section g-demo" id="viz-helpers" data-files="scale-log.js · format.js · clip.js · marker.js · grouped-bars.js · resize.js · figure-viz.css (.k-t-halo)">
-          <div class="k-section__head"><h2>Log scale, clip, arrows, grouped bars</h2></div>
+          <div class="k-section__head"><h3>Log scale, clip, arrows, grouped bars</h3></div>
           <p><code>V.log</code> + <code>V.axes({xMinor: true})</code>: trục log có vạch phụ. <code>V.compact</code>: 1e9 → "1B". <code>V.clip(svg, frame)</code>: lớp hình bị cắt trong vùng vẽ. <code>V.arrow(svg, {color})</code>: đầu mũi tên cho <code>marker-end</code>. <code>V.groupedBars</code>: cột theo nhóm. <code>V.onResize(el, draw)</code>: vẽ lại theo bề rộng thật. Chữ đè lên đường: class <code>k-t-halo</code>. Hàng nút đặt thẳng trong figure: <code>.k-btns</code>. Số minh hoạ.</p>
           <div class="g-live">
             <figure class="k-viz" id="viz-helpers-demo" data-k-minfont>
@@ -310,142 +606,18 @@
           </div>
         </section>
 
-        <section class="k-section g-demo" id="arch" data-files="css/components/arch.css (CSS only)">
-          <div class="k-section__head"><h2>Architecture diagram</h2></div>
-          <p>Chồng khối theo luồng dữ liệu: <code>.k-arch__box</code>, mũi tên <code>.k-arch__arrow</code>, khung lặp <code>.k-arch__group[data-repeat]</code>, đường tắt <code>.k-arch__res</code> + nút cộng <code>.k-arch__add</code>. Trạng thái <code>.is-on</code> / <code>.is-dim</code> do JS của trang đặt. Hai cột: <code>.k-arch--cols</code>.</p>
-          <div class="g-live">
-            <div class="k-arch">
-              <div class="k-arch__col">
-                <p class="k-arch__title">Decoder block</p>
-                <div class="k-arch__box k-arch__box--io"><b>Input</b><span class="k-arch__shape">(n, d)</span></div>
-                <span class="k-arch__arrow" aria-hidden="true"></span>
-                <div class="k-arch__group" data-repeat="× N">
-                  <div class="k-arch__res" data-label="residual">
-                    <div class="k-arch__box" style="--c: var(--ink-4)"><b>LayerNorm</b></div>
-                    <span class="k-arch__arrow" aria-hidden="true"></span>
-                    <div class="k-arch__box is-on" style="--c: var(--c1)"><b>Attention</b><span>trộn giữa các token</span><span class="k-arch__shape">(n, d)</span></div>
-                    <span class="k-arch__arrow" aria-hidden="true"></span>
-                    <div class="k-arch__add" aria-label="add residual"></div>
-                  </div>
-                  <span class="k-arch__arrow" aria-hidden="true"></span>
-                  <div class="k-arch__box is-dim" style="--c: var(--c4)"><b>FFN</b><span class="k-arch__shape">(n, d)</span></div>
-                </div>
-              </div>
-            </div>
-          </div>
         </section>
 
-        <section class="k-section g-demo" id="stepper" data-files="css/components/stepper.css · stepper.js">
-          <div class="k-section__head"><h2>Stepper</h2></div>
-          <p>Đi từng bước một; phát sự kiện <code>k:step</code> để hình khác đồng bộ (ở đây: tô ô trong luồng bên dưới).</p>
-          <div class="g-live">
-            <div class="k-stepper" id="demo-stepper" aria-label="RLHF steps">
-              <ol class="k-stepper__steps">
-                <li class="k-stepper__step"><h4>1 · Supervised fine-tuning</h4><p>Người viết câu trả lời mẫu; mô hình học bắt chước.</p></li>
-                <li class="k-stepper__step"><h4>2 · Reward model</h4><p>Người xếp hạng vài câu trả lời; một mô hình học cách chấm điểm như người.</p></li>
-                <li class="k-stepper__step"><h4>3 · Reinforcement learning</h4><p>LLM sinh câu trả lời, reward model chấm, PPO cập nhật LLM để điểm cao hơn.</p></li>
-              </ol>
-            </div>
-            <ol class="k-flow k-flow--arrows" id="demo-flow">
-              <li><b>SFT</b>Học từ câu trả lời mẫu</li>
-              <li><b>Reward model</b>Học chấm điểm</li>
-              <li><b>PPO</b>Tối ưu theo điểm</li>
-            </ol>
-          </div>
-        </section>
-
-        <section class="k-section g-demo" id="blocks" data-files="compare.css · flow.css · base/elements.css (.k-defs)">
-          <div class="k-section__head"><h2>Compare &amp; definitions</h2></div>
-          <div class="g-live">
-            <div class="k-compare">
-              <div class="k-compare__bad"><h4>Kaplan (2020)</h4><p>Tăng tham số nhanh hơn dữ liệu.</p></div>
-              <div class="k-compare__good"><h4>Chinchilla (2022)</h4><p>Tăng cả hai cùng nhịp: ~20 token mỗi tham số.</p></div>
-            </div>
-            <dl class="k-defs"><dt lang="en">Policy</dt><dd>Quy tắc chọn hành động (ở đây: chính LLM).</dd><dt lang="en">Reward</dt><dd>Điểm thưởng cho một câu trả lời.</dd></dl>
-          </div>
-        </section>
-
-        <section class="k-section g-demo" id="papers" data-files="css/components/paper-card.css">
-          <div class="k-section__head"><h2>Paper card</h2></div>
-          <div class="g-live">
-            <div class="k-papers">
-              <article class="k-paper">
-                <div class="k-paper__year">2017<small>NeurIPS</small></div>
-                <div>
-                  <h3 class="k-paper__title"><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener" lang="en">Attention Is All You Need</a></h3>
-                  <p class="k-paper__authors" lang="en">Vaswani et al.</p>
-                  <p class="k-paper__gist">Bỏ hẳn mạng hồi quy, chỉ dùng attention — ra đời kiến trúc Transformer.</p>
-                  <div class="k-paper__tags"><span class="k-chip">Self-Attention</span><span class="k-chip">Transformer</span></div>
-                </div>
-              </article>
-            </div>
-          </div>
-        </section>
-
-        <section class="k-section g-demo" id="badges" data-files="css/components/badge.css · badge.js">
-          <div class="k-section__head"><h2>Badges</h2></div>
-          <div class="g-live">
-            <div class="k-btns">
-              <span class="k-stars" data-stars="4"></span>
-              <span class="k-level k-level--1">Basics</span><span class="k-level k-level--2">Deeper</span><span class="k-level k-level--3">Expert</span>
-              <span class="k-chip">Chip</span><span class="k-chip k-chip--accent">New</span><span class="k-chip k-chip--outline">Outline</span>
-              <kbd class="k-kbd">Esc</kbd>
-            </div>
-          </div>
-        </section>
-
-        <section class="k-section g-demo" id="controls" data-files="css/components/controls.css">
-          <div class="k-section__head"><h2>Buttons &amp; inputs</h2></div>
-          <div class="g-live">
-            <div class="k-btns">
-              <button class="k-btn k-btn--primary" type="button">Primary</button>
-              <button class="k-btn" type="button">Default</button>
-              <button class="k-btn k-btn--ghost" type="button">Ghost</button>
-              <button class="k-btn" type="button" aria-pressed="true">Pressed</button>
-              <button class="k-btn k-btn--sm" type="button">Small</button>
-              <button class="k-icbtn" type="button" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
-            </div>
-            <p></p>
-            <input class="k-input" type="search" placeholder="Search…" aria-label="Search">
-          </div>
-        </section>
-
-        <section class="k-section g-demo" id="quiz" data-files="css/components/quiz.css · quiz.js">
-          <div class="k-section__head"><h2>Self-check</h2></div>
-          <div class="g-live">
-            <div class="k-quiz">
-              <p class="k-quiz__q">Learning rate quá lớn thì điều gì xảy ra?</p>
-              <ul class="k-quiz__opts">
-                <li><button class="k-quiz__opt">Học chậm hơn nhưng chắc chắn hội tụ</button></li>
-                <li><button class="k-quiz__opt" data-correct>Bước nhảy qua đáy: khi $\eta &gt; 1$ thì $|1-2\eta| &gt; 1$, loss dao động hoặc tăng vọt</button></li>
-                <li><button class="k-quiz__opt">Không ảnh hưởng gì</button></li>
-              </ul>
-              <div class="k-quiz__explain"><p>Mỗi bước $w \leftarrow w - \eta \cdot 2w = (1-2\eta)w$; khi $\eta &gt; 1$ thì $|1-2\eta| &gt; 1$ nên $w$ lớn dần.</p></div>
-            </div>
-          </div>
-        </section>
-
-        <section class="k-section g-demo" id="cards" data-files="css/components/card-grid.css · card-grid.js · llm-foundations/course.js">
-          <div class="k-section__head"><h2>Roadmap cards</h2></div>
-          <p><code>data-k-roadmap</code> dựng từ <code>window.COURSE</code>; <code>data-k-collection</code> (trang chủ) dựng từ <code>window.HUB</code>. Chương chưa xong (<code>ready: false</code>) hiện viền đứt, không bấm được.</p>
-          <div class="g-live"><div data-k-roadmap></div></div>
-        </section>
+        <section class="k-section g-cat" id="cat-renderer">
+          <div class="k-section__head"><h2>Content renderer</h2></div>
+          <p class="k-lead">Dựng nội dung từ file JSON.</p>
 
         <section class="k-section g-demo" id="content" data-files="js/components/content.js · CONTENT-SCHEMA.md · demo/content-demo.json">
-          <div class="k-section__head"><h2>Content from JSON</h2></div>
+          <div class="k-section__head"><h3>Content from JSON</h3></div>
           <p>Nội dung trang nằm ở file JSON, trang chỉ là khung: <code>&lt;article class="k-article" data-k-content="../data/NN-slug.json"&gt;</code>. Kit tải và dựng các khối trước khi chạy mọi component khác. Cần HTTP (không chạy ở <code>file://</code>). Định dạng: <code>common/ui/CONTENT-SCHEMA.md</code>. Khối dưới dựng từ <code>common/ui/demo/content-demo.json</code>:</p>
           <div class="g-live"><div data-k-content="common/ui/demo/content-demo.json"></div></div>
         </section>
 
-        <section class="k-section g-demo" id="pager" data-files="css/components/pager.css · pager.js">
-          <div class="k-section__head"><h2>Pager</h2></div>
-          <p>Trên trang chương, để trống <code>&lt;nav class="k-pager" data-k-pager&gt;&lt;/nav&gt;</code>: kit điền theo thứ tự <code>course.js</code>. Viết tay thì như mẫu:</p>
-          <div class="g-live">
-            <nav class="k-pager" style="margin:0;padding:0;border:0" aria-label="Chapter navigation">
-              <a class="k-pager__prev" href="#pager"><span>← Previous</span><b>05 · Tokenization &amp; Embedding</b></a>
-              <a class="k-pager__next" href="#pager"><span>Next →</span><b>07 · Pre-training</b></a>
-            </nav>
-          </div>
         </section>
       </article>
     </main>
@@ -483,8 +655,31 @@
       });
     })();
 
+    /* Mục lục theo nhóm ở đầu trang: dựng từ chính các nhóm .g-cat */
+    (function () {
+      var nav = document.querySelector('.g-index');
+      document.querySelectorAll('.g-cat').forEach(function (cat) {
+        var box = document.createElement('div'), h = document.createElement('p'), a = document.createElement('a'), ul = document.createElement('ul');
+        h.className = 'g-index__title';
+        a.href = '#' + cat.id; a.textContent = cat.querySelector('h2').textContent; h.appendChild(a); box.appendChild(h);
+        cat.querySelectorAll('.g-demo').forEach(function (d) {
+          var li = document.createElement('li'), l = document.createElement('a');
+          l.href = '#' + d.id; l.textContent = d.querySelector('.k-section__head h3').textContent; li.appendChild(l); ul.appendChild(li);
+        });
+        box.appendChild(ul); nav.appendChild(box);
+      });
+    })();
+
     (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
       var V = Kit.viz;
+
+      /* 0. Dropdown: giá trị của hai <select>, mục menu vừa chọn */
+      var ddOut = document.querySelector('[data-g-dd-out]');
+      var selM = document.querySelector('select[name=model]'), selP = document.querySelector('select[name=precision]');
+      function showDd(extra) { ddOut.textContent = selM.value + ' · ' + selP.value + (extra ? ' · menu: ' + extra : ''); }
+      selM.addEventListener('change', function () { showDd(); });
+      selP.addEventListener('change', function () { showDd(); });
+      Kit.on('menu', function (d) { showDd(d.value); });
 
       /* 1. Gradient descent trên L(w) = w² */
       var fig = document.getElementById('viz-gd'), stage = fig.querySelector('[data-stage]');
