@@ -12,7 +12,7 @@ window.HUB = {
     { id: 'ai-foundations', title: 'AI Foundations', desc: 'Ý tưởng nền của AI, giải thích từ bài báo gốc.', keywords: 'trí tuệ nhân tạo artificial intelligence' },
     { id: 'master-courses', title: 'Master\'s Courses', desc: 'Lịch học, ghi chép, thi thử và đồ án cao học, xếp theo môn.', keywords: 'cao học thạc sĩ master degree môn học',
       subjects: { 'Data Management and Visualization': 'Data Management', 'Big Data Storage and Processing': 'Big Data', 'Business Data Analytics': 'Business Analytics', 'System Analysis and Design': 'System Design' } },
-    { id: 'data-science-path', title: 'Data Science Path', desc: 'Lộ trình tự học tới trình độ thạc sĩ.', keywords: 'cao học thạc sĩ master degree khoa học dữ liệu' },
+    { id: 'data-science-path', title: 'Data Science Path', desc: 'Tự học Data Science từ đầu: khoá đầy đủ và bản tóm tắt.', keywords: 'cao học thạc sĩ master degree khoa học dữ liệu' },
     { id: 'master-thesis', title: 'Master\'s Thesis', desc: 'Chọn đề tài, nghiên cứu, viết luận văn.', keywords: 'cao học thạc sĩ master degree luận văn' },
     { id: 'tools', title: 'Tools', desc: 'Công cụ chạy ngay trong trình duyệt.', keywords: 'công cụ app' }
   ],
@@ -25,23 +25,23 @@ window.HUB = {
       kind: 'Course · 10 chapters',
       title: 'LLM Foundations',
       hint: 'Học LLM từ con số 0',
-      desc: 'Hiểu LLM từ con số 0: từ một neuron tới Transformer, pre-training, RLHF — qua 10 bài báo nền tảng, có hình tương tác.',
+      desc: 'Khoá học 10 chương về mô hình ngôn ngữ lớn (LLM), từ một neuron tới Transformer và RLHF. Dựa trên bài báo gốc, có hình tương tác.',
       tags: ['Neural Network', 'Transformer', 'RLHF'],
-      keywords: 'large language model mô hình ngôn ngữ lớn GPT ChatGPT attention deep learning học sâu mạng nơ-ron bài báo paper',
+      keywords: 'large language model mô hình ngôn ngữ lớn GPT ChatGPT attention deep learning học sâu mạng nơ-ron bài báo paper pre-training con số 0 nền tảng',
       course: 'llm-foundations/course.js',
       art: { kind: 'attention', tokens: ['Con', 'mèo', 'ngồi', 'trên', 'thảm', 'vì', 'nó', 'mệt'], from: 6, weights: [0.06, 0.6, 0.1, 0.03, 0.08, 0.04, 0, 0.12] },
       feature: true
     },
     {
       section: 'master-courses',
-      subject: 'All Courses',
+      subject: 'This Semester',
       href: 'masters-degree/class-schedule/',
       key: '1',
       icon: 'calendar',
       kind: 'Schedule',
       title: 'Class Schedule',
       hint: 'Ngày, giờ, phòng học',
-      desc: 'Từng buổi học của ba môn: ngày, giờ, phòng, giảng viên.',
+      desc: 'Lịch ba môn trong học kỳ này: Big Data, Data Management and Visualization, Khởi nghiệp số. Có giờ, phòng, giảng viên từng buổi.',
       tags: ['Calendar', 'Courses'],
       keywords: 'lịch học thời khoá biểu timetable khoa học dữ liệu'
     },
@@ -52,12 +52,12 @@ window.HUB = {
       key: 'w',
       icon: 'notes',
       kind: 'Course notes',
-      title: 'Data Management Course Notes',
+      title: 'Data Management & Visualization Course Notes',
       short: 'Course Notes',
       hint: 'Kho dữ liệu, biểu đồ',
-      desc: 'HDFS, OLAP, data lake, tiền xử lý, EDA, mã hoá thị giác, kể chuyện bằng dữ liệu.',
+      desc: 'Ghi chép cả môn để học và ôn thi: nửa đầu về lưu trữ, làm sạch dữ liệu; nửa sau về chọn biểu đồ và kể chuyện bằng dữ liệu.',
       tags: ['Data Lake', 'EDA', 'Visual Encoding'],
-      keywords: 'ghi chép quản lý và trực quan hoá dữ liệu data governance file system OLTP data warehouse kho dữ liệu data integration NiFi data quality OpenRefine feature engineering marks channels biểu đồ chart heatmap graph text visualization graphical perception map storytelling ôn thi'
+      keywords: 'ghi chép quản lý và trực quan hoá dữ liệu data governance file system OLTP data warehouse kho dữ liệu data integration NiFi data quality OpenRefine feature engineering marks channels biểu đồ chart heatmap graph text visualization graphical perception map storytelling ôn thi Data Management Course Notes HDFS OLAP tiền xử lý mã hoá thị giác kể chuyện'
     },
     {
       section: 'master-courses',
@@ -66,12 +66,12 @@ window.HUB = {
       key: 'e',
       icon: 'exam',
       kind: 'Mock exam',
-      title: 'Data Management Mock Exam',
+      title: 'Data Management & Visualization Mock Exam',
       short: 'Mock Exam',
-      hint: 'Thi thử trắc nghiệm',
-      desc: 'Thi thử trắc nghiệm môn Data Management and Visualization.',
+      hint: '10 đề, có lời giải',
+      desc: '10 đề trắc nghiệm tiếng Anh, mỗi đề 100 câu, hoặc luyện theo chương. Nộp bài là có điểm và lời giải tiếng Việt.',
       tags: ['Multiple Choice', 'Review'],
-      keywords: 'ôn thi đề thi quiz test câu hỏi'
+      keywords: 'ôn thi đề thi quiz test câu hỏi Data Management Mock Exam'
     },
     {
       section: 'master-courses',
@@ -80,11 +80,12 @@ window.HUB = {
       key: 'm',
       icon: 'project',
       kind: 'Project',
-      title: 'Sports Monitoring',
+      title: 'Premier League Monitoring Project',
+      short: 'Premier League',
       hint: 'Đồ án: bóng đá Anh',
-      desc: 'Đồ án bốn câu hỏi trên 26 mùa Premier League bằng ANOM, CUSUM, SPRT trên lakehouse.',
+      desc: 'Hướng dẫn làm đồ án: dựng lakehouse cho 26 mùa bóng đá Anh, rồi dùng thống kê tìm trận, trọng tài và phong độ bất thường.',
       tags: ['Lakehouse', 'CUSUM', 'SPRT'],
-      keywords: 'ngoại lai thể thao bóng đá football outlier detection Mahalanobis MCD Benjamini-Hochberg analysis of means Wald sports analytics Zenodo Wikipedia Iceberg Polaris Dagster dbt DuckDB Superset write-audit-publish data lineage data quality'
+      keywords: 'ngoại lai thể thao bóng đá football outlier detection Mahalanobis MCD Benjamini-Hochberg analysis of means Wald sports analytics Zenodo Wikipedia Iceberg Polaris Dagster dbt DuckDB Superset write-audit-publish data lineage data quality Sports Monitoring ANOM Premier League lợi thế sân nhà'
     },
     {
       section: 'master-courses',
@@ -96,9 +97,9 @@ window.HUB = {
       title: 'Big Data Course Notes',
       short: 'Course Notes',
       hint: 'Hadoop, Kafka, Spark',
-      desc: 'HDFS, NoSQL và CAP, Kafka, MapReduce, Spark, kiến trúc Lambda.',
+      desc: 'Ghi chép cả môn theo thứ tự slide: lưu dữ liệu trên nhiều máy (HDFS, NoSQL), truyền bằng Kafka, xử lý bằng MapReduce và Spark.',
       tags: ['HDFS', 'Kafka', 'Spark'],
-      keywords: 'ghi chép dữ liệu lớn lưu trữ và xử lý Hadoop distributed file system DynamoDB Presto PageRank RDD Spark Streaming Lambda architecture MLlib K-means'
+      keywords: 'ghi chép dữ liệu lớn lưu trữ và xử lý Hadoop distributed file system DynamoDB Presto PageRank RDD Spark Streaming Lambda architecture MLlib K-means NoSQL CAP kiến trúc Lambda'
     },
     {
       section: 'master-courses',
@@ -110,9 +111,9 @@ window.HUB = {
       title: 'Business Analytics Course Notes',
       short: 'Course Notes',
       hint: 'KPI, hồi quy, phân cụm',
-      desc: 'CRISP-DM, KPI, EDA, hồi quy, phân loại, phân cụm, chuỗi thời gian.',
+      desc: 'Ghi chép cả môn: từ câu hỏi kinh doanh, KPI, EDA tới hồi quy, phân cụm và chuỗi thời gian. Có 16 bài tập kèm lời giải.',
       tags: ['CRISP-DM', 'KPI', 'Regression'],
-      keywords: 'ghi chép phân tích dữ liệu kinh doanh classification clustering time series'
+      keywords: 'ghi chép phân tích dữ liệu kinh doanh classification clustering time series CRISP-DM phân loại'
     },
     {
       section: 'master-courses',
@@ -121,11 +122,12 @@ window.HUB = {
       key: 'f',
       icon: 'project',
       kind: 'Project',
-      title: 'Fraud Detection',
+      title: 'Payment Fraud Detection Project',
+      short: 'Fraud Detection',
       hint: 'Đồ án: chống gian lận',
-      desc: 'Đồ án phát hiện gian lận thanh toán bằng máy học, từ đề bài, EDA tới kết quả mô hình.',
+      desc: 'Giải thích đồ án tìm giao dịch gian lận trên dữ liệu mô phỏng, từ đề bài, EDA tới kết quả mô hình. Không cần đọc code.',
       tags: ['Classification', 'PaySim', 'EDA'],
-      keywords: 'payment fraud machine learning học máy'
+      keywords: 'payment fraud machine learning học máy phát hiện gian lận thanh toán bằng máy học PaySim'
     },
     {
       section: 'master-courses',
@@ -134,12 +136,12 @@ window.HUB = {
       key: 's',
       icon: 'project',
       kind: 'Project',
-      title: 'Social Housing Chatbot',
+      title: 'Social Housing Chatbot Project',
       short: 'Housing Chatbot',
       hint: 'Đồ án: tư vấn nhà ở',
-      desc: 'Đồ án chatbot tư vấn nhà ở xã hội với RAG, cổng DLP, chấm điểm theo luật.',
+      desc: 'Giải thích bản thiết kế chatbot hỏi đáp về nhà ở xã hội: RAG, bảo mật, UML, kiểm thử. Trang để đọc, không có chatbot để dùng thử.',
       tags: ['RAG', 'UML', 'DLP'],
-      keywords: 'phân tích thiết kế hệ thống rule-based scoring khoản vay loan test case'
+      keywords: 'phân tích thiết kế hệ thống rule-based scoring khoản vay loan test case tư vấn nhà ở xã hội cổng DLP chấm điểm theo luật'
     },
     {
       section: 'data-science-path',
@@ -147,12 +149,12 @@ window.HUB = {
       key: 'd',
       icon: 'course',
       kind: 'Course',
-      title: 'Data Science — Zero to Master\'s',
+      title: 'Data Science Course: Zero to Master\'s',
       short: 'Zero to Master\'s',
       hint: 'Khoá tự học đầy đủ',
-      desc: 'Lộ trình Data Science từ pandas, SQL, feature engineering tới transformer, sản phẩm thật và luận văn.',
+      desc: 'Khoá tự học 84 bài, từ pandas, SQL tới machine learning, deep learning và luận văn, xoay quanh một dự án phát hiện gian lận.',
       tags: ['pandas', 'SQL', 'Transformer'],
-      keywords: 'roadmap Colab Python thesis defense'
+      keywords: 'roadmap Colab Python thesis defense Data Science — Zero to Master\'s lộ trình feature engineering transformer sản phẩm thật'
     },
     {
       section: 'data-science-path',
@@ -163,9 +165,9 @@ window.HUB = {
       title: 'Data Science Quick Roadmap',
       short: 'Quick Roadmap',
       hint: 'Bản tóm tắt học nhanh',
-      desc: 'Bản học nhanh của lộ trình Data Science: tóm tắt từng bài theo thứ tự học.',
+      desc: 'Bản tóm tắt của khoá Zero to Master\'s: mỗi bài còn ý chính, hình quan trọng và tiêu chí đạt. Hợp để xem trước hoặc ôn nhanh.',
       tags: ['Data Science', 'Summary'],
-      keywords: 'ôn nhanh cheat sheet'
+      keywords: 'ôn nhanh cheat sheet lộ trình thứ tự học'
     },
     {
       section: 'master-thesis',
@@ -176,22 +178,22 @@ window.HUB = {
       title: 'Research & Thesis Guide',
       short: 'Thesis Guide',
       hint: 'Cách làm luận văn',
-      desc: 'Từ câu hỏi nghiên cứu, tổng quan tài liệu, so sánh mô hình tới viết sáu chương luận văn.',
+      desc: 'Cách biến một project thành luận văn: câu hỏi nghiên cứu, tổng quan tài liệu, kiểm định, viết và phản biện. Hợp khi đã có đề tài.',
       tags: ['Research', 'Thesis'],
-      keywords: 'research question literature review model comparison proposal đề cương'
+      keywords: 'research question literature review model comparison proposal đề cương viva phản biện dự báo nhu cầu bán lẻ M5 forecasting tổng quan tài liệu so sánh mô hình'
     },
     {
       section: 'master-thesis',
       href: 'masters-degree/thesis-topic-selector/thesis-topic-selector.html',
       key: 't',
       icon: 'select',
-      kind: 'Selector',
+      kind: 'Topic list',
       title: 'Thesis Topic Selector',
       short: 'Topic Selector',
-      hint: 'So sánh, chọn đề tài',
-      desc: 'Bảng đề tài luận văn ứng viên, xếp theo tác động, độ khó và rủi ro dữ liệu.',
+      hint: 'Gần 200 đề tài để lọc',
+      desc: 'Gần 200 đề tài luận văn Data Science, lọc theo lĩnh vực, tác động, độ khó và rủi ro dữ liệu. Hợp khi chưa có đề tài.',
       tags: ['Thesis', 'Ranking'],
-      keywords: 'chọn đề tài impact difficulty risk'
+      keywords: 'chọn đề tài impact difficulty risk Selector so sánh ứng viên bảng xếp hạng'
     },
     {
       section: 'tools',
@@ -202,9 +204,9 @@ window.HUB = {
       title: 'Data Science Step Planner',
       short: 'Step Planner',
       hint: 'Lập kế hoạch dự án',
-      desc: 'Chia dự án dữ liệu thành bước và bước con, theo dõi trạng thái, hạn, tài liệu, bàn giao.',
+      desc: 'Chia dự án dữ liệu thành bước và bước con, theo dõi trạng thái, hạn, tài liệu. Có mẫu sẵn; dữ liệu lưu trong trình duyệt.',
       tags: ['Planning', 'Markdown', 'JSON'],
-      keywords: 'kế hoạch project plan CRISP-DM checklist tiến độ'
+      keywords: 'kế hoạch project plan CRISP-DM checklist tiến độ bàn giao handoff'
     },
     {
       section: 'tools',
@@ -214,7 +216,7 @@ window.HUB = {
       kind: 'Annotation',
       title: 'Markdown Annotate',
       hint: 'Ghi nhận xét văn bản',
-      desc: 'Bôi đen từng đoạn markdown để ghi nhận xét, rồi gom mọi nhận xét thành một prompt.',
+      desc: 'Dán văn bản markdown, bôi đen từng đoạn để ghi nhận xét, rồi chép tất cả thành một prompt gửi cho AI.',
       tags: ['Markdown', 'Prompt', 'Review'],
       keywords: 'comment quote trích dẫn AI prompt'
     }
