@@ -1,0 +1,206 @@
+# AP-04 · Serving Contract — Superset (04 Product & 02 Data Health) reads ONLY these views via Polaris principal `svc_bi`.
+# store: polaris_iceberg (DuckDB :memory: read-only attach)
+# audience: product | ops     mode: batch | realtime
+
+catalog: epl_lakehouse
+principal: svc_bi
+
+views:
+  - name: gold.bq1_match_outliers
+    phase: 1
+    audience: product
+    mode: batch
+    store: polaris_iceberg
+    source_dataset: gold.bq1_match_outliers
+    grain: match_id
+    fields:
+      - match_id
+      - season_id
+      - era_label
+      - match_date
+      - home_team_name
+      - away_team_name
+      - total_goals
+      - abs_goal_diff
+      - total_shots
+      - total_sot
+      - xg_total  # NULL on every row (DQ-016)
+      - has_xg_data  # FALSE on every row (DQ-016)
+      - total_fouls
+      - total_yellow
+      - total_red
+      - z_goals
+      - z_shots_xg  # shots on target; xG is not used (DQI-008, REQ-01/REQ-02)
+      - z_cards
+      - z_fouls
+      - multi_axis_score
+      - axes_flagged_count
+      - is_multi_axis_outlier
+      - outlier_rank
+      - outlier_reason
+      - home_goals
+      - away_goals
+      - scoreline
+      - referee_name
+      - is_derby
+      - crowd_regime
+      - odds_source  # DS-02 consensus priority: Avg > BbAv > B365 > WH > IW > ...
+      - implied_prob_home
+      - implied_prob_draw
+      - implied_prob_away
+      - implied_prob_actual
+      - upset_surprisal  # -log2(implied_prob_actual) in bits
+      - is_underdog_win
+      - z_upset  # within-season Z-score of upset_surprisal (DS-02)
+      - is_upset_outlier
+      - axes_flagged_5  # 4 on-pitch axes + DS-02 market_upset (0..5)
+      - is_multi_axis_5
+      - is_stat_and_upset_outlier
+      - multi_axis_score_5
+      - outlier_rank_5
+      - outlier_reason_5
+    serves: [BQ-1]
+    status: active
+
+  - name: gold.bq2_referee_anom
+    phase: 1
+    audience: product
+    mode: batch
+    store: polaris_iceberg
+    source_dataset: gold.bq2_referee_anom
+    grain: referee_id x scope_key
+    fields:
+      - referee_id
+      - referee_name_canonical
+      - scope_key
+      - matches_officiated
+      - eligible_min_sample
+      - yellow_per_match
+      - red_per_match
+      - fouls_per_match
+      - cards_per_foul
+      - league_mean_yellow
+      - anom_ldl_yellow
+      - anom_udl_yellow
+      - anom_ldl_red
+      - anom_udl_red
+      - alpha
+      - anom_status
+    serves: [BQ-2]
+    status: draft
+
+  - name: gold.bq3_team_cusum
+    phase: 1
+    audience: product
+    mode: batch
+    store: polaris_iceberg
+    source_dataset: gold.bq3_team_cusum
+    grain: team_id x match_id
+    fields:
+      - team_id
+      - team_name_canonical
+      - season_id
+      - match_id
+      - match_date
+      - team_match_seq
+      - manager_id
+      - manager_name_canonical
+      - tenure_id
+      - tenure_start_date
+      - tenure_start_source  # ds08_appointment | unlisted_caretaker | spell_start
+      - start_ds08_revision_id  # link https://en.wikipedia.org/w/index.php?oldid={start_ds08_revision_id}, CC BY-SA attribution
+      - is_caretaker
+      - is_manager_change
+      - goal_diff
+      - rolling_5_gd
+      - shot_conversion
+      - rolling_5_shot_conv
+      - cusum_pos_gd
+      - cusum_neg_gd
+      - cusum_pos_conv
+      - cusum_neg_conv
+      - threshold_h
+      - is_break_up
+      - is_break_down
+      - break_near_manager_change
+    serves: [BQ-3]
+    status: draft
+
+  - name: gold.bq4_home_advantage_sprt
+    phase: 1
+    audience: product
+    mode: batch
+    store: polaris_iceberg
+    source_dataset: gold.bq4_home_advantage_sprt
+    grain: season_id x sprt_mode x match_seq
+    fields:
+      - season_id
+      - era_label
+      - sprt_mode   # decisive_only (exclude_draws=true) | all_matches (exclude_draws=false)
+      - match_id
+      - match_date
+      - match_seq
+      - is_home_win
+      - is_draw
+      - crowd_regime  # closed_doors | limited | normal; limited is its own group, not fanless (Q-03)
+      - is_closed_doors
+      - is_derby
+      - attendance
+      - h0_p
+      - h1_p
+      - exclude_draws
+      - llr_step
+      - cum_llr
+      - bound_a
+      - bound_b
+      - sprt_decision
+      - rolling_home_win_rate
+      - home_advantage_index
+    serves: [BQ-4]
+    status: draft
+
+  - name: gold.dataset_meta
+    phase: 1
+    audience: product
+    mode: batch
+    store: polaris_iceberg
+    source_dataset: gold.dataset_meta
+    grain: table_name
+    fields: [table_name, last_updated_ts, row_count, seasons_covered, xg_non_null_pct, active_caveats]
+    serves: [HEADER_BADGES]
+    status: draft
+
+  - name: ops.pipeline_runs
+    phase: 1
+    audience: ops
+    mode: batch
+    store: polaris_iceberg
+    source_dataset: ops.pipeline_runs
+    implements: DL-06
+    status: draft
+
+  - name: ops.dq_results
+    phase: 1
+    audience: ops
+    mode: batch
+    store: polaris_iceberg
+    source_dataset: ops.dq_results
+    implements: DL-06
+    status: draft
+
+  - name: ops.system_metrics
+    phase: 1
+    audience: ops
+    mode: batch
+    store: polaris_iceberg
+    source_dataset: ops.system_metrics
+    implements: DL-06
+    status: draft
+
+  - name: gold.match_live
+    phase: 2
+    audience: product
+    mode: realtime
+    store: polaris_iceberg
+    source_dataset: bronze.match_events
+    status: draft

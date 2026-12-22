@@ -1,0 +1,15 @@
+# Raw data, layers, cache and results never go into git (CC BY-NC data, CC BY-SA page copies, outputs).
+data/
+results/
+.venv/
+__pycache__/
+.pytest_cache/
+*.duckdb
+*.parquet
+*.part
+*.tmp
+# Stack: local secrets (copied from infra/.env.example) and dbt build output.
+infra/.env
+dbt/target/
+dbt/logs/
+dbt/.user.yml

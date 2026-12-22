@@ -1,0 +1,17 @@
+{
+  "_doc": [
+    "Lỗi CHẶN đã biết, đã có hướng sửa, nhưng cách sửa là một quyết định GIÁO TRÌNH",
+    "chứ không phải một dòng code — nên tạm không chặn các commit khác. Gate in lại",
+    "toàn bộ danh sách này mỗi lần chạy, kèm ngày và cách sửa.",
+    "",
+    "match  chuỗi con của thông báo lỗi (khớp thì hoãn lỗi đó)",
+    "since  ngày ghi nhận — để thấy nợ đã treo bao lâu",
+    "why    vì sao chưa sửa ngay",
+    "fix    việc cụ thể phải làm để xoá được dòng này",
+    "",
+    "Danh sách này phải NGẮN. Waiver treo quá lâu thì hoặc sửa, hoặc thừa nhận cổng",
+    "đó sai và bỏ cổng — đừng để nó thành nơi chôn lỗi."
+  ],
+
+  "waivers": []
+}

@@ -1,0 +1,242 @@
+# DL-05 · DQ Rules — mapped 1:1 to `dbt test` (WAP gate on silver.* and gold_staging.*); DQ-011 is a pytest run by `make test-analytics`, outside the gate.
+# dimension: completeness | uniqueness | validity | freshness | volume | consistency
+# severity: error (halts gold_staging -> gold promote) | warn (logs to ops.dq_results + alerts)
+#   warn  = true source defect that we keep and flag.
+#   error = broken key or invariant of our own tables, or a source invariant that all 26 seasons satisfy today
+#           and whose breach would corrupt a BQ output (DQ-003, DQ-004, DQ-005, DQ-030).
+# expected_violations: measured on DS-01 EPL_Match_Data_2000_2026.csv (9,880 rows); evidence and SQL in docs/02-data-layer/issues.md.
+# guards: DQI-xxx it watches (docs/02-data-layer/issues.md).
+# implemented_by: the test that carries the rule's id: dbt `meta.dq_id` (written to ops.dq_results.check_id), or pytest marker `dq_id` (DQ-011).
+# requirement: REQ-xx in docs/02-data-layer/data-model.md "Required changes" that built the column or model the rule needs.
+# withdrawn: DQ-014, DQ-015, DQ-017, DQ-019, DQ-020, DQ-021, DQ-022, DQ-023, DQ-024, DQ-025, DQ-029, DQ-031, DQ-032
+
+rules:
+  - id: DQ-001
+    dataset: silver.fact_match
+    dimension: uniqueness
+    check: unique(match_id) AND not_null(match_id)
+    severity: error
+    status: draft
+    expected_violations: 0  # 9,880 rows, 9,880 distinct match_id after slugify
+    implemented_by: dbt/models/silver/schema.yml  # fact_match.match_id unique, not_null
+
+  - id: DQ-002
+    dataset: silver.fact_match
+    dimension: completeness
+    check: not_null(_source_id, _ingested_at, _run_id, _schema_version, season_id, match_date, home_team_id, away_team_id, referee_id)
+    severity: error
+    status: draft
+    expected_violations: 0
+    implemented_by: dbt/models/silver/schema.yml  # not_null on each listed column of fact_match
+
+  - id: DQ-003
+    dataset: silver.fact_match
+    dimension: validity
+    check: home_goals >= 0 AND away_goals >= 0 AND attendance >= 0 AND home_team_id <> away_team_id  # shots_on_target <= shots moved to DQ-013 (warn), DQI-006
+    severity: error
+    status: draft
+    expected_violations: 0
+    implemented_by: dbt/tests/test_fact_match_validity.sql
+
+  - id: DQ-004
+    dataset: silver.fact_match
+    dimension: consistency
+    check: (result = 'H' AND home_goals > away_goals) OR (result = 'D' AND home_goals = away_goals) OR (result = 'A' AND home_goals < away_goals)
+    severity: error
+    status: draft
+    expected_violations: 0
+    implemented_by: dbt/tests/test_dq004_result_consistency.sql
+
+  - id: DQ-005
+    dataset: silver.fact_match
+    dimension: validity
+    check: xg_home IS NULL AND xg_away IS NULL WHERE season_id < '2018-19'  # nullable epoch invariant (never impute)
+    severity: error
+    status: draft
+    expected_violations: 0  # 6,840 pre-2018-19 rows, all xG NULL
+    implemented_by: dbt/tests/test_xg_nullable_epoch.sql
+
+  - id: DQ-006
+    dataset: silver.fact_match
+    dimension: consistency
+    check: (xg_home IS NULL) = (xg_away IS NULL)  # flags asymmetric xG null rows (known 1 row in DS-01)
+    severity: warn
+    status: draft
+    expected_violations: 1  # 2018-19_cardiff_arsenal (DQI-001)
+    implemented_by: dbt/tests/test_xg_asymmetric_nulls.sql
+
+  - id: DQ-007
+    dataset: silver.fact_match
+    dimension: consistency
+    check: referential_integrity(season_id -> dim_season, home_team_id/away_team_id -> dim_team, referee_id -> dim_referee, home_tenure_id/away_tenure_id -> dim_manager_tenure)
+    severity: error
+    status: draft
+    expected_violations: 0
+    implemented_by: dbt/models/silver/schema.yml  # relationships tests on fact_match
+
+  - id: DQ-008
+    dataset: silver.fact_team_match
+    dimension: volume
+    check: count(*) = 2 * count(silver.fact_match) AND unique(match_id, team_id)
+    severity: error
+    status: draft
+    expected_violations: 0
+    implemented_by: dbt/tests/test_volume_invariants.sql
+
+  - id: DQ-009
+    dataset: silver.fact_team_season_summary
+    dimension: uniqueness
+    check: unique(season_id, team_id) AND count(*) = 20 * count(silver.dim_season)
+    severity: error
+    status: draft
+    expected_violations: 0  # 520 club-seasons = 20 x 26
+    implemented_by: dbt/tests/test_dq009_team_season_summary_grain.sql
+
+  - id: DQ-010
+    dataset: gold.bq1_match_outliers
+    dimension: uniqueness
+    check: unique(match_id) AND count(*) = count(silver.fact_match)
+    severity: error
+    status: draft
+    expected_violations: 0
+    implemented_by: dbt/tests/test_dq010_bq1_volume.sql  # count; unique, not_null(match_id) in dbt/models/gold/schema.yml
+
+  - id: DQ-011
+    dataset: gold.bq3_team_cusum
+    dimension: consistency
+    check: anti_leakage(mutating match t+1 leaves cusum/rolling metrics at <= t unchanged)
+    severity: error
+    status: draft
+    expected_violations: 0  # the test passes
+    test_type: pytest  # not SQL: compares two runs of pipelines/analytics/bq3_cusum.py; `make test-analytics`, not in the WAP gate
+    implemented_by: tests/analytics/test_bq3_cusum.py::test_cusum_anti_leakage_future_mutation  # @pytest.mark.dq_id("DQ-011")
+
+  - id: DQ-012
+    dataset: gold.bq4_home_advantage_sprt
+    dimension: consistency
+    check: monotonic(match_seq within season_id) AND not_null(cum_llr, sprt_decision)
+    severity: error
+    status: draft
+    expected_violations: 0
+    implemented_by: dbt/tests/test_dq012_bq4_match_seq_monotonic.sql  # not_null(match_seq, cum_llr, sprt_decision) in dbt/models/gold/schema.yml
+
+  - id: DQ-013
+    dataset: silver.fact_match
+    columns: [home_shots, home_shots_on_target, away_shots, away_shots_on_target]
+    dimension: validity
+    description: shots on target exceed shots for a side (source defect, rows kept)
+    check: home_shots_on_target > home_shots OR away_shots_on_target > away_shots
+    severity: warn
+    expected_violations: 3  # 2000-01: 2, 2021-22: 1
+    guards: [DQI-006]
+    implemented_by: dbt/tests/test_shots_on_target_exceed_shots.sql
+    status: draft
+
+  - id: DQ-016
+    dataset: gold.bq1_match_outliers
+    columns: [season_id, xg_total, has_xg_data, z_shots_xg]
+    dimension: consistency
+    description: >-
+      no BQ-1 score uses xG: 0 of 26 seasons have usable xG (DQI-008), so on every row xg_total is NULL, has_xg_data is FALSE,
+      and z_shots_xg is computed from shots only
+    check: has_xg_data OR xg_total IS NOT NULL
+    severity: error
+    expected_violations: 0
+    guards: [DQI-008, DQI-001]
+    implemented_by: dbt/models/gold/schema.yml  # accepted_values on bq1_match_outliers
+    requirement: REQ-01
+    status: draft
+
+  - id: DQ-018
+    dataset: silver.dim_manager_tenure
+    columns: [team_id, tenure_start_date, first_match_date, start_source, start_ds08_revision_id, start_ds08_season_id, start_ds08_row_num]
+    dimension: consistency
+    description: >-
+      every tenure opened by a DS-08 row resolves to that row and starts on its date, and every tenure that starts inside a
+      club-season is opened by a DS-08 row at the right match.
+      Join: t = silver.dim_manager_tenure; w = bronze.wiki_manager_changes ON w._revision_id = t.start_ds08_revision_id
+      AND w.season_id = t.start_ds08_season_id AND w._source_row_num = t.start_ds08_row_num (LEFT JOIN); b = silver.int_team_match_base
+      (one row per team-match). "Inside a club-season" = t.first_match_date > min(b.match_date) for (t.team_id, season of
+      t.first_match_date). Reference implementation: 320 tenures opened by a DS-08 row, 239 in-season tenure starts, 0 violations.
+      Also runs provenance trace-back TB-2 (docs/02-data-layer/provenance.md).
+    check: >-
+      (start_source IN ('ds08_appointment', 'unlisted_caretaker') AND (w row missing
+      OR tenure_start_date IS DISTINCT FROM CASE start_source WHEN 'unlisted_caretaker' THEN w.vacancy_date ELSE w.appointment_date END))
+      OR (inside a club-season AND (start_source NOT IN ('ds08_appointment', 'unlisted_caretaker')
+      OR first_match_date IS DISTINCT FROM (SELECT min(b.match_date) FROM b WHERE b.team_id = t.team_id AND b.match_date > w.vacancy_date
+      AND (start_source = 'unlisted_caretaker' OR b.match_date >= w.appointment_date))))
+    severity: error
+    expected_violations: 0
+    guards: [DQI-007, DQI-003]
+    implemented_by: dbt/tests/test_dq018_tenure_starts_match_ds08.sql
+    requirement: REQ-04
+    status: draft
+
+  - id: DQ-026
+    dataset: silver.fact_match
+    columns: [match_date, crowd_regime, is_closed_doors]
+    dimension: consistency
+    description: >-
+      is_closed_doors follows crowd_regime, never Attendance. crowd_regime from the match date only: limited in 2020-12-02..2021-01-03
+      and 2021-05-17..2021-05-23; closed_doors in 2020-06-17..2021-05-23 outside those windows; normal otherwise.
+    check: is_closed_doors IS DISTINCT FROM (crowd_regime = 'closed_doors')
+    severity: error
+    expected_violations: 0  # closed_doors 387, limited 85, normal 9,408
+    guards: [DQI-013, DQI-004]
+    implemented_by: dbt/tests/test_dq026_closed_doors_follow_crowd_regime.sql
+    requirement: REQ-07
+    status: draft
+
+  - id: DQ-027
+    dataset: silver.fact_match
+    columns: [season_id, home_shots, away_shots, home_shots_on_target, away_shots_on_target]
+    dimension: consistency
+    description: season share of shots on target, sum(sot) / sum(shots), changes by more than 0.10 from the previous season (series break; BQ-1 must standardise within season)
+    check: abs(share - LAG(share) OVER (ORDER BY season_id)) > 0.10
+    severity: warn
+    expected_violations: 1  # 2013-14 (0.566 -> 0.332); next largest change 0.057
+    guards: [DQI-014]
+    implemented_by: dbt/tests/test_dq027_shots_on_target_share_break.sql
+    requirement: REQ-02
+    status: draft
+
+  - id: DQ-028
+    dataset: silver.bridge_referee_name
+    columns: [referee_id, referee_name_canonical]
+    dimension: consistency
+    description: >-
+      pairs of distinct referee_id whose canonical names are near-duplicates (DuckDB levenshtein on lower case, 2 edits or fewer);
+      merge them in the bridge before BQ-2 ANOM if any appear. Threshold 2: the closest pair of different referees is 3 edits apart
+      (jaro_winkler_similarity >= 0.85 would flag 20 pairs of different referees).
+    check: levenshtein(lower(a.referee_name_canonical), lower(b.referee_name_canonical)) <= 2 AND a.referee_id < b.referee_id
+    severity: warn
+    expected_violations: 0  # 85 names, 3,570 pairs
+    guards: []
+    implemented_by: dbt/tests/test_dq028_referee_near_duplicates.sql
+    status: draft
+
+  - id: DQ-030
+    dataset: silver.fact_match
+    columns: [season_id, home_team_id, away_team_id]
+    dimension: volume
+    description: 380 matches per season and 19 home + 19 away matches per club-season (BQ-3 and BQ-4 sequences)
+    check: count(*) <> 380 per season_id OR count(*) <> 19 per (season_id, home_team_id) OR count(*) <> 19 per (season_id, away_team_id)
+    severity: error  # source invariant (26 of 26 seasons today); a missing or extra match shifts every later BQ-3/BQ-4 sequence step
+    expected_violations: 0
+    guards: []
+    implemented_by: dbt/tests/test_dq030_season_volume.sql
+    status: draft
+
+  - id: DQ-031
+    dataset: silver.fact_match_odds
+    columns: [match_id, odds_source, implied_prob_actual, upset_surprisal, score_matches_ds01, date_matches_ds01]
+    dimension: consistency
+    description: >-
+      100% 1:1 coverage and score/date parity between DS-01 (silver.fact_match) and DS-02 (silver.fact_match_odds) across
+      all 26 seasons (9,880 matches), with valid vig-normalized market implied probabilities on every row.
+    check: missing match_id in fact_match_odds OR NOT score_matches_ds01 OR NOT date_matches_ds01 OR implied_prob_actual IS NULL
+    severity: error
+    expected_violations: 0
+    guards: []
+    implemented_by: dbt/tests/test_dq031_ds02_odds_coverage.sql  # full-season coverage; uniqueness & score/date parity in dbt/models/silver/schema.yml
+    status: active

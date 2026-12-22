@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Class Schedule — Master's timetable</title>
+<meta name="description" content="Lịch học cao học Khoa học dữ liệu: ba môn, ngày học, giảng viên từng buổi, phòng học.">
+<meta name="theme-color" content="#f5f6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#090b0a" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- SCHED-001: Space Grotesk tiêu đề và số lớn, Be Vietnam Pro chữ, JetBrains Mono phím tắt. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Be+Vietnam+Pro:wght@400;600&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="styles.css">
+<script>
+  // Đặt theme đã lưu trước lần vẽ đầu; chưa lưu thì theo hệ điều hành (REPO-024).
+  // Khoá 'hub-theme' dùng chung cả site: đổi theme ở trang nào thì mọi trang theo.
+  try {
+    var t = localStorage.getItem('hub-theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  } catch (e) { /* không đọc được thì theo hệ thống */ }
+</script>
+<script type="module" src="src/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#cal">Bỏ qua tới lịch</a>
+
+<header class="wrap top">
+  <a class="icon-btn" href="../../index.html" aria-label="Về trang chủ">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+  </a>
+  <p class="brand"><span class="brand-name">Class Schedule</span><span class="brand-sub">Cao học Khoa học dữ liệu</span></p>
+  <button type="button" class="icon-btn" id="theme-btn" data-action="theme" aria-label="Đổi giao diện sáng/tối"></button>
+</header>
+
+<div class="wrap app-error" id="app-error" hidden>
+  <p class="h-lg" data-msg>Không tải được dữ liệu lịch học.</p>
+  <p class="muted" data-detail></p>
+  <p class="muted">Trang đọc dữ liệu bằng <code>fetch</code>, nên phải mở qua HTTP: chạy
+    <code>python3 -m http.server</code> ở gốc repo rồi mở
+    <code>http://localhost:8000/masters-degree/class-schedule/</code>.</p>
+</div>
+
+<main class="wrap" id="app">
+  <noscript><p class="muted">Trang cần JavaScript để hiện lịch học.</p></noscript>
+  <div id="dashboard" class="dash" aria-live="off"></div>
+
+  <section class="cal" id="cal" aria-labelledby="cal-title" tabindex="-1">
+    <div class="bar">
+      <h2 class="cal-title" id="cal-title">Lịch học</h2>
+      <div class="nav">
+        <button type="button" class="icon-btn" data-action="prev" aria-label="Trước">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="text-btn" data-action="today">Hôm nay</button>
+        <button type="button" class="icon-btn" data-action="next" aria-label="Sau">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      </div>
+      <div class="tabs" role="group" aria-label="Chế độ xem">
+        <button type="button" data-view="month" aria-pressed="false">Tháng</button>
+        <button type="button" data-view="week" aria-pressed="false">Tuần</button>
+        <button type="button" data-view="agenda" aria-pressed="false">Danh sách</button>
+      </div>
+    </div>
+    <div class="bar bar-filters">
+      <div class="chips" id="filters" role="group" aria-label="Lọc theo môn"></div>
+      <span class="result-count muted" id="result-count" aria-live="polite"></span>
+      <label class="search">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="sr">Tìm buổi học</span>
+        <input id="search" type="search" placeholder="Tìm môn, giảng viên, phòng" autocomplete="off" enterkeyhint="search">
+      </label>
+    </div>
+    <div id="cal-view" class="cal-view"></div>
+  </section>
+
+  <footer class="foot muted">
+    <span>Giờ Việt Nam (UTC+7)</span>
+    <span class="keys">Phím tắt: <kbd>T</kbd> hôm nay · <kbd>←</kbd> <kbd>→</kbd> trước/sau · <kbd>/</kbd> tìm · <kbd>Esc</kbd> đóng</span>
+  </footer>
+</main>
+
+<div id="panel-root" class="panel-root"></div>
+
+<script>
+  // fetch và ES module không chạy trên file:// — báo ngay thay vì để trang trắng.
+  if (location.protocol === 'file:') {
+    document.getElementById('app').hidden = true;
+    var box = document.getElementById('app-error');
+    box.hidden = false;
+    box.querySelector('[data-msg]').textContent = 'Trang này phải mở qua HTTP, không mở thẳng file.';
+  }
+</script>
+</body>
+</html>

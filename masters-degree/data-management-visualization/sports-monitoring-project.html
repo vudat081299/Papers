@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Sports Monitoring — Moved</title>
+<meta name="robots" content="noindex">
+<script>
+/* Trang cũ (chọn đề tài) đã gỡ: chuyển sang trang đồ án, giữ chỗ đang đọc nếu có mục tương ứng (DMV-007). */
+(function () {
+  var MAP = {
+    'tom-tat': 'tong-quan', 'journey': 'khoi-dong', 'ke-hoach': 'khoi-dong', 'lo-trinh': 'khoi-dong',
+    'de-tai': 'bai-toan', 'q-ai': 'bai-toan', 'q-khi': 'bai-toan',
+    'nguon-goc': 'mo-hinh-du-lieu', 'lineage': 'mo-hinh-du-lieu', 'lineage-chi-tiet': 'mo-hinh-du-lieu',
+    'tim-nguon': 'nguon-du-lieu', 'cham-diem': 'nguon-du-lieu', 'hai-vong': 'nguon-du-lieu', 'top-3': 'nguon-du-lieu',
+    'chon': 'nguon-du-lieu', 'email-fd': 'nguon-du-lieu',
+    'truoc-khi-lam': 'quyet-dinh', 'can-chot': 'quyet-dinh', 'lt-chot': 'quyet-dinh',
+    'cau-hoi': 'so-bq', 'lt-cau-hoi': 'so-bq',
+    'can-xac-nhan': 'hoi-nhom', 'gui-giang-vien': 'bai-toan', 'nhom-tu-chot': 'hoi-nhom',
+    'lt-lich': 'lich', 'lt-vai': 'vai', 'lt-kien-truc': 'kien-truc', 'lt-luong': 'thu-nap', 'lt-repo': 'repo',
+    'lt-bao-cao': 'bao-cao', 'lt-slide': 'bao-cao', 'lt-xong': 'xong', 'cong-thuc': 'phuong-phap',
+    'phu-luc': 'phu-luc', 'thuat-ngu': 'thuat-ngu', 'nguon': 'nguon'
+  };
+  var h = decodeURIComponent(location.hash.slice(1));
+  location.replace('sports-monitoring-build.html' + (MAP[h] ? '#' + MAP[h] : ''));
+})();
+</script>
+<meta http-equiv="refresh" content="0; url=sports-monitoring-build.html">
+<style>
+:root{--bg:#f5f6f3;--ink:#0b0f0c;--green-hi:#16a34a}
+@media (prefers-color-scheme:dark){:root{--bg:#090b0a;--ink:#eef2ed;--green-hi:#5be08f}}
+body{margin:0;padding:48px 16px;background:var(--bg);color:var(--ink);font:400 17px/1.7 system-ui,-apple-system,'Segoe UI',sans-serif}
+a{color:var(--ink);text-decoration-color:var(--green-hi);text-decoration-thickness:1.5px}
+</style>
+</head>
+<body>
+<p>Trang chọn đề tài đã gỡ. Đồ án nay ở một trang: <a href="sports-monitoring-build.html">Bốn câu hỏi trên 26 mùa Premier League</a>.</p>
+</body>
+</html>

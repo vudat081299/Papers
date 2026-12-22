@@ -1,0 +1,294 @@
+# DL-01 · Source Registry
+# classification: REAL | PROXY | PARTIAL
+# mode: batch | stream     access: api | scrape | file
+# status: candidate | quarantine | active | planned | deprecated
+
+sources:
+  - id: DS-01
+    phase: 1
+    name: Comprehensive English Premier League Match Dataset (2000-2026)
+    author: Reza Asadi (Yasouj University, 2025)
+    doi: 10.5281/zenodo.22055597
+    domain: match
+    mode: batch
+    access: file
+    url: https://zenodo.org/api/records/22055597/files/EPL_Match_Data_2000_2026.csv/content
+    terms: CC BY-NC 4.0 (academic use; merged from 11v11, FBref, Sky Sports, PL, StatMuse, Transfermarkt, ESPN)
+    classification: REAL
+    v3:
+      volume: 9,880 matches x 85 cols (~4.5 MB CSV), 26 seasons (2000-01..2025-26)
+      velocity: Seasonal batch snapshot (primary backbone for Silver Star Schema & BQ-1..BQ-4)
+      variety: Tabular match stats, nullable xG era, VAR/derby flags, managers, referees, standings & trophies
+    contract: contracts/schemas/zenodo_epl_matches.schema.json
+    known_gaps:
+      - XGHome null in 7,022 rows (71.1%) and XGAway null in 7,023 rows (pre-2018-19 epoch + 182-183 later rows incl. 1 asymmetric row)
+      - No ManagerStartDate, HomeAdvantageIndex, or VAR incident counts (VAR is Yes/No; derived in Silver/Gold)
+      - End-of-season standings (cols 32-51) and trophies (cols 66-85) repeat on every match row (isolated in silver.fact_team_season_summary)
+      - Attendance == 0 in 6 matches of 2019-20 and 357 of 380 matches in 2020-21
+    status: active
+    owner: 02-data-layer
+
+  - id: DS-02
+    phase: 1
+    name: Football-Data.co.uk EPL Historical Results & Odds
+    domain: match
+    mode: batch
+    access: file
+    url: https://www.football-data.co.uk/mmz4281/{season}/E0.csv
+    terms: Public non-commercial research use (attribution to football-data.co.uk)
+    classification: REAL
+    v3:
+      volume: 26 seasons (0001..2526), ~9,880 matches x 45-120 cols (~5 MB total CSV)
+      velocity: Weekly/seasonal CSV updates
+      variety: Multi-file evolving CSV schema adding multi-bookmaker odds (B365, Pinnacle, Max/Avg)
+    contract: contracts/schemas/football_data_odds.schema.json
+    known_gaps:
+      - Column count evolves from 45 cols (2000-01) to 120 cols (2024-25); odds providers change across eras
+      - Lacks xG and manager metadata
+    status: active
+    owner: 02-data-layer
+
+  - id: DS-03
+    phase: 1
+    name: Vaastav Fantasy Premier League Historical Archive
+    domain: player
+    mode: batch
+    access: file
+    url: https://raw.githubusercontent.com/vaastav/Fantasy-Premier-League/master/data/{season}/gws/merged_gw.csv
+    terms: MIT License (GitHub community archive derived from public FPL endpoints)
+    classification: REAL
+    v3:
+      volume: 11 seasons (2016-17..2026-27), ~280K+ player x gameweek rows (~35 MB CSV)
+      velocity: Post-gameweek CSV updates
+      variety: Evolving player-level CSV (49-56 cols; xG/xA/starts added in later seasons)
+    contract: contracts/schemas/vaastav_fpl_gw.schema.json
+    known_gaps:
+      - Pre-2022-23 seasons lack expected_goals/expected_assists; 2016-17 lacks position and team columns
+      - Seasonal `element` ID resets each season
+    status: active
+    owner: 02-data-layer
+
+  - id: DS-04
+    phase: 1
+    name: Official Fantasy Premier League Public API
+    domain: player
+    mode: batch
+    access: api
+    url: https://fantasy.premierleague.com/api/{bootstrap-static,fixtures}/
+    terms: Unofficial public endpoints; throttle 1-2s with standard User-Agent (can return 429 without Retry-After)
+    classification: REAL
+    v3:
+      volume: ~674 players + 20 teams + 380 fixtures per current season (~2.2 MB JSON)
+      velocity: Daily / post-gameweek batch snapshots
+      variety: Nested REST JSON (players, teams, element_types, events, fixtures with stats arrays)
+    contract:
+      - contracts/schemas/fpl_bootstrap_player.schema.json
+      - contracts/schemas/fpl_fixture.schema.json
+    known_gaps:
+      - Current season only; undocumented schema subject to upstream changes
+    status: active
+    owner: 02-data-layer
+
+  - id: DS-05
+    phase: 1
+    name: StatsBomb Open Data (EPL Matches)
+    domain: match
+    mode: batch
+    access: file
+    url: https://raw.githubusercontent.com/statsbomb/open-data/master/data/matches/2/{27,44}.json
+    terms: StatsBomb Public Data License (non-commercial research & education with attribution)
+    classification: PARTIAL
+    v3:
+      volume: 2 historical EPL seasons (2015/16 = 380 matches, 2003/04 Invincibles = 38 matches; ~750 KB JSON)
+      velocity: Static open release
+      variety: Deeply nested JSON (teams, managers, referee, stadium, competition stage)
+    contract: contracts/schemas/statsbomb_match.schema.json
+    known_gaps:
+      - Only 2 historical EPL seasons covered; used for Variety and referee/manager spelling cross-checks
+    status: active
+    owner: 02-data-layer
+
+  - id: DS-06
+    phase: 1
+    name: ESPN Public Soccer API (eng.1)
+    domain: match
+    mode: batch
+    access: api
+    url: https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/{teams,scoreboard}
+    terms: Unofficial public site API; throttle requests and cache responses
+    classification: PARTIAL
+    v3:
+      volume: 20 current clubs + active matchweek scoreboard events (~50 KB JSON)
+      velocity: Daily / matchday batch snapshots (also candidate poller for Phase 2)
+      variety: Nested REST JSON (competitions, venues, broadcast/status metadata)
+    contract:
+      - contracts/schemas/espn_team.schema.json
+      - contracts/schemas/espn_scoreboard_event.schema.json
+    known_gaps:
+      - Unofficial schema; limited historical depth per call
+    status: active
+    owner: 02-data-layer
+
+  - id: DS-07
+    phase: 2
+    name: Live / Replayed Match Event Stream (Phase 2)
+    domain: event
+    mode: stream
+    access: api
+    url: kafka://epl.match.events.v1
+    terms: Derived from polled matchday feeds or historical event replay; schema-only in Phase 1
+    classification: PROXY
+    v3:
+      volume: ~100-1,500 events per match when enabled in Phase 2
+      velocity: Near-real-time (30-60s poll or event-time replay)
+      variety: Event-level streaming JSON with _event_ts
+    contract: contracts/schemas/match_event_stream.schema.json
+    known_gaps:
+      - Schema-only in Phase 1; not ingested until Phase 2 (--profile streaming)
+    status: planned
+    owner: 02-data-layer
+
+  - id: DS-08
+    phase: 1
+    name: English Wikipedia Premier League season articles, section "Managerial changes"
+    domain: manager
+    mode: batch
+    access: scrape
+    url: https://en.wikipedia.org/w/index.php?oldid={pinned revision id of the season}
+    url_notes:
+      - Fetch the pinned revision of each season from pinning.pinned_revisions (this URL, or the API equivalent with oldid), never the live page. A newer revision is adopted only through 02 by updating pinned_revisions.
+      - Article title per season (for _page_title and attribution): https://en.wikipedia.org/wiki/{YYYY}%E2%80%93{YY}_{FA_Premier_League|Premier_League}; one article per season, 26 pages (2000-01..2025-26); title "YYYY–YY FA Premier League" up to 2006-07, "YYYY–YY Premier League" from 2007-08 (en dash U+2013).
+      - Pinned text of a row: https://en.wikipedia.org/w/index.php?oldid={revision_id}, row `_source_row_num` of the section.
+    terms: CC BY-SA 4.0. Attribute "Wikipedia contributors", article title, and the oldid URL of the parsed revision on every dashboard page that shows manager fields; tables that copy page text (names, manner) are adaptations shared under CC BY-SA 4.0.
+    access_policy:
+      - One request at a time, at least 2 s between requests.
+      - User-Agent from env var WIKI_USER_AGENT, per the Wikimedia User-Agent policy, e.g. "epl-tracker-coursework/1.0 (<team repository URL>; non-commercial coursework)". The contact is the team repository URL; never a personal name, e-mail, or personal account name. Unset variable = the run fails before the first request.
+      - Cache raw HTML outside Git; a page is fetched once per revision and later runs parse the cache.
+    pinning:
+      revision_id: the pinned id fetched; the page's `"wgRevisionId":<n>` must equal it (else the run fails); stored per page in the fetch manifest and on every Bronze row as `_revision_id` (DL-04).
+      rule: BE fetches only pinned_revisions; a newer revision is a new source version, adopted only through 02 by updating pinned_revisions (then recheck REQ-03's expected values).
+      pinned_revisions:   # parsed by the reference run (fetched 2026-12-01T17:32:50Z..17:33:44Z UTC)
+        "2000-01": 1371813087
+        "2001-02": 1377477843
+        "2002-03": 1384505570
+        "2003-04": 1377475949
+        "2004-05": 1377460135
+        "2005-06": 1379044704
+        "2006-07": 1386821162
+        "2007-08": 1384509247
+        "2008-09": 1386715734
+        "2009-10": 1378398479
+        "2010-11": 1386946937
+        "2011-12": 1386951607
+        "2012-13": 1388014945
+        "2013-14": 1388327983
+        "2014-15": 1386681979
+        "2015-16": 1389066107
+        "2016-17": 1386694186
+        "2017-18": 1378397285
+        "2018-19": 1388134856
+        "2019-20": 1386500947
+        "2020-21": 1388358177
+        "2021-22": 1383732454
+        "2022-23": 1376677138
+        "2023-24": 1385234693
+        "2024-25": 1385234983
+        "2025-26": 1387837949
+    parse_rules:   # page HTML -> bronze.wiki_manager_changes rows; the reference run gives REQ-03's expected values
+      section: every table.wikitable between the element with id "Managerial_changes" and the next heading (h2/h3/h4 or div.mw-heading), in document order. All 26 pinned pages hold exactly 1 such table.
+      strip_before_reading: remove the elements sup.reference, sup.noprint and span.sortkey.
+      cell_text: remove any "[...]" text, collapse whitespace to one space, trim; a missing cell is "".
+      header: a multi-row header is joined with a space per column, then lowercased.
+      column_keywords:   # each header column takes the first canonical column below, in this order, not yet taken whose keyword occurs in its lowercased header
+        team_wiki: [team, club]
+        outgoing: [outgoing]
+        manner: [manner]
+        vacancy_date: [vacancy]
+        position: [position]
+        incoming: [incoming, replaced]
+        appointment_date: [appointment]
+      table_kept_if: the header yields team_wiki, outgoing and incoming; other tables in the section are skipped.
+      rowspan: a cell with rowspan=n is copied into each of the n rows it spans (every pinned table uses rowspan; pandas.read_html does this).
+      rows_dropped: rows whose team_wiki is "" (1 such row in 2007-08) or equals "team" case-insensitively (a header row repeated inside tbody; 0 in the pinned revisions).
+      dates: vacancy_date and appointment_date as ISO date; cell text is day-first "D Month YYYY" (the only form in the pinned revisions); drop an ordinal suffix on the day ("1st" -> "1") before parsing; a cell that does not parse is NULL.
+      interim:
+        incoming_interim: incoming matches /interim|caretaker|acting/i
+        outgoing_interim: outgoing OR manner matches /interim|caretaker|acting/i
+      team: team_map lookup of team_wiki (below); no match = NULL.
+      source_row_num: 1-based per page, counting kept rows only, continuous across the tables of one page in document order (1..n, n = rows of that page).
+      nulls:
+        vacancy_date: NULL fails the schema; the row goes to quarantine/ and the run reports it (0 in the pinned revisions).
+        team: NULL (club not in team_map) lands in Bronze; Silver skips the row, so the count must be 0. A non-zero count is a team_map gap for 02 to close (0 in the pinned revisions).
+        appointment_date: NULL lands in Bronze and means no appointment at the pinned revision (vacancy still open); Silver treats the club's matches after vacancy_date as an unlisted_caretaker gap tenure with no end date (0 in the pinned revisions).
+    team_map:   # team_wiki -> Zenodo HomeTeam/AwayTeam value (DS-01); team_id = slugify(team) as in silver.dim_team
+      normalise: NFKD and drop non-ASCII (strips accents); remove "[...]"; trim; remove a trailing "A.F.C.", "AFC", "F.C." or "FC" (dots optional, case-insensitive, whole word); collapse whitespace; lowercase. Look up the result below.
+      map:
+        afc bournemouth: Bournemouth
+        arsenal: Arsenal
+        aston villa: Aston Villa
+        birmingham city: Birmingham
+        blackburn rovers: Blackburn
+        blackpool: Blackpool
+        bolton wanderers: Bolton
+        bournemouth: Bournemouth
+        bradford city: Bradford
+        brentford: Brentford
+        brighton & hove albion: Brighton
+        brighton and hove albion: Brighton
+        burnley: Burnley
+        cardiff city: Cardiff
+        charlton athletic: Charlton
+        chelsea: Chelsea
+        coventry city: Coventry
+        crystal palace: Crystal Palace
+        derby county: Derby
+        everton: Everton
+        fulham: Fulham
+        huddersfield town: Huddersfield
+        hull city: Hull
+        ipswich town: Ipswich
+        leeds united: Leeds
+        leicester city: Leicester
+        liverpool: Liverpool
+        luton town: Luton
+        manchester city: Man City
+        manchester united: Man United
+        middlesbrough: Middlesbrough
+        newcastle united: Newcastle
+        norwich city: Norwich
+        nottingham forest: Nottingham
+        portsmouth: Portsmouth
+        queens park rangers: QPR
+        reading: Reading
+        sheffield united: Sheffield
+        southampton: Southampton
+        stoke city: Stoke
+        sunderland: Sunderland
+        swansea city: Swansea
+        tottenham hotspur: Tottenham
+        watford: Watford
+        west bromwich albion: West Brom
+        west ham united: West Ham
+        wigan athletic: Wigan
+        wolverhampton wanderers: Wolves
+      coverage: the 48 keys give the 46 distinct DS-01 team names, each present in the CSV; the 42 distinct team_wiki values of the pinned revisions (278 rows) all map.
+    classification: REAL
+    v3:
+      volume: 278 parsed change rows x 11 cols from 26 of 26 season pages (3..22 rows per season); 26 HTML pages = 22,493,693 bytes; 42 clubs (all map to a DS-01 team_id)
+      velocity: Seasonal batch; pages are volunteer-edited, so re-fetch only to adopt a new pinned revision
+      variety: Semi-structured HTML wikitables with rowspans, footnote marks and free-text dates ("1 June 2000") normalized to ISO dates
+    contract: contracts/schemas/wiki_manager_changes.schema.json
+    used_for:
+      - BQ-3 manager tenures and in-season change events (silver.dim_manager, silver.dim_manager_tenure); replaces Zenodo HomeManager/AwayManager (DQI-007)
+    known_gaps:
+      - Lists changes only while the club is a Premier League member; changes during non-EPL seasons are absent (21 consecutive-row name breaks for a club, all across a non-EPL season)
+      - 4 clubs (blackpool, coventry, ipswich, luton) have no row in any of their EPL seasons; the manager identity of such spells is not in DS-08
+      - 47 caretaker spells that hold at least one match are not listed as rows (match between vacancy_date and appointment_date of one row)
+      - position is "" in 29 rows (2008-09, 2009-10, 2010-11 head the column "Table", which column_keywords does not match) and "Pre-season" in 72 rows; no BQ reads position
+    be_notes:   # as built (REQ-03 in docs/02-data-layer/data-model.md)
+      fetch: pipelines/ingestion/fetch_data.py on the host (make fetch-data, WIKI_USER_AGENT from .env) saves the 26 pinned revisions to data/raw/DS-08/<season_id>.html and checks each page's wgRevisionId
+      ingest: pipelines/ingestion/ingest_wiki_managers.py parses the cached HTML offline (no network) per parse_rules and team_map, then loads through pipelines/ingestion/base.py execute_bronze_dataset with wiki_manager_changes.schema.json
+      wiring: pipelines/ingestion/run_all.py (DS-08 in INGESTORS), pipelines/dagster/definitions.py (bronze_wiki_manager_changes asset), contracts/datasets.yaml, dbt/models/staging/sources.yml
+      image_packages: beautifulsoup4, lxml, pandas (read_html expands the rowspans), pinned in infra/dagster/Dockerfile
+    status: active
+    owner: 02-data-layer
