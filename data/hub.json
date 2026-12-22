@@ -4,13 +4,8 @@
     {
       "type": "el",
       "tag": "header",
-      "class": "k-hero",
+      "class": "k-hero k-hero--compact",
       "blocks": [
-        {
-          "type": "p",
-          "class": "k-eyebrow",
-          "text": "Knowledge index"
-        },
         {
           "type": "el",
           "tag": "h1",
@@ -22,7 +17,7 @@
         {
           "type": "p",
           "class": "k-hero__lead",
-          "text": "Đọc bài báo nền tảng, rồi giải thích lại sao cho học sinh phổ thông cũng hiểu — có hình kéo thử, công thức và chỗ đào sâu cho người đã biết."
+          "text": "Khoá LLM từ bài báo gốc, ghi chép và đồ án cao học, luận văn và công cụ học."
         }
       ]
     },
@@ -31,21 +26,14 @@
       "id": "pages",
       "tag": "section",
       "attrs": {
-        "aria-labelledby": "pages-title"
+        "aria-label": "All pages"
       },
       "blocks": [
         {
           "type": "el",
-          "id": "pages-title",
-          "tag": "h2",
-          "class": "k-label",
-          "text": "Pages"
-        },
-        {
-          "type": "el",
           "tag": "div",
           "attrs": {
-            "data-k-collection": ""
+            "data-k-hub": ""
           },
           "blocks": []
         }

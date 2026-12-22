@@ -9,6 +9,8 @@
 .g-live > .k-label { margin: var(--s4) 0 var(--s2) !important; }
 .g-live > .k-pager { margin: 0; padding: 0; border: 0; }
 .g-live > .k-hero { padding: 0; }
+.g-live > .k-hub { padding: 0; }
+.g-live .k-hub__jump { margin-inline: 0; padding: 0; }
 #viz-attn .k-viz__stage { display: grid; gap: var(--s3); }
 
 /* Nhãn module dưới tiêu đề mục; khung code "HTML" */

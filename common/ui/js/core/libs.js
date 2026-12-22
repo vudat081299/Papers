@@ -27,7 +27,10 @@
   };
   /* name: { provider: 'google', family: '<tham số family của css2>' }. Google Fonts trả CSS động nên không có SRI.
      Ví dụ: inter: { provider: 'google', family: 'Inter:wght@400;600;700' } → Kit.font('inter'). */
-  var FONTS = {};
+  var FONTS = {
+    'be-vietnam-pro': { provider: 'google', family: 'Be Vietnam Pro:wght@400;500;600' },
+    'space-grotesk': { provider: 'google', family: 'Space Grotesk:wght@600;700' }
+  };
   var FONT_HOSTS = { google: ['fonts.googleapis.com', 'fonts.gstatic.com'] };
 
   function hosts() {
@@ -114,4 +117,6 @@
       document.head.appendChild(l);
     }
   };
+  /* <html data-k-font="be-vietnam-pro space-grotesk">: nạp ngay từ <head>; token chữ đổi theo ở css/tokens/typography.css. */
+  (document.documentElement.getAttribute('data-k-font') || '').split(/\s+/).filter(Boolean).forEach(Kit.font);
 })(typeof window !== 'undefined' ? window : this);

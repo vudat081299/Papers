@@ -9,7 +9,7 @@ Live: <https://vudat081299.github.io/Papers/>
 
 | Đường dẫn | Là gì |
 |---|---|
-| `index.html` | trang chủ: thẻ các page, dựng từ `data/collection.js` |
+| `index.html` | trang chủ: danh mục page theo mục, tìm kiếm, phím tắt; dựng từ `data/collection.js` |
 | `data/collection.js` | danh mục page (`window.HUB`) |
 | `llm-foundations/` | khoá *LLM Foundations*: hiểu LLM từ một nơ-ron tới RLHF (page nhiều file, có bộ tài liệu riêng) |
 | `step-planner/` | app chép nguyên từ `vudat081299.github.io`: lập kế hoạch dự án theo bước (có bộ tài liệu riêng) |
@@ -48,7 +48,7 @@ Không có bước build. Chữ của trang nằm ở file JSON nên phải mở
 - Một file HTML: `pages/<tên-tiếng-anh>.html` (khung, gắn `../common/ui/kit.css` và `../common/ui/kit.js`) + chữ ở `pages/data/<tên-tiếng-anh>.json`
   (định dạng `common/ui/CONTENT-SCHEMA.md`).
 - Nhiều file: thư mục riêng ở gốc (như `llm-foundations/`), có `README.md`, `CLAUDE.md`, `HANDOFF.md` riêng.
-- Rồi thêm một mục vào `data/collection.js` để có thẻ ở trang chủ.
+- Rồi thêm một mục vào `pages` của `data/collection.js` (đầu file ghi các trường): `section` để vào đúng mục, `key` là phím mở nhanh (tuỳ chọn, không trùng).
 
 Thêm một chương cho khoá LLM: xem [`llm-foundations/README.md`](llm-foundations/README.md).
 

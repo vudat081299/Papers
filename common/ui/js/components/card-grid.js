@@ -1,6 +1,7 @@
 /* components/card-grid.js — lưới thẻ dựng từ dữ liệu (chữ lặp nằm ở file data, không chép tay vào HTML):
    <div data-k-roadmap></div>    → lộ trình chương của một khoá, từ window.COURSE (nhóm theo parts).
-   <div data-k-collection></div> → thẻ các page của hub, từ window.HUB (data/collection.js ở gốc repo).
+   <div data-k-collection></div> → thẻ các page của hub, từ window.HUB (data/collection.js ở gốc repo);
+                                    data-k-collection="<mục>" chỉ lấy page có section bằng mục đó (page không ghi section thuộc "main").
    Khuôn dữ liệu: common/ui/README.md, mục Course data / Hub data. */
 Kit.define('card-grid', function (Kit) {
   'use strict';
@@ -45,9 +46,10 @@ Kit.define('card-grid', function (Kit) {
   function collection(box) {
     var H = window.HUB;
     if (!H || !H.pages) { box.textContent = 'Hub data (window.HUB) not found.'; return; }
+    var want = box.getAttribute('data-k-collection') || '';
     box.textContent = '';
     var ul = Kit.h('ul', { class: 'k-cards' });
-    H.pages.forEach(function (p) {
+    H.pages.filter(function (p) { return !want || (p.section || 'main') === want; }).forEach(function (p) {
       var foot = (p.tags || []).map(function (t) { return Kit.h('span', { class: 'k-chip' }, t); });
       var li = card(new URL(p.href, H.root).href, [Kit.h('span', { class: 'k-card__num' }, p.kind || 'Page')], p.title, p.desc, foot, p.ready === false);
       if (p.feature) li.firstChild.classList.add('k-card--feature');

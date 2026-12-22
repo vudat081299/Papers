@@ -16,3 +16,6 @@
   --lh: 1.55;
   --lh-body: 1.72;
 }
+/* Font ngoài, trang tự chọn: <html data-k-font="…"> (tên khai ở js/core/libs.js). Chưa tải xong hoặc lỗi: dùng font hệ thống phía sau. */
+:root[data-k-font~="be-vietnam-pro"] { --sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+:root[data-k-font~="space-grotesk"] { --display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }

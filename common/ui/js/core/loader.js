@@ -32,6 +32,7 @@
     { name: 'quiz', files: ['js/components/quiz.js'], sel: '.k-quiz' },
     { name: 'badge', files: ['js/components/badge.js'], sel: '.k-stars, [data-k-readtime]' },
     { name: 'card-grid', files: ['js/components/card-grid.js'], sel: '[data-k-roadmap], [data-k-collection]', deps: ['badge'] },
+    { name: 'hub', files: ['js/components/hub.js'], sel: '[data-k-hub]', deps: ['modal'] },
     { name: 'pager', files: ['js/components/pager.js'], sel: '[data-k-pager]' },
     { name: 'viz', files: VIZ, sel: '.k-viz, [data-k-viz]' }
   ];

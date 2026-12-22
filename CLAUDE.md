@@ -7,7 +7,7 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 
 | Đường dẫn | Loại | Là gì |
 |---|---|---|
-| `index.html` + `data/collection.js` | trang chủ | thẻ các page; thêm page thì thêm mục vào `collection.js` |
+| `index.html` + `data/collection.js` | trang chủ | danh mục page theo mục, tìm kiếm, phím tắt; thêm page thì thêm mục vào `collection.js` |
 | `llm-foundations/` | page nhiều file | khoá LLM Foundations; luật riêng ở `llm-foundations/CLAUDE.md` |
 | `step-planner/` | app chép nguyên | Data Science Step Planner; luật riêng ở `step-planner/CLAUDE.md` |
 | `md-annotate/` | app chép nguyên | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
@@ -25,7 +25,7 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 - Một file HTML: `pages/<tên-tiếng-anh>.html` + nội dung ở `pages/data/<tên-tiếng-anh>.json`. Không cần `README` / `CLAUDE` / `HANDOFF`.
 - Nhiều file (chương, data, tools, content): thư mục riêng ở gốc, bắt buộc có `README.md`, `CLAUDE.md`, `HANDOFF.md`.
-- Mọi page có một mục trong `data/collection.js`.
+- Mọi page có một mục trong `data/collection.js`, có `section`; `key` tuỳ chọn, không trùng, không đổi phím cũ. Số đếm tự tính, đừng ghi tay.
 - Tên file, thư mục: tiếng Anh, chữ thường, nối bằng `-`.
 
 ## Nội dung tách khỏi code

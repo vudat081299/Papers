@@ -28,7 +28,7 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | `css/base/` | `reset.css`, `elements.css` (chữ trong `.k-article`), `layout.css` (khung trang, cột đọc) |
 | `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` (riêng `matrix.css` đi với `js/viz/matrix.js`) |
 | `css/utilities/utilities.css` | lớp một việc, luật in |
-| `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
+| `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap`, `data-k-hub` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
 | `js/core/` | `dom.js`, `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `loader.js` (bản đồ markup → module) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
@@ -62,6 +62,7 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | quiz | `.k-quiz` | `js/components/quiz.js` |
 | badge | `.k-stars`, `[data-k-readtime]` | `js/components/badge.js` |
 | card-grid | `[data-k-roadmap]`, `[data-k-collection]` | `js/components/card-grid.js` |
+| hub | `[data-k-hub]` | `js/components/hub.js` |
 | pager | `[data-k-pager]` | `js/components/pager.js` |
 | viz | `.k-viz`, `[data-k-viz]` | `js/viz/*.js` |
 
@@ -100,7 +101,9 @@ Sự kiện (`Kit.on`): `theme {dark}`, `step {index, total, el}`, `tabs {index,
   Lỗi mạng / sai SRI / thiếu global: `console.error` một dòng và reject; component tự lùi (KaTeX: giữ nguyên TeX, hiện `.k-callout--warn`).
   Promise lỗi không được nhớ: gọi lại `Kit.lib(name)` thì nạp lại.
 - `Kit.libs`: registry chỉ đọc. `Kit.font('<tên>')`: chèn `preconnect` + stylesheet một lần; font lỗi thì dùng font dự phòng của token.
-- Đang khai báo: `katex` 0.19.1 (jsDelivr, gồm `contrib/auto-render`; font KaTeX tự tải theo `katex.min.css`). Chưa có font ngoài.
+- Đang khai báo: `katex` 0.19.1 (jsDelivr, gồm `contrib/auto-render`; font KaTeX tự tải theo `katex.min.css`); font `be-vietnam-pro`, `space-grotesk`.
+- Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk">`. Kit nạp ngay từ `<head>`, token `--sans`, `--display` đổi theo
+  (`css/tokens/typography.css`). Hiện chỉ trang chủ dùng.
 - `tools/smoke.cjs` `require` file này: request ra host không có trong registry là lỗi.
 
 ## Nội dung từ JSON — `content.js`
@@ -396,8 +399,23 @@ Trả lời xong các lựa chọn bị khoá, focus sang dòng kết quả `.k-
 
 ### Lưới thẻ, chuyển chương — `card-grid.css`, `card-grid.js`, `pager.css`, `pager.js`
 
-- `div[data-k-roadmap]`: lộ trình từ `window.COURSE`. `div[data-k-collection]`: thẻ page từ `window.HUB`.
+- `div[data-k-roadmap]`: lộ trình từ `window.COURSE`. `div[data-k-collection]`: thẻ page từ `window.HUB`;
+  `data-k-collection="<mục>"` chỉ lấy page có `section` bằng mục đó, để trống thì lấy hết.
 - `nav.k-pager[data-k-pager]`: để trống, kit điền Previous / Next (chương đầu: ← Course; chương cuối: Finish → về trang khoá). Viết tay: `a.k-pager__prev`, `a.k-pager__next` > `span` + `b`.
+
+### Trang chủ — `hub.css`, `hub.js`
+
+```html
+<div data-k-hub></div>                       <!-- cả trang danh mục, từ window.HUB -->
+<div data-k-hub data-k-hub-keys="off"></div>  <!-- không bắt phím của trang -->
+```
+- Dựng: ô tìm, thanh nhảy tới mục (số đếm tự tính, tô mục đang xem), các mục (`section` có đúng `id` của mục), bảng phím tắt.
+- Hẹp: mỗi page một dòng, chỉ thanh nhảy dính. Rộng ≥ 940px (bề rộng của chính khối): mục có `subject` thành bảng theo môn, mục khác thành ô hai cột.
+- Tìm: không phân biệt hoa thường và dấu (đ = d), mọi từ phải khớp, trên title, desc, tags, kind, section, subject, `keywords`.
+  Từ dưới 3 chữ cái phải khớp nguyên một từ; không có kết quả thì nới thành đầu từ. Chương của khoá (`course`) chỉ hiện khi đang tìm.
+- Phím: `/`, Ctrl / ⌘ + K vào ô tìm; Enter mở kết quả đầu; Esc xoá rồi rời ô; `key` mở page; `?` mở bảng phím tắt.
+  Không chạy khi đang gõ, giữ Ctrl / ⌘ / Alt, bộ gõ đang ghép chữ, phím lặp, hoặc có `<dialog>` đang mở.
+- Page có `section` lạ hoặc thiếu vào mục "Other" cuối trang; phím trùng thì mục sau mất phím. Cả hai báo ở console.
 
 ## Dữ liệu của page
 
@@ -437,7 +455,18 @@ window.COURSE = {
 
 ### Hub data (`window.HUB`, `data/collection.js`)
 
-`{ root, pages: [{ href, kind, title, desc, tags, feature }] }` — thẻ trang chủ.
+```js
+window.HUB = {
+  root: new URL('../', document.currentScript.src).href,     // gốc repo; mọi href tính từ đây
+  sections: [{ id: 'master-thesis', title: 'Master\'s Thesis', desc: '…', keywords: '…', quiet: false }],   // thứ tự = thứ tự trên trang
+  pages: [{ section: 'master-thesis', href: 'pages/x.html', kind: 'Guide', title: 'X', desc: '…',            // bắt buộc
+            key: 'x', subject: '…', icon: 'compass', tags: [], keywords: '…', course: 'x/course.js', feature: false, ready: true }]
+};
+```
+- `section` bỏ trống = `main` (chưa khai mục `main` thì page vào "Other"). `subject`: gom page cùng môn. `key`: một chữ / số, không trùng.
+- `keywords` (page, section): từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương. `quiet`: mục phụ, không nền.
+- `icon`: tên ở `Kit.icon` (`js/core/dom.js`): course, calendar, notes, exam, project, route, compass, select, plan, comment, page.
+- `feature`: page dẫn đầu, khung lớn, hiện `tags`. `ready: false`: không bấm được, không có phím.
 
 ## Kit.viz
 
