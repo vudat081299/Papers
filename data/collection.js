@@ -1,6 +1,7 @@
 /* data/collection.js — danh mục các page của repo; trang chủ (index.html) dựng từ đây ([data-k-hub]).
    Thêm một page: thêm một mục vào pages, thế là xong (bố cục, bảng phím tắt tự tính). Thứ tự trong file là thứ tự trên trang.
-   Bắt buộc: section (id trong sections) · href (tính từ gốc repo) · title, kind (tiếng Anh) · desc (tiếng Việt, một câu, nói page dạy gì).
+   Bắt buộc: section (id trong sections) · href (tính từ gốc repo) · title, kind (tiếng Anh) · desc (tiếng Việt, một câu, nói page dạy gì)
+   · hint (tiếng Việt, tối đa 22 ký tự, hiện dưới tên ở chế độ Simple: nhìn là biết bên trong có gì).
    Tuỳ chọn: short: tên ngắn trên ô (title dùng cho tìm kiếm, khung mô tả) · subject: môn, page cùng môn đứng chung nhóm
    · key: một chữ / số, không trùng, trừ v (đổi chế độ xem), đừng đổi phím cũ · icon: tên ở Kit.icon · keywords: từ khoá ẩn cho ô tìm
    · course: file course.js, để tìm được từng chương · feature: ô tối dẫn đầu mục, có thể kèm art (hình), tags · ready: false khi chưa mở được.
@@ -23,6 +24,7 @@ window.HUB = {
       icon: 'course',
       kind: 'Course · 10 chapters',
       title: 'LLM Foundations',
+      hint: 'Học LLM từ con số 0',
       desc: 'Hiểu LLM từ con số 0: từ một neuron tới Transformer, pre-training, RLHF — qua 10 bài báo nền tảng, có hình tương tác.',
       tags: ['Neural Network', 'Transformer', 'RLHF'],
       keywords: 'large language model mô hình ngôn ngữ lớn GPT ChatGPT attention deep learning học sâu mạng nơ-ron bài báo paper',
@@ -38,6 +40,7 @@ window.HUB = {
       icon: 'calendar',
       kind: 'Schedule',
       title: 'Class Schedule',
+      hint: 'Ngày, giờ, phòng học',
       desc: 'Từng buổi học của ba môn: ngày, giờ, phòng, giảng viên.',
       tags: ['Calendar', 'Courses'],
       keywords: 'lịch học thời khoá biểu timetable khoa học dữ liệu'
@@ -49,8 +52,9 @@ window.HUB = {
       key: 'w',
       icon: 'notes',
       kind: 'Course notes',
-      title: 'Data Management Notes',
-      short: 'Notes',
+      title: 'Data Management Course Notes',
+      short: 'Course Notes',
+      hint: 'Kho dữ liệu, biểu đồ',
       desc: 'HDFS, OLAP, data lake, tiền xử lý, EDA, mã hoá thị giác, kể chuyện bằng dữ liệu.',
       tags: ['Data Lake', 'EDA', 'Visual Encoding'],
       keywords: 'ghi chép quản lý và trực quan hoá dữ liệu data governance file system OLTP data warehouse kho dữ liệu data integration NiFi data quality OpenRefine feature engineering marks channels biểu đồ chart heatmap graph text visualization graphical perception map storytelling ôn thi'
@@ -64,6 +68,7 @@ window.HUB = {
       kind: 'Mock exam',
       title: 'Data Management Mock Exam',
       short: 'Mock Exam',
+      hint: 'Thi thử trắc nghiệm',
       desc: 'Thi thử trắc nghiệm môn Data Management and Visualization.',
       tags: ['Multiple Choice', 'Review'],
       keywords: 'ôn thi đề thi quiz test câu hỏi'
@@ -76,6 +81,7 @@ window.HUB = {
       icon: 'project',
       kind: 'Project',
       title: 'Sports Monitoring',
+      hint: 'Đồ án: bóng đá Anh',
       desc: 'Đồ án bốn câu hỏi trên 26 mùa Premier League bằng ANOM, CUSUM, SPRT trên lakehouse.',
       tags: ['Lakehouse', 'CUSUM', 'SPRT'],
       keywords: 'ngoại lai thể thao bóng đá football outlier detection Mahalanobis MCD Benjamini-Hochberg analysis of means Wald sports analytics Zenodo Wikipedia Iceberg Polaris Dagster dbt DuckDB Superset write-audit-publish data lineage data quality'
@@ -87,8 +93,9 @@ window.HUB = {
       key: 'o',
       icon: 'notes',
       kind: 'Course notes',
-      title: 'Big Data Notes',
-      short: 'Notes',
+      title: 'Big Data Course Notes',
+      short: 'Course Notes',
+      hint: 'Hadoop, Kafka, Spark',
       desc: 'HDFS, NoSQL và CAP, Kafka, MapReduce, Spark, kiến trúc Lambda.',
       tags: ['HDFS', 'Kafka', 'Spark'],
       keywords: 'ghi chép dữ liệu lớn lưu trữ và xử lý Hadoop distributed file system DynamoDB Presto PageRank RDD Spark Streaming Lambda architecture MLlib K-means'
@@ -100,8 +107,9 @@ window.HUB = {
       key: 'a',
       icon: 'notes',
       kind: 'Course notes',
-      title: 'Business Analytics Notes',
-      short: 'Notes',
+      title: 'Business Analytics Course Notes',
+      short: 'Course Notes',
+      hint: 'KPI, hồi quy, phân cụm',
       desc: 'CRISP-DM, KPI, EDA, hồi quy, phân loại, phân cụm, chuỗi thời gian.',
       tags: ['CRISP-DM', 'KPI', 'Regression'],
       keywords: 'ghi chép phân tích dữ liệu kinh doanh classification clustering time series'
@@ -114,6 +122,7 @@ window.HUB = {
       icon: 'project',
       kind: 'Project',
       title: 'Fraud Detection',
+      hint: 'Đồ án: chống gian lận',
       desc: 'Đồ án phát hiện gian lận thanh toán bằng máy học, từ đề bài, EDA tới kết quả mô hình.',
       tags: ['Classification', 'PaySim', 'EDA'],
       keywords: 'payment fraud machine learning học máy'
@@ -127,6 +136,7 @@ window.HUB = {
       kind: 'Project',
       title: 'Social Housing Chatbot',
       short: 'Housing Chatbot',
+      hint: 'Đồ án: tư vấn nhà ở',
       desc: 'Đồ án chatbot tư vấn nhà ở xã hội với RAG, cổng DLP, chấm điểm theo luật.',
       tags: ['RAG', 'UML', 'DLP'],
       keywords: 'phân tích thiết kế hệ thống rule-based scoring khoản vay loan test case'
@@ -139,6 +149,7 @@ window.HUB = {
       kind: 'Course',
       title: 'Data Science — Zero to Master\'s',
       short: 'Zero to Master\'s',
+      hint: 'Khoá tự học đầy đủ',
       desc: 'Lộ trình Data Science từ pandas, SQL, feature engineering tới transformer, sản phẩm thật và luận văn.',
       tags: ['pandas', 'SQL', 'Transformer'],
       keywords: 'roadmap Colab Python thesis defense'
@@ -151,6 +162,7 @@ window.HUB = {
       kind: 'Roadmap',
       title: 'Data Science Quick Roadmap',
       short: 'Quick Roadmap',
+      hint: 'Bản tóm tắt học nhanh',
       desc: 'Bản học nhanh của lộ trình Data Science: tóm tắt từng bài theo thứ tự học.',
       tags: ['Data Science', 'Summary'],
       keywords: 'ôn nhanh cheat sheet'
@@ -163,6 +175,7 @@ window.HUB = {
       kind: 'Guide',
       title: 'Research & Thesis Guide',
       short: 'Thesis Guide',
+      hint: 'Cách làm luận văn',
       desc: 'Từ câu hỏi nghiên cứu, tổng quan tài liệu, so sánh mô hình tới viết sáu chương luận văn.',
       tags: ['Research', 'Thesis'],
       keywords: 'research question literature review model comparison proposal đề cương'
@@ -175,6 +188,7 @@ window.HUB = {
       kind: 'Selector',
       title: 'Thesis Topic Selector',
       short: 'Topic Selector',
+      hint: 'So sánh, chọn đề tài',
       desc: 'Bảng đề tài luận văn ứng viên, xếp theo tác động, độ khó và rủi ro dữ liệu.',
       tags: ['Thesis', 'Ranking'],
       keywords: 'chọn đề tài impact difficulty risk'
@@ -187,6 +201,7 @@ window.HUB = {
       kind: 'Planner',
       title: 'Data Science Step Planner',
       short: 'Step Planner',
+      hint: 'Lập kế hoạch dự án',
       desc: 'Chia dự án dữ liệu thành bước và bước con, theo dõi trạng thái, hạn, tài liệu, bàn giao.',
       tags: ['Planning', 'Markdown', 'JSON'],
       keywords: 'kế hoạch project plan CRISP-DM checklist tiến độ'
@@ -198,6 +213,7 @@ window.HUB = {
       icon: 'comment',
       kind: 'Annotation',
       title: 'Markdown Annotate',
+      hint: 'Ghi nhận xét văn bản',
       desc: 'Bôi đen từng đoạn markdown để ghi nhận xét, rồi gom mọi nhận xét thành một prompt.',
       tags: ['Markdown', 'Prompt', 'Review'],
       keywords: 'comment quote trích dẫn AI prompt'

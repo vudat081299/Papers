@@ -464,11 +464,11 @@ window.HUB = {
   root: new URL('../', document.currentScript.src).href,     // gốc repo; mọi href tính từ đây
   sections: [{ id: 'master-thesis', title: 'Master\'s Thesis', desc: '…', keywords: '…', subjects: { 'Tên môn': 'Ngắn' } }],   // thứ tự = thứ tự trên trang
   pages: [{ section: 'master-thesis', href: 'pages/x.html', kind: 'Guide', title: 'X', desc: '…',            // bắt buộc
-            key: 'x', short: '…', subject: '…', icon: 'compass', tags: [], keywords: '…', course: 'x/course.js', feature: false, ready: true }]
+            key: 'x', short: '…', hint: '…', subject: '…', icon: 'compass', tags: [], keywords: '…', course: 'x/course.js', feature: false, ready: true }]
 };
 ```
 - `section` bỏ trống = `main` (chưa khai mục `main` thì page vào "Other"). `subject`: gom page cùng môn; `subjects` của mục: tên ngắn của môn ở chế độ Simple.
-- `short`: tên trên ô, nên là một phần của `title`. `key`: một chữ / số, không trùng, trừ `v`.
+- `hint`: vài chữ dưới tên ở chế độ Simple, tối đa 22 ký tự, nói bên trong có gì. `short`: tên trên ô, nên là một phần của `title`. `key`: một chữ / số, không trùng, trừ `v`.
 - `keywords` (page, section): từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương.
 - `icon`: tên ở `Kit.icon` (`js/core/dom.js`): course, calendar, notes, exam, project, route, compass, select, plan, comment, page.
 - `feature`: ô tối dẫn đầu mục (mỗi mục một page), hiện `tags` ở chế độ Detailed. `art`: hình trong ô ấy,

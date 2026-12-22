@@ -2,7 +2,7 @@
    <div data-k-hub>…</div>                      → đầu trang (con có sẵn, class k-hub__hero) + bảng ô + kết quả tìm + bảng phím tắt.
    <div data-k-hub-search></div>                → chỗ đặt ô tìm (thanh trên); không có thì ô tìm nằm đầu khối.
    <div data-k-hub data-k-hub-keys="off"></div> → như trên, không bắt phím (bản mẫu ở kit.html).
-   Hai chế độ xem, nhớ ở localStorage['papers-view']: simple (icon + tên ngắn, mô tả hiện khi rê / focus) và detailed (mô tả nằm trong ô).
+   Hai chế độ xem, nhớ ở localStorage['papers-view']: simple (icon + tên ngắn + hint, mô tả hiện khi rê / focus) và detailed (mô tả nằm trong ô).
    Mục có `subject` thành tấm lớn; mục có page `feature` thành ô tối cạnh nó; các mục còn lại xếp chung một dải, rộng theo số page.
    Page có `course`: nạp file course.js đó; chương chỉ hiện trong kết quả tìm.
    Section lạ hoặc thiếu: page vào mục "Other" ở cuối và báo ở console. Phím trùng / sai: bỏ phím, báo ở console.
@@ -92,6 +92,7 @@ Kit.define('hub', function (Kit) {
     var kids = [
       lead ? Kit.h('h2', { class: 'k-hub__over', id: sec.titleId, lang: 'en' }, sec.meta.title) : icon(p.icon, 'k-hub__icon'),
       Kit.h('b', { class: 'k-hub__title', lang: 'en' }, p.short || p.title),
+      p.hint ? Kit.h('span', { class: 'k-hub__hint' }, p.hint) : null,
       p.desc ? Kit.h('span', { class: 'k-hub__desc', id: descId }, p.desc) : null,
       lead && p.tags ? Kit.h('span', { class: 'k-hub__tags', lang: 'en' }, p.tags.map(function (t) { return Kit.h('span', null, t); })) : null,
       art ? Kit.h('span', { class: 'k-hub__art' }, art(p.art)) : null,
@@ -167,7 +168,7 @@ Kit.define('hub', function (Kit) {
     secs.forEach(function (s) {
       s.pages = s.pages.map(function (x) {
         var p = x.page, e = { page: p, sec: s, title: p.title, kind: p.kind || 'Page', where: p.subject || s.meta.title, desc: p.desc, icon: p.icon, key: x.key, href: x.href,
-          top: hay([p.title]), mid: hay([p.tags, p.kind, p.subject, s.meta.title]), low: hay([p.desc]), hay: hay([p.title, p.desc, p.tags, p.kind, p.keywords, s.meta.title, s.meta.keywords, p.subject]) };
+          top: hay([p.title]), mid: hay([p.tags, p.kind, p.subject, s.meta.title]), low: hay([p.desc, p.hint]), hay: hay([p.title, p.desc, p.hint, p.tags, p.kind, p.keywords, s.meta.title, s.meta.keywords, p.subject]) };
         entries.push(e);
         if (x.key) keys[x.key] = e;
         return e;
