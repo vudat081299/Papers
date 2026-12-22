@@ -1,4 +1,4 @@
-/* LƯỚI THẺ — trang chủ hub (mỗi page một thẻ) và lộ trình chương của một khoá (nhóm .k-part) */
+/* LƯỚI THẺ — các page của window.HUB (data-k-collection) và lộ trình chương của một khoá (nhóm .k-part) */
 .k-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--s3); margin: var(--s4) 0; padding: 0 !important; list-style: none; }
 .k-cards > li { margin: 0 !important; }
 .k-card {
@@ -12,8 +12,6 @@
 .k-card__vi { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; }
 .k-card__foot { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: var(--s2); }
 .k-card.is-soon { border-style: dashed; }
-.k-card--feature { padding: var(--s5); }
-.k-card--feature .k-card__title { font-size: var(--fs-h3); }
 @media (hover: hover) { a.k-card:hover { border-color: var(--ink-4); box-shadow: var(--shadow-1); transform: translateY(-1px); } }
 .k-part { margin: var(--s7) 0 0; }
 /* Lộ trình: mỗi phần 2–3 thẻ; auto-fit cho thẻ giãn đủ hàng, không để trống một phần ba hàng. */

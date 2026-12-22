@@ -1,43 +1,30 @@
 /* data/collection.js — danh mục các page của repo; trang chủ (index.html) dựng từ đây ([data-k-hub]).
-   Thêm một page: thêm một mục vào pages, thế là xong (bố cục, bảng phím tắt tự tính). Thứ tự trong file là thứ tự trên trang.
-   Bắt buộc: section (id trong sections) · href (tính từ gốc repo) · title, kind (tiếng Anh) · desc (tiếng Việt, một câu, nói page dạy gì)
-   · hint (tiếng Việt, tối đa 22 ký tự, hiện dưới tên ở chế độ Simple: nhìn là biết bên trong có gì).
-   Tuỳ chọn: short: tên ngắn trên ô (title dùng cho tìm kiếm, khung mô tả) · subject: môn, page cùng môn đứng chung nhóm
-   · key: một chữ / số, không trùng, trừ v (đổi chế độ xem), đừng đổi phím cũ · icon: tên ở Kit.icon · keywords: từ khoá ẩn cho ô tìm
-   · course: file course.js, để tìm được từng chương · feature: ô tối dẫn đầu mục, có thể kèm art (hình), tags · ready: false khi chưa mở được.
-   Mục: subjects: tên ngắn của môn (tên đầy đủ hiện ở chế độ Detailed). */
+   Thêm một page: thêm một mục vào pages, thế là xong (số thứ tự, số đếm, mục lục, bảng phím tắt tự tính). Thứ tự trong file là thứ tự trên trang.
+   Page, bắt buộc: section (id trong sections) · href (tính từ gốc repo) · title, kind (tiếng Anh) · desc (tiếng Việt, một hai câu, nói page dạy gì)
+   · hint (tiếng Việt, tối đa 22 ký tự, đứng cùng dòng với tên ở chế độ Simple: nhìn là biết bên trong có gì).
+   Tuỳ chọn: short: tên ngắn trên hàng, là một phần của title (title dùng cho tìm kiếm, khung mô tả) · subject: môn, page cùng môn đứng chung nhóm
+   · key: một chữ / số, không trùng, trừ v (đổi chế độ xem), đừng đổi phím cũ · tags, keywords: từ khoá ẩn cho ô tìm
+   · course: file course.js, để tìm được từng chương · art: hình dưới hàng (caption hiện ở chế độ Detailed) · ready: false khi chưa mở được.
+   Khu (zones): nhóm các mục; khu đầu nằm trong khung xanh. title tiếng Anh, desc tiếng Việt. Mục (sections): zone: id của khu chứa nó. */
 window.HUB = {
   root: new URL('../', document.currentScript.src).href,
+  zones: [
+    { id: 'coursework', title: 'Coursework', desc: 'Các môn cao học và khoá nền tảng về LLM' },
+    { id: 'beyond-class', title: 'Beyond class', desc: 'Tự học, làm luận văn và công cụ hỗ trợ' }
+  ],
   sections: [
-    { id: 'ai-foundations', title: 'AI Foundations', desc: 'Ý tưởng nền của AI, giải thích từ bài báo gốc.', keywords: 'trí tuệ nhân tạo artificial intelligence' },
-    { id: 'master-courses', title: 'Master\'s Courses', desc: 'Lịch học, ghi chép, thi thử và đồ án cao học, xếp theo môn.', keywords: 'cao học thạc sĩ master degree môn học',
-      subjects: { 'Data Management and Visualization': 'Data Management', 'Big Data Storage and Processing': 'Big Data', 'Business Data Analytics': 'Business Analytics', 'System Analysis and Design': 'System Design' } },
-    { id: 'data-science-path', title: 'Data Science Path', desc: 'Tự học Data Science từ đầu: khoá đầy đủ và bản tóm tắt.', keywords: 'cao học thạc sĩ master degree khoa học dữ liệu' },
-    { id: 'master-thesis', title: 'Master\'s Thesis', desc: 'Chọn đề tài, nghiên cứu, viết luận văn.', keywords: 'cao học thạc sĩ master degree luận văn' },
-    { id: 'tools', title: 'Tools', desc: 'Công cụ chạy ngay trong trình duyệt.', keywords: 'công cụ app' }
+    { id: 'master-courses', zone: 'coursework', title: 'Master\'s Courses', desc: 'Lịch học, ghi chép, thi thử và đồ án, xếp theo môn.', keywords: 'cao học thạc sĩ master degree môn học' },
+    { id: 'ai-foundations', zone: 'coursework', title: 'AI Foundations', desc: 'Ý tưởng nền của AI, giải thích từ bài báo gốc.', keywords: 'trí tuệ nhân tạo artificial intelligence' },
+    { id: 'data-science-path', zone: 'beyond-class', title: 'Data Science Path', desc: 'Tự học từ đầu: khoá đầy đủ và bản tóm tắt.', keywords: 'cao học thạc sĩ master degree khoa học dữ liệu' },
+    { id: 'master-thesis', zone: 'beyond-class', title: 'Master\'s Thesis', desc: 'Chọn đề tài, nghiên cứu, viết luận văn.', keywords: 'cao học thạc sĩ master degree luận văn' },
+    { id: 'tools', zone: 'beyond-class', title: 'Tools', desc: 'Công cụ chạy ngay trong trình duyệt.', keywords: 'công cụ app' }
   ],
   pages: [
-    {
-      section: 'ai-foundations',
-      href: 'llm-foundations/',
-      key: 'l',
-      icon: 'course',
-      kind: 'Course · 10 chapters',
-      title: 'LLM Foundations',
-      hint: 'Học LLM từ con số 0',
-      desc: 'Khoá học 10 chương về mô hình ngôn ngữ lớn (LLM), từ một neuron tới Transformer và RLHF. Dựa trên bài báo gốc, có hình tương tác.',
-      tags: ['Neural Network', 'Transformer', 'RLHF'],
-      keywords: 'large language model mô hình ngôn ngữ lớn GPT ChatGPT attention deep learning học sâu mạng nơ-ron bài báo paper pre-training con số 0 nền tảng',
-      course: 'llm-foundations/course.js',
-      art: { kind: 'attention', tokens: ['Con', 'mèo', 'ngồi', 'trên', 'thảm', 'vì', 'nó', 'mệt'], from: 6, weights: [0.06, 0.6, 0.1, 0.03, 0.08, 0.04, 0, 0.12] },
-      feature: true
-    },
     {
       section: 'master-courses',
       subject: 'This Semester',
       href: 'masters-degree/class-schedule/',
       key: '1',
-      icon: 'calendar',
       kind: 'Schedule',
       title: 'Class Schedule',
       hint: 'Ngày, giờ, phòng học',
@@ -50,7 +37,6 @@ window.HUB = {
       subject: 'Data Management and Visualization',
       href: 'masters-degree/data-management-visualization/data-management-visualization.html',
       key: 'w',
-      icon: 'notes',
       kind: 'Course notes',
       title: 'Data Management & Visualization Course Notes',
       short: 'Course Notes',
@@ -64,7 +50,6 @@ window.HUB = {
       subject: 'Data Management and Visualization',
       href: 'masters-degree/data-management-visualization/mock-exam.html',
       key: 'e',
-      icon: 'exam',
       kind: 'Mock exam',
       title: 'Data Management & Visualization Mock Exam',
       short: 'Mock Exam',
@@ -78,7 +63,6 @@ window.HUB = {
       subject: 'Data Management and Visualization',
       href: 'masters-degree/data-management-visualization/sports-monitoring-build.html',
       key: 'm',
-      icon: 'project',
       kind: 'Project',
       title: 'Premier League Monitoring Project',
       short: 'Premier League',
@@ -92,7 +76,6 @@ window.HUB = {
       subject: 'Big Data Storage and Processing',
       href: 'masters-degree/big-data-storage-processing/big-data-storage-processing.html',
       key: 'o',
-      icon: 'notes',
       kind: 'Course notes',
       title: 'Big Data Course Notes',
       short: 'Course Notes',
@@ -106,7 +89,6 @@ window.HUB = {
       subject: 'Business Data Analytics',
       href: 'masters-degree/business-analytics/business-analytics.html',
       key: 'a',
-      icon: 'notes',
       kind: 'Course notes',
       title: 'Business Analytics Course Notes',
       short: 'Course Notes',
@@ -120,7 +102,6 @@ window.HUB = {
       subject: 'Business Data Analytics',
       href: 'masters-degree/business-analytics/fraud-detection-project.html',
       key: 'f',
-      icon: 'project',
       kind: 'Project',
       title: 'Payment Fraud Detection Project',
       short: 'Fraud Detection',
@@ -134,7 +115,6 @@ window.HUB = {
       subject: 'System Analysis and Design',
       href: 'masters-degree/system-analysis-design/social-housing-chatbot-project.html',
       key: 's',
-      icon: 'project',
       kind: 'Project',
       title: 'Social Housing Chatbot Project',
       short: 'Housing Chatbot',
@@ -144,10 +124,23 @@ window.HUB = {
       keywords: 'phân tích thiết kế hệ thống rule-based scoring khoản vay loan test case tư vấn nhà ở xã hội cổng DLP chấm điểm theo luật'
     },
     {
+      section: 'ai-foundations',
+      href: 'llm-foundations/',
+      key: 'l',
+      kind: 'Course · 10 chapters',
+      title: 'LLM Foundations',
+      hint: 'Học LLM từ con số 0',
+      desc: 'Khoá học 10 chương về mô hình ngôn ngữ lớn (LLM), từ một neuron tới Transformer và RLHF. Dựa trên bài báo gốc, có hình tương tác.',
+      tags: ['Neural Network', 'Transformer', 'RLHF'],
+      keywords: 'large language model mô hình ngôn ngữ lớn GPT ChatGPT attention deep learning học sâu mạng nơ-ron bài báo paper pre-training con số 0 nền tảng',
+      course: 'llm-foundations/course.js',
+      art: { kind: 'attention', tokens: ['Con', 'mèo', 'ngồi', 'trên', 'thảm', 'vì', 'nó', 'mệt'], from: 6, weights: [0.06, 0.6, 0.1, 0.03, 0.08, 0.04, 0, 0.12],
+        caption: 'Attention: chữ “nó” chú ý nhiều nhất vào “mèo”.' }
+    },
+    {
       section: 'data-science-path',
       href: 'masters-degree/data-science-roadmap/data-science-roadmap.html',
       key: 'd',
-      icon: 'course',
       kind: 'Course',
       title: 'Data Science Course: Zero to Master\'s',
       short: 'Zero to Master\'s',
@@ -160,7 +153,6 @@ window.HUB = {
       section: 'data-science-path',
       href: 'masters-degree/data-science-roadmap/roadmap.html',
       key: 'q',
-      icon: 'route',
       kind: 'Roadmap',
       title: 'Data Science Quick Roadmap',
       short: 'Quick Roadmap',
@@ -173,7 +165,6 @@ window.HUB = {
       section: 'master-thesis',
       href: 'masters-degree/research-proposal-project/research-proposal-project.html',
       key: 'r',
-      icon: 'compass',
       kind: 'Guide',
       title: 'Research & Thesis Guide',
       short: 'Thesis Guide',
@@ -186,7 +177,6 @@ window.HUB = {
       section: 'master-thesis',
       href: 'masters-degree/thesis-topic-selector/thesis-topic-selector.html',
       key: 't',
-      icon: 'select',
       kind: 'Topic list',
       title: 'Thesis Topic Selector',
       short: 'Topic Selector',
@@ -199,7 +189,6 @@ window.HUB = {
       section: 'tools',
       href: 'step-planner/',
       key: '4',
-      icon: 'plan',
       kind: 'Planner',
       title: 'Data Science Step Planner',
       short: 'Step Planner',
@@ -212,7 +201,6 @@ window.HUB = {
       section: 'tools',
       href: 'md-annotate/',
       key: '3',
-      icon: 'comment',
       kind: 'Annotation',
       title: 'Markdown Annotate',
       hint: 'Ghi nhận xét văn bản',

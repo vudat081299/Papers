@@ -52,7 +52,6 @@ Kit.define('card-grid', function (Kit) {
     H.pages.filter(function (p) { return !want || (p.section || 'main') === want; }).forEach(function (p) {
       var foot = (p.tags || []).map(function (t) { return Kit.h('span', { class: 'k-chip' }, t); });
       var li = card(new URL(p.href, H.root).href, [Kit.h('span', { class: 'k-card__num' }, p.kind || 'Page')], p.title, p.desc, foot, p.ready === false);
-      if (p.feature) li.firstChild.classList.add('k-card--feature');
       ul.appendChild(li);
     });
     box.appendChild(ul);

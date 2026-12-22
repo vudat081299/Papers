@@ -1,9 +1,9 @@
-/* components/hub.js — trang chủ: bảng mở page (mỗi page một ô), tìm kiếm, phím tắt. Dựng hết từ window.HUB (data/collection.js).
-   <div data-k-hub>…</div>                      → đầu trang (con có sẵn, class k-hub__hero) + bảng ô + kết quả tìm + bảng phím tắt.
+/* components/hub.js — trang chủ: danh mục page xếp hàng dọc theo khu và mục, tìm kiếm, phím tắt. Dựng hết từ window.HUB (data/collection.js).
+   <div data-k-hub>…</div>                      → đầu trang (con có sẵn, class k-hub__hero) + mục lục + các khu + kết quả tìm + bảng phím tắt.
    <div data-k-hub-search></div>                → chỗ đặt ô tìm (thanh trên); không có thì ô tìm nằm đầu khối.
    <div data-k-hub data-k-hub-keys="off"></div> → như trên, không bắt phím (bản mẫu ở kit.html).
-   Hai chế độ xem, nhớ ở localStorage['papers-view']: simple (icon + tên ngắn + hint, mô tả hiện khi rê / focus) và detailed (mô tả nằm trong ô).
-   Mục có `subject` thành tấm lớn; mục có page `feature` thành ô tối cạnh nó; các mục còn lại xếp chung một dải, rộng theo số page.
+   Hai chế độ xem, nhớ ở localStorage['papers-view']: simple (phím + tên + hint một dòng, mô tả hiện khi rê / focus) và detailed (mô tả nằm dưới tên).
+   Mục có `subject`: hai cột, chia theo môn. Page có `art`: hình nằm dưới hàng của nó.
    Page có `course`: nạp file course.js đó; chương chỉ hiện trong kết quả tìm.
    Section lạ hoặc thiếu: page vào mục "Other" ở cuối và báo ở console. Phím trùng / sai: bỏ phím, báo ở console.
    Khuôn dữ liệu: common/ui/README.md, mục Hub data. */
@@ -35,6 +35,7 @@ Kit.define('hub', function (Kit) {
     }, e.top.indexOf(phrase) >= 0 ? 4 : e.hay.indexOf(phrase) >= 0 ? 1 : 0);
   }
   function plural(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
 
   /* ---------- dữ liệu ---------- */
   /** Page theo mục, đúng thứ tự trong data; phím đã kiểm. */
@@ -55,8 +56,16 @@ Kit.define('hub', function (Kit) {
     });
     return secs.concat(other).filter(function (s) { return s.pages.length; });
   }
+  /** Mục theo khu, đúng thứ tự trong data; mục không khai zone (hoặc zone lạ) theo khu cuối. Số thứ tự mục chạy theo thứ tự đọc. */
+  function group(H, secs) {
+    var zones = (H.zones && H.zones.length ? H.zones : [{}]).map(function (z) { return { meta: z, secs: [] }; }), n = 0;
+    secs.forEach(function (s) { (zones.filter(function (z) { return z.meta.id === s.meta.zone; })[0] || zones[zones.length - 1]).secs.push(s); });
+    zones = zones.filter(function (z) { return z.secs.length; });
+    zones.forEach(function (z) { z.secs.forEach(function (s) { s.num = two(++n); }); });
+    return zones;
+  }
 
-  /* ---------- hình của ô dẫn đầu (page.art) ---------- */
+  /* ---------- hình dưới hàng của một page (page.art) ---------- */
   var ART = {
     /* Self-attention: một token nhìn vào các token khác; cung càng dày là chú ý càng nhiều. art: { kind: 'attention', tokens, from, weights } */
     attention: function (a) {
@@ -86,53 +95,63 @@ Kit.define('hub', function (Kit) {
   };
 
   /* ---------- dựng ---------- */
-  function cap(key, cls) { return key ? Kit.h('kbd', { class: cls, 'aria-hidden': 'true' }, key.toUpperCase()) : null; }
-  function icon(name, cls) { return Kit.h('span', { class: cls, 'aria-hidden': 'true', html: Kit.icon(name || 'page') }); }
+  /** Chip bên trái hàng: phím, hoặc số chương; không có thì chừa chỗ để chữ mọi hàng thẳng cột. */
+  function chip(tag, s) { return Kit.h(tag, { class: 'k-hub__key' + (s ? '' : ' is-none'), 'aria-hidden': 'true' }, s ? String(s).toUpperCase() : ''); }
+  function count(n) { return Kit.h('span', { class: 'k-hub__count', lang: 'en' }, [String(n), Kit.h('span', { class: 'k-sr' }, n === 1 ? ' page' : ' pages')]); }
 
-  /** Một ô. Tên đọc được là title đầy đủ; mô tả luôn nối bằng aria-describedby, kể cả khi đang ẩn. */
-  function tile(e, sec) {
-    var p = e.page, lead = !!p.feature, art = lead && p.art && ART[p.art.kind], descId = Kit.uid('k-hub-desc');
+  /** Một hàng. Tên đọc được là title đầy đủ; mô tả luôn nối bằng aria-describedby, kể cả khi đang ẩn. */
+  function row(e) {
+    var p = e.page, descId = p.desc ? Kit.uid('k-hub-desc') : null;
     var kids = [
-      lead ? Kit.h('h2', { class: 'k-hub__over', id: sec.titleId, lang: 'en' }, sec.meta.title) : icon(p.icon, 'k-hub__icon'),
-      Kit.h('b', { class: 'k-hub__title', lang: 'en' }, p.short || p.title),
-      p.hint ? Kit.h('span', { class: 'k-hub__hint' }, p.hint) : null,
-      p.desc ? Kit.h('span', { class: 'k-hub__desc', id: descId }, p.desc) : null,
-      lead && p.tags ? Kit.h('span', { class: 'k-hub__tags', lang: 'en' }, p.tags.map(function (t) { return Kit.h('span', null, t); })) : null,
-      art ? Kit.h('span', { class: 'k-hub__art' }, art(p.art)) : null,
-      cap(e.key, 'k-hub__key')
+      chip('kbd', e.key),
+      Kit.h('span', { class: 'k-hub__name' }, [Kit.h('b', { class: 'k-hub__title', lang: 'en' }, p.short || p.title), p.hint ? Kit.h('span', { class: 'k-hub__hint' }, p.hint) : null]),
+      p.desc ? Kit.h('span', { class: 'k-hub__desc', id: descId }, p.desc) : null
     ];
-    var at = { class: 'k-hub__tile' + (lead ? ' k-hub__tile--lead' : '') + (e.href ? '' : ' is-soon'), 'aria-describedby': p.desc ? descId : null };
+    var at = { class: 'k-hub__row' + (e.href ? '' : ' is-soon'), 'aria-describedby': descId };
     if (e.href) { at.href = e.href; at['aria-label'] = p.title; at['aria-keyshortcuts'] = e.key || null; } else at['aria-disabled'] = 'true';
     e.el = Kit.h(e.href ? 'a' : 'div', at, kids);
-    e.descId = p.desc ? descId : null;
+    e.descId = descId;
     return e.el;
   }
-  /** Danh sách ô của một nhóm; --n: số ô, để bề rộng nhóm tỉ lệ với số page. */
-  function tiles(list, sec) {
-    return Kit.h('ul', { class: 'k-hub__tiles', style: '--n:' + list.length }, list.map(function (e) { return Kit.h('li', null, tile(e, sec)); }));
+  function rows(list) { return Kit.h('ul', { class: 'k-hub__list' }, list.map(function (e) { return Kit.h('li', null, row(e)); })); }
+  /** Hình của một page: bấm cũng mở page ấy. Bàn phím và trình đọc màn hình chỉ gặp hàng, không gặp link lặp. */
+  function figure(e) {
+    var a = e.page.art, svg = ART[a.kind](a);
+    return Kit.h('figure', { class: 'k-hub__art' }, [
+      e.href ? Kit.h('a', { href: e.href, tabindex: '-1', 'aria-hidden': 'true' }, svg) : svg,
+      a.caption ? Kit.h('figcaption', { class: 'k-hub__cap' }, a.caption) : null]);
   }
-  function section(s) {
-    var m = s.meta, lead = s.pages.filter(function (e) { return e.page.feature; })[0], rest = s.pages.filter(function (e) { return e !== lead; });
-    var groups = [];
-    rest.forEach(function (e) {
+  function section(s, level) {
+    var m = s.meta, groups = [], arts = s.pages.filter(function (e) { return e.page.art && ART[e.page.art.kind]; });
+    s.pages.forEach(function (e) {
       var g = groups.filter(function (o) { return o.name === (e.page.subject || ''); })[0];
       if (!g) groups.push(g = { name: e.page.subject || '', list: [] });
       g.list.push(e);
     });
-    s.titleId = m.id + '-title';
-    s.type = lead ? 'lead' : groups.some(function (g) { return g.name; }) ? 'panel' : 'plain';
-    var kids = lead ? [tile(lead, s)] : [Kit.h('div', { class: 'k-hub__head' }, [
-      Kit.h('h2', { class: 'k-hub__h', id: s.titleId, lang: 'en' }, m.title), m.desc ? Kit.h('p', { class: 'k-hub__lead' }, m.desc) : null])];
-    if (s.type === 'panel') {
-      kids.push(Kit.h('div', { class: 'k-hub__groups' }, groups.map(function (g) {
-        var short = (m.subjects || {})[g.name];
-        return Kit.h('div', { class: 'k-hub__group', style: '--n:' + Math.min(g.list.length, 4) }, [
-          g.name ? Kit.h('h3', { class: 'k-hub__subject', lang: 'en', 'aria-label': g.name }, short
-            ? [Kit.h('span', { class: 'k-hub__short' }, short), Kit.h('span', { class: 'k-hub__full' }, g.name)] : g.name) : null,
-          tiles(g.list, s)]);
+    s.panel = groups.some(function (g) { return g.name; });
+    var titleId = m.id + '-title';
+    return s.el = Kit.h('section', { class: 'k-hub__sec' + (s.panel ? ' k-hub__sec--panel' : '') + (arts.length ? ' k-hub__sec--art' : ''), id: m.id, 'aria-labelledby': titleId }, [
+      Kit.h('div', { class: 'k-hub__head' }, [Kit.h('span', { class: 'k-hub__num', 'aria-hidden': 'true' }, s.num), Kit.h('h' + level, { class: 'k-hub__h', id: titleId, lang: 'en' }, m.title), count(s.pages.length)]),
+      m.desc ? Kit.h('p', { class: 'k-hub__lead' }, m.desc) : null,
+      s.panel ? Kit.h('div', { class: 'k-hub__groups' }, groups.map(function (g) {
+        return Kit.h('div', { class: 'k-hub__group' }, [g.name ? Kit.h('h' + (level + 1), { class: 'k-hub__subject', lang: 'en' }, g.name) : null, rows(g.list)]);
+      })) : rows(s.pages)
+    ].concat(arts.map(figure)));
+  }
+  function zone(z) {
+    var m = z.meta, secs = z.secs.map(function (s) { return section(s, m.title ? 3 : 2); });
+    var cols = z.secs.reduce(function (n, s) { return n + (s.panel ? 2 : 1); }, 0);
+    return Kit.h('div', { class: 'k-hub__zone' + (z.secs.some(function (s) { return s.panel; }) ? ' k-hub__zone--panel' : ''), style: '--cols:' + Math.min(cols, 3) }, [
+      m.title ? Kit.h('div', { class: 'k-hub__zhead' }, [Kit.h('h2', { class: 'k-hub__ztitle', lang: 'en' }, m.title), m.desc ? Kit.h('p', { class: 'k-hub__zdesc' }, m.desc) : null]) : null,
+      Kit.h('div', { class: 'k-hub__secs' }, secs)]);
+  }
+  /** Mục lục: cột theo khu ở màn rộng, thanh viên dính dưới thanh trên ở màn hẹp. */
+  function contents(zones) {
+    return Kit.h('nav', { class: 'k-hub__toc', 'aria-label': 'Sections', lang: 'en' }, zones.map(function (z) {
+      return Kit.h('div', { class: 'k-hub__tz' }, [z.meta.title ? Kit.h('p', { class: 'k-hub__tl' }, z.meta.title) : null].concat(z.secs.map(function (s) {
+        return s.link = Kit.h('a', { href: '#' + s.meta.id }, [Kit.h('span', { class: 'k-hub__num', 'aria-hidden': 'true' }, s.num), Kit.h('span', { class: 'k-hub__tn' }, s.meta.title), count(s.pages.length)]);
       })));
-    } else if (rest.length) kids.push(tiles(rest, s));
-    return Kit.h('section', { class: 'k-hub__sec k-hub__sec--' + s.type, id: m.id, 'aria-labelledby': s.titleId, style: '--n:' + rest.length }, kids);
+    }));
   }
 
   function build(root) {
@@ -149,42 +168,43 @@ Kit.define('hub', function (Kit) {
       'aria-controls': listId, 'aria-expanded': 'false', 'aria-keyshortcuts': keysOn ? '/ Control+K Meta+K' : null, autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'go' });
     var clearBtn = Kit.h('button', { class: 'k-icbtn k-icbtn--ghost k-hub__clear', type: 'button', 'aria-label': 'Clear search', hidden: true, html: Kit.icon('close') });
     slot.setAttribute('role', 'search'); slot.setAttribute('lang', 'en');
-    slot.append(icon('search', 'k-hub__glass'), input, clearBtn);
-    if (keysOn) slot.appendChild(cap('/', 'k-hub__slash'));
+    slot.append(Kit.h('span', { class: 'k-hub__glass', 'aria-hidden': 'true', html: Kit.icon('search') }), input, clearBtn);
+    if (keysOn) slot.appendChild(Kit.h('kbd', { class: 'k-hub__slash', 'aria-hidden': 'true' }, '/'));
 
     /* công tắc Simple | Detailed, nút bảng phím */
     var views = ['simple', 'detailed'].map(function (v) {
       return Kit.h('button', { class: 'k-hub__view', type: 'button', 'data-view': v, title: keysOn ? 'Switch view (V)' : null, onclick: function () { setView(v, true); } }, v[0].toUpperCase() + v.slice(1));
     });
     var helpBtn = Kit.h('button', { class: 'k-icbtn k-icbtn--ghost k-hub__help', type: 'button', 'aria-label': 'Keyboard shortcuts', title: 'Keyboard shortcuts (?)', 'aria-haspopup': 'dialog', html: Kit.icon('keyboard'), onclick: openHelp });
-    hero.appendChild(Kit.h('div', { class: 'k-hub__tools', lang: 'en' }, [helpBtn, Kit.h('div', { class: 'k-hub__views', role: 'group', 'aria-label': 'View' }, views)]));
+    hero.appendChild(Kit.h('div', { class: 'k-hub__tools', lang: 'en' }, [Kit.h('div', { class: 'k-hub__views', role: 'group', 'aria-label': 'View' }, views), helpBtn]));
     function setView(v, save) {
       v = v === 'detailed' ? v : 'simple';
       hideTip(true);
+      /* đang đọc giữa trang: giữ nguyên chỗ mục đang xem, dù các hàng phía trên đổi chiều cao */
+      var keep = save && scrollY > 0 && secs.filter(function (s) { return s.el.getBoundingClientRect().bottom > innerHeight * .25; })[0], y = keep && keep.el.getBoundingClientRect().top;
       root.setAttribute('data-view', v);
+      if (keep) window.scrollBy({ top: keep.el.getBoundingClientRect().top - y, behavior: 'instant' });
       views.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v)); });
       if (save) Kit.store.set(VIEW, v);
     }
 
-    /* bảng ô: mục dẫn đầu + tấm lớn chung một hàng; các mục thường liền nhau chung một dải */
-    var board = Kit.h('div', { class: 'k-hub__board' }), band = null;
+    /* đầu trang + mục lục + các khu */
     secs.forEach(function (s) {
       s.pages = s.pages.map(function (x) {
-        var p = x.page, e = { page: p, sec: s, title: p.title, kind: p.kind || 'Page', where: p.subject || s.meta.title, desc: p.desc, icon: p.icon, key: x.key, href: x.href,
+        var p = x.page, e = { page: p, sec: s, title: p.title, kind: p.kind || 'Page', where: p.subject || s.meta.title, desc: p.desc, key: x.key, href: x.href,
           top: hay([p.title]), mid: hay([p.tags, p.kind, p.subject, s.meta.title]), low: hay([p.desc, p.hint]), hay: hay([p.title, p.desc, p.hint, p.tags, p.kind, p.keywords, s.meta.title, s.meta.keywords, p.subject]) };
         entries.push(e);
         if (x.key) keys[x.key] = e;
         return e;
       });
-      var el = section(s), type = s.type === 'plain' ? 'strip' : 'stage';
-      if (!band || band.type !== type) board.appendChild((band = { type: type, el: Kit.h('div', { class: 'k-hub__' + type }) }).el);
-      band.el.appendChild(el);
     });
+    var zones = group(H, secs), toc = contents(zones), board = Kit.h('div', { class: 'k-hub__board' }, zones.map(zone));
+    var page = Kit.h('div', { class: 'k-hub__page' }, [hero, toc, board]);
     var status = Kit.h('p', { class: 'k-hub__status', role: 'status', 'aria-live': 'polite', lang: 'en' });
     var results = Kit.h('div', { class: 'k-hub__results', id: listId, role: 'listbox', 'aria-label': 'Results' });
     var empty = Kit.h('button', { class: 'k-btn', type: 'button', hidden: true, onclick: clear }, 'Clear search');
     var found = Kit.h('div', { class: 'k-hub__found' }, [status, results, empty]);
-    root.append(board, found);
+    root.append(page, found);
     root.classList.add('k-hub');
     setView(Kit.store.get(VIEW));
     entries.forEach(function (e) { if (e.page.course) loadCourse(new URL(e.page.course, H.root).href, e); });
@@ -197,7 +217,7 @@ Kit.define('hub', function (Kit) {
         C.chapters.forEach(function (c) {
           if (c.ready === false) return;
           var part = (C.parts || []).filter(function (p) { return p.id === c.part; })[0];
-          chapters.push({ title: c.title, kind: 'Chapter ' + c.num, where: parent.title, desc: c.blurb || c.vi, icon: 'page', key: '', href: new URL(c.href, C.root).href, num: parseInt(c.num, 10),
+          chapters.push({ title: c.title, kind: 'Chapter ' + c.num, where: parent.title, desc: c.blurb || c.vi, key: '', href: new URL(c.href, C.root).href, num: parseInt(c.num, 10),
             top: hay([c.title]), mid: hay([c.vi, c.tags, part && part.title]), low: hay([c.blurb]), hay: hay([c.title, c.vi, c.blurb, c.slug, c.tags, c.keywords, part && part.title, 'chapter chương', c.num]) });
         });
         if (input.value.trim()) filter();
@@ -218,8 +238,8 @@ Kit.define('hub', function (Kit) {
     }
     function hit(e, i) {
       var at = { class: 'k-hub__hit' + (e.href ? '' : ' is-soon'), role: 'option', id: listId + '-' + i, 'aria-selected': 'false', tabindex: e.href ? '-1' : null, href: e.href, 'aria-disabled': e.href ? null : 'true' };
-      return Kit.h(e.href ? 'a' : 'div', at, [icon(e.icon, 'k-hub__icon'), Kit.h('b', { class: 'k-hub__title', lang: 'en' }, e.title),
-        Kit.h('span', { class: 'k-hub__meta', lang: 'en' }, e.kind + ' · ' + e.where), e.desc ? Kit.h('span', { class: 'k-hub__desc' }, e.desc) : null, cap(e.key, 'k-hub__key')]);
+      return Kit.h(e.href ? 'a' : 'div', at, [e.num ? chip('span', two(e.num)) : chip('kbd', e.key), Kit.h('b', { class: 'k-hub__title', lang: 'en' }, e.title),
+        Kit.h('span', { class: 'k-hub__meta', lang: 'en' }, e.kind + ' · ' + e.where), e.desc ? Kit.h('span', { class: 'k-hub__desc' }, e.desc) : null]);
     }
     function pick(i, scroll) {
       sel = i;
@@ -265,8 +285,8 @@ Kit.define('hub', function (Kit) {
       else if (e.key === 'Enter' && !e.repeat && hits[sel]) { e.preventDefault(); location.assign(hits[sel].href); }
     });
 
-    /* ---------- mô tả khi rê / focus (chế độ Simple). Rê lần đầu chờ một nhịp, sang ô bên cạnh thì hiện ngay; rê được vào khung; Esc tắt. ---------- */
-    var tip = null, cur = null, showT = 0, hideT = 0, warm = 0;
+    /* ---------- mô tả khi rê / focus (chế độ Simple). Rê lần đầu chờ một nhịp, sang hàng bên cạnh thì hiện ngay; rê được vào khung; Esc tắt. ---------- */
+    var tip = null, cur = null, want = null, showT = 0, hideT = 0, warm = 0;
     var hover = matchMedia('(hover: hover) and (pointer: fine)');
     function showTip(e) {
       clearTimeout(showT); clearTimeout(hideT);
@@ -279,7 +299,7 @@ Kit.define('hub', function (Kit) {
       if (cur) link(cur, false);
       cur = e;
       tip.textContent = '';
-      tip.append(Kit.h('div', { class: 'k-tip__head', lang: 'en' }, [Kit.h('span', { class: 'k-tip__en' }, e.title), cap(e.key, 'k-kbd')]),
+      tip.append(Kit.h('div', { class: 'k-tip__head', lang: 'en' }, [Kit.h('span', { class: 'k-tip__en' }, e.title), e.key ? Kit.h('kbd', { class: 'k-kbd', 'aria-hidden': 'true' }, e.key.toUpperCase()) : null]),
         Kit.h('p', { class: 'k-tip__body' }, e.desc), Kit.h('p', { class: 'k-hub__meta', lang: 'en' }, e.kind));
       tip.hidden = false;
       place();
@@ -287,18 +307,21 @@ Kit.define('hub', function (Kit) {
       link(e, true);
     }
     function link(e, on) { e.el.setAttribute('aria-describedby', on ? tip.id : e.descId); }
+    /* Chỗ che ít nhất trong bốn phía còn đủ chỗ. Ưu tiên bên cạnh hàng (phạt trên / dưới 2 điểm): đặt trên, dưới thì chặn đường rê sang hàng kế. */
     function place() {
-      var r = cur.el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 10, m = 12;
-      var x = Math.round(Kit.clamp(r.left + r.width / 2 - w / 2, m, document.documentElement.clientWidth - w - m));
-      var above = r.top - gap - h, below = r.bottom + gap;
-      /* phía nào còn chỗ; còn cả hai thì phía che ít ô hơn */
-      var up = above > m && (below + h > innerHeight - m || hides(x, above, w, h) < hides(x, below, w, h));
-      tip.style.left = x + 'px';
-      tip.style.top = Math.round(up ? above : below) + 'px';
-      tip.classList.toggle('is-up', up);
+      var r = cur.el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 14, m = 12, W = document.documentElement.clientWidth;
+      var x = Kit.clamp(r.left, m, W - w - m), y = Kit.clamp(r.top - 8, m, innerHeight - h - m);
+      var spots = [[r.right + gap, y, 0], [r.left - gap - w, y, 0], [x, r.bottom + gap, 2], [x, r.top - gap - h, 2]].filter(function (p) {
+        return p[0] >= m && p[0] + w <= W - m && p[1] >= m && p[1] + h <= innerHeight - m;
+      }).map(function (p) { return { x: p[0], y: p[1], cost: p[2] + hides(p[0], p[1], w, h) }; }).sort(function (a, b) { return a.cost - b.cost; });
+      var best = spots[0] || { x: x, y: r.bottom + gap };
+      tip.style.left = Math.round(best.x) + 'px';
+      tip.style.top = Math.round(best.y) + 'px';
     }
+    /** Số hàng bị che; một hình tính bằng năm hàng, để rê vào hàng vẫn thấy cung vẽ lại. */
     function hides(x, y, w, h) {
-      return entries.filter(function (e) { var r = e.el.getBoundingClientRect(); return e !== cur && r.left < x + w && r.right > x && r.top < y + h && r.bottom > y; }).length;
+      function hit(el) { var r = el.getBoundingClientRect(); return el !== cur.el && r.left < x + w && r.right > x && r.top < y + h && r.bottom > y; }
+      return entries.filter(function (e) { return hit(e.el); }).length + 5 * Kit.$$('.k-hub__art', board).filter(hit).length;
     }
     function hideTip(now) {
       clearTimeout(showT);
@@ -315,14 +338,41 @@ Kit.define('hub', function (Kit) {
       e.el.addEventListener('pointerenter', function (ev) {
         if (ev.pointerType === 'touch' || !hover.matches) return;
         clearTimeout(showT); clearTimeout(hideT);
-        if (cur || performance.now() - warm < 300) showTip(e); else showT = setTimeout(function () { showTip(e); }, 350);
+        want = e;
+        if (cur || performance.now() - warm < 300) showTip(e); else arm();
       });
-      e.el.addEventListener('pointerleave', function () { clearTimeout(showT); if (cur) hideTip(); });
-      e.el.addEventListener('focus', function () { if (hover.matches && e.el.matches(':focus-visible')) showTip(e); });
-      e.el.addEventListener('blur', function () { hideTip(); });
+      e.el.addEventListener('pointerleave', function () { want = null; clearTimeout(showT); if (cur) hideTip(); });
+      e.el.addEventListener('focus', function () { if (hover.matches && e.el.matches(':focus-visible')) { want = e; showTip(e); } });
+      e.el.addEventListener('blur', function () { want = null; hideTip(); });
     });
-    addEventListener('scroll', function () { hideTip(true); }, { passive: true });
+    function arm() { showT = setTimeout(function () { if (want && want.el.offsetParent) showTip(want); }, 350); }
+    /* Đang cuộn thì ẩn; cuộn xong mà chuột (hoặc focus) còn ở trên một hàng thì hiện lại. */
+    addEventListener('scroll', function () { hideTip(true); if (want) arm(); }, { passive: true });
     addEventListener('resize', function () { hideTip(true); });
+
+    /* ---------- mục đang xem: tô viên trong thanh dính (màn hẹp) và kéo nó vào tầm mắt ---------- */
+    var active = null, pinned = null, raf = 0;
+    function spy() {
+      raf = 0;
+      var top = toc.getBoundingClientRect().bottom + 24, max = document.documentElement.scrollHeight - innerHeight, span = Math.min(innerHeight, max);
+      /* Vạch đo nằm ngay dưới thanh dính; càng gần cuối trang càng hạ xuống, để mục ngắn ở cuối cũng tới lượt. */
+      var line = span > 0 ? top + Math.max(0, 1 - (max - scrollY) / span) * (innerHeight - top) : top, now = secs[0];
+      secs.forEach(function (s) { if (s.el.getBoundingClientRect().top <= line) now = s; });
+      mark(pinned || now);
+    }
+    function mark(s) {
+      if (s === active) return;
+      if (active) active.link.removeAttribute('aria-current');
+      active = s;
+      s.link.setAttribute('aria-current', 'location');
+      if (toc.scrollWidth > toc.clientWidth) toc.scrollLeft = s.link.offsetLeft - (toc.clientWidth - s.link.offsetWidth) / 2;
+    }
+    function later() { if (!raf) raf = requestAnimationFrame(spy); }
+    secs.forEach(function (s) { s.link.addEventListener('click', function () { pinned = s; mark(s); }); });
+    ['wheel', 'pointerdown', 'keydown'].forEach(function (t) { addEventListener(t, function () { pinned = null; }, { passive: true }); });
+    addEventListener('scroll', later, { passive: true });
+    addEventListener('resize', later);
+    later();
 
     /* ---------- bảng phím tắt: sinh từ chính data ---------- */
     function openHelp() {
@@ -351,7 +401,7 @@ Kit.define('hub', function (Kit) {
     function typing(t) {
       return !!(t && t.closest && (t.isContentEditable || t.closest('input, textarea, select, [role=combobox], [role=listbox], [role=menu], [role=textbox]')));
     }
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideTip(true); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { want = null; hideTip(true); } });
     if (keysOn) document.addEventListener('keydown', function (e) {
       if (e.defaultPrevented || e.repeat || e.isComposing || e.keyCode === 229 || Kit.$('dialog[open]')) return;
       var k = e.key.toLowerCase();
@@ -365,7 +415,7 @@ Kit.define('hub', function (Kit) {
     });
 
     if (input.value) filter();
-    /* Bảng ô dựng sau khi trình duyệt đã thử cuộn tới #neo: cuộn lại. Tải lại trang mà vị trí cũ đã khôi phục thì thôi. */
+    /* Các mục dựng sau khi trình duyệt đã thử cuộn tới #neo: cuộn lại. Tải lại trang mà vị trí cũ đã khôi phục thì thôi. */
     if (location.hash && scrollY < 2 && Kit.anchor) Kit.anchor.start(4000);
   }
   return { init: function () { Kit.$$('[data-k-hub]').forEach(build); } };

@@ -406,14 +406,18 @@ Trả lời xong các lựa chọn bị khoá, focus sang dòng kết quả `.k-
 ### Trang chủ — `hub.css`, `hub.js`
 
 ```html
-<div data-k-hub><header class="k-hub__hero"><h1>…<em>…</em></h1></header></div>   <!-- cả bảng, từ window.HUB; đầu trang tuỳ chọn -->
+<div data-k-hub><header class="k-hub__hero"><h1>…<em>…</em></h1></header></div>   <!-- cả danh mục, từ window.HUB; đầu trang tuỳ chọn -->
 <div class="k-hub__search" data-k-hub-search></div>   <!-- chỗ đặt ô tìm trong .k-nav__in; thiếu thì ô tìm nằm đầu khối -->
 <div data-k-hub data-k-hub-keys="off"></div>          <!-- không bắt phím của trang -->
 ```
-- Mỗi mục là một `section` có đúng `id` của mục. Mục có page `feature`: ô tối dẫn đầu. Mục có `subject`: tấm lớn pha xanh, nhóm môn rộng theo số page,
-  bốn ô một hàng. Mục còn lại: chung một dải, rộng theo số page. Bố cục theo bề rộng của chính khối (640, 900px).
-- Chế độ xem: Simple (mặc định) chỉ có icon và tên ngắn, mô tả hiện khi rê chuột hoặc focus bàn phím; Detailed ghi mô tả trong ô.
-  Lưu ở `localStorage['papers-view']`. Màn cảm ứng không có khung mô tả, đọc mô tả bằng Detailed.
+- Bố cục: khu (`zones`) → mục (`sections`) → môn (`subject`) → mỗi page một hàng (phím trái, tên và chữ phải). Khu đầu nằm trong khung xanh.
+  Mỗi mục là một `section` có đúng `id` của mục, có số thứ tự và số page (tự tính). Mục có `subject` rộng hai cột, một môn không bị cắt đôi.
+- Theo bề rộng của chính khối: < 640px một cột; từ 640px hàng xếp hai cột trong mỗi mục; từ 900px các mục đứng cạnh nhau (tối đa ba cột);
+  từ 1040px khu có môn học cũng vậy. Mục lục: < 900px là thanh viên dính dưới thanh trên, tô mục đang xem; từ 900px chia cột theo khu ở đầu trang.
+- Chế độ xem: Simple (mặc định) là một dòng tên + `hint`, ẩn mô tả khu và mục; mô tả page hiện bên cạnh hàng khi rê chuột hoặc focus bàn phím.
+  Detailed ghi mô tả dưới tên. Lưu ở `localStorage['papers-view']`. Màn cảm ứng không có khung mô tả, đọc mô tả bằng Detailed.
+- Hình của page (`art`) nằm dưới hàng, bấm cũng mở page; rê vào hàng hoặc hình thì cung vẽ lại từ token đang hỏi. Cung hiện dần qua mask (`.k-hub__pen`):
+  đừng đặt dash thẳng lên `.k-hub__arc`, vì `non-scaling-stroke` làm dash lặp lại khi svg phóng to.
 - Tìm: không phân biệt hoa thường và dấu (đ = d), mọi từ phải khớp, trên title, desc, tags, kind, section, subject, `keywords`.
   Từ dưới 3 chữ cái phải khớp nguyên một từ; không có kết quả thì nới thành đầu từ. Xếp hạng: title, rồi tags / kind / môn / mục, rồi desc, rồi `keywords`.
   Chương của khoá (`course`) chỉ có trong kết quả tìm.
@@ -462,17 +466,18 @@ window.COURSE = {
 ```js
 window.HUB = {
   root: new URL('../', document.currentScript.src).href,     // gốc repo; mọi href tính từ đây
-  sections: [{ id: 'master-thesis', title: 'Master\'s Thesis', desc: '…', keywords: '…', subjects: { 'Tên môn': 'Ngắn' } }],   // thứ tự = thứ tự trên trang
+  zones: [{ id: 'beyond-class', title: 'Beyond class', desc: '…' }],                         // khu; bỏ trống thì mọi mục chung một khu không nhãn
+  sections: [{ id: 'master-thesis', zone: 'beyond-class', title: 'Master\'s Thesis', desc: '…', keywords: '…' }],   // thứ tự = thứ tự trên trang
   pages: [{ section: 'master-thesis', href: 'pages/x.html', kind: 'Guide', title: 'X', desc: '…',            // bắt buộc
-            key: 'x', short: '…', hint: '…', subject: '…', icon: 'compass', tags: [], keywords: '…', course: 'x/course.js', feature: false, ready: true }]
+            key: 'x', short: '…', hint: '…', subject: '…', tags: [], keywords: '…', course: 'x/course.js', art: {…}, ready: true }]
 };
 ```
-- `section` bỏ trống = `main` (chưa khai mục `main` thì page vào "Other"). `subject`: gom page cùng môn; `subjects` của mục: tên ngắn của môn ở chế độ Simple.
-- `hint`: vài chữ dưới tên ở chế độ Simple, tối đa 22 ký tự, nói bên trong có gì. `short`: tên trên ô, nên là một phần của `title`. `key`: một chữ / số, không trùng, trừ `v`.
-- `keywords` (page, section): từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương.
-- `icon`: tên ở `Kit.icon` (`js/core/dom.js`): course, calendar, notes, exam, project, route, compass, select, plan, comment, page.
-- `feature`: ô tối dẫn đầu mục (mỗi mục một page), hiện `tags` ở chế độ Detailed. `art`: hình trong ô ấy,
-  `{ kind: 'attention', tokens: […], from: <chỉ số token đang hỏi>, weights: […] }`; loại khác thì thêm hàm vào `ART` của `hub.js`. `ready: false`: không bấm được, không có phím.
+- `section` bỏ trống = `main` (chưa khai mục `main` thì page vào "Other"). `zone` bỏ trống hoặc lạ: mục vào khu cuối. `subject`: gom page cùng môn.
+- `hint`: vài chữ cùng dòng với tên ở chế độ Simple, tối đa 22 ký tự, nói bên trong có gì. `key`: một chữ / số, không trùng, trừ `v`.
+- `short`: tên trên hàng, là một phần của `title`; đứng dưới tên mục, tên môn nên không cần lặp lại chúng. Tìm kiếm và khung mô tả dùng `title`.
+- `keywords` (page, section), `tags`: từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương. `ready: false`: không bấm được, không có phím.
+- `art`: hình dưới hàng, mỗi mục nhiều nhất một page có. `{ kind: 'attention', tokens: […], from: <chỉ số token đang hỏi>, weights: […], caption: '…' }`
+  (`caption` hiện ở chế độ Detailed); loại khác thì thêm hàm vào `ART` của `hub.js`.
 
 ## Kit.viz
 

@@ -18,16 +18,20 @@
     /* Dữ liệu mẫu cho mục Hub index; bản thật: data/collection.js */
     window.HUB = {
       root: new URL('.', location.href).href,
+      zones: [
+        { id: 'hub-study', title: 'Study', desc: 'Khu đầu: khung xanh' },
+        { id: 'hub-more', title: 'More', desc: 'Các khu sau: không khung' }
+      ],
       sections: [
-        { id: 'hub-courses', title: 'Courses', desc: 'Page có subject: đứng chung nhóm theo môn.' },
-        { id: 'hub-tools', title: 'Tools', desc: 'Page không có subject.' }
+        { id: 'hub-courses', zone: 'hub-study', title: 'Courses', desc: 'Page có subject: đứng chung nhóm theo môn, hai cột.' },
+        { id: 'hub-tools', zone: 'hub-more', title: 'Tools', desc: 'Page không có subject.' }
       ],
       pages: [
-        { section: 'hub-courses', subject: 'Big Data', href: 'kit.html#sheet', key: 'n', icon: 'notes', kind: 'Course notes', title: 'Lecture Notes', short: 'Notes', desc: 'Ghi chép từng buổi học.' },
-        { section: 'hub-courses', subject: 'Big Data', href: 'kit.html#quiz', key: 'e', icon: 'exam', kind: 'Mock exam', title: 'Mock Exam', desc: 'Câu hỏi trắc nghiệm để tự kiểm.' },
-        { section: 'hub-courses', subject: 'Statistics', href: 'kit.html#viz', key: 'p', icon: 'project', kind: 'Project', title: 'Course Project', desc: 'Đồ án cuối môn.', keywords: 'do an thống kê' },
-        { section: 'hub-tools', href: 'kit.html#stepper', key: 's', icon: 'plan', kind: 'Planner', title: 'Step Planner', desc: 'Chia dự án thành từng bước.' },
-        { section: 'hub-tools', title: 'Draft Page', icon: 'page', kind: 'Draft', desc: 'Page chưa mở được: ready: false.', ready: false }
+        { section: 'hub-courses', subject: 'Big Data', href: 'kit.html#sheet', key: 'n', kind: 'Course notes', title: 'Lecture Notes', short: 'Notes', hint: 'Từng buổi học', desc: 'Ghi chép từng buổi học.' },
+        { section: 'hub-courses', subject: 'Big Data', href: 'kit.html#quiz', key: 'e', kind: 'Mock exam', title: 'Mock Exam', hint: 'Trắc nghiệm', desc: 'Câu hỏi trắc nghiệm để tự kiểm.' },
+        { section: 'hub-courses', subject: 'Statistics', href: 'kit.html#viz', key: 'p', kind: 'Project', title: 'Course Project', hint: 'Đồ án cuối môn', desc: 'Đồ án cuối môn.', keywords: 'do an thống kê' },
+        { section: 'hub-tools', href: 'kit.html#stepper', key: 's', kind: 'Planner', title: 'Step Planner', hint: 'Chia bước dự án', desc: 'Chia dự án thành từng bước.' },
+        { section: 'hub-tools', title: 'Draft Page', hint: 'Chưa mở được', kind: 'Draft', desc: 'Page chưa mở được: ready: false.', ready: false }
       ]
     };
   </script>
@@ -462,13 +466,13 @@
 
         <section class="k-section g-demo" id="cards" data-files="css/components/card-grid.css · card-grid.js · llm-foundations/course.js">
           <div class="k-section__head"><h3>Roadmap cards</h3></div>
-          <p><code>data-k-roadmap</code> dựng từ <code>window.COURSE</code>; <code>data-k-collection</code> (trang chủ) dựng từ <code>window.HUB</code>, <code>data-k-collection="master-thesis"</code> chỉ lấy một mục. Chương chưa xong (<code>ready: false</code>) hiện viền đứt, không bấm được.</p>
+          <p><code>data-k-roadmap</code> dựng từ <code>window.COURSE</code>; <code>data-k-collection</code> dựng từ <code>window.HUB</code>, <code>data-k-collection="master-thesis"</code> chỉ lấy một mục. Chương chưa xong (<code>ready: false</code>) hiện viền đứt, không bấm được.</p>
           <div class="g-live"><div data-k-roadmap></div></div>
         </section>
 
         <section class="k-section g-demo" id="hub" data-files="css/components/hub.css · hub.js · data/collection.js">
           <div class="k-section__head"><h3>Hub index</h3></div>
-          <p>Trang chủ: mỗi page một ô, nhóm theo mục và môn; ô tìm bỏ dấu, phím tắt, bảng phím tắt. Simple: tên ngắn, mô tả hiện khi rê chuột hoặc focus. Detailed: mô tả nằm trong ô. Dựng hết từ <code>window.HUB</code> (dữ liệu mẫu ở đầu file này). <code>data-k-hub-keys="off"</code>: không bắt phím.</p>
+          <p>Trang chủ: mỗi page một hàng, xếp theo khu, mục và môn; mục lục, ô tìm bỏ dấu, phím tắt, bảng phím tắt. Simple: tên và vài chữ gợi ý trên một dòng, mô tả hiện khi rê chuột hoặc focus. Detailed: mô tả nằm dưới tên. Dựng hết từ <code>window.HUB</code> (dữ liệu mẫu ở đầu file này). <code>data-k-hub-keys="off"</code>: không bắt phím.</p>
           <div class="g-live"><div data-k-hub data-k-hub-keys="off"></div></div>
         </section>
 

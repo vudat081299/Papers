@@ -86,8 +86,6 @@ html.dark {
   --c-grid: color-mix(in srgb, var(--ink) 10%, transparent);
   --dim: .66;
 }
-/* Bề mặt tối cố định (ô dẫn đầu ở trang chủ): giống nhau ở cả hai theme. */
-:root { --deep: #0d1f15; --deep-2: #14532d; --on-deep: #ffffff; --on-deep-2: #b4c7bb; --deep-accent: #4ade80; }
 /* Màu pha (tính từ màu gốc, nên không cần khai lại ở theme tối) */
 :root {
   --note-soft: color-mix(in srgb, var(--note) 8%, var(--surface));
