@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* tools/smoke.cjs — đo mọi trang HTML trong trình duyệt thật (Playwright, Chromium).
    Kiểm: lỗi console / lỗi JS, request hỏng, request ra host ngoài không khai báo ở common/ui/js/core/libs.js, tràn ngang ở 320 / 390 / 1280,
-   sáng và tối, thuật ngữ .term thiếu trong glossary. App chép nguyên (step-planner/, md-annotate/) giữ CDN riêng: không kiểm host ngoài.
+   sáng và tối, thuật ngữ .term thiếu trong glossary. App chép nguyên (step-planner/, md-annotate/, masters-degree/) giữ CDN riêng: không kiểm host ngoài.
    Chạy:  python3 -m http.server 8000   (ở gốc repo, một terminal khác)
           node tools/smoke.cjs                       # mọi *.html của repo, trừ templates/
           node tools/smoke.cjs llm-foundations/index.html kit.html
@@ -19,10 +19,10 @@ const TIMEOUT = +(ti > 0 ? process.argv.splice(ti, 2)[1] : process.env.TIMEOUT) 
 const BASE = (process.env.BASE || 'http://127.0.0.1:8000/').replace(/\/?$/, '/');
 /* Trang: đường tính từ gốc repo; đường tuyệt đối / tính từ thư mục đang đứng cũng nhận (đổi về đường từ gốc repo). */
 const rel = p => { const abs = path.resolve(p); return fs.existsSync(abs) && abs.startsWith(ROOT + path.sep) ? path.relative(ROOT, abs).split(path.sep).join('/') : p; };
-const SKIP = new Set(['templates', 'node_modules', '.git', 'common']);
+const SKIP = new Set(['templates', 'node_modules', '.git', 'common', 'samples']);
 /* Host ngoài được phép: lấy thẳng từ registry thư viện của kit (một nguồn duy nhất). */
 const ALLOWED = new Set(require(path.join(ROOT, 'common/ui/js/core/libs.js')).hosts);
-const VERBATIM = /^(step-planner|md-annotate)\//;
+const VERBATIM = /^(step-planner|md-annotate|masters-degree)\//;
 
 function walk(dir, out) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true })) {

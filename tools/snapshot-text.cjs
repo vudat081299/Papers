@@ -18,7 +18,7 @@ const ROOT = path.resolve(__dirname, '..');
 const BASE = (process.env.BASE || 'http://127.0.0.1:8000/').replace(/\/?$/, '/');
 /* Trang: đường tính từ gốc repo; đường tuyệt đối / tính từ thư mục đang đứng cũng nhận (đổi về đường từ gốc repo). */
 const rel = p => { const abs = path.resolve(p); return fs.existsSync(abs) && abs.startsWith(ROOT + path.sep) ? path.relative(ROOT, abs).split(path.sep).join('/') : p; };
-const SKIP = new Set(['templates', 'node_modules', '.git', 'common']);
+const SKIP = new Set(['templates', 'node_modules', '.git', 'common', 'samples']);
 
 function walk(dir, out) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
