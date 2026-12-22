@@ -67,7 +67,10 @@ Kit.define('hub', function (Kit) {
         if (i !== a.from) {
           var top = base - Math.min(152, 26 + Math.abs(i - a.from) * step * .56) * 4 / 3;
           var d = 'M' + at + ' ' + base + 'C' + at + ' ' + top.toFixed(1) + ' ' + x(i) + ' ' + top.toFixed(1) + ' ' + x(i) + ' ' + base;
-          arcs += '<path class="k-hub__arc' + main + '" pathLength="1" d="' + d + '" stroke-width="' + (1 + w * 7).toFixed(2) + '"/>';
+          /* Cung hiện dần qua mask: cung giữ non-scaling-stroke nên dash đặt thẳng lên nó tính theo pixel màn hình, lặp lại khi svg phóng to. */
+          var pen = Kit.uid('k-hub-pen');
+          arcs += '<mask id="' + pen + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><path class="k-hub__pen' + main + '" pathLength="1" d="' + d + '"/></mask>'
+            + '<path class="k-hub__arc' + main + '" mask="url(#' + pen + ')" d="' + d + '" stroke-width="' + (1 + w * 7).toFixed(2) + '"/>';
         }
         dots += '<circle class="k-hub__dot' + main + '" cx="' + x(i) + '" cy="' + base + '" r="' + (main ? 5.5 : 3.5) + '"/>';
       });

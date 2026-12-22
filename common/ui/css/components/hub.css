@@ -94,6 +94,8 @@ a.k-hub__tile:active { transform: scale(.985); }
 .k-hub__arcs { transform: scaleY(var(--arc)); transform-origin: 0 172px; }
 .k-hub__arc { fill: none; stroke: var(--deep-accent); stroke-linecap: round; vector-effect: non-scaling-stroke; opacity: .34; }
 .k-hub__arc.is-main { opacity: 1; }
+.k-hub__art mask { mask-type: alpha; }
+.k-hub__pen { fill: none; stroke: var(--deep-accent); stroke-width: 24; }
 .k-hub__dot { fill: var(--on-deep-2); }
 .k-hub__dot.is-main, .k-hub__dot.is-from { fill: var(--deep-accent); }
 .k-hub__tok { fill: var(--on-deep-2); font: 500 13px/1 var(--mono); }
@@ -105,10 +107,10 @@ a.k-hub__tile:active { transform: scale(.985); }
 }
 @container (min-width: 900px) and (max-width: 1079px) { [data-view=simple] .k-hub__tok { font-size: 15px; } }
 /* rê vào: các cung được vẽ lại từ token đang hỏi */
-@keyframes k-hub-arc { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 0; } }
+@keyframes k-hub-arc { from { stroke-dasharray: 0 2; } to { stroke-dasharray: 1 2; } }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .k-hub__tile--lead:hover .k-hub__arc { animation: k-hub-arc .7s var(--ease) backwards; }
-  .k-hub__tile--lead:hover .k-hub__arc:not(.is-main) { animation-delay: .12s; }
+  .k-hub__tile--lead:hover .k-hub__pen { animation: k-hub-arc .7s var(--ease) backwards; }
+  .k-hub__tile--lead:hover .k-hub__pen:not(.is-main) { animation-delay: .12s; }
 }
 @media (hover: hover) { a.k-hub__tile--lead:hover { box-shadow: 0 0 0 2px var(--accent-strong), var(--shadow-pop); } }
 
