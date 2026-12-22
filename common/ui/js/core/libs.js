@@ -29,7 +29,8 @@
      Ví dụ: inter: { provider: 'google', family: 'Inter:wght@400;600;700' } → Kit.font('inter'). */
   var FONTS = {
     'be-vietnam-pro': { provider: 'google', family: 'Be Vietnam Pro:wght@400;500;600' },
-    'space-grotesk': { provider: 'google', family: 'Space Grotesk:wght@600;700' }
+    'space-grotesk': { provider: 'google', family: 'Space Grotesk:wght@600;700' },
+    'jetbrains-mono': { provider: 'google', family: 'JetBrains Mono:wght@500' }
   };
   var FONT_HOSTS = { google: ['fonts.googleapis.com', 'fonts.gstatic.com'] };
 

@@ -9,7 +9,7 @@ Live: <https://vudat081299.github.io/Papers/>
 
 | Đường dẫn | Là gì |
 |---|---|
-| `index.html` | trang chủ: danh mục page theo mục, tìm kiếm, phím tắt; dựng từ `data/collection.js` |
+| `index.html` | trang chủ: mỗi page một ô, hai chế độ xem, tìm kiếm, phím tắt; dựng từ `data/collection.js` |
 | `data/collection.js` | danh mục page (`window.HUB`) |
 | `llm-foundations/` | khoá *LLM Foundations*: hiểu LLM từ một nơ-ron tới RLHF (page nhiều file, có bộ tài liệu riêng) |
 | `step-planner/` | app chép nguyên từ `vudat081299.github.io`: lập kế hoạch dự án theo bước (có bộ tài liệu riêng) |

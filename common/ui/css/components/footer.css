@@ -3,4 +3,5 @@
 .k-footer__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s5); max-width: var(--wide); margin-inline: auto; padding: var(--s5) var(--pad) calc(var(--s6) + var(--sa-b)); }
 .k-footer a { color: var(--ink-2); }
 .k-footer nav { display: flex; flex-wrap: wrap; gap: var(--s4); }
+.k-footer--slim .k-footer__in { padding-block: var(--s3) calc(var(--s3) + var(--sa-b)); }   /* trang chủ: gọn trong một màn */
 @media (pointer: coarse) { .k-footer nav a { display: inline-flex; align-items: center; min-height: var(--h-touch); } }

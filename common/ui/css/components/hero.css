@@ -15,8 +15,4 @@
   .k-eyebrow a::before { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, var(--h-touch)); height: var(--h-touch); transform: translate(-50%, -50%); }
 }
 .k-hero__actions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s5); }
-/* Trang danh mục: hero thấp, để ô tìm và danh sách lên sớm. */
-.k-hero--compact { padding: clamp(24px, 3vw, 40px) 0 var(--s5); }
-.k-hero--compact h1 { font-size: clamp(28px, 3.6vw, 42px); font-weight: 700; line-height: 1.12; }
-.k-hero--compact .k-hero__lead { max-width: 90ch; margin-top: var(--s2); font-size: var(--fs-md); line-height: var(--lh); }
 .k-hero + .k-section > .k-section__head:first-child, .k-hero + section > .k-section__head:first-child { margin-top: var(--s5); }

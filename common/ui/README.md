@@ -101,8 +101,8 @@ Sự kiện (`Kit.on`): `theme {dark}`, `step {index, total, el}`, `tabs {index,
   Lỗi mạng / sai SRI / thiếu global: `console.error` một dòng và reject; component tự lùi (KaTeX: giữ nguyên TeX, hiện `.k-callout--warn`).
   Promise lỗi không được nhớ: gọi lại `Kit.lib(name)` thì nạp lại.
 - `Kit.libs`: registry chỉ đọc. `Kit.font('<tên>')`: chèn `preconnect` + stylesheet một lần; font lỗi thì dùng font dự phòng của token.
-- Đang khai báo: `katex` 0.19.1 (jsDelivr, gồm `contrib/auto-render`; font KaTeX tự tải theo `katex.min.css`); font `be-vietnam-pro`, `space-grotesk`.
-- Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk">`. Kit nạp ngay từ `<head>`, token `--sans`, `--display` đổi theo
+- Đang khai báo: `katex` 0.19.1 (jsDelivr, gồm `contrib/auto-render`; font KaTeX tự tải theo `katex.min.css`); font `be-vietnam-pro`, `space-grotesk`, `jetbrains-mono`.
+- Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk">`. Kit nạp ngay từ `<head>`, token `--sans`, `--display`, `--mono` đổi theo
   (`css/tokens/typography.css`). Hiện chỉ trang chủ dùng.
 - `tools/smoke.cjs` `require` file này: request ra host không có trong registry là lỗi.
 
@@ -406,14 +406,18 @@ Trả lời xong các lựa chọn bị khoá, focus sang dòng kết quả `.k-
 ### Trang chủ — `hub.css`, `hub.js`
 
 ```html
-<div data-k-hub></div>                       <!-- cả trang danh mục, từ window.HUB -->
-<div data-k-hub data-k-hub-keys="off"></div>  <!-- không bắt phím của trang -->
+<div data-k-hub><header class="k-hub__hero"><h1>…<em>…</em></h1></header></div>   <!-- cả bảng, từ window.HUB; đầu trang tuỳ chọn -->
+<div class="k-hub__search" data-k-hub-search></div>   <!-- chỗ đặt ô tìm trong .k-nav__in; thiếu thì ô tìm nằm đầu khối -->
+<div data-k-hub data-k-hub-keys="off"></div>          <!-- không bắt phím của trang -->
 ```
-- Dựng: ô tìm, thanh nhảy tới mục (số đếm tự tính, tô mục đang xem), các mục (`section` có đúng `id` của mục), bảng phím tắt.
-- Hẹp: mỗi page một dòng, chỉ thanh nhảy dính. Rộng ≥ 940px (bề rộng của chính khối): mục có `subject` thành bảng theo môn, mục khác thành ô hai cột.
+- Mỗi mục là một `section` có đúng `id` của mục. Mục có page `feature`: ô tối dẫn đầu. Mục có `subject`: tấm lớn pha xanh, nhóm môn rộng theo số page,
+  bốn ô một hàng. Mục còn lại: chung một dải, rộng theo số page. Bố cục theo bề rộng của chính khối (640, 900px).
+- Chế độ xem: Simple (mặc định) chỉ có icon và tên ngắn, mô tả hiện khi rê chuột hoặc focus bàn phím; Detailed ghi mô tả trong ô.
+  Lưu ở `localStorage['papers-view']`. Màn cảm ứng không có khung mô tả, đọc mô tả bằng Detailed.
 - Tìm: không phân biệt hoa thường và dấu (đ = d), mọi từ phải khớp, trên title, desc, tags, kind, section, subject, `keywords`.
-  Từ dưới 3 chữ cái phải khớp nguyên một từ; không có kết quả thì nới thành đầu từ. Chương của khoá (`course`) chỉ hiện khi đang tìm.
-- Phím: `/`, Ctrl / ⌘ + K vào ô tìm; Enter mở kết quả đầu; Esc xoá rồi rời ô; `key` mở page; `?` mở bảng phím tắt.
+  Từ dưới 3 chữ cái phải khớp nguyên một từ; không có kết quả thì nới thành đầu từ. Xếp hạng: title, rồi tags / kind / môn / mục, rồi desc, rồi `keywords`.
+  Chương của khoá (`course`) chỉ có trong kết quả tìm.
+- Phím: `/`, Ctrl / ⌘ + K vào ô tìm; ↑ ↓ chọn, Enter mở; Esc xoá rồi rời ô; `key` mở page; `v` đổi chế độ xem; `?` mở bảng phím tắt.
   Không chạy khi đang gõ, giữ Ctrl / ⌘ / Alt, bộ gõ đang ghép chữ, phím lặp, hoặc có `<dialog>` đang mở.
 - Page có `section` lạ hoặc thiếu vào mục "Other" cuối trang; phím trùng thì mục sau mất phím. Cả hai báo ở console.
 
@@ -458,15 +462,17 @@ window.COURSE = {
 ```js
 window.HUB = {
   root: new URL('../', document.currentScript.src).href,     // gốc repo; mọi href tính từ đây
-  sections: [{ id: 'master-thesis', title: 'Master\'s Thesis', desc: '…', keywords: '…', quiet: false }],   // thứ tự = thứ tự trên trang
+  sections: [{ id: 'master-thesis', title: 'Master\'s Thesis', desc: '…', keywords: '…', subjects: { 'Tên môn': 'Ngắn' } }],   // thứ tự = thứ tự trên trang
   pages: [{ section: 'master-thesis', href: 'pages/x.html', kind: 'Guide', title: 'X', desc: '…',            // bắt buộc
-            key: 'x', subject: '…', icon: 'compass', tags: [], keywords: '…', course: 'x/course.js', feature: false, ready: true }]
+            key: 'x', short: '…', subject: '…', icon: 'compass', tags: [], keywords: '…', course: 'x/course.js', feature: false, ready: true }]
 };
 ```
-- `section` bỏ trống = `main` (chưa khai mục `main` thì page vào "Other"). `subject`: gom page cùng môn. `key`: một chữ / số, không trùng.
-- `keywords` (page, section): từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương. `quiet`: mục phụ, không nền.
+- `section` bỏ trống = `main` (chưa khai mục `main` thì page vào "Other"). `subject`: gom page cùng môn; `subjects` của mục: tên ngắn của môn ở chế độ Simple.
+- `short`: tên trên ô, nên là một phần của `title`. `key`: một chữ / số, không trùng, trừ `v`.
+- `keywords` (page, section): từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương.
 - `icon`: tên ở `Kit.icon` (`js/core/dom.js`): course, calendar, notes, exam, project, route, compass, select, plan, comment, page.
-- `feature`: page dẫn đầu, khung lớn, hiện `tags`. `ready: false`: không bấm được, không có phím.
+- `feature`: ô tối dẫn đầu mục (mỗi mục một page), hiện `tags` ở chế độ Detailed. `art`: hình trong ô ấy,
+  `{ kind: 'attention', tokens: […], from: <chỉ số token đang hỏi>, weights: […] }`; loại khác thì thêm hàm vào `ART` của `hub.js`. `ready: false`: không bấm được, không có phím.
 
 ## Kit.viz
 

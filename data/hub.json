@@ -3,39 +3,26 @@
   "blocks": [
     {
       "type": "el",
-      "tag": "header",
-      "class": "k-hero k-hero--compact",
-      "blocks": [
-        {
-          "type": "el",
-          "tag": "h1",
-          "attrs": {
-            "lang": "en"
-          },
-          "text": "Foundational ideas, explained."
-        },
-        {
-          "type": "p",
-          "class": "k-hero__lead",
-          "text": "Khoá LLM từ bài báo gốc, ghi chép và đồ án cao học, luận văn và công cụ học."
-        }
-      ]
-    },
-    {
-      "type": "el",
       "id": "pages",
-      "tag": "section",
+      "tag": "div",
       "attrs": {
-        "aria-label": "All pages"
+        "data-k-hub": ""
       },
       "blocks": [
         {
           "type": "el",
-          "tag": "div",
-          "attrs": {
-            "data-k-hub": ""
-          },
-          "blocks": []
+          "tag": "header",
+          "class": "k-hub__hero",
+          "blocks": [
+            {
+              "type": "el",
+              "tag": "h1",
+              "attrs": {
+                "lang": "en"
+              },
+              "text": "Foundational ideas,\n*explained*."
+            }
+          ]
         }
       ]
     }
