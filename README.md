@@ -55,5 +55,5 @@ Thêm một chương cho khoá LLM: xem [`llm-foundations/README.md`](llm-founda
 ## Deploy
 
 GitHub Pages phục vụ thẳng nhánh, không build: Settings → Pages → Source = *Deploy from a branch*, chọn nhánh
-(hiện là `claude/eloquent-heisenberg-d5el8g`) và thư mục `/ (root)`.
+`main` và thư mục `/ (root)`.
 File `.nojekyll` ở gốc để Pages không chạy Jekyll. Mọi đường dẫn là tương đối, nên site chạy đúng dưới `/Papers/`.

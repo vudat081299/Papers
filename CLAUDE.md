@@ -124,6 +124,7 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 ## Git
 
+- Commit và push thẳng lên `main`. Không tạo nhánh phụ, không dùng worktree.
 - Repo public: không ghi tên người thật, nơi làm việc, thông tin riêng — kể cả trong commit message.
 - Một yêu cầu nhiều phần: mỗi phần một commit, trang chạy được ở mọi commit.
 - Đã push thì đừng amend. Force-push phải hỏi chủ repo.
