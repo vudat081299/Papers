@@ -56,7 +56,7 @@ window.HUB = {
       hint: '10 đề, có lời giải',
       desc: '10 đề trắc nghiệm tiếng Anh, mỗi đề 100 câu, hoặc luyện theo chương. Nộp bài là có điểm và lời giải tiếng Việt.',
       tags: ['Multiple Choice', 'Review'],
-      keywords: 'ôn thi đề thi quiz test câu hỏi Data Management Mock Exam'
+      keywords: 'ôn thi đề thi quiz test câu hỏi Data Management Mock Exam thi thử'
     },
     {
       section: 'master-courses',
@@ -69,7 +69,7 @@ window.HUB = {
       hint: 'Đồ án: bóng đá Anh',
       desc: 'Hướng dẫn làm đồ án: dựng lakehouse cho 26 mùa bóng đá Anh, rồi dùng thống kê tìm trận, trọng tài và phong độ bất thường.',
       tags: ['Lakehouse', 'CUSUM', 'SPRT'],
-      keywords: 'ngoại lai thể thao bóng đá football outlier detection Mahalanobis MCD Benjamini-Hochberg analysis of means Wald sports analytics Zenodo Wikipedia Iceberg Polaris Dagster dbt DuckDB Superset write-audit-publish data lineage data quality Sports Monitoring ANOM Premier League lợi thế sân nhà'
+      keywords: 'ngoại lai thể thao bóng đá football outlier detection Mahalanobis MCD Benjamini-Hochberg analysis of means Wald sports analytics Zenodo Wikipedia Iceberg Polaris Dagster dbt DuckDB Superset write-audit-publish data lineage data quality Sports Monitoring ANOM Premier League lợi thế sân nhà bốn câu hỏi'
     },
     {
       section: 'master-courses',
@@ -132,7 +132,7 @@ window.HUB = {
       hint: 'Học LLM từ con số 0',
       desc: 'Khoá học 10 chương về mô hình ngôn ngữ lớn (LLM), từ một neuron tới Transformer và RLHF. Dựa trên bài báo gốc, có hình tương tác.',
       tags: ['Neural Network', 'Transformer', 'RLHF'],
-      keywords: 'large language model mô hình ngôn ngữ lớn GPT ChatGPT attention deep learning học sâu mạng nơ-ron bài báo paper pre-training con số 0 nền tảng',
+      keywords: 'large language model mô hình ngôn ngữ lớn GPT ChatGPT attention deep learning học sâu mạng nơ-ron bài báo paper pre-training con số 0 nền tảng hiểu LLM',
       course: 'llm-foundations/course.js',
       art: { kind: 'attention', tokens: ['Con', 'mèo', 'ngồi', 'trên', 'thảm', 'vì', 'nó', 'mệt'], from: 6, weights: [0.06, 0.6, 0.1, 0.03, 0.08, 0.04, 0, 0.12],
         caption: 'Attention: chữ “nó” chú ý nhiều nhất vào “mèo”.' }
@@ -157,9 +157,9 @@ window.HUB = {
       title: 'Data Science Quick Roadmap',
       short: 'Quick Roadmap',
       hint: 'Bản tóm tắt học nhanh',
-      desc: 'Bản tóm tắt của khoá Zero to Master\'s: mỗi bài còn ý chính, hình quan trọng và tiêu chí đạt. Hợp để xem trước hoặc ôn nhanh.',
+      desc: 'Bản tóm tắt khoá Zero to Master\'s: 65 bước chính, mở được đủ 84. Mỗi bước có ý chính, tiêu chí đạt, hầu hết kèm hình hoặc ví dụ.',
       tags: ['Data Science', 'Summary'],
-      keywords: 'ôn nhanh cheat sheet lộ trình thứ tự học'
+      keywords: 'ôn nhanh xem trước tóm tắt từng bài cheat sheet lộ trình thứ tự học'
     },
     {
       section: 'master-thesis',
@@ -169,9 +169,9 @@ window.HUB = {
       title: 'Research & Thesis Guide',
       short: 'Thesis Guide',
       hint: 'Cách làm luận văn',
-      desc: 'Cách biến một project thành luận văn: câu hỏi nghiên cứu, tổng quan tài liệu, kiểm định, viết và phản biện. Hợp khi đã có đề tài.',
+      desc: 'Biến một project thành luận văn, từ câu hỏi nghiên cứu tới phản biện, qua ví dụ dự báo nhu cầu bán lẻ (M5). Hợp khi đã có đề tài.',
       tags: ['Research', 'Thesis'],
-      keywords: 'research question literature review model comparison proposal đề cương viva phản biện dự báo nhu cầu bán lẻ M5 forecasting tổng quan tài liệu so sánh mô hình'
+      keywords: 'research question literature review model comparison proposal đề cương viva phản biện dự báo nhu cầu bán lẻ M5 forecasting tổng quan tài liệu so sánh mô hình kiểm định viết sáu chương luận văn'
     },
     {
       section: 'master-thesis',
@@ -206,7 +206,7 @@ window.HUB = {
       hint: 'Ghi nhận xét văn bản',
       desc: 'Dán văn bản markdown, bôi đen từng đoạn để ghi nhận xét, rồi chép tất cả thành một prompt gửi cho AI.',
       tags: ['Markdown', 'Prompt', 'Review'],
-      keywords: 'comment quote trích dẫn AI prompt'
+      keywords: 'comment quote trích dẫn AI prompt gom nhận xét'
     }
   ]
 };

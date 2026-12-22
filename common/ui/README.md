@@ -416,9 +416,10 @@ Trả lời xong các lựa chọn bị khoá, focus sang dòng kết quả `.k-
   từ 1040px khu có môn học cũng vậy. Mục lục: < 900px là thanh viên dính dưới thanh trên, tô mục đang xem; từ 900px chia cột theo khu ở đầu trang.
 - Chế độ xem: Simple (mặc định) là một dòng tên + `hint`, ẩn mô tả khu và mục; mô tả page hiện bên cạnh hàng khi rê chuột hoặc focus bàn phím.
   Detailed ghi mô tả dưới tên. Lưu ở `localStorage['papers-view']`. Màn cảm ứng không có khung mô tả, đọc mô tả bằng Detailed.
+  Đổi chế độ giữa trang: hàng đang đọc đứng yên. Thiếu chỗ cho tên + hint trên một dòng thì hint xuống dưới, đổi cả trang cùng lúc (mốc ở `hub.css`).
 - Hình của page (`art`) nằm dưới hàng, bấm cũng mở page; rê vào hàng hoặc hình thì cung vẽ lại từ token đang hỏi. Cung hiện dần qua mask (`.k-hub__pen`):
   đừng đặt dash thẳng lên `.k-hub__arc`, vì `non-scaling-stroke` làm dash lặp lại khi svg phóng to.
-- Tìm: không phân biệt hoa thường và dấu (đ = d), mọi từ phải khớp, trên title, desc, tags, kind, section, subject, `keywords`.
+- Tìm: không phân biệt hoa thường và dấu (đ = d), mọi từ phải khớp, trên title, desc, tags, kind, khu, section, subject, `keywords`.
   Từ dưới 3 chữ cái phải khớp nguyên một từ; không có kết quả thì nới thành đầu từ. Xếp hạng: title, rồi tags / kind / môn / mục, rồi desc, rồi `keywords`.
   Chương của khoá (`course`) chỉ có trong kết quả tìm.
 - Phím: `/`, Ctrl / ⌘ + K vào ô tìm; ↑ ↓ chọn, Enter mở; Esc xoá rồi rời ô; `key` mở page; `v` đổi chế độ xem; `?` mở bảng phím tắt.

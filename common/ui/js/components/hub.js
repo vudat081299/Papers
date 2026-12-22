@@ -32,7 +32,7 @@ Kit.define('hub', function (Kit) {
     var phrase = ' ' + ws.join(' ');
     return ws.reduce(function (n, w) {
       return n + (e.top.indexOf(' ' + w + ' ') >= 0 ? 6 : e.top.indexOf(' ' + w) >= 0 ? 4 : e.mid.indexOf(' ' + w) >= 0 ? 2 : e.low.indexOf(' ' + w) >= 0 ? 1 : 0);
-    }, e.top.indexOf(phrase) >= 0 ? 4 : e.hay.indexOf(phrase) >= 0 ? 1 : 0);
+    }, e.top.indexOf(phrase) >= 0 ? 4 : e.hay.indexOf(phrase + ' ') >= 0 ? 3 : e.hay.indexOf(phrase) >= 0 ? 1 : 0);
   }
   function plural(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
   function two(n) { return (n < 10 ? '0' : '') + n; }
@@ -61,7 +61,7 @@ Kit.define('hub', function (Kit) {
     var zones = (H.zones && H.zones.length ? H.zones : [{}]).map(function (z) { return { meta: z, secs: [] }; }), n = 0;
     secs.forEach(function (s) { (zones.filter(function (z) { return z.meta.id === s.meta.zone; })[0] || zones[zones.length - 1]).secs.push(s); });
     zones = zones.filter(function (z) { return z.secs.length; });
-    zones.forEach(function (z) { z.secs.forEach(function (s) { s.num = two(++n); }); });
+    zones.forEach(function (z) { z.secs.forEach(function (s) { s.num = two(++n); s.zone = z.meta; }); });
     return zones;
   }
 
@@ -107,7 +107,7 @@ Kit.define('hub', function (Kit) {
       Kit.h('span', { class: 'k-hub__name' }, [Kit.h('b', { class: 'k-hub__title', lang: 'en' }, p.short || p.title), p.hint ? Kit.h('span', { class: 'k-hub__hint' }, p.hint) : null]),
       p.desc ? Kit.h('span', { class: 'k-hub__desc', id: descId }, p.desc) : null
     ];
-    var at = { class: 'k-hub__row' + (e.href ? '' : ' is-soon'), 'aria-describedby': descId };
+    var at = { class: 'k-hub__row' + (p.art ? ' k-hub__row--art' : '') + (e.href ? '' : ' is-soon'), 'aria-describedby': descId };
     if (e.href) { at.href = e.href; at['aria-label'] = p.title; at['aria-keyshortcuts'] = e.key || null; } else at['aria-disabled'] = 'true';
     e.el = Kit.h(e.href ? 'a' : 'div', at, kids);
     e.descId = descId;
@@ -180,25 +180,41 @@ Kit.define('hub', function (Kit) {
     function setView(v, save) {
       v = v === 'detailed' ? v : 'simple';
       hideTip(true);
-      /* đang đọc giữa trang: giữ nguyên chỗ mục đang xem, dù các hàng phía trên đổi chiều cao */
-      var keep = save && scrollY > 0 && secs.filter(function (s) { return s.el.getBoundingClientRect().bottom > innerHeight * .25; })[0], y = keep && keep.el.getBoundingClientRect().top;
+      var keep = save && reading(), y = keep && keep.el.getBoundingClientRect().top;
       root.setAttribute('data-view', v);
       if (keep) window.scrollBy({ top: keep.el.getBoundingClientRect().top - y, behavior: 'instant' });
       views.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v)); });
       if (save) Kit.store.set(VIEW, v);
     }
 
+    /** Hàng đang đọc: hàng đang rê / focus, không thì hàng gần mốc một phần ba màn. Đổi chế độ thì giữ hàng ấy ở chỗ cũ, dù các hàng phía trên đổi chiều cao.
+        Còn thấy đầu trang (công tắc xem) thì không cần giữ. */
+    function reading() {
+      var top = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0, best = null, min = Infinity;
+      if (scrollY <= 0 || views[0].getBoundingClientRect().bottom > top) return null;
+      if (getComputedStyle(toc).position === 'sticky') top = toc.getBoundingClientRect().bottom;
+      var line = top + (innerHeight - top) * .3;
+      entries.forEach(function (e) {
+        var r = e.el.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - line);
+        if (r.bottom <= top || r.top >= innerHeight) return;
+        if (e.el.matches(':hover, :focus-visible')) d = -1;
+        if (d < min) { min = d; best = e; }
+      });
+      return best;
+    }
+
     /* đầu trang + mục lục + các khu */
+    var zones = group(H, secs);
     secs.forEach(function (s) {
       s.pages = s.pages.map(function (x) {
         var p = x.page, e = { page: p, sec: s, title: p.title, kind: p.kind || 'Page', where: p.subject || s.meta.title, desc: p.desc, key: x.key, href: x.href,
-          top: hay([p.title]), mid: hay([p.tags, p.kind, p.subject, s.meta.title]), low: hay([p.desc, p.hint]), hay: hay([p.title, p.desc, p.hint, p.tags, p.kind, p.keywords, s.meta.title, s.meta.keywords, p.subject]) };
+          top: hay([p.title]), mid: hay([p.tags, p.kind, p.subject, s.meta.title]), low: hay([p.desc, p.hint]), hay: hay([p.title, p.desc, p.hint, p.tags, p.kind, p.keywords, s.meta.title, s.meta.keywords, s.zone.title, p.subject]) };
         entries.push(e);
         if (x.key) keys[x.key] = e;
         return e;
       });
     });
-    var zones = group(H, secs), toc = contents(zones), board = Kit.h('div', { class: 'k-hub__board' }, zones.map(zone));
+    var toc = contents(zones), board = Kit.h('div', { class: 'k-hub__board' }, zones.map(zone));
     var page = Kit.h('div', { class: 'k-hub__page' }, [hero, toc, board]);
     var status = Kit.h('p', { class: 'k-hub__status', role: 'status', 'aria-live': 'polite', lang: 'en' });
     var results = Kit.h('div', { class: 'k-hub__results', id: listId, role: 'listbox', 'aria-label': 'Results' });
@@ -368,8 +384,14 @@ Kit.define('hub', function (Kit) {
       if (toc.scrollWidth > toc.clientWidth) toc.scrollLeft = s.link.offsetLeft - (toc.clientWidth - s.link.offsetWidth) / 2;
     }
     function later() { if (!raf) raf = requestAnimationFrame(spy); }
-    secs.forEach(function (s) { s.link.addEventListener('click', function () { pinned = s; mark(s); }); });
-    ['wheel', 'pointerdown', 'keydown'].forEach(function (t) { addEventListener(t, function () { pinned = null; }, { passive: true }); });
+    /* Mục vừa bấm, hoặc có trong URL, giữ sáng tới khi người đọc tự cuộn: mục ở cuối trang có thể không cuộn lên tới vạch đo. */
+    function pin(s) { pinned = s || null; if (s) mark(s); }
+    function linked() { return secs.filter(function (s) { return '#' + s.meta.id === location.hash; })[0]; }
+    secs.forEach(function (s) { s.link.addEventListener('click', function () { pin(s); }); });
+    addEventListener('hashchange', function () { pin(linked()); });
+    ['wheel', 'touchmove'].forEach(function (t) { addEventListener(t, function (e) { if (!toc.contains(e.target)) pinned = null; }, { passive: true }); });
+    addEventListener('keydown', function (e) { if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End|Tab| )$/.test(e.key) && !typing(e.target)) pinned = null; });
+    addEventListener('pointerdown', function (e) { if (e.target === document.documentElement) pinned = null; });   // kéo thanh cuộn
     addEventListener('scroll', later, { passive: true });
     addEventListener('resize', later);
     later();
@@ -415,8 +437,33 @@ Kit.define('hub', function (Kit) {
     });
 
     if (input.value) filter();
-    /* Các mục dựng sau khi trình duyệt đã thử cuộn tới #neo: cuộn lại. Tải lại trang mà vị trí cũ đã khôi phục thì thôi. */
-    if (location.hash && scrollY < 2 && Kit.anchor) Kit.anchor.start(4000);
+    pin(linked());
+    /* Các mục dựng sau khi trình duyệt đã thử cuộn (tới vị trí cũ hoặc #neo) lúc trang còn ngắn. Tải lại / quay lại: về vị trí cũ, ghi ở sessionStorage khi rời trang.
+       Mở link có #neo: cuộn lại tới mục. */
+    var nav = performance.getEntriesByType('navigation')[0], old = keysOn && nav && nav.type !== 'navigate' && spot(location.href);
+    if (keysOn) addEventListener('pagehide', function () {
+      if (!root.classList.contains('is-searching')) spot(location.href, { y: scrollY, pin: !!pinned });
+    });
+    if (old) { if (!old.pin) pinned = null; comeBack(old.y); later(); }
+    else if (location.hash && scrollY < 2 && Kit.anchor) Kit.anchor.start(4000);
+  }
+  /** Đọc (hoặc ghi, khi có v) chỗ đang xem của một địa chỉ, trong phiên của thẻ này. */
+  function spot(url, v) {
+    try {
+      if (v) sessionStorage.setItem('k-hub-place ' + url, JSON.stringify(v));
+      return JSON.parse(sessionStorage.getItem('k-hub-place ' + url));
+    } catch (e) { return null; }
+  }
+  /** Về vị trí y; canh lại khi font tới và khi trang tải xong, trừ khi người đọc đã tự cuộn. */
+  function comeBack(y) {
+    var on = true, stops = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    function go() { if (on) window.scrollTo({ top: y, behavior: 'instant' }); }
+    function stop() { on = false; stops.forEach(function (t) { removeEventListener(t, stop, true); }); }
+    stops.forEach(function (t) { addEventListener(t, stop, { capture: true, passive: true }); });
+    go();
+    if (document.fonts) document.fonts.ready.then(go);
+    if (document.readyState !== 'complete') addEventListener('load', function () { go(); setTimeout(function () { go(); stop(); }, 100); });
+    else setTimeout(function () { go(); stop(); }, 100);
   }
   return { init: function () { Kit.$$('[data-k-hub]').forEach(build); } };
 });
