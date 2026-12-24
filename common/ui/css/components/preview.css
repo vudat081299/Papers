@@ -11,7 +11,8 @@
 .k-preview__frame.is-on { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { .k-preview__frame { transition: opacity .2s var(--ease); } }
 @media (max-width: 560px) {
-  .k-preview__bar { justify-content: space-between; padding-left: var(--s2); }
+  .k-preview__bar { column-gap: 0; justify-content: space-between; padding-left: var(--s2); }
+  .k-preview__bar > .k-btn-group + .k-btn-group { order: 1; }      /* nút mở tab mới đứng cùng hàng với khổ màn */
   .k-preview__info { display: none; }
   .k-preview__area { padding: var(--s2); }
 }
