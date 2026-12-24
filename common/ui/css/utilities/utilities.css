@@ -1,6 +1,4 @@
 /* TIỆN ÍCH — lớp một việc, và luật in */
-.k-center { text-align: center; }
-.k-nowrap { white-space: nowrap; }
 .k-mono { font-family: var(--mono); }
 .k-mt-0 { margin-top: 0 !important; }
 .k-mb-0 { margin-bottom: 0 !important; }

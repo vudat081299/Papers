@@ -41,7 +41,7 @@
 @media (max-width: 640px) {
   .k-viz__link { grid-template: "a a" "k b" / minmax(0, 3fr) minmax(0, 5fr); gap: var(--s5) var(--s4); }
   .k-viz__link > .k-viz__card { padding-inline: var(--s2); }
-  .k-viz__link > .k-viz__panel:last-of-type > .k-label { width: fit-content; padding-right: var(--s1); background: color-mix(in srgb, var(--surface) 72%, transparent); }   /* tia đi xuống không cắt qua nhãn */
+  .k-viz__link > .k-viz__panel:last-of-type > .k-label { width: fit-content; max-width: 100%; background: color-mix(in srgb, var(--surface) 72%, transparent); }   /* tia đi xuống không cắt qua nhãn */
 }
 @media (max-width: 360px) { .k-viz__link { column-gap: var(--s2); grid-template-columns: minmax(0, 7fr) minmax(0, 10fr); } .k-viz__link > .k-viz__card { padding-inline: var(--s1); } }   /* số trong kernel vẫn đọc được */
 .k-viz__body { padding: var(--s3) var(--s4); }
