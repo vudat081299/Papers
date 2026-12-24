@@ -67,10 +67,10 @@ Kit.define('hub', function (Kit) {
 
   /* ---------- hình dưới hàng của một page (page.art) ---------- */
   var ART = {
-    /* Self-attention: một token nhìn vào các token khác; cung càng dày là chú ý càng nhiều. art: { kind: 'attention', tokens, from, weights } */
+    /* Self-attention: một token nhìn vào các token khác; cung càng dày là chú ý càng nhiều, cung dày nhất mang màu nhấn. art: { kind: 'attention', tokens, from, weights } */
     attention: function (a) {
       var W = 360, H = 212, base = 172, pad = 24, step = (W - 2 * pad) / (a.tokens.length - 1), max = Math.max.apply(null, a.weights);
-      var x = function (i) { return +(pad + i * step).toFixed(1); }, at = x(a.from), arcs = '', dots = '';
+      var x = function (i) { return +(pad + i * step).toFixed(1); }, at = x(a.from), arcs = ['', ''], cards = '';   // arcs[1]: cung dày nhất, vẽ sau cùng
       a.tokens.forEach(function (t, i) {
         var w = a.weights[i], main = w === max ? ' is-main' : i === a.from ? ' is-from' : '';
         if (i !== a.from) {
@@ -78,16 +78,16 @@ Kit.define('hub', function (Kit) {
           var d = 'M' + at + ' ' + base + 'C' + at + ' ' + top.toFixed(1) + ' ' + x(i) + ' ' + top.toFixed(1) + ' ' + x(i) + ' ' + base;
           /* Cung hiện dần qua mask: cung giữ non-scaling-stroke nên dash đặt thẳng lên nó tính theo pixel màn hình, lặp lại khi svg phóng to. */
           var pen = Kit.uid('k-hub-pen');
-          arcs += '<mask id="' + pen + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><path class="k-hub__pen' + main + '" pathLength="1" d="' + d + '"/></mask>'
-            + '<path class="k-hub__arc' + main + '" mask="url(#' + pen + ')" d="' + d + '" stroke-width="' + (1 + w * 7).toFixed(2) + '"/>';
+          arcs[main ? 1 : 0] += '<mask id="' + pen + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><path class="k-hub__pen' + main + '" pathLength="1" d="' + d + '"/></mask>'
+            + '<path class="k-hub__arc' + main + '" mask="url(#' + pen + ')" d="' + d + '" stroke-width="' + (1.4 + w * 6.5).toFixed(2) + '" style="--w: ' + (w / max).toFixed(2) + '"/>';
         }
-        dots += '<circle class="k-hub__dot' + main + '" cx="' + x(i) + '" cy="' + base + '" r="' + (main ? 5.5 : 3.5) + '"/>';
+        cards += '<rect class="k-hub__card' + main + '" x="' + (x(i) - 20.5).toFixed(1) + '" y="' + base + '" width="41" height="28" rx="7"/>';
       });
-      var svg = Kit.h('div', { html: '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="k-hub__arcs">' + arcs + '</g>' + dots + '</svg>' }).firstChild;
+      var svg = Kit.h('div', { html: '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="k-hub__arcs">' + arcs.join('') + '</g>' + cards + '</svg>' }).firstChild;
       a.tokens.forEach(function (t, i) {
         var s = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        s.setAttribute('class', 'k-hub__tok' + (i === a.from || a.weights[i] === max ? ' is-main' : ''));
-        s.setAttribute('x', x(i)); s.setAttribute('y', base + 28); s.setAttribute('text-anchor', 'middle');
+        s.setAttribute('class', 'k-hub__tok' + (i === a.from ? ' is-from' : a.weights[i] === max ? ' is-main' : ''));
+        s.setAttribute('x', x(i)); s.setAttribute('y', base + 14); s.setAttribute('dy', '.35em'); s.setAttribute('text-anchor', 'middle');
         s.textContent = t; svg.appendChild(s);
       });
       return svg;
