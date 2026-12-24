@@ -70,6 +70,13 @@ Kit.thumbs.add(function (d) {
       return line(14, Y, 186, Y, 'axis', 1.1) + P(D('M', L, 12, 'Q', L + 17, Y, L, 112, 'Q', L - 17, Y, L, 12, 'Z'), { f: 'g1', s: 'g3', w: 1.4 }) + ray(-h) + ray(0) + ray(hi) +
         tip((x + L) / 2 + 3, Y - h, 0, 'g4') + tip((x + L) / 2 + 3, Y - h / 2 + 1.4, Math.atan2(h, o), 'g4') + map([-f, f], function (v) { return dot(L + v, Y, 3, 'ink'); }) +
         arrow(x, Y, x, Y - h, 'g5', 3, 8) + arrow(L + di, Y, L + di, Y + hi, 'a', 3, 8);
+    },
+    'phys-wave': function () {   // sóng dừng: đường bao, sóng tổng ở một lúc, nút, một điểm bụng
+      var a = 14, b = 186, l = (b - a) / 4, A = 44, Y = 64;
+      function e(s) { return function (x) { return Y - s * A * Math.sin(Math.PI * (x - a) / l); }; }
+      var env = curve(function (x) { return Y - A * Math.abs(Math.sin(Math.PI * (x - a) / l)); }, a, b, 96), dn = curve(function (x) { return Y + A * Math.abs(Math.sin(Math.PI * (x - a) / l)); }, a, b, 96), px = a + 1.5 * l;
+      return P(env + 'Z' + dn + 'Z', { f: 'g1' }) + P(env, { s: 'g3', w: 1.1, da: '3 3' }) + P(dn, { s: 'g3', w: 1.1, da: '3 3' }) + line(a, Y, b, Y, 'axis') + P(curve(e(.32), a, b, 80), { s: 'g3', w: 1.4 }) + P(curve(e(.72), a, b, 80), { s: 'g4', w: 2.5 }) +
+        line(px, Y - A - 4, px, Y + A + 4, 'ink', 1, '3 3') + map([1, 2, 3], function (i) { return ring(a + i * l, Y, 3.6, 'ink'); }) + halo(px, e(.72)(px), 5.2);
     }
   };
 });

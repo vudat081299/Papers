@@ -219,3 +219,29 @@ Dùng cho ảnh qua thấu kính mỏng, gương cầu.
 
 - Quy ước dấu: vật thật, ảnh thật dương; ảnh ảo âm; `1/f = 1/d + 1/dᵢ`, `m = −dᵢ/d`, m âm là ảnh ngược chiều.
 - Trục dọc phóng to hơn trục ngang cho dễ thấy; tia vẫn thẳng, chỗ cắt vẫn đúng. Tia gãy ở mặt phẳng kính (đỉnh gương) theo phép gần trục.
+
+### Wave — `css/wave.css`, `js/wave.js` <!-- #wave -->
+
+Demo: [kits/physics.html#wave](../../../../kits/physics.html#wave)
+
+Dùng cho bước sóng và chu kỳ, giao thoa, sóng dừng, phách.
+
+```html
+<figure class="k-viz k-phys-wave">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Wave</span>Out of step</h3></header>
+  <script type="application/json">
+  { "speed": 4, "waves": [
+      { "amplitude": 2, "frequency": 1 },
+      { "amplitude": 2, "frequency": 1, "phase": { "value": 90, "min": 0, "max": 360, "step": 5 } }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `waves[]` | một tới ba sóng: `amplitude`, `wavelength`, `frequency` (Hz), `phase` (độ), `direction` (`1` sang phải, `-1` sang trái), `name` |
+| `speed` | tốc độ chung của môi trường; có nó thì mỗi sóng chỉ cần `frequency` hoặc `wavelength` |
+| `length`, `duration` | bề dài trục x, trục t (mặc định 3 bước sóng, 4 chu kỳ) |
+| `point`, `time` | điểm theo dõi, thời điểm lúc mở |
+| `envelope` | `true`: hiện biên độ tổng hợp tại mỗi x và các nút; chỉ có khi mọi sóng cùng tần số |
+| `unit`, `yUnit` | mặc định `m`, `cm` |
