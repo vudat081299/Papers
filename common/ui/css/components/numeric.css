@@ -4,7 +4,7 @@
 .k-numeric__row > :is(.k-select, .k-dd__btn) { flex: 0 1 120px; width: auto; min-height: var(--h-touch); }
 .k-numeric__unit { color: var(--ink-2); font-size: var(--fs-body); font-weight: 600; }
 .k-numeric__row:is(.is-right, .is-wrong)::after { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; color: var(--surface); font: 600 13px/1 var(--mono); }
-.k-numeric__row.is-right::after { content: "✓"; background: var(--tip); }
+.k-numeric__row.is-right::after { content: "✓"; background: var(--ok); }
 .k-numeric__row.is-wrong::after { content: "×"; background: var(--danger); }
-.k-numeric__row.is-right > .k-numeric__in { border-color: var(--tip); background: var(--tip-soft); }
+.k-numeric__row.is-right > .k-numeric__in { border-color: var(--ok); background: var(--ok-soft); }
 .k-numeric__row.is-wrong > .k-numeric__in { border-color: var(--danger); background: var(--danger-soft); }

@@ -2,7 +2,7 @@
 .k-quiz__foot:has(> .k-quiz__hint) { align-items: center; gap: var(--s2); margin-top: var(--s3); }
 .k-quiz__hint { flex: 1; min-width: 0; margin: 0 !important; color: var(--ink-3) !important; font-size: var(--fs-sm); line-height: 1.45; }
 .k-quiz__verdict:focus { outline: none; }
-.k-quiz__verdict.is-good { color: var(--tip) !important; }
+.k-quiz__verdict.is-good { color: var(--ok) !important; }
 .k-quiz__verdict.is-bad { color: var(--danger) !important; }
 .k-quiz__answer { margin: 0 0 var(--s1) !important; }
 
