@@ -48,7 +48,9 @@
 
 /* Tấm chi tiết: cao theo nội dung (--k-sheet-fit do gallery.js đo), neo ở đáy màn; hàng cuối đứng yên, nên bấm Next liên tiếp không phải dời chuột dù hình cao thấp khác nhau. */
 .k-gallery-sheet .k-modal__panel { height: var(--k-sheet-fit, var(--sheet-h)); min-height: min(420px, var(--sheet-h)); }
-/* Chỗ của thanh cuộn luôn giữ sẵn: mở khối HTML làm nội dung dài ra mà bề rộng không đổi. */
+/* Đang dựng nội dung lần đầu: tấm còn nằm dưới đáy màn (gallery.js). */
+.k-gallery-sheet.is-wait .k-modal__panel { transform: translateY(100%); transition: none; animation: none !important; }
+/* Chỗ của thanh cuộn luôn giữ sẵn: mở khối gập làm nội dung dài ra mà bề rộng không đổi. */
 .k-gallery-sheet .k-modal__body { scrollbar-gutter: stable; }
 @media (prefers-reduced-motion: no-preference) { .k-gallery-sheet .k-modal__panel { transition: height .24s var(--ease); } }
 .k-gallery__view > :first-child { margin-top: 0; }

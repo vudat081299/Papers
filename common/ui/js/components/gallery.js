@@ -39,30 +39,40 @@ Kit.define('gallery', function (Kit) {
     set.dlg.classList.add('k-gallery-sheet');
     set.title = Kit.$('.k-modal__title', set.dlg); set.title.lang = 'en';
     set.body = Kit.$('.k-modal__body', set.dlg);
-    // Bề rộng của khung, không phải của phần chữ: thanh cuộn hiện ra khi mở khối HTML không được tính là đổi cỡ màn.
+    set.body.addEventListener('click', function () { hold(set); }, true);
+    set.body.addEventListener('scroll', function () { if (set.cur && set.cur.view && set.cur.view.style.minHeight) hold(set); }, { passive: true });
+    // Bề rộng của khung, không phải của phần chữ: thanh cuộn hiện ra khi mở khối gập không được tính là đổi cỡ màn.
     new ResizeObserver(function () { if (set.w && set.dlg.open && set.w !== set.body.offsetWidth) fit(set); }).observe(set.body);
     return set.dlg;
   }
   /** Tấm cao vừa nội dung của hình đang xem (tối thiểu, tối đa ở gallery.css), đo một lần cho mỗi hình ở mỗi bề rộng rồi giữ nguyên.
-      Phần mở ra sau đó (khối HTML, khối gập, tab) cuộn trong tấm, nên tấm và nút vừa bấm đứng yên; chừa sẵn chỗ cho khối gập đang đóng
-      và cho khối HTML cuối cùng, để mở ra là thấy ngay. */
+      Khối gập, tab mở ra thì cuộn trong tấm; khung HTML / JS là lớp nổi (specimen.js). Chừa sẵn chỗ cho khối gập đang đóng và cho khung HTML cuối cùng. */
   function fit(set, again) {
     var it = set.cur, v = it && it.view, card = Kit.$('.k-modal__panel', set.dlg), cs = getComputedStyle(set.body);
     if (!v || !v.offsetHeight) return;
+    var kept = v.style.minHeight, top = set.body.scrollTop; v.style.minHeight = '';   // chỗ giữ của hold() không phải nội dung
     set.w = set.body.offsetWidth;
     if (again || it.w !== set.w) {
-      var codes = Kit.$$('.k-specimen__code', v), end = codes[codes.length - 1], open = codes.reduce(function (n, c) { return n + c.offsetHeight; }, 0);
+      var codes = Kit.$$('.k-specimen__code', v), end = codes[codes.length - 1];
       var room = Math.max(Kit.$('details:not([open])', v) ? 160 : 0, end ? Math.min(ROOM, end.getAttribute('data-lines') * 21 + 60) : 0);
       it.w = set.w;
-      it.h = Math.ceil(card.offsetHeight - set.body.offsetHeight + v.offsetHeight - open + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + room) + 'px';
+      it.h = Math.ceil(card.offsetHeight - set.body.offsetHeight + v.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + room) + 'px';
     }
     card.style.setProperty('--k-sheet-fit', it.h);
+    if (kept) { v.style.minHeight = kept; set.body.scrollTop = top; }
+    if (set.dlg.classList.contains('is-wait')) { card.offsetHeight; set.dlg.classList.remove('is-wait'); }   // đã đúng chiều cao: trồi lên
+  }
+  /** Gập một khối ở cuối làm nội dung ngắn đi, trình duyệt kéo nội dung xuống và nút vừa bấm trôi khỏi ngón tay. Giữ đủ chiều cao cho chỗ đang xem
+      ngay trước khi bấm; cuộn lên thì phần giữ co lại theo, nên không thấy khoảng trống thừa. */
+  function hold(set) {
+    var v = set.cur && set.cur.view, cs = getComputedStyle(set.body);
+    if (v) v.style.minHeight = Math.floor(set.body.scrollTop + set.body.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)) + 'px';
   }
   function step(set, d) { var i = set.items.indexOf(set.cur) + d, n = set.items.length; show(set.items[(i + n) % n]); }
 
   function show(it) {
     var set = it.set, dlg = sheet(set), n = set.items.length, i = set.items.indexOf(it);
-    if (set.cur && set.cur !== it && set.cur.view) { set.cur.top = set.body.scrollTop; set.cur.view.hidden = true; }
+    if (set.cur && set.cur !== it && set.cur.view) { set.cur.top = set.body.scrollTop; set.cur.view.hidden = true; set.cur.view.style.minHeight = ''; }
     set.cur = it;
     if (Kit.dropdown) Kit.dropdown.close();   // danh sách đang xổ của hình trước
     set.title.textContent = it.title;
@@ -79,6 +89,7 @@ Kit.define('gallery', function (Kit) {
     }
     it.view.hidden = false;
     var was = dlg.open;
+    if (first && !was) { dlg.classList.add('is-wait'); setTimeout(function () { dlg.classList.remove('is-wait'); }, 250); }   // đợi dựng xong, đo xong mới trồi lên: tấm không đổi chiều cao khi đang hiện
     Kit.modal.open(dlg);
     set.body.scrollTop = it.top || 0;
     if (!was) it.btn.scrollIntoView({ block: 'nearest', behavior: 'instant' });
