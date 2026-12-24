@@ -1666,7 +1666,8 @@ Dùng cho mọi trang nội dung: chữ ở file JSON, HTML chỉ là khung.
 ```
 
 - Kit tải file, dựng khối vào đầu mount, phát `k:content-ready`, rồi mới nạp / init mọi module khác và chạy `KIT_READY`.
-- Lỗi tải hoặc `file://`: khung đỏ "Content not loaded".
+- Ngay trước mount đặt câu cho người tắt JavaScript: `<noscript><p class="k-notice">Trang này cần JavaScript để hiện nội dung.</p></noscript>`.
+- Lỗi tải hoặc `file://`: khung đỏ "Content not loaded". Một khối viết sai thì chỉ khối ấy bị bỏ, console ghi lỗi.
 - Định dạng, mọi loại khối: [`CONTENT-SCHEMA.md`](CONTENT-SCHEMA.md).
 
 | JS API | Output |

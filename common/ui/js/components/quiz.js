@@ -10,6 +10,8 @@ Kit.define('quiz', function (Kit) {
   function setup(q) {
     var opts = Kit.$$('.k-quiz__opt', q), ex = Kit.$('.k-quiz__explain', q);
     if (!opts.length || q.classList.contains('k-multi') || Kit.$('.k-quiz__verdict', q)) return;   // k-multi: multi.js
+    var good = opts.filter(function (o) { return o.hasAttribute('data-correct'); }).length;
+    if (Kit.lint && good !== 1) Kit.lint('quiz', good ? good + ' correct answers, but one click ends the question; use k-multi (JSON: "multi": true)' : 'no answer has data-correct', q);
     if (ex) ex.hidden = true;
     var verdict = Kit.h('p', { class: 'k-quiz__verdict', tabindex: '-1' });
     if (ex) ex.insertBefore(verdict, ex.firstChild);

@@ -588,8 +588,19 @@ Kit.define('content', function (Kit) {
     if (typeof b === 'string') return fill(el('p'), b);
     var f = R[b.type];
     if (!f) { console.warn('Kit.content: unknown block type', b.type); return null; }
-    return f(b);
+    try { return f(b); } catch (e) {   // một khối viết sai không kéo cả trang theo
+      console.error('Kit.content: a "' + b.type + '" block' + (b.id ? ' #' + b.id : '') + ' could not be built and was left out:', e);
+      return null;
+    }
   }
+  /* Trường bắt buộc của từng loại khối; chỉ core/lint.js đọc (lúc mở ở máy). 'a|b': có một trong hai. */
+  var NEED = {
+    p: ['text'], h2: ['text'], h3: ['text'], h4: ['text'], ul: ['items'], ol: ['items'], section: ['id', 'title', 'blocks'], hero: ['title'], tldr: ['big|items|blocks'],
+    callout: ['blocks'], compare: ['items'], flow: ['items'], defs: ['items'], math: ['tex'], formula: ['tex'], table: ['rows'], tree: ['items'], tabs: ['tabs'], stepper: ['steps'],
+    details: ['summary', 'blocks'], code: ['text'], papers: ['items'], modal: ['id', 'title', 'blocks'], quiz: ['q', 'options', 'correct'], figure: ['src|images'], quote: ['text'],
+    refs: ['items'], media: ['src|embed'], 'before-after': ['before', 'after'], numeric: ['q', 'answer'], match: ['pairs'], order: ['items'], cloze: ['text'], flashcards: ['cards'],
+    exercise: ['blocks'], viz: ['id', 'title'], 'data-figure': ['name', 'title', 'data'], chart: ['rows|src|series|values']
+  };
 
   /* ---------- tải + dựng ---------- */
   function message(mount, text) {
@@ -615,7 +626,8 @@ Kit.define('content', function (Kit) {
     return root;
   }
   function render(data, mount) {
-    var frag = levels(blocks(Array.isArray(data) ? data : data.blocks));
+    var w = Kit.lint && Kit.lint.json(data, NEED), d = w ? w.data : data, frag = levels(blocks(Array.isArray(d) ? d : d.blocks));
+    if (w) w.report();
     mount.insertBefore(frag, mount.firstChild);
     mount.removeAttribute('aria-busy');
     Kit.emit('content-ready', { mount: mount, data: data });

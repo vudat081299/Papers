@@ -14,7 +14,7 @@ Kit.define('badge', function (Kit) {
   }
   /* Đếm chữ của bài: bỏ phần JS vẽ (svg, stage, điều khiển, readout) và bản MathML trùng của KaTeX; chèn khoảng trắng ở ranh giới
      khối, vì nội dung dựng từ JSON không có khoảng trắng giữa các thẻ (textContent sẽ dính "từ</p><p>từ" thành một từ). */
-  var SKIP = 'svg, .k-viz__stage, .k-controls, .k-readouts, .katex-mathml, script, style, template';
+  var SKIP = 'svg, .k-viz__stage, .k-controls, .k-readouts, .katex-mathml, script, noscript, style, template';
   var BLOCK = 'p, li, h1, h2, h3, h4, h5, h6, dt, dd, td, th, tr, div, section, article, header, aside, figure, figcaption, caption, ' +
     'summary, details, dialog, pre, blockquote, button, nav, ul, ol, dl, table, br';
   function readTime(root) {
