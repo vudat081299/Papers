@@ -1,0 +1,46 @@
+/* SOURCES COMPARED — bảng HTML thật: mỗi cột một nguồn, mỗi dòng một điểm; dòng lệch nhau mang màu điểm. Màn hẹp: mỗi điểm thành một thẻ. JS: js/versions.js */
+.k-hist-versions { --k-reserve: 690px; }
+.k-hist-versions__t { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0 6px; table-layout: fixed; font-size: var(--fs-sm); line-height: 1.5; }
+.k-hist-versions__t :is(th, td) { margin: 0; padding: var(--s2) var(--s3); border: 0; background: none; color: var(--ink); font-weight: 400; text-align: left; vertical-align: top; text-transform: none; letter-spacing: 0; }
+.k-hist-versions__t tr > :first-child { width: 25%; }
+.k-hist-versions__t thead :is(th, td) { padding-bottom: var(--s2); vertical-align: top; }
+.k-hist-versions__t thead th { box-shadow: inset 0 3px 0 var(--c); border-radius: 3px 3px 0 0; }
+.k-hist-versions__t thead :is(b, span, small) { display: block; }
+.k-hist-versions__t thead b { font-size: var(--fs-md); font-weight: 650; line-height: 1.35; }
+.k-hist-versions__t thead span { color: var(--ink-2); font-size: 13px; }
+.k-hist-versions__t thead small { color: var(--ink-3); font: 500 11px/1.5 var(--mono); }
+.k-hist-versions__t tbody tr { cursor: pointer; transition: opacity var(--dur) var(--ease); }
+.k-hist-versions__t tbody tr.is-out { opacity: .3; }
+.k-hist-versions__t tbody :is(th, td) { border-block: 1px solid var(--viz-edge); background: var(--viz-card); transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.k-hist-versions__t tbody th { padding: 0; border-left: 1px solid var(--viz-edge); border-radius: var(--r-sm) 0 0 var(--r-sm); }
+.k-hist-versions__t tbody td { border-left: 1px solid var(--line-2); }
+.k-hist-versions__t tbody td:last-child { border-right: 1px solid var(--viz-edge); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.k-hist-versions__t tbody tr.is-differ > * { background: color-mix(in oklab, var(--c2) 6%, var(--viz-card)); }
+@media (hover: hover) { .k-hist-versions__t tbody tr:hover > * { border-block-color: var(--viz-3); } }
+.k-hist-versions__t tbody tr.is-on > * { border-color: var(--accent-strong); }
+.k-hist-versions__t tbody tr.is-on > td:not(:last-child) { border-right: 0; }
+.k-hist-versions__t tbody tr.is-on > td { border-left-color: var(--line-2); }
+.k-hist-versions__t tbody tr.is-on > td:last-child { border-right-color: var(--accent-strong); }
+.k-hist-versions__point { --ring-gap: -3px; display: block; width: 100%; min-height: 100%; padding: var(--s2) var(--s3); border: 0; border-radius: var(--r-sm); background: none; color: inherit; font: inherit; text-align: left; }
+.k-hist-versions__point b { display: block; font-weight: 600; line-height: 1.4; }
+.k-hist-versions__v { --c: var(--c1); display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; color: color-mix(in oklab, var(--c) 66%, var(--ink)); font: 600 11px/1.4 var(--mono); }
+.k-hist-versions__v i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in oklab, var(--c) 16%, var(--viz-card)); font: 700 13px/1 var(--sans); }
+.is-differ .k-hist-versions__v { --c: var(--c2); }
+.is-silent .k-hist-versions__v { --c: var(--viz-axis); }
+.k-hist-versions__t q { display: block; quotes: "“" "”"; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", Georgia, serif; font-size: 15px; font-style: italic; user-select: text; -webkit-user-select: text; }
+.k-hist-versions__t q + span { display: block; margin-top: 2px; color: var(--ink-2); }
+.k-hist-versions__t td.is-none { color: var(--ink-3); font-style: italic; }
+@media (max-width: 640px) {
+  .k-hist-versions { --k-reserve: 1350px; }
+  .k-hist-versions__t, .k-hist-versions__t :is(thead, tbody, tr, th, td) { display: block; width: auto !important; }
+  .k-hist-versions__t thead tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--s2); }
+  .k-hist-versions__t thead td { grid-column: 1 / -1; padding: 0; }
+  .k-hist-versions__t thead th { padding: var(--s2) 0 0; }
+  .k-hist-versions__t tbody tr { margin-top: var(--s2); overflow: hidden; border: 1px solid var(--viz-edge); border-radius: var(--r-sm); }
+  .k-hist-versions__t tbody tr.is-on { border-color: var(--accent-strong); }
+  .k-hist-versions__t tbody :is(th, td) { border: 0 !important; border-radius: 0 !important; }
+  .k-hist-versions__t tbody td { padding: var(--s1) var(--s3) var(--s2); }
+  .k-hist-versions__t tbody td::before { content: attr(data-src); display: block; color: color-mix(in oklab, var(--c) 66%, var(--ink)); font: 600 11px/1.6 var(--mono); font-style: normal; }
+  .k-hist-versions__point { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--h-touch); }
+  .k-hist-versions__v { flex: none; margin: 0; }
+}

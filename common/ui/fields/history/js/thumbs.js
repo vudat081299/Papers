@@ -32,6 +32,15 @@ Kit.thumbs.add(function (d) {
         C(94, 41, 5, { f: 'a', s: 'card', w: 1.2 }) + P('M94 38.500V43.500', { s: 'card', w: 1.5 }) + P('M72 55V96', { s: 'a', w: 1.2, da: '3 2.5' }) +
         card(16, 97, 104, 18, 5, 'a1', 'a') + tb(24, 103.5, 34, 'a') + tb(24, 109.5, 82, 'mute', 2.4) +
         map([18, 40, 62], function (y, i) { return tb(134, y, 16, 'axis', 2.2) + tb(134, y + 7, [44, 36, 48][i], 'ink'); }) + tb(134, 84, 20, 'axis', 2.2) + tb(134, 92, 50) + tb(134, 100, 46) + tb(134, 108, 32);
+    },
+    'hist-versions': function () {   // bảng: hai cột nguồn, dòng khớp để trắng, dòng lệch nhuộm màu điểm
+      var o = tb(20, 25, 26, 'mute') + R(62, 13, 58, 3, 1, { f: 'g4' }) + R(126, 13, 58, 3, 1, { f: 'alt' }) + tb(66, 24, 36, 'ink') + tb(66, 31, 22, 'axis', 2.2) + tb(130, 24, 42, 'ink') + tb(130, 31, 28, 'axis', 2.2);
+      [[38, 0, 44, 40], [64, 1, 30, 44], [90, 0, 38, 34]].forEach(function (r, i) {
+        var y = r[0], on = r[1];
+        o += card(16, y, 168, 23, 4, on ? 'a1' : 'card', on ? 'a' : 'edge') + tb(22, y + 7.5, [24, 28, 20][i], on ? 'a' : 'ink') + C(26, y + 16, 3.6, { f: on ? 'a' : 'g3' }) + tb(33, y + 16, 14, on ? 'a' : 'g4', 2.2) +
+          P(D('M', 58, y + 3, 'V', y + 20, 'M', 122, y + 3, 'V', y + 20), { s: 'edge', w: 1 }) + tb(66, y + 8, r[2], on ? 'a' : 'mute', 2.6) + tb(130, y + 8, r[3], on ? 'a' : 'mute', 2.6) + (i === 2 ? tb(66, y + 15.5, 24, 'mute', 2.6) : tb(66, y + 15.5, 24, on ? 'a' : 'mute', 2.6) + tb(130, y + 15.5, 30, on ? 'a' : 'mute', 2.6));
+      });
+      return o;
     }
   };
 });

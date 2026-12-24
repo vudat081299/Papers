@@ -7,7 +7,8 @@
     { name: 'timeline', deps: ['hist-years'] },
     { name: 'eras', deps: ['hist-years'] },
     { name: 'map', files: ['js/land.js', 'js/map.js'], deps: ['hist-years'] },
-    'source'
+    'source',
+    { name: 'versions', deps: ['hist-years'] }
   ],
   thumbs: true
 });

@@ -392,6 +392,63 @@
               </div>
               <p><a href="../kit-reference.html?field=history#source" lang="en">Full API reference</a></p>
             </template>
+            <template id="versions" data-title="Sources compared" data-thumb="hist-versions" data-keywords="so sanh nguon doi chieu tu lieu mau thuan khac nhau hai phia bang chung corroborate evidence disagree">
+              <p>Đặt hai, ba nguồn cạnh nhau, xem chỗ nào khớp, chỗ nào lệch, chỗ nào không ai nhắc. Khoảng cách từ sự kiện tới lúc viết được tính sẵn.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Two sides of one morning" data-files="fields/history/js/versions.js · fields/history/css/versions.css">
+                <figure class="k-viz k-hist-versions">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sources compared</span>Who fired first at Lexington?</h3></header>
+                  <script type="application/json">
+                  {
+                    "event": { "title": "Lexington", "date": "1775-04-19" },
+                    "sources": [
+                      { "name": "John Parker", "who": "Chỉ huy dân quân Lexington", "type": "Sworn statement", "date": "1775-04-25" },
+                      { "name": "John Barker", "who": "Trung uý quân Anh", "type": "Diary", "date": "1775-04-19" }
+                    ],
+                    "points": [
+                      { "point": "Where", "verdict": "agree", "says": ["Dân quân tập hợp trên bãi cỏ chung của làng.", "Một đám đông đứng thành hàng trên bãi cỏ giữa làng."],
+                        "note": "Hai phía đối địch cùng nói một điều: có thể tin." },
+                      { "point": "How many militia", "verdict": "silent", "says": [null, "Khoảng 200 tới 300 người."],
+                        "note": "Parker không nêu số. Các nhà nghiên cứu nay ước tính dưới 100 người; người trong cuộc hay đếm dư phía bên kia." },
+                      { "point": "Who fired first", "verdict": "differ", "says": [
+                        { "quote": "without receiving any Provocation therefor from us", "lang": "en", "text": "Quân Anh nổ súng trước." },
+                        { "quote": "fired one or two shots", "lang": "en", "text": "Dân quân nổ súng trước." }],
+                        "note": "Mỗi người đổ cho phía kia, và cả hai đều có lý do để làm thế. Tới nay chưa ai xác định được phát súng đầu tiên." },
+                      { "point": "Orders to the soldiers", "verdict": "silent", "says": [null, "Lính xông lên khi chưa có lệnh."],
+                        "note": "Barker thừa nhận điều bất lợi cho phía mình. Lời như vậy thường đáng tin hơn lời tự bênh vực." },
+                      { "point": "Militia killed", "verdict": "agree", "says": ["Tám người.", "Vài người; không rõ bao nhiêu."],
+                        "note": "Không mâu thuẫn: một bên biết tên từng người, một bên chỉ thấy từ xa." }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Lời tóm tắt bằng tiếng Việt, câu trích giữ nguyên văn. Nguồn: lời khai của John Parker, US National Archives; <cite lang="en">The British in Boston: The Diary of Lieutenant John Barker</cite> (1924).</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Three kinds of evidence" data-files="fields/history/js/versions.js · fields/history/css/versions.css">
+                <figure class="k-viz k-hist-versions">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sources compared</span>When did Vesuvius erupt?</h3></header>
+                  <script type="application/json">
+                  {
+                    "event": { "title": "Eruption of Vesuvius", "date": 79 },
+                    "sources": [
+                      { "name": "Pliny the Younger", "who": "Người chứng kiến từ Misenum", "type": "Letter", "date": "c. 107" },
+                      { "name": "Charcoal note", "who": "Người vô danh, trên tường một ngôi nhà ở Pompeii", "type": "Found 2018" },
+                      { "name": "Food remains", "who": "Hố khai quật ở Pompeii", "type": "Archaeology" }
+                    ],
+                    "points": [
+                      { "point": "Day and month", "verdict": "differ", "says": ["24 tháng 8, theo bản chép tay hay được dẫn nhất.", "17 tháng 10.", "Có lựu, óc chó: quả mùa thu."],
+                        "note": "Chưa ngã ngũ. Thư gốc đã mất, chỉ còn bản chép tay; quả có thể là đồ dự trữ." },
+                      { "point": "Year", "verdict": "silent", "says": [null, null, null],
+                        "note": "Dòng chữ than không ghi năm, nên cũng có thể viết từ năm trước. Năm 79 lấy từ các tác giả cổ khác." },
+                      { "point": "The eruption itself", "verdict": "silent", "says": ["Cột khói hình cây thông, tro rơi, người chạy nạn.", null, null],
+                        "note": "Chỉ lời kể mới cho biết người ta đã thấy gì. Hiện vật bù lại chỗ lời kể có thể nhớ sai." }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Nguồn: Pliny, <cite>Epistulae</cite> 6.16 và 6.20; Parco Archeologico di Pompei; P. Foss, <cite lang="en">Pliny and the Eruption of Vesuvius</cite> (2022).</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=history#versions" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

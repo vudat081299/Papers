@@ -154,3 +154,30 @@ Dùng khi học sinh phải đọc chính tư liệu: văn bản có bản dịc
 | `questions[]` | `type` (nhãn nút), `q`, `hint`; gợi ý chỉ hiện khi bấm |
 
 - Ghi rõ bản dịch của ai. Ảnh vẽ lại thì nói là vẽ lại.
+
+### Sources compared — `css/versions.css`, `js/versions.js` <!-- #versions -->
+
+Demo: [kits/history.html#versions](../../../../kits/history.html#versions)
+
+Dùng khi hai, ba nguồn kể khác nhau về cùng một sự kiện.
+
+```html
+<figure class="k-viz k-hist-versions">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sources compared</span>Title</h3></header>
+  <script type="application/json">
+  { "event": { "title": "Lexington", "date": "1775-04-19" },
+    "sources": [{ "name": "John Parker", "who": "Chỉ huy dân quân", "type": "Sworn statement", "date": "1775-04-25" }, { "name": "John Barker", "type": "Diary", "date": "1775-04-19" }],
+    "points": [{ "point": "Who fired first", "verdict": "differ", "says": ["Quân Anh.", "Dân quân."], "note": "Cách cân nhắc." }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `event` | `title`, `date`; ngày dùng để tính nguồn viết sau sự kiện bao lâu |
+| `sources[]` | hai hoặc ba: `name`, `who`, `type`, `date`, `color` |
+| `points[].says` | đúng một mục cho mỗi nguồn: chuỗi, `{ "quote", "lang", "text" }`, hoặc `null` khi nguồn không nói tới |
+| `points[].verdict` | `agree`, `differ`, `silent` (có nguồn bỏ trống) |
+| `points[].note` | cách cân nhắc chỗ ấy, hiện khi bấm dòng |
+
+- Câu trong `quote` phải đúng nguyên văn; không chắc thì thuật lại bằng `text`.
