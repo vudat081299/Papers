@@ -106,7 +106,7 @@
                     "at": [2]
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Bảng số của ví dụ kinh điển trong giáo trình Economics của Samuelson. Mỗi đơn vị bơ sau đắt hơn đơn vị trước: 1, 2, 3, 4 rồi 5 nghìn khẩu súng.</figcaption>
+                  <figcaption class="k-viz__caption">Bảng số của ví dụ kinh điển trong giáo trình Economics của Samuelson và Nordhaus. Mỗi triệu pound bơ sau đắt hơn triệu trước: 1, 2, 3, 4 rồi 5 nghìn khẩu súng.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="Two countries, comparative advantage" data-files="fields/economics/js/ppf.js · fields/economics/css/ppf.css">
@@ -121,7 +121,7 @@
                     ]
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Số công lao động của Ricardo (1817): một đơn vị vải cần 100 người ở Anh, 90 ở Bồ Đào Nha; một đơn vị rượu cần 120 và 80. Hình cho mỗi nước 3,600 người. Bồ Đào Nha giỏi hơn ở cả hai, vậy mà bấm <b lang="en">Specialise</b> thì tổng số vải giữ nguyên còn rượu tăng.</figcaption>
+                  <figcaption class="k-viz__caption">Số công lao động của Ricardo (1817): lượng vải đem đổi cần 100 người làm một năm ở Anh, 90 ở Bồ Đào Nha; lượng rượu đổi lại cần 120 và 80. Hình cho mỗi nước 3,600 người. Bồ Đào Nha giỏi hơn ở cả hai, vậy mà bấm <b lang="en">Specialise</b> thì tổng số vải giữ nguyên còn rượu tăng.</figcaption>
                 </figure>
               </div>
               <p><a href="../kit-reference.html?field=economics#ppf" lang="en">Full API reference</a></p>
@@ -180,14 +180,14 @@
                   <script type="application/json">
                   {
                     "players": ["Kicker", "Keeper"],
-                    "strategies": [["Left", "Right"], ["Left", "Right"]],
+                    "strategies": [["Other side", "Natural side"], ["Other side", "Natural side"]],
                     "payoffs": [
                       [[58, 42], [95, 5]],
                       [[93, 7], [70, 30]]
                     ]
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Phần trăm vào và không vào, làm tròn từ hơn 1,400 quả phạt đền: Palacios-Huerta, “Professionals Play Minimax”, Review of Economic Studies, 2003. Ai đoán trước được thì thua, nên cả hai phải chọn ngẫu nhiên theo tỉ lệ ghi ở đầu hàng và cột.</figcaption>
+                  <figcaption class="k-viz__caption">Phần trăm vào và không vào, làm tròn từ 1,417 quả phạt đền: Palacios-Huerta, “Professionals Play Minimax”, Review of Economic Studies, 2003. <span lang="en">Natural side</span> là góc thuận: với người đá chân phải, đó là góc bên trái của họ. Ai để lộ ý định thì chịu thiệt, nên cả hai chọn ngẫu nhiên theo tỉ lệ ghi ở đầu hàng và cột.</figcaption>
                 </figure>
               </div>
               <p><a href="../kit-reference.html?field=economics#payoff" lang="en">Full API reference</a></p>
@@ -263,29 +263,29 @@
                           { "label": "Cash and equivalents", "values": [29965, 23646] },
                           { "label": "Marketable securities", "values": [31590, 24658] },
                           { "label": "Accounts receivable", "values": [29508, 28184] },
-                          { "label": "Vendor receivables", "values": [31477, 32748] },
+                          { "label": "Vendor non-trade receivables", "values": [31477, 32748] },
                           { "label": "Inventories", "values": [6331, 4946] },
                           { "label": "Other current assets", "values": [14695, 21223] }
                         ] },
                         { "label": "Non-current assets", "items": [
                           { "label": "Marketable securities", "values": [100544, 120805] },
-                          { "label": "Property and equipment", "values": [43715, 42117] },
-                          { "label": "Other non-current", "values": [64758, 54428] }
+                          { "label": "Property, plant and equipment", "values": [43715, 42117] },
+                          { "label": "Other non-current assets", "values": [64758, 54428] }
                         ] }
                       ] },
                       { "label": "Liabilities and equity", "items": [
                         { "label": "Current liabilities", "values": [145308, 153982] },
                         { "label": "Non-current liabilities", "values": [145129, 148101] },
                         { "label": "Shareholders’ equity", "items": [
-                          { "label": "Common stock", "values": [73812, 64849] },
+                          { "label": "Common stock and paid-in capital", "values": [73812, 64849] },
                           { "label": "Accumulated deficit", "values": [-214, -3068] },
-                          { "label": "Other comprehensive loss", "values": [-11452, -11109] }
+                          { "label": "Accumulated other comprehensive loss", "values": [-11452, -11109] }
                         ] }
                       ] }
                     ]
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Nguồn: Apple Inc., Form 10-K năm tài chính 2023, bảng cân đối hợp nhất; nợ phải trả gộp theo ngắn hạn, dài hạn. Hai vế luôn bằng nhau: mọi tài sản đều do chủ nợ hoặc cổ đông góp vào.</figcaption>
+                  <figcaption class="k-viz__caption">Nguồn: Apple Inc., Form 10-K năm tài chính 2023, bảng cân đối hợp nhất; nợ phải trả gộp theo ngắn hạn, dài hạn. Hai vế luôn bằng nhau: tài sản nào cũng có nguồn, hoặc đi vay, hoặc là vốn của cổ đông.</figcaption>
                 </figure>
               </div>
               <p><a href="../kit-reference.html?field=economics#statement" lang="en">Full API reference</a></p>
@@ -301,7 +301,7 @@
                     "rate": 0.08, "currency": "$", "period": "Year"
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Số minh hoạ. Mũi tên là số tiền ghi trên giấy, cột đặc là giá trị quy về hôm nay. Kéo lãi suất tới đúng IRR thì NPV bằng 0.</figcaption>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Mũi tên là số tiền ghi trên giấy, cột đặc là giá trị quy về hôm nay. Kéo lãi suất qua IRR, khoảng 11.5%, thì NPV đổi từ dương sang âm.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="Compound interest" data-files="fields/economics/js/cashflow.js · fields/economics/css/cashflow.css">
