@@ -1,0 +1,8 @@
+/* AES STATE — ba lưới 4 × 4: trước, phép biến đổi, sau. JS: js/aes.js */
+.k-crypto-aes { --k-reserve: 662px; }
+@media (max-width: 640px) { .k-crypto-aes { --k-reserve: 1010px; } }
+.k-crypto-aes__cell { cursor: pointer; }
+.k-crypto-aes__how { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 var(--s3); margin: 0 !important; padding: var(--s2) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-3); font-size: 13px; line-height: 1.6; }
+.k-crypto-aes__how b { color: var(--ink); font: 600 13px/1.6 var(--mono); }
+.k-crypto-aes__ops { padding: 0 var(--s4) var(--s3); }
+.k-crypto-aes .k-readouts dd { overflow-wrap: anywhere; }

@@ -1,0 +1,13 @@
+/* SHAMIR SECRET SHARING — đa thức và các mảnh, bảng nội suy Lagrange. JS: js/shamir.js */
+.k-crypto-shamir { --k-reserve: 652px; }
+.k-crypto-shamir__in { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: var(--s4); }
+.k-crypto-shamir__in > div { min-width: 0; }
+.k-crypto-shamir__tab { overflow-x: auto; border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); }
+.k-crypto-shamir__tab .k-table { margin: 0; }
+.k-crypto-shamir__tab :is(th, td) { padding-inline: var(--s2) !important; }
+.k-crypto-shamir__sum { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); margin: var(--s2) 0 0 !important; padding: var(--s2) var(--s3); border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+.k-crypto-shamir__sum b { color: var(--ink); font: 700 16px/1.4 var(--mono); }
+.k-crypto-shamir__sum.is-ok { border-color: var(--c2); background: var(--viz-hot-soft); }
+.k-crypto-shamir__use { padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
+.k-crypto-shamir__use > fieldset { margin: 0; }
+@media (max-width: 640px) { .k-crypto-shamir { --k-reserve: 980px; } .k-crypto-shamir__in { grid-template-columns: minmax(0, 1fr); } }

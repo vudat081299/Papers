@@ -1,0 +1,29 @@
+/* HASH — bản đồ 256 bit của hai mã băm; chuỗi khối Merkle–Damgård. JS: js/hash.js */
+.k-crypto-hash { --k-reserve: 570px; }
+.k-crypto-hash .k-viz__stage { display: grid; gap: var(--s3); }
+.k-crypto-hash .k-viz__stage > .k-legend { margin: 0; justify-content: center; }
+.k-crypto-hash__ab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.k-crypto-hash__ab > div { min-width: 0; padding: var(--s2) var(--s3); border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); }
+.k-crypto-hash__ab .k-label { margin: 0 0 4px !important; }
+.k-crypto-hash__ab code { display: flex; flex-wrap: wrap; gap: 0 8px; padding: 0; background: none; color: var(--ink-3); font: 500 13px/1.6 var(--mono); }
+.k-crypto-hash__ab code b { color: color-mix(in oklab, var(--c2) 66%, var(--ink)); font-weight: 700; }
+.k-crypto-hash__map { display: grid; grid-template-columns: repeat(32, var(--q, 8px)); gap: var(--g, 2px); justify-content: center; }
+.k-crypto-hash__map i { aspect-ratio: 1; border-radius: 22%; background: var(--viz-mute); transition: background var(--dur) var(--ease); }
+.k-crypto-hash__map i.is-1 { background: var(--viz-3); }
+.k-crypto-hash__map i.is-diff { background: var(--c2); }
+.k-crypto-hash__scroll { position: relative; min-width: 0; overflow-x: auto; }
+.k-crypto-hash__dump { padding: var(--s2) var(--s3) var(--s3); border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); }
+.k-crypto-hash__dump .k-label { margin: 0 0 6px !important; }
+.k-crypto-hash__bytes { display: grid; grid-template-columns: repeat(var(--n, 16), var(--q, 30px)); gap: var(--g, 2px); font: 500 12px/1 var(--mono); }
+.k-crypto-hash__bytes span { --c: var(--viz-mute); display: grid; place-items: center; height: 22px; border-radius: 4px; background: color-mix(in oklab, var(--c) 24%, var(--viz-card)); color: var(--ink); }
+.k-crypto-hash__bytes .is-s { --c: var(--viz-5); }
+.k-crypto-hash__bytes .is-m { --c: var(--viz-3); }
+.k-crypto-hash__bytes .is-l { --c: var(--c3); }
+.k-crypto-hash__bytes .is-x { --c: var(--c2); }
+.k-crypto-hash__txt { margin: 6px 0 0 !important; color: var(--ink-3); font: 500 12px/1.5 var(--mono); overflow-wrap: anywhere; }
+.k-crypto-hash .k-readouts dd { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .k-crypto-hash { --k-reserve: 620px; }
+  .k-crypto-hash__ab { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .k-crypto-hash__ab code { font-size: 12px; }
+}
