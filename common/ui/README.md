@@ -231,9 +231,10 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 | `css/tokens/` | `colors.css` (sáng, tối), `typography.css`, `spacing.css` (khoảng, bo, cao, khổ), `motion.css` |
 | `css/base/` | `reset.css`, `elements.css` (chữ trong `.k-article`), `layout.css` (khung trang, cột đọc) |
 | `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` (riêng `matrix.css` đi với `js/viz/matrix.js`) |
-| `css/utilities/utilities.css` | lớp một việc, luật in |
+| `css/utilities/utilities.css` | lớp một việc |
+| `css/utilities/print.css`, `forced-colors.css` | luật in; chế độ tương phản cao |
 | `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap`, `data-k-hub` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
-| `js/core/` | `dom.js`, `tex.js` (nhận biết `$…$`), `strings.js` (chữ của kit), `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `sidenav.js` (danh sách link của cột trái, dựng trước lần vẽ đầu), `loader.js` (bản đồ markup → module) |
+| `js/core/` | `dom.js`, `tex.js` (nhận biết `$…$`), `strings.js` (chữ của kit), `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `print.js` (in bằng theme sáng, mở khối gập), `lint.js` (báo lỗi viết, chỉ ở máy), `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `sidenav.js` (danh sách link của cột trái, dựng trước lần vẽ đầu), `loader.js` (bản đồ markup → module) |
 | `fields/<ngành>/` | bộ theo ngành, trang tự gắn (Field kits) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
@@ -297,6 +298,20 @@ Mọi chữ kit tự viết ra trang đi qua `Kit.t('câu tiếng Anh', {n: 2})`
 
 - Danh sách khoá: `Kit.strings.vi` (lời nói), `Kit.strings.viUi` (nhãn).
 - Component mới: đừng viết chữ thẳng trong JS; gọi `Kit.t`, thêm bản dịch vào `vi` hoặc `viUi`.
+
+### Authoring checks — `js/core/lint.js` <!-- #lint -->
+
+Mở trang ở `localhost`, `127.0.0.1` hoặc `file://` thì kit báo ở console những lỗi viết hay gặp; trang đã đăng không nạp file này.
+
+- JSON: trường không khối nào đọc (gõ sai tên, đặt sai khối), thiếu trường bắt buộc, kèm đường dẫn tới khối (`blocks[3].items[0]`).
+- Số tab khác số panel; quiz không có đáp án đúng, hoặc có hơn một mà không phải `k-multi`; thuật ngữ thiếu trong glossary.
+- Component mới: `if (Kit.lint) Kit.lint('tên', 'câu báo', phần_tử)`. Khối JSON mới: thêm trường bắt buộc vào `NEED` trong `content.js`.
+
+### Print and high contrast — `utilities/print.css`, `utilities/forced-colors.css` <!-- #print -->
+
+- In: luôn theme sáng, mở mọi `details`, hiện mọi bước của stepper và mọi tab (kèm tên tab), bảng cuộn trải hết, bỏ nút và điều hướng. Đáp án quiz chưa trả lời vẫn giấu.
+- Component có phần bị ẩn bằng JS: thêm luật hiện ra vào `print.css`.
+- `forced-colors` (chế độ tương phản cao của hệ điều hành) bỏ hết màu nền: trạng thái "đang chọn" chỉ phân biệt bằng nền thì thêm vào `forced-colors.css`.
 
 ### Text styles — `elements.css`, `layout.css` <!-- #text -->
 

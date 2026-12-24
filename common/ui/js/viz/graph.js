@@ -33,6 +33,7 @@
         t: V.text(g, 0, 0, '', { 'text-anchor': 'middle', class: 'k-t-strong' }), s: V.text(g, 0, 0, '', { 'text-anchor': 'middle', class: 'k-t-mono' }) };
       if (!n.onClick) return;
       set(g, { tabindex: 0, role: 'button' });
+      V.live(g);
       g.classList.add('k-gnode--btn');
       g.addEventListener('click', function () { N[n.id].onClick(n.id); });
       g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); N[n.id].onClick(n.id); } });

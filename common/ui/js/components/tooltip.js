@@ -118,7 +118,7 @@ Kit.define('tooltip', function (Kit) {
         if (e.key === 'Escape' && cur) { e.preventDefault(); hide(true); return; }   // Esc: tắt tooltip trước, chưa đóng popup chứa nó
         if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.term:not(a):not(button)')) { e.preventDefault(); show(e.target, true); }
       });
-      addEventListener('scroll', function (e) { if (cur && e.target.contains(cur)) { if (pinned) place(cur); else hide(true); } }, { passive: true, capture: true });
+      addEventListener('scroll', function (e) { if (cur && e.target.contains(cur)) { if (pinned || cur === document.activeElement) place(cur); else hide(true); } }, { passive: true, capture: true });
       addEventListener('resize', function () { if (cur) place(cur); });
       Kit.on('modal', function () { if (cur) hide(true); });
       new MutationObserver(function (ms) {

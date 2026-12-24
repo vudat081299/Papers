@@ -14,7 +14,7 @@
     var svg = V.svg(container, { w: C * S + 2 * m, h: R * S + 2 * m, label: o.label || 'Grid', minFont: { max: 1.3 } });
     svg.style.maxWidth = (o.maxW || C * S + 2 * m) + 'px'; svg.style.width = 'calc(100% + ' + 2 * m + 'px)'; svg.style.margin = -m / 2 + 'px ' + -m + 'px';   // m là chỗ của vòng focus: kéo ra ngoài để ô đầu thẳng mép với nhãn
     var g = V.el('g', { class: 'k-wgrid', transform: 'translate(' + m + ',' + m + ')' }, svg), cells = [];
-    if (o.onMove) { g.setAttribute('tabindex', 0); g.setAttribute('role', 'application'); g.setAttribute('aria-roledescription', 'grid, arrow keys move'); }
+    if (o.onMove) { g.setAttribute('tabindex', 0); g.setAttribute('role', 'application'); g.setAttribute('aria-roledescription', 'grid, arrow keys move'); V.live(g); }
     M.forEach(function (row, r) { cells.push(row.map(function (_, c) {
       var e = V.el('rect', { class: 'k-cell' + (o.gray === true ? ' k-cell--px' : '') + (o.onMove ? ' k-hot' : ''), x: c * S + gap / 2, y: r * S + gap / 2, width: S - gap, height: S - gap, rx: rx }, g);
       if (o.onMove) e.addEventListener('click', function () { go(Math.round((r - (h - 1) / 2) / st), Math.round((c - (w - 1) / 2) / st)); });

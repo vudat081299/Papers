@@ -24,7 +24,8 @@
   /* Chưa chọn (và trang không tự ghi class="dark" / "light") mà hệ điều hành tối: gắn html.dark, để màu trang ghi đè ở html.dark { … } cũng ăn. theme.js theo dõi tiếp. */
   if (t === 'dark' || t === 'light') { document.documentElement.classList.remove('dark', 'light'); document.documentElement.classList.add(t); }
   else if (!/(^| )(dark|light)( |$)/.test(document.documentElement.className) && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
-  ['js/core/dom.js', 'js/core/tex.js', 'js/core/strings.js', 'js/core/base-url.js', 'js/core/sidenav.js', 'js/core/input-mode.js', 'js/core/libs.js', 'js/core/events.js', 'js/core/storage.js'].concat(box ? 'js/core/sandbox.js' : [], 'js/core/anchor.js', 'js/core/loader.js').forEach(function (f) {
+  var dev = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname);   // mở ở máy: thêm bộ báo lỗi viết (core/lint.js)
+  ['js/core/dom.js', 'js/core/tex.js', 'js/core/strings.js', 'js/core/base-url.js', 'js/core/sidenav.js', 'js/core/input-mode.js', 'js/core/libs.js', 'js/core/events.js', 'js/core/storage.js', 'js/core/print.js'].concat(dev ? 'js/core/lint.js' : [], box ? 'js/core/sandbox.js' : [], 'js/core/anchor.js', 'js/core/loader.js').forEach(function (f) {
     var s = document.createElement('script');
     s.src = Kit.base + f;
     s.async = false;                                     // script chèn động mà async=false chạy đúng thứ tự chèn

@@ -70,4 +70,6 @@
 @import url("css/components/field-switch.css");
 
 @import url("css/utilities/utilities.css");
+@import url("css/utilities/print.css");
+@import url("css/utilities/forced-colors.css");
 @import url("css/utilities/reserve.css");

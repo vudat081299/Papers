@@ -28,6 +28,7 @@ Kit.define('tabs', function (Kit) {
     mount: function (scope) {
       Kit.$$('.k-tabs', scope).filter(function (r) { return !Kit.$('.k-tabs__list[role]', r); }).forEach(function (root) {
         var p = parts(root), list = Kit.$('.k-tabs__list', root);
+        if (Kit.lint && p.tabs.length !== p.panels.length) Kit.lint('tabs', p.tabs.length + ' tabs but ' + p.panels.length + ' panels; tab n shows panel n', root);
         list.setAttribute('role', 'tablist');
         p.tabs.forEach(function (t, i) {
           var panel = p.panels[i];
@@ -39,6 +40,7 @@ Kit.define('tabs', function (Kit) {
             panel.setAttribute('role', 'tabpanel');
             panel.setAttribute('aria-labelledby', t.id);
             panel.tabIndex = 0;
+            panel.setAttribute('data-label', t.textContent.trim());   // tên tab, hiện khi in (utilities/print.css)
             t.setAttribute('aria-controls', panel.id);
           }
           t.addEventListener('click', function () { select(root, i); });

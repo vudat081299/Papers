@@ -14,9 +14,9 @@
 .k-choice > input::before { content: ""; width: 12px; height: 12px; background: var(--on-accent); opacity: 0;
   -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
   --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.2 6.4 2.5 2.4 5-5.4'/%3E%3C/svg%3E"); }
-.k-choice > input:checked, .k-choice > input:indeterminate { border-color: var(--accent); background: var(--accent); }
-.k-choice > input:checked::before, .k-choice > input:indeterminate::before { opacity: 1; }
-.k-choice > input:indeterminate::before { height: 2px; -webkit-mask: none; mask: none; }
+.k-choice > input:checked, .k-choice > input[type=checkbox]:indeterminate { border-color: var(--accent); background: var(--accent); }
+.k-choice > input:checked::before, .k-choice > input[type=checkbox]:indeterminate::before { opacity: 1; }
+.k-choice > input[type=checkbox]:indeterminate::before { height: 2px; -webkit-mask: none; mask: none; }
 .k-choice > input[type=radio] { border-radius: 50%; }
 .k-choice > input[type=radio]::before { width: 8px; height: 8px; border-radius: 50%; -webkit-mask: none; mask: none; }
 .k-choice > input[role=switch] { justify-items: start; width: 34px; height: 20px; margin-top: 0; padding: 0 2px; border-radius: var(--r-pill); }

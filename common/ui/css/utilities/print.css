@@ -1,0 +1,18 @@
+/* IN RA GIẤY — nền trắng, đủ nội dung: bước và tab đang ẩn hiện hết, bảng cuộn trải hết; bỏ điều hướng và nút bấm.
+   Theme sáng và mở khối gập: js/core/print.js. Đáp án tự kiểm chưa trả lời thì vẫn giấu. */
+@media print {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  html, body { background: #fff; }
+  .k-nav, .k-toc, .k-fab, .k-pager, .k-footer, .k-controls, .k-skip, .k-tip,
+  .k-tabs:has(> .k-tabs__panel) > .k-tabs__list, .k-stepper__bar, .k-stepper__nav, .k-quiz__foot, .k-sheet__tools, .k-codeblock__bar .k-btn, .k-anchor { display: none !important; }
+  .k-details, .k-viz, .k-callout, .k-quiz, .k-stepper__step, .k-section__head { break-inside: avoid; }
+  h2, h3, h4, .k-section__head { break-after: avoid; }
+  details::details-content { content-visibility: visible; height: auto; opacity: 1; }
+  .k-stepper__step[hidden], .k-tabs__panel[hidden] { display: block !important; }
+  .k-stepper__step + .k-stepper__step { border-top: 1px dashed var(--line); }
+  .k-stepper, .k-stepper__steps { min-height: 0 !important; }
+  .k-tabs__panel[data-label]::before { content: attr(data-label); display: block; margin-bottom: var(--s2); color: var(--ink); font: 650 var(--fs-body)/1.35 var(--display); }
+  .k-sheet, .k-sheet__scroll, .k-tablewrap, [data-k-scroll-x], pre { max-height: none !important; overflow: visible !important; -webkit-mask: none !important; mask: none !important; }
+  .k-table thead th { position: static !important; }
+  pre { white-space: pre-wrap; }
+}

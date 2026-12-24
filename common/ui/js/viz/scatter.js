@@ -58,6 +58,7 @@
         'aria-label': (p.aria || p.label || p.id) + (one ? '' : ' ' + fmt(p.x, p.y) + ', arrow keys move it'),
         'aria-valuenow': one ? v : null, 'aria-valuemin': one ? b[0] : null, 'aria-valuemax': one ? b[1] : null, 'aria-valuetext': one ? V.fmt(v) : null } : { tabindex: null, role: null, 'aria-roledescription': null, 'aria-label': null, 'aria-valuenow': null, 'aria-valuemin': null, 'aria-valuemax': null, 'aria-valuetext': null };
       Object.keys(a).forEach(function (k) { if (a[k] == null) e.g.removeAttribute(k); else e.g.setAttribute(k, a[k]); });
+      if (on) V.live(e.g);
     }
     function update(list, a) {
       if (list) points = list;

@@ -1,6 +1,6 @@
 /* viz/svg.js — dựng SVG / canvas và tooltip nhỏ trong khung viz.
    Xuất: V.svg(container, {w, h, label, palette}) → <svg class="k-svg" viewBox="0 0 w h"> co giãn theo bề rộng; palette: bảng màu riêng của svg này (V.palette);
-   V.el(tag, attrs, parent) → phần tử SVG; V.text(parent, x, y, str, attrs); V.clear(node); V.defs(svg) → <defs> của svg;
+   V.el(tag, attrs, parent) → phần tử SVG (có tabindex: svg thành role="group"; gắn tabindex sau thì gọi V.live(phần tử)); V.text(parent, x, y, str, attrs); V.clear(node); V.defs(svg) → <defs> của svg;
    V.canvas(container, {h, label}) → {canvas, ctx, w, h, resize()} (nét theo devicePixelRatio, tự đo lại khi đổi cỡ);
    V.tip(stage) → {show(x, y, text), hide()} — x, y tính theo pixel trong stage. */
 (function (Kit) {
@@ -17,7 +17,13 @@
       else e.setAttribute(k, v);
     });
     if (parent) parent.appendChild(e);
+    if (e.hasAttribute('tabindex')) V.live(e);
     return e;
+  };
+  /** Phần tử trong svg nhận được focus: svg đổi role img → group, vì img che mọi thứ bên trong khỏi trình đọc màn hình. */
+  V.live = function (e) {
+    var s = e.ownerSVGElement;
+    if (s && s.getAttribute('role') === 'img') s.setAttribute('role', 'group');
   };
   V.text = function (parent, x, y, str, attrs) {
     return V.el('text', Object.assign({ x: x, y: y, text: str }, attrs || {}), parent);

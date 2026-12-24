@@ -1,0 +1,23 @@
+/* CHẾ ĐỘ TƯƠNG PHẢN CAO CỦA HỆ ĐIỀU HÀNH (forced-colors) — trình duyệt bỏ mọi màu nền, nên thứ chỉ phân biệt bằng nền
+   (tab, nút bật, bước, trang đang mở) phải tô lại bằng màu hệ thống. Thêm component có trạng thái "đang chọn" thì thêm vào danh sách này. */
+@media (forced-colors: active) {
+  .k-tabs__tab:is([aria-selected=true], [aria-current=page]), .k-btn[aria-pressed=true], .k-btn-group > .k-btn[aria-pressed=true], .k-icbtn[aria-pressed=true]:not([data-k-theme]),
+  .k-token[aria-pressed=true], .k-match__item[aria-pressed=true], .k-labelled__dot[aria-pressed=true], .k-labelled__list button[aria-pressed=true],
+  .k-multi .k-quiz__opt[aria-checked=true], .k-hub__view[aria-pressed=true], .k-hub__hit[aria-selected=true], .k-dd__opt[aria-selected=true],
+  .k-nav__link[aria-current=page], .k-nav__chapters a[aria-current=page] {
+    forced-color-adjust: none; border-color: Highlight !important; background: Highlight !important; color: HighlightText !important;
+  }
+  .k-tabs__tab:is([aria-selected=true], [aria-current=page]) *, .k-btn[aria-pressed=true] *, .k-token[aria-pressed=true] *, .k-nav__chapters a[aria-current=page] *, .k-dd__opt[aria-selected=true] * { color: HighlightText !important; }
+  .k-stepper__dot::after { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
+  .k-stepper__dot.is-done::after { background: CanvasText; }
+  .k-stepper__dot.is-on::after { border-color: Highlight; background: Highlight; }
+  .k-choice > input, .k-choice > input::before { forced-color-adjust: none; }
+  .k-choice > input { border-color: CanvasText; background: Canvas; }
+  .k-choice > input[role=switch]::before { background: CanvasText; }
+  .k-choice > input:checked, .k-choice > input[type=checkbox]:indeterminate { border-color: Highlight; background: Highlight; }
+  .k-choice > input:checked::before, .k-choice > input[type=checkbox]:indeterminate::before { background: HighlightText; }
+  .k-range { forced-color-adjust: none; --k-range-c: Highlight; --line: CanvasText; --surface: Canvas; }
+  .k-quiz__opt.is-right, .k-quiz__opt.is-wrong { border-width: 2px; }
+  .k-progress__bar, .k-toc__list a.is-active::before { forced-color-adjust: none; background: Highlight; }
+  .k-toc__list a:is(.is-active, [aria-current]) { color: Highlight; }
+}
