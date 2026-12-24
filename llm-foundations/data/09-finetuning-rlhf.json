@@ -192,7 +192,7 @@
           "caption": [
             "Kéo β (thang log, 0.05 → 100) hoặc bấm nút β có sẵn, rồi bật *Reward model is wrong*: r(D bịa) đổi từ −1 thành 3 — reward model bị lừa. **Để ý:** khi reward model sai, β nhỏ làm $\\pi^*$ dồn vào câu **bịa** — minh hoạ [[reward hacking]] / tối ưu quá đà; β lớn bảo vệ nhờ giữ gần SFT.",
             {"type": "details", "summary": "About this figure", "blocks": [
-              "Cột xám = $\\pi_{SFT}$, cột màu = $\\pi^*$; đồ thị bên phải là đường cong đánh đổi E\\[r\\] theo KL khi β chạy hết dải, chấm tròn là β hiện tại. \"True quality\" vẫn tính D = −1.",
+              "Đồ thị là đường cong đánh đổi E\\[r\\] theo KL khi β chạy hết dải: chấm đỏ cam là β hiện tại, chấm nhỏ là các β có nút bấm sẵn, vạch đứt phía trên là điểm cao nhất có thể đạt (dồn hết vào câu có r lớn nhất). Trong thẻ xác suất, thanh dày là $\\pi^*$, thanh mảnh có viền là $\\pi_{SFT}$; thanh đỏ cam là câu $\\pi^*$ chọn nhiều nhất. Đường đứt \"true quality\" vẫn tính D = −1.",
               "Đây là bài toán một bước (bandit) có nghiệm dạng đóng; PPO thật tối ưu xấp xỉ bằng gradient trên không gian câu trả lời khổng lồ, không đạt đúng nghiệm này."
             ]}
           ],
