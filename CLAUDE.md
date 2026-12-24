@@ -147,7 +147,9 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 ## Git
 
-- Commit và push thẳng lên `main`. Không tạo nhánh phụ, không dùng worktree.
+- Mọi phiên, kể cả phiên cloud, làm trên `main`: commit và push thẳng. Không tạo nhánh phụ, không dùng worktree.
+- Bắt đầu: `git fetch origin main && git checkout main && git pull --ff-only`. Phiên cloud hay mở sẵn ở một nhánh `claude/…` cũ hơn `main`.
+- Push bị từ chối vì `main` có commit mới: `git pull --no-rebase` rồi push lại.
 - Repo public: không ghi tên người thật, nơi làm việc, thông tin riêng — kể cả trong commit message.
 - Một yêu cầu nhiều phần: mỗi phần một commit, trang chạy được ở mọi commit.
 - Đã push thì đừng amend. Force-push phải hỏi chủ repo.
