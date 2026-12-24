@@ -1,0 +1,44 @@
+# Quyết định có đánh đổi
+
+Chỉ ghi khi đã chọn giữa nhiều phương án và phương án được chọn có cái giá phải trả. Luật thường thì ghi ở `CLAUDE.md`.
+Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **Xem lại khi**. Đổi quyết định thì sửa mục cũ, đừng thêm mục mới bên cạnh.
+
+## 1. Content nằm ở JSON, tách khỏi HTML và JS
+
+- **Chọn**: chữ ở `data/*.json`, kit dựng ra lúc mở trang.
+- **Phương án khác**: viết thẳng trong HTML; viết Markdown.
+- **Được**: sửa chữ không đụng code, sửa code không phải đọc chữ; mọi trang dùng chung một cách trình bày; kiểm tự động được.
+- **Mất**: phải mở qua HTTP, `file://` không chạy; không có JavaScript thì không có chữ; phải học cú pháp khối.
+- **Xem lại khi**: cần máy tìm kiếm đọc được chữ của trang mà không chạy JavaScript.
+
+## 2. Không build, không framework
+
+- **Chọn**: HTML, CSS, JS thường; GitHub Pages phục vụ thẳng thư mục.
+- **Phương án khác**: React, Astro hoặc một bộ sinh trang tĩnh.
+- **Được**: không phải cài gì, không có bản build cũ hay phụ thuộc hết hạn; mở file nào ra là đúng thứ đang chạy.
+- **Mất**: phải tự viết và tự nuôi component; thanh trên, chân trang lặp lại ở từng file HTML.
+- **Xem lại khi**: phần khung lặp lại phải sửa ở nhiều trang quá thường xuyên.
+
+## 3. UI Kit gom vào một thư mục `common/ui/`
+
+- **Chọn**: component, khuôn, trang mẫu, công cụ của kit nằm chung một thư mục, chép đi là dùng được.
+- **Phương án khác**: để trang mẫu, khuôn, công cụ rải ở gốc repo; tách kit thành repo hay gói npm riêng.
+- **Được**: đưa cho người khác chỉ là chép một thư mục; agent chỉ cần đọc một chỗ.
+- **Mất**: địa chỉ trang mẫu dài hơn, địa chỉ cũ phải chuyển hướng bằng `404.html`; kit ở nhiều repo thì phải tự chép bản mới.
+- **Xem lại khi**: có từ hai repo trở lên cùng dùng kit.
+
+## 4. Làm và push thẳng trên `main`
+
+- **Chọn**: mọi phiên commit và push vào `main`, không nhánh, không pull request.
+- **Phương án khác**: mỗi việc một nhánh, gộp qua pull request.
+- **Được**: không có nhánh cũ lệch nhau, sửa xong là lên trang ngay.
+- **Mất**: lỗi lọt qua thì trang thật hỏng ngay; không có bước duyệt.
+- **Xem lại khi**: có thêm người cùng sửa.
+
+## 5. Gate nhẹ trước commit, không CI
+
+- **Chọn**: hook của agent chạy lint tĩnh khoảng một giây. Đo trên trình duyệt (`tools/check.cjs`) chạy tay khi cần.
+- **Phương án khác**: bắt đo đủ trên trình duyệt trước mỗi lần push; chạy CI trên GitHub.
+- **Được**: không làm chậm việc; lỗi cú pháp, link hỏng, content lẫn vào code bị chặn chắc chắn.
+- **Mất**: lỗi chỉ thấy khi chạy (tràn ngang, lỗi console) phụ thuộc vào việc có nhớ chạy `check.cjs`; commit ngoài Claude Code không qua hook.
+- **Xem lại khi**: lỗi hiển thị lọt lên trang nhiều lần.
