@@ -11,6 +11,7 @@
      age(born, at) → {min, max};  ageText(born, at) → "31", "19–20"
      canChi(y) → "Kỷ Dậu" (tên năm âm lịch bắt đầu trong năm y)
      ticks(t0, t1, n, ce) → [{t, text, major}]   vạch chia tròn theo năm lịch sử, tới tháng và ngày khi phóng to
+     lock(nút, bool) → khoá nút tới hạn bằng aria-disabled, giữ focus
      crosses(list) → true khi danh sách ngày có năm trước Công nguyên (thì nên ghi CE) */
 Kit.define('hist-years', function () {
   'use strict';
@@ -104,6 +105,9 @@ Kit.define('hist-years', function () {
   }
   function crosses(list) { return list.some(function (v) { var p = parse(v); return p && p.y < 0; }); }
 
-  return { parse: parse, toAstro: toAstro, fromAstro: fromAstro, fmt: fmt, range: range, between: between, distance: distance, century: century, centuryName: centuryName,
+  /* Nút tới hạn: khoá mà vẫn giữ focus, để người dùng bàn phím không bị rơi về đầu trang. */
+  function lock(btn, on) { if (on) btn.setAttribute('aria-disabled', 'true'); else btn.removeAttribute('aria-disabled'); }
+
+  return { lock: lock, parse: parse, toAstro: toAstro, fromAstro: fromAstro, fmt: fmt, range: range, between: between, distance: distance, century: century, centuryName: centuryName,
     age: age, ageText: ageText, canChi: canChi, ticks: ticks, crosses: crosses, group: group };
 });

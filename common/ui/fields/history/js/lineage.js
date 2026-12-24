@@ -113,12 +113,13 @@ Kit.define('hist-lineage', function (Kit) {
       return { title: n.name, tag: [n.r ? when(n) : null, n.r && n.r[1] && n.r[1].y !== n.r[0].y ? Y.distance({ y: n.r[0].y, t: n.r[0].t }, { y: n.r[1].y, t: n.r[1].t }) : null, n.rel || null].filter(Boolean).join(' · '), text: n.p.text };
     }), d.hint || 'Bấm một người để xem tổ tiên và con cháu, hoặc đi lần lượt theo thứ tự nối ngôi.');
     var what = d.title || 'ruler', prev = Kit.h('button', { type: 'button', class: 'k-btn k-btn--sm', onclick: function () { step(-1); } }, 'Previous'), next = Kit.h('button', { type: 'button', class: 'k-btn k-btn--sm', onclick: function () { step(1); } }, 'Next ' + what);
-    V.ui(f.fig, { ui: line.length > 1 ? [V.ui.controls([prev, next]), info] : [info] });
+    V.ui(f.fig, { ui: line.length > 1 ? [V.ui.controls([Kit.h('div', { class: 'k-hist-lineage__ctl' }, [prev, next])]), info] : [info] });
     function step(k) {
       var i = cur && cur.no ? cur.no - 1 + k : k > 0 ? 0 : line.length - 1;
       set(line[Kit.clamp(i, 0, line.length - 1)]);
-      if (scroll.scrollWidth > scroll.clientWidth) scroll.scrollTo({ left: cur.cx - scroll.clientWidth / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      center(cur, matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
     }
+    function center(n, how) { if (scroll.scrollWidth > scroll.clientWidth) scroll.scrollTo({ left: n.cx - scroll.clientWidth / 2, behavior: how }); }
     function set(n) { cur = n; paint(); }
     function paint() {
       if (!info) return;
@@ -130,10 +131,11 @@ Kit.define('hist-lineage', function (Kit) {
         if (n.g) { n.g.classList.toggle('is-up', up.indexOf(n) >= 0); n.g.classList.toggle('is-down', dn); }
       });
       arrow(cur && cur.no > 1 ? line[cur.no - 2] : null, cur);
-      prev.disabled = !!cur && cur.no === 1; next.disabled = !!cur && cur.no === line.length;
+      Y.lock(prev, !!cur && cur.no === 1); Y.lock(next, !!cur && cur.no === line.length);
       info.show(cur ? cur.i : null);
     }
     if (d.open) cur = f.need(by[d.open], 'Không có người "' + d.open + '".');
     paint();
+    center(cur || roots[0], 'auto');          // cây rộng hơn khung: mở ra ở người đang chọn, hoặc ở tổ
   });
 });

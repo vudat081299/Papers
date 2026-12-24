@@ -26,6 +26,7 @@ Kit.define('hist-source', function (Kit) {
       var box = Kit.h('div', { class: 'k-hist-source__sheet', lang: lang || null }, paras.map(function (p) {
         return Kit.h('p', null, [].concat(p).map(function (s) {
           if (typeof s === 'string') return s;
+          f.need(s && s.mark, 'Mỗi chỗ có chú giải trong "text" cần "mark": chữ được đánh dấu.');
           var i = n++;
           if (first) notes[i] = { title: s.title || s.mark, text: s.note };
           else if (notes[i]) { if (s.note) notes[i].text = notes[i].text || s.note; } else notes[i] = { title: s.title || s.mark, text: s.note };
@@ -37,6 +38,7 @@ Kit.define('hist-source', function (Kit) {
     var paper, sheets = [], head = null;
     if (d.image) {
       paper = Kit.h('div', { class: 'k-hist-source__pic' }, [Kit.h('img', { src: d.image, alt: d.alt, loading: 'lazy', width: d.width, height: d.height })].concat((d.marks || []).map(function (m, i) {
+        f.need(m.title && [m.x, m.y, m.w, m.h].every(function (v) { return typeof v === 'number'; }), 'Mỗi mục của "marks" cần "title" và "x", "y", "w", "h" (phần trăm của ảnh).');
         notes[i] = { title: m.title, text: m.note };
         var b = mark(i, [Kit.h('span', null, String(i + 1))], 'k-hist-source__spot', '--x: ' + m.x + '%; --y: ' + m.y + '%; --w: ' + m.w + '%; --h: ' + m.h + '%');
         if (m.h < 8) b.classList.add('is-small');
@@ -70,9 +72,9 @@ Kit.define('hist-source', function (Kit) {
     if (qs.length) {
       var hint = f.toggle({ label: 'Show a hint', on: false, onChange: function (on) { box.classList.toggle('is-open', on); hint.textContent = on ? 'Hide the hint' : 'Show a hint'; } });
       var list = qs.map(function (q) { return Kit.h('div', { class: 'k-hist-source__q' }, [Kit.h('p', { class: 'k-hist-source__ask' }, q.q), Kit.h('p', { class: 'k-hist-source__hint' }, q.hint)]); });
-      var ask = function (i) { list.forEach(function (n, k) { n.classList.toggle('is-on', k === i); }); if (hint.getAttribute('aria-pressed') === 'true') { hint.set(false); box.classList.remove('is-open'); hint.textContent = 'Show a hint'; } };
+      var ask = function (i) { hint.style.visibility = qs[i].hint ? '' : 'hidden'; list.forEach(function (n, k) { n.classList.toggle('is-on', k === i); }); if (hint.getAttribute('aria-pressed') === 'true') { hint.set(false); box.classList.remove('is-open'); hint.textContent = 'Show a hint'; } };
       var pick = f.choice({ label: 'Reading questions', options: qs.map(function (q, i) { return [i, q.type || 'Question ' + (i + 1)]; }), value: 0, onChange: ask });
-      var box = Kit.h('div', { class: 'k-hist-source__ask-box' }, [Kit.h('div', { class: 'k-hist-source__bar' }, [Kit.h('p', { class: 'k-label' }, 'Read like a historian'), pick]), Kit.h('div', { class: 'k-hist-source__qs', role: 'status' }, list), hint]);
+      var box = Kit.h('div', { class: 'k-hist-source__ask-box' }, [Kit.h('div', { class: 'k-hist-source__bar' }, [Kit.h('p', { class: 'k-label' }, 'Read like a historian'), pick]), Kit.h('div', { class: 'k-hist-source__qs', role: 'status' }, list), qs.some(function (q) { return q.hint; }) ? hint : null]);
       ui.push(box); ask(0);
     }
     V.ui(f.fig, { head: head, ui: ui });

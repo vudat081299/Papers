@@ -23,3 +23,4 @@
 .k-hist-timeline__win { fill: color-mix(in srgb, var(--c1) 16%, transparent); stroke: var(--c1); stroke-width: 1.5; }
 .k-hist-timeline__over { cursor: ew-resize; }
 @media (max-width: 640px) { .k-hist-timeline { --k-reserve: 840px; } }
+@media (pointer: coarse) { .k-hist-timeline .k-btn-group > .k-btn { min-width: 44px; } }

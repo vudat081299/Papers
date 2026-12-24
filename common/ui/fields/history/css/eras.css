@@ -2,6 +2,7 @@
 .k-hist-eras { --k-reserve: 800px; }
 .k-hist-eras__svg { touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
 .k-hist-eras__lane { fill: color-mix(in oklab, var(--viz-grid) 45%, var(--viz-card)); }
+.k-svg .k-hist-eras__name { paint-order: stroke; stroke: color-mix(in oklab, var(--viz-grid) 45%, var(--viz-card)); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
 .k-hist-eras__tick { stroke: var(--viz-grid); }
 .k-hist-eras__rule { stroke: var(--viz-axis); }
 .k-hist-eras__bar { fill: color-mix(in oklab, var(--c1) 13%, var(--viz-card)); stroke: color-mix(in oklab, var(--c1) 36%, var(--viz-card)); transition: fill var(--dur) var(--ease), stroke var(--dur) var(--ease); }

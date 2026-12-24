@@ -11,6 +11,7 @@ Kit.define('hist-person', function (Kit) {
     f.need(d.name && d.born != null, 'Cần "name" và "born".');
     f.need(!d.image || d.alt, 'Ảnh cần "alt": mô tả bằng lời.');
     var born = date(d.born, '"born"'), died = d.died != null ? date(d.died, '"died"') : null;
+    f.need(!died || died.t >= born.t, '"died" phải sau "born".');
     var ev = (d.events || []).map(function (e) { return { e: e, p: date(e.date, '"' + e.title + '"') }; }).sort(function (a, b) { return a.p.t - b.p.t; });
     f.need(ev.length, '"events" cần ít nhất một mốc.');
     var ph = (d.phases || []).map(function (e) { var a = date(e.from, '"' + e.name + '"'), b = date(e.to, '"' + e.name + '"'); f.need(b.t >= a.t, '"' + e.name + '": "from" phải trước "to".'); return { e: e, a: a, b: b }; });
@@ -38,10 +39,15 @@ Kit.define('hist-person', function (Kit) {
     f.draw(function (w) {
       var L = 14, R = w - 14, life = A(end) - a0, X = function (a) { return L + (a - a0) / (a1 - a0 || 1) * (R - L); }, bar = 46, y1 = bar + 18, lanes = [];
       ph.forEach(function (p) {              // chữ vừa thanh thì nằm trong, không thì đứng cạnh; hàng nào còn chỗ cho cả thanh lẫn chữ thì vào hàng ấy
-        var tw = p.e.name.length * 6.5 + 12;
-        p.xa = X(A(p.a)); p.xb = Math.max(X(A(p.b)), p.xa + 6); p.at = tw <= p.xb - p.xa ? 0 : p.xb + tw < w ? 1 : -1;
-        var l = p.at < 0 ? p.xa - tw : p.xa, r = p.at > 0 ? p.xb + tw : p.xb;
-        for (var k = 0; lanes[k] != null && lanes[k] > l + .5; k++); lanes[k] = r; p.row = k;
+        var tw = p.e.name.length * 5.9 + 12;
+        p.xa = X(A(p.a)); p.xb = Math.max(X(A(p.b)), p.xa + 6);
+        p.at = tw <= p.xb - p.xa ? 0 : p.xb + tw < w ? 1 : p.xa - tw > 0 ? -1 : 2;            // 2: hai bên đều chật, chữ nằm dòng dưới thanh
+        p.tx = Math.max(0, Math.min(p.xa, w - tw));
+        var l = p.at === 2 ? p.tx : p.at < 0 ? p.xa - tw : p.xa, r = p.at === 2 ? Math.max(p.xb, p.tx + tw) : p.at > 0 ? p.xb + tw : p.xb;
+        var two = p.at === 2;
+        for (var k = 0; [k, k + 1].slice(0, two ? 2 : 1).some(function (j) { return lanes[j] != null && lanes[j] > l + .5; }); k++);
+        lanes[k] = r; p.row = k;
+        if (two) { for (var j = 0; j < k; j++) if (lanes[j] == null) lanes[j] = 0; lanes[k + 1] = r; }
       });
       var H = y1 + lanes.length * 26 + 6;
       strip.replaceChildren(); pins = [];
@@ -53,13 +59,25 @@ Kit.define('hist-person', function (Kit) {
       ph.forEach(function (p) {
         var y = y1 + p.row * 26;
         V.el('rect', { x: p.xa, y: y, width: p.xb - p.xa, height: 20, rx: 5, fill: V.css('viz-1'), stroke: V.css('viz-3') }, svg);
-        V.text(svg, p.at ? (p.at > 0 ? p.xb + 6 : p.xa - 6) : (p.xa + p.xb) / 2, y + 14, p.e.name, { 'font-size': 11.5, fill: V.css(p.at ? 'ink-2' : 'viz-ink'), 'text-anchor': p.at ? (p.at > 0 ? 'start' : 'end') : 'middle' });
+        V.text(svg, p.at === 2 ? p.tx : p.at ? (p.at > 0 ? p.xb + 6 : p.xa - 6) : (p.xa + p.xb) / 2, y + (p.at === 2 ? 36 : 14), p.e.name, { 'font-size': 11.5, fill: V.css(p.at ? 'ink-2' : 'viz-ink'), 'text-anchor': p.at ? (p.at > 0 ? 'start' : 'end') : 'middle' });
       });
-      var last = -99, up = 0;
-      ev.forEach(function (e, i) {          // mốc sát nhau thì so le lên hàng trên
-        var x = X(A(e.p)); up = x - last < 19 ? (up + 1) % 2 : 0; last = x;
+      /* Hai mốc sát nhau: so le hai hàng. Từ ba mốc: cả nhóm lên hàng trên, dàn ra, mỗi số có vạch nối về đúng năm. */
+      var groups = [];
+      ev.forEach(function (e, i) {
+        var q = { l: X(A(e.p)) - 9.5, r: X(A(e.p)) + 9.5, xs: [X(A(e.p))] }, p;
+        while ((p = groups[groups.length - 1]) && p.r > q.l) {
+          groups.pop(); q = { xs: p.xs.concat(q.xs) };
+          var n = q.xs.length, c = (q.xs[0] + q.xs[n - 1]) / 2, half = n > 2 ? n * 10 : (q.xs[n - 1] - q.xs[0]) / 2 + 9.5;
+          c = Kit.clamp(c, Math.min(half, w / 2), Math.max(w - half, w / 2)); q.l = c - half; q.r = c + half;
+        }
+        groups.push(q);
+      });
+      var at = [];
+      groups.forEach(function (q) { var n = q.xs.length; q.xs.forEach(function (x, k) { at.push(n > 2 ? { x: x, cx: q.l + (k + .5) * (q.r - q.l) / n, up: true } : { x: x, cx: x, up: k === 1 }); }); });
+      ev.forEach(function (e, i) {
+        var x = at[i].cx, up = at[i].up;
         var g = V.el('g', { class: 'k-hist-person__pin' }, svg), cy = up ? bar - 20 : bar;
-        if (up) V.el('path', { d: 'M' + x + ' ' + bar + 'V' + (cy + 8), stroke: 'currentColor', 'stroke-width': 1.5 }, g);
+        if (up) V.el('path', { d: 'M' + at[i].x + ' ' + bar + 'L' + x + ' ' + (cy + 8), stroke: 'currentColor', 'stroke-width': 1.5 }, g);
         V.el('circle', { cx: x, cy: cy, r: 9, fill: 'currentColor', stroke: V.css('viz-card'), 'stroke-width': 2 }, g);
         V.text(g, x, cy + 4, String(i + 1), { 'font-size': 11, 'font-weight': 650, 'text-anchor': 'middle' });
         g.addEventListener('click', function () { cur = cur === i ? null : i; paint(); });

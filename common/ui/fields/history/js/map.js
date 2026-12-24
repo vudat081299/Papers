@@ -12,15 +12,18 @@ Kit.define('hist-map', function (Kit) {
   return Kit.dataFigure.module('k-hist-map', function (f) {
     var d = f.data, B = d.view, places = d.places || [], routes = d.routes || [], regions = d.regions || [], byName = {};
     function when(v, what) { return v == null ? null : f.need(Y.parse(v), what + ': ngày "' + v + '" không đọc được (không có năm 0).'); }
+    function ll(p) { return Array.isArray(p) && p.length === 2 && p.every(function (v) { return typeof v === 'number' && isFinite(v); }) && Math.abs(p[1]) <= 90; }
     f.need(Array.isArray(B) && B.length === 4 && B[2] > B[0] && B[3] > B[1], '"view" cần [kinh tây, vĩ nam, kinh đông, vĩ bắc], ví dụ [-10, 30, 30, 50].');
-    places = places.map(function (p) { f.need(Array.isArray(p.at), 'Địa điểm "' + p.name + '" thiếu "at": [kinh, vĩ].'); return (byName[p.name] = { p: p, at: p.at, d: when(p.date, p.name) }); });
+    places = places.map(function (p) { f.need(ll(p.at), 'Địa điểm "' + p.name + '" cần "at": [kinh, vĩ], kinh độ trước (Hà Nội: [105.85, 21.03]).'); f.need(p.at[0] >= B[0] - 1e-6 && p.at[0] <= B[2] + 1e-6 && p.at[1] >= B[1] - 1e-6 && p.at[1] <= B[3] + 1e-6, 'Địa điểm "' + p.name + '" nằm ngoài "view": nới "view", hoặc xem lại kinh độ và vĩ độ.'); return (byName[p.name] = { p: p, at: p.at, d: when(p.date, p.name) }); });
     routes = routes.map(function (r) {
+      f.need(Array.isArray(r.via) && r.via.length > 1, 'Tuyến "' + r.name + '" cần "via" có ít nhất hai điểm.');
       return { r: r, via: r.via.map(function (v) {
         if (typeof v === 'string') { f.need(byName[v], 'Tuyến "' + r.name + '": không có địa điểm tên "' + v + '".'); return { at: byName[v].at, d: byName[v].d }; }
+        f.need(ll(Array.isArray(v) ? v : v && v.at), 'Tuyến "' + r.name + '": mỗi điểm của "via" là tên địa điểm, [kinh, vĩ] hoặc { "at": [kinh, vĩ], "date" }.');
         return Array.isArray(v) ? { at: v, d: null } : { at: v.at, d: when(v.date, r.name) };
       }) };
     });
-    regions = regions.map(function (r) { return { r: r, a: when(r.from, r.name), b: when(r.to, r.name), areas: r.areas || [r.area] }; });
+    regions = regions.map(function (r) { f.need((r.areas || [r.area]).every(function (a) { return Array.isArray(a) && a.length > 2 && a.every(ll); }), 'Vùng "' + r.name + '" cần "area": ít nhất ba điểm [kinh, vĩ].'); return { r: r, a: when(r.from, r.name), b: when(r.to, r.name), areas: r.areas || [r.area] }; });
     var stops = (d.stops || []).map(function (s) { return { s: s, d: f.need(when(s.date, s.title), 'Mỗi mục "stops" cần "date".') }; });
     stops.forEach(function (s, i) { f.need(!i || s.d.t >= stops[i - 1].d.t, '"stops" phải xếp theo thứ tự thời gian: ' + s.s.title + '.'); f.need(!s.s.place || byName[s.s.place], '"stops": không có địa điểm tên "' + s.s.place + '".'); });
     var years = !stops.length && d.years ? d.years.map(function (v) { return Y.toAstro(when(v, 'years').y); }) : null;
@@ -33,8 +36,8 @@ Kit.define('hist-map', function (Kit) {
     var ui = [info], slider, bind, back, next;
     if (stops.length) {
       slider = V.ui.range({ label: 'Date', min: 0, max: stops.length - 1, step: 1, value: 0 });
-      back = Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', 'aria-label': 'Previous date', onclick: function () { bind.set(step - 1); } }, 'Back');
-      next = Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', 'aria-label': 'Next date', onclick: function () { bind.set(step + 1); } }, 'Next');
+      back = Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', 'aria-label': 'Previous date', onclick: function () { bind.set(Math.max(0, step - 1)); } }, 'Back');
+      next = Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', 'aria-label': 'Next date', onclick: function () { bind.set(Math.min(stops.length - 1, step + 1)); } }, 'Next');
       ui.unshift(V.ui.controls([Kit.h('div', { class: 'k-hist-map__ctl' }, [back, slider, next])]));
     } else if (years) {
       slider = V.ui.range({ label: 'Year', min: years[0], max: years[1], step: 1, value: Math.floor(now) });
@@ -157,7 +160,7 @@ Kit.define('hist-map', function (Kit) {
       if (years) { now = v + .999; paint(); return; }
       var to = stops[v].d.t, id = ++run, first = v === step;
       sel = null; step = v;
-      back.disabled = v === 0; next.disabled = v === stops.length - 1;
+      Y.lock(back, v === 0); Y.lock(next, v === stops.length - 1);
       if (first) { now = to; paint(); return; }
       V.tween(now, to, 500, function (t) { if (id === run) { now = t; paint(); } });
     }, { fmt: function (v) { return stops.length ? Y.fmt(stops[v].d, ce) : Y.fmt({ y: Y.fromAstro(v) }, ce); } });

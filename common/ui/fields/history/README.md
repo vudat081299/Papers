@@ -120,6 +120,8 @@ Dùng cho chiến dịch, tuyến thương mại, sự lan truyền theo thời 
 | `regions[]` | `name`, `color`, `area` (một đa giác) hoặc `areas`, `from`, `to`, `label`: chỗ đặt tên |
 
 - Nền chỉ có đường bờ biển hiện nay, giản lược từ Natural Earth 1:50m: không biên giới, bỏ đảo và hồ nhỏ. Hình tự ghi điều này.
+- Bài cần nói tới một đảo hay quần đảo bị bỏ (Hoàng Sa, Trường Sa, Côn Đảo…) thì thêm vào `places`; bài không cần thì chọn `view` không trùm vùng biển ấy.
+- Mọi địa điểm phải nằm trong `view`; nằm ngoài thì hình báo lỗi.
 - Vùng tự cắt theo bờ biển nên đa giác vẽ thô, lấn ra biển cũng được. Ghi trong caption phạm vi vùng là ước lượng.
 - Bờ biển thời xưa có thể khác hiện nay; khác nhiều thì nói trong caption.
 - Khung hẹp dưới khoảng 4 độ thì đường bờ bị thô.

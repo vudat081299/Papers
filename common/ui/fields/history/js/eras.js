@@ -66,17 +66,18 @@ Kit.define('hist-eras', function (Kit) {
       svg.classList.add('k-hist-eras__svg');
       tracks.forEach(function (k, i) {
         V.el('rect', { class: 'k-hist-eras__lane', x: 0, y: tops[i].y, width: w, height: tops[i].h, rx: 8 }, svg);
-        V.text(svg, L ? 12 : 8, L ? tops[i].y + tops[i].h / 2 + 4 : tops[i].y + 16, k.name, { class: 'k-t-strong' });
+        if (L) V.text(svg, 12, tops[i].y + tops[i].h / 2 + 4, k.name, { class: 'k-t-strong' });
       });
       var axis = V.el('g', { class: 'k-axis' }, svg);
       Y.ticks(full[0], full[1], Math.max(3, F.width / 78), ce).forEach(function (t) {
         var x = X(t.t);
         V.el('line', { class: 'k-hist-eras__tick', x1: x, x2: x, y1: TOP, y2: H - 6 }, svg);
-        if (x < w - 14) V.text(axis, L || x > 18 ? x : 1, 13, t.text, { 'text-anchor': L || x > 18 ? 'middle' : 'start' });
+        if (x + t.text.length * 3.4 < w) V.text(axis, L || x > 18 ? x : 1, 13, t.text, { 'text-anchor': L || x > 18 ? 'middle' : 'start' });
       });
       V.el('line', { class: 'k-hist-eras__rule', x1: F.x, x2: F.x + F.width, y1: 21, y2: 21 }, svg);
       var box = V.clip(svg, { x: F.x - 3, y: TOP, width: F.width + 6, height: H - TOP }, svg);
       cur = V.el('g', { class: 'k-hist-eras__cur' }, svg); cur.H = H;
+      if (!L) tracks.forEach(function (k, i) { V.text(svg, 8, tops[i].y + 16, k.name, { class: 'k-t-strong k-hist-eras__name' }); });      // màn hẹp: tên vùng nằm trên vạch năm
       var top = V.clip(svg, { x: F.x - 3, y: TOP, width: F.width + 6, height: H - TOP }, svg);      // tên nằm trên vạch năm
       top.setAttribute('class', 'k-hist-eras__names'); names = [];
       bars = all.map(function (e, i) {

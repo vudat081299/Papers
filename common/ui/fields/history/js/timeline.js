@@ -77,10 +77,15 @@ Kit.define('hist-timeline', function (Kit) {
       svg = V.svg(f.stage, { w: w, h: 100, label: 'Timeline: ' + lanes.map(function (l) { return l.name; }).join(', ') });
       svg.classList.add('k-hist-timeline__svg');
       svg.setAttribute('role', 'group');
-      all.forEach(function (e) { var t = V.text(svg, 0, 0, e.it.title); e.tw = V.textBox(t).w; t.remove(); });
+      all.forEach(function (e) {              // tên dài hơn dải thì cắt bằng dấu …; tên đủ có ở vùng chữ dưới hình
+        var t = V.text(svg, 0, 0, e.it.title), s = e.it.title, max = F.width - 24;
+        e.name = s; e.tw = V.textBox(t).w;
+        while (e.tw > max && s.length > 4) { s = s.slice(0, -1).trim(); t.textContent = e.name = s + '…'; e.tw = V.textBox(t).w; }
+        t.remove();
+      });
       var rows = pack(), y = F.y, head = L ? 0 : 17;
       tops = rows.map(function (n) { var t = { y: y, h: n * ROW + PAD * 2 + head, y0: y + PAD + head }; y += t.h + 4; return t; });
-      F.height = y - 4 - F.y; H = y + 34;
+      F.height = y - 4 - F.y; H = y + 42;
       svg.setAttribute('viewBox', '0 0 ' + w + ' ' + H); svg.setAttribute('height', H); svg.H = H;
       lanes.forEach(function (l, i) {
         V.el('rect', { class: 'k-hist-timeline__lane', x: 0, y: tops[i].y, width: w, height: tops[i].h, rx: 8 }, svg);
@@ -118,7 +123,8 @@ Kit.define('hist-timeline', function (Kit) {
         }
         /* Khoảng bắt đầu ngoài khung bên trái: nhãn dính vào mép khung nhìn khi còn chỗ. */
         var tx = e.span ? (e.inside ? Kit.clamp(F.x + 6, x + 8, Math.max(x + 8, x + e.w - e.tw - 8)) : e.flip ? x - e.tw - 6 : x + e.w + 6) : e.flip ? x - R - 5 - e.tw : x + R + 5;
-        V.text(o, tx, y + 4, e.it.title, { class: 'k-hist-timeline__t' + (e.inside ? ' is-in' : '') });
+        var room = W - 6 - tx, fit = view[1] - view[0] >= (full[1] - full[0]) * .999, name = fit && !e.inside && !e.flip && e.tw > room && room > 30 ? e.name.slice(0, Math.max(2, Math.floor(e.name.length * room / e.tw) - 1)).trim() + '…' : e.name;
+        V.text(o, tx, y + 4, name, { class: 'k-hist-timeline__t' + (e.inside ? ' is-in' : '') });
         cx = Math.min(x - R, tx); cw = Math.max(x + (e.span ? e.w : R), tx + e.tw) - cx;
         if (off) return;
         f.hot(o, { label: e.it.title + ', ' + e.when + ', ' + lane.name, pressed: on, x: cx + cw / 2, y: y, w: cw, h: ROW, on: function () { if (!moved) pick(i); } });
@@ -128,7 +134,7 @@ Kit.define('hist-timeline', function (Kit) {
       });
       brush(bot + 12);
       if (over && over0) over0.focus({ preventScroll: true });
-      zoomIn.disabled = view[1] - view[0] <= minSpan * 1.001; zoomOut.disabled = view[1] - view[0] >= (full[1] - full[0]) * .999;
+      Y.lock(zoomIn, view[1] - view[0] <= minSpan * 1.001); Y.lock(zoomOut, view[1] - view[0] >= (full[1] - full[0]) * .999);
       info.show(sel);
     }
     function pick(i) {
@@ -164,7 +170,7 @@ Kit.define('hist-timeline', function (Kit) {
       V.el('rect', { class: 'k-hist-timeline__rail', x: F.x, y: y, width: F.width, height: 16, rx: 5 }, g);
       all.forEach(function (e) { V.el('rect', { x: F.x + (e.a.t - full[0]) * k, y: y + 4, width: Math.max(1.5, (e.b.t - e.a.t) * k), height: 8, rx: .75, class: 'k-hist-timeline__speck' }, g); });
       V.el('rect', { class: 'k-hist-timeline__win', x: x + .75, y: y - 2, width: Math.max(10, w - 1.5), height: 20, rx: 6 }, g);
-      V.el('rect', { class: 'k-hit', x: F.x, y: y - 8, width: F.width, height: 30, fill: 'transparent' }, g);
+      V.el('rect', { class: 'k-hit', x: F.x, y: y - 13, width: F.width, height: 44, fill: 'transparent' }, g);
       g.addEventListener('keydown', key);
       over0 = g;
     }
