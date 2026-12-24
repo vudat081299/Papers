@@ -78,7 +78,7 @@
         "Mỗi token cần lưu $k$ và $v$ ở mọi layer. Với GPT-3 175B (96 layer, 96 head × 128 chiều = 12,288), lưu bằng [[FP16]] (2 byte mỗi số):",
         {
           "type": "math",
-          "tex": "\\begin{aligned}&2\\ (k,v)\\times96\\ \\text{layer}\\times12288\\times2\\ \\text{byte}\\\\&\\approx4.72\\ \\text{MB mỗi token}\\end{aligned}"
+          "tex": "\\begin{aligned}&2\\ (k,v)\\times96\\ \\text{layer}\\times12288\\times2\\ \\text{byte}\\\\&\\approx4.72\\ \\text{MB/token}\\end{aligned}"
         },
         "Một chuỗi đầy 2048 token ≈ **9.66 GB** — chỉ cho cache, chưa kể weight, và nhân thêm theo số người dùng cùng lúc. (GB trong chương này = $10^9$ byte.)",
         {
@@ -118,7 +118,13 @@
           "title": "Generating tokens: no cache vs cache",
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy không cache phải tính lại K,V của mọi token cũ ở mỗi bước (chi phí tăng dần), có cache chỉ tính cho token mới (chi phí mỗi bước không đổi) nhưng bộ nhớ cache lớn dần.",
-          "caption": "Bấm Step để sinh từng token, Play để chạy liền, kéo P và T để đổi độ dài. Ô xám là prompt, ô xanh là token đã sinh, ô cam là token đang phải tính k,v ở bước này, ô có vạch đáy là k,v đã nằm trong [[KV Cache]]; ô viền đứt là token vừa sinh ra (k,v của nó sẽ được tính ở bước sau, nên chưa tính vào bộ nhớ cache). **Để ý:** ở mỗi bước, có cache vẫn phải làm attention của 1 query với toàn bộ cache (chi phí đọc bộ nhớ tăng theo độ dài) — cache bỏ được phần **tính lại**, không bỏ được việc **đọc**. Đếm theo \"số token phải chiếu k,v\" mỗi layer, bỏ qua hằng số [[FLOPs]]; đủ để thấy bậc tăng.",
+          "caption": [
+            "Bấm Step để sinh từng token, Play để chạy liền, kéo P và T để đổi độ dài. **Để ý:** ở mỗi bước, có cache vẫn phải làm attention của 1 query với toàn bộ cache (chi phí đọc bộ nhớ tăng theo độ dài) — cache bỏ được phần **tính lại**, không bỏ được việc **đọc**.",
+            {"type": "details", "summary": "About this figure", "blocks": [
+              "Ô xám là prompt, ô xanh là token đã sinh, ô cam là token đang phải tính k,v ở bước này, ô có vạch đáy là k,v đã nằm trong [[KV Cache]]; ô viền đứt là token vừa sinh ra (k,v của nó sẽ được tính ở bước sau, nên chưa tính vào bộ nhớ cache). Chuỗi dài hơn 24 token thì phần giữa gộp thành một ô \"+n more\".",
+              "Đếm theo \"số token phải chiếu k,v\" mỗi layer, bỏ qua hằng số [[FLOPs]]; đủ để thấy bậc tăng."
+            ]}
+          ],
           "alt": "Bước $t$ sinh token thứ $t$; chuỗi đang có $P+t-1$ token. Không cache: tính k,v cho cả $P+t-1$ token, tổng $TP+T(T-1)/2$. Có cache: bước 1 (prefill) tính $P$, mỗi bước sau tính 1, tổng $P+T-1$. Với $P=T=10$: 145 so với 19; $P=T=100$: 14,950 so với 199. Bộ nhớ cache sau bước $t$ = $(P+t-1)$ × byte mỗi token (với $P=4$, $T=20$: 23 × 4.72 MB ≈ 108.5 MB); GPT-3 175B FP16 là 4,718,592 byte (≈ 4.72 MB) mỗi token, 2048 token ≈ 9.66 GB."
         }
       ]
@@ -257,7 +263,14 @@
           "title": "Quantizing one vector of 8 numbers",
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy sai số tăng khi giảm số bit; một outlier (như các chiều lớn trong activation) làm hỏng độ chính xác của cả nhóm; chia nhóm nhỏ, mỗi nhóm một scale, giảm tác hại. 8 số là số đặt tay, cùng bộ số với ví dụ absmax ở trên.",
-          "caption": "Chấm tròn là số gốc $x_i$, chấm vuông là giá trị khôi phục $\\hat x_i$, đoạn nối là sai số; vạch mờ là các mức lượng tử. Kéo chấm tròn để đổi số. *Add outlier* đặt $x_4=8$. Làm tròn kiểu \"nửa về số chẵn\" (như NumPy). **Để ý:** bật outlier rồi chọn 2 nhóm — nhóm không chứa outlier giữ độ chính xác tốt. Đó là lý do các phương pháp thực tế dùng [[Scale]] theo hàng hoặc theo nhóm nhỏ (ví dụ 64–128 phần tử); với outlier trong activation, chia nhóm theo hàng không đủ vì outlier nằm trong mọi hàng ở cùng vài cột — nên LLM.int8() tách hẳn các cột ấy ra. Đây là lượng tử hoá đối xứng absmax, round-to-nearest; các phương pháp thật làm khéo hơn: GPTQ bù sai số vào các weight chưa lượng tử, AWQ bảo vệ các kênh weight quan trọng.",
+          "caption": [
+            "Kéo chấm tròn để đổi số; chọn số bit, số nhóm; *Add outlier* đặt $x_4=8$. **Để ý:** bật outlier rồi chọn 2 nhóm — nhóm không chứa outlier giữ độ chính xác tốt.",
+            {"type": "details", "summary": "About this figure", "blocks": [
+              "Chấm tròn là số gốc $x_i$, chấm vuông là giá trị khôi phục $\\hat x_i$, đoạn nối là sai số; vạch mờ là các mức lượng tử. Làm tròn kiểu \"nửa về số chẵn\" (như NumPy).",
+              "Đó là lý do các phương pháp thực tế dùng [[Scale]] theo hàng hoặc theo nhóm nhỏ (ví dụ 64–128 phần tử); với outlier trong activation, chia nhóm theo hàng không đủ vì outlier nằm trong mọi hàng ở cùng vài cột — nên LLM.int8() tách hẳn các cột ấy ra.",
+              "Đây là lượng tử hoá đối xứng absmax, round-to-nearest; các phương pháp thật làm khéo hơn: GPTQ bù sai số vào các weight chưa lượng tử, AWQ bảo vệ các kênh weight quan trọng."
+            ]}
+          ],
           "alt": "Không outlier, 1 nhóm: 8 bit → scale 0.003937, sai số lớn nhất 0.0019, MSE ≈ $10^{-6}$; 4 bit → scale 0.07143, sai số lớn nhất 0.0271, MSE 0.00035; 2 bit → scale 0.5, sai số lớn nhất 0.24, MSE 0.0191. Có outlier ($x_4=8$), 4 bit, 1 nhóm → $q=(0, 0, 0, 7, 0, 0, 0, 0)$: mọi weight khác thành 0. 8 bit → $q=(2, -8, 5, 127, -3, 8, -1, 4)$. Chia 2 nhóm 4 phần tử: nhóm sau (không outlier) ở 4 bit có sai số lớn nhất chỉ 0.014."
         }
       ]
@@ -329,7 +342,14 @@
           "label": "Interactive · illustrative numbers",
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy mỗi token chỉ kích hoạt top-k expert; đếm tải mỗi expert; thấy tác dụng của loss cân bằng. **Logits router đặt tay để minh hoạ**, không lấy từ mô hình thật.",
-          "caption": "Rê chuột hoặc chạm một token để xem 4 logit, softmax, top-k và hệ số gate của nó. Ở top-2, gate được chuẩn hoá lại trên 2 expert được chọn (như Mixtral); ở top-1, gate là chính xác suất router (như Switch). Khi kéo λ hay bật áp lực cân bằng, readout hiện cả logit sau khi cộng bias — chính là thứ softmax nhận. Độ dày mũi tên tỉ lệ với gate; thanh trong hộp expert là số token được gửi tới, vạch đỏ là [[capacity-factor|capacity]]. Token vượt capacity bị \"drop\": mũi tên đứt, token đi thẳng qua residual. **Để ý:** kéo λ lớn → E1 quá tải, vượt capacity → token bị drop; aux loss tăng. Bật *Balancing pressure* → tải đều hơn. \"Balancing pressure\" là minh hoạ định tính (trừ vào logit mỗi expert $0.5\\times(\\text{tải}/\\text{tải trung bình}-1)$, lặp 5 vòng), không phải thuật toán train thật — thật là gradient của aux loss qua [[Load Balancing]].",
+          "caption": [
+            "Rê chuột hoặc chạm một token để xem 4 logit, softmax, top-k và hệ số gate của nó; đường càng dày thì gate càng lớn. **Để ý:** kéo λ lớn → E1 quá tải, vượt [[capacity-factor|capacity]] → token bị drop; aux loss tăng. Bật *Balancing pressure* → tải đều hơn.",
+            {"type": "details", "summary": "About this figure", "blocks": [
+              "Ở top-2, gate được chuẩn hoá lại trên 2 expert được chọn (như Mixtral); ở top-1, gate là chính xác suất router (như Switch). Khi kéo λ hay bật áp lực cân bằng, \"Logits + bias\" là logit sau khi cộng bias — chính là thứ softmax nhận.",
+              "Thanh trong hộp expert là số token được gửi tới, vạch đỏ là capacity. Token vượt capacity bị \"drop\": đường đứt màu đỏ, token đi thẳng qua residual.",
+              "\"Balancing pressure\" là minh hoạ định tính: trừ vào logit mỗi expert $0.5\\times(l_i/\\bar l-1)$, với $l_i$ là tải của expert và $\\bar l$ là tải trung bình, lặp 5 vòng. Nó không phải thuật toán train thật — thật là gradient của aux loss qua [[Load Balancing]]."
+            ]}
+          ],
           "alt": "8 token \"Hà Nội là thủ đô của Việt Nam\", 4 expert, logits đặt tay. Token \"Hà\": softmax $(0.638;\\ 0.235;\\ 0.095;\\ 0.032)$, top-2 = E1, E2, gate $(0.731;\\ 0.269)$. Mặc định (top-2, λ = 0, capacity factor 1.25): tải E1–E4 = 4, 3, 4, 5; capacity $=\\lceil 8\\cdot2/4\\cdot1.25\\rceil=5$, không token nào bị drop. λ = 3: E1 nhận cả 8 token, vượt capacity 5 nên 3 lượt bị drop; bật áp lực cân bằng, tải về 5, 3, 3, 5."
         }
       ]
@@ -469,7 +489,7 @@
           "blocks": [
             {
               "type": "code",
-              "text": "def decode_step(x_new, cache, Wq, Wk, Wv):\n    q, k, v = x_new @ Wq, x_new @ Wk, x_new @ Wv     # chỉ cho token mới: (1, d)\n    cache['K'] = np.vstack([cache['K'], k])           # (t, d)\n    cache['V'] = np.vstack([cache['V'], v])\n    s = (q @ cache['K'].T) / np.sqrt(q.shape[-1])     # (1, t) — không cần mask: cache chỉ chứa quá khứ\n    a = np.exp(s - s.max()); a /= a.sum()\n    return a @ cache['V']"
+              "text": "def decode_step(x_new, cache, Wq, Wk, Wv):\n    # chỉ cho token mới: (1, d)\n    q, k, v = x_new @ Wq, x_new @ Wk, x_new @ Wv\n    # nối vào cache: (t, d)\n    cache['K'] = np.vstack([cache['K'], k])\n    cache['V'] = np.vstack([cache['V'], v])\n\n    # (1, t) — không cần mask: cache chỉ chứa quá khứ\n    s = (q @ cache['K'].T) / np.sqrt(q.shape[-1])\n    a = np.exp(s - s.max()); a /= a.sum()\n    return a @ cache['V']"
             }
           ]
         },
