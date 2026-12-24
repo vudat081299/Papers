@@ -16,6 +16,7 @@ Kit.define('range', function (Kit) {
     var v = parseFloat(el.value), st = el.getAttribute('step') || '1';
     var d = st === 'any' ? null : ((st.split('.')[1] || '').length);
     var s = d == null ? String(v) : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    s = s.replace(/^-/, '−');
     var u = el.getAttribute('data-k-unit');
     return u ? s + ' ' + u : s;
   }

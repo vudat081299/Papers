@@ -32,7 +32,7 @@
     { name: 'toggle', files: ['js/components/toggle.js'], sel: '[data-k-toggle]' },
     { name: 'token-sheet', files: ['js/components/token-sheet.js'], sel: '[data-k-tokens]' },
     { name: 'table-sheet', files: ['js/components/table-sheet.js'], sel: 'table.k-table, table[data-k-sort], table[data-k-filter], [data-k-glossary-list]' },
-    { name: 'scroll-hint', files: ['js/components/scroll-hint.js'], sel: function (d) { return !!d.querySelector('.k-table, .k-formula, .k-viz, [data-k-scroll-x]') || hasMath(d); } },
+    { name: 'scroll-hint', files: ['js/components/scroll-hint.js'], sel: function (d) { return !!d.querySelector('.k-table, .k-formula, .k-viz, .k-article pre, .k-tabs__list, [data-k-scroll-x]') || hasMath(d); } },
     { name: 'glossary-list', files: ['js/components/glossary-list.js'], sel: '[data-k-glossary-list]', deps: ['glossary', 'table-sheet', 'tooltip'] },
     { name: 'stepper', files: ['js/components/stepper.js'], sel: '.k-stepper' },
     { name: 'quiz', files: ['js/components/quiz.js'], sel: '.k-quiz' },

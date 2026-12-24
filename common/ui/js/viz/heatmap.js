@@ -62,7 +62,7 @@
         if (!ok(v)) { rects[i][j].removeAttribute('fill'); if (texts[i][j]) texts[i][j].__v = ''; continue; }
         var fill = o.diverging ? V.div(v / span) : V.seq((v - lo) / ((hi - lo) || 1));
         rects[i][j].setAttribute('fill', fill);
-        if (texts[i][j]) { texts[i][j].__v = (o.fmt || function (x) { return V.fmt(x, 2); })(v); texts[i][j].style.fill = V.inkOn(fill); }
+        if (texts[i][j]) { texts[i][j].__v = V.minus((o.fmt || function (x) { return V.fmt(x, 2); })(v)); texts[i][j].style.fill = V.inkOn(fill); }
       }
       fitValues();
     }
@@ -72,7 +72,7 @@
       var i = +t.dataset.r, j = +t.dataset.c, p = V.point(svg, e);
       if (!ok(M[i][j])) { tip.hide(); return; }
       var cr = container.getBoundingClientRect(), sr = svg.getBoundingClientRect();
-      tip.show(p.px + sr.left - cr.left, p.py + sr.top - cr.top, (o.rows ? o.rows[i] : i) + ' → ' + (o.cols ? o.cols[j] : j) + ': ' + (o.fmt || function (x) { return V.fmt(x, 3); })(M[i][j]));
+      tip.show(p.px + sr.left - cr.left, p.py + sr.top - cr.top, (o.rows ? o.rows[i] : i) + ' → ' + (o.cols ? o.cols[j] : j) + ': ' + V.minus((o.fmt || function (x) { return V.fmt(x, 3); })(M[i][j])));
       if (o.onHover) o.onHover(i, j, M[i][j]);
     });
     svg.addEventListener('pointerleave', function () { tip.hide(); if (o.onLeave) o.onLeave(); });
