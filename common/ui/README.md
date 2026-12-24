@@ -816,7 +816,7 @@ Dùng cho nhiều hình, mẫu cùng loại: lưới ô nhỏ, bấm một ô m�
 - `data-thumb`: tên trong `gallery-thumbs.js` (diagram, `Kit.thumbs.names()`) hoặc `ui-thumbs.js` (component giao diện, `Kit.uiThumbs.names()`); hai file không trùng tên. Tự vẽ: `<svg data-thumb viewBox="0 0 200 128">` là con đầu của template.
 - Thêm hình: `T['tên'] = function () { return …; }` trong `gallery-thumbs.js` hoặc `ui-thumbs.js`, ghép từ hàm có sẵn (`card`, `tb`, `axes`, `curve`, `cells`, `halo`…).
   Khung 200 × 128, vẽ trong 14…186 × 12…116; là bản thu nhỏ của diagram thật, không chữ (`tb` = vạch giả chữ); đường cong tính bằng công thức.
-  Màu: chỉ token `--th-*`; mỗi hình là ngọc `g1`…`g5` + một màu điểm `a` (san hô; tên có trong `IRIS` thì thành chàm). Lưới .75, trục 1, đường chính 2.2.
+  Màu: chỉ token `--viz-*`, cùng bộ với hình thật (Đổi màu hình); mỗi hình là ngọc `g1`…`g5` + một màu điểm `a` (san hô; tên có trong `IRIS` thì thành chàm). Lưới .75, trục 1, đường chính 2.2.
 - JS vẽ hình trong template: chạy ở `Kit.on('mount', ({root}) => …)`, không ở `KIT_READY` (lúc ấy hình chưa có trong trang).
 - API: `Kit.gallery.open(id)`, `close()`. Mở, đóng phát `gallery {open, id, view}`.
 
@@ -1033,27 +1033,72 @@ Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['out
 ```
 `.k-arch__res`: đường tắt rẽ khỏi trục phía trên khối đầu rồi vào `.k-arch__add`, dù nút ấy đứng cuối (pre-LN) hay giữa (post-LN); chữ dọc căn giữa đường.
 Hai bên có ray rộng bằng nhau nên mọi mũi tên thẳng một trục. Không có `data-label` thì ray hẹp lại.
-`.k-arch--cols`: nhiều cột cạnh nhau (encoder | decoder), tự xếp dọc trên điện thoại. `.k-arch__box--io`: ô vào / ra (viền đứt).
+`.k-arch--cols`: nhiều cột cạnh nhau (encoder | decoder), tự xếp dọc trên điện thoại. `.k-arch__box--io`: ô vào / ra (bầu dục).
+`[data-repeat]`: khung nét đứt, hai tờ xếp sau. Màu: `--c` trên một ô (chấm trước tên); `--k-skip` (đường tắt), `--k-on` (khối đang nói tới) trên `.k-arch`.
 Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ). Mẫu đồng bộ với stepper: `kit.html#demo-arch`.
 
 ## Kit.viz
 
-Màu luôn đọc từ token, nên vẽ lại trong `V.onTheme(fn)` là đủ cho dark mode.
+Hình thật mang đúng màu và nét của hình thu nhỏ: một thang ngọc, một màu điểm, lưới mảnh, thẻ bóng mỏng, quầng ở điểm đang nói tới.
+Màu truyền cho helper là tên token (`'c1'`, `'viz-3'`), `var(--…)` hoặc màu CSS bất kỳ; helper viết ra dạng CSS nên đổi theme không phải vẽ lại.
+Chỉ canvas, heatmap tự vẽ và phép pha màu bằng JS mới cần `V.colors(el)` và `V.onTheme(fn)`.
+
+### Đổi màu hình
+
+| Token | Vai |
+|---|---|
+| `--c1` … `--c6` | màu chuỗi: `c1` chính, dương; `c2` so sánh, âm, đang nói tới; `c3` thứ ba, khung chọn; `c4`–`c6` chỉ dùng kèm nhãn hoặc nét khác |
+| `--viz-1` … `--viz-5` | thang của màu chính, nhạt → đậm: ô heatmap, vùng tô, viền node |
+| `--viz-hot`, `--viz-alt`, `…-soft` | hai màu điểm và nền nhạt của chúng |
+| `--viz-bg`, `--viz-bg-2`, `--viz-card`, `--viz-edge`, `--viz-shadow` | nền sân khấu (trên, dưới), thẻ, viền thẻ, bóng |
+| `--viz-grid`, `--viz-axis`, `--viz-ink`, `--viz-mute` | lưới, ray; trục, viền phụ; chữ; chấm phụ |
+
+Ba tầng, dùng tầng nhỏ nhất đủ việc:
+
+```html
+<!-- 1. Cả trang, hoặc mọi hình trong một vùng -->
+<html lang="vi" data-k-palette="ocean">
+<section data-k-palette style="--pal: #7a3fb0; --pal-hot: #c2571a; --pal-alt: #2a8a6a">…</section>
+
+<!-- 2. Một hình: bảng dựng sẵn, hoặc ghi đè từng biến -->
+<figure class="k-viz" data-k-palette="iris">…</figure>
+<figure class="k-viz" style="--c2: var(--c5)">…</figure>
+
+<!-- 3. Một phần tử -->
+<span class="k-token" style="--c: var(--c5)">Hà</span>
+<div class="k-arch__box" style="--c: #b04a86"><b>FFN</b></div>
+```
+
+```js
+V.palette(fig, 'ember');                                   // tầng 2, đổi lúc chạy: hình tự vẽ lại
+V.palette(fig, { c1: '#7a3fb0', 'viz-3': '#b58ad6' });     // ghi đè biến
+V.palette(fig, null);                                      // về mặc định
+V.svg(box, { w, h, palette: 'slate' });                    // chỉ một svg
+V.line(svg, pts, { x, y, color: 'c5' });                   // tầng 3: opts.color ở mọi helper có vẽ màu
+V.graph(svg, [{ id: 'a', x: 40, y: 40, text: '1', on: true, color: '#b04a86' }], []);
+```
+
+- Bảng dựng sẵn: `jade` (mặc định), `iris`, `ocean`, `ember`, `slate`. Bảng tự pha: chỉ cần `--pal`; `--pal-hot`, `--pal-alt` tuỳ chọn. Kit tự pha cả thang, nền, viền, bản tối.
+- Đổi thuộc tính, style bằng tay khi trang đang chạy thì gọi `V.palette(el)` để heatmap, canvas vẽ lại.
+- `V.colors(el)`, `V.seq(t, el)`, `V.div(t, el)`: đọc màu ở đúng phạm vi của `el`; bỏ `el` thì đọc ở `<html>`.
+- Chữ có màu: `V.textColor('c2')` hoặc class `k-t-c` với `--c` (≥ 4.5:1). Không tô chữ bằng `c1`–`c6` thẳng.
+- Đừng để màu nói một mình: thêm dấu + / −, nét đứt, hình chấm khác nhau.
 
 | File | Hàm |
 |---|---|
-| `theme-colors.js` | `colors()`, `series(i)`, `rgb(css)`, `mix(a, b, t)`, `seq(t)`, `div(t)`, `inkOn(bg)`, `onTheme(fn)` |
-| `svg.js` | `svg(box, {w, h, label})`, `el(tag, attrs, parent)`, `text(p, x, y, s, attrs)`, `clear(n)`, `defs(svg)`, `canvas(box, {h})`, `tip(stage)`, `point(svg, e)` (toạ độ chuột → viewBox) |
+| `theme-colors.js` | `colors(el)`, `css(c)` (tên token → `var()`), `textColor(c)`, `resolve(c, el)`, `series(i, el)`, `rgb(css)`, `mix(a, b, t)`, `seq(t, el)`, `div(t, el)`, `inkOn(bg)`, `palette(el, p)`, `palettes`, `onTheme(fn)` |
+| `paint.js` | `grad`, `fade`, `tone`, `tint(c, %)`, `halo`, `card`, `dashFrame`, `meter`, `chip`, `bracket`, `bez`, `hop` — xem Mảnh vẽ chung |
+| `svg.js` | `svg(box, {w, h, label, palette})`, `el(tag, attrs, parent)`, `text(p, x, y, s, attrs)`, `clear(n)`, `defs(svg)`, `canvas(box, {h})`, `tip(stage)`, `point(svg, e)` (toạ độ chuột → viewBox) |
 | `scale.js` | `linear(domain, range)` (`.invert`, `.ticks`), `band(n, range, pad)`, `ticks(a, b, n)` |
 | `scale-log.js` | `log(domain, range)` thang log10 (`.invert`, `.ticks()` các bậc 10, `.minor()` 2…9 × 10^k) |
-| `axis.js` | `frame(svg, {m})`, `axes(svg, {x, y, frame, xTicks, yTicks, fmtX, fmtY, xLabel, yLabel, grid, xMinor, yMinor})`, `fmt(v, digits)`; `xMinor: true` lấy `x.minor()` |
+| `axis.js` | `frame(svg, {m})`, `axes(svg, {x, y, frame, xTicks, yTicks, fmtX, fmtY, xLabel, yLabel, grid, yLine, xMinor, yMinor})`, `fmt(v, digits)`; `xMinor: true` lấy `x.minor()`; có lưới ngang thì bỏ vạch trục Y (`yLine: true` để giữ) |
 | `format.js` | `compact(x, digits)`: 1e9 → `1B`, 3.22e10 → `32.2B`, 1.4e12 → `1.4T` |
-| `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, area})`, `circle(parent, cx, cy, {r, color, ring})` (chấm tròn), `fn(f, [a, b], n)` |
-| `bar.js` | `bars(box, values, {labels, max, fmt, highlight})` → `{update(values)}` |
-| `grouped-bars.js` | `groupedBars(parent, groups, {band, y, base, gap, rx, attrs(i, j, v)})` → `{rects, x(i, j), w}` — cột đứng, mỗi nhóm K chuỗi |
-| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, values, cell, maxW, fmt, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; ô `null` / `±Infinity` = bị che (kẻ đứt, không số); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
-| `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight; số trên cung tự tránh cung khác, luôn gần cung của nó nhất |
-| `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, fit, onChange})` → `{get(), set(M), mark(r, c, cls)}` — bảng HTML có ngoặc, CSS ở `matrix.css`; `fit: true`: ô hẹp lại theo khung; không có `rows` thì không có cột nhãn |
+| `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, area, halo})` (`area`: vùng tô nhạt dần xuống đáy), `circle(parent, cx, cy, {r, color, ring, halo})` (chấm tròn), `fn(f, [a, b], n)` |
+| `bar.js` | `bars(box, values, {labels, max, fmt, color, colors, highlight, accent})` → `{update(values)}` |
+| `grouped-bars.js` | `groupedBars(parent, groups, {band, y, base, gap, rx, colors, highlight, accent, attrs(i, j, v)})` → `{rects, x(i, j), w}` — cột đứng, mỗi nhóm K chuỗi; hai chuỗi: chuỗi sau là bản nhạt có viền |
+| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, color, accent, values, cell, maxW, fmt, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; ô `null` / `±Infinity` = bị che (viền đứt, không số); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
+| `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, color, accent, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight; cung nặng nhất và token đang hỏi mang màu `accent`; số trên cung tự tránh cung khác, luôn gần cung của nó nhất |
+| `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, fit, heat, onChange})` → `{get(), set(M), mark(r, c, cls)}` — bảng HTML có ngoặc, CSS ở `matrix.css`; `fit: true`: ô hẹp lại theo khung; không có `rows` thì không có cột nhãn; ô tô nhạt theo độ lớn (`heat: false` để tắt) |
 | `slider-bind.js` | `bind(input, fn, {output, fmt})` → `{get, set}`, `control(parent, {label, min, max, step, value, onInput})` |
 | `animate.js` | `loop(fn(dt, t), el)` → `{start, stop, toggle, running}` (có `el` thì tạm dừng khi `el` bị ẩn), `tween(from, to, ms, fn)`, `ease`, `reduced` |
 | `numeric.js` | `softmax(z, T)`, `dot(a, b)` (tích vô hướng), `matvec`, `matmul`, `transpose`, `rng(seed)`, `randn(rng)`, `range`, `sum`, `argmax`, `round` |
@@ -1065,7 +1110,7 @@ Màu luôn đọc từ token, nên vẽ lại trong `V.onTheme(fn)` là đủ ch
 | `mobile.js` | `minFont(svg, {px: 11, base: 11, max: 1.6})` → `{k(), update(), stop()}`: đặt `--k-fk` trên svg để chữ cỡ `base` hiện ≥ `px` px (kẹp `max`); cũng bật bằng `V.svg(box, {…, minFont: true})` hoặc `data-k-minfont` trên svg / figure. `fontK(svg)` → hệ số đang áp. `dock(figure)` (kit tự gọi; gọi lại sau khi thêm `.k-controls`), `a11y(figure)` |
 
 Lưu ý: rect của heatmap mang `data-r` / `data-c`; điều khiển của trang đừng đặt tên `data-r`, `data-c` (bộ chọn `[data-c]` sẽ trúng ô).
-Chữ, vạch trong SVG: class `k-t-muted`, `k-t-strong`, `k-t-mono`, `k-t-halo` (viền nền quanh chữ đè lên đường), `k-axis`, `k-grid`, `k-node`,
+Chữ, vạch trong SVG: class `k-t-muted`, `k-t-strong`, `k-t-mono`, `k-t-halo` (viền nền quanh chữ đè lên đường), `k-t-c` (chữ theo `--c`), `k-axis`, `k-grid`, `k-node`,
 `k-edge`, `k-cell`; không ghi mã màu.
 Chữ SVG trên điện thoại (≥ 11px thật):
 1. Tốt nhất: vẽ lại ở bề rộng thật — `V.onResize(stage, w => draw(w))`, viewBox rộng đúng `w` (1 đơn vị = 1px), bố cục hẹp khi `w < 520`.
@@ -1074,11 +1119,28 @@ Chữ SVG trên điện thoại (≥ 11px thật):
    (`style="font-size:13px"`) không được nhân: dùng class hoặc `calc(13px * var(--k-fk, 1))`. Bật xong thì xem ảnh 390px, dời nhãn chồng nhau
    (JS đo chữ thì nhân với `V.fontK(svg)`).
 
+### Mảnh vẽ chung (`paint.js`)
+
+Khi không helper nào vẽ sẵn thứ cần vẽ. Gradient nằm trong chính `parent`, `V.clear(parent)` là sạch.
+
+```js
+V.halo(g, x, y, { r: 6, color: 'c2' }); V.marker(g, 'dot', x, y, { r: 6, color: 'c2' });   // hoặc V.marker(…, { halo: true })
+V.dashFrame(g, 20, 20, 200, 120, { sheets: 2 });              // khung nét đứt, hai tờ xếp sau: phần lặp × N
+V.card(g, 40, 40, 160, 36); V.meter(g, 52, 62, 136, 6, 0.4);  // thẻ, thanh tải trong thẻ
+V.bez(g, 200, 58, 280, 90, { flow: true, head: true });       // dây cong đậm dần, có mũi tên
+V.chip(g, 120, 20, '+0.42', { color: 'c2' });                 // viên chữ, ví dụ gradient trên dây
+V.hop(g, x0, y0, x1, y1);                                     // bước nhảy nét đứt của gradient descent
+V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   // cột đổi sắc nhẹ
+```
+
+- Mỗi hình một màu điểm, chỉ cho thứ đang nói tới; phần còn lại dùng thang ngọc và xám.
+- Quầng chỉ ở một, hai điểm; đặt nó trước chấm.
+
 ### Hình dựng sẵn trong `Kit.viz`
 
 - Vẽ thứ có trong bảng thì gọi helper, đừng vẽ tay trong trang.
 - `V.innerW(stage)` cho bề rộng viewBox; vẽ lại bằng `V.onResize`; chữ khi ấy luôn ≥ 11px (kèm `minFont: true`).
-- Màu truyền vào là token CSS (`'var(--c1)'`), nên đổi theme không phải vẽ lại.
+- Màu: tên token, `var(--…)` hoặc màu CSS; xem Đổi màu hình.
 - Mọi nhãn của một hình đưa vào một lần gọi (`V.labels`, `V.scatter`, `V.graph`) thì chúng mới tránh được nhau.
 - Chú giải là `V.legend` (HTML dưới hình), không vẽ chú giải trong SVG.
 - Số âm in bằng "−": `V.fmt` và nhãn trục tự làm; chuỗi tự ghép thì bọc `V.minus(s)`.
@@ -1086,20 +1148,20 @@ Chữ SVG trên điện thoại (≥ 11px thật):
 
 | Helper | Dùng cho | File |
 |---|---|---|
-| `V.graph(svg, nodes, edges, {arrow, box})` | mạng neuron, computational graph, định tuyến token → expert | `graph.js` |
-| `V.scatter(parent, points, {x, y, step, onMove, segs})` | chấm có tên, kéo 2-D hoặc trên trục số (`drag: 'x'`) | `scatter.js` |
+| `V.graph(svg, nodes, edges, {arrow, box, curve})` | mạng neuron, computational graph (`op`: phép tính, `bend`: cung gradient ngược), định tuyến token → expert | `graph.js` |
+| `V.scatter(parent, points, {x, y, step, onMove, segs})` | chấm có tên (`on: true`: có quầng), kéo 2-D hoặc trên trục số (`drag: 'x'`) | `scatter.js` |
 | `V.labels(parent, items, {box, boxes, segs})`, `V.label(parent, x, y, text, o)` | nhãn tự tránh, kẹp trong khung | `label.js` |
 | `V.segs(points, x, y, width)` | biến đường cong thành vật cản cho nhãn | `label.js` |
 | `V.legend(parent, [{label, kind, color}])` | chú giải đúng nét (line, dash, dot, diamond, band, hatch…) | `legend.js` |
-| `V.marker(parent, kind, cx, cy, {r, color})` | chấm ●, ○, ■, □, ◆, ★ | `marker.js` |
+| `V.marker(parent, kind, cx, cy, {r, color, halo})` | chấm ●, ○, ■, □, ◆, ★ | `marker.js` |
 | `V.vector(parent, x1, y1, x2, y2, {color, from, to})` | mũi tên vector, bỏ qua khi quá ngắn | `marker.js` |
 | `V.cursor(svg, {x, frame, onMove})` | vạch đọc số theo chuột, ngón tay | `cursor.js` |
 | `V.region(parent, [a, b], {x, frame, hatch})` | dải nhạt, vùng ngoại suy gạch chéo | `region.js` |
 | `V.refLine(parent, v, {y, frame, label})` | vạch tham chiếu | `region.js` |
 | `V.boundary(parent, [a, b, c], {x, y, frame})` | đường thẳng a·x + b·y + c = 0 | `region.js` |
-| `V.field(parent, f, {x, y, frame})` | nền vùng quyết định 2-D | `field.js` |
-| `V.tangent(parent, f, a, {x, y, frame, slope})` | tiếp tuyến đã cắt trong khung | `tangent.js` |
-| `V.windowGrid(box, M, {win, gray, onMove})` | kernel trượt trên ảnh, feature map có ô chọn | `window-grid.js` |
+| `V.field(parent, f, {x, y, frame, color, color0})` | nền vùng quyết định 2-D, hai phía hai màu; `color0: false`: chỉ tô phía 1 | `field.js` |
+| `V.tangent(parent, f, a, {x, y, frame, slope, rise})` | tiếp tuyến đã cắt trong khung; `rise: true`: tam giác độ dốc | `tangent.js` |
+| `V.windowGrid(box, M, {win, gray, onMove})` | kernel trượt trên ảnh, feature map có ô chọn; `gray: true`: điểm ảnh 0 = đen; `'ink'`: nét vẽ, 0 = ô trống | `window-grid.js` |
 | `V.stride(box, {n, k, p, s})` | dải ô stride, padding | `stride.js` |
 | `V.logBars(parent, values, {x0, x1, y, layers, skip})`, `V.pow10(n)`, `V.put(el, text)` | cột theo layer trên trục log; `pow10`: chữ "10⁻⁸" cho SVG; `put`: ghi readout, số mũ thành `<sup>` cho dễ đọc | `log-bars.js` |
 | `V.numberLine(parent, {x, y, ticks})`, `V.mapArrows(parent, values, f, o)` | trục số, ánh xạ z → x | `map-axis.js` |
@@ -1134,7 +1196,7 @@ V.hold([legend, box], (snap) => { all.forEach((s) => { paint(s); snap(); }); pai
 ```js
 const cur = V.cursor(svg, { x, frame: f, onMove: (v) => slider.set(v) });
 cur.set(n, [{ y: y(L(n)), color: 'var(--c1)' }]);
-V.legend(stage, [{ label: 'fit', kind: 'line' }, { label: 'beyond the data', kind: 'hatch', color: 'ink-3' }]);
+V.legend(stage, [{ label: 'fit', kind: 'line' }, { label: 'beyond the data', kind: 'hatch', color: 'viz-axis' }]);
 ```
 
 Sơ đồ khối theo bước:
