@@ -13,7 +13,7 @@ Live: <https://vudat081299.github.io/Papers/llm-foundations/>
 | `chapters/NN-slug.html` | khung của một chương (chép từ `../templates/chapter.html`); chữ nạp từ `data/NN-slug.json` |
 | `data/NN-slug.json` | **chữ** của chương: mọi đoạn, bảng, quiz, thẻ bài báo, lời của hình (định dạng `../common/ui/CONTENT-SCHEMA.md`) |
 | `glossary.html` | bảng mọi thuật ngữ, dựng từ glossary (không viết tay) |
-| `course.js` | danh sách chương (`window.COURSE`): một nguồn cho lộ trình, menu Chapters, Previous / Next |
+| `course.js` | danh sách chương (`window.COURSE`): một nguồn cho lộ trình, cột trái, Previous / Next |
 | `glossary.js` | thuật ngữ riêng của khoá (`window.GLOSSARY`), **sinh** từ `content/glossary.md` bằng `tools/build-glossary.cjs` |
 | `js/chNN-<viz>.js` | JS của một hình tương tác trong chương NN, một hình một file: logic + nhãn điều khiển |
 | `css/` | CSS riêng của chương, chỉ khi không thể đưa vào kit (hiện trống) |

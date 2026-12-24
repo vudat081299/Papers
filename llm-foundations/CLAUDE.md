@@ -20,7 +20,7 @@ Luật chung (ngôn ngữ, lớp đọc, kit, glossary, kiểm): `../CLAUDE.md`.
 ## Khung một chương
 
 - Chép chương mẫu: khung `chapters/06-transformer.html` + nội dung `data/06-transformer.json` (khuôn trống: `../templates/chapter.*`).
-  Giữ nguyên thanh trên, mục lục, pager, chân trang.
+  Giữ nguyên thanh trên, cột trái, mục lục, pager, chân trang.
 - Thứ tự: Hero → TL;DR → các mục dễ → khó (nhãn Basics / Deeper / Expert) → Paper → Self-check → pager.
 - Mỗi chương có ít nhất một hình tương tác `.k-viz` cho ý trung tâm, và ít nhất hai câu Self-check.
 - Thẻ bài báo `.k-paper`: năm, tên gốc (link bản chính thức: arXiv, NeurIPS, Nature, OpenAI), tác giả, đóng góp trong một câu.
@@ -28,6 +28,7 @@ Luật chung (ngôn ngữ, lớp đọc, kit, glossary, kiểm): `../CLAUDE.md`.
 
 ## File dữ liệu
 
+- `course.js` dựng cột trái của mọi trang khoá (`aside[data-k-page="course"]`); trang mới của khoá có thẻ ấy, link ngoài các chương thì thêm vào `links`.
 - `course.js`: `ready: false` cho chương chưa dựng xong.
 - `glossary.js` là file sinh: sửa `content/glossary.md` (tên tiếng Việt, alias ở bảng `VI` / `EXTRA` trong `tools/build-glossary.cjs`)
   rồi chạy `node tools/build-glossary.cjs`. Không sửa tay `glossary.js`.
@@ -39,7 +40,7 @@ Luật chung (ngôn ngữ, lớp đọc, kit, glossary, kiểm): `../CLAUDE.md`.
 Chương mẫu: `chapters/06-transformer.html` (khung) + `data/06-transformer.json` (chữ) + `js/ch06-*.js` (hình).
 
 File của chương NN:
-- `chapters/NN-slug.html`: chỉ khung. `<head>` (title, description), thanh trên, `<article class="k-article" data-k-content="../data/NN-slug.json">`
+- `chapters/NN-slug.html`: chỉ khung. `<head>` (title, description), thanh trên, cột trái, `<article class="k-article" data-k-content="../data/NN-slug.json">`
   chứa đúng `nav.k-pager[data-k-pager]`, mục lục, chân trang, `<script src="../js/chNN-….js">` cuối `<body>`.
 - `data/NN-slug.json`: mọi chữ. Định dạng `../common/ui/CONTENT-SCHEMA.md`.
 - `js/chNN-<viz-id>.js`: một hình một file; logic + nhãn điều khiển, không chữ giải thích.
