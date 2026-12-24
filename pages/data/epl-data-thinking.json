@@ -1,0 +1,4736 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": [
+    "Project walkthrough",
+    "Data science"
+   ],
+   "title": "Inside a Data Scientist's Head",
+   "vi": "26 mùa Ngoại hạng Anh, từ file thô tới dashboard",
+   "lead": "Đi theo từng câu tự hỏi của người làm: nhìn bảng, thấy cột sai, sửa, rồi mới tính.",
+   "meta": {
+    "readtime": true,
+    "items": [
+     "9,880 trận",
+     "85 cột",
+     "4 câu hỏi"
+    ]
+   }
+  },
+  {
+   "type": "tldr",
+   "big": "File đầy đủ 85 cột, nhưng chỉ 33 cột dùng được. Tìm ra 52 cột phải bỏ, thay hoặc tách riêng là phần quan trọng nhất.",
+   "items": [
+    "Có cột trông đầy đủ mà vẫn sai: tên huấn luyện viên (HLV), khán giả, và [[xG]] từ mùa 2019-20.",
+    "Cách bắt lỗi: hỏi \"nếu cột này đúng thì nó phải cư xử ra sao?\", rồi đi kiểm.",
+    "Dữ liệu sạch rồi mới trả lời bốn câu hỏi: trận nào lạ, trọng tài nào nghiêm, phong độ gãy lúc nào, sân nhà còn lợi không."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "one-row",
+   "title": "What is one row?",
+   "toc": "One row",
+   "blocks": [
+    "Đề bài: làm kho dữ liệu nhiều tầng, có dashboard, có tìm điểm bất thường. Tôi chọn bóng đá Anh. Ý đầu tiên là theo dõi phong độ **từng cầu thủ**.",
+    "Trước khi làm, tôi hỏi một câu: **một dòng dữ liệu là một cái gì?** Câu này gọi là [[grain]].",
+    {
+     "type": "compare",
+     "items": [
+      {
+       "kind": "bad",
+       "blocks": [
+        {
+         "type": "h4",
+         "text": "What I wanted"
+        },
+        "Một dòng là một cầu thủ trong một trận.",
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Player",
+          "Match",
+          "Goals"
+         ],
+         "rows": [
+          [
+           "?",
+           "?",
+           "?"
+          ],
+          [
+           "?",
+           "?",
+           "?"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "kind": "good",
+       "blocks": [
+        {
+         "type": "h4",
+         "text": "What the file has"
+        },
+        "Một dòng là một trận đấu.",
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Home",
+          "Away",
+          "Score"
+         ],
+         "rows": [
+          [
+           "Aston Villa",
+           "Liverpool",
+           "7–2"
+          ],
+          [
+           "Southampton",
+           "QPR",
+           "1–2"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "defs",
+     "class": "k-think",
+     "items": [
+      [
+       "Tự hỏi",
+       "Ép dữ liệu theo câu hỏi, hay đổi câu hỏi theo dữ liệu?"
+      ],
+      [
+       "Nghĩ",
+       "Gom số từng cầu thủ cho 26 mùa, từ nhiều nơi: dễ chết giữa đường."
+      ],
+      [
+       "Quyết",
+       "Đổi câu hỏi. {small|(suy luận)}"
+      ]
+     ]
+    },
+    "Bốn câu hỏi sau khi đổi. BQ là {en|business question}, câu hỏi người dùng thật sự cần:",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Code",
+      "Question",
+      "Picture it"
+     ],
+     "rows": [
+      [
+       "**BQ-1**",
+       "Trận nào lạ ở nhiều mặt cùng lúc?",
+       "tỷ số 7–2, hoặc 57 lỗi trong một trận"
+      ],
+      [
+       "**BQ-2**",
+       "Trọng tài nào rút thẻ khác mức chung?",
+       "gặp người này có phải dặn cầu thủ không"
+      ],
+      [
+       "**BQ-3**",
+       "Phong độ một đội gãy lúc nào?",
+       "bắt đầu tệ từ trận nào"
+      ],
+      [
+       "**BQ-4**",
+       "Sân nhà còn lợi không? Vắng khán giả thì sao?",
+       "mùa dịch 2020-21 là phép thử trời cho"
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      "Trước khi chọn tool hay thuật toán, viết được câu \"một dòng là một ___\"."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "open-the-file",
+   "title": "Open the file: 85 columns",
+   "toc": "85 columns",
+   "blocks": [
+    "File chính lấy từ Zenodo, một kho dữ liệu nghiên cứu ai cũng tải được: 9,880 trận, mỗi trận một dòng, 85 cột. Tôi chọn nó vì có hai thứ nguồn khác không có: xG và tên HLV.",
+    "Dưới đây là 7 dòng thật. Bấm **Raw** để thấy file như ngày đầu mở ra: trông ổn cả. Bấm **Errors** để thấy thứ tôi biết sau hai lần khám. Bấm **Fixed** để thấy phần còn lại sau khi sửa.",
+    {
+     "type": "data-figure",
+     "name": "data-check",
+     "id": "viz-columns",
+     "label": "Data check · real rows",
+     "title": "All 85 columns: red is wrong, purple knows the future",
+     "goal": "Nhìn một lần là biết cột nào tin được.",
+     "data": {
+      "map": true,
+      "columns": [
+       {
+        "name": "Season",
+        "group": "When, who",
+        "means": "Mã mùa.",
+        "why": "Đọc thành số thì mất số 0 ở đầu: 0102 thành 102. Đổi thành 2001-02.",
+        "fixed": "season"
+       },
+       {
+        "name": "Year",
+        "group": "When, who",
+        "means": "Năm đá."
+       },
+       {
+        "name": "Month",
+        "group": "When, who",
+        "means": "Tháng đá."
+       },
+       {
+        "name": "Day",
+        "group": "When, who",
+        "means": "Ngày đá."
+       },
+       {
+        "name": "WeekDay",
+        "group": "When, who",
+        "means": "Thứ trong tuần.",
+        "mark": "bad",
+        "why": "Sai 1,849 dòng, gần hết từ mùa 2019-20. Cần thứ thì tính lại từ ngày.",
+        "drop": true
+       },
+       {
+        "name": "Time",
+        "group": "When, who",
+        "means": "Giờ đá.",
+        "mark": "warn",
+        "why": "Từ 2019-20 phần lớn sai giờ: so với football-data.co.uk chỉ khoảng 15% khớp. Chỉ dùng để xếp thứ tự khi hai trận cùng ngày."
+       },
+       {
+        "name": "Round",
+        "group": "When, who",
+        "means": "Số vòng đấu.",
+        "mark": "bad",
+        "why": "Từ 2019-20 mỗi mùa chỉ còn 24 đến 35 số vòng khác nhau, đáng lẽ 38. Mùa 2011-12 và 2012-13 đủ 38 nhưng đánh số lệch hẳn. Tự đánh số trận theo ngày.",
+        "drop": true
+       },
+       {
+        "name": "HomeTeam",
+        "group": "When, who",
+        "means": "Đội nhà."
+       },
+       {
+        "name": "AwayTeam",
+        "group": "When, who",
+        "means": "Đội khách."
+       },
+       {
+        "name": "HomeGoal",
+        "group": "Result",
+        "means": "Bàn cả trận của đội nhà.",
+        "num": true
+       },
+       {
+        "name": "AwayGoal",
+        "group": "Result",
+        "means": "Bàn cả trận của đội khách.",
+        "num": true
+       },
+       {
+        "name": "Result",
+        "group": "Result",
+        "means": "H: nhà thắng. D: hoà. A: khách thắng."
+       },
+       {
+        "name": "HomeGoal-HalfTime",
+        "group": "Result",
+        "means": "Bàn hiệp 1 của đội nhà.",
+        "num": true
+       },
+       {
+        "name": "AwayGoal-HalfTime",
+        "group": "Result",
+        "means": "Bàn hiệp 1 của đội khách.",
+        "num": true
+       },
+       {
+        "name": "Result-HalfTime",
+        "group": "Result",
+        "means": "Kết quả hết hiệp 1."
+       },
+       {
+        "name": "Attendance",
+        "group": "Crowd, referee",
+        "means": "Số khán giả.",
+        "mark": "bad",
+        "why": "Trận đóng cửa mà vẫn ghi mấy chục nghìn người. Thay bằng nhãn sân theo lịch.",
+        "fixed": "crowd (from calendar)",
+        "num": true
+       },
+       {
+        "name": "Referee",
+        "group": "Crowd, referee",
+        "means": "Tên trọng tài."
+       },
+       {
+        "name": "HomeShot",
+        "group": "Shots, fouls, cards",
+        "means": "Số cú sút của đội nhà.",
+        "num": true
+       },
+       {
+        "name": "AwayShot",
+        "group": "Shots, fouls, cards",
+        "means": "Số cú sút của đội khách.",
+        "num": true
+       },
+       {
+        "name": "HomeOnTargetShot",
+        "group": "Shots, fouls, cards",
+        "means": "Sút trúng đích, đội nhà.",
+        "mark": "warn",
+        "why": "Từ 2013-14 nguồn đổi cách đếm, số rơi một phần ba. Vẫn dùng, nhưng chỉ so trong cùng mùa.",
+        "num": true
+       },
+       {
+        "name": "AwayOnTargetShot",
+        "group": "Shots, fouls, cards",
+        "means": "Sút trúng đích, đội khách.",
+        "mark": "warn",
+        "why": "Từ 2013-14 nguồn đổi cách đếm, số rơi một phần ba. Vẫn dùng, nhưng chỉ so trong cùng mùa.",
+        "num": true
+       },
+       {
+        "name": "HomeFoul",
+        "group": "Shots, fouls, cards",
+        "means": "Số lần phạm lỗi của đội nhà.",
+        "num": true
+       },
+       {
+        "name": "AwayFoul",
+        "group": "Shots, fouls, cards",
+        "means": "Số lần phạm lỗi của đội khách.",
+        "num": true
+       },
+       {
+        "name": "HomeCorner",
+        "group": "Shots, fouls, cards",
+        "means": "Số quả phạt góc của đội nhà.",
+        "num": true
+       },
+       {
+        "name": "AwayCorner",
+        "group": "Shots, fouls, cards",
+        "means": "Số quả phạt góc của đội khách.",
+        "num": true
+       },
+       {
+        "name": "HomeYellow",
+        "group": "Shots, fouls, cards",
+        "means": "Số thẻ vàng của đội nhà.",
+        "num": true
+       },
+       {
+        "name": "AwayYellow",
+        "group": "Shots, fouls, cards",
+        "means": "Số thẻ vàng của đội khách.",
+        "num": true
+       },
+       {
+        "name": "HomeRed",
+        "group": "Shots, fouls, cards",
+        "means": "Số thẻ đỏ của đội nhà.",
+        "num": true
+       },
+       {
+        "name": "AwayRed",
+        "group": "Shots, fouls, cards",
+        "means": "Số thẻ đỏ của đội khách.",
+        "num": true
+       },
+       {
+        "name": "XGHome",
+        "group": "xG",
+        "means": "Bàn thắng kỳ vọng, đội nhà.",
+        "mark": "bad",
+        "why": "Trống 71.1%. Phần có số từ 2019-20 thì không khớp với trận. Bỏ, thay bằng sút trúng đích.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "XGAway",
+        "group": "xG",
+        "means": "Bàn thắng kỳ vọng, đội khách.",
+        "mark": "bad",
+        "why": "Trống 71.1%. Phần có số từ 2019-20 thì không khớp với trận. Bỏ, thay bằng sút trúng đích.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonPosHome",
+        "group": "Season totals, home",
+        "means": "Thứ hạng cuối mùa của đội nhà.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonPlayedHome",
+        "group": "Season totals, home",
+        "means": "Số trận đã đá cuối mùa của đội nhà.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonWinHome",
+        "group": "Season totals, home",
+        "means": "Số trận thắng cuối mùa của đội nhà.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonDrawHome",
+        "group": "Season totals, home",
+        "means": "Số trận hoà cuối mùa của đội nhà.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonLossHome",
+        "group": "Season totals, home",
+        "means": "Số trận thua cuối mùa của đội nhà.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonGFHome",
+        "group": "Season totals, home",
+        "means": "Bàn thắng cuối mùa của đội nhà.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonGAHome",
+        "group": "Season totals, home",
+        "means": "Bàn thua cuối mùa của đội nhà.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonGDHome",
+        "group": "Season totals, home",
+        "means": "Hiệu số cuối mùa của đội nhà.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonPointsHome",
+        "group": "Season totals, home",
+        "means": "Điểm cuối mùa của đội nhà.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "QualificationOrRelegationHome",
+        "group": "Season totals, home",
+        "means": "Cuối mùa đội nhà được dự cúp nào hoặc xuống hạng.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "SeasonPosAway",
+        "group": "Season totals, away",
+        "means": "Thứ hạng cuối mùa của đội khách.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonPlayedAway",
+        "group": "Season totals, away",
+        "means": "Số trận đã đá cuối mùa của đội khách.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonWinAway",
+        "group": "Season totals, away",
+        "means": "Số trận thắng cuối mùa của đội khách.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonDrawAway",
+        "group": "Season totals, away",
+        "means": "Số trận hoà cuối mùa của đội khách.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonLossAway",
+        "group": "Season totals, away",
+        "means": "Số trận thua cuối mùa của đội khách.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonGFAway",
+        "group": "Season totals, away",
+        "means": "Bàn thắng cuối mùa của đội khách.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonGAAway",
+        "group": "Season totals, away",
+        "means": "Bàn thua cuối mùa của đội khách.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonGDAway",
+        "group": "Season totals, away",
+        "means": "Hiệu số cuối mùa của đội khách.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "SeasonPointsAway",
+        "group": "Season totals, away",
+        "means": "Điểm cuối mùa của đội khách.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true,
+        "num": true
+       },
+       {
+        "name": "QualificationOrRelegationAway",
+        "group": "Season totals, away",
+        "means": "Cuối mùa đội khách được dự cúp nào hoặc xuống hạng.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "HomeCity",
+        "group": "Place, manager",
+        "means": "Thành phố của đội nhà."
+       },
+       {
+        "name": "HomeRegion",
+        "group": "Place, manager",
+        "means": "Vùng của đội nhà (5 vùng)."
+       },
+       {
+        "name": "AwayCity",
+        "group": "Place, manager",
+        "means": "Thành phố của đội khách."
+       },
+       {
+        "name": "AwayRegion",
+        "group": "Place, manager",
+        "means": "Vùng của đội khách."
+       },
+       {
+        "name": "IsDerby",
+        "group": "Place, manager",
+        "means": "Hai đội cùng thành phố?"
+       },
+       {
+        "name": "HomeStadium",
+        "group": "Place, manager",
+        "means": "Tên sân.",
+        "mark": "warn",
+        "why": "Đổi tên sân ngay từ tháng Một của năm chuyển, sớm nửa mùa. Không câu hỏi nào dùng, nên để yên."
+       },
+       {
+        "name": "HomeManager",
+        "group": "Place, manager",
+        "means": "HLV đội nhà.",
+        "mark": "bad",
+        "why": "Mỗi năm dương lịch chỉ ghi một tên, nên ngày đổi HLV sai. Thay bằng ngày trên Wikipedia.",
+        "fixed": "manager (Wikipedia)"
+       },
+       {
+        "name": "AwayManager",
+        "group": "Place, manager",
+        "means": "HLV đội khách.",
+        "mark": "bad",
+        "why": "Mỗi năm dương lịch chỉ ghi một tên, nên ngày đổi HLV sai. Thay bằng ngày trên Wikipedia.",
+        "fixed": "manager (Wikipedia)"
+       },
+       {
+        "name": "HomeTrophies",
+        "group": "Trophies",
+        "means": "Số cúp đội nhà giành trong mùa.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "AwayTrophies",
+        "group": "Trophies",
+        "means": "Số cúp đội khách giành trong mùa.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "HomeForm",
+        "group": "Form, VAR",
+        "means": "Kết quả 5 trận gần nhất, đội nhà.",
+        "why": "Cột này đúng. Nhưng tự tính lại được từ kết quả, nên không giữ.",
+        "drop": true
+       },
+       {
+        "name": "AwayForm",
+        "group": "Form, VAR",
+        "means": "Kết quả 5 trận gần nhất, đội khách.",
+        "why": "Cột này đúng. Nhưng tự tính lại được từ kết quả, nên không giữ.",
+        "drop": true
+       },
+       {
+        "name": "H2HForm",
+        "group": "Form, VAR",
+        "means": "Kết quả các lần gặp nhau trước.",
+        "why": "Cột này đúng. Nhưng tự tính lại được từ kết quả, nên không giữ.",
+        "drop": true
+       },
+       {
+        "name": "VAR",
+        "group": "Form, VAR",
+        "means": "Mùa này có dùng VAR?"
+       },
+       {
+        "name": "PremierLeagueHome",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội nhà có vô địch Premier League không.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "PremierLeagueAway",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội khách có vô địch Premier League không.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "FACupHome",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội nhà có vô địch FA Cup không.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "FACupAway",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội khách có vô địch FA Cup không.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "CarabaoCupHome",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội nhà có vô địch Carabao Cup không.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "CarabaoCupAway",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội khách có vô địch Carabao Cup không.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "CommunityShieldHome",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội nhà có vô địch Community Shield không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       },
+       {
+        "name": "CommunityShieldAway",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội khách có vô địch Community Shield không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       },
+       {
+        "name": "ChampionsLeagueHome",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội nhà có vô địch Champions League không.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "ChampionsLeagueAway",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội khách có vô địch Champions League không.",
+        "mark": "leak",
+        "why": "Đây là số của CUỐI mùa, bị chép vào mọi trận. Trận vòng 1 đã biết đáp án. Tách sang bảng riêng.",
+        "drop": true
+       },
+       {
+        "name": "EuropaLeagueHome",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội nhà có vô địch Europa League không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       },
+       {
+        "name": "EuropaLeagueAway",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội khách có vô địch Europa League không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       },
+       {
+        "name": "ConferenceLeagueHome",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội nhà có vô địch Conference League không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       },
+       {
+        "name": "ConferenceLeagueAway",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội khách có vô địch Conference League không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       },
+       {
+        "name": "SuperCupHome",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội nhà có vô địch Siêu cúp châu Âu không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       },
+       {
+        "name": "SuperCupAway",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội khách có vô địch Siêu cúp châu Âu không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       },
+       {
+        "name": "ClubWorldCupHome",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội nhà có vô địch Club World Cup không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       },
+       {
+        "name": "ClubWorldCupAway",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội khách có vô địch Club World Cup không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       },
+       {
+        "name": "IntercontinentalCupHome",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội nhà có vô địch Intercontinental Cup không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       },
+       {
+        "name": "IntercontinentalCupAway",
+        "group": "Titles won that season",
+        "means": "Mùa đó đội khách có vô địch Intercontinental Cup không.",
+        "mark": "leak",
+        "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+        "drop": true
+       }
+      ],
+      "rows": [
+       [
+        {
+         "v": "0102",
+         "fix": "2001-02"
+        },
+        "2001",
+        "8",
+        "21",
+        "Tue",
+        "20:00",
+        "2",
+        "Arsenal",
+        "Leeds",
+        "1",
+        "2",
+        "A",
+        "1",
+        "1",
+        "D",
+        {
+         "v": "38,062",
+         "fix": "normal"
+        },
+        "Referee P",
+        "14",
+        "5",
+        "5",
+        "2",
+        "28",
+        "29",
+        "10",
+        "2",
+        "4",
+        "5",
+        "0",
+        "2",
+        "",
+        "",
+        "1",
+        "38",
+        "26",
+        "9",
+        "3",
+        "79",
+        "36",
+        "43",
+        "87",
+        "Qualification for the Champions League first group stage",
+        "5",
+        "38",
+        "18",
+        "12",
+        "8",
+        "53",
+        "37",
+        "16",
+        "66",
+        "Qualification for the UEFA Cup first round",
+        "London",
+        "South",
+        "Leeds",
+        "North",
+        "No",
+        "Highbury",
+        {
+         "v": "Manager name",
+         "fix": "Manager name"
+        },
+        {
+         "v": "Manager name",
+         "fix": "Manager name"
+        },
+        "2",
+        "0",
+        "WLDWW",
+        "WWWLW",
+        "HA",
+        "No",
+        "Yes",
+        "No",
+        "Yes",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No"
+       ],
+       [
+        {
+         "v": "1213",
+         "fix": "2012-13"
+        },
+        "2013",
+        "3",
+        "2",
+        "Sat",
+        {
+         "v": "18:30:",
+         "mark": "bad",
+         "why": "Thừa một dấu hai chấm. Vì nó mà cả trận bị loại nhầm, mùa này chỉ còn 379 trận.",
+         "fix": "18:30"
+        },
+        {
+         "v": "8",
+         "mark": "bad",
+         "why": "Đá tháng 3, trận thứ 28 của cả hai đội, mà ghi vòng 8."
+        },
+        "Southampton",
+        "QPR",
+        "1",
+        "2",
+        "A",
+        "1",
+        "1",
+        "D",
+        {
+         "v": "31,728",
+         "fix": "normal"
+        },
+        "Referee Q",
+        "17",
+        "5",
+        "9",
+        "3",
+        "7",
+        "15",
+        "6",
+        "3",
+        "1",
+        "3",
+        "0",
+        "0",
+        "",
+        "",
+        "14",
+        "38",
+        "9",
+        "14",
+        "15",
+        "49",
+        "60",
+        "−11",
+        "41",
+        "Not Applicable",
+        "20",
+        "38",
+        "4",
+        "13",
+        "21",
+        "30",
+        "60",
+        "−30",
+        "25",
+        "Relegation to the Football League Championship",
+        "Southampton",
+        "South",
+        "London",
+        "South",
+        "No",
+        "St Mary’s Stadium",
+        {
+         "v": "Old manager",
+         "fix": "New manager",
+         "mark": "bad",
+         "why": "Người mới nhận việc ngày 18/01/2013. Trận này đá 02/03 mà file vẫn ghi người cũ."
+        },
+        {
+         "v": "Manager name",
+         "fix": "Manager name"
+        },
+        "0",
+        "0",
+        "LWDLD",
+        "LLDDD",
+        "H",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No"
+       ],
+       [
+        {
+         "v": "1920",
+         "fix": "2019-20"
+        },
+        "2019",
+        "8",
+        "10",
+        "Sat",
+        "15:00",
+        "1",
+        "Tottenham",
+        "Aston Villa",
+        "3",
+        "1",
+        "H",
+        "0",
+        "1",
+        "A",
+        {
+         "v": "19,784",
+         "fix": "normal",
+         "mark": "bad",
+         "why": "Trùng y hệt số của dòng kế tiếp, một trận ở sân khác. Cả file có 514 dòng lặp kiểu này."
+        },
+        "Referee R",
+        "31",
+        "7",
+        "7",
+        "4",
+        "13",
+        "9",
+        "14",
+        "0",
+        "1",
+        "0",
+        "0",
+        "0",
+        "0.9",
+        "1.2",
+        "6",
+        "38",
+        "16",
+        "11",
+        "11",
+        "61",
+        "47",
+        "14",
+        "59",
+        "Qualification for the Europa League second qualifying round",
+        "17",
+        "38",
+        "9",
+        "8",
+        "21",
+        "41",
+        "67",
+        "−26",
+        "35",
+        "Not Applicable",
+        "London",
+        "South",
+        "Birmingham",
+        "Midlands",
+        "No",
+        "Tottenham Hotspur Stadium",
+        {
+         "v": "New manager",
+         "fix": "Old manager",
+         "mark": "bad",
+         "why": "Người mới nhận việc ngày 20/11/2019. Trận này đá 10/08 mà file đã ghi tên người mới."
+        },
+        {
+         "v": "Manager name",
+         "fix": "Manager name"
+        },
+        "0",
+        "0",
+        "DLLWL",
+        "LDLLL",
+        "HHAHH",
+        "Yes",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No"
+       ],
+       [
+        {
+         "v": "1920",
+         "fix": "2019-20"
+        },
+        "2020",
+        "6",
+        "17",
+        {
+         "v": "Sun",
+         "mark": "bad",
+         "why": "Ngày 17/6/2020 là thứ Tư."
+        },
+        "14:00",
+        {
+         "v": "16",
+         "mark": "bad",
+         "why": "Trận đá tháng 6, gần cuối mùa, mà ghi vòng 16."
+        },
+        "Aston Villa",
+        "Sheffield",
+        "0",
+        "0",
+        "D",
+        "0",
+        "0",
+        "D",
+        {
+         "v": "42,303",
+         "fix": "closed doors",
+         "mark": "bad",
+         "why": "Trận đá lại sau dịch, sân đóng cửa. Không thể có 42,303 người."
+        },
+        "Referee S",
+        "14",
+        "5",
+        "6",
+        "1",
+        "11",
+        "14",
+        "12",
+        "4",
+        "1",
+        "1",
+        "0",
+        "0",
+        "0.9",
+        "1.7",
+        "17",
+        "38",
+        "9",
+        "8",
+        "21",
+        "41",
+        "67",
+        "−26",
+        "35",
+        "Not Applicable",
+        "9",
+        "38",
+        "14",
+        "12",
+        "12",
+        "39",
+        "39",
+        "0",
+        "54",
+        "Not Applicable",
+        "Birmingham",
+        "Midlands",
+        "Sheffield",
+        "North",
+        "No",
+        "Villa Park",
+        {
+         "v": "Manager name",
+         "fix": "Manager name"
+        },
+        {
+         "v": "Wrong name",
+         "fix": "Right name",
+         "mark": "bad",
+         "why": "Người này không dẫn dắt đội ở trận đó."
+        },
+        "0",
+        "0",
+        "LLLLW",
+        "WDWWL",
+        "AHD",
+        "Yes",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No"
+       ],
+       [
+        {
+         "v": "2122",
+         "fix": "2021-22"
+        },
+        "2021",
+        "8",
+        "15",
+        "Sun",
+        "19:00",
+        {
+         "v": "3",
+         "mark": "bad",
+         "why": "Đây là vòng 1, trận đầu tiên của cả hai đội."
+        },
+        "Newcastle",
+        "West Ham",
+        "2",
+        "4",
+        "A",
+        "2",
+        "1",
+        "H",
+        {
+         "v": "50,673",
+         "fix": "normal"
+        },
+        "Referee T",
+        "17",
+        "8",
+        "3",
+        {
+         "v": "9",
+         "mark": "bad",
+         "why": "Sút 8 lần mà trúng đích 9 lần. Không thể có. Giữ lại, bật đèn vàng."
+        },
+        "4",
+        "3",
+        "7",
+        "6",
+        "1",
+        "0",
+        "0",
+        "0",
+        "2.4",
+        "0.5",
+        "11",
+        "38",
+        "13",
+        "10",
+        "15",
+        "44",
+        "62",
+        "−18",
+        "49",
+        "Not Applicable",
+        "7",
+        "38",
+        "16",
+        "8",
+        "14",
+        "60",
+        "51",
+        "9",
+        "56",
+        "Qualification for the Europa Conference League play-off round",
+        "Newcastle upon Tyne",
+        "North",
+        "London",
+        "South",
+        "No",
+        "St James’ Park",
+        {
+         "v": "Wrong name",
+         "fix": "Right name",
+         "mark": "bad",
+         "why": "Người này không dẫn dắt đội ở trận đó."
+        },
+        {
+         "v": "Manager name",
+         "fix": "Manager name"
+        },
+        "0",
+        "0",
+        "WWLWL",
+        "WWDLW",
+        "HHDHA",
+        "Yes",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No"
+       ],
+       [
+        {
+         "v": "2223",
+         "fix": "2022-23"
+        },
+        "2022",
+        "8",
+        "13",
+        {
+         "v": "Tue",
+         "mark": "bad",
+         "why": "Ngày 13/8/2022 là thứ Bảy."
+        },
+        "20:15",
+        {
+         "v": "1",
+         "mark": "bad",
+         "why": "Trận thứ hai của cả hai đội, mà ghi vòng 1."
+        },
+        "Man City",
+        "Bournemouth",
+        "4",
+        "0",
+        "H",
+        "3",
+        "0",
+        "H",
+        {
+         "v": "53,453",
+         "fix": "normal"
+        },
+        "Referee U",
+        "19",
+        "3",
+        "7",
+        "1",
+        "9",
+        "9",
+        "11",
+        "1",
+        "0",
+        "3",
+        "0",
+        "0",
+        "1.2",
+        "0.9",
+        "1",
+        "38",
+        "28",
+        "5",
+        "5",
+        "94",
+        "33",
+        "61",
+        {
+         "v": "89",
+         "mark": "leak",
+         "why": "Đá trận thứ hai của mùa mà đã có 89 điểm."
+        },
+        "Qualification for the Champions League group stage",
+        "15",
+        "38",
+        "11",
+        "6",
+        "21",
+        "37",
+        "71",
+        "−34",
+        "39",
+        "Not Applicable",
+        "Manchester",
+        "North",
+        "Bournemouth",
+        "South",
+        "No",
+        "Etihad Stadium",
+        {
+         "v": "Manager name",
+         "fix": "Manager name"
+        },
+        {
+         "v": "Wrong name",
+         "fix": "Right name",
+         "mark": "bad",
+         "why": "Người này không dẫn dắt đội ở trận đó."
+        },
+        "3",
+        "0",
+        "WWDWW",
+        "WWLLW",
+        "HHHHH",
+        "Yes",
+        {
+         "v": "Yes",
+         "mark": "leak",
+         "why": "Trận ngày 13/08/2022 đã ghi Man City vô địch mùa đó. Lúc ấy chưa ai biết."
+        },
+        "No",
+        "Yes",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "Yes",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No"
+       ],
+       [
+        {
+         "v": "2425",
+         "fix": "2024-25"
+        },
+        "2025",
+        "2",
+        "1",
+        {
+         "v": "Sun",
+         "mark": "bad",
+         "why": "Ngày 1/2/2025 là thứ Bảy."
+        },
+        "16:30",
+        {
+         "v": "29",
+         "mark": "bad",
+         "why": "Trận thứ 24 của cả hai đội, mà ghi vòng 29."
+        },
+        "Nottingham",
+        "Brighton",
+        "7",
+        "0",
+        "H",
+        "3",
+        "0",
+        "H",
+        {
+         "v": "60,111",
+         "fix": "normal",
+         "mark": "bad",
+         "why": "Sân này chỉ chứa khoảng 30 nghìn người."
+        },
+        "Referee V",
+        "14",
+        "10",
+        "9",
+        "5",
+        "8",
+        "13",
+        "4",
+        "6",
+        "1",
+        "3",
+        "0",
+        "0",
+        {
+         "v": "0.4",
+         "mark": "bad",
+         "why": "Thắng 7–0 mà xG chỉ 0.4, thua xa đội bạn 2.4."
+        },
+        {
+         "v": "2.4",
+         "mark": "bad",
+         "why": "Thua 0–7 mà xG 2.4, gấp 6 lần đội thắng."
+        },
+        {
+         "v": "17",
+         "mark": "bad",
+         "why": "Bảng của mùa TRƯỚC. Mùa này Nottingham thắng 19 trận, được 65 điểm."
+        },
+        "38",
+        {
+         "v": "9",
+         "mark": "bad",
+         "why": "Bảng của mùa TRƯỚC. Mùa này Nottingham thắng 19 trận, được 65 điểm."
+        },
+        {
+         "v": "9",
+         "mark": "bad",
+         "why": "Bảng của mùa TRƯỚC. Mùa này Nottingham thắng 19 trận, được 65 điểm."
+        },
+        {
+         "v": "20",
+         "mark": "bad",
+         "why": "Bảng của mùa TRƯỚC. Mùa này Nottingham thắng 19 trận, được 65 điểm."
+        },
+        {
+         "v": "49",
+         "mark": "bad",
+         "why": "Bảng của mùa TRƯỚC. Mùa này Nottingham thắng 19 trận, được 65 điểm."
+        },
+        {
+         "v": "67",
+         "mark": "bad",
+         "why": "Bảng của mùa TRƯỚC. Mùa này Nottingham thắng 19 trận, được 65 điểm."
+        },
+        {
+         "v": "−18",
+         "mark": "bad",
+         "why": "Bảng của mùa TRƯỚC. Mùa này Nottingham thắng 19 trận, được 65 điểm."
+        },
+        {
+         "v": "36",
+         "mark": "bad",
+         "why": "36 là điểm của mùa TRƯỚC. Tự cộng thì mùa này là 65."
+        },
+        {
+         "v": "Not Applicable",
+         "mark": "bad",
+         "why": "Bảng của mùa TRƯỚC. Mùa này Nottingham thắng 19 trận, được 65 điểm."
+        },
+        "8",
+        "38",
+        "16",
+        "13",
+        "9",
+        "66",
+        "59",
+        "7",
+        "61",
+        "Not Applicable",
+        "Nottingham",
+        "Midlands",
+        "Brighton and Hove",
+        "South",
+        "No",
+        "City Ground",
+        {
+         "v": "Manager name",
+         "fix": "Manager name"
+        },
+        {
+         "v": "Old manager",
+         "fix": "New manager",
+         "mark": "bad",
+         "why": "Người này đã rời Brighton từ tháng 5/2024."
+        },
+        "0",
+        "0",
+        "LWDWW",
+        "LWWDD",
+        "DAAHD",
+        "Yes",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No",
+        "No"
+       ]
+      ],
+      "hint": "Bấm một ô vuông ở trên, hoặc tên cột trong bảng, để xem cột đó là gì và sai ở đâu.",
+      "labels": {
+       "bad": "Wrong, do not use",
+       "leak": "From the future",
+       "warn": "Use with care"
+      }
+     },
+     "caption": "Mỗi ô vuông là một cột. Kéo ngang bảng để xem đủ 85 cột. Ô đậm là chỗ sai của đúng trận đó. Tên trọng tài và HLV đã được thay bằng nhãn chung."
+    },
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "num": [
+      1
+     ],
+     "head": [
+      "Decision",
+      "Columns",
+      "Which"
+     ],
+     "rows": [
+      [
+       {
+        "text": "Giữ hoặc sửa nhẹ",
+        "mark": "ok"
+       },
+       "33",
+       "tỷ số, sút, lỗi, thẻ, đội, ngày"
+      ],
+      [
+       {
+        "text": "Không được dùng",
+        "mark": "bad"
+       },
+       "7",
+       "xG (2), tên HLV (2), khán giả, vòng đấu, thứ trong tuần"
+      ],
+      [
+       {
+        "text": "Tách riêng hoặc bỏ",
+        "mark": "leak"
+       },
+       "45",
+       "điểm và danh hiệu cuối mùa, phong độ tự tính lại được"
+      ]
+     ],
+     "caption": "Ba cột phong độ (62 đến 64) không sai, nhưng tự tính lại được nên bỏ."
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      "Hai lý do tôi chọn nguồn này là xG và tên HLV. Cả hai đều hỏng. Cột nào là **lý do** chọn nguồn thì phải thử cột đó trước tiên."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "tools",
+   "title": "Pick tools by size",
+   "toc": "Tools",
+   "blocks": [
+    {
+     "type": "defs",
+     "class": "k-think",
+     "items": [
+      [
+       "Tự hỏi",
+       "Spark, DuckDB hay gì nhỉ?"
+      ],
+      [
+       "Nghĩ",
+       "Đo trước đã: file chính 4.5 MB, cả kho 70 file là 77.9 MB. Nhẹ hơn một video ngắn quay bằng điện thoại."
+      ],
+      [
+       "Quyết",
+       "DuckDB. Thuê Spark lúc này là thuê 20 đầu bếp để rán một quả trứng."
+      ]
+     ]
+    },
+    "Các tool còn lại chọn theo đường đi của dữ liệu. Tới chỗ nào thì hỏi chỗ đó cần gì:",
+    {
+     "type": "flow",
+     "arrows": true,
+     "items": [
+      {
+       "title": "Store",
+       "text": "**MinIO, Iceberg.** Chỗ để file, có lịch sử để quay lại bản cũ."
+      },
+      {
+       "title": "Clean, cook",
+       "text": "**DuckDB, dbt.** Đầu bếp và cuốn sổ công thức."
+      },
+      {
+       "title": "Schedule",
+       "text": "**Dagster.** Mỗi sáng tự chạy, hỏng thì báo."
+      },
+      {
+       "title": "Show",
+       "text": "**Superset.** Dashboard mở trên web."
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "All tools, one line each",
+     "blocks": [
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Tool",
+        "Job",
+        "Think of it as"
+       ],
+       "rows": [
+        [
+         "MinIO",
+         "để file, chia quyền",
+         "ổ đĩa mạng riêng trong nhà"
+        ],
+        [
+         "Iceberg",
+         "đống file cư xử như một bảng",
+         "cuốn mục lục có lịch sử"
+        ],
+        [
+         "Polaris",
+         "giữ danh sách bảng, ai được đọc",
+         "thủ thư"
+        ],
+        [
+         "DuckDB",
+         "tính toán",
+         "đầu bếp"
+        ],
+        [
+         "dbt",
+         "các bước biến đổi",
+         "sổ công thức"
+        ],
+        [
+         "Python",
+         "việc cần nhớ \"lúc nãy tới đâu rồi\"",
+         "người ghi sổ"
+        ],
+        [
+         "Dagster",
+         "ai bấm nút, mấy giờ",
+         "nhạc trưởng"
+        ],
+        [
+         "Superset",
+         "vẽ",
+         "bảng tin"
+        ],
+        [
+         "Kafka",
+         "tin đến liên tục",
+         "băng chuyền, làm thêm sau"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": "Note · Is this overkill?",
+     "blocks": [
+      "Nếu chỉ cần bốn biểu đồ thì một file DuckDB là đủ. Nhiều tầng như vậy vì môn học là **quản lý** dữ liệu: phân quyền, truy vết, quay lui. {small|(suy luận)}"
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "three-layers",
+   "title": "Three layers, one row",
+   "toc": "Three layers",
+   "blocks": [
+    {
+     "type": "defs",
+     "class": "k-think",
+     "items": [
+      [
+       "Tự hỏi",
+       "Dữ liệu tải về chắc chắn bẩn. Sửa thẳng lên file gốc, mai biết mình sửa sai thì sao?"
+      ],
+      [
+       "Nghĩ",
+       "Mất bản gốc là mất hết đường lui."
+      ],
+      [
+       "Quyết",
+       "Ba tầng. Bản gốc không ai được sửa."
+      ]
+     ]
+    },
+    "Đi theo đúng một trận, Southampton – QPR ngày 02/03/2013, qua từng tầng:",
+    {
+     "type": "tabs",
+     "tabs": [
+      {
+       "label": "1 · Bronze",
+       "blocks": [
+        "**Rau mới mua, còn đất.** Giữ y như nguồn, kể cả chỗ sai.",
+        {
+         "type": "table",
+         "variants": [
+          "compact",
+          "nowrap"
+         ],
+         "head": [
+          "Season",
+          "Year",
+          "Month",
+          "Day",
+          "Time",
+          "HomeTeam",
+          "AwayTeam",
+          "HomeGoal",
+          "AwayGoal"
+         ],
+         "rows": [
+          [
+           "1213",
+           "2013",
+           "3",
+           "2",
+           {
+            "text": "18:30:",
+            "mark": "bad"
+           },
+           "Southampton",
+           "QPR",
+           "1",
+           "2"
+          ]
+         ],
+         "caption": "Thừa một dấu hai chấm sau 18:30."
+        }
+       ]
+      },
+      {
+       "label": "2 · Silver",
+       "blocks": [
+        "**Rau đã rửa, xếp hộp.** Sửa lỗi ở đây. Mỗi trận có một mã riêng: mùa, chủ nhà, khách.",
+        {
+         "type": "table",
+         "variants": [
+          "compact",
+          "nowrap"
+         ],
+         "head": [
+          "match_id",
+          "match_date",
+          "time",
+          "home",
+          "away",
+          "goals"
+         ],
+         "rows": [
+          [
+           {
+            "text": "2012-13_southampton_qpr",
+            "mark": "ok"
+           },
+           {
+            "text": "2013-03-02",
+            "mark": "ok"
+           },
+           {
+            "text": "18:30",
+            "mark": "ok"
+           },
+           "southampton",
+           "qpr",
+           "1–2"
+          ]
+         ]
+        },
+        "Hỏi \"đội này dạo này sao?\" thì cần một dòng cho **mỗi đội**, nên có thêm bảng thứ hai:",
+        {
+         "type": "table",
+         "variants": [
+          "compact",
+          "nowrap"
+         ],
+         "num": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+         ],
+         "head": [
+          "team",
+          "home?",
+          "for",
+          "against",
+          "diff",
+          "points",
+          "shots",
+          "on target"
+         ],
+         "rows": [
+          [
+           "southampton",
+           "yes",
+           "1",
+           "2",
+           "−1",
+           "0",
+           "17",
+           "9"
+          ],
+          [
+           "qpr",
+           "no",
+           "2",
+           "1",
+           "+1",
+           "3",
+           "5",
+           "3"
+          ]
+         ],
+         "caption": "9,880 trận × 2 đội = 19,760 dòng. Thiếu một dòng là biết ngay."
+        }
+       ]
+      },
+      {
+       "label": "3 · Gold",
+       "blocks": [
+        "**Món đã nấu.** Bảng tính sẵn, dashboard chỉ đọc chỗ này. Trận này không có gì lạ:",
+        {
+         "type": "table",
+         "variants": [
+          "compact",
+          "nowrap"
+         ],
+         "num": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+         ],
+         "head": [
+          "match_id",
+          "z goals",
+          "z on target",
+          "z cards",
+          "z fouls",
+          "z shock",
+          "lamps on"
+         ],
+         "rows": [
+          [
+           "2012-13_southampton_qpr",
+           "0.11",
+           "−0.50",
+           "0.29",
+           "0.22",
+           "1.22",
+           "0"
+          ]
+         ],
+         "caption": "Các con số này là gì thì xem ở mục BQ-1."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "the-missing-match",
+     "text": "The missing match"
+    },
+    "Nạp xong, tôi đếm **theo từng mùa**. Mùa nào cũng 380 trận, trừ một:",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "num": [
+      1
+     ],
+     "head": [
+      "Season",
+      "Matches"
+     ],
+     "rows": [
+      [
+       "2010-11",
+       "380"
+      ],
+      [
+       "2011-12",
+       "380"
+      ],
+      [
+       "2012-13",
+       {
+        "text": "379",
+        "mark": "bad"
+       }
+      ],
+      [
+       "2013-14",
+       "380"
+      ]
+     ]
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Trận bị rơi chính là trận Southampton – QPR ở trên. Bước kiểm lúc nạp thấy giờ \"18:30:\" viết sai nên loại cả trận.",
+      "Lỗi nằm ở luật của tôi: quá chặt. Sửa luật cho qua, rồi cắt dấu thừa ở Silver.",
+      "Dòng hỏng không bị xoá lặng lẽ mà để riêng một chỗ kèm lý do, nên mới tìm lại được."
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Giữ bản gốc.",
+        "Đếm lại sau khi nạp, đếm theo nhóm. Đếm tổng thì 9,879 trông vẫn ổn."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "visible-errors",
+   "title": "Errors you can see",
+   "toc": "First look",
+   "blocks": [
+    "Khám lần một, tôi mở từng cột và hỏi ba câu: trống ở đâu, có số vô lý không, lúc trận bắt đầu đã biết số này chưa?",
+    {
+     "type": "h3",
+     "id": "empty-xg",
+     "text": "Empty: xG before 2018-19",
+     "toc": "Empty xG"
+    },
+    {
+     "type": "chart",
+     "chart": "bar",
+     "title": "Matches with an xG value",
+     "xLabel": "Season",
+     "yLabel": "Matches",
+     "values": "off",
+     "columns": [
+      "Season",
+      "Matches"
+     ],
+     "rows": [
+      [
+       "00-01",
+       0
+      ],
+      [
+       "01-02",
+       0
+      ],
+      [
+       "02-03",
+       0
+      ],
+      [
+       "03-04",
+       0
+      ],
+      [
+       "04-05",
+       0
+      ],
+      [
+       "05-06",
+       0
+      ],
+      [
+       "06-07",
+       0
+      ],
+      [
+       "07-08",
+       0
+      ],
+      [
+       "08-09",
+       0
+      ],
+      [
+       "09-10",
+       0
+      ],
+      [
+       "10-11",
+       0
+      ],
+      [
+       "11-12",
+       0
+      ],
+      [
+       "12-13",
+       0
+      ],
+      [
+       "13-14",
+       0
+      ],
+      [
+       "14-15",
+       0
+      ],
+      [
+       "15-16",
+       0
+      ],
+      [
+       "16-17",
+       0
+      ],
+      [
+       "17-18",
+       0
+      ],
+      [
+       "18-19",
+       197
+      ],
+      [
+       "19-20",
+       380
+      ],
+      [
+       "20-21",
+       380
+      ],
+      [
+       "21-22",
+       380
+      ],
+      [
+       "22-23",
+       380
+      ],
+      [
+       "23-24",
+       380
+      ],
+      [
+       "24-25",
+       380
+      ],
+      [
+       "25-26",
+       380
+      ]
+     ],
+     "caption": "Trống 71.1%. Không rải rác, mà trống hẳn 18 mùa đầu, và một nửa mùa 2018-19."
+    },
+    {
+     "type": "defs",
+     "class": "k-think",
+     "items": [
+      [
+       "Tự hỏi",
+       "Điền trung bình vào chỗ trống nhé?"
+      ],
+      [
+       "Nghĩ",
+       "Vậy thì 7 trên 10 con số là do tôi bịa. Trống nghĩa là **không biết**, khác với bằng 0."
+      ],
+      [
+       "Quyết",
+       "Để trống."
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "impossible-values",
+     "text": "Impossible: more on target than shots",
+     "toc": "Impossible values"
+    },
+    {
+     "type": "data-figure",
+     "name": "data-check",
+     "id": "viz-impossible",
+     "label": "Data check",
+     "title": "Three matches that cannot happen",
+     "data": {
+      "columns": [
+       "Date",
+       "Home",
+       "Away",
+       {
+        "name": "Shots H",
+        "num": true
+       },
+       {
+        "name": "On target H",
+        "num": true
+       },
+       {
+        "name": "Shots A",
+        "num": true
+       },
+       {
+        "name": "On target A",
+        "num": true
+       }
+      ],
+      "rows": [
+       [
+        "2000-10-14",
+        "Coventry",
+        "Tottenham",
+        "0",
+        {
+         "v": "5",
+         "mark": "bad",
+         "why": "Sút 0 lần mà trúng đích 5 lần."
+        },
+        "4",
+        {
+         "v": "5",
+         "mark": "bad",
+         "why": "Sút 4 lần mà trúng đích 5 lần."
+        }
+       ],
+       [
+        "2001-04-13",
+        "Bradford",
+        "Charlton",
+        "4",
+        {
+         "v": "8",
+         "mark": "bad",
+         "why": "Sút 4 lần mà trúng đích 8 lần."
+        },
+        "3",
+        {
+         "v": "8",
+         "mark": "bad",
+         "why": "Sút 3 lần mà trúng đích 8 lần."
+        }
+       ],
+       [
+        "2021-08-15",
+        "Newcastle",
+        "West Ham",
+        "17",
+        "3",
+        "8",
+        {
+         "v": "9",
+         "mark": "bad",
+         "why": "Sút 8 lần mà trúng đích 9 lần."
+        }
+       ]
+      ],
+      "hint": "Bấm ô có màu để xem vì sao."
+     },
+     "caption": "H là đội nhà, A là đội khách. Chỉ 3 trận trên 9,880, lỗi có sẵn ở nguồn."
+    },
+    {
+     "type": "h3",
+     "id": "from-the-future",
+     "text": "From the future: the answer on the exam paper",
+     "toc": "From the future"
+    },
+    {
+     "type": "data-figure",
+     "name": "data-check",
+     "id": "viz-leak",
+     "label": "Data check",
+     "title": "A match in August already knows the champion",
+     "data": {
+      "columns": [
+       "Date",
+       "Match",
+       "Score",
+       {
+        "name": "SeasonPointsHome",
+        "mark": "leak",
+        "why": "Điểm cuối mùa, chép vào mọi trận.",
+        "drop": true
+       },
+       {
+        "name": "PremierLeagueHome",
+        "mark": "leak",
+        "why": "Mùa đó đội nhà có vô địch không. Tháng 8 chưa ai biết.",
+        "drop": true
+       }
+      ],
+      "rows": [
+       [
+        "2010-08-16",
+        "Man United – Newcastle",
+        "3–0",
+        {
+         "v": "80",
+         "mark": "leak",
+         "why": "Trận ngày 16/08 mà đã có 80 điểm."
+        },
+        {
+         "v": "Yes",
+         "mark": "leak",
+         "why": "Đầu mùa đã ghi là vô địch."
+        }
+       ],
+       [
+        "2022-08-13",
+        "Man City – Bournemouth",
+        "4–0",
+        {
+         "v": "89",
+         "mark": "leak",
+         "why": "Trận ngày 13/08 mà đã có 89 điểm."
+        },
+        {
+         "v": "Yes",
+         "mark": "leak",
+         "why": "Đầu mùa đã ghi là vô địch."
+        }
+       ]
+      ],
+      "hint": "Bấm ô có màu để xem vì sao."
+     },
+     "caption": "Đây là [[data leakage|rò rỉ tương lai]]: đi thi mà đáp án in ở góc giấy. Dùng cột này thì kết quả rất đẹp và vô dụng. Các cột đó được tách sang bảng riêng."
+    },
+    {
+     "type": "h3",
+     "id": "red-or-yellow",
+     "text": "Red light or yellow light?"
+    },
+    "Lúc đầu lỗi nào cũng là đèn đỏ. Thế là 3 trận sút sai chặn cả 9,880 trận. Tôi tách làm hai:",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Light",
+      "For",
+      "Then"
+     ],
+     "rows": [
+      [
+       {
+        "text": "Đỏ",
+        "mark": "bad"
+       },
+       "lỗi do **mình** làm hỏng",
+       "dừng, không cho lên Gold"
+      ],
+      [
+       {
+        "text": "Vàng",
+        "mark": "warn"
+       },
+       "lỗi của **nguồn**, đã biết, chấp nhận",
+       "đi tiếp, có ghi sổ"
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      "Thấy ô trống, đừng hỏi \"điền gì?\". Hỏi \"vì sao trống?\"."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "hidden-errors",
+   "title": "Errors you cannot see",
+   "toc": "Hidden errors",
+   "blocks": [
+    {
+     "type": "p",
+     "class": "k-lead",
+     "text": "Khúc quan trọng nhất. Mọi thứ đã chạy: 44 bài kiểm đạt, 2 cảnh báo. Đa số người sẽ đi vẽ dashboard luôn."
+    },
+    {
+     "type": "defs",
+     "class": "k-think",
+     "items": [
+      [
+       "Tự hỏi",
+       "Có loại số nào không trống, đúng kiểu, trong khoảng hợp lý, mà **vẫn sai** không?"
+      ],
+      [
+       "Nghĩ",
+       "Bài kiểm chỉ bắt được lỗi mình đã nghĩ ra trước."
+      ],
+      [
+       "Quyết",
+       "Đổi câu hỏi: **nếu cột này đúng thì nó phải cư xử ra sao?** Rồi đi kiểm."
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "xg-wrong-match",
+     "text": "xG: full and useless",
+     "toc": "xG"
+    },
+    "**Nếu đúng:** đội nào xG cao thì thường ghi nhiều bàn hơn. Các chấm phải dốc lên.",
+    {
+     "type": "viz",
+     "id": "viz-xg",
+     "label": "Interactive · real data",
+     "title": "Do goals follow xG?",
+     "goal": "Đổi mùa và xem đường xu hướng còn dốc lên không.",
+     "caption": "Mỗi chấm là một nhóm đội có cùng xG và cùng số bàn trong một trận; chấm to là nhiều đội. **Để ý:** chỉ mùa 2018-19 dốc lên. Từ 2019-20 đường nằm ngang: xG cao hay thấp cũng ghi bàn như nhau.",
+     "alt": "Tương quan giữa xG và bàn thắng: 2018-19 là 0.558; các mùa sau lần lượt 0.051, 0.015, 0.090, 0.014, 0.038, 0.020, 0.009.",
+     "texts": {
+      "good": "[[Correlation|Tương quan]] rõ: xG cao đi cùng nhiều bàn. Nhưng mùa này chỉ có số ở 395 trên 760 ô.",
+      "flat": "Gần 0: xG và bàn thắng chẳng liên quan. Đủ 760 trên 760 ô, và vô dụng."
+     }
+    },
+    "Nhìn vài trận thắng đậm cho dễ thấy:",
+    {
+     "type": "data-figure",
+     "name": "data-check",
+     "id": "viz-xg-rows",
+     "label": "Data check",
+     "title": "Winners by 7 or more, with lower xG",
+     "data": {
+      "columns": [
+       "Season",
+       "Match",
+       "Score",
+       {
+        "name": "xG home",
+        "num": true,
+        "mark": "bad",
+        "why": "Từ 2019-20 xG không khớp với trận.",
+        "drop": true
+       },
+       {
+        "name": "xG away",
+        "num": true,
+        "mark": "bad",
+        "why": "Từ 2019-20 xG không khớp với trận.",
+        "drop": true
+       },
+       {
+        "name": "On target",
+        "fixed": "On target (used instead)"
+       }
+      ],
+      "rows": [
+       [
+        "2019-20",
+        "Man City – Watford",
+        "8–0",
+        {
+         "v": "1.1",
+         "mark": "bad",
+         "why": "Thắng 8–0 mà xG thua đội bạn."
+        },
+        {
+         "v": "2.0",
+         "mark": "bad",
+         "why": "Thua 0–8 mà xG cao hơn."
+        },
+        {
+         "v": "11–4",
+         "fix": "11–4"
+        }
+       ],
+       [
+        "2019-20",
+        "Southampton – Leicester",
+        "0–9",
+        {
+         "v": "1.3",
+         "mark": "bad",
+         "why": "Thua 0–9 mà xG cao hơn."
+        },
+        {
+         "v": "1.1",
+         "mark": "bad",
+         "why": "Thắng 9–0 mà xG thấp hơn."
+        },
+        {
+         "v": "3–15",
+         "fix": "3–15"
+        }
+       ],
+       [
+        "2020-21",
+        "Man United – Southampton",
+        "9–0",
+        {
+         "v": "0.6",
+         "mark": "bad",
+         "why": "Thắng 9–0 mà xG thấp hơn."
+        },
+        {
+         "v": "1.0",
+         "mark": "bad",
+         "why": "Thua 0–9 mà xG cao hơn."
+        },
+        {
+         "v": "14–1",
+         "fix": "14–1"
+        }
+       ],
+       [
+        "2022-23",
+        "Liverpool – Bournemouth",
+        "9–0",
+        {
+         "v": "0.7",
+         "mark": "bad",
+         "why": "Thắng 9–0 mà xG thấp hơn."
+        },
+        {
+         "v": "1.6",
+         "mark": "bad",
+         "why": "Thua 0–9 mà xG cao hơn."
+        },
+        {
+         "v": "12–2",
+         "fix": "12–2"
+        }
+       ]
+      ],
+      "hint": "Bấm ô có màu để xem vì sao."
+     },
+     "caption": "Vài ca chọn cho dễ thấy; bằng chứng chính là hình ở trên. Cột sút trúng đích thì khớp với tỷ số."
+    },
+    {
+     "type": "defs",
+     "class": "k-think",
+     "items": [
+      [
+       "Nghĩ",
+       "Bóng đá không đổi tính trong một mùa hè. Khả năng cao số xG có thật nhưng **dán nhầm trận**. Thử vài cách ghép lại, không cách nào khớp."
+      ],
+      [
+       "Quyết",
+       "Bỏ hẳn xG, dù nó là lý do tôi chọn nguồn này. Dùng sút trúng đích thay thế."
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "managers-in-january",
+     "text": "Managers: only fired in January?",
+     "toc": "Managers"
+    },
+    "**Nếu đúng:** các đội thay HLV rải rác quanh năm. Đếm thử theo tháng:",
+    {
+     "type": "chart",
+     "chart": "bar",
+     "title": "Manager changes by month",
+     "unit": "",
+     "columns": [
+      "Month",
+      "Zenodo, mid-season",
+      "Wikipedia"
+     ],
+     "colors": "c2 c1",
+     "rows": [
+      [
+       "Jan",
+       168,
+       23
+      ],
+      [
+       "Feb",
+       0,
+       21
+      ],
+      [
+       "Mar",
+       0,
+       21
+      ],
+      [
+       "Apr",
+       0,
+       20
+      ],
+      [
+       "May",
+       0,
+       49
+      ],
+      [
+       "Jun",
+       0,
+       32
+      ],
+      [
+       "Jul",
+       0,
+       7
+      ],
+      [
+       "Aug",
+       0,
+       6
+      ],
+      [
+       "Sep",
+       0,
+       14
+      ],
+      [
+       "Oct",
+       0,
+       21
+      ],
+      [
+       "Nov",
+       0,
+       30
+      ],
+      [
+       "Dec",
+       0,
+       34
+      ]
+     ],
+     "caption": "Zenodo: 168 lần đổi giữa mùa, cả 168 rơi vào tháng Một. Wikipedia: 278 lần, nhiều nhất cuối mùa, đông vào tháng 11 và 12. Hai nguồn đếm hai kiểu, nên hãy nhìn hình dáng, đừng so con số."
+    },
+    "Soi một đội cho chắc. Tottenham mùa 2019-20 bổ nhiệm người mới ngày **20/11/2019**:",
+    {
+     "type": "data-figure",
+     "name": "data-check",
+     "id": "viz-spurs",
+     "label": "Data check",
+     "title": "Tottenham 2019-20: who was in charge?",
+     "data": {
+      "columns": [
+       "Date",
+       "Match",
+       {
+        "name": "HomeManager / AwayManager",
+        "mark": "bad",
+        "why": "File gán mỗi năm dương lịch một tên.",
+        "fixed": "manager (Wikipedia)"
+       }
+      ],
+      "rows": [
+       [
+        "2019-08-10",
+        "Tottenham – Aston Villa",
+        {
+         "v": "New manager",
+         "mark": "bad",
+         "why": "Còn 102 ngày nữa người mới mới nhận việc.",
+         "fix": "Old manager"
+        }
+       ],
+       [
+        "2019-08-17",
+        "Man City – Tottenham",
+        {
+         "v": "New manager",
+         "mark": "bad",
+         "why": "Chưa nhận việc.",
+         "fix": "Old manager"
+        }
+       ],
+       [
+        "2019-11-09",
+        "Tottenham – Sheffield",
+        {
+         "v": "New manager",
+         "mark": "bad",
+         "why": "Còn 11 ngày nữa mới nhận việc.",
+         "fix": "Old manager"
+        }
+       ],
+       [
+        "2019-11-23",
+        "West Ham – Tottenham",
+        {
+         "v": "New manager",
+         "mark": "ok",
+         "why": "Trận đầu tiên thật sự của người mới."
+        }
+       ],
+       [
+        "2019-11-30",
+        "Tottenham – Bournemouth",
+        {
+         "v": "New manager",
+         "mark": "ok",
+         "why": "Đúng."
+        }
+       ]
+      ],
+      "hint": "Bấm ô có màu để xem vì sao."
+     },
+     "caption": "Riêng mùa này sai 12 trận liền."
+    },
+    {
+     "type": "defs",
+     "class": "k-think",
+     "items": [
+      [
+       "Nghĩ",
+       "Tên HLV bị gán theo năm dương lịch. Vậy còn cột nào bị gán kiểu đó nữa?"
+      ],
+      [
+       "Thấy",
+       "Cột sân nhà cũng vậy:"
+      ]
+     ]
+    },
+    {
+     "type": "data-figure",
+     "name": "data-check",
+     "id": "viz-stadium",
+     "label": "Data check",
+     "title": "West Ham 2015-16: a move in mid-season?",
+     "data": {
+      "columns": [
+       "Date",
+       "Match",
+       {
+        "name": "HomeStadium",
+        "mark": "warn",
+        "why": "Đổi sân đúng lúc sang năm mới."
+       }
+      ],
+      "rows": [
+       [
+        "2015-12-12",
+        "West Ham – Stoke",
+        {
+         "v": "Boleyn Ground",
+         "mark": "ok",
+         "why": "Sân cũ, đúng."
+        }
+       ],
+       [
+        "2015-12-28",
+        "West Ham – Southampton",
+        {
+         "v": "Boleyn Ground",
+         "mark": "ok",
+         "why": "Sân cũ, đúng."
+        }
+       ],
+       [
+        "2016-01-02",
+        "West Ham – Liverpool",
+        {
+         "v": "London Stadium",
+         "mark": "bad",
+         "why": "Sang mùa 2016-17 họ mới chuyển sân.",
+         "fix": "Boleyn Ground"
+        }
+       ],
+       [
+        "2016-01-23",
+        "West Ham – Man City",
+        {
+         "v": "London Stadium",
+         "mark": "bad",
+         "why": "Sang mùa 2016-17 họ mới chuyển sân.",
+         "fix": "Boleyn Ground"
+        }
+       ]
+      ],
+      "hint": "Bấm ô có màu để xem vì sao."
+     },
+     "caption": "Tìm ra **cách** nó sai thì đoán được chỗ sai tiếp theo. Cột này không câu hỏi nào dùng nên tôi chỉ ghi sổ, không sửa trong kho."
+    },
+    {
+     "type": "h3",
+     "id": "crowds-in-empty-stadiums",
+     "text": "Crowds in empty stadiums",
+     "toc": "Crowds"
+    },
+    "**Nếu đúng:** các trận đá lại sau dịch, từ 17/06/2020, đều đóng cửa. Vậy phải toàn số 0.",
+    {
+     "type": "data-figure",
+     "name": "data-check",
+     "id": "viz-crowd-rows",
+     "label": "Data check",
+     "title": "June 2020: stadiums were closed",
+     "data": {
+      "columns": [
+       "Date",
+       "Match",
+       {
+        "name": "Attendance",
+        "num": true,
+        "mark": "bad",
+        "why": "Số này không phân biệt được đóng cửa hay không.",
+        "fixed": "crowd (from calendar)"
+       }
+      ],
+      "rows": [
+       [
+        "2020-06-17",
+        "Man City – Arsenal",
+        {
+         "v": "0",
+         "mark": "ok",
+         "why": "Đúng: sân đóng cửa.",
+         "fix": "closed doors"
+        }
+       ],
+       [
+        "2020-06-17",
+        "Aston Villa – Sheffield",
+        {
+         "v": "42,303",
+         "mark": "bad",
+         "why": "Sân đóng cửa.",
+         "fix": "closed doors"
+        }
+       ],
+       [
+        "2020-06-19",
+        "Tottenham – Man United",
+        {
+         "v": "59,936",
+         "mark": "bad",
+         "why": "Sân đóng cửa. Số này lặp lại ở dòng dưới.",
+         "fix": "closed doors"
+        }
+       ],
+       [
+        "2020-06-20",
+        "Watford – Leicester",
+        {
+         "v": "59,936",
+         "mark": "bad",
+         "why": "Hai sân khác nhau mà y hệt một số.",
+         "fix": "closed doors"
+        }
+       ],
+       [
+        "2020-06-20",
+        "West Ham – Wolves",
+        {
+         "v": "27,701",
+         "mark": "bad",
+         "why": "Sân đóng cửa. Số này lặp lại ở dòng dưới.",
+         "fix": "closed doors"
+        }
+       ],
+       [
+        "2020-06-20",
+        "Bournemouth – Crystal Palace",
+        {
+         "v": "27,701",
+         "mark": "bad",
+         "why": "Hai sân khác nhau mà y hệt một số.",
+         "fix": "closed doors"
+        }
+       ]
+      ],
+      "hint": "Bấm ô có màu để xem vì sao."
+     },
+     "caption": "Cả file có 514 dòng lặp kiểu này, giống lỗi kéo ô trong bảng tính."
+    },
+    "Thử hai luật để gắn nhãn \"đóng cửa\". Luật nào sai bao nhiêu trận?",
+    {
+     "type": "viz",
+     "id": "viz-crowd",
+     "label": "Interactive · real data",
+     "title": "Two rules for \"closed doors\"",
+     "goal": "Đổi luật và xem chấm đỏ còn hay hết.",
+     "caption": "Mỗi chấm là một trận, từ 01/2020 tới 08/2021. Nền sẫm là lúc đóng cửa, nền tím là hai đợt mở một phần. Ở đây lấy lịch làm đáp án để chấm luật cũ.",
+     "alt": "Luật khán giả bằng 0 sai 148 trận: 86 trận đóng cửa có ghi người, 62 trận mở một phần ghi 0. Luật theo lịch: 387 trận đóng cửa, 85 trận hạn chế.",
+     "texts": {
+      "zero": "Sai **148 trận**: 86 trận đóng cửa mà ghi có người, 62 trận mở một phần mà ghi 0.",
+      "cal": "Không nhìn cột khán giả nữa, nhìn **lịch**: 387 trận đóng cửa, 85 trận mở một phần, 9,408 trận bình thường (tính cả 26 mùa)."
+     }
+    },
+    {
+     "type": "p",
+     "text": "Chưa hoàn hảo: mỗi vùng mở cửa một khác {small|(suy luận)}, mà nhãn này gán chung cả giải."
+    },
+    {
+     "type": "h3",
+     "id": "shots-on-target-break",
+     "text": "Shots on target fall off a cliff",
+     "toc": "Shots on target"
+    },
+    "**Nếu đúng:** cách đá của cả giải đổi từ từ, không đổi sau một mùa hè.",
+    {
+     "type": "chart",
+     "chart": "line",
+     "title": "Shots per match, both teams",
+     "xLabel": "Season start",
+     "columns": [
+      "Season",
+      "All shots",
+      "On target"
+     ],
+     "min": 0,
+     "rows": [
+      [
+       2000,
+       "22.17",
+       "10.69"
+      ],
+      [
+       2001,
+       "21.48",
+       "10.15"
+      ],
+      [
+       2002,
+       "22.42",
+       "11.87"
+      ],
+      [
+       2003,
+       "23.18",
+       "12.57"
+      ],
+      [
+       2004,
+       "22.21",
+       "11.76"
+      ],
+      [
+       2005,
+       "21.56",
+       "11.19"
+      ],
+      [
+       2006,
+       "22.51",
+       "11.45"
+      ],
+      [
+       2007,
+       "23.11",
+       "12.49"
+      ],
+      [
+       2008,
+       "24.36",
+       "13.16"
+      ],
+      [
+       2009,
+       "24.45",
+       "13.65"
+      ],
+      [
+       2010,
+       "24.87",
+       "13.61"
+      ],
+      [
+       2011,
+       "25.97",
+       "14.67"
+      ],
+      [
+       2012,
+       "25.14",
+       "14.24"
+      ],
+      [
+       2013,
+       "26.88",
+       "8.92"
+      ],
+      [
+       2014,
+       "25.91",
+       "8.41"
+      ],
+      [
+       2015,
+       "25.71",
+       "8.51"
+      ],
+      [
+       2016,
+       "25.50",
+       "8.67"
+      ],
+      [
+       2017,
+       "24.45",
+       "8.39"
+      ],
+      [
+       2018,
+       "25.28",
+       "8.71"
+      ],
+      [
+       2019,
+       "24.72",
+       "8.55"
+      ],
+      [
+       2020,
+       "24.18",
+       "8.63"
+      ],
+      [
+       2021,
+       "25.58",
+       "8.82"
+      ],
+      [
+       2022,
+       "25.26",
+       "8.80"
+      ],
+      [
+       2023,
+       "27.58",
+       "9.87"
+      ],
+      [
+       2024,
+       "25.92",
+       "9.10"
+      ],
+      [
+       2025,
+       "25.00",
+       "8.37"
+      ]
+     ],
+     "caption": "Mùa 2012-13 sang 2013-14: tổng cú sút vẫn khoảng 25 đến 27, trúng đích rơi từ 14.24 xuống 8.92."
+    },
+    {
+     "type": "defs",
+     "class": "k-think",
+     "items": [
+      [
+       "Nghĩ",
+       "Cầu thủ không cùng nhau sút dở đi trong một mùa hè. Chắc nguồn đổi **cách đếm**, như từ đếm cả nụ sang chỉ đếm hoa đã nở."
+      ],
+      [
+       "Quyết",
+       "Vẫn dùng, nhưng chỉ so mỗi trận với các trận **cùng mùa**."
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "last-years-table",
+     "text": "Last year's league table",
+     "toc": "League table"
+    },
+    "Tôi tự cộng điểm mùa 2024-25 từ kết quả từng trận, rồi so với hai cột điểm trong file:",
+    {
+     "type": "data-figure",
+     "name": "data-check",
+     "id": "viz-points",
+     "label": "Data check",
+     "title": "Season 2024-25: the same team, two different totals",
+     "data": {
+      "columns": [
+       "Team",
+       {
+        "name": "SeasonPointsHome",
+        "num": true,
+        "mark": "bad",
+        "why": "Mùa 2024-25, cột của đội nhà sai ở cả 380 trận.",
+        "fixed": "points (own sum)"
+       },
+       {
+        "name": "SeasonPointsAway",
+        "num": true,
+        "drop": true
+       },
+       {
+        "name": "Own sum 2024-25",
+        "num": true
+       },
+       {
+        "name": "Own sum 2023-24",
+        "num": true
+       }
+      ],
+      "rows": [
+       [
+        "Liverpool",
+        {
+         "v": "82",
+         "mark": "bad",
+         "why": "Trùng y hệt điểm mùa trước (82).",
+         "fix": "84"
+        },
+        {
+         "v": "84",
+         "mark": "ok"
+        },
+        "84",
+        "82"
+       ],
+       [
+        "Arsenal",
+        {
+         "v": "89",
+         "mark": "bad",
+         "why": "Trùng y hệt điểm mùa trước (89).",
+         "fix": "74"
+        },
+        {
+         "v": "74",
+         "mark": "ok"
+        },
+        "74",
+        "89"
+       ],
+       [
+        "Man City",
+        {
+         "v": "91",
+         "mark": "bad",
+         "why": "Trùng y hệt điểm mùa trước (91).",
+         "fix": "71"
+        },
+        {
+         "v": "71",
+         "mark": "ok"
+        },
+        "71",
+        "91"
+       ],
+       [
+        "Chelsea",
+        {
+         "v": "63",
+         "mark": "bad",
+         "why": "Trùng y hệt điểm mùa trước (63).",
+         "fix": "69"
+        },
+        {
+         "v": "69",
+         "mark": "ok"
+        },
+        "69",
+        "63"
+       ],
+       [
+        "Newcastle",
+        {
+         "v": "60",
+         "mark": "bad",
+         "why": "Trùng y hệt điểm mùa trước (60).",
+         "fix": "66"
+        },
+        {
+         "v": "66",
+         "mark": "ok"
+        },
+        "66",
+        "60"
+       ],
+       [
+        "Aston Villa",
+        {
+         "v": "68",
+         "mark": "bad",
+         "why": "Trùng y hệt điểm mùa trước (68).",
+         "fix": "66"
+        },
+        {
+         "v": "66",
+         "mark": "ok"
+        },
+        "66",
+        "68"
+       ],
+       [
+        "Nottingham",
+        {
+         "v": "36",
+         "mark": "bad",
+         "why": "Trùng y hệt điểm mùa trước (36).",
+         "fix": "65"
+        },
+        {
+         "v": "65",
+         "mark": "ok"
+        },
+        "65",
+        "36"
+       ],
+       [
+        "Brighton",
+        {
+         "v": "48",
+         "mark": "bad",
+         "why": "Trùng y hệt điểm mùa trước (48).",
+         "fix": "61"
+        },
+        {
+         "v": "61",
+         "mark": "ok"
+        },
+        "61",
+        "48"
+       ],
+       [
+        "Man United",
+        {
+         "v": "57",
+         "mark": "bad",
+         "why": "Không khớp với kết quả các trận.",
+         "fix": "42"
+        },
+        {
+         "v": "42",
+         "mark": "ok"
+        },
+        "42",
+        "60"
+       ],
+       [
+        "Tottenham",
+        {
+         "v": "66",
+         "mark": "bad",
+         "why": "Trùng y hệt điểm mùa trước (66).",
+         "fix": "38"
+        },
+        {
+         "v": "38",
+         "mark": "ok"
+        },
+        "38",
+        "66"
+       ]
+      ],
+      "hint": "Bấm ô có màu để xem vì sao."
+     },
+     "caption": "10 trong 20 đội. Cột của đội khách đúng, cột của đội nhà sai cả 20 đội, 15 đội trùng y hệt mùa trước: file **dán nhầm bảng mùa cũ**. Cùng Nottingham mà khi đá sân nhà có 36 điểm, đá sân khách có 65."
+    },
+    {
+     "type": "h3",
+     "id": "round-and-weekday",
+     "text": "Round and weekday",
+     "toc": "Round, weekday"
+    },
+    {
+     "type": "data-figure",
+     "name": "data-check",
+     "id": "viz-round",
+     "label": "Data check",
+     "title": "Arsenal, start of 2021-22",
+     "data": {
+      "columns": [
+       "Date",
+       "Match",
+       {
+        "name": "Round",
+        "mark": "bad",
+        "why": "Mỗi đội chỉ đá một trận một vòng.",
+        "fixed": "match no."
+       },
+       {
+        "name": "WeekDay",
+        "mark": "bad",
+        "why": "Sai 1,849 dòng trong cả file.",
+        "fixed": "weekday"
+       }
+      ],
+      "rows": [
+       [
+        "2021-08-13",
+        "Brentford – Arsenal",
+        {
+         "v": "3",
+         "mark": "bad",
+         "why": "Trận đầu mùa mà ghi vòng 3.",
+         "fix": "1"
+        },
+        {
+         "v": "Sat",
+         "mark": "bad",
+         "fix": "Fri"
+        }
+       ],
+       [
+        "2021-08-22",
+        "Arsenal – Chelsea",
+        {
+         "v": "4",
+         "mark": "bad",
+         "why": "Ba trận liền cùng ghi vòng 4.",
+         "fix": "2"
+        },
+        {
+         "v": "Sat",
+         "mark": "bad",
+         "fix": "Sun"
+        }
+       ],
+       [
+        "2021-08-28",
+        "Man City – Arsenal",
+        {
+         "v": "4",
+         "mark": "bad",
+         "why": "Ba trận liền cùng ghi vòng 4.",
+         "fix": "3"
+        },
+        {
+         "v": "Sat",
+         "mark": "ok",
+         "fix": "Sat"
+        }
+       ],
+       [
+        "2021-09-11",
+        "Arsenal – Norwich",
+        {
+         "v": "4",
+         "mark": "ok",
+         "fix": "4"
+        },
+        {
+         "v": "Sun",
+         "mark": "bad",
+         "fix": "Sat"
+        }
+       ],
+       [
+        "2021-09-18",
+        "Burnley – Arsenal",
+        {
+         "v": "5",
+         "mark": "ok",
+         "fix": "5"
+        },
+        {
+         "v": "Sat",
+         "mark": "ok",
+         "fix": "Sat"
+        }
+       ],
+       [
+        "2021-09-26",
+        "Arsenal – Tottenham",
+        {
+         "v": "5",
+         "mark": "bad",
+         "why": "Ba trận liền cùng ghi vòng 5.",
+         "fix": "6"
+        },
+        {
+         "v": "Sun",
+         "mark": "ok",
+         "fix": "Sun"
+        }
+       ],
+       [
+        "2021-10-02",
+        "Brighton – Arsenal",
+        {
+         "v": "5",
+         "mark": "bad",
+         "why": "Ba trận liền cùng ghi vòng 5.",
+         "fix": "7"
+        },
+        {
+         "v": "Sun",
+         "mark": "bad",
+         "fix": "Sat"
+        }
+       ]
+      ],
+      "hint": "Bấm ô có màu để xem vì sao."
+     },
+     "caption": "Không câu hỏi nào cần hai cột này theo file, nên không sửa từng ô: số trận thì tự đánh lại theo ngày, còn cột thứ thì để nguyên và cấm dùng, cần thì tính từ ngày."
+    },
+    {
+     "type": "h3",
+     "id": "second-look-summary",
+     "text": "What the second look found",
+     "toc": "Summary"
+    },
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Column",
+      "If it were right…",
+      "It was…",
+      "Use instead"
+     ],
+     "rows": [
+      [
+       "xG",
+       "đi cùng bàn thắng",
+       {
+        "text": "chẳng liên quan",
+        "mark": "bad"
+       },
+       "sút trúng đích"
+      ],
+      [
+       "Tên HLV",
+       "đổi quanh năm",
+       {
+        "text": "chỉ đổi tháng Một",
+        "mark": "bad"
+       },
+       "ngày trên Wikipedia"
+      ],
+      [
+       "Khán giả",
+       "bằng 0 khi đóng cửa",
+       {
+        "text": "có trận gần 60 nghìn",
+        "mark": "bad"
+       },
+       "nhãn theo lịch"
+      ],
+      [
+       "Sút trúng đích",
+       "đổi từ từ",
+       {
+        "text": "rơi một phần ba",
+        "mark": "warn"
+       },
+       "so trong cùng mùa"
+      ],
+      [
+       "Điểm cuối mùa",
+       "bằng tổng các trận",
+       {
+        "text": "bảng của mùa trước",
+        "mark": "bad"
+       },
+       "tự cộng"
+      ],
+      [
+       "Vòng đấu",
+       "đủ 38 vòng",
+       {
+        "text": "còn 24 đến 35",
+        "mark": "bad"
+       },
+       "tự đánh số theo ngày"
+      ],
+      [
+       "Thứ trong tuần",
+       "khớp với ngày",
+       {
+        "text": "sai 1,849 dòng",
+        "mark": "bad"
+       },
+       "tính từ ngày"
+      ]
+     ]
+    },
+    "Cái gì sạch cũng phải ghi, để khỏi nghi oan: tỷ số khớp kết quả, không trận nào trùng, mùa nào cũng đủ 380 trận.",
+    {
+     "type": "quiz",
+     "q": "Một cột không có ô trống nào, số nào cũng trong khoảng hợp lý. Kết luận gì?",
+     "options": [
+      "Cột đúng, dùng được",
+      "Chưa biết: phải kiểm xem nó có cư xử đúng không",
+      "Cột sai, bỏ đi"
+     ],
+     "correct": 1,
+     "explain": "xG từ 2019-20 đủ 100% và nằm trong khoảng hợp lý, mà vẫn dán nhầm trận. **Không trống không có nghĩa là đúng.**"
+    },
+    {
+     "type": "quiz",
+     "q": "Một chỉ số bỗng rơi một phần ba đúng lúc sang mùa mới, ở mọi đội cùng lúc. Nghi điều gì trước?",
+     "options": [
+      "Mọi đội cùng đá dở đi",
+      "Nguồn đổi cách đo",
+      "May rủi"
+     ],
+     "correct": 1,
+     "explain": "Đời thật đổi từ từ. Gãy đột ngột ở mọi đội cùng lúc thường là đổi cách đo."
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "So với một điều chắc chắn ngoài đời: lịch, luật chơi, phép cộng.",
+        "Vẽ mọi cột **theo thời gian**.",
+        "Tìm ra một lỗi thì hỏi nó sinh ra kiểu gì. Lỗi có họ hàng."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "fix-order",
+   "title": "What to fix first",
+   "toc": "Fix order",
+   "blocks": [
+    "Tôi không sửa ngay. Tôi hỏi từng lỗi: **nó làm hỏng câu hỏi nào?**",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Error",
+      "BQ-1",
+      "BQ-2",
+      "BQ-3",
+      "BQ-4",
+      "Then"
+     ],
+     "rows": [
+      [
+       "Tên HLV",
+       "–",
+       "–",
+       {
+        "text": "hỏng",
+        "mark": "bad"
+       },
+       "–",
+       "sửa trước, khó nhất"
+      ],
+      [
+       "xG, sút trúng đích",
+       {
+        "text": "hỏng",
+        "mark": "bad"
+       },
+       "–",
+       "–",
+       "–",
+       "sửa"
+      ],
+      [
+       "Khán giả",
+       "–",
+       "–",
+       "–",
+       {
+        "text": "hỏng",
+        "mark": "bad"
+       },
+       "sửa"
+      ],
+      [
+       "Vòng đấu",
+       "–",
+       "–",
+       {
+        "text": "hỏng",
+        "mark": "bad"
+       },
+       {
+        "text": "hỏng",
+        "mark": "bad"
+       },
+       "sửa"
+      ],
+      [
+       "Điểm cuối mùa, thứ",
+       "–",
+       "–",
+       "–",
+       "–",
+       "cấm dùng, khỏi sửa"
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "who-was-in-charge",
+     "text": "Who was in charge of this match?",
+     "toc": "Who was in charge"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Wikipedia có bảng thay HLV cho đủ 26 mùa. Tôi ghim đúng **một phiên bản** của mỗi trang, để mai người ta sửa thì kết quả của tôi vẫn vậy.",
+      "Với mỗi trận, nhìn lùi về lần thay gần nhất rồi hỏi: người mới đã nhận việc chưa?"
+     ]
+    },
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Situation",
+      "Answer"
+     ],
+     "rows": [
+      [
+       "Người mới đã nhận việc",
+       "trận của người mới"
+      ],
+      [
+       "Người cũ đi, người mới chưa tới",
+       "có người trông tạm"
+      ],
+      [
+       "Chưa có lần thay nào",
+       "người từ đầu"
+      ],
+      [
+       "Không có thông tin",
+       {
+        "text": "ghi \"không biết\" (1,596 dòng), không đoán",
+        "mark": "warn"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "before-and-after",
+     "text": "Did it help? Measure before and after",
+     "toc": "Before and after"
+    },
+    "Số lần phong độ gãy được ghi là \"gần lúc đổi HLV\":",
+    {
+     "type": "chart",
+     "chart": "bar",
+     "stacked": true,
+     "title": "Form breaks tagged \"near a manager change\"",
+     "columns": [
+      "Version",
+      "Real change nearby",
+      "No real change nearby"
+     ],
+     "colors": "c1 c2",
+     "rows": [
+      [
+       "Before",
+       28,
+       59
+      ],
+      [
+       "After",
+       99,
+       0
+      ]
+     ],
+     "caption": "Trước khi sửa, 59 trên 87 câu chuyện \"đổi HLV\" là chuyện không có thật. Tôi còn viết sẵn một danh sách điều phải đạt: trước khi sửa đạt 15, trượt 6; sau khi sửa đạt 22, không trượt điều nào."
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Viết con số mong đợi **trước** khi sửa. Sửa xong mới đặt tiêu chuẩn thì kiểu gì cũng thấy mình đạt.",
+        "\"Không biết\" là một câu trả lời hợp lệ."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "strange-matches",
+   "title": "BQ-1: which match is strange?",
+   "toc": "BQ-1 · Matches",
+   "blocks": [
+    "Lạ là xa mức thường. Vậy cần mức thường, và một cái thước đo \"xa\": [[z-score]].",
+    {
+     "type": "callout",
+     "kind": "analogy",
+     "title": "Analogy",
+     "blocks": [
+      "Lớp cao trung bình 150 cm, thường lệch nhau 5 cm. Bạn cao 160 cm là hơn 10 cm, gấp **2 lần** mức lệch thường. Z của bạn là 2."
+     ]
+    },
+    "Đo từng mặt, mặt nào có z từ 2 trở lên (hoặc −2 trở xuống) thì **bật đèn**. Từ 2 đèn mới gọi là trận lạ.",
+    {
+     "type": "viz",
+     "id": "viz-lamps",
+     "label": "Interactive · real data",
+     "title": "The six strangest matches in 26 seasons",
+     "goal": "Đổi trận và xem đèn nào sáng. Mỗi trận lạ theo một kiểu.",
+     "caption": "Thanh dài là xa mức thường của mùa đó. Vượt vạch đứt ở ±2 thì đèn sáng.",
+     "alt": "Hạng 1 Arsenal – Leeds 2001-02 sáng đèn thẻ và lỗi; hạng 2 Portsmouth – Reading 2007-08 sáng bàn, trúng đích và quá ít lỗi; hạng 6 Aston Villa – Liverpool 2020-21 sáng bàn, trúng đích và sốc.",
+     "texts": {
+      "0": "Tỷ số 1–2 chẳng có gì. Nhưng có 57 lỗi, 9 thẻ vàng, 2 thẻ đỏ. Chỉ nhìn tỷ số thì không bao giờ tìm ra.",
+      "1": "Mười một bàn. Đèn lỗi sáng vì **quá ít** lỗi, chỉ 11. Lạ có hai phía.",
+      "2": "Ít bàn, nhưng 9 thẻ vàng, 2 thẻ đỏ, và đội yếu thắng.",
+      "3": "25 cú trúng đích, nhiều nhất trong sáu trận.",
+      "4": "10 thẻ vàng, 2 thẻ đỏ trong một trận hoà.",
+      "5": "Chín bàn, và đội thắng chỉ được đoán có khoảng 10% cơ hội."
+     }
+    },
+    {
+     "type": "h3",
+     "id": "measuring-shock",
+     "text": "How do you measure shock?",
+     "toc": "Measuring shock"
+    },
+    {
+     "type": "defs",
+     "class": "k-think",
+     "items": [
+      [
+       "Tự hỏi",
+       "Đội yếu thắng 1–0 đội mạnh: ít bàn nhưng rất sốc. Đo bằng gì?"
+      ],
+      [
+       "Nghĩ",
+       "Phải biết **trước trận** người ta nghĩ gì. Ai phải trả tiền thật khi đoán sai? Nhà cái."
+      ],
+      [
+       "Quyết",
+       "Lấy tỷ lệ cược từ football-data.co.uk, nguồn từng bị tôi bỏ."
+      ]
+     ]
+    },
+    {
+     "type": "stepper",
+     "label": "From odds to shock: Aston Villa – Liverpool, 7–2",
+     "steps": [
+      {
+       "title": "1 · Odds before the match",
+       "blocks": [
+        "Tỷ lệ càng cao, người ta càng ít tin.",
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "num": [
+          1,
+          2,
+          3
+         ],
+         "head": [
+          "",
+          "Villa win",
+          "Draw",
+          "Liverpool win"
+         ],
+         "rows": [
+          [
+           "Tỷ lệ cược",
+           "9.35",
+           "5.41",
+           "1.33"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "title": "2 · One divided by the odds",
+       "blocks": [
+        "Cộng lại được 104.4%, dư 4.4%. Đó là tiền lãi của nhà cái.",
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "num": [
+          1,
+          2,
+          3
+         ],
+         "head": [
+          "",
+          "Villa win",
+          "Draw",
+          "Liverpool win"
+         ],
+         "rows": [
+          [
+           "1 chia tỷ lệ",
+           "10.7%",
+           "18.5%",
+           "75.2%"
+          ]
+         ]
+        }
+       ]
+      },
+      {
+       "title": "3 · Scale back to 100%",
+       "blocks": [
+        "Villa chỉ có khoảng 10% cơ hội mà đã thắng. Càng hiếm, điểm sốc càng cao: z sốc là **2.56**, đèn sáng.",
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "num": [
+          1,
+          2,
+          3
+         ],
+         "head": [
+          "",
+          "Villa win",
+          "Draw",
+          "Liverpool win"
+         ],
+         "rows": [
+          [
+           "Chia lại cho đủ",
+           {
+            "text": "10.25%",
+            "mark": "warn"
+           },
+           "17.71%",
+           "72.04%"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": "Result · 173 strange matches",
+     "blocks": [
+      "173 trận, 1.75% của 26 mùa. Bản đầu, trước khi sửa dữ liệu, chỉ có 51 trận, trong đó 20 trận dựa vào xG hỏng."
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      "\"Lạ so với ai?\" quan trọng hơn công thức. So trong cùng mùa hay so cả 26 mùa ra hai danh sách khác hẳn."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "strict-referees",
+   "title": "BQ-2: which referee is strict?",
+   "toc": "BQ-2 · Referees",
+   "blocks": [
+    {
+     "type": "defs",
+     "class": "k-think",
+     "items": [
+      [
+       "Tự hỏi",
+       "Xếp theo thẻ vàng trung bình, ai cao nhất là nghiêm nhất?"
+      ],
+      [
+       "Thấy",
+       "Đứng đầu là một người có 8 thẻ mỗi trận. Người này bắt đúng **một** trận."
+      ],
+      [
+       "Quyết",
+       "Cần cái thước biết tính số trận: [[ANOM]]. Bắt càng nhiều trận, biên càng hẹp, vì càng ít chỗ cho may rủi."
+      ]
+     ]
+    },
+    {
+     "type": "viz",
+     "id": "viz-anom",
+     "label": "Interactive · real data",
+     "title": "Yellow cards per match, by referee",
+     "goal": "Đổi từ 26 mùa sang thời hiện tại. Ai còn vượt biên?",
+     "caption": "Mỗi chấm là một trọng tài, tên được ẩn. Trong hai đường cong là bình thường. Chấm rỗng: dưới 20 trận, chưa phán.",
+     "alt": "26 mùa: 58 người đủ mẫu, 3 nghiêm hơn (một người vì thẻ đỏ), 6 nhẹ hơn, 49 bình thường. Từ 2021-22: 25 người đủ mẫu, 0 nghiêm hơn, 1 nhẹ hơn, 24 bình thường.",
+     "texts": {
+      "all": "B ít thẻ hơn A mà vẫn vượt biên, vì bắt 561 trận nên biên rất hẹp. C nằm trong biên thẻ vàng nhưng vượt biên thẻ **đỏ**.",
+      "now": "Không ai nghiêm hơn mức chung. Câu trả lời lật lại: không phải vài người lạ, mà **cả giải** đã đổi."
+     }
+    },
+    {
+     "type": "h3",
+     "id": "era-not-people",
+     "text": "Strange people, or a strange era?",
+     "toc": "People or era"
+    },
+    "Phạm lỗi ít đi mà thẻ nhiều lên. Người bắt hồi đầu những năm 2000 đem so với trung bình 26 mùa thì tự nhiên trông hiền {small|(suy luận)}.",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "num": [
+      1,
+      2,
+      3
+     ],
+     "head": [
+      "Era",
+      "Fouls per match",
+      "Yellows per match",
+      "Yellows per foul"
+     ],
+     "rows": [
+      [
+       "2000-01 đến 2004-05",
+       "26.17",
+       "2.95",
+       "0.113"
+      ],
+      [
+       "2021-22 đến 2025-26",
+       "21.51",
+       "3.79",
+       {
+        "text": "**0.176**"
+       }
+      ]
+     ],
+     "caption": "Mỗi lỗi \"đắt\" hơn 56%."
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Bảng xếp hạng nào cũng hỏi \"bao nhiêu mẫu?\".",
+        "Thấy một nhóm khác thường, hỏi: khác vì **họ**, hay vì **thời của họ**?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "form-breaks",
+   "title": "BQ-3: when did form break?",
+   "toc": "BQ-3 · Form",
+   "blocks": [
+    "Thua một trận chưa phải sa sút. Cần thứ gì đó **nhớ** được chuyện cũ: [[CUSUM]].",
+    {
+     "type": "callout",
+     "kind": "analogy",
+     "title": "Analogy",
+     "blocks": [
+      "Một cái xô hứng nước mưa, đáy có lỗ rò. Mỗi trận đổ vào hiệu số bàn thắng, rò ra 0.5. Mưa lất phất thì rò hết, mưa to liên tục thì đầy. Đầy tới 5 thì báo, đổ đi, hứng lại."
+     ]
+    },
+    {
+     "type": "viz",
+     "id": "viz-bucket",
+     "label": "Interactive · real data",
+     "title": "Two buckets: Tottenham 2019-20",
+     "goal": "Bấm từng trận và xem xô nào đầy.",
+     "caption": "Một xô hứng chuyện tốt, một xô hứng chuyện xấu. Hàng cột bên dưới là hiệu số bàn thắng từng trận. HLV mới nhận việc ngày 20/11/2019.",
+     "alt": "Sau khi đổi HLV: 23/11 hiệu số +1, xô tốt 0.5; 30/11 +1, 1.0; 04/12 −1, 0; 07/12 +5, 4.5; 15/12 +1, 5.0, báo gãy lên; 22/12 −2, hứng lại từ đầu.",
+     "texts": {
+      "start": "Hai xô rỗng. Bấm Next để đá trận đầu tiên.",
+      "leak": "Xô rò 0.5 mỗi trận.",
+      "new": "Trận đầu của HLV mới.",
+      "big": "Một trận thắng 5 bàn: xô tốt gần đầy ngay.",
+      "alarm": "**Đầy: báo phong độ gãy lên.** Nhưng gần như cả xô đầy nhờ một trận 5–0. Khá lên thật, hay một ngày đẹp trời? Đây chỉ là lời nhắc \"vào xem đi\".",
+      "after": "Xô vừa đổ đi, hứng lại từ đầu."
+     }
+    },
+    {
+     "type": "h3",
+     "id": "a-hole-in-the-method",
+     "text": "A hole in the method",
+     "toc": "Method hole"
+    },
+    "Cả 26 mùa có 1,500 lần gãy, chỉ 99 lần nằm gần lúc đổi HLV. Rồi tôi gộp theo đội, và thấy một chỗ hở to:",
+    {
+     "type": "chart",
+     "chart": "bar",
+     "title": "Breaks up and down, 26 seasons",
+     "columns": [
+      "Team",
+      "Up",
+      "Down"
+     ],
+     "colors": "c1 c2",
+     "rows": [
+      [
+       "Arsenal",
+       109,
+       3
+      ],
+      [
+       "Man City",
+       108,
+       11
+      ],
+      [
+       "Liverpool",
+       101,
+       4
+      ],
+      [
+       "Newcastle",
+       27,
+       33
+      ]
+     ],
+     "caption": "Không ai \"khá lên\" 109 lần. Arsenal chỉ đơn giản là đội mạnh: mức chuẩn đang là 0 cho mọi đội, nên xô của đội mạnh lúc nào cũng đầy. Đúng ra phải so mỗi đội với **chính họ**. Bản hiện tại chưa sửa."
+    },
+    {
+     "type": "details",
+     "deep": true,
+     "summary": "Does changing the manager help?",
+     "blocks": [
+      "Gọi 5 trận liền được không quá 4 điểm là một chuỗi tệ. Có 518 chuỗi, chia hai nhóm:",
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "num": [
+        1,
+        2
+       ],
+       "head": [
+        "Group",
+        "Points before",
+        "Points after"
+       ],
+       "rows": [
+        [
+         "Có thay HLV (51)",
+         "1.037",
+         "1.010"
+        ],
+        [
+         "Giữ nguyên (467)",
+         "1.332",
+         "1.223"
+        ]
+       ],
+       "caption": "Điểm trung bình mỗi trận."
+      },
+      "Nhóm thay người **vốn đã yếu hơn từ trước**. Tính cả chuyện đó vào thì chênh −0.096 điểm mỗi trận. Số thật nằm đâu đó giữa −0.225 và 0.033: có thể tệ hơn chút, có thể tốt hơn chút. Chưa kết luận được."
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Tính xong, gộp theo nhóm rồi hỏi \"con số này có thể có thật không?\".",
+        "\"Đang mạnh\" và \"đang mạnh lên\" là hai chuyện khác nhau."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "home-advantage",
+   "title": "BQ-4: is home still an advantage?",
+   "toc": "BQ-4 · Home",
+   "blocks": [
+    "Đếm thẳng trước đã. Bỏ trận hoà, chủ nhà thắng bao nhiêu phần trăm?",
+    {
+     "type": "chart",
+     "chart": "line",
+     "title": "Home share of decided matches",
+     "unit": "%",
+     "xLabel": "Season start",
+     "min": 45,
+     "ref": "50: Coin flip",
+     "columns": [
+      "Season",
+      "Home wins"
+     ],
+     "rows": [
+      [
+       2000,
+       "65.9"
+      ],
+      [
+       2001,
+       "59.1"
+      ],
+      [
+       2002,
+       "64.5"
+      ],
+      [
+       2003,
+       "61.4"
+      ],
+      [
+       2004,
+       "64.1"
+      ],
+      [
+       2005,
+       "63.4"
+      ],
+      [
+       2006,
+       "64.5"
+      ],
+      [
+       2007,
+       "62.9"
+      ],
+      [
+       2008,
+       "61.1"
+      ],
+      [
+       2009,
+       "68.0"
+      ],
+      [
+       2010,
+       "66.5"
+      ],
+      [
+       2011,
+       "59.6"
+      ],
+      [
+       2012,
+       "61.0"
+      ],
+      [
+       2013,
+       "59.3"
+      ],
+      [
+       2014,
+       "59.9"
+      ],
+      [
+       2015,
+       "57.5"
+      ],
+      [
+       2016,
+       "63.2"
+      ],
+      [
+       2017,
+       "61.6"
+      ],
+      [
+       2018,
+       "58.6"
+      ],
+      [
+       2019,
+       "59.7"
+      ],
+      [
+       2020,
+       "48.5"
+      ],
+      [
+       2021,
+       "55.8"
+      ],
+      [
+       2022,
+       "62.8"
+      ],
+      [
+       2023,
+       "58.7"
+      ],
+      [
+       2024,
+       "54.0"
+      ],
+      [
+       2025,
+       "58.7"
+      ]
+     ],
+     "caption": "Chỉ mùa 2020-21 rơi dưới 50%: khách thắng 153, chủ nhà thắng 144. Tính theo trận: khán giả bình thường 61.3%, đóng cửa 49.7%."
+    },
+    "Dấu vết thứ hai, thẻ vàng mỗi trận:",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "num": [
+      1,
+      2,
+      3
+     ],
+     "head": [
+      "Matches",
+      "Home",
+      "Away",
+      "Away gets more"
+     ],
+     "rows": [
+      [
+       "Có khán giả",
+       "1.48",
+       "1.82",
+       "+0.34"
+      ],
+      [
+       "Đóng cửa",
+       "1.43",
+       "1.40",
+       {
+        "text": "**−0.03**"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "the-scale",
+     "text": "A scale that says when to stop",
+     "toc": "The scale"
+    },
+    "Đếm là thấy rồi, sao còn cần thống kê? Vì tôi muốn biết **lúc nào** thì đủ chứng cứ để nói. [[SPRT]] giống người phân xử nghe từng nhân chứng: cán cân nghiêng dần, chạm vạch bên nào thì xử bên đó.",
+    {
+     "type": "viz",
+     "id": "viz-sprt",
+     "label": "Interactive · real data",
+     "title": "The scale, match by match",
+     "goal": "Chọn mùa, kéo số trận. Cán cân chạm vạch nào trước?",
+     "caption": "Cân giữa hai khả năng: chủ nhà thắng 60%, hay chỉ 50% số trận không hoà. Chủ nhà thắng: +0.182. Khách thắng: −0.223. Hoà: đứng yên. Vạch trên +2.89 là \"có lợi thế\", vạch dưới −2.25 là \"không có\". Đường mờ là phần sau khi đã xử xong.",
+     "alt": "22 mùa chạm vạch có lợi thế; 2015-16, 2020-21, 2024-25 chạm vạch không có; 2021-22 không chạm vạch nào. Mùa 2020-21 chạm ở trận 25, ngày 27/09/2020.",
+     "texts": {
+      "home": "Chạm vạch trên trước: **có lợi thế sân nhà**. Có 22 mùa như vậy.",
+      "none": "Chạm vạch dưới trước: **không thấy lợi thế**. Chỉ có 3 mùa: 2015-16, 2020-21, 2024-25.",
+      "open": "Chưa chạm vạch nào: **chưa đủ chứng cứ**."
+     }
+    },
+    {
+     "type": "h3",
+     "id": "careful-words",
+     "text": "Careful words",
+     "toc": "Careful words"
+    },
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Claim",
+      "Allowed?"
+     ],
+     "rows": [
+      [
+       "Lợi thế sân nhà giảm **cùng lúc** với khi vắng khán giả",
+       {
+        "text": "được",
+        "mark": "ok"
+       }
+      ],
+      [
+       "**Có thể** khán giả góp một phần",
+       {
+        "text": "được, có chữ \"có thể\"",
+        "mark": "warn"
+       }
+      ],
+      [
+       "**Vì** vắng khán giả nên mất lợi thế",
+       {
+        "text": "không",
+        "mark": "bad"
+       }
+      ]
+     ],
+     "caption": "Mùa đó lịch dày hơn, có dịch bệnh, nhiều thứ đổi cùng lúc. Không tách ra được."
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Đếm tay trước, dùng phép thử sau. Hai cái phải kể cùng một câu chuyện.",
+        "Mùa 2015-16 bị xử \"không có\" mới sau 34 trận, mà hết mùa chủ nhà vẫn thắng 57.5%. Dừng sớm thì nhanh, nhưng có thể vội."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "the-gate",
+   "title": "A gate before the dashboard",
+   "toc": "The gate",
+   "blocks": [
+    {
+     "type": "defs",
+     "class": "k-think",
+     "items": [
+      [
+       "Tự hỏi",
+       "Hệ thống tự chạy mỗi sáng, tôi không ngồi canh. Lỡ một ngày tính sai thì sao?"
+      ],
+      [
+       "Nghĩ",
+       "Toà báo viết nháp, biên tập soát, rồi mới in."
+      ],
+      [
+       "Quyết",
+       "Bản mới nằm ở phòng chờ. Soát đạt thì chuyển **hết** lên Gold. Trượt thì không chuyển gì, dashboard giữ bản hôm qua."
+      ]
+     ]
+    },
+    {
+     "type": "viz",
+     "id": "viz-gate",
+     "label": "Interactive",
+     "title": "Break something and watch the gate",
+     "goal": "Chọn một lỗi. Dashboard hôm nay hiện bản nào?",
+     "caption": "Cổng thật có 22 luật, 17 đỏ và 5 vàng. Đây là 5 luật tiêu biểu.",
+     "alt": "Không lỗi: bản mới lên Gold. Lỗi đèn vàng (3 trận trúng đích nhiều hơn sút): vẫn lên, có ghi sổ. Lỗi đèn đỏ (trận trùng, trận ở tương lai, xG quay lại): bị chặn, dashboard giữ bản hôm qua.",
+     "texts": {
+      "clean": "Mọi luật đạt. Bản hôm nay lên Gold.",
+      "shots": "Đèn **vàng**: lỗi của nguồn, đã biết trước. Vẫn đi tiếp, ghi vào sổ.",
+      "dup": "Đèn **đỏ**: một trận bị đếm hai lần. Không chuyển gì cả, người xem thấy bản hôm qua: cũ một ngày nhưng đúng.",
+      "future": "Đèn **đỏ**: có trận ở ngày mai, tức là lịch thi đấu lọt vào hoặc đọc sai ngày. Chặn.",
+      "xg": "Đèn **đỏ**: ai đó lén dùng lại xG. Lỗi cũ hay quay lại, nên mỗi lỗi sửa xong để lại một luật canh."
+     }
+    },
+    "Ai được chạm vào cái gì cũng chia rõ. Lỡ tay ở dashboard không thể làm hỏng dữ liệu gốc:",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Role",
+      "Bronze",
+      "Silver",
+      "Gold"
+     ],
+     "rows": [
+      [
+       "Người nạp",
+       {
+        "text": "ghi",
+        "mark": "ok"
+       },
+       "không",
+       "không"
+      ],
+      [
+       "Người biến đổi",
+       "chỉ đọc",
+       {
+        "text": "ghi",
+        "mark": "ok"
+       },
+       {
+        "text": "ghi",
+        "mark": "ok"
+       }
+      ],
+      [
+       "Dashboard",
+       "không",
+       "không",
+       "chỉ đọc"
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Dữ liệu cũ mà đúng tốt hơn dữ liệu mới mà sai.",
+        "Có cổng thì phải cố ý làm hỏng một lần, xem nó có chặn không."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "ideas-funnel",
+   "title": "22 ideas, keep 7",
+   "toc": "Idea funnel",
+   "blocks": [
+    "Thử nhiều quá, có 22 ý muốn đưa lên dashboard. Chọn theo thích thì cuối cùng giữ hết. Nên tôi đặt bốn cái rây, đặt **trước** khi nhìn danh sách.",
+    {
+     "type": "viz",
+     "id": "viz-funnel",
+     "label": "Interactive",
+     "title": "Four sieves",
+     "goal": "Bấm từng rây và xem ý nào rơi.",
+     "caption": "Rây dữ liệu đứng đầu, vì dữ liệu sai thì ba rây sau vô nghĩa.",
+     "alt": "22 ý; sau rây dữ liệu còn 13; sau rây tín hiệu còn 12; sau rây quyết định còn 7; sau rây công sức vẫn 7, gom trên 6 trang.",
+     "texts": {
+      "0": "22 ý, chưa lọc.",
+      "1": "**Cột này tin được không?** Rơi 9 ý: xG, tên HLV, khán giả, vòng đấu, và các ý dựa vào cột hỏng.",
+      "2": "**Có thật, hay may rủi?** Rơi 1 ý. Sau trận thắng đậm, trận kế hơn 0.59 bàn, nghe hay. Nhưng trận **trước đó** cũng đã hơn 0.56: đội mạnh thì trước sau đều mạnh.",
+      "3": "**Ai dùng nó để quyết gì?** Rơi 5 ý. Thẻ đỏ làm mất 0.58 điểm mỗi trận, rất thật, nhưng ai cũng đã biết phải tránh thẻ đỏ.",
+      "4": "**Vừa sức không, xếp vào đâu?** Còn 7 ý, gom trên 6 trang dashboard."
+     }
+    },
+    {
+     "type": "h3",
+     "id": "who-is-it-for",
+     "text": "Who is the dashboard for?",
+     "toc": "For whom"
+    },
+    "Tôi chọn đúng **một** người xem: ban huấn luyện, trước trận đấu. Chọn xong thì mọi thứ tự gọn lại.",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "They ask",
+      "Page",
+      "They decide"
+     ],
+     "rows": [
+      [
+       "Trận cũ nào đừng lấy làm mẫu?",
+       "BQ-1",
+       "bỏ trận quá lạ khi xem lại băng"
+      ],
+      [
+       "Trọng tài này rút thẻ thế nào?",
+       "BQ-2",
+       "dặn cầu thủ"
+      ],
+      [
+       "Đối thủ có đang khác đi không?",
+       "BQ-3",
+       "xem băng gần đây hay cả mùa"
+      ],
+      [
+       "Sân nhà còn đáng tin không?",
+       "BQ-4",
+       "đá chắc hay đá liều"
+      ]
+     ],
+     "caption": "Hai trang còn lại cho người vận hành: sức khoẻ hệ thống, và giải đấu có đổi tính không."
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Take away",
+     "blocks": [
+      "Hỏi \"cho ai, để quyết gì?\" **trước** khi vẽ. Tôi hỏi muộn nên phải làm lại."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "results",
+   "title": "Results and weak spots",
+   "toc": "Results",
+   "blocks": [
+    "Câu hỏi lớn: **phần nào của 26 mùa lịch sử còn dùng được trước một trận đấu?**",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Found",
+      "Number",
+      "So"
+     ],
+     "rows": [
+      [
+       "Lợi thế sân nhà nhạt dần",
+       "62.4% (2000–18) → 58.0% (2021–26)",
+       "ưu tiên dữ liệu gần đây"
+      ],
+      [
+       "Thẻ phạt đổi cả giải",
+       "0 trên 25 trọng tài vượt biên trên",
+       "đừng so với chuyện 20 năm trước"
+      ],
+      [
+       "Có trận quá lạ để làm mẫu",
+       "173 trận",
+       "bỏ ra khi xem lại"
+      ],
+      [
+       "Phong độ gãy ít dính đổi HLV",
+       "99 trên 1,500 lần",
+       "đừng vội tin \"thay tướng đổi vận\""
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "weak-spots",
+     "text": "What I would fix next",
+     "toc": "Fix next"
+    },
+    {
+     "type": "ol",
+     "items": [
+      "**BQ-3:** so mỗi đội với chính họ. Đang đo lẫn \"đội mạnh\" với \"đội mạnh lên\".",
+      "**BQ-4:** chạm vạch thì dừng ngay trong bảng. Bảng đang cộng tiếp, dashboard thì đã dừng đúng.",
+      "**BQ-2:** biên đang rộng hơn cách tính quen dùng, dễ bỏ sót.",
+      "**Cổng:** hiện chỉ gác Gold, chưa gác Silver.",
+      "**BQ-1:** dùng số đứng giữa (trung vị) thay cho trung bình, vì trận quá lạ kéo lệch thước."
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": "Pitfall · What this data can never say",
+     "blocks": [
+      "Nguyên nhân. Ở đây chỉ có quan sát, không có thí nghiệm. Cũng không có chuyện cúp, châu Âu, chấn thương, từng cầu thủ."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "next-time",
+   "title": "Next time, in this order",
+   "toc": "Next time",
+   "blocks": [
+    "Lịch sử thật đi vòng: dựng xong mới thấy dữ liệu sai. Bạn không cần vòng như vậy.",
+    {
+     "type": "table",
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "#",
+      "Do",
+      "Done when you can answer"
+     ],
+     "rows": [
+      [
+       "1",
+       "Viết câu hỏi, chọn một người dùng",
+       "họ xem xong sẽ quyết gì?"
+      ],
+      [
+       "2",
+       "Tải thử, đo dung lượng, viết \"một dòng là một ___\"",
+       "dữ liệu này trả lời được không?"
+      ],
+      {
+       "hl": true,
+       "cells": [
+        "3",
+        "**Khám kỹ từng cột**",
+        "cột nào tin, cột nào bỏ, cột nào thay?"
+       ]
+      },
+      [
+       "4",
+       "Lọc ý bằng bốn cái rây",
+       "giữ mấy ý, vì sao bỏ mấy ý kia?"
+      ],
+      [
+       "5",
+       "Chọn tool",
+       "bỏ tool này thì mất gì?"
+      ],
+      [
+       "6",
+       "Dựng ba tầng, nạp, làm sạch",
+       "đếm lại theo mùa có đủ không?"
+      ],
+      [
+       "7",
+       "Tính từng câu hỏi, đếm tay đối chiếu",
+       "số này có thể có thật không?"
+      ],
+      [
+       "8",
+       "Đặt cổng, thử làm hỏng một lần",
+       "nó có chặn không?"
+      ],
+      [
+       "9",
+       "Vẽ, cho người ngoài nghề đọc thử",
+       "họ kể lại được không?"
+      ],
+      [
+       "10",
+       "Cho chạy tự động",
+       "hỏng lúc 7 giờ sáng thì ai biết?"
+      ],
+      [
+       "11",
+       "Viết hạn chế",
+       "chỗ nào mình không dám chắc?"
+      ]
+     ],
+     "caption": "Bước 3 đáng nhiều thời gian nhất. Project này phải làm lại nhiều là do bước 3 làm muộn."
+    },
+    {
+     "type": "flashcards",
+     "q": "Ten questions to carry to any project",
+     "cards": [
+      [
+       "Một dòng là gì?",
+       "Một dòng dữ liệu là một cái gì? Trả lời sai câu này thì mọi thứ sau sai theo."
+      ],
+      [
+       "Cho ai?",
+       "Ai dùng kết quả, để quyết chuyện gì?"
+      ],
+      [
+       "Cư xử ra sao?",
+       "Nếu cột này đúng thì nó phải cư xử ra sao?"
+      ],
+      [
+       "Trống vì sao?",
+       "Trống ở khúc nào, vì sao? Đừng vội điền."
+      ],
+      [
+       "Biết chưa?",
+       "Lúc đó đã biết con số này chưa?"
+      ],
+      [
+       "So với ai?",
+       "Nhóm so sánh có công bằng không?"
+      ],
+      [
+       "Bao nhiêu mẫu?",
+       "Đầu bảng và cuối bảng thường toàn người ít mẫu."
+      ],
+      [
+       "Đổi thật?",
+       "Đổi thật, hay đổi cách đo?"
+      ],
+      [
+       "Còn gì nữa?",
+       "Còn thứ gì khác đổi cùng lúc không?"
+      ],
+      [
+       "Có thật không?",
+       "Con số này có thể có thật ngoài đời không?"
+      ]
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Sources and how the numbers were made",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Số liệu tính trên 26 mùa đã xong, từ 2000-01 đến 2025-26.",
+        "Dữ liệu trận: file gộp trên Zenodo; tỷ lệ cược: football-data.co.uk; ngày đổi HLV: Wikipedia.",
+        "**(suy luận)**: project chỉ cho thấy việc đã làm, không ghi lý do; lý do đó là phỏng đoán.",
+        "Project do một nhóm làm. Lời \"tôi\" là giọng kể dựng lại cho dễ theo."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

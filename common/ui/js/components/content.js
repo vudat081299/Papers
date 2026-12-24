@@ -219,6 +219,7 @@ Kit.define('content', function (Kit) {
     if (o.colspan) td.setAttribute('colspan', o.colspan);
     if (o.rowspan) td.setAttribute('rowspan', o.rowspan);
     if (o.label) td.setAttribute('data-label', o.label);
+    if (o.mark) td.setAttribute('data-mark', o.mark);
     if (o.blocks) body(o.blocks, td); else fill(td, o.text == null ? '' : String(o.text));
     return td;
   }

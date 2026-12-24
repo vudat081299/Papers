@@ -226,8 +226,14 @@ a.k-hub__row:focus-visible .k-hub__key { border-color: var(--accent-strong); bac
 .k-hub__keys h3 { margin: 0 0 var(--s1); font: 600 var(--fs-md)/1.4 var(--display); }
 .k-hub__keys ul { margin: 0; padding: 0; list-style: none; }
 .k-hub__keys li { display: grid; grid-template-columns: var(--h-sm) minmax(0, 1fr); align-items: center; min-height: var(--h-sm); padding-block: 3px; font-size: var(--fs-sm); line-height: 1.4; text-wrap: balance; }
-.k-hub__keys section:first-child li { grid-template-columns: 76px minmax(0, 1fr); }
+.k-hub__keys .k-hub__find li { grid-template-columns: 76px minmax(0, 1fr); }
 .k-hub__combo { display: flex; gap: var(--s1); }
+/* Danh sách ẩn: đứng đầu bảng, chạy hết hai cột. */
+.k-hub__keys .k-hub__hold { column-span: all; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface-2); }
+.k-hub__keys .k-hub__hold[hidden] { display: none; }
+.k-hub__keys .k-hub__hold li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.k-hub__hold li > span { color: var(--ink-2); }
+.k-hub__keys .k-hub__hold a { font-weight: 600; }
 .k-hub__keys a { color: var(--ink); text-decoration: none; }
 @media (hover: hover) { .k-hub__keys a:hover { text-decoration: underline 1px var(--link-line); text-underline-offset: .2em; } }
 @media (pointer: coarse) { .k-hub__keys a { display: flex; align-items: center; min-height: var(--h-touch); } }

@@ -113,6 +113,7 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node too
 | Component (`kit.html#…`) | Là gì, dùng khi nào | Khối JSON | README, hàm | File |
 |---|---|---|---|---|
 | Table `#sheet` | Tiêu đề dính, cột số canh phải | `table` | `#sheet` | `table-sheet.css` |
+| Data check `#data-check` | Bảng dữ liệu có chỗ sai được bôi đỏ | `data-check` | `#data-check` | `js/components/data-check.js` |
 | Compare `#blocks` | Hai hoặc ba khối cạnh nhau | `compare` | `#blocks` | `compare.css` |
 | Before / after `#before-after` | Hai ảnh cùng góc nhìn chồng lên nhau | `before-after` | `#before-after` | `before-after.css` |
 | Flow `#flow` | Chuỗi bước ngắn | `flow` | `#flow` | `flow.css` |

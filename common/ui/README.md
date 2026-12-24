@@ -118,6 +118,7 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | badge | `.k-stars`, `[data-k-readtime]` | `js/components/badge.js` |
 | data-figure | `figure.k-viz > script[type="application/json"]`: hình dựng từ dữ liệu | `js/components/data-figure.js` |
 | labelled | `.k-labelled` | `js/components/labelled.js` |
+| data-check | `.k-data-check` | `js/components/data-check.js` |
 | field-switch | `[data-k-fields]` | `js/components/field-switch.js` |
 | card-grid | `[data-k-roadmap]`, `[data-k-collection]` | `js/components/card-grid.js` |
 | hub | `[data-k-hub]` | `js/components/hub.js` |
@@ -1226,6 +1227,34 @@ Dùng cho mọi bảng số, bảng tra; thêm sắp xếp, lọc khi bảng dà
 - Màn cảm ứng: nút sắp xếp có vùng chạm ≥ 44px (pseudo-element).
 - API: `Kit.tableSheet.enhance(table)`, `alignNum(table)`, `Kit.scrollHint.scan(root)`.
 
+### Data check — `data-check.css`, `data-check.js` <!-- #data-check -->
+
+Demo: [kit.html#data-check](../../kit.html#data-check)
+
+Dùng khi người đọc phải thấy cột nào, ô nào sai và vì sao. Khung chung, giữ chỗ, báo lỗi: [Figures from data](#data-figure).
+
+```html
+<figure class="k-viz k-data-check">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Data check</span>Match file</h3></header>
+  <script type="application/json">
+  { "columns": ["Match", { "name": "WeekDay", "mark": "bad", "why": "Thứ không khớp với ngày.", "drop": true }],
+    "rows": [["Leeds – Hull", "Sat"], ["Derby – Stoke", { "v": "Mon", "mark": "ok" }]] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `columns[]` | tên cột, hoặc `{name, means, mark, why, drop, fixed, num, group}`: `means` nghĩa của cột, `why` vì sao sai, `drop` cột bị bỏ, `fixed` tên mới |
+| `rows[][]` | giá trị, hoặc `{v, mark, why, fix}`; ô không ghi `mark` thì theo cột; ô trống tự mang `miss`; `"mark": null`: ô này không tô dù cột có tô |
+| `mark` | trên cột: cả cột tô nhạt; trên ô: tô đậm. `bad` ✗ sai · `leak` » biết trước tương lai · `warn` ! đáng ngờ · `miss` trống · `ok` ✓ đã kiểm |
+| `map` | `true`: bản đồ cột phía trên, xếp theo `group`; bấm một ô thì bảng cuộn tới cột ấy |
+| `view` | lớp hiện lúc đầu: `raw`, `errors` (mặc định), `fixed` |
+| `labels`, `hint` | đổi chữ chú giải (`{"bad": "…"}`); câu nhắc khi chưa bấm gì |
+
+- Ba lớp: `Raw` không tô, `Errors` tô chỗ sai, `Fixed` hiện giá trị đã sửa (chỉ khi dữ liệu có `fix`, `fixed` hoặc `drop`).
+- Bảng tĩnh chỉ cần tô vài ô: thuộc tính `data-mark` trên `td`, `th` của `.k-table`, cùng bộ màu và dấu.
+
 ### Badges — `badge.css`, `badge.js` <!-- #badges -->
 
 Demo: [kit.html#badges](../../kit.html#badges)
@@ -1243,8 +1272,9 @@ Dùng cho sao ưu tiên, nhãn độ sâu, chip khái niệm, phím, thời gian
 | Markup | Effect |
 |---|---|
 | `span.k-stars[data-stars="4"]` | ★★★★☆; `data-label` đổi chữ đọc màn hình (mặc định `Priority`), `data-max` đổi số sao |
-| `.k-level`, `.k-chip`, `kbd.k-kbd` | nhãn, chip, phím |
+| `.k-level`, `.k-chip`, `kbd.k-kbd` | nhãn, chip, phím; `ul.k-chips > li.k-chip` xếp nhiều chip |
 | `.k-chip--accent`, `--outline`, `--ok`, `--warn`, `--danger`, `--point` | tông của chip |
+| `.k-chip--out` | đã loại: chữ gạch ngang |
 | `.k-chip--sm`, `--float` | 18px chữ mono (số đếm, huy hiệu cuối hàng); chip nằm trên ảnh |
 | `span[data-k-readtime]` | "~12 min read" tính từ chữ trong `.k-article`; giá trị là selector thì đếm khối tổ tiên gần nhất khớp nó |
 
@@ -1870,5 +1900,7 @@ window.HUB = {
 - `hint`: vài chữ cùng dòng với tên ở chế độ Simple, tối đa 22 ký tự, nói bên trong có gì. `key`: một chữ / số, không trùng, trừ `v`.
 - `short`: tên trên hàng, là một phần của `title`; đứng dưới tên mục, tên môn nên không cần lặp lại chúng. Tìm kiếm và khung mô tả dùng `title`.
 - `keywords` (page, section), `tags`: từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương. `ready: false`: không bấm được, không có phím.
+- `hold`: danh sách ẩn, `{ title: 'Reserved', pages: [{ href, title, hint }] }`. Không vào danh mục, tìm kiếm, số đếm. Hiện ở đầu bảng phím tắt khi mở bằng phím `?`,
+  hoặc gõ đúng `?` vào ô tìm (điện thoại); mở bằng nút bàn phím thì không. Chỉ là giấu link: ai có URL vẫn mở được.
 - `art`: hình dưới hàng, mỗi mục nhiều nhất một page có. `{ kind: 'attention', tokens: […], from: <chỉ số token đang hỏi>, weights: […], caption: '…' }`
   (`caption` hiện ở chế độ Detailed); loại khác thì thêm hàm vào `ART` của `hub.js`.

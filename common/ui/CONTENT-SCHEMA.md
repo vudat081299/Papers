@@ -167,6 +167,8 @@ Demo: [kit.html#sheet](../../kit.html#sheet)
 | `head` | một hàng; nhiều hàng thì mảng các mảng |
 
 - Ô: chuỗi, hoặc `{text | blocks, value → data-value, num (đè cột), th: true (ô tiêu đề trong tbody), colspan, rowspan, label → data-label, sort → data-sort}`.
+- `mark` trên ô: tô chỗ sai trong bảng tĩnh. `bad` (sai, ✗), `warn` (đáng ngờ, !), `leak` (biết trước tương lai, »), `miss` (trống), `ok` (đúng, ✓).
+  Cần bấm để xem vì sao, hoặc so trước và sau khi sửa: [`data-check`](#data-check).
 - Hàng: mảng ô, hoặc `{cells, hl: true}` → `tr.is-hl` (đang nói tới), `{cells, bad: true}` → `tr.is-bad` (sai; trong ô vẫn ghi chữ hoặc ✗).
 
 ### `tree` <!-- #tree -->
@@ -352,6 +354,18 @@ Hình dựng từ dữ liệu: component của một ngành (`common/ui/fields/<
 ```
 → `figure.k-viz.k-bio-punnett` có `<script type="application/json">` chứa `data`. Nhận thêm mọi trường của `viz`.
 Trang phải gắn hai file của ngành. Trường của `data`: tài liệu từng ngành, [`kit-reference.html`](../../kit-reference.html?field=biology).
+
+### `data-check` <!-- #data-check -->
+
+Bảng dữ liệu bôi đỏ cột, ô sai. Demo: [kit.html#data-check](../../kit.html#data-check)
+
+```json
+{"type": "data-figure", "name": "data-check", "label": "Data check", "title": "Three rows, two wrong cells",
+ "data": {"columns": ["Match", {"name": "WeekDay", "mark": "bad", "why": "Thứ không khớp với ngày.", "drop": true}, {"name": "Crowd", "num": true}],
+          "rows": [["Leeds – Hull", "Sat", {"v": "-5", "mark": "bad", "why": "Số người không thể âm.", "fix": "5"}]]},
+ "caption": "Bấm ô đỏ để xem vì sao."}
+```
+Trường của `data`: [`README.md`](README.md#data-check), mục Data check. Chữ trong `data` là chữ thường, không đọc cú pháp trong dòng.
 
 ### `el` <!-- #el -->
 

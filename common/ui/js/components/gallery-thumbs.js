@@ -285,6 +285,11 @@ Kit.define('thumbs', function () {
       map(rows, function (r, i) { return i === 1 ? halo(r[0] + 8, r[1], 5) : C(r[0], r[1], 5, { f: 'card', s: 'g4', w: 1.5 }); }) +
       rep(5, function (i) { var y = 22 + i * 21; return (i === 1 ? R(140, y - 8, 46, 16, 4, { f: 'a1', s: 'a', w: 1 }) : '') + C(147, y, 3, { f: i === 1 ? 'a' : 'g3' }) + tb(154, y, [26, 24, 20, 27, 18][i], i === 1 ? 'a' : 'ink'); });
   };
+  T['data-check'] = function () {   // bảng có một cột và một ô bôi đỏ
+    var X = [22, 62, 102, 142], bad = function (r, c) { return c === 2 || (r === 1 && c === 1); };
+    return card(14, 14, 172, 100, 7) + R(14.5, 14.5, 171, 20, 6, { f: 'g1' }) + map(X, function (x, c) { return (c === 2 ? R(x - 4, 14.5, 40, 99, 0, { f: 'a1' }) : '') + tb(x, 25, [22, 26, 24, 28][c], c === 2 ? 'a' : 'g4', 3.4); }) +
+      rep(4, function (r) { var y = 46 + r * 18; return map(X, function (x, c) { return (r === 1 && c === 1 ? R(x - 4, y - 8, 36, 16, 3, { f: 'a1', s: 'a', w: 1.2 }) : '') + tb(x, y, [26, 18, 22, 14][(c + r) % 4], bad(r, c) ? 'a' : 'ink', 3); }) + (r ? P(D('M14', y - 9, 'H186'), { s: 'grid', w: 1 }) : ''); });
+  };
   T.ranking = function () {
     function row(x, y, i, on) {
       return card(x, y, 160, 21, 5.5, on ? 'a1' : 'card', on ? 'a' : 'edge') + C(x + 13, y + 10.5, 6, { f: on ? 'a' : 'g1' }) + tb(x + 10.5, y + 10.5, 5, on ? 'card' : 'g4', 2.4) + tb(x + 26, y + 7.6, [40, 32, 44, 36][i], 'ink') + tb(x + 26, y + 13.8, [26, 38, 22, 30][i], 'mute', 2.4) +
