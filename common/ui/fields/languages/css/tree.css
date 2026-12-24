@@ -1,0 +1,13 @@
+/* SYNTAX TREE — nút là viên chữ bấm được, chọn nút thì cả cây con và từ của nó sáng lên. JS: js/tree.js */
+.k-lang-tree { --k-reserve: 600px; }
+.k-lang-tree__box { overflow-x: auto; overflow-y: hidden; }
+.k-lang-tree__says { display: grid; padding: 2px var(--s2) var(--s2); }
+.k-lang-tree .k-lang-tree__says p { grid-area: 1 / 1; visibility: hidden; margin: 0; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.55; }
+.k-lang-tree .k-lang-tree__says p.is-on { visibility: visible; }
+.k-svg .k-lang-tree__leaf text { fill: var(--ink); font: 500 16px/1 var(--sans); }
+.k-svg .k-lang-tree__node text { fill: color-mix(in oklab, var(--viz-4) 72%, var(--ink)); font: 650 15px/1 var(--sans); }
+.k-svg text .k-lang-tree__sub { font-size: 11px; }
+.k-lang-tree__node > rect:first-child { fill: transparent; stroke: transparent; stroke-width: 1.5px; }
+.k-lang-tree__node.is-on > rect:first-child { fill: color-mix(in srgb, var(--accent-2) 16%, var(--viz-card)); stroke: var(--accent-strong); }
+@media (hover: hover) { .k-lang-tree__node:not(.is-on):hover > rect:first-child { fill: var(--viz-1); } }
+.k-lang-tree__node.is-out text, .k-lang-tree__leaf.is-out text { opacity: var(--dim); }

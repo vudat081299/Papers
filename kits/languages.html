@@ -307,6 +307,45 @@
                 </div>
                 <p><a href="../kit-reference.html?field=languages#gloss" lang="en">Full API reference</a></p>
               </template>
+              <template id="tree" data-title="Syntax tree" data-thumb="lang-tree" data-keywords="cay cu phap cau truc cau thanh phan cau ngoac vuong bracket phrase structure generative grammar np vp x bar movement">
+                <p>Viết câu bằng ngoặc vuông, cây tự dựng. Bấm một nút để thấy cụm từ nó bao.</p>
+                <div class="k-specimen k-specimen--plain" data-label="One sentence, two readings" data-files="fields/languages/js/tree.js · fields/languages/css/tree.css">
+                  <figure class="k-viz k-lang-tree">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Syntax tree</span>I saw the man with the telescope</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "en",
+                      "trees": [
+                        {
+                          "label": "The man has it",
+                          "text": "Người đàn ông mang kính viễn vọng: PP nằm trong NP.",
+                          "tree": "[S [NP [Pron I]] [VP [V saw] [NP [NP [Det the] [N man]] [PP [P with] [NP the telescope]]]]]"
+                        },
+                        {
+                          "label": "I used it",
+                          "text": "Tôi nhìn qua kính viễn vọng: PP nằm trong VP.",
+                          "tree": "[S [NP [Pron I]] [VP [VP [V saw] [NP [Det the] [N man]]] [PP [P with] [NP the telescope]]]]"
+                        }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Cùng một chuỗi từ, hai cấu trúc, hai nghĩa. Tam giác: cụm viết gọn, không tách tiếp.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Movement" data-files="fields/languages/js/tree.js · fields/languages/css/tree.css">
+                  <figure class="k-viz k-lang-tree">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Syntax tree</span>What did Mary buy?</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "en",
+                      "tree": "[CP [DP_1 What] [C' [C_2 did] [TP [DP Mary] [T' [T t_2] [VP [V buy] [DP t_1]]]]]]"
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Dấu vết t đánh dấu chỗ cũ. Hai mũi tên: “what” rời chỗ tân ngữ, “did” rời T lên C.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=languages#tree" lang="en">Full API reference</a></p>
+              </template>
           </div>
         </section>
 

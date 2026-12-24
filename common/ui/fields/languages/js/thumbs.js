@@ -35,6 +35,11 @@ Kit.thumbs.add(function (d) {
       var c = [[16, 38, 0], [60, 32, 1], [98, 44, 2], [148, 36, 1]];
       return tb(16, 22, 96, 'ink', 6) + map(c, function (m, i) { var hot = m[2] === 2; return card(m[0], 38, m[1], 50, 6, hot ? 'a1' : m[2] ? 'g1' : 'card', hot ? 'a' : m[2] ? 'g3' : 'edge') + tb(m[0] + 7, 52, m[1] - 14, hot ? 'a' : m[2] ? 'g5' : 'ink', 4.4) + P(D('M', m[0] + 5, 63, 'h', m[1] - 10), { s: hot ? 'a' : 'g2', w: 1 }) +
         R(m[0] + 7, 71, m[1] - 14, 7, 2, { f: hot ? 'a' : m[2] ? 'g4' : 'mute' }) + (i ? P(D('M', m[0] - 5, 63, 'h4'), { s: 'axis', w: 1.8 }) : ''); }) + tb(16, 106, 8, 'mute') + run(28, 106, [[34, 'axis'], [22, 'axis'], [44, 'axis']]);
+    },
+    'lang-tree': function () {   // S → NP VP → V NP; cụm NP cuối sáng san hô, mái tam giác
+      function node(x, y, on) { return R(x - 12, y - 7, 24, 14, 7, { f: on ? 'a1' : 'card', s: on ? 'a' : 'g4', w: 1.5 }) + tb(x - 5.500, y, 11, on ? 'a' : 'g5', 3.4); }
+      return P('M88 19L46 48M88 19L128 48M46 48V79M128 48L98 78M98 78V104', { s: 'g3', w: 2 }) + P('M128 48L158 78', { s: 'g3', w: 2 }) + P('M158 84L138 104H178Z', { f: 'a1', s: 'a', w: 1.8 }) +
+        node(88, 19) + node(46, 48) + node(128, 48) + node(98, 78) + node(158, 78, 1) + tb(32, 86, 28, 'ink', 4) + tb(86, 111, 24, 'ink', 4) + run(138, 112, [[10, 'a'], [26, 'a']], 4);
     }
   };
 });

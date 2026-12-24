@@ -147,3 +147,27 @@ Dùng cho ví dụ ngôn ngữ học theo quy ước Leipzig.
 | `abbr` | thêm ký hiệu riêng: `{ "HON": "kính ngữ" }` |
 
 - Nghĩa của ký hiệu (NOM, ACC, 1PL…) có sẵn, bấm hình vị để xem.
+
+### Syntax tree — `css/tree.css`, `js/tree.js` <!-- #tree -->
+
+Demo: [kits/languages.html#tree](../../../../kits/languages.html#tree)
+
+Dùng để vẽ cấu trúc câu từ ngoặc vuông.
+
+```html
+<figure class="k-viz k-lang-tree">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Syntax tree</span>Mary sings</h3></header>
+  <script type="application/json">
+  { "lang": "en", "tree": "[S [NP Mary] [VP [V sings] [NP a song]]]" }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `tree` | `[Nhãn con con]`; chữ không ngoặc là từ |
+| `NP_1` | chỉ số dưới; lá `t_1` là dấu vết, tự có mũi tên tới nút mang chỉ số 1 ở bên trái |
+| `[NP^ …]` | mái tam giác. Cụm có nhãn kết thúc bằng P chứa nhiều từ thì tự có mái; từ ghép `[N học sinh]` thì không |
+| `trees[]` | nhiều cây: `{ "label", "tree", "text" }`, có nút chuyển |
+| `align` | `true`: mọi từ nằm một hàng |
+| `names` | tên đầy đủ của nhãn riêng: `{ "FP": "Focus phrase" }` |
