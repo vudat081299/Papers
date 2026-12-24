@@ -58,9 +58,9 @@
       it(sw('k-swatch--line', col.c1), 'this budget'),
       it(sw('k-swatch--line', col.ink4), 'other budgets (×10)'),
       it(sw('k-swatch--dot', col.c1), '(a) minimum'),
-      it(sw('', col.c3), '(b) 20 tok/param')
+      it(Kit.h('span', { class: 'k-swatch', style: 'width: 11px; height: 11px; border-radius: 0; background: none; border: 2.5px solid ' + col.c3 }), '(b) 20 tok/param')
     ];
-    if (st.models) items.push(it(sw('k-swatch--dot', col.c2), 'real models'));
+    if (st.models) items.push(it(Kit.h('span', { class: 'k-swatch', style: 'width: 9px; height: 9px; border-radius: 0; transform: rotate(45deg); --c: ' + col.c2 }), 'real models'));
     if (nearGopher()) items.push(it(sw('k-swatch--line', col.warn), "paper's optimum"));
     return Kit.h('ul', { class: 'k-legend', style: 'margin-top: var(--s2)' }, items);
   }
@@ -107,6 +107,11 @@
       V.text(svg, x(67e9) + 5, fr.y1 + 11, narrow ? 'paper: 40B · 67B' : 'paper: ~40B (Approach 3) · 67B (Table 3)', halo({ class: 'k-t-muted' }));
     }
 
+    /* (b) 20 tok/param: vẽ trước các mô hình thật */
+    var bx = x(n20), by = y(l20);
+    V.el('rect', { x: bx - 9, y: by - 9, width: 18, height: 18, fill: col.surface, stroke: col.c3, 'stroke-width': 2.5 }, svg);   // đủ rộng để chấm ◆ Chinchilla (trùng chỗ) vẫn thấy bên trong
+    V.text(svg, bx, by - 14, '(b)', halo({ class: 'k-t-strong', 'text-anchor': 'middle' }));
+
     /* Mô hình thật */
     if (st.models) MODELS.forEach(function (m) {
       var lm = Lhat(m.n, m.d), mx = x(m.n), my = y(lm);
@@ -117,10 +122,7 @@
       if (near) V.text(g, mx + m.dx, my + m.dy, m.name + ' ' + V.fmt(lm, 3), halo({ class: 'k-t-strong', 'text-anchor': m.anchor }));
     });
 
-    /* (b) 20 tok/param, (a) cực tiểu */
-    var bx = x(n20), by = y(l20);
-    V.el('rect', { x: bx - 5, y: by - 5, width: 10, height: 10, fill: col.surface, stroke: col.c3, 'stroke-width': 2.5 }, svg);
-    V.text(svg, bx, by - 10, '(b)', halo({ class: 'k-t-strong', 'text-anchor': 'middle' }));
+    /* (a) cực tiểu */
     var ax = x(no), ay = y(lo);
     V.circle(svg, ax, ay, { r: 6.5, color: col.c1 });
     V.text(svg, ax - 9, ay - 10, '(a) min ' + V.fmt(lo, 3), halo({ class: 'k-t-strong', 'text-anchor': 'end' }));

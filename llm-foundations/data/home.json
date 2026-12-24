@@ -12,7 +12,7 @@
         {
           "type": "p",
           "class": "k-hero__lead",
-          "text": "Từ một [[Neuron]] đơn lẻ tới [[Transformer]], [[Pre-training]] và [[RLHF]] — đi từ dễ tới khó, mỗi khái niệm có hình kéo thử."
+          "text": "Từ một [[Neuron]] đơn lẻ tới [[Transformer]], [[Pre-training]] và [[RLHF]] — đi từ dễ tới khó, mỗi chương có hình kéo thử."
         }
       ]
     },
@@ -27,7 +27,7 @@
           "title": "About the stars",
           "kind": "note",
           "blocks": [
-            "Sao (★) là **mức ưu tiên học nếu mục tiêu là hiểu LLM**, không phải độ quan trọng của khái niệm với cả ngành AI. CNN và GAN là bước ngoặt lớn của thị giác máy tính và sinh ảnh, nhưng chỉ được 3 và 2 sao ở đây vì LLM không dùng trực tiếp chúng."
+            "Sao (★) là **mức ưu tiên học nếu mục tiêu là hiểu LLM**, không phải độ quan trọng của khái niệm với cả ngành AI. CNN và GAN là bước ngoặt lớn của thị giác máy tính và sinh ảnh, nhưng chỉ được 3 và 2 sao ở đây vì LLM không dùng trực tiếp chúng. Riêng lối tắt của ResNet (chương 03) thì có mặt trong mọi block Transformer."
           ]
         },
         {"type": "el", "tag": "div", "attrs": {"data-k-roadmap": ""}}
@@ -97,7 +97,7 @@
               "title": "Attention Is All You Need",
               "href": "https://arxiv.org/abs/1706.03762",
               "authors": "Ashish Vaswani et al.",
-              "gist": "Transformer: chỉ dùng attention, song song hoá được; nền của gần như mọi LLM.",
+              "gist": "Transformer: bỏ mạng hồi quy và tích chập, dựa vào attention nên song song hoá được; nền của gần như mọi LLM.",
               "chapter": {
                 "href": "chapters/06-transformer.html",
                 "label": "Chapter 06 →"
@@ -141,7 +141,7 @@
             },
             {
               "year": 2022,
-              "venue": "NeurIPS",
+              "venue": "arXiv",
               "title": "Training Compute-Optimal Large Language Models",
               "href": "https://arxiv.org/abs/2203.15556",
               "authors": "Jordan Hoffmann et al.",

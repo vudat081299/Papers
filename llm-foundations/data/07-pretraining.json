@@ -99,14 +99,14 @@
           ],
           "sheet": true
         },
-        "$T\\to0$ tiến về greedy; $T$ lớn tiến về chọn đều. Temperature **không** làm mô hình biết thêm gì — chỉ đổi cách rút từ cùng một phân phối.",
+        "$T\\to0$ tiến về greedy; $T$ lớn tiến về chọn đều. Temperature **không** làm mô hình biết thêm gì — chỉ đổi cách biến cùng một bộ logits thành xác suất.",
         {
           "type": "viz",
           "id": "viz-next-token-temperature",
           "title": "Next-token prediction with temperature",
           "label": "Interactive · illustrative numbers",
           "goal": "Thấy softmax biến logits thành xác suất; temperature làm phân phối nhọn hơn hay phẳng hơn; sampling cho kết quả khác nhau mỗi lần. **Logits do chúng tôi đặt tay**, không lấy từ mô hình thật.",
-          "caption": "Kéo thanh T; bấm *Sample 1* hay *Sample 100* để rút token theo xác suất (bộ số ngẫu nhiên có seed cố định 42, nên cùng thao tác cho cùng kết quả; đổi T hay logits thì bảng đếm làm lại từ đầu). *Greedy* luôn lấy token cao nhất. **Để ý:** T = 0.1 gần như luôn ra \"đô\"; T = 3 thì \"sông\" ra khá thường. Khi **train**, T luôn bằng 1 — readout loss ở đây chỉ để so. Mô hình thật có khoảng 50,000 ứng viên chứ không phải 4.",
+          "caption": "Kéo thanh T; bấm *Sample 1* hay *Sample 100* để rút token theo xác suất (bộ số ngẫu nhiên có seed cố định 42, nên cùng thao tác cho cùng kết quả; đổi T hay logits thì bảng đếm làm lại từ đầu). *Greedy* luôn lấy token cao nhất. **Để ý:** T = 0.1 gần như luôn ra \"đô\"; T = 3 thì \"sông\" ra khá thường. Khi **train**, T luôn bằng 1 — readout loss ở đây chỉ để so. GPT-3 có 50,257 ứng viên chứ không phải 4.",
           "alt": "Logits mặc định (4, 2, 1, 0.5) cho đô, phố, nhà, sông. T = 1 → xác suất (0.823, 0.111, 0.041, 0.025), loss −ln p(đô) = 0.195. T = 0.5 → (0.979, 0.018, 0.002, 0.001). T = 2 → (0.567, 0.208, 0.126, 0.098). Cùng số với hai bảng ở mục \"From logits to probabilities\" và \"Text generation and temperature\"."
         }
       ]
@@ -121,13 +121,16 @@
         {"type": "h3", "id": "gpt1", "toc": "GPT-1: fine-tune", "text": "GPT-1: pre-train, then fine-tune"},
         "GPT-1 (2018): Transformer [[decoder-only]] 12 layer, pre-train trên BooksCorpus (hơn 7,000 cuốn sách chưa xuất bản — văn bản dài, liền mạch). Sau đó với mỗi tác vụ có nhãn (phân loại, trả lời câu hỏi, suy luận văn bản…), thêm **một layer linear nhỏ** ở đầu ra và train tiếp vài [[epoch]] ([[fine-tuning]] — chi tiết ở [chương 09](09-finetuning-rlhf.html)).",
         "Các input có cấu trúc (cặp câu, câu hỏi + đáp án) được nối thành một chuỗi token với ký hiệu phân cách. Kết quả: đứng đầu 9/12 tác vụ; bỏ bước pre-training thì điểm trung bình giảm 14.8 điểm (74.7 → 59.9).",
+        {"type": "h3", "id": "gpt2-bert", "toc": "GPT-2 and BERT", "text": "GPT-2 and BERT"},
+        "Giữa GPT-1 và GPT-3 là GPT-2 (2019, 1.5 tỉ [[parameter]]). Nó vẫn chỉ tập đoán token tiếp theo, nhưng được thử làm luôn tác vụ mới mà không cần fine-tune.",
+        "Đoán token tiếp theo không phải cách pre-train duy nhất. BERT (2018) học kiểu điền vào chỗ trống: che ngẫu nhiên 15% số token rồi đoán lại chúng từ chữ ở cả hai phía. Chương này theo nhánh GPT, vì đoán token tiếp theo cũng chính là cách mô hình viết văn bản.",
         {
           "type": "h3",
           "id": "gpt3",
           "toc": "GPT-3: few-shot",
           "text": "GPT-3: no fine-tuning, just examples in the prompt"
         },
-        "GPT-3 (2020): cùng ý tưởng nhưng 175 tỉ [[parameter]] (gấp 10 lần mọi mô hình ngôn ngữ không thưa trước đó), train trên 300 tỉ token. Phát hiện chính: mô hình làm được tác vụ mới chỉ bằng cách đọc mô tả và vài ví dụ trong [[prompt]] — gọi là [[in-context learning]]. Không có gradient, weight không đổi.",
+        "GPT-3 (2020): cùng ý tưởng nhưng 175 tỉ parameter (gấp 10 lần mọi mô hình ngôn ngữ không thưa trước đó), train trên 300 tỉ token. Phát hiện chính: mô hình làm được tác vụ mới chỉ bằng cách đọc mô tả và vài ví dụ trong [[prompt]] — gọi là [[in-context learning]]. Không có gradient, weight không đổi.",
         {
           "type": "code",
           "text": "Dịch tiếng Anh sang tiếng Pháp:      ← mô tả tác vụ\nsea otter => loutre de mer           ← ví dụ 1\ncheese =>                            ← câu cần làm"
@@ -140,13 +143,13 @@
             "[[Few-shot]]: vài ví dụ (GPT-3 thường dùng 10–100, giới hạn bởi [[context window]] 2048 token)."
           ]
         },
-        "Ví dụ số: TriviaQA (trả lời câu hỏi kiến thức) — 64.3% zero-shot, 68.0% one-shot, 71.2% few-shot. Theo bài báo (§1, Figure 1.2), mô hình lớn hơn tận dụng thông tin trong prompt tốt hơn: khoảng cách giữa zero-, one- và few-shot *thường* tăng theo kích thước (không phải tác vụ nào cũng vậy).",
+        "Ví dụ số: TriviaQA (trả lời câu hỏi kiến thức) — 64.3% zero-shot, 68.0% one-shot, 71.2% few-shot. Theo bài báo (§1, Figure 1.2 và 1.3), mô hình lớn hơn thường tận dụng ví dụ trong prompt tốt hơn: khoảng cách giữa zero-, one- và few-shot *thường* tăng theo kích thước. Không phải lúc nào cũng vậy: ở chính TriviaQA, few-shot hơn zero-shot 15.7 điểm với bản 13B nhưng chỉ 6.9 điểm với bản 175B (Table H.1).",
         {
           "type": "viz",
           "id": "viz-shots-vs-size",
-          "texts": {"note-ft": "GPT-3 không fine-tune; bài báo chỉ báo cáo ba chế độ in-context.", "note-shots": "Few-shot trong bài dùng nhiều ví dụ hơn (thường 10–100); ở đây chỉ hiện tối đa 3."},
+          "texts": {"note-ft": "GPT-3 không fine-tune; bài báo chỉ báo cáo ba chế độ in-context.", "note-shots": "Số 71.2% đo với 64 ví dụ trong prompt (Table H.1). Ở đây chỉ hiện tối đa 3, nên thêm ví dụ thứ 2 hay thứ 3 không đổi số này."},
           "title": "Zero / one / few-shot vs fine-tuning",
-          "goal": "Phân biệt rõ in-context learning (không cập nhật weight) với fine-tuning (cập nhật weight), và thấy few-shot mạnh dần khi thêm ví dụ trong prompt.",
+          "goal": "Phân biệt rõ in-context learning (không cập nhật weight) với fine-tuning (cập nhật weight), và so độ chính xác TriviaQA của GPT-3 ở ba chế độ zero / one / few-shot.",
           "layout": ["ui", "stage", "ui2"],
           "caption": "Chọn chế độ ở hàng nút trên; bấm *+ example* / *− example* (0–3 ví dụ) để thấy prompt dài thêm. Độ dài prompt đếm theo từ và ký hiệu — chỉ để minh hoạ, không phải số token thật. **Để ý:** thêm ví dụ = thêm chữ vào input, không đổi weight. Cái giá: prompt dài hơn → tốn [[context window]] và tính toán. Biểu đồ chỉ dùng 3 số TriviaQA của GPT-3 175B trích từ bài báo (§3.1.2, Table 3.3); không vẽ đường cong theo kích thước.",
           "alt": "Zero-shot: chỉ mô tả tác vụ rồi câu cần làm. One-shot: thêm 1 ví dụ. Few-shot: vài ví dụ (GPT-3 thường dùng 10–100). Cả ba không cập nhật weight. Fine-tuning: mỗi ví dụ là một bước gradient cập nhật weight, rồi prompt chỉ còn câu cần làm. TriviaQA, GPT-3 175B: zero-shot 64.3%, one-shot 68.0%, few-shot 71.2%."
@@ -242,7 +245,7 @@
             ["$W_y$", "layer linear mới thêm cho tác vụ"],
             ["$\\lambda$", "hệ số của mục tiêu language model phụ trợ ($\\lambda=0.5$)"]
           ],
-          "say": "Đọc thành lời: lấy vector của token cuối, nhân $W_y$ để ra nhãn; tối ưu log-xác suất nhãn đúng, cộng thêm một nửa mục tiêu đoán token để giữ khả năng ngôn ngữ."
+          "say": "Đọc thành lời: lấy vector của token cuối, nhân $W_y$ để ra nhãn; tối ưu log-xác suất nhãn đúng, cộng thêm một nửa mục tiêu đoán token. Theo bài báo, phần cộng thêm này giúp mô hình tổng quát hoá tốt hơn và hội tụ nhanh hơn."
         }
       ]
     },
@@ -290,7 +293,7 @@
             {
               "type": "ul",
               "items": [
-                "Mục tiêu LM phụ trợ khi fine-tune ($\\lambda L_1$ trong $L_3$) giúp các tập lớn (NLI, QQP); với tập nhỏ, bỏ nó đi gần như không thiệt (Table 5). Bài báo: \"larger datasets benefit from the auxiliary objective but smaller datasets do not\".",
+                "Mục tiêu LM phụ trợ khi fine-tune ($\\lambda L_1$ trong $L_3$) giúp các tập lớn (NLI, QQP); với các tập nhỏ hơn như CoLA, MRPC, STS-B, bỏ nó đi điểm còn nhỉnh hơn (Table 5). Bài báo: \"larger datasets benefit from the auxiliary objective but smaller datasets do not\".",
                 "Thay Transformer bằng LSTM 2048 unit → giảm trung bình 5.6 điểm.",
                 "Bỏ pre-training → giảm 14.8 điểm (74.7 → 59.9 điểm trung bình). Bài báo ghi \"14.8% decrease\" nhưng thực ra đó là hiệu số điểm; giảm tương đối khoảng 19.8%."
               ]
@@ -558,7 +561,7 @@
               ]
             },
             {"type": "h3", "text": "Why it matters for LLMs"},
-            "Cho thấy \"prompt\" là giao diện mới để dùng mô hình; là nền của ChatGPT sau khi được căn chỉnh ([chương 09](09-finetuning-rlhf.html)).",
+            "Cho thấy \"prompt\" là giao diện mới để dùng mô hình; mở đường cho ChatGPT, khi mô hình được căn chỉnh thêm ([chương 09](09-finetuning-rlhf.html)).",
             "[arXiv:2005.14165](https://arxiv.org/abs/2005.14165)"
           ]
         }
@@ -682,7 +685,7 @@
         {
           "type": "p",
           "class": "k-muted",
-          "text": "\\* Ô $d_{model}=5140$ của 13B là đúng như in trong bài; $40\\times128=5120$ nên có thể là lỗi in. Mọi mô hình dùng $n_{ctx}=2048$, $d_{ff}=4d_{model}$."
+          "text": "\\* Ô $d_{model}=5140$ của 13B là đúng như in trong bài; $40\\times128=5120$ nên có thể là lỗi in. Dòng XL cũng chép đúng như in, dù $24\\times128=3072$ không bằng $d_{model}=2048$. Mọi mô hình dùng $n_{ctx}=2048$, $d_{ff}=4d_{model}$."
         },
         {"type": "h3", "id": "table-gpt1-gpt3", "toc": "GPT-1 vs GPT-3", "text": "GPT-1 vs GPT-3"},
         {

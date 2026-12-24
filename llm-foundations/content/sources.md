@@ -39,6 +39,13 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Kaplan | Kaplan et al. (2020). *Scaling Laws for Neural Language Models*. arXiv:2001.08361 | https://arxiv.org/abs/2001.08361 | PDF (v1) |
 | GPT-3 | Brown et al. (2020). *Language Models are Few-Shot Learners*. arXiv:2005.14165 | https://arxiv.org/abs/2005.14165 | PDF (v4) |
 | Chinchilla | Hoffmann et al. (2022). *Training Compute-Optimal Large Language Models*. arXiv:2203.15556 | https://arxiv.org/abs/2203.15556 | PDF (v1) |
+| GPT-2 | Radford et al. (2019). *Language Models are Unsupervised Multitask Learners* | https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf | PDF (đọc thêm) |
+| BERT | Devlin et al. (2018). *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*. arXiv:1810.04805 | https://arxiv.org/abs/1810.04805 | PDF (đọc thêm) |
+| Gopher | Rae et al. (2021). *Scaling Language Models: Methods, Analysis & Insights from Training Gopher*. arXiv:2112.11446 | https://arxiv.org/abs/2112.11446 | PDF (đọc thêm) |
+| Pearce | Pearce & Song (2024). *Reconciling Kaplan and Chinchilla Scaling Laws*. TMLR, arXiv:2406.12907 | https://arxiv.org/abs/2406.12907 | PDF (đọc thêm) |
+| Porian | Porian et al. (2024). *Resolving Discrepancies in Compute-Optimal Scaling of Language Models*. NeurIPS, arXiv:2406.19146 | https://arxiv.org/abs/2406.19146 | PDF (đọc thêm) |
+| Besiroglu | Besiroglu et al. (2024). *Chinchilla Scaling: A replication attempt*. arXiv:2404.10102 | https://arxiv.org/abs/2404.10102 | PDF (đọc thêm) |
+| Schaeffer | Schaeffer et al. (2023). *Are Emergent Abilities of Large Language Models a Mirage?* arXiv:2304.15004 | https://arxiv.org/abs/2304.15004 | PDF (đọc thêm) |
 | InstructGPT | Ouyang et al. (2022). *Training language models to follow instructions with human feedback*. arXiv:2203.02155 | https://arxiv.org/abs/2203.02155 | PDF (v1) |
 | BPE | Sennrich, Haddow, Birch (2016). *Neural Machine Translation of Rare Words with Subword Units*. arXiv:1508.07909 | https://arxiv.org/abs/1508.07909 | PDF (đọc thêm) |
 | SG-MoE | Shazeer et al. (2017). *Outrageously Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer*. arXiv:1701.06538 | https://arxiv.org/abs/1701.06538 | PDF (đọc thêm) |
@@ -59,10 +66,10 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Khẳng định | Nguồn | Trạng thái |
 |---|---|---|
 | Bài 1986 mô tả thủ tục điều chỉnh lặp lại các weight để giảm sai lệch giữa output thực và output mong muốn; các hidden unit học được đặc trưng (representation) hữu ích | RHW86, abstract | Kiến thức chung |
-| Không khẳng định bài 1986 "phát minh" backprop (đã có tiền thân: Linnainmaa 1970 về reverse-mode differentiation, Werbos 1974 — luận án, áp dụng cho NN rõ hơn bản 1982) | Lịch sử chung | Kiến thức chung (chưa đối chiếu PDF) |
+| Không khẳng định bài 1986 "phát minh" backprop (đã có tiền thân: Linnainmaa 1970 về reverse-mode differentiation, Werbos 1974 — luận án, bàn sơ bộ; áp dụng rõ cho NN: Werbos 1981, in 1982) | Schmidhuber 2015 (arXiv:1404.7828) §5.5; năm in 1982: Springer LNCIS 38 | PDF (bài tổng quan) |
 | Công thức chi tiết trong mục "Bài báo gốc": unit logistic, $x_j=\sum_i y_iw_{ji}$, $E=\tfrac12\sum\sum(y-d)^2$, Δw = −ε∂E/∂w, momentum α | RHW86 (tóm tắt) | Kiến thức chuẩn, **chưa đối chiếu PDF** |
 | Ví dụ symmetry / family trees; "local minima hiếm gặp" — không nêu số unit cụ thể vì chưa đối chiếu | RHW86 (tóm tắt) | Kiến thức chuẩn, **chưa đối chiếu PDF** |
-| Lịch sử: McCulloch–Pitts 1943, Rosenblatt 1958, Minsky–Papert 1969 (perceptron một layer; XOR chỉ là ví dụ, không quy hết cho XOR) | Lịch sử chung | Kiến thức chung, **ngoài bài báo** |
+| Lịch sử: McCulloch–Pitts 1943, Rosenblatt 1958, Minsky–Papert 1969 (perceptron một layer; XOR chỉ là ví dụ, không quy hết cho XOR) | Schmidhuber 2015 §5.1, §5.5 (các mốc); ví dụ XOR: giáo trình | PDF (bài tổng quan) + kiến thức chung |
 | Ví dụ số Ch.01–02 (neuron, XOR, softmax, GD $(w-3)^2$, ngưỡng η gồm η=1 và vùng dao động 0,5<η<1, line fit, backprop 1 neuron, finite-diff) | Tính lại bằng Python (script verify cho ch.01–02) | Tính lại |
 
 ### Ch.3 — AlexNet
@@ -121,8 +128,8 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Prop.2: hội tụ nếu D tối ưu mỗi bước và $p_g$ cập nhật đủ nhỏ (non-parametric) | §4.2 | PDF |
 | Parzen window ước lượng có phương sai cao, kém ở nhiều chiều (tác giả tự nêu — không phải "bị phê bình" từ ngoài) | §5 | PDF |
 | Datasets MNIST, TFD, CIFAR-10; D dùng maxout + dropout; G dùng ReLU/sigmoid | §5 | PDF |
-| TFD: Stacked CAE 2110 > GAN 2057 — bài chỉ khẳng định "competitive" | Table 1 | PDF |
-| Viz GAN ("lý tưởng"/"thực tế"): số liệu chạy lại Python khớp; C→−log4 = −1,3863; viz "thực tế" sụp đổ do D bậc hai, cập nhật 1:1 — chỉ là **phép tương tự** với Helvetica, khác nguyên nhân §6 | Tính lại | Tính lại |
+| TFD: Stacked CAE 2110 > GAN 2057 — "at least competitive" trong bài nói về mẫu sinh ra (Figure 2, 3), không phải số Parzen | Table 1, §5 | PDF |
+| Viz GAN ("lý tưởng"/"thực tế"): số liệu chạy lại Python khớp; C→−log4 = −1,3863; viz Realistic k=1 sụp do D học chậm hơn G (không phải do D bậc hai), về sau s bung và co lặp lại (đã chạy tới vòng 80,000); k=50: dao động tắt dần về s≈0.5 (chạy tới vòng 40,000) | Tính lại | Tính lại |
 | "GAN có thể ghi nhớ dữ liệu nhỏ"; DCGAN 2015, WGAN 2017, SN 2018, StyleGAN 2019, FID/IS, diffusion, "GAN khó train" | — | **Ngoài bài báo** (lịch sử về sau / nhận định chung) |
 
 ### Ch.5 — BPE / Tokenization
@@ -189,7 +196,12 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Compute GPT-3 175B: 3,14e23 FLOPs ≈ 3640 PF-days | GPT-3 Table D.1 | PDF (+ kiểm 6ND = 3,15e23) |
 | Kiến trúc như GPT-2 nhưng xen kẽ dense và locally banded sparse attention | GPT-3 §2.1 | PDF |
 | TriviaQA: 64,3% zero-shot, 68,0% one-shot, 71,2% few-shot | GPT-3 §3.1.2, Table 3.3 (cũng abstract/§1) | PDF |
-| Khoảng cách 0S/1S/FS **thường** tăng theo kích thước (không phải luôn luôn) | GPT-3 §1, Fig 1.2 | PDF |
+| Khoảng cách 0S/1S/FS **thường** tăng theo kích thước (không phải luôn luôn) | GPT-3 §1, Fig 1.2–1.3 | PDF |
+| TriviaQA theo kích thước: few-shot trừ zero-shot = 15,7 điểm ở 13B (57,5 − 41,8), 6,9 điểm ở 175B (71,2 − 64,3); K = 64 | GPT-3 Table H.1 | PDF + Tính lại |
+| Mục tiêu LM phụ trợ khi fine-tune: tổng quát hoá tốt hơn, hội tụ nhanh hơn | GPT-1 §3.2 | PDF |
+| GPT-2 (2019): 1,5B parameter, zero-shot không fine-tune | GPT-2 abstract | PDF (đọc thêm) |
+| BERT (2018): che ngẫu nhiên 15% token rồi đoán lại, nhìn cả hai phía | BERT §3.1 | PDF (đọc thêm) |
+| Lối tắt (residual) có ở mọi sub-layer của Transformer | Transformer §3.1 | PDF |
 | Lỗi lọc làm sót overlap train/test (contamination), không retrain | GPT-3 §2.2, §4 | PDF |
 | Giới hạn: WiC, ANLI ≈ ngẫu nhiên khi few-shot; lặp, thiếu mạch lạc | GPT-3 §5 | PDF |
 | Bảng softmax/temperature: T=0,5 (0,979; 0,018; 0,002; 0,001); T=1 (0,823; 0,111; 0,041; 0,025); T=2 (0,567; 0,208; 0,126; 0,098); loss −ln 0,823 = 0,195; ln 50257 = 10,82 | Tính lại | Tính lại |
@@ -226,12 +238,19 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Approach 3: $L(N,D)=E+A/N^{0.34}+B/D^{0.28}$, E=1,69, A=406,4, B=410,7 | Chinchilla Eq.(10), App. D.2 | PDF |
 | Table 3 (Approach 1): 1B → 20,2B token; 10B → 205,1B; 67B → 1,5T; 175B → 3,7T; 280B → 5,9T | Table 3 | PDF |
 | "~20 token / parameter" | **Không phải câu chữ trong bài** (bài không bao giờ nói "20"); suy ra từ Table 3 (20,2; 20,5; 22,4; 21,1) và 1,4T/70B = 20 | Tính lại, ngoài bài báo (quy tắc ngón tay cái suy ra) |
-| Cực tiểu chính xác của Eq.(10) in trong bài tại 5,76e23 FLOPs: N=32,2B, D=2,98T, L=1,931 (closed form a=β/(α+β)=0,452 vs Table 2 0,46). Bài báo ghi ~40B (Fig 4; "40–70B" ở §4): **không tái hiện được từ hệ số in** (lệch ~25%; nguyên nhân không nêu — làm tròn chỉ là khả năng, chưa chứng minh). Loss phẳng gần cực tiểu (30–70B trong ~0,007) nên kết luận thực tế không đổi | Tính lại vs Fig 4, Table A3 | Tính lại (không tái hiện được số của bài) |
+| Cực tiểu của Eq.(10) với hệ số in trong bài tại 5,76e23 FLOPs: N=32,2B, D=2,98T, L=1,931, a=β/(α+β)=0,452. Bài ghi ~40B (Fig 4) và a=0,46 (Table 2): lệch **do làm tròn hệ số**. Hệ số chưa làm tròn (α=0,33917, β=0,28491, E=1,6934, A=406,40, B=410,72) cho N=40,4B, D=2,38T, D/N≈59, a=0,4565. Loss phẳng gần cực tiểu (30–70B trong ~0,007) | Comment trong `main.tex` của arXiv:2203.15556v1 (App. D.2); Besiroglu et al. 2024 §3.1 | PDF + nguồn TeX + Tính lại |
 | N tối ưu tại ngân sách Gopher: Approach 1 / 2 / 3 = 67B / ~63B / 40B | Table 3, A3, Fig 4 | PDF |
 | Phê bình Kaplan: số token cố định và LR schedule cố định cho mọi mô hình (cosine tới 130B token → ước lượng loss quá cao cho D nhỏ); mô hình của Kaplan chủ yếu <100M param | Chinchilla §2 | PDF |
+| Vì sao Kaplan và Chinchilla lệch nhau (bài sau): đếm parameter không tính embedding + quy mô nhỏ (mô phỏng: số mũ 0,78; đếm đủ: 0,51) | Pearce & Song 2024, abstract, Fig.1 | PDF (đọc thêm) |
+| Như trên: compute của layer cuối, warmup quá dài với mô hình nhỏ, optimizer chỉnh theo quy mô; learning rate decay không cốt yếu | Porian et al. 2024, abstract, §3.3–3.4 | PDF (đọc thêm) |
+| Approach 3 khớp trên mọi loss cuối của Approach 1 và 2 (không độc lập về dữ liệu) | Chinchilla §3.3 | PDF |
+| Bước khớp của Approach 3 dừng trước khi hội tụ; khớp lại thì phù hợp Approach 1/2 | Besiroglu et al. 2024, abstract | PDF (đọc thêm) |
+| "Cải thiện đột ngột theo quy mô" một phần có thể do cách chọn thước đo | Schaeffer et al. 2023, abstract | PDF (đọc thêm) |
+| Gopher: 6,31e23 FLOPs theo bài gốc (6,31E+08 PFLOPs, tính cả rematerialisation); Chinchilla dùng 5,76e23 | Rae et al. 2021, phụ lục (bảng compute); Chinchilla App. F | PDF (đọc thêm) |
+| Bản NeurIPS 2022 của Chinchilla mang tên *An empirical analysis of compute-optimal large language model training* | papers.nips.cc 2022, hash c1e2faff… | Trang kỷ yếu |
 | Bài text §3.4 ghi 175B ↔ 4,41e24 FLOPs, >4,2T token; 280B ↔ 6,8T; Table 3 ghi 3,85e24, 3,7T, 5,9T — chương dùng Table 3 | §3.4 vs Table 3 | PDF (mâu thuẫn nội bộ) |
 | Tính lại 6ND: GPT-3 3,15e23 (N tối ưu 24,5B); L(175B,300B)=2,002; L(280B,300B)=1,993; L(70B,1,4T)=1,937; C=1e21 → N tối ưu 1,8B (20 token/param: 2,9B; Approach 1 §D.4: 2,86B) | Tính lại | Tính lại |
-| 6ND: Chinchilla 5,88e23; Gopher 5,04e23 (bài dùng 5,76e23 — đếm chính xác hơn) | Tính lại | Tính lại |
+| 6ND: Chinchilla 5,88e23; Gopher 5,04e23 (bài Chinchilla dùng 5,76e23) | Tính lại | Tính lại |
 
 ### Ch.9 — Fine-tuning & RLHF
 | Khẳng định | Nguồn | Trạng thái |
