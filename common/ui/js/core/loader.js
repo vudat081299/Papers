@@ -63,7 +63,8 @@
     { name: 'pager', files: ['js/components/pager.js'], sel: '[data-k-pager]' },
     { name: 'viz', files: VIZ, sel: '.k-viz, [data-k-viz]' },
     { name: 'chart', files: ['js/components/chart.js'], sel: '[data-k-chart]', deps: ['viz'] },
-    { name: 'data-figure', files: ['js/components/data-figure.js'], sel: 'figure.k-viz > script[type="application/json"]', deps: ['viz'] }   // hình dựng từ dữ liệu: mọi component ngành và labelled
+    { name: 'data-figure', files: ['js/components/data-figure.js'], sel: 'figure.k-viz > script[type="application/json"]', deps: ['viz'] },   // hình dựng từ dữ liệu: mọi component ngành và labelled
+    { name: 'labelled', files: ['js/components/labelled.js'], sel: '.k-labelled', deps: ['data-figure'] }
   ];
   var byName = {};
   MANIFEST.forEach(function (m) { byName[m.name] = m; });

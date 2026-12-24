@@ -278,12 +278,21 @@ Kit.define('thumbs', function () {
       map([[44, 38, 46], [64, 30, 54]], function (r) { return R(22, r[0], 156, 15.5, 4.5, { f: 'g1', fo: .8 }) + tb(29, r[0] + 7.75, r[1], 'g4') + arrow(80, r[0] + 7.75, 92, r[0] + 7.75, 'g3', 1.2, 4.5) + tb(100, r[0] + 7.75, r[2], 'g4') + tb(163, r[0] + 7.75, 9, 'g2'); }) +
       card(22, 86, 156, 21, 5, 'a1', 'a', '4 3') + tb(29, 96.5, 34, 'a', 3.4) + arrow(70, 96.5, 82, 96.5, 'a', 1.2, 4.5) + map([[90, 16, 1], [109, 11, .6], [123, 18, .3]], function (t) { return R(t[0], 92, t[1], 9, 2.5, { f: 'a', fo: t[2] }); }) + P('M147 91V102', { s: 'a', w: 1.8 });
   };
+  T.labelled = function () {      // núi lửa cắt ngang: chấm đánh số, danh sách tên bên phải
+    var rows = [[52, 34], [82, 50], [52, 88], [106, 60]];
+    return card(14, 12, 118, 104, 7) + C(66, 26, 9, { f: 'mute' }) + C(76, 22, 8, { f: 'mute' }) + C(82, 29, 7, { f: 'mute' }) + P('M22 92 62 40H82L124 92Z', { f: 'g2' }) + P('M36 92 65 48H79L110 92Z', { f: 'g1' }) + R(14.5, 91, 117, 24.5, 4, { f: 'g3', fo: .55 }) +
+      P('M69 40h6l3 58h-12Z', { f: 'a' }) + P('M44 105c8 -13 48 -13 56 0c-8 9 -48 9 -56 0Z', { f: 'a' }) + P('M75 40c8 6 12 16 21 23', { s: 'a', w: 3.4 }) +
+      map(rows, function (r, i) { return i === 1 ? halo(r[0] + 8, r[1], 5) : C(r[0], r[1], 5, { f: 'card', s: 'g4', w: 1.5 }); }) +
+      rep(5, function (i) { var y = 22 + i * 21; return (i === 1 ? R(140, y - 8, 46, 16, 4, { f: 'a1', s: 'a', w: 1 }) : '') + C(147, y, 3, { f: i === 1 ? 'a' : 'g3' }) + tb(154, y, [26, 24, 20, 27, 18][i], i === 1 ? 'a' : 'ink'); });
+  };
   T.ranking = function () {
     function row(x, y, i, on) {
       return card(x, y, 160, 21, 5.5, on ? 'a1' : 'card', on ? 'a' : 'edge') + C(x + 13, y + 10.5, 6, { f: on ? 'a' : 'g1' }) + tb(x + 10.5, y + 10.5, 5, on ? 'card' : 'g4', 2.4) + tb(x + 26, y + 7.6, [40, 32, 44, 36][i], 'ink') + tb(x + 26, y + 13.8, [26, 38, 22, 30][i], 'mute', 2.4) +
         R(x + 80, y + 8, 46, 5, 2.5, { f: 'grid' }) + R(x + 80, y + 8, 46 * [.92, .74, .5, .26][i], 5, 2.5, { f: on ? 'a' : 'g3' }) + P(D('M', x + 135, y + 12.2, 'l3 -3.4l3 3.4M', x + 146, y + 8.8, 'l3 3.4l3 -3.4'), { s: on ? 'a' : 'axis', w: 1.4 });
     }
     return row(16, 12, 0) + R(16, 39, 160, 21, 5.5, { f: 'grid', fo: .6, s: 'axis', w: 1, so: .6, da: '3 3' }) + row(16, 66, 2) + row(16, 93, 3) + '<g transform="rotate(-1.6 104 48)">' + row(26, 36, 1, 1) + '</g>';
+  };
+
   /* ---- Biểu đồ từ số liệu (chart.js): cùng số liệu với bản mở ---- */
   function up(x, y, w, y0, f, o) { return P(D('M', x, y0, 'V', y + 2.5, 'Q', x, y, x + 2.5, y, 'H', x + w - 2.5, 'Q', x + w, y, x + w, y + 2.5, 'V', y0, 'Z'), { f: f, fo: o || 1 }); }   // cột: đầu trên bo góc
   function pole(c, d) { return G([[0, c, 1], [1, c, d || .72]]); }
@@ -325,8 +334,6 @@ Kit.define('thumbs', function () {
     return axes(24, 186, 14, 106, 5, 4) + map(B, function (b, i) {
       var x = 40.2 + i * 32.4; return P(D('M', x, y(b[0]), 'V', y(b[1]), 'M', x, y(b[3]), 'V', y(b[4]), 'M', x - 4, y(b[0]), 'h8M', x - 4, y(b[4]), 'h8'), { s: 'g4', w: 1.4 }) + R(x - 9, y(b[3]), 18, y(b[1]) - y(b[3]), 3, { f: 'g1', s: 'g4', w: 1.4 }) + P(D('M', x - 9, y(b[2]), 'h18'), { s: 'g4', w: 2.6 }) + map(b[5], function (v) { return C(x, y(v), 1.9, { f: 'card', s: 'g4', w: 1.2 }); });
     }) + P(D('M', 24, y(734.5), 'H', 186), { s: 'a', w: 1.5, da: '4 3', k: 'k-th-flow' });
-  };
-
   };
 
   var KIT = { el: el, R: R, C: C, P: P, D: D, tb: tb, card: card, dot: dot, ring: ring, halo: halo, tip: tip, arrow: arrow, chip: chip, bracket: bracket, cells: cells, axes: axes,

@@ -1,0 +1,41 @@
+/* HÌNH CÓ NHÃN — ảnh bên trái, danh sách bên phải; khung hẹp thì danh sách xuống dưới, hai cột. JS: js/components/labelled.js */
+.k-labelled { --k-reserve: 600px; }
+.k-labelled > .k-viz__stage { container-type: inline-size; }
+.k-labelled__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 210px); align-items: center; gap: var(--s4); }
+.k-labelled__art { position: relative; min-width: 0; }
+.k-labelled__art > :is(img, svg:not(.k-labelled__lines)) { display: block; width: 100%; height: auto; border-radius: var(--r); }
+.k-labelled__lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.k-labelled__lines line { stroke: var(--viz-ink); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+.k-labelled__lines line.is-on { stroke: var(--accent-strong); stroke-width: 2.25; }
+.k-labelled__dot {
+  position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 1.5px solid var(--viz-4); border-radius: 50%; background: var(--viz-card); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--viz-card) 55%, transparent), var(--shadow-1);
+  color: var(--ink); font: 650 12px/1 var(--sans); translate: -50% -50%; transition: background var(--dur) var(--ease), color var(--dur) var(--ease), scale var(--dur) var(--ease);
+}
+.k-labelled__dot::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+.k-labelled__dot[aria-pressed=true], .k-labelled__dot.is-found { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.k-labelled__dot[aria-pressed=true] { z-index: 1; scale: 1.2; }
+.k-labelled__dot.is-near:not([aria-pressed=true]) { background: var(--viz-2); }
+.k-labelled__dot.is-wrong { border-color: var(--danger); animation: k-labelled-no .32s var(--ease); }
+@keyframes k-labelled-no { 25% { transform: translateX(-4px); } 60% { transform: translateX(4px); } }
+.k-labelled__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.k-labelled__list li { min-width: 0; margin: 0 !important; }
+.k-labelled__list button { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: var(--h-sm); padding: 3px var(--s2); border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: var(--ink); font: 500 var(--fs-sm)/1.3 var(--sans); text-align: left; }
+.k-labelled__n { flex: none; min-width: 1.3em; color: var(--ink-3); font: 600 var(--fs-xs)/1 var(--mono); text-align: right; }
+.k-labelled__list button.is-near { background: var(--chip); }
+.k-labelled__list button[aria-pressed=true] { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 16%, var(--surface)); }
+.k-labelled__list button:disabled { cursor: default; }
+.k-labelled__t.is-hidden { height: 8px; border-radius: var(--r-pill); background: var(--viz-mute); color: transparent; overflow: hidden; }   /* rộng bằng tên thật: danh sách không đổi khổ */
+/* Lời hỏi và phần giải thích chiếm cùng một chỗ. */
+.k-labelled__foot { display: grid; }
+.k-labelled__foot > * { grid-area: 1 / 1; }
+.k-labelled__foot:not(.is-asking) > .k-labelled__ask, .k-labelled__foot.is-asking > .k-viz__info > * { visibility: hidden; }
+.k-labelled__ask { margin: 0; padding: var(--s3) var(--s4); color: var(--ink-2); font-size: var(--fs-md); line-height: 1.6; }
+.k-labelled__ask b { color: var(--ink); font-weight: 650; }
+.k-labelled__count { margin-left: var(--s3); color: var(--ink-3); font: 500 var(--fs-xs)/1 var(--mono); }
+@container (max-width: 559px) {
+  .k-labelled__in { grid-template-columns: minmax(0, 1fr); }
+  .k-labelled__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) { .k-labelled { --k-reserve: 740px; } }
+@media (pointer: coarse) { .k-labelled__dot::before { inset: -10px; } .k-labelled__list button { min-height: var(--h-touch); } }

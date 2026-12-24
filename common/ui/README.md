@@ -113,6 +113,7 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | flashcards | `.k-flash` | `js/components/flashcards.js` |
 | badge | `.k-stars`, `[data-k-readtime]` | `js/components/badge.js` |
 | data-figure | `figure.k-viz > script[type="application/json"]`: hình dựng từ dữ liệu | `js/components/data-figure.js` |
+| labelled | `.k-labelled` | `js/components/labelled.js` |
 | field-switch | `[data-k-fields]` | `js/components/field-switch.js` |
 | card-grid | `[data-k-roadmap]`, `[data-k-collection]` | `js/components/card-grid.js` |
 | hub | `[data-k-hub]` | `js/components/hub.js` |
@@ -1323,6 +1324,32 @@ Mọi dạng là một thẻ `.k-quiz`: câu hỏi `p.k-quiz__q`, phần làm b�
 - Exercise set: mỗi câu một điểm, đúng một phần tính một phần. Flashcards tính theo số thẻ đã nhớ.
 - Sự kiện: `Kit.on('exercise', d => …)` với `{el, score, max, done}`; quiz thường cũng phát.
 - Dạng bài mới: `Kit.exercise.setup(q, {check, missing, reset, first})`, khuôn ở đầu `exercise.js`.
+
+### Labelled diagram — `labelled.css`, `labelled.js` <!-- #labelled -->
+
+Demo: [kit.html#labelled](../../kit.html#labelled) · [Cell](../../kits/biology.html#cell)
+
+Dùng khi người đọc cần biết tên từng phần của một ảnh. Khung chung, giữ chỗ, báo lỗi: [Figures from data](#data-figure).
+
+```html
+<figure class="k-viz k-labelled">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Labelled diagram</span>Inside a volcano</h3></header>
+  <div class="k-viz__stage"><img src="volcano.png" alt="Cross-section of a volcano"></div>
+  <script type="application/json">
+  { "points": [{ "x": 50, "y": 88, "label": "Magma chamber", "text": "Bể đá nóng chảy nằm sâu dưới núi." }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `points[].x`, `y` | vị trí chấm, phần trăm của ảnh, gốc ở góc trên bên trái |
+| `points[].label`, `text` | tên; lời giải thích hiện dưới hình |
+| `points[].to` | `[x, y]`: vạch dẫn từ chấm tới chi tiết, khi đặt chấm ngoài chi tiết ấy |
+| `src`, `alt`, `ratio` | ảnh khai trong JSON thay cho viết sẵn trong stage; `.svg` cùng site được chèn vào trang nên theo theme; `ratio`: rộng / cao, giữ chỗ khi ảnh chưa tải |
+| `hint` | câu nhắc khi chưa chọn gì |
+
+- `Test yourself`: giấu tên, hỏi từng phần theo thứ tự ngẫu nhiên; bấm sai thì đếm một lần trượt.
 
 ### Paper cards — `paper-card.css` (CSS only) <!-- #papers -->
 

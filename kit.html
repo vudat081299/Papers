@@ -1181,6 +1181,44 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                 </div>
                 <p><a href="kit-reference.html#exercise" lang="en">Full API reference</a></p>
               </template>
+              <template id="labelled" data-title="Labelled diagram" data-thumb="labelled" data-keywords="chu thich hinh nhan so do anh diem hotspot image annotate label parts bo phan tu kiem figure from data">
+                <p>Ảnh hoặc SVG có chấm đánh số, nối hai chiều với danh sách tên. <span lang="en">Test yourself</span> giấu tên và hỏi từng cái.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/components/labelled.js · css/components/labelled.css">
+                  <figure class="k-viz k-labelled">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Labelled diagram</span>Inside a volcano</h3></header>
+                    <div class="k-viz__stage">
+                      <svg viewBox="0 0 560 380" role="img" aria-label="Cross-section of a stratovolcano">
+                        <g fill="var(--viz-mute)"><circle cx="262" cy="52" r="26"/><circle cx="292" cy="38" r="30"/><circle cx="326" cy="46" r="26"/><circle cx="350" cy="66" r="18"/><circle cx="286" cy="66" r="22"/><circle cx="316" cy="72" r="16"/></g>
+                        <path fill="var(--viz-2)" d="M40 270 236 104Q250 98 262 104H298Q310 98 324 104L520 270Z"/>
+                        <path fill="var(--viz-1)" d="M86 270 244 122 316 122 474 270Z"/>
+                        <path fill="var(--viz-3)" d="M134 270 252 146 308 146 426 270Z"/>
+                        <path fill="var(--viz-1)" d="M182 270 260 172 300 172 378 270Z"/>
+                        <path fill="var(--viz-2)" d="M0 268H560V366Q560 380 546 380H14Q0 380 0 366Z"/>
+                        <path fill="none" stroke="var(--viz-3)" stroke-width="2" d="M0 296H560M0 330H176M384 330H560"/>
+                        <path fill="var(--viz-hot)" d="M270 104H290L298 304H262ZM168 334C172 292 388 292 392 334C388 366 172 366 168 334Z"/>
+                        <path fill="none" stroke="var(--viz-hot)" stroke-width="11" stroke-linecap="round" d="M286 238C330 226 366 214 404 180"/>
+                        <path fill="none" stroke="var(--viz-hot)" stroke-width="13" stroke-linecap="round" d="M284 106C252 100 232 118 206 142S170 168 142 192"/>
+                      </svg>
+                    </div>
+                    <script type="application/json">
+                    {
+                      "points": [
+                        { "x": 50, "y": 88, "label": "Magma chamber", "text": "Bể đá nóng chảy nằm sâu dưới núi. Đá nóng chảy còn dưới đất gọi là magma." },
+                        { "x": 50, "y": 53, "label": "Main vent", "text": "Đường ống chính đưa magma lên mặt đất." },
+                        { "x": 65, "y": 58, "label": "Side vent", "text": "Nhánh rẽ khỏi ống chính, mở ra ở sườn núi." },
+                        { "x": 51, "y": 27, "label": "Crater", "text": "Miệng núi lửa, chỗ trũng ở đỉnh ống chính." },
+                        { "x": 57, "y": 11, "label": "Ash cloud", "text": "Tro, khí và hơi nước phun lên khi nổ." },
+                        { "x": 31, "y": 43, "label": "Lava flow", "text": "Magma ra tới mặt đất thì gọi là lava." },
+                        { "x": 84, "y": 48, "to": [76, 58], "label": "Lava and ash layers", "text": "Mỗi lần phun để lại một lớp; các lớp chồng lên nhau thành núi." }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Núi lửa tầng cắt đôi, không theo tỉ lệ.</figcaption>
+                  </figure>
+                </div>
+                <p>Ảnh riêng: thay <code>&lt;svg&gt;</code> bằng <code>&lt;img src="…" alt="…"&gt;</code>. <code>x</code>, <code>y</code> là phần trăm tính từ góc trên bên trái.</p>
+                <p><a href="kit-reference.html#labelled" lang="en">Full API reference</a></p>
+              </template>
               <template id="papers" data-title="Paper card" data-thumb="papers" data-keywords="bai bao tham khao reference citation nguon">
                 <p>Năm, tên bài có link, tác giả, một câu đóng góp, khái niệm liên quan.</p>
                 <div class="k-specimen" data-files="css/components/paper-card.css">
