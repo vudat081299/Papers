@@ -15,7 +15,6 @@
 - Chương 09: LoRA, PPO là thẻ đọc thêm, chưa có popup Paper notes.
 - Chương 01: chưa có thẻ bài báo.
 - Chương 02: các ví dụ và công thức của bài RHW 1986 chưa đối chiếu bản in (`content/sources.md`, mục Ch.2).
-- Chương 02: đồ thị backprop rộng tối thiểu 720px, cuộn ngang trên điện thoại.
 - Kit chưa có: điểm kéo được trên mặt phẳng 2-D (ch05 embedding space), nền canvas 2-D (ch01 XOR), hàng token theo thời gian (ch10). Đang viết tại chỗ trong `js/`.
 
 ## CHỜ CHỦ TRANG

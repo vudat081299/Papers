@@ -19,5 +19,4 @@
 
 ## CHỜ CHỦ TRANG
 
-- Bật GitHub Pages: Settings → Pages → Source = *Deploy from a branch* → nhánh `main`, thư mục `/ (root)`;
-  rồi kiểm `https://vudat081299.github.io/Papers/`. Không bật được từ máy dựng trang (API Pages bị chặn).
+- (trống)
