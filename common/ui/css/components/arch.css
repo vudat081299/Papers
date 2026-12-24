@@ -79,6 +79,7 @@
 .k-arch__res > .k-arch__add::after { content: ""; position: absolute; right: calc(100% + 2px); top: calc(50% - 4.5px); border: solid transparent; border-width: 4.5px 0 4.5px 8px; border-left-color: var(--k-skip); }
 .k-arch .is-on { border-color: var(--k-on); background: color-mix(in oklab, var(--k-on) 11%, var(--viz-card)); }
 .k-arch .k-arch__box.is-on { box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-on) 15%, transparent); }
+.k-arch .is-on > .k-arch__shape, .k-arch__box--hot > .k-arch__shape { color: var(--ink-2); }
 .k-arch .k-arch__group.is-on { border-style: solid; }
 .k-arch .is-dim { opacity: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .k-arch__box, .k-arch__group { transition: none; } }

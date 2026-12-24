@@ -37,6 +37,7 @@
 .k-table--sticky-col thead th:first-child { z-index: 3; background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); }
 .k-sort { position: relative; display: inline-flex; align-items: baseline; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; }
 .k-sort::after { content: "↕"; color: var(--ink-4); font: 500 11px/1 var(--mono); }
+@media (hover: hover) { .k-sort:hover { color: var(--ink); } .k-sort:hover::after { color: var(--accent-strong); } }
 .k-sort[data-dir=asc]::after { content: "↑"; color: var(--accent-strong); }
 .k-sort[data-dir=desc]::after { content: "↓"; color: var(--accent-strong); }
 .k-table th.num .k-sort { flex-direction: row-reverse; }

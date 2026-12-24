@@ -80,11 +80,11 @@ Kit.define('markdown', function (Kit) {
     });
   }
 
-  /* Bảng hàm của Kit.viz (cột đầu "Helper", hoặc "File" + "Hàm"): mỗi hàm một neo #v-tên, trỏ tới ô của nó. */
+  /* Bảng hàm của Kit.viz (cột đầu "Helper", hoặc "File" + "Functions"): mỗi hàm một neo #v-tên, trỏ tới ô của nó. */
   function helpers(frag, d) {
     Kit.$$('table', frag).forEach(function (t) {
       var th = t.tHead ? Array.prototype.map.call(t.tHead.rows[0].cells, function (c) { return c.textContent.trim(); }) : [];
-      var col = th[0] === 'Helper' ? 0 : th[0] === 'File' && th[1] === 'Hàm' ? 1 : -1;
+      var col = th[0] === 'Helper' ? 0 : th[0] === 'File' && /^(Functions|Hàm)$/.test(th[1]) ? 1 : -1;
       if (col < 0) return;
       Kit.$$('tbody tr', t).forEach(function (r) {
         Kit.$$('code', r.cells[col]).forEach(function (c) {

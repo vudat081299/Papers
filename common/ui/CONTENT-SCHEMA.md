@@ -35,7 +35,7 @@ chuỗi thì là một đoạn.
 
 Mọi trường chữ (trừ `tex`, `code`, `raw`) đọc theo cú pháp dưới. Không có HTML: `<`, `&` là chữ thường.
 
-| Viết | Ra | Ghi chú |
+| Markup | Output | Notes |
 |---|---|---|
 | `**đậm**` | `<b>` | |
 | `*nghiêng*` | `<em>` | |
@@ -156,7 +156,7 @@ Demo: [kit.html#sheet](../../kit.html#sheet)
 ```
 → `div.k-sheet > div.k-sheet__scroll > table.k-table.k-table--compact[data-k-sort][data-k-filter]`.
 
-| Trường | Việc |
+| Field | Effect |
 |---|---|
 | `sheet` | bỏ thì không bọc khung sheet: bảng được bọc `div.k-tablewrap[data-k-scroll-x]` (cuộn ngang trên điện thoại, có dấu mờ báo còn nội dung). `"flow"` → `.k-sheet--flow` |
 | `sheetStyle` | vd. `"--k-sheet-max: 50vh"`: khung cuộn dọc. Không đặt: bảng chỉ dài hơn khung một chút thì hiện hết, bảng trong khối gập hiện hết |
@@ -220,7 +220,7 @@ Demo: [kit.html#papers](../../kit.html#papers) · [kit.html#modal](../../kit.htm
 - `papers`: `div.k-papers > article.k-paper > div.k-paper__year(<small>venue) + div > h3.k-paper__title > a[target=_blank][lang=en] + p.k-paper__authors[lang=en] + p.k-paper__gist + div.k-paper__tags(span.k-chip…, button[data-k-open=notes] "Paper notes")`.
 - `modal`: `dialog.k-modal#id > div.k-modal__panel > div.k-modal__head > h2.k-modal__title + div.k-modal__body`.
 
-| Trường | Việc |
+| Field | Effect |
 |---|---|
 | `notesLabel`, `lang`, `authorsLang` | đổi mặc định |
 | `chapter` | link sang chương giải thích bài: `{"href": "chapters/02-learning.html", "label": "Chapter 02 →"}` hoặc chuỗi href (nhãn mặc định "Read chapter →") → `a.k-btn.k-btn--sm` cuối `k-paper__tags` |

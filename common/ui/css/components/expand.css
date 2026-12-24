@@ -27,5 +27,6 @@
 @media (pointer: coarse) { .k-reveal > summary { min-height: var(--h-touch); } }
 .k-reveal > summary::after { content: "+"; display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--accent-2); border-radius: 50%; color: var(--accent-strong); font: 600 13px/1 var(--mono); }
 .k-reveal[open] > summary::after { content: "−"; }
+@media (hover: hover) { .k-reveal > summary:hover { text-decoration-color: currentColor; } .k-reveal > summary:hover::after { border-color: var(--accent); background: var(--accent); color: var(--on-accent); } }
 .k-reveal__body { margin-top: var(--s2); padding: var(--s3) var(--s4); border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-md); }
 .k-reveal__body > :last-child { margin-bottom: 0; }

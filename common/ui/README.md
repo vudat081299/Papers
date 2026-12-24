@@ -36,7 +36,7 @@ Demo: [kit.html#setup](../../kit.html#setup)
 
 API chung, nạp cùng `kit.js` (`js/core/`):
 
-| Nhóm | Hàm |
+| Group | Functions |
 |---|---|
 | DOM, chuỗi | `Kit.$`, `Kit.$$`, `Kit.h(tag, attrs, children)`, `Kit.slug`, `Kit.uid`, `Kit.clamp`, `Kit.icon(name)` |
 | Đường dẫn, nạp file | `Kit.url(rel)` (tính từ `common/ui/`), `Kit.root` (gốc repo), `Kit.loadScript`, `Kit.loadCss`, `Kit.isCurrent(href)` |
@@ -47,7 +47,7 @@ API chung, nạp cùng `kit.js` (`js/core/`):
 
 Sự kiện nghe bằng `Kit.on(name, fn)`:
 
-| Tên | `detail` |
+| Name | `detail` |
 |---|---|
 | `theme` | `{dark}` |
 | `step` | `{index, total, el}` |
@@ -72,7 +72,7 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 
 `js/core/loader.js` giữ `MANIFEST`. Lúc DOM sẵn sàng, nó quét trang và chỉ nạp module có selector khớp, theo đúng thứ tự dòng.
 
-| Module | Nạp khi trang có | File |
+| Module | Loaded when the page has | File |
 |---|---|---|
 | content | `[data-k-content]` — chạy **trước** khi quét: tải JSON, dựng nội dung, rồi mới quét các dòng dưới | `js/components/content.js` |
 | markdown | `[data-k-markdown]` | `js/components/markdown.js` |
@@ -121,7 +121,7 @@ thêm một dòng `@import` vào `kit.css` và một dòng vào `MANIFEST`, thê
 - Page và component không ghi URL ngoài. Cần thư viện mới: thêm mục vào `LIBS`, tính SRI bằng
   `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
 
-| Gọi | Việc |
+| Call | Effect |
 |---|---|
 | `Kit.lib('katex')` | Promise: nạp css + js một lần (js theo thứ tự, `crossorigin="anonymous"`), xong khi mọi `globals` có mặt |
 | `Kit.libs` | registry chỉ đọc |
@@ -135,7 +135,7 @@ thêm một dòng `@import` vào `kit.css` và một dòng vào `MANIFEST`, thê
 
 Đang khai báo:
 
-| Tên | Bản, nguồn | Dùng ở |
+| Name | Version, source | Used by |
 |---|---|---|
 | `katex` | 0.19.1, jsDelivr (gồm `contrib/auto-render`; font KaTeX tự tải theo `katex.min.css`) | `math.js` |
 | `marked` | 18.4.4, jsDelivr | `markdown.js` |
@@ -147,7 +147,7 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 
 ## Source layout <!-- #source-layout -->
 
-| Đường dẫn | Việc |
+| Path | Effect |
 |---|---|
 | `kit.css` | file vào: chỉ có `@import`, thứ tự là cascade |
 | `kit.js` | file vào: tự định vị, áp theme, nạp `js/core/*` |
@@ -196,7 +196,7 @@ Dùng khi viết chữ trong bài: chỉ cần thẻ HTML thường bên trong `
 </article>
 ```
 
-| Viết | Ra |
+| Markup | Output |
 |---|---|
 | `h2`–`h4`, `p`, `ul` / `ol`, `code`, `pre`, `blockquote` trong `.k-article` | kiểu có sẵn (độ ưu tiên thấp bằng `:where`, class component luôn thắng) |
 | `.k-lead` | đoạn dẫn, chữ lớn |
@@ -240,7 +240,7 @@ Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên 
 
 **Tuỳ chọn**
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `nav.k-nav__in[aria-label=Primary]` | landmark điều hướng chính (trang cũ dùng `div.k-nav__in` thì kit tự gắn `role=navigation`) |
 | `data-k-nav-toggle` | mở / đóng `.k-nav__panel`; Esc, bấm ra ngoài thì đóng |
@@ -276,7 +276,7 @@ Dùng cho trang dài: danh sách "On this page" bên phải, tô mục đang đ�
 <aside class="k-toc" data-k-toc></aside>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `[data-k-toc]` | mục lục từ h2/h3 của `.k-article` |
 | `data-k-toc="h2"` | chỉ lấy h2 |
@@ -302,7 +302,7 @@ Dùng để chia bài thành mục, gắn nhãn độ sâu.
 </section>
 ```
 
-| Class | Việc |
+| Class | Effect |
 |---|---|
 | `.k-level--1` / `--2` / `--3` | Basics / Deeper / Expert |
 | `.k-section--group` | nhóm mục lớn của trang dài, vạch đậm trên h2; mục con dùng h3 |
@@ -352,7 +352,7 @@ Dùng cho danh sách folder, file; hoặc danh mục nhiều cấp.
 
 `li` có `ul` bên trong là folder. Nhãn: chữ, `<a href>`, hoặc `<button>`; `<small>` là ghi chú mờ.
 
-| Trên `li` | Việc |
+| On `li` | Effect |
 |---|---|
 | `data-open` | folder mở sẵn |
 | `data-on` | đang chọn (tự mở folder chứa nó); cây chọn nhiều: đã đánh dấu |
@@ -361,7 +361,7 @@ Dùng cho danh sách folder, file; hoặc danh mục nhiều cấp.
 | `data-value` | giá trị riêng, thay đường dẫn |
 | `data-k-panel="id"` | chọn mục thì hiện phần tử ấy, ẩn phần của các mục khác |
 
-| Trên `.k-tree` | Việc |
+| On `.k-tree` | Effect |
 |---|---|
 | `data-k-filter="Filter files…"` | ô lọc: không phân biệt hoa thường, dấu; chữ lọc có `/` thì khớp cả đường dẫn; xoá chữ lọc thì cây về như cũ |
 | `data-k-multi` | ô đánh dấu; đánh dấu folder là đánh dấu mọi file bên trong |
@@ -396,7 +396,7 @@ Dùng khi cần một cột bên chứa cây, mục lục hay nội dung bất k
 </div>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `.k-sidebar-layout--framed` | khung có viền, cao `--k-sidebar-h` (440px) |
 | `.k-sidebar-layout--page` | cột của cả trang, dính dưới thanh trên |
@@ -417,7 +417,7 @@ Dùng khi cần một cột bên chứa cây, mục lục hay nội dung bất k
 
 Nút, dropdown, ô nhập, tabs.
 
-### Buttons — `button.css` (chỉ CSS) <!-- #buttons -->
+### Buttons — `button.css` (CSS only) <!-- #buttons -->
 
 Demo: [kit.html#buttons](../../kit.html#buttons)
 
@@ -431,7 +431,7 @@ Dùng cho mọi nút và nhóm nút.
 </div>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `.k-btn` | chữ, kèm icon `<svg aria-hidden="true">` được |
 | `.k-icbtn` | chỉ icon, bắt buộc `aria-label` |
@@ -467,7 +467,7 @@ Dùng cho chọn một giá trị (select) và menu hành động.
 
 **Tuỳ chọn của ô chọn**
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | (không cần gì) | mặc định bật |
 | `data-k-dropdown="off"` trên `<select>` hoặc phần tử bọc nó | giữ ô gốc của trình duyệt. Kit cũng bỏ qua `multiple` và `size > 1` |
@@ -527,7 +527,7 @@ Dùng cho ô chữ, ô chọn, thanh trượt, nhất là dưới một hình.
   <input class="k-range" type="range" min="0" max="1" step="0.01" value="0.1"></label></div>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `.k-input`, `.k-select`, `.k-range` | ô chữ, ô chọn, thanh trượt |
 | `.k-controls` > `label.k-control` > `span.k-control__label` (+ `output`) + ô | lưới điều khiển, có lề và vạch trên để nằm dưới hình |
@@ -547,7 +547,7 @@ Dùng cho ô chữ, ô chọn, thanh trượt, nhất là dưới một hình.
 - Trong hình: nối bằng `V.bind`. `V.bind` tô phần đã kéo, ghi `<output>`, đặt `aria-valuetext`, đánh dấu `data-k-bound`.
 - Chưa nối: `range.js` làm việc ấy khi kéo (chuột, chạm, phím): số theo số chữ số thập phân của `step`, ghi vào `<output>` trong cùng `.k-control` nếu có.
 
-| Thuộc tính / hàm | Việc |
+| Attribute / function | Effect |
 |---|---|
 | `data-k-unit="…"` | đơn vị sau số |
 | `data-k-range="off"` | trang tự lo số |
@@ -576,7 +576,7 @@ Demo: [kit.html#search-field](../../kit.html#search-field)
 - `Kit.search.fold(chữ)`: chữ thường, bỏ dấu, để so. `Kit.search.clear(el)`.
 - `.k-empty`: tối đa một nút; `<svg aria-hidden="true">` đứng đầu là hình tuỳ chọn.
 
-### Checkbox, radio, switch — `choice.css` (chỉ CSS) <!-- #choice -->
+### Checkbox, radio, switch — `choice.css` (CSS only) <!-- #choice -->
 
 Demo: [kit.html#choice](../../kit.html#choice)
 
@@ -589,7 +589,7 @@ Dùng cho bật / tắt trong form; input gốc của trình duyệt, vẽ lại
 </fieldset>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `label.k-choice` > `input[type=checkbox\|radio]` + `span` (`small`: dòng phụ) | một lựa chọn |
 | `role="switch"` trên checkbox | công tắc |
@@ -635,7 +635,7 @@ Dùng ở đầu trang: tên khái niệm, tên tiếng Việt, một câu dẫn
 </header>
 ```
 
-| Phần | Việc |
+| Part | Effect |
 |---|---|
 | `p.k-eyebrow` | nhãn nhỏ; phân cách bằng `span.k-meta__sep` |
 | `h1` | tên tiếng Anh (`lang="en"`); trang đã có h1 thì dùng `p.k-hero__title` |
@@ -655,7 +655,7 @@ Dùng TL;DR cho ý chính đầu trang; callout cho ghi chú, cảnh báo, ví v
 <div class="k-callout k-callout--warn"><p class="k-callout__title">Pitfall</p><p>…</p></div>
 ```
 
-| Class | `p.k-callout__title` (tiếng Anh) |
+| Class | `p.k-callout__title` (English) |
 |---|---|
 | `.k-callout--note` | Note |
 | `.k-callout--tip` | Tip |
@@ -675,7 +675,7 @@ Dùng compare để đặt hai, ba khối cạnh nhau; flow cho chuỗi bước,
 <ol class="k-flow k-flow--arrows"><li><b>Before</b> …</li><li class="is-on"><b>This chapter</b> …</li></ol>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `div.k-compare` > hai, ba khối | ba khối: 3 cột, hoặc 1 cột khi hẹp |
 | `.k-compare__good`, `.k-compare__bad` | tô viền bên đúng, bên sai |
@@ -696,7 +696,7 @@ Dùng cho thuật ngữ tiếng Anh cần giải thích tại chỗ.
 <abbr data-tip="Giải thích tự do">d_k</abbr>                  <!-- không qua glossary -->
 ```
 
-| Thao tác | Kết quả |
+| Action | Result |
 |---|---|
 | Rê chuột / Tab | hiện |
 | Chạm / bấm | ghim (có nút ×); khi ghim, thân tooltip không chặn chạm (chạm xuyên xuống chữ bị che) |
@@ -757,7 +757,7 @@ Dùng cho phần sâu hơn mà người đọc tự mở.
 <details class="k-reveal"><summary>Show answer</summary><div class="k-reveal__body">…</div></details>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `details.k-details` > `summary` + `div.k-details__body` | khối gập; trong summary được đặt `.k-level` |
 | `.k-details--deep` | thêm nhãn Deep dive |
@@ -782,7 +782,7 @@ Dùng cho popup: chi tiết không chen vào mạch đọc. Đóng thì đọc t
 </div></dialog>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | (không ghi dáng) | đo trước khi hiện: dưới 45% chiều cao màn thì là hộp giữa, còn lại là tấm đáy |
 | `.k-modal--center`, `data-k-modal="sheet\|center"` | ép dáng |
@@ -838,7 +838,7 @@ Dùng cho mọi bảng số, bảng tra; thêm sắp xếp, lọc khi bảng dà
 </table>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `data-k-sort` | bấm tiêu đề cột để sắp xếp |
 | `th[data-sort="none\|text\|num"]` | ép kiểu, hoặc tắt sắp xếp cột ấy |
@@ -871,7 +871,7 @@ Dùng cho sao ưu tiên, nhãn độ sâu, chip khái niệm, phím, thời gian
 <span data-k-readtime></span>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `span.k-stars[data-stars="4"]` | ★★★★☆; `data-label` đổi chữ đọc màn hình (mặc định `Priority`), `data-max` đổi số sao |
 | `.k-level`, `.k-chip` (`--accent`, `--outline`), `kbd.k-kbd` | nhãn, chip, phím |
@@ -961,7 +961,7 @@ Dùng cho câu hỏi tự kiểm nhiều lựa chọn.
 - Trong `button.k-quiz__opt` viết chữ và `$…$` thẳng, không cần bọc `span`: nút là khối thường nên chữ lẫn công thức xuống dòng tự nhiên.
 - Trả lời xong các lựa chọn bị khoá, focus sang dòng kết quả `.k-quiz__verdict` (`tabindex=-1`) đầu phần giải thích; có nút Try again.
 
-### Paper cards — `paper-card.css` (chỉ CSS) <!-- #papers -->
+### Paper cards — `paper-card.css` (CSS only) <!-- #papers -->
 
 Demo: [kit.html#papers](../../kit.html#papers)
 
@@ -1021,7 +1021,7 @@ Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['out
 - Chữ đổi theo trạng thái (readout, chú giải, ghi chú): gọi `V.hold` để hình không đổi chiều cao khi kéo.
 - Chữ SVG không bé hơn 11px: xem `V.minFont` ở bảng Kit.viz.
 
-### Architecture diagram — `arch.css` (chỉ CSS) <!-- #arch #so-do-kien-truc -->
+### Architecture diagram — `arch.css` (CSS only) <!-- #arch #so-do-kien-truc -->
 
 ```html
 <div class="k-arch"><div class="k-arch__col"><p class="k-arch__title">Decoder</p>
@@ -1046,7 +1046,7 @@ Chỉ canvas, heatmap tự vẽ và phép pha màu bằng JS mới cần `V.colo
 
 ### Recolouring figures <!-- #recolour #doi-mau-hinh -->
 
-| Token | Vai |
+| Token | Role |
 |---|---|
 | `--c1` … `--c6` | màu chuỗi: `c1` chính, dương; `c2` so sánh, âm, đang nói tới; `c3` thứ ba, khung chọn; `c4`–`c6` chỉ dùng kèm nhãn hoặc nét khác |
 | `--viz-1` … `--viz-5` | thang của màu chính, nhạt → đậm: ô heatmap, vùng tô, viền node |
@@ -1085,7 +1085,7 @@ V.graph(svg, [{ id: 'a', x: 40, y: 40, text: '1', on: true, color: '#b04a86' }],
 - Chữ có màu: `V.textColor('c2')` hoặc class `k-t-c` với `--c` (≥ 4.5:1). Không tô chữ bằng `c1`–`c6` thẳng.
 - Đừng để màu nói một mình: thêm dấu + / −, nét đứt, hình chấm khác nhau.
 
-| File | Hàm |
+| File | Functions |
 |---|---|
 | `theme-colors.js` | `colors(el)`, `css(c)` (tên token → `var()`), `textColor(c)`, `resolve(c, el)`, `series(i, el)`, `rgb(css)`, `mix(a, b, t)`, `seq(t, el)`, `div(t, el)`, `inkOn(bg)`, `palette(el, p)`, `palettes`, `onTheme(fn)` |
 | `paint.js` | `grad`, `fade`, `tone`, `tint(c, %)`, `halo`, `card`, `dashFrame`, `meter`, `chip`, `bracket`, `bez`, `hop`, `ribbon` — xem Shared drawing marks |
@@ -1156,7 +1156,7 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 - Node dùng `level`: gọi `g.update()` trong `V.onTheme`, vì màu lõi tính lúc vẽ.
 - Tìm loại hình: `kit.html`, mục Visualization (lưới hình thu nhỏ); mã: `demo/viz-gallery.js`, `demo/viz-demo.js`.
 
-| Helper | Dùng cho | File |
+| Helper | Use for | File |
 |---|---|---|
 | `V.graph(svg, nodes, edges, {arrow, box, curve})` | mạng neuron, computational graph (`op`: phép tính, `bend`: cung gradient ngược), định tuyến token → expert; node `level: 0…1`: lõi tô theo activation; `bar: {v, max, cap, over}`: thanh tải; cạnh `arrow: 'dot'`, `opacity` | `graph.js` |
 | `V.scatter(parent, points, {x, y, step, onMove, segs})` | chấm có tên (`on: true`: có quầng), kéo 2-D hoặc trên trục số (`drag: 'x'`) | `scatter.js` |
@@ -1224,7 +1224,7 @@ Kit.on('step', (d) => { if (d.el === stepper) A.mark(root, d.index + 1); });
 
 ### HTML classes for figures — `viz-marks.css`, `figure-viz.css` <!-- #viz-classes #class-html-di-kem-css-components-viz-marks-css -->
 
-| Class | Là gì |
+| Class | Role |
 |---|---|
 | `.k-token.is-new` / `.is-active` / `.is-cached` / `.is-off` | token vừa tạo hoặc vừa gộp / đang tính / đọc từ cache / bị bỏ. Đang chọn: `aria-pressed` |
 | `.k-token--strong` / `--plain` | nền đậm hơn / không tô |
@@ -1255,7 +1255,7 @@ Dùng cho mọi trang nội dung: chữ ở file JSON, HTML chỉ là khung.
 - Lỗi tải hoặc `file://`: khung đỏ "Content not loaded".
 - Định dạng, mọi loại khối: [`CONTENT-SCHEMA.md`](CONTENT-SCHEMA.md).
 
-| API JS | Ra |
+| JS API | Output |
 |---|---|
 | `Kit.content.inline(str)` | fragment từ chữ trong dòng |
 | `Kit.content.blocks(list)` | fragment từ mảng khối |
@@ -1271,7 +1271,7 @@ Dùng để đọc file `.md` của repo thành trang, không chép nội dung s
 <div data-k-markdown="common/ui/README.md"></div>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `data-k-markdown="đường-dẫn.md"` | đường dẫn tính từ trang; cần HTTP |
 | `data-k-md-prefix="json-"` | thêm trước mọi id, khi một trang đọc nhiều file |
@@ -1283,10 +1283,10 @@ Dùng để đọc file `.md` của repo thành trang, không chép nội dung s
 
 Quy ước trong file `.md` (GitHub vẫn đọc được):
 
-| Viết trong `.md` | Ra trên trang |
+| In `.md` | On the page |
 |---|---|
 | tiêu đề + `<!-- #id #id-khác -->` | id neo cố định (id đầu) và neo phụ; không ghi thì id = slug của tên |
-| bảng có cột đầu `Helper`, hoặc hai cột `File`, `Hàm` | mỗi hàm một neo `#v-tên`: `kit-reference.html#v-heatmap`, `#v-ribbon`, `#v-arch` |
+| bảng có cột đầu `Helper`, hoặc hai cột `File`, `Functions` | mỗi hàm một neo `#v-tên`: `kit-reference.html#v-heatmap`, `#v-ribbon`, `#v-arch` |
 | `### Tên — file.css, file.js` | tên lớn, tên file chữ nhỏ; mục lục chỉ ghi tên |
 | đoạn bắt đầu bằng `Demo:` | hàng link sang mẫu chạy |
 | bảng | `.k-table` cuộn ngang trong khung |
@@ -1310,7 +1310,7 @@ Dùng cho trang mẫu của kit (`kit.html`).
 <nav data-k-index aria-label="Components"></nav>
 ```
 
-| Viết | Việc |
+| Markup | Effect |
 |---|---|
 | `div.k-specimen[data-files]` | bản chạy, thanh có tên file, nút HTML, nút Copy |
 | `data-label` | tên nhỏ phía trên |

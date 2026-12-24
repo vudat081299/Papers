@@ -18,7 +18,7 @@ Kit.define('range', function (Kit) {
     var s = d == null ? String(v) : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
     s = s.replace(/^-/, '−');
     var u = el.getAttribute('data-k-unit');
-    return u ? s + ' ' + u : s;
+    return u && u.trim() ? s + ' ' + u.trim() : s;
   }
   function name(el) {
     var c = el.closest('.k-control'), lab = c && Kit.$('.k-control__label', c);
