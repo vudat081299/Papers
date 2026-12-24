@@ -46,7 +46,7 @@
     panels.style.gridTemplateColumns = wide ? 'minmax(0, 1.55fr) minmax(0, 1fr)' : '';
     var W = V.innerW(pT, 200, 700);
     svg = V.svg(pT, { w: W, h: wide ? 264 : 220, minFont: true, label: 'Probability of each token as temperature goes from 0.1 to 3' });
-    fr = V.frame(svg, { m: { t: 14, r: 42, b: 42, l: 48 } });
+    fr = V.frame(svg, { m: { t: 14, r: 48, b: 42, l: 48 } });
     x = V.linear([0, TMAX], [fr.x0, fr.x1]); y = V.linear([0, 1], [fr.y0, fr.y1]);
     V.axes(svg, { x: x, y: y, frame: fr, xTicks: W < 340 ? [0, 1, 2, 3] : [0, 0.5, 1, 1.5, 2, 2.5, 3], yTicks: [0, 0.25, 0.5, 0.75, 1], xLabel: 'Temperature T', yLabel: 'Probability' });
     V.refLine(svg, 1 / TOK.length, { y: y, frame: fr, color: 'viz-axis' });
@@ -58,7 +58,7 @@
     var last = Infinity;
     TOK.map(function (t, i) { return [curves[i][90][1], t, i]; }).sort(function (a, b) { return a[0] - b[0]; }).forEach(function (e) {
       last = Math.min(y(e[0]) + 4, last - 14);
-      V.text(svg, fr.x1 + 7, last, e[1], { class: 'k-t-mono' + (e[2] ? '' : ' k-t-on') });
+      V.text(svg, fr.x1 + 16, last, e[1], { class: 'k-t-mono' + (e[2] ? '' : ' k-t-on') });
     });
   }
   function drawNow(p, i) {   // vạch dóng nét đứt + quầng ở T đang chọn, trên đường của token đang nhấn

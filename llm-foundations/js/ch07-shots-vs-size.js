@@ -52,7 +52,7 @@
     var shown = EX.slice(0, st.k), test = line(TEST, 'model answers', true), text;
     if (st.ft) {
       text = [TEST];
-      pPrompt.appendChild(card('Training', 'one gradient step per example', shown.map(function (e) { return line(e, '∇ update'); })));
+      pPrompt.appendChild(card('Training', 'one gradient step per example', shown.map(function (e) { return line(e, '∇ step'); })));
       pPrompt.appendChild(card('Prompt', 'at test time', [test], true));
     } else {
       text = [TASK].concat(shown, TEST);
