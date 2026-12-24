@@ -1,4 +1,110 @@
-{ "format": "kit-content/1", "blocks": [
-  { "type": "h3", "text": "Reading the table" },
-  "Hai nguyên tố cùng nhóm có cùng số electron hoá trị nên phản ứng giống nhau."
-] }
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "h3",
+      "text": "The hydrogen that leaves"
+    },
+    "Vị chua của giấm là acetic acid. Phân tử có bốn H nhưng chỉ **một** H tách ra được: H gắn với O.",
+    {
+      "type": "data-figure",
+      "name": "chem-molecule",
+      "label": "Molecule",
+      "title": "Acetic acid",
+      "data": {
+        "name": "Acetic acid",
+        "smiles": "CC(=O)O",
+        "view": "lewis",
+        "formula": "CH3COOH",
+        "groups": [
+          {
+            "atoms": [
+              1,
+              2,
+              3
+            ],
+            "label": "Carboxylic acid",
+            "text": "O kéo electron về mình, liên kết O–H yếu đi nên H⁺ dễ tách."
+          },
+          {
+            "atoms": [
+              0
+            ],
+            "label": "Methyl",
+            "text": "Ba H này gắn với C, không tách ra trong nước."
+          }
+        ]
+      },
+      "caption": "Bấm hai nút để so hai loại H."
+    },
+    {
+      "type": "h3",
+      "text": "One acid, one base"
+    },
+    "Thêm NaOH, mỗi OH⁻ lấy một H⁺. Tỉ lệ một – một, nên đếm được NaOH là biết có bao nhiêu axit.",
+    {
+      "type": "data-figure",
+      "name": "chem-equation",
+      "label": "Reaction equation",
+      "title": "Neutralising vinegar",
+      "data": {
+        "equation": "CH3COOH(aq) + NaOH(aq) -> CH3COONa(aq) + H2O(l)"
+      }
+    },
+    {
+      "type": "h3",
+      "text": "Finding the end point"
+    },
+    "Pha loãng giấm 10 lần, lấy 25 mL, nhỏ dần NaOH 0.1 M. Lúc axit vừa hết, pH nhảy vọt.",
+    {
+      "type": "data-figure",
+      "name": "chem-titration",
+      "label": "Titration curve",
+      "title": "Diluted vinegar with sodium hydroxide",
+      "data": {
+        "analyte": {
+          "name": "CH3COOH",
+          "c": 0.0833,
+          "v": 25,
+          "pKa": 4.76
+        },
+        "titrant": {
+          "name": "NaOH",
+          "c": 0.1
+        },
+        "indicators": [
+          "Methyl orange",
+          "Phenolphthalein"
+        ],
+        "max": 40
+      },
+      "caption": "Kéo thanh tới lúc bình vừa chuyển hồng, đọc thể tích."
+    },
+    {
+      "type": "callout",
+      "kind": "tip",
+      "title": "Tip",
+      "blocks": [
+        "Gần điểm tương đương, nhỏ từng giọt: một giọt cỡ 0.05 mL đủ làm pH tăng hơn một đơn vị."
+      ]
+    },
+    {
+      "type": "quiz",
+      "q": "Vì sao không dùng methyl orange ở đây?",
+      "options": [
+        "Nó đổi màu quá sớm, khi còn nhiều axit",
+        "Nó phản ứng với giấm",
+        "Nó không tan trong nước"
+      ],
+      "correct": 0,
+      "explain": "Methyl orange đổi màu ở pH 3.1–4.4, lúc mới thêm vài mL NaOH. Điểm tương đương ở pH 8.7."
+    },
+    {
+      "type": "numeric",
+      "q": "Hết 20.8 mL NaOH 0.1 M. Giấm ban đầu có bao nhiêu gam acetic acid trong 100 mL? (M = 60.05 g/mol)",
+      "answer": 5,
+      "tol": "2%",
+      "explain": "0.1 × 20.8 / 25 = 0.0832 mol/L trong mẫu loãng, nên giấm là 0.832 mol/L. Nhân 60.05 được 50 g/L, tức 5 g trong 100 mL."
+    }
+  ]
+}
