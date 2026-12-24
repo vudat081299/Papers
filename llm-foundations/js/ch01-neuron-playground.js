@@ -99,7 +99,9 @@
     curveOf(F, 60).forEach(function (pts) { V.line(g, pts, { x: x, y: y, y0: 0, color: 'viz-3', width: 2, area: true }); });
     V.marker(g, 'dot', x(Kit.clamp(z, -6, 6)), y(Kit.clamp(a, F.y[0], F.y[1])), { r: 4, color: 'c2', halo: true });
     V.text(g, geo.cx, T + geo.ch - 14, fix(a, 3), { 'text-anchor': 'middle', class: 'k-t-mono k-t-strong' });
-    V.chip(g, geo.cx, T + geo.ch + 24, decide(z, a).split(' (')[0], { color: /go|step = 1/.test(decide(z, a)) ? 'c1' : 'c2' });
+    var c = V.chip(g, geo.cx, T + geo.ch + 24, decide(z, a).split(' (')[0], { color: /go|step = 1/.test(decide(z, a)) ? 'c1' : 'c2' });
+    var bb = c.getBBox(), out = bb.x + bb.width + 1.5 - geo.W;   // khung rất hẹp: viên dài hơn thẻ thì dời vào trong
+    if (out > 0) c.setAttribute('transform', 'translate(' + -out.toFixed(1) + ',0)');
   }
 
   function drawFn(z) {
