@@ -4,7 +4,8 @@
   field: 'chemistry', prefix: 'chem', src: document.currentScript.src,
   modules: [
     { name: 'core', files: ['js/elements.js', 'js/chem.js'] },
-    { name: 'periodic', deps: ['chem-core'] }
+    { name: 'periodic', deps: ['chem-core'] },
+    { name: 'molecule', files: ['js/smiles.js', 'js/molecule.js'], deps: ['chem-core'] }
   ],
   thumbs: true
 });

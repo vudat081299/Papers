@@ -1,0 +1,17 @@
+/* MOLECULE — SVG; nét liên kết theo --ink, nhãn O, N, S, halogen có màu. JS: js/molecule.js, js/smiles.js */
+.k-chem-molecule { --k-reserve: 674px; }
+.k-svg .k-chem-molecule__b line { stroke: var(--ink); stroke-width: 1.9; stroke-linecap: round; }
+.k-svg .k-chem-molecule__b polygon { fill: var(--ink); stroke: var(--ink); stroke-width: .8; stroke-linejoin: round; }
+.k-svg text.k-chem-molecule__a { fill: var(--ink); font-weight: 600; }
+.k-svg .k-chem-molecule__e { fill: var(--ink); }
+.k-svg .k-chem-molecule__q { fill: var(--viz-card); stroke: var(--ink); stroke-width: 1; }
+.k-svg .k-chem-molecule__g circle { fill: color-mix(in oklab, var(--c) 14%, var(--viz-card)); }
+.k-svg .k-chem-molecule__g line { stroke: color-mix(in oklab, var(--c) 14%, var(--viz-card)); stroke-linecap: round; }
+.k-svg .k-chem-molecule__g.is-on circle { fill: color-mix(in oklab, var(--c) 30%, var(--viz-card)); }
+.k-svg .k-chem-molecule__g.is-on line { stroke: color-mix(in oklab, var(--c) 30%, var(--viz-card)); }
+.k-svg .k-chem-molecule__hot circle { fill: transparent; stroke: transparent; stroke-width: 1.75; }
+.k-svg .k-chem-molecule__hot[aria-pressed=true] circle { stroke: var(--c2); fill: color-mix(in srgb, var(--c2) 14%, transparent); }
+@media (hover: hover) { .k-svg .k-chem-molecule__hot:not([aria-pressed=true]):hover circle { fill: color-mix(in srgb, var(--c1) 14%, transparent); } }
+.k-chem-molecule__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
+.k-chem-molecule__bar > :is(.k-select, .k-dd__btn) { flex: 0 1 260px; }
+@media (max-width: 640px) { .k-chem-molecule { --k-reserve: 808px; } }

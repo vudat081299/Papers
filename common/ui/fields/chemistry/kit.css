@@ -1,3 +1,4 @@
 /* Bộ UI Chemistry — chỉ có @import; mỗi component một file ở css/. Gắn sau common/ui/kit.css. */
 @import url("css/formula.css");
 @import url("css/periodic.css");
+@import url("css/molecule.css");

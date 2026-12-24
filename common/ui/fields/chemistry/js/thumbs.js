@@ -10,6 +10,17 @@ Kit.thumbs.add(function (d) {
       seq(7).forEach(function (r) { seq(18).forEach(function (c) { if (has(r, c)) s += cell(r, c, c === 0 && r ? 'a' : c === 1 ? 'a1' : c < 12 ? 'g2' : c === 17 ? 'g5' : c === 16 ? 'g4' : c > 13 && r < 3 || r === 0 ? 'g3' : 'mute'); }); });
       s += rep(2, function (r) { return rep(15, function (c) { return cell(r + 7, c + 2, r ? 'g2' : 'g1', 4); }); });
       return s + R(x0 + 7 * q - 1.6, y0 + 3 * q - 1.6, q + 1.8, q + 1.8, 2.6, { f: 'g3', s: 'ink', w: 1.6 }) + card(44, 12, 22, 25, 4, 'g2', 'g3') + tb(50, 21, 10, 'ink', 5) + tb(51, 30, 8, 'mute', 2) + tb(73, 17, 30, 'ink') + tb(73, 25, 42) + tb(73, 32, 36);
+    },
+    'chem-molecule': function () {   // công thức khung của aspirin, đúng toạ độ js/smiles.js xếp ra; nhóm acid đang chọn
+      var L = 25, A = [[4.5, -1.73], [4, -.87], [4.5, 0], [3, -.87], [2.5, 0], [3, .87], [2.5, 1.73], [1.5, 1.73], [1, .87], [1.5, 0], [1, -.87], [1.5, -1.73], [0, -.87]].map(function (p) { return [44 + p[0] * L, 64 - p[1] * L]; });
+      function to(i, j, a, b) { return D('M', A[i][0] + (A[j][0] - A[i][0]) * a, A[i][1] + (A[j][1] - A[i][1]) * a, 'L', A[i][0] + (A[j][0] - A[i][0]) * b, A[i][1] + (A[j][1] - A[i][1]) * b); }
+      function in2(i, j, x, y, k) { function p(q) { return [A[q][0] + (x - A[q][0]) * k, A[q][1] + (y - A[q][1]) * k]; } return D.apply(null, ['M'].concat(p(i), 'L', p(j))); }
+      function path(ids) { return 'M' + ids.map(function (i) { return D(A[i][0], A[i][1]); }).join('L'); }
+      function big(ids, c) { return '<g stroke-linejoin="round" stroke-linecap="round">' + P(path(ids), { s: c, w: 19 }) + '</g>'; }
+      var cx = 44 + 2 * L, cy = 64 - .87 * L;
+      return '<g transform="translate(0 6)">' + big([12, 10, 11], 'a1') + big([3, 1, 2], 'g1') + '<g stroke-linecap="round" stroke-linejoin="round">' + P(path([4, 5, 6, 7, 8, 9]) + 'Z' + to(0, 1, 0, 1) + to(1, 3, 0, .72) + to(3, 4, .28, 1) + to(9, 10, 0, 1) + to(10, 12, 0, .72), { s: 'ink', w: 1.9 }) +
+        P(in2(4, 5, cx, cy, .2) + in2(6, 7, cx, cy, .2) + in2(8, 9, cx, cy, .2), { s: 'ink', w: 1.6 }) + '<g transform="translate(1.9 1.1)">' + P(to(1, 2, 0, .7), { s: 'ink', w: 1.6 }) + '</g><g transform="translate(-1.9 -1.1)">' + P(to(1, 2, 0, .7), { s: 'ink', w: 1.6 }) + '</g><g transform="translate(1.9 -1.1)">' + P(to(10, 11, 0, .7), { s: 'ink', w: 1.6 }) + '</g><g transform="translate(-1.9 1.1)">' + P(to(10, 11, 0, .7), { s: 'ink', w: 1.6 }) + '</g></g>' +
+        map([[2, 'g4'], [3, 'g4'], [11, 'a'], [12, 'a']], function (o) { return C(A[o[0]][0], A[o[0]][1], 4.6, { f: o[1], s: 'card', w: 1.3 }); }) + '</g>';
     }
   };
 });

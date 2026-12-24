@@ -90,6 +90,58 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#periodic" lang="en">Full API reference</a></p>
             </template>
+            <template id="molecule" data-title="Molecule" data-thumb="chem-molecule" data-keywords="phan tu cong thuc cau tao khung lewis smiles nhom chuc dong phan lien ket electron huu co structure skeletal functional group isomer">
+              <p>Viết phân tử bằng SMILES, kit tự vẽ công thức khung và công thức Lewis, tính khối lượng mol và điện tích hình thức.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Functional groups" data-files="fields/chemistry/js/molecule.js · fields/chemistry/js/smiles.js · fields/chemistry/css/molecule.css">
+                <figure class="k-viz k-chem-molecule">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Molecule</span>Aspirin</h3></header>
+                  <script type="application/json">
+                  {
+                    "name": "Aspirin",
+                    "smiles": "CC(=O)Oc1ccccc1C(=O)O",
+                    "groups": [
+                      { "atoms": [1, 2, 3], "label": "Ester", "text": "Thuỷ phân ở đây cho ra salicylic acid và acetic acid." },
+                      { "atoms": [10, 11, 12], "label": "Carboxylic acid", "text": "Nhường H⁺ nên aspirin là một axit yếu." }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Mỗi góc là một nguyên tử C; H gắn với C không viết ra.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Lewis structures" data-files="fields/chemistry/js/molecule.js · fields/chemistry/js/smiles.js · fields/chemistry/css/molecule.css">
+                <figure class="k-viz k-chem-molecule">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Lewis structure</span>Bonds and lone pairs</h3></header>
+                  <script type="application/json">
+                  {
+                    "view": "lewis",
+                    "molecules": [
+                      { "name": "Water", "smiles": "O", "formula": "H2O" },
+                      { "name": "Ammonia", "smiles": "N", "formula": "NH3" },
+                      { "name": "Carbon dioxide", "smiles": "O=C=O" },
+                      { "name": "Sulfur dioxide", "smiles": "O=S=O", "formula": "SO2" },
+                      { "name": "Nitrate ion", "smiles": "O=[N+]([O-])[O-]", "formula": "NO3" }
+                    ]
+                  }
+                  </script>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Stereochemistry" data-files="fields/chemistry/js/molecule.js · fields/chemistry/js/smiles.js · fields/chemistry/css/molecule.css">
+                <figure class="k-viz k-chem-molecule">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Molecule</span>Mirror images and cis / trans</h3></header>
+                  <script type="application/json">
+                  {
+                    "molecules": [
+                      { "name": "L-Alanine", "smiles": "C[C@H](N)C(=O)O" },
+                      { "name": "D-Alanine", "smiles": "C[C@@H](N)C(=O)O" },
+                      { "name": "Fumaric acid (trans)", "smiles": "OC(=O)/C=C/C(=O)O" },
+                      { "name": "Maleic acid (cis)", "smiles": "OC(=O)/C=C\\C(=O)O" }
+                    ]
+                  }
+                  </script>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=chemistry#molecule" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 
