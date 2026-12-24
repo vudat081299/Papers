@@ -54,45 +54,21 @@
               "label": "1 · Image",
               "blocks": [
                 "**Ảnh 5×5.** Mỗi ô là độ sáng một điểm ảnh. Hai cột phải bằng 9 (trắng), ba cột trái bằng 0 (đen).",
-                {
-                  "type": "table",
-                  "variants": ["compact"],
-                  "num": [0, 1, 2, 3, 4],
-                  "rows": [
-                    ["0", "0", "0", "9", "9"],
-                    ["0", "0", "0", "9", "9"],
-                    ["0", "0", "0", "9", "9"],
-                    ["0", "0", "0", "9", "9"],
-                    ["0", "0", "0", "9", "9"]
-                  ],
-                  "sheet": true
-                }
+                {"type": "el", "tag": "div", "attrs": {"data-conv-grid": "image"}}
               ]
             },
             {
               "label": "2 · Kernel",
               "blocks": [
                 "**Kernel \"phát hiện cạnh dọc\" 3×3.** Cột trái −1, cột phải +1: số lớn khi bên phải sáng hơn bên trái.",
-                {
-                  "type": "table",
-                  "variants": ["compact"],
-                  "num": [0, 1, 2],
-                  "rows": [["−1", "0", "1"], ["−1", "0", "1"], ["−1", "0", "1"]],
-                  "sheet": true
-                }
+                {"type": "el", "tag": "div", "attrs": {"data-conv-grid": "kernel"}}
               ]
             },
             {
               "label": "3 · Feature map",
               "blocks": [
                 "**Trượt và cộng.** Đặt kernel lên góc trên-trái, nhân từng cặp ô chồng nhau rồi cộng → 1 số. Trượt sang phải 1 ô, làm lại… Kết quả là một [[feature map]] 3×3:",
-                {
-                  "type": "table",
-                  "variants": ["compact"],
-                  "num": [0, 1, 2],
-                  "rows": [["0", "**27**", "**27**"], ["0", "**27**", "**27**"], ["0", "**27**", "**27**"]],
-                  "sheet": true
-                },
+                {"type": "el", "tag": "div", "attrs": {"data-conv-grid": "map"}},
                 {
                   "type": "ul",
                   "items": [
@@ -110,7 +86,17 @@
           "id": "viz-conv-slider",
           "title": "Kernel sliding over an image",
           "goal": "Thấy convolution = nhân từng ô rồi cộng, lặp ở mọi vị trí; kernel khác nhau phát hiện mẫu khác nhau.",
-          "caption": "Bấm Step để trượt khung tím từng ô (theo hàng), Play để tự chạy; chạm một ô của feature map để nhảy tới vị trí đó. Kernel: ô cam là số âm, ô xanh là số dương. Chọn *Custom* để tự gõ 9 số (mặc định là kernel cạnh dọc đảo dấu: 1, 0, −1). **Để ý:** ảnh cạnh dọc + kernel cạnh dọc → ba hàng (0, 27, 27). Cùng ảnh + kernel cạnh ngang → toàn 0. Bật [[ReLU]] với kernel đảo dấu → toàn 0: cạnh \"tối→sáng\" và \"sáng→tối\" là hai mẫu khác nhau. Ảnh 5×5, kernel 3×3, [[stride]] 1 → output 3×3 = (5−3)/1+1. Phép tính ở đây (không lật kernel) đúng ra là cross-correlation — quy ước các thư viện deep learning gọi là convolution.",
+          "caption": [
+            "Bấm **Step** để trượt khung tím từng ô, hoặc **Play** để tự chạy. Bấm vào ảnh hay feature map để nhảy tới một vị trí (bàn phím: các phím mũi tên).",
+            "**Để ý:** ảnh cạnh dọc + kernel cạnh dọc → ba hàng (0, 27, 27). Cùng ảnh + kernel cạnh ngang → toàn 0: mỗi kernel chỉ dò một kiểu mẫu.",
+            {
+              "type": "details",
+              "summary": "More experiments and notes",
+              "blocks": [
+                {"type": "ul", "items": ["Chọn *Custom* để tự gõ 9 số; mặc định là kernel cạnh dọc đảo dấu: 1, 0, −1.", "Bật [[ReLU]] với kernel đảo dấu → toàn 0: cạnh \"tối→sáng\" và \"sáng→tối\" là hai mẫu khác nhau.", "Ảnh 5×5, kernel 3×3, [[stride]] 1 → output 3×3 = (5−3)/1+1.", "Phép tính ở đây (không lật kernel) đúng ra là cross-correlation — quy ước các thư viện deep learning gọi là convolution."]}
+              ]
+            }
+          ],
           "alt": "Mỗi ô của feature map = tổng 9 tích giữa khung 3×3 của ảnh và kernel. Ảnh cạnh dọc (ba cột trái 0, hai cột phải 9) với kernel cạnh dọc (−1, 0, 1 mỗi hàng) cho ba hàng giống nhau (0, 27, 27): vùng đen cho 0, vùng có cạnh cho $1\\cdot9\\cdot3=27$. Cùng ảnh với kernel cạnh ngang cho toàn 0. Kernel đảo dấu cho (0, −27, −27); qua ReLU thành toàn 0."
         },
         "**Điểm mấu chốt:** các con số trong kernel **không do người đặt** — mạng tự học bằng [[gradient descent]] ([chương 02](02-learning.html)). Layer đầu thường học được kernel giống bộ phát hiện cạnh, màu; layer sâu hơn ghép chúng thành mắt, tai, rồi cả khuôn mặt mèo.",
@@ -208,10 +194,25 @@
           "id": "viz-residual-gradient",
           "title": "Why the shortcut lets gradient through",
           "label": "Interactive · toy model",
-          "goal": "Thấy gradient qua $L$ layer plain là tích của $L$ hệ số $g$ (dễ teo về 0), còn qua residual là tích của $(1+g)$ — khi nhánh $F$ nhỏ ($g$ gần 0) thì tích này ở gần 1, không teo cũng không phình. Đây là **mô hình đồ chơi** minh hoạ cấu trúc phép nhân; bài ResNet 2015 không dùng lập luận này để giải thích degradation.",
+          "goal": "Thấy gradient qua $L$ layer plain là tích của $L$ hệ số $g$ (dễ teo về 0), còn qua residual là tích của $(1+g)$: khi nhánh $F$ nhỏ ($g$ gần 0), tích này ở gần 1, không teo cũng không phình.",
           "caption": [
-            "Mỗi ô vuông là một layer; gradient đi từ phải (output) sang trái (input). Thanh trên mỗi ô là độ lớn gradient tại layer đó, thang log: vạch giữa là 1, thanh lên là lớn hơn 1, thanh xuống là nhỏ hơn 1 (mũi tên ở đầu thanh: vượt khung). **Để ý:** mặc định $L=20$, $g=0.05$ (nhánh $F$ gần 0, như lúc mới khởi tạo): plain $0.05^{20}\\approx9.5\\cdot10^{-27}$ — gần như mất hẳn; residual $1.05^{20}\\approx2.65$ — vẫn cỡ 1. Kéo $L$ xuống 5: $(1+g)^L=1.276\\approx1+Lg=1.25$, lệch 2% — khi $Lg$ nhỏ, gradient gần như đi thẳng qua lối tắt. Nếu $F$ lớn ($g=0.5$): plain $0.5^{20}\\approx9.5\\cdot10^{-7}$, còn residual $1.5^{20}\\approx3325$ — không mất nhưng phình to, nên thực tế còn cần normalization và khởi tạo nhỏ cho $F$.",
-            "Mô hình vô hướng đơn giản hoá: mạng thật là ma trận Jacobian, không phải một số, và bỏ qua ReLU sau phép cộng của ResNet gốc. Lập luận gradient này đến từ phân tích sau (He et al. 2016, \"Identity Mappings\"), không phải từ bài 2015. Không dùng để dự đoán số liệu thật."
+            "Mỗi ô là một layer; gradient đi từ phải (output) sang trái (input). Thanh trên mỗi ô là độ lớn gradient tại layer đó, theo thang log: đi lên là lớn hơn 1, đi xuống là nhỏ hơn 1, có tam giác ở đầu là vượt khung.",
+            "**Để ý:** với $L=20$, $g=0.05$, plain còn $0.05^{20}\\approx9.5\\cdot10^{-27}$ — gần như mất hẳn; residual $1.05^{20}\\approx2.65$ — vẫn cỡ 1.",
+            {
+              "type": "details",
+              "summary": "Other settings to try",
+              "blocks": [
+                {"type": "ul", "items": ["Mặc định $g=0.05$ là nhánh $F$ gần 0, như lúc mới khởi tạo.", "Kéo $L$ xuống 5: $(1+g)^L=1.276\\approx1+Lg=1.25$, lệch 2% — khi $Lg$ nhỏ, gradient gần như đi thẳng qua lối tắt.", "Nếu $F$ lớn ($g=0.5$): plain $0.5^{20}\\approx9.5\\cdot10^{-7}$, còn residual $1.5^{20}\\approx3325$ — không mất nhưng phình to, nên thực tế còn cần normalization và khởi tạo nhỏ cho $F$."]}
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "Limits of this toy model",
+              "blocks": [
+                "Đây là **mô hình đồ chơi** minh hoạ cấu trúc phép nhân. Mạng thật là ma trận Jacobian, không phải một số; hình cũng bỏ qua ReLU sau phép cộng của ResNet gốc. Không dùng để dự đoán số liệu thật.",
+                "Bài ResNet 2015 không dùng lập luận gradient này để giải thích degradation; nó đến từ phân tích sau (He et al. 2016, \"Identity Mappings\")."
+              ]
+            }
           ],
           "alt": "Plain: $x_{\\ell+1}=f_\\ell(x_\\ell)$ với $\\partial x_{\\ell+1}/\\partial x_\\ell=g$, nên gradient tại layer đầu là $g^L$. Residual: $x_{\\ell+1}=x_\\ell+f_\\ell(x_\\ell)$, đạo hàm $1+g$, gradient $(1+g)^L$. Mặc định $L=20$, $g=0.05$: $9.54\\cdot10^{-27}$ so với $2.653$. Với $g=0.5$: $9.54\\cdot10^{-7}$ so với $3325$. Với $g$ âm (thanh trượt xuống tới −0.9), $1+g$ nhỏ hơn 1 nên residual cũng teo; với $|g|<1$ plain luôn teo."
         }
@@ -298,9 +299,19 @@
         {
           "type": "viz",
           "id": "viz-conv-size",
-          "title": "Output size & parameter calculator",
+          "title": "Output size & parameters",
           "goal": "Thử hai công thức trên: thấy kernel đặt được ở bao nhiêu chỗ trên một hàng ảnh, và số parameter của layer chỉ phụ thuộc $K$, $k$, $C$ — không phụ thuộc $H$.",
-          "caption": "Dải ô là một hàng của ảnh (ô sọc là padding); khung tô là các vị trí kernel đặt được, mỗi bước cách nhau $s$ ô. Khi ảnh dài, chỉ vẽ vài khung đầu và khung cuối. **Để ý:** bấm *Quiz 1* (ảnh 32, kernel 5×5) → $H_{out}=28$; *Quiz 2* (64 kernel 3×3 trên 3 kênh) → 1792 parameter — kéo $H$ đi đâu thì số này cũng không đổi. AlexNet conv1 (96 kernel 11×11×3, stride 4): với 224 ra $54.25$ — không nguyên; với 227 ra 55. Cột \"fully-connected\" so với việc nối cả ảnh $H\\times H\\times C$ vào 4096 neuron: 224×224×3 cần ≈ 616 triệu weight.",
+          "caption": [
+            "Dải ô là một hàng của ảnh (ô viền đứt là padding); mỗi khung màu là một vị trí đặt kernel, cách nhau $s$ ô. Chọn một ví dụ có sẵn hoặc kéo thanh trượt.",
+            "**Để ý:** *k = 5* (kernel 5×5, ảnh 32) → $H_{out}=28$. *K = 64* (64 kernel 3×3, ảnh 3 kênh) → 1792 parameter; kéo $H$ đi đâu thì số này cũng không đổi.",
+            {
+              "type": "details",
+              "summary": "AlexNet and the fully-connected comparison",
+              "blocks": [
+                {"type": "ul", "items": ["AlexNet conv1 (96 kernel 11×11×3, stride 4): với 224 ra $54.25$ — không nguyên; với 227 ra 55.", "Dòng *Fully-connected to 4096* so với việc nối cả ảnh $H\\times H\\times C$ vào 4096 neuron: 224×224×3 cần ≈ 616 triệu weight.", "Khi có từ 9 vị trí trở lên, hình chỉ vẽ ba khung đầu và khung cuối."]}
+              ]
+            }
+          ],
           "alt": "$H_{out}=\\lfloor(H-k+2p)/s\\rfloor+1$; số parameter $=K(k^2C+1)$. Ví dụ: (32, 5, 0, 1) → 28; (224, 11, 0, 4) → 54.25 (bài báo ghi 224, không nguyên); (227, 11, 0, 4) → 55. AlexNet conv1: $96\\cdot11\\cdot11\\cdot3=34{,}848$ weight + 96 bias $=34{,}944$ parameter. Fully-connected 224×224×3 → 4096: $150{,}528\\times4096\\approx616$ triệu."
         },
         {"type": "h3", "id": "residual-formula", "toc": "Residual block", "text": "Residual block"},
@@ -445,7 +456,7 @@
           "blocks": [
             {
               "type": "code",
-              "text": "def residual_block(x):\n    out = relu(bn1(conv3x3_a(x)))\n    out = bn2(conv3x3_b(out))\n    return relu(out + x)        # lối tắt identity"
+              "text": "def residual_block(x):\n    out = relu(bn1(conv3x3_a(x)))\n    out = bn2(conv3x3_b(out))\n    # lối tắt identity: cộng thẳng x\n    return relu(out + x)"
             }
           ]
         },
