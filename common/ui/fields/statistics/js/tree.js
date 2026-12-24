@@ -20,7 +20,7 @@ Kit.define('stat-tree', function (Kit) {
         if (b.p == null) blank.push(n);
         else {
           var m = typeof b.p === 'string' && b.p.match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/);
-          n.p = m ? m[1] / m[2] : typeof b.p === 'number' ? b.p : NaN; n.q = m ? [+m[1], +m[2]] : null;
+          n.p = m ? m[1] / m[2] : typeof b.p === 'number' ? b.p : NaN; n.q = m ? [+m[1], +m[2]] : n.p === 0 || n.p === 1 ? [n.p, 1] : null;
           f.need(n.p >= 0 && n.p <= 1, where + ', nhánh "' + n.label + '": "p" cần là số từ 0 tới 1 (dấu chấm thập phân) hoặc phân số "3/10".');
           sum += n.p; sf = sf && n.q ? frac(sf[0] * n.q[1] + n.q[0] * sf[1], sf[1] * n.q[1]) : null;
         }
@@ -43,7 +43,7 @@ Kit.define('stat-tree', function (Kit) {
     group = d.event || (results.length < leaves.length ? results[0] : null);
     f.need(group == null || results.indexOf(group) >= 0, '"event" cần là một trong các kết quả: ' + results.join(', ') + '.');
 
-    function show(p, q) { return q ? q[0] + '/' + q[1] : S.num(p, p && p < .001 ? 6 : 4); }
+    function show(p, q) { return q ? q[0] % q[1] ? q[0] + '/' + q[1] : String(q[0] / q[1]) : S.num(p, p && p < .001 ? 6 : 4); }
     function P(n) { return show(n.P, n.Q); }
     function name(n) { return n.path.map(function (m) { return m.label; }).join(' → '); }
     function text(r) {
@@ -89,8 +89,8 @@ Kit.define('stat-tree', function (Kit) {
       nodes.forEach(function (n) {
         var act = on(n), g = V.el('g', { class: any && !act ? 'is-dim' : null }, front), bh = Math.min(28, step - 6);
         V.card(g, n.x - boxW / 2, n.y - bh / 2, boxW, bh, { r: 7, stroke: act ? 'c2' : null, fill: act ? V.tint('c2', 10) : null });
-        V.text(g, n.x, n.y + 4, S.cut(n.label, boxW - 6), { 'text-anchor': 'middle', class: act ? 'k-t-strong' : null });
-        if (n.label.length * 6.4 > boxW - 6) V.el('title', { text: n.label }, g);
+        V.text(g, n.x, n.y + 4, S.cut(n.label, boxW - 12), { 'text-anchor': 'middle', class: act ? 'k-t-strong' : null });
+        if (n.label.length * 6.4 > boxW - 12) V.el('title', { text: n.label }, g);
       });
       leaves.forEach(function (n) {
         var act = on(n), g = V.el('g', { 'data-key': n.i, class: any && !act ? 'is-dim' : null }, front), W = longest * 7.6 + 14, x = w - 4 - W, bh = Math.min(26, step - 6);
@@ -103,7 +103,7 @@ Kit.define('stat-tree', function (Kit) {
     }
     var W0;
     function upd() { draw(W0); info.show(sel ? sel.i : group ? leaves.length + results.indexOf(group) : null); }
-    f.draw(function (w) { W0 = w; draw(w); }, { min: 240, max: 860 });
+    f.draw(function (w) { if (w !== W0) { W0 = w; draw(w); } }, { min: 240, max: 860 });   // bề rộng không đổi thì thôi: vẽ lại ngay trong lượt đo đầu làm trình duyệt báo "ResizeObserver loop"
     info.show(group ? leaves.length + results.indexOf(group) : null);
   });
 });

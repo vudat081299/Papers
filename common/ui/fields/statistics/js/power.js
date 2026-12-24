@@ -9,6 +9,7 @@ Kit.define('stat-power', function (Kit) {
     f.need(S.isNum(m0) && S.isNum(m1) && S.isNum(sd) && sd > 0, '"mu0", "mu1" cần là số, "sd" là số dương.');
     f.need(G === 1 || G === 2, '"groups" cần là 1 hoặc 2.');
     f.need(n === Math.round(n) && n >= 1 && n <= 1e5, '"n" cần là số nguyên dương.');
+    f.need(d.maxN == null || S.isNum(d.maxN) && d.maxN >= 2, '"maxN" cần là số từ 2 trở lên.');
     f.need(al >= .001 && al <= .5, '"alpha" cần từ 0.001 tới 0.5.'); f.need(target > al && target < 1, '"target" cần lớn hơn alpha và nhỏ hơn 1.');
     f.need(['two', 'greater', 'less'].indexOf(tail) >= 0, '"tail" cần là two, greater hoặc less.');
     var maxN = Math.max(d.maxN || 100, n), span = Math.max(Math.abs(m1 - m0) * 1.8, sd * .2), ds = S.step(span, 60), se;
@@ -54,12 +55,12 @@ Kit.define('stat-power', function (Kit) {
     } });
     function upd() {
       b1.paint(); b2.paint();
-      var pw = C.power((m1 - m0) / se, al, tail), c = cuts(), null0 = m1 === m0, need = C.sampleSize((m1 - m0) / sd, al, tail, target, G);
+      var pw = C.power((m1 - m0) / se, al, tail), c = cuts(), null0 = m1 === m0, away = tail === 'greater' && m1 < m0 || tail === 'less' && m1 > m0, need = C.sampleSize((m1 - m0) / sd, al, tail, target, G);
       function u(v) { return S.num(v, Math.abs(v) >= 100 ? 1 : 3); }
-      line.say(null0 ? ['No effect: H₀ is true, rejected ', Kit.h('b', null, S.pct(pw)), ' of the time'] : ['Power ', Kit.h('b', null, S.pct(pw)), ' · β = ' + S.pct(1 - pw) + ' · α = ' + S.pct(al)]);
+      line.say(null0 ? ['No effect: H₀ is true, rejected ', Kit.h('b', null, S.pct(pw)), ' of the time'] : away ? ['Wrong side for H₁: rejected ', Kit.h('b', null, S.pct(pw)), ' of the time'] : ['Power ', Kit.h('b', null, S.pct(pw)), ' · β = ' + S.pct(1 - pw) + ' · α = ' + S.pct(al)]);
       leg.update([{ label: 'α, false alarm when H₀ is true', kind: 'hatch', color: 'c2' }, { label: 'β, missed when H₁ is true', kind: 'band', color: 'viz-axis' }, { label: 'Power, found when H₁ is true', color: V.tint('c1', 42) }]);
       function p(k, t) { V.put(Kit.$('[data-k=' + k + ']', out), t); }
-      p('crit', tail === 'two' ? '< ' + u(c[0]) + ' or > ' + u(c[1]) : tail === 'greater' ? '> ' + u(c[1]) : '< ' + u(c[0])); p('d', S.num((m1 - m0) / sd, 3)); p('need', isFinite(need) ? S.num(need) + (G === 2 ? ' per group' : '') : 'never');
+      p('crit', tail === 'two' ? '< ' + u(c[0]) + ' or > ' + u(c[1]) : tail === 'greater' ? '> ' + u(c[1]) : '< ' + u(c[0])); p('d', S.sig((m1 - m0) / sd, 3)); p('need', isFinite(need) ? S.num(need) + (G === 2 ? ' per group' : '') : 'never');
       b1.svg().setAttribute('aria-label', 'Power ' + S.pct(pw) + ', beta ' + S.pct(1 - pw) + ', alpha ' + S.pct(al));
     }
     upd();

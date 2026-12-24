@@ -30,13 +30,13 @@ Kit.define('stat-frequency', function (Kit) {
     V.ui(f.fig, { head: f.choice({ label: 'Group dots', value: sort, options: [['truth', 'By truth'], ['result', 'By result']], onChange: function (k) { sort = k; board.paint(); } }),
       ui: [V.ui.controls([sl('Prevalence', p, .1, function (v) { p = v; }).el, sl('Sensitivity', se, .5, function (v) { se = v; }).el, sl('Specificity', sp, .5, function (v) { sp = v; }).el])] });
 
-    var dots = [], board = S.board(f, box.pic, { h: function (w) { return N === 100 ? S.px(Math.min(w, 300) / 10) * 11 + 20 : S.px(w / 40) * 26 + 18; }, label: 'Natural frequencies', paint: paint, keep: true });
+    var dots = [], board = S.board(f, box.pic, { h: function (w) { return N === 100 ? Kit.px(Math.min(w, 300) / 10) * 11 + 20 : Kit.px(w / 40) * 26 + 18; }, label: 'Natural frequencies', paint: paint, keep: true });
     box.pic.appendChild(leg.el);
     function paint(svg, w, h) {
       var parts = [p * se, p * (1 - se), (1 - p) * (1 - sp), (1 - p) * sp], k = share(parts, N), cols = N === 100 ? 10 : 40, rows = N / cols + 1, gap = 10, dx, x0;
       /* Hai khối: theo sự thật (có | không) hoặc theo kết quả (dương | âm); khối đầu xếp trước, cách khối sau một khe */
       var order = sort === 'truth' ? [[0, 1], [2, 3]] : [[0, 2], [1, 3]];
-dx = S.px(Math.min(w / cols, (h - gap - 6) / rows)); x0 = S.left(svg, (w - dx * cols) / 2);
+      dx = Kit.px(Math.min(w / cols, (h - gap - 6) / rows)); x0 = S.left(svg, (w - dx * cols) / 2);
       var dpr = window.devicePixelRatio || 1, r = Math.round(dx * .37 * dpr * 2) / dpr / 2, kinds = ['c2', 'c2', 'c1', 'c1'], top = 3, first = [0, k[0], k[0] + k[1], k[0] + k[1] + k[2]];
       while (dots.length < N) dots.push(V.el('circle', { class: 'k-stat-dot' }, svg));
       order.forEach(function (o, b) {      // khối sau bắt đầu ở hàng mới; mỗi người giữ một chấm nên đổi cách gom thì chấm trượt sang chỗ mới

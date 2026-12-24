@@ -10,6 +10,7 @@ Kit.define('stat-bayes', function (Kit) {
     f.need(beta || model === 'normal', '"model" cần là beta hoặc normal.');
     f.need(cred > 0 && cred < 1, '"credible" cần số giữa 0 và 1, ví dụ 0.95.'); f.need(cmp == null || S.isNum(cmp), '"compare" cần là số.');
     f.need(!d.domain || Array.isArray(d.domain) && d.domain[1] > d.domain[0], '"domain" cần hai số tăng dần.');
+    C.known(d.prior, beta ? ['a', 'b'] : ['mean', 'sd'], '"prior"'); if (!beta) C.known(d.data, ['mean', 'sd', 'n'], '"data"');
     if (beta) { f.need(P.a > 0 && P.b > 0, '"prior" cần "a" và "b" dương.'); f.need([k, n].every(function (v) { return S.isNum(v) && v === Math.round(v) && v >= 0; }) && k <= n, '"successes", "trials" cần số nguyên không âm, successes không lớn hơn trials.'); }
     else { f.need(S.isNum(P.mean) && P.sd > 0, '"prior" cần "mean" và "sd" dương.'); f.need(S.isNum(D.mean) && D.sd > 0 && n === Math.round(n) && n >= 1, '"data" cần "mean", "sd" dương và "n" nguyên dương.'); }
     var start = { a: P.a, b: P.b, mean: P.mean, sd: P.sd, k: k, n: n };
@@ -17,7 +18,7 @@ Kit.define('stat-bayes', function (Kit) {
     function moved(fn) { return function (v) { fn(v); busy++; shown = now(); upd(); }; }
     if (beta) {
       var top = Math.max(d.maxPrior || 50, P.a, P.b);
-      s1 = S.slider({ label: 'Prior a, successes', min: .5, max: top, step: .5, value: P.a, on: moved(function (v) { P.a = v; }) }); s2 = S.slider({ label: 'Prior b, failures', min: .5, max: top, step: .5, value: P.b, on: moved(function (v) { P.b = v; }) });
+      s1 = S.slider({ label: 'Prior a', min: .5, max: top, step: .5, value: P.a, on: moved(function (v) { P.a = v; }) }); s2 = S.slider({ label: 'Prior b', min: .5, max: top, step: .5, value: P.b, on: moved(function (v) { P.b = v; }) });
       acts = Kit.h('div', { class: 'k-control' }, [Kit.h('span', { class: 'k-control__label' }, 'New data'), S.btns([{ label: '+1 success', on: function () { k++; n++; glide(); } }, { label: '+1 failure', on: function () { n++; glide(); } }])]);
       ctl = [acts, s1.el, s2.el];
     } else {
@@ -39,16 +40,19 @@ Kit.define('stat-bayes', function (Kit) {
     function glide() {
       var A = shown, B = now(), id = ++busy; upd(true);
       function mix(t) { var o = {}; Object.keys(B).forEach(function (q) { o[q] = B[q].map(function (v, i) { return A[q][i] + (v - A[q][i]) * t; }); }); return o; }
-      V.tween(0, 1, 380, function (t) { if (id !== busy) return; t = Math.max(0, t); shown = t < 1 ? mix(t) : B; board.paint(); });
+      V.tween(0, 1, 380, function (t) { if (id !== busy) return; shown = t < 1 ? mix(t) : B; board.paint(); });
     }
     var dom = d.domain || (beta ? [0, 1] : (function () { var a = P.mean - 3.4 * P.sd, b = P.mean + 3.4 * P.sd, e = 3.6 * D.sd / Math.sqrt(n); return [Math.min(a, D.mean - e), Math.max(b, D.mean + e)]; })());
     var board = S.board(f, box.pic, { h: function (w) { return w < 420 ? 270 : 300; }, label: 'Prior, likelihood and posterior', paint: function (svg, w) {
       var o = shown, po = dist(o.po), pr = dist(o.pr), li = dist(o.li), fr = V.frame(svg, { m: { t: 14, r: 12, b: 42, l: 12 } }), x = V.linear(dom, [fr.x0, fr.x1]), a = dom[0], b = dom[1], e = (b - a) / 600, N = Math.round(fr.w / 1.6);
       if (beta) { a = Math.max(a, e); b = Math.min(b, 1 - e); }
-      function fn(q, u, v) { return V.fn(q.f, [u, v], N); }
+      function fn(q, u, v) {   // đỉnh hẹp hơn bước vẽ thì thêm điểm quanh đỉnh, khỏi vẽ hụt
+        var p = V.fn(q.f, [u, v], N), s = Math.max(u, q.mean - 6 * q.sd), t = Math.min(v, q.mean + 6 * q.sd);
+        return t > s && 12 * q.sd < (v - u) / 4 ? p.concat(V.fn(q.f, [s, t], 160)).sort(function (m, n) { return m[0] - n[0]; }) : p;
+      }
       function peak(p) { return Math.max.apply(null, p.map(function (q) { return q[1]; })); }
       var A = fn(po, a, b), L = fn(li, a, b), R = fn(pr, a, b), top = Math.max(peak(A), peak(L), Math.min(peak(R), 3 * Math.max(peak(A), peak(L)))) * 1.06, y = V.linear([0, top], [fr.y0, fr.y1]), g = V.clip(svg, { x: fr.x0, y: fr.y1 - 6, width: fr.w, height: fr.h + 6 });
-      V.axes(svg, { x: x, y: null, frame: fr, xTicks: w < 380 ? 5 : 8, xLabel: d.xLabel || (beta ? 'Proportion θ' : 'Mean μ') + (d.unit ? ', ' + d.unit : '') });
+      V.axes(svg, { x: x, y: null, frame: fr, xTicks: w < 380 ? 5 : 8, xLabel: S.cut(d.xLabel || (beta ? 'Proportion θ' : 'Mean μ') + (d.unit ? ', ' + d.unit : ''), w - 20) });
       var c = ci(po), lo = Math.max(a, c[0]), hi = Math.min(b, c[1]);
       if (hi > lo) V.el('path', { d: S.area(fn(po, lo, hi), x, y, fr.y0), fill: V.css('c1'), 'fill-opacity': .24 }, g);
       V.line(g, R, { x: x, y: y, color: 'viz-ink', width: 1.7, dash: '6 6' }); if (n) V.line(g, L, { x: x, y: y, color: 'c3', width: beta && o.pr[0] === 1 && o.pr[1] === 1 ? 6 : 1.9 });   // prior phẳng: likelihood trùng posterior, vẽ rộng hơn để còn thấy
@@ -61,11 +65,13 @@ Kit.define('stat-bayes', function (Kit) {
     function upd(quiet) {
       var o = now(), po = dist(o.po), pr = dist(o.pr), c = ci(po), F = [];
       if (!quiet) board.paint();
-      function s(v) { return S.num(v, beta ? 3 : 2); }
+      var dec = beta ? Math.max(3, S.dec(po.sd) - 1) : S.dec(po.sd);
+      function s(v) { return S.num(v, dec); }
+      function end(v) { return V.fmt(v, dec); }
       line.say(['Posterior mean ', Kit.h('b', null, s(po.mean) + unit)]);
       F.push(['Prior mean', s(pr.mean) + unit]); F.push(['Data', beta ? S.num(k) + ' / ' + S.num(n) + (n ? ' = ' + s(k / n) : '') : s(D.mean) + unit + ', n = ' + S.num(n)]);
       F.push(['Posterior', beta ? 'Beta(' + S.num(o.po[0]) + ', ' + S.num(o.po[1]) + ')' : 'SD ' + s(po.sd)]);
-      F.push([S.pct(cred) + ' credible', s(c[0]) + ' to ' + s(c[1])]);
+      F.push([S.pct(cred) + ' credible', end(c[0]) + ' to ' + end(c[1])]);
       var wt = beta ? n / (n + P.a + P.b) : C.normalPost(P.mean, P.sd, D.mean, D.sd, n).weight; F.push(['Weight of the data', S.pct(wt)]);
       if (cmp != null) { var t = po.tails(cmp)[0]; F.push(['P(' + (beta ? 'θ' : 'μ') + ' < ' + S.num(cmp) + ' | data)', t > .9999 ? '> 0.9999' : S.p(t)]); }
       facts.fill(F);

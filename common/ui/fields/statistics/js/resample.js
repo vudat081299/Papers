@@ -11,13 +11,14 @@ Kit.define('stat-resample', function (Kit) {
     f.need(perm || mode === 'bootstrap', '"mode" cần là permutation hoặc bootstrap.');
     f.need(st === 'mean' || st === 'median', '"statistic" cần là mean hoặc median.');
     f.need(['two', 'greater', 'less'].indexOf(tail) >= 0, '"tail" cần là two, greater hoặc less.');
-    f.need(conf >= .5 && conf < 1, '"confidence" cần từ 0.5 tới dưới 1.');
+    f.need(conf >= .5 && conf <= .999, '"confidence" cần từ 0.5 tới 0.999.');
     f.need(Array.isArray(G) && G.length === (perm ? 2 : 1) && G.every(function (g) { return Array.isArray(g) && g.length > 1 && g.length <= 300 && g.every(S.isNum); }), perm ? '"groups" cần hai danh sách, mỗi danh sách từ 2 tới 300 số.' : '"sample" cần từ 2 tới 300 số.');
     var all = [].concat.apply([], G), n1 = G[0].length, N = all.length, lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
     f.need(hi > lo, 'Mọi số bằng nhau: xáo hay rút lại đều ra như cũ.');
     function est(a) { return st === 'mean' ? C.sum(a) / a.length : C.median(a); }
     function stat(o) { return perm ? est(o.slice(0, n1).map(val)) - est(o.slice(n1).map(val)) : est(o.map(val)); }
     function val(i) { return all[i]; }
+    function welch() { try { return S.p(C.test({ test: 'welch', groups: G, tail: tail }).p); } catch (e) { if (!e.bad) throw e; return '—'; } }   // hai nhóm đều không dao động: không có t
     var ident = V.range(N), rng, order, stats, obs, half, seen, fresh = false;
     function next(r) {
       if (!perm) return ident.map(function () { return Math.floor(r() * N); });
@@ -34,17 +35,17 @@ Kit.define('stat-resample', function (Kit) {
     var line = S.line(f.stage), box = S.split(f.stage, 262), facts = S.facts(box.side), one = perm ? '+1 shuffle' : '+1 resample';
     var sel = [S.select({ label: perm ? 'Compare' : 'Statistic', value: st, options: perm ? [['mean', 'Means'], ['median', 'Medians']] : [['mean', 'Mean'], ['median', 'Median']], on: function (v) { st = v; reset(); take(1000); upd(); } })];
     if (perm) sel.push(S.select({ label: 'Alternative H₁', value: tail, options: [['two', 'Two-sided'], ['greater', 'Greater'], ['less', 'Less']], on: function (v) { tail = v; upd(); } }));
-    else sel.push(S.slider({ label: 'Confidence level', min: 50, max: 99.5, step: .5, value: conf * 100, fmt: function (v) { return S.num(v) + '%'; }, on: function (v) { conf = v / 100; upd(); } }));
+    else sel.push(S.slider({ label: 'Confidence level', min: 50, max: 99.9, step: .1, value: conf * 100, fmt: function (v) { return S.num(v) + '%'; }, on: function (v) { conf = v / 100; upd(); } }));
     var acts = Kit.h('div', { class: 'k-control' }, [Kit.h('span', { class: 'k-control__label' }, perm ? 'Shuffle the labels' : 'Draw again'), S.btns([{ label: one, on: function () { take(1); fresh = true; upd(); } }, { label: '+100', on: function () { take(100); upd(); } }, { label: '+1,000', on: function () { take(1000); upd(); } }])]);
     V.ui(f.fig, { head: S.btns([{ label: 'Reset', ghost: true, act: 'reset', on: function () { reset(); upd(); } }]), ui: [V.ui.controls([acts].concat(sel.map(function (s) { return s.el; })))] });
 
     /* Chấm: mỗi quan sát giữ một chấm, xáo thì trượt sang hàng kia. Lớp hình dưới vẽ lại mỗi lần */
     var dots = [], back;
-    var board = S.board(f, box.pic, { h: function (w) { return w < 420 ? 372 : 392; }, label: perm ? 'Permutation test' : 'Bootstrap', keep: true, paint: function (svg, w, h) {
+    var board = S.board(f, box.pic, { h: function (w) { return w < 420 ? 378 : 398; }, label: perm ? 'Permutation test' : 'Bootstrap', keep: true, paint: function (svg, w, h) {
       if (!back) { back = V.el('g', null, svg); dots = ident.map(function () { return V.el('circle', { r: 4.4, class: 'k-stat-dot', style: '--c: ' + V.css('c1') }, svg); }); }
       V.clear(back);
-      var x0 = 12, x1 = w - 12, X = V.linear([lo, hi], [x0 + 8, x1 - 8]), rowY = [62, 128], cur = stats.length ? order : ident, i;
-      var titles = perm ? names.map(function (nm, q) { return [S.cut(nm, w * .4), 'n = ' + G[q].length + ', ' + st + ' ' + S.num(est((q ? cur.slice(n1) : cur.slice(0, n1)).map(val)))]; }) : [['Sample', 'n = ' + N + ', ' + st + ' ' + S.num(obs)], ['Latest resample', st + ' ' + S.num(stat(cur))]];
+      var x0 = 12, x1 = w - 12, X = V.linear([lo, hi], [x0 + 8, x1 - 8]), rowY = [58, 132], cur = stats.length ? order : ident, i;
+      var titles = perm ? names.map(function (nm, q) { var info = 'n = ' + G[q].length + ', ' + st + ' ' + S.fit(est((q ? cur.slice(n1) : cur.slice(0, n1)).map(val)), w * .55 - 90); return [S.cut(nm, (w - 32 - info.length * 6.5) * .92), info]; }) : [['Sample', 'n = ' + N + ', ' + st + ' ' + S.num(obs)], ['Latest resample', st + ' ' + S.num(stat(cur))]];
       titles.forEach(function (t, q) {
         V.el('line', { x1: x0, x2: x1, y1: rowY[q] + 9, y2: rowY[q] + 9, stroke: V.css('viz-axis') }, back);
         var T = V.text(back, x0, rowY[q] - 44, ''); V.el('tspan', { 'font-weight': 700, text: t[0] }, T); V.el('tspan', { text: t[1], dx: 8 }, T);
@@ -85,7 +86,7 @@ Kit.define('stat-resample', function (Kit) {
       if (perm) {
         var e = Math.abs(obs) * 1e-9 + 1e-12, b = stats.filter(function (v) { return tail === 'two' ? Math.abs(v) >= Math.abs(obs) - e : tail === 'greater' ? v >= obs - e : v <= obs + e; }).length, p = (b + 1) / (B + 1);
         line.say(B ? [S.num(b) + ' of ' + S.num(B) + ' as extreme, ', Kit.h('b', null, ('p ' + S.eq(p)).replace(/ /g, '\u00a0'))] : 'The groups as observed');
-        F = [['Observed difference', S.num(obs) + unit], ['Shuffles B', S.num(B)], ['As extreme b', S.num(b)], ['p = (b + 1) / (B + 1)', B ? S.p(p) : '—'], ['Welch t test p', S.p(C.test({ test: 'welch', groups: G, tail: tail }).p)]];
+        F = [['Observed difference', S.num(obs) + unit], ['Shuffles B', S.num(B)], ['As extreme b', S.num(b)], ['p = (b + 1) / (B + 1)', B ? S.p(p) : '—'], ['Welch t test p', welch()]];
       } else {
         var c = ci(), s = B > 1 ? C.summary(stats).sd : NaN, ok = !isNaN(c[0]);
         line.say(ok ? [S.pct(conf) + ' interval ', Kit.h('b', null, S.num(c[0]) + ' to ' + S.num(c[1]) + unit)] : 'Draw at least 20 resamples');

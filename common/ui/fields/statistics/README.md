@@ -101,7 +101,7 @@ Dùng cho phép toán trên hai, ba biến cố, xác suất có điều kiện,
 | Field | Effect |
 |---|---|
 | `sets` | hai hoặc ba tên; trong hình là A, B, C theo thứ tự |
-| `regions` | từng vùng rời nhau: `A` (chỉ A), `AB` (chỉ A và B), `ABC`, `none`…; giá trị là số đếm, xác suất, hoặc danh sách tên phần tử |
+| `regions` | từng vùng rời nhau: `A` (chỉ A), `AB` (chỉ A và B), `ABC`, `none`…; giá trị là số đếm, xác suất, hoặc danh sách tên phần tử. Ghi bằng xác suất mà bỏ `none` thì phần ngoài nhận phần còn lại của 1 |
 | `given` | thay cho `regions`: xác suất của cả vòng và các phần giao, `{"A": 0.5, "B": 0.4, "AB": 0.2}` |
 | `event` | `A`, `B`, `A&B`, `A\|B`, `notA`, `A-B`, `one`, `none`; ba vòng có thêm `C`, `A&C`, `B&C`, `A&B&C`, `A\|B\|C`, `A&(B\|C)`, `two`, `atleast2` |
 | `when` | điều kiện: `A`, `B` hoặc `C` |
@@ -126,7 +126,7 @@ Thay cho bảng tra cuối sách: kéo ngưỡng để đọc xác suất, gõ x
 | Field | Effect |
 |---|---|
 | `dist` | `normal`, `t`, `chi2`, `f`, `binomial`, `poisson`, `geometric`, `negbinomial`, `hypergeometric`, `exponential`, `uniform`, `gamma`, `beta`, `lognormal` |
-| `params` | `{"mean", "sd"}` · `{"df"}` · `{"df1", "df2"}` · `{"n", "p"}` · `{"mean"}` · `{"p"}` · `{"r", "p"}` · `{"N", "K", "n"}` · `{"rate"}` · `{"min", "max"}` · `{"shape", "scale"}` · `{"a", "b"}` · `{"mu", "sigma"}`, theo thứ tự ở dòng trên |
+| `params` | `{"mean", "sd"}` · `{"df"}` · `{"df1", "df2"}` · `{"n", "p"}` · `{"mean"}` · `{"p"}` · `{"r", "p"}` · `{"N", "K", "n"}` · `{"rate"}` · `{"min", "max"}` · `{"shape", "rate"}` · `{"a", "b"}` · `{"mu", "sigma"}`, theo thứ tự ở dòng trên; tên khác thì hình báo lỗi |
 | `find` | `"left"` P(X ≤ b), `"right"` P(X ≥ a), `"between"`, `"outside"` (hai đuôi) |
 | `a`, `b` | ngưỡng lúc mở trang |
 | `p` | thay cho `a`, `b`: tìm ngưỡng ứng với xác suất này |
@@ -186,7 +186,7 @@ Dùng để giải thích mức tin cậy: 100 nghiên cứu, khoảng nào trư
 | `mu`, `sd` | trung bình và độ lệch chuẩn thật của tổng thể |
 | `p` | tỉ lệ thật |
 | `n` | cỡ mẫu của mỗi nghiên cứu |
-| `confidence` | mức tin cậy, mặc định 0.95 |
+| `confidence` | mức tin cậy từ 0.5 tới 0.999, mặc định 0.95 |
 | `method` | trung bình: `"t"`, `"z"`; tỉ lệ: `"wilson"`, `"wald"` |
 | `seed` | hạt giống |
 
@@ -247,15 +247,16 @@ Dùng để chạy và đọc một kiểm định từ số liệu: thống kê
 | `groups` | `welch`: hai nhóm; `anova`: từ hai nhóm. Mỗi nhóm là danh sách số hoặc `{"n", "mean", "sd"}` |
 | `equalVariance` | `true`: t gộp phương sai thay cho Welch |
 | `successes`, `trials` | `proportions`: mỗi bên hai số |
-| `observed` | `chi2`: bảng số đếm (độc lập), hoặc một hàng số đếm (phù hợp phân phối) |
+| `observed` | `chi2`: bảng số đếm nguyên, không phải phần trăm (độc lập), hoặc một hàng số đếm (phù hợp phân phối) |
 | `expected`, `estimated` | khi `observed` là một hàng: tỉ lệ kỳ vọng (mặc định đều nhau), số tham số đã ước lượng từ dữ liệu |
 | `names`, `columns` | tên nhóm hoặc hàng, tên cột |
-| `confidence` | mức tin cậy; α = 1 − confidence |
+| `confidence` | mức tin cậy từ 0.5 tới 0.999; α = 1 − confidence |
 | `tail` | `"two"`, `"greater"`, `"less"` cho t và z |
 | `view` | `"data"`, `"null"`, `"qq"` |
 | `unit` | đơn vị |
 
-- Bảng 2 × 2 luôn kèm p của Fisher; có ô kỳ vọng dưới 5 thì câu kết luận nhắc.
+- Dưới câu kết luận luôn có dòng điều kiện áp dụng của kiểm định.
+- Bảng 2 × 2 kèm p của Fisher khi tổng số đếm tới 100,000; có ô kỳ vọng dưới 5 thì câu kết luận nhắc.
 - Khoảng tin cậy của hiệu hai tỉ lệ là khoảng Wald; khoảng của từng tỉ lệ trong hình là Wilson.
 
 ### Bayesian updating — `css/bayes.css`, `js/bayes.js` <!-- #bayes -->

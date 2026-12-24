@@ -2,6 +2,7 @@
    JSON: { "sets": ["Even", "At least 4"], "regions": {"A": …, "B": …, "AB": …, "none": …} } — mỗi vùng là một số (xác suất, số đếm) hoặc danh sách tên phần tử.
          Khoá: chữ cái theo thứ tự của "sets" (A, B, C); "A" là phần CHỈ thuộc A, "AB" chỉ thuộc A và B, "none" ở ngoài. Thiếu khoá: 0.
          Hoặc "given": {"A": .5, "B": .4, "AB": .2, …} — P cả vòng, P phần giao (bao hàm – loại trừ); phần ngoài là 1 − tổng.
+         Vùng ghi bằng xác suất mà bỏ "none" thì phần ngoài cũng tự nhận phần còn lại của 1.
          "event"?: khoá trong OPS (mặc định "A&B"), "when"?: "A" | "B" | "C" */
 Kit.define('stat-venn', function (Kit) {
   'use strict';
@@ -22,13 +23,18 @@ Kit.define('stat-venn', function (Kit) {
     var keys = KEYS[n], src = d.regions || d.given, OPS = ops(n), LET = ['A', 'B', 'C'].slice(0, n);
     f.need(src && typeof src === 'object' && !Array.isArray(src), 'Cần "regions" (từng vùng rời nhau) hoặc "given" (cả vòng và các phần giao).');
     Object.keys(src).forEach(function (k) { f.need(keys.indexOf(k) >= 0, 'Không có vùng "' + k + '". Dùng: ' + keys.join(', ') + '.'); });
-    if (d.regions) keys.forEach(function (k) {
-      var v = src[k] == null ? 0 : src[k];
-      f.need(Array.isArray(v) || S.isNum(v) && v >= 0, 'Vùng "' + k + '" cần số không âm hoặc danh sách phần tử.');
-      if (Array.isArray(v)) { lists = true; names[k] = v.map(String); v = v.length; }
-      R[k] = v; total += v;
-    });
-    else {
+    if (d.regions) {
+      keys.forEach(function (k) {
+        var v = src[k] == null ? 0 : src[k];
+        f.need(Array.isArray(v) || S.isNum(v) && v >= 0, 'Vùng "' + k + '" cần số không âm hoặc danh sách phần tử.');
+        if (Array.isArray(v)) { lists = true; names[k] = v.map(String); v = v.length; }
+        R[k] = v; total += v;
+      });
+      if (!lists && keys.every(function (k) { return R[k] <= 1; }) && keys.some(function (k) { return R[k] % 1; })) {   // xác suất, không phải số đếm: phải đủ 1
+        if (src.none == null && total < 1) { R.none = +(1 - total).toPrecision(12); total = 1; }
+        f.need(Math.abs(total - 1) < 1e-6, 'Xác suất của mọi vùng cộng lại bằng ' + S.num(total) + ', phải bằng 1.');
+      }
+    } else {
       var g = function (k) { return src[k] || 0; };
       keys.forEach(function (k) { if (k !== 'none') f.need(S.isNum(src[k]) && src[k] >= 0 && src[k] <= 1, '"given" cần đủ ' + keys.slice(0, -1).join(', ') + ', mỗi số từ 0 tới 1.'); });
       if (n === 2) { R.AB = g('AB'); R.A = g('A') - g('AB'); R.B = g('B') - g('AB'); }

@@ -22,8 +22,8 @@ Kit.define('stat-sampling', function (Kit) {
       if (D.discrete) dom = [Math.floor(dom[0]) - .5, Math.ceil(dom[1]) + .5];
     }
     if (vals) { var pad = (dom[1] - dom[0]) * .04; dom = [dom[0] - pad, dom[1] + pad]; }
-    var finite = S.isNum(mu) && S.isNum(sd), rng, last, stats, runs;
-    function draw1() { return vals ? vals[Math.floor(rng() * vals.length)] : D.inv(Math.max(1e-12, Math.min(1 - 1e-12, rng()))); }
+    var has = S.isNum(mu), finite = has && S.isNum(sd), pull = vals ? null : C.sampler(D), rng, last, stats, runs;
+    function draw1() { return vals ? vals[Math.floor(rng() * vals.length)] : pull(rng()); }
     function calc(a) { return st === 'mean' ? V.sum(a) / a.length : st === 'median' ? C.median(a) : Math.max.apply(null, a); }
     function reset() { rng = V.rng(seed * 7919 + (view === 'one' ? 17 : 0)); last = []; stats = []; runs = [[]]; }
     function take(k) {
@@ -49,16 +49,16 @@ Kit.define('stat-sampling', function (Kit) {
       board.paint();
       Kit.$$('dt', out).forEach(function (t, i) { t.textContent = (view === 'one' ? ['Draws', 'Running mean', 'Off by', 'Theory'] : ['Samples', 'Centre', 'Spread', 'Theory'])[i]; });
       function p(k, t) { V.put(Kit.$('[data-k=' + k + ']', out), t); }
-      if (view === 'one') { var r = runs[runs.length - 1], z = r[r.length - 1]; p('count', S.num(r.length)); p('mean', S.num(z[1])); p('sd', finite ? S.num(Math.abs(z[1] - mu)) : '—'); p('theory', finite ? 'μ = ' + S.num(mu) : 'no mean'); return; }
+      if (view === 'one') { var r = runs[runs.length - 1], z = r[r.length - 1]; p('count', S.num(r.length)); p('mean', S.num(z[1])); p('sd', has ? S.num(Math.abs(z[1] - mu)) : '—'); p('theory', has ? 'μ = ' + S.num(mu) : 'no mean'); return; }
       var s = stats.length > 1 ? C.summary(stats) : null;
       p('count', S.num(stats.length)); p('mean', stats.length ? S.num(s ? s.mean : stats[0]) : '—'); p('sd', s ? S.num(s.sd) : '—');
-      p('theory', st !== 'mean' ? '—' : !finite ? 'σ is infinite' : 'σ / √n = ' + S.num(sd / Math.sqrt(n)));
+      p('theory', st !== 'mean' ? '—' : !has ? 'no mean' : !finite ? 'σ is infinite' : 'σ / √n = ' + S.num(sd / Math.sqrt(n)));
     }
 
     function paintMany(svg, w, h) {
       var fr = V.frame(svg, { m: { t: 0, r: 12, b: d.xLabel ? 42 : 26, l: 12 } }), x = V.linear(dom, [fr.x0, fr.x1]), H1 = h * .27, yS = H1 + 48, y0 = fr.y0, y2 = yS + 34, i, END = { class: 'k-t-strong k-t-halo', 'text-anchor': 'end' };
       V.axes(svg, { x: x, y: null, frame: fr, xTicks: w < 420 ? 5 : 8, xLabel: d.xLabel ? S.cut(d.xLabel, w) : null });
-      function bar(g, a, b, y, hh, c) { var gap = b - a >= 7 ? 2 : b - a >= 4 ? 1 : 0, l = S.snap(a); V.el('rect', { x: l, y: y, width: Math.max(.5, S.snap(b) - l - gap), height: hh, rx: b - a > 8 ? 1.5 : 0, fill: V.css(c) }, g); }
+      function bar(g, a, b, y, hh, c) { var one = 1 / (window.devicePixelRatio || 1), gap = b - a >= 4 * one ? Math.max(2 * one, b - a >= 7 ? Kit.px(2) : one) : 0, l = S.snap(a); V.el('rect', { x: l, y: y, width: Math.max(.5, S.snap(b) - l - gap), height: hh, rx: b - a > 8 ? 1.5 : 0, fill: V.css(c) }, g); }
       /* 1. Tổng thể */
       V.text(svg, fr.x1, 13, 'Population', END);
       var disc = D && D.discrete, g = V.el('g', null, svg), pts = [], top = 0;
@@ -94,7 +94,7 @@ Kit.define('stat-sampling', function (Kit) {
     function paintOne(svg, w) {
       var fr = V.frame(svg, { m: { t: 30, r: 14, b: 40, l: 50 } }), N = Math.max.apply(null, runs.map(function (r) { return r.length; })), x = V.log([1, Math.max(100, N)], [fr.x0, fr.x1]);
       var all = [].concat.apply([], runs.map(function (r) { return r.slice(3).map(function (p) { return p[1]; }); })).sort(function (a, b) { return a - b; }), lo, hi;
-      if (finite) { lo = mu - 2.2 * sd; hi = mu + 2.2 * sd; } else { lo = C.quantile(all, .01); hi = C.quantile(all, .99); var e = (hi - lo) * .15 || 1; lo -= e; hi += e; }
+      if (finite) { lo = mu - 2.2 * sd; hi = mu + 2.2 * sd; } else { lo = C.quantile(all, .01); hi = C.quantile(all, .99); if (has) { lo = Math.min(lo, mu); hi = Math.max(hi, mu); } var e = (hi - lo) * .15 || 1; lo -= e; hi += e; }
       var y = V.linear([lo, hi], [fr.y0, fr.y1]);
       V.axes(svg, { x: x, y: y, frame: fr, xMinor: true, xLabel: 'Number of draws', fmtX: function (v) { return S.num(v, 0); } });
       V.text(svg, 0, 14, 'Running mean', { class: 'k-t-muted' });
@@ -102,9 +102,11 @@ Kit.define('stat-sampling', function (Kit) {
       if (finite) {
         var band = V.range(81).map(function (k) { var u = Math.pow(10, Math.log10(Math.max(100, N)) * k / 80); return [u, 1.96 * sd / Math.sqrt(u)]; });
         V.el('path', { d: V.path(band.map(function (p) { return [p[0], mu + p[1]]; }).concat(band.slice().reverse().map(function (p) { return [p[0], mu - p[1]]; })), x, y) + 'Z', fill: V.css('c1'), 'fill-opacity': .13 }, g);
+      }
+      if (has) {
         V.el('line', { x1: fr.x0, x2: fr.x1, y1: y(mu), y2: y(mu), stroke: V.css('viz-ink'), 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, g);
-        V.text(svg, fr.x1, 14, 'μ = ' + S.num(mu) + ', band μ ± 1.96 σ/√n', { 'text-anchor': 'end', class: 'k-t-muted' });
-      } else V.text(svg, fr.x1, 14, 'no finite mean or SD: it never settles', { 'text-anchor': 'end', class: 'k-t-muted' });
+        V.text(svg, fr.x1, 14, 'μ = ' + S.num(mu) + (finite ? ', band μ ± 1.96 σ/√n' : ', σ is infinite: slow to settle'), { 'text-anchor': 'end', class: 'k-t-muted' });
+      } else V.text(svg, fr.x1, 14, 'no finite mean: it never settles', { 'text-anchor': 'end', class: 'k-t-muted' });
       runs.forEach(function (r, i) {
         var now = i === runs.length - 1, k = 1, pts = r.filter(function (p) { if (p[0] < k && p[0] !== r.length) return false; k = Math.max(p[0] + 1, p[0] * 1.012); return true; });
         V.line(g, pts, { x: x, y: y, color: now ? 'c2' : 'viz-3', width: now ? 2.2 : 1.3 });

@@ -4,7 +4,7 @@
 .k-stat-pic > svg { display: block; width: 100%; height: auto; }
 @media (max-width: 760px) { .k-stat-split { grid-template-columns: minmax(0, 1fr); } }
 
-.k-stat-line { min-height: 28px; margin: 0 0 var(--s2) !important; color: var(--ink); font: 600 17px/28px var(--sans); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+.k-stat-line { contain: inline-size; min-height: 28px; margin: 0 0 var(--s2) !important; color: var(--ink); font: 600 17px/28px var(--sans); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
 .k-stat-line b { font-weight: 700; }
 .k-stat-line.is-bad { color: var(--danger); font-size: 14px; white-space: normal; }
 @media (max-width: 480px) { .k-stat-line { font-size: 15px; } }
@@ -32,6 +32,3 @@ html:not(.k-pointer) .k-svg [data-drag]:focus-visible > .k-stat-glow { stroke: v
 .k-stat-facts dd { margin: 0; color: var(--ink); font: 600 14px/1.4 var(--mono); text-align: right; }
 .k-stat-read { max-width: 74ch; margin: var(--s4) 0 0 !important; color: var(--ink-2); font-size: 14px; line-height: 1.6; text-wrap: pretty; }
 @media (max-width: 760px) { .k-viz[class*="k-stat-"] .k-control:has(.k-btns) { padding-bottom: var(--s2); } }
-/* Lúc hình chưa dựng: lời chú nằm sẵn ở đáy chỗ giữ trước, dựng xong không bị đẩy đi */
-.k-viz[class*="k-stat-"]:not(.is-ready) { display: flex; flex-direction: column; }
-.k-viz[class*="k-stat-"]:not(.is-ready) > .k-viz__caption { margin-top: auto; }

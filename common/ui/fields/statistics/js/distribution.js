@@ -23,6 +23,7 @@ Kit.define('stat-distribution', function (Kit) {
       if (D.discrete) { lo = Math.floor(lo) - .7; hi = Math.ceil(hi) + .7; }
       dom = [lo, hi];
     }
+    function near() { return dom; }
     function tick() { return D.discrete ? 1 : S.step(dom[1] - dom[0], 200); }
     function fromP(p) { var c = D.cut(find, p); if (c[0] != null) a = c[0]; if (c[1] != null) b = c[1]; }
     a = b = null; range();
@@ -31,7 +32,7 @@ Kit.define('stat-distribution', function (Kit) {
     range();
 
     var line = S.line(f.stage), pic = Kit.h('div', { class: 'k-stat-pic' }); f.stage.appendChild(pic);
-    var fa = S.field({ label: 'Lower cut-off a', step: tick, on: function (v) { put('a', v, true); } }), fb = S.field({ label: 'Upper cut-off b', step: tick, on: function (v) { put('b', v, true); } });
+    var fa = S.field({ label: 'Lower cut-off a', step: tick, near: near, on: function (v) { put('a', v, true); } }), fb = S.field({ label: 'Upper cut-off b', step: tick, near: near, on: function (v) { put('b', v, true); } });
     var fp = S.field({ label: 'Probability', step: function () { return .01; }, on: function (p) { if (!(p > 0 && p < 1)) { fp.bad(true); line.bad('Probability must be between 0 and 1.'); return; } asked = p; fromP(p); range(); sync('p'); } });
     var sel = S.select({ label: 'Distribution', options: ids.map(function (k) { return [k, C.DISTS[k].name]; }), value: id, on: function (k) { change(k, {}, 'dist'); } });
     var slots = [0, 1, 2].map(function (i) { var s = S.field({ label: '', step: function () { return (C.DISTS[id].params[i] || {}).step; }, on: function (v) { var o = {}; o[C.DISTS[id].params[i].key] = v; change(id, Object.assign({}, D.params, o), i); } }); return s; });
@@ -107,10 +108,10 @@ Kit.define('stat-distribution', function (Kit) {
         var off = c[1] < dom[0] ? '← ' : c[1] > dom[1] ? ' →' : '', px = X(Kit.clamp(c[1], dom[0], dom[1]));
         S.handle(svg, { key: c[0], x: px, y0: fr.y0, y1: fr.y1, color: 'c2', value: c[1], label: (c[0] === 'a' ? 'Lower' : 'Upper') + ' cut-off, arrow keys move it', text: off === '← ' ? off + S.num(c[1], disc ? 0 : null) : S.num(c[1], disc ? 0 : c[1] >= 10 ? 2 : 3) + off });
       });
-      var P = D.P(find, a, b), A = S.num(a), B = S.num(b), ev = find === 'left' ? 'P(X ≤ ' + B + ')' : find === 'right' ? 'P(X ≥ ' + A + ')' : find === 'between' ? 'P(' + A + ' ≤ X ≤ ' + B + ')' : 'P(X ≤ ' + A + ') + P(X ≥ ' + B + ')';
-      line.say([ev + ' = ', Kit.h('b', null, S.sig(P, 4)), disc && asked != null && Math.abs(P - asked) > 1e-9 ? Kit.h('small', null, 'closest to ' + S.num(asked)) : '']);
+      var P = D.P(find, a, b), rest = D.Q(find, a, b), A = S.num(a), B = S.num(b), ev = find === 'left' ? 'P(X ≤ ' + B + ')' : find === 'right' ? 'P(X ≥ ' + A + ')' : find === 'between' ? 'P(' + A + ' ≤ X ≤ ' + B + ')' : 'P(X ≤ ' + A + ') + P(X ≥ ' + B + ')';
+      line.say([ev + (P > .99995 && rest > 0 ? ' ' : ' = '), Kit.h('b', null, P > .99995 && rest > 0 ? '> 0.9999' : S.sig(P, 4)), disc && asked != null && Math.abs(P - asked) > 1e-9 ? Kit.h('small', null, 'closest to ' + S.num(asked)) : '']);
       var put1 = function (k, t) { V.put(Kit.$('[data-k=' + k + ']', out), t); };
-      put1('mean', S.num(D.mean)); put1('sd', S.num(D.sd)); put1('median', S.num(D.inv(.5))); put1('rest', S.sig(1 - P, 4));
+      put1('mean', S.num(D.mean)); put1('sd', S.num(D.sd)); put1('median', S.num(D.inv(.5))); put1('rest', rest > .99995 && P > 0 ? '> 0.9999' : S.sig(rest, 4));
       svg.setAttribute('aria-label', D.name + ' distribution. ' + ev + ' = ' + S.sig(P, 4));
     }
     sync();

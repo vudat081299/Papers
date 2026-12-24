@@ -2,20 +2,22 @@
    S.calc                         phần tính (js/calc.js)
    S.num(v, d)                    số có dấu phẩy ngăn nghìn, tối đa d chữ số thập phân, bỏ số 0 thừa; không ghi d: bốn chữ số có nghĩa. S.sig(v, n): đúng n chữ số có nghĩa, số rất nhỏ viết 1.2 × 10⁻⁹
    S.p(p)                         p-value: 0.0312; nhỏ hơn 0.0001 thì "< 0.0001". S.eq(p): "= 0.0312" / "< 0.0001"
-   S.pct(v, d)                    0.124 → "12.4%"
+   S.pct(v, d)                    0.124 → "12.4%"; chưa tròn 0 hay 100% thì ghi "< 0.1%", "> 99.9%"
+   S.near(scale)                  hàm viết số với số chữ thập phân hợp với độ lớn scale (sai số chuẩn, độ lệch…; S.dec(scale) là số chữ ấy), giữ số 0 cuối để hai đầu khoảng thẳng hàng
    S.parse(chữ)                   chữ người dùng gõ → số: nhận 1,250 · 0,05 · −3 · 1e-4 · 3/8; không đọc được → NaN
    S.step(range, n)               bước tròn (1, 2, 5 × 10^k) để chia range thành khoảng n bước
+   S.fit(v, w, d)                 S.num, không vừa w px thì viết gọn 1.23M
    S.cut(chữ, w)                  cắt bằng dấu … cho vừa w px (cỡ chữ 12)
    S.split(stage, side)           → {pic, side}: hình bên trái, phần chữ bên phải (rộng side px, mặc định 300); màn hẹp thì xếp dọc
    S.line(parent)                 dòng kết quả lớn, một hàng cao cố định, chữ dài thì nhỏ lại cho vừa; .say(chữ | [node]), .bad(chữ)
    S.board(f, pic, {h, paint, label, drag, keep})   svg vẽ lại theo bề rộng (keep: không xoá phần tử cũ); paint(svg, w, h); h: số hoặc hàm(w). → {svg, paint}. Giữ focus theo data-drag, data-key
    S.slider({label, min, max, step, value, fmt, on})   → {el, set, get, range, input}
-   S.field({label, value, on(v, chữ)})   ô gõ số → {el, input, set(v), bad(bool)}; on chỉ chạy khi đọc được số
+   S.field({label, value, on(v), near})   ô gõ số → {el, input, set(v), bad(bool)}; on chỉ chạy khi đọc được số. near() → [lo, hi]: "1,645" là 1.645 hay 1,645 thì chọn số nằm trong vùng ấy
    S.select({label, options: [[v, chữ]], value, on})   → {el, set}
    S.btns([{label, on, primary}])   hàng nút
    S.table(head, caption)         bảng k-table gọn trong khung cuộn; .fill([{cells, hl, bad}]) — ô là chữ, số đã định dạng ({num: chữ}) hoặc Node
    S.facts(parent)                danh sách tên – số; .fill([[tên, số], …])
-   S.px(v), S.snap(v), S.left(svg, x)   làm tròn theo điểm ảnh thật (xuống, gần nhất, mép trái của lưới)
+   S.snap(v), S.left(svg, x)      làm tròn theo điểm ảnh thật (gần nhất, mép trái của lưới); làm tròn xuống: Kit.px
    S.move(el, keyframes, {duration, delay})   chuyển động ngắn bằng Web Animations, bỏ qua khi giảm chuyển động
    S.guide(g, x1, y1, x2, y2)     vạch dóng đứt nét. S.handle(g, {key, x, y0, y1, label, value, color, text})   vạch đứng kéo được
    S.drag(svg, {start, move(key, point, from), key(key, dx, dy)})
@@ -42,8 +44,16 @@ Kit.define('stat', function (Kit) {
   };
   S.p = function (p) { return p < 1e-4 ? '< 0.0001' : p > .9999 ? '> 0.9999' : trim(V.fmt(p, 4)); };
   S.eq = function (p) { var s = S.p(p); return /^[<>]/.test(s) ? s : '= ' + s; };
-  S.pct = function (v, d) { return S.num(v * 100, d == null ? 1 : d) + '%'; };
-  S.parse = function (t) {
+  S.pct = function (v, d) {
+    if (d == null) d = 1;
+    var e = Math.pow(10, -d), p = v * 100;
+    return p > 1e-10 && p < e / 2 ? '< ' + V.fmt(e, d) + '%' : p < 100 - 1e-10 && p > 100 - e / 2 ? '> ' + V.fmt(100 - e, d) + '%' : S.num(p, d) + '%';
+  };
+  S.dec = function (scale, least) { return scale > 0 && isFinite(scale) ? Kit.clamp(2 - Math.floor(Math.log10(scale)), least || 0, 12) : 3; };
+  S.near = function (scale) { var d = S.dec(scale); return function (v) { return isFinite(v) ? V.fmt(v, d) : S.num(v); }; };
+  S.parse = function (t, near) {
+    var one = near && /^\s*([-−–]?\d{1,3}),(\d{3})\s*$/.exec(t);      // một dấu phẩy, ba chữ số sau: phần nghìn hay phần thập phân tuỳ vùng đang vẽ
+    if (one) { var big = S.parse(one[1] + one[2]), small = S.parse(one[1] + '.' + one[2]); return (big < near[0] || big > near[1]) && small >= near[0] && small <= near[1] ? small : big; }
     t = String(t).trim().replace(/[−–]/g, '-').replace(/\s/g, '');
     if (/^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, ''); else if (t.indexOf('.') < 0) t = t.replace(',', '.');
     var m = t.match(/^(-?[\d.]+)\/([\d.]+)$/);
@@ -55,6 +65,7 @@ Kit.define('stat', function (Kit) {
     var raw = range / (n || 50), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
     return +((f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p).toPrecision(1);
   };
+  S.fit = function (v, w, d) { var s = S.num(v, d); return s.length * 7.2 <= w ? s : V.compact(v, 3); };
   S.cut = function (s, w) { var room = Math.max(3, Math.floor(w / 6.4)); s = String(s); return s.length <= room ? s : s.slice(0, room - 1).trim() + '…'; };
 
   S.split = function (stage, w) {
@@ -99,13 +110,13 @@ Kit.define('stat', function (Kit) {
     var input = Kit.h('input', { class: 'k-input', type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', value: o.value == null ? '' : o.value }), name = Kit.h('span', { class: 'k-control__label' }, o.label);
     var el = Kit.h('label', { class: 'k-control' }, [name, input]);
     function bad(on) { if (on) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); }
-    input.addEventListener('input', function () { var v = S.parse(input.value); bad(isNaN(v)); if (!isNaN(v)) o.on(v); });
+    input.addEventListener('input', function () { var v = S.parse(input.value, o.near && o.near()); bad(isNaN(v)); if (!isNaN(v)) o.on(v); });
     input.addEventListener('keydown', function (e) {   // ↑ ↓ như ô số thường
-      var d = { ArrowUp: 1, ArrowDown: -1 }[e.key], v = S.parse(input.value), s = o.step ? o.step() : 0;
+      var d = { ArrowUp: 1, ArrowDown: -1 }[e.key], v = S.parse(input.value, o.near && o.near()), s = o.step ? o.step() : 0;
       if (!d || isNaN(v) || !s) return;
       e.preventDefault(); v = +(v + d * s * (e.shiftKey ? 10 : 1)).toPrecision(12); set(v); bad(false); o.on(v);
     });
-    function set(v) { input.value = typeof v === 'string' ? v : v == null || isNaN(v) ? '' : !isFinite(v) ? S.num(v) : String(+(+v).toPrecision(6)).replace('-', '−'); bad(false); }
+    function set(v) { input.value = typeof v === 'string' ? v : v == null || isNaN(v) ? '' : !isFinite(v) ? S.num(v) : String(+(+v).toPrecision(Math.max(6, Math.min(15, Math.floor(Math.log10(Math.abs(v) || 1)) + 3)))).replace('-', '−'); bad(false); }
     if (o.value != null) set(o.value);
     return { el: el, input: input, set: set, bad: bad, label: function (t) { name.textContent = t; } };
   };
@@ -142,7 +153,6 @@ Kit.define('stat', function (Kit) {
   };
 
   /* Lưới điểm ảnh: bước và mép rơi đúng điểm ảnh thật để khe đều nhau */
-  S.px = function (v) { var r = window.devicePixelRatio || 1; return Math.floor(v * r + 1e-6) / r; };
   S.snap = function (v) { var r = window.devicePixelRatio || 1; return Math.round(v * r) / r; };
   /** Mép trái (≥ x) của lưới sao cho rơi đúng điểm ảnh thật của màn hình. */
   S.left = function (svg, x) { var r = window.devicePixelRatio || 1, o = svg.getBoundingClientRect().left + window.scrollX; return Math.ceil((o + x) * r - 1e-6) / r - o; };
