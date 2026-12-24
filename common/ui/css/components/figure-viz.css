@@ -4,6 +4,16 @@
 .k-viz__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
 .k-viz__title { flex: 1 1 220px; margin: 0 !important; color: var(--ink); font: 650 var(--fs-md)/1.35 var(--display) !important; letter-spacing: 0 !important; }
 .k-viz__title .k-label { display: block; margin-bottom: 2px; }
+/* Màn hẹp: nút Reset ([data-act=reset]) nằm góc phải, ngang hàng nhãn nhỏ của tiêu đề; không rớt xuống một hàng riêng dưới các nút khác. */
+@media (max-width: 760px) {
+  .k-viz__head:has([data-act=reset]) { position: relative; }
+  .k-viz__head:has([data-act=reset]) .k-label { padding-right: 52px; }
+  .k-viz__head:has([data-act=reset]) > .k-btns { flex-basis: 100%; }   /* nút khác xuống hàng dưới, không chen dưới Reset */
+  .k-viz__head [data-act=reset] { position: absolute; top: 3px; right: var(--s1); }
+  .k-viz__head > .k-btns:not(:has(> :not([data-act=reset]))) { display: contents; }
+}
+@media (max-width: 760px) and (pointer: coarse) { .k-viz__head [data-act=reset] { top: -3px; } }
+.k-viz [data-act=play] { min-width: 5em; }    /* Play ↔ Pause: nút không đổi bề rộng */
 .k-viz__stage { position: relative; display: block; padding: var(--s3); background: var(--bg); }
 .k-viz__stage > svg, .k-viz__stage > canvas { display: block; width: 100%; height: auto; }
 .k-viz__stage--flush { padding: 0; }
@@ -17,14 +27,15 @@
 .k-viz__body { padding: var(--s3) var(--s4); }
 /* Hàng nút đặt thẳng trong figure (ngoài head / body / controls) cũng có lề như các khối khác. */
 .k-viz > .k-btns { padding: var(--s2) var(--s4); border-top: 1px solid var(--line-2); }
+.k-viz__body > :first-child { margin-top: 0; }
 .k-viz__body > :last-child { margin-bottom: 0; }
 .k-viz__caption { padding: var(--s3) var(--s4) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
 .k-viz__caption > :last-child { margin-bottom: 0; }
-.k-readouts { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); margin: 0; padding: var(--s2) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-3); font-size: 13px; }
-.k-readouts > div { display: flex; align-items: baseline; gap: var(--s2); }
-.k-readouts dt { margin: 0; }
+.k-readouts { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--s1) var(--s5); margin: 0; padding: var(--s2) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-3); font-size: 13px; }
+.k-readouts > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); }   /* số dài thì xuống dòng dưới nhãn, nhãn không gãy */
+.k-readouts dt { margin: 0; white-space: nowrap; }
 .k-readouts dd { margin: 0; color: var(--ink); font: 600 13px/1.6 var(--mono); }
-.k-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: 0; padding: 0 !important; color: var(--ink-2); font-size: 13px; list-style: none; }
+.k-legend { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--s1) var(--s4); margin: 0; padding: 0 !important; color: var(--ink-2); font-size: 13px; list-style: none; }
 .k-legend li { display: inline-flex; align-items: center; gap: var(--s2); margin: 0 !important; }
 .k-swatch { flex: none; width: 14px; height: 10px; border-radius: 3px; background: var(--c, var(--c1)); }
 .k-swatch--line { height: 0; border-top: 2.5px solid var(--c, var(--c1)); border-radius: 0; background: none; }
@@ -93,7 +104,8 @@ button.k-token { cursor: pointer; transition: background var(--dur) var(--ease),
   .k-viz.is-docked > .k-controls { display: flex; flex-wrap: wrap; gap: 2px var(--s4); padding-block: var(--s2); }
   .k-viz.is-docked > .k-controls > * { flex: 1 1 130px; }
   .k-viz.is-docked > .k-controls > .k-control:has(> .k-input) { flex-basis: 90px; }
-  .k-viz.is-docked > .k-controls > .k-control:has(.k-btn-group, .k-btn) { flex: 1 1 auto; }
+  .k-viz.is-docked > .k-controls > .k-control:has(.k-btn-group, .k-btn), .k-viz.is-docked > .k-controls > .k-btns { flex: 1 1 auto; }
+  :is(.k-viz.is-docked, .k-viz__dock) > .k-controls:has(> .k-control > .k-btn-group) { row-gap: var(--s2); }   /* nhóm nút không dính nhãn của hàng dưới */
   .k-viz.is-docked > .k-controls .k-control:has(.k-btn-group, .k-btn) > .k-control__label { contain: inline-size; }
   .k-viz.is-docked-ro > .k-readouts { padding-bottom: calc(var(--s2) + var(--sa-b)); }
   /* Điều khiển trên sân khấu (tuỳ chọn cho từng hình). */

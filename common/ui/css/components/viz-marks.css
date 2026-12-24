@@ -17,7 +17,8 @@
 .k-svg .k-pt--drag.is-drag { cursor: grabbing; }
 .k-svg .k-cursor__line { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
 
-/* Lưới có khung trượt */
+/* Lưới có khung trượt (luôn vừa khung nên panel không cần cuộn; để vòng focus không bị cắt) */
+.k-viz__panel:has(> .k-svg > .k-wgrid) { overflow: visible; }
 .k-svg .k-cell--px { stroke: var(--line-strong); }
 .k-svg .k-wgrid__win { fill: none; stroke: var(--c4); stroke-width: 3; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .k-svg .k-wgrid__win { transition: transform .2s var(--ease); } }
@@ -58,6 +59,8 @@
 
 /* Danh sách xếp hạng (V.rank) */
 .k-rank { display: grid; gap: var(--s1); margin: 0 !important; padding: 0 !important; list-style: none; }
+/* V.rank({perCol: n}): màn rộng thì chảy theo cột, n mục một cột, giữ sẵn n hàng nên thêm mục không đổi chiều cao. */
+@media (min-width: 761px) { .k-rank--cols { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--k-rank-rows), minmax(calc(var(--h-sm) + var(--s2) + 2px), auto)); } }
 .k-rank__item { display: flex; align-items: center; gap: var(--s1); margin: 0 !important; padding: var(--s1) var(--s1) var(--s1) var(--s3); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
 .k-rank__n { flex: none; width: 1.6em; color: var(--ink-3); font: 600 13px/1.4 var(--mono); }
 .k-rank__t { flex: 1 1 0; min-width: 0; color: var(--ink-3); font-size: 13px; line-height: 1.4; }

@@ -64,24 +64,30 @@
       while (P.length > 1) P = P.slice(1).map(function (q, i) { return [P[i][0] + (q[0] - P[i][0]) * t, P[i][1] + (q[1] - P[i][1]) * t]; });
       return P[0];
     }
-    /* Số trên cung: thử đỉnh cung trước, rồi dịch dọc theo cung (trên / dưới nét), lấy chỗ ít đè lên cung và số khác nhất. */
+    /* Số trên cung: thử đỉnh cung trước, rồi dịch dọc theo cung (trên / dưới nét), lấy chỗ ít đè lên cung và số khác nhất;
+       số luôn phải gần cung của nó hơn mọi cung khác. */
     function label(arcs) {
       var k = V.fontK(svg), lw = 7.4 * 4 * k, lh = 13 * k, dots = [], placed = [];
-      arcs.forEach(function (a) { for (var t = 0; t <= 1; t += 0.02) { var p = at(a.P, t); dots.push([p[0], p[1], a.sw / 2 + 1]); } });
-      function cost(x, y) {   // x: giữa số, y: chân số
-        var l = x - lw / 2, r = x + lw / 2, t = y - lh * 0.8, b = y + 2, s = 0;
-        dots.forEach(function (d) { if (d[0] > l - d[2] && d[0] < r + d[2] && d[1] > t - d[2] && d[1] < b + d[2]) s += 3; });
+      arcs.forEach(function (a, n) { a.n = n; for (var t = 0; t <= 1; t += 0.02) { var p = at(a.P, t); dots.push([p[0], p[1], a.sw / 2 + 1, n]); } });
+      function cost(x, y, me) {   // x: giữa số, y: chân số; me: cung của số này
+        var l = x - lw / 2, r = x + lw / 2, t = y - lh * 0.8, b = y + 2, s = 0, own = 1e9, other = 1e9;
+        dots.forEach(function (d) {
+          var g = Math.hypot(Math.max(l - d[0], 0, d[0] - r), Math.max(t - d[1], 0, d[1] - b)) - d[2];
+          if (d[3] === me) { own = Math.min(own, g); if (g < 0) s += 0.3; } else { other = Math.min(other, g); if (g < 0) s += 3; }
+        });
+        if (Math.max(own, 0) + 2 > other) s += 30;   // gần cung khác hơn cung của mình: người đọc gán nhầm số
         placed.forEach(function (q) { if (Math.abs(q[0] - x) < lw + 2 && Math.abs(q[1] - y) < lh) s += 40; });
         if (t < 0 || l < 0 || r > W) s += 60;
         return s;
       }
       arcs.slice().sort(function (a, b) { return at(b.P, 0.5)[1] - at(a.P, 0.5)[1]; }).forEach(function (a) {
         var best = null;
-        [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].forEach(function (t, i) {
+        [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82, 0.9].forEach(function (t, i) {
           var p = at(a.P, t), slope = Math.abs(t - 0.5) * 2;
-          [[0, -a.sw / 2 - 5], [0, a.sw / 2 + lh], [0, a.sw / 2 + lh * 1.6], [(t < 0.5 ? -1 : 1) * Math.sign(a.P[a.P.length - 1][0] - a.P[0][0]) * (lw / 2 + a.sw / 2 + 4), -1]].forEach(function (o, m) {
+          [[0, -a.sw / 2 - 5], [0, a.sw / 2 + lh], [0, a.sw / 2 + lh * 1.6], [(t < 0.5 ? -1 : 1) * Math.sign(a.P[a.P.length - 1][0] - a.P[0][0]) * (lw / 2 + a.sw / 2 + 4), -1],
+            [0, lh * 0.35], [0, -a.sw / 2 - 5 - lh * 0.6]].forEach(function (o, m) {   // cuối: nằm ngay trên cung của nó (chữ có viền nền), nhấc cao hơn
             if (m === 3 && slope < 0.15) return;
-            var x = p[0] + o[0], y = p[1] + o[1], s = cost(x, y) + i * 0.6 + m * 0.4;
+            var x = p[0] + o[0], y = p[1] + o[1], s = cost(x, y, a.n) + i * 0.6 + (m === 4 ? 4 : m * 0.4);
             if (!best || s < best[0]) best = [s, x, y];
           });
         });

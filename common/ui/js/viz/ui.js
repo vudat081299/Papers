@@ -6,7 +6,7 @@
      (đổi thứ tự bằng "layout" của khối viz). Mỗi phần tử của slot thay vào đúng chỗ đó; thiếu chỗ thì chèn trước figcaption.
      Phần tử: Node, hoặc mảng h-literal [tag, attrs?, ...con] — tag viết được 'div.k-controls', con là chuỗi hoặc h-literal.
    Lối tắt: V.ui.btns([{label, act, pressed, ghost, attrs}]) → div.k-btns; V.ui.range({label, output, min, max, step, value, attrs})
-     → label.k-control; V.ui.controls([...]) → div.k-controls; V.ui.readouts([[key, 'Label'], …]) → dl.k-readouts (dd[data-k=key]).
+     → label.k-control (label: chuỗi hoặc Node); V.ui.controls([...]) → div.k-controls; V.ui.readouts([[key, 'Label'], …]) → dl.k-readouts (dd[data-k=key]).
    V.ui.text(fig, key) → lời trong trường "texts" của khối viz (ghi chú đổi theo trạng thái), dạng DocumentFragment.
    Sau khi chèn: chạy lại trợ năng (aria-label thanh trượt) và dock điện thoại cho figure. */
 (function (Kit) {
@@ -63,7 +63,7 @@
   V.ui.range = function (o) {
     var a = Object.assign({ class: 'k-range', type: 'range', min: o.min, max: o.max, step: o.step, value: o.value }, o.attrs || {});
     return Kit.h('label', { class: 'k-control' }, [
-      Kit.h('span', { class: 'k-control__label' }, [o.label + ' ', Kit.h('output', null, o.output || '')]),
+      Kit.h('span', { class: 'k-control__label' }, [o.label && o.label.nodeType ? o.label : o.label + ' ', Kit.h('output', null, o.output || '')]),
       Kit.h('input', a)
     ]);
   };

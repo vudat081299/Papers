@@ -1,12 +1,13 @@
 /* viz/rank.js — danh sách xếp hạng đổi thứ tự bằng nút ↑ ↓ (người chấm xếp câu trả lời, độ ưu tiên…).
-   const r = V.rank(parent, items, {label, onChange});  r.get() → [id…];  r.set(items)
+   const r = V.rank(parent, items, {label, onChange, perCol});  r.get() → [id…];  r.set(items)
+     perCol: n — màn rộng thì xếp thành cột, n mục một cột.
      items: chuỗi, hoặc {id, label, note, color}. onChange(ids) gọi sau mỗi lần đổi chỗ; focus đi theo mục vừa chuyển. CSS: .k-rank ở viz-marks.css. */
 (function (Kit) {
   'use strict';
   var V = Kit.viz, h = Kit.h;
   V.rank = function (parent, items, o) {
     o = o || {};
-    var ol = h('ol', { class: 'k-rank', 'aria-label': o.label || 'Ranking, best first' });
+    var ol = h('ol', { class: 'k-rank' + (o.perCol ? ' k-rank--cols' : ''), style: o.perCol ? '--k-rank-rows: ' + o.perCol : null, 'aria-label': o.label || 'Ranking, best first' });
     function norm(l) { return l.map(function (x) { return typeof x === 'object' ? x : { id: x, label: x }; }); }
     function ids() { return items.map(function (x) { return x.id; }); }
     function btn(i, d) {

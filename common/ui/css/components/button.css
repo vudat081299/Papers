@@ -71,3 +71,8 @@
 .k-btn-group > .k-btn[aria-pressed=true], .k-btn-group > .k-btn[aria-pressed=true]:not(:disabled):hover { border-color: var(--line); background: var(--pill); color: var(--ink); box-shadow: var(--shadow-1); }
 .k-btn-group:has(> [aria-pressed]) > .k-btn--sm { min-height: calc(var(--h-sm) - 6px); }
 @media (pointer: coarse) { .k-btn-group:has(> [aria-pressed]) > .k-btn { min-height: var(--h-touch); } }
+/* Nhiều nút: xuống dòng trong viên, không giấu nút sau mép cuộn. Màn hẹp tự bật; .k-btn-group--wrap: mọi bề rộng;
+   .k-btn-group--pairs: màn hẹp xếp hai nút một hàng (bốn nút dài). */
+.k-btn-group--wrap { flex-wrap: wrap; overflow: visible; }
+@media (max-width: 760px) { .k-btn-group:has(> [aria-pressed]) { flex-wrap: wrap; overflow: visible; } }
+@media (max-width: 480px) { .k-btn-group--pairs:has(> [aria-pressed]) { display: inline-grid; grid-template-columns: repeat(2, auto); } }

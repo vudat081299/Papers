@@ -5,7 +5,7 @@
    A.build(cols, {min}) → div.k-arch (nhiều cột thì --cols; min: bề rộng tối thiểu một cột, px).
    A.mark(root, step, {scope}) — khối có data-step chứa step thì .is-on, còn lại .is-dim (khối trong nhóm đang on không mờ);
      scope: 'col' = chỉ mờ các cột không có khối nào đang on. step: null = bỏ hết trạng thái. data-step nhận nhiều số: step: '3 5'.
-   A.link(root, from, to, {color}) — mũi tên ngang từ mép phải khối from sang mép trái khối to ở cột bên cạnh (encoder → cross-attention); tự vẽ lại khi
+   A.link(root, from, to, {color, fromAt, toAt}) — fromAt, toAt: 'top' | 'middle' (mặc định) | 'bottom', chỗ cắm trên cạnh khối (tránh chữ). Mũi tên ngang từ mép phải khối from sang mép trái khối to ở cột bên cạnh (encoder → cross-attention); tự vẽ lại khi
      đổi cỡ, tự ẩn khi các cột xếp dọc trên điện thoại (ghi quan hệ ấy cả bằng chữ trong note). */
 (function (Kit) {
   'use strict';
@@ -39,13 +39,15 @@
     function on2(g) { return g.hasAttribute('data-step') && on(g); }
   };
   A.link = function (root, from, to, o) {
+    o = o || {};
+    function port(r, at) { return at === 'top' ? r.top + Math.min(14, r.height / 2) : at === 'bottom' ? r.bottom - Math.min(14, r.height / 2) : r.top + r.height / 2; }
     var svg = V.el('svg', { class: 'k-arch__links', 'aria-hidden': 'true' }, root);
     function draw() {
       V.clear(svg);
       var R = root.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
       if (!R.width || b.left <= a.right) return;
-      var x1 = a.right - R.left, x2 = b.left - R.left, y1 = a.top + a.height / 2 - R.top, y2 = b.top + b.height / 2 - R.top, col = from.closest('.k-arch__col');
-      var mx = col ? Math.max(x1 + 4, col.getBoundingClientRect().right - R.left + 5) : x1 + 8, c = (o && o.color) || 'var(--c2)';   // đi dọc trong khe giữa hai cột
+      var x1 = a.right - R.left, x2 = b.left - R.left, y1 = port(a, o.fromAt) - R.top, y2 = port(b, o.toAt) - R.top, col = from.closest('.k-arch__col');
+      var mx = col ? Math.max(x1 + 4, col.getBoundingClientRect().right - R.left + 5) : x1 + 8, c = o.color || 'var(--c2)';   // đi dọc trong khe giữa hai cột
       V.el('path', { d: 'M' + x1 + ',' + y1 + 'H' + mx + 'V' + y2 + 'H' + (x2 - 7), fill: 'none', stroke: c, 'stroke-width': 1.75, 'stroke-linejoin': 'round' }, svg);
       V.vector(svg, x2 - 9.1, y2, x2, y2, { color: c, width: 1.75 });
     }

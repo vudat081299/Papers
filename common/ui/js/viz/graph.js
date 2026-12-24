@@ -5,7 +5,8 @@
      bar: {v, max, cap, color}: hộp có thanh tải (text trái, sub phải, note dưới thanh); phần vượt cap màu danger, vạch ở cap.
      onClick(id): node bấm được bằng chuột, chạm, Enter / Space, có vòng focus; pressed: aria-pressed.
    edge: {from, to, id, text, text2, color, color2, weight, width, dash, curve, arrow, on, dim}; id mặc định "from-to".
-     text nằm phía trên (cạnh dọc: bên trái), text2 phía ngược lại, đặt theo pháp tuyến của cạnh và tránh node, cạnh, nhãn khác.
+     text nằm phía trên (cạnh dọc: bên trái), text2 phía ngược lại, đặt theo pháp tuyến của cạnh và tránh node, cạnh, nhãn khác;
+     hết chỗ sát cạnh thì lùi ra xa và có vạch dẫn.
      weight: số có dấu → nét dày theo |weight|, c1 dương / c2 âm, text mặc định là chính số ấy.
      curve: true — cong ngang giữa hai cột node; nhiều cạnh vào / ra cùng một node tự xoè chỗ cắm.
    g.update({nodes: {id: {…}}, edges: {id: {…}}}) — vá thuộc tính (cả x, y) rồi vẽ lại tại chỗ, không mất focus.
@@ -99,6 +100,7 @@
       } else {
         var L = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, r1 = reach(a, ux, uy) + 1, r2 = reach(b, ux, uy) + 2;
         P = [[a.x + ux * r1, a.y + uy * r1], [b.x - ux * r2, b.y - uy * r2]];
+        if (arrow) hd = Math.min(hd, Math.max(4, (L - r1 - r2) * 0.7));   // cạnh rất ngắn: đầu mũi tên nhỏ lại, không biến mất
         V.vector(g, P[0][0], P[0][1], P[1][0], P[1][1], { color: col, width: w, dash: e.dash, head: hd });
       }
       g.classList.toggle('is-dim', !!e.dim);
@@ -114,9 +116,9 @@
           var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
           if (ny > 0.02 || Math.abs(ny) <= 0.02 && nx > 0) { nx = -nx; ny = -ny; }   // pháp tuyến hướng lên (cạnh dọc: sang trái)
           [1, -1].forEach(function (s) {
-            [0, 10, 22, 36].forEach(function (ext, i) {
+            [0, 5, 10, 16, 22, 36, 54, 74].forEach(function (ext, i) {
               var d = (w * Math.abs(nx) + h * Math.abs(ny)) / 2 + e._w / 2 + 3 + ext;
-              out.push({ id: t + '/' + s + '/' + i, x: a[0] + dx * f + nx * s * d, y: a[1] + dy * f + ny * s * d, cost: Math.abs(t - 0.5) * 24 + ext * 1.1 + (s === side ? 0 : 16) });
+              out.push({ id: t + '/' + s + '/' + i, far: ext > 22, ax: a[0] + dx * f, ay: a[1] + dy * f, x: a[0] + dx * f + nx * s * d, y: a[1] + dy * f + ny * s * d, cost: Math.abs(t - 0.5) * 24 + ext * 1.1 + (s === side ? 0 : 16) });
             });
           });
         });

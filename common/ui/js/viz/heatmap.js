@@ -4,29 +4,46 @@
    Ô null / NaN / ±Infinity = ô bị che (ví dụ causal mask): kẻ sọc, không màu, không số, không tính vào min / max.
    values: true để in số trong ô (chữ đen / trắng tự chọn theo nền). onHover(i, j, v), onLeave(), onClick(i, j).
    hm.update(matrix), hm.focus(r, c) (c bỏ trống = cả hàng), hm.focus(null) bỏ tô. hm.layout = {left, top, cell, w, h} (viewBox).
-   minFont: true → V.minFont trên svg; nhãn hàng / cột luôn được cắt "…" cho vừa ô (chữ đủ trong <title>), kể cả khi chữ được phóng. */
+   colLabels: false → không in nhãn cột (đã có hàng token của V.arcs ngay trên); tooltip vẫn dùng cols.
+   minFont: true → V.minFont trên svg; nhãn cột dài hơn ô thì cả hàng nhãn xoay chéo (hình cao thêm);
+   nhãn hàng dài hơn labelW thì cắt "…" (chữ đủ trong <title>). */
 (function (Kit) {
   'use strict';
   var V = Kit.viz;
   V.heatmap = function (container, M, o) {
     o = o || {};
     var R = M.length, C = (M[0] || []).length, cell = o.cell || 40;
-    var lw = o.rows ? (o.labelW || 72) : 0, th = o.cols ? (o.labelH || 28) : 0;
+    var lw = o.rows ? (o.labelW || 72) : 0, named = o.cols && o.colLabels !== false, th = named ? (o.labelH || 28) : 0;
     var svg = V.svg(container, { w: lw + C * cell + 2, h: th + R * cell + 2, label: o.label || 'Heatmap' });
     if (o.maxW) svg.style.maxWidth = o.maxW + 'px';
     var tip = V.tip(container);
     var labels = [];   // [text node, chuỗi gốc, bề rộng tối đa (đơn vị viewBox)]
-    (o.cols || []).forEach(function (t, j) { labels.push([V.text(svg, lw + j * cell + cell / 2, th - 9, String(t), { 'text-anchor': 'middle', class: 'k-t-mono' }), String(t), cell - 4]); });
+    (named ? o.cols : []).forEach(function (t, j) { labels.push([V.text(svg, lw + j * cell + cell / 2, th - 9, String(t), { 'text-anchor': 'middle', class: 'k-t-mono' }), String(t), cell - 4]); });
     (o.rows || []).forEach(function (t, i) { labels.push([V.text(svg, lw - 8, th + i * cell + cell / 2 + 4, String(t), { 'text-anchor': 'end', class: 'k-t-mono' }), String(t), lw - 12]); });
     /* Nhãn dài hơn ô (hoặc phóng to bởi V.minFont trên màn hẹp) thì cắt bằng "…", chữ đủ nằm trong <title> (rê chuột thấy). */
     function fitLabels() {
       var k = V.fontK(svg), ch = 6.7 * k;   // bề rộng một ký tự mono 11px ≈ 6.7 đơn vị
+      tilt(ch);
       labels.forEach(function (L) {
+        if (L[3]) return;
         var max = Math.max(1, Math.floor(L[2] / ch)), s = L[1];
         L[0].textContent = s.length > max ? s.slice(0, Math.max(1, max - 1)) + '…' : s;
         if (s.length > max) V.el('title', { text: s }, L[0]);
       });
     }
+    /* Nhãn cột không vừa ô: xoay 45°, chữ kết thúc ngay trên cột; nới viewBox lên trên, toạ độ ô không đổi. */
+    function tilt(ch) {
+      var L = labels.slice(0, named ? C : 0), len = Math.max.apply(null, [0].concat(L.map(function (l) { return l[1].length; }))), on = len > Math.floor((cell - 4) / ch), up = 0;
+      if (on) up = Math.max(0, Math.ceil((len * ch + 8) * .71 + 8 - th));
+      L.forEach(function (l, j) {
+        var x = lw + j * cell + cell / 2;
+        l[3] = on;
+        if (on) { l[0].textContent = l[1]; l[0].setAttribute('text-anchor', 'end'); l[0].setAttribute('x', x + 2); l[0].setAttribute('transform', 'rotate(45 ' + (x + 2) + ' ' + (th - 9) + ')'); }
+        else { l[0].setAttribute('text-anchor', 'middle'); l[0].setAttribute('x', x); l[0].removeAttribute('transform'); }
+      });
+      if (up !== tilt.up) { tilt.up = up; svg.setAttribute('viewBox', '0 ' + -up + ' ' + (lw + C * cell + 2) + ' ' + (th + R * cell + 2 + up)); }
+    }
+    tilt.up = 0;
     fitLabels();
     if (o.minFont) V.minFont(svg, Object.assign({ onChange: fitLabels }, typeof o.minFont === 'object' ? o.minFont : {}));
     else if (labels.length) new ResizeObserver(function () { fitLabels(); }).observe(svg);

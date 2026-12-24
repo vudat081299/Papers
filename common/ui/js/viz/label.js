@@ -8,7 +8,7 @@
      tự xếp lại khi V.minFont đổi cỡ chữ.
    V.label(parent, x, y, text, {r, prefer, class, color, box, boxes, segs}) — một nhãn quanh một điểm; trả như V.labels.
    V.segs(points, x, y, width) → segs của một đường cong đã vẽ bằng V.line, để nhãn tránh nó.
-   V.place(items, {box, boxes, segs}) → [{x, y, id, far}] — phần tính, cho helper khác: item {w, h, cands: [{x, y, cost, id}]}, (x, y) là tâm hộp chữ.
+   V.place(items, {box, boxes, segs}) → [{x, y, id, far}] — phần tính, cho helper khác: item {w, h, cands: [{x, y, cost, id, far, ax, ay}]}, (x, y) là tâm hộp chữ.
    V.textBox(textNode) → {w, h, dy} — cỡ chữ thật (dy: từ tâm hộp tới chân chữ); chữ đang ẩn thì ước lượng. */
 (function (Kit) {
   'use strict';
@@ -50,7 +50,8 @@
     var opts = items.map(function (it) {
       return it.cands.map(function (c) {
         var x = Kit.clamp(c.x, B.x0 + it.w / 2, Math.max(B.x0 + it.w / 2, B.x1 - it.w / 2)), y = Kit.clamp(c.y, B.y0 + it.h / 2, Math.max(B.y0 + it.h / 2, B.y1 - it.h / 2));
-        var r = { x: x, y: y, id: c.id, far: c.far, x0: x - it.w / 2, x1: x + it.w / 2, y0: y - it.h / 2, y1: y + it.h / 2 };
+        var r = { x: x, y: y, id: c.id, far: c.far, ax: c.ax, ay: c.ay, x0: x - it.w / 2, x1: x + it.w / 2, y0: y - it.h / 2, y1: y + it.h / 2 };
+        if (c.far && c.ax != null) r.lead = [c.ax, c.ay, Kit.clamp(c.ax, r.x0, r.x1), Kit.clamp(c.ay, r.y0, r.y1), 1];   // vạch dẫn cũng không gạch qua nhãn khác
         r.s = c.cost + 1.5 * Math.hypot(x - c.x, y - c.y);
         boxes.forEach(function (b) { r.s += b.r != null ? hitCircle(r, b) : hit(r, b); });
         segs.forEach(function (s) { r.s += hitSeg(r, s); });
@@ -64,7 +65,7 @@
         var best = null, bs = Infinity;
         list.forEach(function (r) {
           var s = r.s;
-          for (var j = 0; j < items.length && s < bs; j++) if (j !== i && sol[j]) s += hit(r, sol[j]);
+          for (var j = 0; j < items.length && s < bs; j++) if (j !== i && sol[j]) s += hit(r, sol[j]) + (r.lead ? hitSeg(sol[j], r.lead) : 0) + (sol[j].lead ? hitSeg(r, sol[j].lead) : 0);
           if (s < bs) { bs = s; best = r; }
         });
         if (best !== sol[i]) { sol[i] = best; moved = true; }
@@ -113,7 +114,8 @@
         memo[u.key] = s.id;
         u.p.t.setAttribute('x', x); u.p.t.setAttribute('y', +(y + u.p.b.dy).toFixed(1));
         u.p.line.setAttribute('visibility', s.far ? 'visible' : 'hidden');
-        if (s.far) [['x1', u.it.x], ['y1', u.it.y], ['x2', Kit.clamp(u.it.x, s.x0, s.x1)], ['y2', Kit.clamp(u.it.y, s.y0, s.y1)]].forEach(function (q) { u.p.line.setAttribute(q[0], q[1].toFixed(1)); });
+        var ax = s.ax == null ? u.it.x : s.ax, ay = s.ay == null ? u.it.y : s.ay;   // gốc vạch dẫn: chấm, hoặc điểm trên cạnh
+        if (s.far) [['x1', ax], ['y1', ay], ['x2', Kit.clamp(ax, s.x0, s.x1)], ['y2', Kit.clamp(ay, s.y0, s.y1)]].forEach(function (q) { u.p.line.setAttribute(q[0], q[1].toFixed(1)); });
       });
     }
     update();

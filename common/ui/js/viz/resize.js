@@ -24,6 +24,6 @@
   };
   V.innerW = function (el, min, max) {
     var cs = getComputedStyle(el), w = el.clientWidth ? el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : max || 680;
-    return Math.round(Kit.clamp(w, min || 280, max || 680));
+    return Math.round(Kit.clamp(w, min == null ? 280 : min, max || 680));
   };
 })(window.Kit);

@@ -1,6 +1,7 @@
 /* viz/matrix.js — ma trận nhỏ dạng bảng HTML có ngoặc, sửa được từng ô (Q, K, V, output…). CSS: css/components/matrix.css.
-   const m = V.matrix(container, M, {name, rows, cols, editable, step, digits, label, onChange});
-   name: chữ in đậm bên trái (TeX được: 'Q'); rows / cols: nhãn hàng / cột; editable: ô là <input type=number>;
+   const m = V.matrix(container, M, {name, rows, cols, editable, step, digits, label, fit, onChange});
+   name: chữ in đậm bên trái (TeX được: 'Q'); rows / cols: nhãn hàng / cột (không có rows thì không có cột nhãn);
+   fit: true — ô tự hẹp lại (tới 2.2em, không cắt số dài nhất) khi khung hẹp; editable: ô là <input type=number>;
    onChange(M) gọi mỗi lần sửa (M là bản sao số). m.get(), m.set(M), m.mark(r, c, cls) tô hàng r (c bỏ trống)
    hoặc ô (r, c) bằng class cls (mặc định 'is-hl'); m.mark(null) bỏ tô. */
 (function (Kit) {
@@ -9,16 +10,16 @@
   V.matrix = function (container, M, o) {
     o = o || {};
     var R = M.length, C = (M[0] || []).length, digits = o.digits == null ? 3 : o.digits;
-    var cells = [];
+    var cells = [], lab = !!(o.rows && o.rows.some(function (r) { return String(r) !== ''; }));
     var table = Kit.h('table', { class: 'k-matrix__grid' });
     if (o.cols) {
-      var hr = Kit.h('tr', null, [Kit.h('th', { 'aria-hidden': 'true' })].concat(o.cols.map(function (c) { return Kit.h('th', { scope: 'col' }, String(c)); })));
+      var hr = Kit.h('tr', null, (lab ? [Kit.h('td')] : []).concat(o.cols.map(function (c) { return Kit.h('th', { scope: 'col' }, String(c)); })));
       table.appendChild(Kit.h('thead', null, hr));
     }
     var body = Kit.h('tbody');
     for (var i = 0; i < R; i++) {
       var tr = Kit.h('tr');
-      tr.appendChild(Kit.h('th', { scope: 'row' }, o.rows ? String(o.rows[i]) : ''));
+      if (lab) tr.appendChild(Kit.h('th', { scope: 'row' }, String(o.rows[i])));
       cells.push([]);
       for (var j = 0; j < C; j++) {
         var td = Kit.h('td');
@@ -58,6 +59,16 @@
       cells.forEach(function (row, i) { row.forEach(function (x, j) { x.td.classList.toggle(cls, r != null && i === r && (c == null || j === c)); }); });
     }
     set(M);
+    if (o.fit && V.onResize) {
+      var fit = function () {
+        root.style.removeProperty('--k-mx');
+        var w = cells[0][0].el.offsetWidth, em = parseFloat(getComputedStyle(cells[0][0].el).fontSize), over = root.scrollWidth - V.innerW(container, 0, 1e4);
+        if (!(over > 0)) return;
+        var len = Math.max.apply(null, [].concat.apply([], M).map(function (v) { return fmt(v).length; }));   // không cắt số dài nhất
+        root.style.setProperty('--k-mx', Math.max(2.2 * em, len * 0.61 * em + 5, Math.floor(w - over / C)) + 'px');
+      };
+      fit(); V.onResize(container, fit);
+    }
     return { el: root, get: get, set: set, mark: mark };
   };
 })(window.Kit);

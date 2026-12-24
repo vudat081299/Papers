@@ -323,6 +323,9 @@ Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['out
   gắn `.is-docked` khi figure có đúng một `.k-controls` con trực tiếp đang hiện, cao ≤ 40% màn (readouts dính kèm nếu tổng vẫn ≤ 40%).
   Tắt: `data-k-dock="off"`. Bố cục khác: bọc phần phải luôn thấy trong `div.k-viz__dock` (con trực tiếp của figure, luôn dính).
   `.k-viz--controls-top`: đưa `.k-controls` lên trên sân khấu. `.k-viz` dùng `overflow: clip` (không phải hidden) để sticky chạy.
+- Nút Reset (`act: 'reset'`) nằm góc phải đầu hình, ngang nhãn nhỏ; các nút khác ở hàng dưới tiêu đề.
+- Trong `.k-viz__dock`, `.k-controls` có từ 2 ô tự chia 2 cột.
+- Chữ đổi theo trạng thái (readout, chú giải, ghi chú): gọi `V.hold` để hình không đổi chiều cao khi kéo.
 - Chữ SVG không bé hơn 11px: xem `V.minFont` ở bảng Kit.viz.
 
 ### Sơ đồ kiến trúc — `arch.css` (chỉ CSS)
@@ -356,6 +359,7 @@ Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ).
 - Trạng thái: `disabled` (thẻ `<a>`: `aria-disabled="true"`), `.k-btn[aria-pressed=true]` nút bật / tắt (trang tự đổi giá trị),
   `aria-busy="true"` + `disabled` hiện vòng quay. `.k-icbtn[aria-pressed]` không đổi dáng (nút theme dùng nó).
 - `.k-btns`: hàng nút có khoảng cách. `.k-btn-group[role=group][aria-label]`: nút dính liền; các nút có `aria-pressed` thì thành nhóm chọn một (dạng viên).
+- Nhóm chọn một tự xuống dòng ở ≤ 760px. `.k-btn-group--wrap`: xuống dòng ở mọi bề rộng. `.k-btn-group--pairs`: hai nút một hàng ở ≤ 480px.
 - Chọn một trong vài: `.k-btn-group`. Bật / tắt độc lập: `.k-btn[aria-pressed]` đứng riêng. Đừng dùng nút rời cho nhóm chọn một.
 - `data-k-toggle` trên nút hoặc trên `.k-btn-group`: kit tự đổi `aria-pressed` và phát `k:toggle {el, value, pressed}` (`toggle.js`).
   Hình tự đổi `aria-pressed` bằng JS riêng thì đừng gắn.
@@ -412,6 +416,7 @@ API: `Kit.dropdown.init(root)` (quét lại; thường không cần), `enhance(s
 
 `.k-input`, `.k-select`, `.k-range`; lưới `.k-controls` > `label.k-control` > `span.k-control__label` (+ `output`) và ô.
 - `.k-controls` có lề và vạch trên để nằm dưới hình; đứng riêng ngoài hình: thêm `.k-controls--bare`.
+- Số cột tự theo bề rộng: `style="--k-control-min: 140px"` đổi bề rộng nhỏ nhất của ô (mặc định 200px). Cố định cột: `.k-controls--2`, `.k-controls--3`.
 - `span.k-control__hint` sau ô: gợi ý hoặc lời báo lỗi. Ô sai: `aria-invalid="true"`. `textarea.k-input`: ô nhiều dòng.
 - `<select class="k-select">` thành dropdown của kit (mục Dropdown); `data-k-dropdown="off"` giữ ô gốc, khi đó `.k-select` tạo dáng (cao 40px như dropdown).
 - Viền ô nhập, ô chọn, ô đánh dấu, ô ma trận: token `--line-strong` (≥ 3:1 với nền, WCAG 1.4.11). Nút phụ, lựa chọn quiz: `--line-btn`, nhẹ hơn.
@@ -563,15 +568,16 @@ Màu luôn đọc từ token, nên vẽ lại trong `V.onTheme(fn)` là đủ ch
 | `bar.js` | `bars(box, values, {labels, max, fmt, highlight})` → `{update(values)}` |
 | `grouped-bars.js` | `groupedBars(parent, groups, {band, y, base, gap, rx, attrs(i, j, v)})` → `{rects, x(i, j), w}` — cột đứng, mỗi nhóm K chuỗi |
 | `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, values, cell, maxW, fmt, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; ô `null` / `±Infinity` = bị che (kẻ đứt, không số); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
-| `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight; số trên cung tự tránh cung khác |
-| `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, onChange})` → `{get(), set(M), mark(r, c, cls)}` — bảng HTML có ngoặc, CSS ở `matrix.css` |
+| `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight; số trên cung tự tránh cung khác, luôn gần cung của nó nhất |
+| `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, fit, onChange})` → `{get(), set(M), mark(r, c, cls)}` — bảng HTML có ngoặc, CSS ở `matrix.css`; `fit: true`: ô hẹp lại theo khung; không có `rows` thì không có cột nhãn |
 | `slider-bind.js` | `bind(input, fn, {output, fmt})` → `{get, set}`, `control(parent, {label, min, max, step, value, onInput})` |
-| `animate.js` | `loop(fn(dt, t))` → `{start, stop, toggle, running}`, `tween(from, to, ms, fn)`, `ease`, `reduced` |
+| `animate.js` | `loop(fn(dt, t), el)` → `{start, stop, toggle, running}` (có `el` thì tạm dừng khi `el` bị ẩn), `tween(from, to, ms, fn)`, `ease`, `reduced` |
 | `numeric.js` | `softmax(z, T)`, `dot(a, b)` (tích vô hướng), `matvec`, `matmul`, `transpose`, `rng(seed)`, `randn(rng)`, `range`, `sum`, `argmax`, `round` |
 | `marker.js` | `arrow(svg, {color, size, orient})` → `'url(#id)'` cho `marker-end` / `marker-start` |
 | `clip.js` | `clip(svg, frame \| {x, y, width, height}, parent)` → `<g>` bị cắt trong vùng vẽ, gắn vào DOM lúc gọi |
 | `resize.js` | `onResize(el, fn(w), {min, measure, key})` → vẽ lại khi bề rộng đổi > `min` px (mặc định 4), hoặc khi `key(w)` đổi (ví dụ `w < 520`) |
-| `ui.js` | `ui(fig, {head, ui, …})` dựng điều khiển vào chỗ trống của khối viz; `ui.btns(list)`, `ui.range(o)`, `ui.controls(list)`, `ui.readouts(pairs)`, `ui.lit(h-literal)`, `ui.text(fig, key)` (lời trong trường `texts` của khối viz) |
+| `hold.js` | `hold(el \| [el], worst)` → `{update()}`: giữ `min-height` theo trạng thái cao nhất, tự đo lại khi đổi bề rộng và khi font nạp xong |
+| `ui.js` | `ui(fig, {head, ui, …})` dựng điều khiển vào chỗ trống của khối viz; `ui.btns(list)`, `ui.range(o)` (`label`: chữ hoặc Node), `ui.controls(list)`, `ui.readouts(pairs)`, `ui.lit(h-literal)`, `ui.text(fig, key)` (lời trong trường `texts` của khối viz) |
 | `mobile.js` | `minFont(svg, {px: 11, base: 11, max: 1.6})` → `{k(), update(), stop()}`: đặt `--k-fk` trên svg để chữ cỡ `base` hiện ≥ `px` px (kẹp `max`); cũng bật bằng `V.svg(box, {…, minFont: true})` hoặc `data-k-minfont` trên svg / figure. `fontK(svg)` → hệ số đang áp. `dock(figure)` (kit tự gọi; gọi lại sau khi thêm `.k-controls`), `a11y(figure)` |
 
 Lưu ý: rect của heatmap mang `data-r` / `data-c`; điều khiển của trang đừng đặt tên `data-r`, `data-c` (bộ chọn `[data-c]` sẽ trúng ô).
@@ -592,7 +598,7 @@ Chữ SVG trên điện thoại (≥ 11px thật):
 - Mọi nhãn của một hình đưa vào một lần gọi (`V.labels`, `V.scatter`, `V.graph`) thì chúng mới tránh được nhau.
 - Chú giải là `V.legend` (HTML dưới hình), không vẽ chú giải trong SVG.
 - Số âm in bằng "−": `V.fmt` và nhãn trục tự làm; chuỗi tự ghép thì bọc `V.minus(s)`.
-- Tìm loại hình: `kit.html`, mục Diagram types; mã: `demo/viz-gallery.js`, `demo/viz-demo.js`.
+- Tìm loại hình: `kit.html`, mục Visualization (lưới hình thu nhỏ); mã: `demo/viz-gallery.js`, `demo/viz-demo.js`.
 
 | Helper | Dùng cho | File |
 |---|---|---|
@@ -614,7 +620,7 @@ Chữ SVG trên điện thoại (≥ 11px thật):
 | `V.logBars(parent, values, {x0, x1, y, layers, skip})`, `V.pow10(n)` | cột theo layer trên trục log | `log-bars.js` |
 | `V.numberLine(parent, {x, y, ticks})`, `V.mapArrows(parent, values, f, o)` | trục số, ánh xạ z → x | `map-axis.js` |
 | `V.arch.box / arrow / add / res / group / col / build / mark / link` | sơ đồ khối `.k-arch` theo stepper | `arch.js` |
-| `V.rank(parent, items, {onChange})` | danh sách xếp hạng ↑ ↓ | `rank.js` |
+| `V.rank(parent, items, {onChange, perCol})` | danh sách xếp hạng ↑ ↓; `perCol: 5`: quá 5 mục thì sang cột mới ở màn rộng | `rank.js` |
 | `V.clipSeg(seg, frame)`, `V.normal(x, mu, s)`, `V.innerW(el)`, `V.onFontK(svg, node, fn)` | phần tính dùng chung | `clip`, `numeric`, `resize`, `mobile` |
 
 Đồ thị; vá trạng thái tại chỗ, node đang focus không mất focus:
@@ -629,6 +635,14 @@ Chấm kéo được; helper không giữ toạ độ, trang sửa dữ liệu c
 
 ```js
 const s = V.scatter(svg, pts, { x, y, step: 0.1, onMove: (id, px, py) => { P[id] = [px, py]; s.update(points()); } });
+```
+
+Giữ chỗ; hình vẽ lại theo bề rộng thì đăng ký `V.onResize` trước, gọi `V.hold` sau:
+
+```js
+V.hold(readouts, { pos: 'row 3, col 3 · 9 / 9' });               // theo data-k: chữ dài nhất của từng dd
+V.hold(note, ['short', 'the longest sentence']);                 // phần tử chỉ có chữ
+V.hold([legend, box], (snap) => { all.forEach((s) => { paint(s); snap(); }); paint(now); });   // phải vẽ thử
 ```
 
 Đường cong, con trỏ, chú giải:
@@ -648,6 +662,8 @@ Kit.on('step', (d) => { if (d.el === stepper) A.mark(root, d.index + 1); });
 ```
 
 - Tên trục Y dài hoặc số trục rộng: tăng `m.l`; thiếu chỗ thì `V.axes` tự đặt tên nằm ngang phía trên (chừa `m.t` ≥ 20).
+- `V.heatmap`: nhãn cột dài hơn ô thì tự nghiêng 45°. `colLabels: false`: không in nhãn cột, khi `V.arcs` ngay trên đã có hàng token.
+- `V.arch.link(root, a, b, {fromAt, toAt})`: điểm neo `'top'`, `'middle'` (mặc định), `'bottom'`.
 - `V.arch.link` ẩn khi các cột xếp dọc trên điện thoại: ghi quan hệ ấy cả bằng chữ trong `note`.
 
 ### Class HTML đi kèm (`css/components/viz-marks.css`)
