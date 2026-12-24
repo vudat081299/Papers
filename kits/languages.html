@@ -179,6 +179,62 @@
                 </div>
                 <p><a href="../kit-reference.html?field=languages#parallel" lang="en">Full API reference</a></p>
               </template>
+              <template id="annotated" data-title="Annotated text" data-thumb="lang-annotated" data-keywords="chu giai doan tho doan van bien phap tu tu an du nhan hoa dao ngu phan tich tac pham poem metaphor device truyen kieu shakespeare">
+                <p>Đoạn thơ hoặc văn có chú giải bên cạnh. Mỗi loại chú giải một màu và một kiểu gạch; bấm chữ hay bấm lời giải đều được.</p>
+                <div class="k-specimen k-specimen--plain" data-label="Vietnamese poem" data-files="fields/languages/js/annotated.js · fields/languages/css/annotated.css">
+                  <figure class="k-viz k-lang-annotated">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Annotated text</span>Spring in The Tale of Kiều</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "vi",
+                      "start": 39,
+                      "lines": [
+                        "Ngày xuân [con én đưa thoi](1),",
+                        "[Thiều quang](2) [chín chục đã ngoài sáu mươi](3).",
+                        "Cỏ non [xanh tận chân trời](4),",
+                        "Cành lê [trắng điểm](5) một vài bông hoa."
+                      ],
+                      "notes": [
+                        { "kind": "Metaphor", "text": "Én liệng như con thoi trên khung cửi: ngày xuân trôi rất nhanh." },
+                        { "kind": "Meaning", "text": "Ánh sáng đẹp, chỉ mùa xuân." },
+                        { "kind": "Meaning", "text": "Chín mươi ngày xuân đã qua hơn sáu mươi: đang là tháng ba." },
+                        { "kind": "Imagery", "text": "Cỏ xanh làm nền, trải hết tầm mắt." },
+                        { "kind": "Inversion", "text": "Trật tự thường: điểm trắng. Đưa “trắng” lên trước để sắc hoa nổi trên nền cỏ." }
+                      ],
+                      "source": "Nguyễn Du, Truyện Kiều, câu 39–42"
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Bốn câu tả cảnh: hai câu đầu nói thời gian, hai câu sau nói không gian.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="English play" data-files="fields/languages/js/annotated.js · fields/languages/css/annotated.css">
+                  <figure class="k-viz k-lang-annotated">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Annotated text</span>Romeo at the balcony</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "en",
+                      "lines": [
+                        "But, [soft](1)! what light through [yonder](2) window breaks?",
+                        "It is the east, and [Juliet is the sun](3).",
+                        "Arise, fair sun, and kill the [envious moon](4),",
+                        "Who is already [sick and pale with grief](5),",
+                        "That thou her maid art far more fair than she:"
+                      ],
+                      "notes": [
+                        { "kind": "Old usage", "text": "Ở đây nghĩa là “khoan đã”, không phải “mềm”." },
+                        { "kind": "Old usage", "text": "“Kia, đằng kia”." },
+                        { "kind": "Metaphor", "text": "Cửa sổ là phương đông, Juliet là mặt trời đang mọc." },
+                        { "kind": "Personification", "text": "Mặt trăng biết ghen, vì Juliet đẹp hơn." },
+                        { "kind": "Personification", "text": "Màu nhợt của trăng thành vẻ xanh xao vì buồn." }
+                      ],
+                      "source": "Shakespeare, Romeo and Juliet, act 2, scene 2"
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Chọn một loại ở hàng nút để chỉ xem loại ấy.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=languages#annotated" lang="en">Full API reference</a></p>
+              </template>
               <template id="verse" data-title="Verse scansion" data-thumb="lang-verse" data-keywords="ngat nhip luat tho luc bat bang trac van trong am meter metre rhyme iambic pentameter sonnet prosody">
                 <p>Dấu trên từng tiếng: trọng âm cho thơ tiếng Anh, bằng trắc cho thơ Việt. Tên nhịp, thanh, vần, chỗ lệch luật tự tính.</p>
                 <div class="k-specimen k-specimen--plain" data-label="Lục bát" data-files="fields/languages/js/verse.js · fields/languages/css/verse.css">

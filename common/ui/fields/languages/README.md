@@ -68,6 +68,34 @@ Dùng cho đoạn song ngữ hoặc hội thoại: thẳng hàng từng câu, �
 | `labels` | tên hai cột (bản hai cột) |
 | `voices` | `{ "tên người": "en-US" }`: giọng riêng từng vai |
 
+### Annotated text — `css/annotated.css`, `js/annotated.js` <!-- #annotated -->
+
+Demo: [kits/languages.html#annotated](../../../../kits/languages.html#annotated)
+
+Dùng cho đoạn thơ, đoạn văn có chú giải: biện pháp tu từ, từ cổ, hình ảnh.
+
+```html
+<figure class="k-viz k-lang-annotated">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Annotated text</span>Spring</h3></header>
+  <script type="application/json">
+  { "lang": "vi", "start": 41, "lines": ["Cỏ non xanh tận chân trời,", "Cành lê [trắng điểm](1) một vài bông hoa."],
+    "notes": [{ "kind": "Inversion", "text": "Trật tự thường: điểm trắng." }], "source": "Nguyễn Du, Truyện Kiều" }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `lines[]` | mỗi dòng thơ (hoặc đoạn văn) một chuỗi; `""` là khoảng cách giữa hai khổ |
+| `[chữ](n)` | chỗ gắn với `notes[n − 1]`; một chú giải gắn được nhiều chỗ |
+| `notes[]` | `kind` loại, `text` lời giải, `title` tên thay cho `kind`. Mỗi loại một màu, một kiểu gạch; từ hai loại trở lên thì có nút lọc |
+| `start`, `every` | số của dòng đầu; cứ mấy dòng ghi số một lần, `0`: không ghi |
+| `prose` | `true`: văn xuôi |
+| `source` | tác giả, tác phẩm |
+
+- Quá bốn loại thì màu lặp lại.
+- Tư liệu lịch sử có lai lịch, câu hỏi đọc: dùng Primary source của bộ History.
+
 ### Verse scansion — `css/verse.css`, `js/verse.js` <!-- #verse -->
 
 Demo: [kits/languages.html#verse](../../../../kits/languages.html#verse)
