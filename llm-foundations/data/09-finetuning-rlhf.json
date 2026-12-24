@@ -148,7 +148,12 @@
               ]
             }
           ],
-          "caption": "Bấm Next → để đi từng bước con; khối đang xét sáng lên. Ở bước 2, đổi thứ hạng bằng ↑ ↓ và kéo thanh K để xem danh sách cặp $(y_w, y_l)$ sinh ra. **Để ý:** chỉ bước 1 cần người **viết**; bước 2 người chỉ **so sánh**; bước 3 không cần người — [[reward model]] thay người chấm. Bước 2 và 3 có thể lặp lại: cho người so sánh câu trả lời của policy mới, train lại reward model rồi tối ưu tiếp (§3.1). Số prompt theo §3.2 bài báo.",
+          "caption": [
+            "Bấm Next → để đi từng bước con; khối đang xét sáng lên, dấu ∇ ghi ở khối có train. Ở bước 2, kéo thanh K và đổi thứ hạng bằng ↑ ↓ để xem danh sách cặp $(y_w, y_l)$ sinh ra. **Để ý:** chỉ bước 1 cần người **viết**; bước 2 người chỉ **so sánh**; bước 3 không cần người — [[reward model]] thay người chấm.",
+            {"type": "details", "summary": "About this figure", "blocks": [
+              "Bước 2 và 3 có thể lặp lại: cho người so sánh câu trả lời của policy mới, train lại reward model rồi tối ưu tiếp (§3.1). Số prompt theo §3.2 bài báo."
+            ]}
+          ],
           "alt": "Bước 1 SFT: prompt → người gán nhãn viết câu mẫu → fine-tune GPT-3 (~13k prompt). Bước 2 RM: prompt → mô hình sinh K câu (A, B, C, D) → người xếp hạng D > C > A > B → 6 cặp (D,C), (D,A), (D,B), (C,A), (C,B), (A,B) → train reward model 6B (~33k prompt). Bước 3 PPO: prompt mới → policy sinh câu → RM chấm r → PPO cập nhật policy, có phạt KL so với SFT và trộn gradient pre-training (PPO-ptx) (~31k prompt). Số cặp = K(K−1)/2."
         },
         {"type": "h3", "id": "kl-leash", "toc": "KL leash", "text": "KL leash: optimize with RL, but stay close"},
@@ -184,7 +189,13 @@
           "label": "Interactive · illustrative numbers",
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy policy tối ưu $\\pi^*\\propto\\pi_{SFT}\\cdot e^{r/\\beta}$ dịch dần từ SFT sang câu điểm cao khi β giảm; reward trung bình tăng nhưng KL (độ lệch) cũng tăng. **Bài toán đồ chơi, số đặt tay để minh hoạ.**",
-          "caption": "Kéo β (thang log, 0.05 → 100) hoặc bấm nút β có sẵn. Cột xám = $\\pi_{SFT}$, cột màu = $\\pi^*$; đồ thị phải là đường cong đánh đổi E\\[r\\] theo KL khi β chạy hết dải, chấm tròn là β hiện tại. Bật *Reward model is wrong*: r(D bịa) đổi từ −1 thành 3 — reward model bị lừa; \"True quality\" vẫn tính D = −1. **Để ý:** khi reward model sai, β nhỏ làm $\\pi^*$ dồn vào câu **bịa** — minh hoạ [[reward hacking]] / tối ưu quá đà; β lớn bảo vệ nhờ giữ gần SFT. Đây là bài toán một bước (bandit) có nghiệm dạng đóng; PPO thật tối ưu xấp xỉ bằng gradient trên không gian câu trả lời khổng lồ, không đạt đúng nghiệm này.",
+          "caption": [
+            "Kéo β (thang log, 0.05 → 100) hoặc bấm nút β có sẵn, rồi bật *Reward model is wrong*: r(D bịa) đổi từ −1 thành 3 — reward model bị lừa. **Để ý:** khi reward model sai, β nhỏ làm $\\pi^*$ dồn vào câu **bịa** — minh hoạ [[reward hacking]] / tối ưu quá đà; β lớn bảo vệ nhờ giữ gần SFT.",
+            {"type": "details", "summary": "About this figure", "blocks": [
+              "Cột xám = $\\pi_{SFT}$, cột màu = $\\pi^*$; đồ thị phải là đường cong đánh đổi E\\[r\\] theo KL khi β chạy hết dải, chấm tròn là β hiện tại. \"True quality\" vẫn tính D = −1.",
+              "Đây là bài toán một bước (bandit) có nghiệm dạng đóng; PPO thật tối ưu xấp xỉ bằng gradient trên không gian câu trả lời khổng lồ, không đạt đúng nghiệm này."
+            ]}
+          ],
           "alt": "Với $\\pi_{SFT}$ = (0.4; 0.3; 0.2; 0.1) và r = (0; 1; 2; −1): β = 0.1 → π\\* ≈ (0; 0.0001; 0.9999; 0), E\\[r\\] = 2.00, KL = 1.609; β = 0.5 → (0.030; 0.164; 0.806; 0.001), E\\[r\\] = 1.774, KL = 0.942; β = 1 → (0.147; 0.299; 0.541; 0.013), E\\[r\\] = 1.368, KL = 0.364; β = 5 → (0.349; 0.320; 0.260; 0.071), E\\[r\\] = 0.769, KL = 0.017. Cùng số với bảng β ở trên."
         }
       ]
@@ -258,7 +269,7 @@
           "toc": "Fine-tuning in general",
           "text": "Fine-tuning in general"
         },
-        "GPT-1: thêm đầu ra mới $W_y$, tối ưu $L_2+\\lambda L_1$ ([chương 07](07-pretraining.html#finetune-eq)). Fine-tuning = tiếp tục gradient descent từ weight đã pre-train, với [[learning rate]] nhỏ hơn (GPT-1: 6.25e-5 so với 2.5e-4 khi pre-train), ít epoch."
+        "GPT-1: thêm đầu ra mới $W_y$, tối ưu $L_2+\\lambda L_1$ ([chương 07](07-pretraining.html#finetune-eq)). Fine-tuning = tiếp tục gradient descent từ weight đã pre-train, với [[learning rate]] nhỏ hơn (GPT-1: $6.25\\cdot10^{-5}$ so với $2.5\\cdot10^{-4}$ khi pre-train), ít epoch."
       ]
     },
     {
@@ -321,7 +332,7 @@
                 ["Epoch, dropout", "16 epoch, residual dropout 0.2 {.k-muted|(C.1)}"],
                 [
                   "Learning rate",
-                  "1.3B, 6B: 9.65e-6 · 175B: 5.03e-6; cosine xuống 10%, không warmup {.k-muted|(C.1)}"
+                  "1.3B, 6B: $9.65\\cdot10^{-6}$ · 175B: $5.03\\cdot10^{-6}$; cosine xuống 10%, không warmup {.k-muted|(C.1)}"
                 ],
                 ["Batch", "1.3B, 6B: 32 · 175B: 8 {.k-muted|(C.1)}"],
                 [
@@ -335,7 +346,7 @@
                 ],
                 [
                   "Learning rate, epoch",
-                  "9e-6, cosine xuống 10%; đúng 1 epoch (nhiều epoch thì overfit nhanh) {.k-muted|(C.2)}"
+                  "$9\\cdot10^{-6}$, cosine xuống 10%; đúng 1 epoch (nhiều epoch thì overfit nhanh) {.k-muted|(C.2)}"
                 ],
                 [
                   "Batch",
@@ -345,7 +356,7 @@
                 ["Dữ liệu", "SFT 2 epoch trên câu mẫu, trộn 10% dữ liệu pre-training; bản SFT riêng này là điểm xuất phát của policy và là mốc tính KL {.k-muted|(C.3, C.4)}"],
                 [
                   "Learning rate, batch",
-                  "1.3B: 5e-6 · 6B: 1.04e-5 · 175B: 2.45e-6; batch 32 / 32 / 8; cosine xuống 10% {.k-muted|(C.3)}"
+                  "1.3B: $5\\cdot10^{-6}$ · 6B: $1.04\\cdot10^{-5}$ · 175B: $2.45\\cdot10^{-6}$; batch 32 / 32 / 8; cosine xuống 10% {.k-muted|(C.3)}"
                 ],
                 [{"th": true, "colspan": 2, "text": "PPO"}],
                 {
@@ -359,7 +370,7 @@
                 ["Batch", "512 mỗi vòng, chia 8 minibatch × 64, chạy 1 epoch bên trong {.k-muted|(C.4)}"],
                 [
                   "Learning rate policy",
-                  "hằng số, warmup 10 vòng đầu từ 1/10 đỉnh; bài quét 2.55e-6 → 2.55e-5 (1.3B, 6B) và chọn checkpoint có điểm người chấm cao nhất, không in một con số chung {.k-muted|(C.4, E.9)}"
+                  "hằng số, warmup 10 vòng đầu từ 1/10 đỉnh; bài quét $2.55\\cdot10^{-6}$ → $2.55\\cdot10^{-5}$ (1.3B, 6B) và chọn checkpoint có điểm người chấm cao nhất, không in một con số chung {.k-muted|(C.4, E.9)}"
                 ],
                 ["PPO clip, nhiệt độ", "clip ratio 0.2; sampling temperature 1 {.k-muted|(C.4)}"],
                 [
@@ -368,7 +379,7 @@
                 ],
                 [
                   "Value function",
-                  "6B, khởi tạo từ RM; learning rate 9e-6 (policy 1.3B, 6B), 5e-6 (policy 175B) {.k-muted|(C.4)}"
+                  "6B, khởi tạo từ RM; learning rate $9\\cdot10^{-6}$ (policy 1.3B, 6B), $5\\cdot10^{-6}$ (policy 175B) {.k-muted|(C.4)}"
                 ],
                 [{"th": true, "colspan": 2, "text": "PPO-ptx"}],
                 {
@@ -396,7 +407,7 @@
             "Ghép từ §3.5 và Phụ lục C.4 của InstructGPT. Phần `L_clip` là công thức PPO của Schulman et al. 2017. Cách đặt phạt KL ở mọi token và cộng điểm RM vào token cuối theo Stiennon et al. 2020, bài InstructGPT nói làm \"giống như\" bài đó. Các dòng ghi `# ?` là chỗ bài không cho số.",
             {
               "type": "code",
-              "text": "for it in range(n_iters):\n    x = sample_prompts(512)                         # batch 512 (C.4)\n    y, logp_old = policy.generate(x, temperature=1) # rollout; giữ log-prob từng token\n    logp_sft = sft.logprob(x, y)                    # mô hình SFT đóng băng\n    rew = -beta * (logp_old - logp_sft)             # phạt KL từng token, beta = 0.02\n    rew[:, -1] += rm(x, y)                          # RM cho 1 số / câu, cộng ở token cuối\n    v_old = value(x, y)                             # value 6B, khởi tạo từ RM\n    adv, ret = gae(rew, v_old, discount=1.0, lam=LAM)   # LAM: ?\n    for mb in split(range(512), 8):                 # 8 minibatch x 64, 1 epoch\n        rho = exp(policy.logprob(x[mb], y[mb]) - logp_old[mb])\n        L_clip = mean(min(rho * adv[mb],\n                          clip(rho, 0.8, 1.2) * adv[mb]))   # Schulman 2017, eps = 0.2\n        L_ptx = mean(policy.logprob(pretrain_batch()))      # PPO-ptx\n        step(policy, -(L_clip + gamma * L_ptx))             # gamma = 27.8\n        step(value, mean((value(x[mb], y[mb]) - ret[mb]) ** 2))\n    ema_update(policy, decay=0.992)"
+              "text": "for it in range(n_iters):\n    x = sample_prompts(512)             # batch 512 (C.4)\n\n    # rollout; giữ log-prob từng token\n    y, logp_old = policy.generate(x, temperature=1)\n    logp_sft = sft.logprob(x, y)        # mô hình SFT đóng băng\n\n    # phạt KL từng token, beta = 0.02\n    rew = -beta * (logp_old - logp_sft)\n    # RM cho 1 số / câu, cộng ở token cuối\n    rew[:, -1] += rm(x, y)\n\n    v_old = value(x, y)                 # value 6B, khởi tạo từ RM\n    adv, ret = gae(rew, v_old, discount=1.0, lam=LAM)  # LAM: ?\n\n    # 8 minibatch x 64, 1 epoch\n    for mb in split(range(512), 8):\n        rho = exp(policy.logprob(x[mb], y[mb]) - logp_old[mb])\n        # Schulman 2017, eps = 0.2\n        L_clip = mean(min(rho * adv[mb],\n                          clip(rho, 0.8, 1.2) * adv[mb]))\n        # PPO-ptx, gamma = 27.8\n        L_ptx = mean(policy.logprob(pretrain_batch()))\n        step(policy, -(L_clip + gamma * L_ptx))\n        step(value, mean((value(x[mb], y[mb]) - ret[mb]) ** 2))\n    ema_update(policy, decay=0.992)"
             },
             "Đọc là: sinh câu trả lời, chấm bằng RM, trừ phạt KL ở từng token, ước lượng advantage, rồi cập nhật policy bằng loss PPO đã kẹp cộng loss language modeling trên dữ liệu pre-training. Đặt `gamma = 0` thì thành bản \"PPO\" thường của bài."
           ]
@@ -444,7 +455,7 @@
           "blocks": [
             {
               "type": "code",
-              "text": "def rm_loss(rewards, ranking):            # rewards: (K,), ranking: chỉ số từ tốt nhất → tệ nhất\n    loss, pairs = 0.0, 0\n    for i in range(len(ranking)):\n        for j in range(i + 1, len(ranking)):\n            w, l = ranking[i], ranking[j]\n            loss += -np.log(1 / (1 + np.exp(-(rewards[w] - rewards[l]))))\n            pairs += 1\n    return loss / pairs                   # chia C(K,2)"
+              "text": "# rewards: (K,), ranking: chỉ số từ tốt nhất → tệ nhất\ndef rm_loss(rewards, ranking):\n    loss, pairs = 0.0, 0\n    for i in range(len(ranking)):\n        for j in range(i + 1, len(ranking)):\n            w, l = ranking[i], ranking[j]\n            diff = rewards[w] - rewards[l]\n            loss += -np.log(1 / (1 + np.exp(-diff)))\n            pairs += 1\n    return loss / pairs     # chia C(K,2)"
             }
           ]
         },

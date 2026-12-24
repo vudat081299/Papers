@@ -1,7 +1,7 @@
 /* ch09-kl-policy.js — "Reward vs KL: dây buộc β" (chương 09, mục #kl-leash).
    Bài toán đồ chơi một bước (bandit), nghiệm dạng đóng: w_i = π_SFT,i · exp(r_i/β); π* = w / Σw (log-sum-exp cho ổn định);
-   E[r] = Σ π*_i r_i; KL = Σ π*_i ln(π*_i / π_SFT,i). Trái: cột nhóm π_SFT (xám) và π* (màu). Phải: đường E[r] theo KL khi β chạy
-   0.05 → 100, chấm = β hiện tại; khi "reward model sai" (r(D) −1 → 3), thêm đường chất lượng thật (r(D) = −1), nét đứt.
+   E[r] = Σ π*_i r_i; KL = Σ π*_i ln(π*_i / π_SFT,i). Trái: V.groupedBars, π_SFT (xám) và π* (màu). Phải: đường E[r] theo KL khi β chạy
+   0.05 → 100, chấm = β hiện tại (nhãn β: V.label, tránh đường và chấm); khi "reward model sai" (r(D) −1 → 3), thêm đường chất lượng thật (r(D) = −1), nét đứt.
    Kiểm (π_SFT = (.4,.3,.2,.1), r = (0,1,2,−1)): β=0.1 → E 2.00, KL 1.609; β=0.5 → (.030,.164,.806,.001), 1.774, 0.942;
    β=1 → (.147,.299,.541,.013), 1.368, 0.364; β=5 → (.349,.320,.260,.071), 0.769, 0.017. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
@@ -9,15 +9,17 @@
   var fig = document.getElementById('viz-kl-policy');
   if (!fig) return;
   var V = Kit.viz, h = Kit.h;
+  function sft0() { return h('span', null, ['π', h('sub', null, 'SFT')]); }
   V.ui(fig, {      // điều khiển (nhãn là của code); lời giải thích của hình ở data/09-finetuning-rlhf.json
     head: V.ui.btns([{ label: 'Reward model is wrong', act: 'wrong', pressed: false }, { label: 'Edit rewards & SFT', act: 'edit', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
     ui: [V.ui.controls([
-      V.ui.range({ label: 'KL coefficient β (log scale)', output: '1', min: -1.3, max: 2, step: 'any', value: 0, attrs: { 'data-beta': '' } }),
-      ['div.k-btns', { role: 'group', 'aria-label': 'β presets' },
-        ['button.k-btn.k-btn--sm', { type: 'button', 'data-b': '0.1' }, 'β 0.1'], ['button.k-btn.k-btn--sm', { type: 'button', 'data-b': '0.5' }, 'β 0.5'],
-        ['button.k-btn.k-btn--sm', { type: 'button', 'data-b': '1' }, 'β 1'], ['button.k-btn.k-btn--sm', { type: 'button', 'data-b': '5' }, 'β 5']]]),
+      V.ui.range({ label: 'Coefficient β', output: '1', min: -1.3, max: 2, step: 'any', value: 0, attrs: { 'data-beta': '' } }),
+      ['div.k-control', ['span.k-control__label', 'β presets'],
+        ['div.k-btn-group', { role: 'group', 'aria-label': 'β presets', style: 'justify-self: start' }].concat(['0.1', '0.5', '1', '5'].map(function (b) {
+          return ['button.k-btn.k-btn--sm', { type: 'button', 'data-b': b, 'aria-pressed': 'false', 'aria-label': 'β = ' + b }, b];
+        }))]]),
       ['div.k-controls', { 'data-edit-box': '', hidden: '' }],
-      V.ui.readouts([['pi', 'π*'], ['er', 'E[r] (RM score)'], ['kl', 'KL(π*‖π_SFT)'], ['true', 'True quality']])]
+      V.ui.readouts([['pi', 'π*'], ['er', 'E[r] (RM score)'], ['kl', ['KL(π* ‖ ', sft0(), ')']], ['true', 'True quality']])]
   });
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
@@ -38,33 +40,27 @@
   function ex(pi, r) { return pi.reduce(function (a, x, i) { return a + x * r[i]; }, 0); }
 
   var panels = h('div', { class: 'k-viz__panels', style: '--k-panel-min: 260px' });
-  var pBar = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'SFT policy (grey) vs optimal policy (colour)'));
-  var pCurve = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'Trade-off: E[r] vs KL across all beta values'));
+  var pBar = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'Probability of each answer'));
+  var pCurve = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'Trade-off: reward vs KL'));
   panels.appendChild(pBar); panels.appendChild(pCurve); stage.appendChild(panels);
-  var legend = h('ul', { class: 'k-legend' }, [
-    h('li', null, [h('span', { class: 'k-swatch', style: '--c: var(--ink-4)' }), 'π_SFT']),
-    h('li', null, [h('span', { class: 'k-swatch', style: '--c: var(--c1)' }), 'π*']),
-    h('li', null, [h('span', { class: 'k-swatch k-swatch--line', style: '--c: var(--c1)' }), 'E[r] by RM']),
-    h('li', { 'data-truelg': '' }, [h('span', { class: 'k-swatch k-swatch--line', style: '--c: var(--c2)' }), 'true quality'])
-  ]);
-  stage.appendChild(legend);
 
-  var BW = 360, BH = 230, CW = 360, CH = 230;
-  var svgB = V.svg(pBar, { w: BW, h: BH, label: 'Grouped bars: SFT probability and optimal policy probability for answers A to D' });
-  var svgC = V.svg(pCurve, { w: CW, h: CH, label: 'Curve of expected reward against KL divergence' });
+  var svgB = V.svg(pBar, { w: 360, h: 230, minFont: true, label: 'Grouped bars: SFT probability and optimal policy probability for answers A to D' });
+  var svgC = V.svg(pCurve, { w: 360, h: 230, minFont: true, label: 'Curve of expected reward against KL divergence' });
+  V.legend(pBar, [{ label: h('span', null, [sft0(), ' (before)']), color: 'ink-4' }, { label: 'π* (optimal for β)', color: 'c1' }]);
+  var lgC = V.legend(pCurve, []);
 
   function drawBars(p, pi, r) {
     V.clear(svgB);
-    var c = V.colors(), f = V.frame(svgB, { m: { t: 16, r: 8, b: 46, l: 36 } });
-    var y = V.linear([0, 1], [f.y0, f.y1]), band = V.band(4, [f.x0, f.x1], 0.25);
+    var c = V.colors(), k = V.fontK(svgB), f = V.frame(svgB, { m: { t: 16, r: 4, b: 30 + 16 * k, l: 12 + 22 * k } });      // k > 1: màn hẹp, chữ đã phóng
+    var y = V.linear([0, 1], [f.y0, f.y1]), band = V.band(4, [f.x0, f.x1], 0.14);
     V.axes(svgB, { y: y, x: V.linear([0, 1], [f.x0, f.x1]), xTicks: [], frame: f, yTicks: 5, fmtY: function (v) { return v.toFixed(1); }, grid: true });
-    var gb = V.groupedBars(svgB, p.map(function (v, i) { return [v, pi[i]]; }), { band: band, y: y, base: f.y0, gap: 4,
+    var gb = V.groupedBars(svgB, p.map(function (v, i) { return [v, pi[i]]; }), { band: band, y: y, base: f.y0, gap: 8,
       attrs: function (i, j) { return j === 0 ? { fill: c.ink4, opacity: 0.55 } : { fill: st.wrong && i === 3 ? c.c2 : c.c1 }; } });
     for (var i = 0; i < 4; i++) {
       var fooled = st.wrong && i === 3;
       V.text(svgB, gb.x(i, 1) + gb.w / 2, y(pi[i]) - 4, pi[i].toFixed(3), { 'text-anchor': 'middle', class: 'k-t-mono' });
-      V.text(svgB, band.center(i), f.y0 + 16, NAME[i], { 'text-anchor': 'middle', class: 'k-t-strong' });
-      V.text(svgB, band.center(i), f.y0 + 32, 'r = ' + V.fmt(r[i]) + (fooled ? ' (fooled)' : ''), { 'text-anchor': 'middle', class: 'k-t-muted' });
+      V.text(svgB, band.center(i), f.y0 + 16, NAME[i], { 'text-anchor': 'middle', class: k > 1.15 ? 'k-t-muted' : 'k-t-strong' });
+      V.text(svgB, band.center(i), f.y0 + 16 + 16 * k, 'r = ' + V.fmt(r[i]) + (fooled ? k > 1.15 ? ' ✗' : ' (fooled)' : ''), { 'text-anchor': 'middle', class: 'k-t-muted' });
     }
   }
 
@@ -80,15 +76,16 @@
     var xmax = Math.max(0.1, Math.max.apply(null, all.map(function (d) { return d[0]; }))) * 1.08;
     var ys = all.map(function (d) { return d[1]; });
     var ylo = Math.floor(Math.min.apply(null, ys) - 0.2), yhi = Math.ceil(Math.max.apply(null, ys) + 0.1);
-    var f = V.frame(svgC, { m: { t: 16, r: 14, b: 40, l: 40 } });
+    var f = V.frame(svgC, { m: { t: 20, r: 14, b: 40, l: 48 } });
     var x = V.linear([0, xmax], [f.x0, f.x1]), y = V.linear([ylo, yhi], [f.y0, f.y1]);
-    V.axes(svgC, { x: x, y: y, frame: f, xLabel: 'KL(π* ‖ π_SFT)', yLabel: 'E[r]', grid: true });
+    V.axes(svgC, { x: x, y: y, frame: f, xLabel: 'KL divergence from SFT', yLabel: 'Expected reward E[r]', grid: true });
     V.line(svgC, pts, { x: x, y: y, color: c.c1, width: 2 });
     if (st.wrong) V.line(svgC, tru, { x: x, y: y, color: c.c2, width: 2, dash: '5 4' });
     var cur = solve(st.beta, p, rRM);
-    V.circle(svgC, x(cur.kl), y(ex(cur.pi, rRM)), { r: 5, color: c.c1});
-    if (st.wrong) V.circle(svgC, x(cur.kl), y(ex(cur.pi, st.r)), { r: 5, color: c.c2});
-    V.text(svgC, x(cur.kl) + 8, y(ex(cur.pi, rRM)) - 8, 'β = ' + fmtB(st.beta), { class: 'k-t-mono' });
+    var cx = x(cur.kl), dots = [[ex(cur.pi, rRM), c.c1]].concat(st.wrong ? [[ex(cur.pi, st.r), c.c2]] : []);
+    dots.forEach(function (d) { V.circle(svgC, cx, y(d[0]), { r: 5, color: d[1] }); });
+    V.label(svgC, cx, y(dots[0][0]), 'β = ' + fmtB(st.beta), { r: 6, class: 'k-t-mono', prefer: ['nw', 'n', 'se', 's'], box: { x0: f.x0 + 4, x1: f.x1, y0: f.y1 - 12, y1: f.y0 - 2 },
+      segs: V.segs(pts, x, y).concat(st.wrong ? V.segs(tru, x, y) : []), boxes: dots.slice(1).map(function (d) { return { x: cx, y: y(d[0]), r: 6 }; }) });
   }
 
   function fmtB(b) { return String(+b.toPrecision(3)); }
@@ -98,10 +95,10 @@
     drawCurve(p, rRM);
     var eRM = ex(s.pi, rRM), eT = ex(s.pi, st.r);
     out('pi').textContent = SHORT.map(function (n, i) { return n + ' ' + s.pi[i].toFixed(3); }).join(' · ');
-    out('er').textContent = eRM.toFixed(3);
+    out('er').textContent = V.fmt(eRM, 3);
     out('kl').textContent = s.kl.toFixed(3);
-    out('true').textContent = st.wrong ? eT.toFixed(3) + ' (D really = ' + V.fmt(st.r[3]) + ')' : eT.toFixed(3) + ' (RM is right)';
-    q('[data-truelg]').hidden = !st.wrong;
+    out('true').textContent = st.wrong ? V.fmt(eT, 3) + ' (D really = ' + V.fmt(st.r[3]) + ')' : V.fmt(eT, 3) + ' (RM is right)';
+    lgC.update([{ label: 'score from the reward model', kind: 'line' }, st.wrong && { label: 'true quality', kind: 'dash', color: 'c2' }]);
     Kit.$$('[data-b]', fig).forEach(function (bt) { bt.setAttribute('aria-pressed', String(Math.abs(+bt.getAttribute('data-b') - st.beta) < 1e-9)); });
   }
 
@@ -130,6 +127,7 @@
     sCtl.forEach(function (c, i) { c.set(S0[i]); });
     bCtl.set(0); st.beta = 1; paint();
   });
-  V.onTheme(function () { paint(); });
+  V.onTheme(paint);
   paint();
+  V.onResize(stage, paint, { min: 8 });
 });
