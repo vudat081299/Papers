@@ -272,6 +272,40 @@
               </div>
               <p><a href="../kit-reference.html?field=physics#field" lang="en">Full API reference</a></p>
             </template>
+            <template id="rays" data-title="Ray diagram" data-thumb="phys-rays" data-keywords="thau kinh hoi tu phan ky guong cau lom loi tieu cu anh that anh ao tia sang quang hinh hoc lens mirror focal length image optics">
+              <p>Dựng ảnh qua thấu kính mỏng hoặc gương cầu bằng ba tia đặc biệt. Kéo vật dọc trục: ảnh đổi vị trí, chiều và cỡ.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Converging lens" data-files="fields/physics/js/rays.js · fields/physics/css/rays.css">
+                <figure class="k-viz k-phys-rays">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Ray diagram</span>From camera to magnifying glass</h3></header>
+                  <script type="application/json">
+                  {
+                    "type": "converging-lens",
+                    "focal": 10,
+                    "object": { "value": 26, "min": 4, "max": 40 },
+                    "height": 4,
+                    "unit": "cm"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Vật ngoài tiêu điểm cho ảnh thật, ngược chiều. Đưa vật vào trong tiêu điểm: các tia toả ra, ảnh thành ảo, cùng chiều và lớn hơn. Tia nét đứt không có thật.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Convex mirror">
+                <figure class="k-viz k-phys-rays">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Ray diagram</span>Car side mirror</h3></header>
+                  <script type="application/json">
+                  {
+                    "type": "convex-mirror",
+                    "focal": 60,
+                    "object": { "value": 120, "min": 30, "max": 200, "step": 5 },
+                    "height": 40,
+                    "unit": "cm"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Ảnh luôn ảo và nhỏ hơn vật, nên gương nhìn được rộng nhưng xe phía sau trông xa hơn thật.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=physics#rays" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

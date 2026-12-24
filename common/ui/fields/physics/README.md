@@ -194,3 +194,28 @@ Dùng cho điện trường của một tới sáu điện tích điểm trong c
 
 - Trường tính trong không gian ba chiều, vẽ mặt cắt chứa các điện tích. V = 0 ở vô cực. Hai đường đẳng thế liền nhau có V gấp đôi nhau; đường đậm là V = 0.
 - Độ dài mũi tên ở điểm đo nén theo thang log; độ lớn thật đọc ở số dưới hình.
+
+### Ray diagram — `css/rays.css`, `js/rays.js` <!-- #rays -->
+
+Demo: [kits/physics.html#rays](../../../../kits/physics.html#rays)
+
+Dùng cho ảnh qua thấu kính mỏng, gương cầu.
+
+```html
+<figure class="k-viz k-phys-rays">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Ray diagram</span>Shaving mirror</h3></header>
+  <script type="application/json">
+  { "type": "concave-mirror", "focal": 30, "object": { "value": 18, "min": 10, "max": 90 }, "height": 8 }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `type` | `converging-lens`, `diverging-lens`, `concave-mirror`, `convex-mirror` |
+| `focal` | độ lớn tiêu cự, luôn dương; dấu do `type` quyết định |
+| `object` | khoảng cách vật; viết dạng thanh trượt thì kéo được vật ngay trên hình |
+| `height`, `unit` | chiều cao vật; đơn vị dài (mặc định `cm`) |
+
+- Quy ước dấu: vật thật, ảnh thật dương; ảnh ảo âm; `1/f = 1/d + 1/dᵢ`, `m = −dᵢ/d`, m âm là ảnh ngược chiều.
+- Trục dọc phóng to hơn trục ngang cho dễ thấy; tia vẫn thẳng, chỗ cắt vẫn đúng. Tia gãy ở mặt phẳng kính (đỉnh gương) theo phép gần trục.

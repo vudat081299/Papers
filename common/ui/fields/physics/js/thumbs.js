@@ -62,6 +62,14 @@ Kit.thumbs.add(function (d) {
       map([2, 3.4], function (k) { map([1, -1], function (g) { s += C(X + g * a * (k * k + 1) / (k * k - 1), Y, 2 * a * k / (k * k - 1), { s: 'mute', w: .9, f: 'none' }); return ''; }); return ''; });
       s += line(X, 12, X, 116, 'mute', 1.2) + map([0, .5, -.5, 1.02, -1.02, 1.6, -1.6, 2.3, -2.3, Math.PI], function (t) { return trace(t, 1); }) + map([1.6, -1.6, 2.3, -2.3, Math.PI], function (t) { return trace(Math.PI - t, -1); });
       return s + C(X - a, Y, 9, { f: 'a', s: 'card', w: 1.6 }) + C(X + a, Y, 9, { f: 'g5', s: 'card', w: 1.6 }) + P(D('M', X - a - 4, Y, 'h8M', X - a, Y - 4, 'v8M', X + a - 4, Y, 'h8'), { s: 'card', w: 2 });
+    },
+    'phys-rays': function () {   // thấu kính hội tụ: vật, ba tia, ảnh thật ngược chiều
+      var Y = 62, L = 96, f = 29, o = 66, h = 30, di = f * o / (o - f), hi = h * di / o, x = L - o, e = 186;
+      function out(y) { return Y + y + (hi - y) / di * (e - L); }
+      function ray(y) { return P(D('M', x, Y - h, 'L', L, Y + y, 'L', e, out(y)), { s: 'g4', w: 1.5 }); }
+      return line(14, Y, 186, Y, 'axis', 1.1) + P(D('M', L, 12, 'Q', L + 17, Y, L, 112, 'Q', L - 17, Y, L, 12, 'Z'), { f: 'g1', s: 'g3', w: 1.4 }) + ray(-h) + ray(0) + ray(hi) +
+        tip((x + L) / 2 + 3, Y - h, 0, 'g4') + tip((x + L) / 2 + 3, Y - h / 2 + 1.4, Math.atan2(h, o), 'g4') + map([-f, f], function (v) { return dot(L + v, Y, 3, 'ink'); }) +
+        arrow(x, Y, x, Y - h, 'g5', 3, 8) + arrow(L + di, Y, L + di, Y + hi, 'a', 3, 8);
     }
   };
 });
