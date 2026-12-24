@@ -10,4 +10,7 @@ html:not(.k-ready) main[data-k-content] { min-height: 100dvh; }
 @media (min-width: 721px) {
   [data-k-roadmap]:empty { min-height: var(--k-roadmap-reserve-wide, 1470px); }
 }
+/* Ô chỉ mục nhóm (data-k-index="tiles") còn trống: chỗ cho 6 nhóm; khác số nhóm thì đặt --k-index-reserve. */
+[data-k-index=tiles]:empty { min-height: var(--k-index-reserve, 302px); margin-top: var(--s5); }
+@media (max-width: 760px) { [data-k-index=tiles]:empty { min-height: var(--k-index-reserve, 600px); } }
 [data-k-content] { display: flow-root; }

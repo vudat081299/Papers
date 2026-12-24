@@ -1,0 +1,39 @@
+/* DANH SÁCH LINK CỦA CỘT BÊN — ul.k-sidenav > li > a; li có ul là nhóm. JS: js/core/sidenav.js.
+   Hàng: số (tuỳ chọn) · tên, tên dài thì xuống dòng. Mục đang xem: nền ngọc nhạt, viền ngọc. Nhóm: nhãn đứng yên, hoặc gập được (data-k-fold). */
+.k-sidenav, .k-sidenav ul { margin: 0; padding: 0; list-style: none; }
+.k-sidenav { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.4; }
+.k-sidenav li { position: relative; margin: 0; color: inherit; }
+.k-sidenav__row {
+  display: flex; align-items: baseline; gap: var(--s2); width: 100%; min-height: var(--h-sm); padding: 5px var(--s2);
+  border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: inherit; font: inherit; text-align: left; text-decoration: none; --ring-gap: -2px;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.k-sidenav__name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.k-sidenav__n { flex: none; width: 20px; color: var(--ink-3); font: 500 var(--fs-xs)/1 var(--mono); font-variant-numeric: tabular-nums; }
+@media (hover: hover) { :is(a, button).k-sidenav__row:hover { background: var(--chip); color: var(--ink); } }
+.k-sidenav__row:is([aria-current], .is-cur) { border-color: var(--th-g2); background: var(--th-g1); color: var(--ink); font-weight: 600; }
+.k-sidenav__row:is([aria-current], .is-cur) > .k-sidenav__n { color: var(--accent-strong); font-weight: 600; }
+.k-sidenav:is(*, [data-k-fold]) li[data-off] > .k-sidenav__row { color: var(--ink-4); }
+/* Nhãn nhóm đứng yên */
+.k-sidenav__label { display: block; margin: var(--s4) 0 var(--s1); padding: 0 calc(var(--s2) + 1px); color: var(--ink-3); font-size: var(--fs-xs); font-weight: 600; line-height: 1.5; text-decoration: none; }
+.k-sidenav > li:first-child > .k-sidenav__label { margin-top: var(--s1); }
+.k-sidenav [data-sep] { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line-2); }
+/* Nhóm gập được: mũi tên ở cuối hàng, mục con thụt theo một vạch. */
+.k-sidenav[data-k-fold] > li > .k-sidenav__row { color: var(--ink); font-weight: 550; }
+.k-sidenav .is-group > .k-sidenav__row { padding-right: 34px; }
+@media not (pointer: coarse) {      /* danh sách dài: mục con thấp hơn; màn cảm ứng giữ đủ 44px */
+  .k-sidenav[data-k-fold] ul .k-sidenav__row { min-height: 28px; padding-block: 3px; }
+  .k-sidenav[data-k-fold] ul .k-sidenav__chev { height: 28px; }
+}
+.k-sidenav__chev { position: absolute; z-index: 1; top: 0; right: 0; display: grid; place-items: center; width: 32px; height: var(--h-sm); padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-3); --ring-gap: -4px; }
+.k-sidenav__chev svg { width: 14px; height: 14px; transform: rotate(-90deg); transition: transform var(--dur) var(--ease); }
+[aria-expanded=true] > .k-sidenav__chev svg, .k-sidenav__chev[aria-expanded=true] svg { transform: none; }
+@media (hover: hover) { button.k-sidenav__chev:hover { color: var(--ink); } }
+.k-sidenav .is-group > ul { margin: 1px 0 var(--s1) calc(var(--s2) + 3px); padding-left: var(--s2); border-left: 1px solid var(--line); }
+@media (pointer: coarse) {
+  .k-sidenav { font-size: var(--fs-md); }
+  .k-sidenav__row { min-height: var(--h-touch); padding-block: 9px; }
+  .k-sidenav__chev { width: var(--h-touch); height: var(--h-touch); }
+  .k-sidenav .is-group > .k-sidenav__row { padding-right: var(--h-touch); }
+}
+@media (forced-colors: active) { .k-sidenav__row:is([aria-current], .is-cur) { border-color: Highlight; } }

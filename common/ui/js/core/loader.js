@@ -26,7 +26,7 @@
     { name: 'nav', files: ['js/components/nav.js'], sel: '.k-nav' },
     { name: 'scroll-progress', files: ['js/components/scroll-progress.js'], sel: '.k-progress, .k-fab, [data-k-toc]' },
     { name: 'toc', files: ['js/components/toc.js'], sel: '[data-k-toc]', deps: ['modal'] },
-    { name: 'sidebar', files: ['js/components/sidebar.js'], sel: '.k-sidebar', deps: ['modal'] },   // trước tree: nút trong đầu cột có sẵn khi cây chạy
+    { name: 'sidebar', files: ['js/components/sidebar.js'], sel: '.k-sidebar, .k-sidenav', deps: ['modal'] },   // trước tree: nút trong đầu cột có sẵn khi cây chạy
     { name: 'tree', files: ['js/components/tree.js'], sel: '.k-tree' },
     { name: 'tooltip', files: ['js/components/tooltip.js'], sel: '.term, [data-term], [data-tip]', deps: ['glossary'] },
     { name: 'expand', files: ['js/components/expand.js'], sel: 'details.k-details, details.k-reveal, [data-k-expand-all]' },
@@ -115,11 +115,13 @@
   function safe(fn) { try { fn(Kit); } catch (e) { console.error(e); } }
 
   function boot() {
+    if (document.querySelector('body > .k-sidebar[data-k-page]')) Kit.use('sidebar');   // cột trái của trang: nút phải bấm được ngay, không đợi nội dung
     // Trang có nội dung ở file JSON (data-k-content): tải và dựng nó trước, rồi mới quét markup → module.
     var pre = document.querySelector('[data-k-content]') ? Kit.use('content') : Promise.resolve();
     pre.then(scan);
   }
   function scan() {
+    var early = Object.keys(started);                      // module đã chạy trước khi có nội dung: dựng thêm phần vừa có
     var extra = (window.KIT_NEEDS || []);                  // trang ép nạp thêm: window.KIT_NEEDS = ['viz']
     var need = MANIFEST.filter(function (m) {
       if (m.name === 'content') return false;
@@ -127,7 +129,9 @@
       return typeof m.sel === 'function' ? m.sel(document) : !!document.querySelector(m.sel);
     });
     // Nạp tuần tự theo thứ tự MANIFEST để init đúng thứ tự (theme trước, viz sau cùng).
-    need.reduce(function (p, m) { return p.then(function () { return Kit.use(m.name); }); }, Promise.resolve())
+    need.reduce(function (p, m) { return p.then(function () {
+      return Kit.use(m.name).then(function () { var api = defined[m.name]; if (early.indexOf(m.name) >= 0 && api && api.mount) api.mount(document); });
+    }); }, Promise.resolve())
       .then(function () {
         booted = true;
         var q = window.KIT_READY || [];

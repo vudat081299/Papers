@@ -8,10 +8,12 @@
    button[data-k-sidebar-toggle="id"] ở bất kỳ đâu: thu gọn / mở; màn hẹp thì mở tấm trượt trái.
    Mép kéo: chuột, chạm, ← → (Shift: bước lớn), Home End, bấm đúp về bề rộng ban đầu.
    Tấm trượt dùng Kit.modal: bẫy focus, Esc, bấm lớp mờ. Chọn file trong cây hoặc bấm link trong cột thì tấm tự đóng.
+   Cột trái của cả trang (body > aside.k-sidebar[data-k-page], dựng ở js/core/sidenav.js) dùng cùng nút, tấm trượt và hàm: đủ chỗ (--k-dock ở sidebar.css)
+   thì ẩn / hiện cột và nhớ ở localStorage 'hub-side'; chật thì mở tấm trượt, không đổi lựa chọn đã nhớ. Phím: Ctrl / ⌘ + B.
    Xuất: Kit.sidebar.toggle(id | el), open, close, width(id, px?), state(id) → {open, narrow, width}. Phát k:sidebar {el, open, narrow, width}. */
 Kit.define('sidebar', function (Kit) {
   'use strict';
-  var all = [], bound = false, NARROW = matchMedia('(max-width: 760px)');
+  var EASE = 'cubic-bezier(.32,.72,0,1)', all = [], bound = false, NARROW = matchMedia('(max-width: 760px)');
 
   function get(x) { x = typeof x === 'string' ? document.getElementById(x) : x; return x && x._kSidebar; }
   function toggles(s) { return Kit.$$('[data-k-sidebar-toggle]').filter(function (b) { return b.getAttribute('data-k-sidebar-toggle') === s.el.id; }); }
@@ -24,6 +26,7 @@ Kit.define('sidebar', function (Kit) {
     Kit.emit('sidebar', { el: s.el, open: o, narrow: s.narrow, width: s.w });
   }
   function draw(s) {
+    if (s.page) return;
     s.box.classList.toggle('is-off', s.off);
     s.box.classList.toggle('is-narrow', s.narrow);
     if (s.w) s.box.style.setProperty('--k-sidebar-w', Math.min(s.w, maxW(s)) + 'px');
@@ -38,6 +41,7 @@ Kit.define('sidebar', function (Kit) {
   }
   function setOff(s, off) {
     if (s.off === off) return;
+    if (s.page) return pageOff(s, off);
     var inside = s.el.contains(document.activeElement);
     s.off = off;
     clearTimeout(s.timer);
@@ -52,23 +56,91 @@ Kit.define('sidebar', function (Kit) {
     if (inside && to) requestAnimationFrame(function () { to.focus({ preventScroll: true }); });
   }
 
+  /* ---------- cột trái của cả trang ---------- */
+  function docked() { return getComputedStyle(document.body).getPropertyValue('--k-dock').trim() === '1'; }
+  /* Bố cục đổi một lần duy nhất (hình chỉ vẽ lại một lần), rồi nội dung trượt từ chỗ cũ sang chỗ mới. */
+  function pageOff(s, off) {
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches, html = document.documentElement, inside = s.el.contains(document.activeElement);
+    var parts = Kit.$$('body > .k-page, body > main, body > .k-footer > .k-footer__in');
+    function left(p) { return p.getBoundingClientRect().left; }
+    var was = parts.map(left);
+    s.off = off;
+    clearTimeout(s.timer);
+    parts.concat(s.el).forEach(function (p) { if (p._kSlide) { p._kSlide.cancel(); p._kSlide = null; } });
+    s.el.classList.toggle('is-leaving', off && !still);
+    html.classList.toggle('k-side-off', off);
+    if (!still) {
+      html.classList.add('k-side-moving');
+      parts.forEach(function (p, i) { var d = was[i] - left(p); if (d) p._kSlide = p.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], { duration: 260, easing: EASE }); });
+      var a = { transform: 'none' }, b = { transform: 'translateX(-100%)' };
+      s.el._kSlide = s.el.animate(off ? [a, b] : [b, a], { duration: 260, easing: EASE, fill: off ? 'forwards' : 'none' });
+      s.timer = setTimeout(function () {
+        s.el.classList.remove('is-leaving'); html.classList.remove('k-side-moving');
+        if (s.el._kSlide) s.el._kSlide.cancel();
+      }, 270);
+    }
+    Kit.store.set('hub-side', off ? 'off' : 'on');
+    if (!off) Kit.sidenav.reveal(s.el);
+    announce(s);
+    if (inside && off) focusToggle(s);
+  }
+  function focusToggle(s) { var b = toggles(s).filter(function (x) { return x.getClientRects().length; })[0]; if (b) b.focus({ preventScroll: true }); }
+  function buildPage(el) {
+    var s = el._kSidebar = { el: el, box: document.body, page: true, off: document.documentElement.classList.contains('k-side-off'), w: 0 };
+    var key = /Mac|iP(hone|ad|od)/.test(navigator.platform) ? '⌘B' : 'Ctrl+B', head = Kit.$(':scope > .k-sidebar__head', el), name = el.getAttribute('data-title') || el.getAttribute('aria-label') || 'Pages';
+    if (!head) { head = Kit.h('div', { class: 'k-sidebar__head' }, Kit.h('p', { class: 'k-sidebar__title' }, name)); el.insertBefore(head, el.firstChild); }
+    s.fold = Kit.h('button', { class: 'k-icbtn k-icbtn--ghost', type: 'button', onclick: function () { toggle(s, false); } });
+    head.insertBefore(s.fold, head.firstChild);
+    foldIcon(s);
+    toggles(s).forEach(function (b) {
+      b.setAttribute('aria-controls', el.id);
+      if (!b.hasAttribute('aria-label') && !b.textContent.trim()) b.setAttribute('aria-label', 'Sidebar');
+      if (!b.title) b.title = 'Toggle sidebar (' + key + ')';
+      b.setAttribute('aria-keyshortcuts', 'Control+B Meta+B');
+    });
+    el.addEventListener('click', function (e) { if (s.narrow && e.target.closest('a[href]') && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey) toggle(s, false); });
+    function fit() {
+      var narrow = !docked();
+      if (narrow === s.narrow) return;
+      s.narrow = narrow;
+      if (!narrow && s.dialog && s.dialog.open) { home(s); s.dialog.close(); }
+      if (!narrow) Kit.sidenav.reveal(el);
+      announce(s);
+    }
+    fit();
+    addEventListener('resize', fit);
+    document.addEventListener('keydown', function (e) {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.repeat || (e.key || '').toLowerCase() !== 'b') return;
+      var open = Kit.$('dialog[open]:not(.is-closing)');
+      if (open && open !== s.dialog || e.target.isContentEditable) return;
+      e.preventDefault();
+      toggle(s);
+    });
+    /* Trang quay lại từ bộ nhớ đệm, hoặc tab khác vừa đổi lựa chọn. */
+    function sync() { var off = Kit.store.get('hub-side') === 'off'; if (off === s.off) return; s.off = off; document.documentElement.classList.toggle('k-side-off', off); announce(s); }
+    addEventListener('storage', function (e) { if (e.key === 'hub-side') sync(); });
+    addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
+    all.push(s);
+  }
+
   /* ---------- tấm trượt ---------- */
   function drawer(s) {
     if (!s.dialog) {
       s.dialog = Kit.h('dialog', { class: 'k-modal k-modal--side', 'data-k-modal': 'sheet', 'aria-label': s.el.getAttribute('aria-label') || 'Sidebar' }, Kit.h('div', { class: 'k-modal__panel' }));
       document.body.appendChild(s.dialog);
-      s.dialog.addEventListener('close', function () { home(s); announce(s); });
+      s.dialog.addEventListener('close', function () { home(s); announce(s); if (s.page && document.activeElement === document.body) focusToggle(s); });
     }
     if (s.dialog.open) return;
-    scrolls(s, function () { s.dialog.firstChild.appendChild(s.el); });
-    s.fold.innerHTML = Kit.icon('close');
+    scrolls(s, function () { if (s.page) s.el.replaceWith(s.mark = Kit.h('aside', { class: 'k-sidebar', 'data-k-page': '', hidden: true })); s.dialog.firstChild.appendChild(s.el); });
+    if (!s.page) s.fold.innerHTML = Kit.icon('close');
     s.fold.setAttribute('aria-label', 'Close'); s.fold.title = 'Close';
     Kit.modal.open(s.dialog);
+    if (s.page) requestAnimationFrame(function () { Kit.sidenav.reveal(s.el); });      // sau khi trả lại chỗ cuộn
     announce(s);
   }
   function home(s) {
     if (s.el.parentNode === s.box) return;
-    scrolls(s, function () { s.box.insertBefore(s.el, s.box.firstChild); });
+    scrolls(s, function () { if (s.page) s.mark.replaceWith(s.el); else s.box.insertBefore(s.el, s.box.firstChild); });
     foldIcon(s);
   }
   /* Dời phần tử thì chỗ cuộn về 0: nhớ rồi trả lại. */
@@ -113,7 +185,9 @@ Kit.define('sidebar', function (Kit) {
 
   function build(el) {
     var box = el.parentElement;
-    if (el._kSidebar || !box.classList.contains('k-sidebar-layout')) return;
+    if (el._kSidebar) return;
+    if (el.hasAttribute('data-k-page') && box === document.body) return el.hidden ? undefined : buildPage(el);   // hidden: phần tử giữ chỗ lúc cột đang ở trong tấm trượt, để CSS của trang không đổi
+    if (!box.classList.contains('k-sidebar-layout')) return;
     el.id = el.id || Kit.uid('k-sidebar');
     var s = el._kSidebar = { el: el, box: box, store: el.getAttribute('data-k-store'), off: el.hasAttribute('data-k-off'), w: 0, min: +el.getAttribute('data-k-min') || 180, max: +el.getAttribute('data-k-max') || 420 };
     var saved = {}, head = Kit.$(':scope > .k-sidebar__head', el), title = Kit.$('.k-sidebar__title', el), name = el.getAttribute('aria-label') || (title && title.textContent.trim()) || 'Sidebar';
@@ -158,7 +232,7 @@ Kit.define('sidebar', function (Kit) {
     NARROW.addEventListener('change', fit);
     all.push(s);
   }
-  function mount(root) { Kit.$$('.k-sidebar', root).forEach(build); }
+  function mount(root) { Kit.$$('.k-sidenav', root).forEach(Kit.sidenav.build); Kit.$$('.k-sidebar', root).forEach(build); }
   function api(fn) { return function (x, v) { var s = get(x); if (!s) { console.warn('Kit.sidebar: not a sidebar', x); return undefined; } return fn(s, v); }; }
   return {
     mount: mount,

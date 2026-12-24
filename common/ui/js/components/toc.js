@@ -1,9 +1,11 @@
 /* components/toc.js — mục lục "On this page" dựng từ h2/h3 của .k-article (thiếu id thì tự đặt từ chữ), neo # cạnh tiêu đề,
    tô mục đang đọc, làm nhạt mục đã qua. Trên điện thoại: nút .k-fab mở cùng danh sách trong tấm đáy.
+   Trong cột trái (aside.k-sidebar[data-k-page="toc"]): cùng tiêu đề, dựng thành nhóm gập được; ô của lưới gallery đứng dưới tiêu đề của nó.
    Markup: <aside class="k-toc" data-k-toc></aside>  (data-k-toc="h2" để chỉ lấy h2). Trang có details.k-details thì thêm nút Expand all. */
 Kit.define('toc', function (Kit) {
   'use strict';
-  var links = [], heads = [], marks = [], sheet;
+  var links = [], heads = [], marks = [], sheet, side = null, seen = null;   // side: hộp trong cột trái; seen: link của ô gallery vừa mở
+  function label(h) { return h.getAttribute('data-toc') || h.textContent.replace(/#$/, '').trim(); }
   function build(box) {
     var article = Kit.$('.k-article') || Kit.$('main');
     if (!article) return;
@@ -21,10 +23,13 @@ Kit.define('toc', function (Kit) {
       used[target] = 1;
       if (!Kit.$('.k-anchor', h)) h.appendChild(Kit.h('a', { class: 'k-anchor', href: '#' + target, 'aria-label': 'Link to this section' }, '#'));
     });
+    // Scroll-spy đo đúng phần tử link nhảy tới: section (khi link trỏ id của section) hoặc chính tiêu đề.
+    marks = heads.map(function (h) { return (h.dataset.kTarget && document.getElementById(h.dataset.kTarget)) || h; });
+    side = box.closest('.k-sidebar') ? box : null;
+    if (side) return column(article);
     var list = Kit.h('ol', { class: 'k-toc__list' });
     heads.forEach(function (h) {
-      var label = h.getAttribute('data-toc') || h.textContent.replace(/#$/, '').trim();
-      var a = Kit.h('a', { href: '#' + (h.id || h.dataset.kTarget), class: h.tagName === 'H3' ? 'is-sub' : null }, label);
+      var a = Kit.h('a', { href: '#' + (h.id || h.dataset.kTarget), class: h.tagName === 'H3' ? 'is-sub' : null }, label(h));
       list.appendChild(Kit.h('li', null, a));
     });
     box.innerHTML = '';
@@ -37,16 +42,36 @@ Kit.define('toc', function (Kit) {
     foot.appendChild(Kit.h('a', { class: 'k-btn k-btn--sm k-btn--ghost', href: '#top' }, '↑ Back to top'));
     box.appendChild(foot);
     links = Kit.$$('a', list);
-    // Scroll-spy đo đúng phần tử link nhảy tới: section (khi link trỏ id của section) hoặc chính tiêu đề.
-    marks = heads.map(function (h) { return (h.dataset.kTarget && document.getElementById(h.dataset.kTarget)) || h; });
     return list;
   }
+  /* Cột trái: h2 → h3 → ô gallery (template chưa dựng, hoặc ô đã dựng) của mục ấy. */
+  function column(article) {
+    var items = [], top = null, open = side.closest('.k-sidebar').hasAttribute('data-k-open-groups');
+    var stops = Kit.$$('h2, h3, [data-k-gallery] > template[id], .k-gallery__item', article), at = null;
+    stops.forEach(function (n) {
+      if (heads.indexOf(n) >= 0) {
+        at = { title: label(n), href: '#' + (n.id || n.dataset.kTarget), children: [], sec: n.closest('.k-section') };
+        if (n.tagName === 'H2' || !top) { at.open = open; items.push(at); if (n.tagName === 'H2') top = at; } else top.children.push(at);
+      } else if (at && n.id && !/^H/.test(n.tagName)) (at.sec && at.sec.contains(n) ? at : top || at).children.push({ title: n.getAttribute('data-title') || Kit.$('.k-gallery__name', n).textContent, href: '#' + n.id });
+    });
+    Kit.sidenav.fill(side, items);
+    links = marks.map(function (m, i) { return find('#' + (heads[i].id || heads[i].dataset.kTarget)); });
+    seen = null;
+    return side;
+  }
+  function find(href) { return Kit.$$('a[href]', side).filter(function (a) { return a.getAttribute('href') === href; })[0] || null; }
   function spy() {
     var y = (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 72) + 8;
     var cur = -1;
     marks.forEach(function (m, i) { if (m.getBoundingClientRect().top <= y) cur = i; });
     var bottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
     if (bottom && marks.length) cur = marks.length - 1;
+    if (side) {
+      var on = links[cur] || null;
+      if (seen && !(on && on.closest('li').contains(seen)) && !Kit.$('dialog.k-gallery-sheet[open]')) seen = null;
+      Kit.sidenav.current(side, seen || on);
+      return;
+    }
     [links, sheet ? Kit.$$('a', sheet) : []].forEach(function (set) {
       set.forEach(function (a, i) {
         a.classList.toggle('is-active', i === cur);
@@ -79,6 +104,7 @@ Kit.define('toc', function (Kit) {
       var raf = 0;
       addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; spy(); }); }, { passive: true });
       spy();
+      Kit.on('gallery', function (d) { if (side && d.open) { seen = find('#' + d.id); spy(); } });
       document.addEventListener('click', function (e) {
         if (!e.target.closest('[data-k-toc-open]')) return;
         if (!sheet) {

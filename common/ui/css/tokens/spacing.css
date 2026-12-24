@@ -11,6 +11,7 @@
   --nav-h: 56px;
   --measure: 740px;       /* cột đọc */
   --toc-w: 232px;
+  --side-w: 256px;        /* cột trái của cả trang */
   --wide: 1240px;         /* khổ rộng: thanh trên, trang chủ */
   --gap: clamp(20px, 4vw, 56px);
   --pad: clamp(16px, 4vw, 32px);
