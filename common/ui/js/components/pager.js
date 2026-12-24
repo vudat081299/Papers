@@ -7,9 +7,10 @@ Kit.define('pager', function (Kit) {
     return Kit.h('a', { class: cls, href: href }, [Kit.h('span', null, label), Kit.h('b', { lang: 'en' }, title)]);
   }
   return {
-    init: function () {
+    init: function () { this.mount(document); },
+    mount: function (root) {
       var C = window.COURSE;
-      Kit.$$('[data-k-pager]').forEach(function (nav) {
+      Kit.$$('[data-k-pager]', root).forEach(function (nav) {
         if (nav.children.length || !C || !C.chapters) return;
         nav.setAttribute('aria-label', 'Chapter navigation');
         var list = C.chapters.filter(function (c) { return c.ready !== false; });

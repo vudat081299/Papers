@@ -1,0 +1,25 @@
+/* Ô TÌM + TRẠNG THÁI RỖNG. JS của ô tìm: js/components/search.js.
+   div.k-search > input.k-input[type=search]: biểu tượng kính lúp, nút xoá; data-k-slash: phím / đưa con trỏ vào ô.
+   div.k-empty: chỗ đáng ra có danh sách mà không có gì — .k-empty__title, một câu, một nút. svg[aria-hidden] đứng đầu (tuỳ chọn). */
+.k-search { position: relative; min-width: 0; max-width: 560px; }
+.k-search[data-k-gallery-find] { max-width: none; }
+.k-search > .k-input { height: var(--h-touch); padding-inline: 42px; border-color: var(--line-btn); border-radius: var(--r); box-shadow: var(--shadow-1); font-size: var(--fs-md); appearance: none; -webkit-appearance: none; }
+.k-search > .k-input::-webkit-search-cancel-button { display: none; }
+.k-search__ico { position: absolute; left: 14px; top: 50%; display: flex; color: var(--ink-3); transform: translateY(-50%); pointer-events: none; }
+.k-search__ico svg { width: 18px; height: 18px; }
+.k-search:focus-within .k-search__ico { color: var(--accent-strong); }
+.k-search__clear { position: absolute; right: 0; top: 0; }
+.k-search__clear.k-icbtn { width: var(--h-touch); height: 100%; }
+.k-search > .k-kbd { position: absolute; right: var(--s3); top: 50%; color: var(--ink-3); transform: translateY(-50%); pointer-events: none; }
+.k-search:focus-within > .k-kbd, .k-search:has(> .k-search__clear:not([hidden])) > .k-kbd { display: none; }
+@media (hover: hover) { .k-search > .k-input:hover { border-color: var(--line-strong); } }
+@media (hover: none), (pointer: coarse) { .k-search > .k-kbd { display: none; } }
+
+.k-empty {
+  display: grid; justify-items: center; gap: var(--s1); margin: var(--s4) 0; padding: var(--s6) var(--s4);
+  border: 1px dashed color-mix(in srgb, var(--accent-2) 60%, var(--line)); border-radius: var(--r-lg); background: color-mix(in srgb, var(--accent-2) 5%, var(--surface)); text-align: center;
+}
+.k-empty > svg { width: 96px; height: auto; margin-bottom: var(--s2); }
+.k-empty__title { margin: 0 !important; color: var(--ink) !important; font: 650 var(--fs-body)/1.4 var(--display); }
+.k-empty p { max-width: 46ch; margin: 0; color: var(--ink-2); font-size: var(--fs-md); line-height: 1.6; }
+.k-empty > .k-btn { margin-top: var(--s3); }

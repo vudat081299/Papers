@@ -9,3 +9,20 @@
 @media (hover: hover) { .k-index a:hover { color: var(--ink); text-decoration: underline 1px var(--link-line); text-underline-offset: .2em; } }
 @media (max-width: 640px) { .k-index__row { grid-template-columns: minmax(0, 1fr); } }
 @media (pointer: coarse) { .k-index a { display: inline-flex; align-items: center; min-height: var(--h-touch); } .k-index__row { gap: 0; padding: var(--s1) 0; } }
+
+/* data-k-index="tiles": mỗi nhóm một ô có hình thu nhỏ, tên, số mục, tên các mục (tối đa hai dòng). */
+.k-index--tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin-top: var(--s5); border: 0; }
+.k-index--tiles .k-index__tile {
+  display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: stretch; min-height: 0; overflow: hidden;
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.k-index__pic { display: grid; place-items: center; border-right: 1px solid var(--line-2); background: linear-gradient(var(--th-bg), var(--th-bg-2)); }
+.k-index__pic svg { display: block; width: 100%; height: auto; }
+.k-index__text { display: grid; align-content: center; gap: var(--s1); padding: var(--s3) var(--s4); }
+.k-index--tiles .k-index__name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); font: 650 var(--fs-body)/1.3 var(--display); }
+.k-index__n { color: var(--accent-strong); font: 600 var(--fs-xs)/1 var(--mono); }
+.k-index__items { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.45; }
+.k-index--tiles[hidden] { display: none; }
+@media (hover: hover) { .k-index--tiles .k-index__tile:hover { border-color: var(--accent-strong); box-shadow: var(--shadow-2); color: var(--ink-2); text-decoration: none; } }
+@media (max-width: 760px) { .k-index--tiles { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } .k-index--tiles .k-index__tile { grid-template-columns: 108px minmax(0, 1fr); } }

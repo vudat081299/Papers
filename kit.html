@@ -1,6 +1,6 @@
 <!doctype html>
-<!-- Trang mẫu sống của UI kit (common/ui/). Mỗi mục: bản chạy thật + đoạn HTML để chép (component specimen tự sinh
-     từ chính bản chạy). Trang chỉ dùng component của kit: không <style>, không class riêng. Thêm component vào kit thì thêm một mục ở đây. JS của các mẫu: common/ui/demo/viz-demo.js, viz-gallery.js. -->
+<!-- Trang mẫu sống của UI kit (common/ui/). Mỗi component là một <template> trong lưới gallery của nhóm: ô có hình thu nhỏ, bấm thì mở bản chạy thật + HTML để chép
+     (component specimen tự sinh từ chính bản chạy). Trang chỉ dùng component của kit: không <style>, không class riêng. Thêm component vào kit thì thêm một ô ở đây (data-thumb: ui-thumbs.js; data-keywords: từ tiếng Anh và tiếng Việt không dấu cho ô tìm). JS của các mẫu: common/ui/demo/viz-demo.js, viz-gallery.js. -->
 <html lang="vi">
 <head>
   <meta charset="utf-8">
@@ -73,15 +73,18 @@
         <header class="k-hero">
           <p class="k-eyebrow">common/ui</p>
           <h1 lang="en">UI Kit</h1>
-          <p class="k-hero__lead">Bộ component dùng chung cho mọi page của repo. Mỗi mục có bản chạy thật và đoạn HTML để chép.</p>
+          <p class="k-hero__lead">Bộ component dùng chung cho mọi page của repo. Bấm một ô để xem bản chạy, các biến thể và HTML để chép.</p>
           <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#setup">Setup</a><a class="k-btn" href="kit-reference.html">API reference</a></div>
         </header>
 
-        <nav data-k-index aria-label="Components"></nav>
+        <div class="k-search" data-k-gallery-find data-k-slash>
+          <input class="k-input" type="search" placeholder="Search components…" aria-label="Search components" autocomplete="off" spellcheck="false">
+        </div>
+        <nav data-k-index="tiles" data-k-find-hide aria-label="Component groups"></nav>
 
-        <section class="k-section k-section--group" id="cat-foundations">
+        <section class="k-section k-section--group" id="cat-foundations" data-thumb="design-tokens">
           <div class="k-section__head"><h2 lang="en">Foundations</h2></div>
-          <p class="k-lead">Hai dòng gắn kit, và các token mà mọi component dùng.</p>
+          <p class="k-lead">Gắn kit vào trang, token màu và cỡ chữ, biểu tượng, nội dung từ file.</p>
 
           <section class="k-section" id="setup">
             <div class="k-section__head"><h3 lang="en">Setup</h3></div>
@@ -98,921 +101,994 @@
 });</code></pre></div>
           </section>
 
-          <section class="k-section" id="tokens">
-            <div class="k-section__head"><h3 lang="en">Tokens</h3></div>
-            <p>Component chỉ dùng biến, không ghi mã màu thô. Đổi theme bằng nút trên thanh trên để xem bộ tối.</p>
-            <h4 lang="en">Surfaces, text, lines</h4>
-            <div data-k-tokens="--bg --surface --surface-2 --ink --ink-2 --ink-3 --ink-4 --line --line-2 --line-btn --line-strong" data-kind="color"></div>
-            <h4 lang="en">Accent and status</h4>
-            <div data-k-tokens="--accent --accent-strong --note --tip --warn --danger --analogy --star" data-kind="color"></div>
-            <h4 lang="en">Data series</h4>
-            <div data-k-tokens="--c1 --c2 --c3 --c4 --c5 --c6" data-kind="color"></div>
-            <h4 lang="en">Type scale</h4>
-            <div data-k-tokens="--fs-h1 --fs-h2 --fs-h3 --fs-lg --fs-body --fs-md --fs-sm --fs-xs --fs-2xs" data-kind="size" data-sample="Chữ mẫu 0.823"></div>
-            <h4 lang="en">Spacing</h4>
-            <div data-k-tokens="--s1 --s2 --s3 --s4 --s5 --s6 --s7 --s8" data-kind="space"></div>
-            <h4 lang="en">Radius</h4>
-            <div data-k-tokens="--r-xs --r-sm --r --r-lg --r-pill" data-kind="radius"></div>
-          </section>
+          <div class="k-section" id="cat-renderer">
+            <div data-k-gallery="kit">
+              <template id="tokens" data-title="Design tokens" data-thumb="design-tokens" data-keywords="color colour mau bien css variable font size chu spacing khoang cach radius bo goc theme">
+                <p>Dùng khi viết CSS: component chỉ gọi biến, không ghi mã màu thô. Đổi theme bằng nút trên thanh trên để xem bộ tối.</p>
+                <h3 lang="en">Surfaces, text, lines</h3>
+                            <div data-k-tokens="--bg --surface --surface-2 --ink --ink-2 --ink-3 --ink-4 --line --line-2 --line-btn --line-strong" data-kind="color"></div>
+                            <h3 lang="en">Accent and status</h3>
+                            <div data-k-tokens="--accent --accent-strong --note --tip --warn --danger --analogy --star" data-kind="color"></div>
+                            <h3 lang="en">Data series</h3>
+                            <div data-k-tokens="--c1 --c2 --c3 --c4 --c5 --c6" data-kind="color"></div>
+                            <h3 lang="en">Type scale</h3>
+                            <div data-k-tokens="--fs-h1 --fs-h2 --fs-h3 --fs-lg --fs-body --fs-md --fs-sm --fs-xs --fs-2xs" data-kind="size" data-sample="Chữ mẫu 0.823"></div>
+                            <h3 lang="en">Spacing</h3>
+                            <div data-k-tokens="--s1 --s2 --s3 --s4 --s5 --s6 --s7 --s8" data-kind="space"></div>
+                            <h3 lang="en">Radius</h3>
+                            <div data-k-tokens="--r-xs --r-sm --r --r-lg --r-pill" data-kind="radius"></div>
+                <p><a href="kit-reference.html#shared-rules" lang="en">Full API reference</a></p>
+              </template>
+              <template id="icons" data-title="Icons" data-thumb="icons" data-keywords="bieu tuong svg icon">
+                <p>Biểu tượng nét có sẵn, màu theo chữ. JS: <code>Kit.icon('search')</code> trả về chuỗi SVG.</p>
+                <div data-k-tokens="menu close chev search copy check play pause reset list keyboard sun moon sidebar fold unfold" data-kind="icon"></div>
+                <p><a href="kit-reference.html#page-js" lang="en">Full API reference</a></p>
+              </template>
+              <template id="content" data-title="Content from JSON" data-thumb="content" data-keywords="noi dung json renderer du lieu schema viet bai">
+                <p>Kit tải file và dựng các khối trước khi chạy component khác. Cần HTTP, không chạy ở <code>file://</code>. Định dạng: <a href="kit-reference.html#content-schema" lang="en">Content JSON schema</a>.</p>
+                <div class="k-specimen" data-files="js/components/content.js · demo/content-demo.json">
+                  <div data-k-content="common/ui/demo/content-demo.json"></div>
+                </div>
+                <p><a href="kit-reference.html#content" lang="en">Full API reference</a></p>
+              </template>
+              <template id="markdown" data-title="Markdown" data-thumb="markdown" data-keywords="md tai lieu readme docs van ban">
+                <p>Đọc một file <code>.md</code> của repo thành trang. Mẫu đầy đủ, có tab và ô tìm: <a href="kit-reference.html" lang="en">API reference</a>.</p>
+                <div class="k-specimen" data-files="js/components/markdown.js · css/components/markdown.css">
+                  <div data-k-markdown="common/ui/demo/markdown-demo.md" data-k-md-prefix="md-demo-" data-k-toc-skip></div>
+                </div>
+                <p><a href="kit-reference.html#markdown" lang="en">Full API reference</a></p>
+              </template>
+            </div>
+          </div>
         </section>
 
-        <section class="k-section k-section--group" id="cat-layout">
-          <div class="k-section__head"><h2 lang="en">Layout &amp; navigation</h2></div>
-          <p class="k-lead">Khung trang: thanh trên, mục lục, tiến độ đọc, chuyển chương, chân trang, cây file, cột bên.</p>
+        <section class="k-section k-section--group" id="cat-layout" data-thumb="shell">
+          <div class="k-section__head"><h2 lang="en">Page &amp; navigation</h2></div>
+          <p class="k-lead">Khung trang và các cách đi lại: trong trang, giữa các trang, trong cây file.</p>
 
-          <section class="k-section" id="shell">
-            <div class="k-section__head"><h3 lang="en">Page shell</h3></div>
-            <p>Trang này chính là mẫu: thanh trên dính, nút theme, vạch tiến độ đọc, mục lục bên phải tự dựng từ h2 / h3. Dưới 1100px mục lục thành tấm đáy, mở bằng vòng % trên thanh trên.</p>
-            <div class="k-codeblock" data-label="HTML"><pre><code>&lt;header class="k-nav"&gt; … &lt;div class="k-progress"&gt;&lt;span class="k-progress__bar"&gt;&lt;/span&gt;&lt;/div&gt;&lt;/header&gt;
+          <div class="k-section">
+            <div data-k-gallery="kit">
+              <template id="shell" data-title="Page shell" data-thumb="shell" data-keywords="layout khung trang header nav thanh tren toc muc luc progress theme">
+                <p>Khung của mọi page; trang này chính là mẫu. Thanh trên dính, vạch tiến độ đọc, mục lục dựng từ h2 / h3; dưới 1100px mục lục thành tấm đáy.</p>
+                <div class="k-codeblock" data-label="HTML"><pre><code>&lt;header class="k-nav"&gt; … &lt;div class="k-progress"&gt;&lt;span class="k-progress__bar"&gt;&lt;/span&gt;&lt;/div&gt;&lt;/header&gt;
 &lt;div class="k-page"&gt;
   &lt;main class="k-main" id="main"&gt;&lt;article class="k-article"&gt; … &lt;/article&gt;&lt;/main&gt;
   &lt;aside class="k-toc" data-k-toc&gt;&lt;/aside&gt;
 &lt;/div&gt;</code></pre></div>
-            <details class="k-details"><summary>Reference</summary><div class="k-details__body">
-              <table class="k-table k-table--compact">
-                <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
-                <tbody>
-                  <tr><td><code>.k-page--wide</code></td><td>Cột rộng 1240px, không mục lục (trang chủ, trang bảng).</td></tr>
-                  <tr><td><code>.k-grid-2</code></td><td>Lưới hai cột tự xuống một cột trên màn hẹp.</td></tr>
-                  <tr><td><code>data-k-toc-skip</code></td><td>Tiêu đề không vào mục lục.</td></tr>
-                  <tr><td><code>data-toc=&quot;…&quot;</code></td><td>Tên ngắn trong mục lục.</td></tr>
-                  <tr><td><code>data-k-nav-toggle</code></td><td>Nút mở bảng Menu / Chapters.</td></tr>
-                  <tr><td><code>.k-section--group</code></td><td>Nhóm mục lớn: vạch đậm phía trên h2.</td></tr>
-                </tbody>
-              </table>
-            </div></details>
-          </section>
-
-          <section class="k-section" id="pager">
-            <div class="k-section__head"><h3 lang="en">Pager</h3></div>
-            <p>Trên trang chương để trống <code>data-k-pager</code>, kit tự điền theo thứ tự chương. Viết tay thì như mẫu.</p>
-            <div class="k-specimen" data-files="css/components/pager.css · js/components/pager.js">
-              <nav class="k-pager" aria-label="Chapter navigation">
-                <a class="k-pager__prev" href="#pager"><span>← Previous</span><b>05 · Tokenization &amp; Embedding</b></a>
-                <a class="k-pager__next" href="#pager"><span>Next →</span><b>07 · Pre-training</b></a>
-              </nav>
-            </div>
-          </section>
-
-          <section class="k-section" id="footer">
-            <div class="k-section__head"><h3 lang="en">Footer</h3></div>
-            <p>Trang ngắn thì chân trang vẫn nằm sát đáy màn. Bản gọn dùng ở trang chủ.</p>
-            <div class="k-specimen" data-label="Default" data-files="css/components/footer.css">
-              <footer class="k-footer"><div class="k-footer__in">
-                <span lang="en">Papers · Default</span>
-                <nav aria-label="Footer, default"><a href="#footer">All pages</a><a href="#footer">API reference</a></nav>
-              </div></footer>
-            </div>
-            <div class="k-specimen" data-label="Slim" data-files="css/components/footer.css">
-              <footer class="k-footer k-footer--slim"><div class="k-footer__in">
-                <span lang="en">Papers · Slim</span>
-                <nav aria-label="Footer, slim"><a href="#footer">All pages</a></nav>
-              </div></footer>
-            </div>
-          </section>
-
-          <section class="k-section" id="section-index">
-            <div class="k-section__head"><h3 lang="en">Section index</h3></div>
-            <p>Danh sách nhóm và mục ở đầu trang dài, dựng từ các <code>.k-section--group</code>. Bản chạy: ngay dưới phần mở đầu trang này.</p>
-            <div class="k-codeblock" data-label="HTML"><pre><code>&lt;nav data-k-index aria-label="Components"&gt;&lt;/nav&gt;</code></pre></div>
-          </section>
-
-          <section class="k-section" id="tree">
-            <div class="k-section__head"><h3 lang="en">File tree</h3></div>
-            <p>Viết danh sách lồng nhau; mục có <code>ul</code> bên trong là folder. Nét ngọc nối từ gốc tới file đang chọn. Phím: mũi tên, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>*</kbd> mở mọi folder cùng cấp, gõ chữ để nhảy tới tên.</p>
-            <div class="k-specimen" data-label="Folders, badges, notes" data-files="css/components/tree.css · js/components/tree.js">
-              <div class="k-tree k-tree--card" aria-label="Project files">
-                <ul>
-                  <li data-open>common
-                    <ul>
-                      <li data-open>ui <small>shared kit</small>
-                        <ul>
-                          <li>css
-                            <ul><li>tokens.css</li><li>tree.css</li></ul>
-                          </li>
-                          <li data-open data-badge="2">js
+                <h3 lang="en">Reference</h3>
+                <table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>.k-page--wide</code></td><td>Cột rộng 1240px, không mục lục (trang chủ, trang bảng).</td></tr>
+                    <tr><td><code>.k-grid-2</code></td><td>Lưới hai cột tự xuống một cột trên màn hẹp.</td></tr>
+                    <tr><td><code>data-k-toc-skip</code></td><td>Tiêu đề không vào mục lục.</td></tr>
+                    <tr><td><code>data-toc=&quot;…&quot;</code></td><td>Tên ngắn trong mục lục.</td></tr>
+                    <tr><td><code>data-k-nav-toggle</code></td><td>Nút mở bảng Menu / Chapters.</td></tr>
+                    <tr><td><code>.k-section--group</code></td><td>Nhóm mục lớn: vạch đậm phía trên h2.</td></tr>
+                  </tbody>
+                </table>
+                <p><a href="kit-reference.html#shell" lang="en">Full API reference</a></p>
+              </template>
+              <template id="sidebar" data-title="Sidebar" data-thumb="sidebar" data-keywords="cot ben folder explorer thu gon collapse drawer menu trai">
+                <p>Cột bên chứa cây, mục lục hay nội dung bất kỳ. Thu gọn bằng nút ở đầu cột, kéo mép để đổi bề rộng. Màn hẹp thì thành tấm trượt từ trái.</p>
+                <div class="k-specimen" data-files="css/components/sidebar.css · js/components/sidebar.js · tree.js">
+                  <div class="k-variant k-variant--stack" data-label="File explorer">
+                    <div class="k-sidebar-layout k-sidebar-layout--framed">
+                      <aside class="k-sidebar" id="demo-files" aria-label="Files">
+                        <div class="k-sidebar__head">
+                          <p class="k-sidebar__title">Transformer notes</p>
+                          <button class="k-icbtn k-icbtn--sm k-icbtn--ghost" type="button" data-k-tree-all></button>
+                        </div>
+                        <div class="k-sidebar__body">
+                          <div class="k-tree" aria-label="Transformer notes" data-k-filter="Filter files…">
                             <ul>
-                              <li data-badge="M" data-tone="warn">loader.js</li>
-                              <li data-on data-badge="New" data-tone="on">tree.js</li>
+                              <li data-open>concepts
+                                <ul>
+                                  <li data-on data-k-panel="doc-attention">attention.md</li>
+                                  <li data-k-panel="doc-position">position.md</li>
+                                </ul>
+                              </li>
+                              <li data-open>code
+                                <ul><li data-k-panel="doc-softmax">softmax.py</li></ul>
+                              </li>
+                              <li data-k-panel="doc-models">models.csv</li>
                             </ul>
-                          </li>
-                          <li>README.md</li>
-                        </ul>
-                      </li>
-                    </ul>
-                  </li>
-                  <li>data
-                    <ul><li>collection.json</li><li>scores.csv</li></ul>
-                  </li>
-                  <li>cover.png</li>
-                  <li>index.html <small>home page</small></li>
-                </ul>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="With filter" data-files="css/components/tree.css · js/components/tree.js">
-              <button class="k-btn k-btn--sm" type="button" data-k-tree-all="tree-find">Expand all</button>
-              <div class="k-tree k-tree--card" id="tree-find" aria-label="Course files" data-k-filter="Filter files…">
-                <ul>
-                  <li data-open>chapters
-                    <ul>
-                      <li>01-overview.html</li>
-                      <li>05-tokens-embeddings.html</li>
-                      <li data-on>06-transformer.html</li>
-                      <li>07-pretraining.html</li>
-                    </ul>
-                  </li>
-                  <li>data
-                    <ul><li>05-tokens-embeddings.json</li><li>06-transformer.json</li></ul>
-                  </li>
-                  <li>js
-                    <ul><li>attention.js</li><li>tokenizer.js</li></ul>
-                  </li>
-                  <li>glossary.js</li>
-                </ul>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="Pick several" data-files="css/components/tree.css · js/components/tree.js">
-              <div class="k-tree k-tree--card" aria-label="Files to export" data-k-multi>
-                <ul>
-                  <li data-open>notes
-                    <ul><li data-on>week-1.md</li><li data-on>week-2.md</li><li>week-3.md</li></ul>
-                  </li>
-                  <li data-open>figures
-                    <ul><li data-on>loss.svg</li><li data-on>attention.png</li></ul>
-                  </li>
-                  <li>report.pdf</li>
-                </ul>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="Compact, roomy, no icons" data-files="css/components/tree.css · js/components/tree.js">
-              <div class="k-grid-2">
-                <div class="k-tree k-tree--compact" aria-label="Compact tree">
-                  <ul><li data-open>src<ul><li data-on>model.py</li><li>train.py</li></ul></li><li>config.yaml</li></ul>
-                </div>
-                <div class="k-tree k-tree--roomy" aria-label="Roomy tree">
-                  <ul><li data-open>src<ul><li data-on>model.py</li><li>train.py</li></ul></li><li>config.yaml</li></ul>
-                </div>
-                <div class="k-tree k-tree--plain" aria-label="Topics">
-                  <ul><li data-open>Attention<ul><li data-on><a href="#tree">Self-Attention</a></li><li><a href="#tree">Multi-Head Attention</a></li></ul></li><li><a href="#tree">Position</a></li></ul>
-                </div>
-                <div class="k-tree" aria-label="Flat list">
-                  <ul><li data-on data-badge="12">train.csv</li><li data-badge="3">valid.csv</li><li data-badge="Missing" data-tone="danger">test.csv</li></ul>
-                </div>
-              </div>
-            </div>
-            <details class="k-details"><summary>Reference</summary><div class="k-details__body">
-              <table class="k-table k-table--compact">
-                <thead><tr><th>Attribute</th><th>Effect</th></tr></thead>
-                <tbody>
-                  <tr><td><code>data-open</code>, <code>data-on</code></td><td>Folder mở sẵn; mục đang chọn (tự mở các folder chứa nó).</td></tr>
-                  <tr><td><code>data-badge</code>, <code>data-tone</code></td><td>Huy hiệu ở cuối hàng; tông <code>on</code>, <code>point</code>, <code>warn</code>, <code>danger</code>.</td></tr>
-                  <tr><td><code>data-icon</code></td><td><code>folder</code>, <code>file</code>, <code>text</code>, <code>code</code>, <code>data</code>, <code>image</code>. Bỏ trống: theo đuôi file.</td></tr>
-                  <tr><td><code>data-k-panel="id"</code></td><td>Chọn mục thì hiện phần tử ấy, ẩn phần của các mục khác.</td></tr>
-                  <tr><td><code>data-k-filter</code>, <code>data-k-multi</code></td><td>Trên cây: ô lọc; ô đánh dấu từng mục.</td></tr>
-                  <tr><td><code>data-k-store="key"</code></td><td>Trên cây: nhớ folder mở, gập ở máy người đọc.</td></tr>
-                  <tr><td><code>data-k-tree-all="id"</code></td><td>Trên nút: mở hết, gập hết.</td></tr>
-                  <tr><td><code>Kit.tree.create(items, options)</code></td><td>Dựng cây từ dữ liệu; <code>Kit.tree.fromPaths([…])</code> đổi danh sách đường dẫn thành <code>items</code>.</td></tr>
-                  <tr><td><code>--k-tree-on</code>, <code>--k-tree-on-bg</code>, <code>--k-tree-folder</code>…</td><td>Đổi màu một cây: đặt biến trên phần tử.</td></tr>
-                </tbody>
-              </table>
-            </div></details>
-          </section>
-
-          <section class="k-section" id="sidebar">
-            <div class="k-section__head"><h3 lang="en">Sidebar</h3></div>
-            <p>Cột bên chứa cây, mục lục hay nội dung bất kỳ. Thu gọn bằng nút ở đầu cột, kéo mép để đổi bề rộng. Màn hẹp thì thành tấm trượt từ trái.</p>
-            <div class="k-specimen" data-label="File explorer" data-files="css/components/sidebar.css · js/components/sidebar.js · tree.js">
-              <div class="k-sidebar-layout k-sidebar-layout--framed">
-                <aside class="k-sidebar" id="demo-files" aria-label="Files">
-                  <div class="k-sidebar__head">
-                    <p class="k-sidebar__title">Transformer notes</p>
-                    <button class="k-icbtn k-icbtn--sm k-icbtn--ghost" type="button" data-k-tree-all></button>
+                          </div>
+                        </div>
+                        <div class="k-sidebar__foot" lang="en">4 files</div>
+                      </aside>
+                      <div class="k-sidebar-layout__main">
+                        <section id="doc-attention">
+                          <h4 lang="en">Attention</h4>
+                          <p>Mỗi token chấm điểm mọi token khác, đổi điểm thành trọng số cộng lại bằng 1, rồi lấy trung bình có trọng số.</p>
+                          <div class="k-callout k-callout--tip"><p class="k-callout__title">Tip</p><p>Trọng số lớn nghĩa là token ấy góp nhiều vào kết quả.</p></div>
+                        </section>
+                        <section id="doc-position" hidden>
+                          <h4 lang="en">Position</h4>
+                          <p>Attention không biết thứ tự. Mỗi vị trí có một vector riêng, cộng vào vector của token trước lớp đầu tiên.</p>
+                        </section>
+                        <section id="doc-softmax" hidden>
+                          <h4 lang="en">Softmax</h4>
+                          <pre><code>def softmax(x):
+    e = np.exp(x - x.max())
+    return e / e.sum()</code></pre>
+                        </section>
+                        <section id="doc-models" hidden>
+                          <h4 lang="en">Models</h4>
+                          <dl class="k-defs"><dt>Transformer (base)</dt><dd>6 lớp, 8 head, 65M parameter</dd><dt>Transformer (big)</dt><dd>6 lớp, 16 head, 213M parameter</dd></dl>
+                        </section>
+                      </div>
+                    </div>
                   </div>
-                  <div class="k-sidebar__body">
-                    <div class="k-tree" aria-label="Transformer notes" data-k-filter="Filter files…">
+                  <div class="k-variant k-variant--stack" data-label="Hidden until opened">
+                    <div class="k-sidebar-layout k-sidebar-layout--framed" style="--k-sidebar-h: 260px; --k-sidebar-w: 220px">
+                      <aside class="k-sidebar" id="demo-outline" aria-label="Outline" data-k-sidebar="hide" data-k-off>
+                        <div class="k-sidebar__body">
+                          <div class="k-tree k-tree--plain k-tree--compact" aria-label="Outline">
+                            <ul><li data-on><a href="#sidebar">Overview</a></li><li data-open>Mechanism<ul><li><a href="#sidebar">Query, key, value</a></li><li><a href="#sidebar">Scaling</a></li></ul></li></ul>
+                          </div>
+                        </div>
+                      </aside>
+                      <div class="k-sidebar-layout__main">
+                        <button class="k-btn k-btn--sm" type="button" data-k-sidebar-toggle="demo-outline">Outline</button>
+                        <p>Cột ẩn hẳn khi thu gọn; nút mở đặt ở đâu trên trang cũng được.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>.k-sidebar-layout--framed</code></td><td>Khung có viền, cao <code>--k-sidebar-h</code> (440px).</td></tr>
+                    <tr><td><code>.k-sidebar-layout--page</code></td><td>Cột của cả trang, dính dưới thanh trên.</td></tr>
+                    <tr><td><code>data-k-sidebar="hide"</code></td><td>Thu gọn thì ẩn hẳn; mặc định còn một thanh hẹp.</td></tr>
+                    <tr><td><code>.k-sidebar__rail</code></td><td>Nút của riêng thanh hẹp (tuỳ chọn).</td></tr>
+                    <tr><td><code>data-k-sidebar-toggle="id"</code></td><td>Trên nút: mở, thu gọn; màn hẹp thì mở tấm trượt.</td></tr>
+                    <tr><td><code>data-k-store="key"</code></td><td>Nhớ bề rộng và trạng thái ở máy người đọc.</td></tr>
+                    <tr><td><code>data-k-min</code>, <code>data-k-max</code></td><td>Giới hạn kéo, mặc định 180 và 420px.</td></tr>
+                  </tbody>
+                </table>
+                <p><a href="kit-reference.html#sidebar" lang="en">Full API reference</a></p>
+              </template>
+              <template id="tree" data-title="File tree" data-thumb="tree" data-keywords="cay thu muc folder file explorer nested">
+                <p>Viết danh sách lồng nhau; mục có <code>ul</code> bên trong là folder. Nét ngọc nối từ gốc tới file đang chọn. Phím: mũi tên, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>*</kbd> mở mọi folder cùng cấp, gõ chữ để nhảy tới tên.</p>
+                <div class="k-specimen" data-files="css/components/tree.css · js/components/tree.js">
+                  <div class="k-variant k-variant--stack" data-label="Folders, badges, notes">
+                    <div class="k-tree k-tree--card" aria-label="Project files">
                       <ul>
-                        <li data-open>concepts
+                        <li data-open>common
                           <ul>
-                            <li data-on data-k-panel="doc-attention">attention.md</li>
-                            <li data-k-panel="doc-position">position.md</li>
+                            <li data-open>ui <small>shared kit</small>
+                              <ul>
+                                <li>css
+                                  <ul><li>tokens.css</li><li>tree.css</li></ul>
+                                </li>
+                                <li data-open data-badge="2">js
+                                  <ul>
+                                    <li data-badge="M" data-tone="warn">loader.js</li>
+                                    <li data-on data-badge="New" data-tone="on">tree.js</li>
+                                  </ul>
+                                </li>
+                                <li>README.md</li>
+                              </ul>
+                            </li>
                           </ul>
                         </li>
-                        <li data-open>code
-                          <ul><li data-k-panel="doc-softmax">softmax.py</li></ul>
+                        <li>data
+                          <ul><li>collection.json</li><li>scores.csv</li></ul>
                         </li>
-                        <li data-k-panel="doc-models">models.csv</li>
+                        <li>cover.png</li>
+                        <li>index.html <small>home page</small></li>
                       </ul>
                     </div>
                   </div>
-                  <div class="k-sidebar__foot" lang="en">4 files</div>
-                </aside>
-                <div class="k-sidebar-layout__main">
-                  <section id="doc-attention">
-                    <h4 lang="en">Attention</h4>
-                    <p>Mỗi token chấm điểm mọi token khác, đổi điểm thành trọng số cộng lại bằng 1, rồi lấy trung bình có trọng số.</p>
-                    <div class="k-callout k-callout--tip"><p class="k-callout__title">Tip</p><p>Trọng số lớn nghĩa là token ấy góp nhiều vào kết quả.</p></div>
-                  </section>
-                  <section id="doc-position" hidden>
-                    <h4 lang="en">Position</h4>
-                    <p>Attention không biết thứ tự. Mỗi vị trí có một vector riêng, cộng vào vector của token trước lớp đầu tiên.</p>
-                  </section>
-                  <section id="doc-softmax" hidden>
-                    <h4 lang="en">Softmax</h4>
-                    <pre><code>def softmax(x):
-    e = np.exp(x - x.max())
-    return e / e.sum()</code></pre>
-                  </section>
-                  <section id="doc-models" hidden>
-                    <h4 lang="en">Models</h4>
-                    <dl class="k-defs"><dt>Transformer (base)</dt><dd>6 lớp, 8 head, 65M parameter</dd><dt>Transformer (big)</dt><dd>6 lớp, 16 head, 213M parameter</dd></dl>
-                  </section>
-                </div>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="Hidden until opened" data-files="css/components/sidebar.css · js/components/sidebar.js">
-              <div class="k-sidebar-layout k-sidebar-layout--framed" style="--k-sidebar-h: 260px; --k-sidebar-w: 220px">
-                <aside class="k-sidebar" id="demo-outline" aria-label="Outline" data-k-sidebar="hide" data-k-off>
-                  <div class="k-sidebar__body">
-                    <div class="k-tree k-tree--plain k-tree--compact" aria-label="Outline">
-                      <ul><li data-on><a href="#sidebar">Overview</a></li><li data-open>Mechanism<ul><li><a href="#sidebar">Query, key, value</a></li><li><a href="#sidebar">Scaling</a></li></ul></li></ul>
+                  <div class="k-variant k-variant--stack" data-label="With filter">
+                    <button class="k-btn k-btn--sm" type="button" data-k-tree-all="tree-find">Expand all</button>
+                    <div class="k-tree k-tree--card" id="tree-find" aria-label="Course files" data-k-filter="Filter files…">
+                      <ul>
+                        <li data-open>chapters
+                          <ul>
+                            <li>01-overview.html</li>
+                            <li>05-tokens-embeddings.html</li>
+                            <li data-on>06-transformer.html</li>
+                            <li>07-pretraining.html</li>
+                          </ul>
+                        </li>
+                        <li>data
+                          <ul><li>05-tokens-embeddings.json</li><li>06-transformer.json</li></ul>
+                        </li>
+                        <li>js
+                          <ul><li>attention.js</li><li>tokenizer.js</li></ul>
+                        </li>
+                        <li>glossary.js</li>
+                      </ul>
                     </div>
                   </div>
-                </aside>
-                <div class="k-sidebar-layout__main">
-                  <button class="k-btn k-btn--sm" type="button" data-k-sidebar-toggle="demo-outline">Outline</button>
-                  <p>Cột ẩn hẳn khi thu gọn; nút mở đặt ở đâu trên trang cũng được.</p>
-                </div>
-              </div>
-            </div>
-            <details class="k-details"><summary>Reference</summary><div class="k-details__body">
-              <table class="k-table k-table--compact">
-                <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
-                <tbody>
-                  <tr><td><code>.k-sidebar-layout--framed</code></td><td>Khung có viền, cao <code>--k-sidebar-h</code> (440px).</td></tr>
-                  <tr><td><code>.k-sidebar-layout--page</code></td><td>Cột của cả trang, dính dưới thanh trên.</td></tr>
-                  <tr><td><code>data-k-sidebar="hide"</code></td><td>Thu gọn thì ẩn hẳn; mặc định còn một thanh hẹp.</td></tr>
-                  <tr><td><code>.k-sidebar__rail</code></td><td>Nút của riêng thanh hẹp (tuỳ chọn).</td></tr>
-                  <tr><td><code>data-k-sidebar-toggle="id"</code></td><td>Trên nút: mở, thu gọn; màn hẹp thì mở tấm trượt.</td></tr>
-                  <tr><td><code>data-k-store="key"</code></td><td>Nhớ bề rộng và trạng thái ở máy người đọc.</td></tr>
-                  <tr><td><code>data-k-min</code>, <code>data-k-max</code></td><td>Giới hạn kéo, mặc định 180 và 420px.</td></tr>
-                </tbody>
-              </table>
-            </div></details>
-          </section>
-        </section>
-
-        <section class="k-section k-section--group" id="cat-actions">
-          <div class="k-section__head"><h2 lang="en">Actions &amp; inputs</h2></div>
-          <p class="k-lead">Nút, menu, ô nhập, lựa chọn, thanh trượt, tab.</p>
-
-          <section class="k-section" id="buttons">
-            <div class="k-section__head"><h3 lang="en">Button</h3></div>
-            <p>Một nút chính cho mỗi vùng; còn lại là nút viền hoặc nút không viền. Nút chỉ có icon bắt buộc có <code>aria-label</code>.</p>
-            <div class="k-specimen" data-label="Variants" data-files="css/components/button.css">
-              <div class="k-btns">
-                <button class="k-btn k-btn--primary" type="button">Primary</button>
-                <button class="k-btn" type="button">Secondary</button>
-                <button class="k-btn k-btn--ghost" type="button">Ghost</button>
-                <button class="k-btn k-btn--danger" type="button">Delete</button>
-                <button class="k-btn k-btn--danger k-btn--primary" type="button">Delete all</button>
-                <a class="k-btn k-btn--ghost" href="#buttons">Link</a>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="Sizes" data-files="css/components/button.css">
-              <div class="k-btns">
-                <button class="k-btn k-btn--sm k-btn--primary" type="button">Small</button>
-                <button class="k-btn k-btn--sm" type="button">Small</button>
-                <button class="k-btn k-btn--primary" type="button">Default</button>
-                <button class="k-btn" type="button">Default</button>
-                <button class="k-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>With icon</button>
-              </div>
-              <div class="k-btns">
-                <button class="k-btn k-btn--block" type="button">Block, full width</button>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="States" data-files="css/components/button.css · js/components/toggle.js">
-              <div class="k-btns">
-                <button class="k-btn" type="button" aria-pressed="true" data-k-toggle>Pressed</button>
-                <button class="k-btn" type="button" aria-pressed="false" data-k-toggle>Not pressed</button>
-                <button class="k-btn" type="button" disabled>Disabled</button>
-                <button class="k-btn k-btn--primary" type="button" disabled>Disabled</button>
-                <button class="k-btn" type="button" aria-busy="true" disabled>Loading</button>
-                <button class="k-btn k-btn--primary" type="button" aria-busy="true" disabled>Saving</button>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="Icon only" data-files="css/components/button.css">
-              <div class="k-btns">
-                <button class="k-icbtn" type="button" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
-                <button class="k-icbtn k-icbtn--ghost" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-                <button class="k-icbtn k-icbtn--danger" type="button" aria-label="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
-                <button class="k-icbtn k-icbtn--sm" type="button" aria-label="Close, small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-                <button class="k-icbtn k-icbtn--sm k-icbtn--ghost" type="button" aria-label="Search, small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
-                <button class="k-icbtn" type="button" aria-label="Play, disabled" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg></button>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="Pick one, and joined actions" data-files="css/components/button.css · js/components/toggle.js">
-              <div class="k-btns">
-                <div class="k-btn-group" role="group" aria-label="Precision" data-k-toggle>
-                  <button class="k-btn k-btn--sm" type="button" aria-pressed="true">FP16</button>
-                  <button class="k-btn k-btn--sm" type="button" aria-pressed="false">INT8</button>
-                  <button class="k-btn k-btn--sm" type="button" aria-pressed="false">INT4</button>
-                </div>
-                <div class="k-btn-group" role="group" aria-label="Zoom">
-                  <button class="k-btn k-btn--sm" type="button">Zoom in</button>
-                  <button class="k-btn k-btn--sm" type="button">Zoom out</button>
-                </div>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="Long labels, two per row on phones" data-files="css/components/button.css · js/components/toggle.js">
-              <div class="k-btn-group k-btn-group--pairs" role="group" aria-label="Decoding" data-k-toggle>
-                <button class="k-btn k-btn--sm" type="button" aria-pressed="true">Greedy decoding</button>
-                <button class="k-btn k-btn--sm" type="button" aria-pressed="false">Beam search</button>
-                <button class="k-btn k-btn--sm" type="button" aria-pressed="false">Top-k sampling</button>
-                <button class="k-btn k-btn--sm" type="button" aria-pressed="false">Nucleus sampling</button>
-              </div>
-            </div>
-            <details class="k-details"><summary>Reference</summary><div class="k-details__body">
-              <table class="k-table k-table--compact">
-                <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
-                <tbody>
-                  <tr><td><code>.k-btn--primary / --ghost / --danger</code></td><td>Kiểu nút; bỏ trống là nút viền.</td></tr>
-                  <tr><td><code>.k-btn--sm / --block</code></td><td>Cỡ nhỏ 32px; rộng hết khung.</td></tr>
-                  <tr><td><code>.k-icbtn</code></td><td>Nút chỉ icon; cùng các biến thể trên.</td></tr>
-                  <tr><td><code>aria-pressed</code></td><td>Nút bật / tắt. Thêm <code>data-k-toggle</code> để kit tự đổi trạng thái.</td></tr>
-                  <tr><td><code>.k-btn-group</code></td><td>Nút dính liền; các nút có <code>aria-pressed</code> thì thành nhóm chọn một.</td></tr>
-                  <tr><td><code>.k-btn-group--wrap / --pairs</code></td><td>Xuống dòng ở mọi bề rộng; hai nút một hàng ở màn ≤ 480px.</td></tr>
-                  <tr><td><code>aria-busy=&quot;true&quot;</code></td><td>Vòng quay, chữ ẩn; đặt cùng <code>disabled</code>.</td></tr>
-                </tbody>
-              </table>
-            </div></details>
-          </section>
-
-          <section class="k-section" id="dropdown">
-            <div class="k-section__head"><h3 lang="en">Dropdown</h3></div>
-            <p>Mọi <code>&lt;select&gt;</code> tự thành nút và danh sách nổi; phần tử gốc vẫn giữ giá trị và phát <code>change</code>. Menu hành động dùng <code>.k-menu</code>.</p>
-            <div class="k-specimen" data-label="Select" data-files="css/components/dropdown.css · js/components/dropdown.js">
-              <div class="k-controls k-controls--bare">
-                <label class="k-control"><span class="k-control__label">Model</span>
-                  <select class="k-select" name="model">
-                    <option value="gpt2">GPT-2 · 1.5B</option>
-                    <option value="gpt3" selected>GPT-3 · 175B</option>
-                    <option value="chinchilla" data-hint="70B parameters, 1.4T tokens">Chinchilla · 70B</option>
-                    <option value="palm" disabled>PaLM · 540B (not public)</option>
-                  </select>
-                </label>
-                <label class="k-control"><span class="k-control__label">Groups and search</span>
-                  <select class="k-select" name="precision" data-k-dropdown="search">
-                    <optgroup label="Float">
-                      <option value="4">FP32 (4 byte)</option>
-                      <option value="2" selected>FP16 / BF16 (2 byte)</option>
-                    </optgroup>
-                    <optgroup label="Integer">
-                      <option value="1">INT8 (1 byte)</option>
-                      <option value="0.5">INT4 (0.5 byte)</option>
-                    </optgroup>
-                  </select>
-                </label>
-              </div>
-              <p class="k-muted k-mt-0" aria-live="polite" data-demo-only>Value: <output data-demo-out>gpt3 · 2</output></p>
-            </div>
-            <div class="k-specimen" data-label="Select states" data-files="css/components/dropdown.css · css/components/controls.css">
-              <div class="k-controls k-controls--bare">
-                <label class="k-control"><span class="k-control__label">Placeholder</span>
-                  <select class="k-select" data-placeholder="Corpus…"><option value="" hidden selected></option><option>C4</option><option>The Pile</option></select></label>
-                <label class="k-control"><span class="k-control__label">Small</span>
-                  <select class="k-select" data-k-size="sm"><option>top-2</option><option>top-1</option></select></label>
-                <label class="k-control"><span class="k-control__label">Disabled</span>
-                  <select class="k-select" disabled><option>Locked</option></select></label>
-                <label class="k-control"><span class="k-control__label">Native, opted out</span>
-                  <select class="k-select" data-k-dropdown="off"><option>top-2</option><option>top-1</option></select></label>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="Action menu" data-files="css/components/dropdown.css · js/components/dropdown.js">
-              <div class="k-btns">
-                <div class="k-menu">
-                  <button class="k-btn" type="button" data-k-menu>Actions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-                  <div class="k-menu__list">
-                    <button class="k-menu__item" type="button" data-value="copy">Copy link <kbd>C</kbd></button>
-                    <button class="k-menu__item" type="button" data-value="duplicate">Duplicate</button>
-                    <a class="k-menu__item" href="#dropdown">Jump to Dropdown</a>
-                    <button class="k-menu__item" type="button" data-value="archive" disabled>Archive</button>
-                    <hr class="k-menu__sep">
-                    <p class="k-menu__group">Danger zone</p>
-                    <button class="k-menu__item k-menu__item--danger" type="button" data-value="delete">Delete</button>
+                  <div class="k-variant k-variant--stack" data-label="Pick several">
+                    <div class="k-tree k-tree--card" aria-label="Files to export" data-k-multi>
+                      <ul>
+                        <li data-open>notes
+                          <ul><li data-on>week-1.md</li><li data-on>week-2.md</li><li>week-3.md</li></ul>
+                        </li>
+                        <li data-open>figures
+                          <ul><li data-on>loss.svg</li><li data-on>attention.png</li></ul>
+                        </li>
+                        <li>report.pdf</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Compact, roomy, no icons">
+                    <div class="k-grid-2">
+                      <div class="k-tree k-tree--compact" aria-label="Compact tree">
+                        <ul><li data-open>src<ul><li data-on>model.py</li><li>train.py</li></ul></li><li>config.yaml</li></ul>
+                      </div>
+                      <div class="k-tree k-tree--roomy" aria-label="Roomy tree">
+                        <ul><li data-open>src<ul><li data-on>model.py</li><li>train.py</li></ul></li><li>config.yaml</li></ul>
+                      </div>
+                      <div class="k-tree k-tree--plain" aria-label="Topics">
+                        <ul><li data-open>Attention<ul><li data-on><a href="#tree">Self-Attention</a></li><li><a href="#tree">Multi-Head Attention</a></li></ul></li><li><a href="#tree">Position</a></li></ul>
+                      </div>
+                      <div class="k-tree" aria-label="Flat list">
+                        <ul><li data-on data-badge="12">train.csv</li><li data-badge="3">valid.csv</li><li data-badge="Missing" data-tone="danger">test.csv</li></ul>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div class="k-menu">
-                  <button class="k-icbtn k-icbtn--ghost" type="button" data-k-menu aria-label="More options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></svg></button>
-                  <div class="k-menu__list">
-                    <button class="k-menu__item" type="button" data-value="rename">Rename</button>
-                    <button class="k-menu__item" type="button" data-value="export">Export</button>
+                <h3 lang="en">Reference</h3>
+                <table class="k-table k-table--compact">
+                  <thead><tr><th>Attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>data-open</code>, <code>data-on</code></td><td>Folder mở sẵn; mục đang chọn (tự mở các folder chứa nó).</td></tr>
+                    <tr><td><code>data-badge</code>, <code>data-tone</code></td><td>Huy hiệu ở cuối hàng; tông <code>on</code>, <code>point</code>, <code>warn</code>, <code>danger</code>.</td></tr>
+                    <tr><td><code>data-icon</code></td><td><code>folder</code>, <code>file</code>, <code>text</code>, <code>code</code>, <code>data</code>, <code>image</code>. Bỏ trống: theo đuôi file.</td></tr>
+                    <tr><td><code>data-k-panel="id"</code></td><td>Chọn mục thì hiện phần tử ấy, ẩn phần của các mục khác.</td></tr>
+                    <tr><td><code>data-k-filter</code>, <code>data-k-multi</code></td><td>Trên cây: ô lọc; ô đánh dấu từng mục.</td></tr>
+                    <tr><td><code>data-k-store="key"</code></td><td>Trên cây: nhớ folder mở, gập ở máy người đọc.</td></tr>
+                    <tr><td><code>data-k-tree-all="id"</code></td><td>Trên nút: mở hết, gập hết.</td></tr>
+                    <tr><td><code>Kit.tree.create(items, options)</code></td><td>Dựng cây từ dữ liệu; <code>Kit.tree.fromPaths([…])</code> đổi danh sách đường dẫn thành <code>items</code>.</td></tr>
+                    <tr><td><code>--k-tree-on</code>, <code>--k-tree-on-bg</code>, <code>--k-tree-folder</code>…</td><td>Đổi màu một cây: đặt biến trên phần tử.</td></tr>
+                  </tbody>
+                </table>
+                <p><a href="kit-reference.html#tree" lang="en">Full API reference</a></p>
+              </template>
+              <template id="section-index" data-title="Section index" data-thumb="section-index" data-keywords="muc luc dau trang overview tong quan tiles">
+                <p>Đứng đầu trang dài, cho thấy cả trang có những nhóm nào. Dựng từ các <code>.k-section--group</code>; hình lấy từ <code>data-thumb</code> của nhóm.</p>
+                <div class="k-specimen" data-files="css/components/section-index.css · js/components/section-index.js">
+                  <div class="k-variant k-variant--stack" data-label="Tiles, with thumbnails">
+                    <nav data-k-index="tiles" aria-label="Components, tiles"></nav>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="List">
+                    <nav data-k-index aria-label="Components, list"></nav>
                   </div>
                 </div>
-              </div>
+                <p><a href="kit-reference.html#section-index" lang="en">Full API reference</a></p>
+              </template>
+              <template id="pager" data-title="Pager" data-thumb="pager" data-keywords="previous next chuyen chuong truoc sau phan trang">
+                <p>Cuối trang chương: sang chương trước, chương sau. Để trống <code>data-k-pager</code> thì kit tự điền; viết tay thì như mẫu.</p>
+                <div class="k-specimen" data-files="css/components/pager.css · js/components/pager.js">
+                  <nav class="k-pager" aria-label="Chapter navigation">
+                    <a class="k-pager__prev" href="#pager"><span>← Previous</span><b>05 · Tokenization &amp; Embedding</b></a>
+                    <a class="k-pager__next" href="#pager"><span>Next →</span><b>07 · Pre-training</b></a>
+                  </nav>
+                </div>
+                <p><a href="kit-reference.html#pager" lang="en">Full API reference</a></p>
+              </template>
+              <template id="footer" data-title="Footer" data-thumb="footer" data-keywords="chan trang">
+                <p>Trang ngắn thì chân trang vẫn nằm sát đáy màn. Bản gọn dùng ở trang chủ.</p>
+                <div class="k-specimen" data-files="css/components/footer.css">
+                  <div class="k-variant k-variant--stack" data-label="Default">
+                    <footer class="k-footer"><div class="k-footer__in">
+                      <span lang="en">Papers · Default</span>
+                      <nav aria-label="Footer, default"><a href="#footer">All pages</a><a href="#footer">API reference</a></nav>
+                    </div></footer>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Slim">
+                    <footer class="k-footer k-footer--slim"><div class="k-footer__in">
+                      <span lang="en">Papers · Slim</span>
+                      <nav aria-label="Footer, slim"><a href="#footer">All pages</a></nav>
+                    </div></footer>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#footer" lang="en">Full API reference</a></p>
+              </template>
+              <template id="cards" data-title="Cards" data-thumb="cards" data-keywords="the luoi grid roadmap lo trinh khoa hoc collection">
+                <p>Lộ trình chương dựng từ <code>window.COURSE</code>; thẻ page dựng từ <code>window.HUB</code>. Mục chưa xong có viền đứt. Trường <code>thumb</code> thêm hình trên đầu thẻ.</p>
+                <div class="k-specimen k-specimen--plain" data-files="css/components/card-grid.css · js/components/card-grid.js">
+                  <div class="k-variant k-variant--stack" data-label="Pages" data-with="data/collection.js">
+                    <div data-k-collection="ai-foundations"></div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Course roadmap" data-with="llm-foundations/course.js">
+                    <div data-k-roadmap></div>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#cards" lang="en">Full API reference</a></p>
+              </template>
+              <template id="hub" data-title="Hub index" data-thumb="hub" data-keywords="trang chu danh muc home search phim tat">
+                <p>Danh mục của trang chủ: khu, mục, môn, ô tìm bỏ dấu, phím tắt, hai kiểu xem.</p>
+                <div class="k-specimen k-specimen--plain" data-files="css/components/hub.css · js/components/hub.js" data-with="data/collection.js">
+                  <div data-k-hub data-k-hub-keys="off"></div>
+                </div>
+                <p><a href="kit-reference.html#hub" lang="en">Full API reference</a></p>
+              </template>
             </div>
-            <details class="k-details"><summary>Reference</summary><div class="k-details__body">
-              <table class="k-table k-table--compact">
-                <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
-                <tbody>
-                  <tr><td><code>data-k-dropdown=&quot;search&quot;</code></td><td>Thêm ô lọc ở đầu danh sách.</td></tr>
-                  <tr><td><code>data-k-dropdown=&quot;off&quot;</code></td><td>Giữ ô chọn gốc của trình duyệt.</td></tr>
-                  <tr><td><code>data-placeholder</code></td><td>Chữ mờ khi chưa chọn.</td></tr>
-                  <tr><td><code>data-k-size=&quot;sm&quot;</code></td><td>Cao 32px.</td></tr>
-                  <tr><td><code>data-hint (option)</code></td><td>Dòng phụ dưới tên lựa chọn.</td></tr>
-                  <tr><td><code>data-k-menu</code></td><td>Nút mở menu; <code>data-value</code> của mục được gửi trong sự kiện <code>k:menu</code>.</td></tr>
-                </tbody>
-              </table>
-            </div></details>
-          </section>
-
-          <section class="k-section" id="controls">
-            <div class="k-section__head"><h3 lang="en">Inputs</h3></div>
-            <p>Nhãn luôn đứng trên ô. Lỗi báo bằng màu viền và một dòng chữ, không chỉ bằng màu.</p>
-            <div class="k-specimen" data-label="Text fields" data-files="css/components/controls.css">
-              <div class="k-controls k-controls--bare">
-                <label class="k-control"><span class="k-control__label">Text</span><input class="k-input" type="text" value="low lowest wider"></label>
-                <label class="k-control"><span class="k-control__label">Search</span><input class="k-input" type="search" placeholder="Search…"></label>
-                <label class="k-control"><span class="k-control__label">Number</span><input class="k-input" type="number" value="768" step="64"></label>
-              </div>
-              <div class="k-controls k-controls--bare">
-                <label class="k-control"><span class="k-control__label">With hint</span><input class="k-input" type="text" value="4,096"><span class="k-control__hint">Số token tối đa của một lượt.</span></label>
-                <label class="k-control"><span class="k-control__label">Error</span><input class="k-input" type="text" value="-3" aria-invalid="true"><span class="k-control__hint">Phải lớn hơn 0.</span></label>
-                <label class="k-control"><span class="k-control__label">Disabled</span><input class="k-input" type="text" value="Fixed at 512" disabled></label>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="Text area" data-files="css/components/controls.css">
-              <label class="k-control"><span class="k-control__label">Prompt</span><textarea class="k-input" rows="3">Con mèo ngồi trên thảm vì nó mệt.</textarea></label>
-            </div>
-            <div class="k-specimen" data-label="Slider" data-files="css/components/range.css · js/components/range.js">
-              <div class="k-controls k-controls--bare">
-                <label class="k-control"><span class="k-control__label">Temperature <output></output></span><input class="k-range" type="range" min="0.1" max="3" step="0.1" value="1"></label>
-                <label class="k-control"><span class="k-control__label">Context <output></output></span><input class="k-range" type="range" min="1024" max="131072" step="1024" value="32768" data-k-unit=" tokens"></label>
-                <label class="k-control"><span class="k-control__label">Disabled <output></output></span><input class="k-range" type="range" min="0" max="10" value="4" disabled></label>
-              </div>
-            </div>
-          </section>
-
-          <section class="k-section" id="choice">
-            <div class="k-section__head"><h3 lang="en">Checkbox, radio, switch</h3></div>
-            <p>Ô đánh dấu cho nhiều lựa chọn, nút tròn khi chỉ chọn một, công tắc khi có tác dụng ngay.</p>
-            <div class="k-specimen" data-label="Checkbox and radio" data-files="css/components/choice.css">
-              <div class="k-grid-2">
-                <fieldset class="k-choices">
-                  <legend>Show layers</legend>
-                  <label class="k-choice"><input type="checkbox" checked><span>Residual</span></label>
-                  <label class="k-choice"><input type="checkbox"><span>LayerNorm <small>Pre-LN như GPT-2</small></span></label>
-                  <label class="k-choice"><input type="checkbox" disabled><span>Dropout</span></label>
-                </fieldset>
-                <fieldset class="k-choices">
-                  <legend>Decoding</legend>
-                  <label class="k-choice"><input type="radio" name="decoding" checked><span>Greedy</span></label>
-                  <label class="k-choice"><input type="radio" name="decoding"><span>Top-p</span></label>
-                  <label class="k-choice"><input type="radio" name="decoding" disabled><span>Beam search</span></label>
-                </fieldset>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="Switch" data-files="css/components/choice.css">
-              <div class="k-choices k-choices--row">
-                <label class="k-choice"><input type="checkbox" role="switch" checked><span>KV cache</span></label>
-                <label class="k-choice"><input type="checkbox" role="switch"><span>Causal mask</span></label>
-                <label class="k-choice"><input type="checkbox" role="switch" disabled><span>Speculative</span></label>
-              </div>
-            </div>
-          </section>
-
-          <section class="k-section" id="tabs">
-            <div class="k-section__head"><h3 lang="en">Tabs</h3></div>
-            <p>Cùng một ý, vài cách xem. Phím mũi tên chuyển tab; <code>data-k-tab-default</code> chọn tab mở đầu.</p>
-            <div class="k-specimen" data-files="css/components/tabs.css · js/components/tabs.js">
-              <div class="k-tabs" data-k-tab-default="2">
-                <div class="k-tabs__list"><button class="k-tabs__tab">Intuition</button><button class="k-tabs__tab">Math</button><button class="k-tabs__tab">Code</button></div>
-                <div class="k-tabs__panel"><p>Mỗi bước đi ngược hướng gradient.</p></div>
-                <div class="k-tabs__panel"><p>$w \leftarrow w - \eta\, \nabla_w L$</p></div>
-                <div class="k-tabs__panel"><pre><code>w = w - lr * grad</code></pre></div>
-              </div>
-            </div>
-          </section>
+          </div>
         </section>
 
-        <section class="k-section k-section--group" id="cat-content-blocks">
-          <div class="k-section__head"><h2 lang="en">Content</h2></div>
-          <p class="k-lead">Khối chữ của thân bài: mở đầu, tóm tắt, ghi chú, so sánh, công thức, code.</p>
+        <section class="k-section k-section--group" id="cat-content-blocks" data-thumb="callouts">
+          <div class="k-section__head"><h2 lang="en">Text blocks</h2></div>
+          <p class="k-lead">Chữ của bài: mở đầu, tóm tắt, ghi chú, định nghĩa, phần gập, công thức, code.</p>
 
-          <section class="k-section" id="hero">
-            <div class="k-section__head"><h3 lang="en">Hero</h3></div>
-            <p>Đầu trang: nhãn nhỏ, tên khái niệm, một câu dẫn, hàng thông tin.</p>
-            <div class="k-specimen" data-files="css/components/hero.css · js/components/badge.js">
-              <header class="k-hero">
-                <p class="k-eyebrow"><span>Chapter 06</span><span class="k-meta__sep" aria-hidden="true"></span><span>Language models</span></p>
-                <p class="k-hero__title" lang="en">Self-Attention</p>
-                <p class="k-hero__vi">Cơ chế tự chú ý</p>
-                <p class="k-hero__lead">Mỗi từ tự hỏi: “mình nên nhìn vào từ nào khác?”</p>
-                <div class="k-meta"><span class="k-stars" data-stars="5"></span><span data-k-readtime=".k-hero"></span><span>Paper: 2017</span></div>
-                <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#hero">Start reading</a><a class="k-btn" href="#hero">Glossary</a></div>
-              </header>
-            </div>
-          </section>
-
-          <section class="k-section" id="tldr">
-            <div class="k-section__head"><h3 lang="en">TL;DR</h3></div>
-            <p>Đọc xong khối này là đủ ý chính: một câu lớn, tối đa ba gạch.</p>
-            <div class="k-specimen" data-files="css/components/callout.css">
-              <aside class="k-tldr" aria-label="TL;DR">
-                <span class="k-tldr__label">TL;DR</span>
-                <p class="k-tldr__big">Gradient Descent = lặp lại “nhìn độ dốc, bước một bước nhỏ xuống dốc”.</p>
-                <ul><li>Độ dốc cho biết đi hướng nào thì sai số giảm.</li><li>Bước dài hay ngắn do learning rate quyết định.</li></ul>
-              </aside>
-            </div>
-          </section>
-
-          <section class="k-section" id="callouts">
-            <div class="k-section__head"><h3 lang="en">Callouts</h3></div>
-            <p>Sáu loại, mỗi loại một màu và một dấu. Nhãn tiếng Anh; nói rõ thêm thì nối bằng dấu “·”.</p>
-            <div class="k-specimen" data-label="Kinds" data-files="css/components/callout.css">
-              <div class="k-callout k-callout--note"><p class="k-callout__title" lang="en">Note</p><p>Thông tin thêm, không bắt buộc.</p></div>
-              <div class="k-callout k-callout--tip"><p class="k-callout__title" lang="en">Tip</p><p>Cách nhớ nhanh hoặc cách làm tốt hơn.</p></div>
-              <div class="k-callout k-callout--warn"><p class="k-callout__title" lang="en">Pitfall · one token is not one word</p><p>Hiểu lầm hay gặp: <span class="term" data-term="token">Token</span> không phải lúc nào cũng là một từ.</p></div>
-              <div class="k-callout k-callout--danger"><p class="k-callout__title" lang="en">Mistake</p><p>Learning rate quá lớn làm loss nổ tung.</p></div>
-              <div class="k-callout k-callout--analogy"><p class="k-callout__title" lang="en">Analogy</p><p>Embedding giống toạ độ trên bản đồ: từ nghĩa gần thì nằm gần.</p></div>
-              <div class="k-callout k-callout--deep"><p class="k-callout__title" lang="en">Deep dive</p><p>$\nabla_\theta L$ được tính bằng reverse-mode autodiff.</p></div>
-            </div>
-            <div class="k-specimen" data-label="Notice, no label" data-files="css/utilities/utilities.css">
-              <p class="k-notice">Số trong hình là số minh hoạ, không lấy từ một mô hình thật.</p>
-            </div>
-          </section>
-
-          <section class="k-section" id="blocks">
-            <div class="k-section__head"><h3 lang="en">Compare</h3></div>
-            <p>Hai hoặc ba khối cạnh nhau. Dùng <code>__good</code> / <code>__bad</code> khi một bên rõ ràng tốt hơn.</p>
-            <div class="k-specimen" data-label="Two, with a verdict" data-files="css/components/compare.css">
-              <div class="k-compare">
-                <div class="k-compare__bad"><h4>Kaplan (2020)</h4><p>Tăng parameter nhanh hơn dữ liệu.</p></div>
-                <div class="k-compare__good"><h4>Chinchilla (2022)</h4><p>Tăng cả hai cùng nhịp: ~20 token mỗi parameter.</p></div>
-              </div>
-            </div>
-            <div class="k-specimen" data-label="Three, neutral" data-files="css/components/compare.css">
-              <div class="k-compare">
-                <div><h4>Word</h4><p>Ít token, nhưng gặp từ lạ là bí.</p></div>
-                <div><h4>Character</h4><p>Không có từ lạ, nhưng chuỗi rất dài.</p></div>
-                <div><h4>Subword</h4><p>Ở giữa: từ hay gặp nguyên khối, từ lạ cắt nhỏ.</p></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="k-section" id="flow">
-            <div class="k-section__head"><h3 lang="en">Flow</h3></div>
-            <p>Chuỗi bước ngắn. Ngang trên máy tính, dọc trên điện thoại; <code>.is-on</code> là bước đang nói tới.</p>
-            <div class="k-specimen" data-label="Numbered, with arrows" data-files="css/components/flow.css">
-              <ol class="k-flow k-flow--arrows">
-                <li><b>Tokenize</b>Cắt chữ thành mẩu</li>
-                <li class="is-on"><b>Embed</b>Mỗi mẩu thành một vector</li>
-                <li><b>Attend</b>Các vector nhìn nhau</li>
-              </ol>
-            </div>
-            <div class="k-specimen" data-label="Plain, no order" data-files="css/components/flow.css">
-              <ol class="k-flow k-flow--plain">
-                <li><b>Encoder-only</b>BERT: hiểu câu</li>
-                <li><b>Decoder-only</b>GPT: viết tiếp câu</li>
-                <li><b>Encoder–decoder</b>T5: đổi câu này thành câu khác</li>
-              </ol>
-            </div>
-            <div class="k-specimen" data-label="Two columns, longer text" data-files="css/components/flow.css">
-              <ol class="k-flow k-flow--pairs">
-                <li><b>Prepare</b>Gom văn bản, lọc trùng, cắt thành token.</li>
-                <li><b>Train</b>Đoán token tiếp theo, sửa weight sau mỗi lô.</li>
-                <li><b>Fine-tune</b>Dạy làm theo yêu cầu bằng câu trả lời mẫu.</li>
-                <li><b>Serve</b>Nén số, giữ KV cache để trả lời nhanh.</li>
-              </ol>
-            </div>
-            <div class="k-specimen" data-label="Timeline, no extra numbers" data-files="css/components/flow.css">
-              <ol class="k-flow k-flow--arrows k-flow--plain">
-                <li><b>2012 · AlexNet</b>8 layer</li>
-                <li><b>2014 · VGG</b>19 layer</li>
-                <li class="is-on"><b>2015 · ResNet</b>152 layer</li>
-              </ol>
-            </div>
-          </section>
-
-          <section class="k-section" id="definitions">
-            <div class="k-section__head"><h3 lang="en">Definitions</h3></div>
-            <p>Danh sách thuật ngữ và nghĩa, cho vài mục ngắn. Nhiều hơn thì dùng bảng.</p>
-            <div class="k-specimen" data-files="css/base/elements.css">
-              <dl class="k-defs"><dt lang="en">Policy</dt><dd>Quy tắc chọn hành động (ở đây: chính LLM).</dd><dt lang="en">Reward</dt><dd>Điểm thưởng cho một câu trả lời.</dd></dl>
-            </div>
-          </section>
-
-          <section class="k-section" id="formula">
-            <div class="k-section__head"><h3 lang="en">Formula</h3></div>
-            <p>Viết TeX trong chữ: <code>$…$</code> trong câu, <code>$$…$$</code> thành khối. Khung này thêm chú giải từng ký hiệu và một câu đọc thành lời.</p>
-            <div class="k-specimen" data-files="css/components/formula.css · js/components/math.js">
-              <div class="k-formula">
-                <p class="k-label k-formula__label">Formula</p>
-                <div class="k-formula__tex">$$\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$</div>
-                <dl class="k-formula__legend">
-                  <dt>$Q, K, V$</dt><dd>Query, Key, Value — ba ma trận chiếu từ embedding</dd>
-                  <dt>$d_k$</dt><dd>số chiều của key</dd>
-                </dl>
-                <p class="k-formula__say">Đọc thành lời: so query với mọi key, đổi điểm thành xác suất, rồi lấy trung bình có trọng số của các value.</p>
-              </div>
-            </div>
-          </section>
-
-          <section class="k-section" id="codeblock">
-            <div class="k-section__head"><h3 lang="en">Code</h3></div>
-            <p>Khối có nhãn và nút Copy. Đoạn ngắn không cần chép thì dùng <code>&lt;pre&gt;&lt;code&gt;</code> trần.</p>
-            <div class="k-specimen" data-label="With label and copy" data-files="css/components/code-block.css · js/components/code-block.js">
-              <div class="k-codeblock" data-label="Python"><pre><code>def softmax(x):
+          <div class="k-section" id="cat-disclosure">
+            <div data-k-gallery="kit">
+              <template id="hero" data-title="Hero" data-thumb="hero" data-keywords="dau trang tieu de mo dau title header">
+                <p>Đầu trang: nhãn nhỏ, tên khái niệm, một câu dẫn, hàng thông tin.</p>
+                <div class="k-specimen" data-files="css/components/hero.css · js/components/badge.js">
+                  <header class="k-hero">
+                    <p class="k-eyebrow"><span>Chapter 06</span><span class="k-meta__sep" aria-hidden="true"></span><span>Language models</span></p>
+                    <p class="k-hero__title" lang="en">Self-Attention</p>
+                    <p class="k-hero__vi">Cơ chế tự chú ý</p>
+                    <p class="k-hero__lead">Mỗi từ tự hỏi: “mình nên nhìn vào từ nào khác?”</p>
+                    <div class="k-meta"><span class="k-stars" data-stars="5"></span><span data-k-readtime=".k-hero"></span><span>Paper: 2017</span></div>
+                    <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#hero">Start reading</a><a class="k-btn" href="#hero">Glossary</a></div>
+                  </header>
+                </div>
+                <p><a href="kit-reference.html#hero" lang="en">Full API reference</a></p>
+              </template>
+              <template id="tldr" data-title="TL;DR" data-thumb="tldr" data-keywords="tom tat summary y chinh">
+                <p>Đọc xong khối này là đủ ý chính: một câu lớn, tối đa ba gạch.</p>
+                <div class="k-specimen" data-files="css/components/callout.css">
+                  <aside class="k-tldr" aria-label="TL;DR">
+                    <span class="k-tldr__label">TL;DR</span>
+                    <p class="k-tldr__big">Gradient Descent = lặp lại “nhìn độ dốc, bước một bước nhỏ xuống dốc”.</p>
+                    <ul><li>Độ dốc cho biết đi hướng nào thì sai số giảm.</li><li>Bước dài hay ngắn do learning rate quyết định.</li></ul>
+                  </aside>
+                </div>
+                <p><a href="kit-reference.html#callouts" lang="en">Full API reference</a></p>
+              </template>
+              <template id="callouts" data-title="Callouts" data-thumb="callouts" data-keywords="ghi chu note tip warning canh bao pitfall mistake analogy notice alert">
+                <p>Sáu loại, mỗi loại một màu và một dấu. Nhãn tiếng Anh; nói rõ thêm thì nối bằng dấu “·”.</p>
+                <div class="k-specimen" data-files="css/components/callout.css · css/utilities/utilities.css">
+                  <div class="k-variant k-variant--stack" data-label="Kinds">
+                    <div class="k-callout k-callout--note"><p class="k-callout__title" lang="en">Note</p><p>Thông tin thêm, không bắt buộc.</p></div>
+                    <div class="k-callout k-callout--tip"><p class="k-callout__title" lang="en">Tip</p><p>Cách nhớ nhanh hoặc cách làm tốt hơn.</p></div>
+                    <div class="k-callout k-callout--warn"><p class="k-callout__title" lang="en">Pitfall · one token is not one word</p><p>Hiểu lầm hay gặp: <span class="term" data-term="token">Token</span> không phải lúc nào cũng là một từ.</p></div>
+                    <div class="k-callout k-callout--danger"><p class="k-callout__title" lang="en">Mistake</p><p>Learning rate quá lớn làm loss nổ tung.</p></div>
+                    <div class="k-callout k-callout--analogy"><p class="k-callout__title" lang="en">Analogy</p><p>Embedding giống toạ độ trên bản đồ: từ nghĩa gần thì nằm gần.</p></div>
+                    <div class="k-callout k-callout--deep"><p class="k-callout__title" lang="en">Deep dive</p><p>$\nabla_\theta L$ được tính bằng reverse-mode autodiff.</p></div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Notice, no label">
+                    <p class="k-notice">Số trong hình là số minh hoạ, không lấy từ một mô hình thật.</p>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#callouts" lang="en">Full API reference</a></p>
+              </template>
+              <template id="definitions" data-title="Definitions" data-thumb="definitions" data-keywords="thuat ngu nghia dl danh sach">
+                <p>Danh sách thuật ngữ và nghĩa, cho vài mục ngắn. Nhiều hơn thì dùng bảng.</p>
+                <div class="k-specimen" data-files="css/base/elements.css">
+                  <dl class="k-defs"><dt lang="en">Policy</dt><dd>Quy tắc chọn hành động (ở đây: chính LLM).</dd><dt lang="en">Reward</dt><dd>Điểm thưởng cho một câu trả lời.</dd></dl>
+                </div>
+                <p><a href="kit-reference.html#text" lang="en">Full API reference</a></p>
+              </template>
+              <template id="terms" data-title="Term tooltip" data-thumb="terms" data-keywords="chu thich giai nghia hover glossary thuat ngu tooltip">
+                <p>Rê chuột, Tab tới hoặc chạm để xem nghĩa tiếng Việt. Thuật ngữ thiếu trong glossary bị gạch đỏ khi chạy ở máy.</p>
+                <div class="k-specimen" data-files="css/components/term-tooltip.css · js/components/tooltip.js">
+                  <p>Một <span class="term" data-term="large-language-model">LLM</span> đọc chữ dưới dạng <span class="term" data-term="token">Token</span>, đổi mỗi token thành một <span class="term" data-term="embedding">Embedding</span>, rồi cho chúng “nhìn nhau” bằng <span class="term" data-term="self-attention">Self-Attention</span>. Ký hiệu <abbr data-tip="Số chiều của vector key; chia cho √d_k để điểm số không quá lớn.">d_k</abbr> có lời giải thích riêng.</p>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>.term[data-term]</code></td><td>Tra glossary chung và glossary của page.</td></tr>
+                    <tr><td><code>data-tip=&quot;…&quot;</code></td><td>Giải thích tự do, không qua glossary.</td></tr>
+                  </tbody>
+                </table>
+                <p><a href="kit-reference.html#terms" lang="en">Full API reference</a></p>
+              </template>
+              <template id="expand" data-title="Expand" data-thumb="expand" data-keywords="accordion details gap mo an hien collapse reveal dap an">
+                <p>Đặt ngay sau ý nó mở rộng. <em lang="en">Expand all</em> mở mọi khối của trang để đọc liền.</p>
+                <div class="k-specimen" data-files="css/components/expand.css · js/components/expand.js">
+                  <div class="k-variant k-variant--stack" data-label="Details">
+                    <details class="k-details"><summary>Closed</summary><div class="k-details__body"><p>Nội dung ẩn.</p></div></details>
+                    <details class="k-details" open><summary>Why a non-linear activation? <span class="k-level k-level--2">Deeper</span></summary><div class="k-details__body"><p>Chồng nhiều phép tuyến tính vẫn chỉ là một phép tuyến tính: $W_2(W_1x) = (W_2W_1)x$.</p></div></details>
+                    <details class="k-details k-details--deep"><summary>Full proof</summary><div class="k-details__body"><p>Dành cho người muốn đọc kỹ.</p></div></details>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Reveal, expand all">
+                    <details class="k-reveal"><summary>Show answer</summary><div class="k-reveal__body"><p>Đáp án: 0.73.</p></div></details>
+                    <button class="k-btn k-btn--sm" type="button" data-k-expand-all>Expand all</button>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#expand" lang="en">Full API reference</a></p>
+              </template>
+              <template id="formula" data-title="Formula" data-thumb="formula" data-keywords="cong thuc toan tex katex math">
+                <p>Viết TeX trong chữ: <code>$…$</code> trong câu, <code>$$…$$</code> thành khối. Khung này thêm chú giải từng ký hiệu và một câu đọc thành lời.</p>
+                <div class="k-specimen" data-files="css/components/formula.css · js/components/math.js">
+                  <div class="k-formula">
+                    <p class="k-label k-formula__label">Formula</p>
+                    <div class="k-formula__tex">$$\mathrm{Attention}(Q,K,V) = \mathrm{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$</div>
+                    <dl class="k-formula__legend">
+                      <dt>$Q, K, V$</dt><dd>Query, Key, Value — ba ma trận chiếu từ embedding</dd>
+                      <dt>$d_k$</dt><dd>số chiều của key</dd>
+                    </dl>
+                    <p class="k-formula__say">Đọc thành lời: so query với mọi key, đổi điểm thành xác suất, rồi lấy trung bình có trọng số của các value.</p>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#formula" lang="en">Full API reference</a></p>
+              </template>
+              <template id="codeblock" data-title="Code" data-thumb="code" data-keywords="ma nguon snippet copy pre kbd">
+                <p>Khối có nhãn và nút Copy. Đoạn ngắn không cần chép thì dùng <code>&lt;pre&gt;&lt;code&gt;</code> trần.</p>
+                <div class="k-specimen" data-files="css/components/code-block.css · js/components/code-block.js · css/base/elements.css">
+                  <div class="k-variant k-variant--stack" data-label="With label and copy">
+                    <div class="k-codeblock" data-label="Python"><pre><code>def softmax(x):
     e = np.exp(x - x.max())
     return e / e.sum()</code></pre></div>
-            </div>
-            <div class="k-specimen" data-label="Bare block and inline" data-files="css/base/elements.css">
-              <pre><code>w = w - lr * grad</code></pre>
-              <p>Trong câu: gọi <code>softmax(x)</code>, bấm <kbd class="k-kbd">Esc</kbd> để đóng.</p>
-            </div>
-          </section>
-        </section>
-
-        <section class="k-section k-section--group" id="cat-disclosure">
-          <div class="k-section__head"><h2 lang="en">Disclosure &amp; overlays</h2></div>
-          <p class="k-lead">Chi tiết sâu nằm sau một cú bấm: khối gập, popup, tooltip.</p>
-
-          <section class="k-section" id="expand">
-            <div class="k-section__head"><h3 lang="en">Expand</h3></div>
-            <p>Đặt ngay sau ý nó mở rộng. <em lang="en">Expand all</em> mở mọi khối của trang để đọc liền.</p>
-            <div class="k-specimen" data-label="Details" data-files="css/components/expand.css · js/components/expand.js">
-              <details class="k-details"><summary>Closed</summary><div class="k-details__body"><p>Nội dung ẩn.</p></div></details>
-              <details class="k-details" open><summary>Why a non-linear activation? <span class="k-level k-level--2">Deeper</span></summary><div class="k-details__body"><p>Chồng nhiều phép tuyến tính vẫn chỉ là một phép tuyến tính: $W_2(W_1x) = (W_2W_1)x$.</p></div></details>
-              <details class="k-details k-details--deep"><summary>Full proof</summary><div class="k-details__body"><p>Dành cho người muốn đọc kỹ.</p></div></details>
-            </div>
-            <div class="k-specimen" data-label="Reveal, expand all" data-files="css/components/expand.css · js/components/expand.js">
-              <details class="k-reveal"><summary>Show answer</summary><div class="k-reveal__body"><p>Đáp án: 0.73.</p></div></details>
-              <button class="k-btn k-btn--sm" type="button" data-k-expand-all>Expand all</button>
-            </div>
-          </section>
-
-          <section class="k-section" id="modal">
-            <div class="k-section__head"><h3 lang="en">Popup</h3></div>
-            <p>Nội dung dài là tấm đáy, cuộn bên trong; nội dung ngắn tự thành hộp giữa. Ép dáng bằng <code>data-k-modal</code>. Đóng bằng nút ×, Esc, hoặc bấm nền mờ.</p>
-            <div class="k-specimen" data-files="css/components/modal.css · js/components/modal.js">
-              <div class="k-btns">
-                <button class="k-btn" type="button" data-k-open="demo-sheet">Open details</button>
-                <button class="k-btn" type="button" data-k-open="demo-center">Open dialog</button>
-                <button class="k-btn" type="button" data-k-open="demo-glossary">Open glossary</button>
-              </div>
-              <dialog class="k-modal" id="demo-sheet" data-k-modal="sheet"><div class="k-modal__panel">
-                <div class="k-modal__head"><h2 class="k-modal__title">Lesson details</h2></div>
-                <div class="k-modal__body"><h3>Problem</h3><p>Cho ba token, tính trọng số attention của token cuối.</p><h3>Formula</h3><p>$$\alpha_{ij} = \frac{e^{s_{ij}}}{\sum_k e^{s_{ik}}}$$</p><p>Nội dung dài thì cuộn bên trong tấm đáy.</p></div>
-              </div></dialog>
-              <dialog class="k-modal k-modal--center" id="demo-center"><div class="k-modal__panel">
-                <div class="k-modal__head"><h2 class="k-modal__title">Quick note</h2></div>
-                <div class="k-modal__body"><p>Hộp giữa màn hình cho ghi chú ngắn.</p>
-                  <label class="k-control"><span class="k-control__label">Batch size</span><select class="k-select" name="batch"><option>1</option><option selected>8</option><option>32</option><option>128</option></select></label></div>
-              </div></dialog>
-              <dialog class="k-modal" id="demo-glossary"><div class="k-modal__panel">
-                <div class="k-modal__head"><h2 class="k-modal__title">Glossary</h2></div>
-                <div class="k-modal__body"><div data-k-glossary-list></div></div>
-              </div></dialog>
-            </div>
-          </section>
-
-          <section class="k-section" id="gallery">
-            <div class="k-section__head"><h3 lang="en">Thumbnail gallery</h3></div>
-            <p>Nhiều mẫu tốn chỗ thì để hình thu nhỏ trong lưới; chi tiết mở trong tấm đáy, có <span lang="en">Previous</span> / <span lang="en">Next</span> và link riêng. Nội dung chỉ dựng khi mở lần đầu.</p>
-            <div class="k-specimen" data-files="css/components/gallery.css · js/components/gallery.js · gallery-thumbs.js">
-              <div data-k-gallery="demo-shapes">
-                <template id="shape-line" data-title="Line" data-thumb="tangent"><p>Nội dung bất kỳ: chữ, bảng, hình.</p></template>
-                <template id="shape-grid" data-title="Grid" data-thumb="heatmap"><p>Ô thứ hai của lưới.</p></template>
-                <template id="shape-own" data-title="Your own drawing"><svg data-thumb viewBox="0 0 200 128"><circle cx="100" cy="64" r="36" fill="var(--th-g4)"/></svg><p>Hình thu nhỏ tự vẽ.</p></template>
-              </div>
-            </div>
-            <details class="k-details"><summary>Reference</summary><div class="k-details__body">
-              <table class="k-table k-table--compact">
-                <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
-                <tbody>
-                  <tr><td><code>data-k-gallery=&quot;name&quot;</code></td><td>Tên bộ. Các lưới cùng tên dùng chung một tấm, <span lang="en">Next</span> đi qua hết.</td></tr>
-                  <tr><td><code>template[id]</code></td><td>Một ô. <code>#id</code> là link mở thẳng.</td></tr>
-                  <tr><td><code>data-title</code></td><td>Tên dưới hình thu nhỏ và trên tấm chi tiết.</td></tr>
-                  <tr><td><code>data-thumb=&quot;network&quot;</code></td><td>Hình có sẵn trong <code>gallery-thumbs.js</code>. Tự vẽ: <code>svg[data-thumb]</code> đứng đầu.</td></tr>
-                  <tr><td><code>data-alias=&quot;old-id&quot;</code></td><td>Link cũ vẫn mở đúng ô.</td></tr>
-                </tbody>
-              </table>
-            </div></details>
-          </section>
-
-          <section class="k-section" id="terms">
-            <div class="k-section__head"><h3 lang="en">Term tooltip</h3></div>
-            <p>Rê chuột, Tab tới hoặc chạm để xem nghĩa tiếng Việt. Thuật ngữ thiếu trong glossary bị gạch đỏ khi chạy ở máy.</p>
-            <div class="k-specimen" data-files="css/components/term-tooltip.css · js/components/tooltip.js">
-              <p>Một <span class="term" data-term="large-language-model">LLM</span> đọc chữ dưới dạng <span class="term" data-term="token">Token</span>, đổi mỗi token thành một <span class="term" data-term="embedding">Embedding</span>, rồi cho chúng “nhìn nhau” bằng <span class="term" data-term="self-attention">Self-Attention</span>. Ký hiệu <abbr data-tip="Số chiều của vector key; chia cho √d_k để điểm số không quá lớn.">d_k</abbr> có lời giải thích riêng.</p>
-            </div>
-            <details class="k-details"><summary>Reference</summary><div class="k-details__body">
-              <table class="k-table k-table--compact">
-                <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
-                <tbody>
-                  <tr><td><code>.term[data-term]</code></td><td>Tra glossary chung và glossary của page.</td></tr>
-                  <tr><td><code>data-tip=&quot;…&quot;</code></td><td>Giải thích tự do, không qua glossary.</td></tr>
-                </tbody>
-              </table>
-            </div></details>
-          </section>
-        </section>
-
-        <section class="k-section k-section--group" id="cat-data">
-          <div class="k-section__head"><h2 lang="en">Data</h2></div>
-          <p class="k-lead">Bảng, huy hiệu, lưới thẻ, danh mục page.</p>
-
-          <section class="k-section" id="sheet">
-            <div class="k-section__head"><h3 lang="en">Table</h3></div>
-            <p>Tiêu đề dính, cột số canh phải. Bảng rộng hơn khung thì cuộn ngang, mép còn nội dung mờ dần.</p>
-            <div class="k-specimen k-specimen--plain" data-label="Default, highlighted row" data-files="css/components/table-sheet.css">
-              <div class="k-sheet"><div class="k-sheet__scroll">
-                <table class="k-table">
-                  <thead><tr><th>Model</th><th class="num">Year</th><th class="num">Params (B)</th><th class="num">Tokens (B)</th><th>Paper</th></tr></thead>
-                  <tbody>
-                    <tr><td><b>GPT-1</b></td><td class="num">2018</td><td class="num">0.117</td><td class="num">—</td><td>Radford et al.</td></tr>
-                    <tr><td><b>GPT-3</b></td><td class="num">2020</td><td class="num">175</td><td class="num">300</td><td>Brown et al.</td></tr>
-                    <tr class="is-hl"><td><b>Chinchilla</b></td><td class="num">2022</td><td class="num">70</td><td class="num">1,400</td><td>Hoffmann et al.</td></tr>
-                  </tbody>
-                  <caption>Hàng tô nền là hàng đang nói tới.</caption>
-                </table>
-              </div></div>
-            </div>
-            <div class="k-specimen k-specimen--plain" data-label="Sort and filter" data-files="css/components/table-sheet.css · js/components/table-sheet.js">
-              <table class="k-table k-table--sticky-col" data-k-sort data-k-filter="Filter models…">
-                <thead><tr><th>Model</th><th class="num">Year</th><th class="num">Params (B)</th><th class="num">Tokens (B)</th><th>Paper</th></tr></thead>
-                <tbody>
-                  <tr><td><b>GPT-1</b></td><td class="num">2018</td><td class="num">0.117</td><td class="num">—</td><td>Radford et al.</td></tr>
-                  <tr><td><b>GPT-3</b></td><td class="num">2020</td><td class="num">175</td><td class="num">300</td><td>Brown et al.</td></tr>
-                  <tr class="is-hl"><td><b>Chinchilla</b></td><td class="num">2022</td><td class="num">70</td><td class="num">1,400</td><td>Hoffmann et al.</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="k-specimen k-specimen--plain" data-label="Compact, wide" data-files="css/components/table-sheet.css · css/components/scroll-hint.css">
-              <div class="k-sheet"><div class="k-sheet__scroll">
-                <table class="k-table k-table--compact k-table--nowrap">
-                  <thead><tr><th>Model</th><th>Layers</th><th>d_model</th><th>Heads</th><th>d_ff</th><th>Context</th><th>Params</th><th>Tokens</th></tr></thead>
-                  <tbody>
-                    <tr><td>GPT-3 Small</td><td class="num">12</td><td class="num">768</td><td class="num">12</td><td class="num">3,072</td><td class="num">2,048</td><td class="num">125M</td><td class="num">300B</td></tr>
-                    <tr><td>GPT-3 175B</td><td class="num">96</td><td class="num">12,288</td><td class="num">96</td><td class="num">49,152</td><td class="num">2,048</td><td class="num">175B</td><td class="num">300B</td></tr>
-                  </tbody>
-                </table>
-              </div></div>
-            </div>
-            <div class="k-specimen k-specimen--plain" data-label="Stacks into cards on phones" data-files="css/components/table-sheet.css">
-              <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll">
-                <table class="k-table k-table--stack">
-                  <thead><tr><th>Term</th><th>Vietnamese</th><th>Meaning</th></tr></thead>
-                  <tbody>
-                    <tr><td><b lang="en">Embedding</b></td><td class="k-muted">Vector nhúng</td><td data-label="Meaning">Biểu diễn mỗi token bằng một dãy số.</td></tr>
-                    <tr><td><b lang="en">Softmax</b></td><td class="k-muted">Hàm softmax</td><td data-label="Meaning">Đổi điểm thành xác suất, cộng lại bằng 1.</td></tr>
-                  </tbody>
-                </table>
-              </div></div>
-            </div>
-            <div class="k-specimen k-specimen--plain" data-label="Wrong row, capped height" data-files="css/components/table-sheet.css">
-              <div class="k-sheet" style="--k-sheet-max: 190px"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
-                <thead><tr><th>Input</th><th>Expected</th><th>Neuron says</th></tr></thead>
-                <tbody>
-                  <tr><td>0, 0</td><td>0</td><td>0 ✓</td></tr>
-                  <tr><td>0, 1</td><td>1</td><td>1 ✓</td></tr>
-                  <tr><td>1, 0</td><td>1</td><td>1 ✓</td></tr>
-                  <tr class="is-bad"><td>1, 1</td><td>0</td><td>1 ✗</td></tr>
-                </tbody>
-              </table></div></div>
-            </div>
-            <details class="k-details"><summary>Reference</summary><div class="k-details__body">
-              <table class="k-table k-table--compact">
-                <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
-                <tbody>
-                  <tr><td><code>data-k-sort</code></td><td>Bấm tiêu đề cột để sắp xếp; <code>data-value</code> trên ô là giá trị để so.</td></tr>
-                  <tr><td><code>data-k-filter=&quot;…&quot;</code></td><td>Thêm ô lọc và số dòng; không khớp thì hiện <span lang="en">No matching rows</span>.</td></tr>
-                  <tr><td><code>.k-table--compact</code></td><td>Hàng thấp, chữ nhỏ.</td></tr>
-                  <tr><td><code>.k-table--nowrap</code></td><td>Không xuống dòng trong ô.</td></tr>
-                  <tr><td><code>.k-table--sticky-col</code></td><td>Cột đầu dính khi cuộn ngang.</td></tr>
-                  <tr><td><code>.k-table--stack</code></td><td>≤ 640px: mỗi hàng thành một thẻ.</td></tr>
-                  <tr><td><code>.k-sheet--flow</code></td><td>Bảng cao theo trang, không cuộn dọc bên trong.</td></tr>
-                  <tr><td><code>--k-sheet-max</code></td><td>Chiều cao tối đa của khung cuộn, đặt trên <code>.k-sheet</code>.</td></tr>
-                  <tr><td><code>tr.is-hl, tr.is-bad</code></td><td>Hàng đang nói tới; hàng sai.</td></tr>
-                </tbody>
-              </table>
-            </div></details>
-          </section>
-
-          <section class="k-section" id="badges">
-            <div class="k-section__head"><h3 lang="en">Badges</h3></div>
-            <p>Nhãn nhỏ đứng cạnh chữ, không bấm được.</p>
-            <div class="k-specimen" data-files="css/components/badge.css · js/components/badge.js">
-              <div class="k-btns">
-                <span class="k-level k-level--1">Basics</span><span class="k-level k-level--2">Deeper</span><span class="k-level k-level--3">Expert</span>
-              </div>
-              <div class="k-btns">
-                <span class="k-chip">Default</span><span class="k-chip k-chip--accent">New</span><span class="k-chip k-chip--outline">Outline</span><kbd class="k-kbd">Esc</kbd>
-              </div>
-              <div class="k-btns">
-                <span class="k-stars" data-stars="5"></span><span class="k-stars" data-stars="3"></span><span class="k-stars" data-stars="1"></span>
-              </div>
-            </div>
-          </section>
-
-          <section class="k-section" id="cards">
-            <div class="k-section__head"><h3 lang="en">Cards</h3></div>
-            <p>Lộ trình chương dựng từ <code>window.COURSE</code>; thẻ page dựng từ <code>window.HUB</code>. Mục chưa xong có viền đứt.</p>
-            <div class="k-specimen k-specimen--plain" data-label="Pages" data-files="css/components/card-grid.css · js/components/card-grid.js" data-with="data/collection.js">
-              <div data-k-collection="ai-foundations"></div>
-            </div>
-            <div class="k-specimen k-specimen--plain" data-label="Course roadmap" data-files="css/components/card-grid.css · js/components/card-grid.js" data-with="llm-foundations/course.js">
-              <div data-k-roadmap></div>
-            </div>
-          </section>
-
-          <section class="k-section" id="hub">
-            <div class="k-section__head"><h3 lang="en">Hub index</h3></div>
-            <p>Danh mục của trang chủ: khu, mục, môn, ô tìm bỏ dấu, phím tắt, hai kiểu xem.</p>
-            <div class="k-specimen k-specimen--plain" data-files="css/components/hub.css · js/components/hub.js" data-with="data/collection.js">
-              <div data-k-hub data-k-hub-keys="off"></div>
-            </div>
-          </section>
-        </section>
-
-        <section class="k-section k-section--group" id="cat-learning">
-          <div class="k-section__head"><h2 lang="en">Learning</h2></div>
-          <p class="k-lead">Đi từng bước, tự kiểm, thẻ bài báo.</p>
-
-          <section class="k-section" id="stepper">
-            <div class="k-section__head"><h3 lang="en">Stepper</h3></div>
-            <p>Hiện từng bước một; <em lang="en">Show all</em> để đọc liền. Phát sự kiện <code>k:step</code>, ở đây dùng để tô luồng bên dưới.</p>
-            <div class="k-specimen" data-files="css/components/stepper.css · js/components/stepper.js">
-              <div class="k-stepper" id="demo-stepper" aria-label="RLHF steps">
-                <ol class="k-stepper__steps">
-                  <li class="k-stepper__step"><h4>1 · Supervised fine-tuning</h4><p>Người viết câu trả lời mẫu; mô hình học bắt chước.</p></li>
-                  <li class="k-stepper__step"><h4>2 · Reward model</h4><p>Người xếp hạng vài câu trả lời; một mô hình học cách chấm điểm như người.</p></li>
-                  <li class="k-stepper__step"><h4>3 · Reinforcement learning</h4><p>LLM sinh câu trả lời, reward model chấm, PPO cập nhật LLM để điểm cao hơn.</p></li>
-                </ol>
-              </div>
-              <ol class="k-flow k-flow--arrows" id="demo-flow">
-                <li><b>SFT</b>Học từ câu trả lời mẫu</li>
-                <li><b>Reward model</b>Học chấm điểm</li>
-                <li><b>PPO</b>Tối ưu theo điểm</li>
-              </ol>
-            </div>
-          </section>
-
-          <section class="k-section" id="quiz">
-            <div class="k-section__head"><h3 lang="en">Self-check</h3></div>
-            <p>Bấm một đáp án: tô đúng, sai rồi hiện giải thích. <em lang="en">Try again</em> để làm lại.</p>
-            <div class="k-specimen" data-files="css/components/quiz.css · js/components/quiz.js">
-              <div class="k-quiz">
-                <p class="k-quiz__q">Learning rate quá lớn thì điều gì xảy ra?</p>
-                <ul class="k-quiz__opts">
-                  <li><button class="k-quiz__opt">Học chậm hơn nhưng chắc chắn hội tụ</button></li>
-                  <li><button class="k-quiz__opt" data-correct>Bước nhảy qua đáy: khi $\eta &gt; 1$ thì $|1-2\eta| &gt; 1$, loss dao động hoặc tăng vọt</button></li>
-                  <li><button class="k-quiz__opt">Không ảnh hưởng gì</button></li>
-                </ul>
-                <div class="k-quiz__explain"><p>Mỗi bước $w \leftarrow w - \eta \cdot 2w = (1-2\eta)w$; khi $\eta &gt; 1$ thì $|1-2\eta| &gt; 1$ nên $w$ lớn dần.</p></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="k-section" id="papers">
-            <div class="k-section__head"><h3 lang="en">Paper card</h3></div>
-            <p>Năm, tên bài có link, tác giả, một câu đóng góp, khái niệm liên quan.</p>
-            <div class="k-specimen" data-files="css/components/paper-card.css">
-              <div class="k-papers">
-                <article class="k-paper">
-                  <div class="k-paper__year">2017<small>NeurIPS</small></div>
-                  <div>
-                    <h3 class="k-paper__title"><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener" lang="en">Attention Is All You Need</a></h3>
-                    <p class="k-paper__authors" lang="en">Vaswani et al.</p>
-                    <p class="k-paper__gist">Bỏ hẳn mạng hồi quy, chỉ dùng attention; ra đời kiến trúc Transformer.</p>
-                    <div class="k-paper__tags"><span class="k-chip">Self-Attention</span><span class="k-chip">Transformer</span><button class="k-btn k-btn--sm" type="button" data-k-open="demo-paper">Paper notes</button></div>
                   </div>
-                </article>
-                <article class="k-paper">
-                  <div class="k-paper__year">2014<small>arXiv</small></div>
-                  <div>
-                    <h3 class="k-paper__title"><a href="https://arxiv.org/abs/1409.0473" target="_blank" rel="noopener" lang="en">Neural Machine Translation by Jointly Learning to Align and Translate</a></h3>
-                    <p class="k-paper__authors" lang="en">Bahdanau, Cho &amp; Bengio</p>
-                    <p class="k-paper__gist">Attention đầu tiên cho dịch máy, còn đi kèm mạng hồi quy.</p>
-                    <div class="k-paper__tags"><span class="k-chip k-chip--outline">Further reading</span></div>
+                  <div class="k-variant k-variant--stack" data-label="Bare block and inline">
+                    <pre><code>w = w - lr * grad</code></pre>
+                    <p>Trong câu: gọi <code>softmax(x)</code>, bấm <kbd class="k-kbd">Esc</kbd> để đóng.</p>
                   </div>
-                </article>
-              </div>
-              <dialog class="k-modal" id="demo-paper"><div class="k-modal__panel">
-                <div class="k-modal__head"><h2 class="k-modal__title" lang="en">Attention Is All You Need (2017)</h2></div>
-                <div class="k-modal__body"><h3 lang="en">Problem</h3><p>RNN đọc tuần tự nên khó chạy song song.</p><h3 lang="en">Key idea</h3><p>Mọi token nhìn mọi token trong một phép nhân ma trận.</p></div>
-              </div></dialog>
+                </div>
+                <p><a href="kit-reference.html#codeblock" lang="en">Full API reference</a></p>
+              </template>
             </div>
-          </section>
+          </div>
         </section>
 
-        <section class="k-section k-section--group" id="cat-visualization">
+        <section class="k-section k-section--group" id="cat-learning" data-thumb="stepper">
+          <div class="k-section__head"><h2 lang="en">Explain &amp; compare</h2></div>
+          <p class="k-lead">Đặt dữ liệu cạnh nhau, đi từng bước, tự kiểm.</p>
+
+          <div class="k-section" id="cat-data">
+            <div data-k-gallery="kit">
+              <template id="sheet" data-title="Table" data-thumb="sheet" data-keywords="bang du lieu sort filter sap xep loc data table">
+                <p>Tiêu đề dính, cột số canh phải. Bảng rộng hơn khung thì cuộn ngang, mép còn nội dung mờ dần.</p>
+                <div class="k-specimen k-specimen--plain" data-files="css/components/table-sheet.css · js/components/table-sheet.js · css/components/scroll-hint.css">
+                  <div class="k-variant k-variant--stack" data-label="Default, highlighted row">
+                    <div class="k-sheet"><div class="k-sheet__scroll">
+                      <table class="k-table">
+                        <thead><tr><th>Model</th><th class="num">Year</th><th class="num">Params (B)</th><th class="num">Tokens (B)</th><th>Paper</th></tr></thead>
+                        <tbody>
+                          <tr><td><b>GPT-1</b></td><td class="num">2018</td><td class="num">0.117</td><td class="num">—</td><td>Radford et al.</td></tr>
+                          <tr><td><b>GPT-3</b></td><td class="num">2020</td><td class="num">175</td><td class="num">300</td><td>Brown et al.</td></tr>
+                          <tr class="is-hl"><td><b>Chinchilla</b></td><td class="num">2022</td><td class="num">70</td><td class="num">1,400</td><td>Hoffmann et al.</td></tr>
+                        </tbody>
+                        <caption>Hàng tô nền là hàng đang nói tới.</caption>
+                      </table>
+                    </div></div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Sort and filter">
+                    <table class="k-table k-table--sticky-col" data-k-sort data-k-filter="Filter models…">
+                      <thead><tr><th>Model</th><th class="num">Year</th><th class="num">Params (B)</th><th class="num">Tokens (B)</th><th>Paper</th></tr></thead>
+                      <tbody>
+                        <tr><td><b>GPT-1</b></td><td class="num">2018</td><td class="num">0.117</td><td class="num">—</td><td>Radford et al.</td></tr>
+                        <tr><td><b>GPT-3</b></td><td class="num">2020</td><td class="num">175</td><td class="num">300</td><td>Brown et al.</td></tr>
+                        <tr class="is-hl"><td><b>Chinchilla</b></td><td class="num">2022</td><td class="num">70</td><td class="num">1,400</td><td>Hoffmann et al.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Compact, wide">
+                    <div class="k-sheet"><div class="k-sheet__scroll">
+                      <table class="k-table k-table--compact k-table--nowrap">
+                        <thead><tr><th>Model</th><th>Layers</th><th>d_model</th><th>Heads</th><th>d_ff</th><th>Context</th><th>Params</th><th>Tokens</th></tr></thead>
+                        <tbody>
+                          <tr><td>GPT-3 Small</td><td class="num">12</td><td class="num">768</td><td class="num">12</td><td class="num">3,072</td><td class="num">2,048</td><td class="num">125M</td><td class="num">300B</td></tr>
+                          <tr><td>GPT-3 175B</td><td class="num">96</td><td class="num">12,288</td><td class="num">96</td><td class="num">49,152</td><td class="num">2,048</td><td class="num">175B</td><td class="num">300B</td></tr>
+                        </tbody>
+                      </table>
+                    </div></div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Stacks into cards on phones">
+                    <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll">
+                      <table class="k-table k-table--stack">
+                        <thead><tr><th>Term</th><th>Vietnamese</th><th>Meaning</th></tr></thead>
+                        <tbody>
+                          <tr><td><b lang="en">Embedding</b></td><td class="k-muted">Vector nhúng</td><td data-label="Meaning">Biểu diễn mỗi token bằng một dãy số.</td></tr>
+                          <tr><td><b lang="en">Softmax</b></td><td class="k-muted">Hàm softmax</td><td data-label="Meaning">Đổi điểm thành xác suất, cộng lại bằng 1.</td></tr>
+                        </tbody>
+                      </table>
+                    </div></div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Wrong row, capped height">
+                    <div class="k-sheet" style="--k-sheet-max: 190px"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                      <thead><tr><th>Input</th><th>Expected</th><th>Neuron says</th></tr></thead>
+                      <tbody>
+                        <tr><td>0, 0</td><td>0</td><td>0 ✓</td></tr>
+                        <tr><td>0, 1</td><td>1</td><td>1 ✓</td></tr>
+                        <tr><td>1, 0</td><td>1</td><td>1 ✓</td></tr>
+                        <tr class="is-bad"><td>1, 1</td><td>0</td><td>1 ✗</td></tr>
+                      </tbody>
+                    </table></div></div>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>data-k-sort</code></td><td>Bấm tiêu đề cột để sắp xếp; <code>data-value</code> trên ô là giá trị để so.</td></tr>
+                    <tr><td><code>data-k-filter=&quot;…&quot;</code></td><td>Thêm ô lọc và số dòng; không khớp thì hiện <span lang="en">No matching rows</span>.</td></tr>
+                    <tr><td><code>.k-table--compact</code></td><td>Hàng thấp, chữ nhỏ.</td></tr>
+                    <tr><td><code>.k-table--nowrap</code></td><td>Không xuống dòng trong ô.</td></tr>
+                    <tr><td><code>.k-table--sticky-col</code></td><td>Cột đầu dính khi cuộn ngang.</td></tr>
+                    <tr><td><code>.k-table--stack</code></td><td>≤ 640px: mỗi hàng thành một thẻ.</td></tr>
+                    <tr><td><code>.k-sheet--flow</code></td><td>Bảng cao theo trang, không cuộn dọc bên trong.</td></tr>
+                    <tr><td><code>--k-sheet-max</code></td><td>Chiều cao tối đa của khung cuộn, đặt trên <code>.k-sheet</code>.</td></tr>
+                    <tr><td><code>tr.is-hl, tr.is-bad</code></td><td>Hàng đang nói tới; hàng sai.</td></tr>
+                  </tbody>
+                </table>
+                <p><a href="kit-reference.html#sheet" lang="en">Full API reference</a></p>
+              </template>
+              <template id="blocks" data-title="Compare" data-thumb="compare" data-alias="compare" data-keywords="so sanh tot xau pros cons versus hai cot">
+                <p>Hai hoặc ba khối cạnh nhau. Dùng <code>__good</code> / <code>__bad</code> khi một bên rõ ràng tốt hơn.</p>
+                <div class="k-specimen" data-files="css/components/compare.css">
+                  <div class="k-variant k-variant--stack" data-label="Two, with a verdict">
+                    <div class="k-compare">
+                      <div class="k-compare__bad"><h4>Kaplan (2020)</h4><p>Tăng parameter nhanh hơn dữ liệu.</p></div>
+                      <div class="k-compare__good"><h4>Chinchilla (2022)</h4><p>Tăng cả hai cùng nhịp: ~20 token mỗi parameter.</p></div>
+                    </div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Three, neutral">
+                    <div class="k-compare">
+                      <div><h4>Word</h4><p>Ít token, nhưng gặp từ lạ là bí.</p></div>
+                      <div><h4>Character</h4><p>Không có từ lạ, nhưng chuỗi rất dài.</p></div>
+                      <div><h4>Subword</h4><p>Ở giữa: từ hay gặp nguyên khối, từ lạ cắt nhỏ.</p></div>
+                    </div>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#blocks" lang="en">Full API reference</a></p>
+              </template>
+              <template id="flow" data-title="Flow" data-thumb="flow" data-keywords="luong buoc quy trinh timeline moc thoi gian pipeline process">
+                <p>Chuỗi bước ngắn. Ngang trên máy tính, dọc trên điện thoại; <code>.is-on</code> là bước đang nói tới.</p>
+                <div class="k-specimen" data-files="css/components/flow.css">
+                  <div class="k-variant k-variant--stack" data-label="Numbered, with arrows">
+                    <ol class="k-flow k-flow--arrows">
+                      <li><b>Tokenize</b>Cắt chữ thành mẩu</li>
+                      <li class="is-on"><b>Embed</b>Mỗi mẩu thành một vector</li>
+                      <li><b>Attend</b>Các vector nhìn nhau</li>
+                    </ol>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Plain, no order">
+                    <ol class="k-flow k-flow--plain">
+                      <li><b>Encoder-only</b>BERT: hiểu câu</li>
+                      <li><b>Decoder-only</b>GPT: viết tiếp câu</li>
+                      <li><b>Encoder–decoder</b>T5: đổi câu này thành câu khác</li>
+                    </ol>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Two columns, longer text">
+                    <ol class="k-flow k-flow--pairs">
+                      <li><b>Prepare</b>Gom văn bản, lọc trùng, cắt thành token.</li>
+                      <li><b>Train</b>Đoán token tiếp theo, sửa weight sau mỗi lô.</li>
+                      <li><b>Fine-tune</b>Dạy làm theo yêu cầu bằng câu trả lời mẫu.</li>
+                      <li><b>Serve</b>Nén số, giữ KV cache để trả lời nhanh.</li>
+                    </ol>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Timeline, no extra numbers">
+                    <ol class="k-flow k-flow--arrows k-flow--plain">
+                      <li><b>2012 · AlexNet</b>8 layer</li>
+                      <li><b>2014 · VGG</b>19 layer</li>
+                      <li class="is-on"><b>2015 · ResNet</b>152 layer</li>
+                    </ol>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#flow" lang="en">Full API reference</a></p>
+              </template>
+              <template id="stepper" data-title="Stepper" data-thumb="stepper" data-keywords="tung buoc wizard next previous">
+                <p>Hiện từng bước một; <em lang="en">Show all</em> để đọc liền. Phát sự kiện <code>k:step</code>, ở đây dùng để tô luồng bên dưới.</p>
+                <div class="k-specimen" data-files="css/components/stepper.css · js/components/stepper.js">
+                  <div class="k-stepper" id="demo-stepper" aria-label="RLHF steps">
+                    <ol class="k-stepper__steps">
+                      <li class="k-stepper__step"><h4>1 · Supervised fine-tuning</h4><p>Người viết câu trả lời mẫu; mô hình học bắt chước.</p></li>
+                      <li class="k-stepper__step"><h4>2 · Reward model</h4><p>Người xếp hạng vài câu trả lời; một mô hình học cách chấm điểm như người.</p></li>
+                      <li class="k-stepper__step"><h4>3 · Reinforcement learning</h4><p>LLM sinh câu trả lời, reward model chấm, PPO cập nhật LLM để điểm cao hơn.</p></li>
+                    </ol>
+                  </div>
+                  <ol class="k-flow k-flow--arrows" id="demo-flow">
+                    <li><b>SFT</b>Học từ câu trả lời mẫu</li>
+                    <li><b>Reward model</b>Học chấm điểm</li>
+                    <li><b>PPO</b>Tối ưu theo điểm</li>
+                  </ol>
+                </div>
+                <p><a href="kit-reference.html#stepper" lang="en">Full API reference</a></p>
+              </template>
+              <template id="tabs" data-title="Tabs" data-thumb="tabs" data-keywords="the chuyen tab segmented">
+                <p>Cùng một ý, vài cách xem. Phím mũi tên chuyển tab; <code>data-k-tab-default</code> chọn tab mở đầu.</p>
+                <div class="k-specimen" data-files="css/components/tabs.css · js/components/tabs.js">
+                  <div class="k-tabs" data-k-tab-default="2">
+                    <div class="k-tabs__list"><button class="k-tabs__tab">Intuition</button><button class="k-tabs__tab">Math</button><button class="k-tabs__tab">Code</button></div>
+                    <div class="k-tabs__panel"><p>Mỗi bước đi ngược hướng gradient.</p></div>
+                    <div class="k-tabs__panel"><p>$w \leftarrow w - \eta\, \nabla_w L$</p></div>
+                    <div class="k-tabs__panel"><pre><code>w = w - lr * grad</code></pre></div>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#tabs" lang="en">Full API reference</a></p>
+              </template>
+              <template id="quiz" data-title="Self-check" data-thumb="quiz" data-keywords="cau hoi trac nghiem tu kiem quiz dap an">
+                <p>Bấm một đáp án: tô đúng, sai rồi hiện giải thích. <em lang="en">Try again</em> để làm lại.</p>
+                <div class="k-specimen" data-files="css/components/quiz.css · js/components/quiz.js">
+                  <div class="k-quiz">
+                    <p class="k-quiz__q">Learning rate quá lớn thì điều gì xảy ra?</p>
+                    <ul class="k-quiz__opts">
+                      <li><button class="k-quiz__opt">Học chậm hơn nhưng chắc chắn hội tụ</button></li>
+                      <li><button class="k-quiz__opt" data-correct>Bước nhảy qua đáy: khi $\eta &gt; 1$ thì $|1-2\eta| &gt; 1$, loss dao động hoặc tăng vọt</button></li>
+                      <li><button class="k-quiz__opt">Không ảnh hưởng gì</button></li>
+                    </ul>
+                    <div class="k-quiz__explain"><p>Mỗi bước $w \leftarrow w - \eta \cdot 2w = (1-2\eta)w$; khi $\eta &gt; 1$ thì $|1-2\eta| &gt; 1$ nên $w$ lớn dần.</p></div>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#quiz" lang="en">Full API reference</a></p>
+              </template>
+              <template id="papers" data-title="Paper card" data-thumb="papers" data-keywords="bai bao tham khao reference citation nguon">
+                <p>Năm, tên bài có link, tác giả, một câu đóng góp, khái niệm liên quan.</p>
+                <div class="k-specimen" data-files="css/components/paper-card.css">
+                  <div class="k-papers">
+                    <article class="k-paper">
+                      <div class="k-paper__year">2017<small>NeurIPS</small></div>
+                      <div>
+                        <h3 class="k-paper__title"><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener" lang="en">Attention Is All You Need</a></h3>
+                        <p class="k-paper__authors" lang="en">Vaswani et al.</p>
+                        <p class="k-paper__gist">Bỏ hẳn mạng hồi quy, chỉ dùng attention; ra đời kiến trúc Transformer.</p>
+                        <div class="k-paper__tags"><span class="k-chip">Self-Attention</span><span class="k-chip">Transformer</span><button class="k-btn k-btn--sm" type="button" data-k-open="demo-paper">Paper notes</button></div>
+                      </div>
+                    </article>
+                    <article class="k-paper">
+                      <div class="k-paper__year">2014<small>arXiv</small></div>
+                      <div>
+                        <h3 class="k-paper__title"><a href="https://arxiv.org/abs/1409.0473" target="_blank" rel="noopener" lang="en">Neural Machine Translation by Jointly Learning to Align and Translate</a></h3>
+                        <p class="k-paper__authors" lang="en">Bahdanau, Cho &amp; Bengio</p>
+                        <p class="k-paper__gist">Attention đầu tiên cho dịch máy, còn đi kèm mạng hồi quy.</p>
+                        <div class="k-paper__tags"><span class="k-chip k-chip--outline">Further reading</span></div>
+                      </div>
+                    </article>
+                  </div>
+                  <dialog class="k-modal" id="demo-paper"><div class="k-modal__panel">
+                    <div class="k-modal__head"><h2 class="k-modal__title" lang="en">Attention Is All You Need (2017)</h2></div>
+                    <div class="k-modal__body"><h3 lang="en">Problem</h3><p>RNN đọc tuần tự nên khó chạy song song.</p><h3 lang="en">Key idea</h3><p>Mọi token nhìn mọi token trong một phép nhân ma trận.</p></div>
+                  </div></dialog>
+                </div>
+                <p><a href="kit-reference.html#papers" lang="en">Full API reference</a></p>
+              </template>
+              <template id="gallery" data-title="Thumbnail gallery" data-thumb="gallery" data-keywords="luoi hinh thu nho grid preview xem truoc">
+                <p>Nhiều mẫu tốn chỗ thì để hình thu nhỏ trong lưới; chi tiết mở trong tấm đáy, có <span lang="en">Previous</span> / <span lang="en">Next</span> và link riêng. Nội dung chỉ dựng khi mở lần đầu.</p>
+                <div class="k-specimen" data-files="css/components/gallery.css · js/components/gallery.js · gallery-thumbs.js">
+                  <div data-k-gallery="demo-shapes">
+                    <template id="shape-line" data-title="Line" data-thumb="tangent"><p>Nội dung bất kỳ: chữ, bảng, hình.</p></template>
+                    <template id="shape-grid" data-title="Grid" data-thumb="heatmap"><p>Ô thứ hai của lưới.</p></template>
+                    <template id="shape-own" data-title="Your own drawing"><svg data-thumb viewBox="0 0 200 128"><circle cx="100" cy="64" r="36" fill="var(--th-g4)"/></svg><p>Hình thu nhỏ tự vẽ.</p></template>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>data-k-gallery=&quot;name&quot;</code></td><td>Tên bộ. Các lưới cùng tên dùng chung một tấm, <span lang="en">Next</span> đi qua hết.</td></tr>
+                    <tr><td><code>template[id]</code></td><td>Một ô. <code>#id</code> là link mở thẳng.</td></tr>
+                    <tr><td><code>data-title</code></td><td>Tên dưới hình thu nhỏ và trên tấm chi tiết.</td></tr>
+                    <tr><td><code>data-thumb=&quot;network&quot;</code></td><td>Hình có sẵn trong <code>gallery-thumbs.js</code>. Tự vẽ: <code>svg[data-thumb]</code> đứng đầu.</td></tr>
+                    <tr><td><code>data-alias=&quot;old-id&quot;</code></td><td>Link cũ vẫn mở đúng ô.</td></tr>
+                  </tbody>
+                </table>
+                <p><a href="kit-reference.html#gallery" lang="en">Full API reference</a></p>
+              </template>
+            </div>
+          </div>
+        </section>
+
+        <section class="k-section k-section--group" id="cat-actions" data-thumb="buttons">
+          <div class="k-section__head"><h2 lang="en">Controls &amp; labels</h2></div>
+          <p class="k-lead">Thứ người đọc bấm, kéo, gõ, và các nhãn nhỏ đi kèm.</p>
+
+          <div class="k-section">
+            <div data-k-gallery="kit">
+              <template id="buttons" data-title="Button" data-thumb="buttons" data-keywords="nut bam cta icon toggle group loading">
+                <p>Một nút chính cho mỗi vùng; còn lại là nút viền hoặc nút không viền. Nút chỉ có icon bắt buộc có <code>aria-label</code>.</p>
+                <div class="k-specimen" data-files="css/components/button.css · js/components/toggle.js">
+                  <div class="k-variant" data-label="Variants">
+                    <div class="k-btns">
+                      <button class="k-btn k-btn--primary" type="button">Primary</button>
+                      <button class="k-btn" type="button">Secondary</button>
+                      <button class="k-btn k-btn--ghost" type="button">Ghost</button>
+                      <button class="k-btn k-btn--danger" type="button">Delete</button>
+                      <button class="k-btn k-btn--danger k-btn--primary" type="button">Delete all</button>
+                      <a class="k-btn k-btn--ghost" href="#buttons">Link</a>
+                    </div>
+                  </div>
+                  <div class="k-variant" data-label="Sizes">
+                    <div class="k-btns">
+                      <button class="k-btn k-btn--sm k-btn--primary" type="button">Small</button>
+                      <button class="k-btn k-btn--sm" type="button">Small</button>
+                      <button class="k-btn k-btn--primary" type="button">Default</button>
+                      <button class="k-btn" type="button">Default</button>
+                      <button class="k-btn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg>With icon</button>
+                    </div>
+                    <div class="k-btns">
+                      <button class="k-btn k-btn--block" type="button">Block, full width</button>
+                    </div>
+                  </div>
+                  <div class="k-variant" data-label="States">
+                    <div class="k-btns">
+                      <button class="k-btn" type="button" aria-pressed="true" data-k-toggle>Pressed</button>
+                      <button class="k-btn" type="button" aria-pressed="false" data-k-toggle>Not pressed</button>
+                      <button class="k-btn" type="button" disabled>Disabled</button>
+                      <button class="k-btn k-btn--primary" type="button" disabled>Disabled</button>
+                      <button class="k-btn" type="button" aria-busy="true" disabled>Loading</button>
+                      <button class="k-btn k-btn--primary" type="button" aria-busy="true" disabled>Saving</button>
+                    </div>
+                  </div>
+                  <div class="k-variant" data-label="Icon only">
+                    <div class="k-btns">
+                      <button class="k-icbtn" type="button" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
+                      <button class="k-icbtn k-icbtn--ghost" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+                      <button class="k-icbtn k-icbtn--danger" type="button" aria-label="Remove"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+                      <button class="k-icbtn k-icbtn--sm" type="button" aria-label="Close, small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                      <button class="k-icbtn k-icbtn--sm k-icbtn--ghost" type="button" aria-label="Search, small"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+                      <button class="k-icbtn" type="button" aria-label="Play, disabled" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l11-7z"/></svg></button>
+                    </div>
+                  </div>
+                  <div class="k-variant" data-label="Groups">
+                    <div class="k-btns">
+                      <div class="k-btn-group" role="group" aria-label="Precision" data-k-toggle>
+                        <button class="k-btn k-btn--sm" type="button" aria-pressed="true">FP16</button>
+                        <button class="k-btn k-btn--sm" type="button" aria-pressed="false">INT8</button>
+                        <button class="k-btn k-btn--sm" type="button" aria-pressed="false">INT4</button>
+                      </div>
+                      <div class="k-btn-group" role="group" aria-label="Zoom">
+                        <button class="k-btn k-btn--sm" type="button">Zoom in</button>
+                        <button class="k-btn k-btn--sm" type="button">Zoom out</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="k-variant" data-label="Long labels">
+                    <div class="k-btn-group k-btn-group--pairs" role="group" aria-label="Decoding" data-k-toggle>
+                      <button class="k-btn k-btn--sm" type="button" aria-pressed="true">Greedy decoding</button>
+                      <button class="k-btn k-btn--sm" type="button" aria-pressed="false">Beam search</button>
+                      <button class="k-btn k-btn--sm" type="button" aria-pressed="false">Top-k sampling</button>
+                      <button class="k-btn k-btn--sm" type="button" aria-pressed="false">Nucleus sampling</button>
+                    </div>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>.k-btn--primary / --ghost / --danger</code></td><td>Kiểu nút; bỏ trống là nút viền.</td></tr>
+                    <tr><td><code>.k-btn--sm / --block</code></td><td>Cỡ nhỏ 32px; rộng hết khung.</td></tr>
+                    <tr><td><code>.k-icbtn</code></td><td>Nút chỉ icon; cùng các biến thể trên.</td></tr>
+                    <tr><td><code>aria-pressed</code></td><td>Nút bật / tắt. Thêm <code>data-k-toggle</code> để kit tự đổi trạng thái.</td></tr>
+                    <tr><td><code>.k-btn-group</code></td><td>Nút dính liền; các nút có <code>aria-pressed</code> thì thành nhóm chọn một.</td></tr>
+                    <tr><td><code>.k-btn-group--wrap / --pairs</code></td><td>Xuống dòng ở mọi bề rộng; hai nút một hàng ở màn ≤ 480px.</td></tr>
+                    <tr><td><code>aria-busy=&quot;true&quot;</code></td><td>Vòng quay, chữ ẩn; đặt cùng <code>disabled</code>.</td></tr>
+                  </tbody>
+                </table>
+                <p><a href="kit-reference.html#buttons" lang="en">Full API reference</a></p>
+              </template>
+              <template id="dropdown" data-title="Dropdown" data-thumb="dropdown" data-keywords="select menu chon danh sach combobox">
+                <p>Mọi <code>&lt;select&gt;</code> tự thành nút và danh sách nổi; phần tử gốc vẫn giữ giá trị và phát <code>change</code>. Menu hành động dùng <code>.k-menu</code>.</p>
+                <div class="k-specimen" data-files="css/components/dropdown.css · js/components/dropdown.js · css/components/controls.css">
+                  <div class="k-variant k-variant--stack" data-label="Select">
+                    <div class="k-controls k-controls--bare">
+                      <label class="k-control"><span class="k-control__label">Model</span>
+                        <select class="k-select" name="model">
+                          <option value="gpt2">GPT-2 · 1.5B</option>
+                          <option value="gpt3" selected>GPT-3 · 175B</option>
+                          <option value="chinchilla" data-hint="70B parameters, 1.4T tokens">Chinchilla · 70B</option>
+                          <option value="palm" disabled>PaLM · 540B (not public)</option>
+                        </select>
+                      </label>
+                      <label class="k-control"><span class="k-control__label">Groups and search</span>
+                        <select class="k-select" name="precision" data-k-dropdown="search">
+                          <optgroup label="Float">
+                            <option value="4">FP32 (4 byte)</option>
+                            <option value="2" selected>FP16 / BF16 (2 byte)</option>
+                          </optgroup>
+                          <optgroup label="Integer">
+                            <option value="1">INT8 (1 byte)</option>
+                            <option value="0.5">INT4 (0.5 byte)</option>
+                          </optgroup>
+                        </select>
+                      </label>
+                    </div>
+                    <p class="k-muted" aria-live="polite" data-demo-only>Value: <output data-demo-out>gpt3 · 2</output></p>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Select states">
+                    <div class="k-controls k-controls--bare">
+                      <label class="k-control"><span class="k-control__label">Placeholder</span>
+                        <select class="k-select" data-placeholder="Corpus…"><option value="" hidden selected></option><option>C4</option><option>The Pile</option></select></label>
+                      <label class="k-control"><span class="k-control__label">Small</span>
+                        <select class="k-select" data-k-size="sm"><option>top-2</option><option>top-1</option></select></label>
+                      <label class="k-control"><span class="k-control__label">Disabled</span>
+                        <select class="k-select" disabled><option>Locked</option></select></label>
+                      <label class="k-control"><span class="k-control__label">Native, opted out</span>
+                        <select class="k-select" data-k-dropdown="off"><option>top-2</option><option>top-1</option></select></label>
+                    </div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Action menu">
+                    <div class="k-btns">
+                      <div class="k-menu">
+                        <button class="k-btn" type="button" data-k-menu>Actions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+                        <div class="k-menu__list">
+                          <button class="k-menu__item" type="button" data-value="copy">Copy link <kbd>C</kbd></button>
+                          <button class="k-menu__item" type="button" data-value="duplicate">Duplicate</button>
+                          <a class="k-menu__item" href="#dropdown">Jump to Dropdown</a>
+                          <button class="k-menu__item" type="button" data-value="archive" disabled>Archive</button>
+                          <hr class="k-menu__sep">
+                          <p class="k-menu__group">Danger zone</p>
+                          <button class="k-menu__item k-menu__item--danger" type="button" data-value="delete">Delete</button>
+                        </div>
+                      </div>
+                      <div class="k-menu">
+                        <button class="k-icbtn k-icbtn--ghost" type="button" data-k-menu aria-label="More options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></svg></button>
+                        <div class="k-menu__list">
+                          <button class="k-menu__item" type="button" data-value="rename">Rename</button>
+                          <button class="k-menu__item" type="button" data-value="export">Export</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>data-k-dropdown=&quot;search&quot;</code></td><td>Thêm ô lọc ở đầu danh sách.</td></tr>
+                    <tr><td><code>data-k-dropdown=&quot;off&quot;</code></td><td>Giữ ô chọn gốc của trình duyệt.</td></tr>
+                    <tr><td><code>data-placeholder</code></td><td>Chữ mờ khi chưa chọn.</td></tr>
+                    <tr><td><code>data-k-size=&quot;sm&quot;</code></td><td>Cao 32px.</td></tr>
+                    <tr><td><code>data-hint (option)</code></td><td>Dòng phụ dưới tên lựa chọn.</td></tr>
+                    <tr><td><code>data-k-menu</code></td><td>Nút mở menu; <code>data-value</code> của mục được gửi trong sự kiện <code>k:menu</code>.</td></tr>
+                  </tbody>
+                </table>
+                <p><a href="kit-reference.html#dropdown" lang="en">Full API reference</a></p>
+              </template>
+              <template id="controls" data-title="Text field" data-thumb="inputs" data-keywords="input o nhap textarea form number loi error">
+                <p>Nhãn luôn đứng trên ô. Lỗi báo bằng màu viền và một dòng chữ, không chỉ bằng màu.</p>
+                <div class="k-specimen" data-files="css/components/controls.css">
+                  <div class="k-variant k-variant--stack" data-label="Text fields">
+                    <div class="k-controls k-controls--bare">
+                      <label class="k-control"><span class="k-control__label">Text</span><input class="k-input" type="text" value="low lowest wider"></label>
+                      <label class="k-control"><span class="k-control__label">Search</span><input class="k-input" type="search" placeholder="Search…"></label>
+                      <label class="k-control"><span class="k-control__label">Number</span><input class="k-input" type="number" value="768" step="64"></label>
+                    </div>
+                    <div class="k-controls k-controls--bare">
+                      <label class="k-control"><span class="k-control__label">With hint</span><input class="k-input" type="text" value="4,096"><span class="k-control__hint">Số token tối đa của một lượt.</span></label>
+                      <label class="k-control"><span class="k-control__label">Error</span><input class="k-input" type="text" value="-3" aria-invalid="true"><span class="k-control__hint">Phải lớn hơn 0.</span></label>
+                      <label class="k-control"><span class="k-control__label">Disabled</span><input class="k-input" type="text" value="Fixed at 512" disabled></label>
+                    </div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Text area">
+                    <label class="k-control"><span class="k-control__label">Prompt</span><textarea class="k-input" rows="3">Con mèo ngồi trên thảm vì nó mệt.</textarea></label>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#controls" lang="en">Full API reference</a></p>
+              </template>
+              <template id="slider" data-title="Slider" data-thumb="slider" data-keywords="range thanh truot keo">
+                <p>Chọn một số trong khoảng khi con số chính xác không quan trọng bằng việc thấy kết quả đổi theo. Giá trị hiện ngay cạnh nhãn.</p>
+                <div class="k-specimen" data-files="css/components/range.css · js/components/range.js">
+                  <div class="k-controls k-controls--bare">
+                    <label class="k-control"><span class="k-control__label">Temperature <output></output></span><input class="k-range" type="range" min="0.1" max="3" step="0.1" value="1"></label>
+                    <label class="k-control"><span class="k-control__label">Context <output></output></span><input class="k-range" type="range" min="1024" max="131072" step="1024" value="32768" data-k-unit=" tokens"></label>
+                    <label class="k-control"><span class="k-control__label">Disabled <output></output></span><input class="k-range" type="range" min="0" max="10" value="4" disabled></label>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#controls" lang="en">Full API reference</a></p>
+              </template>
+              <template id="choice" data-title="Checkbox, radio, switch" data-thumb="choice" data-keywords="chon cong tac bat tat toggle form">
+                <p>Ô đánh dấu cho nhiều lựa chọn, nút tròn khi chỉ chọn một, công tắc khi có tác dụng ngay.</p>
+                <div class="k-specimen" data-files="css/components/choice.css">
+                  <div class="k-variant k-variant--stack" data-label="Checkbox and radio">
+                    <div class="k-grid-2">
+                      <fieldset class="k-choices">
+                        <legend>Show layers</legend>
+                        <label class="k-choice"><input type="checkbox" checked><span>Residual</span></label>
+                        <label class="k-choice"><input type="checkbox"><span>LayerNorm <small>Pre-LN như GPT-2</small></span></label>
+                        <label class="k-choice"><input type="checkbox" disabled><span>Dropout</span></label>
+                      </fieldset>
+                      <fieldset class="k-choices">
+                        <legend>Decoding</legend>
+                        <label class="k-choice"><input type="radio" name="decoding" checked><span>Greedy</span></label>
+                        <label class="k-choice"><input type="radio" name="decoding"><span>Top-p</span></label>
+                        <label class="k-choice"><input type="radio" name="decoding" disabled><span>Beam search</span></label>
+                      </fieldset>
+                    </div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Switch">
+                    <div class="k-choices k-choices--row">
+                      <label class="k-choice"><input type="checkbox" role="switch" checked><span>KV cache</span></label>
+                      <label class="k-choice"><input type="checkbox" role="switch"><span>Causal mask</span></label>
+                      <label class="k-choice"><input type="checkbox" role="switch" disabled><span>Speculative</span></label>
+                    </div>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#choice" lang="en">Full API reference</a></p>
+              </template>
+              <template id="search-field" data-title="Search and empty state" data-thumb="search" data-keywords="tim kiem o tim loc filter rong khong co ket qua empty">
+                <p>Ô tìm cho danh sách dài; khối rỗng nói rõ vì sao không có gì và làm gì tiếp.</p>
+                <div class="k-specimen" data-files="css/components/search.css · js/components/search.js">
+                  <div class="k-variant" data-label="Search field">
+                    <div class="k-search">
+                      <input class="k-input" type="search" placeholder="Search chapters…" aria-label="Search chapters" autocomplete="off">
+                    </div>
+                  </div>
+                  <div class="k-variant" data-label="Empty state">
+                    <div class="k-empty">
+                      <p class="k-empty__title" lang="en">No chapters yet</p>
+                      <p>Chương mới sẽ hiện ở đây khi có mục trong <code>course.js</code>.</p>
+                      <a class="k-btn k-btn--sm" href="#cards" lang="en">See the cards</a>
+                    </div>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>.k-search</code></td><td>Kit thêm kính lúp và nút xoá; <kbd class="k-kbd">Esc</kbd> xoá chữ. Mỗi lần gõ phát <code>k:search</code>, trang tự lọc.</td></tr>
+                    <tr><td><code>data-k-slash</code></td><td>Phím <kbd class="k-kbd">/</kbd> đưa con trỏ vào ô. Một ô cho mỗi trang.</td></tr>
+                    <tr><td><code>data-k-gallery-find</code></td><td>Lọc các lưới hình thu nhỏ của trang, như ô tìm ở đầu trang này.</td></tr>
+                    <tr><td><code>.k-empty</code></td><td>Một tiêu đề, một câu, tối đa một nút.</td></tr>
+                  </tbody>
+                </table>
+                <p><a href="kit-reference.html#search" lang="en">Full API reference</a></p>
+              </template>
+              <template id="modal" data-title="Popup" data-thumb="modal" data-keywords="dialog modal sheet hop thoai tam day overlay">
+                <p>Nội dung dài là tấm đáy, cuộn bên trong; nội dung ngắn tự thành hộp giữa. Ép dáng bằng <code>data-k-modal</code>. Đóng bằng nút ×, Esc, hoặc bấm nền mờ.</p>
+                <div class="k-specimen" data-files="css/components/modal.css · js/components/modal.js">
+                  <div class="k-btns">
+                    <button class="k-btn" type="button" data-k-open="demo-sheet">Open details</button>
+                    <button class="k-btn" type="button" data-k-open="demo-center">Open dialog</button>
+                    <button class="k-btn" type="button" data-k-open="demo-glossary">Open glossary</button>
+                  </div>
+                  <dialog class="k-modal" id="demo-sheet" data-k-modal="sheet"><div class="k-modal__panel">
+                    <div class="k-modal__head"><h2 class="k-modal__title">Lesson details</h2></div>
+                    <div class="k-modal__body"><h3>Problem</h3><p>Cho ba token, tính trọng số attention của token cuối.</p><h3>Formula</h3><p>$$\alpha_{ij} = \frac{e^{s_{ij}}}{\sum_k e^{s_{ik}}}$$</p><p>Nội dung dài thì cuộn bên trong tấm đáy.</p></div>
+                  </div></dialog>
+                  <dialog class="k-modal k-modal--center" id="demo-center"><div class="k-modal__panel">
+                    <div class="k-modal__head"><h2 class="k-modal__title">Quick note</h2></div>
+                    <div class="k-modal__body"><p>Hộp giữa màn hình cho ghi chú ngắn.</p>
+                      <label class="k-control"><span class="k-control__label">Batch size</span><select class="k-select" name="batch"><option>1</option><option selected>8</option><option>32</option><option>128</option></select></label></div>
+                  </div></dialog>
+                  <dialog class="k-modal" id="demo-glossary"><div class="k-modal__panel">
+                    <div class="k-modal__head"><h2 class="k-modal__title">Glossary</h2></div>
+                    <div class="k-modal__body"><div data-k-glossary-list></div></div>
+                  </div></dialog>
+                </div>
+                <p><a href="kit-reference.html#modal" lang="en">Full API reference</a></p>
+              </template>
+              <template id="badges" data-title="Badges" data-thumb="badges" data-keywords="nhan huy hieu chip tag sao stars level kbd phim">
+                <p>Nhãn nhỏ đứng cạnh chữ, không bấm được.</p>
+                <div class="k-specimen" data-files="css/components/badge.css · js/components/badge.js">
+                  <div class="k-variant" data-label="Level">
+                    <div class="k-btns">
+                      <span class="k-level k-level--1">Basics</span><span class="k-level k-level--2">Deeper</span><span class="k-level k-level--3">Expert</span>
+                    </div>
+                  </div>
+                  <div class="k-variant" data-label="Chip">
+                    <div class="k-btns">
+                      <span class="k-chip">Default</span><span class="k-chip k-chip--accent">New</span><span class="k-chip k-chip--outline">Outline</span>
+                    </div>
+                  </div>
+                  <div class="k-variant" data-label="Stars">
+                    <div class="k-btns">
+                      <span class="k-stars" data-stars="5"></span><span class="k-stars" data-stars="3"></span><span class="k-stars" data-stars="1"></span>
+                    </div>
+                  </div>
+                  <div class="k-variant" data-label="Key">
+                    <div class="k-btns">
+                      <kbd class="k-kbd">Esc</kbd><kbd class="k-kbd">/</kbd><kbd class="k-kbd">Enter</kbd>
+                    </div>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#badges" lang="en">Full API reference</a></p>
+              </template>
+            </div>
+          </div>
+        </section>
+
+        <section class="k-section k-section--group" id="cat-visualization" data-thumb="function">
           <div class="k-section__head"><h2 lang="en">Visualization</h2></div>
           <p class="k-lead">Mọi loại hình đang dùng ở các page. Bấm một ô để mở bản chạy, file, HTML và cách dùng.</p>
 
           <section class="k-section" id="viz-graphs">
             <div class="k-section__head"><h3 lang="en">Networks &amp; graphs</h3></div>
             <div data-k-gallery="diagrams">
-              <template id="demo-neural-net" data-title="Neural network" data-thumb="network">
+              <template id="demo-neural-net" data-keywords="mang neuron network layer so do" data-title="Neural network" data-thumb="network">
                 <p>Neuron và cạnh; nét dày là weight lớn, màu là dấu. Dựng bằng <code>V.graph</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/graph.js · label.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="neural-net">
@@ -1022,11 +1098,11 @@
                       <label class="k-control"><span class="k-control__label">Weight h₂ → ŷ <output></output></span><input class="k-range" type="range" min="-4" max="1" step="0.25" value="-2" data-in="v"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>h₁, h₂</dt><dd data-k="h">—</dd></div><div><dt>Output ŷ</dt><dd data-k="y">—</dd></div><div><dt>XOR target</dt><dd data-k="t">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Bấm x₁, x₂ để đổi 0 / 1. Nét càng dày thì weight càng lớn; xanh là dương, cam là âm. h₁ = ReLU(x₁ + x₂), h₂ = ReLU(x₁ + x₂ − 1). Với weight h₂ → ŷ bằng −2, ŷ trùng XOR ở cả bốn cặp.</figcaption>
+                    <figcaption class="k-viz__caption">Bấm x₁, x₂ để đổi 0 / 1. Nét càng dày thì weight càng lớn; xanh ngọc là dương, đỏ cam là âm. h₁ = ReLU(x₁ + x₂), h₂ = ReLU(x₁ + x₂ − 1). Với weight h₂ → ŷ bằng −2, ŷ trùng XOR ở cả bốn cặp.</figcaption>
                   </figure>
                 </div>
               </template>
-              <template id="demo-comp-graph" data-title="Computational graph" data-thumb="comp-graph">
+              <template id="demo-comp-graph" data-keywords="do thi tinh toan backprop gradient node" data-title="Computational graph" data-thumb="comp-graph">
                 <p>Giá trị đi tới, gradient đi lùi. Dựng bằng <code>V.graph</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/graph.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="comp-graph">
@@ -1041,7 +1117,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-routing" data-title="Routing graph" data-thumb="routing">
+              <template id="demo-routing" data-keywords="mixture of experts sankey dinh tuyen" data-title="Routing graph" data-thumb="routing">
                 <p>Mỗi token nối tới vài expert; hộp cho thấy tải. Dựng bằng <code>V.graph</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/graph.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="routing">
@@ -1062,7 +1138,7 @@
           <section class="k-section" id="viz-arch">
             <div class="k-section__head"><h3 lang="en">Architecture</h3></div>
             <div data-k-gallery="diagrams">
-              <template id="demo-blocks" data-title="Block diagram" data-thumb="blocks" data-alias="arch">
+              <template id="demo-blocks" data-keywords="so do khoi kien truc block architecture" data-title="Block diagram" data-thumb="blocks" data-alias="arch">
                 <p>Chồng khối theo luồng dữ liệu. Khung nét đứt là phần lặp; đường bên trái là residual, vào nút cộng. Dựng bằng <code>.k-arch</code>.</p>
                 <div class="k-specimen" data-files="css/components/arch.css">
                   <div class="k-arch">
@@ -1103,7 +1179,7 @@
                   </table>
                 </div></details>
               </template>
-              <template id="demo-arch" data-title="Encoder–decoder" data-thumb="blocks-columns">
+              <template id="demo-arch" data-keywords="transformer kien truc hai cot" data-title="Encoder–decoder" data-thumb="blocks-columns">
                 <p>Nhiều cột, tô khối theo từng bước. Dựng bằng <code>V.arch</code>, <code>.k-stepper</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/arch.js · js/components/stepper.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="arch">
@@ -1120,7 +1196,7 @@
           <section class="k-section" id="viz-curves">
             <div class="k-section__head"><h3 lang="en">Curves &amp; charts</h3></div>
             <div data-k-gallery="diagrams">
-              <template id="demo-gd" data-title="Function and moving point" data-thumb="function" data-alias="viz-gd viz viz-types">
+              <template id="demo-gd" data-keywords="gradient descent duong cong line chart bieu do ham so" data-title="Function and moving point" data-thumb="function" data-alias="viz-gd viz viz-types">
                 <p>Điểm nhảy từng bước trên một đường cong. Dựng bằng <code>V.axes</code>, <code>V.line</code>, <code>V.loop</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="css/components/figure-viz.css · js/viz/*.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="gd">
@@ -1150,7 +1226,7 @@
                   </table>
                 </div></details>
               </template>
-              <template id="demo-curves" data-title="Curve family" data-thumb="curve-family">
+              <template id="demo-curves" data-keywords="line chart bieu do duong nhieu duong" data-title="Curve family" data-thumb="curve-family">
                 <p>Nhiều đường, kèm con trỏ, dải, vạch tham chiếu, điểm mốc. Dựng bằng <code>V.cursor</code>, <code>V.region</code>, <code>V.refLine</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/cursor.js · region.js · marker.js · label.js · legend.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="curves">
@@ -1164,7 +1240,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-log-log" data-title="Log scale, grouped bars" data-thumb="log-log" data-alias="viz-helpers-demo viz-helpers">
+              <template id="demo-log-log" data-keywords="bar chart bieu do cot thang log" data-title="Log scale, grouped bars" data-thumb="log-log" data-alias="viz-helpers-demo viz-helpers">
                 <p>Trục log có vạch phụ, lớp hình cắt trong vùng vẽ, cột theo nhóm. Số minh hoạ. Dựng bằng <code>V.log</code>, <code>V.clip</code>, <code>V.groupedBars</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/scale-log.js · clip.js · marker.js · grouped-bars.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="log-log" data-k-minfont>
@@ -1179,7 +1255,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-tangent" data-title="Tangent" data-thumb="tangent">
+              <template id="demo-tangent" data-keywords="tiep tuyen dao ham derivative" data-title="Tangent" data-thumb="tangent">
                 <p>Độ dốc của đường cong tại một điểm. Dựng bằng <code>V.tangent</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/tangent.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="tangent">
@@ -1193,7 +1269,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-mapping" data-title="Distributions" data-thumb="distributions">
+              <template id="demo-mapping" data-keywords="phan phoi xac suat histogram gaussian chuan" data-title="Distributions" data-thumb="distributions">
                 <p>Hai mật độ, và ánh xạ từ trục z sang trục x. Dựng bằng <code>V.mapArrows</code>, <code>V.numberLine</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/map-axis.js · numeric.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="mapping">
@@ -1208,7 +1284,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-tradeoff" data-title="Trade-off curve" data-thumb="trade-off">
+              <template id="demo-tradeoff" data-keywords="danh doi scatter duong bieu do" data-title="Trade-off curve" data-thumb="trade-off">
                 <p>Điểm chạy giữa hai mục tiêu. Dựng bằng <code>V.cursor</code>, <code>V.bars</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/cursor.js · marker.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="tradeoff">
@@ -1222,7 +1298,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-calculator" data-title="Calculator" data-thumb="calculator" data-alias="viz-calculator">
+              <template id="demo-calculator" data-keywords="may tinh uoc luong thanh bar" data-title="Calculator" data-thumb="calculator" data-alias="viz-calculator">
                 <p>Ô nhập số; bảng và cột cùng cập nhật. Dựng bằng <code>V.bars</code>, <code>.k-table</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/bar.js · css/components/table-sheet.css" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="calculator">
@@ -1240,7 +1316,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-legend" data-title="Legend" data-thumb="legend">
+              <template id="demo-legend" data-keywords="chu giai ky hieu mau" data-title="Legend" data-thumb="legend">
                 <p>Mọi mẫu nét của chú giải. Dựng bằng <code>V.legend</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/legend.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="legend">
@@ -1256,7 +1332,7 @@
           <section class="k-section" id="viz-points">
             <div class="k-section__head"><h3 lang="en">Points &amp; regions</h3></div>
             <div data-k-gallery="diagrams">
-              <template id="demo-embedding" data-title="Vectors on a plane" data-thumb="vectors">
+              <template id="demo-embedding" data-keywords="vector mui ten mat phang embedding toa do" data-title="Vectors on a plane" data-thumb="vectors">
                 <p>Điểm kéo được bằng chuột, ngón tay hoặc phím mũi tên; tên tự tránh nhau. Dựng bằng <code>V.scatter</code>, <code>V.vector</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/scatter.js · marker.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="embedding">
@@ -1267,7 +1343,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-line-fit" data-title="Scatter and fitted line" data-thumb="line-fit">
+              <template id="demo-line-fit" data-keywords="diem hoi quy regression scatter bieu do phan tan" data-title="Scatter and fitted line" data-thumb="line-fit">
                 <p>Sai số từng điểm, và loss trên trục log. Dựng bằng <code>V.scatter</code>, <code>V.line</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/scatter.js · tangent.js · log-bars.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="line-fit">
@@ -1281,7 +1357,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-decision" data-title="Decision regions" data-thumb="regions">
+              <template id="demo-decision" data-keywords="vung phan loai classification" data-title="Decision regions" data-thumb="regions">
                 <p>Nền tô theo output, đường ranh giới. Dựng bằng <code>V.field</code>, <code>V.boundary</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/field.js · region.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="decision">
@@ -1297,7 +1373,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-quantize" data-title="Number line" data-thumb="number-line">
+              <template id="demo-quantize" data-keywords="truc so luong tu hoa quantization" data-title="Number line" data-thumb="number-line">
                 <p>Giá trị kéo được trên trục, mũi tên tới mức gần nhất. Dựng bằng <code>V.numberLine</code>, <code>V.scatter</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/scatter.js · map-axis.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="quantize">
@@ -1315,7 +1391,7 @@
           <section class="k-section" id="viz-grids">
             <div class="k-section__head"><h3 lang="en">Matrices &amp; grids</h3></div>
             <div data-k-gallery="diagrams">
-              <template id="demo-attention" data-title="Heatmap and bars" data-thumb="heatmap" data-alias="viz-attn">
+              <template id="demo-attention" data-keywords="ban do nhiet ma tran attention cot" data-title="Heatmap and bars" data-thumb="heatmap" data-alias="viz-attn">
                 <p>Weight của từng cặp token, và xác suất của một hàng. Dựng bằng <code>V.heatmap</code>, <code>V.bars</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/heatmap.js · bar.js · numeric.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="attn">
@@ -1328,7 +1404,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-matrix" data-title="Matrix and arcs" data-thumb="matrix-arcs" data-alias="viz-matrix matrix">
+              <template id="demo-matrix" data-keywords="ma tran cung noi" data-title="Matrix and arcs" data-thumb="matrix-arcs" data-alias="viz-matrix matrix">
                 <p>Ma trận sửa được, heatmap che tam giác, cung giữa các token. Dựng bằng <code>V.matrix</code>, <code>V.heatmap</code>, <code>V.arcs</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="css/components/matrix.css · js/viz/matrix.js · arcs.js · heatmap.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="matrix">
@@ -1339,7 +1415,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-lookup" data-title="Row lookup" data-thumb="lookup">
+              <template id="demo-lookup" data-keywords="tra bang hang ma tran embedding table" data-title="Row lookup" data-thumb="lookup">
                 <p>One-hot nhân ma trận lấy đúng một hàng. Dựng bằng <code>V.matrix</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/matrix.js · numeric.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="lookup">
@@ -1357,7 +1433,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-convolution" data-title="Sliding window" data-thumb="sliding-window">
+              <template id="demo-convolution" data-keywords="cua so truot tich chap convolution kernel cnn" data-title="Sliding window" data-thumb="sliding-window">
                 <p>Kernel trượt trên ảnh, ra feature map. Dựng bằng <code>V.windowGrid</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/window-grid.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="convolution">
@@ -1369,7 +1445,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-stride" data-title="Stride and padding" data-thumb="stride">
+              <template id="demo-stride" data-keywords="buoc nhay dem convolution" data-title="Stride and padding" data-thumb="stride">
                 <p>Kernel đặt vừa bao nhiêu chỗ trên một hàng. Dựng bằng <code>V.stride</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/stride.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="stride">
@@ -1386,7 +1462,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-log-bars" data-title="Per-layer bars" data-thumb="layer-bars">
+              <template id="demo-log-bars" data-keywords="bieu do cot tung lop bar chart" data-title="Per-layer bars" data-thumb="layer-bars">
                 <p>Độ lớn theo từng layer, trục log. Dựng bằng <code>V.logBars</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/log-bars.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="log-bars">
@@ -1407,7 +1483,7 @@
           <section class="k-section" id="viz-text">
             <div class="k-section__head"><h3 lang="en">Tokens &amp; text</h3></div>
             <div data-k-gallery="diagrams">
-              <template id="demo-tokens" data-title="Token chips" data-thumb="tokens" data-alias="token-row">
+              <template id="demo-tokens" data-keywords="chu mau the token" data-title="Token chips" data-thumb="tokens" data-alias="token-row">
                 <p>Hàng token có ID; token chọn được là nút có <code>aria-pressed</code>. Dựng bằng <code>.k-token</code>.</p>
                 <div class="k-specimen" data-label="With IDs" data-files="css/components/figure-viz.css">
                   <div class="k-tokens"><span class="k-token" style="--c: var(--c1)">Hello<small>9906</small></span><span class="k-token" style="--c: var(--c2)">,<small>11</small></span><span class="k-token" style="--c: var(--c3)">␣world<small>1917</small></span><span class="k-token" style="--c: var(--c4)">!<small>0</small></span></div>
@@ -1424,7 +1500,7 @@
                   </div>
                 </div>
               </template>
-              <template id="demo-token-states" data-title="Token states" data-thumb="token-states">
+              <template id="demo-token-states" data-keywords="trang thai token sinh chu bang luoi" data-title="Token states" data-thumb="token-states">
                 <p>Token đang tính, đã có trong cache, vừa sinh ra. Dựng bằng <code>.k-token</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="css/components/viz-marks.css" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="token-states">
@@ -1438,7 +1514,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-bpe" data-title="Token merging" data-thumb="merge">
+              <template id="demo-bpe" data-keywords="gop token bpe tokenization" data-title="Token merging" data-thumb="merge">
                 <p>Hàng token và bảng đếm cặp. Dựng bằng <code>.k-token</code>, <code>.k-table</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="css/components/viz-marks.css · css/components/table-sheet.css" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="bpe">
@@ -1455,7 +1531,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-prompt" data-title="Prompt card" data-thumb="prompt">
+              <template id="demo-prompt" data-keywords="the hoi dap chat" data-title="Prompt card" data-thumb="prompt">
                 <p>Chỉ dẫn, ví dụ, chỗ model viết tiếp. Dựng bằng <code>.k-prompt</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="css/components/viz-marks.css" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="prompt">
@@ -1469,7 +1545,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-rank" data-title="Ranking list" data-thumb="ranking">
+              <template id="demo-rank" data-keywords="xep hang thu tu danh sach" data-title="Ranking list" data-thumb="ranking">
                 <p>Đổi thứ tự, sinh ra các cặp để so. Dựng bằng <code>V.rank</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/rank.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="rank">
@@ -1484,27 +1560,6 @@
           </section>
 
           <p>Luồng bước, mốc thời gian, thẻ so sánh, quy trình từng bước: <a href="#flow" lang="en">Flow</a>, <a href="#blocks" lang="en">Compare</a>, <a href="#stepper" lang="en">Stepper</a>. Mã vẽ của các mẫu: <a href="common/ui/demo/viz-gallery.js">viz-gallery.js</a>.</p>
-        </section>
-
-        <section class="k-section k-section--group" id="cat-renderer">
-          <div class="k-section__head"><h2 lang="en">Content renderer</h2></div>
-          <p class="k-lead">Dựng nội dung từ file JSON: trang chỉ là khung.</p>
-
-          <section class="k-section" id="content">
-            <div class="k-section__head"><h3 lang="en">Content from JSON</h3></div>
-            <p>Kit tải file và dựng các khối trước khi chạy component khác. Cần HTTP, không chạy ở <code>file://</code>. Định dạng: <a href="kit-reference.html#content-schema" lang="en">Content JSON schema</a>.</p>
-            <div class="k-specimen" data-files="js/components/content.js · demo/content-demo.json">
-              <div data-k-content="common/ui/demo/content-demo.json"></div>
-            </div>
-          </section>
-
-          <section class="k-section" id="markdown">
-            <div class="k-section__head"><h3 lang="en">Markdown</h3></div>
-            <p>Đọc một file <code>.md</code> của repo thành trang. Mẫu đầy đủ, có tab và ô tìm: <a href="kit-reference.html" lang="en">API reference</a>.</p>
-            <div class="k-specimen" data-files="js/components/markdown.js · css/components/markdown.css">
-              <div data-k-markdown="common/ui/demo/markdown-demo.md" data-k-md-prefix="md-demo-" data-k-toc-skip></div>
-            </div>
-          </section>
         </section>
       </article>
     </main>

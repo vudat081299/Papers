@@ -1,5 +1,6 @@
 /* components/token-sheet.js — dựng bảng token từ danh sách tên biến CSS (css/components/token-sheet.css).
-   data-k-tokens="--bg --ink …", data-kind="color" (ô màu) | "size" (chữ mẫu, data-sample) | "space" (thanh) | "radius" (ô bo). */
+   data-k-tokens="--bg --ink …", data-kind="color" (ô màu) | "size" (chữ mẫu, data-sample) | "space" (thanh) | "radius" (ô bo)
+   | "icon" (tên trong Kit.icon, không phải biến CSS). */
 Kit.define('token-sheet', function (Kit) {
   'use strict';
   function px(name) {                                   // clamp(), rem… → px đang dùng
@@ -14,6 +15,7 @@ Kit.define('token-sheet', function (Kit) {
     box.className = 'k-tokensheet k-tokensheet--' + kind;
     box.textContent = '';
     names.forEach(function (n) {
+      if (kind === 'icon') { box.appendChild(Kit.h('div', { class: 'k-tokensheet__icon', html: Kit.icon(n) + '<span>' + n + '</span>' })); return; }
       var raw = getComputedStyle(document.documentElement).getPropertyValue(n).trim();
       if (!raw) console.warn('[kit] token-sheet: không có biến ' + n);
       if (kind === 'color') {
@@ -25,6 +27,6 @@ Kit.define('token-sheet', function (Kit) {
         Kit.h('span', { class: 'k-tokensheet__val' }, px(n)), Kit.h('span', { class: 'k-tokensheet__' + mark, lang: mark === 'text' ? 'en' : null }, mark === 'text' ? sample : null)]));
     });
   }
-  function all() { Kit.$$('[data-k-tokens]').forEach(build); }
-  return { init: function () { all(); Kit.on('theme', all); } };
+  function all(root) { Kit.$$('[data-k-tokens]', root).forEach(build); }
+  return { mount: all, init: function () { all(); Kit.on('theme', function () { all(); }); } };
 });

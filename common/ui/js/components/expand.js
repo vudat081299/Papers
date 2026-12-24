@@ -22,7 +22,7 @@ Kit.define('expand', function (Kit) {
     if (changed) t.scrollIntoView();
   }
   return {
-    all: all,
+    all: all, mount: sync,
     init: function () {
       document.addEventListener('click', function (e) {
         var b = e.target.closest('[data-k-expand-all]');

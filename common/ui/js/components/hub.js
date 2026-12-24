@@ -465,5 +465,6 @@ Kit.define('hub', function (Kit) {
     if (document.readyState !== 'complete') addEventListener('load', function () { go(); setTimeout(function () { go(); stop(); }, 100); });
     else setTimeout(function () { go(); stop(); }, 100);
   }
-  return { init: function () { Kit.$$('[data-k-hub]').forEach(build); } };
+  function mount(root) { Kit.$$('[data-k-hub]', root).forEach(function (el) { if (!el.classList.contains('k-hub')) build(el); }); }
+  return { init: function () { mount(); }, mount: mount };
 });

@@ -73,7 +73,8 @@ Kit.define('modal', function (Kit) {
     d.addEventListener('click', function (e) {
       var out = e.target === d && downOut;
       downOut = false;
-      if (out || e.target.closest('[data-k-close]')) close(d);
+      var x = e.target.closest('[data-k-close]');
+      if (out || x && x.closest('dialog') === d) close(d);   // nút × của popup lồng bên trong không đóng popup ngoài
     });
   }
   function create(o) {
@@ -86,11 +87,14 @@ Kit.define('modal', function (Kit) {
     wire(d);
     return d;
   }
+  function mount(root) {
+    Kit.$$('dialog.k-modal', root).forEach(wire);
+    Kit.$$('[data-k-open]', root).forEach(function (b) { b.setAttribute('aria-haspopup', 'dialog'); });
+  }
   return {
-    open: open, close: close, create: create,
+    open: open, close: close, create: create, mount: mount,
     init: function () {
-      Kit.$$('dialog.k-modal').forEach(wire);
-      Kit.$$('[data-k-open]').forEach(function (b) { b.setAttribute('aria-haspopup', 'dialog'); });
+      mount();
       if (bound) return;
       bound = true;
       document.addEventListener('click', function (e) {

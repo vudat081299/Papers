@@ -2,11 +2,13 @@
    <div data-k-roadmap></div>    → lộ trình chương của một khoá, từ window.COURSE (nhóm theo parts).
    <div data-k-collection></div> → thẻ các page của hub, từ window.HUB (data/collection.js ở gốc repo);
                                     data-k-collection="<mục>" chỉ lấy page có section bằng mục đó (page không ghi section thuộc "main").
+   Trường thumb (tên trong gallery-thumbs.js) ở chương hoặc page: hình thu nhỏ trên đầu thẻ.
    Khuôn dữ liệu: common/ui/README.md, mục Course data / Hub data. */
 Kit.define('card-grid', function (Kit) {
   'use strict';
-  function card(href, top, title, sub, foot, soon) {
-    var inner = [Kit.h('div', { class: 'k-card__top' }, top), Kit.h('h3', { class: 'k-card__title', lang: 'en' }, title)];
+  function art(name) { return (name && Kit.thumbs && Kit.thumbs.svg(name)) || ''; }
+  function card(href, top, title, sub, foot, soon, pic) {
+    var inner = [pic ? Kit.h('span', { class: 'k-card__pic', 'aria-hidden': 'true', html: pic }) : null, Kit.h('div', { class: 'k-card__top' }, top), Kit.h('h3', { class: 'k-card__title', lang: 'en' }, title)];
     if (sub) inner.push(Kit.h('p', { class: 'k-card__vi' }, sub));
     if (foot && foot.length) inner.push(Kit.h('div', { class: 'k-card__foot' }, foot));
     var el = soon || !href
@@ -37,7 +39,7 @@ Kit.define('card-grid', function (Kit) {
         var foot = (c.tags || []).map(function (t) { return Kit.h('span', { class: 'k-chip' }, t); });
         ul.appendChild(card(c.ready === false ? null : new URL(c.href, C.root).href,
           [Kit.h('span', { class: 'k-card__num' }, c.num), c.stars ? stars(c.stars) : null],
-          c.title, c.blurb || c.vi, foot, c.ready === false));
+          c.title, c.blurb || c.vi, foot, c.ready === false, art(c.thumb)));
       });
       sec.appendChild(ul);
       box.appendChild(sec);
@@ -51,15 +53,17 @@ Kit.define('card-grid', function (Kit) {
     var ul = Kit.h('ul', { class: 'k-cards' });
     H.pages.filter(function (p) { return !want || (p.section || 'main') === want; }).forEach(function (p) {
       var foot = (p.tags || []).map(function (t) { return Kit.h('span', { class: 'k-chip' }, t); });
-      var li = card(new URL(p.href, H.root).href, [Kit.h('span', { class: 'k-card__num' }, p.kind || 'Page')], p.title, p.desc, foot, p.ready === false);
+      var li = card(new URL(p.href, H.root).href, [Kit.h('span', { class: 'k-card__num' }, p.kind || 'Page')], p.title, p.desc, foot, p.ready === false, art(p.thumb));
       ul.appendChild(li);
     });
     box.appendChild(ul);
   }
   return {
-    init: function () {
-      Kit.$$('[data-k-roadmap]').forEach(roadmap);
-      Kit.$$('[data-k-collection]').forEach(collection);
+    init: function () { this.mount(document); },
+    mount: function (root) {
+      function blank(b) { return !b.children.length; }
+      Kit.$$('[data-k-roadmap]', root).filter(blank).forEach(roadmap);
+      Kit.$$('[data-k-collection]', root).filter(blank).forEach(collection);
     }
   };
 });

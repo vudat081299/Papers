@@ -29,18 +29,15 @@ Kit.define('badge', function (Kit) {
   return {
     stars: stars,
     readTime: readTime,
-    mount: function (root) { Kit.$$('.k-stars[data-stars]', root).forEach(function (el) { stars(el, parseFloat(el.getAttribute('data-stars'))); }); },
-    init: function () {
-      this.mount(document);
-      var rt = Kit.$$('[data-k-readtime]');
-      if (rt.length) {
-        var m = null;
-        rt.forEach(function (el) {
-          var sel = el.getAttribute('data-k-readtime'), root = sel && el.closest(sel);
-          if (!root && m == null) m = readTime();
-          el.textContent = '~' + (root ? readTime(root) : m) + ' min read';
-        });
-      }
-    }
+    mount: function (root) {
+      Kit.$$('.k-stars[data-stars]', root).forEach(function (el) { stars(el, parseFloat(el.getAttribute('data-stars'))); });
+      var m = null;
+      Kit.$$('[data-k-readtime]', root).forEach(function (el) {
+        var sel = el.getAttribute('data-k-readtime'), box = sel && el.closest(sel);
+        if (!box && m == null) m = readTime();
+        el.textContent = '~' + (box ? readTime(box) : m) + ' min read';
+      });
+    },
+    init: function () { this.mount(document); }
   };
 });

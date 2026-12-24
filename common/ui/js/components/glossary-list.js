@@ -4,8 +4,10 @@
 Kit.define('glossary-list', function (Kit) {
   'use strict';
   return {
-    init: function () {
-      Kit.$$('[data-k-glossary-list]').forEach(function (box) {
+    init: function () { this.mount(document); },
+    mount: function (root) {
+      Kit.$$('[data-k-glossary-list]', root).forEach(function (box) {
+        if (Kit.$('table', box)) return;
         var rows = Kit.glossary.all().map(function (e) {
           var href = Kit.glossary.href(e);
           return Kit.h('tr', { id: 'term-' + e.key }, [

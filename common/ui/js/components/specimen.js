@@ -1,6 +1,7 @@
 /* components/specimen.js — mẫu chạy + đoạn HTML để chép, cho trang tài liệu của kit (css/components/specimen.css).
    Đứng đầu MANIFEST: lấy HTML khi component khác chưa dựng gì, nên đoạn chép ra đúng thứ tác giả viết.
    Thuộc tính data-demo-* là móc riêng của trang mẫu: bị bỏ khỏi đoạn chép; phần tử có data-demo-only thì bỏ cả phần tử.
+   Nhiều biến thể trong một khung: các con .k-variant[data-label="Sizes"]; mỗi hàng có nút xem HTML và nút chép riêng, thanh dưới chỉ còn tên file.
    data-with="a.js b.js": file dữ liệu / JS mà mẫu cần; thêm thành <script src> cuối đoạn chép. */
 Kit.define('specimen', function (Kit) {
   'use strict';
@@ -30,9 +31,37 @@ Kit.define('specimen', function (Kit) {
   function paths(s) {
     return (s || '').split(/((?:[\w-]+\/)+)/).filter(Boolean).map(function (t) { return /\/$/.test(t) ? Kit.h('span', { class: 'k-specimen__dir' }, t) : t; });
   }
+  var CODE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></svg>';
+  /* Khung code đóng mở bằng btn; chữ chỉ dựng khi mở lần đầu. */
+  function codePanel(btn, text, onToggle) {
+    var id = Kit.uid('k-spec'), code, panel = Kit.h('div', { class: 'k-specimen__code', id: id, hidden: true });
+    btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id);
+    btn.addEventListener('click', function () {
+      if (!code) { code = Kit.h('pre', { tabindex: 0 }, Kit.h('code', null, text)); panel.appendChild(code); }
+      panel.hidden = !panel.hidden;
+      btn.setAttribute('aria-expanded', String(!panel.hidden));
+      if (onToggle) onToggle(!panel.hidden);
+    });
+    return panel;
+  }
+  function variant(v, off) {
+    var name = v.getAttribute('data-label') || 'Example', text = off ? '' : snippet(v);
+    var body = Kit.h('div', { class: 'k-variant__body' });
+    while (v.firstChild) body.appendChild(v.firstChild);
+    v.appendChild(Kit.h('p', { class: 'k-variant__name', lang: 'en' }, name));
+    v.appendChild(body);
+    if (off) return;
+    var btn = Kit.h('button', { class: 'k-icbtn k-icbtn--sm k-icbtn--ghost', type: 'button', 'aria-label': 'HTML: ' + name, title: 'HTML', html: CODE });
+    var copy = Kit.codeBlock.copyButton(function () { return text; });
+    copy.setAttribute('aria-label', 'Copy HTML: ' + name); copy.title = 'Copy';
+    v.appendChild(Kit.h('div', { class: 'k-variant__tools' }, [btn, copy]));
+    v.appendChild(codePanel(btn, text));
+  }
   function build(box) {
     if (Kit.$(':scope > .k-specimen__stage', box)) return;
-    var off = box.getAttribute('data-snippet') === 'off', text = off ? '' : snippet(box);
+    var rows = Kit.$$(':scope > .k-variant', box);
+    var off = box.getAttribute('data-snippet') === 'off', text = off || rows.length ? '' : snippet(box);
+    rows.forEach(function (v) { variant(v, off); });
     var files = box.getAttribute('data-files'), name = box.getAttribute('data-label');
     var stage = Kit.h('div', { class: 'k-specimen__stage' });
     while (box.firstChild) stage.appendChild(box.firstChild);
@@ -40,16 +69,9 @@ Kit.define('specimen', function (Kit) {
     box.appendChild(stage);
     var bar = Kit.h('div', { class: 'k-specimen__bar' }, Kit.h('span', { class: 'k-specimen__files', title: files }, paths(files)));
     box.appendChild(bar);
-    if (off) return;
-    var id = Kit.uid('k-spec'), code;
-    var btn = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', 'aria-expanded': 'false', 'aria-controls': id, html: 'HTML' + Kit.icon('chev') });
-    var panel = Kit.h('div', { class: 'k-specimen__code', id: id, hidden: true });
-    btn.addEventListener('click', function () {
-      if (!code) { code = Kit.h('pre', { tabindex: 0 }, Kit.h('code', null, text)); panel.appendChild(code); }
-      panel.hidden = !panel.hidden;
-      btn.setAttribute('aria-expanded', String(!panel.hidden));
-      box.classList.toggle('is-open', !panel.hidden);
-    });
+    if (off || rows.length) return;
+    var btn = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', html: 'HTML' + Kit.icon('chev') });
+    var panel = codePanel(btn, text, function (open) { box.classList.toggle('is-open', open); });
     bar.appendChild(btn);
     bar.appendChild(Kit.codeBlock.copyButton(function () { return text; }));
     box.appendChild(panel);

@@ -17,6 +17,7 @@
     { name: 'specimen', files: ['js/components/code-block.js', 'js/components/specimen.js'], sel: '.k-specimen' },   // trước mọi component khác: chép HTML khi chưa ai dựng gì
     { name: 'markdown', files: ['js/components/markdown.js'], sel: '[data-k-markdown]' },
     { name: 'code-block', files: ['js/components/code-block.js'], sel: '.k-codeblock' },
+    { name: 'ui-thumbs', files: ['js/components/gallery-thumbs.js', 'js/components/ui-thumbs.js'], sel: '[data-k-gallery], [data-k-index=tiles]' },
     { name: 'section-index', files: ['js/components/section-index.js'], sel: '[data-k-index]' },
     { name: 'theme', files: ['js/components/theme.js'], always: true },
     { name: 'glossary', files: ['glossary/core.js', 'glossary/common-terms.js'], sel: '.term, [data-term], [data-k-glossary-list]' },
@@ -25,9 +26,9 @@
     { name: 'nav', files: ['js/components/nav.js'], sel: '.k-nav' },
     { name: 'scroll-progress', files: ['js/components/scroll-progress.js'], sel: '.k-progress, .k-fab, [data-k-toc]' },
     { name: 'toc', files: ['js/components/toc.js'], sel: '[data-k-toc]', deps: ['modal'] },
-    { name: 'tooltip', files: ['js/components/tooltip.js'], sel: '.term, [data-term], [data-tip]', deps: ['glossary'] },
     { name: 'sidebar', files: ['js/components/sidebar.js'], sel: '.k-sidebar', deps: ['modal'] },   // trước tree: nút trong đầu cột có sẵn khi cây chạy
     { name: 'tree', files: ['js/components/tree.js'], sel: '.k-tree' },
+    { name: 'tooltip', files: ['js/components/tooltip.js'], sel: '.term, [data-term], [data-tip]', deps: ['glossary'] },
     { name: 'expand', files: ['js/components/expand.js'], sel: 'details.k-details, details.k-reveal, [data-k-expand-all]' },
     { name: 'dropdown', files: ['js/components/dropdown.js'], sel: 'select, [data-k-menu], .k-viz, [data-k-viz]' },   // .k-viz: hình hay tự dựng <select> trong KIT_READY
     { name: 'range', files: ['js/components/range.js'], sel: 'input.k-range' },
@@ -36,12 +37,14 @@
     { name: 'token-sheet', files: ['js/components/token-sheet.js'], sel: '[data-k-tokens]' },
     { name: 'table-sheet', files: ['js/components/table-sheet.js'], sel: 'table.k-table, table[data-k-sort], table[data-k-filter], [data-k-glossary-list]' },
     { name: 'gallery', files: ['js/components/gallery-thumbs.js', 'js/components/gallery.js'], sel: '[data-k-gallery]', deps: ['modal'] },
+    { name: 'search', files: ['js/components/search.js'], sel: '.k-search' },
+    { name: 'gallery-find', files: ['js/components/gallery-find.js'], sel: '[data-k-gallery-find]', deps: ['gallery', 'search'] },
     { name: 'scroll-hint', files: ['js/components/scroll-hint.js'], sel: function (d) { return !!d.querySelector('.k-table, .k-formula, .k-viz, .k-article pre, .k-tabs__list, [data-k-scroll-x]') || hasMath(d); } },
     { name: 'glossary-list', files: ['js/components/glossary-list.js'], sel: '[data-k-glossary-list]', deps: ['glossary', 'table-sheet', 'tooltip'] },
     { name: 'stepper', files: ['js/components/stepper.js'], sel: '.k-stepper' },
     { name: 'quiz', files: ['js/components/quiz.js'], sel: '.k-quiz' },
     { name: 'badge', files: ['js/components/badge.js'], sel: '.k-stars, [data-k-readtime]' },
-    { name: 'card-grid', files: ['js/components/card-grid.js'], sel: '[data-k-roadmap], [data-k-collection]', deps: ['badge'] },
+    { name: 'card-grid', files: ['js/components/gallery-thumbs.js', 'js/components/card-grid.js'], sel: '[data-k-roadmap], [data-k-collection]', deps: ['badge'] },
     { name: 'hub', files: ['js/components/hub.js'], sel: '[data-k-hub]', deps: ['modal'] },
     { name: 'pager', files: ['js/components/pager.js'], sel: '[data-k-pager]' },
     { name: 'viz', files: VIZ, sel: '.k-viz, [data-k-viz]' }
@@ -91,12 +94,14 @@
   /** Khối HTML vừa chèn sau khi trang tải (popup, <template>): nạp module còn thiếu, dựng component bên trong, rồi phát k:mount {root}.
       Trả về Promise. root phải đang nằm trong trang và đang hiện (hình đo bề rộng thật). Module đã chạy thì gọi api.mount(root). */
   Kit.mount = function (root) {
-    return needs(root).reduce(function (p, m) {
+    var box = root.querySelector('[data-k-content]'), pre = Promise.resolve();   // khối dựng từ JSON: dựng trước, như lúc tải trang
+    if (box) pre = started.content ? started.content.then(function () { return defined.content.init(root); }) : Kit.use('content');
+    return pre.then(function () { return needs(root); }).then(function (list) { return list.reduce(function (p, m) {
       return p.then(function () {
         if (!started[m.name]) return Kit.use(m.name);
         return started[m.name].then(function () { var api = defined[m.name]; return api && api.mount ? api.mount(root) : null; });
       });
-    }, Promise.resolve()).then(function () { Kit.emit('mount', { root: root }); });
+    }, Promise.resolve()); }).then(function () { Kit.emit('mount', { root: root }); });
   };
 
   function needs(root) {

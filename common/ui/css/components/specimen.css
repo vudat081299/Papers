@@ -1,5 +1,7 @@
 /* MẪU CHẠY — khung cho trang tài liệu của kit: phần trên là bản chạy thật, thanh dưới có tên file, nút HTML, nút Copy. JS: js/components/specimen.js.
    Viết: div.k-specimen[data-files="css/…, js/…"] > markup mẫu. data-label="Sizes": tên nhỏ phía trên. data-snippet="off": không có phần HTML.
+   Nhiều biến thể: mỗi biến thể một div.k-variant[data-label] trong cùng .k-specimen (nhãn bên trái, mẫu, nút xem và chép HTML bên phải);
+   .k-variant--stack: nhãn đứng trên, cho mẫu rộng (bảng, luồng bước).
    .k-specimen--plain: không khung, cho mẫu đã là một thẻ lớn (hình tương tác, hub, bảng). */
 .k-specimen { margin: var(--s4) 0 var(--s5); }
 .k-specimen__name { margin: 0 0 var(--s2); color: var(--ink); font: 600 var(--fs-sm)/1.4 var(--sans); }
@@ -27,4 +29,37 @@
 .k-specimen--plain > .k-specimen__bar { margin-top: var(--s2); padding-inline: 0; border-color: transparent; background: none; }
 .k-specimen--plain.is-open > .k-specimen__bar { border-color: transparent; }
 .k-specimen--plain > .k-specimen__code { border-top: 1px solid var(--line); border-radius: var(--r); }
-@media (max-width: 560px) { .k-specimen__dir { display: none; } .k-specimen:not(.k-specimen--plain) > .k-specimen__stage { padding: var(--s4); } }
+@media (max-width: 560px) { .k-specimen__dir { display: none; } .k-specimen:not(.k-specimen--plain) > .k-specimen__stage:not(:has(> .k-variant)) { padding: var(--s4); } }
+
+/* Biến thể: các hàng trong cùng một khung, ngăn bằng vạch mảnh. */
+.k-specimen > .k-specimen__stage:has(> .k-variant) { padding: 0; }
+.k-variant { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto; align-items: start; gap: 0 var(--s4); margin: 0 !important; padding: var(--s4) var(--s2) var(--s4) var(--s5); }
+.k-variant + .k-variant { border-top: 1px solid var(--line-2); }
+.k-variant__name { margin: 0; padding-top: 6px; color: var(--ink-3); font: 500 13px/1.45 var(--sans); }
+.k-variant__body { min-width: 0; align-self: center; }
+.k-variant__body > :first-child { margin-top: 0 !important; }
+.k-variant__body > :last-child { margin-bottom: 0 !important; }
+.k-variant__body > * + :is(.k-btns, .k-controls) { margin-top: var(--s4); }
+.k-variant__body > .k-controls + p { margin-top: var(--s3); }
+.k-variant__body > .k-callout { margin-block: var(--s3); }
+.k-variant__tools { display: flex; }
+.k-variant__tools .k-btn { width: var(--h-sm); padding: 0; }
+.k-variant__tools .k-btn > :last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* nút chép chỉ hiện biểu tượng; chữ dành cho trình đọc màn hình */
+.k-variant__tools .k-btn__ico { display: grid; }
+.k-variant__tools .k-btn.is-done { color: var(--accent-strong); }
+.k-variant__tools :is(.k-btn, .k-icbtn) { color: var(--ink-3); }
+.k-variant__tools [aria-expanded=true] { background: var(--accent-soft); color: var(--accent-strong); }
+.k-variant > .k-specimen__code { grid-column: 1 / -1; margin: var(--s3) var(--s3) 0 0; border: 1px solid var(--line); border-radius: var(--r); }
+.k-variant--stack { grid-template-columns: minmax(0, 1fr) auto; }
+.k-variant--stack > .k-variant__body { grid-column: 1 / -1; grid-row: 2; padding: var(--s2) var(--s3) 0 0; }
+.k-variant--stack > .k-specimen__code { grid-row: 3; }
+.k-specimen--plain > .k-specimen__stage > .k-variant { padding: 0; border: 0; }
+.k-specimen--plain > .k-specimen__stage > .k-variant + .k-variant { margin-top: var(--s5) !important; }
+.k-specimen--plain .k-variant--stack > .k-variant__body { padding-right: 0; }
+.k-specimen--plain .k-variant__name { color: var(--ink); font-weight: 600; }
+@media (max-width: 640px) {
+  .k-variant { grid-template-columns: minmax(0, 1fr) auto; padding: var(--s3) var(--s2) var(--s4) var(--s4); }
+  .k-variant > .k-variant__body { grid-column: 1 / -1; grid-row: 2; padding: var(--s1) var(--s2) 0 0; }
+  .k-variant > .k-specimen__code { grid-row: 3; margin-right: var(--s2); }
+}
+@media (pointer: coarse) { .k-variant__tools .k-btn { width: var(--h-touch); } .k-variant__name { align-self: center; padding-top: 0; } }

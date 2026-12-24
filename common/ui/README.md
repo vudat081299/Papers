@@ -556,6 +556,26 @@ Dùng cho ô chữ, ô chọn, thanh trượt, nhất là dưới một hình.
 - Nhãn có `<output>` thì `<output>` thành control của nhãn: `range.js` đặt `aria-label` cho thanh trượt (chữ nhãn trừ số) và
   `aria-live="off"` cho `<output>` (số đã đọc qua `aria-valuetext`). Trong `.k-viz` việc này do `viz/mobile.js`.
 
+### Search and empty state — `search.css`, `search.js` <!-- #search -->
+
+Demo: [kit.html#search-field](../../kit.html#search-field)
+
+Ô tìm cho danh sách dài; khối rỗng khi danh sách không có gì.
+
+```html
+<div class="k-search" data-k-slash><input class="k-input" type="search" placeholder="Search…" aria-label="Search"></div>
+
+<div class="k-empty">
+  <p class="k-empty__title">No chapters yet</p>
+  <p>Một câu: vì sao không có gì, làm gì tiếp.</p>
+  <a class="k-btn k-btn--sm" href="…">…</a>
+</div>
+```
+- Kit thêm kính lúp và nút xoá. Esc xoá chữ. `data-k-slash`: phím `/` đưa con trỏ vào ô, một ô cho mỗi trang.
+- Mỗi lần gõ, xoá phát `search {el, input, value}`; bấm Enter thêm `enter: true`. Trang tự lọc.
+- `Kit.search.fold(chữ)`: chữ thường, bỏ dấu, để so. `Kit.search.clear(el)`.
+- `.k-empty`: tối đa một nút; `<svg aria-hidden="true">` đứng đầu là hình tuỳ chọn.
+
 ### Checkbox, radio, switch — `choice.css` (chỉ CSS) <!-- #choice -->
 
 Demo: [kit.html#choice](../../kit.html#choice)
@@ -777,7 +797,7 @@ Dùng cho popup: chi tiết không chen vào mạch đọc. Đóng thì đọc t
 - `html { scrollbar-gutter: stable }` (`reset.css`) giữ chỗ thanh cuộn nên khoá cuộn khi mở popup không làm trang nhảy ngang.
 - API: `Kit.modal.open(id | el)`, `close(id | el)`, `create({title, body, center, sheet, wide, fixed, foot})`. Mở, đóng phát `modal {open, el}`.
 
-### Thumbnail gallery — `gallery.css`, `gallery.js`, `gallery-thumbs.js` <!-- #gallery -->
+### Thumbnail gallery — `gallery.css`, `gallery.js`, `gallery-find.js`, `gallery-thumbs.js`, `ui-thumbs.js` <!-- #gallery -->
 
 Demo: [kit.html#gallery](../../kit.html#gallery)
 
@@ -791,8 +811,10 @@ Dùng cho nhiều hình, mẫu cùng loại: lưới ô nhỏ, bấm một ô m�
 - Mỗi `template` thành một ô bấm được: hình thu nhỏ + tên. 4 cột, 2 cột ở ≤ 640px. Bấm thì mở nội dung trong tấm đáy, có Previous / Next.
 - Nhiều lưới cùng tên `data-k-gallery` dùng chung một tấm; Previous / Next đi qua hết.
 - `#id` mở thẳng tấm; `data-alias` giữ link cũ. Nội dung chỉ dựng khi mở lần đầu, sau đó giữ trạng thái.
-- `data-thumb`: tên trong `gallery-thumbs.js` (`Kit.thumbs.names()`). Tự vẽ: `<svg data-thumb viewBox="0 0 200 128">` là con đầu của template.
-- Thêm hình: `T['tên'] = function () { return …; }` trong `gallery-thumbs.js`, ghép từ hàm có sẵn (`card`, `tb`, `axes`, `curve`, `cells`, `halo`…).
+- Ô tìm: `div.k-search[data-k-gallery-find]` lọc mọi lưới của trang theo tên ô và `data-keywords` (từ đồng nghĩa, tiếng Việt không dấu); Enter mở ô khớp nhất.
+  Phần tử `data-k-find-hide` ẩn khi đang tìm.
+- `data-thumb`: tên trong `gallery-thumbs.js` (diagram, `Kit.thumbs.names()`) hoặc `ui-thumbs.js` (component giao diện, `Kit.uiThumbs.names()`); hai file không trùng tên. Tự vẽ: `<svg data-thumb viewBox="0 0 200 128">` là con đầu của template.
+- Thêm hình: `T['tên'] = function () { return …; }` trong `gallery-thumbs.js` hoặc `ui-thumbs.js`, ghép từ hàm có sẵn (`card`, `tb`, `axes`, `curve`, `cells`, `halo`…).
   Khung 200 × 128, vẽ trong 14…186 × 12…116; là bản thu nhỏ của diagram thật, không chữ (`tb` = vạch giả chữ); đường cong tính bằng công thức.
   Màu: chỉ token `--th-*`; mỗi hình là ngọc `g1`…`g5` + một màu điểm `a` (san hô; tên có trong `IRIS` thì thành chàm). Lưới .75, trục 1, đường chính 2.2.
 - JS vẽ hình trong template: chạy ở `Kit.on('mount', ({root}) => …)`, không ở `KIT_READY` (lúc ấy hình chưa có trong trang).
@@ -868,6 +890,7 @@ Dùng cho lộ trình chương, danh sách page dựng từ dữ liệu.
 ```
 
 - `data-k-collection="<mục>"` chỉ lấy page có `section` bằng mục đó (page không ghi `section` thuộc `main`); để trống thì lấy hết.
+- `thumb` ở chương hoặc page (tên trong `gallery-thumbs.js`): hình thu nhỏ trên đầu thẻ; trên điện thoại hình đứng bên trái.
 - Dữ liệu: mục Course data, Hub data.
 
 ### Home index — `hub.css`, `hub.js` <!-- #hub -->
@@ -1212,12 +1235,15 @@ Dùng cho trang mẫu của kit (`kit.html`).
 |---|---|
 | `div.k-specimen[data-files]` | bản chạy, thanh có tên file, nút HTML, nút Copy |
 | `data-label` | tên nhỏ phía trên |
+| `.k-specimen > .k-variant[data-label]` | nhiều biến thể trong một khung: mỗi hàng có nhãn, nút xem HTML, nút chép riêng; `.k-variant--stack` đặt nhãn phía trên, cho mẫu rộng |
 | `.k-specimen--plain` | không khung (mẫu đã là thẻ lớn) |
 | `data-snippet="off"` | bỏ phần HTML |
 | `data-demo-*`, `[data-demo-only]` | thuộc tính, phần tử không vào đoạn chép |
 | `data-with="a.js b.js"` | file dữ liệu / JS mà mẫu cần, thành `<script src>` ở cuối đoạn chép |
 | `div[data-k-tokens="--bg --ink"][data-kind="color\|size\|space\|radius"]` | mẫu và giá trị thật của token; `data-sample` đổi chữ mẫu |
-| `nav[data-k-index][aria-label]` | mục lục nhóm, dựng từ `section.k-section--group` (h2) và các `section[id]` con (h3) |
+| `div[data-k-tokens="menu search"][data-kind="icon"]` | biểu tượng của `Kit.icon` |
+| `nav[data-k-index][aria-label]` | mục lục nhóm, dựng từ `section.k-section--group` (h2) và các `section[id]` con (h3), ô gallery |
+| `nav[data-k-index="tiles"]` | như trên, mỗi nhóm một ô có hình (`data-thumb` của nhóm) và số mục |
 
 `kit.html` chỉ dùng component của kit: không `<style>`, không class riêng. Thiếu gì thì thêm vào kit.
 
@@ -1254,7 +1280,7 @@ window.COURSE = {
   home: 'index.html', title: 'LLM Foundations',
   parts: [{ id: 'learn', title: 'How networks learn', desc: '…' }],
   chapters: [{ num: '01', slug: 'neural-network', part: 'learn', href: 'chapters/01-neural-network.html',
-               title: 'Neural Network', vi: 'Mạng nơ-ron', blurb: '…', stars: 5, ready: true, tags: [] }]
+               title: 'Neural Network', vi: 'Mạng nơ-ron', blurb: '…', stars: 5, ready: true, tags: [], thumb: 'network' }]
 };
 ```
 `ready: false`: thẻ viền đứt, không bấm được, pager bỏ qua.

@@ -1,6 +1,7 @@
 /* components/gallery.js — lưới hình thu nhỏ; bấm một ô thì mở chi tiết trong tấm đáy (css/components/gallery.css).
    Viết: div[data-k-gallery="tên bộ"] > template[id][data-title][data-thumb="network"] > nội dung đầy đủ (figure.k-viz, .k-specimen, chữ…).
-     data-thumb: tên trong gallery-thumbs.js; hoặc tự vẽ: đặt <svg data-thumb viewBox="0 0 200 128"> làm con đầu của template.
+     data-thumb: tên trong ui-thumbs.js hoặc gallery-thumbs.js; hoặc tự vẽ: đặt <svg data-thumb viewBox="0 0 200 128"> làm con đầu của template.
+     data-keywords="nut bam cta": chữ thêm cho ô tìm (gallery-find.js).
      data-alias="id-cu id-khac": link #id cũ cũng mở ô này. Nhiều lưới cùng tên bộ dùng chung một tấm, Previous / Next đi qua hết các lưới.
    Nội dung nằm trong <template> nên không chạy gì khi tải trang. Mở lần đầu mới dựng (Kit.mount), lúc tấm đã hiện nên hình đo đúng bề rộng;
    các lần sau hiện lại đúng trạng thái đang dở. Link sâu: #id mở thẳng tấm.
@@ -10,12 +11,13 @@ Kit.define('gallery', function (Kit) {
   'use strict';
   var sets = {}, byId = {}, last = null;
 
+  function pic(name) { return (Kit.uiThumbs && Kit.uiThumbs.svg(name)) || Kit.thumbs.svg(name) || ''; }
   function item(tpl, set) {
     var id = tpl.id || Kit.uid('k-item'), title = tpl.getAttribute('data-title') || id, art = tpl.content.firstElementChild;
     if (!art || !art.matches('svg[data-thumb]')) art = null;
     if (art) art.parentNode.removeChild(art);
-    var pic = Kit.h('span', { class: 'k-gallery__pic', 'aria-hidden': 'true', html: art ? art.outerHTML : Kit.thumbs.svg(tpl.getAttribute('data-thumb')) });
-    var btn = Kit.h('button', { class: 'k-gallery__item', type: 'button', id: id, lang: 'en', 'aria-haspopup': 'dialog' }, [pic, Kit.h('span', { class: 'k-gallery__name' }, title)]);
+    var box = Kit.h('span', { class: 'k-gallery__pic', 'aria-hidden': 'true', html: art ? art.outerHTML : pic(tpl.getAttribute('data-thumb')) });
+    var btn = Kit.h('button', { class: 'k-gallery__item', type: 'button', id: id, lang: 'en', 'aria-haspopup': 'dialog', 'data-keywords': tpl.getAttribute('data-keywords') }, [box, Kit.h('span', { class: 'k-gallery__name' }, title)]);
     var it = { id: id, title: title, tpl: tpl, btn: btn, set: set, view: null, stale: false };
     tpl.removeAttribute('id');
     tpl.parentNode.replaceChild(btn, tpl);
@@ -60,7 +62,7 @@ Kit.define('gallery', function (Kit) {
     set.body.scrollTop = it.top || 0;
     if (!was) it.btn.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     if (location.hash !== '#' + it.id) history.replaceState(history.state, '', '#' + it.id);
-    if (first) Kit.mount(it.view).then(function () { Kit.emit('gallery', { open: true, id: it.id, view: it.view }); });
+    if (first) Kit.mount(it.view).then(function () { if (!it.top) set.body.scrollTop = 0; Kit.emit('gallery', { open: true, id: it.id, view: it.view }); });
     else {
       if (it.stale) { it.stale = false; Kit.emit('theme', { dark: document.documentElement.getAttribute('data-theme') === 'dark' }); }   // theme đã đổi lúc hình đang ẩn: vẽ lại khi đo được
       Kit.emit('gallery', { open: true, id: it.id, view: it.view });
@@ -69,21 +71,27 @@ Kit.define('gallery', function (Kit) {
   }
   function find() { var id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* hash hỏng */ } return byId[id]; }
 
+  function build(root) {
+    Kit.$$('[data-k-gallery]', root).forEach(function (g) {
+      if (g.classList.contains('k-gallery')) return;
+      var name = g.getAttribute('data-k-gallery');
+      g.classList.add('k-gallery');
+      sets[name] = sets[name] || { items: [], cur: null, dlg: null };
+      Kit.$$(':scope > template', g).forEach(function (t) { item(t, sets[name]); });
+    });
+  }
   return {
+    mount: build,
     open: function (id) { if (byId[id]) show(byId[id]); },
     close: function () { if (last) Kit.modal.close(last.dlg); },
     init: function () {
-      Kit.$$('[data-k-gallery]').forEach(function (g) {
-        if (g.classList.contains('k-gallery')) return;
-        var name = g.getAttribute('data-k-gallery');
-        g.classList.add('k-gallery');
-        sets[name] = sets[name] || { items: [], cur: null, dlg: null };
-        Kit.$$(':scope > template', g).forEach(function (t) { item(t, sets[name]); });
-      });
+      build();
       Kit.on('modal', function (d) {
-        var set = last;
-        if (d.open || !set || d.el !== set.dlg) return;
-        if (byId[location.hash.slice(1)] === set.cur) history.replaceState(history.state, '', location.pathname + location.search);
+        var set = null, outer = null;
+        Object.keys(sets).forEach(function (k) { var s = sets[k]; if (s.dlg && s.dlg === d.el) set = s; else if (s.dlg && s.dlg.open) outer = s; });   // lưới nằm trong một tấm khác: đóng tấm trong thì về tấm ngoài
+        if (d.open || !set) return;
+        if (byId[location.hash.slice(1)] === set.cur) history.replaceState(history.state, '', outer ? '#' + outer.cur.id : location.pathname + location.search);
+        last = outer || set;
         set.cur.btn.scrollIntoView({ block: 'nearest', behavior: 'instant' });
         set.cur.btn.focus({ preventScroll: true });
         Kit.emit('gallery', { open: false, id: set.cur.id, view: set.cur.view });

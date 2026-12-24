@@ -6,16 +6,17 @@
 .k-gallery:not(:has(> :not(template))) { min-height: 148px; }    /* giữ chỗ một hàng trước khi JS dựng */
 .k-gallery__item {
   display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; overflow: hidden; cursor: pointer;
-  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; text-align: left;
-  scroll-margin-block: calc(var(--nav-h) + var(--s4)) var(--s4); transition: border-color var(--dur) var(--ease);
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; text-align: left; box-shadow: var(--shadow-1);
+  scroll-margin-block: calc(var(--nav-h) + var(--s4)) var(--s4); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
+.k-gallery__item[hidden], .k-section[hidden] { display: none; }
 .k-gallery__pic { display: block; border-bottom: 1px solid var(--line-2); background: linear-gradient(var(--th-bg), var(--th-bg-2)); }
 .k-gallery__pic svg { display: block; width: 100%; height: auto; aspect-ratio: 200 / 128; }    /* hình tự vẽ tỉ lệ khác vẫn cao bằng nhau */
 .k-th-halo { transform-box: fill-box; transform-origin: center; transition: transform var(--dur) var(--ease); }
 .k-gallery__name { flex: 1; text-wrap: balance; padding: var(--s2) var(--s3); font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; }
 @media (hover: hover) {
-  .k-gallery__item:hover { border-color: var(--ink); }
-  .k-gallery__item:hover .k-gallery__name { text-decoration: underline 1px; text-underline-offset: .2em; }
+  .k-gallery__item:hover { border-color: var(--accent-strong); box-shadow: var(--shadow-2); }
+  .k-gallery__item:hover .k-gallery__name { color: var(--accent-strong); }
   /* Rê chuột: quầng của điểm nở nhẹ, nét đứt chạy chậm theo chiều vẽ. */
   .k-gallery__item:hover .k-th-halo { transform: scale(1.22); }
   @media (prefers-reduced-motion: no-preference) { .k-gallery__item:hover .k-th-flow { animation: k-th-flow 6s linear infinite; } }
@@ -23,12 +24,21 @@
 @keyframes k-th-flow { to { stroke-dashoffset: -84; } }
 @media (max-width: 640px) { .k-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } }
 
+/* Đang tìm (gallery-find.js): chỉ còn tên nhóm và các ô khớp, các nhóm đứng sát nhau. */
+.k-gallery-status { min-height: 1.5em; margin: var(--s2) 0 0; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
+.k-gallery-status:empty { min-height: 0; margin: 0; }
+.k-article.is-finding .k-section--group, .k-article.is-finding .k-section--group > * { margin-top: 0; padding-top: 0; }
+.k-article.is-finding .k-section--group > .k-section__head { margin: var(--s5) 0 0; border-top: 0; }
+.k-article.is-finding .k-section--group > .k-section__head h2 { font-size: var(--fs-h3); }
+.is-finding .k-section--group > :not(.k-section__head, .k-gallery, .k-section) { display: none; }
+
 /* Tấm chi tiết: hàng cuối đứng yên ở đáy màn, nên bấm Next liên tiếp không phải dời chuột dù hình cao thấp khác nhau. */
 .k-gallery__view > :first-child { margin-top: 0; }
 .k-gallery__view > :last-child, .k-gallery__view > :last-child > :last-child { margin-bottom: 0; }
 .k-gallery__view .k-viz { margin-top: 0; }
-.k-gallery-sheet .k-btn { flex: 1 1 0; min-width: 0; }
-.k-gallery-sheet .k-specimen .k-btn, .k-gallery-sheet .k-viz .k-btn, .k-gallery-sheet .k-stepper .k-btn { flex: none; }
+.k-gallery-sheet > .k-modal__panel > .k-modal__foot > .k-btn { flex: 1 1 0; min-width: 0; }
+.k-gallery__view > h3 { margin-top: var(--s6); }
+.k-gallery__view > * + p:last-child { margin-top: var(--s5); }
 .k-gallery-sheet .k-gallery__prev { justify-content: flex-start; }
 .k-gallery-sheet .k-gallery__next { flex-direction: row-reverse; justify-content: flex-start; }
 .k-gallery__to { min-width: 0; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
