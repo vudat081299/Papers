@@ -45,7 +45,7 @@
     var a = st.a, D = sig(a), num = function (v) { return v.toFixed(3).replace('-', '−'); };
     V.clear(C.dyn); V.clear(C.back);
     V.refLine(C.back, a, { x: C.x, frame: C.frame, color: 'viz-axis', dash: '2 4' });
-    var segs = [];
+    var segs = [[C.x(a), C.frame.y0, C.x(a), C.frame.y1, 1]], pts = [sat, ns].map(function (f) { return { x: C.x(a), y: C.y(f(a)), r: 15 }; });   // nhãn tránh cả vạch dọc và quầng của hai điểm
     [[sat, -D], [ns, -(1 - D)]].forEach(function (k) {
       V.tangent(C.dyn, k[0], a, { x: C.x, y: C.y, frame: C.frame, slope: k[1], len: 150, color: 'c2', rise: true });
       segs = segs.concat(V.segs(V.fn(k[0], [-6, 6], 40), C.x, C.y, 2), [[C.x(a - 1.4), C.y(k[0](a) - 1.4 * k[1]), C.x(a + 1.4), C.y(k[0](a) + 1.4 * k[1]), 3]]);
@@ -53,7 +53,7 @@
     /* tên hai đường ghi ngay cạnh đường, tránh tiếp tuyến */
     C.labels.update([
       { key: 'ns', x: C.x(-2.6), y: C.y(ns(-2.6)), r: 4, text: '−log D', prefer: ['ne', 'e', 'n'], class: 'k-t-strong' },
-      { key: 'sat', x: C.x(3), y: C.y(sat(3)), r: 4, text: 'log(1 − D)', prefer: ['sw', 'w', 'ne'], class: 'k-t-strong' }], { segs: segs });
+      { key: 'sat', x: C.x(3), y: C.y(sat(3)), r: 4, text: 'log(1 − D)', prefer: ['sw', 'w', 'ne'], class: 'k-t-strong' }], { segs: segs, boxes: pts });
     q('[data-k=d]').textContent = D.toFixed(3);
     q('[data-k=sat]').textContent = num(-D) + (D < 0.1 ? '  ← nearly flat' : '');
     q('[data-k=ns]').textContent = num(-(1 - D)) + (1 - D < 0.1 ? '  ← nearly flat' : '');
