@@ -67,10 +67,10 @@
   /** Kit.snap(svg, bước) — thu svg lại chút ít (dưới một điểm ảnh mỗi ô) để bước lặp của ô, tính theo viewBox, đúng số nguyên điểm ảnh thật.
       bước: một số, hoặc [ngang, dọc]. Tự tính lại khi khung đổi cỡ. Hai svg phải thẳng cột với nhau thì cùng gọi với cùng bước. */
   Kit.snap = function (svg, step) {
-    var S = [].concat(step), free = svg.style.width;
+    var S = [].concat(step), free = svg.style.width, max;
     function fit() {
       if (!svg.isConnected || !svg.getClientRects().length) return;
-      svg.style.width = free;
+      svg.style.width = free; max = svg.style.maxWidth;
       var cs = getComputedStyle(svg), vb = svg.viewBox.baseVal, d = dpr(), k = Math[/slice/.test(svg.getAttribute('preserveAspectRatio')) ? 'max' : 'min'](parseFloat(cs.width) / vb.width, parseFloat(cs.height) / vb.height), n = Math.floor(k * S[0] * d + .02), best = 0, err = 9;
       for (var m = n; m >= Math.max(3, n * .93); m--) {
         var y = S[1] ? m / S[0] * S[1] : 0, e = Math.abs(y - Math.round(y)) + (n - m) * .01;
@@ -82,6 +82,7 @@
     fit();
     var ro = new ResizeObserver(function () { if (!svg.isConnected) ro.disconnect(); else fit(); });
     requestAnimationFrame(function () { if (svg.parentNode) ro.observe(svg.parentNode); });
+    new MutationObserver(function () { if (svg.style.maxWidth !== max) fit(); }).observe(svg, { attributes: true, attributeFilter: ['style'] });   // trang đổi max-width sau khi dựng
     return svg;
   };
 })(window.Kit);
