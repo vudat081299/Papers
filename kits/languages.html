@@ -121,6 +121,64 @@
                 </div>
                 <p><a href="../kit-reference.html?field=languages#vocab" lang="en">Full API reference</a></p>
               </template>
+              <template id="parallel" data-title="Parallel text and dialogue" data-thumb="lang-parallel" data-keywords="song ngu ban dich hoi thoai dialogue conversation translation pinyin furigana ruby bilingual tieng trung tieng a rap">
+                <p>Câu gốc và bản dịch thẳng hàng. Bấm một cụm có gạch chân để thấy cụm tương ứng ở bên kia; tắt <span lang="en">Translation</span> để tự dịch rồi bấm mở từng câu.</p>
+                <div class="k-specimen k-specimen--plain" data-label="Prose" data-files="fields/languages/js/parallel.js · fields/languages/css/parallel.css">
+                  <figure class="k-viz k-lang-parallel">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Parallel text</span>Peter and Wendy, chapter 1</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "en",
+                      "to": "vi",
+                      "labels": ["English", "Vietnamese"],
+                      "rows": [
+                        ["All children, except one, [grow up](1).", "Mọi đứa trẻ, trừ một đứa, đều [lớn lên](1)."],
+                        ["They soon know that they will grow up, and [the way Wendy knew](1) was this.", "Chẳng mấy chốc chúng biết rằng mình sẽ lớn, và [Wendy biết điều ấy](1) như thế này."],
+                        ["One day when she was two years old she was playing in a garden, and she [plucked](1) another flower and [ran with it](2) to her mother.", "Một hôm, hồi lên hai, cô bé chơi trong vườn, [ngắt](1) thêm một bông hoa rồi [cầm hoa chạy](2) đến bên mẹ."]
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">J. M. Barrie, <i lang="en">Peter and Wendy</i>, 1911. Bản dịch của bộ mẫu.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Dialogue" data-files="fields/languages/js/parallel.js · fields/languages/css/parallel.css">
+                  <figure class="k-viz k-lang-parallel">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Parallel text</span>Asking the way</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "zh-CN",
+                      "to": "vi",
+                      "rows": [
+                        { "who": "Traveller", "s": "{你|nǐ}{好|hǎo}！{请|qǐng}{问|wèn}，[{火|huǒ}{车|chē}{站|zhàn}](1)[{怎|zěn}{么|me}{走|zǒu}](2)？", "t": "Xin chào! Cho hỏi [ga tàu](1) [đi thế nào](2)?" },
+                        { "who": "Passer-by", "s": "{一|yì}{直|zhí}{走|zǒu}，{到|dào}[{红|hóng}{绿|lǜ}{灯|dēng}](1){往|wǎng}[{左|zuǒ}](2){拐|guǎi}。", "t": "Cứ đi thẳng, đến [đèn giao thông](1) thì rẽ [trái](2)." },
+                        { "who": "Traveller", "s": "[{远|yuǎn}](1){吗|ma}？", "t": "Có [xa](1) không?" },
+                        { "who": "Passer-by", "s": "{不|bù}{远|yuǎn}，[{走|zǒu}{路|lù}](1){五|wǔ}{分|fēn}{钟|zhōng}{就|jiù}{到|dào}。", "t": "Không xa, [đi bộ](1) năm phút là tới." }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Hàng nào có <code>who</code> thì hình thành hội thoại hai vai.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Right to left" data-files="fields/languages/js/parallel.js · fields/languages/css/parallel.css">
+                  <figure class="k-viz k-lang-parallel">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Parallel text</span>Universal Declaration of Human Rights, article 1</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "ar",
+                      "to": "vi",
+                      "labels": ["Arabic", "Vietnamese"],
+                      "rows": [
+                        ["[يولد](1) جميع الناس [أحرارًا](2) متساوين في [الكرامة](3) والحقوق.", "Tất cả mọi người [sinh ra](1) đều được [tự do](2) và bình đẳng về [nhân phẩm](3) và quyền."],
+                        ["وقد وهبوا [عقلاً](1) [وضميرًا](2)", "Mọi con người đều được tạo hoá ban cho [lý trí](1) [và lương tâm](2)"],
+                        ["وعليهم أن يعامل بعضهم بعضًا بروح [الإخاء](1).", "và cần phải đối xử với nhau trong tình [bằng hữu](1)."]
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Bản tiếng Ả Rập và tiếng Việt của Liên Hợp Quốc, 1948. Chiều chữ tự theo <code>lang</code>.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=languages#parallel" lang="en">Full API reference</a></p>
+              </template>
               <template id="verse" data-title="Verse scansion" data-thumb="lang-verse" data-keywords="ngat nhip luat tho luc bat bang trac van trong am meter metre rhyme iambic pentameter sonnet prosody">
                 <p>Dấu trên từng tiếng: trọng âm cho thơ tiếng Anh, bằng trắc cho thơ Việt. Tên nhịp, thanh, vần, chỗ lệch luật tự tính.</p>
                 <div class="k-specimen k-specimen--plain" data-label="Lục bát" data-files="fields/languages/js/verse.js · fields/languages/css/verse.css">

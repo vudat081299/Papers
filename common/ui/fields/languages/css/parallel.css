@@ -1,0 +1,36 @@
+/* PARALLEL TEXT — mỗi câu một hàng, hai cột; hội thoại: bong bóng hai phía. Cụm tương ứng gạch chân, chọn thì sáng cả hai bên. JS: js/parallel.js */
+.k-lang-parallel { --k-reserve: 460px; }
+@media (max-width: 640px) { .k-lang-parallel { --k-reserve: 720px; } }
+.k-lang-parallel__head { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--s5); padding: 2px var(--s3) var(--s2); border-bottom: 1.5px solid var(--viz-axis); color: var(--ink-3); font: 600 var(--fs-xs)/1.4 var(--sans); }
+.k-lang-parallel__row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s5); padding: var(--s3); border-bottom: 1px solid var(--viz-grid); }
+.k-lang-parallel__row:last-child { border-bottom: 0; }
+.k-lang-parallel__s { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s1); }
+.k-lang-parallel .k-lang-parallel__src { margin: 0; color: var(--ink); font-size: var(--fs-body); line-height: 1.65; }
+.k-lang-parallel .k-lang-parallel__src:is(:lang(zh), :lang(ja)) { font-size: 20px; line-height: 1.9; }
+.k-lang-parallel .k-lang-parallel__src[dir=rtl] { font-size: 21px; line-height: 1.85; }
+.k-lang-parallel__s:has([dir=rtl]) { grid-template-columns: auto minmax(0, 1fr); }
+.k-lang-parallel__s:has([dir=rtl]) > .k-lang-say { order: -1; }
+.k-lang-parallel .k-lang-parallel__to { margin: 0; color: var(--ink-2); font-size: var(--fs-md); line-height: 1.7; }
+.k-lang-parallel__m { padding: 1px 1px; border-radius: 4px; background: linear-gradient(var(--viz-3), var(--viz-3)) 0 100% / 100% 1.5px no-repeat; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; --ring-gap: 0px; }
+@media (hover: hover) { .k-lang-parallel__m:hover { background-color: var(--viz-1); } }
+.k-lang-parallel__m.is-on { background: linear-gradient(var(--c2), var(--c2)) 0 100% / 100% 2px no-repeat, var(--viz-hot-soft); color: var(--ink); }
+.k-lang-parallel__tr { position: relative; align-self: center; }
+.k-lang-parallel__show { position: absolute; inset: -4px -6px; display: none; padding: 0; border: 1px solid var(--viz-mute); border-radius: var(--r-sm); background: var(--viz-1); cursor: pointer; --ring-gap: 0px; }
+@media (hover: hover) { .k-lang-parallel__show:hover { border-color: var(--viz-4); } }
+.is-hidden .k-lang-parallel__tr:not(.is-seen) > .k-lang-parallel__show { display: block; }
+.is-hidden .k-lang-parallel__tr:not(.is-seen) > .k-lang-parallel__to { visibility: hidden; }
+.k-lang-parallel__talk { display: grid; gap: var(--s3); padding: var(--s2); }
+.k-lang-parallel__turn { max-width: min(88%, 520px); justify-self: start; }
+.k-lang-parallel__turn.is-b { justify-self: end; }
+.k-lang-parallel .k-lang-parallel__who { margin: 0 0 3px var(--s3); color: var(--ink-3); font: 600 var(--fs-xs)/1.4 var(--sans); }
+.k-lang-parallel .is-b > .k-lang-parallel__who { margin: 0 var(--s3) 3px 0; text-align: right; }
+.k-lang-parallel__bubble { padding: var(--s2) var(--s2) 10px var(--s4); border: 1px solid var(--viz-edge); border-radius: 5px 18px 18px; background: var(--viz-card); }
+.is-b > .k-lang-parallel__bubble { border-color: color-mix(in oklab, var(--viz-2) 70%, var(--viz-card)); border-radius: 18px 5px 18px 18px; background: var(--viz-1); }
+.k-lang-parallel__talk .k-lang-parallel__tr { margin-right: var(--s2); }
+.k-lang-parallel__talk .k-lang-parallel__to { font-size: var(--fs-sm); line-height: 1.5; }
+.is-b .k-lang-parallel__show { border-color: var(--viz-3); background: color-mix(in oklab, var(--viz-2) 45%, var(--viz-card)); }
+@media (max-width: 640px) {
+  .k-lang-parallel__head { display: none; }
+  .k-lang-parallel__row { grid-template-columns: minmax(0, 1fr); gap: var(--s1); padding: var(--s3) var(--s1); }
+  .k-lang-parallel__turn { max-width: 94%; }
+}

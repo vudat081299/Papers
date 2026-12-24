@@ -42,6 +42,32 @@ Dùng cho một từ mới: phiên âm, trọng âm, các dạng, nghĩa, ví d�
 | `say` | chuỗi đưa cho giọng đọc khi đọc riêng từ ấy dễ sai: `"to record"` |
 | `senses[]` | `mean` nghĩa, `ex` câu ví dụ (`**…**` in đậm), `tr` dịch câu |
 
+### Parallel text and dialogue — `css/parallel.css`, `js/parallel.js` <!-- #parallel -->
+
+Demo: [kits/languages.html#parallel](../../../../kits/languages.html#parallel)
+
+Dùng cho đoạn song ngữ hoặc hội thoại: thẳng hàng từng câu, ẩn được bản dịch.
+
+```html
+<figure class="k-viz k-lang-parallel">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Parallel text</span>Asking the way</h3></header>
+  <script type="application/json">
+  { "lang": "zh-CN", "to": "vi", "rows": [
+    { "who": "Traveller", "s": "[{火|huǒ}{车|chē}{站|zhàn}](1){远|yuǎn}{吗|ma}？", "t": "[Ga tàu](1) có xa không?" },
+    { "who": "Passer-by", "s": "{不|bù}{远|yuǎn}。", "t": "Không xa." }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `rows[]` | `["câu gốc", "bản dịch"]`, hoặc `{ "who", "s", "t" }`: có `who` thì thành hội thoại |
+| `[chữ](n)` | cụm số n ở câu gốc ứng với cụm số n ở bản dịch cùng hàng |
+| `{chữ\|cách đọc}` | pinyin, furigana phía trên chữ; hình tự có nút Readings |
+| `lang`, `to` | mã ngôn ngữ hai bên; tiếng viết từ phải sang trái tự đổi chiều |
+| `labels` | tên hai cột (bản hai cột) |
+| `voices` | `{ "tên người": "en-US" }`: giọng riêng từng vai |
+
 ### Verse scansion — `css/verse.css`, `js/verse.js` <!-- #verse -->
 
 Demo: [kits/languages.html#verse](../../../../kits/languages.html#verse)
