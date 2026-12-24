@@ -2,7 +2,7 @@
  * nhật ký, bàn giao, lưu qua lần tải lại, Markdown và JSON đi rồi về, bộ nhớ bị chặn, tràn ngang ở 390px, lỗi console.
  * Chạy: python3 -m http.server 8347 (ở gốc repo), rồi
  *       node step-planner/tools/smoke.cjs http://127.0.0.1:8347/step-planner/
- * Thiếu playwright thì thoát mã 2 (BỎ QUA), như tools/smoke-index.js. */
+ * Thiếu playwright thì thoát mã 2 (BỎ QUA). */
 'use strict';
 const fs = require('fs');
 const BASE = (process.argv[2] || 'http://127.0.0.1:8347/step-planner/').replace(/\/?$/, '/');
@@ -1465,7 +1465,7 @@ const check = (name, ok, detail = '') => {
     return { text: t.textContent, fits: t.scrollWidth <= t.clientWidth && t.getBoundingClientRect().right <= document.getElementById('theme-btn').getBoundingClientRect().left,
       ellipsis: getComputedStyle(t).textOverflow };
   });
-  check('390px: thanh trên ghi tên đầy đủ, không cắt "…"', brand.text === 'vudat081299 / Data Science Step Planner' && brand.fits
+  check('390px: thanh trên ghi tên đầy đủ, không cắt "…"', brand.text === 'Papers / Data Science Step Planner' && brand.fits
     && brand.ellipsis !== 'ellipsis', JSON.stringify(brand));
   const small = await m.page.evaluate(() => {
     const bad = [];

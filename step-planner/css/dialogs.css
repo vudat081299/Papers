@@ -74,7 +74,7 @@ html { scrollbar-gutter: stable; }   /* khoá cuộn không làm trang nhảy ng
 .title-row .field-title textarea { min-height: var(--ctl); }
 .f-date { max-width: var(--date-w); }
 .log-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
-/* Chú thích có biểu tượng (giải thích của hộp Cần làm lại, sao lưu trong Xuất): viền đủ bốn cạnh, bo (REPO-025). */
+/* Chú thích có biểu tượng (giải thích của hộp Cần làm lại, sao lưu trong Xuất): viền đủ bốn cạnh, bo góc. */
 .dlg-callout {
   display: flex; align-items: flex-start; gap: var(--s3); padding: var(--s3) var(--s4);
   font-size: var(--fs-sm); line-height: var(--lh); color: var(--ink-2);

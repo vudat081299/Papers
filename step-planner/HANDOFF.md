@@ -27,8 +27,6 @@ Làm xong mục nào thì xoá mục ấy.
 - Sơ đồ System design: ở 1280px chỉ còn 3 cột (khoảng cách cột nới ra cho nhãn bàn giao).
 - Mẫu `data-pipeline`: chỉ kiểm tên khâu qua mục lục sách (Reis & Housley); bước con chưa đối chiếu với chữ trong sách.
   Ba yếu tố của DataOps trong sách chưa ghi vì chưa mở được nguồn.
-- Mẫu `epl-performance-monitoring`: trang học chưa có neo `#so-phai-ra` (bảng "Số phải ra") và `#luong` (bước Luồng). Link trong mẫu
-  tạm trỏ `#khoi-dong` và `#kien-truc`; trang thêm hai neo thì đổi link (lint đòi neo có thật).
 - Mẫu `big-data-ds`: sách Lambda (Marz & Warren, 2015) chưa mở được; mô tả Lambda đối chiếu với bài giảng của môn.
 - Mẫu CRISP-DM: thẻ TDSP (Customer Acceptance), Model Cards, Datasheets for Datasets chưa mở lại được nguồn để kiểm.
 - Danh mục System design: luật `non-streamlit-ui-on-streamlit-cloud`, `api-on-streamlit-cloud` suy từ câu "create, deploy,

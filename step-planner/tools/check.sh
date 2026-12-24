@@ -1,6 +1,6 @@
 #!/bin/sh
 # Cổng của step-planner/: mẫu và code (lint.py), cú pháp JS, logic thuần (test-core.mjs), rồi bấm thật trong
-# Chromium (smoke.cjs) trên một máy chủ HTTP tạm. Thiếu playwright thì smoke BỎ QUA; CI chạy nó ở job smoke.
+# Chromium (smoke.cjs) trên một máy chủ HTTP tạm. Thiếu playwright thì smoke BỎ QUA.
 set -u
 cd "$(git rev-parse --show-toplevel)"
 python3 step-planner/tools/lint.py || exit 1

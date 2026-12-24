@@ -1,5 +1,5 @@
 {
-  "note": "Danh mục System design của Step Planner (PLAN-016): hồ sơ dự án và các khâu theo đường đi của dữ liệu; trang đọc bằng vòng lặp (REPO-001). Khuôn và luật: step-planner/CLAUDE.md.",
+  "note": "Danh mục System design của Step Planner (PLAN-016): hồ sơ dự án và các khâu theo đường đi của dữ liệu; trang đọc bằng vòng lặp. Khuôn và luật: step-planner/CLAUDE.md.",
   "paths": [
     {
       "id": "report",

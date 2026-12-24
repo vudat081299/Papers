@@ -1,5 +1,5 @@
 {
-  "note": "Mẫu dự án của Step Planner; trang đọc bằng vòng lặp (REPO-001). Khuôn và luật: step-planner/CLAUDE.md; khuôn outs / ins: step-planner/tools/lint.py.",
+  "note": "Mẫu dự án của Step Planner; trang đọc bằng vòng lặp. Khuôn và luật: step-planner/CLAUDE.md; khuôn outs / ins: step-planner/tools/lint.py.",
   "templates": [
     {
       "id": "crisp-dm",
@@ -356,7 +356,7 @@
           "title": "Hiểu bài toán kinh doanh (Business Understanding)",
           "goal": "Biết bài toán thật, và biết nó có cần công cụ big data hay không.",
           "doneWhen": "Đã chốt mục tiêu, tiêu chí thành công, độ mới cần cho từng kết quả, và quyết định một máy hay cụm Spark, kèm số đo.",
-          "notes": "Khung theo CRISP-DM 1.0 (Chapman et al., 2000), như mẫu Dự án Data Science (CRISP-DM): tên bước là pha, tên bước con là generic task; tên tiếng Việt, tên gốc trong ngoặc. Phần riêng của big data ghi sau dấu hai chấm hay thành thẻ mới; nguồn ở ghi chú.\nKhác dự án thường: có thêm hai quyết định trước khi viết code. Có cần cụm máy không (khối lượng, tốc độ)? Kết quả phải mới tới mức nào (batch hay real-time)? Hai câu trả lời định hình mọi bước sau.\nVí dụ xuyên suốt: trang thương mại điện tử ghi mỗi lượt xem, thêm giỏ, mua thành một sự kiện → Kafka → Spark (batch và streaming) → phân khúc khách, dự đoán khả năng mua → dashboard.\nBài giảng Big data (5V, quy trình data science): https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b1",
+          "notes": "Khung theo CRISP-DM 1.0 (Chapman et al., 2000), như mẫu Dự án Data Science (CRISP-DM): tên bước là pha, tên bước con là generic task; tên tiếng Việt, tên gốc trong ngoặc. Phần riêng của big data ghi sau dấu hai chấm hay thành thẻ mới; nguồn ở ghi chú.\nKhác dự án thường: có thêm hai quyết định trước khi viết code. Có cần cụm máy không (khối lượng, tốc độ)? Kết quả phải mới tới mức nào (batch hay real-time)? Hai câu trả lời định hình mọi bước sau.\nVí dụ xuyên suốt: trang thương mại điện tử ghi mỗi lượt xem, thêm giỏ, mua thành một sự kiện → Kafka → Spark (batch và streaming) → phân khúc khách, dự đoán khả năng mua → dashboard.\nBài giảng Big data (5V, quy trình data science): https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b1",
           "subs": [
             {
               "title": "Xác định mục tiêu nghiệp vụ (Determine Business Objectives)",
@@ -366,7 +366,7 @@
             {
               "title": "Đánh giá tình hình: khối lượng và tốc độ (Assess Situation: Volume, Velocity)",
               "doneWhen": "Có số đo: dung lượng mỗi ngày, lịch sử cần dùng, số sự kiện mỗi giây lúc đỉnh, RAM và đĩa của máy đang có; kết luận một máy đủ hay cần cụm, kèm lý do.",
-              "notes": "Đo trên phần dữ liệu thật sự cần (cột, khoảng thời gian), không trên tổng dung lượng log thô.\npandas giữ cả bảng trong RAM, vài phép còn tạo bản sao trung gian; dữ liệu cỡ gần bằng RAM đã khó dùng: https://pandas.pydata.org/docs/user_guide/scale.html\nMột máy với Parquet, chỉ đọc cột cần (pandas, Polars, DuckDB) thường đủ khi dữ liệu cần dùng vừa đĩa và kết quả trung gian vừa RAM. Cần cụm khi không vừa, hoặc một lượt đọc quá lâu: đọc 1 TB ở 100 MB/s mất gần 3 giờ.\nBài giảng, vì sao một máy không đủ: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b1-fig-io\nQuyền dùng dữ liệu: clickstream gắn với người dùng; kiểm điều khoản và dữ liệu cá nhân trước khi lưu.",
+              "notes": "Đo trên phần dữ liệu thật sự cần (cột, khoảng thời gian), không trên tổng dung lượng log thô.\npandas giữ cả bảng trong RAM, vài phép còn tạo bản sao trung gian; dữ liệu cỡ gần bằng RAM đã khó dùng: https://pandas.pydata.org/docs/user_guide/scale.html\nMột máy với Parquet, chỉ đọc cột cần (pandas, Polars, DuckDB) thường đủ khi dữ liệu cần dùng vừa đĩa và kết quả trung gian vừa RAM. Cần cụm khi không vừa, hoặc một lượt đọc quá lâu: đọc 1 TB ở 100 MB/s mất gần 3 giờ.\nBài giảng, vì sao một máy không đủ: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b1-fig-io\nQuyền dùng dữ liệu: clickstream gắn với người dùng; kiểm điều khoản và dữ liệu cá nhân trước khi lưu.",
               "outs": [
                 {
                   "key": "scale-decision",
@@ -418,7 +418,7 @@
           "title": "Thu nạp và lưu trữ dữ liệu (Data Ingestion and Storage)",
           "goal": "Dữ liệu vào một chỗ lưu bền, đúng schema, tính lại được, trước khi ai đó phân tích.",
           "doneWhen": "Sự kiện chảy từ Kafka vào vùng bronze; lịch sử đã nạp bù; đếm lại một ngày ra đúng số sự kiện của nguồn.",
-          "notes": "Bước này không có trong CRISP-DM 1.0: nó mở rộng task 2.1 Collect Initial Data, vì ở big data thu thập là cả một hệ chạy liên tục.\nKhác dự án thường: không còn \"tải file về data/raw\". Dữ liệu tới liên tục, nằm trên nhiều máy, và vùng thô phải bất biến để tính lại được (master dataset của kiến trúc Lambda).\nBa vùng theo medallion architecture: bronze (thô, như nguồn), silver (đã làm sạch, kiểm), gold (gộp, đặc trưng, sẵn cho phân tích và mô hình): https://docs.databricks.com/aws/en/lakehouse/medallion\nBài giảng Kafka: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b5\nBài giảng HDFS: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b3-3",
+          "notes": "Bước này không có trong CRISP-DM 1.0: nó mở rộng task 2.1 Collect Initial Data, vì ở big data thu thập là cả một hệ chạy liên tục.\nKhác dự án thường: không còn \"tải file về data/raw\". Dữ liệu tới liên tục, nằm trên nhiều máy, và vùng thô phải bất biến để tính lại được (master dataset của kiến trúc Lambda).\nBa vùng theo medallion architecture: bronze (thô, như nguồn), silver (đã làm sạch, kiểm), gold (gộp, đặc trưng, sẵn cho phân tích và mô hình): https://docs.databricks.com/aws/en/lakehouse/medallion\nBài giảng Kafka: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b5\nBài giảng HDFS: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b3-3",
           "subs": [
             {
               "title": "Định nghĩa schema sự kiện (Event Schema)",
@@ -441,7 +441,7 @@
             {
               "title": "Chọn định dạng lưu trữ và cách phân vùng (Storage Format, Partitioning; Delta Lake)",
               "doneWhen": "Đã chọn nơi lưu (HDFS hay object storage), định dạng (Parquet hay Delta), cột phân vùng, đường dẫn ba vùng bronze / silver / gold; mỗi lựa chọn có lý do.",
-              "notes": "Parquet lưu theo cột: truy vấn chỉ đọc cột cần. Bài giảng, định dạng tệp: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b3-3-fig-rowcol\nDelta Lake thêm trên Parquet: giao dịch ACID, chặn ghi sai schema (schema enforcement), time travel để đọc lại phiên bản cũ và tái lập thí nghiệm (có thời hạn, xem thẻ Bảo đảm tái lập): https://docs.delta.io/latest/index.html\nCột phân vùng thường là ngày. Đừng phân vùng theo cột nhiều giá trị (user_id); chỉ phân vùng khi mỗi phân vùng có ít nhất khoảng 1 GB (Delta Lake, Best practices): https://docs.delta.io/latest/best-practices.html\nNhiều tệp nhỏ làm đọc chậm; trên HDFS mỗi tệp còn chiếm RAM của NameNode. Streaming ghi mỗi micro-batch thành tệp mới: lên lịch gộp tệp (compaction).\nTable format cần một catalog để mọi engine (Spark, Trino, DuckDB) thấy cùng một bảng và bản hiện hành: Hive Metastore, hay Iceberg REST Catalog như Apache Polaris: https://polaris.apache.org/\nObject storage tự chạy: repo cộng đồng của MinIO đã ngừng bảo trì, archived (https://github.com/minio/minio); chọn bản còn bảo trì hay ghi rủi ro. Dựng cả một lakehouse tự chạy: mẫu Nền tảng lakehouse mã nguồn mở.",
+              "notes": "Parquet lưu theo cột: truy vấn chỉ đọc cột cần. Bài giảng, định dạng tệp: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b3-3-fig-rowcol\nDelta Lake thêm trên Parquet: giao dịch ACID, chặn ghi sai schema (schema enforcement), time travel để đọc lại phiên bản cũ và tái lập thí nghiệm (có thời hạn, xem thẻ Bảo đảm tái lập): https://docs.delta.io/latest/index.html\nCột phân vùng thường là ngày. Đừng phân vùng theo cột nhiều giá trị (user_id); chỉ phân vùng khi mỗi phân vùng có ít nhất khoảng 1 GB (Delta Lake, Best practices): https://docs.delta.io/latest/best-practices.html\nNhiều tệp nhỏ làm đọc chậm; trên HDFS mỗi tệp còn chiếm RAM của NameNode. Streaming ghi mỗi micro-batch thành tệp mới: lên lịch gộp tệp (compaction).\nTable format cần một catalog để mọi engine (Spark, Trino, DuckDB) thấy cùng một bảng và bản hiện hành: Hive Metastore, hay Iceberg REST Catalog như Apache Polaris: https://polaris.apache.org/\nObject storage tự chạy: repo cộng đồng của MinIO đã ngừng bảo trì, archived (https://github.com/minio/minio); chọn bản còn bảo trì hay ghi rủi ro. Dựng cả một lakehouse tự chạy: mẫu Nền tảng lakehouse mã nguồn mở.",
               "outs": [
                 {
                   "key": "storage-layout",
@@ -457,7 +457,7 @@
             {
               "title": "Tạo Kafka topic cho luồng sự kiện (Kafka Topic Setup)",
               "doneWhen": "Topic có tên, key, số partition, thời gian giữ (retention), mức xác nhận của producer; gửi thử được, đọc lại đúng thứ tự trong từng partition.",
-              "notes": "Sự kiện cùng key vào cùng partition, và người đọc một partition luôn thấy đúng thứ tự đã ghi: https://kafka.apache.org/intro\nKey là user_id hay session_id để sự kiện của một khách giữ thứ tự. Một key quá đông (bot) dồn vào một partition: lệch tải.\nThêm partition về sau làm key cũ có thể sang partition khác: chọn đủ từ đầu.\nKafka không xoá sự kiện khi đã đọc mà xoá khi hết thời gian giữ (retention) của topic. Đặt retention đủ dài để job hỏng còn kịp đọc lại.\nacks=all (mặc định của producer từ Kafka 3.0): chờ mọi bản sao trong ISR nhận rồi mới xác nhận. Chỉ bền thật khi topic có replication factor 3 và min.insync.replicas=2; mặc định min.insync.replicas=1 thì ISR còn một bản vẫn nhận ghi: https://kafka.apache.org/44/configuration/topic-configs/ Bài giảng, producer: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b5-prod",
+              "notes": "Sự kiện cùng key vào cùng partition, và người đọc một partition luôn thấy đúng thứ tự đã ghi: https://kafka.apache.org/intro\nKey là user_id hay session_id để sự kiện của một khách giữ thứ tự. Một key quá đông (bot) dồn vào một partition: lệch tải.\nThêm partition về sau làm key cũ có thể sang partition khác: chọn đủ từ đầu.\nKafka không xoá sự kiện khi đã đọc mà xoá khi hết thời gian giữ (retention) của topic. Đặt retention đủ dài để job hỏng còn kịp đọc lại.\nacks=all (mặc định của producer từ Kafka 3.0): chờ mọi bản sao trong ISR nhận rồi mới xác nhận. Chỉ bền thật khi topic có replication factor 3 và min.insync.replicas=2; mặc định min.insync.replicas=1 thì ISR còn một bản vẫn nhận ghi: https://kafka.apache.org/44/configuration/topic-configs/ Bài giảng, producer: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b5-prod",
               "outs": [
                 {
                   "key": "kafka-topic",
@@ -489,7 +489,7 @@
             {
               "title": "Ghi luồng sự kiện vào lớp bronze (Structured Streaming)",
               "doneWhen": "Job readStream đọc topic, ghi vào bronze theo ngày, có checkpointLocation; tắt rồi bật lại không mất, không trùng; dòng sai schema được giữ và đánh dấu.",
-              "notes": "Kafka source của Spark: https://spark.apache.org/docs/latest/streaming/structured-streaming-kafka-integration.html\nGiữ cả value thô, topic, partition, offset, timestamp của Kafka: bronze là bản như nguồn, bước sau sai còn tính lại được.\nNguồn phát lại được, checkpoint, sink idempotent (file sink) cho exactly-once từ đầu tới cuối. Bài giảng Structured Streaming: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b8-ss\nKafka source của Spark không commit offset lên Kafka; offset nằm trong checkpoint. Query mới (checkpoint mới) mới đọc theo startingOffsets.\nJob tụt lại lâu hơn thời gian giữ (retention) thì offset cần đọc bị Kafka xoá: mất dữ liệu. failOnDataLoss (mặc định true) làm query dừng thay vì lặng lẽ bỏ qua.",
+              "notes": "Kafka source của Spark: https://spark.apache.org/docs/latest/streaming/structured-streaming-kafka-integration.html\nGiữ cả value thô, topic, partition, offset, timestamp của Kafka: bronze là bản như nguồn, bước sau sai còn tính lại được.\nNguồn phát lại được, checkpoint, sink idempotent (file sink) cho exactly-once từ đầu tới cuối. Bài giảng Structured Streaming: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b8-ss\nKafka source của Spark không commit offset lên Kafka; offset nằm trong checkpoint. Query mới (checkpoint mới) mới đọc theo startingOffsets.\nJob tụt lại lâu hơn thời gian giữ (retention) thì offset cần đọc bị Kafka xoá: mất dữ liệu. failOnDataLoss (mặc định true) làm query dừng thay vì lặng lẽ bỏ qua.",
               "outs": [
                 {
                   "key": "bronze-events",
@@ -519,7 +519,7 @@
           "title": "Hiểu dữ liệu (Data Understanding)",
           "goal": "Biết dữ liệu có gì, lớn cỡ nào, lệch ở đâu, tin được tới đâu.",
           "doneWhen": "Có báo cáo khám phá trên mẫu, hồ sơ trên toàn bộ dữ liệu, báo cáo lệch và chất lượng; biết dữ liệu đủ trả lời câu hỏi hay không.",
-          "notes": "Khác dự án thường: không mở toàn bộ dữ liệu bằng pandas được. Làm hai tầng: khám phá nhanh trên một mẫu bằng pandas, rồi kiểm từng phát hiện trên toàn bộ bằng Spark.\nThêm câu hỏi riêng của dữ liệu phân tán: bao nhiêu tệp, bao nhiêu partition, khoá nào chiếm quá nhiều dòng (skew).\nCon số dùng để biến đổi (ngưỡng ngoại lai, giá trị điền thiếu) tính lại trên train ở pha Chuẩn bị dữ liệu.\nBài giảng Spark (lazy, action, partition): https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b7",
+          "notes": "Khác dự án thường: không mở toàn bộ dữ liệu bằng pandas được. Làm hai tầng: khám phá nhanh trên một mẫu bằng pandas, rồi kiểm từng phát hiện trên toàn bộ bằng Spark.\nThêm câu hỏi riêng của dữ liệu phân tán: bao nhiêu tệp, bao nhiêu partition, khoá nào chiếm quá nhiều dòng (skew).\nCon số dùng để biến đổi (ngưỡng ngoại lai, giá trị điền thiếu) tính lại trên train ở pha Chuẩn bị dữ liệu.\nBài giảng Spark (lazy, action, partition): https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b7",
           "subs": [
             {
               "title": "Mô tả dữ liệu: khối lượng, số file, phân vùng (Describe Data)",
@@ -573,7 +573,7 @@
             {
               "title": "Kiểm tra chất lượng dữ liệu (Verify Data Quality)",
               "doneWhen": "Báo cáo chất lượng: sự kiện trùng (theo event_id), sự kiện tới trễ (event_time so với giờ nạp), giờ máy khách sai, user_id trống, bot; mỗi vấn đề có hướng xử lý.",
-              "notes": "Một sự kiện có thể tới hơn một lần (at-least-once): ứng dụng gửi lại sau lỗi hay timeout, consumer đọc lại sau khi khởi động lại. Producer Kafka bản mới bật idempotence mặc định, nên lần tự thử lại của producer không sinh bản trùng. Đếm trùng theo event_id. Bài giảng, ngữ nghĩa giao nhận: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b5-sem\nĐộ trễ của sự kiện quyết định watermark của job streaming ở pha Triển khai: ghi phân phối độ trễ (ví dụ phân vị 99).",
+              "notes": "Một sự kiện có thể tới hơn một lần (at-least-once): ứng dụng gửi lại sau lỗi hay timeout, consumer đọc lại sau khi khởi động lại. Producer Kafka bản mới bật idempotence mặc định, nên lần tự thử lại của producer không sinh bản trùng. Đếm trùng theo event_id. Bài giảng, ngữ nghĩa giao nhận: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b5-sem\nĐộ trễ của sự kiện quyết định watermark của job streaming ở pha Triển khai: ghi phân phối độ trễ (ví dụ phân vị 99).",
               "outs": [
                 {
                   "key": "quality-report",
@@ -592,12 +592,12 @@
           "title": "Chuẩn bị dữ liệu (Data Preparation)",
           "goal": "Ra bảng đặc trưng trên Spark, dựng lại được từ bronze, không rò rỉ từ tập test.",
           "doneWhen": "Một job dựng silver và gold từ bronze; bảng đặc trưng có schema cố định; tập test chưa bị nhìn; job chạy hết dữ liệu trong thời gian đã đặt.",
-          "notes": "Khác dự án thường: mọi biến đổi viết bằng Spark DataFrame hay Spark SQL, chạy trên executor; driver chỉ giữ kế hoạch và kết quả nhỏ.\nĐừng collect() dữ liệu lớn: nó kéo toàn bộ về một máy, driver có thể hết RAM. Xem vài dòng thì dùng take(n): https://spark.apache.org/docs/latest/rdd-programming-guide.html\nJoin, groupBy, distinct, window theo khoá gây shuffle: dữ liệu đi qua mạng giữa các máy, thường là phần đắt nhất. Bài giảng, narrow và wide: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b7\nspark.sql.shuffle.partitions mặc định 200. Adaptive Query Execution (bật mặc định từ Spark 3.2.0) gộp partition nhỏ sau shuffle, đổi sang broadcast join khi được, tách partition lệch trong sort-merge join: https://spark.apache.org/docs/latest/sql-performance-tuning.html\nƯu tiên hàm có sẵn của pyspark.sql.functions. Cần Python thì dùng pandas UDF: chuyển dữ liệu bằng Arrow, thao tác theo lô (vectorized).\nChống rò rỉ như mẫu CRISP-DM: chia theo thời gian trước khi tạo đặc trưng; biến đổi học tham số nằm trong Pipeline của MLlib, fit chỉ trên train.",
+          "notes": "Khác dự án thường: mọi biến đổi viết bằng Spark DataFrame hay Spark SQL, chạy trên executor; driver chỉ giữ kế hoạch và kết quả nhỏ.\nĐừng collect() dữ liệu lớn: nó kéo toàn bộ về một máy, driver có thể hết RAM. Xem vài dòng thì dùng take(n): https://spark.apache.org/docs/latest/rdd-programming-guide.html\nJoin, groupBy, distinct, window theo khoá gây shuffle: dữ liệu đi qua mạng giữa các máy, thường là phần đắt nhất. Bài giảng, narrow và wide: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b7\nspark.sql.shuffle.partitions mặc định 200. Adaptive Query Execution (bật mặc định từ Spark 3.2.0) gộp partition nhỏ sau shuffle, đổi sang broadcast join khi được, tách partition lệch trong sort-merge join: https://spark.apache.org/docs/latest/sql-performance-tuning.html\nƯu tiên hàm có sẵn của pyspark.sql.functions. Cần Python thì dùng pandas UDF: chuyển dữ liệu bằng Arrow, thao tác theo lô (vectorized).\nChống rò rỉ như mẫu CRISP-DM: chia theo thời gian trước khi tạo đặc trưng; biến đổi học tham số nằm trong Pipeline của MLlib, fit chỉ trên train.",
           "subs": [
             {
               "title": "Chọn dữ liệu (Select Data)",
               "doneWhen": "Danh sách cột, khoảng ngày, loại sự kiện đưa vào và loại ra kèm lý do; luật loại bot ghi rõ.",
-              "notes": "Chọn cột và lọc theo cột phân vùng càng sớm càng tốt: Parquet chỉ đọc cột cần, lọc theo ngày bỏ qua cả thư mục (partition pruning).\nĐẩy điều kiện lọc xuống nguồn (pushdown). Bài giảng Presto: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b4-6-pushdown\nLoại cột chỉ biết sau sự kiện cần đoán.",
+              "notes": "Chọn cột và lọc theo cột phân vùng càng sớm càng tốt: Parquet chỉ đọc cột cần, lọc theo ngày bỏ qua cả thư mục (partition pruning).\nĐẩy điều kiện lọc xuống nguồn (pushdown). Bài giảng Presto: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b4-6-pushdown\nLoại cột chỉ biết sau sự kiện cần đoán.",
               "ins": [
                 "data-profile",
                 "quality-report"
@@ -680,7 +680,7 @@
           "title": "Mô hình hoá (Modeling)",
           "goal": "Chọn đường huấn luyện hợp cỡ dữ liệu, rồi dựng và so các mô hình trên train và validation.",
           "doneWhen": "Đường huấn luyện đã chọn, lý do ở nhật ký quyết định; bảng so với baseline trên validation có cả thời gian chạy; đã chọn mô hình đưa sang pha Đánh giá (có thể là baseline).",
-          "notes": "Khác dự án thường: phải chọn huấn luyện ở đâu. Hai đường:\nA. Huấn luyện phân tán bằng Spark MLlib: khi bảng train không vừa một máy, hay cần huấn luyện lại định kỳ ngay trên cụm giữ dữ liệu. MLlib có LogisticRegression, RandomForestClassifier, GBTClassifier, KMeans, ALS…\nB. Gộp hay lấy mẫu xuống rồi huấn luyện trên một máy (scikit-learn, LightGBM, XGBoost): bảng một dòng mỗi khách thường nhỏ hơn log thô rất nhiều. Lấy mẫu theo lớp thì ghi tỉ lệ và hiệu chỉnh xác suất.\nKhông vượt baseline cũng là kết quả hợp lệ, như mẫu CRISP-DM.\nBài giảng MLlib (Transformer, Estimator, Pipeline): https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b10",
+          "notes": "Khác dự án thường: phải chọn huấn luyện ở đâu. Hai đường:\nA. Huấn luyện phân tán bằng Spark MLlib: khi bảng train không vừa một máy, hay cần huấn luyện lại định kỳ ngay trên cụm giữ dữ liệu. MLlib có LogisticRegression, RandomForestClassifier, GBTClassifier, KMeans, ALS…\nB. Gộp hay lấy mẫu xuống rồi huấn luyện trên một máy (scikit-learn, LightGBM, XGBoost): bảng một dòng mỗi khách thường nhỏ hơn log thô rất nhiều. Lấy mẫu theo lớp thì ghi tỉ lệ và hiệu chỉnh xác suất.\nKhông vượt baseline cũng là kết quả hợp lệ, như mẫu CRISP-DM.\nBài giảng MLlib (Transformer, Estimator, Pipeline): https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b10",
           "subs": [
             {
               "title": "Chọn đường huấn luyện: MLlib hay một máy (Training Path Choice)",
@@ -800,7 +800,7 @@
           "title": "Triển khai (Deployment)",
           "goal": "Đưa kết quả tới người dùng theo kiến trúc Lambda, và giữ nó đúng, đủ mới theo thời gian.",
           "doneWhen": "Batch layer chạy theo lịch, speed layer chạy liên tục (nếu cần), truy vấn trả kết quả gộp; dashboard có người dùng; giám sát drift, độ trễ, độ mới có ngưỡng báo.",
-          "notes": "Khác dự án thường: triển khai là một hệ chạy liên tục, không chỉ một file mô hình.\nKiến trúc Lambda (Marz và Warren, Big Data, Manning, 2015): batch layer tính lại view từ master dataset bất biến; speed layer xử lý dòng cho phần batch chưa tính; serving layer phục vụ batch view; truy vấn gộp batch view và real-time view. Bài giảng: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b9\nKiến trúc Kappa (Kreps, 2014): chỉ một đường streaming; đổi code thì chạy job thứ hai đọc lại từ đầu log Kafka đã giữ, bắt kịp rồi mới đổi bảng đọc. Hợp khi Kafka giữ đủ lịch sử cần tính lại và không muốn giữ hai bộ code: https://www.oreilly.com/radar/questioning-the-lambda-architecture/\nMẫu theo Lambda vì môn học dạy Lambda. Dự án một người thường chỉ cần batch (batch layer và dashboard), hay Kappa khi có kết quả cần mới tới từng giây; System design cũng gợi ý như vậy. Chọn một kiến trúc, ghi lý do vào nhật ký quyết định. Skip speed layer khi ở pha Hiểu bài toán kinh doanh không có kết quả nào cần mới hơn chu kỳ batch.",
+          "notes": "Khác dự án thường: triển khai là một hệ chạy liên tục, không chỉ một file mô hình.\nKiến trúc Lambda (Marz và Warren, Big Data, Manning, 2015): batch layer tính lại view từ master dataset bất biến; speed layer xử lý dòng cho phần batch chưa tính; serving layer phục vụ batch view; truy vấn gộp batch view và real-time view. Bài giảng: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b9\nKiến trúc Kappa (Kreps, 2014): chỉ một đường streaming; đổi code thì chạy job thứ hai đọc lại từ đầu log Kafka đã giữ, bắt kịp rồi mới đổi bảng đọc. Hợp khi Kafka giữ đủ lịch sử cần tính lại và không muốn giữ hai bộ code: https://www.oreilly.com/radar/questioning-the-lambda-architecture/\nMẫu theo Lambda vì môn học dạy Lambda. Dự án một người thường chỉ cần batch (batch layer và dashboard), hay Kappa khi có kết quả cần mới tới từng giây; System design cũng gợi ý như vậy. Chọn một kiến trúc, ghi lý do vào nhật ký quyết định. Skip speed layer khi ở pha Hiểu bài toán kinh doanh không có kết quả nào cần mới hơn chu kỳ batch.",
           "subs": [
             {
               "title": "Lập kế hoạch triển khai: chấm điểm theo lô hay theo luồng (Plan Deployment)",
@@ -831,7 +831,7 @@
             {
               "title": "Lớp tốc độ (Speed Layer): Structured Streaming",
               "doneWhen": "Job streaming đọc Kafka, tính đặc trưng từ sự kiện sau mốc batch cuối, chấm điểm, ghi real-time view; có watermark và checkpoint; tắt bật lại không mất, không trùng.",
-              "notes": "withWatermark(cột event time, ngưỡng) chỉ có tác dụng với phép có trạng thái (gộp theo cửa sổ, khử trùng, join luồng): sự kiện trễ trong ngưỡng chắc chắn được tính; trễ hơn ngưỡng thì có thể bị bỏ, không chắc; state cũ hơn ngưỡng được dọn. Ngưỡng lấy từ phân phối độ trễ ở thẻ Kiểm tra chất lượng dữ liệu. Bài giảng watermark: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b8-ss\nChấm điểm trong foreachBatch: mỗi micro-batch là một DataFrame thường, gọi model.transform() như batch. foreachBatch mặc định chỉ at-least-once; dùng batchId để khử trùng khi ghi: https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html\nReal-time view chỉ phủ từ mốc batch cuối tới nay; batch mới xong thì phần cũ được thay.\nLuồng nhỏ (vài trăm khoá) và phép tính đơn giản (giá trị mới nhất, tổng trong cửa sổ ngắn): một consumer Python giữ state trong RAM theo khoá, ghi real-time view theo chu kỳ vài giây là đủ. Cần join luồng, watermark, state lớn thì dùng Structured Streaming.\nState trong RAM mất khi tiến trình chết. Khởi động ấm (warm start): nạp lại state từ real-time view đã ghi, hay đọc lại topic từ đầu cửa sổ, rồi đọc tiếp từ offset đã commit. Chỉ commit offset sau khi view đã ghi.\nSau khởi động, sự kiện cũ tới lần hai: đừng cộng dồn mù. Dùng trường lũy kế nguồn đã gửi, hay nhớ event time hoặc số thứ tự cuối của từng khoá và bỏ sự kiện không mới hơn.\nNhận SIGTERM thì dừng êm: ghi view, commit, đóng consumer để group chia lại partition ngay.\nSpeed và batch tính cùng một chỉ số bằng hai bộ code: để định nghĩa chỉ số ở một module dùng chung, và mỗi ngày đối chiếu hai bên trên cùng một khoảng đã đóng.",
+              "notes": "withWatermark(cột event time, ngưỡng) chỉ có tác dụng với phép có trạng thái (gộp theo cửa sổ, khử trùng, join luồng): sự kiện trễ trong ngưỡng chắc chắn được tính; trễ hơn ngưỡng thì có thể bị bỏ, không chắc; state cũ hơn ngưỡng được dọn. Ngưỡng lấy từ phân phối độ trễ ở thẻ Kiểm tra chất lượng dữ liệu. Bài giảng watermark: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b8-ss\nChấm điểm trong foreachBatch: mỗi micro-batch là một DataFrame thường, gọi model.transform() như batch. foreachBatch mặc định chỉ at-least-once; dùng batchId để khử trùng khi ghi: https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html\nReal-time view chỉ phủ từ mốc batch cuối tới nay; batch mới xong thì phần cũ được thay.\nLuồng nhỏ (vài trăm khoá) và phép tính đơn giản (giá trị mới nhất, tổng trong cửa sổ ngắn): một consumer Python giữ state trong RAM theo khoá, ghi real-time view theo chu kỳ vài giây là đủ. Cần join luồng, watermark, state lớn thì dùng Structured Streaming.\nState trong RAM mất khi tiến trình chết. Khởi động ấm (warm start): nạp lại state từ real-time view đã ghi, hay đọc lại topic từ đầu cửa sổ, rồi đọc tiếp từ offset đã commit. Chỉ commit offset sau khi view đã ghi.\nSau khởi động, sự kiện cũ tới lần hai: đừng cộng dồn mù. Dùng trường lũy kế nguồn đã gửi, hay nhớ event time hoặc số thứ tự cuối của từng khoá và bỏ sự kiện không mới hơn.\nNhận SIGTERM thì dừng êm: ghi view, commit, đóng consumer để group chia lại partition ngay.\nSpeed và batch tính cùng một chỉ số bằng hai bộ code: để định nghĩa chỉ số ở một module dùng chung, và mỗi ngày đối chiếu hai bên trên cùng một khoảng đã đóng.",
               "outs": [
                 {
                   "key": "realtime-view",
@@ -849,7 +849,7 @@
             {
               "title": "Lớp phục vụ (Serving Layer) và dashboard",
               "doneWhen": "Truy vấn trả kết quả gộp batch view và real-time view; dashboard đọc qua đó; số trên dashboard khớp một truy vấn tay.",
-              "notes": "Tra theo user_id (app, gửi ưu đãi): kho NoSQL đọc ngẫu nhiên nhanh, ví dụ Cassandra. Bài giảng NoSQL: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b4-1\nDashboard, truy vấn phân tích trên bảng gold: engine SQL đọc thẳng dữ liệu trong lake, ví dụ Presto / Trino. Bài giảng Presto: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b4-6\nCassandra chọn mức nhất quán theo từng thao tác (consistency level, theo kiểu R + W > N của Dynamo): đọc chỉ chắc thấy bản vừa ghi khi tập node đọc giao tập node ghi. Bài giảng quorum: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b4-3-quorum\nBài giảng CAP: https://vudat081299.github.io/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b4-2\nGộp tại mốc as-of: mỗi batch view ghi batch_as_of, là sự kiện mới nhất lần batch ấy đã tính; real-time view chỉ tính sự kiện sau mốc ấy.\nSố chụp nhanh (giá trị mới nhất, trạng thái): lấy bên mới hơn. Số cộng được (đếm, tổng): batch tới batch_as_of cộng speed sau batch_as_of; đừng cộng hai phần chồng nhau. Số không cộng được (trung vị, số giá trị khác nhau): lấy từ một bên và ghi rõ.\nSpeed layer có thể chỉ phủ một phần khoá (hạn mức nguồn): mốc tính theo từng khoá. Kết quả trả kèm as_of, batch_as_of, speed_as_of để người xem biết số mới tới đâu.\nBatch mới xong thì dời batch_as_of; phần real-time view cũ hơn mốc mới bị bỏ. Mọi thứ speed layer tính rồi sẽ bị batch layer thay: https://nathanmarz.com/blog/how-to-beat-the-cap-theorem.html\nKho serving là bản sao để đọc, dựng lại được từ batch view; nạp bản mới vào chỗ mới rồi đổi con trỏ, như mẫu Pipeline dữ liệu định kỳ. Dữ liệu người dùng nhập (phân khúc đội marketing tự đặt tên, luật gửi ưu đãi) không dựng lại được: sao lưu riêng.",
+              "notes": "Tra theo user_id (app, gửi ưu đãi): kho NoSQL đọc ngẫu nhiên nhanh, ví dụ Cassandra. Bài giảng NoSQL: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b4-1\nDashboard, truy vấn phân tích trên bảng gold: engine SQL đọc thẳng dữ liệu trong lake, ví dụ Presto / Trino. Bài giảng Presto: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b4-6\nCassandra chọn mức nhất quán theo từng thao tác (consistency level, theo kiểu R + W > N của Dynamo): đọc chỉ chắc thấy bản vừa ghi khi tập node đọc giao tập node ghi. Bài giảng quorum: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b4-3-quorum\nBài giảng CAP: https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/big-data-storage-processing.html#b4-2\nGộp tại mốc as-of: mỗi batch view ghi batch_as_of, là sự kiện mới nhất lần batch ấy đã tính; real-time view chỉ tính sự kiện sau mốc ấy.\nSố chụp nhanh (giá trị mới nhất, trạng thái): lấy bên mới hơn. Số cộng được (đếm, tổng): batch tới batch_as_of cộng speed sau batch_as_of; đừng cộng hai phần chồng nhau. Số không cộng được (trung vị, số giá trị khác nhau): lấy từ một bên và ghi rõ.\nSpeed layer có thể chỉ phủ một phần khoá (hạn mức nguồn): mốc tính theo từng khoá. Kết quả trả kèm as_of, batch_as_of, speed_as_of để người xem biết số mới tới đâu.\nBatch mới xong thì dời batch_as_of; phần real-time view cũ hơn mốc mới bị bỏ. Mọi thứ speed layer tính rồi sẽ bị batch layer thay: https://nathanmarz.com/blog/how-to-beat-the-cap-theorem.html\nKho serving là bản sao để đọc, dựng lại được từ batch view; nạp bản mới vào chỗ mới rồi đổi con trỏ, như mẫu Pipeline dữ liệu định kỳ. Dữ liệu người dùng nhập (phân khúc đội marketing tự đặt tên, luật gửi ưu đãi) không dựng lại được: sao lưu riêng.",
               "outs": [
                 {
                   "key": "dashboard",
@@ -1022,7 +1022,7 @@
           "title": "Khởi động (Setup)",
           "goal": "Đáp án tham chiếu chạy trên máy bạn; repo đồ án sẵn sàng.",
           "doneWhen": "Starter chạy xong, số khớp Số phải ra; repo riêng có commit đầu.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#khoi-dong · Số phải ra: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#so-phai-ra",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#khoi-dong · Số phải ra: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#so-phai-ra",
           "subs": [
             {
               "title": "Chạy đáp án tham chiếu (Reference Run)",
@@ -1039,7 +1039,7 @@
           "title": "Bài toán (Problem Framing)",
           "goal": "Biết đồ án trả lời câu hỏi gì, nộp gì, không làm gì.",
           "doneWhen": "Câu hỏi tổng, bốn BQ, phạm vi đã viết; hai câu hỏi đã gửi.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#bai-toan · Hỏi nhóm: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#hoi-nhom",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#bai-toan · Hỏi nhóm: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#hoi-nhom",
           "subs": [
             {
               "title": "Câu hỏi tổng, bốn BQ, phạm vi (Scope)",
@@ -1059,7 +1059,7 @@
           "title": "Nguồn dữ liệu (Data Sources and Licensing)",
           "goal": "Mỗi nguồn ghim được bản, rõ giấy phép, đủ cột.",
           "doneWhen": "Sổ nguồn có DOI, SHA-256, giấy phép; từ điển dữ liệu đủ cột.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#nguon-du-lieu",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#nguon-du-lieu",
           "subs": [
             {
               "title": "Ghim nguồn và giấy phép (Source Pinning)",
@@ -1076,7 +1076,7 @@
           "title": "Hạ tầng (Infrastructure as Code)",
           "goal": "Dựng stack bằng một lệnh; lùi đúng mốc nếu kẹt.",
           "doneWhen": "Mọi dịch vụ healthy, make smoke toàn PASS; ADR stack đã viết.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#kien-truc · Khi nào lùi: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#khi-nao-lui",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#kien-truc · Khi nào lùi: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#khi-nao-lui",
           "subs": [
             {
               "title": "ADR stack và phiên bản (Stack ADR)",
@@ -1093,7 +1093,7 @@
           "title": "Bronze: thu nạp (Bronze Ingestion)",
           "goal": "Dữ liệu gốc vào Bronze nguyên dạng; nạp lại không nhân đôi.",
           "doneWhen": "Hai asset bronze xanh; số dòng khớp Số phải ra.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#thu-nap · Số phải ra: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#so-phai-ra",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#thu-nap · Số phải ra: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#so-phai-ra",
           "subs": [
             {
               "title": "Nạp hai nguồn (Bronze Assets)",
@@ -1110,7 +1110,7 @@
           "title": "Silver: làm sạch (Silver Layer)",
           "goal": "Khoá chuẩn, kiểu đúng; mỗi lỗi dữ liệu có test hoặc cờ.",
           "doneWhen": "dbt build không ERROR; sổ lỗi dữ liệu đã viết.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#lam-sach · Số phải ra: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#so-phai-ra",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#lam-sach · Số phải ra: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#so-phai-ra",
           "subs": [
             {
               "title": "Chạy dbt build (dbt Build)",
@@ -1127,7 +1127,7 @@
           "title": "Mô hình dữ liệu và cổng WAP (Data Model)",
           "goal": "Gold chỉ công bố khi qua cổng kiểm; lần được dòng dõi.",
           "doneWhen": "Lỗi cài thử bị cổng chặn; make run promote đủ bảng Gold.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#mo-hinh-du-lieu",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#mo-hinh-du-lieu",
           "subs": [
             {
               "title": "Mô hình, grain, dòng dõi (Data Model)",
@@ -1144,7 +1144,7 @@
           "title": "Luồng, tuỳ chọn (Phase 2 Streaming)",
           "goal": "Thấy dữ liệu chảy theo luồng; thiếu thời gian thì bỏ.",
           "doneWhen": "Spark ghi luồng vào Bronze; hoặc Skipped kèm một dòng Decision log.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#luong",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#luong",
           "subs": [
             {
               "title": "Phát lại trận vào Kafka (Match Replayer)",
@@ -1160,7 +1160,7 @@
           "title": "Sổ BQ (BQ Register)",
           "goal": "Mọi BQ ở một chỗ: câu hỏi, nguồn, phương pháp, trạng thái.",
           "doneWhen": "docs/bq-register.md có bốn dòng BQ; mạch bốn hồi đã viết.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#so-bq",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#so-bq",
           "subs": [
             {
               "title": "Ghi bốn BQ vào sổ (Register Part 1)",
@@ -1176,7 +1176,7 @@
           "title": "EDA và khoá kế hoạch (EDA and Analysis Plan)",
           "goal": "Hiểu dữ liệu rồi khoá tham số, trước khi thấy kết quả thật.",
           "doneWhen": "EDA trả lời ba câu của trang; tag plan-locked đã đẩy lên.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#eda · Kế hoạch: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#ke-hoach-phan-tich",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#eda · Kế hoạch: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#ke-hoach-phan-tich",
           "subs": [
             {
               "title": "Khám phá dữ liệu (EDA)",
@@ -1196,7 +1196,7 @@
           "title": "Kiểm chứng (Method Verification)",
           "goal": "Tin phương pháp trước khi chạy trên dữ liệu thật.",
           "doneWhen": "Test tính tay và test mô phỏng xanh cho cả bốn phương pháp.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#kiem-chung · Số phải ra: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#so-phai-ra",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#kiem-chung · Số phải ra: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#so-phai-ra",
           "subs": [
             {
               "title": "Test tính tay (Hand-calculated Cases)",
@@ -1213,27 +1213,27 @@
           "title": "Bốn BQ (Business Questions)",
           "goal": "Mỗi BQ có số, kết luận, dòng sổ cập nhật.",
           "doneWhen": "Bốn dòng sổ ở trạng thái Có kết quả.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#phuong-phap",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#phuong-phap",
           "subs": [
             {
               "title": "BQ-1: trận bất thường (Outliers)",
               "doneWhen": "Số khớp Kết quả thật của trang; kết luận đã viết; dòng sổ Có kết quả.",
-              "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#bq-1 · Ghi: số bạn ra, lệch gì."
+              "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#bq-1 · Ghi: số bạn ra, lệch gì."
             },
             {
               "title": "BQ-2: trọng tài và thẻ (ANOM)",
               "doneWhen": "Số khớp Kết quả thật của trang; kết luận đã viết; dòng sổ Có kết quả.",
-              "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#bq-2 · Ghi: số bạn ra, lệch gì."
+              "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#bq-2 · Ghi: số bạn ra, lệch gì."
             },
             {
               "title": "BQ-3: phong độ, thay HLV (CUSUM)",
               "doneWhen": "Số khớp Kết quả thật của trang; kết luận đã viết; dòng sổ Có kết quả.",
-              "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#bq-3 · Ghi: số bạn ra, lệch gì."
+              "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#bq-3 · Ghi: số bạn ra, lệch gì."
             },
             {
               "title": "BQ-4: lợi thế sân nhà (SPRT)",
               "doneWhen": "Số khớp Kết quả thật của trang; kết luận đã viết; dòng sổ Có kết quả.",
-              "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#bq-4 · Ghi: số bạn ra, lệch gì."
+              "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#bq-4 · Ghi: số bạn ra, lệch gì."
             }
           ]
         },
@@ -1241,7 +1241,7 @@
           "title": "Trực quan (Data Visualization)",
           "goal": "Dashboard trả lời thẳng từng BQ; có dashboard sức khoẻ dữ liệu.",
           "doneWhen": "Hai dashboard mở được sau make run; mỗi BQ có panel trả lời nó.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#truc-quan",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#truc-quan",
           "subs": [
             {
               "title": "Panel trả lời từng BQ (Product Dashboard)",
@@ -1257,7 +1257,7 @@
           "title": "Thêm một BQ (Add a Business Question)",
           "goal": "Cắm một BQ mới vào tầng câu hỏi; nhân bản bước này cho mỗi BQ.",
           "doneWhen": "Dòng sổ của BQ mới ở trạng thái cuối, kèm lý do.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#them-bq",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#them-bq",
           "subs": [
             {
               "title": "Vào sổ, kiểm nguồn (Register and Data Check)",
@@ -1277,7 +1277,7 @@
           "title": "Ra sản phẩm (Limitations, Demo, Report, Reproducibility)",
           "goal": "Người chấm thấy hệ chạy trên máy sạch, hiểu kết quả và giới hạn.",
           "doneWhen": "Máy sạch chạy lại được, đủ mục Xong của trang; báo cáo, slide đã nộp.",
-          "notes": "Trang học: https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#gioi-han · https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#demo · https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#bao-cao · https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html#tai-lap",
+          "notes": "Trang học: https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#gioi-han · https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#demo · https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#bao-cao · https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html#tai-lap",
           "subs": [
             {
               "title": "Giới hạn (Limitations)",

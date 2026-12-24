@@ -1,7 +1,7 @@
-/* Data Science Step Planner — đen, trắng, một xanh lá như trang chủ (REPO-023); hổ phách cho cảnh báo (bị chặn,
+/* Data Science Step Planner — đen, trắng, một xanh lá như trang chủ; hổ phách cho cảnh báo (bị chặn,
    đang làm lại). Token chép từ md-annotate/css/tokens.css (nền, mực, xanh, cao, bo, khoảng) để hai công cụ cùng dáng.
    TOKEN: theme sáng ở :root, tối ở prefers-color-scheme và [data-theme="dark"]. Mã màu, cỡ, bo góc, khoảng cách chỉ khai ở
-   file này (tools/lint.py kiểm mã màu); component ở các file css/ khác chỉ dùng token (REPO-028). */
+   file này (tools/lint.py kiểm mã màu); component ở các file css/ khác chỉ dùng token. */
 
 :root {
   color-scheme: light;

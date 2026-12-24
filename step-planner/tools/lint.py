@@ -10,7 +10,8 @@
      (≤ 40), không trùng trong một mẫu; `ins` trỏ tới đầu ra có thật, không phải của chính nó, khai ở bước trước hoặc ở bước
      con đứng trước trong cùng bước (dữ liệu chỉ chảy xuôi). Bước con của mẫu không có `par`: mỗi bước con một ô, nên luật này
      cũng chặn bên nhận cùng ô với bên giao (treo); test-core kiểm lại trên dự án mở từ mẫu. `ref`: đường dẫn hay link https, một dòng.
-     Link tới trang của repo (https://vudat081299.github.io/…): file có trong repo, neo `#id` có trên trang.
+     Link tới trang của repo (https://vudat081299.github.io/Papers/…): file có trong repo, neo `#id` có trên trang;
+     link cùng tên miền mà ngoài /Papers/ là lỗi.
      Mẫu có đáp án tham chiếu (STARTER_OF): đường dẫn code trong chữ của mẫu có trong thư mục đáp án (check_starter_paths).
      Mẫu mỏng (THIN, PLAN-047): checklist, giải thích ở trang học — tên thẻ ≤ 8 chữ, Done when ≤ 20 chữ, ghi chú bước và thẻ
      một dòng, không outs / ins, cả các bước ≤ 1.800 chữ (check_thin).
@@ -162,11 +163,14 @@ def check_flow(w, steps):
                         + ' — đầu vào chỉ lấy từ bước trước hoặc bước con đứng trước trong cùng bước')
 
 
-SITE_RE = re.compile(r'https://vudat081299\.github\.io/([^\s#?]+)(?:#([\w-]+))?')
+SITE_RE = re.compile(r'https://vudat081299\.github\.io/Papers/([^\s#?]+)(?:#([\w-]+))?')
+OFF_SITE_RE = re.compile(r'https://vudat081299\.github\.io/(?!Papers/)[^\s"\\]*')
 
 
 def check_site_links(where, s):
     """Link tới trang của chính repo trong mẫu: file phải có trong repo, neo `#id` phải có trên trang."""
+    for url in OFF_SITE_RE.findall(s):
+        err(f'{where}: link {url} trỏ ra ngoài /Papers/')
     for path, anchor in SITE_RE.findall(s):
         f = os.path.join(REPO, path)
         if not os.path.isfile(f):
@@ -880,7 +884,7 @@ def check_design_language(data):
             if path == 'stages[].options[].name':  # nhãn khác: `english` ở check_design
                 english(f'system-design.json {path}', s)
         elif path in DESIGN_TITLES:
-            if VI_RE.search(s) and not re.match(r'https://([\w-]+\.)*(vudat081299\.github\.io|[\w-]+\.vn)(/|$)', url):
+            if VI_RE.search(s) and not re.match(r'https://(vudat081299\.github\.io/Papers/|([\w-]+\.)*[\w-]+\.vn(/|$))', url):
                 err(f'system-design.json {path}: tên trang ngoài giữ đúng chữ của trang ấy, không dịch: "{s[:60]}" ({url})')
         elif s.strip() and not VI_RE.search(s):
             err(f'system-design.json {path}: lời giải thích phải tiếng Việt: "{s[:60]}"')
@@ -1101,6 +1105,8 @@ def self_test():
         ('mẫu mỏng: ghi chú thẻ nhiều dòng', preset('epl-performance-monitoring', lambda t: t['steps'][0]['subs'][0].update(notes='Ghi: số.\nThêm dòng.')), 'ghi chú một dòng'),
         ('mẫu mỏng: có đầu ra', preset('epl-performance-monitoring', lambda t: t['steps'][0]['subs'][0].update(outs=[{'key': 'x', 'name': 'Bảng x', 'final': True}])), 'không có outs / ins'),
         ('mẫu mỏng: quá số chữ', preset('epl-performance-monitoring', lambda t: t['steps'][3].update(goal='chữ ' * 1800)), 'mẫu mỏng tối đa'),
+        ('mẫu: link ngoài /Papers/', preset('epl-performance-monitoring', lambda t: t['steps'][4].update(notes='Xem https://vudat081299.github.io/x.html')), 'trỏ ra ngoài /Papers/'),
+        ('mẫu: neo không có', preset('epl-performance-monitoring', lambda t: t['steps'][4].update(notes='Xem https://vudat081299.github.io/Papers/index.html#khong-co')), 'không có neo #khong-co'),
         ('mẫu: đường dẫn starter không có', preset('epl-performance-monitoring', lambda t: t['steps'][4]['subs'][0].update(notes='dbt/models/silver/nope.sql')), 'nhắc dbt/models/silver/nope.sql'),
         ('mẫu: design — khâu không có', preset('epl-performance-monitoring', lambda t: t['design']['stages'].update(warehouse={'pick': ['minio']})), 'stages.warehouse: khâu không có'),
         ('mẫu: design — phương án không có', preset('epl-performance-monitoring', lambda t: t['design']['stages']['raw']['pick'].append('ceph')), 'phương án "ceph" không thuộc'),

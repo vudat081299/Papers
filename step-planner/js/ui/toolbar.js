@@ -1,6 +1,6 @@
 // @ts-check
 /* Thanh công cụ và thanh trên: tắt mẹo, Compact, nút tới System design và nhật ký, ghi chú dự án (#dlg-notes), nút theme
-   (REPO-024: theo hệ điều hành tới khi người dùng bấm).
+   (theo hệ điều hành tới khi người dùng bấm).
    Xuất: paintThemeBtn, initToolbar.
    Dùng: core/model.js, ui/dialogs.js, ui/dom.js, ui/render.js, ui/state.js, ui/store.js. */
 import * as S from './store.js';
@@ -10,7 +10,7 @@ import { $, field } from './dom.js';
 import { render } from './render.js';
 import { commit, cur, refocus } from './state.js';
 
-/* ── Theme (REPO-024): theo hệ điều hành tới khi người dùng bấm ── */
+/* ── Theme: theo hệ điều hành tới khi người dùng bấm ── */
 
 const darkMq = matchMedia('(prefers-color-scheme: dark)');
 const effectiveTheme = () => document.documentElement.dataset.theme || (darkMq.matches ? 'dark' : 'light');

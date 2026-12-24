@@ -181,7 +181,7 @@
 
 ## Giao diện
 
-- Màu, cỡ, khoảng cách chỉ ở token `css/tokens.css` (REPO-028, REPO-023); dáng chung chép từ `md-annotate/`; theme theo hệ điều hành tới khi bấm nút (REPO-024), khoá `hub-theme`.
+- Màu, cỡ, khoảng cách chỉ ở token `css/tokens.css`; dáng chung chép từ `md-annotate/`; theme theo hệ điều hành tới khi bấm nút, khoá `hub-theme`.
 - Biểu tượng: `<symbol id="i-…">` trong `index.html` qua `<use>`, không ký tự unicode; nút chỉ biểu tượng có `aria-label`, `title`.
 - Mọi `<select>` chọn thứ có nghĩa dùng danh sách tự dựng (↑ ↓, gõ chữ đầu, Enter, Esc); ô chỉ chọn số giữ `<select>` gốc (`data-native`).
 - Nút bàn giao, nút phụ trên thẻ ngoài vòng Tab. Vùng bấm ở cảm ứng và trang không cuộn ngang: smoke đo.
@@ -194,7 +194,7 @@
 - `node --input-type=module --check < file` cho mọi file dưới `js/` (`node --check file.js` bỏ sót lỗi của module).
 - `tools/test-core.mjs`: logic thuần của `js/core/`; danh sách ở chính file.
   Gợi ý kiến trúc và luật báo so với ảnh chụp `tools/design-snapshot.json`; đổi danh mục có chủ ý thì sinh lại: `node step-planner/tools/test-core.mjs --write-snapshot`.
-- `tools/smoke.cjs` (cổng tự dựng máy chủ tạm; thiếu playwright thì bỏ qua, CI chạy ở job smoke): bấm thật các hành vi trên,
+- `tools/smoke.cjs` (cổng tự dựng máy chủ tạm; thiếu playwright thì bỏ qua): bấm thật các hành vi trên,
   hai tab, 390px, bộ nhớ bị chặn / hỏng / khoá cũ, lỗi console; số mẫu đọc từ `templates.json`. Chạy tay: `node <file> <url>`.
   Mỗi phần `section(tên, …)` chạy riêng: một phần ném lỗi thì báo LỖI, phần sau vẫn chạy. `SMOKE_ONLY=<chữ trong tên>` chạy riêng phần ấy.
   Chờ bằng điều kiện (`waitTo`, `synced` cho hai tab), không ngủ cố định. Font Google tải thật; phần đo lần vẽ chặn font để sự kiện font không sửa hộ.
