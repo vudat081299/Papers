@@ -5,9 +5,10 @@
    Đọc được: nhánh, vòng, thơm (đổi ra liên kết đôi đơn xen kẽ), ngoặc vuông (điện tích, H, đồng vị), @ / @@, / và \. Không vẽ được vòng bắc cầu: dùng atoms + bonds. */
 Kit.define('chem-smiles', function (Kit) {
   'use strict';
-  var E = Kit.chemElements, VAL = { B: [3], C: [4], N: [3, 5], O: [2], P: [3, 5], S: [2, 4, 6], F: [1], Cl: [1], Br: [1], I: [1] };
+  var E = Kit.chemElements, VAL = { B: [3], C: [4], N: [3, 5], O: [2], P: [3, 5], S: [2, 4, 6], F: [1], Cl: [1, 3, 5, 7], Br: [1, 3, 5, 7], I: [1, 3, 5, 7] };
   var VE = function (sym) { var e = E.by[sym]; return e.sym === 'He' ? 2 : e.group > 12 ? e.group - 10 : e.group || 0; };   // số electron hoá trị (nguyên tố nhóm chính)
   var RAD = Math.PI / 180, dead = 1e-6;
+  var RIGID = 'Hệ vòng này không trải phẳng được (vòng bắc cầu, vòng lớn): cho toạ độ bằng "atoms" và "bonds".';
   function Bad(m) { return { bad: m }; }
 
   function read(src) {
@@ -16,7 +17,7 @@ Kit.define('chem-smiles', function (Kit) {
     function f(ok, msg) { if (!ok) throw Bad('SMILES "' + src + '": ' + msg); }
     function join(a, b, o, d) { bonds.push({ a: a, b: b, order: o || (atoms[a].arom && atoms[b].arom ? 1.5 : 1), dir: d || 0 }); }
     function atom(o) {
-      o.nb = []; atoms.push(o);
+      o.nb = []; o.hAt = prev >= 0 ? 1 : 0; atoms.push(o);
       var k = atoms.length - 1;
       if (prev >= 0) { join(prev, k, ord, dir); atoms[prev].nb.push(k); o.nb.push(prev); }
       if (o.hx) o.nb.push('H');
@@ -39,7 +40,7 @@ Kit.define('chem-smiles', function (Kit) {
         f(prev >= 0, 'số vòng đứng trước nguyên tử.');
         var id = m[0], hit = open[id];
         if (hit) {
-          join(hit.a, prev, ord || hit.o, dir || -hit.d); bonds[bonds.length - 1].close = true;
+          join(hit.a, prev, ord || hit.o, dir ? -dir : hit.d); bonds[bonds.length - 1].close = true;
           atoms[hit.a].nb[hit.at] = prev; atoms[prev].nb.push(hit.a); delete open[id];
         } else { open[id] = { a: prev, o: ord, d: dir, at: atoms[prev].nb.length }; atoms[prev].nb.push(null); }
         ord = null; dir = 0; i += id.length;
@@ -91,31 +92,50 @@ Kit.define('chem-smiles', function (Kit) {
     mol.bonds.forEach(function (b, i) { A[b.a].to.push([b.b, i]); A[b.b].to.push([b.a, i]); });
     A.forEach(function (a, k) {
       a.sum = orders(mol, k) + a.h;
-      a.free = Math.max(0, VE(a.sym) - a.q - a.sum);      // electron không liên kết
+      a.free = /[df]/.test(E.by[a.sym].block) ? 0 : Math.max(0, VE(a.sym) - a.q - a.sum);      // electron không liên kết; kim loại nhóm d, f không vẽ cặp electron
       a.lp = Math.floor(a.free / 2); a.odd = a.free % 2;
       a.rings = 0;
     });
-    mol.rings = [];
     var seen = {}, comp = 0;
-    var tree = {};                                         // cạnh đóng vòng = cạnh ngoài cây bao trùm
     A.forEach(function (_, s) {
       if (seen[s]) return;
       comp++; seen[s] = 1;
-      for (var q = [s]; q.length;) { var k = q.shift(); A[k].to.forEach(function (t) { if (!seen[t[0]]) { seen[t[0]] = 1; tree[t[1]] = 1; q.push(t[0]); } }); }
+      for (var q = [s]; q.length;) A[q.pop()].to.forEach(function (t) { if (!seen[t[0]]) { seen[t[0]] = 1; q.push(t[0]); } });
     });
-    var keys = {};
-    mol.bonds.forEach(function (b, i) {
-      if (tree[i]) return;
-      var from = {}, q = [b.a]; from[b.a] = -1;
-      while (q.length && from[b.b] == null) { var k = q.shift(); A[k].to.forEach(function (t) { if (t[1] !== i && from[t[0]] == null) { from[t[0]] = k; q.push(t[0]); } }); }
-      var ring = [], k2 = b.b;
-      while (k2 !== -1) { ring.push(k2); k2 = from[k2]; }
-      var id = ring.slice().sort().join();
-      if (!keys[id]) { keys[id] = 1; mol.rings.push(ring); }
-    });
+    mol.rings = smallest(mol, mol.bonds.length - A.length + comp);
     mol.rings.forEach(function (r) { r.forEach(function (k, i) { A[k].rings++; var n = r[(i + 1) % r.length]; A[k].to.forEach(function (t) { if (t[0] === n) mol.bonds[t[1]].ring = true; }); }); });
     mol.parts = comp;
     return mol;
+  }
+
+  /** n vòng nhỏ nhất độc lập (SSSR): ứng viên là đường ngắn nhất từ mỗi nguyên tử tới hai đầu mỗi liên kết; nhận từ nhỏ tới lớn, bỏ vòng là tổng các vòng đã nhận. */
+  function smallest(mol, n) {
+    var A = mol.atoms, cand = [], keys = {}, deg = A.map(function (a) { return a.to.length; }), cut = [], out = [], basis = [];
+    if (n < 1) return out;
+    deg.forEach(function (d, k) { if (d < 2) cut.push(k); });
+    while (cut.length) { var c = cut.pop(); deg[c] = 0; A[c].to.forEach(function (t) { if (deg[t[0]] > 1 && --deg[t[0]] === 1) cut.push(t[0]); }); }      // tỉa mạch nhánh
+    A.forEach(function (_, v) {
+      if (!deg[v]) return;
+      var from = {}, q = [v]; from[v] = -1;
+      for (var h = 0; h < q.length; h++) A[q[h]].to.forEach(function (t) { if (deg[t[0]] && from[t[0]] == null) { from[t[0]] = q[h]; q.push(t[0]); } });
+      function path(k) { var p = []; for (; k !== -1; k = from[k]) p.push(k); return p; }
+      mol.bonds.forEach(function (b) {
+        if (from[b.a] == null || from[b.b] == null || from[b.a] === b.b || from[b.b] === b.a) return;
+        var x = path(b.a), y = path(b.b);
+        if (y.some(function (k) { return k !== v && x.indexOf(k) >= 0; })) return;
+        var r = x.concat(y.slice(0, -1).reverse()), id = r.slice().sort().join();
+        if (!keys[id]) { keys[id] = 1; cand.push(r); }
+      });
+    });
+    cand.sort(function (x, y) { return x.length - y.length; });
+    for (var i = 0; i < cand.length && out.length < n; i++) {
+      var e = {}, r = cand[i];
+      r.forEach(function (k, j) { var nx = r[(j + 1) % r.length]; A[k].to.forEach(function (t) { if (t[0] === nx) e[t[1]] = 1; }); });
+      basis.forEach(function (b) { if (e[b.lead]) Object.keys(b.e).forEach(function (k) { if (e[k]) delete e[k]; else e[k] = 1; }); });
+      var lead = Object.keys(e)[0];
+      if (lead != null) { basis.push({ lead: lead, e: e }); out.push(r); }
+    }
+    return out;
   }
 
   function counts(mol) {
@@ -123,6 +143,9 @@ Kit.define('chem-smiles', function (Kit) {
     mol.atoms.forEach(function (a) { c[a.sym] = (c[a.sym] || 0) + 1; if (a.h) c.H = (c.H || 0) + a.h; });
     return c;
   }
+  /** Khối lượng mol; nguyên tử có số khối ([2H], [13C]) tính theo đồng vị ấy. */
+  var ISO = { H2: 2.0141, H3: 3.0160, C13: 13.0034, C14: 14.0032, N15: 15.0001, O17: 16.9991, O18: 17.9992 };
+  function mass(mol) { return mol.atoms.reduce(function (m, a) { return m + (a.iso ? ISO[a.sym + a.iso] || +a.iso : E.by[a.sym].a) + a.h * E.by.H.a; }, 0); }
   function withH(mol) {
     var m = { atoms: mol.atoms.map(function (a) { return { sym: a.sym, q: a.q, h: 0, nb: (a.nb || []).slice(), iso: a.iso, chir: '' }; }), bonds: mol.bonds.map(function (b) { return { a: b.a, b: b.b, order: b.order, dir: b.dir }; }) };
     mol.atoms.forEach(function (a, k) { for (var i = 0; i < a.h; i++) { m.atoms.push({ sym: 'H', q: 0, h: 0, nb: [k], of: k }); m.bonds.push({ a: k, b: m.atoms.length - 1, order: 1, dir: 0 }); } });
@@ -153,6 +176,7 @@ Kit.define('chem-smiles', function (Kit) {
         for (i = 0; i < n; i++) if (on[i] && on[(i + 1) % n]) break;
         if (i < n) {
           var a = r[i], b = r[(i + 1) % n], other = sys.filter(function (s) { return R[s].indexOf(a) >= 0 && R[s].indexOf(b) >= 0; })[0];
+          if (other == null) throw Bad(RIGID);
           var c = R[other].reduce(function (t, x) { return add(t, pos[x]); }, [0, 0]).map(function (v) { return v / R[other].length; });
           pts = polygon(r, i, pos[a], pos[b], c);
         } else {                                  // spiro: chung đúng một nguyên tử
@@ -162,7 +186,7 @@ Kit.define('chem-smiles', function (Kit) {
         }
       }
       r.forEach(function (a, j) {
-        if (pos[a] && dist(pos[a], pts[j]) > .08) throw Bad('Phân tử có vòng bắc cầu: cho toạ độ bằng "atoms" và "bonds".');
+        if (pos[a] && dist(pos[a], pts[j]) > .08) throw Bad(RIGID);
         if (!pos[a]) pos[a] = pts[j];
       });
       sys.push(k);
@@ -253,7 +277,7 @@ Kit.define('chem-smiles', function (Kit) {
     /** / và \ quanh liên kết đôi: sai cis / trans thì lật một phía qua trục liên kết. */
     function ez() {
       mol.bonds.forEach(function (b) {
-        if (b.order !== 2 || b.ring) return;
+        if (b.order !== 2) return;
         function mark(k, o) {                     // [nguyên tử, +1 khi nó nằm phía "trên"]
           for (var i = 0; i < A[k].to.length; i++) { var t = A[k].to[i], e = mol.bonds[t[1]]; if (t[0] !== o && e.dir) return [t[0], e.a === k ? e.dir : -e.dir]; }
           return null;
@@ -262,6 +286,7 @@ Kit.define('chem-smiles', function (Kit) {
         if (!l || !r) return;
         b.ez = true;
         var d = sub(P[b.b], P[b.a]), s1 = sub(P[l[0]], P[b.a]), s2 = sub(P[r[0]], P[b.b]), same = (d[0] * s1[1] - d[1] * s1[0]) * (d[0] * s2[1] - d[1] * s2[0]) > 0;
+        if (same !== (l[1] === r[1]) && b.ring) throw Bad(RIGID);
         if (same !== (l[1] === r[1])) { var pa = P[b.a], pb = P[b.b]; side(b.b, b.a).forEach(function (x) { P[x] = mirror(P[x], pa, pb); }); }
       });
     }
@@ -313,7 +338,9 @@ Kit.define('chem-smiles', function (Kit) {
     var A = mol.atoms, taken = {};
     mol.bonds.forEach(function (b) { if (!b.given) b.stereo = null; });
     A.forEach(function (a, k) {
-      if (!a.chir || a.nb.length !== 4) return;
+      if (!a.chir) return;
+      if (a.nb.length === 3) { a.nb = a.nb.slice(); a.nb.splice(a.hAt, 0, 'H'); }      // cặp electron riêng (S của sulfoxide) giữ chỗ như một H
+      if (a.nb.length !== 4) return;
       var pick = a.to.filter(function (t) { return mol.bonds[t[1]].order === 1 && !taken[t[1]]; }).sort(function (x, y) {
         function cost(t) { return (mol.bonds[t[1]].ring ? 100 : 0) + (A[t[0]].chir ? 50 : 0) + weight(t[0], k); }
         return cost(x) - cost(y);
@@ -347,5 +374,5 @@ Kit.define('chem-smiles', function (Kit) {
     mol.P = P.map(function (p) { return [p[0] / len, p[1] / len]; });
     return mol;
   }
-  return { read: read, fromAtoms: fromAtoms, withH: withH, layout: layout, counts: counts, VE: VE };
+  return { read: read, fromAtoms: fromAtoms, withH: withH, layout: layout, counts: counts, mass: mass, VE: VE };
 });

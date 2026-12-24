@@ -163,12 +163,12 @@ Kit.define('chem-molecule', function (Kit) {
 
     var out = V.ui.readouts([['f', 'Formula'], ['m', 'Molar mass'], ['u', 'Rings + π bonds']]), dd = {};
     Kit.$$('dd', out).forEach(function (n) { dd[n.dataset.k] = n; });
-    var fm = list.map(function (m) { var c = S.counts(m.mol); return { f: m.d.formula || C.hill(c), q: m.mol.atoms.reduce(function (t, a) { return t + a.q; }, 0), m: V.fmt(C.mass(c), 2) + ' g/mol', u: String(m.mol.rings.length + m.mol.bonds.reduce(function (t, b) { return t + b.order - 1; }, 0)) }; });
+    var fm = list.map(function (m) { var c = S.counts(m.mol); return { f: m.d.formula || C.usual(c), q: m.mol.atoms.reduce(function (t, a) { return t + a.q; }, 0), m: V.fmt(S.mass(m.mol), 2) + ' g/mol', u: String(m.mol.rings.length + m.mol.bonds.reduce(function (t, b) { return t + b.order - 1; }, 0)) }; });
     var chips = Kit.h('div', { class: 'k-chem-stack' }, list.map(function (m) {
       return Kit.h('div', { class: 'k-btns' }, (m.d.groups || []).map(function (g, i) { return Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', 'aria-pressed': 'false', onclick: function () { onGroup = onGroup === i ? null : i; at = null; paint(); } }, g.label || 'Group ' + (i + 1)); }));
     }));
     var names = list.map(function (m, i) { return m.d.name || 'Molecule ' + (i + 1); });
-    function go(i) { cur = i; onGroup = at = null; paint(); }
+    function go(i) { cur = i; last = 0; onGroup = at = null; paint(); }
     var pick = list.length < 2 ? null : names.join('').length > 34 || list.length > 4
       ? Kit.h('select', { class: 'k-select', 'data-k-size': 'sm', 'aria-label': 'Molecule', onchange: function (e) { go(e.target.selectedIndex); } }, names.map(function (n) { return Kit.h('option', null, n); }))
       : f.choice({ label: 'Molecule', options: names.map(function (n, i) { return [i, n]; }), onChange: go });
@@ -176,7 +176,7 @@ Kit.define('chem-molecule', function (Kit) {
     var bar = Kit.h('div', { class: 'k-chem-molecule__bar' }, [pick, chips]);
     V.ui(f.fig, { head: vw ? [vw] : [], ui: [pick || facs.length && list.some(function (m) { return m.d.groups; }) ? bar : null, info, out].filter(Boolean) });
 
-    var svg, W = 0, H = 0, scale = {};
+    var svg, W = 0, H = 0, last = 0;       // last: nguyên tử vừa bấm, giữ tiêu điểm khi bỏ chọn
     function fit(b, w, lewis) { return Math.min(lewis ? 64 : 60, (w - (lewis ? 60 : 72)) / Math.max(.6, b[1] - b[0]), 290 / Math.max(.6, b[3] - b[2])); }
     function paint() {
       var m = list[cur], vk = m.view[view] ? view : 'skeletal', v = m.view[vk], L = fit(v.box, W, vk === 'lewis'), had = svg && svg.contains(document.activeElement);
@@ -188,16 +188,16 @@ Kit.define('chem-molecule', function (Kit) {
       m.mol.atoms.forEach(function (a, k) {
         var h = V.el('g', { class: 'k-chem-molecule__hot' }, svg), r = Math.min(L * .46, 20);
         V.el('circle', { cx: X[k][0], cy: X[k][1], r: r }, h);
-        f.hot(h, { label: E.by[a.sym].name + ' ' + (k + 1), pressed: at === k, on: function () { at = at === k ? null : k; onGroup = null; paint(); } });
-        h.setAttribute('tabindex', (at == null ? k === 0 : at === k) ? '0' : '-1');
+        f.hot(h, { label: E.by[a.sym].name + ' ' + (k + 1), pressed: at === k, on: function () { last = k; at = at === k ? null : k; onGroup = null; paint(); } });
+        h.setAttribute('tabindex', k === (at == null ? Math.min(last, m.mol.atoms.length - 1) : at) ? '0' : '-1');
         h.addEventListener('keydown', function (e) {
           var s = /^Arrow(Right|Down)$/.test(e.key) ? 1 : /^Arrow(Left|Up)$/.test(e.key) ? -1 : 0;
           if (!s) return;
-          e.preventDefault(); at = (k + s + m.mol.atoms.length) % m.mol.atoms.length; onGroup = null; paint();
+          e.preventDefault(); at = last = (k + s + m.mol.atoms.length) % m.mol.atoms.length; onGroup = null; paint();
         });
         hots.push(h);
       });
-      if (had && at != null) hots[at].focus();
+      if (had) hots[at == null ? last : at].focus();
       Array.prototype.forEach.call(chips.children, function (c, i) { c.classList.toggle('is-on', i === cur); Kit.$$('button', c).forEach(function (b, j) { b.setAttribute('aria-pressed', String(i === cur && j === onGroup)); }); });
       info.show(onGroup != null ? start[cur] + onGroup : at != null ? start[cur] + (m.d.groups || []).length + at : null);
       dd.f.replaceChildren(C.html(fm[cur].f + (fm[cur].q ? '^' + Math.abs(fm[cur].q) + (fm[cur].q > 0 ? '+' : '-') : ''))); dd.m.textContent = fm[cur].m; dd.u.textContent = fm[cur].u;
