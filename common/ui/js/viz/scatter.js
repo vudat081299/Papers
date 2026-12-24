@@ -34,6 +34,7 @@
           drag = { id: p.id, dx: q.x - o.x(c.x), dy: q.y - o.y(c.y) };
           ev.preventDefault(); g.focus({ preventScroll: true }); g.setPointerCapture(ev.pointerId); g.classList.add('is-drag');
         });
+        g.addEventListener('touchstart', function (ev) { if (cur[p.id].drag && ev.cancelable) ev.preventDefault(); }, { passive: false });   // Chromium bỏ qua touch-action trên phần tử con của SVG
         g.addEventListener('pointermove', function (ev) {
           if (!drag || drag.id !== p.id) return;
           var q = V.point(svg, ev);
