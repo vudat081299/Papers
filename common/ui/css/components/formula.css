@@ -8,6 +8,8 @@
 .k-formula__legend dd { margin: 0; color: var(--ink-2); }
 .k-formula__say { margin: var(--s3) 0 0 !important; color: var(--ink-2); font-size: var(--fs-md); }
 .katex { font-size: 1.06em; }
+.k-math-short { display: inline-block; max-width: 100%; white-space: normal; }   /* math.js: công thức ngắn không gãy giữa chừng */
+.k-table .k-math-short { max-width: none; white-space: nowrap; }   /* trong bảng: cột nhường chỗ, bảng cuộn ngang */
 .katex-display { overflow-x: auto; overflow-y: hidden; padding-block: 2px; }
 /* Điện thoại: công thức khối nhỏ lại một chút để ít phải kéo ngang; phần còn tràn có gợi ý cuộn (scroll-hint). */
 @media (max-width: 480px) { .katex-display > .katex { font-size: .96em; } }

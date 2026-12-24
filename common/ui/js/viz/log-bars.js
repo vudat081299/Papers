@@ -7,6 +7,14 @@
 (function (Kit) {
   'use strict';
   var V = Kit.viz, SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  /** Ghi số vào readout / output (HTML): số mũ Unicode ("10²³", nét quá nhỏ ở chữ mono) thành <sup>. Trong SVG dùng thẳng V.pow10. */
+  V.put = function (el, text) {
+    text = String(text);
+    el.setAttribute('data-k-text', text);
+    el.replaceChildren.apply(el, text.split(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/).filter(Boolean).map(function (t) {
+      return '⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(t[0]) < 0 ? t : Kit.h('sup', null, t.replace(/./g, function (c) { return '0123456789−'.charAt('⁰¹²³⁴⁵⁶⁷⁸⁹⁻'.indexOf(c)); }));
+    }));
+  };
   V.pow10 = function (n) { return '10' + (n < 0 ? '⁻' : '') + String(Math.abs(n)).split('').map(function (d) { return SUP[+d]; }).join(''); };
   V.logBars = function (parent, values, o) {
     var D = o.decades || 8, h = o.half || 44, y = o.y, n = values.length, cw = (o.x1 - o.x0) / n, bw = Math.max(1.5, Math.min(26, cw * 0.68)), c = o.color || 'var(--c1)';

@@ -143,7 +143,7 @@
   function readouts() {
     out('scale').textContent = calc.groups.map(function (G) { return V.fmt(G.s, 6); }).join(' | ');
     out('max').textContent = calc.maxErr.toFixed(4);
-    out('mse').textContent = calc.mse > 0 && calc.mse < 1e-4 ? calc.mse.toExponential(1).replace(/e([+-]\d+)/, function (_, n) { return '·' + V.pow10(+n); }) : calc.mse.toFixed(5);
+    V.put(out('mse'), calc.mse > 0 && calc.mse < 1e-4 ? calc.mse.toExponential(1).replace(/e([+-]\d+)/, function (_, n) { return '·' + V.pow10(+n); }) : calc.mse.toFixed(5));
     out('zero').textContent = calc.zero + ' / 8';
     out('mem').textContent = calc.bitsTotal + ' bit (' + st.bits + '×8 + 16×' + st.groups + ' scale) vs 128 bit FP16';
   }

@@ -149,7 +149,7 @@
     st.c = c;
     if (!fromSlider) slider.value = Math.log10(c).toFixed(2);
     slider.style.setProperty('--k-fill', ((slider.value - slider.min) / (slider.max - slider.min) * 100) + '%');
-    out.textContent = fmtC(c);
+    V.put(out, fmtC(c));
     slider.setAttribute('aria-valuetext', fmtC(c));
     presets.forEach(function (b) { b.setAttribute('aria-pressed', String(Math.abs(Math.log10(parseFloat(b.getAttribute('data-preset')) / c)) < 0.005)); });
     draw();

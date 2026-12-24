@@ -77,7 +77,7 @@
         });
         if (Math.max(own, 0) + 2 > other) s += 30;   // gần cung khác hơn cung của mình: người đọc gán nhầm số
         placed.forEach(function (q) { if (Math.abs(q[0] - x) < lw + 2 && Math.abs(q[1] - y) < lh) s += 40; });
-        if (t < 0 || l < 0 || r > W) s += 60;
+        if (t < 0 || l < 0 || r > W || b > base + 3) s += 60;   // ra ngoài khung, hoặc chui dưới hộp token
         return s;
       }
       arcs.slice().sort(function (a, b) { return at(b.P, 0.5)[1] - at(a.P, 0.5)[1]; }).forEach(function (a) {

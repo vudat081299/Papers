@@ -664,7 +664,7 @@
     if (!D[name]) { console.warn('viz-gallery: no demo named', name); return; }
     var d = {
       fig: fig, stage: stage, q: function (s) { return fig.querySelector(s); },
-      out: function (k, t) { var e = fig.querySelector('[data-k="' + k + '"]'); if (e && e.textContent !== t) e.textContent = t; },
+      out: function (k, t) { var e = fig.querySelector('[data-k="' + k + '"]'); if (e) V.put(e, t); },
       bind: function (k, fn, fmt) { return V.bind(fig.querySelector('[data-in="' + k + '"]'), fn, { fmt: fmt }); },
       act: function (k, fn) { fig.querySelector('[data-act="' + k + '"]').addEventListener('click', fn); },
       /** Vẽ theo bề rộng thật, vẽ lại khi khung đổi cỡ; phần vẽ nằm trong một hộp riêng ở đầu stage. */

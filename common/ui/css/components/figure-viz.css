@@ -4,6 +4,9 @@
 .k-viz__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
 .k-viz__title { flex: 1 1 220px; margin: 0 !important; color: var(--ink); font: 650 var(--fs-md)/1.35 var(--display) !important; letter-spacing: 0 !important; }
 .k-viz__title .k-label { display: block; margin-bottom: 2px; }
+.k-viz__title .k-label--parts { --k-sep: 1.8em; display: flex; flex-wrap: wrap; row-gap: 3px; margin-left: calc(-1 * var(--k-sep)); clip-path: inset(0 0 0 var(--k-sep)); }   /* mobile.js: dấu · đầu dòng rơi vào phần xén */
+.k-label--parts > span { padding-left: var(--k-sep); }
+.k-label--parts i { display: inline-block; width: var(--k-sep); margin-left: calc(-1 * var(--k-sep)); font-style: normal; text-align: center; }
 /* Màn hẹp: nút Reset ([data-act=reset]) nằm góc phải, ngang hàng nhãn nhỏ của tiêu đề; không rớt xuống một hàng riêng dưới các nút khác. */
 @media (max-width: 760px) {
   .k-viz__head:has([data-act=reset]) { position: relative; }
@@ -35,6 +38,7 @@
 .k-readouts > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); }   /* số dài thì xuống dòng dưới nhãn, nhãn không gãy */
 .k-readouts dt { margin: 0; white-space: nowrap; }
 .k-readouts dd { margin: 0; color: var(--ink); font: 600 13px/1.6 var(--mono); }
+:is(.k-readouts, .k-control__label) sup { font-size: 11px; line-height: 0; }
 .k-legend { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--s1) var(--s4); margin: 0; padding: 0 !important; color: var(--ink-2); font-size: 13px; list-style: none; }
 .k-legend li { display: inline-flex; align-items: center; gap: var(--s2); margin: 0 !important; }
 .k-swatch { flex: none; width: 14px; height: 10px; border-radius: 3px; background: var(--c, var(--c1)); }

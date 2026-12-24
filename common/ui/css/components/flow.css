@@ -24,6 +24,19 @@
   display: grid; place-items: center; width: var(--s5); height: 20px; transform: translateY(-50%);
   color: var(--ink-3); font: 600 14px/1 var(--mono);
 }
+/* Hai cột: từ ô cuối hàng sang ô đầu hàng dưới có mũi tên chéo ở giữa (ký tự ↓ xoay 45°). */
+@media (min-width: 641px) {
+  .k-flow--arrows.k-flow--pairs { row-gap: var(--s5); }
+  .k-flow--arrows.k-flow--pairs > li:nth-child(even):not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: calc(var(--s5) / -2); height: var(--s5); transform: translateX(-50%) rotate(45deg); }
+}
+/* Bốn bước tự xếp 2 × 2 (khung < 640px, ô rộng > 180px): cùng mũi tên chéo. */
+@media (min-width: 641px) and (max-width: 760px) {
+  .k-flow--arrows:not(.k-flow--pairs):has(> :nth-child(4):last-child) { row-gap: var(--s5); }
+  .k-flow--arrows:not(.k-flow--pairs):has(> :nth-child(4):last-child) > li { container-type: inline-size; }
+  @container (min-width: 180px) {
+    .k-flow--arrows:not(.k-flow--pairs) > li:nth-child(2):nth-last-child(3)::after { content: "↓"; top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: calc(var(--s5) / -2); height: var(--s5); transform: translateX(-50%) rotate(45deg); }
+  }
+}
 @media (max-width: 640px) {
   .k-flow { grid-template-columns: minmax(0, 1fr); }
   .k-flow--arrows { row-gap: var(--s5); }

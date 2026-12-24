@@ -92,6 +92,13 @@
   /* Trợ năng chung cho mọi viz: tiêu đề "Interactive" + tên đọc liền nhau → chèn dấu ngăn chỉ cho trình đọc màn hình;
      thanh trượt trong label.k-control có tên cố định (chữ nhãn, không gồm số đang đổi trong <output>). */
   function a11y(fig) {
+    /* Nhãn "Interactive · toy model" gãy dòng thì dấu · không ở lại cuối dòng: mỗi phần là một khối có dấu · ở đầu, khối đứng đầu dòng bị xén dấu. */
+    Kit.$$('.k-viz__title > .k-label:not(.k-label--parts)', fig).forEach(function (l) {
+      var p = l.children.length ? [] : l.textContent.split(' · ');
+      if (p.length < 2) return;
+      l.classList.add('k-label--parts');
+      l.replaceChildren.apply(l, p.map(function (t, i) { return Kit.h('span', null, i ? [Kit.h('i', null, ' · '), t] : [t]); }));
+    });
     Kit.$$('.k-viz__title > .k-label', fig).forEach(function (l) {
       if (!l.nextSibling || (l.nextSibling.classList && l.nextSibling.classList.contains('k-sr'))) return;
       l.parentNode.insertBefore(Kit.h('span', { class: 'k-sr' }, ': '), l.nextSibling);
@@ -104,7 +111,7 @@
       if (t) inp.setAttribute('aria-label', t);
       var out = Kit.$('output', lab);
       if (out && inp.type === 'range') {   // giá trị đọc cho trình đọc màn hình = chữ trong <output> (đơn vị, định dạng của trang)
-        var sync = function () { setTimeout(function () { var v = out.textContent.trim(); if (v) inp.setAttribute('aria-valuetext', v); }, 0); };
+        var sync = function () { setTimeout(function () { var v = (Kit.$('sup', out) && out.getAttribute('data-k-text') || out.textContent).trim(); if (v) inp.setAttribute('aria-valuetext', v); }, 0); };
         inp.addEventListener('input', sync); inp.addEventListener('change', sync); sync();
       }
     });

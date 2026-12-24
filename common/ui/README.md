@@ -212,7 +212,7 @@ Thêm: `.k-lead`, `.k-muted`, `.k-label` (nhãn mono chữ hoa), `dl.k-defs` (th
 
 - `div.k-compare` > hai, ba khối; `.k-compare__good` / `.k-compare__bad` tô viền. Ba khối: 3 cột, hoặc 1 cột khi hẹp.
 - `ol.k-flow` > `li` > `b` tên bước (đứng đầu) + chữ. `li.is-on` tô bước đang nói.
-- `.k-flow--arrows`: có mũi tên. `.k-flow--plain`: không đánh số (mốc năm, danh sách không theo thứ tự). `.k-flow--pairs`: hai cột, cho bốn bước chữ dài.
+- `.k-flow--arrows`: có mũi tên (hai cột thì có mũi tên chéo sang hàng dưới). `.k-flow--plain`: không đánh số (mốc năm, danh sách không theo thứ tự). `.k-flow--pairs`: hai cột, cho bốn bước chữ dài.
 
 ### Thuật ngữ — `term-tooltip.css`, `tooltip.js`
 
@@ -621,7 +621,7 @@ Chữ SVG trên điện thoại (≥ 11px thật):
 | `V.tangent(parent, f, a, {x, y, frame, slope})` | tiếp tuyến đã cắt trong khung | `tangent.js` |
 | `V.windowGrid(box, M, {win, gray, onMove})` | kernel trượt trên ảnh, feature map có ô chọn | `window-grid.js` |
 | `V.stride(box, {n, k, p, s})` | dải ô stride, padding | `stride.js` |
-| `V.logBars(parent, values, {x0, x1, y, layers, skip})`, `V.pow10(n)` | cột theo layer trên trục log | `log-bars.js` |
+| `V.logBars(parent, values, {x0, x1, y, layers, skip})`, `V.pow10(n)`, `V.put(el, text)` | cột theo layer trên trục log; `pow10`: chữ "10⁻⁸" cho SVG; `put`: ghi readout, số mũ thành `<sup>` cho dễ đọc | `log-bars.js` |
 | `V.numberLine(parent, {x, y, ticks})`, `V.mapArrows(parent, values, f, o)` | trục số, ánh xạ z → x | `map-axis.js` |
 | `V.arch.box / arrow / add / res / group / col / build / mark / link` | sơ đồ khối `.k-arch` theo stepper | `arch.js` |
 | `V.rank(parent, items, {onChange, perCol})` | danh sách xếp hạng ↑ ↓; `perCol: 5`: quá 5 mục thì sang cột mới ở màn rộng | `rank.js` |

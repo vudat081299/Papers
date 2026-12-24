@@ -17,7 +17,7 @@
 .k-details__body { padding: var(--s4) var(--s4) var(--s2); }
 .k-details__body > :first-child { margin-top: 0; }
 .k-details__body > :last-child { margin-bottom: var(--s2); }
-.k-details__body p, .k-details__body li { font-size: var(--fs-md); }
+:where(.k-details__body) p, :where(.k-details__body) li { font-size: var(--fs-md); }   /* :where: cỡ chữ riêng của component (.k-label, .k-flow > li…) luôn thắng */
 .k-details--deep > summary { color: var(--ink-2); }
 .k-details--deep > summary::after { content: "Deep dive"; margin-left: auto; color: var(--ink-3); font: 500 var(--fs-2xs)/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; flex: none; }
 .k-reveal { margin: var(--s3) 0; }
