@@ -4,15 +4,16 @@
    Tự tính: Ea theo chiều đang xem (đỉnh khó nhất so với đáy thấp nhất trước nó), ΔH, tỉ số tốc độ exp(ΔEa / RT) khi hai đường cùng hệ số A. */
 Kit.define('chem-energy', function (Kit) {
   'use strict';
-  var V = Kit.viz, C = Kit.chemCore, h = Kit.h, R = 8.314462618e-3;       // kJ/(mol·K)
-  var SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  var V = Kit.viz, C = Kit.chemCore, h = Kit.h, GAS = { 'kJ/mol': 8.314462618e-3, 'J/mol': 8.314462618, 'kcal/mol': 1.987204e-3, eV: 8.617333e-5 };       // hằng số khí theo đơn vị năng lượng
+  var SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹', FLAT = 'Ngang mức chất đầu: ΔH bằng 0.';
   /** Ghi "H2O + ½ O2" vào <text>: phần nào đọc được là công thức thì hạ chỉ số. */
   function chem(node, s, size) {
+    function plain(t) { V.el('tspan', { text: t, dy: -(node.__off || 0) || null }, node); node.__off = 0; }
     s.split(/(\s+\+\s+)/).forEach(function (w) {
       var m = /^((?:[½¼¾\d./]+\s+)?)(\S+)$/.exec(w), f = null;
       if (m) try { f = C.parse(m[2]); } catch (e) { f = null; }
-      if (!f) { V.el('tspan', { text: w }, node); return; }
-      if (m[1]) V.el('tspan', { text: m[1] }, node);
+      if (!f) { plain(w); return; }
+      if (m[1]) plain(m[1]);
       C.svg(node, f, size);
     });
     return node;
@@ -43,25 +44,25 @@ Kit.define('chem-energy', function (Kit) {
       });
       return { label: p.label || 'Path ' + (i + 1), pts: pts };
     });
-    var many = paths.length > 1, a0 = paths[0].pts, zn = a0[a0.length - 1];
+    var many = paths.length > 1, R = GAS[unit], rate = many && !!R, a0 = paths[0].pts, zn = a0[a0.length - 1];
     paths.forEach(function (p) { f.need(p.pts[0].e === a0[0].e && p.pts[p.pts.length - 1].e === zn.e, '"' + p.label + '": chất đầu và sản phẩm phải cùng mức năng lượng với đường thứ nhất; xúc tác không đổi ΔH.'); });
 
     var facts = [], keys = {};
     paths.forEach(function (p, i) {
       p.pts.forEach(function (q, j) {
         var last = j === p.pts.length - 1, kind = j % 2 ? 'Transition state' + (p.pts.length > 3 ? ' ' + (j + 1) / 2 : '') : !j ? 'Reactants' : last ? 'Products' : 'Intermediate';
-        keys[i + '.' + j] = facts.push({ title: kind, tag: V.fmt(q.e) + ' ' + unit, text: q.text || (j % 2 ? 'Đỉnh năng lượng: liên kết cũ đang đứt, liên kết mới đang hình thành. Không tách ra được.' : !j ? 'Mức xuất phát của phản ứng.' : last ? (zn.e < a0[0].e ? 'Thấp hơn chất đầu: phản ứng toả nhiệt.' : 'Cao hơn chất đầu: phản ứng thu nhiệt.') : 'Đáy giữa hai đỉnh: chất có thật nhưng sống ngắn.') }) - 1;
+        keys[i + '.' + j] = facts.push({ title: kind, tag: V.fmt(q.e) + ' ' + unit, text: q.text || (j % 2 ? 'Đỉnh năng lượng: liên kết cũ đang đứt, liên kết mới đang hình thành. Không tách ra được.' : !j ? 'Mức xuất phát của phản ứng.' : last ? (zn.e < a0[0].e ? 'Thấp hơn chất đầu: phản ứng toả nhiệt.' : zn.e > a0[0].e ? 'Cao hơn chất đầu: phản ứng thu nhiệt.' : FLAT) : 'Đáy giữa hai đỉnh: chất có thật nhưng sống ngắn.') }) - 1;
       });
     });
     /* Xem chiều ngược thì chất đầu và sản phẩm đổi vai */
-    [['r0', a0[0], 'Products'], ['r1', zn, 'Reactants']].forEach(function (q) { keys[q[0]] = facts.push({ title: q[2], tag: V.fmt(q[1].e) + ' ' + unit, text: q[2] === 'Reactants' ? 'Mức xuất phát của phản ứng ngược.' : a0[0].e < zn.e ? 'Thấp hơn chất đầu: chiều này toả nhiệt.' : 'Cao hơn chất đầu: chiều này thu nhiệt.' }) - 1; });
+    [['r0', a0[0], 'Products'], ['r1', zn, 'Reactants']].forEach(function (q) { keys[q[0]] = facts.push({ title: q[2], tag: V.fmt(q[1].e) + ' ' + unit, text: q[2] === 'Reactants' ? 'Mức xuất phát của phản ứng ngược.' : a0[0].e < zn.e ? 'Thấp hơn chất đầu: chiều này toả nhiệt.' : a0[0].e > zn.e ? 'Cao hơn chất đầu: chiều này thu nhiệt.' : FLAT }) - 1; });
     function key(j) { var n = paths[on].pts.length - 1; return back && !j ? keys.r0 : back && j === n ? keys.r1 : keys[on + '.' + j]; }
     var info = f.info(facts, d.hint || 'Bấm một điểm trên đường để xem đó là gì.');
     var dir = f.choice({ label: 'Direction', options: [[false, 'Forward'], [true, 'Reverse']], value: false, onChange: function (v) { back = v; paint(); } });
     var pick = many ? f.choice({ label: 'Path', options: paths.map(function (p, i) { return [i, p.label]; }), value: 0, onChange: function (i) { on = i; at = null; paint(); } }) : null;
-    var out = V.ui.readouts([['ea', many ? 'Ea, this path' : 'Ea'], ['dh', 'ΔH']].concat(many ? [['k', 'Rate vs ' + paths[0].label.toLowerCase()]] : [])), dd = {}, T = 298, ctl = null, input;
+    var out = V.ui.readouts([['ea', many ? 'Ea, this path' : 'Ea'], ['dh', 'ΔH']].concat(rate ? [['k', 'Rate vs ' + paths[0].label.toLowerCase()]] : [])), dd = {}, T = 298, ctl = null, input;
     Kit.$$('dd', out).forEach(function (n) { dd[n.dataset.k] = n; });
-    if (many) {
+    if (rate) {
       var tr = d.temperature || [273, 373];
       T = Kit.clamp(298, tr[0], tr[1]);
       ctl = V.ui.controls([V.ui.range({ label: 'Temperature', min: tr[0], max: tr[1], step: 1, value: T })]); input = Kit.$('input', ctl);
@@ -76,7 +77,7 @@ Kit.define('chem-energy', function (Kit) {
       if (dd.k) dd.k.textContent = '× ' + big(Math.exp((ea(0).ea - b.ea) / (R * T)));
     }
 
-    var W = 0, H = 0, svg;
+    var W = 0, H = 0, svg, last = 0;
     function paint() {
       var had = svg && svg.contains(document.activeElement);
       f.stage.replaceChildren();
@@ -105,26 +106,26 @@ Kit.define('chem-energy', function (Kit) {
       dash(ya, back ? x0 + flat * .5 : Math.min(xd, px(cur, n) - 4), back ? px(cur, 0) : xd + 6);
       if (back) dash(yp, xh - 6, px(cur, n));
       else dash(yr, px(cur, 0), xd + 6);
-      V.vector(g, xh, ya, xh, yb, { color: 'c3', width: 2, head: 8 });
+      if (ya !== yb) V.vector(g, xh, ya, xh, yb, { color: 'c3', width: 2, head: 8 });
 
       /* Nhãn: chất ở hai đầu và chất trung gian dưới đáy; Ea, ΔH cạnh mũi tên */
       function name(q, xx, yy, anchor) { if (q.label) chem(V.el('text', { x: xx, y: yy, 'text-anchor': anchor, class: 'k-chem-energy__name k-haloed' }, g), q.label, 13); }
-      name(a0[0], x0 + 6, back ? yr - 10 : yr + 20, 'start');
-      name(zn, x1 - 4, yp + 20, 'end');
+      name(a0[0], x0 + 6, back && yr < yp ? yr - 10 : yr + 20, 'start');      // tên chất nằm phía không có mũi tên ΔH
+      name(zn, x1 - 4, !back && yp < yr ? yp - 10 : yp + 20, 'end');
       cur.pts.forEach(function (q, j) { if (j && j < n) name(q, px(cur, j), j % 2 ? y(q.e) - 10 : y(q.e) + 22, 'middle'); });
-      V.text(g, xt + 8, (yf + yt) / 2 + 4, 'Ea = ' + V.fmt(b.ea), { class: 'k-chem-energy__val', style: '--c: ' + V.textColor('c2') });
-      var lx = back ? xh + 8 : xh - 8;
-      V.text(g, lx, (ya + yb) / 2 + 4, 'ΔH = ' + (ya > yb ? '+' : '') + V.fmt((zn.e - a0[0].e) * (back ? -1 : 1)), { 'text-anchor': back ? 'start' : 'end', class: 'k-chem-energy__val', style: '--c: ' + V.textColor('c3') });
+      V.text(g, xt + 8, yf - yt < 22 ? yf + 18 : (yf + yt) / 2 + 4, 'Ea = ' + V.fmt(b.ea), { class: 'k-chem-energy__val', style: '--c: ' + V.textColor('c2') });
+      var flatH = Math.abs(ya - yb) < 22, lx = flatH ? (back ? x0 + 6 : x1 - 4) : back ? xh + 8 : xh - 8;      // ΔH nhỏ: ghi phía trên đường, sát mép
+      V.text(g, lx, flatH ? Math.min(ya, yb) - (!back && yp < yr || back && yr < yp ? 28 : 10) : (ya + yb) / 2 + 4, 'ΔH = ' + (ya > yb ? '+' : '') + V.fmt((zn.e - a0[0].e) * (back ? -1 : 1)), { 'text-anchor': back ? 'start' : 'end', class: 'k-chem-energy__val', style: '--c: ' + V.textColor('c3') });
 
       var hots = cur.pts.map(function (q, j) {
         var hg = V.el('g', null, svg), cx = px(cur, j), cy = y(q.e), sel = at === j;
         if (sel) V.halo(hg, cx, cy, { r: 6, color: 'c1' });
         V.el('circle', { cx: cx, cy: cy, r: 22, fill: 'transparent' }, hg);
         V.marker(hg, j % 2 ? 'dot' : 'ring', cx, cy, { r: sel ? 6 : 5, color: 'c1' });
-        f.hot(hg, { label: facts[key(j)].title, pressed: sel, on: function () { at = sel ? null : j; paint(); } });
+        f.hot(hg, { label: facts[key(j)].title, pressed: sel, on: function () { last = j; at = sel ? null : j; paint(); } });
         return hg;
       });
-      if (had && at != null) hots[at].focus();
+      if (had) hots[at == null ? last : at].focus();
       info.show(at == null ? null : key(at));
       read();
     }

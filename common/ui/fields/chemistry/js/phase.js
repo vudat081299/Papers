@@ -87,6 +87,7 @@ Kit.define('chem-phase', function (Kit) {
       live = V.el('g', null, svg);
       names = sum.map(function (c, i) {
         var t = V.text(svg, c[2] ? c[0] / c[2] : 0, c[2] ? c[1] / c[2] + 5 : 0, '', { 'text-anchor': 'middle', class: 'k-chem-phase__name' }), w = i === 3 ? ['Super-', 'critical'] : [NAMES[i]];
+        if (i < 3 && c[2] / 32 * fr.w / 48 < 60) t.setAttribute('transform', 'rotate(-90 ' + t.getAttribute('x') + ' ' + (t.getAttribute('y') - 5) + ')');      // vùng hẹp: viết dọc
         if (c[2] > 8 && (i < 3 || (fr.x1 - xc > 60 && yc - fr.y1 > 36))) w.forEach(function (s, k) { V.el('tspan', { text: s, x: t.getAttribute('x'), dy: k ? 16 : w.length > 1 ? -8 : null }, t); });
         return t;
       });

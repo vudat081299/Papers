@@ -37,8 +37,9 @@ Kit.define('chem-electrons', function (Kit) {
       var el = d.element ? E.get(d.element) : null, rg = d.range || [1, Math.max(36, el ? E.list.filter(function (e) { return e.period === el.period; }).pop().z : 0)];
       f.need(!d.element || el, 'Không có nguyên tố "' + d.element + '".');
       f.need(rg[0] >= 1 && rg[1] <= 118 && rg[0] < rg[1], '"range": [Z đầu, Z cuối], trong 1 tới 118.');
+      f.need(!el || (el.z >= rg[0] && el.z <= rg[1]), '"element": ' + d.element + ' (Z = ' + (el && el.z) + ') nằm ngoài "range".');
       list = V.range(rg[1] - rg[0] + 1).map(function (i) { return { z: rg[0] + i, q: 0, key: E.list[rg[0] + i - 1].sym }; });
-      at = el ? Math.max(0, el.z - rg[0]) : 0;
+      at = el ? el.z - rg[0] : 0;
     }
     var rows = 1, cols = 3, facts = [];
     list.forEach(function (s) {
@@ -47,7 +48,7 @@ Kit.define('chem-electrons', function (Kit) {
       s.a.forEach(function (x) { ROWS.forEach(function (r, i) { if (r.some(function (y) { return y[0] === x[0] && y[1] === x[1]; })) rows = Math.max(rows, i + 1); }); if (x[1] === 3) cols = 4; });
       var o = !s.q && odd(s.z), text = notes[s.key];
       if (!text && o) text = 'Quy tắc n + ℓ đoán ' + o[0] + '; thực tế là ' + o[1] + '.';
-      if (!text && s.q > 0 && (e.block === 'd' || e.block === 'f')) text = 'Tạo ion dương thì mất electron ' + e.period + 's trước, dù phân lớp này được điền trước ' + (e.block === 'd' ? (e.period - 1) + 'd' : (e.period - 2) + 'f') + '.';
+      if (!text && s.q > 0 && (e.block === 'd' || e.block === 'f') && C.shells(s.z).some(function (x) { return x[0] === e.period; })) text = 'Tạo ion dương thì mất electron ' + e.period + 's trước, dù phân lớp này được điền trước ' + (e.block === 'd' ? (e.period - 1) + 'd' : (e.period - 2) + 'f') + '.';
       s.info = text ? facts.push({ title: o ? 'Exception to the filling rule' : e.name, text: text }) - 1 : null;
     });
     if (cols === 4) rows = Math.max(rows, 6);
@@ -109,7 +110,7 @@ Kit.define('chem-electrons', function (Kit) {
       wrap.replaceChildren(svg);
       var a = V.el('g', null, svg);
       V.vector(a, x0 - 6, H - 8, x0 - 6, 14, { color: 'viz-axis' });
-      V.text(a, x0 - 12, H / 2, 'Filling order', { 'text-anchor': 'middle', class: 'k-t-muted', transform: 'rotate(-90 ' + (x0 - 12) + ' ' + H / 2 + ')', style: 'font-size: 11.5px' });
+      if (H > 96) V.text(a, x0 - 12, H / 2, 'Filling order', { 'text-anchor': 'middle', class: 'k-t-muted', transform: 'rotate(-90 ' + (x0 - 12) + ' ' + H / 2 + ')', style: 'font-size: 11.5px' });
       g = V.el('g', null, svg);
       paint();
     });

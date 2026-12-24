@@ -50,8 +50,11 @@ Kit.define('chem-titration', function (Kit) {
 
     var cur = Math.max(0, ind.map(function (r) { return r.fit; }).indexOf('good')), v = +(eq[0] / 2).toFixed(2);
     var info = f.info(ind.map(function (r) { return { title: r.title, tag: 'pH ' + V.fmt(r.lo, 1) + '–' + V.fmt(r.hi, 1), text: r.text }; }), '');
-    var pick = f.choice({ label: 'Indicator', options: ind.map(function (r, i) { return [i, r.name]; }), value: cur, onChange: function (i) { cur = i; paint(); } });
-    var name = h('span', null, [t.name ? C.html(t.name) : 'Titrant', ' added']);
+    function use(i) { cur = i; paint(); }
+    var pick = ind.length > 4 || ind.map(function (r) { return r.name; }).join('').length > 52       // nhiều chỉ thị thì chọn bằng danh sách
+      ? h('select', { class: 'k-select', 'data-k-size': 'sm', 'aria-label': 'Indicator', onchange: function (e) { use(e.target.selectedIndex); } }, ind.map(function (r, i) { return h('option', { selected: i === cur }, r.name); }))
+      : f.choice({ label: 'Indicator', options: ind.map(function (r, i) { return [i, r.name]; }), value: cur, onChange: use });
+    var name = h('span', null, [t.name ? C.prose(t.name) : 'Titrant', ' added']);
     var ctl = V.ui.controls([V.ui.range({ label: name, min: 0, max: max, step: .05, value: v, attrs: { 'aria-label': (t.name || 'Titrant') + ' added, mL' } })]), input = Kit.$('input', ctl);
     var out = V.ui.readouts([['p', 'pH'], ['e', 'To equivalence'], ['c', 'Colour']]), dd = {};
     Kit.$$('dd', out).forEach(function (n) { dd[n.dataset.k] = n; });
