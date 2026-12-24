@@ -30,6 +30,11 @@ Kit.thumbs.add(function (d) {
       return wire(rh[0], rh[1]) + wire(rh[2], rh[3]) + wire(rh[3], rh[4]) + map(y, function (v, i) { return rep(i % 2 ? 8 : 6, function (k) {
         var on = key(i, k); return (on ? R(X(k) - 1.5, v - 5.5, 18, 11, 3, { f: 'a1', s: 'a', w: 1.2 }) : '') + tb(X(k) + (on ? 1.5 : 0), v, on ? 12 : 15, on ? 'a' : 'ink', 3.4) + (k % 2 ? C(X(k) + 7.5, v - 11, k === 3 ? 3 : 2.8, { f: k === 3 ? 'g5' : 'card', s: k === 3 ? 'g5' : 'g4', w: 1.5 }) : ''); }) +
         rep(i % 2 ? 3 : 2, function (k) { return P(D('M', X(k * 2 + 2) - 3.4, v - 7, 'v13'), { s: 'axis', w: 1 }); }); });
+    },
+    'lang-gloss': function () {   // một từ bốn hình vị, hai hàng thẳng cột, bản dịch dưới cùng
+      var c = [[16, 38, 0], [60, 32, 1], [98, 44, 2], [148, 36, 1]];
+      return tb(16, 22, 96, 'ink', 6) + map(c, function (m, i) { var hot = m[2] === 2; return card(m[0], 38, m[1], 50, 6, hot ? 'a1' : m[2] ? 'g1' : 'card', hot ? 'a' : m[2] ? 'g3' : 'edge') + tb(m[0] + 7, 52, m[1] - 14, hot ? 'a' : m[2] ? 'g5' : 'ink', 4.4) + P(D('M', m[0] + 5, 63, 'h', m[1] - 10), { s: hot ? 'a' : 'g2', w: 1 }) +
+        R(m[0] + 7, 71, m[1] - 14, 7, 2, { f: hot ? 'a' : m[2] ? 'g4' : 'mute' }) + (i ? P(D('M', m[0] - 5, 63, 'h4'), { s: 'axis', w: 1.8 }) : ''); }) + tb(16, 106, 8, 'mute') + run(28, 106, [[34, 'axis'], [22, 'axis'], [44, 'axis']]);
     }
   };
 });

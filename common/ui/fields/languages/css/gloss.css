@@ -1,0 +1,23 @@
+/* INTERLINEAR GLOSS — mỗi hình vị một cột hai hàng (hình vị, gloss), từ cách từ. Ngọc: hình vị ngữ pháp; chữ thường: nghĩa từ vựng. JS: js/gloss.js */
+.k-lang-gloss { --k-reserve: 550px; }
+@media (max-width: 640px) { .k-lang-gloss { --k-reserve: 700px; } }
+.k-lang-gloss .k-lang-gloss__list { display: grid; gap: var(--s5); margin: 0; padding: var(--s3) var(--s2); list-style: none; }
+.k-lang-gloss .k-lang-gloss__list > li { display: grid; grid-template-columns: 30px minmax(0, 1fr); margin: 0; }
+.k-lang-gloss__list > li + li { padding-top: var(--s5); border-top: 1px solid var(--viz-edge); }
+.k-lang-gloss__no { padding-top: 5px; color: var(--ink-3); font: 500 var(--fs-sm)/1.4 var(--mono); }
+.k-lang-gloss__top { display: flex; align-items: center; gap: var(--s1); margin-bottom: var(--s2); }
+.k-lang-gloss .k-lang-gloss__text { margin: 0; color: var(--ink); font-size: var(--fs-lg); font-weight: 600; line-height: 1.6; }
+.k-lang-gloss__words { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4); }
+.k-lang-gloss__word { display: flex; flex-wrap: wrap; gap: 3px 0; }
+.k-lang-gloss__m { display: grid; justify-items: start; gap: 1px; min-width: 24px; padding: 5px 5px 4px; border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: var(--ink); text-align: left; cursor: pointer; --ring-gap: 0px; }
+.k-lang-gloss__m:first-child { margin-left: -5px; }
+.k-lang-gloss__m.is-gram .k-lang-gloss__s { color: color-mix(in oklab, var(--viz-4) 76%, var(--ink)); font-weight: 650; }
+.k-lang-gloss__s { font-size: 17px; font-style: italic; line-height: 1.35; white-space: nowrap; }
+.k-lang-gloss__g { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.4; white-space: nowrap; }
+.k-lang-gloss__m i { margin: 0 2px 0 -4px; color: var(--ink-3); font-style: normal; font-weight: 400; }
+.k-lang-gloss__sc { font-size: 12px; font-weight: 550; letter-spacing: .04em; }
+@media (hover: hover) { .k-lang-gloss__m:hover { background: var(--chip); } }
+.k-lang-gloss__m[aria-pressed=true] { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 14%, var(--viz-card)); }
+.k-lang-gloss .k-lang-gloss__free { margin: var(--s2) 0 0; color: var(--ink); font-size: var(--fs-md); line-height: 1.55; }
+.k-lang-gloss .k-lang-gloss__note { margin: 2px 0 0; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
+@media (pointer: coarse) { .k-lang-gloss__m { min-width: 40px; min-height: var(--h-touch); } }

@@ -122,3 +122,28 @@ Dùng cho nhịp và luật thơ: trọng âm tiếng Anh, bằng trắc tiếng
 
 - Tên chân (iamb, trochee, spondee…), tên nhịp tính từ dấu `*`; chân khác chân nền được tô là chân thay thế.
 - Kiểm lục bát không xét âm có thật sự vần hay không, chỉ nối đúng vị trí.
+
+### Interlinear gloss — `css/gloss.css`, `js/gloss.js` <!-- #gloss -->
+
+Demo: [kits/languages.html#gloss](../../../../kits/languages.html#gloss)
+
+Dùng cho ví dụ ngôn ngữ học theo quy ước Leipzig.
+
+```html
+<figure class="k-viz k-lang-gloss">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interlinear gloss</span>Turkish</h3></header>
+  <script type="application/json">
+  { "examples": [{ "lang": "tr", "text": "Evlerimizde kalıyorlar.", "morphemes": "ev-ler-imiz-de kal-ıyor-lar",
+      "gloss": "house-PL-1PL.POSS-LOC stay-PROG-3PL", "free": "Họ đang ở trong những ngôi nhà của chúng tôi." }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `morphemes`, `gloss` | hai dòng khớp nhau từng từ, từng dấu: `-` phụ tố, `=` clitic, `~` láy. Lệch thì hình báo số thứ tự từ sai |
+| `text`, `free`, `note` | câu gốc, bản dịch, ghi chú |
+| `translit` | `true`: `morphemes` là phiên âm Latin |
+| `abbr` | thêm ký hiệu riêng: `{ "HON": "kính ngữ" }` |
+
+- Nghĩa của ký hiệu (NOM, ACC, 1PL…) có sẵn, bấm hình vị để xem.

@@ -275,6 +275,38 @@
                 </div>
                 <p><a href="../kit-reference.html?field=languages#verse" lang="en">Full API reference</a></p>
               </template>
+              <template id="gloss" data-title="Interlinear gloss" data-thumb="lang-gloss" data-keywords="leipzig hinh vi ngon ngu hoc morpheme glossing linguistics clitic case tieng nhat tho nhi ky latin">
+                <p>Ba dòng theo quy ước Leipzig: hình vị, gloss, bản dịch. Hai dòng đầu phải khớp từng từ, từng dấu nối; lệch thì hình báo đúng chỗ sai.</p>
+                <div class="k-specimen k-specimen--plain" data-label="Two kinds of language" data-files="fields/languages/js/gloss.js · fields/languages/css/gloss.css">
+                  <figure class="k-viz k-lang-gloss">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interlinear gloss</span>Turkish and Vietnamese</h3></header>
+                    <script type="application/json">
+                    {
+                      "examples": [
+                        { "lang": "tr", "text": "Evlerimizde kalıyorlar.", "morphemes": "ev-ler-imiz-de kal-ıyor-lar", "gloss": "house-PL-1PL.POSS-LOC stay-PROG-3PL", "free": "Họ đang ở trong những ngôi nhà của chúng tôi." },
+                        { "lang": "vi", "text": "Tôi nuôi ba con mèo.", "morphemes": "tôi nuôi ba con mèo", "gloss": "1SG raise three CLF cat", "free": "I keep three cats." }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Tiếng Thổ Nhĩ Kỳ xếp nhiều phụ tố vào một từ; tiếng Việt mỗi từ một hình vị.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Marking subject and object" data-files="fields/languages/js/gloss.js · fields/languages/css/gloss.css">
+                  <figure class="k-viz k-lang-gloss">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interlinear gloss</span>Japanese and Latin</h3></header>
+                    <script type="application/json">
+                    {
+                      "examples": [
+                        { "lang": "ja", "translit": true, "text": "太郎が本を読んだ。", "morphemes": "Tarō=ga hon=o yon-da", "gloss": "Taro=NOM book=ACC read-PST", "free": "Taro đã đọc sách." },
+                        { "lang": "la", "text": "Puella rosam amat.", "morphemes": "puell-a ros-am ama-t", "gloss": "girl-NOM.SG rose-ACC.SG love-PRS.3SG", "free": "Cô gái yêu hoa hồng." }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Dấu = nối một trợ từ bám, dấu - nối một phụ tố.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=languages#gloss" lang="en">Full API reference</a></p>
+              </template>
           </div>
         </section>
 
