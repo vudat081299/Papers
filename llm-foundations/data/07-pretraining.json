@@ -141,7 +141,7 @@
           "toc": "GPT-3: few-shot",
           "text": "GPT-3: no fine-tuning, just examples in the prompt"
         },
-        "GPT-3 (2020): cùng ý tưởng nhưng 175 tỉ parameter (gấp 10 lần mọi mô hình ngôn ngữ không thưa trước đó), train trên 300 tỉ token. Phát hiện chính: mô hình làm được tác vụ mới chỉ bằng cách đọc mô tả và vài ví dụ trong [[prompt]] — gọi là [[in-context learning]]. Không có gradient, weight không đổi.",
+        "GPT-3 (2020): cùng ý tưởng nhưng 175 tỉ parameter (gấp 10 lần mọi mô hình ngôn ngữ không thưa trước đó), train trên 300 tỉ token. Phát hiện chính: mô hình làm được tác vụ mới chỉ bằng cách đọc mô tả và vài ví dụ trong [[prompt]] — gọi là [[in-context learning]]. Không có gradient, weight không đổi. Trong ví dụ dưới, dòng bắt đầu bằng `#` là chú thích, không nằm trong prompt.",
         {
           "type": "code",
           "text": "# mô tả tác vụ\nDịch tiếng Anh sang tiếng Pháp:\n# ví dụ 1\nsea otter => loutre de mer\n# câu cần làm\ncheese =>"
@@ -255,7 +255,7 @@
           "legend": [
             ["$\\mathrm{PPL}$", "\"mô hình phân vân giữa khoảng bao nhiêu lựa chọn\""]
           ],
-          "say": "Đọc thành lời: lấy e mũ loss trung bình. Loss 0.195 ↔ [[Perplexity]] 1.22. Đoán đều trên 50,257 token (kích thước vocabulary của GPT-2, GPT-3 dùng lại; nguồn: bài GPT-2, Radford et al. 2019) ↔ loss $\\ln50257=10.82$ nat."
+          "say": "Đọc thành lời: lấy e mũ loss trung bình. Loss 0.195 ↔ [[Perplexity]] 1.22. Đoán đều trên 50,257 token (kích thước vocabulary của GPT-2, GPT-3 dùng lại; nguồn: bài GPT-2, Radford et al. 2019) ↔ loss $\\ln50257=10.82$ nat (nat: đơn vị của loss khi dùng log tự nhiên; 1 nat ≈ 1.44 bit)."
         },
         {"type": "h3", "id": "finetune-eq", "toc": "Fine-tuning objective", "text": "Supervised fine-tuning objective"},
         {
@@ -495,7 +495,7 @@
           "title": "Pitfall · \"Đoán token tiếp theo thì chỉ học được ngữ pháp\"",
           "kind": "warn",
           "blocks": [
-            "Để đoán tốt trên văn bản đa dạng, mô hình phải nắm cả kiến thức thế giới và quy luật suy luận xuất hiện trong văn bản — dù vẫn sai ở nhiều chỗ (GPT-3 cộng 2 chữ số đúng 100% nhưng cộng 3 chữ số chỉ 80.2% ở few-shot)."
+            "Để đoán tốt trên văn bản đa dạng, mô hình phải nắm cả kiến thức thế giới và quy luật suy luận xuất hiện trong văn bản — dù vẫn sai ở nhiều chỗ (GPT-3 cộng 2 chữ số đúng 100% nhưng cộng 3 chữ số chỉ khoảng 80% ở few-shot; §3.9.1 của bài ghi 80.2%, Table 3.9 ghi 80.4%)."
           ]
         },
         {

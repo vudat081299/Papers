@@ -198,7 +198,7 @@
         {
           "type": "viz",
           "id": "viz-xor-network",
-          "texts": {"note-A": "Một neuron: output 1 khi z > 0. Đường đứt là z = 0.", "note-B": "h₁ = ReLU(x₁+x₂), h₂ = ReLU(x₁+x₂−1), y = h₁ − 2h₂. Vùng \"1\" là dải giữa hai đường đứt.", "note-C": "Bỏ ReLU: y = (x₁+x₂) − 2(x₁+x₂−1) = −(x₁+x₂) + 2 — lại là một mặt phẳng nghiêng, chỉ một đường ranh giới."},
+          "texts": {"note-A": "Một neuron: output 1 khi z > 0. Đường đứt là z = 0: chỗ output vượt mốc 0.5.", "note-B": "h₁ = ReLU(x₁+x₂), h₂ = ReLU(x₁+x₂−1), y = h₁ − 2h₂. Vùng \"1\" là dải giữa hai đường đứt.", "note-C": "Bỏ ReLU: y = (x₁+x₂) − 2(x₁+x₂−1) = −(x₁+x₂) + 2 — lại là một mặt phẳng nghiêng, chỉ một đường ranh giới."},
           "title": "XOR: one straight line is not enough",
           "goal": "Thấy một neuron (một đường thẳng) không tách được XOR, còn 2 neuron ẩn + ReLU thì được — và bỏ ReLU thì lại mất khả năng ấy.",
           "caption": [

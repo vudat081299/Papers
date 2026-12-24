@@ -51,7 +51,7 @@
      "text": "Log-log plots and power laws"
     },
     "Trước hết, một mẹo vẽ đồ thị. Trên trục số thường, mỗi vạch cách nhau một lượng **cộng thêm** bằng nhau: 0, 10, 20, 30… Trên trục **log**, mỗi vạch cách nhau một lần **nhân** bằng nhau: 1, 10, 100, 1000… Trục log giúp vẽ chung số rất nhỏ và số rất lớn trên một hình. [[log-log-plot|Đồ thị log-log]] là đồ thị có **cả hai** trục là trục log.",
-    "[[Power law]] (luật luỹ thừa) là dạng quan hệ $L=(N_c/N)^{\\alpha_N}$: $N$ tăng thì $L$ giảm, nhưng giảm theo **tỉ lệ**, không theo lượng cố định. Kaplan đo được $\\alpha_N\\approx0.076$ và $N_c\\approx8.8\\times10^{13}$. Ở đây $L$ là [[Cross-Entropy Loss]] (đơn vị nat/token — càng nhỏ càng đoán chữ giỏi). Tính thử:",
+    "[[Power law]] (luật luỹ thừa) là dạng quan hệ $L=(N_c/N)^{\\alpha_N}$: $N$ tăng thì $L$ giảm, nhưng giảm theo **tỉ lệ**, không theo lượng cố định. Kaplan đo được $\\alpha_N\\approx0.076$ và $N_c\\approx8.8\\times10^{13}$. Ở đây $L$ là [[Cross-Entropy Loss]] (đơn vị nat/token, nat là đơn vị khi dùng log tự nhiên; càng nhỏ càng đoán chữ giỏi). Tính thử:",
     {
      "type": "table",
      "variants": [
@@ -407,7 +407,7 @@
      ],
      "alt": [
       "Công thức: $\\hat L(N,D)=1.69+406.4/N^{0.34}+410.7/D^{0.28}$ với $D=C/(6N)$. Tại $C=5.76\\times10^{23}$: cực tiểu $N_{opt}\\approx32.2$B, $D\\approx2.98$T, $\\hat L\\approx1.931$; điểm 20 token/param: $N\\approx69.3$B, $D\\approx1.39$T, $\\hat L\\approx1.937$. Trên cùng đường: 10B → 1.947, 40B → 1.931, 70B → 1.938, 175B → 1.963, 280B → 1.984, 530B → 2.021.",
-      "Tại $C=10^{21}$: $N_{opt}\\approx1.8$B ($D/N\\approx50$); điểm 20 token/param $N\\approx2.9$B, $\\hat L\\approx2.335$. Mô hình thật: GPT-3 (175B, 300B, $6ND=3.15\\times10^{23}$) $\\hat L=2.002$; Gopher (280B, 300B, $5.04\\times10^{23}$) $\\hat L=1.993$; Chinchilla (70B, 1.4T, $5.88\\times10^{23}$) $\\hat L=1.937$. Kết luận bằng lời: mục \"Kaplan vs Chinchilla\" và \"Quy tắc nhanh\" ở trên."
+      "Tại $C=10^{21}$: $N_{opt}\\approx1.8$B ($D/N\\approx50$); điểm 20 token/param $N\\approx2.9$B, $\\hat L\\approx2.335$. Mô hình thật: GPT-3 (175B, 300B, $6ND=3.15\\times10^{23}$) $\\hat L=2.002$; Gopher (280B, 300B, $5.04\\times10^{23}$) $\\hat L=1.993$; Chinchilla (70B, 1.4T, $5.88\\times10^{23}$) $\\hat L=1.937$. Kết luận bằng lời: mục \"Kaplan vs Chinchilla\" và \"Rule of thumb: 20 tokens per parameter\" ở trên."
      ]
     }
    ]

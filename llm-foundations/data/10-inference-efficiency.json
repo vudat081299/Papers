@@ -117,7 +117,7 @@
           "id": "viz-kv-cache-race",
           "title": "Generating tokens: no cache vs cache",
           "attrs": {"data-k-minfont": ""},
-          "goal": "Thấy không cache phải tính lại K,V của mọi token cũ ở mỗi bước (chi phí tăng dần), có cache chỉ tính cho token mới (chi phí mỗi bước không đổi) nhưng bộ nhớ cache lớn dần.",
+          "goal": "Thấy không cache phải tính lại K,V của mọi token cũ ở mỗi bước (chi phí tăng dần), có cache thì sau lượt đọc prompt, mỗi bước chỉ tính K,V cho 1 token mới, nhưng bộ nhớ cache lớn dần.",
           "caption": [
             "Bấm Step để sinh từng token, Play để chạy liền, kéo P và T để đổi độ dài. **Để ý:** ở mỗi bước, có cache vẫn phải làm attention của 1 query với toàn bộ cache (chi phí đọc bộ nhớ tăng theo độ dài) — cache bỏ được phần **tính lại**, không bỏ được việc **đọc**.",
             {"type": "details", "summary": "About this figure", "blocks": [
@@ -264,7 +264,7 @@
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy sai số tăng khi giảm số bit; một outlier (như các chiều lớn trong activation) làm hỏng độ chính xác của cả nhóm; chia nhóm nhỏ, mỗi nhóm một scale, giảm tác hại. 8 số là số đặt tay, cùng bộ số với ví dụ absmax ở trên.",
           "caption": [
-            "Kéo chấm tròn để đổi số; chọn số bit, số nhóm; *Add outlier* đặt $x_4=8$. **Để ý:** bật outlier rồi chọn 2 nhóm — nhóm không chứa outlier giữ độ chính xác tốt.",
+            "Kéo chấm tròn để đổi số; chọn số bit, số nhóm; *Add outlier* đặt $x_4=8$. **Để ý:** chọn 4 bit, bật outlier rồi chọn 2 nhóm: $x_5$–$x_8$ (nhóm không có outlier) hết bị làm tròn về 0. *Max error* vẫn là 0.5 vì nó đo cả nhóm chứa outlier.",
             {"type": "details", "summary": "About this figure", "blocks": [
               "Chấm tròn là số gốc $x_i$, chấm vuông là giá trị khôi phục $\\hat x_i$, đoạn nối là sai số; vạch mờ là các mức lượng tử. Làm tròn kiểu \"nửa về số chẵn\" (như NumPy).",
               "Đó là lý do các phương pháp thực tế dùng [[Scale]] theo hàng hoặc theo nhóm nhỏ (ví dụ 64–128 phần tử); với outlier trong activation, chia nhóm theo hàng không đủ vì outlier nằm trong mọi hàng ở cùng vài cột — nên LLM.int8() tách hẳn các cột ấy ra.",
@@ -343,10 +343,10 @@
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy mỗi token chỉ kích hoạt top-k expert; đếm tải mỗi expert; thấy tác dụng của loss cân bằng. **Logits router đặt tay để minh hoạ**, không lấy từ mô hình thật.",
           "caption": [
-            "Rê chuột hoặc chạm một token để xem 4 logit, softmax, top-k và hệ số gate của nó; đường càng dày thì gate càng lớn. **Để ý:** kéo λ lớn → E1 quá tải, vượt [[capacity-factor|capacity]] → token bị drop; aux loss tăng. Bật *Balancing pressure* → tải đều hơn.",
+            "Rê chuột hoặc chạm một token để xem 4 logit, softmax, top-k và hệ số gate của nó; đường càng dày thì gate càng lớn. **Để ý:** kéo λ lớn → E1 quá tải, vượt [[capacity-factor|capacity]] → lượt gửi vượt mức bị drop; aux loss tăng. Bật *Balancing pressure* → tải đều hơn.",
             {"type": "details", "summary": "About this figure", "blocks": [
               "Ở top-2, gate được chuẩn hoá lại trên 2 expert được chọn (như Mixtral); ở top-1, gate là chính xác suất router (như Switch). Khi kéo λ hay bật áp lực cân bằng, \"Logits + bias\" là logit sau khi cộng bias — chính là thứ softmax nhận.",
-              "Thanh trong hộp expert là số token được gửi tới, vạch đỏ là capacity. Token vượt capacity bị \"drop\": đường đứt màu đỏ, token đi thẳng qua residual.",
+              "Thanh trong hộp expert là số token được gửi tới, vạch đỏ là capacity. Lượt gửi vượt capacity bị \"drop\" (đường đứt màu đỏ). Ở top-2, expert còn lại vẫn có thể xử lý token; token chỉ đi thẳng qua residual khi mọi lượt gửi của nó bị drop, như ở top-1 của Switch.",
               "\"Balancing pressure\" là minh hoạ định tính: trừ vào logit mỗi expert $0.5\\times(l_i/\\bar l-1)$, với $l_i$ là tải của expert và $\\bar l$ là tải trung bình, lặp 5 vòng. Nó không phải thuật toán train thật — thật là gradient của aux loss qua [[Load Balancing]]."
             ]}
           ],
@@ -501,7 +501,7 @@
             {
               "type": "ul",
               "items": [
-                "**Weight-only vs weight+activation**: weight-only (GPTQ, AWQ) giảm bộ nhớ và băng thông, tính vẫn ở FP16; W8A8 (LLM.int8(), SmoothQuant) lượng tử hoá cả activation để nhân INT8 thật — nên phải đối phó với outlier trong activation. {.k-muted|AWQ (Lin et al. 2023) và SmoothQuant (Xiao et al. 2022) không có thẻ ở mục Bài báo gốc — đọc thêm.}",
+                "**Weight-only vs weight+activation**: weight-only (GPTQ, AWQ) giảm bộ nhớ và băng thông, tính vẫn ở FP16; W8A8 (LLM.int8(), SmoothQuant) lượng tử hoá cả activation để nhân INT8 thật — nên phải đối phó với outlier trong activation. {.k-muted|AWQ (Lin et al. 2023) và SmoothQuant (Xiao et al. 2022) không có thẻ ở mục Papers — đọc thêm.}",
                 "**[[Post-training Quantization]] (PTQ) vs quantization-aware training (QAT)**: PTQ lượng tử hoá sau khi train (rẻ, phổ biến); QAT mô phỏng lượng tử hoá trong lúc train.",
                 "**Độ mịn của scale:** per-tensor → per-channel/hàng (vector-wise trong LLM.int8()) → per-group (64–128 phần tử) — mịn hơn thì chính xác hơn, tốn thêm bộ nhớ cho scale.",
                 "**GPTQ:** lượng tử hoá từng cột weight và **bù sai số** vào các cột chưa lượng tử dựa trên thông tin bậc hai (xấp xỉ Hessian từ dữ liệu hiệu chỉnh); 175B xuống 3–4 bit trong ~4 GPU-giờ, suy giảm không đáng kể; tăng tốc inference ~3.25× (3 bit trên 1 A100 so với FP16 trên 5 A100) và ~4.5× (3 bit trên 2 A6000 so với FP16 trên 8 A6000).",
@@ -540,7 +540,7 @@
               "items": [
                 "**Shazeer et al. 2017:** sparsely-gated MoE với **noisy top-k gating** (thêm nhiễu học được vào logit trước top-k để cân bằng), giữa các layer LSTM; tới 137B parameter, tăng capacity >1000× với chi phí tính toán tăng ít; hai loss cân bằng: importance $w_{imp}\\cdot CV(\\text{Importance})^2$ và load $w_{load}\\cdot CV(\\text{Load})^2$ (CV = hệ số biến thiên).",
                 "**Switch Transformer 2021:** đơn giản hoá thành **top-1**; sức chứa mỗi expert (expert capacity) = (số token trong batch / số expert) × capacity factor; token vượt capacity bị bỏ qua (đi qua residual); tới 1.6T parameter; tới 7× tăng tốc pre-training so với T5-Base/T5-Large với cùng tài nguyên tính toán.",
-                "**Mixtral 8x7B (2024):** 8 expert SwiGLU/layer, top-2, 47B tổng / 13B active.",
+                "**Mixtral 8x7B (2024):** 8 expert (FFN kiểu SwiGLU) mỗi layer, top-2, 47B tổng / 13B active.",
                 "Bản thân bảng kết quả Transformer 2017 đã có một mô hình MoE (Shazeer 2017) làm đối thủ (EN-DE 26.03 BLEU).",
                 "**Chi phí ẩn:** tất cả expert phải nằm trong bộ nhớ; giao tiếp giữa GPU khi expert nằm trên nhiều máy (expert parallelism); train kém ổn định hơn; fine-tune dễ overfit hơn."
               ]
@@ -797,7 +797,7 @@
             {"type": "h3", "text": "Problem"},
             "Mô hình dense mạnh thì tốn compute cho mỗi token.",
             {"type": "h3", "text": "Key idea"},
-            "8 expert SwiGLU mỗi layer, top-2, softmax trên 2 logit được chọn.",
+            "8 expert (FFN kiểu SwiGLU) mỗi layer, top-2, softmax trên 2 logit được chọn.",
             {"type": "h3", "text": "Results"},
             "47B tổng, 13B active; cạnh tranh với các mô hình dense lớn hơn nhiều. Phân tích routing: expert gắn với cú pháp/token hơn là chủ đề.",
             {"type": "h3", "text": "Why it matters for LLMs"},

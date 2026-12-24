@@ -192,7 +192,7 @@
           "caption": [
             "Kéo β (thang log, 0.05 → 100) hoặc bấm nút β có sẵn, rồi bật *Reward model is wrong*: r(D bịa) đổi từ −1 thành 3 — reward model bị lừa. **Để ý:** khi reward model sai, β nhỏ làm $\\pi^*$ dồn vào câu **bịa** — minh hoạ [[reward hacking]] / tối ưu quá đà; β lớn bảo vệ nhờ giữ gần SFT.",
             {"type": "details", "summary": "About this figure", "blocks": [
-              "Cột xám = $\\pi_{SFT}$, cột màu = $\\pi^*$; đồ thị phải là đường cong đánh đổi E\\[r\\] theo KL khi β chạy hết dải, chấm tròn là β hiện tại. \"True quality\" vẫn tính D = −1.",
+              "Cột xám = $\\pi_{SFT}$, cột màu = $\\pi^*$; đồ thị bên phải là đường cong đánh đổi E\\[r\\] theo KL khi β chạy hết dải, chấm tròn là β hiện tại. \"True quality\" vẫn tính D = −1.",
               "Đây là bài toán một bước (bandit) có nghiệm dạng đóng; PPO thật tối ưu xấp xỉ bằng gradient trên không gian câu trả lời khổng lồ, không đạt đúng nghiệm này."
             ]}
           ],
@@ -375,7 +375,7 @@
                 ["PPO clip, nhiệt độ", "clip ratio 0.2; sampling temperature 1 {.k-muted|(C.4)}"],
                 [
                   "Advantage, EMA",
-                  "GAE không chiết khấu (discount 1); EMA của weight, decay 0.992 {.k-muted|(C.4)}"
+                  "GAE (cách ước lượng advantage từ reward và value model), không chiết khấu (discount 1); EMA (trung bình trượt) của weight, decay 0.992 {.k-muted|(C.4)}"
                 ],
                 [
                   "Value function",

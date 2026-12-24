@@ -280,7 +280,7 @@
           "caption": [
             "Đọc từ trên xuống. Bấm Next → để đi từng bước; khối đang xét sáng lên. **Để ý:** attention là bước duy nhất trộn thông tin giữa các token; FFN, LayerNorm và residual xử lý từng token riêng.",
             {"type": "details", "summary": "The 2017 encoder–decoder", "blocks": [
-              "Bật *Encoder–decoder* để xem bản gốc 2017 dùng cho dịch máy: thêm cột encoder và sub-layer cross-attention, LayerNorm chuyển sang *Post-LN* như trong bài (bấm *Pre-LN* nếu muốn so sánh). Encoder output cho K và V, decoder cho Q.",
+              "Bật *Encoder–decoder* để xem bản gốc 2017 dùng cho dịch máy: thêm cột encoder và sub-layer cross-attention, LayerNorm chuyển sang *Post-LN* như trong bài (bấm *Pre-LN* nếu muốn so sánh). Encoder output cho K và V, decoder cho Q. Shape trong hình vẫn theo cỡ GPT-1 (768 và 3072); bản 2017 dùng 512 và 2048.",
               "Xác suất ở bước 8 là minh hoạ (logits đặt tay)."
             ]}
           ],
@@ -579,7 +579,7 @@
               "rows": [
                 ["Vị trí", "Sin/cos cộng vào embedding", "RoPE (rotary position embedding)"],
                 ["Chuẩn hoá", "LayerNorm, post-LN", "RMSNorm, pre-LN"],
-                ["FFN", "ReLU", "SwiGLU"],
+                ["FFN", "ReLU", "SwiGLU: thêm một nhánh cổng nhân vào, activation Swish"],
                 [
                   "Key/value",
                   "Mỗi head một cặp",

@@ -279,7 +279,7 @@
             "Kéo-thả một điểm (hoặc Tab tới điểm rồi dùng phím mũi tên). Mũi tên liền đi từ A tới B; mũi tên đứt là cùng mũi tên đó đặt ở C, đầu của nó là ★ = B − A + C. **Để ý:** analogy ở đây chính xác chỉ vì dữ liệu đặt tay \"song song hoàn hảo\"; kéo lệch một điểm là kết quả không còn đúng tuyệt đối.",
             {"type": "details", "summary": "Why exclude the input words?", "blocks": [
               "Bảng sắp theo [[cosine-similarity|cosine]] với ★; điểm kéo bắt vào lưới 0.5.",
-              "Tắt *Exclude inputs* rồi kéo \"nữ hoàng\" xuống dưới trục ngang, tới (3, −0.5): từ gần nhất theo cosine lại là \"vua\". Trong embedding thật, phải loại các từ đầu vào thì analogy mới thường cho đúng."
+              "Tắt *Exclude inputs* rồi kéo \"nữ hoàng\" xuống dưới trục ngang, tới (3, −0.5): từ gần nhất theo cosine lại là \"vua\" (bằng điểm với \"phụ nữ\", 0.894), đều là từ đầu vào. Trong embedding thật, phải loại các từ đầu vào thì analogy mới thường cho đúng."
             ]}
           ],
           "alt": "Vector: vua (3, 3), nữ hoàng (3, 1), đàn ông (1, 3), phụ nữ (1, 1), quả táo (−2, −1). Mặc định A = đàn ông, B = vua, C = phụ nữ: ★ = (3, 1). Cosine của ★ với nữ hoàng 1.000 · vua 0.894 · phụ nữ 0.894 · đàn ông 0.600 · quả táo −0.990. Từ gần nhất (đã loại từ đầu vào) là nữ hoàng, khoảng cách 0."

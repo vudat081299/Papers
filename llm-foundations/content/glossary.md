@@ -18,7 +18,7 @@
 | Batch Normalization | batch-normalization | Chuẩn hoá đầu ra mỗi layer theo trung bình và độ lệch chuẩn của mini-batch, giúp train ổn định và nhanh hơn. | Ioffe & Szegedy 2015; ResNet đặt sau mỗi conv. | 03 |
 | Bias | bias | Số cộng thêm vào tổng có trọng số của neuron, giúp dời ngưỡng kích hoạt. | Không phải "thiên kiến" theo nghĩa xã hội. | 01 |
 | BPE | bpe | Byte-Pair Encoding: tạo từ điển token bằng cách lặp lại việc gộp cặp ký hiệu xuất hiện nhiều nhất. | Sennrich et al. 2016; GPT-2/3 dùng byte-level BPE. | 05 |
-| Capacity Factor | capacity-factor | Hệ số quy định mỗi expert nhận tối đa bao nhiêu token trong một lượt; token vượt mức bỏ qua expert, chỉ đi qua residual. | capacity = ⌈số token × k / số expert × capacity factor⌉ (Switch Transformer). | 10 |
+| Capacity Factor | capacity-factor | Hệ số quy định mỗi expert nhận tối đa bao nhiêu token trong một lượt; token vượt mức bị expert đó bỏ qua; nếu không expert nào nhận thì chỉ đi qua residual. | capacity = ⌈số token × k / số expert × capacity factor⌉ (Switch Transformer). | 10 |
 | Chain Rule | chain-rule | Đạo hàm qua một chuỗi hàm bằng tích đạo hàm của từng mắt xích. | Nền toán học của backpropagation. | 02 |
 | Chinchilla | chinchilla | Mô hình 70B của DeepMind (2022), train 1.4T token; thực nghiệm của nó cho thấy nên tăng dữ liệu cùng tỉ lệ với kích thước mô hình. | | 08 |
 | CNN | cnn | Convolutional Neural Network: mạng dùng bộ lọc nhỏ trượt khắp ảnh để phát hiện mẫu cục bộ. | | 03 |
