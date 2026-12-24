@@ -517,7 +517,7 @@
               </div>
               <p><a href="../kit-reference.html?field=history#causes" lang="en">Full API reference</a></p>
             </template>
-            <template id="lineage" data-title="Family tree and succession" data-thumb="hist-lineage" data-keywords="pha he dong ho cay gia dinh vua noi ngoi trieu dai hoang toc hoang de genealogy dynasty succession king queen">
+            <template id="lineage" data-title="Family tree" data-thumb="hist-lineage" data-keywords="pha he dong ho cay gia dinh vua noi ngoi trieu dai hoang toc hoang de genealogy dynasty succession king queen">
               <p>Cây huyết thống, người trị vì có số thứ tự. Đi theo mũi tên để thấy ngôi báu chuyển từ ai sang ai; quan hệ giữa hai người được tính từ cây.</p>
               <div class="k-specimen k-specimen--plain" data-label="Contested succession" data-files="fields/history/js/lineage.js · fields/history/css/lineage.css">
                 <figure class="k-viz k-hist-lineage">
@@ -571,6 +571,65 @@
                 </figure>
               </div>
               <p><a href="../kit-reference.html?field=history#lineage" lang="en">Full API reference</a></p>
+            </template>
+            <template id="person" data-title="Figure card" data-thumb="hist-person" data-keywords="nhan vat lich su tieu su cuoc doi danh nhan tuoi chan dung biography life portrait">
+              <p>Một người, một dải cuộc đời. Tuổi ở mỗi mốc được tính từ năm sinh, nên thấy ngay ai còn rất trẻ khi việc lớn xảy ra.</p>
+              <div class="k-specimen k-specimen--plain" data-label="A scholar and strategist" data-files="fields/history/js/person.js · fields/history/css/person.css">
+                <figure class="k-viz k-hist-person">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Figure card</span>The scholar behind the Lam Sơn uprising</h3></header>
+                  <script type="application/json">
+                  {
+                    "name": "Nguyễn Trãi",
+                    "native": "阮廌 · Ức Trai",
+                    "born": 1380,
+                    "died": "1442-09-19",
+                    "summary": "Nhà chính trị, nhà văn, người soạn văn thư cho khởi nghĩa Lam Sơn.",
+                    "facts": [["Works", "Bình Ngô đại cáo, Quốc âm thi tập"]],
+                    "phases": [
+                      { "name": "Hồ official", "from": 1400, "to": 1407 },
+                      { "name": "Lam Sơn", "from": "c. 1420", "to": 1427 },
+                      { "name": "Lê court", "from": 1428, "to": 1442 }
+                    ],
+                    "events": [
+                      { "title": "Passes the state examination", "date": 1400, "text": "Đỗ Thái học sinh, ra làm quan cho nhà Hồ cùng cha là Nguyễn Phi Khanh." },
+                      { "title": "The Ming conquest", "date": 1407, "text": "Nhà Hồ sụp đổ. Cha ông bị giải sang Trung Quốc." },
+                      { "title": "Joins Lê Lợi", "date": "c. 1420", "text": "Dâng kế sách đánh vào lòng người. Năm chính xác còn nhiều ý kiến." },
+                      { "title": "Writes the Great Proclamation", "date": 1428, "text": "Thay lời Lê Lợi viết Bình Ngô đại cáo, tuyên bố chiến tranh kết thúc." },
+                      { "title": "Executed with his family", "date": "1442-09-19", "text": "Vua Lê Thái Tông đột ngột mất ở Lệ Chi Viên. Nguyễn Trãi bị kết tội và xử tử cùng ba họ." },
+                      { "title": "Name cleared", "date": 1464, "text": "Vua Lê Thánh Tông xuống chiếu minh oan." }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Nguồn: <cite>Đại Việt sử ký toàn thư</cite>, Bản kỷ, quyển 10–12.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Dates before the Common Era" data-files="fields/history/js/person.js · fields/history/css/person.css">
+                <figure class="k-viz k-hist-person">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Figure card</span>A queen between Egypt and Rome</h3></header>
+                  <script type="application/json">
+                  {
+                    "name": "Cleopatra VII",
+                    "born": -69,
+                    "died": "-0030-08",
+                    "summary": "Nữ hoàng Ai Cập, giữ vương quốc đứng ngoài tay Rome trong hai thập niên.",
+                    "facts": [["Capital", "Alexandria"], ["Dynasty", "Ptolemaic"]],
+                    "phases": [
+                      { "name": "Queen of Egypt", "from": -51, "to": "-0030-08" },
+                      { "name": "In Rome", "from": -46, "to": -44 }
+                    ],
+                    "events": [
+                      { "title": "Becomes queen", "date": -51, "text": "Nối ngôi cha, trị vì cùng em trai Ptolemy XIII." },
+                      { "title": "Alliance with Caesar", "date": -48, "text": "Bị phe của em trai đuổi khỏi Alexandria, bà dựa vào Julius Caesar để trở lại ngai vàng." },
+                      { "title": "Meets Mark Antony", "date": -41, "text": "Gặp ở Tarsus. Bà cần sự bảo trợ, ông cần tiền và thuyền của Ai Cập." },
+                      { "title": "Defeat at Actium", "date": "-0031-09-02", "text": "Hạm đội của Octavian thắng trên biển Ionia." },
+                      { "title": "Death in Alexandria", "date": "-0030-08", "text": "Ai Cập thành tỉnh của Rome. Chuyện rắn cắn do người đời sau kể lại, không chắc đúng." }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Chỉ biết năm sinh nên tuổi ghi thành khoảng. Nguồn: Plutarch, <cite lang="en">Life of Antony</cite>; D. W. Roller, <cite lang="en">Cleopatra: A Biography</cite> (2010).</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=history#person" lang="en">Full API reference</a></p>
             </template>
           </div>
         </section>

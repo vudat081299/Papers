@@ -10,7 +10,8 @@
     'source',
     { name: 'versions', deps: ['hist-years'] },
     'causes',
-    { name: 'lineage', deps: ['hist-years'] }
+    { name: 'lineage', deps: ['hist-years'] },
+    { name: 'person', deps: ['hist-years'] }
   ],
   thumbs: true
 });

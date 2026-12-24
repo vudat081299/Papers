@@ -210,7 +210,7 @@ Dùng khi một sự kiện có nhiều nguyên nhân, xa và gần, rồi kéo 
 - Hai mục trong một chặng nối nhau được, nếu nằm sát nhau.
 - Sơ đồ là một cách giải thích: ghi ở `figcaption` khi giới sử học còn tranh luận.
 
-### Family tree and succession — `css/lineage.css`, `js/lineage.js` <!-- #lineage -->
+### Family tree — `css/lineage.css`, `js/lineage.js` <!-- #lineage -->
 
 Demo: [kits/history.html#lineage](../../../../kits/history.html#lineage)
 
@@ -242,3 +242,33 @@ Dùng khi cần cho thấy ngôi vị chuyển đi trong một dòng họ: cha t
 
 - Quan hệ với người trị vì trước được tính từ cây: `first cousin twice removed of Elizabeth I`.
 - Người ngoài dòng họ lên ngôi thì kể trong `text` của người kế tiếp.
+
+### Figure card — `css/person.css`, `js/person.js` <!-- #person -->
+
+Demo: [kits/history.html#person](../../../../kits/history.html#person)
+
+Dùng khi giới thiệu một nhân vật: là ai, sống lúc nào, bao nhiêu tuổi ở mỗi mốc lớn.
+
+```html
+<figure class="k-viz k-hist-person">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Figure card</span>Title</h3></header>
+  <script type="application/json">
+  { "name": "Nguyễn Trãi", "native": "阮廌", "born": 1380, "died": 1442,
+    "summary": "Một câu.",
+    "phases": [{ "name": "Lê court", "from": 1428, "to": 1442 }],
+    "events": [{ "title": "Passes the state examination", "date": 1400, "text": "Một, hai câu." }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `name`, `native` | tên; tên chữ hoặc tên bằng chữ gốc |
+| `image`, `alt` | chân dung (khung 104 × 128); thiếu ảnh thì hiện chữ viết tắt |
+| `born`, `died` | người còn sống thì bỏ `died` |
+| `summary`, `facts[]` | một câu; `[nhãn, nội dung]` |
+| `phases[]` | giai đoạn dưới dải đời: `name` (ngắn), `from`, `to` |
+| `events[]` | `title`, `date`, `text`; tự xếp theo ngày, tự tính tuổi |
+| `open` | số thứ tự mốc mở sẵn |
+
+- Chỉ biết năm sinh thì tuổi ghi khoảng `38–39`; mốc sau khi mất ghi `22 years after death`.
