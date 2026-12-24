@@ -103,14 +103,14 @@
       if (e.curve) {
         var sx = b.x >= a.x ? 1 : -1, x1 = a.x + sx * reach(a, 1, 0), x2 = b.x - sx * (reach(b, 1, 0) + 2), xe = x2 - sx * hd * 0.8, mx = (x1 + xe) / 2, y1 = e._y1, y2 = e._y2;
         P = V.range(17).map(function (i) { var t = i / 16, u = 1 - t; return [u * u * u * x1 + 3 * u * t * mx + t * t * t * xe, y1 + (y2 - y1) * (3 * t * t - 2 * t * t * t)]; });
-        V.el('path', { d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + xe + ',' + y2, fill: 'none', stroke: e.dash ? col : V.grad(g, [[0, V.tint(col, 48)], [.8, col]], [x1, y1, xe, y1]), 'stroke-width': w, 'stroke-dasharray': e.dash || null, 'stroke-linecap': 'round' }, g);
+        V.el('path', { d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + xe + ',' + y2, fill: 'none', stroke: e.dash ? col : V.grad(g, [[0, V.tint(col, 48)], [.8, col]], [x1, y1, xe, y1]), 'stroke-width': w, class: e.dash ? 'k-dash-flow' : null, 'stroke-dasharray': e.dash || null, 'stroke-linecap': 'round' }, g);
         if (arrow) V.vector(g, x2 - sx * (hd + 0.1), y2, x2, y2, { color: col, width: w, head: hd });
       } else if (e.bend) {
         var D0 = Math.hypot(b.x - a.x, b.y - a.y) || 1, vx = (b.x - a.x) / D0, vy = (b.y - a.y) / D0, qx = (a.x + b.x) / 2 + vy * e.bend * 2, qy = (a.y + b.y) / 2 - vx * e.bend * 2;
         var end = function (n, r) { var d = Math.hypot(qx - n.x, qy - n.y) || 1, ux = (qx - n.x) / d, uy = (qy - n.y) / d, k = reach(n, ux, uy) + r; return [n.x + ux * k, n.y + uy * k, ux, uy]; };
         var p1 = end(a, 2), p2 = end(b, 3), h2 = hd * .8, e2 = [p2[0] + p2[2] * h2, p2[1] + p2[3] * h2];
         P = V.range(17).map(function (i) { var t = i / 16, u = 1 - t; return [u * u * p1[0] + 2 * u * t * qx + t * t * e2[0], u * u * p1[1] + 2 * u * t * qy + t * t * e2[1]]; });
-        V.el('path', { d: 'M' + P[0] + 'Q' + qx + ',' + qy + ' ' + e2, fill: 'none', stroke: col, 'stroke-width': w, 'stroke-dasharray': e.dash || null, 'stroke-linecap': 'round' }, g);
+        V.el('path', { d: 'M' + P[0] + 'Q' + qx + ',' + qy + ' ' + e2, fill: 'none', stroke: col, 'stroke-width': w, class: e.dash ? 'k-dash-flow' : null, 'stroke-dasharray': e.dash || null, 'stroke-linecap': 'round' }, g);
         if (arrow) V.vector(g, p2[0] + p2[2] * (hd + .1), p2[1] + p2[3] * (hd + .1), p2[0], p2[1], { color: col, width: w, head: hd });
       } else {
         var L = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, r1 = reach(a, ux, uy) + 1, r2 = reach(b, ux, uy) + 2;

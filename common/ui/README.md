@@ -1093,7 +1093,7 @@ V.graph(svg, [{ id: 'a', x: 40, y: 40, text: '1', on: true, color: '#b04a86' }],
 | `scale-log.js` | `log(domain, range)` thang log10 (`.invert`, `.ticks()` các bậc 10, `.minor()` 2…9 × 10^k) |
 | `axis.js` | `frame(svg, {m})`, `axes(svg, {x, y, frame, xTicks, yTicks, fmtX, fmtY, xLabel, yLabel, grid, yLine, xMinor, yMinor})`, `fmt(v, digits)`; `xMinor: true` lấy `x.minor()`; có lưới ngang thì bỏ vạch trục Y (`yLine: true` để giữ) |
 | `format.js` | `compact(x, digits)`: 1e9 → `1B`, 3.22e10 → `32.2B`, 1.4e12 → `1.4T` |
-| `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, area, halo})` (`area`: vùng tô nhạt dần xuống đáy), `circle(parent, cx, cy, {r, color, ring, halo})` (chấm tròn), `fn(f, [a, b], n)` |
+| `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, flow, area, halo})` (`area`: vùng tô nhạt dần xuống đáy), `circle(parent, cx, cy, {r, color, ring, halo})` (chấm tròn), `fn(f, [a, b], n)` |
 | `bar.js` | `bars(box, values, {labels, max, fmt, color, colors, highlight, accent})` → `{update(values)}` |
 | `grouped-bars.js` | `groupedBars(parent, groups, {band, y, base, gap, rx, colors, highlight, accent, attrs(i, j, v)})` → `{rects, x(i, j), w}` — cột đứng, mỗi nhóm K chuỗi; hai chuỗi: chuỗi sau là bản nhạt có viền |
 | `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, color, accent, values, cell, maxW, fmt, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; ô `null` / `±Infinity` = bị che (viền đứt, không số); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
@@ -1135,6 +1135,9 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 
 - Mỗi hình một màu điểm, chỉ cho thứ đang nói tới; phần còn lại dùng thang ngọc và xám.
 - Quầng chỉ ở một, hai điểm; đặt nó trước chấm.
+- Chuyển động khi rê chuột vào hình: quầng tự nở; nét đứt có class `k-dash-flow` chảy chậm theo chiều vẽ. `V.hop`, và `V.bez`, `V.vector`, cạnh `V.graph` có `dash`,
+  tự có class ấy; `V.line` thì thêm `flow: true`. Đổi chiều: `--k-flow-dir: reverse` trên phần tử. Vạch tham chiếu, trục thì để yên. Kit tự tắt khi
+  `prefers-reduced-motion` hoặc máy không có chuột.
 
 ### Hình dựng sẵn trong `Kit.viz`
 

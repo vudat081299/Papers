@@ -1,5 +1,5 @@
 /* viz/plot-line.js — đường và điểm. V.path(points, x, y) → chuỗi d ("M…L…"; điểm NaN làm đứt đường);
-   V.line(parent, points, {x, y, color, width, dash, area, y0, label}) → <path>; points là [[x, y], …] hoặc [{x, y}, …];
+   V.line(parent, points, {x, y, color, width, dash, flow, area, y0, label}) → <path>; flow: nét đứt chảy khi rê chuột vào hình; points là [[x, y], …] hoặc [{x, y}, …];
    area: tô vùng dưới đường tới y0, nhạt dần xuống đáy (true, hoặc độ đậm ở đỉnh); halo: true — viền nền quanh đường, khi nó cắt đường khác; V.circle(parent, cx, cy, {r, color, ring, halo}) → <circle> (chấm tròn; V.dot là tích vô hướng ở numeric.js);
    V.fn(f, [a, b], n) → n+1 điểm của hàm f trên [a, b]. */
 (function (Kit) {
@@ -24,7 +24,7 @@
       V.el('path', { d: d + 'L' + o.x(last[0]) + ',' + o.y(base) + 'L' + o.x(first[0]) + ',' + o.y(base) + 'Z', fill: V.fade(parent, c, o.area === true ? .28 : o.area, .02), stroke: 'none' }, parent);
     }
     if (o.halo) V.el('path', { class: 'k-under', d: d, 'stroke-width': (o.width || 2.25) + 4 }, parent);
-    return V.el('path', { d: d, fill: 'none', stroke: c, 'stroke-width': o.width || 2.25, 'stroke-dasharray': o.dash || null, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'aria-label': o.label || null }, parent);
+    return V.el('path', { class: o.flow ? 'k-dash-flow' : null, d: d, fill: 'none', stroke: c, 'stroke-width': o.width || 2.25, 'stroke-dasharray': o.dash || null, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'aria-label': o.label || null }, parent);
   };
   V.circle = function (parent, cx, cy, o) {
     o = o || {};

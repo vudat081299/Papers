@@ -67,13 +67,13 @@
     var v = o.vertical, w = o.width || 1.6, hd = o.head ? Math.max(8, w * 1.6 + 5) : 0, s = Math.sign(v ? y2 - y1 : x2 - x1) || 1, c = V.css(o.color || 'c1');
     var ex = v ? x2 : x2 - s * hd * .8, ey = v ? y2 - s * hd * .8 : y2, m = v ? (y1 + ey) / 2 : (x1 + ex) / 2, g = hd ? V.el('g', null, parent) : parent;
     var p = V.el('path', { d: 'M' + n2(x1) + ',' + n2(y1) + 'C' + (v ? [x1, m, x2, m] : [m, y1, m, y2]).map(n2).join(',') + ',' + n2(ex) + ',' + n2(ey), fill: 'none', 'stroke-width': w, 'stroke-linecap': 'round',
-      'stroke-dasharray': o.dash || null, 'stroke-opacity': o.opacity == null ? null : o.opacity, style: { stroke: o.flow ? V.grad(parent, [[0, V.tint(c, 45)], [1, c]], [x1, y1, v ? x1 : x2, v ? y2 : y1]) : c } }, g);
+      class: o.dash ? 'k-dash-flow' : null, 'stroke-dasharray': o.dash || null, 'stroke-opacity': o.opacity == null ? null : o.opacity, style: { stroke: o.flow ? V.grad(parent, [[0, V.tint(c, 45)], [1, c]], [x1, y1, v ? x1 : x2, v ? y2 : y1]) : c } }, g);
     if (hd) V.vector(g, v ? x2 : x2 - s * (hd + .1), v ? y2 - s * (hd + .1) : y2, x2, y2, { color: c, width: w, head: hd, opacity: o.opacity });
     return hd ? g : p;
   };
   V.hop = function (parent, x1, y1, x2, y2, o) {
     o = o || {};
     var lift = o.lift == null ? Math.min(12, Math.hypot(x2 - x1, y2 - y1) * .22) : o.lift;
-    return V.el('path', { class: 'k-hop', d: 'M' + n2(x1) + ',' + n2(y1) + 'Q' + n2(x1 + (x2 - x1) * .75) + ',' + n2(Math.min(y1, y2 + (y1 - y2) * .85) - lift) + ' ' + n2(x2) + ',' + n2(y2), style: '--c: ' + V.css(o.color || 'c2') }, parent);
+    return V.el('path', { class: 'k-hop k-dash-flow', d: 'M' + n2(x1) + ',' + n2(y1) + 'Q' + n2(x1 + (x2 - x1) * .75) + ',' + n2(Math.min(y1, y2 + (y1 - y2) * .85) - lift) + ' ' + n2(x2) + ',' + n2(y2), style: '--c: ' + V.css(o.color || 'c2') }, parent);
   };
 })(window.Kit);

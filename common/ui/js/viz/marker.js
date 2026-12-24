@@ -23,7 +23,7 @@
     var ux = (x2 - x1) / L, uy = (y2 - y1) / L, c = V.css(o.color || 'c2'), hw = h * 0.42 + w * 0.25;
     var ex = x2 - ux * b, ey = y2 - uy * b, n = function (v) { return +v.toFixed(2); };
     var g = V.el('g', { class: o.class || null }, parent);
-    V.el('line', { x1: n(x1 + ux * a), y1: n(y1 + uy * a), x2: n(ex - ux * h * 0.8), y2: n(ey - uy * h * 0.8), stroke: c, 'stroke-width': w, 'stroke-dasharray': o.dash || null, 'stroke-linecap': o.dash ? 'butt' : 'round', 'stroke-opacity': o.opacity == null ? null : o.opacity }, g);
+    V.el('line', { x1: n(x1 + ux * a), y1: n(y1 + uy * a), x2: n(ex - ux * h * 0.8), y2: n(ey - uy * h * 0.8), stroke: c, 'stroke-width': w, class: o.dash ? 'k-dash-flow' : null, 'stroke-dasharray': o.dash || null, 'stroke-linecap': o.dash ? 'butt' : 'round', 'stroke-opacity': o.opacity == null ? null : o.opacity }, g);
     if (h) V.el('polygon', { points: [ex, ey, ex - ux * h - uy * hw, ey - uy * h + ux * hw, ex - ux * h + uy * hw, ey - uy * h - ux * hw].map(n).join(' '), fill: c, stroke: c, 'stroke-width': 1, 'stroke-linejoin': 'round', opacity: o.opacity == null ? null : o.opacity }, g);
     return g;
   };
