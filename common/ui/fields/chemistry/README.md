@@ -188,3 +188,30 @@ Dùng cho chuẩn độ axit – bazơ, vùng đệm, cách chọn chỉ thị.
 - Màu chỉ thị: `red`, `orange`, `yellow`, `green`, `blue`, `violet`, `pink`, `colourless`. Đây là màu thật nên không đổi theo bảng màu.
 - pH giải từ cân bằng điện tích ở 25 °C, Kw = 10⁻¹⁴, không tính hệ số hoạt độ.
 - Chỉ thị "Suitable": khoảng đổi màu cách điểm tương đương không quá 0.5% và rộng không quá 4% thể tích tương đương.
+
+### Hazard label — `css/hazard.css`, `js/hazard.js`, `js/ghs.js` <!-- #hazard -->
+
+Demo: [kits/chemistry.html#hazard](../../../../kits/chemistry.html#hazard)
+
+Dùng ở đầu bài thực hành, cạnh hoá chất học sinh sẽ cầm; hoặc làm bảng tra chín hình đồ.
+
+```html
+<figure class="k-viz k-chem-hazard">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Hazard label</span>Sodium hydroxide</h3></header>
+  <script type="application/json">
+  { "name": "Sodium hydroxide", "formula": "NaOH", "cas": "1310-73-2", "signal": "Danger", "hazards": ["H290", "H314"], "precautions": ["P280", "P305+P351+P338"] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `name`, `formula`, `cas` | dòng đầu của nhãn |
+| `signal` | `Danger` hoặc `Warning` |
+| `hazards`, `precautions` | mã H, mã P; chữ tự thêm. Câu khác chuẩn hoặc cần ghi rõ cơ quan, đường phơi nhiễm: `{ "code": "H370", "text": "…" }` |
+| `pictograms` | bỏ trống thì suy từ mã H; `"all"`: bảng tra chín hình đồ |
+| `substances` | nhiều nhãn trong một hình, mỗi mục là một nhãn; `short` là tên trên nút |
+
+- Phân loại khác nhau theo nồng độ và nhà cung cấp: chép đúng mục 2 của SDS đi kèm chai, đừng chép ví dụ ở đây.
+- Hình đồ theo thứ tự ưu tiên ở [điều 26 CLP](https://reachonline.eu/clp/en/title-iii-chapter-1-article-26.html): ví dụ có GHS06 thì không còn GHS07.
+- Viền đỏ, ký hiệu đen, nền trắng là chuẩn, giữ nguyên ở theme tối.

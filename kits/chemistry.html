@@ -282,6 +282,46 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#titration" lang="en">Full API reference</a></p>
             </template>
+            <template id="hazard" data-title="Hazard label" data-thumb="chem-hazard" data-keywords="nhan hoa chat ghs hinh do canh bao nguy hiem doc an mon de chay an toan phong thi nghiem pictogram safety clp sds">
+              <p>Nhãn theo GHS. Bấm hình đồ để xem nghĩa và câu H đi cùng nó.</p>
+              <div class="k-specimen k-specimen--plain" data-label="One bottle" data-files="fields/chemistry/js/hazard.js · fields/chemistry/js/ghs.js · fields/chemistry/css/hazard.css">
+                <figure class="k-viz k-chem-hazard">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Hazard label</span>Concentrated hydrochloric acid</h3></header>
+                  <script type="application/json">
+                  {
+                    "name": "Hydrochloric acid, 37%",
+                    "formula": "HCl",
+                    "cas": "7647-01-0",
+                    "signal": "Danger",
+                    "hazards": ["H290", "H314", "H335"],
+                    "precautions": ["P260", "P280", "P303+P361+P353", "P305+P351+P338"]
+                  }
+                  </script>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Compare two" data-files="fields/chemistry/js/hazard.js · fields/chemistry/js/ghs.js · fields/chemistry/css/hazard.css">
+                <figure class="k-viz k-chem-hazard">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Hazard label</span>Two alcohols, two labels</h3></header>
+                  <script type="application/json">
+                  {
+                    "substances": [
+                      { "name": "Methanol", "formula": "CH3OH", "cas": "67-56-1", "signal": "Danger", "hazards": ["H225", "H301+H311+H331", "H370"], "precautions": ["P210", "P280", "P304+P340"] },
+                      { "name": "Ethanol", "formula": "C2H5OH", "cas": "64-17-5", "signal": "Danger", "hazards": ["H225", "H319"], "precautions": ["P210", "P305+P351+P338"] }
+                    ]
+                  }
+                  </script>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="The nine pictograms" data-files="fields/chemistry/js/hazard.js · fields/chemistry/js/ghs.js · fields/chemistry/css/hazard.css">
+                <figure class="k-viz k-chem-hazard">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Hazard pictograms</span>What each one means</h3></header>
+                  <script type="application/json">
+                  { "pictograms": "all" }
+                  </script>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=chemistry#hazard" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 
