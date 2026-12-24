@@ -9,7 +9,7 @@ Kit.define('quiz', function (Kit) {
   'use strict';
   function setup(q) {
     var opts = Kit.$$('.k-quiz__opt', q), ex = Kit.$('.k-quiz__explain', q);
-    if (!opts.length || Kit.$('.k-quiz__verdict', q)) return;
+    if (!opts.length || q.classList.contains('k-multi') || Kit.$('.k-quiz__verdict', q)) return;   // k-multi: multi.js
     if (ex) ex.hidden = true;
     var verdict = Kit.h('p', { class: 'k-quiz__verdict', tabindex: '-1' });
     if (ex) ex.insertBefore(verdict, ex.firstChild);
@@ -25,13 +25,15 @@ Kit.define('quiz', function (Kit) {
           if (o.hasAttribute('data-correct')) o.classList.add('is-right');
         });
         if (!right) b.classList.add('is-wrong');
-        verdict.textContent = right ? 'Chính xác!' : 'Chưa đúng — xem giải thích:';
+        verdict.textContent = Kit.t(right ? 'Correct!' : 'Not quite. Here is why:');
+        verdict.className = 'k-quiz__verdict ' + (right ? 'is-good' : 'is-bad');
         if (ex) ex.hidden = false;
         again.hidden = false;
         if (ex) verdict.focus(); else again.focus();
+        Kit.emit('exercise', { el: q, score: right ? 1 : 0, max: 1, done: true });
       });
     });
-    again.addEventListener('click', function () {
+    function reset() {
       opts.forEach(function (o) {
         o.disabled = false;
         o.classList.toggle('is-right', false);
@@ -39,8 +41,10 @@ Kit.define('quiz', function (Kit) {
       });
       if (ex) ex.hidden = true;
       again.hidden = true;
-      opts[0].focus();
-    });
+      Kit.emit('exercise', { el: q, score: 0, max: 1, done: false });
+    }
+    again.addEventListener('click', function () { reset(); opts[0].focus(); });
+    q._kEx = { reset: reset };   // thẻ gộp điểm (exercise.js)
   }
   function all(root) { Kit.$$('.k-quiz', root).forEach(setup); }
   return { init: function () { all(); }, mount: all };

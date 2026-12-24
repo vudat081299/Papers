@@ -818,7 +818,7 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
 
         <section class="k-section k-section--group" id="cat-learning" data-thumb="stepper">
           <div class="k-section__head"><h2 lang="en">Explain &amp; compare</h2></div>
-          <p class="k-lead">Đặt dữ liệu cạnh nhau, đi từng bước, tự kiểm.</p>
+          <p class="k-lead">Đặt dữ liệu cạnh nhau, đi từng bước, làm bài tập.</p>
 
           <div class="k-section" id="cat-data">
             <div data-k-gallery="kit">
@@ -1017,6 +1017,169 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                   </div>
                 </div>
                 <p><a href="kit-reference.html#quiz" lang="en">Full API reference</a></p>
+              </template>
+              <template id="multi" data-title="Multiple answers" data-thumb="multi" data-keywords="nhieu dap an dung checkbox trac nghiem cau hoi multiple select bai tap">
+                <p>Câu hỏi có nhiều đáp án đúng. Sau khi chấm, đáp án bị bỏ sót hiện viền đứt.</p>
+                <div class="k-specimen" data-files="css/components/multi.css · js/components/multi.js · js/components/exercise.js">
+                  <div class="k-quiz k-multi">
+                    <p class="k-quiz__q">Bào quan nào của tế bào thực vật có hai lớp màng bao quanh?</p>
+                    <ul class="k-quiz__opts">
+                      <li><button class="k-quiz__opt" data-correct>Nhân</button></li>
+                      <li><button class="k-quiz__opt">Ribosome</button></li>
+                      <li><button class="k-quiz__opt" data-correct>Ty thể</button></li>
+                      <li><button class="k-quiz__opt" data-correct>Lục lạp</button></li>
+                      <li><button class="k-quiz__opt">Không bào</button></li>
+                    </ul>
+                    <div class="k-quiz__explain"><p>Nhân, ty thể và lục lạp có màng kép. Không bào chỉ có một lớp màng, ribosome không có màng.</p></div>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#multi" lang="en">Full API reference</a></p>
+              </template>
+              <template id="numeric" data-title="Numeric answer" data-thumb="numeric" data-keywords="dien so dap so sai so don vi unit tolerance tinh toan numeric input bai tap">
+                <p>Người học gõ số; kit nhận sai số cho phép và đổi đơn vị. Đọc được <code>9.8</code>, <code>9,8</code>, <code>3/4</code>, <code>6.02e23</code>.</p>
+                <div class="k-specimen" data-files="css/components/numeric.css · js/components/numeric.js · js/components/exercise.js">
+                  <div class="k-variant k-variant--stack" data-label="Units to choose from">
+                    <div class="k-quiz k-numeric" data-answer="2" data-unit="km" data-units="cm=0.00001, m=0.001, km">
+                      <p class="k-quiz__q">Trên bản đồ tỉ lệ 1 : 50,000, hai làng cách nhau 4 cm. Ngoài thực địa hai làng cách nhau bao xa?</p>
+                      <div class="k-quiz__explain"><p>4 cm × 50,000 = 200,000 cm = 2,000 m = 2 km.</p></div>
+                    </div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Tolerance">
+                    <div class="k-quiz k-numeric" data-answer="-0.75" data-tol="0.01">
+                      <p class="k-quiz__q">Giá một ly cà phê tăng từ 50,000 lên 60,000 đồng, số ly bán ra giảm từ 200 xuống 170. Hệ số co giãn của cầu theo giá (tính theo giá trị ban đầu) là bao nhiêu?</p>
+                      <div class="k-quiz__explain"><p>Lượng cầu đổi −30 / 200 = −15%, giá đổi +10 / 50 = +20%. Hệ số co giãn = −15% / 20% = −0.75: cầu ít co giãn.</p></div>
+                    </div>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>data-answer</code></td><td>Đáp án.</td></tr>
+                    <tr><td><code>data-tol=&quot;0.05&quot; | &quot;2%&quot;</code></td><td>Sai số cho phép; bỏ trống thì phải đúng số ấy.</td></tr>
+                    <tr><td><code>data-unit</code></td><td>Đơn vị của đáp án, in sau ô nhập.</td></tr>
+                    <tr><td><code>data-units=&quot;km, m=0.001, kg&quot;</code></td><td>Danh sách đơn vị để chọn. Có hệ số thì được đổi về đơn vị của đáp án; không có hệ số là đơn vị sai.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#numeric" lang="en">Full API reference</a></p>
+              </template>
+              <template id="match" data-title="Matching" data-thumb="match" data-keywords="ghep cap noi cot matching pairs keo tha drag drop bai tap">
+                <p>Bấm một ô bên trái rồi một ô bên phải, hoặc kéo từ ô này sang ô kia. Viết sẵn các cặp đúng, kit tự trộn.</p>
+                <div class="k-specimen" data-files="css/components/match.css · js/components/match.js · js/components/exercise.js">
+                  <div class="k-quiz k-match">
+                    <p class="k-quiz__q">Nối tác giả với tác phẩm.</p>
+                    <ul class="k-match__pairs">
+                      <li><b>Nguyễn Du</b><span>Truyện Kiều</span></li>
+                      <li><b>Hồ Xuân Hương</b><span>Bánh trôi nước</span></li>
+                      <li><b>Vũ Trọng Phụng</b><span>Số đỏ</span></li>
+                      <li><b>Nam Cao</b><span>Chí Phèo</span></li>
+                    </ul>
+                    <div class="k-quiz__explain"><p><cite>Truyện Kiều</cite> và <cite>Bánh trôi nước</cite> là thơ Nôm; <cite>Số đỏ</cite> (1936) và <cite>Chí Phèo</cite> (1941) là văn xuôi quốc ngữ.</p></div>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#match" lang="en">Full API reference</a></p>
+              </template>
+              <template id="order" data-title="Ordering" data-thumb="order" data-keywords="sap xep thu tu truoc sau dong thoi gian ranking sort keo tha drag bai tap">
+                <p>Kéo hàng, hoặc bấm mũi tên lên xuống. Viết các mục theo thứ tự đúng, kit tự trộn; năm chỉ hiện sau khi chấm.</p>
+                <div class="k-specimen" data-files="css/components/order.css · js/components/order.js · js/viz/rank.js">
+                  <div class="k-quiz k-order" data-from="Sớm nhất" data-to="Muộn nhất">
+                    <p class="k-quiz__q">Sắp các sự kiện theo thời gian.</p>
+                    <ol class="k-order__items">
+                      <li data-note="938">Ngô Quyền thắng quân Nam Hán trên sông Bạch Đằng</li>
+                      <li data-note="1010">Lý Thái Tổ dời đô về Thăng Long</li>
+                      <li data-note="1428">Lê Lợi lên ngôi vua</li>
+                      <li data-note="1789">Quang Trung đánh tan quân Thanh ở Thăng Long</li>
+                    </ol>
+                    <div class="k-quiz__explain"><p>Mốc 938 mở đầu thời kỳ độc lập lâu dài; ba mốc sau thuộc các triều Lý, Hậu Lê và Tây Sơn.</p></div>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>li[data-note]</code></td><td>Chữ hiện sau khi chấm: năm, số đo dùng để xếp.</td></tr>
+                    <tr><td><code>data-from, data-to</code></td><td>Nhãn đầu và cuối danh sách.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#order" lang="en">Full API reference</a></p>
+              </template>
+              <template id="cloze" data-title="Fill in the blank" data-thumb="cloze" data-keywords="dien tu vao cho trong cloze gap fill ngan hang tu word bank dien khuyet bai tap">
+                <p>Gõ thẳng vào câu, hoặc chọn từ trong ngân hàng từ. Mọi ô rộng bằng nhau nên bề rộng không gợi đáp án.</p>
+                <div class="k-specimen" data-files="css/components/cloze.css · js/components/cloze.js · js/components/exercise.js">
+                  <div class="k-variant k-variant--stack" data-label="Word bank">
+                    <div class="k-quiz k-cloze" data-bank data-extra="đông đặc|quang hợp">
+                      <p class="k-quiz__q">Hoàn thành vòng tuần hoàn nước.</p>
+                      <p class="k-cloze__text">Nắng làm nước biển <span class="k-blank" data-answer="bốc hơi"></span>. Lên cao gặp lạnh, hơi nước <span class="k-blank" data-answer="ngưng tụ"></span> thành mây rồi rơi xuống thành <span class="k-blank" data-answer="mưa"></span>. Một phần thấm vào đất thành <span class="k-blank" data-answer="nước ngầm"></span>, phần còn lại theo sông về biển.</p>
+                      <div class="k-quiz__explain"><p>Bốc hơi: lỏng thành khí. Ngưng tụ: khí thành lỏng. Đông đặc là lỏng thành rắn.</p></div>
+                    </div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Typed">
+                    <div class="k-quiz k-cloze">
+                      <p class="k-quiz__q">Chia động từ trong ngoặc.</p>
+                      <p class="k-cloze__text" lang="en">She <span class="k-blank" data-answer="went"></span> (go) to Huế last week. She has <span class="k-blank" data-answer="been"></span> (be) there twice.</p>
+                      <div class="k-quiz__explain"><p><span lang="en">Last week</span> là mốc đã qua nên dùng quá khứ đơn; <span lang="en">twice</span> tính tới nay nên dùng hiện tại hoàn thành.</p></div>
+                    </div>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>span.k-blank[data-answer=&quot;a|b&quot;]</code></td><td>Mọi cách viết được nhận, cách đầu là đáp án in ra; không phân biệt hoa thường.</td></tr>
+                    <tr><td><code>data-bank</code></td><td>Chọn từ thay vì gõ.</td></tr>
+                    <tr><td><code>data-extra=&quot;x|y&quot;</code></td><td>Từ gây nhiễu trong ngân hàng từ.</td></tr>
+                    <tr><td><code>data-accents=&quot;ignore&quot;</code></td><td>Bỏ qua dấu tiếng Việt khi chấm.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#cloze" lang="en">Full API reference</a></p>
+              </template>
+              <template id="flashcards" data-title="Flashcards" data-thumb="flashcards" data-keywords="the ghi nho flash card lat the hoc tu vung on tap anki spaced repetition bai tap">
+                <p>Bấm thẻ để lật, rồi chọn <span lang="en">Again</span> hoặc <span lang="en">Got it</span>. Hết bộ thì ôn lại riêng các thẻ chưa nhớ.</p>
+                <div class="k-specimen" data-files="css/components/flashcards.css · js/components/flashcards.js · js/components/exercise.js">
+                  <div class="k-quiz k-flash">
+                    <p class="k-quiz__q">Từ tiếng Anh dễ hiểu nhầm</p>
+                    <ul class="k-flash__cards">
+                      <li><b lang="en">actually</b><div>thật ra<small>Không phải “hiện nay”: <span lang="en">currently</span>.</small></div></li>
+                      <li><b lang="en">eventually</b><div>cuối cùng, rốt cuộc<small>Không phải “có thể”: <span lang="en">possibly</span>.</small></div></li>
+                      <li><b lang="en">sympathetic</b><div>cảm thông<small>Không phải “dễ mến”: <span lang="en">likeable</span>.</small></div></li>
+                      <li><b lang="en">library</b><div>thư viện<small>Không phải “hiệu sách”: <span lang="en">bookshop</span>.</small></div></li>
+                    </ul>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>.k-flash__cards &gt; li</code></td><td>Hai phần tử con: mặt trước, mặt sau. Mặt nào cũng chứa được ảnh, công thức.</td></tr>
+                    <tr><td><code>Enter, Space</code></td><td>Lật thẻ. <kbd class="k-kbd">1</kbd> <span lang="en">Again</span>, <kbd class="k-kbd">2</kbd> <span lang="en">Got it</span>, mũi tên trái phải để sang thẻ khác.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#flashcards" lang="en">Full API reference</a></p>
+              </template>
+              <template id="exercise" data-title="Exercise set" data-thumb="exercise" data-keywords="bai tap tong diem phieu cham diem worksheet score kiem tra de thi">
+                <p>Gom nhiều câu thuộc mọi dạng vào một thẻ, có thanh tiến độ và tổng điểm. Câu đúng một phần được tính một phần.</p>
+                <div class="k-specimen" data-files="css/components/exercise.css · js/components/exercise.js">
+                  <section class="k-exercise">
+                    <h3 class="k-exercise__title" lang="en">Earth and its seasons</h3>
+                    <div class="k-quiz">
+                      <p class="k-quiz__q">Vì sao có bốn mùa?</p>
+                      <ul class="k-quiz__opts">
+                        <li><button class="k-quiz__opt">Trái Đất lúc gần, lúc xa Mặt Trời</button></li>
+                        <li><button class="k-quiz__opt" data-correct>Trục Trái Đất nghiêng so với mặt phẳng quỹ đạo</button></li>
+                      </ul>
+                      <div class="k-quiz__explain"><p>Trái Đất gần Mặt Trời nhất vào đầu tháng 1, giữa mùa đông của Bắc bán cầu. Độ nghiêng của trục mới quyết định mùa.</p></div>
+                    </div>
+                    <div class="k-quiz k-numeric" data-answer="15" data-unit="°">
+                      <p class="k-quiz__q">Trái Đất quay một vòng trong 24 giờ. Mỗi giờ quay được bao nhiêu độ?</p>
+                      <div class="k-quiz__explain"><p>360° / 24 = 15°, nên mỗi múi giờ rộng 15° kinh tuyến.</p></div>
+                    </div>
+                    <div class="k-quiz k-order" data-from="Gần Mặt Trời nhất" data-to="Xa nhất">
+                      <p class="k-quiz__q">Sắp bốn hành tinh đất đá theo khoảng cách tới Mặt Trời.</p>
+                      <ol class="k-order__items"><li data-note="0.39 AU">Thuỷ tinh</li><li data-note="0.72 AU">Kim tinh</li><li data-note="1 AU">Trái Đất</li><li data-note="1.52 AU">Hoả tinh</li></ol>
+                    </div>
+                  </section>
+                </div>
+                <p><a href="kit-reference.html#exercise" lang="en">Full API reference</a></p>
               </template>
               <template id="papers" data-title="Paper card" data-thumb="papers" data-keywords="bai bao tham khao reference citation nguon">
                 <p>Năm, tên bài có link, tác giả, một câu đóng góp, khái niệm liên quan.</p>

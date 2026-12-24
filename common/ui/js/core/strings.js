@@ -12,6 +12,14 @@
   var vi = {
     'Correct!': 'Chính xác!',
     'Not quite. Here is why:': 'Chưa đúng — xem giải thích:',
+    '{say}. Here is why:': '{say} — xem giải thích:', 'Not quite': 'Chưa đúng', '{n} of {total} correct': 'Đúng {n} / {total}', 'Answer:': 'Đáp án:',
+    'Choose all correct answers.': 'Chọn mọi đáp án đúng.', 'Choose at least one answer.': 'Chọn ít nhất một đáp án.', 'missed': 'bỏ sót',
+    '{n} of {total} found': 'Chọn đúng {n} / {total}', '{n} of {total} found, {extra} wrong': 'Chọn đúng {n} / {total}, chọn thừa {extra}',
+    'Type a number first.': 'Nhập một số trước đã.', 'Could not read this number. Examples: 9.8 or 1,250.': 'Chưa đọc được số này. Ví dụ: 9.8 hoặc 1,250.',
+    'Choose a unit first.': 'Chọn đơn vị trước đã.', 'Wrong unit': 'Sai đơn vị', '(within ± {gap})': '(sai số cho phép ± {gap})',
+    'Not quite, the answer is larger': 'Chưa đúng, số cần tìm lớn hơn', 'Not quite, the answer is smaller': 'Chưa đúng, số cần tìm nhỏ hơn',
+    'linked to {name}': 'nối với {name}', '{n} left to match.': 'Còn {n} cặp chưa nối.', 'In the right place': 'Đúng chỗ', 'Right place: {n}': 'Chỗ đúng: {n}',
+    'Blank {n}': 'Chỗ trống {n}', '{n} left to fill.': 'Còn {n} chỗ trống.', '{n} of {total} cards remembered.': 'Đã nhớ {n} / {total} thẻ.',
     'No glossary entry yet.': 'Chưa có giải thích cho từ này.',
     'Math renderer could not load; formulas are shown as TeX source.': 'Không tải được bộ vẽ công thức; công thức tạm hiện ở dạng TeX.',
     'This page loads its text from {src}, which browsers block on file://. Serve the repo over HTTP: run {cmd} at the repo root, then open {url}.':

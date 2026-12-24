@@ -44,6 +44,13 @@
 @import url("css/components/paper-card.css");
 @import url("css/components/badge.css");
 @import url("css/components/quiz.css");
+@import url("css/components/exercise.css");
+@import url("css/components/multi.css");
+@import url("css/components/numeric.css");
+@import url("css/components/match.css");
+@import url("css/components/order.css");
+@import url("css/components/cloze.css");
+@import url("css/components/flashcards.css");
 @import url("css/components/pager.css");
 @import url("css/components/footer.css");
 @import url("css/components/card-grid.css");

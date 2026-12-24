@@ -11,6 +11,7 @@
     {"type": "figure", "id": "json-leaf", "src": "common/ui/demo/media/leaf-section.svg", "width": 640, "height": 400, "alt": "Lát cắt ngang lá cây", "caption": "Lát cắt ngang một lá cây.", "source": "Nguồn: hình vẽ minh hoạ của bộ kit."},
     "Lá mở khí khổng để lấy CO₂ ([](#json-leaf))[^json-note].",
     {"type": "refs", "notes": true, "items": [["json-note", "Khí khổng là khe nhỏ, phần lớn ở mặt dưới lá."]]},
+    {"type": "cloze", "bank": true, "extra": ["đông đặc"], "q": "Điền từ.", "text": "Hơi nước {{ngưng tụ}} thành mây, rồi rơi xuống thành {{mưa}}.", "explain": "Ngưng tụ: khí thành lỏng."},
     {"type": "quiz", "q": "$\\sqrt{64}$ bằng bao nhiêu?", "options": ["4", "8", "16"], "correct": 1, "explain": "$8 \\cdot 8 = 64$."}
   ]
 }

@@ -1,0 +1,17 @@
+/* ĐIỀN CHỖ TRỐNG — .k-quiz.k-cloze: .k-blank trong câu là ô nhập hoặc ô nhận từ (data-bank). JS: js/components/cloze.js. --w: rộng theo từ dài nhất, mọi ô bằng nhau nên bề rộng không gợi đáp án. */
+.k-cloze__text { margin: 0 0 var(--s3) !important; color: var(--ink) !important; font-size: var(--fs-body); line-height: 2.5; }
+.k-blank { display: inline-block; width: calc(var(--w, 8ch) * 1.08 + 26px); max-width: 100%; min-height: 34px; margin: 0 2px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: 600 var(--fs-md)/32px var(--sans); text-align: center; vertical-align: middle; transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+span.k-blank { border-width: 0 0 2px; border-radius: 0; }
+html.k-pointer input.k-blank:focus { border-color: var(--accent-strong); }
+.k-blank--slot { overflow: hidden; border-style: dashed; background: var(--surface-2); text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.k-blank--slot:not(:empty) { border-style: solid; border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 12%, var(--surface)); }
+.k-blank--slot.is-aim { border-color: var(--accent-strong); box-shadow: 0 0 0 3px var(--accent-soft); }
+.k-blank.is-right { border: 1px solid var(--tip); background: var(--tip-soft); color: var(--ink); }
+.k-blank.is-wrong { border: 1px solid var(--danger); background: var(--danger-soft); color: var(--ink-2); text-decoration: line-through; }
+.k-blank__fix { margin: 0 2px; padding: 3px 8px; border-radius: var(--r-sm); background: var(--tip-soft); color: var(--tip); font-size: var(--fs-md); font-weight: 650; text-decoration: none; }
+.k-cloze__bank { display: flex; flex-wrap: wrap; gap: var(--s2); padding: var(--s3); border-radius: 10px; background: color-mix(in srgb, var(--surface-2) 60%, var(--surface)); }
+.k-cloze__chip { min-height: 36px; padding: 0 14px; border: 1px solid var(--line-btn); border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink); font: 600 var(--fs-sm)/1.3 var(--sans); cursor: pointer; }
+@media (hover: hover) { .k-cloze__chip:not(:disabled):hover { border-color: var(--accent-strong); color: var(--accent-strong); } }
+.k-cloze__chip:disabled { color: var(--ink-3); box-shadow: none; cursor: default; }
+.k-cloze__chip.is-used { border-style: dashed; background: none; color: transparent; }
+@media (pointer: coarse) { .k-cloze__chip, .k-blank { min-height: var(--h-touch); } .k-blank { font-size: 16px; line-height: 42px; } .k-cloze__text { line-height: 3.1; } }

@@ -1,7 +1,7 @@
 /* viz/rank.js — danh sách xếp hạng: kéo hàng tới chỗ mới, hoặc bấm nút ↑ ↓ (người chấm xếp câu trả lời, độ ưu tiên…).
    const r = V.rank(parent, items, {label, onChange, perCol, hot});  r.get() → [id…];  r.set(items)
      perCol: n — màn rộng thì xếp thành cột, n mục một cột (chỉ còn nút, không kéo).
-     items: chuỗi, hoặc {id, label, note, color, score}. score: 0…1 — thanh điểm trong hàng. hot(id, ids) → true: hàng cần chú ý (màu --c2).
+     items: chuỗi, hoặc {id, label, note, color, score}; label là phần tử DOM thì thêm name (chữ, cho trình đọc màn hình). score: 0…1 — thanh điểm trong hàng. hot(id, ids) → true: hàng cần chú ý (màu --c2).
      onChange(ids) gọi sau mỗi lần đổi chỗ; focus đi theo mục vừa chuyển. Chuột kéo cả hàng; ngón tay kéo ở số thứ hạng (phần còn lại để cuộn trang). CSS: .k-rank ở viz-marks.css. */
 (function (Kit) {
   'use strict';
@@ -14,7 +14,7 @@
     function calm() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
     function swap(i, j) { var t = items[i]; items[i] = items[j]; items[j] = t; }
     function btn(i, d) {
-      return h('button', { class: 'k-icbtn k-icbtn--sm k-icbtn--ghost', type: 'button', 'aria-label': 'Move ' + (items[i].label || items[i].id) + (d < 0 ? ' up' : ' down'), disabled: i + d < 0 || i + d >= items.length,
+      return h('button', { class: 'k-icbtn k-icbtn--sm k-icbtn--ghost', type: 'button', 'aria-label': 'Move ' + (items[i].name || items[i].label || items[i].id) + (d < 0 ? ' up' : ' down'), disabled: i + d < 0 || i + d >= items.length,
         onclick: function () {
           var was = tops();
           swap(i, i + d); paint(); slide(was);

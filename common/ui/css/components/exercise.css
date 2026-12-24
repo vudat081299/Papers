@@ -1,0 +1,20 @@
+/* BÀI TẬP — phần chung của mọi thẻ .k-quiz có nút Check, và thẻ gộp điểm section.k-exercise (js/components/exercise.js). Màu đúng / sai: như quiz.css. */
+.k-quiz__foot:has(> .k-quiz__hint) { align-items: center; gap: var(--s2); margin-top: var(--s3); }
+.k-quiz__hint { flex: 1; min-width: 0; margin: 0 !important; color: var(--ink-3) !important; font-size: var(--fs-sm); line-height: 1.45; }
+.k-quiz__verdict:focus { outline: none; }
+.k-quiz__verdict.is-good { color: var(--tip) !important; }
+.k-quiz__verdict.is-bad { color: var(--danger) !important; }
+.k-quiz__answer { margin: 0 0 var(--s1) !important; }
+
+.k-exercise { margin: var(--s5) 0; overflow: clip; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); }
+.k-exercise__head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s3) var(--s3) var(--s4); background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); }
+.k-exercise__title { margin: 0 !important; color: var(--ink); font: 650 var(--fs-md)/1.35 var(--display) !important; letter-spacing: 0 !important; }
+.k-exercise__score { grid-column: 2; color: var(--ink-3); font: 600 13px/1.4 var(--sans); white-space: nowrap; }
+.k-exercise.is-done .k-exercise__score { color: var(--accent-strong); }
+.k-exercise__bar { grid-column: 1 / -1; display: flex; gap: 3px; padding-right: var(--s1); }
+.k-exercise__bar > i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); transition: background var(--dur) var(--ease); }
+.k-exercise__bar > .is-good { background: var(--accent-2); }
+.k-exercise__bar > .is-part { background: linear-gradient(90deg, var(--accent-2) 50%, var(--viz-hot) 0); }
+.k-exercise__bar > .is-bad { background: var(--viz-hot); }
+.k-exercise > .k-quiz { margin: 0; border-width: 1px 0 0; border-radius: 0; background: none; box-shadow: none; }
+@media (max-width: 420px) { .k-exercise__head { grid-template-columns: minmax(0, 1fr) auto; } .k-exercise__title { grid-column: 1 / -1; } .k-exercise__score { grid-column: 1; } }

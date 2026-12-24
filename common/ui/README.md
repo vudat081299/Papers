@@ -107,6 +107,10 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | glossary-list | `[data-k-glossary-list]` | `js/components/glossary-list.js` |
 | stepper | `.k-stepper` | `js/components/stepper.js` |
 | quiz | `.k-quiz` | `js/components/quiz.js` |
+| exercise | `.k-exercise`; phần chung của các bài tập dưới | `js/components/exercise.js` |
+| multi, numeric, match, cloze | `.k-multi`, `.k-numeric`, `.k-match`, `.k-cloze` | `js/components/<tên>.js` |
+| order | `.k-order` | `js/components/order.js`, `js/viz/rank.js` |
+| flashcards | `.k-flash` | `js/components/flashcards.js` |
 | badge | `.k-stars`, `[data-k-readtime]` | `js/components/badge.js` |
 | data-figure | `figure.k-viz > script[type="application/json"]`: hình dựng từ dữ liệu | `js/components/data-figure.js` |
 | field-switch | `[data-k-fields]` | `js/components/field-switch.js` |
@@ -1275,6 +1279,35 @@ Dùng cho câu hỏi tự kiểm nhiều lựa chọn.
 - Đáp án đúng có `data-correct`.
 - Trong `button.k-quiz__opt` viết chữ và `$…$` thẳng, không cần bọc `span`: nút là khối thường nên chữ lẫn công thức xuống dòng tự nhiên.
 - Trả lời xong các lựa chọn bị khoá, focus sang dòng kết quả `.k-quiz__verdict` (`tabindex=-1`) đầu phần giải thích; có nút Try again.
+
+### Exercises — `exercise.css`, `exercise.js` <!-- #exercise #multi #numeric #match #order #cloze #flashcards -->
+
+Demo: [kit.html#multi](../../kit.html#multi) · [kit.html#numeric](../../kit.html#numeric) · [kit.html#match](../../kit.html#match) · [kit.html#order](../../kit.html#order) · [kit.html#cloze](../../kit.html#cloze) · [kit.html#flashcards](../../kit.html#flashcards) · [kit.html#exercise](../../kit.html#exercise)
+
+Mọi dạng là một thẻ `.k-quiz`: câu hỏi `p.k-quiz__q`, phần làm bài, `div.k-quiz__explain` ẩn tới khi chấm. Kit thêm Check, Try again, dòng kết quả.
+
+| Type | Markup in the card | Options |
+|---|---|---|
+| Multiple answers `.k-multi` | như quiz, nhiều `data-correct` | |
+| Numeric answer `.k-numeric` | không cần gì thêm | `data-answer`, `data-tol="0.05"` hoặc `"2%"`, `data-unit="km"`, `data-units="km, m=0.001, kg"` (không có hệ số là đơn vị sai), `data-show` (chữ đáp án in ra) |
+| Matching `.k-match` | `ul.k-match__pairs > li > b + span`: các cặp đúng | |
+| Ordering `.k-order` | `ol.k-order__items > li[data-note]`: thứ tự đúng; `data-note` hiện sau khi chấm | `data-from`, `data-to`: nhãn hai đầu |
+| Fill in the blank `.k-cloze` | `p.k-cloze__text` chứa `span.k-blank[data-answer="a\|b"]` | `data-bank` (chọn từ), `data-extra="x\|y"` (từ nhiễu), `data-accents="ignore"` |
+| Flashcards `.k-flash` | `ul.k-flash__cards > li`: hai con là mặt trước, mặt sau | |
+| Exercise set `.k-exercise` | `section > h3.k-exercise__title + .k-quiz…` | |
+
+```html
+<div class="k-quiz k-numeric" data-answer="2" data-unit="km" data-units="cm=0.00001, m=0.001, km">
+  <p class="k-quiz__q">Bản đồ 1 : 50,000, hai làng cách nhau 4 cm. Ngoài thực địa là bao xa?</p>
+  <div class="k-quiz__explain"><p>4 cm × 50,000 = 2 km.</p></div>
+</div>
+```
+
+- Viết đáp án đúng, kit tự trộn. Matching và Ordering kéo được; phím và chạm cũng làm được trọn bài.
+- Flashcards: Space lật, `1` Again, `2` Got it, ← → sang thẻ khác.
+- Exercise set: mỗi câu một điểm, đúng một phần tính một phần. Flashcards tính theo số thẻ đã nhớ.
+- Sự kiện: `Kit.on('exercise', d => …)` với `{el, score, max, done}`; quiz thường cũng phát.
+- Dạng bài mới: `Kit.exercise.setup(q, {check, missing, reset, first})`, khuôn ở đầu `exercise.js`.
 
 ### Paper cards — `paper-card.css` (CSS only) <!-- #papers -->
 

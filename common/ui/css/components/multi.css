@@ -1,0 +1,14 @@
+/* NHIỀU ĐÁP ÁN — .k-quiz.k-multi: ô đánh dấu thay cho chữ cái A, B, C. JS: js/components/multi.js */
+.k-multi__note { display: block; margin-top: 2px; color: var(--ink-3); font-size: 13px; font-weight: 400; }
+.k-multi .k-quiz__opt { cursor: pointer; }
+.k-multi .k-quiz__opt:disabled { cursor: default; }
+.k-multi .k-quiz__opt::before { content: ""; width: 22px; height: 22px; border: 1.5px solid var(--line-strong); border-radius: 6px; background: var(--surface); }
+.k-multi .k-quiz__opt[aria-checked=true] { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 9%, var(--surface)); color: var(--ink); }
+.k-multi .k-quiz__opt[aria-checked=true]::before { content: "✓"; border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.k-multi .k-quiz__opt.is-right { border-color: var(--tip); background: var(--tip-soft); }
+.k-multi .k-quiz__opt.is-right::before { border-color: var(--tip); background: var(--tip); color: var(--surface); }
+.k-multi .k-quiz__opt.is-wrong { border-color: var(--danger); background: var(--danger-soft); }
+.k-multi .k-quiz__opt.is-wrong::before { content: "×"; border-color: var(--danger); background: var(--danger); color: var(--surface); }
+.k-multi .k-quiz__opt.is-missed { border: 1px dashed var(--tip); color: var(--ink); }
+.k-multi .k-quiz__opt.is-missed::before { border-color: var(--tip); border-style: dashed; }
+.k-multi__tag { margin-left: var(--s2); padding: 1px 8px; border-radius: var(--r-pill); background: var(--tip-soft); color: var(--tip); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }

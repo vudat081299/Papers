@@ -198,6 +198,18 @@ Kit.define('content', function (Kit) {
     if (c) f.appendChild(c);
     return f;
   }
+  /* Khung chung của các bài tập: câu hỏi, phần làm bài (part: một hoặc nhiều phần tử), giải thích. */
+  function ask(b, name, attrs, part) {
+    var q = common(el('div', { class: 'k-quiz ' + name }), b);
+    Object.keys(attrs || {}).forEach(function (k) { if (attrs[k] != null) q.setAttribute(k, attrs[k]); });
+    q.appendChild(fill(el('p', { class: 'k-quiz__q' }), b.q));
+    [].concat(part || []).forEach(function (p) { q.appendChild(p); });
+    if (b.explain != null) q.appendChild(body(b.explain, el('div', { class: 'k-quiz__explain' })));
+    return q;
+  }
+  function pairs(name, list) {
+    return (list || []).reduce(function (l, p) { var li = l.appendChild(el('li')); li.appendChild(fill(el('b'), p[0])); li.appendChild(fill(el('span'), p[1])); return l; }, el('ul', { class: name }));
+  }
   function cell(tag, c, isNum) {
     var o = (c && typeof c === 'object') ? c : { text: c };
     var td = common(el(o.th ? 'th' : tag), o);
@@ -472,7 +484,7 @@ Kit.define('content', function (Kit) {
       return d;
     },
     quiz: function (b) {
-      var q = common(el('div', { class: 'k-quiz' }), b);
+      var q = common(el('div', { class: cls('k-quiz', b.multi && 'k-multi') }), b);
       q.appendChild(fill(el('p', { class: 'k-quiz__q' }), b.q));
       var ul = el('ul', { class: 'k-quiz__opts' });
       var ok = [].concat(b.correct);
@@ -519,6 +531,30 @@ Kit.define('content', function (Kit) {
       [['before', b.before], ['after', b.after]].forEach(function (p) { f.setAttribute('data-' + p[0], p[1].label); f.appendChild(image(p[1])); });
       if (b.caption != null) f.appendChild(fill(el('figcaption'), b.caption));
       return f;
+    },
+    numeric: function (b) {
+      return ask(b, 'k-numeric', { 'data-answer': b.answer, 'data-tol': b.tol, 'data-unit': b.unit, 'data-units': b.units && [].concat(b.units).join(', '), 'data-show': b.show });
+    },
+    match: function (b) { return ask(b, 'k-match', null, pairs('k-match__pairs', b.pairs)); },
+    order: function (b) {
+      return ask(b, 'k-order', { 'data-from': b.from, 'data-to': b.to }, (b.items || []).reduce(function (l, it) {
+        it = Array.isArray(it) ? it : [it];
+        l.appendChild(fill(el('li', { 'data-note': it[1] }), it[0])); return l;
+      }, el('ol', { class: 'k-order__items' })));
+    },
+    /* "She {{went}} home": chữ trong {{…}} là đáp án, các cách viết khác ngăn bằng |. */
+    cloze: function (b) {
+      return ask(b, 'k-cloze', { 'data-bank': b.bank ? '' : null, 'data-extra': b.extra && b.extra.join('|'), 'data-accents': b.accents }, [].concat(b.text).map(function (t) {
+        var p = el('p', { class: 'k-cloze__text', lang: b.lang });
+        String(t).split(/\{\{(.+?)\}\}/).forEach(function (s, i) { if (i % 2) p.appendChild(el('span', { class: 'k-blank', 'data-answer': s })); else fill(p, s); });
+        return p;
+      }));
+    },
+    flashcards: function (b) { return ask(b, 'k-flash', null, pairs('k-flash__cards', b.cards)); },
+    exercise: function (b) {
+      var s = common(el('section', { class: 'k-exercise' }), b);
+      if (b.title) s.appendChild(fill(autoLang(el('h3', { class: 'k-exercise__title', 'data-k-toc-skip': '' }), b.title), b.title));
+      return blocks(b.blocks, s);
     },
     viz: viz,
     'data-figure': function (b) {   // hình dựng từ dữ liệu (component ngành, labelled): khối viz + class + JSON

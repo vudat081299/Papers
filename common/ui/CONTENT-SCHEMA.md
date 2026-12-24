@@ -275,6 +275,24 @@ Demo: [kit.html#quiz](../../kit.html#quiz)
 → `div.k-quiz > p.k-quiz__q + ul.k-quiz__opts > li > button.k-quiz__opt([data-correct]) + div.k-quiz__explain`.
 `correct`: chỉ số (từ 0), hoặc mảng nếu nhiều đáp án đúng.
 
+### Exercises <!-- #exercises #numeric #match #order #cloze #flashcards #exercise -->
+
+Demo: [kit.html#multi](../../kit.html#multi) · [kit.html#numeric](../../kit.html#numeric) · [kit.html#match](../../kit.html#match) · [kit.html#order](../../kit.html#order) · [kit.html#cloze](../../kit.html#cloze) · [kit.html#flashcards](../../kit.html#flashcards) · [kit.html#exercise](../../kit.html#exercise)
+
+```json
+{"type": "quiz", "multi": true, "q": "…", "options": ["Nhân", "Ribosome", "Ty thể"], "correct": [0, 2], "explain": "…"}
+{"type": "numeric", "q": "…", "answer": 2, "tol": "1%", "unit": "km", "units": ["cm=0.00001", "m=0.001", "km"], "explain": "…"}
+{"type": "match", "q": "…", "pairs": [["Nguyễn Du", "Truyện Kiều"], ["Nam Cao", "Chí Phèo"]], "explain": "…"}
+{"type": "order", "q": "…", "from": "Sớm nhất", "to": "Muộn nhất", "items": [["Lý Thái Tổ dời đô", "1010"], ["Lê Lợi lên ngôi vua", "1428"]], "explain": "…"}
+{"type": "cloze", "q": "…", "text": "Nước biển {{bốc hơi}}, lên cao thì {{ngưng tụ}}.", "bank": true, "extra": ["đông đặc"], "explain": "…"}
+{"type": "flashcards", "q": "Tên bộ thẻ", "cards": [["actually", "thật ra"], ["library", "thư viện"]]}
+{"type": "exercise", "title": "Earth and its seasons", "blocks": [ …các khối trên… ]}
+```
+→ `div.k-quiz.k-numeric[data-answer]…`, `section.k-exercise`; bảng đủ ở [`README.md`](README.md#exercise), mục Exercises.
+
+- `match`, `order`: viết theo đáp án đúng, kit tự trộn. `order`: phần tử thứ hai hiện sau khi chấm.
+- `cloze`: chữ trong `{{…}}` là đáp án, cách viết khác ngăn bằng `|`; `accents: "ignore"` bỏ qua dấu; `lang` là tiếng của câu. Không `bank` thì gõ.
+
 ### `viz` <!-- #viz -->
 
 Hình tương tác.
