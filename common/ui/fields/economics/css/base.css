@@ -18,9 +18,12 @@
 .k-econ-table tr.is-sum > * { border-top: 1px solid var(--line-btn); color: var(--ink); font-weight: 650; }
 .k-econ-table tr.is-on { background: var(--accent-soft); }
 .k-econ-table :is(.k-econ-name, button) { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 30px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
-.k-econ-table .k-swatch { flex: none; width: 14px; height: 10px; margin: 0; }
+.k-econ-table .k-swatch { flex: none; width: 14px; margin: 0; }
+.k-econ-table .k-swatch:not(.k-swatch--line, .k-swatch--dash) { height: 10px; }
+.k-econ-table.is-long tbody td { padding-left: 4px; font-size: 11.5px; letter-spacing: -.03em; }
 .k-econ-table button { padding-inline: var(--s1); border-radius: var(--r-sm); cursor: pointer; }
 @media (hover: hover) { .k-econ-table tr:has(button):hover { background: var(--chip); } }
+@media (max-width: 360px) { .k-econ-table tbody td { font-size: 12px; } }
 @media (pointer: coarse) { .k-econ-table.k-econ-table button { min-height: var(--h-touch); } }
 
 .k-svg [data-drag] { cursor: grab; touch-action: none; outline: none; }

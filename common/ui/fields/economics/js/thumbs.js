@@ -9,7 +9,7 @@ Kit.thumbs.add(function (d) {
       var q = 46, qe = 73.2, a = y(q), b = y(q, 1);
       return P(D('M', x0, 12, 'V', y1, 'H', 186), { s: 'axis', w: 1 }) +
         P(D('M', x0, y(0), 'L', x0 + q, a, 'H', x0, 'Z'), { f: 'g2', fo: .8 }) + P(D('M', x0, y(0, 1), 'L', x0 + q, b, 'H', x0, 'Z'), { f: 'a1' }) + R(x0, a, q, b - a, 0, { f: 'alt-soft' }) +
-        P(D('M', x0 + q, a, 'L', x0 + qe, y(qe), 'L', x0 + q, b, 'Z'), { f: 'mute', fo: .75 }) +
+        P(D('M', x0 + q, a, 'L', x0 + qe, y(qe), 'L', x0 + q, b, 'Z'), { f: 'mute', fo: .3 }) + map([5, 10, 15, 20], function (i) { var t = 27.2 - i, h = (b - a) / 2 * t / 27.2, m = y(qe); return P(D('M', x0 + q + i - 3, m + h, 'L', x0 + q + i + Math.min(3, t - 3), m - h * .8), { s: 'ink', w: .9 }); }) +
         P(D('M', x0, a, 'H', x0 + q, 'M', x0, b, 'H', x0 + q, 'V', y1), { s: 'ink', w: .9, da: '2.5 2.5' }) + P(D('M', x0, y(0, 1), 'L', x0 + 146, y(146, 1)), { s: 'a', w: 2.3 }) + P(D('M', x0, y(0), 'L', x0 + 146, y(146)), { s: 'g4', w: 2.3 }) +
         P(D('M', x0 + q, a, 'V', b), { s: 'alt', w: 2.6 }) + d.dot(x0 + q, a, 3.4, 'g4') + d.dot(x0 + q, b, 3.4, 'a') + C(x0 + qe, y(qe), 3.6, { f: 'card', s: 'ink', w: 1.4 }) +
         map([a, b], function (v) { return tb(14, v, 8, 'ink', 2.4); }) + tb(x0 + q - 5, y1 + 7, 10, 'ink', 2.4);
@@ -19,7 +19,7 @@ Kit.thumbs.add(function (d) {
       function y(x) { return y1 - Y * Math.sqrt(1 - Math.pow((x - x0) / X, 2)); }
       var d1 = d.curve(y, x0, x0 + X, 90), a = 92, b = 128;
       return P(D('M', x0, 12, 'V', y1, 'H', 186), { s: 'axis', w: 1 }) + P(d.under(d1, x0, x0 + X, y1), { f: d.fade('g4', .3, .05) }) + P(D('M', x0, y(a), 'H', a, 'V', y1), { s: 'ink', w: .9, da: '2.5 2.5' }) +
-        P(d1, { s: 'g4', w: 2.4 }) + d.arrow(a, y(a), a, y(b), 'ink', 1.5, 5) + d.arrow(a, y(b), b, y(b), 'ink', 1.5, 5) + tb(a - 17, (y(a) + y(b)) / 2 + 1, 12, 'ink') + tb(a + 11, y(b) + 7, 13, 'ink') + d.halo(a, y(a), 4.8) +
+        P(d1, { s: 'g4', w: 2.4 }) + d.arrow(a, y(a), a, y(b), 'ink', 1.5, 5) + d.arrow(a, y(b), b, y(b), 'ink', 1.5, 5) + tb(a - 17, (y(a) + y(b)) / 2 + 1, 12, 'ink') + tb(a + 11, y(b) + 7, 13, 'ink') + d.halo(a, y(a), 4.8, 'g4') +
         C(58, 78, 3.6, { f: 'card', s: 'g4', w: 1.6 }) + tb(x0 + 60, y1 + 7, 14, 'ink', 2.4) + tb(12, 60, 9, 'ink', 2.4);
     },
     'econ-costs': function () {   // MC cắt ATC ở đáy, giá, phần lãi (cùng công thức với bản chạy)
@@ -45,7 +45,7 @@ Kit.thumbs.add(function (d) {
       function X(i) { return x0 + W * i / 5; } function Y(v) { return y1 - H * v; }
       var ln = 'M' + L.map(function (v, i) { return D(X(i), Y(v)); }).join('L');
       return map([1, 2, 3, 4], function (i) { return P(D('M', X(i), y1, 'V', y1 - H, 'M', x0, Y(i / 5), 'H', x0 + W), { s: 'grid', w: .8 }); }) + P(ln + 'Z', { f: d.fade('g3', .55, .2) }) + P(D('M', x0, y1 - H, 'V', y1, 'H', x0 + W), { s: 'axis', w: 1 }) +
-        P(D('M', x0, y1, 'L', x0 + W, y1 - H), { s: 'ink', w: 1.2, da: '3.5 3' }) + P(ln, { s: 'g4', w: 2.4 }) + map([1, 3, 4], function (i) { return d.dot(X(i), Y(L[i]), 3.2, 'g4'); }) + P(D('M', x0, Y(L[2]), 'H', X(2), 'V', y1), { s: 'ink', w: .9, da: '2.5 2.5' }) + d.halo(X(2), Y(L[2]), 4.6) + tb(30, y1 - H + 2, 10, 'ink', 2.4) + tb(30, Y(L[2]), 10, 'ink', 2.4);
+        P(D('M', x0, y1, 'L', x0 + W, y1 - H), { s: 'ink', w: 1.2, da: '3.5 3' }) + P(ln, { s: 'g4', w: 2.4 }) + map([1, 3, 4], function (i) { return d.dot(X(i), Y(L[i]), 3.2, 'g4'); }) + P(D('M', x0, Y(L[2]), 'H', X(2), 'V', y1), { s: 'ink', w: .9, da: '2.5 2.5' }) + d.halo(X(2), Y(L[2]), 4.6, 'g4') + tb(30, y1 - H + 2, 10, 'ink', 2.4) + tb(30, Y(L[2]), 10, 'ink', 2.4);
     },
     'econ-statement': function () {   // các dòng, thác nước, hai dòng tổng
       var rows = [[0, 40, 0, 58, 'g3'], [0, 48, 24, 34, 'a'], [1, 32, 0, 24, 'g4'], [0, 30, 12, 12, 'a'], [0, 24, 7, 5, 'a'], [1, 38, 0, 7, 'g4']];

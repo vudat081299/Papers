@@ -3,7 +3,9 @@
 .k-econ-ppf .k-econ-table { --k-econ-name: 41%; }
 .k-econ-ppf .k-econ-table thead th { padding-left: 2px; letter-spacing: -.03em; }
 .k-econ-ppf .k-econ-table td { padding-left: 4px; }
-.k-econ-ppf .k-econ-table:not(.is-one) tr:nth-last-child(-n+2) td { font: 500 11.5px/1.35 var(--sans); }
+.k-econ-ppf .k-econ-table:not(.is-one) tr:nth-last-child(-n+2) td { font: 500 11.5px/1.25 var(--sans); white-space: normal; overflow-wrap: anywhere; }
+.k-econ-ppf .k-econ-table.is-one tr:last-child td { font: 500 13px/1.35 var(--sans); }
 .k-econ-ppf .k-econ-table tbody tr { height: 34px; }
 .k-econ-ppf .k-econ-table.is-one { --k-econ-name: 62%; }
+@media (max-width: 360px) { .k-econ-ppf .k-econ-table:not(.is-one) { --k-econ-name: 35%; } }
 @media (max-width: 760px) { .k-econ-ppf { --k-reserve: 900px; } }

@@ -30,3 +30,4 @@
 .k-econ-payoff__facts dd b { font-weight: 650; }
 @media (max-width: 760px) { .k-econ-payoff { --k-reserve: 770px; } }
 @media (max-width: 420px) { .k-econ-payoff__grid.is-2 tbody td { height: 88px; } .k-econ-payoff__pay { min-width: 26px; padding-inline: 5px; font-size: 15px; } .k-econ-payoff__grid:is(.is-3, .is-4) .k-econ-payoff__pay { min-width: 22px; padding-inline: 3px; font-size: 13px; } }
+@media (max-width: 360px) { .k-econ-payoff__grid tbody th { font-size: 12px; } .k-econ-payoff__grid.is-2 tr > :first-child { width: 22%; } .k-econ-payoff__grid.is-4 .k-econ-payoff__pay { padding-inline: 0; font-size: 12px; } }

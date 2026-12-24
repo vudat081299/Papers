@@ -9,21 +9,25 @@ Kit.define('econ-ppf', function (Kit) {
     var d = f.data, G = d.goods, U = d.units || [], list = d.economies;
     f.need(Array.isArray(G) && G.length === 2, '"goods" cần đúng hai mặt hàng, ví dụ ["Cloth", "Wine"].');
     f.need(Array.isArray(list) && (list.length === 1 || list.length === 2), '"economies" cần một hoặc hai nền kinh tế.');
-    list.forEach(function (e) { f.need(Array.isArray(e.max) && e.max.length === 2 && e.max[0] > 0 && e.max[1] > 0 && !(e.bow < 1) || Array.isArray(e.points) && e.points.length > 1, 'Mỗi nền kinh tế cần "max": [X, Y] (kèm "bow" ≥ 1) hoặc "points": [[x, y], …].'); });
+    list.forEach(function (e) { f.need(Array.isArray(e.max) && e.max.length === 2 && e.max[0] > 0 && e.max[1] > 0 && e.max.every(E.isNum) && !(e.bow < 1) || Array.isArray(e.points) && e.points.length > 1, 'Mỗi nền kinh tế cần "max": [X, Y] (kèm "bow" ≥ 1) hoặc "points": [[x, y], …].');
+      var p = e.points && e.points.slice().sort(function (a, b) { return a[0] - b[0]; });
+      f.need(!p || p.every(function (q, i) { return Array.isArray(q) && q.length === 2 && q.every(E.isNum) && q[1] >= 0 && (i ? q[0] > p[i - 1][0] && q[1] < p[i - 1][1] : q[0] === 0); }), '"points" phải bắt đầu ở x = 0; x tăng thì y giảm, không hai điểm nào cùng x.');
+    });
+    f.need((d.at || []).every(function (a) { return a == null || (Array.isArray(a) ? a.length === 2 && a.every(function (v) { return E.isNum(v) && v >= 0; }) : E.isNum(a) && a >= 0); }), '"at": mỗi nền kinh tế một số x, hoặc [x, y].');
     var two = list.length === 2, grow = [1, 1], growth = d.growth == null ? !two : d.growth, last = 0;
-    function lower(s) { return /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+    function lower(s) { return /^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
     function build() { return list.map(function (e) { return E.calc.frontier(e, grow); }); }
     var F = build(), Xm = Math.max.apply(null, F.map(function (q) { return q.X; })) * (growth ? 1.32 : 1.12), Ym = Math.max.apply(null, F.map(function (q) { return q.Y; })) * (growth ? 1.32 : 1.12);
     var P = F.map(function (q, i) {
-      var a = (d.at || [])[i], x = Array.isArray(a) ? a[0] : a == null ? (q.pts ? q.pts[Math.floor(q.pts.length / 2)][0] : q.X / 2) : a;
-      return Array.isArray(a) ? { x: x, y: a[1], on: E.calc.standing(q, x, a[1]) === 'on' } : { x: x, y: q.y(x), on: true };
+      var a = (d.at || [])[i], x = Array.isArray(a) ? Math.min(a[0], Xm) : a != null ? Math.min(a, q.X) : q.pts ? q.pts[Math.floor(q.pts.length / 2)][0] : q.X / 2;
+      return Array.isArray(a) ? { x: x, y: Math.min(a[1], Ym), on: E.calc.standing(q, x, a[1]) === 'on' } : { x: x, y: q.y(x), on: true };
     });
     var first = P.map(function (p) { return Object.assign({}, p); });
 
     var box = E.split(f.stage), tab = E.table([''].concat(two ? list.map(function (e, i) { return e.name || 'Economy ' + (i + 1); }).concat('Total') : ['At the point']), 'Production and opportunity cost');
     box.side.appendChild(tab); tab.classList.toggle('is-one', !two);
     var along = P.map(function (p, i) {
-      return E.slider({ label: two ? list[i].name : 'Along the frontier', min: 0, max: 100, step: F[i].pts && F[i].pts.length < 21 ? 100 / (F[i].pts.length - 1) / 10 : 1, value: p.x / F[i].X * 100, fmt: function (v) { return E.num(v * F[i].X / 100, F[i].X < 20 ? 1 : 0) + ' ' + lower(G[0]); }, on: function (v) { last = i; P[i] = { x: v / 100 * F[i].X, y: F[i].y(v / 100 * F[i].X), on: true }; board.paint(); } });
+      return E.slider({ label: two ? list[i].name : 'Along the frontier', min: 0, max: 100, step: F[i].pts && F[i].pts.length < 21 ? 100 / (F[i].pts.length - 1) / 10 : 1, value: p.x / F[i].X * 100, fmt: function (v) { return E.num(v * F[i].X / 100, F[i].X < 20 ? 1 : 0) + (G[0].length > 9 ? '' : ' ' + lower(G[0])); }, on: function (v) { last = i; P[i] = { x: v / 100 * F[i].X, y: F[i].y(v / 100 * F[i].X), on: true }; board.paint(); } });
     });
     var cap = !growth ? [] : [0, 1].map(function (k) {
       return E.slider({ label: 'Capacity: ' + lower(G[k]), min: 70, max: 130, step: 5, value: 100, fmt: function (v) { return v + '%'; }, on: function (v) {
@@ -65,9 +69,8 @@ Kit.define('econ-ppf', function (Kit) {
     function paint(svg, w, h) {
       var fr = V.frame(svg, { m: { t: 32, r: 14, b: 40, l: 46 } });
       X = V.linear([0, Xm], [fr.x0, fr.x1]); Y = V.linear([0, Ym], [fr.y0, fr.y1]);
-      function unit(k) { return G[k] + (U[k] ? ' (' + U[k] + ')' : ''); }
-      V.axes(svg, { x: X, y: Y, frame: fr, grid: 'both', xTicks: w < 420 ? 4 : 6, xLabel: unit(0) });
-      V.text(svg, 0, 12, unit(1), { class: 'k-t-muted' });
+      V.axes(svg, { x: X, y: Y, frame: fr, grid: 'both', xTicks: w < 420 ? 4 : 6, fmtX: E.ticks(Xm), fmtY: E.ticks(Ym), xLabel: E.axisName(G[0], U[0], w) });
+      V.text(svg, 0, 12, E.axisName(G[1], U[1], w), { class: 'k-t-muted' });
       var g = V.clip(svg, fr), labels = [], segs = [];
       function pts(q) { return q.pts || V.fn(function (t) { return t; }, [0, 1], 90).map(function (t) { var a = t[0] * Math.PI / 2, x = q.X * Math.sin(a); return [x, q.y(x)]; }); }
       if (grow[0] !== 1 || grow[1] !== 1) list.forEach(function (e, i) { V.line(g, pts(E.calc.frontier(e)), { x: X, y: Y, color: COL[i], width: 1.5, dash: '5 4' }).setAttribute('stroke-opacity', .6); });
@@ -86,7 +89,7 @@ Kit.define('econ-ppf', function (Kit) {
         if (X(nx) - X(p.x) > 14) {
           V.vector(g, X(p.x), Y(p.y), X(p.x), Y(q.y(nx)), { color: 'viz-ink', width: 1.6, head: 6, from: 8 });
           V.vector(g, X(p.x), Y(q.y(nx)), X(nx), Y(q.y(nx)), { color: 'viz-ink', width: 1.6, head: 6 });
-          labels.push({ key: 'dy', x: X(p.x), y: (Y(p.y) + Y(q.y(nx))) / 2, r: 4, text: '−' + E.num(dy, 2) + ' ' + lower(G[1]), class: 'k-t-strong', prefer: ['w', 'sw'] }, { key: 'dx', x: (X(p.x) + X(nx)) / 2, y: Y(q.y(nx)), r: 3, text: '+' + E.num(dx, 2) + ' ' + lower(G[0]), class: 'k-t-strong', prefer: ['s', 'se'] });
+          labels.push({ key: 'dy', x: X(p.x), y: (Y(p.y) + Y(q.y(nx))) / 2, r: 4, text: '−' + E.num(dy, 2) + ' ' + (G[1].length > 12 ? '' : lower(G[1])), class: 'k-t-strong', prefer: ['w', 'sw'] }, { key: 'dx', x: (X(p.x) + X(nx)) / 2, y: Y(q.y(nx)), r: 3, text: '+' + E.num(dx, 2) + ' ' + (G[0].length > 12 ? '' : lower(G[0])), class: 'k-t-strong', prefer: ['s', 'se'] });
           segs.push([X(p.x), Y(p.y), X(p.x), Y(q.y(nx)), 2], [X(p.x), Y(q.y(nx)), X(nx), Y(q.y(nx)), 2]);
         }
       }

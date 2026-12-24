@@ -1,8 +1,12 @@
 /* fields/economics/js/base.js — phần giao diện dùng chung của các component Economics: Kit.econ.
    E.calc                          phần tính (js/calc.js)
-   E.num(v, d)                     số có dấu phẩy ngăn nghìn, tối đa d chữ số thập phân (mặc định 2), bỏ số 0 thừa. E.fix(v, d): đúng d chữ số
+   E.num(v, d)                     số có dấu phẩy ngăn nghìn, tối đa d chữ số thập phân (mặc định 2), bỏ số 0 thừa; từ một triệu viết gọn bốn chữ số: 12.5M, 4.2B, 1.3T. E.fix(v, d): đúng d chữ số
+   E.short(v, d)                   như E.num nhưng gọn từ 10,000: 125K (chỗ chật)
+   E.isNum(v)                      số thật, hữu hạn (null, "5" thì không)
    E.money(v, cur, d)              "$1,200", "$3.50", "−$25" (số lẻ dưới 1,000: hai chữ số thập phân); cur mặc định "$"; "" thì chỉ có số. Đơn vị dài ("₫", "EUR") đứng sau: viết cur có dấu cách ở đầu, " EUR"
    E.pct(v, d)                     0.124 → "12.4%"
+   E.axisName(name, unit, w)       "Quantity (cups per day)"; dài hơn w (px) thì chỉ còn đơn vị, rồi cắt bằng dấu …
+   E.ticks(max)                    cách viết số ở trục khi trục lên tới hàng triệu (1.5M, 4B); nhỏ hơn thì null, để kit tự lo
    E.step(range, n)                bước tròn (1, 2, 5 × 10^k) để chia range thành khoảng n bước
    E.split(stage)                  → {pic, side}: hình bên trái, bảng số bên phải; màn hẹp thì xếp dọc
    E.board(f, pic, {h, paint, label})   svg vẽ lại theo bề rộng; paint(svg, w, h) chạy sau khi xoá; h: số hoặc hàm(w). → {svg, paint}. Giữ focus theo data-drag, data-key
@@ -15,18 +19,31 @@ Kit.define('econ', function (Kit) {
   var V = Kit.viz, E = { calc: Kit.econCalc };
 
   E.fix = function (v, d) { return V.fmt(v, d); };
+  E.isNum = function (v) { return typeof v === 'number' && isFinite(v); };
+  function trim(s) { return s.indexOf('.') < 0 ? s : s.replace(/\.?0+$/, ''); }
+  /** 12345678 → "12.35M": bốn chữ số có nghĩa. */
+  function brief(v) {
+    var a = Math.abs(v), k = a >= 999950000000 ? 4 : a >= 999950000 ? 3 : a >= 999950 ? 2 : 1, u = a / Math.pow(1000, k);
+    return trim(V.fmt(v / Math.pow(1000, k), u < 10 ? 3 : u < 100 ? 2 : 1)) + ['K', 'M', 'B', 'T'][k - 1];
+  }
+  E.short = function (v, d) { return E.isNum(v) && Math.abs(v) >= 1e4 ? brief(v) : E.num(v, d); };
   E.num = function (v, d) {
     if (v == null || isNaN(v)) return '—';
     if (!isFinite(v)) return v < 0 ? '−∞' : '∞';
-    var s = V.fmt(v, d == null ? 2 : d);
-    return s.indexOf('.') < 0 ? s : s.replace(/\.?0+$/, '');
+    return Math.abs(v) >= 1e6 ? brief(v) : trim(V.fmt(v, d == null ? 2 : d));
   };
   E.money = function (v, cur, d) {
+    if (v === Infinity) return '∞';
     if (v == null || !isFinite(v)) return '—';
     var c = cur == null ? '$' : cur, a = Math.abs(v), s = d == null && a < 1000 && Math.abs(a - Math.round(a)) > .005 ? V.fmt(a, 2) : E.num(a, d == null ? 0 : d), neg = v < 0 && /[1-9]/.test(s) ? '−' : '';
     return neg + (/^\s/.test(c) ? s + c : c + s);
   };
   E.pct = function (v, d) { return E.num(v * 100, d == null ? 1 : d) + '%'; };
+  E.axisName = function (name, unit, w) {
+    var full = name + (unit ? ' (' + unit + ')' : ''), room = Math.floor(w / 5.9), s = full.length <= room || !unit ? full : unit;
+    return s.length <= room ? s : s.slice(0, room - 1).trim() + '…';
+  };
+  E.ticks = function (max) { return max >= 1e6 ? function (v) { return E.num(v); } : null; };
   E.step = function (range, n) {
     var raw = range / (n || 50), p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
     return +((f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p).toPrecision(1);
@@ -64,6 +81,7 @@ Kit.define('econ', function (Kit) {
     var body = Kit.h('tbody'), t = Kit.h('table', { class: 'k-econ-table' + (before ? ' k-econ-table--before' : '') }, [Kit.h('caption', { class: 'k-sr' }, caption), Kit.h('thead', null, Kit.h('tr', null, head.map(function (h, i) { return Kit.h(h ? 'th' : 'td', h ? { scope: 'col' } : null, h || ''); }))), body]);
     t.fill = function (rows) {
       var had = Kit.$$('button', body).indexOf(document.activeElement);
+      t.classList.toggle('is-long', rows.some(function (r) { return r.cells.slice(1).some(function (c) { return /\d/.test(c) && String(c).length > 8; }); }));   // số dài: chữ nhỏ hơn một chút
       body.replaceChildren.apply(body, rows.map(function (r) {
         return Kit.h('tr', { class: [r.on ? 'is-on' : '', r.sum ? 'is-sum' : '', r.dim ? 'is-dim' : ''].join(' ').trim() || null }, r.cells.map(function (c, k) {
           if (k) return Kit.h('td', null, c);

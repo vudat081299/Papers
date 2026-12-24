@@ -7,7 +7,8 @@ Kit.define('econ-lorenz', function (Kit) {
   return Kit.dataFigure.module('k-econ-lorenz', function (f) {
     var d = f.data, S = d.series || [], of = d.of || 'income', who = d.people || 'households', one = S.length === 1, at = d.at == null ? .4 : d.at, tax = 0;
     f.need(S.length > 0 && S.length < 4, '"series" cần một tới ba phân phối.');
-    S.forEach(function (s) { var v = s.shares || s.values; f.need(Array.isArray(v) && v.length > 1 && v.every(function (x) { return x >= 0; }) && E.calc.sum(v) > 0, 'Phân phối "' + (s.name || '') + '" cần "shares" hoặc "values": ít nhất hai số không âm.'); });
+    S.forEach(function (s) { var v = s.shares || s.values; f.need(Array.isArray(v) && v.length > 1 && v.every(E.isNum), 'Phân phối "' + (s.name || '') + '" cần "shares" hoặc "values": ít nhất hai số.');
+      f.need(v.every(function (x) { return x >= 0; }) && E.calc.sum(v) > 0, 'Phân phối "' + (s.name || '') + '" có số âm hoặc tổng bằng 0: đường Lorenz và Gini (0 tới 1) không còn nghĩa. Thu nhập âm thì đổi thành 0, và ghi lại ở chú thích.'); });
     var base = S.map(function (s) { return E.calc.lorenz(s); });
     var box = E.split(f.stage), tab = E.table([''].concat(S.map(function (s, i) { return s.name || 'Group ' + (i + 1); })), 'Shares and Gini coefficient');
     tab.classList.toggle('is-one', one); box.side.appendChild(tab);
@@ -23,8 +24,8 @@ Kit.define('econ-lorenz', function (Kit) {
       var fr = V.frame(svg, { m: { t: 30, r: 14, b: 40, l: 46 } }), y = V.linear([0, 1], [fr.y0, fr.y1]), L = S.map(function (s) { return E.calc.lorenz(s, tax); });
       x = V.linear([0, 1], [fr.x0, fr.x1]);
       function pc(v) { return Math.round(v * 100) + '%'; }
-      V.axes(svg, { x: x, y: y, frame: fr, grid: 'both', xTicks: [0, .2, .4, .6, .8, 1], yTicks: [0, .2, .4, .6, .8, 1], fmtX: pc, fmtY: pc, xLabel: 'Share of ' + who + ', poorest first' });
-      V.text(svg, 0, 12, 'Share of ' + of, { class: 'k-t-muted' });
+      V.axes(svg, { x: x, y: y, frame: fr, grid: 'both', xTicks: [0, .2, .4, .6, .8, 1], yTicks: [0, .2, .4, .6, .8, 1], fmtX: pc, fmtY: pc, xLabel: E.axisName('Share of ' + who + ', poorest first', w < 420 && who.length > 24 ? who + ', poorest first' : '', w) });
+      V.text(svg, 0, 12, E.axisName('Share of ' + of, '', w), { class: 'k-t-muted' });
       if (one) {
         V.el('path', { d: V.path([[0, 0], [1, 1]].concat(L[0].pts.slice().reverse()), x, y) + 'Z', fill: V.tint('c1', 20) }, svg);
       }

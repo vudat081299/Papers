@@ -10,19 +10,21 @@ Kit.define('econ-costs', function (Kit) {
   return Kit.dataFigure.module('k-econ-costs', function (f) {
     var d = f.data, cur = d.currency, c = d.cost, mono = !!d.demand;
     f.need(c && typeof c === 'object', '"cost" cần {"fixed", "linear", "quadratic", "cubic"}.');
-    f.need(mono ? d.demand.slope < 0 : typeof d.price === 'number', 'Cần "price" (hãng nhận giá) hoặc "demand": {"intercept", "slope"} với slope âm (độc quyền).');
+    ['fixed', 'linear', 'quadratic', 'cubic'].forEach(function (k) { f.need(c[k] == null || E.isNum(c[k]), '"cost.' + k + '" phải là số.'); });
+    f.need(mono ? E.isNum(d.demand.intercept) && d.demand.intercept > 0 && d.demand.slope < 0 : E.isNum(d.price) && d.price >= 0, 'Cần "price" (hãng nhận giá) hoặc "demand": {"intercept", "slope"} với slope âm (độc quyền).');
     f.need((c.cubic || 0) > 0 || !c.cubic && (c.quadratic || 0) > 0 || mono && !c.cubic && !c.quadratic, 'MC phải tăng khi sản lượng lớn: "cubic" dương, hoặc "quadratic" dương khi không có "cubic".');
+    f.need((c.fixed || 0) >= 0 && (c.linear || 0) >= 0 && (!(c.quadratic < 0) || c.quadratic * c.quadratic <= 3 * c.cubic * (c.linear || 0)), 'Chi phí biên xuống dưới 0 ở một đoạn: tăng "linear" hoặc "cubic", hoặc bớt "quadratic" âm (cần quadratic² ≤ 3 × cubic × linear).');
     function solve() { return E.calc.firm(d); }
     var r = solve(), Qm = (d.max || [])[0], Pm = (d.max || [])[1];
     if (!Qm) Qm = mono ? -d.demand.intercept / d.demand.slope : (r.Q || r.qAtc || 10) * 1.45;
     if (!Pm) Pm = mono ? d.demand.intercept * 1.05 : Math.max(d.price, r.minAtc) * 2;
-    var dq = E.step(Qm, 100), dp = E.step(Pm, 100), follow = d.output == null, Q = d.output;
+    var Pt = mono ? Pm : Math.min(Pm, r.mc(Qm)), dq = E.step(Qm, 100), dp = E.step(Pm, 100), follow = d.output == null, Q = d.output;
     function money(v) { return E.money(v, cur); }
 
     var box = E.split(f.stage), tab = E.table(['', 'Now', 'Best'], 'Revenue and cost at the chosen and at the best output');
     box.side.appendChild(tab);
     var sQ = E.slider({ label: 'Output', min: 0, max: Math.floor(Qm / dq) * dq, step: 'any', value: follow ? r.Q : Q, fmt: function (v) { return E.num(v, 1); }, on: function (v) { move(Math.round(v / dq) * dq); } });
-    var sP = E.slider({ label: mono ? 'Demand: highest price' : 'Market price', min: 0, max: Math.floor(Pm / dp) * dp, step: dp, value: mono ? d.demand.intercept : d.price, fmt: money, on: function (v) { if (mono) d.demand.intercept = v; else d.price = v; board.paint(); } });
+    var sP = E.slider({ label: mono ? 'Demand: highest price' : 'Market price', min: 0, max: Math.max(mono ? 0 : d.price, Math.floor(Pt / dp) * dp), step: dp, value: mono ? d.demand.intercept : d.price, fmt: money, on: function (v) { if (mono) d.demand.intercept = v; else d.price = v; board.paint(); } });
     var fm = Math.max(c.fixed || 0, E.step(Pm * Qm * .1, 5)) * 2, sF = E.slider({ label: 'Fixed cost', min: 0, max: fm, step: E.step(fm, 60), value: c.fixed || 0, fmt: money, on: function (v) { c.fixed = v; board.paint(); } });
     var best = f.toggle({ label: 'Best output', on: follow, onChange: function (on) { follow = on; if (!on) Q = sQ.get(); board.paint(); } });
     var read = V.ui.readouts([['rule', 'At this output'], ['say', 'Best decision']]);
@@ -39,7 +41,7 @@ Kit.define('econ-costs', function (Kit) {
       r = solve();
       if (follow || Q == null) { Q = r.Q; sQ.set(Q); }
       var fr = V.frame(svg, { m: { t: 32, r: w < 420 ? 34 : 42, b: 40, l: 46 } }), x = X = V.linear([0, Qm], [fr.x0, fr.x1]), y = V.linear([0, Pm], [fr.y0, fr.y1]);
-      V.axes(svg, { x: x, y: y, frame: fr, grid: 'both', xTicks: w < 420 ? 4 : 6, xLabel: 'Output' + (d.unit ? ' (' + d.unit + ')' : '') });
+      V.axes(svg, { x: x, y: y, frame: fr, grid: 'both', xTicks: w < 420 ? 4 : 6, fmtX: E.ticks(Qm), fmtY: E.ticks(Pm), xLabel: E.axisName('Output', d.unit, w) });
       V.text(svg, 0, 12, 'Price, cost per unit' + (cur === '' ? '' : ' (' + String(cur || '$').trim() + ')'), { class: 'k-t-muted' });
       var g = V.clip(svg, fr), P = r.p(Q), A = r.atc(Q), eps = Qm / 400;
       if (Q > eps && isFinite(A)) {

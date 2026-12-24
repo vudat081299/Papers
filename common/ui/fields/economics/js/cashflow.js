@@ -7,7 +7,7 @@ Kit.define('econ-cashflow', function (Kit) {
   function pow(n) { return n === 1 ? '' : (n < 0 ? '⁻' : '') + String(Math.abs(n)).split('').map(function (c) { return SUP.charAt(+c); }).join(''); }
   return Kit.dataFigure.module('k-econ-cashflow', function (f) {
     var d = f.data, F = d.flows, cur = d.currency, per = d.period || 'Year', rate = d.rate, at = d.at === 'end' ? 'end' : 'start', T = (F || []).length - 1;
-    f.need(Array.isArray(F) && F.length > 1 && F.length < 14 && F.every(isFinite), '"flows" cần 2 tới 13 số, mỗi kỳ một số, bắt đầu từ kỳ 0.');
+    f.need(Array.isArray(F) && F.length > 1 && F.length < 14 && F.every(E.isNum) && F.some(Boolean), '"flows" cần 2 tới 13 số, mỗi kỳ một số, bắt đầu từ kỳ 0; kỳ trống ghi 0, không phải cả dãy bằng 0.');
     f.need(typeof rate === 'number' && rate >= 0 && rate <= 1, '"rate" là lãi suất dạng số thập phân, ví dụ 0.08 cho 8%.');
     var maxR = d.maxRate || Math.max(.2, Math.min(1, rate * 2)), on = F.map(Boolean).lastIndexOf(true);
     if (at === 'end') on = F.map(Boolean).indexOf(true);
@@ -17,11 +17,13 @@ Kit.define('econ-cashflow', function (Kit) {
     var box = E.split(f.stage), tab = E.table([per, 'Flow', 'Factor', 'Value'], 'Cash flows and their value at the chosen date');
     box.side.appendChild(tab);
     var sR = E.slider({ label: 'Rate per ' + per.toLowerCase(), min: 0, max: maxR * 100, step: maxR > .4 ? 1 : .5, value: rate * 100, fmt: function (v) { return E.num(v, 1) + '%'; }, on: function (v) { rate = v / 100; board.paint(); } });
-    var turns = solve(rate, at).changes, none = 'none: the flows change sign more than once';
-    var read = V.ui.readouts([['total', 'Net present value']].concat(turns ? [['irr', 'IRR']] : []).concat((d.compounding || 1) > 1 ? [['ear', 'Effective rate']] : [])), name = Kit.$('dt', read);
+    var first = solve(rate, at), turns = first.changes;
+    /* Đổi dấu nhiều hơn một lần: có thể không có, có một, hoặc có nhiều IRR */
+    function irrText() { var a = first.irrs.map(function (r) { return E.pct(r, 1); }); return !a.length ? 'none, no rate gives NPV 0' : a.length === 1 ? a[0] : a.join(' and ') + ', so use NPV'; }
+    var read = V.ui.readouts([['total', 'Net present value']].concat(turns ? [['irr', (d.compounding || 1) > 1 ? 'IRR, effective' : 'IRR']] : []).concat((d.compounding || 1) > 1 ? [['ear', 'Effective rate']] : [])), name = Kit.$('dt', read);
     V.ui(f.fig, { head: f.choice({ label: 'Value at', value: at, options: [['start', 'Value today'], ['end', 'Value at the end']], onChange: function (v) { at = v; board.paint(); } }), ui: [read, V.ui.controls([sR.el])] });
     var board = E.board(f, box.pic, { h: function (w) { return w < 420 ? 310 : 350; }, label: 'Cash-flow timeline', paint: paint });
-    V.hold(read, turns ? { total: money(-88888888), irr: turns > 1 ? none : '88.8%' } : { total: money(-88888888) });
+    V.hold(read, turns ? { total: money(-88888888), irr: turns > 1 ? irrText() : '88.8%' } : { total: money(-88888888) });
 
     function paint(svg, w, h) {
       var r = solve(rate, at), all = F.concat(solve(rate, at).rows.map(function (q) { return q.value; }), solve(maxR, 'end').rows.map(function (q) { return at === 'end' ? Math.min(Math.abs(q.value), Math.abs(q.flow) * 2.2) * Math.sign(q.flow) : 0; }));
@@ -55,9 +57,9 @@ Kit.define('econ-cashflow', function (Kit) {
         V.chip(svg, Kit.clamp((xa + xb) / 2, 50, w - 50), up ? 46 : h - 14, (at === 'end' ? '× ' : '÷ ') + E.num(r.growth, 4) + pow(m), { color: 'c3' });
       }
       tab.fill(r.rows.map(function (q) { return { cells: [String(q.t), money(q.flow), E.fix(q.factor, 3), money(q.value)], on: q.t === on, pick: q.flow ? function () { on = q.t; board.paint(); } : null, label: per + ' ' + q.t }; }).concat({ cells: ['Sum', '', '', money(r.total)], sum: true }));
-      name.textContent = at === 'end' ? 'Future value' : F[0] < 0 ? 'Net present value' : 'Present value';
+      name.textContent = at === 'end' ? 'Future value' : turns ? 'Net present value' : 'Present value';
       Kit.$('[data-k=total]', read).textContent = money(r.total);
-      if (turns) Kit.$('[data-k=irr]', read).textContent = r.irr != null ? E.pct(r.irr, 1) : turns > 1 ? none : '—';
+      if (turns) Kit.$('[data-k=irr]', read).textContent = turns > 1 ? irrText() : r.irr != null ? E.pct(r.irr, 1) : '—';
       if (Kit.$('[data-k=ear]', read)) Kit.$('[data-k=ear]', read).textContent = E.pct(r.growth - 1, 2);
       svg.setAttribute('aria-label', 'Cash flows ' + F.map(money).join(', ') + ' at ' + E.pct(rate) + ': total ' + money(r.total));
     }

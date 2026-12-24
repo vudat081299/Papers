@@ -32,6 +32,11 @@
 .k-econ-statement__check b { color: var(--ok); font-weight: 650; }
 .k-econ-statement__check.is-bad b { color: var(--danger); }
 .k-econ-statement__check span { color: var(--ink-2); font: 500 13px/1.6 var(--mono); }
+.k-econ-statement__scroll { overflow-x: auto; }
+.k-econ-statement__t.is-wide { min-width: calc(250px + var(--n) * var(--col)); }
+.k-econ-statement__t.is-wide .is-bar { display: none; }
+.k-econ-statement__t.is-wide thead th:first-child { width: auto; }
+.k-econ-statement__t.is-wide thead th:not(:first-child, .is-change) { width: var(--col); }
 @media (max-width: 760px) {
   .k-econ-statement { --k-reserve: 800px; }
   .k-econ-statement__t :is(.is-bar) { display: none; }

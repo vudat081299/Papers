@@ -1,4 +1,6 @@
 /* LORENZ CURVE — đường Lorenz, hệ số Gini. JS: js/lorenz.js */
 .k-econ-lorenz { --k-reserve: 635px; }
 .k-econ-lorenz .k-econ-table.is-one { --k-econ-name: 60%; }
+.k-econ-lorenz .k-econ-table:has(thead th:nth-child(4)) { --k-econ-name: 43%; }
+@media (max-width: 360px) { .k-econ-lorenz .k-econ-table:not(.is-one) tbody tr { height: 40px; } }
 @media (max-width: 760px) { .k-econ-lorenz { --k-reserve: 800px; } }

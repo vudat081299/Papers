@@ -11,6 +11,7 @@ Component đặc thù cho trang dạy kinh tế, tài chính cơ bản. Trang g�
 - Trong file nội dung JSON: khối `{"type": "data-figure", "name": "econ-market", …}`.
 - Biểu đồ cột, đường, tròn thường: [Chart from data](../../README.md#chart) của bộ chung.
 - Phần tính ở `js/calc.js`, so với số tính tay: `node common/ui/fields/economics/tools/check.cjs`. Sửa công thức thì chạy lại.
+- Số từ một triệu trong hình và bảng số viết gọn bốn chữ số: 12.5M, 4.2B, 1.3T; Financial statement thì luôn ghi đủ. Tiền đồng: `"currency": " ₫"` (có dấu cách ở đầu).
 - Số tự đặt thì ghi "Số minh hoạ" ở `figcaption`; số thật thì ghi nguồn. Nội dung chỉ để dạy, không phải lời khuyên đầu tư.
 - Đổi màu: [Recolouring figures](../../README.md#recolour).
 
@@ -34,7 +35,7 @@ Dùng cho cân bằng thị trường, dịch đường, thuế, trợ cấp, gi
 
 | Field | Effect |
 |---|---|
-| `demand`, `supply` | giá theo lượng: `{"intercept", "slope"}` là P = intercept + slope·Q, hoặc `{"points": [[Q, P], [Q, P]]}` |
+| `demand`, `supply` | giá theo lượng: `{"intercept", "slope"}` là P = intercept + slope·Q, hoặc `{"points": [[Q, P], [Q, P]]}`. Co giãn 0: hai điểm cùng Q, ví dụ `[[30, 0], [30, 100]]`. Co giãn vô hạn: `slope` bằng 0, khi ấy không có thanh dịch đường đó |
 | `policy` | `{"kind": "tax" \| "subsidy" \| "ceiling" \| "floor", "amount"}` đang bật lúc mở trang |
 | `policies` | chỉ hiện những nút này, ví dụ `["tax"]`; `[]`: không có nút |
 | `shift` | `{"demand", "supply"}`: đường đã dịch sẵn, tính theo lượng |
@@ -44,6 +45,7 @@ Dùng cho cân bằng thị trường, dịch đường, thuế, trợ cấp, gi
 
 - Thặng dư khi thiếu hàng tính theo giả định người trả giá cao nhất mua được trước; khi thừa hàng: người bán chi phí thấp nhất bán được trước.
 - Cột Before là thị trường gốc, chưa dịch đường, chưa có chính sách.
+- Không còn ai mua bán (thuế quá cao) thì giá ghi —. Cầu thẳng đứng thì thặng dư tiêu dùng là ∞.
 
 ### Production possibilities — `css/ppf.css`, `js/ppf.js` <!-- #ppf -->
 
@@ -65,7 +67,7 @@ Dùng cho chi phí cơ hội, nguồn lực để không, tăng trưởng, lợi
 | `goods` | hai mặt hàng; mục đầu ở trục ngang |
 | `units` | đơn vị ghi trong ngoặc ở hai trục |
 | `economies[]` | một hoặc hai nền kinh tế. `max`: `[X, Y]` khi dồn hết cho một thứ; `bow`: 1 là đường thẳng, lớn hơn thì cong ra ngoài |
-| `economies[].points` | thay cho `max`: bảng `[[x, y], …]`, nối bằng đoạn thẳng |
+| `economies[].points` | thay cho `max`: bảng `[[x, y], …]`, nối bằng đoạn thẳng; bắt đầu ở x = 0, x tăng thì y giảm |
 | `economies[].name` | tên, cần khi có hai |
 | `at` | vị trí lúc mở trang, mỗi nền kinh tế một mục: `x` (nằm trên đường) hoặc `[x, y]` |
 | `growth` | hai thanh trượt năng lực sản xuất; mặc định có khi chỉ một nền kinh tế |
@@ -90,7 +92,7 @@ Dùng cho quyết định sản lượng của một hãng: MR = MC, lãi, lỗ,
 
 | Field | Effect |
 |---|---|
-| `cost` | TC = fixed + linear·Q + quadratic·Q² + cubic·Q³. MC phải tăng khi Q lớn |
+| `cost` | TC = fixed + linear·Q + quadratic·Q² + cubic·Q³. MC phải tăng khi Q lớn và không âm: `quadratic`² ≤ 3 · `cubic` · `linear` |
 | `price` | giá thị trường; hãng nhận giá, MR = P |
 | `demand` | thay cho `price`: `{"intercept", "slope"}`, hãng độc quyền; thêm MR và tổn thất vô ích |
 | `output` | sản lượng lúc mở trang; bỏ thì là sản lượng tốt nhất |
@@ -123,6 +125,7 @@ Dùng cho lý thuyết trò chơi hai người: phản ứng tốt nhất, chi�
 | `show` | lúc mở trang tô phản ứng tốt nhất của ai: `"none"`, `"row"`, `"col"`, `"both"` (mặc định) |
 
 - Cân bằng, chiến lược trội do trang tự tìm từ `payoffs`; đừng ghi đáp án vào dữ liệu.
+- Chiến lược trội yếu (không bao giờ kém, có lúc hơn) ghi thêm `(weakly)`.
 - Cân bằng hỗn hợp chỉ tính cho bảng 2 × 2.
 
 ### Lorenz curve — `css/lorenz.css`, `js/lorenz.js` <!-- #lorenz -->
@@ -144,7 +147,7 @@ Dùng cho bất bình đẳng: phần thu nhập của nhóm nghèo nhất, hệ
 |---|---|
 | `series[]` | một tới ba phân phối, mỗi cái có `name` |
 | `series[].shares` | phần của từng nhóm bằng nhau (ngũ phân vị, thập phân vị) |
-| `series[].values` | thay cho `shares`: số của từng người, từng hộ; không cần xếp sẵn |
+| `series[].values` | thay cho `shares`: số của từng người, từng hộ; không cần xếp sẵn. Số âm thì báo lỗi: Gini khi ấy không còn nghĩa |
 | `of`, `people` | chữ ở hai trục; mặc định `income`, `households` |
 | `at` | vị trí thanh kéo lúc mở trang, 0 tới 1 |
 | `tax: false` | bỏ thanh trượt thuế |
@@ -179,10 +182,11 @@ Dùng cho báo cáo kết quả kinh doanh, lưu chuyển tiền, bảng cân đ
 | `periods` | tên các kỳ, kỳ mới nhất đứng đầu; nên dùng một tới ba |
 | `lines[]` | báo cáo cộng dồn. Dòng thường: `label`, `values` (mỗi kỳ một số, chi phí ghi âm). Nhóm: `label`, `items`. Tổng: `{"total": "Gross profit"}`, cộng mọi dòng cùng cấp phía trên |
 | `sides` | thay cho `lines`: hai nhóm của bảng cân đối; trang đối chiếu hai vế và báo khi lệch |
-| `unit`, `currency`, `digits` | đơn vị ở đầu bảng, ký hiệu tiền, số chữ số lẻ |
+| `unit`, `currency`, `digits` | đơn vị ở đầu bảng, ký hiệu tiền, số chữ số lẻ (bỏ thì theo dữ liệu, tối đa 2) |
 | `base` | tên dòng làm 100% khi xem theo tỉ lệ; mặc định là dòng đầu |
 
-- Cột Change so độ lớn của kỳ đầu với kỳ thứ hai: chi phí tăng thì ghi dấu cộng; đổi dấu thì ghi `n/m`.
+- Cột Change so độ lớn của kỳ đầu với kỳ thứ hai: chi phí tăng thì ghi dấu cộng; đổi dấu, hoặc tổng kỳ trước đang âm (lỗ), thì ghi `n/m`.
+- Số quá dài thì bỏ thanh ở giữa và bảng cuộn ngang; nên đổi đơn vị sang nghìn, triệu, tỉ.
 - Bảng dài hơn khoảng 12 dòng: đặt `style="--k-reserve: …"` trên `figure`, xem [Figures from data](../../README.md#data-figure).
 - Thanh ở giữa (chỉ trên máy tính) vẽ kỳ đầu. Số bôi đen, chép được.
 
@@ -209,7 +213,7 @@ Dùng cho giá trị tiền theo thời gian: giá trị hiện tại, giá tr�
 | `compounding` | số lần nhập lãi trong một kỳ, ví dụ 12; thêm số đọc lãi suất thực |
 | `period`, `currency`, `maxRate` | tên kỳ, ký hiệu tiền, mức cao nhất của thanh trượt |
 
-- IRR chỉ hiện khi dòng tiền có đổi dấu; đổi dấu nhiều hơn một lần thì không có một IRR duy nhất, trang nói rõ.
+- IRR chỉ hiện khi dòng tiền có đổi dấu; đổi dấu nhiều hơn một lần thì liệt kê mọi IRR tìm được, hoặc nói không có.
 
 ### Circular flow — `css/circular.css`, `js/circular.js` <!-- #circular -->
 
