@@ -99,9 +99,9 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 - Chỉ dùng component của `common/ui/`. Thiếu component thì thêm vào kit (CSS + JS cùng tên, một dòng ở `kit.css` và `MANIFEST`,
   một mục ở `kit.html`), đừng viết riêng trong một page. Khung HTML không có `<style>`; CSS riêng (hiếm) ở file `css/` của page, chỉ dùng token.
+  Giữ chỗ chống nhảy trang (CLS) cho phần JS dựng muộn: `common/ui/css/utilities/reserve.css`.
 - Component chỉ một ngành cần thì vào `common/ui/fields/<ngành>/`, không vào `kit.css` / `MANIFEST`; nhiều ngành dùng được thì thuộc bộ chung (`kit.html`).
   Trang ngành (`kits/`) không lặp lại thứ bộ chung đã có: nút, thẻ, bảng, sidebar, mục lục.
-  Giữ chỗ chống nhảy trang (CLS) cho phần JS dựng muộn: `common/ui/css/utilities/reserve.css`.
 - Mọi page gắn đúng hai file kit bằng đường dẫn tương đối, `kit.js` trong `<head>`, không `defer`. Không đường dẫn tuyệt đối `/…`.
 - Màu, cỡ, bo góc, khoảng cách: chỉ dùng token (`common/ui/css/tokens/`). Không mã màu thô trong component hay page.
 - Theme lần đầu theo hệ điều hành; nút theme lưu lựa chọn ở `localStorage['hub-theme']` và lựa chọn ấy thắng.
