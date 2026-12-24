@@ -1,6 +1,6 @@
 /* CONTOUR MAP — JS: js/contour.js */
-.k-calc-contour { --k-reserve: 844px; }
-@media (max-width: 720px) { .k-calc-contour { --k-reserve: 1345px; } }
+.k-calc-contour { --k-reserve: 836px; }
+@media (max-width: 720px) { .k-calc-contour { --k-reserve: 1349px; } }
 .k-calc-eqs--3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
 .k-calc-contour__l { fill: none; stroke: var(--viz-5); stroke-width: 1; stroke-opacity: .6; }
 .k-calc-contour__cur { fill: none; stroke: var(--c1); stroke-width: 2.8; }

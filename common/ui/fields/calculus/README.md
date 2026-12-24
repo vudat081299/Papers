@@ -21,11 +21,12 @@ Component đặc thù cho trang dạy giải tích. Trang gắn kit như thườ
 | Syntax | Effect |
 |---|---|
 | `2x`, `x(x+1)`, `3sin(x)` | nhân không cần dấu. `1/2x` là ½·x; muốn x ở mẫu thì viết `1/(2x)` |
-| `x^2`, `x²`, `e^(-x)`, `e^-x` | luỹ thừa |
+| `x^2`, `x²`, `e^(-x)`, `e^-x` | luỹ thừa. `-x^2` là −(x²), `x^2^3` là x^(2³). `^` chỉ lấy một số, một chữ hoặc một ngoặc: `e^2x` là e²·x; muốn cả 2x ở mũ thì viết `e^(2x)` |
 | `1.5` hoặc `1,5` | số thập phân. Trong hàm hai tham số, ngăn bằng `;` |
 | `sqrt(x)`, `√x`, `cbrt(x)`, `root(3; x)` | căn |
 | `abs(x)`, `|x|` | trị tuyệt đối |
 | `ln(x)`, `log(x)`, `log_2(x)` | cơ số e, 10, 2 |
+| `sin 2x`, `sin x/2`, `sqrt 2x` | không có ngoặc: sin nhận cả tích liền sau, sin(2x), và dừng ở dấu /, (sin x)/2; căn chỉ nhận một số hoặc một chữ, (√2)·x |
 | `sin x`, `sin^2(x)`, `tan`, `cot`, `arcsin`, `arccos`, `arctan`, `sinh`, `cosh`, `tanh` | lượng giác tính bằng radian |
 | `pi`, `π`, `e` | hằng số |
 | `x^2 if x < 1; 3 - x if x >= 1` | hàm cho bằng nhiều công thức; nhánh cuối viết được `otherwise` |
@@ -103,11 +104,14 @@ Dùng cho khảo sát hàm số, tìm giá trị lớn nhất và nhỏ nhất t
 |---|---|
 | `domain` | `"[0, 3]"`, `"(0, +inf)"` hoặc `[0, 3]` (hai đầu đóng); bỏ trống là mọi x |
 | `concavity` | `true`: thêm hàng f″ và điểm uốn |
-| `hide` | `["signs", "arrows"]`: che dấu hoặc mũi tên lúc đầu, cho bài tập |
+| `hide` | `["signs", "arrows", "graph"]`: che dấu, mũi tên, đồ thị lúc đầu, cho bài tập. Che dấu hoặc mũi tên thì phần tóm tắt cực trị cũng che |
+| `extrema` | `"any"`: tính cả cực trị ở chỗ hàm không liên tục; mặc định `"continuous"` |
+| `notation` | `"y"`: ghi y, y′ thay cho f(x), f′(x) |
 | `x`, `y` | khung nhìn của đồ thị |
 
 - Hai vạch đứng: không xác định tại đó. Ô gạch chéo: ngoài miền xác định.
-- Cực trị không đòi hàm liên tục: chỉ cần f tại điểm lớn hơn (nhỏ hơn) mọi giá trị sát hai bên. Đầu mút không tính là cực trị.
+- Cực trị theo sách giáo khoa lớp 12: hàm liên tục trên một khoảng chứa điểm ấy và f tại đó lớn hơn (nhỏ hơn) mọi giá trị sát hai bên; không cần có đạo hàm. Đầu mút không tính là cực trị.
+- `"extrema": "any"` bỏ điều kiện liên tục, như nhiều sách giải tích đại học.
 - Hàm đổi chiều vô số lần (sin, cos) thì phải có `domain`.
 - Điểm uốn chỉ tính ở chỗ đồ thị có tiếp tuyến; góc nhọn không phải điểm uốn.
 

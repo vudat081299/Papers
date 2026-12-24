@@ -32,7 +32,7 @@ Kit.define('calc-taylor', function (Kit) {
     }
     function P(x) { var h = x - a.v, v = 0; for (var i = n; i >= 0; i--) v = v * h + S.c[i]; return v; }
     /** Dạng đúng của hệ số: đoán f⁽ⁱ⁾(a) = hệ số · i! trước, vì con số ấy gọn hơn. */
-    function nice(m, fac) { var q = M.named(m); if (q || fac < 24) return q; q = M.named(m * fac); return q ? X.norm(X.mul([q, X.Q(1, fac)])) : null; }
+    function nice(m, fac) { var q = M.named(m) || X.guess(m, 20000, 1e-13 * m); if (q) return q; q = M.named(m * fac); return q ? X.norm(X.mul([q, X.Q(1, fac)])) : null; }
     function tex() {
       var out = '', u = a.v === 0 ? 'x' : a.v > 0 || !a.node ? '(x' + (a.v < 0 ? '+' + C.teX(-a.v) : '-' + C.teX(a.v, a.node)) + ')' : '(x+' + C.teX(-a.v, M.named(-a.v)) + ')', approx = false, fac = 1;
       for (var i = 0; i <= n; i++) {
@@ -62,7 +62,7 @@ Kit.define('calc-taylor', function (Kit) {
       var p = G.p, F = p.f, N = 220, top = F.y1 - F.h, bot = F.y0 + F.h, up = '', dn = '', e = '';
       for (var i = 0; i <= N; i++) { var x = S.x[0] + (S.x[1] - S.x[0]) * i / N, X0 = p.x(x).toFixed(1), y = Kit.clamp(p.y(P(x)), top, bot), v = fn.f(x), z = isFinite(v) ? Kit.clamp(p.y(v), top, bot) : y; up += (i ? 'L' : 'M') + X0 + ',' + y.toFixed(1); e += (i ? 'L' : 'M') + X0 + ',' + y.toFixed(1); dn = 'L' + X0 + ',' + z.toFixed(1) + dn; }
       C.path(G.poly, up); C.path(G.err, e + dn + 'Z');
-      eq.set(['f(x)=' + C.fTex(fn) + '\\qquad R' + (S.R.exact ? '=' + (isFinite(S.R.R) ? C.teX(S.R.R, S.R.node) : '\\infty') : isFinite(S.R.R) ? '\\approx ' + C.teX(S.R.R).replace('\\approx ', '') : '\\text{ not determined}'), tex()]);
+      eq.set(['f(x)=' + C.fTex(fn) + '\\qquad R' + (S.R.exact ? '=' + (isFinite(S.R.R) ? C.teX(S.R.R, S.R.node) : '\\infty') : isFinite(S.R.R) ? '\\approx ' + +S.R.R.toPrecision(2) : '\\text{ not determined}'), tex()]);
       tell();
     }
     function tell() {
@@ -70,7 +70,7 @@ Kit.define('calc-taylor', function (Kit) {
       var p = G.p, y = fn.f(at), q = P(at), e = y - q; V.clear(G.live);
       if (isFinite(y)) V.el('line', { class: 'k-calc-taylor__gap', x1: p.x(at), x2: p.x(at), y1: Kit.clamp(p.y(y), p.f.y1 - 9, p.f.y0 + 9), y2: Kit.clamp(p.y(q), p.f.y1 - 9, p.f.y0 + 9) }, G.live);
       G.cur.set(at, [isFinite(y) ? { y: p.y(y), color: 'c1' } : null, { y: p.y(q), color: 'c2', halo: true }].filter(Boolean));
-      C.put(read, { f: isFinite(y) ? C.num(y, 6) : 'undefined', p: C.num(q, 6), e: isFinite(e) ? Math.abs(e) < 1e-14 * Math.max(1, Math.abs(y)) ? '0' : C.num(e, 3) : '—', r: isFinite(S.R.R) ? (S.R.exact ? '' : '≈ ') + C.num(S.R.R, 4) : S.R.exact ? '∞ (every x)' : 'not determined' });
+      C.put(read, { f: isFinite(y) ? C.num(y, 6) : 'undefined', p: C.num(q, 6), e: isFinite(e) ? Math.abs(e) < 1e-14 * Math.max(1, Math.abs(y)) ? '0' : C.num(e, 3) : '—', r: isFinite(S.R.R) ? (S.R.exact ? '' : '≈ ') + C.num(S.R.R, S.R.exact ? 4 : 2) : S.R.exact ? '∞ (every x)' : 'not determined' });
     }
     try { load(); } catch (e) { f.need(e.bad == null, e.bad); throw e; }
     V.onResize(f.stage, paint);

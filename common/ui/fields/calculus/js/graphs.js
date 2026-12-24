@@ -8,7 +8,8 @@ Kit.define('calc-graphs', function (Kit) {
   var ROW = { F: -1, f: 0, "f'": 1, "f''": 2, "f'''": 3 }, NAME = { '-1': 'F', 0: 'f', 1: 'f′', 2: 'f″', 3: 'f‴' }, TEX = { '-1': 'F(x)', 0: 'f(x)', 1: "f'(x)", 2: "f''(x)", 3: "f'''(x)" };
 
   return Kit.dataFigure.module('k-calc-graphs', function (f) {
-    var d = f.data, fn = C.fn(f, d.f, 'f'), rows = (d.rows || ['f', "f'", "f''"]).map(function (r) { return ROW[String(r).replace(/′/g, "'").replace(/″/g, "''")]; });
+    var d = f.data, fn = C.fn(f, d.f, 'f'), rows = [].concat(d.rows || ['f', "f'", "f''"]).map(function (r) { return ROW[String(r).replace(/′/g, "'").replace(/″/g, "''")]; });
+    f.need(d.rows == null || Array.isArray(d.rows), '"rows" phải là danh sách, ví dụ ["f", "f\'"].');
     f.need(rows.length > 0 && rows.length < 4 && rows.every(function (r) { return r != null; }), '"rows" nhận 1–3 hàng trong: "F", "f", "f\'", "f\'\'", "f\'\'\'".');
     f.need(rows.every(function (r, i) { return !i || r > rows[i - 1]; }), '"rows" xếp theo thứ tự F, f, f\', f\'\'.');
     var win = C.pair(f, d.x, 'x', [-3, 3]), at = d.at == null ? win[0] + (win[1] - win[0]) * .3 : C.bound(f, d.at, 'at', true).v, from = d.from == null ? Kit.clamp(0, win[0], win[1]) : C.bound(f, d.from, 'from', true).v;
@@ -41,7 +42,10 @@ Kit.define('calc-graphs', function (Kit) {
         if (r < 0) return { r: r, f: accumulate(cuts), cuts: [], tex: 'F(x)=\\int_{' + C.teX(from, M.named(from)) + '}^{x} f(t)\\,dt' };
         if (!r) return { r: r, f: fn.f, ast: fn.ast, cuts: cuts, tex: 'f(x)=' + C.fTex(fn) };
         var n = M.derivative(fn.n, r), q = Kit.calcExpr.fn(n), corner = C.breaks(n, win);
-        return { r: r, f: q, ast: n, cuts: cuts.concat(corner), tex: TEX[r] + '=' + Kit.calcExpr.tex(n, { dec: fn.dec }) };
+        /* f hoặc một đạo hàm trước đó không liên tục tại c thì đạo hàm này không có ở c, dù công thức rút gọn vẫn cho ra số: |x| có f″ = 0 trừ tại 0 */
+        var gone = [], low = [fn.ast]; for (var k = 1; k < r; k++) low.push(M.derivative(fn.n, k));
+        low.forEach(function (m) { C.breaks(m, win).forEach(function (c) { if (gone.indexOf(c) < 0 && isFinite(q(c)) && !M.kind(m, c).cont) gone.push(c); }); });
+        return { r: r, f: q, ast: n, gone: gone, cuts: cuts.concat(corner), tex: TEX[r] + '=' + Kit.calcExpr.tex(n, { dec: fn.dec }) };
       });
       list.forEach(function (q) { q.y = C.fitY([q.f], win, q.r > 0 || rows[0] < 0 && !q.r ? [0] : []); });
       S = list;
@@ -62,8 +66,10 @@ Kit.define('calc-graphs', function (Kit) {
         if (sec && q.r === 1 && h) C.curve(p.clip, p, function (x) { return (fn.f(x + h) - fn.f(x)) / h; }, q.cuts.concat(q.cuts.map(function (c) { return c - h; })).sort(function (a, b) { return a - b; }), { color: 'c5', dash: '6 5', class: 'k-dash-flow', width: 1.8 });
         C.curve(p.clip, p, q.f, q.cuts, { color: 'c1' });
         if (q.ast) C.holes(p.clip, p, q.ast, C.breaks(q.ast, win));
+        (q.gone || []).forEach(function (c) { V.marker(p.clip, 'ring', p.x(c), p.y(q.f(c)), { r: 4.5, color: 'c1' }); });
         q.top = V.el('g', null, p.clip);
-        V.text(svg, F.x0 + 8, F.y1 + 15, NAME[q.r], { class: 'k-calc-graphs__name' });
+        var t0 = F.y1 + 4, b0 = F.y0 - 22, r0 = F.x1 - 26, l0 = F.x0 + 8, at0 = C.spot(p, [q.f, function () { return 0; }], 18, 16, [[l0, t0], [r0, t0], [l0, b0], [r0, b0], [l0 * .6 + r0 * .4, t0], [l0 * .6 + r0 * .4, b0]]);
+        V.text(svg, at0[0], at0[1] + 12, NAME[q.r], { class: 'k-calc-graphs__name' });
         curs[i] = V.cursor(svg, { x: p.x, frame: F, onMove: function (v) { at = v; sx.set(v); draw(); } });
       });
       draw = function () {

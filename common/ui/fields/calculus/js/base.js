@@ -9,6 +9,7 @@
    C.plane(svg, {x, y, frame, pi, …}) → {x, y, f, clip}     trục, lưới, hai trục toạ độ
    C.fitY(hàm[], [a, b], thêm) → miền y vừa mắt: bỏ phần vọt lên vô cực
    C.curve(g, P, hàm, cuts, {color, width, dash, from, to})  đồ thị; không nối nét qua điểm trong cuts, đi sát tiệm cận. C.area: vùng tới y = base. C.holes: chấm đặc, rỗng ở chỗ gián đoạn
+   C.spot(P, hàm[], w, h, chỗ[])   chỗ đặt nhãn không bị đồ thị cắt qua
    C.num(v), C.teX(v, node)    số cho chữ, cho TeX ("≈" khi không có dạng đúng)
    C.scene(box, {h, label, build})   khung 3D nhẹ trên canvas: xoay bằng kéo hoặc phím mũi tên */
 Kit.define('calc', function (Kit) {
@@ -56,12 +57,12 @@ Kit.define('calc', function (Kit) {
     api.el = Kit.h('div', { class: 'k-calc-bar' }, list.map(function (o) {
       var id = Kit.uid('k-calc-h'), hint = Kit.h('span', { class: 'k-control__hint', id: id }, o.hint || ''), t = 0;
       var inp = Kit.h('input', { class: 'k-input k-calc-bar__in', type: 'text', value: o.value, spellcheck: 'false', autocomplete: 'off', autocapitalize: 'off', 'aria-describedby': id, 'aria-label': o.name || o.label }), last = inp.value;
-      function show(e) { inp.setAttribute('aria-invalid', 'true'); hint.textContent = C.say(e); }
+      function show(e) { inp.setAttribute('aria-invalid', 'true'); hint.textContent = C.say(e); hint.title = hint.textContent; Kit.$$('.k-control', api.el).forEach(function (c) { c.classList.toggle('is-bad', c.contains(inp)); }); }
       function run(loud) {
         clearTimeout(t);
         if (inp.value === last && inp.getAttribute('aria-invalid') !== 'true') return;
         try { o.set(o.read(inp.value), inp.value); last = inp.value; } catch (e) { if (!e || !e.bad) throw e; if (loud) show(e); else t = setTimeout(function () { show(e); }, 700); return; }
-        inp.removeAttribute('aria-invalid'); hint.textContent = o.hint || '';
+        inp.removeAttribute('aria-invalid'); hint.textContent = o.hint || ''; hint.title = ''; hint.parentNode.classList.remove('is-bad');
       }
       inp.addEventListener('input', function () { run(false); });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(true); });
@@ -96,8 +97,12 @@ Kit.define('calc', function (Kit) {
     var r = V.ui.range({ label: o.label, min: o.log ? 0 : o.min, max: o.log ? 1 : o.max, step: o.log ? .002 : o.step, value: to(o.value) }), quiet = true, input = Kit.$('input', r);
     input.setAttribute('aria-label', o.name || o.label);
     var b = V.bind(input, function (v) { if (!quiet) o.on(from(v)); }, { output: Kit.$('output', r), fmt: function (v) { return o.fmt ? o.fmt(from(v)) : C.num(from(v)); } });
-    quiet = false;
-    return { el: r, input: input, get: function () { return from(b.get()); }, set: function (v) { quiet = true; b.set(to(v)); quiet = false; }, range: function (a, c, s) { input.min = a; input.max = c; if (s) input.step = s; } };
+    /** Nấc của thanh trượt rơi vào bội của bước, nên tới được đúng 0, 1, 3; giá trị đặt sẵn lẻ nấc vẫn ghi đúng số ấy. */
+    function range(a, c, s) { if (s && !o.log) { a = +(Math.ceil(a / s - 1e-9) * s).toPrecision(10); c = +(Math.floor(c / s + 1e-9) * s).toPrecision(10); } input.min = a; input.max = c; if (s) input.step = s; }
+    function set(v) { quiet = true; b.set(to(v)); quiet = false; Kit.$('output', r).textContent = o.fmt ? o.fmt(v) : C.num(v); }
+    if (!o.log) range(o.min, o.max, o.step);
+    set(o.value);
+    return { el: r, input: input, get: function () { return from(b.get()); }, set: set, range: range };
   };
 
   /** Bước tròn cho thanh trượt trên [a, b]: 1, 2, 5 × 10ᵏ, khoảng 300 nấc. */
@@ -197,6 +202,13 @@ Kit.define('calc', function (Kit) {
       [k.L, k.R].forEach(function (L) { if (L.k === 'num') mark(L.v, 'ring'); });
     });
   };
+  /** Chỗ trống cho một nhãn rộng w, cao h: ô đầu tiên trong cands ([x, y] góc trên trái) nằm trong khung mà không đồ thị nào trong fns đi qua. */
+  C.spot = function (P, fns, w, h, cands) {
+    return cands.filter(function (c) {
+      if (c[0] < P.f.x0 || c[0] + w > P.f.x1 || c[1] < P.f.y1 || c[1] + h > P.f.y0) return false;
+      return fns.every(function (g) { for (var i = 0, was = 0; i <= 12; i++) { var y = P.y(g(P.x.invert(c[0] - 4 + (w + 8) * i / 12))); if (!isFinite(y)) { was = 0; continue; } var s = y < c[1] - 3 ? -1 : y > c[1] + h + 3 ? 1 : 0; if (!s || was && was !== s) return false; was = s; } return true; });
+    })[0] || cands[0];
+  };
   C.ref = function (parent, P, axis, v, color) {
     var D = P[axis].domain; if (v < D[0] || v > D[1]) return null;
     var h = axis === 'y', p = P[axis](v);
@@ -207,7 +219,7 @@ Kit.define('calc', function (Kit) {
   C.breaks = function (ast, r) { var p = (r[1] - r[0]) * 1e-9; return M.breaks(ast, r[0] - p, r[1] + p).map(function (q) { return q.x; }); };
 
   /* ---- Khung 3D nhẹ: chiếu song song, tô theo hướng mặt, sắp xa trước gần sau ----
-     o: {h, label, yaw, pitch, fit: [nửa rộng, nửa cao] hoặc size, build(màu, góc) → [{p: [[x, y, z]…], c, a, edge, flat} | {p, c, line: true, w, dash, dot}], over(ctx, chiếu, màu, w, h)} */
+     o: {h, label, yaw, pitch, ext: () → [bán kính ngang, nửa cao] của vật, để khung vừa mọi góc nhìn, build(màu, góc) → [{p: [[x, y, z]…], c, a, edge, flat} | {p, c, line: true, w, dash, dot}], over(ctx, chiếu, màu, w, h)} */
   C.scene = function (box, o) {
     var yaw = o.yaw == null ? -.6 : o.yaw, pit = o.pitch == null ? .5 : o.pitch, cv = V.canvas(box, { h: o.h, label: o.label }), el = cv.canvas, raf = 0, drag = null, L = [-.42, -.62, .66];
     el.className = 'k-calc-3d'; el.tabIndex = 0; el.setAttribute('role', 'group'); el.setAttribute('aria-label', o.label + '. Arrow keys rotate the view.');
@@ -215,7 +227,7 @@ Kit.define('calc', function (Kit) {
       raf = 0;
       var w = cv.w, h = cv.h, c = cv.ctx, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit), col = V.colors(el);
       if (!w) return;
-      var k = o.fit ? Math.min(w / 2 / o.fit[0], h / 2 / o.fit[1]) : Math.min(w, h) / 2 / (o.size || 1.45);
+      var E = o.ext(), k = Math.min((w / 2 - 8) / E[0], (h / 2 - 8) / (E[1] * cp + E[0] * sp));
       function pr(p) { var x = p[0] * cy - p[1] * sy, y = p[0] * sy + p[1] * cy; return [w / 2 + k * x, h / 2 + (o.dy || 0) - k * (p[2] * cp + y * sp), y * cp - p[2] * sp]; }
       var all = o.build(col, { yaw: yaw, pitch: pit }).map(function (f) {
         var q = f.p.map(pr), z = q.reduce(function (s, r) { return s + r[2]; }, 0) / q.length, s = 0;

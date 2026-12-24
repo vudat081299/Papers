@@ -24,8 +24,8 @@ Kit.define('calc-riemann', function (Kit) {
     function load() {
       var I = M.integral(fn.ast, a.v, b.v); if (I.bad === 'none') throw { bad: 'f không xác định ở một phần của khoảng [' + C.num(a.v, 4) + ', ' + C.num(b.v, 4) + ']' };
       var p = (b.v - a.v) * .12, x = win || [a.v - p, b.v + p]; x.pi = a.pi || b.pi;
-      S = { I: I.bad ? NaN : I.v, x: x, y: yw || C.fitY([function (t) { return t < a.v || t > b.v ? NaN : fn.f(t); }], x, [0]), cuts: C.breaks(fn.ast, x) };
-      eq.set(['\\int_{' + C.teX(a.v, a.node) + '}^{' + C.teX(b.v, b.node) + '} ' + (fn.ast.t === '+' ? '\\left(' + C.fTex(fn) + '\\right)' : C.fTex(fn)) + '\\,dx' + (I.bad ? '\\;\\text{diverges}' : (function (k) { return (k ? '=' : '') + C.teX(I.v, k); })(M.named(I.v)))]);
+      S = { I: I.bad ? NaN : I.v, no: I.bad === 'unknown' ? 'not found' : 'diverges', x: x, y: yw || C.fitY([function (t) { return t < a.v || t > b.v ? NaN : fn.f(t); }], x, [0, fn.f(a.v), fn.f(b.v)]), cuts: C.breaks(fn.ast, x) };
+      eq.set(['\\int_{' + C.teX(a.v, a.node) + '}^{' + C.teX(b.v, b.node) + '} ' + (fn.ast.t === '+' ? '\\left(' + C.fTex(fn) + '\\right)' : C.fTex(fn)) + '\\,dx' + (I.bad ? '\\;\\text{' + (I.bad === 'unknown' ? ': not determined' : 'diverges') + '}' : (function (k) { return (k ? '=' : '') + C.teX(I.v, k); })(M.named(I.v)))]);
       paint(); errors();
     }
     var G;
@@ -35,7 +35,7 @@ Kit.define('calc-riemann', function (Kit) {
       V.clear(pic);
       var svg = V.svg(pic, { w: w, h: h, label: 'Graph of f with the shapes whose areas are added', minFont: true }), P = C.plane(svg, { x: S.x, y: S.y, frame: F, pi: S.x.pi, xTicks: w < 520 ? 5 : 8 });
       G = { P: P, box: V.el('g', null, P.clip), els: [], w: w };
-      C.curve(P.clip, P, fn.f, S.cuts);
+      C.curve(P.clip, P, fn.f, S.cuts); C.holes(P.clip, P, fn.ast, S.cuts);
       G.dots = V.el('g', null, P.clip);
       [a.v, b.v].forEach(function (x) { C.ref(P.clip, P, 'x', x); });
       bars();
@@ -61,7 +61,7 @@ Kit.define('calc-riemann', function (Kit) {
       V.clear(G.dots);
       if (N <= 40) dots.filter(function (x, j) { return dots.indexOf(x) === j; }).forEach(function (x) { var t = fn.f(x); if (isFinite(t)) V.marker(G.dots, 'dot', P.x(x), P.y(t), { r: N > 20 ? 2.6 : 3.8, color: 'c2' }); });
       var r = M.riemann(fn.f, a.v, b.v, n, how), e = r.sum - S.I;
-      C.put(read, { s: r.bad != null ? 'f(' + C.num(r.bad, 3) + ') undefined' : C.num(r.sum, 7), i: isNaN(S.I) ? 'diverges' : C.num(S.I, 7), e: r.bad != null || isNaN(S.I) ? '—' : Math.abs(e) < 1e-12 * Math.max(1, Math.abs(S.I)) ? '0' : (e > 0 ? '+' : '') + C.num(e, 3), h: C.num(r.h, 4) });
+      C.put(read, { s: r.bad != null ? 'f(' + C.num(r.bad, 3) + ') undefined' : C.num(r.sum, 7), i: isNaN(S.I) ? S.no : C.num(S.I, 7), e: r.bad != null || isNaN(S.I) ? '—' : Math.abs(e) < 1e-12 * Math.max(1, Math.abs(S.I)) ? '0' : (e > 0 ? '+' : '') + C.num(e, 3), h: C.num(r.h, 4) });
     }
     function errors() {
       if (!err || !S) return;
@@ -73,7 +73,7 @@ Kit.define('calc-riemann', function (Kit) {
       });
       var svg = V.svg(err, { w: w, h: h, label: 'Size of the error against n for each method, both axes logarithmic', minFont: true });
       V.text(svg, F.x0, 14, 'Size of the error against n', { class: 'k-calc-riemann__t' });
-      if (!hi) { V.text(svg, w / 2, h / 2, isNaN(S.I) ? 'The integral diverges' : 'Every method is exact here', { 'text-anchor': 'middle' }); return; }
+      if (!hi) { V.text(svg, w / 2, h / 2, isNaN(S.I) ? S.no === 'diverges' ? 'The integral diverges' : 'The integral was not found' : 'Every method is exact here', { 'text-anchor': 'middle' }); return; }
       lo = Math.max(lo, hi * 1e-9);
       var x = V.log([1, max], [F.x0, F.x1]), y = V.log([lo / 1.6, hi * 1.6], [F.y0, F.y1]); V.axes(svg, { x: x, y: y, frame: F, grid: 'both', yLine: true });
       var cl = V.clip(svg, F), lab = [];

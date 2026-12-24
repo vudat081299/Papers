@@ -1,13 +1,20 @@
 /* CALCULUS — phần dùng chung: hàng ô nhập, khối công thức, nét của mặt phẳng toạ độ. JS: js/base.js */
-.k-calc-bar { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
-.k-calc-bar > .k-control { flex: 1 1 130px; grid-template-rows: auto auto minmax(1.5em, auto); align-content: start; }
+.k-calc-bar { position: relative; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
+.k-calc-bar > .k-control { flex: 1 1 130px; grid-template-rows: auto auto auto; align-content: start; }
 .k-calc-bar > .k-calc-bar__wide { flex: 3 1 260px; }
 .k-calc-bar__in { font-family: var(--mono); }
-.k-calc-bar .k-control__hint { min-height: 1.5em; overflow-wrap: anywhere; }
+/* Hàng gợi ý cao cố định. Câu báo lỗi dài thì trải hết bề ngang hàng ô, gợi ý của các ô khác tạm ẩn. */
+.k-calc-bar .k-control__hint { height: 1.5em; overflow: hidden; overflow-wrap: anywhere; }
+.k-calc-bar > .is-bad > .k-control__hint { position: absolute; left: var(--s4); right: var(--s4); z-index: 1; overflow-y: auto; }
+.k-calc-bar > .is-bad::after { content: ''; height: calc(var(--fs-xs) * 1.5); }
+.k-calc-bar:has(> .is-bad) > :not(.is-bad) > .k-control__hint { visibility: hidden; }
 @media (max-width: 640px) {
   .k-calc-bar > .k-control { flex: 1 1 90px; min-width: 0; }
   .k-calc-bar > .k-calc-bar__wide { flex: 3 1 170px; }
-  .k-calc-bar .k-control__hint { min-height: 3em; }      /* câu báo lỗi dài hai dòng ở màn hẹp */
+  .k-calc-bar:has(> :nth-child(3)) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }      /* công thức một hàng, hai ô ngắn chung hàng dưới */
+  .k-calc-bar:has(> :nth-child(3)) > .k-calc-bar__wide { grid-column: 1 / -1; }
+  .k-calc-bar .k-control__hint { height: 3em; }      /* câu báo lỗi dài hai dòng ở màn hẹp */
+  .k-calc-bar > .is-bad::after { height: calc(var(--fs-xs) * 3); }
 }
 /* Mỗi dòng công thức cao cố định, dài thì cuộn ngang trong dòng. */
 .k-calc-eqs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 var(--s5); padding: 0 0 var(--s2); }

@@ -1,5 +1,5 @@
 /* VARIATION TABLE — bảng biến thiên: lưới chữ + mũi tên SVG phủ lên. JS: js/variation.js */
-.k-calc-variation { --k-reserve: 1083px; }
+.k-calc-variation { --k-reserve: 1076px; }
 @media (max-width: 640px) { .k-calc-variation { --k-reserve: 1304px; } }
 .k-calc-var__wrap { overflow-x: auto; margin-bottom: var(--s4); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--viz-card); }
 .k-calc-var { position: relative; display: grid; min-width: 100%; width: max-content; }
@@ -21,6 +21,9 @@
 .k-calc-var__s.is-pos { color: color-mix(in oklab, var(--c1) 80%, var(--ink)); } .k-calc-var__s.is-neg { color: color-mix(in oklab, var(--c2) 80%, var(--ink)); }
 .is-no-signs :is(.k-calc-var__s, .is-sign .k-calc-var__bar) { visibility: hidden; }
 .is-no-arrows :is(.k-calc-var__v, .k-calc-var__ar, .is-f .k-calc-var__bar) { visibility: hidden; }
+/* Bài tập: chưa hiện dấu, mũi tên thì chưa hiện cực trị */
+.k-calc-facts.is-hidden dd > * { visibility: hidden; }
+.k-calc-facts.is-hidden dd::before { content: '?'; color: var(--ink-3); }
 /* Giá trị của f: --l 0 (đỉnh) → 1 (đáy) */
 .k-calc-var__v { position: relative; top: calc((var(--l) - .5) * 112px); white-space: nowrap; }
 .k-calc-var__v.is-ext { font-weight: 600; }

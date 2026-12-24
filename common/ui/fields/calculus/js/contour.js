@@ -52,11 +52,11 @@ Kit.define('calc-contour', function (Kit) {
       ctx.putImageData(im, 0, 0);
       V.el('image', { x: F.x0, y: F.y1, width: F.w, height: F.h, preserveAspectRatio: 'none', href: cv.toDataURL() }, svg);
       V.axes(svg, { x: X1, y: Y1, frame: F, yLine: true, xTicks: 6, yTicks: 6 });
-      var P = { x: X1, y: Y1, f: F }, g = P.clip = V.clip(svg, F), lab = [], busy = (S.crit.list || []).map(function (q) { return [X1(q.x) + 12, Y1(q.y) - 4]; }).concat((S.lag || []).map(function (q) { return [X1(q.x), Y1(q.y)]; }));
+      var P = { x: X1, y: Y1, f: F }, g = P.clip = V.clip(svg, F), lab = [], busy = (S.crit.list || []).map(function (q) { var r = X1(q.x) > F.x1 - 50; return [X1(q.x) + (r ? -22 : 22), Y1(q.y) - 6, 48]; }).concat((S.lag || []).map(function (q) { return [X1(q.x), Y1(q.y)]; }));
       S.lines.forEach(function (list, i) {
         V.el('path', { class: 'k-calc-contour__l', d: C.d(list, P) }, g);
         var best = null, len = 0; list.forEach(function (q) { var s = 0; for (var n = 1; n < q.length; n++) s += Math.hypot(X1(q[n][0]) - X1(q[n - 1][0]), Y1(q[n][1]) - Y1(q[n - 1][1])); if (s > len) { len = s; best = q; } });
-        if (best && len > 70) [.5, .3, .7, .15, .85].some(function (t) { var q = best[Math.floor(t * (best.length - 1))], a = X1(q[0]), b = Y1(q[1]); if (a < F.x0 + 16 || a > F.x1 - 16 || b < F.y1 + 10 || b > F.y0 - 8 || lab.concat(busy).some(function (o) { return Math.abs(o[0] - a) < 36 && Math.abs(o[1] - b) < 17; })) return false; lab.push([a, b, S.L[i]]); return true; });
+        if (best && len > 70) [.5, .3, .7, .15, .85].some(function (t) { var q = best[Math.floor(t * (best.length - 1))], a = X1(q[0]), b = Y1(q[1]); if (a < F.x0 + 16 || a > F.x1 - 16 || b < F.y1 + 10 || b > F.y0 - 8 || lab.concat(busy).some(function (o) { return Math.abs(o[0] - a) < (o[2] === 48 ? 48 : 36) && Math.abs(o[1] - b) < 17; })) return false; lab.push([a, b, S.L[i]]); return true; });
       });
       if (con) V.el('path', { class: 'k-calc-contour__con', d: C.d(S.con, P) }, g);
       lab.forEach(function (o) { V.text(g, o[0], o[1] + 4, C.num(o[2], 4), { class: 'k-calc-contour__n', 'text-anchor': 'middle' }); });
@@ -82,7 +82,10 @@ Kit.define('calc-contour', function (Kit) {
     }
     function tellPts() {
       if (!con) return;
-      var L = S.lag; C.put(read, { l: !L.length ? 'no extremum found' : 'min ' + C.num(L[0].f, 4) + ', max ' + C.num(L[L.length - 1].f, 4) });
+      /* Đường điều kiện chạy ra khỏi khung thì giá trị có thể còn lớn hơn, nhỏ hơn: chỉ gọi là max, min khi không điểm nào trong khung vượt qua. */
+      var L = S.lag, v = [].concat.apply([], S.con).map(function (q) { return fn.f(q[0], q[1]); }).filter(isFinite), e = 1e-3 * (S.hi - S.lo), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), o = [];
+      if (L.length && L[0].f <= lo + e) o.push('min ' + C.num(L[0].f, 4)); if (L.length && L[L.length - 1].f >= hi - e) o.push('max ' + C.num(L[L.length - 1].f, 4));
+      C.put(read, { l: o.join(', ') || (L.length ? 'no min or max here' : 'no extremum found') });
     }
     /* Mặt z = f(x, y) */
     function build(c) {
@@ -97,9 +100,9 @@ Kit.define('calc-contour', function (Kit) {
       return Q;
     }
     try { load(); } catch (e) { f.need(e.bad == null, e.bad); throw e; }
-    if (solid) scene = C.scene(tri, { h: tri.clientWidth < 420 ? 270 : 330, label: 'Surface z = f(x, y)', yaw: -.6, pitch: .62, fit: [1.45, 1.18], build: build });
+    if (solid) scene = C.scene(tri, { h: tri.clientWidth < 420 ? 270 : 330, label: 'Surface z = f(x, y)', yaw: -.6, pitch: .62, ext: function () { var m = Math.max(x[1] - x[0], y[1] - y[0]); return [Math.hypot(x[1] - x[0], y[1] - y[0]) / m, .6]; }, build: build });
     V.onResize(pic, paint); V.onTheme(paint);
-    V.hold(read, { p: '(−1.23, −1.23)', f: '−1.2346', g: '(−1.234, −1.234)', n: '1.234', u: '−1.234', l: 'min −1.234, max 1.234' });
+    V.hold(read, { p: '(−1.23, −1.23)', f: 'undefined', g: '(−1.234, −1.234)', n: '1.234', u: '−1.234', l: 'min −1.234, max 1.234' });
 
   });
 });
