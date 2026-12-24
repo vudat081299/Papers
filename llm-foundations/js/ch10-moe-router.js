@@ -1,5 +1,6 @@
 /* ch10-moe-router.js — "Router gửi token tới expert" (chương 10, mục #moe). Logits router ĐẶT TAY (tất định), 8 token × 4 expert.
-   p = softmax(logits + bias); top-k; gate = p_topk / Σ p_topk (= softmax trên các logit top-k, như Mixtral).
+   p = softmax(logits + bias); top-k; k = 2: gate = p_topk / Σ p_topk (= softmax trên các logit top-k, như Mixtral);
+   k = 1: gate = p của expert được chọn, không chuẩn hoá lại (như Switch, Eq. 1–2).
    bias: λ cộng vào E1 (router lệch); "Balancing pressure": 5 vòng, mỗi vòng bias_i −= 0.5 × (tải_i / tải trung bình − 1) (minh hoạ định tính).
    capacity = ceil(8·k/4 × factor); xét token theo thứ tự câu, lượt vượt capacity bị drop (đi qua residual).
    f_i = tải_i/(8k), P_i = trung bình p_i, aux = 4·Σ f_i P_i.
@@ -25,7 +26,7 @@
       var p = V.softmax(l.map(function (v, i) { return v + bias[i]; }));
       p.forEach(function (v, i) { P[i] += v / NT; });
       var top = V.range(NE).sort(function (a, b) { return p[b] - p[a]; }).slice(0, st.k);
-      var z = top.reduce(function (a, i) { return a + p[i]; }, 0);
+      var z = st.k === 1 ? 1 : top.reduce(function (a, i) { return a + p[i]; }, 0);
       top.forEach(function (i) { load[i]++; });
       return { p: p, top: top, gate: top.map(function (i) { return p[i] / z; }) };
     });

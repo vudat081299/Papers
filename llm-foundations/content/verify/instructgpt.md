@@ -15,7 +15,7 @@
 | TruthfulQA ~2×; hallucination 21% vs 41% | OK (đã thêm "closed-domain") | §1 |
 | Toxic ~25% ít hơn khi prompt "respectful"; không cải thiện bias | OK | §1 |
 | Alignment tax: SQuAD, DROP, HellaSwag, WMT15 Fr→En | OK | §1 |
-| PPO-ptx "giảm phần lớn" tax | fixed — vẫn tụt trên DROP, SQuAD v2, dịch; vượt HellaSwag | §5.2, Fig. 29 |
+| PPO-ptx "giảm phần lớn" tax | fixed — vẫn tụt trên DROP, SQuAD v2, dịch; vượt HellaSwag | §4.2, Fig. 29 |
 | FLAN/T0 73,4 vs 26,8/29,8 | fixed — đó là win rate so với baseline SFT, không phải đối đầu trực tiếp; thêm 78%/79% head-to-head | §1, §4.2 |
 | Công thức π* ∝ π_SFT·exp(r/β) | fixed — nay ghi rõ là kết quả chuẩn, không từ bài; bài dùng PPO xấp xỉ | (không có trong bài) |
 | Bảng toy β=1, D = 0,014 | fixed → 0,013 (tính lại bằng Python; các hàng khác khớp) | tính toán |
@@ -24,5 +24,5 @@
 
 ## Đề xuất cập nhật sources.md
 - InstructGPT: thêm "FLAN/T0 73,4/26,8/29,8% = win rate vs SFT baseline (§1); head-to-head 78/79% (§4.2)".
-- InstructGPT: thêm "PPO-ptx vẫn tụt DROP/SQuAD v2/translation (§5.2)".
+- InstructGPT: thêm "PPO-ptx vẫn tụt DROP/SQuAD v2/translation (§4.2)".
 - Đánh dấu π* ∝ π_ref·e^{r/β} là "derivation chuẩn, không thuộc bài".

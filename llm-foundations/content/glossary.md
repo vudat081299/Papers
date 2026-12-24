@@ -141,7 +141,7 @@
 | Tokenization | tokenization | Quá trình cắt văn bản thành chuỗi token và đổi thành chuỗi ID. | | 05 |
 | Tokenizer | tokenizer | Công cụ thực hiện tokenization với một vocabulary cố định đã xây trước. | | 05 |
 | Top-5 Error | top-5-error | Tỉ lệ ảnh mà đáp án đúng không nằm trong 5 dự đoán xác suất cao nhất. | | 03 |
-| Top-k Routing | top-k-routing | Router của MoE chỉ chọn k expert điểm cao nhất cho mỗi token (thường k = 1 hoặc 2). | | 10 |
+| Top-k Routing | top-k-routing | Router của MoE chỉ chọn k expert điểm cao nhất cho mỗi token (Switch: k = 1, Mixtral: k = 2). | Vài mô hình mới chọn nhiều hơn. | 10 |
 | Transformer | transformer | Kiến trúc mạng dựa trên self-attention, FFN, residual và LayerNorm; nền của mọi LLM hiện đại. | Vaswani et al. 2017. | 06 |
 | Transformer Block | transformer-block | Một layer của Transformer (khối được xếp chồng N lần): attention + FFN, mỗi phần có residual connection và LayerNorm. | | 06 |
 | Undertrained | undertrained | Mô hình train trên quá ít dữ liệu so với kích thước của nó (theo tiêu chí compute-optimal). | Chinchilla: GPT-3, Gopher bị undertrained. | 08 |

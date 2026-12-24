@@ -22,7 +22,7 @@ Mỗi bài báo có một báo cáo fact-check riêng trong `content/verify/` (�
 | Chinchilla | Có (v1) | 8 OK / 2 fixed / 1 flagged (+ 2 lưu ý) | [verify/chinchilla.md](verify/chinchilla.md) |
 | InstructGPT | Có (v1) | 11 OK / 5 fixed / 1 flagged (ngoài bài) | [verify/instructgpt.md](verify/instructgpt.md) |
 | BPE + Embedding | BPE: PDF (đọc thêm); Embedding/word2vec/WordPiece: kiến thức chung | 5 OK / 9 fixed / 0 flagged | [verify/bpe-embedding.md](verify/bpe-embedding.md) |
-| Ch.10 (MoE, GQA, LLM.int8, GPTQ, KV cache) + LoRA/PPO-clip | PDF (đọc thêm) trừ MQA, PPO, AWQ/SmoothQuant (kiến thức chung); MQA chỉ qua GQA §2 | hầu hết OK; ~9 fixed, 1 flagged (phân loại weight-only/AWQ/SmoothQuant ngoài bộ nguồn) | [verify/efficiency-refs.md](verify/efficiency-refs.md) |
+| Ch.10 (MoE, GQA, LLM.int8, GPTQ, KV cache) + LoRA/PPO-clip | PDF (đọc thêm), gồm MQA, PPO; AWQ/SmoothQuant: chỉ abstract | hầu hết OK; ~9 fixed, 1 flagged (phân loại weight-only/AWQ/SmoothQuant ngoài bộ nguồn) | [verify/efficiency-refs.md](verify/efficiency-refs.md) |
 
 Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng định không thuộc bài đang trích (lịch sử, bài báo sau, suy luận); **Kiến thức chung (chưa đối chiếu PDF)** = ghi theo kiến thức chuẩn.
 
@@ -48,9 +48,9 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | GPTQ | Frantar et al. (2022). *GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers*. arXiv:2210.17323 | https://arxiv.org/abs/2210.17323 | PDF (đọc thêm) |
 | GQA | Ainslie et al. (2023). *GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints*. arXiv:2305.13245 | https://arxiv.org/abs/2305.13245 | PDF (đọc thêm) |
 | LoRA | Hu et al. (2021). *LoRA: Low-Rank Adaptation of Large Language Models*. arXiv:2106.09685 | https://arxiv.org/abs/2106.09685 | PDF (đọc thêm) |
-| MQA | Shazeer (2019). *Fast Transformer Decoding: One Write-Head is All You Need*. arXiv:1911.02150 | https://arxiv.org/abs/1911.02150 | Kiến thức chung (chưa tải; chỉ gián tiếp qua GQA §2) |
-| PPO | Schulman et al. (2017). *Proximal Policy Optimization Algorithms*. arXiv:1707.06347 | https://arxiv.org/abs/1707.06347 | Kiến thức chung (chưa tải; theo kiến thức, chưa đối chiếu PDF) |
-| AWQ / SmoothQuant | (phân loại weight-only vs weight+activation quantization) | — | Kiến thức chung, ngoài bộ nguồn (chưa đối chiếu PDF) |
+| MQA | Shazeer (2019). *Fast Transformer Decoding: One Write-Head is All You Need*. arXiv:1911.02150 | https://arxiv.org/abs/1911.02150 | PDF (đọc thêm) |
+| PPO | Schulman et al. (2017). *Proximal Policy Optimization Algorithms*. arXiv:1707.06347 | https://arxiv.org/abs/1707.06347 | PDF (đọc thêm) |
+| AWQ / SmoothQuant | Lin et al. (2023); Xiao et al. (2022) — phân loại weight-only vs weight+activation quantization | https://arxiv.org/abs/2306.00978 ; https://arxiv.org/abs/2211.10438 | Abstract |
 | word2vec / WordPiece / SentencePiece | Mikolov et al. 2013; Schuster & Nakajima 2012; Kudo & Richardson 2018 | — | Kiến thức chung, ngoài bộ bài báo của khoá (chưa đối chiếu PDF) |
 
 ## Các khẳng định chính → vị trí trong nguồn
@@ -241,13 +241,17 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Đồng thuận giữa labeler 72,6±1,5% | §3.4 | PDF |
 | Căn chỉnh theo sở thích của một nhóm cụ thể (labeler, nhà nghiên cứu), không phải "giá trị nhân loại" | §1, §5.2 | PDF |
 | FLAN/T0: 73,4% / 26,8% (T0) / 29,8% (FLAN) = **win rate so với baseline SFT**, không phải đối đầu trực tiếp; head-to-head InstructGPT thắng 78% / 79% | §1, §4.2 | PDF |
-| PPO-ptx giảm phần lớn alignment tax nhưng vẫn tụt trên DROP, SQuAD v2, dịch; vượt HellaSwag | §5.2, Fig.29 | PDF |
+| PPO-ptx giảm phần lớn alignment tax nhưng vẫn tụt trên DROP, SQuAD v2, dịch; vượt HellaSwag | §4.2, Fig.29 | PDF |
 | Hallucination 21% vs 41% là **closed-domain**; RM 6B (175B không ổn định); SFT dropout 0,2, cosine; PPO là bandit, value init từ RM, KL per-token | §1, §3.5, App.C | PDF |
 | Bảng toy KL-regularized β=1: D = 0,013 (không phải 0,014); nhận định "so sánh nhất quán hơn chấm điểm tuyệt đối" là chung (Stiennon 2020) | Tính lại | Tính lại / Ngoài bài báo |
 | PPO-clip (ρ, ε≈0,2), LoRA, GPT-1: không thuộc bài InstructGPT — kiểm ở báo cáo tương ứng | — | Ngoài bài báo |
 | Nghiệm tối ưu của bài toán KL-regularized: $\pi^*\propto\pi_{ref}\exp(r/\beta)$ — derivation chuẩn, **không thuộc bài InstructGPT** (bài dùng PPO xấp xỉ) | Kết quả chuẩn (ví dụ: Rafailov et al. 2023, DPO) | Kiến thức chung, ngoài bài báo + Tính lại ví dụ |
 | LoRA: $W_0+BA$, giảm số tham số train **tới** 10.000× (checkpoint 350GB→35MB) và bộ nhớ GPU 3× (GPT-3 175B); B khởi tạo 0, A Gauss, $r\ll\min(d,k)$, hệ số α/r; ví dụ 12288², r=8: 196.608 vs 150.994.944 = 768× | LoRA abstract, §4.1 | PDF + Tính lại |
-| PPO-clip (tỉ số ρ, ε≈0,2) | Schulman 2017 | Kiến thức chung (chưa đối chiếu PDF) |
+| PPO-clip: tỉ số ρ, ε = 0.2; clip bỏ lợi ích khi đẩy ρ ra ngoài khoảng, min cho cận dưới | Schulman 2017 §3, Eq. 7 | PDF |
+| Prompt SFT train: 11,295 do người gán nhãn viết, 1,430 từ khách hàng API | InstructGPT App. A.3, Table 6 | PDF |
+| Bước 2 và 3 có thể lặp lại; compute: PPO-ptx 175B 60 petaflop/s-day so với GPT-3 3,640 | InstructGPT §3.1; §5.1 | PDF |
+| LoRA 10,000×: r = 4, chỉ ma trận query và value | LoRA §4.2 | PDF |
+| GPT-1 fine-tune trên tập từ ≈5.7k (STS-B) tới ≈550k (SNLI) ví dụ | GPT-1, phần kết quả | PDF |
 
 ### Ch.10 — KV cache, Quantization, MoE
 | Khẳng định | Nguồn | Trạng thái |
@@ -255,13 +259,18 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Bộ nhớ KV cache = 2 × n_layer × n_kv_head × d_head × bytes/phần tử mỗi token; attention vẫn O(n) mỗi bước | Suy từ định nghĩa attention | Tính lại |
 | GPT-3 175B, fp16: 4.718.592 B/token; 2048 token ≈ 9,66 GB (10⁹ byte; = 9,0 GiB) / chuỗi; 4096 → 19,3 GB. Cấu hình 80L×64h×128: 2,62 MB/token; 80L×8×128 (kiểu Llama 2 70B): 0,328 MB/token | Tính lại từ Table 2.1 | Tính lại |
 | Quantization tính lại: absmax scale 8-bit 0,003937, 4-bit 0,0714, 2-bit 0,5; ví dụ outlier 4-bit q=[0,0,0,7,0,0,0,0]; 13B INT4 = 6,5 GB; "giảm 1 bit thì scale gần gấp đôi" chỉ xấp xỉ | Tính lại | Tính lại |
-| MQA dùng 1 key-value head (cache giảm H lần; mô tả theo kiến thức / qua GQA §2, chưa đọc bản gốc Shazeer 2019) | GQA §2 | Kiến thức chung (gián tiếp) |
+| MQA dùng 1 key-value head (cache giảm H lần) | MQA §3; GQA §2.2 | PDF |
+| MQA, WMT14 EN-DE trên TPUv2: decode 46 → 3.8 µs/token (greedy); BLEU test beam 4: 28.5 so với 28.4; ln(PPL) dev 1.439 so với 1.424 | MQA Table 1, 2, §4.3 | PDF |
+| Số expert được chọn mỗi token ở mô hình mới: DeepSeek-V3 chọn 8 trong 256 | arXiv:2412.19437 | PDF |
 | GQA: số KV head trung gian, uptrain từ MHA checkpoint (mean-pool KV head) với ~5% compute pre-train; chất lượng gần MHA, tốc độ gần MQA | GQA abstract, §3 | PDF |
 | LLM.int8(): giảm một nửa bộ nhớ so với 16-bit, không suy giảm tới 175B; outlier features xuất hiện có hệ thống từ ~6,7B; vector-wise quantization + mixed-precision decomposition: ≈0,1% chiều là outlier (giữ 16-bit), phần còn lại 8-bit | LLM.int8 abstract, §1 | PDF |
-| Phân loại weight-only vs weight+activation, AWQ, SmoothQuant | — | Kiến thức chung, ngoài bộ nguồn (chưa đối chiếu PDF) |
+| AWQ là weight-only, bảo vệ các kênh weight quan trọng; SmoothQuant là W8A8 | arXiv:2306.00978, 2211.10438 | Abstract |
+| LLM.int8() không nhanh hơn 16 bit: BLOOM-176B, 8 A100, batch 1: 253 so với 239 ms/token | LLM.int8() App. D.2, Table 6 | PDF |
+| Làm tròn đơn giản (RTN), perplexity WikiText2: OPT-175B 8.34 → 10.54 (4 bit) → 7.3e3 (3 bit); BLOOM-176B 8.11 → 8.37 → 571 | GPTQ Table 3, 4 | PDF |
+| Điều kiện tăng tốc GPTQ: 3 bit trên 1 A100 so với FP16 trên 5 GPU (3.25×); 3 bit trên 2 A6000 so với FP16 trên 8 GPU (4.5×) | GPTQ §4, Table 6 | PDF |
 | GPTQ: one-shot PTQ dựa trên thông tin bậc hai (OBQ); lượng tử 175B xuống 3–4 bit trong ~4 GPU-giờ, chạy trên 1 GPU, suy giảm không đáng kể; tăng tốc ~3,25× (A100), ~4,5× (A6000) | GPTQ abstract | PDF |
 | Sparsely-gated MoE (LSTM): noisy top-k gating, đến 137B param, >1000× capacity; loss importance $w_{imp}\cdot CV(\text{Importance})^2$ **và** loss load $w_{load}\cdot CV(\text{Load})^2$; EN-DE 26,03 BLEU | SG-MoE abstract, §2.1, §4 | PDF |
-| Switch: top-1 routing; capacity = token/expert × factor, token tràn đi qua residual; aux loss $\alpha N\sum_i f_iP_i$ (min = α khi đều), α=1e-2; **tới** 7× nhanh hơn **T5-Base/Large** với cùng tài nguyên tính toán; đến 1,6T param | Switch §2.1–2.2, abstract | PDF |
+| Switch: top-1 routing; capacity = token/expert × factor, token tràn đi qua residual; aux loss $\alpha N\sum_i f_iP_i$ (bằng α khi đều; không phải mức sàn: f và P lệch ngược chiều thì có thể nhỏ hơn α), α=1e-2; **tới** 7× nhanh hơn **T5-Base/Large** với cùng tài nguyên tính toán; đến 1,6T param | Switch §2.1–2.2, abstract | PDF |
 | Mixtral 8x7B: 8 expert SwiGLU/lớp, router top-2 (softmax trên 2 logit); 47B param tổng, 13B active / token; expert chọn theo cú pháp hơn chủ đề (§5, Fig 7–8) | Mixtral abstract, §2, §5 | PDF |
 
 ## Script tính lại
