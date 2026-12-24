@@ -1,5 +1,5 @@
 /* llm-foundations/course.js — danh sách chương của khoá (một nguồn duy nhất). Kit đọc file này để dựng:
-   lộ trình ở index.html ([data-k-roadmap]), cột trái (aside[data-k-page="course"]), Previous / Next ([data-k-pager]).
+   lộ trình ở index.html ([data-k-roadmap]), menu Chapters trên thanh trên ([data-k-chapters]), Previous / Next ([data-k-pager]).
    Mỗi trang của khoá nạp file này bằng <script src="…/course.js"></script> (trước hay sau kit.js đều được).
    Thứ tự, slug, tên khớp llm-foundations/content/outline.md. Chương chưa dựng xong: ready: false. */
 window.COURSE = {
@@ -23,6 +23,5 @@ window.COURSE = {
     { num: '08', slug: 'scaling-laws', thumb: 'log-log', part: 'scale', href: 'chapters/08-scaling-laws.html', title: 'Scaling Laws', vi: 'Quy luật quy mô', blurb: 'To hơn thì giỏi hơn — nhưng to theo cách nào?', stars: 4, ready: true },
     { num: '09', slug: 'finetuning-rlhf', thumb: 'ranking', part: 'scale', href: 'chapters/09-finetuning-rlhf.html', title: 'Fine-tuning & RLHF', vi: 'Tinh chỉnh và học từ phản hồi', blurb: 'Dạy mô hình làm theo ý con người.', stars: 4, ready: true },
     { num: '10', slug: 'inference-efficiency', thumb: 'trade-off', part: 'scale', href: 'chapters/10-inference-efficiency.html', title: 'KV Cache, Quantization & MoE', vi: 'Chạy LLM nhanh và rẻ', blurb: 'Chạy LLM nhanh hơn, rẻ hơn.', stars: 4, ready: true }
-  ],
-  links: [{ title: 'Papers', href: 'index.html#papers' }, { title: 'Glossary', href: 'glossary.html' }]   // đứng sau các chương trong cột trái
+  ]
 };

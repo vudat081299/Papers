@@ -206,7 +206,7 @@ Dùng khi viết chữ trong bài: chỉ cần thẻ HTML thường bên trong `
 
 ## Layout and navigation <!-- #cat-layout -->
 
-Khung của một trang: thanh trên, cột trái, cột đọc, mục lục, mục, chuyển chương, chân trang, cây file, cột bên.
+Khung của một trang: thanh trên, cột đọc, mục lục, mục, chuyển chương, chân trang, cây file, cột bên.
 
 ### App shell — `layout.css`, `nav.css`, `nav.js`, `scroll-progress.js` <!-- #shell -->
 
@@ -219,13 +219,18 @@ Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên 
 <header class="k-nav">
   <nav class="k-nav__in" aria-label="Primary">
     <a class="k-brand" href="…"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ Page</span></a>
-    <ul class="k-nav__links"><li><a class="k-nav__link" href="…">Glossary</a></li></ul>
+    <ul class="k-nav__links"><li><a class="k-nav__link" href="…">Roadmap</a></li>
+      <li><button class="k-nav__link" type="button" data-k-nav-toggle>Chapters …</button></li></ul>
     <span class="k-nav__spacer"></span>
-    <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
+    <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">…</button>
+    <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">…</button>
   </nav>
+  <div class="k-nav__panel" hidden><div class="k-nav__panel-in">
+    <ul class="k-nav__panel-links">…link lặp lại cho điện thoại…</ul>
+    <ol class="k-nav__chapters" data-k-chapters></ol>
+  </div></div>
   <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
 </header>
-<aside class="k-sidebar" data-k-page="course"></aside>
 <div class="k-page">
   <main class="k-main" id="main"><article class="k-article">…</article></main>
   <aside class="k-toc" data-k-toc></aside>
@@ -233,19 +238,21 @@ Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên 
 <footer class="k-footer"><div class="k-footer__in">…</div></footer>
 ```
 
+**Tuỳ chọn**
+
 | Markup | Effect |
 |---|---|
-| `aside.k-sidebar[data-k-page]` | cột trái, nút ẩn / hiện ở đầu thanh trên: mục Page sidebar |
-| `.k-nav__links` | link ngang; ≤ 760px nằm ở cuối tấm trượt của cột trái |
-| `nav.k-nav__in[aria-label=Primary]` | landmark điều hướng chính (`div.k-nav__in` thì kit tự gắn `role=navigation`) |
-| `.k-progress` | vạch tiến độ đọc 2px (`--k-progress` 0–1 trên `<html>`); trang có mục lục phải thì chỉ ≥ 1100px |
+| `nav.k-nav__in[aria-label=Primary]` | landmark điều hướng chính (trang cũ dùng `div.k-nav__in` thì kit tự gắn `role=navigation`) |
+| `data-k-nav-toggle` | mở / đóng `.k-nav__panel`; Esc, bấm ra ngoài thì đóng |
+| `[data-k-chapters]` | điền danh sách chương từ `window.COURSE` |
+| `.k-progress` | vạch tiến độ đọc 2px (`--k-progress` 0–1 trên `<html>`), chỉ hiện ≥ 1100px |
+| `aside.k-sidebar[data-k-page]` | tuỳ chọn: cột trái của cả trang (mục Page sidebar); khi ấy bỏ nút Menu |
 | `.k-page--wide` | bỏ cột đọc hẹp |
 | `.k-wrap` | khổ rộng cho trang không có mục lục |
 
-- Trang không có cột trái: `button.k-nav__menu-btn[data-k-nav-toggle]` ở cuối thanh trên mở `div.k-nav__panel[hidden]` > `.k-nav__panel-in` >
-  `ul.k-nav__panel-links` ở màn ≤ 760px. Đừng dùng cùng lúc với cột trái.
+- ≤ 760px: link ngang ẩn, nút Menu hiện; trang có mục lục thì bảng Menu có thêm nút `On this page`.
 - Link trỏ đúng trang đang mở có `aria-current="page"`.
-- Màn cảm ứng: mọi link của thanh trên cao ≥ 44px.
+- Màn cảm ứng: mọi link của thanh trên, bảng Menu cao ≥ 44px.
 - Mở trang bằng `#neo`: `core/anchor.js` canh lại đích (dưới thanh trên) khi trang còn cao thêm (KaTeX, viz, font) trong 4 giây đầu,
   dừng khi người đọc tự cuộn. Độ lệch đặt một chỗ: `html { scroll-padding-top }`; đừng thêm `scroll-margin-top`.
 - API: `Kit.scrollProgress.value()` (0–1).

@@ -20,14 +20,10 @@
     if (t === 'dark' || t === 'light') document.documentElement.classList.add(t);
     if (localStorage.getItem('hub-side') === 'off') document.documentElement.classList.add('k-side-off');   // người đọc đã ẩn cột trái
   } catch (e) { /* bộ nhớ bị chặn: theo hệ điều hành */ }
-  /* Trang đầu của phiên phải tải kit từ mạng: không chặn vẽ để đợi (cột trái đã có chỗ, chữ vào sau). Các trang sau kit nằm trong bộ nhớ đệm. */
-  var warm = false;
-  try { warm = sessionStorage.getItem('k-warm') === '1'; sessionStorage.setItem('k-warm', '1'); } catch (e) { /* bỏ qua */ }
   ['js/core/dom.js', 'js/core/base-url.js', 'js/core/sidenav.js', 'js/core/input-mode.js', 'js/core/libs.js', 'js/core/events.js', 'js/core/storage.js', 'js/core/anchor.js', 'js/core/loader.js'].forEach(function (f) {
     var s = document.createElement('script');
     s.src = Kit.base + f;
     s.async = false;                                     // script chèn động mà async=false chạy đúng thứ tự chèn
-    if (warm && /sidenav/.test(f)) s.setAttribute('blocking', 'render');   // chuyển trang: cột trái có đủ nội dung ngay lần vẽ đầu
     document.head.appendChild(s);
   });
 })();
