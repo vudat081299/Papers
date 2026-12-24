@@ -1,0 +1,14 @@
+/* TONES — mỗi thanh một ô có năm vạch cao độ. Chọn: nét san hô, ở ô khác là nét chấm. JS: js/tones.js */
+.k-lang-tones { --k-reserve: 400px; }
+@media (max-width: 640px) { .k-lang-tones { --k-reserve: 620px; } }
+.k-svg .k-lang-tones__cell > rect:first-child { fill: var(--viz-card); stroke: var(--viz-edge); stroke-width: 1.2px; transition: stroke var(--dur) var(--ease); }
+@media (hover: hover) { .k-svg .k-lang-tones__cell:hover > rect:first-child { stroke: var(--viz-3); } }
+.k-svg .k-lang-tones__cell.is-on > rect:first-child { stroke: var(--accent-strong); stroke-width: 1.8px; }
+.k-svg .k-lang-tones__syl { fill: var(--ink); font: 650 21px/1 var(--sans); }
+.k-svg .k-lang-tones__name { fill: var(--ink-2); font: 500 13px/1 var(--sans); }
+.k-svg .k-lang-tones__q { fill: color-mix(in oklab, var(--c2) 72%, var(--ink)); font: 650 15px/1 var(--sans); }
+.k-lang-tones__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; border-top: 1px solid var(--line-2); }
+.k-lang-tones__foot > .k-viz__info { border-top: 0; }
+.k-lang-tones__says { display: grid; padding-right: var(--s3); }
+.k-lang-tones__says > .k-lang-say { grid-area: 1 / 1; }
+.k-lang-tones__says > .k-lang-say:not(.is-cur) { visibility: hidden; }

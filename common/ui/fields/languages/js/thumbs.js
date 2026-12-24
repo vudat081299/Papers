@@ -45,6 +45,11 @@ Kit.thumbs.add(function (d) {
       return card(14, 13, 172, 102, 7) + tb(56, 25, 26, 'ink', 4) + tb(100, 25, 22, 'ink', 4) + tb(144, 25, 28, 'ink', 4) + P('M20 34H180', { s: 'axis', w: 1.2 }) +
         rep(4, function (r) { var y = 45 + r * 19; return tb(22, y, [16, 12, 20, 15][r], 'mute') + (r < 3 ? P(D('M', 20, y + 9.5, 'H', 180), { s: 'grid', w: 1 }) : '') +
           map([0, 1, 2], function (c) { var x = 56 + c * 44, odd = c === 2 && r < 3, e = [9, 13, 10, 16][r], s = c === 1 ? 12 : 15; return odd ? tb(x, y, 5, 'ink', 4) + R(x + 6.500, y - 5, 10, 10, 2.5, { f: 'a' }) + tb(x + 18, y, 4, 'ink', 4) + R(x + 23.500, y - 5, e, 10, 2.5, { f: 'g2' }) : tb(x, y, s, 'ink', 4) + R(x + s + 1.500, y - 5, e, 10, 2.5, { f: 'g2' }); }); });
+    },
+    'lang-tones': function () {   // bốn ô thang năm bậc: ngang, lên, gãy (san hô), rơi
+      var x = [14, 58, 102, 146], c = ['M20 32H48', 'M64 55L92 32', 'M108 63C114 72 116 78 120 78S130 56 136 42', 'M152 32L180 78'];
+      return map(x, function (v, i) { var on = i === 2; return card(v, 22, 40, 66, 6, 'card', on ? 'a' : 'edge') + rep(5, function (k) { return P(D('M', v + 3, 32 + k * 11.5, 'h34'), { s: 'grid', w: 1 }); }) + (on ? '' : P('M' + (v + 6) + ' 63c6 9 8 15 12 15s10-22 16-36', { s: 'a', w: 1.3, da: '1.500 3.500' })) +
+        P(c[i], { s: on ? 'a' : 'g4', w: 3.4 }) + tb(v + 9, 99, 22, on ? 'a' : 'ink', 5) + tb(v + 13, 109, 14, 'mute'); });
     }
   };
 });

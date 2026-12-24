@@ -444,6 +444,63 @@
                 </div>
                 <p><a href="../kit-reference.html?field=languages#paradigm" lang="en">Full API reference</a></p>
               </template>
+              <template id="tones" data-title="Tone contours" data-thumb="lang-tones" data-keywords="thanh dieu cao do ngu am tieng viet tieng trung mandarin vietnamese pitch chao tone sandhi bien dieu">
+                <p>Đường cao độ của từng thanh trên thang năm bậc. Chọn một thanh để so nó với các thanh khác.</p>
+                <div class="k-specimen k-specimen--plain" data-label="Vietnamese" data-files="fields/languages/js/tones.js · fields/languages/css/tones.css">
+                  <figure class="k-viz k-lang-tones">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Tone contours</span>Six tones of Hanoi Vietnamese</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "vi",
+                      "compare": "sắc",
+                      "tones": [
+                        { "name": "ngang", "syllable": "ma", "contour": "33", "text": "Bằng phẳng." },
+                        { "name": "huyền", "syllable": "mà", "contour": "21", "text": "Thấp, đi xuống đều, giọng hơi thở." },
+                        { "name": "hỏi", "syllable": "mả", "gloss": "mộ", "contour": "313", "text": "Xuống rồi lên lại; nhiều người Hà Nội nói chỉ có phần xuống." },
+                        { "name": "ngã", "syllable": "mã", "gloss": "ngựa, từ Hán Việt", "contour": "3ˀ5", "text": "Thanh hầu thắt lại ở giữa, rồi bật lên cao." },
+                        { "name": "sắc", "syllable": "má", "gloss": "gò má", "contour": "35", "text": "Đi lên, không ngắt." },
+                        { "name": "nặng", "syllable": "mạ", "gloss": "cây lúa non", "contour": "32ʔ", "text": "Ngắn, đi xuống, tắc ở cuối." }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">5 là cao nhất, 1 là thấp nhất. Chữ số là cách ghi giản lược; mỗi tác giả ghi hơi khác nhau, và các vùng nói khác nhau.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Mandarin" data-files="fields/languages/js/tones.js · fields/languages/css/tones.css">
+                  <figure class="k-viz k-lang-tones">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Tone contours</span>Four tones of Mandarin</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "zh-CN",
+                      "tones": [
+                        { "name": "Tone 1", "syllable": "mā", "word": "妈", "gloss": "mẹ", "contour": "55", "text": "Cao, giữ nguyên." },
+                        { "name": "Tone 2", "syllable": "má", "word": "麻", "gloss": "cây gai", "contour": "35", "text": "Từ giữa đi lên." },
+                        { "name": "Tone 3", "syllable": "mǎ", "word": "马", "gloss": "ngựa", "contour": "214", "text": "Xuống thấp rồi lên. Trong câu nói thường chỉ còn phần thấp." },
+                        { "name": "Tone 4", "syllable": "mà", "word": "骂", "gloss": "mắng", "contour": "51", "text": "Rơi nhanh từ cao xuống thấp." }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Cùng âm “ma”, bốn đường cao độ, bốn từ.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Tone sandhi" data-files="fields/languages/js/tones.js · fields/languages/css/tones.css">
+                  <figure class="k-viz k-lang-tones">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Tone contours</span>Two third tones in a row</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "zh-CN",
+                      "tones": [
+                        { "name": "alone", "syllable": "nǐ", "word": "你", "gloss": "bạn", "contour": "214" },
+                        { "name": "alone", "syllable": "hǎo", "word": "好", "gloss": "tốt", "contour": "214" },
+                        { "name": "together", "syllable": "nǐ hǎo", "word": "你好", "gloss": "xin chào", "contour": ["35", "214"], "text": "Thanh 3 đứng trước một thanh 3 khác thì đọc thành thanh 2. Chữ viết pinyin không đổi." }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Nhiều âm tiết: <code>contour</code> là danh sách, mỗi âm tiết một đường.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=languages#tones" lang="en">Full API reference</a></p>
+              </template>
           </div>
         </section>
 

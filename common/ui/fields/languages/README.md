@@ -197,3 +197,27 @@ Dùng cho bảng chia động từ, biến cách.
 | `headLang` | ngôn ngữ của tên hàng, tên cột; mặc định như `lang` |
 
 - Các ô trùng dạng tự tìm khi bấm. Chữ trong bảng bôi đen, chép được.
+
+### Tone contours — `css/tones.css`, `js/tones.js` <!-- #tones -->
+
+Demo: [kits/languages.html#tones](../../../../kits/languages.html#tones)
+
+Dùng cho thanh điệu: đường cao độ trên thang Chao năm bậc.
+
+```html
+<figure class="k-viz k-lang-tones">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Tone contours</span>Two tones</h3></header>
+  <script type="application/json">
+  { "lang": "zh-CN", "tones": [
+    { "name": "Tone 1", "syllable": "mā", "word": "妈", "gloss": "mẹ", "contour": "55" },
+    { "name": "Tone 3", "syllable": "mǎ", "word": "马", "gloss": "ngựa", "contour": "214" }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `contour` | chữ số 1–5, 5 cao nhất. `ˀ` giữa hai số: thanh hầu tắc; `ʔ` ở cuối: âm bị ngắt. Danh sách `["35", "214"]`: nhiều âm tiết |
+| `syllable`, `word`, `gloss`, `text` | chữ dưới ô, chữ viết gốc, nghĩa, mô tả |
+| `say` | chuỗi đưa cho giọng đọc, mặc định là `word` |
+| `compare` | tên thanh chọn sẵn |
