@@ -7,6 +7,7 @@
     {"type": "flow", "arrows": true, "numbered": true, "items": [{"title": "Tokenize", "text": "cắt chữ"}, {"title": "Embed", "on": true, "text": "đổi thành vector"}, {"title": "Attend", "text": "nhìn nhau"}]},
     {"type": "compare", "items": [{"blocks": [{"type": "h4", "text": "Word"}, "Ít token."]}, {"blocks": [{"type": "h4", "text": "Character"}, "Chuỗi dài."]}, {"blocks": [{"type": "h4", "text": "Subword"}, "Ở giữa."]}]},
     {"type": "tree", "label": "Page files", "items": [{"name": "pages", "open": true, "children": [{"name": "data", "open": true, "children": [{"name": "attention.json", "on": true, "note": "nội dung"}]}, {"name": "attention.html", "note": "khung"}]}, "index.html"]},
+    {"type": "chart", "chart": "bar", "title": "Parameters of GPT models", "unit": "B", "highlight": "GPT-3", "columns": ["Model", "Parameters"], "rows": [["GPT", 0.117], ["GPT-2", 1.5], ["GPT-3", 175]], "caption": "Số parameter theo bài báo của từng model."},
     {"type": "quiz", "q": "$\\sqrt{64}$ bằng bao nhiêu?", "options": ["4", "8", "16"], "correct": 1, "explain": "$8 \\cdot 8 = 64$."}
   ]
 }

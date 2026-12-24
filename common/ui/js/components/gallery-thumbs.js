@@ -10,7 +10,7 @@
 Kit.define('thumbs', function () {
   'use strict';
   var defs = '', uid = 0, accent = 'a';
-  var IRIS = /^(vectors|regions|number-line|heatmap|matrix-arcs|lookup|sliding-window|stride)$/;
+  var IRIS = /^(vectors|regions|number-line|heatmap|matrix-arcs|lookup|sliding-window|stride|chart-groups)$/;
   var ATTR = { f: 'fill', fo: 'fill-opacity', s: 'stroke', so: 'stroke-opacity', w: 'stroke-width', da: 'stroke-dasharray', o: 'opacity', k: 'class', tf: 'transform' };
 
   function n2(v) { return Math.round(v * 100) / 100; }
@@ -284,6 +284,49 @@ Kit.define('thumbs', function () {
         R(x + 80, y + 8, 46, 5, 2.5, { f: 'grid' }) + R(x + 80, y + 8, 46 * [.92, .74, .5, .26][i], 5, 2.5, { f: on ? 'a' : 'g3' }) + P(D('M', x + 135, y + 12.2, 'l3 -3.4l3 3.4M', x + 146, y + 8.8, 'l3 3.4l3 -3.4'), { s: on ? 'a' : 'axis', w: 1.4 });
     }
     return row(16, 12, 0) + R(16, 39, 160, 21, 5.5, { f: 'grid', fo: .6, s: 'axis', w: 1, so: .6, da: '3 3' }) + row(16, 66, 2) + row(16, 93, 3) + '<g transform="rotate(-1.6 104 48)">' + row(26, 36, 1, 1) + '</g>';
+  /* ---- Biểu đồ từ số liệu (chart.js): cùng số liệu với bản mở ---- */
+  function up(x, y, w, y0, f, o) { return P(D('M', x, y0, 'V', y + 2.5, 'Q', x, y, x + 2.5, y, 'H', x + w - 2.5, 'Q', x + w, y, x + w, y + 2.5, 'V', y0, 'Z'), { f: f, fo: o || 1 }); }   // cột: đầu trên bo góc
+  function pole(c, d) { return G([[0, c, 1], [1, c, d || .72]]); }
+  T['chart-bar'] = function () {   // mười chữ cái hay gặp nhất
+    return map([12.7, 9.06, 8.17, 7.51, 6.97, 6.75, 6.33, 6.09, 5.99, 4.25], function (v, i) { var x = 16 + i * 17.1, y = 106 - v * 6.5; return up(x, y, 13, 106, pole(i ? 'g4' : 'a'), i ? .66 : 1) + tb(x + 2.500, y - 5, 8, i ? 'mute' : 'a', 2.4) + tb(x + 4, 114, 5, i ? 'mute' : 'ink', 2.4); }) + P('M14 106H186', { s: 'axis', w: 1 });
+  };
+  T['chart-groups'] = function () {   // tỉ lệ nhận vào sáu khoa
+    var A = [[62.1, 82.4], [63, 68], [36.9, 34.1], [33.1, 34.9], [27.7, 23.9], [5.9, 7]];
+    return rep(4, function (i) { return P(D('M', 24, 14 + 23 * i, 'H', 186), { s: 'grid', w: .75 }) + tb(16, 14 + 23 * i, 5, 'mute', 2); }) + P('M24 106H186', { s: 'axis', w: 1 }) + map(A, function (b, i) { var x = 29 + i * 26.4; return up(x, 106 - b[0] * .92, 9.4, 106, pole('g4')) + up(x + 11, 106 - b[1] * .92, 9.4, 106, pole('a')) + tb(x + 7, 114, 6, 'ink', 2.4); });
+  };
+  T['chart-line'] = function () {   // tuổi thọ 1952–2007, ba nước
+    var S = [['g4', [63, 65.5, 68.7, 71.4, 73.4, 75.4, 77.1, 78.7, 79.4, 80.7, 82, 82.6]], ['a', [40.4, 42.9, 45.4, 47.8, 50.3, 55.8, 58.8, 62.8, 67.7, 70.7, 73, 74.2]], ['alt', [40, 41.5, 43, 44.1, 44.6, 45, 46.2, 44, 23.6, 36.1, 43.4, 46.2]]];
+    return axes(24, 182, 14, 106) + map(S.reverse(), function (s) { var q = s[1].map(function (v, i) { return [27 + i * 13.6, 106 - (v - 20) * 1.34]; }); return P('M' + q.map(function (p) { return D(p[0], p[1]); }).join('L'), { s: s[0], w: 2.2 }) + map(q, function (p, i) { return i === 11 ? dot(p[0], p[1], 3.4, s[0]) : ''; }); });
+  };
+  T['chart-area'] = function () {   // điện ở Iowa 2001–2017: hoá thạch, hạt nhân, tái tạo
+    var F = [35.4, 36, 36.2, 36.2, 36.9, 37, 41.4, 42.7, 38.6, 42.8, 39.4, 37.4, 34.9, 35.3, 32.3, 28.4, 29.3], N = [3.9, 4.6, 4, 4.9, 4.5, 5.1, 4.5, 5.3, 4.7, 4.5, 5.2, 4.3, 5.3, 4.2, 5.2, 4.7, 5.2], W = [1.4, 2, 1.9, 2.1, 2.7, 3.4, 3.9, 5.1, 8.6, 10.3, 11.8, 14.9, 16.5, 17.5, 19.1, 21.2, 21.9];
+    function top(a) { return a.map(function (v, i) { return D(24 + i * 10.1, 106 - v * 1.52); }); }
+    function sum(a, b) { return a.map(function (v, i) { return v + b[i]; }); }
+    var z = F.map(function () { return 0; }), n = sum(F, N), w = sum(n, W);
+    return axes(24, 186, 14, 106) + map([[z, F, 'g4'], [F, n, 'g2'], [n, w, 'a']], function (l) { return P('M' + top(l[1]).join('L') + 'L' + top(l[0]).reverse().join('L') + 'Z', { f: G([[0, l[2], .95], [1, l[2], .74]]), s: 'card', w: 1.4 }); });
+  };
+  T['chart-scatter'] = function () {   // chim cánh cụt: chiều dài cánh, khối lượng
+    var Q = [[11,31,0],[25,56,0],[21,32,0],[24,43,0],[17,32,0],[8,35,0],[10,26,0],[26,49,0],[21,42,0],[21,30,0],[25,49,0],[18,41,0],[27,42,0],[25,38,0],[24,26,0],[35,46,0],[26,47,0],[20,45,0],[27,59,0],[26,40,0],[28,24,0],[25,46,0],[29,51,0],[23,45,0],[15,28,0],[31,38,0],[40,53,1],[46,80,1],[51,100,1],[45,66,1],[50,80,1],[50,76,1],[55,84,1],[55,76,1],[55,65,1],[54,80,1],[60,84,1],[51,65,1],[50,92,1],[54,74,1],[60,80,1],[56,70,1],[58,81,1],[49,78,1],[60,78,1],[45,61,1],[23,28,2],[25,42,2],[20,26,2],[11,27,2],[30,22,2],[17,20,2],[22,3,2],[26,29,2],[29,20,2],[21,18,2],[25,28,2]];
+    return rep(5, function (i) { return P(D('M', 24, 14 + 23 * i, 'H', 186, 'M', 24 + 40.5 * i, 14, 'V', 106), { s: 'grid', w: .75 }); }) + rep(4, function (i) { return tb(15, 14 + 23 * i, 6, 'mute', 2); }) + P('M24 106H186', { s: 'axis', w: 1 }) + rep(4, function (i) { return tb(41 + 40.5 * i, 113, 7, 'mute', 2); }) +
+      map(Q, function (q) { var x = 27 + q[0] * 2.5, y = 103 - q[1] * .86; return q[2] === 1 ? R(x - 2.3, y - 2.3, 4.6, 4.6, .8, { f: 'a', s: 'card', w: .8 }) : q[2] ? P(D('M', x, y - 3.1, 'l3.1 3.1l-3.1 3.1l-3.1-3.1Z'), { f: 'alt', s: 'card', w: .8 }) : C(x, y, 2.5, { f: 'g4', s: 'card', w: .8 }); });
+  };
+  T['chart-donut'] = function () {   // nguyên tố trong vỏ Trái Đất
+    var V = [46.1, 28.2, 8.23, 5.63, 4.15, 7.5], K = ['g5', 'g4', 'g3', 'g2', .16, 'mute'], a = -Math.PI / 2, t = V.reduce(function (p, q) { return p + q; }, 0);
+    function pt(b, r) { return D(66 + r * Math.cos(b), 64 + r * Math.sin(b)); }
+    return map(V, function (v, i) { var b = a + v / t * 6.28319, big = v / t > .5 ? 1 : 0, d = 'M' + pt(a, 48) + 'A48 48 0 ' + big + ' 1 ' + pt(b, 48) + 'L' + pt(b, 30) + 'A30 30 0 ' + big + ' 0 ' + pt(a, 30) + 'Z'; a = b; return P(d, { f: K[i], s: 'card', w: 1.8 }); }) + tb(54, 61, 24, 'ink', 5) + tb(58, 70, 16, 'mute', 2.6) +
+      map(V, function (v, i) { var y = 24 + i * 16; return R(130, y - 3.2, 6.4, 6.4, 1.8, { f: K[i] }) + tb(141, y, [20, 17, 23, 12, 18, 14][i], i ? 'mute' : 'ink') + tb(174, y, 10, 'ink', 2.6); });
+  };
+  T['chart-histogram'] = function () {   // 272 lần chờ Old Faithful, trung bình 70.9 phút
+    return axes(24, 186, 14, 106, 6, 4) + map([1, 20, 32, 24, 17, 9, 23, 54, 57, 23, 11, 1], function (v, i) { return up(24.6 + i * 13.5, 106 - v * 1.5, 12.3, 106, pole('g4')); }) + P('M107.500 12V106', { s: 'a', w: 1.5, da: '4 3', k: 'k-th-flow' });
+  };
+  T['chart-box'] = function () {   // năm loạt đo tốc độ ánh sáng của Michelson: râu, tứ phân vị, trung vị, điểm lẻ
+    var B = [[740, 850, 940, 980, 1070, [650]], [760, 800, 845, 885, 960, []], [840, 840, 855, 880, 910, [620, 720, 950, 970]], [720, 767, 815, 865, 920, []], [740, 807, 810, 870, 950, []]];
+    function y(v) { return 106 - (v - 600) * .184; }
+    return axes(24, 186, 14, 106, 5, 4) + map(B, function (b, i) {
+      var x = 40.2 + i * 32.4; return P(D('M', x, y(b[0]), 'V', y(b[1]), 'M', x, y(b[3]), 'V', y(b[4]), 'M', x - 4, y(b[0]), 'h8M', x - 4, y(b[4]), 'h8'), { s: 'g4', w: 1.4 }) + R(x - 9, y(b[3]), 18, y(b[1]) - y(b[3]), 3, { f: 'g1', s: 'g4', w: 1.4 }) + P(D('M', x - 9, y(b[2]), 'h18'), { s: 'g4', w: 2.6 }) + map(b[5], function (v) { return C(x, y(v), 1.9, { f: 'card', s: 'g4', w: 1.2 }); });
+    }) + P(D('M', 24, y(734.5), 'H', 186), { s: 'a', w: 1.5, da: '4 3', k: 'k-th-flow' });
+  };
+
   };
 
   var KIT = { el: el, R: R, C: C, P: P, D: D, tb: tb, card: card, dot: dot, ring: ring, halo: halo, tip: tip, arrow: arrow, chip: chip, bracket: bracket, cells: cells, axes: axes,

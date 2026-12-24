@@ -1,0 +1,37 @@
+/* BIỂU ĐỒ TỪ SỐ LIỆU — figure.k-chart[data-k-chart] (js/components/chart.js). JS thêm .k-viz nên đầu, chân, nền giống mọi hình khác (figure-viz.css). */
+.k-chart { margin: var(--s6) 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+.k-chart[data-k-chart]:not(.is-ready):not([data-k-chart=""]) { min-height: var(--k-reserve, 420px); overflow: hidden; }
+.k-chart:not(.is-ready) > table { opacity: 0; animation: k-chart-table 0s 2.5s forwards; }    /* JS hỏng: bảng số hiện ra sau một lúc */
+@keyframes k-chart-table { to { opacity: 1; } }
+.k-chart > .k-callout { margin: var(--s4); }
+.k-chart__stage { --ring-gap: calc(-1 * var(--ring-w)); padding: var(--s4); touch-action: pan-y; cursor: default; }
+.k-chart > .k-viz__head { flex-flow: row nowrap; align-items: center; }
+.k-chart__toggle { flex: none; }
+.k-chart__plot > .k-legend { margin-top: var(--s2); }
+.k-svg .k-chart__base { stroke: var(--viz-axis); stroke-width: 1; }
+.k-svg .k-chart__band { fill: color-mix(in oklab, var(--viz-grid) 72%, transparent); }
+.k-svg .k-chart__layer { stroke: var(--viz-bg); stroke-width: 1.75; stroke-linejoin: round; }
+.k-svg .k-chart__slice { stroke: var(--viz-bg); stroke-width: 2.25; stroke-linejoin: round; }
+.k-svg .k-chart__big { fill: var(--ink); font-size: 30px; font-weight: 650; }
+
+/* Thẻ số khi rê, chạm, bấm phím mũi tên */
+.k-chart__tip { display: grid; gap: 3px; max-width: calc(100% - 8px); padding: var(--s2) var(--s3); border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); color: var(--ink-2); box-shadow: var(--shadow-pop); font: 500 13px/1.45 var(--sans); white-space: normal; transform: none; }
+.k-chart__tip[hidden] { display: none; }
+.k-chart__tip > b { color: var(--ink); font-weight: 650; }
+.k-chart__row { display: flex; align-items: center; gap: var(--s2); }
+.k-chart__row > strong { margin-left: auto; padding-left: var(--s3); color: var(--ink); font: 600 12px/1.5 var(--mono); white-space: nowrap; }
+.k-chart__row > strong:first-child { margin-left: 0; padding-left: 0; }
+
+/* Bảng số: thay hình ở đúng chỗ ấy, cuộn bên trong, chiều cao figure không đổi. */
+.k-chart__data:not(.k-sr) { position: absolute; inset: 0; z-index: 3; overflow: auto; background: var(--viz-bg); }
+.k-chart__data > .k-table { width: 100%; margin: 0; }
+.k-chart__data > .k-table th { position: sticky; top: 0; z-index: 1; background: var(--surface-2); }
+
+/* Tròn: hình bên trái, tên và phần trăm bên phải; màn hẹp xếp dọc. */
+.k-chart__plot--pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s4) var(--s6); }
+.k-chart__plot--pie > .k-svg { flex: 0 1 260px; min-width: 180px; }
+.k-chart__parts { flex: 0 1 250px; display: grid; gap: 2px; margin: 0 !important; padding: 0 !important; color: var(--ink-2); font-size: var(--fs-sm); list-style: none; }
+.k-chart__parts > li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s3); margin: 0 !important; padding: 6px var(--s2); border-radius: var(--r-xs); }
+.k-chart__parts > li + li { box-shadow: 0 -1px 0 var(--viz-grid); }
+.k-chart__parts > li.is-on { background: color-mix(in oklab, var(--viz-grid) 72%, transparent); color: var(--ink); }
+.k-chart__parts b { color: var(--ink); font: 600 13px/1.5 var(--mono); }

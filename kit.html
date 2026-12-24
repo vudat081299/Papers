@@ -1326,6 +1326,261 @@
             </div>
           </section>
 
+          <section class="k-section" id="viz-charts">
+            <div class="k-section__head"><h3 lang="en">Charts from data</h3></div>
+            <div data-k-gallery="diagrams">
+              <template id="demo-chart-bar" data-keywords="bieu do cot thanh ngang bar column chart so lieu csv table data excel" data-title="Bar chart" data-thumb="chart-bar" data-alias="chart charts">
+                <p>Viết số liệu vào một bảng HTML, không viết JS. Tên mục dài thì cột tự nằm ngang.</p>
+                  <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js">
+                    <figure class="k-chart" data-k-chart="bar" data-unit="%" data-highlight="e">
+                      <table>
+                        <caption>Ten most frequent letters in English</caption>
+                        <tr><th>Letter</th><th>Share of all letters</th></tr>
+                        <tr><td>e</td><td>12.7</td></tr>
+                        <tr><td>t</td><td>9.06</td></tr>
+                        <tr><td>a</td><td>8.17</td></tr>
+                        <tr><td>o</td><td>7.51</td></tr>
+                        <tr><td>i</td><td>6.97</td></tr>
+                        <tr><td>n</td><td>6.75</td></tr>
+                        <tr><td>s</td><td>6.33</td></tr>
+                        <tr><td>h</td><td>6.09</td></tr>
+                        <tr><td>r</td><td>5.99</td></tr>
+                        <tr><td>d</td><td>4.25</td></tr>
+                      </table>
+                      <figcaption>Nguồn: Robert Lewand, <i lang="en">Cryptological Mathematics</i> (2000). Trong mã thay thế đơn, chữ xuất hiện nhiều nhất thường là <b>e</b>.</figcaption>
+                    </figure>
+                  </div>
+                  <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js">
+                    <figure class="k-chart" data-k-chart="bar" data-unit="m">
+                      <table>
+                        <caption>Highest mountain of each continent</caption>
+                        <tr><th>Mountain</th><th>Height</th></tr>
+                        <tr><td>Everest (Asia)</td><td>8,849</td></tr>
+                        <tr><td>Aconcagua (South America)</td><td>6,961</td></tr>
+                        <tr><td>Denali (North America)</td><td>6,190</td></tr>
+                        <tr><td>Kilimanjaro (Africa)</td><td>5,895</td></tr>
+                        <tr><td>Elbrus (Europe)</td><td>5,642</td></tr>
+                        <tr><td>Vinson (Antarctica)</td><td>4,892</td></tr>
+                        <tr><td>Kosciuszko (Australia)</td><td>2,228</td></tr>
+                      </table>
+                      <figcaption>Độ cao so với mực nước biển. Everest theo lần đo chung Nepal – Trung Quốc năm 2020.</figcaption>
+                    </figure>
+                  </div>
+                <details class="k-details"><summary>Reference</summary><div class="k-details__body">
+                  <table class="k-table k-table--compact">
+                    <thead><tr><th>Markup</th><th>Effect</th></tr></thead>
+                    <tbody>
+                      <tr><td><code>data-k-chart</code></td><td><code>bar</code>, <code>line</code>, <code>area</code>, <code>scatter</code>, <code>pie</code>, <code>donut</code>, <code>histogram</code>, <code>box</code>.</td></tr>
+                      <tr><td><code>table</code></td><td>Hàng đầu là tên cột. Cột 1 là nhãn, mỗi cột sau là một chuỗi. <code>caption</code> thành tiêu đề.</td></tr>
+                      <tr><td><code>data-src</code></td><td>File <code>.csv</code> hoặc <code>.json</code> thay cho bảng, đường dẫn tính từ trang.</td></tr>
+                      <tr><td><code>data-unit</code></td><td>Đơn vị: <code>%</code>, <code>m</code>, <code>$</code>…</td></tr>
+                      <tr><td><code>data-highlight</code></td><td>Tên một mục cần nhấn, tô màu điểm.</td></tr>
+                      <tr><td><code>data-horizontal</code></td><td>Cột nằm ngang. Tên mục dài thì hình tự nằm ngang.</td></tr>
+                      <tr><td><code>data-stacked</code></td><td>Cột chồng; <code>&quot;percent&quot;</code> thì mỗi cột đủ 100%.</td></tr>
+                      <tr><td><code>data-ref</code></td><td>Vạch mốc: <code>&quot;25: Limit&quot;</code>.</td></tr>
+                      <tr><td><code>data-x-label</code>, <code>data-y-label</code></td><td>Tên trục, khi khác tên cột.</td></tr>
+                      <tr><td><code>data-log</code></td><td>Trục log: <code>x</code>, <code>y</code>, <code>xy</code> (line, scatter).</td></tr>
+                      <tr><td><code>data-trend</code></td><td>Đường bình phương tối thiểu (scatter).</td></tr>
+                      <tr><td><code>data-bins</code></td><td>Số khoảng (histogram).</td></tr>
+                      <tr><td><code>data-k-palette</code>, <code>data-colors</code></td><td>Đổi cả bảng màu, hoặc màu từng chuỗi: <code>&quot;c2 viz-3&quot;</code>.</td></tr>
+                    </tbody>
+                  </table>
+                  <p>Từ JavaScript: <code>Kit.viz.chart(el, {type: 'bar', columns: […], rows: […]})</code>. Chi tiết: <a href="kit-reference.html#chart">API</a>.</p>
+                </div></details>
+              </template>
+              <template id="demo-chart-groups" data-keywords="bieu do cot nhom chong grouped stacked bar percent so sanh nhieu chuoi simpson" data-title="Grouped, stacked" data-thumb="chart-groups">
+                <p>Thêm cột vào bảng là thêm chuỗi. <code>data-stacked</code> xếp chồng, <code>&quot;percent&quot;</code> quy về 100%.</p>
+                  <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js">
+                    <figure class="k-chart" data-k-chart="bar" data-unit="%">
+                      <table>
+                        <caption>Admission rate by department, Berkeley 1973</caption>
+                        <tr><th>Department</th><th>Men</th><th>Women</th></tr>
+                        <tr><td>A</td><td>62.1</td><td>82.4</td></tr>
+                        <tr><td>B</td><td>63.0</td><td>68.0</td></tr>
+                        <tr><td>C</td><td>36.9</td><td>34.1</td></tr>
+                        <tr><td>D</td><td>33.1</td><td>34.9</td></tr>
+                        <tr><td>E</td><td>27.7</td><td>23.9</td></tr>
+                        <tr><td>F</td><td>5.9</td><td>7.0</td></tr>
+                      </table>
+                      <figcaption>Gộp sáu khoa thì nam được nhận 44.5%, nữ 30.4%, nhưng xét từng khoa thì nữ cao hơn ở bốn trên sáu khoa: nghịch lý Simpson. Nguồn: Bickel, Hammel, O’Connell, <i lang="en">Science</i> 187 (1975).</figcaption>
+                    </figure>
+                  </div>
+                  <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js">
+                    <figure class="k-chart" data-k-chart="bar" data-stacked="percent" data-horizontal data-unit="people">
+                      <table>
+                        <caption>Who survived the Titanic</caption>
+                        <tr><th>Class</th><th>Survived</th><th>Died</th></tr>
+                        <tr><td>First</td><td>203</td><td>122</td></tr>
+                        <tr><td>Second</td><td>118</td><td>167</td></tr>
+                        <tr><td>Third</td><td>178</td><td>528</td></tr>
+                        <tr><td>Crew</td><td>212</td><td>673</td></tr>
+                      </table>
+                      <figcaption>Nguồn: điều tra của British Board of Trade, theo Dawson (1995).</figcaption>
+                    </figure>
+                  </div>
+              </template>
+              <template id="demo-chart-line" data-keywords="bieu do duong line chart nhieu duong time series thoi gian xu huong" data-title="Line chart" data-thumb="chart-line">
+                <p>Cột 1 là số thì trục x đúng tỉ lệ. Rê chuột hoặc bấm ← → để đọc mọi đường cùng lúc.</p>
+                  <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js">
+                    <figure class="k-chart" data-k-chart="line" data-unit="years">
+                      <table>
+                        <caption>Life expectancy at birth</caption>
+                        <tr><th>Year</th><th>Japan</th><th>Vietnam</th><th>Rwanda</th></tr>
+                        <tr><td>1952</td><td>63.0</td><td>40.4</td><td>40.0</td></tr>
+                        <tr><td>1957</td><td>65.5</td><td>42.9</td><td>41.5</td></tr>
+                        <tr><td>1962</td><td>68.7</td><td>45.4</td><td>43.0</td></tr>
+                        <tr><td>1967</td><td>71.4</td><td>47.8</td><td>44.1</td></tr>
+                        <tr><td>1972</td><td>73.4</td><td>50.3</td><td>44.6</td></tr>
+                        <tr><td>1977</td><td>75.4</td><td>55.8</td><td>45.0</td></tr>
+                        <tr><td>1982</td><td>77.1</td><td>58.8</td><td>46.2</td></tr>
+                        <tr><td>1987</td><td>78.7</td><td>62.8</td><td>44.0</td></tr>
+                        <tr><td>1992</td><td>79.4</td><td>67.7</td><td>23.6</td></tr>
+                        <tr><td>1997</td><td>80.7</td><td>70.7</td><td>36.1</td></tr>
+                        <tr><td>2002</td><td>82.0</td><td>73.0</td><td>43.4</td></tr>
+                        <tr><td>2007</td><td>82.6</td><td>74.2</td><td>46.2</td></tr>
+                      </table>
+                      <figcaption>Rwanda rơi xuống 23.6 năm ở mốc 1992, sát thời nội chiến và diệt chủng 1994. Nguồn: Gapminder.</figcaption>
+                    </figure>
+                  </div>
+              </template>
+              <template id="demo-chart-area" data-keywords="bieu do vung area stacked mien chong nang luong thanh phan theo thoi gian" data-title="Area chart" data-thumb="chart-area">
+                <p>Một chuỗi thì tô vùng dưới đường; nhiều chuỗi thì chồng lên nhau.</p>
+                  <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js">
+                    <figure class="k-chart" data-k-chart="area" data-unit="TWh">
+                      <table>
+                        <caption>Electricity generated in Iowa</caption>
+                        <tr><th>Year</th><th>Fossil fuels</th><th>Nuclear</th><th>Renewables</th></tr>
+                        <tr><td>2001</td><td>35.4</td><td>3.9</td><td>1.4</td></tr>
+                        <tr><td>2002</td><td>36.0</td><td>4.6</td><td>2.0</td></tr>
+                        <tr><td>2003</td><td>36.2</td><td>4.0</td><td>1.9</td></tr>
+                        <tr><td>2004</td><td>36.2</td><td>4.9</td><td>2.1</td></tr>
+                        <tr><td>2005</td><td>36.9</td><td>4.5</td><td>2.7</td></tr>
+                        <tr><td>2006</td><td>37.0</td><td>5.1</td><td>3.4</td></tr>
+                        <tr><td>2007</td><td>41.4</td><td>4.5</td><td>3.9</td></tr>
+                        <tr><td>2008</td><td>42.7</td><td>5.3</td><td>5.1</td></tr>
+                        <tr><td>2009</td><td>38.6</td><td>4.7</td><td>8.6</td></tr>
+                        <tr><td>2010</td><td>42.8</td><td>4.5</td><td>10.3</td></tr>
+                        <tr><td>2011</td><td>39.4</td><td>5.2</td><td>11.8</td></tr>
+                        <tr><td>2012</td><td>37.4</td><td>4.3</td><td>14.9</td></tr>
+                        <tr><td>2013</td><td>34.9</td><td>5.3</td><td>16.5</td></tr>
+                        <tr><td>2014</td><td>35.2</td><td>4.2</td><td>17.5</td></tr>
+                        <tr><td>2015</td><td>32.3</td><td>5.2</td><td>19.1</td></tr>
+                        <tr><td>2016</td><td>28.4</td><td>4.7</td><td>21.2</td></tr>
+                        <tr><td>2017</td><td>29.3</td><td>5.2</td><td>21.9</td></tr>
+                      </table>
+                      <figcaption>Năng lượng tái tạo tăng từ 1.4 lên 21.9 TWh trong 16 năm, chủ yếu là điện gió. Nguồn: U.S. Energy Information Administration.</figcaption>
+                    </figure>
+                  </div>
+              </template>
+              <template id="demo-chart-scatter" data-keywords="bieu do phan tan scatter tuong quan correlation csv nhom log trend hoi quy kepler" data-title="Scatter plot" data-thumb="chart-scatter">
+                <p>Hai cột số là x và y, cột chữ cuối là nhóm. Số liệu dài thì để ở file CSV.</p>
+                  <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js · demo/data/penguins.csv">
+                    <figure class="k-chart" data-k-chart="scatter" data-title="Flipper length and body mass of 342 penguins" data-src="common/ui/demo/data/penguins.csv">
+                      <figcaption>Đo ở quần đảo Palmer, Nam Cực, 2007–2009. Nguồn: Gorman, Williams, Fraser (2014), bộ <i lang="en">palmerpenguins</i>.</figcaption>
+                    </figure>
+                  </div>
+                  <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js">
+                    <figure class="k-chart" data-k-chart="scatter" data-log="xy" data-trend data-highlight="Earth">
+                      <table>
+                        <caption>Kepler’s third law</caption>
+                        <tr><th>Planet</th><th>Distance (million km)</th><th>Orbital period (days)</th></tr>
+                        <tr><td>Mercury</td><td>57.9</td><td>88.0</td></tr>
+                        <tr><td>Venus</td><td>108.2</td><td>224.7</td></tr>
+                        <tr><td>Earth</td><td>149.6</td><td>365.2</td></tr>
+                        <tr><td>Mars</td><td>228.0</td><td>687.0</td></tr>
+                        <tr><td>Jupiter</td><td>778.5</td><td>4,331</td></tr>
+                        <tr><td>Saturn</td><td>1,432.0</td><td>10,747</td></tr>
+                        <tr><td>Uranus</td><td>2,867.0</td><td>30,589</td></tr>
+                        <tr><td>Neptune</td><td>4,515.0</td><td>59,800</td></tr>
+                      </table>
+                      <figcaption>Trên hai trục log, tám hành tinh nằm trên một đường thẳng dốc 1.5: chu kỳ bình phương tỉ lệ với khoảng cách lập phương. Nguồn: NASA Planetary Fact Sheet.</figcaption>
+                    </figure>
+                  </div>
+              </template>
+              <template id="demo-chart-donut" data-keywords="bieu do tron pie donut banh phan tram ti le thanh phan" data-title="Pie and donut" data-thumb="chart-donut">
+                <p>Quá sáu phần thì các phần nhỏ nhất gộp thành Other; bảng số vẫn đủ. Đổi <code>donut</code> thành <code>pie</code> để có hình tròn đặc.</p>
+                  <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js">
+                    <figure class="k-chart" data-k-chart="donut" data-unit="%">
+                      <table>
+                        <caption>What the Earth’s crust is made of</caption>
+                        <tr><th>Element</th><th>Share of mass</th></tr>
+                        <tr><td>Oxygen</td><td>46.1</td></tr>
+                        <tr><td>Silicon</td><td>28.2</td></tr>
+                        <tr><td>Aluminium</td><td>8.23</td></tr>
+                        <tr><td>Iron</td><td>5.63</td></tr>
+                        <tr><td>Calcium</td><td>4.15</td></tr>
+                        <tr><td>Sodium</td><td>2.36</td></tr>
+                        <tr><td>Magnesium</td><td>2.33</td></tr>
+                        <tr><td>Potassium</td><td>2.09</td></tr>
+                        <tr><td>Titanium</td><td>0.565</td></tr>
+                        <tr><td>Hydrogen</td><td>0.14</td></tr>
+                      </table>
+                      <figcaption>Phần trăm khối lượng, vỏ lục địa. Nguồn: <i lang="en">CRC Handbook of Chemistry and Physics</i>.</figcaption>
+                    </figure>
+                  </div>
+              </template>
+              <template id="demo-chart-histogram" data-keywords="histogram tan suat phan phoi frequency distribution bins" data-title="Histogram" data-thumb="chart-histogram">
+                <p>Đưa số đo thô, hình tự chia khoảng và đếm. Ví dụ này để số liệu ở khối JSON.</p>
+                  <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js">
+                    <figure class="k-chart" data-k-chart="histogram" data-title="Waiting time between eruptions of Old Faithful" data-unit="min" data-ref="70.9: mean">
+                      <script type="application/json">[["Waiting time"],
+                        [79], [54], [74], [62], [85], [55], [88], [85], [51], [85], [54], [84], [78], [47], [83], [52],
+                        [62], [84], [52], [79], [51], [47], [78], [69], [74], [83], [55], [76], [78], [79], [73], [77],
+                        [66], [80], [74], [52], [48], [80], [59], [90], [80], [58], [84], [58], [73], [83], [64], [53],
+                        [82], [59], [75], [90], [54], [80], [54], [83], [71], [64], [77], [81], [59], [84], [48], [82],
+                        [60], [92], [78], [78], [65], [73], [82], [56], [79], [71], [62], [76], [60], [78], [76], [83],
+                        [75], [82], [70], [65], [73], [88], [76], [80], [48], [86], [60], [90], [50], [78], [63], [72],
+                        [84], [75], [51], [82], [62], [88], [49], [83], [81], [47], [84], [52], [86], [81], [75], [59],
+                        [89], [79], [59], [81], [50], [85], [59], [87], [53], [69], [77], [56], [88], [81], [45], [82],
+                        [55], [90], [45], [83], [56], [89], [46], [82], [51], [86], [53], [79], [81], [60], [82], [77],
+                        [76], [59], [80], [49], [96], [53], [77], [77], [65], [81], [71], [70], [81], [93], [53], [89],
+                        [45], [86], [58], [78], [66], [76], [63], [88], [52], [93], [49], [57], [77], [68], [81], [81],
+                        [73], [50], [85], [74], [55], [77], [83], [83], [51], [78], [84], [46], [83], [55], [81], [57],
+                        [76], [84], [77], [81], [87], [77], [51], [78], [60], [82], [91], [53], [78], [46], [77], [84],
+                        [49], [83], [71], [80], [49], [75], [64], [76], [53], [94], [55], [76], [50], [82], [54], [75],
+                        [78], [79], [78], [78], [70], [79], [70], [54], [86], [50], [90], [54], [54], [77], [79], [64],
+                        [75], [47], [86], [63], [85], [82], [57], [82], [67], [74], [54], [83], [73], [73], [88], [80],
+                        [71], [83], [56], [79], [78], [84], [58], [83], [43], [60], [75], [81], [46], [90], [46], [74]
+                      ]</script>
+                      <figcaption>272 lần phun ở vườn quốc gia Yellowstone. Trung bình rơi đúng vào chỗ ít gặp giữa hai nhóm. Nguồn: Azzalini, Bowman (1990).</figcaption>
+                    </figure>
+                  </div>
+              </template>
+              <template id="demo-chart-box" data-keywords="box plot hop rau tu phan vi trung vi quartile median outlier whisker" data-title="Box plot" data-thumb="chart-box">
+                <p>Mỗi cột một nhóm, mỗi ô một lần đo. Hộp là nửa giữa của số liệu, vạch đậm là trung vị, vòng nhỏ là điểm lẻ.</p>
+                  <div class="k-specimen k-specimen--plain" data-files="css/components/chart.css · js/components/chart.js">
+                    <figure class="k-chart" data-k-chart="box" data-unit="km/s" data-x-label="Experiment" data-y-label="Speed above 299,000" data-ref="734.5: modern value">
+                      <table>
+                        <caption>Michelson measures the speed of light, 1879</caption>
+                        <tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+                        <tr><td>850</td><td>960</td><td>880</td><td>890</td><td>890</td></tr>
+                        <tr><td>740</td><td>940</td><td>880</td><td>810</td><td>840</td></tr>
+                        <tr><td>900</td><td>960</td><td>880</td><td>810</td><td>780</td></tr>
+                        <tr><td>1070</td><td>940</td><td>860</td><td>820</td><td>810</td></tr>
+                        <tr><td>930</td><td>880</td><td>720</td><td>800</td><td>760</td></tr>
+                        <tr><td>850</td><td>800</td><td>720</td><td>770</td><td>810</td></tr>
+                        <tr><td>950</td><td>850</td><td>620</td><td>760</td><td>790</td></tr>
+                        <tr><td>980</td><td>880</td><td>860</td><td>740</td><td>810</td></tr>
+                        <tr><td>980</td><td>900</td><td>970</td><td>750</td><td>820</td></tr>
+                        <tr><td>880</td><td>840</td><td>950</td><td>760</td><td>850</td></tr>
+                        <tr><td>1000</td><td>830</td><td>880</td><td>910</td><td>870</td></tr>
+                        <tr><td>980</td><td>790</td><td>910</td><td>920</td><td>870</td></tr>
+                        <tr><td>930</td><td>810</td><td>850</td><td>890</td><td>810</td></tr>
+                        <tr><td>650</td><td>880</td><td>870</td><td>860</td><td>740</td></tr>
+                        <tr><td>760</td><td>880</td><td>840</td><td>880</td><td>810</td></tr>
+                        <tr><td>810</td><td>830</td><td>840</td><td>720</td><td>940</td></tr>
+                        <tr><td>1000</td><td>800</td><td>850</td><td>840</td><td>950</td></tr>
+                        <tr><td>1000</td><td>790</td><td>840</td><td>850</td><td>800</td></tr>
+                        <tr><td>960</td><td>760</td><td>840</td><td>850</td><td>810</td></tr>
+                        <tr><td>960</td><td>800</td><td>840</td><td>780</td><td>870</td></tr>
+                      </table>
+                      <figcaption>Năm loạt, mỗi loạt 20 lần đo. Giá trị hiện đại đã đưa về cùng cách hiệu chỉnh của Michelson. Nguồn: Stigler, <i lang="en">Annals of Statistics</i> 5 (1977).</figcaption>
+                    </figure>
+                  </div>
+              </template>
+            </div>
+          </section>
+
           <section class="k-section" id="viz-curves">
             <div class="k-section__head"><h3 lang="en">Curves &amp; charts</h3></div>
             <div data-k-gallery="diagrams">

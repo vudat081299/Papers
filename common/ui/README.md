@@ -110,6 +110,7 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | hub | `[data-k-hub]` | `js/components/hub.js` |
 | pager | `[data-k-pager]` | `js/components/pager.js` |
 | viz | `.k-viz`, `[data-k-viz]` | `js/viz/*.js` |
+| chart | `[data-k-chart]` | `js/components/chart.js` |
 
 Trang dựng markup bằng JS sau khi tải (nên bộ quét không thấy) thì ép nạp: `window.KIT_NEEDS = ['viz', 'tabs']` trước `kit.js`,
 hoặc `Kit.use('tabs')` (trả Promise).
@@ -1239,6 +1240,57 @@ Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['out
 - Trong `.k-viz__dock`, `.k-controls` có từ 2 ô tự chia 2 cột.
 - Chữ đổi theo trạng thái (readout, chú giải, ghi chú): gọi `V.hold` để hình không đổi chiều cao khi kéo.
 - Chữ SVG không bé hơn 11px: xem `V.minFont` ở bảng Kit.viz.
+### Chart from data — `chart.css`, `chart.js` <!-- #chart -->
+
+Biểu đồ chỉ cần số liệu, không viết JS. Demo: [kit.html#demo-chart-bar](../../kit.html#demo-chart-bar)
+
+```html
+<figure class="k-chart" data-k-chart="line" data-unit="years">
+  <table>
+    <caption>Life expectancy at birth</caption>
+    <tr><th>Year</th><th>Japan</th><th>Vietnam</th></tr>
+    <tr><td>1952</td><td>63.0</td><td>40.4</td></tr>
+    <tr><td>2007</td><td>82.6</td><td>74.2</td></tr>
+  </table>
+  <figcaption>Nguồn: Gapminder.</figcaption>
+</figure>
+```
+
+| `data-k-chart` | Data |
+|---|---|
+| `bar` | cột 1: tên mục; mỗi cột sau: một chuỗi (từ hai chuỗi: cột theo nhóm) |
+| `line`, `area` | cột 1: trục x (toàn số tăng dần thì đúng tỉ lệ, không thì cách đều); mỗi cột sau: một đường. `area` nhiều chuỗi thì xếp chồng |
+| `scatter` | `[tên,] x, y [, nhóm]`; có cột tên thì ghi tên cạnh điểm (tối đa 16 điểm) |
+| `pie`, `donut` | tên phần, giá trị; quá 6 phần thì các phần nhỏ nhất gộp thành Other |
+| `histogram` | một cột số đo thô; tự chia khoảng, khoảng là `[a, b)` |
+| `box` | mỗi cột một nhóm, ô là từng số đo; tứ phân vị nội suy tuyến tính, râu tới điểm xa nhất trong 1.5 × IQR, ngoài đó vẽ vòng nhỏ |
+
+Số liệu đặt ở một trong ba chỗ: `<table>`; `<script type="application/json">` trong figure (mảng các hàng có hàng đầu là tên cột, mảng object, hoặc
+spec đầy đủ); `data-src="data/ten.csv"` (`.csv`, `.tsv`, `.json`, tính từ trang). Ô trống, `—`, `n/a`: thiếu số liệu.
+
+| Attribute | Effect |
+|---|---|
+| `data-title`, `data-label` | tiêu đề (mặc định lấy `caption` của bảng), nhãn nhỏ phía trên |
+| `data-unit` | đơn vị ở trục, thẻ số; `%`, `°`, `$`, `€` viết liền số |
+| `data-x-label`, `data-y-label` | tên trục, khi khác tên cột |
+| `data-highlight="tên"` | nhấn một mục (bar, scatter, pie, box) |
+| `data-horizontal` | cột nằm ngang; tên mục không vừa thì hình tự nằm ngang |
+| `data-stacked`, `data-stacked="percent"` | cột chồng; quy mỗi cột về 100% |
+| `data-ref="25: Limit; 40: Max"` | vạch mốc, tên ở chú giải |
+| `data-values="off"` | không ghi số trên cột |
+| `data-min` | đáy trục y của line, scatter, box (cột và vùng luôn từ 0) |
+| `data-log="x\|y\|xy"`, `data-trend` | trục log (line: `x`, `y`; scatter: cả ba), đường bình phương tối thiểu (khớp trên log khi trục là log) |
+| `data-bins`, `data-height` | số khoảng gợi ý, chiều cao hình (px) |
+| `data-colors="c2 viz-3"`, `data-k-palette` | màu từng chuỗi bằng tên token, hoặc đổi cả bảng màu |
+
+- Đọc số: rê chuột, chạm, hoặc Tab vào hình rồi ← → Home End, Esc để thôi. Nút Table đổi hình thành bảng số tại chỗ, figure không đổi chiều cao.
+- Bảng số luôn có trong trang cho trình đọc màn hình. File số liệu hỏng thì hiện khung báo và giữ nguyên bảng.
+- Hai thang đo khác nhau: làm hai biểu đồ, kit không có hai trục y.
+- Giữ chỗ lúc chờ JS: `style="--k-reserve: 360px"` trên figure (mặc định 420px).
+- JavaScript: `const c = Kit.viz.chart(el, {type: 'line', title, unit, columns: ['Year', 'Japan'], rows: [[1952, 63], …]})`, `c.update({rows})`
+  (trộn vào spec cũ), `c.stop()`. `el` là figure hoặc `div` trong một hình khác. Để kit nạp sẵn: thêm `data-k-chart` (trống) vào `el`, hoặc
+  `window.KIT_NEEDS = ['chart']`.
+
 
 ### Architecture diagram — `arch.css` (CSS only) <!-- #arch #so-do-kien-truc -->
 

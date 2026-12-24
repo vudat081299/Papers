@@ -472,6 +472,14 @@ Kit.define('content', function (Kit) {
       f.insertBefore(data, f.querySelector('.k-viz__stage').nextSibling);
       return f;
     },
+    chart: function (b) {   // biểu đồ từ số liệu (chart.js): mọi trường trừ lời đi thẳng vào spec
+      var f = common(el('figure', { class: 'k-chart', 'data-k-chart': b.chart || 'bar', 'data-src': b.src }), b), spec = {};
+      Object.keys(b).forEach(function (k) { if (!/^(type|chart|id|class|attrs|caption|src)$/.test(k)) spec[k] = b[k]; });
+      if (b.src) Object.keys(spec).forEach(function (k) { f.setAttribute('data-' + k.replace(/[A-Z]/g, function (c) { return '-' + c.toLowerCase(); }), spec[k] === true ? '' : spec[k]); });
+      else { var data = el('script', { type: 'application/json' }); data.textContent = JSON.stringify(spec); f.appendChild(data); }
+      if (b.caption != null) f.appendChild(body(b.caption, el('figcaption')));
+      return f;
+    },
     el: function (b) {
       var tag = String(b.tag || 'div').toLowerCase();
       if (TAGS.indexOf(tag) < 0) { console.warn('Kit.content: tag not allowed', tag); return null; }

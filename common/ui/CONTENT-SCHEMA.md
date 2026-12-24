@@ -270,6 +270,22 @@ Hình tương tác.
 - `layout`: thứ tự các phần giữa goal và caption, mặc định `["body", "stage", "ui"]` (không có body: `["stage", "ui"]`). Tên khác
   `body` / `stage` là chỗ trống cho JS, ví dụ `["stage", "ui", "body", "ui2"]` → JS gọi `V.ui(fig, {ui: […], ui2: […]})`.
 
+### `chart` <!-- #chart -->
+
+Biểu đồ từ số liệu. Demo: [kit.html#demo-chart-bar](../../kit.html#demo-chart-bar)
+
+```json
+{"type": "chart", "chart": "bar", "title": "Sleep by age", "unit": "h", "highlight": "Teen",
+ "columns": ["Age", "Sleep"], "rows": [["Child", 10], ["Teen", 8.6], ["Adult", 7.4]],
+ "caption": "Số minh hoạ. Nguồn: …"}
+```
+→ `figure.k-chart[data-k-chart="bar"]`. `chart`: `bar`, `line`, `area`, `scatter`, `pie`, `donut`, `histogram`, `box`.
+- `rows`: ô là số hoặc chuỗi; chuỗi giữ đúng số chữ số đã ghi (`"40.0"`). `null` là thiếu số liệu.
+- Số liệu ở file: `"src": "data/ten.csv"` (tính từ trang HTML) thay cho `columns`, `rows`.
+- Trường khác là thuộc tính của component viết camelCase: `xLabel`, `yLabel`, `horizontal`, `stacked`, `ref`, `log`, `trend`, `bins`…
+  ([`README.md`](README.md#chart), mục Chart from data).
+- Ghi nguồn số liệu ở `caption`; số tự đặt thì ghi "Số minh hoạ".
+
 ### `data-figure` <!-- #data-figure -->
 
 Hình dựng từ dữ liệu: component của một ngành (`common/ui/fields/<ngành>/`) hoặc `labelled` của bộ chung.
