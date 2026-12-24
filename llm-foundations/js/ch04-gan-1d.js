@@ -6,22 +6,40 @@
    realistic 4000 vòng, k=1: lrG .01 → μ≈4.03 s≈0.04; lrG .05 → s≈1e−4. Chạy tiếp: s xuống ~0.001 rồi bung lên > 1 quanh vòng 21,000, co và bung lặp lại.
    k=50, lrG .01: s không sụp hẳn, dao động ~0.1–0.9 ở vòng 1000–4000 (t=4000 μ≈3.99 s≈0.62), tắt dần về 0.5 (0.47–0.53 sau vòng 20,000).
    σ(bậc hai) biểu diễn được đúng D* giữa hai chuông, nên collapse ở k=1 là do D học chậm hơn G (D lag), không phải D thiếu capacity.
-   Dùng Kit.viz: svg, linear, axes, line, loop. */
+   Dùng Kit.viz: axes, line, normal, numberLine, mapArrows (z → x), labels, legend, loop. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-gan-1d');
   if (!fig) return;
-  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-mode": "ideal", "aria-pressed": "true" }, "Ideal D"], ["button.k-btn.k-btn--sm", { "type": "button", "data-mode": "real", "aria-pressed": "false" }, "Realistic"], ["button.k-btn.k-btn--sm.k-btn--primary", { "type": "button", "data-act": "step" }, "Step"], ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "play", "aria-pressed": "false" }, "Play"], ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["div.k-control", ["span.k-control__label", "Realistic mode: G learning rate"], ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-lr": "0.01", "aria-pressed": "true" }, "lrG 0.01"], ["button.k-btn.k-btn--sm", { "type": "button", "data-lr": "0.05", "aria-pressed": "false" }, "lrG 0.05"] ] ], ["div.k-control", ["span.k-control__label", "Realistic mode: D steps per round k"], ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-kd": "1", "aria-pressed": "true" }, "k = 1"], ["button.k-btn.k-btn--sm", { "type": "button", "data-kd": "50", "aria-pressed": "false" }, "k = 50"] ] ], ["div.k-control", ["span.k-control__label", "Play speed"], ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-speed": "20", "aria-pressed": "true" }, "20 steps/s"], ["button.k-btn.k-btn--sm", { "type": "button", "data-speed": "400", "aria-pressed": "false" }, "400 steps/s"] ] ] ], ["dl.k-readouts", ["div", ["dt", "Step t"], ["dd", { "data-k": "t" }, "—"] ], ["div", ["dt", "μ"], ["dd", { "data-k": "mu" }, "—"] ], ["div", ["dt", "s"], ["dd", { "data-k": "s" }, "—"] ], ["div", ["dt", "C(G) = V(D*, G)"], ["dd", { "data-k": "c" }, "—"] ], ["div", ["dt", "Status"], ["dd", { "data-k": "status" }, "—"] ] ] ] });
   var V = Kit.viz;
+  /* Nhóm chọn một: [[giá trị, nhãn], …], giá trị đầu đang chọn. */
+  function group(attr, label, opts) {
+    return ['div.k-btn-group', { role: 'group', 'aria-label': label }].concat(opts.map(function (o, i) {
+      var a = { type: 'button', 'aria-pressed': String(!i) };
+      a[attr] = o[0];
+      return ['button.k-btn.k-btn--sm', a, o[1]];
+    }));
+  }
+  function control(attr, label, opts) { return ['div.k-control', ['span.k-control__label', label], ['div.k-btns', group(attr, label, opts)]]; }
+  V.ui(fig, {
+    head: [group('data-mode', 'Discriminator', [['ideal', 'Ideal D'], ['real', 'Realistic']]), ['div.k-btns',
+      ['button.k-btn.k-btn--sm.k-btn--primary', { type: 'button', 'data-act': 'step' }, 'Step'],
+      ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'play', style: 'min-width: calc(2 * var(--h-sm))' }, 'Play'],
+      ['button.k-btn.k-btn--sm.k-btn--ghost', { type: 'button', 'data-act': 'reset' }, 'Reset']]],
+    ui: [V.ui.controls([
+      control('data-speed', 'Play speed', [['20', '20 steps/s'], ['400', '400 steps/s']]),
+      control('data-lr', 'G learning rate (Realistic)', [['0.01', '0.01'], ['0.05', '0.05']]),
+      control('data-kd', 'D steps per round k (Realistic)', [['1', 'k = 1'], ['50', 'k = 50']])]),
+      V.ui.readouts([['t', 'Step t'], ['mu', 'μ'], ['s', 's'], ['c', 'C(G) = V(D*, G)'], ['status', 'Status']])]
+  });
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
-  var stage = q('[data-stage]');
+  var stage = q('[data-stage]'), box = stage.appendChild(Kit.h('div'));
 
   /* ---- toán ---- */
   var NX = 1201, DX = 0.01, XS = [];
   for (var i = 0; i < NX; i++) XS.push(-3 + i * DX);
-  var SQ2PI = Math.sqrt(2 * Math.PI);
-  function pdf(x, m, s) { var u = (x - m) / s; return Math.exp(-0.5 * u * u) / (s * SQ2PI); }
+  var pdf = V.normal;
   var PD = XS.map(function (x) { return pdf(x, 4, 0.5); });
   function C(mu, s) {
     var c = 0;
@@ -67,59 +85,53 @@
   function step() { if (st.mode === 'ideal') stepIdeal(); else stepReal(); st.t++; }
 
   /* ---- vẽ ---- */
-  var W = 680, H = 330, svg = null;
-  function fmtS(x) { return Math.abs(x) < 1e-3 ? x.toExponential(1).replace('-', '−') : x.toFixed(3); }
-  function draw() {
-    W = Math.round(Math.max(320, Math.min(680, stage.clientWidth - 24 || 680)));
-    V.clear(stage);
-    svg = V.svg(stage, { w: W, h: H, label: 'Real and generated distributions on a number line, with the discriminator curve' });
-    var c = V.colors(), m = { l: 34, r: 34, t: 14, b: 0 }, yTop = 14, yBot = 196, zY = 296;
-    var x = V.linear([-3, 9], [m.l, W - m.r]), y = V.linear([0, 1], [yBot, yTop]);
-    /* lưới + trục */
-    var gg = V.el('g', { class: 'k-grid' }, svg);
-    [0.25, 0.5, 0.75, 1].forEach(function (v) { V.el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, gg); });
-    var ax = V.el('g', { class: 'k-axis' }, svg);
-    V.el('line', { x1: m.l, x2: W - m.r, y1: yBot, y2: yBot }, ax);
-    V.ticks(-3, 9, W < 480 ? 6 : 12).forEach(function (v) { V.el('line', { x1: x(v), x2: x(v), y1: yBot, y2: yBot + 4 }, ax); V.text(ax, x(v), yBot + 16, String(v), { 'text-anchor': 'middle' }); });
-    V.text(ax, W - m.r + 4, y(1) + 4, '1', {}); V.text(ax, W - m.r + 4, y(0.5) + 4, '½', {}); V.text(ax, W - m.r + 4, y(0) + 4, '0', {});
-    V.text(svg, W - 4, yTop - 2, 'D', { 'text-anchor': 'end', class: 'k-t-muted' });
-    V.el('line', { x1: m.l, x2: W - m.r, y1: y(0.5), y2: y(0.5), stroke: c.ink4, 'stroke-dasharray': '1 4' }, svg);
-    var plot = V.clip(svg, { x: m.l, y: yTop - 2, width: W - m.l - m.r, height: yBot - yTop + 2 });
-    var sub = XS.filter(function (_, i) { return i % 4 === 0; });
-    var pg = sub.map(function (xx) { return [xx, pdf(xx, st.mu, st.s)]; });
-    var dcurve = sub.map(function (xx) {
-      if (st.mode === 'real') return [xx, Dreal(xx)];
-      var pd = pdf(xx, 4, 0.5), q2 = pdf(xx, st.mu, st.s); return [xx, pd + q2 > 0 ? pd / (pd + q2) : 0.5];
+  var ZS = V.range(15).map(function (i) { return -2.1 + i * 0.3; }), YZ = 288, C2 = null;
+  function putS(dd, x) {
+    if (Math.abs(x) >= 1e-3) { dd.textContent = x.toFixed(3); return; }
+    var e = x.toExponential(1).split('e');
+    dd.textContent = V.minus(e[0]) + '·10';
+    dd.appendChild(Kit.h('sup', null, V.minus(+e[1])));
+  }
+  /* Phần đứng yên: hai trục số, phân phối thật. */
+  function build() {
+    V.clear(box);
+    var W = V.innerW(stage), svg = V.svg(box, { w: W, h: 310, minFont: true, label: 'Real and generated distributions on a number line, with the discriminator curve; arrows map z to G of z' });
+    var f = V.frame(svg, { m: { l: 50, r: 12, t: 14, b: 114 } }), x = V.linear([-3, 9], [f.x0, f.x1]), y = V.linear([0, 1], [f.y0, f.y1]);
+    V.axes(svg, { x: x, y: y, frame: f, xTicks: V.ticks(-3, 9, W < 480 ? 6 : 12), yTicks: [0, 0.25, 0.5, 0.75, 1], yLabel: 'density, D(x)' });
+    V.refLine(svg, 0.5, { y: y, frame: f, color: 'var(--ink-4)', dash: '1 4' });
+    V.text(svg, f.x0 - 20, f.y0 + 17, 'x', { 'text-anchor': 'end', class: 'k-t-strong' });
+    V.text(svg, f.x0 - 20, YZ + 4, 'z', { 'text-anchor': 'end', class: 'k-t-strong' });
+    V.numberLine(svg, { x: x, y: YZ, ticks: [-2, -1, 0, 1, 2] });
+    var arrows = V.el('g', null, svg), plot = V.clip(svg, { x: f.x0, y: f.y1 - 2, width: f.w, height: f.h + 2 });
+    V.line(plot, XS.filter(function (_, i) { return i % 4 === 0; }).map(function (v) { return [v, pdf(v, 4, 0.5)]; }), { x: x, y: y, color: 'var(--ink)', width: 2, dash: '2 4' });
+    C2 = { x: x, y: y, frame: f, arrows: arrows, dyn: V.el('g', null, plot), labels: V.labels(svg, [], { box: f }) };
+    paint();
+  }
+  /* Phần theo (μ, s) và D: chuông giả, đường D, mũi tên z → x, readout. */
+  function paint() {
+    if (!C2) return;
+    var x = C2.x, y = C2.y, f = C2.frame, peak = pdf(st.mu, st.mu, st.s);
+    /* thêm điểm quanh μ để chuông rất hẹp vẫn hiện đúng đỉnh */
+    var xs = XS.filter(function (_, i) { return i % 4 === 0; }).concat(V.range(33).map(function (i) { return st.mu + (i - 16) / 4 * st.s; }))
+      .filter(function (v) { return v >= -3 && v <= 9; }).sort(function (a, b) { return a - b; });
+    var pg = xs.map(function (v) { return [v, pdf(v, st.mu, st.s)]; });
+    var D = xs.map(function (v) {
+      if (st.mode === 'real') return [v, Dreal(v)];
+      var pd = pdf(v, 4, 0.5), g = pdf(v, st.mu, st.s);
+      return [v, pd + g > 0 ? pd / (pd + g) : 0.5];
     });
-    V.line(plot, sub.map(function (xx) { return [xx, pdf(xx, 4, 0.5)]; }), { x: x, y: y, color: c.ink, width: 2, dash: '2 4' });
-    V.line(plot, pg, { x: x, y: y, color: c.c3, width: 2.5, area: 0.14, y0: 0 });
-    V.line(plot, dcurve, { x: x, y: y, color: c.c1, width: 2, dash: '7 5' });
-    if (pdf(st.mu, st.mu, st.s) > 1) V.text(svg, Math.min(W - m.r - 110, x(st.mu) + 8), yTop + 28, '↑ p_g peak ' + pdf(st.mu, st.mu, st.s).toFixed(1), { class: 'k-t-muted' });
-    /* trục z và mũi tên z → G(z) */
-    V.el('line', { x1: x(-3), x2: x(9), y1: zY, y2: zY, stroke: c.axis }, svg);
-    V.text(svg, m.l - 6, zY + 4, 'z', { 'text-anchor': 'end', class: 'k-t-strong' });
-    V.text(svg, m.l - 6, yBot + 4, 'x', { 'text-anchor': 'end', class: 'k-t-strong' });
-    for (var k = 0; k < 15; k++) {
-      var z = -2.1 + k * 0.3, gx = st.mu + st.s * z;
-      var inR = gx >= -3 && gx <= 9, tx = x(Math.max(-3, Math.min(9, gx)));
-      V.el('line', { x1: x(z), y1: zY - 3, x2: tx, y2: yBot + 22, stroke: c.c3, 'stroke-opacity': inR ? 0.55 : 0.2, 'stroke-width': 1.2 }, svg);
-      V.circle(svg, x(z), zY, { r: 3, color: c.ink3, ring: false });
-      if (inR) V.circle(svg, tx, yBot + 22, { r: 2.5, color: c.c3, ring: false });
-    }
-    V.text(svg, x(0), zY + 18, 'z ~ N(0, 1) · arrows: x = G(z) = μ + s·z', { 'text-anchor': 'middle', class: 'k-t-muted' });
-    /* chú giải */
-    var lg = [['p_data', c.ink, '2 4'], ['p_g', c.c3, null], [st.mode === 'ideal' ? 'D*(x)' : 'D(x)', c.c1, '7 5']];
-    lg.forEach(function (l, i) {
-      var lx = m.l + 8 + i * 84;
-      V.el('line', { x1: lx, x2: lx + 22, y1: yTop + 8, y2: yTop + 8, stroke: l[1], 'stroke-width': 2.5, 'stroke-dasharray': l[2] }, svg);
-      V.text(svg, lx + 27, yTop + 12, l[0], { class: 'k-t-mono' });
-    });
+    V.clear(C2.dyn); V.clear(C2.arrows);
+    V.line(C2.dyn, pg, { x: x, y: y, color: 'var(--c3)', width: 2.5, area: 0.14, y0: 0 });
+    V.line(C2.dyn, D, { x: x, y: y, color: 'var(--c1)', width: 2, dash: '7 5' });
+    V.mapArrows(C2.arrows, ZS, function (z) { return st.mu + st.s * z; }, { x: x, y0: YZ, y1: f.y0 + 24, color: 'var(--c3)' });
+    var px = Kit.clamp(x(st.mu), f.x0, f.x1);
+    C2.labels.update(peak > 1 ? [{ key: 'peak', x: px, y: f.y1 + 8, r: 6, prefer: ['e', 'w'], text: '↑ generated peak ' + peak.toFixed(1), class: 'k-t-muted' }] : [], { segs: V.segs(D, x, y, 2).concat([[px, f.y1, px, f.y0, 4]]) });
     readouts();
   }
   function readouts() {
     out('t').textContent = String(st.t);
     out('mu').textContent = st.mu.toFixed(3);
-    out('s').textContent = fmtS(st.s);
+    putS(out('s'), st.s);
     out('c').textContent = C(st.mu, st.s).toFixed(4).replace('-', '−') + '  (−log 4 = −1.3863)';
     var stt;
     if (st.mode === 'ideal') {
@@ -133,6 +145,15 @@
     out('status').textContent = stt;
   }
 
+  function sub(a, b, c) { return Kit.h('span', null, [a, Kit.h('sub', null, b), c]); }
+  var legend = V.legend(stage, []);
+  function drawLegend() {
+    legend.update([
+      { label: sub('p', 'data', ', real'), kind: 'dotted', color: 'ink' }, { label: sub('p', 'g', ', generated'), kind: 'area', color: 'c3' },
+      { label: st.mode === 'ideal' ? 'D*(x), optimal D' : 'D(x), learned D', kind: 'dash', color: 'c1' },
+      { label: 'z ~ N(0, 1); arrow to x = G(z) = μ + s·z', kind: 'dot', color: 'ink-3' }]);
+  }
+
   /* ---- điều khiển ---- */
   var playBtn = q('[data-act=play]'), acc = 0;
   var loop = V.loop(function (dt) {
@@ -141,31 +162,44 @@
     if (n < 1) return;
     acc -= n;
     for (var i = 0; i < n; i++) step();
-    draw();
+    paint();
   });
-  function stop() { loop.stop(); playBtn.setAttribute('aria-pressed', 'false'); playBtn.textContent = 'Play'; }
+  function stop() { loop.stop(); playBtn.textContent = 'Play'; }
   playBtn.addEventListener('click', function () {
     if (loop.running) { stop(); return; }
-    acc = 0; loop.start(); playBtn.setAttribute('aria-pressed', 'true'); playBtn.textContent = 'Pause';
+    acc = 0; loop.start(); playBtn.textContent = 'Pause';
   });
-  q('[data-act=step]').addEventListener('click', function () { stop(); step(); draw(); });
-  function reset() { stop(); st.t = 0; st.mu = 0; st.s = 1; st.w = [0, 0, 0]; draw(); }
+  q('[data-act=step]').addEventListener('click', function () { stop(); step(); paint(); });
+  function reset() { stop(); st.t = 0; st.mu = 0; st.s = 1; st.w = [0, 0, 0]; paint(); }
   function seg(attr, fn) {
     var bs = Kit.$$('[' + attr + ']', fig);
-    bs.forEach(function (b) { b.addEventListener('click', function () {
-      bs.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      fn(b.getAttribute(attr));
-    }); });
-    return bs;
+    function show(v) { bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === String(v))); }); }
+    bs.forEach(function (b) { b.addEventListener('click', function () { var v = b.getAttribute(attr); show(v); fn(v); }); });
+    return { show: show, enable: function (on) { bs.forEach(function (b) { b.disabled = !on; }); } };
   }
-  var speedBtns = seg('data-speed', function (v) { st.speed = +v; });
-  function setSpeed(v) { st.speed = v; speedBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-speed') === v)); }); }
-  /* Realistic chạy chậm (μ chỉ nhích ~0.07 sau 50 vòng) → tự chuyển 400 steps/s cho thấy thay đổi trong vài giây. */
-  seg('data-mode', function (v) { st.mode = v; setSpeed(v === 'real' ? 400 : 20); reset(); });
-  seg('data-lr', function (v) { st.lr = +v; if (st.mode === 'real') reset(); });
-  seg('data-kd', function (v) { st.k = +v; if (st.mode === 'real') reset(); });
+  var speed = seg('data-speed', function (v) { st.speed = +v; });
+  var lr = seg('data-lr', function (v) { st.lr = +v; reset(); }), kd = seg('data-kd', function (v) { st.k = +v; reset(); });
+  /* Realistic chạy chậm (μ chỉ nhích ~0.07 sau 50 vòng) → tự chuyển 400 steps/s cho thấy thay đổi trong vài giây.
+     Learning rate của G và k chỉ có tác dụng ở Realistic, nên bị khoá ở Ideal. */
+  function setMode(v) {
+    st.mode = v; st.speed = v === 'real' ? 400 : 20;
+    speed.show(st.speed); lr.enable(v === 'real'); kd.enable(v === 'real');
+    drawLegend(); reset();
+  }
+  seg('data-mode', setMode);
   q('[data-act=reset]').addEventListener('click', reset);
-  V.onTheme(draw);
-  V.onResize(stage, function () { draw(); });
-  draw();
+
+  /* Giữ chỗ hàng readout theo chữ dài nhất, để hình không đổi chiều cao khi số đổi. */
+  function hold(ro, worst) {
+    var dd = Kit.$$('dd', ro), old = dd.map(function (d) { return Array.from(d.childNodes); });
+    ro.style.minHeight = '';
+    dd.forEach(function (d) { var w = worst[d.getAttribute('data-k')]; if (w) d.textContent = w; });
+    var h = ro.offsetHeight;
+    dd.forEach(function (d, i) { d.replaceChildren.apply(d, old[i]); });
+    ro.style.minHeight = h + 'px'; ro.style.alignContent = 'start';
+  }
+  function holdAll() { hold(q('.k-readouts'), { t: '20000', mu: '4.000', s: '9.9·10⁻⁴', c: '−1.3853  (−log 4 = −1.3863)', status: 'mean D* on real data = 0.994 (→ 0.5)' }); }
+  build(); setMode('ideal');
+  V.onResize(stage, function () { build(); holdAll(); });
+  document.fonts.ready.then(holdAll);
 });

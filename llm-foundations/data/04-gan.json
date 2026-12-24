@@ -84,17 +84,30 @@
           "id": "viz-gan-1d",
           "title": "Generator vs Discriminator on a number line",
           "label": "Interactive · toy model",
-          "attrs": {"data-k-minfont": ""},
+          "attrs": {"data-k-dock": "off"},
           "goal": "Thấy phân phối giả (G) dịch dần, giãn ra rồi co lại cho khớp phân phối thật; $D^* = p_{data}/(p_{data}+p_g)$ dần về $1/2$ quanh vùng có dữ liệu.",
           "caption": [
-            "Đường chấm: phân phối thật $p_{data}$. Đường liền: phân phối giả $p_g$ (chuông quanh $\\mu$, độ rộng $s$). Đường đứt: $D(x)$, đọc theo trục phải 0–1. Dưới cùng: mũi tên từ 15 điểm $z$ cách đều tới $x=G(z)$; chúng chỉ cho thấy phép dời và giãn, không cho thấy mật độ. **Ideal D** (mặc định): D luôn tối ưu. **Realistic**: D là một [[sigmoid]] của hàm bậc hai; mỗi vòng D học $k$ bước nhỏ rồi G học một bước.",
-            "**Để ý:** Ideal: $p_g$ giãn ra rồi co lại, khớp dần với $p_{data}$; $D^*$ về gần 0.5 quanh số 4. Xa số 4, đường đứt vẫn thấp vì $p_g$ còn rộng hơn $p_{data}$ một chút, nhưng ở đó gần như không có mẫu nào. Realistic, $k=1$: sau khoảng 10 giây, $\\mu$ về gần 4 nhưng $s$ co lại gần 0 — G chỉ còn sinh ra \"một kiểu\" mẫu ([[mode collapse]]).",
-            "**Vì sao sụp?** D học chậm hơn G. D vẫn tin \"càng gần 4 càng thật\", nên G dồn mọi điểm về đó. Để chạy tiếp khoảng một phút, D bắt kịp, $s$ bung ra rồi lại co, cứ thế lặp lại. Bấm $k=50$ (D được 50 bước mỗi vòng): $s$ không sụp hẳn, mà dao động nhỏ dần về quanh 0.5.",
-            "Đây là mô hình đồ chơi: thực tế không có D tối ưu ở mỗi bước, và hình không nói gì về tốc độ hay độ ổn định của GAN thật."
+            "Chọn **Ideal D** (D luôn tối ưu) hoặc **Realistic** (D học từng bước nhỏ), rồi bấm **Play**. Mũi tên dưới cùng đưa từng điểm $z$ tới $x=G(z)$.",
+            "**Để ý:** Ideal: $p_g$ giãn ra rồi co lại, khớp dần với $p_{data}$; $D^*$ về gần 0.5 quanh số 4. Realistic, $k=1$: chạy khoảng 10 giây, $\\mu$ về gần 4 nhưng $s$ co lại gần 0 — G chỉ còn sinh ra \"một kiểu\" mẫu ([[mode collapse]]).",
+            {
+              "type": "details",
+              "summary": "Why does G collapse?",
+              "blocks": [
+                "D học chậm hơn G. D vẫn tin \"càng gần 4 càng thật\", nên G dồn mọi điểm về đó. Để chạy tiếp khoảng một phút, D bắt kịp, $s$ bung ra rồi lại co, cứ thế lặp lại.",
+                "Bấm $k=50$ (D được 50 bước mỗi vòng): $s$ không sụp hẳn, mà dao động nhỏ dần về quanh 0.5."
+              ]
+            },
+            {
+              "type": "details",
+              "summary": "Reading the curves, and limits",
+              "blocks": [
+                {"type": "ul", "items": ["Đường chấm: phân phối thật $p_{data}$. Đường liền: phân phối giả $p_g$ (chuông quanh $\\mu$, độ rộng $s$). Đường đứt: $D(x)$, từ 0 đến 1 trên cùng trục dọc.", "15 điểm $z$ đặt cách đều, nên các mũi tên chỉ cho thấy phép dời và giãn, không cho thấy mật độ.", "Realistic: D là một [[sigmoid]] của hàm bậc hai; mỗi vòng D học $k$ bước nhỏ rồi G học một bước.", "Ideal: xa số 4, đường đứt vẫn thấp vì $p_g$ còn rộng hơn $p_{data}$ một chút, nhưng ở đó gần như không có mẫu nào.", "Đây là mô hình đồ chơi: thực tế không có D tối ưu ở mỗi bước, và hình không nói gì về tốc độ hay độ ổn định của GAN thật."]}
+              ]
+            }
           ],
           "alt": [
             "Ideal: $D^*(x)=p_{data}/(p_{data}+p_g)$; $C(\\mu,s)$ tính trên lưới 1201 điểm của $[-3, 9]$; G cập nhật $\\mu\\leftarrow\\mu-0.5\\,\\partial C/\\partial\\mu$, $s\\leftarrow\\max(0.05,\\ s-0.5\\,\\partial C/\\partial s)$. Kết quả: t=0: C=−0.023; t=20: μ=1.466, s=2.516; t=40: μ=2.796, s=1.949; t=60: μ=4.000, s=0.527, C=−1.385; t=200: s=0.509, C=−1.3861 ($-\\log4=-1.3863$).",
-            "Realistic: 64 mẫu $z$ cố định, $D(x)=\\sigma(w_0+w_1x+w_2x^2)$; mỗi vòng $k$ bước D (bước nhỏ, learning rate $0.1\\cdot(1,\\ 0.1,\\ 0.01)$ cho $w_0, w_1, w_2$) rồi một bước G (non-saturating). Sau 4000 vòng với $k=1$: lrG 0.01 → μ≈4.03, s≈0.04; lrG 0.05 → μ≈4.04, s≈0.0001 — G gom mọi $z$ về gần một điểm. Chạy tiếp $k=1$, lrG 0.01: $s$ xuống khoảng 0.001, bung lên trên 1 ở quãng vòng 20,000–24,000, rồi co và bung lặp lại. Với $k=50$, lrG 0.01: $s$ dao động 0.1–0.9 ở vòng 1000–4000 (vòng 4000: μ≈3.99, s≈0.62), rồi 0.3–0.8 ở vòng 4000–8000, và quanh 0.5 (0.47–0.53) sau vòng 20,000."
+            "Realistic: 64 mẫu $z$ cố định, $D(x)=\\sigma(w_0+w_1x+w_2x^2)$; mỗi vòng $k$ bước D (bước nhỏ, learning rate $0.1\\cdot(1,\\ 0.1,\\ 0.01)$ cho $w_0, w_1, w_2$) rồi một bước G (non-saturating). Sau 4000 vòng với $k=1$: learning rate của G 0.01 → μ≈4.03, s≈0.04; learning rate của G 0.05 → μ≈4.04, s≈0.0001 — G gom mọi $z$ về gần một điểm. Chạy tiếp $k=1$, learning rate của G 0.01: $s$ xuống khoảng 0.001, bung lên trên 1 ở quãng vòng 20,000–24,000, rồi co và bung lặp lại. Với $k=50$, learning rate của G 0.01: $s$ dao động 0.1–0.9 ở vòng 1000–4000 (vòng 4000: μ≈3.99, s≈0.62), rồi 0.3–0.8 ở vòng 4000–8000, và quanh 0.5 (0.47–0.53) sau vòng 20,000."
           ]
         }
       ]
@@ -161,9 +174,18 @@
           "type": "viz",
           "id": "viz-g-loss",
           "title": "Saturating vs non-saturating generator loss",
-          "attrs": {"data-k-minfont": ""},
           "goal": "Thấy vì sao lúc đầu $\\log(1-D)$ cho G gần như không có tín hiệu, còn $-\\log D$ thì có. Trục ngang là điểm thô $a$ mà D tính trước sigmoid, $D=\\sigma(a)$; G muốn đẩy $a$ sang phải.",
-          "caption": "Hai đường là hai loss G muốn làm **nhỏ**: $\\log(1-D)$ (bản gốc, màu cam) và $-\\log D$ (mẹo thực hành, màu xanh). Đoạn thẳng ngắn là tiếp tuyến tại $a$ đang chọn; độ dốc của nó là cường độ tín hiệu gradient G nhận được. **Để ý:** ở $a=-4.6$ ($D\\approx0.01$, G còn rất dở) đường cam gần như nằm ngang (độ dốc −0.01) còn đường xanh dốc (−0.99). Kéo $a$ sang phải, hai độ dốc đổi vai — nhưng cả hai loss cùng giảm khi $D$ tăng, và bài báo (§3) cho biết chúng có cùng điểm cố định.",
+          "caption": [
+            "Kéo $a$. Hai đường là hai loss G muốn làm **nhỏ**: $\\log(1-D)$ (bản gốc, màu cam) và $-\\log D$ (mẹo thực hành, màu xanh). Đoạn thẳng ngắn là tiếp tuyến tại $a$; độ dốc của nó là cường độ tín hiệu gradient G nhận được.",
+            "**Để ý:** ở $a=-4.6$ ($D\\approx0.01$, G còn rất dở) đường cam gần như nằm ngang (độ dốc −0.01) còn đường xanh dốc (−0.99).",
+            {
+              "type": "details",
+              "summary": "What changes when D is fooled",
+              "blocks": [
+                "Kéo $a$ sang phải, hai độ dốc đổi vai — nhưng cả hai loss cùng giảm khi $D$ tăng, và bài báo (§3) cho biết chúng có cùng điểm cố định."
+              ]
+            }
+          ],
           "alt": "Với $D=\\sigma(a)$: $\\frac{d}{da}\\log(1-\\sigma(a))=-\\sigma(a)=-D$ và $\\frac{d}{da}[-\\log\\sigma(a)]=-(1-\\sigma(a))=-(1-D)$. Khi $D\\approx0$, bản gốc cho độ dốc ≈ 0 (bão hoà), bản non-saturating cho độ dốc ≈ −1."
         }
       ]
@@ -213,7 +235,7 @@
           "blocks": [
             {
               "type": "code",
-              "text": "for số vòng lặp:\n    for k bước:\n        lấy {z_1..z_m} ~ p_z ; {x_1..x_m} ~ p_data\n        D: đi LÊN theo ∇_θd (1/m) Σ [log D(x_i) + log(1 − D(G(z_i)))]\n    lấy {z_1..z_m} ~ p_z\n    G: đi XUỐNG theo ∇_θg (1/m) Σ log(1 − D(G(z_i)))     # thực hành: đi LÊN theo log D(G(z_i))"
+              "text": "for số vòng lặp:\n    for k bước:\n        lấy {z_1..z_m} ~ p_z ; {x_1..x_m} ~ p_data\n        D: đi LÊN theo ∇_θd (1/m) Σ\n           [log D(x_i) + log(1 − D(G(z_i)))]\n    lấy {z_1..z_m} ~ p_z\n    G: đi XUỐNG theo ∇_θg (1/m) Σ log(1 − D(G(z_i)))\n    # thực hành, G: đi LÊN theo log D(G(z_i))"
             },
             "Bài báo dùng $k=1$ và [[momentum]]."
           ]
