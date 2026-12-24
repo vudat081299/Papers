@@ -34,6 +34,7 @@ Kit.define('calc', function (Kit) {
     return { v: v, node: X.norm(n), pi: /pi|π/.test(t) };
   };
   C.bound = function (f, s, name, fin) {
+    f.need(s != null && s !== '', 'Cần "' + name + '": một số, hoặc biểu thức như "pi/2".');
     var r; try { r = C.read(s); } catch (e) { f.need(e.bad == null, '"' + name + '": ' + (e.bad ? C.say(e) : '')); throw e; }
     f.need(!fin || isFinite(r.v), '"' + name + '" phải là một số hữu hạn.');
     return r;

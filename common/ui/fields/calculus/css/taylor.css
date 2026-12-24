@@ -1,6 +1,6 @@
 /* TAYLOR POLYNOMIAL — JS: js/taylor.js */
-.k-calc-taylor { --k-reserve: 760px; }
-@media (max-width: 640px) { .k-calc-taylor { --k-reserve: 820px; } }
+.k-calc-taylor { --k-reserve: 875px; }
+@media (max-width: 640px) { .k-calc-taylor { --k-reserve: 900px; } }
 .k-calc-taylor__p { fill: none; stroke: var(--c2); stroke-width: 2.4; stroke-linejoin: round; }
 .k-calc-taylor__err { fill: var(--c2); fill-opacity: .12; fill-rule: evenodd; }
 .k-calc-taylor__in { fill: var(--c1); fill-opacity: .08; }

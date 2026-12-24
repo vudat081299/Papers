@@ -97,7 +97,7 @@ Kit.define('calc-contour', function (Kit) {
       return Q;
     }
     try { load(); } catch (e) { f.need(e.bad == null, e.bad); throw e; }
-    if (solid) scene = C.scene(tri, { h: 330, label: 'Surface z = f(x, y)', yaw: -.6, pitch: .62, fit: [1.45, 1.18], build: build });
+    if (solid) scene = C.scene(tri, { h: tri.clientWidth < 420 ? 270 : 330, label: 'Surface z = f(x, y)', yaw: -.6, pitch: .62, fit: [1.45, 1.18], build: build });
     V.onResize(pic, paint); V.onTheme(paint);
     V.hold(read, { p: '(−1.23, −1.23)', f: '−1.2346', g: '(−1.234, −1.234)', n: '1.234', u: '−1.234', l: 'min −1.234, max 1.234' });
 

@@ -17,7 +17,7 @@ Kit.define('calc-limit', function (Kit) {
     f.stage.append(eq, pic);
     var legend = V.legend(f.stage, []);
     var se = C.slider({ label: 'ε', name: 'Epsilon', min: 0, max: 1, step: .001, value: .5, fmt: function (v) { return C.num(S ? S.e0 * Math.pow(S.e1 / S.e0, v) : 0, 3); }, on: function (v) { eps = S.e0 * Math.pow(S.e1 / S.e0, v); paint(); } });
-    var sh = C.slider({ label: 'Distance h', name: 'Distance from a', min: 0, max: 1, step: .005, value: .62, fmt: function (v) { return C.num(gap(v), 3); }, on: function () { paint(); } });
+    var sh = C.slider({ label: 'h', name: 'Distance h from a', min: 0, max: 1, step: .005, value: .62, fmt: function (v) { return C.num(gap(v), 2); }, on: function () { paint(); } });
     var read = V.ui.readouts([['l', 'f(a − h)'], ['r', 'f(a + h)'], ['d', 'δ'], ['fa', 'f(a)'], ['type', 'At a']]), dts = Kit.$$('dt', read);
     V.ui(f.fig, { ui: [V.ui.controls([se.el, sh.el]), read] });
 
@@ -28,7 +28,7 @@ Kit.define('calc-limit', function (Kit) {
       s.pi = at.pi || win && win.pi;
       s.far = fin ? 0 : Math.max(Math.abs(s.x[0]), Math.abs(s.x[1])) * .3;
       if (fin) s.k = M.kind(fn.ast, at.v); else { var q = M.limit(fn.ast, at.v, up ? -1 : 1); s.k = { L: q, R: q, fa: null, type: q.k, lim: q.k === 'num' || q.k === 'inf' ? q : null }; }
-      var l = s.lim = s.k.lim, one = function (k) { return s.k[k].k === 'num' ? s.k[k].v : null; };
+      var side = s.k.L.k === 'dom' ? s.k.R : s.k.R.k === 'dom' ? s.k.L : null, l = s.lim = s.k.lim || (side && (side.k === 'num' || side.k === 'inf') ? side : null), one = function (k) { return s.k[k].k === 'num' ? s.k[k].v : null; };
       s.cuts = C.breaks(fn.ast, s.x);
       s.y = yw || C.fitY([fn.f], s.x, [one('L'), one('R'), s.k.fa]);
       s.inf = !!l && l.k === 'inf';
@@ -37,7 +37,7 @@ Kit.define('calc-limit', function (Kit) {
       s.e1 = top; s.e0 = s.inf ? top / 20 : top / 110;
       S = s; eps = first && eps != null ? Kit.clamp(eps, s.e0, s.e1) : s.inf ? top * .6 : span * .13; first = false;
       Kit.$('.k-control__label', se.el).firstChild.data = s.inf ? 'Level M ' : 'ε ';
-      Kit.$('.k-control__label', sh.el).firstChild.data = fin ? 'Distance h = |x − a| ' : '|x| ';
+      Kit.$('.k-control__label', sh.el).firstChild.data = fin ? 'h ' : '|x| ';
       se.set(Math.log(eps / s.e0) / Math.log(s.e1 / s.e0)); sh.set(sh.get());
       dts[0].textContent = fin ? 'f(a − h)' : 'f(x)'; dts[1].textContent = fin ? 'f(a + h)' : 'Limit'; dts[2].textContent = fin ? 'δ' : 'N';
       legend.update([{ label: 'f(x)', kind: 'line' }, s.c == null && !s.inf ? null : { label: s.inf ? (l.s > 0 ? 'above M' : 'below −M') : l ? 'within ε of L' : one('R') != null ? 'within ε of the right limit' : 'within ε of ' + C.num(s.c), kind: 'band', color: 'c3' }, { label: fin ? 'within δ of a' : up ? 'beyond N' : 'below N', kind: 'band', color: 'c2' }]);

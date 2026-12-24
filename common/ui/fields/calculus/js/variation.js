@@ -24,10 +24,10 @@ Kit.define('calc-variation', function (Kit) {
     try { dom = domain(d.domain); } catch (e) { f.need(e.bad == null, '"domain": ' + e.bad); throw e; }
     var domText = d.domain == null ? '' : Array.isArray(d.domain) ? '[' + d.domain.join(', ') + ']' : d.domain;
     C.bar(f, [C.formula({ value: d.f, set: function (c) { swap(function () { fn = c; }); } }),
-      { key: 'd', label: 'Domain', name: 'Domain to study', value: domText, hint: 'trống: mọi x; [0, 3], (0, +inf)', read: domain, set: function (v) { swap(function () { dom = v; }); } }]);
+      { key: 'd', label: 'Domain', name: 'Domain to study', value: domText, hint: '[0, 3], (0, inf)', read: domain, set: function (v) { swap(function () { dom = v; }); } }]);
     var eq = C.eqs(d.concavity ? 3 : 2), wrap = Kit.h('div', { class: 'k-calc-var__wrap', 'data-k-scroll-x': '' }), pic = Kit.h('div', { class: 'k-calc-var__pic' }), facts = Kit.h('dl', { class: 'k-calc-facts k-nomath' });
     f.stage.append(eq, wrap, pic, facts);
-    var cells = {}; [['max', 'Local maximum'], ['min', 'Local minimum'], ['best', 'Greatest and least value'], ['as', 'Asymptotes']].concat(d.concavity ? [['inf', 'Inflection points']] : []).forEach(function (r) { var s = Kit.h('span'); cells[r[0]] = s; facts.append(Kit.h('div', null, [Kit.h('dt', null, r[1]), Kit.h('dd', { 'data-k-scroll-x': '' }, s)])); });
+    var cells = {}; [['max', 'Local maximum'], ['min', 'Local minimum'], ['best', 'Largest and least'], ['as', 'Asymptotes']].concat(d.concavity ? [['inf', 'Inflection points']] : []).forEach(function (r) { var s = Kit.h('span'); cells[r[0]] = s; facts.append(Kit.h('div', null, [Kit.h('dt', null, r[1]), Kit.h('dd', { 'data-k-scroll-x': '' }, s)])); });
     var ts = f.toggle({ label: 'Signs', on: hide.indexOf('signs') < 0, onChange: function (v) { show('signs', v); } }), ta = f.toggle({ label: 'Arrows', on: hide.indexOf('arrows') < 0, onChange: function (v) { show('arrows', v); } });
     function show(k, on) { wrap.classList.toggle('is-no-' + k, !on); }
     show('signs', hide.indexOf('signs') < 0); show('arrows', hide.indexOf('arrows') < 0);
@@ -76,7 +76,7 @@ Kit.define('calc-variation', function (Kit) {
         col.forEach(function (c, k) { var e = Kit.h('div', { class: 'k-calc-var__c ' + cls + (c.q ? ' is-int' : ''), role: 'cell' }); make(e, c, k); colEls[k].push(e); r.append(e); });
         grid.append(r); return r;
       }
-      function tex(e, s, cls) { var n = Kit.h('span', { class: cls || null }); e.append(n); C.tex(n, s, later); return n; }
+      function tex(e, s, cls) { var n = Kit.h('span', { class: cls || null }); e.append(n); C.tex(n, '\\displaystyle ' + s, later); return n; }
       row('x', 'is-x', function (e, c, k) {
         var b = Kit.h('button', { class: 'k-calc-var__b', type: 'button', 'aria-pressed': 'false', 'aria-label': c.q ? 'Interval from ' + C.num(c.a) + ' to ' + C.num(c.b) : 'x = ' + C.num((c.p || c.s).x), onclick: function () { pick(k, col); } });
         e.append(b); if (!c.q) tex(b, num((c.p || c.s).x, (c.p || c.s).node));
@@ -133,7 +133,7 @@ Kit.define('calc-variation', function (Kit) {
       if (c && c.q) { o.x = '(' + C.num(c.a, 4) + ', ' + C.num(c.b, 4) + ')'; var s = c.q.s; o.d = !c.q.def ? 'undefined' : s > 0 ? '+' : s < 0 ? '−' : '0'; o.f = !c.q.def ? 'undefined' : '—'; o.w = !c.q.def ? 'Outside the domain' : s > 0 ? 'Increasing' : s < 0 ? 'Decreasing' : 'Constant'; }
       else if (c) {
         var p = c.p || c.s, l = function (L) { return L.k === 'num' ? C.num(L.v) : L.k === 'inf' ? (L.s > 0 ? '+∞' : '−∞') : L.k === 'osc' ? 'none' : ''; };
-        o.x = C.num(p.x); o.f = p.f != null ? C.num(p.f) : c.p && !isFinite(p.x) ? '→ ' + l(p.L.k === 'dom' ? p.R : p.L) : 'undefined'; o.d = c.s ? C.num(X.fn(T.d1)(p.x)) : p.d === 0 ? '0' : p.d == null ? isFinite(p.x) ? 'undefined' : '—' : C.num(p.d);
+        o.x = C.num(p.x); o.f = p.f != null ? C.num(p.f) : c.p && !isFinite(p.x) ? '→ ' + l(p.L && p.L.k !== 'dom' ? p.L : p.R) : 'undefined'; o.d = c.s || p.edge && isFinite(p.x) ? (function (q) { return isFinite(q) ? C.num(q) : 'undefined'; })(X.fn(T.d1)(p.x)) : p.d === 0 ? '0' : p.d == null ? isFinite(p.x) ? 'undefined' : '—' : C.num(p.d);
         o.w = c.s ? 'Inflection' : p.ext ? 'Local ' + p.ext + 'imum' : !isFinite(p.x) ? 'End behaviour' : p.f == null ? 'Not defined' : p.edge ? 'End point' : !p.cont ? 'Jump' : 'No extremum';
       }
       C.put(read, o);
@@ -142,7 +142,7 @@ Kit.define('calc-variation', function (Kit) {
       function pts(k) { return T.pts.filter(function (p) { return p.ext === k; }).map(function (p) { return '\\left(' + num(p.x, p.node) + ',\\;' + num(p.f, p.fnode) + '\\right)'; }).join(',\\;') || '\\text{none}'; }
       function best(b, n) { return n + ' f' + (b && b.at.length ? '=' + num(b.v, b.node) : '\\text{: none}'); }
       C.tex(cells.max, pts('max')); C.tex(cells.min, pts('min'));
-      C.tex(cells.best, best(T.best.max, '\\max') + ',\\quad ' + best(T.best.min, '\\min'));
+      C.tex(cells.best, !(T.best.max && T.best.max.at.length) && !(T.best.min && T.best.min.at.length) ? '\\text{none}' : best(T.best.max, '\\max') + ',\\; ' + best(T.best.min, '\\min'));
       C.tex(cells.as, uniq(T.asym.map(function (a) {
         if (a.k === 'v') return 'x=' + num(a.x, a.node); if (a.k === 'h') return 'y=' + num(a.y, a.node);
         var q = a.mn && a.bn ? X.tex(X.norm(X.add([X.mul([a.mn, { t: 'v', v: 'x' }]), a.bn]))) : null; return 'y=' + (q || num(a.m) + 'x' + (a.b < 0 ? '-' : '+') + C.teX(Math.abs(a.b)));
@@ -161,13 +161,19 @@ Kit.define('calc-variation', function (Kit) {
       var p = Math.max((b - a) * .45, b === a ? 3 : 1); W = [isFinite(dom.lo) ? dom.lo - (b - a) * .06 : a - p, isFinite(dom.hi) ? dom.hi + (b - a) * .06 : b + p];
       var fr = T.ints.filter(function (q) { return q.def; }), L = fr[0].a, R = fr[fr.length - 1].b;      // ngoài miền xác định thì đừng chừa nhiều
       if (isFinite(L)) W[0] = Math.max(W[0], L - (W[1] - L) * .08); if (isFinite(R)) W[1] = Math.min(W[1], R + (R - W[0]) * .08);
-      W.pi = /π|pi/.test(fn.src + '') || X.has(fn.ast, 'pi') || T.pts.some(function (p) { return p.node && X.has(p.node, 'pi'); });
+      W.pi = T.pts.some(function (p) { return p.node && /\\pi/.test(X.tex(p.node)); });
     }
+    function isNum(v) { return v != null && isFinite(v); }
     function graph() {
       var w = V.innerW(f.stage, 240, 860), h = w < 520 ? 230 : 250, F = C.frame(w, h), g0 = fn.f, g = function (x) { return x < dom.lo - 1e-12 || x > dom.hi + 1e-12 ? NaN : g0(x); };
       V.clear(pic);
       var ys = T.pts.map(function (p) { return p.f; }), svg = V.svg(pic, { w: w, h: h, label: 'Graph of f with its extrema and asymptotes', minFont: true });
-      var yr = yw || C.fitY([g], W, ys), P = C.plane(svg, { x: W, y: yr, frame: F, pi: W.pi, xTicks: w < 520 ? 5 : 8, yTicks: 5 }), c = P.clip, cuts = C.breaks(fn.ast, W);
+      var yr = yw || C.fitY([g], W, ys), e = T.pts.filter(function (p) { return p.ext; }).map(function (p) { return p.f; });
+      if (!yw && e.length > 1) {      // nhánh vô cực dài thì cắt bớt để còn thấy các cực trị
+        var lo = Math.min.apply(null, ys.filter(isNum)), hi = Math.max.apply(null, ys.filter(isNum)), sp = Math.max(hi - lo, (yr[1] - yr[0]) * .01);
+        yr = [Math.max(yr[0], lo - sp), Math.min(yr[1], hi + sp)];
+      }
+      var P = C.plane(svg, { x: W, y: yr, frame: F, pi: W.pi, xTicks: w < 520 ? 5 : 8, yTicks: 5 }), c = P.clip, cuts = C.breaks(fn.ast, W);
       if (sel && sel.q) { var a = Math.max(W[0], sel.a), b = Math.min(W[1], sel.b); if (b > a) V.el('rect', { class: 'k-calc-var__int', x: P.x(a), width: P.x(b) - P.x(a), y: F.y1, height: F.h }, c); }
       T.asym.forEach(function (q) {
         if (q.k === 'v') C.ref(c, P, 'x', q.x, 'c5'); else if (q.k === 'h') C.ref(c, P, 'y', q.y, 'c5');

@@ -128,12 +128,13 @@ Kit.define('calc-steps', function (Kit) {
     V.ui(f.fig, { ui: [Kit.h('div', { class: 'k-controls k-calc-steps__ctl' }, [Kit.h('div', { class: 'k-btns' }, [next, allb]), note])] });
     function line(src) { var s = Kit.h('span'), b = Kit.h('div', { class: 'k-calc-eq', 'data-k-scroll-x': '' }, s); C.tex(s, src); return b; }
     function draw() {
+      if (ol.firstChild) ol.style.minHeight = ol.offsetHeight + 'px';      // hàm mới ít bước hơn: khung giữ nguyên chiều cao
       ol.textContent = ''; rows = list.map(function (l, i) {
         var gen = l.gen || l.let ? Kit.h('div', { class: 'k-calc-steps__gen' }, [l.gen ? line(l.gen) : null, l.let ? line(l.let) : null]) : null;
         var li = Kit.h('li', { class: 'k-calc-steps__row' }, [Kit.h('div', { class: 'k-calc-steps__side' }, [Kit.h('b', { class: 'k-calc-steps__rule' }, l.rule || (i ? '\u00a0' : 'Start')), gen, l.why ? Kit.h('p', { class: 'k-calc-steps__why' }, l.why) : null]), line(l.tex)]);
         ol.append(li); return li;
       });
-      show(); ol.style.minHeight = Math.max(parseFloat(ol.style.minHeight) || 0, ol.offsetHeight) + 'px';      // hàm mới ít bước hơn: khung giữ nguyên chiều cao
+      show();
     }
     function show() {
       rows.forEach(function (r, i) { r.classList.toggle('is-off', i >= open); r.classList.toggle('is-now', i === open - 1 && i > 0); if (i >= open) r.setAttribute('aria-hidden', 'true'); else r.removeAttribute('aria-hidden'); });
@@ -141,6 +142,7 @@ Kit.define('calc-steps', function (Kit) {
       note.textContent = Math.min(open, list.length) + ' of ' + list.length + (d.check && open >= list.length ? ' · answer checked by differentiating' : '');
     }
     draw();
+    V.onResize(f.stage, function () { ol.style.minHeight = ''; });
   });
   Kit.calc.derive = derive; Kit.calc.table = TABLE;
   return fac;

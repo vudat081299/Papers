@@ -67,6 +67,9 @@ const as = (s) => M.variation(M.compile(s).ast).asym.map((a) => a.k + (a.k === '
 [['(x^2+1)/(x-1)', 'v1 o1/1'], ['(2x+1)/(x-1)', 'v1 h2'], ['x^3', ''], ['e^x', 'h0-'], ['sqrt(x^2+1)', 'o-1/0- o1/0+'], ['x + 1', ''], ['1/(x^2-1)', 'v-1 v1 h0'], ['ln x', 'v0'], ['(x^2-1)/(x-1)', ''], ['arctan x', 'h' + -Math.PI / 2 + '- h' + Math.PI / 2 + '+'], ['x + ln x', 'v0']].forEach(([s, w]) => eq('tiệm cận ' + s, as(s), w));
 /* Điểm uốn, lớn nhất, nhỏ nhất */
 let v = M.variation(M.compile('x^3 - 3x + 1').ast, { lo: -2, hi: 3 }); eq('max đạt', v.best.max.v, 19); eq('min đạt hai chỗ', v.best.min.at.length, 2); eq('điểm uốn', v.infl[0].x, 0);
+v = M.variation(M.compile('x^2 if x < 1; 3 - x if x >= 1').ast); eq('cực đại ở chỗ nhảy', v.pts.filter((p) => p.ext).map((p) => p.ext + p.x + ',' + p.f).join(' '), 'min0,0 max1,2');
+v = M.variation(M.compile('x^2 if x < 1; 3 - x if x > 1; 1.5 if x = 1').ast); eq('nhảy giữa chừng, không cực trị', v.pts.filter((p) => p.ext).length, 1);
+v = M.variation(M.compile('3').ast); eq('hàm hằng đạt max', v.best.max.at.length > 0 && v.best.max.v === 3 && v.best.min.at.length > 0, true); eq('hàm hằng không ghi cực trị', v.pts.filter((p) => p.ext).length, 0);
 v = M.variation(M.compile('1/x').ast); eq('không có max', v.best.max.v, Infinity); v = M.variation(M.compile('x^4').ast); eq('x⁴ không có điểm uốn', v.infl.length, 0);
 /* Tích phân không tồn tại */
 eq('1/x qua 0', M.integral(M.compile('1/x').ast, -1, 1).bad, 'diverges'); eq('1/x² tới 0', M.integral(M.compile('1/x^2').ast, 0, 1).bad, 'diverges'); eq('ln ngoài miền', M.integral(M.compile('ln x').ast, -1, 1).bad, 'none'); eq('đảo cận', M.integral(M.compile('x').ast, 2, 0).v, -2); eq('hàm bậc thang', M.integral(M.compile('floor(x)').ast, 0, 3).v, 3);

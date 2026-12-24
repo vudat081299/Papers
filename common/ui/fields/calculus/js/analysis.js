@@ -413,11 +413,15 @@ Kit.define('calc-math', function (Kit) {
     });
     /* Bỏ điểm không có gì đặc biệt: hàm liên tục, đạo hàm khác 0 và không đổi dấu */
     for (i = pts.length - 2; i > 0; i--) if (pts[i].cont && pts[i].d && ints[i - 1].s === ints[i].s || !ints[i - 1].def && !ints[i].def && pts[i].f == null) { pts.splice(i, 1); ints.splice(i - 1, 2, { a: ints[i - 1].a, b: ints[i].b, def: ints[i - 1].def, s: ints[i - 1].s }); }
+    /* Cực trị: f ở sát hai bên cùng nhỏ hơn (lớn hơn) f tại điểm; không đòi liên tục. side: +1 bên ấy lớn hơn, −1 nhỏ hơn */
+    function side(p, L, s) {
+      if (L.k === 'inf') return L.s; if (L.k !== 'num') return 0;
+      return Math.abs(L.v - p.f) < 1e-8 * Math.max(1, Math.abs(p.f)) ? s : L.v > p.f ? 1 : -1;
+    }
     pts.forEach(function (p, i) {
-      if (!p.cont) return;
-      var l = i > 0 && ints[i - 1].def ? ints[i - 1].s : null, s = i < ints.length && ints[i].def ? ints[i].s : null;
-      if (p.edge || l == null || s == null) return;
-      if (l > 0 && s < 0) p.ext = 'max'; else if (l < 0 && s > 0) p.ext = 'min';
+      if (p.edge || p.f == null || !p.L || !p.R) return;
+      var l = side(p, p.L, -ints[i - 1].s), s = side(p, p.R, ints[i].s);
+      if (l < 0 && s < 0) p.ext = 'max'; else if (l > 0 && s > 0) p.ext = 'min';
     });
     /* Tính lồi lõm: chỗ f″ đổi dấu mà đồ thị có tiếp tuyến (kể cả thẳng đứng) là điểm uốn */
     var cc = dedupe(Z2.concat(B).filter(function (p) { return inIn(p.x); }).map(function (p) { return { x: p.x, node: p.node }; })), c2 = [lo].concat(cc.map(function (p) { return p.x; }), hi), conc = [], infl = [];
@@ -445,6 +449,7 @@ Kit.define('calc-math', function (Kit) {
         if (p.f != null && (!top || sg * p.f > sg * top.v + 1e-10 * Math.max(1, Math.abs(p.f)))) top = { v: p.f, at: [], node: p.fnode };
         if (p.f != null && Math.abs(p.f - top.v) <= 1e-9 * Math.max(1, Math.abs(p.f))) { top.at.push(p); top.node = top.node || p.fnode; }
       });
+      ints.forEach(function (q) { if (!top || !q.def || q.s) return; var x = mid(q.a, q.b, .5), v = f(x); if (Math.abs(v - top.v) <= 1e-9 * Math.max(1, Math.abs(v))) top.at.push({ x: x, f: v }); });   // đoạn nằm ngang
       return top;
     }
     return { d1: d1, d2: d2, pts: pts, ints: ints, conc: conc, infl: infl, asym: as, best: { max: best(1), min: best(-1) }, none: !ints.some(function (q) { return q.def; }) };

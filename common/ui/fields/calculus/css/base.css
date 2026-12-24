@@ -4,7 +4,11 @@
 .k-calc-bar > .k-calc-bar__wide { flex: 3 1 260px; }
 .k-calc-bar__in { font-family: var(--mono); }
 .k-calc-bar .k-control__hint { min-height: 1.5em; overflow-wrap: anywhere; }
-@media (max-width: 640px) { .k-calc-bar__wide .k-control__hint { min-height: 3em; } }      /* câu báo lỗi dài hai dòng ở màn hẹp */
+@media (max-width: 640px) {
+  .k-calc-bar > .k-control { flex: 1 1 90px; min-width: 0; }
+  .k-calc-bar > .k-calc-bar__wide { flex: 3 1 170px; }
+  .k-calc-bar .k-control__hint { min-height: 3em; }      /* câu báo lỗi dài hai dòng ở màn hẹp */
+}
 /* Mỗi dòng công thức cao cố định, dài thì cuộn ngang trong dòng. */
 .k-calc-eqs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 var(--s5); padding: 0 0 var(--s2); }
 .k-calc-eqs--1 { grid-template-columns: minmax(0, 1fr); }

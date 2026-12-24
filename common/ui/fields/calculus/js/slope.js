@@ -18,7 +18,7 @@ Kit.define('calc-slope', function (Kit) {
     sh.input.disabled = how === 'none';
     var read = V.ui.readouts([['p', 'Start'], ['m', 'Slope there'], ['e', 'x at the end'], ['r', 'y'], ['n', 'y by steps'], ['d', 'Error']]);
     V.ui(f.fig, { head: [pickHow], ui: [V.ui.controls([sh.el]), read] });
-    function leg() { legend.update([{ label: 'slope field', kind: 'line', color: 'viz-3' }, { label: 'solution', kind: 'line', color: 'c2' }, { label: how === 'none' ? 'steps' : NAME[how] + ' steps', kind: 'dash', color: 'c2' }]); }
+    function leg() { legend.update([{ label: 'slope field', kind: 'line', color: 'viz-3' }, { label: 'solution', kind: 'line', color: 'c2' }, { label: 'numerical steps', kind: 'dash', color: 'c2' }]); }
     function load() {
       var g = C.fTex(fn), note = '';
       if (sol) { var p = pts[0], bad = !(Math.abs(sol.f(p[0]) - p[1]) < 1e-6 * Math.max(1, Math.abs(p[1]))), D = X.fn(M.derivative(sol.n)); for (var i = 0; i < 12 && !bad; i++) { var t = x[0] + H * (i + .37) / 12, s = sol.f(t); if (isFinite(s) && isFinite(fn.f(t, s)) && Math.abs(D(t) - fn.f(t, s)) > 1e-6 * Math.max(1, Math.abs(D(t)))) bad = true; } f.need(!bad, '"solution" không thoả phương trình, hoặc không đi qua điểm đầu [' + p.join(', ') + '].'); note = '\\qquad y=' + C.fTex(sol); }

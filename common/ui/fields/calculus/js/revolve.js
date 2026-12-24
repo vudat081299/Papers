@@ -62,7 +62,7 @@ Kit.define('calc-revolve', function (Kit) {
 
     /* Mặt cắt phẳng */
     function flat() {
-      var w = V.innerW(pic, 220, 560), h = 300, F = C.frame(w, h, { l: 38 }); V.clear(pic);
+      var w = V.innerW(pic, 220, 560), h = w < 420 ? 250 : 300, F = C.frame(w, h, { l: 38 }); V.clear(pic);
       var x0 = Math.min(a.v, ax.k === 'y' ? ax.c : a.v), x1 = Math.max(b.v, ax.k === 'y' ? ax.c : b.v), y0 = Math.min(S.lo, ax.k === 'x' ? ax.c : S.lo), y1 = Math.max(S.hi, ax.k === 'x' ? ax.c : S.hi), px = (x1 - x0) * .1, py = (y1 - y0) * .1;
       var svg = V.svg(pic, { w: w, h: h, label: 'The region, the axis of rotation and one slice', minFont: true }), P = C.plane(svg, { x: [x0 - px, x1 + px], y: [y0 - py, y1 + py], frame: F, xTicks: 5, yTicks: 5, pi: a.pi || b.pi }), c = P.clip, up = [], dn = [], N = 160;
       for (var i = 0; i <= N; i++) { var x = a.v + (b.v - a.v) * Kit.clamp(i / N, 1e-9, 1 - 1e-9), p = fn.f(x), q = gn.f(x); up.push([x, p]); dn.unshift([x, q]); }
@@ -110,7 +110,7 @@ Kit.define('calc-revolve', function (Kit) {
       return Q;
     }
     try { load(); } catch (e) { f.need(e.bad == null, e.bad); throw e; }
-    scene = C.scene(box, { h: 300, label: 'Solid of revolution', yaw: ax.k === 'x' ? -.55 : -.5, pitch: ax.k === 'x' ? .32 : .55, fit: [1.1, 1.1], build: build });
+    scene = C.scene(box, { h: box.clientWidth < 420 ? 250 : 300, label: 'Solid of revolution', yaw: ax.k === 'x' ? -.55 : -.5, pitch: ax.k === 'x' ? .32 : .55, fit: [1.1, 1.1], build: build });
     V.onResize(pic, flat);
     V.hold(read, { R: '12.345', r: '12.345', dv: '1,234.5', s: '1,234.567', v: '1,234.567' });
   });

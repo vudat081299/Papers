@@ -1,6 +1,6 @@
 /* RIEMANN SUMS — JS: js/riemann.js */
-.k-calc-riemann { --k-reserve: 690px; }
-@media (max-width: 640px) { .k-calc-riemann { --k-reserve: 860px; } }
+.k-calc-riemann { --k-reserve: 803px; }
+@media (max-width: 640px) { .k-calc-riemann { --k-reserve: 1054px; } }
 .k-calc-riemann__bar { fill: var(--c1); stroke: var(--c1); fill-opacity: .3; stroke-width: 1.2; stroke-opacity: .85; }
 .k-calc-riemann__bar.is-neg { fill: var(--c2); stroke: var(--c2); }
 .k-svg .k-calc-riemann__t { fill: var(--ink-2); font-weight: 600; font-size: 13px; }

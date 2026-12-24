@@ -1,6 +1,6 @@
 /* SOLID OF REVOLUTION — JS: js/revolve.js */
-.k-calc-revolve { --k-reserve: 700px; }
-@media (max-width: 720px) { .k-calc-revolve { --k-reserve: 1100px; } }
+.k-calc-revolve { --k-reserve: 783px; }
+@media (max-width: 720px) { .k-calc-revolve { --k-reserve: 1340px; } }
 .k-calc-revolve__reg { fill: var(--c1); fill-opacity: .18; }
 .k-calc-revolve__one { fill: var(--c2); fill-opacity: .8; }
 .k-calc-revolve__ax { stroke-width: 2.2; stroke-dasharray: 8 4; }
