@@ -8,7 +8,7 @@
 @media (max-width: 760px) {
   .k-viz__head:has([data-act=reset]) { position: relative; }
   .k-viz__head:has([data-act=reset]) .k-label { padding-right: 52px; }
-  .k-viz__head:has([data-act=reset]) > .k-btns { flex-basis: 100%; }   /* nút khác xuống hàng dưới, không chen dưới Reset */
+  .k-viz__head:has([data-act=reset]) > .k-viz__title { flex-basis: 100%; }   /* nút khác xuống hàng dưới, không chen dưới Reset */
   .k-viz__head [data-act=reset] { position: absolute; top: 3px; right: var(--s1); }
   .k-viz__head > .k-btns:not(:has(> :not([data-act=reset]))) { display: contents; }
 }
