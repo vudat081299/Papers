@@ -2,7 +2,8 @@
 /* tools/kit-catalog.cjs — sinh bảng chọn component trong common/ui/CLAUDE.md và common/ui/fields/CLAUDE.md (phần giữa hai dấu catalog).
    Nguồn: các <template id> trong kit.html và kits/<ngành>.html (tên, câu "dùng khi nào", data-files), số neo của README.md, CONTENT-SCHEMA.md.
    Chạy:  node tools/kit-catalog.cjs           # ghi lại bảng
-          node tools/kit-catalog.cjs --check   # chỉ kiểm: bảng cũ, file hay số neo không có, component thiếu mục trong kit.html → thoát mã 1 */
+          node tools/kit-catalog.cjs --check   # chỉ kiểm: bảng cũ, file, hình mini hay số neo không có,
+                                                   component thiếu mục trong kit.html, module thiếu dòng ở bảng loader của README → thoát mã 1 */
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), UI = path.join(ROOT, 'common/ui');
@@ -31,19 +32,36 @@ function templates(file) {
     while (depth && (e = tag.exec(html))) depth += e[1] ? -1 : 1;
     const body = html.slice(re.lastIndex, e.index);
     re.lastIndex = e.index;
-    out.push({ id: m[2], group, title: text((m[3].match(/data-title="([^"]*)"/) || [])[1] || m[2]), need: need((body.match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1] || ''),
+    out.push({ id: m[2], group, thumb: /<svg[^>]*data-thumb/.test(body) ? null : (m[3].match(/data-thumb="([^"]*)"/) || [])[1] || '', title: text((m[3].match(/data-title="([^"]*)"/) || [])[1] || m[2]), need: need((body.match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1] || ''),
       uses: ((text((body.match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1] || '').match(/Dựng bằng (.*)\.$/) || [])[1] || '').replace(/[\w.][\w.-]*[\w-]/g, x => /[.-]/.test(x) ? '`' + x + '`' : x),
       files: [...new Set([...body.matchAll(/data-files="([^"]*)"/g)].flatMap(x => x[1].split('·').map(s => s.trim())))],
       ref: (body.match(/kit-reference\.html(?:\?[^"#]*)?#([\w-]+)"[^>]*>\s*(?:Full )?API/i) || body.match(/kit-reference\.html(?:\?[^"#]*)?#([\w-]+)/) || [])[1] });
   }
   return out;
 }
+/* Tên hình mini có thật: chạy chính các file vẽ. */
+function thumbs(extra) {
+  const Kit = { define(n, f) { this[n.replace(/-(.)/g, (_, c) => c.toUpperCase())] = f(this); } };
+  for (const f of ['js/components/gallery-thumbs.js', 'js/components/ui-thumbs.js', ...extra]) if (fs.existsSync(path.join(UI, f))) new Function('Kit', fs.readFileSync(path.join(UI, f), 'utf8'))(Kit);
+  return new Set([...Kit.thumbs.names(), ...Kit.uiThumbs.names()]);
+}
+const drawn = (where, list, names) => list.forEach(t => { if (t.thumb !== null && !names.has(t.thumb)) problems.push(`${where}#${t.id}: ${t.thumb ? 'chưa có hình mini "' + t.thumb + '"' : 'thiếu data-thumb'}`); });
+/* MANIFEST của loader.js và bảng ở README, mục loader, phải cùng danh sách module. */
+function loader() {
+  const js = read('common/ui/js/core/loader.js'), md = read('common/ui/README.md').split('<!-- #loader -->')[1].split('\n## ')[0];
+  const code = new Set([...js.matchAll(/^    \{ name: '([\w-]+)', files/gm)].map(m => m[1])), doc = new Set([...md.matchAll(/^\| ([\w, -]+?) \|/gm)].flatMap(m => m[1].split(',').map(x => x.trim())).filter(x => x !== 'Module' && !/^-+$/.test(x)));
+  code.forEach(n => { if (!doc.has(n)) problems.push(`README.md, bảng ở mục #loader: thiếu module ${n}`); });
+  doc.forEach(n => { if (!code.has(n)) problems.push(`README.md, bảng ở mục #loader: module ${n} không có trong MANIFEST`); });
+}
 const anchors = p => new Set([...read(p).matchAll(/<!--\s*((?:#[\w-]+\s*)+)-->/g)].flatMap(m => m[1].trim().split(/\s+/).map(s => s.slice(1))));
 
 function general() {
   const readme = anchors('common/ui/README.md'), schema = anchors('common/ui/CONTENT-SCHEMA.md'), seen = new Set(), rows = [];
   let group, lastFiles;
-  for (const t of templates('kit.html')) {
+  const all = templates('kit.html');
+  drawn('kit.html', all, thumbs([]));
+  loader();
+  for (const t of all) {
     if (t.group !== group) { group = t.group; rows.push('', `**${group}**`, '', '| Component (`kit.html#…`) | Là gì, dùng khi nào | Khối JSON | README, hàm | File |', '|---|---|---|---|---|'); }
     t.files.forEach(f => {
       if (/\*/.test(f)) return;
@@ -51,7 +69,7 @@ function general() {
       if (!fs.existsSync(path.join(UI, dir, f))) problems.push(`kit.html#${t.id}: data-files không có thật: ${f}`);
       const c = f.match(/([\w-]+)\.css$/); if (c) seen.add(c[1]);
     });
-    if (t.ref && !readme.has(t.ref) && !schema.has(t.ref)) problems.push(`kit.html#${t.id}: README không có neo #${t.ref}`);
+    if (t.ref && !readme.has(t.ref)) problems.push(`kit.html#${t.id}: README không có neo #${t.ref}`);
     const demo = t.id.startsWith('demo-'), snip = demo && 'demo/snippets/' + t.id.slice(5) + '.html';
     const block = t.id in BLOCK ? BLOCK[t.id] : schema.has(t.id) && t.id !== 'content' ? t.id : null;
     if (block && !schema.has(block)) problems.push(`CONTENT-SCHEMA.md không có neo #${block}`);
@@ -76,6 +94,7 @@ function fields() {
     if (!fs.existsSync(path.join(ROOT, page)) || !fs.existsSync(path.join(ROOT, dir, 'kit.js'))) { problems.push(`field-switch.js mở ngành ${id} nhưng thiếu ${page} hoặc ${dir}/kit.js`); continue; }
     const known = fs.existsSync(path.join(ROOT, dir, 'README.md')) ? anchors(dir + '/README.md') : new Set();
     const items = templates(page);
+    drawn(page, items, thumbs([`fields/${id}/js/thumbs.js`]));
     items.forEach(t => { if (!known.has(t.id)) problems.push(`${dir}/README.md: thiếu neo #${t.id}`); });
     rows.push(`| \`${id}\` | \`${(read(dir + '/kit.js').match(/prefix:\s*'([\w-]+)'/) || [])[1]}\` | ${items.map(t => `${t.title} \`#${t.id}\``).join(' · ')} |`);
   }

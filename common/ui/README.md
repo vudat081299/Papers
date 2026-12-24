@@ -87,6 +87,9 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | math | `.k-formula`, `.k-math`, `[data-k-math]`, hoặc chữ có `$…$`, `\(…\)`, `\[…\]` | `js/components/math.js` |
 | modal | `dialog.k-modal`, `[data-k-open]`, `[data-k-toc]` | `js/components/modal.js` |
 | gallery | `[data-k-gallery]` | `js/components/gallery-thumbs.js`, `js/components/gallery.js` |
+| ui-thumbs | `[data-k-gallery]`, `[data-k-index=tiles]` | `js/components/gallery-thumbs.js`, `js/components/ui-thumbs.js` |
+| search | `.k-search` | `js/components/search.js` |
+| gallery-find | `[data-k-gallery-find]` | `js/components/gallery-find.js` |
 | nav | `.k-nav` | `js/components/nav.js` |
 | scroll-progress | `.k-progress`, `.k-fab`, `[data-k-toc]` | `js/components/scroll-progress.js` |
 | toc | `[data-k-toc]` | `js/components/toc.js` |

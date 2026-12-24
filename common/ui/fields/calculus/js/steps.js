@@ -2,7 +2,7 @@
    JSON, đạo hàm tự lập:   { "derivative": "x^2 sin(3x)", "editable"?: false }
    JSON, lời giải tự viết: { "lines": [{ "tex": "…", "rule"?: "Integration by parts", "why"?: "…" }], "check"?: { "integrand": "x e^x", "answer": "(x - 1) e^x" } | { "f": "…", "derivative": "…" } }
    "check": hình tự tính đạo hàm của đáp số rồi so với đề ở nhiều điểm; sai thì báo. "open"?: số bước hiện sẵn (mặc định 1).
-   Dòng chưa mở vẫn giữ chỗ, nên bấm "Next step" không làm trang nhảy. */
+   Khung cao cố định theo lời giải đầu tiên (có trần); dài hơn thì cuộn trong khung, dòng đang mở tự vào tầm nhìn. */
 Kit.define('calc-steps', function (Kit) {
   'use strict';
   var V = Kit.viz, C = Kit.calc, M = Kit.calcMath, X = Kit.calcExpr;
@@ -123,12 +123,11 @@ Kit.define('calc-steps', function (Kit) {
     f.need(!bad, bad ? '"check" không khớp: tại x = ' + C.num(bad.x, 4) + ' đạo hàm của đáp số là ' + C.num(bad.a) + ', đề cho ' + C.num(bad.b) + '.' : '');
     if (auto) try { list = derive(d.derivative); } catch (e) { f.need(e.bad == null, e.bad); throw e; }
     open = Kit.clamp(d.open || 1, 1, list.length);
-    var ol = Kit.h('ol', { class: 'k-calc-steps__list k-nomath' }); f.stage.append(ol);
+    var ol = Kit.h('ol', { class: 'k-calc-steps__list k-nomath' }), box = Kit.h('div', { class: 'k-calc-steps__box', tabindex: '0', role: 'group', 'aria-label': 'Steps' }, ol); f.stage.append(box);
     var next = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--primary', type: 'button', onclick: function () { open = Math.min(list.length, open + 1); show(); } }, 'Next step'), allb = Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', onclick: function () { open = open < list.length ? list.length : 1; show(); } }, 'Show all'), note = Kit.h('span', { class: 'k-calc-steps__ok', role: 'status' });
     V.ui(f.fig, { ui: [Kit.h('div', { class: 'k-controls k-calc-steps__ctl' }, [Kit.h('div', { class: 'k-btns' }, [next, allb]), note])] });
     function line(src) { var s = Kit.h('span'), b = Kit.h('div', { class: 'k-calc-eq', 'data-k-scroll-x': '' }, s); C.tex(s, src); return b; }
     function draw() {
-      if (ol.firstChild) ol.style.minHeight = ol.offsetHeight + 'px';      // hàm mới ít bước hơn: khung giữ nguyên chiều cao
       ol.textContent = ''; rows = list.map(function (l, i) {
         var gen = l.gen || l.let ? Kit.h('div', { class: 'k-calc-steps__gen' }, [l.gen ? line(l.gen) : null, l.let ? line(l.let) : null]) : null;
         var li = Kit.h('li', { class: 'k-calc-steps__row' }, [Kit.h('div', { class: 'k-calc-steps__side' }, [Kit.h('b', { class: 'k-calc-steps__rule' }, l.rule || (i ? '\u00a0' : 'Start')), gen, l.why ? Kit.h('p', { class: 'k-calc-steps__why' }, l.why) : null]), line(l.tex)]);
@@ -136,13 +135,15 @@ Kit.define('calc-steps', function (Kit) {
       });
       show();
     }
+    function fit() { box.classList.add('is-all'); box.style.height = 'auto'; var h = Kit.clamp(ol.offsetHeight + 2, 180, 330); box.classList.remove('is-all'); box.style.height = h + 'px'; }
     function show() {
       rows.forEach(function (r, i) { r.classList.toggle('is-off', i >= open); r.classList.toggle('is-now', i === open - 1 && i > 0); if (i >= open) r.setAttribute('aria-hidden', 'true'); else r.removeAttribute('aria-hidden'); });
+      var now = rows[open - 1]; if (now) box.scrollTop = open === 1 ? 0 : now.offsetTop + now.offsetHeight - box.clientHeight + 1;
       next.disabled = open >= list.length; allb.textContent = open >= list.length ? 'Start over' : 'Show all';
-      note.textContent = Math.min(open, list.length) + ' of ' + list.length + (d.check && open >= list.length ? ' · answer checked by differentiating' : '');
+      note.textContent = Math.min(open, list.length) + ' of ' + list.length + (d.check && open >= list.length ? ' · answer checked' : '');
     }
-    draw();
-    V.onResize(f.stage, function () { ol.style.minHeight = ''; });
+    draw(); fit(); show();
+    V.onResize(f.stage, function () { fit(); show(); });
   });
   Kit.calc.derive = derive; Kit.calc.table = TABLE;
   return fac;

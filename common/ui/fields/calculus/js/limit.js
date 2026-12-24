@@ -21,13 +21,13 @@ Kit.define('calc-limit', function (Kit) {
     var read = V.ui.readouts([['l', 'f(a − h)'], ['r', 'f(a + h)'], ['d', 'δ'], ['fa', 'f(a)'], ['type', 'At a']]), dts = Kit.$$('dt', read);
     V.ui(f.fig, { ui: [V.ui.controls([se.el, sh.el]), read] });
 
-    /** Khoảng cách tới a (kéo sang trái là lại gần); x → ±∞: |x|, kéo sang trái là ra xa. */
-    function gap(t) { return !S ? 0 : S.fin ? Math.max(S.x[1] - at.v, at.v - S.x[0]) * .92 * Math.pow(1e-5, Math.pow(1 - t, 1.6)) : S.far * 3 * Math.pow(1e4, 1 - t); }
+    /** Khoảng cách tới a (kéo sang trái là lại gần); x → ±∞: |x|, nửa trái thanh trượt còn trong khung, nửa phải ra xa tới 10⁴ lần. */
+    function gap(t) { return !S ? 0 : S.fin ? Math.max(S.x[1] - at.v, at.v - S.x[0]) * .92 * Math.pow(1e-5, Math.pow(1 - t, 1.6)) : S.far / .3 * (t <= .5 ? .3 + 1.4 * t : Math.pow(1e4, 2 * t - 1)); }
     function load() {
       var fin = isFinite(at.v), up = at.v > 0, s = { fin: fin, x: win || (fin ? [at.v - 3, at.v + 3] : up ? [0, 20] : [-20, 0]) };
       s.pi = at.pi || win && win.pi;
       s.far = fin ? 0 : Math.max(Math.abs(s.x[0]), Math.abs(s.x[1])) * .3;
-      if (fin) s.k = M.kind(fn.ast, at.v); else { var q = M.limit(fn.ast, at.v, up ? -1 : 1); s.k = { L: q, R: q, fa: null, type: q.k, lim: q.k === 'num' || q.k === 'inf' ? q : null }; }
+      if (fin) s.k = M.kind(fn.ast, at.v, at.node); else { var q = M.limit(fn.ast, at.v, up ? -1 : 1); s.k = { L: q, R: q, fa: null, type: q.k, lim: q.k === 'num' || q.k === 'inf' ? q : null }; }
       var side = s.k.L.k === 'dom' ? s.k.R : s.k.R.k === 'dom' ? s.k.L : null, l = s.lim = s.k.lim || (side && (side.k === 'num' || side.k === 'inf') ? side : null), one = function (k) { return s.k[k].k === 'num' ? s.k[k].v : null; };
       s.cuts = C.breaks(fn.ast, s.x);
       s.y = yw || C.fitY([fn.f], s.x, [one('L'), one('R'), s.k.fa]);
@@ -35,19 +35,19 @@ Kit.define('calc-limit', function (Kit) {
       s.c = s.inf ? null : l ? l.v : one('R') != null ? one('R') : one('L') != null ? one('L') : s.k.type === 'oscillating' ? 0 : null;   // không có giới hạn: dải quanh giới hạn phải, để thấy không δ nào đủ
       var span = s.y[1] - s.y[0], top = s.inf ? Math.max(1, Math.abs(l.s > 0 ? s.y[1] : s.y[0]) * .95) : span * .45;
       s.e1 = top; s.e0 = s.inf ? top / 20 : top / 110;
-      S = s; eps = first && eps != null ? Kit.clamp(eps, s.e0, s.e1) : s.inf ? top * .6 : span * .13; first = false;
+      var flip = !S || S.fin !== fin; S = s; eps = first && eps != null ? Kit.clamp(eps, s.e0, s.e1) : s.inf ? top * .6 : span * .13; first = false;
       Kit.$('.k-control__label', se.el).firstChild.data = s.inf ? 'Level M ' : 'ε ';
       Kit.$('.k-control__label', sh.el).firstChild.data = fin ? 'h ' : '|x| ';
-      se.set(Math.log(eps / s.e0) / Math.log(s.e1 / s.e0)); sh.set(sh.get());
-      dts[0].textContent = fin ? 'f(a − h)' : 'f(x)'; dts[1].textContent = fin ? 'f(a + h)' : 'Limit'; dts[2].textContent = fin ? 'δ' : 'N';
-      legend.update([{ label: 'f(x)', kind: 'line' }, s.c == null && !s.inf ? null : { label: s.inf ? (l.s > 0 ? 'above M' : 'below −M') : l ? 'within ε of L' : one('R') != null ? 'within ε of the right limit' : 'within ε of ' + C.num(s.c), kind: 'band', color: 'c3' }, { label: fin ? 'within δ of a' : up ? 'beyond N' : 'below N', kind: 'band', color: 'c2' }]);
+      se.set(Math.log(eps / s.e0) / Math.log(s.e1 / s.e0)); sh.set(flip ? fin ? .62 : .3 : sh.get());
+      dts[0].textContent = fin ? 'f(a − h)' : 'f(x)'; dts[1].textContent = fin ? 'f(a + h)' : 'Limit'; dts[2].textContent = fin ? 'δ' : 'N'; dts[4].textContent = fin ? 'At a' : 'As';
+      legend.update([{ label: 'f(x)', kind: 'line' }, s.c == null && !s.inf ? null : { label: s.inf ? (l.s > 0 ? 'above M' : 'below −M') : l ? 'ε around L' : one('R') != null ? 'ε around the right limit' : 'ε around ' + C.num(s.c), kind: 'band', color: 'c3' }, s.c == null && !s.inf ? null : { label: fin ? 'δ around a' : up ? 'beyond N' : 'below N', kind: 'band', color: 'c2' }]);
       eq.set([title(s, up)]);
       paint();
     }
     function title(s, up) {
       var g = C.fTex(fn), a = s.fin ? C.teX(at.v, at.node) : up ? '+\\infty' : '-\\infty', sum = fn.ast.t === '+' || fn.ast.t === '-';
       if (g.length > 70 || fn.ast.t === 'case') g = 'f(x)'; else if (sum) g = '\\left(' + g + '\\right)';
-      function lm(side, L, h) { return '\\lim_{x\\to ' + a + side + '}' + (h || g) + (L.k === 'num' ? (L.node ? '=' : '') + C.teX(L.v, L.node, fn.dec) : L.k === 'inf' ? '=' + (L.s > 0 ? '+' : '-') + '\\infty' : L.k === 'dom' ? '\\;\\text{: f is not defined there}' : '\\;\\text{does not exist}'); }
+      function lm(side, L, h) { return '\\lim_{x\\to ' + a + side + '}' + (h || g) + (L.k === 'num' ? (L.node ? '=' : '') + C.teX(L.v, L.node, fn.dec) : L.k === 'inf' ? '=' + (L.s > 0 ? '+' : '-') + '\\infty' : L.k === 'dom' ? '\\;\\text{: f is not defined there}' : L.k === '?' ? '\\;\\text{: not determined}' : '\\;\\text{does not exist}'); }
       var l = s.k.L, r = s.k.R;
       if (!s.fin) return lm('', l);
       if (l.k === 'dom' && r.k === 'dom') return lm('', l);
@@ -93,8 +93,8 @@ Kit.define('calc-limit', function (Kit) {
         V.el('line', { class: 'k-calc-limit__drop', x1: x(X0), x2: x(X0), y1: F.y0, y2: Kit.clamp(y(v), F.y1, F.y0) }, g);
         if (v >= s.y[0] && v <= s.y[1]) V.marker(g, 'dot', x(X0), y(v), { r: 5, color: 'c2', halo: true });
       });
-      function L(l) { return l.k === 'num' ? C.num(l.v) : l.k === 'inf' ? (l.s > 0 ? '+∞' : '−∞') : l.k === 'osc' ? 'none' : '—'; }
-      C.put(read, { l: C.num(vals[s.fin ? -1 : up ? 1 : -1], 6), r: s.fin ? C.num(vals[1], 6) : L(s.k.L), d: s.c == null && !s.inf || s.k.type === 'none' ? '—' : dl == null ? 'none works' : C.num(dl, 4), fa: s.k.fa == null ? 'undefined' : C.num(s.k.fa), type: s.fin ? TYPE[s.k.type] : up ? 'x → +∞' : 'x → −∞' });
+      function L(l) { return l.k === 'num' ? C.num(l.v) : l.k === 'inf' ? (l.s > 0 ? '+∞' : '−∞') : l.k === 'osc' ? 'none' : l.k === '?' ? 'not found' : '—'; }
+      C.put(read, { l: C.num(vals[s.fin ? -1 : up ? 1 : -1], 6), r: s.fin ? C.num(vals[1], 6) : L(s.k.L), d: s.c == null && !s.inf || s.k.type === 'none' ? '—' : dl == null ? 'none works' : C.num(dl, 4), fa: !s.fin ? '—' : s.k.fa == null ? 'undefined' : C.num(s.k.fa), type: s.fin ? TYPE[s.k.type] : up ? 'x → +∞' : 'x → −∞' });
     }
     load();
     V.onResize(f.stage, paint);

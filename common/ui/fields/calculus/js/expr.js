@@ -94,7 +94,7 @@ Kit.define('calc-expr', function () {
       if (/[A-Za-z]/.test(c)) {
         var w = /^[A-Za-z]+/.exec(r)[0], best = null;
         NAMES.concat('pi', 'e', vars).forEach(function (n) { if (w.slice(0, n.length) === n && (!best || n.length > best.length)) best = n; });
-        if (!best) fail('Không hiểu “' + w + '”; biến là ' + vars.join(', '), i, s);
+        if (!best) fail('Không hiểu “' + w + '”; ' + (vars.length ? 'biến là ' + vars.join(', ') : 'chỗ này chỉ nhận một số'), i, s);
         put(vars.indexOf(best) >= 0 ? 'var' : best === 'pi' || best === 'e' ? 'const' : 'fn', ALIAS[best] || best, i, best.length);
         continue;
       }
@@ -163,6 +163,7 @@ Kit.define('calc-expr', function () {
     function callAt() {
       var k = T[i++], f = k.v, p = null, base = null, u;
       if (f === 'log' && is('_')) { i++; base = primary(); }
+      else if (f === 'log' && is('num') && !T[i].sp) fail('log' + T[i].v + ' đọc được hai cách: viết log_' + T[i].v + '(x) khi ' + T[i].v + ' là cơ số, log(' + T[i].v + 'x) khi là hệ số', T[i].at, src);
       if (is('^') && f !== 'sqrt') { i++; p = expo(); }
       if (is('(')) {
         at0 = T[i].at; i++; open.push('(');
@@ -366,6 +367,7 @@ Kit.define('calc-expr', function () {
       if (b.t === '*' && b.a[0].t === 'q' && b.a[0].p > Z) return mul([pow(b.a[0], e), pow(part(b)[1], e)]);
       if (b.t === '^' && e.q === O) return pow(b.a, mul([b.b, e]));
       if (b.t === 'f' && b.f === 'abs' && e.q === O && e.p % B(2) === Z) return pow(b.u, e);
+      if (b.t === 'f' && b.f === 'cbrt' && e.q === O && e.p % B(3) === Z) return pow(b.u, Q(e.p / B(3)));
     }
     if (isQ(b, 1)) return ONE;
     if (b.t === '^' && b.a.c === 'e') return pow(b.a, mul([b.b, e]));   // e^u > 0 nên đúng với mọi số mũ
@@ -470,7 +472,36 @@ Kit.define('calc-expr', function () {
       case 'case': return { t: 'case', p: n.p.map(function (p) { return { e: tidy(d(p.e, v)), c: p.c }; }) };
     }
   }
-  function diff(n, v) { var r = d(norm(n), v || 'x'); return r.t === 'case' ? r : tidy(r); }
+  function diff(n, v) { var r = d(norm(n), v || 'x'); return r.t === 'case' ? r : neat(tidy(r)); }
+  /** sin²u + cos²u trong một tổng đã nhân ra → 1. */
+  function pyth(n) {
+    if (n.t !== '+') return n;
+    var L = n.a.slice();
+    for (var i = 0; i < L.length; i++) {
+      var fs = L[i].t === '*' ? L[i].a : [L[i]];
+      for (var k = 0; k < fs.length; k++) {
+        var f = fs[k]; if (!(f.t === '^' && isQ(f.b, 2) && f.a.t === 'f' && f.a.f === 'sin')) continue;
+        var rest = fs.filter(function (m) { return m !== f; }), mate = key(mul(rest.concat(pow(call('cos', f.a.u), Q(2))))), j = L.map(key).indexOf(mate);
+        if (j >= 0) return pyth(add(L.filter(function (m, q) { return q !== i && q !== j; }).concat(mul(rest))));
+      }
+    }
+    return n;
+  }
+  /** Tích có một tổng: nhân tổng ra nếu như thế gọn hơn, rồi dồn hệ số cho hết phân số: (4x/3 − 1/3)/∛(x²) thành (4x − 1)/(3∛(x²)). */
+  function neat(n) {
+    if (n.t === '+') { var w = pyth(n); return tex(w).length < tex(n).length ? w : n; }
+    if (n.t !== '*') return n;
+    n = mul(n.a.map(function (m) { if (m.t !== '+') return m; var w = pyth(expand(m)); return tex(w).length < tex(m).length ? w : m; }));
+    if (n.t !== '*') return n;
+    var c = n.a[0].t === 'q' ? n.a[0] : ONE, i = -1;
+    var g = O, l = O, many = n.a.filter(function (m) { return m !== c && has(m) && !(m.t === '^' && m.b.t === 'q' && m.b.p < Z); }).length > 1;
+    n.a.forEach(function (m, j) { if (m.t === '+' && (i < 0 || g === O && l === O)) { i = j; var qs = m.a.map(function (z) { return part(z)[0]; }); g = qs.reduce(function (s, q) { return gcd(s, q.p); }, Z); l = qs.reduce(function (s, q) { return s * q.q / gcd(s, q.q); }, O); } });
+    if (i < 0) return n;
+    var k = qmul(c, Q(g, l));
+    if (l === O && (many ? g === O : c.q === O || gcd(g, c.q) === O)) return n;
+    var out = many ? k : Q(1, k.q), sum = add(n.a[i].a.map(function (m) { return mul([m, Q(many ? l : k.p * l, g)]); }));      // còn thừa số khác trên tử thì đặt hệ số chung ra ngoài: 3(x + 1)(x − 1)
+    return neat(mul([out].concat(n.a.filter(function (m, j) { return j !== i && m !== c; }), sum)));      // còn tổng khác thì làm tiếp: 2(12 − 6x)(6 − x) → 12(2 − x)(6 − x)
+  }
 
   /** Nhân ra: chỉ khi mọi tổng có số mũ nguyên dương nhỏ. */
   function expand(n) {
@@ -490,7 +521,7 @@ Kit.define('calc-expr', function () {
   /** Đặt nhân tử chung của một tổng ra ngoài (luỹ thừa số mũ hữu tỉ: số mũ nhỏ nhất; e^u: khi mọi hạng tử cùng u), rồi khai triển phần đa thức còn lại. */
   function tidy(n) {
     if (n.t === '*') return mul(n.a.map(tidy));
-    if (n.t === '^') return pow(tidy(n.a), n.b);
+    if (n.t === '^') return isInt(n.b) ? pow(tidy(n.a), n.b) : n;      // dưới căn: giữ nguyên như đề
     if (n.t !== '+') return n;
     var T = n.a.map(function (m) { return (m.t === '*' ? m.a : [m]).filter(function (f) { return f.t !== 'q'; }).map(function (f) { return f.t === '^' ? { b: f.a, e: f.b } : { b: f, e: ONE }; }); });
     var out = [];
@@ -569,6 +600,7 @@ Kit.define('calc-expr', function () {
         }
         var nb = norm(n.b);
         if (n.a.t === 'f' && isInt(nb) && nb.p > Z && F[n.a.f] && F[n.a.f].tex && !n.a.b) return F[n.a.f].tex + '^{' + tex(n.b, o) + '}' + arg(n.a.u, o);
+        if (n.a.t === 'f' && n.a.f === 'cbrt' && !o.raw && isInt(nb) && nb.p > Z) return '\\sqrt[3]{' + tex(pow(n.a.u, nb), o) + '}';      // (∛u)² viết ∛(u²)
         s = tex(n.a, o);
         if (/^[+*/^-]$/.test(n.a.t) || n.a.t === 'q' && (n.a.p < Z || /frac/.test(s)) || n.a.t === 'f' && !/^(abs|floor|ceil)$/.test(n.a.f)) s = wrap(s);
         return s + '^{' + tex(n.b, o) + '}';

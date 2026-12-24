@@ -6,7 +6,7 @@ Kit.define('calc-slope', function (Kit) {
   var V = Kit.viz, C = Kit.calc, M = Kit.calcMath, X = Kit.calcExpr, NAME = { euler: 'Euler', rk4: 'Runge–Kutta 4' }, COL = ['c2', 'c3', 'c5', 'c6'];
 
   return Kit.dataFigure.module('k-calc-slope', function (f) {
-    var d = f.data, fn = C.fn(f, d.f, 'f', ['x', 'y']), x = C.pair(f, d.x, 'x', [-3, 3]), y = C.pair(f, d.y, 'y', [-3, 3]), how = d.method || 'euler', h = d.h || .5, pts = (d.start || [[x[0] + (x[1] - x[0]) * .15, (y[0] + y[1]) / 2]]).map(function (p) { return [+p[0], +p[1]]; }), sel = 0, sol = d.solution ? C.fn(f, d.solution, 'solution') : null, G;
+    var d = f.data, fn = C.fn(f, d.f, 'f', ['x', 'y']), x = C.pair(f, d.x, 'x', [-3, 3]), y = C.pair(f, d.y, 'y', [-3, 3]), how = d.method || 'euler', h = d.h == null ? .5 : +d.h, pts = [].concat(d.start || [[x[0] + (x[1] - x[0]) * .15, (y[0] + y[1]) / 2]]).map(function (p) { return Array.isArray(p) ? [+p[0], +p[1]] : [NaN, NaN]; }), sel = 0, sol = d.solution ? C.fn(f, d.solution, 'solution') : null, G;
     f.need(pts.length > 0 && pts.length < 5 && pts.every(function (p) { return p[0] >= x[0] && p[0] <= x[1] && p[1] >= y[0] && p[1] <= y[1]; }), '"start" là 1–4 điểm [x, y] nằm trong khung.');
     f.need(how === 'none' || NAME[how], '"method" nhận: euler, rk4, none.');
     f.need(h > 0, '"h" phải lớn hơn 0.');

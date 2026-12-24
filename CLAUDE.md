@@ -109,8 +109,8 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 ## Giao diện
 
-- Chỉ dùng component của `common/ui/`. Thiếu component thì thêm vào kit (CSS + JS cùng tên, một dòng ở `kit.css` và `MANIFEST`,
-  một mục ở `kit.html`), đừng viết riêng trong một page. Khung HTML không có `<style>`; CSS riêng (hiếm) ở file `css/` của page, chỉ dùng token.
+- Chỉ dùng component của `common/ui/`. Thiếu component thì thêm vào kit, làm đủ các bước ở `common/ui/CLAUDE.md`, mục "Thêm hoặc sửa component chung";
+  đừng viết riêng trong một page. Khung HTML không có `<style>`; CSS riêng (hiếm) ở file `css/` của page, chỉ dùng token.
   Giữ chỗ chống nhảy trang (CLS) cho phần JS dựng muộn: `common/ui/css/utilities/reserve.css`.
 - Component chỉ một ngành cần thì vào `common/ui/fields/<ngành>/`, không vào `kit.css` / `MANIFEST`; nhiều ngành dùng được thì thuộc bộ chung (`kit.html`).
   Trang ngành (`kits/`) không lặp lại thứ bộ chung đã có: nút, thẻ, bảng, sidebar, mục lục.
@@ -138,11 +138,12 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 ## Kiểm trước khi commit
 
 - `node tools/check.cjs` phải sạch: kiểm mọi trang bị ảnh hưởng bởi phần chưa push. `--since HEAD`: chỉ phần chưa commit; `--quick`: nhanh, bỏ đo dáng;
-  `--list`: xem sẽ chạy gì. Sửa kit chung thì mất vài phút: chạy nền hoặc `--quick` lúc đang làm.
+  `--list`: xem sẽ chạy gì. Đụng `common/ui/` thì mất vài phút, quá hạn của một lệnh thường: chạy nền. Lúc đang làm dùng `--quick`.
+- Sửa kit thì chỉ `kit.html` và trang vừa đổi được đo dáng, trang còn lại chỉ smoke, CLS. Đổi thứ mọi hình đều dùng (`js/viz/`, token): thêm `--full`.
 - Đo riêng một thứ: phần đầu file `tools/check-ui.cjs`. Cả repo: `node tools/smoke.cjs` (`README.md`, mục Chạy ở máy).
 - `node tools/ui-audit.cjs <trang>` phải sạch: nút, ô tích, ô nhập, bảng đều lấy từ kit. Khác có chủ ý thì khai báo trong `OK` ở đầu file, kèm lý do.
 - Sửa kit thì mở `kit.html` và vài trang đại diện, sáng và tối, máy tính và điện thoại.
-- Trang có hình tương tác: bấm thử mọi nút, kéo mọi thanh trượt, so số hiện ra với số tính tay.
+- Trang có hình tương tác: bấm thử mọi nút, kéo mọi thanh trượt, so số hiện ra với số tính tay. Chụp (`check-ui.cjs shot`) rồi mở ảnh ra xem trước khi báo xong.
 
 ## Git
 

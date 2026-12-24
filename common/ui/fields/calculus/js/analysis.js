@@ -5,7 +5,7 @@
    kind(ast, a)               → {type: 'continuous' | 'removable' | 'jump' | 'infinite' | 'oscillating' | 'end' | 'none', L, R, fa}
    breaks(ast, lo, hi)        → các điểm có thể gián đoạn, gãy, hoặc là mép miền xác định, trong [lo, hi]
    zeros(ast, lo, hi)         → nghiệm trong [lo, hi]: [{x, node | null}]; đa thức: đủ mọi nghiệm thực, dạng đúng khi là số hữu tỉ hoặc a ± b√c
-   variation(ast, {lo, hi, loIn, hiIn}) → bảng biến thiên: {d1, pts, ints, asym, best}
+   variation(ast, {lo, hi, loIn, hiIn, anyExt}) → bảng biến thiên: {d1, pts, ints, asym, best}
    integral(ast, a, b)        → {v} | {bad: 'none' | 'diverges' | 'tail'}      riemann(f, a, b, n, cách) → {sum, x[], …}
    volume(f, g, a, b, 'x' | 'y', c) → khối tròn xoay {v, R, r, h, sum(n)}
    taylor(ast, a, N) → {c: [hệ số], e: [sai số]}      radius(ast, a) → {R, exact}
@@ -243,7 +243,47 @@ Kit.define('calc-math', function (Kit) {
       if (r.S.v < 0) return { k: 'inf', s: Math.sign(r.S.c[0]), order: r.S.v / r.m };
       var o = numRes(c0(r.S)); o.order = r.S.v / r.m; return o;
     }
-    return r.err === 'dom' ? { k: 'dom' } : seqLimit(n, a, side);
+    if (r.err === 'dom') return { k: 'dom' };
+    var g = r.err === 'log' && joinLn(n), w = g && around(g, a, side);
+    if (w && !w.err && isFinite(X.fn(n)(isFinite(a) ? a + side * 1e-3 : (a > 0 ? 1e3 : -1e3)))) return limit(g, a, side);
+    if (poles(n, a, side)) return { k: 'osc' };
+    if (n.t === '^' && n.b.t === 'q' && n.b.p < 0 && limit(n.a, a, side).k === 'inf') return numRes(0);
+    return bigProduct(n, a, side) || seqLimit(n, a, side);
+  }
+  /** Gom các ln trong một tổng: ln(x + 1) − ln x → ln((x + 1)/x). Không có gì để gom → null. */
+  function joinLn(n) {
+    var done = false;
+    function go(m) {
+      if (m.t === '*') return X.mul(m.a.map(go));
+      if (m.t !== '+') return m;
+      var ln = [], rest = m.a.filter(function (z) { var p = X.part(z); if (p[1].t === 'f' && p[1].f === 'ln' && !p[1].b) { ln.push(X.pow(p[1].u, p[0])); return false; } return true; });
+      if (ln.length < 2) return m;
+      done = true; return X.add(rest.concat(X.call('ln', X.mul(ln))));
+    }
+    n = go(X.norm(n)); return done ? n : null;
+  }
+  function trigIn(n) { return n.t === 'f' && /^(sin|cos|tan|cot|sec|csc)$/.test(n.f) || [].concat(n.a || [], n.b && n.b.t ? n.b : [], n.u || [], n.t === 'case' ? n.p.map(function (p) { return p.e; }) : []).some(trigIn); }
+  /** Mẫu có sin, cos đổi dấu mãi khi tới gần a: hàm vọt ra vô cực vô số lần, 1/(x sin x). */
+  function poles(n, a, side) {
+    var bad = false;
+    (function walk(m) {
+      if (m.t === '^' && m.b.t === 'q' && m.b.p < 0 && trigIn(m.a) || m.t === '/' && trigIn(m.b)) {
+        var f = X.fn(m.t === '/' ? m.b : m.a);
+        if ([1e2, 1e3, 1e4].every(function (s) { var was = 0; for (var i = 0; i <= 400; i++) { var t = s + i / 20, v = f(isFinite(a) ? a + side / t : (a > 0 ? t : -t)), w = Math.sign(v); if (w && was && w !== was) return true; if (w) was = w; } return false; })) bad = true;
+      }
+      [].concat(m.a || [], m.b && m.b.t ? m.b : []).forEach(walk);
+    })(n);
+    return bad;
+  }
+  /** Tích có luỹ thừa và e^u quá lớn cho số thực máy tính: cộng ln|thừa số| thay vì nhân, x¹⁰⁰e^(−x). */
+  function bigProduct(n, a, side) {
+    n = X.norm(n);
+    if (n.t !== '*' || trigIn(n) || !n.a.some(function (m) { return m.t === '^' && X.has(m.b) || m.t === 'f' && m.f === 'exp'; })) return null;
+    var fs = n.a.map(function (m) { if (m.t === 'f' && m.f === 'exp') return [X.fn(m.u), 1, function () { return 1; }]; if (m.t !== '^') return [null, 1, X.fn(m)]; var b = X.fn(m.a), e = X.fn(m.b); return [function (x) { return e(x) * Math.log(Math.abs(b(x))); }, 1, function (x) { var v = b(x); return v < 0 && Math.abs(e(x) % 2) === 1 ? -1 : 1; }]; });
+    var L = [], s;
+    for (var k = 12; k < 21; k++) { var t = Math.exp(.6 * Math.pow(2, k / 4)), x = isFinite(a) ? a + side / t : (a > 0 ? t : -t), v = 0; s = 1; fs.forEach(function (f) { var w = f[2](x); s *= Math.sign(w); v += f[0] ? f[0](x) : Math.log(Math.abs(w)); }); if (!isFinite(v)) return null; L.push(v); }
+    var z = L[L.length - 1], down = L.slice(-4).every(function (v, i, T) { return !i || v < T[i - 1]; }), up = L.slice(-4).every(function (v, i, T) { return !i || v > T[i - 1]; });
+    return down && z < -700 ? numRes(0) : up && z > 700 ? { k: 'inf', s: s } : null;
   }
   /** Theo dãy điểm tiến tới a nhanh dần (t = e^(−0.6·2^k)); số có sai số làm tròn lớn thì bỏ. */
   function seqLimit(n, a, side) {
@@ -266,16 +306,44 @@ Kit.define('calc-math', function (Kit) {
     if (big < 1e-9 * Math.max(1, Math.abs(z))) return numRes(z);
     if (Math.max(Math.abs(D[3]), Math.abs(D[4])) < 1e-11 * Math.max(1, Math.abs(z)) && D.every(function (d, i) { return !i || Math.abs(d) <= Math.abs(D[i - 1]) + 1e-13; })) return numRes(z);   // tắt rất nhanh
     var mono = D.every(function (d) { return d > 0; }) || D.every(function (d) { return d < 0; });
-    if (!mono) return D.every(function (d, i) { return !i || Math.abs(d) < .8 * Math.abs(D[i - 1]); }) ? numRes(z) : Math.abs(z) < 1e-6 && big < 1e-6 ? numRes(0) : { k: 'osc' };
+    if (!mono) return D.every(function (d, i) { return !i || Math.abs(d) < .8 * Math.abs(D[i - 1]); }) ? numRes(z) : Math.abs(z) < 1e-6 && big < 1e-6 ? numRes(0) : { k: trigIn(n) ? 'osc' : '?' };      // không có sin, cos thì hàm sơ cấp không dao động mãi: chỉ là chưa tính được
     var ratio = D[4] / D[3], r2 = D[3] / D[2];
     if (ratio > .97 || Math.abs(z) > 1e8) return { k: 'inf', s: Math.sign(D[4]) };
     var est = z + D[4] * ratio / (1 - ratio), prev = T[4] + D[3] * r2 / (1 - r2);
     if (Math.abs(est - prev) < 1e-6 * Math.max(1, Math.abs(est))) { var g = named(+est.toPrecision(7)); return Math.abs(est) < 1e-7 ? numRes(0) : { k: 'num', v: g && Math.abs(X.num(g) - est) < 1e-6 ? X.num(g) : est, node: g }; }
     return { k: '?' };
   }
-  function kind(n, a) {
-    var L = limit(n, a, -1), R = limit(n, a, 1), f = X.fn(n), fa = isFinite(a) ? f(a) : NaN, o = { L: L, R: R, fa: isFinite(fa) ? fa : null };
-    if (o.fa != null && Math.abs(o.fa) > 1e14) o.fa = null;                               // tan(π/2): số thực gần π/2 nhất cho một số rất lớn, không phải giá trị của hàm
+  /** Rút gọn từ trong ra ngoài, nhân ra ở từng tầng: để √2² − 2 thành đúng 0. */
+  function deep(n) {
+    var r = deep1(n);
+    if (!isFinite(X.num(r))) throw 'undefined';      // 0 · sin(1/0) không phải 0
+    return r;
+  }
+  function deep1(n) {
+    switch (n.t) {
+      case '-': return X.mul([X.NEG, deep(n.a)]);
+      case '+': return X.expand(X.add(n.a.map(deep)));
+      case '*': return X.expand(X.mul(n.a.map(deep)));
+      case '/': return X.mul([deep(n.a), deep({ t: '^', a: n.b, b: X.NEG })]);
+      case '^': return X.expand(X.pow(deep(n.a), deep(n.b)));
+      case 'f': return X.call(n.f, deep(n.u), { n: n.n, b: n.b && X.norm(n.b) });
+    }
+    return n;
+  }
+  var NODE = new Map();                                                                   // dạng đúng của các điểm mà breaks() đã tìm ra
+  /** f(a). a vô tỉ thì số thực máy tính chỉ gần bằng a: ln|x² − 2| tại √2 ra −35 thay vì không xác định. Số không tin được thì tính lại bằng dạng đúng của a,
+      không có dạng đúng thì xét giới hạn: vô cực là không xác định, hữu hạn là liên tục. */
+  function valueAt(n, a, node, L, R) {
+    if (!isFinite(a)) return null;
+    var q = X.evalErr(n, { x: [a, Number.isInteger(a * 1024) ? 0 : EPS * Math.abs(a)] });
+    if (isFinite(q[0]) && q[1] <= 1e-9 * Math.max(1, Math.abs(q[0]))) return q[0];
+    node = node || NODE.get(a) || named(a);
+    if (node && Math.abs(X.num(node) - a) <= 1e-12 * Math.max(1, Math.abs(a))) { try { var v = X.num(deep(X.subst(n, 'x', node))); return Math.abs(v) < 1e14 ? v : null; } catch (e) { return null; } }
+    var lim = [L, R].filter(function (l) { return l.k === 'num'; });
+    return L.k === 'inf' || R.k === 'inf' || !lim.length || !isFinite(q[0]) && !(Math.abs(lim[0].v) < 1e14) ? null : lim[0].v;
+  }
+  function kind(n, a, node) {
+    var L = limit(n, a, -1), R = limit(n, a, 1), o = { L: L, R: R, fa: valueAt(n, a, node, L, R) };
     function eq(p, q) { return Math.abs(p - q) <= 1e-9 * Math.max(1, Math.abs(p), Math.abs(q)); }
     if (L.k === 'dom' && R.k === 'dom') o.type = 'none';
     else if (L.k === 'dom' || R.k === 'dom') { var S = L.k === 'dom' ? R : L; o.type = S.k === 'inf' ? 'infinite' : S.k === 'osc' ? 'oscillating' : 'end'; o.lim = S.k === 'num' ? S : null; o.cont = S.k === 'num' && o.fa != null && eq(o.fa, S.v); }
@@ -321,8 +389,10 @@ Kit.define('calc-math', function (Kit) {
   function zerosNum(n, lo, hi) {
     var f = X.fn(n), d1; try { d1 = X.fn(X.diff(n)); } catch (e) { d1 = null; }
     var g = grid(lo, hi), y = g.map(f), o = [], i;
+    var zero = g.map(function (x, k) { if (!isFinite(y[k])) return false; var q = X.evalErr(n, { x: [x, 0] }); return Math.abs(q[0]) <= 4 * q[1]; }), flat = zero.map(function (z, k) { return z && (zero[k - 1] || zero[k + 1]); });   // bằng 0 trên cả đoạn (đạo hàm của đoạn nằm ngang): không phải nghiệm rời
     function push(x) { var a = named(x), v = a && X.num(a); o.push({ x: a && Math.abs(v - x) < 1e-9 * Math.max(1, Math.abs(x)) ? v : x, node: a }); }
     for (i = 0; i < g.length; i++) {
+      if (flat[i] || i && flat[i - 1]) continue;
       if (y[i] === 0) { push(g[i]); continue; }
       if (!i || y[i - 1] === 0 || !isFinite(y[i]) || !isFinite(y[i - 1])) continue;
       if ((y[i] > 0) !== (y[i - 1] > 0)) { var r = bis(f, g[i - 1], g[i], y[i - 1]); if (Math.abs(f(r)) <= 1e-3 * Math.max(Math.abs(y[i]), Math.abs(y[i - 1]))) push(r); continue; }
@@ -352,7 +422,9 @@ Kit.define('calc-math', function (Kit) {
         if (/^(floor|ceil)$/.test(n.f)) z(X.call('sin', X.mul([X.PI, X.norm(n.u)])));
       }
     })(ast);
-    return dedupe(out.filter(function (r) { return r.x >= lo && r.x <= hi; }));
+    out = dedupe(out.filter(function (r) { return r.x >= lo && r.x <= hi; }));
+    out.forEach(function (r) { if (r.node) NODE.set(r.x, r.node); });
+    return out;
   }
 
   /* ---- Bảng biến thiên ---- */
@@ -381,23 +453,38 @@ Kit.define('calc-math', function (Kit) {
     if (isFinite(b)) return b - (1 - t) / t * Math.max(1, Math.abs(b) * .3);
     return Math.tan(Math.PI * (t - .5)) * 1.3;
   }
+  /** |u| với u là phân thức không đổi dấu trên cả trục số → u hoặc −u: |x² + 1| thành x² + 1, nên đạo hàm gọn và không có nhiễu. */
+  function plainAbs(n) {
+    if (n.t === 'case') return { t: 'case', p: n.p.map(function (p) { return { e: plainAbs(p.e), c: p.c }; }) };
+    if (!X.has(n)) return n;
+    var m = Object.assign({}, n); delete m.k;
+    if (Array.isArray(n.a)) m.a = n.a.map(plainAbs); else if (n.a) m.a = plainAbs(n.a);
+    if (n.b && n.b.t && n.t !== 'f') m.b = plainAbs(n.b);
+    if (n.u) m.u = plainAbs(n.u);
+    if (n.t === 'f' && n.f === 'abs') {
+      var r = rat(X.norm(m.u)), v = r && X.fn(m.u), ok = r && r[1].length && !polyRoots(r[1]).length && polyRoots(r[0]).every(function (z) { return v(z.x - .01) * v(z.x + .01) > 0; });
+      if (ok) return [0, 1.37, -2.71].some(function (t) { return v(t) < 0; }) ? { t: '-', a: m.u } : m.u;
+    }
+    return m;
+  }
   function variation(ast, o) {
     o = o || {};
+    ast = plainAbs(ast);
     var n = X.norm(ast), lo = o.lo == null ? -Infinity : o.lo, hi = o.hi == null ? Infinity : o.hi, f = X.fn(ast), r = rat(ast), rr = r && reduce(r);
-    var d1 = derivative(n), d2 = derivative(n, 2), g1 = X.fn(d1), g2 = X.fn(d2), i;
+    var d1 = derivative(n), d2 = derivative(n, 2), i;
     var B = breaks(ast, lo, hi), Z1 = zeros(d1, lo, hi), Z2 = o.second === false ? [] : zeros(d2, lo, hi).concat(breaks(d1, lo, hi));
     function inIn(x) { return x > lo && x < hi; }
     var all = dedupe(B.concat(Z1).filter(function (p) { return inIn(p.x); }));
     if (all.length > 40) return { many: true };
     var cut = [{ x: lo, node: o.loNode || (isFinite(lo) ? named(lo) : null), edge: true }].concat(all, [{ x: hi, node: o.hiNode || (isFinite(hi) ? named(hi) : null), edge: true }]);
-    function sign(g, a, b) { var s = 0, ts = [.5, .31, .73, .07, .94, .012, .988]; for (var k = 0; k < ts.length; k++) { var v = g(mid(a, b, ts[k])); if (v > 0) s++; else if (v < 0) s--; } return Math.sign(s); }
+    function sign(g, a, b) { var s = 0, ts = [.5, .31, .73, .07, .94, .012, .988]; for (var k = 0; k < ts.length; k++) { var x = mid(a, b, ts[k]), q = X.evalErr(g, { x: [x, EPS * Math.abs(x)] }), v = q[0]; if (Math.abs(v) <= 4 * q[1]) continue; if (v > 0) s++; else if (v < 0) s--; } return Math.sign(s); }      // số nhỏ hơn sai số làm tròn thì coi là 0
     function defd(a, b) { return [.5, .3, .77].filter(function (t) { return !isNaN(f(mid(a, b, t))); }).length >= 2; }
     var ints = [];
-    for (i = 1; i < cut.length; i++) { var a = cut[i - 1].x, b = cut[i].x, ok = defd(a, b); ints.push({ a: a, b: b, def: ok, s: ok ? sign(g1, a, b) : 0 }); }
+    for (i = 1; i < cut.length; i++) { var a = cut[i - 1].x, b = cut[i].x, ok = defd(a, b); ints.push({ a: a, b: b, def: ok, s: ok ? sign(d1, a, b) : 0 }); }
     var pts = cut.map(function (p, i) {
       var q = { x: p.x, node: p.node, edge: p.edge, L: null, R: null, f: null, d: null }, K;
       if (isFinite(p.x)) {
-        K = kind(ast, p.x);
+        K = kind(ast, p.x, p.node);
         if (i > 0 && ints[i - 1].def) q.L = K.L; if (i < ints.length && ints[i].def) q.R = K.R;
         var closed = !p.edge || (i ? o.hiIn : o.loIn) !== false;
         if (closed && K.fa != null) { q.f = K.fa; }
@@ -413,20 +500,20 @@ Kit.define('calc-math', function (Kit) {
     });
     /* Bỏ điểm không có gì đặc biệt: hàm liên tục, đạo hàm khác 0 và không đổi dấu */
     for (i = pts.length - 2; i > 0; i--) if (pts[i].cont && pts[i].d && ints[i - 1].s === ints[i].s || !ints[i - 1].def && !ints[i].def && pts[i].f == null) { pts.splice(i, 1); ints.splice(i - 1, 2, { a: ints[i - 1].a, b: ints[i].b, def: ints[i - 1].def, s: ints[i - 1].s }); }
-    /* Cực trị: f ở sát hai bên cùng nhỏ hơn (lớn hơn) f tại điểm; không đòi liên tục. side: +1 bên ấy lớn hơn, −1 nhỏ hơn */
+    /* Cực trị: f ở sát hai bên cùng nhỏ hơn (lớn hơn) f tại điểm. Mặc định đòi hàm liên tục tại đó, như định nghĩa của sách giáo khoa; o.anyExt thì không đòi. side: +1 bên ấy lớn hơn, −1 nhỏ hơn */
     function side(p, L, s) {
       if (L.k === 'inf') return L.s; if (L.k !== 'num') return 0;
       return Math.abs(L.v - p.f) < 1e-8 * Math.max(1, Math.abs(p.f)) ? s : L.v > p.f ? 1 : -1;
     }
     pts.forEach(function (p, i) {
-      if (p.edge || p.f == null || !p.L || !p.R) return;
+      if (p.edge || p.f == null || !p.L || !p.R || !p.cont && !o.anyExt) return;
       var l = side(p, p.L, -ints[i - 1].s), s = side(p, p.R, ints[i].s);
       if (l < 0 && s < 0) p.ext = 'max'; else if (l > 0 && s > 0) p.ext = 'min';
     });
     /* Tính lồi lõm: chỗ f″ đổi dấu mà đồ thị có tiếp tuyến (kể cả thẳng đứng) là điểm uốn */
     var cc = dedupe(Z2.concat(B).filter(function (p) { return inIn(p.x); }).map(function (p) { return { x: p.x, node: p.node }; })), c2 = [lo].concat(cc.map(function (p) { return p.x; }), hi), conc = [], infl = [];
-    for (i = 1; i < c2.length; i++) if (defd(c2[i - 1], c2[i])) { var w = sign(g2, c2[i - 1], c2[i]), pv = conc[conc.length - 1]; if (pv && pv.b === c2[i - 1] && pv.s === w && !isNaN(f(pv.b))) pv.b = c2[i]; else conc.push({ a: c2[i - 1], b: c2[i], s: w }); }
-    conc.forEach(function (c, i) { var p = conc[i - 1]; if (p && p.b === c.a && p.s * c.s < 0) { var z = cc.filter(function (q) { return q.x === c.a; })[0], K = kind(ast, c.a), dl = limit(d1, c.a, -1), dr = limit(d1, c.a, 1); if (K.type === 'continuous' && dl.k === dr.k && (dl.k === 'num' ? Math.abs(dl.v - dr.v) < 1e-7 * Math.max(1, Math.abs(dl.v)) : dl.s === dr.s)) infl.push({ x: c.a, node: z.node, f: K.fa, fnode: exactAt(n, rr, z.node, K.fa) }); } });
+    for (i = 1; i < c2.length; i++) if (defd(c2[i - 1], c2[i])) { var w = sign(d2, c2[i - 1], c2[i]), pv = conc[conc.length - 1]; if (pv && pv.b === c2[i - 1] && pv.s === w && kind(ast, pv.b).fa != null && isFinite(X.fn(d1)(pv.b))) pv.b = c2[i]; else conc.push({ a: c2[i - 1], b: c2[i], s: w }); }
+    conc.forEach(function (c, i) { var p = conc[i - 1]; if (p && p.b === c.a && p.s * c.s < 0) { var z = cc.filter(function (q) { return q.x === c.a; })[0], K = kind(ast, c.a, z.node), dl = limit(d1, c.a, -1), dr = limit(d1, c.a, 1); if (K.type === 'continuous' && dl.k === dr.k && (dl.k === 'num' ? Math.abs(dl.v - dr.v) < 1e-7 * Math.max(1, Math.abs(dl.v)) : dl.s === dr.s)) infl.push({ x: c.a, node: z.node, f: K.fa, fnode: exactAt(n, rr, z.node, K.fa) }); } });
     /* Tiệm cận */
     var as = [];
     pts.forEach(function (p) { if (isFinite(p.x) && (p.L && p.L.k === 'inf' || p.R && p.R.k === 'inf')) as.push({ k: 'v', x: p.x, node: p.node }); });
@@ -479,11 +566,18 @@ Kit.define('calc-math', function (Kit) {
     for (var i = 1; i < cut.length; i++) {
       var p = cut[i - 1], q = cut[i];
       if ([.5, .23, .81].some(function (t) { return !isFinite(f(p + (q - p) * t)); })) return { bad: 'none' };
-      var L = limit(ast, p, 1), R = limit(ast, q, -1), bad = [L, R].filter(function (e) { return e.k === 'inf' && (e.order == null ? false : e.order <= -1); });
+      var slow = false, L = limit(ast, p, 1), R = limit(ast, q, -1), bad = [L, R].filter(function (e) { return e.k === 'inf' && (e.order == null ? (function (w) { if (w === 'slow') slow = true; return w === true; })(blows(f, e === L ? p : q, e === L ? q : p)) : e.order <= -1); });
       if (bad.length) return { bad: 'diverges', at: bad[0] === L ? p : q };
+      if (slow) return { bad: 'unknown' };
       s += quad(f, p, q);
     }
     return { v: s };
+  }
+  /** Tích phân suy rộng tại p, không biết bậc vô cực (e^(1/x), 1/(x ln x)): phần thêm vào khi tới gần p gấp trăm lần không giảm đủ nhanh thì phân kỳ. 'slow': hội tụ quá chậm để tính ra số đúng. */
+  function blows(f, p, q) {
+    var w = q - p; if ([1e-4, 1e-6, 1e-9].some(function (k) { return !isFinite(f(p + w * k)); })) return true;
+    var d = [2, 4, 6, 8].map(function (k) { return Math.abs(quad(f, p + w * Math.pow(10, -k - 2), p + w * Math.pow(10, -k))); });
+    return d.some(function (v) { return !isFinite(v); }) || (d[3] > .68 * d[2] && d[3] > 1e-12 || d[3] > 1e-3 * d[0] && d[3] > .3 * d[2] && 'slow');
   }
   /** Tổng Riemann n khoảng đều. simpson: n lẻ thì dùng n + 1. → {sum, h, n, bad: x không xác định} */
   function riemann(f, a, b, n, how) {
@@ -511,6 +605,8 @@ Kit.define('calc-math', function (Kit) {
     o.h = function (x) { return Math.abs(f(x) - g(x)); };
     var A = o.A = axis === 'x' ? function (x) { return Math.PI * (Math.pow(o.R(x), 2) - Math.pow(o.r(x), 2)); } : function (x) { return 2 * Math.PI * o.R(x) * o.h(x); };
     cut.sort(function (p, q) { return p - q; }); o.v = 0;
+    var up = cut.filter(function (x) { return [fa, ga].some(function (n) { return x > a && limit(n, x, -1).k === 'inf' || x < b && limit(n, x, 1).k === 'inf'; }); });
+    if (up.length) return { bad: 'inf', at: up[0] };
     for (var i = 1; i < cut.length; i++) { if (cut[i] - cut[i - 1] < 1e-12) continue; if (!isFinite(A((cut[i] + cut[i - 1]) / 2))) return { bad: 'none' }; o.v += quad(A, cut[i - 1], cut[i]); }
     o.sum = function (n) { var h = (b - a) / n, s = 0; for (var i = 0; i < n; i++) s += A(a + h * (i + .5)); return s * h; };
     return o;
@@ -549,7 +645,14 @@ Kit.define('calc-math', function (Kit) {
       if (n.t === 'case') { for (var i = 0; i < n.p.length; i++) if (X.inside(n.p[i].c, a)) { walk(n.p[i].e); break; } return; }
       if (Array.isArray(n.a)) n.a.forEach(walk); else if (n.a) walk(n.a);
       if (n.b && n.b.t && n.t !== 'f') walk(n.b); if (n.u) walk(n.u);
-      function denom(b) { if (b.t === 'f' && /^(sin|cos|sinh|cosh)$/.test(b.f)) solve(b.u, per(b.f === 'cos' || b.f === 'cosh' ? .5 : 0, /h/.test(b.f))); else if (b.t === 'f' && b.f === 'exp' || b.t === '^' && b.a.c === 'e') return; else if (expSum(b)) return; else if (b.t === '*') b.a.forEach(denom); else if (b.t === '^' && !X.has(b.b)) denom(b.a); else solve(b, [[0, 0]]); }
+      function denom(b) { if (b.t === 'f' && /^(sin|cos|sinh|cosh)$/.test(b.f)) solve(b.u, per(b.f === 'cos' || b.f === 'cosh' ? .5 : 0, /h/.test(b.f))); else if (b.t === 'f' && b.f === 'exp' || b.t === '^' && b.a.c === 'e') return; else if (expSum(b) || trigSum(b)) return; else if (b.t === '*') b.a.forEach(denom); else if (b.t === '^' && !X.has(b.b)) denom(b.a); else solve(b, [[0, 0]]); }
+      function trigSum(b) {   // k·cos u + c = 0 → u = ±arccos(−c/k) + 2πm, kể cả khi |c/k| > 1 (nghiệm phức)
+        var s = X.norm(b), q = s.t === '+' && s.a.length === 2 ? s.a : null; if (!q) return false;
+        var e = X.has(q[0]) ? q[0] : q[1], c = e === q[0] ? q[1] : q[0], p = X.part(e), g = p[1]; if (X.has(c) || g.t !== 'f' || g.f !== 'sin' && g.f !== 'cos') return false;
+        var w = -X.num(c) / X.qv(p[0]), re = Math.abs(w) <= 1 ? Math.acos(w) : w > 0 ? 0 : Math.PI, im = Math.abs(w) <= 1 ? 0 : Math.acosh(Math.abs(w)), o = [];
+        for (var k = -8; k <= 8; k++) [1, -1].forEach(function (sg) { o.push([(g.f === 'sin' ? Math.PI / 2 : 0) + sg * re + 2 * k * Math.PI, sg * im]); });
+        solve(g.u, o); return true;
+      }
       function expSum(b) {   // k·e^u + c = 0 → u = ln(−c/k) + 2πi·m
         var s = X.norm(b), q = s.t === '+' && s.a.length === 2 ? s.a : null; if (!q) return false;
         var e = X.has(q[0]) ? q[0] : q[1], c = e === q[0] ? q[1] : q[0], p = X.part(e); if (X.has(c) || p[1].t !== '^' || X.has(p[1].a) || p[1].a.t !== 'q' && p[1].a.c !== 'e') return false;
@@ -560,7 +663,7 @@ Kit.define('calc-math', function (Kit) {
       if (n.t === '/') denom(n.b);
       if (n.t === '^') { var e = X.norm(n.b); if (X.has(n.b)) { if (X.has(n.a)) solve(n.a, [[0, 0]]); } else if (!(X.isInt(e) && e.p > 0)) denom(n.a); }
       if (n.t === 'f') {
-        if (/^(ln|log|sqrt|cbrt|root)$/.test(n.f)) solve(n.u, [[0, 0]]);
+        if (/^(ln|log|sqrt|cbrt|root)$/.test(n.f)) denom(n.u);
         if (/^(tan|sec)$/.test(n.f)) solve(n.u, per(.5)); if (/^(cot|csc)$/.test(n.f)) solve(n.u, per(0)); if (n.f === 'tanh') solve(n.u, per(.5, true));
         if (n.f === 'arctan' || n.f === 'arsinh') solve(n.u, [[0, 1], [0, -1]]); if (/^(arcsin|arccos|artanh|arcosh)$/.test(n.f)) solve(n.u, [[1, 0], [-1, 0]]);
       }

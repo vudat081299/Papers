@@ -37,10 +37,11 @@ Kit.define('calc-revolve', function (Kit) {
     function load() {
       var v = M.volume(fn.ast, gn.ast, a.v, b.v, ax.k, ax.c);
       if (v.bad === 'inside') throw { bad: 'trục ' + ax.name + ' cắt ngang miền: chọn trục nằm ngoài khoảng [' + C.num(a.v, 4) + ', ' + C.num(b.v, 4) + ']' };
+      if (v.bad === 'inf') throw { bad: 'f hoặc g ra vô cực tại x = ' + C.num(v.at, 4) + ': miền không bị chặn' };
       if (v.bad || !isFinite(v.v)) throw { bad: 'f hoặc g không xác định trên cả khoảng [' + C.num(a.v, 4) + ', ' + C.num(b.v, 4) + ']' };
-      var lo = Infinity, hi = -Infinity, rm = 0, hole = false, i, x, p, q;
-      for (i = 0; i <= 400; i++) { x = a.v + (b.v - a.v) * (i + .5) / 401; p = fn.f(x); q = gn.f(x); lo = Math.min(lo, p, q); hi = Math.max(hi, p, q); rm = Math.max(rm, v.R(x)); if (ax.k === 'x' && v.r(x) > 1e-9 * (1 + rm)) hole = true; }
-      if (!(hi > lo)) throw { bad: 'f và g trùng nhau: không có miền nào để quay' };
+      var lo = Infinity, hi = -Infinity, wide = 0, rm = 0, hole = false, i, x, p, q;
+      for (i = 0; i <= 400; i++) { x = a.v + (b.v - a.v) * (i + .5) / 401; p = fn.f(x); q = gn.f(x); lo = Math.min(lo, p, q); hi = Math.max(hi, p, q); wide = Math.max(wide, Math.abs(p - q)); rm = Math.max(rm, v.R(x)); if (ax.k === 'x' && v.r(x) > 1e-9 * (1 + rm)) hole = true; }
+      if (!(wide > 1e-9 * Math.max(1, Math.abs(hi), Math.abs(lo)))) throw { bad: 'f và g trùng nhau: không có miền nào để quay' };
       S = { v: v, lo: lo, hi: hi, rm: ax.k === 'x' ? rm : Math.max(Math.abs(a.v - ax.c), Math.abs(b.v - ax.c)), hole: hole };
       eq.set([formula()]); flat(); if (scene) scene.draw();
     }
@@ -53,7 +54,7 @@ Kit.define('calc-revolve', function (Kit) {
         var far = t.map(function (x) { return Math.sign(Math.abs(fn.f(x) - ax.c) - Math.abs(gn.f(x) - ax.c)); }), side = t.every(function (x) { return (fn.f(x) - ax.c) * (gn.f(x) - ax.c) >= -1e-12; });
         if (!cn || !side || !far.every(function (s) { return s === far[0] && s; })) return 'V=\\pi' + I + '\\left(R^2-r^2\\right)dx' + val;
         var o = far[0] > 0 ? F : G, q = far[0] > 0 ? G : F, r = minus(q, cn);
-        return 'V=\\pi' + I + (r === '0' ? '\\left(' + minus(o, cn) + '\\right)^2' : '\\left[\\left(' + minus(o, cn) + '\\right)^2-\\left(' + r + '\\right)^2\\right]') + 'dx' + val;
+        return 'V=\\pi' + I + (r === '0' ? minus(o, cn).length === 1 ? minus(o, cn) + '^2' : '\\left(' + minus(o, cn) + '\\right)^2' : '\\left[\\left(' + minus(o, cn) + '\\right)^2-\\left(' + r + '\\right)^2\\right]') + 'dx' + val;
       }
       var rad = cn ? ax.c <= a.v ? minus({ t: 'v', v: 'x' }, cn) : minus(cn, { t: 'v', v: 'x' }) : 'r';
       return 'V=2\\pi' + I + (/[+-]/.test(rad) ? '\\left(' + rad + '\\right)' : rad) + (one ? '\\left(' + (up[0] > 0 ? minus(F, G) : minus(G, F)) + '\\right)' : '\\,h(x)') + 'dx' + val;
@@ -75,12 +76,14 @@ Kit.define('calc-revolve', function (Kit) {
       var mx = P.x(s.m);
       if (ax.k === 'x') { var far = Math.abs(s.p - ax.c) >= Math.abs(s.q - ax.c) ? s.p : s.q; dim(mx, P.y(ax.c), mx, P.y(far), 'R'); if (s.r > 1e-9) { var nr = far === s.p ? s.q : s.p, qx = Math.min(mx + 16, F.x1 - 14); dim(qx, P.y(ax.c), qx, P.y(nr), 'r'); } }
       else { var my = (P.y(s.p) + P.y(s.q)) / 2; dim(P.x(ax.c), my, mx, my, 'R'); }
-      [['f', fn.f], ['g', gn.f]].forEach(function (k, j) { var X1 = b.v - (b.v - a.v) * .02, v = k[1](X1); if (isFinite(v)) V.text(svg, P.x(b.v) + 3, Kit.clamp(P.y(v) + (j ? 14 : -5), F.y1 + 11, F.y0 - 4), k[0], { class: 'k-t-c k-calc-revolve__n', style: '--c: ' + V.css(j ? 'c5' : 'c1') }); });
+      [['f', fn.f], ['g', gn.f]].forEach(function (k, j) { if (j && !d.g && gn.f(a.v) === 0 && gn.f(b.v) === 0) return; var cs = []; [.9, .75, .6, .4, .2].forEach(function (t) { var X1 = a.v + (b.v - a.v) * t, v = k[1](X1); if (isFinite(v)) cs.push([P.x(X1) - 5, P.y(v) - 24], [P.x(X1) - 5, P.y(v) + 8]); }); var sx0 = P.x(s.x0) - 14, sx1 = P.x(s.x1) + 30, open = cs.filter(function (c) { return c[0] + 10 < sx0 || c[0] > sx1; }), q = C.spot(P, [fn.f, gn.f], 10, 15, open.length ? open : cs); if (q) V.text(svg, q[0], q[1] + 12, k[0], { class: 'k-t-c k-calc-revolve__n', style: '--c: ' + V.css(j ? 'c5' : 'c1') }); });
       var dv = ax.k === 'x' ? Math.PI * (s.R * s.R - s.r * s.r) * s.h : 2 * Math.PI * s.R * s.H * s.h;
       dts[1].textContent = ax.k === 'x' ? 'r' : 'height';
       C.put(read, { R: C.num(s.R, 4), r: C.num(ax.k === 'x' ? s.r : s.H, 4), dv: C.num(dv, 4), s: C.num(S.v.sum(n), 6), v: C.num(S.v.v, 6) });
     }
 
+    /** Nửa chiều dọc trục của khối trong khung 3D. */
+    function tall() { var axial = ax.k === 'x' ? b.v - a.v : S.hi - S.lo, z = 1.1 / axial; return axial / 2 * Kit.clamp(1 / S.rm, z * .75, z * 1.25); }
     /* Khối 3D: trục ngang nằm dọc theo x của khung, trục đứng dựng lên theo z */
     function build(c) {
       var T = sweep * Math.PI / 180, nt = Math.max(3, Math.round(sweep / 9)), Q = [], hz = ax.k === 'x', L = b.v - a.v, k = 1 / S.rm, axial = hz ? L : S.hi - S.lo, ka = 1.1 / axial, i, j;
@@ -110,7 +113,7 @@ Kit.define('calc-revolve', function (Kit) {
       return Q;
     }
     try { load(); } catch (e) { f.need(e.bad == null, e.bad); throw e; }
-    scene = C.scene(box, { h: box.clientWidth < 420 ? 250 : 300, label: 'Solid of revolution', yaw: ax.k === 'x' ? -.55 : -.5, pitch: ax.k === 'x' ? .32 : .55, fit: [1.1, 1.1], build: build });
+    scene = C.scene(box, { h: box.clientWidth < 420 ? 250 : 300, label: 'Solid of revolution', yaw: ax.k === 'x' ? -.55 : -.5, pitch: ax.k === 'x' ? .32 : .55, ext: function () { var t = tall() + .28; return ax.k === 'x' ? [Math.max(1, t), 1] : [1, t]; }, build: build });
     V.onResize(pic, flat);
     V.hold(read, { R: '12.345', r: '12.345', dv: '1,234.5', s: '1,234.567', v: '1,234.567' });
   });

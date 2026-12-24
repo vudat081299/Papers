@@ -1,5 +1,5 @@
 /* LINKED GRAPHS — JS: js/graphs.js */
-.k-calc-graphs { --k-reserve: 974px; }
+.k-calc-graphs { --k-reserve: 967px; }
 @media (max-width: 640px) { .k-calc-graphs { --k-reserve: 1087px; } }
 .k-svg .k-calc-graphs__name { fill: var(--ink); font: italic 600 15px/1 var(--serif, serif); paint-order: stroke; stroke: var(--viz-card); stroke-width: 4px; }
 .k-calc-graphs__tan { stroke: var(--c2); stroke-width: 1.8; }

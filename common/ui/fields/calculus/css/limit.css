@@ -1,5 +1,6 @@
 /* LIMIT — dải epsilon (ngang), delta (dọc). JS: js/limit.js */
-.k-calc-limit { --k-reserve: 813px; }
-@media (max-width: 640px) { .k-calc-limit { --k-reserve: 841px; } }
+.k-calc-limit { --k-reserve: 805px; }
+@media (max-width: 640px) { .k-calc-limit { --k-reserve: 866px; } }
 .k-calc-limit__band { fill: var(--c); fill-opacity: .13; }
 .k-calc-limit__drop { stroke: var(--c2); stroke-width: 1.2; stroke-opacity: .55; }
+@media (max-width: 640px) { .k-calc-limit .k-legend { min-height: calc(2 * 1.7em + var(--s1)); } }      /* nhãn đổi theo hàm: luôn đủ hai dòng */

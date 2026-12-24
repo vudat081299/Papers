@@ -175,6 +175,7 @@ Kit.define('stat', function (Kit) {
   S.drag = function (svg, o) {
     var on = null;
     function key(e) { var t = e.target.closest && e.target.closest('[data-drag]'); return t && t.getAttribute('data-drag'); }
+    svg.addEventListener('touchstart', function (e) { if (key(e) && e.cancelable) e.preventDefault(); }, { passive: false });   // Chromium bỏ qua touch-action trên phần tử con của SVG
     svg.addEventListener('pointerdown', function (e) {
       var k = key(e);
       if (!k || e.button) return;

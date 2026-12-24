@@ -4,23 +4,25 @@
      node tools/check.cjs --since HEAD          # chỉ phần chưa commit
      node tools/check.cjs kits/biology.html …   # đúng các trang này
      node tools/check.cjs --quick | --list      # chỉ kiểm tĩnh + smoke | chỉ in việc sẽ chạy
+     node tools/check.cjs --full                # sửa kit chung: đo dáng cả trang chỉ bị ảnh hưởng gián tiếp
    Kiểm tĩnh: chữ của khuôn còn sót, bảng component (kit-catalog.cjs), glossary, phần tính của ngành, tools/check.sh của phần độc lập.
-   Trên trình duyệt, mỗi trang: smoke.cjs, ui-audit.cjs (nếu có), check-ui.cjs cls; trang có lưới gallery thêm sheet, drag.
+   Trên trình duyệt, mỗi trang: smoke.cjs, ui-audit.cjs (nếu có), check-ui.cjs cls; trang đổi trực tiếp thêm text; có lưới gallery thêm sheet, drag.
+   Sửa kit chung: kit.html là trang đổi trực tiếp, các trang khác là gián tiếp. Mất vài phút: chạy nền.
    BASE: dùng server đang chạy thay vì tự mở. --jobs <n>: số việc cùng lúc (mặc định 3). Thoát mã 1 khi có lỗi. */
 'use strict';
 const fs = require('fs'), path = require('path'), net = require('net'), { spawn, execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), has = p => fs.existsSync(path.join(ROOT, p));
 const argv = process.argv.slice(2), take = (k, d) => { const i = argv.indexOf(k); return i < 0 ? d : argv.splice(i, 2)[1]; }, flag = k => { const i = argv.indexOf(k); return i >= 0 && !!argv.splice(i, 1); };
-const JOBS = +take('--jobs', 3), quick = flag('--quick'), list = flag('--list');
+const JOBS = +take('--jobs', 3), quick = flag('--quick'), full = flag('--full'), list = flag('--list');
 let since = take('--since', '');
 if (argv.some(a => a.startsWith('-'))) { console.log('không có tuỳ chọn ' + argv.find(a => a.startsWith('-')) + '; xem đầu file tools/check.cjs'); process.exit(2); }
 const git = (...a) => execFileSync('git', ['-c', 'core.quotePath=false', ...a], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean);
 const htmlIn = d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith('.html')).map(f => (d === '.' ? '' : d + '/') + f);
 
-const pages = new Set(), scripts = new Map();      // scripts: nhãn → [lệnh, tham số…]
-const page = p => { if (has(p)) pages.add(p); };
+const pages = new Set(), direct = new Set(), scripts = new Map();      // scripts: nhãn → [lệnh, tham số…]
+const near = p => { if (has(p)) pages.add(p); }, page = p => { if (has(p)) { pages.add(p); direct.add(p); } };     // near: bị ảnh hưởng gián tiếp
 const node = (label, ...a) => scripts.set(label, [process.execPath, ...a]);
-const chapters = () => ['01', '06', '10'].forEach(n => htmlIn('llm-foundations/chapters').filter(f => f.includes('/' + n + '-')).forEach(page));
+const chapters = (add = page) => ['01', '06', '10'].forEach(n => htmlIn('llm-foundations/chapters').filter(f => f.includes('/' + n + '-')).forEach(add));
 const glossary = () => node('glossary', 'llm-foundations/tools/check-glossary.cjs');
 function field(id) {
   page(`kits/${id}.html`);
@@ -34,8 +36,9 @@ function affect(f) {
   if (/^common\/ui\/.*\.md$|^kit-reference\.html$/.test(f)) return page('kit-reference.html');
   if (/^common\/ui\/demo\/|^kit\.html$/.test(f)) return page('kit.html');
   if (/^common\/ui\//.test(f)) {
-    ['kit.html', 'kit-reference.html', 'index.html', 'llm-foundations/index.html', ...htmlIn('kits')].forEach(page);
-    chapters();
+    page('kit.html');
+    ['kit-reference.html', 'index.html', 'llm-foundations/index.html', ...htmlIn('kits')].forEach(near);
+    chapters(near);
     return glossary();
   }
   if (/^llm-foundations\//.test(f)) {
@@ -68,7 +71,7 @@ else {
 }
 node('kit-catalog', 'tools/kit-catalog.cjs', '--check');
 
-const P = [...pages].sort(), kitPage = p => /common\/ui\/kit\.js/.test(fs.readFileSync(path.join(ROOT, p), 'utf8')), gallery = P.filter(p => /data-k-gallery=/.test(fs.readFileSync(path.join(ROOT, p), 'utf8')));
+const P = [...pages].sort(), kitPage = p => /common\/ui\/kit\.js/.test(fs.readFileSync(path.join(ROOT, p), 'utf8')), shape = P.filter(p => full || direct.has(p)), gallery = shape.filter(p => /data-k-gallery=/.test(fs.readFileSync(path.join(ROOT, p), 'utf8')));
 const web = [];
 if (P.length) {
   P.forEach(p => web.push(['smoke ' + p, [process.execPath, 'tools/smoke.cjs', p]]));
@@ -76,6 +79,8 @@ if (P.length) {
   if (own.length && has('tools/ui-audit.cjs')) web.push(['ui-audit', [process.execPath, 'tools/ui-audit.cjs', ...own]]);
   if (!quick) {
     if (own.length) for (const w of ['1280', '390']) web.push([`cls ${w}px`, [process.execPath, 'tools/check-ui.cjs', 'cls', ...own, '--w', w]]);
+    const drawn = shape.filter(kitPage);
+    if (drawn.length) for (const w of ['1280', '390']) web.push([`text ${w}px`, [process.execPath, 'tools/check-ui.cjs', 'text', ...drawn, '--w', w]]);
     for (const p of gallery) for (const w of ['1280', '390']) web.push([`sheet ${w}px ${p}`, [process.execPath, 'tools/check-ui.cjs', 'sheet', p, '--w', w]]);
     for (const p of gallery) web.push(['drag ' + p, [process.execPath, 'tools/check-ui.cjs', 'drag', p]]);
   }
