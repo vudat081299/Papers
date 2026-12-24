@@ -140,13 +140,13 @@ Kit.define('thumbs', function () {
       P('M18 14V106H102M116 106H186', { s: 'axis', w: 1 }) + rep(4, function (i) { return tb(18 + 28 * i - 3 + (i ? 0 : 3), 113, 6, 'mute', 2) + P(D('M', 116, 14 + 23 * i, 'H', 186), { s: 'grid', w: .75 }); }) +
       map(bars, function (b, i) { var x = 118 + i * 17.3; return R(x, 106 - 92 * b[0], 6.6, 92 * b[0], 1.5, { f: i === 2 ? 'a' : G([[0, 'g4', 1], [1, 'g3', 1]]) }) + R(x + 7.6, 106 - 92 * b[1], 6.6, 92 * b[1], 1.5, { f: 'g2' }) + tb(x + 3, 113, 8, 'mute', 2); });
   };
-  T.tangent = function () {   // −ln x, −ln(1 − x) và tiếp tuyến thật tại x = .17
-    function X(x) { return 24 + x * 162; } function Y(y) { return 106 - y * 25; }
-    var d = curve(function (p) { return Y(-Math.log((p - 24) / 162)); }, X(.026), 186, 90);
+  T.tangent = function () {   // −ln x, ln(1 − x) hai bên vạch 0 và tiếp tuyến thật tại x = .17
+    function X(x) { return 24 + x * 162; } function Y(y) { return 76 - y * 17.5; }
+    var d = curve(function (p) { return Y(-Math.log((p - 24) / 162)); }, X(.029), 186, 90);
     function tan(x, a, b) { return D('M', X(a), Y(-Math.log(x) - (a - x) / x), 'L', X(b), Y(-Math.log(x) - (b - x) / x)); }
     var y0 = -Math.log(.17), y1 = y0 - .16 / .17;
-    return axes(24, 186, 14, 106) + P(curve(function (p) { return Y(-Math.log(1 - (p - 24) / 162)); }, 24, X(.974), 90), { s: 'g2', w: 1.8 }) + P(under(d, X(.026), 186, 106), { f: fade('g4', .26) }) + P(D('M', X(.17), Y(y0), 'V', Y(y1), 'H', X(.33), 'Z'), { f: 'a', fo: .13 }) + P(D('M', X(.17), Y(y0), 'V', Y(y1), 'H', X(.33)), { s: 'a', w: 1.1, da: '2.5 2.5' }) + P(d, { s: 'g4', w: 2.3 }) +
-      P(tan(.17, .02, .46), { s: 'a', w: 2.1 }) + halo(X(.17), Y(y0), 4.8);
+    return axes(24, 186, 14, 108) + P('M24 76H186', { s: 'axis', w: 1 }) + P(curve(function (p) { return Y(Math.log(1 - (p - 24) / 162)); }, 24, X(.835), 90), { s: 'g2', w: 1.8 }) + P(under(d, X(.029), 186, 76), { f: fade('g4', .26) }) + P(D('M', X(.17), Y(y0), 'V', Y(y1), 'H', X(.33), 'Z'), { f: 'a', fo: .13 }) + P(D('M', X(.17), Y(y0), 'V', Y(y1), 'H', X(.33)), { s: 'a', w: 1.1, da: '2.5 2.5' }) + P(d, { s: 'g4', w: 2.3 }) +
+      P(tan(.17, .02, .5), { s: 'a', w: 2.1 }) + halo(X(.17), Y(y0), 4.8);
   };
   T.distributions = function () {
     function g(m, s, h) { return function (x) { return 88 - h * Math.exp(-(x - m) * (x - m) / (2 * s * s)); }; }
