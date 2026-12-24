@@ -899,6 +899,35 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                 </table></div></div>
                 <p><a href="kit-reference.html#sheet" lang="en">Full API reference</a></p>
               </template>
+              <template id="data-check" data-title="Data check" data-thumb="data-check" data-keywords="soi loi du lieu bang boi do cot sai data quality error cell column raw fixed truoc sau kiem tra lam sach">
+                <p>Bảng dữ liệu có chỗ sai được bôi đỏ. Bấm ô hoặc tiêu đề cột để xem vì sao; đổi giữa <span lang="en">Raw</span>, <span lang="en">Errors</span>, <span lang="en">Fixed</span>.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/components/data-check.js · css/components/data-check.css">
+                  <figure class="k-viz k-data-check">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Data check</span>Four orders, three problems</h3></header>
+                    <script type="application/json">
+                    {
+                      "map": true, "hint": "Bấm một ô có màu để xem vì sao.",
+                      "columns": [
+                        { "name": "order", "group": "Order" },
+                        { "name": "date", "group": "Order" },
+                        { "name": "weekday", "group": "Order", "mark": "bad", "why": "Ngày 1/3/2024 là thứ Sáu, cột này ghi Mon. Tính lại từ ngày nên bỏ cột.", "drop": true },
+                        { "name": "qty", "group": "Amount", "num": true },
+                        { "name": "price", "group": "Amount", "num": true },
+                        { "name": "refunded", "group": "Later", "mark": "leak", "why": "Lúc đặt hàng chưa ai biết đơn này có bị hoàn hay không.", "drop": true }
+                      ],
+                      "rows": [
+                        ["A-01", "2024-03-01", "Mon", "2", "40.0", "no"],
+                        ["A-02", "2024-03-01", "Mon", { "v": "-1", "mark": "bad", "why": "Số lượng không thể âm.", "fix": "1" }, "12.5", "no"],
+                        ["A-03", "2024-03-02", "Tue", "1", "", "yes"],
+                        ["A-04", "2024-03-03", "Wed", "3", { "v": "9999", "mark": "warn", "why": "Gấp hàng trăm lần giá các đơn khác: hỏi lại trước khi dùng." }, "no"]
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Số minh hoạ.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="kit-reference.html#data-check" lang="en">Full API reference</a></p>
+              </template>
               <template id="blocks" data-title="Compare" data-thumb="compare" data-alias="compare" data-keywords="so sanh tot xau pros cons versus hai cot">
                 <p>Hai hoặc ba khối cạnh nhau. Dùng <code>__good</code> / <code>__bad</code> khi một bên rõ ràng tốt hơn.</p>
                 <div class="k-specimen" data-files="css/components/compare.css">
@@ -1572,7 +1601,7 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                   </div>
                   <div class="k-variant" data-label="Chip">
                     <div class="k-btns">
-                      <span class="k-chip">Default</span><span class="k-chip k-chip--accent">New</span><span class="k-chip k-chip--outline">Outline</span>
+                      <span class="k-chip">Default</span><span class="k-chip k-chip--accent">New</span><span class="k-chip k-chip--outline">Outline</span><span class="k-chip k-chip--out">Dropped</span>
                     </div>
                   </div>
                   <div class="k-variant" data-label="Stars">

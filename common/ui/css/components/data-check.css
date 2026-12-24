@@ -1,0 +1,64 @@
+/* BẢNG SOI LỖI — ô, cột sai bôi màu kèm dấu; ba lớp Raw / Errors / Fixed; bản đồ cột. JS: js/components/data-check.js
+   Màu một chỗ: --m (chữ, viền) và --m-bg (nền) theo data-mark. [data-mark] cũng dùng được cho ô của .k-table thường (trường "mark" của khối table). */
+.k-data-check { --k-reserve: 380px; }
+:is(.k-dc__legend i, .k-dc__tile, .k-table th, .k-table td)[data-mark] { --m: var(--ink-3); --m-bg: var(--surface-2); --m-sign: ""; }
+:is(.k-dc__legend i, .k-dc__tile, .k-table th, .k-table td)[data-mark=bad] { --m: var(--danger); --m-bg: color-mix(in srgb, var(--danger) 17%, var(--surface)); --m-sign: "✗"; }
+:is(.k-dc__legend i, .k-dc__tile, .k-table th, .k-table td)[data-mark=leak] { --m: var(--analogy); --m-bg: color-mix(in srgb, var(--analogy) 17%, var(--surface)); --m-sign: "»"; }
+:is(.k-dc__legend i, .k-dc__tile, .k-table th, .k-table td)[data-mark=warn] { --m: var(--warn); --m-bg: color-mix(in srgb, var(--warn) 17%, var(--surface)); --m-sign: "!"; }
+:is(.k-dc__legend i, .k-dc__tile, .k-table th, .k-table td)[data-mark=miss] { --m: var(--ink-3); --m-bg: repeating-linear-gradient(135deg, var(--surface-2) 0 4px, var(--surface) 4px 8px); --m-sign: "∅"; }
+:is(.k-dc__legend i, .k-dc__tile, .k-table th, .k-table td)[data-mark=ok] { --m: var(--ok); --m-bg: color-mix(in srgb, var(--ok) 12%, var(--surface)); --m-sign: "✓"; }
+
+/* Ô có dấu trong bảng thường và trong bảng soi lỗi. !important: thắng sọc ngựa vằn và nền khi rê. */
+.k-table :is(td, th)[data-mark] { background: var(--m-bg) !important; color: var(--m); font-weight: 600; }
+.k-table td[data-mark] b { color: inherit; }
+.k-table :is(td, th)[data-mark]:not([data-mark=miss])::after { content: var(--m-sign) / ""; margin-left: 5px; color: var(--m); font: 700 11px/1 var(--mono); }
+
+/* Ô chỉ theo dấu của cột: nền nhạt, không dấu, để ô sai riêng nổi hơn. */
+.k-table td[data-soft]:not([data-mark=miss]) { background: color-mix(in srgb, var(--m) 7%, var(--surface)) !important; font-weight: 400; }
+.k-table td[data-soft]::after { content: none !important; }
+
+/* Thanh trên: ba lớp và chú giải */
+.k-dc__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
+.k-dc__legend { display: flex; flex-wrap: wrap; gap: 4px var(--s3); margin: 0; padding: 0; list-style: none; color: var(--ink-3); font-size: var(--fs-xs); }
+.k-dc__legend li { display: inline-flex; align-items: center; gap: 6px; margin: 0 !important; }
+.k-dc__legend i { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--m); border-radius: var(--r-2xs); background: var(--m-bg); color: var(--m); font: 700 10px/1 var(--mono); }
+.k-dc__legend i::before { content: var(--m-sign) / ""; }
+.k-dc__legend i[data-mark=miss]::before { content: none; }
+.k-data-check:has([data-view=raw]) .k-dc__legend { visibility: hidden; }
+
+/* Bảng */
+.k-data-check > .k-viz__stage { padding: 0; background: none; }
+.k-dc__scroll { overflow-x: auto; border-top: 1px solid var(--line-2); }
+.k-dc__table :is(th, td) { --ring-gap: -3px; padding-block: 7px; }
+.k-dc__table th { font-family: var(--mono) !important; font-size: 12px !important; }
+.k-dc__hit { position: static; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+.k-dc__table :is(th, td):has(> .k-dc__hit) { position: relative; }
+.k-dc__table thead th:has(> .k-dc__hit) { position: sticky; }
+.k-dc__hit::before { content: ""; position: absolute; inset: 0; }
+.k-dc__table :is(th, td):has(> .k-dc__hit) .k-dc__v { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.k-dc__table :is(th, td):has(> .k-dc__hit[aria-pressed=true]), .k-dc__table th[data-on] { box-shadow: inset 0 0 0 2px var(--accent-strong); }
+@media (pointer: coarse) { .k-dc__table :is(th, td) { height: 44px; vertical-align: middle; } }
+
+/* Lớp Raw: như lúc vừa mở file, chưa tô gì. */
+[data-view=raw] > .k-dc__scroll :is(th, td)[data-mark] { background: var(--surface) !important; color: var(--ink-2); font-weight: 400; }
+[data-view=raw] > .k-dc__scroll th[data-mark] { background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)) !important; font-weight: 600; }
+[data-view=raw] > .k-dc__scroll :is(th, td)[data-mark]::after { content: none; }
+[data-view=raw] > .k-dc__scroll .k-dc__v { text-decoration: none !important; }
+/* Lớp Fixed: chỗ sửa thành xanh, cột bỏ thì gạch. */
+[data-view=fixed] > .k-dc__scroll :is(th, td)[data-fixed] { --m: var(--ok); --m-sign: "✓"; background: color-mix(in srgb, var(--ok) 13%, var(--surface)) !important; color: var(--ok); font-weight: 600; }
+[data-view=fixed] > .k-dc__scroll :is(th, td)[data-fixed]::after { content: "✓" / ""; margin-left: 5px; font: 700 11px/1 var(--mono); }
+[data-view=fixed] > .k-dc__scroll :is(th, td)[data-drop] { background: var(--surface-2) !important; color: var(--ink-3); font-weight: 400; }
+[data-view=fixed] > .k-dc__scroll :is(th, td)[data-drop]::after { content: none; }
+[data-view=fixed] > .k-dc__scroll [data-drop] .k-dc__v { text-decoration: line-through !important; text-decoration-thickness: 1px; }
+
+/* Bản đồ cột */
+.k-dc__map { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4); padding: var(--s4); }
+.k-dc__grp { min-width: 0; }
+.k-dc__grp-t { margin: 0 0 6px; color: var(--ink-3); font: 500 var(--fs-xs)/1.3 var(--sans); }
+.k-dc__tiles { display: flex; flex-wrap: wrap; gap: 4px; }
+.k-dc__tile { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: var(--r-xs); background: var(--surface); color: var(--ink-2); font: 500 12px/1 var(--mono); cursor: pointer; }
+.k-dc__tile[data-mark] { border-color: color-mix(in srgb, var(--m) 55%, transparent); background: var(--m-bg); color: var(--m); font-weight: 700; }
+.k-dc__tile:is([aria-pressed=true], [data-on]) { border-color: var(--accent-strong); box-shadow: inset 0 0 0 1px var(--accent-strong); }
+[data-view=raw] > .k-dc__map .k-dc__tile { border-color: var(--line); background: var(--surface); color: var(--ink-2); font-weight: 500; }
+@media (hover: hover) { .k-dc__tile:hover { border-color: var(--accent-strong); } }
+@media (pointer: coarse) { .k-dc__tile { width: 44px; height: 44px; } }

@@ -46,7 +46,9 @@
     'Review {n} missed': 'Ôn {n} thẻ chưa nhớ', 'Deck finished': 'Hết bộ thẻ', 'Figure {n}': 'Hình {n}', 'Enlarge': 'Phóng to', 'Previous image': 'Ảnh trước', 'Next image': 'Ảnh sau', 'Zoom 2×': 'Phóng 2×', 'Image': 'Ảnh',
     'Go to note': 'Tới chú thích', 'Go to source': 'Tới nguồn', 'Note {n}': 'Chú thích {n}', 'Source {n}': 'Nguồn {n}', 'Back to text': 'Về chỗ đang đọc',
     'Play': 'Phát', 'Pause': 'Dừng', 'Position': 'Vị trí', 'Audio not available': 'Không phát được', 'Loads from {host}': 'Tải từ {host}',
-    'Sort by {name}': 'Sắp xếp theo {name}', 'this column': 'cột này'
+    'Sort by {name}': 'Sắp xếp theo {name}', 'this column': 'cột này',
+    'Raw': 'Thô', 'Errors': 'Chỗ sai', 'Fixed': 'Đã sửa', 'Layer': 'Lớp', 'Data table': 'Bảng dữ liệu',
+    'Wrong': 'Sai', 'From the future': 'Biết trước', 'Suspicious': 'Đáng ngờ', 'Empty': 'Trống', 'Checked': 'Đã kiểm'
   };
   var html = document.documentElement;
   function is(attr) { return /^vi\b/i.test(html.getAttribute(attr) || ''); }
