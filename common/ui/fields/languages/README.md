@@ -18,7 +18,7 @@ Component đặc thù cho trang dạy ngoại ngữ, ngữ văn, ngôn ngữ h�
 
 ### Vocabulary entry — `css/vocab.css`, `js/vocab.js` <!-- #vocab -->
 
-Demo: [kits/languages.html#vocab](../../../../kits/languages.html#vocab)
+Demo: [kits/languages.html#vocab](../../kits/languages.html#vocab)
 
 Dùng cho một từ mới: phiên âm, trọng âm, các dạng, nghĩa, ví dụ, nút đọc.
 
@@ -44,7 +44,7 @@ Dùng cho một từ mới: phiên âm, trọng âm, các dạng, nghĩa, ví d�
 
 ### Parallel text and dialogue — `css/parallel.css`, `js/parallel.js` <!-- #parallel -->
 
-Demo: [kits/languages.html#parallel](../../../../kits/languages.html#parallel)
+Demo: [kits/languages.html#parallel](../../kits/languages.html#parallel)
 
 Dùng cho đoạn song ngữ hoặc hội thoại: thẳng hàng từng câu, ẩn được bản dịch.
 
@@ -70,7 +70,7 @@ Dùng cho đoạn song ngữ hoặc hội thoại: thẳng hàng từng câu, �
 
 ### Annotated text — `css/annotated.css`, `js/annotated.js` <!-- #annotated -->
 
-Demo: [kits/languages.html#annotated](../../../../kits/languages.html#annotated)
+Demo: [kits/languages.html#annotated](../../kits/languages.html#annotated)
 
 Dùng cho đoạn thơ, đoạn văn có chú giải: biện pháp tu từ, từ cổ, hình ảnh.
 
@@ -98,7 +98,7 @@ Dùng cho đoạn thơ, đoạn văn có chú giải: biện pháp tu từ, từ
 
 ### Verse scansion — `css/verse.css`, `js/verse.js` <!-- #verse -->
 
-Demo: [kits/languages.html#verse](../../../../kits/languages.html#verse)
+Demo: [kits/languages.html#verse](../../kits/languages.html#verse)
 
 Dùng cho nhịp và luật thơ: trọng âm tiếng Anh, bằng trắc tiếng Việt.
 
@@ -127,7 +127,7 @@ Dùng cho nhịp và luật thơ: trọng âm tiếng Anh, bằng trắc tiếng
 
 ### Interlinear gloss — `css/gloss.css`, `js/gloss.js` <!-- #gloss -->
 
-Demo: [kits/languages.html#gloss](../../../../kits/languages.html#gloss)
+Demo: [kits/languages.html#gloss](../../kits/languages.html#gloss)
 
 Dùng cho ví dụ ngôn ngữ học theo quy ước Leipzig.
 
@@ -153,7 +153,7 @@ Dùng cho ví dụ ngôn ngữ học theo quy ước Leipzig.
 
 ### Syntax tree — `css/tree.css`, `js/tree.js` <!-- #tree -->
 
-Demo: [kits/languages.html#tree](../../../../kits/languages.html#tree)
+Demo: [kits/languages.html#tree](../../kits/languages.html#tree)
 
 Dùng để vẽ cấu trúc câu từ ngoặc vuông.
 
@@ -177,7 +177,7 @@ Dùng để vẽ cấu trúc câu từ ngoặc vuông.
 
 ### Paradigm table — `css/paradigm.css`, `js/paradigm.js` <!-- #paradigm -->
 
-Demo: [kits/languages.html#paradigm](../../../../kits/languages.html#paradigm)
+Demo: [kits/languages.html#paradigm](../../kits/languages.html#paradigm)
 
 Dùng cho bảng chia động từ, biến cách.
 
@@ -203,7 +203,7 @@ Dùng cho bảng chia động từ, biến cách.
 
 ### Tone contours — `css/tones.css`, `js/tones.js` <!-- #tones -->
 
-Demo: [kits/languages.html#tones](../../../../kits/languages.html#tones)
+Demo: [kits/languages.html#tones](../../kits/languages.html#tones)
 
 Dùng cho thanh điệu: đường cao độ trên thang Chao năm bậc.
 

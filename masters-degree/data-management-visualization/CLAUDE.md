@@ -13,7 +13,7 @@
 - Chỉ nạp font Google. Không build. Trang chủ có mục trang môn và mục đồ án (trỏ trang đồ án); hero trang môn có
   nút sang trang đồ án.
 - Không có cổng riêng. Đo trang (server đang chạy ở gốc repo):
-  `node tools/smoke.cjs masters-degree/data-management-visualization/<file>`.
+  `node common/ui/tools/smoke.cjs masters-degree/data-management-visualization/<file>`.
 - Đo hai chế độ đọc (chạy tay, không phải cổng):
   `python3 masters-degree/data-management-visualization/tools/measure-modes.py <file> -v`.
 

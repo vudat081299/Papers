@@ -16,4 +16,4 @@ Courses); `fraud-detection-project.html` trỏ sang trang dạy Data Science
 (`../data-science-roadmap/`), còn `../system-analysis-design/` trỏ về `business-analytics.html`.
 Đổi tên hay dời một trang thì sửa cả những chỗ trỏ tới nó.
 
-Cổng: không có cổng riêng. Đo trang bằng `node tools/smoke.cjs <trang>` ở gốc repo.
+Cổng: không có cổng riêng. Đo trang bằng `node common/ui/tools/smoke.cjs <trang>` ở gốc repo.

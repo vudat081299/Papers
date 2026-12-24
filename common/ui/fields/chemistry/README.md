@@ -30,7 +30,7 @@ Mọi trường nhận công thức đọc cùng một cách viết:
 
 ### Periodic table — `css/periodic.css`, `js/periodic.js` <!-- #periodic -->
 
-Demo: [kits/chemistry.html#periodic](../../../../kits/chemistry.html#periodic)
+Demo: [kits/chemistry.html#periodic](../../kits/chemistry.html#periodic)
 
 Dùng để tra một nguyên tố, chỉ ra một họ, hoặc cho thấy một tính chất biến đổi theo chu kì và nhóm.
 
@@ -57,7 +57,7 @@ Dùng để tra một nguyên tố, chỉ ra một họ, hoặc cho thấy một
 
 ### Molecule — `css/molecule.css`, `js/molecule.js`, `js/smiles.js` <!-- #molecule -->
 
-Demo: [kits/chemistry.html#molecule](../../../../kits/chemistry.html#molecule)
+Demo: [kits/chemistry.html#molecule](../../kits/chemistry.html#molecule)
 
 Dùng cho công thức cấu tạo: chỉ nhóm chức, đếm electron, so đồng phân, cấu hình R/S và cis/trans.
 
@@ -88,7 +88,7 @@ Dùng cho công thức cấu tạo: chỉ nhóm chức, đếm electron, so đ�
 
 ### Reaction equation — `css/equation.css`, `js/equation.js` <!-- #equation -->
 
-Demo: [kits/chemistry.html#equation](../../../../kits/chemistry.html#equation)
+Demo: [kits/chemistry.html#equation](../../kits/chemistry.html#equation)
 
 Dùng khi dạy cân bằng phương trình hoặc cần chỉ ra khối lượng, điện tích được bảo toàn.
 
@@ -113,7 +113,7 @@ Dùng khi dạy cân bằng phương trình hoặc cần chỉ ra khối lượn
 
 ### Electron configuration — `css/electrons.css`, `js/electrons.js` <!-- #electrons -->
 
-Demo: [kits/chemistry.html#electrons](../../../../kits/chemistry.html#electrons)
+Demo: [kits/chemistry.html#electrons](../../kits/chemistry.html#electrons)
 
 Dùng khi giảng thứ tự điền electron, electron độc thân, ngoại lệ, ion của kim loại chuyển tiếp.
 
@@ -139,7 +139,7 @@ Dùng khi giảng thứ tự điền electron, electron độc thân, ngoại l�
 
 ### Energy profile — `css/energy.css`, `js/energy.js` <!-- #energy -->
 
-Demo: [kits/chemistry.html#energy](../../../../kits/chemistry.html#energy)
+Demo: [kits/chemistry.html#energy](../../kits/chemistry.html#energy)
 
 Dùng cho Ea, ΔH, vai trò của xúc tác, bước quyết định tốc độ.
 
@@ -165,7 +165,7 @@ Dùng cho Ea, ΔH, vai trò của xúc tác, bước quyết định tốc độ
 
 ### Titration curve — `css/titration.css`, `js/titration.js` <!-- #titration -->
 
-Demo: [kits/chemistry.html#titration](../../../../kits/chemistry.html#titration)
+Demo: [kits/chemistry.html#titration](../../kits/chemistry.html#titration)
 
 Dùng cho chuẩn độ axit – bazơ, vùng đệm, cách chọn chỉ thị.
 
@@ -194,7 +194,7 @@ Dùng cho chuẩn độ axit – bazơ, vùng đệm, cách chọn chỉ thị.
 
 ### Hazard label — `css/hazard.css`, `js/hazard.js`, `js/ghs.js` <!-- #hazard -->
 
-Demo: [kits/chemistry.html#hazard](../../../../kits/chemistry.html#hazard)
+Demo: [kits/chemistry.html#hazard](../../kits/chemistry.html#hazard)
 
 Dùng ở đầu bài thực hành, cạnh hoá chất học sinh sẽ cầm; hoặc làm bảng tra chín hình đồ.
 
@@ -221,7 +221,7 @@ Dùng ở đầu bài thực hành, cạnh hoá chất học sinh sẽ cầm; ho
 
 ### Phase diagram — `css/phase.css`, `js/phase.js` <!-- #phase -->
 
-Demo: [kits/chemistry.html#phase](../../../../kits/chemistry.html#phase)
+Demo: [kits/chemistry.html#phase](../../kits/chemistry.html#phase)
 
 Dùng để giải thích điểm sôi đổi theo áp suất, sự thăng hoa, điểm ba, điểm tới hạn.
 

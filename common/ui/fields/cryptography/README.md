@@ -17,7 +17,7 @@ Component đặc thù cho trang dạy mật mã. Trang gắn kit như thường,
 
 ### XOR rows — `css/xor.css`, `js/xor.js` <!-- #xor -->
 
-Demo: [kits/cryptography.html#xor](../../../../kits/cryptography.html#xor)
+Demo: [kits/cryptography.html#xor](../../kits/cryptography.html#xor)
 
 Hàng byte thẳng cột, tính XOR thật: one-time pad, dùng lại khoá, sửa bản mã. Bấm một cột để xem từng bit.
 
@@ -47,7 +47,7 @@ Hàng byte thẳng cột, tính XOR thật: one-time pad, dùng lại khoá, s�
 
 ### Block cipher modes — `css/modes.css`, `js/modes.js` <!-- #modes -->
 
-Demo: [kits/cryptography.html#modes](../../../../kits/cryptography.html#modes)
+Demo: [kits/cryptography.html#modes](../../kits/cryptography.html#modes)
 
 ECB, CBC, CTR, GCM với AES thật: lật một bit rồi xem khối nào đổi; hoặc mã hoá một ảnh để thấy ECB lộ hình.
 
@@ -76,7 +76,7 @@ ECB, CBC, CTR, GCM với AES thật: lật một bit rồi xem khối nào đổ
 
 ### AES state — `css/aes.css`, `js/aes.js` <!-- #aes -->
 
-Demo: [kits/cryptography.html#aes](../../../../kits/cryptography.html#aes)
+Demo: [kits/cryptography.html#aes](../../kits/cryptography.html#aes)
 
 Trạng thái 4 × 4 trước và sau từng bước của từng vòng, đúng FIPS 197. Bấm một ô để xem phép tính của nó.
 
@@ -101,7 +101,7 @@ Trạng thái 4 × 4 trước và sau từng bước của từng vòng, đúng 
 
 ### Hash function — `css/hash.css`, `js/hash.js` <!-- #hash -->
 
-Demo: [kits/cryptography.html#hash](../../../../kits/cryptography.html#hash)
+Demo: [kits/cryptography.html#hash](../../kits/cryptography.html#hash)
 
 SHA-256 thật. Hai cách xem: hiệu ứng tuyết lở giữa hai đầu vào; chuỗi khối Merkle–Damgård và length extension.
 
@@ -125,7 +125,7 @@ SHA-256 thật. Hai cách xem: hiệu ứng tuyết lở giữa hai đầu vào;
 
 ### Modular arithmetic — `css/modular.css`, `js/modular.js` <!-- #modular -->
 
-Demo: [kits/cryptography.html#modular](../../../../kits/cryptography.html#modular)
+Demo: [kits/cryptography.html#modular](../../kits/cryptography.html#modular)
 
 Cộng, nhân, luỹ thừa mod n trên mặt đồng hồ và trên trục k; kèm chu kỳ, phần tử sinh, nghịch đảo.
 
@@ -147,7 +147,7 @@ Cộng, nhân, luỹ thừa mod n trên mặt đồng hồ và trên trục k; k
 
 ### Public-key arithmetic — `css/pubkey.css`, `js/pubkey.js` <!-- #pubkey -->
 
-Demo: [kits/cryptography.html#pubkey](../../../../kits/cryptography.html#pubkey)
+Demo: [kits/cryptography.html#pubkey](../../kits/cryptography.html#pubkey)
 
 RSA, Diffie–Hellman, ElGamal tính từng dòng với số nhỏ, kèm bảng Euclid mở rộng và bảng bình phương và nhân.
 
@@ -172,7 +172,7 @@ RSA, Diffie–Hellman, ElGamal tính từng dòng với số nhỏ, kèm bảng 
 
 ### Protocol — `css/protocol.css`, `js/protocol.js` <!-- #protocol -->
 
-Demo: [kits/cryptography.html#protocol](../../../../kits/cryptography.html#protocol)
+Demo: [kits/cryptography.html#protocol](../../kits/cryptography.html#protocol)
 
 Thông điệp đi giữa hai tới bốn bên, và mỗi bên biết gì sau từng bước: trao đổi khoá, bắt tay TLS, chứng minh Sigma, kẻ đứng giữa.
 
@@ -203,7 +203,7 @@ Thông điệp đi giữa hai tới bốn bên, và mỗi bên biết gì sau t�
 
 ### Elliptic curve — `css/curve.css`, `js/curve.js` <!-- #curve -->
 
-Demo: [kits/cryptography.html#curve](../../../../kits/cryptography.html#curve)
+Demo: [kits/cryptography.html#curve](../../kits/cryptography.html#curve)
 
 Cộng điểm trên y² = x³ + ax + b: trên số thực, trên trường hữu hạn, và dãy bội P, 2P, 3P… Kéo P, Q bằng chuột hoặc phím mũi tên.
 
@@ -228,7 +228,7 @@ Cộng điểm trên y² = x³ + ax + b: trên số thực, trên trường hữ
 
 ### Secret sharing — `css/shamir.css`, `js/shamir.js` <!-- #shamir -->
 
-Demo: [kits/cryptography.html#shamir](../../../../kits/cryptography.html#shamir)
+Demo: [kits/cryptography.html#shamir](../../kits/cryptography.html#shamir)
 
 Shamir k trên n: góp đủ k mảnh thì nội suy Lagrange ra bí mật, thiếu một mảnh thì mọi giá trị vẫn có thể.
 

@@ -9,7 +9,7 @@
 - Trạng thái Đọc liền lưu ở `localStorage['bd-read-all']` (`'1'` = bật). Bật/tắt giữ nguyên chỗ đang đọc.
 - Máy ≤ 640px nút chỉ còn biểu tượng; thanh trên ở 320px không được tràn ngang.
 - Không có cổng riêng. Đo trang (server đang chạy ở gốc repo):
-  `node tools/smoke.cjs masters-degree/big-data-storage-processing/big-data-storage-processing.html`.
+  `node common/ui/tools/smoke.cjs masters-degree/big-data-storage-processing/big-data-storage-processing.html`.
 
 ## Cấu trúc trang
 

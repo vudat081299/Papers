@@ -19,7 +19,7 @@ Component đặc thù cho trang dạy kinh tế, tài chính cơ bản. Trang g�
 
 ### Supply and demand — `css/market.css`, `js/market.js` <!-- #market -->
 
-Demo: [kits/economics.html#market](../../../../kits/economics.html#market)
+Demo: [kits/economics.html#market](../../kits/economics.html#market)
 
 Dùng cho cân bằng thị trường, dịch đường, thuế, trợ cấp, giá trần, giá sàn. Kéo thẳng hai đường hoặc dùng thanh trượt.
 
@@ -49,7 +49,7 @@ Dùng cho cân bằng thị trường, dịch đường, thuế, trợ cấp, gi
 
 ### Production possibilities — `css/ppf.css`, `js/ppf.js` <!-- #ppf -->
 
-Demo: [kits/economics.html#ppf](../../../../kits/economics.html#ppf)
+Demo: [kits/economics.html#ppf](../../kits/economics.html#ppf)
 
 Dùng cho chi phí cơ hội, nguồn lực để không, tăng trưởng, lợi thế so sánh. Chấm kéo được: trên đường, bên trong, hoặc ngoài tầm.
 
@@ -77,7 +77,7 @@ Dùng cho chi phí cơ hội, nguồn lực để không, tăng trưởng, lợi
 
 ### Cost curves — `css/costs.css`, `js/costs.js` <!-- #costs -->
 
-Demo: [kits/economics.html#costs](../../../../kits/economics.html#costs)
+Demo: [kits/economics.html#costs](../../kits/economics.html#costs)
 
 Dùng cho quyết định sản lượng của một hãng: MR = MC, lãi, lỗ, đóng cửa; hãng nhận giá hoặc độc quyền.
 
@@ -102,7 +102,7 @@ Dùng cho quyết định sản lượng của một hãng: MR = MC, lãi, lỗ,
 
 ### Payoff matrix — `css/payoff.css`, `js/payoff.js` <!-- #payoff -->
 
-Demo: [kits/economics.html#payoff](../../../../kits/economics.html#payoff)
+Demo: [kits/economics.html#payoff](../../kits/economics.html#payoff)
 
 Dùng cho lý thuyết trò chơi hai người: phản ứng tốt nhất, chiến lược trội, cân bằng Nash thuần và hỗn hợp.
 
@@ -130,7 +130,7 @@ Dùng cho lý thuyết trò chơi hai người: phản ứng tốt nhất, chi�
 
 ### Lorenz curve — `css/lorenz.css`, `js/lorenz.js` <!-- #lorenz -->
 
-Demo: [kits/economics.html#lorenz](../../../../kits/economics.html#lorenz)
+Demo: [kits/economics.html#lorenz](../../kits/economics.html#lorenz)
 
 Dùng cho bất bình đẳng: phần thu nhập của nhóm nghèo nhất, hệ số Gini, thuế chia lại.
 
@@ -157,7 +157,7 @@ Dùng cho bất bình đẳng: phần thu nhập của nhóm nghèo nhất, hệ
 
 ### Financial statement — `css/statement.css`, `js/statement.js` <!-- #statement -->
 
-Demo: [kits/economics.html#statement](../../../../kits/economics.html#statement)
+Demo: [kits/economics.html#statement](../../kits/economics.html#statement)
 
 Dùng cho báo cáo kết quả kinh doanh, lưu chuyển tiền, bảng cân đối kế toán. Tổng tự cộng, bấm một tổng thì sáng các dòng tạo ra nó.
 
@@ -192,7 +192,7 @@ Dùng cho báo cáo kết quả kinh doanh, lưu chuyển tiền, bảng cân đ
 
 ### Cash-flow timeline — `css/cashflow.css`, `js/cashflow.js` <!-- #cashflow -->
 
-Demo: [kits/economics.html#cashflow](../../../../kits/economics.html#cashflow)
+Demo: [kits/economics.html#cashflow](../../kits/economics.html#cashflow)
 
 Dùng cho giá trị tiền theo thời gian: giá trị hiện tại, giá trị tương lai, lãi kép, NPV, IRR.
 
@@ -217,7 +217,7 @@ Dùng cho giá trị tiền theo thời gian: giá trị hiện tại, giá tr�
 
 ### Circular flow — `css/circular.css`, `js/circular.js` <!-- #circular -->
 
-Demo: [kits/economics.html#circular](../../../../kits/economics.html#circular)
+Demo: [kits/economics.html#circular](../../kits/economics.html#circular)
 
 Dùng cho vòng chu chuyển kinh tế: hai khu vực tới năm khu vực, dòng tiền, dòng hàng, tiền vào so với tiền ra.
 

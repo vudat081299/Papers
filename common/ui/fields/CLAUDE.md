@@ -4,7 +4,7 @@ Luật thiết kế: `../CLAUDE.md`. Cách trang gắn bộ ngành, bảng hàm 
 
 ## Đang có
 
-Bảng do `node tools/kit-catalog.cjs` sinh; đừng sửa tay.
+Bảng do `node common/ui/tools/kit-catalog.cjs` sinh; đừng sửa tay.
 
 <!-- catalog:start -->
 | Ngành | Tiền tố | Component (`kits/<ngành>.html#…`) |
@@ -22,7 +22,7 @@ Bảng do `node tools/kit-catalog.cjs` sinh; đừng sửa tay.
 
 ## Chọn component cho ngành
 
-- Chỉ thứ siêu cần thiết cho người dạy ngành ấy, và bộ chung (bảng ở `../CLAUDE.md`) chưa có. Nút, ô chọn, checkbox, ô nhập, bảng, chip, chú giải: luôn dùng của bộ chung.
+- Chỉ thứ siêu cần thiết cho người dạy ngành ấy, và bộ chung (`../CATALOG.md`) chưa có. Nút, ô chọn, checkbox, ô nhập, bảng, chip, chú giải: luôn dùng của bộ chung.
 - Nhiều ngành dùng được thì đưa vào bộ chung. Không sửa file nền để phục vụ riêng một ngành.
 - Nhận dữ liệu của người dạy (JSON trong `figure`), không phải hình demo cứng: sửa số, sửa chữ là đổi hình. Hằng số của ngành (bảng tuần hoàn, bảng mã) ở JS.
 - Số liệu thật, trích dẫn, hằng số: tra nguồn và ghi nguồn. Số tự đặt: ghi "Số minh hoạ".
@@ -40,13 +40,13 @@ Một tên cho mọi chỗ, `<p>` là tiền tố ngắn của ngành (`bio`, `c
 
 ## Thêm một ngành
 
-1. `cp templates/field.html kits/<ngành>.html`; làm theo ghi chú đầu file.
+1. `cp common/ui/templates/field.html common/ui/kits/<ngành>.html`; làm theo ghi chú đầu file.
 2. `common/ui/fields/<ngành>/kit.js`: chép của `biology/`, đổi `field`, `prefix`, `modules`. Chỉ liệt kê file đã có.
    Module cần thêm file: `{ name: 'codons', files: ['js/genetic-code.js', 'js/codons.js'] }`; cần module khác của kit: thêm `deps: ['math']`.
 3. `kit.css`: chỉ `@import url("css/<tên>.css");`.
 4. Từng component (mục dưới), rồi `js/thumbs.js`, `README.md`, `kits/data/<ngành>.json`.
 5. `../js/components/field-switch.js`: thêm một dòng `{ id, title, icon }` vào `FIELDS`. Trang chưa xong thì thêm `soon: true` (mờ, không bấm được); xong thì bỏ.
-6. `node tools/kit-catalog.cjs` rồi `node tools/check.cjs kits/<ngành>.html`.
+6. `node common/ui/tools/kit-catalog.cjs` rồi `node tools/check.cjs common/ui/kits/<ngành>.html`.
 
 ## Thêm một component
 

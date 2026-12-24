@@ -1,17 +1,16 @@
 #!/usr/bin/env node
-/* tools/check-ui.cjs — chụp và đo UI trong trình duyệt thật (Playwright, Chromium). smoke.cjs lo lỗi console và tràn ngang; file này lo dáng và độ đứng yên.
-     node tools/check-ui.cjs shot  <trang[#id]> <out.png> [--w 1280] [--h 900] [--dark] [--full] [--sheet]
-     node tools/check-ui.cjs sheet <trang…> [--w 1280] [--only id,id]   mở từng ô của lưới, bấm mọi nút: tấm và hình không đổi chiều cao, nút không rời chỗ
-     node tools/check-ui.cjs cls   <trang…> [--w 1280] [--slow]         tổng layout shift lúc tải ≤ 0.05
-     node tools/check-ui.cjs drag  <trang…> [--only id,id]              ngón tay kéo mọi tay cầm của hình: tay cầm đi, trang không cuộn
-     node tools/check-ui.cjs text  <trang…> [--w 1280] [--only id,id]   chữ trong SVG đè lên nhau, kể cả khi kéo thanh trượt (thử năm mức)
-     node tools/check-ui.cjs gap   <trang[#id]> '<selector>' [--at 0.5]  khe giữa các phần tử cạnh nhau (hay các vạch trong một
+/* common/ui/tools/check-ui.cjs — chụp và đo UI trong trình duyệt thật (Playwright, Chromium). smoke.cjs lo lỗi console và tràn ngang; file này lo dáng và độ đứng yên.
+     node common/ui/tools/check-ui.cjs shot  <trang[#id]> <out.png> [--w 1280] [--h 900] [--dark] [--full] [--sheet]
+     node common/ui/tools/check-ui.cjs sheet <trang…> [--w 1280] [--only id,id]   mở từng ô của lưới, bấm mọi nút: tấm và hình không đổi chiều cao, nút không rời chỗ
+     node common/ui/tools/check-ui.cjs cls   <trang…> [--w 1280] [--slow]         tổng layout shift lúc tải ≤ 0.05
+     node common/ui/tools/check-ui.cjs drag  <trang…> [--only id,id]              ngón tay kéo mọi tay cầm của hình: tay cầm đi, trang không cuộn
+     node common/ui/tools/check-ui.cjs text  <trang…> [--w 1280] [--only id,id]   chữ trong SVG đè lên nhau, kể cả khi kéo thanh trượt (thử năm mức)
+     node common/ui/tools/check-ui.cjs gap   <trang[#id]> '<selector>' [--at 0.5]  khe giữa các phần tử cạnh nhau (hay các vạch trong một
                                                                        phần tử) bằng nhau, ≥ 2px, ở 8 cỡ màn × tỉ lệ điểm ảnh
    --sheet: chỉ chụp tấm đang mở (#id). --w < 700: màn cảm ứng. gap --at: đo ở bao nhiêu phần chiều cao phần tử (tránh chữ).
    BASE đổi gốc URL (mặc định http://127.0.0.1:8000/). -v: in cả trang sạch. Thoát mã 1 khi có lỗi, 2 khi gọi sai. */
 'use strict';
-const { chromium } = require('playwright');
-const BASE = (process.env.BASE || 'http://127.0.0.1:8000/').replace(/\/?$/, '/');
+const { chromium } = require('playwright'), { BASE } = require('./root.cjs');
 const FLAGS = { '--dark': 0, '--full': 0, '--sheet': 0, '--slow': 0, '-v': 0, '--w': 1, '--h': 1, '--only': 1, '--at': 1 };
 const opt = {}, args = [];
 for (let i = 2; i < process.argv.length; i++) {

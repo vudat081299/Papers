@@ -1,0 +1,21 @@
+{
+  "about": "Cấu hình của common/ui/tools/lint.cjs. standalone: trang cũ có CSS, JS riêng; không thêm trang mới vào đây.",
+  "standalone": [
+    "masters-degree/big-data-storage-processing/big-data-storage-processing.html",
+    "masters-degree/business-analytics/business-analytics.html",
+    "masters-degree/business-analytics/fraud-detection-project.html",
+    "masters-degree/class-schedule/index.html",
+    "masters-degree/data-management-visualization/data-management-visualization.html",
+    "masters-degree/data-management-visualization/mock-exam.html",
+    "masters-degree/data-management-visualization/sports-monitoring-build.html",
+    "masters-degree/data-management-visualization/sports-monitoring-project.html",
+    "masters-degree/data-science-roadmap/data-science-roadmap.html",
+    "masters-degree/data-science-roadmap/roadmap.html",
+    "masters-degree/research-proposal-project/research-proposal-project.html",
+    "masters-degree/system-analysis-design/social-housing-chatbot-project.html",
+    "masters-degree/thesis-topic-selector/thesis-topic-selector.html",
+    "md-annotate/index.html",
+    "pages/probability-statistics.html",
+    "step-planner/index.html"
+  ]
+}

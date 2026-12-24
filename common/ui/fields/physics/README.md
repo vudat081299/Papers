@@ -33,7 +33,7 @@ Component đặc thù cho trang dạy vật lý. Trang gắn kit như thường,
 
 ### Free-body diagram — `css/forces.css`, `js/forces.js` <!-- #forces -->
 
-Demo: [kits/physics.html#forces](../../../../kits/physics.html#forces)
+Demo: [kits/physics.html#forces](../../kits/physics.html#forces)
 
 Dùng khi cần chỉ ra mọi lực lên một vật, thành phần theo hai trục và hợp lực; mặt phẳng ngang, mặt nghiêng, vật treo.
 
@@ -65,7 +65,7 @@ Dùng khi cần chỉ ra mọi lực lên một vật, thành phần theo hai tr
 
 ### Motion graphs — `css/motion.css`, `js/motion.js` <!-- #motion -->
 
-Demo: [kits/physics.html#motion](../../../../kits/physics.html#motion)
+Demo: [kits/physics.html#motion](../../kits/physics.html#motion)
 
 Dùng cho chuyển động thẳng theo từng đoạn, rơi tự do, bài toán đuổi kịp.
 
@@ -91,7 +91,7 @@ Dùng cho chuyển động thẳng theo từng đoạn, rơi tự do, bài toán
 
 ### Projectile motion — `css/projectile.css`, `js/projectile.js` <!-- #projectile -->
 
-Demo: [kits/physics.html#projectile](../../../../kits/physics.html#projectile)
+Demo: [kits/physics.html#projectile](../../kits/physics.html#projectile)
 
 Dùng cho ném xiên, ném ngang, so các góc ném. Không có lực cản.
 
@@ -116,7 +116,7 @@ Dùng cho ném xiên, ném ngang, so các góc ném. Không có lực cản.
 
 ### Energy bars — `css/energy.css`, `js/energy.js` <!-- #energy -->
 
-Demo: [kits/physics.html#energy](../../../../kits/physics.html#energy)
+Demo: [kits/physics.html#energy](../../kits/physics.html#energy)
 
 Dùng cho bảo toàn cơ năng, ma sát sinh nhiệt, câu hỏi "có qua được đỉnh không".
 
@@ -141,7 +141,7 @@ Dùng cho bảo toàn cơ năng, ma sát sinh nhiệt, câu hỏi "có qua đư�
 
 ### Circuit diagram — `css/circuit.css`, `js/circuit.js` <!-- #circuit -->
 
-Demo: [kits/physics.html#circuit](../../../../kits/physics.html#circuit)
+Demo: [kits/physics.html#circuit](../../kits/physics.html#circuit)
 
 Dùng cho mạch một chiều nối tiếp, song song. Ký hiệu theo IEC 60617.
 
@@ -172,7 +172,7 @@ Dùng cho mạch một chiều nối tiếp, song song. Ký hiệu theo IEC 6061
 
 ### Field lines — `css/field.css`, `js/field.js` <!-- #field -->
 
-Demo: [kits/physics.html#field](../../../../kits/physics.html#field)
+Demo: [kits/physics.html#field](../../kits/physics.html#field)
 
 Dùng cho điện trường của một tới sáu điện tích điểm trong chân không.
 
@@ -198,7 +198,7 @@ Dùng cho điện trường của một tới sáu điện tích điểm trong c
 
 ### Ray diagram — `css/rays.css`, `js/rays.js` <!-- #rays -->
 
-Demo: [kits/physics.html#rays](../../../../kits/physics.html#rays)
+Demo: [kits/physics.html#rays](../../kits/physics.html#rays)
 
 Dùng cho ảnh qua thấu kính mỏng, gương cầu.
 
@@ -223,7 +223,7 @@ Dùng cho ảnh qua thấu kính mỏng, gương cầu.
 
 ### Wave — `css/wave.css`, `js/wave.js` <!-- #wave -->
 
-Demo: [kits/physics.html#wave](../../../../kits/physics.html#wave)
+Demo: [kits/physics.html#wave](../../kits/physics.html#wave)
 
 Dùng cho bước sóng và chu kỳ, giao thoa, sóng dừng, phách.
 

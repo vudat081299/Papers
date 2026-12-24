@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* tools/compare-snapshots.cjs — so hai thư mục do tools/snapshot-text.cjs ghi ra, báo chữ mất / thêm / đổi của từng trang.
-   Chạy:  node tools/compare-snapshots.cjs <trước> <sau> [tên-file.json …]
+/* common/ui/tools/compare-snapshots.cjs — so hai thư mục do common/ui/tools/snapshot-text.cjs ghi ra, báo chữ mất / thêm / đổi của từng trang.
+   Chạy:  node common/ui/tools/compare-snapshots.cjs <trước> <sau> [tên-file.json …]
    Khác nhau chỉ ở khoảng trắng (bỏ hết khoảng trắng thì bằng nhau): báo "whitespace only", không tính lỗi.
    Không tính lỗi: thời gian đọc "~N min read" (kit tự đếm), tên thẻ trong attrs (<i lang=en> ≈ <span lang=en><em>).
    Thoát mã 1 nếu có khác biệt thật. */
@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 
 const [A, B, ...only] = process.argv.slice(2);
-if (!A || !B) { console.error('usage: node tools/compare-snapshots.cjs <before-dir> <after-dir> [file.json …]'); process.exit(2); }
+if (!A || !B) { console.error('usage: node common/ui/tools/compare-snapshots.cjs <before-dir> <after-dir> [file.json …]'); process.exit(2); }
 
 const squash = x => JSON.stringify(x).replace(/\s+/g, '');
 

@@ -4,7 +4,7 @@
      curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A
    Xuất: Kit.lib(name) → Promise (nạp css + js một lần, js theo thứ tự, có integrity; xong khi mọi global có mặt),
          Kit.libs (registry, chỉ đọc), Kit.font(name) (preconnect + stylesheet), Kit.fonts, Kit.embeds (nơi nhúng video được phép).
-   Node (tools/smoke.cjs) require file này để lấy danh sách host được phép: require(...).hosts. */
+   Node (common/ui/tools/smoke.cjs) require file này để lấy danh sách host được phép: require(...).hosts. */
 (function (root) {
   'use strict';
   var JSD = 'https://cdn.jsdelivr.net/npm/';

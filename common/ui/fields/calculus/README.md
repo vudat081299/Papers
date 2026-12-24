@@ -39,7 +39,7 @@ Component đặc thù cho trang dạy giải tích. Trang gắn kit như thườ
 
 ### Limit — `css/limit.css`, `js/limit.js` <!-- #limit -->
 
-Demo: [kits/calculus.html#limit](../../../../kits/calculus.html#limit)
+Demo: [kits/calculus.html#limit](../../kits/calculus.html#limit)
 
 Dùng cho giới hạn hai phía, tính liên tục, định nghĩa ε–δ, giới hạn vô cực và ở vô cực.
 
@@ -64,7 +64,7 @@ Dùng cho giới hạn hai phía, tính liên tục, định nghĩa ε–δ, gi�
 
 ### Linked graphs — `css/graphs.css`, `js/graphs.js` <!-- #graphs -->
 
-Demo: [kits/calculus.html#graphs](../../../../kits/calculus.html#graphs)
+Demo: [kits/calculus.html#graphs](../../kits/calculus.html#graphs)
 
 Dùng khi cần nối đồ thị của hàm với đạo hàm hoặc nguyên hàm; định nghĩa đạo hàm bằng cát tuyến; định lý cơ bản của giải tích.
 
@@ -87,7 +87,7 @@ Dùng khi cần nối đồ thị của hàm với đạo hàm hoặc nguyên h�
 
 ### Variation table — `css/variation.css`, `js/variation.js` <!-- #variation -->
 
-Demo: [kits/calculus.html#variation](../../../../kits/calculus.html#variation)
+Demo: [kits/calculus.html#variation](../../kits/calculus.html#variation)
 
 Dùng cho khảo sát hàm số, tìm giá trị lớn nhất và nhỏ nhất trên một khoảng.
 
@@ -117,7 +117,7 @@ Dùng cho khảo sát hàm số, tìm giá trị lớn nhất và nhỏ nhất t
 
 ### Riemann sums — `css/riemann.css`, `js/riemann.js` <!-- #riemann -->
 
-Demo: [kits/calculus.html#riemann](../../../../kits/calculus.html#riemann)
+Demo: [kits/calculus.html#riemann](../../kits/calculus.html#riemann)
 
 Dùng cho định nghĩa tích phân và so sánh các cách tính gần đúng.
 
@@ -141,7 +141,7 @@ Dùng cho định nghĩa tích phân và so sánh các cách tính gần đúng.
 
 ### Taylor polynomial — `css/taylor.css`, `js/taylor.js` <!-- #taylor -->
 
-Demo: [kits/calculus.html#taylor](../../../../kits/calculus.html#taylor)
+Demo: [kits/calculus.html#taylor](../../kits/calculus.html#taylor)
 
 Dùng cho đa thức Taylor, Maclaurin, sai số và bán kính hội tụ.
 
@@ -164,7 +164,7 @@ Dùng cho đa thức Taylor, Maclaurin, sai số và bán kính hội tụ.
 
 ### Solid of revolution — `css/revolve.css`, `js/revolve.js` <!-- #revolve -->
 
-Demo: [kits/calculus.html#revolve](../../../../kits/calculus.html#revolve)
+Demo: [kits/calculus.html#revolve](../../kits/calculus.html#revolve)
 
 Dùng cho thể tích khối tròn xoay bằng đĩa, vòng, vỏ trụ.
 
@@ -188,7 +188,7 @@ Dùng cho thể tích khối tròn xoay bằng đĩa, vòng, vỏ trụ.
 
 ### Slope field — `css/slope.css`, `js/slope.js` <!-- #slope -->
 
-Demo: [kits/calculus.html#slope](../../../../kits/calculus.html#slope)
+Demo: [kits/calculus.html#slope](../../kits/calculus.html#slope)
 
 Dùng cho phương trình vi phân cấp một y′ = f(x, y) và các phương pháp số.
 
@@ -211,7 +211,7 @@ Dùng cho phương trình vi phân cấp một y′ = f(x, y) và các phương 
 
 ### Contour map — `css/contour.css`, `js/contour.js` <!-- #contour -->
 
-Demo: [kits/calculus.html#contour](../../../../kits/calculus.html#contour)
+Demo: [kits/calculus.html#contour](../../kits/calculus.html#contour)
 
 Dùng cho hàm hai biến: đường mức, gradient, đạo hàm theo hướng, điểm tới hạn, cực trị có điều kiện.
 
@@ -238,7 +238,7 @@ Dùng cho hàm hai biến: đường mức, gradient, đạo hàm theo hướng,
 
 ### Worked steps — `css/steps.css`, `js/steps.js` <!-- #steps -->
 
-Demo: [kits/calculus.html#steps](../../../../kits/calculus.html#steps)
+Demo: [kits/calculus.html#steps](../../kits/calculus.html#steps)
 
 Dùng khi cần lời giải mở dần, mỗi dòng gọi tên quy tắc.
 

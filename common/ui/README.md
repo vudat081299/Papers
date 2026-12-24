@@ -2,14 +2,14 @@
 
 Mọi page của repo, ở bất kỳ độ sâu nào, dùng chung bộ này. Không build. Thư viện, font ngoài chỉ nạp qua `Kit.lib` / `Kit.font` (mục External libraries).
 
-- Đọc file này thành trang: [`kit-reference.html`](../../kit-reference.html) (tìm theo tên component, hàm, class).
-- Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở gốc repo.
+- Đọc file này thành trang: [`kit-reference.html`](kit-reference.html) (tìm theo tên component, hàm, class).
+- Mẫu chạy thật của từng component: [`kit.html`](kit.html).
 - Định dạng file nội dung JSON: [`CONTENT-SCHEMA.md`](CONTENT-SCHEMA.md).
-- Khuôn trang: [`templates/page.html`](../../templates/page.html) (page một file), [`templates/chapter.html`](../../templates/chapter.html) (chương).
+- Khuôn trang: [`templates/page.html`](templates/page.html) (page một file), [`templates/chapter.html`](templates/chapter.html) (chương).
 
 ## Setup <!-- #setup -->
 
-Demo: [kit.html#setup](../../kit.html#setup)
+Demo: [kit.html#setup](kit.html#setup)
 
 ```html
 <!-- trong <head>; đường dẫn tương đối tới gốc repo (llm-foundations/chapters/ → ../../) -->
@@ -20,6 +20,8 @@ Demo: [kit.html#setup](../../kit.html#setup)
 - Hai dòng là đủ. `kit.js` tự định vị (`document.currentScript.src`) rồi nạp mọi thứ khác tương đối với chính nó.
 - Đặt `kit.js` trong `<head>`, không `defer`: file nhỏ, chỉ áp theme đã lưu rồi chờ DOM. Có `defer` vẫn chạy, chỉ có thể chớp màu
   khi người dùng đã chọn theme khác hệ điều hành.
+- Đưa kit sang repo khác: chép nguyên thư mục này, đặt ở đâu cũng được. `kit.html`, `kits/` và công cụ trong `tools/` (cần Node, Playwright) chạy ngay. Phải sửa:
+  link về trang chủ (`../../index.html`, `../../../index.html`) trong các trang mẫu, `data-k-md-source` trong `kit-reference.html`, đường `common/ui/` trong tài liệu nếu đặt chỗ khác.
 - Không dùng đường dẫn tuyệt đối `/…`: site chạy dưới `/Papers/` trên GitHub Pages.
 - Chạy ở máy: `python3 -m http.server` ở gốc repo, mở `http://localhost:8000/`. Trang có `data-k-content` (nội dung ở JSON) cần HTTP;
   trang không có thì `file://` cũng chạy (module là script thường).
@@ -136,7 +138,7 @@ Component của một ngành không khai ở đây: xem [Field kits](#field-kits
 
 ## Field kits <!-- #field-kits -->
 
-Demo: [kits/biology.html](../../kits/biology.html)
+Demo: [kits/biology.html](kits/biology.html)
 
 Bộ theo ngành: `common/ui/fields/<ngành>/`, chỉ chứa component đặc thù của ngành. Nút, thẻ, bảng, mục lục… vẫn lấy ở bộ chung. Trang dùng thì thêm hai dòng dưới `kit.css`, `kit.js`:
 
@@ -210,7 +212,7 @@ Kit.dataFigure.set(fig, data);   // thay dữ liệu lúc chạy, dựng lại h
 - Lỗi mạng / sai SRI / thiếu global / CDN treo quá hạn: `console.error` một dòng và reject; component tự lùi (KaTeX: giữ nguyên TeX, hiện `.k-callout--warn`;
   markdown: hiện chữ thô). Thư viện tới muộn thì cả hai tự dựng lại.
 - Promise lỗi không được nhớ: gọi lại `Kit.lib(name)` thì nạp lại.
-- `tools/smoke.cjs` `require` file này: request ra host không có trong registry là lỗi.
+- `common/ui/tools/smoke.cjs` `require` file này: request ra host không có trong registry là lỗi.
 
 Đang khai báo:
 
@@ -371,7 +373,7 @@ Khung của một trang: thanh trên, cột đọc, mục lục, mục, chuyển
 
 ### App shell — `layout.css`, `nav.css`, `nav.js`, `scroll-progress.js` <!-- #shell -->
 
-Demo: [kit.html#shell](../../kit.html#shell)
+Demo: [kit.html#shell](kit.html#shell)
 
 Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên phải, chân trang. Cả file, lưu vào `pages/` là chạy
 (bản mẫu: `demo/shell.html`; có cột trái: `demo/shell-sidebar.html`):
@@ -470,7 +472,7 @@ Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên 
 
 ### Page sidebar — `sidebar.css`, `sidenav.css`, `core/sidenav.js`, `sidebar.js` <!-- #page-sidebar -->
 
-Demo: [kit.html#sidebar](../../kit.html#sidebar)
+Demo: [kit.html#sidebar](kit.html#sidebar)
 
 Tuỳ chọn, cho trang cần một danh sách dài luôn ở bên trái: danh sách chương, danh mục, mục lục dài. Một thẻ, ngay sau thanh trên, con trực tiếp của `body`; kit dựng danh sách,
 nút ẩn / hiện, tấm trượt.
@@ -528,7 +530,7 @@ Dùng cho nút sáng / tối trên thanh trên. Chưa chọn thì theo hệ đi�
 
 ### Table of contents — `toc.css`, `toc.js` <!-- #toc -->
 
-Demo: [kit.html#toc](../../kit.html#toc)
+Demo: [kit.html#toc](kit.html#toc)
 
 Dùng cho trang dài: danh sách "On this page" bên phải, tô mục đang đọc. Một khung trong bài cũng có mục lục riêng được.
 
@@ -583,7 +585,7 @@ Dùng để chia bài thành mục, gắn nhãn độ sâu.
 
 ### Pager — `pager.css`, `pager.js` <!-- #pager -->
 
-Demo: [kit.html#pager](../../kit.html#pager)
+Demo: [kit.html#pager](kit.html#pager)
 
 Dùng ở cuối chương để sang chương trước, sau.
 
@@ -596,7 +598,7 @@ Dùng ở cuối chương để sang chương trước, sau.
 
 ### Footer — `footer.css` <!-- #footer -->
 
-Demo: [kit.html#footer](../../kit.html#footer)
+Demo: [kit.html#footer](kit.html#footer)
 
 ```html
 <footer class="k-footer"><div class="k-footer__in">
@@ -610,7 +612,7 @@ Demo: [kit.html#footer](../../kit.html#footer)
 
 ### File tree — `tree.css`, `tree.js` <!-- #tree -->
 
-Demo: [kit.html#tree](../../kit.html#tree)
+Demo: [kit.html#tree](kit.html#tree)
 
 Dùng cho danh sách folder, file; hoặc danh mục nhiều cấp.
 
@@ -654,7 +656,7 @@ Dùng cho danh sách folder, file; hoặc danh mục nhiều cấp.
 
 ### Sidebar — `sidebar.css`, `sidebar.js` <!-- #sidebar -->
 
-Demo: [kit.html#sidebar](../../kit.html#sidebar)
+Demo: [kit.html#sidebar](kit.html#sidebar)
 
 Dùng khi cần một cột bên trong một khung của bài: chứa cây, danh sách hay nội dung bất kỳ, thu gọn được. Cột trái của cả trang: mục Page sidebar.
 
@@ -693,7 +695,7 @@ Nút, dropdown, ô nhập, tabs.
 
 ### Buttons — `button.css` (CSS only) <!-- #buttons -->
 
-Demo: [kit.html#buttons](../../kit.html#buttons)
+Demo: [kit.html#buttons](kit.html#buttons)
 
 Dùng cho mọi nút và nhóm nút.
 
@@ -727,7 +729,7 @@ Dùng cho mọi nút và nhóm nút.
 
 ### Dropdown — `dropdown.css`, `dropdown.js` <!-- #dropdown -->
 
-Demo: [kit.html#dropdown](../../kit.html#dropdown)
+Demo: [kit.html#dropdown](kit.html#dropdown)
 
 Dùng cho chọn một giá trị (select) và menu hành động.
 
@@ -793,7 +795,7 @@ Dùng cho chọn một giá trị (select) và menu hành động.
 
 ### Inputs and sliders — `controls.css`, `range.css`, `range.js` <!-- #controls -->
 
-Demo: [kit.html#controls](../../kit.html#controls)
+Demo: [kit.html#controls](kit.html#controls)
 
 Dùng cho ô chữ, ô chọn, thanh trượt, nhất là dưới một hình.
 
@@ -834,7 +836,7 @@ Dùng cho ô chữ, ô chọn, thanh trượt, nhất là dưới một hình.
 
 ### Search and empty state — `search.css`, `search.js` <!-- #search -->
 
-Demo: [kit.html#search-field](../../kit.html#search-field)
+Demo: [kit.html#search-field](kit.html#search-field)
 
 Ô tìm cho danh sách dài; khối rỗng khi danh sách không có gì.
 
@@ -854,7 +856,7 @@ Demo: [kit.html#search-field](../../kit.html#search-field)
 
 ### Checkbox, radio, switch — `choice.css`, `marks.css` (CSS only) <!-- #choice -->
 
-Demo: [kit.html#choice](../../kit.html#choice)
+Demo: [kit.html#choice](kit.html#choice)
 
 Dùng cho bật / tắt trong form; input gốc của trình duyệt, vẽ lại bằng CSS.
 
@@ -875,7 +877,7 @@ Dùng cho bật / tắt trong form; input gốc của trình duyệt, vẽ lại
 
 ### Tabs — `tabs.css`, `tabs.js` <!-- #tabs -->
 
-Demo: [kit.html#tabs](../../kit.html#tabs)
+Demo: [kit.html#tabs](kit.html#tabs)
 
 Dùng cho vài khối cùng cấp, mỗi lúc xem một khối.
 
@@ -897,7 +899,7 @@ Khối nội dung trong bài: mở đầu, ghi chú, so sánh, thuật ngữ, c�
 
 ### Hero — `hero.css` <!-- #hero -->
 
-Demo: [kit.html#hero](../../kit.html#hero)
+Demo: [kit.html#hero](kit.html#hero)
 
 Dùng ở đầu trang: tên khái niệm, tên tiếng Việt, một câu dẫn.
 
@@ -922,7 +924,7 @@ Dùng ở đầu trang: tên khái niệm, tên tiếng Việt, một câu dẫn
 
 ### TL;DR and callouts — `callout.css` <!-- #callouts #tldr -->
 
-Demo: [kit.html#tldr](../../kit.html#tldr) · [kit.html#callouts](../../kit.html#callouts)
+Demo: [kit.html#tldr](kit.html#tldr) · [kit.html#callouts](kit.html#callouts)
 
 Dùng TL;DR cho ý chính đầu trang; callout cho ghi chú, cảnh báo, ví von, phần chuyên sâu.
 
@@ -943,7 +945,7 @@ Dùng TL;DR cho ý chính đầu trang; callout cho ghi chú, cảnh báo, ví v
 
 ### Compare and flow — `compare.css`, `flow.css` <!-- #flow #blocks #compare -->
 
-Demo: [kit.html#blocks](../../kit.html#blocks) · [kit.html#flow](../../kit.html#flow)
+Demo: [kit.html#blocks](kit.html#blocks) · [kit.html#flow](kit.html#flow)
 
 Dùng compare để đặt hai, ba khối cạnh nhau; flow cho chuỗi bước, mốc thời gian.
 
@@ -964,7 +966,7 @@ Dùng compare để đặt hai, ba khối cạnh nhau; flow cho chuỗi bước,
 
 ### Before / after — `before-after.css`, `before-after.js` <!-- #before-after -->
 
-Demo: [kit.html#before-after](../../kit.html#before-after)
+Demo: [kit.html#before-after](kit.html#before-after)
 
 Dùng khi hai ảnh cùng góc nhìn: bản đồ hai thời, tranh trước và sau phục chế.
 
@@ -979,7 +981,7 @@ Dùng khi hai ảnh cùng góc nhìn: bản đồ hai thời, tranh trước và
 
 ### Term tooltip — `term-tooltip.css`, `tooltip.js` <!-- #terms #tooltip -->
 
-Demo: [kit.html#terms](../../kit.html#terms)
+Demo: [kit.html#terms](kit.html#terms)
 
 Dùng cho thuật ngữ tiếng Anh cần giải thích tại chỗ.
 
@@ -1002,7 +1004,7 @@ Dùng cho thuật ngữ tiếng Anh cần giải thích tại chỗ.
 
 ### Formula — `formula.css`, `math.js` <!-- #formula -->
 
-Demo: [kit.html#formula](../../kit.html#formula)
+Demo: [kit.html#formula](kit.html#formula)
 
 Dùng cho công thức TeX, trong câu hoặc đóng khung có chú giải ký hiệu.
 
@@ -1025,7 +1027,7 @@ Dùng cho công thức TeX, trong câu hoặc đóng khung có chú giải ký h
 
 ### Code block — `code-block.css`, `code-block.js` <!-- #codeblock -->
 
-Demo: [kit.html#codeblock](../../kit.html#codeblock)
+Demo: [kit.html#codeblock](kit.html#codeblock)
 
 Dùng khi người đọc cần chép đoạn code. Đoạn không cần chép: `<pre><code>` trần.
 
@@ -1038,7 +1040,7 @@ Dùng khi người đọc cần chép đoạn code. Đoạn không cần chép: 
 
 ### Image figure — `figure.css`, `figure.js` <!-- #figure -->
 
-Demo: [kit.html#figure](../../kit.html#figure)
+Demo: [kit.html#figure](kit.html#figure)
 
 Dùng cho ảnh có chú thích. `<figure><img><figcaption>` không class cũng có khung sẵn; thêm `k-figure` để có số hình và phóng to.
 
@@ -1063,7 +1065,7 @@ Dùng cho ảnh có chú thích. `<figure><img><figcaption>` không class cũng 
 
 ### Quote — `quote.css` (CSS only) <!-- #quote -->
 
-Demo: [kit.html#quote](../../kit.html#quote)
+Demo: [kit.html#quote](kit.html#quote)
 
 Dùng cho câu trích có người nói.
 
@@ -1078,7 +1080,7 @@ Dùng cho câu trích có người nói.
 
 ### Footnotes and sources — `footnotes.css`, `footnotes.js` <!-- #footnotes -->
 
-Demo: [kit.html#footnotes](../../kit.html#footnotes)
+Demo: [kit.html#footnotes](kit.html#footnotes)
 
 ```html
 <p>Câu cần nguồn<a class="k-cite" href="#ref-origin"></a>.</p>
@@ -1091,7 +1093,7 @@ Demo: [kit.html#footnotes](../../kit.html#footnotes)
 
 ### Video and audio — `media.css`, `media.js` <!-- #media -->
 
-Demo: [kit.html#media](../../kit.html#media)
+Demo: [kit.html#media](kit.html#media)
 
 ```html
 <figure class="k-media">
@@ -1117,7 +1119,7 @@ Khối gập, popup, lưới hình bấm mở.
 
 ### Expandable blocks — `expand.css`, `expand.js` <!-- #expand -->
 
-Demo: [kit.html#expand](../../kit.html#expand)
+Demo: [kit.html#expand](kit.html#expand)
 
 Dùng cho phần sâu hơn mà người đọc tự mở.
 
@@ -1139,7 +1141,7 @@ Dùng cho phần sâu hơn mà người đọc tự mở.
 
 ### Modal — `modal.css`, `modal.js` <!-- #modal #popup -->
 
-Demo: [kit.html#modal](../../kit.html#modal)
+Demo: [kit.html#modal](kit.html#modal)
 
 Dùng cho popup: chi tiết không chen vào mạch đọc. Đóng thì đọc tiếp đúng chỗ.
 
@@ -1168,7 +1170,7 @@ Dùng cho popup: chi tiết không chen vào mạch đọc. Đóng thì đọc t
 
 ### Thumbnail gallery — `gallery.css`, `gallery.js`, `gallery-find.js`, `gallery-thumbs.js`, `ui-thumbs.js` <!-- #gallery -->
 
-Demo: [kit.html#gallery](../../kit.html#gallery)
+Demo: [kit.html#gallery](kit.html#gallery)
 
 Dùng cho nhiều hình, mẫu cùng loại: lưới ô nhỏ, bấm một ô mở bản đầy đủ.
 
@@ -1196,7 +1198,7 @@ Bảng, huy hiệu, lưới thẻ, trang chủ.
 
 ### Data table — `table-sheet.css`, `table-sheet.js`, `scroll-hint.js` <!-- #sheet #table -->
 
-Demo: [kit.html#sheet](../../kit.html#sheet)
+Demo: [kit.html#sheet](kit.html#sheet)
 
 Dùng cho mọi bảng số, bảng tra; thêm sắp xếp, lọc khi bảng dài.
 
@@ -1229,7 +1231,7 @@ Dùng cho mọi bảng số, bảng tra; thêm sắp xếp, lọc khi bảng dà
 
 ### Data check — `data-check.css`, `data-check.js` <!-- #data-check -->
 
-Demo: [kit.html#data-check](../../kit.html#data-check)
+Demo: [kit.html#data-check](kit.html#data-check)
 
 Dùng khi người đọc phải thấy cột nào, ô nào sai và vì sao. Khung chung, giữ chỗ, báo lỗi: [Figures from data](#data-figure).
 
@@ -1257,7 +1259,7 @@ Dùng khi người đọc phải thấy cột nào, ô nào sai và vì sao. Khu
 
 ### Badges — `badge.css`, `badge.js` <!-- #badges -->
 
-Demo: [kit.html#badges](../../kit.html#badges)
+Demo: [kit.html#badges](kit.html#badges)
 
 Dùng cho sao ưu tiên, nhãn độ sâu, chip khái niệm, phím, thời gian đọc.
 
@@ -1282,7 +1284,7 @@ API: `Kit.badge.stars(el, n)`, `Kit.badge.readTime(root)`.
 
 ### Card grid — `card-grid.css`, `card-grid.js` <!-- #cards -->
 
-Demo: [kit.html#cards](../../kit.html#cards)
+Demo: [kit.html#cards](kit.html#cards)
 
 Dùng cho lộ trình chương, danh sách page dựng từ dữ liệu.
 
@@ -1297,7 +1299,7 @@ Dùng cho lộ trình chương, danh sách page dựng từ dữ liệu.
 
 ### Home index — `hub.css`, `hub.js` <!-- #hub -->
 
-Demo: [kit.html#hub](../../kit.html#hub)
+Demo: [kit.html#hub](kit.html#hub)
 
 Dùng cho trang chủ: danh mục mọi page, tìm kiếm, phím tắt.
 
@@ -1328,7 +1330,7 @@ Dùng cho trang chủ: danh mục mọi page, tìm kiếm, phím tắt.
 
 ### Stepper — `stepper.css`, `stepper.js` <!-- #stepper -->
 
-Demo: [kit.html#stepper](../../kit.html#stepper)
+Demo: [kit.html#stepper](kit.html#stepper)
 
 Dùng cho quy trình nhiều bước, người đọc bấm qua từng bước.
 
@@ -1348,7 +1350,7 @@ Dùng cho quy trình nhiều bước, người đọc bấm qua từng bước.
 
 ### Quiz — `quiz.css`, `quiz.js` <!-- #quiz -->
 
-Demo: [kit.html#quiz](../../kit.html#quiz)
+Demo: [kit.html#quiz](kit.html#quiz)
 
 Dùng cho câu hỏi tự kiểm nhiều lựa chọn.
 
@@ -1364,7 +1366,7 @@ Dùng cho câu hỏi tự kiểm nhiều lựa chọn.
 
 ### Exercises — `exercise.css`, `exercise.js` <!-- #exercise #multi #numeric #match #order #cloze #flashcards -->
 
-Demo: [kit.html#multi](../../kit.html#multi) · [kit.html#numeric](../../kit.html#numeric) · [kit.html#match](../../kit.html#match) · [kit.html#order](../../kit.html#order) · [kit.html#cloze](../../kit.html#cloze) · [kit.html#flashcards](../../kit.html#flashcards) · [kit.html#exercise](../../kit.html#exercise)
+Demo: [kit.html#multi](kit.html#multi) · [kit.html#numeric](kit.html#numeric) · [kit.html#match](kit.html#match) · [kit.html#order](kit.html#order) · [kit.html#cloze](kit.html#cloze) · [kit.html#flashcards](kit.html#flashcards) · [kit.html#exercise](kit.html#exercise)
 
 Mọi dạng là một thẻ `.k-quiz`: câu hỏi `p.k-quiz__q`, phần làm bài, `div.k-quiz__explain` ẩn tới khi chấm. Kit thêm Check, Try again, dòng kết quả. Markup thiếu (không có đáp án đúng, thẻ một mặt…) thì hiện khung báo trong thẻ.
 
@@ -1393,7 +1395,7 @@ Mọi dạng là một thẻ `.k-quiz`: câu hỏi `p.k-quiz__q`, phần làm b�
 
 ### Labelled diagram — `labelled.css`, `labelled.js` <!-- #labelled -->
 
-Demo: [kit.html#labelled](../../kit.html#labelled) · [Cell](../../kits/biology.html#cell)
+Demo: [kit.html#labelled](kit.html#labelled) · [Cell](kits/biology.html#cell)
 
 Dùng khi người đọc cần biết tên từng phần của một ảnh. Khung chung, giữ chỗ, báo lỗi: [Figures from data](#data-figure).
 
@@ -1419,7 +1421,7 @@ Dùng khi người đọc cần biết tên từng phần của một ảnh. Khu
 
 ### Paper cards — `paper-card.css` (CSS only) <!-- #papers -->
 
-Demo: [kit.html#papers](../../kit.html#papers)
+Demo: [kit.html#papers](kit.html#papers)
 
 Dùng cho danh sách bài báo gốc: năm, tên, tác giả, đóng góp một câu.
 
@@ -1479,7 +1481,7 @@ Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['out
 
 ### Chart from data — `chart.css`, `chart.js` <!-- #chart -->
 
-Biểu đồ chỉ cần số liệu, không viết JS. Demo: [kit.html#demo-chart-bar](../../kit.html#demo-chart-bar)
+Biểu đồ chỉ cần số liệu, không viết JS. Demo: [kit.html#demo-chart-bar](kit.html#demo-chart-bar)
 
 ```html
 <figure class="k-chart" data-k-chart="line" data-unit="years">
@@ -1562,7 +1564,7 @@ Chỉ canvas, heatmap tự vẽ và phép pha màu bằng JS mới cần `V.colo
 | `--viz-bg`, `--viz-bg-2`, `--viz-card`, `--viz-edge`, `--viz-shadow` | nền sân khấu (trên, dưới), thẻ, viền thẻ, bóng |
 | `--viz-grid`, `--viz-axis`, `--viz-ink`, `--viz-mute` | lưới, ray; trục, viền phụ; chữ; chấm phụ |
 
-Đổi cả trang, hình lẫn nút: một biến `--brand` (Brand colour). Chỉ đổi hình thì có ba tầng, dùng tầng nhỏ nhất đủ việc (thử ở [kit.html#demo-palettes](../../kit.html#demo-palettes)):
+Đổi cả trang, hình lẫn nút: một biến `--brand` (Brand colour). Chỉ đổi hình thì có ba tầng, dùng tầng nhỏ nhất đủ việc (thử ở [kit.html#demo-palettes](kit.html#demo-palettes)):
 
 ```html
 <!-- 1. Cả trang, hoặc mọi hình trong một vùng -->
@@ -1663,7 +1665,7 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 - `V.bars(…, {limit: v})`: vạch đứt ở `v`, thanh vượt mang màu `accent`, phần quá vạch nhạt đi.
 - Node dùng `level`: gọi `g.update()` trong `V.onTheme`, vì màu lõi tính lúc vẽ.
 - Tìm loại hình: `kit.html`, mục Visualization (lưới hình thu nhỏ); mã ngắn nhất để chép: `demo/snippets/<tên>.html`; bản đủ tương tác: `demo/viz-gallery.js`, `demo/viz-demo.js`.
-- Sửa helper vẽ thì chạy `node tools/smoke.cjs common/ui/demo/snippets/*.html`.
+- Sửa helper vẽ thì chạy `node common/ui/tools/smoke.cjs common/ui/demo/snippets/*.html`.
 
 | Helper | Use for | File |
 |---|---|---|
@@ -1754,7 +1756,7 @@ Dựng trang từ file: trang HTML chỉ là khung.
 
 ### Content from JSON — `content.js` <!-- #content -->
 
-Demo: [kit.html#content](../../kit.html#content)
+Demo: [kit.html#content](kit.html#content)
 
 Dùng cho mọi trang nội dung: chữ ở file JSON, HTML chỉ là khung.
 
@@ -1775,7 +1777,7 @@ Dùng cho mọi trang nội dung: chữ ở file JSON, HTML chỉ là khung.
 
 ### Markdown — `markdown.css`, `markdown.js` <!-- #markdown -->
 
-Demo: [kit.html#markdown](../../kit.html#markdown) · [kit-reference.html](../../kit-reference.html)
+Demo: [kit.html#markdown](kit.html#markdown) · [kit-reference.html](kit-reference.html)
 
 Dùng để đọc file `.md` của repo thành trang, không chép nội dung sang chỗ khác.
 
@@ -1812,7 +1814,7 @@ Quy ước trong file `.md` (GitHub vẫn đọc được):
 
 ### Docs components — `specimen`, `preview`, `token-sheet`, `section-index` <!-- #section-index #specimen #preview -->
 
-Demo: [kit.html#section-index](../../kit.html#section-index) · [kit.html#shell](../../kit.html#shell) · [kit.html#tokens](../../kit.html#tokens)
+Demo: [kit.html#section-index](kit.html#section-index) · [kit.html#shell](kit.html#shell) · [kit.html#tokens](kit.html#tokens)
 
 Dùng cho trang mẫu của kit (`kit.html`).
 

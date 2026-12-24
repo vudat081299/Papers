@@ -20,8 +20,8 @@ Kit.define('field-switch', function (Kit) {
 
   function current() {
     var q = new URLSearchParams(location.search).get('field');
-    if (Kit.isCurrent(Kit.root + 'kit-reference.html')) return FIELDS.some(function (f) { return f.id === q; }) ? q : 'general';
-    return (FIELDS.filter(function (f) { return Kit.isCurrent(Kit.root + f.page); })[0] || {}).id;
+    if (Kit.isCurrent(Kit.base + 'kit-reference.html')) return FIELDS.some(function (f) { return f.id === q; }) ? q : 'general';
+    return (FIELDS.filter(function (f) { return Kit.isCurrent(Kit.base + f.page); })[0] || {}).id;
   }
   function build(nav) {
     if (nav.children.length) return;
@@ -31,7 +31,7 @@ Kit.define('field-switch', function (Kit) {
     nav.lang = 'en';
     var list = Kit.h('div', { class: 'k-tabs__list k-fields__list', 'data-k-scroll-x': '' }, FIELDS.map(function (f) {
       var off = f.soon && f.id !== now;
-      var a = Kit.h(off ? 'span' : 'a', { class: 'k-tabs__tab' + (off ? ' is-soon' : ''), href: off ? null : Kit.root + f[key], title: off ? 'Coming soon' : null, 'aria-disabled': off ? 'true' : null, 'aria-current': f.id === now ? 'page' : null }, [
+      var a = Kit.h(off ? 'span' : 'a', { class: 'k-tabs__tab' + (off ? ' is-soon' : ''), href: off ? null : Kit.base + f[key], title: off ? 'Coming soon' : null, 'aria-disabled': off ? 'true' : null, 'aria-current': f.id === now ? 'page' : null }, [
         Kit.h('span', { class: 'k-fields__ico', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + f.icon + '</svg>' }), f.title]);
       if (f.id === now) on = a;
       return a;

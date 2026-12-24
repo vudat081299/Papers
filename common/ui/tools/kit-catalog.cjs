@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-/* tools/kit-catalog.cjs — sinh bảng chọn component trong common/ui/CLAUDE.md và common/ui/fields/CLAUDE.md (phần giữa hai dấu catalog).
+/* common/ui/tools/kit-catalog.cjs — sinh bảng chọn component trong CATALOG.md và fields/CLAUDE.md (phần giữa hai dấu catalog).
    Nguồn: các <template id> trong kit.html và kits/<ngành>.html (tên, câu "dùng khi nào", data-files), số neo của README.md, CONTENT-SCHEMA.md.
-   Chạy:  node tools/kit-catalog.cjs           # ghi lại bảng
-          node tools/kit-catalog.cjs --check   # chỉ kiểm: bảng cũ, file, hình mini hay số neo không có,
+   Chạy:  node common/ui/tools/kit-catalog.cjs           # ghi lại bảng
+          node common/ui/tools/kit-catalog.cjs --check   # chỉ kiểm: bảng cũ, file, hình mini hay số neo không có,
                                                    component thiếu mục trong kit.html, module thiếu dòng ở bảng loader của README → thoát mã 1 */
 'use strict';
 const fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..'), UI = path.join(ROOT, 'common/ui');
+const ROOT = path.resolve(__dirname, '..'), UI = ROOT;                     // mọi đường dưới đây tính từ thư mục của kit
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const problems = [];
 
@@ -48,7 +48,7 @@ function thumbs(extra) {
 const drawn = (where, list, names) => list.forEach(t => { if (t.thumb !== null && !names.has(t.thumb)) problems.push(`${where}#${t.id}: ${t.thumb ? 'chưa có hình mini "' + t.thumb + '"' : 'thiếu data-thumb'}`); });
 /* MANIFEST của loader.js và bảng ở README, mục loader, phải cùng danh sách module. */
 function loader() {
-  const js = read('common/ui/js/core/loader.js'), md = read('common/ui/README.md').split('<!-- #loader -->')[1].split('\n## ')[0];
+  const js = read('js/core/loader.js'), md = read('README.md').split('<!-- #loader -->')[1].split('\n## ')[0];
   const code = new Set([...js.matchAll(/^    \{ name: '([\w-]+)', files/gm)].map(m => m[1])), doc = new Set([...md.matchAll(/^\| ([\w, -]+?) \|/gm)].flatMap(m => m[1].split(',').map(x => x.trim())).filter(x => x !== 'Module' && !/^-+$/.test(x)));
   code.forEach(n => { if (!doc.has(n)) problems.push(`README.md, bảng ở mục #loader: thiếu module ${n}`); });
   doc.forEach(n => { if (!code.has(n)) problems.push(`README.md, bảng ở mục #loader: module ${n} không có trong MANIFEST`); });
@@ -56,7 +56,7 @@ function loader() {
 const anchors = p => new Set([...read(p).matchAll(/<!--\s*((?:#[\w-]+\s*)+)-->/g)].flatMap(m => m[1].trim().split(/\s+/).map(s => s.slice(1))));
 
 function general() {
-  const readme = anchors('common/ui/README.md'), schema = anchors('common/ui/CONTENT-SCHEMA.md'), seen = new Set(), rows = [];
+  const readme = anchors('README.md'), schema = anchors('CONTENT-SCHEMA.md'), seen = new Set(), rows = [];
   let group, lastFiles;
   const all = templates('kit.html');
   drawn('kit.html', all, thumbs([]));
@@ -87,10 +87,10 @@ function general() {
 }
 
 function fields() {
-  const list = [...read('common/ui/js/components/field-switch.js').matchAll(/\{ id: '([\w-]+)',( soon: true,)? title: '([^']+)'/g)].filter(m => m[1] !== 'general' && !m[2]);
+  const list = [...read('js/components/field-switch.js').matchAll(/\{ id: '([\w-]+)',( soon: true,)? title: '([^']+)'/g)].filter(m => m[1] !== 'general' && !m[2]);
   const rows = ['| Ngành | Tiền tố | Component (`kits/<ngành>.html#…`) |', '|---|---|---|'];
   for (const [, id] of list) {
-    const page = `kits/${id}.html`, dir = `common/ui/fields/${id}`;
+    const page = `kits/${id}.html`, dir = `fields/${id}`;
     if (!fs.existsSync(path.join(ROOT, page)) || !fs.existsSync(path.join(ROOT, dir, 'kit.js'))) { problems.push(`field-switch.js mở ngành ${id} nhưng thiếu ${page} hoặc ${dir}/kit.js`); continue; }
     const known = fs.existsSync(path.join(ROOT, dir, 'README.md')) ? anchors(dir + '/README.md') : new Set();
     const items = templates(page);
@@ -102,12 +102,12 @@ function fields() {
 }
 
 const check = process.argv.includes('--check');
-for (const [file, make] of [['common/ui/CLAUDE.md', general], ['common/ui/fields/CLAUDE.md', fields]]) {
+for (const [file, make] of [['CATALOG.md', general], ['fields/CLAUDE.md', fields]]) {
   const old = read(file), re = /(<!-- catalog:start[^>]*-->\n)[\s\S]*?(\n<!-- catalog:end -->)/;
   if (!re.test(old)) { problems.push(file + ': thiếu dấu catalog:start / catalog:end'); continue; }
   const body = make(), now = old.replace(re, (_, a, b) => a + body + b);
   if (now === old) continue;
-  if (check) problems.push(`${file}: bảng đã cũ, chạy: node tools/kit-catalog.cjs`);
+  if (check) problems.push(`${file}: bảng đã cũ, chạy: node common/ui/tools/kit-catalog.cjs`);
   else { fs.writeFileSync(path.join(ROOT, file), now); console.log('ghi ' + file); }
 }
 problems.forEach(p => console.log('✗ ' + p));

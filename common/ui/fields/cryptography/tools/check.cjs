@@ -5,7 +5,7 @@
    AES (FIPS 197), ECB / CBC / CTR (SP 800-38A), GCM (SP 800-38D), SHA-256 (FIPS 180-4), bội điểm P-256 và secp256k1; phần mô-đun, Shamir: thử vét cạn.
    Thêm: mọi khối JSON trong kits/cryptography.html, kits/data/cryptography.json, README.md, và các con số viết trong ví dụ giao thức. */
 'use strict';
-const fs = require('fs'), path = require('path'), nc = require('crypto'), { spawnSync } = require('child_process'), here = path.join(__dirname, '..'), root = path.join(here, '../../../..');
+const fs = require('fs'), path = require('path'), nc = require('crypto'), { spawnSync } = require('child_process'), here = path.join(__dirname, '..'), root = path.join(here, '../..');
 global.Kit = { define(n, f) { this[n.replace(/-(.)/g, (_, c) => c.toUpperCase())] = f(this); } };
 require(path.join(here, 'js/calc.js'));
 const X = Kit.cryptoCalc, bad = []; let n = 0;
@@ -103,7 +103,7 @@ eq([M(5, 6, 23), M(5, 15, 23), M(19, 6, 23), M(8, 15, 23)], '8,19,2,2', 'Diffie�
 eq([M(2, 7, 23), M(2, 4, 23), (4 + 5 * 7) % 11, M(2, 6, 23), 16 * M(13, 5, 23) % 23, X.order(2n, 23n)], '13,16,6,18,18,11', 'Schnorr');
 const TLS = ['ClientHello', 'ServerHello', 'EncryptedExtensions', 'Certificate', 'CertificateVerify', 'Finished', 'Finished'];      // bắt tay đầy đủ, RFC 8446 mục 2
 const blocks = [];
-['kits/cryptography.html', 'common/ui/fields/cryptography/README.md'].forEach((f) => { const p = path.join(root, f); if (!fs.existsSync(p)) return; const s = fs.readFileSync(p, 'utf8'); for (const m of s.matchAll(/<figure class="k-viz k-crypto-(\w+)"[\s\S]*?<script type="application\/json">([\s\S]*?)<\/script>/g)) { try { blocks.push([f, m[1], JSON.parse(m[2])]); } catch (e) { bad.push(f + ' ' + m[1] + ': ' + e.message); } } });
+['kits/cryptography.html', 'fields/cryptography/README.md'].forEach((f) => { const p = path.join(root, f); if (!fs.existsSync(p)) return; const s = fs.readFileSync(p, 'utf8'); for (const m of s.matchAll(/<figure class="k-viz k-crypto-(\w+)"[\s\S]*?<script type="application\/json">([\s\S]*?)<\/script>/g)) { try { blocks.push([f, m[1], JSON.parse(m[2])]); } catch (e) { bad.push(f + ' ' + m[1] + ': ' + e.message); } } });
 (function walk(v) { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') { if (v.type === 'data-figure' && /^crypto-/.test(v.name)) blocks.push(['bài mẫu', v.name.slice(7), v.data]); Object.values(v).forEach(walk); } })(JSON.parse(fs.readFileSync(path.join(root, 'kits/data/cryptography.json'), 'utf8')));
 blocks.forEach(([f, name, d]) => {
   const at = f + ' ' + name;

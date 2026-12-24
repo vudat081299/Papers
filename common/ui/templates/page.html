@@ -2,8 +2,8 @@
 <!--
   KHUÔN PAGE MỘT FILE — đổi PAGE thành tên file (tiếng Anh, chữ thường, nối bằng "-") rồi:
   1. File này → pages/PAGE.html: điền title, description, tên trên thanh trên và chân trang.
-  2. templates/chapter.json → pages/data/PAGE.json: mọi chữ của trang; thay hết chữ TODO. Khối nào có sẵn: common/ui/CLAUDE.md; cú pháp: common/ui/CONTENT-SCHEMA.md.
-  3. templates/viz.js → pages/js/PAGE-main.js nếu có hình tương tác; không thì bỏ khối "viz" và dòng <script> cuối file.
+  2. common/ui/templates/chapter.json → pages/data/PAGE.json: mọi chữ của trang; thay hết chữ TODO. Cách dựng: common/ui/PAGE-GUIDE.md; khối có sẵn: common/ui/CATALOG.md; cú pháp: common/ui/CONTENT-SCHEMA.md.
+  3. common/ui/templates/viz.js → pages/js/PAGE-main.js nếu có hình tương tác; không thì bỏ khối "viz" và dòng <script> cuối file.
   4. Thêm một mục vào pages của data/collection.js (đầu file ấy ghi các trường).
   5. Dùng component của một ngành: thêm hai dòng <head> của ngành (common/ui/README.md, mục field-kits).
   6. Xoá ghi chú này, rồi: node tools/check.cjs pages/PAGE.html (báo cả chữ của khuôn còn sót).
@@ -58,7 +58,7 @@
     <nav aria-label="Footer"><a href="../index.html">All pages</a></nav>
   </div></footer>
 
-  <!-- JS của hình: mỗi hình một file, chép từ templates/viz.js. -->
+  <!-- JS của hình: mỗi hình một file, chép từ common/ui/templates/viz.js. -->
   <script src="js/PAGE-main.js"></script>
 </body>
 </html>

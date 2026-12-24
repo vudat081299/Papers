@@ -10,15 +10,14 @@ Live: <https://vudat081299.github.io/Papers/llm-foundations/>
 | Đường dẫn | Việc |
 |---|---|
 | `index.html` | trang khoá: lộ trình chương (dựng từ `course.js`), dòng thời gian bài báo |
-| `chapters/NN-slug.html` | khung của một chương (chép từ `../templates/chapter.html`); chữ nạp từ `data/NN-slug.json` |
+| `chapters/NN-slug.html` | khung của một chương (chép từ `../common/ui/templates/chapter.html`); chữ nạp từ `data/NN-slug.json` |
 | `data/NN-slug.json` | **chữ** của chương: mọi đoạn, bảng, quiz, thẻ bài báo, lời của hình (định dạng `../common/ui/CONTENT-SCHEMA.md`) |
 | `glossary.html` | bảng mọi thuật ngữ, dựng từ glossary (không viết tay) |
 | `course.js` | danh sách chương (`window.COURSE`): một nguồn cho lộ trình, menu Chapters, Previous / Next |
 | `glossary.js` | thuật ngữ riêng của khoá (`window.GLOSSARY`), **sinh** từ `content/glossary.md` bằng `tools/build-glossary.cjs` |
 | `js/chNN-<viz>.js` | JS của một hình tương tác trong chương NN, một hình một file: logic + nhãn điều khiển |
-| `css/` | CSS riêng của chương, chỉ khi không thể đưa vào kit (hiện trống) |
 | `content/` | `outline.md` (dàn ý, thứ tự chương), `sources.md` (nguồn từng con số), `glossary.md`, `verify/`; `README.md` nói từng file dùng làm gì |
-| `tools/` | `build-glossary.cjs` (sinh `glossary.js`), `check-glossary.cjs` (mọi `data-term` có trong glossary); sau này: script tính lại số |
+| `tools/` | `build-glossary.cjs` (sinh `glossary.js`) |
 
 Luật riêng: [CLAUDE.md](CLAUDE.md). Việc dở: [HANDOFF.md](HANDOFF.md). Luật chung của repo: [`../CLAUDE.md`](../CLAUDE.md).
 
@@ -27,12 +26,12 @@ Luật riêng: [CLAUDE.md](CLAUDE.md). Việc dở: [HANDOFF.md](HANDOFF.md). Lu
 ```bash
 cd ..   # gốc repo
 python3 -m http.server 8000      # mở http://localhost:8000/llm-foundations/
-node tools/smoke.cjs llm-foundations/index.html llm-foundations/chapters/06-transformer.html
+node common/ui/tools/smoke.cjs llm-foundations/index.html llm-foundations/chapters/06-transformer.html
 node llm-foundations/tools/build-glossary.cjs   # sau khi sửa content/glossary.md
-node llm-foundations/tools/check-glossary.cjs   # mọi data-term có trong glossary
+node common/ui/tools/lint.cjs                   # mọi data-term có trong glossary, content tách khỏi code
 ```
 
 ## Thêm hoặc dựng một chương
 
-Làm theo mục "Chapter page recipe" trong [CLAUDE.md](CLAUDE.md). Chương mẫu: `chapters/06-transformer.html` + `data/06-transformer.json`.
+Làm theo [`PAGE-GUIDE.md`](../common/ui/PAGE-GUIDE.md) của kit và [CLAUDE.md](CLAUDE.md) của khoá. Chương mẫu: `chapters/06-transformer.html` + `data/06-transformer.json`.
 Sửa chữ: chỉ mở `data/NN-slug.json`. Sửa hình: chỉ mở `js/chNN-*.js`. Trang cần chạy qua HTTP (không `file://`).

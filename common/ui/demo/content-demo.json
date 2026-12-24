@@ -8,7 +8,7 @@
     {"type": "compare", "items": [{"blocks": [{"type": "h4", "text": "Word"}, "Ít token."]}, {"blocks": [{"type": "h4", "text": "Character"}, "Chuỗi dài."]}, {"blocks": [{"type": "h4", "text": "Subword"}, "Ở giữa."]}]},
     {"type": "tree", "label": "Page files", "items": [{"name": "pages", "open": true, "children": [{"name": "data", "open": true, "children": [{"name": "attention.json", "on": true, "note": "nội dung"}]}, {"name": "attention.html", "note": "khung"}]}, "index.html"]},
     {"type": "chart", "chart": "bar", "title": "Parameters of GPT models", "unit": "B", "highlight": "GPT-3", "columns": ["Model", "Parameters"], "rows": [["GPT", 0.117], ["GPT-2", 1.5], ["GPT-3", 175]], "caption": "Số parameter theo bài báo của từng model."},
-    {"type": "figure", "id": "json-leaf", "src": "common/ui/demo/media/leaf-section.svg", "width": 640, "height": 400, "alt": "Lát cắt ngang lá cây", "caption": "Lát cắt ngang một lá cây.", "source": "Nguồn: hình vẽ minh hoạ của bộ kit."},
+    {"type": "figure", "id": "json-leaf", "src": "demo/media/leaf-section.svg", "width": 640, "height": 400, "alt": "Lát cắt ngang lá cây", "caption": "Lát cắt ngang một lá cây.", "source": "Nguồn: hình vẽ minh hoạ của bộ kit."},
     "Lá mở khí khổng để lấy CO₂ ([](#json-leaf))[^json-note].",
     {"type": "refs", "notes": true, "items": [["json-note", "Khí khổng là khe nhỏ, phần lớn ở mặt dưới lá."]]},
     {"type": "cloze", "bank": true, "extra": ["đông đặc"], "q": "Điền từ.", "text": "Hơi nước {{ngưng tụ}} thành mây, rồi rơi xuống thành {{mưa}}.", "explain": "Ngưng tụ: khí thành lỏng."},

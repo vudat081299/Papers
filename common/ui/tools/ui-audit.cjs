@@ -1,14 +1,13 @@
 #!/usr/bin/env node
-/* tools/ui-audit.cjs — tìm UI không lấy từ kit, trong trình duyệt thật (Playwright, Chromium).
-     node tools/ui-audit.cjs [trang…] [--w 1280] [-v]      mặc định: mọi trang dùng kit
+/* common/ui/tools/ui-audit.cjs — tìm UI không lấy từ kit, trong trình duyệt thật (Playwright, Chromium).
+     node common/ui/tools/ui-audit.cjs [trang…] [--w 1280] [-v]      mặc định: mọi trang dùng kit
    Mở trang, cuộn hết, mở từng ô của lưới gallery, rồi xét nút, ô nhập, bảng, thẻ có vai trò điều khiển đang hiện:
      - không mang class của kit (k-…) và không nằm trong thành phần nào của kit;
      - ô tích, nút chọn, công tắc không dùng đúng hộp chung (css/components/marks.css, choice.css);
      - nút, ô nhập có bo góc ngoài thang --r-*, hoặc nút có chữ cao ngoài khoảng 22px tới 44px mà không phải thẻ / ô hình.
    Khác có chủ ý thì thêm vào OK, kèm lý do. BASE đổi gốc URL (mặc định http://127.0.0.1:8000/). Thoát mã 1 khi có lỗi. */
 'use strict';
-const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
-const ROOT = path.resolve(__dirname, '..'), BASE = (process.env.BASE || 'http://127.0.0.1:8000/').replace(/\/?$/, '/');
+const { chromium } = require('playwright'), { BASE, usesKit, pages } = require('./root.cjs');
 const argv = process.argv.slice(2), wi = argv.indexOf('--w'), W = wi < 0 ? 1280 : +argv.splice(wi, 2)[1], vi = argv.indexOf('-v'), verbose = vi >= 0 && !!argv.splice(vi, 1);
 
 /* selector → lý do */
@@ -17,18 +16,6 @@ const OK = {
   '.k-code *, pre *': 'mã nguồn'
 };
 
-function pages() {
-  const out = [], SKIP = new Set(['node_modules', '.git', 'common', 'samples', 'step-planner', 'md-annotate', 'masters-degree', 'web-builder', 'templates']);
-  (function walk(d) {
-    for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
-      if (SKIP.has(f.name) || f.name[0] === '.') continue;
-      const p = path.posix.join(d, f.name);
-      if (f.isDirectory()) walk(p);
-      else if (f.name.endsWith('.html') && /common\/ui\/kit\.js/.test(fs.readFileSync(path.join(ROOT, p), 'utf8'))) out.push(p);
-    }
-  })('.');
-  return out;
-}
 
 /* Chạy trong trang. */
 function audit(okSel) {
@@ -65,7 +52,7 @@ function audit(okSel) {
 (async () => {
   const browser = await chromium.launch(), okSel = Object.keys(OK).join(', ');
   let bad = 0;
-  for (const pg of argv.length ? argv : pages()) {
+  for (const pg of argv.length ? argv : pages().filter(usesKit)) {
     const ctx = await browser.newContext({ viewport: { width: W, height: 1200 }, reducedMotion: 'reduce' }), p = await ctx.newPage(), found = new Map();
     try {
       await p.goto(new URL(pg, BASE).href, { waitUntil: 'load', timeout: 60000 });

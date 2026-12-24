@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* tools/snapshot-text.cjs — chụp "chữ" của trang (sau khi kit chạy xong) ra JSON, để so trước / sau khi đổi cấu trúc.
+/* common/ui/tools/snapshot-text.cjs — chụp "chữ" của trang (sau khi kit chạy xong) ra JSON, để so trước / sau khi đổi cấu trúc.
    Ghi lại: mọi dòng chữ của <body> kể cả khối gập đóng, popup, đáp án quiz, bảng (ô nối bằng " | "); công thức ghi bằng
    nguồn TeX (⟦…⟧ trong dòng, ⟦⟦…⟧⟧ cho khối); thuật ngữ (data-term = chữ); link (chữ → href); tiêu đề (id, data-toc);
    id của mọi phần tử; hình viz (id + thuộc tính); quiz (câu, lựa chọn, đáp án đúng, giải thích); thuộc tính mang nội dung
@@ -7,28 +7,13 @@
    Không chụp: chữ do hình tương tác vẽ trong .k-viz__stage (đổi theo thời gian / bề rộng), <script>, <style>.
    Chạy (server ở gốc repo):
      python3 -m http.server 8000
-     node tools/snapshot-text.cjs <thư-mục-ra> [trang.html …]     # không ghi trang: mọi *.html trừ templates/
-   BASE đổi gốc URL (mặc định http://127.0.0.1:8000/); TIMEOUT=<ms> chờ mỗi trang (mặc định 60000). So hai lần chụp: tools/compare-snapshots.cjs. */
+     node common/ui/tools/snapshot-text.cjs <thư-mục-ra> [trang.html …]     # không ghi trang: mọi *.html trừ templates/
+   BASE đổi gốc URL (mặc định http://127.0.0.1:8000/); TIMEOUT=<ms> chờ mỗi trang (mặc định 60000). So hai lần chụp: common/ui/tools/compare-snapshots.cjs. */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
 
-const ROOT = path.resolve(__dirname, '..');
-/* Gốc URL: biến BASE (mặc định http://127.0.0.1:8000/, luôn thêm '/' cuối để chạy được dưới thư mục con, ví dụ …/Papers). */
-const BASE = (process.env.BASE || 'http://127.0.0.1:8000/').replace(/\/?$/, '/');
-/* Trang: đường tính từ gốc repo; đường tuyệt đối / tính từ thư mục đang đứng cũng nhận (đổi về đường từ gốc repo). */
-const rel = p => { const abs = path.resolve(p); return fs.existsSync(abs) && abs.startsWith(ROOT + path.sep) ? path.relative(ROOT, abs).split(path.sep).join('/') : p; };
-const SKIP = new Set(['templates', 'node_modules', '.git', 'common', 'samples']);
-
-function walk(dir, out) {
-  for (const f of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP.has(f.name) || f.name.startsWith('.')) continue;
-    const p = path.join(dir, f.name);
-    if (f.isDirectory()) walk(p, out);
-    else if (f.name.endsWith('.html')) out.push(path.relative(ROOT, p).split(path.sep).join('/'));
-  }
-  return out;
-}
+const { BASE, rel, pages: sitePages } = require('./root.cjs');
 
 /* Chạy trong trang. */
 async function capture() {
@@ -120,8 +105,8 @@ async function capture() {
 
 (async () => {
   const [dir, ...rest] = process.argv.slice(2);
-  if (!dir) { console.error('usage: node tools/snapshot-text.cjs <out-dir> [page.html …]'); process.exit(2); }
-  const pages = rest.length ? rest.map(rel) : walk(ROOT, []);
+  if (!dir) { console.error('usage: node common/ui/tools/snapshot-text.cjs <out-dir> [page.html …]'); process.exit(2); }
+  const pages = rest.length ? rest.map(rel) : sitePages();
   fs.mkdirSync(dir, { recursive: true });
   const browser = await chromium.launch();
   let bad = 0;

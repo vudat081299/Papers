@@ -21,7 +21,7 @@ Component đặc thù cho trang dạy xác suất, thống kê. Trang gắn kit 
 
 ### Probability tree — `css/tree.css`, `js/tree.js` <!-- #tree -->
 
-Demo: [kits/statistics.html#tree](../../../../kits/statistics.html#tree)
+Demo: [kits/statistics.html#tree](../../kits/statistics.html#tree)
 
 Dùng cho biến cố nhiều bước: nhân dọc nhánh, cộng các lá, xác suất toàn phần, hỏi ngược bằng Bayes. Tối đa 12 nhánh mỗi chỗ rẽ.
 
@@ -53,7 +53,7 @@ Dùng cho biến cố nhiều bước: nhân dọc nhánh, cộng các lá, xác
 
 ### Natural frequencies — `css/frequency.css`, `js/frequency.js` <!-- #frequency -->
 
-Demo: [kits/statistics.html#frequency](../../../../kits/statistics.html#frequency)
+Demo: [kits/statistics.html#frequency](../../kits/statistics.html#frequency)
 
 Dùng cho bài toán xét nghiệm, bộ lọc: đếm người trong 1,000 thay cho nhân phần trăm. Đổi cách gom, từng chấm trượt sang nhóm mới.
 
@@ -82,7 +82,7 @@ Dùng cho bài toán xét nghiệm, bộ lọc: đếm người trong 1,000 thay
 
 ### Venn diagram — `css/venn.css`, `js/venn.js` <!-- #venn -->
 
-Demo: [kits/statistics.html#venn](../../../../kits/statistics.html#venn)
+Demo: [kits/statistics.html#venn](../../kits/statistics.html#venn)
 
 Dùng cho phép toán trên hai, ba biến cố, xác suất có điều kiện, kiểm tra độc lập. Bấm thẳng vào vùng để tự ghép biến cố.
 
@@ -110,7 +110,7 @@ Dùng cho phép toán trên hai, ba biến cố, xác suất có điều kiện,
 
 ### Distribution tables — `css/distribution.css`, `js/distribution.js` <!-- #distribution -->
 
-Demo: [kits/statistics.html#distribution](../../../../kits/statistics.html#distribution)
+Demo: [kits/statistics.html#distribution](../../kits/statistics.html#distribution)
 
 Thay cho bảng tra cuối sách: kéo ngưỡng để đọc xác suất, gõ xác suất để ra giá trị tới hạn. Ngưỡng là vạch kéo được, có bàn phím.
 
@@ -137,7 +137,7 @@ Thay cho bảng tra cuối sách: kéo ngưỡng để đọc xác suất, gõ x
 
 ### Sampling distribution — `css/sampling.css`, `js/sampling.js` <!-- #sampling -->
 
-Demo: [kits/statistics.html#sampling](../../../../kits/statistics.html#sampling)
+Demo: [kits/statistics.html#sampling](../../kits/statistics.html#sampling)
 
 Dùng cho định lý giới hạn trung tâm, sai số chuẩn và luật số lớn, với tổng thể tuỳ ý.
 
@@ -167,7 +167,7 @@ Dùng cho định lý giới hạn trung tâm, sai số chuẩn và luật số 
 
 ### Confidence intervals — `css/intervals.css`, `js/intervals.js` <!-- #intervals -->
 
-Demo: [kits/statistics.html#intervals](../../../../kits/statistics.html#intervals)
+Demo: [kits/statistics.html#intervals](../../kits/statistics.html#intervals)
 
 Dùng để giải thích mức tin cậy: 100 nghiên cứu, khoảng nào trượt giá trị thật, tỉ lệ trúng dồn lại.
 
@@ -195,7 +195,7 @@ Dùng để giải thích mức tin cậy: 100 nghiên cứu, khoảng nào trư
 
 ### Power and errors — `css/power.css`, `js/power.js` <!-- #power -->
 
-Demo: [kits/statistics.html#power](../../../../kits/statistics.html#power)
+Demo: [kits/statistics.html#power](../../kits/statistics.html#power)
 
 Dùng cho sai lầm loại I, loại II, power và chọn cỡ mẫu. Kiểm định z, coi σ đã biết.
 
@@ -223,7 +223,7 @@ Dùng cho sai lầm loại I, loại II, power và chọn cỡ mẫu. Kiểm đ�
 
 ### Hypothesis test — `css/test.css`, `js/test.js` <!-- #test -->
 
-Demo: [kits/statistics.html#test](../../../../kits/statistics.html#test)
+Demo: [kits/statistics.html#test](../../kits/statistics.html#test)
 
 Dùng để chạy và đọc một kiểm định từ số liệu: thống kê, p-value, khoảng tin cậy, cỡ hiệu ứng, Q–Q plot, câu kết luận.
 
@@ -261,7 +261,7 @@ Dùng để chạy và đọc một kiểm định từ số liệu: thống kê
 
 ### Bayesian updating — `css/bayes.css`, `js/bayes.js` <!-- #bayes -->
 
-Demo: [kits/statistics.html#bayes](../../../../kits/statistics.html#bayes)
+Demo: [kits/statistics.html#bayes](../../kits/statistics.html#bayes)
 
 Dùng cho cập nhật niềm tin: prior, likelihood, posterior, khoảng khả tín. Tỉ lệ (Beta–Binomial) hoặc trung bình (Normal, σ đã biết).
 
@@ -292,7 +292,7 @@ Dùng cho cập nhật niềm tin: prior, likelihood, posterior, khoảng khả 
 
 ### Resampling — `css/resample.css`, `js/resample.js` <!-- #resample -->
 
-Demo: [kits/statistics.html#resample](../../../../kits/statistics.html#resample)
+Demo: [kits/statistics.html#resample](../../kits/statistics.html#resample)
 
 Dùng cho kiểm định hoán vị và bootstrap: p-value, khoảng tin cậy không cần công thức phân phối.
 

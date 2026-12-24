@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* tools/html-to-content.cjs — bản nháp đầu khi tách nội dung khỏi một trang HTML cũ: đọc phần tử mount (mặc định article.k-article,
+/* common/ui/tools/html-to-content.cjs — bản nháp đầu khi tách nội dung khỏi một trang HTML cũ: đọc phần tử mount (mặc định article.k-article,
    không có thì main), đổi từng khối thành JSON theo common/ui/CONTENT-SCHEMA.md, tách điều khiển của hình viz thành đoạn JS.
    Chạy (từ gốc repo, không cần server):
-     node tools/html-to-content.cjs <trang.html> <ra.json> [--shell <shell.html>] [--ui <viz-ui.js>] [--mount "<selector>"] [--src <đường-json-trong-shell>]
+     node common/ui/tools/html-to-content.cjs <trang.html> <ra.json> [--shell <shell.html>] [--ui <viz-ui.js>] [--mount "<selector>"] [--src <đường-json-trong-shell>]
    - <ra.json>: nội dung. Khối nào khớp đúng khuôn component thì ra dạng gọn (section, callout, table, quiz, viz…); còn lại ra "el"
      (thẻ + class + thuộc tính) — vẫn đúng, chỉ dài hơn. Đọc lại và gọn hoá bằng tay nếu muốn.
    - --shell: ghi bản HTML chỉ còn khung (mount rỗng có data-k-content, giữ nav.k-pager). Không ghi đè trang gốc trừ khi trỏ đúng nó.
@@ -10,7 +10,7 @@
    - --mount: selector của mount khi không phải article.k-article (ví dụ "div.k-article"); --shell tìm đúng thẻ đó trong nguồn
      (thẻ cùng tên thứ n, bỏ qua chú thích HTML), không lấy thẻ cùng tên đầu tiên của file.
    - --src: giá trị data-k-content trong shell (mặc định: đường tương đối từ shell tới <ra.json>).
-   Xong phải kiểm: tools/snapshot-text.cjs trước / sau + tools/compare-snapshots.cjs sạch. */
+   Xong phải kiểm: common/ui/tools/snapshot-text.cjs trước / sau + common/ui/tools/compare-snapshots.cjs sạch. */
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
@@ -619,7 +619,7 @@ function pretty(v, ind = '') {
 module.exports = { pretty };
 if (require.main === module) (async () => {
   const [src, out] = process.argv.slice(2);
-  if (!src || !out || src.startsWith('--')) { console.error('usage: node tools/html-to-content.cjs <page.html> <out.json> [--shell f] [--ui f] [--mount sel] [--src path]'); process.exit(2); }
+  if (!src || !out || src.startsWith('--')) { console.error('usage: node common/ui/tools/html-to-content.cjs <page.html> <out.json> [--shell f] [--ui f] [--mount sel] [--src path]'); process.exit(2); }
   const html = fs.readFileSync(src, 'utf8');
   const browser = await chromium.launch();
   const page = await browser.newPage();

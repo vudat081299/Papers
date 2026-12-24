@@ -4,7 +4,7 @@
    Kiểm: 118 nguyên tố, cấu hình electron, ngoại lệ n + ℓ, ion, công thức, cân bằng phương trình, hoá trị và điện tích của phân tử, pH chuẩn độ, mã GHS,
    và mọi khối JSON trong kits/chemistry.html, kits/data/chemistry.json, ví dụ trong README.md. */
 'use strict';
-const fs = require('fs'), path = require('path'), here = path.join(__dirname, '..'), root = path.join(here, '../../../..');
+const fs = require('fs'), path = require('path'), here = path.join(__dirname, '..'), root = path.join(here, '../..');
 global.Kit = { define(n, f) { this[n.replace(/-(.)/g, (_, c) => c.toUpperCase())] = f(this); } };
 ['elements', 'chem', 'smiles', 'ghs'].forEach((f) => require(path.join(here, 'js', f + '.js')));
 const E = Kit.chemElements, C = Kit.chemCore, S = Kit.chemSmiles, G = Kit.chemGhs;

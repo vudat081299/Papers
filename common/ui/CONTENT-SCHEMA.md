@@ -3,9 +3,9 @@
 Chữ của một trang nằm ở file JSON; trang HTML chỉ là khung. Module `js/components/content.js` tải file, dựng markup của kit,
 rồi kit mới chạy các component khác (glossary, KaTeX, mục lục, bảng, stepper, quiz, viz) và hàng đợi `KIT_READY`.
 
-- Luật dùng: `../../CLAUDE.md`, mục "Nội dung tách khỏi code".
-- Mẫu chạy: [`kit.html#content`](../../kit.html#content). Mẫu đủ: `llm-foundations/data/06-transformer.json`.
-- API của từng component: [`README.md`](README.md). Cả hai file đọc được thành trang ở [`kit-reference.html`](../../kit-reference.html).
+- Luật dùng: `CLAUDE.md`, mục "Content tách khỏi code".
+- Mẫu chạy: [`kit.html#content`](kit.html#content). Mẫu đủ: `llm-foundations/data/06-transformer.json`.
+- API của từng component: [`README.md`](README.md). Cả hai file đọc được thành trang ở [`kit-reference.html`](kit-reference.html).
 
 ## Setup <!-- #setup -->
 
@@ -74,7 +74,7 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 
 ### `section` <!-- #section -->
 
-Demo: [kit.html#shell](../../kit.html#shell)
+Demo: [kit.html#shell](kit.html#shell)
 
 ```json
 {"type": "section", "id": "intuition", "level": 1, "title": "Intuition: attention by hand", "toc": "Intuition", "blocks": [ … ]}
@@ -84,7 +84,7 @@ Demo: [kit.html#shell](../../kit.html#shell)
 
 ### `hero` <!-- #hero -->
 
-Demo: [kit.html#hero](../../kit.html#hero)
+Demo: [kit.html#hero](kit.html#hero)
 
 ```json
 {"type": "hero", "eyebrow": ["Chapter 06", "Language models"], "title": "Self-Attention & Transformer",
@@ -97,7 +97,7 @@ Demo: [kit.html#hero](../../kit.html#hero)
 
 ### `tldr` <!-- #tldr -->
 
-Demo: [kit.html#tldr](../../kit.html#tldr)
+Demo: [kit.html#tldr](kit.html#tldr)
 
 ```json
 {"type": "tldr", "big": "Một câu bản chất.", "items": ["ý 1", "ý 2", "ý 3"]}
@@ -107,7 +107,7 @@ Demo: [kit.html#tldr](../../kit.html#tldr)
 
 ### `callout` <!-- #callout -->
 
-Demo: [kit.html#callouts](../../kit.html#callouts)
+Demo: [kit.html#callouts](kit.html#callouts)
 
 Dùng cho mọi callout, cả ví von (`kind: "analogy"`).
 
@@ -119,7 +119,7 @@ Dùng cho mọi callout, cả ví von (`kind: "analogy"`).
 
 ### `compare`, `flow`, `defs` <!-- #compare #flow #defs -->
 
-Demo: [kit.html#blocks](../../kit.html#blocks) · [kit.html#flow](../../kit.html#flow) · [kit.html#definitions](../../kit.html#definitions)
+Demo: [kit.html#blocks](kit.html#blocks) · [kit.html#flow](kit.html#flow) · [kit.html#definitions](kit.html#definitions)
 
 ```json
 {"type": "compare", "items": [{"kind": "bad", "blocks": [{"type": "h4", "text": "RNN"}, "…"]}, {"kind": "good", "blocks": ["…"]}]}
@@ -134,7 +134,7 @@ Demo: [kit.html#blocks](../../kit.html#blocks) · [kit.html#flow](../../kit.html
 
 ### `math`, `formula` <!-- #formula #math -->
 
-Demo: [kit.html#formula](../../kit.html#formula)
+Demo: [kit.html#formula](kit.html#formula)
 
 ```json
 {"type": "math", "tex": "0.140\\cdot(1,0)+0.576\\cdot(0,1)"}
@@ -146,7 +146,7 @@ Demo: [kit.html#formula](../../kit.html#formula)
 
 ### `table` <!-- #table -->
 
-Demo: [kit.html#sheet](../../kit.html#sheet)
+Demo: [kit.html#sheet](kit.html#sheet)
 
 ```json
 {"type": "table", "sheet": true, "variants": ["compact"], "sort": true, "filter": "Filter models…", "num": [1, 2],
@@ -173,7 +173,7 @@ Demo: [kit.html#sheet](../../kit.html#sheet)
 
 ### `tree` <!-- #tree -->
 
-Demo: [kit.html#tree](../../kit.html#tree)
+Demo: [kit.html#tree](kit.html#tree)
 
 ```json
 {"type": "tree", "label": "Page files", "filter": true, "items": [
@@ -188,7 +188,7 @@ Demo: [kit.html#tree](../../kit.html#tree)
 
 ### `tabs`, `stepper`, `details` <!-- #tabs #stepper #details -->
 
-Demo: [kit.html#tabs](../../kit.html#tabs) · [kit.html#stepper](../../kit.html#stepper) · [kit.html#expand](../../kit.html#expand)
+Demo: [kit.html#tabs](kit.html#tabs) · [kit.html#stepper](kit.html#stepper) · [kit.html#expand](kit.html#expand)
 
 ```json
 {"type": "tabs", "tabs": [{"label": "1 · Scores", "blocks": ["…"]}, {"label": "2 · Softmax", "blocks": ["…"]}]}
@@ -203,7 +203,7 @@ tiêu đề gần nhất phía trước, ví dụ stepper ngay dưới h2 của 
 
 ### `code` <!-- #code -->
 
-Demo: [kit.html#codeblock](../../kit.html#codeblock)
+Demo: [kit.html#codeblock](kit.html#codeblock)
 
 ```json
 {"type": "code", "lang": "python", "text": "def attention(X):\n    …"}
@@ -212,7 +212,7 @@ Demo: [kit.html#codeblock](../../kit.html#codeblock)
 
 ### `figure`, `before-after` <!-- #figure #before-after -->
 
-Demo: [kit.html#figure](../../kit.html#figure) · [kit.html#before-after](../../kit.html#before-after)
+Demo: [kit.html#figure](kit.html#figure) · [kit.html#before-after](kit.html#before-after)
 
 ```json
 {"type": "figure", "id": "fig-leaf", "src": "img/leaf.svg", "width": 640, "height": 400, "alt": "Lát cắt ngang lá cây",
@@ -225,7 +225,7 @@ Demo: [kit.html#figure](../../kit.html#figure) · [kit.html#before-after](../../
 
 ### `quote`, `refs` <!-- #quote #refs -->
 
-Demo: [kit.html#quote](../../kit.html#quote) · [kit.html#footnotes](../../kit.html#footnotes)
+Demo: [kit.html#quote](kit.html#quote) · [kit.html#footnotes](kit.html#footnotes)
 
 ```json
 {"type": "quote", "lang": "en", "text": "Nguyên văn.", "vi": "Bản dịch.", "by": "Adam Smith", "work": "The Wealth of Nations", "where": "1776"}
@@ -237,7 +237,7 @@ Demo: [kit.html#quote](../../kit.html#quote) · [kit.html#footnotes](../../kit.h
 
 ### `media` <!-- #media -->
 
-Demo: [kit.html#media](../../kit.html#media)
+Demo: [kit.html#media](kit.html#media)
 
 ```json
 {"type": "media", "src": ["media/moon.mp4", "media/moon.webm"], "poster": "media/moon.jpg", "title": "Các pha của Mặt Trăng", "caption": "…", "script": [["0:00", "Trăng mới."], ["0:03", "Trăng thượng huyền."]]}
@@ -248,7 +248,7 @@ Demo: [kit.html#media](../../kit.html#media)
 
 ### `papers`, `modal` <!-- #papers #modal -->
 
-Demo: [kit.html#papers](../../kit.html#papers) · [kit.html#modal](../../kit.html#modal)
+Demo: [kit.html#papers](kit.html#papers) · [kit.html#modal](kit.html#modal)
 
 ```json
 {"type": "papers", "items": [{"year": 2017, "venue": "NIPS", "title": "Attention Is All You Need", "href": "https://arxiv.org/abs/1706.03762",
@@ -268,7 +268,7 @@ Demo: [kit.html#papers](../../kit.html#papers) · [kit.html#modal](../../kit.htm
 
 ### `quiz` <!-- #quiz -->
 
-Demo: [kit.html#quiz](../../kit.html#quiz)
+Demo: [kit.html#quiz](kit.html#quiz)
 
 ```json
 {"type": "quiz", "q": "1. Với $d_k=64$, … còn bao nhiêu?", "options": ["0.25", "2", "4", "16"], "correct": 1,
@@ -279,7 +279,7 @@ Demo: [kit.html#quiz](../../kit.html#quiz)
 
 ### Exercises <!-- #exercises #multi #numeric #match #order #cloze #flashcards #exercise -->
 
-Demo: [kit.html#multi](../../kit.html#multi) · [kit.html#numeric](../../kit.html#numeric) · [kit.html#match](../../kit.html#match) · [kit.html#order](../../kit.html#order) · [kit.html#cloze](../../kit.html#cloze) · [kit.html#flashcards](../../kit.html#flashcards) · [kit.html#exercise](../../kit.html#exercise)
+Demo: [kit.html#multi](kit.html#multi) · [kit.html#numeric](kit.html#numeric) · [kit.html#match](kit.html#match) · [kit.html#order](kit.html#order) · [kit.html#cloze](kit.html#cloze) · [kit.html#flashcards](kit.html#flashcards) · [kit.html#exercise](kit.html#exercise)
 
 ```json
 {"type": "quiz", "q": "…", "options": ["Nhân", "Ribosome", "Ty thể"], "correct": [0, 2], "explain": "…"}
@@ -330,7 +330,7 @@ Hình tương tác.
 
 ### `chart` <!-- #chart -->
 
-Biểu đồ từ số liệu. Demo: [kit.html#demo-chart-bar](../../kit.html#demo-chart-bar)
+Biểu đồ từ số liệu. Demo: [kit.html#demo-chart-bar](kit.html#demo-chart-bar)
 
 ```json
 {"type": "chart", "chart": "bar", "title": "Sleep by age", "unit": "h", "highlight": "Teen",
@@ -353,11 +353,11 @@ Hình dựng từ dữ liệu: component của một ngành (`common/ui/fields/<
  "data": {"parents": ["Aa", "Aa"]}, "caption": "Đọc hình thế nào."}
 ```
 → `figure.k-viz.k-bio-punnett` có `<script type="application/json">` chứa `data`. Nhận thêm mọi trường của `viz`.
-Trang phải gắn hai file của ngành. Trường của `data`: tài liệu từng ngành, [`kit-reference.html`](../../kit-reference.html?field=biology).
+Trang phải gắn hai file của ngành. Trường của `data`: tài liệu từng ngành, [`kit-reference.html`](kit-reference.html?field=biology).
 
 ### `data-check` <!-- #data-check -->
 
-Bảng dữ liệu bôi đỏ cột, ô sai. Demo: [kit.html#data-check](../../kit.html#data-check)
+Bảng dữ liệu bôi đỏ cột, ô sai. Demo: [kit.html#data-check](kit.html#data-check)
 
 ```json
 {"type": "data-figure", "name": "data-check", "label": "Data check", "title": "Three rows, two wrong cells",
@@ -386,4 +386,4 @@ Markup bất kỳ (lối thoát).
 ## Adding a block type <!-- #new-block -->
 
 Thêm hàm vào bảng `R` trong `js/components/content.js` (chỉ `el()` + `fill()`, không `innerHTML`), thêm mục ở file này và một dòng
-trong `demo/content-demo.json`. Nếu `tools/html-to-content.cjs` nên nhận ra nó, thêm bộ khớp vào hàm `sugar()`.
+trong `demo/content-demo.json`. Nếu `common/ui/tools/html-to-content.cjs` nên nhận ra nó, thêm bộ khớp vào hàm `sugar()`.

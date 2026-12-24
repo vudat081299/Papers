@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- GitHub Pages trả file này cho mọi địa chỉ không có, ở bất kỳ độ sâu nào: không gắn được file bằng đường tương đối nên script nằm tại chỗ.
+     UI Kit đã chuyển vào common/ui/: địa chỉ cũ (kit.html, kit-reference.html, kits/…) được đưa sang chỗ mới, giữ ?… và #…. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Page not found — Papers</title>
+  <script>
+    (function () {
+      var m = location.pathname.match(/^((?:\/[^\/]+)?\/)(kit\.html|kit-reference\.html|kits\/[^\/]+\.html)$/);
+      if (m) location.replace(m[1] + 'common/ui/' + m[2] + location.search + location.hash);
+      document.addEventListener('DOMContentLoaded', function () {
+        document.querySelector('a').href = /\.github\.io$/.test(location.hostname) ? '/' + location.pathname.split('/')[1] + '/' : '/';
+      });
+    })();
+  </script>
+</head>
+<body style="font: 1rem/1.6 system-ui, sans-serif; max-width: 32rem; margin: 20vh auto; padding: 0 1rem">
+  <h1>Page not found</h1>
+  <p><a href="/">All pages</a></p>
+</body>
+</html>

@@ -30,7 +30,7 @@ Mọi component viết ngày theo cùng một cách. Phép tính ở `js/years.j
 
 ### Timeline — `css/timeline.css`, `js/timeline.js` <!-- #timeline -->
 
-Demo: [kits/history.html#timeline](../../../../kits/history.html#timeline)
+Demo: [kits/history.html#timeline](../../kits/history.html#timeline)
 
 Dùng khi cần thấy việc nào trước, việc nào cùng lúc ở nơi khác.
 
@@ -61,7 +61,7 @@ Dùng khi cần thấy việc nào trước, việc nào cùng lúc ở nơi kh�
 
 ### Eras side by side — `css/eras.css`, `js/eras.js` <!-- #eras -->
 
-Demo: [kits/history.html#eras](../../../../kits/history.html#eras)
+Demo: [kits/history.html#eras](../../kits/history.html#eras)
 
 Dùng khi cần so triều đại, thời kỳ của nhiều vùng, hoặc các thế lực chồng lấn trong một nước.
 
@@ -90,7 +90,7 @@ Dùng khi cần so triều đại, thời kỳ của nhiều vùng, hoặc các 
 
 ### Historical map — `css/map.css`, `js/map.js`, `js/land.js` <!-- #map -->
 
-Demo: [kits/history.html#map](../../../../kits/history.html#map)
+Demo: [kits/history.html#map](../../kits/history.html#map)
 
 Dùng cho chiến dịch, tuyến thương mại, sự lan truyền theo thời gian. Mọi thứ vẽ từ kinh độ, vĩ độ của bạn.
 
@@ -128,7 +128,7 @@ Dùng cho chiến dịch, tuyến thương mại, sự lan truyền theo thời 
 
 ### Primary source — `css/source.css`, `js/source.js` <!-- #source -->
 
-Demo: [kits/history.html#source](../../../../kits/history.html#source)
+Demo: [kits/history.html#source](../../kits/history.html#source)
 
 Dùng khi học sinh phải đọc chính tư liệu: văn bản có bản dịch, hoặc ảnh hiện vật.
 
@@ -159,7 +159,7 @@ Dùng khi học sinh phải đọc chính tư liệu: văn bản có bản dịc
 
 ### Sources compared — `css/versions.css`, `js/versions.js` <!-- #versions -->
 
-Demo: [kits/history.html#versions](../../../../kits/history.html#versions)
+Demo: [kits/history.html#versions](../../kits/history.html#versions)
 
 Dùng khi hai, ba nguồn kể khác nhau về cùng một sự kiện.
 
@@ -186,7 +186,7 @@ Dùng khi hai, ba nguồn kể khác nhau về cùng một sự kiện.
 
 ### Cause and effect — `css/causes.css`, `js/causes.js` <!-- #causes -->
 
-Demo: [kits/history.html#causes](../../../../kits/history.html#causes)
+Demo: [kits/history.html#causes](../../kits/history.html#causes)
 
 Dùng khi một sự kiện có nhiều nguyên nhân, xa và gần, rồi kéo theo hệ quả.
 
@@ -214,7 +214,7 @@ Dùng khi một sự kiện có nhiều nguyên nhân, xa và gần, rồi kéo 
 
 ### Family tree — `css/lineage.css`, `js/lineage.js` <!-- #lineage -->
 
-Demo: [kits/history.html#lineage](../../../../kits/history.html#lineage)
+Demo: [kits/history.html#lineage](../../kits/history.html#lineage)
 
 Dùng khi cần cho thấy ngôi vị chuyển đi trong một dòng họ: cha truyền con nối, tranh chấp, đứt dòng.
 
@@ -247,7 +247,7 @@ Dùng khi cần cho thấy ngôi vị chuyển đi trong một dòng họ: cha t
 
 ### Figure card — `css/person.css`, `js/person.js` <!-- #person -->
 
-Demo: [kits/history.html#person](../../../../kits/history.html#person)
+Demo: [kits/history.html#person](../../kits/history.html#person)
 
 Dùng khi giới thiệu một nhân vật: là ai, sống lúc nào, bao nhiêu tuổi ở mỗi mốc lớn.
 

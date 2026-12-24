@@ -15,7 +15,7 @@ Component đặc thù cho trang dạy sinh học. Trang gắn kit như thường
 
 ### Cell diagram — `img/animal-cell.svg`, `img/plant-cell.svg` <!-- #cell -->
 
-Demo: [kits/biology.html#cell](../../../../kits/biology.html#cell)
+Demo: [kits/biology.html#cell](../../kits/biology.html#cell)
 
 Hai hình tế bào vẽ sẵn, dùng với [Labelled diagram](../../README.md#labelled) của bộ chung. Màu theo token nên đúng ở cả hai theme.
 
@@ -32,7 +32,7 @@ Hai hình tế bào vẽ sẵn, dùng với [Labelled diagram](../../README.md#l
 
 ### Punnett square — `css/punnett.css`, `js/punnett.js` <!-- #punnett -->
 
-Demo: [kits/biology.html#punnett](../../../../kits/biology.html#punnett)
+Demo: [kits/biology.html#punnett](../../kits/biology.html#punnett)
 
 Dùng cho phép lai một hoặc hai gene: chọn kiểu gene bố mẹ, ra bảng tổ hợp và hai tỉ lệ.
 
@@ -59,7 +59,7 @@ Dùng cho phép lai một hoặc hai gene: chọn kiểu gene bố mẹ, ra bả
 
 ### Pedigree chart — `css/pedigree.css`, `js/pedigree.js` <!-- #pedigree -->
 
-Demo: [kits/biology.html#pedigree](../../../../kits/biology.html#pedigree)
+Demo: [kits/biology.html#pedigree](../../kits/biology.html#pedigree)
 
 Phả hệ theo ký hiệu chuẩn: vuông nam, tròn nữ, tô kín mắc bệnh, chấm giữa mang gene, gạch chéo đã mất, vạch đôi hôn phối cận huyết, mũi tên người được khám đầu tiên.
 
@@ -88,7 +88,7 @@ Phả hệ theo ký hiệu chuẩn: vuông nam, tròn nữ, tô kín mắc bện
 
 ### Sequence viewer — `css/sequence.css`, `js/sequence.js` <!-- #sequence -->
 
-Demo: [kits/biology.html#sequence](../../../../kits/biology.html#sequence)
+Demo: [kits/biology.html#sequence](../../kits/biology.html#sequence)
 
 DNA, mRNA, amino acid thẳng hàng theo codon; so một đột biến với bản gốc.
 
@@ -110,7 +110,7 @@ DNA, mRNA, amino acid thẳng hàng theo codon; so một đột biến với b�
 
 ### Codon table — `css/codons.css`, `js/codons.js` <!-- #codons -->
 
-Demo: [kits/biology.html#codons](../../../../kits/biology.html#codons)
+Demo: [kits/biology.html#codons](../../kits/biology.html#codons)
 
 Bảng mã di truyền chuẩn (NCBI table 1). Dữ liệu có thể là `{}`.
 
@@ -128,7 +128,7 @@ Bảng mã di truyền chuẩn (NCBI table 1). Dữ liệu có thể là `{}`.
 
 ### Phylogenetic tree — `css/phylo.css`, `js/phylo.js` <!-- #phylo -->
 
-Demo: [kits/biology.html#phylo](../../../../kits/biology.html#phylo)
+Demo: [kits/biology.html#phylo](../../kits/biology.html#phylo)
 
 Cây từ chuỗi Newick; bấm hai loài thì sáng đường tới tổ tiên chung gần nhất.
 
@@ -151,7 +151,7 @@ Cây từ chuỗi Newick; bấm hai loài thì sáng đường tới tổ tiên 
 
 ### Life cycle — `css/cycle.css`, `js/cycle.js` <!-- #cycle -->
 
-Demo: [kits/biology.html#cycle](../../../../kits/biology.html#cycle)
+Demo: [kits/biology.html#cycle](../../kits/biology.html#cycle)
 
 ```html
 <figure class="k-viz k-bio-cycle">
@@ -170,7 +170,7 @@ Demo: [kits/biology.html#cycle](../../../../kits/biology.html#cycle)
 
 ### Food web — `css/foodweb.css`, `js/foodweb.js` <!-- #foodweb -->
 
-Demo: [kits/biology.html#foodweb](../../../../kits/biology.html#foodweb)
+Demo: [kits/biology.html#foodweb](../../kits/biology.html#foodweb)
 
 ```html
 <figure class="k-viz k-bio-foodweb">
@@ -189,7 +189,7 @@ Demo: [kits/biology.html#foodweb](../../../../kits/biology.html#foodweb)
 
 ### Species card — `css/taxa.css`, `js/taxa.js` <!-- #taxa -->
 
-Demo: [kits/biology.html#taxa](../../../../kits/biology.html#taxa)
+Demo: [kits/biology.html#taxa](../../kits/biology.html#taxa)
 
 Một loài: thẻ thông tin. Hai, ba loài: so bậc phân loại, bậc chung vắt qua các cột.
 

@@ -1,6 +1,6 @@
 /* KHUÔN JS CỦA MỘT HÌNH — chép thành pages/js/<tên>-<hình>.js hoặc llm-foundations/js/chNN-<hình>.js, gắn <script src> ở cuối trang.
    Khung và lời của hình là khối "viz" trong file JSON (id phải trùng). Ở đây chỉ có nút, thanh trượt, readout và phép tính.
-   Hình khác: chép từ common/ui/demo/snippets/ (bảng chọn: common/ui/CLAUDE.md). Hàm vẽ: common/ui/README.md, mục viz-helpers. */
+   Hình khác: chép từ common/ui/demo/snippets/ (bảng chọn: common/ui/CATALOG.md). Hàm vẽ: common/ui/README.md, mục viz-helpers. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, fig = document.getElementById('viz-main');
