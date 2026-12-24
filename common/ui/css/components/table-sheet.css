@@ -30,8 +30,7 @@
 .k-table--compact th, .k-table--compact td { --k-cell-y: 5px; padding-block: 5px; }
 @media (max-width: 480px) {   /* bảng gọn: khít ngang hơn để đủ cột trên điện thoại */
   .k-table--compact th, .k-table--compact td { padding-inline: var(--s2); }
-  .k-table--compact :is(th, td):first-child { padding-left: var(--s3); }
-  .k-table--compact :is(th, td):last-child { padding-right: var(--s3); }
+  .k-table--compact :is(th, td):first-child { padding-left: var(--s4); }   /* chừa chỗ cho chấm của hàng .is-hl */
 }
 .k-table--sticky-col th:first-child, .k-table--sticky-col td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line-2); }
 .k-table--sticky-col thead th:first-child { z-index: 3; background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); }
