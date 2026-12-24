@@ -1,0 +1,5 @@
+/* CÔNG THỨC HOÁ HỌC, CẤU HÌNH ELECTRON trong chữ — dùng chung (Kit.chemCore.html, .conf) */
+.k-chem-f, .k-chem-conf { white-space: nowrap; }
+.k-chem-f :is(sub, sup), .k-chem-conf sup { font-size: max(.72em, 10px); line-height: 0; }
+.k-chem-f small { margin-left: .1em; color: var(--ink-3); font-size: max(.76em, 11px); font-weight: 500; }
+.k-chem-conf > span + span { margin-left: .34em; }
