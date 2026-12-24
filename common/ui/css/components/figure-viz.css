@@ -76,7 +76,7 @@
 .k-svg .k-cell-sel { fill: none; stroke: var(--c, var(--c3)); stroke-width: 2.25; pointer-events: none; }   /* một khung quanh cả hàng / ô đang chọn */
 .k-svg .k-hm-lens { fill: color-mix(in srgb, var(--c, var(--c3)) 15%, transparent); }   /* dải nối hàng đang chọn → các thanh bên phải */
 .k-svg .k-hot { cursor: pointer; }
-.k-svg .k-cell.is-masked { fill: color-mix(in oklab, var(--viz-grid) 55%, var(--viz-card)); stroke: var(--viz-axis); stroke-width: 1; stroke-opacity: .75; stroke-dasharray: 3 3; }
+.k-svg .k-cell.is-masked { fill: color-mix(in oklab, var(--viz-grid) 55%, var(--viz-card)); stroke: var(--viz-axis); stroke-width: 1; stroke-opacity: .5; stroke-dasharray: 3 3; }
 .k-svg .k-cell--plain.is-masked { fill: var(--viz-grid); stroke: none; }   /* ma trận lớn: ô bị che là ô xám trơn */
 /* Cung attention (viz/arcs.js) */
 /* Vòng focus của phần tử SVG: trình duyệt vẽ outline vuông góc, nên phần tử có rect.k-svg-ring thì dùng rect ấy (bo góc như HTML). */
