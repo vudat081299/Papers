@@ -73,6 +73,7 @@ eq('Mỹ', l.gini, 1 - (L[0] + 2 * (L[1] + L[2] + L[3] + L[4]) + L[5]) / 5); eq(
 /* Báo cáo: 500 − 300 = 200; − (80 + 45) = 75; − 15 = 60 */
 let s = E.statement({ periods: ['a'], lines: [{ label: 'Revenue', values: [500] }, { label: 'COGS', values: [-300] }, { total: 'Gross' }, { label: 'Opex', items: [{ label: 'x', values: [-80] }, { label: 'y', values: [-45] }] }, { total: 'Operating' }, { label: 'Tax', values: [-15] }, { total: 'Net' }] });
 const val = (k) => s.rows.find((r) => r.label === k).values[0]; eq('gộp', val('Gross'), 200); eq('nhóm', val('Opex'), -125); eq('hoạt động', val('Operating'), 75); eq('ròng', val('Net'), 60); eq('dòng góp vào', s.rows[2].feeds.join(), '0,1'); eq('không lộ dòng con', s.rows[6].feeds.join(), '0,1,3');
+eq('thác nước: y từ 120 xuống 75', s.rows[5].from + ',' + s.rows[5].to, '120,75'); eq('thác nước: tổng từ 0', s.rows[6].from + ',' + s.rows[6].to, '0,75');
 s = E.statement({ periods: ['a', 'b'], sides: [{ label: 'A', items: [{ label: 'x', values: [70, 80] }, { label: 'y', values: [30, 30] }] }, { label: 'L', items: [{ label: 'z', items: [{ label: 'w', values: [60, 60] }] }, { label: 'e', values: [40, 45] }] }] }); eq('hai vế', s.diff.join(), '0,5');
 
 /* Dòng tiền. −1000, 500 × 3 ở 10 %: 500·2.48685 − 1000 = 243.426; IRR 23.375 %. Gửi 1000 ở 5 % mười năm: 1628.89 */

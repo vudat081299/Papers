@@ -1,6 +1,6 @@
 /* COST CURVES — MC, ATC, AVC, giá hoặc cầu và MR, phần lãi lỗ. JS: js/costs.js */
-.k-econ-costs { --k-reserve: 610px; }
+.k-econ-costs { --k-reserve: 689px; }
 .k-econ-costs .k-econ-table tbody tr { height: 29px; }
 /* Hai câu, mỗi câu một dòng: đổi chữ không đổi chiều cao */
 .k-econ-costs .k-readouts > div { flex: 1 1 100%; }
-@media (max-width: 760px) { .k-econ-costs { --k-reserve: 960px; } }
+@media (max-width: 760px) { .k-econ-costs { --k-reserve: 1100px; } }

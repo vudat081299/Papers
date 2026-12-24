@@ -1,6 +1,6 @@
 /* SUPPLY AND DEMAND — đồ thị cung cầu, bảng thặng dư. JS: js/market.js */
-.k-econ-market { --k-reserve: 580px; }
+.k-econ-market { --k-reserve: 620px; }
 .k-econ-market .k-controls > .is-off { opacity: .4; }
 .k-econ-market__area { stroke: none; }
 @media (max-width: 480px) { .k-econ-market .k-viz__head > .k-btn-group:has(> :nth-child(5)) { display: grid; grid-auto-flow: column; width: 100%; } .k-econ-market .k-viz__head > .k-btn-group:has(> :nth-child(5)) > .k-btn { min-width: 0; padding-inline: 2px; font-size: 12px; } }
-@media (max-width: 760px) { .k-econ-market { --k-reserve: 1010px; } }
+@media (max-width: 760px) { .k-econ-market { --k-reserve: 1060px; } }

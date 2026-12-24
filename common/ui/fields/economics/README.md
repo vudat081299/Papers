@@ -97,3 +97,30 @@ Dùng cho quyết định sản lượng của một hãng: MR = MC, lãi, lỗ,
 | `unit`, `currency`, `max` | như Supply and demand |
 
 - Đáy AVC ở Q = −quadratic / (2·cubic). Muốn đường AVC chữ U thì `quadratic` âm, `cubic` dương.
+
+### Payoff matrix — `css/payoff.css`, `js/payoff.js` <!-- #payoff -->
+
+Demo: [kits/economics.html#payoff](../../../../kits/economics.html#payoff)
+
+Dùng cho lý thuyết trò chơi hai người: phản ứng tốt nhất, chiến lược trội, cân bằng Nash thuần và hỗn hợp.
+
+```html
+<figure class="k-viz k-econ-payoff">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Payoff matrix</span>Two airlines</h3></header>
+  <script type="application/json">
+  { "players": ["Airline A", "Airline B"],
+    "strategies": [["High fare", "Low fare"], ["High fare", "Low fare"]],
+    "payoffs": [[[50, 50], [10, 70]], [[70, 10], [20, 20]]] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `players` | người chọn hàng, người chọn cột |
+| `strategies` | hai danh sách, mỗi danh sách 2 tới 4 chiến lược: của hàng, của cột |
+| `payoffs[hàng][cột]` | `[của người chọn hàng, của người chọn cột]`. Số lớn là tốt: năm tù, chi phí thì ghi số âm |
+| `show` | lúc mở trang tô phản ứng tốt nhất của ai: `"none"`, `"row"`, `"col"`, `"both"` (mặc định) |
+
+- Cân bằng, chiến lược trội do trang tự tìm từ `payoffs`; đừng ghi đáp án vào dữ liệu.
+- Cân bằng hỗn hợp chỉ tính cho bảng 2 × 2.

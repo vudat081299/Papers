@@ -156,6 +156,42 @@
               </div>
               <p><a href="../kit-reference.html?field=economics#costs" lang="en">Full API reference</a></p>
             </template>
+            <template id="payoff" data-title="Payoff matrix" data-thumb="econ-payoff" data-keywords="ly thuyet tro choi game theory nash equilibrium can bang best response chien luoc troi dominant tu nhan prisoners dilemma mixed strategy hon hop">
+              <p>Hai người cùng chọn một lúc. Hình tô phản ứng tốt nhất của từng bên và tìm cân bằng Nash; bấm một ô để xem ai muốn đổi ý.</p>
+              <div class="k-specimen k-specimen--plain" data-label="A price war" data-files="fields/economics/js/payoff.js · fields/economics/css/payoff.css">
+                <figure class="k-viz k-econ-payoff">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Payoff matrix</span>Two airlines, one route</h3></header>
+                  <script type="application/json">
+                  {
+                    "players": ["Airline A", "Airline B"],
+                    "strategies": [["High fare", "Low fare"], ["High fare", "Low fare"]],
+                    "payoffs": [
+                      [[50, 50], [10, 70]],
+                      [[70, 10], [20, 20]]
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ, lãi mỗi tháng, triệu đô la. Đối thủ chọn gì thì giảm giá vẫn lợi hơn, nên cả hai cùng giảm, dù cùng giữ giá cao thì ai cũng lãi hơn. Đây là thế tiến thoái lưỡng nan của người tù.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="No pure equilibrium" data-files="fields/economics/js/payoff.js · fields/economics/css/payoff.css">
+                <figure class="k-viz k-econ-payoff">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Payoff matrix</span>Penalty kick</h3></header>
+                  <script type="application/json">
+                  {
+                    "players": ["Kicker", "Keeper"],
+                    "strategies": [["Left", "Right"], ["Left", "Right"]],
+                    "payoffs": [
+                      [[58, 42], [95, 5]],
+                      [[93, 7], [70, 30]]
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Phần trăm vào và không vào, làm tròn từ hơn 1,400 quả phạt đền: Palacios-Huerta, “Professionals Play Minimax”, Review of Economic Studies, 2003. Ai đoán trước được thì thua, nên cả hai phải chọn ngẫu nhiên theo tỉ lệ ghi ở đầu hàng và cột.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=economics#payoff" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

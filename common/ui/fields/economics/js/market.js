@@ -41,9 +41,10 @@ Kit.define('econ-market', function (Kit) {
       sl.amount.input.disabled = k === 'none'; sl.amount.el.classList.toggle('is-off', k === 'none');
     }
     var kinds = ['none'].concat(d.policies || ['tax', 'subsidy', 'ceiling', 'floor']);
+    var plain = kinds.length < 2 && pol.kind === 'none';   // bài chỉ dịch đường: bỏ thanh chính sách và ba dòng luôn bằng 0
     V.ui(f.fig, {
       head: kinds.length > 1 ? f.choice({ label: 'Policy', value: pol.kind, options: kinds.map(function (k) { return [k, KIND[k]]; }), onChange: function (k) { setKind(k); board.paint(); } }) : [],
-      ui: [V.ui.controls([sl.demand.el, sl.supply.el, sl.amount.el])]
+      ui: [V.ui.controls([sl.demand.el, sl.supply.el].concat(plain ? [] : sl.amount.el))]
     });
     setKind(pol.kind);
 
@@ -126,7 +127,7 @@ Kit.define('econ-market', function (Kit) {
       if (r.free.Q !== r.Q) V.marker(g, 'ring', x(r.free.Q), y(r.free.P), { r: 5, color: 'viz-ink' });
       else if (k === 'none' || !r.binding) { if (moved) V.marker(g, 'ring', x(base.Q), y(base.P), { r: 4.5, color: 'viz-ink' }); V.marker(g, 'dot', X, y(r.free.P), { r: 5.5, color: 'ink', halo: true }); }
       /* Chữ trong vùng, khi vùng đủ rộng */
-      function tag(s, q, p, area) { if (areas && area / (Qm * Pm) * fr.w * fr.h > 1100) V.text(svg, x(q), y(p) + 4, s, { 'text-anchor': 'middle', class: 'k-t-muted k-t-halo' }); }
+      function tag(s, q, p, area) { if (areas && area / (Qm * Pm) * fr.w * fr.h > 1100) V.text(svg, x(q), y(p) + 4, s, { 'text-anchor': 'middle', class: 'k-t-strong k-t-halo' }); }
       if (r.Q > 0 && !(k === 'subsidy' && r.binding)) {
         tag('CS', r.Q * .27, r.buyers + (r.D(0) - r.buyers) * .3, r.cs); tag('PS', r.Q * .27, r.sellers - (r.sellers - r.S(0)) * .3, r.ps);
         if (r.gov > 0) tag('Tax', r.Q * .42, (r.buyers + r.sellers) / 2, r.gov);
@@ -143,7 +144,7 @@ Kit.define('econ-market', function (Kit) {
         { cells: ['Quantity traded', E.num(base.Q), E.num(r.Q)] }, { cells: [gapN < 0 ? 'Unsold surplus' : 'Shortage', '0', E.num(Math.abs(gapN))] },
         row('Consumer surplus', 'cs', V.tint('c1', 60)), row('Producer surplus', 'ps', V.tint('c2', 60)), row('Government', 'gov', V.tint('c3', 60)),
         Object.assign(row('Total surplus', 'total'), { sum: true, color: null }), row('Deadweight loss', 'dwl', 'viz-ink', 'hatch')
-      ]);
+      ].filter(function (q, i) { return !plain || [3, 6, 8].indexOf(i) < 0; }));
       svg.setAttribute('aria-label', 'Supply and demand: ' + E.num(r.Q) + ' traded, buyers pay ' + money(r.buyers) + ', sellers get ' + money(r.sellers));
     }
   });

@@ -29,6 +29,16 @@ Kit.thumbs.add(function (d) {
       return P(D('M', 26, 12, 'V', 106, 'H', 186), { s: 'axis', w: 1 }) + R(26, Y(24), X(20) - 26, Y(16) - Y(24), 0, { f: 'g2', fo: .75 }) + P(D('M', X(20), Y(24), 'V', 106), { s: 'ink', w: .9, da: '2.5 2.5' }) +
         P(f(avc, 0, 28), { s: 'g3', w: 1.5, da: '4 3' }) + P(f(atc, 2.83, 28), { s: 'g4', w: 2.3 }) + P(D('M', 26, Y(24), 'H', X(28)), { s: 'alt', w: 2 }) + P(f(mc, 0, 25.8), { s: 'a', w: 2.3 }) +
         d.dot(X(20), Y(16), 3.2, 'g4') + d.halo(X(20), Y(24), 4.6, 'alt') + tb(X(20) - 5, 113, 10, 'ink', 2.4) + tb(14, Y(24), 8, 'ink', 2.4);
+    },
+    'econ-payoff': function () {   // ma trận 2 × 2, ô chia chéo, một ô Nash
+      var x0 = 52, y0 = 28, w = 62, h = 41, g = 5, best = [[1, 0], [0, 1]];
+      function cell(r, c) {
+        var x = x0 + c * (w + g), y = y0 + r * (h + g), nash = r && c;
+        return d.card(x, y, w, h, 5) + P(D('M', x + 1, y + 2, 'V', y + h - 5, 'Q', x + 1, y + h - 1, x + 5, y + h - 1, 'H', x + w - 2, 'Z'), { f: 'g1', fo: .75 }) + P(D('M', x + 2, y + 1, 'L', x + w - 2, y + h - 1), { s: 'edge', w: 1 }) +
+          (r ? R(x + 6, y + h - 16, 20, 10, 5, { f: 'g3' }) + tb(x + 11, y + h - 11, 10, 'card', 2.6) : tb(x + 9, y + h - 11, 13, 'g4')) + (c ? R(x + w - 26, y + 6, 20, 10, 5, { f: 'a' }) + tb(x + w - 21, y + 11, 10, 'card', 2.6) : tb(x + w - 22, y + 11, 13, 'a')) +
+          (nash ? R(x, y, w, h, 5, { s: 'alt', w: 2.4 }) : '');
+      }
+      return tb(x0 + 20, 18, 22, 'a') + tb(x0 + w + g + 20, 18, 22, 'a') + tb(20, y0 + h / 2, 24, 'g4') + tb(20, y0 + h * 1.5 + g, 24, 'g4') + map([[0, 0], [0, 1], [1, 0], [1, 1]], function (q) { return cell(q[0], q[1]); });
     }
   };
 });

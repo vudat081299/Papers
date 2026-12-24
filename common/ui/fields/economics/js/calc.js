@@ -156,27 +156,27 @@ Kit.define('econ-calc', function () {
 
   /* ---- Báo cáo tài chính. Dòng: {label, values: [mỗi kỳ một số]} | {label, items: [dòng…]} (tổng của các dòng con) | {total: 'Tên'} (cộng dồn mọi dòng cùng cấp phía trên).
      d.lines: một báo cáo cộng dồn. d.sides: hai dòng có items phải bằng nhau (bảng cân đối). Chi phí ghi số âm.
-     → {rows: [{id, label, depth, values, kind: 'line' | 'group' | 'sum' | 'total', parent, feeds: [id…]}], diff: [vế 1 − vế 2 mỗi kỳ] | null} */
+     → {rows: [{id, label, depth, values, from, to (mỗi kỳ: dòng này đưa tổng luỹ kế từ đâu tới đâu), kind: 'line' | 'group' | 'total', parent, feeds: [id…]}], diff: [vế 1 − vế 2 mỗi kỳ] | null} */
   function statement(d) {
     var rows = [], n = d.periods.length;
     function add(a, b) { return a.map(function (v, i) { return tidy(v + b[i]); }); }
     function zero() { return Array.apply(null, Array(n)).map(function () { return 0; }); }
-    function walk(list, depth, parent) {
+    function walk(list, depth, parent, off) {
       var run = zero(), ids = [];
       list.forEach(function (it) {
         var row = { id: rows.length, depth: depth, parent: parent, note: it.note };
         rows.push(row);
-        if (it.total != null) { row.kind = 'total'; row.label = it.total; row.values = run.slice(); row.feeds = ids.slice(); return; }
+        if (it.total != null) { row.kind = 'total'; row.label = it.total; row.values = run.slice(); row.feeds = ids.slice(); row.from = off; row.to = add(off, run); return; }
         row.label = it.label;
-        if (it.items) { var g = walk(it.items, depth + 1, row.id); row.kind = 'group'; row.values = g.run; row.feeds = g.ids; }
+        if (it.items) { var g = walk(it.items, depth + 1, row.id, add(off, run)); row.kind = 'group'; row.values = g.run; row.feeds = g.ids; }
         else { row.kind = 'line'; row.values = it.values.slice(); row.feeds = []; }
-        run = add(run, row.values); ids.push(row.id);
+        row.from = add(off, run); run = add(run, row.values); row.to = add(off, run); ids.push(row.id);
       });
       return { run: run, ids: ids };
     }
     var ends = [];
-    (d.sides || []).forEach(function (s) { var i = rows.length; walk([s], 0, null); rows[i].side = true; ends.push(rows[i].values); });
-    if (d.lines) walk(d.lines, 0, null);
+    (d.sides || []).forEach(function (s) { var i = rows.length; walk([s], 0, null, zero()); rows[i].side = true; ends.push(rows[i].values); });
+    if (d.lines) walk(d.lines, 0, null, zero());
     return { rows: rows, diff: ends.length === 2 ? ends[0].map(function (v, i) { return tidy(+(v - ends[1][i]).toFixed(6)); }) : null };
   }
 

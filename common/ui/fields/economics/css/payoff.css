@@ -1,0 +1,32 @@
+/* PAYOFF MATRIX — ô chia chéo: nửa dưới trái là người chơi hàng, nửa trên phải là người chơi cột. JS: js/payoff.js */
+.k-econ-payoff { --k-reserve: 450px; --p1: var(--c1); --p2: var(--c2); }
+.k-econ-payoff__grid { display: grid; grid-template: "b x" auto "y t" auto / 24px minmax(0, 1fr); gap: var(--s1); width: 100%; max-width: 470px; margin-inline: auto; user-select: none; -webkit-user-select: none; }
+.k-econ-payoff__who { grid-area: x; padding-left: 19%; font: 600 13px/1.4 var(--sans); text-align: center; }
+.k-econ-payoff__who--y { grid-area: y; padding: 0; writing-mode: vertical-rl; transform: rotate(180deg); }
+.k-econ-payoff__grid > table { grid-area: t; width: 100%; margin: 0 !important; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.k-econ-payoff__grid :is(th, td) { padding: 0; border: 0; background: none; vertical-align: middle; }
+.k-econ-payoff__grid tr > :first-child { width: 19%; }
+.k-econ-payoff__grid th { height: 34px; color: var(--ink); font: 500 13px/1.25 var(--sans); text-align: center; overflow-wrap: anywhere; }
+.k-econ-payoff__grid th small { display: block; color: var(--ink-3); font: 600 11px/1.5 var(--mono); }
+.k-econ-payoff__grid tbody td { height: 104px; }
+.k-econ-payoff__grid.is-3 tbody td { height: 82px; }
+.k-econ-payoff__grid.is-4 tbody td { height: 68px; }
+.k-econ-payoff__cell { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 1px solid var(--viz-edge); border-radius: var(--r-sm); color: var(--ink); cursor: pointer; --ring-gap: 0px;
+  background: linear-gradient(to top right, color-mix(in oklab, var(--p1) 9%, var(--viz-card)) calc(50% - .6px), var(--viz-edge) calc(50% - .6px) calc(50% + .6px), color-mix(in oklab, var(--p2) 8%, var(--viz-card)) calc(50% + .6px)); }
+@media (hover: hover) { .k-econ-payoff__cell:hover { border-color: var(--line-strong); } }
+.k-econ-payoff__cell[aria-pressed=true] { border-color: var(--ink-3); box-shadow: 0 0 0 1px var(--ink-3); }
+.k-econ-payoff__pay { position: absolute; min-width: 34px; padding: 3px 7px; border: 1.5px solid transparent; border-radius: var(--r-pill); font: 500 17px/1.25 var(--mono); text-align: center; }
+.k-econ-payoff__pay--1 { bottom: 9%; left: 7%; }
+.k-econ-payoff__pay--2 { top: 9%; right: 7%; }
+:is(.is-3, .is-4) .k-econ-payoff__pay { min-width: 28px; padding: 1px 5px; font-size: 15px; }
+.k-econ-payoff__pay.is-best { border-color: var(--c); background: color-mix(in oklab, var(--c) 20%, var(--viz-card)); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.k-econ-payoff__nash { position: absolute; top: 50%; left: 50%; padding: 2px 9px; border-radius: var(--r-pill); background: var(--c3); color: var(--viz-card); font: 650 11px/1.5 var(--sans); transform: translate(-50%, -50%); }
+.k-econ-payoff__cell.is-nash { border-color: var(--c3); box-shadow: 0 0 0 2px var(--c3); }
+.k-econ-payoff__facts { margin: 0 !important; }
+.k-econ-payoff__facts > div { display: grid; align-content: center; min-height: 47px; padding: 5px 0; border-bottom: 1px solid var(--line-2); }
+.k-econ-payoff__facts > div:last-child { border-bottom: 0; }
+.k-econ-payoff__facts dt { margin: 0; color: var(--ink-3); font-size: 12px; line-height: 1.4; }
+.k-econ-payoff__facts dd { margin: 0; color: var(--ink); font-size: 14px; font-weight: 550; line-height: 1.4; }
+.k-econ-payoff__facts dd b { font-weight: 650; }
+@media (max-width: 760px) { .k-econ-payoff { --k-reserve: 770px; } }
+@media (max-width: 420px) { .k-econ-payoff__grid.is-2 tbody td { height: 88px; } .k-econ-payoff__pay { min-width: 26px; padding-inline: 5px; font-size: 15px; } .k-econ-payoff__grid:is(.is-3, .is-4) .k-econ-payoff__pay { min-width: 22px; padding-inline: 3px; font-size: 13px; } }

@@ -8,7 +8,7 @@
 .k-econ-table { width: 100%; margin: 0 !important; border-collapse: collapse; table-layout: fixed; font-size: 13px; line-height: 1.35; }
 .k-econ-table :is(th, td) { padding: 0; border: 0; border-bottom: 1px solid var(--line-2); background: none; text-align: right; vertical-align: middle; }
 /* Cột cố định: số dài ra ngắn lại thì cột không xê dịch */
-.k-econ-table thead > tr > :first-child { width: var(--k-econ-name, 48%); }
+.k-econ-table thead > tr > :first-child { width: var(--k-econ-name, 51%); }
 .k-econ-table thead :is(th, td) { padding: 4px 0 4px var(--s2); color: var(--ink-3); font: 500 11px/1.4 var(--mono); }
 .k-econ-table tbody th { color: var(--ink-2); font-weight: 450; text-align: left; }
 .k-econ-table tbody td { padding-left: var(--s2); color: var(--ink); font: 500 13px/1.35 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -21,7 +21,7 @@
 .k-econ-table .k-swatch { flex: none; width: 14px; height: 10px; margin: 0; }
 .k-econ-table button { padding-inline: var(--s1); border-radius: var(--r-sm); cursor: pointer; }
 @media (hover: hover) { .k-econ-table tr:has(button):hover { background: var(--chip); } }
-@media (pointer: coarse) { .k-econ-table button { min-height: var(--h-touch); } }
+@media (pointer: coarse) { .k-econ-table.k-econ-table button { min-height: var(--h-touch); } }
 
 .k-svg [data-drag] { cursor: grab; touch-action: none; outline: none; }
 .k-svg.is-drag, .k-svg.is-drag [data-drag] { cursor: grabbing; }
@@ -31,3 +31,7 @@
 .k-svg.is-drag [data-drag]:focus > .k-econ-glow { stroke-opacity: .16; }
 html:not(.k-pointer) .k-svg [data-drag]:focus-visible > .k-econ-glow { stroke: var(--ring); stroke-opacity: .45; }
 .k-econ-guide { stroke: var(--viz-ink); stroke-width: 1; stroke-dasharray: 3 3; stroke-opacity: .75; }
+.k-econ-table thead th:first-child { text-align: left; }
+.k-econ-table tr > :first-child { padding-left: 6px; }
+.k-econ-table tr > :last-child { padding-right: 6px; }
+.k-econ-table tbody th > button { padding-inline: 0; }
