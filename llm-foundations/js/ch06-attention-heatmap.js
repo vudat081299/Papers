@@ -1,5 +1,6 @@
 /* ch06-attention-heatmap.js — "Heatmap attention trên một câu" (chương 06, mục #causal-mask). Số điểm ĐẶT TAY để minh hoạ.
    S[i][i] = 1; ô j < i mặc định 0, ghi đè theo bảng OVR; ô j > i bị che (causal mask). A[i] = softmax trên j ≤ i.
+   Hàng token của cung canh thẳng cột với heatmap (V.arcs align: hm.layout).
    Kiểm (content/verify/transformer.md #21): hàng "nó" = .032 .642 .032 .032 .143 .032 .087; hàng "mệt" = .041 .184 .041×4 .500 .111. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
@@ -24,31 +25,29 @@
   var arcBox = Kit.h('div', { class: 'k-viz__panel' });
   var hmBox = Kit.h('div', { class: 'k-viz__panel' });
   stage.appendChild(arcBox); stage.appendChild(hmBox);
-  /* Điện thoại: arcs.js vẽ viewBox rộng n·gap rồi co lại, chữ token có font-size inline (không theo --k-fk) → bé ~8px.
-     Chọn gap theo bề rộng lúc dựng để 1 đơn vị ≈ 1px (tạm, chờ arcs.js hỗ trợ minFont). */
-  var narrow = (stage.clientWidth || 640) < 520;
-  var arcs = V.arcs(arcBox, TOK, narrow ? { gap: 42, fontSize: 12, h: 150, maxW: 336, label: 'Attention arcs of the selected row over the sentence' }
-    : { gap: 76, h: 170, maxW: 640, label: 'Attention arcs of the selected row over the sentence' });
-  var row = 6, pinned = 6, showNums = false, hm = null;
+  var row = 6, pinned = 6, showNums = false, hm = null, arcs = null;
 
   function build() {
-    V.clear(hmBox);
-    hm = V.heatmap(hmBox, A, { rows: TOK, cols: TOK, min: 0, max: 1, values: showNums, cell: 44, maxW: 460,
+    V.clear(hmBox); V.clear(arcBox);
+    hm = V.heatmap(hmBox, A, { rows: TOK, cols: TOK, min: 0, max: 1, values: showNums, cell: 44, labelW: 54, maxW: 520,
       fmt: function (x) { return V.fmt(x, 2); }, label: 'Causal attention weights, 8 by 8, illustrative',
       onHover: function (i) { select(i, true); }, onClick: function (i) { pinned = i; select(i); }, onLeave: function () { select(pinned); } });
+    hm.el.style.display = 'block'; hm.el.style.margin = '0 auto';
+    /* Hàng token của cung thẳng cột với heatmap ngay bên dưới. */
+    arcs = V.arcs(arcBox, TOK, { align: hm.layout, fontSize: 12, minFont: { max: 1.5 }, h: 200, maxW: 520, label: 'Attention arcs of the selected row over the sentence' });
+    arcs.onPick(function (i) { select(i); });
     select(row);
   }
   function select(i, temp) {
     row = i;
     if (!temp) pinned = i;
     hm.focus(i);
-    arcs.update(i, A[i], { values: showNums && !narrow, min: 0.03 });   /* hẹp: nhãn số trên cung chồng nhau → số chỉ hiện trong heatmap */
+    arcs.update(i, A[i], { values: showNums && arcBox.clientWidth >= 420, min: 0.03 });   // hẹp: các cung sát nhau, số chỉ hiện ở heatmap ngay dưới
     var top3 = A[i].map(function (w, j) { return [w, j]; }).filter(function (p) { return p[0] != null; })
       .sort(function (a, b) { return b[0] - a[0]; }).slice(0, 3);
     q('[data-k=row]').textContent = TOK[i];
     q('[data-k=top]').textContent = top3.map(function (p) { return TOK[p[1]] + ' ' + V.fmt(p[0], 3); }).join(' · ');
   }
-  arcs.onPick(function (i) { select(i); });
   var btn = q('[data-act=nums]');
   btn.addEventListener('click', function () {
     showNums = !showNums;

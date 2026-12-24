@@ -164,7 +164,14 @@
           "title": "Attention calculator: 3 tokens",
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy attention là ba bước: điểm khớp $q\\cdot k$ (chia $\\sqrt{d_k}$) → softmax theo hàng → trung bình có trọng số các value; mask làm tam giác trên bằng 0.",
-          "caption": "Sửa số trong Q, K, V; rê chuột hoặc chạm vào ô của S hay A để thấy phép tính; chạm tên token ở hàng cung để đổi token đang hỏi. **Để ý:** kéo c lên 8 — hàng \"mèo\" dồn 99.7% vào một ô (gần one-hot); hàng \"con\" và \"ngủ\" có hai điểm cao bằng nhau nên chia đôi khoảng 50/50, ô còn lại gần 0. Điểm càng lớn, softmax càng gắt. Đó là lý do chia $\\sqrt{d_k}$: giữ điểm không quá lớn khi $d_k$ lớn. Q, K, V ở đây cho sẵn; trong mô hình thật chúng bằng $XW_Q$, $XW_K$, $XW_V$ với $W$ học được.",
+          "caption": [
+            "Sửa số trong Q, K, V; rê chuột hoặc chạm vào ô của S hay A để thấy phép tính; chạm tên token ở hàng cung để đổi token đang hỏi. **Để ý:** kéo c lên 8 — hàng \"mèo\" dồn 99.7% vào một ô. Điểm càng lớn, softmax càng gắt.",
+            {"type": "details", "summary": "Why divide by $\\sqrt{d_k}$?", "blocks": [
+              "Chia $\\sqrt{d_k}$ giữ cho điểm không quá lớn khi $d_k$ lớn, nên softmax không bị gắt.",
+              "Ở c = 8, hàng \"mèo\" gần như one-hot; hàng \"con\" và \"ngủ\" có hai điểm cao bằng nhau nên chia đôi khoảng 50/50, ô còn lại gần 0.",
+              "Q, K, V ở đây cho sẵn; trong mô hình thật chúng bằng $XW_Q$, $XW_K$, $XW_V$ với $W$ học được."
+            ]}
+          ],
           "alt": "Với số mặc định và không mask, các hàng của A là (0.401, 0.198, 0.401), (0.140, 0.576, 0.284), (0.198, 0.401, 0.401); output là (0.602, 0.398), (0.282, 0.718), (0.398, 0.602). Bật mask: A = (1, 0, 0), (0.196, 0.804, 0), (0.198, 0.401, 0.401); output (1, 0), (0.196, 0.804), (0.398, 0.602). Cùng số với ba bảng phía trên."
         },
         {
@@ -270,7 +277,13 @@
               ]
             }
           ],
-          "caption": "Đọc từ trên xuống. Bấm Next → để đi từng bước; khối đang xét sáng lên. **Để ý:** attention là bước duy nhất trộn thông tin giữa các token; FFN, LayerNorm và residual xử lý từng token riêng. Bật *Encoder–decoder* để xem bản gốc 2017 dùng cho dịch máy: thêm cột encoder và sub-layer cross-attention, LayerNorm chuyển sang *Post-LN* như trong bài (bấm *Pre-LN* nếu muốn so sánh). Xác suất ở bước 8 là minh hoạ (logits đặt tay).",
+          "caption": [
+            "Đọc từ trên xuống. Bấm Next → để đi từng bước; khối đang xét sáng lên. **Để ý:** attention là bước duy nhất trộn thông tin giữa các token; FFN, LayerNorm và residual xử lý từng token riêng.",
+            {"type": "details", "summary": "The 2017 encoder–decoder", "blocks": [
+              "Bật *Encoder–decoder* để xem bản gốc 2017 dùng cho dịch máy: thêm cột encoder và sub-layer cross-attention, LayerNorm chuyển sang *Post-LN* như trong bài (bấm *Pre-LN* nếu muốn so sánh). Encoder output cho K và V, decoder cho Q.",
+              "Xác suất ở bước 8 là minh hoạ (logits đặt tay)."
+            ]}
+          ],
           "alt": "Chín bước trong khung Step ở trên là bản chữ đầy đủ của sơ đồ. Pre-LN: mỗi sub-layer tính $x + F(\\mathrm{LN}(x))$; post-LN: $\\mathrm{LN}(x + F(x))$. Encoder–decoder: encoder đọc câu nguồn không mask; decoder có thêm cross-attention lấy query từ decoder, key và value từ output encoder."
         }
       ]
@@ -513,7 +526,7 @@
           "blocks": [
             {
               "type": "code",
-              "text": "def attention(X, Wq, Wk, Wv, causal=True):\n    Q, K, V = X @ Wq, X @ Wk, X @ Wv            # (n, d_k), (n, d_k), (n, d_v)\n    S = Q @ K.T / np.sqrt(K.shape[-1])           # (n, n)\n    if causal:\n        S = S + np.triu(np.full(S.shape, -np.inf), k=1)\n    S = S - S.max(axis=-1, keepdims=True)        # ổn định số\n    A = np.exp(S); A /= A.sum(axis=-1, keepdims=True)\n    return A @ V                                  # (n, d_v)\n\ndef multi_head(X, heads):                         # heads: list h bộ (Wq, Wk, Wv), mỗi ma trận d_model × d_k\n    return np.concatenate([attention(X, *w) for w in heads], axis=-1)   # (n, h·d_v)\n\ndef ffn(X, p):                                    # p = (W1, b1, W2, b2); W1: d_model × d_ff\n    W1, b1, W2, b2 = p\n    return np.maximum(0, X @ W1 + b1) @ W2 + b2\n\ndef layer_norm(x, g, b, eps=1e-5):\n    mu = x.mean(-1, keepdims=True); var = x.var(-1, keepdims=True)\n    return g * (x - mu) / np.sqrt(var + eps) + b\n\ndef block_pre_ln(X, p):                           # kiểu GPT-2/3\n    X = X + multi_head(layer_norm(X, *p['ln1']), p['attn']) @ p['Wo']\n    X = X + ffn(layer_norm(X, *p['ln2']), p['ffn'])\n    return X"
+              "text": "def attention(X, Wq, Wk, Wv, causal=True):\n    # (n, d_k), (n, d_k), (n, d_v)\n    Q, K, V = X @ Wq, X @ Wk, X @ Wv\n    S = Q @ K.T / np.sqrt(K.shape[-1])  # (n, n)\n    if causal:\n        S = S + np.triu(np.full(S.shape, -np.inf), k=1)\n    S = S - S.max(axis=-1, keepdims=True)  # ổn định số\n    A = np.exp(S); A /= A.sum(axis=-1, keepdims=True)\n    return A @ V  # (n, d_v)\n\n# heads: list h bộ (Wq, Wk, Wv), mỗi ma trận d_model × d_k\ndef multi_head(X, heads):\n    return np.concatenate([attention(X, *w) for w in heads], axis=-1)  # (n, h·d_v)\n\n# p = (W1, b1, W2, b2); W1: d_model × d_ff\ndef ffn(X, p):\n    W1, b1, W2, b2 = p\n    return np.maximum(0, X @ W1 + b1) @ W2 + b2\n\ndef layer_norm(x, g, b, eps=1e-5):\n    mu = x.mean(-1, keepdims=True); var = x.var(-1, keepdims=True)\n    return g * (x - mu) / np.sqrt(var + eps) + b\n\ndef block_pre_ln(X, p):  # kiểu GPT-2/3\n    X = X + multi_head(layer_norm(X, *p['ln1']), p['attn']) @ p['Wo']\n    X = X + ffn(layer_norm(X, *p['ln2']), p['ffn'])\n    return X"
             }
           ]
         },

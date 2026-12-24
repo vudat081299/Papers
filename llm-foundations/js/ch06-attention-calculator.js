@@ -19,21 +19,21 @@
   var out = function (k) { return q('[data-k="' + k + '"]'); };
   var stage = q('[data-stage]');
 
-  function panel(parent, title) {
-    var p = Kit.h('div', { class: 'k-viz__panel' }, Kit.h('p', { class: 'k-label' }, title));
+  function panel(parent, title, sym) {   // sym: phần ký hiệu toán, giữ nguyên chữ thường / hoa
+    var p = Kit.h('div', { class: 'k-viz__panel' }, Kit.h('p', { class: 'k-label' }, [title, sym ? Kit.h('span', { style: 'text-transform: none' }, ' ' + sym) : null]));
     parent.appendChild(p);
     return p;
   }
-  var top = Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 150px' });
+  var top = Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 200px' });
   var mid = Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 210px' });
   stage.appendChild(top); stage.appendChild(mid);
-  var cols2 = ['d1', 'd2'];
-  var mQ = V.matrix(panel(top, 'Query · tôi tìm gì'), st.Q, { name: 'Q', rows: TOK, cols: cols2, editable: true, step: 0.5, onChange: function (m) { st.Q = m; run(); } });
-  var mK = V.matrix(panel(top, 'Key · tôi là gì'), st.K, { name: 'K', rows: TOK, cols: cols2, editable: true, step: 0.5, onChange: function (m) { st.K = m; run(); } });
-  var mV = V.matrix(panel(top, 'Value · tôi mang gì'), st.V, { name: 'V', rows: TOK, cols: cols2, editable: true, step: 0.5, onChange: function (m) { st.V = m; run(); } });
-  var pS = panel(mid, 'Scores S'), pA = panel(mid, 'Weights A = softmax(S)'), pO = panel(mid, 'Output = A · V');
+  var cols2 = ['dim 1', 'dim 2'];
+  var mQ = V.matrix(panel(top, 'Query', '· what I look for'), st.Q, { name: 'Q', rows: TOK, cols: cols2, editable: true, step: 0.5, onChange: function (m) { st.Q = m; run(); } });
+  var mK = V.matrix(panel(top, 'Key', '· what I am'), st.K, { name: 'K', rows: TOK, cols: cols2, editable: true, step: 0.5, onChange: function (m) { st.K = m; run(); } });
+  var mV = V.matrix(panel(top, 'Value', '· what I carry'), st.V, { name: 'V', rows: TOK, cols: cols2, editable: true, step: 0.5, onChange: function (m) { st.V = m; run(); } });
+  var pS = panel(mid, 'Scores', 'S'), pA = panel(mid, 'Weights', 'A = softmax(S)'), pO = panel(mid, 'Output', '= A · V');
   var arcBox = Kit.h('div', { class: 'k-viz__panel' }, Kit.h('p', { class: 'k-label' }, 'Who does the selected token look at?'));
-  stage.appendChild(arcBox);
+  stage.appendChild(Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 100%' }, arcBox));
 
   var calc = compute();
   var hmS = V.heatmap(pS, calc.Sview, { rows: TOK, cols: TOK, values: true, diverging: true, cell: 48, maxW: 240, label: 'Score matrix S', fmt: function (x) { return V.fmt(x, 3); },
@@ -71,18 +71,19 @@
     out('max').textContent = f3(Math.max.apply(null, row)) + ' → ' + TOK[V.argmax(row)];
     out('out').textContent = '(' + f3(calc.Out[i][0]) + ', ' + f3(calc.Out[i][1]) + ')';
     var expl = out('calc');
+    V.clear(expl);
     if (cell) {
-      var j = cell[1], qi = st.Q[i], kj = st.K[j];
+      var j = cell[1], qi = st.Q[i], kj = st.K[j], m = function (v) { return V.minus(String(v)); };
       if (st.mask && j > i) {
-        expl.textContent = TOK[i] + ' → ' + TOK[j] + ': bị che (tương lai) → score −∞ → weight 0';
+        expl.textContent = TOK[i] + ' → ' + TOK[j] + ': masked (future token), score −∞, weight 0';
       } else {
         var div = st.scale ? ' / √2' : '';
         var cpart = st.c !== 1 ? V.fmt(st.c, 2) + ' × ' : '';
-        expl.textContent = 'q_' + TOK[i] + ' · k_' + TOK[j] + ' = ' + cpart + '(' + qi[0] + '×' + kj[0] + ' + ' + qi[1] + '×' + kj[1] + ')' + div +
-          ' = ' + f3(calc.S[i][j]) + ' → weight ' + f3(calc.Araw[i][j]);
+        expl.appendChild(Kit.h('span', null, ['q', Kit.h('sub', null, TOK[i]), ' · k', Kit.h('sub', null, TOK[j]), ' = ' + cpart + '(' + m(qi[0]) + '×' + m(kj[0]) + ' + ' + m(qi[1]) + '×' + m(kj[1]) + ')' + div +
+          ' = ' + f3(calc.S[i][j]) + ' → weight ' + f3(calc.Araw[i][j])]));
       }
     } else {
-      expl.textContent = '— (chạm một ô của S hoặc A)';
+      expl.textContent = '— (pick a cell in S or A)';
     }
   }
   function run() { calc = compute(); paint(); }
