@@ -10,5 +10,7 @@
 .k-fields__ico svg { width: 16px; height: 16px; }
 .k-tabs__tab[aria-current=page] > .k-fields__ico { color: var(--accent-strong); }
 @media (pointer: coarse) { [data-k-fields] { height: 52px; } }
+@media (min-width: 761px) { [data-k-fields] { height: 74px; } .k-fields__list { flex-wrap: wrap; row-gap: 2px; } }    /* mười ngành: hai hàng; điện thoại: một hàng, vuốt ngang */
+@media (min-width: 761px) and (pointer: coarse) { [data-k-fields] { height: 100px; } }
 @media (max-width: 760px) { .k-fields__ico { display: none; } .k-fields__list { margin-inline: calc(-1 * var(--s1)); } }
 .k-search[data-k-gallery-find] ~ .k-section--group:first-of-type > .k-section__head { margin-top: var(--s6); }    /* trang ngành: lưới ô đứng ngay dưới ô tìm */
