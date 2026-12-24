@@ -1,8 +1,10 @@
 /* fields/statistics/js/calc.js — phần tính của bộ Statistics, không đụng DOM: Kit.statCalc. So với scipy: node common/ui/fields/statistics/tools/check.cjs
    C.dist(tên, tham số) → {id, name, discrete, lo, hi, mean, sd, f(x), tails(x), inv(p, q), P(kiểu, a, b), cut(kiểu, p)}; ném {bad: 'câu báo'} khi tham số sai.
      tails(x) = [P(X ≤ x), P(X > x)], mỗi đuôi tính riêng nên đuôi xa vẫn đủ chữ số. inv(p, q): x nhỏ nhất có P(X ≤ x) ≥ p (q = 1 − p, đưa vào khi biết chính xác).
-     kiểu: 'left' P(X ≤ b) · 'right' P(X ≥ a) · 'between' P(a ≤ X ≤ b) · 'outside' P(X ≤ a) + P(X ≥ b). cut: [a, b] ứng với xác suất p, outside chia đều hai đuôi.
+     kiểu: 'left' P(X ≤ b) · 'right' P(X ≥ a) · 'between' P(a ≤ X ≤ b) · 'outside' P(X ≤ a) + P(X ≥ b). Q(kiểu, a, b) = 1 − P, tính riêng nên không mất chữ số. cut: [a, b] ứng với xác suất p, outside chia đều hai đuôi.
    C.DISTS   danh mục: {id: {name, params: [{key, label, value, min, max, step, int}], …}}
+   C.sampler(d) → rút(u): phân vị nhanh để mô phỏng, u ngẫu nhiên trong (0, 1)
+   C.known(obj, [tên…], chỗ): ném {bad} khi có trường không biết, để gõ nhầm tên thì hình báo chứ không lặng lẽ dùng mặc định
    C.summary(mảng) → {n, mean, sd, median, min, max}; C.quantile(mảng đã xếp, p) kiểu 7 (như R, NumPy). C.scores(n): vị trí Q–Q (như ppoints của R)
    C.test(dữ liệu) → kết quả kiểm định t, hai tỉ lệ, chi-square, ANOVA (dạng ở js/test.js). C.power, C.sampleSize: kiểm định z hai đường H0, H1.
    C.betaPost, C.normalPost: cập nhật Bayes. C.wald, C.wilson: khoảng cho tỉ lệ. */
@@ -12,6 +14,11 @@ Kit.define('stat-calc', function () {
   function bad(msg) { throw { bad: msg }; }
   function num(v) { return typeof v === 'number' && isFinite(v); }
   C.isNum = num;
+  C.known = function (o, keys, where) {
+    if (o == null) return;
+    if (typeof o !== 'object' || Array.isArray(o)) bad(where + ' cần là một nhóm trường trong { }.');
+    Object.keys(o).forEach(function (k) { if (keys.indexOf(k) < 0) bad(where + ': không có "' + k + '". Dùng: ' + keys.join(', ') + '.'); });
+  };
 
   /* ---------- Hàm đặc biệt. Tiền tố tính theo cách của Loader (stirlerr, bd0) để tham số lớn không mất chữ số. ---------- */
   var LZ = [57.156235665862923517, -59.597960355475491248, 14.136097974741747174, -.49191381609762019978, .33994649984811888699e-4, .46523628927048575665e-4, -.98374475304879564677e-4,
@@ -172,7 +179,7 @@ Kit.define('stat-calc', function () {
 
   C.dist = function (id, q) {
     var D = C.DISTS[id]; if (!D) bad('Không có phân phối "' + id + '". Chọn: ' + Object.keys(C.DISTS).join(', ') + '.');
-    var v = {};
+    var v = {}; C.known(q, D.params.map(function (p) { return p.key; }), D.name);
     D.params.forEach(function (p) {
       var x = v[p.key] = (q || {})[p.key] == null ? p.value : q[p.key];
       var ok = num(x) && (p.gt == null || x > p.gt) && (p.min == null || x >= p.min) && (p.max == null || x <= p.max) && (!p.int || x === Math.round(x));
@@ -207,13 +214,20 @@ Kit.define('stat-calc', function () {
       for (i = 0; i < 200; i++) { m = a + (b - a) / 2; if (m <= a || m >= b) break; if (reach(m)) b = m; else a = m; }
       return Math.abs(b) < 1e-15 * step && d.lo < 0 ? 0 : b;   // trung vị của phân phối đối xứng quanh 0
     };
+    function below(x) { return disc ? d.tails(Math.ceil(x - 1e-9) - 1) : d.tails(x); }   // [P(X < x), P(X ≥ x)]
     d.P = function (kind, a, b) {
-      function below(x) { return disc ? d.tails(Math.ceil(x - 1e-9) - 1) : d.tails(x); }   // [P(X < x), P(X ≥ x)]
       if (kind === 'left') return d.tails(b)[0];
       if (kind === 'right') return below(a)[1];
       if (b < a) return kind === 'between' ? 0 : 1;
       if (kind === 'between') { var u = below(a), v = d.tails(b); return Math.max(0, u[0] > .5 ? u[1] - v[1] : v[0] - u[0]); }
       return Math.min(1, d.tails(a)[0] + below(b)[1]);
+    };
+    d.Q = function (kind, a, b) {
+      if (kind === 'left') return d.tails(b)[1];
+      if (kind === 'right') return below(a)[0];
+      if (b < a) return kind === 'between' ? 1 : 0;
+      if (kind === 'between') return Math.min(1, below(a)[0] + d.tails(b)[1]);
+      var u = d.tails(a), v = below(b); return Math.max(0, u[0] > .5 ? u[1] - v[1] : v[0] - u[0]);
     };
     d.cut = function (kind, p) {
       function up(q) { var x = d.inv(1 - q, q); return disc && d.P('right', x) > q * (1 + 1e-12) ? x + 1 : x; }   // ngưỡng nhỏ nhất có P(X ≥ x) ≤ q
@@ -224,6 +238,21 @@ Kit.define('stat-calc', function () {
       return [down(p / 2), up(p / 2)];
     };
     return d;
+  };
+  /** Mô phỏng cần hàng trăm nghìn phân vị: liên tục thì nội suy bảng 2,048 ô, hai đầu 1% vẫn tính đủ; rời rạc thì tìm trong bảng cộng dồn. */
+  C.sampler = function (d) {
+    var N = 2048, t = null, lo, hi, i;
+    if (d.discrete) {
+      lo = d.inv(1e-12); hi = d.inv(1 - 1e-12, 1e-12);
+      if (hi - lo > 2e4) return function (u) { return d.inv(u); };
+      t = []; for (i = lo; i <= hi; i++) t.push(d.tails(i)[0]);
+      return function (u) { var a = 0, b = t.length - 1; while (a < b) { var m = (a + b) >> 1; if (t[m] >= u) b = m; else a = m + 1; } return lo + a; };
+    }
+    return function (u) {
+      if (u < .01 || u > .99) return d.inv(Math.max(1e-12, Math.min(1 - 1e-12, u)));
+      if (!t) { t = []; for (i = 20; i < N - 19; i++) t[i] = d.inv(i / N); }
+      i = Math.floor(u * N); return t[i] + (u * N - i) * (t[i + 1] - t[i]);
+    };
   };
   var Z = C.dist('normal');
   C.z = Z;
@@ -292,7 +321,7 @@ Kit.define('stat-calc', function () {
     r.se0 = se0;
     r.ci = [Math.max(-1, r.ci[0]), Math.min(1, r.ci[1])];
     r.expected = [[n[0] * pool, n[0] * (1 - pool)], [n[1] * pool, n[1] * (1 - pool)]];
-    r.fisher = C.fisher(k[0], n[0] - k[0], k[1], n[1] - k[1], o.tail);
+    r.fisher = n[0] + n[1] <= 1e5 ? C.fisher(k[0], n[0] - k[0], k[1], n[1] - k[1], o.tail) : null;   // mẫu lớn: z đủ chính xác
     return r;
   };
   /** Fisher chính xác cho bảng 2 × 2 [[a, b], [c, d]]; hai phía: cộng mọi bảng khó hơn hoặc bằng bảng đã thấy (như R, SciPy). */
@@ -306,9 +335,11 @@ Kit.define('stat-calc', function () {
   T.chi2 = function (d) {
     var O = d.observed, fit = Array.isArray(O) && O.every(num), R, rows, cols, E, n;
     function count(v) { return num(v) && v >= 0; }
+    if (Array.isArray(O) && [].concat.apply([], O).some(function (v) { return count(v) && v !== Math.round(v); })) bad('"observed" cần số đếm nguyên (số người, số vật), không phải phần trăm hay trung bình.');
     if (fit) {
       if (O.length < 2 || !O.every(count)) bad('"observed" cần ít nhất hai số đếm không âm.');
-      n = C.sum(O); var q = d.expected || O.map(function () { return 1; });
+      n = C.sum(O); if (!n) bad('Tổng số đếm bằng 0: chưa có gì để kiểm định.');
+      var q = d.expected || O.map(function () { return 1; });
       if (!Array.isArray(q) || q.length !== O.length || !q.every(function (v) { return num(v) && v > 0; })) bad('"expected" cần ' + O.length + ' số dương: tỉ lệ, phần trăm hoặc số kỳ vọng của từng nhóm.');
       var tot = C.sum(q); E = [q.map(function (v) { return n * v / tot; })]; R = [O]; rows = 1; cols = O.length;
       var v = O.length - 1 - (d.estimated || 0); if (v < 1) bad('Bậc tự do phải ít nhất là 1: bớt "estimated" hoặc thêm nhóm.');
@@ -337,7 +368,7 @@ Kit.define('stat-calc', function () {
   C.test = function (d) {
     var conf = d.confidence == null ? .95 : d.confidence, tail = d.tail || 'two';
     if (!T[d.test]) bad('"test" cần là một trong: ' + C.TESTS.join(', ') + '.');
-    if (!num(conf) || conf <= 0 || conf >= 1) bad('"confidence" cần số giữa 0 và 1, ví dụ 0.95.');
+    if (!num(conf) || conf < .5 || conf > .999) bad('"confidence" cần số từ 0.5 tới 0.999, ví dụ 0.95.');
     if (['two', 'greater', 'less'].indexOf(tail) < 0) bad('"tail" cần là two, greater hoặc less.');
     var r = T[d.test](d, { conf: conf, tail: tail });
     r.test = d.test; r.conf = conf; r.alpha = 1 - conf;

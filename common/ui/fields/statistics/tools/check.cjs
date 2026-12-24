@@ -68,4 +68,18 @@ eq('n một phía ngược chiều', C.sampleSize(-.5, .05, 'greater', .8, 1), I
 /* Normal: prior N(100, 15²), một số đo 130, σ 15 → trung bình 115, sd 15/√2 */
 const np = C.normalPost(100, 15, 130, 15, 1); eq('normal mean', np.mean, 115); eq('normal sd', np.sd, 15 / Math.SQRT2); eq('normal weight', np.weight, .5);
 
+/* 1 − P tính riêng, phân vị nhanh của mô phỏng, báo lỗi khi dữ liệu sai */
+const ok = (name, v) => { n++; if (!v) { bad++; console.log('SAI  ' + name); } };
+const throws = (name, fn) => { let hit = false; try { fn(); } catch (e) { hit = !!e.bad; } ok(name, hit); };
+eq('phần còn lại của P(Z ≤ 7)', C.dist('normal').Q('left', 0, 7), 1.279812543885835e-12, 1e-8);
+for (const [k, q] of [['normal', {}], ['t', { df: 3 }], ['gamma', { shape: 2 }], ['binomial', { n: 40, p: .3 }], ['geometric', { p: .2 }]]) {
+  const d = C.dist(k, q), s = C.sampler(d), a = d.inv(.2), b = d.inv(.7);
+  for (const f of ['left', 'right', 'between', 'outside']) eq(k + ' P + Q ' + f, d.P(f, a, b) + d.Q(f, a, b), 1, 1e-10);
+  for (const u of [1e-6, .003, .0123, .2, .5001, .77, .98, .9999]) ok(k + ' sampler ' + u, Math.abs(s(u) - d.inv(u)) <= (d.discrete ? 0 : 2e-3 * d.sd));
+}
+throws('tên tham số sai', () => C.dist('normal', { mu: 1 }));
+throws('số đếm lẻ', () => C.test({ test: 'chi2', observed: [[12.5, 87.5], [40, 60]] }));
+throws('số đếm toàn 0', () => C.test({ test: 'chi2', observed: [0, 0, 0] }));
+throws('confidence 95', () => C.test({ test: 'one', sample: [1, 2, 3], confidence: 95 }));
+ok('mẫu lớn không cần Fisher', C.test({ test: 'proportions', successes: [5120, 5300], trials: [100000, 100000] }).fisher === null);
 console.log(bad ? `${bad} / ${n} sai` : `${n} phép so, đúng hết`); process.exit(bad ? 1 : 0);
