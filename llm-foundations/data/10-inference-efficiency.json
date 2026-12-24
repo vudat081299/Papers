@@ -265,14 +265,14 @@
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy sai số tăng khi giảm số bit; một outlier (như các chiều lớn trong activation) làm hỏng độ chính xác của cả nhóm; chia nhóm nhỏ, mỗi nhóm một scale, giảm tác hại. 8 số là số đặt tay, cùng bộ số với ví dụ absmax ở trên.",
           "caption": [
-            "Kéo chấm tròn để đổi số; chọn số bit, số nhóm; *Add outlier* đặt $x_4=8$. **Để ý:** chọn 4 bit, bật outlier rồi chọn 2 nhóm: $x_5$–$x_8$ (nhóm không có outlier) hết bị làm tròn về 0. *Max error* vẫn là 0.5 vì nó đo cả nhóm chứa outlier.",
+            "Kéo chấm tròn ở trục trên để đổi số; chọn số bit, số nhóm; *Add outlier* đặt $x_4=8$. **Để ý:** chọn 4 bit, bật outlier rồi chọn 2 nhóm: $x_5$–$x_8$ (nhóm không có outlier) hết bị làm tròn về 0. *Max error* vẫn là 0.5 vì nó đo cả nhóm chứa outlier.",
             {"type": "details", "summary": "About this figure", "blocks": [
-              "Chấm tròn là số gốc $x_i$, chấm vuông là giá trị khôi phục $\\hat x_i$, đoạn nối là sai số; vạch mờ là các mức lượng tử. Làm tròn kiểu \"nửa về số chẵn\" (như NumPy).",
+              "Trục trên: chấm tròn là số gốc $x_i$, vùng tô là mật độ của các số ấy. Trục dưới: các mức lượng tử $q$; dây nối mỗi số về mức gần nhất, ô vuông là giá trị khôi phục $\\hat x_i$, càng nhiều số rơi vào một mức thì ô càng to, vòng rỗng là mức không dùng tới. Dây càng lệch thì sai số càng lớn; màu tím là số bị làm tròn về 0. Làm tròn kiểu \"nửa về số chẵn\" (như NumPy).",
               "Đó là lý do các phương pháp thực tế dùng [[Scale]] theo hàng hoặc theo nhóm nhỏ (ví dụ 64–128 phần tử); với outlier trong activation, chia nhóm theo hàng không đủ vì outlier nằm trong mọi hàng ở cùng vài cột — nên LLM.int8() tách hẳn các cột ấy ra.",
               "Đây là lượng tử hoá đối xứng absmax, round-to-nearest; các phương pháp thật làm khéo hơn: GPTQ bù sai số vào các weight chưa lượng tử, AWQ bảo vệ các kênh weight quan trọng."
             ]}
           ],
-          "alt": "Không outlier, 1 nhóm: 8 bit → scale 0.003937, sai số lớn nhất 0.0019, MSE ≈ $10^{-6}$; 4 bit → scale 0.07143, sai số lớn nhất 0.0271, MSE 0.00035; 2 bit → scale 0.5, sai số lớn nhất 0.24, MSE 0.0191. Có outlier ($x_4=8$), 4 bit, 1 nhóm → $q=(0, 0, 0, 7, 0, 0, 0, 0)$: mọi weight khác thành 0. 8 bit → $q=(2, -8, 5, 127, -3, 8, -1, 4)$. Chia 2 nhóm 4 phần tử: nhóm sau (không outlier) ở 4 bit có sai số lớn nhất chỉ 0.014."
+          "alt": "Không outlier, 1 nhóm: 8 bit → scale 0.003937, sai số lớn nhất 0.0019, MSE ≈ $10^{-6}$; 4 bit → scale 0.07143, sai số lớn nhất 0.0271, MSE 0.00035; 3 bit (lúc mở hình) → scale 0.166667, $x_4$ và $x_7$ thành 0, sai số lớn nhất 0.0733, MSE 0.00216; 2 bit → scale 0.5, sai số lớn nhất 0.24, MSE 0.0191. Có outlier ($x_4=8$), 4 bit, 1 nhóm → $q=(0, 0, 0, 7, 0, 0, 0, 0)$: mọi weight khác thành 0. 8 bit → $q=(2, -8, 5, 127, -3, 8, -1, 4)$. Chia 2 nhóm 4 phần tử: nhóm sau (không outlier) ở 4 bit có sai số lớn nhất chỉ 0.014."
         }
       ]
     },
