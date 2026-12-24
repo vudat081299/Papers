@@ -249,10 +249,10 @@ Kit.define('thumbs', function () {
         P(D('M', x + q, y + 3, 'v8M', x + 2 * q, y + 3, 'v8'), { s: on ? 'a' : 'g4', w: .8, so: .6 }) + rep(3, function (k) { return tb(x + k * q + 6.5, y + 7, 6, on ? 'a' : 'g5', 2.4); });
     }) + rep(9, function (i) { var p = !i || i === 8; return R(14.5 + i * q + .7, 98, q - 1.4, 17, 3, p ? { f: 'none', s: 'axis', w: 1, da: '2.5 2' } : { f: i > 5 ? 'a1' : 'card', s: i > 5 ? 'a' : 'edge', w: 1 }) + (p ? '' : tb(14.5 + i * q + 6, 106.5, 7, i > 5 ? 'a' : 'ink', 2.6)); });
   };
-  T['layer-bars'] = function () {   // cấp số nhân trên thang log: chiều cao giảm đều
+  T['layer-bars'] = function () {   // cấp số nhân trên thang log: chiều cao đổi đều, về 1 ở layer cuối
     return map([28, 40, 52], function (y) { return P(D('M', 14, y, 'H', 186), { s: 'grid', w: .75 }); }) + rep(16, function (i) {
       var x = 17 + i * 10.6, h = 42 * (1 - i / 16);
-      return R(x, 16, 7, h, 1.6, { f: 'a', fo: .35 + .65 * (1 - i / 16) }) + R(x, 63, 7, 5, 1.4, { f: 'card', s: 'axis', w: .9 }) + R(x, 96 - 12 - i * .35, 7, 12 + i * .35, 1.6, { f: G([[0, 'g4', 1], [1, 'g3', 1]]) }) + R(x, 101, 7, 5, 1.4, { f: 'card', s: 'g4', w: 1 }) + (i < 15 ? P(D('M', x + 3.5, 107.5, 'q5.3 8 10.6 0'), { s: 'g3', w: 1.2 }) : '');
+      return R(x, 16, 7, h, 1.6, { f: 'a', fo: .35 + .65 * (1 - i / 16) }) + R(x, 63, 7, 5, 1.4, { f: 'card', s: 'axis', w: .9 }) + R(x, 96 - 26 + i * 1.35, 7, 26 - i * 1.35, 1.6, { f: G([[0, 'g4', 1], [1, 'g3', 1]]) }) + R(x, 101, 7, 5, 1.4, { f: 'card', s: 'g4', w: 1 }) + (i < 15 ? P(D('M', x + 3.5, 107.5, 'q5.3 8 10.6 0'), { s: 'g3', w: 1.2 }) : '');
     }) + P('M14 16H186M14 96H186', { s: 'axis', w: 1 }) + P('M14 75H186', { s: 'grid', w: .75 });
   };
   /* ---- Token, chữ ---- */

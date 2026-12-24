@@ -1,7 +1,7 @@
 /* viz/heatmap.js — ma trận màu (attention weights, ma trận trọng số, confusion…).
    const hm = V.heatmap(container, matrix, {rows, cols, min, max, diverging, fmt, values, cell, label, onHover, onClick});
    matrix: mảng hai chiều [hàng][cột]. diverging: âm (san hô) ← 0 → dương (ngọc); mặc định tuần tự trên thang ngọc (V.seq). color: thang nền → màu ấy; accent: màu khung hàng / ô đang chọn (mặc định c3).
-   Ô null / NaN / ±Infinity = ô bị che (ví dụ causal mask): xám viền đứt, không màu, không số, không tính vào min / max.
+   Ô null / NaN / ±Infinity = ô bị che (ví dụ causal mask): xám viền đứt, không màu, không số, không tính vào min / max. masked: 'plain' — ô xám trơn, cho ma trận lớn.
    values: true để in số trong ô (chữ đen / trắng tự chọn theo nền). onHover(i, j, v), onLeave(), onClick(i, j).
    hm.update(matrix), hm.focus(r, c) (c bỏ trống = cả hàng), hm.focus(null) bỏ tô. hm.layout = {left, top, cell, w, h} (viewBox).
    bars: true hoặc {w, gap, labels, fmt} — bên phải là các thanh của hàng đang chọn (hm.focus), thanh j ứng với cột j, nối với hàng bằng một dải nhạt;
@@ -54,7 +54,7 @@
     for (var i = 0; i < R; i++) {
       rects.push([]); texts.push([]);
       for (var j = 0; j < C; j++) {
-        var r = V.el('rect', { class: 'k-cell' + (o.onClick ? ' k-hot' : ''), x: lw + j * cell + gap / 2, y: th + i * cell + gap / 2, width: cell - gap, height: cell - gap, rx: rx }, svg);
+        var r = V.el('rect', { class: 'k-cell' + (o.masked === 'plain' ? ' k-cell--plain' : '') + (o.onClick ? ' k-hot' : ''), x: lw + j * cell + gap / 2, y: th + i * cell + gap / 2, width: cell - gap, height: cell - gap, rx: rx }, svg);
         r.dataset.r = i; r.dataset.c = j;
         rects[i].push(r);
         texts[i].push(o.values ? V.text(svg, lw + j * cell + cell / 2, th + i * cell + cell / 2 + 4, '', { 'text-anchor': 'middle', class: 'k-t-mono k-t-fixed', 'pointer-events': 'none' }) : null);

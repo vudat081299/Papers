@@ -95,6 +95,16 @@
 }
 .k-prompt-line--test { --c: var(--c2); border: 1.25px dashed var(--c); }
 .k-prompt-line__tag { color: var(--ink-3); font: 500 var(--fs-xs)/1.5 var(--sans); white-space: nowrap; }
+.k-prompt-line__arrow { margin-inline: .3em; color: var(--viz-4); font: 700 15px/1 var(--sans); }
+.k-prompt-line--test .k-prompt-line__arrow { color: var(--c); }
+/* Đầu thẻ: .k-prompt__head > b (tên) + span; .k-prompt--sheet: tờ thứ hai xếp sau; .k-prompt__out: token model viết ra; .k-prompt__caret: con trỏ đang viết. */
+.k-prompt--sheet { margin-top: 6px; box-shadow: 0 1px 1px var(--viz-shadow), 0 3px 4px -1px var(--viz-shadow), 0 -17px 0 -11px var(--viz-card), 0 -17px 0 -10px var(--viz-edge); }
+.k-prompt__head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s2); margin: 0 calc(-1 * var(--s2)) var(--s1); padding: 2px var(--s4) var(--s2); border-bottom: 1px solid var(--viz-grid); color: var(--ink-3); font-size: 13px; }
+.k-prompt__head::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--viz-4); }
+.k-prompt__head > b { color: var(--ink); font-weight: 650; }
+.k-prompt__head > :last-child { margin-left: auto; }
+.k-prompt__out { display: inline-block; margin-right: 3px; padding: 0 6px; border-radius: 5px; background: color-mix(in oklab, var(--c2) 45%, var(--viz-card)); color: var(--ink); font-weight: 650; }
+.k-prompt__caret { display: inline-block; width: 2.5px; height: 1.35em; border-radius: 2px; background: var(--c2); vertical-align: -.3em; }
 .k-prompt-line--test .k-prompt-line__tag { color: color-mix(in oklab, var(--c) 66%, var(--ink)); }
 
 /* Danh sách xếp hạng (V.rank) */
@@ -122,16 +132,6 @@
 .k-rank__item[style*="--c"] .k-rank__w > b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c); vertical-align: 1px; }
 
 /* Lồng trong sơ đồ khối (V.arch) */
-.k-prompt-line__arrow { margin-inline: .3em; color: var(--viz-4); font: 700 15px/1 var(--sans); }
-.k-prompt-line--test .k-prompt-line__arrow { color: var(--c); }
-/* Đầu thẻ: .k-prompt__head > b (tên) + span; .k-prompt--sheet: tờ thứ hai xếp sau; .k-prompt__out: token model viết ra; .k-prompt__caret: con trỏ đang viết. */
-.k-prompt--sheet { margin-top: 6px; box-shadow: 0 1px 1px var(--viz-shadow), 0 3px 4px -1px var(--viz-shadow), 0 -17px 0 -11px var(--viz-card), 0 -17px 0 -10px var(--viz-edge); }
-.k-prompt__head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s2); margin: 0 calc(-1 * var(--s2)) var(--s1); padding: 2px var(--s4) var(--s2); border-bottom: 1px solid var(--viz-grid); color: var(--ink-3); font-size: 13px; }
-.k-prompt__head::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--viz-4); }
-.k-prompt__head > b { color: var(--ink); font-weight: 650; }
-.k-prompt__head > :last-child { margin-left: auto; }
-.k-prompt__out { display: inline-block; margin-right: 3px; padding: 0 6px; border-radius: 5px; background: color-mix(in oklab, var(--c2) 45%, var(--viz-card)); color: var(--ink); font-weight: 650; }
-.k-prompt__caret { display: inline-block; width: 2.5px; height: 1.35em; border-radius: 2px; background: var(--c2); vertical-align: -.3em; }
 .k-arch:has(> .k-arch__links) { position: relative; }
 .k-arch__links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .k-arch__body { flex: 1 0 100%; min-width: 0; margin-top: var(--s2); }

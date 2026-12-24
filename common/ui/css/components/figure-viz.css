@@ -106,7 +106,6 @@ html:not(.k-pointer) .k-svg circle.k-hot:focus-visible, html:not(.k-pointer) .k-
   color: var(--ink); font: 500 13px/1 var(--mono); white-space: pre;
 }
 .k-token small { margin-left: 6px; color: var(--ink-3); font-size: 10px; }
-.k-token--unknown { --c: var(--danger); border-style: dashed; }   /* ký hiệu ngoài từ điển: [UNK], OOV */
 /* Số ID nằm dưới token (.k-tokens--ids), con trỏ đang viết (.k-tokens__caret), token không tô (.k-token--plain). */
 .k-tokens--ids { gap: var(--s2) 5px; }
 .k-tokens--ids .k-token { position: relative; justify-content: center; min-width: 38px; margin-bottom: 18px; }
@@ -114,6 +113,7 @@ html:not(.k-pointer) .k-svg circle.k-hot:focus-visible, html:not(.k-pointer) .k-
 .k-tokens__caret { width: 2.5px; height: 28px; border-radius: 2px; background: var(--c2); }
 .k-token--strong { border-color: var(--c, var(--c1)); background: color-mix(in oklab, var(--c, var(--c1)) 34%, var(--viz-card)); }
 .k-token--plain { border-color: var(--viz-edge); background: var(--viz-card); }
+.k-token--unknown { --c: var(--danger); border-style: dashed; }   /* ký hiệu ngoài từ điển: [UNK], OOV */
 button.k-token { cursor: pointer; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
 @media (hover: hover) { button.k-token:hover { border-color: var(--c, var(--c1)); } }
 .k-token[aria-pressed=true] { border-color: var(--c, var(--c1)); background: color-mix(in oklab, var(--c, var(--c1)) 30%, var(--viz-card)); box-shadow: inset 0 0 0 1px var(--c, var(--c1)); font-weight: 650; }

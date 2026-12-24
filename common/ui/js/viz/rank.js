@@ -60,7 +60,7 @@
         else if (i < n - 1 && y + li.offsetHeight > L[i + 1].offsetTop + L[i + 1].offsetHeight / 2 + 4) j = i + 1;
         if (j !== i) {
           var was = tops(); swap(i, j); moved = true;
-          ol.insertBefore(j < i ? li : L[j], j < i ? L[j] : li);   // hàng đang kéo ở lại trong DOM suốt lượt kéo
+          ol.insertBefore(L[j], j < i ? li.nextSibling : li);   // dời hàng kia: hàng đang kéo rời DOM là mất pointer capture
           rows().forEach(dress); slide(was, li); place();
           if (o.onChange) o.onChange(ids());
         }

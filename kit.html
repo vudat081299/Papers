@@ -1353,21 +1353,21 @@
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Embedding space</span>king − man + woman</h3></header>
                     <div class="k-viz__stage" data-stage></div>
                     <dl class="k-readouts"><div><dt>Result</dt><dd data-k="r">—</dd></div><div><dt>Nearest word</dt><dd data-k="near">—</dd></div><div><dt>Distance</dt><dd data-k="dist">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Kéo từ bất kỳ. Mũi tên liền là king − man; mũi tên đứt đặt đúng vector ấy vào woman. Từ gần đầu mũi tên nhất đổi màu.</figcaption>
+                    <figcaption class="k-viz__caption">Kéo từ bất kỳ. Mũi tên ngọc là king − man; mũi tên tím nét đứt đặt đúng vector ấy vào woman, nên bốn đỉnh thành hình bình hành. Từ gần đầu mũi tên nhất mang quầng tím.</figcaption>
                   </figure>
                 </div>
               </template>
               <template id="demo-line-fit" data-keywords="diem hoi quy regression scatter bieu do phan tan" data-title="Scatter and fitted line" data-thumb="line-fit">
-                <p>Sai số từng điểm, và loss trên trục log. Dựng bằng <code>V.scatter</code>, <code>V.line</code>.</p>
+                <p>Sai số từng điểm, và loss trên trục log. Dựng bằng <code>V.scatter</code>, <code>V.line</code>, <code>V.marker</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/scatter.js · tangent.js · log-bars.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="line-fit">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Line fit</span>Gradient Descent finds the best line</h3></header>
                     <div class="k-viz__stage" data-stage></div>
                     <div class="k-controls">
-                      <label class="k-control"><span class="k-control__label">Step <output></output></span><input class="k-range" type="range" min="0" max="40" step="1" value="6" data-in="k"></label>
+                      <label class="k-control"><span class="k-control__label">Step <output></output></span><input class="k-range" type="range" min="0" max="40" step="1" value="12" data-in="k"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>MSE now</dt><dd data-k="loss">—</dd></div><div><dt>Lowest possible MSE</dt><dd data-k="min">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Kéo chấm lên xuống để đổi dữ liệu. Đoạn xám là sai số của từng điểm. Trên trục log, loss giảm theo đường thẳng: mỗi step bớt cùng một tỉ lệ.</figcaption>
+                    <figcaption class="k-viz__caption">Kéo chấm lên xuống để đổi dữ liệu. Đoạn xám là sai số của từng điểm; dải san hô rộng ±√MSE nên hẹp lại khi mô hình khớp hơn. Trên trục log, loss giảm theo đường thẳng: mỗi step bớt cùng một tỉ lệ.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1383,19 +1383,19 @@
                       <label class="k-control"><span class="k-control__label">Offset <output></output></span><input class="k-range" type="range" min="-1" max="1.5" step="0.05" value="0.5" data-in="off"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>Correct points</dt><dd data-k="ok">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Màu nền là output của mô hình tại từng điểm. Một neuron chỉ kẻ được một đường thẳng nên đúng nhiều nhất 3 trên 4 điểm; thêm hidden layer thì đúng cả bốn.</figcaption>
+                    <figcaption class="k-viz__caption">Màu nền là output của mô hình tại từng điểm: ngọc gần 0, tím gần 1. Bốn dấu lớn là XOR, các dấu nhỏ là mẫu nhiễu quanh chúng. Một neuron chỉ kẻ được một đường thẳng nên đúng nhiều nhất 3 trên 4 điểm; thêm hidden layer thì đúng cả bốn.</figcaption>
                   </figure>
                 </div>
               </template>
               <template id="demo-quantize" data-keywords="truc so luong tu hoa quantization" data-title="Number line" data-thumb="number-line">
-                <p>Giá trị kéo được trên trục, mũi tên tới mức gần nhất. Dựng bằng <code>V.numberLine</code>, <code>V.scatter</code>.</p>
+                <p>Giá trị kéo được trên trục, dây nối tới mức gần nhất. Dựng bằng <code>V.numberLine</code>, <code>V.scatter</code>, <code>V.bez</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/scatter.js · map-axis.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="quantize">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Number line</span>Round weights to a few levels</h3>
                       <div class="k-btn-group" role="group" aria-label="Bits"><button class="k-btn k-btn--sm" type="button" data-bits="2" aria-pressed="false">2 bit</button><button class="k-btn k-btn--sm" type="button" data-bits="3" aria-pressed="true">3 bit</button><button class="k-btn k-btn--sm" type="button" data-bits="4" aria-pressed="false">4 bit</button><button class="k-btn k-btn--sm" type="button" data-bits="8" aria-pressed="false">8 bit</button></div></header>
                     <div class="k-viz__stage" data-stage></div>
                     <dl class="k-readouts"><div><dt>Step size</dt><dd data-k="s">—</dd></div><div><dt>Levels</dt><dd data-k="lv">—</dd></div><div><dt>Largest error</dt><dd data-k="e">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Kéo từng weight dọc trục. Mũi tên chỉ mức lượng tử gần nhất; càng nhiều bit thì các mức càng sát nhau.</figcaption>
+                    <figcaption class="k-viz__caption">Kéo từng weight dọc trục. Dây nối chỉ mức lượng tử gần nhất; số trong ô là số weight rơi vào mức ấy. Càng nhiều bit thì các mức càng sát nhau.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1406,7 +1406,7 @@
             <div class="k-section__head"><h3 lang="en">Matrices &amp; grids</h3></div>
             <div data-k-gallery="diagrams">
               <template id="demo-attention" data-keywords="ban do nhiet ma tran attention cot" data-title="Heatmap and bars" data-thumb="heatmap" data-alias="viz-attn">
-                <p>Weight của từng cặp token, và xác suất của một hàng. Dựng bằng <code>V.heatmap</code>, <code>V.bars</code>.</p>
+                <p>Weight của từng cặp token, và xác suất của một hàng. Dựng bằng <code>V.heatmap</code> với <code>bars</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/heatmap.js · bar.js · numeric.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="attn">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Heatmap + bars</span>Attention weights and softmax temperature</h3></header>
@@ -1414,7 +1414,7 @@
                     <div class="k-controls">
                       <label class="k-control"><span class="k-control__label">Temperature <output>1.0</output></span><input class="k-range" type="range" min="0.1" max="3" step="0.1" value="1" data-temp></label>
                     </div>
-                    <figcaption class="k-viz__caption">Mỗi hàng là một token hỏi, mỗi cột là token được nhìn; hàng cộng lại bằng 1. Rê chuột lên ô để xem số. Các thanh: xác suất của hàng cuối.</figcaption>
+                    <figcaption class="k-viz__caption">Mỗi hàng là một token hỏi, mỗi cột là token được nhìn; hàng cộng lại bằng 1. Bấm một hàng để xem các thanh của hàng ấy. Temperature thấp thì weight dồn về một token.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1425,37 +1425,32 @@
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interactive</span>Edit Q, see causal weights</h3></header>
                     <p class="k-viz__goal"><b>Goal.</b> Sửa một ô của Q; weight và cung cập nhật ngay.</p>
                     <div class="k-viz__stage" data-stage></div>
-                    <figcaption class="k-viz__caption">Chạm một token ở hàng cung để đổi token đang hỏi.</figcaption>
+                    <figcaption class="k-viz__caption">Chạm một token ở hàng cung, hoặc một hàng của heatmap, để đổi token đang hỏi. Màu tím là token ấy và token nó nhìn nhiều nhất.</figcaption>
                   </figure>
                 </div>
               </template>
               <template id="demo-lookup" data-keywords="tra bang hang ma tran embedding table" data-title="Row lookup" data-thumb="lookup">
-                <p>One-hot nhân ma trận lấy đúng một hàng. Dựng bằng <code>V.matrix</code>.</p>
-                <div class="k-specimen k-specimen--plain" data-files="js/viz/matrix.js · numeric.js" data-with="common/ui/demo/viz-gallery.js">
+                <p>One-hot nhân ma trận lấy đúng một hàng. Dựng bằng <code>V.ribbon</code>, <code>V.bracket</code>, <code>V.seq</code>.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/viz/paint.js · numeric.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="lookup">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Lookup</span>One-hot times E picks one row</h3></header>
                     <div class="k-viz__stage" data-stage>
-                      <div class="k-tokens" role="group" aria-label="Token"><button class="k-token" type="button" data-token aria-pressed="false">the<small>0</small></button><button class="k-token" type="button" data-token aria-pressed="true">cat<small>1</small></button><button class="k-token" type="button" data-token aria-pressed="false">sat<small>2</small></button><button class="k-token" type="button" data-token aria-pressed="false">mat<small>3</small></button></div>
-                      <div class="k-viz__panels">
-                        <div class="k-viz__panel"><p class="k-label">One-hot x</p><div data-x></div></div>
-                        <div class="k-viz__panel"><p class="k-label">Embedding table E</p><div data-e></div></div>
-                        <div class="k-viz__panel"><p class="k-label">Product xE</p><div data-y></div></div>
-                      </div>
+                      <div class="k-tokens" role="group" aria-label="Token"><button class="k-token" type="button" data-token aria-pressed="false">the<small>0</small></button><button class="k-token" type="button" data-token aria-pressed="true">cat<small>1</small></button><button class="k-token" type="button" data-token aria-pressed="false">sat<small>2</small></button><button class="k-token" type="button" data-token aria-pressed="false">on<small>3</small></button><button class="k-token" type="button" data-token aria-pressed="false">a<small>4</small></button><button class="k-token" type="button" data-token aria-pressed="false">mat<small>5</small></button></div>
                     </div>
                     <dl class="k-readouts"><div><dt>Token ID</dt><dd data-k="id">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Bấm một token. Vector one-hot có một số 1 ở vị trí ID, nên phép nhân với E trả về đúng hàng ấy.</figcaption>
+                    <figcaption class="k-viz__caption">Bấm một token hoặc một hàng của E. Vector one-hot có một số 1 ở vị trí ID, nên phép nhân với E trả về đúng hàng ấy.</figcaption>
                   </figure>
                 </div>
               </template>
               <template id="demo-convolution" data-keywords="cua so truot tich chap convolution kernel cnn" data-title="Sliding window" data-thumb="sliding-window">
-                <p>Kernel trượt trên ảnh, ra feature map. Dựng bằng <code>V.windowGrid</code>.</p>
+                <p>Kernel trượt trên ảnh, ra feature map. Dựng bằng <code>V.windowGrid</code>, <code>V.ribbon</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/window-grid.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="convolution">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sliding window</span>A 3 × 3 kernel over an image</h3>
                       <div class="k-btns"><div class="k-btn-group" role="group" aria-label="Kernel"><button class="k-btn k-btn--sm" type="button" data-kernel="vertical" aria-pressed="true">Vertical edge</button><button class="k-btn k-btn--sm" type="button" data-kernel="horizontal" aria-pressed="false">Horizontal edge</button><button class="k-btn k-btn--sm" type="button" data-kernel="blur" aria-pressed="false">Blur</button></div><button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="play">Play</button></div></header>
                     <div class="k-viz__stage" data-stage></div>
                     <dl class="k-readouts"><div><dt>Window</dt><dd data-k="at">—</dd></div><div><dt>Output</dt><dd data-k="sum">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Bấm một ô của ảnh hoặc của feature map, hoặc đi bằng phím mũi tên. Mỗi ô của feature map là tổng 9 tích trong khung.</figcaption>
+                    <figcaption class="k-viz__caption">Bấm một ô của ảnh hoặc của feature map, hoặc đi bằng phím mũi tên. Mỗi ô của feature map là tổng 9 tích trong khung; ngọc là số dương, san hô là số âm.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1468,11 +1463,11 @@
                     <div class="k-controls">
                       <label class="k-control"><span class="k-control__label">Input n <output></output></span><input class="k-range" type="range" min="3" max="32" step="1" value="7" data-in="n"></label>
                       <label class="k-control"><span class="k-control__label">Kernel k <output></output></span><input class="k-range" type="range" min="1" max="7" step="1" value="3" data-in="k"></label>
-                      <label class="k-control"><span class="k-control__label">Padding p <output></output></span><input class="k-range" type="range" min="0" max="3" step="1" value="0" data-in="p"></label>
+                      <label class="k-control"><span class="k-control__label">Padding p <output></output></span><input class="k-range" type="range" min="0" max="3" step="1" value="1" data-in="p"></label>
                       <label class="k-control"><span class="k-control__label">Stride s <output></output></span><input class="k-range" type="range" min="1" max="4" step="1" value="2" data-in="s"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>Output size</dt><dd data-k="out">—</dd></div><div><dt>Formula</dt><dd data-k="f">—</dd></div><div><dt>Unused cells</dt><dd data-k="left">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Mỗi thanh là một vị trí của kernel. Ô kẻ đứt là padding; khung đỏ là phần cuối hàng không kernel nào chạm tới.</figcaption>
+                    <figcaption class="k-viz__caption">Mỗi thanh là một vị trí của kernel, dùng lại đúng bộ weight w₁, w₂, w₃. Ô kẻ đứt là padding; khung đỏ là phần cuối hàng không kernel nào chạm tới.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1487,7 +1482,7 @@
                       <label class="k-control"><span class="k-control__label">Factor per layer g <output></output></span><input class="k-range" type="range" min="0.3" max="1.7" step="0.05" value="0.5" data-in="g"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>Plain, at layer 1</dt><dd data-k="a">—</dd></div><div><dt>With skips, at layer 1</dt><dd data-k="b">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Mạng thường nhân gradient với g ở mỗi layer nên tắt dần hoặc bùng nổ theo cấp số nhân. Block x + F(x), ở đây F′ = 0.1·g, nhân với 1 + 0.1·g.</figcaption>
+                    <figcaption class="k-viz__caption">Mạng thường nhân gradient với g ở mỗi layer nên tắt dần hoặc bùng nổ theo cấp số nhân. Block x + F(x), ở đây F′ = 0.1·g, nhân với 1 + 0.1·g. Hai hình dùng hai trục log khác nhau: đọc số ở vạch.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1498,15 +1493,16 @@
             <div class="k-section__head"><h3 lang="en">Tokens &amp; text</h3></div>
             <div data-k-gallery="diagrams">
               <template id="demo-tokens" data-keywords="chu mau the token" data-title="Token chips" data-thumb="tokens" data-alias="token-row">
-                <p>Hàng token có ID; token chọn được là nút có <code>aria-pressed</code>. Dựng bằng <code>.k-token</code>.</p>
+                <p>Hàng token có ID (tokenizer <code>cl100k_base</code>); token chọn được là nút có <code>aria-pressed</code>. Dựng bằng <code>.k-token</code>.</p>
                 <div class="k-specimen" data-label="With IDs" data-files="css/components/figure-viz.css">
-                  <div class="k-tokens"><span class="k-token" style="--c: var(--c1)">Hello<small>9906</small></span><span class="k-token" style="--c: var(--c2)">,<small>11</small></span><span class="k-token" style="--c: var(--c3)">␣world<small>1917</small></span><span class="k-token" style="--c: var(--c4)">!<small>0</small></span></div>
+                  <div class="k-tokens k-tokens--ids"><span class="k-token">Hello<small>9906</small></span><span class="k-token k-token--plain">,<small>11</small></span><span class="k-token">␣world<small>1917</small></span><span class="k-token k-token--plain">!<small>0</small></span><span class="k-token">␣The<small>578</small></span><span class="k-token">␣cat<small>8415</small></span><span class="k-token">␣sat<small>7731</small></span><span class="k-token">␣on<small>389</small></span><span class="k-token">␣the<small>279</small></span><span class="k-token">␣mat<small>5634</small></span><span class="k-token k-token--plain">.<small>13</small></span><span class="k-token">␣Token<small>9857</small></span><span class="k-token k-token--strong">ization<small>2065</small></span><span class="k-token">␣splits<small>41567</small></span><span class="k-token">␣unh<small>31175</small></span><span class="k-token k-token--strong">appiness<small>67391</small></span><span class="k-token">␣into<small>1139</small></span><span class="k-token">␣sub<small>1207</small></span><span class="k-token k-token--strong">word<small>1178</small></span><span class="k-token">␣pieces<small>9863</small></span><span class="k-token k-token--plain">.<small>13</small></span><span class="k-token" style="--c: var(--c2)">&lt;|endoftext|&gt;<small>100257</small></span><span class="k-tokens__caret" aria-hidden="true"></span></div>
+                  <ul class="k-legend"><li><span class="k-swatch" style="--c: var(--viz-2)"></span>starts a word</li><li><span class="k-swatch" style="--c: var(--viz-4)"></span>continues a word</li><li><span class="k-swatch k-swatch--box" style="--c: var(--viz-axis)"></span>punctuation</li><li><span class="k-swatch" style="--c: var(--viz-hot)"></span>special token</li></ul>
                 </div>
                 <div class="k-specimen" data-label="States" data-files="css/components/figure-viz.css · css/components/viz-marks.css · js/components/toggle.js">
                   <div class="k-tokens" data-k-toggle>
                     <button class="k-token" type="button" aria-pressed="true" style="--c: var(--c1)">Selected</button>
                     <button class="k-token" type="button" aria-pressed="false" style="--c: var(--c2)">Selectable</button>
-                    <span class="k-token is-new" style="--c: var(--c3)">Just added</span>
+                    <span class="k-token is-new" style="--c: var(--c1)">Just added</span>
                     <span class="k-token is-active" style="--c: var(--c2)">Computing</span>
                     <span class="k-token is-cached" style="--c: var(--c1)">From cache</span>
                     <span class="k-token is-off">Dropped</span>
@@ -1515,8 +1511,8 @@
                 </div>
               </template>
               <template id="demo-token-states" data-keywords="trang thai token sinh chu bang luoi" data-title="Token states" data-thumb="token-states">
-                <p>Token đang tính, đã có trong cache, vừa sinh ra. Dựng bằng <code>.k-token</code>.</p>
-                <div class="k-specimen k-specimen--plain" data-files="css/components/viz-marks.css" data-with="common/ui/demo/viz-gallery.js">
+                <p>Token đang tính, đã có trong cache, vừa sinh ra, qua từng bước. Dựng bằng <code>V.card</code>, <code>V.seq</code>.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/viz/paint.js · theme-colors.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="token-states">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Token states</span>What the KV cache saves</h3></header>
                     <div class="k-viz__stage" data-stage></div>
@@ -1524,24 +1520,20 @@
                       <label class="k-control"><span class="k-control__label">Step <output></output></span><input class="k-range" type="range" min="1" max="5" step="1" value="3" data-in="t"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>Computed this step</dt><dd data-k="now">—</dd></div><div><dt>Read from cache</dt><dd data-k="hit">—</dd></div><div><dt>Without a cache</dt><dd data-k="no">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Bước đầu tính Key, Value cho cả prompt. Từ bước sau chỉ token mới nhất phải tính, phần còn lại đọc từ cache.</figcaption>
+                    <figcaption class="k-viz__caption">Mỗi hàng là một bước, mỗi cột một token. Bước đầu tính Key, Value cho cả prompt. Từ bước sau chỉ token mới nhất phải tính, phần còn lại đọc từ cache.</figcaption>
                   </figure>
                 </div>
               </template>
               <template id="demo-bpe" data-keywords="gop token bpe tokenization" data-title="Token merging" data-thumb="merge">
-                <p>Hàng token và bảng đếm cặp. Dựng bằng <code>.k-token</code>, <code>.k-table</code>.</p>
-                <div class="k-specimen k-specimen--plain" data-files="css/components/viz-marks.css · css/components/table-sheet.css" data-with="common/ui/demo/viz-gallery.js">
+                <p>Chữ cái gộp dần thành token, và số lần gặp của từng cặp. Dựng bằng <code>V.card</code>, <code>V.ribbon</code>, <code>V.bars</code>.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/viz/paint.js · bar.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="bpe">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Tokenizer</span>Byte Pair Encoding merges the top pair</h3>
-                      <div class="k-btns"><button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="next">Merge top pair</button><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button></div></header>
-                    <div class="k-viz__stage" data-stage>
-                      <div class="k-viz__panels" style="--k-panel-min: 260px">
-                        <div class="k-viz__panel"><p class="k-label">Corpus</p><div data-words></div></div>
-                        <div class="k-viz__panel"><p class="k-label">Most frequent pairs</p><table class="k-table k-table--compact"><thead><tr><th>Pair</th><th class="num">Count</th></tr></thead><tbody></tbody></table></div>
-                      </div>
-                    </div>
+                      <div class="k-btns"><button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="next">Merge top pair</button><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Back to letters</button></div></header>
+                    <div class="k-viz__stage" data-stage></div>
+                    <div class="k-viz__body"><p class="k-label">Most frequent pairs, the top one merges next</p><div data-pairs></div></div>
                     <dl class="k-readouts"><div><dt>Last rule</dt><dd data-k="rule">—</dd></div><div><dt>Vocabulary</dt><dd data-k="vocab">—</dd></div><div><dt>Tokens in corpus</dt><dd data-k="tokens">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Mỗi lượt gộp cặp ký hiệu liền nhau gặp nhiều nhất. Dấu _ là cuối từ; token viền đứt là token vừa gộp.</figcaption>
+                    <figcaption class="k-viz__caption">Mỗi lượt gộp cặp ký hiệu liền nhau gặp nhiều nhất. Dấu _ là cuối từ, × là số lần từ ấy có trong corpus. Hình mở ở lượt gộp thứ năm: hai token viền đứt gộp thành token san hô.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1552,10 +1544,10 @@
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Prompt card</span>Examples inside the prompt</h3></header>
                     <div class="k-viz__stage" data-stage></div>
                     <div class="k-controls">
-                      <label class="k-control"><span class="k-control__label">Examples <output></output></span><input class="k-range" type="range" min="0" max="5" step="1" value="1" data-in="k"></label>
+                      <label class="k-control"><span class="k-control__label">Examples <output></output></span><input class="k-range" type="range" min="0" max="5" step="1" value="3" data-in="k"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>Setting</dt><dd data-k="kind">—</dd></div><div><dt>Words in prompt</dt><dd data-k="words">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Dòng viền đứt là chỗ model viết tiếp. Weight không đổi; chỉ prompt dài ra.</figcaption>
+                    <figcaption class="k-viz__caption">Dòng viền đứt là chỗ model viết tiếp, chữ có nền là chữ nó viết ra. Weight không đổi; chỉ prompt dài ra.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1566,7 +1558,7 @@
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Ranking</span>One ranking gives many pairs</h3></header>
                     <div class="k-viz__stage" data-stage></div>
                     <dl class="k-readouts"><div><dt>Pairs</dt><dd data-k="n">—</dd></div><div><dt>Disagreements</dt><dd data-k="bad">—</dd></div><div><dt>Pairwise loss</dt><dd data-k="loss">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Dùng ↑ ↓ để đổi thứ hạng. Mỗi cặp là một ví dụ để train reward model; loss thấp nhất khi thứ tự khớp với điểm r.</figcaption>
+                    <figcaption class="k-viz__caption">Kéo một hàng, hoặc dùng ↑ ↓, để đổi thứ hạng. Hàng san hô đứng trên một câu có điểm r cao hơn. Mỗi cặp là một ví dụ để train reward model; loss thấp nhất khi thứ tự khớp với điểm r.</figcaption>
                   </figure>
                 </div>
               </template>

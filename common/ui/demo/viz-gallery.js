@@ -66,36 +66,45 @@
     d.bind('w', function (v) { w = v; if (g) sync(); });
   };
 
-  /* 3. Phép cộng vector trên embedding 2-D; ứng viên gần nhất đo bằng khoảng cách Euclid */
+  /* 3. Phép cộng vector trên embedding 2-D; ứng viên gần nhất đo bằng khoảng cách Euclid (bỏ ba từ của phép tính) */
   D.embedding = function (d) {
-    var P = { man: [-2.4, -1.6], king: [-1.2, 1.8], woman: [1.4, -2], queen: [2.6, 1.5], apple: [-3.8, 3], river: [4, -3.4] };
+    var P = { man: [-2.4, -1.6], king: [-1.2, 1.8], woman: [1.4, -2], queen: [2.6, 1.5] };
+    var MORE = { apple: [-4, 2.9], pear: [-3.3, 3.4], grape: [-4.3, 2.1], river: [4, -3.3], lake: [3.4, -2.5], sea: [4.5, -2], cloud: [0.6, 3.2], stone: [4.1, 3.1], lamp: [-3.9, -3] };
+    Object.assign(P, MORE);
     d.redraw(function (W) {
-      var svg = V.svg(d.stage, { w: W, h: Kit.clamp(W * 0.62, 290, 400), minFont: true, label: 'Word embeddings on a plane with the vector king minus man added to woman' });
+      var svg = V.svg(d.stage, { w: W, h: Kit.clamp(W * 0.55, 290, 420), minFont: true, label: 'Word embeddings on a plane: the vector king minus man, placed at woman, ends next to queen' });
       var f = V.frame(svg, { m: { l: 34, r: 12, t: 12, b: 28 } }), x = V.linear([-5, 5], [f.x0, f.x1]), y = V.linear([-4, 4], [f.y0, f.y1]);
-      V.axes(svg, { x: x, y: y, frame: f, xTicks: 5, yTicks: 5 });
-      var under = V.el('g', null, svg), s;
-      function vec(a, b, c, dash) { return V.vector(under, x(a[0]), y(a[1]), x(b[0]), y(b[1]), { color: c, width: 2.25, dash: dash, from: 9, to: 9 }); }
+      V.axes(svg, { x: x, y: y, frame: f, xTicks: V.range(11).map(function (i) { return i - 5; }), yTicks: V.range(9).map(function (i) { return i - 4; }), grid: 'both', fmtX: even, fmtY: even });
+      function even(v) { return v % 2 ? '' : V.fmt(v); }
+      var under = V.clip(svg, f), s;
+      function side(a, b) { V.el('line', { class: 'k-dash-flow', x1: x(a[0]), y1: y(a[1]), x2: x(b[0]), y2: y(b[1]), 'stroke-width': 1.6, 'stroke-dasharray': '4 4', style: { stroke: 'var(--viz-3)' } }, under); }
+      function vec(a, b, c, to, dash) { V.vector(under, x(a[0]), y(a[1]), x(b[0]), y(b[1]), { color: c, width: 2.75, head: 12, dash: dash, from: 8, to: to }); }
       function sync() {
         var r = [P.woman[0] + P.king[0] - P.man[0], P.woman[1] + P.king[1] - P.man[1]], best = null, bd = 1e9;
-        ['queen', 'apple', 'river'].forEach(function (k) { var q = Math.hypot(P[k][0] - r[0], P[k][1] - r[1]); if (q < bd) { bd = q; best = k; } });
+        Object.keys(P).forEach(function (k) { if (/^(man|king|woman)$/.test(k)) return; var q = Math.hypot(P[k][0] - r[0], P[k][1] - r[1]); if (q < bd) { bd = q; best = k; } });
+        var gap = Math.hypot(x(P[best][0]) - x(r[0]), y(P[best][1]) - y(r[1])), hit = gap < 12;   // mũi tên chạm đúng chấm: không vẽ thêm mốc kết quả
         V.clear(under);
-        vec(P.man, P.king, 'var(--c2)'); vec(P.woman, r, 'var(--c2)', '6 4');
-        var seg = function (a, b) { return [x(a[0]), y(a[1]), x(b[0]), y(b[1]), 2.5]; }, pts = Object.keys(P).map(function (k) {
-          return { id: k, x: P[k][0], y: P[k][1], label: k, drag: true, color: k === best ? 'var(--c3)' : 'var(--c1)' };
+        V.el('path', { d: V.path([P.man, P.king, r, P.woman], x, y) + 'Z', style: { fill: 'var(--viz-3)' }, 'fill-opacity': .13 }, under);
+        side(P.man, P.woman); side(P.king, r);
+        if (!hit) V.el('line', { x1: x(r[0]), y1: y(r[1]), x2: x(P[best][0]), y2: y(P[best][1]), class: 'k-leader', style: { stroke: 'var(--c3)' } }, under);
+        vec(P.man, P.king, 'c1', 8); vec(P.woman, r, 'c3', hit ? 9 : 7, '7 4');
+        var seg = function (a, b) { return [x(a[0]), y(a[1]), x(b[0]), y(b[1]), 3]; }, pts = Object.keys(P).map(function (k) {
+          var more = k in MORE, on = k === best;
+          return { id: k, x: P[k][0], y: P[k][1], label: k, drag: true, on: on, r: on ? 7.5 : more ? 5 : 7, color: on ? 'c3' : !more ? 'c1' : /cloud|stone|lamp/.test(k) ? 'viz-axis' : 'viz-3', labelClass: more && !on ? 'k-t-muted' : null, labelColor: on ? 'c3' : null };
         });
-        var inside = Math.abs(r[0]) <= 5 && Math.abs(r[1]) <= 4;
-        if (inside) pts.push({ id: 'r', x: r[0], y: r[1], label: 'result', mark: 'diamond', color: 'var(--c4)', prefer: ['n', 'e'] });
-        var a = { segs: [seg(P.man, P.king), seg(P.woman, r)] };
+        if (!hit && Math.abs(r[0]) <= 5 && Math.abs(r[1]) <= 4) pts.push({ id: 'r', x: r[0], y: r[1], label: 'result', mark: 'ring', r: 5, color: 'c3', prefer: ['n', 'e'] });
+        var a = { segs: [seg(P.man, P.king), seg(P.woman, r), seg(P.king, r), seg(P.man, P.woman)] };
         if (s) s.update(pts, a); else s = V.scatter(svg, pts, Object.assign({ x: x, y: y, step: 0.1, onMove: function (id, a, b) { P[id] = [a, b]; sync(); } }, a));
         d.out('r', '(' + V.fmt(r[0], 1) + ', ' + V.fmt(r[1], 1) + ')'); d.out('near', best); d.out('dist', f2(bd));
       }
       sync();
     });
+    V.legend(d.stage, [{ label: 'king − man', kind: 'line' }, { label: 'same vector, placed at woman', kind: 'dash', color: 'c3' }, { label: 'nearest word', kind: 'dot', color: 'c3' }]);
   };
 
-  /* 4. Đường thẳng khớp dữ liệu: gradient descent trên x đã chuẩn hoá, so với nghiệm OLS */
+  /* 4. Đường thẳng khớp dữ liệu: gradient descent trên x đã chuẩn hoá, so với nghiệm OLS. Dải quanh đường: ± √MSE của chính step ấy */
   D['line-fit'] = function (d) {
-    var P = [[1, 2.1], [2, 2.6], [3, 4.4], [4, 4.1], [5, 5.9], [6, 6.2], [7, 8.1]], K = 40, k = 6, gd;
+    var P = [1, 2.6, 1.9, 3.6, 2.4, 4.7, 5, 3.8, 5.9, 4.6, 6.7, 5.8, 7.5, 6.9, 8.6].map(function (v, i) { return [0.5 + i / 2, v]; }), K = 40, k = 12, gd;
     function fit() {
       var n = P.length, mx = V.sum(P.map(function (p) { return p[0]; })) / n, my = V.sum(P.map(function (p) { return p[1]; })) / n;
       var sx = Math.sqrt(V.sum(P.map(function (p) { return (p[0] - mx) * (p[0] - mx); })) / n), c = V.sum(P.map(function (p) { return (p[0] - mx) / sx * (p[1] - my); })) / n;
@@ -106,26 +115,28 @@
     }
     var A = h('div', { class: 'k-viz__panel' }), B = h('div', { class: 'k-viz__panel' });
     d.stage.appendChild(h('div', { class: 'k-viz__panels', style: '--k-panel-min: 280px' }, [A, B]));
-    V.legend(d.stage, [{ label: 'data', kind: 'dot' }, { label: 'model at this step', kind: 'line', color: 'c2' }, { label: 'least-squares fit', kind: 'dash', color: 'c3' }, { label: 'residual', kind: 'line', color: 'ink-4' }]);
+    V.legend(d.stage, [{ label: 'data', kind: 'dot' }, { label: 'model at this step', kind: 'line', color: 'c2' }, { label: '± √MSE', kind: 'band', color: 'c2' }, { label: 'residual', kind: 'line', color: 'viz-axis' }, { label: 'least-squares fit', kind: 'dash', color: 'viz-ink' }]);
     d.redraw(function () {
       V.clear(A); V.clear(B);
-      var W = V.innerW(A, 240), s1 = V.svg(A, { w: W, h: 250, minFont: true, label: 'Data points, current line and least-squares line' }), s2 = V.svg(B, { w: W, h: 250, minFont: true, label: 'Loss above the minimum per step, log scale' });
+      var W = V.innerW(A, 240), s1 = V.svg(A, { w: W, h: 270, minFont: true, label: 'Data points, current line and least-squares line' }), s2 = V.svg(B, { w: W, h: 270, minFont: true, label: 'Loss above the minimum per step, log scale' });
       var f = V.frame(s1, { m: { l: 40, r: 10, t: 12, b: 40 } }), x = V.linear([0, 8], [f.x0, f.x1]), y = V.linear([0, 10], [f.y0, f.y1]);
       V.axes(s1, { x: x, y: y, frame: f, xLabel: 'x', yLabel: 'y', xTicks: 4, yTicks: 5 });
       var lines = V.clip(s1, f), sc;
-      var f2b = V.frame(s2, { m: { l: 58, r: 10, t: 12, b: 40 } }), xs = V.linear([0, K], [f2b.x0, f2b.x1]), ys = V.log([1e-5, 100], [f2b.y0, f2b.y1]);
+      var f2b = V.frame(s2, { m: { l: 58, r: 12, t: 12, b: 40 } }), xs = V.linear([0, K], [f2b.x0, f2b.x1]), ys = V.log([1e-5, 100], [f2b.y0, f2b.y1]);
       V.axes(s2, { x: xs, y: ys, frame: f2b, xLabel: 'step', yLabel: 'L − L min', xTicks: 4, fmtY: function (v) { return V.pow10(Math.round(Math.log10(v))); } });
       var curve = V.el('g', null, s2);
       function sync() {
-        var r = fit(), q = r.hist[k], m = r.line(q), o = r.line(r.ols);
+        var r = fit(), q = r.hist[k], m = r.line(q), o = r.line(r.ols), e = Math.sqrt(q.L), left = Math.max(1e-5, q.L - r.min);
         V.clear(lines); V.clear(curve);
-        var segs = P.map(function (p) { var t = [x(p[0]), y(p[1]), x(p[0]), y(m(p[0])), 1.5]; V.el('line', { x1: t[0], y1: t[1], x2: t[2], y2: t[3], stroke: 'var(--ink-4)', 'stroke-width': 1.5 }, lines); return t; });
-        V.line(lines, [[0, o(0)], [8, o(8)]], { x: x, y: y, color: 'var(--c3)', width: 2, dash: '6 4' });
-        V.line(lines, [[0, m(0)], [8, m(8)]], { x: x, y: y, color: 'var(--c2)', width: 2.5 });
+        V.el('path', { d: V.path([[0, m(0) + e], [8, m(8) + e], [8, m(8) - e], [0, m(0) - e]], x, y) + 'Z', style: { fill: 'var(--c2)' }, 'fill-opacity': .16 }, lines);
+        P.forEach(function (p) { V.el('line', { x1: x(p[0]), y1: y(p[1]), x2: x(p[0]), y2: y(m(p[0])), 'stroke-width': 1.25, style: { stroke: 'var(--viz-axis)' } }, lines); });
+        V.line(lines, [[0, o(0)], [8, o(8)]], { x: x, y: y, color: 'viz-ink', width: 1.5, dash: '5 4', flow: true });
+        V.line(lines, [[0, m(0)], [8, m(8)]], { x: x, y: y, color: 'c2', width: 3 });
         var pts = P.map(function (p, i) { return { id: String(i), x: p[0], y: p[1], drag: 'y', aria: 'Point at x = ' + p[0] }; });
         if (sc) sc.update(pts); else sc = V.scatter(s1, pts, { x: x, y: y, step: [1, 0.1], onMove: function (id, a, b) { P[+id][1] = b; sync(); } });
-        V.line(curve, r.hist.map(function (e, i) { return [i, Math.max(1e-5, e.L - r.min)]; }), { x: xs, y: ys, color: 'var(--c2)', width: 2.5 });
-        V.marker(curve, 'dot', xs(k), ys(Math.max(1e-5, q.L - r.min)), { color: 'var(--c2)' });
+        V.line(curve, r.hist.map(function (e, i) { return [i, Math.max(1e-5, e.L - r.min)]; }), { x: xs, y: ys, color: 'c1', width: 2.5, area: true });
+        V.el('path', { class: 'k-leader k-dash-flow', fill: 'none', d: 'M' + xs(k) + ',' + ys(left) + 'V' + f2b.y0, style: { stroke: 'var(--c2)' } }, curve);
+        V.marker(curve, 'dot', xs(k), ys(left), { color: 'c2', r: 6.5, halo: true });
         d.out('loss', V.fmt(q.L, 3)); d.out('min', V.fmt(r.min, 3));
       }
       gd = sync; sync();
@@ -155,33 +166,43 @@
     d.bind('at', function (v) { at = v; if (run) run(); }, f2);
   };
 
-  /* 6. XOR: một neuron σ(8(x₁cosθ + x₂sinθ − b)) so với mạng 2–2–1 ở mẫu 1 (ngưỡng 0.5) */
+  /* 6. XOR: một neuron σ(8(x₁cosθ + x₂sinθ − b)) so với mạng 2–2–1 ở mẫu 1 (ngưỡng 0.5). Mẫu nhỏ quanh mỗi góc: góc ấy cộng nhiễu cố định */
   D.decision = function (d) {
-    var deg = 45, off = 0.5, hidden = false, run, btn = Kit.$$('[data-net]', d.fig), X = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]];
+    var deg = 45, off = 0.5, hidden = false, run, btn = Kit.$$('[data-net]', d.fig), X = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]], M = Math.log(9) / 8;   // M: khoảng cách từ ranh giới tới chỗ output bằng 0.1 / 0.9
     function net(a, b) { return relu(a + b) - 2 * relu(a + b - 1); }
     function f(a, b) { var t = deg * Math.PI / 180; return hidden ? sig(8 * (net(a, b) - 0.5)) : sig(8 * (a * Math.cos(t) + b * Math.sin(t) - off)); }
+    function nz(i) { var s = Math.sin(i * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); }
+    var cloud = [].concat.apply([], X.map(function (p, q) { return V.range(7).map(function (i) { var a = (i + nz(q * 9 + i) * .7) / 7 * 2 * Math.PI, r = .13 + .13 * nz(q * 31 + i + 5); return [p[0] + r * Math.cos(a), p[1] + r * Math.sin(a), p[2]]; }); }));
     d.redraw(function (W) {
-      W = Math.min(W, 420);
-      var svg = V.svg(d.stage, { w: W, h: W * 0.86, minFont: true, label: 'Decision regions over the two inputs with the four XOR points' }), F = V.frame(svg, { m: { l: 44, r: 10, t: 10, b: 40 } });
-      svg.style.maxWidth = '460px'; d.stage.style.cssText = 'display: grid; justify-items: center';
-      var x = V.linear([-0.35, 1.35], [F.x0, F.x1]), y = V.linear([-0.35, 1.35], [F.y0, F.y1]), bg = V.field(svg, f, { x: x, y: y, frame: F });
-      V.axes(svg, { x: x, y: y, frame: F, xLabel: 'x₁', yLabel: 'x₂', xTicks: [0, 1], yTicks: [0, 1], grid: false });
-      var dyn = V.el('g', null, svg);
+      W = Math.min(W, 640);
+      var svg = V.svg(d.stage, { w: W, h: Kit.clamp(W * .62, 300, 380), minFont: true, label: 'Decision regions over the two inputs with the four XOR points and noisy samples around them' }), F = V.frame(svg, { m: { l: 40, r: 8, t: 8, b: 38 } });
+      svg.style.maxWidth = '640px'; d.stage.style.cssText = 'display: grid; justify-items: center';
+      var x = V.linear([-0.42, 1.42], [F.x0, F.x1]), y = V.linear([-0.42, 1.42], [F.y0, F.y1]), box = V.clip(svg, F, null, 12);
+      var bg = V.field(box, f, { x: x, y: y, frame: F, color: 'c3', max: .34 }), dyn = V.el('g', null, box), pts = V.el('g', null, svg);
+      V.el('rect', { x: F.x0, y: F.y1, width: F.w, height: F.h, rx: 12, fill: 'none', style: { stroke: 'var(--viz-edge)' } }, svg);
+      [0, 1].forEach(function (v) { V.text(svg, x(v), F.y0 + 16, String(v), { 'text-anchor': 'middle', class: 'k-t-mono' }); V.text(svg, F.x0 - 8, y(v) + 4, String(v), { 'text-anchor': 'end', class: 'k-t-mono' }); });
+      V.text(svg, (F.x0 + F.x1) / 2, svg.H - 4, 'x₁', { 'text-anchor': 'middle', class: 'k-t-muted' }); V.text(svg, 4, (F.y0 + F.y1) / 2 + 4, 'x₂', { class: 'k-t-muted' });
+      function mark(g, p, r, o) { return V.marker(g, p[2] ? 'dot' : 'square', x(p[0]), y(p[1]), Object.assign({ r: r, color: p[2] ? 'c3' : 'c1' }, o)); }
       run = function () {
-        bg.update(f); V.clear(dyn);
-        var t = deg * Math.PI / 180, W_ = hidden ? [[1, 1, -0.5], [1, 1, -1.5]] : [[Math.cos(t), Math.sin(t), -off]], segs = [];
-        W_.forEach(function (w) { var l = V.boundary(dyn, w, { x: x, y: y, frame: F }); if (l) segs.push(['x1', 'y1', 'x2', 'y2'].map(function (k) { return +l.getAttribute(k); }).concat(2)); });
+        bg.update(f); V.clear(dyn); V.clear(pts);
+        var t = deg * Math.PI / 180, n = hidden ? [1, 1] : [Math.cos(t), Math.sin(t)], C = hidden ? [0.5, 1.5] : [off], segs = [], scale = { x: x, y: y, frame: F };
+        C.forEach(function (c) {
+          [-M, M].forEach(function (e) { var l = V.boundary(dyn, n.concat(-c - e), Object.assign({ color: 'viz-axis', width: 1.25, dash: '4 4' }, scale)); if (l) l.classList.add('k-dash-flow'); });
+          var b = V.boundary(dyn, n.concat(-c), Object.assign({ width: 2.75 }, scale)); if (b) segs.push(['x1', 'y1', 'x2', 'y2'].map(function (k) { return +b.getAttribute(k); }).concat(4));
+        });
+        cloud.forEach(function (p) { mark(pts, p, 4.5, { class: 'k-mark--mini' }); });
         var ok = 0, labs = X.map(function (p) {
           var o = f(p[0], p[1]), good = (o > 0.5) === !!p[2]; ok += good;
-          V.marker(dyn, p[2] ? 'dot' : 'box', x(p[0]), y(p[1]), { r: 8, color: p[2] ? 'var(--c2)' : 'var(--ink)' });
-          return { key: p.join(''), x: x(p[0]), y: y(p[1]), r: 9, text: f2(o) + (good ? ' ✓' : ' ✗'), prefer: ['e', 'w', 'n'] };
+          mark(pts, p, 8.5, { halo: !good });
+          if (!good) V.el('circle', { class: 'k-dash-flow', cx: x(p[0]), cy: y(p[1]), r: 15, fill: 'none', 'stroke-width': 1.75, 'stroke-dasharray': '4 3', style: { stroke: p[2] ? 'var(--c3)' : 'var(--c1)' } }, pts);
+          return { key: p.join(''), x: x(p[0]), y: y(p[1]), r: good ? 9 : 16, text: f2(o) + (good ? ' ✓' : ' ✗'), prefer: ['e', 'w', 'n'] };
         });
-        V.labels(dyn, labs, { box: F, segs: segs, boxes: labs.map(function (l) { return { x: l.x, y: l.y, r: 9 }; }) });
+        V.labels(pts, labs, { box: F, segs: segs, boxes: labs.map(function (l) { return { x: l.x, y: l.y, r: l.r }; }).concat(cloud.map(function (p) { return { x: x(p[0]), y: y(p[1]), r: 3 }; })) });
         d.out('ok', ok + ' / 4');
       };
       run();
     });
-    V.legend(d.stage, [{ label: 'class 1', kind: 'dot', color: 'c2' }, { label: 'class 0', kind: 'box', color: 'ink' }, { label: 'output near 1', kind: 'band', color: 'c2' }, { label: 'boundary (output 0.5)', kind: 'line', color: 'ink-2' }]);
+    V.legend(d.stage, [{ label: 'class 0', kind: 'square' }, { label: 'class 1', kind: 'dot', color: 'c3' }, { label: 'boundary (output 0.5)', kind: 'line', color: 'viz-ink' }, { label: 'output 0.1 and 0.9', kind: 'dash', color: 'viz-axis' }]);
     btn.forEach(function (b) { b.addEventListener('click', function () {
       hidden = b.getAttribute('data-net') === 'hidden'; press(btn, b);
       Kit.$$('.k-range', d.fig).forEach(function (r) { r.disabled = hidden; }); run();
@@ -195,17 +216,29 @@
     var img = ['0000000', '0599990', '0000090', '0000950', '0009500', '0009000', '0000000'].map(function (r) { return r.split('').map(function (c) { return +c / 9; }); });
     img = img.map(function (r) { return r.map(function (v) { return +v.toFixed(1); }); });
     var KS = { vertical: [[1, 0, -1], [2, 0, -2], [1, 0, -1]], horizontal: [[1, 2, 1], [0, 0, 0], [-1, -2, -1]], blur: [[1, 1, 1], [1, 1, 1], [1, 1, 1]].map(function (r) { return r.map(function () { return 1 / 9; }); }) };
-    var name = 'vertical', at = [0, 0], btn = Kit.$$('[data-kernel]', d.fig), play = d.q('[data-act=play]');
+    var name = 'vertical', at = [1, 4], btn = Kit.$$('[data-kernel]', d.fig), play = d.q('[data-act=play]');
     function conv(K) { return V.range(5).map(function (r) { return V.range(5).map(function (c) { var s = 0; K.forEach(function (row, i) { row.forEach(function (k, j) { s += k * img[r + i][c + j]; }); }); return +s.toFixed(4); }); }); }
-    function panel(t) { var b = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, t)); row.appendChild(b); return b; }
-    var row = h('div', { class: 'k-viz__panels', style: '--k-panel-min: 200px' }); d.stage.appendChild(row);
-    var ki = function (v) { return name === 'blur' ? '1/9' : V.fmt(v); };
+    function panel(area, t, cls) { var b = h('div', { class: 'k-viz__panel' + (cls || ''), style: 'grid-area: ' + area }, h('p', { class: 'k-label' }, t)); row.appendChild(b); return b; }
+    /* Thang màu của kernel và feature map chừa 30% ở hai đầu: ô đậm nhất vẫn đúng tông ngọc / san hô. */
+    function soft(o, M) { o.max = 1.3 * Math.max.apply(null, [].concat.apply([], M).map(Math.abs)); o.min = -o.max; return M; }
+    var row = h('div', { class: 'k-viz__link' }); d.stage.appendChild(row);
+    var ki = function (v) { return name === 'blur' ? '1/9' : V.fmt(v); }, one = function (v) { return v ? V.fmt(v, 1) : '0'; };
     var go = function (r, c) { move(r, c); setPlay(false); };
-    var A = V.windowGrid(panel('Image 7 × 7'), img, { win: 3, gray: 'ink', min: 0, max: 1, fmt: function (v) { return V.fmt(v, 1); }, label: 'Image, 3 by 3 window', onMove: go });
-    var B = V.windowGrid(panel('Kernel 3 × 3'), KS[name], { diverging: true, fmt: ki, label: 'Kernel', maxW: 160 });
-    var C = V.windowGrid(panel('Feature map 5 × 5'), conv(KS[name]), { diverging: true, fmt: function (v) { return V.fmt(v, 1); }, cell: 46, label: 'Feature map', onMove: go });
+    var oB = { diverging: true, fmt: ki, label: 'Kernel' }, oC = { diverging: true, fmt: one, label: 'Feature map', onMove: go };
+    var A = V.windowGrid(panel('a', 'Image 7 × 7'), img, { win: 3, gray: 'ink', min: 0, max: 1, fmt: one, label: 'Image, 3 by 3 window', onMove: go });
+    var B = V.windowGrid(panel('k', 'Kernel', ' k-viz__card'), soft(oB, KS[name]), oB), C = V.windowGrid(panel('b', 'Feature map 5 × 5'), soft(oC, conv(KS[name])), oC);
+    var over = V.el('svg', { class: 'k-svg k-viz__over', 'aria-hidden': 'true' }, row), cone, ray;
+    /* Tia từ khung 3 × 3 tới ô ra: sang ngang, hoặc đi xuống khi màn hẹp xếp dọc. */
+    function rays() {
+      var o = row.getBoundingClientRect(), a = A.rect(at[0], at[1], 3, 3), b = C.rect(at[0], at[1]), v = b.y0 > a.y1;
+      if (!o.width) return;
+      var p = v ? [a.y1 - o.top, a.x0 - o.left, a.x1 - o.left] : [a.x1 - o.left, a.y0 - o.top, a.y1 - o.top], q = v ? [b.y0 - o.top, b.x0 - o.left, b.x1 - o.left] : [b.x0 - o.left, b.y0 - o.top, b.y1 - o.top];
+      var s = function (i) { return 'M' + (v ? [p[i], p[0]] : [p[0], p[i]]).map(Math.round) + 'L' + (v ? [q[i], q[0]] : [q[0], q[i]]).map(Math.round); };
+      if (!cone) { cone = V.ribbon(over, p, q, { straight: true, vertical: v }); cone.setAttribute('fill', 'var(--c3)'); cone.setAttribute('fill-opacity', .15); ray = V.el('path', { class: 'k-ribbon k-ribbon--edge' }, over); }
+      cone.setAttribute('d', V.ribbon.d(p, q, { straight: true, vertical: v })); ray.setAttribute('d', s(1) + s(2));
+    }
     function move(r, c) {
-      at = [r, c]; A.move(r, c); C.move(r, c);
+      at = [r, c]; A.move(r, c); C.move(r, c); rays();
       d.out('at', 'row ' + (r + 1) + ', column ' + (c + 1)); d.out('sum', f2(conv(KS[name])[r][c]));
     }
     var acc = 0, loop = V.loop(function (dt) {
@@ -216,18 +249,20 @@
     }, d.stage);
     function setPlay(on) { play.textContent = on ? 'Pause' : 'Play'; if (on) loop.start(); else loop.stop(); }
     play.addEventListener('click', function () { var on = !loop.running; if (on && at[0] === 4 && at[1] === 4) move(0, 0); setPlay(on); });
-    btn.forEach(function (b) { b.addEventListener('click', function () { name = b.getAttribute('data-kernel'); press(btn, b); B.update(KS[name]); C.update(conv(KS[name])); move(at[0], at[1]); }); });
-    move(0, 0);
+    btn.forEach(function (b) { b.addEventListener('click', function () { name = b.getAttribute('data-kernel'); press(btn, b); B.update(soft(oB, KS[name])); C.update(soft(oC, conv(KS[name]))); move(at[0], at[1]); }); });
+    move(at[0], at[1]);
+    V.onResize(row, rays, { key: function () { return Math.round(row.clientWidth); } });
   };
 
   /* 8. Stride và padding */
   D.stride = function (d) {
-    var p = { n: 7, k: 3, p: 0, s: 2 }, s = V.stride(d.stage, p);
+    var p = { n: 7, k: 3, p: 1, s: 2 }, s = V.stride(d.stage, p);
     Object.keys(p).forEach(function (key) { d.bind(key, function (v) {
       p[key] = v; s.update(p);
       var r = s.out();
       d.out('out', String(r.out)); d.out('f', r.out ? '⌊(' + p.n + ' − ' + p.k + ' + 2·' + p.p + ') / ' + p.s + '⌋ + 1' : 'no position'); d.out('left', String(r.left));
     }); });
+    V.hold(d.q('.k-readouts'), { out: '88', f: '⌊(32 − 7 + 2·3) / 4⌋ + 1', left: '8' });
   };
 
   /* 9. Gradient qua L layer: mỗi layer thường nhân g; block x + F(x) với F′ = 0.1·g nhân (1 + 0.1·g) */
@@ -237,14 +272,15 @@
       var box = h('div'); d.stage.appendChild(box);
       run = function () {
         V.clear(box);
-        var svg = V.svg(box, { w: W, h: 336, minFont: true, label: 'Gradient size per layer without and with skip connections, log scale' }), o = { x0: 46, x1: W - 6, decades: 6, half: 44, layers: true };
+        var svg = V.svg(box, { w: W, h: 356, minFont: true, label: 'Gradient size per layer without and with skip connections, log scale' }), o = { x0: 44, x1: W - 4, layers: true };
         var plain = V.range(L).map(function (i) { return Math.pow(g, L - 1 - i); }), res = V.range(L).map(function (i) { return Math.pow(1 + 0.1 * g, L - 1 - i); });
-        V.text(svg, 46, 14, 'Plain network', { class: 'k-t-strong' });
-        var a = V.logBars(svg, plain, Object.assign({ y: 72, color: 'var(--c2)' }, o));
-        V.text(svg, 46, 180, 'With skip connections', { class: 'k-t-strong' });
-        var b = V.logBars(svg, res, Object.assign({ y: 236, skip: true }, o));
-        V.text(svg, b.center(0) - b.bw / 2, b.bottom + 14, 'layer 1', { class: 'k-t-muted' }); V.text(svg, W - 6, b.bottom + 14, 'layer ' + L, { class: 'k-t-muted', 'text-anchor': 'end' });
         var e = function (v) { return v < 0.01 || v >= 1e4 ? V.fmt(+(v / Math.pow(10, Math.floor(Math.log10(v)))).toFixed(1)) + ' × ' + V.pow10(Math.floor(Math.log10(v))) : f2(v); };
+        function head(y, name, v, c) { V.text(svg, 44, y, name, { class: 'k-t-strong' }); V.text(svg, W - 4, y, 'layer 1: ' + e(v), { class: 'k-t-c', 'text-anchor': 'end', style: '--c: var(--' + c + ')' }); }
+        head(14, 'Plain network', plain[0], 'c2');
+        V.logBars(svg, plain, Object.assign({ dir: g > 1 ? 'up' : 'down', y: g > 1 ? 130 : 30, half: 100, decades: 6, ticks: [2, 4], color: 'c2' }, o));
+        head(188, 'With skip connections', res[0], 'c1');
+        var top = [2, 3, 5, 10, 20, 30, 50, 100, 200, 300, 500, 1000, 2000, 3000].filter(function (v) { return v >= res[0]; })[0], D10 = Math.log10(top), b = V.logBars(svg, res, Object.assign({ dir: 'up', y: 296, half: 90, decades: D10, ticks: [1, 2, 3].filter(function (t) { return t < D10 - .1; }), color: 'c1', skip: true }, o));
+        V.text(svg, b.center(0) - b.bw / 2, b.bottom + 14, 'layer 1', { class: 'k-t-muted' }); V.text(svg, W - 4, b.bottom + 14, 'layer ' + L, { class: 'k-t-muted', 'text-anchor': 'end' });
         d.out('a', e(plain[0])); d.out('b', e(res[0]));
       };
       run();
@@ -399,52 +435,88 @@
     slider = d.bind('n', function (v) { lg = v; if (run) run(); }, function (v) { return V.compact(Math.pow(10, v)); });
   };
 
-  /* 15. Trạng thái của token khi sinh chữ với KV cache */
+  /* 15. Sinh chữ với KV cache: mỗi hàng một bước; ô (bước, token) là Key, Value của token ấy: vừa tính, đọc từ cache, hay chưa có */
   D['token-states'] = function (d) {
-    var P = ['The', '␣cat', '␣sat'], G = ['␣on', '␣the', '␣warm', '␣mat', '.'], row = h('div', { class: 'k-tokens', 'aria-live': 'off' });
-    d.stage.appendChild(row);
-    V.legend(d.stage, [{ label: 'prompt', color: 'ink-4' }, { label: 'generated' }, { label: 'computing Key, Value now', color: 'c2' }, { label: 'read from cache', kind: 'line', color: 'c3' }]);
-    var cur = 1;
-    function draw(t) {
-      V.clear(row);
-      var n = P.length + t, all = P.concat(G);
-      all.slice(0, n).forEach(function (w, i) {
-        var fresh = i === n - 1, now = t === 1 ? i < n - 1 : i === n - 2;   // bước 1 xử lý cả prompt; các bước sau chỉ token vừa sinh
-        row.appendChild(h('span', { class: 'k-token ' + (fresh ? 'is-new' : now ? 'is-active' : 'is-cached'), style: '--c: var(--' + (now ? 'c2' : i < P.length ? 'ink-4' : 'c1') + ')' }, [w, h('small', null, fresh ? 'new' : now ? 'k,v' : 'cached')]));
-      });
-      return n;
-    }
+    var P = 3, T = ['The', '␣cat', '␣sat', '␣on', '␣the', '␣old', '␣mat', '.'], S = T.length - P, cur = 1, run;
+    d.redraw(function (W) {
+      var wide = W >= 480, lw = wide ? 54 : 16, q = (W - lw) / T.length, g = wide ? 6 : 3, svg = V.svg(d.stage, { w: W, h: 226, minFont: { max: 1.1 }, label: 'Generation steps by tokens: which Key and Value are computed and which are read from the cache' }), dyn = V.el('g', null, svg);
+      run = function () {
+        V.clear(dyn);
+        var n = P + cur - 1;   // số token đã xử lý sau bước này; token thứ n là token vừa sinh
+        if (wide) V.text(dyn, 0, 23, 'token', { class: 'k-t-muted' });
+        T.forEach(function (w, i) {
+          var x = lw + i * q, bw = q - g, now = i < n && (cur === 1 || i === n - 1), fresh = i === n, c = now ? 'c2' : 'viz-3';
+          if (i > n) { V.el('rect', { class: 'k-track', x: x, y: 4, width: bw, height: 30, rx: 7, opacity: .6 }, dyn); return; }
+          var r = V.card(dyn, x, 4, bw, 30, { fill: fresh ? null : now ? V.tint('c2', 13) : 'viz-1', stroke: c, width: now ? 1.75 : 1.25, dash: fresh ? '4 3' : null });
+          if (fresh) r.classList.add('k-dash-flow');
+          V.text(dyn, x + bw / 2, 23, w, { 'text-anchor': 'middle', class: 'k-t-mono' + (now ? ' k-t-strong' : ''), style: { fill: 'var(--ink)' } });
+          V.el('rect', { x: x + 3, y: 40, width: bw - 6, height: 3, rx: 1.5, style: { fill: fresh ? 'var(--viz-grid)' : V.css(c) } }, dyn);
+        });
+        V.range(S).forEach(function (r) {
+          var y = 56 + r * 34, on = r + 1 === cur, past = r < cur, m = P + r;
+          V.text(dyn, 0, y + 18, wide ? 'step ' + (r + 1) : String(r + 1), { class: on ? 'k-t-strong' : 'k-t-muted' });
+          T.forEach(function (_, i) {
+            var x = lw + i * q, bw = q - g, fill = null;
+            if (past && i < m) fill = r === 0 || i === m - 1 ? V.mix(V.colors(svg).card, V.colors(svg).hot, on ? 1 : .42 + .1 * r) : V.seq(.16 + .1 * (r - Math.max(0, i - P + 1)), svg);
+            V.el('rect', { x: x, y: y, width: bw, height: 27, rx: 6, class: fill ? null : 'k-track', fill: fill, opacity: fill || past ? null : .6 }, dyn);
+            if (fill) V.text(dyn, x + bw / 2, y + 18, 'K V', { 'text-anchor': 'middle', class: 'k-t-mono', style: { fill: V.inkOn(fill), fontWeight: on ? 650 : 500 } });
+          });
+        });
+      };
+      run();
+    });
+    V.legend(d.stage, [{ label: 'computed in that step', color: 'viz-hot' }, { label: 'read from cache', color: 'viz-3' }, { label: 'new token, not processed yet', kind: 'masked', color: 'viz-3' }]);
     d.bind('t', function (t) {
-      var n = draw(cur = t);
-      var c = t === 1 ? P.length : 1;
+      cur = t; if (run) run();
+      var c = t === 1 ? P : 1, n = P + t;
       d.out('now', String(c)); d.out('hit', String(n - 1 - c)); d.out('no', String(n - 1));
     });
-    V.hold(d.stage, function (snap) { draw(G.length); snap(); draw(cur); });
+    V.onTheme(function () { if (run) run(); });
   };
 
-  /* 16. Lượng tử hoá đối xứng: s = 1 / (2^(b−1) − 1), q = round(w / s) */
+  /* 16. Lượng tử hoá đối xứng: s = 1 / (2^(b−1) − 1), q = round(w / s). Đường cong: mật độ ước lượng của chính 12 weight (kernel Gauss, độ rộng 0.16) */
   D.quantize = function (d) {
-    var W_ = [-0.82, -0.31, 0.06, 0.44, 0.93], bits = 3, btn = Kit.$$('[data-bits]', d.fig), run;
+    var W_ = [-0.82, -0.46, -0.31, -0.22, -0.12, -0.03, 0.06, 0.14, 0.27, 0.44, 0.58, 0.93], bits = 3, hot = 9, btn = Kit.$$('[data-bits]', d.fig), run;
+    function dens(v) { return V.sum(W_.map(function (w) { return Math.exp(-(v - w) * (v - w) / 0.05); })); }
     d.redraw(function (W) {
-      var svg = V.svg(d.stage, { w: W, h: 184, minFont: true, label: 'Weights on a number line and the nearest quantization level' }), x = V.linear([-1, 1], [40, W - 24]), y = V.linear([0, 1], [150, 62]);
-      var ax = V.el('g', null, svg), lk = V.el('g', null, svg), sc;
-      V.text(svg, 6, 66, 'w', { class: 'k-t-strong' }); V.text(svg, 6, 154, 'ŵ', { class: 'k-t-strong' });
+      var svg = V.svg(d.stage, { w: W, h: 274, minFont: true, label: 'Twelve weights on a number line, their density, and the quantization level each one is rounded to' }), x = V.linear([-1, 1], [W < 480 ? 34 : 60, W - 26]), T = 108, B = 222, y = V.linear([0, 1], [B, T]);
+      var cv = V.el('g', null, svg), ax = V.el('g', null, svg), lk = V.el('g', null, svg), sc;
+      V.text(svg, 4, T + 4, 'w', { class: 'k-t-strong' }); V.text(svg, 4, B + 4, 'ŵ', { class: 'k-t-strong' });
       run = function () {
         var q = Math.pow(2, bits - 1) - 1, s = 1 / q, lv = V.range(2 * q + 1).map(function (i) { return (i - q) * s; }), r = W_.map(function (w) { return Math.round(w / s) * s; });
-        V.clear(ax); V.clear(lk);
-        V.numberLine(ax, { x: x, y: 62, ticks: false }); V.numberLine(ax, { x: x, y: 150, minor: lv.length < 40 ? lv : null, ticks: [-1, -0.5, 0, 0.5, 1] });
-        W_.forEach(function (w, i) { V.vector(lk, x(w), 62, x(r[i]), 150, { color: 'var(--c2)', width: 1.5, from: 9, to: 9 }); });
-        r.forEach(function (v, i) { V.marker(lk, 'square', x(v), 150, { color: 'var(--c2)', r: 6 }); });
-        var pts = W_.map(function (w, i) { return { id: 'w' + (i + 1), x: w, y: 1, label: f2(w), drag: 'x', aria: 'Weight ' + (i + 1), prefer: ['n', 'ne', 'nw'] }; });
-        var o = { x: x, y: y, step: 0.01, box: { x0: 2, x1: W - 2, y0: 12, y1: 60 }, onMove: function (id, v) { W_[+id[1] - 1] = v; run(); } };
-        if (sc) sc.update(pts); else sc = V.scatter(svg, pts, o);
+        [cv, ax, lk].forEach(V.clear);
+        var D_ = V.fn(dens, [-1.06, 1.06], 140), top = Math.max.apply(null, D_.map(function (p) { return p[1]; })), yd = V.linear([0, top], [T, 14]);
+        V.line(cv, D_, { x: x, y: yd, color: 'viz-3', width: 1.75, area: .42 });
+        V.numberLine(ax, { x: x, y: T, ticks: false, minor: V.range(41).map(function (i) { return -1 + i / 20; }) });
+        V.numberLine(ax, { x: x, y: B, minor: lv.length < 40 ? lv : null, ticks: false });
+        (bits === 2 ? [-1, 0, 1] : bits === 3 ? lv : [-1, -0.5, 0, 0.5, 1]).forEach(function (v) { V.text(ax, x(v), B + 34, V.fmt(v, bits === 3 && v % 1 ? 2 : v % 1 ? 1 : 0), { 'text-anchor': 'middle' }); });
+        W_.map(function (_, i) { return i; }).sort(function (a, b) { return (a === hot) - (b === hot); }).forEach(function (i) {
+          var on = i === hot;
+          V.bez(lk, x(W_[i]), T + 6, x(r[i]), B - 8, { vertical: true, color: on ? 'c3' : 'viz-3', width: on ? 2.75 : 1.75, flow: !on });
+        });
+        /* Ô ở mức có weight rơi vào: càng nhiều weight càng lớn, số bên trong là số weight. Mức trống: vòng nhỏ. */
+        lv.forEach(function (v, j) {
+          var n = r.filter(function (u) { return Math.abs(u - v) < s / 2; }).length, on = Math.abs(r[hot] - v) < s / 2;
+          if (!n) { if (lv.length < 40) V.marker(lk, 'ring', x(v), B, { r: 3.5, color: 'viz-axis' }).style.strokeWidth = 1.5; return; }
+          var k = Math.min(7.5 + n * 1.7, lv.length < 10 ? 15 : (x(s) - x(0)) * .5, 15);
+          k = Math.max(k, 6.5);
+          V.marker(lk, 'square', x(v), B, { color: on ? 'c3' : 'c1', r: k });
+          if (k > 8.5) V.text(lk, x(v), B + 4, String(n), { 'text-anchor': 'middle', class: 'k-t-mono', style: { fill: V.inkOn(V.resolve(on ? 'c3' : 'c1', svg)), fontWeight: 700 }, 'pointer-events': 'none' });
+        });
+        var pts = W_.map(function (w, i) { return { id: 'w' + (i + 1), x: w, y: 1, r: i === hot ? 8 : 6, on: i === hot, color: i === hot ? 'c3' : 'viz-3', label: i === hot ? f2(w) : '', labelColor: 'c3', drag: 'x', aria: 'Weight ' + (i + 1), prefer: ['n', 'ne', 'nw'] }; });
+        var o = { x: x, y: y, step: 0.01, box: { x0: 2, x1: W - 2, y0: 2, y1: T - 10 }, onMove: function (id, v) { hot = +id.slice(1) - 1; W_[hot] = v; run(); } };
+        if (sc) sc.update(pts); else {
+          sc = V.scatter(svg, pts, o);
+          sc.el.addEventListener('focusin', function (e) { var i = Array.prototype.indexOf.call(sc.el.children, e.target.closest('.k-pt')); if (i >= 0 && i !== hot) { hot = i; run(); } });   // chạm hoặc Tab tới một weight: nó thành weight đang nói tới
+        }
         var e = W_.map(function (w, i) { return Math.abs(w - r[i]); });
         d.out('s', V.fmt(s, 4)); d.out('lv', String(lv.length)); d.out('e', V.fmt(Math.max.apply(null, e), 4));
       };
       run();
     });
-    V.legend(d.stage, [{ label: 'weight (drag it)', kind: 'dot' }, { label: 'nearest level', kind: 'square', color: 'c2' }]);
+    V.legend(d.stage, [{ label: 'weight (drag it)', kind: 'dot', color: 'viz-3' }, { label: 'level, with its number of weights', kind: 'square' }, { label: 'selected weight', kind: 'dot', color: 'c3' }]);
     btn.forEach(function (b) { b.addEventListener('click', function () { bits = +b.getAttribute('data-bits'); press(btn, b); run(); }); });
+    V.onTheme(function () { if (run) run(); });
   };
 
   /* 17. KL-regularized policy: π*(y) ∝ π_ref(y)·exp(r(y)/β); đường cong là (KL, E[r]) khi β chạy */
@@ -477,35 +549,41 @@
 
   /* 18. Prompt 0 / 1 / nhiều ví dụ */
   D.prompt = function (d) {
-    var EX = [['sea otter', 'loutre de mer'], ['peppermint', 'menthe poivrée'], ['plush giraffe', 'girafe en peluche'], ['cheese', 'fromage'], ['bread', 'pain']], box = h('div', { class: 'k-prompt', lang: 'en' });
+    var EX = [['sea otter', 'loutre de mer'], ['peppermint', 'menthe poivrée'], ['plush giraffe', 'girafe en peluche'], ['cheese', 'fromage'], ['bread', 'pain']], box = h('div', { class: 'k-prompt k-prompt--sheet', lang: 'en' });
     d.stage.appendChild(box);
-    function line(t, tag, test) { return h('p', { class: 'k-prompt-line' + (test ? ' k-prompt-line--test' : '') }, [h('span', null, t), h('span', { class: 'k-prompt-line__tag' }, tag)]); }
+    function line(t, tag, test) {
+      var c = h('span', null, t[1] == null ? t[0] : [t[0] + ' ', h('span', { class: 'k-prompt-line__arrow' }, '→'), test ? '' : ' ' + t[1]]);
+      return h('p', { class: 'k-prompt-line' + (test ? ' k-prompt-line--test' : '') }, [test ? h('span', null, [c, ' ', h('span', { class: 'k-prompt__out' }, t[1]), h('span', { class: 'k-prompt__caret' })]) : c, h('span', { class: 'k-prompt-line__tag' }, tag)]);
+    }
+    function words(l) { return (l.firstChild.querySelector('span:not([class])') || l.firstChild).textContent.split(/\s+/).filter(function (w) { return /[a-z]/i.test(w); }).length; }   // chỉ đếm prompt, không đếm chữ model viết
     var cur = 0;
     function draw(k) {
-      var L = [line('Translate English to French.', 'instruction')].concat(EX.slice(0, k).map(function (e, i) { return line(e[0] + ' → ' + e[1], 'example ' + (i + 1)); }), line('milk →', 'model writes the rest', true));
-      V.clear(box); L.forEach(function (l) { box.appendChild(l); });
-      return L;
+      var name = k === 0 ? 'zero-shot' : k === 1 ? 'one-shot' : 'few-shot';
+      var L = [line(['Translate English to French.'], 'instruction')].concat(EX.slice(0, k).map(function (e, i) { return line(e, 'example ' + (i + 1)); }), line(['milk', 'lait'], 'model writes the rest', true));
+      V.clear(box); box.appendChild(h('p', { class: 'k-prompt__head' }, [h('b', null, 'Prompt'), h('span', null, 'English → French'), h('span', null, name)])); L.forEach(function (l) { box.appendChild(l); });
+      return { L: L, name: name };
     }
     d.bind('k', function (k) {
-      var L = draw(cur = k);
-      d.out('kind', k === 0 ? 'zero-shot' : k === 1 ? 'one-shot' : 'few-shot');
-      d.out('words', String(V.sum(L.map(function (l) { return l.firstChild.textContent.split(/\s+/).filter(function (w) { return /[a-z]/i.test(w); }).length; }))));
+      var r = draw(cur = k);
+      d.out('kind', r.name);
+      d.out('words', String(V.sum(r.L.map(words))));
     });
     V.hold(d.stage, function (snap) { draw(EX.length); snap(); draw(cur); });   // giữ chỗ cho prompt dài nhất: kéo thì số đọc không nhảy
   };
 
-  /* 19. Xếp hạng → các cặp thắng / thua → loss của reward model: trung bình −log σ(r_thắng − r_thua) */
+  /* 19. Xếp hạng → các cặp thắng / thua → loss của reward model: trung bình −log σ(r_thắng − r_thua). Hàng san hô: đứng trên một câu có r cao hơn */
   D.rank = function (d) {
     var R = { A: 1.2, B: 0.4, C: -0.3, D: -1.1 }, note = { A: 'Đúng, ngắn gọn', B: 'Đúng nhưng dài dòng', C: 'Thiếu một ý', D: 'Sai' }, pairs = h('div', { class: 'k-tokens' });
     function sync(ids) {
       var P = []; ids.forEach(function (a, i) { ids.slice(i + 1).forEach(function (b) { P.push([a, b]); }); });
-      V.clear(pairs); P.forEach(function (p) { var ok = R[p[0]] > R[p[1]]; pairs.appendChild(h('span', { class: 'k-token' + (ok ? '' : ' k-token--unknown'), style: ok ? '--c: var(--c3)' : null }, p[0] + ' ≻ ' + p[1])); });
+      V.clear(pairs); P.forEach(function (p) { var ok = R[p[0]] > R[p[1]]; pairs.appendChild(h('span', { class: 'k-token', style: ok ? null : '--c: var(--c2); border-style: dashed' }, p[0] + ' ≻ ' + p[1] + (ok ? '' : ' ✗'))); });
       d.out('n', String(P.length)); d.out('bad', String(P.filter(function (p) { return R[p[0]] < R[p[1]]; }).length));
       d.out('loss', V.fmt(-V.sum(P.map(function (p) { return Math.log(sig(R[p[0]] - R[p[1]])); })) / P.length, 3));
     }
-    var r = V.rank(d.stage, ['B', 'A', 'C', 'D'].map(function (k, i) { return { id: k, label: 'Answer ' + k, note: note[k] + ' · r\u00a0=\u00a0' + V.fmt(R[k], 1), color: 'var(--c' + ('ABCD'.indexOf(k) + 1) + ')' }; }), { label: 'Answers, best first', onChange: sync });
+    var r = V.rank(d.stage, ['B', 'A', 'C', 'D'].map(function (k) { return { id: k, label: 'Answer ' + k, note: note[k] + ' · r\u00a0=\u00a0' + V.fmt(R[k], 1), score: (R[k] + 1.5) / 3 }; }), {
+      label: 'Answers, best first', onChange: sync, hot: function (id, ids) { return ids.slice(ids.indexOf(id) + 1).some(function (b) { return R[b] > R[id]; }); } });
     d.stage.appendChild(pairs);
-    V.legend(d.stage, [{ label: 'reward model agrees', color: 'c3' }, { label: 'reward model disagrees', kind: 'masked', color: 'danger' }]);
+    V.legend(d.stage, [{ label: 'reward model agrees' }, { label: 'reward model disagrees', kind: 'masked', color: 'c2' }]);
     sync(r.get());
   };
 
@@ -525,57 +603,107 @@
     V.onResize(box, function () { V.clear(box); bars = null; sync(); }, { min: 8 });
   };
 
-  /* 21. BPE trên corpus của Sennrich 2016: mỗi lượt gộp cặp liền nhau gặp nhiều nhất (đếm theo tần suất từ; hoà thì cặp gặp trước) */
+  /* 21. BPE trên corpus của Sennrich 2016: mỗi lượt gộp cặp liền nhau gặp nhiều nhất (đếm theo tần suất từ; hoà thì cặp gặp trước).
+     Mỗi từ ba tầng: chữ cái → token trước lượt gộp cuối → token sau lượt ấy; dải nối cho thấy token nào sinh ra từ đâu. */
   D.bpe = function (d) {
-    var F = [['low', 5], ['lower', 2], ['newest', 6], ['widest', 3]], words, last, rule, vocab;
-    var list = d.q('[data-words]'), body = d.q('tbody'), next = d.q('[data-act=next]');
-    function count() {
+    var F = [['low', 5], ['lower', 2], ['newest', 6], ['widest', 3]], hist, draw, next = d.q('[data-act=next]'), pairs = d.q('[data-pairs]');
+    function count(words) {
       var seen = {}, L = [];
       words.forEach(function (w, i) {
         w.slice(1).forEach(function (b, j) { var k = w[j] + ' ' + b; if (!seen[k]) L.push(seen[k] = { a: w[j], b: b, n: 0 }); seen[k].n += F[i][1]; });
       });
       return L.sort(function (p, q) { return q.n - p.n; });   // sort giữ thứ tự gặp khi hoà
     }
-    function chip(t) { return h('span', { class: 'k-token' + (t === last ? ' is-new' : ''), style: '--c: var(--' + (t === last ? 'c2' : 'ink-4') + ')' }, t); }
-    function sync() {
-      var L = count();
-      V.clear(list); V.clear(body);
-      words.forEach(function (w, i) { list.appendChild(h('div', { class: 'k-tokens' }, w.map(chip).concat(h('small', { class: 'k-muted' }, '× ' + F[i][1])))); });
-      L.slice(0, 4).forEach(function (p, i) { body.appendChild(h('tr', { class: i ? null : 'is-hl' }, [h('td', null, p.a + ' + ' + p.b), h('td', { class: 'num' }, String(p.n))])); });
-      next.disabled = !L.length;
-      d.out('rule', rule); d.out('vocab', String(vocab));
-      d.out('tokens', String(V.sum(words.map(function (w, i) { return w.length * F[i][1]; }))));
-    }
-    function reset() {
-      words = F.map(function (f) { return f[0].split('').concat('_'); });
-      last = null; rule = '—';
-      vocab = new Set([].concat.apply([], words)).size;
-      sync();
-    }
-    d.act('next', function () {
-      var p = count()[0];
-      last = p.a + p.b; rule = p.a + ' + ' + p.b + ' → ' + last; vocab++;
-      words = words.map(function (w) {
+    function merge() {
+      var s = hist[hist.length - 1], p = count(s.words)[0], ab = p.a + p.b;
+      hist.push({ last: ab, rule: p.a + ' + ' + p.b + ' → ' + ab, vocab: s.vocab + 1, words: s.words.map(function (w) {
         var o = [];
-        for (var i = 0; i < w.length; i++) { if (w[i] === p.a && w[i + 1] === p.b) { o.push(last); i++; } else o.push(w[i]); }
+        for (var i = 0; i < w.length; i++) { if (w[i] === p.a && w[i + 1] === p.b) { o.push(ab); i++; } else o.push(w[i]); }
         return o;
-      });
-      sync();
+      }) });
+    }
+    function start(n) {
+      var words = F.map(function (f) { return f[0].split('').concat('_'); });
+      hist = [{ last: null, rule: '—', vocab: new Set([].concat.apply([], words)).size, words: words }];
+      while (n--) merge();
+    }
+    d.redraw(function (W) {
+      var one = W >= 730, cw = W >= 410 ? 23 : W < 300 ? 16 : 17, g = W >= 410 ? 4 : W < 300 ? 2 : 3, CH = 28, RB = one ? 42 : 34, LV = [4, 4 + CH + RB, 4 + 2 * (CH + RB)], BH = LV[2] + CH + 26;
+      var svg = V.svg(d.stage, { w: W, h: one ? BH : 2 * BH + 14, minFont: { max: 1.1 }, label: 'Four words: letters, tokens before the last merge, tokens after it' }), dyn = V.el('g', null, svg);
+      function width(t) { return t.length === 1 ? cw : 14 + (cw > 20 ? 8 : 7) * t.length; }
+      draw = function () {
+        V.clear(dyn);
+        var s = hist[hist.length - 1], prev = hist[hist.length - 2], rows = one ? [[0, 1, 2, 3]] : [[0, 1], [2, 3]];
+        rows.forEach(function (ws, ri) {
+          var size = ws.map(function (i) { var n = F[i][0].length + 1; return n * cw + (n - 1) * g; }), gap = one ? 26 : 20, lab = one ? 56 : 0, x0 = lab + (W - lab - V.sum(size) - gap * (ws.length - 1)) / 2, y0 = ri * (BH + 14);
+          if (one) ['letters', 'before', 'after'].forEach(function (t, l) { if (prev || !l) V.text(dyn, 0, y0 + LV[l] + 18, t, { class: 'k-t-muted' }); });
+          ws.forEach(function (i, wi) {
+            var x = x0 + V.sum(size.slice(0, wi)) + gap * wi, w = size[wi], levels = [F[i][0].split('').concat('_')].concat(prev ? [prev.words[i], s.words[i]] : []);
+            var pos = levels.map(function (L) { var a = x + (w - V.sum(L.map(width)) - g * (L.length - 1)) / 2, c = 0; return L.map(function (t) { var p = { t: t, x: a, w: width(t), a: c, b: c += t.length }; a += p.w + g; return p; }); });
+            function state(l, k) { var p = pos[l][k], to = pos[2] && pos[2].filter(function (q) { return q.a <= p.a && q.b >= p.b; })[0]; return l === 0 || p.t.length === 1 && !(l === 1 && to.t === s.last) ? 'one' : l === 2 && p.t === s.last ? 'new' : l === 1 && to.t === s.last && to.t !== p.t ? 'pair' : 'old'; }
+            pos.forEach(function (L, l) { if (l) L.forEach(function (p, k) {   // dải: chia đáy cho từng phần sinh ra nó
+              var from = pos[l - 1].filter(function (q) { return q.a >= p.a && q.b <= p.b; }), st = state(l, k), c = from.length === 1 && p.t.length === 1 ? 'viz-axis' : st === 'new' ? 'c2' : 'viz-3', sum = V.sum(from.map(function (q) { return q.w; })), u = p.x;
+              from.forEach(function (q) { var du = p.w * q.w / sum; V.ribbon(dyn, [y0 + LV[l - 1] + CH, q.x + 1, q.x + q.w - 1], [y0 + LV[l], u + 1, u + du - 1], { vertical: true, color: c, from: .14, to: c === 'viz-axis' ? .3 : .5 }); u += du; });
+            }); });
+            pos.forEach(function (L, l) { L.forEach(function (p, k) {
+              var st = state(l, k), c = st === 'new' || st === 'pair' ? 'c2' : 'viz-4';
+              V.card(dyn, p.x, y0 + LV[l], p.w, CH, { r: 6, fill: st === 'new' ? V.tint('c2', 14) : st === 'old' ? 'viz-1' : null, stroke: st === 'one' ? null : c, width: st === 'new' ? 1.75 : 1.25, dash: st === 'pair' ? '4 3' : null }).classList.toggle('k-dash-flow', st === 'pair');
+              V.text(dyn, p.x + p.w / 2, y0 + LV[l] + CH / 2 + 4, p.t, { 'text-anchor': 'middle', class: 'k-t-mono' + (st === 'one' ? '' : ' k-t-strong'), style: { fill: st === 'one' ? 'var(--ink)' : V.textColor(c) } });
+            }); });
+            if (!prev) V.text(dyn, x + w / 2, y0 + LV[1] + CH / 2 + 4, 'no merge yet', { 'text-anchor': 'middle', class: 'k-t-muted' });
+            V.text(dyn, x + w / 2, y0 + LV[2] + CH + 18, '× ' + F[i][1], { 'text-anchor': 'middle', class: 'k-t-muted' });
+          });
+        });
+        var L = count(s.words), top = V.range(4).map(function (i) { return L[i]; });
+        V.clear(pairs);
+        V.bars(pairs, top.map(function (p) { return p ? p.n : 0; }), { labels: top.map(function (p) { return p ? p.a + ' + ' + p.b : ''; }), max: 9, highlight: L.length ? 0 : null, color: 'viz-3', w: V.innerW(pairs, 260), rowH: 26, barH: 13, labelW: 104, fmt: function (v) { return v ? '× ' + v : ''; }, label: 'Most frequent pairs' });
+        next.disabled = !L.length;
+        d.out('rule', s.rule); d.out('vocab', String(s.vocab));
+        d.out('tokens', String(V.sum(s.words.map(function (w, i) { return w.length * F[i][1]; }))));
+      };
+      if (!hist) start(5);   // mở ở lượt gộp thứ năm: đã có token cũ (est_), token mới (low), chữ chưa gộp
+      draw();
     });
-    d.act('reset', reset);
-    reset();
+    V.hold(d.q('.k-readouts'), { rule: 'new + est_ → newest_', vocab: '88', tokens: '88' });
+    d.act('next', function () { merge(); draw(); });
+    d.act('reset', function () { start(0); draw(); });
   };
 
-  /* 22. Tra embedding: one-hot × E lấy đúng một hàng của E (E chọn tay) */
+  /* 22. Tra embedding: one-hot × E lấy đúng một hàng của E (E chọn tay). Tích tính bằng V.matmul, không chép hàng */
   D.lookup = function (d) {
-    var T = ['the', 'cat', 'sat', 'mat'], E = [[0.2, -0.1, 0.4], [0.9, 0.3, -0.5], [-0.3, 0.8, 0.1], [0.7, 0.2, -0.4]], btn = Kit.$$('[data-token]', d.fig);
-    var X = V.matrix(d.q('[data-x]'), [[0, 0, 0, 0]], { label: 'One-hot x', cols: T, digits: 1 }), M = V.matrix(d.q('[data-e]'), E, { label: 'Embedding table E', rows: T, digits: 1 }), Y = V.matrix(d.q('[data-y]'), [[0, 0, 0]], { label: 'Product xE', digits: 1 });
-    function pick(i) {
-      var x = T.map(function (t, j) { return j === i ? 1 : 0; });
-      press(btn, btn[i]); X.set([x]); X.mark(0, i); M.mark(i); Y.set(V.matmul([x], E)); Y.mark(0);
-      d.out('id', String(i));
-    }
+    var T = ['the', 'cat', 'sat', 'on', 'a', 'mat'], E = [[.2, .1, .4, .3, .6], [.9, .3, .5, .1, .7], [.3, .8, .1, .6, .2], [.1, .4, .2, .9, .3], [.2, .2, .5, .3, .7], [.7, .4, .9, .2, .8]], btn = Kit.$$('[data-token]', d.fig), at = 1, run;
+    function pick(i) { at = i; press(btn, btn[i]); d.out('id', String(i)); if (run) run(); }
+    d.redraw(function (W) {
+      var n = T.length, m = E[0].length, big = W >= 520, q = W >= 700 ? 45 : big ? 40 : W < 310 ? 25 : 28, lw = big ? 52 : W < 310 ? 28 : 34, link = big ? 34 : W < 310 ? 10 : 14, rb = big ? 120 : W < 310 ? 30 : 38, bw = m * q + 14, all = lw + q + link + bw + rb + q + 14, x0 = Math.max(0, (W - all) / 2);
+      var X = x0 + lw, B = X + q + link, M = B + 7, O = B + bw + rb + 7, top = 30, H = top + n * q + 10, oy = top + (n - m) * q / 2, svg = V.svg(d.stage, { w: W, h: H, minFont: { max: 1.1 }, label: 'A one-hot vector selects one row of the embedding table; that row is the output vector' });
+      function title(x, t) { V.text(svg, x, 14, t, { 'text-anchor': 'middle', class: 'k-t-muted' }); }
+      title(X + q / 2, 'one-hot x'); title(B + bw / 2, big ? 'embedding table E' : 'table E'); title(O + q / 2, 'xE');
+      V.bracket(svg, B, top - 4, bw, n * q + 8);
+      var cells = V.el('g', null, svg), band = V.ribbon(svg, [B + bw, top, top + q], [O - 7, oy - 5, oy + m * q + 5], { from: .34, to: .1 });
+      V.card(svg, O - 7, oy - 5, q + 14, m * q + 10, { r: 8, stroke: 'c3', width: 1.5 });
+      var out = V.el('g', null, svg), wire = V.el('path', { class: 'k-dash-flow', fill: 'none', 'stroke-width': 1.75, 'stroke-dasharray': '3 3', style: { stroke: 'var(--c3)' }, d: 'M' + (X + q) + ',' + (top + q / 2) + 'H' + (B + 1) }, svg), frame = V.el('rect', { class: 'k-cell-sel', x: M - 3, y: top - 2, width: m * q + 6, height: q + 4, rx: 8 }, svg);
+      [frame, wire].forEach(function (e) { e.classList.add('k-slide'); });
+      function cell(g, x, y, fill, text, i) {
+        var r = V.el('rect', { x: x + 1.5, y: y + 1.5, width: q - 3, height: q - 3, rx: q * .15, fill: fill, class: i == null ? null : 'k-hot' }, g);
+        V.text(g, x + q / 2, y + q / 2 + 4, text, { 'text-anchor': 'middle', class: 'k-t-mono', 'pointer-events': 'none', style: { fill: V.inkOn(fill), fontWeight: i === at || i == null ? 650 : 500, opacity: i == null || i === at ? 1 : .8 } });
+        if (i != null) r.addEventListener('click', function () { pick(i); });
+      }
+      run = function () {
+        var x = T.map(function (_, j) { return j === at ? 1 : 0; }), y = V.matmul([x], E)[0], c = V.colors(svg);
+        V.clear(cells); V.clear(out);
+        T.forEach(function (t, i) {
+          V.text(cells, X - 8, top + i * q + q / 2 + 4, t, { 'text-anchor': 'end', class: 'k-t-mono' + (i === at ? ' k-t-on' : '') });
+          cell(cells, X, top + i * q, x[i] ? c.c3 : c.grid, String(x[i]), i);
+          E[i].forEach(function (v, j) { cell(cells, M + j * q, top + i * q, V.seq(i === at ? v : v * .36, svg), V.fmt(v), i); });
+        });
+        y.forEach(function (v, j) { cell(out, O, oy + j * q, V.seq(v, svg), V.fmt(v)); });
+        band.setAttribute('d', V.ribbon.d([B + bw, top + at * q, top + (at + 1) * q], [O - 7, oy - 5, oy + m * q + 5]));
+        [frame, wire].forEach(function (e) { e.style.transform = 'translateY(' + at * q + 'px)'; });
+      };
+      run();
+    });
     btn.forEach(function (b, i) { b.addEventListener('click', function () { pick(i); }); });
+    V.onTheme(function () { if (run) run(); });
     pick(1);
   };
 
@@ -610,39 +738,50 @@
     V.onResize(stage, draw);
   };
 
-  /* 24. Attention heatmap + bars */
+  /* 24. Attention causal của 8 token: heatmap, và các thanh của hàng đang chọn. Điểm chấm chọn tay; softmax tính thật, ô bị che (−∞) để trống */
   D.attn = function (d) {
-    var fa = d.fig, st = fa.querySelector('[data-stage]');
-    var toks = ['The', 'cat', 'sat', 'down'];
-    var S = [[2.0, 0.2, 0.1, 0.0], [0.6, 2.2, 0.4, 0.1], [0.3, 1.8, 1.2, 0.2], [0.1, 0.9, 1.6, 1.0]];
-    var masked = function (row, i) { return row.map(function (s, j) { return j <= i ? s : -Infinity; }); };
-    function weights(t) { return S.map(function (row, i) { return V.softmax(masked(row, i), t); }); }
-    var hmBox = Kit.h('div'), barBox = Kit.h('div'), temp = 1, hm, bars;
-    st.appendChild(Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 260px' }, [hmBox, barBox]));
-    /* Dựng lại theo bề rộng thật (ô heatmap ≤ 52, thanh ≤ 560 đơn vị) để chữ không bị thu nhỏ dưới 11px trên điện thoại. */
-    function buildAttn() {
-      var Wd = Math.max(200, hmBox.clientWidth || 560), W = weights(temp);
-      V.clear(hmBox); V.clear(barBox);
-      hm = V.heatmap(hmBox, W, { rows: toks, cols: toks, min: 0, max: 1, values: true, cell: Math.min(52, Math.floor((Wd - 74) / 4)), maxW: 300, label: 'Causal attention weights' });
-      bars = V.bars(barBox, W[3], { labels: toks, max: 1, w: V.innerW(barBox, 200, 560), labelW: 64, label: 'Attention of the last token' });
+    var toks = ['The', 'cat', 'sat', 'on', 'the', 'warm', 'mat', '.'], S = [[1], [.6, 1.4], [.3, 2.2, 1], [.2, .7, 1.9, .8], [1.2, .5, .3, 1.6, .9], [.2, 2.3, .8, .4, 1.3, 1.5], [.3, 1, 1.4, 1.7, .6, 2.1, 1.2], [.2, 1.1, 1.5, .3, .2, .8, 1.9, 1]], temp = 1, row = 5, hm, bars, title;
+    function weights() { return S.map(function (r) { return V.softmax(r, temp).concat(V.range(8 - r.length).map(function () { return null; })); }); }
+    var box = h('div'), low = h('div'); d.stage.appendChild(box); d.stage.appendChild(low);
+    function sync(fresh) {
+      var W = weights();
+      if (!fresh) hm.update(W);
+      hm.focus(row);
+      if (bars) { var v = W[row].map(function (x) { return x || 0; }); title.textContent = 'Row “' + toks[row] + '”'; bars.update(v, { highlight: V.argmax(v) }); }
     }
-    buildAttn();
-    V.bind(fa.querySelector('[data-temp]'), function (t) { temp = t; var W = weights(t); hm.update(W); bars.update(W[3]); }, { fmt: function (v) { return v.toFixed(1); } });
-    V.onResize(hmBox, buildAttn, { key: function (w) { return Math.round(Math.min(560, w) / 16); } });
+    /* Rộng: thanh nằm bên phải, mở ra từ hàng đang chọn. Hẹp: thanh nằm dưới heatmap. */
+    function build() {
+      var Wd = V.innerW(box, 280, 820), wide = Wd >= 560, cell = Math.min(40, Math.floor((Wd - 48) / (wide ? 13 : 8)));
+      V.clear(box); V.clear(low);
+      hm = V.heatmap(box, weights(), { rows: toks, cols: toks, min: 0, max: 1, values: true, masked: 'plain', cell: cell, labelW: 46, minFont: { max: 1.15 }, label: 'Causal attention weights, one row per token', onClick: function (r) { row = r; sync(); },
+        bars: wide ? { w: Math.min(330, Wd - 48 - 8 * cell - 50), gap: 48, fmt: f2 } : null });
+      hm.el.style.maxWidth = hm.layout.w + 'px'; box.style.cssText = 'display: grid; justify-items: center';
+      bars = null;
+      if (!wide) {
+        title = h('p', { class: 'k-label', style: 'margin: var(--s4) 0 var(--s2)' }); low.appendChild(title);
+        bars = V.bars(low, V.range(8).map(function () { return 0; }), { labels: toks, max: 1, color: 'viz-3', accent: 'c3', w: V.innerW(low, 200, 560), labelW: 52, fmt: function (v) { return v ? f2(v) : ''; }, label: 'Attention weights of the selected row' });
+      }
+      sync(true);
+    }
+    build();
+    V.bind(d.q('[data-temp]'), function (t) { temp = t; sync(); }, { fmt: function (v) { return v.toFixed(1); } });
+    V.onResize(box, build, { key: function () { return Math.round(V.innerW(d.stage, 280, 820) / 12); } });
   };
 
-  /* 25. Matrix + arcs + masked heatmap */
+  /* 25. Q × Kᵀ → softmax → weight (causal), và cung của token đang hỏi */
   D.matrix = function (d) {
-    var fm = d.fig, sm = fm.querySelector('[data-stage]');
-    var tk = ['A', 'B', 'C'], Qm = [[1, 0], [0, 1], [1, 1]], Km = [[1, 0], [0, 2], [1, 1]], sel = 2;
-    var pan = Kit.h('div', { class: 'k-viz__panels' }); sm.appendChild(pan);
-    var p1 = Kit.h('div', { class: 'k-viz__panel' }), p2 = Kit.h('div', { class: 'k-viz__panel' }), p3 = Kit.h('div', { class: 'k-viz__panel' });
-    pan.appendChild(p1); pan.appendChild(p2); sm.appendChild(p3);
-    function wts() { return Qm.map(function (q, i) { var w = V.softmax(Km.map(function (k, j) { return j <= i ? V.dot(q, k) / Math.SQRT2 : -Infinity; })); return w.map(function (x, j) { return j <= i ? x : null; }); }); }
-    var hmm = V.heatmap(p2, wts(), { rows: tk, cols: tk, min: 0, max: 1, values: true, cell: 44, maxW: 220, label: 'Masked weights' });
-    var ar = V.arcs(p3, tk, { gap: 90, h: 130, maxW: 360, label: 'Arcs' });
-    function upd() { var W = wts(); hmm.update(W); hmm.focus(sel); ar.update(sel, W[sel], { values: true }); }
-    V.matrix(p1, Qm, { name: 'Q', rows: tk, cols: ['d1', 'd2'], editable: true, step: 0.5, onChange: function (m) { Qm = m; upd(); } });
+    var tk = ['The', 'cat', 'sat', 'down'], Q = [[1, 0, 0], [0, 1, 0.5], [1, 2, 0], [0.5, 1, 1.5]], K = [[1, 0, 0.5], [0, 2, 0.5], [1, 0.5, 2], [0.5, 1, 1]], sel = 3;
+    var eq = h('div', { class: 'k-viz__eq' }), low = h('div'); d.stage.appendChild(eq); d.stage.appendChild(low);
+    function part() { var b = h('div', { class: 'k-viz__panel' }); eq.appendChild(b); return b; }
+    function op(sym, note) { eq.appendChild(h('div', { class: 'k-viz__op' }, [note ? h('small', null, note) : null, sym])); }
+    function wts() { return Q.map(function (q, i) { var w = V.softmax(K.map(function (k, j) { return j <= i ? V.dot(q, k) / Math.sqrt(3) : -Infinity; })); return w.map(function (x, j) { return j <= i ? x : null; }); }); }
+    var mq = V.matrix(part(), Q, { name: 'Q', rows: tk, cols: ['d1', 'd2', 'd3'], editable: true, step: 0.5, digits: 1, onChange: function (m) { Q = m; upd(); } });
+    op('×');
+    V.matrix(part(), K[0].map(function (_, j) { return K.map(function (k) { return k[j]; }); }), { name: 'Kᵀ', cols: tk, digits: 1, label: 'K transposed' });
+    op('→', 'softmax');
+    var hm = V.heatmap(part(), wts(), { rows: tk, cols: tk, min: 0, max: 1, values: true, masked: 'plain', cell: 42, labelW: 46, maxW: 216, label: 'Masked weights', onClick: function (r) { sel = r; upd(); } });
+    var ar = V.arcs(low, tk, { gap: 100, h: 140, maxW: 440, label: 'Arcs from the asking token to the tokens it reads' });
+    function upd() { var W = wts(); hm.update(W); hm.focus(sel); mq.mark(null); mq.mark(sel); ar.update(sel, W[sel], { values: true }); }
     ar.onPick(function (i) { sel = i; upd(); });
     upd();
   };
