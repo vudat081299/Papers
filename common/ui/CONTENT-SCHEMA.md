@@ -2,9 +2,12 @@
 
 Chữ của một trang nằm ở file JSON; trang HTML chỉ là khung. Module `js/components/content.js` tải file, dựng markup của kit,
 rồi kit mới chạy các component khác (glossary, KaTeX, mục lục, bảng, stepper, quiz, viz) và hàng đợi `KIT_READY`.
-Luật dùng: `../../CLAUDE.md`, mục "Nội dung tách khỏi code". Mẫu chạy: `kit.html#content`. Mẫu đủ: `llm-foundations/data/06-transformer.json`.
 
-## Gắn vào trang
+- Luật dùng: `../../CLAUDE.md`, mục "Nội dung tách khỏi code".
+- Mẫu chạy: [`kit.html#content`](../../kit.html#content). Mẫu đủ: `llm-foundations/data/06-transformer.json`.
+- API của từng component: [`README.md`](README.md). Cả hai file đọc được thành trang ở [`kit-reference.html`](../../kit-reference.html).
+
+## Setup <!-- #setup -->
 
 ```html
 <article class="k-article" data-k-content="../data/06-transformer.json">
@@ -18,7 +21,7 @@ Luật dùng: `../../CLAUDE.md`, mục "Nội dung tách khỏi code". Mẫu ch�
 - Xong phát `k:content-ready {mount, data}`. Mở bằng `#neo`: kit canh lại đích sau khi dựng.
 - `<title>`, `<meta name="description">` vẫn ở `<head>` của HTML (cần có trước khi JS chạy).
 
-## File
+## File format <!-- #file -->
 
 ```json
 { "format": "kit-content/1", "blocks": [ …khối… ] }
@@ -28,7 +31,7 @@ Một khối là **chuỗi** (= một đoạn `<p>`) hoặc **object có `type`*
 (thuộc tính trong danh sách trắng, xem khối `el`). "Thân" (`blocks`, `explain`, `caption`, `alt`, `body`) là mảng khối; viết một
 chuỗi thì là một đoạn.
 
-## Chữ trong dòng
+## Inline syntax <!-- #inline -->
 
 Mọi trường chữ (trừ `tex`, `code`, `raw`) đọc theo cú pháp dưới. Không có HTML: `<`, `&` là chữ thường.
 
@@ -51,11 +54,11 @@ Mọi trường chữ (trừ `tex`, `code`, `raw`) đọc theo cú pháp dưới
 
 Lồng được: `**[[Token]]**`, `{en|*Attention Is All You Need*}`, `[**chương 06**](06-transformer.html)`.
 
-## Khối
+## Blocks <!-- #blocks -->
 
 Mỗi mục: JSON → markup dựng ra (rút gọn).
 
-### Chữ
+### Text blocks <!-- #text -->
 
 ```json
 "Một đoạn văn."
@@ -67,7 +70,9 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 ```
 → `<p>`, `<p class="k-lead">`, `<h3 id data-toc>` (`h2`, `h4` như nhau; `tocSkip: true` → `data-k-toc-skip`; `lang`), `<ul><li>`.
 
-### `section`
+### `section` <!-- #section -->
+
+Demo: [kit.html#shell](../../kit.html#shell)
 
 ```json
 {"type": "section", "id": "intuition", "level": 1, "title": "Intuition: attention by hand", "toc": "Intuition", "blocks": [ … ]}
@@ -75,7 +80,9 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 → `section.k-section#intuition > div.k-section__head > (span.k-level.k-level--1 "Basics") + h2[data-toc]`, rồi các khối.
 `level` 1/2/3 = Basics/Deeper/Expert (bỏ thì không có nhãn; `levelLabel` đổi chữ). `titleId`: id cho h2.
 
-### `hero`
+### `hero` <!-- #hero -->
+
+Demo: [kit.html#hero](../../kit.html#hero)
 
 ```json
 {"type": "hero", "eyebrow": ["Chapter 06", "Language models"], "title": "Self-Attention & Transformer",
@@ -86,7 +93,9 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 → `header.k-hero > p.k-eyebrow (span · span.k-meta__sep · span) + h1[lang=en] + p.k-hero__vi + p.k-hero__lead + div.k-meta
 (span.k-stars[data-stars][data-label], span[data-k-readtime], span…) + div.k-hero__actions`. `titleLang` đổi `lang` của h1.
 
-### `tldr`
+### `tldr` <!-- #tldr -->
+
+Demo: [kit.html#tldr](../../kit.html#tldr)
 
 ```json
 {"type": "tldr", "big": "Một câu bản chất.", "items": ["ý 1", "ý 2", "ý 3"]}
@@ -94,7 +103,11 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 → `aside.k-tldr[aria-label="TL;DR"] > span.k-tldr__label + p.k-tldr__big + ul`. `label` đổi nhãn (`"TL;DR · Part A"`),
 `ariaLabel` đổi tên đọc màn hình, `blocks` thêm khối sau danh sách.
 
-### `callout` (cả ví von)
+### `callout` <!-- #callout -->
+
+Demo: [kit.html#callouts](../../kit.html#callouts)
+
+Dùng cho mọi callout, cả ví von (`kind: "analogy"`).
 
 ```json
 {"type": "callout", "kind": "analogy", "title": "Analogy", "blocks": ["…", "**Chỗ ví von không khớp:** …"]}
@@ -102,7 +115,9 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 → `div.k-callout.k-callout--analogy > p.k-callout__title + …`. `kind`: `note`, `tip`, `warn`, `danger`, `analogy`, `deep`.
 `title` bằng tiếng Anh: `Note`, `Tip`, `Pitfall`, `Mistake`, `Analogy`, `Deep dive`; nói rõ thêm thì nối bằng ` · ` (`Pitfall · …`).
 
-### `compare`, `flow`, `defs`
+### `compare`, `flow`, `defs` <!-- #compare #flow #defs -->
+
+Demo: [kit.html#blocks](../../kit.html#blocks) · [kit.html#flow](../../kit.html#flow) · [kit.html#definitions](../../kit.html#definitions)
 
 ```json
 {"type": "compare", "items": [{"kind": "bad", "blocks": [{"type": "h4", "text": "RNN"}, "…"]}, {"kind": "good", "blocks": ["…"]}]}
@@ -115,7 +130,9 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 - `flow`, `numbered`: `true` đánh số 01, 02…; `false` không đánh. Bỏ trống: đánh số khi có `arrows` và tên bước không bắt đầu bằng số (năm, số thứ tự).
 - `flow` bốn bước, có bước dài hơn 120 ký tự: kit tự xếp 2 × 2 (`.k-flow--pairs`).
 
-### `math`, `formula`
+### `math`, `formula` <!-- #formula #math -->
+
+Demo: [kit.html#formula](../../kit.html#formula)
 
 ```json
 {"type": "math", "tex": "0.140\\cdot(1,0)+0.576\\cdot(0,1)"}
@@ -125,7 +142,9 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 → `<p>$$…$$</p>`; `div.k-formula > p.k-label.k-formula__label + div.k-formula__tex($$…$$) + dl.k-formula__legend + p.k-formula__say`.
 `tex` không có `$$` bao ngoài; trong JSON mỗi `\` viết thành `\\`.
 
-### `table`
+### `table` <!-- #table -->
+
+Demo: [kit.html#sheet](../../kit.html#sheet)
 
 ```json
 {"type": "table", "sheet": true, "variants": ["compact"], "sort": true, "filter": "Filter models…", "num": [1, 2],
@@ -135,15 +154,22 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
           {"bad": true, "cells": ["No attention ✗", "—", "—"]}],
  "caption": "Ghi chú dưới bảng."}
 ```
-→ `div.k-sheet > div.k-sheet__scroll > table.k-table.k-table--compact[data-k-sort][data-k-filter]` (bỏ `sheet` thì không bọc;
-`"sheet": "flow"` → `.k-sheet--flow`; `sheetStyle`: `"--k-sheet-max: 50vh"`). `num`: chỉ số cột (từ 0) mang `.num` ở cả `th` và `td`.
-Không có `sheet` → bảng được bọc `div.k-tablewrap[data-k-scroll-x]` (cuộn ngang trên điện thoại, có dấu mờ báo còn nội dung).
-Ô: chuỗi, hoặc `{text | blocks, value → data-value, num (đè cột), th: true (ô tiêu đề trong tbody), colspan, rowspan, label → data-label, sort → data-sort}`.
-Hàng: mảng ô, hoặc `{cells, hl: true}` → `tr.is-hl` (đang nói tới), `{cells, bad: true}` → `tr.is-bad` (sai; trong ô vẫn ghi chữ hoặc ✗).
-`sheetStyle` với `--k-sheet-max`: khung cuộn dọc. Không đặt: bảng chỉ dài hơn khung một chút thì hiện hết, bảng trong khối gập hiện hết.
-`head` nhiều hàng: mảng các mảng. `variants`: `compact`, `sticky-col`, `nowrap`, `stack`.
+→ `div.k-sheet > div.k-sheet__scroll > table.k-table.k-table--compact[data-k-sort][data-k-filter]`.
 
-### `tabs`, `stepper`, `details`
+| Trường | Việc |
+|---|---|
+| `sheet` | bỏ thì không bọc khung sheet: bảng được bọc `div.k-tablewrap[data-k-scroll-x]` (cuộn ngang trên điện thoại, có dấu mờ báo còn nội dung). `"flow"` → `.k-sheet--flow` |
+| `sheetStyle` | vd. `"--k-sheet-max: 50vh"`: khung cuộn dọc. Không đặt: bảng chỉ dài hơn khung một chút thì hiện hết, bảng trong khối gập hiện hết |
+| `num` | chỉ số cột (từ 0) mang `.num` ở cả `th` và `td` |
+| `variants` | `compact`, `sticky-col`, `nowrap`, `stack` |
+| `head` | một hàng; nhiều hàng thì mảng các mảng |
+
+- Ô: chuỗi, hoặc `{text | blocks, value → data-value, num (đè cột), th: true (ô tiêu đề trong tbody), colspan, rowspan, label → data-label, sort → data-sort}`.
+- Hàng: mảng ô, hoặc `{cells, hl: true}` → `tr.is-hl` (đang nói tới), `{cells, bad: true}` → `tr.is-bad` (sai; trong ô vẫn ghi chữ hoặc ✗).
+
+### `tabs`, `stepper`, `details` <!-- #tabs #stepper #details -->
+
+Demo: [kit.html#tabs](../../kit.html#tabs) · [kit.html#stepper](../../kit.html#stepper) · [kit.html#expand](../../kit.html#expand)
 
 ```json
 {"type": "tabs", "tabs": [{"label": "1 · Scores", "blocks": ["…"]}, {"label": "2 · Softmax", "blocks": ["…"]}]}
@@ -156,14 +182,18 @@ Hàng: mảng ô, hoặc `{cells, hl: true}` → `tr.is-hl` (đang nói tới), 
 tiêu đề gần nhất phía trước, ví dụ stepper ngay dưới h2 của section → h3);
 `details.k-details(.k-details--deep) > summary + div.k-details__body` (`open: true` mở sẵn).
 
-### `code`
+### `code` <!-- #code -->
+
+Demo: [kit.html#codeblock](../../kit.html#codeblock)
 
 ```json
 {"type": "code", "lang": "python", "text": "def attention(X):\n    …"}
 ```
 → `pre > code(.language-python)`; `text` giữ nguyên từng ký tự.
 
-### `papers`, `modal`
+### `papers`, `modal` <!-- #papers #modal -->
+
+Demo: [kit.html#papers](../../kit.html#papers) · [kit.html#modal](../../kit.html#modal)
 
 ```json
 {"type": "papers", "items": [{"year": 2017, "venue": "NIPS", "title": "Attention Is All You Need", "href": "https://arxiv.org/abs/1706.03762",
@@ -171,13 +201,19 @@ tiêu đề gần nhất phía trước, ví dụ stepper ngay dưới h2 của 
   "notes": "paper-transformer"}]}
 {"type": "modal", "id": "paper-transformer", "title": "Attention Is All You Need (2017)", "blocks": [{"type": "h3", "text": "Problem"}, "…"]}
 ```
-→ `div.k-papers > article.k-paper > div.k-paper__year(<small>venue) + div > h3.k-paper__title > a[target=_blank][lang=en] +
-p.k-paper__authors[lang=en] + p.k-paper__gist + div.k-paper__tags(span.k-chip…, button[data-k-open=notes] "Paper notes")`
-(`notesLabel`, `lang`, `authorsLang` đổi mặc định). `chapter`: link sang chương giải thích bài, `{"href": "chapters/02-learning.html",
-"label": "Chapter 02 →"}` (hoặc chuỗi href, nhãn mặc định "Read chapter →") → `a.k-btn.k-btn--sm` cuối `k-paper__tags`; `dialog.k-modal#id > div.k-modal__panel > div.k-modal__head > h2.k-modal__title + div.k-modal__body`
-(`center: true` → `.k-modal--center`).
+→
+- `papers`: `div.k-papers > article.k-paper > div.k-paper__year(<small>venue) + div > h3.k-paper__title > a[target=_blank][lang=en] + p.k-paper__authors[lang=en] + p.k-paper__gist + div.k-paper__tags(span.k-chip…, button[data-k-open=notes] "Paper notes")`.
+- `modal`: `dialog.k-modal#id > div.k-modal__panel > div.k-modal__head > h2.k-modal__title + div.k-modal__body`.
 
-### `quiz`
+| Trường | Việc |
+|---|---|
+| `notesLabel`, `lang`, `authorsLang` | đổi mặc định |
+| `chapter` | link sang chương giải thích bài: `{"href": "chapters/02-learning.html", "label": "Chapter 02 →"}` hoặc chuỗi href (nhãn mặc định "Read chapter →") → `a.k-btn.k-btn--sm` cuối `k-paper__tags` |
+| `center: true` (modal) | `.k-modal--center` |
+
+### `quiz` <!-- #quiz -->
+
+Demo: [kit.html#quiz](../../kit.html#quiz)
 
 ```json
 {"type": "quiz", "q": "1. Với $d_k=64$, … còn bao nhiêu?", "options": ["0.25", "2", "4", "16"], "correct": 1,
@@ -186,7 +222,9 @@ p.k-paper__authors[lang=en] + p.k-paper__gist + div.k-paper__tags(span.k-chip…
 → `div.k-quiz > p.k-quiz__q + ul.k-quiz__opts > li > button.k-quiz__opt([data-correct]) + div.k-quiz__explain`.
 `correct`: chỉ số (từ 0), hoặc mảng nếu nhiều đáp án đúng.
 
-### `viz` — hình tương tác
+### `viz` <!-- #viz -->
+
+Hình tương tác.
 
 ```json
 {"type": "viz", "id": "viz-attention-calculator", "attrs": {"data-k-minfont": ""},
@@ -209,7 +247,7 @@ p.k-paper__authors[lang=en] + p.k-paper__gist + div.k-paper__tags(span.k-chip…
 </figure>
 ```
 - JSON giữ lời của hình: tên, goal, caption (cách dùng + "Để ý"), alt (Text version), chữ trong `body` (ví dụ các bước của stepper).
-- Nút, thanh trượt, ô chọn, readout: JS của hình dựng bằng `Kit.viz.ui(fig, {head: […], ui: […]})` (xem `README.md`, mục Visualization),
+- Nút, thanh trượt, ô chọn, readout: JS của hình dựng bằng `Kit.viz.ui(fig, {head: […], ui: […]})` (xem [`README.md`](README.md#visualization), mục Visualization),
   thay vào đúng chỗ `<template data-k-slot>`.
 - `texts`: lời đổi theo trạng thái của hình (ghi chú dưới bảng, thông báo khi trống), `{"note-A": "chữ…"}` → `<template data-k-text="note-A">`;
   JS lấy bằng `Kit.viz.ui.text(fig, "note-A")` (DocumentFragment, đã đọc chữ trong dòng). Lời giải thích không viết trong JS.
@@ -217,7 +255,9 @@ p.k-paper__authors[lang=en] + p.k-paper__gist + div.k-paper__tags(span.k-chip…
 - `layout`: thứ tự các phần giữa goal và caption, mặc định `["body", "stage", "ui"]` (không có body: `["stage", "ui"]`). Tên khác
   `body` / `stage` là chỗ trống cho JS, ví dụ `["stage", "ui", "body", "ui2"]` → JS gọi `V.ui(fig, {ui: […], ui2: […]})`.
 
-### `el` — markup bất kỳ (lối thoát)
+### `el` <!-- #el -->
+
+Markup bất kỳ (lối thoát).
 
 ```json
 {"type": "el", "tag": "div", "class": "k-tokens", "attrs": {"aria-label": "Tokens"}, "blocks": [
@@ -231,7 +271,7 @@ p.k-paper__authors[lang=en] + p.k-paper__gist + div.k-paper__tags(span.k-chip…
 - Con: `text` (chữ trong dòng) hoặc `blocks`; `raw` = chữ giữ nguyên (cho `pre`).
 - Chỉ dùng khi không khối nào khớp. Mẫu lặp lại nhiều lần thì thêm khối mới vào `content.js` + mục ở file này.
 
-## Thêm loại khối
+## Adding a block type <!-- #new-block -->
 
 Thêm hàm vào bảng `R` trong `js/components/content.js` (chỉ `el()` + `fill()`, không `innerHTML`), thêm mục ở file này và một dòng
 trong `demo/content-demo.json`. Nếu `tools/html-to-content.cjs` nên nhận ra nó, thêm bộ khớp vào hàm `sugar()`.
