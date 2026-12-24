@@ -123,14 +123,14 @@ Kit.define('calc-variation', function (Kit) {
     function arrow() {
       if (!grid || !grid.isConnected || !grid.offsetWidth) return;
       V.clear(arrows);
-      var g = grid.getBoundingClientRect(), W = grid.offsetWidth, H = grid.offsetHeight, mk = V.arrow(arrows, { color: 'viz-ink', size: 7 });
+      var g = grid.getBoundingClientRect(), W = grid.offsetWidth, H = grid.offsetHeight, mk = V.arrow(arrows, { color: 'viz-ink', size: 7 }), on = sel && sel.q ? sel.q.s < 0 ? 'c2' : 'c1' : null, mkOn = on && V.arrow(arrows, { color: on, size: 5 });
       arrows.setAttribute('viewBox', '0 0 ' + W + ' ' + H); arrows.setAttribute('width', W); arrows.setAttribute('height', H);
       T.ints.forEach(function (q, i) {
         var a = T.pts[i].el && T.pts[i].el[1], b = T.pts[i + 1].el && T.pts[i + 1].el[0]; if (!q.def || !a || !b) return;
         a = a.getBoundingClientRect(); b = b.getBoundingClientRect();
         var x1 = a.right - g.left + 7, x2 = b.left - g.left - 7, y1 = (a.top + a.bottom) / 2 - g.top, y2 = (b.top + b.bottom) / 2 - g.top; if (x2 - x1 < 12) return;
         var k = (y2 - y1) / (x2 - x1), in1 = 4, e = V.el('line', { class: 'k-calc-var__a', x1: x1, y1: y1 + k * in1, x2: x2, y2: y2 - k * in1, 'marker-end': mk }, arrows);
-        e.__i = i; if (sel && sel.q && sel.q === q) e.classList.add('is-on');
+        e.__i = i; if (on && sel.q === q) { e.classList.add('is-on'); e.style.setProperty('--c', V.css(on)); e.setAttribute('marker-end', mkOn); }
       });
     }
     function pick(k, col) { sel = sel === col[k] ? null : col[k]; mark(); graph(); tell(); arrow(); }

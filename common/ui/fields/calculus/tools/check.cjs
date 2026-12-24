@@ -57,7 +57,7 @@ for (const [f, g, a, b, ax, c, v] of D.volume) { const o = M.volume(M.compile(f)
 const at = (s, x) => M.compile(s).f(x), nan = (s, x) => eq(s + ' không xác định tại ' + x, isNaN(at(s, x)), true);
 nan('1/x', 0); nan('ln x', 0); nan('ln x', -1); nan('sqrt(x)', -1); nan('x^(1/3)', -8); nan('x^-2', 0); nan('sin(x)/x', 0); nan('0^x', -1); nan('arcsin x', 2); eq('cbrt −8', at('cbrt x', -8), -2); eq('root 5', at('root(5; x)', -32), -2); eq('(−2)^3', at('x^3', -2), -8); eq('x^0', at('x^0', 0), 1);
 /* Dạng đúng, TeX (tính tay) */
-[['x^3 - 3x + 1', '3x^{2}-3'], ['x e^-x', 'e^{-x}\\left(1-x\\right)'], ['ln(x)/x', '\\frac{1-\\ln x}{x^{2}}'], ['5', '0'], ['sqrt(x)', '\\frac{1}{2\\sqrt{x}}'], ['x|x|', null], ['0.5x^2', 'x'], ['2^x', '2^{x}\\ln 2']].forEach(([s, t]) => { if (t) eq("TeX f' " + s, T(s), t); });
+[['x^3 - 3x + 1', '3x^{2}-3'], ['x(12-2x)^2', '12\\left(6-x\\right)\\left(2-x\\right)'], ['(x+1)^2(x-2)', '3\\left(x+1\\right)\\left(x-1\\right)'], ['x e^-x', 'e^{-x}\\left(1-x\\right)'], ['ln(x)/x', '\\frac{1-\\ln x}{x^{2}}'], ['5', '0'], ['sqrt(x)', '\\frac{1}{2\\sqrt{x}}'], ['x|x|', null], ['0.5x^2', 'x'], ['2^x', '2^{x}\\ln 2']].forEach(([s, t]) => { if (t) eq("TeX f' " + s, T(s), t); });
 eq('√12', X.tex(X.norm(X.parse('sqrt(12)'))), '2\\sqrt{3}'); eq('√(2/3)', X.tex(X.norm(X.parse('sqrt(2/3)'))), '\\frac{\\sqrt{6}}{3}'); eq('sin π/3', X.tex(X.norm(X.parse('sin(pi/3)'))), '\\frac{\\sqrt{3}}{2}'); eq('cos 7π/6', X.tex(X.norm(X.parse('cos(7pi/6)'))), '-\\frac{\\sqrt{3}}{2}');
 /* Loại gián đoạn */
 [['sin(x)/x', 0, 'removable'], ['x/|x|', 0, 'jump'], ['1/x^2', 0, 'infinite'], ['sin(1/x)', 0, 'oscillating'], ['x^2', 1, 'continuous'], ['sqrt(x)', 0, 'end'], ['sqrt(x)', -1, 'none'], ['floor(x)', 2, 'jump'], ['tan x', Math.PI / 2, 'infinite'], ['x^2 if x < 1; 3 - x if x >= 1', 1, 'jump'], ['x^2 if x < 1; 2 - x if x >= 1', 1, 'continuous'], ['x sin(1/x)', 0, 'removable'], ['x if x != 1; 5 if x = 1', 1, 'removable'], ['e^(1/x)', 0, 'infinite'], ['arctan(1/x)', 0, 'jump']]
@@ -65,6 +65,8 @@ eq('√12', X.tex(X.norm(X.parse('sqrt(12)'))), '2\\sqrt{3}'); eq('√(2/3)', X.
 /* Giới hạn khó: gộp ln, tích quá lớn, mẫu đổi dấu mãi, dao động */
 const lm = (s, a, d) => { const l = M.limit(M.compile(s).ast, a, d); return l.k === 'num' ? +l.v.toFixed(8) : l.k === 'inf' ? l.s * Infinity : l.k; };
 [['x(ln(x+1)-ln x)', Infinity, 1], ['x^100 e^-x', Infinity, 0], ['e^x/x^100', Infinity, Infinity], ['1/(x sin x)', Infinity, 'osc'], ['sin(1/x)', 0, 'osc'], ['x sin(1/x)', 0, 0], ['ln(ln x)/ln x', Infinity, '?']].forEach(([s, a, w]) => eq('giới hạn ' + s, lm(s, a, 1), w));
+/* Lồi lõm không gộp qua chỗ gãy */
+[['x^2 - |x|', 2], ['x^4', 1], ['x^3', 2]].forEach(([s, n]) => eq('số khoảng lồi lõm ' + s, M.variation(M.compile(s).ast, { lo: -Infinity, hi: Infinity }).conc.length, n));
 /* Tích phân suy rộng không rõ bậc vô cực; khối không bị chặn */
 [['e^(1/x)', 0, 1, 'diverges'], ['1/(x ln(x))', 0, .5, 'diverges'], ['1/(x ln(x)^2)', 0, .5, 'unknown'], ['1/x', 0, 1, 'diverges']].forEach(([s, a, b, w]) => eq('∫ ' + s, M.integral(M.compile(s).ast, a, b).bad, w));
 eq('miền không bị chặn', M.volume(M.compile('1/(x-1)').ast, M.compile('0').ast, 0, 4, 'x', 0).bad, 'inf');

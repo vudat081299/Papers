@@ -35,7 +35,7 @@
 .k-calc-var__c.is-out { background: repeating-linear-gradient(-45deg, var(--viz-edge) 0 1px, transparent 1px 8px); }
 .k-calc-var__ar { position: absolute; inset: 0; pointer-events: none; }
 .k-calc-var__a { stroke: var(--viz-ink); stroke-width: 1.6; }
-.k-calc-var__a.is-on { stroke: var(--c1); stroke-width: 2.6; }
+.k-calc-var__a.is-on { stroke: var(--c); stroke-width: 2.6; }
 .k-calc-var__int { fill: var(--c1); fill-opacity: .1; }
 @media (prefers-reduced-motion: no-preference) { .k-calc-var__c { transition: background-color var(--dur) var(--ease); } }
 /* Tóm tắt: mỗi ô cao cố định, dài thì cuộn ngang */

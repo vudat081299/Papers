@@ -5,7 +5,7 @@
 .k-calc-bar__in { font-family: var(--mono); }
 /* Hàng gợi ý cao cố định. Câu báo lỗi dài thì trải hết bề ngang hàng ô, gợi ý của các ô khác tạm ẩn. */
 .k-calc-bar .k-control__hint { height: 1.5em; overflow: hidden; overflow-wrap: anywhere; }
-.k-calc-bar > .is-bad > .k-control__hint { position: absolute; left: var(--s4); right: var(--s4); z-index: 1; overflow-y: auto; }
+.k-calc-bar > .is-bad > .k-control__hint { position: absolute; align-self: end; left: var(--s4); right: var(--s4); z-index: 1; overflow-y: auto; }
 .k-calc-bar > .is-bad::after { content: ''; height: calc(var(--fs-xs) * 1.5); }
 .k-calc-bar:has(> .is-bad) > :not(.is-bad) > .k-control__hint { visibility: hidden; }
 @media (max-width: 640px) {

@@ -500,7 +500,7 @@ Kit.define('calc-expr', function () {
     var k = qmul(c, Q(g, l));
     if (l === O && (many ? g === O : c.q === O || gcd(g, c.q) === O)) return n;
     var out = many ? k : Q(1, k.q), sum = add(n.a[i].a.map(function (m) { return mul([m, Q(many ? l : k.p * l, g)]); }));      // còn thừa số khác trên tử thì đặt hệ số chung ra ngoài: 3(x + 1)(x − 1)
-    return mul([out].concat(n.a.filter(function (m, j) { return j !== i && m !== c; }), sum));
+    return neat(mul([out].concat(n.a.filter(function (m, j) { return j !== i && m !== c; }), sum)));      // còn tổng khác thì làm tiếp: 2(12 − 6x)(6 − x) → 12(2 − x)(6 − x)
   }
 
   /** Nhân ra: chỉ khi mọi tổng có số mũ nguyên dương nhỏ. */
