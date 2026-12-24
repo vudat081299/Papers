@@ -75,13 +75,13 @@
     V.vector(under, s2[0], s2[1], s2[2], s2[3], { color: 'c3', width: 2.6, dash: '6 4', from: 7, to: 11, head: 11 });
     var pts = WORDS.map(function (w, i) {
       var role = [i === st.a && 'A', i === st.b && 'B', i === st.c && 'C'].filter(Boolean).join(', ');
-      return { id: String(i), x: P[i][0], y: P[i][1], r: 6.5, drag: true, color: role ? 'c1' : 'viz-axis', label: w.id + (role ? ' · ' + role : ''),
+      return { id: String(i), x: P[i][0], y: P[i][1], r: 6.5, gap: Math.hypot(x(P[i][0]) - s2[2], y(P[i][1]) - s2[3]) < 10 ? 16.5 : 0, drag: true, color: role ? 'c1' : 'viz-axis', label: w.id + (role ? ' · ' + role : ''),
         aria: w.id + ' (' + w.en + ')', prefer: i === st.a || i === st.c ? ['n', 'ne', 'nw'] : ['e', 'n', 'ne', 'nw'] };
     });
     if (T[0] >= X[0] && T[0] <= X[1] && T[1] >= Y[0] && T[1] <= Y[1]) {
       pts.push({ id: 'star', x: T[0], y: T[1], r: 7.5, mark: 'star', on: true, color: 'c3', label: '★ ' + pt(T), labelColor: V.textColor('c3'), prefer: ['s', 'se', 'sw'] });
     }
-    var av = { segs: [s0.concat(1), s1.concat(3), s2.concat(3), [x(0), y.range[0], x(0), y.range[1], 1], [x.range[0], y(0), x.range[1], y(0), 1]] };   // nhãn tránh cả hai trục
+    var av = { segs: [[s0[0] + .7 * (s0[2] - s0[0]), s0[1] + .7 * (s0[3] - s0[1]), s0[2], s0[3], 1], s1.concat(3), s2.concat(3), [s1[0], s1[1], s2[0], s2[1], 1], [s1[2], s1[3], s2[2], s2[3], 1], [x(0), y.range[0], x(0), y.range[1], 1], [x.range[0], y(0), x.range[1], y(0), 1]] };   // nhãn tránh cả hai trục, cạnh bên, và phần tia ở gần ★
     if (sc) sc.update(pts, av); else sc = V.scatter(svg, pts, Object.assign({ x: x, y: y, step: 0.5, onMove: move, box: { x0: x.range[0] + 2, y0: 2, x1: svg.W - 2, y1: y.range[0] - 2 } }, av));
     if (pts.length > WORDS.length) sc.el.lastChild.style.pointerEvents = 'none';   // ★ nằm trên một từ thì từ ấy vẫn kéo được
     /* bảng */

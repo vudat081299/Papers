@@ -1,7 +1,7 @@
 /* viz/scatter.js — chấm có tên trên mặt phẳng 2-D hoặc trên trục số; chấm nào có drag thì kéo được bằng chuột, chạm, phím mũi tên.
    const s = V.scatter(parent, points, {x, y, step, bounds, onMove, onEnd, box, segs, boxes, format});
-     points: [{id, x, y, label, color, r, mark, drag, aria, prefer, dim, on}] theo toạ độ dữ liệu; mark: tên trong V.marker (mặc định 'dot').
-       on: điểm đang nói tới, có quầng. drag: true (cả hai chiều) | 'x' | 'y' (một chiều, ví dụ trục số).
+     points: [{id, x, y, label, color, r, gap, mark, drag, aria, prefer, dim, on}] theo toạ độ dữ liệu; mark: tên trong V.marker (mặc định 'dot').
+       on: điểm đang nói tới, có quầng. gap: khoảng nhãn chừa quanh tâm (mặc định r; điểm on: bằng quầng). drag: true (cả hai chiều) | 'x' | 'y' (một chiều, ví dụ trục số).
      x, y: thang V.linear / V.log. step: bắt lưới và bước của phím mũi tên (số hoặc [dx, dy]; mặc định 1/50 miền; Shift = 5 bước).
      bounds: [[x0, x1], [y0, y1]] (mặc định miền của thang).
      onMove(id, x, y): trang đổi dữ liệu của mình rồi gọi s.update(points, {segs, x, y}) — helper không tự giữ toạ độ. onEnd(id): thả tay.
@@ -73,7 +73,7 @@
         a11y(e, p);
       });
       Object.keys(els).forEach(function (k) { if (!seen[k]) { els[k].g.remove(); delete els[k]; delete cur[k]; } });
-      var items = points.map(function (p) { return { key: p.id, x: x(p.x), y: y(p.y), r: p.r || 6.5, text: p.label, prefer: p.prefer, dim: p.dim, class: p.labelClass, color: p.labelColor && V.css(p.labelColor) }; });
+      var items = points.map(function (p) { return { key: p.id, x: x(p.x), y: y(p.y), r: p.gap || (p.r || 6.5) * (p.on ? 2.2 : 1), text: p.label, prefer: p.prefer, dim: p.dim, class: p.labelClass, color: p.labelColor && V.css(p.labelColor) }; });
       var av = { box: o.box || { x0: x.range[0], x1: x.range[1], y0: y.range[0], y1: y.range[1] }, segs: o.segs,
         boxes: (o.boxes || []).concat(items.map(function (i) { return { x: i.x, y: i.y, r: i.r + 1 }; })) };
       if (labels) labels.update(items, av); else labels = V.labels(parent, items, av);
