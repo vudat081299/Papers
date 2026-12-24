@@ -9,7 +9,7 @@
     o = o || {};
     if (typeof input === 'string') input = document.querySelector(input);
     var out = typeof o.output === 'string' ? document.querySelector(o.output) : o.output || (input.closest('.k-control') && input.closest('.k-control').querySelector('output'));
-    var fmt = o.fmt || function (v) { return String(v); };
+    var fmt = function (v) { return V.minus(o.fmt ? o.fmt(v) : v); };
     input.setAttribute('data-k-bound', '');     // range.js (tự cập nhật thanh trượt chưa nối) bỏ qua ô này
     function run() {
       var v = input.type === 'checkbox' ? input.checked : parseFloat(input.value);

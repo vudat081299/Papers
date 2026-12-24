@@ -6,6 +6,7 @@
      V.svg(box, {…, minFont: true}) hoặc thuộc tính data-k-minfont trên svg / figure.k-viz (kit tự quét lúc nạp).
      Chữ đặt font-size inline (style) không được nhân: dùng class, hoặc style="font-size: calc(13px * var(--k-fk, 1))".
    V.fontK(svg) → hệ số đang áp (1 khi không phóng) — dùng khi JS tự đo bề rộng chữ để xếp nhãn.
+   V.onFontK(svg, node, fn) — gọi fn khi hệ số ấy đổi, tới lúc node rời khỏi trang (V.labels, V.graph xếp lại nhãn bằng nó).
    V.dock(figure) — ≤ 760px: .k-controls (và .k-readouts ngay sau nó) dính đáy màn hình khi hình còn trong tầm nhìn, để kéo thanh
      trượt mà vẫn thấy hình. Kit tự gọi cho mọi figure.k-viz. Chỉ dock khi figure có đúng một .k-controls con trực tiếp đang hiện, cao ≤ 40% màn
      (.k-readouts dính kèm nếu tổng vẫn ≤ 40%). Tắt: data-k-dock="off" trên figure. Bố cục khác: bọc khối cần dính trong div.k-viz__dock (luôn dính ở ≤ 760px).
@@ -18,6 +19,11 @@
   var NARROW = '(max-width: 760px)';
 
   V.fontK = function (svg) { return (svg && svg.__kFk) || 1; };
+
+  V.onFontK = function (svg, node, fn) {
+    svg.__kFkFns = (svg.__kFkFns || []).filter(function (x) { return x.node.isConnected; });
+    svg.__kFkFns.push({ node: node, fn: fn });
+  };
 
   V.minFont = function (svg, o) {
     o = o || {};
@@ -32,6 +38,7 @@
       svg.__kFk = k;
       if (k === 1) svg.style.removeProperty('--k-fk'); else svg.style.setProperty('--k-fk', String(k));
       if (o.onChange) o.onChange(k);
+      (svg.__kFkFns || []).forEach(function (x) { if (x.node.isConnected) x.fn(k); });
     }
     var ro = new ResizeObserver(update), mo = new MutationObserver(update);
     ro.observe(svg);

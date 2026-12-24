@@ -2,7 +2,8 @@
    V.onResize(el, fn(w), {min, measure, key}) → ResizeObserver.
    - Mặc định: gọi fn khi bề rộng (el.clientWidth) đổi quá `min` px (mặc định 4); lần đo đầu luôn gọi.
    - measure(): thay cách đo (ví dụ bề rộng đã kẹp). key(w): chỉ gọi khi giá trị key đổi (ví dụ w < 520 → bố cục hẹp);
-     key được tính ngay lúc đăng ký, nên đăng ký sau lần vẽ đầu. */
+     key được tính ngay lúc đăng ký, nên đăng ký sau lần vẽ đầu.
+   V.innerW(el, min, max) → bề rộng thật bên trong lề của khung (px, đã làm tròn, kẹp trong [min, max]; mặc định 280–680) để làm bề rộng viewBox. */
 (function (Kit) {
   'use strict';
   var V = Kit.viz;
@@ -19,5 +20,9 @@
     });
     ro.observe(el);
     return ro;
+  };
+  V.innerW = function (el, min, max) {
+    var cs = getComputedStyle(el), w = el.clientWidth ? el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) : max || 680;
+    return Math.round(Kit.clamp(w, min || 280, max || 680));
   };
 })(window.Kit);

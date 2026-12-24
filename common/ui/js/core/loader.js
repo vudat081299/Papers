@@ -7,7 +7,8 @@
 (function (Kit) {
   'use strict';
   var VIZ = ['theme-colors', 'svg', 'scale', 'scale-log', 'axis', 'format', 'plot-line', 'bar', 'grouped-bars', 'heatmap', 'arcs', 'matrix',
-    'slider-bind', 'animate', 'numeric', 'marker', 'clip', 'resize', 'mobile', 'ui']
+    'slider-bind', 'animate', 'numeric', 'marker', 'clip', 'resize', 'mobile', 'ui',
+    'label', 'legend', 'region', 'field', 'tangent', 'cursor', 'graph', 'scatter', 'window-grid', 'stride', 'log-bars', 'map-axis', 'arch', 'rank']
     .map(function (f) { return 'js/viz/' + f + '.js'; });
   /* name: tên module; files: file tính từ common/ui/; sel: selector CSS hoặc hàm(document) → bool; always: luôn nạp;
      deps: module phải nạp trước. Thứ tự dòng = thứ tự init. */

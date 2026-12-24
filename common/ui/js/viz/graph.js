@@ -1,0 +1,157 @@
+/* viz/graph.js — đồ thị node – cạnh có hướng: mạng neuron, computational graph (forward / backward), định tuyến hai phía (MoE).
+   const g = V.graph(svg, nodes, edges, {arrow, box});
+   node: {id, x, y, text, sub, shape: 'circle' (mặc định) | 'box' | 'pill', r, w, h, color, on, dim, io, bar, note, onClick, pressed, aria}
+     x, y: tâm (viewBox); text đậm, sub dòng nhỏ dưới; ô tự nở khi chữ dài hơn. on: đang nói tới (viền + nền màu color, mặc định c2); io: ô vào / ra.
+     bar: {v, max, cap, color}: hộp có thanh tải (text trái, sub phải, note dưới thanh); phần vượt cap màu danger, vạch ở cap.
+     onClick(id): node bấm được bằng chuột, chạm, Enter / Space, có vòng focus; pressed: aria-pressed.
+   edge: {from, to, id, text, text2, color, color2, weight, width, dash, curve, arrow, on, dim}; id mặc định "from-to".
+     text nằm phía trên (cạnh dọc: bên trái), text2 phía ngược lại, đặt theo pháp tuyến của cạnh và tránh node, cạnh, nhãn khác.
+     weight: số có dấu → nét dày theo |weight|, c1 dương / c2 âm, text mặc định là chính số ấy.
+     curve: true — cong ngang giữa hai cột node; nhiều cạnh vào / ra cùng một node tự xoè chỗ cắm.
+   g.update({nodes: {id: {…}}, edges: {id: {…}}}) — vá thuộc tính (cả x, y) rồi vẽ lại tại chỗ, không mất focus.
+     g.setEdges(edges): thay cả danh sách cạnh (định tuyến đổi). g.nodes[id], g.edges[id]: phần tử <g>.
+   o.arrow: false bỏ đầu mũi tên; o.box: vùng được đặt nhãn. Màu là token CSS nên tự đổi theo theme. CSS: viz-marks.css. */
+(function (Kit) {
+  'use strict';
+  var V = Kit.viz;
+  function set(el, a) { Object.keys(a).forEach(function (k) { if (a[k] == null) el.removeAttribute(k); else el.setAttribute(k, a[k]); }); }
+  function isRound(n) { return !n.shape || n.shape === 'circle'; }
+  V.graph = function (svg, nodes, edges, o) {
+    o = o || {};
+    var root = V.el('g', { class: 'k-graph' }, svg);
+    var gE = V.el('g', null, root), gN = V.el('g', null, root), N = {}, E = {}, elN = {}, elE = {}, S = {}, labels = null;
+
+    nodes.forEach(function (n) {
+      N[n.id] = Object.assign({}, n);
+      var g = elN[n.id] = V.el('g', { class: 'k-gnode' }, gN), tag = isRound(n) ? 'circle' : 'rect';
+      S[n.id] = { ring: V.el(tag, { class: 'k-svg-ring' }, g), shape: V.el(tag, { class: 'k-gnode__shape' }, g), bar: V.el('g', null, g),
+        t: V.text(g, 0, 0, '', { 'text-anchor': 'middle', class: 'k-t-strong' }), s: V.text(g, 0, 0, '', { 'text-anchor': 'middle', class: 'k-t-mono' }) };
+      if (!n.onClick) return;
+      set(g, { tabindex: 0, role: 'button' });
+      g.classList.add('k-gnode--btn');
+      g.addEventListener('click', function () { N[n.id].onClick(n.id); });
+      g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); N[n.id].onClick(n.id); } });
+    });
+    function addEdges(list) {
+      E = {}; elE = {}; V.clear(gE);
+      list.forEach(function (e) {
+        e = Object.assign({ id: e.from + '-' + e.to }, e);
+        E[e.id] = e; elE[e.id] = V.el('g', { class: 'k-gedge' }, gE);
+      });
+    }
+
+    function drawNode(n) {
+      var s = S[n.id], g = elN[n.id], two = n.sub != null && n.sub !== '';
+      s.t.textContent = n.text == null ? '' : V.minus(n.text); s.s.textContent = two ? V.minus(n.sub) : '';
+      var bt = V.textBox(s.t), bs = two ? V.textBox(s.s) : { w: 0, h: 0, dy: 0 }, tw = Math.max(bt.w, bs.w), th = bt.h + (two ? bs.h - 1 : 0);
+      if (isRound(n)) {
+        n._r = Math.max(n.r || 22, Math.hypot(tw, th * 0.6) / 2 + 4);
+        set(s.shape, { cx: n.x, cy: n.y, r: n._r }); set(s.ring, { cx: n.x, cy: n.y, r: n._r + 4 });
+      } else {
+        n._w = Math.max(n.w || 64, n.bar ? bt.w + bs.w + 32 : tw + 16); n._h = Math.max(n.h || 34, n.bar ? bt.h + (n.note ? bt.h : 0) + 32 : th + 8);
+        var rx = n.shape === 'pill' ? n._h / 2 : 7, L = n.x - n._w / 2, T = n.y - n._h / 2;
+        set(s.shape, { x: L, y: T, width: n._w, height: n._h, rx: rx });
+        set(s.ring, { x: L - 4, y: T - 4, width: n._w + 8, height: n._h + 8, rx: rx + 4 });
+      }
+      V.clear(s.bar);
+      if (n.bar) {
+        var b = n.bar, bw = n._w - 20, top = T + (n._h - bt.h * (n.note ? 2 : 1) - 20) / 2, by = top + bt.h + 6, cap = b.cap == null ? b.max : Math.min(b.cap, b.max), px = function (v) { return bw * Kit.clamp(v / b.max, 0, 1); };
+        V.el('rect', { x: L + 10, y: by, width: bw, height: 11, rx: 3, fill: 'var(--chip)' }, s.bar);
+        V.el('rect', { x: L + 10, y: by, width: px(Math.min(b.v, cap)), height: 11, rx: 3, fill: b.color || n.color || 'var(--c1)' }, s.bar);
+        if (b.v > cap) V.el('rect', { x: L + 10 + px(cap), y: by, width: px(b.v) - px(cap), height: 11, rx: 2, fill: 'var(--danger)', 'fill-opacity': 0.55 }, s.bar);
+        if (b.cap != null) V.el('line', { x1: L + 10 + px(cap), x2: L + 10 + px(cap), y1: by - 4, y2: by + 15, stroke: 'var(--danger)', 'stroke-width': 2 }, s.bar);
+        if (n.note) { var nt = V.text(s.bar, L + 10, 0, n.note, { class: 'k-t-mono' }); set(nt, { y: by + 15 + bt.h / 2 + V.textBox(nt).dy }); }
+        set(s.t, { x: L + 10, y: top + bt.h / 2 + bt.dy, 'text-anchor': 'start' });
+        set(s.s, { x: L + n._w - 10, y: top + bt.h / 2 + bs.dy, 'text-anchor': 'end' });
+      } else {
+        set(s.t, { x: n.x, y: n.y - (two ? (bs.h - 1) / 2 : 0) + bt.dy });
+        set(s.s, { x: n.x, y: n.y + (bt.h - 1) / 2 + bs.dy });
+      }
+      if (n.color || n.on) g.style.setProperty('--c', n.color || 'var(--c2)');
+      g.classList.toggle('is-on', !!n.on); g.classList.toggle('is-dim', !!n.dim); g.classList.toggle('k-gnode--io', !!n.io);
+      set(g, { 'aria-label': n.onClick ? n.aria || [n.text, n.sub].filter(Boolean).join(', ') : null, 'aria-pressed': n.onClick && n.pressed != null ? String(!!n.pressed) : null });
+    }
+    function reach(n, ux, uy) {   // từ tâm node tới mép theo hướng (ux, uy)
+      if (n._r) return n._r;
+      return Math.min(Math.abs(ux) > 1e-6 ? n._w / 2 / Math.abs(ux) : 1e9, Math.abs(uy) > 1e-6 ? n._h / 2 / Math.abs(uy) : 1e9);
+    }
+    /** Cạnh cong vào / ra cùng một node: xếp theo độ cao của đầu kia, cách nhau tối đa 8. */
+    function ports() {
+      [['from', 'to', '_y1'], ['to', 'from', '_y2']].forEach(function (d) {
+        var by = {};
+        Object.keys(E).forEach(function (k) { var e = E[k]; if (e.curve) (by[e[d[0]]] = by[e[d[0]]] || []).push(e); });
+        Object.keys(by).forEach(function (id) {
+          var n = N[id], h = 2 * (n._r ? n._r * 0.7 : n._h / 2) - 12, L = by[id].sort(function (a, b) { return N[a[d[1]]].y - N[b[d[1]]].y; }), gap = L.length > 1 ? Math.min(8, h / (L.length - 1)) : 0;
+          L.forEach(function (e, i) { e[d[2]] = n.y + (i - (L.length - 1) / 2) * gap; });
+        });
+      });
+    }
+    function drawEdge(e) {
+      var a = N[e.from], b = N[e.to], g = V.clear(elE[e.id]), arrow = e.arrow == null ? o.arrow !== false : e.arrow;
+      var w = e.width || (e.weight != null ? Math.min(8, 1 + 2.5 * Math.abs(e.weight)) : 1.6) * (e.on ? 1.5 : 1);
+      var col = e.color || (e.weight != null ? (e.weight < 0 ? 'var(--c2)' : 'var(--c1)') : 'var(--ink-4)'), hd = arrow ? Math.max(9, w * 1.6 + 5) : 0;
+      var P;
+      if (e.curve) {
+        var sx = b.x >= a.x ? 1 : -1, x1 = a.x + sx * reach(a, 1, 0), x2 = b.x - sx * (reach(b, 1, 0) + 2), xe = x2 - sx * hd * 0.8, mx = (x1 + xe) / 2, y1 = e._y1, y2 = e._y2;
+        P = V.range(17).map(function (i) { var t = i / 16, u = 1 - t; return [u * u * u * x1 + 3 * u * t * mx + t * t * t * xe, y1 + (y2 - y1) * (3 * t * t - 2 * t * t * t)]; });
+        V.el('path', { d: 'M' + x1 + ',' + y1 + ' C' + mx + ',' + y1 + ' ' + mx + ',' + y2 + ' ' + xe + ',' + y2, fill: 'none', stroke: col, 'stroke-width': w, 'stroke-dasharray': e.dash || null }, g);
+        if (arrow) V.vector(g, x2 - sx * (hd + 0.1), y2, x2, y2, { color: col, width: w, head: hd });
+      } else {
+        var L = Math.hypot(b.x - a.x, b.y - a.y) || 1, ux = (b.x - a.x) / L, uy = (b.y - a.y) / L, r1 = reach(a, ux, uy) + 1, r2 = reach(b, ux, uy) + 2;
+        P = [[a.x + ux * r1, a.y + uy * r1], [b.x - ux * r2, b.y - uy * r2]];
+        V.vector(g, P[0][0], P[0][1], P[1][0], P[1][1], { color: col, width: w, dash: e.dash, head: hd });
+      }
+      g.classList.toggle('is-dim', !!e.dim);
+      if (e.on) gE.appendChild(g);
+      e._p = P; e._w = w; e._c = col;
+    }
+    /** Chỗ đặt nhãn: dọc theo cạnh, hai phía, lùi theo pháp tuyến đúng bằng nửa hộp chữ chiếu lên pháp tuyến. */
+    function cands(e, side) {
+      return function (it, w, h) {
+        var out = [], P = e._p;
+        [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8].forEach(function (t) {
+          var k = Math.min(P.length - 2, Math.floor(t * (P.length - 1))), f = t * (P.length - 1) - k, a = P[k], b = P[k + 1];
+          var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+          if (ny > 0.02 || Math.abs(ny) <= 0.02 && nx > 0) { nx = -nx; ny = -ny; }   // pháp tuyến hướng lên (cạnh dọc: sang trái)
+          [1, -1].forEach(function (s) {
+            [0, 10, 22, 36].forEach(function (ext, i) {
+              var d = (w * Math.abs(nx) + h * Math.abs(ny)) / 2 + e._w / 2 + 3 + ext;
+              out.push({ id: t + '/' + s + '/' + i, x: a[0] + dx * f + nx * s * d, y: a[1] + dy * f + ny * s * d, cost: Math.abs(t - 0.5) * 24 + ext * 1.1 + (s === side ? 0 : 16) });
+            });
+          });
+        });
+        return out;
+      };
+    }
+    function draw() {
+      Object.keys(N).forEach(function (k) { drawNode(N[k]); });
+      ports();
+      Object.keys(E).forEach(function (k) { drawEdge(E[k]); });
+      var items = [], segs = [];
+      Object.keys(E).forEach(function (k) {
+        var e = E[k], txt = e.text == null && e.weight != null ? V.fmt(e.weight) : e.text;
+        for (var i = 1; i < e._p.length; i++) segs.push(e._p[i - 1].concat(e._p[i], e._w));
+        items.push({ key: k, text: txt, color: e.color || (e.weight != null ? e._c : 'var(--c1)'), class: 'k-t-mono k-gedge__t', dim: e.dim, cands: cands(e, 1) },
+          { key: k + ' 2', text: e.text2, color: e.color2 || 'var(--c2)', class: 'k-t-mono k-gedge__t', dim: e.dim, cands: cands(e, -1) });
+      });
+      var a = { segs: segs, boxes: Object.keys(N).map(function (k) {
+        var n = N[k];
+        return n._r ? { x: n.x, y: n.y, r: n._r + 2 } : { x0: n.x - n._w / 2 - 2, x1: n.x + n._w / 2 + 2, y0: n.y - n._h / 2 - 2, y1: n.y + n._h / 2 + 2 };
+      }) };
+      if (labels) labels.update(items, a); else labels = V.labels(root, items, Object.assign({ box: o.box }, a));
+    }
+    addEdges(edges);
+    draw();
+    V.onFontK(svg, root, draw);
+    var api = {
+      el: root, nodes: elN, edges: elE,
+      update: function (p) {
+        Object.keys((p && p.nodes) || {}).forEach(function (k) { Object.assign(N[k], p.nodes[k]); });
+        Object.keys((p && p.edges) || {}).forEach(function (k) { Object.assign(E[k], p.edges[k]); });
+        draw();
+      },
+      setEdges: function (list) { addEdges(list); api.edges = elE; draw(); }
+    };
+    return api;
+  };
+})(window.Kit);

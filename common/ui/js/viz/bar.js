@@ -29,7 +29,7 @@
         if (!rows[i]) return;
         rows[i].bar.setAttribute('width', Math.max(0, (w - labW - valW) * Math.abs(v) / max));
         rows[i].bar.setAttribute('fill', i === hl ? c.c2 : (o.color || c.c1));
-        rows[i].val.textContent = (o.fmt || function (x) { return V.fmt(x, 3); })(v);
+        rows[i].val.textContent = V.minus((o.fmt || function (x) { return V.fmt(x, 3); })(v));
       });
     }
     update(values);

@@ -1,6 +1,7 @@
 /* viz/numeric.js — toán nhỏ cho mô hình tương tác (mọi số trên viz phải tính thật, không ghi tay).
    V.range(n), V.softmax(arr, temperature), V.dot(a, b), V.matvec(M, v), V.matmul(A, B), V.transpose(M),
-   V.rng(seed) → hàm ngẫu nhiên lặp lại được (mulberry32), V.randn(rng), V.round(x, d), V.argmax(arr), V.sum(arr). */
+   V.rng(seed) → hàm ngẫu nhiên lặp lại được (mulberry32), V.randn(rng), V.round(x, d), V.argmax(arr), V.sum(arr),
+   V.normal(x, mu, s) = mật độ phân phối chuẩn tại x. */
 (function (Kit) {
   'use strict';
   var V = Kit.viz;
@@ -32,5 +33,6 @@
     while (v === 0) v = rng();
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
   };
+  V.normal = function (x, mu, s) { var u = (x - mu) / s; return Math.exp(-0.5 * u * u) / (s * Math.sqrt(2 * Math.PI)); };
   V.round = function (x, d) { var p = Math.pow(10, d || 0); return Math.round(x * p) / p; };
 })(window.Kit);

@@ -45,7 +45,7 @@
       M = m.map(function (r) { return r.slice(); });
       cells.forEach(function (row, i) { row.forEach(function (c, j) {
         if (o.editable) { if (document.activeElement !== c.el) c.el.value = fmt(M[i][j]); }
-        else c.el.textContent = fmt(M[i][j]);
+        else c.el.textContent = V.minus(fmt(M[i][j]));
       }); });
     }
     function changed() {
