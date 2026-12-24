@@ -35,7 +35,7 @@ Kit.define('chem-hazard', function (Kit) {
     var list = d.substances || [d], cur = 0;
     function lines(a, kind, group) {
       return h('ul', { class: 'k-chem-hazard__lines' }, a.map(function (x) {
-        var o = typeof x === 'string' ? { code: x } : x, key = String(o.code || '').replace(/\s/g, ''), text = o.text || G.text[key];
+        var o = typeof x === 'string' ? { code: x } : x, key = String(o.code || '').replace(/\s/g, ''), text = o.text || G.say(key);
         f.need(text, (kind === 'H' ? 'Câu H' : 'Câu P') + ' "' + (o.code || x) + '" không có trong js/ghs.js: ghi { "code", "text" }.');
         var li = h('li', null, [h('code', null, key.replace(/\+/g, ' + ')), h('span', { lang: 'en' }, text.replace(/\/(?=\w)/g, '/\u200b'))]);      // chỗ được xuống dòng sau dấu /
         if (kind === 'H') marks.push({ el: li, codes: G.of(key), group: group });
@@ -45,15 +45,17 @@ Kit.define('chem-hazard', function (Kit) {
     var stack = h('div', { class: 'k-chem-stack' }, list.map(function (s, i) {
       f.need(s.name && Array.isArray(s.hazards), 'Mỗi chất cần "name" và "hazards": ["H…"].');
       f.need(!s.signal || /^(Danger|Warning)$/.test(s.signal), '"signal" là "Danger" hoặc "Warning".');
-      var ps = s.pictograms || G.label(s.hazards.map(function (x) { return x.code || x; }));
+      var codes = s.hazards.map(function (x) { return x.code || x; }), sig = G.signal(codes), signal = s.signal || sig;
+      f.need(!sig || sig === signal, s.name + ': các mã ' + codes.join(', ') + ' đi với "signal": "' + sig + '", không phải "' + signal + '".');
+      var ps = s.pictograms || G.label(codes);
       ps.forEach(function (g) { f.need(G.pics[g], 'Hình đồ "' + g + '": chỉ có GHS01 tới GHS09.'); });
       var meta = [s.formula ? C.html(s.formula) : null, s.cas ? h('span', null, 'CAS ' + s.cas) : null].filter(Boolean);
       return h('div', { class: 'k-chem-hazard__label' + (i ? '' : ' is-on') }, [
         h('div', { class: 'k-chem-hazard__top' }, [h('strong', { lang: 'en' }, s.name), h('span', { class: 'k-chem-hazard__meta' }, meta)]),
-        h('div', { class: 'k-chem-hazard__pics' }, ps.map(function (g) { return button(g, i); })),
+        ps.length ? h('div', { class: 'k-chem-hazard__pics' }, ps.map(function (g) { return button(g, i); })) : null,
         h('div', { class: 'k-chem-hazard__body' }, [
-          s.signal ? h('p', { class: 'k-chem-hazard__signal' + (s.signal === 'Danger' ? ' is-danger' : '') }, s.signal) : null,
-          lines(s.hazards, 'H', i), s.precautions && s.precautions.length ? lines(s.precautions, 'P', i) : null
+          signal ? h('p', { class: 'k-chem-hazard__signal' + (signal === 'Danger' ? ' is-danger' : '') }, signal) : null,
+          s.hazards.length ? lines(s.hazards, 'H', i) : h('p', { lang: 'en' }, 'Not classified as hazardous.'), s.precautions && s.precautions.length ? lines(s.precautions, 'P', i) : null
         ])
       ]);
     }));
@@ -61,6 +63,6 @@ Kit.define('chem-hazard', function (Kit) {
     var pick = list.length > 1 ? h('div', { class: 'k-chem-hazard__pick' }, f.choice({ label: 'Substance', options: list.map(function (s, i) { return [i, s.short || s.name]; }), value: 0, onChange: function (i) {
       cur = i; on = null; Array.prototype.forEach.call(stack.children, function (n, k) { n.classList.toggle('is-on', k === cur); }); paint();
     } })) : null;
-    V.ui(f.fig, { ui: [pick, info].filter(Boolean) });
+    V.ui(f.fig, { ui: [pick, marks.some(function (m) { return !m.codes; }) ? info : null].filter(Boolean) });
   });
 });

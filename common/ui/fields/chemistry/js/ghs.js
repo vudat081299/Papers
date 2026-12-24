@@ -1,4 +1,4 @@
-/* fields/chemistry/js/ghs.js — chín hình đồ GHS và câu H, câu P. Kit.chemGhs = {pics, name, about, text, of(mã H) → hình đồ}. Dữ liệu cho hazard.js.
+/* fields/chemistry/js/ghs.js — chín hình đồ GHS và câu H, câu P. Kit.chemGhs = {pics, name, about, text, say(mã) → chữ, of(mã H) → hình đồ, signal(các mã H) → từ báo hiệu}. Dữ liệu cho hazard.js.
    Hình: đường nét biểu tượng chính thức của UNECE, đưa về khung 100 × 100 (viền đỏ do hazard.js vẽ), từ gói ghs-hazard-pictograms-assets 2.1.0 (MIT).
    Chữ: câu H, câu P tiếng Anh của Quy định (EC) 1272/2008 (CLP), phụ lục III và IV, từ gói @pseinfo/hp-statements 1.1.0 (MIT). Đã bỏ phần "<…>" mà người viết nhãn phải tự điền
      (đường phơi nhiễm, cơ quan bị hại); cần thì ghi câu đầy đủ trong JSON của trang.
@@ -56,6 +56,8 @@ Kit.define('chem-ghs', function () {
     "H373": "May cause damage to organs through prolonged or repeated exposure.", "H400": "Very toxic to aquatic life.", "H410": "Very toxic to aquatic life with long lasting effects.",
     "H411": "Toxic to aquatic life with long lasting effects.", "H412": "Harmful to aquatic life with long lasting effects.", "H413": "May cause long lasting harmful effects to aquatic life.",
     "H420": "Harms public health and the environment by destroying ozone in the upper atmosphere.",
+    "EUH014": "Reacts violently with water.", "EUH018": "In use may form flammable/explosive vapour-air mixture.", "EUH019": "May form explosive peroxides.", "EUH029": "Contact with water liberates toxic gas.",
+    "EUH031": "Contact with acids liberates toxic gas.", "EUH032": "Contact with acids liberates very toxic gas.", "EUH066": "Repeated exposure may cause skin dryness or cracking.", "EUH071": "Corrosive to the respiratory tract.",
     "P101": "If medical advice is needed, have product container or label at hand.", "P102": "Keep out of reach of children.", "P103": "Read label before use.", "P201": "Obtain special instructions before use.",
     "P202": "Do not handle until all safety precautions have been read and understood.", "P210": "Keep away from heat, hot surfaces, sparks, open flames and other ignition sources. No smoking.",
     "P211": "Do not spray on an open flame or other ignition source.", "P212": "Avoid heating under confinement or reduction of the desensitising agent.",
@@ -67,43 +69,62 @@ Kit.define('chem-ghs', function () {
     "P262": "Do not get in eyes, on skin, or on clothing.", "P263": "Avoid contact during pregnancy and while nursing.", "P264": "Wash … thoroughly after handling.",
     "P270": "Do not eat, drink or smoke when using this product.", "P271": "Use only outdoors or in a well-ventilated area.", "P272": "Contaminated work clothing should not be allowed out of the workplace.",
     "P273": "Avoid release to the environment.", "P280": "Wear protective gloves/protective clothing/eye protection/face protection.", "P282": "Wear cold insulating gloves and either face shield or eye protection.",
-    "P283": "Wear fire resistant or flame retardant clothing.", "P284": "[In case of inadequate ventilation] wear respiratory protection.", "P301": "IF SWALLOWED:.",
+    "P283": "Wear fire resistant or flame retardant clothing.", "P284": "[In case of inadequate ventilation] wear respiratory protection.", "P301": "IF SWALLOWED:",
     "P301+P310": "IF SWALLOWED: Immediately call a POISON CENTER/doctor.", "P301+P312": "IF SWALLOWED: Call a POISON CENTRE/doctor if you feel unwell.",
-    "P301+P330+P331": "IF SWALLOWED: Rinse mouth. Do NOT induce vomiting.", "P302": "IF ON SKIN:.", "P302+P334": "IF ON SKIN: Immerse in cool water or wrap in wet bandages.",
-    "P302+P335+P334": "IF ON SKIN: Brush off loose particles from skin. Immerse in cool water [or wrap in wet bandages].", "P302+P352": "IF ON SKIN: Wash with plenty of water.", "P303": "IF ON SKIN (or hair):.",
-    "P303+P361+P353": "IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water [or shower].", "P304": "IF INHALED:.",
-    "P304+P340": "IF INHALED: Remove person to fresh air and keep comfortable for breathing.", "P305": "IF IN EYES:.",
-    "P305+P351+P338": "IF IN EYES: Rinse cautiously with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing.", "P306": "IF ON CLOTHING:.",
-    "P306+P360": "IF ON CLOTHING: rinse immediately contaminated clothing and skin with plenty of water before removing clothes.", "P308": "IF exposed or concerned:.",
+    "P301+P330+P331": "IF SWALLOWED: Rinse mouth. Do NOT induce vomiting.", "P302": "IF ON SKIN:", "P302+P334": "IF ON SKIN: Immerse in cool water or wrap in wet bandages.",
+    "P302+P335+P334": "IF ON SKIN: Brush off loose particles from skin. Immerse in cool water [or wrap in wet bandages].", "P302+P352": "IF ON SKIN: Wash with plenty of water.", "P303": "IF ON SKIN (or hair):",
+    "P303+P361+P353": "IF ON SKIN (or hair): Take off immediately all contaminated clothing. Rinse skin with water [or shower].", "P304": "IF INHALED:",
+    "P304+P340": "IF INHALED: Remove person to fresh air and keep comfortable for breathing.", "P305": "IF IN EYES:",
+    "P305+P351+P338": "IF IN EYES: Rinse cautiously with water for several minutes. Remove contact lenses, if present and easy to do. Continue rinsing.", "P306": "IF ON CLOTHING:",
+    "P306+P360": "IF ON CLOTHING: rinse immediately contaminated clothing and skin with plenty of water before removing clothes.", "P308": "IF exposed or concerned:",
     "P308+P311": "IF exposed or concerned: Call a POISON CENTER/doctor.", "P308+P313": "IF exposed or concerned: Get medical advice/attention.", "P310": "Immediately call a POISON CENTER/doctor.",
     "P311": "Call a POISON CENTER/doctor.", "P312": "Call a POISON CENTRE/doctor if you feel unwell.", "P313": "Get medical advice/attention.", "P314": "Get medical advice/attention if you feel unwell.",
     "P315": "Get immediate medical advice/attention.", "P320": "Specific treatment is urgent (see … on this label).", "P321": "Specific treatment (see … on this label).", "P330": "Rinse mouth.",
-    "P331": "Do NOT induce vomiting.", "P332": "If skin irritation occurs:.", "P332+P313": "If skin irritation occurs: Get medical advice/attention.", "P333": "If skin irritation or rash occurs:.",
+    "P331": "Do NOT induce vomiting.", "P332": "If skin irritation occurs:", "P332+P313": "If skin irritation occurs: Get medical advice/attention.", "P333": "If skin irritation or rash occurs:",
     "P333+P313": "If skin irritation or rash occurs: Get medical advice/attention.", "P334": "Immerse in cool water [or wrap in wet bandages].", "P335": "Brush off loose particles from skin.",
-    "P336": "Thaw frosted parts with lukewarm water. Do no rub affected area.", "P336+P315": "Thaw frosted parts with lukewarm water. Do not rub affected area. Get immediate medical advice/attention.",
-    "P337": "If eye irritation persists:.", "P337+P313": "If eye irritation persists: Get medical advice/attention.", "P338": "Remove contact lenses, if present and easy to do. Continue rinsing.",
-    "P340": "Remove person to fresh air and keep comfortable for breathing.", "P342": "If experiencing respiratory symptoms:.", "P342+P311": "If experiencing respiratory symptoms: Call a POISON CENTER/doctor.",
+    "P336": "Thaw frosted parts with lukewarm water. Do not rub affected area.", "P336+P315": "Thaw frosted parts with lukewarm water. Do not rub affected area. Get immediate medical advice/attention.",
+    "P337": "If eye irritation persists:", "P337+P313": "If eye irritation persists: Get medical advice/attention.", "P338": "Remove contact lenses, if present and easy to do. Continue rinsing.",
+    "P340": "Remove person to fresh air and keep comfortable for breathing.", "P342": "If experiencing respiratory symptoms:", "P342+P311": "If experiencing respiratory symptoms: Call a POISON CENTER/doctor.",
     "P351": "Rinse cautiously with water for several minutes.", "P352": "Wash with plenty of water.", "P353": "Rinse skin with water [or shower].",
     "P360": "Rinse immediately contaminated clothing and skin with plenty of water before removing clothes.", "P361": "Take off immediately all contaminated clothing.",
     "P361+P364": "Take off immediately all contaminated clothing and wash it before reuse.", "P362": "Take off contaminated clothing.", "P362+P364": "Take off contaminated clothing and wash it before reuse.",
-    "P363": "Wash contaminated clothing before reuse.", "P364": "And wash it before reuse.", "P370": "In case of fire:.",
+    "P363": "Wash contaminated clothing before reuse.", "P364": "And wash it before reuse.", "P370": "In case of fire:",
     "P370+P372+P380+P373": "In case of fire: Explosion risk. Evacuate area. DO NOT fight fire when fire reaches explosives.", "P370+P376": "In case of fire: Stop leak if safe to do so.",
     "P370+P378": "In case of fire: Use… to extinguish.", "P370+P380+P375": "In case of fire: Evacuate area. Fight fire remotely due to the risk of explosion.",
-    "P370+P380+P375[+P378]": "In case of fire: Evacuate area. Fight fire remotely due to the risk of explosion. [Use … to extinguish].", "P371": "In case of major fire and large quantities:.",
+    "P370+P380+P375[+P378]": "In case of fire: Evacuate area. Fight fire remotely due to the risk of explosion. [Use … to extinguish].", "P371": "In case of major fire and large quantities:",
     "P371+P380+P375": "In case of major fire and large quantities: Evacuate area. Fight fire remotely due to the risk of explosion.", "P372": "Explosion risk.", "P373": "DO NOT fight fire when fire reaches explosives.",
     "P375": "Fight fire remotely due to the risk of explosion.", "P376": "Stop leak if safe to do so.", "P377": "Leaking gas fire: Do not extinguish, unless leak can be stopped safely.", "P378": "Use… to extinguish.",
     "P380": "Evacuate area.", "P381": "In case of leakage, eliminate all ignition sources.", "P390": "Absorb spillage to prevent material damage.", "P391": "Collect spillage.", "P401": "Store in accordance with….",
     "P402": "Store in a dry place.", "P402+P404": "Store in a dry place. Store in a closed container.", "P403": "Store in a well-ventilated place.",
     "P403+P233": "Store in a well-ventilated place. Keep container tightly closed.", "P403+P235": "Store in a well-ventilated place. Keep cool.", "P404": "Store in a closed container.", "P405": "Store locked up.",
     "P406": "Store in a corrosion-resistant container with a resistant inner liner.", "P407": "Maintain air gap between stacks or pallets.", "P410": "Protect from sunlight.",
-    "P410+P403": "Protect from sunlight. Store in a well-ventilated place.", "P410+P412": "Protect from sunlight. Do no expose to temperatures exceeding 50 °C/122°F.",
-    "P411": "Store at temperatures not exceeding … °C°F.", "P412": "Do not expose to temperatures exceeding 50 °C/122°F.", "P413": "Store bulk masses greater than … kg lbs at temperatures not exceeding … °C°F.",
+    "P410+P403": "Protect from sunlight. Store in a well-ventilated place.", "P410+P412": "Protect from sunlight. Do not expose to temperatures exceeding 50 °C/122°F.",
+    "P411": "Store at temperatures not exceeding … °C/… °F.", "P412": "Do not expose to temperatures exceeding 50 °C/122°F.", "P413": "Store bulk masses greater than … kg/… lbs at temperatures not exceeding … °C/… °F.",
     "P420": "Store separately.", "P501": "Dispose of contents/container to …", "P502": "Refer to manufacturer or supplier for information on recovery or recycling."
   };
   var MAP = {
     GHS01: 'H200 H201 H202 H203 H204 H240 H241', GHS02: 'H206 H207 H208 H220 H222 H223 H224 H225 H226 H228 H232 H241 H242 H250 H251 H252 H260 H261', GHS03: 'H270 H271 H272', GHS04: 'H280 H281',
     GHS05: 'H290 H314 H318', GHS06: 'H300 H301 H310 H311 H330 H331', GHS07: 'H302 H312 H315 H317 H319 H332 H335 H336 H420', GHS08: 'H304 H334 H340 H341 H350 H351 H360 H361 H370 H371 H372 H373', GHS09: 'H400 H410 H411'
   };
+  /** Chữ của một mã; mã gộp không có sẵn (P305+P351+P338+P310) thì ghép từ các mã có trong bảng, phần dài nhất trước. */
+  function say(code) {
+    if (text[code]) return text[code];
+    var p = code.split('+'), out = [];
+    while (p.length) {
+      var k = p.length;
+      while (k && !text[p.slice(0, k).join('+')]) k--;
+      if (!k) return null;
+      out.push(text[p.splice(0, k).join('+')]);
+    }
+    return out.join(' ');
+  }
+  /** Từ báo hiệu mà mã H bắt buộc phải có: "Danger" nếu một mã chỉ đi với Danger; "Warning" nếu mã nặng nhất chỉ đi với Warning; null: tuỳ phân loại, hoặc không cần. */
+  var DANGER = 'H200 H201 H202 H203 H205 H220 H222 H224 H225 H240 H241 H250 H251 H260 H270 H271 H300 H301 H304 H310 H311 H314 H318 H330 H331 H334 H340 H350 H360 H370 H372', EITHER = 'H221 H228 H242 H261 H272 H206 H207 H208 H229 H230 H231 H232', WARNING = 'H204 H223 H226 H252 H280 H281 H290 H302 H312 H315 H317 H319 H332 H335 H336 H341 H351 H361 H371 H373 H400 H410 H420';
+  function signal(codes) {
+    var all = [].concat.apply([], codes.map(function (c) { return c.split('+'); })).map(function (c) { return c.trim().slice(0, 4); });
+    function any(s) { return all.some(function (c) { return /^H\d/.test(c) && s.indexOf(c) >= 0; }); }
+    return any(DANGER) ? 'Danger' : any(EITHER) ? null : any(WARNING) ? 'Warning' : null;
+  }
   /** Mã H (kể cả mã gộp "H301+H311") → các hình đồ. */
   function of(code) {
     var out = [];
@@ -119,5 +140,5 @@ Kit.define('chem-ghs', function () {
     if (has.GHS06 || !all.some(function (c) { return !skip[c] && of(c).indexOf('GHS07') >= 0; })) delete has.GHS07;
     return Object.keys(has).sort();
   }
-  return { pics: pics, name: name, about: about, text: text, of: of, label: label };
+  return { pics: pics, name: name, about: about, text: text, say: say, signal: signal, of: of, label: label };
 });
