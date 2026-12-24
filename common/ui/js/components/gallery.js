@@ -65,7 +65,11 @@ Kit.define('gallery', function (Kit) {
       Kit.$('.k-gallery__to', s[0]).textContent = t; s[0].setAttribute('aria-label', s[2] + ': ' + t);
     });
     var first = !it.view;
-    if (first) { it.view = Kit.h('div', { class: 'k-gallery__view k-article' }, it.tpl.content); set.body.appendChild(it.view); }
+    if (first) {
+      it.view = Kit.h('div', { class: 'k-gallery__view k-article' }, it.tpl.content);
+      Kit.$$('.k-specimen, .k-variant', it.view).forEach(function (el) { el._kRaw = el.cloneNode(true); });   // Copy HTML chép bản gốc: chèn xong là <select>, .term đã bị kit thêm nút, thuộc tính
+      set.body.appendChild(it.view);
+    }
     it.view.hidden = false;
     var was = dlg.open;
     Kit.modal.open(dlg);

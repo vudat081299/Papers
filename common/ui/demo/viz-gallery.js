@@ -400,9 +400,9 @@
       }
       V.marker(svg, 'dot', x(w), y(w * w), { r: 6, color: 'c2', halo: true });
     }
-    function bars() { V.clear(top); V.bars(top, P[0], { labels: names, labelW: 52, max: 0.7, fmt: f2, w: 316, colors: own ? [null, 'c3'] : [] }); }
+    function bars() { V.clear(top); V.bars(top, P[0], { labels: names, labelW: 52, max: 0.7, fmt: f2, w: 316, colors: own ? [null, 'c3'] : [] }); V.minFont(Kit.$('svg', top)); }
     curve(); bars();
-    V.heatmap(map, P, { rows: ['img 1', 'img 2', 'img 3'], cols: names, labelW: 52, min: 0, max: 0.7, values: true, cell: 65, cellH: 32, label: 'Class probabilities of three images' });
+    V.heatmap(map, P, { rows: ['#1', '#2', '#3'], cols: names, labelW: 52, min: 0, max: 0.7, values: true, cell: 65, cellH: 32, minFont: true, label: 'Class probabilities of three images' });
     btns.forEach(function (e) {
       e.addEventListener('click', function () {
         var name = e.getAttribute('data-pal');

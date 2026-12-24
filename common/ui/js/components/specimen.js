@@ -18,7 +18,7 @@ Kit.define('specimen', function (Kit) {
     return lines.map(function (o) { return o.pre ? o.l : o.l.slice(min); }).join('\n');
   }
   function snippet(box) {
-    var c = box.cloneNode(true);
+    var c = (box._kRaw || box).cloneNode(true);   // _kRaw: gallery.js giữ trước khi chèn
     Kit.$$('[data-demo-only]', c).forEach(function (el) { el.parentNode.removeChild(el); });
     Kit.$$('*', c).forEach(function (el) {
       Array.prototype.slice.call(el.attributes).forEach(function (a) { if (a.name.indexOf('data-demo-') === 0) el.removeAttribute(a.name); });
