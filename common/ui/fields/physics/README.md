@@ -137,3 +137,34 @@ Dùng cho bảo toàn cơ năng, ma sát sinh nhiệt, câu hỏi "có qua đư�
 
 - Thế năng lấy mốc ở độ cao 0. Vật là chất điểm bám đường, không lăn.
 - Vạch đứt trên đường trượt: độ cao tối đa còn lên được với cơ năng hiện có.
+
+### Circuit diagram — `css/circuit.css`, `js/circuit.js` <!-- #circuit -->
+
+Demo: [kits/physics.html#circuit](../../../../kits/physics.html#circuit)
+
+Dùng cho mạch một chiều nối tiếp, song song. Ký hiệu theo IEC 60617.
+
+```html
+<figure class="k-viz k-phys-circuit">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Circuit diagram</span>Two lamps in parallel</h3></header>
+  <script type="application/json">
+  { "battery": { "emf": 6, "internal": 0.5 },
+    "circuit": [{ "type": "ammeter" }, { "parallel": [
+      { "type": "lamp", "R": 10 },
+      [{ "type": "switch", "closed": true }, { "type": "lamp", "R": 10 }]] }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `battery` | `emf` (V); `internal`: điện trở trong (Ω), vẽ trong khung đứt cùng pin |
+| `circuit` | danh sách phần tử nối tiếp, từ cực + tới cực − |
+| `{"parallel": […]}` | các nhánh; nhánh là một phần tử hoặc mảng phần tử nối tiếp. Lồng nhau được |
+| `{"name": "R_1", "R": 4}` | điện trở (Ω) |
+| `type` | `lamp` (cần `R`), `switch` (`closed`), `ammeter`, `voltmeter` |
+
+- Bấm khoá để đóng, mở. Bấm phần tử để tô hàng của nó trong bảng.
+- Dòng vẽ theo chiều quy ước. `Potential` tô dây theo điện thế, lấy cực − làm 0 V.
+- Ampe kế, dây nối: 0 Ω. Vôn kế: điện trở vô cùng lớn; đặt nó như một nhánh song song với phần tử cần đo. Bóng đèn có điện trở không đổi.
+- Không vẽ được mạch cầu, mạch nhiều pin.

@@ -1,0 +1,21 @@
+/* CIRCUIT DIAGRAM — ký hiệu IEC 60617 trên lưới ô, dòng là chấm chạy, điện thế là màu dây. JS: js/circuit.js */
+.k-phys-circuit { --k-reserve: 727px; }
+@media (max-width: 640px) { .k-phys-circuit { --k-reserve: 876px; } }
+.k-phys-circuit__pic { overflow-x: auto; overflow-y: hidden; }
+.k-phys-circuit__pic > svg { display: block; height: auto; }
+.k-phys-circuit .k-phys-table { margin-top: var(--s2); }
+.k-phys-circuit__wire { fill: none; stroke: var(--viz-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.k-phys-circuit__flow { fill: none; stroke: var(--c2); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 0 22; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .k-phys-circuit__flow { animation: k-phys-flow 1s linear infinite; } }
+@keyframes k-phys-flow { to { stroke-dashoffset: -22; } }
+.k-phys-circuit__node { fill: var(--viz-ink); }
+.k-phys-circuit__part :is(rect, circle, path) { fill: var(--viz-card); stroke: var(--viz-ink); stroke-width: 1.9; stroke-linecap: round; }
+.k-phys-circuit__part .k-hit { fill: transparent; stroke: none; }
+.k-phys-circuit__part .k-phys-circuit__void { fill: var(--viz-bg); stroke: none; }
+.k-phys-circuit__part .k-phys-circuit__pin { fill: var(--viz-card); }
+.k-phys-circuit__part .k-phys-circuit__plus { stroke-width: 2.2; }
+.k-phys-circuit__part .k-phys-circuit__minus { stroke-width: 4; stroke-linecap: butt; }
+.k-phys-circuit__part.is-on :is(rect, circle, path):not(.k-hit, .k-phys-circuit__void) { fill: color-mix(in oklab, var(--c1) 16%, var(--viz-card)); stroke: var(--c1); stroke-width: 2.4; }
+.k-phys-circuit__real { fill: color-mix(in oklab, var(--viz-1) 45%, transparent); stroke: var(--viz-3); stroke-width: 1.1; stroke-dasharray: 4 3; }
+.k-phys-circuit__glow { fill: var(--c2); }
+.k-svg .k-phys-circuit__val { fill: var(--viz-ink); font-size: 12px; font-weight: 500; }

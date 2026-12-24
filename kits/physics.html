@@ -195,6 +195,47 @@
               </div>
               <p><a href="../kit-reference.html?field=physics#energy" lang="en">Full API reference</a></p>
             </template>
+            <template id="circuit" data-title="Circuit diagram" data-thumb="phys-circuit" data-keywords="mach dien dien tro noi tiep song song dinh luat ohm cuong do dong dien hieu dien the ampe ke von ke pin bong den cong tac circuit resistor series parallel current voltage">
+              <p>Mạch một chiều vẽ từ danh sách phần tử, theo ký hiệu IEC. Đổi điện trở, đóng mở khoá: dòng, áp, công suất tính lại ngay.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Series and parallel" data-files="fields/physics/js/circuit.js · fields/physics/css/circuit.css">
+                <figure class="k-viz k-phys-circuit">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Circuit diagram</span>One resistor before the split</h3></header>
+                  <script type="application/json">
+                  {
+                    "battery": { "emf": 12 },
+                    "circuit": [
+                      { "type": "ammeter" },
+                      { "name": "R_1", "R": { "value": 4, "min": 1, "max": 20 } },
+                      { "parallel": [
+                        { "name": "R_2", "R": 6 },
+                        { "name": "R_3", "R": { "value": 12, "min": 1, "max": 30 } }
+                      ] }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Chấm chạy nhanh hơn ở chỗ dòng lớn hơn. Nhánh có điện trở nhỏ nhận phần dòng lớn; áp hai nhánh luôn bằng nhau.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Real battery, lamps, switch, voltmeter">
+                <figure class="k-viz k-phys-circuit">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Circuit diagram</span>Why lamps dim when another one is switched on</h3></header>
+                  <script type="application/json">
+                  {
+                    "battery": { "emf": 9, "internal": 1.5 },
+                    "circuit": [
+                      { "parallel": [
+                        { "type": "lamp", "R": 6 },
+                        [{ "type": "switch", "closed": false }, { "type": "lamp", "R": 6 }],
+                        { "type": "voltmeter" }
+                      ] }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Bấm khoá S. Dòng qua pin tăng, sụt áp trên điện trở trong r tăng theo, nên áp ở hai đầu đèn giảm.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=physics#circuit" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

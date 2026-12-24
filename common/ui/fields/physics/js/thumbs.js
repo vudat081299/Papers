@@ -40,6 +40,15 @@ Kit.thumbs.add(function (d) {
       return P(under(c, 14, 186, 50), { f: 'g1' }) + P(c, { s: 'ink', w: 1.8 }) + arrow(cx + 6, h(cx) - 1, cx + 21, h(cx) + 9, 'g4', 1.8, 5.5) + halo(cx, h(cx) - 5, 4.6, 'g4') +
         line(14, 68, 186, 68, 'ink', 1, '3 3') + line(14, 112, 72, 112, 'axis') + R(18, 84, 13, 28, 2.5, { f: 'g4' }) + R(36, 93, 13, 19, 2.5, { f: 'g2' }) + R(54, 105, 13, 7, 2, { f: 'a' }) +
         R(X0, 68, X1 - X0, 44, 0, { f: 'a1' }) + P(under(curve(m, X0, X1), X0, X1, 112), { f: 'g3' }) + P(under(curve(u, X0, X1, 60), X0, X1, 112), { f: 'g1' }) + P(curve(m, X0, X1), { s: 'a', w: 1.8 }) + P(curve(u, X0, X1, 60), { s: 'g4', w: 1.5 }) + line(X0, 112, X1, 112, 'axis');
+    },
+    'phys-circuit': function () {   // pin, một điện trở, bóng đèn song song với điện trở; dòng là chấm
+      function res(x, y) { return R(x - 13, y - 6, 26, 12, 1.5, { f: 'card', s: 'ink', w: 1.7 }); }
+      function flow(p, g) { return P(p, { s: 'a', w: 4, da: '0 ' + g, k: 'k-th-flow' }).replace('/>', ' stroke-linecap="round"/>'); }
+      var w = { s: 'ink', w: 1.7 };
+      return P('M20 28H180V106H20Z', w) + P('M98 28V68H164V28', w) + flow('M92 106H20V28H98', 11) + flow('M98 28H164', 16) + flow('M98 30V68H164V28', 22) + flow('M164 28H180V106H104', 11) +
+        C(131, 28, 16, { f: 'a', fo: .2, k: 'k-th-halo' }) + C(131, 28, 9.5, { f: 'card', s: 'ink', w: 1.7 }) + P('M124.300 21.300l13.400 13.400M137.700 21.300l-13.400 13.400', w) + res(58, 28) + res(131, 68) +
+        tb(50, 14.500, 16, 'ink') + tb(125, 83, 12, 'ink') + C(98, 28, 2.8, { f: 'ink' }) + C(164, 28, 2.8, { f: 'ink' }) +
+        R(94, 94, 10, 22, 0, { f: 'card' }) + line(94.500, 94, 94.500, 118, 'ink', 2) + line(103, 100, 103, 112, 'ink', 4);
     }
   };
 });
