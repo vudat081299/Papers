@@ -1,4 +1,4 @@
-/* THANH TRÊN — chữ tiếng Anh. Máy tính: link ngang + nút Chapters mở bảng thả; ≤ 760px: nút Menu mở cùng bảng ấy. */
+/* THANH TRÊN — chữ tiếng Anh. Máy tính: link ngang. ≤ 760px: link vào tấm trượt của cột trái (sidebar.css); trang không có cột trái: nút Menu mở bảng thả. */
 .k-nav {
   position: sticky; top: 0; z-index: 40;
   border-bottom: 1px solid var(--line);
@@ -34,21 +34,9 @@
 }
 .k-nav__panel-in { max-width: var(--wide); margin-inline: auto; padding: var(--s4) var(--pad) var(--s5); }
 .k-nav__panel-links { display: none; flex-wrap: wrap; gap: var(--s1); margin: 0 0 var(--s3); padding: 0 0 var(--s3); border-bottom: 1px solid var(--line-2); list-style: none; }
-.k-nav__group { margin: var(--s3) 0 var(--s2); color: var(--ink-3); font: 500 var(--fs-xs)/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.k-nav__group:first-child { margin-top: 0; }
-.k-nav__chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px var(--s3); margin: 0; padding: 0; list-style: none; }
-.k-nav__chapters a {
-  display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: baseline; gap: var(--s2);
-  padding: var(--s2); border-radius: var(--r-sm); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.35; text-decoration: none;
-}
-.k-nav__chapters a > span:first-child { color: var(--ink-3); font: 500 var(--fs-xs)/1.5 var(--mono); }
-.k-nav__chapters a b { color: var(--ink); font-weight: 600; }
-.k-nav__chapters a[aria-current=page] { background: var(--accent-soft); color: var(--ink); }
-@media (hover: hover) { .k-nav__chapters a:hover { background: var(--chip); color: var(--ink); } }
 .k-nav__link--toc { border: 1px solid var(--line); }
 @media (pointer: coarse) {
   .k-nav__link { min-height: var(--h-touch); }
-  .k-nav__chapters a { min-height: var(--h-touch); align-items: center; }
 }
 @media (max-width: 760px) {
   .k-nav__links { display: none; }

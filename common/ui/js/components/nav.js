@@ -1,24 +1,12 @@
-/* components/nav.js — thanh trên: nút [data-k-nav-toggle] (Chapters / Menu) mở bảng .k-nav__panel; Esc, bấm ra ngoài thì đóng.
-   [data-k-chapters] trong bảng được điền từ window.COURSE (xem README, mục Course data). Link đúng trang hiện tại có aria-current.
-   Thanh trên chưa có <nav> thì .k-nav__in nhận role=navigation, aria-label="Primary". Trang có mục lục ([data-k-toc]): bảng Menu
-   (điện thoại) có thêm nút "On this page" mở mục lục. */
+/* components/nav.js — thanh trên. Link đúng trang hiện tại có aria-current. Thanh trên chưa có <nav> thì .k-nav__in nhận role=navigation, aria-label="Primary".
+   Trang không có cột trái: nút [data-k-nav-toggle] (Menu) mở bảng .k-nav__panel; Esc, bấm ra ngoài thì đóng; trang có mục lục ([data-k-toc])
+   thì bảng có thêm nút "On this page". Trang có cột trái (js/core/sidenav.js): không cần nút Menu, bảng này. */
 Kit.define('nav', function (Kit) {
   'use strict';
-  function fillChapters(list) {
-    var C = window.COURSE;
-    if (!C || !C.chapters || list.children.length) return;
-    C.chapters.forEach(function (ch) {
-      var href = new URL(ch.href, C.root).href;
-      var a = Kit.h('a', { href: href }, [Kit.h('span', null, ch.num), Kit.h('span', null, [Kit.h('b', null, ch.title)])]);
-      if (Kit.isCurrent(href)) a.setAttribute('aria-current', 'page');
-      list.appendChild(Kit.h('li', null, a));
-    });
-  }
   return {
     init: function () {
-      Kit.$$('[data-k-chapters]').forEach(fillChapters);
       Kit.$$('.k-nav a[href]').forEach(function (a) {
-        if (!a.closest('.k-nav__chapters') && !a.classList.contains('k-brand') && !a.hash && Kit.isCurrent(a.href)) a.setAttribute('aria-current', 'page');
+        if (!a.classList.contains('k-brand') && !a.hash && Kit.isCurrent(a.href)) a.setAttribute('aria-current', 'page');
       });
       var nav = Kit.$('.k-nav'), panel = nav && Kit.$('.k-nav__panel', nav);
       var bar = nav && Kit.$('.k-nav__in', nav);
