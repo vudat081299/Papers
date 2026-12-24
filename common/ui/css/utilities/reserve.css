@@ -20,3 +20,4 @@ html:not(.k-ready) main[data-k-content] { min-height: 100dvh; }
 .k-stars[data-stars]:empty::before { content: "★★★★★"; visibility: hidden; }
 [data-k-readtime]:empty::before { content: "~20 min read"; visibility: hidden; }
 [data-k-content] { display: flow-root; }
+.k-math-wait { visibility: hidden; }     /* content.js: đầu bài có công thức, chờ KaTeX vẽ xong rồi mới hiện, lâu nhất 1 giây */

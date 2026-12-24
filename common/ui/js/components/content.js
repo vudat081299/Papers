@@ -484,7 +484,7 @@ Kit.define('content', function (Kit) {
       return d;
     },
     quiz: function (b) {
-      var q = common(el('div', { class: cls('k-quiz', b.multi && 'k-multi') }), b);
+      var q = common(el('div', { class: cls('k-quiz', (b.multi || Array.isArray(b.correct)) && 'k-multi') }), b);
       q.appendChild(fill(el('p', { class: 'k-quiz__q' }), b.q));
       var ul = el('ul', { class: 'k-quiz__opts' });
       var ok = [].concat(b.correct);
@@ -625,9 +625,18 @@ Kit.define('content', function (Kit) {
     });
     return root;
   }
+  /* TeX ở đầu bài (hero, TL;DR): chữ TeX thô dài khác công thức đã vẽ, hiện ra rồi mới vẽ là cả trang nhảy. Ẩn bài tới khi vẽ xong, lâu nhất 1 giây. */
+  function hold(frag, mount) {
+    if (window.katex || !Kit.tex || !Array.prototype.slice.call(frag.children, 0, 3).some(function (e) { return Kit.tex.scan(e).math; })) return;
+    function show() { mount.classList.remove('k-math-wait'); }
+    mount.classList.add('k-math-wait');
+    Kit.lib('katex').then(function () { Kit.ready(function (K) { K.math.ready.then(function () { return document.fonts.ready; }).then(show, show); }); }, show);
+    setTimeout(show, 1000);
+  }
   function render(data, mount) {
     var w = Kit.lint && Kit.lint.json(data, NEED), d = w ? w.data : data, frag = levels(blocks(Array.isArray(d) ? d : d.blocks));
     if (w) w.report();
+    hold(frag, mount);
     mount.insertBefore(frag, mount.firstChild);
     mount.removeAttribute('aria-busy');
     Kit.emit('content-ready', { mount: mount, data: data });
