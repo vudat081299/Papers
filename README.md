@@ -12,11 +12,11 @@ Live: <https://vudat081299.github.io/Papers/>
 | `index.html` | trang chủ: mỗi page một hàng, xếp theo khu và mục, hai chế độ xem, tìm kiếm, phím tắt; dựng từ `data/collection.js` |
 | `data/collection.js` | danh mục page (`window.HUB`) |
 | `llm-foundations/` | khoá *LLM Foundations*: hiểu LLM từ một nơ-ron tới RLHF (page nhiều file, có bộ tài liệu riêng) |
-| `step-planner/` | app chép nguyên từ `vudat081299.github.io`: lập kế hoạch dự án theo bước (có bộ tài liệu riêng) |
-| `md-annotate/` | app chép nguyên: nhận xét lên văn bản markdown, gom thành prompt (có bộ tài liệu riêng) |
-| `masters-degree/` | trang cao học chép nguyên từ `vudat081299.github.io`: ghi chép môn, đồ án, luận văn, lịch học |
+| `step-planner/` | app độc lập: lập kế hoạch dự án theo bước (có bộ tài liệu riêng) |
+| `md-annotate/` | app độc lập: nhận xét lên văn bản markdown, gom thành prompt (có bộ tài liệu riêng) |
+| `masters-degree/` | trang độc lập của chương trình cao học: ghi chép môn, đồ án, luận văn, lịch học |
 | `web-builder/` | `web-builder.css`, CSS mà ba trang của `masters-degree/` dùng |
-| `pages/` | page một file HTML (`probability-statistics.html`: xác suất thống kê, chép nguyên); chữ ở `pages/data/<tên>.json` |
+| `pages/` | page một file HTML (`probability-statistics.html`: xác suất thống kê, trang độc lập); chữ ở `pages/data/<tên>.json` |
 | `common/ui/` | UI kit dùng chung: CSS, JS, glossary, helper vẽ hình — tài liệu: [`common/ui/README.md`](common/ui/README.md) |
 | `kit.html` | trang mẫu sống của mọi component |
 | `templates/` | khuôn trang: `chapter.html` (khung) + `chapter.json` (chữ) |
@@ -38,7 +38,7 @@ node tools/compare-snapshots.cjs /tmp/snap-a /tmp/snap-b           # so hai lầ
 - `smoke.cjs`: `--timeout <ms>` hoặc `TIMEOUT=<ms>` (mặc định 60000) cho mỗi lần mở trang. Mỗi trang chạy 6 lần (sáng / tối × 320 / 390 / 1280),
   cả repo mất vài phút: đặt timeout của shell / CI dư ra.
 - `smoke.cjs` chỉ cho request ra ngoài tới host khai báo trong `common/ui/js/core/libs.js`; host khác là lỗi.
-  `step-planner/`, `md-annotate/`, `masters-degree/` (chép nguyên, CDN riêng) không bị kiểm mục này.
+  Trang độc lập (`step-planner/`, `md-annotate/`, `masters-degree/`, `pages/probability-statistics.html`; CDN riêng) không bị kiểm mục này.
 - Cần Node + Playwright (Chromium). `node llm-foundations/tools/check-glossary.cjs` không cần trình duyệt.
 
 Không có bước build. Chữ của trang nằm ở file JSON nên phải mở qua HTTP; `file://` chỉ hiện hướng dẫn.

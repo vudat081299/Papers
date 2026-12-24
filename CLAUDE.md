@@ -9,11 +9,11 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 |---|---|---|
 | `index.html` + `data/collection.js` | trang chủ | danh mục page theo mục, tìm kiếm, phím tắt; thêm page thì thêm mục vào `collection.js` |
 | `llm-foundations/` | page nhiều file | khoá LLM Foundations; luật riêng ở `llm-foundations/CLAUDE.md` |
-| `step-planner/` | app chép nguyên | Data Science Step Planner; luật riêng ở `step-planner/CLAUDE.md` |
-| `md-annotate/` | app chép nguyên | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
-| `masters-degree/` | trang chép nguyên | 8 project cao học (môn học, đồ án, luận văn, lịch học); luật riêng ở `CLAUDE.md` trong từng thư mục con |
-| `web-builder/` | CSS chép nguyên | chỉ `web-builder.css`, ba trang của `masters-degree/` link vào |
-| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng; riêng `probability-statistics` là trang chép nguyên |
+| `step-planner/` | app độc lập | Data Science Step Planner; luật riêng ở `step-planner/CLAUDE.md` |
+| `md-annotate/` | app độc lập | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
+| `masters-degree/` | trang độc lập | 8 project cao học (môn học, đồ án, luận văn, lịch học); luật riêng ở `CLAUDE.md` trong từng thư mục con |
+| `web-builder/` | CSS độc lập | chỉ `web-builder.css`, ba trang của `masters-degree/` link vào |
+| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng; riêng `probability-statistics` là trang độc lập |
 | `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
 | `kit.html` | trang mẫu | mỗi component một mục, bản chạy + HTML để chép |
 | `templates/` | khuôn | `chapter.html` (khung) + `chapter.json` (nội dung) |
@@ -44,26 +44,26 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 - Đổi cấu trúc mà không đổi chữ (tách nội dung, đổi khối, sửa renderer): chụp `node tools/snapshot-text.cjs <dir> <trang>` trước và sau,
   `node tools/compare-snapshots.cjs <trước> <sau>` phải sạch (chỉ khác khoảng trắng; thời gian đọc là ghi chú).
 
-## Phần chép nguyên (step-planner, md-annotate, masters-degree, web-builder, pages/probability-statistics)
+## Phần độc lập (step-planner, md-annotate, masters-degree, web-builder, pages/probability-statistics)
 
-- Chép nguyên từ `vudat081299.github.io`: `step-planner/`, `md-annotate/` ở commit `da6529a`; `masters-degree/`, `web-builder/web-builder.css`
-  ở commit `844b179`. Luật của chúng ở `CLAUDE.md` trong thư mục.
-- `pages/probability-statistics.html`, `pages/data/probability-statistics.json`, `pages/tools/verify-probability-statistics.py` cũng ở commit `844b179`;
-  chỉ đổi chữ thương hiệu trên thanh trên thành `Papers`. Sửa trang thì chạy `python3 pages/tools/verify-probability-statistics.py`.
-- `masters-degree/`: không chép `data-science-roadmap/LEARNING-LOG.md` (nhật ký riêng, repo nguồn cũng chặn khỏi site) và `__pycache__/`.
-- Tài liệu trong `masters-degree/` nhắc cổng, hook, `pages/tools/` của repo nguồn: những thứ đó không có ở đây.
-- Không áp luật kit, nội dung JSON theo `CONTENT-SCHEMA.md`, luật `libs.js` / `Kit.lib`, không `DECISIONS.md`.
-- Đồng bộ bằng cách chép lại từ repo nguồn (`cp -a`). Không sửa tay, trừ khi sửa một đường dẫn bị hỏng do đổi chỗ.
+- Các app, trang có CSS, JS riêng, không dùng kit. Sửa trực tiếp tại đây; luật ở `CLAUDE.md` trong thư mục của chúng.
+- Không áp luật kit, nội dung JSON theo `CONTENT-SCHEMA.md`, luật `libs.js` / `Kit.lib`. `DECISIONS.md`, `HISTORY.md` đang có thì giữ, dùng theo
+  `CLAUDE.md` của thư mục.
+- Sửa thư mục nào thì chạy `tools/check.sh` của thư mục ấy (nếu có) rồi `node tools/smoke.cjs <trang>`. Không có hook hay CI chạy hộ.
+- Sửa `pages/probability-statistics.html` hoặc `pages/data/probability-statistics.json`: chạy `python3 pages/tools/verify-probability-statistics.py`.
+- `web-builder/web-builder.css`: ba trang của `masters-degree/` dùng chung; sửa thì xem cả ba.
+- `LEARNING-LOG.md` của `masters-degree/data-science-roadmap/` là nhật ký riêng, `.gitignore` chặn: đừng đưa vào repo.
 - Chúng giữ link CDN riêng: `md-annotate` tải marked, DOMPurify từ cdnjs và font từ Google Fonts; `step-planner` tải font từ Google Fonts;
   `masters-degree`, `pages/probability-statistics.html` tải font từ Google Fonts, KaTeX từ jsDelivr.
 - Mỗi app, mỗi trang của `masters-degree/` có mục trong `data/collection.js`; link về trang chủ của chúng trỏ về trang chủ này.
+- Không đổi khoá `localStorage` của chúng: người dùng đang có dữ liệu.
 
 ## Bộ tài liệu của một thư mục
 
 - `README.md`: là gì, cấu trúc, cách chạy, cách thêm nội dung.
 - `CLAUDE.md`: luật đang áp dụng. Không nhật ký, không ngày tháng. Tối đa 200 dòng.
 - `HANDOFF.md`: việc dở, chỉ bốn mục `ĐANG LÀM`, `CHƯA LÀM`, `NỢ`, `CHỜ CHỦ TRANG`. Hết việc thì để trống mục, đừng kể lại việc đã xong.
-- Không tạo `DECISIONS.md`. Luật cần giữ thì ghi thẳng vào `CLAUDE.md` của đúng thư mục.
+- Không tạo `DECISIONS.md` mới. Luật cần giữ thì ghi thẳng vào `CLAUDE.md` của đúng thư mục.
 
 ## Viết tài liệu
 

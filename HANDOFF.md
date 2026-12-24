@@ -6,7 +6,7 @@
 
 ## CHƯA LÀM
 
-- `pages/` chưa có trang nào; trang một file đầu tiên thì thêm mục vào `data/collection.js`.
+- (trống)
 
 ## NỢ
 
@@ -16,11 +16,8 @@
 - `kit.html` link `common/ui/README.md`: GitHub Pages trả file `.md` dạng chữ thô.
 - `templates/chapter.html` (khuôn trống, rất ngắn) có CLS ≈ 0.1–0.15 khi kit xong vì chỗ giữ 2400px của `css/utilities/reserve.css` bị bỏ;
   chương thật dài hơn nên không bị (CLS ≤ 0.05).
-- `masters-degree/` mang theo lỗi có sẵn ở repo nguồn (sửa ở nguồn rồi chép lại): `social-housing-chatbot-project.html` tràn ngang 65px ở 320px;
-  `business-analytics.html` có cảnh báo KaTeX vì chữ tiếng Việt trong công thức. `tools/smoke.cjs` đỏ ở hai trang này.
 
 ## CHỜ CHỦ TRANG
 
 - Bật GitHub Pages: Settings → Pages → Source = *Deploy from a branch* → nhánh `main`, thư mục `/ (root)`;
   rồi kiểm `https://vudat081299.github.io/Papers/`. Không bật được từ máy dựng trang (API Pages bị chặn).
-- `step-planner/` và `md-annotate/` chép nguyên từ `vudat081299.github.io`: giữ hay bỏ `DECISIONS.md` của chúng.
