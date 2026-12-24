@@ -51,6 +51,7 @@
 .k-viz__body > :last-child { margin-bottom: 0; }
 .k-viz__caption { padding: var(--s3) var(--s4) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
 .k-viz__caption > :last-child { margin-bottom: 0; }
+.k-viz__caption:empty { display: none; }
 .k-readouts { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--s1) var(--s5); margin: 0; padding: var(--s2) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-3); font-size: 13px; }
 .k-readouts > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); }   /* số dài thì xuống dòng dưới nhãn, nhãn không gãy */
 .k-readouts dt { margin: 0; white-space: nowrap; }

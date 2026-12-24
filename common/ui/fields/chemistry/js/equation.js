@@ -54,7 +54,13 @@ Kit.define('chem-equation', function (Kit) {
     V.ui(f.fig, { head: [state], ui: [h('div', { class: 'k-chem-equation__foot' }, [pick, h('div', { class: 'k-btns' }, [bal, reset])])] });
 
     function paint() {
-      var m = list[cur], t = m.tally(m.n), good = m.ok(m.n), g = m.n.reduce(gcd), max = Math.max.apply(null, t.map(function (r) { return Math.max(Math.abs(r[1][0]), Math.abs(r[1][1])); }).concat(m.tally(m.sol).map(function (r) { return Math.max(Math.abs(r[1][0]), Math.abs(r[1][1])); }), 4)), cell = T[0].l.parentNode.clientWidth / max >= 5;      // đủ rộng thì chia vạch từng nguyên tử
+      var m = list[cur], t = m.tally(m.n), good = m.ok(m.n), g = m.n.reduce(gcd), max = Math.max.apply(null, t.map(function (r) { return Math.max(Math.abs(r[1][0]), Math.abs(r[1][1])); }).concat(m.tally(m.sol).map(function (r) { return Math.max(Math.abs(r[1][0]), Math.abs(r[1][1])); }), 4));
+      /* Mỗi nguyên tử một đoạn: bước u và khe đều là số nguyên điểm ảnh thật, nên mọi khe rộng như nhau. Quá hẹp thì vẽ liền. */
+      tally.style.removeProperty('--bar');
+      var px = window.devicePixelRatio || 1, snap = function (v) { return Math.floor(v * px) / px; }, full = T[0].l.parentNode.getBoundingClientRect().width;
+      var gap = Math.max(2, Math.round(2 * px)) / px, u = snap((full + gap) / max), cell = u - gap >= 3;
+      if (!cell) { gap = 0; u = full / max; }
+      tally.style.setProperty('--u', u + 'px'); tally.style.setProperty('--gap', gap + 'px'); tally.style.setProperty('--bar', max * u - gap + 'px');
       list.forEach(function (x, i) { x.el.classList.toggle('is-on', i === cur); });
       m.out.forEach(function (o, i) { o.textContent = m.n[i]; });
       T.forEach(function (r, i) {
@@ -65,8 +71,7 @@ Kit.define('chem-equation', function (Kit) {
         r.el.classList.toggle('is-bad', a !== b);
         r.k.textContent = q ? 'Charge' : d[0]; if (q) r.k.removeAttribute('title'); else r.k.title = E.by[d[0]].name;
         r.a.textContent = show(a); r.b.textContent = show(b);
-        r.l.style.width = Math.abs(a) / max * 100 + '%'; r.r.style.width = Math.abs(b) / max * 100 + '%';
-        [r.l, r.r].forEach(function (x, s) { x.style.setProperty('--n', cell ? Math.max(1, Math.abs(s ? b : a)) : 1); });
+        [r.l, r.r].forEach(function (x, s) { x.style.width = Math.max(0, Math.abs(s ? b : a) * u - gap) + 'px'; });
       });
       state.textContent = !good ? 'Not balanced' : g > 1 ? 'Divide by ' + g : 'Balanced';
       state.classList.toggle('is-on', good); state.classList.toggle('is-half', good && g > 1);

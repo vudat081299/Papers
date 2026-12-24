@@ -28,12 +28,13 @@
 .k-chem-equation__row.is-bad { --c: var(--c2); }
 .k-chem-equation__row > span { justify-self: center; min-width: 34px; padding: 2px 6px; border-radius: 6px; background: color-mix(in oklab, var(--c) 14%, var(--viz-card)); color: var(--ink); font: 600 var(--fs-sm)/1.4 var(--sans); text-align: center; }
 .k-chem-equation__row > b { color: var(--ink); font: 600 var(--fs-sm)/1.4 var(--sans); font-variant-numeric: tabular-nums; text-align: center; }
-.k-chem-equation__bar { height: 14px; border-radius: 4px; background: var(--viz-grid); overflow: hidden; }
-.k-chem-equation__bar i {
-  display: block; height: 100%; transition: width var(--dur) var(--ease);
-  background: repeating-linear-gradient(90deg, var(--viz-card) 0 1.5px, transparent 1.5px calc(100% / var(--n))), var(--c);
+.k-chem-equation__bar { width: var(--bar, 100%); height: 14px; border-radius: var(--r-xs); background: var(--viz-grid); overflow: hidden; }
+.k-chem-equation__bar:first-child { justify-self: end; }
+.k-chem-equation__bar i {    /* --u: bước một nguyên tử, --gap: khe; JS làm tròn theo điểm ảnh của màn hình */
+  --to: 90deg; display: block; height: 100%; transition: width var(--dur) var(--ease);
+  background: repeating-linear-gradient(var(--to), var(--c) 0 calc(var(--u) - var(--gap)), var(--viz-card) calc(var(--u) - var(--gap)) var(--u));
 }
-.k-chem-equation__bar:first-child i { margin-left: auto; transform: scaleX(-1); }
+.k-chem-equation__bar:first-child i { --to: -90deg; margin-left: auto; }
 .k-chem-equation__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
 .k-chem-equation__foot > :is(.k-select, .k-dd__btn) { flex: 0 1 260px; }
 @media (max-width: 640px) {
