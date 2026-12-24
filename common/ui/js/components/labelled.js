@@ -44,7 +44,7 @@ Kit.define('labelled', function (Kit) {
     f.stage.appendChild(Kit.h('div', { class: 'k-labelled__in' }, [art, list]));
     [dots, rows].forEach(function (set) {
       set.forEach(function (b, i) {
-        b.addEventListener('pointerenter', function () { if (!test) hover(i, true); });
+        b.addEventListener('pointerenter', function (e) { if (!test && Kit.follow(e)) hover(i, true); });
         b.addEventListener('pointerleave', function () { hover(i, false); });
       });
     });

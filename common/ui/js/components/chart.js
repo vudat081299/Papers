@@ -189,7 +189,7 @@ Kit.define('chart', function (Kit) {
       });
     }
     function move(e) {
-      if (!svg || !pick || (e.type === 'pointermove' && e.pointerType !== 'mouse' && !e.buttons) || !svg.contains(e.target) && e.target !== stage.box) return;
+      if (!svg || !pick || !Kit.follow(e, stage) || !svg.contains(e.target) && e.target !== stage.box) return;
       var p = V.point(svg, e), i = pick(p.x, p.y);
       if (i < 0) hide(); else if (i !== at) show(i);
     }

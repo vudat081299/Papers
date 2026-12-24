@@ -85,7 +85,7 @@
     })), []);
     TOK.forEach(function (_, i) {
       var n = g.nodes['t' + i];
-      n.addEventListener('mouseenter', function () { st.sel = i; sync(); });
+      n.addEventListener('mouseenter', function (e) { if (Kit.follow(e)) st.sel = i; sync(); });
       n.addEventListener('mouseleave', function () { st.sel = st.pinned; sync(); });
       n.addEventListener('focus', function () { st.sel = i; sync(); });
     });

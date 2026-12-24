@@ -25,8 +25,13 @@ Bộ theo ngành: `fields/CLAUDE.md`.
 - Tôn trọng `prefers-reduced-motion`; tắt chuyển động thì hình vẫn đủ nghĩa.
 - Chuyển động không làm đổi chiều cao khung hay đẩy phần tử khác.
 
+## Hình đi theo chuột
+
+- Listener `pointermove`, `pointerenter` làm hình đổi phải hỏi `Kit.follow(e)` trước, để trang hay người đọc tắt được việc lướt chuột là hình chạy. README `#follow`.
+
 ## Khung và điểm ảnh
 
+- Dấu, chấm, mũi tên cách chữ gần nhất ít nhất 4px, kể cả số trên trục. Nền màu nằm trong khung bo góc: lùi vào 4px, góc trong = góc khung trừ 4px.
 - Bấm nút, đổi lựa chọn, mở code: tấm chi tiết giữ nguyên chiều cao, nút không rời khỏi con trỏ.
 - Ô, đoạn, vạch lặp đều: bước và khe là số nguyên điểm ảnh thật (`Kit.px(v)`; svg: `Kit.snap(svg, bước)`; CSS: `round(down, …, var(--px))`), khe ≥ 2px, phần dư để ở lề.
   Khe lẻ điểm ảnh sẽ hiện chỗ to chỗ nhỏ.

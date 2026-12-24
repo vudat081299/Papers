@@ -110,7 +110,7 @@ Kit.define('bio-punnett', function (Kit) {
             var g = y.map(function (al, i) { return duo(al, x[i]); }), p = pheno(g);
             var td = Kit.h('td', { style: '--c: ' + color(p), title: p }, [geno(g), Kit.h('span', { class: 'k-sr' }, ' ' + p)]);
             td.__p = p; td.__r = r; td.__c = c;
-            td.addEventListener('pointerenter', function () { if (pin == null) mark(null, r, c); });
+            ['pointerenter', 'pointerdown'].forEach(function (t) { td.addEventListener(t, function (e) { if (pin == null && Kit.follow(e)) mark(null, r, c); }); });
             td.addEventListener('pointerleave', function () { if (pin == null) mark(null); });
             return td;
           })));

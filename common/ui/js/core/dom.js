@@ -31,7 +31,7 @@
   var n = 0;
   Kit.uid = function (p) { return (p || 'k') + '-' + (++n).toString(36); };
   Kit.clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
-  /** Icon SVG nét (stroke = currentColor). Tên: moon, sun, menu, chev, close, play, pause, reset, list, search, keyboard, copy, check, sidebar, fold, unfold, open, zoom. */
+  /** Icon SVG nét (stroke = currentColor). Tên: moon, sun, menu, chev, close, play, pause, reset, list, search, keyboard, copy, check, sidebar, fold, unfold, open, zoom, press. */
   var P = {
     moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/>',
     sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/>',
@@ -50,6 +50,7 @@
     unfold: '<path d="m7.5 8.5 4.5-4.5 4.5 4.5M7.5 15.5l4.5 4.5 4.5-4.5"/>',
     open: '<path d="M13.5 4.5h6v6M19.5 4.5l-9 9M17.5 13.5v4a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h4"/>',
     zoom: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M11 8.2v5.6M8.2 11h5.6"/>',
+    press: '<path d="M9 11.5V5.2a1.7 1.7 0 0 1 3.4 0v5.3l4.9 1a2.4 2.4 0 0 1 1.9 2.7l-.5 3.3a4 4 0 0 1-4 3.4h-2.2a4 4 0 0 1-3-1.4L5.4 15a1.6 1.6 0 0 1 2.3-2.2L9 14M5.6 6.4a5.2 5.2 0 0 1 10.2 0"/>',
     keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14h8"/>'
   };
   Kit.icon = function (name, cls) {

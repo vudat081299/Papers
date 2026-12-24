@@ -235,7 +235,7 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 | `css/utilities/utilities.css` | lớp một việc |
 | `css/utilities/print.css`, `forced-colors.css` | luật in; chế độ tương phản cao |
 | `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap`, `data-k-hub` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
-| `js/core/` | `dom.js`, `tex.js` (nhận biết `$…$`), `strings.js` (chữ của kit), `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `print.js` (in bằng theme sáng, mở khối gập), `lint.js` (báo lỗi viết, chỉ ở máy), `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `sidenav.js` (danh sách link của cột trái, dựng trước lần vẽ đầu), `loader.js` (bản đồ markup → module) |
+| `js/core/` | `dom.js`, `tex.js` (nhận biết `$…$`), `strings.js` (chữ của kit), `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `follow.js` (hình đi theo chuột khi lướt hay khi nhấn giữ), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `print.js` (in bằng theme sáng, mở khối gập), `lint.js` (báo lỗi viết, chỉ ở máy), `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `sidenav.js` (danh sách link của cột trái, dựng trước lần vẽ đầu), `loader.js` (bản đồ markup → module) |
 | `fields/<ngành>/` | bộ theo ngành, trang tự gắn (Field kits) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
@@ -247,6 +247,22 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 
 - Class có tiền tố `k-`. Ngoại lệ: `.term`.
 - Chữ trên nút, nhãn, tiêu đề popup: tiếng Anh.
+
+### Follow the mouse — `js/core/follow.js` <!-- #follow -->
+
+Hình có vạch đọc số, thẻ số, ô tô sáng thì đi theo chuột khi lướt qua. Muốn chỉ đi theo khi nhấn giữ chuột rồi kéo:
+
+```html
+<html lang="vi" data-k-follow="hold">        <!-- cả trang -->
+<figure class="k-viz" data-k-follow="hold">  <!-- một hình -->
+<button class="k-icbtn k-icbtn--ghost" type="button" data-k-follow-toggle aria-label="Charts move only while pressed"></button>
+```
+
+- Giá trị: `hover` (mặc định) hoặc `hold`. Thẻ gần hình nhất thắng.
+- Nút `data-k-follow-toggle` đặt ở thanh trên: người đọc tự đổi, kit nhớ ở `localStorage['hub-follow']`. Lựa chọn ấy thắng, và chỉ có tác dụng ở trang có nút.
+- Ngón tay luôn là chạm và kéo; bàn phím, nút, thanh trượt không đổi. Màn chỉ có chạm thì nút tự ẩn.
+- Viết hình mới: listener `pointermove`, `pointerenter` nào làm hình đổi thì dòng đầu là `if (!Kit.follow(e)) return;`, và nghe cả `pointerdown`. `V.cursor`, `V.heatmap`, biểu đồ đã làm sẵn.
+- JS: `Kit.follow.set('hold')`, `Kit.follow.set(null)` (bỏ lựa chọn), `Kit.follow.mode(el)`.
 
 ### Selection and focus — `reset.css`, `js/core/input-mode.js` <!-- #selection-focus -->
 
@@ -504,6 +520,7 @@ Dùng cho nút sáng / tối trên thanh trên. Chưa chọn thì theo hệ đi�
 <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
 ```
 
+- `data-k-follow-toggle`: nút chọn hình đi theo chuột khi lướt, hay chỉ khi nhấn giữ (mục Follow the mouse). Không bắt buộc.
 - `data-k-theme`: nút theme (để trống thì kit tự vẽ icon). Kit đặt tên cố định "Dark theme" và `aria-pressed` = đang tối.
 - Khoá `localStorage['hub-theme']`, chung cho mọi page, đồng bộ giữa các tab.
 - API: `Kit.theme.isDark()`, `set('dark' | 'light' | null)`, `toggle()`. Theme đổi thì phát `theme {dark}`.
@@ -1627,7 +1644,7 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 | `V.legend(parent, [{label, kind, color, note}], {grid})` | chú giải đúng nét (line, dash, dot, diamond, band, hatch…); `grid: true`: bảng chú giải chia cột, `note` là dòng nhỏ dưới tên | `legend.js` |
 | `V.marker(parent, kind, cx, cy, {r, color, halo})` | chấm ●, ○, ■, □, ◆, ★ | `marker.js` |
 | `V.vector(parent, x1, y1, x2, y2, {color, from, to})` | mũi tên vector, bỏ qua khi quá ngắn | `marker.js` |
-| `V.cursor(svg, {x, frame, onMove})` | vạch đọc số theo chuột, ngón tay | `cursor.js` |
+| `V.cursor(svg, {x, frame, onMove})` | vạch đọc số theo chuột, ngón tay; theo khi lướt hay khi nhấn giữ: `#follow` | `cursor.js` |
 | `V.region(parent, [a, b], {x, frame, hatch})` | dải nhạt, vùng ngoại suy gạch chéo | `region.js` |
 | `V.refLine(parent, v, {y, frame, label})` | vạch tham chiếu | `region.js` |
 | `V.boundary(parent, [a, b, c], {x, y, frame})` | đường thẳng a·x + b·y + c = 0 | `region.js` |

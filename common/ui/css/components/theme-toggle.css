@@ -1,3 +1,8 @@
+/* NÚT CHỌN CÁCH HÌNH THEO CHUỘT (js/core/follow.js) — bật: nền ngọc nhạt. Màn chỉ có chạm thì ẩn: ở đó luôn là nhấn và kéo */
+[data-k-follow-toggle][aria-pressed=true], [data-k-follow-toggle][aria-pressed=true]:not(:disabled):hover { background: var(--accent-soft); color: var(--accent-strong); }
+@media (hover: none) { [data-k-follow-toggle] { display: none; } }
+[data-k-follow=hold] .k-follows { cursor: ew-resize; }
+
 /* NÚT ĐỔI THEME — một nút .k-icbtn chứa hai icon: trăng (đang sáng) và mặt trời (đang tối) */
 .k-theme .k-ic-sun { display: none; }
 html.dark .k-theme .k-ic-sun { display: block; }

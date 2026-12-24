@@ -46,7 +46,7 @@ Kit.define('chem-periodic', function (Kit) {
         [Kit.h('small', null, String(e.z)), Kit.h('b', null, e.sym), mini ? Kit.h('span', null, e.name) : null]);
       b.__at = at; b.__e = e; cells[e.z] = b;
       b.addEventListener('click', function () { pick(e); });
-      b.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') show(e); });
+      b.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse' && Kit.follow(ev)) show(e); });
       b.addEventListener('pointerleave', function (ev) { if (ev.pointerType === 'mouse') show(on); });
       grid.appendChild(b);
     });

@@ -119,7 +119,8 @@
       fitValues();
       paintSide();
     }
-    svg.addEventListener('pointermove', function (e) {
+    function point(e) {
+      if (!Kit.follow(e, svg)) return;
       var t = e.target.closest && e.target.closest('.k-cell');
       if (!t) { tip.hide(); return; }
       var i = +t.dataset.r, j = +t.dataset.c, p = V.point(svg, e);
@@ -127,7 +128,8 @@
       var cr = container.getBoundingClientRect(), sr = svg.getBoundingClientRect();
       tip.show(p.px + sr.left - cr.left, p.py + sr.top - cr.top, (o.rows ? o.rows[i] : i) + ' → ' + (o.cols ? o.cols[j] : j) + ': ' + V.minus((o.fmt || function (x) { return V.fmt(x, 3); })(M[i][j])));
       if (o.onHover) o.onHover(i, j, M[i][j]);
-    });
+    }
+    svg.addEventListener('pointermove', point); svg.addEventListener('pointerdown', point);
     svg.addEventListener('pointerleave', function () { tip.hide(); if (o.onLeave) o.onLeave(); });
     if (o.onClick) svg.addEventListener('click', function (e) { var t = e.target.closest('.k-cell'); if (t) o.onClick(+t.dataset.r, +t.dataset.c); });
     paint();

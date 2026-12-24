@@ -38,7 +38,7 @@
     'Link to this section': 'Link tới mục này', 'Close': 'Đóng', 'Copy': 'Chép', 'Copied': 'Đã chép', 'Copy failed': 'Không chép được', 'Read more →': 'Đọc thêm →',
     'Clear search': 'Xoá ô tìm', 'Clear filter': 'Xoá bộ lọc', 'Search…': 'Tìm…', 'Filter options': 'Lọc lựa chọn', 'No matches': 'Không có kết quả',
     'Filter rows…': 'Lọc hàng…', 'Filter rows': 'Lọc hàng', 'No matching rows': 'Không có hàng nào khớp', '{n} rows': '{n} hàng', '{n} / {total} rows': '{n} / {total} hàng',
-    'Term': 'Thuật ngữ', 'Vietnamese': 'Tiếng Việt', 'Meaning': 'Nghĩa', '~{n} min read': '~{n} phút đọc', 'Dark theme': 'Giao diện tối',
+    'Term': 'Thuật ngữ', 'Vietnamese': 'Tiếng Việt', 'Meaning': 'Nghĩa', '~{n} min read': '~{n} phút đọc', 'Dark theme': 'Giao diện tối', 'Charts move only while pressed': 'Hình chỉ đi theo khi nhấn giữ chuột',
     'Finish →': 'Xong →', 'Interactive': 'Tương tác', 'Goal.': 'Mục tiêu.', 'Text version': 'Bản chữ', 'Basics': 'Cơ bản', 'Deeper': 'Sâu hơn', 'Expert': 'Chuyên sâu',
     'Paper notes': 'Ghi chú bài báo', 'Read chapter →': 'Đọc chương →', 'Content not loaded': 'Chưa tải được nội dung',
     'Start over': 'Làm lại từ đầu', 'Score {n} / {total}': 'Điểm {n} / {total}', '{n} of {total} done': 'Đã làm {n} / {total}', 'Unit': 'Đơn vị', 'Left': 'Trái', 'Right': 'Phải', 'Word bank': 'Ngân hàng từ',
