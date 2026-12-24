@@ -2,7 +2,9 @@
    Ảnh 5×5, kernel 3×3, stride 1, không padding → feature map 3×3: out[i][j] = Σ_u Σ_v I[i+u][j+v]·K[u][v] (cross-correlation).
    Kiểm (data/03-cnn-resnet.json, viz conv-slider): ảnh cạnh dọc + kernel cạnh dọc → ba hàng (0, 27, 27);
    kernel cạnh ngang → toàn 0; kernel đảo dấu (Custom mặc định) + ReLU → toàn 0.
-   Dùng Kit.viz: windowGrid (ảnh có khung trượt, kernel, tích, feature map), matrix (kernel tự gõ), legend, loop. */
+   Bố cục: ảnh → chùm tia → feature map; bên phải (hẹp thì bên dưới) kernel và tích trong khung. Mở ở vị trí 6 / 9 (khung nằm trên cạnh, tổng 27).
+   Màu ảnh: 0 = ô trống, 9 = ngọc đậm nhất.
+   Dùng Kit.viz: windowGrid (ảnh có khung trượt, kernel, tích, feature map), ribbon (chùm tia), matrix (kernel tự gõ), legend, loop. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, R5 = V.range(5), R3 = V.range(3);
@@ -27,7 +29,7 @@
 
   /* ---- ba tab của ví dụ tính tay: cùng dữ liệu, cùng cách vẽ với hình tương tác ---- */
   var TAB = {
-    image: [IMG.v, { gray: true, min: 0, max: 9, label: 'Image 5 by 5: three black columns of 0, two white columns of 9' }],
+    image: [IMG.v, { gray: 'ink', min: 0, max: 9, label: 'Image 5 by 5: three blank columns of 0, two filled columns of 9' }],
     kernel: [KV, { diverging: true, label: 'Kernel 3 by 3: every row is −1, 0, 1' }],
     map: [conv(IMG.v, KV), { diverging: true, label: 'Feature map 3 by 3: every row is 0, 27, 27' }]
   };
@@ -52,36 +54,53 @@
   });
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
-  var stage = q('[data-stage]');
-  var st = { img: 'v', ker: 'v', custom: CUSTOM0, relu: false, pos: 0 };
+  var stage = q('[data-stage]'), POS0 = 5;
+  var st = { img: 'v', ker: 'v', custom: CUSTOM0, relu: false, pos: POS0 };
   function kernel() { return st.ker === 'c' ? st.custom : KER[st.ker]; }
 
   /* sân khấu: 4 ô, dòng tính của cửa sổ, chú giải */
-  var panels = stage.appendChild(Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 120px' }));
-  function panel(title) { return panels.appendChild(Kit.h('div', { class: 'k-viz__panel' }, Kit.h('p', { class: 'k-label' }, title))); }
+  function row(parent, css) { return parent.appendChild(Kit.h('div', { style: 'display: flex; ' + css })); }
+  var panels = row(stage, 'flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s7)');
+  var main = row(panels, 'position: relative; flex: 5 1 300px; max-width: 480px; align-items: center; gap: clamp(36px, 14%, 72px)'), side = row(panels, 'flex: 3 1 216px; max-width: 290px; gap: var(--s5)');
+  /* cols: số cột của lưới, để ô của ảnh và của feature map bằng nhau. */
+  function panel(parent, cols, title) { return parent.appendChild(Kit.h('div', { class: 'k-viz__panel', style: 'flex: ' + cols + ' 1 0; min-width: 0' }, Kit.h('p', { class: 'k-label' }, title))); }
+  /* Thang âm / dương nới rộng hơn số lớn nhất, để ô không chạm hai đầu đậm nhất. */
+  function soft(o, M) { var t = 1.5 * Math.max.apply(null, [].concat.apply([], M).map(Math.abs)) || 1; o.min = -t; o.max = t; return M; }
+  var oKer = { diverging: true, fmt: fmtK, cell: 38, label: 'Kernel 3 by 3' }, oProd = { diverging: true, fmt: fmtN, cell: 38, label: 'Element-wise products in the current window' }, oOut = { diverging: true, fmt: fmtN, cell: 46, label: 'Feature map 3 by 3', onMove: go };
   function go(r, c) { stop(); st.pos = r * 3 + c; paint(); }
   var blank = R3.map(function () { return [0, 0, 0]; });
-  var gImg = V.windowGrid(panel('Image I'), IMG.v, { win: 3, gray: true, cell: 34, min: 0, max: 9, label: 'Input image 5 by 5, sliding 3 by 3 window', onMove: go });
-  var pKer = panel('Kernel K');
-  var gKer = V.windowGrid(pKer, KV, { diverging: true, fmt: fmtK, label: 'Kernel 3 by 3' });
-  var gProd = V.windowGrid(panel('I × K in window'), blank, { diverging: true, fmt: fmtN, label: 'Element-wise products in the current window' });
-  var gOut = V.windowGrid(panel('Feature map'), blank, { diverging: true, fmt: fmtN, label: 'Feature map 3 by 3', onMove: go });
+  var gImg = V.windowGrid(panel(main, 5, 'Image I'), IMG.v, { win: 3, gray: 'ink', cell: 46, min: 0, max: 9, label: 'Input image 5 by 5, sliding 3 by 3 window', onMove: go });
+  var pMap = panel(main, 3, 'Feature map'), pKer = panel(side, 3, 'Kernel K');
+  var gKer = V.windowGrid(pKer, soft(oKer, KV), oKer);
+  var gProd = V.windowGrid(panel(side, 3, 'I × K in window'), blank, oProd);
+  var gOut = V.windowGrid(pMap, blank, oOut);
+  /* Chùm tia từ khung 3×3 sang ô ra: một svg phủ lên hai lưới. */
+  var beam = V.el('svg', { class: 'k-svg', 'aria-hidden': 'true', style: 'position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none' }, main);
+  function shine() {
+    var b = main.getBoundingClientRect(), r = Math.floor(st.pos / 3), c = st.pos % 3, a = gImg.rect(r, c, 3, 3), o = gOut.rect(r, c);
+    if (!b.width) return;
+    var x0 = a.x1 - b.left, x1 = o.x0 - b.left, e = [[a.y0 - b.top + 2, o.y0 - b.top + 2], [a.y1 - b.top - 2, o.y1 - b.top - 2]];
+    V.clear(beam);
+    V.ribbon(beam, [x0, e[0][0], e[1][0]], [x1, e[0][1], e[1][1]], { straight: true, color: 'c3', from: .16, to: .2 });
+    e.forEach(function (y) { V.el('line', { x1: x0, y1: y[0], x2: x1, y2: y[1], stroke: V.css('c3'), 'stroke-width': 1.25 }, beam); });
+  }
   /* Custom: ma trận gõ được thay chỗ lưới kernel, co theo bề rộng ô nên không bị cắt. */
   var ed = V.matrix(pKer, st.custom, { editable: true, step: 1, label: 'Custom kernel values, 3 by 3', onChange: function (m) { st.custom = m; paint(); } });
   Kit.$$('th', ed.el).forEach(function (th) { th.remove(); });
   [ed.el, ed.el.firstChild, Kit.$('table', ed.el)].concat(Kit.$$('input', ed.el)).forEach(function (e) { e.style.width = '100%'; });
   ed.el.style.maxWidth = '11em';
   var calc = stage.appendChild(Kit.h('p', { class: 'k-control__hint', style: 'margin: var(--s3) 0 0' }));
-  V.legend(stage, [{ label: 'current window', kind: 'box', color: 'c3' }, { label: 'negative', color: 'c2' }, { label: 'positive', color: 'c1' }]);
+  V.legend(stage, [{ label: 'current window → its output cell', kind: 'box', color: 'c3' }, { label: 'negative', color: 'c2' }, { label: 'positive', color: 'c1' }]);
 
   function paint() {
     var I = IMG[st.img], K = kernel(), F = conv(I, K, st.relu), pi = Math.floor(st.pos / 3), pj = st.pos % 3, custom = st.ker === 'c';
     gKer.el.style.display = custom ? 'none' : ''; ed.el.style.display = custom ? '' : 'none';
     var P = R3.map(function (u) { return R3.map(function (v) { return Math.round(I[pi + u][pj + v] * K[u][v] * 1e9) / 1e9; }); });
     gImg.update(I); gImg.move(pi, pj);
-    if (!custom) gKer.update(K);
-    gProd.update(P);
-    gOut.update(R3.map(function (i) { return R3.map(function (j) { return i * 3 + j <= st.pos ? F[i][j] : null; }); })); gOut.move(pi, pj);
+    if (!custom) gKer.update(soft(oKer, K));
+    gProd.update(soft(oProd, P));
+    soft(oOut, F);
+    gOut.update(R3.map(function (i) { return R3.map(function (j) { return i * 3 + j <= st.pos ? F[i][j] : null; }); })); gOut.move(pi, pj); shine();
     var raw = V.sum([].concat.apply([], P)), val = F[pi][pj], terms = [];
     R3.forEach(function (u) { R3.forEach(function (v) { terms.push(I[pi + u][pj + v] + '·' + (K[u][v] < 0 ? '(' + fmtK(K[u][v]) + ')' : fmtK(K[u][v]))); }); });
     calc.textContent = 'Window (' + (pi + 1) + ', ' + (pj + 1) + '): ' + terms.join(' + ') + ' = ' + fmtN(raw) + (st.relu ? ' → ReLU → ' + fmtN(val) : '');
@@ -111,13 +130,14 @@
   selKer.addEventListener('change', function () { st.ker = selKer.value; paint(); });
   q('[data-act=reset]').addEventListener('click', function () {
     stop();
-    st = { img: 'v', ker: 'v', custom: CUSTOM0, relu: false, pos: 0 };
+    st = { img: 'v', ker: 'v', custom: CUSTOM0, relu: false, pos: POS0 };
     ed.set(CUSTOM0); selImg.value = 'v'; selKer.value = 'v'; relu.checked = false;
     if (Kit.dropdown && Kit.dropdown.sync) { Kit.dropdown.sync(selImg); Kit.dropdown.sync(selKer); }
     paint();
   });
 
   paint();
+  new ResizeObserver(shine).observe(main);
   /* Giữ chỗ theo chữ dài nhất, để hình không đổi chiều cao khi số đổi. */
   V.hold(q('.k-readouts'), { pos: 'row 3, col 3 · 9 / 9', sum: 'ReLU(−27) = 0', fm: '(−18, −18, −9) (−18, −18, −9) (−18, −18, −9)' });
   V.hold(calc, 'Window (3, 3): ' + V.range(9).map(function () { return '9·(−1)'; }).join(' + ') + ' = −27 → ReLU → 0');

@@ -13,7 +13,7 @@
     alex224: { label: 'H = 224', aria: 'AlexNet, H = 224', v: { H: 224, k: 11, p: 0, s: 4, C: 3, K: 96 } },
     alex227: { label: 'H = 227', aria: 'AlexNet, H = 227', v: { H: 227, k: 11, p: 0, s: 4, C: 3, K: 96 } }
   };
-  var START = { H: 5, k: 3, p: 0, s: 1, C: 1, K: 1 };
+  var START = { H: 7, k: 3, p: 1, s: 2, C: 1, K: 1 };   // 9 ô (2 ô padding), 4 vị trí
   function range(key, label, min, max) { return V.ui.range({ label: label, min: min, max: max, step: 1, value: START[key], attrs: { 'data-in': key } }); }
   V.ui(fig, {
     head: [['div.k-btns',

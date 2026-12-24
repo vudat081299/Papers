@@ -46,21 +46,21 @@
           "toc": "Convolution by hand",
           "text": "Convolution by hand on a 5×5 image"
         },
-        "Ảnh xám 5×5 (0 = đen, 9 = trắng): nửa trái tối, nửa phải sáng — có một **cạnh dọc** ở giữa. Ta dò nó bằng một kernel 3×3. Phép này gọi là [[Convolution]]; ba bước, mỗi bước một tab:",
+        "Ảnh 5×5, mỗi ô một số đo độ đậm (0 = để trống, 9 = tô đậm nhất): bên trái trống, bên phải tô đậm — có một **cạnh dọc** ở giữa. Ta dò nó bằng một kernel 3×3. Phép này gọi là [[Convolution]]; ba bước, mỗi bước một tab:",
         {
           "type": "tabs",
           "tabs": [
             {
               "label": "1 · Image",
               "blocks": [
-                "**Ảnh 5×5.** Mỗi ô là độ sáng một điểm ảnh. Hai cột phải bằng 9 (trắng), ba cột trái bằng 0 (đen).",
+                "**Ảnh 5×5.** Mỗi ô là độ đậm của một điểm ảnh. Hai cột phải bằng 9 (tô đậm), ba cột trái bằng 0 (trống).",
                 {"type": "el", "tag": "div", "attrs": {"data-conv-grid": "image"}}
               ]
             },
             {
               "label": "2 · Kernel",
               "blocks": [
-                "**Kernel \"phát hiện cạnh dọc\" 3×3.** Cột trái −1, cột phải +1: số lớn khi bên phải sáng hơn bên trái.",
+                "**Kernel \"phát hiện cạnh dọc\" 3×3.** Cột trái −1, cột phải +1: số lớn khi bên phải đậm hơn bên trái.",
                 {"type": "el", "tag": "div", "attrs": {"data-conv-grid": "kernel"}}
               ]
             },
@@ -72,7 +72,7 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Ở vùng toàn đen: $(-1)\\cdot0\\cdot3 + 1\\cdot0\\cdot3 = 0$ → \"không có cạnh\".",
+                    "Ở vùng toàn ô trống: $(-1)\\cdot0\\cdot3 + 1\\cdot0\\cdot3 = 0$ → \"không có cạnh\".",
                     "Ở vùng có cạnh: cột trái kernel gặp 0, cột phải gặp 9: $(-1\\cdot0)\\cdot3 + (1\\cdot9)\\cdot3 = 27$ → \"có cạnh mạnh\"."
                   ]
                 }
@@ -87,17 +87,17 @@
           "title": "Kernel sliding over an image",
           "goal": "Thấy convolution = nhân từng ô rồi cộng, lặp ở mọi vị trí; kernel khác nhau phát hiện mẫu khác nhau.",
           "caption": [
-            "Bấm **Step** để trượt khung tím từng ô, hoặc **Play** để tự chạy. Bấm vào ảnh hay feature map để nhảy tới một vị trí (bàn phím: các phím mũi tên).",
+            "Bấm **Step** để trượt khung tím từng ô, hoặc **Play** để tự chạy; chùm tia nối khung với ô nó vừa tính. Bấm vào ảnh hay feature map để nhảy tới một vị trí (bàn phím: các phím mũi tên).",
             "**Để ý:** ảnh cạnh dọc + kernel cạnh dọc → ba hàng (0, 27, 27). Cùng ảnh + kernel cạnh ngang → toàn 0: mỗi kernel chỉ dò một kiểu mẫu.",
             {
               "type": "details",
               "summary": "More experiments and notes",
               "blocks": [
-                {"type": "ul", "items": ["Chọn *Custom* để tự gõ 9 số; mặc định là kernel cạnh dọc đảo dấu: 1, 0, −1.", "Bật [[ReLU]] với kernel đảo dấu → toàn 0: cạnh \"tối→sáng\" và \"sáng→tối\" là hai mẫu khác nhau.", "Ảnh 5×5, kernel 3×3, [[stride]] 1 → output 3×3 = (5−3)/1+1.", "Phép tính ở đây (không lật kernel) đúng ra là cross-correlation — quy ước các thư viện deep learning gọi là convolution."]}
+                {"type": "ul", "items": ["Chọn *Custom* để tự gõ 9 số; mặc định là kernel cạnh dọc đảo dấu: 1, 0, −1.", "Bật [[ReLU]] với kernel đảo dấu → toàn 0: cạnh \"trống→đậm\" và \"đậm→trống\" là hai mẫu khác nhau.", "Ảnh 5×5, kernel 3×3, [[stride]] 1 → output 3×3 = (5−3)/1+1.", "Phép tính ở đây (không lật kernel) đúng ra là cross-correlation — quy ước các thư viện deep learning gọi là convolution."]}
               ]
             }
           ],
-          "alt": "Mỗi ô của feature map = tổng 9 tích giữa khung 3×3 của ảnh và kernel. Ảnh cạnh dọc (ba cột trái 0, hai cột phải 9) với kernel cạnh dọc (−1, 0, 1 mỗi hàng) cho ba hàng giống nhau (0, 27, 27): vùng đen cho 0, vùng có cạnh cho $1\\cdot9\\cdot3=27$. Cùng ảnh với kernel cạnh ngang cho toàn 0. Kernel đảo dấu cho (0, −27, −27); qua ReLU thành toàn 0."
+          "alt": "Mỗi ô của feature map = tổng 9 tích giữa khung 3×3 của ảnh và kernel. Ảnh cạnh dọc (ba cột trái 0, hai cột phải 9) với kernel cạnh dọc (−1, 0, 1 mỗi hàng) cho ba hàng giống nhau (0, 27, 27): vùng trống cho 0, vùng có cạnh cho $1\\cdot9\\cdot3=27$. Cùng ảnh với kernel cạnh ngang cho toàn 0. Kernel đảo dấu cho (0, −27, −27); qua ReLU thành toàn 0."
         },
         "**Điểm mấu chốt:** các con số trong kernel **không do người đặt** — mạng tự học bằng [[gradient descent]] ([chương 02](02-learning.html)). Layer đầu thường học được kernel giống bộ phát hiện cạnh, màu; layer sâu hơn ghép chúng thành mắt, tai, rồi cả khuôn mặt mèo.",
         {
@@ -196,7 +196,7 @@
           "label": "Interactive · toy model",
           "goal": "Thấy gradient qua $L$ layer plain là tích của $L$ hệ số $g$ (dễ teo về 0), còn qua residual là tích của $(1+g)$: khi nhánh $F$ nhỏ ($g$ gần 0), tích này ở gần 1, không teo cũng không phình.",
           "caption": [
-            "Mỗi ô là một layer; gradient đi từ phải (output) sang trái (input). Thanh trên mỗi ô là độ lớn gradient tại layer đó, theo thang log: đi lên là lớn hơn 1, đi xuống là nhỏ hơn 1, có tam giác ở đầu là vượt khung.",
+            "Mỗi ô là một layer; gradient đi từ phải (output) sang trái (input). Cột trên mỗi ô là gradient tại layer đó. Hàng *Plain* dùng thang log, cột treo từ mốc 1 xuống: càng dài càng mất nhiều (lớn hơn 1 thì cột mọc lên). Hàng *Residual* dùng thang thường tính từ 0, vạch đứt là mốc 1.",
             "**Để ý:** với $L=20$, $g=0.05$, plain còn $0.05^{20}\\approx9.5\\cdot10^{-27}$ — gần như mất hẳn; residual $1.05^{20}\\approx2.65$ — vẫn cỡ 1.",
             {
               "type": "details",
