@@ -176,8 +176,8 @@
           "title": "Saturating vs non-saturating generator loss",
           "goal": "Thấy vì sao lúc đầu $\\log(1-D)$ cho G gần như không có tín hiệu, còn $-\\log D$ thì có. Trục ngang là điểm thô $a$ mà D tính trước sigmoid, $D=\\sigma(a)$; G muốn đẩy $a$ sang phải.",
           "caption": [
-            "Kéo $a$. Hai đường là hai loss G muốn làm **nhỏ**: $\\log(1-D)$ (bản gốc, màu cam) và $-\\log D$ (mẹo thực hành, màu xanh). Đoạn thẳng ngắn là tiếp tuyến tại $a$; độ dốc của nó là cường độ tín hiệu gradient G nhận được.",
-            "**Để ý:** ở $a=-4.6$ ($D\\approx0.01$, G còn rất dở) đường cam gần như nằm ngang (độ dốc −0.01) còn đường xanh dốc (−0.99).",
+            "Kéo $a$. Hai đường là hai loss G muốn làm **nhỏ**: $\\log(1-D)$ (bản gốc, màu đỏ cam) và $-\\log D$ (mẹo thực hành, màu xanh ngọc). Đoạn thẳng ngắn là tiếp tuyến tại $a$; độ dốc của nó là cường độ tín hiệu gradient G nhận được.",
+            "**Để ý:** ở $a=-4.6$ ($D\\approx0.01$, G còn rất dở) đường đỏ cam gần như nằm ngang (độ dốc −0.01) còn đường xanh ngọc dốc (−0.99).",
             {
               "type": "details",
               "summary": "What changes when D is fooled",

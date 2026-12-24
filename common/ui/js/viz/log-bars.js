@@ -17,7 +17,7 @@
   };
   V.pow10 = function (n) { return '10' + (n < 0 ? '⁻' : '') + String(Math.abs(n)).split('').map(function (d) { return SUP[+d]; }).join(''); };
   V.logBars = function (parent, values, o) {
-    var D = o.decades || 8, h = o.half || 44, y = o.y, n = values.length, cw = (o.x1 - o.x0) / n, bw = Math.max(1.5, Math.min(26, cw * 0.68)), c = o.color || 'var(--c1)';
+    var D = o.decades || 8, h = o.half || 44, y = o.y, n = values.length, cw = (o.x1 - o.x0) / n, bw = Math.max(1.5, Math.min(26, cw * 0.68)), c = V.css(o.color || 'c1');
     var g = V.el('g', { class: 'k-logbars' }, parent), ax = V.el('g', { class: 'k-axis' }, g);
     [[0, '1'], [D, V.pow10(D)], [-D, V.pow10(-D)]].forEach(function (t) {
       var yy = y - t[0] / D * h;
@@ -27,7 +27,7 @@
     var center = function (i) { return o.x0 + (i + 0.5) * cw; };
     values.forEach(function (v, i) {
       var l = v === 0 ? -Infinity : Math.log10(Math.abs(v)), up = l >= 0, len = Math.min(D, Math.abs(l)) / D * h, x = center(i);
-      if (len > 0.3) V.el('rect', { x: x - bw / 2, y: up ? y - len : y, width: bw, height: len, rx: Math.min(1.5, bw / 4), fill: c, 'fill-opacity': v < 0 ? 0.45 : 0.9 }, g);
+      if (len > 0.3) V.el('rect', { x: x - bw / 2, y: up ? y - len : y, width: bw, height: len, rx: Math.min(3, bw / 4), fill: V.tone(g, up ? c : V.tint(c, 82), 'y'), 'fill-opacity': v < 0 ? 0.45 : .78 + .22 * len / h }, g);
       if (Math.abs(l) > D) {
         var s = up ? -1 : 1, t = y + s * (h + 2), a = Math.min(4, Math.max(2, cw / 2 - 0.5));
         V.el('path', { d: 'M' + (x - a) + ',' + t + 'h' + 2 * a + 'L' + x + ',' + (t + s * 6) + 'Z', fill: c }, g);
@@ -37,8 +37,8 @@
     if (o.layers) {
       values.forEach(function (_, i) {
         var x = center(i), hw = cw / 2 - 1;
-        V.el('rect', { x: x - bw / 2, y: bottom + 2, width: bw, height: 14, rx: Math.min(3, bw / 3), class: 'k-node' }, g);
-        if (o.skip) V.el('path', { d: 'M' + (x - hw) + ',' + (bottom + 16) + 'Q' + x + ',' + (bottom + 34) + ' ' + (x + hw) + ',' + (bottom + 16), fill: 'none', stroke: c, 'stroke-width': 1.5 }, g);
+        V.el('rect', { x: x - bw / 2, y: bottom + 2, width: bw, height: 14, rx: Math.min(4, bw / 3), class: 'k-vcard', style: { stroke: o.skip ? c : 'var(--viz-axis)' } }, g);
+        if (o.skip) V.el('path', { d: 'M' + (x - hw) + ',' + (bottom + 16) + 'Q' + x + ',' + (bottom + 34) + ' ' + (x + hw) + ',' + (bottom + 16), fill: 'none', stroke: c, 'stroke-width': 1.5, 'stroke-linecap': 'round' }, g);
       });
       bottom += o.skip ? 28 : 18;
     }

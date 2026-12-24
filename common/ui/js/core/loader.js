@@ -6,7 +6,7 @@
    Trang có [data-k-content]: module content tải JSON và dựng nội dung TRƯỚC khi quét, nên KIT_READY luôn thấy nội dung đã dựng. */
 (function (Kit) {
   'use strict';
-  var VIZ = ['theme-colors', 'svg', 'scale', 'scale-log', 'axis', 'format', 'plot-line', 'bar', 'grouped-bars', 'heatmap', 'arcs', 'matrix',
+  var VIZ = ['theme-colors', 'svg', 'paint', 'scale', 'scale-log', 'axis', 'format', 'plot-line', 'bar', 'grouped-bars', 'heatmap', 'arcs', 'matrix',
     'slider-bind', 'animate', 'numeric', 'marker', 'clip', 'resize', 'hold', 'mobile', 'ui',
     'label', 'legend', 'region', 'field', 'tangent', 'cursor', 'graph', 'scatter', 'window-grid', 'stride', 'log-bars', 'map-axis', 'arch', 'rank']
     .map(function (f) { return 'js/viz/' + f + '.js'; });

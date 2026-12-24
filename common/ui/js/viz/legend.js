@@ -14,7 +14,7 @@
       list.filter(Boolean).forEach(function (it) {
         var c = it.color || 'c1';
         ul.appendChild(Kit.h('li', null, [
-          Kit.h('span', { class: 'k-swatch' + (it.kind && it.kind !== 'fill' ? ' k-swatch--' + it.kind : ''), style: '--c: ' + (/^[a-z][\w-]*$/.test(c) ? 'var(--' + c + ')' : c), 'aria-hidden': 'true' }), it.label]));
+          Kit.h('span', { class: 'k-swatch' + (it.kind && it.kind !== 'fill' ? ' k-swatch--' + it.kind : ''), style: '--c: ' + V.css(c), 'aria-hidden': 'true' }), it.label]));
       });
     }
     update(items);

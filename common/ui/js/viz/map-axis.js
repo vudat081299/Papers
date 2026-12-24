@@ -1,8 +1,8 @@
 /* viz/map-axis.js — trục số đơn và ánh xạ từ trục này sang trục kia (z → x = G(z)).
    V.numberLine(parent, {x, y, ticks, minor, fmt, name}) → <g> trục ngang tại độ cao y; name: tên trục đặt bên trái; ticks: mảng, số mốc, hoặc false;
      minor: mảng giá trị có vạch ngắn không nhãn (ví dụ các mức lượng tử).
-   V.mapArrows(parent, values, f, {x, x2, y0, y1, color}) — mỗi giá trị v: chấm tại (x(v), y0) và mũi tên tới (x2(f(v)), y1); x2 bỏ trống = x.
-     Điểm rơi ra ngoài miền của x2 thì mũi tên mờ và dừng ở mép. Trả <g>. */
+   V.mapArrows(parent, values, f, {x, x2, y0, y1, color, dot}) — mỗi giá trị v: chấm tại (x(v), y0) và mũi tên tới (x2(f(v)), y1); x2 bỏ trống = x.
+     Điểm rơi ra ngoài miền của x2 thì mũi tên mờ và dừng ở mép. dot: màu chấm ở gốc (mặc định c2). Trả <g>. */
 (function (Kit) {
   'use strict';
   var V = Kit.viz;
@@ -18,11 +18,11 @@
     return g;
   };
   V.mapArrows = function (parent, values, f, o) {
-    var x = o.x, x2 = o.x2 || x, c = o.color || 'var(--c3)', lo = Math.min(x2.domain[0], x2.domain[1]), hi = Math.max(x2.domain[0], x2.domain[1]), g = V.el('g', { class: 'k-map' }, parent);
+    var x = o.x, x2 = o.x2 || x, c = V.css(o.color || 'c1'), lo = Math.min(x2.domain[0], x2.domain[1]), hi = Math.max(x2.domain[0], x2.domain[1]), g = V.el('g', { class: 'k-map' }, parent);
     values.forEach(function (v) {
       var u = f(v), ok = u >= lo && u <= hi;
-      V.vector(g, x(v), o.y0, x2(Kit.clamp(u, lo, hi)), o.y1, { color: c, width: 1.3, head: 6, from: 3, opacity: ok ? 0.75 : 0.25 });
-      V.circle(g, x(v), o.y0, { r: 3, color: 'var(--ink-3)', ring: false });
+      V.vector(g, x(v), o.y0, x2(Kit.clamp(u, lo, hi)), o.y1, { color: c, width: 1.25, head: 6, from: 4, opacity: ok ? 0.75 : 0.3 });
+      V.circle(g, x(v), o.y0, { r: 3.2, color: o.dot || 'c2' });
     });
     return g;
   };

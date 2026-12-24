@@ -9,18 +9,18 @@
   var V = Kit.viz;
   V.region = function (parent, ab, o) {
     var f = o.frame, s = o.x || o.y, lo = o.x ? f.x0 : f.y1, hi = o.x ? f.x1 : f.y0, svg = parent.ownerSVGElement || parent;
-    var p = ab.map(function (v) { return Kit.clamp(s(v), lo, hi); }), a = Math.min(p[0], p[1]), d = Math.max(1, Math.abs(p[1] - p[0])), c = o.color || 'var(--c1)', fill = c;
+    var p = ab.map(function (v) { return Kit.clamp(s(v), lo, hi); }), a = Math.min(p[0], p[1]), d = Math.max(1, Math.abs(p[1] - p[0])), c = V.css(o.color || 'c1'), fill = o.hatch ? c : V.fade(parent, c, (o.opacity || .12) * 1.9, (o.opacity || .12) * .5);
     if (o.hatch) {
       var id = Kit.uid('k-hatch'), pat = V.el('pattern', { id: id, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, V.defs(svg));
-      V.el('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: o.color || 'var(--ink-4)', 'stroke-width': 1.2, 'stroke-opacity': o.opacity || 0.4 }, pat);
+      V.el('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: V.css(o.color || 'viz-axis'), 'stroke-width': 1.2, 'stroke-opacity': o.opacity || 0.55 }, pat);
       fill = 'url(#' + id + ')';
     }
-    return V.el('rect', { class: 'k-region', x: o.x ? a : f.x0, y: o.x ? f.y1 : a, width: o.x ? d : f.w, height: o.x ? f.h : d, fill: fill, 'fill-opacity': o.hatch ? null : o.opacity || 0.12 }, parent);
+    return V.el('rect', { class: 'k-region', x: o.x ? a : f.x0, y: o.x ? f.y1 : a, width: o.x ? d : f.w, height: o.x ? f.h : d, fill: fill }, parent);
   };
   V.refLine = function (parent, v, o) {
-    var f = o.frame, p = (o.x || o.y)(v), c = o.color || 'var(--ink-3)', s = o.x ? [p, f.y1, p, f.y0] : [f.x0, p, f.x1, p], g = V.el('g', { class: 'k-refline' }, parent);
+    var f = o.frame, p = (o.x || o.y)(v), c = V.css(o.color || 'viz-ink'), s = o.x ? [p, f.y1, p, f.y0] : [f.x0, p, f.x1, p], g = V.el('g', { class: 'k-refline' }, parent);
     if (p < (o.x ? f.x0 : f.y1) - 0.5 || p > (o.x ? f.x1 : f.y0) + 0.5) return { el: g, seg: null };
-    V.el('line', { x1: s[0], y1: s[1], x2: s[2], y2: s[3], stroke: c, 'stroke-width': o.width || 1.5, 'stroke-dasharray': o.dash === false ? null : o.dash || '5 4' }, g);
+    V.el('line', { x1: s[0], y1: s[1], x2: s[2], y2: s[3], stroke: c, 'stroke-width': o.width || 1.25, 'stroke-dasharray': o.dash === false ? null : o.dash || '4 3', 'stroke-linecap': 'round' }, g);
     s.push(o.width || 1.5);
     if (o.label) {
       var e = o.end || (o.x ? 'top' : 'right'), xx = o.x ? p : e === 'left' ? f.x0 : f.x1, yy = o.x ? (e === 'bottom' ? f.y0 - 10 : f.y1 + 10) : p;
@@ -33,6 +33,7 @@
     if (Math.abs(w[1]) >= Math.abs(w[0])) { if (!w[1]) return null; s = [o.x(X[0]), o.y(-(w[0] * X[0] + w[2]) / w[1]), o.x(X[1]), o.y(-(w[0] * X[1] + w[2]) / w[1])]; }
     else s = [o.x(-(w[1] * Y[0] + w[2]) / w[0]), o.y(Y[0]), o.x(-(w[1] * Y[1] + w[2]) / w[0]), o.y(Y[1])];
     var c = V.clipSeg(s, o.frame);
-    return c && V.el('line', { x1: c[0].toFixed(2), y1: c[1].toFixed(2), x2: c[2].toFixed(2), y2: c[3].toFixed(2), stroke: o.color || 'var(--ink-2)', 'stroke-width': o.width || 2, 'stroke-dasharray': o.dash || null }, parent);
+    if (c && !o.dash) V.el('line', { class: 'k-under', x1: c[0].toFixed(2), y1: c[1].toFixed(2), x2: c[2].toFixed(2), y2: c[3].toFixed(2), 'stroke-width': (o.width || 2) + 4 }, parent);
+    return c && V.el('line', { x1: c[0].toFixed(2), y1: c[1].toFixed(2), x2: c[2].toFixed(2), y2: c[3].toFixed(2), stroke: V.css(o.color || 'viz-ink'), 'stroke-width': o.width || 2, 'stroke-linecap': 'round', 'stroke-dasharray': o.dash || null }, parent);
   };
 })(window.Kit);

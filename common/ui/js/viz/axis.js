@@ -2,7 +2,7 @@
    V.axes(svg, {x, y, frame, xTicks, yTicks, xLabel, yLabel, fmtX, fmtY, grid, xMinor, yMinor}) vẽ lưới mờ + trục + nhãn, trả <g>.
    V.fmt(v, d) → số chung cho nhãn (d chữ số thập phân; bỏ d: tự gọn, dạng mũ khi quá lớn / nhỏ), luôn dùng dấu trừ "−", không có "−0".
    V.minus(s) → đổi dấu "-" đứng trước một số trong chuỗi thành "−" (nhãn trục, V.bind, V.bars tự gọi).
-   yLabel đứng dọc; lề trái hẹp tới mức đè số của trục thì tự nằm ngang trên trục (chừa m.t ≥ 20) hoặc trong khung.
+   Lưới ngang, một vạch đáy; vạch trục Y chỉ hiện khi grid là 'both' / false, hoặc yLine: true. yLabel đứng dọc; lề trái hẹp tới mức đè số của trục thì tự nằm ngang trên trục (chừa m.t ≥ 20) hoặc trong khung.
    x, y là thang V.linear hoặc V.log đã khớp với frame. xMinor / yMinor: true (lấy scale.minor(), thang log) hoặc mảng giá trị → vạch phụ ngắn. */
 (function (Kit) {
   'use strict';
@@ -32,13 +32,14 @@
     }
     var ax = V.el('g', { class: 'k-axis' }, g);
     V.el('line', { x1: f.x0, x2: f.x1, y1: f.y0, y2: f.y0 }, ax);
-    V.el('line', { x1: f.x0, x2: f.x0, y1: f.y0, y2: f.y1 }, ax);
+    var side = o.yLine == null ? o.grid === false || o.grid === 'both' : o.yLine;   // đã có lưới ngang thì bỏ vạch dọc cho nhẹ hình
+    if (side) V.el('line', { x1: f.x0, x2: f.x0, y1: f.y0, y2: f.y1 }, ax);
     xt.forEach(function (v) {
       V.el('line', { x1: x(v), x2: x(v), y1: f.y0, y2: f.y0 + 4 }, ax);
       V.text(ax, x(v), f.y0 + 16, V.minus(fx(v)), { 'text-anchor': 'middle' });
     });
     yt.forEach(function (v) {
-      V.el('line', { x1: f.x0 - 4, x2: f.x0, y1: y(v), y2: y(v) }, ax);
+      if (side) V.el('line', { x1: f.x0 - 4, x2: f.x0, y1: y(v), y2: y(v) }, ax);
       V.text(ax, f.x0 - 7, y(v) + 4, V.minus(fy(v)), { 'text-anchor': 'end' });
     });
     var xm = o.xMinor === true ? (x.minor ? x.minor() : []) : (o.xMinor || []);

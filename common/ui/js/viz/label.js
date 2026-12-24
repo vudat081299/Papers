@@ -6,6 +6,7 @@
      boxes: hình phải tránh, [{x0, y0, x1, y1}] hoặc hình tròn [{x, y, r}]; segs: đoạn thẳng phải tránh, [[x1, y1, x2, y2, độ dày]].
      Một hình nên gọi một V.labels cho mọi nhãn, thì chúng mới tránh được nhau. Nhãn giữ chỗ cũ khi còn tốt (kéo điểm không nhảy loạn),
      tự xếp lại khi V.minFont đổi cỡ chữ.
+   color: màu của thứ được ghi tên; chữ tự đậm lên cho đủ tương phản (V.textColor).
    V.label(parent, x, y, text, {r, prefer, class, color, box, boxes, segs}) — một nhãn quanh một điểm; trả như V.labels.
    V.segs(points, x, y, width) → segs của một đường cong đã vẽ bằng V.line, để nhãn tránh nó.
    V.place(items, {box, boxes, segs}) → [{x, y, id, far}] — phần tính, cho helper khác: item {w, h, cands: [{x, y, cost, id, far, ax, ay}]}, (x, y) là tâm hộp chữ.
@@ -100,7 +101,7 @@
         if (!p) p = pool[key] = { line: V.el('line', { class: 'k-leader', visibility: 'hidden' }, g), t: V.text(g, 0, 0, '', { 'text-anchor': 'middle' }) };
         seen[key] = 1;
         p.t.setAttribute('class', (it.class || 'k-t-strong') + ' k-t-halo' + (it.dim ? ' is-dim' : ''));
-        p.t.style.fill = it.color || '';
+        p.t.style.fill = it.color ? V.textColor(it.color) : '';
         var txt = V.minus(it.text);
         if (p.t.textContent !== txt) p.t.textContent = txt;
         p.b = V.textBox(p.t);

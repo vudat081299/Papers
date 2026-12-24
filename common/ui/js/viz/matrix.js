@@ -2,6 +2,7 @@
    const m = V.matrix(container, M, {name, rows, cols, editable, step, digits, label, fit, onChange});
    name: chữ in đậm bên trái (TeX được: 'Q'); rows / cols: nhãn hàng / cột (không có rows thì không có cột nhãn);
    fit: true — ô tự hẹp lại (tới 2.2em, không cắt số dài nhất) khi khung hẹp; editable: ô là <input type=number>;
+   heat: ô tô nhạt theo độ lớn, dương ngọc, âm san hô (mặc định bật; false: tắt; số: giá trị đậm nhất, bỏ trống = |giá trị| lớn nhất);
    onChange(M) gọi mỗi lần sửa (M là bản sao số). m.get(), m.set(M), m.mark(r, c, cls) tô hàng r (c bỏ trống)
    hoặc ô (r, c) bằng class cls (mặc định 'is-hl'); m.mark(null) bỏ tô. */
 (function (Kit) {
@@ -42,15 +43,26 @@
       [o.name ? Kit.h('span', { class: 'k-matrix__name' }, o.name) : null, Kit.h('div', { class: 'k-matrix__br' }, table)]);
     container.appendChild(root);
     function fmt(v) { return isFinite(v) ? String(+v.toFixed(digits)) : '—'; }
+    function heat() {
+      if (o.heat === false) return;
+      var top = typeof o.heat === 'number' ? o.heat : Math.max.apply(null, [].concat.apply([], M).map(function (v) { return isFinite(v) ? Math.abs(v) : 0; })) || 1;
+      cells.forEach(function (row, i) { row.forEach(function (c, j) {
+        var v = M[i][j];
+        c.td.style.setProperty('--k-heat', isFinite(v) ? Math.round(52 * Math.min(1, Math.abs(v) / top)) + '%' : '0%');
+        c.td.classList.toggle('is-neg', v < 0);
+      }); });
+    }
     function set(m) {
       M = m.map(function (r) { return r.slice(); });
       cells.forEach(function (row, i) { row.forEach(function (c, j) {
         if (o.editable) { if (document.activeElement !== c.el) c.el.value = fmt(M[i][j]); }
         else c.el.textContent = V.minus(fmt(M[i][j]));
       }); });
+      heat();
     }
     function changed() {
       cells.forEach(function (row, i) { row.forEach(function (c, j) { var v = parseFloat(c.el.value); M[i][j] = isFinite(v) ? v : 0; }); });
+      heat();
       if (o.onChange) o.onChange(get());
     }
     function get() { return M.map(function (r) { return r.slice(); }); }

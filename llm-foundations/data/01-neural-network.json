@@ -126,7 +126,7 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Mũi tên càng dày, |weight| càng lớn; xanh dương = weight dương, cam = weight âm; nét đứt mờ là input đang bằng 0 nên không góp gì.",
+                    "Mũi tên càng dày, |weight| càng lớn; xanh ngọc = weight dương, đỏ cam = weight âm; nét đứt mờ là input đang bằng 0 nên không góp gì.",
                     "Decision: go = đi, stay = không đi; leaning go / leaning stay = hơi nghiêng về một phía.",
                     "Kéo $b$ từ −0.2 xuống −0.7 (vẫn tắt x₃): chỉ trời nắng thì không đủ nữa ($z=-0.10$), phải có cả bạn đi cùng ($z=0.30$, $\\sigma=0.574$). Xuống −1.5 thì không tổ hợp nào vượt 0.5.",
                     "Đổi dấu $w_3$: \"sắp thi\" thành lý do để đi.",
@@ -201,7 +201,7 @@
           "title": "XOR: one straight line is not enough",
           "goal": "Thấy một neuron (một đường thẳng) không tách được XOR, còn 2 neuron ẩn + ReLU thì được — và bỏ ReLU thì lại mất khả năng ấy.",
           "caption": [
-            "Ở mode A, kéo $w_1, w_2, b$ để xoay và dời đường thẳng, thử tách hai chấm cam khỏi hai chấm xám. Rồi chuyển sang B và C.",
+            "Ở mode A, kéo $w_1, w_2, b$ để xoay và dời đường thẳng, thử tách hai chấm đỏ cam khỏi hai chấm xám. Rồi chuyển sang B và C.",
             "**Để ý:** A không bao giờ đạt 4/4. B đạt 4/4 vì vùng \"1\" là một *dải* giữa hai đường song song. C bỏ ReLU nên lại chỉ còn một đường thẳng.",
             {
               "type": "details",
@@ -210,7 +210,7 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Chấm cam = XOR bằng 1, chấm xám = XOR bằng 0; chấm có vòng đỏ là bị phân loại sai.",
+                    "Chấm đỏ cam = XOR bằng 1, chấm xám = XOR bằng 0; chấm có vòng đỏ là bị phân loại sai.",
                     "Nền tô theo output của mạng (đậm = gần 1); nét đứt là nơi output bằng 0.5. Ngưỡng 0.5 chỉ là quy ước của hình.",
                     "Mode B: dải giữa hai đường song song là thứ một đường thẳng không làm được. Mode C mất khả năng ấy vì thiếu phi tuyến."
                   ]

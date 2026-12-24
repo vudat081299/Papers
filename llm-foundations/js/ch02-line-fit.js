@@ -1,7 +1,7 @@
 /* ch02-line-fit.js — "Gradient descent khớp một đường thẳng" (chương 02, mục #line-fit).
    Dữ liệu (1, 2.1), (2, 3.9), (3, 6.2), (4, 7.8); ŷ = w·x + b; L = mean((ŷ − y)²);
    ∂L/∂w = mean(2(ŷ − y)x), ∂L/∂b = mean(2(ŷ − y)); cập nhật đồng thời. Xuất phát w = b = 0; tối đa 300 bước.
-   Trái: 4 điểm, V.boundary vẽ đường hiện tại và đường tốt nhất, đoạn cam = sai số. Phải: loss theo bước, trục dọc log10, V.refLine = loss nhỏ nhất.
+   Trái: 4 điểm, V.boundary vẽ đường hiện tại và đường tốt nhất, đoạn đỏ cam = sai số. Phải: loss theo bước, trục dọc log10, V.refLine = loss nhỏ nhất.
    Kiểm (data/02-learning.json): η = 0.05 → L 29.725 → 0.862 → 0.075; bước 10: 0.046; bước 200: 0.021. OLS: w = 1.94, b = 0.15. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';

@@ -1,6 +1,6 @@
 /* components/gallery-thumbs.js — hình thu nhỏ của từng loại diagram, cho lưới gallery.js (data-thumb="tên").
    Mỗi hình là bản thu nhỏ của diagram thật trên khung 200 × 128 (vùng vẽ 14…186 × 12…116), không chữ: chữ thay bằng vạch tb().
-   Màu: chỉ token --th-* (tokens/colors.css), gọi bằng tên ngắn: g1…g5 (ngọc, nhạt → đậm), a / a1 (màu điểm và nền nhạt của nó), card, edge, grid,
+   Màu: chỉ token --viz-* (tokens/colors.css), gọi bằng tên ngắn: g1…g5 (ngọc, nhạt → đậm), a / a1 (màu điểm và nền nhạt của nó), card, edge, grid,
    axis, ink, mute; số 0…1 là một bậc trên thang màu g1 → g5 (ô heatmap). Mỗi hình: ngọc + một màu điểm. IRIS: các hình dùng màu điểm chàm thay cho san hô.
    Nét: lưới .75, trục 1, đường chính 2.2. Đường cong tính bằng công thức thật (curve), điểm lấy từ chính công thức ấy.
    Thêm hình: T['tên'] = function () { return chuỗi phần tử; }. Id gradient tự sinh, không trùng giữa các SVG.
@@ -12,7 +12,8 @@ Kit.define('thumbs', function () {
   var ATTR = { f: 'fill', fo: 'fill-opacity', s: 'stroke', so: 'stroke-opacity', w: 'stroke-width', da: 'stroke-dasharray', o: 'opacity', k: 'class', tf: 'transform' };
 
   function n2(v) { return Math.round(v * 100) / 100; }
-  function tok(c) { return 'var(--th-' + (c === 'a' ? accent : c === 'a1' ? accent + '1' : c) + ')'; }
+  /* Màu lấy từ --viz-* của trang (cùng bộ với Kit.viz), nên data-k-palette đổi được cả hình thu nhỏ. */
+  function tok(c) { return 'var(--viz-' + (/^g\d$/.test(c) ? c.slice(1) : c === 'a' ? (accent === 'b' ? 'alt' : 'hot') : c === 'a1' ? (accent === 'b' ? 'alt-soft' : 'hot-soft') : c) + ')'; }
   function col(c) {
     if (typeof c !== 'number') return /^(none|url)/.test(c) ? c : tok(c);
     var lo = c < .5;

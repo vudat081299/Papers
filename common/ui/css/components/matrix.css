@@ -1,29 +1,31 @@
 /* MA TRẬN NHỎ — .k-matrix do Kit.viz.matrix dựng (viz/matrix.js): tên + bảng trong ngoặc vuông, ô sửa được hoặc chỉ đọc.
-   --k-mx: bề rộng một ô, V.matrix({fit: true}) tự đặt theo bề rộng khung. Ô tô sáng: td.is-hl (nền nhấn), td.is-hl-2 (nền màu so sánh). */
+   --k-mx: bề rộng một ô, V.matrix({fit: true}) tự đặt theo bề rộng khung. Ô tô nhạt theo độ lớn (--k-heat, .is-neg: âm). Ô đang nói tới: td.is-hl (khung chàm), td.is-hl-2 (khung màu so sánh). */
 .k-matrix { display: inline-flex; align-items: center; gap: var(--s2); max-width: 100%; }
 .k-matrix__name { color: var(--ink); font: 650 var(--fs-md)/1 var(--mono); }
-.k-matrix__br { position: relative; padding: 2px 6px; border-right: 2px solid var(--ink-3); border-left: 2px solid var(--ink-3); }
-.k-matrix__br::before, .k-matrix__br::after { content: ""; position: absolute; top: 0; bottom: 0; width: 5px; border-top: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); }
-.k-matrix__br::before { left: -2px; }
-.k-matrix__br::after { right: -2px; }
-.k-matrix__grid { border-collapse: separate; border-spacing: 2px; margin: 0; font: 500 13px/1.2 var(--mono); }
+.k-matrix__br { position: relative; padding: 2px 6px; border-right: 1.75px solid var(--viz-axis); border-left: 1.75px solid var(--viz-axis); }
+.k-matrix__br::before, .k-matrix__br::after { content: ""; position: absolute; top: 0; bottom: 0; width: 5px; border-top: 1.75px solid var(--viz-axis); border-bottom: 1.75px solid var(--viz-axis); }
+.k-matrix__br::before { left: -1.75px; }
+.k-matrix__br::after { right: -1.75px; }
+.k-matrix__grid { border-collapse: separate; border-spacing: 3px; margin: 0; font: 500 13px/1.2 var(--mono); }
 .k-matrix__grid th { padding: 0 4px; color: var(--ink-3); font: 500 11px/1.2 var(--mono); text-align: center; white-space: nowrap; }
 .k-matrix__grid tbody th { text-align: right; }
-.k-matrix__grid td { padding: 0; border: 1px solid transparent; border-radius: var(--r-xs); text-align: center; transition: background var(--dur) var(--ease); }
+.k-matrix__grid td { padding: 0; border-radius: 5px; text-align: center; transition: background var(--dur) var(--ease); }
+.k-matrix__grid td:has(> .k-matrix__v, > .k-matrix__in) { --k-bg: color-mix(in oklab, var(--viz-3) var(--k-heat, 0%), color-mix(in oklab, var(--viz-grid) 45%, var(--viz-card))); background: var(--k-bg); }
+.k-matrix__grid td.is-neg:has(> *) { --k-bg: color-mix(in oklab, var(--viz-hot) var(--k-heat, 0%), color-mix(in oklab, var(--viz-grid) 45%, var(--viz-card))); }
 .k-matrix__v { display: inline-block; min-width: var(--k-mx, 3.4em); padding: 4px 4px; color: var(--ink); }
 .k-matrix__in {
   width: var(--k-mx, 3.6em); height: var(--h-sm); padding: 0 4px; border: 1px solid var(--line-strong); border-radius: var(--r-xs);
-  background: var(--surface); color: var(--ink); font: inherit; text-align: center; -moz-appearance: textfield; appearance: textfield;
+  background: transparent; color: var(--ink); font: inherit; text-align: center; -moz-appearance: textfield; appearance: textfield;
 }
 .k-matrix__in::-webkit-inner-spin-button, .k-matrix__in::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
 .k-matrix[style*="--k-mx"] :is(.k-matrix__in, .k-matrix__v) { padding-inline: 0; }   /* đang co: chỗ dành hết cho số */
 .k-matrix__in { --ring-gap: -1px; }   /* ô sát nhau: vòng focus nằm đúng trên viền */
 .k-matrix__in:focus { border-color: var(--ink); }
-.k-matrix__grid td.is-hl { border-color: var(--accent-strong); background: var(--accent-soft); }
-.k-matrix__grid td.is-hl-2 { background: color-mix(in srgb, var(--c2) 14%, transparent); border-color: var(--c2); }
+.k-matrix__grid td.is-hl { box-shadow: 0 0 0 2px var(--c, var(--c3)); }
+.k-matrix__grid td.is-hl-2 { box-shadow: 0 0 0 2px var(--c2); }
 /* Ô sửa được đã có viền riêng: đổi màu viền ấy, không thêm khung thứ hai. */
-.k-matrix__grid td:has(> .k-matrix__in) { border: 0; }
-.k-matrix__grid td.is-hl > .k-matrix__in { border-color: var(--accent-strong); }
-.k-matrix__grid td.is-hl-2 > .k-matrix__in { border-color: var(--c2); }
+.k-matrix__grid td:is(.is-hl, .is-hl-2):has(> .k-matrix__in) { box-shadow: none; }
+.k-matrix__grid td.is-hl > .k-matrix__in { border: 2px solid var(--c, var(--c3)); }
+.k-matrix__grid td.is-hl-2 > .k-matrix__in { border: 2px solid var(--c2); }
 @media (pointer: coarse) { .k-matrix__in { height: var(--h-touch); font-size: 16px; } }
 

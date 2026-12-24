@@ -1,7 +1,7 @@
 /* ch02-gd-ball.js — "Gradient descent trên đường cong loss" (chương 02, mục #learning-rate).
    L(w) = (w − 3)², w_{k+1} = w_k − η·2(w_k − 3) ⇔ w_{k+1} − 3 = (1 − 2η)(w_k − 3). Tối đa 30 bước; |w| > 1e4 → "Diverged".
    Khung nhìn tự co giãn quanh 3: nửa bề rộng r ∈ [4, 15] (tối đa w ∈ [−12, 18]), trục L ∈ [0, min(250, r²)], phần vượt bị cắt.
-   Tiếp tuyến (V.tangent, c4) khác màu đường cong; bảng lịch sử chừa sẵn 6 hàng rồi cuộn. Trên điện thoại chỉ thanh trượt η dính đáy màn.
+   Tiếp tuyến (V.tangent, c3) khác màu đường cong; bảng lịch sử chừa sẵn 6 hàng rồi cuộn. Trên điện thoại chỉ thanh trượt η dính đáy màn.
    Kiểm (data/02-learning.json, bảng η): w0 = 0, sau 8 bước: η 0.05 → 1.709; 0.4 → 3.000; 0.9 → 2.497; 1.1 → −9.900. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
@@ -31,7 +31,7 @@
 
   var plotBox = Kit.h('div'), scroll = Kit.h('div', { class: 'k-sheet__scroll' });
   stage.appendChild(plotBox);
-  V.legend(stage, [{ label: 'loss L(w)', kind: 'area', color: 'c1' }, { label: 'current w', kind: 'dot', color: 'c2' }, { label: 'steps', kind: 'line', color: 'c2' }, { label: 'tangent (slope)', kind: 'line', color: 'c4' }]);
+  V.legend(stage, [{ label: 'loss L(w)', kind: 'area', color: 'c1' }, { label: 'current w', kind: 'dot', color: 'c2' }, { label: 'steps', kind: 'line', color: 'c2' }, { label: 'tangent (slope)', kind: 'line', color: 'c3' }]);
   stage.appendChild(Kit.h('div', { class: 'k-sheet k-mb-0', style: 'margin-top: var(--s3)' }, scroll));
 
   function fmt(v, d) {
@@ -72,7 +72,7 @@
     tr.forEach(function (w, i) { if (vis(w) && i < tr.length - 1) V.marker(g, 'dot', x(w), y(L(w)), { r: 3.5, color: 'var(--c2)' }); });
     if (off) V.text(svg, (fr.x0 + fr.x1) / 2, fr.y1 + 28, st.diverged ? 'Diverged: w ran off to ' + fmt(wk, 0) : 'Off the chart (w = ' + fmt(wk, 2) + ')', { 'text-anchor': 'middle', class: 'k-t-strong k-t-halo' });
     else {
-      V.tangent(g, L, wk, { x: x, y: y, frame: fr, slope: 2 * (wk - 3), len: 130, color: 'var(--c4)', width: 2.5, point: false });
+      V.tangent(g, L, wk, { x: x, y: y, frame: fr, slope: 2 * (wk - 3), len: 130, color: 'c3', width: 2.5, point: false });
       V.marker(g, 'dot', x(wk), y(L(wk)), { r: 7, color: 'var(--c2)' });
     }
     V.label(svg, x(3), min.seg[1] + 8, 'min at w = 3', { r: 2, prefer: ['e', 'w'], class: 'k-t-muted', box: fr, segs: segs.concat([min.seg]) });

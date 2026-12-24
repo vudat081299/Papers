@@ -40,19 +40,21 @@
   --danger: #c03a22;
   --analogy: #8648b5;
   --star: #10936a;
-  /* Dữ liệu (biểu đồ). Kit.viz đọc các biến này nên biểu đồ đổi màu theo theme. */
-  --c1: #2563eb;   /* chuỗi chính, giá trị dương */
-  --c2: #c2410c;   /* chuỗi so sánh, giá trị âm */
-  --c3: #0a7a3c;
-  --c4: #7c3aed;
-  --c5: #be185d;
-  --c6: #0f766e;
-  --c-axis: var(--ink-4);
-  --c-grid: color-mix(in srgb, var(--ink) 9%, transparent);
-  /* Hình thu nhỏ của lưới gallery (js/components/gallery-thumbs.js): một họ ngọc g1 → g5 (nhạt → đậm), hai màu điểm a (san hô), b (chàm); mỗi hình chỉ dùng một màu điểm */
-  --th-bg: #ffffff; --th-bg-2: #f1f8f4; --th-card: #ffffff; --th-edge: #d3ded7; --th-grid: #e7eeea; --th-axis: #a3b0a9; --th-ink: #51635a; --th-mute: #c3cec8; --th-shadow: rgba(12, 62, 43, .07);
-  --th-g1: #e0f4e9; --th-g2: #a4dfc2; --th-g3: #4dbd8c; --th-g4: #10936a; --th-g5: #0a5a44;
-  --th-a: #f08066; --th-a1: #fdece6; --th-b: #7a78e8; --th-b1: #eeedfd;
+  /* HÌNH (Kit.viz, js/components/gallery-thumbs.js) — một bộ màu cho cả hình thu nhỏ lẫn hình thật; cách đổi màu: common/ui/README.md, mục Đổi màu hình.
+     Thang ngọc 1 → 5 (nhạt → đậm; ô heatmap, vùng tô); hot (san hô), alt (chàm): màu điểm, mỗi hình một màu, kèm nền nhạt -soft. */
+  --viz-1: #e0f4e9; --viz-2: #a4dfc2; --viz-3: #4dbd8c; --viz-4: #10936a; --viz-5: #0a5a44;
+  --viz-hot: #f08066; --viz-hot-soft: #fdece6; --viz-alt: #7a78e8; --viz-alt-soft: #eeedfd;
+  --viz-bg: #ffffff; --viz-bg-2: #f1f8f4; --viz-card: #ffffff; --viz-edge: #d3ded7; --viz-grid: #e7eeea; --viz-axis: #a3b0a9; --viz-ink: #51635a; --viz-mute: #c3cec8; --viz-shadow: rgba(12, 62, 43, .07);
+  --viz-lift: 100%;            /* bảng màu tự pha ([data-k-palette]): phần màu gốc giữ lại; theme tối pha thêm chữ sáng */
+  /* Màu chuỗi: nét ≥ 3:1 trên nền hình. c1–c3 phân biệt được cả với người mù màu đỏ – lục; c4–c6 kèm nhãn hoặc nét khác. Chữ có màu: V.textColor / .k-t-c (≥ 4.5:1). */
+  --c1: #10936a;   /* chuỗi chính, giá trị dương */
+  --c2: #dd5535;   /* chuỗi so sánh, giá trị âm */
+  --c3: #6c69e0;
+  --c4: #8f6a12;
+  --c5: #1f7fa8;
+  --c6: #b04a86;
+  --c-axis: var(--viz-axis);
+  --c-grid: var(--viz-grid);
   --dim: .7;        /* độ mờ của phần "không đang nói tới" (.is-dim): chữ --ink-3 mờ vẫn ≥ 3:1 */
 }
 @media (prefers-color-scheme: dark) {
@@ -71,12 +73,11 @@
     --shadow: 0 30px 80px -20px rgba(0, 0, 0, .9);
     --shadow-dock: 0 -1px 0 var(--line), 0 -12px 20px -14px rgba(0, 0, 0, .9);
     --note: #a3a8ff; --tip: #50d9a8; --warn: #f0c063; --danger: #ff9576; --analogy: #cfa3ee; --star: #50d9a8;
-    --c1: #7aa7ff; --c2: #fb923c; --c3: #5be08f; --c4: #b794ff; --c5: #f472b6; --c6: #2dd4bf;
-    --c-grid: color-mix(in srgb, var(--ink) 10%, transparent);
-    /* --th-*: g1 → g5 đi từ tối tới sáng, để ô "nhiều" vẫn nổi trên nền tối */
-    --th-bg: #121916; --th-bg-2: #0c110f; --th-card: #1b2420; --th-edge: #35443d; --th-grid: #202a25; --th-axis: #55655d; --th-ink: #b5c5bd; --th-mute: #45534c; --th-shadow: rgba(0, 0, 0, .32);
-    --th-g1: #153025; --th-g2: #22614a; --th-g3: #30a078; --th-g4: #50d9a8; --th-g5: #bcf7de;
-    --th-a: #ff9576; --th-a1: #3b241d; --th-b: #a3a0ff; --th-b1: #262545;
+    /* --viz-*: 1 → 5 đi từ tối tới sáng, để ô "nhiều" vẫn nổi trên nền tối */
+    --viz-bg: #121916; --viz-bg-2: #0c110f; --viz-card: #1b2420; --viz-edge: #35443d; --viz-grid: #202a25; --viz-axis: #55655d; --viz-ink: #b5c5bd; --viz-mute: #45534c; --viz-shadow: rgba(0, 0, 0, .32);
+    --viz-1: #153025; --viz-2: #22614a; --viz-3: #30a078; --viz-4: #50d9a8; --viz-5: #bcf7de;
+    --viz-hot: #ff9576; --viz-hot-soft: #3b241d; --viz-alt: #a3a0ff; --viz-alt-soft: #262545; --viz-lift: 68%;
+    --c1: #50d9a8; --c2: #f58464; --c3: #a3a0ff; --c4: #f2ca62; --c5: #3fa9c8; --c6: #f4bce2;
     --dim: .66;
   }
 }
@@ -95,13 +96,33 @@ html.dark {
   --shadow: 0 30px 80px -20px rgba(0, 0, 0, .9);
   --shadow-dock: 0 -1px 0 var(--line), 0 -12px 20px -14px rgba(0, 0, 0, .9);
   --note: #a3a8ff; --tip: #50d9a8; --warn: #f0c063; --danger: #ff9576; --analogy: #cfa3ee; --star: #50d9a8;
-  --c1: #7aa7ff; --c2: #fb923c; --c3: #5be08f; --c4: #b794ff; --c5: #f472b6; --c6: #2dd4bf;
-  --c-grid: color-mix(in srgb, var(--ink) 10%, transparent);
-  /* --th-*: g1 → g5 đi từ tối tới sáng, để ô "nhiều" vẫn nổi trên nền tối */
-  --th-bg: #121916; --th-bg-2: #0c110f; --th-card: #1b2420; --th-edge: #35443d; --th-grid: #202a25; --th-axis: #55655d; --th-ink: #b5c5bd; --th-mute: #45534c; --th-shadow: rgba(0, 0, 0, .32);
-  --th-g1: #153025; --th-g2: #22614a; --th-g3: #30a078; --th-g4: #50d9a8; --th-g5: #bcf7de;
-  --th-a: #ff9576; --th-a1: #3b241d; --th-b: #a3a0ff; --th-b1: #262545;
+  /* --viz-*: 1 → 5 đi từ tối tới sáng, để ô "nhiều" vẫn nổi trên nền tối */
+  --viz-bg: #121916; --viz-bg-2: #0c110f; --viz-card: #1b2420; --viz-edge: #35443d; --viz-grid: #202a25; --viz-axis: #55655d; --viz-ink: #b5c5bd; --viz-mute: #45534c; --viz-shadow: rgba(0, 0, 0, .32);
+  --viz-1: #153025; --viz-2: #22614a; --viz-3: #30a078; --viz-4: #50d9a8; --viz-5: #bcf7de;
+  --viz-hot: #ff9576; --viz-hot-soft: #3b241d; --viz-alt: #a3a0ff; --viz-alt-soft: #262545; --viz-lift: 68%;
+  --c1: #50d9a8; --c2: #f58464; --c3: #a3a0ff; --c4: #f2ca62; --c5: #3fa9c8; --c6: #f4bce2;
   --dim: .66;
+}
+/* --th-*: tên cũ của --viz-*. */
+:root {
+  --th-bg: var(--viz-bg); --th-bg-2: var(--viz-bg-2); --th-card: var(--viz-card); --th-edge: var(--viz-edge); --th-grid: var(--viz-grid); --th-axis: var(--viz-axis); --th-ink: var(--viz-ink); --th-mute: var(--viz-mute); --th-shadow: var(--viz-shadow);
+  --th-g1: var(--viz-1); --th-g2: var(--viz-2); --th-g3: var(--viz-3); --th-g4: var(--viz-4); --th-g5: var(--viz-5); --th-a: var(--viz-hot); --th-a1: var(--viz-hot-soft); --th-b: var(--viz-alt); --th-b1: var(--viz-alt-soft);
+}
+/* BẢNG MÀU HÌNH — data-k-palette="tên" trên <html>, một khối bao, một figure.k-viz hoặc một svg: mọi hình bên trong đổi theo, đúng ở cả hai theme.
+   Màu riêng: thuộc tính để trống, đặt --pal (chính), --pal-hot, --pal-alt trong style. Đổi lẻ một biến (--c2, --viz-3…) thì đặt thẳng biến ấy, không cần thuộc tính. */
+[data-k-palette] { --pal: #10936a; --pal-hot: #dd5535; --pal-alt: #6c69e0; }
+[data-k-palette=iris] { --pal: #5f5bd6; --pal-hot: #dd5535; --pal-alt: #10936a; }
+[data-k-palette=ocean] { --pal: #1f7fa8; --pal-hot: #d8622b; --pal-alt: #7a5cc8; }
+[data-k-palette=ember] { --pal: #d0502f; --pal-hot: #1f7fa8; --pal-alt: #6c69e0; }
+[data-k-palette=slate] { --pal: #52666f; --pal-hot: #dd5535; --pal-alt: #6c69e0; }
+[data-k-palette=ocean][data-k-palette], [data-k-palette=ember][data-k-palette] { --c5: color-mix(in oklab, #10936a var(--viz-lift), var(--ink)); }   /* lam đã là c1 / c2 của bảng này */
+[data-k-palette][data-k-palette] {
+  --viz-4: color-mix(in oklab, var(--pal) var(--viz-lift), var(--ink)); --viz-5: color-mix(in oklab, var(--pal) 58%, var(--ink));
+  --viz-1: color-mix(in oklab, var(--pal) 14%, var(--viz-card)); --viz-2: color-mix(in oklab, var(--pal) 42%, var(--viz-card)); --viz-3: color-mix(in oklab, var(--pal) 74%, var(--viz-card));
+  --viz-hot: color-mix(in oklab, var(--pal-hot) 82%, var(--viz-card)); --viz-hot-soft: color-mix(in oklab, var(--pal-hot) 13%, var(--viz-card));
+  --viz-alt: color-mix(in oklab, var(--pal-alt) 90%, var(--viz-card)); --viz-alt-soft: color-mix(in oklab, var(--pal-alt) 13%, var(--viz-card));
+  --viz-bg-2: color-mix(in oklab, var(--pal) 5%, var(--viz-bg)); --viz-edge: color-mix(in oklab, var(--pal) 14%, var(--line)); --viz-grid: color-mix(in oklab, var(--pal) 7%, var(--line-2));
+  --c1: var(--viz-4); --c2: color-mix(in oklab, var(--pal-hot) var(--viz-lift), var(--ink)); --c3: color-mix(in oklab, var(--pal-alt) var(--viz-lift), var(--ink)); --c-grid: var(--viz-grid);
 }
 /* Màu pha (tính từ màu gốc, nên không cần khai lại ở theme tối) */
 :root {

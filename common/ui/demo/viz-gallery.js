@@ -201,7 +201,7 @@
     var row = h('div', { class: 'k-viz__panels', style: '--k-panel-min: 200px' }); d.stage.appendChild(row);
     var ki = function (v) { return name === 'blur' ? '1/9' : V.fmt(v); };
     var go = function (r, c) { move(r, c); setPlay(false); };
-    var A = V.windowGrid(panel('Image 7 × 7'), img, { win: 3, gray: true, min: 0, max: 1, fmt: function (v) { return V.fmt(v, 1); }, label: 'Image, 3 by 3 window', onMove: go });
+    var A = V.windowGrid(panel('Image 7 × 7'), img, { win: 3, gray: 'ink', min: 0, max: 1, fmt: function (v) { return V.fmt(v, 1); }, label: 'Image, 3 by 3 window', onMove: go });
     var B = V.windowGrid(panel('Kernel 3 × 3'), KS[name], { diverging: true, fmt: ki, label: 'Kernel', maxW: 160 });
     var C = V.windowGrid(panel('Feature map 5 × 5'), conv(KS[name]), { diverging: true, fmt: function (v) { return V.fmt(v, 1); }, cell: 46, label: 'Feature map', onMove: go });
     function move(r, c) {

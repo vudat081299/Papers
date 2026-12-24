@@ -151,7 +151,7 @@
     legend.update([
       { label: sub('p', 'data', ', real'), kind: 'dotted', color: 'ink' }, { label: sub('p', 'g', ', generated'), kind: 'area', color: 'c3' },
       { label: st.mode === 'ideal' ? 'D*(x), optimal D' : 'D(x), learned D', kind: 'dash', color: 'c1' },
-      { label: 'z ~ N(0, 1); arrow to x = G(z) = μ + s·z', kind: 'dot', color: 'ink-3' }]);
+      { label: 'z ~ N(0, 1); arrow to x = G(z) = μ + s·z', kind: 'dot', color: 'c2' }]);
   }
 
   /* ---- điều khiển ---- */

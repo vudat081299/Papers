@@ -72,7 +72,7 @@
   [ed.el, ed.el.firstChild, Kit.$('table', ed.el)].concat(Kit.$$('input', ed.el)).forEach(function (e) { e.style.width = '100%'; });
   ed.el.style.maxWidth = '11em';
   var calc = stage.appendChild(Kit.h('p', { class: 'k-control__hint', style: 'margin: var(--s3) 0 0' }));
-  V.legend(stage, [{ label: 'current window', kind: 'box', color: 'c4' }, { label: 'negative', color: 'c2' }, { label: 'positive', color: 'c1' }]);
+  V.legend(stage, [{ label: 'current window', kind: 'box', color: 'c3' }, { label: 'negative', color: 'c2' }, { label: 'positive', color: 'c1' }]);
 
   function paint() {
     var I = IMG[st.img], K = kernel(), F = conv(I, K, st.relu), pi = Math.floor(st.pos / 3), pj = st.pos % 3, custom = st.ker === 'c';

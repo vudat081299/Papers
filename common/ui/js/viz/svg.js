@@ -1,5 +1,5 @@
 /* viz/svg.js — dựng SVG / canvas và tooltip nhỏ trong khung viz.
-   Xuất: V.svg(container, {w, h, label}) → <svg class="k-svg" viewBox="0 0 w h"> co giãn theo bề rộng;
+   Xuất: V.svg(container, {w, h, label, palette}) → <svg class="k-svg" viewBox="0 0 w h"> co giãn theo bề rộng; palette: bảng màu riêng của svg này (V.palette);
    V.el(tag, attrs, parent) → phần tử SVG; V.text(parent, x, y, str, attrs); V.clear(node); V.defs(svg) → <defs> của svg;
    V.canvas(container, {h, label}) → {canvas, ctx, w, h, resize()} (nét theo devicePixelRatio, tự đo lại khi đổi cỡ);
    V.tip(stage) → {show(x, y, text), hide()} — x, y tính theo pixel trong stage. */
@@ -24,13 +24,14 @@
   };
   /** <defs> con trực tiếp của svg (tạo nếu chưa có) — nơi marker.js, clip.js đặt định nghĩa. */
   V.defs = function (svg) { return svg.querySelector(':scope > defs') || V.el('defs', null, svg); };
-  V.clear = function (n) { while (n && n.firstChild) n.removeChild(n.firstChild); return n; };
+  V.clear = function (n) { if (n) n.__kGrad = null; while (n && n.firstChild) n.removeChild(n.firstChild); return n; };
   V.svg = function (container, o) {
     o = o || {};
     var w = o.w || 640, h = o.h || 360;
     var s = V.el('svg', { class: 'k-svg', viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, role: 'img', 'aria-label': o.label || 'Visualization', preserveAspectRatio: 'xMidYMid meet' });
     s.style.width = '100%'; s.style.height = 'auto';
     if (o.maxH) s.style.maxHeight = o.maxH + 'px';
+    if (o.palette) V.setPalette(s, o.palette);
     if (container) container.appendChild(s);
     s.W = w; s.H = h;
     return s;

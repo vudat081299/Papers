@@ -12,7 +12,7 @@
   var V = Kit.viz, h = Kit.h, A = V.arch = {};
   A.box = function (name, o) {
     o = o || {};
-    return h('div', { class: 'k-arch__box' + (o.io ? ' k-arch__box--io' : ''), 'data-step': o.step == null ? null : o.step, style: o.color ? '--c: ' + (/^[a-z][\w-]*$/.test(o.color) ? 'var(--' + o.color + ')' : o.color) : null },
+    return h('div', { class: 'k-arch__box' + (o.io ? ' k-arch__box--io' : ''), 'data-step': o.step == null ? null : o.step, style: o.color ? '--c: ' + V.css(o.color) : null },
       [h('b', null, name), o.note ? h('span', null, o.note) : null, o.shape ? h('span', { class: 'k-arch__shape' }, o.shape) : null, o.body ? h('div', { class: 'k-arch__body' }, o.body) : null]);
   };
   A.arrow = function () { return h('span', { class: 'k-arch__arrow', 'aria-hidden': 'true' }); };
@@ -47,9 +47,9 @@
       var R = root.getBoundingClientRect(), a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
       if (!R.width || b.left <= a.right) return;
       var x1 = a.right - R.left, x2 = b.left - R.left, y1 = port(a, o.fromAt) - R.top, y2 = port(b, o.toAt) - R.top, col = from.closest('.k-arch__col');
-      var mx = col ? Math.max(x1 + 4, col.getBoundingClientRect().right - R.left + 5) : x1 + 8, c = o.color || 'var(--c2)';   // đi dọc trong khe giữa hai cột
-      V.el('path', { d: 'M' + x1 + ',' + y1 + 'H' + mx + 'V' + y2 + 'H' + (x2 - 7), fill: 'none', stroke: c, 'stroke-width': 1.75, 'stroke-linejoin': 'round' }, svg);
-      V.vector(svg, x2 - 9.1, y2, x2, y2, { color: c, width: 1.75 });
+      var mx = col ? Math.max(x1 + 4, col.getBoundingClientRect().right - R.left + 5) : x1 + 8, c = V.css(o.color || 'c2'), rr = Math.min(8, Math.abs(y2 - y1) / 2, mx - x1, Math.max(1, x2 - 9 - mx)), dn = y2 > y1 ? 1 : -1;   // đi dọc trong khe giữa hai cột
+      V.el('path', { d: 'M' + x1 + ',' + y1 + 'H' + (mx - rr) + 'q' + rr + ',0 ' + rr + ',' + dn * rr + 'V' + (y2 - dn * rr) + 'q0,' + dn * rr + ' ' + rr + ',' + dn * rr + 'H' + (x2 - 7), fill: 'none', stroke: c, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+      V.vector(svg, x2 - 9.1, y2, x2, y2, { color: c, width: 2 });
     }
     draw();
     new ResizeObserver(draw).observe(root);

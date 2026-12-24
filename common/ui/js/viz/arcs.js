@@ -5,7 +5,7 @@
    Số trên cung có viền nền (k-t-halo), tự tránh các cung khác và các số khác.
    a.update(from, weights, {values, min}) — vẽ cung từ token `from` tới mỗi token j; độ dày và độ đậm ∝ weights[j] (0–1).
      weights[j] null / NaN = bị che (không vẽ, token mờ). values: true in số trên đỉnh cung (bỏ cung < min, mặc định 0.01).
-   a.onPick(fn) — bấm một token gọi fn(j). Token đang hỏi tô viền c2, cung màu c1. Màu đọc từ theme nên tự đổi sáng / tối. */
+   a.onPick(fn) — bấm một token gọi fn(j). Cung màu ngọc; token đang hỏi và cung nặng nhất mang màu accent (mặc định c3). opts.color, opts.accent đổi hai màu ấy. */
 (function (Kit) {
   'use strict';
   var V = Kit.viz;
@@ -15,29 +15,29 @@
     var gap = al ? al.cell : o.gap || 64;
     var W = al ? al.width || al.w : Math.max(n * gap, 300), H = o.h || 150, base = H - 34, pick = null;
     var svg = V.svg(container, { w: W, h: H + 7, label: o.label || 'Attention arcs' });
+    svg.style.setProperty('--k-on', V.css(o.accent || 'c3'));
     if (o.maxW) { svg.style.maxWidth = o.maxW + 'px'; svg.style.display = 'block'; svg.style.margin = '0 auto'; }
     var gArcs = V.el('g', null, svg), gTok = V.el('g', null, svg);
     var xs = tokens.map(function (_, i) { return al ? al.left + (i + 0.5) * al.cell : (i + 0.5) * W / n; });
     var toks = tokens.map(function (t, i) {
       var g = V.el('g', { class: 'k-arc-tok', tabindex: 0, role: 'button', 'aria-label': String(t) }, gTok);
       var ring = V.el('rect', { class: 'k-svg-ring', x: xs[i] - gap / 2 - 0.5, y: base + 0.5, width: gap + 1, height: fs + 19, rx: 9 }, g);
-      var r = V.el('rect', { x: xs[i] - gap / 2 + 3, y: base + 4, width: gap - 6, height: fs + 12, rx: 6 }, g);
+      var sh = V.el('rect', { class: 'k-shadow', x: xs[i] - gap / 2 + 3, y: base + 5.6, width: gap - 6, height: fs + 12, rx: 7 }, g);
+      var r = V.el('rect', { class: 'k-arc-tok__box', x: xs[i] - gap / 2 + 3, y: base + 4, width: gap - 6, height: fs + 12, rx: 7 }, g);
       var tx = V.text(g, xs[i], base + 4 + fs + 2, String(t), { 'text-anchor': 'middle', style: { fontSize: 'calc(' + fs + 'px * var(--k-fk, 1))' } });
       g.addEventListener('click', function () { if (pick) pick(i); });
       g.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && pick) { e.preventDefault(); pick(i); } });
-      return { g: g, r: r, t: tx, ring: ring };
+      return { g: g, r: r, sh: sh, t: tx, ring: ring };
     });
     function sizeToks() {   // chữ token phóng theo --k-fk: ô token cao theo
       var k = V.fontK(svg);
-      toks.forEach(function (t) { t.r.setAttribute('height', fs * k + 12); t.ring.setAttribute('height', fs * k + 19); t.t.setAttribute('y', base + 4 + fs * k + 2); });
+      toks.forEach(function (t) { t.r.setAttribute('height', fs * k + 12); t.sh.setAttribute('height', fs * k + 12); t.ring.setAttribute('height', fs * k + 19); t.t.setAttribute('y', base + 4 + fs * k + 2); });
     }
     if (o.minFont !== false) V.minFont(svg, Object.assign({ base: 12, max: 1.4, onChange: sizeToks }, typeof o.minFont === 'object' ? o.minFont : {}));
-    var last = null;
     function draw(from, w, opt) {
       opt = opt || {};
-      last = [from, w, opt];
-      var c = V.colors();
       V.clear(gArcs);
+      var top = -1; w.forEach(function (v, j) { if (v != null && isFinite(v) && (top < 0 || v > w[top])) top = j; });
       toks.forEach(function (t, j) {
         var masked = !(w[j] != null && isFinite(w[j]));
         t.g.classList.toggle('is-from', j === from);
@@ -54,8 +54,8 @@
           x0 += j < from ? -off : off;
           P = [[x0, base], [(x0 + x1) / 2, base - 2 * (26 + (base - 44) * Math.abs(j - from) / Math.max(1, n - 1))], [x1, base]];
         }
-        var sw = 1 + 9 * v;
-        V.el('path', { d: 'M' + P[0] + (P.length === 4 ? ' C' : ' Q') + P.slice(1).join(' '), fill: 'none', stroke: c.c1, 'stroke-width': sw, 'stroke-opacity': 0.3 + 0.7 * v, 'stroke-linecap': 'round' }, gArcs);
+        var sw = 1.2 + 7 * v;
+        V.el('path', { d: 'M' + P[0] + (P.length === 4 ? ' C' : ' Q') + P.slice(1).join(' '), fill: 'none', stroke: j === top ? 'var(--k-on)' : V.css(o.color || 'c1'), 'stroke-width': sw, 'stroke-opacity': j === top ? 1 : 0.45 + 0.5 * v, 'stroke-linecap': 'round' }, gArcs);
         arcs.push({ P: P, sw: sw, v: v });
       });
       if (opt.values) label(arcs);
@@ -95,7 +95,6 @@
         V.text(gArcs, best[1], best[2], V.fmt(a.v, 2), { 'text-anchor': 'middle', class: 'k-t-mono k-arc-val' });
       });
     }
-    V.onTheme(function () { if (last) draw(last[0], last[1], last[2]); });
     return { el: svg, update: draw, onPick: function (fn) { pick = fn; toks.forEach(function (t) { t.g.classList.add('k-hot'); }); } };
   };
 })(window.Kit);

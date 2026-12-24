@@ -121,7 +121,7 @@
           "caption": [
             "Bấm Step để sinh từng token, Play để chạy liền, kéo P và T để đổi độ dài. **Để ý:** ở mỗi bước, có cache vẫn phải làm attention của 1 query với toàn bộ cache (chi phí đọc bộ nhớ tăng theo độ dài) — cache bỏ được phần **tính lại**, không bỏ được việc **đọc**.",
             {"type": "details", "summary": "About this figure", "blocks": [
-              "Ô xám là prompt, ô xanh là token đã sinh, ô cam là token đang phải tính k,v ở bước này, ô có vạch đáy là k,v đã nằm trong [[KV Cache]]; ô viền đứt là token vừa sinh ra (k,v của nó sẽ được tính ở bước sau, nên chưa tính vào bộ nhớ cache). Chuỗi dài hơn 24 token thì phần giữa gộp thành một ô \"+n more\".",
+              "Ô xám là prompt, ô xanh ngọc là token đã sinh, ô đỏ cam là token đang phải tính k,v ở bước này, ô có vạch đáy là k,v đã nằm trong [[KV Cache]]; ô viền đứt là token vừa sinh ra (k,v của nó sẽ được tính ở bước sau, nên chưa tính vào bộ nhớ cache). Chuỗi dài hơn 24 token thì phần giữa gộp thành một ô \"+n more\".",
               "Đếm theo \"số token phải chiếu k,v\" mỗi layer, bỏ qua hằng số [[FLOPs]]; đủ để thấy bậc tăng."
             ]}
           ],

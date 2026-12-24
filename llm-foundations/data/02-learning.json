@@ -152,7 +152,7 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Chấm cam là vị trí hiện tại, nét tím là tiếp tuyến (độ dốc $2(w-3)$), mũi tên cong nối các bước. Bảng dưới hình ghi từng bước. Play đi mỗi bước 0.5 giây.",
+                    "Chấm đỏ cam là vị trí hiện tại, nét tím là tiếp tuyến (độ dốc $2(w-3)$), mũi tên cong nối các bước. Bảng dưới hình ghi từng bước. Play đi mỗi bước 0.5 giây.",
                     "η = 0.4: tới bước 3 đã 2.976. η = 0.9: nhảy hai bên 3 nhưng biên độ nhỏ dần (×0.8). η = 1.1: biên độ ×1.2 mỗi bước → phân kỳ. η = 0.5: tới đúng 3 sau 1 bước (hệ số 0).",
                     "Ngưỡng $0<\\eta<1$ chỉ đúng cho $L=(w-3)^2$, không khái quát cho hàm khác."
                   ]
@@ -180,7 +180,7 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Khung {en|*Data and current line*}: 4 điểm dữ liệu, đường đoán $\\hat y=wx+b$ hiện tại, và đoạn thẳng đứng cam là sai số của từng điểm.",
+                    "Khung {en|*Data and current line*}: 4 điểm dữ liệu, đường đoán $\\hat y=wx+b$ hiện tại, và đoạn thẳng đứng đỏ cam là sai số của từng điểm.",
                     "Khung {en|*Loss vs. step*}: loss theo số bước (tối đa 300), trục dọc dạng log (mỗi vạch gấp 10 lần).",
                     "Nghiệm tối ưu (least squares) $w=1.94$, $b=0.15$.",
                     "η = 0.1 vẫn hội tụ với dữ liệu này nhưng dao động hơn; không hứa hẹn cho dữ liệu khác."
@@ -301,7 +301,7 @@
           ],
           "caption": [
             "Bấm Next → để đi từng bước (phím ← → cũng được); sửa $x, w, b, y, \\eta$ trong ô số để thử ví dụ khác.",
-            "**Để ý:** bước 2–5 giá trị (xanh) chảy xuôi tới loss; bước 6–9 gradient (cam) chảy ngược, và mỗi gradient = gradient bước trước × một đạo hàm cục bộ (chain rule).",
+            "**Để ý:** bước 2–5 giá trị (xanh ngọc) chảy xuôi tới loss; bước 6–9 gradient (đỏ cam) chảy ngược, và mỗi gradient = gradient bước trước × một đạo hàm cục bộ (chain rule).",
             {
               "type": "details",
               "summary": "How to read it",
@@ -309,7 +309,7 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Trên mỗi cạnh: số xanh là giá trị chiều xuôi, số cam là gradient $\\partial L/\\partial(\\cdot)$ của [[Backpropagation]]; nút đang tính được tô viền. Hiển thị 4 chữ số thập phân.",
+                    "Trên mỗi cạnh: số xanh ngọc là giá trị chiều xuôi, số đỏ cam là gradient $\\partial L/\\partial(\\cdot)$ của [[Backpropagation]]; nút đang tính được tô viền. Hiển thị 4 chữ số thập phân.",
                     "Mặc định $z=0.6$, $a=0.6457$, $L=0.0628$; $\\partial L/\\partial a=-0.3543$; $\\partial L/\\partial z=-0.0811$; $\\partial L/\\partial w=\\partial L/\\partial b=-0.0811$; sau cập nhật $L=0.0506$."
                   ]
                 }

@@ -23,7 +23,7 @@
     function paint() {
       V.clear(ol);
       items.forEach(function (x, i) {
-        ol.appendChild(h('li', { class: 'k-rank__item', style: x.color ? '--c: ' + x.color : null }, [
+        ol.appendChild(h('li', { class: 'k-rank__item', style: x.color ? '--c: ' + V.css(x.color) : null }, [
           h('span', { class: 'k-rank__n' }, String(i + 1)), h('span', { class: 'k-rank__t' }, [h('b', null, x.label == null ? x.id : x.label), x.note ? h('span', null, x.note) : null]), btn(i, -1), btn(i, 1)]));
       });
     }
