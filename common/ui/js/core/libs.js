@@ -3,7 +3,7 @@
    Thêm thư viện: ghim version, URL đúng bản đó, SRI sha384 của từng file:
      curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A
    Xuất: Kit.lib(name) → Promise (nạp css + js một lần, js theo thứ tự, có integrity; xong khi mọi global có mặt),
-         Kit.libs (registry, chỉ đọc), Kit.font(name) (preconnect + stylesheet), Kit.fonts.
+         Kit.libs (registry, chỉ đọc), Kit.font(name) (preconnect + stylesheet), Kit.fonts, Kit.embeds (nơi nhúng video được phép).
    Node (tools/smoke.cjs) require file này để lấy danh sách host được phép: require(...).hosts. */
 (function (root) {
   'use strict';
@@ -19,10 +19,9 @@
         { url: JSD + 'katex@0.19.1/dist/katex.min.css', integrity: 'sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG' }
       ],
       js: [
-        { url: JSD + 'katex@0.19.1/dist/katex.min.js', integrity: 'sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE' },
-        { url: JSD + 'katex@0.19.1/dist/contrib/auto-render.min.js', integrity: 'sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz' }
+        { url: JSD + 'katex@0.19.1/dist/katex.min.js', integrity: 'sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE' }
       ],
-      globals: ['katex', 'renderMathInElement']
+      globals: ['katex']
     },
     marked: {
       version: '18.4.4',
@@ -95,12 +94,27 @@
   function present(globals) { return (globals || []).every(function (g) { return !!root[g]; }); }
 
   var loading = {};
-  /** Kit.lib('katex').then(…): nạp một lần; reject (kèm console.error) khi không nạp được, trang tự chọn cách lùi.
+  /** Kit.lib('katex', {timeout}).then(…): nạp một lần; reject (kèm console.error) khi không nạp được, trang tự chọn cách lùi.
+      timeout (ms, mặc định 8000; 0 = đợi mãi): CDN treo quá hạn thì reject với e.timeout = true, việc nạp vẫn chạy tiếp.
+      Muốn dùng khi nó tới muộn: Kit.lib(name, {timeout: 0}).then(…).
       Promise bị reject không được nhớ: gọi lại sau khi mạng trở lại thì nạp lại. */
-  Kit.lib = function (name) {
-    if (loading[name]) return loading[name];
-    var L = LIBS[name];
+  Kit.lib = function (name, o) {
+    var L = LIBS[name], ms = o && o.timeout != null ? o.timeout : 8000;
     if (!L) return Promise.reject(new Error('Kit.lib: unknown library "' + name + '" (declare it in common/ui/js/core/libs.js)'));
+    var p = fetchLib(name, L);
+    if (!ms || present(L.globals)) return p;
+    return new Promise(function (ok, fail) {
+      var t = setTimeout(function () {
+        var e = new Error('no answer from the CDN after ' + ms / 1000 + ' s');
+        e.timeout = true;
+        console.error('Kit.lib(' + name + '@' + L.version + '): ' + e.message);
+        fail(e);
+      }, ms);
+      p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); fail(e); });
+    });
+  };
+  function fetchLib(name, L) {
+    if (loading[name]) return loading[name];
     if (present(L.globals)) return (loading[name] = Promise.resolve(L));
     var css = (L.css || []).map(function (f) { return tag('css', f); });
     var js = (L.js || []).reduce(function (p, f) { return p.then(function () { return tag('js', f); }); }, Promise.resolve());

@@ -78,12 +78,8 @@
   function hasMath(doc) {
     if (doc.querySelector('.k-formula, .k-math, [data-k-math]')) return true;
     var main = doc.querySelector('main') || doc.body || doc;
-    var tex = /\$[^$\s][^$]*\$|\\\(|\\\[/;
-    if (!tex.test(main.textContent) || (main.closest && main.closest('.k-nomath'))) return false;
-    // $ trong code hay khối .k-nomath là chữ: không phải lý do để tải KaTeX.
-    var text = main.cloneNode(true);
-    Array.prototype.forEach.call(text.querySelectorAll('code, pre, .k-nomath, script, style'), function (n) { n.remove(); });
-    return tex.test(text.textContent);
+    var t = Kit.tex.scan(main);   // luật $…$ ở core/tex.js; chỉ có \$ thì cũng cần module math (không tải KaTeX)
+    return t.math || t.esc;
   }
 
   var defined = {};       // name → object trả về từ factory

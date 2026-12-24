@@ -24,15 +24,6 @@ Kit.define('content', function (Kit) {
     if (/^[a-z][a-z0-9+.-]*:/i.test(h) && !/^(https?|mailto):/i.test(h)) return null;
     return h;
   }
-  /** Tìm cuối một đoạn $…$ / $$…$$ bắt đầu ở i; trả chỉ số ngay sau dấu đóng, hoặc -1. */
-  function mathEnd(s, i) {
-    if (s[i + 1] === '$') { var j = s.indexOf('$$', i + 2); return j < 0 ? -1 : j + 2; }
-    for (var k = i + 1; k < s.length; k++) {
-      if (s[k] === '\\') { k++; continue; }
-      if (s[k] === '$') return k === i + 1 ? -1 : k + 1;
-    }
-    return -1;
-  }
   /** Đọc s từ i tới khi gặp chuỗi stop (không tính), dựng node vào frag. Trả chỉ số sau stop, hoặc -1 nếu hết chuỗi mà chưa gặp stop. */
   function parse(s, i, stop, frag) {
     var buf = '';
@@ -47,7 +38,7 @@ Kit.define('content', function (Kit) {
         buf += c; i++; continue;
       }
       if (c === '$') {
-        j = mathEnd(s, i);
+        j = Kit.tex.end(s, i);                                            // luật $…$: core/tex.js
         if (j > 0) { buf += s.slice(i, j); i = j; continue; }            // TeX giữ nguyên chữ, math.js vẽ sau
         buf += c; i++; continue;
       }
@@ -116,7 +107,7 @@ Kit.define('content', function (Kit) {
   function fill(node, text) { node.appendChild(inline(text)); return node; }
   /** Độ dài phần chữ người đọc thấy: bỏ TeX, code, dấu cú pháp, url của link. */
   function plain(s) {
-    return String(s == null ? '' : s).replace(/\$\$?[^$]*\$?\$/g, ' ').replace(/`[^`]*`/g, ' ').replace(/\]\([^)]*\)/g, ']')
+    return Kit.tex.split(String(s == null ? '' : s)).map(function (p) { return p.tex != null ? ' ' : p.dollar ? '$' : p.text; }).join('').replace(/`[^`]*`/g, ' ').replace(/\]\([^)]*\)/g, ']')
       .replace(/\{(?:tip=(?:\\.|[^|\\])*|\.[\w.-]+|[a-z]+)\|/gi, ' ').replace(/\[\[[^\]|]*\|/g, ' ').replace(/[*[\]{}\\]/g, '').trim();
   }
   /** Tiêu đề không có dấu tiếng Việt trên trang tiếng Việt → lang="en" (trình đọc màn hình đọc đúng giọng). Đã có lang thì giữ. */

@@ -213,7 +213,12 @@ Kit.define('markdown', function (Kit) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.text();
     });
-    var libs = Promise.all([Kit.lib('marked'), Kit.lib('dompurify')]).then(function () { return true; }, function () { return false; });
+    /* CDN chậm quá 4 giây: hiện chữ thô trước, thư viện tới thì dựng lại. */
+    var libs = Promise.all([Kit.lib('marked', { timeout: 4000 }), Kit.lib('dompurify', { timeout: 4000 })]).then(function () { return true; }, function (e) {
+      if (e.timeout) Promise.all([Kit.lib('marked', { timeout: 0 }), Kit.lib('dompurify', { timeout: 0 })]).then(function () { return d.done; })
+        .then(function () { d.done = null; return render(mount); }).then(function () { reveal(hash()); }, function () { /* đã báo */ });
+      return false;
+    });
     d.done = Promise.all([text, libs]).then(function (got) {
       mount.textContent = '';
       if (got[1]) mount.appendChild(build(d, got[0]));

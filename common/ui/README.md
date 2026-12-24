@@ -190,12 +190,13 @@ Kit.dataFigure.set(fig, data);   // thay dữ liệu lúc chạy, dựng lại h
 | Call | Effect |
 |---|---|
 | `Kit.lib('katex')` | Promise: nạp css + js một lần (js theo thứ tự, `crossorigin="anonymous"`), xong khi mọi `globals` có mặt |
+| `Kit.lib('katex', { timeout: 3000 })` | quá hạn thì reject với `e.timeout` (mặc định 8000 ms); việc nạp vẫn chạy tiếp, `timeout: 0` để đợi tới lúc nó xong |
 | `Kit.libs` | registry chỉ đọc |
 | `Kit.font('<tên>')` | chèn `preconnect` + stylesheet một lần; font lỗi thì dùng font dự phòng của token |
 
 - Script ngoài là `async`: CDN chậm không giữ các module kit lại; thứ tự giữa các file của một thư viện giữ bằng chuỗi promise.
-- Lỗi mạng / sai SRI / thiếu global: `console.error` một dòng và reject; component tự lùi (KaTeX: giữ nguyên TeX, hiện `.k-callout--warn`;
-  markdown: hiện chữ thô).
+- Lỗi mạng / sai SRI / thiếu global / CDN treo quá hạn: `console.error` một dòng và reject; component tự lùi (KaTeX: giữ nguyên TeX, hiện `.k-callout--warn`;
+  markdown: hiện chữ thô). Thư viện tới muộn thì cả hai tự dựng lại.
 - Promise lỗi không được nhớ: gọi lại `Kit.lib(name)` thì nạp lại.
 - `tools/smoke.cjs` `require` file này: request ra host không có trong registry là lỗi.
 
@@ -203,7 +204,7 @@ Kit.dataFigure.set(fig, data);   // thay dữ liệu lúc chạy, dựng lại h
 
 | Name | Version, source | Used by |
 |---|---|---|
-| `katex` | 0.19.1, jsDelivr (gồm `contrib/auto-render`; font KaTeX tự tải theo `katex.min.css`) | `math.js` |
+| `katex` | 0.19.1, jsDelivr (font KaTeX tự tải theo `katex.min.css`) | `math.js` |
 | `marked` | 18.4.4, jsDelivr | `markdown.js` |
 | `dompurify` | 3.5.2, jsDelivr | `markdown.js` |
 | `be-vietnam-pro`, `space-grotesk`, `jetbrains-mono` | font Google Fonts | `data-k-font` |
@@ -921,7 +922,9 @@ Dùng cho công thức TeX, trong câu hoặc đóng khung có chú giải ký h
 </div>
 ```
 
-- TeX thẳng trong chữ: `$x$`, `$$…$$`, `\(…\)`, `\[…\]`. `\$` cho dấu đô-la thường. Bỏ qua trong `code`, `pre`, `.k-nomath`.
+- TeX thẳng trong chữ: `$x$`, `$$…$$`, `\(…\)`, `\[…\]`. Bỏ qua trong `code`, `pre`, `.k-nomath`.
+- `$…$` là công thức khi `$` mở không đứng trước khoảng trắng, `$` đóng không đứng sau khoảng trắng và không đứng trước chữ số: "giá $5 và $6" vẫn là chữ.
+  Câu có thể nhầm ("$5 hay 6$") thì viết `\$`. Luật chung cho HTML và JSON ở `js/core/tex.js`.
 - Macro: `\R`, `\E`, `\softmax`.
 - API: `Kit.math.render(el)` sau khi chèn chữ mới; `Kit.math.tex(src, el, display)`; `Kit.math.ready`.
 - KaTeX nạp qua `Kit.lib('katex')`; nạp hỏng thì giữ nguyên TeX và hiện một `.k-callout--warn` đầu bài.

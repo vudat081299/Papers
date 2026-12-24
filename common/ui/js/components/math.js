@@ -1,28 +1,25 @@
 /* components/math.js — công thức bằng KaTeX, nạp lười qua Kit.lib('katex') (CDN khai báo ở js/core/libs.js).
    Chỉ nạp khi trang có .k-formula / .k-math / [data-k-math] hoặc chữ có $…$, \(…\), \[…\].
-   Cú pháp: $x$ trong câu, $$…$$ hoặc \[…\] thành khối. Viết \$ để có dấu $ thường. Bỏ qua trong code, pre, .k-nomath.
+   Cú pháp: $x$ trong câu, $$…$$ hoặc \[…\] thành khối; luật nhận biết ở js/core/tex.js ("$5 và $6" là chữ). Viết \$ để có dấu $ thường.
+   Bỏ qua trong code, pre, .k-nomath. Trang chỉ có \$, không có công thức: không tải KaTeX.
    KaTeX không nạp được (mất mạng, CDN chặn): giữ nguyên nguồn TeX, báo một dòng .k-callout--warn đầu bài và ở console.
    Xuất: Kit.math.render(el) — vẽ lại vùng mới chèn; Kit.math.tex(src, el, display) — vẽ một chuỗi vào el; Kit.math.ready (Promise). */
 Kit.define('math', function (Kit) {
   'use strict';
-  var OPTS = {
-    delimiters: [
-      { left: '$$', right: '$$', display: true },
-      { left: '\\[', right: '\\]', display: true },
-      { left: '\\(', right: '\\)', display: false },
-      { left: '$', right: '$', display: false }
-    ],
-    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg'],
-    ignoredClasses: ['k-nomath'],
-    throwOnError: false,
-    strict: 'ignore',
-    macros: { '\\R': '\\mathbb{R}', '\\E': '\\mathbb{E}', '\\softmax': '\\operatorname{softmax}' }
-  };
+  var MACROS = { '\\R': '\\mathbb{R}', '\\E': '\\mathbb{E}', '\\softmax': '\\operatorname{softmax}' };
+  function draw(src, el, display) { window.katex.render(src, el, { displayMode: !!display, throwOnError: false, strict: 'ignore', macros: MACROS }); }
   var ready = null;
   function load() {
     if (!ready) {
       ready = Kit.lib('katex');
-      ready.catch(notice);
+      ready.catch(function (e) {
+        notice();
+        ready = null;      // lần sau thử lại
+        if (e.timeout) Kit.lib('katex', { timeout: 0 }).then(function () {   // CDN chậm chứ không hỏng: vẽ khi nó tới
+          Kit.$$('.k-math-off').forEach(function (n) { n.parentNode.removeChild(n); });
+          render(document.body);
+        }, function () { /* đã báo */ });
+      });
     }
     return ready;
   }
@@ -34,11 +31,41 @@ Kit.define('math', function (Kit) {
       Kit.h('p', null, 'Math renderer could not load; formulas are shown as TeX source.')), host.firstChild);
   }
   function render(el) {
-    if (!window.renderMathInElement) return load().then(function () { render(el); }, function () { /* đã báo */ });
-    window.renderMathInElement(el || document.body, OPTS);
-    glue(el || document.body);
-    short(el || document.body);
+    el = el || document.body;
+    var t = Kit.tex.scan(el);
+    if (t.esc) walk(el, false);
+    if (!t.math) return Promise.resolve();
+    if (!window.katex) return load().then(function () { render(el); }, function () { /* đã báo */ });
+    walk(el, true);
+    glue(el);
+    short(el);
     return Promise.resolve();
+  }
+  /* Thay công thức trong từng đoạn chữ của el bằng <span> đã vẽ; \$ thành dấu $ trong span.k-nomath (lần quét sau không đọc lại). math = false: chỉ đổi \$. */
+  function walk(el, math) {
+    if (el.matches(Kit.tex.SKIP)) return;
+    var n = el.firstChild;
+    while (n) {
+      var next = n.nextSibling;
+      if (n.nodeType === 1) walk(n, math);
+      else if (n.nodeType === 3) {
+        while (next && next.nodeType === 3) { n.data += next.data; el.removeChild(next); next = n.nextSibling; }   // chữ bị cắt thành nhiều nút liền nhau
+        if (/\$|\\[(\[]/.test(n.data)) text(n, math);
+      }
+      n = next;
+    }
+  }
+  function text(n, math) {
+    var parts = Kit.tex.split(n.data), frag = document.createDocumentFragment(), src = n.data, at = 0;
+    if (!parts.some(function (p) { return p.dollar || math && p.tex != null; })) return;
+    parts.forEach(function (p) {
+      var len = p.dollar ? 2 : p.tex != null ? p.tex.length + (p.display || src[at] === '\\' ? 4 : 2) : p.text.length, raw = src.substr(at, len);
+      at += len;
+      if (p.dollar) frag.appendChild(Kit.h('span', { class: 'k-nomath' }, '$'));
+      else if (p.tex != null && math) { var s = document.createElement('span'); draw(p.tex, s, p.display); frag.appendChild(s); }
+      else frag.appendChild(document.createTextNode(raw));
+    });
+    n.parentNode.replaceChild(frag, n);
   }
   /* Công thức trong câu dính với dấu câu, đơn vị ngắn viết liền sau nó (và ngoặc mở trước nó): trình duyệt cho ngắt dòng ở hai bên inline-block của KaTeX, nên
      dấu phẩy, dấu chấm rớt đầu dòng. Bọc cả cụm trong span nowrap; công thức bên trong vẫn được bẻ ở chỗ KaTeX cho phép. */
@@ -81,14 +108,14 @@ Kit.define('math', function (Kit) {
   }
   function tex(src, el, display) {
     return load().then(function () {
-      window.katex.render(src, el, { displayMode: !!display, throwOnError: false, strict: 'ignore', macros: OPTS.macros });
+      draw(src, el, display);
     }, function () { el.textContent = src; });
   }
   var api = { render: render, mount: function (root) { return api.ready.then(function () { return render(root); }); }, tex: tex, load: load, ready: Promise.resolve() };
   api.init = function () {
     // Không trả Promise: các module khác không phải chờ KaTeX (~280 KB). Cần chờ thì dùng Kit.math.ready.
     // Lỗi nạp đã được Kit.lib báo ở console và notice() báo trên trang.
-    api.ready = load().then(function () { return render(document.body); }, function () { /* lùi: giữ TeX */ });
+    api.ready = render(document.body);
   };
   return api;
 });

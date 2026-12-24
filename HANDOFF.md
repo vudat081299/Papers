@@ -10,8 +10,6 @@
 
 ## NỢ
 
-- `common/ui/js/components/math.js` ghi `\$` cho dấu đô-la thường, nhưng auto-render của KaTeX để lại dấu `\`; trong JSON thì `\$` đã đúng
-  (renderer bọc `span.k-nomath`). Trang HTML viết tay chưa dùng `\$` nên chưa lộ lỗi.
 - `tools/smoke.cjs` chưa chạy trong CI; hiện chỉ chạy tay.
 - `templates/chapter.html` (khuôn trống, rất ngắn) có CLS ≈ 0.1–0.15 khi kit xong vì chỗ giữ 2400px của `css/utilities/reserve.css` bị bỏ;
   chương thật dài hơn nên không bị (CLS ≤ 0.05).

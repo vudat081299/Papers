@@ -43,7 +43,7 @@ Mọi trường chữ (trừ `tex`, `code`, `raw`) đọc theo cú pháp dưới
 | `[[Embedding]]` | `<span class="term" data-term="embedding">Embedding</span>` | khoá = `Kit.slug(chữ)` |
 | `[[learning-rate\|tốc độ học]]` | `data-term="learning-rate"`, chữ "tốc độ học" | khoá khác chữ thì ghi rõ |
 | `[chữ](url)` | `<a href>` | `http(s)` tự thêm `target="_blank" rel="noopener"`; `javascript:` bị bỏ |
-| `$x$`, `$$…$$` | giữ nguyên, KaTeX vẽ | bên trong không đọc cú pháp; viết `<` thẳng (không `&lt;`) |
+| `$x$`, `$$…$$` | giữ nguyên, KaTeX vẽ | bên trong không đọc cú pháp; viết `<` thẳng (không `&lt;`); "$5 và $6" vẫn là chữ (luật: README, mục Formula) |
 | `{en\|chữ}` | `<span lang="en">` | cụm tiếng Anh dài trong thân tiếng Việt |
 | `{small\|…}` `{sub\|…}` `{sup\|…}` `{kbd\|…}` `{mark\|…}` `{s\|…}` `{q\|…}` `{u\|…}` | thẻ cùng tên | |
 | `{tip=Giải thích\|d_k}` | `<abbr data-tip="Giải thích">` | tooltip tự do; trong lời giải thích viết `\|`, `\}` |
