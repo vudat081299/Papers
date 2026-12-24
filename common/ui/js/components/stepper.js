@@ -1,7 +1,8 @@
 /* components/stepper.js — đi từng bước.
    <div class="k-stepper" aria-label="Tên"><ol class="k-stepper__steps"><li class="k-stepper__step"><h4>…</h4><p>…</p></li>…</ol></div>
    Kit thêm thanh trên (Step n / N + vạch bấm được) và chân (Previous · Show all · Next). Phím ← → khi focus trong stepper (trừ lúc Show all).
-   Trong .k-viz: không có Show all (hình vẽ theo một bước), và khối bước luôn cao bằng bước cao nhất, nên nút và hình bên dưới không nhảy.
+   Trong .k-viz: không có Show all (hình vẽ theo một bước). Khối bước cao bằng bước cao nhất, nên nút và hình bên dưới không nhảy;
+   ngoài .k-viz thì chỉ khi các bước cao gần bằng nhau (lệch ≤ 96px), để bước ngắn không có khoảng trống lớn.
    Show all là nút bật / tắt: nhãn cố định, trạng thái ở aria-pressed. Nút đang focus bị khoá (Next ở bước cuối…) thì focus sang nút kia.
    Phát k:step {index, total, el} — viz đồng bộ theo bước: Kit.on('step', d => { if (d.el.id === 'x') … }).
    Xuất: Kit.stepper.go(el, index). */
@@ -60,20 +61,20 @@ Kit.define('stepper', function (Kit) {
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); }
     });
     go(0, true);
-    if (inViz) reserve(root, steps);
+    reserve(root, steps, inViz ? Infinity : 96);
     Kit.emit('step', { index: 0, total: n, el: root, initial: true });
   }
   /* Giữ chỗ theo bước cao nhất: đo lại khi đổi bề rộng, khi KaTeX vẽ xong, khi font tải xong. */
-  function reserve(root, steps) {
+  function reserve(root, steps, spread) {
     var box = steps[0].parentNode, w = -1;
     function measure() {
       var hid = steps.map(function (s) { return s.hidden; });
       box.style.minHeight = '';
-      var max = 0;
+      var max = 0, min = Infinity;
       steps.forEach(function (s) { s.hidden = false; });
-      steps.forEach(function (s) { max = Math.max(max, s.offsetHeight); });
+      steps.forEach(function (s) { max = Math.max(max, s.offsetHeight); min = Math.min(min, s.offsetHeight); });
       steps.forEach(function (s, k) { s.hidden = hid[k]; });
-      if (max) box.style.minHeight = max + 'px';
+      if (max && max - min <= spread) box.style.minHeight = max + 'px';
     }
     new ResizeObserver(function () { if (box.clientWidth !== w) { w = box.clientWidth; measure(); } }).observe(box);
     if (Kit.math && Kit.math.ready) Kit.math.ready.then(measure);

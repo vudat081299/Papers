@@ -455,6 +455,7 @@ API: `Kit.dropdown.init(root)` (quét lại; thường không cần), `enhance(s
 Next, phím ← → (tắt khi Show all). Show all là nút bật / tắt: nhãn cố định, trạng thái ở `aria-pressed`. Nút đang focus bị khoá
 (Next ở bước cuối) thì focus sang nút kia. Đồng bộ hình: `Kit.on('step', d => { if (d.el.id === 'my-stepper') draw(d.index); })`. `Kit.stepper.go(el, i)`.
 Trong `figure.k-viz`: stepper phẳng, thành một hàng của khung hình (không viền riêng); mẫu: `kit.html#demo-arch`.
+Khối bước giữ chỗ theo bước cao nhất: luôn luôn trong `.k-viz`; ngoài `.k-viz` chỉ khi các bước lệch nhau ≤ 96px.
 
 ### Thẻ bài báo — `paper-card.css`
 

@@ -75,4 +75,7 @@
    .k-btn-group--pairs: màn hẹp xếp hai nút một hàng (bốn nút dài). */
 .k-btn-group--wrap { flex-wrap: wrap; overflow: visible; }
 @media (max-width: 760px) { .k-btn-group:has(> [aria-pressed]) { flex-wrap: wrap; overflow: visible; } }
-@media (max-width: 480px) { .k-btn-group--pairs:has(> [aria-pressed]) { display: inline-grid; grid-template-columns: repeat(2, auto); } }
+@media (max-width: 480px) {
+  .k-btn-group--pairs:has(> [aria-pressed]) { display: inline-grid; grid-template-columns: repeat(2, auto); max-width: 100%; }
+  .k-btn-group--pairs > .k-btn { min-width: 0; padding-inline: var(--s2); }
+}
