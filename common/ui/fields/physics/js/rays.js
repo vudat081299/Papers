@@ -40,8 +40,8 @@ Kit.define('phys-rays', function (Kit) {
       }
       V.el('line', { class: 'k-phys-rays__plane', x1: x0, x2: x0, y1: yc - ap, y2: yc + ap }, back);
 
-      /* Ba tia đặc biệt: song song trục, qua quang tâm (đỉnh gương), qua tiêu điểm. Sau kính mọi tia đi về ảnh, hoặc như đi ra từ ảnh. */
-      var hits = [h, 0].concat(I.far || Math.abs(hi) > 40 * h ? [] : [hi]), end = mirror ? -L * 1.1 : Rt * 1.1;
+      /* Ba tia đặc biệt: song song trục, qua quang tâm (đỉnh gương), qua tiêu điểm (bỏ khi nó gặp kính ngoài khung hình). Sau kính mọi tia đi về ảnh, hoặc như đi ra từ ảnh. */
+      var hits = [h, 0].concat(I.far || Y(hi) < 0 || Y(hi) > H - 44 ? [] : [hi]), end = mirror ? -L * 1.1 : Rt * 1.1;
       hits.forEach(function (y, i) {
         var slope = I.far ? -h / d.object * out : (hi - y) / xi, ye = y + slope * end;
         V.el('path', { class: 'k-phys-rays__ray', d: 'M' + X(-d.object) + ',' + Y(h) + 'L' + x0 + ',' + Y(y) + 'L' + X(end) + ',' + Y(ye) }, rays);
@@ -56,18 +56,18 @@ Kit.define('phys-rays', function (Kit) {
         V.el('path', { class: 'k-phys-rays__tip', d: 'M' + [6, -1.5, -1.5].map(function (r, j) { var v = j ? (j === 1 ? 4 : -4) : 0; return (x + r * Math.cos(a) * (j ? 1 : 1) - v * Math.sin(a)).toFixed(1) + ',' + (y + r * Math.sin(a) + v * Math.cos(a)).toFixed(1); }).join('L') + 'Z' }, rays);
       }
 
-      /* Tiêu điểm: thấu kính có hai (F trước, F′ sau), gương có một, thêm tâm C */
-      (mirror ? [[-F, 'F'], [-2 * F, 'C']] : [[-F, F > 0 ? 'F' : 'F′'], [F, F > 0 ? 'F′' : 'F']]).forEach(function (p) {
+      /* Tiêu điểm: thấu kính có hai, F (vật) ở −f và F′ (ảnh) ở +f, nên thấu kính phân kì có F′ cùng phía vật; gương có một, thêm tâm C */
+      (mirror ? [[-F, 'F'], [-2 * F, 'C']] : [[-F, 'F'], [F, 'F′']]).forEach(function (p) {
         if (p[0] < -L || p[0] > Rt) return;
         V.el('circle', { class: 'k-phys-rays__f', cx: X(p[0]), cy: yc, r: 3.5 }, top);
-        P.sym(top, X(p[0]), yc + 19, p[1], { 'text-anchor': 'middle', class: 'k-t-halo', style: 'font-size: 15px' });
+        P.sym(top, X(p[0]) + (Math.abs(F) * k < 14 ? Math.sign(p[0]) * 9 : !I.far && hi < 0 && Math.abs(X(p[0]) - X(xi)) < 9 ? 14 : 0), yc + 19, p[1], { 'text-anchor': 'middle', class: 'k-t-halo', style: 'font-size: 15px' });
       });
 
       /* Ảnh */
       var inside = !I.far && xi > -L && xi < Rt, seen = inside && Math.abs(hi * ky) < ap + 20;
       if (inside && !I.far) {
         V.vector(clip, X(xi), yc, X(xi), Y(hi), { color: 'c2', width: 3.5, head: Math.min(11, Math.abs(hi * ky) * .6), dash: I.real ? null : '5 3' });
-        if (seen) V.text(top, X(xi) - (Y(hi) < 20 ? 10 : 0), Math.max(16, Y(hi) + (hi > 0 ? -8 : 17)), 'Image', { 'text-anchor': Y(hi) < 20 ? 'end' : 'middle', class: 'k-t-c k-t-halo k-t-strong', style: '--c: var(--c2)' });
+        if (seen) V.text(top, X(xi) - (Y(hi) < 20 ? 10 : 0), Math.max(16, Y(hi) + (hi > 0 ? -8 : hi * ky > -8 ? -10 : 17)), 'Image', { 'text-anchor': Y(hi) < 20 ? 'end' : 'middle', class: 'k-t-c k-t-halo k-t-strong', style: '--c: var(--c2)' });
       }
       /* Vật, kéo được */
       V.vector(top, X(-d.object), yc, X(-d.object), Y(h), { color: 'c1', width: 3.5, head: 11 });
@@ -80,10 +80,10 @@ Kit.define('phys-rays', function (Kit) {
       } else V.marker(top, 'dot', X(-d.object), yc, { r: 4, color: 'c1' });
 
       /* Kích thước dưới hình */
-      dim(-d.object, 0, H - 32, P.unit(d.object, u), 'c1');
-      if (inside) dim(Math.min(0, xi), Math.max(0, xi), xi < 0 ? H - 13 : H - 32, P.unit(I.di, u), 'c2');
-      function dim(a, b, y, s, c) {
-        P.span(top, X(a), X(b), y, s, { color: c });
+      dim(-d.object, 0, H - 32, P.unit(d.object, u), 'c1', true);
+      if (inside) dim(Math.min(0, xi), Math.max(0, xi), xi < 0 ? H - 13 : H - 32, P.unit(I.di, u), 'c2', xi < 0);
+      function dim(a, b, y, s, c, left) {
+        P.span(top, X(a), X(b), y, s, { color: c, left: left });
       }
       var say = I.far ? 'at infinity' : (I.real ? 'real, inverted, ' : 'virtual, upright, ') + (Math.abs(Math.abs(I.m) - 1) < .005 ? 'same size' : Math.abs(I.m) > 1 ? 'larger' : 'smaller');
       function put(k, s) { Kit.$('[data-k=' + k + ']', read).textContent = s; }

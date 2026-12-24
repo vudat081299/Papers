@@ -9,7 +9,9 @@ Kit.define('phys-circuit', function (Kit) {
   return Kit.dataFigure.module('k-phys-circuit', function (f) {
     var d = f.data, count = {}, leaves = [], view = 'current', on = null, R;
     f.need(d.battery && d.circuit, 'Cần "battery" và "circuit".');
+    f.need(d.battery.emf > 0 || d.battery.emf && d.battery.emf.value > 0, '"battery" cần "emf" (V) lớn hơn 0.');
     function norm(n) {   // mảng → nối tiếp; đặt tên cho phần tử chưa có tên
+      f.need(n && (!Array.isArray(n.series || n.parallel || n) || (n.series || n.parallel || n).length), 'Mạch, hoặc một nhánh của "parallel", đang trống: cần ít nhất một phần tử.');
       if (Array.isArray(n)) return n.length === 1 ? norm(n[0]) : { series: n.map(norm) };
       if (n.series) return norm(n.series);
       if (n.parallel) return { parallel: n.parallel.map(norm) };
@@ -27,6 +29,10 @@ Kit.define('phys-circuit', function (Kit) {
     var I0 = isFinite(R.I) && R.I ? R.I : d.battery.emf / 10;
     P.extremes(list, function () { var r = P.calc.circuit(d); if (isFinite(r.I)) I0 = Math.max(I0, r.I); });
 
+    var CW = Math.min(200, Math.max.apply(null, [66].concat(leaves.map(function (n) {   // ô đủ rộng cho "tên trị số" của mọi phần tử, ở mọi vị trí thanh trượt
+      var p = list.filter(function (q) { return q.host === n; })[0], v = (p ? [p.min, p.max, p.value] : n.R ? [n.R] : []).map(function (r) { return P.si(r, 'Ω').length; });
+      return n.name.replace('_', '').length * 8 + (v.length ? Math.max.apply(null, v) * 7 : 0) + 14;
+    }))));
     var box = Kit.h('div', { class: 'k-phys-circuit__pic', 'data-k-scroll-x': '' }), tab = P.table(['Element', 'V (V)', 'I (A)', 'P (W)'], 'Voltage, current and power of every element');
     f.stage.appendChild(box); f.stage.appendChild(tab);
     var read = V.ui.readouts([['R', 'Total resistance'], ['I', 'Battery current'], ['U', 'Terminal voltage'], ['P', 'Battery power']]);
@@ -42,7 +48,7 @@ Kit.define('phys-circuit', function (Kit) {
     var svg;
     function paint() {
       R = P.calc.circuit(d); size(d.circuit);
-      var W = V.innerW(f.stage, 240, 860), side = W < 520 ? 16 : 40, cw = Math.max(66, Math.min(150, (W - 2 * side) / d.circuit.w)), w = Math.max(W, cw * d.circuit.w + 2 * side);
+      var W = V.innerW(f.stage, 240, 860), side = W < 520 ? 16 : 40, cw = Math.max(CW, Math.min(150, (W - 2 * side) / d.circuit.w)), w = Math.max(W, cw * d.circuit.w + 2 * side);
       var had = svg && svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-i') : null;
       if (svg) svg.remove();
       var top = 40, H = top + d.circuit.h * ROW + 52, bot = H - 40, x0 = (w - cw * d.circuit.w) / 2, x1 = w - x0;
@@ -81,9 +87,9 @@ Kit.define('phys-circuit', function (Kit) {
         }
         if (!/meter/.test(n.type) || /_/.test(n.name) || n.name.length > 1) {
           var nm = P.sym(text, cx, y - (n.type === 'lamp' ? 29 : 24), n.name, { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 14px' });
-          if (n.R) V.el('tspan', { dy: /_/.test(n.name) ? '-.22em' : null, class: 'k-phys-circuit__val', text: '\u00a0' + P.unit(n.R, 'Ω') }, nm);
+          if (n.R) V.el('tspan', { dy: /_/.test(n.name) ? '-.22em' : null, class: 'k-phys-circuit__val', text: '\u00a0' + P.si(n.R, 'Ω') }, nm);
         }
-        var say = n.type === 'ammeter' ? P.unit(n.I, 'A') : n.type === 'voltmeter' ? P.unit(n.V, 'V') : n.type === 'switch' ? (n.closed === false ? 'open' : 'closed') : view === 'current' ? P.unit(n.I, 'A') : P.unit(n.V, 'V');
+        var say = n.type === 'ammeter' ? P.si(n.I, 'A') : n.type === 'voltmeter' ? P.si(n.V, 'V') : n.type === 'switch' ? (n.closed === false ? 'open' : 'closed') : view === 'current' ? P.si(n.I, 'A') : P.si(n.V, 'V');
         V.text(text, cx, y + 33, say, { 'text-anchor': 'middle', class: 'k-t-c k-t-mono', style: '--c: ' + V.css(/meter/.test(n.type) ? 'c2' : 'c1') + '; font-size: 12.5px; font-weight: 600' });
         var press = n.type === 'switch' ? function () { n.closed = n.closed === false; paint(); } : function () { pick(i); };
         f.hot(g, { label: n.type + ' ' + n.name.replace('_', ' ') + ': ' + P.unit(n.V, 'V') + ', ' + P.unit(n.I, 'A') + (n.type === 'switch' ? (n.closed === false ? ', open. Press to close' : ', closed. Press to open') : ''), pressed: n.type === 'switch' ? n.closed !== false : sel, on: press, x: cx, y: y, w: 44, h: 40 });
@@ -115,16 +121,16 @@ Kit.define('phys-circuit', function (Kit) {
         V.el('rect', { class: 'k-phys-circuit__real', x: bx - 22, y: bot - 26, width: 100, height: 52, rx: 8 }, wires);
         wire([[bx + 24 + 40, bot], [bx + 6, bot]], I, null);
         V.el('rect', { x: bx + 24, y: bot - 8.5, width: 40, height: 17 }, bat);
-        var t = P.sym(text, bx + 44, bot - 13, 'r', { 'text-anchor': 'middle' }); V.el('tspan', { class: 'k-phys-circuit__val', text: '\u00a0' + P.unit(r, 'Ω') }, t);
+        var t = P.sym(text, bx + 25, bot - 13, 'r'); V.el('tspan', { class: 'k-phys-circuit__val', text: '\u00a0' + P.si(r, 'Ω') }, t);
       }
       V.el('path', { d: 'M' + (bx - 6) + ',' + (bot - 17) + 'v34', class: 'k-phys-circuit__plus' }, bat); V.el('path', { d: 'M' + (bx + 6) + ',' + (bot - 8.5) + 'v17', class: 'k-phys-circuit__minus' }, bat);
       V.text(text, bx - 14, bot - 9, '+', { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 15px' }); V.text(text, bx + 14, bot - 9, '−', { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 15px' });
       V.text(text, bx, bot + (r != null ? 40 : 34), P.unit(d.battery.emf, 'V'), { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 14px' });
       volt(x0 + 0, (top + bot) / 2, R.U); volt(x1 - 0, (top + bot) / 2, 0);
 
-      tab.fill(R.leaves.map(function (n) { return [[P.symH(n.name), n.R ? Kit.h('span', { class: 'k-muted' }, ' ' + P.unit(n.R, 'Ω')) : Kit.h('span', { class: 'k-muted' }, ' ' + n.type)], P.num(n.V), P.num(n.I), P.num(n.P)]; }), { on: on == null ? null : R.leaves.indexOf(leaves[on]), pick: function (i) { pick(leaves.indexOf(R.leaves[i])); } });
+      tab.fill(R.leaves.map(function (n) { return [[P.symH(n.name), n.R ? Kit.h('span', { class: 'k-muted' }, ' ' + P.si(n.R, 'Ω')) : Kit.h('span', { class: 'k-muted' }, ' ' + n.type)], P.num(n.V, 3, 0), P.num(n.I, 3, 0), P.num(n.P, 3, 0)]; }), { on: on == null ? null : R.leaves.indexOf(leaves[on]), pick: function (i) { pick(leaves.indexOf(R.leaves[i])); } });
       function put(k, s) { Kit.$('[data-k=' + k + ']', read).textContent = s; }
-      put('R', R.R === Infinity ? 'open circuit' : P.unit(R.R, 'Ω')); put('I', R.short ? 'short circuit' : P.unit(R.I, 'A')); put('U', P.unit(R.U, 'V')); put('P', R.short ? '—' : P.unit(R.P, 'W'));
+      put('R', R.R === Infinity ? 'open circuit' : P.si(R.R, 'Ω')); put('I', R.short ? 'short circuit' : P.si(R.I, 'A')); put('U', P.unit(R.U, 'V')); put('P', R.short ? '—' : P.si(R.P, 'W'));
       svg.setAttribute('aria-label', 'Circuit: ' + P.unit(d.battery.emf, 'V') + ' battery, total resistance ' + P.unit(R.R, 'Ω') + ', current ' + P.unit(R.I, 'A'));
       if (had != null) { var again = svg.querySelector('[data-i="' + had + '"]'); if (again) again.focus(); }
       if (Kit.scrollHint && Kit.scrollHint.scan) Kit.scrollHint.scan(f.stage);
@@ -133,6 +139,6 @@ Kit.define('phys-circuit', function (Kit) {
     paint();
     V.onResize(f.stage, paint);
     var sw = leaves.some(function (n) { return n.type === 'switch'; });
-    V.hold(read, { R: sw ? 'open circuit' : '0.888 Ω', I: sw ? 'short circuit' : '0.888 A', U: '0.888 V', P: '0.888 W' });
+    V.hold(read, { R: sw ? 'open circuit' : '0.888 Ω', I: '0.888 A', U: '0.888 V', P: '0.888 W' });
   });
 });

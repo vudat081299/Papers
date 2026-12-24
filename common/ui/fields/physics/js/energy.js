@@ -10,9 +10,11 @@ Kit.define('phys-energy', function (Kit) {
     var d = f.data, R, t = 0, draw, top = 0;
     var list = P.params(d, function (o, k) { return { mass: { label: 'Mass', unit: 'kg' }, friction: { label: 'Friction force', unit: 'N' }, v0: { label: 'Starting speed', unit: 'm/s' }, g: { label: 'g', unit: 'm/s²' } }[k]; });
     f.need(d.mass > 0 && Array.isArray(d.track) && d.track.length > 1, 'Cần "mass" (kg) và "track": ít nhất hai điểm [x, độ cao].');
+    f.need(d.track.every(function (p) { return p[1] >= 0; }), 'Độ cao trong "track" không được âm: lấy mốc 0 ở điểm thấp nhất của đường.');
     f.need(d.track.every(function (p, i) { return !i || p[0] > d.track[i - 1][0]; }), 'Các điểm của "track" phải có x tăng dần.');
     P.extremes(list, function () { top = Math.max(top, d.mass * (d.v0 || 0) * (d.v0 || 0) / 2 + d.mass * (d.g || P.calc.G) * d.track[0][1]); });
-    var hi = Math.max.apply(null, d.track.map(function (p) { return p[1]; })), lo = Math.min(0, Math.min.apply(null, d.track.map(function (p) { return p[1]; })));
+    f.need(top > 0, 'Xe không có năng lượng: cho điểm đầu của "track" cao hơn 0, hoặc đặt "v0".');
+    var hi = Math.max.apply(null, d.track.map(function (p) { return p[1]; }));
     function solve() { R = P.calc.ride(d); }
     solve();
     function at(q) {   // nội suy giữa hai mẫu
@@ -28,16 +30,16 @@ Kit.define('phys-energy', function (Kit) {
     if (sl) sl.appendChild(play.range); else sl = V.ui.controls([play.range]);
     V.ui(f.fig, { head: V.ui.btns([]), ui: [sl, read] });
     Kit.$('.k-viz__head .k-btns', f.fig).appendChild(play.btn);
-    var u = top >= 2000 ? ['kJ', 1000] : ['J', 1];
+    var u = top >= 2e9 ? ['GJ', 1e9] : top >= 2e6 ? ['MJ', 1e6] : top >= 2000 ? ['kJ', 1000] : top < .1 ? ['mJ', .001] : ['J', 1];
 
     var svg;
     function paint() {
       var w = V.innerW(f.stage, 240, 860), narrow = w < 520, L = narrow ? 32 : 40, r = 10, h1 = narrow ? 130 : 170, y2 = h1 + 66, h2 = narrow ? 130 : 150, H = y2 + h2 + 36, bw = narrow ? 112 : 190;
       if (svg) svg.remove();
       svg = V.svg(f.stage, { w: w, h: H, label: 'Energy along a track', minFont: true });
-      var tr = R.track, x = V.linear([tr.x0, tr.x1], [L + 8, w - r - 8]), y = V.linear([lo, hi * 1.12], [h1 + 12, 24]), fr = { x0: L, x1: w - r, y0: h1 + 12, y1: 24 };
-      V.axes(svg, { x: null, y: y, frame: fr, yTicks: 4, fmtY: function (v) { return P.num(v); } });
-      V.text(svg, 0, 11, 'height (m)', { class: 'k-t-muted' });
+      var sh = P.scale(hi), tr = R.track, x = V.linear([tr.x0, tr.x1], [L + 8, w - r - 8]), y = V.linear([0, hi * 1.12], [h1 + 12, 24]), fr = { x0: L, x1: w - r, y0: h1 + 12, y1: 24 };
+      V.axes(svg, { x: null, y: y, frame: fr, yTicks: 4, fmtY: sh.fmt });
+      V.text(svg, 0, 11, 'height (' + sh.u + 'm)', { class: 'k-t-muted' });
       var pts = V.fn(tr.h, [tr.x0, tr.x1], 160);
       V.el('path', { class: 'k-phys-energy__hill', d: V.path(pts, x, y) + 'L' + x(tr.x1) + ',' + (h1 + 12) + 'L' + x(tr.x0) + ',' + (h1 + 12) + 'Z' }, svg);
       V.el('path', { class: 'k-phys-energy__rail', d: V.path(pts, x, y) }, svg);
@@ -74,12 +76,14 @@ Kit.define('phys-energy', function (Kit) {
         PART.forEach(function (q, i) {
           var v = p[q[0]] / u[1], y0 = e(0), yv = e(v);
           V.el('rect', { x: bx[i] - bh / 2, y: Math.min(y0, yv), width: bh, height: Math.max(1.5, Math.abs(y0 - yv)), rx: 3, fill: V.css(q[2]), 'fill-opacity': .85 }, bars);
-          V.text(bars, bx[i], Math.min(y0, yv) - 5, P.fix(v, top / u[1]), { 'text-anchor': 'middle', class: 'k-t-mono k-t-halo k-t-strong' });
+          var ly = Math.min(y0, yv) - 5, le = e(R.E0 / u[1]);
+          if (ly > le - 2 && ly < le + 12) ly = le - 4;   // số không nằm vắt qua vạch tổng
+          V.text(bars, bx[i], ly, P.fix(v, top / u[1]), { 'text-anchor': 'middle', class: 'k-t-mono k-t-halo k-t-strong' });
         });
         cur.set(t, []);
         function put(k, s) { Kit.$('[data-k=' + k + ']', read).textContent = s; }
         put('v', P.unit(sp < 1e-3 ? 0 : sp, 'm/s')); put('h', P.unit(Math.abs(p.h) < 1e-3 ? 0 : p.h, 'm')); put('E', P.unit(R.E0 / u[1], u[0]));
-        put('say', R.end === 'end' ? 'leaves the track at ' + P.unit(R.T, 's') : R.end === 'rest' ? 'stops at ' + P.unit(R.T, 's') : 'still moving at ' + P.unit(R.T, 's'));
+        put('say', R.end === 'end' && R.S[R.S.length - 1].x <= tr.x0 ? 'rolls back out at ' + P.unit(R.T, 's') : R.end === 'end' ? 'leaves the track at ' + P.unit(R.T, 's') : R.end === 'rest' ? 'stops at ' + P.unit(R.T, 's') : 'still moving at ' + P.unit(R.T, 's'));
       };
       draw();
     }

@@ -28,6 +28,9 @@ Kit.define('phys-motion', function (Kit) {
     });
     [X, U, A].forEach(function (r) { if (r[0] === r[1]) { r[0] -= 1; r[1] += 1; } var p = (r[1] - r[0]) * .08; if (r[0] < 0) r[0] -= p; if (r[1] > 0) r[1] += p; });
 
+    function size(r) { return Math.max(Math.abs(r[0]), Math.abs(r[1])); }
+    var SC = [X, U, A].map(function (r) { return P.scale(size(r)); }), ST = P.scale(TT);
+
     var play = P.play(f, { T: function () { return T; }, rate: Math.max(1, TT / 7), onTime: function (v) { t = v; if (draw) move(); } });
     var read = V.ui.readouts(two ? B.map(function (b, i) { return ['b' + i, b.name]; }).concat([['meet', 'Meet at']]) : [['x', 'x'], ['v', 'v'], ['a', 'a'], ['d', 'Distance']]);
     var sl = P.sliders(list, function () { solve(); play.refresh(); t = play.get(); paint(); });
@@ -47,18 +50,18 @@ Kit.define('phys-motion', function (Kit) {
       /* Đường đi: vật ở vị trí thật, vết chấm cách đều thời gian */
       var road = V.linear(X, [L + 10, w - r - 10]), rg = V.el('g', null, svg), dt = [.1, .2, .25, .5, 1, 2, 5, 10, 20, 30, 60].filter(function (s) { return TT / s <= 16; })[0] || TT / 12;
       V.el('line', { class: 'k-phys-motion__road', x1: L, x2: w - r, y1: top - 28, y2: top - 28 }, rg);
-      road.ticks(narrow ? 4 : 8).forEach(function (v) { V.el('line', { class: 'k-phys-motion__road', x1: road(v), x2: road(v), y1: top - 28, y2: top - 23 }, rg); V.text(rg, road(v), top - 12, P.num(v), { class: 'k-t-muted k-t-mono', 'text-anchor': 'middle' }); });
-      V.text(rg, w - r, 12, d.axis || 'x (' + unit + ')', { class: 'k-t-muted', 'text-anchor': 'end' });
+      road.ticks(narrow ? 4 : 8).forEach(function (v) { V.el('line', { class: 'k-phys-motion__road', x1: road(v), x2: road(v), y1: top - 28, y2: top - 23 }, rg); V.text(rg, road(v), top - 12, SC[0].fmt(v), { class: 'k-t-muted k-t-mono', 'text-anchor': 'middle' }); });
+      V.text(rg, w - r, 12, (d.axis || 'x (' + unit + ')').replace('(', '(' + SC[0].u), { class: 'k-t-muted', 'text-anchor': 'end' });
       var trail = V.el('g', null, svg), cars = V.el('g', null, svg);
       /* Ba đồ thị */
       ys = [[X, 'x', unit], [U, 'v', unit + '/s'], [A, 'a', unit + '/s²']].map(function (q, i) {
         var y1 = top + 18 + i * (h + gap), y0 = y1 + h - 18, y = V.linear(q[0], [y0, y1]), fm = { x0: L, x1: w - r, y0: y0, y1: y1, w: w - r - L, h: y0 - y1 };
-        V.axes(svg, { x: i === 2 ? x : null, y: y, frame: fm, xTicks: narrow ? 5 : 8, yTicks: 4, fmtY: function (v) { return P.num(v); } });
+        V.axes(svg, { x: i === 2 ? x : null, y: y, frame: fm, xTicks: narrow ? 5 : 8, yTicks: 4, fmtX: ST.fmt, fmtY: SC[i].fmt });
         V.el('line', { class: 'k-phys-motion__zero', x1: L, x2: w - r, y1: y(0), y2: y(0) }, svg);
-        var tt = P.sym(svg, L, y1 - 7, q[1], { class: 'k-t-strong' }); V.el('tspan', { class: 'k-t-muted', text: ' (' + q[2] + ')' }, tt);
+        var tt = P.sym(svg, L, y1 - 7, q[1], { class: 'k-t-strong' }); V.el('tspan', { class: 'k-t-muted', text: ' (' + SC[i].u + q[2] + ')' }, tt);
         return { y: y, f: fm };
       });
-      V.text(svg, w - r, H - 2, 't (s)', { class: 'k-t-muted', 'text-anchor': 'end' });
+      V.text(svg, w - r, H - 2, 't (' + ST.u + 's)', { class: 'k-t-muted', 'text-anchor': 'end' });
       fr = { x0: L, x1: w - r, y1: ys[0].f.y1, y0: ys[2].f.y0 };
       var area = V.el('g', null, svg), lines = V.el('g', null, svg), tan = V.el('g', null, svg);
       M.forEach(function (m, i) {
@@ -96,10 +99,10 @@ Kit.define('phys-motion', function (Kit) {
         cur.set(t, dots);
         function put(k, s) { Kit.$('[data-k=' + k + ']', read).textContent = s; }
         M.forEach(function (m, i) {
-          var p = m.at(t), s = [P.unit(p.x, unit), P.unit(p.v, unit + '/s'), P.unit(p.a, unit + '/s²')];
+          var p = m.at(t), s = [P.unit(p.x, unit, 3, 1e-9 * size(X)), P.unit(p.v, unit + '/s', 3, 1e-9 * size(U)), P.unit(p.a, unit + '/s²', 3, 0)];
           if (two) put('b' + i, s.join(' · ')); else s.forEach(function (v, j) { put('xva'.charAt(j), v); });
         });
-        if (two) put('meet', meets.length ? meets.map(function (q) { return P.unit(q, 's'); }).join(', ') : '—');
+        if (two) put('meet', meets.length ? meets.map(function (q) { return P.unit(q, 's'); }).join(', ') : 'none by ' + P.unit(T, 's'));
         else put('d', P.unit(path(M[0], t), unit));
       };
       draw();

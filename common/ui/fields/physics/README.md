@@ -23,6 +23,7 @@ Component đặc thù cho trang dạy vật lý. Trang gắn kit như thường,
 | Syntax | Effect |
 |---|---|
 | `{"value", "min", "max"}` thay cho một số | số ấy có thanh trượt; `step`, `label`, `unit` tuỳ chọn |
+| `{"value"}` không có `max` | số thường, không thanh trượt |
 | `"T_1"` trong tên, ký hiệu | chữ T nghiêng, số 1 ở chân |
 
 - Trục và tỉ lệ được chọn cho cả miền của thanh trượt, nên kéo thì hình đổi còn trục đứng yên. Đặt `min`, `max` vừa đủ để hình không bé.
@@ -53,10 +54,10 @@ Dùng khi cần chỉ ra mọi lực lên một vật, thành phần theo hai tr
 | `mass`, `g` | kg, m/s² |
 | `incline` | góc mặt nghiêng. Trục x song song mặt đỡ, chỉ lên dốc |
 | `forces[]` | `{name, symbol, magnitude, angle}`: N, độ so với trục x của hình |
-| `magnitude: "?"` | lực chưa biết, giải từ điều kiện cân bằng; tối đa hai lực |
+| `magnitude: "?"` | lực chưa biết, giải từ điều kiện cân bằng; tối đa hai lực. Có `normal` thì một lực, cân bằng dọc mặt đỡ. Không dùng cùng `friction` |
 | `kind: "weight"` | trọng lực `mg`, luôn thẳng đứng xuống |
 | `kind: "normal"` | phản lực vuông góc, vừa đủ để vật không xuyên mặt |
-| `kind: "friction"` | `static`, `kinetic` (hoặc một `mu`): vật đang yên thì ma sát nghỉ cân bằng tới `static` × N, vượt quá thì trượt với `kinetic` × N |
+| `kind: "friction"` | `static`, `kinetic` (hoặc một `mu`): vật đang yên thì ma sát nghỉ cân bằng tới `static` × N, vượt quá thì trượt với `kinetic` × N. Thiếu một hệ số thì lấy hệ số kia |
 | `moving` (của friction) | `1` hoặc `-1`: vật đang trượt theo +x hoặc −x, dùng ngay `kinetic` |
 | `body` | `block`, `ball`, `point` |
 | `surface` | `false`: không vẽ mặt đỡ |
@@ -85,7 +86,7 @@ Dùng cho chuyển động thẳng theo từng đoạn, rơi tự do, bài toán
 | `unit`, `axis` | đơn vị dài (mặc định `m`); tên trục đường đi |
 | `time` | thời điểm lúc mở |
 
-- Đoạn đen trên x–t là tiếp tuyến (độ dốc = v). Vùng tô dưới v–t là độ dời từ lúc 0.
+- Đoạn đen trên x–t là tiếp tuyến (độ dốc = v). Vùng tô dưới v–t là độ dời từ lúc 0 (hai vật: của vật thứ nhất).
 - Vật hết đoạn trước vật kia thì đi tiếp với vận tốc cuối.
 
 ### Projectile motion — `css/projectile.css`, `js/projectile.js` <!-- #projectile -->
@@ -131,7 +132,7 @@ Dùng cho bảo toàn cơ năng, ma sát sinh nhiệt, câu hỏi "có qua đư�
 | Field | Effect |
 |---|---|
 | `mass`, `v0`, `g` | kg, tốc độ lúc đầu m/s, m/s² |
-| `track` | các điểm `[x, độ cao]` theo mét, x tăng dần; đường cong đi qua đúng các điểm và không vọt quá chúng |
+| `track` | các điểm `[x, độ cao]` theo mét, x tăng dần; đường cong đi qua đúng các điểm và không vọt quá chúng. Độ cao không âm: lấy mốc 0 ở điểm thấp nhất |
 | `friction` | lực ma sát trượt có độ lớn không đổi, N. Nhiệt = ma sát × quãng đường |
 | `tmax` | dừng tính sau bấy nhiêu giây (mặc định 20) |
 
@@ -189,7 +190,7 @@ Dùng cho điện trường của một tới sáu điện tích điểm trong c
 | `charges[]` | `q` (nC), `x`, `y` (cm), gốc ở giữa hình; kéo được bằng chuột, ngón tay, phím mũi tên |
 | `probe` | `{x, y}`: điểm đo lúc đầu |
 | `width` | bề rộng vùng nhìn, cm (mặc định 12) |
-| `lines` | số đường sức của điện tích nhỏ nhất (mặc định 12, màn hẹp 8); điện tích lớn gấp mấy thì nhiều đường gấp bấy nhiêu |
+| `lines` | số đường sức của điện tích nhỏ nhất (mặc định 12, màn hẹp 8); điện tích lớn gấp mấy thì nhiều đường gấp bấy nhiêu, cả đường ra lẫn đường vào; nhiều nhất 72 |
 | `potential` | `false`: tắt đường đẳng thế lúc mở |
 
 - Trường tính trong không gian ba chiều, vẽ mặt cắt chứa các điện tích. V = 0 ở vô cực. Hai đường đẳng thế liền nhau có V gấp đôi nhau; đường đậm là V = 0.
@@ -213,7 +214,7 @@ Dùng cho ảnh qua thấu kính mỏng, gương cầu.
 | Field | Effect |
 |---|---|
 | `type` | `converging-lens`, `diverging-lens`, `concave-mirror`, `convex-mirror` |
-| `focal` | độ lớn tiêu cự, luôn dương; dấu do `type` quyết định |
+| `focal` | độ lớn tiêu cự, luôn dương; dấu do `type` quyết định. F ở −f, F′ ở +f: thấu kính phân kì có F′ cùng phía với vật |
 | `object` | khoảng cách vật; viết dạng thanh trượt thì kéo được vật ngay trên hình |
 | `height`, `unit` | chiều cao vật; đơn vị dài (mặc định `cm`) |
 
@@ -243,5 +244,5 @@ Dùng cho bước sóng và chu kỳ, giao thoa, sóng dừng, phách.
 | `speed` | tốc độ chung của môi trường; có nó thì mỗi sóng chỉ cần `frequency` hoặc `wavelength` |
 | `length`, `duration` | bề dài trục x, trục t (mặc định 3 bước sóng, 4 chu kỳ) |
 | `point`, `time` | điểm theo dõi, thời điểm lúc mở |
-| `envelope` | `true`: hiện biên độ tổng hợp tại mỗi x và các nút; chỉ có khi mọi sóng cùng tần số |
+| `envelope` | `true`: hiện biên độ tổng hợp tại mỗi x và các nút (vòng tròn); chỉ có khi mọi sóng cùng tần số |
 | `unit`, `yUnit` | mặc định `m`, `cm` |

@@ -14,10 +14,11 @@ Kit.define('phys-projectile', function (Kit) {
     P.extremes(list, function () { S = P.calc.shot(d); vmax = Math.max(vmax, d.speed, Math.hypot(S.vx, S.at(S.T).vy)); [S].concat(cmp.map(other)).forEach(function (s) { X = Math.max(X, s.R); Y = Math.max(Y, s.H); }); });
     if (list.some(function (p) { return p.key === 'angle'; })) list.filter(function (p) { return p.key === 'angle'; }).forEach(function (p) { var a = d.angle; for (var q = p.min; q <= p.max; q += 5) { d.angle = q; P.extremes(list.filter(function (o) { return o !== p; }), function () { var s = P.calc.shot(d); X = Math.max(X, s.R); Y = Math.max(Y, s.H); }); } d.angle = a; });
     if (d.target) { X = Math.max(X, d.target.x * 1.08); Y = Math.max(Y, d.target.y * 1.15); }
+    f.need(X > 0 || Y > 0, 'Vật chạm đất ngay lúc ném: cần "speed" và "angle" lớn hơn 0, hoặc "height" lớn hơn 0.');
     S = P.calc.shot(d);
 
     var play = P.play(f, { T: function () { return S.T; }, rate: Math.max(.5, S.T / 5), onTime: function (v) { t = v; if (draw) draw(); } });
-    var read = V.ui.readouts([['T', 'Time of flight'], ['R', 'Range'], ['H', 'Max height'], ['v', 'Speed now'], d.target ? ['hit', 'At ' + (d.target.name || 'target').toLowerCase()] : ['p', 'Position now']]);
+    var read = V.ui.readouts([['T', 'Time of flight'], ['R', 'Range'], ['H', 'Max height'], ['v', 'Speed now'], d.target ? ['hit', 'At ' + (d.target.name || 'target')] : ['p', 'Position now']]);
     var sl = P.sliders(list, function () { var k = S.T ? t / S.T : 0; S = P.calc.shot(d); play.refresh(); play.set(k * S.T); paint(); });
     if (sl) sl.appendChild(play.range); else sl = V.ui.controls([play.range]);
     V.ui(f.fig, { head: V.ui.btns([]), ui: [sl, read] });
@@ -26,7 +27,7 @@ Kit.define('phys-projectile', function (Kit) {
     function miss() {
       if (S.R < d.target.x) return 'falls short';
       var e = S.y(d.target.x) - d.target.y;
-      return Math.abs(e) < .05 ? 'on target' : e.toFixed(2).replace('-', '') + ' m too ' + (e > 0 ? 'high' : 'low');
+      return Math.abs(e) < Math.min(.05, .01 * Math.max(X, Y)) ? 'on target' : P.unit(Math.abs(e), 'm') + ' too ' + (e > 0 ? 'high' : 'low');
     }
 
     var svg;
@@ -35,9 +36,9 @@ Kit.define('phys-projectile', function (Kit) {
       var k = Math.min((w - m.l - m.r) / (X * 1.04), (H - m.t - m.b) / (Y * 1.1)), h = Math.min(H, Math.ceil(Y * 1.1 * k + m.t + m.b)), W = (w - m.l - m.r) / k;
       if (svg) svg.remove();
       svg = V.svg(f.stage, { w: w, h: h, label: 'Projectile path', minFont: true });
-      var fr = V.frame(svg, { m: m }), top = (h - m.t - m.b) / k, x = V.linear([0, W], [fr.x0, fr.x1]), y = V.linear([0, top], [fr.y0, fr.y1]);
-      V.axes(svg, { x: x, y: y, frame: fr, xTicks: narrow ? 5 : 8, yTicks: Math.max(2, Math.round((h - 100) / 62)), fmtX: function (v) { return P.num(v); }, fmtY: function (v) { return P.num(v); } });
-      V.text(svg, fr.x1, fr.y0 + 32, 'x (m)', { class: 'k-t-muted', 'text-anchor': 'end' }); V.text(svg, 0, 12, 'y (m)', { class: 'k-t-muted' });
+      var fr = V.frame(svg, { m: m }), top = (h - m.t - m.b) / k, sx = P.scale(W), sy = P.scale(top), x = V.linear([0, W], [fr.x0, fr.x1]), y = V.linear([0, top], [fr.y0, fr.y1]);
+      V.axes(svg, { x: x, y: y, frame: fr, xTicks: narrow ? 5 : 8, yTicks: Math.max(2, Math.round((h - 100) / 62)), fmtX: sx.fmt, fmtY: sy.fmt });
+      V.text(svg, fr.x1, fr.y0 + 32, 'x (' + sx.u + 'm)', { class: 'k-t-muted', 'text-anchor': 'end' }); V.text(svg, 0, 12, 'y (' + sy.u + 'm)', { class: 'k-t-muted' });
       V.el('rect', { class: 'k-phys-projectile__ground', x: fr.x0, y: fr.y0, width: fr.w, height: 5 }, svg);
       if (d.height) { V.el('rect', { class: 'k-phys-projectile__stand', x: fr.x0, y: y(d.height), width: 7, height: fr.y0 - y(d.height) }, svg); }
       var g = V.el('g', null, svg), lab = [], sg = [];
@@ -84,6 +85,6 @@ Kit.define('phys-projectile', function (Kit) {
     play.set(S.T * (d.at == null ? .28 : d.at));
     paint();
     V.onResize(f.stage, paint);
-    V.hold(read, { T: '88.8 s', R: '88.8 m', H: '88.8 m', v: '88.8 m/s', p: '(88.8, 88.8) m', hit: '8.88 m too high' });
+    V.hold(read, { T: '88.8 s', R: '88.8 m', H: '88.8 m', v: '88.8 m/s', p: '(88.8, 88.8) m', hit: '0.888 m too high' });
   });
 });
