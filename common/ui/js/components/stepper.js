@@ -1,6 +1,7 @@
 /* components/stepper.js — đi từng bước.
    <div class="k-stepper" aria-label="Tên"><ol class="k-stepper__steps"><li class="k-stepper__step"><h4>…</h4><p>…</p></li>…</ol></div>
    Kit thêm thanh trên (Step n / N + vạch bấm được) và chân (Previous · Show all · Next). Phím ← → khi focus trong stepper (trừ lúc Show all).
+   Trong .k-viz: không có Show all (hình vẽ theo một bước), và khối bước luôn cao bằng bước cao nhất, nên nút và hình bên dưới không nhảy.
    Show all là nút bật / tắt: nhãn cố định, trạng thái ở aria-pressed. Nút đang focus bị khoá (Next ở bước cuối…) thì focus sang nút kia.
    Phát k:step {index, total, el} — viz đồng bộ theo bước: Kit.on('step', d => { if (d.el.id === 'x') … }).
    Xuất: Kit.stepper.go(el, index). */
@@ -23,7 +24,8 @@ Kit.define('stepper', function (Kit) {
     var toggle = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', 'aria-pressed': 'false' }, 'Show all');
     var next = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--primary', type: 'button' }, 'Next →');
     root.insertBefore(Kit.h('div', { class: 'k-stepper__bar' }, [count, dots]), root.firstChild);
-    root.appendChild(Kit.h('div', { class: 'k-stepper__nav' }, [prev, toggle, next]));
+    var inViz = !!root.closest('.k-viz');
+    root.appendChild(Kit.h('div', { class: 'k-stepper__nav' }, inViz ? [prev, next] : [prev, toggle, next]));
     root.setAttribute('role', 'group');
     function go(j, quiet) {
       i = Kit.clamp(j, 0, n - 1);
@@ -40,7 +42,7 @@ Kit.define('stepper', function (Kit) {
       var had = document.activeElement;
       prev.disabled = all || i === 0;
       next.disabled = all || i === n - 1;
-      if ((had === prev || had === next) && had.disabled) (had === next ? (prev.disabled ? toggle : prev) : (next.disabled ? toggle : next)).focus();
+      if ((had === prev || had === next) && had.disabled) (had === next ? (prev.disabled && !inViz ? toggle : prev) : (next.disabled && !inViz ? toggle : next)).focus();
       if (!quiet) Kit.emit('step', { index: i, total: n, el: root });
     }
     root._kGo = go;
@@ -58,7 +60,24 @@ Kit.define('stepper', function (Kit) {
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); }
     });
     go(0, true);
+    if (inViz) reserve(root, steps);
     Kit.emit('step', { index: 0, total: n, el: root, initial: true });
+  }
+  /* Giữ chỗ theo bước cao nhất: đo lại khi đổi bề rộng, khi KaTeX vẽ xong, khi font tải xong. */
+  function reserve(root, steps) {
+    var box = steps[0].parentNode, w = -1;
+    function measure() {
+      var hid = steps.map(function (s) { return s.hidden; });
+      box.style.minHeight = '';
+      var max = 0;
+      steps.forEach(function (s) { s.hidden = false; });
+      steps.forEach(function (s) { max = Math.max(max, s.offsetHeight); });
+      steps.forEach(function (s, k) { s.hidden = hid[k]; });
+      if (max) box.style.minHeight = max + 'px';
+    }
+    new ResizeObserver(function () { if (box.clientWidth !== w) { w = box.clientWidth; measure(); } }).observe(box);
+    if (Kit.math && Kit.math.ready) Kit.math.ready.then(measure);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
   }
   return {
     go: function (el, j) { if (el && el._kGo) el._kGo(j); },

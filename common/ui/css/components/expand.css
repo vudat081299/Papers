@@ -10,9 +10,9 @@
   transform: rotate(-45deg); transition: transform var(--dur) var(--ease);
 }
 .k-details[open] > summary::before { transform: rotate(45deg); }
+.k-details__title { flex: 1 1 auto; min-width: 0; }
 .k-details > summary > .k-level, .k-details > summary > .k-chip { margin-left: auto; }
 @media (hover: hover) { .k-details > summary:hover { background: var(--chip); } }
-.k-details[open] { border-color: color-mix(in srgb, var(--ink) 18%, var(--line)); }
 .k-details[open] > summary { border-bottom: 1px solid var(--line-2); border-radius: var(--r) var(--r) 0 0; }
 .k-details__body { padding: var(--s4) var(--s4) var(--s2); }
 .k-details__body > :first-child { margin-top: 0; }

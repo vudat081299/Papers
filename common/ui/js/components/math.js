@@ -36,7 +36,33 @@ Kit.define('math', function (Kit) {
   function render(el) {
     if (!window.renderMathInElement) return load().then(function () { render(el); }, function () { /* đã báo */ });
     window.renderMathInElement(el || document.body, OPTS);
+    glue(el || document.body);
     return Promise.resolve();
+  }
+  /* Công thức trong câu dính với dấu câu, đơn vị ngắn viết liền sau nó (và ngoặc mở trước nó): trình duyệt cho ngắt dòng ở hai bên inline-block của KaTeX, nên
+     dấu phẩy, dấu chấm rớt đầu dòng. Bọc cả cụm trong span nowrap; công thức bên trong vẫn được bẻ ở chỗ KaTeX cho phép. */
+  function glue(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('.katex'), function (k) {
+      if (k.closest('.katex-display, .k-math-nb')) return;
+      var box = k.parentNode.childNodes.length === 1 && k.parentNode.tagName === 'SPAN' && !k.parentNode.className ? k.parentNode : k;
+      var next = box.nextSibling, prev = box.previousSibling;
+      var after = next && next.nodeType === 3 ? /^(?:[A-Za-z]{1,3}(?![\wÀ-ỹ]))?[.,;:!?…%)\]}"”’»]*/.exec(next.data) : null;
+      var before = prev && prev.nodeType === 3 ? /[(\[“"«]+$/.exec(prev.data) : null;
+      if (after && !after[0]) after = null;
+      if (!after && !before) return;
+      var nb = Kit.h('span', { class: 'k-math-nb', style: 'white-space: nowrap' });
+      box.parentNode.insertBefore(nb, box);
+      if (before) { nb.appendChild(document.createTextNode(before[0])); prev.data = prev.data.slice(0, -before[0].length); }
+      nb.appendChild(box);
+      // Chrome lấy quyền ngắt sau khối cuối từ chỗ chứa nó, nên khối cuối cũng phải nằm trong một span nowrap.
+      var parts = k.querySelectorAll('.katex-html > .katex-base, .katex-html > .base');
+      if (parts.length > 1) box.style.whiteSpace = 'normal';
+      if (after && parts.length > 1) {
+        var last = parts[parts.length - 1], hold = Kit.h('span', { style: 'white-space: nowrap' });
+        last.parentNode.insertBefore(hold, last); hold.appendChild(last);
+      }
+      if (after) { nb.appendChild(document.createTextNode(after[0])); next.data = next.data.slice(after[0].length); }
+    });
   }
   function tex(src, el, display) {
     return load().then(function () {

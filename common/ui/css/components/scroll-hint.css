@@ -1,5 +1,13 @@
-/* GỢI Ý CUỘN NGANG — scroll-hint.js gắn .k-scrollx + data-k-at lên khối rộng hơn khung (bảng, công thức, bảng trong viz).
-   Mép còn nội dung mờ dần 28px (mask chỉ làm mờ, không đổi màu), nên người đọc thấy bảng / công thức chưa hết. */
-.k-scrollx { --k-fade-l: 28px; --k-fade-r: 28px; -webkit-mask-image: linear-gradient(to right, transparent 0, black var(--k-fade-l), black calc(100% - var(--k-fade-r)), transparent 100%); mask-image: linear-gradient(to right, transparent 0, black var(--k-fade-l), black calc(100% - var(--k-fade-r)), transparent 100%); }
-.k-scrollx[data-k-at=start] { --k-fade-l: 0px; }
-.k-scrollx[data-k-at=end] { --k-fade-r: 0px; }
+/* GỢI Ý CUỘN — scroll-hint.js gắn .k-scrollx + data-k-at lên khối rộng hơn khung (bảng, công thức, code, dãy tab, bảng trong viz),
+   .k-scrolly + data-k-at-y lên bảng cao hơn khung. Mép còn nội dung mờ dần 28px (mask chỉ làm mờ, không đổi màu).
+   Chiều dọc chỉ mờ mép dưới: mép trên đã có hàng tiêu đề dính. */
+.k-scrollx, .k-scrolly {
+  --k-fade-l: 0px; --k-fade-r: 0px; --k-fade-b: 0px;
+  --k-mask: linear-gradient(to right, transparent 0, black var(--k-fade-l), black calc(100% - var(--k-fade-r)), transparent 100%),
+    linear-gradient(to top, transparent 0, black var(--k-fade-b));
+  -webkit-mask-image: var(--k-mask); mask-image: var(--k-mask);
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.k-scrollx:not([data-k-at=start]) { --k-fade-l: 28px; }
+.k-scrollx:not([data-k-at=end]) { --k-fade-r: 28px; }
+.k-scrolly:not([data-k-at-y=end]) { --k-fade-b: 36px; }

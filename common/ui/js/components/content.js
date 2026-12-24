@@ -114,6 +114,19 @@ Kit.define('content', function (Kit) {
     return frag;
   }
   function fill(node, text) { node.appendChild(inline(text)); return node; }
+  /** Độ dài phần chữ người đọc thấy: bỏ TeX, code, dấu cú pháp, url của link. */
+  function plain(s) {
+    return String(s == null ? '' : s).replace(/\$\$?[^$]*\$?\$/g, ' ').replace(/`[^`]*`/g, ' ').replace(/\]\([^)]*\)/g, ']')
+      .replace(/\{(?:tip=(?:\\.|[^|\\])*|\.[\w.-]+|[a-z]+)\|/gi, ' ').replace(/\[\[[^\]|]*\|/g, ' ').replace(/[*[\]{}\\]/g, '').trim();
+  }
+  /** Tiêu đề không có dấu tiếng Việt trên trang tiếng Việt → lang="en" (trình đọc màn hình đọc đúng giọng). Đã có lang thì giữ. */
+  var VI = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
+  function autoLang(node, text) {
+    if (node.hasAttribute('lang') || !/^vi\b/i.test(document.documentElement.lang)) return node;
+    var t = plain(text).normalize('NFC');
+    if (/[a-z]{2}/i.test(t) && !VI.test(t)) node.setAttribute('lang', 'en');
+    return node;
+  }
 
   /* ---------- thẻ, thuộc tính được phép (khối "el") ---------- */
   var TAGS = ('div span p section article aside header footer nav figure figcaption h1 h2 h3 h4 h5 h6 ul ol li dl dt dd ' +
@@ -162,7 +175,7 @@ Kit.define('content', function (Kit) {
     if (b.toc) h.setAttribute('data-toc', b.toc);
     if (b.tocSkip) h.setAttribute('data-k-toc-skip', '');
     if (b.lang) h.setAttribute('lang', b.lang);
-    return fill(h, b.text);
+    return fill(autoLang(h, b.text), b.text);
   }
   function list(tag, b) {
     var l = common(el(tag), b);
@@ -186,11 +199,19 @@ Kit.define('content', function (Kit) {
     if (o.blocks) body(o.blocks, td); else fill(td, o.text == null ? '' : String(o.text));
     return td;
   }
+  /** Cột chữ dài (có ô thân > 24 ký tự): ô mang .k-cell-text, CSS giữ bề rộng đọc được trên màn hẹp. Ô chỉ có một công thức ngắn:
+      .k-cell-math, không bẻ dòng. */
+  function raw(c) { return String((c && typeof c === 'object' ? c.text : c) == null ? '' : (c && typeof c === 'object' ? c.text : c)); }
+  function textCols(rows) {
+    var out = [];
+    rows.forEach(function (r) { (Array.isArray(r) ? r : r.cells).forEach(function (c, i) { if (plain(raw(c)).length > 24) out[i] = true; }); });
+    return out;
+  }
   function table(b) {
     var t = common(el('table', { class: cls('k-table', (b.variants || []).map(function (v) { return 'k-table--' + v; }).join(' ')) }), b);
     if (b.sort) t.setAttribute('data-k-sort', '');
     if (b.filter) t.setAttribute('data-k-filter', b.filter === true ? '' : b.filter);
-    var num = b.num || [];
+    var num = b.num || [], wide = textCols(b.rows || []);
     var heads = b.head ? (Array.isArray(b.head[0]) ? b.head : [b.head]) : [];
     if (heads.length) {
       var th = el('thead');
@@ -201,7 +222,12 @@ Kit.define('content', function (Kit) {
     (b.rows || []).forEach(function (r) {
       var o = Array.isArray(r) ? { cells: r } : r, tr = common(el('tr'), o);
       if (o.hl) tr.classList.add('is-hl');
-      o.cells.forEach(function (c, i) { tr.appendChild(cell('td', c, num.indexOf(i) >= 0)); });
+      if (o.bad) tr.classList.add('is-bad');
+      o.cells.forEach(function (c, i) {
+        var td = tr.appendChild(cell('td', c, num.indexOf(i) >= 0));
+        if (wide[i] && !td.classList.contains('num')) td.classList.add('k-cell-text');
+        if (/^\s*\$[^$]{1,40}\$\s*$/.test(raw(c))) td.classList.add('k-cell-math');
+      });
       tb.appendChild(tr);
     });
     t.appendChild(tb);
@@ -216,7 +242,10 @@ Kit.define('content', function (Kit) {
   function details(b) {
     var d = common(el('details', { class: cls('k-details', b.deep ? 'k-details--deep' : null) }), b);
     if (b.open) d.setAttribute('open', '');
-    d.appendChild(fill(el('summary'), b.summary));
+    // Tiêu đề nằm trong một span: summary là flex, chữ và công thức để rời sẽ thành nhiều cột. Chip ở cuối vẫn là con của summary.
+    var s = d.appendChild(el('summary')), t = s.appendChild(fill(el('span', { class: 'k-details__title' }), b.summary));
+    autoLang(t, b.summary);
+    while (t.lastElementChild && t.lastElementChild === t.lastChild && /(^| )k-(chip|level)( |$)/.test(t.lastChild.className)) s.insertBefore(t.lastChild, t.nextSibling);
     d.appendChild(body(b.blocks, el('div', { class: 'k-details__body' })));
     return d;
   }
@@ -225,7 +254,7 @@ Kit.define('content', function (Kit) {
     var head = el('header', { class: 'k-viz__head' });
     var h3 = el('h3', { class: 'k-viz__title', 'data-k-toc-skip': '' });
     h3.appendChild(fill(el('span', { class: 'k-label' }), b.label || 'Interactive'));
-    fill(h3, b.title);
+    autoLang(fill(h3, b.title), b.title);
     head.appendChild(h3);
     head.appendChild(el('template', { 'data-k-slot': 'head' }));
     f.appendChild(head);
@@ -303,7 +332,7 @@ Kit.define('content', function (Kit) {
     },
     callout: function (b) {
       var c = common(el('div', { class: cls('k-callout', b.kind ? 'k-callout--' + b.kind : null) }), b);
-      if (b.title != null) c.appendChild(fill(el('p', { class: 'k-callout__title' }), b.title));
+      if (b.title != null) c.appendChild(autoLang(fill(el('p', { class: 'k-callout__title' }), b.title), b.title));
       return body(b.blocks, c);
     },
     compare: function (b) {
@@ -314,13 +343,17 @@ Kit.define('content', function (Kit) {
       return c;
     },
     flow: function (b) {
-      var o = common(el('ol', { class: cls('k-flow', b.arrows ? 'k-flow--arrows' : null) }), b);
-      (b.items || []).forEach(function (it) {
+      var items = b.items || [];
+      // 4 bước chữ dài: 2×2 thay vì bốn cột hẹp. Tên bước đã là số / năm, hoặc danh sách không theo thứ tự (không mũi tên): không đánh số lại.
+      var numbered = b.numbered != null ? b.numbered : !!b.arrows && !items.every(function (it) { return /^\d/.test(it.title || ''); });
+      var o = common(el('ol', { class: cls('k-flow', b.arrows ? 'k-flow--arrows' : null, numbered ? null : 'k-flow--plain') }), b);
+      items.forEach(function (it) {
         var li = common(el('li', { class: it.on ? 'is-on' : null }), it);
         if (it.title != null) li.appendChild(fill(el('b'), it.title));
-        if (it.text != null) fill(li, it.text);
+        if (it.text != null) { if (it.title != null) fill(li, it.text); else li.appendChild(fill(el('span'), it.text)); }
         o.appendChild(body(it.blocks, li));
       });
+      if (items.length === 4 && Array.prototype.some.call(o.children, function (li) { return li.textContent.length > 120; })) o.classList.add('k-flow--pairs');
       return o;
     },
     defs: function (b) {
@@ -358,7 +391,7 @@ Kit.define('content', function (Kit) {
       var o = el('ol', { class: 'k-stepper__steps' });
       (b.steps || []).forEach(function (x) {
         var li = el('li', { class: 'k-stepper__step' });
-        li.appendChild(fill(el('h4', { class: 'k-stepper__title' }), x.title));   // cấp tiêu đề chỉnh lại theo ngữ cảnh: levels()
+        li.appendChild(autoLang(fill(el('h4', { class: 'k-stepper__title' }), x.title), x.title));   // cấp tiêu đề chỉnh lại theo ngữ cảnh: levels()
         o.appendChild(body(x.blocks != null ? x.blocks : x.text, li));
       });
       s.appendChild(o);

@@ -3,13 +3,13 @@
 .k-stepper__bar { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
 .k-stepper__count { color: var(--ink-3); font: 600 var(--fs-xs)/1 var(--mono); white-space: nowrap; }
 .k-stepper__dots { display: flex; flex: 1; gap: 4px; min-width: 0; }
-.k-stepper__dot { position: relative; flex: 1; max-width: 64px; height: 4px; padding: 0; border: 0; border-radius: var(--r-pill); background: var(--line); transition: background var(--dur) var(--ease); }
+.k-stepper__dot { position: relative; flex: 1; height: 4px; padding: 0; border: 0; border-radius: var(--r-pill); background: var(--line); transition: background var(--dur) var(--ease); }
 .k-stepper__dot::before { content: ""; position: absolute; inset: -10px 0; }
 @media (pointer: coarse) { .k-stepper__dot::before { inset: -20px 0; } }
 .k-stepper__dot.is-done { background: color-mix(in srgb, var(--accent-strong) 50%, var(--line)); }
 .k-stepper__dot.is-on { background: var(--accent-strong); }
 .k-stepper__steps { margin: 0 !important; padding: 0 !important; list-style: none; }
-.k-stepper__step { margin: 0 !important; padding: var(--s4) var(--s5); }
+.k-stepper__step { margin: 0 !important; padding: var(--s4); }
 .k-stepper__step > :first-child { margin-top: 0; }
 .k-stepper__step > :last-child { margin-bottom: 0; }
 .k-stepper__step h4 { margin: 0 0 var(--s2) !important; }
@@ -20,4 +20,9 @@
 .k-stepper__nav > :last-child { margin-left: auto; }
 @media (prefers-reduced-motion: no-preference) { .k-stepper__step.is-enter { animation: k-step-in .24s var(--ease); } }
 @keyframes k-step-in { from { opacity: 0; transform: translateX(8px); } }
-@media (max-width: 560px) { .k-stepper__step { padding: var(--s4); } }
+/* Trong .k-viz: stepper phẳng, là một phần của khung hình (không phải thẻ lồng thẻ); vạch ngăn chạy hết bề ngang như các hàng khác. */
+.k-viz .k-stepper { margin: 0; border: 0; border-radius: 0; background: none; }
+.k-viz .k-viz__body > .k-stepper { margin: 0 calc(-1 * var(--s4)); }
+.k-viz .k-viz__body > .k-stepper:first-child { margin-top: calc(-1 * var(--s3)); }
+.k-viz .k-viz__body > .k-stepper:last-child { margin-bottom: calc(-1 * var(--s3)); }
+.k-viz .k-stepper__step p, .k-viz .k-stepper__step li { font-size: var(--fs-md); }
