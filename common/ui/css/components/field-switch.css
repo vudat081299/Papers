@@ -5,6 +5,7 @@
 .k-fields__list { position: relative; display: flex; width: fit-content; margin: 0; }
 .k-fields__list > .k-tabs__tab { display: inline-flex; align-items: center; gap: 6px; padding-inline: 10px; text-decoration: none; }
 .k-tabs__tab[aria-current=page] { border-color: var(--line); background: var(--pill); color: var(--ink); box-shadow: var(--shadow-1); }
+.k-fields__list > .is-soon { color: var(--ink-4); cursor: default; user-select: none; -webkit-user-select: none; }
 .k-fields__ico { display: flex; color: var(--ink-4); }
 .k-fields__ico svg { width: 16px; height: 16px; }
 .k-tabs__tab[aria-current=page] > .k-fields__ico { color: var(--accent-strong); }

@@ -1,17 +1,17 @@
 /* components/field-switch.js — nút chuyển giữa bộ chung và các bộ theo ngành (css/components/field-switch.css).
    Viết: <nav data-k-fields></nav>, phần tử đầu tiên của .k-article, trước .k-hero. data-k-fields="reference": link sang tài liệu của ngành.
-   FIELDS dưới đây là danh sách duy nhất: thêm ngành thì thêm một dòng. page, doc: tính từ gốc repo.
+   FIELDS dưới đây là danh sách duy nhất: thêm ngành thì thêm một dòng. page, doc: tính từ gốc repo. soon: trang chưa có, hiện mờ, không bấm được.
    Xuất: Kit.fieldSwitch.list, current() (id ngành của trang đang mở). */
 Kit.define('field-switch', function (Kit) {
   'use strict';
   var FIELDS = [
     { id: 'general', title: 'General', page: 'kit.html', icon: '<rect x="4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="1.8"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="1.8"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="1.8"/>' },
     { id: 'biology', title: 'Biology', icon: '<path d="M6 18C4 10 9.5 4.5 20 4c-.5 10.5-6 16-14 14ZM4 20 13.5 10.5"/>' },
-    { id: 'chemistry', title: 'Chemistry', icon: '<path d="M9 3.5h6M10.2 3.5v6L5 18.2a1.6 1.6 0 0 0 1.4 2.3h11.2a1.6 1.6 0 0 0 1.4-2.3L13.8 9.5v-6M7.6 14.5h8.8"/>' },
-    { id: 'physics', title: 'Physics', icon: '<ellipse cx="12" cy="12" rx="9.5" ry="3.9" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.9" transform="rotate(-45 12 12)"/><path d="M12 12h.01" stroke-width="3"/>' },
-    { id: 'history', title: 'History', icon: '<path d="M4 20h16M4.5 9.5h15L12 4ZM7 17V9.5M12 17V9.5M17 17V9.5M5.5 17h13"/>' },
-    { id: 'economics', title: 'Economics', icon: '<path d="M4 4v16h16M7.5 15.5l4-4.5 3 2.5 5-6.5"/>' },
-    { id: 'languages', title: 'Languages', icon: '<path d="M5.5 5h13A1.5 1.5 0 0 1 20 6.5v8a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 4v-4h-2A1.5 1.5 0 0 1 4 14.5v-8A1.5 1.5 0 0 1 5.5 5ZM8 9h8M8 12h5"/>' }
+    { id: 'chemistry', soon: true, title: 'Chemistry', icon: '<path d="M9 3.5h6M10.2 3.5v6L5 18.2a1.6 1.6 0 0 0 1.4 2.3h11.2a1.6 1.6 0 0 0 1.4-2.3L13.8 9.5v-6M7.6 14.5h8.8"/>' },
+    { id: 'physics', soon: true, title: 'Physics', icon: '<ellipse cx="12" cy="12" rx="9.5" ry="3.9" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.9" transform="rotate(-45 12 12)"/><path d="M12 12h.01" stroke-width="3"/>' },
+    { id: 'history', soon: true, title: 'History', icon: '<path d="M4 20h16M4.5 9.5h15L12 4ZM7 17V9.5M12 17V9.5M17 17V9.5M5.5 17h13"/>' },
+    { id: 'economics', soon: true, title: 'Economics', icon: '<path d="M4 4v16h16M7.5 15.5l4-4.5 3 2.5 5-6.5"/>' },
+    { id: 'languages', soon: true, title: 'Languages', icon: '<path d="M5.5 5h13A1.5 1.5 0 0 1 20 6.5v8a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 4v-4h-2A1.5 1.5 0 0 1 4 14.5v-8A1.5 1.5 0 0 1 5.5 5ZM8 9h8M8 12h5"/>' }
   ];
   FIELDS.forEach(function (f) { f.page = f.page || 'kits/' + f.id + '.html'; f.doc = 'kit-reference.html' + (f.id === 'general' ? '' : '?field=' + f.id); });
 
@@ -27,7 +27,8 @@ Kit.define('field-switch', function (Kit) {
     if (!nav.hasAttribute('aria-label')) nav.setAttribute('aria-label', 'Field kits');
     nav.lang = 'en';
     var list = Kit.h('div', { class: 'k-tabs__list k-fields__list', 'data-k-scroll-x': '' }, FIELDS.map(function (f) {
-      var a = Kit.h('a', { class: 'k-tabs__tab', href: Kit.root + f[key], 'aria-current': f.id === now ? 'page' : null }, [
+      var off = f.soon && f.id !== now;
+      var a = Kit.h(off ? 'span' : 'a', { class: 'k-tabs__tab' + (off ? ' is-soon' : ''), href: off ? null : Kit.root + f[key], title: off ? 'Coming soon' : null, 'aria-disabled': off ? 'true' : null, 'aria-current': f.id === now ? 'page' : null }, [
         Kit.h('span', { class: 'k-fields__ico', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + f.icon + '</svg>' }), f.title]);
       if (f.id === now) on = a;
       return a;
