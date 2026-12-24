@@ -1,53 +1,41 @@
 /* ch05-text-to-vectors.js — "Từ chữ tới vector rồi quay lại chữ" (chương 05, mục #mechanism).
-   Sơ đồ .k-arch 5 khối đồng bộ với stepper #pipeline-steps (5 bước trong data/05-tokens-embeddings.json, khối stepper).
-   ID của "Hà Nội là thủ đô" là số TỰ ĐẶT minh hoạ (1012, 2045, 87, 3310, 4721), không phải của tokenizer thật. */
+   Sơ đồ khối (V.arch) đồng bộ với stepper #pipeline-steps (5 bước trong data/05-tokens-embeddings.json, khối stepper).
+   ID của "Hà Nội là thủ đô" là số TỰ ĐẶT minh hoạ (1012, 2045, 87, 3310, 4721), không phải của tokenizer thật. "␣" = dấu cách đầu token. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-text-to-vectors');
   if (!fig) return;
-  Kit.viz.ui(fig, { "ui": [ ["dl.k-readouts", ["div", ["dt", "Step"], ["dd", { "data-k": "step" }, "—"] ], ["div", ["dt", "Shape"], ["dd", { "data-k": "shape" }, "—"] ], ["div", ["dt", "Learned by gradient descent?"], ["dd", { "data-k": "learn" }, "—"] ] ] ] });
-  var h = Kit.h;
+  var V = Kit.viz, A = V.arch, h = Kit.h;
+  V.ui(fig, { ui: V.ui.readouts([['shape', 'Shape'], ['learn', 'Learned by gradient descent?']]) });
   var q = function (s) { return fig.querySelector(s); };
-  var stage = q('[data-stage]');
-  var TOKS = [['Hà', 1012], [' Nội', 2045], [' là', 87], [' thủ', 3310], [' đô', 4721]];
-  var NAME = ['Train tokenizer', 'Encode', 'Embedding lookup', 'Into the Transformer', 'Decode'];
-  var SHAPE = ['vocabulary: V token (ví dụ ~50,000)', '(5,) — 5 ID, mỗi ID trong 0..V−1', '(5, d_model)', '(5, d_model) — cộng vị trí, qua N block', '(V,) xác suất → 1 ID → chữ'];
-  var LEARN = ['Không — BPE chạy một lần, rồi cố định', 'Không — chỉ tra bảng', 'Có — hàng của E là parameter', 'Có — mọi weight của Transformer', 'Có — layer đầu ra (có thể dùng chung E)'];
-  var st = { step: 1 };
+  var TOKS = [['Hà', 1012], ['␣Nội', 2045], ['␣là', 87], ['␣thủ', 3310], ['␣đô', 4721]];
+  function dm() { return ['d', h('sub', null, 'model')]; }
+  function seq() { return ['(5, ', dm(), ')']; }
+  var SHAPE = [['V tokens, e.g. ~50,000'], ['(5,): 5 IDs, each in 0…V − 1'], seq(), seq(), ['(V,): one probability per token']];
+  var LEARN = ['No: BPE runs once, then stays fixed', 'No: table lookup only', 'Yes: the rows of E are parameters', 'Yes: every Transformer weight', 'Yes: the output layer (may share E)'];
 
-  function chips(withId) {
-    return h('div', { class: 'k-tokens', style: 'margin: 4px 0 0; flex-basis: 100%' }, TOKS.map(function (t, i) {
-      return h('span', { class: 'k-token', style: '--c: var(--c' + (i + 1) + ')' }, [t[0], withId ? h('small', null, String(t[1])) : null]);
-    }));
+  function chips(f) {
+    return h('div', { class: 'k-tokens k-mt-0 k-mb-0' }, TOKS.map(function (t, i) { return h('span', { class: 'k-token', style: '--c: var(--c' + (i + 1) + ')' }, f(t, i)); }));
   }
-  function box(name, note, shape, step, c, extra, io) {
-    return h('div', { class: 'k-arch__box' + (io ? ' k-arch__box--io' : ''), 'data-step': String(step), style: c ? '--c: var(' + c + ')' : null },
-      [h('b', null, name), note ? h('span', null, note) : null, shape ? h('span', { class: 'k-arch__shape' }, shape) : null, extra || null]);
-  }
-  function arrow() { return h('span', { class: 'k-arch__arrow', 'aria-hidden': 'true' }); }
-  var vecRow = h('div', { class: 'k-tokens', style: 'margin: 4px 0 0; flex-basis: 100%' }, TOKS.map(function (t, i) {
-    return h('span', { class: 'k-token', style: '--c: var(--c' + (i + 1) + ')' }, ['e', h('small', { style: 'margin-left:1px' }, String(i + 1)), h('span', { 'aria-hidden': 'true', style: 'margin-left:6px;letter-spacing:1px;color:var(--ink-3)' }, '▮▮▮▮')]);
-  }));
-  var arch = h('div', { class: 'k-arch' }, h('div', { class: 'k-arch__col' }, [
-    box('Kho văn bản lớn → BPE', 'học luật gộp một lần, trước khi train mô hình', 'V mục', 1, '--c6'), arrow(),
-    box('"Hà Nội là thủ đô"', 'văn bản vào', null, 2, null, null, true), arrow(),
-    box('Tokens → IDs', 'cắt bằng luật đã học, đổi mỗi token thành số thứ tự', '(5,)', 2, '--c6', chips(true)), arrow(),
-    box('Embedding matrix E', 'ID xₜ lấy hàng xₜ của E (V × d_model)', '(5, d_model)', 3, '--c3', vecRow), arrow(),
-    box('+ position → Transformer', 'vị trí và attention: chương 06', '(5, d_model)', 4, '--c1'), arrow(),
-    box('Softmax trên V token', 'chọn ID → giải mã ngược thành chữ', '(V,)', 5, '--c5')
+  var ids = chips(function (t) { return [t[0], h('small', null, String(t[1]))]; });
+  var vecs = chips(function (t, i) { return [h('span', null, ['e', h('sub', null, String(i + 1))]), h('small', { 'aria-hidden': 'true' }, '▮▮▮▮')]; });
+  var root = A.build(A.col(null, [
+    A.box('Large corpus → BPE', { note: 'learn the merge rules once, before training', shape: 'V entries', step: 1, color: 'c6' }), A.arrow(),
+    A.box('"Hà Nội là thủ đô"', { note: 'input text', step: 2, io: true }), A.arrow(),
+    A.box('Tokens → IDs', { note: 'cut with the learned rules, look up each token’s number', shape: '(5,)', step: 2, color: 'c6', body: ids }), A.arrow(),
+    A.box('Embedding matrix E', { note: ['ID x', h('sub', null, 't'), ' picks row x', h('sub', null, 't'), ' of E (V × ', dm(), ')'], shape: seq(), step: 3, color: 'c3', body: vecs }), A.arrow(),
+    A.box('+ position → Transformer', { note: 'position and attention: chapter 06', shape: seq(), step: 4, color: 'c1' }), A.arrow(),
+    A.box('Softmax over V tokens', { note: 'pick an ID, decode it back to text', shape: '(V,)', step: 5, color: 'c5' })
   ]));
-  stage.appendChild(arch);
+  q('[data-stage]').appendChild(root);
 
-  function paint() {
-    Kit.$$('[data-step]', stage).forEach(function (el) {
-      var on = el.getAttribute('data-step') === String(st.step);
-      el.classList.toggle('is-on', on);
-      el.classList.toggle('is-dim', !on);
-    });
-    q('[data-k=step]').textContent = st.step + ' / 5 · ' + NAME[st.step - 1];
-    q('[data-k=shape]').textContent = SHAPE[st.step - 1];
-    q('[data-k=learn]').textContent = LEARN[st.step - 1];
+  function paint(step) {
+    A.mark(root, step);
+    var s = q('[data-k=shape]');
+    V.clear(s);
+    s.append.apply(s, h('span', null, SHAPE[step - 1]).cloneNode(true).childNodes);
+    q('[data-k=learn]').textContent = LEARN[step - 1];
   }
-  Kit.on('step', function (d) { if (d.el.id === 'pipeline-steps') { st.step = d.index + 1; paint(); } });
-  paint();
+  Kit.on('step', function (d) { if (d.el.id === 'pipeline-steps') paint(d.index + 1); });
+  paint(1);
 });

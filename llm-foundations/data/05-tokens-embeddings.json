@@ -79,9 +79,16 @@
           "id": "viz-granularity",
           "title": "Word vs character vs subword",
           "label": "Interactive · toy vocabulary",
+          "layout": ["ui", "stage", "readouts"],
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy vì sao subword là điểm cân bằng: cắt theo từ gặp từ lạ là bó tay, cắt theo ký tự thì chuỗi rất dài. Cả ba từ điển đều học từ cùng một kho đồ chơi 4 từ (low, lower, newest, widest) — **không phải tokenizer thật**.",
-          "caption": "Gõ vài từ tiếng Anh viết thường; mỗi dòng là một cách cắt, mỗi ô là một token. `</w>` đánh dấu cuối từ. **Để ý:** với \"low lowest wider\", cắt theo từ chỉ có 3 token nhưng 2 là [[OOV]]; cắt theo ký tự không mất gì nhưng dài 17 token; BPE vừa không mất gì vừa chỉ 8 token — \"lowest\" thành `low` + `est</w>`, hai mảnh đã học. Gõ chữ không có trong kho (ví dụ \"b\") để thấy ký tự lạ thành \"unknown\" — byte-level BPE (Deep dive) tránh được chuyện này.",
+          "caption": [
+            "Gõ vài từ tiếng Anh viết thường hoặc chọn một preset; mỗi dòng là một cách cắt, mỗi ô là một token, `</w>` đánh dấu cuối từ. **Để ý:** với \"low lowest wider\", cắt theo từ chỉ có 3 token nhưng 2 là [[OOV]]; cắt theo ký tự dài 17 token; BPE không mất gì mà chỉ 8 token.",
+            {"type": "details", "summary": "More to try", "blocks": [
+              "BPE cắt \"lowest\" thành `low` + `est</w>`: hai mảnh đã học. Cắt theo ký tự cũng không mất gì, chỉ dài.",
+              "Gõ chữ không có trong kho (ví dụ \"b\") để thấy ký tự lạ thành \"unknown\" — byte-level BPE (Deep dive) tránh được chuyện này."
+            ]}
+          ],
           "alt": "Kho: low ×5, lower ×2, newest ×6, widest ×3. Từ điển theo từ = 4 từ; theo ký tự = 11 ký hiệu (l, o, w, e, r, n, s, t, i, d, </w>); BPE = 11 + 10 luật gộp = 21. Câu \"low lowest wider\": theo từ → low · \\[OOV\\] · \\[OOV\\] (3 token); theo ký tự → 4 + 7 + 6 = 17 token; BPE → low</w> · low est</w> · wi d e r </w> (1 + 2 + 5 = 8 token)."
         },
         {"type": "h3", "id": "bpe", "toc": "BPE", "text": "BPE: merge the most frequent pair"},
@@ -108,8 +115,7 @@
             ["9", "low + `</w>` → `low</w>`", "5", "`low</w>`"],
             ["10", "w + i → `wi`", "3", "`wi d est</w>`"]
           ],
-          "sheet": true,
-          "sheetStyle": "--k-sheet-max: 70vh"
+          "sheet": true
         },
         {
           "type": "p",
@@ -119,11 +125,20 @@
         {
           "type": "viz",
           "id": "viz-bpe-stepper",
-          "texts": {"no-pairs": "Không còn cặp nào: mỗi từ đã là một ký hiệu.", "no-rules": "Chưa có luật nào — bấm Step.", "no-word": "Gõ một từ vào ô \"Try a word\"."},
+          "texts": {"no-pairs": "Không còn cặp nào: mỗi từ đã là một ký hiệu.", "no-word": "Gõ một từ vào ô \"Try a word\"."},
           "title": "BPE, one merge at a time",
+          "layout": ["ui", "stage", "step", "readouts"],
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy BPE chỉ là \"đếm cặp – gộp cặp nhiều nhất – lặp lại\"; từ điển lớn dần và từ được cắt ngắn dần. Mọi con số do thuật toán thật tính trực tiếp trong trình duyệt.",
-          "caption": "Bấm Step → (hoặc kéo thanh Merges) để gộp một cặp. Ô có viền đậm là ký hiệu vừa được tạo; số # trên ô là luật gộp đã tạo ra nó (theo thứ tự ở *Learned merge rules*), ô xám là ký tự gốc. Bảng giữa đếm các cặp *cho lần gộp kế tiếp* (mỗi cặp nhân với số lần từ xuất hiện); dòng tô là cặp sẽ thắng, \"tie\" là cặp hoà nhưng gặp sau nên thua. \"Vocabulary\" = số ký tự gốc + số lần gộp. **Để ý:** cặp phổ biến được gộp trước; đuôi \"est\" chung cho newest/widest được học sớm; từ mới vẫn cắt được — \"lower\" sau 10 lần gộp thành `low · e · r · </w>`. Với kho tiếng Việt, \"nh\" (phụ âm ghép) được học đầu tiên. Kho tiếng Việt chỉ là đồ chơi để thử, không đại diện cho tokenizer thật.",
+          "caption": [
+            "Bấm Step → (hoặc kéo thanh Merges) để gộp cặp đang tô; ô viền đứt là ký hiệu vừa được tạo. **Để ý:** cặp phổ biến được gộp trước, nên đuôi \"est\" chung cho newest/widest được học sớm; từ mới vẫn cắt được — \"lower\" sau 10 lần gộp thành `low · e · r · </w>`.",
+            {"type": "details", "summary": "How to read the tables", "blocks": [
+              "Số # trên ô là luật gộp đã tạo ra nó (theo thứ tự ở *Learned merge rules*); ô xám là ký tự gốc.",
+              "*Pair counts* đếm các cặp *cho lần gộp kế tiếp* (mỗi cặp nhân với số lần từ xuất hiện) và hiện 6 cặp nhiều nhất; dòng tô là cặp sẽ thắng, \"tie\" là cặp hoà nhưng gặp sau nên thua.",
+              "*Vocabulary* = số ký tự gốc + số lần gộp.",
+              "Với kho tiếng Việt không dấu, \"nh\" (phụ âm ghép) được học đầu tiên. Kho này chỉ là đồ chơi để thử, không đại diện cho tokenizer thật."
+            ]}
+          ],
           "alt": "Bảng 10 lần gộp ngay phía trên mô tả đầy đủ kho Sennrich: es (9), est (9), est</w> (9), lo (7), low (7), ne (6), new (6), newest</w> (6), low</w> (5), wi (3); từ điển tăng từ 11 lên 21. Kho tiếng Việt (nha ×4, nhanh ×3, nhan ×2, 4 ký hiệu gốc n, h, a, </w>): n+h (12), nh+a (9), nha+</w> (4), nha+nh (3, hoà với nh+</w>), nhanh+</w> (3), nha+n (2, hoà với n+</w>), rồi nhan+</w> (2) — sau 7 lần gộp mỗi từ là một ký hiệu."
         },
         "**Dùng từ điển đã học để cắt từ mới:** một từ chưa từng thấy vẫn cắt được thành các mảnh đã biết — tách thành ký tự rồi áp lần lượt các luật gộp. Ví dụ \"lower\" sau 10 lần gộp ở bảng trên → `low e r </w>`. (Bài báo, với từ điển hình 1 \\{low, lowest, newer, wider\\}, cho \"lower\" → \"low er·\", vì ở đó đã học luật `r ·` → `r·` rồi `e r·` → `er·`, với `·` là dấu cuối từ.) Theo chú thích 3 của bài báo, chỉ còn \"không biết\" khi gặp ký tự chưa từng xuất hiện lúc học, hoặc (hiếm) một mảnh mà mọi lần xuất hiện trong kho đã bị gộp vào mảnh lớn hơn; byte-level BPE (mục [Deep dive](#deep-dive)) tránh được chuyện này.",
@@ -255,12 +270,18 @@
         {
           "type": "viz",
           "id": "viz-embedding-space",
-          "texts": {"note-exclude": "Từ đầu vào (A, B, C) bị loại khỏi kết quả gần nhất — mờ đi.", "note-include": "Đang tính cả từ đầu vào."},
+          "texts": {"note-exclude": "Hàng mờ: từ đầu vào, bị loại khi tìm từ gần nhất.", "note-include": "Đang tính cả từ đầu vào."},
           "title": "2-D embedding space and analogies",
           "label": "Interactive · illustrative numbers",
-          "attrs": {"data-k-minfont": ""},
+          "attrs": {"data-k-minfont": "", "data-k-dock": "off"},
           "goal": "Thấy từ gần nghĩa nằm gần nhau; phép cộng trừ vector có thể \"chuyển\" một thuộc tính; cosine đo góc. **Vector đặt tay, 2 chiều** — chỉ minh hoạ hình học, không phải dữ liệu học được.",
-          "caption": "Mũi tên liền đi từ A tới B; mũi tên đứt là cùng mũi tên đó đặt ở C, đầu mũi tên là ★ = B − A + C. Kéo-thả một điểm (bắt lưới 0.5), hoặc Tab tới điểm rồi dùng phím mũi tên. Bảng bên sắp theo [[cosine-similarity|cosine]] với ★. **Để ý:** analogy chính xác chỉ vì dữ liệu đặt tay \"song song hoàn hảo\". Kéo lệch một điểm → kết quả không còn đúng tuyệt đối. Tắt *Exclude inputs* rồi kéo \"nữ hoàng\" xuống dưới trục ngang, tới (3, −0.5), để thấy từ gần nhất theo cosine lại là \"vua\" — trong embedding thật, phải loại các từ đầu vào thì analogy mới thường cho đúng.",
+          "caption": [
+            "Kéo-thả một điểm (hoặc Tab tới điểm rồi dùng phím mũi tên). Mũi tên liền đi từ A tới B; mũi tên đứt là cùng mũi tên đó đặt ở C, đầu của nó là ★ = B − A + C. **Để ý:** analogy ở đây chính xác chỉ vì dữ liệu đặt tay \"song song hoàn hảo\"; kéo lệch một điểm là kết quả không còn đúng tuyệt đối.",
+            {"type": "details", "summary": "Why exclude the input words?", "blocks": [
+              "Bảng sắp theo [[cosine-similarity|cosine]] với ★; điểm kéo bắt vào lưới 0.5.",
+              "Tắt *Exclude inputs* rồi kéo \"nữ hoàng\" xuống dưới trục ngang, tới (3, −0.5): từ gần nhất theo cosine lại là \"vua\". Trong embedding thật, phải loại các từ đầu vào thì analogy mới thường cho đúng."
+            ]}
+          ],
           "alt": "Vector: vua (3, 3), nữ hoàng (3, 1), đàn ông (1, 3), phụ nữ (1, 1), quả táo (−2, −1). Mặc định A = đàn ông, B = vua, C = phụ nữ: ★ = (3, 1). Cosine của ★ với nữ hoàng 1.000 · vua 0.894 · phụ nữ 0.894 · đàn ông 0.600 · quả táo −0.990. Từ gần nhất (đã loại từ đầu vào) là nữ hoàng, khoảng cách 0."
         }
       ]
@@ -310,7 +331,10 @@
             }
           ],
           "caption": "Bấm Next → để đi từng bước; khối đang xét sáng lên. **Để ý:** tokenizer không học bằng gradient — nó cố định từ trước; còn ma trận [[embedding matrix]] là [[parameter]] như mọi weight khác. Dấu ▮▮▮▮ chỉ tượng trưng cho $d_{model}$ con số của mỗi vector.",
-          "alt": "Năm bước trong khung Step ở trên là bản chữ đầy đủ của sơ đồ. Shape: từ điển $V$ mục → (5,) ID → (5, $d_{model}$) vector → (5, $d_{model}$) sau Transformer → ($V$,) xác suất ở vị trí cuối."
+          "alt": [
+            "Năm bước trong khung Step ở trên là bản chữ đầy đủ của sơ đồ. Shape: từ điển $V$ mục → (5,) ID → (5, $d_{model}$) vector → (5, $d_{model}$) sau Transformer → ($V$,) xác suất ở vị trí cuối.",
+            "Phần học bằng gradient descent: hàng của $E$, mọi weight của Transformer và layer đầu ra (có thể dùng chung $E$). Phần không học bằng gradient: BPE (chạy một lần rồi cố định) và bước Encode (chỉ tra bảng). \"␣\" là dấu cách ở đầu token."
+          ]
         },
         {
           "type": "h3",
@@ -373,7 +397,7 @@
           "blocks": [
             {
               "type": "code",
-              "text": "import re, collections\ndef get_stats(vocab):\n    pairs = collections.defaultdict(int)\n    for word, freq in vocab.items():\n        s = word.split()\n        for i in range(len(s) - 1):\n            pairs[s[i], s[i + 1]] += freq\n    return pairs\ndef merge_vocab(pair, v_in):\n    bigram = re.escape(' '.join(pair))\n    p = re.compile(r'(?<!\\S)' + bigram + r'(?!\\S)')\n    return {p.sub(''.join(pair), w): f for w, f in v_in.items()}\nvocab = {'l o w </w>': 5, 'l o w e r </w>': 2, 'n e w e s t </w>': 6, 'w i d e s t </w>': 3}\nfor _ in range(10):\n    pairs = get_stats(vocab); best = max(pairs, key=pairs.get)\n    vocab = merge_vocab(best, vocab)"
+              "text": "import re, collections\ndef get_stats(vocab):\n    pairs = collections.defaultdict(int)\n    for word, freq in vocab.items():\n        s = word.split()\n        for i in range(len(s) - 1):\n            pairs[s[i], s[i + 1]] += freq\n    return pairs\ndef merge_vocab(pair, v_in):\n    bigram = re.escape(' '.join(pair))\n    p = re.compile(r'(?<!\\S)' + bigram + r'(?!\\S)')\n    return {p.sub(''.join(pair), w): f for w, f in v_in.items()}\nvocab = {'l o w </w>': 5, 'l o w e r </w>': 2,\n         'n e w e s t </w>': 6, 'w i d e s t </w>': 3}\nfor _ in range(10):\n    pairs = get_stats(vocab); best = max(pairs, key=pairs.get)\n    vocab = merge_vocab(best, vocab)"
             },
             "`max` trên dict của Python trả cặp được chèn trước khi hoà — đó là quy tắc hoà dùng ở bảng và hình phía trên. Bản JavaScript của hình: `llm-foundations/js/ch05-bpe-core.js`."
           ]

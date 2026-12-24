@@ -6,8 +6,13 @@
   'use strict';
   var fig = document.getElementById('viz-embedding-lookup');
   if (!fig) return;
-  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["label.k-control", ["span.k-control__label", "Size of E"], ["select.k-select", { "data-size": "", "aria-label": "Embedding matrix size", "style": "width:100%" }, ["option", { "value": "toy" }, "Toy: V = 5, d = 2"], ["option", { "value": "quiz" }, "V = 50,000, d = 768"], ["option", { "value": "gpt3" }, "GPT-3 175B: V = 50,257, d = 12,288"] ] ] ], ["dl.k-readouts", ["div", ["dt", "Token → ID"], ["dd", { "data-k": "id" }, "—"] ], ["div", ["dt", "Row picked"], ["dd", { "data-k": "row" }, "—"] ], ["div", ["dt", "V × d"], ["dd", { "data-k": "size" }, "—"] ], ["div", ["dt", "Parameters"], ["dd", { "data-k": "params" }, "—"] ] ] ] });
   var V = Kit.viz, h = Kit.h;
+  V.ui(fig, {
+    head: V.ui.btns([{ label: 'Reset', act: 'reset', ghost: true }]),
+    ui: [['div.k-controls', ['label.k-control', ['span.k-control__label', 'Size of E'], ['select.k-select', { 'data-size': '', 'aria-label': 'Embedding matrix size' },
+      ['option', { value: 'toy' }, 'Toy: V = 5, d = 2'], ['option', { value: 'quiz' }, 'V = 50,000, d = 768'], ['option', { value: 'gpt3' }, 'GPT-3 175B: V = 50,257, d = 12,288']]]],
+      V.ui.readouts([['id', 'Token → ID'], ['row', 'Row picked'], ['size', 'V × d'], ['params', 'Parameters']])]
+  });
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
   var stage = q('[data-stage]');
@@ -15,20 +20,23 @@
   var E = [[3, 3], [3, 1], [1, 3], [1, 1], [-2, -1]];
   var st = { id: 1 };
 
-  var pick = h('div', { class: 'k-tokens', role: 'group', 'aria-label': 'Pick a token' });
+  var pick = h('div', { class: 'k-tokens k-mt-0 k-mb-0', role: 'group', 'aria-label': 'Pick a token' });
   var btns = TOK.map(function (t, i) {
-    var b = h('button', { type: 'button', class: 'k-token', style: '--c: var(--c' + (i + 1) + '); cursor: pointer', 'aria-pressed': 'false' }, [t, h('small', null, 'ID ' + i)]);
+    var b = h('button', { type: 'button', class: 'k-token', style: '--c: var(--c' + (i + 1) + ')', 'aria-pressed': 'false' }, [t, h('small', null, 'ID ' + i)]);
     b.addEventListener('click', function () { st.id = i; paint(); });
     pick.appendChild(b);
     return b;
   });
-  stage.appendChild(h('div', { class: 'k-viz__panel', style: 'margin-bottom: var(--s3)' }, [h('p', { class: 'k-label' }, 'Token → ID'), pick]));
-  var panels = h('div', { class: 'k-viz__panels', style: '--k-panel-min: 250px' });
-  stage.appendChild(panels);
-  function panel(t) { var p = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, t)); panels.appendChild(p); return p; }
-  var mO = V.matrix(panel('One-hot vector · 1 × V'), [[0, 0, 0, 0, 0]], { name: 'o', rows: [''], cols: [0, 1, 2, 3, 4], digits: 0, label: 'One-hot vector' });
-  var mE = V.matrix(panel('Embedding matrix · V × d'), E, { name: 'E', rows: TOK.map(function (t, i) { return i + ' · ' + t; }), cols: ['d1', 'd2'], digits: 0, label: 'Embedding matrix' });
-  var mR = V.matrix(panel('Result · one row of the matrix'), [[0, 0]], { name: 'e', rows: [''], cols: ['d1', 'd2'], digits: 0, label: 'Embedding vector' });
+  /* Ba ma trận theo đúng thứ tự phép tính o · E = e; cỡ theo nội dung nên màn rộng nằm một hàng. */
+  function panel(t, size) {
+    return h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, [t, size ? h('span', { style: 'text-transform: none' }, ' · ' + size) : null]));
+  }
+  var pT = panel('Token → ID'), pO = panel('One-hot vector', '1 × V'), pE = panel('Embedding matrix', 'V × d'), pR = panel('Result', '1 × d');
+  pT.appendChild(pick);
+  stage.appendChild(h('div', { style: 'display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s4)' }, [h('div', { style: 'flex: 1 0 100%; min-width: 0' }, pT), pO, pE, pR]));
+  var mO = V.matrix(pO, [[0, 0, 0, 0, 0]], { name: 'o', rows: [''], cols: [0, 1, 2, 3, 4], digits: 0, label: 'One-hot vector' });
+  var mE = V.matrix(pE, E, { name: 'E', rows: TOK.map(function (t, i) { return i + ' · ' + t; }), cols: ['dim 1', 'dim 2'], digits: 0, label: 'Embedding matrix' });
+  var mR = V.matrix(pR, [[0, 0]], { name: 'e', rows: [''], cols: ['dim 1', 'dim 2'], digits: 0, label: 'Embedding vector' });
 
   var presets = {
     toy: { V: 5, d: 2 },
@@ -51,7 +59,7 @@
     mO.mark(0, i); mE.mark(i); mR.mark(0);
     btns.forEach(function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
     out('id').textContent = TOK[i] + ' → ' + i;
-    out('row').textContent = 'E[' + i + ', :] = (' + E[i].join(', ') + ')';
+    out('row').textContent = V.minus('E[' + i + ', :] = (' + E[i].join(', ') + ')');
     var p = presets[sel.value], n = p.V * p.d;
     out('size').textContent = group(p.V) + ' × ' + group(p.d);
     out('params').textContent = group(n) + (n >= 1e3 ? ' ≈ ' + human(n) : '') + (sel.value === 'gpt3' ? ' (~0.35% of 175B)' : '');
