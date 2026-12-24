@@ -108,7 +108,7 @@
           "label": "Interactive · illustrative numbers",
           "goal": "Thấy softmax biến logits thành xác suất; temperature làm phân phối nhọn hơn hay phẳng hơn; sampling cho kết quả khác nhau mỗi lần. **Logits do chúng tôi đặt tay**, không lấy từ mô hình thật.",
           "caption": [
-            "Kéo thanh T, rồi bấm *Sample 1* hay *Sample 100* để rút token theo xác suất; *Greedy* luôn lấy token cao nhất. **Để ý:** T = 0.1 gần như luôn ra \"đô\"; T = 3 thì \"sông\" ra khá thường.",
+            "Kéo thanh T, rồi bấm *Sample 1* hay *Sample 100* để rút token theo xác suất; *Greedy* luôn lấy token cao nhất. Các đường bên trái là xác suất của từng token khi T đổi; vạch đứt ngang ở 0.25 là mức chia đều cho 4 token. Vòng tròn trên thanh là tỉ lệ token đã rút được. **Để ý:** T = 0.1 gần như luôn ra \"đô\"; T = 3 thì \"sông\" ra khá thường.",
             {
               "type": "details",
               "summary": "About this figure",
