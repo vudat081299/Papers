@@ -240,6 +240,48 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#energy" lang="en">Full API reference</a></p>
             </template>
+            <template id="titration" data-title="Titration curve" data-thumb="chem-titration" data-keywords="duong cong chuan do ph axit bazo diem tuong duong chi thi mau dem buffer pka phenolphtalein metyl da cam indicator equivalence">
+              <p>pH tính thật tại từng giọt. Đổi chỉ thị để xem nó đổi màu ở đâu so với điểm tương đương.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Weak acid, strong base" data-files="fields/chemistry/js/titration.js · fields/chemistry/css/titration.css">
+                <figure class="k-viz k-chem-titration">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Titration curve</span>Acetic acid with sodium hydroxide</h3></header>
+                  <script type="application/json">
+                  {
+                    "analyte": { "name": "CH3COOH", "c": 0.1, "v": 25, "pKa": 4.76 },
+                    "titrant": { "name": "NaOH", "c": 0.1 },
+                    "indicators": ["Methyl orange", "Bromothymol blue", "Phenolphthalein"]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">25 mL axit 0.1 M. Vòng rỗng: nửa đường, pH bằng pKa. Hình thoi: điểm tương đương.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Weak base, strong acid" data-files="fields/chemistry/js/titration.js · fields/chemistry/css/titration.css">
+                <figure class="k-viz k-chem-titration">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Titration curve</span>Ammonia with hydrochloric acid</h3></header>
+                  <script type="application/json">
+                  {
+                    "analyte": { "name": "NH3", "kind": "base", "c": 0.15, "v": 20, "pKb": 4.75 },
+                    "titrant": { "name": "HCl", "c": 0.1 },
+                    "indicators": ["Methyl red", "Phenolphthalein"]
+                  }
+                  </script>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Three protons" data-files="fields/chemistry/js/titration.js · fields/chemistry/css/titration.css">
+                <figure class="k-viz k-chem-titration">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Titration curve</span>Phosphoric acid with sodium hydroxide</h3></header>
+                  <script type="application/json">
+                  {
+                    "analyte": { "name": "H3PO4", "c": 0.1, "v": 20, "pKa": [2.16, 7.21, 12.32] },
+                    "titrant": { "name": "NaOH", "c": 0.1 },
+                    "indicators": ["Bromocresol green", "Thymolphthalein"]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Nấc thứ ba không thấy bước nhảy: pKa₃ quá gần pH của NaOH.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=chemistry#titration" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

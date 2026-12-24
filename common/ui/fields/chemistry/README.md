@@ -159,3 +159,32 @@ Dùng cho Ea, ΔH, vai trò của xúc tác, bước quyết định tốc độ
 - Các đường phải chung mức đầu, mức cuối: xúc tác không đổi ΔH. Sai thì hình báo lỗi.
 - Ea lấy theo bước khó nhất của chiều đang xem. Tỉ số tốc độ là exp(ΔEa / RT), coi hệ số A bằng nhau; cần `unit` là kJ/mol.
 - Số liệu H₂O₂ trong ví dụ: Ea 76 kJ/mol khi không xúc tác, 57 kJ/mol khi có I⁻ ([Univ. of Iowa, Chem 1120](https://pressbooks.uiowa.edu/chem1120/)); ΔH = −98 kJ/mol H₂O₂.
+
+### Titration curve — `css/titration.css`, `js/titration.js` <!-- #titration -->
+
+Demo: [kits/chemistry.html#titration](../../../../kits/chemistry.html#titration)
+
+Dùng cho chuẩn độ axit – bazơ, vùng đệm, cách chọn chỉ thị.
+
+```html
+<figure class="k-viz k-chem-titration">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Titration curve</span>Strong acid, strong base</h3></header>
+  <script type="application/json">
+  { "analyte": { "name": "HCl", "c": 0.1, "v": 20 }, "titrant": { "name": "NaOH", "c": 0.1 } }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `analyte` | chất trong bình: `name`, `c` (mol/L), `v` (mL), `pKa` hoặc `pKb`. Nhiều nấc: danh sách. Bỏ cả hai: chất mạnh |
+| `analyte.kind` | `acid` (mặc định) hoặc `base`; có `pKb` thì tự hiểu là bazơ |
+| `titrant` | chất trên buret, luôn là chất mạnh: `name`, `c` |
+| `indicators` | tên có sẵn, hoặc `{ "name", "range": [thấp, cao], "acid", "base" }` |
+| `max` | thể tích cuối trục, mL |
+
+- Có sẵn: thymol blue (1.2–2.8), methyl orange (3.1–4.4), bromocresol green (3.8–5.4), methyl red (4.4–6.2), litmus (5.0–8.0), bromothymol blue (6.0–7.6),
+  phenol red (6.8–8.4), phenolphthalein (8.2–10.0), thymolphthalein (9.3–10.5). Các sổ tay lệch nhau khoảng 0.2; cần đúng theo sách của lớp thì tự ghi `range`.
+- Màu chỉ thị: `red`, `orange`, `yellow`, `green`, `blue`, `violet`, `pink`, `colourless`. Đây là màu thật nên không đổi theo bảng màu.
+- pH giải từ cân bằng điện tích ở 25 °C, Kw = 10⁻¹⁴, không tính hệ số hoạt độ.
+- Chỉ thị "Suitable": khoảng đổi màu cách điểm tương đương không quá 0.5% và rộng không quá 4% thể tích tương đương.

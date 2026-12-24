@@ -8,7 +8,8 @@
     { name: 'molecule', files: ['js/smiles.js', 'js/molecule.js'], deps: ['chem-core'] },
     { name: 'equation', deps: ['chem-core'] },
     { name: 'electrons', deps: ['chem-core'] },
-    { name: 'energy', deps: ['chem-core'] }
+    { name: 'energy', deps: ['chem-core'] },
+    { name: 'titration', deps: ['chem-core'] }
   ],
   thumbs: true
 });

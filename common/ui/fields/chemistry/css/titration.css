@@ -1,0 +1,16 @@
+/* TITRATION CURVE — đường pH, dải đổi màu của chỉ thị, bình dung dịch. JS: js/titration.js
+   Màu chỉ thị là màu thật của hoá chất, phải giữ khi đổi theme hay bảng màu: vì vậy là mã màu riêng, không lấy từ token. */
+.k-chem-titration {
+  --k-reserve: 785px;
+  --chem-ind-red: #e2414b; --chem-ind-orange: #ef8a2c; --chem-ind-yellow: #f2c62e; --chem-ind-green: #35a35f; --chem-ind-blue: #2f6fd6; --chem-ind-violet: #7d4fc4; --chem-ind-pink: #e84ca0;
+  --chem-ind-colourless: color-mix(in oklab, var(--viz-axis) 16%, var(--viz-card));
+}
+.k-svg .k-chem-titration__band { opacity: .42; }
+.k-svg .k-chem-titration__eq { stroke: var(--c3); stroke-width: 1.2; stroke-dasharray: 4 4; opacity: .75; }
+.k-svg .k-chem-titration__flask { pointer-events: none; }
+.k-svg .k-chem-titration__flask .is-glass { fill: var(--viz-card); }
+.k-svg .k-chem-titration__flask .is-liquid { transition: fill var(--dur) linear; }
+.k-svg .k-chem-titration__flask .is-edge { fill: none; stroke: var(--viz-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.k-chem-titration__pick { padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
+@media (max-width: 640px) { .k-chem-titration { --k-reserve: 877px; } }
+@media (prefers-reduced-motion: reduce) { .k-svg .k-chem-titration__flask .is-liquid { transition: none; } }
