@@ -13,7 +13,7 @@ Kit.thumbs.add(function (d) {
         R(50, 98, 84, 13, 4.5, { f: 'g3', fo: .75, s: 'g4' }) + tb(56, 104.5, 30, 'g5') + d.dot(154, 104.5, 4.2) + tb(162, 104.5, 17, 'ink');
     },
     'hist-eras': function () {   // bốn vùng, đời nối nhau và chồng lấn; vạch năm cắt ngang, đời đang có thì đậm
-      function b(x, y, w, on) { return R(x, y, w - 1.6, 14, 4, { f: on ? 'g2' : 'g1', s: on ? 'g4' : 'g2', w: on ? 1.3 : 1 }) + (w > 26 ? tb(x + w / 2 - w * .22, y + 7, w * .42, on ? 'g5' : 'axis') : ''); }
+      function b(x, y, w, on) { return R(x, y, w - 2.6, 14, 4, { f: on ? 'g2' : 'g1', s: on ? 'g4' : 'g2', w: on ? 1.3 : 1 }) + (w > 26 ? tb(x + w / 2 - w * .22, y + 7, w * .42, on ? 'g5' : 'axis') : ''); }
       return P('M14 18H186', { s: 'axis' }) + map([30, 74, 142, 178], function (x) { return P(D('M', x, 15, 'v3'), { s: 'axis' }); }) +
         b(14, 26, 44) + b(58, 26, 34) + b(66, 43, 92, 1) + b(158, 26, 28) + b(14, 65, 96, 1) + b(110, 65, 76) + b(28, 82, 52) + b(80, 82, 62, 1) + b(142, 82, 44) + b(14, 99, 70) + b(84, 99, 16, 1) + b(100, 99, 86) +
         P('M96 16V115', { s: 'a', w: 1.7 }) + C(96, 18, 3.4, { f: 'a', s: 'card', w: 1 });

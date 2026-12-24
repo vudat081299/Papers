@@ -1,0 +1,12 @@
+/* Bộ UI Statistics — chỉ có @import; mỗi component một file ở css/. Gắn sau common/ui/kit.css. */
+@import url("css/base.css");
+@import url("css/tree.css");
+@import url("css/frequency.css");
+@import url("css/venn.css");
+@import url("css/distribution.css");
+@import url("css/sampling.css");
+@import url("css/intervals.css");
+@import url("css/power.css");
+@import url("css/test.css");
+@import url("css/bayes.css");
+@import url("css/resample.css");

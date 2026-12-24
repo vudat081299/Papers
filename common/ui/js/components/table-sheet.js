@@ -53,7 +53,7 @@ Kit.define('table-sheet', function (Kit) {
     if (table.hasAttribute('data-k-filter')) {
       var empty = Kit.h('tr', { class: 'k-sheet__empty', hidden: true }, Kit.h('td', { colspan: String((table.tHead && table.tHead.rows[0].cells.length) || 1) }, Kit.t('No matching rows')));
       tbody.appendChild(empty);
-      var input = Kit.h('input', { class: 'k-input', type: 'search', placeholder: table.getAttribute('data-k-filter') || Kit.t('Filter rows…'), 'aria-label': Kit.t('Filter rows') });
+      var input = Kit.h('input', { class: 'k-input k-input--sm', type: 'search', placeholder: table.getAttribute('data-k-filter') || Kit.t('Filter rows…'), 'aria-label': Kit.t('Filter rows') });
       input.addEventListener('input', function () {
         var raw = input.value.trim().toLowerCase(), q = fold(raw), n = 0;
         rows.forEach(function (r) {

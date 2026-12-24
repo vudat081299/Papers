@@ -1,0 +1,7 @@
+/* LINKED GRAPHS — JS: js/graphs.js */
+.k-calc-graphs { --k-reserve: 974px; }
+@media (max-width: 640px) { .k-calc-graphs { --k-reserve: 1087px; } }
+.k-svg .k-calc-graphs__name { fill: var(--ink); font: italic 600 15px/1 var(--serif, serif); paint-order: stroke; stroke: var(--viz-card); stroke-width: 4px; }
+.k-calc-graphs__tan { stroke: var(--c2); stroke-width: 1.8; }
+.k-calc-graphs__sec { stroke: var(--c5); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.k-calc-graphs__val { stroke: var(--c); stroke-width: 3; stroke-linecap: round; stroke-opacity: .75; }

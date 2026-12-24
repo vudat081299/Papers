@@ -19,7 +19,7 @@
 .k-chem-hazard__signal.is-danger { color: var(--danger); }
 .k-chem-hazard__lines { display: grid; gap: 2px; margin: 0 !important; padding: 0 !important; list-style: none; }
 .k-chem-hazard__lines + .k-chem-hazard__lines { margin-top: var(--s3) !important; padding-top: var(--s3) !important; border-top: 1px solid var(--line-2); }
-.k-chem-hazard__lines li { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: var(--s2); margin: 0 !important; padding: 3px var(--s2); border-radius: 6px; color: var(--ink); font: 400 var(--fs-sm)/1.5 var(--sans); }
+.k-chem-hazard__lines li { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: var(--s2); margin: 0 !important; padding: 3px var(--s2); border-radius: var(--r-box); color: var(--ink); font: 400 var(--fs-sm)/1.5 var(--sans); }
 .k-chem-hazard__lines li::before { content: none; }
 .k-chem-hazard__lines li.is-on { background: color-mix(in oklab, var(--c1) 14%, var(--viz-card)); }
 .k-chem-hazard__lines code { padding: 0; border: 0; background: none; color: var(--ink-2); font: 600 var(--fs-xs)/1.75 var(--mono); white-space: normal; }

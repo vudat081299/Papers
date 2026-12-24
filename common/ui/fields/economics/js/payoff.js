@@ -22,7 +22,7 @@ Kit.define('econ-payoff', function (Kit) {
         return Kit.h('tr', null, [Kit.h('th', { scope: 'row' }, [s, mixOnly ? Kit.h('small', null, pct(r ? 1 - g.mixed.p : g.mixed.p)) : null])].concat(S[1].map(function (t, c) {
           var nash = g.nash.some(function (n) { return n[0] === r && n[1] === c; });
           var a = [0, 1].map(function (i) { return Kit.h('span', { class: 'k-econ-payoff__pay k-econ-payoff__pay--' + (i + 1), style: '--c: var(--p' + (i + 1) + ')' }, cell(M[r][c][i])); });
-          var b = Kit.h('button', { type: 'button', class: 'k-econ-payoff__cell', 'aria-label': s + ', ' + t + ': ' + N[0] + ' ' + E.num(M[r][c][0]) + ', ' + N[1] + ' ' + E.num(M[r][c][1]) + (nash ? ', Nash equilibrium' : ''), onclick: function () { sel = [r, c]; paint(); } }, a.concat(nash ? Kit.h('span', { class: 'k-econ-payoff__nash' }, 'Nash') : []));
+          var b = Kit.h('button', { type: 'button', class: 'k-econ-payoff__cell', 'aria-label': s + ', ' + t + ': ' + N[0] + ' ' + E.num(M[r][c][0]) + ', ' + N[1] + ' ' + E.num(M[r][c][1]) + (nash ? ', Nash equilibrium' : ''), onclick: function () { sel = [r, c]; paint(); } }, a.concat(nash ? Kit.h('span', { class: 'k-chip k-chip--sm k-econ-payoff__nash' }, 'Nash') : []));
           cells.push({ r: r, c: c, el: b, pay: a, nash: nash });
           return Kit.h('td', null, b);
         })));

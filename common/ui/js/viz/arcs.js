@@ -17,8 +17,9 @@
     var svg = V.svg(container, { w: W, h: H + 7, label: o.label || 'Attention arcs' });
     svg.style.setProperty('--k-on', V.css(o.accent || 'c3'));
     if (o.maxW) { svg.style.maxWidth = o.maxW + 'px'; svg.style.display = 'block'; svg.style.margin = '0 auto'; }
+    Kit.snap(svg, al ? [al.cell, al.cellH || al.cell] : gap);
     var gArcs = V.el('g', null, svg), gTok = V.el('g', null, svg);
-    var xs = tokens.map(function (_, i) { return al ? al.left + (i + 0.5) * al.cell : (i + 0.5) * W / n; });
+    var xs = tokens.map(function (_, i) { return al ? al.left + (i + 0.5) * al.cell : (W - n * gap) / 2 + (i + 0.5) * gap; });
     var toks = tokens.map(function (t, i) {
       var g = V.el('g', { class: 'k-arc-tok', tabindex: 0, role: 'button', 'aria-label': String(t) }, gTok);
       var ring = V.el('rect', { class: 'k-svg-ring', x: xs[i] - gap / 2 - 0.5, y: base + 0.5, width: gap + 1, height: fs + 19, rx: 9 }, g);

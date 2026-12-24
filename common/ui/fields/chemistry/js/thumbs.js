@@ -5,11 +5,11 @@ Kit.thumbs.add(function (d) {
   return {
     'chem-periodic': function () {   // đúng dáng bảng 18 cột; Fe đang chọn, thẻ chi tiết ở chỗ trống phía trên
       var s = '', q = 9.6, x0 = 14, y0 = 13;
-      function cell(r, c, f, y) { return R(x0 + c * q, y0 + r * q + (y || 0), q - 1.4, q - 1.4, 1.8, { f: f }); }
+      function cell(r, c, f, y) { return R(x0 + c * q, y0 + r * q + (y || 0), q - 2.3, q - 2.3, 1.6, { f: f }); }
       function has(r, c) { return r === 0 ? c === 0 || c === 17 : r < 3 ? c < 2 || c > 11 : true; }
       seq(7).forEach(function (r) { seq(18).forEach(function (c) { if (has(r, c)) s += cell(r, c, c === 0 && r ? 'a' : c === 1 ? 'a1' : c < 12 ? 'g2' : c === 17 ? 'g5' : c === 16 ? 'g4' : c > 13 && r < 3 || r === 0 ? 'g3' : 'mute'); }); });
       s += rep(2, function (r) { return rep(15, function (c) { return cell(r + 7, c + 2, r ? 'g2' : 'g1', 4); }); });
-      return s + R(x0 + 7 * q - 1.6, y0 + 3 * q - 1.6, q + 1.8, q + 1.8, 2.6, { f: 'g3', s: 'ink', w: 1.6 }) + card(44, 12, 22, 25, 4, 'g2', 'g3') + tb(50, 21, 10, 'ink', 5) + tb(51, 30, 8, 'mute', 2) + tb(73, 17, 30, 'ink') + tb(73, 25, 42) + tb(73, 32, 36);
+      return s + R(x0 + 7 * q - 1.6, y0 + 3 * q - 1.6, q + 1, q + 1, 2.6, { f: 'g3', s: 'ink', w: 1.6 }) + card(44, 12, 22, 25, 4, 'g2', 'g3') + tb(50, 21, 10, 'ink', 5) + tb(51, 30, 8, 'mute', 2) + tb(73, 17, 30, 'ink') + tb(73, 25, 42) + tb(73, 32, 36);
     },
     'chem-molecule': function () {   // công thức khung của aspirin, đúng toạ độ js/smiles.js xếp ra; nhóm acid đang chọn
       var L = 25, A = [[4.5, -1.73], [4, -.87], [4.5, 0], [3, -.87], [2.5, 0], [3, .87], [2.5, 1.73], [1.5, 1.73], [1, .87], [1.5, 0], [1, -.87], [1.5, -1.73], [0, -.87]].map(function (p) { return [44 + p[0] * L, 64 - p[1] * L]; });
@@ -27,14 +27,14 @@ Kit.thumbs.add(function (d) {
       function plus(x) { return P(D('M', x - 2.5, 34, 'h5M', x, 31.5, 'v5'), { s: 'axis', w: 1.2 }); }
       function bar(y, l, r) {
         var q = 8.4, bad = l !== r, c = bad ? 'a' : 'g4';
-        return R(14, y, 72, 8, 2.5, { f: 'grid' }) + R(114, y, 72, 8, 2.5, { f: 'grid' }) + rep(l, function (i) { return R(86 - (i + 1) * q, y, q - 1, 8, 1.6, { f: c }); }) + rep(r, function (i) { return R(114 + 1 + i * q, y, q - 1, 8, 1.6, { f: c }); }) + R(92, y - 2, 16, 12, 3.5, { f: bad ? 'a1' : 'g1' }) + tb(96, y + 4, 8, 'ink');
+        return R(14, y, 72, 8, 2.5, { f: 'grid' }) + R(114, y, 72, 8, 2.5, { f: 'grid' }) + rep(l, function (i) { return R(86 - (i + 1) * q + 1.3, y, q - 2.4, 8, 1.6, { f: c }); }) + rep(r, function (i) { return R(114 + 1 + i * q, y, q - 2.4, 8, 1.6, { f: c }); }) + R(92, y - 2, 16, 12, 3.5, { f: bad ? 'a1' : 'g1' }) + tb(96, y + 4, 8, 'ink');
       }
       return term(14) + plus(51) + term(56) + d.arrow(92, 34, 108, 34, 'ink', 1.5, 5) + term(112, 'a') + plus(149) + term(154) + bar(68, 3, 3) + bar(85, 8, 6) + bar(102, 7, 7);
     },
     'chem-electrons': function () {   // cấu hình Cr: 3d⁵ 4s¹, sáu electron độc thân màu nhấn; thẻ nguyên tố ở góc
       var q = 14;
       function spin(x, y, up, c) { var t = up ? -1 : 1; return P(D('M', x, y - 4.2 * t, 'V', y + 4.2 * t, 'M', x - 2, y + 2 * t, 'L', x, y + 4.2 * t, 'L', x + 2, y + 2 * t), { s: c, w: 1.4 }); }
-      function row(x, y, n, k) { return tb(x - 9, y + 6.5, 6, k ? 'ink' : 'mute', 2.4) + rep(n, function (i) { var a = k > i, b = k > n + i, c = x + i * q; return R(c + .5, y + .5, q - 1, 12, 2.4, { f: 'card', s: k ? 'g3' : 'grid', w: 1 }) + (a ? spin(c + (b ? 4.9 : 7), y + 6.5, true, b ? 'g4' : 'a') : '') + (b ? spin(c + 9.4, y + 6.5, false, 'g4') : ''); }); }
+      function row(x, y, n, k) { return tb(x - 9, y + 6.5, 6, k ? 'ink' : 'mute', 2.4) + rep(n, function (i) { var a = k > i, b = k > n + i, c = x + i * q; return R(c + 1, y + .5, q - 2.2, 12, 2.4, { f: 'card', s: k ? 'g3' : 'grid', w: 1 }) + (a ? spin(c + (b ? 4.9 : 7), y + 6.5, true, b ? 'g4' : 'a') : '') + (b ? spin(c + 9.4, y + 6.5, false, 'g4') : ''); }); }
       return '<g stroke-linecap="round" stroke-linejoin="round">' + d.arrow(18, 113, 18, 15, 'axis', 1.1, 5) + row(34, 99, 1, 2) + row(34, 74, 1, 2) + row(62, 70, 3, 6) + row(34, 49, 1, 2) + row(62, 45, 3, 6) + row(34, 24, 1, 1) + row(62, 16, 3, 0) + row(116, 20, 5, 5) + '</g>' + card(116, 76, 70, 36, 5) + tb(123, 86, 14, 'mute') + tb(123, 100, 20, 'ink', 7) + tb(156, 101, 23);
     },
     'chem-energy': function () {   // đường không xúc tác và có xúc tác, Ea màu nhấn, ΔH ở sản phẩm

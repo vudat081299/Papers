@@ -1,0 +1,7 @@
+/* PROBABILITY TREE — JS: js/tree.js */
+.k-stat-tree { --k-reserve: 550px; }
+.k-stat-tree__scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.k-stat-tree__scroll > svg { display: block; height: auto; }
+.k-stat-tree .k-viz__fact-t span { overflow-wrap: anywhere; }
+.k-stat-tree > .k-controls { grid-template-columns: minmax(0, 260px); }
+@media (max-width: 760px) { .k-stat-tree { --k-reserve: 610px; } }

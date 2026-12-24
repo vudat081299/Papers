@@ -1,0 +1,6 @@
+/* MODULAR ARITHMETIC — mặt đồng hồ và dãy giá trị. JS: js/modular.js */
+.k-crypto-modular { --k-reserve: 675px; }
+@media (max-width: 640px) { .k-crypto-modular { --k-reserve: 1000px; } }
+.k-crypto-modular__in { display: grid; align-items: center; gap: var(--s3) 20px; }
+.k-crypto-modular__in > div { min-width: 0; }
+.k-crypto-modular__in svg { display: block; }

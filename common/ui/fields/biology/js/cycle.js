@@ -19,7 +19,7 @@ Kit.define('bio-cycle', function (Kit) {
     function btn(t, k) { return Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', onclick: function () { go(cur + k); } }, t); }
     var box = Kit.h('div', { class: 'k-bio-cyc' });
     f.stage.appendChild(box);
-    if (ploid) f.stage.appendChild(Kit.h('div', { class: 'k-bio-cyc__key', lang: 'en' }, ['2n', 'n'].map(function (p) { return Kit.h('span', null, [Kit.h('i', { 'data-p': p, 'aria-hidden': 'true' }), p + ', ' + WORD[p]]); })));
+    if (ploid) f.stage.appendChild(Kit.h('ul', { class: 'k-legend k-legend--stage k-legend--center', lang: 'en' }, ['2n', 'n'].map(function (p) { return Kit.h('li', null, [Kit.h('i', { class: 'k-swatch', style: '--c: var(--viz-' + (p === 'n' ? 'hot' : 3) + ')', 'aria-hidden': 'true' }), p + ', ' + WORD[p]]); })));
     V.ui(f.fig, { head: Kit.h('div', { class: 'k-btn-group', role: 'group', 'aria-label': 'Stage' }, [btn('Back', -1), btn('Next', 1)]), ui: info });
     function paint() {
       items.forEach(function (g, i) { g.setAttribute('aria-pressed', String(i === cur)); });

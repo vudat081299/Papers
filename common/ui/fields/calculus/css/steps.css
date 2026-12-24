@@ -1,0 +1,22 @@
+/* WORKED STEPS — JS: js/steps.js */
+.k-calc-steps { --k-reserve: 780px; }
+@media (max-width: 640px) { .k-calc-steps { --k-reserve: 860px; } }
+.k-calc-steps__list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.k-calc-steps__row { margin: 0; padding: var(--s2) var(--s3); border-top: 1px solid var(--line-2); }
+.k-calc-steps__row:first-child { border-top: 0; }
+.k-calc-steps__row.is-now { background: color-mix(in oklab, var(--c1) 9%, transparent); border-radius: var(--r-sm); border-top-color: transparent; }
+.k-calc-steps__side { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s5); min-width: 0; }
+.k-calc-steps__side:has(> .k-calc-steps__gen) { min-height: 42px; }
+.k-calc-steps__rule { color: var(--ink); font-size: 14px; line-height: 1.4; }
+.k-calc-steps__gen { display: flex; flex-wrap: wrap; gap: 0 var(--s5); min-width: 0; }
+.k-calc-steps__gen .k-calc-eq { height: 42px; max-width: 100%; color: var(--ink-3); font-size: 13px; }
+.k-calc-steps__why { flex: 1 1 100%; margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.k-calc-steps__row > .k-calc-eq { height: 64px; font-size: 16px; }
+.k-calc-steps__list :is([style*="color: rgb(1, 2, 3)"], [style*="color:#010203"]) { color: color-mix(in oklab, var(--c2) 80%, var(--ink)) !important; }
+.k-calc-steps__ctl { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.k-calc-steps__ok { color: var(--ink-3); font-size: 13px; }
+.k-calc-steps__row.is-off { border-top-color: transparent; }
+.k-calc-steps__row.is-off > * { visibility: hidden; opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: no-preference) { .k-calc-steps__row > * { transition: opacity .28s var(--ease), transform .28s var(--ease); } }
+@media (max-width: 640px) { .k-calc-steps__row { padding: var(--s2) var(--s1); } }
+@media (max-width: 760px) { .k-viz.k-calc-steps > .k-controls.k-calc-steps__ctl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); } .k-calc-steps__ok { min-height: 1.6em; } }

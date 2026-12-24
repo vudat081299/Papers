@@ -27,7 +27,7 @@
     }
     /** Đi ngược từ đáp án: ở mỗi lớp lấy neuron có weight × activation lớn nhất. */
     function path(a) { for (var p = [V.argmax(a[3])], l = 2; l >= 0; l--) p.unshift(V.argmax(NET[l][p[0]].slice(0, -1).map(function (w, j) { return w * a[l][j]; }))); return p; }
-    function glyph(p, cx, cy, on) { [0, 1, 2, 3].forEach(function (i) { V.el('rect', { x: cx - 9 + i % 2 * 9.5, y: cy - 9 + (i >> 1) * 9.5, width: 8.5, height: 8.5, rx: 2, style: 'fill: ' + (on(i) ? 'var(--viz-4)' : 'var(--viz-grid)') }, p); }); }
+    function glyph(p, cx, cy, on) { [0, 1, 2, 3].forEach(function (i) { V.el('rect', { x: cx - 9 + i % 2 * 10, y: cy - 9 + (i >> 1) * 10, width: 8, height: 8, rx: 2, style: 'fill: ' + (on(i) ? 'var(--viz-4)' : 'var(--viz-grid)') }, p); }); }
     function sync() {
       var a = run(), hot = path(a), n = {}, E = [], top = V.argmax(a[3]);
       a.forEach(function (r, l) { r.forEach(function (v, i) {
@@ -504,7 +504,8 @@
   D['token-states'] = function (d) {
     var P = 3, T = ['The', '␣cat', '␣sat', '␣on', '␣the', '␣old', '␣mat', '.'], S = T.length - P, cur = 1, run;
     d.redraw(function (W) {
-      var wide = W >= 480, lw = wide ? 54 : 16, q = (W - lw) / T.length, g = wide ? 6 : 3, svg = V.svg(d.stage, { w: W, h: 226, minFont: { max: 1.1 }, label: 'Generation steps by tokens: which Key and Value are computed and which are read from the cache' }), dyn = V.el('g', null, svg);
+      var wide = W >= 480, lw = wide ? 54 : 16, q = Kit.px((W - lw) / T.length), g = wide ? 6 : 3, svg = V.svg(d.stage, { w: W, h: 226, minFont: { max: 1.1 }, label: 'Generation steps by tokens: which Key and Value are computed and which are read from the cache' }), dyn = V.el('g', null, svg);
+      Kit.snap(svg, q);
       run = function () {
         V.clear(dyn);
         var n = P + cur - 1;   // số token đã xử lý sau bước này; token thứ n là token vừa sinh
@@ -697,6 +698,7 @@
     d.redraw(function (W) {
       var one = W >= 730, cw = W >= 410 ? 23 : W < 300 ? 16 : 17, g = W >= 410 ? 4 : W < 300 ? 2 : 3, CH = 28, RB = one ? 42 : 34, LV = [4, 4 + CH + RB, 4 + 2 * (CH + RB)], BH = LV[2] + CH + 26;
       var svg = V.svg(d.stage, { w: W, h: one ? BH : 2 * BH + 14, minFont: { max: 1.1 }, label: 'Four words: letters, tokens before the last merge, tokens after it' }), dyn = V.el('g', null, svg);
+      Kit.snap(svg, cw + g);
       function width(t) { return t.length === 1 ? cw : 14 + (cw > 20 ? 8 : 7) * t.length; }
       draw = function () {
         V.clear(dyn);
@@ -744,6 +746,7 @@
       var n = T.length, m = E[0].length, big = W >= 520, q = W >= 700 ? 45 : big ? 40 : W < 310 ? 25 : 28, lw = big ? 52 : W < 310 ? 28 : 34, link = big ? 34 : W < 310 ? 10 : 14, rb = big ? 120 : W < 310 ? 30 : 38, bw = m * q + 14, all = lw + q + link + bw + rb + q + 14, x0 = Math.max(0, (W - all) / 2);
       var X = x0 + lw, B = X + q + link, M = B + 7, O = B + bw + rb + 7, top = 30, H = top + n * q + 10, oy = top + (n - m) * q / 2, svg = V.svg(d.stage, { w: W, h: H, minFont: { max: 1.1 }, label: 'A one-hot vector selects one row of the embedding table; that row is the output vector' });
       function title(x, t) { V.text(svg, x, 14, t, { 'text-anchor': 'middle', class: 'k-t-muted' }); }
+      Kit.snap(svg, q);
       title(X + q / 2, 'one-hot x'); title(B + bw / 2, big ? 'embedding table E' : 'table E'); title(O + q / 2, 'xE');
       V.bracket(svg, B, top - 4, bw, n * q + 8);
       var cells = V.el('g', null, svg), band = V.ribbon(svg, [B + bw, top, top + q], [O - 7, oy - 5, oy + m * q + 5], { from: .34, to: .1 });

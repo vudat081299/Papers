@@ -1,7 +1,7 @@
 /* THẺ LOÀI — cột trái tên bậc, mỗi loài một cột; bậc chung là một ô nằm vắt qua các cột. Thang IUCN: .k-bio-iucn. JS: js/taxa.js */
 .k-bio-taxa { --k-reserve: 590px; }
 @media (max-width: 640px) { .k-bio-taxa { --k-reserve: 800px; } }
-.k-bio-tax { display: grid; grid-template-columns: 64px repeat(var(--n), minmax(0, 1fr)); gap: 5px; }
+.k-bio-tax { --gap: calc(round(up, 5px, var(--px)) + .01px); display: grid; grid-template-columns: 64px repeat(var(--n), round(down, (100% - 64px - var(--n) * var(--gap)) / var(--n), var(--px))); gap: var(--gap); }
 .k-bio-tax[data-n="1"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; gap: var(--s5); }
 .k-bio-tax__one { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 5px; }
 .k-bio-tax__top { padding: 0 var(--s2) var(--s3); min-width: 0; }
@@ -18,15 +18,15 @@
 .k-bio-tax__c.is-shared { border-color: var(--viz-3); background: color-mix(in oklab, var(--viz-2) 55%, var(--viz-card)); }
 .k-bio-tax__c[aria-pressed=true] { border-color: var(--accent-strong); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 38%, transparent); }
 .k-bio-iucn { margin-top: var(--s2); max-width: 260px; }
-.k-bio-iucn__bar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
-.k-bio-iucn__bar span { display: grid; place-items: center; height: 22px; border-radius: 4px; background: var(--chip); color: var(--ink-3); font: 600 11px/1 var(--sans); }
+.k-bio-iucn__bar { --gap: calc(round(up, 2px, var(--px)) + .01px); display: grid; grid-template-columns: repeat(7, round(down, (100% - 6 * var(--gap)) / 7, var(--px))); gap: var(--gap); }
+.k-bio-iucn__bar span { display: grid; place-items: center; height: 22px; border-radius: var(--r-xs); background: var(--chip); color: var(--ink-3); font: 600 11px/1 var(--sans); }
 .k-bio-iucn__bar .is-on { background: var(--viz-5); color: var(--viz-card); }
 .k-bio-iucn__bar .is-on:is([data-s=VU], [data-s=EN], [data-s=CR]) { background: color-mix(in oklab, var(--viz-hot) 62%, var(--ink)); }
 .k-bio-iucn__bar .is-on:is([data-s=EW], [data-s=EX]) { background: var(--ink); }
 .k-bio-iucn__t { display: block; margin-top: 3px; color: var(--ink-2); font: 550 var(--fs-xs)/1.4 var(--sans); }
 @media (max-width: 640px) {
   .k-bio-tax[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
-  .k-bio-tax:not([data-n="1"]) { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .k-bio-tax:not([data-n="1"]) { grid-template-columns: repeat(var(--n), round(down, (100% - (var(--n) - 1) * var(--gap)) / var(--n), var(--px))); }
   .k-bio-tax:not([data-n="1"]) > .k-bio-tax__r { grid-column: 1 / -1; margin-top: 4px; font-size: 11px; }
   .k-bio-tax__r.is-head { display: none; }
   .k-bio-tax:not([data-n="1"]) .k-bio-tax__top { padding: 0 0 var(--s2); }

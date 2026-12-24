@@ -1,0 +1,8 @@
+/* SLOPE FIELD — JS: js/slope.js */
+.k-calc-slope { --k-reserve: 911px; }
+@media (max-width: 640px) { .k-calc-slope { --k-reserve: 985px; } }
+.k-calc-slope__field { fill: none; stroke: var(--viz-3); stroke-width: 1.5; stroke-linecap: round; stroke-opacity: .75; }
+.k-calc-slope__sol { fill: none; stroke: var(--c); stroke-width: 2; }
+.k-calc-slope__sol.is-on { stroke-width: 2.8; }
+.k-calc-slope__num { fill: none; stroke: var(--c); stroke-width: 1.8; stroke-dasharray: 6 4; }
+.k-calc-slope__st { fill: var(--viz-card); stroke: var(--c); stroke-width: 1.6; }

@@ -1,0 +1,186 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "h3",
+      "text": "A strong cipher, used badly"
+    },
+    "AES chỉ biết mã hoá từng khối 16 byte. Thông điệp dài thì phải cắt thành khối rồi nối lại, và **cách nối** quyết định bản mã có lộ gì hay không.",
+    {
+      "type": "data-figure",
+      "name": "crypto-modes",
+      "label": "Block cipher modes",
+      "title": "The same picture, two ways",
+      "data": {
+        "image": "../common/ui/fields/cryptography/demo/boat.svg",
+        "width": 160,
+        "key": "2b7e151628aed2a6abf7158809cf4f3c",
+        "iv": "000102030405060708090a0b0c0d0e0f",
+        "modes": [
+          "ECB",
+          "CBC"
+        ]
+      },
+      "caption": "Cùng một khoá AES. ECB mã hoá từng khối riêng nên mảng cùng màu ra cùng một bản mã; CBC xích mỗi khối vào khối trước."
+    },
+    {
+      "type": "callout",
+      "kind": "warn",
+      "title": "Pitfall · Hidden is not protected",
+      "blocks": [
+        "CBC và CTR che được nội dung nhưng không phát hiện được bản mã bị sửa. Trong thực tế dùng chế độ có thẻ xác thực như GCM, qua một thư viện đã được kiểm định."
+      ]
+    },
+    {
+      "type": "h3",
+      "text": "Agreeing on a key in public"
+    },
+    "Hai người cần cùng một khoá mà chỉ có kênh ai cũng nghe được. Diffie–Hellman để mỗi bên giữ một số bí mật và chỉ gửi đi g luỹ thừa số ấy.",
+    {
+      "type": "data-figure",
+      "name": "crypto-protocol",
+      "label": "Protocol",
+      "title": "Diffie–Hellman with small numbers",
+      "data": {
+        "parties": [
+          {
+            "id": "A",
+            "name": "Alice"
+          },
+          {
+            "id": "E",
+            "name": "Eve",
+            "listens": true
+          },
+          {
+            "id": "B",
+            "name": "Bob"
+          }
+        ],
+        "public": [
+          "p = 23",
+          "g = 5"
+        ],
+        "step": 2,
+        "steps": [
+          {
+            "at": "A",
+            "learn": [
+              "a = 6"
+            ],
+            "title": "Alice picks a secret",
+            "text": "Số này không bao giờ rời khỏi máy của Alice."
+          },
+          {
+            "at": "B",
+            "learn": [
+              "b = 15"
+            ],
+            "title": "Bob picks a secret",
+            "text": "Bob làm y như vậy."
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "send": [
+              "A = g^a = 8"
+            ],
+            "title": "Alice sends her half",
+            "text": "5^6 mod 23 = 8."
+          },
+          {
+            "from": "B",
+            "to": "A",
+            "send": [
+              "B = g^b = 19"
+            ],
+            "title": "Bob sends his half",
+            "text": "5^{15} mod 23 = 19."
+          },
+          {
+            "at": "A",
+            "learn": [
+              "s = B^a = 2"
+            ],
+            "title": "Alice computes the shared secret",
+            "text": "19^6 mod 23 = 2."
+          },
+          {
+            "at": "B",
+            "learn": [
+              "s = A^b = 2"
+            ],
+            "title": "Bob computes the shared secret",
+            "text": "8^{15} mod 23 = 2. Hai bên có cùng một số, Eve thì không."
+          }
+        ]
+      },
+      "caption": "Số nhỏ, chỉ để học. Eve thấy p, g, A, B; cách tốt nhất đã biết để ra s là tìm a hoặc b, tức giải bài toán logarit rời rạc. Nếu Eve sửa được thông điệp thì Diffie–Hellman trần không đủ."
+    },
+    {
+      "type": "h3",
+      "text": "How long should a key be?"
+    },
+    "Mức an toàn n bit nghĩa là cách tấn công tốt nhất đã biết cần khoảng $2^n$ phép tính. Mỗi loại thuật toán cần độ dài khoá khác nhau để đạt cùng một mức.",
+    {
+      "type": "table",
+      "sheet": true,
+      "variants": [
+        "compact"
+      ],
+      "num": [
+        0,
+        2,
+        3
+      ],
+      "head": [
+        "Security, bits",
+        "Symmetric",
+        "RSA or Diffie–Hellman modulus, bits",
+        "Elliptic curve, bits"
+      ],
+      "rows": [
+        [
+          "112",
+          "3TDEA",
+          "2048",
+          "224–255"
+        ],
+        {
+          "hl": true,
+          "cells": [
+            "128",
+            "AES-128",
+            "3072",
+            "256–383"
+          ]
+        },
+        [
+          "192",
+          "AES-192",
+          "7680",
+          "384–511"
+        ],
+        [
+          "256",
+          "AES-256",
+          "15360",
+          "512+"
+        ]
+      ],
+      "caption": "Nguồn: RFC 5656, mục 1, dẫn lại NIST SP 800-57 Part 1. 3TDEA nay đã cũ: từ 2024 NIST không cho dùng để mã hoá mới. Các mức này chỉ tính máy tính thường; máy tính lượng tử đủ lớn sẽ phá được RSA, Diffie–Hellman và đường cong elliptic."
+    },
+    {
+      "type": "quiz",
+      "q": "Một máy chủ dùng AES-256 nhưng trao đổi khoá bằng RSA 2048 bit. Mức an toàn của cả hệ thống khoảng bao nhiêu bit?",
+      "options": [
+        "256",
+        "2048",
+        "112",
+        "368, vì cộng hai lớp lại"
+      ],
+      "correct": 2,
+      "explain": "Kẻ tấn công chọn chỗ yếu nhất. Phá được RSA 2048 bit (mức 112) là có khoá AES, nên AES-256 không cứu được gì."
+    }
+  ]
+}

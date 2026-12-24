@@ -13,13 +13,13 @@
 .k-hist-lineage__card span { margin-top: 2px; color: var(--ink-2); font: 500 11px/1.4 var(--mono); }
 .k-hist-lineage__card.is-ruler { border-color: var(--viz-3); background: var(--viz-1); }
 .k-hist-lineage__card.is-disputed { border-style: dashed; border-color: var(--viz-axis); background: var(--viz-card); }
-.k-hist-lineage__card i { position: absolute; top: -9px; left: -4px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font: 650 11px/1 var(--mono); }
-.k-hist-lineage__card.is-disputed i { background: var(--ink-2); color: var(--surface); }
+.k-hist-lineage__card > .k-num { position: absolute; top: -9px; left: -4px; }
+.k-hist-lineage__card.is-disputed > .k-num { --num-bg: var(--ink-2); --num-ink: var(--surface); }
 @media (hover: hover) { .k-hist-lineage__card:hover { border-color: var(--accent-strong); } }
 .k-hist-lineage .has-on .k-hist-lineage__card:not(.is-on, .is-up, .is-down) > :is(b, span) { opacity: .72; }
 .k-hist-lineage__card.is-up { border-color: var(--accent-strong); }
 .k-hist-lineage .k-hist-lineage__card.is-on { border-style: solid; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
-.k-hist-lineage__with { position: absolute; transform: translateX(-50%); padding: 0 4px; border-radius: 3px; background: var(--viz-card); color: var(--ink-3); font: 400 11px/1.4 var(--sans); white-space: nowrap; pointer-events: none; }
+.k-hist-lineage__with { position: absolute; transform: translateX(-50%); padding: 0 4px; border-radius: var(--r-2xs); background: var(--viz-card); color: var(--ink-3); font: 400 11px/1.4 var(--sans); white-space: nowrap; pointer-events: none; }
 .is-tight .k-hist-lineage__card { padding: 7px 3px; font-size: 12px; }
 .k-hist-lineage .k-controls:has(> .k-hist-lineage__ctl) { display: block; }
 .k-hist-lineage__ctl { display: flex; gap: var(--s2); }

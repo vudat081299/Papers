@@ -17,8 +17,8 @@
 @media (hover: hover) { .k-match__item:not([aria-disabled]):hover { border-color: var(--accent-strong); } }
 .k-match__item[aria-disabled] { cursor: default; }
 /* Số đúng của ô bên phải nối sai */
-.k-match__fix { position: absolute; z-index: 2; top: -9px; right: 10px; display: grid; grid-auto-flow: column; place-items: center; min-width: 22px; height: 20px; padding: 0 7px; border-radius: var(--r-pill); background: var(--ok); color: var(--surface); font: 650 12px/1 var(--mono); }
-.k-match__fix::before { content: "→"; margin-right: 3px; }
+.k-match__fix { position: absolute; z-index: 2; top: -9px; right: 10px; gap: 3px; background: var(--ok); color: var(--surface); }
+.k-match__fix::before { content: "→"; }
 .k-match__lines { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .k-match__lines path { fill: none; stroke: var(--accent-2); stroke-width: 2.5; stroke-linecap: round; }
 .k-match__lines .k-match__rubber { stroke-dasharray: 2 7; }

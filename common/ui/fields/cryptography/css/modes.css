@@ -1,0 +1,8 @@
+/* BLOCK CIPHER MODES — sơ đồ khối ECB, CBC, CTR, GCM; ảnh mã hoá. JS: js/modes.js */
+.k-crypto-modes { --k-reserve: 641px; }
+@media (max-width: 640px) { .k-crypto-modes { --k-reserve: 870px; } }
+.k-crypto-modes__scroll { position: relative; overflow-x: auto; padding-bottom: 2px; }
+.k-crypto-modes__block { cursor: default; }
+.k-svg .k-crypto-modes__block.k-hot { cursor: pointer; }
+.k-crypto-modes__pics { --k-panel-min: 140px; }
+.k-crypto-modes__pics canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--viz-edge); border-radius: var(--r-sm); image-rendering: pixelated; }

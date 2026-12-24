@@ -1,0 +1,11 @@
+/* PHẦN CHUNG của các component Cryptography: chữ có chỉ số, ổ khoá, thẻ byte. JS: js/base.js */
+.k-crypto-rich sup, .k-crypto-rich sub { font-size: .74em; line-height: 0; }
+.k-crypto-lock { display: inline-flex; vertical-align: -1px; }
+.k-crypto-lock svg { display: block; }
+/* Chuyển động: phần tử SVG trượt từ chỗ cũ (--dx, --dy) tới chỗ mới; nét tự vẽ theo chiều đi (pathLength = 1) */
+@media (prefers-reduced-motion: no-preference) {
+  .k-crypto-slide { animation: k-crypto-slide .42s var(--ease); }
+  .k-crypto-draw { stroke-dasharray: 1; animation: k-crypto-draw var(--dur-sheet) var(--ease); }
+}
+@keyframes k-crypto-slide { from { transform: translate(var(--dx, 0), var(--dy, 0)); } }
+@keyframes k-crypto-draw { from { stroke-dashoffset: 1; } }

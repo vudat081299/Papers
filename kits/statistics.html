@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Statistics kit — Papers</title>
+  <meta name="description" content="Component đặc thù cho trang dạy xác suất, thống kê: bản chạy thật và HTML để chép.">
+  <link rel="stylesheet" href="../common/ui/kit.css">
+  <script src="../common/ui/kit.js"></script>
+  <link rel="stylesheet" href="../common/ui/fields/statistics/kit.css">
+  <script src="../common/ui/fields/statistics/kit.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+  <header class="k-nav">
+    <nav class="k-nav__in" aria-label="Primary">
+      <a class="k-brand" href="../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ UI Kit</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+        <li><a class="k-nav__link" href="../kit.html" aria-current="page">UI Kit</a></li>
+        <li><a class="k-nav__link" href="../kit-reference.html?field=statistics">API reference</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </nav>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+          <li><a class="k-nav__link" href="../kit.html">UI Kit</a></li>
+          <li><a class="k-nav__link" href="../kit-reference.html?field=statistics">API reference</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+        <nav data-k-fields aria-label="Field kits"></nav>
+        <header class="k-hero">
+          <p class="k-eyebrow">common/ui/fields/statistics</p>
+          <h1 lang="en">Statistics</h1>
+          <p class="k-hero__lead">Cây xác suất, phân phối thay bảng tra, mô phỏng lấy mẫu, khoảng tin cậy, kiểm định và cập nhật Bayes, tính thật từ số liệu của bạn. Nút, thẻ, bảng, mục lục vẫn dùng bộ <a href="../kit.html" lang="en">General</a>.</p>
+          <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#setup">Setup</a><a class="k-btn" href="../kit-reference.html?field=statistics">API reference</a></div>
+        </header>
+
+        <div class="k-search" data-k-gallery-find data-k-slash>
+          <input class="k-input" type="search" placeholder="Search components…" aria-label="Search components" autocomplete="off" spellcheck="false">
+        </div>
+
+        <section class="k-section k-section--group" id="components">
+          <div class="k-section__head"><h2 lang="en">Components</h2></div>
+          <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
+          <div data-k-gallery="statistics">
+            <template id="tree" data-title="Probability tree" data-thumb="stat-tree" data-keywords="cay xac suat xac suat co dieu kien quy tac nhan cong xac suat toan phan bayes rut bi khong hoan lai conditional total probability monty hall branch">
+              <p>Nhân dọc nhánh, cộng các lá. Bấm một lá để thấy phép nhân; chọn một kết quả để cộng các lá và hỏi ngược về nhánh đầu.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Fractions, without replacement" data-files="fields/statistics/js/tree.js · fields/statistics/css/tree.css">
+                <figure class="k-viz k-stat-tree">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Probability tree</span>Two balls from an urn of five</h3></header>
+                  <script type="application/json">
+                  {
+                    "stages": ["First ball", "Second ball"],
+                    "tree": [{"label": "Red", "p": "3/5", "children": [{"label": "Red", "p": "2/4", "result": "Same colour"},
+                    {"label": "Blue", "p": "2/4", "result": "Different"}]},
+                    {"label": "Blue", "p": "2/5", "children": [{"label": "Red", "p": "3/4", "result": "Different"},
+                    {"label": "Blue", "p": "1/4", "result": "Same colour"}]}],
+                    "event": "Different"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Hộp có 3 bi đỏ, 2 bi xanh, rút hai viên không trả lại. Vì viên đầu không trả lại, mẫu số tầng hai là 4 và tử số đổi theo viên đầu.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Total probability, asked backwards" data-files="fields/statistics/js/tree.js · fields/statistics/css/tree.css">
+                <figure class="k-viz k-stat-tree">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Probability tree</span>Which machine made the faulty part?</h3></header>
+                  <script type="application/json">
+                  {
+                    "stages": ["Machine", "Part"], "event": "Faulty",
+                    "tree": [{"label": "A", "p": 0.5, "children": [{"label": "Faulty", "p": 0.02},
+                    {"label": "Fine"}]},
+                    {"label": "B", "p": 0.3, "children": [{"label": "Faulty", "p": 0.03},
+                    {"label": "Fine"}]},
+                    {"label": "C", "children": [{"label": "Faulty", "p": 0.06},
+                    {"label": "Fine"}]}]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Nhánh không ghi <code>p</code> tự nhận phần còn lại của 1. Máy C chỉ làm 20% số chi tiết nhưng chiếm nhiều nhất trong số chi tiết lỗi.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Three stages" data-files="fields/statistics/js/tree.js · fields/statistics/css/tree.css">
+                <figure class="k-viz k-stat-tree">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Probability tree</span>Three doors, and you switch</h3></header>
+                  <script type="application/json">
+                  {
+                    "stages": ["Car behind", "Host opens", "You switch to"], "event": "Win",
+                    "tree": [{"label": "1", "p": "1/3", "children": [{"label": "2", "p": "1/2", "children": [{"label": "3", "p": "1/1", "result": "Lose"}]},
+                    {"label": "3", "p": "1/2", "children": [{"label": "2", "p": "1/1", "result": "Lose"}]}]},
+                    {"label": "2", "p": "1/3", "children": [{"label": "3", "p": "1/1", "children": [{"label": "2", "p": "1/1", "result": "Win"}]}]},
+                    {"label": "3", "p": "1/3", "children": [{"label": "2", "p": "1/1", "children": [{"label": "3", "p": "1/1", "result": "Win"}]}]}]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Bài toán Monty Hall: bạn chọn cửa 1, người dẫn biết chỗ có xe và luôn mở một cửa khác cửa của bạn, có dê; còn hai cửa như thế thì chọn ngẫu nhiên. Đổi cửa thì thắng 2/3.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=statistics#tree" lang="en">Full API reference</a></p>
+            </template>
+            <template id="frequency" data-title="Natural frequencies" data-thumb="stat-frequency" data-keywords="tan suat tu nhien bayes sang loc xet nghiem duong tinh gia am tinh gia do nhay do dac hieu bang 2x2 confusion matrix ma tran nham lan prevalence sensitivity specificity ppv npv base rate">
+              <p>Đếm người thay cho nhân phần trăm. Trong những ai dương tính, bao nhiêu người thật sự có bệnh: chỉ cần nhìn số chấm.</p>
+              <div class="k-specimen k-specimen--plain" data-label="1,000 people and one test" data-files="fields/statistics/js/frequency.js · fields/statistics/css/frequency.css">
+                <figure class="k-viz k-stat-frequency">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Natural frequencies</span>Mammography screening</h3></header>
+                  <script type="application/json">
+                  {
+                    "prevalence": 0.01, "sensitivity": 0.9, "specificity": 0.91,
+                    "labels": {"yes": "Cancer", "no": "No cancer"}, "people": "women"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số của Gigerenzer, <i lang="en">What are natural frequencies?</i> (BMJ, 2011): 9 ca đúng nằm giữa khoảng 89 ca báo nhầm. Bấm <b lang="en">By result</b> để gom riêng những người dương tính.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Your own 2 × 2 table, 100 dots" data-files="fields/statistics/js/frequency.js · fields/statistics/css/frequency.css">
+                <figure class="k-viz k-stat-frequency">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Natural frequencies</span>A spam filter on 400 emails</h3></header>
+                  <script type="application/json">
+                  {
+                    "counts": [[76, 4], [8, 312]], "of": 100, "sort": "result",
+                    "labels": {"yes": "Spam", "no": "Wanted", "positive": "Blocked", "negative": "Delivered"},
+                    "people": "emails"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Bốn số đếm được quy về 100 chấm; phần trăm bên phải tính từ số gốc.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=statistics#frequency" lang="en">Full API reference</a></p>
+            </template>
+            <template id="venn" data-title="Venn diagram" data-thumb="stat-venn" data-keywords="venn bien co giao hop phan bu xung khac doc lap co dieu kien khong gian mau tap hop bao ham loai tru sample space union intersection complement conditional independent mutually exclusive inclusion exclusion">
+              <p>Hai hoặc ba biến cố. Chọn phép toán, chọn điều kiện, hoặc bấm thẳng vào từng vùng để tự ghép biến cố.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Outcomes written inside" data-files="fields/statistics/js/venn.js · fields/statistics/css/venn.css">
+                <figure class="k-viz k-stat-venn">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Venn diagram</span>One roll of a die</h3></header>
+                  <script type="application/json">
+                  {
+                    "sets": ["Even", "At least 4"],
+                    "regions": {"A": ["2"], "B": ["5"], "AB": ["4", "6"], "none": ["1", "3"]}, "event": "A&B", "when": "B"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Biết trước mặt xuất hiện từ 4 trở lên thì chỉ còn ba mặt để xét. Đổi <b lang="en">Given</b> về <b lang="en">Nothing</b>: mẫu số trở lại là 6.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Three events, counts" data-files="fields/statistics/js/venn.js · fields/statistics/css/venn.css">
+                <figure class="k-viz k-stat-venn">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Venn diagram</span>What 40 students take</h3></header>
+                  <script type="application/json">
+                  {
+                    "sets": ["Music", "Sport", "Chess"],
+                    "regions": {"A": 8, "B": 11, "C": 3, "AB": 5, "AC": 2, "BC": 1, "ABC": 2, "none": 8}, "event": "atleast2"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Mỗi số là số học sinh chỉ thuộc đúng vùng ấy.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="No overlap, given as P(A), P(B), P(A ∩ B)" data-files="fields/statistics/js/venn.js · fields/statistics/css/venn.css">
+                <figure class="k-viz k-stat-venn">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Venn diagram</span>Mutually exclusive is not independent</h3></header>
+                  <script type="application/json">
+                  {
+                    "sets": ["Heads", "Tails"], "given": {"A": 0.5, "B": 0.5, "AB": 0}, "event": "A", "when": "B"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Một lần tung đồng xu. Hai vòng rời nhau, nên biết đã ra sấp là biết chắc không ra ngửa: hai biến cố xung khắc, đều có xác suất dương, thì không bao giờ độc lập.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=statistics#venn" lang="en">Full API reference</a></p>
+            </template>
+            <template id="distribution" data-title="Distribution tables" data-thumb="stat-distribution" data-keywords="phan phoi bang tra gia tri toi han xac suat duoi normal chuan student t chi-square chi binh phuong f binomial nhi thuc poisson geometric hypergeometric sieu boi exponential mu uniform deu gamma beta lognormal critical value cdf quantile phan vi z table p-value">
+              <p>Thay cho bảng tra ở cuối sách. Kéo ngưỡng để đọc xác suất; gõ xác suất để ra giá trị tới hạn. Có 14 phân phối.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Critical values, two tails" data-files="fields/statistics/js/distribution.js · fields/statistics/css/distribution.css">
+                <figure class="k-viz k-stat-distribution">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Distribution tables</span>Where the middle 95% of z ends</h3></header>
+                  <script type="application/json">
+                  { "dist": "normal", "find": "outside", "p": 0.05, "choices": ["normal", "t", "chi2", "f"] }
+                  </script>
+                  <figcaption class="k-viz__caption">Phần tô là vùng bác bỏ của kiểm định hai phía ở mức 5%. Đổi sang <b lang="en">Student’s t</b> với bậc tự do nhỏ: ngưỡng lùi ra xa hơn 1.96.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="A discrete variable, the lady tasting tea" data-files="fields/statistics/js/distribution.js · fields/statistics/css/distribution.css">
+                <figure class="k-viz k-stat-distribution">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Distribution tables</span>Eight cups, four with milk first</h3></header>
+                  <script type="application/json">
+                  {
+                    "dist": "hypergeometric", "params": {"N": 8, "K": 4, "n": 4}, "find": "right", "a": 4,
+                    "xLabel": "Milk-first cups picked correctly"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Thí nghiệm trong <i lang="en">The Design of Experiments</i> (Fisher, 1935). Người thử chọn 4 trong 8 tách; nếu chỉ đoán mò, chọn đúng cả bốn có xác suất 1/70. Kéo ngưỡng xuống 3 thì không còn hiếm nữa.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="A range between two values" data-files="fields/statistics/js/distribution.js · fields/statistics/css/distribution.css">
+                <figure class="k-viz k-stat-distribution">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Distribution tables</span>Emails in one hour</h3></header>
+                  <script type="application/json">
+                  {
+                    "dist": "poisson", "params": {"mean": 6}, "find": "between", "a": 4, "b": 8,
+                    "choices": ["poisson", "binomial", "geometric", "negbinomial"], "xLabel": "Emails"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Biến rời rạc: cả hai đầu mút đều được tính vào.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=statistics#distribution" lang="en">Full API reference</a></p>
+            </template>
+            <template id="sampling" data-title="Sampling distribution" data-thumb="stat-sampling" data-keywords="dinh ly gioi han trung tam clt luat so lon lay mau trung binh mau phan phoi mau sai so chuan standard error simulation mo phong law of large numbers central limit theorem running mean">
+              <p>Tổng thể ở trên, một mẫu ở giữa, trung bình của mọi mẫu ở dưới. Lấy thêm mẫu thì hình dưới rõ dần; tăng cỡ mẫu n thì nó mới gần hình chuông, dù tổng thể méo.</p>
+              <div class="k-specimen k-specimen--plain" data-label="A skewed population" data-files="fields/statistics/js/sampling.js · fields/statistics/css/sampling.css">
+                <figure class="k-viz k-stat-sampling">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sampling distribution</span>Waiting times at a bus stop</h3></header>
+                  <script type="application/json">
+                  {
+                    "population": {"dist": "exponential", "params": {"rate": 0.2}}, "n": 10, "start": 400,
+                    "xLabel": "Minutes"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Đường đứt là phân phối chuẩn có độ lệch σ/√n. Kéo <b lang="en">Sample size n</b> xuống 1: hình dưới trở lại méo như tổng thể.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="One growing sample, a mean that settles" data-files="fields/statistics/js/sampling.js · fields/statistics/css/sampling.css">
+                <figure class="k-viz k-stat-sampling">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sampling distribution</span>Rolling a die again and again</h3></header>
+                  <script type="application/json">
+                  { "population": {"values": [1, 2, 3, 4, 5, 6]}, "view": "one", "start": 1000, "seed": 5 }
+                  </script>
+                  <figcaption class="k-viz__caption">Luật số lớn: trung bình tiến về 3.5 khi số lần gieo tăng. Bấm <b lang="en">New run</b> để so nhiều lượt; dải nhạt hẹp dần theo 1/√n.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="A mean that never settles" data-files="fields/statistics/js/sampling.js · fields/statistics/css/sampling.css">
+                <figure class="k-viz k-stat-sampling">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sampling distribution</span>Cauchy, or t with 1 degree of freedom</h3></header>
+                  <script type="application/json">
+                  { "population": {"dist": "t", "params": {"df": 1}}, "view": "one", "start": 3000, "seed": 11 }
+                  </script>
+                  <figcaption class="k-viz__caption">Đuôi quá dài nên không có trung bình lý thuyết: cứ lâu lâu một giá trị cực lớn lại kéo trung bình đi. Luật số lớn cần trung bình hữu hạn.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=statistics#sampling" lang="en">Full API reference</a></p>
+            </template>
+            <template id="intervals" data-title="Confidence intervals" data-thumb="stat-intervals" data-keywords="khoang tin cay lap lai 100 lan do phu coverage margin of error sai so t z wald wilson ti le trung binh confidence level">
+              <p>Làm cùng một nghiên cứu 100 lần. Mỗi vạch là một khoảng tin cậy; vạch đỏ cam có dấu × là khoảng trượt giá trị thật.</p>
+              <div class="k-specimen k-specimen--plain" data-label="A mean, σ unknown" data-files="fields/statistics/js/intervals.js · fields/statistics/css/intervals.css">
+                <figure class="k-viz k-stat-intervals">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Confidence intervals</span>100 studies of the same population</h3></header>
+                  <script type="application/json">
+                  { "mu": 100, "sd": 15, "n": 25, "confidence": 0.95 }
+                  </script>
+                  <figcaption class="k-viz__caption">Mức 95% nói về cách làm: về lâu dài, khoảng 95% số khoảng dựng như thế chứa giá trị thật. Một khoảng cụ thể thì hoặc chứa, hoặc không.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="A small proportion, two formulas" data-files="fields/statistics/js/intervals.js · fields/statistics/css/intervals.css">
+                <figure class="k-viz k-stat-intervals">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Confidence intervals</span>Wald falls short, Wilson holds up</h3></header>
+                  <script type="application/json">
+                  { "kind": "proportion", "p": 0.1, "n": 20, "confidence": 0.95, "method": "wald" }
+                  </script>
+                  <figcaption class="k-viz__caption">Khoảng Wald là công thức p̂ ± z·SE quen thuộc. Với n = 20, p = 0.1 nó trúng ít hơn hẳn 95% dù ghi là 95%. Bấm <b lang="en">1,000 more</b> rồi đổi sang <b lang="en">Wilson</b> để so.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=statistics#intervals" lang="en">Full API reference</a></p>
+            </template>
+            <template id="power" data-title="Power and errors" data-thumb="stat-power" data-keywords="kiem dinh gia thuyet power do manh sai lam loai 1 loai 2 alpha beta co mau h0 h1 mien bac bo muc y nghia type i type ii error sample size effect size cohen">
+              <p>Hai thế giới: H₀ đúng và H₁ đúng. Kéo mức khác biệt, cỡ mẫu, α để thấy báo nhầm đổi lấy bỏ sót ra sao, và cần bao nhiêu mẫu.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Two groups, two-sided" data-files="fields/statistics/js/power.js · fields/statistics/css/power.css">
+                <figure class="k-viz k-stat-power">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Power and errors</span>A drug that lowers blood pressure by 5</h3></header>
+                  <script type="application/json">
+                  {
+                    "mu1": -5, "sd": 10, "n": 30, "groups": 2, "alpha": 0.05, "tail": "two", "unit": "mmHg", "maxN": 150
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Tính theo kiểm định z, coi σ đã biết; dùng kiểm định t thì cần thêm khoảng một người mỗi nhóm ở cỡ này.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="One sample, one-sided" data-files="fields/statistics/js/power.js · fields/statistics/css/power.css">
+                <figure class="k-viz k-stat-power">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Power and errors</span>Is the new battery better than 500 hours?</h3></header>
+                  <script type="application/json">
+                  {
+                    "mu0": 500, "mu1": 512, "sd": 40, "n": 25, "alpha": 0.05, "tail": "greater", "target": 0.9, "unit": "h"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Kéo khác biệt về 0: H₀ đúng, và tỉ lệ bác bỏ chính là α.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=statistics#power" lang="en">Full API reference</a></p>
+            </template>
+            <template id="test" data-title="Hypothesis test" data-thumb="stat-test" data-keywords="kiem dinh gia thuyet t test welch paired bat cap anova chi binh phuong ti le p value p-value khoang tin cay co hieu ung cohen fisher q-q plot bac tu do doc lap goodness of fit significance">
+              <p>Đưa số liệu, chọn tên kiểm định. Hình tính thống kê, p-value, khoảng tin cậy, cỡ hiệu ứng, rồi đọc kết quả thành một câu.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Paired t test" data-files="fields/statistics/js/test.js · fields/statistics/css/test.css">
+                <figure class="k-viz k-stat-test">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Hypothesis test</span>Extra sleep from two drugs, same 10 patients</h3></header>
+                  <script type="application/json">
+                  {
+                    "test": "paired", "before": [0.7, -1.6, -0.2, -1.2, -0.1, 3.4, 3.7, 0.8, 0, 2],
+                    "after": [1.9, 0.8, 1.1, 0.1, -0.1, 4.4, 5.5, 1.6, 4.6, 3.4], "unit": "h", "view": "null"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số liệu của Cushny và Peebles (1905), Student dùng trong bài báo về kiểm định t (1908). Mỗi người dùng cả hai thuốc, nên kiểm định trên chênh lệch của từng người.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Chi-square test of independence" data-files="fields/statistics/js/test.js · fields/statistics/css/test.css">
+                <figure class="k-viz k-stat-test">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Hypothesis test</span>Who survived the Titanic?</h3></header>
+                  <script type="application/json">
+                  {
+                    "test": "chi2", "observed": [[122, 203], [167, 118], [528, 178], [673, 212]],
+                    "names": ["1st class", "2nd class", "3rd class", "Crew"], "columns": ["Died", "Survived"]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số đếm theo báo cáo của British Board of Trade, Dawson chép lại (1995). Ô càng đậm, số thật càng lệch xa số kỳ vọng.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="One-way ANOVA" data-files="fields/statistics/js/test.js · fields/statistics/css/test.css">
+                <figure class="k-viz k-stat-test">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Hypothesis test</span>Plant weight under three treatments</h3></header>
+                  <script type="application/json">
+                  {
+                    "test": "anova",
+                    "groups": [[4.17, 5.58, 5.18, 6.11, 4.5, 4.61, 5.17, 4.53, 5.33, 5.14],
+                    [4.81, 4.17, 4.41, 3.59, 5.87, 3.83, 6.03, 4.89, 4.32, 4.69],
+                    [6.31, 5.12, 5.54, 5.5, 5.37, 5.29, 4.92, 6.15, 5.8, 5.26]],
+                    "names": ["Control", "Treatment 1", "Treatment 2"], "unit": "g"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số liệu trong sách của Dobson (1983). Đường đứt là trung bình chung; thoi và vạch là trung bình của nhóm với khoảng tin cậy.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Two proportions" data-files="fields/statistics/js/test.js · fields/statistics/css/test.css">
+                <figure class="k-viz k-stat-test">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Hypothesis test</span>Promoted or not, by the name on the file</h3></header>
+                  <script type="application/json">
+                  {
+                    "test": "proportions", "successes": [21, 14], "trials": [24, 24], "names": ["Male name", "Female name"]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Rosen và Jerdee (1974): 48 quản lý xét cùng một hồ sơ, chỉ khác tên nam hay nữ.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=statistics#test" lang="en">Full API reference</a></p>
+            </template>
+            <template id="bayes" data-title="Bayesian updating" data-thumb="stat-bayes" data-keywords="bayes prior likelihood posterior tien nghiem hau nghiem beta binomial normal khoang kha tin credible interval cap nhat conjugate">
+              <p>Điều tin trước, bằng chứng, điều tin sau. Thêm từng dữ kiện để thấy posterior trượt dần về phía dữ liệu và hẹp lại.</p>
+              <div class="k-specimen k-specimen--plain" data-label="A proportion, one observation at a time" data-files="fields/statistics/js/bayes.js · fields/statistics/css/bayes.css">
+                <figure class="k-viz k-stat-bayes">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Bayesian updating</span>Does this coin favour heads?</h3></header>
+                  <script type="application/json">
+                  {
+                    "prior": {"a": 4, "b": 4}, "successes": 7, "trials": 10, "compare": 0.5, "xLabel": "Chance of heads θ"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Khoảng khả tín nói thẳng về θ: với prior và mô hình này, xác suất θ nằm trong đó là 95%. Khoảng tin cậy không nói được câu ấy.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Plenty of data" data-files="fields/statistics/js/bayes.js · fields/statistics/css/bayes.css">
+                <figure class="k-viz k-stat-bayes">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Bayesian updating</span>Girls among births with placenta previa</h3></header>
+                  <script type="application/json">
+                  {
+                    "prior": {"a": 1, "b": 1}, "successes": 437, "trials": 980, "compare": 0.485, "domain": [0.36, 0.56],
+                    "xLabel": "Proportion of girls θ"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Ví dụ trong <i lang="en">Bayesian Data Analysis</i> (Gelman và cộng sự): 437 bé gái trong 980 ca. Vạch cam là tỉ lệ chung 0.485. Với 980 quan sát, prior gần như không còn ảnh hưởng.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="A mean, σ known" data-files="fields/statistics/js/bayes.js · fields/statistics/css/bayes.css">
+                <figure class="k-viz k-stat-bayes">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Bayesian updating</span>Weighing one parcel on a rough scale</h3></header>
+                  <script type="application/json">
+                  {
+                    "model": "normal", "prior": {"mean": 500, "sd": 20}, "data": {"mean": 530, "sd": 30, "n": 4}, "unit": "g"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Trung bình posterior là trung bình có trọng số của prior và dữ liệu; kéo <b lang="en">Sample size n</b> để dữ liệu nặng ký hơn.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=statistics#bayes" lang="en">Full API reference</a></p>
+            </template>
+            <template id="resample" data-title="Resampling" data-thumb="stat-resample" data-keywords="permutation test hoan vi xao tron bootstrap rut lai co hoan lai khoang tin cay p value mo phong phi tham so randomization">
+              <p>Không cần công thức phân phối: xáo nhãn hai nhóm nhiều lần để có p-value, hoặc rút lại từ chính mẫu nhiều lần để có khoảng tin cậy.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Permutation test" data-files="fields/statistics/js/resample.js · fields/statistics/css/resample.css">
+                <figure class="k-viz k-stat-resample">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Resampling</span>Vitamin C source and tooth growth</h3></header>
+                  <script type="application/json">
+                  {
+                    "mode": "permutation",
+                    "groups": [[15.2, 21.5, 17.6, 9.7, 14.5, 10, 8.2, 9.4, 16.5, 9.7], [4.2, 11.5, 7.3, 5.8, 6.4, 10, 11.2, 11.2, 5.2, 7]],
+                    "names": ["Orange juice", "Ascorbic acid"], "start": 1000
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số liệu của Bliss (1952), liều 0.5 mg mỗi ngày. Nếu nguồn vitamin không ảnh hưởng gì, nhãn hai nhóm đổi chỗ được cho nhau. Bấm <b lang="en">+1 shuffle</b> để thấy từng lần xáo; màu chấm giữ nhóm ban đầu.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Bootstrap interval for a median" data-files="fields/statistics/js/resample.js · fields/statistics/css/resample.css">
+                <figure class="k-viz k-stat-resample">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Resampling</span>Speed of light, Michelson’s first 20 runs</h3></header>
+                  <script type="application/json">
+                  {
+                    "mode": "bootstrap",
+                    "sample": [850, 740, 900, 1070, 930, 850, 950, 980, 980, 880, 1000, 980, 930, 650, 760, 810, 1000, 1000, 960, 960],
+                    "statistic": "median", "unit": "km/s", "start": 2000
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Lượt đo thứ nhất, km/s sau khi trừ 299,000 (Michelson 1882, theo Stigler 1977). Trung vị của mẫu nhỏ chỉ nhận vài giá trị, nên hình dưới lởm chởm.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=statistics#resample" lang="en">Full API reference</a></p>
+            </template>
+          </div>
+        </section>
+
+        <section class="k-section k-section--group" id="setup" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Setup</h2></div>
+          <p>Thêm hai dòng sau vào trang đã gắn kit, ngay dưới <code>kit.css</code> và <code>kit.js</code>. Chỉ component có mặt trên trang mới được tải.</p>
+          <div class="k-codeblock" data-label="HTML"><pre><code>&lt;link rel="stylesheet" href="../common/ui/fields/statistics/kit.css"&gt;
+&lt;script src="../common/ui/fields/statistics/kit.js"&gt;&lt;/script&gt;</code></pre></div>
+        </section>
+
+        <section class="k-section k-section--group" id="example-lesson" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Example lesson</h2></div>
+          <noscript><p class="k-notice">Trang này cần JavaScript để hiện nội dung.</p></noscript>
+          <div data-k-content="data/statistics.json"></div>
+        </section>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">Papers · UI Kit</span>
+    <nav aria-label="Footer"><a href="../index.html">All pages</a><a href="../kit.html">UI Kit</a><a href="../kit-reference.html?field=statistics">API reference</a></nav>
+  </div></footer>
+</body>
+</html>

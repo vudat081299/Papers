@@ -13,19 +13,31 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 | `md-annotate/` | app độc lập | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
 | `masters-degree/` | trang độc lập | 8 project cao học (môn học, đồ án, luận văn, lịch học); luật riêng ở `CLAUDE.md` trong từng thư mục con |
 | `web-builder/` | CSS độc lập | chỉ `web-builder.css`, ba trang của `masters-degree/` link vào |
-| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), JS của hình ở `pages/js/<tên>.js`, không cần tài liệu riêng; riêng `probability-statistics` là trang độc lập |
-| `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
+| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng; riêng `probability-statistics` là trang độc lập |
+| `common/ui/` | kit | UI dùng chung; luật thiết kế, chuyển động ở `common/ui/CLAUDE.md`; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
 | `kits/` | trang mẫu | `kits/<ngành>.html`: mẫu của bộ UI theo ngành (`common/ui/fields/<ngành>/`); xem `common/ui/README.md`, mục Field kits |
 | `kit.html` | trang mẫu | mỗi component một mục, bản chạy + HTML để chép |
 | `kit-reference.html` | trang API | đọc `common/ui/README.md` và `CONTENT-SCHEMA.md` lúc chạy; sửa chữ thì sửa file `.md` |
-| `templates/` | khuôn | `chapter.html` (khung) + `chapter.json` (nội dung) |
-| `tools/` | công cụ | `smoke.cjs` đo trang; `snapshot-text.cjs` + `compare-snapshots.cjs` so chữ trước / sau; `html-to-content.cjs` tách nội dung trang cũ ra JSON |
+| `templates/` | khuôn | `page.html` (page một file), `chapter.html` (chương LLM), `chapter.json` (nội dung của cả hai), `viz.js` (JS một hình), `field.html` (trang ngành) |
+| `tools/` | công cụ | `check.cjs` kiểm mọi thứ vừa đổi; `smoke.cjs` đo trang; `check-ui.cjs` chụp, đo tấm, CLS, kéo, khe; `ui-audit.cjs` tìm UI ngoài kit; `kit-catalog.cjs` sinh bảng component; `snapshot-text.cjs` + `compare-snapshots.cjs` so chữ trước / sau; `html-to-content.cjs` tách nội dung trang cũ ra JSON |
 
 Thư mục mới ở gốc thì thêm một dòng ở đây.
 
+## Bắt đầu một việc
+
+| Việc | Chép từ | Đọc |
+|---|---|---|
+| Page mới một file | `templates/page.html`, `chapter.json`, `viz.js` | mục Page mới; bảng chọn component ở `common/ui/CLAUDE.md`; cú pháp khối ở `common/ui/CONTENT-SCHEMA.md` |
+| Thêm, sửa component chung | component gần nhất trong bảng | `common/ui/CLAUDE.md` |
+| Thêm bộ ngành, component ngành | `templates/field.html`, `common/ui/fields/biology/` | `common/ui/fields/CLAUDE.md` |
+
+- Trước khi vẽ hình hoặc thêm bất cứ UI nào: đọc `common/ui/CLAUDE.md`, chọn component có sẵn trong bảng của nó. Không đọc cả `common/ui/README.md`: tìm mục theo số neo.
+- Kiểm: `node tools/check.cjs` (tự suy ra trang từ git, tự mở server).
+
 ## Page mới
 
-- Một file HTML: `pages/<tên-tiếng-anh>.html` + nội dung ở `pages/data/<tên-tiếng-anh>.json`. Không cần `README` / `CLAUDE` / `HANDOFF`.
+- Một file HTML: `pages/<tên-tiếng-anh>.html` + nội dung ở `pages/data/<tên-tiếng-anh>.json`. JS của hình và glossary riêng (nếu có) ở `pages/js/<tên>-….js`.
+  Không cần `README` / `CLAUDE` / `HANDOFF`.
 - Nhiều file (chương, data, tools, content): thư mục riêng ở gốc, bắt buộc có `README.md`, `CLAUDE.md`, `HANDOFF.md`.
 - Mọi page có một mục trong `data/collection.js`: trong `pages`, có `section`; hoặc trong `hold` (danh sách ẩn, bấm `?` mới hiện) khi chủ trang muốn giấu; `key` tuỳ chọn, không trùng, không đổi phím cũ. Số đếm tự tính, đừng ghi tay.
 - Tên file, thư mục: tiếng Anh, chữ thường, nối bằng `-`.
@@ -125,8 +137,10 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 ## Kiểm trước khi commit
 
-- `python3 -m http.server 8000` rồi `node tools/smoke.cjs`: không lỗi console, không request ra host không khai báo ở `libs.js`, không tràn ngang
-  (cả repo mất vài phút; `--timeout`, `BASE`: `README.md`, mục Chạy ở máy).
+- `node tools/check.cjs` phải sạch: kiểm mọi trang bị ảnh hưởng bởi phần chưa push. `--since HEAD`: chỉ phần chưa commit; `--quick`: nhanh, bỏ đo dáng;
+  `--list`: xem sẽ chạy gì. Sửa kit chung thì mất vài phút: chạy nền hoặc `--quick` lúc đang làm.
+- Đo riêng một thứ: phần đầu file `tools/check-ui.cjs`. Cả repo: `node tools/smoke.cjs` (`README.md`, mục Chạy ở máy).
+- `node tools/ui-audit.cjs <trang>` phải sạch: nút, ô tích, ô nhập, bảng đều lấy từ kit. Khác có chủ ý thì khai báo trong `OK` ở đầu file, kèm lý do.
 - Sửa kit thì mở `kit.html` và vài trang đại diện, sáng và tối, máy tính và điện thoại.
 - Trang có hình tương tác: bấm thử mọi nút, kéo mọi thanh trượt, so số hiện ra với số tính tay.
 

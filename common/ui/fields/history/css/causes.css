@@ -5,7 +5,7 @@
 .k-hist-causes__links > svg { position: absolute; top: 0; left: 0; max-width: none; margin: 0; overflow: visible; }
 .k-hist-causes__link { color: var(--viz-3); transition: color var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 .k-hist-causes__col { min-width: 0; }
-.k-hist-causes__col > .k-label { position: relative; width: fit-content; margin: 0 0 14px !important; padding: 1px 4px 1px 0; border-radius: 3px; background: var(--viz-card); color: var(--ink-3); }
+.k-hist-causes__col > .k-label { position: relative; width: fit-content; margin: 0 0 14px !important; padding: 1px 4px 1px 0; border-radius: var(--r-2xs); background: var(--viz-card); color: var(--ink-3); }
 .k-hist-causes__items { display: flex; justify-content: center; gap: 12px; }
 .k-hist-causes__card { position: relative; flex: 1 1 0; min-width: 0; max-width: 220px; min-height: var(--h-touch); padding: 7px 8px 8px; border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); box-shadow: 0 2px 6px -3px var(--viz-shadow); color: var(--ink); font: 400 13px/1.35 var(--sans); text-align: left; overflow-wrap: break-word; cursor: pointer; transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), opacity var(--dur) var(--ease); }
 .k-hist-causes__card b { display: block; font-weight: 600; text-wrap: balance; }

@@ -1,4 +1,4 @@
-/* core/dom.js — tiện ích DOM dùng chung. Xuất: Kit.$, Kit.$$, Kit.h, Kit.slug, Kit.uid, Kit.clamp, Kit.icon. */
+/* core/dom.js — tiện ích DOM dùng chung. Xuất: Kit.$, Kit.$$, Kit.h, Kit.slug, Kit.uid, Kit.clamp, Kit.icon, Kit.px, Kit.snap. */
 (function (Kit) {
   'use strict';
   Kit.$ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -54,5 +54,35 @@
   };
   Kit.icon = function (name, cls) {
     return '<svg class="' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (P[name] || '') + '</svg>';
+  };
+
+  /* ĐIỂM ẢNH THẬT — dãy ô, đoạn lặp đều thì khe phải rộng như nhau ở mọi độ phóng (devicePixelRatio 1, 1.25, 1.5…).
+     CSS: khe viết round(up, 3px, var(--px)); --px = một điểm ảnh màn hình, đặt ở đây. */
+  function dpr() { return window.devicePixelRatio || 1; }
+  function setPx() { document.documentElement.style.setProperty('--px', 1 / dpr() + 'px'); }
+  setPx();
+  window.addEventListener('resize', setPx);
+  /** Kit.px(v) → v (px) làm tròn xuống số nguyên điểm ảnh thật. Phần dư để ở lề, không chia cho các khe. */
+  Kit.px = function (v) { return Math.floor(v * dpr() + .001) / dpr(); };
+  /** Kit.snap(svg, bước) — thu svg lại chút ít (dưới một điểm ảnh mỗi ô) để bước lặp của ô, tính theo viewBox, đúng số nguyên điểm ảnh thật.
+      bước: một số, hoặc [ngang, dọc]. Tự tính lại khi khung đổi cỡ. Hai svg phải thẳng cột với nhau thì cùng gọi với cùng bước. */
+  Kit.snap = function (svg, step) {
+    var S = [].concat(step), free = svg.style.width, max;
+    function fit() {
+      if (!svg.isConnected || !svg.getClientRects().length) return;
+      svg.style.width = free; max = svg.style.maxWidth;
+      var cs = getComputedStyle(svg), vb = svg.viewBox.baseVal, d = dpr(), k = Math[/slice/.test(svg.getAttribute('preserveAspectRatio')) ? 'max' : 'min'](parseFloat(cs.width) / vb.width, parseFloat(cs.height) / vb.height), n = Math.floor(k * S[0] * d + .02), best = 0, err = 9;
+      for (var m = n; m >= Math.max(3, n * .93); m--) {
+        var y = S[1] ? m / S[0] * S[1] : 0, e = Math.abs(y - Math.round(y)) + (n - m) * .01;
+        if (e < err) { err = e; best = m; }
+        if (!S[1]) break;
+      }
+      if (best) svg.style.width = best / S[0] / d * vb.width + 'px';
+    }
+    fit();
+    var ro = new ResizeObserver(function () { if (!svg.isConnected) ro.disconnect(); else fit(); });
+    requestAnimationFrame(function () { if (svg.parentNode) ro.observe(svg.parentNode); });
+    new MutationObserver(function () { if (svg.style.maxWidth !== max) fit(); }).observe(svg, { attributes: true, attributeFilter: ['style'] });   // trang đổi max-width sau khi dựng
+    return svg;
   };
 })(window.Kit);

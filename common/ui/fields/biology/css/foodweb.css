@@ -1,13 +1,12 @@
 /* LƯỚI THỨC ĂN — mỗi bậc một hàng, dây vẽ sau lưng các loài. JS: js/foodweb.js */
-.k-bio-foodweb { --k-reserve: 657px; }
+.k-bio-foodweb { --k-reserve: 636px; }
 @media (max-width: 640px) { .k-bio-foodweb { --k-reserve: 807px; } }
 .k-bio-web { position: relative; display: grid; gap: 52px; }
 .k-bio-web__lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .k-bio-web__row { position: relative; display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: var(--s3); }
 .k-bio-web__l { color: var(--ink-3); font: 500 var(--fs-xs)/1.35 var(--sans); }
 .k-bio-web__in { display: flex; flex-wrap: wrap; justify-content: space-evenly; gap: 14px 10px; }
-.k-bio-web__s { min-height: 36px; padding: 4px 14px; border: 1.5px solid var(--viz-3); border-radius: var(--r-pill); background: var(--viz-card); color: var(--ink); font: 600 var(--fs-sm)/1.25 var(--sans); transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
-.k-bio-web__s:hover { background: var(--viz-1); }
+.k-bio-web__s { border-color: var(--viz-3); color: var(--ink); }
 .k-bio-web__s[aria-pressed=true] { border-color: var(--accent-strong); background: var(--accent); color: var(--on-accent); }
 .k-bio-web__s.is-food { border-color: var(--viz-4); background: color-mix(in oklab, var(--viz-2) 70%, var(--viz-card)); }
 .k-bio-web__s.is-by { border-color: var(--viz-hot); background: color-mix(in oklab, var(--viz-hot) 24%, var(--viz-card)); }
@@ -19,15 +18,9 @@
 .k-bio-web__e.is-food .k-bio-web__h { fill: var(--viz-4); }
 .k-bio-web__e.is-by path:first-child { stroke: var(--viz-hot); stroke-width: 3; opacity: 1; }
 .k-bio-web__e.is-by .k-bio-web__h { fill: var(--viz-hot); }
-.k-bio-web__key { display: flex; justify-content: center; gap: var(--s4); margin-top: var(--s4); color: var(--ink-2); font-size: var(--fs-xs); }
-.k-bio-web__key span { display: inline-flex; align-items: center; gap: 6px; }
-.k-bio-web__key i { width: 18px; height: 4px; border-radius: 2px; background: var(--viz-4); }
-.k-bio-web__key i.is-by { background: var(--viz-hot); }
 @media (max-width: 640px) {
   .k-bio-web { padding-top: 20px; }
   .k-bio-web__row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .k-bio-web__l { position: absolute; left: 0; top: -20px; padding-right: 4px; background: var(--viz-card); font-size: 11px; }
   .k-bio-web__in { gap: 14px 8px; }
-  .k-bio-web__s { padding: 4px 11px; font-size: 12.5px; }
 }
-@media (pointer: coarse) { .k-bio-web__s { min-height: var(--h-touch); } }

@@ -12,7 +12,7 @@ Kit.define('before-after', function (Kit) {
     f.insertBefore(frame, im[0]);
     im[0].classList.add('k-ba__a'); im[1].classList.add('k-ba__b');
     Kit.$$('img', frame.parentNode).forEach(function (i) { i.draggable = false; });
-    frame.append(im[1], im[0], Kit.h('span', { class: 'k-ba__tag k-ba__tag--a' }, a), Kit.h('span', { class: 'k-ba__tag k-ba__tag--b' }, b), r,
+    frame.append(im[1], im[0], Kit.h('span', { class: 'k-chip k-chip--float k-ba__tag k-ba__tag--a' }, a), Kit.h('span', { class: 'k-chip k-chip--float k-ba__tag k-ba__tag--b' }, b), r,
       Kit.h('span', { class: 'k-ba__bar', 'aria-hidden': 'true', html: '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg></i>' }));
     function sync() {
       frame.style.setProperty('--p', r.value + '%');

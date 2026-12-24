@@ -9,6 +9,7 @@
   --mk-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.2 6.4 2.5 2.4 5-5.4'/%3E%3C/svg%3E");
   --mk-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.1 3.1 5.8 5.8M8.9 3.1 3.1 8.9'/%3E%3C/svg%3E");
   --mk-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6h7'/%3E%3C/svg%3E");
+  --mk-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='10.3' stroke-width='1.2' stroke-opacity='.45'/%3E%3Cpath d='m9.4 7.4 3.6 3.6-3.6 3.6' stroke-width='1.7'/%3E%3C/svg%3E");
   --mk-hand: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -4 22 22'%3E%3Cpath d='M2.9 9.3C3.8 8.7 5 8.9 5.7 9.9C6.4 10.9 7.1 11.9 7.7 12.9C10.2 7.7 14.3 2.2 20.6-2.3C21.1-2.65 21.5-2.2 21.1-1.75C16.2 3.4 12.2 8.9 9.5 15.1C9 16.3 7.4 16.5 6.7 15.3C5.6 13.4 4.5 11.8 2.9 10.3C2.5 9.95 2.5 9.55 2.9 9.3Z'/%3E%3C/svg%3E");
   --mk-hand-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -4 22 22'%3E%3Cpath d='M3.3 3.9C4.1 3.2 5.2 3.5 5.9 4.4C8.2 7.4 10.9 10.3 14.3 13C15 13.6 14.5 14.5 13.6 14.2C9.5 12.5 6 9.3 3.3 5.4C2.9 4.8 2.9 4.25 3.3 3.9ZM16.5.9C17.1.55 17.6 1.15 17.15 1.7C13.2 6.2 9.7 10.4 6.5 14.9C5.9 15.8 4.6 15.8 4 15C3.7 14.5 3.8 14 4.2 13.5C7.7 9 11.6 4.7 16.5.9Z'/%3E%3C/svg%3E");
   --mk-hand-dash: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -4 22 22'%3E%3Cpath d='M3 10.2C4.7 8.3 6.7 7.6 9 8.3C10.7 8.8 12.3 8.7 14.7 7C15.3 6.6 15.8 7.2 15.4 7.7C13.5 10.5 11.2 11.5 8.7 10.8C7 10.3 5.7 10.5 4 11.5C3.1 12 2.3 11 3 10.2Z'/%3E%3C/svg%3E");
@@ -72,8 +73,9 @@
 .is-wrong > .k-num { --num-c: var(--danger); --num-bg: var(--danger); --num-ink: var(--surface); }
 
 /* DẢI TIẾN ĐỘ: mỗi câu, mỗi thẻ một đoạn */
-.k-segs { display: flex; gap: 3px; }
-.k-segs > i { flex: 1; height: 5px; border-radius: var(--r-2xs); background: var(--line); transition: background var(--dur) var(--ease); }
+/* --n: số đoạn (JS đặt) */
+.k-segs { --gap: calc(round(up, 3px, var(--px)) + .01px); display: flex; gap: var(--gap); }
+.k-segs > i { flex: none; width: round(down, (100% - (var(--n, 1) - 1) * var(--gap)) / var(--n, 1), var(--px)); height: 5px; border-radius: var(--r-2xs); background: var(--line); transition: background var(--dur) var(--ease); }
 .k-segs > .is-good { background: var(--accent-2); }
 .k-segs > .is-part { background: linear-gradient(90deg, var(--accent-2) 50%, var(--viz-hot) 0); }
 .k-segs > .is-bad { background: var(--viz-hot); }

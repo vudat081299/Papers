@@ -20,6 +20,9 @@
   font: 500 12px/1 var(--sans); text-decoration: none; white-space: nowrap;
 }
 .k-chip--accent { background: color-mix(in srgb, var(--accent-2) 20%, var(--surface)); color: var(--accent-strong); font-weight: 600; }
+.k-chip--sm { justify-content: center; min-width: 20px; height: 18px; padding: 0 6px; font: 600 var(--fs-2xs)/1 var(--mono); font-variant-numeric: tabular-nums; }
+.k-chip--float { background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink); font-weight: 600; }   /* nằm trên ảnh */
+.k-chip--point { background: var(--th-a1); color: var(--ink); font-weight: 600; }
 .k-chip--ok { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
 .k-chip--warn { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
 .k-chip--danger { background: var(--danger-soft); color: var(--danger); font-weight: 600; }

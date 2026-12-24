@@ -1,0 +1,4 @@
+/* POWER AND ERRORS — JS: js/power.js */
+.k-stat-power { --k-reserve: 785px; }
+.k-stat-power .k-legend { justify-content: center; margin: var(--s1) 0 var(--s4); }
+@media (max-width: 760px) { .k-stat-power { --k-reserve: 1000px; } }

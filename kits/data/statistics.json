@@ -1,0 +1,88 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "h3",
+      "text": "Fifteen heads out of twenty"
+    },
+    "Bạn tung một đồng xu 20 lần và được 15 mặt ngửa. Đồng xu có lệch, hay bạn chỉ gặp may? Hãy thử tin là nó cân, rồi xem chuyện này hiếm tới mức nào.",
+    {
+      "type": "data-figure",
+      "name": "stat-distribution",
+      "label": "Distribution tables",
+      "title": "A fair coin, tossed 20 times",
+      "data": {
+        "dist": "binomial",
+        "params": {
+          "n": 20,
+          "p": 0.5
+        },
+        "find": "outside",
+        "a": 5,
+        "b": 15,
+        "choices": [
+          "binomial"
+        ],
+        "xLabel": "Number of heads"
+      },
+      "caption": "Đồng xu cân vẫn cho kết quả lệch cỡ này, về một trong hai phía, khoảng 4 lần trong 100. Kéo vạch phải về 14 để thấy con số ấy lớn lên nhanh thế nào."
+    },
+    {
+      "type": "formula",
+      "label": "Two-sided p-value",
+      "tex": "p=P(X\\le 5\\mid H_0)+P(X\\ge 15\\mid H_0)=0.0414",
+      "legend": [
+        [
+          "$X$",
+          "số mặt ngửa trong 20 lần tung"
+        ],
+        [
+          "$H_0$",
+          "giả thuyết đồng xu cân: xác suất ngửa là 0.5"
+        ]
+      ],
+      "say": "Đọc thành lời: nếu đồng xu cân, xác suất gặp kết quả lệch ít nhất như đã thấy."
+    },
+    {
+      "type": "quiz",
+      "q": "p = 0.0414 nói lên điều gì?",
+      "options": [
+        "Xác suất đồng xu cân là 4.14%",
+        "Nếu đồng xu cân, kết quả lệch cỡ này trở lên xảy ra khoảng 4% số lần",
+        "Đồng xu chắc chắn lệch"
+      ],
+      "correct": 1,
+      "explain": "p-value được tính khi đã giả sử H₀ đúng, nên không thể là xác suất của chính H₀."
+    },
+    {
+      "type": "h3",
+      "text": "How lopsided might it be"
+    },
+    "Câu hỏi tự nhiên hơn là: vậy tỉ lệ ngửa của đồng xu này khoảng bao nhiêu? Muốn trả lời bằng xác suất, ta phải nói trước mình tin gì khi chưa tung lần nào.",
+    {
+      "type": "data-figure",
+      "name": "stat-bayes",
+      "label": "Bayesian updating",
+      "title": "What the 20 tosses teach",
+      "data": {
+        "prior": {
+          "a": 1,
+          "b": 1
+        },
+        "successes": 15,
+        "trials": 20,
+        "compare": 0.5,
+        "xLabel": "Chance of heads θ"
+      },
+      "caption": "Đường đứt nằm ngang là prior: coi mọi tỉ lệ đều có thể như nhau. Kéo cả **a** và **b** lên 20, tức là vốn tin đồng xu gần như cân: 20 lần tung không còn đủ để đổi ý nhiều."
+    },
+    {
+      "type": "callout",
+      "kind": "note",
+      "title": "Two different questions",
+      "blocks": [
+        "p-value hỏi dữ liệu này lạ tới đâu nếu đồng xu cân. Posterior hỏi nên tin gì về đồng xu sau khi thấy dữ liệu. Câu trả lời thứ hai đổi theo prior, vì thế luôn phải nói rõ prior đã dùng."
+      ]
+    }
+  ]
+}

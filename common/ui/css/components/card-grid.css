@@ -14,11 +14,11 @@
 .k-card.is-soon { border-style: dashed; background: none; box-shadow: none; }
 .k-card.is-soon .k-card__num { color: var(--ink-3); }
 /* Hình thu nhỏ trên đầu thẻ (chương có trường thumb: tên trong gallery-thumbs.js): tràn sát mép thẻ. */
-.k-card__pic { display: block; margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) var(--s3); overflow: hidden; border-bottom: 1px solid var(--line-2); border-radius: 11px 11px 0 0; background: linear-gradient(var(--th-bg), var(--th-bg-2)); }
+.k-card__pic { display: block; margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) var(--s3); overflow: hidden; border-bottom: 1px solid var(--line-2); border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; background: linear-gradient(var(--th-bg), var(--th-bg-2)); }
 .k-card__pic svg { display: block; width: 100%; height: 148px; }
 @media (max-width: 640px) {   /* điện thoại: hình đứng bên trái, thẻ thấp */
   .k-card:has(> .k-card__pic) { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-content: start; gap: 0 var(--s4); }
-  .k-card > .k-card__pic { grid-column: 1; grid-row: 1 / span 9; display: grid; align-items: center; margin: calc(-1 * var(--s4)) 0 calc(-1 * var(--s4)) calc(-1 * var(--s4)); border-right: 1px solid var(--line-2); border-bottom: 0; border-radius: 11px 0 0 11px; }
+  .k-card > .k-card__pic { grid-column: 1; grid-row: 1 / span 9; display: grid; align-items: center; margin: calc(-1 * var(--s4)) 0 calc(-1 * var(--s4)) calc(-1 * var(--s4)); border-right: 1px solid var(--line-2); border-bottom: 0; border-radius: calc(var(--r) - 1px) 0 0 calc(var(--r) - 1px); }
   .k-card > .k-card__pic ~ * { grid-column: 2; }
   .k-card__pic svg { height: auto; }
 }

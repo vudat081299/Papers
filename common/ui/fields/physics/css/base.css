@@ -7,24 +7,12 @@
 .k-phys-split { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; gap: var(--s4); }
 .k-phys-split > * { min-width: 0; }
 @media (max-width: 720px) { .k-phys-split { grid-template-columns: minmax(0, 1fr); gap: var(--s3); } }
-/* Bảng số: cột đầu là tên (bấm được), các cột sau là số, cùng một cỡ chữ mono. */
-.k-phys-table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; color: var(--ink); font-size: 13px; line-height: 1.35; }
-.k-phys-table :is(th, td) { padding: 0 6px; border: 0; border-top: 1px solid var(--viz-edge); background: none; height: 34px; font-weight: 500; text-align: right; vertical-align: middle; }
-.k-phys-table thead th { height: 28px; border-top: 0; color: var(--ink-3); font-size: 12px; }
-.k-phys-table :is(th, td):first-child { width: 38%; padding: 0 0 0 8px; text-align: left; }
-.k-phys-table td { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12.5px; }
-.k-phys-table tbody th { position: relative; }
-.k-phys-table button { width: 100%; min-height: 28px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; line-height: 1.25; }
+/* Bảng số: .k-viz-table của kit; ở đây bấm đâu trên hàng cũng chọn hàng ấy, vòng focus quanh cả hàng. */
+.k-phys-table { --k-row: 34px; --k-name: 38%; }
 .k-phys-table tr { position: relative; }
 .k-phys-table button::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-.k-phys-table tbody tr:has(button) { cursor: pointer; }
-.k-phys-table tr.is-on > * { background: color-mix(in oklab, var(--k-on, var(--c1)) 12%, var(--viz-card)); }
-.k-phys-table tr.is-on > :first-child { box-shadow: inset 2.5px 0 0 var(--k-on, var(--c1)); }
-.k-phys-table tr.is-sum > * { border-top: 1.5px solid var(--viz-axis); font-weight: 650; }
 .k-phys-table button:focus-visible { outline: none; }
-html:not(.k-pointer) .k-phys-table tr:has(button:focus-visible) { outline: var(--ring-w) solid var(--ring); outline-offset: -2px; border-radius: 4px; }
-@media (hover: hover) { .k-phys-table tbody tr:has(button):not(.is-on):hover > * { background: var(--chip); } }
-@media (pointer: coarse) { .k-phys-table tbody :is(th, td) { height: 44px; } }
+html:not(.k-pointer) .k-phys-table tr:has(button:focus-visible) { outline: var(--ring-w) solid var(--ring); outline-offset: -2px; border-radius: var(--r-xs); }
 /* Lúc chờ JS: chú thích nằm sẵn ở đáy khung giữ chỗ, hình dựng xong nó không phải chạy xuống. */
 .k-viz[class*="k-phys-"]:not(.is-ready):has(> script[type="application/json"]) { display: flex; flex-direction: column; }
 .k-viz[class*="k-phys-"]:not(.is-ready) > figcaption { margin-top: auto; }

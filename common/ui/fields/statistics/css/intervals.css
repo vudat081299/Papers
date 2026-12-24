@@ -1,0 +1,5 @@
+/* CONFIDENCE INTERVALS — JS: js/intervals.js */
+.k-stat-intervals { --k-reserve: 645px; }
+.k-stat-intervals .k-svg { cursor: crosshair; }
+.k-stat-ci { transform-box: fill-box; transform-origin: center; }
+@media (max-width: 760px) { .k-stat-intervals { --k-reserve: 835px; } }

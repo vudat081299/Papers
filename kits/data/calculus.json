@@ -1,0 +1,64 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "h3",
+      "text": "Which box holds the most?"
+    },
+    "Cắt ở bốn góc một tấm bìa vuông cạnh 12 cm bốn hình vuông cạnh $x$, rồi gập lên thành hộp không nắp. Cắt ít thì hộp thấp, cắt nhiều thì đáy bé. Ở giữa phải có một chỗ tốt nhất.",
+    {
+      "type": "formula",
+      "label": "Volume of the box",
+      "tex": "V(x)=x\\,(12-2x)^2,\\qquad 0\\le x\\le 6",
+      "say": "Đọc thành lời: chiều cao nhân với diện tích đáy vuông cạnh 12 − 2x."
+    },
+    {
+      "type": "data-figure",
+      "name": "calc-variation",
+      "label": "Variation table",
+      "title": "Volume against the cut",
+      "data": {
+        "f": "x(12 - 2x)^2",
+        "domain": "[0, 6]",
+        "editable": false
+      },
+      "caption": "Thể tích tăng tới khi $x=2$ rồi giảm. Hộp lớn nhất có thể tích 128 cm³."
+    },
+    {
+      "type": "h3",
+      "text": "Where does the 2 come from?"
+    },
+    "Tại đỉnh, tiếp tuyến nằm ngang, nên $V'(x)=0$. Từng bước tính $V'$:",
+    {
+      "type": "data-figure",
+      "name": "calc-steps",
+      "label": "Worked steps",
+      "title": "Differentiating V",
+      "data": {
+        "derivative": "x(12 - 2x)^2",
+        "editable": false
+      },
+      "caption": "Dạng tích ở dòng cuối cho ngay hai nghiệm: $x=2$ và $x=6$. Tại $x=6$ hộp không còn đáy."
+    },
+    {
+      "type": "callout",
+      "kind": "note",
+      "title": "Note · Check the end points",
+      "blocks": [
+        "Trên một đoạn, so giá trị ở nghiệm của $f'$ với giá trị ở hai đầu mút. Ở đây $V(0)=V(6)=0$, nên đỉnh tại $x=2$ thắng."
+      ]
+    },
+    {
+      "type": "quiz",
+      "q": "Tấm bìa vuông cạnh $a$. Cắt góc cạnh bao nhiêu thì hộp lớn nhất?",
+      "options": [
+        "$a/4$",
+        "$a/6$",
+        "$a/3$",
+        "$a/12$"
+      ],
+      "correct": 1,
+      "explain": "$V'(x)=(a-2x)(a-6x)$ bằng 0 tại $x=a/6$ và $x=a/2$. Với $a=12$ thì $a/6=2$, đúng như bảng."
+    }
+  ]
+}

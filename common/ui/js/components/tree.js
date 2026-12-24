@@ -26,7 +26,7 @@ Kit.define('tree', function (Kit) {
   var EXT = {
     text: 'md txt rst tex pdf doc docx log', code: 'js cjs mjs ts tsx jsx py css scss html htm sh rb go rs c h cpp java kt swift ipynb vue sql r jl',
     data: 'json csv tsv xml yml yaml toml parquet npy npz xlsx db lock ini env', image: 'png jpg jpeg svg gif webp avif ico bmp'
-  }, KIND = {};
+  }, KIND = {}, TONE = { on: 'accent', point: 'point', warn: 'warn', danger: 'danger' };   // TONE: data-tone → biến thể .k-chip
   Object.keys(EXT).forEach(function (k) { EXT[k].split(' ').forEach(function (x) { KIND[x] = k; }); });
   var bound = false;
 
@@ -85,7 +85,7 @@ Kit.define('tree', function (Kit) {
     row.appendChild(name);
     if (note) row.appendChild(Kit.h('span', { class: 'k-tree__note' }, Array.prototype.slice.call(note.childNodes)));
     if (note && note.parentNode) note.parentNode.removeChild(note);
-    if (li.dataset.badge) row.appendChild(Kit.h('span', { class: 'k-tree__end' }, Kit.h('span', { class: 'k-tree__badge', 'data-tone': li.dataset.tone }, li.dataset.badge)));
+    if (li.dataset.badge) row.appendChild(Kit.h('span', { class: 'k-tree__end' }, Kit.h('span', { class: 'k-chip k-chip--sm k-tree__badge' + (TONE[li.dataset.tone] ? ' k-chip--' + TONE[li.dataset.tone] : ''), 'data-tone': li.dataset.tone }, li.dataset.badge)));
     li.insertBefore(row, group);
     row._kNode = n;
     if (li.dataset.kPanel) row.setAttribute('aria-controls', li.dataset.kPanel);
@@ -310,8 +310,8 @@ Kit.define('tree', function (Kit) {
   /* ---------- lọc ---------- */
   function findBox(t) {
     var hint = t.el.getAttribute('data-k-filter') || 'Filter files…';
-    t.input = Kit.h('input', { class: 'k-input', type: 'search', placeholder: hint, 'aria-label': hint.replace(/…$/, ''), autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off' });
-    t.clear = Kit.h('button', { class: 'k-tree__clear', type: 'button', 'aria-label': 'Clear filter', hidden: true, html: Kit.icon('close') });
+    t.input = Kit.h('input', { class: 'k-input k-input--sm', type: 'search', placeholder: hint, 'aria-label': hint.replace(/…$/, ''), autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off' });
+    t.clear = Kit.h('button', { class: 'k-icbtn k-icbtn--sm k-icbtn--ghost k-tree__clear', type: 'button', 'aria-label': 'Clear filter', hidden: true, html: Kit.icon('close') });
     t.count = Kit.h('p', { class: 'k-tree__count', role: 'status' });
     t.count.hidden = true;
     t.el.insertBefore(Kit.h('div', { class: 'k-tree__find' }, [Kit.h('span', { html: Kit.icon('search') }).firstChild, t.input, t.clear]), t.body);

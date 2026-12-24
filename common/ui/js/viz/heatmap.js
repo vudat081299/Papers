@@ -3,7 +3,7 @@
    matrix: mảng hai chiều [hàng][cột]. diverging: âm (san hô) ← 0 → dương (ngọc); mặc định tuần tự trên thang ngọc (V.seq). color: thang nền → màu ấy; accent: màu khung hàng / ô đang chọn (mặc định c3).
    Ô null / NaN / ±Infinity = ô bị che (ví dụ causal mask): xám viền đứt, không màu, không số, không tính vào min / max. masked: 'plain' — ô xám trơn, cho ma trận lớn.
    values: true để in số trong ô (chữ đen / trắng tự chọn theo nền). onHover(i, j, v), onLeave(), onClick(i, j).
-   hm.update(matrix), hm.focus(r, c) (c bỏ trống = cả hàng), hm.focus(null) bỏ tô. hm.layout = {left, top, cell, w, h} (viewBox).
+   hm.update(matrix), hm.focus(r, c) (c bỏ trống = cả hàng), hm.focus(null) bỏ tô. hm.layout = {left, top, cell, cellH, w, h} (viewBox).
    bars: true hoặc {w, gap, labels, fmt} — bên phải là các thanh của hàng đang chọn (hm.focus), thanh j ứng với cột j, nối với hàng bằng một dải nhạt;
      thanh lớn nhất mang màu accent. w: bề rộng cả cột thanh, gap: bề rộng dải nối, labels: false bỏ tên cột cạnh thanh. Hợp nhất khi số hàng = số cột.
    colLabels: false → không in nhãn cột (đã có hàng token của V.arcs ngay trên); tooltip vẫn dùng cols.
@@ -15,11 +15,12 @@
   var V = Kit.viz;
   V.heatmap = function (container, M, o) {
     o = o || {};
-    var R = M.length, C = (M[0] || []).length, cell = o.cell || 40, ch = o.cellH || cell, gap = Math.max(1.5, Math.min(cell, ch) * .06), rx = +(Math.min(cell, ch) * .15).toFixed(1);
+    var R = M.length, C = (M[0] || []).length, cell = o.cell || 40, ch = o.cellH || cell, gap = Math.max(2, Math.min(cell, ch) * .06), rx = +(Math.min(cell, ch) * .15).toFixed(1);
     var lw = o.rows ? (o.labelW || 72) : 0, named = o.cols && o.colLabels !== false, th = named ? (o.labelH || 28) : 0;
     var B = o.bars ? Object.assign({ w: 230, gap: 40, labels: true }, o.bars === true ? {} : o.bars) : null, W = lw + C * cell + 2 + (B ? B.gap + B.w : 0);
     var svg = V.svg(container, { w: W, h: th + R * ch + 2, label: o.label || 'Heatmap' });
     if (o.maxW) svg.style.maxWidth = o.maxW + 'px';
+    Kit.snap(svg, [cell, ch]);
     var tip = V.tip(container);
     var labels = [];   // [text node, chuỗi gốc, bề rộng tối đa (đơn vị viewBox)]
     (named ? o.cols : []).forEach(function (t, j) { labels.push([V.text(svg, lw + j * cell + cell / 2, th - 9, String(t), { 'text-anchor': 'middle', class: 'k-t-mono' }), String(t), cell - 4]); });
@@ -133,7 +134,7 @@
     V.onTheme(paint);
     return {
       el: svg,
-      layout: { left: lw, top: th, cell: cell, w: W, h: th + R * ch + 2 },   // để canh hàng token (V.arcs align) theo cột
+      layout: { left: lw, top: th, cell: cell, cellH: ch, w: W, h: th + R * ch + 2 },   // để canh hàng token (V.arcs align) theo cột
       update: function (m) { M = m; paint(); },
       focus: function (r, c) {
         labels.forEach(function (L, i) { var n = named ? C : 0; L[0].classList.toggle('k-t-on', r != null && (i >= n ? i - n === r : c != null && i === c)); });

@@ -70,27 +70,38 @@ Kit.define('hub', function (Kit) {
   var ART = {
     /* Self-attention: một token nhìn vào các token khác; cung càng dày là chú ý càng nhiều, cung dày nhất mang màu nhấn. art: { kind: 'attention', tokens, from, weights } */
     attention: function (a) {
-      var W = 360, H = 212, base = 172, pad = 24, step = (W - 2 * pad) / (a.tokens.length - 1), max = Math.max.apply(null, a.weights);
-      var x = function (i) { return +(pad + i * step).toFixed(1); }, at = x(a.from), arcs = ['', ''], cards = '';   // arcs[1]: cung dày nhất, vẽ sau cùng
-      a.tokens.forEach(function (t, i) {
-        var w = a.weights[i], main = w === max ? ' is-main' : i === a.from ? ' is-from' : '';
-        if (i !== a.from) {
-          var top = base - Math.min(152, 26 + Math.abs(i - a.from) * step * .56) * 4 / 3;
-          var d = 'M' + at + ' ' + base + 'C' + at + ' ' + top.toFixed(1) + ' ' + x(i) + ' ' + top.toFixed(1) + ' ' + x(i) + ' ' + base;
-          /* Cung hiện dần qua mask: cung giữ non-scaling-stroke nên dash đặt thẳng lên nó tính theo pixel màn hình, lặp lại khi svg phóng to. */
-          var pen = Kit.uid('k-hub-pen');
-          arcs[main ? 1 : 0] += '<mask id="' + pen + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><path class="k-hub__pen' + main + '" pathLength="1" d="' + d + '"/></mask>'
-            + '<path class="k-hub__arc' + main + '" mask="url(#' + pen + ')" d="' + d + '" stroke-width="' + (1.4 + w * 6.5).toFixed(2) + '" style="--w: ' + (w / max).toFixed(2) + '"/>';
-        }
-        cards += '<rect class="k-hub__card' + main + '" x="' + (x(i) - 20.5).toFixed(1) + '" y="' + base + '" width="41" height="28" rx="7"/>';
-      });
-      var svg = Kit.h('div', { html: '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="k-hub__arcs">' + arcs.join('') + '</g>' + cards + '</svg>' }).firstChild;
-      a.tokens.forEach(function (t, i) {
-        var s = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        s.setAttribute('class', 'k-hub__tok' + (i === a.from ? ' is-from' : a.weights[i] === max ? ' is-main' : ''));
-        s.setAttribute('x', x(i)); s.setAttribute('y', base + 14); s.setAttribute('dy', '.35em'); s.setAttribute('text-anchor', 'middle');
-        s.textContent = t; svg.appendChild(s);
-      });
+      var W = 360, H = 212, base = 172, n = a.tokens.length - 1, full = W - 7, even = (full - 41) / n, max = Math.max.apply(null, a.weights), last;
+      /* step: bước giữa hai thẻ. Thẻ đầu sát mép trái, thẻ cuối sát mép phải: bề rộng thẻ là phần còn lại. */
+      function draw(svg, step) {
+        var card = full - n * step, x = function (i) { return +(3.5 + card / 2 + i * step).toFixed(2); }, at = x(a.from), arcs = ['', ''], cards = '';   // arcs[1]: cung dày nhất, vẽ sau cùng
+        a.tokens.forEach(function (t, i) {
+          var w = a.weights[i], main = w === max ? ' is-main' : i === a.from ? ' is-from' : '';
+          if (i !== a.from) {
+            var top = base - Math.min(152, 26 + Math.abs(i - a.from) * step * .56) * 4 / 3;
+            var d = 'M' + at + ' ' + base + 'C' + at + ' ' + top.toFixed(1) + ' ' + x(i) + ' ' + top.toFixed(1) + ' ' + x(i) + ' ' + base;
+            /* Cung hiện dần qua mask: cung giữ non-scaling-stroke nên dash đặt thẳng lên nó tính theo pixel màn hình, lặp lại khi svg phóng to. */
+            var pen = Kit.uid('k-hub-pen');
+            arcs[main ? 1 : 0] += '<mask id="' + pen + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><path class="k-hub__pen' + main + '" pathLength="1" d="' + d + '"/></mask>'
+              + '<path class="k-hub__arc' + main + '" mask="url(#' + pen + ')" d="' + d + '" stroke-width="' + (1.4 + w * 6.5).toFixed(2) + '" style="--w: ' + (w / max).toFixed(2) + '"/>';
+          }
+          cards += '<rect class="k-hub__card' + main + '" x="' + (3.5 + i * step) + '" y="' + base + '" width="' + card + '" height="28" rx="7"/>';
+        });
+        svg.innerHTML = '<g class="k-hub__arcs">' + arcs.join('') + '</g>' + cards;
+        a.tokens.forEach(function (t, i) {
+          var s = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          s.setAttribute('class', 'k-hub__tok' + (i === a.from ? ' is-from' : a.weights[i] === max ? ' is-main' : ''));
+          s.setAttribute('x', x(i)); s.setAttribute('y', base + 14); s.setAttribute('dy', '.35em'); s.setAttribute('text-anchor', 'middle');
+          s.textContent = t; svg.appendChild(s);
+        });
+      }
+      var svg = Kit.h('div', { html: '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>' }).firstChild;
+      /* Bước tròn điểm ảnh thật, để khe giữa các thẻ bằng nhau (chạy trước lần vẽ đầu). */
+      new ResizeObserver(function () {
+        var w = svg.getBoundingClientRect().width, d = window.devicePixelRatio || 1, step = w ? Math.ceil(even * w / W * d - .02) / d * W / w : even;
+        if (full - n * step < (w < 340 ? 40 : 37)) step = even;   // thẻ không hẹp hơn chữ
+        if (step !== last) draw(svg, last = step);
+      }).observe(svg);
+      draw(svg, last = even);
       return svg;
     }
   };
@@ -174,10 +185,10 @@ Kit.define('hub', function (Kit) {
 
     /* công tắc Simple | Detailed, nút bảng phím */
     var views = ['simple', 'detailed'].map(function (v) {
-      return Kit.h('button', { class: 'k-hub__view', type: 'button', 'data-view': v, title: keysOn ? 'Switch view (V)' : null, onclick: function () { setView(v, true); } }, v[0].toUpperCase() + v.slice(1));
+      return Kit.h('button', { class: 'k-btn k-hub__view', type: 'button', 'data-view': v, title: keysOn ? 'Switch view (V)' : null, onclick: function () { setView(v, true); } }, v[0].toUpperCase() + v.slice(1));
     });
     var helpBtn = Kit.h('button', { class: 'k-icbtn k-icbtn--ghost k-hub__help', type: 'button', 'aria-label': 'Keyboard shortcuts', title: 'Keyboard shortcuts (?)', 'aria-haspopup': 'dialog', html: Kit.icon('keyboard'), onclick: openHelp });
-    hero.appendChild(Kit.h('div', { class: 'k-hub__tools', lang: 'en' }, [Kit.h('div', { class: 'k-hub__views', role: 'group', 'aria-label': 'View' }, views), helpBtn]));
+    hero.appendChild(Kit.h('div', { class: 'k-hub__tools', lang: 'en' }, [Kit.h('div', { class: 'k-btn-group k-hub__views', role: 'group', 'aria-label': 'View' }, views), helpBtn]));
     function setView(v, save) {
       v = v === 'detailed' ? v : 'simple';
       hideTip(true);

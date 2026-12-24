@@ -9,6 +9,7 @@
   --r-lg: 16px;   /* bề mặt lớn: viz, hộp thoại */
   --r-pill: 999px;
   --h-xs: 22px; --h-sm: 32px; --h: 40px; --h-touch: 44px;
+  --px: 1px;           /* một điểm ảnh màn hình; js/core/dom.js đặt lại theo devicePixelRatio. Khe giữa các ô lặp đều: round(up, 3px, var(--px)) */
   --ring-w: 2px; --ring-gap: 2px;    /* vòng focus: dày, cách mép (chỗ chật đặt lại --ring-gap ngay trên phần tử) */
   --nav-h: 56px;
   --measure: 740px;       /* cột đọc */

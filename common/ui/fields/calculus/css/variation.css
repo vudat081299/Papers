@@ -1,0 +1,45 @@
+/* VARIATION TABLE — bảng biến thiên: lưới chữ + mũi tên SVG phủ lên. JS: js/variation.js */
+.k-calc-variation { --k-reserve: 1083px; }
+@media (max-width: 640px) { .k-calc-variation { --k-reserve: 1304px; } }
+.k-calc-var__wrap { overflow-x: auto; margin-bottom: var(--s4); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--viz-card); }
+.k-calc-var { position: relative; display: grid; min-width: 100%; width: max-content; }
+@media (max-width: 760px) { .k-calc-var { min-width: 100%; } }
+.k-calc-var__row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; }
+.k-calc-var__row + .k-calc-var__row { border-top: 1px solid var(--line); }
+.k-calc-var__h { display: flex; align-items: center; justify-content: center; padding: 0 var(--s4); border-right: 1px solid var(--line); background: var(--viz-bg-2); position: sticky; left: 0; z-index: 1; }
+.k-calc-var__c { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 22px; padding: 0 5px; font-size: 15px; }
+.k-calc-var__c.is-x { padding: 0; }
+.k-calc-var__c:nth-child(2):not(.is-x), .is-x:nth-child(2) > .k-calc-var__b { padding-left: 12px; }
+.k-calc-var__c:last-child:not(.is-x), .is-x:last-child > .k-calc-var__b { padding-right: 12px; }
+.is-x.k-calc-var__c, .is-x.k-calc-var__h { height: 56px; }
+.is-f.k-calc-var__c, .is-f.k-calc-var__h { height: 176px; }
+.k-calc-var__c.is-on { background: color-mix(in oklab, var(--c1) 12%, transparent); }
+.k-calc-var__b { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-width: 22px; padding: 0 5px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.k-calc-var__b:hover { background: color-mix(in oklab, var(--c1) 8%, transparent); }
+.k-calc-var__b:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.k-calc-var__s { font: 600 17px/1 var(--mono); }
+.k-calc-var__s.is-pos { color: color-mix(in oklab, var(--c1) 80%, var(--ink)); } .k-calc-var__s.is-neg { color: color-mix(in oklab, var(--c2) 80%, var(--ink)); }
+.is-no-signs :is(.k-calc-var__s, .is-sign .k-calc-var__bar) { visibility: hidden; }
+.is-no-arrows :is(.k-calc-var__v, .k-calc-var__ar, .is-f .k-calc-var__bar) { visibility: hidden; }
+/* Giá trị của f: --l 0 (đỉnh) → 1 (đáy) */
+.k-calc-var__v { position: relative; top: calc((var(--l) - .5) * 112px); white-space: nowrap; }
+.k-calc-var__v.is-ext { font-weight: 600; }
+.k-calc-var__c.is-gap { gap: 7px; }
+.k-calc-var__c.is-gap::before { content: none; }
+.k-calc-var__v.is-at { position: absolute; top: auto; bottom: 4px; padding: 0 3px; background: var(--viz-card); font-size: 12px; }
+.k-calc-var__bar { align-self: stretch; flex: none; width: 5px; border: solid var(--ink-2); border-width: 0 1.5px; }
+.k-calc-var__jump { align-self: stretch; flex: none; border-left: 1.5px dashed var(--ink-3); }
+.k-calc-var__c.is-out { background: repeating-linear-gradient(-45deg, var(--viz-edge) 0 1px, transparent 1px 8px); }
+.k-calc-var__ar { position: absolute; inset: 0; pointer-events: none; }
+.k-calc-var__a { stroke: var(--viz-ink); stroke-width: 1.6; }
+.k-calc-var__a.is-on { stroke: var(--c1); stroke-width: 2.6; }
+.k-calc-var__int { fill: var(--c1); fill-opacity: .1; }
+@media (prefers-reduced-motion: no-preference) { .k-calc-var__c { transition: background-color var(--dur) var(--ease); } }
+/* Tóm tắt: mỗi ô cao cố định, dài thì cuộn ngang */
+.k-calc-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 var(--s5); margin: var(--s3) 0 0; }
+.k-calc-facts > div { min-width: 0; }
+.k-calc-facts dt { color: var(--ink-3); font-size: 13px; }
+.k-calc-facts dd { display: flex; align-items: center; height: 42px; margin: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; font-size: 14px; white-space: nowrap; }
+@media (max-width: 640px) {
+  .k-calc-facts > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); align-items: center; gap: 0 var(--s2); }
+}

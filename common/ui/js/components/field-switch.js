@@ -10,8 +10,8 @@ Kit.define('field-switch', function (Kit) {
     { id: 'chemistry', title: 'Chemistry', icon: '<path d="M9 3.5h6M10.2 3.5v6L5 18.2a1.6 1.6 0 0 0 1.4 2.3h11.2a1.6 1.6 0 0 0 1.4-2.3L13.8 9.5v-6M7.6 14.5h8.8"/>' },
     { id: 'physics', title: 'Physics', icon: '<ellipse cx="12" cy="12" rx="9.5" ry="3.9" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.9" transform="rotate(-45 12 12)"/><path d="M12 12h.01" stroke-width="3"/>' },
     { id: 'calculus', soon: true, title: 'Calculus', icon: '<path d="M8 20.5c2 0 2.6-1.4 3-4l1.8-9c.4-2.6 1-4 3.2-4"/>' },
-    { id: 'statistics', soon: true, title: 'Statistics', icon: '<path d="M3.5 19.5h17M4 17c4.5 0 4.5-11.5 8-11.5S15.5 17 20 17M12 9v7"/>' },
-    { id: 'cryptography', soon: true, title: 'Cryptography', icon: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9M12 14.5v2.2"/>' },
+    { id: 'statistics', title: 'Statistics', icon: '<path d="M3.5 19.5h17M4 17c4.5 0 4.5-11.5 8-11.5S15.5 17 20 17M12 9v7"/>' },
+    { id: 'cryptography', title: 'Cryptography', icon: '<rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.2 10.5V7.6a3.8 3.8 0 0 1 7.6 0v2.9M12 14.5v2.2"/>' },
     { id: 'history', title: 'History', icon: '<path d="M4 20h16M4.5 9.5h15L12 4ZM7 17V9.5M12 17V9.5M17 17V9.5M5.5 17h13"/>' },
     { id: 'economics', title: 'Economics', icon: '<path d="M4 4v16h16M7.5 15.5l4-4.5 3 2.5 5-6.5"/>' },
     { id: 'languages', title: 'Languages', icon: '<path d="M5.5 5h13A1.5 1.5 0 0 1 20 6.5v8a1.5 1.5 0 0 1-1.5 1.5H12l-4.5 4v-4h-2A1.5 1.5 0 0 1 4 14.5v-8A1.5 1.5 0 0 1 5.5 5ZM8 9h8M8 12h5"/>' }

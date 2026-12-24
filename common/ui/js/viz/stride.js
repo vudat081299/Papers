@@ -15,12 +15,13 @@
       return { N: N, out: out, left: out ? N - ((out - 1) * q.s + q.k) : 0 };
     }
     function draw() {
-      var W = V.innerW(box), r = calc(), N = r.N, x0 = 8, cw = (W - 2 * x0) / N, H = 24, sy = 138, ST = 30, BH = 22;
+      var W = V.innerW(box), r = calc(), N = r.N, cw = Kit.px((W - 16) / N) || (W - 16) / N, x0 = (W - N * cw) / 2, H = 24, sy = 138, ST = 30, BH = 22;
       V.clear(box);
       var svg = V.svg(box, { w: W, h: 184, minFont: true, label: q.n + ' input cells, kernel ' + q.k + ', padding ' + q.p + ', stride ' + q.s + ': ' + r.out + ' kernel positions' });
+      if (cw >= 3) Kit.snap(svg, cw);
       var X = function (i) { return x0 + i * cw; }, isPad = function (i) { return i < q.p || i >= q.p + q.n; }, hotA = (r.out - 1) * q.s;   // ô dưới vị trí cuối: màu nhấn
       if (N <= 64) V.range(N).forEach(function (i) {
-        V.el('rect', { x: X(i) + 0.75, y: sy, width: Math.max(1, cw - 1.5), height: H, rx: Math.min(5, cw / 5), class: isPad(i) ? 'k-cell is-masked' : 'k-strip__cell' + (r.out && i >= hotA && i < hotA + q.k ? ' is-on' : '') }, svg);
+        V.el('rect', { x: X(i) + 1, y: sy, width: Math.max(1, cw - 2), height: H, rx: Math.min(5, cw / 5), class: isPad(i) ? 'k-cell is-masked' : 'k-strip__cell' + (r.out && i >= hotA && i < hotA + q.k ? ' is-on' : '') }, svg);
       }); else {
         V.el('rect', { x: X(q.p), y: sy, width: q.n * cw, height: H, rx: 2, class: 'k-strip__cell' }, svg);
         if (q.p) [0, q.p + q.n].forEach(function (a) { V.el('rect', { x: X(a), y: sy, width: q.p * cw, height: H, class: 'k-cell is-masked' }, svg); });

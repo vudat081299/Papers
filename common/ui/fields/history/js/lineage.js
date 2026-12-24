@@ -61,7 +61,7 @@ Kit.define('hist-lineage', function (Kit) {
 
     var layer = Kit.h('div', { class: 'k-hist-lineage__links', 'aria-hidden': 'true' }), box = Kit.h('div', { class: 'k-hist-lineage__in' }, layer), scroll = Kit.h('div', { class: 'k-hist-lineage__scroll', 'data-k-scroll-x': '' }, box);
     all.forEach(function (n) {
-      n.el = Kit.h('button', { type: 'button', class: 'k-hist-lineage__card' + (n.r ? ' is-ruler' : '') + (n.p.disputed ? ' is-disputed' : ''), 'aria-pressed': 'false', onclick: function () { set(cur === n ? null : n); } }, [n.no ? Kit.h('i', null, String(n.no)) : null, Kit.h('b', null, n.name), when(n) ? Kit.h('span', null, when(n)) : null]);
+      n.el = Kit.h('button', { type: 'button', class: 'k-hist-lineage__card' + (n.r ? ' is-ruler' : '') + (n.p.disputed ? ' is-disputed' : ''), 'aria-pressed': 'false', onclick: function () { set(cur === n ? null : n); } }, [n.no ? Kit.h('i', { class: 'k-num k-num--sm k-num--solid' }, String(n.no)) : null, Kit.h('b', null, n.name), when(n) ? Kit.h('span', null, when(n)) : null]);
       box.appendChild(n.el);
       if (n.with) box.appendChild(n.lab = Kit.h('small', { class: 'k-hist-lineage__with' }, 'with ' + n.with));
     });

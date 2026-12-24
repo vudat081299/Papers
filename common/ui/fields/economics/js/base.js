@@ -78,7 +78,7 @@ Kit.define('econ', function (Kit) {
   };
 
   E.table = function (head, caption, before) {
-    var body = Kit.h('tbody'), t = Kit.h('table', { class: 'k-econ-table' + (before ? ' k-econ-table--before' : '') }, [Kit.h('caption', { class: 'k-sr' }, caption), Kit.h('thead', null, Kit.h('tr', null, head.map(function (h, i) { return Kit.h(h ? 'th' : 'td', h ? { scope: 'col' } : null, h || ''); }))), body]);
+    var body = Kit.h('tbody'), t = Kit.h('table', { class: 'k-viz-table k-econ-table' + (before ? ' k-econ-table--before' : '') }, [Kit.h('caption', { class: 'k-sr' }, caption), Kit.h('thead', null, Kit.h('tr', null, head.map(function (h, i) { return Kit.h(h ? 'th' : 'td', h ? { scope: 'col' } : null, h || ''); }))), body]);
     t.fill = function (rows) {
       var had = Kit.$$('button', body).indexOf(document.activeElement);
       t.classList.toggle('is-long', rows.some(function (r) { return r.cells.slice(1).some(function (c) { return /\d/.test(c) && String(c).length > 8; }); }));   // số dài: chữ nhỏ hơn một chút

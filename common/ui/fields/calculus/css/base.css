@@ -1,0 +1,30 @@
+/* CALCULUS — phần dùng chung: hàng ô nhập, khối công thức, nét của mặt phẳng toạ độ. JS: js/base.js */
+.k-calc-bar { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
+.k-calc-bar > .k-control { flex: 1 1 130px; grid-template-rows: auto auto minmax(1.5em, auto); align-content: start; }
+.k-calc-bar > .k-calc-bar__wide { flex: 3 1 260px; }
+.k-calc-bar__in { font-family: var(--mono); }
+.k-calc-bar .k-control__hint { min-height: 1.5em; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .k-calc-bar > .k-control { flex: 1 1 90px; min-width: 0; }
+  .k-calc-bar > .k-calc-bar__wide { flex: 3 1 170px; }
+  .k-calc-bar .k-control__hint { min-height: 3em; }      /* câu báo lỗi dài hai dòng ở màn hẹp */
+}
+/* Mỗi dòng công thức cao cố định, dài thì cuộn ngang trong dòng. */
+.k-calc-eqs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 0 var(--s5); padding: 0 0 var(--s2); }
+.k-calc-eqs--1 { grid-template-columns: minmax(0, 1fr); }
+.k-calc-eq { display: flex; align-items: center; height: 52px; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; color: var(--ink); font-size: 15px; white-space: nowrap; }
+.k-calc-eq > span { flex: none; }
+.k-calc-zero { stroke: var(--viz-axis); stroke-width: 1.4; }
+.k-calc-ref { stroke: var(--c); stroke-width: 1.4; stroke-dasharray: 4 4; }
+.k-calc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4); }
+.k-calc-split > * { min-width: 0; }
+@media (max-width: 720px) { .k-calc-split { grid-template-columns: minmax(0, 1fr); } }
+.k-calc-3d { display: block; border-radius: var(--r-sm); cursor: grab; touch-action: pan-y; }
+.k-calc-3d:active { cursor: grabbing; }
+/* Đổi trạng thái thì trượt tới chỗ mới */
+@media (prefers-reduced-motion: no-preference) {
+  .k-calc-move { transition: x var(--dur) var(--ease), y var(--dur) var(--ease), width var(--dur) var(--ease), height var(--dur) var(--ease), d var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+}
+/* Lúc chờ JS: chú thích nằm sẵn ở đáy khung giữ chỗ, hình dựng xong nó không phải chạy xuống. */
+.k-viz[class*="k-calc-"]:not(.is-ready):has(> script[type="application/json"]) { display: flex; flex-direction: column; }
+.k-viz[class*="k-calc-"]:not(.is-ready) > figcaption { margin-top: auto; }

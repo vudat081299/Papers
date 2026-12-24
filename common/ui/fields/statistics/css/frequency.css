@@ -1,0 +1,7 @@
+/* NATURAL FREQUENCIES — JS: js/frequency.js */
+.k-stat-frequency { --k-reserve: 644px; }
+.k-stat-frequency .k-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--s2); }
+.k-stat-frequency .k-stat-facts dd { font-size: 17px; }
+.k-stat-dot { fill: var(--c); stroke: var(--c); stroke-width: 0; transition: transform .6s var(--ease), fill-opacity var(--dur) var(--ease); }
+.k-stat-dot.is-neg { fill-opacity: .2; stroke-width: 1; stroke-opacity: .5; }
+@media (max-width: 760px) { .k-stat-frequency { --k-reserve: 980px; } }

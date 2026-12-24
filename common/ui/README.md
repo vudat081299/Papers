@@ -5,7 +5,7 @@ Mọi page của repo, ở bất kỳ độ sâu nào, dùng chung bộ này. Kh
 - Đọc file này thành trang: [`kit-reference.html`](../../kit-reference.html) (tìm theo tên component, hàm, class).
 - Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở gốc repo.
 - Định dạng file nội dung JSON: [`CONTENT-SCHEMA.md`](CONTENT-SCHEMA.md).
-- Khuôn một chương: [`templates/chapter.html`](../../templates/chapter.html).
+- Khuôn trang: [`templates/page.html`](../../templates/page.html) (page một file), [`templates/chapter.html`](../../templates/chapter.html) (chương).
 
 ## Setup <!-- #setup -->
 
@@ -39,6 +39,7 @@ API chung, nạp cùng `kit.js` (`js/core/`):
 | Group | Functions |
 |---|---|
 | DOM, chuỗi | `Kit.$`, `Kit.$$`, `Kit.h(tag, attrs, children)`, `Kit.slug`, `Kit.uid`, `Kit.clamp`, `Kit.icon(name)` |
+| Điểm ảnh thật | `Kit.px(v)`: tròn xuống số nguyên điểm ảnh; `Kit.snap(svg, bước \| [ngang, dọc])`: thu svg chút ít để bước lặp của ô đúng số nguyên điểm ảnh; `--px` (CSS): một điểm ảnh, khe viết `round(up, 3px, var(--px))` |
 | Đường dẫn, nạp file | `Kit.url(rel)` (tính từ `common/ui/`), `Kit.root` (gốc repo), `Kit.loadScript`, `Kit.loadCss`, `Kit.isCurrent(href)` |
 | Sự kiện | `Kit.on(name, fn)`, `Kit.emit(name, detail)` |
 | `localStorage` | `Kit.store.get/set/remove` |
@@ -125,8 +126,8 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 Trang dựng markup bằng JS sau khi tải (nên bộ quét không thấy) thì ép nạp: `window.KIT_NEEDS = ['viz', 'tabs']` trước `kit.js`,
 hoặc `Kit.use('tabs')` (trả Promise).
 
-Thêm module: viết `js/components/<tên>.js` gọi `Kit.define('<tên>', Kit => ({ init() {…}, …api }))`, thêm CSS cùng tên,
-thêm một dòng `@import` vào `kit.css` và một dòng vào `MANIFEST`, thêm một mục vào `kit.html`.
+Thêm module: viết `js/components/<tên>.js` gọi `Kit.define('<tên>', Kit => ({ init() {…}, …api }))`, thêm một dòng vào `MANIFEST`.
+Các file khác phải sửa kèm: [`CLAUDE.md`](CLAUDE.md), mục Thêm hoặc sửa component chung.
 
 Component của một ngành không khai ở đây: xem [Field kits](#field-kits).
 
@@ -149,11 +150,7 @@ Bộ theo ngành: `common/ui/fields/<ngành>/`, chỉ chứa component đặc th
 | `fields/<ngành>/README.md` | tài liệu; đọc ở `kit-reference.html?field=<ngành>` |
 | `kits/<ngành>.html`, `kits/data/<ngành>.json` | trang mẫu và chữ của bài mẫu |
 
-Thêm một ngành:
-
-1. Chép `templates/field.html` thành `kits/<ngành>.html`, tạo thư mục `fields/<ngành>/` như bảng trên (mẫu: `fields/biology/`).
-2. Thêm một dòng vào `FIELDS` của `js/components/field-switch.js` (tên, icon). Nút chuyển ngành trên mọi trang tự có thêm mục.
-3. Component dùng được cho mọi ngành thì đưa vào bộ chung, không để ở ngành.
+Thêm một ngành, thêm component ngành: [`fields/CLAUDE.md`](fields/CLAUDE.md).
 
 - `<nav data-k-fields></nav>`: nút chuyển ngành, con đầu của `.k-article`. `data-k-fields="reference"`: link sang tài liệu của ngành.
 
@@ -276,7 +273,7 @@ Dấu nhỏ có mặt ở nhiều component, vẽ ở một chỗ. Component c�
 | `<i class="k-check" aria-hidden="true"></i>` trong phần tử có `aria-checked` | ô đánh dấu 18px, giống hệt checkbox của `.k-choice`; `--sm`: 16px; `--hand`: tick tay |
 | `.is-right`, `.is-wrong`, `.is-missed` trên phần tử cha | ô, số, viền, nền đổi theo kết quả chấm; hình dạng giữ nguyên |
 | `.k-num` | số trong vòng tròn 24px; `--sm` 18px, `--line` viền, `--solid` nền đậm |
-| `.k-segs > i` | dải tiến độ: `.is-good`, `.is-part`, `.is-bad`, `.is-now` |
+| `.k-segs > i` (`style="--n: số đoạn"`) | dải tiến độ: `.is-good`, `.is-part`, `.is-bad`, `.is-now` |
 | `var(--mk-check)`, `--mk-cross`, `--mk-dash`, `--mk-hand`… | hình dấu, dùng làm `mask` |
 
 - Bo góc theo cỡ: `--r-2xs` mẫu màu, thanh mảnh; `--r-xs` phím, nhãn trong hình; `--r-box` ô vuông 14–28px; `--r-sm` nút, ô nhập, lựa chọn; `--r` thẻ; `--r-lg` khung lớn.
@@ -702,6 +699,7 @@ Dùng cho mọi nút và nhóm nút.
 | `.k-btn-group[role=group][aria-label]` | nút dính liền; các nút có `aria-pressed` thì thành nhóm chọn một (dạng viên) |
 | `.k-btn-group--wrap` | xuống dòng ở mọi bề rộng (nhóm chọn một đã tự xuống dòng ở ≤ 760px) |
 | `.k-btn-group--pairs` | hai nút một hàng ở ≤ 480px |
+| `.k-btn--pill` | nút bo tròn hai đầu: chọn một mục trong danh sách từ, tên |
 
 - Chọn một trong vài: `.k-btn-group`. Bật / tắt độc lập: `.k-btn[aria-pressed]` đứng riêng. Đừng dùng nút rời cho nhóm chọn một.
 - `data-k-toggle` trên nút hoặc trên `.k-btn-group` (`toggle.js`): kit tự đổi `aria-pressed` và phát `k:toggle {el, value, pressed}`.
@@ -794,6 +792,7 @@ Dùng cho ô chữ, ô chọn, thanh trượt, nhất là dưới một hình.
 | `span.k-control__hint` sau ô | gợi ý hoặc lời báo lỗi |
 | `aria-invalid="true"` | ô sai |
 | `textarea.k-input` | ô nhiều dòng |
+| `.k-input--sm` | 32px: ô lọc trong thanh công cụ, danh sách nổi, cây |
 | `<select class="k-select">` | thành dropdown của kit (mục Dropdown); `data-k-dropdown="off"` giữ ô gốc, khi đó `.k-select` tạo dáng (cao 40px như dropdown) |
 
 - Viền ô nhập, ô chọn, ô đánh dấu, ô ma trận: token `--line-strong` (≥ 3:1 với nền, WCAG 1.4.11). Nút phụ, lựa chọn quiz: `--line-btn`, nhẹ hơn.
@@ -1253,7 +1252,10 @@ Dùng cho sao ưu tiên, nhãn độ sâu, chip khái niệm, phím, thời gian
 | Markup | Effect |
 |---|---|
 | `span.k-stars[data-stars="4"]` | ★★★★☆; `data-label` đổi chữ đọc màn hình (mặc định `Priority`), `data-max` đổi số sao |
-| `.k-level`, `.k-chip` (`--accent`, `--outline`, `--ok`, `--warn`, `--danger`, `--out` đã loại: gạch ngang), `kbd.k-kbd` | nhãn, chip, phím; `ul.k-chips > li.k-chip` xếp nhiều chip |
+| `.k-level`, `.k-chip`, `kbd.k-kbd` | nhãn, chip, phím; `ul.k-chips > li.k-chip` xếp nhiều chip |
+| `.k-chip--accent`, `--outline`, `--ok`, `--warn`, `--danger`, `--point` | tông của chip |
+| `.k-chip--out` | đã loại: chữ gạch ngang |
+| `.k-chip--sm`, `--float` | 18px chữ mono (số đếm, huy hiệu cuối hàng); chip nằm trên ảnh |
 | `span[data-k-readtime]` | "~12 min read" tính từ chữ trong `.k-article`; giá trị là selector thì đếm khối tổ tiên gần nhất khớp nó |
 
 API: `Kit.badge.stars(el, n)`, `Kit.badge.readTime(root)`.
@@ -1664,6 +1666,8 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 | `V.numberLine(parent, {x, y, ticks})`, `V.mapArrows(parent, values, f, o)` | trục số, ánh xạ z → x | `map-axis.js` |
 | `V.arch.box / arrow / add / res / group / col / build / mark / link` | sơ đồ khối `.k-arch` theo stepper; `box(…, {hot: true})`: khối mang màu điểm; `build(…, {slim: true})`: một cột hẹp ở giữa | `arch.js` |
 | `V.rank(parent, items, {onChange, perCol, hot})` | danh sách xếp hạng: kéo hàng, hoặc ↑ ↓; mục có `score: 0…1` thì có thanh điểm; `hot(id, ids)`: hàng cần chú ý; `perCol: 5`: quá 5 mục thì sang cột mới ở màn rộng, chỉ còn nút | `rank.js` |
+| `table.k-viz-table` | bảng số bên cạnh hình; `--k-name` bề rộng cột tên, `--k-row` chiều cao hàng, `--k-on` màu hàng đang chọn | `viz-marks.css` |
+| `ul.k-legend.k-legend--center` | chú giải canh giữa | `viz-marks.css` |
 | `V.clipSeg(seg, frame)`, `V.normal(x, mu, s)`, `V.innerW(el)`, `V.onFontK(svg, node, fn)` | phần tính dùng chung | `clip`, `numeric`, `resize`, `mobile` |
 
 Đồ thị; vá trạng thái tại chỗ, node đang focus không mất focus:

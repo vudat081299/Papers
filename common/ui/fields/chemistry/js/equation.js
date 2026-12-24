@@ -24,13 +24,13 @@ Kit.define('chem-equation', function (Kit) {
   return Kit.dataFigure.module('k-chem-equation', function (f) {
     var raw = f.data.equations || [f.data], list = raw.map(function (d) { return model(d, f); }), cur = 0;
     var rows = Math.max.apply(null, list.map(function (m) { return m.rows; }));
-    var state = h('span', { class: 'k-chem-equation__state', role: 'status' });
+    var state = h('span', { class: 'k-chip k-chem-equation__state', role: 'status' });
     var stack = h('div', { class: 'k-chem-stack' }, list.map(function (m, i) {
       m.out = [];
       function term(s, j) {
         var name = s.src, out = h('output', { class: 'k-chem-equation__n' });
         m.out.push(out);
-        function step(d, svg, label) { return h('button', { type: 'button', class: 'k-chem-equation__step', 'aria-label': label + ' ' + name, html: svg, onclick: function () { m.n[j] = Kit.clamp(m.n[j] + d, 1, Math.max(99, m.sol[j], m.start[j])); paint(); } }); }
+        function step(d, svg, label) { return h('button', { type: 'button', class: 'k-icbtn k-icbtn--sm k-chem-equation__step', 'aria-label': label + ' ' + name, html: svg, onclick: function () { m.n[j] = Kit.clamp(m.n[j] + d, 1, Math.max(99, m.sol[j], m.start[j])); paint(); } }); }
         return h('div', { class: 'k-chem-equation__term' }, [h('span', { class: 'k-chem-equation__f' }, C.html(s)), h('div', { class: 'k-chem-equation__steps' }, [step(-1, MINUS, 'Fewer'), out, step(1, PLUS, 'More')])]);
       }
       function side(a, off) { return h('div', { class: 'k-chem-equation__side' }, a.reduce(function (o, s, j) { return o.concat([j ? h('div', { class: 'k-chem-equation__next' }, [h('span', { class: 'k-chem-equation__plus', 'aria-hidden': 'true' }, '+'), term(s, off + j)]) : term(s, off + j)]); }, [])); }
@@ -74,7 +74,7 @@ Kit.define('chem-equation', function (Kit) {
         [r.l, r.r].forEach(function (x, s) { x.style.width = Math.max(0, Math.abs(s ? b : a) * u - gap) + 'px'; });
       });
       state.textContent = !good ? 'Not balanced' : g > 1 ? 'Divide by ' + g : 'Balanced';
-      state.classList.toggle('is-on', good); state.classList.toggle('is-half', good && g > 1);
+      state.className = 'k-chip k-chip--' + (!good ? 'point' : g > 1 ? 'warn' : 'ok') + ' k-chem-equation__state';
       bal.disabled = good && g === 1; reset.disabled = String(m.n) === String(m.start);
     }
     f.draw(paint);

@@ -1,0 +1,348 @@
+<!doctype html>
+<!-- Trang mẫu của bộ UI Calculus (common/ui/fields/calculus/). Chỉ component đặc thù của ngành; component chung ở kit.html. Mã: README.md của thư mục ngành. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Calculus kit — Papers</title>
+  <meta name="description" content="Component đặc thù cho trang dạy giải tích: bản chạy thật và HTML để chép.">
+  <link rel="stylesheet" href="../common/ui/kit.css">
+  <script src="../common/ui/kit.js"></script>
+  <link rel="stylesheet" href="../common/ui/fields/calculus/kit.css">
+  <script src="../common/ui/fields/calculus/kit.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+  <header class="k-nav">
+    <nav class="k-nav__in" aria-label="Primary">
+      <a class="k-brand" href="../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ UI Kit</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+        <li><a class="k-nav__link" href="../kit.html" aria-current="page">UI Kit</a></li>
+        <li><a class="k-nav__link" href="../kit-reference.html?field=calculus">API reference</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </nav>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+          <li><a class="k-nav__link" href="../kit.html">UI Kit</a></li>
+          <li><a class="k-nav__link" href="../kit-reference.html?field=calculus">API reference</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+        <nav data-k-fields aria-label="Field kits"></nav>
+        <header class="k-hero">
+          <p class="k-eyebrow">common/ui/fields/calculus</p>
+          <h1 lang="en">Calculus</h1>
+          <p class="k-hero__lead">Giới hạn, đạo hàm, bảng biến thiên, tích phân, chuỗi Taylor, phương trình vi phân, hàm hai biến. Gõ công thức là có hình, mọi con số tính thật. Nút, thẻ, bảng, mục lục vẫn dùng bộ <a href="../kit.html" lang="en">General</a>.</p>
+          <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#setup">Setup</a><a class="k-btn" href="../kit-reference.html?field=calculus">API reference</a></div>
+        </header>
+
+        <div class="k-search" data-k-gallery-find data-k-slash>
+          <input class="k-input" type="search" placeholder="Search components…" aria-label="Search components" autocomplete="off" spellcheck="false">
+        </div>
+
+        <section class="k-section k-section--group" id="components">
+          <div class="k-section__head"><h2 lang="en">Components</h2></div>
+          <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
+          <div data-k-gallery="calculus">
+            <template id="limit" data-title="Limit" data-thumb="calc-limit" data-keywords="gioi han epsilon delta lien tuc gian doan hai phia vo cuc limit continuity discontinuity jump removable squeeze">
+              <p>Giới hạn hai phía, giới hạn vô cực, giới hạn ở vô cực. Kéo ε: hình tự tìm δ lớn nhất còn dùng được.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Removable gap" data-files="fields/calculus/js/limit.js · fields/calculus/css/limit.css">
+                <figure class="k-viz k-calc-limit">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Limit</span>sin x over x</h3></header>
+                  <script type="application/json">
+                  {"f": "sin(x)/x", "at": 0, "x": ["-2pi", "2pi"], "epsilon": 0.2}
+                  </script>
+                  <figcaption class="k-viz__caption">Tại 0 hàm không xác định, nhưng hai điểm đỏ vẫn cùng tiến tới 1.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Jump" data-files="fields/calculus/js/limit.js · fields/calculus/css/limit.css">
+                <figure class="k-viz k-calc-limit">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Limit</span>Two sides disagree</h3></header>
+                  <script type="application/json">
+                  {"f": "x^2 if x < 1; 3 - x if x >= 1", "at": 1}
+                  </script>
+                  <figcaption class="k-viz__caption">Hai giới hạn một phía khác nhau: dải ε đủ hẹp thì không δ nào giữ được cả hai nhánh.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="At infinity" data-files="fields/calculus/js/limit.js · fields/calculus/css/limit.css">
+                <figure class="k-viz k-calc-limit">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Limit</span>A horizontal asymptote</h3></header>
+                  <script type="application/json">
+                  {"f": "(2x + 1)/(x + 3)", "at": "inf"}
+                  </script>
+                  <figcaption class="k-viz__caption">Từ mốc N trở đi, đồ thị nằm hẳn trong dải ε quanh 2.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=calculus#limit" lang="en">Full API reference</a></p>
+            </template>
+            <template id="graphs" data-title="Linked graphs" data-thumb="calc-graphs" data-keywords="dao ham do thi tiep tuyen cat tuyen ti so sai phan nguyen ham dinh ly co ban derivative secant tangent accumulation fundamental theorem">
+              <p>f, f′, f″ hoặc F và f xếp chồng, chung một con trỏ. Độ dốc ở hàng trên là độ cao ở hàng dưới.</p>
+              <div class="k-specimen k-specimen--plain" data-label="f, f′, f″" data-files="fields/calculus/js/graphs.js · fields/calculus/css/graphs.css">
+                <figure class="k-viz k-calc-graphs">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Linked graphs</span>A cubic and its derivatives</h3></header>
+                  <script type="application/json">
+                  {"f": "x^3 - 3x", "x": [-2.3, 2.3], "at": -1.5}
+                  </script>
+                  <figcaption class="k-viz__caption">Chỗ f′ đổi dấu là đỉnh hoặc đáy của f. Chỗ f″ đổi dấu là nơi f đổi chiều cong.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Secant to tangent" data-files="fields/calculus/js/graphs.js · fields/calculus/css/graphs.css">
+                <figure class="k-viz k-calc-graphs">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Linked graphs</span>Let h shrink to 0</h3></header>
+                  <script type="application/json">
+                  {"f": "x^2/2", "rows": ["f", "f'"], "x": [-3, 3], "at": 0.5, "h": 1.5}
+                  </script>
+                  <figcaption class="k-viz__caption">Kéo h về 0: cát tuyến xoay thành tiếp tuyến, đường nét đứt trùng với f′. Đúng tại h = 0 thì tỉ số là 0/0.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Accumulation" data-files="fields/calculus/js/graphs.js · fields/calculus/css/graphs.css">
+                <figure class="k-viz k-calc-graphs">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Linked graphs</span>Area becomes a function</h3></header>
+                  <script type="application/json">
+                  {"f": "x cos(x)", "rows": ["F", "f"], "x": [0, 7], "from": 0, "at": 4}
+                  </script>
+                  <figcaption class="k-viz__caption">F(x) là diện tích có dấu từ 0 tới x. Tốc độ tăng của F tại x đúng bằng f(x).</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=calculus#graphs" lang="en">Full API reference</a></p>
+            </template>
+            <template id="variation" data-title="Variation table" data-thumb="calc-variation" data-keywords="bang bien thien xet dau cuc tri tiem can loi lom gia tri lon nhat nho nhat khao sat ham so sign table extrema asymptote">
+              <p>Bảng biến thiên tự lập từ công thức, kèm cực trị, tiệm cận và đồ thị. Tắt dấu hoặc mũi tên để học sinh tự điền.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Rational function" data-files="fields/calculus/js/variation.js · fields/calculus/css/variation.css">
+                <figure class="k-viz k-calc-variation">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Variation table</span>A break and two asymptotes</h3></header>
+                  <script type="application/json">
+                  {"f": "(x^2 - 3x + 3)/(x - 1)", "concavity": true}
+                  </script>
+                  <figcaption class="k-viz__caption">Hai vạch đứng tại 1: hàm không xác định. Bấm một cột để thấy phần đồ thị tương ứng.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="On an interval" data-files="fields/calculus/js/variation.js · fields/calculus/css/variation.css">
+                <figure class="k-viz k-calc-variation">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Variation table</span>Greatest and least value</h3></header>
+                  <script type="application/json">
+                  {"f": "x + 2cos(x)", "domain": "[0, 2pi]"}
+                  </script>
+                  <figcaption class="k-viz__caption">Trên một đoạn, giá trị lớn nhất có thể nằm ở đầu mút chứ không ở cực trị.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Exercise" data-files="fields/calculus/js/variation.js · fields/calculus/css/variation.css">
+                <figure class="k-viz k-calc-variation">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Variation table</span>Fill in the arrows</h3></header>
+                  <script type="application/json">
+                  {"f": "x^4 - 2x^2", "hide": ["signs", "arrows"], "editable": false}
+                  </script>
+                  <figcaption class="k-viz__caption">Tự xét dấu f′ và chiều mũi tên, rồi bấm Signs và Arrows để đối chiếu.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=calculus#variation" lang="en">Full API reference</a></p>
+            </template>
+            <template id="riemann" data-title="Riemann sums" data-thumb="calc-riemann" data-keywords="tong riemann tich phan xac dinh hinh thang simpson trung diem sai so dien tich integral trapezoid midpoint error">
+              <p>Năm cách xấp xỉ một tích phân, so với giá trị đúng. Đổi cách thì cạnh trên trượt tới hình mới.</p>
+              <div class="k-specimen k-specimen--plain" data-label="With error plot" data-files="fields/calculus/js/riemann.js · fields/calculus/css/riemann.css">
+                <figure class="k-viz k-calc-riemann">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Riemann sums</span>Below the axis counts as negative</h3></header>
+                  <script type="application/json">
+                  {"f": "x^2 - 1", "from": 0, "to": 2, "n": 8, "method": "mid", "errors": true}
+                  </script>
+                  <figcaption class="k-viz__caption">Trên trục log, độ dốc cho biết sai số nhỏ đi nhanh thế nào khi n tăng: bậc 1 với Left, Right; bậc 2 với Midpoint, Trapezoid. Simpson đúng tuyệt đối với đa thức bậc ba trở xuống nên không có đường.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Simpson" data-files="fields/calculus/js/riemann.js · fields/calculus/css/riemann.css">
+                <figure class="k-viz k-calc-riemann">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Riemann sums</span>Four subintervals are enough</h3></header>
+                  <script type="application/json">
+                  {"f": "sin(x)", "from": 0, "to": "pi", "n": 4, "method": "simpson"}
+                  </script>
+                  <figcaption class="k-viz__caption">Mỗi cặp khoảng được thay bằng một cung parabol qua ba điểm.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=calculus#riemann" lang="en">Full API reference</a></p>
+            </template>
+            <template id="taylor" data-title="Taylor polynomial" data-thumb="calc-taylor" data-keywords="chuoi taylor maclaurin da thuc xap xi ban kinh hoi tu sai so series radius of convergence">
+              <p>Đa thức Taylor bậc n quanh a, sai số tại từng x và khoảng hội tụ.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Every x" data-files="fields/calculus/js/taylor.js · fields/calculus/css/taylor.css">
+                <figure class="k-viz k-calc-taylor">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Taylor polynomial</span>sin x</h3></header>
+                  <script type="application/json">
+                  {"f": "sin(x)", "degree": 5, "x": ["-2pi", "2pi"], "at": 3}
+                  </script>
+                  <figcaption class="k-viz__caption">Bậc càng cao, đa thức bám sin x càng xa tâm.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Finite radius" data-files="fields/calculus/js/taylor.js · fields/calculus/css/taylor.css">
+                <figure class="k-viz k-calc-taylor">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Taylor polynomial</span>ln x around 1</h3></header>
+                  <script type="application/json">
+                  {"f": "ln(x)", "center": 1, "degree": 6, "x": [0.02, 3], "at": 2.4}
+                  </script>
+                  <figcaption class="k-viz__caption">Ngoài khoảng (0, 2], tăng bậc chỉ làm sai số lớn thêm: chuỗi phân kỳ.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Hidden cause" data-files="fields/calculus/js/taylor.js · fields/calculus/css/taylor.css">
+                <figure class="k-viz k-calc-taylor">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Taylor polynomial</span>1/(1 + x²)</h3></header>
+                  <script type="application/json">
+                  {"f": "1/(1 + x^2)", "degree": 8, "at": 0.7}
+                  </script>
+                  <figcaption class="k-viz__caption">Đồ thị trơn ở mọi x thực mà bán kính vẫn là 1, vì mẫu số bằng 0 tại x = ±i.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=calculus#taylor" lang="en">Full API reference</a></p>
+            </template>
+            <template id="revolve" data-title="Solid of revolution" data-thumb="calc-revolve" data-keywords="khoi tron xoay the tich dia vong vo tru quay quanh truc disk washer shell volume">
+              <p>Quay miền phẳng quanh một trục, cắt thành đĩa, vòng hoặc vỏ trụ, so tổng với thể tích đúng. Kéo khối để xoay.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Disks" data-files="fields/calculus/js/revolve.js · fields/calculus/css/revolve.css">
+                <figure class="k-viz k-calc-revolve">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Solid of revolution</span>√x around the x-axis</h3></header>
+                  <script type="application/json">
+                  {"f": "sqrt(x)", "from": 0, "to": 4, "axis": "x", "slices": 8}
+                  </script>
+                  <figcaption class="k-viz__caption">Mỗi lát là một đĩa bán kính R = √x.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Washers" data-files="fields/calculus/js/revolve.js · fields/calculus/css/revolve.css">
+                <figure class="k-viz k-calc-revolve">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Solid of revolution</span>Around y = −1</h3></header>
+                  <script type="application/json">
+                  {"f": "x", "g": "x^2", "from": 0, "to": 1, "axis": "y = -1", "slices": 6}
+                  </script>
+                  <figcaption class="k-viz__caption">Trục nằm ngoài miền nên lát cắt có lỗ: bán kính ngoài trừ bán kính trong.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Shells" data-files="fields/calculus/js/revolve.js · fields/calculus/css/revolve.css">
+                <figure class="k-viz k-calc-revolve">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Solid of revolution</span>Around the y-axis</h3></header>
+                  <script type="application/json">
+                  {"f": "2x - x^2", "from": 0, "to": 2, "axis": "y", "slices": 7}
+                  </script>
+                  <figcaption class="k-viz__caption">Cắt song song với trục thì mỗi lát là một vỏ trụ: chu vi × chiều cao × bề dày.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=calculus#revolve" lang="en">Full API reference</a></p>
+            </template>
+            <template id="slope" data-title="Slope field" data-thumb="calc-slope" data-keywords="truong huong phuong trinh vi phan euler runge kutta nghiem dieu kien dau differential equation ode initial value">
+              <p>Trường hướng của y′ = f(x, y). Kéo điểm đầu để đổi nghiệm, so Euler với Runge–Kutta 4.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Linear equation" data-files="fields/calculus/js/slope.js · fields/calculus/css/slope.css">
+                <figure class="k-viz k-calc-slope">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Slope field</span>y′ = x − y</h3></header>
+                  <script type="application/json">
+                  {"f": "x - y", "start": [[-2, 1], [-2, -2.5]], "h": 0.5}
+                  </script>
+                  <figcaption class="k-viz__caption">Mọi nghiệm đều bị hút về đường y = x − 1. Euler đi theo hướng ở đầu mỗi bước nên lệch ở chỗ cong.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Logistic growth" data-files="fields/calculus/js/slope.js · fields/calculus/css/slope.css">
+                <figure class="k-viz k-calc-slope">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Slope field</span>Two equilibria</h3></header>
+                  <script type="application/json">
+                  {"f": "y(1 - y)", "x": [0, 6], "y": [-0.5, 2], "start": [[0, 0.1], [0, 1.8]], "h": 0.5, "method": "rk4"}
+                  </script>
+                  <figcaption class="k-viz__caption">Nghiệm rời xa y = 0 và tiến về y = 1.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Known solution" data-files="fields/calculus/js/slope.js · fields/calculus/css/slope.css">
+                <figure class="k-viz k-calc-slope">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Slope field</span>Checked against a formula</h3></header>
+                  <script type="application/json">
+                  {"f": "2x y", "x": [-1.5, 1.5], "y": [0, 6], "start": [[0, 1]], "h": 0.25, "solution": "e^(x^2)"}
+                  </script>
+                  <figcaption class="k-viz__caption">Khi ghi nghiệm đúng, hình tự thử nó có thoả phương trình và điểm đầu không.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=calculus#slope" lang="en">Full API reference</a></p>
+            </template>
+            <template id="contour" data-title="Contour map" data-thumb="calc-contour" data-keywords="ham hai bien duong muc gradient dao ham rieng dao ham theo huong diem yen ngua cuc tri lagrange level curve partial saddle surface">
+              <p>Đường mức và mặt z = f(x, y), gradient tại điểm kéo được, điểm tới hạn, điều kiện Lagrange.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Critical points" data-files="fields/calculus/js/contour.js · fields/calculus/css/contour.css">
+                <figure class="k-viz k-calc-contour">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Contour map</span>A minimum and a saddle</h3></header>
+                  <script type="application/json">
+                  {"f": "x^3 - 3x + y^2", "at": [1.5, 1.2]}
+                  </script>
+                  <figcaption class="k-viz__caption">Gradient vuông góc với đường mức và chỉ về phía tăng nhanh nhất.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Constraint" data-files="fields/calculus/js/contour.js · fields/calculus/css/contour.css">
+                <figure class="k-viz k-calc-contour">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Contour map</span>Lagrange multipliers</h3></header>
+                  <script type="application/json">
+                  {"f": "x y", "constraint": "x^2 + y^2 = 4", "at": [-1, 0.5]}
+                  </script>
+                  <figcaption class="k-viz__caption">Tại bốn ngôi sao, đường mức tiếp xúc với đường điều kiện: gradient của hai hàm cùng phương.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Periodic" data-files="fields/calculus/js/contour.js · fields/calculus/css/contour.css">
+                <figure class="k-viz k-calc-contour">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Contour map</span>Peaks, pits and passes</h3></header>
+                  <script type="application/json">
+                  {"f": "sin(x) cos(y)", "x": [-4, 4], "y": [-3, 3], "at": [0.6, 1]}
+                  </script>
+                  <figcaption class="k-viz__caption">Đỉnh và đáy xen kẽ, giữa chúng là điểm yên ngựa.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=calculus#contour" lang="en">Full API reference</a></p>
+            </template>
+            <template id="steps" data-title="Worked steps" data-thumb="calc-steps" data-keywords="loi giai tung buoc quy tac tich thuong ham hop day chuyen tich phan tung phan step by step product quotient chain rule integration by parts">
+              <p>Lời giải từng dòng, mỗi bước gọi tên quy tắc. Đạo hàm thì tự lập từ công thức; bài khác thì viết các dòng, hình tự kiểm đáp số.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Derivative" data-files="fields/calculus/js/steps.js · fields/calculus/css/steps.css">
+                <figure class="k-viz k-calc-steps">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Worked steps</span>Built from the formula</h3></header>
+                  <script type="application/json">
+                  {"derivative": "x^2 sin(3x)"}
+                  </script>
+                  <figcaption class="k-viz__caption">Phần tô đỏ là chỗ bước sau sẽ biến đổi.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Written by hand" data-files="fields/calculus/js/steps.js · fields/calculus/css/steps.css">
+                <figure class="k-viz k-calc-steps">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Worked steps</span>Integration by parts</h3></header>
+                  <script type="application/json">
+                  {"lines": [{"tex": "\\int x e^{x}\\,dx"}, {"tex": "=x e^{x}-\\int e^{x}\\,dx", "rule": "Integration by parts", "why": "Chọn u = x để đạo hàm của nó thành 1."}, {"tex": "=x e^{x}-e^{x}+C", "rule": "Known integral"}, {"tex": "=(x-1)\\,e^{x}+C", "rule": "Factor"}], "check": {"integrand": "x e^x", "answer": "(x - 1) e^x"}}
+                  </script>
+                  <figcaption class="k-viz__caption">Khối "check" bắt hình đạo hàm lại đáp số và so với đề.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=calculus#steps" lang="en">Full API reference</a></p>
+            </template>
+          </div>
+        </section>
+
+        <section class="k-section k-section--group" id="setup" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Setup</h2></div>
+          <p>Thêm hai dòng sau vào trang đã gắn kit, ngay dưới <code>kit.css</code> và <code>kit.js</code>. Chỉ component có mặt trên trang mới được tải.</p>
+          <div class="k-codeblock" data-label="HTML"><pre><code>&lt;link rel="stylesheet" href="../common/ui/fields/calculus/kit.css"&gt;
+&lt;script src="../common/ui/fields/calculus/kit.js"&gt;&lt;/script&gt;</code></pre></div>
+        </section>
+
+        <section class="k-section k-section--group" id="example-lesson" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Example lesson</h2></div>
+          <div data-k-content="data/calculus.json"></div>
+        </section>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">Papers · UI Kit</span>
+    <nav aria-label="Footer"><a href="../index.html">All pages</a><a href="../kit.html">UI Kit</a><a href="../kit-reference.html?field=calculus">API reference</a></nav>
+  </div></footer>
+</body>
+</html>

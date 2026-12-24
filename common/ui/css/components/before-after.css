@@ -10,7 +10,7 @@
 .k-ba__bar svg { width: 22px; height: 22px; }
 @media (hover: hover) { .k-ba__range:hover + .k-ba__bar > i { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-strong) 18%, transparent); } }
 html:not(.k-pointer) .k-ba__range:focus-visible + .k-ba__bar > i { outline: var(--ring-w) solid var(--ring); outline-offset: 3px; }
-.k-ba__tag { position: absolute; z-index: 1; top: 10px; max-width: 42%; padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.4; transition: opacity var(--dur) var(--ease); }
+.k-ba__tag { position: absolute; z-index: 1; top: 10px; max-width: 42%; overflow: hidden; transition: opacity var(--dur) var(--ease); }
 .k-ba__tag--a { left: 10px; }
 .k-ba__tag--b { right: 10px; }
 .k-ba__frame.is-b .k-ba__tag--a, .k-ba__frame.is-a .k-ba__tag--b { opacity: 0; }
