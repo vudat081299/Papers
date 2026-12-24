@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- Trang mẫu của bộ UI Physics (common/ui/fields/physics/). Chỉ component đặc thù của ngành; component chung ở kit.html. Mã: README.md của thư mục ngành. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Physics kit — Papers</title>
+  <meta name="description" content="Component đặc thù cho trang dạy vật lý: bản chạy thật và HTML để chép.">
+  <link rel="stylesheet" href="../common/ui/kit.css">
+  <script src="../common/ui/kit.js"></script>
+  <link rel="stylesheet" href="../common/ui/fields/physics/kit.css">
+  <script src="../common/ui/fields/physics/kit.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+  <header class="k-nav">
+    <nav class="k-nav__in" aria-label="Primary">
+      <a class="k-brand" href="../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ UI Kit</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+        <li><a class="k-nav__link" href="../kit.html" aria-current="page">UI Kit</a></li>
+        <li><a class="k-nav__link" href="../kit-reference.html?field=physics">API reference</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </nav>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+          <li><a class="k-nav__link" href="../kit.html">UI Kit</a></li>
+          <li><a class="k-nav__link" href="../kit-reference.html?field=physics">API reference</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+        <nav data-k-fields aria-label="Field kits"></nav>
+        <header class="k-hero">
+          <p class="k-eyebrow">common/ui/fields/physics</p>
+          <h1 lang="en">Physics</h1>
+          <p class="k-hero__lead">Lực, chuyển động, năng lượng, mạch điện, điện trường, tia sáng, sóng: vẽ từ số liệu của bài, mọi con số tính thật. Nút, thẻ, bảng, mục lục vẫn dùng bộ <a href="../kit.html" lang="en">General</a>.</p>
+          <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#setup">Setup</a><a class="k-btn" href="../kit-reference.html?field=physics">API reference</a></div>
+        </header>
+
+        <div class="k-search" data-k-gallery-find data-k-slash>
+          <input class="k-input" type="search" placeholder="Search components…" aria-label="Search components" autocomplete="off" spellcheck="false">
+        </div>
+
+        <section class="k-section k-section--group" id="components">
+          <div class="k-section__head"><h2 lang="en">Components</h2></div>
+          <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
+          <div data-k-gallery="physics">
+            <template id="forces" data-title="Free-body diagram" data-thumb="phys-forces" data-keywords="luc phan luc ma sat trong luc hop luc mat phang nghieng can bang newton free body diagram force friction incline tension">
+              <p>Vẽ mọi lực lên một vật theo đúng độ lớn và hướng, tách thành phần, cộng ra hợp lực. Bấm một lực để xem thành phần của nó.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Block on an incline" data-files="fields/physics/js/forces.js · fields/physics/css/forces.css">
+                <figure class="k-viz k-phys-forces">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Free-body diagram</span>When does the block slide?</h3></header>
+                  <script type="application/json">
+                  {
+                    "mass": 4,
+                    "incline": { "value": 25, "min": 0, "max": 60 },
+                    "forces": [
+                      { "kind": "weight" },
+                      { "kind": "normal" },
+                      { "kind": "friction", "static": 0.6, "kinetic": 0.4 }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Tăng góc: lực ma sát nghỉ lớn dần cho tới khoảng 31°, rồi khối bắt đầu trượt.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Unknown tensions, solved from equilibrium">
+                <figure class="k-viz k-phys-forces">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Free-body diagram</span>A lamp on two cables</h3></header>
+                  <script type="application/json">
+                  {
+                    "mass": 6,
+                    "body": "ball",
+                    "select": 0,
+                    "forces": [
+                      { "name": "Left cable", "symbol": "T_1", "magnitude": "?", "angle": { "value": 145, "min": 100, "max": 155 } },
+                      { "name": "Right cable", "symbol": "T_2", "magnitude": "?", "angle": { "value": 50, "min": 25, "max": 80 } },
+                      { "name": "Weight", "symbol": "W", "kind": "weight" }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Dây càng nằm ngang thì càng căng: chỉ thành phần thẳng đứng của nó đỡ được đèn.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=physics#forces" lang="en">Full API reference</a></p>
+            </template>
+          </div>
+        </section>
+
+        <section class="k-section k-section--group" id="setup" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Setup</h2></div>
+          <p>Thêm hai dòng sau vào trang đã gắn kit, ngay dưới <code>kit.css</code> và <code>kit.js</code>. Chỉ component có mặt trên trang mới được tải.</p>
+          <div class="k-codeblock" data-label="HTML"><pre><code>&lt;link rel="stylesheet" href="../common/ui/fields/physics/kit.css"&gt;
+&lt;script src="../common/ui/fields/physics/kit.js"&gt;&lt;/script&gt;</code></pre></div>
+        </section>
+
+        <section class="k-section k-section--group" id="example-lesson" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Example lesson</h2></div>
+          <div data-k-content="data/physics.json"></div>
+        </section>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">Papers · UI Kit</span>
+    <nav aria-label="Footer"><a href="../index.html">All pages</a><a href="../kit.html">UI Kit</a><a href="../kit-reference.html?field=physics">API reference</a></nav>
+  </div></footer>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{ "format": "kit-content/1", "blocks": [
+  {"type": "h3", "text": "Where does the speed come from?"},
+  "Thả một xe trượt không ma sát từ đỉnh dốc cao 5 m. Chỉ có hai lực tác dụng lên xe: trọng lực và phản lực của mặt dốc.",
+  {"type": "data-figure", "name": "phys-forces", "label": "Free-body diagram", "title": "A cart on a smooth slope", "data": {"mass": 2, "incline": {"value": 30, "min": 5, "max": 60}, "forces": [{"kind": "weight"}, {"kind": "normal"}]}, "caption": "Phản lực khử thành phần vuông góc. Phần còn lại, $mg\\sin\\theta$, kéo xe xuống dốc."}
+] }
