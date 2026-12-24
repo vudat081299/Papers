@@ -1147,15 +1147,18 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 - Mọi nhãn của một hình đưa vào một lần gọi (`V.labels`, `V.scatter`, `V.graph`) thì chúng mới tránh được nhau.
 - Chú giải là `V.legend` (HTML dưới hình), không vẽ chú giải trong SVG.
 - Số âm in bằng "−": `V.fmt` và nhãn trục tự làm; chuỗi tự ghép thì bọc `V.minus(s)`.
+- `V.arch.mark(root, step, {dim: false})`: tô khối đang tới, các khối khác không mờ.
+- `V.bars(…, {limit: v})`: vạch đứt ở `v`, thanh vượt mang màu `accent`, phần quá vạch nhạt đi.
+- Node dùng `level`: gọi `g.update()` trong `V.onTheme`, vì màu lõi tính lúc vẽ.
 - Tìm loại hình: `kit.html`, mục Visualization (lưới hình thu nhỏ); mã: `demo/viz-gallery.js`, `demo/viz-demo.js`.
 
 | Helper | Dùng cho | File |
 |---|---|---|
-| `V.graph(svg, nodes, edges, {arrow, box, curve})` | mạng neuron, computational graph (`op`: phép tính, `bend`: cung gradient ngược), định tuyến token → expert | `graph.js` |
+| `V.graph(svg, nodes, edges, {arrow, box, curve})` | mạng neuron, computational graph (`op`: phép tính, `bend`: cung gradient ngược), định tuyến token → expert; node `level: 0…1`: lõi tô theo activation; `bar: {v, max, cap, over}`: thanh tải; cạnh `arrow: 'dot'`, `opacity` | `graph.js` |
 | `V.scatter(parent, points, {x, y, step, onMove, segs})` | chấm có tên (`on: true`: có quầng), kéo 2-D hoặc trên trục số (`drag: 'x'`) | `scatter.js` |
 | `V.labels(parent, items, {box, boxes, segs})`, `V.label(parent, x, y, text, o)` | nhãn tự tránh, kẹp trong khung | `label.js` |
 | `V.segs(points, x, y, width)` | biến đường cong thành vật cản cho nhãn | `label.js` |
-| `V.legend(parent, [{label, kind, color}])` | chú giải đúng nét (line, dash, dot, diamond, band, hatch…) | `legend.js` |
+| `V.legend(parent, [{label, kind, color, note}], {grid})` | chú giải đúng nét (line, dash, dot, diamond, band, hatch…); `grid: true`: bảng chú giải chia cột, `note` là dòng nhỏ dưới tên | `legend.js` |
 | `V.marker(parent, kind, cx, cy, {r, color, halo})` | chấm ●, ○, ■, □, ◆, ★ | `marker.js` |
 | `V.vector(parent, x1, y1, x2, y2, {color, from, to})` | mũi tên vector, bỏ qua khi quá ngắn | `marker.js` |
 | `V.cursor(svg, {x, frame, onMove})` | vạch đọc số theo chuột, ngón tay | `cursor.js` |

@@ -31,7 +31,7 @@
       var val = V.text(g, card ? w - pad : w - valW + 6, card ? 12 : rowH / 2 + 4, '', { class: 'k-t-mono', 'text-anchor': card ? 'end' : 'start' });
       rows.push({ g: g, bar: bar, over: over, val: val, lab: labT });
     }
-    var lim = V.el('line', { class: 'k-bar-limit k-dash-flow', y1: head - 2, y2: head + n * rowH + 2, style: '--c: ' + V.css(o.accent || 'c2') }, svg);
+    var lim = V.el('line', { class: 'k-bar-limit k-dash-flow', y1: head - 2, y2: head + n * rowH + 2, style: '--c: ' + V.css(!o.accent || o.accent === 'viz-hot' ? 'c2' : o.accent) }, svg);
     function update(vals, opt) {
       opt = opt || {};
       if ('limit' in opt) o.limit = opt.limit;

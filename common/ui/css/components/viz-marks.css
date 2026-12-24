@@ -45,6 +45,11 @@
 .k-svg .k-gnode--btn { cursor: pointer; user-select: none; -webkit-user-select: none; }
 @media (hover: hover) { .k-svg .k-gnode--btn:not(.is-on):hover .k-gnode__shape { stroke: var(--c, var(--viz-4)); fill: color-mix(in oklab, var(--c, var(--viz-4)) 6%, var(--viz-card)); } }
 
+.k-svg .k-gnode--lv .k-t-strong { font: 600 calc(11px * var(--k-fk, 1))/1 var(--mono); }
+.k-svg .k-gnode--lv .k-gnode__shape { stroke-width: 1.25; }
+.k-svg .k-gnode--lv.is-on .k-gnode__shape { fill: var(--viz-card); }
+.k-svg .k-bar-limit { stroke: var(--c, var(--c2)); stroke-width: 1.5; stroke-dasharray: 4 3; }   /* vạch giới hạn của V.bars */
+
 /* Chấm dữ liệu (V.marker), chấm kéo được (V.scatter), con trỏ (V.cursor) */
 .k-svg .k-mark { fill: var(--c, var(--c1)); stroke: var(--viz-card); stroke-width: 1.75; }
 .k-svg .k-mark--open { fill: var(--viz-card); stroke: var(--c, var(--c1)); stroke-width: 2.25; }
@@ -80,6 +85,14 @@
 .k-swatch--box { border: 2px solid var(--c, var(--c1)); background: var(--viz-card); }
 .k-swatch--diamond { width: 9px; height: 9px; margin: 0 2px; border-radius: 0; transform: rotate(45deg); }
 .k-swatch--star { width: 13px; height: 13px; border-radius: 0; clip-path: polygon(50% 0, 63% 33%, 98% 35%, 70% 57%, 79% 91%, 50% 71%, 21% 91%, 30% 57%, 2% 35%, 37% 33%); }
+
+/* Bảng chú giải: V.legend(…, {grid: true}) */
+.k-legend--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s4) var(--s4); }
+.k-legend--grid li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: var(--s3); }
+.k-legend--grid .k-swatch { justify-self: center; transform: scale(1.45); }
+.k-legend--grid .k-swatch--diamond { transform: rotate(45deg) scale(1.45); }
+.k-legend--grid b { display: block; color: var(--ink); font: 600 13px/1.4 var(--mono); }
+.k-legend--grid small { display: block; color: var(--ink-3); font-size: 12px; line-height: 1.45; }
 
 /* Trạng thái của token (.k-token ở figure-viz.css): vừa tạo ra / vừa gộp, đang tính, đã có trong cache, bị bỏ. Đang chọn: aria-pressed. */
 .k-token.is-new { border-style: dashed; border-color: var(--c, var(--c1)); background: var(--viz-card); }
