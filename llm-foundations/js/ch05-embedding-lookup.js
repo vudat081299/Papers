@@ -35,7 +35,7 @@
     quiz: { V: 50000, d: 768 },
     gpt3: { V: 50257, d: 12288 }
   };
-  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009'); }
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function human(n) {
     if (n >= 1e9) return V.fmt(n / 1e9, 2) + 'B';
     if (n >= 1e6) return V.fmt(n / 1e6, 1) + 'M';

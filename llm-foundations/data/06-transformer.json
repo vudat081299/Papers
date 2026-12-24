@@ -6,7 +6,7 @@
       "title": "Self-Attention & Transformer",
       "eyebrow": ["Chapter 06", "Language models"],
       "vi": "Cơ chế chú ý — mỗi token tự hỏi: mình nên chú ý tới token nào?",
-      "lead": "Trong câu \"Con mèo ngồi trên thảm vì **nó** mệt\", làm sao máy biết \"nó\" là con mèo? Chương này trả lời bằng [[Self-Attention]], rồi lắp nó thành [[Transformer]] — bộ khung của mọi LLM như GPT. Chạm vào chữ gạch chấm để xem nghĩa.",
+      "lead": "Trong câu \"Con mèo ngồi trên thảm vì **nó** mệt\", làm sao máy biết \"nó\" là con mèo? Chương này trả lời bằng [[Self-Attention]], rồi lắp nó thành [[Transformer]] — bộ khung của gần như mọi LLM, trong đó có GPT. Chạm vào chữ gạch chấm để xem nghĩa.",
       "meta": {
         "stars": 5,
         "starsLabel": "Learning priority 5 of 5",
@@ -20,7 +20,7 @@
       "items": [
         "Sau chương 05, mỗi token là một vector nhưng chưa biết gì về hàng xóm. [[Self-Attention]] cho nó \"hỏi\" cả câu trong một bước.",
         "Mỗi token có ba vector học được: [[Query]] (tôi tìm gì), [[Key]] (tôi là gì), [[Value]] (tôi mang thông tin gì).",
-        "[[Transformer]] = xếp chồng nhiều block giống nhau, mỗi block gồm: attention (trộn thông tin giữa các token) + một mạng nhỏ cho từng token + lối tắt (residual) + [[layer-normalization|LayerNorm]] (kéo các con số về cỡ vừa phải để chúng không phình to hay teo nhỏ qua nhiều block)."
+        "[[Transformer]] = xếp chồng nhiều block giống nhau, mỗi block gồm: attention (trộn thông tin giữa các token) + một mạng nhỏ cho từng token + lối tắt (residual) + [[layer-normalization|LayerNorm]] (kéo các con số về cỡ vừa phải để việc train ổn định)."
       ]
     },
     {
@@ -164,7 +164,7 @@
           "title": "Attention calculator: 3 tokens",
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy attention là ba bước: điểm khớp $q\\cdot k$ (chia $\\sqrt{d_k}$) → softmax theo hàng → trung bình có trọng số các value; mask làm tam giác trên bằng 0.",
-          "caption": "Sửa số trong Q, K, V; rê chuột hoặc chạm vào ô của S hay A để thấy phép tính; chạm tên token ở hàng cung để đổi token đang hỏi. **Để ý:** kéo c lên 8 — mỗi hàng của A dồn gần hết vào một ô (gần one-hot). Đó là lý do chia $\\sqrt{d_k}$: giữ điểm không quá lớn khi $d_k$ lớn. Q, K, V ở đây cho sẵn; trong mô hình thật chúng bằng $XW_Q$, $XW_K$, $XW_V$ với $W$ học được.",
+          "caption": "Sửa số trong Q, K, V; rê chuột hoặc chạm vào ô của S hay A để thấy phép tính; chạm tên token ở hàng cung để đổi token đang hỏi. **Để ý:** kéo c lên 8 — hàng \"mèo\" dồn 99.7% vào một ô (gần one-hot); hàng \"con\" và \"ngủ\" có hai điểm cao bằng nhau nên chia đôi khoảng 50/50, ô còn lại gần 0. Điểm càng lớn, softmax càng gắt. Đó là lý do chia $\\sqrt{d_k}$: giữ điểm không quá lớn khi $d_k$ lớn. Q, K, V ở đây cho sẵn; trong mô hình thật chúng bằng $XW_Q$, $XW_K$, $XW_V$ với $W$ học được.",
           "alt": "Với số mặc định và không mask, các hàng của A là (0.401, 0.198, 0.401), (0.140, 0.576, 0.284), (0.198, 0.401, 0.401); output là (0.602, 0.398), (0.282, 0.718), (0.398, 0.602). Bật mask: A = (1, 0, 0), (0.196, 0.804, 0), (0.198, 0.401, 0.401); output (1, 0), (0.196, 0.804), (0.398, 0.602). Cùng số với ba bảng phía trên."
         },
         {
@@ -217,14 +217,14 @@
             {"title": "× N", "text": "Xếp chồng $N$ block: Transformer gốc 6, GPT-3 96."}
           ]
         },
-        "**LayerNorm làm gì?** Với *từng token riêng*, nó nhìn mọi con số trong vector của token đó (ví dụ 768 số ở GPT-1), trừ đi trung bình của chúng rồi chia cho độ lệch chuẩn. Sau bước này các số nằm quanh 0 với độ lớn cỡ 1. Ví dụ vector (1, 2, 3, 6) có trung bình 3, độ lệch chuẩn ≈ 1.871, nên thành (−1.069, −0.535, 0, 1.604). Cuối cùng nhân và cộng thêm hai vector học được, để mô hình tự chỉnh lại thang đo nếu cần. Nhờ vậy các con số không phình to hay teo nhỏ dần khi đi qua hàng chục block, và việc train ổn định hơn. LayerNorm không trộn thông tin giữa các token. Công thức ở mục [Residual and LayerNorm](#residual-ln).",
+        "**LayerNorm làm gì?** Với *từng token riêng*, nó nhìn mọi con số trong vector của token đó (ví dụ 768 số ở GPT-1), trừ đi trung bình của chúng rồi chia cho độ lệch chuẩn. Sau bước này các số nằm quanh 0 với độ lớn cỡ 1. Ví dụ vector (1, 2, 3, 6) có trung bình 3, độ lệch chuẩn ≈ 1.871, nên thành (−1.069, −0.535, 0, 1.604). Cuối cùng nhân và cộng thêm hai vector học được, để mô hình tự chỉnh lại thang đo nếu cần. Nhờ vậy các con số đi vào mỗi sub-layer ở cỡ vừa phải, dù mạng có hàng chục block, và việc train ổn định hơn. LayerNorm không trộn thông tin giữa các token. Công thức ở mục [Residual and LayerNorm](#residual-ln).",
         "Đầu vào: embedding + vị trí. Đầu ra (kiểu GPT): một layer [[Linear]] cho mỗi token trong vocabulary một điểm ([[Logits]]), rồi softmax ra xác suất token tiếp theo.",
         {
           "type": "viz",
           "id": "viz-transformer-flow",
           "title": "Data flow through a Transformer",
           "attrs": {"data-k-minfont": ""},
-          "goal": "Nối mọi mảnh thành một luồng: văn bản → token → embedding + vị trí → N × (attention + FFN, mỗi cái có residual và LayerNorm) → logits → softmax → token tiếp theo. Shape tính với 4 token và $d_{model}=768$ (cỡ GPT-1).",
+          "goal": "Nối mọi mảnh thành một luồng: văn bản → token → embedding + vị trí → N × (attention + FFN, mỗi cái có residual và LayerNorm) → logits → softmax → token tiếp theo. Shape tính với 4 token và $d_{model}=768$ (cỡ GPT-1; riêng thứ tự pre-LN thì từ GPT-2 mới dùng).",
           "body": [
             {
               "type": "stepper",
@@ -241,11 +241,11 @@
                 },
                 {
                   "title": "3 · Masked multi-head attention",
-                  "text": "Mỗi token nhìn chính nó và các token trước, trộn thông tin; residual cộng lại input; LayerNorm. Đây là bước **duy nhất** trộn thông tin giữa các token. Shape giữ (4, 768)."
+                  "text": "Mỗi token nhìn chính nó và các token trước, trộn thông tin; residual cộng lại input. LayerNorm đứng trước attention (Pre-LN) hoặc sau phép cộng (Post-LN), tuỳ nút đang chọn. Đây là bước **duy nhất** trộn thông tin giữa các token. Shape giữ (4, 768)."
                 },
                 {
                   "title": "4 · Feed-forward",
-                  "text": "MLP 2 layer cho từng token riêng: 768 → 3072 → 768, rồi residual và LayerNorm."
+                  "text": "MLP 2 layer cho từng token riêng: 768 → 3072 → 768, cũng có residual và LayerNorm như bước 3."
                 },
                 {
                   "title": "5 · Repeat × N",
@@ -270,7 +270,7 @@
               ]
             }
           ],
-          "caption": "Đọc từ trên xuống. Bấm Next → để đi từng bước; khối đang xét sáng lên. **Để ý:** attention là bước duy nhất trộn thông tin giữa các token; FFN, LayerNorm và residual xử lý từng token riêng. Bật *Encoder–decoder* để xem bản gốc dùng cho dịch máy: thêm cột encoder và sub-layer cross-attention. Xác suất ở bước 8 là minh hoạ (logits đặt tay).",
+          "caption": "Đọc từ trên xuống. Bấm Next → để đi từng bước; khối đang xét sáng lên. **Để ý:** attention là bước duy nhất trộn thông tin giữa các token; FFN, LayerNorm và residual xử lý từng token riêng. Bật *Encoder–decoder* để xem bản gốc 2017 dùng cho dịch máy: thêm cột encoder và sub-layer cross-attention, LayerNorm chuyển sang *Post-LN* như trong bài (bấm *Pre-LN* nếu muốn so sánh). Xác suất ở bước 8 là minh hoạ (logits đặt tay).",
           "alt": "Chín bước trong khung Step ở trên là bản chữ đầy đủ của sơ đồ. Pre-LN: mỗi sub-layer tính $x + F(\\mathrm{LN}(x))$; post-LN: $\\mathrm{LN}(x + F(x))$. Encoder–decoder: encoder đọc câu nguồn không mask; decoder có thêm cross-attention lấy query từ decoder, key và value từ output encoder."
         }
       ]
@@ -671,7 +671,7 @@
           "title": "Attention Is All You Need (2017)",
           "blocks": [
             {"type": "h3", "text": "Problem"},
-            "Dịch máy dùng RNN/CNN kèm attention — tuần tự, khó song song, khó nắm phụ thuộc xa.",
+            "Dịch máy dùng RNN hoặc CNN kèm attention. RNN phải đọc tuần tự nên khó chạy song song; CNN chạy song song được, nhưng hai từ càng xa nhau càng cần nhiều phép tính để nối với nhau, nên khó nắm phụ thuộc xa.",
             {"type": "h3", "text": "Key idea"},
             "Kiến trúc encoder–decoder bỏ hẳn recurrence và convolution; chỉ dùng multi-head scaled dot-product attention, FFN, residual, LayerNorm và positional encoding.",
             {"type": "h3", "text": "Results"},
@@ -680,7 +680,7 @@
               "items": [
                 "WMT 2014 Anh→Đức: 28.4 [[BLEU]], hơn kết quả tốt nhất trước đó (kể cả ensemble) hơn 2 BLEU.",
                 "Anh→Pháp: 41.8 BLEU (single model) theo abstract và Table 2; mục 6.1 của cùng bản v7 ghi 41.0 — mâu thuẫn nội bộ của bài báo.",
-                "Big model train 3.5 ngày trên 8 GPU P100 (base: 12 giờ) — chỉ một phần nhỏ chi phí của các mô hình trước.",
+                "Big model train 3.5 ngày trên 8 GPU P100 (base: 12 giờ). Chi phí này thấp hơn nhiều các ensemble tốt nhất trước đó (Anh→Đức: 2.3·10¹⁹ so với 7.7·10¹⁹–1.8·10²⁰ FLOPs), nhưng ngang mô hình đơn GNMT + RL; bản base rẻ nhất, 3.3·10¹⁸.",
                 "Còn thử phân tích cú pháp tiếng Anh: WSJ F1 91.3 / 92.7 (bán giám sát)."
               ]
             },

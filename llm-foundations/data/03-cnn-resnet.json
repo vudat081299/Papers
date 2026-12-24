@@ -185,7 +185,7 @@
           "title": "Note",
           "kind": "note",
           "blocks": [
-            "Tác giả cho rằng nguyên nhân *khó có thể* là vanishing gradient: các mạng plain này đều có [[batch-normalization|BatchNorm]] (chuẩn hoá output mỗi layer về trung bình 0, phương sai 1 trên từng mini-batch, rồi co giãn lại bằng hai số học được), và họ kiểm tra thấy gradient lan ngược vẫn có độ lớn bình thường. Lý do thật sự \"sẽ được nghiên cứu sau\" (bài báo chỉ phỏng đoán plain net hội tụ rất chậm)."
+            "Tác giả cho rằng nguyên nhân *khó có thể* là vanishing gradient: các mạng plain này đều có [[batch-normalization|BatchNorm]] (chuẩn hoá từng feature map về trung bình 0, phương sai 1 trên mini-batch, rồi co giãn và dời lại bằng hai số học được của feature map đó), và họ kiểm tra thấy gradient lan ngược vẫn có độ lớn bình thường. Lý do thật sự \"sẽ được nghiên cứu sau\" (bài báo chỉ phỏng đoán plain net hội tụ rất chậm)."
           ]
         },
         "Lập luận: mạng 56 layer *ít nhất* phải làm được như mạng 20 layer — chỉ cần 36 layer thêm vào \"không làm gì\" (trả lại đúng input, gọi là identity). Vậy mà optimizer không tìm ra được. **Lời giải:** đừng bắt các layer học cả hàm $H(x)$; hãy cho chúng học **phần chênh lệch** $F(x)=H(x)-x$, rồi cộng input trở lại:",
@@ -213,7 +213,7 @@
             "Mỗi ô vuông là một layer; gradient đi từ phải (output) sang trái (input). Thanh trên mỗi ô là độ lớn gradient tại layer đó, thang log: vạch giữa là 1, thanh lên là lớn hơn 1, thanh xuống là nhỏ hơn 1 (mũi tên ở đầu thanh: vượt khung). **Để ý:** mặc định $L=20$, $g=0.05$ (nhánh $F$ gần 0, như lúc mới khởi tạo): plain $0.05^{20}\\approx9.5\\cdot10^{-27}$ — gần như mất hẳn; residual $1.05^{20}\\approx2.65$ — vẫn cỡ 1. Kéo $L$ xuống 5: $(1+g)^L=1.276\\approx1+Lg=1.25$, lệch 2% — khi $Lg$ nhỏ, gradient gần như đi thẳng qua lối tắt. Nếu $F$ lớn ($g=0.5$): plain $0.5^{20}\\approx9.5\\cdot10^{-7}$, còn residual $1.5^{20}\\approx3325$ — không mất nhưng phình to, nên thực tế còn cần normalization và khởi tạo nhỏ cho $F$.",
             "Mô hình vô hướng đơn giản hoá: mạng thật là ma trận Jacobian, không phải một số, và bỏ qua ReLU sau phép cộng của ResNet gốc. Lập luận gradient này đến từ phân tích sau (He et al. 2016, \"Identity Mappings\"), không phải từ bài 2015. Không dùng để dự đoán số liệu thật."
           ],
-          "alt": "Plain: $x_{\\ell+1}=f_\\ell(x_\\ell)$ với $\\partial x_{\\ell+1}/\\partial x_\\ell=g$, nên gradient tại layer đầu là $g^L$. Residual: $x_{\\ell+1}=x_\\ell+f_\\ell(x_\\ell)$, đạo hàm $1+g$, gradient $(1+g)^L$. Mặc định $L=20$, $g=0.05$: $9.54\\cdot10^{-27}$ so với $2.653$. Với $g=0.5$: $9.54\\cdot10^{-7}$ so với $3325$. Với $g$ âm, $1+g$ có thể nhỏ hơn 1 và residual cũng teo; với $|g|<1$ plain luôn teo."
+          "alt": "Plain: $x_{\\ell+1}=f_\\ell(x_\\ell)$ với $\\partial x_{\\ell+1}/\\partial x_\\ell=g$, nên gradient tại layer đầu là $g^L$. Residual: $x_{\\ell+1}=x_\\ell+f_\\ell(x_\\ell)$, đạo hàm $1+g$, gradient $(1+g)^L$. Mặc định $L=20$, $g=0.05$: $9.54\\cdot10^{-27}$ so với $2.653$. Với $g=0.5$: $9.54\\cdot10^{-7}$ so với $3325$. Với $g$ âm (thanh trượt xuống tới −0.9), $1+g$ nhỏ hơn 1 nên residual cũng teo; với $|g|<1$ plain luôn teo."
         }
       ]
     },
@@ -246,11 +246,11 @@
             },
             {
               "title": "5 · Repeat",
-              "text": "Lặp lại conv → ReLU → (pool) nhiều lần: ảnh nhỏ dần, số kênh (đặc trưng) tăng dần."
+              "text": "Lặp lại conv → ReLU → (pool) nhiều lần: ảnh nhỏ dần, số kênh (đặc trưng) thường tăng dần."
             },
             {
               "title": "6 · Classify",
-              "text": "Duỗi phẳng, qua vài layer fully-connected, softmax ra xác suất 1000 lớp."
+              "text": "Duỗi phẳng, qua vài layer fully-connected, softmax ra xác suất 1000 lớp (kiểu AlexNet; ResNet lấy trung bình mỗi feature map rồi chỉ qua một layer fully-connected)."
             },
             {
               "title": "7 · Residual (ResNet)",
@@ -312,7 +312,7 @@
             ["$\\mathcal F$", "\"nhánh chính\": 2–3 layer conv (+ BatchNorm, ReLU) với weight $W_i$"],
             ["$+\\mathbf x$", "lối tắt identity, không có parameter"]
           ],
-          "say": "Đọc thành lời: output bằng phần nhánh chính học được cộng với chính input. Khi số kênh của $\\mathcal F(\\mathbf x)$ khác $\\mathbf x$, bài báo có hai cách: (A) giữ identity và đệm thêm số 0 cho đủ kênh (không thêm parameter), hoặc (B) dùng phép chiếu $W_s\\mathbf x$ (conv 1×1) thay cho $\\mathbf x$."
+          "say": "Đọc thành lời: output bằng phần nhánh chính học được cộng với chính input. Khi số kênh của $\\mathcal F(\\mathbf x)$ khác $\\mathbf x$, bài báo có hai cách: (A) giữ identity và đệm thêm số 0 cho đủ kênh (không thêm parameter), hoặc (B) dùng phép chiếu $W_s\\mathbf x$ (conv 1×1) thay cho $\\mathbf x$. Khi feature map cũng nhỏ đi một nửa, cả hai cách đều dùng stride 2."
         }
       ]
     },
@@ -393,7 +393,7 @@
           "summary": "Bottleneck block and compute cost",
           "deep": true,
           "blocks": [
-            "ResNet-50/101/152 dùng bottleneck: conv 1×1 giảm kênh → conv 3×3 → conv 1×1 tăng kênh, để giảm chi phí. Lối tắt identity đặc biệt quan trọng ở đây: đổi sang projection sẽ làm gấp đôi độ phức tạp và kích thước mô hình. Các độ sâu trong bài: 18/34/50/101/152 layer.",
+            "ResNet-50/101/152 dùng bottleneck: conv 1×1 giảm kênh → conv 3×3 → conv 1×1 tăng kênh, để giảm chi phí. Lối tắt identity đặc biệt quan trọng ở đây: đổi sang projection sẽ làm gấp đôi độ phức tạp và kích thước mô hình. Các độ sâu trên ImageNet: 18/34/50/101/152 layer.",
             {
               "type": "table",
               "variants": ["compact"],

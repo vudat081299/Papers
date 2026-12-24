@@ -97,7 +97,7 @@
               "title": "Attention Is All You Need",
               "href": "https://arxiv.org/abs/1706.03762",
               "authors": "Ashish Vaswani et al.",
-              "gist": "Transformer: chỉ dùng attention, song song hoá được; nền của mọi LLM.",
+              "gist": "Transformer: chỉ dùng attention, song song hoá được; nền của gần như mọi LLM.",
               "chapter": {
                 "href": "chapters/06-transformer.html",
                 "label": "Chapter 06 →"

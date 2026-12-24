@@ -11,7 +11,7 @@
   var stage = q('[data-stage]');
   var TOKS = [['Hà', 1012], [' Nội', 2045], [' là', 87], [' thủ', 3310], [' đô', 4721]];
   var NAME = ['Train tokenizer', 'Encode', 'Embedding lookup', 'Into the Transformer', 'Decode'];
-  var SHAPE = ['vocabulary: V token (ví dụ ~50.000)', '(5,) — 5 ID, mỗi ID trong 0..V−1', '(5, d_model)', '(5, d_model) — cộng vị trí, qua N block', '(V,) xác suất → 1 ID → chữ'];
+  var SHAPE = ['vocabulary: V token (ví dụ ~50,000)', '(5,) — 5 ID, mỗi ID trong 0..V−1', '(5, d_model)', '(5, d_model) — cộng vị trí, qua N block', '(V,) xác suất → 1 ID → chữ'];
   var LEARN = ['Không — BPE chạy một lần, rồi cố định', 'Không — chỉ tra bảng', 'Có — hàng của E là parameter', 'Có — mọi weight của Transformer', 'Có — layer đầu ra (có thể dùng chung E)'];
   var st = { step: 1 };
 

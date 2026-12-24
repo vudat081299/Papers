@@ -21,7 +21,7 @@
   var panels = h('div', { class: 'k-viz__panels', style: '--k-panel-min: 220px' });
   function panel(title, parent) { var p = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, title)); (parent || panels).appendChild(p); return p; }
   var pWords = panel('Corpus · words as symbols', top), pPairs = panel('Pair counts · next merge'), pRules = panel('Learned merge rules');
-  var wordsBox = h('div'), pairsBox = h('div'), rulesBox = h('ol', { style: 'margin:0;padding-left:1.6em;font:500 13px/1.7 var(--mono)' });
+  var wordsBox = h('div'), pairsBox = h('div'), rulesBox = h('ol', { style: 'margin:0;padding-left:2.4em;font:500 13px/1.7 var(--mono)' });
   pWords.appendChild(wordsBox); pPairs.appendChild(pairsBox); pRules.appendChild(rulesBox);
   var tryPanel = h('div', { class: 'k-viz__panel', style: 'margin-top: var(--s4)' }, h('p', { class: 'k-label' }, 'Your word(s) · cut with the rules learned so far'));
   var tryBox = h('div');
@@ -29,9 +29,14 @@
   stage.appendChild(top); stage.appendChild(panels); stage.appendChild(tryPanel);
 
   var COLORS = ['--c1', '--c3', '--c4', '--c5', '--c6', '--c2'];
-  function colorOf(sym, k) {
+  /* Luật gộp nào (0-based) đã tạo ra ký hiệu; −1 = ký tự gốc. Màu xoay vòng 6 token nên chip ghi kèm số luật "#n". */
+  function ruleOf(sym, k) {
     var idx = -1;
     st.model.merges.slice(0, k).forEach(function (r, i) { if (r.out === sym) idx = i; });
+    return idx;
+  }
+  function colorOf(sym, k) {
+    var idx = ruleOf(sym, k);
     return idx < 0 ? 'var(--ink-4)' : 'var(' + COLORS[idx % COLORS.length] + ')';
   }
   function chip(sym, k, o) {
@@ -39,7 +44,8 @@
     var attrs = o.unk ? { class: 'k-token k-token--unknown' } : { class: 'k-token', style: '--c: ' + colorOf(sym, k) };
     if (o.fresh) attrs['aria-pressed'] = 'true';
     if (o.unk) attrs.title = 'Unknown: ký tự chưa gặp khi học';
-    return h('span', attrs, sym);
+    var idx = o.plain ? -1 : ruleOf(sym, k);
+    return h('span', attrs, idx < 0 ? sym : [sym, h('small', null, '#' + (idx + 1))]);
   }
   function tokRow(children, extra) {
     return h('div', { class: 'k-tokens', style: 'margin: 0 0 var(--s2); align-items: center' }, children.concat(extra ? [extra] : []));
@@ -78,10 +84,10 @@
     /* luật */
     V.clear(rulesBox);
     var learned = st.model.merges.slice(0, st.k);
-    if (!learned.length) rulesBox.appendChild(h('li', { class: 'k-muted', style: 'list-style:none;margin-left:-1.6em;font-family:var(--sans)' }, V.ui.text(fig, 'no-rules')));
+    if (!learned.length) rulesBox.appendChild(h('li', { class: 'k-muted', style: 'list-style:none;margin-left:-2.4em;font-family:var(--sans)' }, V.ui.text(fig, 'no-rules')));
     learned.forEach(function (r, i) {
       rulesBox.appendChild(h('li', { style: i === st.k - 1 ? 'font-weight:700;color:var(--ink)' : 'color:var(--ink-2)' },
-        [r.a + ' + ' + r.b + ' → ', chip(r.out, st.k), h('span', { class: 'k-muted' }, '  (' + r.n + ')')]));
+        [r.a + ' + ' + r.b + ' → ', chip(r.out, st.k, { plain: true }), h('span', { class: 'k-muted' }, '  (' + r.n + ')')]));
     });
     /* thử cắt */
     V.clear(tryBox);

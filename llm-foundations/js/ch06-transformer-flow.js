@@ -85,18 +85,22 @@
     q('[data-k=ln]').textContent = st.pre ? 'pre-LN: x + F(LN(x))' : 'post-LN: LN(x + F(x))';
   }
   Kit.on('step', function (d) { if (d.el.id === 'flow-steps') { st.step = d.index + 1; paint(); } });
-  function seg(sel, key, val) {
-    Kit.$$(sel, fig).forEach(function (b) {
-      b.addEventListener('click', function () {
-        st[key] = val(b);
-        Kit.$$(sel, fig).forEach(function (x) { x.setAttribute('aria-pressed', String(val(x) === st[key])); });
-        build();
-      });
-    });
+  var lnBtns = Kit.$$('[data-ln]', fig);
+  function isPre(b) { return b.getAttribute('data-ln') === 'pre'; }
+  function setPre(v) {
+    st.pre = v;
+    lnBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(isPre(b) === v)); });
   }
-  seg('[data-ln]', 'pre', function (b) { return b.getAttribute('data-ln') === 'pre'; });
+  lnBtns.forEach(function (b) { b.addEventListener('click', function () { setPre(isPre(b)); build(); }); });
   var ed = q('[data-act=encdec]');
-  ed.addEventListener('click', function () { st.encdec = !st.encdec; ed.setAttribute('aria-pressed', String(st.encdec)); build(); });
+  var preBefore = st.pre;
+  /* Bản gốc 2017 là post-LN: bật encoder–decoder thì chuyển sang post-LN (vẫn đổi lại được), tắt thì trả về kiểu đang chọn trước đó. */
+  ed.addEventListener('click', function () {
+    st.encdec = !st.encdec;
+    ed.setAttribute('aria-pressed', String(st.encdec));
+    if (st.encdec) { preBefore = st.pre; setPre(false); } else setPre(preBefore);
+    build();
+  });
   build();
   bars.update(P);
 });

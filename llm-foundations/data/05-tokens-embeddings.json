@@ -61,7 +61,7 @@
               "kind": "bad",
               "blocks": [
                 {"type": "h4", "text": "By character"},
-                "Từ điển nhỏ (vài trăm ký tự), không bao giờ gặp OOV. Nhưng câu trở nên rất dài, mạng phải tự ghép chữ thành nghĩa từ đầu → tốn tính toán."
+                "Từ điển nhỏ (với chữ Latin chỉ vài trăm ký tự), gần như không gặp OOV — chỉ kẹt khi gặp ký tự chưa từng thấy. Nhưng câu trở nên rất dài, mạng phải tự ghép chữ thành nghĩa từ đầu → tốn tính toán."
               ]
             },
             {
@@ -123,10 +123,10 @@
           "title": "BPE, one merge at a time",
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy BPE chỉ là \"đếm cặp – gộp cặp nhiều nhất – lặp lại\"; từ điển lớn dần và từ được cắt ngắn dần. Mọi con số do thuật toán thật tính trực tiếp trong trình duyệt.",
-          "caption": "Bấm Step → (hoặc kéo thanh Merges) để gộp một cặp. Ô có viền đậm là ký hiệu vừa được tạo; cùng màu = cùng luật gộp. Bảng giữa đếm các cặp *cho lần gộp kế tiếp* (mỗi cặp nhân với số lần từ xuất hiện); dòng tô là cặp sẽ thắng, \"tie\" là cặp hoà nhưng gặp sau nên thua. \"Vocabulary\" = số ký tự gốc + số lần gộp. **Để ý:** cặp phổ biến được gộp trước; đuôi \"est\" chung cho newest/widest được học sớm; từ mới vẫn cắt được — \"lower\" sau 10 lần gộp thành `low · e · r · </w>`. Với kho tiếng Việt, \"nh\" (phụ âm ghép) được học đầu tiên. Kho tiếng Việt chỉ là đồ chơi để thử, không đại diện cho tokenizer thật.",
+          "caption": "Bấm Step → (hoặc kéo thanh Merges) để gộp một cặp. Ô có viền đậm là ký hiệu vừa được tạo; số # trên ô là luật gộp đã tạo ra nó (theo thứ tự ở *Learned merge rules*), ô xám là ký tự gốc. Bảng giữa đếm các cặp *cho lần gộp kế tiếp* (mỗi cặp nhân với số lần từ xuất hiện); dòng tô là cặp sẽ thắng, \"tie\" là cặp hoà nhưng gặp sau nên thua. \"Vocabulary\" = số ký tự gốc + số lần gộp. **Để ý:** cặp phổ biến được gộp trước; đuôi \"est\" chung cho newest/widest được học sớm; từ mới vẫn cắt được — \"lower\" sau 10 lần gộp thành `low · e · r · </w>`. Với kho tiếng Việt, \"nh\" (phụ âm ghép) được học đầu tiên. Kho tiếng Việt chỉ là đồ chơi để thử, không đại diện cho tokenizer thật.",
           "alt": "Bảng 10 lần gộp ngay phía trên mô tả đầy đủ kho Sennrich: es (9), est (9), est</w> (9), lo (7), low (7), ne (6), new (6), newest</w> (6), low</w> (5), wi (3); từ điển tăng từ 11 lên 21. Kho tiếng Việt (nha ×4, nhanh ×3, nhan ×2, 4 ký hiệu gốc n, h, a, </w>): n+h (12), nh+a (9), nha+</w> (4), nha+nh (3, hoà với nh+</w>), nhanh+</w> (3), nha+n (2, hoà với n+</w>), rồi nhan+</w> (2) — sau 7 lần gộp mỗi từ là một ký hiệu."
         },
-        "**Dùng từ điển đã học để cắt từ mới:** một từ chưa từng thấy vẫn cắt được thành các mảnh đã biết — tách thành ký tự rồi áp lần lượt các luật gộp. Ví dụ \"lower\" sau 10 lần gộp ở bảng trên → `low e r </w>`. (Bài báo, với từ điển hình 1 \\{low, lowest, newer, wider\\}, cho \"lower\" → \"low er·\", vì ở đó luật `e r` đã được học.) Chỉ còn \"không biết\" nếu gặp ký tự chưa từng xuất hiện khi học (chú thích 3 của bài báo); byte-level BPE (mục [Deep dive](#deep-dive)) tránh được chuyện này.",
+        "**Dùng từ điển đã học để cắt từ mới:** một từ chưa từng thấy vẫn cắt được thành các mảnh đã biết — tách thành ký tự rồi áp lần lượt các luật gộp. Ví dụ \"lower\" sau 10 lần gộp ở bảng trên → `low e r </w>`. (Bài báo, với từ điển hình 1 \\{low, lowest, newer, wider\\}, cho \"lower\" → \"low er·\", vì ở đó đã học luật `r ·` → `r·` rồi `e r·` → `er·`, với `·` là dấu cuối từ.) Theo chú thích 3 của bài báo, chỉ còn \"không biết\" khi gặp ký tự chưa từng xuất hiện lúc học, hoặc (hiếm) một mảnh mà mọi lần xuất hiện trong kho đã bị gộp vào mảnh lớn hơn; byte-level BPE (mục [Deep dive](#deep-dive)) tránh được chuyện này.",
         {"type": "h3", "id": "token-id", "toc": "Token IDs", "text": "Token ID"},
         "Sau khi có từ điển, mỗi token gán một số nguyên. Câu → dãy số. Ví dụ minh hoạ (**ID tự đặt**, không phải của tokenizer thật):",
         {
@@ -220,7 +220,7 @@
           "sheet": true
         },
         "Ở ví dụ này trục ngang giống \"mức hoàng gia\", trục dọc giống \"mức nam tính\". Phép tính nổi tiếng: vua − đàn ông + phụ nữ $=(3,3)-(1,3)+(1,1)=(3,1)$ = nữ hoàng.",
-        "**Đo độ giống bằng [[cosine similarity]]** (góc giữa hai vector): $\\cos(\\text{vua},\\text{nữ hoàng})=0.894$ (gần), $\\cos(\\text{vua},\\text{táo})=-0.949$ (ngược hướng). Cosine chỉ nhìn *hướng*, không nhìn độ dài.",
+        "**Đo độ giống bằng [[cosine similarity]]** (góc giữa hai vector): $\\cos(\\text{vua},\\text{nữ hoàng})=0.894$ (gần), $\\cos(\\text{vua},\\text{táo})=-0.949$ (gần như ngược hướng). Cosine chỉ nhìn *hướng*, không nhìn độ dài. Vì vậy ở đây $\\cos(\\text{vua},\\text{phụ nữ})=1$: (3, 3) và (1, 1) cùng hướng. Đó là hạn chế của ví dụ 2 chiều đặt tay, không có nghĩa \"vua\" gần nghĩa \"phụ nữ\" nhất.",
         {
           "type": "tabs",
           "tabs": [
@@ -260,7 +260,7 @@
           "label": "Interactive · illustrative numbers",
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy từ gần nghĩa nằm gần nhau; phép cộng trừ vector có thể \"chuyển\" một thuộc tính; cosine đo góc. **Vector đặt tay, 2 chiều** — chỉ minh hoạ hình học, không phải dữ liệu học được.",
-          "caption": "Mũi tên liền đi từ A tới B; mũi tên đứt là cùng mũi tên đó đặt ở C, đầu mũi tên là ★ = B − A + C. Kéo-thả một điểm (bắt lưới 0.5), hoặc Tab tới điểm rồi dùng phím mũi tên. Bảng bên sắp theo [[cosine-similarity|cosine]] với ★. **Để ý:** analogy chính xác chỉ vì dữ liệu đặt tay \"song song hoàn hảo\". Kéo lệch một điểm → kết quả không còn đúng tuyệt đối. Tắt *Exclude inputs* rồi kéo lệch \"nữ hoàng\" để thấy từ gần nhất có thể lại là \"vua\" — trong embedding thật, phải loại các từ đầu vào thì analogy mới thường cho đúng.",
+          "caption": "Mũi tên liền đi từ A tới B; mũi tên đứt là cùng mũi tên đó đặt ở C, đầu mũi tên là ★ = B − A + C. Kéo-thả một điểm (bắt lưới 0.5), hoặc Tab tới điểm rồi dùng phím mũi tên. Bảng bên sắp theo [[cosine-similarity|cosine]] với ★. **Để ý:** analogy chính xác chỉ vì dữ liệu đặt tay \"song song hoàn hảo\". Kéo lệch một điểm → kết quả không còn đúng tuyệt đối. Tắt *Exclude inputs* rồi kéo \"nữ hoàng\" xuống dưới trục ngang, tới (3, −0.5), để thấy từ gần nhất theo cosine lại là \"vua\" — trong embedding thật, phải loại các từ đầu vào thì analogy mới thường cho đúng.",
           "alt": "Vector: vua (3, 3), nữ hoàng (3, 1), đàn ông (1, 3), phụ nữ (1, 1), quả táo (−2, −1). Mặc định A = đàn ông, B = vua, C = phụ nữ: ★ = (3, 1). Cosine của ★ với nữ hoàng 1.000 · vua 0.894 · phụ nữ 0.894 · đàn ông 0.600 · quả táo −0.990. Từ gần nhất (đã loại từ đầu vào) là nữ hoàng, khoảng cách 0."
         }
       ]
@@ -355,7 +355,7 @@
           "say": "Đọc thành lời: tích vô hướng chia cho tích độ dài; 1 = cùng hướng, 0 = vuông góc, −1 = ngược hướng."
         },
         {"type": "h3", "id": "learned", "toc": "How E is learned", "text": "How is the embedding learned?"},
-        "Các hàng của $E$ chỉ là [[parameter]] như mọi weight khác. Khi train mô hình (ví dụ [[next-token-prediction|đoán token tiếp theo]] — chương 07), gradient chảy ngược tới đúng những hàng của các token xuất hiện trong batch và chỉnh chúng (khi embedding đầu vào không dùng chung với layer đầu ra). Token xuất hiện trong ngữ cảnh giống nhau nhận gradient giống nhau → vector dần gần nhau."
+        "Các hàng của $E$ chỉ là [[parameter]] như mọi weight khác. Khi train mô hình (ví dụ [[next-token-prediction|đoán token tiếp theo]] — chương 07), gradient chảy ngược tới đúng những hàng của các token xuất hiện trong batch và chỉnh chúng (khi embedding đầu vào không dùng chung với layer đầu ra). Token xuất hiện trong ngữ cảnh giống nhau nhận gradient tương tự nhau → vector dần gần nhau."
       ]
     },
     {
@@ -456,7 +456,7 @@
           "deep": true,
           "blocks": [
             "[[Word2Vec]] (Mikolov et al. 2013) và GloVe (2014) học embedding riêng từ ngữ cảnh đồng xuất hiện; phép analogy king − man + woman ≈ queen nổi tiếng từ word2vec (đọc thêm: Mikolov et al. 2013, ngoài các bài chính của khoá). Phép này chỉ đúng xấp xỉ, và thường phải loại các từ đầu vào khỏi kết quả.",
-            "GPT-1 nhắc đến việc dùng word embedding pre-trained là bằng chứng sớm cho lợi ích của học không giám sát. Trong LLM, embedding được học **cùng** mô hình, và vector của một token ở layer sâu còn phụ thuộc ngữ cảnh (sau attention, chương 06) — \"contextual embedding\"."
+            "GPT-1 coi việc dùng rộng rãi word embedding pre-trained là bằng chứng thuyết phục nhất cho tới lúc đó về lợi ích của học không giám sát. Trong LLM, embedding được học **cùng** mô hình, và vector của một token ở layer sâu còn phụ thuộc ngữ cảnh (sau attention, chương 06) — \"contextual embedding\"."
           ]
         }
       ]
@@ -615,7 +615,7 @@
           "head": ["Split", "Vocabulary size", "Sequence length", "OOV"],
           "rows": [
             ["**Theo từ**", "rất lớn", "ngắn", "có"],
-            ["**Theo ký tự**", "nhỏ", "rất dài", "không"],
+            ["**Theo ký tự**", "nhỏ", "rất dài", "hiếm (chỉ ký tự lạ)"],
             {
               "hl": true,
               "cells": ["**Subword (BPE)**", "vừa (chọn được)", "vừa", "không (byte-level) / hiếm"]

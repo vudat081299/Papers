@@ -103,6 +103,8 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Lập luận gradient qua Jacobian $I+\partial F/\partial x$ là của He et al. 2016 (*Identity Mappings*, arXiv:1603.05027), **không thuộc bài 2015**; chính xác cho pre-activation, khối gốc có ReLU sau phép cộng nên chỉ gần đúng | He et al. 2016 | Ngoài bài báo |
 | Toán viz: $0{,}5^{20}=9{,}54\times10^{-7}$; $1{,}5^{20}=3325{,}26$ (mô hình vô hướng); residual $(1+g)^L\approx1+Lg$ (không phải ≈1 trừ khi $Lg$ nhỏ) | Tính lại | Tính lại |
 | Transformer giữ residual quanh mọi sub-layer: LayerNorm(x+Sublayer(x)), cite ResNet; "2 residual mỗi layer" đúng cho decoder-only (decoder gốc có 3); "không có residual LLM rất khó train" là suy luận | Vaswani 2017 §3.1 | PDF + Ngoài bài ResNet (suy luận) |
+| BatchNorm với conv: chuẩn hoá theo từng feature map, mỗi feature map một cặp $\gamma$, $\beta$ | Ioffe & Szegedy 2015 (arXiv:1502.03167) §3.2 | PDF (đọc thêm) |
+| ResNet kết thúc bằng global average pooling + một layer fully-connected 1000 lớp; shortcut qua hai cỡ feature map dùng stride 2 (cả A và B) | ResNet §3.3 | PDF |
 
 ### Ch.4 — GAN
 | Khẳng định | Nguồn | Trạng thái |
@@ -135,7 +137,10 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Transformer dùng BPE ~37000 token (EN-DE), word-piece 32000 (EN-FR) | Transformer §5.1 | PDF |
 | GPT-1 dùng BPE với 40.000 merges | GPT-1 §4.1 | PDF |
 | GPT-3 dùng cùng tokenization "reversible" như GPT-2 | GPT-3 §2.1 | PDF |
-| Từ vựng GPT-2/GPT-3 có 50.257 token = 256 byte + ~50k merge + 1 special (byte-level BPE; GPT-2 paper §2.2) — **không có trong bài GPT-3** | Kiến thức chung (GPT-2 paper/mã nguồn) | Kiến thức chung, ngoài bài báo (chưa đối chiếu PDF) |
+| Từ vựng GPT-2/GPT-3 có 50.257 token = 256 byte + ~50k merge + 1 special (byte-level BPE; GPT-2 paper §2.2) — **không có trong bài GPT-3** | GPT-2 §2.2–2.3 (từ điển byte 256, tổng 50.257); phép tách 50k merge + 1 special theo mã nguồn | PDF (đọc thêm) + Kiến thức chung (cách tách) |
+| Chú thích 3 nêu hai trường hợp "unknown": ký tự lạ, và ký hiệu mà mọi lần xuất hiện đã bị gộp vào ký hiệu lớn hơn; Fig.1 có bốn luật: r·, lo, low, er· | BPE §3.2 fn.3, Fig.1 | PDF |
+| Từ điển gốc theo Unicode cần hơn 130.000 ký hiệu, theo byte chỉ 256 | GPT-2 §2.2 | PDF (đọc thêm) |
+| Word embedding pre-trained là "the most compelling evidence" cho học không giám sát | GPT-1 §1 | PDF |
 
 ### Ch.6 — Transformer
 | Khẳng định | Nguồn | Trạng thái |
@@ -158,6 +163,9 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Bài chỉ có kiến trúc encoder–decoder; decoder-only (GPT), BERT, learned positions của GPT **không thuộc bài này** | — | Ngoài bài báo |
 | Ví dụ PE d=4, pos=1 (0,841; 0,540; 0,010; 1,000), ví dụ 3 token có/không mask, heatmap đặt tay ("nó→mèo" là số đặt tay), đếm param (3,15M/encoder layer; GPT-3 ≈174,6B; "2/3 param ở FFN" chỉ khi $d_{ff}=4d_{model}$) | Tính lại | Tính lại |
 | GPT-2/GPT-3 dùng pre-normalization ("ổn định hơn" là nhận định chung, không thuộc bài Transformer 2017) | GPT-3 §2.1 | PDF + Ngoài bài báo (Transformer) |
+| Chi phí train EN-DE: big $2{,}3\cdot10^{19}$ = GNMT+RL; ConvS2S Ensemble $7{,}7\cdot10^{19}$, GNMT+RL Ensemble $1{,}8\cdot10^{20}$; base $3{,}3\cdot10^{18}$ ("a small fraction" trong abstract là so với *best models*) | abstract, Table 2 | PDF |
+| RNN tuần tự; ByteNet, ConvS2S tính song song mọi vị trí nhưng số phép tính tăng theo khoảng cách | §1, §2 | PDF |
+| Pre-LN có từ GPT-2: LayerNorm chuyển lên đầu mỗi sub-block, thêm một LayerNorm cuối | GPT-2 §2.3 | PDF (đọc thêm) |
 
 ### Ch.7 — Pre-training (GPT-1, GPT-3)
 | Khẳng định | Nguồn | Trạng thái |
