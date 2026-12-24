@@ -111,13 +111,14 @@
     });
   }
   V.a11y = a11y;
-  V.init = function () {
-    Kit.$$('.k-viz').forEach(function (f) { a11y(f); V.dock(f); });
-    scan(document);
+  V.mount = function (root) {
+    Kit.$$('.k-viz', root).forEach(function (f) { a11y(f); V.dock(f); });
+    scan(root);
     // Hình vẽ lại sau khi tải (svg mới trong figure[data-k-minfont]): quét lại.
-    if (!Kit.$('.k-viz[data-k-minfont], [data-k-viz][data-k-minfont]')) return;
+    if (!Kit.$('.k-viz[data-k-minfont], [data-k-viz][data-k-minfont]', root)) return;
     var pending = 0;
-    new MutationObserver(function () { if (!pending) pending = requestAnimationFrame(function () { pending = 0; scan(document); }); })
-      .observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () { if (!pending) pending = requestAnimationFrame(function () { pending = 0; scan(root); }); })
+      .observe(root === document ? document.body : root, { childList: true, subtree: true });
   };
+  V.init = function () { V.mount(document); };
 })(window.Kit);

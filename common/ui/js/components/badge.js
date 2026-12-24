@@ -29,8 +29,9 @@ Kit.define('badge', function (Kit) {
   return {
     stars: stars,
     readTime: readTime,
+    mount: function (root) { Kit.$$('.k-stars[data-stars]', root).forEach(function (el) { stars(el, parseFloat(el.getAttribute('data-stars'))); }); },
     init: function () {
-      Kit.$$('.k-stars[data-stars]').forEach(function (el) { stars(el, parseFloat(el.getAttribute('data-stars'))); });
+      this.mount(document);
       var rt = Kit.$$('[data-k-readtime]');
       if (rt.length) {
         var m = null;

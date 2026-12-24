@@ -32,6 +32,7 @@
     { name: 'toggle', files: ['js/components/toggle.js'], sel: '[data-k-toggle]' },
     { name: 'token-sheet', files: ['js/components/token-sheet.js'], sel: '[data-k-tokens]' },
     { name: 'table-sheet', files: ['js/components/table-sheet.js'], sel: 'table.k-table, table[data-k-sort], table[data-k-filter], [data-k-glossary-list]' },
+    { name: 'gallery', files: ['js/components/gallery-thumbs.js', 'js/components/gallery.js'], sel: '[data-k-gallery]', deps: ['modal'] },
     { name: 'scroll-hint', files: ['js/components/scroll-hint.js'], sel: function (d) { return !!d.querySelector('.k-table, .k-formula, .k-viz, .k-article pre, .k-tabs__list, [data-k-scroll-x]') || hasMath(d); } },
     { name: 'glossary-list', files: ['js/components/glossary-list.js'], sel: '[data-k-glossary-list]', deps: ['glossary', 'table-sheet', 'tooltip'] },
     { name: 'stepper', files: ['js/components/stepper.js'], sel: '.k-stepper' },
@@ -47,7 +48,7 @@
 
   function hasMath(doc) {
     if (doc.querySelector('.k-formula, .k-math, [data-k-math]')) return true;
-    var main = doc.querySelector('main') || doc.body;
+    var main = doc.querySelector('main') || doc.body || doc;
     return /\$[^$\s][^$]*\$|\\\(|\\\[/.test(main.textContent);
   }
 
@@ -78,6 +79,23 @@
       .catch(function (e) { console.error(e); });
     return started[name];
   };
+
+  /** Khối HTML vừa chèn sau khi trang tải (popup, <template>): nạp module còn thiếu, dựng component bên trong, rồi phát k:mount {root}.
+      Trả về Promise. root phải đang nằm trong trang và đang hiện (hình đo bề rộng thật). Module đã chạy thì gọi api.mount(root). */
+  Kit.mount = function (root) {
+    return needs(root).reduce(function (p, m) {
+      return p.then(function () {
+        if (!started[m.name]) return Kit.use(m.name);
+        return started[m.name].then(function () { var api = defined[m.name]; return api && api.mount ? api.mount(root) : null; });
+      });
+    }, Promise.resolve()).then(function () { Kit.emit('mount', { root: root }); });
+  };
+
+  function needs(root) {
+    return MANIFEST.filter(function (m) { return m.name !== 'content' && !m.always && (typeof m.sel === 'function' ? m.sel(root) : root.querySelector(m.sel)); });
+  }
+  /** Nạp sẵn module mà một khối chưa chèn (nội dung <template>) sẽ cần, để lúc Kit.mount không phải đợi mạng. */
+  Kit.prepare = function (root) { needs(root).reduce(function (p, m) { return p.then(function () { return Kit.use(m.name); }); }, Promise.resolve()); };
 
   var queue = [];
   Kit.ready = function (fn) { if (booted) safe(fn); else queue.push(fn); };

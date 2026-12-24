@@ -50,6 +50,7 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | glossary | `.term`, `[data-term]`, `[data-k-glossary-list]` | `glossary/core.js`, `glossary/common-terms.js` |
 | math | `.k-formula`, `.k-math`, `[data-k-math]`, hoặc chữ có `$…$`, `\(…\)`, `\[…\]` | `js/components/math.js` |
 | modal | `dialog.k-modal`, `[data-k-open]`, `[data-k-toc]` | `js/components/modal.js` |
+| gallery | `[data-k-gallery]` | `js/components/gallery-thumbs.js`, `js/components/gallery.js` |
 | nav | `.k-nav` | `js/components/nav.js` |
 | scroll-progress | `.k-progress`, `.k-fab`, `[data-k-toc]` | `js/components/scroll-progress.js` |
 | toc | `[data-k-toc]` | `js/components/toc.js` |
@@ -93,7 +94,11 @@ API chung (`js/core/`): `Kit.$`, `Kit.$$`, `Kit.h(tag, attrs, children)`, `Kit.s
 
 `Kit.anchor.settle()` canh lại đích `#neo` (gọi sau khi tự chèn nội dung lớn phía trên đích lúc tải).
 
-Sự kiện (`Kit.on`): `theme {dark}`, `step {index, total, el}`, `tabs {index, el}`, `modal {open, el}`, `menu {value, item, menu}`, `content-ready {mount, data}`, `ready {modules}`.
+Sự kiện (`Kit.on`): `theme {dark}`, `step {index, total, el}`, `tabs {index, el}`, `modal {open, el}`, `menu {value, item, menu}`, `content-ready {mount, data}`,
+`mount {root}`, `gallery {open, id, view}`, `ready {modules}`.
+
+`Kit.mount(root)`: chèn thêm HTML sau khi trang tải (popup, `<template>`) thì gọi hàm này lúc `root` đã hiện; kit nạp module còn thiếu, dựng
+component trong `root`, rồi phát `mount`. `Kit.prepare(root)`: chỉ nạp sẵn module mà `root` sẽ cần.
 
 ## External libraries (`Kit.lib`)
 
@@ -161,7 +166,7 @@ Class có tiền tố `k-`. Ngoại lệ: `.term`. Chữ trên nút, nhãn, tiê
 <footer class="k-footer"><div class="k-footer__in">…</div></footer>
 ```
 
-- `data-k-theme`: nút theme. Khoá `localStorage['hub-theme']` (chung với vudat081299.github.io vì cùng origin). Chưa chọn thì theo hệ
+- `data-k-theme`: nút theme. Khoá `localStorage['hub-theme']` (chung cho mọi page). Chưa chọn thì theo hệ
   điều hành. `Kit.theme.isDark()`, `set('dark'|'light'|null)`, `toggle()`. Kit đặt tên cố định "Dark theme" và `aria-pressed` = đang tối.
 - `nav.k-nav__in[aria-label=Primary]`: landmark điều hướng chính (trang cũ dùng `div.k-nav__in` thì kit tự gắn `role=navigation`).
 - `data-k-nav-toggle`: mở / đóng `.k-nav__panel`. ≤ 760px: link ngang ẩn, nút Menu hiện; trang có mục lục thì bảng Menu có thêm nút
@@ -236,9 +241,27 @@ Thuật ngữ không có trong glossary: `console.warn`, và gạch đỏ khi ch
   <div class="k-modal__body">…</div>
 </div></dialog>
 ```
-Mặc định tấm đáy; `.k-modal--center` là hộp giữa. Nút × tự thêm. `Kit.modal.open(id|el)`, `close()`, `create({title, body, center})`.
+Dáng tự chọn: đo trước khi hiện, dưới 45% chiều cao màn thì là hộp giữa, còn lại là tấm đáy. Ép dáng: `.k-modal--center` hoặc
+`data-k-modal="sheet | center"`. Popup chứa hình: thêm `.k-modal--wide`. Hàng nút không cuộn: `div.k-modal__foot` sau `.k-modal__body`.
+Nút × tự thêm. `Kit.modal.open(id|el)`, `close()`, `create({title, body, center, sheet, wide, foot})`.
+Esc đóng tooltip, dropdown đang mở trước, rồi mới đóng popup. Tooltip của chữ trong popup gắn vào chính popup.
 Lớp mờ đóng popup chỉ khi nhấn và thả đều trên nó. `open()` lúc popup đang đóng dở thì giữ popup mở. `html { scrollbar-gutter: stable }`
 (`reset.css`) giữ chỗ thanh cuộn nên khoá cuộn khi mở popup không làm trang nhảy ngang.
+
+### Lưới hình thu nhỏ — `gallery.css`, `gallery.js`, `gallery-thumbs.js`
+
+```html
+<div data-k-gallery="diagrams">
+  <template id="demo-stride" data-title="Stride and padding" data-thumb="stride" data-alias="old-id">…nội dung đầy đủ…</template>
+</div>
+```
+- Mỗi `template` thành một ô bấm được: hình thu nhỏ + tên. 4 cột, 2 cột ở ≤ 640px. Bấm thì mở nội dung trong tấm đáy, có Previous / Next.
+- Nhiều lưới cùng tên `data-k-gallery` dùng chung một tấm; Previous / Next đi qua hết.
+- `#id` mở thẳng tấm; `data-alias` giữ link cũ. Nội dung chỉ dựng khi mở lần đầu, sau đó giữ trạng thái.
+- `data-thumb`: tên trong `gallery-thumbs.js` (`Kit.thumbs.names()`). Tự vẽ: `<svg data-thumb viewBox="0 0 160 100">` là con đầu của template.
+  Hình thu nhỏ: nét 2–3, màu token, không chữ.
+- JS vẽ hình trong template: chạy ở `Kit.on('mount', ({root}) => …)`, không ở `KIT_READY` (lúc ấy hình chưa có trong trang).
+- `Kit.gallery.open(id)`, `close()`. Mẫu: `kit.html#gallery`.
 
 ### Tabs — `tabs.css`, `tabs.js`
 

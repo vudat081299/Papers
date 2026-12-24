@@ -24,8 +24,9 @@ Kit.define('tabs', function (Kit) {
   }
   return {
     select: select,
-    init: function () {
-      Kit.$$('.k-tabs').forEach(function (root) {
+    init: function () { this.mount(document); },
+    mount: function (scope) {
+      Kit.$$('.k-tabs', scope).filter(function (r) { return !Kit.$('.k-tabs__list[role]', r); }).forEach(function (root) {
         var p = parts(root), list = Kit.$('.k-tabs__list', root);
         list.setAttribute('role', 'tablist');
         p.tabs.forEach(function (t, i) {

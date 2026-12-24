@@ -10,7 +10,7 @@ Kit.define('stepper', function (Kit) {
   function setup(root) {
     var steps = Kit.$$('.k-stepper__step', root);
     var n = steps.length, i = 0, all = false;
-    if (!n) return;
+    if (!n || Kit.$('.k-stepper__count', root)) return;
     var count = Kit.h('span', { class: 'k-stepper__count', 'aria-live': 'polite' });
     var dots = Kit.h('div', { class: 'k-stepper__dots' });
     var dotEls = steps.map(function (s, j) {
@@ -81,6 +81,7 @@ Kit.define('stepper', function (Kit) {
   }
   return {
     go: function (el, j) { if (el && el._kGo) el._kGo(j); },
-    init: function () { Kit.$$('.k-stepper').forEach(setup); }
+    init: function () { Kit.$$('.k-stepper').forEach(setup); },
+    mount: function (root) { Kit.$$('.k-stepper', root).forEach(setup); }
   };
 });

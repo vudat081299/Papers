@@ -81,12 +81,14 @@ button.k-token { cursor: pointer; transition: background var(--dur) var(--ease),
 .k-token[aria-pressed=true] { border-color: var(--ink); background: color-mix(in srgb, var(--c, var(--c1)) 34%, var(--surface)); }
 
 /* MÀN HẸP (viz/mobile.js) — khối điều khiển dính đáy màn khi hình còn trong tầm nhìn; kéo thanh trượt mà vẫn thấy hình.
-   Kit tự thêm .is-docked (một .k-controls, cao ≤ 40% màn). .k-viz__dock: khối dính do tác giả tự bọc. --k-dock-ro: cao của .k-readouts. */
+   Kit tự thêm .is-docked (một .k-controls, cao ≤ 40% màn). .k-viz__dock: khối dính do tác giả tự bọc. --k-dock-ro: cao của .k-readouts.
+   --k-dock-b: bù lề đáy khi khung cuộn là thân popup (modal.css). */
 @media (max-width: 760px) {
   .k-viz.is-docked > .k-controls, .k-viz.is-docked-ro > .k-readouts, .k-viz__dock {
-    position: sticky; bottom: 0; z-index: 6; background: var(--surface); box-shadow: var(--shadow-dock);
+    position: sticky; bottom: var(--k-dock-b, 0px); z-index: 6; background: var(--surface); box-shadow: var(--shadow-dock);
   }
-  .k-viz.is-docked-ro > .k-controls { bottom: var(--k-dock-ro, 0px); box-shadow: none; }
+  .k-viz.is-docked-ro > .k-controls { bottom: calc(var(--k-dock-ro, 0px) + var(--k-dock-b, 0px)); }
+  .k-viz.is-docked-ro > .k-readouts { box-shadow: none; }
   /* Khối dính phải thấp: xếp theo bề rộng thật, nhóm nút nằm một hàng (nhãn dài tự xuống dòng, không đẩy rộng nhóm). */
   .k-viz.is-docked > .k-controls { display: flex; flex-wrap: wrap; gap: 2px var(--s4); padding-block: var(--s2); }
   .k-viz.is-docked > .k-controls > * { flex: 1 1 130px; }

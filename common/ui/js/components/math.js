@@ -69,7 +69,7 @@ Kit.define('math', function (Kit) {
       window.katex.render(src, el, { displayMode: !!display, throwOnError: false, strict: 'ignore', macros: OPTS.macros });
     }, function () { el.textContent = src; });
   }
-  var api = { render: render, tex: tex, load: load, ready: Promise.resolve() };
+  var api = { render: render, mount: function (root) { return api.ready.then(function () { return render(root); }); }, tex: tex, load: load, ready: Promise.resolve() };
   api.init = function () {
     // Không trả Promise: các module khác không phải chờ KaTeX (~280 KB). Cần chờ thì dùng Kit.math.ready.
     // Lỗi nạp đã được Kit.lib báo ở console và notice() báo trên trang.

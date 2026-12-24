@@ -17,6 +17,10 @@ Kit.define('table-sheet', function (Kit) {
     if (mode === 'num') { var n = parseFloat(raw.replace(/[ ,_]/g, '').replace(/[^0-9eE.+\-]/g, '')); return isNaN(n) ? -Infinity : n; }
     return raw.toLowerCase();
   }
+  function all(root) {
+    Kit.$$('table.k-table', root).forEach(alignNum);
+    Kit.$$('table[data-k-sort], table[data-k-filter]', root).forEach(enhance);
+  }
   function enhance(table) {
     if (table.dataset.kSheet) return;
     table.dataset.kSheet = '1';
@@ -84,9 +88,7 @@ Kit.define('table-sheet', function (Kit) {
   }
   return {
     enhance: enhance, alignNum: alignNum,
-    init: function () {
-      Kit.$$('table.k-table').forEach(alignNum);
-      Kit.$$('table[data-k-sort], table[data-k-filter]').forEach(enhance);
-    }
+    init: function () { all(); },
+    mount: all
   };
 });

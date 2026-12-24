@@ -1,41 +1,63 @@
 /* components/modal.js — popup trên <dialog class="k-modal">. Mở: nút [data-k-open="id"]; đóng: [data-k-close], Esc, bấm lớp mờ.
-   Trang sau đứng yên khi mở (html.k-lock). Nội dung ngắn vẫn là tấm đáy; muốn hộp giữa thì thêm .k-modal--center.
-   Xuất: Kit.modal.open(el|id), close(el|id), create({title, body: Node|string(HTML), center}) → dialog. Phát k:modal {open, el}. */
+   Trang sau đứng yên khi mở (html.k-lock; chỗ của thanh cuộn được giữ nên không giật ngang).
+   Dáng: đo chiều cao trước khi vẽ. Dưới 45% màn → hộp giữa (.k-modal--center), còn lại là tấm đáy. Ép dáng: viết sẵn .k-modal--center,
+   hoặc data-k-modal="sheet | center". Popup rộng, chứa hình: .k-modal--wide.
+   Xuất: Kit.modal.open(el|id), close(el|id), create({title, body: Node|string(HTML), center, sheet, wide, foot: Node}) → dialog.
+   Phát k:modal {open, el}. */
 Kit.define('modal', function (Kit) {
   'use strict';
+  var SHORT = .45, bound = false;
   function get(x) { return typeof x === 'string' ? document.getElementById(x) : x; }
-  var opener = null;
+  function shape(d) {
+    var force = d.getAttribute('data-k-modal');
+    if (force) { d.classList.toggle('k-modal--center', force === 'center'); return; }
+    var card = Kit.$('.k-modal__panel', d), body = Kit.$('.k-modal__body', d);
+    if (!card || !body) return;
+    d.classList.remove('k-modal--center');
+    d.classList.toggle('k-modal--center', card.offsetHeight - body.clientHeight + body.scrollHeight < innerHeight * SHORT);
+  }
   function open(x) {
     var d = get(x);
     if (!d) return;
-    if (d.open) {   // đang đóng dở (hiệu ứng 180 ms): huỷ đóng, giữ popup mở
-      if (d.classList.contains('is-closing')) { clearTimeout(d._kClose); d.classList.remove('is-closing'); }
+    wire(d);
+    if (d.open) {   // đang đóng dở: huỷ đóng, giữ popup mở
+      if (d.classList.contains('is-closing')) { d._kCancel(); d.classList.remove('is-closing'); }
       return;
     }
-    opener = document.activeElement;
+    d._kOpener = document.activeElement;
     d.classList.remove('is-closing');
-    d.showModal();
+    d.classList.add('is-measure');
     document.documentElement.classList.add('k-lock');
-    var body = Kit.$('.k-modal__body', d); if (body) body.scrollTop = 0;
+    d.showModal();
     if (Kit.math && Kit.math.render) Kit.math.render(d);
+    var body = Kit.$('.k-modal__body', d); if (body) body.scrollTop = 0;
+    shape(d);
+    d.classList.remove('is-measure');
     Kit.emit('modal', { open: true, el: d });
   }
   function close(x) {
     var d = get(x);
     if (!d || !d.open || d.classList.contains('is-closing')) return;
-    var done = function () {
-      d.classList.remove('is-closing'); d.close();
-      if (!Kit.$('dialog.k-modal[open]')) document.documentElement.classList.remove('k-lock');
-      if (opener && opener.focus) opener.focus({ preventScroll: true });
-      Kit.emit('modal', { open: false, el: d });
-    };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return d.close();
+    var card = Kit.$('.k-modal__panel', d) || d;
+    var done = function (e) { if (e && e.target !== card) return; d._kCancel(); d.close(); };   // animationend của phần tử con nổi lên tới đây
+    var timer = setTimeout(done, 400);
+    d._kCancel = function () { clearTimeout(timer); card.removeEventListener('animationend', done); };
     d.classList.add('is-closing');
-    d._kClose = setTimeout(done, 180);
+    card.addEventListener('animationend', done);
+  }
+  /* Dọn ở sự kiện close: trình duyệt cũng tự đóng dialog được (Esc hai lần liền, form method=dialog). */
+  function closed(d) {
+    d.classList.remove('is-closing');
+    if (!Kit.$('dialog.k-modal[open]')) document.documentElement.classList.remove('k-lock');
+    var o = d._kOpener; d._kOpener = null;
+    if (o && o.focus && o.isConnected) o.focus({ preventScroll: true });
+    Kit.emit('modal', { open: false, el: d });
   }
   function wire(d) {
     if (d.dataset.kWired) return;
     d.dataset.kWired = '1';
+    if (d.classList.contains('k-modal--center') && !d.hasAttribute('data-k-modal')) d.setAttribute('data-k-modal', 'center');
     if (!d.getAttribute('aria-labelledby')) {
       var t = Kit.$('.k-modal__title', d);
       if (t) { t.id = t.id || Kit.uid('k-modal-title'); d.setAttribute('aria-labelledby', t.id); }
@@ -43,7 +65,8 @@ Kit.define('modal', function (Kit) {
     Kit.$$('.k-modal__head', d).forEach(function (head) {
       if (!Kit.$('[data-k-close]', head)) head.appendChild(Kit.h('button', { class: 'k-icbtn k-icbtn--ghost', type: 'button', 'data-k-close': '', 'aria-label': 'Close', html: Kit.icon('close') }));
     });
-    d.addEventListener('cancel', function (e) { e.preventDefault(); close(d); });
+    d.addEventListener('cancel', function (e) { if (e.target === d) { e.preventDefault(); close(d); } });
+    d.addEventListener('close', function (e) { if (e.target === d) closed(d); });
     // Lớp mờ: chỉ đóng khi nhấn và thả đều trên lớp mờ (kéo bôi chữ trong popup rồi thả ra ngoài thì không đóng).
     var downOut = false;
     d.addEventListener('pointerdown', function (e) { downOut = e.target === d; });
@@ -56,8 +79,8 @@ Kit.define('modal', function (Kit) {
   function create(o) {
     var body = Kit.h('div', { class: 'k-modal__body' });
     if (typeof o.body === 'string') body.innerHTML = o.body; else if (o.body) body.appendChild(o.body);
-    var d = Kit.h('dialog', { class: 'k-modal' + (o.center ? ' k-modal--center' : '') }, Kit.h('div', { class: 'k-modal__panel' }, [
-      Kit.h('div', { class: 'k-modal__head' }, Kit.h('h2', { class: 'k-modal__title' }, o.title || '')), body
+    var d = Kit.h('dialog', { class: 'k-modal' + (o.center ? ' k-modal--center' : '') + (o.wide ? ' k-modal--wide' : ''), 'data-k-modal': o.sheet ? 'sheet' : null }, Kit.h('div', { class: 'k-modal__panel' }, [
+      Kit.h('div', { class: 'k-modal__head' }, Kit.h('h2', { class: 'k-modal__title' }, o.title || '')), body, o.foot ? Kit.h('div', { class: 'k-modal__foot' }, o.foot) : null
     ]));
     document.body.appendChild(d);
     wire(d);
@@ -67,14 +90,16 @@ Kit.define('modal', function (Kit) {
     open: open, close: close, create: create,
     init: function () {
       Kit.$$('dialog.k-modal').forEach(wire);
+      Kit.$$('[data-k-open]').forEach(function (b) { b.setAttribute('aria-haspopup', 'dialog'); });
+      if (bound) return;
+      bound = true;
       document.addEventListener('click', function (e) {
         var b = e.target.closest('[data-k-open]');
         if (!b) return;
         e.preventDefault();
         var d = get(b.getAttribute('data-k-open'));
-        if (d) { wire(d); open(d); } else console.warn('Kit.modal: no dialog #' + b.getAttribute('data-k-open'));
+        if (d) open(d); else console.warn('Kit.modal: no dialog #' + b.getAttribute('data-k-open'));
       });
-      Kit.$$('[data-k-open]').forEach(function (b) { b.setAttribute('aria-haspopup', 'dialog'); });
     }
   };
 });

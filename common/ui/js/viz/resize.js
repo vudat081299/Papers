@@ -13,6 +13,7 @@
     var measure = o.measure || function () { return el.clientWidth; };
     var last = o.key ? o.key(measure()) : 0;
     var ro = new ResizeObserver(function () {
+      if (!el.getClientRects().length) return;   // đang ẩn (tab, popup đóng): không vẽ ở bề rộng 0; hiện lại thì so với lần vẽ trước
       var w = measure();
       if (o.key) { var k = o.key(w); if (k === last) return; last = k; }
       else { if (min === 0 ? w === last : Math.abs(w - last) <= min) return; last = w; }

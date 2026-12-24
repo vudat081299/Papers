@@ -31,6 +31,7 @@ Kit.define('code-block', function (Kit) {
   }
   return {
     init: function () { Kit.$$('.k-codeblock').forEach(enhance); },
+    mount: function (root) { Kit.$$('.k-codeblock', root).forEach(enhance); },
     copyButton: copyButton,
     create: function (o) {
       var box = Kit.h('div', { class: 'k-codeblock', 'data-label': o.label }, Kit.h('pre', null, Kit.h('code', null, o.text)));

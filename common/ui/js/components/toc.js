@@ -70,7 +70,7 @@ Kit.define('toc', function (Kit) {
         if (!e.target.closest('[data-k-toc-open]')) return;
         if (!sheet) {
           var copy = list.cloneNode(true);
-          sheet = Kit.modal.create({ title: 'On this page', body: copy });
+          sheet = Kit.modal.create({ title: 'On this page', body: copy, sheet: true });
           copy.addEventListener('click', function (ev) { if (ev.target.closest('a')) Kit.modal.close(sheet); });
         }
         spy();

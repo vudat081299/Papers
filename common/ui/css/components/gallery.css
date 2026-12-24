@@ -1,0 +1,30 @@
+/* LƯỚI HÌNH THU NHỎ — div[data-k-gallery] > template… (js/components/gallery.js đổi mỗi template thành một nút .k-gallery__item).
+   Ô: hình dáng mini 160 × 100 (gallery-thumbs.js) + tên. 4 cột khi khung rộng, 2 cột trên điện thoại. Chi tiết mở trong tấm đáy .k-modal--wide. */
+.k-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); margin: var(--s3) 0 var(--s5); }
+/* Các lưới liền nhau trong một nhóm: đứng gần nhau. */
+.k-section--group > .k-section:has(> .k-gallery) > .k-section__head { margin: var(--s5) 0 0; }
+.k-gallery:not(:has(> :not(template))) { min-height: 148px; }    /* giữ chỗ một hàng trước khi JS dựng */
+.k-gallery__item {
+  display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; overflow: hidden; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; text-align: left;
+  scroll-margin-block: calc(var(--nav-h) + var(--s4)) var(--s4); transition: border-color var(--dur) var(--ease);
+}
+.k-gallery__pic { display: block; padding: var(--s2); border-bottom: 1px solid var(--line-2); background: var(--bg); }
+.k-gallery__pic svg { display: block; width: 100%; height: auto; }
+.k-gallery__name { flex: 1; padding: var(--s2) var(--s3); font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; }
+@media (hover: hover) {
+  .k-gallery__item:hover { border-color: var(--ink); }
+  .k-gallery__item:hover .k-gallery__name { text-decoration: underline 1px; text-underline-offset: .2em; }
+}
+@media (max-width: 640px) { .k-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } }
+
+/* Tấm chi tiết: hàng cuối đứng yên ở đáy màn, nên bấm Next liên tiếp không phải dời chuột dù hình cao thấp khác nhau. */
+.k-gallery__view > :first-child { margin-top: 0; }
+.k-gallery__view > :last-child, .k-gallery__view > :last-child > :last-child { margin-bottom: 0; }
+.k-gallery__view .k-viz { margin-top: 0; }
+.k-gallery-sheet .k-btn { flex: 1 1 0; min-width: 0; }
+.k-gallery-sheet .k-specimen .k-btn, .k-gallery-sheet .k-viz .k-btn, .k-gallery-sheet .k-stepper .k-btn { flex: none; }
+.k-gallery-sheet .k-gallery__prev { justify-content: flex-start; }
+.k-gallery-sheet .k-gallery__next { flex-direction: row-reverse; justify-content: flex-start; }
+.k-gallery__to { min-width: 0; line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-gallery__count { flex: none; color: var(--ink-3); font: 500 var(--fs-xs)/1 var(--mono); }

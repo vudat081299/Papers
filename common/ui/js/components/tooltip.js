@@ -48,6 +48,8 @@ Kit.define('tooltip', function (Kit) {
     clearTimeout(hideT); clearTimeout(showT);
     if (cur && cur !== el) hide(true);
     cur = el; pinned = !!pin;
+    var host = el.closest('dialog[open]') || document.body;   // ngoài <dialog> đang mở là inert và nằm dưới nó
+    if (tip.parentNode !== host) host.appendChild(tip);
     fill(el, pinned);
     tip.hidden = false;
     tip.classList.toggle('is-pinned', pinned);
@@ -111,11 +113,12 @@ Kit.define('tooltip', function (Kit) {
         if (!e.target.closest('.k-tip')) hide();
       });
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && cur) { hide(true); }
+        if (e.key === 'Escape' && cur) { e.preventDefault(); hide(true); return; }   // Esc: tắt tooltip trước, chưa đóng popup chứa nó
         if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.term:not(a):not(button)')) { e.preventDefault(); show(e.target, true); }
       });
-      addEventListener('scroll', function () { if (cur) { if (pinned) place(cur); else hide(true); } }, { passive: true });
+      addEventListener('scroll', function (e) { if (cur && e.target.contains(cur)) { if (pinned) place(cur); else hide(true); } }, { passive: true, capture: true });
       addEventListener('resize', function () { if (cur) place(cur); });
+      Kit.on('modal', function () { if (cur) hide(true); });
       new MutationObserver(function (ms) {
         ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.matches(SEL)) prep(n); Kit.$$(SEL, n).forEach(prep); } }); });
       }).observe(document.body, { childList: true, subtree: true });

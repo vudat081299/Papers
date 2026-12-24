@@ -15,7 +15,8 @@
   --gap: clamp(20px, 4vw, 56px);
   --pad: clamp(16px, 4vw, 32px);
   --progress-h: 2px;
-  --sheet-w: clamp(560px, 56vw, 920px);
+  --sheet-w: clamp(560px, 56vw, 980px); --sheet-h: 90dvh;   /* tấm đáy: rộng, cao tối đa */
+  --sheet-w-wide: 880px;  /* tấm đáy chứa hình (.k-modal--wide) */
   --sa-b: env(safe-area-inset-bottom, 0px);
   --sa-r: env(safe-area-inset-right, 0px);
 }

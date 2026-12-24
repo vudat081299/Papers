@@ -47,5 +47,6 @@ Kit.define('specimen', function (Kit) {
     bar.appendChild(Kit.codeBlock.copyButton(function () { return text; }));
     box.appendChild(panel);
   }
-  return { init: function () { Kit.$$('.k-specimen').forEach(build); }, build: build };
+  function all(root) { Kit.$$('.k-specimen', root).forEach(build); }
+  return { init: function () { all(); }, mount: all, build: build };
 });

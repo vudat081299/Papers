@@ -9,7 +9,7 @@ Kit.define('quiz', function (Kit) {
   'use strict';
   function setup(q) {
     var opts = Kit.$$('.k-quiz__opt', q), ex = Kit.$('.k-quiz__explain', q);
-    if (!opts.length) return;
+    if (!opts.length || Kit.$('.k-quiz__verdict', q)) return;
     if (ex) ex.hidden = true;
     var verdict = Kit.h('p', { class: 'k-quiz__verdict', tabindex: '-1' });
     if (ex) ex.insertBefore(verdict, ex.firstChild);
@@ -42,5 +42,6 @@ Kit.define('quiz', function (Kit) {
       opts[0].focus();
     });
   }
-  return { init: function () { Kit.$$('.k-quiz').forEach(setup); } };
+  function all(root) { Kit.$$('.k-quiz', root).forEach(setup); }
+  return { init: function () { all(); }, mount: all };
 });

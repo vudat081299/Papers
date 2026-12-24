@@ -11,7 +11,7 @@ html {
   scrollbar-color: var(--sb-thumb) transparent;
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-html.k-lock { overflow: hidden; }
+html.k-lock { overflow: hidden; background: var(--bg-scrim); }   /* dải chừa cho thanh cuộn cũng mờ theo trang */
 body {
   margin: 0;
   background: var(--bg);

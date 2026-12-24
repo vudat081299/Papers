@@ -48,5 +48,5 @@ Kit.define('range', function (Kit) {
     document.addEventListener('input', on);
     document.addEventListener('change', on);
   }
-  return { init: init, sync: sync };
+  return { init: init, mount: init, sync: sync };
 });
