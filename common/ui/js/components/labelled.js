@@ -62,7 +62,7 @@ Kit.define('labelled', function (Kit) {
     function say(node) { ask.replaceChildren.apply(ask, [].concat(node)); }
     function next(lead) {
       if (!test.left.length) { say([lead, Kit.h('b', null, 'Done. '), test.miss ? test.miss + (test.miss > 1 ? ' misses.' : ' miss.') : 'No misses.']); return; }
-      say([lead, 'Find: ', Kit.h('b', null, P[test.left[0]].label), Kit.h('span', { class: 'k-labelled__count' }, (P.length - test.left.length + 1) + ' / ' + P.length)]);
+      say([lead, 'Find: ', Kit.h('b', null, P[test.left[0]].label), ' ', Kit.h('span', { class: 'k-labelled__count' }, (P.length - test.left.length + 1) + ' / ' + P.length)]);
     }
     function pick(i) {
       if (!test) { cur = cur === i ? null : i; paint(); return; }

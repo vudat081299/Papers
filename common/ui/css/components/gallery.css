@@ -3,8 +3,11 @@
 .k-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); margin: var(--s3) 0 var(--s5); }
 /* Các lưới liền nhau trong một nhóm: đứng gần nhau. */
 .k-section--group > .k-section:has(> .k-gallery) > .k-section__head { margin: var(--s5) 0 0; }
-.k-gallery:not(:has(> :not(template))) { min-height: 148px; }    /* giữ chỗ một hàng trước khi JS dựng */
-.k-gallery:not(:has(> :not(template))):has(> template:nth-of-type(5)) { min-height: 308px; }    /* từ 5 ô: hai hàng */
+/* Giữ chỗ trước khi JS dựng (lúc ấy chưa có class k-gallery): số hàng (--rows) đếm theo số template, cao một ô: 149px; điện thoại: 32vw + 21px. */
+[data-k-gallery]:not(.k-gallery) { --rows: 1; margin: var(--s3) 0 var(--s5); min-height: calc(var(--rows) * (149px + var(--s3)) - var(--s3)); }
+[data-k-gallery]:not(.k-gallery):has(> template:nth-of-type(5)) { --rows: 2; }
+[data-k-gallery]:not(.k-gallery):has(> template:nth-of-type(9)) { --rows: 3; }
+[data-k-gallery]:not(.k-gallery):has(> template:nth-of-type(13)) { --rows: 4; }
 .k-gallery__item {
   display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; overflow: hidden; cursor: pointer;
   border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; text-align: left; box-shadow: var(--shadow-1);
@@ -25,8 +28,14 @@
 @keyframes k-th-flow { to { stroke-dashoffset: -84; } }
 @media (max-width: 640px) {
   .k-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
-  .k-gallery:not(:has(> :not(template))):has(> template:nth-of-type(5)) { min-height: 460px; }
-  .k-gallery:not(:has(> :not(template))):has(> template:nth-of-type(7)) { min-height: 616px; }
+  [data-k-gallery]:not(.k-gallery) { min-height: calc(var(--rows) * (32vw + 21px + var(--s2)) - var(--s2)); }
+  [data-k-gallery]:not(.k-gallery):has(> template:nth-of-type(3)) { --rows: 2; }
+  [data-k-gallery]:not(.k-gallery):has(> template:nth-of-type(5)) { --rows: 3; }
+  [data-k-gallery]:not(.k-gallery):has(> template:nth-of-type(7)) { --rows: 4; }
+  [data-k-gallery]:not(.k-gallery):has(> template:nth-of-type(9)) { --rows: 5; }
+  [data-k-gallery]:not(.k-gallery):has(> template:nth-of-type(11)) { --rows: 6; }
+  [data-k-gallery]:not(.k-gallery):has(> template:nth-of-type(13)) { --rows: 7; }
+  [data-k-gallery]:not(.k-gallery):has(> template:nth-of-type(15)) { --rows: 8; }
 }
 
 /* Đang tìm (gallery-find.js): chỉ còn tên nhóm và các ô khớp, các nhóm đứng sát nhau. */

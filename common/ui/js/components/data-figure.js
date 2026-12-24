@@ -73,7 +73,8 @@ Kit.define('data-figure', function (Kit) {
     if (fig.__kRaw || !src) return;
     fig.__kRaw = fig.cloneNode(true); fig.__kBuild = fn;
     if (!stage) { stage = Kit.h('div', { class: 'k-viz__stage' }); fig.insertBefore(stage, src); }
-    var text = src.textContent;
+    var text = src.textContent, head = Kit.$(':scope > .k-viz__head', fig);
+    if (!head) { head = Kit.h('header', { class: 'k-viz__head' }); fig.prepend(head); }      // hình không có tiêu đề vẫn có chỗ cho nút
     src.remove();
     try {
       var data;
@@ -83,6 +84,7 @@ Kit.define('data-figure', function (Kit) {
       if (!e || !e.bad) console.error(e); else console.error('Kit data-figure: ' + e.bad, fig);
       stage.replaceChildren(Kit.h('div', { class: 'k-callout k-callout--danger', role: 'alert' }, [Kit.h('p', { class: 'k-callout__title', lang: 'en' }, 'Figure data problem'), Kit.h('p', null, (e && e.bad) || 'Không dựng được hình; xem console.')]));
     }
+    if (!head.children.length) head.remove();
     fig.classList.add('is-ready');
     V.a11y(fig); V.dock(fig);
     if (Kit.$('input.k-range', fig)) { if (Kit.range) Kit.range.mount(fig); else Kit.use('range'); }
