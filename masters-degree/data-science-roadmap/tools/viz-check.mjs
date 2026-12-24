@@ -3,7 +3,7 @@
  * Vì sao cần: `gate.mjs` đọc HTML như VĂN BẢN nên không cổng nào biết một nhãn SVG có
  * đè lên nhãn khác hay không. Bốn lỗi tìm được 2026-08-20 đều thuộc loại đó, và cái đầu
  * tiên do CHỦ TRANG nhìn thấy — tức phép kiểm này đang nằm trong mắt người, không nằm
- * trong repo (`CLAUDE.md` gốc repo, luật 1). File này đưa nó vào repo.
+ * trong repo. File này đưa nó vào repo.
  *
  * Cách chạy: node tools/viz-check.mjs [--json]
  * Cần Chrome trên máy. Không có Chrome thì nó KHÔNG nổ — in một dòng rồi thoát 0, vì

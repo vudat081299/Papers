@@ -438,7 +438,7 @@ table.mini th{font-weight:600;background:var(--sunk)}
   <p class="lede">Trang học của đồ án: giải thích từng khái niệm từ trực giác và hướng dẫn làm từ đầu tới cuối, trên 9.880 trận Premier League 2000/01–2025/26.</p>
   <ul class="lede-list">
     <li>Đi cùng mẫu “Giám sát Premier League 2000–2026” (<code>epl-performance-monitoring</code>) trong <a href="../../step-planner/">Step Planner</a>: mẫu là checklist và chỗ bạn ghi, trang này là nơi có giải thích, lệnh, số đích và bẫy. Các mục đi theo thứ tự <span data-tpl-n>các</span> bước của mẫu.</li>
-    <li>Đáp án tham chiếu là <a href="https://github.com/vudat081299/vudat081299.github.io/tree/main/masters-degree/data-management-visualization/starter"><code>starter/</code></a>: hệ thống bạn dựng phải ra đúng các số của nó. Mọi số trên trang là số thật từ một lần chạy starter.</li>
+    <li>Đáp án tham chiếu là <a href="https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/starter"><code>starter/</code></a>: hệ thống bạn dựng phải ra đúng các số của nó. Mọi số trên trang là số thật từ một lần chạy starter.</li>
     <li>Dữ liệu: bộ trận của Reza Asadi trên Zenodo (CC BY-NC 4.0) và bảng thay HLV trên Wikipedia (CC BY-SA 4.0).</li>
   </ul>
   <figure class="dg2">
@@ -713,7 +713,7 @@ table.mini th{font-weight:600;background:var(--sunk)}
 <details class="fold appendix" id="repo">
   <summary>Cây repo của starter</summary>
   <div class="fold-body">
-  <p class="sub">Cây của <a href="https://github.com/vudat081299/vudat081299.github.io/tree/main/masters-degree/data-management-visualization/starter"><code>starter/</code></a>, và chỗ mỗi phần sẽ nằm khi lên lakehouse. Repo nhóm (bản chép <a href="https://github.com/vudat081299/vudat081299.github.io/tree/main/masters-degree/data-management-visualization/project/premier-league-tracker"><code>project/premier-league-tracker/</code></a>) đã có khung thư mục <code>dbt/</code>, <code>infra/</code>, <code>pipelines/</code>, <code>bi/superset/</code>.</p>
+  <p class="sub">Cây của <a href="https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/starter"><code>starter/</code></a>, và chỗ mỗi phần sẽ nằm khi lên lakehouse. Repo nhóm (bản chép <a href="https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/project/premier-league-tracker"><code>project/premier-league-tracker/</code></a>) đã có khung thư mục <code>dbt/</code>, <code>infra/</code>, <code>pipelines/</code>, <code>bi/superset/</code>.</p>
   <div class="box"><ul class="tree" id="tree" aria-label="Cây thư mục của starter"></ul></div>
   <h3>Từ thư mục trên máy tới lakehouse</h3>
   <div class="tbl-wrap" data-tbl="repo_map"></div>
@@ -789,7 +789,7 @@ table.mini th{font-weight:600;background:var(--sunk)}
     if (text != null) n.textContent = text;
     return n;
   }
-  /* Chỉ trường tên kết thúc bằng _html được vào innerHTML (REPO-001). */
+  /* Chỉ trường tên kết thúc bằng _html được vào innerHTML. */
   function html(node, obj, key) {
     if (!/_html$/.test(key)) throw new Error('Không đưa trường ' + key + ' vào innerHTML');
     node.innerHTML = obj[key] || '';
@@ -1306,7 +1306,7 @@ table.mini th{font-weight:600;background:var(--sunk)}
     return box;
   }
   /* Code trích (có src, do tools/sync-build-data.py điền từ file + fn) vào khối gập; mục chỉ có file thì thành link GitHub. */
-  var STARTER_URL = 'https://github.com/vudat081299/vudat081299.github.io/blob/main/masters-degree/data-management-visualization/starter/';
+  var STARTER_URL = 'https://github.com/vudat081299/Papers/blob/main/masters-degree/data-management-visualization/starter/';
   function codeFold(c) {
     var f = frag(), pre = el('pre', 'code');
     pre.appendChild(el('code', null, c.src));

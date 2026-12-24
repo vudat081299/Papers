@@ -191,8 +191,7 @@ không phải chip xanh lá đặc (xanh dương là màu ưu tiên của chủ 
 14/08/2026 · `masters-degree/data-science-roadmap/data-science-roadmap.html`, `masters-degree/data-science-roadmap/tools/build-roadmap.mjs`, `masters-degree/data-science-roadmap/roadmap.html`
 
 Mỗi bài có quiz ở dưới, dạng carousel một câu mỗi lần, tua trái phải; chọn đáp án không tự chuyển câu,
-trả lời hết mới chấm. Ở `roadmap.html` quiz mở bằng popup theo khuôn modal của `facts/index.html`
-(design.md §10).
+trả lời hết mới chấm. Ở `roadmap.html` quiz mở bằng popup (design.md §10).
 
 ## DS-031 · Ô quiz là card của kit, chỉ khác một bậc bóng
 14/08/2026 · `masters-degree/data-science-roadmap/data-science-roadmap.html`
@@ -204,8 +203,7 @@ hơn; không viền đen 2px, không neumorphism. Chỉ áp cho trang chính; po
 ## DS-032 · Cổng trượt thì không lên web
 04/08/2026 · `masters-degree/data-science-roadmap/tools/check.sh`
 
-Chủ trang: "chặn push nếu cổng trượt". Nay `tools/check.sh` chạy lúc commit và ở CI, và deploy chờ CI
-xanh (REPO-014, REPO-017); không còn hook pre-push riêng.
+Chủ trang: "chặn push nếu cổng trượt". `tools/check.sh` chạy trước mỗi commit; đỏ thì không push, vì push `main` là deploy.
 
 ## DS-033 · Tài liệu chỉ ghi trạng thái hiện tại
 04/08/2026 · `masters-degree/data-science-roadmap/CLAUDE.md`, `masters-degree/data-science-roadmap/docs/*.md`

@@ -22,7 +22,7 @@
      node tools/gate.mjs --where <id> in dải dòng của một bài, để sed/Read đúng chỗ
      node tools/gate.mjs --advice     in cả phần khuyến nghị (không chặn commit)
      node tools/gate.mjs --gates      in danh sách cổng đang chạy
-     node tools/gate.mjs --ci         tools/check.sh dùng (lúc commit và ở CI): nghiêm hơn một bậc
+     node tools/gate.mjs --ci         tools/check.sh dùng (trước commit): nghiêm hơn một bậc
 
    Các file đi kèm:
      read-html.mjs   luật đọc dữ liệu ra khỏi HTML (dùng chung)
@@ -278,7 +278,7 @@ if (has('--write')) {
 } else if (tocOnDisk !== tocWanted) {
   // Lúc đang sửa thì số dòng cũ chỉ là nhắc nhở. Nhưng lúc COMMIT thì không: bản commit
   // phải mang mục lục có số dòng đúng, nếu không thì phiên sau mở sai đoạn. `--ci` (tools/check.sh
-  // dùng, lúc commit và ở CI) nâng nó thành lỗi chặn.
+  // dùng, trước commit) nâng nó thành lỗi chặn.
   (has('--ci') ? F : W)('G-TOC-STALE: TOC.md còn số dòng cũ (cấu trúc vẫn đúng) — `node tools/gate.mjs --write` rồi `git add TOC.md`');
 }
 
@@ -346,8 +346,8 @@ if (rmErr) {
      thứ ba hoặc thứ tư thì trang chỉ tạo NHẬN BIẾT — đọc xong không kiểm được mình
      hiểu chưa — và đó chính là lý do phải gọi nó là visual syllabus thay vì khoá học.
      Cổng này tồn tại vì hợp đồng đó (DS-002) từng chỉ nằm trong HANDOFF suốt nhiều phiên
-     mà không có gì canh: hợp đồng trong đầu người thì phiên sau không biết nó tồn tại
-     (CLAUDE.md gốc repo, luật 1). Chỉ NHẮC, không chặn: bước good/skim mặc định bị ẩn nên không cần
+     mà không có gì canh: hợp đồng trong đầu người thì phiên sau không biết nó tồn tại.
+     Chỉ NHẮC, không chặn: bước good/skim mặc định bị ẩn nên không cần
      đủ bốn vật, và cổng chỉ đếm bước core. */
   const four = LEAVES.filter(l => l.p === 'core').map(l => {
     const s = RM.sums[l.id] || {};

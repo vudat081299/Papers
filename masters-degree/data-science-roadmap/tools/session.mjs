@@ -72,7 +72,7 @@ function node(...args) {
   catch (e) { return { ok: false, out: (e.stdout || '') + (e.stderr || '') }; }
 }
 
-/* Trạng thái làm việc của ĐÚNG thư mục này, không phải cả repo — commit ở cashy/
+/* Trạng thái làm việc của ĐÚNG thư mục này, không phải cả repo — commit ở thư mục khác
    không liên quan gì tới trang DS. */
 function dirtyHere() {
   const s = git('status', '--porcelain', '--', '.');
@@ -133,8 +133,7 @@ function latestSession() {
   return m ? m[0] : null;
 }
 
-/* Mã kế tiếp trong DECISIONS.md (DS-NNN). Mã là duy nhất trong cả repo, và
-   `tools/decisions.py check` ở gốc repo bắt mã trùng. */
+/* Mã kế tiếp trong DECISIONS.md (DS-NNN). Mã là duy nhất trong cả repo. */
 function nextDecisionId() {
   if (!existsSync(DECISIONS)) return 'DS-001';
   const ns = [...readFileSync(DECISIONS, 'utf8').matchAll(/^##+ DS-(\d{3})\b/gm)].map(m => +m[1]);
@@ -219,7 +218,7 @@ async function start() {
   }
   if (existsSync(DECISIONS)) {
     console.log(DIM('· chủ trang đã chốt gì: DECISIONS.md — tra theo file: ')
-      + B('python3 ../../tools/decisions.py find <file>'));
+      + B('grep -n <file> DECISIONS.md'));
     console.log('');
   }
 
@@ -329,7 +328,7 @@ function close() {
   if (changed('tools/')) need.push(['node tools/gate.test.mjs', 'bạn đã sửa tools/ — test cổng phải xanh']);
   if (changed('data-science-roadmap.html')) need.push(['node tools/gate.mjs --write', 'sinh lại TOC.md rồi `git add TOC.md`']);
   if (changed('LEARNING-LOG.md')) need.push(['node tools/learn.mjs --write', 'sinh lại khối summary của sổ học']);
-  if (changed('DECISIONS.md')) need.push(['python3 ../../tools/decisions.py write', 'sinh lại mục lục, rồi chạy `… check`']);
+  if (changed('DECISIONS.md')) need.push(['grep -n "^- DS-\\|^## DS-" DECISIONS.md', 'mục lục đầu file phải khớp các mục']);
   console.log(B('Chạy trước khi commit'));
   for (const [cmd, why] of need) console.log(`    ${cmd.padEnd(32)} ${DIM('# ' + why)}`);
   console.log('');
@@ -362,7 +361,7 @@ function close() {
   console.log(B('Hai file còn lại') + DIM('  — mỗi thứ đúng một chỗ, đừng tả một việc ở hai file'));
   console.log('    · còn việc dở?  → ' + B('HANDOFF.md') + DIM('  ## ĐANG LÀM · ## CHƯA LÀM · ## NỢ · ## CHỜ CHỦ TRANG'));
   console.log('    · chủ trang vừa chốt hay đảo một điều? → ' + B('DECISIONS.md') + DIM(`  mục mới: ${nextDecisionId()}`));
-  console.log(DIM('      thay một quyết định cũ: xoá mục cũ, mục mới ghi "· thay cho <mã cũ>" (khuôn ở tools/decisions.py).'));
+  console.log(DIM('      thay một quyết định cũ: xoá mục cũ, mục mới ghi "· thay cho <mã cũ>".'));
   console.log(DIM('      Chỉ ghi thứ chủ trang chốt, không ghi lựa chọn của agent.'));
   console.log('');
   if (dang && !dang.empty) {
@@ -379,7 +378,7 @@ function close() {
   console.log(`    ${kind}(ds-roadmap): <việc>`);
   console.log(DIM('    loại: feat (thêm năng lực) · fix (sửa lỗi) · docs (chỉ tài liệu) · chore (công cụ, không đổi trang)'));
   console.log('');
-  console.log(DIM('Commit chạy tools/check.sh; push lên main thì CI chạy lại cổng, xanh mới deploy.'));
+  console.log(DIM('Trước commit: git add rồi sh tools/check.sh; push lên main là deploy.'));
   console.log('');
 }
 

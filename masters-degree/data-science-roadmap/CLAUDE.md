@@ -54,7 +54,7 @@ Bốn luật:
 3. Mỗi mẩu nội dung đúng một nguồn; cần bản tra cứu thì sinh ra. HTML đang tiến tới chỉ còn design và layout
    (DS-004): đừng tự tách bài học, nhưng nội dung mới đặt ngay ở `data/` — trang fetch tương đối, vẫn chạy khi
    fetch hỏng, và `read-html.mjs` có hàm đọc file đó.
-4. `LEARNING-LOG.md` là dữ liệu, không phải nội dung trang (§13).
+4. `LEARNING-LOG.md` là dữ liệu riêng ở máy, không phải nội dung trang (§13).
 
 Định thêm một mục vào file này thì xem trước nó có thuộc một file trong `docs/` không.
 
@@ -67,10 +67,10 @@ node tools/audit.mjs                # riêng lịch học
 node tools/build-roadmap.mjs        # riêng roadmap.html; --stamp đóng dấu lại tóm tắt
 node tools/learn.mjs                # sổ học; --add, --sync, --write, --check
 node tools/viz-check.mjs            # hình có đọc được không; cần Chrome
-sh tools/check.sh                   # cổng lúc commit và ở CI
+sh tools/check.sh                   # chạy tay trước mỗi commit
 ```
 
-- `tools/check.sh` tự chạy khi commit có file của thư mục này và ở CI mỗi lần push; deploy chờ CI (REPO-017).
+- Commit có file của thư mục này thì chạy `tools/check.sh` trước, sau khi `git add`; không có gì tự chạy nó.
 - `viz-check.mjs` không nằm trong `check.sh` vì cần Chrome: chạy nó khi thêm hoặc sửa hình.
 - Cổng không thấy layout: sửa giao diện thì mở trang bằng mắt (design.md §8).
 
@@ -174,16 +174,17 @@ mỗi bài có kết quả kiểm được; mạch chính sạch (§7); không �
 - `HISTORY.md`: mỗi phiên một mục mới trên đầu — đã sửa gì, cố ý không sửa gì và vì sao. Không sửa mục cũ.
 - `HANDOFF.md`: chỉ việc dở, đủ bốn mục (trống thì "Không có."), mỗi việc một `###` tự nói nó là gì; xong thì xoá.
   Việc đang làm ghi cả phạm vi chủ trang đã duyệt và câu chưa quyết.
-- `DECISIONS.md`: chỉ điều chủ trang chốt hoặc xác nhận; không chắc thì đừng ghi. Khuôn và cách thay một quyết
-  định: đầu `tools/decisions.py` ở gốc repo.
+- `DECISIONS.md`: chỉ điều chủ trang chốt hoặc xác nhận; không chắc thì đừng ghi. Khuôn: theo các mục đang có,
+  thêm một dòng ở mục lục đầu file; thay một quyết định thì xoá mục cũ, mục mới ghi `· thay cho <mã cũ>`.
 - Commit: `<loại>(ds-roadmap): <việc, tiếng Việt, không chấm cuối>`; loại `feat`, `fix`, `docs` (chỉ `.md`),
   `chore` (công cụ). Chạm cả nội dung lẫn công cụ thì tách hai commit.
-- Push `main` là deploy; CI chạy lại mọi cổng, đỏ thì web giữ bản cũ (REPO-014).
+- Push `main` là deploy, không có lớp chặn nào sau đó: `tools/check.sh` đỏ thì đừng push.
 - Hay có phiên song song: file đổi so với lúc đọc thì đọc lại vùng sắp sửa; đừng commit hộ phiên khác.
 
 ## 13. Sổ học (`Notes`)
 
 - `LEARNING-LOG.md` giữ phản hồi của chủ trang, người vừa viết vừa học trang này. Agent ghi, chủ trang nói.
+  File nằm ở máy, `.gitignore` chặn (repo public); chưa có thì `node tools/learn.mjs --write` tạo.
 - `node tools/learn.mjs --add <id> <loại> <nội dung>` khi chủ trang nhắc tới một bài; `--sync` trộn bản xuất từ trang.
 - Sáu loại: `m1`, `m2`, `m3` (mức), `tac` (đọc mà không hiểu), `go` (đã gỡ), `ghi`.
 - `tac` đáng giá nhất: ≥2 bài tắc cùng một khái niệm là khái niệm đó dạy muộn hơn chỗ cần dùng (`G-LEARN`).

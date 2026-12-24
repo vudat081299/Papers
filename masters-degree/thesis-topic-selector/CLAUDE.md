@@ -21,8 +21,7 @@ Quyết định: [DECISIONS.md](DECISIONS.md).
 3. Không lọc im lặng, không đánh lại số `#N`. Đề tài bị loại vẫn ghi tên và verdict trong changelog; đề tài
    `PHAI_SIET_LAI` thì viết lại câu hỏi, không xoá.
 4. Mọi đề tài có `src` (`ai:<model>` · `ext:<đơn vị> · <loại> · <năm>` · `mix:<model> ← <nguồn>`). Với `ai:*`,
-   mọi tên bộ dữ liệu và phát biểu trong `d.why` mặc định `CHƯA KIỂM` (cờ `F37`). Xuất xứ đề tài cũ: đọc
-   trailer `Co-Authored-By` của commit đầu tiên chứa `id` ấy. Không thêm hậu tố ngày vào `src`.
+   mọi tên bộ dữ liệu và phát biểu trong `d.why` mặc định `CHƯA KIỂM` (cờ `F37`). Không thêm hậu tố ngày vào `src`.
 5. Đừng dán cả output của `calibrate.js` đè lên §1b; cột "Hệ quả" viết tay, chỉ sửa đúng dòng cần sửa.
 6. Số đếm ở phần giới thiệu do trang tự tính (`data-stat` + `fillStats()`); đừng gõ tay.
 7. Mọi DOI, mã arXiv và con số trích dẫn được tra lại bằng một lượt độc lập trước khi ghi lên trang.

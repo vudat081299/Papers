@@ -11,10 +11,9 @@ không cổng riêng.
 Cả hai trang tự mang CSS/JS trong file; chỉ nạp font Google và KaTeX từ jsDelivr. Mở trực tiếp
 là chạy. Theme và tiến độ đọc lưu ở `localStorage` của từng trang.
 
-Liên kết: hai trang được niêm yết ở trang chủ qua `data/collection.json` (section Master's
-Degree); `fraud-detection-project.html` trỏ sang trang dạy Data Science
+Liên kết: hai trang được niêm yết ở trang chủ qua `data/collection.js` (mục Master's
+Courses); `fraud-detection-project.html` trỏ sang trang dạy Data Science
 (`../data-science-roadmap/`), còn `../system-analysis-design/` trỏ về `business-analytics.html`.
 Đổi tên hay dời một trang thì sửa cả những chỗ trỏ tới nó.
 
-Cổng: không có cổng riêng. Thứ duy nhất soi thư mục này là cổng trang chủ
-(`tools/lint-collection.py`), và nó chỉ kiểm link từ danh mục tới trang còn sống.
+Cổng: không có cổng riêng. Đo trang bằng `node tools/smoke.cjs <trang>` ở gốc repo.

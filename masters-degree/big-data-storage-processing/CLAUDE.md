@@ -2,14 +2,14 @@
 
 - Một trang tự chứa, `big-data-storage-processing.html`: dạy lại môn Lưu trữ và xử lý dữ liệu lớn theo đúng
   thứ tự các file slide (1, 2, 3.1, 3.3, 4.1, 4.2, 4.3, 4.6, 5 … 10).
-- Chỉ nạp font Google. Không build, mở thẳng là chạy. Có mục trên trang chủ (section Master's Degree).
+- Chỉ nạp font Google. Không build, mở thẳng là chạy. Có mục trên trang chủ (mục Master's Courses).
 - Một bản giao diện (BIGDATA-003): khung theo trang chủ (trắng pha xanh, đen pha xanh, xanh lá để nhấn; tiêu đề
   Space Grotesk); màu chặng dịu chỉ trong sơ đồ và nhãn chặng; khung chú ý xanh dương / hổ phách.
 - Nút `#readBtn` "Đọc liền" (`aria-pressed`) mở mọi khối Chi tiết `details.deep`; đáp án `.quiz` vẫn gập để người đọc tự trả lời trước.
 - Trạng thái Đọc liền lưu ở `localStorage['bd-read-all']` (`'1'` = bật). Bật/tắt giữ nguyên chỗ đang đọc.
 - Máy ≤ 640px nút chỉ còn biểu tượng; thanh trên ở 320px không được tràn ngang.
-- Không có cổng riêng. Cổng tĩnh của `pages/` chạy tay được, với đường dẫn tuyệt đối:
-  `python3 pages/tools/lint-pages.py "$PWD/masters-degree/big-data-storage-processing/big-data-storage-processing.html"`.
+- Không có cổng riêng. Đo trang (server đang chạy ở gốc repo):
+  `node tools/smoke.cjs masters-degree/big-data-storage-processing/big-data-storage-processing.html`.
 
 ## Cấu trúc trang
 
@@ -28,7 +28,7 @@
 - Đoạn văn tối đa ba câu. Cơ chế vẽ được thì vẽ bằng SVG inline, không nhúng ảnh slide.
 - `id` trong bài bắt đầu bằng id của bài: `b5-…`, `b4-3-…`.
 
-## Hai độ sâu đọc (REPO-026)
+## Hai độ sâu đọc
 
 - Trang có hai chế độ: khung xương (mặc định, mọi khối Chi tiết gập) và Đọc liền (mở hết).
 - Khung xương dẫn đường: người đọc thấy cả bài, thấy chỗ đáng đào, rồi tự mở chi tiết.
@@ -47,7 +47,7 @@ Khung xương đạt khi:
 - Sơ đồ chỉ vào khối gập khi nó minh hoạ chi tiết, không phải cơ chế lõi.
 - Chỉ báo cỡ: thân mục để mở (ngoài đầu bài, bản đồ, thẻ, Nhớ, câu hỏi quiz) khoảng 30–40% số chữ của bài,
   không tính đáp án quiz; cả khung xương thường 50–65%.
-- Tỉ lệ chỉ để phát hiện bài lệch xa, không phải đích (REPO-027): không cắt khung xương cho đạt số; thứ cần để
+- Tỉ lệ chỉ để phát hiện bài lệch xa, không phải đích: không cắt khung xương cho đạt số; thứ cần để
   hiểu cơ chế (bước, con số, ví dụ mà lời giải thích dựa vào) ở lại khung xương.
 
 Đọc liền đạt khi:

@@ -439,8 +439,7 @@ Cổng không thấy layout. Sửa giao diện thì mở trang; sửa chữ hay 
 
 - Cách mở: serve thẳng từ gốc repo (`python3 -m http.server`), rồi vào
   `http://localhost:<cổng>/masters-degree/data-science-roadmap/data-science-roadmap.html`.
-- Pane preview của Claude Code đọc `.claude/launch.json` cục bộ (không nằm trong git). Server chạy mà 404 mọi đường
-  dẫn thì kiểm `ps` xem tiến trình có bị sandbox bọc trước khi đi sửa config.
+- Server chạy mà 404 mọi đường dẫn thì kiểm `ps` xem tiến trình có bị sandbox bọc trước khi đi sửa config.
 - Screenshot khi cuộn sâu, khi có lớp phủ mở, hay khi có canvas z-index cực cao (`#dsConfetti`) ra khung đen: giới
   hạn của pane. Đọc DOM/CSS thay vì tin ảnh (`querySelectorAll`; `getImageData(0,0,1,1)` của canvas). Muốn thấy
   khối ở cuối bài thì xoá các khối đứng trước trong DOM rồi cuộn lên.
@@ -548,7 +547,7 @@ Bẫy, giữ nguyên cách chữa:
 - Margin dọc trong quiz trỏ vào `--ds-sp-*` (§0.6); `roadmap.html` khai sẵn `--ds-sp-text` / `--ds-sp-block`.
 - Popup roadmap: mount vào một div con rồi `#quizModalBody .ds-quiz{border:0;background:none;padding:0;margin:0;
   box-shadow:none}`, để không lồng hai khung. Popup ẩn tiêu đề "Kiểm tra nhanh" vì đầu modal đã ghi tên bài.
-- Popup ở roadmap là modal của kit (`wb-overlay--blur` + `wb-modal`, như `facts/index.html`), khác ngăn tóm tắt
+- Popup ở roadmap là modal của kit (`wb-overlay--blur` + `wb-modal`), khác ngăn tóm tắt
   (không phủ). Kit cho `.wb-overlay` z-index 100, `.wb-drawer` 101, nên `#quizModal` nâng lên `z-index: 200`.
 - Đóng bằng ✕, Esc hoặc bấm nền. Bấm nền dùng chốt `pointerdown` + `pointerup`, để kéo chữ ra nền không đóng oan.
   Esc đóng popup trước, rồi mới tới ngăn.

@@ -7,7 +7,20 @@ Việc còn dở không nằm ở đây mà ở [HANDOFF.md](HANDOFF.md). Quyế
 [DECISIONS.md](DECISIONS.md) — đoạn nhật ký nào đã thành một mục ở đó thì trong file này chỉ còn
 một dòng "→ quyết định DS-…".
 
+Mục cũ nhắc hook, `install-hooks.sh`, `launch.json`, CI, `deploy.yml`: những thứ đó không còn. Cách chạy cổng hiện nay ở
+[CLAUDE.md](CLAUDE.md) §3.
+
 ---
+
+## Phiên 2026-12-24 (aj) — thư mục đứng độc lập trong repo này
+
+- Bỏ tham chiếu tới công cụ, mã quyết định và trang không có ở đây (tài liệu, chú thích code, `session.mjs`). `tools/check.sh` chạy tay trước commit.
+- `LEARNING-LOG.md` là sổ riêng ở máy, `.gitignore` chặn; chưa có thì `learn.mjs --write` tạo sổ trống. `gate.test.mjs` tự dựng sổ trống
+  trong sân tạm: trước đó nó hỏng ngay từ đầu vì thiếu file này.
+
+### Cố ý KHÔNG làm trong phiên này
+
+- Không viết lại các mục cũ, chỉ sửa đường dẫn và tham chiếu chết.
 
 ## Phiên 2026-11-09 (ai-quiz) — rà ngân hàng câu hỏi, ưu tiên chặng 0–5 và phần đã rà của chặng 7
 
@@ -221,7 +234,7 @@ Rà các chặng chủ trang học trước (0–2) và mọi chặng nặng to�
 
 ## Phiên 2026-09-29 (af) — bỏ hook riêng, tài liệu viết ngắn
 
-Chủ repo thấy tài liệu và bộ hook phức tạp quá mức (REPO-017, REPO-018).
+Chủ repo thấy tài liệu và bộ hook phức tạp quá mức.
 
 - Bỏ `tools/hooks/`, `install-hooks.sh`, `hook-state.mjs` và cổng `G-HOOK`. `tools/check.sh` giữ hai việc
   của hook cũ: chặn commit sửa HTML mà sản phẩm sinh lại chưa add, và chạy `gate.test.mjs` khi `tools/` đổi
@@ -249,9 +262,9 @@ Phần chạm thư mục này:
 - **`tools/check.sh` chạy `gate.mjs --ci`.** Đó là lối vào GitHub Actions gọi, và nó chạy cổng không
   `--ci`, nên G-ROADMAP và G-TOC-STALE chỉ nhắc ở CI trong khi pre-commit và pre-push chặn: thêm một
   dòng vào `roadmap.html` thì `gate.mjs` thoát 0, `gate.mjs --ci` thoát 1. CI là lớp quyết định
-  deploy (REPO-014), nên nó không được lỏng hơn máy.
-- **`<title>` về lại tiếng Việt** (DS-016). 82271b1 đổi nó sang tiếng Anh theo REPO-016 của gốc repo;
-  REPO-016 nay ghi ngoại lệ cho thư mục này.
+  deploy, nên nó không được lỏng hơn máy.
+- **`<title>` về lại tiếng Việt** (DS-016). 82271b1 đổi nó sang tiếng Anh theo luật ngôn ngữ của gốc repo;
+  luật ấy nay ghi ngoại lệ cho thư mục này.
 - **`HANDOFF.md`**: hai câu kể phiên trước viết lại thành trạng thái hiện tại; không đổi việc nào.
 - `tools/install-hooks.sh`: comment trỏ đúng "luật bất di bất dịch 3", và kể cả `.claude/rules/`.
 
@@ -372,7 +385,7 @@ có hook thì được thêm đúng một, chạy lại không thêm nữa.
   tuyến "chủ trang vừa chốt / đảo một điều".
 - §12 viết lại quanh ba file phiên (bảng "file · ghi gì · khi nào" + luật của từng file). Số
   mục không đổi — `G-DOC` đọc §4, `hook-state.mjs` và các hook trỏ §3, §6, §8, §12.
-- §3 trỏ `../../tools/install-hooks.sh` thay cho lối cũ qua `facts/`, và nói một lệnh là đủ.
+- §3 trỏ `../../tools/install-hooks.sh` thay cho lối cũ, và nói một lệnh là đủ.
 - Ba chỗ sai có sẵn sửa luôn: dòng "sửa lịch" ở §0a trỏ `docs/editing.md` việc 4 (đó là việc
   thêm nhánh phụ); §7 còn gọi `t-stack` (đã đổi tên thành `r-stack`); `G-ROADMAP-4` ghi ngăn
   phải "44% ≈ 634px, vừa ~78 ký tự" trong khi 44% chỉ vừa ~72 — con số đang chạy là 47% ≈ 677px.
@@ -414,7 +427,7 @@ Chép lại để không mất gì; dòng nào đã thành quyết định thì 
   ```
   hoặc bấm **Notes** trên trang (phím `n`) → tải bản xuất → `node tools/learn.mjs --sync`.
   Mở một hình bất kỳ:
-  `https://vudat081299.github.io/masters-degree/data-science-roadmap/data-science-roadmap.html#/<id>`
+  `https://vudat081299.github.io/Papers/masters-degree/data-science-roadmap/data-science-roadmap.html#/<id>`
   Bằng chứng duy nhất đang có thuộc loại này: (aa) — chủ trang **chưa học bài nào** mà vẫn đọc
   đúng cả ba ca của hình `broadcast`. 15 hình còn lại chưa có bằng chứng tương đương, và đó là
   trạng thái bình thường, không phải nợ.
@@ -1435,7 +1448,7 @@ nếu mở được pane thì nên nhìn một lượt** — số đo không tha
 
 Yêu cầu chủ trang: mỗi bài có câu hỏi trắc nghiệm ở dưới, **đủ phủ kiến thức chính**, dạng
 **collapse/carousel** (bấm thì câu tua trái/phải), **chọn đáp án KHÔNG tự chuyển câu**, làm hết
-thì **chấm điểm**. Ở **roadmap** thì không để dưới bài mà làm **popup** (tham khảo `facts/index.html`).
+thì **chấm điểm**. Ở **roadmap** thì không để dưới bài mà làm **popup**.
 Minimalism, dùng skill web-builder, cập nhật docs, verify → commit → push.
 
 ### 1. Một module carousel, chạy ở HAI trang
@@ -1527,7 +1540,7 @@ hiểu **bộ điều phối**; `session.mjs` thì chưa, nó vẫn tìm chuỗi
 False negative này không vô hại: nó đẩy người đọc đi chạy `tools/install-hooks.sh`, và theo
 `CLAUDE.md` **gốc repo** thì cài lại bằng script của project con là đúng thao tác xoá bộ
 điều phối. → luật chuyển sang `tools/hook-state.mjs`, cả `gate.mjs` và `session.mjs` import.
-Thông báo "chưa cài" giờ in **hai lệnh, đúng thứ tự** (project trước, `facts/` sau).
+Thông báo "chưa cài" giờ in **hai lệnh, đúng thứ tự** (project trước, gốc repo sau).
 
 ### 4. `launch.json` cài vào HAI chỗ (nợ cũ, hoá ra chưa xong hẳn)
 
@@ -1594,7 +1607,7 @@ handler modal của trang chính, nên `gate --write` để `roadmap.html` "khô
 (Ba chỗ file này có chuỗi ".wb-overlay" là **văn bản bài học** đang giảng đúng hiện tượng
 này, không phải code.)
 
-Cùng lỗi còn ở 5 nơi khác trong repo (web-builder/app.js, facts/app.js, 3 trang bếp) — đã
+Cùng lỗi còn ở 5 nơi khác trong repo — đã
 sửa và commit riêng, ngoài project này.
 
 ---
@@ -1684,7 +1697,7 @@ mà bước làm sạch xoá thực thể *trước* khi so khớp — tức c�
 ### 6. `G-HOOK` báo sai — đã sửa cách kiểm
 
 Cổng báo "2/3 lớp tự động chưa cài" trong khi cả hai hook git **vẫn chạy**. Nguyên nhân: repo
-này dùng **bộ điều phối** ở `.git/hooks/` (do `facts/tools/install-hooks.sh` sinh) — nó quét
+này dùng **bộ điều phối** ở `.git/hooks/` (do script cài hook sinh) — nó quét
 mọi `tools/hooks/<tên>` trong repo rồi gọi từng cái, nên không chứa chuỗi
 `data-science-roadmap` mà cách kiểm cũ đi tìm. Đây là loại false negative tệ nhất: nó đẩy
 người ta đi cài lại và sinh hook chạy hai lần. `hookOk()` giờ nhận cả ba cách cài.
@@ -2034,8 +2047,8 @@ Chạm vào: `(data-science-roadmap.html + tools/build-roadmap.mjs + roadmap.htm
 ### Hai chuyện về pane preview, ngược với ghi chú cũ
 
 1. **`preview_start` đọc `.claude/launch.json` theo THƯ MỤC LÀM VIỆC của phiên, không theo
-   thư mục trang.** Đứng ở gốc repo thì `ds-review` **không tồn tại** (chỉ thấy 8 config của
-   cashy + `root-static`). Dùng `root-static` rồi `navigate` tới đường dẫn đầy đủ là xong —
+   thư mục trang.** Đứng ở gốc repo thì `ds-review` **không tồn tại** (chỉ thấy config của
+   thư mục khác + `root-static`). Dùng `root-static` rồi `navigate` tới đường dẫn đầy đủ là xong —
    đừng đi sửa `launch.json`. (n6) ghi mặt còn lại của cùng chuyện này: đích cài là `.claude/`
    của thư mục trang.
 2. **Ảnh chụp trang DS lần này DÙNG ĐƯỢC**, không ra khung đen — chụp được cả trang lẫn
@@ -2197,7 +2210,7 @@ học ≤5px) · `padding: 12px 16px` · `margin: 0 24px` (trục ngang) — **�
 
 Nguồn giờ là `tools/hooks/launch.json` (được git theo dõi), `install-hooks.sh` thay
 `__REPO_ROOT__` rồi trộn bằng `jq` — giữ nguyên configuration khác, chạy nhiều lần không
-sinh trùng (kiểm: 8 config của cashy còn nguyên).
+sinh trùng (kiểm: 8 config có sẵn còn nguyên).
 
 **Đích là `.claude/` của THƯ MỤC NÀY, không phải gốc repo** — preview đọc `launch.json` theo
 thư mục làm việc. (Lần đầu tôi cài nhầm vào gốc repo rồi phải gỡ ra.)
@@ -4083,10 +4096,10 @@ giờ nằm ngay đầu file thay vì rải trong sáu mục.
 ### 6. Lối vào cho agent, ở `README.md` gốc repo
 
 Dòng `masters-degree/` trong README gốc chỉ có bảy chữ và **không nhắc `data-science-roadmap`
-một lần nào** — trong khi dòng `cashy/` ngay trên đó đã có sẵn khuôn *"Có `CLAUDE.md` +
+một lần nào** — trong khi dòng ngay trên đó đã có sẵn khuôn *"Có `CLAUDE.md` +
 `docs/` riêng, đọc từ đó"*. Hệ quả: một agent khởi động ở gốc repo không có cách nào biết
 `gate.mjs` tồn tại, và sẽ mở file HTML 0,9 MB — đúng việc §0 viết cả một mục để ngăn. Đã thêm
-một dòng theo đúng khuôn của `cashy`.
+một dòng theo đúng khuôn ấy.
 
 ### Cố ý KHÔNG làm trong phiên này
 

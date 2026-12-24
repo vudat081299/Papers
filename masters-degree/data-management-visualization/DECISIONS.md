@@ -5,7 +5,7 @@
 - DMV-003 · Trang đồ án chú giải mọi thuật ngữ · `masters-degree/data-management-visualization/sports-monitoring-build.*`, `masters-degree/data-management-visualization/data/sports-monitoring-build.json`
 - DMV-004 · Đồ án ghi điều nhóm phải thống nhất · `masters-degree/data-management-visualization/sports-monitoring-*`, `masters-degree/data-management-visualization/data/sports-monitoring-*.json`
 - DMV-006 · Trang đồ án là trang học: nền tảng đứng yên, mỗi câu hỏi là một phần cắm · `masters-degree/data-management-visualization/sports-monitoring-build.*`, `masters-degree/data-management-visualization/data/sports-monitoring-build.json`
-- DMV-007 · Đồ án chỉ còn một trang: trang học · `masters-degree/data-management-visualization/sports-monitoring-*`, `masters-degree/data-management-visualization/data/sports-monitoring-*.json`, `data/collection.json`
+- DMV-007 · Đồ án chỉ còn một trang: trang học · `masters-degree/data-management-visualization/sports-monitoring-*`, `masters-degree/data-management-visualization/data/sports-monitoring-*.json`, `data/collection.js`
 - DMV-008 · Trang môn theo bộ slide mới, đánh số theo số file · `masters-degree/data-management-visualization/data-management-visualization.html`, `masters-degree/data-management-visualization/sports-monitoring-build.*`, `masters-degree/data-management-visualization/data/sports-monitoring-build.json`
 - DMV-009 · Chế độ Ôn thi: chín chương thi, mười đề 100 câu theo tỉ trọng, chấm điểm · `masters-degree/data-management-visualization/data-management-visualization.html`, `masters-degree/data-management-visualization/mock-exam.html`, `masters-degree/data-management-visualization/data/exam/**`
 - DMV-010 · Thi thử ở trang riêng, mỗi lần một câu, giải thích tiếng Việt · `masters-degree/data-management-visualization/mock-exam.html`, `masters-degree/data-management-visualization/data-management-visualization.html`
@@ -36,7 +36,7 @@ Trang đồ án dạy khái niệm và dẫn việc từ đầu tới cuối the
 Nền tảng (nguồn, Bronze, Silver, cổng chất lượng, Gold, điều phối, dashboard) đứng yên khi câu hỏi đổi; thêm hay thay một BQ chỉ thêm phần của BQ ấy, cộng phần của một nguồn mới khi cần (Bronze, model Silver, luật DQ của nguồn ấy). Phần cầu thủ FPL của tài liệu nhóm chỉ làm khi nhóm xác nhận.
 
 ## DMV-007 · Đồ án chỉ còn một trang: trang học
-29/11/2026 · `masters-degree/data-management-visualization/sports-monitoring-*`, `masters-degree/data-management-visualization/data/sports-monitoring-*.json`, `data/collection.json` · thay cho DMV-005
+29/11/2026 · `masters-degree/data-management-visualization/sports-monitoring-*`, `masters-degree/data-management-visualization/data/sports-monitoring-*.json`, `data/collection.js` · thay cho DMV-005
 
 Trang chọn đề tài gỡ khỏi luồng chính; `sports-monitoring-build.html` là trang đồ án duy nhất, trang học của đồ án.
 Trang chủ và trang môn trỏ thẳng trang đồ án; địa chỉ cũ của trang chọn đề tài chuyển sang mục tương ứng của trang đồ án, không còn nội dung riêng.

@@ -3,7 +3,7 @@
 Starter code for the IT5425 project "sport monitoring" on Premier League matches 2000-01..2025-26.
 It answers four business questions with four methods and runs on one laptop before the lakehouse exists.
 How each step is built and why: the project's build page
-(https://vudat081299.github.io/masters-degree/data-management-visualization/sports-monitoring-build.html).
+(https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html).
 
 | Question | Method | Module |
 |---|---|---|

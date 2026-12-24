@@ -2,3 +2,6 @@
 /*.png
 /*.jpg
 node_modules/
+# Sổ học riêng của masters-degree/data-science-roadmap: chỉ ở máy
+LEARNING-LOG.md
+learning-log-*.md

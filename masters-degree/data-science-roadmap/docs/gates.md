@@ -5,10 +5,10 @@ của cổng không nói hết: cổng đo gì, sửa thế nào cho đúng, tho
 
 ## Chạy ở đâu
 
-- `tools/check.sh` chạy `gate.mjs --ci`, chặn commit sửa HTML mà `TOC.md` / `roadmap.html` sinh lại chưa
-  add, và chạy `gate.test.mjs` khi `tools/` đổi (ở CI luôn chạy). Hook commit ở gốc repo và CI gọi nó (REPO-017).
+- `tools/check.sh` chạy tay trước mỗi commit: chạy `gate.mjs --ci`, đỏ khi commit sửa HTML mà `TOC.md` / `roadmap.html` sinh lại chưa
+  add, và chạy `gate.test.mjs` khi `tools/` đổi (luôn chạy khi đặt `CI=1`).
 - `--ci` nâng `G-TOC-STALE` và `G-ROADMAP` thành chặn: bản commit phải mang sản phẩm khớp nguồn.
-- Trong hook, git đặt `GIT_DIR` mà không đặt `GIT_WORK_TREE`, nên thư mục đang đứng bị coi là gốc repo:
+- Gọi từ một git hook thì git đặt `GIT_DIR` mà không đặt `GIT_WORK_TREE`, nên thư mục đang đứng bị coi là gốc repo:
   lệnh git trong cổng chạy từ gốc (`git -C`), và `gate.test.mjs` bỏ hết biến `GIT_*` trước khi dựng repo tạm.
 - `viz-check.mjs` cần Chrome nên không nằm trong `check.sh`; chạy tay khi thêm hoặc sửa hình. Không có
   Chrome thì nó in một dòng rồi thoát 0.

@@ -12,8 +12,8 @@
   hash cũ sang id mới (bảng `MAP`), một link thường. Đừng thêm nội dung vào đó, đừng link tới nó.
 - Chỉ nạp font Google. Không build. Trang chủ có mục trang môn và mục đồ án (trỏ trang đồ án); hero trang môn có
   nút sang trang đồ án.
-- Không có cổng riêng. Cổng tĩnh của `pages/` chạy tay được, với đường dẫn tuyệt đối:
-  `python3 pages/tools/lint-pages.py "$PWD/masters-degree/data-management-visualization/<file>"`.
+- Không có cổng riêng. Đo trang (server đang chạy ở gốc repo):
+  `node tools/smoke.cjs masters-degree/data-management-visualization/<file>`.
 - Đo hai chế độ đọc (chạy tay, không phải cổng):
   `python3 masters-degree/data-management-visualization/tools/measure-modes.py <file> -v`.
 
@@ -37,7 +37,7 @@
   → `.nodes` (mỗi khái niệm một `article.node`, luôn mở) → `.recap` → `details.quiz`.
 - `p.chap-links`: "Dựa vào: … · Dùng lại ở: …", link tới bài hoặc mục khác.
 - Chữ hiện của điều hướng bằng tiếng Anh: thanh trên, mục lục, link bài trước/sau, trang thi thử; `data-short` là tên bài tiếng
-  Anh theo tiêu đề file slide. `data-map` là nhãn ga trên bản đồ môn, ngắn, tiếng Anh. aria-label vẫn tiếng Việt (lint-pages). Thân bài và hero giữ tiếng Việt.
+  Anh theo tiêu đề file slide. `data-map` là nhãn ga trên bản đồ môn, ngắn, tiếng Anh. aria-label vẫn tiếng Việt. Thân bài và hero giữ tiếng Việt.
 - Hộp trong `.skel` ứng với một mục thì bọc bằng `<a href="#<id mục>" class="sk">` (cả rect lẫn chữ).
 - Dòng đầu mỗi `.demo`: `<p class="try"><b>Thử:</b> …</p>`.
 - `figcaption` không tự ghi số; JS thêm "Hình <bài>.<k>" và id `hinh-<bài>-<k>` cho figure chưa có id.
@@ -48,7 +48,7 @@
 - Ngoại lệ tiền tố: `b3-kho` và `b3-mo-hinh` nằm trong bài 3.2 (id cũ, có trang khác link vào).
 - Số mục (`node-k`), số trong bản đồ bài và chữ link "Bài N" / "N.k" theo số bài; đổi số thì đánh lại cả ba.
 
-## Hai độ sâu: khung xương và Đọc liền (REPO-026)
+## Hai độ sâu: khung xương và Đọc liền
 
 - Mục: `article.node` > `header.node-h` (`span.node-k`, `h3.node-t`) + `div.node-body`. Không dùng `section` cho mục.
 - Phần luôn mở của mục: tối đa một hình cơ chế, rồi 1–3 câu ý lõi. Không bảng, code, danh sách, `h4`, ghi chú slide.
@@ -58,7 +58,7 @@
   nghĩa ngay ở phần mở.
 - Mở hết thì đọc liền: câu đầu khối gập nối từ ý ngay trên, không lặp, không định nghĩa lại.
 - Cỡ khung xương khoảng 25–35% số chữ của bài: chỉ báo để phát hiện bài lệch xa, đo bằng `tools/measure-modes.py`;
-  không cắt khung xương cho đạt số (REPO-027).
+  không cắt khung xương cho đạt số.
 - Trong một mục và trong một khối gập: hình trước, chữ sau; đoạn văn tối đa ba câu.
 - Ghi chú đối chiếu slide: `<p class="slide-note">` cuối `more-body` của khối nó đối chiếu; CSS thêm nhãn "Đối chiếu slide".
 
@@ -82,7 +82,7 @@
 - Đọc liền mở mọi `details` trừ `details.quiz` và giữ chỗ đang đọc; đáp án quiz chỉ mở khi in.
 - Link, hash, `#hinh-…` tới id nằm trong khối gập: JS mở mọi khối tổ tiên rồi cuộn tới.
 - In: `beforeprint` mở mọi `details`, `afterprint` trả lại.
-- Viền một hoặc hai cạnh thì không bo góc (REPO-025).
+- Viền một hoặc hai cạnh thì không bo góc.
 
 ## Chế độ ôn thi
 

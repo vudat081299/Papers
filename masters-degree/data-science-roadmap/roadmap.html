@@ -1257,7 +1257,7 @@
 </aside>
 
 <!-- Popup trắc nghiệm. Chủ trang chốt: ở roadmap câu hỏi KHÔNG nằm dưới bài mà là
-     một POPUP (tham khảo facts/index.html) — mở từ nút trong ngăn tóm tắt. Đây là
+     một POPUP — mở từ nút trong ngăn tóm tắt. Đây là
      modal THẬT (aria-modal, phủ mờ), khác ngăn tóm tắt (không phủ). Kit cho overlay
      z-index 100 mà drawer 101, nên #quizModal được nâng lên trên ở STYLE(). Đóng
      bằng ✕ / Esc / bấm nền — bấm nền dùng chốt pointerdown+pointerup để kéo chữ từ
@@ -1459,7 +1459,7 @@ function closeQuiz(){quizOv.classList.remove('is-open'); $('#quizModalBody').inn
 document.addEventListener('click',e=>{if(e.target.closest('[data-quiz-open]'))openQuiz();});
 $('#quizClose').addEventListener('click',closeQuiz);
 /* Bấm nền đóng — nhưng chỉ khi pointerdown VÀ pointerup đều trúng chính nền, để kéo
-   chữ từ trong hộp ra nền không đóng oan (lỗi phiên (q), như facts/app.js). */
+   chữ từ trong hộp ra nền không đóng oan (lỗi phiên (q)). */
 let qDown=false;
 quizOv.addEventListener('pointerdown',e=>{qDown=(e.target===quizOv);});
 quizOv.addEventListener('pointerup',e=>{if(qDown&&e.target===quizOv)closeQuiz();qDown=false;});

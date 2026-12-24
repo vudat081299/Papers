@@ -30,6 +30,8 @@
      (Đây là ứng viên nên đưa lên thư viện — long-form nào cũng cần.) */
   html { scroll-behavior: smooth; }
   .wb-shell__main [id] { scroll-margin-top: calc(var(--wb-navbar-h) + 16px); }
+  /* Máy hẹp: tên trang xuống hai dòng thay vì đẩy cả trang tràn ngang. */
+  @media (max-width: 400px) { .wb-navbar { gap: 8px; } .wb-navbar__brand { flex: 0 1 auto; min-width: 0; line-height: 1.25; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>

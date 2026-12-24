@@ -20,7 +20,7 @@
       "layer": "khung",
       "tpl": [1],
       "q": "Trang này, mẫu trong Step Planner và starter dùng thế nào?",
-      "in_html": "Tài liệu nhóm (bản chép <a href=\"https://github.com/vudat081299/vudat081299.github.io/tree/main/masters-degree/data-management-visualization/project/premier-league-tracker\"><code>project/premier-league-tracker/</code></a>), mẫu “Giám sát Premier League 2000–2026” (<code>epl-performance-monitoring</code>) của Step Planner, thư mục <a href=\"https://github.com/vudat081299/vudat081299.github.io/tree/main/masters-degree/data-management-visualization/starter\"><code>starter/</code></a>.",
+      "in_html": "Tài liệu nhóm (bản chép <a href=\"https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/project/premier-league-tracker\"><code>project/premier-league-tracker/</code></a>), mẫu “Giám sát Premier League 2000–2026” (<code>epl-performance-monitoring</code>) của Step Planner, thư mục <a href=\"https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/starter\"><code>starter/</code></a>.",
       "out_html": "Máy có Docker, Python 3.13, git; starter chạy xong trên máy bạn và ra đúng bảng <a href=\"#so-phai-ra\">Số phải ra</a>; một dự án trong Step Planner tạo từ mẫu <code>epl-performance-monitoring</code>.",
       "learn": [
         {
@@ -82,7 +82,7 @@
       "layer": "khung",
       "tpl": [2],
       "q": "Đồ án trả lời câu hỏi tổng nào, qua bốn câu hỏi nghiệp vụ nào, và không trả lời điều gì?",
-      "in_html": "<code>EPL Part 1 Problem Statement.md</code> trong <a href=\"https://github.com/vudat081299/vudat081299.github.io/tree/main/masters-degree/data-management-visualization/project/premier-league-tracker\">bản chép tài liệu nhóm</a>.",
+      "in_html": "<code>EPL Part 1 Problem Statement.md</code> trong <a href=\"https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/project/premier-league-tracker\">bản chép tài liệu nhóm</a>.",
       "out_html": "<code>docs/questions.md</code> (câu hỏi tổng, bốn BQ nguyên văn), <code>docs/scope.md</code> (mùa, sản phẩm nộp, việc không làm).",
       "learn": [
         {
@@ -253,7 +253,7 @@
       "layer": "nen",
       "tpl": [4],
       "q": "Dữ liệu nằm ở đâu, ai được đọc ghi, cái gì chạy cái gì, và dựng cả hệ bằng một lệnh thế nào?",
-      "in_html": "<code>docs/03-architecture/architecture.md</code> trong <a href=\"https://github.com/vudat081299/vudat081299.github.io/tree/main/masters-degree/data-management-visualization/project/premier-league-tracker\">bản chép tài liệu nhóm</a>.",
+      "in_html": "<code>docs/03-architecture/architecture.md</code> trong <a href=\"https://github.com/vudat081299/Papers/tree/main/masters-degree/data-management-visualization/project/premier-league-tracker\">bản chép tài liệu nhóm</a>.",
       "out_html": "<code>infra/docker-compose.yml</code>, <code>infra/.env.example</code>, <code>infra/polaris/bootstrap.py</code>, <code>infra/smoke.py</code>, <code>Makefile</code> (<code>make up</code>, <code>make smoke</code>), ADR chọn stack, phiên bản ghim.",
       "learn": [
         {
@@ -284,7 +284,7 @@
           "title": "Ai được đọc ghi gì",
           "core_html": "Mỗi chương trình là một principal với quyền tối thiểu: <code>svc_ingest</code> ghi thêm <code>bronze</code>, <code>svc_transform</code> đọc <code>bronze</code> và ghi các tầng sau, <code>svc_bi</code> chỉ đọc <code>gold</code>, <code>ops</code>. Không chương trình nào cầm mật khẩu MinIO: khi mở một bảng, Polaris cấp một khoá ngắn hạn chỉ cho thư mục của bảng ấy, đúng quyền của principal (credential vending); nên quyền bị chặn ở cả catalog lẫn kho.",
           "more_label": "Quyền gắn vào principal thế nào, và làm sao biết quyền đúng?",
-          "more_html": "<p>Polaris không gán quyền thẳng cho principal: principal nhận một principal role, principal role nhận các catalog role, catalog role mang quyền trên namespace (<code>TABLE_READ_DATA</code>, <code>TABLE_WRITE_DATA</code>…). <code>svc_ingest</code> không có <code>TABLE_DROP</code> nên không xoá được bảng bronze.</p><p>Quyền đúng là điều kiểm được: <code>make smoke</code> thử từng quyền và chờ đúng chỗ bị từ chối. <code>svc_bi</code> đọc <code>bronze</code> thì Polaris trả 403, không cấp khoá; <code>svc_transform</code> chèn vào <code>bronze</code> thì MinIO trả 403 vì khoá được cấp chỉ đọc. Cấu hình STS, ARN, KMS của MinIO: <a href=\"https://github.com/vudat081299/vudat081299.github.io/blob/main/masters-degree/data-management-visualization/starter/infra/README.md\"><code>starter/infra/README.md</code></a>.</p>"
+          "more_html": "<p>Polaris không gán quyền thẳng cho principal: principal nhận một principal role, principal role nhận các catalog role, catalog role mang quyền trên namespace (<code>TABLE_READ_DATA</code>, <code>TABLE_WRITE_DATA</code>…). <code>svc_ingest</code> không có <code>TABLE_DROP</code> nên không xoá được bảng bronze.</p><p>Quyền đúng là điều kiểm được: <code>make smoke</code> thử từng quyền và chờ đúng chỗ bị từ chối. <code>svc_bi</code> đọc <code>bronze</code> thì Polaris trả 403, không cấp khoá; <code>svc_transform</code> chèn vào <code>bronze</code> thì MinIO trả 403 vì khoá được cấp chỉ đọc. Cấu hình STS, ARN, KMS của MinIO: <a href=\"https://github.com/vudat081299/Papers/blob/main/masters-degree/data-management-visualization/starter/infra/README.md\"><code>starter/infra/README.md</code></a>.</p>"
         },
         {
           "title": "Dagster, dbt, DuckDB, Superset",
@@ -294,7 +294,7 @@
         },
         {
           "title": "Phiên bản đã chạy thật",
-          "core_html": "Mọi image và gói ghim một bản cụ thể; <code>latest</code> đổi là hệ gãy mà không biết vì sao. DuckDB phải cùng một bản ở mọi image. Bảng phiên bản và RAM đo được: <a href=\"https://github.com/vudat081299/vudat081299.github.io/blob/main/masters-degree/data-management-visualization/starter/infra/README.md\"><code>starter/infra/README.md</code></a>."
+          "core_html": "Mọi image và gói ghim một bản cụ thể; <code>latest</code> đổi là hệ gãy mà không biết vì sao. DuckDB phải cùng một bản ở mọi image. Bảng phiên bản và RAM đo được: <a href=\"https://github.com/vudat081299/Papers/blob/main/masters-degree/data-management-visualization/starter/infra/README.md\"><code>starter/infra/README.md</code></a>."
         }
       ],
       "do_html": [
@@ -304,7 +304,7 @@
         "Mở http://127.0.0.1:3000 (Dagster: job <code>epl_batch</code>, 13 asset) và http://127.0.0.1:8088 (Superset, <code>admin</code> / mật khẩu trong <code>infra/.env</code>).",
         "<code>make down</code> rồi <code>make up</code>: catalog còn nguyên. <code>make clean</code> xoá mọi volume.",
         "Viết ADR chọn stack: thành phần, phiên bản ghim, lý do, phương án lùi. Đỏ quá mốc giờ thì theo <a href=\"#khi-nao-lui\">khi nào lùi</a>.",
-        "Lỗi khi dựng (image MinIO, schema của <code>polaris-bootstrap</code>, healthcheck, <code>CERTIFICATE_VERIFY_FAILED</code> sau proxy): mục “Lỗi đã gặp khi dựng” của <a href=\"https://github.com/vudat081299/vudat081299.github.io/blob/main/masters-degree/data-management-visualization/starter/infra/README.md\"><code>starter/infra/README.md</code></a>."
+        "Lỗi khi dựng (image MinIO, schema của <code>polaris-bootstrap</code>, healthcheck, <code>CERTIFICATE_VERIFY_FAILED</code> sau proxy): mục “Lỗi đã gặp khi dựng” của <a href=\"https://github.com/vudat081299/Papers/blob/main/masters-degree/data-management-visualization/starter/infra/README.md\"><code>starter/infra/README.md</code></a>."
       ],
       "done_html": "<code>make up</code>: 5 dịch vụ <code>(healthy)</code>. <code>make smoke</code> khớp <a href=\"#so-phai-ra\">Số phải ra</a>; trong đó <code>svc_bi</code> bị từ chối đọc <code>bronze</code>, <code>svc_transform</code> bị từ chối ghi <code>bronze</code>. <code>make down</code> rồi <code>make up</code>: catalog còn nguyên.",
       "traps": [
@@ -1239,7 +1239,7 @@
           "title": "Ghim mọi thứ",
           "core_html": "Cùng đầu vào, cùng code, cùng môi trường thì cùng số. Ghim: SHA-256 file nguồn, revision Wikipedia, phiên bản Python và gói (<code>==</code>), tag image Docker, seed của mọi mô phỏng.",
           "more_label": "Phiên bản của lượt chạy ghi ở đâu?",
-          "more_html": "<p>Đường không Docker: <code>results/run_meta.json</code> (chỉ <code>run_local</code> ghi file này), có bản Python, gói và tham số. Stack đầy đủ: tag image ghim trong compose (bảng phiên bản trong <a href=\"https://github.com/vudat081299/vudat081299.github.io/blob/main/masters-degree/data-management-visualization/starter/infra/README.md\"><code>starter/infra/README.md</code></a>) và <code>run_id</code> của lượt chạy. Seed 20260101…20260104 cho BQ-1…BQ-4.</p>"
+          "more_html": "<p>Đường không Docker: <code>results/run_meta.json</code> (chỉ <code>run_local</code> ghi file này), có bản Python, gói và tham số. Stack đầy đủ: tag image ghim trong compose (bảng phiên bản trong <a href=\"https://github.com/vudat081299/Papers/blob/main/masters-degree/data-management-visualization/starter/infra/README.md\"><code>starter/infra/README.md</code></a>) và <code>run_id</code> của lượt chạy. Seed 20260101…20260104 cho BQ-1…BQ-4.</p>"
         },
         {
           "title": "Cùng số trên Iceberg và trên Parquet",

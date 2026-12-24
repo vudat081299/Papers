@@ -1,7 +1,7 @@
 /* Bấm thật trong Chromium: điều hướng, lọc, panel, giảng viên theo ngày, tràn ngang, lỗi console.
  * Chạy: python3 -m http.server 8347 (ở gốc repo), rồi
  *       node masters-degree/class-schedule/tools/smoke.cjs http://127.0.0.1:8347/masters-degree/class-schedule/
- * Thiếu playwright thì thoát mã 2 (BỎ QUA), như tools/smoke-index.js. */
+ * Thiếu playwright thì thoát mã 2 (BỎ QUA). */
 'use strict';
 const fs = require('fs');
 const path = require('path');

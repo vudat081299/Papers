@@ -1,6 +1,6 @@
 #!/bin/sh
-# Cổng của data-science-roadmap/. Commit có file của thư mục này thì hook gốc repo chạy nó; CI chạy
-# nó ở mọi lần push (REPO-017). Chạy tay:  sh masters-degree/data-science-roadmap/tools/check.sh
+# Cổng của data-science-roadmap/. Commit có file của thư mục này thì chạy nó trước, sau khi git add
+# (không có gì tự chạy nó):  sh masters-degree/data-science-roadmap/tools/check.sh
 set -eu
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 TOP=$(CDPATH= cd -- "$HERE/../.." && pwd)
@@ -10,7 +10,7 @@ cd "$HERE"
 # --ci: G-TOC-STALE và G-ROADMAP chặn, không chỉ nhắc.
 node tools/gate.mjs --ci
 
-# Gọi git từ gốc repo: trong hook, git đặt GIT_DIR mà không đặt GIT_WORK_TREE, nên thư mục đang
+# Gọi git từ gốc repo: gọi từ một git hook thì git đặt GIT_DIR mà không đặt GIT_WORK_TREE, nên thư mục đang
 # đứng bị coi là gốc và mọi đường dẫn tương đối trỏ trượt.
 g() { git -C "$TOP" "$@"; }
 
@@ -21,7 +21,7 @@ if ! g diff --cached --quiet -- "$DIR/data-science-roadmap.html"; then
   done
 fi
 
-# Test của chính bộ cổng (~15 giây): khi commit chạm tools/, và luôn chạy ở CI.
+# Test của chính bộ cổng (~15 giây): khi commit chạm tools/, và luôn chạy khi đặt CI=1.
 if [ -n "${CI:-}" ] || ! g diff --cached --quiet -- "$DIR/tools/"; then
   OUT=$(node tools/gate.test.mjs 2>&1) || { printf '%s\n' "$OUT" >&2; exit 1; }
   printf '%s\n' "$OUT" | tail -n 1

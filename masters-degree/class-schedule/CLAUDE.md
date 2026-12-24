@@ -1,7 +1,7 @@
 # `masters-degree/class-schedule/` — lịch học cao học
 
 Trang lịch học cá nhân của ba môn cao học Khoa học dữ liệu: tổng quan hôm nay, buổi tiếp theo, tiến độ,
-lịch tháng / tuần / danh sách, panel chi tiết môn và buổi. Niêm yết ở section đầu (`Everyday`) của trang chủ.
+lịch tháng / tuần / danh sách, panel chi tiết môn và buổi. Có mục trên trang chủ (mục Master's Courses).
 
 ## File
 
@@ -40,7 +40,7 @@ lịch tháng / tuần / danh sách, panel chi tiết môn và buổi. Niêm y�
 ## Cổng: `sh masters-degree/class-schedule/tools/check.sh`
 
 - `node tools/verify.mjs`: dữ liệu khớp lịch gốc từng buổi, giờ Việt Nam, trạng thái, tiến độ, tìm kiếm.
-- `tsc -p tsconfig.json`: kiểm kiểu JSDoc (dùng `tsc` toàn cục, hoặc của `cashy/node_modules`).
-- Cổng không bấm nút. CI chạy thêm `node tools/smoke.cjs <url>`: bấm thật điều hướng, chip lọc, panel, tìm
+- `tsc -p tsconfig.json`: kiểm kiểu JSDoc (dùng `tsc` toàn cục, thiếu thì bỏ qua).
+- Cổng không bấm nút. Chạy tay thêm `node tools/smoke.cjs <url>`: bấm thật điều hướng, chip lọc, panel, tìm
   kiếm, giảng viên theo ngày, dòng môn, chọn ngày trên điện thoại, tràn ngang. Sửa sự kiện hay view thì chạy nó
   trước khi commit.

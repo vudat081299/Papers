@@ -20,7 +20,7 @@
    gate.mjs trên đó. Không bao giờ chạm vào file thật.
    ========================================================================== */
 
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, mkdtempSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -42,10 +42,14 @@ mkdirSync(DS, { recursive: true });
 const COPIES = ['data-science-roadmap.html', 'roadmap.html', 'TOC.md', 'CLAUDE.md', 'HANDOFF.md',
   'HISTORY.md', 'DECISIONS.md', 'LEARNING-LOG.md', 'data/quiz.json'];
 mkdirSync(join(DS, 'data'), { recursive: true });
-for (const f of COPIES) cpSync(join(REAL, f), join(DS, f));
+/* LEARNING-LOG.md là sổ riêng ở máy (.gitignore), thường không có: để learn.mjs dựng sổ trống trong sân tạm. */
+for (const f of COPIES) if (f !== 'LEARNING-LOG.md' || existsSync(join(REAL, f))) cpSync(join(REAL, f), join(DS, f));
 cpSync(join(REAL, 'tools'), join(DS, 'tools'), { recursive: true });
+if (!existsSync(join(DS, 'LEARNING-LOG.md'))) {
+  execFileSync(process.execPath, [join(DS, 'tools', 'learn.mjs'), '--write'], { cwd: DS, stdio: 'ignore' });
+}
 
-/* Chạy trong hook git (pre-commit gọi tools/check.sh), git đặt sẵn GIT_DIR, GIT_INDEX_FILE… trỏ vào
+/* Khi một git hook gọi tools/check.sh, git đặt sẵn GIT_DIR, GIT_INDEX_FILE… trỏ vào
    repo THẬT. Tiến trình con mà thừa kế chúng thì `git -C <sân tạm>` vẫn đọc repo thật: G-HANDOFF thấy
    "không có gì đổi", im, và test trượt dù cổng đúng. Bộ test không bao giờ cần repo bên ngoài, nên
    bỏ hết các biến định vị repo trước khi làm gì với git. */

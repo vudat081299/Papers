@@ -295,10 +295,15 @@ function today() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+/* Sổ chưa có thì tạo sổ trống: chỉ hai dấu summary và mục `## Sổ`. */
+function ensureLog() {
+  if (!existsSync(LOG_PATH)) writeFileSync(LOG_PATH, `# Sổ học\n\n${MARK_A}\n\n${MARK_B}\n\n${SO_HEAD}\n`, 'utf8');
+}
+
 /* Thêm một hoặc nhiều dòng vào đúng nhóm `### <id>`, tạo nhóm nếu chưa có.
    Trả về số dòng thật sự thêm (đã bỏ trùng). */
 export function appendEntries(P, list) {
-  if (!existsSync(LOG_PATH)) throw new Error('chưa có LEARNING-LOG.md — tạo file trước (xem tools/learn.mjs --write)');
+  ensureLog();
   let raw = readFileSync(LOG_PATH, 'utf8');
   const have = new Set(parseLog(raw).entries.map(e => `${e.id}\0${e.date}\0${e.kind}\0${e.text.trim()}`));
 
@@ -391,8 +396,8 @@ export function pendingFromExport(file) {
 }
 
 export function writeSummary(P) {
+  ensureLog();
   const log = readLog();
-  if (!log.exists) throw new Error('chưa có LEARNING-LOG.md');
   const want = buildSummary(P, log.entries);
   const a = log.raw.indexOf(MARK_A), b = log.raw.indexOf(MARK_B);
   if (a < 0 || b < 0) throw new Error('LEARNING-LOG.md thiếu hai dấu learn:summary — thêm lại thủ công');
@@ -482,7 +487,7 @@ if (isMain) {
 
   const log = readLog();
   if (!log.exists) {
-    console.log('chưa có LEARNING-LOG.md. Xem CLAUDE.md §13 để biết file này dùng làm gì.');
+    console.log('chưa có LEARNING-LOG.md. Tạo: node tools/learn.mjs --write (CLAUDE.md §13).');
     process.exit(0);
   }
   console.log(buildSummary(P, log.entries).replace(/\*\*/g, '').replace(/`/g, ''));

@@ -6,12 +6,12 @@
      a white-black-grey ladder builds from the same parts: dashboards, lists,
      forms, settings, auth, landing pages.
    • Version: also readable at runtime as var(--wb-version) — this file is usually
-     copied, not installed, so there is no package.json to check. See CHANGELOG.md.
+     copied, not installed, so there is no package.json to check.
    • Self-contained: link this one file, no build step required.
    • Themed entirely through CSS custom properties (design tokens).
    • Light is the default; add class="dark" on <html> (or any ancestor) for dark.
      This matches any class-based theme toggle (e.g. next-themes), which toggles the `.dark` class.
-   • Colour philosophy (see references/design-principles.md):
+   • Colour philosophy:
        1. white / black / grey  → the default for almost everything
        2. bright solid colour   → only when it carries meaning (paid, overdue…)
        3. bright colour + alpha  → soft tints, the lowest-priority accent
@@ -31,8 +31,7 @@
          .getPropertyValue('--wb-version').replace(/"/g, '')      // → 0.6
      The one shipped file is normally COPIED into a project, not installed, so there
      is no package.json to read — without this a consumer cannot tell v0.5 from v0.6
-     while looking at a running app. Cut in step with CHANGELOG.md (CHECK 15 blocks
-     a commit if this, the header above, the docs brand and the footer disagree). */
+     while looking at a running app. Keep in step with the header above. */
   --wb-version: "0.6";
 
   /* Neutral scale — the backbone. Near-black instead of pure #000 reads softer. */
@@ -878,7 +877,7 @@
 /* Templated field — the separators are REAL inked characters ("dd/mm/yyyy"),
    each segment its own tiny input so the unfilled parts show a GREY placeholder
    while the "/" · ":" · "–" stay inked, tight against the segments (no spaces). Looks
-   like one .wb-input; a tiny driver (app.js) auto-advances segment→segment as each fills. */
+   like one .wb-input; a tiny driver auto-advances segment→segment as each fills. */
 .wb-input-tpl {
   display: inline-flex; align-items: center; width: auto; max-width: 100%;
   font-family: var(--wb-font-mono); font-size: 14px; color: var(--wb-fg);
@@ -909,7 +908,7 @@
    A horizontal row of icon/label buttons in groups (Aa · H1 · H2 · bold · italic ·
    underline · strike · highlight · colour · clear). A button toggles .is-active
    (pressed = tier-1 solid neutral); __sep divides groups. Pairs above a .wb-textarea;
-   the behaviour (wrap the selection in markdown tokens) is a tiny driver in app.js. */
+   the behaviour (wrap the selection in markdown tokens) is a tiny driver in the app. */
 .wb-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 2px;
   padding: 4px; font-family: var(--wb-font);
@@ -982,7 +981,7 @@
 
 /* Locked (--locked) — same idiom as the switch: keeps the real checked value but
    can't be changed; a small lock sits BESIDE the control and shakes when a change
-   is attempted (wired by the delegated handler in app.js). Distinct from :disabled
+   is attempted (wired by the delegated handler in the app). Distinct from :disabled
    (which reads inert). Works on .wb-check and .wb-radio. */
 .wb-check__lock {
   flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px;
@@ -1044,7 +1043,7 @@
    A small lock sits BESIDE the toggle (not on the thumb) as a quiet hint — it brightens on
    hover and, when the user tries to flip it, darkens to strong ink and shakes, then settles. The
    input stays enabled so it still emits the click we intercept; wire the deny+shake with the
-   delegated handler (docs app.js). Put the lock left or right of the track as your layout wants. */
+   delegated handler in the app. Put the lock left or right of the track as your layout wants. */
 .wb-switch__lock {
   flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px;
   font-family: var(--wb-icon-font); font-size: 15px; font-weight: normal; line-height: 1;
@@ -1971,8 +1970,7 @@
 
 /* Dual-handle — pick a MIN + MAX band (the standard price / amount filter). Two native
    range inputs are stacked so each thumb keeps native keyboard support; the coloured fill
-   between them is a div driven by --a / --b (percentages the app keeps in sync — see the
-   app.js demo). The inputs ignore the pointer except on their thumbs, so both stay grabbable. */
+   between them is a div driven by --a / --b (percentages the app keeps in sync). The inputs ignore the pointer except on their thumbs, so both stay grabbable. */
 .wb-range-dual { position: relative; width: 100%; height: 20px; }
 .wb-range-dual__track, .wb-range-dual__fill {
   position: absolute; top: 50%; transform: translateY(-50%);
@@ -2481,7 +2479,7 @@
 .wb-navbar__actions { display: flex; align-items: center; gap: 8px; flex: none; }
 
 /* Theme (sáng/tối) toggle — an icon button that shows the glyph for the mode you'd switch TO.
-   Root .dark decides which glyph is visible; the app only flips .dark (see integration.md).
+   Root .dark decides which glyph is visible; the app only flips .dark.
    Reusable anywhere (navbar actions, sidenav footer…), not just here. */
 .wb-theme-toggle__to-light { display: none; }               /* light mode → show moon (go dark) */
 .dark .wb-theme-toggle__to-dark  { display: none; }         /* dark mode  → hide moon */
@@ -2626,7 +2624,7 @@
   text-transform: uppercase; color: var(--wb-fg-subtle); margin: 0 0 10px; }
 
 /* Amount / value range editor — plain-language summary + a dual-handle slider (§28) +
-   min/max inputs, all kept in sync (app.js demo shows the wiring; in an app use Radix Slider). */
+   min/max inputs, all kept in sync (in an app use Radix Slider). */
 .wb-range-filter { display: flex; flex-direction: column; gap: 12px; }
 .wb-range-filter__summary { font-size: 14px; font-weight: 650; color: var(--wb-fg); font-variant-numeric: tabular-nums; }
 
@@ -3011,7 +3009,7 @@
    50. PAGER  (.wb-pager — prev / next page navigation for the FOOT of a page)
    -----------------------------------------------------------------------------
    Two cards: previous on the left, next on the right (each shows a direction
-   label + the target page's title). Add `data-pager` and the app.js driver binds
+   label + the target page's title). Add `data-pager` and a small driver in the app binds
    [ ] (and ← →) to the __link--prev / --next hrefs — only when not typing in a
    field. Collapses to one column when the pager itself gets narrow.
    -------------------------------------------------------------------------- */
