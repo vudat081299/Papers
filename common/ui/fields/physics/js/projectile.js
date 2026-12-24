@@ -63,6 +63,8 @@ Kit.define('phys-projectile', function (Kit) {
         lab.push({ key: 't', x: x(d.target.x), y: y(d.target.y), r: 8, text: d.target.name || 'Target', prefer: 'ne' });
       }
       V.labels(svg, lab, { box: { x0: fr.x0, y0: 2, x1: w - 2, y1: fr.y0 }, segs: sg });
+      var still = [].map.call(svg.querySelectorAll('text'), function (n) { return n.getBBox(); });
+      function clear(cx, by) { return !still.some(function (b) { return b.x < cx + 10 && b.x + b.width > cx - 10 && b.y < by + 4 && b.y + b.height > by - 11; }); }   // chữ v_x không đè số trục, nhãn góc
       var now = V.el('g', null, svg), L = 54 / vmax;
       draw = function () {
         var p = S.at(t), px = x(p.x), py = y(p.y);
@@ -70,11 +72,11 @@ Kit.define('phys-projectile', function (Kit) {
         [[p.vx, 0, 'v_x'], [0, p.vy, 'v_y']].forEach(function (q) {
           V.vector(now, px, py, px + q[0] * L, py - q[1] * L, { color: 'c3', width: 1.75, head: 7 });
           var n = Math.hypot(q[0], q[1]) * L;
-          if (n > 14) P.sym(now, px + q[0] * L + (q[0] ? 10 : -12), py - q[1] * L + (q[1] ? (q[1] > 0 ? 2 : 6) : 14), q[2], { class: 'k-t-c k-t-halo', style: '--c: var(--c3); font-size: 14px', 'text-anchor': 'middle' });
+          if (n > 14) P.sym(now, px + q[0] * L + (q[0] ? 10 : -12), py - q[1] * L + (q[1] ? (q[1] > 0 ? 2 : 6) : p.vy > 0 && clear(px + q[0] * L + 10, py + 14) ? 14 : -7), q[2], { class: 'k-t-c k-t-halo', style: '--c: var(--c3); font-size: 14px', 'text-anchor': 'middle' });
         });
         V.vector(now, px, py, px + p.vx * L, py - p.vy * L, { color: 'c2', width: 2.75, head: 9 });
         var sp = Math.hypot(p.vx, p.vy);
-        if (sp * L > 16) P.sym(now, px + p.vx * L + 11 * p.vx / sp, py - p.vy * L - 11 * p.vy / sp + (p.vy >= 0 ? 0 : 8), 'v', { class: 'k-t-c k-t-halo k-t-strong', style: '--c: var(--c2); font-size: 15px', 'text-anchor': 'middle' });
+        if (sp * L > 16 && Math.min(Math.abs(p.vx), Math.abs(p.vy)) * L > 12) P.sym(now, px + p.vx * L + 11 * p.vx / sp, py - p.vy * L - 11 * p.vy / sp + (p.vy >= 0 ? 0 : 8), 'v', { class: 'k-t-c k-t-halo k-t-strong', style: '--c: var(--c2); font-size: 15px', 'text-anchor': 'middle' });
         V.marker(now, 'dot', px, py, { r: 6.5, color: 'c2', halo: true });
         function put(k, s) { Kit.$('[data-k=' + k + ']', read).textContent = s; }
         put('T', P.unit(S.T, 's')); put('R', P.unit(S.R, 'm')); put('H', P.unit(S.H, 'm')); put('v', P.unit(sp, 'm/s')); if (!d.target) put('p', '(' + P.num(p.x) + ', ' + P.num(p.y) + ') m'); else put('hit', miss());

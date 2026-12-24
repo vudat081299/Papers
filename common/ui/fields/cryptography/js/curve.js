@@ -158,6 +158,7 @@ Kit.define('crypto-curve', function (Kit) {
         V.halo(g, x(it.x), y(it.y), { r: 6.5, color: 'c1' }); V.marker(g, 'dot', x(it.x), y(it.y), { r: 6.5, color: 'c1' });
         V.el('circle', { cx: x(it.x), cy: y(it.y), r: 22, fill: 'transparent' }, g);
         g.addEventListener('keydown', function (e) { var m = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (!m) return; e.preventDefault(); key(it.id, m[0], m[1]); paint(); });
+        g.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });   // Chromium bỏ qua touch-action trên phần tử con của SVG
         g.addEventListener('pointerdown', function (e) {
           e.preventDefault(); g.focus({ preventScroll: true });
           function mv(ev) { var p = V.point(svg, ev); move(it.id, x.invert(Kit.clamp(p.x, fr.x0, fr.x1)), y.invert(Kit.clamp(p.y, fr.y1, fr.y0))); paint(); }
