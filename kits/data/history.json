@@ -9,7 +9,7 @@
         "range": [1944, 1992],
         "lanes": [
           { "name": "Berlin", "items": [
-            { "title": "Blockade", "from": "1948-06-24", "to": "1949-05-12", "kind": "Crisis", "text": "Liên Xô chặn đường bộ vào Tây Berlin; phương Tây tiếp tế bằng máy bay." },
+            { "title": "Blockade", "from": "1948-06-24", "to": "1949-05-12", "kind": "Crisis", "text": "Liên Xô chặn đường bộ, đường sắt và đường thuỷ vào Tây Berlin; phương Tây tiếp tế bằng máy bay." },
             { "title": "The Wall", "from": "1961-08-13", "to": "1989-11-09", "kind": "Border", "text": "Ít nhất 140 người chết tại bức tường trong thời gian này." }
           ] },
           { "name": "Germany", "items": [
@@ -36,7 +36,7 @@
             { "id": "soviet", "title": "Moscow steps back", "when": "from 1985", "text": "Gorbachev để các nước Đông Âu tự quyết, không dùng quân đội giữ họ." }
           ] },
           { "title": "Short-term", "items": [
-            { "id": "protest", "title": "Monday protests", "when": "autumn 1989", "text": "Ngày 9 tháng 10, khoảng 70,000 người xuống đường ở Leipzig; công an không nổ súng." },
+            { "id": "protest", "title": "Monday protests", "when": "autumn 1989", "text": "Ngày 9 tháng 10, khoảng 70,000 người xuống đường ở Leipzig; lực lượng an ninh không nổ súng." },
             { "id": "border", "title": "Hungary opens its border", "when": "Sep 1989", "text": "Hàng chục nghìn người Đông Đức đi vòng qua Hungary và Áo để sang phía Tây." }
           ] },
           { "title": "Trigger", "items": [
