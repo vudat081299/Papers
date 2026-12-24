@@ -290,6 +290,35 @@
               </div>
               <p><a href="../kit-reference.html?field=economics#statement" lang="en">Full API reference</a></p>
             </template>
+            <template id="cashflow" data-title="Cash-flow timeline" data-thumb="econ-cashflow" data-keywords="dong tien gia tri hien tai tuong lai lai kep chiet khau npv irr pv fv present value future value compound interest discount annuity du an tiet kiem time value of money">
+              <p>Tiền ở hai thời điểm khác nhau không cộng thẳng được. Hình dời mọi khoản về cùng một mốc rồi mới cộng.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Is the project worth it" data-files="fields/economics/js/cashflow.js · fields/economics/css/cashflow.css">
+                <figure class="k-viz k-econ-cashflow">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Cash-flow timeline</span>Solar panels on a school roof</h3></header>
+                  <script type="application/json">
+                  {
+                    "flows": [-10000, 2400, 2400, 2400, 2400, 2400, 2400],
+                    "rate": 0.08, "currency": "$", "period": "Year"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Mũi tên là số tiền ghi trên giấy, cột đặc là giá trị quy về hôm nay. Kéo lãi suất tới đúng IRR thì NPV bằng 0.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Compound interest" data-files="fields/economics/js/cashflow.js · fields/economics/css/cashflow.css">
+                <figure class="k-viz k-econ-cashflow">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Cash-flow timeline</span>Saving €500 at the start of every year</h3></header>
+                  <script type="application/json">
+                  {
+                    "flows": [500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 0],
+                    "rate": 0.06, "compounding": 12, "at": "end",
+                    "currency": "€", "period": "Year"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ, lãi nhập hằng tháng. Khoản gửi sớm nhất lớn nhất: nó có nhiều năm sinh lãi trên lãi hơn cả.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=economics#cashflow" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

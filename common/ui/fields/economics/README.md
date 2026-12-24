@@ -185,3 +185,28 @@ Dùng cho báo cáo kết quả kinh doanh, lưu chuyển tiền, bảng cân đ
 - Cột Change so độ lớn của kỳ đầu với kỳ thứ hai: chi phí tăng thì ghi dấu cộng; đổi dấu thì ghi `n/m`.
 - Bảng dài hơn khoảng 12 dòng: đặt `style="--k-reserve: …"` trên `figure`, xem [Figures from data](../../README.md#data-figure).
 - Thanh ở giữa (chỉ trên máy tính) vẽ kỳ đầu. Số bôi đen, chép được.
+
+### Cash-flow timeline — `css/cashflow.css`, `js/cashflow.js` <!-- #cashflow -->
+
+Demo: [kits/economics.html#cashflow](../../../../kits/economics.html#cashflow)
+
+Dùng cho giá trị tiền theo thời gian: giá trị hiện tại, giá trị tương lai, lãi kép, NPV, IRR.
+
+```html
+<figure class="k-viz k-econ-cashflow">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Cash-flow timeline</span>Solar panels</h3></header>
+  <script type="application/json">
+  { "flows": [-10000, 2400, 2400, 2400, 2400, 2400, 2400], "rate": 0.08 }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `flows` | tiền của kỳ 0, 1, 2…; tiền ra ghi âm; 2 tới 13 kỳ, kỳ trống ghi 0 |
+| `rate` | lãi suất mỗi kỳ, dạng 0.08 |
+| `at` | mốc lúc mở trang: `"start"` (hôm nay, mặc định) hoặc `"end"` |
+| `compounding` | số lần nhập lãi trong một kỳ, ví dụ 12; thêm số đọc lãi suất thực |
+| `period`, `currency`, `maxRate` | tên kỳ, ký hiệu tiền, mức cao nhất của thanh trượt |
+
+- IRR chỉ hiện khi dòng tiền có đổi dấu; đổi dấu nhiều hơn một lần thì không có một IRR duy nhất, trang nói rõ.

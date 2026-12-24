@@ -1,0 +1,7 @@
+/* CASH-FLOW TIMELINE — dòng tiền trên trục thời gian, quy về hôm nay hoặc cuối kỳ. JS: js/cashflow.js */
+.k-econ-cashflow { --k-reserve: 618px; }
+.k-econ-cashflow .k-econ-table { --k-econ-name: 17%; }
+.k-econ-cashflow .k-econ-table tbody tr { height: 27px; }
+@media (pointer: fine) { .k-econ-cashflow .k-econ-table button { min-height: 26px; } }
+@media (pointer: coarse) { .k-econ-cashflow .k-econ-table tbody tr { height: 45px; } }
+@media (max-width: 760px) { .k-econ-cashflow { --k-reserve: 1080px; } }

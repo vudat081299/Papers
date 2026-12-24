@@ -53,6 +53,12 @@ Kit.thumbs.add(function (d) {
         var y = 25 + rows.indexOf(r) * 15.6, t = r[0];
         return (t ? P(D('M', 144, y - 7.6, 'H', 174), { s: 'ink', w: .9 }) : '') + tb(t ? 26 : 30, y, r[1], t ? 'ink' : 'mute', t ? 3.4 : 2.8) + R(82 + r[2], y - 3.6, r[3], 7.2, 1.6, { f: r[4] }) + tb(t ? 150 : 153, y, t ? 22 : 19, t ? 'ink' : 'mute', t ? 3.4 : 2.8);
       }) + P(D('M', 82, 18, 'V', 110), { s: 'axis', w: 1 }) + P(D('M', 146, 109.4, 'H', 174, 'M', 146, 111.4, 'H', 174), { s: 'ink', w: .8 });
+    },
+    'econ-cashflow': function () {   // tiền ra ở mốc 0, tiền vào các năm, dời về hôm nay
+      var y = 74, x = [32, 65, 98, 131, 164];
+      return R(18, 16, 28, 98, 6, { f: 'alt-soft', s: 'alt', w: .9, da: '3 3' }) + P(D('M', 20, y, 'H', 180), { s: 'ink', w: 1.2 }) + R(24, y, 16, 32, 2, { f: 'a1' }) + d.arrow(32, y, 32, 106, 'a', 2.1, 7) +
+        map([1, 2, 3, 4], function (i) { var h = 26 * Math.pow(.86, i); return R(x[i] - 8, y - h, 16, h, 2, { f: 'g2' }) + d.arrow(x[i], y, x[i], y - 30, 'g4', 2.1, 7) + tb(x[i] - 4, y + 9, 8, 'ink', 2.4); }) +
+        P(D('M', 164, 38, 'C', 160, 16, 44, 14, 33, 52), { s: 'alt', w: 1.5, da: '4 3', k: 'k-th-flow' }) + C(32, 56, 3.8, { f: 'alt', s: 'card', w: 1.4 });
     }
   };
 });
