@@ -97,7 +97,9 @@
     var lc = Math.log10(c), rings = [];
     for (var p = 18; p <= 26; p++) {
       var far = Math.abs(p - lc), cc = Math.pow(10, p), nn = nOpt(cc), rx = x(nn), ry = y(Liso(nn, cc));
-      plotLine(curve(cc), { color: far < 1.6 ? 'viz-3' : 'viz-2', width: far < 1.6 ? 1.75 : 1.4, label: 'isoFLOP 1e' + p });
+      var line = curve(cc);
+      if (far < 1.6) segs = segs.concat(V.segs(line, x, y, 1));   // nhãn tránh hai đường kề bên
+      plotLine(line, { color: far < 1.6 ? 'viz-3' : 'viz-2', width: far < 1.6 ? 1.75 : 1.4, label: 'isoFLOP 1e' + p });
       if (far > 0.35 && rx > fr.x0 && rx < fr.x1 && ry > fr.y1 + 4 && ry < fr.y0 - 4) rings.push({ p: p, x: rx, y: ry });
     }
     var front = [], cur0 = curve(c);
@@ -107,11 +109,12 @@
     V.el('path', { d: V.path(cur0, x, y) + 'V' + fr.y0 + 'H' + x(NMIN) + 'Z', fill: V.grad(plot, [[0, 'c1', .24], [1, 'c1', .03]], [0, top0, 0, fr.y0]) }, plot);
     plotLine(cur0, { width: 2.75, halo: true, label: 'isoFLOP at current budget' });
     segs = segs.concat(V.segs(cur0, x, y, 2.75));
+    segs = segs.concat(V.segs(front, x, y, 1.5));
     plotLine(front, { color: 'c2', width: 1.5, dash: '4 3', flow: true, label: 'compute-optimal frontier' });
 
     /* Mốc của bài báo ở ngân sách Gopher (tên ở chú giải); vạch ngắn đứng trên đường cong, chừa chỗ cho nhãn bên dưới */
     if (nearGopher()) [40e9, 67e9].forEach(function (n) {
-      var yc = y(Liso(n, c)), top = Object.assign({}, fr, { y0: yc, y1: yc - 44 });
+      var yc = y(Liso(n, c)), top = Object.assign({}, fr, { y0: yc, y1: yc - 32 });
       segs.push(V.refLine(svg, n, { x: x, frame: top, color: 'viz-ink', dash: '1 4', width: 1.75 }).seg);
     });
 
@@ -123,17 +126,20 @@
     rings.forEach(function (g) { V.marker(svg, 'ring', g.x, g.y, { r: 4.2, color: 'c2' }); });
     V.marker(svg, 'box', bx, by, { r: 10 });
     boxes = rings.map(function (g) { return { x: g.x, y: g.y, r: 5 }; }).concat([{ x: bx, y: by, r: 11 }, { x: ax, y: ay, r: 8 }]);
+    /* Màn hẹp: tên Chinchilla ở góc phải dưới, để vạch dẫn không chạy qua chấm (a) ngay bên trái */
+    function corner(it, w) { return [{ id: 'corner', far: true, cost: 0, x: fr.x1 + 8 - w / 2, y: fr.y0 - (st.zoom ? 40 : 11) }]; }
     if (st.models) MODELS.forEach(function (m) {
       var lm = Lhat(m.n, m.d), mx = x(m.n), my = y(lm);
       if (my < fr.y1 || my > fr.y0) return;
       var near = Math.abs(Math.log10(m.c) - Math.log10(c)) < 0.12;
       V.marker(svg, 'diamond', mx, my, { r: 5.5, color: 'c3', class: near ? null : 'is-dim' });
       boxes.push({ x: mx, y: my, r: 7 });
-      if (near) items.push({ key: m.name, x: mx, y: my, r: Math.hypot(mx - bx, my - by) < 11 ? 11 : 7, text: narrow ? m.name : m.name + ' ' + V.fmt(lm, 3), prefer: m.name === 'Chinchilla' ? (narrow ? ['s', 'se', 'sw'] : ['se', 's', 'e']) : narrow ? ['ne', 'n', 'e'] : ['se', 'e', 's'] });
+      var chin = m.name === 'Chinchilla';
+      if (near) items.push({ key: m.name, x: mx, y: my, cands: chin && narrow ? corner : null, r: Math.hypot(mx - bx, my - by) < 11 ? 11 : 7, text: narrow ? m.name : m.name + ' ' + V.fmt(lm, 3), prefer: chin ? ['se', 's', 'e'] : narrow ? ['ne', 'n', 'e'] : ['se', 'e', 's'] });
     });
     V.marker(svg, 'dot', ax, ay, { r: 6.5, color: 'c2', halo: true });
-    items.unshift({ key: 'a', x: ax, y: ay, r: 7, text: '(a) min ' + V.fmt(lo, 3), prefer: ['sw', 's', 'nw'] }, { key: 'b', x: bx, y: by, r: 11, text: '(b)', prefer: ['n', 'ne', 'nw'] });
-    rings.forEach(function (g) { if (!narrow || g.p < lc) items.push({ key: 'r' + g.p, x: g.x, y: g.y, r: 5, text: V.pow10(g.p), class: 'k-t-muted', prefer: ['n', 'ne', 's'] }); });   // ngân sách của đường ấy
+    if (st.zoom && !narrow) items.unshift({ key: 'a', x: ax, y: ay, r: 7, text: '(a) ' + V.fmt(lo, 3), prefer: ['s', 'sw', 'nw'] }, { key: 'b', x: bx, y: by, r: 11, text: '(b)', prefer: ['n', 'ne', 'nw'] });   // chỗ chật: chấm đặc và ô vuông đã có tên ở chú giải
+    rings.forEach(function (g) { if (!narrow || g.p < lc) items.push({ key: 'r' + g.p, x: g.x, y: g.y, r: 5, text: V.pow10(g.p), class: 'k-t-muted', prefer: ['ne', 'e', 'n'] }); });   // ngân sách của đường ấy
     labels = V.labels(svg, items, { box: { x0: fr.x0 + 2, x1: W - 2, y0: fr.y1, y1: fr.y0 - 2 }, boxes: boxes, segs: segs });
 
     q('[data-k=nopt]').textContent = V.compact(no) + ' (D/N ≈ ' + Math.round(c / 6 / no / no) + ')';
