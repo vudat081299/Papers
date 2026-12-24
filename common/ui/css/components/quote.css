@@ -1,0 +1,20 @@
+/* TRÍCH DẪN — figure.k-quote > blockquote + figcaption (b: người nói; cite: tác phẩm; time / chữ: năm, chỗ trích). Không cần JS.
+   --verse: thơ, giữ từng dòng. --pull: câu lớn đứng giữa bài. .k-quote__vi: bản dịch dưới nguyên văn. blockquote trần: css/base/elements.css. */
+.k-quote { position: relative; margin: var(--s5) 0; padding: var(--s4) var(--s5) var(--s4) calc(var(--s5) + 34px); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); }
+.k-quote::before { content: ""; position: absolute; top: 20px; left: var(--s4); width: 26px; height: 20px; background: var(--accent-2);
+  -webkit-mask: var(--k-qm) center / contain no-repeat; mask: var(--k-qm) center / contain no-repeat;
+  --k-qm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 20'%3E%3Cpath d='M10.6 1.2C6 3.2 3.7 6 3.5 9.3c.5-.3 1.2-.5 2-.5 2.8 0 4.9 2 4.9 5S8.2 19 5.4 19C2.3 19 .3 16.6.3 12.6.3 6.9 3.5 2.3 9.6.1zm15 0C21 3.2 18.7 6 18.5 9.3c.5-.3 1.2-.5 2-.5 2.8 0 4.9 2 4.9 5s-2.2 5.2-5 5.2c-3.1 0-5.1-2.4-5.1-6.4 0-5.7 3.2-10.3 9.3-12.5z'/%3E%3C/svg%3E"); }
+.k-quote > blockquote { margin: 0; padding: 0; border: 0; color: var(--ink); font-size: var(--fs-lg); line-height: 1.6; text-wrap: pretty; }
+.k-quote > blockquote > p { margin: 0; color: inherit; }
+.k-quote > blockquote > p + p { margin-top: var(--s2); }
+.k-quote > blockquote > .k-quote__vi { color: var(--ink-2); font-size: var(--fs-md); }
+.k-quote > figcaption { margin-top: var(--s3); color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.55; }
+.k-quote > figcaption > b { color: var(--ink); font-weight: 650; }
+.k-quote > figcaption cite { color: var(--ink-2); }
+.k-quote > figcaption > :not(:last-child)::after { content: "·"; margin: 0 var(--s1) 0 var(--s2); color: var(--ink-4); font-weight: 400; font-style: normal; }
+.k-quote--verse > blockquote { white-space: pre-line; line-height: 1.9; }
+.k-quote--pull { padding: var(--s5) 0; border-width: 1px 0; border-radius: 0; background: none; box-shadow: none; text-align: center; }
+.k-quote--pull::before { position: static; display: block; margin: 0 auto var(--s3); }
+.k-quote--pull > blockquote { max-width: 26em; margin-inline: auto; font: 600 clamp(20px, 3.4vw, 26px)/1.4 var(--display); letter-spacing: -.01em; text-wrap: balance; }
+.k-quote--pull > blockquote > .k-quote__vi { font-family: var(--sans); font-weight: 400; letter-spacing: 0; }
+@media (max-width: 480px) { .k-quote:not(.k-quote--pull) { padding: calc(var(--s4) + 30px) var(--s4) var(--s4); } .k-quote:not(.k-quote--pull)::before { top: var(--s4); } }

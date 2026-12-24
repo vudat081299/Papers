@@ -32,6 +32,11 @@
     'Term': 'Thuật ngữ', 'Vietnamese': 'Tiếng Việt', 'Meaning': 'Nghĩa', '~{n} min read': '~{n} phút đọc', 'Dark theme': 'Giao diện tối',
     'Finish →': 'Xong →', 'Interactive': 'Tương tác', 'Goal.': 'Mục tiêu.', 'Text version': 'Bản chữ', 'Basics': 'Cơ bản', 'Deeper': 'Sâu hơn', 'Expert': 'Chuyên sâu',
     'Paper notes': 'Ghi chú bài báo', 'Read chapter →': 'Đọc chương →', 'Content not loaded': 'Chưa tải được nội dung',
+    'Start over': 'Làm lại từ đầu', 'Score {n} / {total}': 'Điểm {n} / {total}', '{n} of {total} done': 'Đã làm {n} / {total}', 'Unit': 'Đơn vị', 'Left': 'Trái', 'Right': 'Phải', 'Word bank': 'Ngân hàng từ',
+    'Card {n}': 'Thẻ {n}', 'Card {n} of {total}': 'Thẻ {n} / {total}', 'Again': 'Chưa nhớ', 'Got it': 'Đã nhớ', 'Back:': 'Mặt sau:', 'Front, press to flip:': 'Mặt trước, bấm để lật:',
+    'Review {n} missed': 'Ôn {n} thẻ chưa nhớ', 'Deck finished': 'Hết bộ thẻ', 'Figure {n}': 'Hình {n}', 'Enlarge': 'Phóng to', 'Previous image': 'Ảnh trước', 'Next image': 'Ảnh sau', 'Zoom 2×': 'Phóng 2×', 'Image': 'Ảnh',
+    'Go to note': 'Tới chú thích', 'Go to source': 'Tới nguồn', 'Note {n}': 'Chú thích {n}', 'Source {n}': 'Nguồn {n}', 'Back to text': 'Về chỗ đang đọc',
+    'Play': 'Phát', 'Pause': 'Dừng', 'Position': 'Vị trí', 'Audio not available': 'Không phát được', 'Loads from {host}': 'Tải từ {host}',
     'Sort by {name}': 'Sắp xếp theo {name}', 'this column': 'cột này'
   };
   var html = document.documentElement;

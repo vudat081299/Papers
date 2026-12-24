@@ -92,6 +92,10 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | sidebar | `.k-sidebar`, `.k-sidenav`; trang có cột trái thì chạy ngay khi DOM sẵn sàng, trước nội dung JSON | `js/components/sidebar.js` |
 | tree | `.k-tree` | `js/components/tree.js` |
 | tooltip | `.term`, `[data-term]`, `[data-tip]` | `js/components/tooltip.js` |
+| footnotes | `.k-cite` | `js/components/footnotes.js` |
+| figure | `.k-figure` | `js/components/figure.js` |
+| before-after | `.k-ba` | `js/components/before-after.js` |
+| media | `.k-media` | `js/components/media.js` |
 | expand | `details.k-details`, `details.k-reveal`, `[data-k-expand-all]` | `js/components/expand.js` |
 | dropdown | `select`, `[data-k-menu]`, `.k-viz`, `[data-k-viz]` (hình hay tự dựng `<select>`) | `js/components/dropdown.js` |
 | range | `input.k-range` | `js/components/range.js` |
@@ -185,6 +189,7 @@ Kit.dataFigure.set(fig, data);   // thay dữ liệu lúc chạy, dựng lại h
 - Registry duy nhất: `js/core/libs.js`.
   - `LIBS`: thư viện CDN (version ghim, `css` / `js` kèm SRI `integrity`, `globals` phải có sau khi nạp).
   - `FONTS`: font ngoài (`provider: 'google'`, `family` theo tham số `css2`).
+  - `EMBEDS`: trang nhúng video (YouTube, Vimeo), chỉ tải khi người đọc bấm ([Video and audio](#media)). Host của chúng không nằm trong danh sách smoke cho phép.
 - Page và component không ghi URL ngoài. Cần thư viện mới: thêm mục vào `LIBS`, tính SRI bằng
   `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
 
@@ -902,6 +907,21 @@ Dùng compare để đặt hai, ba khối cạnh nhau; flow cho chuỗi bước,
 | `.k-flow--plain` | không đánh số (mốc năm, danh sách không theo thứ tự) |
 | `.k-flow--pairs` | hai cột, cho bốn bước chữ dài |
 
+### Before / after — `before-after.css`, `before-after.js` <!-- #before-after -->
+
+Demo: [kit.html#before-after](../../kit.html#before-after)
+
+Dùng khi hai ảnh cùng góc nhìn: bản đồ hai thời, tranh trước và sau phục chế.
+
+```html
+<figure class="k-ba" data-before="1950" data-after="2020" data-start="50">
+  <img src="a.jpg" width="800" height="450" alt="…"><img src="b.jpg" width="800" height="450" alt="…">
+  <figcaption>Chú thích.</figcaption>
+</figure>
+```
+
+- Kéo, chạm, hoặc phím ← → (thanh trượt thật, `aria-label` là hai nhãn).
+
 ### Term tooltip — `term-tooltip.css`, `tooltip.js` <!-- #terms #tooltip -->
 
 Demo: [kit.html#terms](../../kit.html#terms)
@@ -960,6 +980,81 @@ Dùng khi người đọc cần chép đoạn code. Đoạn không cần chép: 
 
 - `data-label`: nhãn trên thanh (mặc định `Code`); thanh có nút Copy.
 - API: `Kit.codeBlock.create({label, text})` → Node; `Kit.codeBlock.copyButton(() => text)` → nút Copy.
+
+### Image figure — `figure.css`, `figure.js` <!-- #figure -->
+
+Demo: [kit.html#figure](../../kit.html#figure)
+
+Dùng cho ảnh có chú thích. `<figure><img><figcaption>` không class cũng có khung sẵn; thêm `k-figure` để có số hình và phóng to.
+
+```html
+<figure class="k-figure" id="fig-leaf">
+  <img src="leaf.svg" width="640" height="400" alt="Lát cắt ngang lá cây">
+  <figcaption>Lát cắt ngang một lá cây. <small class="k-figure__src">Nguồn: tên tác giả, CC BY 4.0</small></figcaption>
+</figure>
+<p>Xem <a href="#fig-leaf"></a>.</p>
+```
+
+| Markup | Effect |
+|---|---|
+| `width`, `height` trên `img` | giữ chỗ trước khi ảnh tải xong; thiếu thì trang nhảy |
+| `div.k-figure__set > figure…` trong `.k-figure` | bộ nhiều ảnh, ảnh con mang a, b, c; `--k-fig-min` là bề rộng nhỏ nhất của một ảnh |
+| `data-n="2.1"`, `data-n="off"` | tự đặt số hình; không đánh số |
+| `data-zoom="off"` | không phóng to |
+| `<a href="#fig-…"></a>` rỗng | tự điền "Figure 2" |
+
+- Trong cửa sổ phóng to: ← → sang ảnh khác, bấm ảnh hoặc `Zoom 2×` để xem gấp đôi.
+- Ảnh cần chấm bấm từng phần: [Labelled diagram](#labelled).
+
+### Quote — `quote.css` (CSS only) <!-- #quote -->
+
+Demo: [kit.html#quote](../../kit.html#quote)
+
+Dùng cho câu trích có người nói.
+
+```html
+<figure class="k-quote">
+  <blockquote lang="en"><p>Nguyên văn.</p><p class="k-quote__vi" lang="vi">Bản dịch.</p></blockquote>
+  <figcaption><b>Adam Smith</b> <cite>The Wealth of Nations</cite> <span>1776</span></figcaption>
+</figure>
+```
+
+- `.k-quote--verse`: thơ, giữ từng dòng. `.k-quote--pull`: câu lớn đứng giữa bài.
+
+### Footnotes and sources — `footnotes.css`, `footnotes.js` <!-- #footnotes -->
+
+Demo: [kit.html#footnotes](../../kit.html#footnotes)
+
+```html
+<p>Câu cần nguồn<a class="k-cite" href="#ref-origin"></a>.</p>
+<ol class="k-refs"><li id="ref-origin">Darwin, C. (1859). <cite>On the Origin of Species</cite>.</li></ol>
+```
+
+- `ol.k-refs`: nguồn, số [1] [2]. `ol.k-notes`: chú thích, chữ a b. Số theo thứ tự nhắc tới; mục chưa ai nhắc xếp cuối.
+- Rê chuột hoặc focus: xem nhanh. Chạm: mở và ghim. Bấm chuột, Enter: tới mục; mũi tên cuối mục đưa về chỗ đang đọc.
+- `href` không có mục tương ứng: console báo.
+
+### Video and audio — `media.css`, `media.js` <!-- #media -->
+
+Demo: [kit.html#media](../../kit.html#media)
+
+```html
+<figure class="k-media">
+  <video controls playsinline preload="none" poster="moon.jpg"><source src="moon.mp4" type="video/mp4"></video>
+  <figcaption>Chú thích.</figcaption>
+  <ol class="k-media__text"><li data-t="0:03">Trăng thượng huyền.</li></ol>
+</figure>
+<figure class="k-media" data-k-embed="youtube" data-id="0fKBhvDjuy0" data-title="Powers of Ten"><img src="cover.svg" alt=""></figure>
+```
+
+| Markup | Effect |
+|---|---|
+| `--ratio: 4 / 3` trên `.k-media` | tỉ lệ khung, mặc định 16 / 9 |
+| `ol.k-media__text > li[data-t]` | bản chữ: bấm dòng thì phát từ giờ ấy, dòng đang phát sáng lên |
+| `audio` trong `.k-media` | thanh phát của kit; `data-length="0:06"` là độ dài hiện trước khi file tải |
+| `data-k-embed="youtube"`, `"vimeo"` | chỉ tải trang ngoài khi bấm; trang khác thì thêm vào `EMBEDS` ở `libs.js` |
+
+- Mỗi lúc chỉ một video hoặc audio phát; đóng popup thì dừng.
 
 ## Disclosure and overlays <!-- #cat-disclosure -->
 

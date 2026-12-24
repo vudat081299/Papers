@@ -51,6 +51,13 @@
   };
   var FONT_HOSTS = { google: ['fonts.googleapis.com', 'fonts.gstatic.com'] };
 
+  /* Video nhúng (figure.k-media[data-k-embed]): chỉ tải khi người đọc bấm, nên host không nằm trong hosts() — smoke báo lỗi nếu trang tự tải.
+     name: { host, url: hàm(id) }. Dùng: js/components/media.js. */
+  var EMBEDS = {
+    youtube: { host: 'youtube-nocookie.com', url: function (id) { return 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0'; } },
+    vimeo: { host: 'player.vimeo.com', url: function (id) { return 'https://player.vimeo.com/video/' + encodeURIComponent(id) + '?autoplay=1&dnt=1'; } }
+  };
+
   function hosts() {
     var out = {};
     Object.keys(LIBS).forEach(function (k) {
@@ -60,7 +67,7 @@
     return Object.keys(out);
   }
 
-  if (typeof module === 'object' && module.exports) { module.exports = { libs: LIBS, fonts: FONTS, hosts: hosts() }; return; }
+  if (typeof module === 'object' && module.exports) { module.exports = { libs: LIBS, fonts: FONTS, embeds: EMBEDS, hosts: hosts() }; return; }
 
   var Kit = root.Kit;
   var freeze = function (o) {
@@ -69,6 +76,7 @@
   };
   Kit.libs = freeze(LIBS);
   Kit.fonts = freeze(FONTS);
+  Kit.embeds = freeze(EMBEDS);
 
   /* Một thẻ <script> / <link> ngoài, có integrity + crossorigin; lỗi mạng hoặc sai SRI → reject.
      Script async = true: CDN chậm không chặn hàng đợi script của kit (base-url.js nạp module async = false);

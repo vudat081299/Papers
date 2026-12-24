@@ -9,8 +9,9 @@
 Kit.define('tooltip', function (Kit) {
   'use strict';
   var tip, cur = null, pinned = false, hideT = 0, showT = 0;
-  var SEL = '.term, [data-term], [data-tip]';
+  var SEL = '.term, [data-term], [data-tip], .k-cite';
   function entryOf(el) {
+    if (el._kTipOf) return el._kTipOf();   // nội dung do component khác dựng: {node: phần tử} (footnotes.js)
     if (el.hasAttribute('data-tip')) return { short: el.getAttribute('data-tip') };
     return Kit.glossary.get(el.getAttribute('data-term') || el.textContent);
   }

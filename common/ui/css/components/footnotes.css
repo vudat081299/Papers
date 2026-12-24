@@ -1,0 +1,17 @@
+/* CHÚ THÍCH, DANH MỤC NGUỒN — a.k-cite trong câu; ol.k-refs (nguồn, [1]) hoặc ol.k-notes (chú thích, a) ở cuối bài. JS: js/components/footnotes.js */
+.k-cite { padding: 0 1px; border-radius: var(--r-xs); color: var(--accent-strong); font: 600 .74em/1 var(--sans); text-decoration: none; white-space: nowrap; vertical-align: .42em; }
+.k-cite:is(:target, .is-on, .is-tip-on) { background: var(--accent-soft); }
+.k-cite:is(:target, .is-on) { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+@media (hover: hover) { .k-cite:hover { background: var(--accent-soft); } }
+@media (pointer: coarse) { .k-cite, .k-refs__back > a { position: relative; } :is(.k-cite, .k-refs__back > a)::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, var(--h-touch)); height: var(--h-touch); transform: translate(-50%, -50%); } }
+:is(.k-refs, .k-notes) { margin: var(--s4) 0; padding: 0; list-style: none; counter-reset: k-ref; }
+:is(.k-refs, .k-notes) > li { position: relative; margin: 0 !important; padding: var(--s1) var(--s2) var(--s1) 38px; border-radius: var(--r-sm); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; counter-increment: k-ref; overflow-wrap: anywhere; scroll-margin-block: calc(var(--nav-h) + var(--s4)); }
+:is(.k-refs, .k-notes) > li::before { content: "[" counter(k-ref) "]"; position: absolute; top: var(--s1); left: var(--s2); color: var(--accent-strong); font: 600 13px/1.72 var(--sans); }
+.k-notes > li::before { content: counter(k-ref, lower-alpha); }
+:is(.k-refs, .k-notes) > li:is(:target, .is-on) { background: var(--accent-soft); outline: none; }
+.k-refs__back { margin-left: var(--s1); white-space: nowrap; }
+.k-refs__back > a { display: inline-block; padding: 0 4px; border-radius: var(--r-xs); color: var(--accent-strong); font-weight: 600; text-decoration: none; }
+.k-refs__back small { font-size: 11px; }
+@media (hover: hover) { .k-refs__back > a:hover { background: var(--accent-soft); } }
+@media (pointer: coarse) { .k-refs__back > a { min-width: 28px; text-align: center; } }
+.k-cite-tip .k-tip__link { color: var(--accent-strong); }

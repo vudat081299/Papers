@@ -64,6 +64,10 @@ Kit.define('content', function (Kit) {
           flush(); frag.appendChild(sub); i = j + 2; continue;
         }
       }
+      if (c === '[' && s[i + 1] === '^') {   // [^id]: số của một mục trong khối refs
+        var cite = /^\[\^([\w-]+)\]/.exec(s.slice(i, i + 80));
+        if (cite) { flush(); frag.appendChild(el('a', { class: 'k-cite', href: '#' + cite[1] })); i += cite[0].length; continue; }
+      }
       if (c === '[') {
         sub = el('a');
         j = parse(s, i + 1, ']', sub);
@@ -177,6 +181,22 @@ Kit.define('content', function (Kit) {
       l.appendChild(li);
     });
     return l;
+  }
+  /* Ảnh: {src, alt, width, height}. */
+  function image(o) { return setAttrs(el('img', { loading: 'lazy' }), { src: o.src, alt: o.alt || '', width: o.width, height: o.height }); }
+  function caption(o) {
+    if (o.caption == null && o.source == null) return null;
+    var c = fill(el('figcaption'), o.caption);
+    if (o.source != null) { c.appendChild(document.createTextNode(' ')); c.appendChild(fill(el('small', { class: 'k-figure__src' }), o.source)); }
+    return c;
+  }
+  function figure(b) {
+    var f = common(el('figure', { class: 'k-figure', 'data-n': b.n, 'data-zoom': b.zoom === false ? 'off' : null }), b);
+    if (b.images) f.appendChild(b.images.reduce(function (s, o) { var g = s.appendChild(el('figure')), c = caption(o); g.appendChild(image(o)); if (c) g.appendChild(c); return s; }, el('div', { class: 'k-figure__set' })));
+    else f.appendChild(image(b));
+    var c = caption(b);
+    if (c) f.appendChild(c);
+    return f;
   }
   function cell(tag, c, isNum) {
     var o = (c && typeof c === 'object') ? c : { text: c };
@@ -463,6 +483,42 @@ Kit.define('content', function (Kit) {
       q.appendChild(ul);
       if (b.explain != null) q.appendChild(body(b.explain, el('div', { class: 'k-quiz__explain' })));
       return q;
+    },
+    figure: figure,
+    quote: function (b) {
+      var f = common(el('figure', { class: cls('k-quote', b.variant && 'k-quote--' + b.variant) }), b), bq = f.appendChild(el('blockquote', { lang: b.lang }));
+      [].concat(b.text).forEach(function (t) { bq.appendChild(fill(el('p'), t)); });
+      if (b.vi) bq.appendChild(fill(el('p', { class: 'k-quote__vi', lang: 'vi' }), b.vi));
+      var c = el('figcaption');
+      [['b', b.by], ['cite', b.work], ['span', b.where]].forEach(function (p) { if (p[1] != null) c.appendChild(fill(el(p[0]), p[1])); });
+      if (c.childNodes.length) f.appendChild(c);
+      return f;
+    },
+    refs: function (b) {
+      var l = common(el('ol', { class: b.notes ? 'k-notes' : 'k-refs' }), b);
+      (b.items || []).forEach(function (it) { var li = l.appendChild(el('li')); if (Array.isArray(it)) it = { id: it[0], text: it[1] }; common(li, it); fill(li, it.text); });
+      return l;
+    },
+    media: function (b) {
+      var f = common(el('figure', { class: 'k-media' }), b), src = [].concat(b.src || []).map(safeHref).filter(Boolean), m;
+      if (b.embed) {
+        setAttrs(f, { 'data-k-embed': b.embed, 'data-id': b.videoId, 'data-title': b.title });
+        if (b.poster) f.appendChild(setAttrs(el('img'), { src: b.poster, alt: b.title || '' }));
+      } else {
+        m = f.appendChild(el(b.kind === 'audio' ? 'audio' : 'video', { controls: true, preload: b.kind === 'audio' ? 'metadata' : 'none', 'aria-label': b.title }));
+        if (b.kind !== 'audio') { m.setAttribute('playsinline', ''); if (b.poster && safeHref(b.poster)) m.setAttribute('poster', safeHref(b.poster)); }
+        if (b.length) f.setAttribute('data-length', b.length);
+        src.forEach(function (s) { m.appendChild(el('source', { src: s })); });
+      }
+      if (b.caption != null) f.appendChild(fill(el('figcaption'), b.caption));
+      if (b.script) f.appendChild(b.script.reduce(function (l, r) { l.appendChild(fill(el('li', { 'data-t': r[0] }), r[1])); return l; }, el('ol', { class: 'k-media__text' })));
+      return f;
+    },
+    'before-after': function (b) {
+      var f = common(el('figure', { class: 'k-ba', 'data-start': b.start }), b);
+      [['before', b.before], ['after', b.after]].forEach(function (p) { f.setAttribute('data-' + p[0], p[1].label); f.appendChild(image(p[1])); });
+      if (b.caption != null) f.appendChild(fill(el('figcaption'), b.caption));
+      return f;
     },
     viz: viz,
     'data-figure': function (b) {   // hình dựng từ dữ liệu (component ngành, labelled): khối viz + class + JSON

@@ -125,7 +125,7 @@
               </template>
               <template id="icons" data-title="Icons" data-thumb="icons" data-keywords="bieu tuong svg icon">
                 <p>Biểu tượng nét có sẵn, màu theo chữ. JS: <code>Kit.icon('search')</code> trả về chuỗi SVG.</p>
-                <div data-k-tokens="menu close chev search copy check play pause reset list keyboard sun moon sidebar fold unfold open" data-kind="icon"></div>
+                <div data-k-tokens="menu close chev search copy check play pause reset list keyboard sun moon sidebar fold unfold open zoom" data-kind="icon"></div>
                 <p><a href="kit-reference.html#page-js" lang="en">Full API reference</a></p>
               </template>
               <template id="content" data-title="Content from JSON" data-thumb="content" data-keywords="noi dung json renderer du lieu schema viet bai">
@@ -550,7 +550,7 @@
 
         <section class="k-section k-section--group" id="cat-content-blocks" data-thumb="callouts">
           <div class="k-section__head"><h2 lang="en">Text blocks</h2></div>
-          <p class="k-lead">Chữ của bài: mở đầu, tóm tắt, ghi chú, định nghĩa, phần gập, công thức, code.</p>
+          <p class="k-lead">Chữ và ảnh của bài: mở đầu, tóm tắt, ghi chú, định nghĩa, công thức, code, hình, trích dẫn, nguồn.</p>
 
           <div class="k-section" id="cat-disclosure">
             <div data-k-gallery="kit">
@@ -663,6 +663,155 @@
                 </div>
                 <p><a href="kit-reference.html#codeblock" lang="en">Full API reference</a></p>
               </template>
+              <template id="figure" data-title="Image figure" data-thumb="figure" data-keywords="anh hinh minh hoa image photo caption chu thich nguon giay phep license phong to zoom lightbox gallery bo anh ban do">
+                <p>Ảnh có số hình, chú thích, nguồn và giấy phép. Bấm vào ảnh để phóng to.</p>
+                <div class="k-specimen" data-files="css/components/figure.css · js/components/figure.js">
+                  <div class="k-variant k-variant--stack" data-label="One image">
+                    <figure class="k-figure" id="fig-leaf">
+                      <img src="common/ui/demo/media/leaf-section.svg" width="640" height="400" alt="Lát cắt ngang lá cây: biểu bì, mô giậu, mô xốp, gân lá, khí khổng">
+                      <figcaption>Lát cắt ngang một lá cây: (1) biểu bì trên, (2) mô giậu nhiều lục lạp, (3) mô xốp có khoảng chứa khí, (4) gân lá, (5) khí khổng, nơi CO₂ đi vào.
+                        <small class="k-figure__src">Nguồn: hình vẽ minh hoạ của bộ kit, không theo tỉ lệ.</small></figcaption>
+                    </figure>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="A set of images">
+                    <figure class="k-figure" id="fig-oxbow">
+                      <div class="k-figure__set">
+                        <figure><img src="common/ui/demo/media/oxbow-1.svg" width="480" height="320" alt="Khúc sông uốn cong nhẹ"><figcaption>Bờ ngoài bị xói (chấm đỏ), bờ trong bồi cát.</figcaption></figure>
+                        <figure><img src="common/ui/demo/media/oxbow-2.svg" width="480" height="320" alt="Khúc uốn thành vòng, cổ hẹp"><figcaption>Khúc uốn lớn dần, phần cổ hẹp lại.</figcaption></figure>
+                        <figure><img src="common/ui/demo/media/oxbow-3.svg" width="480" height="320" alt="Sông chảy thẳng, bỏ lại hồ hình móng ngựa"><figcaption>Lũ cắt qua cổ, khúc cũ thành hồ móng ngựa.</figcaption></figure>
+                      </div>
+                      <figcaption>Hồ móng ngựa hình thành qua ba giai đoạn. <small class="k-figure__src">Hình vẽ minh hoạ, nhìn từ trên xuống.</small></figcaption>
+                    </figure>
+                    <p>Nhắc tới hình trong câu: xem <a href="#fig-oxbow"></a>, số tự điền.</p>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Bare HTML, no class">
+                    <figure><img src="common/ui/demo/media/valley-glacier.svg" width="800" height="450" alt="Thung lũng băng hà hình chữ U"><figcaption>Thẻ <code>&lt;figure&gt;</code> trần cũng có khung và chú thích.</figcaption></figure>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>figure.k-figure &gt; img + figcaption</code></td><td>Tự đánh số <span lang="en">Figure 1, 2…</span>; đặt <code>width</code>, <code>height</code> để trang không nhảy khi ảnh tải xong.</td></tr>
+                    <tr><td><code>small.k-figure__src</code></td><td>Dòng nguồn. Ảnh của người khác thì ghi tác giả, link gốc và giấy phép, ví dụ <span lang="en">CC BY 4.0</span>.</td></tr>
+                    <tr><td><code>.k-figure__set</code></td><td>Nhiều ảnh thành một bộ, ảnh con mang a, b, c.</td></tr>
+                    <tr><td><code>data-n=&quot;2.1&quot; | &quot;off&quot;</code></td><td>Tự đặt số hình; không đánh số.</td></tr>
+                    <tr><td><code>data-zoom=&quot;off&quot;</code></td><td>Không phóng to.</td></tr>
+                    <tr><td><code>&lt;a href=&quot;#fig-…&quot;&gt;&lt;/a&gt;</code></td><td>Link rỗng tới một hình: tự có chữ <span lang="en">Figure 2</span>.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#figure" lang="en">Full API reference</a></p>
+              </template>
+              <template id="quote" data-title="Quote" data-thumb="quote" data-keywords="trich dan cau noi blockquote cite tho verse citation nguyen van ban dich danh ngon">
+                <p>Câu trích kèm người nói, tác phẩm, năm. Nguyên văn và bản dịch đứng cùng một khối.</p>
+                <div class="k-specimen" data-files="css/components/quote.css">
+                  <div class="k-variant k-variant--stack" data-label="With translation">
+                    <figure class="k-quote">
+                      <blockquote lang="en"><p>It is not from the benevolence of the butcher, the brewer, or the baker, that we expect our dinner, but from their regard to their own interest.</p>
+                        <p class="k-quote__vi" lang="vi">Ta có bữa tối không phải nhờ lòng tốt của người bán thịt, người nấu bia hay người làm bánh, mà nhờ họ lo cho lợi ích của chính mình.</p></blockquote>
+                      <figcaption><b>Adam Smith</b> <cite lang="en">The Wealth of Nations</cite> <span>quyển I, chương 2, 1776</span></figcaption>
+                    </figure>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Verse">
+                    <figure class="k-quote k-quote--verse">
+                      <blockquote><p>Trăm năm trong cõi người ta,
+Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
+                      <figcaption><b>Nguyễn Du</b> <cite>Truyện Kiều</cite> <span>câu 1–2, đầu thế kỷ XIX</span></figcaption>
+                    </figure>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Pull quote">
+                    <figure class="k-quote k-quote--pull">
+                      <blockquote lang="en"><p>If I have seen further, it is by standing on the shoulders of giants.</p>
+                        <p class="k-quote__vi" lang="vi">Nếu tôi nhìn được xa hơn, đó là nhờ đứng trên vai những người khổng lồ.</p></blockquote>
+                      <figcaption><b>Isaac Newton</b> <span>thư gửi Robert Hooke, 1676</span></figcaption>
+                    </figure>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>figure.k-quote &gt; blockquote + figcaption</code></td><td><code>&lt;b&gt;</code> người nói, <code>&lt;cite&gt;</code> tác phẩm, <code>&lt;span&gt;</code> năm và chỗ trích; dấu “·” tự thêm.</td></tr>
+                    <tr><td><code>.k-quote--verse</code></td><td>Thơ: giữ từng dòng như đã gõ.</td></tr>
+                    <tr><td><code>.k-quote--pull</code></td><td>Câu lớn đứng giữa bài.</td></tr>
+                    <tr><td><code>p.k-quote__vi</code></td><td>Bản dịch.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#quote" lang="en">Full API reference</a></p>
+              </template>
+              <template id="footnotes" data-title="Footnotes and sources" data-thumb="footnotes" data-keywords="chu thich cuoi trang nguon tham khao tai lieu bibliography reference citation cite footnote danh muc">
+                <p>Số tự đánh theo thứ tự nhắc tới. Rê hoặc chạm vào số để xem ngay; mũi tên cuối mỗi mục đưa về chỗ đang đọc.</p>
+                <div class="k-specimen" data-files="css/components/footnotes.css · js/components/footnotes.js">
+                  <p>Năm 1858, ý tưởng chọn lọc tự nhiên được trình bày chung dưới tên Darwin và Wallace<a class="k-cite" href="#ref-linnean"></a>. Một năm sau, Darwin in <cite lang="en">On the Origin of Species</cite><a class="k-cite" href="#ref-origin"></a>; bản in đầu bán hết rất nhanh<a class="k-cite" href="#note-print"></a>. Hai tài liệu này<a class="k-cite" href="#ref-linnean"></a><a class="k-cite" href="#ref-origin"></a> là điểm bắt đầu của sinh học tiến hoá hiện đại.</p>
+                  <p class="k-label" lang="en">Notes</p>
+                  <ol class="k-notes">
+                    <li id="note-print">1,250 bản, phát hành ngày 24 tháng 11 năm 1859.</li>
+                  </ol>
+                  <p class="k-label" lang="en">Sources</p>
+                  <ol class="k-refs">
+                    <li id="ref-origin">Darwin, C. (1859). <cite lang="en">On the Origin of Species by Means of Natural Selection</cite>. London: John Murray.</li>
+                    <li id="ref-linnean">Darwin, C., Wallace, A. (1858). <span lang="en">On the Tendency of Species to form Varieties; and on the Perpetuation of Varieties and Species by Natural Means of Selection</span>. <cite lang="en">Journal of the Proceedings of the Linnean Society of London. Zoology</cite>, 3(9), 45–62.</li>
+                  </ol>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>a.k-cite[href=&quot;#id&quot;]</code></td><td>Viết rỗng; kit điền số và nối với mục cùng <code>id</code>.</td></tr>
+                    <tr><td><code>ol.k-refs</code></td><td>Danh mục nguồn: [1], [2]… tự xếp theo thứ tự nhắc tới.</td></tr>
+                    <tr><td><code>ol.k-notes</code></td><td>Chú thích: a, b, c…</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#footnotes" lang="en">Full API reference</a></p>
+              </template>
+              <template id="media" data-title="Video and audio" data-thumb="media" data-keywords="video audio am thanh clip phim nghe nhin youtube vimeo nhung embed transcript ban chu phu de player phat">
+                <p>Khung giữ đúng tỉ lệ từ đầu nên trang không nhảy. Bấm một dòng của bản chữ để phát từ đó.</p>
+                <div class="k-specimen" data-files="css/components/media.css · js/components/media.js">
+                  <div class="k-variant k-variant--stack" data-label="Video with transcript">
+                    <figure class="k-media">
+                      <video controls playsinline preload="none" poster="common/ui/demo/media/moon-phases.jpg" aria-label="Các pha của Mặt Trăng">
+                        <source src="common/ui/demo/media/moon-phases.mp4" type="video/mp4"><source src="common/ui/demo/media/moon-phases.webm" type="video/webm">
+                      </video>
+                      <figcaption>Vì sao Mặt Trăng tròn rồi khuyết. Trái: nhìn từ phía trên cực Bắc. Phải: nhìn từ Bắc bán cầu của Trái Đất.</figcaption>
+                      <ol class="k-media__text">
+                        <li data-t="0:00">Trăng mới: Mặt Trăng ở giữa Mặt Trời và Trái Đất, nửa sáng quay đi.</li>
+                        <li data-t="0:03">Trăng thượng huyền: thấy nửa bên phải sáng.</li>
+                        <li data-t="0:06">Trăng tròn: Trái Đất ở giữa, thấy trọn nửa sáng.</li>
+                        <li data-t="0:09">Trăng hạ huyền: thấy nửa bên trái sáng. Cả vòng dài khoảng 29.5 ngày.</li>
+                      </ol>
+                    </figure>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Audio">
+                    <figure class="k-media" data-length="0:06">
+                      <audio controls preload="metadata" src="common/ui/demo/media/octave.mp3"></audio>
+                      <figcaption>Ba nốt và tỉ lệ tần số giữa chúng.</figcaption>
+                      <ol class="k-media__text">
+                        <li data-t="0:00">La (A4), 440 Hz.</li>
+                        <li data-t="0:02">Mi (E5), 660 Hz: cao hơn một quãng năm, tỉ lệ 3 : 2.</li>
+                        <li data-t="0:04">La (A5), 880 Hz: cao hơn một quãng tám, tỉ lệ 2 : 1.</li>
+                      </ol>
+                    </figure>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Embedded, loads on click">
+                    <figure class="k-media" data-k-embed="youtube" data-id="0fKBhvDjuy0" data-title="Powers of Ten (1977)">
+                      <img src="common/ui/demo/media/powers-of-ten.svg" alt="">
+                      <figcaption><span lang="en">Powers of Ten</span> (1977): lùi ra xa gấp 10 lần sau mỗi 10 giây. Trước khi bấm, trang không tải gì từ YouTube.</figcaption>
+                    </figure>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>figure.k-media &gt; video | audio</code></td><td>Audio được dựng thành thanh phát cùng dáng với nút, thanh trượt.</td></tr>
+                    <tr><td><code>--ratio: 4 / 3</code></td><td>Tỉ lệ khung video, mặc định 16 / 9.</td></tr>
+                    <tr><td><code>ol.k-media__text &gt; li[data-t]</code></td><td>Bản chữ theo giờ, dòng đang phát sáng lên.</td></tr>
+                    <tr><td><code>data-length=&quot;0:06&quot;</code></td><td>Độ dài audio, hiện trước khi file tải.</td></tr>
+                    <tr><td><code>data-k-embed=&quot;youtube | vimeo&quot;</code></td><td>Video ngoài: <code>data-id</code>, <code>data-title</code>, ảnh bìa trong <code>&lt;img&gt;</code>.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#media" lang="en">Full API reference</a></p>
+              </template>
             </div>
           </div>
         </section>
@@ -768,6 +917,26 @@
                   </div>
                 </div>
                 <p><a href="kit-reference.html#blocks" lang="en">Full API reference</a></p>
+              </template>
+              <template id="before-after" data-title="Before / after" data-thumb="before-after" data-keywords="truoc sau so sanh anh thanh keo slider compare image juxtapose ban do vien tham phuc che">
+                <p>Hai ảnh cùng góc nhìn chồng lên nhau. Kéo thanh giữa, hoặc dùng phím mũi tên.</p>
+                <div class="k-specimen" data-files="css/components/before-after.css · js/components/before-after.js">
+                  <figure class="k-ba" data-before="Sông" data-after="Băng hà">
+                    <img src="common/ui/demo/media/valley-river.svg" width="800" height="450" alt="Thung lũng do sông cắt: đáy hẹp hình chữ V, các sườn núi đan vào nhau">
+                    <img src="common/ui/demo/media/valley-glacier.svg" width="800" height="450" alt="Thung lũng do băng hà bào: đáy rộng hình chữ U, vách dựng, có hồ và thung lũng treo">
+                    <figcaption>Một thung lũng trước và sau khi có băng hà. Sông cắt sâu thành hình chữ V; băng hà bào cả hai bên thành hình chữ U, để lại hồ và thác từ thung lũng treo. Hình vẽ minh hoạ.</figcaption>
+                  </figure>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>figure.k-ba &gt; img + img</code></td><td>Ảnh trước, ảnh sau; cùng tỉ lệ, cùng góc nhìn.</td></tr>
+                    <tr><td><code>data-before, data-after</code></td><td>Hai nhãn.</td></tr>
+                    <tr><td><code>data-start=&quot;50&quot;</code></td><td>Chỗ ban đầu của thanh kéo, 0–100.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#before-after" lang="en">Full API reference</a></p>
               </template>
               <template id="flow" data-title="Flow" data-thumb="flow" data-keywords="luong buoc quy trinh timeline moc thoi gian pipeline process">
                 <p>Chuỗi bước ngắn. Ngang trên máy tính, dọc trên điện thoại; <code>.is-on</code> là bước đang nói tới.</p>

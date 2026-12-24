@@ -43,6 +43,8 @@ Mọi trường chữ (trừ `tex`, `code`, `raw`) đọc theo cú pháp dưới
 | `[[Embedding]]` | `<span class="term" data-term="embedding">Embedding</span>` | khoá = `Kit.slug(chữ)` |
 | `[[learning-rate\|tốc độ học]]` | `data-term="learning-rate"`, chữ "tốc độ học" | khoá khác chữ thì ghi rõ |
 | `[chữ](url)` | `<a href>` | `http(s)` tự thêm `target="_blank" rel="noopener"`; `javascript:` bị bỏ |
+| `[](#fig-leaf)` | `<a href="#fig-leaf">` | link rỗng tới khối `figure`: kit điền "Figure 2" |
+| `[^darwin]` | `<a class="k-cite" href="#darwin">` | số của một mục trong khối `refs` |
 | `$x$`, `$$…$$` | giữ nguyên, KaTeX vẽ | bên trong không đọc cú pháp; viết `<` thẳng (không `&lt;`); "$5 và $6" vẫn là chữ (luật: README, mục Formula) |
 | `{en\|chữ}` | `<span lang="en">` | cụm tiếng Anh dài trong thân tiếng Việt |
 | `{small\|…}` `{sub\|…}` `{sup\|…}` `{kbd\|…}` `{mark\|…}` `{s\|…}` `{q\|…}` `{u\|…}` | thẻ cùng tên | |
@@ -205,6 +207,42 @@ Demo: [kit.html#codeblock](../../kit.html#codeblock)
 {"type": "code", "lang": "python", "text": "def attention(X):\n    …"}
 ```
 → `pre > code(.language-python)`; `text` giữ nguyên từng ký tự.
+
+### `figure`, `before-after` <!-- #figure #before-after -->
+
+Demo: [kit.html#figure](../../kit.html#figure) · [kit.html#before-after](../../kit.html#before-after)
+
+```json
+{"type": "figure", "id": "fig-leaf", "src": "img/leaf.svg", "width": 640, "height": 400, "alt": "Lát cắt ngang lá cây",
+ "caption": "Lát cắt ngang một lá cây.", "source": "Nguồn: tên tác giả, CC BY 4.0"}
+{"type": "figure", "id": "fig-oxbow", "images": [{"src": "img/a.svg", "width": 480, "height": 320, "alt": "…", "caption": "Khúc uốn"}, {"src": "img/b.svg", "width": 480, "height": 320, "alt": "…"}], "caption": "Hồ móng ngựa."}
+{"type": "before-after", "before": {"label": "1950", "src": "img/a.jpg", "width": 800, "height": 450, "alt": "…"}, "after": {"label": "2020", "src": "img/b.jpg", "width": 800, "height": 450, "alt": "…"}, "caption": "…"}
+```
+→ `figure.k-figure > img + figcaption(+ small.k-figure__src)`; `images` → `div.k-figure__set > figure…`; `figure.k-ba[data-before][data-after] > img + img`.
+Đường dẫn ảnh tính từ trang HTML. `n`: tự đặt số hình (`"off"`: không đánh). `zoom: false`: không phóng to. `start`: chỗ ban đầu của thanh kéo.
+
+### `quote`, `refs` <!-- #quote #refs -->
+
+Demo: [kit.html#quote](../../kit.html#quote) · [kit.html#footnotes](../../kit.html#footnotes)
+
+```json
+{"type": "quote", "lang": "en", "text": "Nguyên văn.", "vi": "Bản dịch.", "by": "Adam Smith", "work": "The Wealth of Nations", "where": "1776"}
+"Ý tưởng được trình bày năm 1858[^linnean]."
+{"type": "refs", "items": [["linnean", "Darwin, C., Wallace, A. (1858). …"]]}
+```
+→ `figure.k-quote`, `ol.k-refs > li#linnean`. `text` là mảng thì mỗi phần tử một đoạn. `variant`: `verse` (thơ, xuống dòng bằng `\n`), `pull`.
+`refs` có `notes: true` → `ol.k-notes` (a, b).
+
+### `media` <!-- #media -->
+
+Demo: [kit.html#media](../../kit.html#media)
+
+```json
+{"type": "media", "src": ["media/moon.mp4", "media/moon.webm"], "poster": "media/moon.jpg", "title": "Các pha của Mặt Trăng", "caption": "…", "script": [["0:00", "Trăng mới."], ["0:03", "Trăng thượng huyền."]]}
+{"type": "media", "kind": "audio", "src": "media/octave.mp3", "length": "0:06", "title": "Quãng tám", "caption": "…"}
+{"type": "media", "embed": "youtube", "videoId": "0fKBhvDjuy0", "title": "Powers of Ten", "poster": "img/cover.svg", "caption": "…"}
+```
+→ `figure.k-media > video | audio + figcaption + ol.k-media__text`; `figure.k-media[data-k-embed]`. `script`: bản chữ, `[giờ, chữ]`.
 
 ### `papers`, `modal` <!-- #papers #modal -->
 
