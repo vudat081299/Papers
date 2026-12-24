@@ -1,9 +1,15 @@
 # `common/ui/` — UI kit dùng chung
 
 Mọi page của repo, ở bất kỳ độ sâu nào, dùng chung bộ này. Không build. Thư viện, font ngoài chỉ nạp qua `Kit.lib` / `Kit.font` (mục External libraries).
-Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở gốc repo. Khuôn một chương: [`templates/chapter.html`](../../templates/chapter.html).
 
-## Gắn vào một trang
+- Đọc file này thành trang: [`kit-reference.html`](../../kit-reference.html) (tìm theo tên component, hàm, class).
+- Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở gốc repo.
+- Định dạng file nội dung JSON: [`CONTENT-SCHEMA.md`](CONTENT-SCHEMA.md).
+- Khuôn một chương: [`templates/chapter.html`](../../templates/chapter.html).
+
+## Setup <!-- #setup -->
+
+Demo: [kit.html#setup](../../kit.html#setup)
 
 ```html
 <!-- trong <head>; đường dẫn tương đối tới gốc repo (llm-foundations/chapters/ → ../../) -->
@@ -18,31 +24,56 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 - Chạy ở máy: `python3 -m http.server` ở gốc repo, mở `http://localhost:8000/`. Trang có `data-k-content` (nội dung ở JSON) cần HTTP;
   trang không có thì `file://` cũng chạy (module là script thường).
 
-## Cây file
+## Page JavaScript <!-- #page-js -->
 
-| Đường dẫn | Việc |
+```html
+<script>
+  (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+    // chạy sau khi mọi module của trang đã init; đặt trước hay sau kit.js đều được
+  });
+</script>
+```
+
+API chung, nạp cùng `kit.js` (`js/core/`):
+
+| Nhóm | Hàm |
 |---|---|
-| `kit.css` | file vào: chỉ có `@import`, thứ tự là cascade |
-| `kit.js` | file vào: tự định vị, áp theme, nạp `js/core/*` |
-| `css/tokens/` | `colors.css` (sáng, tối), `typography.css`, `spacing.css` (khoảng, bo, cao, khổ), `motion.css` |
-| `css/base/` | `reset.css`, `elements.css` (chữ trong `.k-article`), `layout.css` (khung trang, cột đọc) |
-| `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` (riêng `matrix.css` đi với `js/viz/matrix.js`) |
-| `css/utilities/utilities.css` | lớp một việc, luật in |
-| `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap`, `data-k-hub` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
-| `js/core/` | `dom.js`, `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `loader.js` (bản đồ markup → module) |
-| `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
-| `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
-| `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
-| `CONTENT-SCHEMA.md` | định dạng file nội dung JSON (mọi loại khối, cú pháp chữ trong dòng) |
-| `demo/` | `content-demo.json` cho mục Content của `kit.html`; `viz-demo.js`, `viz-gallery.js` (JS của các hình mẫu trong `kit.html`) |
+| DOM, chuỗi | `Kit.$`, `Kit.$$`, `Kit.h(tag, attrs, children)`, `Kit.slug`, `Kit.uid`, `Kit.clamp`, `Kit.icon(name)` |
+| Đường dẫn, nạp file | `Kit.url(rel)` (tính từ `common/ui/`), `Kit.root` (gốc repo), `Kit.loadScript`, `Kit.loadCss`, `Kit.isCurrent(href)` |
+| Sự kiện | `Kit.on(name, fn)`, `Kit.emit(name, detail)` |
+| `localStorage` | `Kit.store.get/set/remove` |
+| Module | `Kit.define`, `Kit.use`, `Kit.ready` |
+| Thư viện, font ngoài | `Kit.lib(name)`, `Kit.libs`, `Kit.font(name)` |
 
-## Bộ nạp: markup → module
+Sự kiện nghe bằng `Kit.on(name, fn)`:
+
+| Tên | `detail` |
+|---|---|
+| `theme` | `{dark}` |
+| `step` | `{index, total, el}` |
+| `tabs` | `{index, el}` |
+| `toggle` | `{el, value, pressed}` |
+| `modal` | `{open, el}` |
+| `menu` | `{value, item, menu}` |
+| `gallery` | `{open, id, view}` |
+| `content-ready` | `{mount, data}` |
+| `markdown-ready` | `{mount}` |
+| `mount` | `{root}` |
+| `ready` | `{modules}` |
+
+- `Kit.anchor.settle()`: canh lại đích `#neo` (gọi sau khi tự chèn nội dung lớn phía trên đích lúc tải).
+- `Kit.mount(root)`: chèn thêm HTML sau khi trang tải (popup, `<template>`) thì gọi hàm này lúc `root` đã hiện; kit nạp module còn thiếu,
+  dựng component trong `root`, rồi phát `mount`.
+- `Kit.prepare(root)`: chỉ nạp sẵn module mà `root` sẽ cần.
+
+## Loader: markup → module <!-- #loader -->
 
 `js/core/loader.js` giữ `MANIFEST`. Lúc DOM sẵn sàng, nó quét trang và chỉ nạp module có selector khớp, theo đúng thứ tự dòng.
 
 | Module | Nạp khi trang có | File |
 |---|---|---|
 | content | `[data-k-content]` — chạy **trước** khi quét: tải JSON, dựng nội dung, rồi mới quét các dòng dưới | `js/components/content.js` |
+| markdown | `[data-k-markdown]` | `js/components/markdown.js` |
 | code-block | `.k-codeblock` | `js/components/code-block.js` |
 | specimen | `.k-specimen` — trước mọi component khác, để chép HTML khi chưa ai dựng gì | `js/components/code-block.js`, `js/components/specimen.js` |
 | section-index | `[data-k-index]` | `js/components/section-index.js` |
@@ -78,58 +109,64 @@ hoặc `Kit.use('tabs')` (trả Promise).
 Thêm module: viết `js/components/<tên>.js` gọi `Kit.define('<tên>', Kit => ({ init() {…}, …api }))`, thêm CSS cùng tên,
 thêm một dòng `@import` vào `kit.css` và một dòng vào `MANIFEST`, thêm một mục vào `kit.html`.
 
-## JS của trang
+## External libraries (`Kit.lib`) <!-- #libs -->
 
-```html
-<script>
-  (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
-    // chạy sau khi mọi module của trang đã init; đặt trước hay sau kit.js đều được
-  });
-</script>
-```
-
-API chung (`js/core/`): `Kit.$`, `Kit.$$`, `Kit.h(tag, attrs, children)`, `Kit.slug`, `Kit.uid`, `Kit.clamp`, `Kit.icon(name)`,
-`Kit.url(rel)`, `Kit.root`, `Kit.loadScript`, `Kit.loadCss`, `Kit.isCurrent(href)`, `Kit.on(name, fn)`, `Kit.emit(name, detail)`,
-`Kit.store.get/set/remove`, `Kit.define`, `Kit.use`, `Kit.ready`, `Kit.lib(name)`, `Kit.libs`, `Kit.font(name)`.
-
-`Kit.anchor.settle()` canh lại đích `#neo` (gọi sau khi tự chèn nội dung lớn phía trên đích lúc tải).
-
-Sự kiện (`Kit.on`): `theme {dark}`, `step {index, total, el}`, `tabs {index, el}`, `modal {open, el}`, `menu {value, item, menu}`, `content-ready {mount, data}`,
-`mount {root}`, `gallery {open, id, view}`, `ready {modules}`.
-
-`Kit.mount(root)`: chèn thêm HTML sau khi trang tải (popup, `<template>`) thì gọi hàm này lúc `root` đã hiện; kit nạp module còn thiếu, dựng
-component trong `root`, rồi phát `mount`. `Kit.prepare(root)`: chỉ nạp sẵn module mà `root` sẽ cần.
-
-## External libraries (`Kit.lib`)
-
-- Registry duy nhất: `js/core/libs.js`. `LIBS`: thư viện CDN (version ghim, `css` / `js` kèm SRI `integrity`, `globals` phải có sau khi nạp).
-  `FONTS`: font ngoài (`provider: 'google'`, `family` theo tham số `css2`).
+- Registry duy nhất: `js/core/libs.js`.
+  - `LIBS`: thư viện CDN (version ghim, `css` / `js` kèm SRI `integrity`, `globals` phải có sau khi nạp).
+  - `FONTS`: font ngoài (`provider: 'google'`, `family` theo tham số `css2`).
 - Page và component không ghi URL ngoài. Cần thư viện mới: thêm mục vào `LIBS`, tính SRI bằng
   `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
-- `Kit.lib('katex')` → Promise: nạp css + js một lần (js theo thứ tự, `crossorigin="anonymous"`), xong khi mọi `globals` có mặt.
-  Script ngoài là `async`: CDN chậm không giữ các module kit lại; thứ tự giữa các file của một thư viện giữ bằng chuỗi promise.
-  Lỗi mạng / sai SRI / thiếu global: `console.error` một dòng và reject; component tự lùi (KaTeX: giữ nguyên TeX, hiện `.k-callout--warn`).
-  Promise lỗi không được nhớ: gọi lại `Kit.lib(name)` thì nạp lại.
-- `Kit.libs`: registry chỉ đọc. `Kit.font('<tên>')`: chèn `preconnect` + stylesheet một lần; font lỗi thì dùng font dự phòng của token.
-- Đang khai báo: `katex` 0.19.1 (jsDelivr, gồm `contrib/auto-render`; font KaTeX tự tải theo `katex.min.css`); font `be-vietnam-pro`, `space-grotesk`, `jetbrains-mono`.
-- Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk">`. Kit nạp ngay từ `<head>`, token `--sans`, `--display`, `--mono` đổi theo
-  (`css/tokens/typography.css`). Hiện chỉ trang chủ dùng.
+
+| Gọi | Việc |
+|---|---|
+| `Kit.lib('katex')` | Promise: nạp css + js một lần (js theo thứ tự, `crossorigin="anonymous"`), xong khi mọi `globals` có mặt |
+| `Kit.libs` | registry chỉ đọc |
+| `Kit.font('<tên>')` | chèn `preconnect` + stylesheet một lần; font lỗi thì dùng font dự phòng của token |
+
+- Script ngoài là `async`: CDN chậm không giữ các module kit lại; thứ tự giữa các file của một thư viện giữ bằng chuỗi promise.
+- Lỗi mạng / sai SRI / thiếu global: `console.error` một dòng và reject; component tự lùi (KaTeX: giữ nguyên TeX, hiện `.k-callout--warn`;
+  markdown: hiện chữ thô).
+- Promise lỗi không được nhớ: gọi lại `Kit.lib(name)` thì nạp lại.
 - `tools/smoke.cjs` `require` file này: request ra host không có trong registry là lỗi.
 
-## Nội dung từ JSON — `content.js`
+Đang khai báo:
 
-```html
-<article class="k-article" data-k-content="../data/06-transformer.json"><nav class="k-pager" data-k-pager></nav></article>
-```
-Kit tải file, dựng khối vào đầu mount, phát `k:content-ready`, rồi mới nạp / init mọi module khác và chạy `KIT_READY`. Lỗi tải hoặc
-`file://`: khung đỏ "Content not loaded". Định dạng, mọi loại khối: [`CONTENT-SCHEMA.md`](CONTENT-SCHEMA.md).
-`Kit.content.inline(str)` → fragment từ chữ trong dòng; `Kit.content.blocks(list)` → fragment từ mảng khối; `Kit.content.render(data, mount)`.
+| Tên | Bản, nguồn | Dùng ở |
+|---|---|---|
+| `katex` | 0.19.1, jsDelivr (gồm `contrib/auto-render`; font KaTeX tự tải theo `katex.min.css`) | `math.js` |
+| `marked` | 18.4.4, jsDelivr | `markdown.js` |
+| `dompurify` | 3.5.2, jsDelivr | `markdown.js` |
+| `be-vietnam-pro`, `space-grotesk`, `jetbrains-mono` | font Google Fonts | `data-k-font` |
 
-## Component
+Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk">`. Kit nạp ngay từ `<head>`, token `--sans`, `--display`,
+`--mono` đổi theo (`css/tokens/typography.css`). Hiện chỉ trang chủ dùng.
 
-Class có tiền tố `k-`. Ngoại lệ: `.term`. Chữ trên nút, nhãn, tiêu đề popup: tiếng Anh.
+## File tree <!-- #files -->
 
-### Trạng thái chọn và vòng focus — `reset.css`, `js/core/input-mode.js`
+| Đường dẫn | Việc |
+|---|---|
+| `kit.css` | file vào: chỉ có `@import`, thứ tự là cascade |
+| `kit.js` | file vào: tự định vị, áp theme, nạp `js/core/*` |
+| `css/tokens/` | `colors.css` (sáng, tối), `typography.css`, `spacing.css` (khoảng, bo, cao, khổ), `motion.css` |
+| `css/base/` | `reset.css`, `elements.css` (chữ trong `.k-article`), `layout.css` (khung trang, cột đọc) |
+| `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` (riêng `matrix.css` đi với `js/viz/matrix.js`) |
+| `css/utilities/utilities.css` | lớp một việc, luật in |
+| `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap`, `data-k-hub` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
+| `js/core/` | `dom.js`, `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `loader.js` (bản đồ markup → module) |
+| `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
+| `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
+| `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
+| `CONTENT-SCHEMA.md` | định dạng file nội dung JSON (mọi loại khối, cú pháp chữ trong dòng) |
+| `demo/` | `content-demo.json` cho mục Content của `kit.html`; `viz-demo.js`, `viz-gallery.js` (JS của các hình mẫu trong `kit.html`) |
+
+## Shared rules <!-- #shared-rules -->
+
+- Class có tiền tố `k-`. Ngoại lệ: `.term`.
+- Chữ trên nút, nhãn, tiêu đề popup: tiếng Anh.
+
+### Selection and focus — `reset.css`, `js/core/input-mode.js` <!-- #selection-focus -->
+
+Áp cho mọi component; component không tự đặt luật riêng.
 
 - Đang chọn (`aria-pressed`, `aria-selected`, `.is-on`, `.is-hl`, `.is-from`…): đổi màu viền sẵn có và nền. Một đường viền duy nhất: không thêm
   `outline`, không thêm `box-shadow: 0 0 0 Npx`, không khung bọc quanh khung. Chọn cả hàng thì một khung quanh cả hàng, không viền từng ô.
@@ -140,7 +177,35 @@ Class có tiền tố `k-`. Ngoại lệ: `.term`. Chữ trên nút, nhãn, tiê
 - SVG: Chrome tự vẽ outline cho phần tử SVG có `tabindex` ngay cả khi bấm chuột; `:focus { outline: none }` của kit đã tắt. Phần tử SVG muốn vòng bo góc:
   thêm con trực tiếp `rect.k-svg-ring` (mẫu ở `viz/arcs.js`), không thì dùng outline chung.
 
-### Khung trang — `layout.css`, `nav.css`, `theme-toggle.css`, `scroll-progress.css`, `toc.css`, `footer.css`
+### Text styles — `elements.css`, `layout.css` <!-- #text -->
+
+Dùng khi viết chữ trong bài: chỉ cần thẻ HTML thường bên trong `.k-article`.
+
+```html
+<article class="k-article">
+  <h2>Tiêu đề</h2>
+  <p class="k-lead">Đoạn dẫn.</p>
+  <dl class="k-defs"><dt>Token</dt><dd>mẩu chữ</dd></dl>
+</article>
+```
+
+| Viết | Ra |
+|---|---|
+| `h2`–`h4`, `p`, `ul` / `ol`, `code`, `pre`, `blockquote` trong `.k-article` | kiểu có sẵn (độ ưu tiên thấp bằng `:where`, class component luôn thắng) |
+| `.k-lead` | đoạn dẫn, chữ lớn |
+| `.k-muted` | chữ phụ |
+| `.k-label` | nhãn mono chữ hoa |
+| `dl.k-defs` > `dt` + `dd` | thuật ngữ — nghĩa; ≤ 560px xếp một cột |
+
+## Layout and navigation <!-- #cat-layout -->
+
+Khung của một trang: thanh trên, cột đọc, mục lục, mục, chuyển chương, chân trang.
+
+### App shell — `layout.css`, `nav.css`, `nav.js`, `scroll-progress.js` <!-- #shell -->
+
+Demo: [kit.html#shell](../../kit.html#shell)
+
+Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên phải, chân trang.
 
 ```html
 <a class="k-skip" href="#main">Skip to content</a>
@@ -166,28 +231,62 @@ Class có tiền tố `k-`. Ngoại lệ: `.term`. Chữ trên nút, nhãn, tiê
 <footer class="k-footer"><div class="k-footer__in">…</div></footer>
 ```
 
-- `data-k-theme`: nút theme. Khoá `localStorage['hub-theme']` (chung cho mọi page). Chưa chọn thì theo hệ
-  điều hành. `Kit.theme.isDark()`, `set('dark'|'light'|null)`, `toggle()`. Kit đặt tên cố định "Dark theme" và `aria-pressed` = đang tối.
-- `nav.k-nav__in[aria-label=Primary]`: landmark điều hướng chính (trang cũ dùng `div.k-nav__in` thì kit tự gắn `role=navigation`).
-- `data-k-nav-toggle`: mở / đóng `.k-nav__panel`. ≤ 760px: link ngang ẩn, nút Menu hiện; trang có mục lục thì bảng Menu có thêm nút
-  `On this page`. `[data-k-chapters]` điền từ `window.COURSE`. Màn cảm ứng: mọi link của thanh trên, bảng Menu cao ≥ 44px.
-- `.k-progress`: vạch tiến độ đọc 2px (`--k-progress` 0–1 trên `<html>`), chỉ ≥ 1100px.
-- Mở trang bằng `#neo`: `core/anchor.js` canh lại đích (dưới thanh trên) khi trang còn cao thêm (KaTeX, viz, font) trong 4 giây
-  đầu, dừng khi người đọc tự cuộn. Độ lệch đặt một chỗ: `html { scroll-padding-top }`; đừng thêm `scroll-margin-top`.
-- `[data-k-toc]`: mục lục từ h2/h3 của `.k-article`; `data-k-toc="h2"` chỉ lấy h2. Bỏ qua tiêu đề có class, tiêu đề trong component,
-  và `[data-k-toc-skip]`. `data-toc="Nhãn ngắn"` trên tiêu đề để đổi chữ trong mục lục. Trang có khối gập thì có thêm nút Expand all.
-  Mục đang đọc: đo phần tử link nhảy tới (section khi link trỏ id của `section.k-section`, không thì tiêu đề).
-  < 1100px: vòng % đã đọc `.k-fab` (kit tự thêm) nằm trong thanh trên, trước nút Menu — không che nội dung, popup phủ lên nó;
-  bấm mở mục lục trong tấm đáy. Trang không có `.k-nav`: vòng nổi góc phải dưới.
-- `.k-section--group`: nhóm mục lớn của trang dài, vạch đậm trên h2; mục con dùng h3.
-- `.k-page--wide`: bỏ cột đọc hẹp. `.k-wrap`: khổ rộng cho trang không có mục lục.
+**Tuỳ chọn**
 
-### Chữ — `elements.css`
+| Viết | Việc |
+|---|---|
+| `nav.k-nav__in[aria-label=Primary]` | landmark điều hướng chính (trang cũ dùng `div.k-nav__in` thì kit tự gắn `role=navigation`) |
+| `data-k-nav-toggle` | mở / đóng `.k-nav__panel`; Esc, bấm ra ngoài thì đóng |
+| `[data-k-chapters]` | điền danh sách chương từ `window.COURSE` |
+| `.k-progress` | vạch tiến độ đọc 2px (`--k-progress` 0–1 trên `<html>`), chỉ hiện ≥ 1100px |
+| `.k-page--wide` | bỏ cột đọc hẹp |
+| `.k-wrap` | khổ rộng cho trang không có mục lục |
 
-Trong `.k-article`: h2–h4, p, ul/ol, code, pre, blockquote theo kiểu sẵn (độ ưu tiên thấp bằng `:where`, class component luôn thắng).
-Thêm: `.k-lead`, `.k-muted`, `.k-label` (nhãn mono chữ hoa), `dl.k-defs` (thuật ngữ — nghĩa).
+- ≤ 760px: link ngang ẩn, nút Menu hiện; trang có mục lục thì bảng Menu có thêm nút `On this page`.
+- Link trỏ đúng trang đang mở có `aria-current="page"`.
+- Màn cảm ứng: mọi link của thanh trên, bảng Menu cao ≥ 44px.
+- Mở trang bằng `#neo`: `core/anchor.js` canh lại đích (dưới thanh trên) khi trang còn cao thêm (KaTeX, viz, font) trong 4 giây đầu,
+  dừng khi người đọc tự cuộn. Độ lệch đặt một chỗ: `html { scroll-padding-top }`; đừng thêm `scroll-margin-top`.
+- API: `Kit.scrollProgress.value()` (0–1).
 
-### Mục và độ sâu — `layout.css`, `badge.css`
+### Theme toggle — `theme.js`, `theme-toggle.css` <!-- #theme -->
+
+Dùng cho nút sáng / tối trên thanh trên. Chưa chọn thì theo hệ điều hành; bấm thì lựa chọn được lưu và thắng.
+
+```html
+<button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
+```
+
+- `data-k-theme`: nút theme (để trống thì kit tự vẽ icon). Kit đặt tên cố định "Dark theme" và `aria-pressed` = đang tối.
+- Khoá `localStorage['hub-theme']`, chung cho mọi page, đồng bộ giữa các tab.
+- API: `Kit.theme.isDark()`, `set('dark' | 'light' | null)`, `toggle()`. Theme đổi thì phát `theme {dark}`.
+
+### Table of contents — `toc.css`, `toc.js` <!-- #toc -->
+
+Dùng cho trang dài: danh sách "On this page" bên phải, tô mục đang đọc.
+
+```html
+<aside class="k-toc" data-k-toc></aside>
+```
+
+| Viết | Việc |
+|---|---|
+| `[data-k-toc]` | mục lục từ h2/h3 của `.k-article` |
+| `data-k-toc="h2"` | chỉ lấy h2 |
+| `data-toc="Nhãn ngắn"` trên tiêu đề | đổi chữ trong mục lục |
+| `[data-k-toc-skip]` | bỏ tiêu đề (hoặc cả khối) khỏi mục lục |
+
+- Bỏ qua tiêu đề có class (trừ tiêu đề trong `.k-section__head`) và tiêu đề nằm trong component (popup, viz, quiz, stepper, khối gập, thẻ, TL;DR, callout).
+- Tiêu đề thiếu `id` thì kit tự đặt; mỗi tiêu đề có neo `#`.
+- Trang có khối gập thì mục lục có thêm nút Expand all.
+- Mục đang đọc: đo phần tử link nhảy tới (section khi link trỏ id của `section.k-section`, không thì tiêu đề).
+- < 1100px: vòng % đã đọc `.k-fab` (kit tự thêm) nằm trong thanh trên, trước nút Menu — không che nội dung, popup phủ lên nó; bấm mở
+  mục lục trong tấm đáy. Trang không có `.k-nav`: vòng nổi góc phải dưới.
+- API: `Kit.toc.rebuild()` dựng lại sau khi đổi tiêu đề; `Kit.toc.refresh()` chỉ tô lại mục đang đọc.
+
+### Sections and levels — `layout.css`, `badge.css` <!-- #sections -->
+
+Dùng để chia bài thành mục, gắn nhãn độ sâu.
 
 ```html
 <section class="k-section" id="slug">
@@ -195,44 +294,379 @@ Thêm: `.k-lead`, `.k-muted`, `.k-label` (nhãn mono chữ hoa), `dl.k-defs` (th
   …
 </section>
 ```
-`k-level--1` Basics, `--2` Deeper, `--3` Expert.
 
-### Hero — `hero.css`
+| Class | Việc |
+|---|---|
+| `.k-level--1` / `--2` / `--3` | Basics / Deeper / Expert |
+| `.k-section--group` | nhóm mục lớn của trang dài, vạch đậm trên h2; mục con dùng h3 |
 
-`header.k-hero` > `p.k-eyebrow`, `h1` (tên tiếng Anh, `lang="en"`; trang đã có h1 thì dùng `p.k-hero__title`), `p.k-hero__vi`, `p.k-hero__lead`, `div.k-meta`
-(`span.k-stars[data-stars]`, `span[data-k-readtime]`, `span.k-meta__sep`), `div.k-hero__actions`.
+### Pager — `pager.css`, `pager.js` <!-- #pager -->
 
-### TL;DR và callout — `callout.css`
+Demo: [kit.html#pager](../../kit.html#pager)
 
-- `aside.k-tldr` > `span.k-tldr__label`, `p.k-tldr__big`, `ul`.
-- `div.k-callout.k-callout--{note|tip|warn|danger|analogy|deep}` > `p.k-callout__title` (tiếng Anh: Note, Tip, Pitfall, Mistake,
-  Analogy, Deep dive) + nội dung.
+Dùng ở cuối chương để sang chương trước, sau.
 
-### So sánh, luồng — `compare.css`, `flow.css`
+```html
+<nav class="k-pager" data-k-pager></nav>
+```
 
-- `div.k-compare` > hai, ba khối; `.k-compare__good` / `.k-compare__bad` tô viền. Ba khối: 3 cột, hoặc 1 cột khi hẹp.
-- `ol.k-flow` > `li` > `b` tên bước (đứng đầu) + chữ. `li.is-on` tô bước đang nói.
-- `.k-flow--arrows`: có mũi tên (hai cột thì có mũi tên chéo sang hàng dưới). `.k-flow--plain`: không đánh số (mốc năm, danh sách không theo thứ tự). `.k-flow--pairs`: hai cột, cho bốn bước chữ dài.
+- Để trống: kit điền Previous / Next theo `window.COURSE` (chương đầu: ← Course; chương cuối: Finish → về trang khoá). Chương `ready: false` bị bỏ qua.
+- Viết tay: `a.k-pager__prev`, `a.k-pager__next` > `span` + `b`.
 
-### Thuật ngữ — `term-tooltip.css`, `tooltip.js`
+### Footer — `footer.css` <!-- #footer -->
+
+Demo: [kit.html#footer](../../kit.html#footer)
+
+```html
+<footer class="k-footer"><div class="k-footer__in">
+  <span lang="en">Papers</span>
+  <nav aria-label="Footer"><a href="index.html">All pages</a></nav>
+</div></footer>
+```
+
+- Trang ngắn: chân trang vẫn nằm sát đáy màn.
+- `.k-footer--slim`: chân trang thấp (trang chủ).
+
+## Actions and inputs <!-- #cat-actions -->
+
+Nút, dropdown, ô nhập, tabs.
+
+### Buttons — `button.css` (chỉ CSS) <!-- #buttons -->
+
+Demo: [kit.html#buttons](../../kit.html#buttons)
+
+Dùng cho mọi nút và nhóm nút.
+
+```html
+<button class="k-btn k-btn--primary" type="button">Run</button>
+<button class="k-icbtn k-icbtn--ghost" type="button" aria-label="Reset">…svg…</button>
+<div class="k-btn-group" role="group" aria-label="Precision">
+  <button class="k-btn k-btn--sm" type="button" aria-pressed="true">FP16</button><button class="k-btn k-btn--sm" type="button" aria-pressed="false">INT8</button>
+</div>
+```
+
+| Viết | Việc |
+|---|---|
+| `.k-btn` | chữ, kèm icon `<svg aria-hidden="true">` được |
+| `.k-icbtn` | chỉ icon, bắt buộc `aria-label` |
+| mặc định (= `--secondary`, viền), `--primary`, `--ghost`, `--danger` | biến thể của `.k-btn`; `--danger` thêm `--primary` để nền đỏ. `.k-icbtn` có `--ghost`, `--danger` |
+| mặc định 40px, `--sm` 32px | cỡ; màn cảm ứng luôn ≥ 44px |
+| `.k-btn--block` | rộng hết hàng |
+| `disabled` (thẻ `<a>`: `aria-disabled="true"`) | tắt |
+| `.k-btn[aria-pressed=true]` | nút bật / tắt (trang tự đổi giá trị). `.k-icbtn[aria-pressed]` không đổi dáng (nút theme dùng nó) |
+| `aria-busy="true"` + `disabled` | vòng quay đang chạy |
+| `.k-btns` | hàng nút có khoảng cách |
+| `.k-btn-group[role=group][aria-label]` | nút dính liền; các nút có `aria-pressed` thì thành nhóm chọn một (dạng viên) |
+| `.k-btn-group--wrap` | xuống dòng ở mọi bề rộng (nhóm chọn một đã tự xuống dòng ở ≤ 760px) |
+| `.k-btn-group--pairs` | hai nút một hàng ở ≤ 480px |
+
+- Chọn một trong vài: `.k-btn-group`. Bật / tắt độc lập: `.k-btn[aria-pressed]` đứng riêng. Đừng dùng nút rời cho nhóm chọn một.
+- `data-k-toggle` trên nút hoặc trên `.k-btn-group` (`toggle.js`): kit tự đổi `aria-pressed` và phát `k:toggle {el, value, pressed}`.
+  Hình tự đổi `aria-pressed` bằng JS riêng thì đừng gắn.
+
+### Dropdown — `dropdown.css`, `dropdown.js` <!-- #dropdown -->
+
+Demo: [kit.html#dropdown](../../kit.html#dropdown)
+
+Dùng cho chọn một giá trị (select) và menu hành động.
+
+Ô chọn: mọi `<select>` của trang tự thành dropdown của kit (nút `role=combobox` + danh sách nổi `role=listbox`); `<select>` vẫn trong DOM, ẩn.
+```html
+<label class="k-control"><span class="k-control__label">Precision</span>
+  <select class="k-select" name="precision" data-k-dropdown="search">
+    <optgroup label="Float"><option value="2" selected>FP16</option></optgroup>
+    <option value="1" data-hint="1 byte per weight">INT8</option><option value="0.5" disabled>INT4</option>
+  </select></label>
+```
+
+**Tuỳ chọn của ô chọn**
+
+| Viết | Việc |
+|---|---|
+| (không cần gì) | mặc định bật |
+| `data-k-dropdown="off"` trên `<select>` hoặc phần tử bọc nó | giữ ô gốc của trình duyệt. Kit cũng bỏ qua `multiple` và `size > 1` |
+| `data-k-dropdown="search"` | có ô lọc; chữ gợi ý ở `data-k-search="Filter…"` |
+| `data-k-size="sm"` | nút 32px |
+| `data-placeholder` | chữ khi chưa chọn |
+| `<option disabled>`, `data-hint`, `title` | mục tắt, dòng phụ, chú thích |
+| `<optgroup label>` | nhóm có tiêu đề |
+
+**Hành vi**
+
+- Select chèn sau khi tải (hình `V.ui`, nội dung JS): tự gắn trong cùng microtask (MutationObserver), không nhảy trang.
+  Loader nạp module khi trang có `select`, `[data-k-menu]` hoặc `.k-viz`; trang khác tự dựng select bằng JS thì `KIT_NEEDS = ['dropdown']`.
+- Chọn mục thì kit đặt `option.selected` (đúng mục dù trùng `value`), `<select>` phát `input` + `change`; form vẫn gửi `name=value`.
+- Nút tự khớp với `<select>` khi JS gán `.value`, `.selectedIndex`, `option.selected` (kit bọc setter ở prototype), thêm / bớt / sửa `<option>`,
+  đổi `disabled` / `hidden` / `label`, `form.reset()`. Không phát sự kiện, giống select gốc.
+  Đường khác (vd. `option.defaultSelected` rồi reset tay): gọi `Kit.dropdown.sync(select)`.
+- Tên đọc màn hình: `aria-label` của select, hoặc `.k-control__label` / `<label>` của nó. Bấm `<label>` bọc ngoài thì mở danh sách.
+- Phím (nút `role=combobox`): ↓ ↑ Home End hoặc gõ chữ mở; khi mở: ↓ ↑ Home End PageUp PageDown, gõ chữ nhảy tới mục, Enter / Space chọn,
+  Esc đóng không đổi, Tab chọn mục đang trỏ rồi đi tiếp. Có ô lọc thì focus vào ô lọc, ↓ ↑ Enter vẫn chạy.
+  Bấm tiêu đề nhóm, thanh cuộn hay lề danh sách không lấy focus, phím vẫn chạy.
+- Trong `<dialog>` đang mở (`.k-modal`): danh sách gắn vào chính dialog, vẫn chọn được bằng chuột / chạm.
+
+**Menu hành động** (WAI-ARIA menu button):
+```html
+<div class="k-menu">
+  <button class="k-btn" type="button" data-k-menu>Actions …chev…</button>
+  <div class="k-menu__list">
+    <button class="k-menu__item" type="button" data-value="copy">Copy link</button>
+    <a class="k-menu__item" href="…">Open</a>
+    <button class="k-menu__item" type="button" disabled>Archive</button>
+    <hr class="k-menu__sep"><p class="k-menu__group">Danger zone</p>
+    <button class="k-menu__item k-menu__item--danger" type="button" data-value="delete">Delete</button>
+  </div>
+</div>
+```
+- Kit gắn `role=menu` / `menuitem`, `aria-haspopup`, `aria-expanded`, `aria-controls`. Mục `disabled` bị bỏ qua khi đi phím.
+- Chọn mục: `.k-menu` phát `k-menu` (bubbles, `detail {value, item}`; `value` = `data-value` hoặc chữ của mục) và `Kit.on('menu', …)`.
+- Phím: ↓ / Enter / Space mở ở mục đầu, ↑ mở ở mục cuối; khi mở: ↓ ↑ (vòng), Home End, gõ chữ, Enter / Space chạy, Esc đóng về nút, Tab đóng.
+
+**Chung**
+
+- Danh sách nổi ở lớp trên cùng (popover), canh dưới nút, gần đáy màn (hoặc bàn phím ảo) thì lật lên.
+- Bấm ra ngoài đóng; bấm lại nút mở thì chỉ đóng; cuộn thì đi theo nút (nút khuất thì đóng); đổi bề ngang cửa sổ thì đóng, đổi chiều cao thì đặt lại chỗ.
+- Mục và ô lọc cao ≥ 44px trên màn cảm ứng.
+
+**API JS**: `Kit.dropdown.init(root)` (quét lại; thường không cần), `enhance(select)`, `sync(select)`, `menu(trigger)`, `close()`.
+
+### Inputs and sliders — `controls.css`, `range.css`, `range.js` <!-- #controls -->
+
+Demo: [kit.html#controls](../../kit.html#controls)
+
+Dùng cho ô chữ, ô chọn, thanh trượt, nhất là dưới một hình.
+
+```html
+<div class="k-controls"><label class="k-control"><span class="k-control__label">Learning rate <output></output></span>
+  <input class="k-range" type="range" min="0" max="1" step="0.01" value="0.1"></label></div>
+```
+
+| Viết | Việc |
+|---|---|
+| `.k-input`, `.k-select`, `.k-range` | ô chữ, ô chọn, thanh trượt |
+| `.k-controls` > `label.k-control` > `span.k-control__label` (+ `output`) + ô | lưới điều khiển, có lề và vạch trên để nằm dưới hình |
+| `.k-controls--bare` | đứng riêng ngoài hình |
+| `style="--k-control-min: 140px"` | bề rộng nhỏ nhất của ô (mặc định 200px; số cột tự theo bề rộng) |
+| `.k-controls--2`, `.k-controls--3` | cố định số cột |
+| `span.k-control__hint` sau ô | gợi ý hoặc lời báo lỗi |
+| `aria-invalid="true"` | ô sai |
+| `textarea.k-input` | ô nhiều dòng |
+| `<select class="k-select">` | thành dropdown của kit (mục Dropdown); `data-k-dropdown="off"` giữ ô gốc, khi đó `.k-select` tạo dáng (cao 40px như dropdown) |
+
+- Viền ô nhập, ô chọn, ô đánh dấu, ô ma trận: token `--line-strong` (≥ 3:1 với nền, WCAG 1.4.11). Nút phụ, lựa chọn quiz: `--line-btn`, nhẹ hơn.
+  `--line`, `--line-2` chỉ cho vạch chia và viền khối.
+
+**Thanh trượt**
+
+- Trong hình: nối bằng `V.bind`. `V.bind` tô phần đã kéo, ghi `<output>`, đặt `aria-valuetext`, đánh dấu `data-k-bound`.
+- Chưa nối: `range.js` làm việc ấy khi kéo (chuột, chạm, phím): số theo số chữ số thập phân của `step`, ghi vào `<output>` trong cùng `.k-control` nếu có.
+
+| Thuộc tính / hàm | Việc |
+|---|---|
+| `data-k-unit="…"` | đơn vị sau số |
+| `data-k-range="off"` | trang tự lo số |
+| `Kit.range.sync(input)`, `Kit.range.init(root)` | tô lần đầu cho thanh trượt chèn sau khi tải |
+
+- Nhãn có `<output>` thì `<output>` thành control của nhãn: `range.js` đặt `aria-label` cho thanh trượt (chữ nhãn trừ số) và
+  `aria-live="off"` cho `<output>` (số đã đọc qua `aria-valuetext`). Trong `.k-viz` việc này do `viz/mobile.js`.
+
+### Checkbox, radio, switch — `choice.css` (chỉ CSS) <!-- #choice -->
+
+Demo: [kit.html#choice](../../kit.html#choice)
+
+Dùng cho bật / tắt trong form; input gốc của trình duyệt, vẽ lại bằng CSS.
+
+```html
+<label class="k-choice"><input type="checkbox" checked><span>Residual<small>dòng phụ</small></span></label>
+<fieldset class="k-choices"><legend>Precision</legend>
+  <label class="k-choice"><input type="radio" name="p" checked><span>FP16</span></label>
+</fieldset>
+```
+
+| Viết | Việc |
+|---|---|
+| `label.k-choice` > `input[type=checkbox\|radio]` + `span` (`small`: dòng phụ) | một lựa chọn |
+| `role="switch"` trên checkbox | công tắc |
+| `fieldset.k-choices` > `legend` + các `label` | nhiều lựa chọn |
+| `.k-choices--row` | một hàng |
+
+### Tabs — `tabs.css`, `tabs.js` <!-- #tabs -->
+
+Demo: [kit.html#tabs](../../kit.html#tabs)
+
+Dùng cho vài khối cùng cấp, mỗi lúc xem một khối.
+
+```html
+<div class="k-tabs">
+  <div class="k-tabs__list"><button class="k-tabs__tab">Scores</button><button class="k-tabs__tab">Softmax</button></div>
+  <div class="k-tabs__panel">…</div>
+  <div class="k-tabs__panel">…</div>
+</div>
+```
+
+- Tab thứ n ↔ panel thứ n. Kit gắn `role`, `aria`, phím ← → Home End.
+- `data-k-tab-default="2"`: tab mở đầu (đếm từ 1).
+- API: `Kit.tabs.select(root, index)` (đếm từ 0). Đổi tab phát `tabs {index, el}`.
+
+## Content blocks <!-- #cat-content-blocks -->
+
+Khối nội dung trong bài: mở đầu, ghi chú, so sánh, thuật ngữ, công thức, code. Viết trong JSON thì xem [`CONTENT-SCHEMA.md`](CONTENT-SCHEMA.md).
+
+### Hero — `hero.css` <!-- #hero -->
+
+Demo: [kit.html#hero](../../kit.html#hero)
+
+Dùng ở đầu trang: tên khái niệm, tên tiếng Việt, một câu dẫn.
+
+```html
+<header class="k-hero">
+  <p class="k-eyebrow">Chapter 06</p>
+  <h1 lang="en">Self-Attention</h1>
+  <p class="k-hero__vi">Cơ chế chú ý</p>
+  <p class="k-hero__lead">Câu dẫn.</p>
+  <div class="k-meta"><span class="k-stars" data-stars="5"></span><span data-k-readtime></span></div>
+  <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#start">Start</a></div>
+</header>
+```
+
+| Phần | Việc |
+|---|---|
+| `p.k-eyebrow` | nhãn nhỏ; phân cách bằng `span.k-meta__sep` |
+| `h1` | tên tiếng Anh (`lang="en"`); trang đã có h1 thì dùng `p.k-hero__title` |
+| `p.k-hero__vi`, `p.k-hero__lead` | tên tiếng Việt, đoạn dẫn |
+| `div.k-meta` | `span.k-stars[data-stars]`, `span[data-k-readtime]`, `span.k-meta__sep` |
+| `div.k-hero__actions` | hàng nút |
+
+### TL;DR and callouts — `callout.css` <!-- #callouts #tldr -->
+
+Demo: [kit.html#tldr](../../kit.html#tldr) · [kit.html#callouts](../../kit.html#callouts)
+
+Dùng TL;DR cho ý chính đầu trang; callout cho ghi chú, cảnh báo, ví von, phần chuyên sâu.
+
+```html
+<aside class="k-tldr" aria-label="TL;DR"><span class="k-tldr__label">TL;DR</span>
+  <p class="k-tldr__big">Một câu bản chất.</p><ul><li>ý 1</li></ul></aside>
+<div class="k-callout k-callout--warn"><p class="k-callout__title">Pitfall</p><p>…</p></div>
+```
+
+| Class | `p.k-callout__title` (tiếng Anh) |
+|---|---|
+| `.k-callout--note` | Note |
+| `.k-callout--tip` | Tip |
+| `.k-callout--warn` | Pitfall |
+| `.k-callout--danger` | Mistake |
+| `.k-callout--analogy` | Analogy |
+| `.k-callout--deep` | Deep dive |
+
+### Compare and flow — `compare.css`, `flow.css` <!-- #flow #blocks #compare -->
+
+Demo: [kit.html#blocks](../../kit.html#blocks) · [kit.html#flow](../../kit.html#flow)
+
+Dùng compare để đặt hai, ba khối cạnh nhau; flow cho chuỗi bước, mốc thời gian.
+
+```html
+<div class="k-compare"><div class="k-compare__bad"><h4>RNN</h4>…</div><div class="k-compare__good"><h4>Attention</h4>…</div></div>
+<ol class="k-flow k-flow--arrows"><li><b>Before</b> …</li><li class="is-on"><b>This chapter</b> …</li></ol>
+```
+
+| Viết | Việc |
+|---|---|
+| `div.k-compare` > hai, ba khối | ba khối: 3 cột, hoặc 1 cột khi hẹp |
+| `.k-compare__good`, `.k-compare__bad` | tô viền bên đúng, bên sai |
+| `ol.k-flow` > `li` > `b` tên bước (đứng đầu) + chữ | dãy bước, đánh số 01, 02… |
+| `li.is-on` | bước đang nói |
+| `.k-flow--arrows` | có mũi tên (hai cột thì có mũi tên chéo sang hàng dưới) |
+| `.k-flow--plain` | không đánh số (mốc năm, danh sách không theo thứ tự) |
+| `.k-flow--pairs` | hai cột, cho bốn bước chữ dài |
+
+### Term tooltip — `term-tooltip.css`, `tooltip.js` <!-- #terms #tooltip -->
+
+Demo: [kit.html#terms](../../kit.html#terms)
+
+Dùng cho thuật ngữ tiếng Anh cần giải thích tại chỗ.
 
 ```html
 <span class="term" data-term="embedding">Embedding</span>   <!-- tra glossary -->
 <abbr data-tip="Giải thích tự do">d_k</abbr>                  <!-- không qua glossary -->
 ```
-Rê chuột / Tab: hiện; chạm / bấm: ghim (có nút ×); chạm ngoài, ×, hoặc Esc: ẩn. Khi ghim, thân tooltip không chặn chạm (chạm xuyên
-xuống chữ bị che). Thuật ngữ nối tooltip bằng `aria-describedby`; class `.is-tip-on` khi đang hiện. Màn cảm ứng: vùng chạm của `.term`
-và `abbr[data-tip]` ≥ 44px (lớp trong suốt `::after`, không đổi chiều cao dòng). Thiếu `data-term` thì tra theo chữ (khớp cả `aliases`).
-Thuật ngữ không có trong glossary: `console.warn`, và gạch đỏ khi chạy ở localhost / `file://`. `Kit.tooltip.missing()`.
 
-### Khối gập — `expand.css`, `expand.js`
+| Thao tác | Kết quả |
+|---|---|
+| Rê chuột / Tab | hiện |
+| Chạm / bấm | ghim (có nút ×); khi ghim, thân tooltip không chặn chạm (chạm xuyên xuống chữ bị che) |
+| Chạm ngoài, ×, Esc | ẩn |
 
-- `details.k-details` > `summary` + `div.k-details__body`. `.k-details--deep` thêm nhãn Deep dive. Trong summary được đặt `.k-level`.
-- `details.k-reveal` > `summary` (Show answer) + `div.k-reveal__body`.
-- `button[data-k-expand-all]`: mở / đóng mọi `.k-details`. Link `#id` vào trong khối gập thì tự mở.
-- `data-k-expand-skip` trên `details` (hoặc tổ tiên): nút Expand all bỏ qua khối ấy (khối không thuộc bài đọc).
+- Thiếu `data-term` thì tra theo chữ (khớp cả `aliases`).
+- Thuật ngữ không có trong glossary: `console.warn`, và gạch đỏ khi chạy ở localhost / `file://`.
+- Thuật ngữ nối tooltip bằng `aria-describedby`; class `.is-tip-on` khi đang hiện.
+- Màn cảm ứng: vùng chạm của `.term` và `abbr[data-tip]` ≥ 44px (lớp trong suốt `::after`, không đổi chiều cao dòng).
+- API: `Kit.tooltip.show(el, pinned)`, `hide()`, `missing()`. Dữ liệu thuật ngữ: mục Glossary.
 
-### Popup — `modal.css`, `modal.js`
+### Formula — `formula.css`, `math.js` <!-- #formula -->
+
+Demo: [kit.html#formula](../../kit.html#formula)
+
+Dùng cho công thức TeX, trong câu hoặc đóng khung có chú giải ký hiệu.
+
+```html
+<p>Softmax: $\softmax(z)_i$.</p>
+<div class="k-formula">
+  <p class="k-label k-formula__label">Scaled dot-product attention</p>
+  <div class="k-formula__tex">$$\mathrm{softmax}(QK^\top/\sqrt{d_k})\,V$$</div>
+  <dl class="k-formula__legend"><dt>$Q$</dt><dd>query</dd></dl>
+  <p class="k-formula__say">Đọc thành lời: …</p>
+</div>
+```
+
+- TeX thẳng trong chữ: `$x$`, `$$…$$`, `\(…\)`, `\[…\]`. `\$` cho dấu đô-la thường. Bỏ qua trong `code`, `pre`, `.k-nomath`.
+- Macro: `\R`, `\E`, `\softmax`.
+- API: `Kit.math.render(el)` sau khi chèn chữ mới; `Kit.math.tex(src, el, display)`; `Kit.math.ready`.
+- KaTeX nạp qua `Kit.lib('katex')`; nạp hỏng thì giữ nguyên TeX và hiện một `.k-callout--warn` đầu bài.
+
+### Code block — `code-block.css`, `code-block.js` <!-- #codeblock -->
+
+Demo: [kit.html#codeblock](../../kit.html#codeblock)
+
+Dùng khi người đọc cần chép đoạn code. Đoạn không cần chép: `<pre><code>` trần.
+
+```html
+<div class="k-codeblock" data-label="Python"><pre><code>x = 1</code></pre></div>
+```
+
+- `data-label`: nhãn trên thanh (mặc định `Code`); thanh có nút Copy.
+- API: `Kit.codeBlock.create({label, text})` → Node; `Kit.codeBlock.copyButton(() => text)` → nút Copy.
+
+## Disclosure and overlays <!-- #cat-disclosure -->
+
+Khối gập, popup, lưới hình bấm mở.
+
+### Expandable blocks — `expand.css`, `expand.js` <!-- #expand -->
+
+Demo: [kit.html#expand](../../kit.html#expand)
+
+Dùng cho phần sâu hơn mà người đọc tự mở.
+
+```html
+<details class="k-details k-details--deep"><summary>Counting parameters</summary><div class="k-details__body">…</div></details>
+<details class="k-reveal"><summary>Show answer</summary><div class="k-reveal__body">…</div></details>
+```
+
+| Viết | Việc |
+|---|---|
+| `details.k-details` > `summary` + `div.k-details__body` | khối gập; trong summary được đặt `.k-level` |
+| `.k-details--deep` | thêm nhãn Deep dive |
+| `details.k-reveal` > `summary` + `div.k-reveal__body` | câu trả lời ẩn |
+| `button[data-k-expand-all]` | mở / đóng mọi `.k-details` |
+| `data-k-expand-skip` trên `details` (hoặc tổ tiên) | nút Expand all bỏ qua khối ấy (khối không thuộc bài đọc) |
+
+- Link `#id` trỏ vào trong khối gập thì tự mở.
+- API: `Kit.expand.all(open)`.
+
+### Modal — `modal.css`, `modal.js` <!-- #modal #popup -->
+
+Demo: [kit.html#modal](../../kit.html#modal)
+
+Dùng cho popup: chi tiết không chen vào mạch đọc. Đóng thì đọc tiếp đúng chỗ.
 
 ```html
 <button class="k-btn" type="button" data-k-open="d1">Details</button>
@@ -241,14 +675,27 @@ Thuật ngữ không có trong glossary: `console.warn`, và gạch đỏ khi ch
   <div class="k-modal__body">…</div>
 </div></dialog>
 ```
-Dáng tự chọn: đo trước khi hiện, dưới 45% chiều cao màn thì là hộp giữa, còn lại là tấm đáy. Ép dáng: `.k-modal--center` hoặc
-`data-k-modal="sheet | center"`. Popup chứa hình: thêm `.k-modal--wide`; lật nhiều nội dung mà khung đứng yên: `.k-modal--fixed`. Hàng nút không cuộn: `div.k-modal__foot` sau `.k-modal__body`.
-Nút × tự thêm. `Kit.modal.open(id|el)`, `close()`, `create({title, body, center, sheet, wide, fixed, foot})`.
-Esc đóng tooltip, dropdown đang mở trước, rồi mới đóng popup. Tooltip của chữ trong popup gắn vào chính popup.
-Lớp mờ đóng popup chỉ khi nhấn và thả đều trên nó. `open()` lúc popup đang đóng dở thì giữ popup mở. `html { scrollbar-gutter: stable }`
-(`reset.css`) giữ chỗ thanh cuộn nên khoá cuộn khi mở popup không làm trang nhảy ngang.
 
-### Lưới hình thu nhỏ — `gallery.css`, `gallery.js`, `gallery-thumbs.js`
+| Viết | Việc |
+|---|---|
+| (không ghi dáng) | đo trước khi hiện: dưới 45% chiều cao màn thì là hộp giữa, còn lại là tấm đáy |
+| `.k-modal--center`, `data-k-modal="sheet\|center"` | ép dáng |
+| `.k-modal--wide` | popup chứa hình |
+| `.k-modal--fixed` | lật nhiều nội dung mà khung đứng yên |
+| `div.k-modal__foot` sau `.k-modal__body` | hàng nút không cuộn |
+| `[data-k-open="id"]`, `[data-k-close]` | nút mở, nút đóng (nút × tự thêm) |
+
+- Esc đóng tooltip, dropdown đang mở trước, rồi mới đóng popup. Tooltip của chữ trong popup gắn vào chính popup.
+- Lớp mờ đóng popup chỉ khi nhấn và thả đều trên nó.
+- `open()` lúc popup đang đóng dở thì giữ popup mở.
+- `html { scrollbar-gutter: stable }` (`reset.css`) giữ chỗ thanh cuộn nên khoá cuộn khi mở popup không làm trang nhảy ngang.
+- API: `Kit.modal.open(id | el)`, `close(id | el)`, `create({title, body, center, sheet, wide, fixed, foot})`. Mở, đóng phát `modal {open, el}`.
+
+### Thumbnail gallery — `gallery.css`, `gallery.js`, `gallery-thumbs.js` <!-- #gallery -->
+
+Demo: [kit.html#gallery](../../kit.html#gallery)
+
+Dùng cho nhiều hình, mẫu cùng loại: lưới ô nhỏ, bấm một ô mở bản đầy đủ.
 
 ```html
 <div data-k-gallery="diagrams">
@@ -263,31 +710,165 @@ Lớp mờ đóng popup chỉ khi nhấn và thả đều trên nó. `open()` l�
   Khung 200 × 128, vẽ trong 14…186 × 12…116; là bản thu nhỏ của diagram thật, không chữ (`tb` = vạch giả chữ); đường cong tính bằng công thức.
   Màu: chỉ token `--th-*`; mỗi hình là ngọc `g1`…`g5` + một màu điểm `a` (san hô; tên có trong `IRIS` thì thành chàm). Lưới .75, trục 1, đường chính 2.2.
 - JS vẽ hình trong template: chạy ở `Kit.on('mount', ({root}) => …)`, không ở `KIT_READY` (lúc ấy hình chưa có trong trang).
-- `Kit.gallery.open(id)`, `close()`. Mẫu: `kit.html#gallery`.
+- API: `Kit.gallery.open(id)`, `close()`. Mở, đóng phát `gallery {open, id, view}`.
 
-### Tabs — `tabs.css`, `tabs.js`
+## Data and catalogs <!-- #cat-data -->
 
-`div.k-tabs` > `div.k-tabs__list` > `button.k-tabs__tab` × n, rồi `div.k-tabs__panel` × n (cùng thứ tự). `data-k-tab-default="2"`.
+Bảng, huy hiệu, lưới thẻ, trang chủ.
 
-### Bảng spreadsheet — `table-sheet.css`, `table-sheet.js`
+### Data table — `table-sheet.css`, `table-sheet.js`, `scroll-hint.js` <!-- #sheet #table -->
 
-`table.k-table[data-k-sort][data-k-filter="Placeholder…"]`. Cột số: `th.num`, `td.num` (canh phải, `tabular-nums`; cột mà mọi ô
-thân là `td.num` thì kit tự thêm `.num` cho `th`). Bảng rộng hơn khung: mép còn cột mờ dần (scroll-hint, tự gắn; cũng cho công thức). `th[data-sort="none|text|num"]`,
-`td[data-value]` (giá trị sắp xếp khác chữ hiện). Biến thể: `.k-table--sticky-col`, `--compact`, `--nowrap`; hàng `tr.is-hl` (đang nói tới), `tr.is-bad` (sai; vẫn ghi chữ hoặc ✗ trong ô).
-Cao tối đa khung cuộn: `style="--k-sheet-max: 50vh"` trên `.k-sheet`; bảng trong `.k-details__body` không cuộn dọc trừ khi đặt biến này.
-Bảng không đặt biến, dài hơn khung ≤ 120px: kit gắn `.is-fit`, hiện hết. `.k-sheet--flow`: bảng cao theo trang, tiêu đề dính dưới thanh
-trên, không khung cuộn lồng (bảng hẹp). `.k-table--stack`: ≤ 640px mỗi hàng thành một thẻ, hàng tiêu đề thành dãy nút sắp xếp;
-`td[data-label]` hiện nhãn nhỏ. Màn cảm ứng: nút sắp xếp có vùng chạm ≥ 44px (pseudo-element).
-Ô lọc: so không dấu (`đ` = `d`), không phân biệt hoa thường, mọi ký hiệu coi như dấu cách, `1,400` = `1400`; ô rỗng hiện mọi hàng;
-ô chỉ có ký hiệu (`—`, `-`) thì so nguyên văn.
+Demo: [kit.html#sheet](../../kit.html#sheet)
 
-### Công thức — `formula.css`, `math.js`
+Dùng cho mọi bảng số, bảng tra; thêm sắp xếp, lọc khi bảng dài.
 
-TeX thẳng trong chữ: `$x$`, `$$…$$`, `\(…\)`, `\[…\]`; `\$` cho dấu đô-la thường; bỏ qua trong `code`, `pre`, `.k-nomath`.
-Macro: `\R`, `\E`, `\softmax`. Khung:
-`div.k-formula` > `p.k-label.k-formula__label`, `div.k-formula__tex`, `dl.k-formula__legend` (dt ký hiệu, dd nghĩa), `p.k-formula__say`.
-`Kit.math.render(el)` sau khi chèn chữ mới; `Kit.math.tex(src, el, display)`; `Kit.math.ready`.
-KaTeX nạp qua `Kit.lib('katex')`; nạp hỏng thì giữ nguyên TeX và hiện một `.k-callout--warn` đầu bài.
+```html
+<table class="k-table" data-k-sort data-k-filter="Filter models…">
+  <thead><tr><th>Model</th><th class="num">BLEU</th></tr></thead>
+  <tbody><tr><td>Transformer</td><td class="num">28.4</td></tr></tbody>
+</table>
+```
+
+| Viết | Việc |
+|---|---|
+| `data-k-sort` | bấm tiêu đề cột để sắp xếp |
+| `th[data-sort="none\|text\|num"]` | ép kiểu, hoặc tắt sắp xếp cột ấy |
+| `td[data-value]` | giá trị sắp xếp khác chữ hiện |
+| `data-k-filter="Placeholder…"` | ô lọc hàng |
+| `th.num`, `td.num` | cột số: canh phải, `tabular-nums` (cột mà mọi ô thân là `td.num` thì kit tự thêm `.num` cho `th`) |
+| `.k-table--sticky-col`, `--compact`, `--nowrap` | cột đầu đứng yên, hàng thấp, không bẻ dòng |
+| `tr.is-hl`, `tr.is-bad` | hàng đang nói tới; hàng sai (vẫn ghi chữ hoặc ✗ trong ô) |
+| `style="--k-sheet-max: 50vh"` trên `.k-sheet` | chiều cao tối đa khung cuộn (bảng trong `.k-details__body` không cuộn dọc trừ khi đặt biến này) |
+| `.k-sheet--flow` | bảng cao theo trang, tiêu đề dính dưới thanh trên, không khung cuộn lồng (bảng hẹp) |
+| `.k-table--stack` | ≤ 640px mỗi hàng thành một thẻ, hàng tiêu đề thành dãy nút sắp xếp; `td[data-label]` hiện nhãn nhỏ |
+
+- Bảng rộng hơn khung: mép còn cột mờ dần (scroll-hint, tự gắn; cũng cho công thức).
+- Bảng không đặt `--k-sheet-max`, dài hơn khung ≤ 120px: kit gắn `.is-fit`, hiện hết.
+- Ô lọc: so không dấu (`đ` = `d`), không phân biệt hoa thường, mọi ký hiệu coi như dấu cách, `1,400` = `1400`; ô rỗng hiện mọi hàng;
+  ô chỉ có ký hiệu (`—`, `-`) thì so nguyên văn.
+- Màn cảm ứng: nút sắp xếp có vùng chạm ≥ 44px (pseudo-element).
+- API: `Kit.tableSheet.enhance(table)`, `alignNum(table)`, `Kit.scrollHint.scan(root)`.
+
+### Badges — `badge.css`, `badge.js` <!-- #badges -->
+
+Demo: [kit.html#badges](../../kit.html#badges)
+
+Dùng cho sao ưu tiên, nhãn độ sâu, chip khái niệm, phím, thời gian đọc.
+
+```html
+<span class="k-stars" data-stars="4"></span>
+<span class="k-level k-level--2">Deeper</span>
+<span class="k-chip k-chip--accent">Transformer</span> <kbd class="k-kbd">/</kbd>
+<span data-k-readtime></span>
+```
+
+| Viết | Việc |
+|---|---|
+| `span.k-stars[data-stars="4"]` | ★★★★☆; `data-label` đổi chữ đọc màn hình (mặc định `Priority`), `data-max` đổi số sao |
+| `.k-level`, `.k-chip` (`--accent`, `--outline`), `kbd.k-kbd` | nhãn, chip, phím |
+| `span[data-k-readtime]` | "~12 min read" tính từ chữ trong `.k-article`; giá trị là selector thì đếm khối tổ tiên gần nhất khớp nó |
+
+API: `Kit.badge.stars(el, n)`, `Kit.badge.readTime(root)`.
+
+### Card grid — `card-grid.css`, `card-grid.js` <!-- #cards -->
+
+Demo: [kit.html#cards](../../kit.html#cards)
+
+Dùng cho lộ trình chương, danh sách page dựng từ dữ liệu.
+
+```html
+<div data-k-roadmap></div>              <!-- chương của khoá, từ window.COURSE, nhóm theo parts -->
+<div data-k-collection="main"></div>    <!-- thẻ page từ window.HUB -->
+```
+
+- `data-k-collection="<mục>"` chỉ lấy page có `section` bằng mục đó (page không ghi `section` thuộc `main`); để trống thì lấy hết.
+- Dữ liệu: mục Course data, Hub data.
+
+### Home index — `hub.css`, `hub.js` <!-- #hub -->
+
+Demo: [kit.html#hub](../../kit.html#hub)
+
+Dùng cho trang chủ: danh mục mọi page, tìm kiếm, phím tắt.
+
+```html
+<div data-k-hub><header class="k-hub__hero"><h1>…<em>…</em></h1></header></div>   <!-- cả danh mục, từ window.HUB; đầu trang tuỳ chọn -->
+<div class="k-hub__search" data-k-hub-search></div>   <!-- chỗ đặt ô tìm trong .k-nav__in; thiếu thì ô tìm nằm đầu khối -->
+<div data-k-hub data-k-hub-keys="off"></div>          <!-- không bắt phím của trang -->
+```
+- Bố cục: khu (`zones`) → mục (`sections`) → môn (`subject`) → mỗi page một hàng (phím trái, tên và chữ phải). Khu đầu nằm trong khung xanh.
+  Mỗi mục là một `section` có đúng `id` của mục, có số thứ tự và số page (tự tính). Mục có `subject` rộng hai cột, một môn không bị cắt đôi.
+- Theo bề rộng của chính khối: < 640px một cột; từ 640px hàng xếp hai cột trong mỗi mục; từ 900px các mục đứng cạnh nhau (tối đa ba cột);
+  từ 1040px khu có môn học cũng vậy. Mục lục: < 900px là thanh viên dính dưới thanh trên, tô mục đang xem; từ 900px chia cột theo khu ở đầu trang.
+- Chế độ xem: Simple (mặc định) là một dòng tên + `hint`, ẩn mô tả khu và mục; mô tả page hiện bên cạnh hàng khi rê chuột hoặc focus bàn phím.
+  Detailed ghi mô tả dưới tên. Lưu ở `localStorage['papers-view']`. Màn cảm ứng không có khung mô tả, đọc mô tả bằng Detailed.
+  Đổi chế độ giữa trang: hàng đang đọc đứng yên. Thiếu chỗ cho tên + hint trên một dòng thì hint xuống dưới, đổi cả trang cùng lúc (mốc ở `hub.css`).
+- Hình của page (`art`) nằm dưới hàng, bấm cũng mở page; rê vào hàng hoặc hình thì cung vẽ lại từ token đang hỏi. Cung hiện dần qua mask (`.k-hub__pen`):
+  đừng đặt dash thẳng lên `.k-hub__arc`, vì `non-scaling-stroke` làm dash lặp lại khi svg phóng to.
+- Tìm: không phân biệt hoa thường và dấu (đ = d), mọi từ phải khớp, trên title, desc, tags, kind, khu, section, subject, `keywords`.
+  Từ dưới 3 chữ cái phải khớp nguyên một từ; không có kết quả thì nới thành đầu từ. Xếp hạng: title, rồi tags / kind / môn / mục, rồi desc, rồi `keywords`.
+  Chương của khoá (`course`) chỉ có trong kết quả tìm.
+- Phím: `/`, Ctrl / ⌘ + K vào ô tìm; ↑ ↓ chọn, Enter mở; Esc xoá rồi rời ô; `key` mở page; `v` đổi chế độ xem; `?` mở bảng phím tắt.
+  Không chạy khi đang gõ, giữ Ctrl / ⌘ / Alt, bộ gõ đang ghép chữ, phím lặp, hoặc có `<dialog>` đang mở.
+- Page có `section` lạ hoặc thiếu vào mục "Other" cuối trang; phím trùng thì mục sau mất phím. Cả hai báo ở console.
+
+## Learning <!-- #cat-learning -->
+
+Đi từng bước, tự kiểm, bài báo gốc.
+
+### Stepper — `stepper.css`, `stepper.js` <!-- #stepper -->
+
+Demo: [kit.html#stepper](../../kit.html#stepper)
+
+Dùng cho quy trình nhiều bước, người đọc bấm qua từng bước.
+
+```html
+<div class="k-stepper" aria-label="RLHF steps"><ol class="k-stepper__steps">
+  <li class="k-stepper__step"><h4>1 · SFT</h4><p>…</p></li>
+  <li class="k-stepper__step"><h4>2 · Reward model</h4><p>…</p></li>
+</ol></div>
+```
+
+- Kit thêm vạch tiến độ, Previous / Show all / Next, phím ← → (tắt khi Show all).
+- Show all là nút bật / tắt: nhãn cố định, trạng thái ở `aria-pressed`. Nút đang focus bị khoá (Next ở bước cuối) thì focus sang nút kia.
+- Trong `figure.k-viz`: stepper phẳng, thành một hàng của khung hình (không viền riêng), không có Show all; mẫu: `kit.html#demo-arch`.
+- Khối bước giữ chỗ theo bước cao nhất: luôn luôn trong `.k-viz`; ngoài `.k-viz` chỉ khi các bước lệch nhau ≤ 96px.
+- Đồng bộ hình: `Kit.on('step', d => { if (d.el.id === 'my-stepper') draw(d.index); })`.
+- API: `Kit.stepper.go(el, i)` (đếm từ 0).
+
+### Quiz — `quiz.css`, `quiz.js` <!-- #quiz -->
+
+Demo: [kit.html#quiz](../../kit.html#quiz)
+
+Dùng cho câu hỏi tự kiểm nhiều lựa chọn.
+
+```html
+<div class="k-quiz"><p class="k-quiz__q">Câu hỏi?</p><ul class="k-quiz__opts">
+  <li><button class="k-quiz__opt">Sai</button></li><li><button class="k-quiz__opt" data-correct>Đúng</button></li></ul>
+  <div class="k-quiz__explain">Giải thích (ẩn tới khi trả lời)</div></div>
+```
+
+- Đáp án đúng có `data-correct`.
+- Trong `button.k-quiz__opt` viết chữ và `$…$` thẳng, không cần bọc `span`: nút là khối thường nên chữ lẫn công thức xuống dòng tự nhiên.
+- Trả lời xong các lựa chọn bị khoá, focus sang dòng kết quả `.k-quiz__verdict` (`tabindex=-1`) đầu phần giải thích; có nút Try again.
+
+### Paper cards — `paper-card.css` (chỉ CSS) <!-- #papers -->
+
+Demo: [kit.html#papers](../../kit.html#papers)
+
+Dùng cho danh sách bài báo gốc: năm, tên, tác giả, đóng góp một câu.
+
+```html
+<div class="k-papers"><article class="k-paper">
+  <div class="k-paper__year">2017<small>NIPS</small></div>
+  <div><h3 class="k-paper__title"><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a></h3>
+    <p class="k-paper__authors">Vaswani et al.</p><p class="k-paper__gist">Một câu đóng góp.</p>
+    <div class="k-paper__tags"><span class="k-chip">Transformer</span></div></div>
+</article></div>
+```
+
+## Visualization <!-- #cat-visualization -->
+
+Hình tương tác, sơ đồ, và helper vẽ `Kit.viz`.
 
 ### Visualization — `figure-viz.css`, `controls.css`
 
@@ -345,216 +926,6 @@ Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['out
 Hai bên có ray rộng bằng nhau nên mọi mũi tên thẳng một trục. Không có `data-label` thì ray hẹp lại.
 `.k-arch--cols`: nhiều cột cạnh nhau (encoder | decoder), tự xếp dọc trên điện thoại. `.k-arch__box--io`: ô vào / ra (viền đứt).
 Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ). Mẫu đồng bộ với stepper: `kit.html#demo-arch`.
-
-### Nút — `button.css` (chỉ CSS)
-
-```html
-<button class="k-btn k-btn--primary" type="button">Run</button>
-<button class="k-icbtn k-icbtn--ghost" type="button" aria-label="Reset">…svg…</button>
-<div class="k-btn-group" role="group" aria-label="Precision">
-  <button class="k-btn k-btn--sm" type="button" aria-pressed="true">FP16</button><button class="k-btn k-btn--sm" type="button" aria-pressed="false">INT8</button>
-</div>
-```
-- `.k-btn`: chữ, kèm icon `<svg aria-hidden="true">` được. `.k-icbtn`: chỉ icon, bắt buộc `aria-label`.
-- Biến thể: mặc định (= `--secondary`, viền), `--primary`, `--ghost`, `--danger` (thêm `--primary` để nền đỏ). `.k-icbtn`: `--ghost`, `--danger`.
-- Cỡ: mặc định 40px, `--sm` 32px; màn cảm ứng luôn ≥ 44px. `.k-btn--block`: rộng hết hàng.
-- Trạng thái: `disabled` (thẻ `<a>`: `aria-disabled="true"`), `.k-btn[aria-pressed=true]` nút bật / tắt (trang tự đổi giá trị),
-  `aria-busy="true"` + `disabled` hiện vòng quay. `.k-icbtn[aria-pressed]` không đổi dáng (nút theme dùng nó).
-- `.k-btns`: hàng nút có khoảng cách. `.k-btn-group[role=group][aria-label]`: nút dính liền; các nút có `aria-pressed` thì thành nhóm chọn một (dạng viên).
-- Nhóm chọn một tự xuống dòng ở ≤ 760px. `.k-btn-group--wrap`: xuống dòng ở mọi bề rộng. `.k-btn-group--pairs`: hai nút một hàng ở ≤ 480px.
-- Chọn một trong vài: `.k-btn-group`. Bật / tắt độc lập: `.k-btn[aria-pressed]` đứng riêng. Đừng dùng nút rời cho nhóm chọn một.
-- `data-k-toggle` trên nút hoặc trên `.k-btn-group`: kit tự đổi `aria-pressed` và phát `k:toggle {el, value, pressed}` (`toggle.js`).
-  Hình tự đổi `aria-pressed` bằng JS riêng thì đừng gắn.
-
-### Dropdown — `dropdown.css`, `dropdown.js`
-
-Ô chọn: mọi `<select>` của trang tự thành dropdown của kit (nút `role=combobox` + danh sách nổi `role=listbox`); `<select>` vẫn trong DOM, ẩn.
-```html
-<label class="k-control"><span class="k-control__label">Precision</span>
-  <select class="k-select" name="precision" data-k-dropdown="search">
-    <optgroup label="Float"><option value="2" selected>FP16</option></optgroup>
-    <option value="1" data-hint="1 byte per weight">INT8</option><option value="0.5" disabled>INT4</option>
-  </select></label>
-```
-- Mặc định bật, không cần thuộc tính. Giữ ô gốc của trình duyệt: `data-k-dropdown="off"` trên `<select>` hoặc phần tử bọc nó.
-  Kit cũng bỏ qua `multiple` và `size > 1`.
-- Select chèn sau khi tải (hình `V.ui`, nội dung JS): tự gắn trong cùng microtask (MutationObserver), không nhảy trang.
-  Loader nạp module khi trang có `select`, `[data-k-menu]` hoặc `.k-viz`; trang khác tự dựng select bằng JS thì `KIT_NEEDS = ['dropdown']`.
-- Thuộc tính trên `<select>`: `data-k-dropdown="search"` (ô lọc; chữ gợi ý ở `data-k-search="Filter…"`), `data-k-size="sm"` (nút 32px),
-  `data-placeholder`. Trên `<option>`: `disabled`, `data-hint` (dòng phụ), `title`. `<optgroup label>` thành nhóm có tiêu đề.
-- Sự kiện: chọn mục thì kit đặt `option.selected` (đúng mục dù trùng `value`), `<select>` phát `input` + `change`; form vẫn gửi `name=value`.
-- Nút tự khớp với `<select>` khi JS gán `.value`, `.selectedIndex`, `option.selected` (kit bọc setter ở prototype), thêm / bớt / sửa `<option>`,
-  đổi `disabled` / `hidden` / `label`, `form.reset()`. Không phát sự kiện, giống select gốc.
-  Đường khác (vd. `option.defaultSelected` rồi reset tay): gọi `Kit.dropdown.sync(select)`.
-- Tên đọc màn hình: `aria-label` của select, hoặc `.k-control__label` / `<label>` của nó. Bấm `<label>` bọc ngoài thì mở danh sách.
-- Phím (nút `role=combobox`): ↓ ↑ Home End hoặc gõ chữ mở; khi mở: ↓ ↑ Home End PageUp PageDown, gõ chữ nhảy tới mục, Enter / Space chọn,
-  Esc đóng không đổi, Tab chọn mục đang trỏ rồi đi tiếp. Có ô lọc thì focus vào ô lọc, ↓ ↑ Enter vẫn chạy.
-  Bấm tiêu đề nhóm, thanh cuộn hay lề danh sách không lấy focus, phím vẫn chạy.
-- Trong `<dialog>` đang mở (`.k-modal`): danh sách gắn vào chính dialog, vẫn chọn được bằng chuột / chạm.
-
-Menu hành động (WAI-ARIA menu button):
-```html
-<div class="k-menu">
-  <button class="k-btn" type="button" data-k-menu>Actions …chev…</button>
-  <div class="k-menu__list">
-    <button class="k-menu__item" type="button" data-value="copy">Copy link</button>
-    <a class="k-menu__item" href="…">Open</a>
-    <button class="k-menu__item" type="button" disabled>Archive</button>
-    <hr class="k-menu__sep"><p class="k-menu__group">Danger zone</p>
-    <button class="k-menu__item k-menu__item--danger" type="button" data-value="delete">Delete</button>
-  </div>
-</div>
-```
-- Kit gắn `role=menu` / `menuitem`, `aria-haspopup`, `aria-expanded`, `aria-controls`. Mục `disabled` bị bỏ qua khi đi phím.
-- Chọn mục: `.k-menu` phát `k-menu` (bubbles, `detail {value, item}`; `value` = `data-value` hoặc chữ của mục) và `Kit.on('menu', …)`.
-- Phím: ↓ / Enter / Space mở ở mục đầu, ↑ mở ở mục cuối; khi mở: ↓ ↑ (vòng), Home End, gõ chữ, Enter / Space chạy, Esc đóng về nút, Tab đóng.
-
-Chung: danh sách nổi ở lớp trên cùng (popover), canh dưới nút, gần đáy màn (hoặc bàn phím ảo) thì lật lên; bấm ra ngoài đóng;
-bấm lại nút mở thì chỉ đóng; cuộn thì đi theo nút (nút khuất thì đóng); đổi bề ngang cửa sổ thì đóng, đổi chiều cao thì đặt lại chỗ.
-Mục và ô lọc cao ≥ 44px trên màn cảm ứng.
-API: `Kit.dropdown.init(root)` (quét lại; thường không cần), `enhance(select)`, `sync(select)`, `menu(trigger)`, `close()`.
-
-### Ô nhập — `controls.css`, `range.css`, `range.js`
-
-`.k-input`, `.k-select`, `.k-range`; lưới `.k-controls` > `label.k-control` > `span.k-control__label` (+ `output`) và ô.
-- `.k-controls` có lề và vạch trên để nằm dưới hình; đứng riêng ngoài hình: thêm `.k-controls--bare`.
-- Số cột tự theo bề rộng: `style="--k-control-min: 140px"` đổi bề rộng nhỏ nhất của ô (mặc định 200px). Cố định cột: `.k-controls--2`, `.k-controls--3`.
-- `span.k-control__hint` sau ô: gợi ý hoặc lời báo lỗi. Ô sai: `aria-invalid="true"`. `textarea.k-input`: ô nhiều dòng.
-- `<select class="k-select">` thành dropdown của kit (mục Dropdown); `data-k-dropdown="off"` giữ ô gốc, khi đó `.k-select` tạo dáng (cao 40px như dropdown).
-- Viền ô nhập, ô chọn, ô đánh dấu, ô ma trận: token `--line-strong` (≥ 3:1 với nền, WCAG 1.4.11). Nút phụ, lựa chọn quiz: `--line-btn`, nhẹ hơn.
-  `--line`, `--line-2` chỉ cho vạch chia và viền khối.
-- Thanh trượt nối bằng `V.bind` (mọi hình): `V.bind` tô phần đã kéo, ghi `<output>`, đặt `aria-valuetext`, đánh dấu `data-k-bound`.
-- Thanh trượt chưa nối: `range.js` làm việc ấy khi kéo (chuột, chạm, phím): số theo số chữ số thập phân của `step`,
-  đơn vị ở `data-k-unit="…"`; ghi vào `<output>` trong cùng `.k-control` nếu có. Trang tự lo số: `data-k-range="off"`.
-  Thanh trượt chèn sau khi tải: tô lần đầu bằng `Kit.range.sync(input)` hoặc `Kit.range.init(root)`.
-  Nhãn có `<output>` thì `<output>` thành control của nhãn: `range.js` đặt `aria-label` cho thanh trượt (chữ nhãn trừ số) và
-  `aria-live="off"` cho `<output>` (số đã đọc qua `aria-valuetext`). Trong `.k-viz` việc này do `viz/mobile.js`.
-
-### Ô đánh dấu, chọn một, công tắc — `choice.css` (chỉ CSS)
-
-- `label.k-choice` > `input[type=checkbox|radio]` + `span` (`small`: dòng phụ). Công tắc: thêm `role="switch"` vào checkbox.
-- Nhiều lựa chọn: `fieldset.k-choices` > `legend` + các `label`; `.k-choices--row`: một hàng.
-
-### Khối code — `code-block.css`, `code-block.js`
-
-- `div.k-codeblock[data-label="Python"] > pre > code`: thanh trên có nhãn và nút Copy. Đoạn không cần chép: `<pre><code>` trần.
-- `Kit.codeBlock.create({label, text})` → Node; `Kit.codeBlock.copyButton(() => text)` → nút Copy.
-
-### Trang tài liệu của kit — `specimen`, `token-sheet`, `section-index`
-
-- `div.k-specimen[data-files][data-label] > markup`: bản chạy, thanh có tên file, nút HTML, nút Copy. `--plain`: không khung (mẫu đã là thẻ lớn).
-  `data-snippet="off"`: bỏ phần HTML. Thuộc tính `data-demo-*` và phần tử `data-demo-only` không vào đoạn chép.
-  `data-with="a.js b.js"`: file dữ liệu / JS mà mẫu cần, thành `<script src>` ở cuối đoạn chép.
-- `div[data-k-tokens="--bg --ink"][data-kind="color|size|space|radius"]`: mẫu và giá trị thật của token.
-- `nav[data-k-index][aria-label]`: mục lục nhóm, dựng từ `section.k-section--group` (h2) và các `section[id]` con (h3).
-- `kit.html` chỉ dùng component của kit: không `<style>`, không class riêng. Thiếu gì thì thêm vào kit.
-
-### Stepper — `stepper.css`, `stepper.js`
-
-`div.k-stepper[aria-label]` > `ol.k-stepper__steps` > `li.k-stepper__step` (h4 + nội dung). Kit thêm vạch tiến độ, Previous / Show all /
-Next, phím ← → (tắt khi Show all). Show all là nút bật / tắt: nhãn cố định, trạng thái ở `aria-pressed`. Nút đang focus bị khoá
-(Next ở bước cuối) thì focus sang nút kia. Đồng bộ hình: `Kit.on('step', d => { if (d.el.id === 'my-stepper') draw(d.index); })`. `Kit.stepper.go(el, i)`.
-Trong `figure.k-viz`: stepper phẳng, thành một hàng của khung hình (không viền riêng); mẫu: `kit.html#demo-arch`.
-Khối bước giữ chỗ theo bước cao nhất: luôn luôn trong `.k-viz`; ngoài `.k-viz` chỉ khi các bước lệch nhau ≤ 96px.
-
-### Thẻ bài báo — `paper-card.css`
-
-`div.k-papers` > `article.k-paper` > `div.k-paper__year` (`<small>` hội nghị) + `div` > `h3.k-paper__title > a[target=_blank]`,
-`p.k-paper__authors`, `p.k-paper__gist`, `div.k-paper__tags > span.k-chip`.
-
-### Huy hiệu — `badge.css`, `badge.js`
-
-`span.k-stars[data-stars="4"]` (`data-label` đổi chữ đọc màn hình), `.k-level`, `.k-chip` (`--accent`, `--outline`), `kbd.k-kbd`,
-`span[data-k-readtime]` (giá trị là selector thì đếm khối tổ tiên gần nhất khớp nó, mặc định cả `.k-article`).
-
-### Tự kiểm — `quiz.css`, `quiz.js`
-
-`div.k-quiz` > `p.k-quiz__q`, `ul.k-quiz__opts > li > button.k-quiz__opt` (đáp án đúng có `data-correct`), `div.k-quiz__explain`.
-Trong `button.k-quiz__opt` viết chữ và `$…$` thẳng, không cần bọc `span`: nút là khối thường nên chữ lẫn công thức xuống dòng tự nhiên.
-Trả lời xong các lựa chọn bị khoá, focus sang dòng kết quả `.k-quiz__verdict` (`tabindex=-1`) đầu phần giải thích.
-
-### Lưới thẻ, chuyển chương — `card-grid.css`, `card-grid.js`, `pager.css`, `pager.js`
-
-- `div[data-k-roadmap]`: lộ trình từ `window.COURSE`. `div[data-k-collection]`: thẻ page từ `window.HUB`;
-  `data-k-collection="<mục>"` chỉ lấy page có `section` bằng mục đó, để trống thì lấy hết.
-- `nav.k-pager[data-k-pager]`: để trống, kit điền Previous / Next (chương đầu: ← Course; chương cuối: Finish → về trang khoá). Viết tay: `a.k-pager__prev`, `a.k-pager__next` > `span` + `b`.
-
-### Trang chủ — `hub.css`, `hub.js`
-
-```html
-<div data-k-hub><header class="k-hub__hero"><h1>…<em>…</em></h1></header></div>   <!-- cả danh mục, từ window.HUB; đầu trang tuỳ chọn -->
-<div class="k-hub__search" data-k-hub-search></div>   <!-- chỗ đặt ô tìm trong .k-nav__in; thiếu thì ô tìm nằm đầu khối -->
-<div data-k-hub data-k-hub-keys="off"></div>          <!-- không bắt phím của trang -->
-```
-- Bố cục: khu (`zones`) → mục (`sections`) → môn (`subject`) → mỗi page một hàng (phím trái, tên và chữ phải). Khu đầu nằm trong khung xanh.
-  Mỗi mục là một `section` có đúng `id` của mục, có số thứ tự và số page (tự tính). Mục có `subject` rộng hai cột, một môn không bị cắt đôi.
-- Theo bề rộng của chính khối: < 640px một cột; từ 640px hàng xếp hai cột trong mỗi mục; từ 900px các mục đứng cạnh nhau (tối đa ba cột);
-  từ 1040px khu có môn học cũng vậy. Mục lục: < 900px là thanh viên dính dưới thanh trên, tô mục đang xem; từ 900px chia cột theo khu ở đầu trang.
-- Chế độ xem: Simple (mặc định) là một dòng tên + `hint`, ẩn mô tả khu và mục; mô tả page hiện bên cạnh hàng khi rê chuột hoặc focus bàn phím.
-  Detailed ghi mô tả dưới tên. Lưu ở `localStorage['papers-view']`. Màn cảm ứng không có khung mô tả, đọc mô tả bằng Detailed.
-  Đổi chế độ giữa trang: hàng đang đọc đứng yên. Thiếu chỗ cho tên + hint trên một dòng thì hint xuống dưới, đổi cả trang cùng lúc (mốc ở `hub.css`).
-- Hình của page (`art`) nằm dưới hàng, bấm cũng mở page; rê vào hàng hoặc hình thì cung vẽ lại từ token đang hỏi. Cung hiện dần qua mask (`.k-hub__pen`):
-  đừng đặt dash thẳng lên `.k-hub__arc`, vì `non-scaling-stroke` làm dash lặp lại khi svg phóng to.
-- Tìm: không phân biệt hoa thường và dấu (đ = d), mọi từ phải khớp, trên title, desc, tags, kind, khu, section, subject, `keywords`.
-  Từ dưới 3 chữ cái phải khớp nguyên một từ; không có kết quả thì nới thành đầu từ. Xếp hạng: title, rồi tags / kind / môn / mục, rồi desc, rồi `keywords`.
-  Chương của khoá (`course`) chỉ có trong kết quả tìm.
-- Phím: `/`, Ctrl / ⌘ + K vào ô tìm; ↑ ↓ chọn, Enter mở; Esc xoá rồi rời ô; `key` mở page; `v` đổi chế độ xem; `?` mở bảng phím tắt.
-  Không chạy khi đang gõ, giữ Ctrl / ⌘ / Alt, bộ gõ đang ghép chữ, phím lặp, hoặc có `<dialog>` đang mở.
-- Page có `section` lạ hoặc thiếu vào mục "Other" cuối trang; phím trùng thì mục sau mất phím. Cả hai báo ở console.
-
-## Dữ liệu của page
-
-### Glossary
-
-Hai tầng: base (`glossary/common-terms.js`, chung cả repo) và page (của từng page). Page thắng khi trùng khoá.
-
-```js
-// <page>/glossary.js — nạp bằng <script src="…/glossary.js"></script>, trước hay sau kit.js đều được
-window.GLOSSARY = Object.assign(window.GLOSSARY || {}, {
-  'kv-cache': {
-    en: 'KV Cache',                         // tên hiển thị, tiếng Anh
-    vi: 'Bộ nhớ đệm Key–Value',             // tên tiếng Việt (tuỳ chọn)
-    short: 'Một, hai câu ai cũng hiểu.',    // chữ thường; được dùng $TeX$
-    more: 'Ý sâu hơn cho người đã biết.',   // tuỳ chọn
-    link: 'chapters/10-inference-efficiency.html#kv-cache',  // tuỳ chọn, tính từ COURSE.root (không có COURSE: gốc repo)
-    aliases: ['KV caching']                 // chữ khác cùng trỏ về mục này
-  }
-});
-```
-- Khoá: chữ thường, nối `-` (kit chuẩn hoá bằng `Kit.slug`, bỏ phần trong ngoặc).
-- Chỉ trường tên kết thúc `_html` (`short_html`, `more_html`) được đưa vào `innerHTML`.
-- Sau khi kit sẵn sàng có thể gọi `Kit.glossary.add({...})`. Tra: `Kit.glossary.get(key)`, `all()`.
-
-### Course data (`window.COURSE`)
-
-```js
-window.COURSE = {
-  root: new URL('.', document.currentScript.src).href,  // thư mục của khoá; mọi href tính từ đây
-  home: 'index.html', title: 'LLM Foundations',
-  parts: [{ id: 'learn', title: 'How networks learn', desc: '…' }],
-  chapters: [{ num: '01', slug: 'neural-network', part: 'learn', href: 'chapters/01-neural-network.html',
-               title: 'Neural Network', vi: 'Mạng nơ-ron', blurb: '…', stars: 5, ready: true, tags: [] }]
-};
-```
-`ready: false`: thẻ viền đứt, không bấm được, pager bỏ qua.
-
-### Hub data (`window.HUB`, `data/collection.js`)
-
-```js
-window.HUB = {
-  root: new URL('../', document.currentScript.src).href,     // gốc repo; mọi href tính từ đây
-  zones: [{ id: 'beyond-class', title: 'Beyond class', desc: '…' }],                         // khu; bỏ trống thì mọi mục chung một khu không nhãn
-  sections: [{ id: 'master-thesis', zone: 'beyond-class', title: 'Master\'s Thesis', desc: '…', keywords: '…' }],   // thứ tự = thứ tự trên trang
-  pages: [{ section: 'master-thesis', href: 'pages/x.html', kind: 'Guide', title: 'X', desc: '…',            // bắt buộc
-            key: 'x', short: '…', hint: '…', subject: '…', tags: [], keywords: '…', course: 'x/course.js', art: {…}, ready: true }]
-};
-```
-- `section` bỏ trống = `main` (chưa khai mục `main` thì page vào "Other"). `zone` bỏ trống hoặc lạ: mục vào khu cuối. `subject`: gom page cùng môn.
-- `hint`: vài chữ cùng dòng với tên ở chế độ Simple, tối đa 22 ký tự, nói bên trong có gì. `key`: một chữ / số, không trùng, trừ `v`.
-- `short`: tên trên hàng, là một phần của `title`; đứng dưới tên mục, tên môn nên không cần lặp lại chúng. Tìm kiếm và khung mô tả dùng `title`.
-- `keywords` (page, section), `tags`: từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương. `ready: false`: không bấm được, không có phím.
-- `art`: hình dưới hàng, mỗi mục nhiều nhất một page có. `{ kind: 'attention', tokens: […], from: <chỉ số token đang hỏi>, weights: […], caption: '…' }`
-  (`caption` hiện ở chế độ Detailed); loại khác thì thêm hàm vào `ART` của `hub.js`.
 
 ## Kit.viz
 
@@ -678,3 +1049,144 @@ Kit.on('step', (d) => { if (d.el === stepper) A.mark(root, d.index + 1); });
 | `.k-prompt > p.k-prompt-line > span + span.k-prompt-line__tag` | thẻ prompt; `--test`: dòng model viết tiếp |
 | `.k-rank` | do `V.rank` dựng |
 | `.k-swatch--dash`, `--dotted`, `--area`, `--band`, `--hatch`, `--masked`, `--ring`, `--square`, `--box`, `--diamond`, `--star` | mẫu nét của chú giải |
+
+## Renderers <!-- #cat-renderer -->
+
+Dựng trang từ file: trang HTML chỉ là khung.
+
+### Content from JSON — `content.js` <!-- #content -->
+
+Demo: [kit.html#content](../../kit.html#content)
+
+Dùng cho mọi trang nội dung: chữ ở file JSON, HTML chỉ là khung.
+
+```html
+<article class="k-article" data-k-content="../data/06-transformer.json"><nav class="k-pager" data-k-pager></nav></article>
+```
+
+- Kit tải file, dựng khối vào đầu mount, phát `k:content-ready`, rồi mới nạp / init mọi module khác và chạy `KIT_READY`.
+- Lỗi tải hoặc `file://`: khung đỏ "Content not loaded".
+- Định dạng, mọi loại khối: [`CONTENT-SCHEMA.md`](CONTENT-SCHEMA.md).
+
+| API JS | Ra |
+|---|---|
+| `Kit.content.inline(str)` | fragment từ chữ trong dòng |
+| `Kit.content.blocks(list)` | fragment từ mảng khối |
+| `Kit.content.render(data, mount)` | dựng cả file vào mount |
+
+### Markdown — `markdown.css`, `markdown.js` <!-- #markdown -->
+
+Demo: [kit-reference.html](../../kit-reference.html)
+
+Dùng để đọc file `.md` của repo thành trang, không chép nội dung sang chỗ khác.
+
+```html
+<div data-k-markdown="common/ui/README.md"></div>
+```
+
+| Viết | Việc |
+|---|---|
+| `data-k-markdown="đường-dẫn.md"` | đường dẫn tính từ trang; cần HTTP |
+| `data-k-md-prefix="json-"` | thêm trước mọi id, khi một trang đọc nhiều file |
+| `data-k-md-source="https://…/blob/main/"` | gốc repo trên web xem mã: link `.md` không được đọc trên trang trỏ tới đó |
+| `input[type=search][data-k-md-find="selector"]` | ô tìm, lọc mọi khối markdown trong `selector`; phím `/` vào ô, Esc xoá |
+| `[data-k-md-status]` | chỗ ghi số mục khớp và link nhảy tới |
+| `[data-k-md-count="id của khối"]` | số mục khớp của một khối (ghi cạnh tên tab) |
+| `.k-mdbar` | thanh dính chứa tab và ô tìm |
+
+Quy ước trong file `.md` (GitHub vẫn đọc được):
+
+| Viết trong `.md` | Ra trên trang |
+|---|---|
+| tiêu đề + `<!-- #id #id-khác -->` | id neo cố định (id đầu) và neo phụ; không ghi thì id = slug của tên |
+| `### Tên — file.css, file.js` | tên lớn, tên file chữ nhỏ; mục lục chỉ ghi tên |
+| đoạn bắt đầu bằng `Demo:` | hàng link sang mẫu chạy |
+| bảng | `.k-table` cuộn ngang trong khung |
+| khối code | `.k-codeblock` có nút Copy |
+| link tương đối | sửa theo vị trí file `.md`; link tới `.md` khác đang đọc trên trang thì nhảy trong trang |
+
+- Đầu file `# Tiêu đề` bị bỏ (trang đã có h1). HTML trong `.md` hiện thành chữ; kết quả còn qua DOMPurify.
+- `marked` hoặc DOMPurify không nạp được: hiện chữ thô. Không tải được file: báo lỗi kèm link tới file.
+- Nạp xong phát `markdown-ready {mount}`, dựng lại mục lục.
+- API: `Kit.markdown.render(mount)` → Promise; `Kit.markdown.reveal(id)` mở tab chứa neo rồi cuộn tới; `Kit.markdown.find(text)`.
+
+### Docs components — `specimen`, `token-sheet`, `section-index` <!-- #section-index #specimen -->
+
+Demo: [kit.html#section-index](../../kit.html#section-index) · [kit.html#tokens](../../kit.html#tokens)
+
+Dùng cho trang mẫu của kit (`kit.html`).
+
+```html
+<div class="k-specimen" data-files="css/components/button.css">…markup mẫu…</div>
+<div data-k-tokens="--bg --ink" data-kind="color"></div>
+<nav data-k-index aria-label="Components"></nav>
+```
+
+| Viết | Việc |
+|---|---|
+| `div.k-specimen[data-files]` | bản chạy, thanh có tên file, nút HTML, nút Copy |
+| `data-label` | tên nhỏ phía trên |
+| `.k-specimen--plain` | không khung (mẫu đã là thẻ lớn) |
+| `data-snippet="off"` | bỏ phần HTML |
+| `data-demo-*`, `[data-demo-only]` | thuộc tính, phần tử không vào đoạn chép |
+| `data-with="a.js b.js"` | file dữ liệu / JS mà mẫu cần, thành `<script src>` ở cuối đoạn chép |
+| `div[data-k-tokens="--bg --ink"][data-kind="color\|size\|space\|radius"]` | mẫu và giá trị thật của token; `data-sample` đổi chữ mẫu |
+| `nav[data-k-index][aria-label]` | mục lục nhóm, dựng từ `section.k-section--group` (h2) và các `section[id]` con (h3) |
+
+`kit.html` chỉ dùng component của kit: không `<style>`, không class riêng. Thiếu gì thì thêm vào kit.
+
+## Page data <!-- #page-data -->
+
+Dữ liệu JS mà một page khai để kit dùng.
+
+### Glossary <!-- #glossary -->
+
+Hai tầng: base (`glossary/common-terms.js`, chung cả repo) và page (của từng page). Page thắng khi trùng khoá.
+
+```js
+// <page>/glossary.js — nạp bằng <script src="…/glossary.js"></script>, trước hay sau kit.js đều được
+window.GLOSSARY = Object.assign(window.GLOSSARY || {}, {
+  'kv-cache': {
+    en: 'KV Cache',                         // tên hiển thị, tiếng Anh
+    vi: 'Bộ nhớ đệm Key–Value',             // tên tiếng Việt (tuỳ chọn)
+    short: 'Một, hai câu ai cũng hiểu.',    // chữ thường; được dùng $TeX$
+    more: 'Ý sâu hơn cho người đã biết.',   // tuỳ chọn
+    link: 'chapters/10-inference-efficiency.html#kv-cache',  // tuỳ chọn, tính từ COURSE.root (không có COURSE: gốc repo)
+    aliases: ['KV caching']                 // chữ khác cùng trỏ về mục này
+  }
+});
+```
+- Khoá: chữ thường, nối `-` (kit chuẩn hoá bằng `Kit.slug`, bỏ phần trong ngoặc).
+- Chỉ trường tên kết thúc `_html` (`short_html`, `more_html`) được đưa vào `innerHTML`.
+- Sau khi kit sẵn sàng có thể gọi `Kit.glossary.add({...})`. Tra: `Kit.glossary.get(key)`, `all()`.
+
+### Course data (`window.COURSE`) <!-- #course-data -->
+
+```js
+window.COURSE = {
+  root: new URL('.', document.currentScript.src).href,  // thư mục của khoá; mọi href tính từ đây
+  home: 'index.html', title: 'LLM Foundations',
+  parts: [{ id: 'learn', title: 'How networks learn', desc: '…' }],
+  chapters: [{ num: '01', slug: 'neural-network', part: 'learn', href: 'chapters/01-neural-network.html',
+               title: 'Neural Network', vi: 'Mạng nơ-ron', blurb: '…', stars: 5, ready: true, tags: [] }]
+};
+```
+`ready: false`: thẻ viền đứt, không bấm được, pager bỏ qua.
+
+### Hub data (`window.HUB`, `data/collection.js`) <!-- #hub-data -->
+
+```js
+window.HUB = {
+  root: new URL('../', document.currentScript.src).href,     // gốc repo; mọi href tính từ đây
+  zones: [{ id: 'beyond-class', title: 'Beyond class', desc: '…' }],                         // khu; bỏ trống thì mọi mục chung một khu không nhãn
+  sections: [{ id: 'master-thesis', zone: 'beyond-class', title: 'Master\'s Thesis', desc: '…', keywords: '…' }],   // thứ tự = thứ tự trên trang
+  pages: [{ section: 'master-thesis', href: 'pages/x.html', kind: 'Guide', title: 'X', desc: '…',            // bắt buộc
+            key: 'x', short: '…', hint: '…', subject: '…', tags: [], keywords: '…', course: 'x/course.js', art: {…}, ready: true }]
+};
+```
+- `section` bỏ trống = `main` (chưa khai mục `main` thì page vào "Other"). `zone` bỏ trống hoặc lạ: mục vào khu cuối. `subject`: gom page cùng môn.
+- `hint`: vài chữ cùng dòng với tên ở chế độ Simple, tối đa 22 ký tự, nói bên trong có gì. `key`: một chữ / số, không trùng, trừ `v`.
+- `short`: tên trên hàng, là một phần của `title`; đứng dưới tên mục, tên môn nên không cần lặp lại chúng. Tìm kiếm và khung mô tả dùng `title`.
+- `keywords` (page, section), `tags`: từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương. `ready: false`: không bấm được, không có phím.
+- `art`: hình dưới hàng, mỗi mục nhiều nhất một page có. `{ kind: 'attention', tokens: […], from: <chỉ số token đang hỏi>, weights: […], caption: '…' }`
+  (`caption` hiện ở chế độ Detailed); loại khác thì thêm hàm vào `ART` của `hub.js`.
