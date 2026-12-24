@@ -5,6 +5,7 @@
 .k-crypto-shamir__tab { overflow-x: auto; border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); }
 .k-crypto-shamir__tab .k-table { margin: 0; }
 .k-crypto-shamir__tab :is(th, td) { padding-inline: var(--s2) !important; }
+.k-crypto-shamir__tab :is(th, td):first-child { padding-left: var(--s4) !important; }     /* chừa chỗ cho chấm của hàng đang dùng */
 .k-crypto-shamir__sum { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); margin: var(--s2) 0 0 !important; padding: var(--s2) var(--s3); border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); color: var(--ink-2); font-size: 13px; line-height: 1.5; }
 .k-crypto-shamir__sum b { color: var(--ink); font: 700 16px/1.4 var(--mono); }
 .k-crypto-shamir__sum.is-ok { border-color: var(--c2); background: var(--viz-hot-soft); }

@@ -13,6 +13,8 @@ Kit.define('crypto-curve', function (Kit) {
   return Kit.dataFigure.module('k-crypto-curve', function (f) {
     var d = f.data, a = d.a, b = d.b, views = [].concat(d.views || (d.p ? ['real', 'field', 'multiples'] : ['real']));
     f.need(Number.isInteger(a) && Number.isInteger(b), '"a" và "b" cần số nguyên.');
+    f.need(Math.abs(a) <= 200 && Math.abs(b) <= 200, '"a" và "b" từ −200 tới 200: hình này dành cho số nhỏ.');
+    var EQ = 'y² = x³' + (a ? (a < 0 ? ' − ' : ' + ') + (Math.abs(a) === 1 ? '' : Math.abs(a)) + 'x' : '') + (b ? (b < 0 ? ' − ' : ' + ') + Math.abs(b) : '');
     f.need(views.length && views.every(function (v) { return NAME[v]; }), '"views" chỉ gồm real, field, multiples.');
     var F = views.some(function (v) { return v !== 'real'; }) ? { p: C.int(f, d.p, 'p') } : null, pts, P, Q, view = views.indexOf(d.view) >= 0 ? d.view : views[0], dbl = !!d.double;
     if (F) {
@@ -32,7 +34,7 @@ Kit.define('crypto-curve', function (Kit) {
     }
     /* Số thực */
     function rhs(x) { return x * x * x + a * x + b; }
-    var RP, RQ, roots = [], XM = 4;
+    var RP, RQ, roots = [], XM = 4, YM = 3;
     if (views.indexOf('real') >= 0) {
       f.need(4 * a * a * a + 27 * b * b !== 0, 'Đường cong suy biến (4a³ + 27b² = 0): đổi a hoặc b.');
       var step = .01, R0 = 2 + Math.abs(a) + Math.abs(b);
@@ -40,15 +42,16 @@ Kit.define('crypto-curve', function (Kit) {
       XM = Math.max(3, Math.ceil(roots[roots.length - 1] + 2), Math.ceil(-roots[0] + 1));
       var on = function (v, name, def) {
         var w = v == null ? def : [].concat(v), y2 = rhs(+w[0]);
-        f.need(isFinite(w[0]) && y2 >= -1e-9 && Math.abs(w[0]) <= XM, name + ': x = ' + w[0] + ' không có điểm trên đường cong trong hình; cần x từ ' + V.fmt(roots[0], 2) + ' tới ' + XM + '.');
+        f.need(isFinite(w[0]) && y2 >= -1e-9 && Math.abs(w[0]) <= XM, name + ': x = ' + w[0] + ' không có điểm trên đường cong trong hình; cần x từ ' + (roots.length === 3 ? V.fmt(roots[0], 2) + ' tới ' + V.fmt(roots[1], 2) + ', hoặc từ ' + V.fmt(roots[2], 2) : V.fmt(roots[0], 2)) + ' tới ' + XM + '.');
         return [+w[0], (w[1] < 0 ? -1 : 1) * Math.sqrt(Math.max(0, y2))];
       };
       var re = d.real || {}; RP = on(re.P, 'real.P', [roots[0] + .35]); RQ = on(re.Q, 'real.Q', [roots[roots.length - 1] + .5]);
+      YM = Math.max(3, Math.min(8, Math.ceil(Math.sqrt(rhs(XM)) * .72)), roots.length === 3 ? Math.ceil(Math.sqrt(rhs(-Math.sqrt(-a / 3))) * 1.15) : 0, Math.ceil(Math.max(Math.abs(RP[1]), Math.abs(RQ[1])) * 1.1));      // P, Q luôn nằm trong hình
     }
     /** Điểm của đường cong gần (px, py) nhất. */
     function snap(px, py) {
       var best = null, bd = 1e9;
-      function t(x, s) { var r = rhs(x); if (r < 0) return; var y = s * Math.sqrt(r), e = (x - px) * (x - px) + (y - py) * (y - py) * .35; if (e < bd) { bd = e; best = [x, y]; } }
+      function t(x, s) { var r = rhs(x); if (r < 0 || r > YM * YM) return; var y = s * Math.sqrt(r), e = (x - px) * (x - px) + (y - py) * (y - py) * .35; if (e < bd) { bd = e; best = [x, y]; } }
       for (var x = -XM; x <= XM; x += .01) { t(x, 1); t(x, -1); }
       roots.forEach(function (r) { t(r + 1e-9, 1); });
       return best;
@@ -76,7 +79,7 @@ Kit.define('crypto-curve', function (Kit) {
       if (!W) return;
       var w = Math.min(W, 620), H = Math.round(Kit.clamp(w * .78, 280, 430)), act = document.activeElement, had = svg && svg.contains(act) ? Kit.$$('[tabindex]', svg).indexOf(act) : -1;
       box.replaceChildren();
-      svg = V.svg(box, { w: w, h: H, label: 'Elliptic curve y² = x³ + ' + a + 'x + ' + b + (view === 'real' ? ' over the real numbers' : ' mod ' + F.p) });
+      svg = V.svg(box, { w: w, h: H, label: 'Elliptic curve ' + EQ + (view === 'real' ? ' over the real numbers' : ' mod ' + F.p) });
       svg.style.width = w + 'px'; svg.style.margin = '0 auto';
       tog.style.visibility = view === 'multiples' ? 'hidden' : ''; if (ctl) ctl.style.visibility = view === 'multiples' ? '' : 'hidden';
       (view === 'real' ? real : finite)(w, H);
@@ -84,7 +87,7 @@ Kit.define('crypto-curve', function (Kit) {
       if (had >= 0) { var again = Kit.$$('[tabindex]', svg)[had]; if (again) again.focus({ preventScroll: true }); }
     }
     function real(w, H) {
-      var fr = V.frame(svg, { m: { t: 10, r: 10, b: 24, l: 30 } }), YM = Math.max(3, Math.min(8, Math.ceil(Math.sqrt(rhs(XM)) * .72))), x = V.linear([-XM, XM], [fr.x0, fr.x1]), y = V.linear([-YM, YM], [fr.y0, fr.y1]);
+      var fr = V.frame(svg, { m: { t: 10, r: 10, b: 24, l: 30 } }), x = V.linear([-XM, XM], [fr.x0, fr.x1]), y = V.linear([-YM, YM], [fr.y0, fr.y1]);
       V.axes(svg, { x: x, y: y, frame: fr, grid: 'both' });
       var g = V.clip(svg, fr);
       V.el('path', { d: 'M' + fr.x0 + ',' + y(0) + 'H' + fr.x1, style: { stroke: 'var(--viz-axis)' }, 'stroke-width': 1 }, g);
@@ -92,7 +95,7 @@ Kit.define('crypto-curve', function (Kit) {
         var up = V.range(141).map(function (i) { var t = i / 140, u = r[2] ? (1 - Math.cos(Math.PI * t)) / 2 : t * t, z = r[0] + (r[1] - r[0]) * u; return [z, Math.sqrt(Math.max(0, rhs(z)))]; });
         V.line(g, up.slice().reverse().concat(up.map(function (p) { return [p[0], -p[1]]; })).concat(r[2] ? [up[up.length - 1]] : []), { x: x, y: y, color: 'c1', width: 2.5 });
       });
-      var B = dbl ? RP : RQ, r = X.ecReal(RP, B, a, dbl), lab = [];
+      var same = dbl || Math.abs(RP[0] - RQ[0]) < 1e-9 && Math.abs(RP[1] - RQ[1]) < 1e-6, B = same ? RP : RQ, r = X.ecReal(RP, B, a, same), lab = [];      // Q kéo trúng P: tiếp tuyến
       if (r.O) V.el('path', { d: 'M' + x(RP[0]) + ',' + fr.y0 + 'V' + fr.y1, style: { stroke: 'var(--c3)' }, 'stroke-width': 1.75 }, g);
       else {
         var ln = function (z) { return RP[1] + r.s * (z - RP[0]); };
@@ -101,14 +104,14 @@ Kit.define('crypto-curve', function (Kit) {
         if (Math.abs(r.S[0]) <= XM && Math.abs(r.S[1]) <= YM) {
           V.marker(svg, 'ring', x(r.R[0]), y(r.R[1]), { r: 5, color: 'c3' });
           V.halo(svg, x(r.S[0]), y(r.S[1]), { r: 6, color: 'c2' }); V.marker(svg, 'dot', x(r.S[0]), y(r.S[1]), { r: 6, color: 'c2' });
-          lab.push({ key: 's', x: x(r.S[0]), y: y(r.S[1]), r: 10, text: dbl ? '2P' : 'P + Q', color: 'c2', prefer: ['e', 'w', 's'] });
+          lab.push({ key: 's', x: x(r.S[0]), y: y(r.S[1]), r: 14, text: dbl ? '2P' : 'P + Q', color: 'c2', prefer: ['e', 'w', 's'] });
         } else V.text(svg, fr.x1 - 6, fr.y0 - 8, (dbl ? '2P' : 'P + Q') + ' lies outside the picture', { 'text-anchor': 'end', class: 'k-t-muted k-t-halo' });
       }
       var items = [{ id: 'P', x: RP[0], y: RP[1], label: 'P', on: true, color: 'c1', drag: true }].concat(dbl ? [] : [{ id: 'Q', x: RQ[0], y: RQ[1], label: 'Q', on: true, color: 'c1', drag: true }]);
       V.labels(svg, lab.concat(items.map(function (q) { return { key: q.id, x: x(q.x), y: y(q.y), r: 10, text: q.id, prefer: ['n', 'nw', 'ne', 'w'] }; })), { box: fr });
       dragger(items, x, y, fr, function (id, px, py) { var q = snap(px, py); if (id === 'P') RP = q; else RQ = q; }, function (id, dx, dy) {
         var q = id === 'P' ? RP : RQ, nx = q[0] + dx * .05, r2 = rhs(nx), s = dy ? (dy > 0 ? 1 : -1) : q[1] < 0 ? -1 : 1; if (dy) { nx = q[0]; r2 = rhs(nx); }
-        if (r2 >= 0 && Math.abs(nx) <= XM) { q = [nx, s * Math.sqrt(r2)]; if (id === 'P') RP = q; else RQ = q; } });
+        if (r2 >= 0 && r2 <= YM * YM && Math.abs(nx) <= XM) { q = [nx, s * Math.sqrt(r2)]; if (id === 'P') RP = q; else RQ = q; } });
       put(rp(RP), dbl ? '= P' : rp(RQ), r.O ? 'vertical' : V.minus(V.fmt(r.s, 2)), r.O ? 'O, the point at infinity' : rp(r.S), dbl ? '2P' : 'P + Q');
     }
     function finite(w, H) {
@@ -122,6 +125,7 @@ Kit.define('crypto-curve', function (Kit) {
         S = seq[k - 1]; name = k + 'P';
       } else {
         var B = dbl ? P : Q; S = X.ecAdd(P, B, F); name = dbl ? '2P' : 'P + Q';
+        if (!S) V.el('path', { d: 'M' + x(Number(P[0])) + ',' + y(0) + 'V' + y(n), style: { stroke: 'var(--c3)' }, 'stroke-width': 1.75 }, g);      // đường thẳng đứng: tổng là O
         if (S) {      // đường thẳng quấn quanh 𝔽p, theo hệ số góc có trị tuyệt đối nhỏ nhất
           var s = Number(X.ecSlope(P, B, F)), sl = s > n / 2 ? s - n : s, c0 = Number(P[1]) - sl * Number(P[0]), path = '';
           var y0 = Math.min(c0, c0 + sl * n), y1 = Math.max(c0, c0 + sl * n);

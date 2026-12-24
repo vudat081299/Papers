@@ -112,7 +112,9 @@ blocks.forEach(([f, name, d]) => {
   if (name === 'curve' && d.p) ['P', 'Q'].forEach((k) => d[k] && ok(X.ecOn(d[k].map(BigInt), { a: BigInt(d.a), b: BigInt(d.b), p: BigInt(d.p) }), at + ': ' + k + ' không nằm trên đường cong'));
   if (name === 'shamir') ok(X.isPrime(BigInt(d.p)) && d.secret < d.p, at + ': p, secret');
   if (name === 'pubkey') ['p', 'q'].forEach((k) => d[k] && ok(X.isPrime(BigInt(d[k])), at + ': ' + k + ' không nguyên tố'));
-  if (name === 'protocol' && JSON.stringify(d).includes('ClientHello')) { const s = d.steps.filter((x) => TLS.includes(x.name)); eq(s.map((x) => x.name), TLS, at + ': thứ tự TLS 1.3'); ok(s.every((x, i) => !!x.sealed === i > 1), at + ': từ sau ServerHello mọi thông điệp đều mã hoá'); }
+  if (name === 'protocol' && JSON.stringify(d).includes('ClientHello')) { const s = d.steps.filter((x) => TLS.includes(x.name)); eq(s.map((x) => x.name), TLS, at + ': thứ tự TLS 1.3'); ok(s.every((x, i) => !!x.sealed === i > 1), at + ': từ sau ServerHello mọi thông điệp đều mã hoá');
+    const app = d.steps.findIndex((x) => (x.learn || []).includes('application keys')), fin = d.steps.map((x, i) => x.name === 'Finished' ? i : -1).filter((i) => i >= 0);      // RFC 8446, mục 7.1: khoá dữ liệu gắn với bản ghi tới Finished của server
+    ok(app > fin[0] && app < fin[1] && d.steps[fin[1]].sealed === 'handshake keys', at + ': khoá dữ liệu có sau Finished của server, Finished của client vẫn dùng khoá bắt tay'); }
 });
 ok(blocks.length > 0, 'không tìm thấy khối JSON nào');
 console.log(bad.length ? bad.slice(0, 40).join('\n') + '\n' + bad.length + ' / ' + n + ' SAI' : 'Cryptography: ' + n + ' phép kiểm, ' + blocks.length + ' khối JSON, đều đúng');

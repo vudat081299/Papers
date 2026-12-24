@@ -22,7 +22,7 @@ Kit.define('crypto-aes', function (Kit) {
     var sel = Array.isArray(d.cell) ? Kit.clamp(d.cell[0] | 0, 0, 3) + 4 * Kit.clamp(d.cell[1] | 0, 0, 3) : 0;
 
     var info = f.info(OPS.map(function (o) { return { title: o, text: SAY[o] }; }), '');
-    var pick = f.choice({ label: 'Operation', options: OPS.map(function (o) { return [o, o]; }), value: op, onChange: function (o) { run.set(Math.max(0, find(T[cur].round, o))); } });
+    var pick = f.choice({ label: 'Operation', options: OPS.map(function (o) { return [o, o]; }), value: op, onChange: function (o) { var i = find(T[cur].round, o); if (i < 0) pick.set(T[cur].op); else run.set(i); } });
     var how = h('p', { class: 'k-crypto-aes__how', role: 'status' });
     var run = C.steps(f, { n: T.length, value: cur, on: function (i) { cur = i; paint(); }, text: function (i) { return 'Round ' + T[i].round + ' of ' + nr + ', step ' + (i + 1) + ' / ' + T.length; } });
     var out = V.ui.readouts([['i', 'Input', X.hex(input)], ['o', 'Ciphertext', X.hex(T[T.length - 1].after)]]);
@@ -36,8 +36,8 @@ Kit.define('crypto-aes', function (Kit) {
       var gc = Math.max(C.px(3), 2);
       V.text(svg, x + 2 * q, y - 9, name, { 'text-anchor': 'middle', class: 'k-t-strong' });
       vals.forEach(function (v, i) {
-        var cx = x + (i >> 2) * q, cy = y + (i % 4) * q, on = o.on && o.on.indexOf(i) >= 0, g = V.el('g', { class: 'k-crypto-aes__cell' }, svg);
-        V.el('rect', { x: cx, y: cy, width: q - gc, height: q - gc, rx: 5, style: { fill: on && o.out ? 'var(--viz-hot-soft)' : o.fill ? o.fill(i) : 'var(--viz-card)', stroke: on ? 'var(--c2)' : 'var(--viz-edge)', strokeWidth: on ? 2 : 1 } }, g);
+        var cx = x + (i >> 2) * q, cy = y + (i % 4) * q, on = o.on && o.on.indexOf(i) >= 0, g = V.el('g', { class: 'k-crypto-aes__cell' }, svg), sw = C.px(on ? 2 : 1) || 1;      // viền nằm trọn trong ô, đúng mép điểm ảnh
+        V.el('rect', { x: cx + sw / 2, y: cy + sw / 2, width: q - gc - sw, height: q - gc - sw, rx: 5, style: { fill: on && o.out ? 'var(--viz-hot-soft)' : o.fill ? o.fill(i) : 'var(--viz-card)', stroke: on ? 'var(--c2)' : 'var(--viz-edge)', strokeWidth: sw } }, g);
         V.text(g, cx + (q - gc) / 2, cy + (q - gc) / 2 + 4.5, v, { 'text-anchor': 'middle', class: 'k-t-mono k-t-fixed', style: 'font-size: ' + (q >= 38 ? 14 : 12) + 'px; fill: var(--ink); font-weight: ' + (on ? 700 : 500) });
         if (o.hot) { g.setAttribute('data-i', o.hot + i); f.hot(g, { label: name + ', row ' + i % 4 + ', column ' + (i >> 2) + ': ' + v, pressed: on, x: cx + q / 2, y: cy + q / 2, w: q, h: q, on: function () { was = [cur, sel]; sel = o.pick ? o.pick(i) : i; paint(); was = null; } }); Kit.$('.k-hit', g).setAttribute('width', q); Kit.$('.k-hit', g).setAttribute('height', q); Kit.$('.k-hit', g).setAttribute('x', cx); Kit.$('.k-hit', g).setAttribute('y', cy); }
         if (o.from) slide(g, (o.from(i) >> 2) * q - (i >> 2) * q, 0);
@@ -53,6 +53,7 @@ Kit.define('crypto-aes', function (Kit) {
       var x1 = C.px((W - (wide ? 3 * G + 2 * gap : 2 * G + gap)) / 2), x3 = x1 + C.px(wide ? 2 * G + 2 * gap : G + gap), x2 = wide ? x1 + G + C.px(gap) : C.px((W - G) / 2), y = 24, y2 = wide ? y : y + G + 48;
       f.stage.replaceChildren();
       svg = V.svg(f.stage, { w: W, h: H, label: 'AES state before and after ' + o + ', round ' + s.round });
+      svg.style.width = W + 'px'; svg.style.maxWidth = 'none';      // tỉ lệ đúng 1: ô không lệch điểm ảnh
       svg.style.width = W + 'px'; svg.style.margin = '0 auto';      // đúng cỡ thật: không co giãn thì khe mới đều
       function col(i) { return tint(i >> 2); }
       grid(x1, y, q, s.before.map(hx), 'Before', { on: src, fill: col, hot: 'b', pick: function (i) { return o === 'ShiftRows' ? X.shift(V.range(16)).indexOf(i) : i; } });

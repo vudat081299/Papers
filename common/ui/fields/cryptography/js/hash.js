@@ -56,16 +56,16 @@ Kit.define('crypto-hash', function (Kit) {
     if (d.view === 'extend' && add.length) { on = 1; sel = n0; }
     function short(H) { return X.hex(X.out(H).slice(0, 4)) + '…'; }
     function paint() {
-      var s = sets[on], n = s.blocks.length, lead = 74, tail = 92, col = Math.max(150, Math.min(200, (W - lead - tail) / N)), w = Math.max(W, lead + tail + col * N), q = 12, B = 8 * q, y = 24, my = y + B + 62, act = document.activeElement, had = svg && svg.contains(act) ? act.getAttribute('data-i') : null, left = box.scrollLeft;
+      var s = sets[on], n = s.blocks.length, lead = 74, tail = 92, col = Math.max(150, Math.min(200, (W - lead - tail) / N)), w = Math.max(W, lead + tail + col * N), r = window.devicePixelRatio || 1, gp = Math.ceil(2 * r) / r, q = C.px(12), B = 8 * q - gp, y = C.px(24), my = 182, act = document.activeElement, had = svg && svg.contains(act) ? act.getAttribute('data-i') : null, left = box.scrollLeft;
       var x0 = (w - lead - tail - col * n) / 2 + lead;
       box.replaceChildren();
       svg = V.svg(box, { w: w, h: my + 42, label: 'SHA-256 as a chain of ' + n + ' blocks' });
-      if (w > W) { svg.style.width = w + 'px'; svg.style.maxWidth = 'none'; }
+      svg.style.width = w + 'px'; svg.style.maxWidth = 'none';      // tỉ lệ đúng 1: ô không lệch điểm ảnh
       s.blocks.forEach(function (b, i) {
         var x = C.px(x0 + col * (i + .5) - B / 2), cx = x + B / 2, extra = on && i >= n0, g = V.el('g', { 'data-i': i }, svg);
         V.text(g, cx, y - 9, 'Block ' + (i + 1), { 'text-anchor': 'middle', class: i === sel ? 'k-t-strong' : null });
         V.card(g, x - 6, y - 3, B + 12, B + 6, { stroke: i === sel ? 'c2' : null, width: i === sel ? 2 : 1 });
-        s.kinds[i].forEach(function (k, j) { V.el('rect', { x: x + (j & 7) * q + 1, y: y + (j >> 3) * q + 1, width: q - 2, height: q - 2, rx: 2.5, style: { fill: 'var(--' + KIND[k][1] + ')' } }, g); });
+        s.kinds[i].forEach(function (k, j) { V.el('rect', { x: x + (j & 7) * q, y: y + (j >> 3) * q, width: q - gp, height: q - gp, rx: 2.5, style: { fill: 'var(--' + KIND[k][1] + ')' } }, g); });
         f.hot(g, { label: 'Block ' + (i + 1) + ', show its 64 bytes', pressed: i === sel, x: cx, y: y + B / 2, w: B + 12, h: B + 6, on: function () { sel = i; paint(); } });
         V.vector(svg, cx, y + B + 5, cx, my - 18, { color: extra ? 'c2' : 'viz-axis', width: 1.75 });
         var from = i ? cx - col + 26 : cx - 26 - 62;

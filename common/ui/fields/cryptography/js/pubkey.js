@@ -14,9 +14,9 @@ Kit.define('crypto-pubkey', function (Kit) {
       rows: s.map(function (r) { return { on: r.bit, cells: [String(r.bit), N(r.sq), r.bit ? N(r.acc) : '·'] }; }) };
   }
   function invT(e, phi) {
-    var g = X.egcd(phi, e);
-    return { cap: 'Extended Euclid. Last column times ' + N(e) + ' leaves the remainder, mod ' + N(phi) + '.', head: ['Division', 'Remainder', 'Coefficient'],
-      rows: g.rows.map(function (r, i) { var next = g.rows[i + 1]; return { on: r.r === one, cells: [N(r.a) + ' = ' + N(r.q) + ' · ' + N(r.b), N(r.r), next ? N(next.y) : '·'] }; }) };
+    var g = X.egcd(phi, e), y = g.y;
+    return { cap: 'Extended Euclid. Last column times ' + N(e) + ' leaves the remainder, mod ' + N(phi) + '. The inverse is ' + N(y) + (y < 0n ? ' + ' + N(phi) + ' = ' + N(X.mod(y, phi)) : '') + '.', head: ['Division', 'Remainder', 'Coefficient'],
+      rows: g.rows.map(function (r, i) { var next = g.rows[i + 1]; return { on: r.r === one, cells: [N(r.a) + ' = ' + N(r.q) + '\u00a0·\u00a0' + N(r.b), N(r.r), next ? N(next.y) : '·'] }; }) };
   }
   function mulT(list) { return { cap: '', head: ['Expression', 'Value'], rows: list.map(function (r) { return { on: r[2], cells: [r[0], N(r[1])] }; }) }; }
 
@@ -26,7 +26,7 @@ Kit.define('crypto-pubkey', function (Kit) {
       keys: [['p', 'Prime p'], ['q', 'Prime q'], ['e', 'Exponent e'], ['m', 'Message m']], cap: { p: 1000000n, q: 1000000n },
       check: function (v) {
         var phi = (v.p - one) * (v.q - one);
-        return prime(v.p, 'p') ? ['p', prime(v.p, 'p')] : prime(v.q, 'q') ? ['q', prime(v.q, 'q')] : v.p === v.q ? ['q', 'p and q must differ'] : v.e < 3n || v.e >= phi ? ['e', 'e must lie between 3 and φ(n) = ' + N(phi)] : X.gcd(v.e, phi) !== one ? ['e', 'gcd(e, φ(n)) = ' + N(X.gcd(v.e, phi)) + ', must be 1'] : v.m >= v.p * v.q ? ['m', 'm must be smaller than n = ' + N(v.p * v.q)] : null;
+        return prime(v.p, 'p') ? ['p', prime(v.p, 'p')] : prime(v.q, 'q') ? ['q', prime(v.q, 'q')] : v.p === v.q ? ['q', 'p and q must differ'] : phi < 4n ? ['p', 'p and q are too small: no exponent e fits'] : v.e < 3n || v.e >= phi ? ['e', 'e must lie between 3 and φ(n) = ' + N(phi)] : X.gcd(v.e, phi) !== one ? ['e', 'gcd(e, φ(n)) = ' + N(X.gcd(v.e, phi)) + ', must be 1'] : v.m >= v.p * v.q ? ['m', 'm must be smaller than n = ' + N(v.p * v.q)] : null;
       },
       lines: function (v, sign) {
         var n = v.p * v.q, phi = (v.p - one) * (v.q - one), d = X.inv(v.e, phi), c = X.pow(v.m, sign ? d : v.e, n), b = X.pow(c, sign ? v.e : d, n), L = [
@@ -46,7 +46,7 @@ Kit.define('crypto-pubkey', function (Kit) {
       check: function (v) { return prime(v.p, 'p') ? ['p', prime(v.p, 'p')] : v.g < 2n || v.g >= v.p ? ['g', 'g must lie between 2 and p − 1'] : v.a < one || v.a >= v.p ? ['a', 'a must lie between 1 and p − 1'] : v.b < one || v.b >= v.p ? ['b', 'b must lie between 1 and p − 1'] : null; },
       lines: function (v) {
         var A = X.pow(v.g, v.a, v.p), B = X.pow(v.g, v.b, v.p), s = X.pow(B, v.a, v.p), t = X.pow(A, v.b, v.p);
-        return [['Agree in public', 'p = ' + N(v.p) + ', g = ' + N(v.g), 'p', 'Hai số này ai cũng biết, dùng chung cho cả thế giới cũng được.', mulT([['p', v.p], ['g', v.g]])],
+        return [['Agree in public', 'p = ' + N(v.p) + ', g = ' + N(v.g), 'p', 'Hai số này ai cũng biết. Nhiều người dùng chung cũng được, miễn p đủ dài.', mulT([['p', v.p], ['g', v.g]])],
           ['Alice sends', 'A = g^a mod p = ' + N(A), 'p', 'Alice giữ a, chỉ gửi A.', powT(v.g, v.a, v.p, 'g', 'a')],
           ['Bob sends', 'B = g^b mod p = ' + N(B), 'p', 'Bob giữ b, chỉ gửi B.', powT(v.g, v.b, v.p, 'g', 'b')],
           ['Alice computes', 'B^a mod p = ' + N(s), 's', 'Bí mật chung, chưa từng đi qua kênh.', powT(B, v.a, v.p, 'B', 'a')],
@@ -59,7 +59,7 @@ Kit.define('crypto-pubkey', function (Kit) {
       lines: function (v) {
         var y = X.pow(v.g, v.x, v.p), c = X.pow(v.g, v.r, v.p), k = X.pow(y, v.r, v.p), e = v.m * k % v.p, z = X.pow(c, v.x, v.p), i = X.inv(z, v.p), back = e * i % v.p;
         return [['Public key', 'y = g^x mod p = ' + N(y), 'p', 'Giống nửa của Bob trong Diffie–Hellman, nhưng dùng lâu dài.', powT(v.g, v.x, v.p, 'g', 'x')],
-          ['First half', 'c_1 = g^r mod p = ' + N(c), 'p', 'r chọn mới cho từng thông điệp. Dùng lại r là lộ thông điệp.', powT(v.g, v.r, v.p, 'g', 'r')],
+          ['First half', 'c_1 = g^r mod p = ' + N(c), 'p', 'r chọn mới cho từng thông điệp. Dùng lại r thì ai biết một thông điệp tính ra được thông điệp kia.', powT(v.g, v.r, v.p, 'g', 'r')],
           ['Shared mask', 'k = y^r mod p = ' + N(k), 's', 'Đúng là bí mật chung của Diffie–Hellman.', powT(y, v.r, v.p, 'y', 'r')],
           ['Second half', 'c_2 = m · k mod p = ' + N(e), 'p', 'Bản mã là cặp (c_1, c_2), dài gấp đôi thông điệp.', mulT([['m', v.m], ['k', k], ['m · k mod p', e, 1]])],
           ['Receiver’s mask', 'c_1^x mod p = ' + N(z) + (z === k ? ' = k ✓' : ''), 's', 'Người nhận tính lại k bằng khoá bí mật x.', powT(c, v.x, v.p, 'c_1', 'x')],
@@ -116,5 +116,11 @@ Kit.define('crypto-pubkey', function (Kit) {
           h('tbody', null, t.rows.map(function (r) { return h('tr', { class: r.on ? 'is-hl' : null }, r.cells.map(function (x, i) { return h('td', { class: i ? 'num' : null }, C.rich(x)); })); }))])]));
     }
     compute();
+    /* Thử với số dài nhất gõ được: dòng nào khi ấy xuống hàng thì chừa sẵn chỗ, gõ số ngắn hay dài khung vẫn cao như nhau. */
+    V.hold(list, function (snap) {
+      var fs = Kit.$$('.k-crypto-pubkey__f', list), old = fs.map(function (e) { return e.firstChild; }), big = '= 999,999,999,999';
+      fs.forEach(function (e, i) { e.replaceChildren(C.rich(L[i][1].replace(/= [\d,]*\d/g, i || !R.cap ? big : '= 999,983'))); });
+      snap(); fs.forEach(function (e, i) { e.replaceChildren(old[i]); });
+    });
   });
 });

@@ -21,6 +21,8 @@
 .k-crypto-protocol__tap { position: absolute; top: -5px; width: 10px; height: 10px; margin-left: -5px; border: 2px solid var(--c2); border-radius: 50%; background: var(--viz-card); }
 .k-crypto-protocol__msg.is-self { margin-inline: 0; padding-block: 2px; }
 .is-self > .k-crypto-protocol__box { max-width: 100%; border-color: var(--viz-edge); background: var(--viz-card); }
+.k-crypto-protocol__msg.is-many { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.is-many > .k-crypto-protocol__box { grid-row: 1; }
 .k-crypto-protocol__msg.is-on { --e: var(--c2); }
 .k-crypto-protocol__msg.is-on > .k-crypto-protocol__box { border-color: color-mix(in oklab, var(--c2) 60%, var(--viz-card)); background: var(--viz-hot-soft); color: var(--ink); }
 .k-crypto-protocol__msg.is-next { --e: var(--viz-axis); }
@@ -47,13 +49,18 @@
 @media (pointer: coarse) { .k-crypto-protocol__msg { min-height: 44px; } }
 @media (max-width: 640px) {
   .k-crypto-protocol { --k-reserve: 940px; }
-  .k-crypto-protocol__who { min-width: 0; padding: 5px 8px; }
+  .k-crypto-protocol__who { min-width: 0; max-width: calc(100% - 4px); padding: 5px 8px; }
   .k-crypto-protocol__who b { font-size: 13px; }
   .k-crypto-protocol__box { padding: 3px 5px; font-size: 12px; }
   .k-crypto-protocol__items { font-size: 11px; }
-  .k-crypto-protocol__msg.is-self { width: max-content; max-width: 200%; justify-self: center; }
+  .k-crypto-protocol__msg.is-self { width: max-content; min-width: 100%; max-width: 200%; justify-self: center; }
+  .k-crypto-protocol__msg.is-many { width: auto; max-width: none; justify-self: stretch; }
   .k-crypto-protocol__msg.is-first { justify-self: start; }
   .k-crypto-protocol__msg.is-last { justify-self: end; }
   .k-crypto-protocol__know > section { padding: 6px; }
   .k-crypto-protocol__know li { padding: 2px 5px; font-size: 11px; }
+}
+@media (max-width: 360px) {
+  .k-crypto-protocol__know > section { padding: 4px; }
+  .k-crypto-protocol__know li { padding: 2px 3px; letter-spacing: -.3px; }
 }

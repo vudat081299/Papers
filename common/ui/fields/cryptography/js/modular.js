@@ -17,7 +17,7 @@ Kit.define('crypto-modular', function (Kit) {
 
     var ctl = V.ui.controls([V.ui.range({ label: 'a', min: 0, max: n - 1, step: 1, value: a }), V.ui.range({ label: 'k', min: 0, max: n, step: 1, value: Math.min(k, n) })]), inp = Kit.$$('input', ctl), bind = [];
     ctl.classList.add('k-controls--2');
-    var ro = V.ui.readouts([['r', 'Result'], ['s', 'Pattern'], ['i', 'Inverse of a']]), dd = {};
+    var ro = V.ui.readouts([['r', 'Result'], ['s', 'Pattern'], ['i', 'a⁻¹ mod n']]), dd = {};
     Kit.$$('dd', ro).forEach(function (x) { dd[x.dataset.k] = x; });
     var pic = [h('div'), h('div')], wrap = h('div', { class: 'k-crypto-modular__in' }, pic);
     f.stage.append(wrap);
@@ -55,7 +55,7 @@ Kit.define('crypto-modular', function (Kit) {
     }
     function graph(w, ht) {
       var svg = V.svg(pic[1], { w: w, h: ht, label: 'Value of ' + OPS[op] + ' mod ' + n + ' for each k from 0 to ' + n }), fr = V.frame(svg, { m: { t: 24, r: 12, b: 38, l: 36 } }), x = V.linear([0, n], [fr.x0 + 6, fr.x1 - 4]), y = V.linear([0, n], [fr.y0 - 4, fr.y1]);
-      V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'k', yLabel: null, fmtX: String, fmtY: String });
+      V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'k', yLabel: null, fmtX: String, fmtY: String, xTicks: n < 8 ? V.range(n + 1) : undefined, yTicks: n < 8 ? V.range(n + 1) : undefined });
       V.text(svg, fr.x0, 13, OPS[op] + ' mod ' + n, { class: 'k-t-strong' });
       var pts = V.range(n + 1).map(function (i) { return [i, val(i)]; }), g = V.el('g', null, svg), r = Kit.clamp(150 / n, 2.4, 5);
       V.el('path', { d: 'M' + pts.map(function (p) { return x(p[0]) + ',' + y(p[1]); }).join('L'), fill: 'none', style: { stroke: 'var(--viz-2)' }, 'stroke-width': 1.25 }, g);
@@ -71,12 +71,12 @@ Kit.define('crypto-modular', function (Kit) {
       clock(cw); graph(two ? W - 20 - cw : W, two ? Math.min(cw, 380) : 230);
       var N = BigInt(n), A = BigInt(a), g = Number(X.gcd(A, N)), inv = X.inv(A, N), ord = op === 'power' ? X.order(A, N) : null, prime = X.isPrime(N);
       dd.r.replaceChildren(C.rich((op === 'add' ? a + ' + ' + k : op === 'multiply' ? k + ' · ' + a : a + '^' + k) + ' mod ' + n + ' = ' + val(k)));
-      dd.s.textContent = op === 'add' ? 'one step per k' : op === 'multiply' ? (a ? 'repeats after ' + n / g + (g === 1 ? ', visits every number' : '') : 'stays at 0') : ord == null ? 'never returns to 1, gcd(a, n) = ' + g : 'repeats after ' + ord + (prime && Number(ord) === n - 1 ? ', a generator' : '');
-      dd.i.textContent = inv == null ? 'none, gcd(a, n) = ' + g : String(inv);
+      dd.s.textContent = op === 'add' ? 'one step per k' : op === 'multiply' ? (a ? 'repeats after ' + n / g + (g === 1 ? ', visits every number' : '') : 'stays at 0') : ord == null ? 'never back to 1' : 'repeats after ' + ord + (prime && Number(ord) === n - 1 ? ', a generator' : '');
+      dd.i.textContent = inv == null ? 'none, gcd = ' + g : String(inv);
     }
     f.draw(function (w) { W = w; paint(); });
     bind[0] = V.bind(inp[0], function (v) { a = v; paint(); }); bind[1] = V.bind(inp[1], function (v) { k = v; moved = true; paint(); moved = false; });
     paint();
-    V.hold(ro, { r: '100^101 mod 101 = 100', s: 'never returns to 1, gcd(a, n) = 50', i: 'none, gcd(a, n) = 50' });
+    V.hold(ro, { r: '100^101 mod 101 = 100', s: 'repeats after 100, visits every number', i: 'none, gcd = 50' });
   });
 });

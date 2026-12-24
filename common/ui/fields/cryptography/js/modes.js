@@ -8,9 +8,9 @@ Kit.define('crypto-modes', function (Kit) {
   var V = Kit.viz, h = Kit.h, C = Kit.cryptoCore, X = C.X, ALL = ['ECB', 'CBC', 'CTR', 'GCM'], SUB = '₀₁₂₃₄₅₆₇₈₉';
   var SAY = {
     ECB: ['Mỗi khối mã hoá riêng, cùng một khoá. Hai khối bản rõ giống nhau cho hai khối bản mã giống nhau.', 'Chỉ đúng khối ấy đổi. Các khối khác không hề biết.', 'Mỗi khối giải mã riêng.', 'Khối ấy thành rác, các khối khác vẫn nguyên. Không có gì báo là bản mã đã bị sửa.'],
-    CBC: ['Mỗi khối bản rõ XOR với khối bản mã đứng trước rồi mới mã hoá. Khối đầu dùng IV ngẫu nhiên.', 'Khối ấy và mọi khối phía sau đổi hết, vì khối sau xích vào khối trước.', 'Giải mã xong mới XOR với khối bản mã đứng trước.', 'Khối ấy thành rác, và khối kế tiếp đổi đúng một bit ở cùng vị trí. Kẻ tấn công sửa được có chủ đích.'],
-    CTR: ['AES mã hoá bộ đếm để ra dòng khoá, dòng khoá XOR với bản rõ. Khối nào cũng tính được ngay, không cần đệm.', 'Đúng một bit đổi, ở đúng chỗ ấy. Vì vậy dùng lại bộ đếm với cùng khoá là lộ bản rõ.', 'Giải mã làm y như mã hoá: vẫn chạy AES theo chiều xuôi.', 'Đúng một bit của bản rõ đổi theo. CTR không giữ được toàn vẹn.'],
-    GCM: ['CTR cộng thêm một thẻ xác thực: GHASH gom mọi khối bản mã (và dữ liệu kèm theo) thành 16 byte.', 'Bản mã đổi một bit, còn thẻ đổi hẳn.', 'Bên nhận tính lại thẻ từ bản mã và so trước khi dùng bản rõ.', 'Thẻ không khớp: bên nhận bỏ cả thông điệp, không trả bản rõ nào. Đó là AEAD.']
+    CBC: ['Mỗi khối bản rõ XOR với khối bản mã đứng trước rồi mới mã hoá. Khối đầu dùng IV ngẫu nhiên.', 'Khối ấy và mọi khối phía sau (nếu có) đổi hết, vì khối sau xích vào khối trước.', 'Giải mã xong mới XOR với khối bản mã đứng trước.', 'Khối ấy thành rác, và khối kế tiếp (nếu có) đổi đúng một bit ở cùng vị trí. Kẻ tấn công sửa được có chủ đích.'],
+    CTR: ['AES mã hoá bộ đếm để ra dòng khoá, dòng khoá XOR với bản rõ. Khối nào cũng tính được ngay, không cần đệm.', 'Đúng một bit đổi, ở đúng chỗ ấy. Dùng lại bộ đếm với cùng khoá thì XOR hai bản mã ra XOR hai bản rõ.', 'Giải mã làm y như mã hoá: vẫn chạy AES theo chiều xuôi.', 'Đúng một bit của bản rõ đổi theo. CTR không giữ được toàn vẹn.'],
+    GCM: ['CTR cộng thêm một thẻ xác thực: GHASH gom mọi khối bản mã và dữ liệu kèm theo, rồi XOR với AES của counter 1 thành 16 byte. Không bao giờ dùng lại nonce với cùng khoá.', 'Bản mã đổi một bit, còn thẻ đổi hẳn.', 'Bên nhận tính lại thẻ từ bản mã và so trước khi dùng bản rõ.', 'Thẻ không khớp: bên nhận bỏ cả thông điệp, không trả bản rõ nào. Đó là AEAD.']
   };
 
   /* ---- Ảnh: bốn byte một điểm ảnh, mã hoá thẳng dữ liệu điểm ảnh ---- */
@@ -69,8 +69,8 @@ Kit.define('crypto-modes', function (Kit) {
     var info = f.info(list, ''), dir = f.choice({ label: 'Direction', options: [['e', 'Encrypt'], ['d', 'Decrypt']], value: dec ? 'd' : 'e', onChange: function (v) { dec = v === 'd'; paint(); } });
     var box = h('div', { class: 'k-crypto-modes__scroll', 'data-k-scroll-x': '' });
     f.stage.append(box);
-    V.ui(f.fig, { head: [dir], ui: [V.ui.controls([modes.length > 1 ? h('div', { class: 'k-control' }, [h('span', { class: 'k-control__label' }, 'Mode'), f.choice({ label: 'Mode', options: modes.map(function (m) { return [m, m]; }), value: mode, onChange: function (v) { mode = v; paint(); } })]) : null,
-      h('div', { class: 'k-control' }, [h('span', { class: 'k-control__label' }, 'Flip one bit in'), f.choice({ label: 'Flip one bit in', options: [['', 'None']].concat(V.range(max).map(function (i) { return [String(i), 'Block ' + (i + 1)]; })), value: flip == null ? '' : String(flip), onChange: function (v) { flip = v === '' ? null : +v; paint(); } })])].filter(Boolean)), info] });
+    V.ui(f.fig, { head: [dir], ui: [V.ui.controls([modes.length > 1 ? h('div', { class: 'k-control' }, [h('span', { class: 'k-control__label' }, 'Mode'), f.choice({ label: 'Mode', options: modes.map(function (m) { return [m, m]; }), value: mode, onChange: function (v) { mode = v; if (flip != null && flip >= now().n) { flip = null; pick.set(''); } paint(); } })]) : null,
+      h('div', { class: 'k-control' }, [h('span', { class: 'k-control__label' }, 'Flip one bit in'), f.choice({ label: 'Flip one bit in', options: [['', 'None']].concat(V.range(max).map(function (i) { return [String(i), 'Block ' + (i + 1)]; })), value: flip == null ? '' : String(flip), onChange: function (v) { if (v === '' || +v < now().n) flip = v === '' ? null : +v; else pick.set(flip == null ? '' : String(flip)); paint(); } })])].filter(Boolean)), info] });
     var pick = Kit.$$('.k-btn-group', f.fig).pop(), W = 0, gcm = modes.indexOf('GCM') >= 0;
 
     function word(b, old, plain, pad) {      // hai dòng, mỗi dòng tám byte: [{t, hot, mute}]
@@ -97,7 +97,7 @@ Kit.define('crypto-modes', function (Kit) {
 
     var svg;
     function paint() {
-      var s = now(), n = s.n, col = Math.max(124, Math.min(190, W / max)), lead = 26, w = Math.max(W, col * max + lead), bw = col - 16, act = document.activeElement, had = svg && svg.contains(act) ? act.getAttribute('data-i') : null;
+      var s = now(), n = s.n, col = Math.max(156, Math.min(190, W / max)), lead = 26, w = Math.max(W, col * max + lead), bw = col - 16, act = document.activeElement, had = svg && svg.contains(act) ? act.getAttribute('data-i') : null;
       var x0 = (w - col * n - lead) / 2 + lead, top = 20 + (gcm ? mode !== 'GCM' ? 31 : dec ? 62 : 0 : 0), y1 = top + 42, yb = top + 178, H = 250 + (gcm ? 62 : 0), scroll = box.scrollLeft;
       box.replaceChildren();
       svg = V.svg(box, { w: w, h: H, label: mode + (dec ? ' decryption' : ' encryption') + ' of ' + n + ' blocks' + (s.k != null ? ', one bit flipped in block ' + (s.k + 1) : '') });
@@ -139,6 +139,7 @@ Kit.define('crypto-modes', function (Kit) {
         V.card(svg, Rr - tw, cy - 14, tw, 28, { fill: moved ? 'viz-hot-soft' : null, stroke: moved ? 'c2' : null });
         V.text(svg, Rr - tw / 2, cy + 4, dec ? bad ? 'tag ≠ sent ✗' : 'tag matches ✓' : 'tag ' + X.hex(Z.tag.slice(0, 3)) + '…', { 'text-anchor': 'middle', class: 'k-t-mono k-t-fixed' + (moved ? ' k-t-c' : ''), style: moved ? '--c: var(--c2); font-weight: 600' : null });
       }
+      Kit.$$('button', pick).forEach(function (b, i) { b.setAttribute('aria-disabled', String(i > n)); });      // CTR, GCM không đệm: có khi ít hơn một khối
       box.scrollLeft = scroll;
       if (Kit.scrollHint && Kit.scrollHint.scan) Kit.scrollHint.scan(f.fig);
       info.show(modes.indexOf(mode) * 4 + (dec ? 2 : 0) + (s.k != null ? 1 : 0));

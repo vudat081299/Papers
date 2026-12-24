@@ -72,7 +72,7 @@ ECB, CBC, CTR, GCM với AES thật: lật một bit rồi xem khối nào đổ
 | `flip`, `bit` | khối (từ 1) và bit (từ 0) bị lật sẵn |
 | `image`, `width` | đường dẫn ảnh cùng trang web thay cho `text`; bề rộng tính bằng điểm ảnh, mặc định 160 |
 
-- ECB, CBC đệm PKCS#7. Ảnh: ECB, CBC, CTR; ảnh ít màu, mảng phẳng lộ rõ nhất.
+- ECB, CBC đệm PKCS#7, nên thông điệp dài tròn khối có thêm một khối; ở CTR, GCM khối ấy không có và nút của nó mờ đi. Ảnh: ECB, CBC, CTR; ảnh ít màu, mảng phẳng lộ rõ nhất.
 
 ### AES state — `css/aes.css`, `js/aes.js` <!-- #aes -->
 
@@ -195,7 +195,7 @@ Thông điệp đi giữa hai tới bốn bên, và mỗi bên biết gì sau t�
 | `parties[]` | `id`, `name`, `knows` (biết từ đầu), `listens: true` cho kẻ nghe lén |
 | `public` | những gì ai cũng biết |
 | `steps[]`, gửi | `from`, `to`, `send`, `name`; `sealed`: tên khoá, chỉ bên nhận và các id trong `opens` đọc được |
-| `steps[]`, tính tại chỗ | `at`, `learn` |
+| `steps[]`, tính tại chỗ | `at`, `learn`; `at` là danh sách id khi nhiều bên cùng tính ra một thứ |
 | `title`, `text` | lời của bước |
 | `step` | bước mở sẵn, từ 0 |
 
@@ -218,7 +218,7 @@ Cộng điểm trên y² = x³ + ax + b: trên số thực, trên trường hữ
 
 | Field | Effect |
 |---|---|
-| `a`, `b` | hệ số, số nguyên |
+| `a`, `b` | hệ số, số nguyên từ −200 tới 200 |
 | `p` | số nguyên tố từ 5 tới 199; bỏ thì chỉ có số thực |
 | `P`, `Q` | điểm mod p; điểm không nằm trên đường cong thì hình báo và gợi ý vài điểm có thật |
 | `real.P`, `real.Q` | hoành độ trên số thực, hoặc `[x, -1]` cho nửa dưới |

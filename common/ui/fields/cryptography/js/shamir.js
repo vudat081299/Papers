@@ -11,6 +11,7 @@ Kit.define('crypto-shamir', function (Kit) {
     f.need(sec < p, '"secret" phải nhỏ hơn p = ' + p + '.');
     f.need(Number.isInteger(n) && Number.isInteger(k) && k >= 2 && k <= n && n <= 8 && BigInt(n) < p, 'Cần 2 ≤ k ≤ n ≤ 8 và n nhỏ hơn p.');
     f.need(d.coefficients == null || Array.isArray(d.coefficients) && d.coefficients.length === k - 1, '"coefficients" cần đúng k − 1 = ' + (k - 1) + ' số.');
+    f.need(d.use == null || Array.isArray(d.use) && d.use.every(function (u) { return Number.isInteger(u) && u >= 1 && u <= n; }), '"use" gồm các số từ 1 tới n = ' + n + '.');
     var co, names = V.range(n).map(function (i) { return d.names && d.names[i] ? String(d.names[i]) : 'Share ' + (i + 1); });
     function roll() { co = [sec].concat(V.range(k - 1).map(function () { return BigInt(crypto.getRandomValues(new Uint32Array(1))[0]) % p; })); }
     if (d.coefficients) co = [sec].concat(d.coefficients.map(function (c, i) { return X.mod(C.int(f, c, 'coefficients[' + i + ']'), p); })); else roll();
@@ -25,7 +26,7 @@ Kit.define('crypto-shamir', function (Kit) {
     if (!d.coefficients) head.unshift(h('button', { class: 'k-btn k-btn--sm', type: 'button', onclick: function () { roll(); deal(); paint(); } }, 'New polynomial'));
     var info = f.info([
       { title: 'Not enough shares', text: 'Thiếu dù chỉ một mảnh thì mọi giá trị bí mật vẫn còn khả năng như nhau. Không loại được giá trị nào, nên không lộ gì cả.' },
-      { title: 'Enough shares', text: 'Qua ' + k + ' điểm chỉ có một đa thức bậc ' + (k - 1) + '. Nội suy Lagrange tính thẳng giá trị của nó ở x = 0.' }], '');
+      { title: 'Enough shares', text: 'Qua ' + k + ' điểm chỉ có một đa thức bậc không quá ' + (k - 1) + '. Nội suy Lagrange tính thẳng giá trị của nó ở x = 0.' }], '');
     var checks = names.map(function (nm, i) { return h('label', { class: 'k-choice' }, [h('input', { type: 'checkbox', checked: use[i], onchange: function (e) { use[i] = e.target.checked; paint(); } }), h('span', null, nm)]); });
     var set = h('div', { class: 'k-crypto-shamir__use' }, h('fieldset', { class: 'k-choices k-choices--row' }, [h('legend', null, 'Shares brought together, ' + k + ' needed')].concat(checks)));
     var pic = h('div'), tab = h('div', { class: 'k-crypto-shamir__tab' }), note = h('p', { class: 'k-crypto-shamir__sum', role: 'status' });
@@ -47,7 +48,7 @@ Kit.define('crypto-shamir', function (Kit) {
     function plot(on, ok) {
       pic.replaceChildren();
       var w = V.innerW(pic, 240, 620), H = Math.round(Kit.clamp(w * .72, 260, 350)), P = Number(p), svg = V.svg(pic, { w: w, h: H, label: ok ? 'The curve through ' + on.length + ' shares meets the secret ' + sec + ' at x = 0' : 'Several curves fit the ' + on.length + ' shares, each with another secret' });
-      var fr = V.frame(svg, { m: { t: 22, r: 12, b: 36, l: 44 } }), field = view === 'field', xm = field ? P - 1 : n + .5, ys = V.range(n + 1).map(real), top = field ? P : Math.max.apply(null, ys) * 1.08, lab = [];
+      var fr = V.frame(svg, { m: { t: 22, r: 12, b: 36, l: 44 } }), field = view === 'field', xm = field ? P - 1 + P * .03 : n + .5, ys = V.range(n + 1).map(real), top = field ? P : Math.max.apply(null, ys) * 1.08, lab = [];
       var x = V.linear([field ? -P * .03 : -.35, xm], [fr.x0, fr.x1]), Y = V.linear([0, top], [fr.y0, fr.y1]);
       V.axes(svg, { x: x, y: Y, frame: fr, xLabel: 'x', yLabel: null, xTicks: field ? undefined : V.range(n + 1) });
       V.text(svg, fr.x0 - 34, 12, field ? 'f(x) mod ' + p : 'f(x), before taking mod ' + p, { class: 'k-t-strong' });
@@ -64,7 +65,7 @@ Kit.define('crypto-shamir', function (Kit) {
       }
       if (ok) { var s0 = Y(Number(sec)); V.halo(svg, x(0), s0, { r: 7, color: 'c2' }); V.marker(svg, 'dot', x(0), s0, { r: 7, color: 'c2' }); lab.push({ key: 's', x: x(0), y: s0, r: 11, text: 'secret ' + sec, color: 'c2', prefer: field ? ['ne', 'e', 'se'] : ['se', 'ne', 'n'] }); }
       else V.text(svg, x(0) + 10, fr.y1 + 10, '?', { class: 'k-t-c', style: '--c: var(--c2); font-size: 18px; font-weight: 700' });
-      V.range(n).forEach(function (i) { var cx = x(i + 1), cy = Y(yv(i)); if (field && P > 40 && !use[i]) { V.marker(svg, 'ring', cx, cy, { r: 4, color: 'viz-axis' }); return; } if (use[i]) V.halo(svg, cx, cy, { r: 6, color: 'c1' }); V.marker(svg, use[i] ? 'dot' : 'ring', cx, cy, { r: use[i] ? 6 : 5, color: use[i] ? 'c1' : 'viz-axis' }); if (!field) lab.push({ key: 'k' + i, x: cx, y: cy, r: 9, text: String(yv(i)), prefer: ['n', 'nw', 'ne', 's'] }); });
+      V.range(n).forEach(function (i) { var cx = x(i + 1), cy = Y(yv(i)); if (field && P > 40 && !use[i]) { V.marker(svg, 'ring', cx, cy, { r: 4, color: 'viz-axis' }); return; } if (use[i]) V.halo(svg, cx, cy, { r: 6, color: 'c1' }); V.marker(svg, use[i] ? 'dot' : 'ring', cx, cy, { r: use[i] ? 6 : 5, color: use[i] ? 'c1' : 'viz-axis' }); if (!field) lab.push({ key: 'k' + i, x: cx, y: cy, r: 9, text: yv(i) >= 1e5 ? V.compact(yv(i)) : String(yv(i)), prefer: ['n', 'nw', 'ne', 's'] }); });
       V.labels(svg, lab, { box: fr });
     }
     f.draw(function (w) { W = w; paint(); });

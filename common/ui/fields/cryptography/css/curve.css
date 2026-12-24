@@ -3,6 +3,7 @@
 @media (max-width: 640px) { .k-crypto-curve { --k-reserve: 845px; } }
 .k-crypto-curve__pt { cursor: grab; touch-action: none; }
 .k-crypto-curve__bar { display: grid; align-items: center; border-top: 1px solid var(--line-2); }     /* nút và thanh trượt thay nhau trong một ô */
-.k-crypto-curve__bar > * { grid-area: 1 / 1; border-top: 0; }
+.k-crypto-curve__bar > * { grid-area: 1 / 1; }
+.k-crypto-curve__bar > .k-controls { border-top: 0; }
 .k-crypto-curve__bar > .k-btn { justify-self: start; margin: var(--s2) var(--s4); }
 .k-crypto-curve__in svg { display: block; }

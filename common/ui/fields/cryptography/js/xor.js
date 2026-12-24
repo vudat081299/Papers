@@ -13,7 +13,7 @@ Kit.define('crypto-xor', function (Kit) {
     rows = rows.map(function (r, i) {
       var id = String(r.id || r.label || i);
       f.need(!by[id], 'Hai hàng cùng id "' + id + '".');
-      var o = by[id] = { id: id, label: r.label || id, xor: r.xor, random: !!r.random, repeat: !!r.repeat, edit: !!r.editable, overlap: !!r.overlap };
+      var o = by[id] = { id: id, label: r.label || id, xor: r.xor, random: !!r.random, repeat: !!r.repeat, edit: !!r.editable, overlap: !!r.overlap, src: r.hex == null && typeof r.text === 'string' ? r.text : null };
       if (r.xor) {
         f.need(Array.isArray(r.xor) && r.xor.length >= 2, '"' + id + '": "xor" cần ít nhất hai id.');
         r.xor.forEach(function (x) { f.need(by[x] && by[x] !== o, '"' + id + '": không thấy hàng "' + x + '" ở phía trên.'); });
@@ -48,17 +48,19 @@ Kit.define('crypto-xor', function (Kit) {
     var head = [f.choice({ label: 'Show bytes as', options: [['hex', 'Hex'], ['text', 'Text']], value: show, onChange: function (v) { show = v; paint(); } })];
     if (rows.some(function (r) { return r.random; })) head.unshift(h('button', { class: 'k-btn k-btn--sm', type: 'button', onclick: function () { rows.forEach(function (r) { if (r.random) r.b = roll(size); }); compute(); paint(); } }, 'New key'));
     var fields = rows.filter(function (r) { return r.edit && !r.xor; }).map(function (r) {
-      var hint = h('span', { class: 'k-control__hint' }), start = X.text(r.b);
+      var hint = h('span', { class: 'k-control__hint' }), start = r.src != null ? r.src : X.text(r.b);
       var input = h('input', { class: 'k-input', type: 'text', value: start, spellcheck: 'false', autocomplete: 'off', oninput: function () {
         var b = X.utf8(input.value), over = b.length > size;
         input.setAttribute('aria-invalid', String(over));
         r.b = b.slice(0, size); say(b.length); compute(); paint();
       } });
-      function say(n) { hint.textContent = n > size ? 'Only the first ' + size + ' bytes are used' : n + ' of ' + size + ' bytes'; }
+      function say(n) { hint.textContent = n > size ? 'First ' + size + ' of ' + n + ' bytes' : n + ' of ' + size + ' bytes'; }
       say(r.b.length);
       return h('label', { class: 'k-control' }, [h('span', { class: 'k-control__label' }, r.label), input, hint]);
     });
     V.ui(f.fig, { head: head, ui: fields.length ? [V.ui.controls(fields)] : [] });
+
+    fields.forEach(function (l) { V.hold(l.lastChild, 'First 48 of 999 bytes'); });
 
     /* Khung: hàng số thứ tự (nút, đi bằng phím mũi tên), rồi từng hàng byte */
     var idx = V.range(size).map(function (i) {
@@ -74,7 +76,7 @@ Kit.define('crypto-xor', function (Kit) {
       r.cells = V.range(size).map(function (i) { return h('span', { class: 'k-crypto-xor__c', onclick: function () { pick(i); } }); });
       r.sr = h('span', { class: 'k-sr' });
       r.row = h('div', { class: 'k-crypto-xor__row' + (r.xor ? ' is-out' : '') + (r === hot ? ' is-hot' : '') }, [
-        h('div', { class: 'k-crypto-xor__l' }, [h('b', null, r.label), r.xor ? h('small', null, r.xor.map(function (x) { return by[x].label; }).join(' ⊕ ')) : null, r.sr]),
+        h('div', { class: 'k-crypto-xor__l' }, [h('b', null, r.label), r.xor ? h('small', null, [].concat.apply([], r.xor.map(function (x, i) { return [i ? h('span', { class: 'k-crypto-xor__op' }, ' ⊕ ') : null, by[x].label]; }))) : null, r.sr]),
         h('div', { class: 'k-crypto-xor__cells', 'aria-hidden': 'true' }, r.cells)]);
     });
     var grid = h('div', { class: 'k-crypto-xor__in' }, [h('div', { class: 'k-crypto-xor__row' }, [h('div', { class: 'k-crypto-xor__l' }, h('small', null, 'Byte')), nav])].concat(rows.map(function (r) { return r.row; })));
