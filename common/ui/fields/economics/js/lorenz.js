@@ -29,7 +29,7 @@ Kit.define('econ-lorenz', function (Kit) {
         V.el('path', { d: V.path([[0, 0], [1, 1]].concat(L[0].pts.slice().reverse()), x, y) + 'Z', fill: V.tint('c1', 20) }, svg);
       }
       V.line(svg, [[0, 0], [1, 1]], { x: x, y: y, color: 'viz-ink', width: 1.5, dash: '5 4' });
-      var labels = [{ key: 'eq', x: x(.5), y: y(.5), r: 4, text: 'Equality', class: 'k-t-muted', prefer: ['nw', 'n', 'w'] }], segs = [[x(0), y(0), x(1), y(1), 2]];
+      var labels = [{ key: 'eq', x: x(.7), y: y(.7), r: 4, text: 'Equality', class: 'k-t-muted', prefer: ['nw', 'n', 'w'] }], segs = [[x(0), y(0), x(1), y(1), 2]];
       L.forEach(function (l, i) {
         if (tax) V.line(svg, base[i].pts, { x: x, y: y, color: COL[i], width: 1.4, dash: '4 4' }).setAttribute('stroke-opacity', .6);
         V.line(svg, l.pts, { x: x, y: y, color: COL[i], width: 2.5, halo: !one });
