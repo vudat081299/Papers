@@ -74,7 +74,7 @@
         "compare": 0.5,
         "xLabel": "Chance of heads θ"
       },
-      "caption": "Đường đứt nằm ngang là prior: chưa biết gì, mọi tỉ lệ đều như nhau. Kéo cả **a** và **b** lên 20, tức là vốn tin đồng xu gần như cân: 20 lần tung không còn đủ để đổi ý nhiều."
+      "caption": "Đường đứt nằm ngang là prior: coi mọi tỉ lệ đều có thể như nhau. Kéo cả **a** và **b** lên 20, tức là vốn tin đồng xu gần như cân: 20 lần tung không còn đủ để đổi ý nhiều."
     },
     {
       "type": "callout",

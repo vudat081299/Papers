@@ -106,7 +106,7 @@
                     {"label": "3", "p": "1/3", "children": [{"label": "2", "p": "1/1", "children": [{"label": "3", "p": "1/1", "result": "Win"}]}]}]
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Bài toán Monty Hall: bạn chọn cửa 1, người dẫn biết chỗ có xe và luôn mở một cửa có dê, nếu được chọn thì chọn ngẫu nhiên. Đổi cửa thì thắng 2/3.</figcaption>
+                  <figcaption class="k-viz__caption">Bài toán Monty Hall: bạn chọn cửa 1, người dẫn biết chỗ có xe và luôn mở một cửa khác cửa của bạn, có dê; còn hai cửa như thế thì chọn ngẫu nhiên. Đổi cửa thì thắng 2/3.</figcaption>
                 </figure>
               </div>
               <p><a href="../kit-reference.html?field=statistics#tree" lang="en">Full API reference</a></p>
@@ -174,7 +174,7 @@
                     "sets": ["Heads", "Tails"], "given": {"A": 0.5, "B": 0.5, "AB": 0}, "event": "A", "when": "B"
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Một lần tung đồng xu. Hai vòng rời nhau, nên biết đã ra sấp là biết chắc không ra ngửa: xung khắc thì phụ thuộc nhau hoàn toàn.</figcaption>
+                  <figcaption class="k-viz__caption">Một lần tung đồng xu. Hai vòng rời nhau, nên biết đã ra sấp là biết chắc không ra ngửa: hai biến cố xung khắc, đều có xác suất dương, thì không bao giờ độc lập.</figcaption>
                 </figure>
               </div>
               <p><a href="../kit-reference.html?field=statistics#venn" lang="en">Full API reference</a></p>
@@ -217,7 +217,7 @@
               <p><a href="../kit-reference.html?field=statistics#distribution" lang="en">Full API reference</a></p>
             </template>
             <template id="sampling" data-title="Sampling distribution" data-thumb="stat-sampling" data-keywords="dinh ly gioi han trung tam clt luat so lon lay mau trung binh mau phan phoi mau sai so chuan standard error simulation mo phong law of large numbers central limit theorem running mean">
-              <p>Tổng thể ở trên, một mẫu ở giữa, trung bình của mọi mẫu ở dưới. Lấy thêm mẫu để thấy hình chuông hiện ra, dù tổng thể méo.</p>
+              <p>Tổng thể ở trên, một mẫu ở giữa, trung bình của mọi mẫu ở dưới. Lấy thêm mẫu thì hình dưới rõ dần; tăng cỡ mẫu n thì nó mới gần hình chuông, dù tổng thể méo.</p>
               <div class="k-specimen k-specimen--plain" data-label="A skewed population" data-files="fields/statistics/js/sampling.js · fields/statistics/css/sampling.css">
                 <figure class="k-viz k-stat-sampling">
                   <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sampling distribution</span>Waiting times at a bus stop</h3></header>
@@ -234,7 +234,7 @@
                 <figure class="k-viz k-stat-sampling">
                   <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sampling distribution</span>Rolling a die again and again</h3></header>
                   <script type="application/json">
-                  { "population": {"values": [1, 2, 3, 4, 5, 6]}, "view": "one", "start": 1000, "seed": 2 }
+                  { "population": {"values": [1, 2, 3, 4, 5, 6]}, "view": "one", "start": 1000, "seed": 5 }
                   </script>
                   <figcaption class="k-viz__caption">Luật số lớn: trung bình tiến về 3.5 khi số lần gieo tăng. Bấm <b lang="en">New run</b> để so nhiều lượt; dải nhạt hẹp dần theo 1/√n.</figcaption>
                 </figure>
