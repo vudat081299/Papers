@@ -1,1 +1,146 @@
-{ "format": "kit-content/1", "blocks": [] }
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "h3",
+      "text": "A price nobody sets"
+    },
+    "Một thị trấn có hơn chục quán trà sữa. Không quán nào định được giá chung, vậy vì sao ly nào cũng quanh \\$3?",
+    {
+      "type": "data-figure",
+      "name": "econ-market",
+      "label": "Supply and demand",
+      "title": "Bubble tea in one town",
+      "data": {
+        "demand": {
+          "intercept": 7,
+          "slope": -0.002
+        },
+        "supply": {
+          "intercept": 1,
+          "slope": 0.001
+        },
+        "unit": "cups per day",
+        "per": "cup",
+        "policies": []
+      },
+      "caption": "Số minh hoạ. Trời nóng, mỗi mức giá bán thêm được 300 ly: kéo **Shift demand** tới +300, giá lên \\$3.20 và cả thị trấn uống 2,200 ly."
+    },
+    {
+      "type": "h3",
+      "text": "What one shop keeps"
+    },
+    "Một quán bán 100 ly mỗi ngày, 300 ngày một năm. Doanh thu là 100 × 300 × \\$3 = \\$90,000, nhưng phần giữ lại nhỏ hơn nhiều.",
+    {
+      "type": "data-figure",
+      "name": "econ-statement",
+      "label": "Income statement",
+      "title": "One shop, one year",
+      "data": {
+        "periods": [
+          "This year"
+        ],
+        "unit": "$",
+        "lines": [
+          {
+            "label": "Revenue",
+            "values": [
+              90000
+            ]
+          },
+          {
+            "label": "Ingredients and cups",
+            "values": [
+              -30000
+            ]
+          },
+          {
+            "total": "Gross profit"
+          },
+          {
+            "label": "Wages",
+            "values": [
+              -36000
+            ]
+          },
+          {
+            "label": "Rent",
+            "values": [
+              -12000
+            ]
+          },
+          {
+            "total": "Operating income"
+          },
+          {
+            "label": "Income tax",
+            "values": [
+              -2000
+            ]
+          },
+          {
+            "total": "Net income"
+          }
+        ]
+      },
+      "caption": "Số minh hoạ. Chuyển sang **% of revenue**: mỗi \\$1 thu về chỉ còn lại khoảng 11 cent."
+    },
+    {
+      "type": "h3",
+      "text": "Is the new machine worth it"
+    },
+    "Máy dán ly giá \\$8,000, mỗi năm đỡ \\$2,500 tiền công, dùng được bốn năm. Cộng thẳng thì lời \\$2,000. Nhưng tiền của năm thứ tư không đáng bằng tiền hôm nay.",
+    {
+      "type": "data-figure",
+      "name": "econ-cashflow",
+      "label": "Cash-flow timeline",
+      "title": "A sealing machine",
+      "data": {
+        "flows": [
+          -8000,
+          2500,
+          2500,
+          2500,
+          2500
+        ],
+        "rate": 0.06
+      },
+      "caption": "Số minh hoạ. Ở lãi suất 6%, phần lời thật chỉ còn \\$663."
+    },
+    {
+      "type": "formula",
+      "label": "Net present value",
+      "tex": "\\text{NPV}=\\sum_{t=0}^{T}\\frac{C_t}{(1+r)^t}",
+      "legend": [
+        [
+          "$C_t$",
+          "tiền vào hoặc ra ở năm $t$, tiền ra là số âm"
+        ],
+        [
+          "$r$",
+          "lãi suất mỗi năm"
+        ]
+      ],
+      "say": "Đọc thành lời: chia mỗi khoản cho phần lãi mà tiền hôm nay kịp sinh ra tới năm ấy, rồi cộng lại."
+    },
+    {
+      "type": "quiz",
+      "q": "Ngân hàng tăng lãi suất lên 10%. Quán có nên mua máy không?",
+      "options": [
+        "Có, vì tổng tiền đỡ được vẫn lớn hơn giá máy",
+        "Không, vì NPV đã âm",
+        "Không đổi, vì giá máy không đổi"
+      ],
+      "correct": 1,
+      "explain": "Bốn khoản \\$2,500 quy về hôm nay ở 10% chỉ còn khoảng \\$7,925, ít hơn \\$8,000. Kéo thanh **Rate per year** để thấy NPV đổi dấu ở khoảng 9.6%."
+    },
+    {
+      "type": "callout",
+      "kind": "note",
+      "title": "What the model leaves out",
+      "blocks": [
+        "Máy có thể hỏng, tiền công có thể tăng, và giá trà sữa không đứng yên. Đổi từng con số rồi xem kết luận có còn đúng không."
+      ]
+    }
+  ]
+}
