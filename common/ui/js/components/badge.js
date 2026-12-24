@@ -35,7 +35,7 @@ Kit.define('badge', function (Kit) {
       Kit.$$('[data-k-readtime]', root).forEach(function (el) {
         var sel = el.getAttribute('data-k-readtime'), box = sel && el.closest(sel);
         if (!box && m == null) m = readTime();
-        el.textContent = '~' + (box ? readTime(box) : m) + ' min read';
+        el.textContent = Kit.t('~{n} min read', { n: box ? readTime(box) : m });
       });
     },
     init: function () { this.mount(document); }

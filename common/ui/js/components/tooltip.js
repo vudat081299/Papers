@@ -17,8 +17,9 @@ Kit.define('tooltip', function (Kit) {
   function fill(el, pin) {
     var e = entryOf(el);
     tip.innerHTML = '';
-    if (pin) tip.appendChild(Kit.h('button', { class: 'k-tip__close', type: 'button', 'aria-label': 'Close', html: Kit.icon('close') }));
-    if (!e) { tip.appendChild(Kit.h('p', { class: 'k-tip__body' }, 'No glossary entry yet.')); return; }
+    if (pin) tip.appendChild(Kit.h('button', { class: 'k-tip__close', type: 'button', 'aria-label': Kit.t('Close'), html: Kit.icon('close') }));
+    if (!e) { tip.appendChild(Kit.h('p', { class: 'k-tip__body' }, Kit.t('No glossary entry yet.'))); return; }
+    if (e.node) { tip.appendChild(e.node); return; }
     if (e.en || e.vi) tip.appendChild(Kit.h('div', { class: 'k-tip__head' }, [
       e.en ? Kit.h('span', { class: 'k-tip__en', lang: 'en' }, e.en) : null,
       e.vi ? Kit.h('span', { class: 'k-tip__vi' }, e.vi) : null
@@ -32,7 +33,7 @@ Kit.define('tooltip', function (Kit) {
       tip.appendChild(more);
     }
     var href = Kit.glossary.href(e);
-    if (href && !Kit.isCurrent(href.split('#')[0]) ) tip.appendChild(Kit.h('a', { class: 'k-tip__link', href: href }, 'Read more →'));
+    if (href && !Kit.isCurrent(href.split('#')[0]) ) tip.appendChild(Kit.h('a', { class: 'k-tip__link', href: href }, Kit.t('Read more →')));
     if (Kit.math && Kit.math.render) Kit.math.render(tip);
   }
   function place(el) {

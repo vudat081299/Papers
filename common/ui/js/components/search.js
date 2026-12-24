@@ -11,7 +11,7 @@ Kit.define('search', function (Kit) {
   function setup(box) {
     var input = Kit.$('input', box);
     if (!input || Kit.$('.k-search__ico', box)) return;
-    var clear = Kit.h('button', { class: 'k-icbtn k-icbtn--ghost k-search__clear', type: 'button', 'aria-label': 'Clear search', hidden: true, html: Kit.icon('close') });
+    var clear = Kit.h('button', { class: 'k-icbtn k-icbtn--ghost k-search__clear', type: 'button', 'aria-label': Kit.t('Clear search'), hidden: true, html: Kit.icon('close') });
     function tell(enter) { clear.hidden = !input.value; Kit.emit('search', { el: box, input: input, value: input.value, enter: !!enter }); }
     box._kClear = function () { input.value = ''; tell(); };
     box.insertBefore(Kit.h('span', { class: 'k-search__ico', 'aria-hidden': 'true', html: Kit.icon('search') }), input);

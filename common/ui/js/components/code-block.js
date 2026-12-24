@@ -13,13 +13,13 @@ Kit.define('code-block', function (Kit) {
     });
   }
   function copyButton(get) {
-    var label = Kit.h('span', { 'aria-live': 'polite' }, 'Copy'), ico = Kit.h('span', { class: 'k-btn__ico', html: Kit.icon('copy') }), timer;
+    var label = Kit.h('span', { 'aria-live': 'polite' }, Kit.t('Copy')), ico = Kit.h('span', { class: 'k-btn__ico', html: Kit.icon('copy') }), timer;
     var b = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button' }, [ico, label]);
     function show(name, text, done) {
       ico.innerHTML = Kit.icon(name); label.textContent = text; b.classList.toggle('is-done', !!done);
-      clearTimeout(timer); if (text !== 'Copy') timer = setTimeout(function () { show('copy', 'Copy'); }, 1600);
+      clearTimeout(timer); if (text !== Kit.t('Copy')) timer = setTimeout(function () { show('copy', Kit.t('Copy')); }, 1600);
     }
-    b.addEventListener('click', function () { write(get()).then(function () { show('check', 'Copied', true); }, function () { show('copy', 'Copy failed'); }); });
+    b.addEventListener('click', function () { write(get()).then(function () { show('check', Kit.t('Copied'), true); }, function () { show('copy', Kit.t('Copy failed')); }); });
     return b;
   }
   function enhance(box) {

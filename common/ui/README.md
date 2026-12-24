@@ -223,7 +223,7 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 | `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` (riêng `matrix.css` đi với `js/viz/matrix.js`) |
 | `css/utilities/utilities.css` | lớp một việc, luật in |
 | `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap`, `data-k-hub` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
-| `js/core/` | `dom.js`, `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `sidenav.js` (danh sách link của cột trái, dựng trước lần vẽ đầu), `loader.js` (bản đồ markup → module) |
+| `js/core/` | `dom.js`, `tex.js` (nhận biết `$…$`), `strings.js` (chữ của kit), `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `sidenav.js` (danh sách link của cột trái, dựng trước lần vẽ đầu), `loader.js` (bản đồ markup → module) |
 | `fields/<ngành>/` | bộ theo ngành, trang tự gắn (Field kits) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
@@ -269,6 +269,24 @@ html.dark { --brand: #7aa2ff; }   /* tuỳ chọn: theme tối dùng màu khác 
 - Hình muốn bảng màu khác trang: `data-k-palette`, thắng `--brand` (Recolouring figures).
 - Chỉnh từng màu: đặt `--accent`, `--on-accent`, `--accent-strong`, `--accent-2` ở cả `:root` và `html.dark`. Khi người đọc chưa chọn theme mà hệ điều hành tối, kit cũng gắn
   `html.dark`, nên không cần viết `@media (prefers-color-scheme)`.
+
+### Kit wording — `js/core/strings.js` <!-- #strings -->
+
+Mọi chữ kit tự viết ra trang đi qua `Kit.t('câu tiếng Anh', {n: 2})`; chính câu tiếng Anh là khoá.
+
+| Loại chữ | Tiếng nào |
+|---|---|
+| Lời nói với người đọc: kết quả quiz, thông báo, báo lỗi | theo `<html lang>`: `vi` ra tiếng Việt, còn lại ra tiếng Anh |
+| Nhãn: nút, tên vùng, tiêu đề bảng tra, "On this page" | tiếng Anh ở mọi trang; `<html lang="vi" data-k-ui="vi">` thì ra tiếng Việt |
+
+Đổi lẻ một câu, hoặc dịch sang tiếng khác (đặt trước `kit.js`):
+
+```html
+<script>window.KIT_STRINGS = { 'Try again': 'Làm lại', 'Correct!': 'Đúng rồi!' };</script>
+```
+
+- Danh sách khoá: `Kit.strings.vi` (lời nói), `Kit.strings.viUi` (nhãn).
+- Component mới: đừng viết chữ thẳng trong JS; gọi `Kit.t`, thêm bản dịch vào `vi` hoặc `viUi`.
 
 ### Text styles — `elements.css`, `layout.css` <!-- #text -->
 

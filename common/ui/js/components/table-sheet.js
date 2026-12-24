@@ -21,6 +21,20 @@ Kit.define('table-sheet', function (Kit) {
     Kit.$$('table.k-table', root).forEach(alignNum);
     Kit.$$('table[data-k-sort], table[data-k-filter]', root).forEach(enhance);
   }
+  /* Tiêu đề cột có công thức, hoặc không có chữ: nút sắp xếp cần tên đọc được (KaTeX giấu bản vẽ khỏi trình đọc). $\sigma^2$ đọc là "sigma^2". */
+  function named(btn) {
+    var c = btn.cloneNode(true), math = false;
+    Kit.$$('.katex', c).forEach(function (k) { var a = Kit.$('annotation', k); k.replaceWith('$' + (a ? a.textContent : '') + '$'); });
+    var s = Kit.tex.split(c.textContent).map(function (p) {
+      if (p.tex == null) return p.dollar ? '$' : p.text;
+      math = true;
+      return ' ' + p.tex.replace(/\\(text|mathrm|mathbf|mathbb|mathcal|operatorname|left|right|displaystyle)\b\*?/g, '').replace(/\\[,;:!]/g, ' ').replace(/[\\{}]/g, '') + ' ';
+    }).join('').replace(/\s+/g, ' ').trim();
+    var img = Kit.$('[aria-label], img[alt]', btn);
+    if (!s && img) s = img.getAttribute('aria-label') || img.alt;
+    if (s && !math && c.textContent.trim()) return;
+    btn.setAttribute('aria-label', Kit.t('Sort by {name}', { name: s || Kit.t('this column') }));
+  }
   function enhance(table) {
     if (table.dataset.kSheet) return;
     table.dataset.kSheet = '1';
@@ -35,11 +49,11 @@ Kit.define('table-sheet', function (Kit) {
     if (!tbody) return;
     var rows = Array.prototype.slice.call(tbody.rows);
     var count = Kit.h('span', { class: 'k-sheet__count', 'aria-live': 'polite' });
-    function setCount(n) { count.textContent = n === rows.length ? rows.length + ' rows' : n + ' / ' + rows.length + ' rows'; }
+    function setCount(n) { count.textContent = n === rows.length ? Kit.t('{n} rows', { n: n }) : Kit.t('{n} / {total} rows', { n: n, total: rows.length }); }
     if (table.hasAttribute('data-k-filter')) {
-      var empty = Kit.h('tr', { class: 'k-sheet__empty', hidden: true }, Kit.h('td', { colspan: String((table.tHead && table.tHead.rows[0].cells.length) || 1) }, 'No matching rows'));
+      var empty = Kit.h('tr', { class: 'k-sheet__empty', hidden: true }, Kit.h('td', { colspan: String((table.tHead && table.tHead.rows[0].cells.length) || 1) }, Kit.t('No matching rows')));
       tbody.appendChild(empty);
-      var input = Kit.h('input', { class: 'k-input', type: 'search', placeholder: table.getAttribute('data-k-filter') || 'Filter rows…', 'aria-label': 'Filter rows' });
+      var input = Kit.h('input', { class: 'k-input', type: 'search', placeholder: table.getAttribute('data-k-filter') || Kit.t('Filter rows…'), 'aria-label': Kit.t('Filter rows') });
       input.addEventListener('input', function () {
         var raw = input.value.trim().toLowerCase(), q = fold(raw), n = 0;
         rows.forEach(function (r) {
@@ -59,6 +73,7 @@ Kit.define('table-sheet', function (Kit) {
         var mode = th.getAttribute('data-sort') || (th.classList.contains('num') || rows.every(function (r) { var c = r.cells[col]; return !c || !c.textContent.trim() || !isNaN(parseFloat(c.textContent.replace(/[ ,_%]/g, ''))); }) ? 'num' : 'text');
         var btn = Kit.h('button', { class: 'k-sort', type: 'button' });
         while (th.firstChild) btn.appendChild(th.firstChild);
+        named(btn);
         th.appendChild(btn);
         th.setAttribute('aria-sort', 'none');
         btn.addEventListener('click', function () {

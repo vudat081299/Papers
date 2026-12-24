@@ -244,14 +244,14 @@ Kit.define('content', function (Kit) {
     var f = common(el('figure', { class: 'k-viz' }), b);
     var head = el('header', { class: 'k-viz__head' });
     var h3 = el('h3', { class: 'k-viz__title', 'data-k-toc-skip': '' });
-    h3.appendChild(fill(el('span', { class: 'k-label' }), b.label || 'Interactive'));
+    h3.appendChild(fill(el('span', { class: 'k-label' }), b.label || Kit.t('Interactive')));
     autoLang(fill(h3, b.title), b.title);
     head.appendChild(h3);
     head.appendChild(el('template', { 'data-k-slot': 'head' }));
     f.appendChild(head);
     if (b.goal != null) {
       var g = el('p', { class: 'k-viz__goal' });
-      g.appendChild(fill(el('b'), 'Goal.'));
+      g.appendChild(fill(el('b'), Kit.t('Goal.')));
       g.appendChild(document.createTextNode(' '));
       f.appendChild(fill(g, b.goal));
     }
@@ -269,7 +269,7 @@ Kit.define('content', function (Kit) {
     });
     var cap = el('figcaption', { class: 'k-viz__caption' });
     body(b.caption, cap);
-    if (b.alt != null) cap.appendChild(details({ summary: 'Text version', blocks: typeof b.alt === 'string' ? [b.alt] : b.alt }));
+    if (b.alt != null) cap.appendChild(details({ summary: Kit.t('Text version'), blocks: typeof b.alt === 'string' ? [b.alt] : b.alt }));
     f.appendChild(cap);
     return f;
   }
@@ -285,7 +285,7 @@ Kit.define('content', function (Kit) {
     section: function (b) {
       var s = common(el('section', { class: 'k-section' }), b);
       var head = el('div', { class: 'k-section__head' });
-      if (b.level) head.appendChild(fill(el('span', { class: 'k-level k-level--' + b.level }), b.levelLabel || LEVEL[b.level]));
+      if (b.level) head.appendChild(fill(el('span', { class: 'k-level k-level--' + b.level }), b.levelLabel || Kit.t(LEVEL[b.level])));
       head.appendChild(heading('h2', { text: b.title, toc: b.toc, id: b.titleId }));
       s.appendChild(head);
       return body(b.blocks, s);
@@ -429,10 +429,10 @@ Kit.define('content', function (Kit) {
             var o = typeof c === 'string' ? { text: c } : c;
             tags.appendChild(fill(el('span', { class: cls('k-chip', o.variant ? o.variant.split(' ').map(function (v) { return 'k-chip--' + v; }).join(' ') : null) }), o.text));
           });
-          if (p.notes) tags.appendChild(fill(el('button', { class: 'k-btn k-btn--sm', type: 'button', 'data-k-open': p.notes }), p.notesLabel || 'Paper notes'));
+          if (p.notes) tags.appendChild(fill(el('button', { class: 'k-btn k-btn--sm', type: 'button', 'data-k-open': p.notes }), p.notesLabel || Kit.t('Paper notes')));
           if (p.chapter) {
             var ch = typeof p.chapter === 'string' ? { href: p.chapter } : p.chapter;
-            tags.appendChild(fill(el('a', { class: 'k-btn k-btn--sm', href: safeHref(ch.href) }), ch.label || 'Read chapter →'));
+            tags.appendChild(fill(el('a', { class: 'k-btn k-btn--sm', href: safeHref(ch.href) }), ch.label || Kit.t('Read chapter →')));
           }
           d.appendChild(tags);
         }
@@ -494,7 +494,7 @@ Kit.define('content', function (Kit) {
   /* ---------- tải + dựng ---------- */
   function message(mount, text) {
     var box = el('div', { class: 'k-callout k-callout--danger', role: 'alert' });
-    box.appendChild(fill(el('p', { class: 'k-callout__title' }), 'Content not loaded'));
+    box.appendChild(fill(el('p', { class: 'k-callout__title' }), Kit.t('Content not loaded')));
     box.appendChild(fill(el('p'), text));
     mount.insertBefore(box, mount.firstChild);
   }
@@ -526,8 +526,8 @@ Kit.define('content', function (Kit) {
     var src = mount.getAttribute('data-k-content');
     mount.setAttribute('aria-busy', 'true');
     if (location.protocol === 'file:') {
-      message(mount, 'This page loads its text from {en|' + src.replace(/[\\*`[\]{}|$]/g, '\\$&') + '}, which browsers block on file://. ' +
-        'Serve the repo over HTTP: run `python3 -m http.server` at the repo root, then open `http://localhost:8000/`.');
+      message(mount, Kit.t('This page loads its text from {src}, which browsers block on file://. Serve the repo over HTTP: run {cmd} at the repo root, then open {url}.',
+        { src: '{en|' + src.replace(/[\\*`[\]{}|$]/g, '\\$&') + '}', cmd: '`python3 -m http.server`', url: '`http://localhost:8000/`' }));
       mount.removeAttribute('aria-busy');
       return Promise.resolve();
     }
@@ -536,7 +536,7 @@ Kit.define('content', function (Kit) {
       .then(function (data) { return render(data, mount); })
       .catch(function (e) {
         console.error('Kit.content:', e);
-        message(mount, 'Could not load `' + src.replace(/`/g, '') + '`. Reload the page; if it persists, check the file exists and is valid JSON.');
+        message(mount, Kit.t('Could not load {src}. Reload the page; if it persists, check the file exists and is valid JSON.', { src: '`' + src.replace(/`/g, '') + '`' }));
         mount.removeAttribute('aria-busy');
       });
   }

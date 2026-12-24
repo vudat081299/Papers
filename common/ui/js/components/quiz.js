@@ -13,7 +13,7 @@ Kit.define('quiz', function (Kit) {
     if (ex) ex.hidden = true;
     var verdict = Kit.h('p', { class: 'k-quiz__verdict', tabindex: '-1' });
     if (ex) ex.insertBefore(verdict, ex.firstChild);
-    var again = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', hidden: true }, 'Try again');
+    var again = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', hidden: true }, Kit.t('Try again'));
     q.appendChild(Kit.h('div', { class: 'k-quiz__foot' }, again));
     opts.forEach(function (b, i) {
       b.type = 'button';

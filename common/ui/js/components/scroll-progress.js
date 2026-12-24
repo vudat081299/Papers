@@ -10,10 +10,10 @@ Kit.define('scroll-progress', function (Kit) {
     var n = Math.round(x * 100) + '%';
     r.style.strokeDashoffset = String(C * (1 - x));
     t.textContent = n;
-    b.setAttribute('aria-label', 'On this page (' + n + ' read)');
+    b.setAttribute('aria-label', Kit.t('On this page ({n} read)', { n: n }));
   }
   function button(attrs) {
-    var b = Kit.h('button', Object.assign({ class: 'k-fab', type: 'button', 'aria-label': 'On this page', title: 'On this page' }, attrs));
+    var b = Kit.h('button', Object.assign({ class: 'k-fab', type: 'button', 'aria-label': Kit.t('On this page'), title: Kit.t('On this page') }, attrs));
     b.innerHTML = '<svg viewBox="0 0 38 38" aria-hidden="true"><circle class="k-fab__track" cx="19" cy="19" r="17"/><circle class="k-fab__val" cx="19" cy="19" r="17"/></svg><span class="k-fab__txt">0%</span>';
     return b;
   }

@@ -27,7 +27,7 @@ Kit.define('nav', function (Kit) {
       if (!panel) return;
       var quick = Kit.$('.k-nav__panel-links', panel);
       if (quick && Kit.$('[data-k-toc]:not([data-k-toc-for])') && !Kit.$('[data-k-toc-open]', quick)) {
-        quick.insertBefore(Kit.h('li', null, Kit.h('button', { class: 'k-nav__link k-nav__link--toc', type: 'button', 'data-k-toc-open': '' }, 'On this page')), quick.firstChild);
+        quick.insertBefore(Kit.h('li', null, Kit.h('button', { class: 'k-nav__link k-nav__link--toc', type: 'button', 'data-k-toc-open': '' }, Kit.t('On this page'))), quick.firstChild);
       }
       if (!panel.id) panel.id = Kit.uid('k-nav-panel');
       var btns = Kit.$$('[data-k-nav-toggle]', nav);

@@ -172,7 +172,7 @@ Kit.define('markdown', function (Kit) {
       taken[id] = 1;
       h.insertBefore(Kit.h('span', { class: 'k-md__alias', id: id }), h.firstChild);
     });
-    h.insertBefore(Kit.h('a', { class: 'k-anchor', href: '#' + h.id, 'aria-label': 'Link to this section' }, '#'), Kit.$(':scope > .k-md__files', h));
+    h.insertBefore(Kit.h('a', { class: 'k-anchor', href: '#' + h.id, 'aria-label': Kit.t('Link to this section') }, '#'), Kit.$(':scope > .k-md__files', h));
   }
 
   /* Mỗi tiêu đề và phần của nó thành một section lồng nhau (ô tìm ẩn / hiện theo section). */
@@ -225,7 +225,7 @@ Kit.define('markdown', function (Kit) {
       else raw(d, got[0]);
     }).catch(function (e) {
       console.error('Kit.markdown: ' + d.src + ': ' + e.message);
-      fail(d, location.protocol === 'file:' ? 'Mở qua HTTP (python3 -m http.server) để đọc thành trang.' : 'Không tải được file.');
+      fail(d, Kit.t(location.protocol === 'file:' ? 'Open it over HTTP (python3 -m http.server) to read it as a page.' : 'The file could not be loaded.'));
     }).then(function () {
       mount.removeAttribute('aria-busy');
       return Kit.mount(mount);
@@ -239,12 +239,12 @@ Kit.define('markdown', function (Kit) {
   function fail(d, why) {
     d.mount.textContent = '';
     d.mount.appendChild(Kit.h('div', { class: 'k-callout k-callout--danger', role: 'alert' }, [
-      Kit.h('p', { class: 'k-callout__title', lang: 'en' }, 'Content not loaded'),
-      Kit.h('p', null, [why + ' File gốc: ', fileLink(d), '.'])]));
+      Kit.h('p', { class: 'k-callout__title', }, Kit.t('Content not loaded')),
+      Kit.h('p', null, [why + ' ' + Kit.t('Source file:') + ' ', fileLink(d), '.'])]));
   }
   function raw(d, text) {
     d.mount.appendChild(Kit.h('div', { class: 'k-callout k-callout--warn', role: 'status' },
-      Kit.h('p', null, ['Markdown renderer could not load; showing the source of ', fileLink(d), '.'])));
+      Kit.h('p', null, [Kit.t('Markdown renderer could not load; showing the source of') + ' ', fileLink(d), '.'])));
     d.mount.appendChild(Kit.h('pre', { class: 'k-md__raw', tabindex: '0' }, text));
   }
 

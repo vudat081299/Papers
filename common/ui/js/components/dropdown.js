@@ -253,9 +253,9 @@ Kit.define('dropdown', function (Kit) {
     }
     if (st.search) {
       input = Kit.h('input', { class: 'k-input', type: 'text', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'true',
-        'aria-controls': list.id, placeholder: sel.getAttribute('data-k-search') || 'Search…', 'aria-label': 'Filter options', autocomplete: 'off', spellcheck: 'false' });
+        'aria-controls': list.id, placeholder: sel.getAttribute('data-k-search') || Kit.t('Search…'), 'aria-label': Kit.t('Filter options'), autocomplete: 'off', spellcheck: 'false' });
       pop.appendChild(Kit.h('div', { class: 'k-dd__search' }, input));
-      empty = Kit.h('p', { class: 'k-dd__empty', hidden: true }, 'No matches');
+      empty = Kit.h('p', { class: 'k-dd__empty', hidden: true }, Kit.t('No matches'));
     }
     pop.appendChild(list);
     if (empty) pop.appendChild(empty);

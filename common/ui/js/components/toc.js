@@ -32,7 +32,7 @@ Kit.define('toc', function (Kit) {
       if (!h.id && sec && Kit.$('h2, h3', sec) === h) { h.dataset.kTarget = sec.id; }
       else if (!h.id) { var id = Kit.slug(h.textContent), i = 2; while (document.getElementById(id) || used[id]) id = Kit.slug(h.textContent) + '-' + i++; h.id = id; }
       used[h.id || h.dataset.kTarget] = 1;
-      if (anchors && !Kit.$('.k-anchor', h)) h.appendChild(Kit.h('a', { class: 'k-anchor', href: href(h), 'aria-label': 'Link to this section' }, '#'));
+      if (anchors && !Kit.$('.k-anchor', h)) h.appendChild(Kit.h('a', { class: 'k-anchor', href: href(h), 'aria-label': Kit.t('Link to this section') }, '#'));
     });
   }
 
@@ -51,7 +51,7 @@ Kit.define('toc', function (Kit) {
       if (t.side) { column(t, root); return true; }
       items = t.heads.map(function (h) { return { href: href(h), text: label(h), sub: h.tagName === 'H3' }; });
     }
-    var list = Kit.h('ol', { class: 'k-toc__list' }), title = box.getAttribute('data-title') || 'On this page';
+    var list = Kit.h('ol', { class: 'k-toc__list' }), title = box.getAttribute('data-title') || Kit.t('On this page');
     items.forEach(function (x) { list.appendChild(Kit.h('li', null, Kit.h('a', { href: x.href, class: x.sub ? 'is-sub' : null }, x.text))); });
     box.innerHTML = '';
     box.setAttribute('aria-label', title);
@@ -59,8 +59,8 @@ Kit.define('toc', function (Kit) {
     box.appendChild(Kit.h('p', { class: 'k-toc__title' }, title));
     box.appendChild(list);
     var foot = Kit.h('div', { class: 'k-toc__foot' });
-    if (Kit.$('details.k-details', root)) foot.appendChild(Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', 'data-k-expand-all': t.region ? t.region.id : '' }, 'Expand all'));
-    foot.appendChild(t.view ? Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', onclick: function () { t.pin = -1; to(t, 0); } }, '↑ Back to top') : Kit.h('a', { class: 'k-btn k-btn--sm k-btn--ghost', href: t.region ? '#' + t.region.id : '#top' }, '↑ Back to top'));
+    if (Kit.$('details.k-details', root)) foot.appendChild(Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', 'data-k-expand-all': t.region ? t.region.id : '' }, Kit.t('Expand all')));
+    foot.appendChild(t.view ? Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', onclick: function () { t.pin = -1; to(t, 0); } }, Kit.t('↑ Back to top')) : Kit.h('a', { class: 'k-btn k-btn--sm k-btn--ghost', href: t.region ? '#' + t.region.id : '#top' }, Kit.t('↑ Back to top')));
     box.appendChild(foot);
     t.links = Kit.$$('a', list);
     if (t.view) list.addEventListener('click', function (e) { jump(t, e, t.links); });
@@ -139,7 +139,7 @@ Kit.define('toc', function (Kit) {
   function openSheet(t) {
     if (!t.sheet) {
       var copy = Kit.$('.k-toc__list', t.box).cloneNode(true), set = Kit.$$('a', copy);
-      t.sheet = Kit.modal.create({ title: t.box.getAttribute('data-title') || 'On this page', body: copy, sheet: true });
+      t.sheet = Kit.modal.create({ title: t.box.getAttribute('data-title') || Kit.t('On this page'), body: copy, sheet: true });
       copy.addEventListener('click', function (ev) {
         if (!ev.target.closest('a')) return;
         if (t.view) jump(t, ev, set);

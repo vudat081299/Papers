@@ -1,0 +1,50 @@
+/* core/strings.js — mọi chữ kit tự viết ra trang đi qua đây. Khoá chính là câu tiếng Anh, nên đọc code là thấy chữ.
+   Kit.t('Step {n} of {total}', { n: 2, total: 5 }) → chữ theo thứ tự ưu tiên: window.KIT_STRINGS của trang → bảng theo <html lang> → chính câu tiếng Anh.
+   Hai loại chữ:
+   - Lời nói với người đọc (kết quả quiz, thông báo, báo lỗi): theo <html lang>. Trang lang="vi" ra tiếng Việt, trang khác ra tiếng Anh.
+   - Nhãn (nút, tên vùng, tiêu đề bảng tra, "On this page"): tiếng Anh ở mọi trang. Muốn nhãn tiếng Việt: <html lang="vi" data-k-ui="vi">.
+   Đổi lẻ một câu, hoặc dịch sang thứ tiếng khác, đặt trước hay sau kit.js đều được:
+     <script>window.KIT_STRINGS = { 'Try again': 'Làm lại', 'Correct!': 'Đúng rồi!' };</script>
+   Thêm chữ mới vào component: viết Kit.t('câu tiếng Anh'); là lời nói thì thêm bản dịch vào vi, là nhãn thì thêm vào viUi.
+   Xuất: Kit.t(key, vars), Kit.strings {vi, viUi}. */
+(function (Kit) {
+  'use strict';
+  var vi = {
+    'Correct!': 'Chính xác!',
+    'Not quite. Here is why:': 'Chưa đúng — xem giải thích:',
+    'No glossary entry yet.': 'Chưa có giải thích cho từ này.',
+    'Math renderer could not load; formulas are shown as TeX source.': 'Không tải được bộ vẽ công thức; công thức tạm hiện ở dạng TeX.',
+    'This page loads its text from {src}, which browsers block on file://. Serve the repo over HTTP: run {cmd} at the repo root, then open {url}.':
+      'Trang này đọc nội dung từ {src}, mà trình duyệt chặn việc đó ở file://. Mở qua HTTP: chạy {cmd} ở gốc repo, rồi vào {url}.',
+    'Could not load {src}. Reload the page; if it persists, check the file exists and is valid JSON.': 'Không tải được {src}. Tải lại trang; nếu vẫn vậy, kiểm tra file có tồn tại và đúng cú pháp JSON.',
+    'Open it over HTTP (python3 -m http.server) to read it as a page.': 'Mở qua HTTP (python3 -m http.server) để đọc thành trang.',
+    'The file could not be loaded.': 'Không tải được file.',
+    'Source file:': 'File gốc:',
+    'Markdown renderer could not load; showing the source of': 'Không tải được bộ dựng markdown; đang hiện bản gốc của'
+  };
+  var viUi = {
+    'Try again': 'Làm lại', 'Check': 'Kiểm tra', '← Previous': '← Trước', 'Next →': 'Sau →', 'Show all': 'Hiện tất cả', '← Course': '← Khoá học',
+    'Step {n} / {total}': 'Bước {n} / {total}', 'All {total} steps': 'Cả {total} bước', 'Step {n}': 'Bước {n}', 'Step {n}: {title}': 'Bước {n}: {title}',
+    'On this page': 'Mục lục', 'On this page ({n} read)': 'Mục lục (đã đọc {n})', 'Expand all': 'Mở tất cả', 'Collapse all': 'Gập tất cả', '↑ Back to top': '↑ Lên đầu trang',
+    'Link to this section': 'Link tới mục này', 'Close': 'Đóng', 'Copy': 'Chép', 'Copied': 'Đã chép', 'Copy failed': 'Không chép được', 'Read more →': 'Đọc thêm →',
+    'Clear search': 'Xoá ô tìm', 'Clear filter': 'Xoá bộ lọc', 'Search…': 'Tìm…', 'Filter options': 'Lọc lựa chọn', 'No matches': 'Không có kết quả',
+    'Filter rows…': 'Lọc hàng…', 'Filter rows': 'Lọc hàng', 'No matching rows': 'Không có hàng nào khớp', '{n} rows': '{n} hàng', '{n} / {total} rows': '{n} / {total} hàng',
+    'Term': 'Thuật ngữ', 'Vietnamese': 'Tiếng Việt', 'Meaning': 'Nghĩa', '~{n} min read': '~{n} phút đọc', 'Dark theme': 'Giao diện tối',
+    'Finish →': 'Xong →', 'Interactive': 'Tương tác', 'Goal.': 'Mục tiêu.', 'Text version': 'Bản chữ', 'Basics': 'Cơ bản', 'Deeper': 'Sâu hơn', 'Expert': 'Chuyên sâu',
+    'Paper notes': 'Ghi chú bài báo', 'Read chapter →': 'Đọc chương →', 'Content not loaded': 'Chưa tải được nội dung',
+    'Sort by {name}': 'Sắp xếp theo {name}', 'this column': 'cột này'
+  };
+  var html = document.documentElement;
+  function is(attr) { return /^vi\b/i.test(html.getAttribute(attr) || ''); }
+  function find(key) {
+    var own = window.KIT_STRINGS;
+    if (own && own[key] != null) return String(own[key]);
+    if (vi[key] != null) return is('lang') ? vi[key] : key;
+    return is('data-k-ui') && viUi[key] != null ? viUi[key] : key;
+  }
+  Kit.t = function (key, vars) {
+    var s = find(key);
+    return vars ? s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] == null ? m : vars[k]; }) : s;
+  };
+  Kit.strings = { vi: vi, viUi: viUi };
+})(window.Kit);

@@ -14,8 +14,8 @@ Kit.define('theme', function (Kit) {
     var d = isDark();
     Kit.$$('[data-k-theme]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(d));
-      b.setAttribute('aria-label', 'Dark theme');
-      b.title = 'Dark theme';
+      b.setAttribute('aria-label', Kit.t('Dark theme'));
+      b.title = Kit.t('Dark theme');
     });
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = getComputedStyle(root).getPropertyValue('--bg').trim();

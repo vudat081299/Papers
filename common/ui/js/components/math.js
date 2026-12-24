@@ -28,7 +28,7 @@ Kit.define('math', function (Kit) {
     if (document.querySelector('.k-math-off')) return;
     var host = document.querySelector('main .k-article') || document.querySelector('main') || document.body;
     host.insertBefore(Kit.h('div', { class: 'k-callout k-callout--warn k-math-off', role: 'status' },
-      Kit.h('p', null, 'Math renderer could not load; formulas are shown as TeX source.')), host.firstChild);
+      Kit.h('p', null, Kit.t('Math renderer could not load; formulas are shown as TeX source.'))), host.firstChild);
   }
   function render(el) {
     el = el || document.body;

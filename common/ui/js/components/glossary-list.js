@@ -17,7 +17,7 @@ Kit.define('glossary-list', function (Kit) {
           ]);
         });
         var table = Kit.h('table', { class: 'k-table k-table--sticky-col k-table--stack', 'data-k-sort': '', 'data-k-filter': 'Filter terms…' }, [
-          Kit.h('thead', null, Kit.h('tr', null, [Kit.h('th', null, 'Term'), Kit.h('th', null, 'Vietnamese'), Kit.h('th', { 'data-sort': 'none' }, 'Meaning')])),
+          Kit.h('thead', null, Kit.h('tr', null, [Kit.h('th', null, Kit.t('Term')), Kit.h('th', null, Kit.t('Vietnamese')), Kit.h('th', { 'data-sort': 'none' }, Kit.t('Meaning'))])),
           Kit.h('tbody', null, rows)
         ]);
         box.innerHTML = '';

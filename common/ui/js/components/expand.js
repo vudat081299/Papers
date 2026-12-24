@@ -11,7 +11,7 @@ Kit.define('expand', function (Kit) {
   function sync() {
     Kit.$$('[data-k-expand-all]').forEach(function (b) {
       var l = list(b), open = l.length > 0 && l.every(function (d) { return d.open; });
-      b.textContent = open ? 'Collapse all' : 'Expand all';
+      b.textContent = Kit.t(open ? 'Collapse all' : 'Expand all');
       b.setAttribute('aria-pressed', String(open));
     });
   }

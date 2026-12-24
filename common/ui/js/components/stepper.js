@@ -15,15 +15,15 @@ Kit.define('stepper', function (Kit) {
     var count = Kit.h('span', { class: 'k-stepper__count', 'aria-live': 'polite' });
     var dots = Kit.h('div', { class: 'k-stepper__dots' });
     var dotEls = steps.map(function (s, j) {
-      var t = (Kit.$('.k-stepper__title, h4, h3, b', s) || {}).textContent || ('Step ' + (j + 1));
-      var d = Kit.h('button', { class: 'k-stepper__dot', type: 'button', 'aria-label': 'Step ' + (j + 1) + ': ' + t, title: t });
+      var t = (Kit.$('.k-stepper__title, h4, h3, b', s) || {}).textContent || Kit.t('Step {n}', { n: j + 1 });
+      var d = Kit.h('button', { class: 'k-stepper__dot', type: 'button', 'aria-label': Kit.t('Step {n}: {title}', { n: j + 1, title: t }), title: t });
       d.addEventListener('click', function () { go(j); });
       dots.appendChild(d);
       return d;
     });
-    var prev = Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button' }, '← Previous');
-    var toggle = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', 'aria-pressed': 'false' }, 'Show all');
-    var next = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--primary', type: 'button' }, 'Next →');
+    var prev = Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button' }, Kit.t('← Previous'));
+    var toggle = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', 'aria-pressed': 'false' }, Kit.t('Show all'));
+    var next = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--primary', type: 'button' }, Kit.t('Next →'));
     root.insertBefore(Kit.h('div', { class: 'k-stepper__bar' }, [count, dots]), root.firstChild);
     var inViz = !!root.closest('.k-viz');
     root.appendChild(Kit.h('div', { class: 'k-stepper__nav' }, inViz ? [prev, next] : [prev, toggle, next]));
@@ -39,7 +39,7 @@ Kit.define('stepper', function (Kit) {
         d.classList.toggle('is-done', k < i);
         d.setAttribute('aria-current', k === i ? 'step' : 'false');
       });
-      count.textContent = all ? 'All ' + n + ' steps' : 'Step ' + (i + 1) + ' / ' + n;
+      count.textContent = all ? Kit.t('All {total} steps', { total: n }) : Kit.t('Step {n} / {total}', { n: i + 1, total: n });
       var had = document.activeElement;
       prev.disabled = all || i === 0;
       next.disabled = all || i === n - 1;

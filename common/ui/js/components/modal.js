@@ -63,7 +63,7 @@ Kit.define('modal', function (Kit) {
       if (t) { t.id = t.id || Kit.uid('k-modal-title'); d.setAttribute('aria-labelledby', t.id); }
     }
     Kit.$$('.k-modal__head', d).forEach(function (head) {
-      if (!Kit.$('[data-k-close]', head)) head.appendChild(Kit.h('button', { class: 'k-icbtn k-icbtn--ghost', type: 'button', 'data-k-close': '', 'aria-label': 'Close', html: Kit.icon('close') }));
+      if (!Kit.$('[data-k-close]', head)) head.appendChild(Kit.h('button', { class: 'k-icbtn k-icbtn--ghost', type: 'button', 'data-k-close': '', 'aria-label': Kit.t('Close'), html: Kit.icon('close') }));
     });
     d.addEventListener('cancel', function (e) { if (e.target === d) { e.preventDefault(); close(d); } });
     d.addEventListener('close', function (e) { if (e.target === d) closed(d); });
