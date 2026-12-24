@@ -6,7 +6,8 @@
 .k-calc-steps__list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
 .k-calc-steps__row { margin: 0; padding: var(--s2) var(--s3); border-top: 1px solid var(--line-2); }
 .k-calc-steps__row:first-child { border-top: 0; }
-.k-calc-steps__row.is-now { background: color-mix(in oklab, var(--c1) 9%, transparent); border-radius: var(--r-sm); border-top-color: transparent; }
+.k-calc-steps__row.is-now { position: relative; isolation: isolate; border-top-color: transparent; }
+.k-calc-steps__row.is-now::before { content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: var(--r-xs); background: color-mix(in oklab, var(--c1) 9%, transparent); }   /* cách viền khung 4px, góc trong = góc khung trừ 4px: hai đường cong song song, không hở ở góc */
 .k-calc-steps__side { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s5); min-width: 0; }
 .k-calc-steps__side:has(> .k-calc-steps__gen) { min-height: 42px; }
 .k-calc-steps__rule { color: var(--ink); font-size: 14px; line-height: 1.4; }
@@ -20,5 +21,5 @@
 .k-calc-steps__box:not(.is-all) > * > .is-off { display: none; }
 @media (prefers-reduced-motion: no-preference) { .k-calc-steps__row.is-now > * { animation: k-calc-step .28s var(--ease); } }
 @keyframes k-calc-step { from { opacity: 0; transform: translateY(-6px); } }
-@media (max-width: 640px) { .k-calc-steps__row { padding: var(--s2) var(--s1); } }
+@media (max-width: 640px) { .k-calc-steps__row { padding: var(--s2) 10px; } }
 @media (max-width: 760px) { .k-viz.k-calc-steps > .k-controls.k-calc-steps__ctl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); } .k-calc-steps__ok { min-height: 1.6em; } }
