@@ -1,5 +1,5 @@
 /* LƯỚI HÌNH THU NHỎ — div[data-k-gallery] > template… (js/components/gallery.js đổi mỗi template thành một nút .k-gallery__item).
-   Ô: hình dáng mini 160 × 100 (gallery-thumbs.js) + tên. 4 cột khi khung rộng, 2 cột trên điện thoại. Chi tiết mở trong tấm đáy .k-modal--wide. */
+   Ô: hình mini 200 × 128 (gallery-thumbs.js, màu --th-*) tràn hết ô + tên. 4 cột khi khung rộng, 2 cột trên điện thoại. Chi tiết mở trong tấm đáy .k-modal--wide. */
 .k-gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); margin: var(--s3) 0 var(--s5); }
 /* Các lưới liền nhau trong một nhóm: đứng gần nhau. */
 .k-section--group > .k-section:has(> .k-gallery) > .k-section__head { margin: var(--s5) 0 0; }
@@ -9,13 +9,18 @@
   border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; text-align: left;
   scroll-margin-block: calc(var(--nav-h) + var(--s4)) var(--s4); transition: border-color var(--dur) var(--ease);
 }
-.k-gallery__pic { display: block; padding: var(--s2); border-bottom: 1px solid var(--line-2); background: var(--bg); }
-.k-gallery__pic svg { display: block; width: 100%; height: auto; }
+.k-gallery__pic { display: block; border-bottom: 1px solid var(--line-2); background: linear-gradient(var(--th-bg), var(--th-bg-2)); }
+.k-gallery__pic svg { display: block; width: 100%; height: auto; aspect-ratio: 200 / 128; }    /* hình tự vẽ tỉ lệ khác vẫn cao bằng nhau */
+.k-th-halo { transform-box: fill-box; transform-origin: center; transition: transform var(--dur) var(--ease); }
 .k-gallery__name { flex: 1; padding: var(--s2) var(--s3); font-size: var(--fs-sm); font-weight: 600; line-height: 1.35; }
 @media (hover: hover) {
   .k-gallery__item:hover { border-color: var(--ink); }
   .k-gallery__item:hover .k-gallery__name { text-decoration: underline 1px; text-underline-offset: .2em; }
+  /* Rê chuột: quầng của điểm nở nhẹ, nét đứt chạy chậm theo chiều vẽ. */
+  .k-gallery__item:hover .k-th-halo { transform: scale(1.22); }
+  @media (prefers-reduced-motion: no-preference) { .k-gallery__item:hover .k-th-flow { animation: k-th-flow 6s linear infinite; } }
 }
+@keyframes k-th-flow { to { stroke-dashoffset: -84; } }
 @media (max-width: 640px) { .k-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } }
 
 /* Tấm chi tiết: hàng cuối đứng yên ở đáy màn, nên bấm Next liên tiếp không phải dời chuột dù hình cao thấp khác nhau. */

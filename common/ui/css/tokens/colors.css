@@ -46,6 +46,10 @@
   --c6: #0f766e;
   --c-axis: var(--ink-4);
   --c-grid: color-mix(in srgb, var(--ink) 9%, transparent);
+  /* Hình thu nhỏ của lưới gallery (js/components/gallery-thumbs.js): một họ ngọc g1 → g5 (nhạt → đậm), hai màu điểm a (san hô), b (chàm); mỗi hình chỉ dùng một màu điểm */
+  --th-bg: #ffffff; --th-bg-2: #f1f8f4; --th-card: #ffffff; --th-edge: #d3ded7; --th-grid: #e7eeea; --th-axis: #a3b0a9; --th-ink: #51635a; --th-mute: #c3cec8; --th-shadow: rgba(12, 62, 43, .07);
+  --th-g1: #e0f4e9; --th-g2: #a4dfc2; --th-g3: #4dbd8c; --th-g4: #10936a; --th-g5: #0a5a44;
+  --th-a: #f08066; --th-a1: #fdece6; --th-b: #7a78e8; --th-b1: #eeedfd;
   --dim: .7;        /* độ mờ của phần "không đang nói tới" (.is-dim): chữ --ink-3 mờ vẫn ≥ 3:1 */
 }
 @media (prefers-color-scheme: dark) {
@@ -66,6 +70,10 @@
     --note: #8ab4ff; --tip: #5be08f; --warn: #f5c451; --danger: #ff8a7a; --analogy: #c4a5ff; --star: #f5c451;
     --c1: #7aa7ff; --c2: #fb923c; --c3: #5be08f; --c4: #b794ff; --c5: #f472b6; --c6: #2dd4bf;
     --c-grid: color-mix(in srgb, var(--ink) 10%, transparent);
+    /* --th-*: g1 → g5 đi từ tối tới sáng, để ô "nhiều" vẫn nổi trên nền tối */
+    --th-bg: #121916; --th-bg-2: #0c110f; --th-card: #1b2420; --th-edge: #35443d; --th-grid: #202a25; --th-axis: #55655d; --th-ink: #b5c5bd; --th-mute: #45534c; --th-shadow: rgba(0, 0, 0, .32);
+    --th-g1: #153025; --th-g2: #22614a; --th-g3: #30a078; --th-g4: #50d9a8; --th-g5: #bcf7de;
+    --th-a: #ff9576; --th-a1: #3b241d; --th-b: #a3a0ff; --th-b1: #262545;
     --dim: .66;
   }
 }
@@ -86,6 +94,10 @@ html.dark {
   --note: #8ab4ff; --tip: #5be08f; --warn: #f5c451; --danger: #ff8a7a; --analogy: #c4a5ff; --star: #f5c451;
   --c1: #7aa7ff; --c2: #fb923c; --c3: #5be08f; --c4: #b794ff; --c5: #f472b6; --c6: #2dd4bf;
   --c-grid: color-mix(in srgb, var(--ink) 10%, transparent);
+  /* --th-*: g1 → g5 đi từ tối tới sáng, để ô "nhiều" vẫn nổi trên nền tối */
+  --th-bg: #121916; --th-bg-2: #0c110f; --th-card: #1b2420; --th-edge: #35443d; --th-grid: #202a25; --th-axis: #55655d; --th-ink: #b5c5bd; --th-mute: #45534c; --th-shadow: rgba(0, 0, 0, .32);
+  --th-g1: #153025; --th-g2: #22614a; --th-g3: #30a078; --th-g4: #50d9a8; --th-g5: #bcf7de;
+  --th-a: #ff9576; --th-a1: #3b241d; --th-b: #a3a0ff; --th-b1: #262545;
   --dim: .66;
 }
 /* Màu pha (tính từ màu gốc, nên không cần khai lại ở theme tối) */

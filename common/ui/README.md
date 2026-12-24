@@ -258,8 +258,10 @@ Lớp mờ đóng popup chỉ khi nhấn và thả đều trên nó. `open()` l�
 - Mỗi `template` thành một ô bấm được: hình thu nhỏ + tên. 4 cột, 2 cột ở ≤ 640px. Bấm thì mở nội dung trong tấm đáy, có Previous / Next.
 - Nhiều lưới cùng tên `data-k-gallery` dùng chung một tấm; Previous / Next đi qua hết.
 - `#id` mở thẳng tấm; `data-alias` giữ link cũ. Nội dung chỉ dựng khi mở lần đầu, sau đó giữ trạng thái.
-- `data-thumb`: tên trong `gallery-thumbs.js` (`Kit.thumbs.names()`). Tự vẽ: `<svg data-thumb viewBox="0 0 160 100">` là con đầu của template.
-  Hình thu nhỏ: nét 2–3, màu token, không chữ.
+- `data-thumb`: tên trong `gallery-thumbs.js` (`Kit.thumbs.names()`). Tự vẽ: `<svg data-thumb viewBox="0 0 200 128">` là con đầu của template.
+- Thêm hình: `T['tên'] = function () { return …; }` trong `gallery-thumbs.js`, ghép từ hàm có sẵn (`card`, `tb`, `axes`, `curve`, `cells`, `halo`…).
+  Khung 200 × 128, vẽ trong 14…186 × 12…116; là bản thu nhỏ của diagram thật, không chữ (`tb` = vạch giả chữ); đường cong tính bằng công thức.
+  Màu: chỉ token `--th-*`; mỗi hình là ngọc `g1`…`g5` + một màu điểm `a` (san hô; tên có trong `IRIS` thì thành chàm). Lưới .75, trục 1, đường chính 2.2.
 - JS vẽ hình trong template: chạy ở `Kit.on('mount', ({root}) => …)`, không ở `KIT_READY` (lúc ấy hình chưa có trong trang).
 - `Kit.gallery.open(id)`, `close()`. Mẫu: `kit.html#gallery`.
 
