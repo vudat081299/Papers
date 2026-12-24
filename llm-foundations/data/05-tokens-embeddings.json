@@ -83,7 +83,7 @@
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy vì sao subword là điểm cân bằng: cắt theo từ gặp từ lạ là bó tay, cắt theo ký tự thì chuỗi rất dài. Cả ba từ điển đều học từ cùng một kho đồ chơi 4 từ (low, lower, newest, widest) — **không phải tokenizer thật**.",
           "caption": [
-            "Gõ vài từ tiếng Anh viết thường hoặc chọn một preset; mỗi dòng là một cách cắt, mỗi ô là một token, `</w>` đánh dấu cuối từ.",
+            "Gõ vài từ tiếng Anh viết thường hoặc chọn một preset; mỗi dòng là một cách cắt, mỗi ô là một token, `</w>` đánh dấu cuối từ. Số nhỏ bên dưới là ID: thứ tự của token trong từ điển của cách cắt ấy, đếm từ 0. Ô đỏ cam là thứ không có trong từ điển.",
             "**Để ý:** với \"low lowest wider\", cắt theo từ chỉ có 3 token nhưng 2 là [[OOV]]; cắt theo ký tự dài 17 token; BPE không mất gì mà chỉ 8 token.",
             {"type": "details", "summary": "More to try", "blocks": [
               "BPE cắt \"lowest\" thành `low` + `est</w>`: hai mảnh đã học. Cắt theo ký tự cũng không mất gì, chỉ dài.",
@@ -132,10 +132,10 @@
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy BPE chỉ là \"đếm cặp – gộp cặp nhiều nhất – lặp lại\"; từ điển lớn dần và từ được cắt ngắn dần. Mọi con số do thuật toán thật tính trực tiếp trong trình duyệt.",
           "caption": [
-            "Bấm Step (hoặc kéo thanh Merges) để gộp cặp đang tô; ô viền đứt là ký hiệu vừa được tạo.",
+            "Bấm Step (hoặc kéo thanh Merges) để gộp cặp viền đỏ cam. Mỗi từ có hai tầng: hàng trên là lúc này, hàng dưới là sau lần gộp kế tiếp (gộp hết thì là trước và sau lần cuối); dải màu nối hai ký hiệu với ký hiệu chúng thành ra.",
             "**Để ý:** cặp phổ biến được gộp trước, nên đuôi \"est\" chung cho newest/widest được học sớm; từ mới vẫn cắt được — \"lower\" sau 10 lần gộp thành `low · e · r · </w>`.",
             {"type": "details", "summary": "How to read the tables", "blocks": [
-              "Số # trên ô là luật gộp đã tạo ra nó (theo thứ tự ở *Learned merge rules*); ô xám là ký tự gốc.",
+              "Số # trên ô là luật gộp đã tạo ra nó (theo thứ tự ở *Learned merge rules*); ô không tô là ký tự gốc, ô xanh là ký hiệu đã gộp, càng dài càng đậm.",
               "*Pair counts* đếm các cặp *cho lần gộp kế tiếp* (mỗi cặp nhân với số lần từ xuất hiện) và hiện 6 cặp nhiều nhất; dòng tô là cặp sẽ thắng, \"tie\" là cặp hoà nhưng gặp sau nên thua.",
               "*Vocabulary* = số ký tự gốc + số lần gộp.",
               "Với kho tiếng Việt không dấu, \"nh\" (phụ âm ghép) được học đầu tiên. Kho này chỉ là đồ chơi để thử, không đại diện cho tokenizer thật."
@@ -334,8 +334,8 @@
             }
           ],
           "caption": [
-            "Bấm Next → để đi từng bước; khối đang xét sáng lên.",
-            "**Để ý:** tokenizer không học bằng gradient — nó cố định từ trước; còn ma trận [[embedding matrix]] là [[parameter]] như mọi weight khác. Dấu ▮▮▮▮ chỉ tượng trưng cho $d_{model}$ con số của mỗi vector."
+            "Bấm Next → để đi từng bước; khối đang xét sáng lên. Chạm một token để thấy ID của nó chọn hàng nào của $E$.",
+            "**Để ý:** tokenizer không học bằng gradient — nó cố định từ trước; còn ma trận [[embedding matrix]] là [[parameter]] như mọi weight khác. Các ô đậm nhạt chỉ tượng trưng cho $d_{model}$ con số của mỗi vector."
           ],
           "alt": [
             "Năm bước trong khung Step ở trên là bản chữ đầy đủ của sơ đồ. Shape: từ điển $V$ mục → (5,) ID → (5, $d_{model}$) vector → (5, $d_{model}$) sau Transformer → ($V$,) xác suất ở vị trí cuối.",
@@ -371,7 +371,7 @@
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy phép nhân $\\mathbf o^\\top E$ không làm gì ngoài chọn đúng một hàng, và đếm ma trận $E$ thật lớn cỡ nào. $E$ ở đây là 5 vector đặt tay của mục trên ($V=5$, $d_{model}=2$).",
           "caption": [
-            "Chạm một token: số 1 trong vector one-hot $\\mathbf o$ \"bật\" đúng hàng của $E$, kết quả $\\mathbf e$ bằng hàng đó. Đổi \"Size of E\" để đếm [[parameter]] = $V\\times d_{model}$.",
+            "Chạm một token: số 1 trong vector one-hot $\\mathbf o$ (vẽ thành cột, mỗi số đứng cạnh hàng nó nhân) \"bật\" đúng hàng có khung tím của $E$, kết quả $\\mathbf e$ bằng hàng đó. Đổi \"Size of E\" để đếm [[parameter]] = $V\\times d_{model}$.",
             "**Để ý:** với GPT-3, riêng bảng tra này đã ≈ 617.6 triệu parameter — nhưng chỉ ~0.35% tổng 175 tỉ."
           ],
           "alt": "Chọn \"nữ hoàng\" (ID 1): $\\mathbf o=(0,1,0,0,0)$, $\\mathbf o^\\top E=$ hàng 1 $=(3, 1)$. Số parameter: 5 × 2 = 10; 50,000 × 768 = 38,400,000; 50,257 × 12,288 = 617,558,016 ≈ 617.6 triệu."

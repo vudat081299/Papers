@@ -28,13 +28,16 @@
   var WORDS = B.CORPORA.sennrich.words.map(function (w) { return w[0]; });
   var inp = q('input[data-text]');
 
-  function chip(s, c, bad, title) {
-    return h('span', { class: 'k-token' + (bad ? ' k-token--unknown' : ''), style: bad ? null : '--c: var(' + c + ')', title: title || null }, s);
+  /* id: số thứ tự trong từ điển của cách cắt ấy, in dưới token. Màu: ký tự gốc thẻ trắng, mảnh đã học ngọc (từ 3 ký tự trở lên đậm hơn), ngoài từ điển san hô. */
+  function chip(s, kind, id, title) {
+    return h('span', { class: 'k-token' + (kind === 'raw' ? ' k-token--plain' : kind === 'bad' ? ' k-token--unknown' : ''), title: title || null,
+      style: kind === 'bad' ? '--c: var(--c2)' : kind === 'raw' ? 'min-width: 30px; padding-inline: 6px' : kind === 'long' ? 'background: color-mix(in oklab, var(--viz-3) 46%, var(--viz-card))' : null }, [s, h('small', null, id < 0 ? '—' : String(id))]);
   }
-  function row(title, note, chips) {
+  function bpeId(s) { var i = model.base.indexOf(s); return i >= 0 ? i : model.merges.map(function (r) { return r.out; }).indexOf(s) + model.base.length; }
+  function row(title, note, chips, caret) {
     return h('div', { class: 'k-viz__panel' }, [
       h('p', { class: 'k-label' }, [title, h('span', { style: 'margin-left: var(--s2); text-transform: none; letter-spacing: 0' }, note)]),
-      h('div', { class: 'k-tokens k-mt-0 k-mb-0' }, chips.length ? chips : h('span', { class: 'k-token is-off', 'aria-label': 'no token' }, ' '))
+      h('div', { class: 'k-tokens k-tokens--ids k-mt-0 k-mb-0' }, caret || !chips.length ? chips.concat(h('span', { class: 'k-tokens__caret', 'aria-hidden': 'true' })) : chips)
     ]);
   }
   function paint(src) {
@@ -46,21 +49,21 @@
       if (wi) { cTok.push(gap()); bTok.push(gap()); }
       var known = WORDS.indexOf(w) >= 0;
       if (!known) oov++;
-      wTok.push(chip(known ? w : '[OOV]', '--c1', !known, known ? null : '"' + w + '" is not in the 4-word vocabulary'));
+      wTok.push(chip(known ? w : '[OOV]', known ? 'long' : 'bad', WORDS.indexOf(w), known ? null : '"' + w + '" is not in the 4-word vocabulary'));
       Array.from(w).concat([B.EOW]).forEach(function (ch) {
         var unk = ch !== B.EOW && model.base.indexOf(ch) < 0;
         if (unk) cUnk++;
-        cTok.push(chip(ch, '--ink-4', unk));
+        cTok.push(chip(ch, unk ? 'bad' : 'raw', model.base.indexOf(ch)));
       });
       B.segment(w, model, 10).forEach(function (x) {
-        bTok.push(chip(x.s, x.s.length > 1 && x.s !== B.EOW ? '--c3' : '--ink-4', x.unk));
+        bTok.push(chip(x.s, x.unk ? 'bad' : x.s === B.EOW || x.s.length === 1 ? 'raw' : x.s.length > 2 ? 'long' : 'learned', x.unk ? -1 : bpeId(x.s)));
       });
     });
     V.clear(stage);
     stage.appendChild(h('div', { class: 'k-viz__panels', style: '--k-panel-min: 100%' }, [
       row('Word-level', 'vocabulary: 4 words', wTok),
       row('Character-level', 'vocabulary: 11 symbols', cTok),
-      row('Subword (BPE)', 'vocabulary: 11 + 10 = 21', bTok)]));
+      row('Subword (BPE)', 'vocabulary: 11 + 10 = 21', bTok, true)]));
     function count(list) { return list.filter(function (e) { return e.classList.contains('k-token'); }).length; }
     out('word').textContent = wTok.length + (oov ? ' (' + oov + ' OOV)' : '');
     out('char').textContent = count(cTok) + (cUnk ? ' (' + cUnk + ' unknown)' : '');

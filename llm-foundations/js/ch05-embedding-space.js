@@ -1,7 +1,7 @@
 /* ch05-embedding-space.js — "Không gian embedding 2D và phép tính analogy" (chương 05, mục #embedding). Vector ĐẶT TAY.
    5 điểm trên mặt phẳng [−4, 5] × [−3, 5] vẽ bằng V.scatter: kéo-thả được (bắt lưới 0.5; phím mũi tên khi điểm được chọn bằng Tab),
    nhãn tự tránh nhau và tránh mũi tên. Hình vẽ lại theo bề rộng thật; đơn vị hai trục luôn bằng nhau.
-   ★ = v[B] − v[A] + v[C]; mũi tên A→B và mũi tên song song cùng độ dài từ C. Bảng: cosine và khoảng cách Euclid từ ★ tới mọi từ.
+   ★ = v[B] − v[A] + v[C]; mũi tên A→B (ngọc, liền) và mũi tên song song cùng độ dài từ C (chàm, đứt), hình bình hành A·B·★·C tô nhạt. Bảng: cosine và khoảng cách Euclid từ ★ tới mọi từ.
    Kiểm (content/verify/bpe-embedding.md): mặc định A = đàn ông, B = vua, C = phụ nữ → ★ = (3, 1);
    cos với nữ hoàng 1.000 · vua 0.894 · phụ nữ 0.894 · đàn ông 0.600 · quả táo −0.990. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
@@ -30,8 +30,9 @@
   var st = { a: DEF.a, b: DEF.b, c: DEF.c, exclude: true, pts: WORDS.map(function (w) { return w.v0.slice(); }) };
 
   var plotBox = h('div', { class: 'k-viz__panel' }), tblHost = h('div'), note = h('p', { class: 'k-muted k-mb-0', style: 'margin-top: var(--s2); font-size: var(--fs-sm)' });
-  stage.appendChild(h('div', { class: 'k-viz__panels', style: '--k-panel-min: 280px' }, [plotBox,
-    h('div', { class: 'k-viz__panel' }, [h('p', { class: 'k-label' }, 'From ★ to every word'), tblHost, note])]));
+  plotBox.style.flex = '1 1 370px';
+  stage.appendChild(h('div', { style: 'display: flex; flex-wrap: wrap; gap: var(--s4) var(--s5)' }, [plotBox,
+    h('div', { class: 'k-viz__panel', style: 'flex: 1 1 305px; min-width: 0' }, [h('p', { class: 'k-label' }, 'From ★ to every word'), tblHost, note])]));
 
   function dot(u, v) { return u[0] * v[0] + u[1] * v[1]; }
   function norm(u) { return Math.sqrt(dot(u, u)); }
@@ -63,17 +64,22 @@
     var T = [Bv[0] - A[0] + Cv[0], Bv[1] - A[1] + Cv[1]];
     var seg = function (p, r) { return [x(p[0]), y(p[1]), x(r[0]), y(r[1])]; }, s0 = seg([0, 0], T), s1 = seg(A, Bv), s2 = seg(Cv, T);
     V.clear(under);
+    /* hình bình hành A → B → ★ → C, hai cạnh bên kẻ đứt */
+    V.el('path', { d: 'M' + [s1.slice(0, 2), s1.slice(2), s2.slice(2), s2.slice(0, 2)].join('L') + 'Z', fill: V.css('viz-3'), 'fill-opacity': .15 }, under);
+    [[s1[0], s1[1], s2[0], s2[1]], [s1[2], s1[3], s2[2], s2[3]]].forEach(function (s) {
+      V.el('path', { class: 'k-dash-flow', d: 'M' + s[0] + ',' + s[1] + 'L' + s[2] + ',' + s[3], stroke: V.css('viz-3'), 'stroke-width': 1.25, 'stroke-dasharray': '2 3' }, under);
+    });
     /* góc: tia từ gốc tới ★ */
-    V.el('line', { x1: s0[0], y1: s0[1], x2: s0[2], y2: s0[3], stroke: 'var(--ink-4)', 'stroke-width': 1.25, 'stroke-dasharray': '2 4' }, under);
-    V.vector(under, s1[0], s1[1], s1[2], s1[3], { color: 'var(--c2)', width: 2.25, from: 7, to: 8 });
-    V.vector(under, s2[0], s2[1], s2[2], s2[3], { color: 'var(--c2)', width: 2.25, dash: '6 4', from: 7, to: 10 });
+    V.el('line', { x1: s0[0], y1: s0[1], x2: s0[2], y2: s0[3], stroke: V.css('viz-axis'), 'stroke-width': 1.25, 'stroke-dasharray': '2 4' }, under);
+    V.vector(under, s1[0], s1[1], s1[2], s1[3], { color: 'c1', width: 2.6, from: 7, to: 8, head: 11 });
+    V.vector(under, s2[0], s2[1], s2[2], s2[3], { color: 'c3', width: 2.6, dash: '6 4', from: 7, to: 11, head: 11 });
     var pts = WORDS.map(function (w, i) {
       var role = [i === st.a && 'A', i === st.b && 'B', i === st.c && 'C'].filter(Boolean).join(', ');
-      return { id: String(i), x: P[i][0], y: P[i][1], r: 6, mark: 'ring', drag: true, color: role ? 'var(--c2)' : 'var(--ink-3)', label: w.id + (role ? ' · ' + role : ''),
+      return { id: String(i), x: P[i][0], y: P[i][1], r: 6.5, drag: true, color: role ? 'c1' : 'viz-axis', label: w.id + (role ? ' · ' + role : ''),
         aria: w.id + ' (' + w.en + ')', prefer: i === st.a || i === st.c ? ['n', 'ne', 'nw'] : ['e', 'n', 'ne', 'nw'] };
     });
     if (T[0] >= X[0] && T[0] <= X[1] && T[1] >= Y[0] && T[1] <= Y[1]) {
-      pts.push({ id: 'star', x: T[0], y: T[1], r: 7, mark: 'star', color: 'var(--c1)', label: '★ ' + pt(T), labelColor: 'var(--c1)', prefer: ['s', 'se', 'sw'] });
+      pts.push({ id: 'star', x: T[0], y: T[1], r: 7.5, mark: 'star', on: true, color: 'c3', label: '★ ' + pt(T), labelColor: V.textColor('c3'), prefer: ['s', 'se', 'sw'] });
     }
     var av = { segs: [s0.concat(1), s1.concat(3), s2.concat(3), [x(0), y.range[0], x(0), y.range[1], 1], [x.range[0], y(0), x.range[1], y(0), 1]] };   // nhãn tránh cả hai trục
     if (sc) sc.update(pts, av); else sc = V.scatter(svg, pts, Object.assign({ x: x, y: y, step: 0.5, onMove: move, box: { x0: x.range[0] + 2, y0: 2, x1: svg.W - 2, y1: y.range[0] - 2 } }, av));
