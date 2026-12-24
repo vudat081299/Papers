@@ -17,7 +17,7 @@
   border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2);
   transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
-.k-index__pic { display: grid; place-items: center; border-right: 1px solid var(--line-2); background: linear-gradient(var(--th-bg), var(--th-bg-2)); }
+.k-index__pic { display: grid; place-items: center; border-right: 1px solid var(--line-2); background: linear-gradient(var(--viz-bg), var(--viz-bg-2)); }
 .k-index__pic svg { display: block; width: 100%; height: auto; }
 .k-index__text { display: grid; align-content: center; gap: var(--s1); padding: var(--s3) var(--s4); }
 .k-index--tiles .k-index__name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); font: 650 var(--fs-body)/1.3 var(--display); }

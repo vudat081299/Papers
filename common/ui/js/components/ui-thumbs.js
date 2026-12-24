@@ -1,5 +1,5 @@
 /* components/ui-thumbs.js — hình thu nhỏ của các component giao diện (nút, bảng, popup…), cùng ngôn ngữ với gallery-thumbs.js (hình của các diagram).
-   Khung 200 × 128, vùng vẽ 14…186 × 12…116, không chữ: chữ thay bằng vạch tb(). Màu: token --th-* gọi bằng tên ngắn: g1…g5, a / a1 (san hô, chỗ đang nói tới),
+   Khung 200 × 128, vùng vẽ 14…186 × 12…116, không chữ: chữ thay bằng vạch tb(). Màu: token --viz-* gọi bằng tên ngắn: g1…g5, a / a1 (san hô, chỗ đang nói tới),
    card, edge, grid, axis, ink, mute, shadow. Thêm hình: T['tên'] = function () { return chuỗi phần tử; }.
    Tên không trùng với gallery-thumbs.js.
    Xuất: Kit.uiThumbs.svg(tên) → chuỗi SVG ('' khi không có tên ấy), names(). gallery.js tìm ở đây trước, rồi tới gallery-thumbs.js. */
@@ -8,7 +8,8 @@ Kit.define('ui-thumbs', function () {
   var ATTR = { f: 'fill', fo: 'fill-opacity', s: 'stroke', w: 'stroke-width', da: 'stroke-dasharray', o: 'opacity', k: 'class', tf: 'transform' };
   var uid = 0;
   function n2(v) { return Math.round(v * 100) / 100; }
-  function col(c) { return c === 'none' || c.slice(0, 3) === 'url' ? c : 'var(--th-' + c + ')'; }
+  var V = { g1: '1', g2: '2', g3: '3', g4: '4', g5: '5', a: 'hot', a1: 'hot-soft', b: 'alt', b1: 'alt-soft' };
+  function col(c) { return c === 'none' || c.slice(0, 3) === 'url' ? c : 'var(--viz-' + (V[c] || c) + ')'; }
   function el(tag, geo, a) {
     var s = '<' + tag, k;
     for (k in geo) s += ' ' + k + '="' + (typeof geo[k] === 'number' ? n2(geo[k]) : geo[k]) + '"';
