@@ -4,21 +4,21 @@
 .k-hist-source__in > * { min-width: 0; }
 .k-hist-source__in.is-tall { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
 .k-hist-source__stack { display: grid; }
-.k-hist-source__sheet { grid-area: 1 / 1; padding: var(--s5) var(--s5) var(--s4); border: 1px solid var(--viz-edge); border-radius: 3px; background: var(--viz-card); box-shadow: 3px 3px 0 -1px var(--viz-card), 3px 3px 0 0 var(--viz-edge), 0 6px 14px -6px var(--viz-shadow); color: var(--ink); font: 400 17px/1.85 "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", Georgia, serif; user-select: text; -webkit-user-select: text; transition: opacity var(--dur) var(--ease); }
+.k-hist-source__sheet { grid-area: 1 / 1; padding: var(--s5) var(--s5) var(--s4); border: 1px solid var(--viz-edge); border-radius: var(--r-2xs); background: var(--viz-card); box-shadow: 3px 3px 0 -1px var(--viz-card), 3px 3px 0 0 var(--viz-edge), 0 6px 14px -6px var(--viz-shadow); color: var(--ink); font: 400 17px/1.85 "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif", Georgia, serif; user-select: text; -webkit-user-select: text; transition: opacity var(--dur) var(--ease); }
 .k-hist-source__sheet:lang(zh) { font-family: "Songti SC", "Noto Serif CJK TC", "Noto Serif TC", SimSun, serif; font-size: 19px; line-height: 2.05; }
 .k-hist-source__sheet.is-off { visibility: hidden; opacity: 0; }
 .k-hist-source__sheet p { margin: 0 0 var(--s3) !important; }
 .k-hist-source__sheet p:last-child { margin: 0 !important; }
-.k-hist-source__mark { display: inline; margin: 0; padding: 1px 1px 2px; border: 0; border-radius: 3px; background: linear-gradient(var(--viz-2), var(--viz-2)) 0 100% / 100% 2px no-repeat, color-mix(in oklab, var(--viz-1) 60%, transparent); color: inherit; font: inherit; text-align: inherit; cursor: pointer; user-select: text; -webkit-user-select: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color var(--dur) var(--ease); }
+.k-hist-source__mark { display: inline; margin: 0; padding: 1px 1px 2px; border: 0; border-radius: var(--r-2xs); background: linear-gradient(var(--viz-2), var(--viz-2)) 0 100% / 100% 2px no-repeat, color-mix(in oklab, var(--viz-1) 60%, transparent); color: inherit; font: inherit; text-align: inherit; cursor: pointer; user-select: text; -webkit-user-select: text; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color var(--dur) var(--ease); }
 .k-hist-source__mark sup { margin-left: 2px; color: var(--accent-strong); font: 650 11px/0 var(--mono); }
 @media (hover: hover) { .k-hist-source__mark:hover { background-color: var(--viz-1); } }
 .k-hist-source__mark[aria-pressed=true] { background: linear-gradient(var(--c2), var(--c2)) 0 100% / 100% 2px no-repeat, var(--viz-hot-soft); }
 .k-hist-source__mark[aria-pressed=true] sup { color: color-mix(in oklab, var(--c2) 66%, var(--ink)); }
 .k-hist-source__pic { position: relative; overflow: hidden; border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); }
 .k-hist-source__pic img { display: block; width: 100%; height: auto; margin: 0; border: 0; border-radius: 0; }
-.k-hist-source__spot { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); padding: 0; border: 1.5px solid var(--viz-3); border-radius: 6px; background: transparent; box-shadow: 0 0 0 1px color-mix(in srgb, var(--viz-card) 45%, transparent); cursor: pointer; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
-.k-hist-source__spot > span { position: absolute; top: -1px; left: -1px; display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: 6px 0; background: var(--accent); color: var(--on-accent); font: 650 12px/1 var(--mono); }
-.k-hist-source__spot.is-small > span { top: 50%; left: 100%; margin: -11px 0 0 5px; border-radius: 6px; }
+.k-hist-source__spot { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); padding: 0; border: 1.5px solid var(--viz-3); border-radius: var(--r-box); background: transparent; box-shadow: 0 0 0 1px color-mix(in srgb, var(--viz-card) 45%, transparent); cursor: pointer; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.k-hist-source__spot > span { position: absolute; top: -1px; left: -1px; display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: var(--r-box) 0; background: var(--accent); color: var(--on-accent); font: 650 12px/1 var(--mono); }
+.k-hist-source__spot.is-small > span { top: 50%; left: 100%; margin: -11px 0 0 5px; border-radius: var(--r-box); }
 @media (pointer: coarse) { .k-hist-source__spot.is-small::after { content: ""; position: absolute; inset: -14px -5px; } }
 @media (hover: hover) { .k-hist-source__spot:hover { background: color-mix(in srgb, var(--c1) 22%, transparent); } }
 .k-hist-source__spot[aria-pressed=true] { border: 2px solid var(--c2); background: color-mix(in srgb, var(--c2) 24%, transparent); }

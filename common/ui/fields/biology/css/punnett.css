@@ -39,6 +39,6 @@
 @media (hover: hover) { .k-bio-punnett__ph button:not([aria-pressed=true]):hover { background: var(--chip); } }
 @media (pointer: coarse) { .k-bio-punnett__ph button { min-height: var(--h-touch); } }
 .k-bio-punnett__ge { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.k-bio-punnett__ge li { margin: 0 !important; padding: 3px 9px; border: 1px solid var(--viz-edge); border-radius: var(--r-pill); background: var(--viz-card); color: var(--ink); font-size: 15px; line-height: 1.4; }
+.k-bio-punnett__ge li { margin: 0 !important; background: var(--viz-card); color: var(--ink); font-size: var(--fs-sm); }
 .k-bio-punnett__ge b { color: var(--ink-3); font: 600 12px/1 var(--mono); }
 @media (max-width: 640px) { .k-bio-punnett__in { grid-template-columns: minmax(0, 1fr); padding: 0; } }

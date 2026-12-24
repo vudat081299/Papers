@@ -26,9 +26,9 @@
 .is-stress .k-lang-verse__foot.is-on { box-shadow: inset 0 0 0 1.5px var(--accent-strong); }
 .is-tone .k-lang-verse__line { padding-bottom: 14px; }
 .is-tone .k-lang-verse__foot { padding-top: 26px; }
-.is-tone .k-lang-verse__s { padding: 2px 4px; border-radius: 6px; user-select: text; -webkit-user-select: text; cursor: pointer; --ring-gap: 0px; }
+.is-tone .k-lang-verse__s { padding: 2px 4px; border-radius: var(--r-box); user-select: text; -webkit-user-select: text; cursor: pointer; --ring-gap: 0px; }
 .is-tone .k-lang-verse__s::before { top: -20px; font: 600 12px/20px var(--mono); }
-.is-tone .k-lang-verse__s.is-rule::before { left: 50%; right: auto; width: 20px; height: 18px; margin-left: -10px; top: -19px; border-radius: 6px; background: color-mix(in oklab, var(--viz-2) 60%, var(--viz-card)); color: var(--ink); line-height: 18px; }
+.is-tone .k-lang-verse__s.is-rule::before { left: 50%; right: auto; width: 20px; height: 18px; margin-left: -10px; top: -19px; border-radius: var(--r-box); background: color-mix(in oklab, var(--viz-2) 60%, var(--viz-card)); color: var(--ink); line-height: 18px; }
 .is-tone .k-lang-verse__s.is-off::before { background: var(--viz-hot); color: var(--ink); }
 .is-tone .k-lang-verse__s.is-rhyme { background: var(--viz-hot-soft); box-shadow: inset 0 0 0 1.2px var(--viz-hot); }
 .is-tone .k-lang-verse__s.is-on { box-shadow: inset 0 0 0 1.8px var(--accent-strong); }

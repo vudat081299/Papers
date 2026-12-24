@@ -10,7 +10,7 @@
 .k-lang-annotated__gap { height: var(--s4); }
 .k-lang-annotated .k-lang-annotated__src { margin: var(--s4) 0 0 30px; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
 .k-lang-annotated [dir=rtl] + .k-lang-annotated__src { margin: var(--s4) 30px 0 0; text-align: right; }
-.k-lang-annotated__m { padding: 2px 2px 1px; border-radius: 4px 4px 0 0; text-decoration: underline var(--l) var(--c); text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-skip-ink: none; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; --ring-gap: 0px; }
+.k-lang-annotated__m { padding: 2px 2px 1px; border-radius: var(--r-xs) var(--r-xs) 0 0; text-decoration: underline var(--l) var(--c); text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-skip-ink: none; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; --ring-gap: 0px; }
 .k-lang-annotated__tail { position: relative; padding-inline-end: 9px; }
 .k-lang-annotated__tail[data-long] { padding-inline-end: 16px; }
 .k-lang-annotated__tail:not(:has(ruby)) { white-space: nowrap; }
@@ -24,7 +24,7 @@
 .k-lang-annotated__notes > li.is-on { border-color: color-mix(in oklab, var(--c) 70%, var(--ink-3)); background: color-mix(in oklab, var(--c) 10%, var(--viz-card)); }
 .k-lang-annotated__notes > li.is-out { opacity: var(--dim); }
 .k-lang-annotated__b { display: flex; align-items: center; gap: var(--s2); width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font-size: var(--fs-md); line-height: 1.4; text-align: left; cursor: pointer; }
-.k-lang-annotated__n { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border: 1.5px solid var(--c); border-radius: 50%; color: var(--ink); font: 650 12px/1 var(--mono); }
+.k-lang-annotated__n { --num-c: var(--c); --num-bg: transparent; --num-ink: var(--ink); }
 .is-on > .k-lang-annotated__b > .k-lang-annotated__n { background: color-mix(in oklab, var(--c) 30%, var(--viz-card)); }
 .k-lang-annotated__notes p { margin: 2px 0 0 30px !important; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.55; }
 .k-lang-annotated__bar { padding: var(--s2) var(--s4); border-top: 1px solid var(--line-2); }

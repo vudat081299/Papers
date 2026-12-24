@@ -11,6 +11,6 @@ Kit.define('bio-code', function () {
     aa: aa, group: GROUP, code: code,
     of: function (codon) { return aa[code[codon.toUpperCase().replace(/U/g, 'T')]]; },              // 'GAG' | 'gag' | 'AUG' → {one, abbr, name, g, group}
     same: function (one) { return Object.keys(code).filter(function (c) { return code[c] === one; }).map(function (c) { return c.replace(/T/g, 'U'); }); },
-    legend: function (Kit) { return Kit.h('div', { class: 'k-bio-aa-legend', lang: 'en' }, Object.keys(GROUP).map(function (g) { return Kit.h('span', null, [Kit.h('i', { class: 'k-bio-aa', 'data-g': g, 'aria-hidden': 'true' }), GROUP[g]]); })); }
+    legend: function (Kit) { return Kit.h('ul', { class: 'k-legend k-legend--stage', lang: 'en' }, Object.keys(GROUP).map(function (g) { return Kit.h('li', null, [Kit.h('i', { class: 'k-bio-aa', 'data-g': g, 'aria-hidden': 'true' }), GROUP[g]]); })); }
   };
 });

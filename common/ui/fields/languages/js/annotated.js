@@ -33,7 +33,7 @@ Kit.define('lang-annotated', function (Kit) {
     }));
     var list = Kit.h('ol', { class: 'k-lang-annotated__notes' }, notes.map(function (n, i) {
       var li = Kit.h('li', { style: look(n) }, [
-        Kit.h('button', { class: 'k-lang-annotated__b', type: 'button', 'aria-pressed': 'false', onclick: function () { pick(i); } }, [Kit.h('span', { class: 'k-lang-annotated__n' }, String(i + 1)), Kit.h('b', { lang: 'en' }, n.title || n.kind || 'Note')]),
+        Kit.h('button', { class: 'k-lang-annotated__b', type: 'button', 'aria-pressed': 'false', onclick: function () { pick(i); } }, [Kit.h('span', { class: 'k-num k-lang-annotated__n' }, String(i + 1)), Kit.h('b', { lang: 'en' }, n.title || n.kind || 'Note')]),
         Kit.h('p', null, n.text || '')]);
       items.push(li); return li;
     }));

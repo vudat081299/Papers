@@ -100,10 +100,10 @@ Kit.define('bio-pedigree', function (Kit) {
       if (mode && !/dominant/i.test(mode) || list.some(function (p) { return p.carrier; })) it.push([{ sex: 'F', carrier: 1 }, 'Carrier']);
       if (fam.some(function (F) { return F.related; })) it.push(['=', 'Related couple']);
       if (list.some(function (p) { return p.dead; })) it.push([{ sex: 'M', dead: 1 }, 'Deceased']);
-      return Kit.h('div', { class: 'k-bio-ped__key', lang: 'en' }, it.map(function (x) {
+      return Kit.h('ul', { class: 'k-legend k-legend--stage', lang: 'en' }, it.map(function (x) {
         var s = V.el('svg', { class: 'k-svg', viewBox: '0 0 20 20', width: 20, height: 20, 'aria-hidden': 'true' });
         if (x[0] === '=') V.el('path', { class: 'k-bio-ped__l', d: 'M2 8H18M2 12H18' }, s); else mark(s, x[0], 10, 10, 6.5);
-        return Kit.h('span', null, [s, x[1]]);
+        return Kit.h('li', null, [s, x[1]]);
       }));
     }
     f.draw(function (w) {

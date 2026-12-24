@@ -35,7 +35,7 @@ Kit.define('bio-phylo', function (Kit) {
     }).concat(tips.map(function (t) { return { title: t.name, tag: (sp[t.name] || {}).latin, text: ((sp[t.name] || {}).text ? sp[t.name].text + ' ' : '') + 'Bấm thêm một loài để tìm tổ tiên chung.' }; })), 'Bấm hai loài để tìm tổ tiên chung gần nhất.');
     var box = Kit.h('div', { class: 'k-bio-phy' });
     f.stage.appendChild(box);
-    if (traits.length) f.stage.appendChild(Kit.h('ol', { class: 'k-bio-phy__key', lang: 'en' }, traits.map(function (t, i) { return Kit.h('li', null, [Kit.h('b', null, String(i + 1)), t.label]); })));
+    if (traits.length) f.stage.appendChild(Kit.h('ol', { class: 'k-legend k-legend--stage k-bio-phy__key', lang: 'en' }, traits.map(function (t, i) { return Kit.h('li', null, [Kit.h('b', { class: 'k-num k-num--sm' }, String(i + 1)), t.label]); })));
     V.ui(f.fig, { ui: info });
     function chain(n) { var a = []; for (; n; n = n.up) a.push(n); return a; }
     function mrca() { if (sel.length < 2) return null; var a = chain(sel[0]); return chain(sel[1]).filter(function (n) { return a.indexOf(n) >= 0; })[0]; }

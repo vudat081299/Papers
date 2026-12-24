@@ -117,7 +117,7 @@ Kit.define('phys', function (Kit) {
   };
 
   P.table = function (head, caption) {
-    var body = Kit.h('tbody'), t = Kit.h('table', { class: 'k-phys-table' }, [Kit.h('caption', { class: 'k-sr' }, caption), Kit.h('thead', null, Kit.h('tr', null, head.map(function (h) { return Kit.h('th', { scope: 'col' }, h); }))), body]);
+    var body = Kit.h('tbody'), t = Kit.h('table', { class: 'k-viz-table k-phys-table' }, [Kit.h('caption', { class: 'k-sr' }, caption), Kit.h('thead', null, Kit.h('tr', null, head.map(function (h) { return Kit.h('th', { scope: 'col' }, h); }))), body]);
     t.fill = function (rows, o) {
       o = o || {};
       var had = Kit.$$('button', body).indexOf(document.activeElement);

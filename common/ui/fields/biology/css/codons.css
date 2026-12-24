@@ -8,7 +8,7 @@
 .k-bio-codons__t th { color: var(--ink-2); font: 650 var(--fs-sm)/1.6 var(--mono); text-align: center; }
 .k-bio-codons__t :is(thead td, tbody th) { width: 18px; }
 .k-bio-codons__t tbody td { padding: 3px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--viz-card); }
-.k-bio-codons__t button { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; min-height: 24px; padding: 0 10px; border: 1.5px solid transparent; border-radius: 5px; background: color-mix(in oklab, var(--g, var(--viz-2)) var(--gp, 40%), var(--viz-card)); color: var(--ink); font: 500 12.5px/1 var(--mono); transition: opacity var(--dur) var(--ease); }
+.k-bio-codons__t button { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: 100%; min-height: 24px; padding: 0 10px; border: 1.5px solid transparent; border-radius: var(--r-box); background: color-mix(in oklab, var(--g, var(--viz-2)) var(--gp, 40%), var(--viz-card)); color: var(--ink); font: 500 12.5px/1 var(--mono); transition: opacity var(--dur) var(--ease); }
 .k-bio-codons__t button + button { margin-top: 2px; }
 .k-bio-codons__t button b { color: inherit; font: 650 12px/1 var(--sans); }
 .k-bio-codons__t [data-g=p] { --g: var(--viz-alt); --gp: 17%; }

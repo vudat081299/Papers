@@ -19,12 +19,12 @@ Kit.define('bio-foodweb', function (Kit) {
     var svg = V.el('svg', { class: 'k-svg k-bio-web__lines', 'aria-hidden': 'true' }), box = Kit.h('div', { class: 'k-bio-web' });
     d.levels.slice().reverse().forEach(function (l) {
       box.appendChild(Kit.h('div', { class: 'k-bio-web__row', role: 'group', 'aria-label': l.name }, [Kit.h('span', { class: 'k-bio-web__l', lang: 'en' }, l.name), Kit.h('div', { class: 'k-bio-web__in' }, l.items.map(function (s) {
-        s.el = Kit.h('button', { class: 'k-bio-web__s', type: 'button', lang: 'en', 'aria-pressed': 'false', onclick: function () { cur = cur === s ? null : s; paint(); } }, s.name);
+        s.el = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--pill k-bio-web__s', type: 'button', lang: 'en', 'aria-pressed': 'false', onclick: function () { cur = cur === s ? null : s; paint(); } }, s.name);
         return s.el;
       }))]));
     });
     f.stage.appendChild(box); box.prepend(svg);
-    f.stage.appendChild(Kit.h('div', { class: 'k-bio-web__key', lang: 'en' }, [['is-food', 'its food'], ['is-by', 'eats it']].map(function (k) { return Kit.h('span', null, [Kit.h('i', { class: k[0], 'aria-hidden': 'true' }), k[1]]); })));
+    f.stage.appendChild(Kit.h('ul', { class: 'k-legend k-legend--stage k-legend--center', lang: 'en' }, [['viz-4', 'its food'], ['viz-hot', 'eats it']].map(function (k) { return Kit.h('li', null, [Kit.h('i', { class: 'k-swatch k-swatch--line', style: '--c: var(--' + k[0] + ')', 'aria-hidden': 'true' }), k[1]]); })));
     V.ui(f.fig, { ui: info });
     links.forEach(function (l) { l.g = V.el('g', { class: 'k-bio-web__e' }, svg); l.p = V.el('path', null, l.g); l.h = V.el('path', { class: 'k-bio-web__h', d: 'M-8 -4.5L0 0L-8 4.5Z' }, l.g); });
     function place() {

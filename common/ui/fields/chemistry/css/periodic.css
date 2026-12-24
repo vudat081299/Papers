@@ -4,7 +4,7 @@
 .k-chem-periodic__scroll { min-width: 0; margin: calc(-1 * var(--s1)); padding: var(--s1); overflow-x: auto; }
 .k-chem-periodic__grid { display: grid; grid-template-columns: 14px repeat(var(--n), minmax(34px, 1fr)); grid-template-rows: 16px repeat(7, 42px) 10px repeat(2, 42px); gap: 2px; min-width: 100%; width: max-content; }
 .k-chem-periodic__no { align-self: center; color: var(--ink-3); font: 500 11px/1 var(--mono); text-align: center; }
-.k-chem-periodic__el, .k-chem-periodic__f, .k-chem-periodic__tile { border: 1px solid color-mix(in oklab, var(--c) 34%, var(--viz-edge)); border-radius: 5px; background: color-mix(in oklab, var(--c) var(--p), var(--viz-card)); color: var(--ink); }
+.k-chem-periodic__el, .k-chem-periodic__f, .k-chem-periodic__tile { border: 1px solid color-mix(in oklab, var(--c) 34%, var(--viz-edge)); border-radius: var(--r-box); background: color-mix(in oklab, var(--c) var(--p), var(--viz-card)); color: var(--ink); }
 .k-chem-periodic__el { --ring-gap: 0px; position: relative; display: grid; align-content: center; justify-items: center; gap: 1px; min-width: 0; padding: 0; line-height: 1; transition: opacity var(--dur) var(--ease), background var(--dur) var(--ease); }
 .k-chem-periodic__el small { color: var(--ink-2); font: 500 11px/1 var(--sans); font-variant-numeric: tabular-nums; }
 .k-chem-periodic__el b { font: 650 15px/1.1 var(--sans); }
@@ -39,7 +39,7 @@
 .k-chem-periodic__legend > .is-off { visibility: hidden; }
 .k-chem-periodic__fams { display: flex; flex-wrap: wrap; gap: 2px; }
 .k-chem-periodic__fams button { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 var(--s2); border: 1px solid transparent; border-radius: var(--r-pill); background: none; color: var(--ink-2); font-size: 13px; line-height: 1.2; }
-.k-chem-periodic__fams i { width: 14px; height: 14px; border: 1px solid color-mix(in oklab, var(--c) 60%, var(--viz-card)); border-radius: 4px; background: color-mix(in oklab, var(--c) var(--p), var(--viz-card)); }
+.k-chem-periodic__fams i { width: 14px; height: 14px; border: 1px solid color-mix(in oklab, var(--c) 60%, var(--viz-card)); border-radius: var(--r-xs); background: color-mix(in oklab, var(--c) var(--p), var(--viz-card)); }
 .k-chem-periodic__fams button[aria-pressed=true] { border-color: var(--accent-strong); background: var(--accent-soft); color: var(--ink); }
 @media (hover: hover) { .k-chem-periodic__fams button:not([aria-pressed=true]):hover { background: var(--chip); } }
 .k-chem-periodic__scale { display: flex; align-items: center; gap: var(--s2); color: var(--ink-2); font: 500 var(--fs-xs)/1.4 var(--mono); }

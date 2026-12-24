@@ -20,7 +20,7 @@
 .k-econ-payoff__pay--2 { top: 9%; right: 7%; }
 :is(.is-3, .is-4) .k-econ-payoff__pay { min-width: 28px; padding: 1px 5px; font-size: 15px; }
 .k-econ-payoff__pay.is-best { border-color: var(--c); background: color-mix(in oklab, var(--c) 20%, var(--viz-card)); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
-.k-econ-payoff__nash { position: absolute; top: 50%; left: 50%; padding: 2px 9px; border-radius: var(--r-pill); background: var(--c3); color: var(--viz-card); font: 650 11px/1.5 var(--sans); transform: translate(-50%, -50%); }
+.k-econ-payoff__nash { position: absolute; top: 50%; left: 50%; background: var(--c3); color: var(--viz-card); transform: translate(-50%, -50%); }
 .k-econ-payoff__cell.is-nash { border-color: var(--c3); box-shadow: 0 0 0 2px var(--c3); }
 .k-econ-payoff__facts { margin: 0 !important; }
 .k-econ-payoff__facts > div { display: grid; align-content: center; min-height: 47px; padding: 5px 0; border-bottom: 1px solid var(--line-2); }

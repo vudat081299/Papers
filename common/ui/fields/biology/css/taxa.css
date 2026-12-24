@@ -19,7 +19,7 @@
 .k-bio-tax__c[aria-pressed=true] { border-color: var(--accent-strong); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-2) 38%, transparent); }
 .k-bio-iucn { margin-top: var(--s2); max-width: 260px; }
 .k-bio-iucn__bar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
-.k-bio-iucn__bar span { display: grid; place-items: center; height: 22px; border-radius: 4px; background: var(--chip); color: var(--ink-3); font: 600 11px/1 var(--sans); }
+.k-bio-iucn__bar span { display: grid; place-items: center; height: 22px; border-radius: var(--r-xs); background: var(--chip); color: var(--ink-3); font: 600 11px/1 var(--sans); }
 .k-bio-iucn__bar .is-on { background: var(--viz-5); color: var(--viz-card); }
 .k-bio-iucn__bar .is-on:is([data-s=VU], [data-s=EN], [data-s=CR]) { background: color-mix(in oklab, var(--viz-hot) 62%, var(--ink)); }
 .k-bio-iucn__bar .is-on:is([data-s=EW], [data-s=EX]) { background: var(--ink); }

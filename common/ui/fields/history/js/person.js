@@ -29,7 +29,7 @@ Kit.define('hist-person', function (Kit) {
         Kit.h('dl', null, facts.map(function (r) { return Kit.h('div', null, [Kit.h('dt', null, r[0]), Kit.h('dd', null, r[1])]); }))])]));
     var strip = Kit.h('div', { class: 'k-hist-person__life' }); f.stage.appendChild(strip);
     var rows = ev.map(function (e, i) {
-      return Kit.h('button', { type: 'button', class: 'k-hist-person__ev', 'aria-pressed': 'false', onclick: function () { cur = cur === i ? null : i; paint(); } }, [Kit.h('i', { 'aria-hidden': 'true' }, String(i + 1)), Kit.h('span', null, [Kit.h('b', null, e.e.title), Kit.h('small', null, Y.fmt({ y: e.p.y, approx: e.p.approx }, ce) + ' · ' + when(e.p).replace('–', '\u2060–\u2060'))])]);
+      return Kit.h('button', { type: 'button', class: 'k-hist-person__ev', 'aria-pressed': 'false', onclick: function () { cur = cur === i ? null : i; paint(); } }, [Kit.h('i', { class: 'k-num k-num--sm k-num--solid', 'aria-hidden': 'true' }, String(i + 1)), Kit.h('span', null, [Kit.h('b', null, e.e.title), Kit.h('small', null, Y.fmt({ y: e.p.y, approx: e.p.approx }, ce) + ' · ' + when(e.p).replace('–', '\u2060–\u2060'))])]);
     });
     f.stage.appendChild(Kit.h('div', { class: 'k-hist-person__evs' }, rows));
 

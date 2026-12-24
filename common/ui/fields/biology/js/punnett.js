@@ -91,7 +91,7 @@ Kit.define('bio-punnett', function (Kit) {
         btn.addEventListener('click', function () { pin = pin === p ? null : p; mark(pin); });
         return Kit.h('li', null, btn);
       }))]);
-      var ge = Kit.h('ul', { class: 'k-bio-punnett__ge' }, K.map(function (k) { return Kit.h('li', null, [Kit.h('b', null, String(gs[k].n)), ' ', geno(gs[k].g)]); }));
+      var ge = Kit.h('ul', { class: 'k-bio-punnett__ge' }, K.map(function (k) { return Kit.h('li', { class: 'k-chip k-chip--outline' }, [Kit.h('b', null, String(gs[k].n)), geno(gs[k].g)]); }));
       return Kit.h('div', { class: 'k-bio-punnett__res' }, [rows('Phenotypes', { node: ph, n: pn, g: pn.reduce(gcd) }), rows('Genotypes', { node: ge, n: kn, g: kn.reduce(gcd) })]);
     }
     /* Bản ẩn của phép lai cho nhiều kết quả nhất: giữ chiều cao, đổi bố mẹ thì hình không co giãn. */
