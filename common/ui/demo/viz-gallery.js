@@ -260,7 +260,7 @@
       var svg = V.svg(d.stage, { w: W, h: 330, minFont: true, label: 'Data and generator densities; arrows map z to G of z' }), f = V.frame(svg, { m: { l: 52, r: 14, t: 12, b: 122 } });
       var x = V.linear([-4, 7], [f.x0, f.x1]), y = V.linear([0, 1], [f.y0, f.y1]), z = V.linear([-4, 7], [f.x0, f.x1]);
       V.axes(svg, { x: x, y: y, frame: f, xTicks: 6, yTicks: 4, yLabel: 'density' });
-      V.numberLine(svg, { x: z, y: 298, ticks: [-2, -1, 0, 1, 2], name: 'z' }); V.text(svg, f.x0 - 10, f.y0 + 20, 'x', { 'text-anchor': 'end', class: 'k-t-strong' });
+      V.numberLine(svg, { x: z, y: 298, ticks: [-2, -1, 0, 1, 2], name: 'z' }); V.text(svg, f.x0 - 26, f.y0 + 16, 'x', { 'text-anchor': 'end' });
       var dyn = V.clip(svg, { x: f.x0, y: f.y1, width: f.w, height: 302 - f.y1 });
       run = function () {
         V.clear(dyn);
@@ -389,7 +389,7 @@
   D.quantize = function (d) {
     var W_ = [-0.82, -0.31, 0.06, 0.44, 0.93], bits = 3, btn = Kit.$$('[data-bits]', d.fig), run;
     d.redraw(function (W) {
-      var svg = V.svg(d.stage, { w: W, h: 210, minFont: true, label: 'Weights on a number line and the nearest quantization level' }), x = V.linear([-1, 1], [40, W - 24]), y = V.linear([0, 1], [150, 62]);
+      var svg = V.svg(d.stage, { w: W, h: 184, minFont: true, label: 'Weights on a number line and the nearest quantization level' }), x = V.linear([-1, 1], [40, W - 24]), y = V.linear([0, 1], [150, 62]);
       var ax = V.el('g', null, svg), lk = V.el('g', null, svg), sc;
       V.text(svg, 6, 66, 'w', { class: 'k-t-strong' }); V.text(svg, 6, 154, 'ŵ', { class: 'k-t-strong' });
       run = function () {
@@ -480,6 +480,60 @@
     P.addEventListener('input', sync); M.addEventListener('change', sync);
     sync();
     V.onResize(box, function () { V.clear(box); bars = null; sync(); }, { min: 8 });
+  };
+
+  /* 21. BPE trên corpus của Sennrich 2016: mỗi lượt gộp cặp liền nhau gặp nhiều nhất (đếm theo tần suất từ; hoà thì cặp gặp trước) */
+  D.bpe = function (d) {
+    var F = [['low', 5], ['lower', 2], ['newest', 6], ['widest', 3]], words, last, rule, vocab;
+    var list = d.q('[data-words]'), body = d.q('tbody'), next = d.q('[data-act=next]');
+    function count() {
+      var seen = {}, L = [];
+      words.forEach(function (w, i) {
+        w.slice(1).forEach(function (b, j) { var k = w[j] + ' ' + b; if (!seen[k]) L.push(seen[k] = { a: w[j], b: b, n: 0 }); seen[k].n += F[i][1]; });
+      });
+      return L.sort(function (p, q) { return q.n - p.n; });   // sort giữ thứ tự gặp khi hoà
+    }
+    function chip(t) { return h('span', { class: 'k-token' + (t === last ? ' is-new' : ''), style: '--c: var(--' + (t === last ? 'c2' : 'ink-4') + ')' }, t); }
+    function sync() {
+      var L = count();
+      V.clear(list); V.clear(body);
+      words.forEach(function (w, i) { list.appendChild(h('div', { class: 'k-tokens' }, w.map(chip).concat(h('small', { class: 'k-muted' }, '× ' + F[i][1])))); });
+      L.slice(0, 4).forEach(function (p, i) { body.appendChild(h('tr', { class: i ? null : 'is-hl' }, [h('td', null, p.a + ' + ' + p.b), h('td', { class: 'num' }, String(p.n))])); });
+      next.disabled = !L.length;
+      d.out('rule', rule); d.out('vocab', String(vocab));
+      d.out('tokens', String(V.sum(words.map(function (w, i) { return w.length * F[i][1]; }))));
+    }
+    function reset() {
+      words = F.map(function (f) { return f[0].split('').concat('_'); });
+      last = null; rule = '—';
+      vocab = new Set([].concat.apply([], words)).size;
+      sync();
+    }
+    d.act('next', function () {
+      var p = count()[0];
+      last = p.a + p.b; rule = p.a + ' + ' + p.b + ' → ' + last; vocab++;
+      words = words.map(function (w) {
+        var o = [];
+        for (var i = 0; i < w.length; i++) { if (w[i] === p.a && w[i + 1] === p.b) { o.push(last); i++; } else o.push(w[i]); }
+        return o;
+      });
+      sync();
+    });
+    d.act('reset', reset);
+    reset();
+  };
+
+  /* 22. Tra embedding: one-hot × E lấy đúng một hàng của E (E chọn tay) */
+  D.lookup = function (d) {
+    var T = ['the', 'cat', 'sat', 'mat'], E = [[0.2, -0.1, 0.4], [0.9, 0.3, -0.5], [-0.3, 0.8, 0.1], [0.7, 0.2, -0.4]], btn = Kit.$$('[data-token]', d.fig);
+    var X = V.matrix(d.q('[data-x]'), [[0, 0, 0, 0]], { label: 'One-hot x', cols: T, digits: 1 }), M = V.matrix(d.q('[data-e]'), E, { label: 'Embedding table E', rows: T, digits: 1 }), Y = V.matrix(d.q('[data-y]'), [[0, 0, 0]], { label: 'Product xE', digits: 1 });
+    function pick(i) {
+      var x = T.map(function (t, j) { return j === i ? 1 : 0; });
+      press(btn, btn[i]); X.set([x]); X.mark(0, i); M.mark(i); Y.set(V.matmul([x], E)); Y.mark(0);
+      d.out('id', String(i));
+    }
+    btn.forEach(function (b, i) { b.addEventListener('click', function () { pick(i); }); });
+    pick(1);
   };
 
   Kit.$$('[data-viz-demo]').forEach(function (fig) {

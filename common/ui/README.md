@@ -34,7 +34,7 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
 | `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
 | `CONTENT-SCHEMA.md` | định dạng file nội dung JSON (mọi loại khối, cú pháp chữ trong dòng) |
-| `demo/` | `content-demo.json` cho mục Content của `kit.html`; `viz-demo.js` (JS của các mẫu trong `kit.html`) |
+| `demo/` | `content-demo.json` cho mục Content của `kit.html`; `viz-demo.js`, `viz-gallery.js` (JS của các hình mẫu trong `kit.html`) |
 
 ## Bộ nạp: markup → module
 
@@ -205,8 +205,9 @@ Thêm: `.k-lead`, `.k-muted`, `.k-label` (nhãn mono chữ hoa), `dl.k-defs` (th
 
 ### So sánh, luồng — `compare.css`, `flow.css`
 
-- `div.k-compare` > hai, ba khối; `.k-compare__good` / `.k-compare__bad` tô viền.
-- `ol.k-flow` (thêm `.k-flow--arrows` có mũi tên) > `li` > `b` tên bước + chữ. `li.is-on` tô bước đang nói.
+- `div.k-compare` > hai, ba khối; `.k-compare__good` / `.k-compare__bad` tô viền. Ba khối: 3 cột, hoặc 1 cột khi hẹp.
+- `ol.k-flow` > `li` > `b` tên bước (đứng đầu) + chữ. `li.is-on` tô bước đang nói.
+- `.k-flow--arrows`: có mũi tên. `.k-flow--plain`: không đánh số (mốc năm, danh sách không theo thứ tự). `.k-flow--pairs`: hai cột, cho bốn bước chữ dài.
 
 ### Thuật ngữ — `term-tooltip.css`, `tooltip.js`
 
@@ -247,8 +248,9 @@ Lớp mờ đóng popup chỉ khi nhấn và thả đều trên nó. `open()` l�
 
 `table.k-table[data-k-sort][data-k-filter="Placeholder…"]`. Cột số: `th.num`, `td.num` (canh phải, `tabular-nums`; cột mà mọi ô
 thân là `td.num` thì kit tự thêm `.num` cho `th`). Bảng rộng hơn khung: mép còn cột mờ dần (scroll-hint, tự gắn; cũng cho công thức). `th[data-sort="none|text|num"]`,
-`td[data-value]` (giá trị sắp xếp khác chữ hiện). Biến thể: `.k-table--sticky-col`, `--compact`, `--nowrap`; hàng `tr.is-hl`.
-Cao tối đa khung cuộn: `style="--k-sheet-max: 50vh"` trên `.k-sheet`. `.k-sheet--flow`: bảng cao theo trang, tiêu đề dính dưới thanh
+`td[data-value]` (giá trị sắp xếp khác chữ hiện). Biến thể: `.k-table--sticky-col`, `--compact`, `--nowrap`; hàng `tr.is-hl` (đang nói tới), `tr.is-bad` (sai; vẫn ghi chữ hoặc ✗ trong ô).
+Cao tối đa khung cuộn: `style="--k-sheet-max: 50vh"` trên `.k-sheet`; bảng trong `.k-details__body` không cuộn dọc trừ khi đặt biến này.
+Bảng không đặt biến, dài hơn khung ≤ 120px: kit gắn `.is-fit`, hiện hết. `.k-sheet--flow`: bảng cao theo trang, tiêu đề dính dưới thanh
 trên, không khung cuộn lồng (bảng hẹp). `.k-table--stack`: ≤ 640px mỗi hàng thành một thẻ, hàng tiêu đề thành dãy nút sắp xếp;
 `td[data-label]` hiện nhãn nhỏ. Màn cảm ứng: nút sắp xếp có vùng chạm ≥ 44px (pseudo-element).
 Ô lọc: so không dấu (`đ` = `d`), không phân biệt hoa thường, mọi ký hiệu coi như dấu cách, `1,400` = `1400`; ô rỗng hiện mọi hàng;
@@ -314,7 +316,7 @@ Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['out
 `.k-arch__res`: đường tắt rẽ khỏi trục phía trên khối đầu rồi vào `.k-arch__add`, dù nút ấy đứng cuối (pre-LN) hay giữa (post-LN); chữ dọc căn giữa đường.
 Hai bên có ray rộng bằng nhau nên mọi mũi tên thẳng một trục. Không có `data-label` thì ray hẹp lại.
 `.k-arch--cols`: nhiều cột cạnh nhau (encoder | decoder), tự xếp dọc trên điện thoại. `.k-arch__box--io`: ô vào / ra (viền đứt).
-Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ). Mẫu đồng bộ với stepper: `llm-foundations/js/ch06-transformer-flow.js`.
+Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ). Mẫu đồng bộ với stepper: `kit.html#demo-arch`.
 
 ### Nút — `button.css` (chỉ CSS)
 
@@ -421,6 +423,7 @@ API: `Kit.dropdown.init(root)` (quét lại; thường không cần), `enhance(s
 `div.k-stepper[aria-label]` > `ol.k-stepper__steps` > `li.k-stepper__step` (h4 + nội dung). Kit thêm vạch tiến độ, Previous / Show all /
 Next, phím ← → (tắt khi Show all). Show all là nút bật / tắt: nhãn cố định, trạng thái ở `aria-pressed`. Nút đang focus bị khoá
 (Next ở bước cuối) thì focus sang nút kia. Đồng bộ hình: `Kit.on('step', d => { if (d.el.id === 'my-stepper') draw(d.index); })`. `Kit.stepper.go(el, i)`.
+Trong `figure.k-viz`: stepper phẳng, thành một hàng của khung hình (không viền riêng); mẫu: `kit.html#demo-arch`.
 
 ### Thẻ bài báo — `paper-card.css`
 
@@ -557,4 +560,78 @@ Chữ SVG trên điện thoại (≥ 11px thật):
    `.k-axis text` (11), `.k-arc-val` (12) với `--k-fk`. `.k-t-fixed`: chữ không phóng (số trong ô heatmap). Cỡ chữ inline
    (`style="font-size:13px"`) không được nhân: dùng class hoặc `calc(13px * var(--k-fk, 1))`. Bật xong thì xem ảnh 390px, dời nhãn chồng nhau
    (JS đo chữ thì nhân với `V.fontK(svg)`).
-Mẫu đầy đủ (gradient descent, attention heatmap, softmax bars, log–log + grouped bars): `demo/viz-demo.js`.
+
+### Hình dựng sẵn trong `Kit.viz`
+
+- Vẽ thứ có trong bảng thì gọi helper, đừng vẽ tay trong trang.
+- `V.innerW(stage)` cho bề rộng viewBox; vẽ lại bằng `V.onResize`; chữ khi ấy luôn ≥ 11px (kèm `minFont: true`).
+- Màu truyền vào là token CSS (`'var(--c1)'`), nên đổi theme không phải vẽ lại.
+- Mọi nhãn của một hình đưa vào một lần gọi (`V.labels`, `V.scatter`, `V.graph`) thì chúng mới tránh được nhau.
+- Chú giải là `V.legend` (HTML dưới hình), không vẽ chú giải trong SVG.
+- Số âm in bằng "−": `V.fmt` và nhãn trục tự làm; chuỗi tự ghép thì bọc `V.minus(s)`.
+- Tìm loại hình: `kit.html`, mục Diagram types; mã: `demo/viz-gallery.js`, `demo/viz-demo.js`.
+
+| Helper | Dùng cho | File |
+|---|---|---|
+| `V.graph(svg, nodes, edges, {arrow, box})` | mạng neuron, computational graph, định tuyến token → expert | `graph.js` |
+| `V.scatter(parent, points, {x, y, step, onMove, segs})` | chấm có tên, kéo 2-D hoặc trên trục số (`drag: 'x'`) | `scatter.js` |
+| `V.labels(parent, items, {box, boxes, segs})`, `V.label(parent, x, y, text, o)` | nhãn tự tránh, kẹp trong khung | `label.js` |
+| `V.segs(points, x, y, width)` | biến đường cong thành vật cản cho nhãn | `label.js` |
+| `V.legend(parent, [{label, kind, color}])` | chú giải đúng nét (line, dash, dot, diamond, band, hatch…) | `legend.js` |
+| `V.marker(parent, kind, cx, cy, {r, color})` | chấm ●, ○, ■, □, ◆, ★ | `marker.js` |
+| `V.vector(parent, x1, y1, x2, y2, {color, from, to})` | mũi tên vector, bỏ qua khi quá ngắn | `marker.js` |
+| `V.cursor(svg, {x, frame, onMove})` | vạch đọc số theo chuột, ngón tay | `cursor.js` |
+| `V.region(parent, [a, b], {x, frame, hatch})` | dải nhạt, vùng ngoại suy gạch chéo | `region.js` |
+| `V.refLine(parent, v, {y, frame, label})` | vạch tham chiếu | `region.js` |
+| `V.boundary(parent, [a, b, c], {x, y, frame})` | đường thẳng a·x + b·y + c = 0 | `region.js` |
+| `V.field(parent, f, {x, y, frame})` | nền vùng quyết định 2-D | `field.js` |
+| `V.tangent(parent, f, a, {x, y, frame, slope})` | tiếp tuyến đã cắt trong khung | `tangent.js` |
+| `V.windowGrid(box, M, {win, gray, onMove})` | kernel trượt trên ảnh, feature map có ô chọn | `window-grid.js` |
+| `V.stride(box, {n, k, p, s})` | dải ô stride, padding | `stride.js` |
+| `V.logBars(parent, values, {x0, x1, y, layers, skip})`, `V.pow10(n)` | cột theo layer trên trục log | `log-bars.js` |
+| `V.numberLine(parent, {x, y, ticks})`, `V.mapArrows(parent, values, f, o)` | trục số, ánh xạ z → x | `map-axis.js` |
+| `V.arch.box / arrow / add / res / group / col / build / mark / link` | sơ đồ khối `.k-arch` theo stepper | `arch.js` |
+| `V.rank(parent, items, {onChange})` | danh sách xếp hạng ↑ ↓ | `rank.js` |
+| `V.clipSeg(seg, frame)`, `V.normal(x, mu, s)`, `V.innerW(el)`, `V.onFontK(svg, node, fn)` | phần tính dùng chung | `clip`, `numeric`, `resize`, `mobile` |
+
+Đồ thị; vá trạng thái tại chỗ, node đang focus không mất focus:
+
+```js
+const g = V.graph(svg, [{ id: 'x', x: 40, y: 60, text: '2', sub: 'x', io: true, onClick: flip }, { id: 'h', x: 240, y: 60, sub: 'h' }],
+  [{ from: 'x', to: 'h', weight: -1.5 }]);
+g.update({ nodes: { h: { text: '3', on: true } }, edges: { 'x-h': { weight: 0.5, dim: false } } });
+```
+
+Chấm kéo được; helper không giữ toạ độ, trang sửa dữ liệu của mình rồi gọi `update`:
+
+```js
+const s = V.scatter(svg, pts, { x, y, step: 0.1, onMove: (id, px, py) => { P[id] = [px, py]; s.update(points()); } });
+```
+
+Đường cong, con trỏ, chú giải:
+
+```js
+const cur = V.cursor(svg, { x, frame: f, onMove: (v) => slider.set(v) });
+cur.set(n, [{ y: y(L(n)), color: 'var(--c1)' }]);
+V.legend(stage, [{ label: 'fit', kind: 'line' }, { label: 'beyond the data', kind: 'hatch', color: 'ink-3' }]);
+```
+
+Sơ đồ khối theo bước:
+
+```js
+const A = V.arch, root = A.build([A.col('Decoder', [A.box('Tokens', { io: true, step: 1 }), A.arrow(), A.res([A.box('FFN', { step: 2 }), A.arrow(), A.add(2)])])]);
+stage.append(root);
+Kit.on('step', (d) => { if (d.el === stepper) A.mark(root, d.index + 1); });
+```
+
+- Tên trục Y dài hoặc số trục rộng: tăng `m.l`; thiếu chỗ thì `V.axes` tự đặt tên nằm ngang phía trên (chừa `m.t` ≥ 20).
+- `V.arch.link` ẩn khi các cột xếp dọc trên điện thoại: ghi quan hệ ấy cả bằng chữ trong `note`.
+
+### Class HTML đi kèm (`css/components/viz-marks.css`)
+
+| Class | Là gì |
+|---|---|
+| `.k-token.is-new` / `.is-active` / `.is-cached` / `.is-off` | token vừa tạo hoặc vừa gộp / đang tính / đọc từ cache / bị bỏ. Đang chọn: `aria-pressed` |
+| `.k-prompt > p.k-prompt-line > span + span.k-prompt-line__tag` | thẻ prompt; `--test`: dòng model viết tiếp |
+| `.k-rank` | do `V.rank` dựng |
+| `.k-swatch--dash`, `--dotted`, `--area`, `--band`, `--hatch`, `--masked`, `--ring`, `--square`, `--box`, `--diamond`, `--star` | mẫu nét của chú giải |

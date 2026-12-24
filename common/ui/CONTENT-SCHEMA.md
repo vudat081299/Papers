@@ -111,6 +111,10 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 ```
 → `div.k-compare > div.k-compare__bad|good`; `ol.k-flow.k-flow--arrows > li(.is-on) > b + chữ` (hoặc `blocks`); `dl.k-defs > dt + dd`.
 
+- `compare`: hai hoặc ba khối. Không có bên đúng, bên sai thì bỏ `kind`.
+- `flow`, `numbered`: `true` đánh số 01, 02…; `false` không đánh. Bỏ trống: đánh số khi có `arrows` và tên bước không bắt đầu bằng số (năm, số thứ tự).
+- `flow` bốn bước, có bước dài hơn 120 ký tự: kit tự xếp 2 × 2 (`.k-flow--pairs`).
+
 ### `math`, `formula`
 
 ```json
@@ -127,13 +131,16 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 {"type": "table", "sheet": true, "variants": ["compact"], "sort": true, "filter": "Filter models…", "num": [1, 2],
  "head": ["Model", "EN-DE", "EN-FR"],
  "rows": [["GNMT + RL", {"text": "24.6", "value": "24.6"}, "39.92"],
-          {"hl": true, "cells": ["**Transformer (big)**", "28.4", "41.8"]}],
+          {"hl": true, "cells": ["**Transformer (big)**", "28.4", "41.8"]},
+          {"bad": true, "cells": ["No attention ✗", "—", "—"]}],
  "caption": "Ghi chú dưới bảng."}
 ```
 → `div.k-sheet > div.k-sheet__scroll > table.k-table.k-table--compact[data-k-sort][data-k-filter]` (bỏ `sheet` thì không bọc;
 `"sheet": "flow"` → `.k-sheet--flow`; `sheetStyle`: `"--k-sheet-max: 50vh"`). `num`: chỉ số cột (từ 0) mang `.num` ở cả `th` và `td`.
 Không có `sheet` → bảng được bọc `div.k-tablewrap[data-k-scroll-x]` (cuộn ngang trên điện thoại, có dấu mờ báo còn nội dung).
 Ô: chuỗi, hoặc `{text | blocks, value → data-value, num (đè cột), th: true (ô tiêu đề trong tbody), colspan, rowspan, label → data-label, sort → data-sort}`.
+Hàng: mảng ô, hoặc `{cells, hl: true}` → `tr.is-hl` (đang nói tới), `{cells, bad: true}` → `tr.is-bad` (sai; trong ô vẫn ghi chữ hoặc ✗).
+`sheetStyle` với `--k-sheet-max`: khung cuộn dọc. Không đặt: bảng chỉ dài hơn khung một chút thì hiện hết, bảng trong khối gập hiện hết.
 `head` nhiều hàng: mảng các mảng. `variants`: `compact`, `sticky-col`, `nowrap`, `stack`.
 
 ### `tabs`, `stepper`, `details`
