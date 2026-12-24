@@ -78,5 +78,13 @@ eq('|x| không có Taylor tại 0', M.taylor(M.compile('|x|').ast, 0, 4), null);
 /* Đường mức x² + y² = 1: mọi điểm cách gốc 1, dài 2π; 1/x không nối qua x = 0 */
 { const c = M.contour((x, y) => x * x + y * y, { x0: -2, x1: 2, y0: -2, y1: 2 }, 60, 60, 1); eq('một vòng', c.length, 1); eq('khép kín', c[0][0], c[0][c[0].length - 1]); eq('độ dài', c[0].slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - c[0][i][0], p[1] - c[0][i][1]), 0), 2 * Math.PI, 1e-3); eq('1/x', M.contour((x, y) => 1 / x, { x0: -1, x1: 1.1, y0: 0, y1: 1 }, 41, 41, 0).length, 0); }
 
+/* Lời giải từng bước: dòng nào cũng phải bằng f′ (steps.js không cần trình duyệt ở phần này) */
+Kit.viz = {}; Kit.calc = {}; Kit.calcExpr = X; Kit.calcMath = M; Kit.dataFigure = { module: () => ({}) }; require('../js/steps.js');
+for (const [s, rows] of D.deriv.concat([['(x^2+1)/(x-1)', [[.4], [2.3]]], ['ln(x^2+1) + 4sqrt(x) - e^(-x)', [[.4], [2.3]]], ['sin(cos(3x))^2', [[.4], [2.3]]], ['x^2 e^x sin(x)', [[.4], [2.3]]], ['5', [[1]]], ['2^(3x) / 7', [[.4]]]]).filter((r) => M.compile(r[0]).ast.t !== 'case')) {
+  const L = Kit.calc.derive(s), g = X.fn(M.derivative(M.compile(s).n)); if (L.length > 2) eq('đủ bước ' + s, L.done, true);
+  L.forEach((l, i) => { if (l.n) for (const [p] of rows) if (isFinite(g(p))) eq('bước ' + i + ' của ' + s + ' tại ' + p, X.fn(l.n)(p), g(p), 1e-8); if (/@/.test(l.tex + l.gen + l.let)) eq('ký hiệu tạm lọt ra ở ' + s, l.tex, ''); });
+}
+for (const k in Kit.calc.table) for (const p of [.31, .77]) eq('bảng đạo hàm ' + k, X.fn(X.parse(Kit.calc.table[k], { vars: ['x'] }))(p), X.fn(X.diff(X.parse(k + '(x)')))(p));
+
 console.log(bad ? bad + ' / ' + n + ' phép so SAI' : n + ' phép so đều khớp');
 process.exit(bad ? 1 : 0);

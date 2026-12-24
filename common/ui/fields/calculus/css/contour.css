@@ -1,0 +1,10 @@
+/* CONTOUR MAP — JS: js/contour.js */
+.k-calc-contour { --k-reserve: 800px; }
+@media (max-width: 720px) { .k-calc-contour { --k-reserve: 1200px; } }
+.k-calc-eqs--3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.k-calc-contour__l { fill: none; stroke: var(--viz-5); stroke-width: 1; stroke-opacity: .6; }
+.k-calc-contour__cur { fill: none; stroke: var(--c1); stroke-width: 2.8; }
+.k-calc-contour__con { fill: none; stroke: var(--c4); stroke-width: 3; }
+.k-svg .k-calc-contour__n { fill: var(--ink-2); font-size: 11px; paint-order: stroke; stroke: var(--viz-card); stroke-width: 3px; }
+.k-svg .k-calc-contour__t { fill: var(--ink); font-weight: 700; paint-order: stroke; stroke: var(--viz-card); stroke-width: 4px; }
+.k-calc-contour__split { align-items: center; }

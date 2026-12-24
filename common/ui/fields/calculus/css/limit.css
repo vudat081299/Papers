@@ -1,0 +1,5 @@
+/* LIMIT — dải epsilon (ngang), delta (dọc). JS: js/limit.js */
+.k-calc-limit { --k-reserve: 700px; }
+@media (max-width: 640px) { .k-calc-limit { --k-reserve: 760px; } }
+.k-calc-limit__band { fill: var(--c); fill-opacity: .13; }
+.k-calc-limit__drop { stroke: var(--c2); stroke-width: 1.2; stroke-opacity: .55; }

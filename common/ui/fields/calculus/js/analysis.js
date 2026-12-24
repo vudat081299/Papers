@@ -419,10 +419,10 @@ Kit.define('calc-math', function (Kit) {
       if (p.edge || l == null || s == null) return;
       if (l > 0 && s < 0) p.ext = 'max'; else if (l < 0 && s > 0) p.ext = 'min';
     });
-    /* Tính lồi lõm: chỗ f″ đổi dấu mà hàm liên tục là điểm uốn */
+    /* Tính lồi lõm: chỗ f″ đổi dấu mà đồ thị có tiếp tuyến (kể cả thẳng đứng) là điểm uốn */
     var cc = dedupe(Z2.concat(B).filter(function (p) { return inIn(p.x); }).map(function (p) { return { x: p.x, node: p.node }; })), c2 = [lo].concat(cc.map(function (p) { return p.x; }), hi), conc = [], infl = [];
     for (i = 1; i < c2.length; i++) if (defd(c2[i - 1], c2[i])) { var w = sign(g2, c2[i - 1], c2[i]), pv = conc[conc.length - 1]; if (pv && pv.b === c2[i - 1] && pv.s === w && !isNaN(f(pv.b))) pv.b = c2[i]; else conc.push({ a: c2[i - 1], b: c2[i], s: w }); }
-    conc.forEach(function (c, i) { var p = conc[i - 1]; if (p && p.b === c.a && p.s * c.s < 0) { var z = cc.filter(function (q) { return q.x === c.a; })[0], K = kind(ast, c.a); if (K.type === 'continuous') infl.push({ x: c.a, node: z.node, f: K.fa, fnode: exactAt(n, rr, z.node, K.fa) }); } });
+    conc.forEach(function (c, i) { var p = conc[i - 1]; if (p && p.b === c.a && p.s * c.s < 0) { var z = cc.filter(function (q) { return q.x === c.a; })[0], K = kind(ast, c.a), dl = limit(d1, c.a, -1), dr = limit(d1, c.a, 1); if (K.type === 'continuous' && dl.k === dr.k && (dl.k === 'num' ? Math.abs(dl.v - dr.v) < 1e-7 * Math.max(1, Math.abs(dl.v)) : dl.s === dr.s)) infl.push({ x: c.a, node: z.node, f: K.fa, fnode: exactAt(n, rr, z.node, K.fa) }); } });
     /* Tiệm cận */
     var as = [];
     pts.forEach(function (p) { if (isFinite(p.x) && (p.L && p.L.k === 'inf' || p.R && p.R.k === 'inf')) as.push({ k: 'v', x: p.x, node: p.node }); });
