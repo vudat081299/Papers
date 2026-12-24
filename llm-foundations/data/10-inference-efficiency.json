@@ -347,7 +347,7 @@
             "Rê chuột hoặc chạm một token để xem 4 logit, softmax, top-k và hệ số gate của nó; đường càng dày thì gate càng lớn. **Để ý:** kéo λ lớn → E1 quá tải, vượt [[capacity-factor|capacity]] → lượt gửi vượt mức bị drop; aux loss tăng. Bật *Balancing pressure* → tải đều hơn.",
             {"type": "details", "summary": "About this figure", "blocks": [
               "Ở top-2, gate được chuẩn hoá lại trên 2 expert được chọn (như Mixtral); ở top-1, gate là chính xác suất router (như Switch). Khi kéo λ hay bật áp lực cân bằng, \"Logits + bias\" là logit sau khi cộng bias — chính là thứ softmax nhận.",
-              "Thanh trong hộp expert là số token được gửi tới, vạch đỏ là capacity. Lượt gửi vượt capacity bị \"drop\" (đường đứt màu đỏ). Ở top-2, expert còn lại vẫn có thể xử lý token; token chỉ đi thẳng qua residual khi mọi lượt gửi của nó bị drop, như ở top-1 của Switch.",
+              "Thanh trong hộp expert là số token được gửi tới, vạch đỏ cam là capacity. Lượt gửi vượt capacity bị \"drop\" (đường đứt màu đỏ cam). Ở top-2, expert còn lại vẫn có thể xử lý token; token chỉ đi thẳng qua residual khi mọi lượt gửi của nó bị drop, như ở top-1 của Switch.",
               "\"Balancing pressure\" là minh hoạ định tính: trừ vào logit mỗi expert $0.5\\times(l_i/\\bar l-1)$, với $l_i$ là tải của expert và $\\bar l$ là tải trung bình, lặp 5 vòng. Nó không phải thuật toán train thật — thật là gradient của aux loss qua [[Load Balancing]]."
             ]}
           ],

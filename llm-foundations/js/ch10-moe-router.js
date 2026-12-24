@@ -67,18 +67,18 @@
   function press(k) { Kit.$$('[data-in=k] > button', fig).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-v') === k)); }); }
   var box = Kit.h('div');
   stage.appendChild(box);
-  V.legend(stage, [{ label: 'selected token', kind: 'line', color: 'c2' }, { label: 'other tokens', kind: 'line', color: 'ink-4' },
-    { label: 'dropped: expert is full', kind: 'dash', color: 'danger' }, { label: 'load', color: 'c1' }, { label: 'capacity', kind: 'line', color: 'danger' }]);
+  V.legend(stage, [{ label: 'selected token', kind: 'line', color: 'c2' }, { label: 'other tokens', kind: 'line', color: 'viz-3' },
+    { label: 'dropped: expert is full', kind: 'dash', color: 'c2' }, { label: 'load', color: 'c1' }, { label: 'capacity', kind: 'line', color: 'c2' }]);
   function build() {
     V.clear(box);
-    var W = V.innerW(box, 250, 640), nar = W < 460, tw = nar ? 52 : 72, ew = nar ? 124 : 172;
+    var W = V.innerW(box, 250, 640), nar = W < 460, tw = nar ? 60 : 84, ew = nar ? 124 : 172;
     var svg = V.svg(box, { w: W, h: H, minFont: true, label: 'Router diagram: 8 tokens on the left, 4 experts on the right, lines show which experts each token is sent to' });
-    /* Router: một cột giữa hai phía, vẽ trước nên cạnh chạy trên nó; tên nằm trên đầu cột, ngoài đường đi của cạnh. */
-    var rx = (tw + W - ew) / 2, rw = nar ? 30 : 56;
-    V.el('rect', { x: rx - rw / 2, y: 24, width: rw, height: H - 36, rx: 8, fill: 'var(--chip)', stroke: 'var(--line-strong)' }, svg);
+    /* Router: khung đứt nền ngọc giữa hai phía, vẽ trước nên cạnh chạy trên nó; tên nằm trên đầu khung, ngoài đường đi của cạnh. */
+    var rx = (tw + W - ew) / 2, rw = nar ? 34 : 64;
+    V.dashFrame(svg, rx - rw / 2, 24, rw, H - 32);
     V.text(svg, rx, 14, 'Router', { 'text-anchor': 'middle', class: 'k-t-strong' });
     g = V.graph(svg, TOK.map(function (t, i) {
-      return { id: 't' + i, x: tw / 2 + 5, y: 42 + i * 42, text: t, shape: 'box', w: tw, h: 28, aria: 'Token ' + t, pressed: i === st.pinned,
+      return { id: 't' + i, x: tw / 2 + 5, y: 42 + i * 42, text: t, shape: 'pill', color: 'viz-3', w: tw, h: 28, aria: 'Token ' + t, pressed: i === st.pinned,
         onClick: function () { st.pinned = i; st.sel = i; sync(); } };
     }).concat(V.range(NE).map(function (e) {
       return { id: 'e' + e, x: W - ew / 2 - 3, y: 60 + e * 86, text: 'E' + (e + 1), shape: 'box', w: ew, h: 74, bar: { v: 0, max: NT }, note: '–' };
@@ -96,18 +96,18 @@
     var n = {};
     calc.toks.forEach(function (t, i) {
       var drop = t.kept.indexOf(false) >= 0, sel = i === st.sel;
-      n['t' + i] = { on: sel || drop, color: sel ? 'var(--c2)' : 'var(--danger)', pressed: i === st.pinned, aria: 'Token ' + TOK[i] + (drop ? ', dropped by an expert' : '') };
+      n['t' + i] = { on: sel, color: sel ? 'c2' : 'viz-3', pressed: i === st.pinned, aria: 'Token ' + TOK[i] + (drop ? ', dropped by an expert' : '') };
     });
     calc.load.forEach(function (l, e) {
       var over = l > calc.cap;
-      n['e' + e] = { on: over, color: 'var(--danger)', sub: 'load ' + l + (over ? ' > ' + calc.cap : ''), note: 'P = ' + calc.P[e].toFixed(3), bar: { v: l, max: NT, cap: calc.cap, color: 'var(--c1)' } };
+      n['e' + e] = { on: over, color: 'c2', sub: 'load ' + l + (over ? ' > ' + calc.cap : ''), note: 'P = ' + calc.P[e].toFixed(3), bar: { v: l, max: NT, cap: calc.cap, color: 'c1', over: 'c2' } };
     });
     g.update({ nodes: n });
     var edges = [];
     calc.toks.forEach(function (t, i) {
       t.top.forEach(function (e, j) {
         var sel = i === st.sel, kept = t.kept[j];
-        edges.push({ from: 't' + i, to: 'e' + e, curve: true, arrow: false, width: 1 + 6 * t.gate[j], color: !kept ? 'var(--danger)' : sel ? 'var(--c2)' : 'var(--ink-4)', dash: kept ? null : '5 4', on: sel, dim: !sel });
+        edges.push({ from: 't' + i, to: 'e' + e, curve: true, arrow: kept ? 'dot' : true, width: kept ? (sel ? 0.8 + 3.6 * t.gate[j] : 0.8 + 4.6 * t.gate[j]) : 1.3, color: sel || !kept ? 'c2' : t.gate[j] > .5 ? 'c1' : 'viz-3', dash: kept ? null : '5 4', on: sel });
       });
     });
     g.setEdges(edges.sort(function (a, b) { return a.on - b.on; }));
