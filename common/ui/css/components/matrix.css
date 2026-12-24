@@ -14,7 +14,7 @@
 .k-matrix__grid td.is-neg:has(> *) { --k-bg: color-mix(in oklab, var(--viz-hot) var(--k-heat, 0%), color-mix(in oklab, var(--viz-grid) 45%, var(--viz-card))); }
 .k-matrix__v { display: inline-block; min-width: var(--k-mx, 3.4em); padding: 4px 4px; color: var(--ink); }
 .k-matrix__in {
-  width: var(--k-mx, 3.6em); height: var(--h-sm); padding: 0 4px; border: 1px solid var(--line-strong); border-radius: var(--r-xs);
+  width: var(--k-mx, 3.6em); height: var(--h-sm); padding: 0 4px; border: 1px solid color-mix(in oklab, var(--viz-4) 84%, var(--viz-card)); border-radius: var(--r-xs);
   background: transparent; color: var(--ink); font: inherit; text-align: center; -moz-appearance: textfield; appearance: textfield;
 }
 .k-matrix__in::-webkit-inner-spin-button, .k-matrix__in::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
@@ -28,4 +28,12 @@
 .k-matrix__grid td.is-hl > .k-matrix__in { border: 2px solid var(--c, var(--c3)); }
 .k-matrix__grid td.is-hl-2 > .k-matrix__in { border: 2px solid var(--c2); }
 @media (pointer: coarse) { .k-matrix__in { height: var(--h-touch); font-size: 16px; } }
+/* Phép tính trên một hàng: A × B = C (V.matrixRow). Mỗi phần là một ma trận hoặc div.k-viz__panel (nhãn + ma trận, heatmap). */
+.k-matrix-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-evenly; gap: var(--s4) var(--s2); }
+.k-matrix-row + .k-matrix-row { margin-top: var(--s5); }
+.k-matrix-row__part { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.k-matrix-row__op { flex: none; width: 14px; color: var(--viz-ink); font: 500 20px/1 var(--mono); text-align: center; }
+.k-matrix-row .k-viz__panel { flex: none; overflow: visible; }
+.k-matrix-row .k-viz__panel > .k-label { contain: inline-size; }   /* nhãn xuống dòng theo bề rộng ma trận, không nới rộng nó */
+@media (max-width: 480px) { .k-matrix-row, .k-matrix-row__part { column-gap: var(--s1); } .k-matrix-row { justify-content: center; } }
 

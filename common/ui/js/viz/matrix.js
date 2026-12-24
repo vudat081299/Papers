@@ -4,7 +4,8 @@
    fit: true — ô tự hẹp lại (tới 2.2em, không cắt số dài nhất) khi khung hẹp; editable: ô là <input type=number>;
    heat: ô tô nhạt theo độ lớn, dương ngọc, âm san hô (mặc định bật; false: tắt; số: giá trị đậm nhất, bỏ trống = |giá trị| lớn nhất);
    onChange(M) gọi mỗi lần sửa (M là bản sao số). m.get(), m.set(M), m.mark(r, c, cls) tô hàng r (c bỏ trống)
-   hoặc ô (r, c) bằng class cls (mặc định 'is-hl'); m.mark(null) bỏ tô. */
+   hoặc ô (r, c) bằng class cls (mặc định 'is-hl'); m.mark(null, c) tô cả cột c; m.mark(null) bỏ tô.
+   V.matrixRow(container, [panel, '×', panel, '=', panel]) → div.k-matrix-row: phép tính trên một hàng, dấu đi liền ma trận đứng sau nó khi xuống dòng. */
 (function (Kit) {
   'use strict';
   var V = Kit.viz;
@@ -68,7 +69,7 @@
     function get() { return M.map(function (r) { return r.slice(); }); }
     function mark(r, c, cls) {
       cls = cls || 'is-hl';
-      cells.forEach(function (row, i) { row.forEach(function (x, j) { x.td.classList.toggle(cls, r != null && i === r && (c == null || j === c)); }); });
+      cells.forEach(function (row, i) { row.forEach(function (x, j) { x.td.classList.toggle(cls, (r != null || c != null) && (r == null || i === r) && (c == null || j === c)); }); });
     }
     set(M);
     if (o.fit && V.onResize) {
@@ -82,5 +83,15 @@
       fit(); V.onResize(container, fit);
     }
     return { el: root, get: get, set: set, mark: mark };
+  };
+  V.matrixRow = function (container, parts) {
+    var row = Kit.h('div', { class: 'k-matrix-row' }), op = null;
+    parts.forEach(function (p) {
+      if (typeof p === 'string') { op = Kit.h('span', { class: 'k-matrix-row__op', 'aria-hidden': 'true' }, p); return; }
+      row.appendChild(op ? Kit.h('div', { class: 'k-matrix-row__part' }, [op, p]) : p);
+      op = null;
+    });
+    if (container) container.appendChild(row);
+    return row;
   };
 })(window.Kit);

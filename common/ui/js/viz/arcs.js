@@ -44,7 +44,8 @@
         t.g.classList.toggle('is-masked', masked);
       });
       var min = opt.min == null ? 0.01 : opt.min, arcs = [];
-      w.forEach(function (v, j) {
+      w.map(function (_, j) { return j; }).sort(function (a, b) { return (a === top) - (b === top); }).forEach(function (j) {   // cung nặng nhất vẽ sau cùng, nằm trên
+        var v = w[j];
         if (!(v != null && isFinite(v)) || v < min) return;
         var x0 = xs[from], x1 = xs[j], P, off = Math.min(12, gap / 5);   // P: điểm điều khiển Bézier (3 hoặc 4 điểm)
         if (j === from) {
@@ -52,7 +53,8 @@
           P = [[x0 - off, base], [x0 - off - 14, base - lh], [x0 + off + 14, base - lh], [x0 + off, base]];
         } else {
           x0 += j < from ? -off : off;
-          P = [[x0, base], [(x0 + x1) / 2, base - 2 * (26 + (base - 44) * Math.abs(j - from) / Math.max(1, n - 1))], [x1, base]];
+          var up = base - 4 / 3 * (26 + (base - 44) * Math.abs(j - from) / Math.max(1, n - 1));   // hai đầu cung đi thẳng đứng, đỉnh ở 3/4 điểm điều khiển
+          P = [[x0, base], [x0, up], [x1, up], [x1, base]];
         }
         var sw = 1.2 + 7 * v;
         V.el('path', { d: 'M' + P[0] + (P.length === 4 ? ' C' : ' Q') + P.slice(1).join(' '), fill: 'none', stroke: j === top ? 'var(--k-on)' : V.css(o.color || 'c1'), 'stroke-width': sw, 'stroke-opacity': j === top ? 1 : 0.45 + 0.5 * v, 'stroke-linecap': 'round' }, gArcs);

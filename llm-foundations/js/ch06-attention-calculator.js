@@ -1,6 +1,6 @@
 /* ch06-attention-calculator.js — "Máy tính attention 3 token" (chương 06, mục #causal-mask).
    Q, K, V (3×2) sửa được → S = c·Q·Kᵀ / √d_k (tuỳ chọn chia), causal mask tuỳ chọn → A = softmax theo hàng → Out = A·V.
-   Số mặc định khớp data/06-transformer.json (mục "Attention bằng số" và #causal-mask). Dùng Kit.viz: matrix, heatmap, arcs. */
+   Số mặc định khớp data/06-transformer.json (mục "Attention bằng số" và #causal-mask). Dùng Kit.viz: matrixRow, matrix, heatmap, arcs. K vẽ ở dạng chuyển vị (mỗi cột một token) để thấy hàng của Q nhân cột của Kᵀ. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-attention-calculator');
@@ -19,29 +19,32 @@
   var out = function (k) { return q('[data-k="' + k + '"]'); };
   var stage = q('[data-stage]');
 
-  function panel(parent, title, sym) {   // sym: phần ký hiệu toán, giữ nguyên chữ thường / hoa
-    var p = Kit.h('div', { class: 'k-viz__panel' }, Kit.h('p', { class: 'k-label' }, [title, sym ? Kit.h('span', { style: 'text-transform: none' }, ' ' + sym) : null]));
-    parent.appendChild(p);
-    return p;
+  function panel(title, sym) {   // sym: phần ký hiệu toán, giữ nguyên chữ thường / hoa
+    return Kit.h('div', { class: 'k-viz__panel' }, Kit.h('p', { class: 'k-label' }, [title.replace(/ \S+$/, ' '), Kit.h('span', { style: 'text-transform: none' }, (/ \S+$/.exec(title) || [''])[0].trim() + ' ' + sym)]));
   }
-  var top = Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 200px' });
-  var mid = Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 210px' });
-  stage.appendChild(top); stage.appendChild(mid);
-  var cols2 = ['dim 1', 'dim 2'];
-  var mQ = V.matrix(panel(top, 'Query', '· what I look for'), st.Q, { name: 'Q', rows: TOK, cols: cols2, editable: true, step: 0.5, onChange: function (m) { st.Q = m; run(); } });
-  var mK = V.matrix(panel(top, 'Key', '· what I am'), st.K, { name: 'K', rows: TOK, cols: cols2, editable: true, step: 0.5, onChange: function (m) { st.K = m; run(); } });
-  var mV = V.matrix(panel(top, 'Value', '· what I carry'), st.V, { name: 'V', rows: TOK, cols: cols2, editable: true, step: 0.5, onChange: function (m) { st.V = m; run(); } });
-  var pS = panel(mid, 'Scores', 'S'), pA = panel(mid, 'Weights', 'A = softmax(S)'), pO = panel(mid, 'Output', '= A · V');
-  var arcBox = Kit.h('div', { class: 'k-viz__panel' }, Kit.h('p', { class: 'k-label' }, 'Who does the selected token look at?'));
-  stage.appendChild(Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 100%' }, arcBox));
+  /* Bố cục theo hình mini `matrix-arcs`: hai phép nhân ma trận (Q × Kᵀ = S, A × V = Out), dưới là cung từ token đang hỏi. */
+  var tight = V.innerW(stage, 200, 1000) < 480, ed = { editable: true, step: 0.5, fit: false }, cell = tight ? 43 : 46;
+  var cols2 = tight ? ['d1', 'd2'] : ['dim 1', 'dim 2'];
+  var pQ = panel('Query Q', '· what I look for'), pK = panel('Key Kᵀ', '· what I am'), pS = panel('Scores S', '');
+  var pA = panel('Weights A', '= softmax(S)'), pV = panel('Value V', '· what I carry'), pO = panel('Output', '= A · V');
+  V.matrixRow(stage, [pQ, '×', pK, '=', pS]);
+  V.matrixRow(stage, [pA, '×', pV, '=', pO]);
+  var T = function (M) { return V.transpose(M); };
+  var mQ = V.matrix(pQ, st.Q, Object.assign({ label: 'Q', rows: TOK, cols: cols2, onChange: function (m) { st.Q = m; run(); } }, ed));
+  var mK = V.matrix(pK, T(st.K), Object.assign({ label: 'K transposed', rows: cols2, cols: TOK, onChange: function (m) { st.K = T(m); run(); } }, ed));
+  var mV = V.matrix(pV, st.V, Object.assign({ label: 'V', rows: TOK, cols: cols2, onChange: function (m) { st.V = m; run(); } }, ed));
+  if (tight) [mQ, mK, mV].forEach(function (m) { m.el.style.setProperty('--k-mx', '39px'); });   // Q × Kᵀ vừa một hàng trên điện thoại
+  var arcBox = Kit.h('div', { class: 'k-viz__panel', style: 'margin-top: var(--s5)' }, Kit.h('p', { class: 'k-label' }, 'Who does the selected token look at?'));
+  stage.appendChild(arcBox);
 
   var calc = compute();
-  var hmS = V.heatmap(pS, calc.Sview, { rows: TOK, cols: TOK, values: true, diverging: true, cell: 48, maxW: 240, label: 'Score matrix S', fmt: function (x) { return V.fmt(x, 3); },
+  var hmS = V.heatmap(pS, calc.Sview, { rows: TOK, cols: TOK, values: true, diverging: true, cell: 52, labelW: 36, labelH: 22, label: 'Score matrix S', fmt: function (x) { return V.fmt(x, 3); },
     onHover: hover, onClick: pin, onLeave: unhover });
-  var hmA = V.heatmap(pA, calc.A, { rows: TOK, cols: TOK, min: 0, max: 1, values: true, cell: 48, maxW: 240, label: 'Attention weight matrix A', fmt: function (x) { return V.fmt(x, 3); },
+  var hmA = V.heatmap(pA, calc.A, { rows: TOK, cols: TOK, min: 0, max: 1, values: true, cell: cell, labelW: 36, labelH: 22, label: 'Attention weight matrix A', fmt: function (x) { return V.fmt(x, 3); },
     onHover: hover, onClick: pin, onLeave: unhover });
-  var mO = V.matrix(pO, calc.Out, { name: 'Out', rows: TOK, cols: cols2 });
-  var arcs = V.arcs(arcBox, TOK, { gap: 110, h: 140, maxW: 440, label: 'Attention arcs from the selected token' });
+  [hmS, hmA].forEach(function (h) { h.el.style.width = h.layout.w + 'px'; });
+  var mO = V.matrix(pO, calc.Out, { label: 'Output', rows: TOK, cols: cols2 });
+  var arcs = V.arcs(arcBox, TOK, { gap: tight ? 104 : 190, h: 132, maxW: 600, label: 'Attention arcs from the selected token' });
   arcs.onPick(function (i) { st.row = i; st.cell = null; paint(); });
 
   function compute() {
@@ -62,8 +65,9 @@
     hmS.update(calc.Sview); hmA.update(calc.A); mO.set(calc.Out);
     hmA.focus(i, cell ? cell[1] : null); hmS.focus(i, cell ? cell[1] : null);
     mQ.mark(i); mO.mark(i);
-    mK.mark(cell ? cell[1] : null, null, 'is-hl-2');
+    mK.mark(null, cell ? cell[1] : null, 'is-hl-2');
     mV.mark(cell ? cell[1] : null, null, 'is-hl-2');
+    pS.querySelector('.k-label > span').textContent = 'S = ' + (st.c !== 1 ? 'c·' : '') + 'QKᵀ' + (st.scale ? '/√dₖ' : '');
     arcs.update(i, calc.A[i], { values: true });
     var row = calc.Araw[i];
     out('row').textContent = TOK[i];
@@ -106,7 +110,7 @@
     st.Q = Q0; st.K = K0; st.V = V0; st.mask = false; st.scale = true; st.row = 1; st.cell = null; pinned = null;
     q('[data-act=mask]').setAttribute('aria-pressed', 'false');
     q('[data-act=scale]').setAttribute('aria-pressed', 'true');
-    mQ.set(Q0); mK.set(K0); mV.set(V0);
+    mQ.set(Q0); mK.set(T(K0)); mV.set(V0);
     cSlider.set(1);
   });
   run();

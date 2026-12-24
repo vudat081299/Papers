@@ -1094,11 +1094,11 @@ V.graph(svg, [{ id: 'a', x: 40, y: 40, text: '1', on: true, color: '#b04a86' }],
 | `axis.js` | `frame(svg, {m})`, `axes(svg, {x, y, frame, xTicks, yTicks, fmtX, fmtY, xLabel, yLabel, grid, yLine, xMinor, yMinor})`, `fmt(v, digits)`; `xMinor: true` lấy `x.minor()`; có lưới ngang thì bỏ vạch trục Y (`yLine: true` để giữ) |
 | `format.js` | `compact(x, digits)`: 1e9 → `1B`, 3.22e10 → `32.2B`, 1.4e12 → `1.4T` |
 | `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, flow, area, halo})` (`area`: vùng tô nhạt dần xuống đáy), `circle(parent, cx, cy, {r, color, ring, halo})` (chấm tròn), `fn(f, [a, b], n)` |
-| `bar.js` | `bars(box, values, {labels, max, fmt, color, colors, highlight, accent})` → `{update(values)}` |
+| `bar.js` | `bars(box, values, {labels, max, fmt, color, colors, highlight, accent, card})` → `{update(values, {highlight, marks})}`; `card: 'Tiêu đề'`: các thanh trong một thẻ, nhãn phía trên thanh; `marks`: giá trị thứ hai, vòng tròn trên thanh |
 | `grouped-bars.js` | `groupedBars(parent, groups, {band, y, base, gap, rx, colors, highlight, accent, attrs(i, j, v)})` → `{rects, x(i, j), w}` — cột đứng, mỗi nhóm K chuỗi; hai chuỗi: chuỗi sau là bản nhạt có viền |
-| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, color, accent, values, cell, maxW, fmt, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; ô `null` / `±Infinity` = bị che (viền đứt, không số); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
+| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, color, accent, values, cell, maxW, fmt, bars, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; `bars: true`: bên phải là các thanh của hàng đang chọn, nối bằng dải nhạt; ô `null` / `±Infinity` = bị che (viền đứt, không số); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
 | `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, color, accent, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight; cung nặng nhất và token đang hỏi mang màu `accent`; số trên cung tự tránh cung khác, luôn gần cung của nó nhất |
-| `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, fit, heat, onChange})` → `{get(), set(M), mark(r, c, cls)}` — bảng HTML có ngoặc, CSS ở `matrix.css`; `fit: true`: ô hẹp lại theo khung; không có `rows` thì không có cột nhãn; ô tô nhạt theo độ lớn (`heat: false` để tắt) |
+| `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, fit, heat, onChange})` → `{get(), set(M), mark(r, c, cls)}`; `matrixRow(box, [panel, '×', panel, '=', panel])`: phép tính trên một hàng — bảng HTML có ngoặc, CSS ở `matrix.css`; `fit: true`: ô hẹp lại theo khung; không có `rows` thì không có cột nhãn; ô tô nhạt theo độ lớn (`heat: false` để tắt) |
 | `slider-bind.js` | `bind(input, fn, {output, fmt})` → `{get, set}`, `control(parent, {label, min, max, step, value, onInput})` |
 | `animate.js` | `loop(fn(dt, t), el)` → `{start, stop, toggle, running}` (có `el` thì tạm dừng khi `el` bị ẩn), `tween(from, to, ms, fn)`, `ease`, `reduced` |
 | `numeric.js` | `softmax(z, T)`, `dot(a, b)` (tích vô hướng), `matvec`, `matmul`, `transpose`, `rng(seed)`, `randn(rng)`, `range`, `sum`, `argmax`, `round` |
@@ -1168,7 +1168,7 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 | `V.stride(box, {n, k, p, s})` | dải ô stride, padding | `stride.js` |
 | `V.logBars(parent, values, {x0, x1, y, layers, skip})`, `V.pow10(n)`, `V.put(el, text)` | cột theo layer trên trục log; `pow10`: chữ "10⁻⁸" cho SVG; `put`: ghi readout, số mũ thành `<sup>` cho dễ đọc | `log-bars.js` |
 | `V.numberLine(parent, {x, y, ticks})`, `V.mapArrows(parent, values, f, o)` | trục số, ánh xạ z → x | `map-axis.js` |
-| `V.arch.box / arrow / add / res / group / col / build / mark / link` | sơ đồ khối `.k-arch` theo stepper | `arch.js` |
+| `V.arch.box / arrow / add / res / group / col / build / mark / link` | sơ đồ khối `.k-arch` theo stepper; `box(…, {hot: true})`: khối mang màu điểm; `build(…, {slim: true})`: một cột hẹp ở giữa | `arch.js` |
 | `V.rank(parent, items, {onChange, perCol})` | danh sách xếp hạng ↑ ↓; `perCol: 5`: quá 5 mục thì sang cột mới ở màn rộng | `rank.js` |
 | `V.clipSeg(seg, frame)`, `V.normal(x, mu, s)`, `V.innerW(el)`, `V.onFontK(svg, node, fn)` | phần tính dùng chung | `clip`, `numeric`, `resize`, `mobile` |
 

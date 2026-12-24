@@ -1,10 +1,10 @@
 /* viz/arch.js — dựng sơ đồ khối .k-arch (HTML, CSS ở components/arch.css) và nối nó với stepper. A = V.arch:
-   A.box(name, {note, shape, step, color, io, body}) — khối; body: Node lồng trong khối (ví dụ div có V.bars). A.arrow() — mũi tên ↓.
+   A.box(name, {note, shape, step, color, io, hot, body}) — khối; hot: khối mang màu điểm của sơ đồ (nền nhạt, viền), nơi mũi tên nối cột cắm vào; body: Node lồng trong khối (ví dụ div có V.bars). A.arrow() — mũi tên ↓.
    A.res(kids, {label, step}) — sublayer có đường tắt (kids gồm A.add(step) là nút ⊕); label mặc định 'residual', '' = không chữ.
    A.group(kids, {repeat, step}) — khung lặp "× N". A.col(title, kids) — một cột.
-   A.build(cols, {min}) → div.k-arch (nhiều cột thì --cols; min: bề rộng tối thiểu một cột, px).
+   A.build(cols, {min, slim}) → div.k-arch (nhiều cột thì --cols; min: bề rộng tối thiểu một cột, px; slim: một cột hẹp ở giữa khung, viên vào / ra ôm theo chữ).
    A.mark(root, step, {scope}) — khối có data-step chứa step thì .is-on, còn lại .is-dim (khối trong nhóm đang on không mờ);
-     scope: 'col' = chỉ mờ các cột không có khối nào đang on. step: null = bỏ hết trạng thái. data-step nhận nhiều số: step: '3 5'.
+     scope: 'col' = chỉ mờ các cột không có khối nào đang on; dim: false = không mờ gì, chỉ tô khối đang on. step: null = bỏ hết trạng thái. data-step nhận nhiều số: step: '3 5'.
    A.link(root, from, to, {color, fromAt, toAt}) — fromAt, toAt: 'top' | 'middle' (mặc định) | 'bottom', chỗ cắm trên cạnh khối (tránh chữ). Mũi tên ngang từ mép phải khối from sang mép trái khối to ở cột bên cạnh (encoder → cross-attention); tự vẽ lại khi
      đổi cỡ, tự ẩn khi các cột xếp dọc trên điện thoại (ghi quan hệ ấy cả bằng chữ trong note). */
 (function (Kit) {
@@ -12,7 +12,7 @@
   var V = Kit.viz, h = Kit.h, A = V.arch = {};
   A.box = function (name, o) {
     o = o || {};
-    return h('div', { class: 'k-arch__box' + (o.io ? ' k-arch__box--io' : ''), 'data-step': o.step == null ? null : o.step, style: o.color ? '--c: ' + V.css(o.color) : null },
+    return h('div', { class: 'k-arch__box' + (o.io ? ' k-arch__box--io' : '') + (o.hot ? ' k-arch__box--hot' : ''), 'data-step': o.step == null ? null : o.step, style: o.color ? '--c: ' + V.css(o.color) : null },
       [h('b', null, name), o.note ? h('span', null, o.note) : null, o.shape ? h('span', { class: 'k-arch__shape' }, o.shape) : null, o.body ? h('div', { class: 'k-arch__body' }, o.body) : null]);
   };
   A.arrow = function () { return h('span', { class: 'k-arch__arrow', 'aria-hidden': 'true' }); };
@@ -25,7 +25,7 @@
   A.col = function (title, kids) { return h('div', { class: 'k-arch__col' }, [title ? h('p', { class: 'k-arch__title' }, title) : null].concat(kids)); };
   A.build = function (cols, o) {
     var many = Array.isArray(cols) && cols.length > 1;
-    return h('div', { class: 'k-arch' + (many ? ' k-arch--cols' : ''), style: many && o && o.min ? 'grid-template-columns: repeat(auto-fit, minmax(min(100%, ' + o.min + 'px), 1fr))' : null }, cols);
+    return h('div', { class: 'k-arch' + (many ? ' k-arch--cols' : '') + (o && o.slim ? ' k-arch--slim' : ''), style: many && o && o.min ? 'grid-template-columns: repeat(auto-fit, minmax(min(100%, ' + o.min + 'px), 1fr))' : null }, cols);
   };
   A.mark = function (root, step, o) {
     var all = Kit.$$('[data-step]', root).filter(function (e) { return !e.classList.contains('k-arch__res'); });
@@ -34,7 +34,7 @@
     all.forEach(function (e) {
       var g = e.closest('.k-arch__group'), col = e.closest('.k-arch__col'), isG = g === e;
       var lit = step == null || on(e) || isG || (g && on2(g)) || (o && o.scope === 'col' && col && all.some(function (q) { return col.contains(q) && on(q); }));
-      e.classList.toggle('is-dim', !lit);
+      e.classList.toggle('is-dim', !lit && !(o && o.dim === false));
     });
     function on2(g) { return g.hasAttribute('data-step') && on(g); }
   };

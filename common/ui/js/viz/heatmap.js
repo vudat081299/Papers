@@ -4,6 +4,8 @@
    Ô null / NaN / ±Infinity = ô bị che (ví dụ causal mask): xám viền đứt, không màu, không số, không tính vào min / max.
    values: true để in số trong ô (chữ đen / trắng tự chọn theo nền). onHover(i, j, v), onLeave(), onClick(i, j).
    hm.update(matrix), hm.focus(r, c) (c bỏ trống = cả hàng), hm.focus(null) bỏ tô. hm.layout = {left, top, cell, w, h} (viewBox).
+   bars: true hoặc {w, gap, labels, fmt} — bên phải là các thanh của hàng đang chọn (hm.focus), thanh j ứng với cột j, nối với hàng bằng một dải nhạt;
+     thanh lớn nhất mang màu accent. w: bề rộng cả cột thanh, gap: bề rộng dải nối, labels: false bỏ tên cột cạnh thanh. Hợp nhất khi số hàng = số cột.
    colLabels: false → không in nhãn cột (đã có hàng token của V.arcs ngay trên); tooltip vẫn dùng cols.
    minFont: true → V.minFont trên svg; nhãn cột dài hơn ô thì cả hàng nhãn xoay chéo (hình cao thêm);
    nhãn hàng dài hơn labelW thì cắt "…" (chữ đủ trong <title>). */
@@ -14,7 +16,8 @@
     o = o || {};
     var R = M.length, C = (M[0] || []).length, cell = o.cell || 40, gap = Math.max(1.5, cell * .06), rx = +(cell * .15).toFixed(1);
     var lw = o.rows ? (o.labelW || 72) : 0, named = o.cols && o.colLabels !== false, th = named ? (o.labelH || 28) : 0;
-    var svg = V.svg(container, { w: lw + C * cell + 2, h: th + R * cell + 2, label: o.label || 'Heatmap' });
+    var B = o.bars ? Object.assign({ w: 230, gap: 40, labels: true }, o.bars === true ? {} : o.bars) : null, W = lw + C * cell + 2 + (B ? B.gap + B.w : 0);
+    var svg = V.svg(container, { w: W, h: th + R * cell + 2, label: o.label || 'Heatmap' });
     if (o.maxW) svg.style.maxWidth = o.maxW + 'px';
     var tip = V.tip(container);
     var labels = [];   // [text node, chuỗi gốc, bề rộng tối đa (đơn vị viewBox)]
@@ -41,7 +44,7 @@
         if (on) { l[0].textContent = l[1]; l[0].setAttribute('text-anchor', 'end'); l[0].setAttribute('x', x + 2); l[0].setAttribute('transform', 'rotate(45 ' + (x + 2) + ' ' + (th - 9) + ')'); }
         else { l[0].setAttribute('text-anchor', 'middle'); l[0].setAttribute('x', x); l[0].removeAttribute('transform'); }
       });
-      if (up !== tilt.up) { tilt.up = up; svg.setAttribute('viewBox', '0 ' + -up + ' ' + (lw + C * cell + 2) + ' ' + (th + R * cell + 2 + up)); }
+      if (up !== tilt.up) { tilt.up = up; svg.setAttribute('viewBox', '0 ' + -up + ' ' + W + ' ' + (th + R * cell + 2 + up)); }
     }
     tilt.up = 0;
     fitLabels();
@@ -58,10 +61,39 @@
       }
     }
     var sel = V.el('rect', { class: 'k-cell-sel', rx: rx + 1, visibility: 'hidden', style: o.accent ? '--c: ' + V.css(o.accent) : null }, svg);   // một khung quanh cả hàng / ô đang chọn
+    /* Thanh của hàng đang chọn: dải nối từ mép phải hàng mở ra hết chiều cao cột thanh. */
+    var side = null, at = null;
+    if (B) {
+      var gS = V.el('g', { class: 'k-hm-side', 'pointer-events': 'none' }, svg), bx = lw + C * cell + 2 + B.gap, qh = R * cell / C, bh = Math.min(28, qh * .6), lb = B.labels ? 48 : 0, vw = B.labels ? 44 : 32, tw = B.w - lb - vw;
+      side = { band: V.el('path', { style: '--c: ' + V.css(o.accent || 'c3'), class: 'k-hm-lens', visibility: 'hidden' }, gS), rows: [] };
+      for (var b = 0; b < C; b++) {
+        var cy = th + (b + .5) * qh, gB = V.el('g', null, gS), row = { g: gB };
+        if (lb) row.lab = V.text(gB, bx + lb - 8, cy + 4, String((o.cols || [])[b] == null ? b + 1 : o.cols[b]), { 'text-anchor': 'end', class: 'k-t-mono' });
+        V.el('rect', { class: 'k-track', x: bx + lb, y: cy - bh / 2, width: tw, height: bh, rx: Math.min(5, bh / 3) }, gB);
+        row.bar = V.el('rect', { x: bx + lb, y: cy - bh / 2, width: 0, height: bh, rx: Math.min(5, bh / 3), style: 'transition: width .25s var(--ease)' }, gB);
+        row.val = V.text(gB, bx + lb + tw + 6, cy + 4, '', { class: 'k-t-mono' });
+        side.rows.push(row);
+      }
+    }
+    function paintSide() {
+      if (!side) return;
+      var v = at == null ? [] : M[at], top = V.argmax(v.map(function (x) { return ok(x) ? x : -Infinity; })), hi = Math.max(o.max != null ? o.max : 0, ok(v[top]) ? v[top] : 0) || 1;
+      side.rows.forEach(function (r, j) {
+        var on = at != null && j === top, x = at != null && ok(v[j]) ? v[j] : null, c = on ? o.accent || 'c3' : 'c1';
+        r.bar.setAttribute('width', x == null ? 0 : Math.max(0, tw * x / hi));
+        if (r.c !== c) { r.c = c; r.bar.setAttribute('fill', V.tone(r.g, c, 'x')); }
+        r.val.textContent = x == null ? '' : V.minus((B.fmt || o.fmt || V.fmt)(x));
+        [r.lab, r.val].forEach(function (t) { if (t) t.classList.toggle('k-t-on', on); });
+      });
+      side.band.setAttribute('visibility', at == null ? 'hidden' : 'visible');
+      if (at == null) return;
+      var x0 = lw + C * cell + 1.5, x1 = x0 + B.gap * .72, y0 = th + at * cell, y1 = y0 + cell, m = (x0 + x1) / 2, e = th + R * cell;
+      side.band.setAttribute('d', 'M' + [x0, y0] + 'C' + [m, y0, m, th, x1, th] + 'V' + e + 'C' + [m, e, m, y1, x0, y1] + 'Z');
+    }
     /* Số trong ô: cỡ thật luôn ≥ 11px. Ô hẹp thì bỏ số 0 đầu (".64"); vẫn không vừa thì ẩn cả bảng số (số vẫn có ở tooltip và readout). */
     function fitValues() {
       if (!o.values) return;
-      var sc = svg.getBoundingClientRect().width / (lw + C * cell + 2) || 1, fs = Math.max(11, 11 / sc), room = (cell - gap - 1) / (fs * .61);
+      var sc = svg.getBoundingClientRect().width / W || 1, fs = Math.max(11, 11 / sc), room = (cell - gap - 1) / (fs * .61);
       var all = [].concat.apply([], texts), len = function (s) { return Math.max.apply(null, all.map(function (t) { return (t.__v || '').replace(s ? /^([−-]?)0\./ : /$^/, '$1.').length; })); };
       var strip = len(false) > room, hide = strip && len(true) > room;
       all.forEach(function (t) { t.style.fontSize = fs + 'px'; t.textContent = hide ? '' : strip ? (t.__v || '').replace(/^([−-]?)0\./, '$1.') : t.__v || ''; });
@@ -82,6 +114,7 @@
         if (texts[i][j]) { texts[i][j].__v = V.minus((o.fmt || function (x) { return V.fmt(x, 2); })(v)); texts[i][j].style.fill = V.inkOn(fill); }
       }
       fitValues();
+      paintSide();
     }
     svg.addEventListener('pointermove', function (e) {
       var t = e.target.closest && e.target.closest('.k-cell');
@@ -98,11 +131,13 @@
     V.onTheme(paint);
     return {
       el: svg,
-      layout: { left: lw, top: th, cell: cell, w: lw + C * cell + 2, h: th + R * cell + 2 },   // để canh hàng token (V.arcs align) theo cột
+      layout: { left: lw, top: th, cell: cell, w: W, h: th + R * cell + 2 },   // để canh hàng token (V.arcs align) theo cột
       update: function (m) { M = m; paint(); },
       focus: function (r, c) {
         labels.forEach(function (L, i) { var n = named ? C : 0; L[0].classList.toggle('k-t-on', r != null && (i >= n ? i - n === r : c != null && i === c)); });
-        if (r == null || r < 0 || r >= R) { sel.setAttribute('visibility', 'hidden'); return; }
+        at = r == null || r < 0 || r >= R ? null : r;
+        paintSide();
+        if (at == null) { sel.setAttribute('visibility', 'hidden'); return; }
         var one = c != null;
         [['x', lw + (one ? c * cell : 0)], ['y', th + r * cell], ['width', one ? cell : C * cell], ['height', cell], ['visibility', 'visible']].forEach(function (a) { sel.setAttribute(a[0], a[1]); });
       }

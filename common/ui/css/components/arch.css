@@ -1,6 +1,6 @@
 /* SƠ ĐỒ KIẾN TRÚC — chồng khối theo luồng dữ liệu (Transformer, ResNet, MoE…). Chỉ CSS; JS của trang dựng / đổi trạng thái.
    div.k-arch > div.k-arch__col (> p.k-arch__title) > các phần tử theo thứ tự luồng:
-     div.k-arch__box (> b tên, span chú thích, span.k-arch__shape bên phải), span.k-arch__arrow (mũi tên ↓ giữa hai khối),
+     div.k-arch__box (--io: đầu vào / ra, --hot: mang màu điểm) (> b tên, span chú thích, span.k-arch__shape bên phải), span.k-arch__arrow (mũi tên ↓ giữa hai khối),
      div.k-arch__group[data-repeat="× N"] (khung nét đứt cho phần lặp, hai tờ xếp sau), div.k-arch__res[data-label="residual"] (đường tắt bên trái, chữ dọc),
      div.k-arch__add (nút ⊕ cộng residual).
    Nhiều cột cạnh nhau (encoder | decoder): .k-arch--cols. Trạng thái: .is-on (đang nói tới), .is-dim (mờ), [hidden].
@@ -20,6 +20,10 @@
 .k-arch__box > b::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--c, var(--viz-3)); vertical-align: 0; }
 .k-arch__shape { margin-left: auto; color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); white-space: nowrap; }
 .k-arch__box--io { border-radius: 999px; padding-inline: var(--s4); }
+.k-arch__box--hot { --c: var(--viz-hot); border-color: var(--c); background: var(--viz-hot-soft); }
+.k-arch--slim { width: 100%; max-width: 640px; margin-inline: auto; }
+.k-arch--slim .k-arch__box--io { align-self: center; padding-inline: var(--s5); }
+.k-arch--slim .k-arch__title { text-align: center; }
 .k-arch__box--io > b::before { background: var(--c, var(--viz-mute)); }
 /* Mũi tên trên trục: vẽ bằng mask (nét 1.5px, cao trọn khoảng hở) để nối liền khối trên với khối dưới, và đường tắt rẽ ra đúng từ trục. */
 .k-arch__arrow { position: relative; z-index: 1; display: block; height: 18px; }

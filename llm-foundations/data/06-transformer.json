@@ -165,7 +165,7 @@
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy attention là ba bước: điểm khớp $q\\cdot k$ (chia $\\sqrt{d_k}$) → softmax theo hàng → trung bình có trọng số các value; mask làm tam giác trên bằng 0.",
           "caption": [
-            "Sửa số trong Q, K, V; rê chuột hoặc chạm vào ô của S hay A để thấy phép tính; chạm tên token ở hàng cung để đổi token đang hỏi. **Để ý:** kéo c lên 8 — hàng \"mèo\" dồn 99.7% vào một ô. Điểm càng lớn, softmax càng gắt.",
+            "Sửa số trong Q, K, V; rê chuột hoặc chạm vào ô của S hay A để thấy phép tính. K vẽ nằm ngang ($K^T$, mỗi cột một token): mỗi ô của S là một hàng của Q nhân một cột của $K^T$; chạm tên token ở hàng cung để đổi token đang hỏi. **Để ý:** kéo c lên 8 — hàng \"mèo\" dồn 99.7% vào một ô. Điểm càng lớn, softmax càng gắt.",
             {"type": "details", "summary": "Why divide by $\\sqrt{d_k}$?", "blocks": [
               "Chia $\\sqrt{d_k}$ giữ cho điểm không quá lớn khi $d_k$ lớn, nên softmax không bị gắt.",
               "Ở c = 8, hàng \"mèo\" gần như one-hot; hàng \"con\" và \"ngủ\" có hai điểm cao bằng nhau nên chia đôi khoảng 50/50, ô còn lại gần 0.",
@@ -181,7 +181,7 @@
           "label": "Interactive · illustrative numbers",
           "attrs": {"data-k-minfont": ""},
           "goal": "Làm quen cách đọc heatmap attention: hàng = token đang hỏi, cột = token được nhìn; tam giác trên trống vì causal mask. **Số liệu minh hoạ, do chúng tôi đặt tay** — không lấy từ một mô hình thật.",
-          "caption": "Rê chuột hoặc chạm một hàng để vẽ cung từ token đó tới các token nó nhìn; cung càng dày, weight càng lớn. **Để ý:** hàng \"nó\" dồn 64% vào \"mèo\" — kiểu mẫu hay gặp khi một [[Attention Head]] học quan hệ đại từ–danh từ. Head trong mô hình thật thường khó đọc hơn nhiều.",
+          "caption": "Rê chuột hoặc chạm một hàng: các thanh bên phải là weight của hàng ấy, các cung bên dưới nối token đó tới những token nó nhìn. Thanh càng dài, cung càng dày thì weight càng lớn. **Để ý:** hàng \"nó\" dồn 64% vào \"mèo\" — kiểu mẫu hay gặp khi một [[Attention Head]] học quan hệ đại từ–danh từ. Head trong mô hình thật thường khó đọc hơn nhiều.",
           "alt": "Điểm đặt tay: mỗi token tự chấm mình 1, chấm token trước 0, trừ vài cặp: mèo→Con 1.5; ngồi→mèo 2; trên→ngồi 1.5; thảm→trên 2; vì→ngồi 1; nó→mèo 3; nó→thảm 1.5; mệt→nó 2.5; mệt→mèo 1.5. Sau softmax, hàng \"nó\" = Con 0.032 · mèo 0.642 · ngồi 0.032 · trên 0.032 · thảm 0.143 · vì 0.032 · nó 0.087; hàng \"mệt\" = 0.041 · 0.184 · 0.041 · 0.041 · 0.041 · 0.041 · nó 0.500 · mệt 0.111."
         }
       ]
