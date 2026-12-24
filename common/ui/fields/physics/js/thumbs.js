@@ -13,6 +13,16 @@ Kit.thumbs.add(function (d) {
       return P(D('M', l[0], l[1], 'L', r[0], r[1], 'V', 116, 'H', l[0], 'Z'), { f: 'g1' }) + line(l[0], l[1], r[0], r[1], 'axis', 1.8) + P(box(-20, -15, 40, 30), { f: 'card', s: 'ink', w: 1.3 }) +
         line(g[0], g[1], px[0], px[1], 'axis', 1, '2 2.5') + line(g[0], g[1], py[0], py[1], 'axis', 1, '2 2.5') +
         v(0, 45.5, 'g3', 1.6) + v(-23.2, 0, 'g3', 1.6) + v(-23.2, 47.8, 'g4', 2.4) + v(0, -44, 'g4', 2.4) + v(42, 0, 'a', 2.6) + C(X, Y, 3, { f: 'ink' });
+    },
+    'phys-motion': function () {   // x–t và v–t: tăng tốc, đi đều, hãm; con trỏ chung, diện tích dưới v–t
+      var a = 24, b = 184, T = 10, X = function (t) { return a + (b - a) * t / T; }, cx = X(5.2);
+      function v(t) { return t < 3 ? t / 3 : t < 7 ? 1 : (10 - t) / 3; }
+      function x(t) { return t < 3 ? t * t / 6 : t < 7 ? 1.5 + (t - 3) : 7 - (10 - t) * (10 - t) / 6; }
+      function xt(p) { return 56 - 40 * x((p - a) / (b - a) * T) / 7; }
+      function vy(t) { return 112 - 34 * v(t); }
+      return rep(3, function (i) { return line(a, 16 + i * 20, b, 16 + i * 20, i === 2 ? 'axis' : 'grid', i === 2 ? 1 : .75) + tb(a - 8, 16 + i * 20, 5, 'mute', 2); }) + rep(3, function (i) { return line(a, 78 + i * 17, b, 78 + i * 17, i === 2 ? 'axis' : 'grid', i === 2 ? 1 : .75) + tb(a - 8, 78 + i * 17, 5, 'mute', 2); }) +
+        P(D('M', a, 112, 'L', X(3), vy(3), 'H', cx, 'V', 112, 'Z'), { f: 'g2', fo: .6 }) + line(cx, 13, cx, 112, 'ink', 1, '3 3') +
+        P(curve(xt, a, b, 60), { s: 'g4', w: 2.3 }) + P(D('M', a, 112, 'L', X(3), vy(3), 'L', X(7), vy(7), 'L', b, 112), { s: 'g4', w: 2.3 }) + halo(cx, xt(cx), 4.2) + halo(cx, vy(5.2), 4.2);
     }
   };
 });

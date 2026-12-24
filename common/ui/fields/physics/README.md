@@ -61,3 +61,29 @@ Dùng khi cần chỉ ra mọi lực lên một vật, thành phần theo hai tr
 | `body` | `block`, `ball`, `point` |
 | `surface` | `false`: không vẽ mặt đỡ |
 | `select`, `components` | lực đang chọn lúc đầu (từ 0); `false`: tắt thành phần |
+
+### Motion graphs — `css/motion.css`, `js/motion.js` <!-- #motion -->
+
+Demo: [kits/physics.html#motion](../../../../kits/physics.html#motion)
+
+Dùng cho chuyển động thẳng theo từng đoạn, rơi tự do, bài toán đuổi kịp.
+
+```html
+<figure class="k-viz k-phys-motion">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Motion graphs</span>A ball thrown upward</h3></header>
+  <script type="application/json">
+  { "v0": 14.7, "axis": "height (m)", "segments": [{ "a": -9.8, "duration": 3 }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `x0`, `v0` | vị trí, vận tốc lúc đầu |
+| `segments[]` | `{a, duration}`: gia tốc không đổi. `{v, duration}`: đi đều với vận tốc ấy (đồ thị v–t có thể nhảy bậc) |
+| `bodies[]` | hai vật, mỗi vật `{name, x0, v0, segments}`: hai màu, chỗ gặp nhau có vòng tròn |
+| `unit`, `axis` | đơn vị dài (mặc định `m`); tên trục đường đi |
+| `time` | thời điểm lúc mở |
+
+- Đoạn đen trên x–t là tiếp tuyến (độ dốc = v). Vùng tô dưới v–t là độ dời từ lúc 0.
+- Vật hết đoạn trước vật kia thì đi tiếp với vận tốc cuối.
