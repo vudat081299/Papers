@@ -116,7 +116,7 @@
           "id": "viz-neuron-playground",
           "title": "Neuron playground",
           "goal": "Thấy mỗi weight kéo quyết định lên/xuống thế nào, bias dời ngưỡng, và sigmoid nén $z$ về khoảng $(0, 1)$.",
-          "caption": "Bấm các nút input để bật/tắt từng lý do (Sunny = trời nắng, Friend = có bạn đi cùng, Exam = sắp thi), kéo thanh trượt để đổi [[Weight]] và bias, đổi activation ở ô chọn. Mũi tên càng dày, |weight| càng lớn; xanh dương = weight dương, cam = weight âm; mũi tên mờ nét đứt là input đang bằng 0 nên không góp gì. **Để ý:** mặc định ra $z=-0.10$, $\\sigma=0.475$. Tắt x₃ (sắp thi = 0) → $z=0.80$, $\\sigma=0.690$. Kéo $b$ từ −0.2 xuống −1.5: cần nhiều input \"1\" hơn mới vượt 0.5. Đổi dấu $w_3$: \"sắp thi\" thành lý do để đi. Giá trị cụ thể chỉ đúng với các weight mặc định; đây là ví dụ đồ chơi, không phải mô hình thật.",
+          "caption": "Bấm các nút input để bật/tắt từng lý do (Sunny = trời nắng, Friend = có bạn đi cùng, Exam = sắp thi), kéo thanh trượt để đổi [[Weight]] và bias, đổi activation ở ô chọn. Mũi tên càng dày, |weight| càng lớn; xanh dương = weight dương, cam = weight âm; mũi tên mờ nét đứt là input đang bằng 0 nên không góp gì. **Để ý:** mặc định ra $z=-0.10$, $\\sigma=0.475$. Tắt x₃ (sắp thi = 0) → $z=0.80$, $\\sigma=0.690$. Kéo $b$ từ −0.2 xuống −0.7 (vẫn tắt x₃): chỉ trời nắng thì không đủ nữa ($z=-0.10$), phải có cả bạn đi cùng ($z=0.30$, $\\sigma=0.574$). Xuống −1.5 thì không tổ hợp nào vượt 0.5. Đổi dấu $w_3$: \"sắp thi\" thành lý do để đi. Giá trị cụ thể chỉ đúng với các weight mặc định; đây là ví dụ đồ chơi, không phải mô hình thật.",
           "alt": "Với weight (0.6, 0.4, −0.9), bias −0.2 và sigmoid: input (1,1,1) → $z=-0.1$, $\\sigma=0.475$ (hơi không); (1,1,0) → 0.8 và 0.690 (đi); (1,0,0) → 0.4 và 0.599 (hơi đi); (0,1,1) → −0.7 và 0.332 (không). Cùng thông tin với bảng 4 tình huống ở tab 3 phía trên."
         }
       ]
@@ -310,7 +310,7 @@
               "type": "code",
               "text": "import numpy as np\ndef relu(z): return np.maximum(0, z)\ndef mlp_forward(x, params):\n    # x: (batch, n_in); params: list of (W, b) with W: (n_in, n_out)\n    h = x\n    for i, (W, b) in enumerate(params):\n        z = h @ W + b                      # (batch, n_out)\n        h = relu(z) if i < len(params) - 1 else z   # layer cuối: logits\n    return h"
             },
-            "Quy ước ở đây là **hàng = mẫu** ($xW$, $W\\in\\mathbb R^{n_{in}\\times n_{out}}$) — giống PyTorch/Transformer; công thức $W\\mathbf x$ ở trên là quy ước cột. Hai cách tương đương (chuyển vị)."
+            "Quy ước ở đây là **hàng = mẫu** ($xW$, $W\\in\\mathbb R^{n_{in}\\times n_{out}}$), giống công thức FFN trong bài Transformer. PyTorch cũng để hàng = mẫu, nhưng `nn.Linear` lưu weight dạng $(n_{out}, n_{in})$ và tính $xW^\\top+b$. Công thức $W\\mathbf x$ ở trên là quy ước cột. Các cách chỉ khác nhau phép chuyển vị."
           ]
         },
         {
@@ -413,14 +413,14 @@
             {
               "title": "1986",
               "on": true,
-              "text": "Cách **huấn luyện** mạng nhiều layer — bài báo nằm ở [chương 02](02-learning.html#papers)."
+              "text": "Rumelhart, Hinton & Williams phổ biến cách **huấn luyện** mạng nhiều layer bằng backprop — bài báo ở [chương 02](02-learning.html#papers)."
             }
           ]
         },
         {
           "type": "p",
           "class": "k-muted",
-          "text": "**Nguồn:** các mốc trên tóm tắt theo mô tả chuẩn trong giáo trình và bài tổng quan lịch sử (ví dụ Schmidhuber 2015, {en|*Deep Learning in Neural Networks: An Overview*}); khoá không đọc lại bản gốc của từng công trình."
+          "text": "**Nguồn:** các mốc theo bài tổng quan lịch sử [Schmidhuber 2015](https://arxiv.org/abs/1404.7828), {en|*Deep Learning in Neural Networks: An Overview*} (§5.1, §5.5); ví dụ XOR theo giáo trình."
         }
       ]
     },
@@ -489,7 +489,7 @@
           "q": "1. Neuron có $w=(1,\\ -2)$, $b=0.5$, input $x=(3,\\ 1)$. Tính $z$ và $\\mathrm{ReLU}(z)$.",
           "options": ["$z=1.5$; ReLU $=1.5$", "$z=1$; ReLU $=1$", "$z=5.5$; ReLU $=5.5$", "$z=1.5$; ReLU $=0$"],
           "correct": 0,
-          "explain": "Nhân từng cặp, cộng, cộng bias: $1\\cdot3+(-2)\\cdot1+0.5=1.5$; ReLU giữ nguyên số dương. $z=1$ là quên bias; $5.5$ là bỏ dấu trừ của $w_2$; ReLU $=0$ là nhầm ReLU với \"bật/tắt\" — ReLU chỉ cắt số âm."
+          "explain": "Nhân từng cặp, cộng, cộng bias: $1\\cdot3+(-2)\\cdot1+0.5=1.5$; ReLU giữ nguyên số dương. $z=1$ là quên bias; $5.5$ là bỏ dấu trừ của $w_2$; ReLU $=0$ là áp ngược: ReLU đổi số *âm* thành 0, còn số dương giữ nguyên."
         },
         {
           "type": "quiz",

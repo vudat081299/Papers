@@ -3,8 +3,8 @@
      gradient số (h = 1e−4), μ ← μ − 0.5 g_μ, s ← max(0.05, s − 0.5 g_s); khởi đầu μ = 0, s = 1.
    Realistic: 64 z cố định z_i = Φ⁻¹((i+0.5)/64); D = σ(w0 + w1 x + w2 x²); k bước D (lr 0.1·(1, 0.1, 0.01)) rồi một bước G non-saturating.
    Kiểm (content/verify/gan.md #16): t=20 μ=1.466 s=2.516; t=40 2.796/1.949; t=60 4.000/0.527 C=−1.385; t=200 s=0.509 C=−1.3861;
-   realistic 4000 vòng, k=1: lrG .01 → μ≈4.03 s≈0.04; lrG .05 → s≈1e−4 (sụp hẳn).
-   k=50, lrG .01: s không sụp hẳn, dao động ~0.1–0.9 sau vòng 1000, t=4000 μ≈3.99 s≈0.62 (bản python: review fixB/gan2.py).
+   realistic 4000 vòng, k=1: lrG .01 → μ≈4.03 s≈0.04; lrG .05 → s≈1e−4. Chạy tiếp: s xuống ~0.001 rồi bung lên > 1 quanh vòng 21,000, co và bung lặp lại.
+   k=50, lrG .01: s không sụp hẳn, dao động ~0.1–0.9 ở vòng 1000–4000 (t=4000 μ≈3.99 s≈0.62), tắt dần về 0.5 (0.47–0.53 sau vòng 20,000).
    σ(bậc hai) biểu diễn được đúng D* giữa hai chuông, nên collapse ở k=1 là do D học chậm hơn G (D lag), không phải D thiếu capacity.
    Dùng Kit.viz: svg, linear, axes, line, loop. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {

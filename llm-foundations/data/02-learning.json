@@ -170,7 +170,7 @@
           "toc": "4 · Chain rule",
           "text": "Step 4: the chain rule multiplies the links"
         },
-        "Với mạng thật có hàng triệu weight, ta cần đạo hàm của loss theo **từng** weight. Loss phụ thuộc weight qua một chuỗi phép tính (weight → tổng $z$ → activation $a$ → loss). [[Chain Rule]] (quy tắc chuỗi) nói: *tốc độ thay đổi qua cả chuỗi = tích các tốc độ thay đổi của từng mắt xích.*",
+        "Với mạng thật có hàng triệu weight, ta cần đạo hàm của loss theo **từng** weight. Loss phụ thuộc weight qua một chuỗi phép tính (weight → tổng $z$ → activation $a$ → loss). [[Chain Rule]] (quy tắc chuỗi) nói: *tốc độ thay đổi qua cả chuỗi = tích các tốc độ thay đổi của từng mắt xích.* Nếu weight ảnh hưởng tới loss qua nhiều đường thì tính tích của từng đường rồi cộng lại.",
         {
           "type": "callout",
           "title": "Analogy",
@@ -180,8 +180,8 @@
             "**Chỗ ví von không khớp:** tỉ số của bánh răng cố định, còn \"tỉ số\" của mỗi mắt xích trong mạng đổi theo giá trị đang tính (ví dụ độ dốc của sigmoid tại điểm đó)."
           ]
         },
-        "Ký hiệu $\\partial L/\\partial w$ (đọc \"đạo hàm riêng của $L$ theo $w$\") chỉ là độ dốc của loss khi nhích riêng weight $w$, giữ các số khác nguyên — giống $L'(w)$ ở Bước 2, nhưng dùng khi có nhiều weight.",
-        "**Ví dụ số (1 neuron sigmoid):** $x=1$, $w=0.8$, $b=-0.2$, đáp án đúng $y=1$, loss $L=\\frac12(a-y)^2$. Ba bước, mỗi bước một tab:",
+        "Ký hiệu $\\partial L/\\partial w$ (đọc \"đạo hàm riêng của $L$ theo $w$\") chỉ là độ dốc của loss khi nhích riêng weight $w$, giữ các số khác nguyên — giống $L'(w)$ ở Step 2, nhưng dùng khi có nhiều weight.",
+        "**Ví dụ số (1 neuron sigmoid):** $x=1$, $w=0.8$, $b=-0.2$, đáp án đúng $y=1$, loss $L=\\frac12(a-y)^2$. Số $\\frac12$ chỉ để đạo hàm gọn (nó triệt tiêu số 2 sinh ra khi lấy đạo hàm), không đổi vị trí đáy. Ba bước, mỗi bước một tab:",
         {
           "type": "tabs",
           "tabs": [
@@ -444,7 +444,7 @@
           "deep": true,
           "blocks": [
             "Loss được tối ưu là loss trên **tập train**; thứ ta quan tâm là hiệu năng trên dữ liệu mới. Chia dữ liệu: train / validation (chọn hyperparameter, early stopping) / test (báo cáo cuối, không chạm vào khi tinh chỉnh).",
-            "[[Overfitting]] = train loss giảm nhưng validation loss tăng."
+            "Dấu hiệu của [[Overfitting]]: train loss vẫn giảm nhưng validation loss tăng."
           ]
         }
       ]
@@ -481,7 +481,7 @@
           "type": "callout",
           "title": "Pitfall · \"Loss = 0 là hoàn hảo\"",
           "kind": "warn",
-          "blocks": ["Loss train bằng 0 thường là dấu hiệu học thuộc (overfitting). Hãy nhìn validation loss."]
+          "blocks": ["Loss train bằng 0 chỉ nói mạng khớp hết tập train — có thể là học thuộc (overfitting). Hãy nhìn validation loss."]
         },
         {
           "type": "callout",
@@ -496,7 +496,7 @@
           "title": "Pitfall · \"Bài báo 1986 phát minh ra backprop\"",
           "kind": "warn",
           "blocks": [
-            "Không từ con số 0. Ý tưởng reverse-mode differentiation có trước (Linnainmaa 1970 cho vi phân tự động; Werbos 1974 đề xuất dùng cho mạng, áp dụng rõ hơn năm 1982 — theo bài tổng quan lịch sử của Schmidhuber 2015). Đóng góp của bài 1986 là cho thấy rõ ràng, thuyết phục rằng backprop giúp mạng nhiều layer **học được các đặc trưng ẩn có ý nghĩa** — và làm nó phổ biến."
+            "Không từ con số 0. Ý tưởng reverse-mode differentiation có trước (Linnainmaa 1970 cho vi phân tự động; Werbos 1974 đã bàn sơ bộ cho mạng, áp dụng rõ cho mạng neuron năm 1981, bài in năm 1982 — theo bài tổng quan lịch sử của Schmidhuber 2015). Đóng góp của bài 1986 là cho thấy rõ ràng, thuyết phục rằng backprop giúp mạng nhiều layer **học được các đặc trưng ẩn có ý nghĩa** — và làm nó phổ biến."
           ]
         }
       ]
@@ -534,11 +534,11 @@
             {"type": "h3", "text": "Results"},
             "Các hidden unit tự học được đặc trưng có ý nghĩa của bài toán. Bài báo minh hoạ trên các bài toán nhỏ như phát hiện đối xứng với rất ít hidden unit, và bài toán cây gia phả với mã hoá phân tán của từng người/quan hệ; bài cũng nói thủ tục có thể kẹt ở cực tiểu cục bộ nhưng trong các ví dụ của họ hiếm khi là vấn đề lớn.",
             {"type": "h3", "text": "Technical details"},
-            "Bài dùng unit logistic $y_j=1/(1+e^{-x_j})$ với $x_j=\\sum_i y_i w_{ji}$, sai số $E=\\frac12\\sum_c\\sum_j(y_{j,c}-d_{j,c})^2$, lan truyền ngược $\\partial E/\\partial y\\to\\partial E/\\partial x=\\partial E/\\partial y\\cdot y(1-y)\\to\\partial E/\\partial w_{ji}=\\partial E/\\partial x_j\\cdot y_i$, và cập nhật $\\Delta w=-\\varepsilon\\,\\partial E/\\partial w$, có thêm biến thể momentum $\\Delta w(t)=-\\varepsilon\\,\\partial E/\\partial w(t)+\\alpha\\,\\Delta w(t-1)$. Ví dụ \"neuron sigmoid + ½(a−y)²\" ở Bước 4 cùng dạng với các công thức này.",
+            "Bài dùng unit logistic $y_j=1/(1+e^{-x_j})$ với $x_j=\\sum_i y_i w_{ji}$, sai số $E=\\frac12\\sum_c\\sum_j(y_{j,c}-d_{j,c})^2$, lan truyền ngược $\\partial E/\\partial y\\to\\partial E/\\partial x=\\partial E/\\partial y\\cdot y(1-y)\\to\\partial E/\\partial w_{ji}=\\partial E/\\partial x_j\\cdot y_i$, và cập nhật $\\Delta w=-\\varepsilon\\,\\partial E/\\partial w$, có thêm biến thể momentum $\\Delta w(t)=-\\varepsilon\\,\\partial E/\\partial w(t)+\\alpha\\,\\Delta w(t-1)$. Ví dụ \"neuron sigmoid + ½(a−y)²\" ở Step 4 cùng dạng với các công thức này.",
             {"type": "h3", "text": "Why it matters for LLMs"},
             "Mọi LLM ngày nay — kể cả GPT có hàng trăm tỉ parameter — vẫn được huấn luyện bằng đúng nguyên lý này: forward, tính loss, backprop, cập nhật.",
             {"type": "h3", "text": "Sources"},
-            "Bài gốc (Nature 1986) không truy cập được toàn văn; các mục trên tóm tắt theo mô tả chuẩn trong giáo trình, chưa so từng ký hiệu với bản in.",
+            "Tóm tắt theo abstract của bài và bài tổng quan [Schmidhuber 2015](https://arxiv.org/abs/1404.7828) (§5.5); các ví dụ và công thức theo cách trình bày chuẩn trong giáo trình.",
             "[doi:10.1038/323533a0](https://doi.org/10.1038/323533a0)"
           ]
         }
@@ -566,7 +566,7 @@
             ["**SGD**", "$\\theta\\leftarrow\\theta-\\eta g$", "$\\eta$", "—"],
             [
               "**SGD + momentum**",
-              "trung bình động của gradient",
+              "cộng dồn các gradient trước, gradient càng cũ càng nhẹ",
               "$\\eta$, momentum 0.9",
               "AlexNet (batch 128, weight decay 0.0005)"
             ],

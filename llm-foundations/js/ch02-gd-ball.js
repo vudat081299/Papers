@@ -1,5 +1,5 @@
 /* ch02-gd-ball.js — "Gradient descent trên đường cong loss" (chương 02, mục #learning-rate).
-   L(w) = (w − 3)², w_{k+1} = w_k − η·2(w_k − 3) ⇔ w_{k+1} − 3 = (1 − 2η)(w_k − 3). Tối đa 30 bước; |w| > 1e6 → "Diverged".
+   L(w) = (w − 3)², w_{k+1} = w_k − η·2(w_k − 3) ⇔ w_{k+1} − 3 = (1 − 2η)(w_k − 3). Tối đa 30 bước; |w| > 1e4 → "Diverged".
    Khung nhìn tự co giãn quanh 3: nửa bề rộng r ∈ [4, 15] (tối đa w ∈ [−12, 18]), trục L ∈ [0, min(250, r²)], phần vượt bị cắt.
    Kiểm (data/02-learning.json, bảng η): w0 = 0, sau 8 bước: η 0.05 → 1.709; 0.4 → 3.000; 0.9 → 2.497; 1.1 → −9.900. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
@@ -23,7 +23,7 @@
 
   function fmt(v, d) {
     if (!isFinite(v)) return '∞';
-    if (Math.abs(v) >= 1e5) return v.toExponential(2).replace('e+', 'e');
+    if (Math.abs(v) >= 1e5) return v.toExponential(2).replace('e+', 'e').replace('-', '−');
     var s = Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v;
     return (s < 0 ? '−' : '') + Math.abs(s).toFixed(d);
   }
@@ -80,7 +80,7 @@
     out('loss').textContent = fmt(L(wk), 3);
     out('grad').textContent = fmt(2 * (wk - 3), 3);
     out('factor').textContent = fmt(f, 2);
-    out('status').textContent = st.diverged ? 'Diverged' : Math.abs(f) < 1e-9 ? 'Lands on 3 in one step' : Math.abs(f) > 1 + 1e-9 ? 'Diverging (|factor| > 1)'
+    out('status').textContent = tr[0] === 3 ? 'Already at the minimum' : st.diverged ? 'Diverged' : Math.abs(f) < 1e-9 ? 'Lands on 3 in one step' : Math.abs(f) > 1 + 1e-9 ? 'Diverging (|factor| > 1)'
       : Math.abs(Math.abs(f) - 1) < 1e-9 ? (f < 0 ? 'Bouncing forever (factor −1)' : 'Not moving') : f < 0 ? 'Oscillating, converging' : 'Converging one-sided';
     stepBtn.disabled = tr.length - 1 >= MAX || st.diverged;
   }
@@ -90,7 +90,7 @@
     if (tr.length - 1 >= MAX || st.diverged) return false;
     var w = tr[tr.length - 1], nw = w - st.eta * 2 * (w - 3);
     tr.push(nw);
-    if (Math.abs(nw) > 1e6) st.diverged = true;
+    if (Math.abs(nw) > 1e4) st.diverged = true;
     draw();
     return tr.length - 1 < MAX && !st.diverged;
   }

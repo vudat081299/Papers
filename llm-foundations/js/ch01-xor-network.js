@@ -65,7 +65,10 @@
     var P = [];
     if (Math.abs(b) > 1e-9) [lo, hi].forEach(function (x1) { var x2 = -(a * x1 + cc) / b; if (x2 >= lo - 1e-9 && x2 <= hi + 1e-9) P.push([x1, x2]); });
     if (Math.abs(a) > 1e-9) [lo, hi].forEach(function (x2) { var x1 = -(b * x2 + cc) / a; if (x1 >= lo - 1e-9 && x1 <= hi + 1e-9) P.push([x1, x2]); });
-    return P.length >= 2 ? [P[0], P[P.length - 1]] : null;
+    /* Đường đi qua góc cho điểm trùng nhau: lấy cặp xa nhau nhất. */
+    var best = null, far = 1e-9;
+    P.forEach(function (p, i) { P.slice(i + 1).forEach(function (r) { var d = Math.hypot(p[0] - r[0], p[1] - r[1]); if (d > far) { far = d; best = [p, r]; } }); });
+    return best;
   }
 
   function f1(v) { return (v < 0 ? '−' : '') + Math.abs(v).toFixed(1); }
