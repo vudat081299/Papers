@@ -82,3 +82,28 @@ Dùng cho công thức cấu tạo: chỉ nhóm chức, đếm electron, so đ�
 - Trong JSON, `\` của SMILES viết thành `\\`.
 - Nguồn SMILES: PubChem, mục Isomeric SMILES. Chép nguyên vào là vẽ được.
 - Vòng bắc cầu (camphor, norbornane): dùng `atoms` và `bonds`. Lewis chỉ vẽ khi phân tử có không quá 30 nguyên tử kể cả H.
+
+### Reaction equation — `css/equation.css`, `js/equation.js` <!-- #equation -->
+
+Demo: [kits/chemistry.html#equation](../../../../kits/chemistry.html#equation)
+
+Dùng khi dạy cân bằng phương trình hoặc cần chỉ ra khối lượng, điện tích được bảo toàn.
+
+```html
+<figure class="k-viz k-chem-equation">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Reaction equation</span>Burning methane</h3></header>
+  <script type="application/json">
+  { "equation": "CH4(g) + O2(g) -> CO2(g) + H2O(l)" }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `equation` | hai vế nối bằng `->` hoặc `<=>`; giữa các chất là `+` có dấu cách hai bên. Cách viết chất: [Writing formulas](#formulas) |
+| hệ số trong `equation` | `2 H2 + O2 -> 2 H2O`: hệ số lúc mở trang; không viết là 1 |
+| `conditions` | chữ nhỏ trên mũi tên: xúc tác, nhiệt độ |
+| `equations` | nhiều phương trình trong một hình, mỗi mục có `name`, chọn bằng danh sách |
+
+- Hệ số đúng do kit tự giải (nút Balance), kể cả phương trình ion: có điện tích thì bảng thêm hàng Charge.
+- Phương trình sai công thức, không cân bằng được: hình báo lỗi. Phương trình có nhiều lời giải (ví dụ H2O2 với KMnO4): viết sẵn hệ số đúng.

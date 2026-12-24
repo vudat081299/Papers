@@ -21,6 +21,15 @@ Kit.thumbs.add(function (d) {
       return '<g transform="translate(0 6)">' + big([12, 10, 11], 'a1') + big([3, 1, 2], 'g1') + '<g stroke-linecap="round" stroke-linejoin="round">' + P(path([4, 5, 6, 7, 8, 9]) + 'Z' + to(0, 1, 0, 1) + to(1, 3, 0, .72) + to(3, 4, .28, 1) + to(9, 10, 0, 1) + to(10, 12, 0, .72), { s: 'ink', w: 1.9 }) +
         P(in2(4, 5, cx, cy, .2) + in2(6, 7, cx, cy, .2) + in2(8, 9, cx, cy, .2), { s: 'ink', w: 1.6 }) + '<g transform="translate(1.9 1.1)">' + P(to(1, 2, 0, .7), { s: 'ink', w: 1.6 }) + '</g><g transform="translate(-1.9 -1.1)">' + P(to(1, 2, 0, .7), { s: 'ink', w: 1.6 }) + '</g><g transform="translate(1.9 -1.1)">' + P(to(10, 11, 0, .7), { s: 'ink', w: 1.6 }) + '</g><g transform="translate(-1.9 1.1)">' + P(to(10, 11, 0, .7), { s: 'ink', w: 1.6 }) + '</g></g>' +
         map([[2, 'g4'], [3, 'g4'], [11, 'a'], [12, 'a']], function (o) { return C(A[o[0]][0], A[o[0]][1], 4.6, { f: o[1], s: 'card', w: 1.3 }); }) + '</g>';
+    },
+    'chem-equation': function () {   // bốn chất có số hệ số, mũi tên, ba hàng đếm; hàng giữa còn lệch
+      function term(x, a) { return card(x, 14, 32, 40, 5) + tb(x + 7, 25, 18, 'ink', 5) + C(x + 8, 42, 4.2, { f: 'g1' }) + C(x + 24, 42, 4.2, { f: 'g1' }) + tb(x + 14, 42, 4, a || 'g4', 6); }
+      function plus(x) { return P(D('M', x - 2.5, 34, 'h5M', x, 31.5, 'v5'), { s: 'axis', w: 1.2 }); }
+      function bar(y, l, r) {
+        var q = 8.4, bad = l !== r, c = bad ? 'a' : 'g4';
+        return R(14, y, 72, 8, 2.5, { f: 'grid' }) + R(114, y, 72, 8, 2.5, { f: 'grid' }) + rep(l, function (i) { return R(86 - (i + 1) * q, y, q - 1, 8, 1.6, { f: c }); }) + rep(r, function (i) { return R(114 + 1 + i * q, y, q - 1, 8, 1.6, { f: c }); }) + R(92, y - 2, 16, 12, 3.5, { f: bad ? 'a1' : 'g1' }) + tb(96, y + 4, 8, 'ink');
+      }
+      return term(14) + plus(51) + term(56) + d.arrow(92, 34, 108, 34, 'ink', 1.5, 5) + term(112, 'a') + plus(149) + term(154) + bar(68, 3, 3) + bar(85, 8, 6) + bar(102, 7, 7);
     }
   };
 });

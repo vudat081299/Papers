@@ -142,6 +142,40 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#molecule" lang="en">Full API reference</a></p>
             </template>
+            <template id="equation" data-title="Reaction equation" data-thumb="chem-equation" data-keywords="phuong trinh phan ung can bang he so nguyen tu dien tich oxi hoa khu thuan nghich balance balancer stoichiometry">
+              <p>Bấm − + để chỉnh hệ số. Bảng dưới đếm từng nguyên tố ở hai vế.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Combustion" data-files="fields/chemistry/js/equation.js · fields/chemistry/css/equation.css">
+                <figure class="k-viz k-chem-equation">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Reaction equation</span>Burning propane</h3></header>
+                  <script type="application/json">
+                  { "equation": "C3H8(g) + O2(g) -> CO2(g) + H2O(l)" }
+                  </script>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Practice set" data-files="fields/chemistry/js/equation.js · fields/chemistry/css/equation.css">
+                <figure class="k-viz k-chem-equation">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Reaction equation</span>Three to balance</h3></header>
+                  <script type="application/json">
+                  {
+                    "equations": [
+                      { "name": "Ammonia synthesis", "equation": "N2(g) + H2(g) <=> NH3(g)", "conditions": "Fe, 450 °C" },
+                      { "name": "Rusting iron", "equation": "Fe(s) + O2(g) -> Fe2O3(s)" },
+                      { "name": "Limestone in acid", "equation": "CaCO3(s) + HCl(aq) -> CaCl2(aq) + CO2(g) + H2O(l)" }
+                    ]
+                  }
+                  </script>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Ionic, with charge" data-files="fields/chemistry/js/equation.js · fields/chemistry/css/equation.css">
+                <figure class="k-viz k-chem-equation">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Redox</span>Permanganate and iron(II)</h3></header>
+                  <script type="application/json">
+                  { "equation": "MnO4^- + 5 Fe^2+ + 8 H^+ -> Mn^2+ + 5 Fe^3+ + 4 H2O" }
+                  </script>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=chemistry#equation" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 
