@@ -9,7 +9,7 @@
    Xuất: Kit.gallery.open(id), close(). Phát k:gallery {open, id, view}. */
 Kit.define('gallery', function (Kit) {
   'use strict';
-  var sets = {}, byId = {}, last = null;
+  var ROOM = 240, sets = {}, byId = {}, last = null;
 
   function pic(name) { return (Kit.uiThumbs && Kit.uiThumbs.svg(name)) || Kit.thumbs.svg(name) || ''; }
   function item(tpl, set) {
@@ -39,17 +39,24 @@ Kit.define('gallery', function (Kit) {
     set.dlg.classList.add('k-gallery-sheet');
     set.title = Kit.$('.k-modal__title', set.dlg); set.title.lang = 'en';
     set.body = Kit.$('.k-modal__body', set.dlg);
-    var w = 0;
-    new ResizeObserver(function () { if (w && set.body.clientWidth && w !== set.body.clientWidth) fit(set); w = set.body.clientWidth || w; }).observe(set.body);
+    // Bề rộng của khung, không phải của phần chữ: thanh cuộn hiện ra khi mở khối HTML không được tính là đổi cỡ màn.
+    new ResizeObserver(function () { if (set.w && set.dlg.open && set.w !== set.body.offsetWidth) fit(set); }).observe(set.body);
     return set.dlg;
   }
-  /** Tấm cao vừa nội dung của hình đang xem (tối thiểu, tối đa ở gallery.css) rồi giữ nguyên: mép trên dời, hàng Previous / Next vẫn ở đáy màn.
-      Phần mở ra sau đó (khối gập, tab) cuộn trong tấm, nên chỗ vừa bấm không chạy khỏi con trỏ; còn khối gập đóng thì chừa sẵn một khoảng. */
-  function fit(set) {
-    var v = set.cur && set.cur.view, card = Kit.$('.k-modal__panel', set.dlg), cs = getComputedStyle(set.body);
+  /** Tấm cao vừa nội dung của hình đang xem (tối thiểu, tối đa ở gallery.css), đo một lần cho mỗi hình ở mỗi bề rộng rồi giữ nguyên.
+      Phần mở ra sau đó (khối HTML, khối gập, tab) cuộn trong tấm, nên tấm và nút vừa bấm đứng yên; chừa sẵn chỗ cho khối gập đang đóng
+      và cho khối HTML cuối cùng, để mở ra là thấy ngay. */
+  function fit(set, again) {
+    var it = set.cur, v = it && it.view, card = Kit.$('.k-modal__panel', set.dlg), cs = getComputedStyle(set.body);
     if (!v || !v.offsetHeight) return;
-    var room = Kit.$('details:not([open])', v) ? 160 : 0;
-    card.style.setProperty('--k-sheet-fit', Math.ceil(card.offsetHeight - set.body.offsetHeight + v.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + room) + 'px');
+    set.w = set.body.offsetWidth;
+    if (again || it.w !== set.w) {
+      var codes = Kit.$$('.k-specimen__code', v), end = codes[codes.length - 1], open = codes.reduce(function (n, c) { return n + c.offsetHeight; }, 0);
+      var room = Math.max(Kit.$('details:not([open])', v) ? 160 : 0, end ? Math.min(ROOM, end.getAttribute('data-lines') * 21 + 60) : 0);
+      it.w = set.w;
+      it.h = Math.ceil(card.offsetHeight - set.body.offsetHeight + v.offsetHeight - open + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + room) + 'px';
+    }
+    card.style.setProperty('--k-sheet-fit', it.h);
   }
   function step(set, d) { var i = set.items.indexOf(set.cur) + d, n = set.items.length; show(set.items[(i + n) % n]); }
 
@@ -76,7 +83,7 @@ Kit.define('gallery', function (Kit) {
     set.body.scrollTop = it.top || 0;
     if (!was) it.btn.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     if (location.hash !== '#' + it.id) history.replaceState(history.state, '', '#' + it.id);
-    if (first) Kit.mount(it.view).then(function () { fit(set); setTimeout(function () { if (set.cur === it && !it.fit) { it.fit = true; fit(set); } }, 450); if (!it.top) set.body.scrollTop = 0; Kit.emit('gallery', { open: true, id: it.id, view: it.view }); });
+    if (first) Kit.mount(it.view).then(function () { fit(set); setTimeout(function () { if (set.cur === it) fit(set, true); }, 450); if (!it.top) set.body.scrollTop = 0; Kit.emit('gallery', { open: true, id: it.id, view: it.view }); });
     else {
       if (it.stale) { it.stale = false; Kit.emit('theme', { dark: document.documentElement.getAttribute('data-theme') === 'dark' }); }   // theme đã đổi lúc hình đang ẩn: vẽ lại khi đo được
       fit(set);

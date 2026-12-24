@@ -810,7 +810,7 @@ Dùng cho nhiều hình, mẫu cùng loại: lưới ô nhỏ, bấm một ô m�
 ```
 - Mỗi `template` thành một ô bấm được: hình thu nhỏ + tên. 4 cột, 2 cột ở ≤ 640px. Bấm thì mở nội dung trong tấm đáy, có Previous / Next.
 - Nhiều lưới cùng tên `data-k-gallery` dùng chung một tấm; Previous / Next đi qua hết.
-- Tấm cao vừa nội dung của ô đang xem; mép trên dời, hàng Previous / Next đứng yên ở đáy màn.
+- Tấm cao vừa nội dung của ô đang xem; hàng Previous / Next đứng yên ở đáy màn. Bấm trong tấm (HTML, khối gập, tab) không làm tấm đổi chiều cao: phần mở ra cuộn bên trong.
 - `#id` mở thẳng tấm; `data-alias` giữ link cũ. Nội dung chỉ dựng khi mở lần đầu, sau đó giữ trạng thái.
 - Ô tìm: `div.k-search[data-k-gallery-find]` lọc mọi lưới của trang theo tên ô và `data-keywords` (từ đồng nghĩa, tiếng Việt không dấu); Enter mở ô khớp nhất.
   Phần tử `data-k-find-hide` ẩn khi đang tìm.

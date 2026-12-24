@@ -34,7 +34,7 @@ Kit.define('specimen', function (Kit) {
   var CODE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></svg>';
   /* Khung code đóng mở bằng btn; chữ chỉ dựng khi mở lần đầu. */
   function codePanel(btn, text, onToggle) {
-    var id = Kit.uid('k-spec'), code, panel = Kit.h('div', { class: 'k-specimen__code', id: id, hidden: true });
+    var id = Kit.uid('k-spec'), code, panel = Kit.h('div', { class: 'k-specimen__code', id: id, hidden: true, 'data-lines': text.split('\n').length });
     btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id);
     btn.addEventListener('click', function () {
       if (!code) { code = Kit.h('pre', { tabindex: 0 }, Kit.h('code', null, text)); panel.appendChild(code); }
