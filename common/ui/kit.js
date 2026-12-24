@@ -19,9 +19,11 @@
   var box = Kit.sandbox = document.documentElement.hasAttribute('data-k-sandbox');
   try {
     var t = localStorage.getItem('hub-theme');           // khoá chung của mọi page
-    if (t === 'dark' || t === 'light') document.documentElement.classList.add(t);
     if (!box && localStorage.getItem('hub-side') === 'off') document.documentElement.classList.add('k-side-off');   // người đọc đã ẩn cột trái
   } catch (e) { /* bộ nhớ bị chặn: theo hệ điều hành */ }
+  /* Chưa chọn (và trang không tự ghi class="dark" / "light") mà hệ điều hành tối: gắn html.dark, để màu trang ghi đè ở html.dark { … } cũng ăn. theme.js theo dõi tiếp. */
+  if (t === 'dark' || t === 'light') { document.documentElement.classList.remove('dark', 'light'); document.documentElement.classList.add(t); }
+  else if (!/(^| )(dark|light)( |$)/.test(document.documentElement.className) && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
   ['js/core/dom.js', 'js/core/base-url.js', 'js/core/sidenav.js', 'js/core/input-mode.js', 'js/core/libs.js', 'js/core/events.js', 'js/core/storage.js'].concat(box ? 'js/core/sandbox.js' : [], 'js/core/anchor.js', 'js/core/loader.js').forEach(function (f) {
     var s = document.createElement('script');
     s.src = Kit.base + f;

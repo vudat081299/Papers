@@ -15,8 +15,8 @@
 @media (hover: hover) { .k-quiz__opt:not(:disabled):hover { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 7%, var(--surface)); }
   .k-quiz__opt:not(:disabled):hover::before { border-color: var(--accent-2); background: var(--surface); color: var(--accent-strong); } }
 .k-quiz__opt:disabled { cursor: default; }
-.k-quiz__opt.is-right { border-color: var(--tip); background: var(--tip-soft); color: var(--ink); }
-.k-quiz__opt.is-right::before { content: "✓"; border-color: var(--tip); background: var(--tip); color: var(--surface); }
+.k-quiz__opt.is-right { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+.k-quiz__opt.is-right::before { content: "✓"; border-color: var(--ok); background: var(--ok); color: var(--surface); }
 .k-quiz__opt.is-wrong { border-color: var(--danger); background: var(--danger-soft); }
 .k-quiz__opt.is-wrong::before { content: "×"; border-color: var(--danger); background: var(--danger); color: var(--surface); }
 .k-quiz__explain { margin-top: var(--s3); padding: var(--s3) var(--s4); border: 1px solid var(--line-2); border-radius: 10px; background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); font-size: var(--fs-md); }

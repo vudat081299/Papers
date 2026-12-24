@@ -51,7 +51,7 @@ Kit.define('viz', function (Kit) {
     return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s]
       .map(function (v) { v = Kit.clamp(v, 0, 1); return 255 * (v <= .0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - .055); });
   }
-  /** '#abc', 'rgb(1, 2, 3)', 'rgba(…)', 'color(srgb .1 .2 .3 / .5)', 'oklab(.6 -.1 .03)' → [r, g, b, a] (0–255, a 0–1). */
+  /** '#abc', 'rgb(1, 2, 3)', 'rgba(…)', 'color(srgb .1 .2 .3 / .5)', 'oklab(.6 -.1 .03)', 'oklch(.6 .1 160)' → [r, g, b, a] (0–255, a 0–1). */
   V.rgb = function (s) {
     s = String(s).trim();
     var m;
@@ -59,9 +59,9 @@ Kit.define('viz', function (Kit) {
       var h = m[1]; if (h.length < 6) h = h.split('').map(function (c) { return c + c; }).join('');
       return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), h.length > 6 ? parseInt(h.slice(6, 8), 16) / 255 : 1];
     }
-    if ((m = s.match(/^(color\(srgb|oklab\(|rgba?\()([^)]+)\)/))) {
-      var p = m[2].split(/[\s,/]+/).filter(Boolean).map(parseFloat), a = p[3] == null || isNaN(p[3]) ? 1 : p[3];
-      return (m[1][0] === 'c' ? p.slice(0, 3).map(function (v) { return v * 255; }) : m[1][0] === 'o' ? oklab(p[0], p[1], p[2]) : p.slice(0, 3)).concat(a);
+    if ((m = s.match(/^(color\(srgb|oklab\(|oklch\(|rgba?\()([^)]+)\)/))) {
+      var p = m[2].split(/[\s,/]+/).filter(Boolean).map(function (n) { return n === 'none' ? 0 : parseFloat(n); }), a = p[3] == null || isNaN(p[3]) ? 1 : p[3];
+      return (m[1][0] === 'c' ? p.slice(0, 3).map(function (v) { return v * 255; }) : m[1] === 'oklch(' ? oklab(p[0], p[1] * Math.cos((p[2] || 0) * Math.PI / 180), p[1] * Math.sin((p[2] || 0) * Math.PI / 180)) : m[1][0] === 'o' ? oklab(p[0], p[1], p[2]) : p.slice(0, 3)).concat(a);
     }
     return [128, 128, 128, 1];
   };

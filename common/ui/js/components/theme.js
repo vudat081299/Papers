@@ -1,5 +1,6 @@
 /* components/theme.js — sáng / tối. Lần đầu theo hệ điều hành; bấm nút [data-k-theme] thì lựa chọn được lưu
    (localStorage 'hub-theme', chung cả site) và thắng. Xuất: Kit.theme.isDark(), Kit.theme.set('dark'|'light'|null), toggle().
+   Chưa chọn mà hệ điều hành tối: kit.js và file này cũng gắn html.dark, nên trang ghi đè màu tối ở một chỗ: html.dark { … }.
    Phát k:theme {dark} mỗi khi theme thật sự đổi (viz vẽ lại theo đó).
    Nút là công tắc: tên cố định "Dark theme", trạng thái ở aria-pressed (không đổi nhãn theo trạng thái, tránh báo hai lần). */
 Kit.define('theme', function (Kit) {
@@ -21,11 +22,16 @@ Kit.define('theme', function (Kit) {
     if (last !== null && last !== d) Kit.emit('theme', { dark: d });
     last = d;
   }
-  function set(t) {
+  var chosen = Kit.store.get(KEY) || root.classList.contains('light') || root.classList.contains('dark') && !mq.matches;   // không phải do hệ điều hành
+  function put(t) {
+    chosen = t === 'dark' || t === 'light' ? t : null;
     root.classList.remove('dark', 'light');
-    if (t === 'dark' || t === 'light') { root.classList.add(t); Kit.store.set(KEY, t); }
-    else Kit.store.remove(KEY);
+    if (chosen || mq.matches) root.classList.add(chosen || 'dark');
     sync();
+  }
+  function set(t) {
+    if (t === 'dark' || t === 'light') Kit.store.set(KEY, t); else Kit.store.remove(KEY);
+    put(t);
   }
   function toggle() { set(isDark() ? 'light' : 'dark'); }
   return {
@@ -35,9 +41,9 @@ Kit.define('theme', function (Kit) {
         if (!b.innerHTML.trim()) b.innerHTML = Kit.icon('moon', 'k-ic-moon') + Kit.icon('sun', 'k-ic-sun');
         b.addEventListener('click', toggle);
       });
-      mq.addEventListener('change', sync);
+      mq.addEventListener('change', function () { if (chosen) sync(); else put(null); });
       window.addEventListener('storage', function (e) {
-        if (e.key === KEY || e.key === null) { root.classList.remove('dark', 'light'); var t = Kit.store.get(KEY); if (t) root.classList.add(t); sync(); }
+        if (e.key === KEY || e.key === null) put(Kit.store.get(KEY));
       });
       sync();
     }

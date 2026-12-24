@@ -1,7 +1,10 @@
 /* TOKEN MÀU — theme sáng ở :root; tối khi html.dark, hoặc khi hệ điều hành tối mà người dùng chưa chọn (html không có .light).
    Bộ màu tối khai hai lần (media + html.dark) vì CSS không gộp được hai điều kiện ấy; sửa một chỗ thì sửa cả chỗ kia.
-   Component chỉ dùng biến ở đây, không ghi mã màu thô. Một màu nhấn: ngọc, cùng họ với --th-*. Đổi cả trang sang màu khác: đặt lại --accent, --on-accent,
-   --accent-strong, --accent-2 ở :root (và html.dark); nền nhạt, vòng focus, nút, ô chọn tự theo. */
+   Component chỉ dùng biến ở đây, không ghi mã màu thô. Một màu nhấn: ngọc, cùng họ với --th-*.
+   ĐỔI MÀU CẢ TRANG: đặt một biến ở :root, ví dụ :root { --brand: #2563eb }. Nút, chip, link chọn, vòng focus, sao, --tip, mọi hình tự theo ở hai theme;
+   độ sáng tự kẹp để chữ đủ tương phản, chữ trên nút tự chọn đen hay trắng (khối THƯƠNG HIỆU ở cuối file). Tối muốn màu khác: html.dark { --brand: … }.
+   Muốn chỉnh từng màu: đặt --accent, --on-accent, --accent-strong, --accent-2 ở :root và html.dark; giá trị đặt tay thắng --brand.
+   var(--bd-…, #mã): --bd-* chỉ có giá trị khi trang đặt --brand, không thì lấy mã đứng sau. */
 :root {
   color-scheme: light;
   --bg: #f5f6f3;
@@ -15,10 +18,10 @@
   --line-2: #e6ebe7;
   --line-btn: #b9c4bd;         /* viền nút phụ, lựa chọn quiz: chữ bên trong đã nói đây là nút nên viền nhẹ hơn ô nhập */
   --line-strong: #7f8c85;      /* viền ô nhập, ô chọn: ≥ 3:1 trên --bg / --surface / --surface-2 */
-  --accent: #0c7d5a;           /* nền nút chính, ô đã chọn; chữ trên nó: --on-accent (≥ 5:1) */
-  --on-accent: #ffffff;
-  --accent-strong: #0b7453;    /* chữ, viền, vạch màu nhấn trên nền sáng (≥ 5:1) */
-  --accent-2: #4dbd8c;         /* bản tươi của màu nhấn: chấm, vạch, viền trang trí; không làm chữ */
+  --accent: var(--bd-fill, #0c7d5a);           /* nền nút chính, ô đã chọn; chữ trên nó: --on-accent (≥ 5:1) */
+  --on-accent: var(--bd-on, #ffffff);
+  --accent-strong: var(--bd-strong, #0b7453);    /* chữ, viền, vạch màu nhấn trên nền sáng (≥ 5:1) */
+  --accent-2: var(--bd-soft, #4dbd8c);         /* bản tươi của màu nhấn: chấm, vạch, viền trang trí; không làm chữ */
   --accent-soft: color-mix(in srgb, var(--accent-2) 15%, transparent);
   --ring: var(--accent-strong);   /* vòng cách mép --ring-gap nên không lẫn với viền "đang chọn" cùng màu */
   --pill: var(--surface);      /* nền của lựa chọn đang bật trong tabs, nhóm chọn một (đặt trên --surface-2) */
@@ -35,35 +38,37 @@
   --shadow-dock: 0 -1px 0 var(--line), 0 -10px 18px -14px rgba(11, 15, 12, .35);   /* khối dính đáy (điều khiển viz) */
   /* Ngữ nghĩa của callout: màu nhãn (≥ 4,5:1) và nền nhạt pha từ nó */
   --note: #4d5bc9;
-  --tip: #0b7453;
+  --tip: var(--bd-strong, #0b7453);
+  --ok: #0b7453;              /* đúng, đạt (quiz, bên tốt của compare): luôn xanh, không theo màu thương hiệu */
   --warn: #8f5a08;            /* ≥ 4.5:1 trên --warn-soft */
   --danger: #c03a22;
   --analogy: #8648b5;
-  --star: #10936a;
+  --star: var(--bd-c1, #10936a);
   /* HÌNH (Kit.viz, js/components/gallery-thumbs.js) — một bộ màu cho cả hình thu nhỏ lẫn hình thật; cách đổi màu: common/ui/README.md, mục Đổi màu hình.
      Thang ngọc 1 → 5 (nhạt → đậm; ô heatmap, vùng tô); hot (san hô), alt (chàm): màu điểm, mỗi hình một màu, kèm nền nhạt -soft. */
-  --viz-1: #e0f4e9; --viz-2: #a4dfc2; --viz-3: #4dbd8c; --viz-4: #10936a; --viz-5: #0a5a44;
-  --viz-hot: #f08066; --viz-hot-soft: #fdece6; --viz-alt: #7a78e8; --viz-alt-soft: #eeedfd;
-  --viz-bg: #ffffff; --viz-bg-2: #f1f8f4; --viz-card: #ffffff; --viz-edge: #d3ded7; --viz-grid: #e7eeea; --viz-axis: #a3b0a9; --viz-ink: #51635a; --viz-mute: #c3cec8; --viz-shadow: rgba(12, 62, 43, .07);
+  --viz-1: var(--bd-v1, #e0f4e9); --viz-2: var(--bd-v2, #a4dfc2); --viz-3: var(--bd-v3, #4dbd8c); --viz-4: var(--bd-c1, #10936a); --viz-5: var(--bd-v5, #0a5a44);
+  --viz-hot: var(--bd-hot, #f08066); --viz-hot-soft: var(--bd-hot-soft, #fdece6); --viz-alt: var(--bd-alt, #7a78e8); --viz-alt-soft: var(--bd-alt-soft, #eeedfd);
+  --viz-bg: #ffffff; --viz-bg-2: var(--bd-bg, #f1f8f4); --viz-card: #ffffff; --viz-edge: var(--bd-edge, #d3ded7); --viz-grid: var(--bd-grid, #e7eeea); --viz-axis: #a3b0a9; --viz-ink: #51635a; --viz-mute: #c3cec8; --viz-shadow: rgba(12, 62, 43, .07);
   --viz-lift: 100%;            /* bảng màu tự pha ([data-k-palette]): phần màu gốc giữ lại; theme tối pha thêm chữ sáng */
   /* Màu chuỗi: nét ≥ 3:1 trên nền hình. c1–c3 phân biệt được cả với người mù màu đỏ – lục; c4–c6 kèm nhãn hoặc nét khác. Chữ có màu: V.textColor / .k-t-c (≥ 4.5:1). */
-  --c1: #10936a;   /* chuỗi chính, giá trị dương */
-  --c2: #dd5535;   /* chuỗi so sánh, giá trị âm */
-  --c3: #6c69e0;
+  --c1: var(--bd-c1, #10936a);   /* chuỗi chính, giá trị dương */
+  --c2: var(--bd-c2, #dd5535);   /* chuỗi so sánh, giá trị âm */
+  --c3: var(--bd-c3, #6c69e0);
   --c4: #8f6a12;
-  --c5: #1f7fa8;
+  --c5: var(--bd-c5, #1f7fa8);
   --c6: #b04a86;
   --c-axis: var(--viz-axis);
   --c-grid: var(--viz-grid);
+  --bd-lo: 0; --bd-hi: .6; --bd-text: .47; --bd-mid: .7;   /* khoảng độ sáng khi đổi --brand (cuối file) */
   --dim: .7;        /* độ mờ của phần "không đang nói tới" (.is-dim): chữ --ink-3 mờ vẫn ≥ 3:1 */
 }
 @media (prefers-color-scheme: dark) {
-  :root:not(.light) {
+  :root:where(:not(.light)) {   /* :where: mạnh đúng bằng :root, nên biến trang đặt ở :root / html.dark luôn thắng */
     color-scheme: dark;
     --bg: #090b0a; --surface: #101412; --surface-2: #171c19;
     --ink: #eef2ed; --ink-2: #b4bdb6; --ink-3: #8d9891; --ink-4: #5f6a63;
     --line: #27312c; --line-2: #1b231f; --line-btn: #3f4b45; --pill: #2a3530; --line-strong: #636e67;
-    --accent: #50d9a8; --on-accent: #04261a; --accent-strong: #50d9a8; --accent-2: #30a078;
+    --accent: var(--bd-fill, #50d9a8); --on-accent: var(--bd-on, #04261a); --accent-strong: var(--bd-strong, #50d9a8); --accent-2: var(--bd-soft, #30a078);
     --accent-soft: color-mix(in srgb, var(--accent-2) 20%, transparent);
     --ring: var(--accent); --link-line: color-mix(in srgb, var(--ink) 40%, transparent);
     --chip: rgba(255, 255, 255, .06); --scrim: rgba(0, 0, 0, .62); --bg-scrim: color-mix(in srgb, rgb(0, 0, 0) 62%, var(--bg));
@@ -72,13 +77,13 @@
     --shadow-pop: 0 24px 60px -16px rgba(0, 0, 0, .85);
     --shadow: 0 30px 80px -20px rgba(0, 0, 0, .9);
     --shadow-dock: 0 -1px 0 var(--line), 0 -12px 20px -14px rgba(0, 0, 0, .9);
-    --note: #a3a8ff; --tip: #50d9a8; --warn: #f0c063; --danger: #ff9576; --analogy: #cfa3ee; --star: #50d9a8;
+    --note: #a3a8ff; --tip: var(--bd-strong, #50d9a8); --ok: #50d9a8; --warn: #f0c063; --danger: #ff9576; --analogy: #cfa3ee; --star: var(--bd-c1, #50d9a8);
     /* --viz-*: 1 → 5 đi từ tối tới sáng, để ô "nhiều" vẫn nổi trên nền tối */
-    --viz-bg: #121916; --viz-bg-2: #0c110f; --viz-card: #1b2420; --viz-edge: #35443d; --viz-grid: #202a25; --viz-axis: #55655d; --viz-ink: #b5c5bd; --viz-mute: #45534c; --viz-shadow: rgba(0, 0, 0, .32);
-    --viz-1: #153025; --viz-2: #22614a; --viz-3: #30a078; --viz-4: #50d9a8; --viz-5: #bcf7de;
-    --viz-hot: #ff9576; --viz-hot-soft: #3b241d; --viz-alt: #a3a0ff; --viz-alt-soft: #262545; --viz-lift: 68%;
-    --c1: #50d9a8; --c2: #f58464; --c3: #a3a0ff; --c4: #f2ca62; --c5: #3fa9c8; --c6: #f4bce2;
-    --dim: .66;
+    --viz-bg: #121916; --viz-bg-2: var(--bd-bg, #0c110f); --viz-card: #1b2420; --viz-edge: var(--bd-edge, #35443d); --viz-grid: var(--bd-grid, #202a25); --viz-axis: #55655d; --viz-ink: #b5c5bd; --viz-mute: #45534c; --viz-shadow: rgba(0, 0, 0, .32);
+    --viz-1: var(--bd-v1, #153025); --viz-2: var(--bd-v2, #22614a); --viz-3: var(--bd-v3, #30a078); --viz-4: var(--bd-c1, #50d9a8); --viz-5: var(--bd-v5, #bcf7de);
+    --viz-hot: var(--bd-hot, #ff9576); --viz-hot-soft: var(--bd-hot-soft, #3b241d); --viz-alt: var(--bd-alt, #a3a0ff); --viz-alt-soft: var(--bd-alt-soft, #262545); --viz-lift: 68%;
+    --c1: var(--bd-c1, #50d9a8); --c2: var(--bd-c2, #f58464); --c3: var(--bd-c3, #a3a0ff); --c4: #f2ca62; --c5: var(--bd-c5, #3fa9c8); --c6: #f4bce2;
+    --dim: .66; --bd-lo: .74; --bd-hi: .88; --bd-text: .88; --bd-mid: .6;
   }
 }
 html.dark {
@@ -86,7 +91,7 @@ html.dark {
   --bg: #090b0a; --surface: #101412; --surface-2: #171c19;
   --ink: #eef2ed; --ink-2: #b4bdb6; --ink-3: #8d9891; --ink-4: #5f6a63;
   --line: #27312c; --line-2: #1b231f; --line-btn: #3f4b45; --pill: #2a3530; --line-strong: #636e67;
-  --accent: #50d9a8; --on-accent: #04261a; --accent-strong: #50d9a8; --accent-2: #30a078;
+  --accent: var(--bd-fill, #50d9a8); --on-accent: var(--bd-on, #04261a); --accent-strong: var(--bd-strong, #50d9a8); --accent-2: var(--bd-soft, #30a078);
   --accent-soft: color-mix(in srgb, var(--accent-2) 20%, transparent);
   --ring: var(--accent); --link-line: color-mix(in srgb, var(--ink) 40%, transparent);
   --chip: rgba(255, 255, 255, .06); --scrim: rgba(0, 0, 0, .62); --bg-scrim: color-mix(in srgb, rgb(0, 0, 0) 62%, var(--bg));
@@ -95,13 +100,13 @@ html.dark {
   --shadow-pop: 0 24px 60px -16px rgba(0, 0, 0, .85);
   --shadow: 0 30px 80px -20px rgba(0, 0, 0, .9);
   --shadow-dock: 0 -1px 0 var(--line), 0 -12px 20px -14px rgba(0, 0, 0, .9);
-  --note: #a3a8ff; --tip: #50d9a8; --warn: #f0c063; --danger: #ff9576; --analogy: #cfa3ee; --star: #50d9a8;
+  --note: #a3a8ff; --tip: var(--bd-strong, #50d9a8); --ok: #50d9a8; --warn: #f0c063; --danger: #ff9576; --analogy: #cfa3ee; --star: var(--bd-c1, #50d9a8);
   /* --viz-*: 1 → 5 đi từ tối tới sáng, để ô "nhiều" vẫn nổi trên nền tối */
-  --viz-bg: #121916; --viz-bg-2: #0c110f; --viz-card: #1b2420; --viz-edge: #35443d; --viz-grid: #202a25; --viz-axis: #55655d; --viz-ink: #b5c5bd; --viz-mute: #45534c; --viz-shadow: rgba(0, 0, 0, .32);
-  --viz-1: #153025; --viz-2: #22614a; --viz-3: #30a078; --viz-4: #50d9a8; --viz-5: #bcf7de;
-  --viz-hot: #ff9576; --viz-hot-soft: #3b241d; --viz-alt: #a3a0ff; --viz-alt-soft: #262545; --viz-lift: 68%;
-  --c1: #50d9a8; --c2: #f58464; --c3: #a3a0ff; --c4: #f2ca62; --c5: #3fa9c8; --c6: #f4bce2;
-  --dim: .66;
+  --viz-bg: #121916; --viz-bg-2: var(--bd-bg, #0c110f); --viz-card: #1b2420; --viz-edge: var(--bd-edge, #35443d); --viz-grid: var(--bd-grid, #202a25); --viz-axis: #55655d; --viz-ink: #b5c5bd; --viz-mute: #45534c; --viz-shadow: rgba(0, 0, 0, .32);
+  --viz-1: var(--bd-v1, #153025); --viz-2: var(--bd-v2, #22614a); --viz-3: var(--bd-v3, #30a078); --viz-4: var(--bd-c1, #50d9a8); --viz-5: var(--bd-v5, #bcf7de);
+  --viz-hot: var(--bd-hot, #ff9576); --viz-hot-soft: var(--bd-hot-soft, #3b241d); --viz-alt: var(--bd-alt, #a3a0ff); --viz-alt-soft: var(--bd-alt-soft, #262545); --viz-lift: 68%;
+  --c1: var(--bd-c1, #50d9a8); --c2: var(--bd-c2, #f58464); --c3: var(--bd-c3, #a3a0ff); --c4: #f2ca62; --c5: var(--bd-c5, #3fa9c8); --c6: #f4bce2;
+  --dim: .66; --bd-lo: .74; --bd-hi: .88; --bd-text: .88; --bd-mid: .6;
 }
 /* --th-*: tên cũ của --viz-*. */
 :root {
@@ -128,7 +133,30 @@ html.dark {
 :root {
   --note-soft: color-mix(in srgb, var(--note) 8%, var(--surface));
   --tip-soft: color-mix(in srgb, var(--tip) 8%, var(--surface));
+  --ok-soft: color-mix(in srgb, var(--ok) 8%, var(--surface));
   --warn-soft: color-mix(in srgb, var(--warn) 10%, var(--surface));
   --danger-soft: color-mix(in srgb, var(--danger) 8%, var(--surface));
   --analogy-soft: color-mix(in srgb, var(--analogy) 8%, var(--surface));
+}
+/* THƯƠNG HIỆU — mọi màu theo --brand. Chưa đặt --brand thì các biến --bd-* vô hiệu và không đổi gì.
+   --bd-lo … --bd-hi: khoảng độ sáng (OKLCH) của màu nền nút, màu chuỗi; --bd-text: trần độ sáng của chữ màu nhấn; --bd-mid: bản tươi. */
+:root {
+  --bd-fill: var(--brand); --bd-strong: color-mix(in oklab, var(--brand) 78%, var(--ink)); --bd-soft: color-mix(in oklab, var(--brand) 75%, var(--surface)); --bd-c1: var(--bd-strong);
+  --bd-v1: color-mix(in oklab, var(--bd-c1) 14%, var(--viz-card)); --bd-v2: color-mix(in oklab, var(--bd-c1) 42%, var(--viz-card)); --bd-v3: color-mix(in oklab, var(--bd-c1) 74%, var(--viz-card)); --bd-v5: color-mix(in oklab, var(--bd-c1) 58%, var(--ink));
+  --bd-bg: color-mix(in oklab, var(--bd-c1) 5%, var(--viz-bg)); --bd-edge: color-mix(in oklab, var(--bd-c1) 14%, var(--line)); --bd-grid: color-mix(in oklab, var(--bd-c1) 7%, var(--line-2));
+}
+@supports (color: oklch(from red min(l, .5) c calc(h + cos(1deg)))) {
+  :root {
+    --bd-fill: oklch(from var(--brand) clamp(var(--bd-lo), l, var(--bd-hi)) c h);
+    --bd-on: color(from var(--bd-fill) srgb-linear clamp(0, (.179 - .2126 * r - .7152 * g - .0722 * b) * 1e6, 1) clamp(0, (.179 - .2126 * r - .7152 * g - .0722 * b) * 1e6, 1) clamp(0, (.179 - .2126 * r - .7152 * g - .0722 * b) * 1e6, 1));   /* nền tối: chữ trắng; nền sáng: chữ đen */
+    --bd-strong: oklch(from var(--brand) clamp(var(--bd-lo), l, var(--bd-text)) min(c, .19) h);
+    --bd-soft: oklch(from var(--brand) var(--bd-mid) min(c, .16) h);
+    --bd-c1: oklch(from var(--brand) clamp(var(--bd-lo), l, var(--bd-hi)) min(c, .2) h);
+    /* Màu điểm giữ san hô, chàm, lam như mặc định; màu nào gần sắc thương hiệu thì nhường: san hô → lam, chàm → lục, lam → lục vàng. */
+    --bd-c2: oklch(from var(--bd-c1) clamp(var(--bd-lo), .6, var(--bd-hi)) .16 calc(34 + 198 * clamp(0, (cos((h - 34) * 1deg) - .7) * 1e4, 1)));
+    --bd-c3: oklch(from var(--bd-c1) clamp(var(--bd-lo), .57, var(--bd-hi)) .15 calc(283 - 118 * clamp(0, (cos((h - 283) * 1deg) - .72) * 1e4, 1)));
+    --bd-c5: oklch(from var(--bd-c1) clamp(var(--bd-lo), .56, var(--bd-hi)) .11 calc(232 - 107 * clamp(0, (max(cos((h - 232) * 1deg), cos((h - 34) * 1deg)) - .7) * 1e4, 1)));
+    --bd-hot: color-mix(in oklab, var(--bd-c2) 86%, var(--viz-card)); --bd-hot-soft: color-mix(in oklab, var(--bd-c2) 13%, var(--viz-card));
+    --bd-alt: color-mix(in oklab, var(--bd-c3) 92%, var(--viz-card)); --bd-alt-soft: color-mix(in oklab, var(--bd-c3) 13%, var(--viz-card));
+  }
 }

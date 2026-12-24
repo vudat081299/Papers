@@ -244,7 +244,7 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 - Vòng focus: chỉ hiện khi dùng bàn phím, một vòng `--ring-w` màu `--ring`, cách mép `--ring-gap`. Luật nằm một chỗ ở `reset.css`;
   component không tự viết `:focus`, `:focus-visible`. Chỗ chật (ô sát nhau, danh sách cuộn) đặt `--ring-gap` trên phần tử.
 - Màu nhấn là họ ngọc, cùng họ với hình thu nhỏ: `--accent` (nền nút chính, ô đã chọn; chữ trên nó `--on-accent`), `--accent-strong` (chữ, viền),
-  `--accent-2` (chấm, vạch, nền pha nhạt; không làm chữ), `--accent-soft`. Đổi cả trang: đặt lại bốn biến đầu ở `:root` và `html.dark`.
+  `--accent-2` (chấm, vạch, nền pha nhạt; không làm chữ), `--accent-soft`. Đổi cả trang: mục Brand colour.
 - Bề mặt: thẻ trắng, viền `--line`, bóng `--shadow-1`; thẻ bấm được khi rê: viền `--accent-strong`, bóng `--shadow-2`.
 - Bấm chuột hoặc chạm: `<html>` mang `.k-pointer`, không có vòng nào, kể cả khi JS vẽ lại hình rồi `focus()` lại. Ô nhập đang gõ thì viền đậm lên.
 - Bôi đen chữ: chỉ nội dung và ô nhập. Nút, nhãn, thanh điều hướng, điều khiển, chữ trong hình thì không (`user-select: none`, một chỗ ở `base/elements.css`).
@@ -252,6 +252,22 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 - Vừa chọn vừa focus bằng phím: đọc ra đúng hai tín hiệu (viền chọn, vòng focus).
 - SVG: Chrome tự vẽ outline cho phần tử SVG có `tabindex` ngay cả khi bấm chuột; `:focus { outline: none }` của kit đã tắt. Phần tử SVG muốn vòng bo góc:
   thêm con trực tiếp `rect.k-svg-ring` (mẫu ở `viz/arcs.js`), không thì dùng outline chung.
+
+### Brand colour — `tokens/colors.css` <!-- #brand #doi-mau-trang -->
+
+Một biến ở `:root`, sau `kit.css`, đổi màu cả trang ở hai theme:
+
+```css
+:root { --brand: #2563eb; }
+html.dark { --brand: #7aa2ff; }   /* tuỳ chọn: theme tối dùng màu khác */
+```
+
+- Theo `--brand`: nút, chip, ô chọn, vòng focus, sao, `--tip`, và mọi hình (`--viz-*`, `--c1`; `--c2`, `--c3`, `--c5` tự nhường sắc khi trùng với thương hiệu).
+- Độ sáng của màu tự kẹp để đủ tương phản: chữ ≥ 4.5:1, nền nút và nét ≥ 3:1. Màu quá sáng (vàng, chanh) đậm lên ở theme sáng. Chữ trên nút tự chọn đen hay trắng.
+- Không theo thương hiệu: `--ok` (đáp án đúng, bên tốt của compare), `--warn`, `--danger`, `--note`, `--analogy`.
+- Hình muốn bảng màu khác trang: `data-k-palette`, thắng `--brand` (Recolouring figures).
+- Chỉnh từng màu: đặt `--accent`, `--on-accent`, `--accent-strong`, `--accent-2` ở cả `:root` và `html.dark`. Khi người đọc chưa chọn theme mà hệ điều hành tối, kit cũng gắn
+  `html.dark`, nên không cần viết `@media (prefers-color-scheme)`.
 
 ### Text styles — `elements.css`, `layout.css` <!-- #text -->
 
@@ -1236,7 +1252,7 @@ Chỉ canvas, heatmap tự vẽ và phép pha màu bằng JS mới cần `V.colo
 | `--viz-bg`, `--viz-bg-2`, `--viz-card`, `--viz-edge`, `--viz-shadow` | nền sân khấu (trên, dưới), thẻ, viền thẻ, bóng |
 | `--viz-grid`, `--viz-axis`, `--viz-ink`, `--viz-mute` | lưới, ray; trục, viền phụ; chữ; chấm phụ |
 
-Ba tầng, dùng tầng nhỏ nhất đủ việc (thử ở [kit.html#demo-palettes](../../kit.html#demo-palettes)):
+Đổi cả trang, hình lẫn nút: một biến `--brand` (Brand colour). Chỉ đổi hình thì có ba tầng, dùng tầng nhỏ nhất đủ việc (thử ở [kit.html#demo-palettes](../../kit.html#demo-palettes)):
 
 ```html
 <!-- 1. Cả trang, hoặc mọi hình trong một vùng -->
