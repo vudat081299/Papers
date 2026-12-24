@@ -13,7 +13,7 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 | `md-annotate/` | app độc lập | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
 | `masters-degree/` | trang độc lập | 8 project cao học (môn học, đồ án, luận văn, lịch học); luật riêng ở `CLAUDE.md` trong từng thư mục con |
 | `web-builder/` | CSS độc lập | chỉ `web-builder.css`, ba trang của `masters-degree/` link vào |
-| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng; riêng `probability-statistics` là trang độc lập |
+| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), JS của hình ở `pages/js/<tên>.js`, không cần tài liệu riêng; riêng `probability-statistics` là trang độc lập |
 | `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
 | `kits/` | trang mẫu | `kits/<ngành>.html`: mẫu của bộ UI theo ngành (`common/ui/fields/<ngành>/`); xem `common/ui/README.md`, mục Field kits |
 | `kit.html` | trang mẫu | mỗi component một mục, bản chạy + HTML để chép |
@@ -27,7 +27,7 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 - Một file HTML: `pages/<tên-tiếng-anh>.html` + nội dung ở `pages/data/<tên-tiếng-anh>.json`. Không cần `README` / `CLAUDE` / `HANDOFF`.
 - Nhiều file (chương, data, tools, content): thư mục riêng ở gốc, bắt buộc có `README.md`, `CLAUDE.md`, `HANDOFF.md`.
-- Mọi page có một mục trong `data/collection.js`, có `section`; `key` tuỳ chọn, không trùng, không đổi phím cũ. Số đếm tự tính, đừng ghi tay.
+- Mọi page có một mục trong `data/collection.js`: trong `pages`, có `section`; hoặc trong `hold` (danh sách ẩn, bấm `?` mới hiện) khi chủ trang muốn giấu; `key` tuỳ chọn, không trùng, không đổi phím cũ. Số đếm tự tính, đừng ghi tay.
 - Tên file, thư mục: tiếng Anh, chữ thường, nối bằng `-`.
 
 ## Nội dung tách khỏi code
