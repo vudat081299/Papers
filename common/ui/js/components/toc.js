@@ -54,22 +54,35 @@ Kit.define('toc', function (Kit) {
         if (i === cur) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
       });
     });
+    // Mục lục dài hơn màn: cuộn nó theo để mục đang đọc luôn thấy được.
+    var a = links[cur], box = a && a.closest('.k-toc');
+    if (box && box.scrollHeight > box.clientHeight) {
+      var r = a.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top + 24 || r.bottom > b.bottom - 24) box.scrollTop += r.top - b.top - box.clientHeight / 3;
+    }
+  }
+  /* Dựng lại sau khi tiêu đề thêm, bớt, ẩn (nội dung nạp muộn, đổi tab, ô tìm). */
+  function rebuild() {
+    var box = Kit.$('[data-k-toc]');
+    if (!box) return;
+    if (sheet) { Kit.modal.close(sheet); sheet.remove(); sheet = null; }
+    if (build(box)) spy();
   }
   return {
     refresh: spy,
+    rebuild: rebuild,
     init: function () {
       var box = Kit.$('[data-k-toc]');
       if (!box) return;
       if (!document.getElementById('top')) document.body.id = document.body.id || 'top';
-      var list = build(box);
-      if (!list) return;
+      if (!build(box)) return;
       var raf = 0;
       addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; spy(); }); }, { passive: true });
       spy();
       document.addEventListener('click', function (e) {
         if (!e.target.closest('[data-k-toc-open]')) return;
         if (!sheet) {
-          var copy = list.cloneNode(true);
+          var copy = Kit.$('.k-toc__list', box).cloneNode(true);
           sheet = Kit.modal.create({ title: 'On this page', body: copy, sheet: true });
           copy.addEventListener('click', function (ev) { if (ev.target.closest('a')) Kit.modal.close(sheet); });
         }

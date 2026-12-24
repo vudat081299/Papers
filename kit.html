@@ -74,7 +74,7 @@
           <p class="k-eyebrow">common/ui</p>
           <h1 lang="en">UI Kit</h1>
           <p class="k-hero__lead">Bộ component dùng chung cho mọi page của repo. Mỗi mục có bản chạy thật và đoạn HTML để chép.</p>
-          <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#setup">Setup</a><a class="k-btn" href="common/ui/README.md">API reference</a></div>
+          <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#setup">Setup</a><a class="k-btn" href="kit-reference.html">API reference</a></div>
         </header>
 
         <nav data-k-index aria-label="Components"></nav>
@@ -1492,9 +1492,17 @@
 
           <section class="k-section" id="content">
             <div class="k-section__head"><h3 lang="en">Content from JSON</h3></div>
-            <p>Kit tải file và dựng các khối trước khi chạy component khác. Cần HTTP, không chạy ở <code>file://</code>. Định dạng: <a href="common/ui/CONTENT-SCHEMA.md">CONTENT-SCHEMA.md</a>.</p>
+            <p>Kit tải file và dựng các khối trước khi chạy component khác. Cần HTTP, không chạy ở <code>file://</code>. Định dạng: <a href="kit-reference.html#content-schema" lang="en">Content JSON schema</a>.</p>
             <div class="k-specimen" data-files="js/components/content.js · demo/content-demo.json">
               <div data-k-content="common/ui/demo/content-demo.json"></div>
+            </div>
+          </section>
+
+          <section class="k-section" id="markdown">
+            <div class="k-section__head"><h3 lang="en">Markdown</h3></div>
+            <p>Đọc một file <code>.md</code> của repo thành trang. Mẫu đầy đủ, có tab và ô tìm: <a href="kit-reference.html" lang="en">API reference</a>.</p>
+            <div class="k-specimen" data-files="js/components/markdown.js · css/components/markdown.css">
+              <div data-k-markdown="common/ui/demo/markdown-demo.md" data-k-md-prefix="md-demo-" data-k-toc-skip></div>
             </div>
           </section>
         </section>
@@ -1505,7 +1513,7 @@
 
   <footer class="k-footer"><div class="k-footer__in">
     <span lang="en">Papers · UI Kit</span>
-    <nav aria-label="Footer"><a href="index.html">All pages</a><a href="common/ui/README.md">API reference</a></nav>
+    <nav aria-label="Footer"><a href="index.html">All pages</a><a href="kit-reference.html">API reference</a></nav>
   </div></footer>
 
   <script src="common/ui/demo/viz-demo.js"></script>

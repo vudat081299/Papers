@@ -1,0 +1,43 @@
+/* TÀI LIỆU TỪ .md — div[data-k-markdown] (js/components/markdown.js). Bảng dùng .k-table, khối code dùng .k-codeblock; ở đây chỉ
+   có phần riêng: tiêu đề của mục component, tên file, hàng link mẫu, thanh tab + ô tìm (.k-mdbar), dấu chữ khớp. */
+[data-k-markdown]:empty, [data-k-markdown][aria-busy=true] { min-height: 100dvh; }   /* giữ chỗ tới khi file về */
+.k-specimen [data-k-markdown]:empty, .k-specimen [data-k-markdown][aria-busy=true] { min-height: 320px; }
+.k-md > :first-child, .k-md > :first-child > :first-child { margin-top: 0; }
+
+/* Nhóm (h2): vạch đậm mở nhóm. Component (h3): tên lớn, tên file chữ nhỏ ở dưới. */
+.k-md__sec--2 { margin-top: var(--s8); }
+.k-md__sec--2 > h2 { margin: 0 0 var(--s4); padding-top: var(--s5); border-top: 2px solid var(--ink); }
+.k-md__sec--3 { margin-top: var(--s7); }
+.k-md__sec--2 > h2 + .k-md__sec--3 { margin-top: var(--s5); }
+.k-md__sec--3 > h3 { margin: 0 0 var(--s3); }
+.k-md__sec--4 > h4 { margin-top: var(--s5); }
+.k-md__files { display: block; margin-top: 2px; color: var(--ink-3); font: 500 var(--fs-xs)/1.5 var(--mono); letter-spacing: 0; text-wrap: pretty; }
+.k-md__files code { padding: 0; background: none; color: inherit; font-size: inherit; }
+.k-md__alias { position: absolute; }
+/* Đang lọc: các mục đứng sát nhau hơn. */
+.k-md.is-filtering .k-md__sec--2, .k-md.is-filtering .k-md__sec--3 { margin-top: var(--s5); }
+.k-md__demo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.k-md__demo > .k-label { margin-right: var(--s1); }
+
+/* Chữ dài trong ô bảng và code trong câu được bẻ dòng. */
+.k-md :not(pre) > code { overflow-wrap: break-word; }
+.k-md__sheet { margin: var(--s4) 0; }
+.k-md__sheet .k-sheet__scroll { max-height: none; }
+.k-md__sheet .k-table td { vertical-align: top; }
+.k-md__note, .k-md__none { color: var(--ink-3) !important; font: 500 var(--fs-xs)/1.5 var(--mono); }
+.k-md__raw { max-height: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Thanh tab + ô tìm, dính dưới thanh trên. Đặt trong .k-tabs: .k-mdbar > .k-tabs__list + input[data-k-md-find] + [data-k-md-status]. */
+.k-mdbar {
+  position: sticky; top: var(--nav-h); z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3);
+  margin: 0; padding: var(--s2) 0; border-bottom: 1px solid var(--line); background: var(--bg);
+}
+.k-mdbar > .k-input { flex: 1 1 96px; width: auto; min-width: 0; }
+.k-mdbar .k-tabs__tab > span[data-k-md-count]:not(:empty) { margin-left: 6px; color: var(--ink-3); font: 500 var(--fs-xs)/1 var(--mono); }
+.k-mdbar > [data-k-md-status] { display: flex; flex-basis: 100%; gap: var(--s2); align-items: center; min-width: 0; overflow-x: auto; scrollbar-width: none; color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); white-space: nowrap; }
+.k-mdbar > [data-k-md-status] > :is(a, button) { flex: none; }
+@media (pointer: coarse) { .k-mdbar > [data-k-md-status] > a { height: var(--h-touch); padding-inline: var(--s3); } }
+html:has(.k-mdbar) { scroll-padding-top: calc(var(--nav-h) + var(--s4) + 56px); }   /* neo dừng dưới cả thanh tìm */
+@media (max-width: 400px) { .k-md-long { display: none; } }
+
+::highlight(k-md-find) { background-color: color-mix(in srgb, var(--star) 30%, transparent); }

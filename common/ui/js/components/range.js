@@ -1,5 +1,5 @@
 /* range.js — thanh trượt input.k-range chưa nối bằng V.bind: kéo thì tô phần đã kéo (--k-fill), ghi giá trị vào <output>
-   trong cùng .k-control, đặt aria-valuetext. CSS: css/components/range.css. Tài liệu: common/ui/README.md, mục Ô nhập.
+   trong cùng .k-control, đặt aria-valuetext. CSS: css/components/range.css. Tài liệu: common/ui/README.md, mục Inputs and sliders.
    Bỏ qua ô có data-k-bound (V.bind tự lo, xét lúc sự kiện tới nên V.bind gọi sau vẫn thắng) hoặc data-k-range="off" (trang tự lo).
    Số hiện: theo số chữ số thập phân của step, dấu phẩy ngăn hàng nghìn; đơn vị: data-k-unit="…" trên input.
    Tên cho trình đọc màn hình: thanh trượt trong label.k-control chưa có tên (nhãn chứa <output> thì <output> thành control của nhãn)

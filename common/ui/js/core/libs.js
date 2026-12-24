@@ -23,6 +23,24 @@
         { url: JSD + 'katex@0.19.1/dist/contrib/auto-render.min.js', integrity: 'sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz' }
       ],
       globals: ['katex', 'renderMathInElement']
+    },
+    marked: {
+      version: '18.4.4',
+      provider: 'jsdelivr',
+      license: 'MIT',
+      js: [
+        { url: JSD + 'marked@18.4.4/lib/marked.umd.js', integrity: 'sha384-jNEnTuqSGgoM4cVRjeXME34uTqvv20hwdAqBzDjqmbTZwzOIJeKLFnuBpgC8yIYU' }
+      ],
+      globals: ['marked']
+    },
+    dompurify: {
+      version: '3.5.2',
+      provider: 'jsdelivr',
+      license: 'MPL-2.0 OR Apache-2.0',
+      js: [
+        { url: JSD + 'dompurify@3.5.2/dist/purify.min.js', integrity: 'sha384-Zde7GXYEqivtf6MDEdlJYlSvFw8HvMuFNe97MxA/ZaALvsMNSB/+vUheqcIZyTlL' }
+      ],
+      globals: ['DOMPurify']
     }
   };
   /* name: { provider: 'google', family: '<tham số family của css2>' }. Google Fonts trả CSS động nên không có SRI.

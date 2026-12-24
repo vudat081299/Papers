@@ -15,6 +15,7 @@
   var MANIFEST = [
     { name: 'content', files: ['js/components/content.js'], sel: '[data-k-content]' },   // chạy trước, riêng (xem boot)
     { name: 'specimen', files: ['js/components/code-block.js', 'js/components/specimen.js'], sel: '.k-specimen' },   // trước mọi component khác: chép HTML khi chưa ai dựng gì
+    { name: 'markdown', files: ['js/components/markdown.js'], sel: '[data-k-markdown]' },
     { name: 'code-block', files: ['js/components/code-block.js'], sel: '.k-codeblock' },
     { name: 'section-index', files: ['js/components/section-index.js'], sel: '[data-k-index]' },
     { name: 'theme', files: ['js/components/theme.js'], always: true },
@@ -51,7 +52,12 @@
   function hasMath(doc) {
     if (doc.querySelector('.k-formula, .k-math, [data-k-math]')) return true;
     var main = doc.querySelector('main') || doc.body || doc;
-    return /\$[^$\s][^$]*\$|\\\(|\\\[/.test(main.textContent);
+    var tex = /\$[^$\s][^$]*\$|\\\(|\\\[/;
+    if (!tex.test(main.textContent) || (main.closest && main.closest('.k-nomath'))) return false;
+    // $ trong code hay khối .k-nomath là chữ: không phải lý do để tải KaTeX.
+    var text = main.cloneNode(true);
+    Array.prototype.forEach.call(text.querySelectorAll('code, pre, .k-nomath, script, style'), function (n) { n.remove(); });
+    return tex.test(text.textContent);
   }
 
   var defined = {};       // name → object trả về từ factory

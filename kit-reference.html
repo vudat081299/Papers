@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- API của UI kit, đọc thẳng từ common/ui/README.md và common/ui/CONTENT-SCHEMA.md (component markdown): sửa chữ thì sửa file .md,
+     không sửa ở đây. Mẫu chạy của từng component: kit.html. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>API reference — Papers</title>
+  <meta name="description" content="API của UI kit dùng chung: component, class, hàm JS và định dạng nội dung JSON.">
+  <link rel="stylesheet" href="common/ui/kit.css">
+  <script src="common/ui/kit.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+  <header class="k-nav">
+    <nav class="k-nav__in" aria-label="Primary">
+      <a class="k-brand" href="index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ API</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="index.html">Pages</a></li>
+        <li><a class="k-nav__link" href="kit.html">UI Kit</a></li>
+        <li><a class="k-nav__link" href="kit-reference.html">API reference</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </nav>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="index.html">Pages</a></li>
+          <li><a class="k-nav__link" href="kit.html">UI Kit</a></li>
+          <li><a class="k-nav__link" href="kit-reference.html">API reference</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+        <header class="k-hero">
+          <p class="k-eyebrow">common/ui</p>
+          <h1 lang="en">API reference</h1>
+          <p class="k-hero__lead">Markup, tuỳ chọn và hàm JS của từng component; định dạng file nội dung JSON. Gõ <kbd class="k-kbd">/</kbd> để tìm theo tên, hàm hoặc class.</p>
+          <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="kit.html">UI Kit</a></div>
+        </header>
+        <noscript>
+          <p>Trang này cần JavaScript. File gốc: <a href="common/ui/README.md">README.md</a>, <a href="common/ui/CONTENT-SCHEMA.md">CONTENT-SCHEMA.md</a>.</p>
+        </noscript>
+
+        <div class="k-tabs" id="reference">
+          <div class="k-mdbar">
+            <div class="k-tabs__list" aria-label="Reference">
+              <button class="k-tabs__tab" type="button" lang="en">Components<span class="k-md-long">&nbsp;API</span><span data-k-md-count="components-api"></span></button>
+              <button class="k-tabs__tab" type="button" lang="en"><span class="k-md-long">Content&nbsp;</span>JSON schema<span data-k-md-count="content-schema"></span></button>
+            </div>
+            <input class="k-input" type="search" data-k-md-find="#reference" placeholder="Filter…" aria-label="Filter by component, function or class" autocomplete="off" spellcheck="false">
+            <div data-k-md-status role="status" lang="en" hidden></div>
+          </div>
+          <div class="k-tabs__panel">
+            <div id="components-api" data-k-markdown="common/ui/README.md" data-k-md-source="https://github.com/vudat081299/Papers/blob/main/"></div>
+          </div>
+          <div class="k-tabs__panel">
+            <div id="content-schema" data-k-markdown="common/ui/CONTENT-SCHEMA.md" data-k-md-prefix="json-" data-k-md-source="https://github.com/vudat081299/Papers/blob/main/"></div>
+          </div>
+        </div>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">Papers · UI Kit</span>
+    <nav aria-label="Footer"><a href="index.html">All pages</a><a href="kit.html">UI Kit</a><a href="https://github.com/vudat081299/Papers">Source</a></nav>
+  </div></footer>
+</body>
+</html>

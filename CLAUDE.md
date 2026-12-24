@@ -16,6 +16,7 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 | `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng; riêng `probability-statistics` là trang độc lập |
 | `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
 | `kit.html` | trang mẫu | mỗi component một mục, bản chạy + HTML để chép |
+| `kit-reference.html` | trang API | đọc `common/ui/README.md` và `CONTENT-SCHEMA.md` lúc chạy; sửa chữ thì sửa file `.md` |
 | `templates/` | khuôn | `chapter.html` (khung) + `chapter.json` (nội dung) |
 | `tools/` | công cụ | `smoke.cjs` đo trang; `snapshot-text.cjs` + `compare-snapshots.cjs` so chữ trước / sau; `html-to-content.cjs` tách nội dung trang cũ ra JSON |
 

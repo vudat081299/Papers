@@ -145,7 +145,7 @@ thêm một dòng `@import` vào `kit.css` và một dòng vào `MANIFEST`, thê
 Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk">`. Kit nạp ngay từ `<head>`, token `--sans`, `--display`,
 `--mono` đổi theo (`css/tokens/typography.css`). Hiện chỉ trang chủ dùng.
 
-## File tree <!-- #files -->
+## Source layout <!-- #source-layout -->
 
 | Đường dẫn | Việc |
 |---|---|
@@ -952,7 +952,7 @@ Dùng cho danh sách bài báo gốc: năm, tên, tác giả, đóng góp một 
 </article></div>
 ```
 
-## Visualization <!-- #cat-visualization -->
+## Figures and diagrams <!-- #cat-visualization -->
 
 Hình tương tác, sơ đồ, và helper vẽ `Kit.viz`.
 
@@ -1162,7 +1162,7 @@ Dùng cho mọi trang nội dung: chữ ở file JSON, HTML chỉ là khung.
 
 ### Markdown — `markdown.css`, `markdown.js` <!-- #markdown -->
 
-Demo: [kit-reference.html](../../kit-reference.html)
+Demo: [kit.html#markdown](../../kit.html#markdown) · [kit-reference.html](../../kit-reference.html)
 
 Dùng để đọc file `.md` của repo thành trang, không chép nội dung sang chỗ khác.
 
