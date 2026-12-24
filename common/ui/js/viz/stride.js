@@ -25,7 +25,7 @@
         V.el('rect', { x: X(q.p), y: sy, width: q.n * cw, height: H, rx: 2, class: 'k-strip__cell' }, svg);
         if (q.p) [0, q.p + q.n].forEach(function (a) { V.el('rect', { x: X(a), y: sy, width: q.p * cw, height: H, class: 'k-cell is-masked' }, svg); });
       }
-      if (cw >= 20) V.range(N).forEach(function (i) { V.text(svg, X(i + 0.5), sy + H / 2 + 4, isPad(i) ? '0' : String(i - q.p + 1), { 'text-anchor': 'middle', class: 'k-t-muted' }); });
+      if (cw >= 20) V.range(N).forEach(function (i) { V.text(svg, X(i + 0.5), sy + H / 2 + 4, isPad(i) ? '0' : String(i - q.p + 1), { 'text-anchor': 'middle', class: 'k-t-muted', style: r.out && i >= hotA && i < hotA + q.k && !isPad(i) ? { fill: V.textColor('c3') } : null }); });
       V.text(svg, X(0), sy + H + 17, N + ' cells' + (q.p ? ' = ' + q.n + ' + 2 × ' + q.p + ' pad' : ''), { class: 'k-t-muted' });
       if (!r.out) { V.text(svg, W / 2, 70, 'Kernel is larger than the padded input', { 'text-anchor': 'middle', class: 'k-t-strong' }); return; }
       var show = r.out <= 8 ? V.range(r.out) : [0, 1, 2, r.out - 1], labs = [], bars = [], top = 10 + (4 - Math.min(4, show.length)) * ST, last = show.length - 1;

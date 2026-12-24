@@ -752,7 +752,7 @@
       [frame, wire].forEach(function (e) { e.classList.add('k-slide'); });
       function cell(g, x, y, fill, text, i) {
         var r = V.el('rect', { x: x + 1.5, y: y + 1.5, width: q - 3, height: q - 3, rx: q * .15, fill: fill, class: i == null ? null : 'k-hot' }, g);
-        V.text(g, x + q / 2, y + q / 2 + 4, text, { 'text-anchor': 'middle', class: 'k-t-mono', 'pointer-events': 'none', style: { fill: V.inkOn(fill), fontWeight: i === at || i == null ? 650 : 500, opacity: i == null || i === at ? 1 : .8 } });
+        V.text(g, x + q / 2, y + q / 2 + 4, text, { 'text-anchor': 'middle', class: 'k-t-mono', 'pointer-events': 'none', style: { fill: V.inkOn(fill), fontWeight: i === at || i == null ? 650 : 500, opacity: i == null || i === at ? 1 : .9 } });
         if (i != null) r.addEventListener('click', function () { pick(i); });
       }
       run = function () {

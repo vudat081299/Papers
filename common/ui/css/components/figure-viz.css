@@ -105,7 +105,8 @@ html:not(.k-pointer) .k-svg circle.k-hot:focus-visible, html:not(.k-pointer) .k-
   background: color-mix(in oklab, var(--c, var(--c1)) 13%, var(--viz-card)); box-shadow: 0 1px 1px var(--viz-shadow), 0 3px 3px -1px var(--viz-shadow);
   color: var(--ink); font: 500 13px/1 var(--mono); white-space: pre;
 }
-.k-token small { margin-left: 6px; color: var(--ink-3); font-size: 10px; }
+.k-token small { margin-left: 6px; color: var(--ink-2); font-size: 10px; }
+.k-token[aria-pressed=true] small { color: var(--ink); }
 /* Số ID nằm dưới token (.k-tokens--ids), con trỏ đang viết (.k-tokens__caret), token không tô (.k-token--plain). */
 .k-tokens--ids { gap: var(--s2) 5px; }
 .k-tokens--ids .k-token { position: relative; justify-content: center; min-width: 38px; margin-bottom: 18px; }
