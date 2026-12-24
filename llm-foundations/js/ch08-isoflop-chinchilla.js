@@ -4,6 +4,8 @@
    Kiểm (content/verify/chinchilla.md) tại C = 5.76e23: N_opt ≈ 32.2B, D ≈ 2.98T, L̂ ≈ 1.931; 20 tok/param: 69.3B, 1.39T, 1.937;
    trên đường: 10B 1.947 · 40B 1.931 · 70B 1.938 · 175B 1.963 · 280B 1.984 · 530B 2.021. C = 1e21: N_opt ≈ 1.8B (D/N ≈ 50), 20 tok/param 2.9B, 2.335.
    Bài báo ghi ~40B (Approach 3, Figure 4) và 67B (Table 3, Approach 1) ở ngân sách Gopher — vẽ mốc khi C ≈ 5.76e23, xem chú thích hình.
+   Hình mini `curve-family`: họ đường ngọc (ngân sách càng gần càng đậm), dải san hô là đáy phẳng, đường đứt nét nối các đáy, quầng ở đáy đang xét.
+   "Zoom to minimum" cắt N về [5e7, 2e12] và L̂ quanh đáy; trục N đứng yên nên kéo ngân sách thấy đáy chạy sang phải.
    viewBox = bề rộng thật của stage. Kit.viz: log, compact, region (đáy phẳng), refLine, clip, marker, cursor, labels (tên điểm tự tránh nhau), legend. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
@@ -52,13 +54,13 @@
   function legendItems(models, paper) {
     return [
       { label: 'this budget', kind: 'line' },
-      { label: 'other budgets (×10 apart)', kind: 'line', color: 'ink-4' },
-      { label: 'their minima', kind: 'dotted', color: 'ink-3' },
-      { label: 'flat bottom', kind: 'band' },
-      { label: '(a) minimum', kind: 'dot' },
-      { label: '(b) 20 tokens / parameter', kind: 'box', color: 'c3' },
-      models && { label: 'real models', kind: 'diamond', color: 'c2' },
-      paper && { label: "paper's optimum: ~40B (Approach 3), 67B (Table 3)", kind: 'dash', color: 'warn' }
+      { label: 'other budgets (×10 apart)', kind: 'line', color: 'viz-3' },
+      { label: 'their minima', kind: 'ring', color: 'c2' },
+      { label: 'flat bottom', kind: 'band', color: 'c2' },
+      { label: '(a) minimum', kind: 'dot', color: 'c2' },
+      { label: '(b) 20 tokens / parameter', kind: 'box' },
+      models && { label: 'real models', kind: 'diamond', color: 'c3' },
+      paper && { label: "paper's optimum: ~40B (Approach 3), 67B (Table 3)", kind: 'dotted', color: 'viz-ink' }
     ];
   }
   var lg = V.legend(stage, []);
@@ -72,13 +74,13 @@
     stage.insertBefore(svg, lg.el);
     lg.update(legendItems(st.models, nearGopher()));
     fr = V.frame(svg, { m: { t: narrow ? 20 : 12, r: 16, b: 46, l: narrow ? 46 : 56 } });
-    x = V.log([NMIN, NMAX], [fr.x0, fr.x1]);
-    y = V.linear(st.zoom ? [lo - 0.08, lo + 0.36] : [1.5, 4.0], [fr.y0, fr.y1]);
+    x = V.log(st.zoom ? [5e7, 2e12] : [NMIN, NMAX], [fr.x0, fr.x1]);
+    y = V.linear(st.zoom ? [lo - 0.11, lo + 0.52] : [1.5, 4.0], [fr.y0, fr.y1]);
 
     var band = flatBand(c, lo);
-    V.region(svg, band, { x: x, frame: fr });
-    V.axes(svg, { x: x, y: y, frame: fr, xTicks: narrow ? [1e7, 1e9, 1e11, 1e13] : [1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13], yTicks: narrow ? 5 : 6, fmtX: V.compact, xMinor: true,
-      fmtY: function (v) { return V.fmt(v, st.zoom ? 2 : 1); }, grid: 'both',
+    V.region(svg, band, { x: x, frame: fr, color: 'c2', opacity: .11 });
+    V.axes(svg, { x: x, y: y, frame: fr, xTicks: (st.zoom ? [1e8, 1e9, 1e10, 1e11, 1e12] : narrow ? [1e7, 1e9, 1e11, 1e13] : [1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13]), yTicks: narrow ? 5 : 6, fmtX: V.compact, xMinor: true,
+      fmtY: function (v) { return V.fmt(v, st.zoom ? 2 : 1); }, grid: true,
       xLabel: narrow ? 'N (log scale); D = C / 6N' : 'N — parameters (log scale); D = C / 6N shrinks to the right', yLabel: 'Predicted loss L̂' });
 
     var plot = V.clip(svg, fr);
@@ -88,41 +90,50 @@
       for (var i = 0; i <= 360; i++) { var n = Math.pow(10, 7 + 6 * i / 360); pts.push([n, Liso(n, cc)]); }
       return pts;
     }
-    /* avoid: nhãn phải tránh đường này (đường mờ, đường chấm thì không: nhãn đã có viền nền) */
-    function plotLine(pts, color, width, dash, label, avoid) {
-      V.line(plot, pts, { x: x, y: y, color: color, width: width, dash: dash, label: label });
-      if (avoid) segs = segs.concat(V.segs(pts, x, y, width));
+    /* Sàn 1.69: loss không thể thấp hơn dù N, D lớn tới đâu */
+    if (y(E) < fr.y0 - 4) segs.push(V.refLine(svg, E, { y: y, frame: fr, color: 'viz-axis', dash: '4 4', label: 'floor 1.69', end: 'left' }).seg);
+    function plotLine(pts, o) { return V.line(plot, pts, Object.assign({ x: x, y: y }, o)); }
+    /* Các ngân sách 1e18 … 1e26, càng gần ngân sách đang chọn càng đậm; rồi đường nối đáy, đáy từng bậc, đường đang chọn */
+    var lc = Math.log10(c), rings = [];
+    for (var p = 18; p <= 26; p++) {
+      var far = Math.abs(p - lc), cc = Math.pow(10, p), nn = nOpt(cc), rx = x(nn), ry = y(Liso(nn, cc));
+      plotLine(curve(cc), { color: far < 1.6 ? 'viz-3' : 'viz-2', width: far < 1.6 ? 1.75 : 1.4, label: 'isoFLOP 1e' + p });
+      if (far > 0.35 && rx > fr.x0 && rx < fr.x1 && ry > fr.y1 + 4 && ry < fr.y0 - 4) rings.push({ p: p, x: rx, y: ry });
     }
-    /* Đường mờ: các ngân sách 1e18 … 1e26; đường chấm: quỹ tích đáy */
-    for (var p = 18; p <= 26; p++) plotLine(curve(Math.pow(10, p)), 'var(--ink-4)', 1, null, 'isoFLOP 1e' + p);
-    var front = [];
-    for (var j = 0; j <= 100; j++) { var cc = Math.pow(10, 17.5 + 9 * j / 100), nn = nOpt(cc); front.push([nn, Liso(nn, cc)]); }
-    plotLine(front, 'var(--ink-3)', 1.5, '2 4', 'compute-optimal frontier');
-    plotLine(curve(c), 'var(--c1)', 3, null, 'isoFLOP at current budget', true);
+    var front = [], cur0 = curve(c);
+    for (var j = 0; j <= 100; j++) { var cf = Math.pow(10, 17.5 + 9 * j / 100), nf = nOpt(cf); front.push([nf, Liso(nf, cf)]); }
+    /* Vùng tô nhạt dần theo khung (không theo hình: đầu trái của đường cao hơn khung rất nhiều) */
+    var top0 = Math.max(fr.y1, y(lo) - .45 * fr.h);
+    V.el('path', { d: V.path(cur0, x, y) + 'V' + fr.y0 + 'H' + x(NMIN) + 'Z', fill: V.grad(plot, [[0, 'c1', .24], [1, 'c1', .03]], [0, top0, 0, fr.y0]) }, plot);
+    plotLine(cur0, { width: 2.75, halo: true, label: 'isoFLOP at current budget' });
+    segs = segs.concat(V.segs(cur0, x, y, 2.75));
+    plotLine(front, { color: 'c2', width: 1.5, dash: '4 3', flow: true, label: 'compute-optimal frontier' });
 
-    /* Mốc của bài báo ở ngân sách Gopher (tên ở chú giải); dừng ở đường cong để chừa chỗ cho nhãn bên dưới */
+    /* Mốc của bài báo ở ngân sách Gopher (tên ở chú giải); vạch ngắn đứng trên đường cong, chừa chỗ cho nhãn bên dưới */
     if (nearGopher()) [40e9, 67e9].forEach(function (n) {
-      var top = Object.assign({}, fr, { y0: y(Liso(n, c)) });
-      segs.push(V.refLine(svg, n, { x: x, frame: top, color: 'var(--warn)' }).seg);
+      var yc = y(Liso(n, c)), top = Object.assign({}, fr, { y0: yc, y1: yc - 44 });
+      segs.push(V.refLine(svg, n, { x: x, frame: top, color: 'viz-ink', dash: '1 4', width: 1.75 }).seg);
     });
 
     /* Con trỏ nằm dưới các chấm, để không che ◆ của mô hình thật */
-    cur = V.cursor(svg, { x: x, frame: fr, color: 'var(--ink)', onMove: function (v) { st.cur = Kit.clamp(v, NMIN, NMAX); paintCursor(); } });
+    cur = V.cursor(svg, { x: x, frame: fr, color: 'viz-ink', onMove: function (v) { st.cur = Kit.clamp(v, NMIN, NMAX); paintCursor(); } });
 
     /* (b) vẽ trước ◆, đủ rộng để ◆ Chinchilla (trùng chỗ) vẫn thấy bên trong */
     var bx = x(n20), by = y(l20), ax = x(no), ay = y(lo), items = [];
-    V.marker(svg, 'box', bx, by, { r: 10, color: 'var(--c3)' });
-    boxes = [{ x: bx, y: by, r: 11 }, { x: ax, y: ay, r: 7 }];
+    rings.forEach(function (g) { V.marker(svg, 'ring', g.x, g.y, { r: 4.2, color: 'c2' }); });
+    V.marker(svg, 'box', bx, by, { r: 10 });
+    boxes = rings.map(function (g) { return { x: g.x, y: g.y, r: 5 }; }).concat([{ x: bx, y: by, r: 11 }, { x: ax, y: ay, r: 8 }]);
     if (st.models) MODELS.forEach(function (m) {
       var lm = Lhat(m.n, m.d), mx = x(m.n), my = y(lm);
       if (my < fr.y1 || my > fr.y0) return;
       var near = Math.abs(Math.log10(m.c) - Math.log10(c)) < 0.12;
-      V.marker(svg, 'diamond', mx, my, { r: 5.5, color: 'var(--c2)', class: near ? null : 'is-dim' });
+      V.marker(svg, 'diamond', mx, my, { r: 5.5, color: 'c3', class: near ? null : 'is-dim' });
       boxes.push({ x: mx, y: my, r: 7 });
-      if (near) items.push({ key: m.name, x: mx, y: my, r: Math.hypot(mx - bx, my - by) < 11 ? 11 : 7, text: m.name + ' ' + V.fmt(lm, 3), prefer: m.name === 'Chinchilla' ? ['s', 'se', 'sw'] : ['se', 'e', 's'] });
+      if (near) items.push({ key: m.name, x: mx, y: my, r: Math.hypot(mx - bx, my - by) < 11 ? 11 : 7, text: narrow ? m.name : m.name + ' ' + V.fmt(lm, 3), prefer: m.name === 'Chinchilla' ? (narrow ? ['s', 'se', 'sw'] : ['se', 's', 'e']) : narrow ? ['ne', 'n', 'e'] : ['se', 'e', 's'] });
     });
-    V.marker(svg, 'dot', ax, ay, { r: 6.5, color: 'var(--c1)' });
+    V.marker(svg, 'dot', ax, ay, { r: 6.5, color: 'c2', halo: true });
     items.unshift({ key: 'a', x: ax, y: ay, r: 7, text: '(a) min ' + V.fmt(lo, 3), prefer: ['sw', 's', 'nw'] }, { key: 'b', x: bx, y: by, r: 11, text: '(b)', prefer: ['n', 'ne', 'nw'] });
+    rings.forEach(function (g) { if (!narrow || g.p < lc) items.push({ key: 'r' + g.p, x: g.x, y: g.y, r: 5, text: V.pow10(g.p), class: 'k-t-muted', prefer: ['n', 'ne', 's'] }); });   // ngân sách của đường ấy
     labels = V.labels(svg, items, { box: { x0: fr.x0 + 2, x1: W - 2, y0: fr.y1, y1: fr.y0 - 2 }, boxes: boxes, segs: segs });
 
     q('[data-k=nopt]').textContent = V.compact(no) + ' (D/N ≈ ' + Math.round(c / 6 / no / no) + ')';

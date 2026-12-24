@@ -111,12 +111,12 @@
      "title": "A power law on log-log axes",
      "goal": "Thấy cùng một hàm $L(N)=(N_c/N)^{0.076}$ là đường cong thoải trên trục thường nhưng là đường thẳng trên trục log-log; mỗi ×10 parameter giảm loss ~16%.",
      "caption": [
-      "Chọn trục *Log-log* hoặc *Linear*; kéo thanh *Cursor N* hoặc rê / chạm lên hình để dò $L$ tại một $N$; kéo $\\alpha_N$ để đổi độ dốc. **Để ý:** trên log-log đó là một đường thẳng, độ dốc đúng bằng $-\\alpha_N$.",
+      "Chọn trục *Log-log* hoặc *Linear*; kéo thanh *Cursor N* hoặc rê / chạm lên hình để dò $L$ tại một $N$; kéo $\\alpha_N$ để đổi độ dốc. **Để ý:** trên log-log đó là một đường thẳng, độ dốc đúng bằng $-\\alpha_N$. Các cột là chính những điểm ấy trên thang thường: với $\\alpha_N=0.076$, mỗi cột bằng 0.839 lần cột trước.",
       {
        "type": "details",
        "summary": "About this figure",
        "blocks": [
-        "Đoạn trên $1.5\\cdot10^9$ là ngoại suy (nét đứt, nền gạch chéo); vòng tròn §6.3 đánh dấu mốc mà bài báo cho rằng xu hướng phải chững lại (nó không nằm trên đường vì suy từ hai luật khác: theo compute và theo dữ liệu).",
+        "Đoạn trên $1.5\\cdot10^9$ là ngoại suy (nét đứt, nền gạch chéo, cột nhạt viền đứt); dải nhạt dọc đường là đoạn đã đo; vòng tròn §6.3 đánh dấu mốc mà bài báo cho rằng xu hướng phải chững lại (nó không nằm trên đường vì suy từ hai luật khác: theo compute và theo dữ liệu).",
         "Chỉ $\\alpha_N=0.076$ là số đo được; giá trị khác giữ nguyên $N_c$, chỉ để xem độ dốc đổi, nên cả đường chuyển sang nét đứt và vòng tròn ẩn đi. Hằng số chỉ đúng với dữ liệu WebText2 và [[tokenizer]] của bài."
        ]
       }
@@ -399,7 +399,7 @@
        "type": "details",
        "summary": "About this figure",
        "blocks": [
-        "Đường mờ là các ngân sách khác (mỗi bậc 10), đường chấm nối đáy của chúng. Bấm *Zoom to minimum* để nhìn toàn cảnh hoặc phóng to đáy.",
+        "Các đường mảnh là những ngân sách khác (mỗi bậc 10); đường đứt nét nối đáy của chúng, vòng tròn rỗng là đáy của từng bậc. Dải nền là đáy phẳng của ngân sách đang chọn. Bấm *Zoom to minimum* để nhìn toàn cảnh hoặc phóng to đáy.",
         "Hình dùng đúng hệ số in trong bài nên đáy ra ~32B, trong khi bài báo ghi ~40B vì các hệ số in đã được làm tròn (xem [Deep dive](#deep-dive), khối \"Approach 3: why the printed coefficients give 32B, not 40B\").",
         "Chấm ◆ là mô hình thật, đặt ở $(N, \\hat L(N, D_{\\text{thật}}))$, sáng rõ khi ngân sách đang chọn gần compute $6ND$ của nó. Gopher: $6ND$ = $5.04\\cdot10^{23}$, thấp hơn số $5.76\\cdot10^{23}$ mà bài Chinchilla dùng, nên chấm hơi lệch khỏi đường ngân sách Gopher."
        ]
