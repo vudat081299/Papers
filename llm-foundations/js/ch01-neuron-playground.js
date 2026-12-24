@@ -1,7 +1,7 @@
 /* ch01-neuron-playground.js — "Neuron playground" (chương 01, mục #one-neuron).
    3 input bật/tắt (0/1), 3 weight + bias kéo được, chọn activation → z = w·x + b, f(z).
    Trái: V.graph theo hình mini comp-graph: node tròn → Σ → thẻ f có đường cong nhỏ. Dây cong dày theo |w|, số trên viên chữ, c1 = weight dương, c2 = weight âm,
-     input 0 = nét đứt mờ; bấm node input để đổi 0 / 1. Phải: hình mini function: vùng tô dưới f(z), điểm (z, f(z)) có quầng và hai đường dóng, nét đứt = ngưỡng.
+     input 0 = nét đứt xám, weight 0 = xám; bấm node input để đổi 0 / 1. Phải: hình mini function: vùng tô dưới f(z), điểm (z, f(z)) có quầng và hai đường dóng, nét đứt = ngưỡng.
    Bấm nút thì điểm trượt dọc đường cong 0,26 giây (số đọc đổi ngay). Hai svg rộng đúng bằng khung, vẽ lại khi khung đổi cỡ.
    Trên điện thoại chỉ 4 thanh trượt dính đáy màn (.k-viz__dock).
    Kiểm (data/01-neural-network.json, viz neuron-playground): mặc định z = −0.10, σ = 0.475; tắt x3 → z = 0.80, σ = 0.690. */
@@ -57,12 +57,14 @@
 
   var graph = null, geo = null, over = null;   // geo: chỗ đặt các mảnh; over: viên số, tên input, ruột thẻ f vẽ đè lên đồ thị
   function curveOf(F, n) { return st.fn === 'step' ? [[[-6, 0], [0, 0]], [[0, 1], [6, 1]]] : [V.fn(F.f, [-6, 6], n)]; }
+  /** Màu của một weight: dương, âm, hoặc xám khi nó không góp gì vào z (weight 0, input 0). */
+  function tone(w, x) { return !x || !w ? 'viz-axis' : w < 0 ? 'c2' : 'c1'; }
   /** Trạng thái hiện tại dưới dạng bản vá của V.graph. */
   function state() {
-    var N = { b: { text: fix(st.b, 1) } }, E = { 'b-n': { weight: st.b, text: '' } };
+    var N = { b: { text: fix(st.b, 1) } }, E = { 'b-n': { weight: st.b, text: '', color: tone(st.b, 1) } };
     st.x.forEach(function (x, i) {
       N['x' + i] = { text: String(x), dim: !x, pressed: !!x };
-      E['x' + i + '-n'] = { weight: st.w[i], text: '', dash: x ? null : '5 5', dim: !x };
+      E['x' + i + '-n'] = { weight: st.w[i], text: '', color: tone(st.w[i], x), dash: x ? null : '5 5' };
     });
     return { nodes: N, edges: E };
   }
@@ -86,7 +88,7 @@
     var F = FN[st.fn], a = F.f(z), g = V.clear(over), k = V.fontK(over.ownerSVGElement);
     st.x.forEach(function (x, i) {
       var p = graph.edges['x' + i + '-n'].querySelector('path'), q = p.getPointAtLength(p.getTotalLength() * (geo.tight ? 0.42 : 0.4));
-      V.chip(g, q.x, q.y, (geo.tight ? '' : 'w' + SUB[i] + ' = ') + fix(st.w[i], 1), { color: st.w[i] < 0 ? 'c2' : 'c1' }).classList.toggle('is-dim', !x);
+      V.chip(g, q.x, q.y, (geo.tight ? '' : 'w' + SUB[i] + ' = ') + fix(st.w[i], 1), { color: tone(st.w[i], x) });
       var shape = graph.nodes['x' + i].querySelector('.k-gnode__shape');
       shape.style.fill = x ? 'var(--viz-1)' : ''; shape.style.stroke = x ? '' : 'var(--viz-axis)';
       V.text(g, geo.x, geo.y[i] + 22 + 12 * k, NAMES[i], { 'text-anchor': 'middle', class: 'k-t-muted' });

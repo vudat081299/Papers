@@ -126,7 +126,7 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Dây càng dày, |weight| càng lớn; xanh ngọc = weight dương, đỏ cam = weight âm (số ghi ngay trên dây); nét đứt mờ là input đang bằng 0 nên không góp gì.",
+                    "Dây càng dày, |weight| càng lớn; xanh ngọc = weight dương, đỏ cam = weight âm (số ghi ngay trên dây); nét đứt xám là input đang bằng 0 nên không góp gì.",
                     "$\\Sigma$ cộng mọi thứ thành $z$, thẻ bên phải đổi $z$ thành $f(z)$. Khung {en|*Activation*} phóng to thẻ ấy: chấm đỏ cam là $z$ hiện tại, vạch đứt ngang là ngưỡng quyết định.",
                     "Decision: go = đi, stay = không đi; leaning go / leaning stay = hơi nghiêng về một phía.",
                     "Kéo $b$ từ −0.2 xuống −0.7 (vẫn tắt x₃): chỉ trời nắng thì không đủ nữa ($z=-0.10$), phải có cả bạn đi cùng ($z=0.30$, $\\sigma=0.574$). Xuống −1.5 thì không tổ hợp nào vượt 0.5.",
