@@ -2,7 +2,7 @@
    Từ trên xuống: các từ dạng chip ký hiệu + ×tần suất (ký hiệu vừa gộp: .k-token.is-new); từ người đọc gõ, cắt bằng các luật đã học;
    bảng đếm cặp cho lần gộp kế tiếp (TOP cặp đầu + "n more") cạnh bảng luật gộp (đủ hàng từ đầu, luật chưa học để trống).
    Layout trong JSON: ui (kho, ô gõ) → stage → step (thanh Merges + Back / Step, dính đáy màn trên điện thoại) → readouts.
-   Các bảng giữ chiều cao của trạng thái cao nhất (reserve), nên bấm Step không làm nút chạy.
+   Các bảng và readout giữ chiều cao của trạng thái cao nhất (reserve), nên bấm Step không làm nút chạy.
    Kiểm: Sennrich toy → es 9, est 9, est</w> 9, lo 7, low 7, ne 6, new 6, newest</w> 6, low</w> 5, wi 3; "lower" @10 → low · e · r · </w>.
    Tiếng Việt đồ chơi → nh 12, nha 9, nha</w> 4, nhanh 3, nhanh</w> 3, nhan 2 (+ nhan</w> 2 ở lần 7, khi mọi từ đã thành một ký hiệu). */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
@@ -22,7 +22,7 @@
         ['input.k-input', { type: 'text', 'data-try': '', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Word to segment with the learned merges' }]]]]],
     step: [['div.k-viz__dock', ['div.k-controls',
       V.ui.range({ label: 'Merges', min: 0, max: MAX, step: 1, value: 0, attrs: { 'data-merges': '' } }),
-      ['div.k-btns', ['button.k-btn', { type: 'button', 'data-act': 'back' }, '← Back'], ['button.k-btn.k-btn--primary', { type: 'button', 'data-act': 'step' }, 'Step →']]]]],
+      ['div.k-btns', ['button.k-btn', { type: 'button', 'data-act': 'back' }, 'Back'], ['button.k-btn.k-btn--primary', { type: 'button', 'data-act': 'step' }, 'Step']]]]],
     readouts: V.ui.readouts([['vocab', 'Vocabulary'], ['last', 'Last merge'], ['next', 'Next merge'], ['total', 'Symbols in corpus'], ['try', 'Your word']])
   });
   var q = function (s) { return fig.querySelector(s); };
@@ -103,9 +103,9 @@
     if (!words.length) tryBox.appendChild(h('p', { class: 'k-muted k-mb-0' }, V.ui.text(fig, 'no-word')));
     out('try').textContent = plural(nTok, 'token') + (nUnk ? ' · ' + nUnk + ' unknown' : '');
   }
-  function paintStage() { var s = st.model.states[st.k]; paintWords(s); paintPairs(s); paintRules(); paintTry(); return s; }
   function paint() {
-    var s = paintStage(), next = s.pairs.length ? B.best(s.pairs) : null, base = st.model.base.length;
+    var s = st.model.states[st.k], next = s.pairs.length ? B.best(s.pairs) : null, base = st.model.base.length;
+    paintWords(s); paintPairs(s); paintRules(); paintTry();
     out('vocab').textContent = base + ' + ' + st.k + ' = ' + (base + st.k);
     out('last').textContent = s.merge ? fmtPair(s.merge) + ' → ' + s.merge.out + ' (' + s.merge.n + ')' : '—';
     out('next').textContent = next && st.k < st.maxK ? fmtPair(next) + ' (' + next.n + ')' : '—';
@@ -117,9 +117,9 @@
   var held = null;
   function reserve() {
     if (held) { held.update(); return; }
-    held = V.hold([wordsBox, pairsBox, rulesBox, tryBox], function (snap) {
+    held = V.hold([wordsBox, pairsBox, rulesBox, tryBox, q('.k-readouts')], function (snap) {
       var k = st.k;
-      for (st.k = 0; st.k <= st.maxK; st.k++) { paintStage(); snap(); }
+      for (st.k = 0; st.k <= st.maxK; st.k++) { paint(); snap(); }
       st.k = k; paint();
     });
   }

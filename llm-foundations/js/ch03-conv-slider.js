@@ -42,7 +42,7 @@
   V.ui(fig, {
     head: [['div.k-btns',
       ['button.k-btn.k-btn--sm.k-btn--primary', { type: 'button', 'data-act': 'step' }, 'Step'],
-      ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'play' }, 'Play'],
+      ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'play', 'aria-pressed': 'false' }, 'Play'],
       ['label.k-choice', ['input', { type: 'checkbox', role: 'switch', 'data-act': 'relu' }], ['span', 'ReLU']],
       ['button.k-btn.k-btn--sm.k-btn--ghost', { type: 'button', 'data-act': 'reset' }, 'Reset']]],
     ui: [V.ui.controls([
@@ -57,7 +57,7 @@
   function kernel() { return st.ker === 'c' ? st.custom : KER[st.ker]; }
 
   /* sân khấu: 4 ô, dòng tính của cửa sổ, chú giải */
-  var panels = stage.appendChild(Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 150px' }));
+  var panels = stage.appendChild(Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 120px' }));
   function panel(title) { return panels.appendChild(Kit.h('div', { class: 'k-viz__panel' }, Kit.h('p', { class: 'k-label' }, title))); }
   function go(r, c) { stop(); st.pos = r * 3 + c; paint(); }
   var blank = R3.map(function () { return [0, 0, 0]; });
@@ -99,11 +99,11 @@
     if (st.pos < 8) { st.pos++; paint(); }
     if (st.pos >= 8) { stop(); return false; }
   });
-  function stop() { loop.stop(); playBtn.textContent = 'Play'; }
+  function stop() { loop.stop(); playBtn.setAttribute('aria-pressed', 'false'); playBtn.textContent = 'Play'; }
   playBtn.addEventListener('click', function () {
     if (loop.running) { stop(); return; }
     if (st.pos >= 8) { st.pos = 0; paint(); }
-    acc = 0; loop.start(); playBtn.textContent = 'Pause';
+    acc = 0; loop.start(); playBtn.setAttribute('aria-pressed', 'true'); playBtn.textContent = 'Pause';
   });
   q('[data-act=step]').addEventListener('click', function () { stop(); st.pos = (st.pos + 1) % 9; paint(); });
   relu.addEventListener('change', function () { st.relu = relu.checked; paint(); });
@@ -119,6 +119,6 @@
 
   paint();
   /* Giữ chỗ theo chữ dài nhất, để hình không đổi chiều cao khi số đổi. */
-  V.hold(q('.k-readouts'), { pos: 'row 3, col 3 · 9 / 9', sum: 'ReLU(−27) = 0', fm: '(0, −27, −27) (0, −27, −27) (0, −27, −27)' });
+  V.hold(q('.k-readouts'), { pos: 'row 3, col 3 · 9 / 9', sum: 'ReLU(−27) = 0', fm: '(−18, −18, −9) (−18, −18, −9) (−18, −18, −9)' });
   V.hold(calc, 'Window (3, 3): ' + V.range(9).map(function () { return '9·(−1)'; }).join(' + ') + ' = −27 → ReLU → 0');
 });

@@ -10,8 +10,8 @@
   var PRE = {
     quiz1: { label: 'k = 5', v: { H: 32, k: 5, p: 0, s: 1, C: 1, K: 1 } },
     quiz2: { label: 'K = 64', v: { H: 32, k: 3, p: 0, s: 1, C: 3, K: 64 } },
-    alex224: { label: 'AlexNet 224', v: { H: 224, k: 11, p: 0, s: 4, C: 3, K: 96 } },
-    alex227: { label: '227', aria: 'AlexNet 227', v: { H: 227, k: 11, p: 0, s: 4, C: 3, K: 96 } }
+    alex224: { label: 'H = 224', aria: 'AlexNet, H = 224', v: { H: 224, k: 11, p: 0, s: 4, C: 3, K: 96 } },
+    alex227: { label: 'H = 227', aria: 'AlexNet, H = 227', v: { H: 227, k: 11, p: 0, s: 4, C: 3, K: 96 } }
   };
   var START = { H: 5, k: 3, p: 0, s: 1, C: 1, K: 1 };
   function range(key, label, min, max) { return V.ui.range({ label: label, min: min, max: max, step: 1, value: START[key], attrs: { 'data-in': key } }); }

@@ -62,9 +62,10 @@
     out('row').textContent = V.minus('E[' + i + ', :] = (' + E[i].join(', ') + ')');
     var p = presets[sel.value], n = p.V * p.d;
     out('size').textContent = group(p.V) + ' × ' + group(p.d);
-    out('params').textContent = group(n) + (n >= 1e3 ? ' ≈ ' + human(n) : '') + (sel.value === 'gpt3' ? ' (~0.35% of 175B)' : '');
+    out('params').textContent = group(n) + (sel.value === 'gpt3' ? ' (~0.35% of 175B)' : n >= 1e3 ? ' ≈ ' + human(n) : '');
   }
   sel.addEventListener('change', paint);
   q('[data-act=reset]').addEventListener('click', function () { st.id = 1; sel.value = 'toy'; paint(); });
   paint();
+  V.hold(q('.k-readouts'), { id: 'nữ hoàng → 1', row: 'E[4, :] = (−2, −1)', size: '50,257 × 12,288', params: '617,558,016 (~0.35% of 175B)' });
 });

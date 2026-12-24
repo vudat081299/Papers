@@ -79,7 +79,7 @@
     // bảng: chừa sẵn ROWS hàng, dài hơn thì cuộn trong đúng chiều cao ấy → nút không bị đẩy xuống khi bấm Step
     var row = function (cells, a) { return Kit.h('tr', a, cells.map(function (t) { return Kit.h('td', { class: 'num' }, String(t)); })); };
     var rows = tr.map(function (w, k) { return row([k, fmt(w, 3), fmt(L(w), 3), fmt(2 * (w - 3), 3)], { class: k === tr.length - 1 ? 'is-hl' : null }); });
-    while (rows.length < ROWS) rows.push(row(['\u00a0', '', '', ''], { 'aria-hidden': 'true' }));
+    while (rows.length < ROWS) rows.push(row([rows.length, '—', '—', '—'], { class: 'is-dim', 'aria-hidden': 'true' }));   // bước chưa đi
     var table = Kit.h('table', { class: 'k-table k-table--compact' }, [
       Kit.h('thead', null, Kit.h('tr', null, ['k', 'wₖ', 'L(wₖ)', 'Gradient'].map(function (t) { return Kit.h('th', { class: 'num' }, t); }))),
       Kit.h('tbody', null, rows)
@@ -139,4 +139,5 @@
   V.onTheme(draw);
   reset();
   V.onResize(plotBox, draw, { measure: function () { return V.innerW(plotBox, 280, 740); } });
+  V.hold(q('.k-readouts'), { k: '30 / 30', w: '−14000.000', loss: '1.96e8', grad: '−28000.000', factor: '−1.40' });   // chữ dài nhất, để kéo w₀ hay phân kỳ thì hình không đổi chiều cao
 });

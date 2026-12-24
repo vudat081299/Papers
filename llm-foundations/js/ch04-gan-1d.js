@@ -24,7 +24,7 @@
   V.ui(fig, {
     head: [group('data-mode', 'Discriminator', [['ideal', 'Ideal D'], ['real', 'Realistic']]), ['div.k-btns',
       ['button.k-btn.k-btn--sm.k-btn--primary', { type: 'button', 'data-act': 'step' }, 'Step'],
-      ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'play' }, 'Play'],
+      ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'play', 'aria-pressed': 'false' }, 'Play'],
       ['button.k-btn.k-btn--sm.k-btn--ghost', { type: 'button', 'data-act': 'reset' }, 'Reset']]],
     ui: [V.ui.controls([
       control('data-speed', 'Play speed', [['20', '20 steps/s'], ['400', '400 steps/s']]),
@@ -164,10 +164,10 @@
     for (var i = 0; i < n; i++) step();
     paint();
   });
-  function stop() { loop.stop(); playBtn.textContent = 'Play'; }
+  function stop() { loop.stop(); playBtn.setAttribute('aria-pressed', 'false'); playBtn.textContent = 'Play'; }
   playBtn.addEventListener('click', function () {
     if (loop.running) { stop(); return; }
-    acc = 0; loop.start(); playBtn.textContent = 'Pause';
+    acc = 0; loop.start(); playBtn.setAttribute('aria-pressed', 'true'); playBtn.textContent = 'Pause';
   });
   q('[data-act=step]').addEventListener('click', function () { stop(); step(); paint(); });
   function reset() { stop(); st.t = 0; st.mu = 0; st.s = 1; st.w = [0, 0, 0]; paint(); }

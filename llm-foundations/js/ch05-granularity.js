@@ -37,8 +37,8 @@
       h('div', { class: 'k-tokens k-mt-0 k-mb-0' }, chips.length ? chips : h('span', { class: 'k-token is-off', 'aria-label': 'no token' }, ' '))
     ]);
   }
-  function paint() {
-    var text = inp.value.trim().toLowerCase();
+  function paint(src) {
+    var text = (src == null ? inp.value : src).trim().toLowerCase();
     var words = text.split(/\s+/).filter(Boolean).slice(0, 10);
     var wTok = [], cTok = [], bTok = [], oov = 0, cUnk = 0;
     function gap() { return h('span', { 'aria-hidden': 'true', style: 'width: var(--s2)' }); }
@@ -60,18 +60,20 @@
     stage.appendChild(h('div', { class: 'k-viz__panels', style: '--k-panel-min: 100%' }, [
       row('Word-level', 'vocabulary: 4 words', wTok),
       row('Character-level', 'vocabulary: 11 symbols', cTok),
-      row('Subword (BPE)', 'vocabulary: 11 + 10 merges = 21', bTok)]));
+      row('Subword (BPE)', 'vocabulary: 11 + 10 = 21', bTok)]));
     function count(list) { return list.filter(function (e) { return e.classList.contains('k-token'); }).length; }
     out('word').textContent = wTok.length + (oov ? ' (' + oov + ' OOV)' : '');
     out('char').textContent = count(cTok) + (cUnk ? ' (' + cUnk + ' unknown)' : '');
     out('bpe').textContent = count(bTok) + (cUnk ? ' (' + cUnk + ' unknown)' : '');
     Kit.$$('[data-preset]', fig).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-preset') === text)); });
   }
-  inp.addEventListener('input', paint);
+  inp.addEventListener('input', function () { paint(); });
   Kit.$$('[data-preset]', fig).forEach(function (b) {
     b.addEventListener('click', function () { inp.value = b.getAttribute('data-preset'); paint(); });
   });
   q('[data-act=reset]').addEventListener('click', function () { inp.value = DEFAULT; paint(); });
   inp.value = DEFAULT;
   paint();
+  /* Chừa chỗ cho preset cao nhất: đổi preset thì phần dưới hình đứng yên. */
+  V.hold([stage, q('.k-readouts')], function (snap) { PRESETS.forEach(function (p) { paint(p); snap(); }); paint(); });
 });

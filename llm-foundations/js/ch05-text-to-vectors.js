@@ -29,13 +29,15 @@
   ]));
   q('[data-stage]').appendChild(root);
 
-  function paint(step) {
-    A.mark(root, step);
+  var at = 1;
+  function read(step) {
     var s = q('[data-k=shape]');
     V.clear(s);
     s.append.apply(s, h('span', null, SHAPE[step - 1]).cloneNode(true).childNodes);
     q('[data-k=learn]').textContent = LEARN[step - 1];
   }
+  function paint(step) { at = step; A.mark(root, step); read(step); }
   Kit.on('step', function (d) { if (d.el.id === 'pipeline-steps') paint(d.index + 1); });
   paint(1);
+  V.hold(q('.k-readouts'), function (snap) { SHAPE.forEach(function (_, i) { read(i + 1); snap(); }); read(at); });
 });

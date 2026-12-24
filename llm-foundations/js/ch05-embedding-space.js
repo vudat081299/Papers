@@ -70,12 +70,12 @@
     var pts = WORDS.map(function (w, i) {
       var role = [i === st.a && 'A', i === st.b && 'B', i === st.c && 'C'].filter(Boolean).join(', ');
       return { id: String(i), x: P[i][0], y: P[i][1], r: 6, mark: 'ring', drag: true, color: role ? 'var(--c2)' : 'var(--ink-3)', label: w.id + (role ? ' · ' + role : ''),
-        aria: w.id + ' (' + w.en + ')', prefer: ['n', 'ne', 'nw'] };
+        aria: w.id + ' (' + w.en + ')', prefer: i === st.a || i === st.c ? ['n', 'ne', 'nw'] : ['e', 'n', 'ne', 'nw'] };
     });
     if (T[0] >= X[0] && T[0] <= X[1] && T[1] >= Y[0] && T[1] <= Y[1]) {
       pts.push({ id: 'star', x: T[0], y: T[1], r: 7, mark: 'star', color: 'var(--c1)', label: '★ ' + pt(T), labelColor: 'var(--c1)', prefer: ['s', 'se', 'sw'] });
     }
-    var av = { segs: [s0.concat(1), s1.concat(3), s2.concat(3)] };
+    var av = { segs: [s0.concat(1), s1.concat(3), s2.concat(3), [x(0), y.range[0], x(0), y.range[1], 1], [x.range[0], y(0), x.range[1], y(0), 1]] };   // nhãn tránh cả hai trục
     if (sc) sc.update(pts, av); else sc = V.scatter(svg, pts, Object.assign({ x: x, y: y, step: 0.5, onMove: move, box: { x0: x.range[0] + 2, y0: 2, x1: svg.W - 2, y1: y.range[0] - 2 } }, av));
     if (pts.length > WORDS.length) sc.el.lastChild.style.pointerEvents = 'none';   // ★ nằm trên một từ thì từ ấy vẫn kéo được
     /* bảng */
@@ -118,4 +118,6 @@
   });
   build();
   V.onResize(plotBox, build);
+  V.hold(q('.k-readouts'), { formula: 'nữ hoàng − đàn ông + nữ hoàng', target: '(−13.5, −10.5)', cos: 'nữ hoàng · −0.999', dist: 'nữ hoàng · 13.123' });
+  V.hold(note, function (snap) { ['note-include', 'note-exclude'].forEach(function (k) { V.clear(note).appendChild(V.ui.text(fig, k)); snap(); }); paint(); });
 });
