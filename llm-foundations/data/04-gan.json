@@ -101,7 +101,7 @@
               "type": "details",
               "summary": "Reading the curves, and limits",
               "blocks": [
-                {"type": "ul", "items": ["Đường chấm: phân phối thật $p_{data}$. Đường liền: phân phối giả $p_g$ (chuông quanh $\\mu$, độ rộng $s$). Đường đứt: $D(x)$, từ 0 đến 1 trên cùng trục dọc.", "15 điểm $z$ đặt cách đều, nên các mũi tên chỉ cho thấy phép dời và giãn, không cho thấy mật độ.", "Realistic: D là một [[sigmoid]] của hàm bậc hai; mỗi vòng D học $k$ bước nhỏ rồi G học một bước.", "Ideal: xa số 4, đường đứt vẫn thấp vì $p_g$ còn rộng hơn $p_{data}$ một chút, nhưng ở đó gần như không có mẫu nào.", "Đây là mô hình đồ chơi: thực tế không có D tối ưu ở mỗi bước, và hình không nói gì về tốc độ hay độ ổn định của GAN thật."]}
+                {"type": "ul", "items": ["Chuông xanh ngọc: phân phối thật $p_{data}$. Chuông đỏ cam: phân phối giả $p_g$ (tâm $\\mu$, độ rộng $s$). Đường tím đứt nét: $D(x)$, từ 0 đến 1 trên cùng trục dọc.", "15 điểm $z$ đặt cách đều, nên các mũi tên chỉ cho thấy phép dời và giãn, không cho thấy mật độ.", "Realistic: D là một [[sigmoid]] của hàm bậc hai; mỗi vòng D học $k$ bước nhỏ rồi G học một bước.", "Ideal: xa số 4, đường đứt vẫn thấp vì $p_g$ còn rộng hơn $p_{data}$ một chút, nhưng ở đó gần như không có mẫu nào.", "Đây là mô hình đồ chơi: thực tế không có D tối ưu ở mỗi bước, và hình không nói gì về tốc độ hay độ ổn định của GAN thật."]}
               ]
             }
           ],
@@ -176,8 +176,8 @@
           "title": "Saturating vs non-saturating generator loss",
           "goal": "Thấy vì sao lúc đầu $\\log(1-D)$ cho G gần như không có tín hiệu, còn $-\\log D$ thì có. Trục ngang là điểm thô $a$ mà D tính trước sigmoid, $D=\\sigma(a)$; G muốn đẩy $a$ sang phải.",
           "caption": [
-            "Kéo $a$. Hai đường là hai loss G muốn làm **nhỏ**: $\\log(1-D)$ (bản gốc, màu đỏ cam) và $-\\log D$ (mẹo thực hành, màu xanh ngọc). Đoạn thẳng ngắn là tiếp tuyến tại $a$; độ dốc của nó là cường độ tín hiệu gradient G nhận được.",
-            "**Để ý:** ở $a=-4.6$ ($D\\approx0.01$, G còn rất dở) đường đỏ cam gần như nằm ngang (độ dốc −0.01) còn đường xanh ngọc dốc (−0.99).",
+            "Kéo $a$. Hai đường là hai loss G muốn làm **nhỏ**: $\\log(1-D)$ (bản gốc, đường đứt nét) và $-\\log D$ (mẹo thực hành, đường liền). Đoạn thẳng đỏ cam là tiếp tuyến tại $a$, kèm tam giác độ dốc; độ dốc ấy là cường độ tín hiệu gradient G nhận được.",
+            "**Để ý:** ở $a=-4.6$ ($D\\approx0.01$, G còn rất dở) tiếp tuyến của đường đứt nét gần như nằm ngang (độ dốc −0.01) còn của đường liền thì dốc (−0.99).",
             {
               "type": "details",
               "summary": "What changes when D is fooled",

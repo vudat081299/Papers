@@ -85,6 +85,16 @@
   function step() { if (st.mode === 'ideal') stepIdeal(); else stepReal(); st.t++; }
 
   /* ---- vẽ ---- */
+  /* Cột nền của phân phối thật: xác suất trong mỗi ô rộng 0.2, chia cho bề rộng (tính từ mật độ, không phải số ngẫu nhiên). */
+  var BINS = V.range(22).map(function (i) { var a = 1.8 + i * 0.2; return [a, V.sum(V.range(20).map(function (j) { return pdf(a + (j + .5) * .01, 4, 0.5); })) / 20]; });
+  /* Chuông: đường, vùng tô, vạch trung bình có vòng ở đỉnh. */
+  function bell(g, pts, mu, s, color) {
+    var top = pdf(mu, mu, s), c = C2, hi = c.y.domain[1];
+    V.line(g, pts, { x: c.x, y: c.y, color: color, width: 2.5, area: .36, y0: 0 });
+    if (mu < c.x.domain[0] || mu > c.x.domain[1]) return;
+    V.el('line', { class: 'k-dash-flow', x1: c.x(mu), x2: c.x(mu), y1: c.y(Math.min(top, hi)), y2: c.y(0), stroke: V.css(color), 'stroke-width': 1.25, 'stroke-dasharray': '2 3' }, g);
+    if (top <= hi) V.marker(g, 'ring', c.x(mu), c.y(top), { r: 4.5, color: color });
+  }
   var ZS = V.range(15).map(function (i) { return -2.1 + i * 0.3; }), YZ = 288, C2 = null;
   function putS(dd, x) {
     if (Math.abs(x) >= 1e-3) { dd.textContent = x.toFixed(3); return; }
@@ -98,13 +108,15 @@
     var W = V.innerW(stage), svg = V.svg(box, { w: W, h: 310, minFont: true, label: 'Real and generated distributions on a number line, with the discriminator curve; arrows map z to G of z' });
     var f = V.frame(svg, { m: { l: 50, r: 12, t: 14, b: 114 } }), x = V.linear([-3, 9], [f.x0, f.x1]), y = V.linear([0, 1], [f.y0, f.y1]);
     V.axes(svg, { x: x, y: y, frame: f, xTicks: V.ticks(-3, 9, W < 480 ? 6 : 12), yTicks: [0, 0.25, 0.5, 0.75, 1], yLabel: 'density, D(x)' });
-    V.refLine(svg, 0.5, { y: y, frame: f, color: 'var(--ink-4)', dash: '1 4' });
+    V.refLine(svg, 0.5, { y: y, frame: f, color: 'viz-axis', dash: '1 4' });
     V.text(svg, f.x0 - 20, f.y0 + 17, 'x', { 'text-anchor': 'end', class: 'k-t-strong' });
     V.text(svg, f.x0 - 20, YZ + 4, 'z', { 'text-anchor': 'end', class: 'k-t-strong' });
     V.numberLine(svg, { x: x, y: YZ, ticks: [-2, -1, 0, 1, 2] });
     var arrows = V.el('g', null, svg), plot = V.clip(svg, { x: f.x0, y: f.y1 - 2, width: f.w, height: f.h + 2 });
-    V.line(plot, XS.filter(function (_, i) { return i % 4 === 0; }).map(function (v) { return [v, pdf(v, 4, 0.5)]; }), { x: x, y: y, color: 'var(--ink)', width: 2, dash: '2 4' });
+    BINS.forEach(function (b) { V.el('rect', { x: x(b[0]) + .75, y: y(b[1]), width: x(.2) - x(0) - 1.5, height: f.y0 - y(b[1]), rx: 1.5, fill: V.css('viz-3'), 'fill-opacity': .22 }, plot); });
     C2 = { x: x, y: y, frame: f, arrows: arrows, dyn: V.el('g', null, plot), labels: V.labels(svg, [], { box: f }) };
+    bell(plot, XS.filter(function (_, i) { return i % 4 === 0; }).map(function (v) { return [v, pdf(v, 4, 0.5)]; }), 4, 0.5, 'c1');
+    plot.appendChild(C2.dyn);
     paint();
   }
   /* Phần theo (μ, s) và D: chuông giả, đường D, mũi tên z → x, readout. */
@@ -121,9 +133,9 @@
       return [v, pd + g > 0 ? pd / (pd + g) : 0.5];
     });
     V.clear(C2.dyn); V.clear(C2.arrows);
-    V.line(C2.dyn, pg, { x: x, y: y, color: 'var(--c3)', width: 2.5, area: 0.14, y0: 0 });
-    V.line(C2.dyn, D, { x: x, y: y, color: 'var(--c1)', width: 2, dash: '7 5' });
-    V.mapArrows(C2.arrows, ZS, function (z) { return st.mu + st.s * z; }, { x: x, y0: YZ, y1: f.y0 + 24, color: 'var(--c3)' });
+    bell(C2.dyn, pg, st.mu, st.s, 'c2');
+    V.line(C2.dyn, D, { x: x, y: y, color: 'c3', width: 2, dash: '7 5', flow: true });
+    V.mapArrows(C2.arrows, ZS, function (z) { return st.mu + st.s * z; }, { x: x, y0: YZ, y1: f.y0 + 24, color: 'viz-3' });
     var px = Kit.clamp(x(st.mu), f.x0, f.x1);
     C2.labels.update(peak > 1 ? [{ key: 'peak', x: px, y: f.y1 + 8, r: 6, prefer: ['e', 'w'], text: '↑ generated peak ' + peak.toFixed(1), class: 'k-t-muted' }] : [], { segs: V.segs(D, x, y, 2).concat([[px, f.y1, px, f.y0, 4]]) });
     readouts();
@@ -149,8 +161,8 @@
   var legend = V.legend(stage, []);
   function drawLegend() {
     legend.update([
-      { label: sub('p', 'data', ', real'), kind: 'dotted', color: 'ink' }, { label: sub('p', 'g', ', generated'), kind: 'area', color: 'c3' },
-      { label: st.mode === 'ideal' ? 'D*(x), optimal D' : 'D(x), learned D', kind: 'dash', color: 'c1' },
+      { label: sub('p', 'data', ', real'), kind: 'area', color: 'c1' }, { label: sub('p', 'g', ', generated'), kind: 'area', color: 'c2' },
+      { label: st.mode === 'ideal' ? 'D*(x), optimal D' : 'D(x), learned D', kind: 'dash', color: 'c3' },
       { label: 'z ~ N(0, 1); arrow to x = G(z) = μ + s·z', kind: 'dot', color: 'c2' }]);
   }
 
