@@ -1097,7 +1097,7 @@ V.graph(svg, [{ id: 'a', x: 40, y: 40, text: '1', on: true, color: '#b04a86' }],
 | `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, flow, area, halo})` (`area`: vùng tô nhạt dần xuống đáy), `circle(parent, cx, cy, {r, color, ring, halo})` (chấm tròn), `fn(f, [a, b], n)` |
 | `bar.js` | `bars(box, values, {labels, max, fmt, color, colors, highlight, accent, card})` → `{update(values, {highlight, marks})}`; `card: 'Tiêu đề'`: các thanh trong một thẻ, nhãn phía trên thanh; `marks`: giá trị thứ hai, vòng tròn trên thanh |
 | `grouped-bars.js` | `groupedBars(parent, groups, {band, y, base, gap, rx, colors, highlight, accent, attrs(i, j, v)})` → `{rects, x(i, j), w}` — cột đứng, mỗi nhóm K chuỗi; hai chuỗi: chuỗi sau là bản nhạt có viền |
-| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, color, accent, values, cell, maxW, fmt, bars, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; `bars: true`: bên phải là các thanh của hàng đang chọn, nối bằng dải nhạt; ô `null` / `±Infinity` = bị che (viền đứt, không số; `masked: 'plain'`: ô xám trơn, cho ma trận lớn); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
+| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, color, accent, values, cell, cellH, maxW, fmt, bars, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; `cellH`: ô thấp hơn hoặc cao hơn bề rộng; `bars: true`: bên phải là các thanh của hàng đang chọn, nối bằng dải nhạt; ô `null` / `±Infinity` = bị che (viền đứt, không số; `masked: 'plain'`: ô xám trơn, cho ma trận lớn); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
 | `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, color, accent, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight; cung nặng nhất và token đang hỏi mang màu `accent`; số trên cung tự tránh cung khác, luôn gần cung của nó nhất |
 | `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, fit, heat, onChange})` → `{get(), set(M), mark(r, c, cls)}`; `matrixRow(box, [panel, '×', panel, '=', panel])`: phép tính trên một hàng — bảng HTML có ngoặc, CSS ở `matrix.css`; `fit: true`: ô hẹp lại theo khung; không có `rows` thì không có cột nhãn; ô tô nhạt theo độ lớn (`heat: false` để tắt) |
 | `slider-bind.js` | `bind(input, fn, {output, fmt})` → `{get, set}`, `control(parent, {label, min, max, step, value, onInput})` |
@@ -1235,7 +1235,7 @@ Kit.on('step', (d) => { if (d.el === stepper) A.mark(root, d.index + 1); });
 | `.k-viz__eq > .k-viz__panel + .k-viz__op` | phép tính trên một hàng: panel, dấu (`<small>`: chữ trên dấu), panel |
 | `.k-viz__link > .k-viz__panel` × 3 `+ svg.k-viz__over` | ảnh → kernel → feature map; lớp SVG dưới các ô để vẽ tia nối |
 | `.k-rank` | do `V.rank` dựng |
-| `.k-swatch--dash`, `--dotted`, `--area`, `--band`, `--hatch`, `--masked`, `--ring`, `--square`, `--box`, `--diamond`, `--star` | mẫu nét của chú giải |
+| `.k-swatch--dash`, `--dotted`, `--area`, `--band`, `--hatch`, `--masked`, `--ring`, `--square`, `--box`, `--diamond`, `--star`, `--tick` (vạch đứng) | mẫu nét của chú giải |
 
 ## Renderers <!-- #cat-renderer -->
 

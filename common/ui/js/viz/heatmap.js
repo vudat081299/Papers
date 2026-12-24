@@ -7,6 +7,7 @@
    bars: true hoặc {w, gap, labels, fmt} — bên phải là các thanh của hàng đang chọn (hm.focus), thanh j ứng với cột j, nối với hàng bằng một dải nhạt;
      thanh lớn nhất mang màu accent. w: bề rộng cả cột thanh, gap: bề rộng dải nối, labels: false bỏ tên cột cạnh thanh. Hợp nhất khi số hàng = số cột.
    colLabels: false → không in nhãn cột (đã có hàng token của V.arcs ngay trên); tooltip vẫn dùng cols.
+   cellH: chiều cao ô khi khác bề rộng (mặc định ô vuông).
    minFont: true → V.minFont trên svg; nhãn cột dài hơn ô thì cả hàng nhãn xoay chéo (hình cao thêm);
    nhãn hàng dài hơn labelW thì cắt "…" (chữ đủ trong <title>). */
 (function (Kit) {
@@ -14,37 +15,37 @@
   var V = Kit.viz;
   V.heatmap = function (container, M, o) {
     o = o || {};
-    var R = M.length, C = (M[0] || []).length, cell = o.cell || 40, gap = Math.max(1.5, cell * .06), rx = +(cell * .15).toFixed(1);
+    var R = M.length, C = (M[0] || []).length, cell = o.cell || 40, ch = o.cellH || cell, gap = Math.max(1.5, Math.min(cell, ch) * .06), rx = +(Math.min(cell, ch) * .15).toFixed(1);
     var lw = o.rows ? (o.labelW || 72) : 0, named = o.cols && o.colLabels !== false, th = named ? (o.labelH || 28) : 0;
     var B = o.bars ? Object.assign({ w: 230, gap: 40, labels: true }, o.bars === true ? {} : o.bars) : null, W = lw + C * cell + 2 + (B ? B.gap + B.w : 0);
-    var svg = V.svg(container, { w: W, h: th + R * cell + 2, label: o.label || 'Heatmap' });
+    var svg = V.svg(container, { w: W, h: th + R * ch + 2, label: o.label || 'Heatmap' });
     if (o.maxW) svg.style.maxWidth = o.maxW + 'px';
     var tip = V.tip(container);
     var labels = [];   // [text node, chuỗi gốc, bề rộng tối đa (đơn vị viewBox)]
     (named ? o.cols : []).forEach(function (t, j) { labels.push([V.text(svg, lw + j * cell + cell / 2, th - 9, String(t), { 'text-anchor': 'middle', class: 'k-t-mono' }), String(t), cell - 4]); });
-    (o.rows || []).forEach(function (t, i) { labels.push([V.text(svg, lw - 8, th + i * cell + cell / 2 + 4, String(t), { 'text-anchor': 'end', class: 'k-t-mono' }), String(t), lw - 12]); });
+    (o.rows || []).forEach(function (t, i) { labels.push([V.text(svg, lw - 8, th + i * ch + ch / 2 + 4, String(t), { 'text-anchor': 'end', class: 'k-t-mono' }), String(t), lw - 12]); });
     /* Nhãn dài hơn ô (hoặc phóng to bởi V.minFont trên màn hẹp) thì cắt bằng "…", chữ đủ nằm trong <title> (rê chuột thấy). */
     function fitLabels() {
-      var k = V.fontK(svg), ch = 6.7 * k;   // bề rộng một ký tự mono 11px ≈ 6.7 đơn vị
-      tilt(ch);
+      var k = V.fontK(svg), cw = 6.7 * k;   // bề rộng một ký tự mono 11px ≈ 6.7 đơn vị
+      tilt(cw);
       labels.forEach(function (L) {
         if (L[3]) return;
-        var max = Math.max(1, Math.floor(L[2] / ch)), s = L[1];
+        var max = Math.max(1, Math.floor(L[2] / cw)), s = L[1];
         L[0].textContent = s.length > max ? s.slice(0, Math.max(1, max - 1)) + '…' : s;
         if (s.length > max) V.el('title', { text: s }, L[0]);
       });
     }
     /* Nhãn cột không vừa ô: xoay 45°, chữ kết thúc ngay trên cột; nới viewBox lên trên, toạ độ ô không đổi. */
-    function tilt(ch) {
-      var L = labels.slice(0, named ? C : 0), len = Math.max.apply(null, [0].concat(L.map(function (l) { return l[1].length; }))), on = len > Math.floor((cell - 4) / ch), up = 0;
-      if (on) up = Math.max(0, Math.ceil((len * ch + 8) * .71 + 8 - th));
+    function tilt(cw) {
+      var L = labels.slice(0, named ? C : 0), len = Math.max.apply(null, [0].concat(L.map(function (l) { return l[1].length; }))), on = len > Math.floor((cell - 4) / cw), up = 0;
+      if (on) up = Math.max(0, Math.ceil((len * cw + 8) * .71 + 8 - th));
       L.forEach(function (l, j) {
         var x = lw + j * cell + cell / 2;
         l[3] = on;
         if (on) { l[0].textContent = l[1]; l[0].setAttribute('text-anchor', 'end'); l[0].setAttribute('x', x + 2); l[0].setAttribute('transform', 'rotate(45 ' + (x + 2) + ' ' + (th - 9) + ')'); }
         else { l[0].setAttribute('text-anchor', 'middle'); l[0].setAttribute('x', x); l[0].removeAttribute('transform'); }
       });
-      if (up !== tilt.up) { tilt.up = up; svg.setAttribute('viewBox', '0 ' + -up + ' ' + W + ' ' + (th + R * cell + 2 + up)); }
+      if (up !== tilt.up) { tilt.up = up; svg.setAttribute('viewBox', '0 ' + -up + ' ' + W + ' ' + (th + R * ch + 2 + up)); }
     }
     tilt.up = 0;
     fitLabels();
@@ -54,17 +55,17 @@
     for (var i = 0; i < R; i++) {
       rects.push([]); texts.push([]);
       for (var j = 0; j < C; j++) {
-        var r = V.el('rect', { class: 'k-cell' + (o.masked === 'plain' ? ' k-cell--plain' : '') + (o.onClick ? ' k-hot' : ''), x: lw + j * cell + gap / 2, y: th + i * cell + gap / 2, width: cell - gap, height: cell - gap, rx: rx }, svg);
+        var r = V.el('rect', { class: 'k-cell' + (o.masked === 'plain' ? ' k-cell--plain' : '') + (o.onClick ? ' k-hot' : ''), x: lw + j * cell + gap / 2, y: th + i * ch + gap / 2, width: cell - gap, height: ch - gap, rx: rx }, svg);
         r.dataset.r = i; r.dataset.c = j;
         rects[i].push(r);
-        texts[i].push(o.values ? V.text(svg, lw + j * cell + cell / 2, th + i * cell + cell / 2 + 4, '', { 'text-anchor': 'middle', class: 'k-t-mono k-t-fixed', 'pointer-events': 'none' }) : null);
+        texts[i].push(o.values ? V.text(svg, lw + j * cell + cell / 2, th + i * ch + ch / 2 + 4, '', { 'text-anchor': 'middle', class: 'k-t-mono k-t-fixed', 'pointer-events': 'none' }) : null);
       }
     }
     var sel = V.el('rect', { class: 'k-cell-sel', rx: rx + 1, visibility: 'hidden', style: o.accent ? '--c: ' + V.css(o.accent) : null }, svg);   // một khung quanh cả hàng / ô đang chọn
     /* Thanh của hàng đang chọn: dải nối từ mép phải hàng mở ra hết chiều cao cột thanh. */
     var side = null, at = null;
     if (B) {
-      var gS = V.el('g', { class: 'k-hm-side', 'pointer-events': 'none' }, svg), bx = lw + C * cell + 2 + B.gap, qh = R * cell / C, bh = Math.min(28, qh * .6), lb = B.labels ? 48 : 0, vw = B.labels ? 44 : 32, tw = B.w - lb - vw;
+      var gS = V.el('g', { class: 'k-hm-side', 'pointer-events': 'none' }, svg), bx = lw + C * cell + 2 + B.gap, qh = R * ch / C, bh = Math.min(28, qh * .6), lb = B.labels ? 48 : 0, vw = B.labels ? 44 : 32, tw = B.w - lb - vw;
       side = { band: V.el('path', { style: '--c: ' + V.css(o.accent || 'c3'), class: 'k-hm-lens', visibility: 'hidden' }, gS), rows: [] };
       for (var b = 0; b < C; b++) {
         var cy = th + (b + .5) * qh, gB = V.el('g', null, gS), row = { g: gB };
@@ -87,16 +88,17 @@
       });
       side.band.setAttribute('visibility', at == null ? 'hidden' : 'visible');
       if (at == null) return;
-      var x0 = lw + C * cell + 1.5, x1 = x0 + B.gap * .72, y0 = th + at * cell, y1 = y0 + cell, m = (x0 + x1) / 2, e = th + R * cell;
+      var x0 = lw + C * cell + 1.5, x1 = x0 + B.gap * .72, y0 = th + at * ch, y1 = y0 + ch, m = (x0 + x1) / 2, e = th + R * ch;
       side.band.setAttribute('d', 'M' + [x0, y0] + 'C' + [m, y0, m, th, x1, th] + 'V' + e + 'C' + [m, e, m, y1, x0, y1] + 'Z');
     }
-    /* Số trong ô: cỡ thật luôn ≥ 11px. Ô hẹp thì bỏ số 0 đầu (".64"); vẫn không vừa thì ẩn cả bảng số (số vẫn có ở tooltip và readout). */
+    function short(s) { return (s || '').replace(/^([−-]?)0\./, '$1.').replace(/^([−-]?\d+)\.0+$/, '$1'); }
+    /* Số trong ô: cỡ thật luôn ≥ 11px. Ô hẹp thì bỏ số 0 thừa (".64", "1"); vẫn không vừa thì ẩn cả bảng số (số vẫn có ở tooltip và readout). */
     function fitValues() {
       if (!o.values) return;
       var sc = svg.getBoundingClientRect().width / W || 1, fs = Math.max(11, 11 / sc), room = (cell - gap - 1) / (fs * .61);
-      var all = [].concat.apply([], texts), len = function (s) { return Math.max.apply(null, all.map(function (t) { return (t.__v || '').replace(s ? /^([−-]?)0\./ : /$^/, '$1.').length; })); };
+      var all = [].concat.apply([], texts), len = function (s) { return Math.max.apply(null, all.map(function (t) { return (s ? short(t.__v) : t.__v || '').length; })); };
       var strip = len(false) > room, hide = strip && len(true) > room;
-      all.forEach(function (t) { t.style.fontSize = fs + 'px'; t.textContent = hide ? '' : strip ? (t.__v || '').replace(/^([−-]?)0\./, '$1.') : t.__v || ''; });
+      all.forEach(function (t) { t.style.fontSize = fs + 'px'; t.textContent = hide ? '' : strip ? short(t.__v) : t.__v || ''; });
     }
     if (o.values) new ResizeObserver(fitValues).observe(svg);
     function ok(v) { return v != null && isFinite(v); }
@@ -131,7 +133,7 @@
     V.onTheme(paint);
     return {
       el: svg,
-      layout: { left: lw, top: th, cell: cell, w: W, h: th + R * cell + 2 },   // để canh hàng token (V.arcs align) theo cột
+      layout: { left: lw, top: th, cell: cell, w: W, h: th + R * ch + 2 },   // để canh hàng token (V.arcs align) theo cột
       update: function (m) { M = m; paint(); },
       focus: function (r, c) {
         labels.forEach(function (L, i) { var n = named ? C : 0; L[0].classList.toggle('k-t-on', r != null && (i >= n ? i - n === r : c != null && i === c)); });
@@ -139,7 +141,7 @@
         paintSide();
         if (at == null) { sel.setAttribute('visibility', 'hidden'); return; }
         var one = c != null;
-        [['x', lw + (one ? c * cell : 0)], ['y', th + r * cell], ['width', one ? cell : C * cell], ['height', cell], ['visibility', 'visible']].forEach(function (a) { sel.setAttribute(a[0], a[1]); });
+        [['x', lw + (one ? c * cell : 0)], ['y', th + r * ch], ['width', one ? cell : C * cell], ['height', ch], ['visibility', 'visible']].forEach(function (a) { sel.setAttribute(a[0], a[1]); });
       }
     };
   };

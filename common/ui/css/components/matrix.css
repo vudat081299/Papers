@@ -28,12 +28,15 @@
 .k-matrix__grid td.is-hl > .k-matrix__in { border: 2px solid var(--c, var(--c3)); }
 .k-matrix__grid td.is-hl-2 > .k-matrix__in { border: 2px solid var(--c2); }
 @media (pointer: coarse) { .k-matrix__in { height: var(--h-touch); font-size: 16px; } }
-/* Phép tính trên một hàng: A × B = C (V.matrixRow). Mỗi phần là một ma trận hoặc div.k-viz__panel (nhãn + ma trận, heatmap). */
-.k-matrix-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-evenly; gap: var(--s4) var(--s2); }
+/* Phép tính trên một hàng: A × B = C (V.matrixRow). Mỗi phần là một ma trận hoặc div.k-viz__panel (nhãn + ma trận, heatmap).
+   Nhãn của các phần nằm trên cùng một dòng; ma trận ít hàng hơn thì đứng giữa phần còn lại. */
+.k-matrix-row { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: space-evenly; gap: var(--s4) var(--s2); }
 .k-matrix-row + .k-matrix-row { margin-top: var(--s5); }
-.k-matrix-row__part { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
-.k-matrix-row__op { flex: none; width: 14px; color: var(--viz-ink); font: 500 20px/1 var(--mono); text-align: center; }
-.k-matrix-row .k-viz__panel { flex: none; overflow: visible; }
+.k-matrix-row__part { display: flex; align-items: stretch; gap: var(--s3); min-width: 0; }
+.k-matrix-row__op { flex: none; align-self: center; width: 14px; color: var(--viz-ink); font: 500 20px/1 var(--mono); text-align: center; }
+.k-matrix-row > .k-matrix, .k-matrix-row__part > .k-matrix { align-self: center; }
+.k-matrix-row .k-viz__panel { display: flex; flex: none; flex-direction: column; overflow: visible; }
+.k-matrix-row .k-viz__panel > :not(.k-label, .k-viz-tip) { flex: none; margin-block: auto; }
 .k-matrix-row .k-viz__panel > .k-label { contain: inline-size; }   /* nhãn xuống dòng theo bề rộng ma trận, không nới rộng nó */
 @media (max-width: 480px) { .k-matrix-row, .k-matrix-row__part { column-gap: var(--s1); } .k-matrix-row { justify-content: center; } }
 

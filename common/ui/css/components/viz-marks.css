@@ -81,6 +81,7 @@
 .k-swatch--band { width: 18px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--c, var(--c1)) 24%, transparent); }
 .k-swatch--hatch { width: 18px; height: 12px; border-radius: 3px; background: repeating-linear-gradient(-45deg, var(--c, var(--viz-axis)) 0 1px, transparent 1px 5px); }
 .k-swatch--masked { border: 1px dashed var(--c, var(--viz-axis)); background: color-mix(in oklab, var(--c, var(--viz-grid)) 10%, var(--viz-card)); }
+.k-swatch--tick { width: 2.5px; height: 14px; margin: 0 4px; border-radius: 0; }
 .k-swatch--ring { width: 11px; height: 11px; border: 2px solid var(--c, var(--c1)); border-radius: 50%; background: var(--viz-card); }
 .k-swatch--square, .k-swatch--box { width: 11px; height: 11px; border-radius: 3px; }
 .k-swatch--box { border: 2px solid var(--c, var(--c1)); background: var(--viz-card); }
