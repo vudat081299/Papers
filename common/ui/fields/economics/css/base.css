@@ -1,0 +1,33 @@
+/* PHẦN DÙNG CHUNG của bộ Economics — hình và bảng số đứng cạnh nhau, bảng số, phần tử kéo được. JS: js/base.js */
+.k-econ-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 292px); align-items: center; gap: var(--s4) var(--s5); }
+.k-econ-pic, .k-econ-side { min-width: 0; }
+.k-econ-pic > svg { display: block; width: 100%; height: auto; }
+.k-econ-side > .k-label { margin: 0 0 var(--s1); }
+@media (max-width: 760px) { .k-econ-split { grid-template-columns: minmax(0, 1fr); } }
+
+.k-econ-table { width: 100%; margin: 0 !important; border-collapse: collapse; table-layout: fixed; font-size: 13px; line-height: 1.35; }
+.k-econ-table :is(th, td) { padding: 0; border: 0; border-bottom: 1px solid var(--line-2); background: none; text-align: right; vertical-align: middle; }
+/* Cột cố định: số dài ra ngắn lại thì cột không xê dịch */
+.k-econ-table thead > tr > :first-child { width: var(--k-econ-name, 48%); }
+.k-econ-table thead :is(th, td) { padding: 4px 0 4px var(--s2); color: var(--ink-3); font: 500 11px/1.4 var(--mono); }
+.k-econ-table tbody th { color: var(--ink-2); font-weight: 450; text-align: left; }
+.k-econ-table tbody td { padding-left: var(--s2); color: var(--ink); font: 500 13px/1.35 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.k-econ-table tbody td:nth-child(2):not(:last-child) { color: var(--ink-3); }
+.k-econ-table tbody tr { height: 31px; transition: background var(--dur) var(--ease); }
+.k-econ-table tbody tr:last-child > * { border-bottom: 0; }
+.k-econ-table tr.is-sum > * { border-top: 1px solid var(--line-btn); color: var(--ink); font-weight: 650; }
+.k-econ-table tr.is-on { background: var(--accent-soft); }
+.k-econ-table :is(.k-econ-name, button) { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 30px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.k-econ-table .k-swatch { flex: none; width: 14px; height: 10px; margin: 0; }
+.k-econ-table button { padding-inline: var(--s1); border-radius: var(--r-sm); cursor: pointer; }
+@media (hover: hover) { .k-econ-table tr:has(button):hover { background: var(--chip); } }
+@media (pointer: coarse) { .k-econ-table button { min-height: var(--h-touch); } }
+
+.k-svg [data-drag] { cursor: grab; touch-action: none; outline: none; }
+.k-svg.is-drag, .k-svg.is-drag [data-drag] { cursor: grabbing; }
+.k-econ-hit { fill: none; stroke: transparent; stroke-width: 26; stroke-linecap: round; pointer-events: stroke; }
+.k-econ-glow { fill: none; stroke: var(--c); stroke-width: 9; stroke-linecap: round; stroke-opacity: 0; transition: stroke-opacity var(--dur) var(--ease); }
+@media (hover: hover) { .k-svg [data-drag]:hover > .k-econ-glow { stroke-opacity: .16; } }
+.k-svg.is-drag [data-drag]:focus > .k-econ-glow { stroke-opacity: .16; }
+html:not(.k-pointer) .k-svg [data-drag]:focus-visible > .k-econ-glow { stroke: var(--ring); stroke-opacity: .45; }
+.k-econ-guide { stroke: var(--viz-ink); stroke-width: 1; stroke-dasharray: 3 3; stroke-opacity: .75; }
