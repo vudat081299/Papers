@@ -80,3 +80,5 @@
 .k-tablewrap:not(:has(> .k-sheet)) { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
 /* Bảng ngay dưới tiêu đề nhỏ: khe đều, dù có ô lọc hay không. */
 :is(h3, h4) + :is(.k-tablewrap, .k-sheet) { margin-top: var(--s3); }
+/* Bảng sẽ được JS bọc khung: tới lúc ấy tự cuộn trong bề rộng của nó, không đẩy rộng trang. */
+.k-table[data-k-sort]:not([data-k-sheet]), .k-table[data-k-filter]:not([data-k-sheet]) { display: block; max-width: 100%; overflow-x: auto; }
