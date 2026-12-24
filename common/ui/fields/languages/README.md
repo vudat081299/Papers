@@ -171,3 +171,29 @@ Dùng để vẽ cấu trúc câu từ ngoặc vuông.
 | `trees[]` | nhiều cây: `{ "label", "tree", "text" }`, có nút chuyển |
 | `align` | `true`: mọi từ nằm một hàng |
 | `names` | tên đầy đủ của nhãn riêng: `{ "FP": "Focus phrase" }` |
+
+### Paradigm table — `css/paradigm.css`, `js/paradigm.js` <!-- #paradigm -->
+
+Demo: [kits/languages.html#paradigm](../../../../kits/languages.html#paradigm)
+
+Dùng cho bảng chia động từ, biến cách.
+
+```html
+<figure class="k-viz k-lang-paradigm">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Paradigm table</span>Spanish present</h3></header>
+  <script type="application/json">
+  { "lang": "es", "tables": [{ "label": "Present", "cols": ["hablar", "dormir"],
+      "rows": [["yo", "habl|o", "d*ue*rm|o"], ["nosotros", "habl|amos", "dorm|imos"]] }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `tables[]` | mỗi thì, mỗi loại một bảng: `label`, `cols`, `rows` (ô đầu là tên hàng), `corner`, `note` |
+| `\|` | đứng trước đuôi: đuôi được tô |
+| `*…*` | chỗ bất quy tắc |
+| `""` | ô không có dạng |
+| `headLang` | ngôn ngữ của tên hàng, tên cột; mặc định như `lang` |
+
+- Các ô trùng dạng tự tìm khi bấm. Chữ trong bảng bôi đen, chép được.

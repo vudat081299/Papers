@@ -2,7 +2,7 @@
    Mỗi tên → js/<tên>.js, nạp khi trang có .k-lang-<tên>. parse.js: đọc cú pháp, tính toán; base.js: ruby, nút đọc, chữ bấm được. */
 (window.KIT_FIELDS = window.KIT_FIELDS || []).push({
   field: 'languages', prefix: 'lang', src: document.currentScript.src,
-  modules: ['vocab', 'parallel', 'annotated', 'verse', 'gloss', 'tree'].map(function (n) {
+  modules: ['vocab', 'parallel', 'annotated', 'verse', 'gloss', 'tree', 'paradigm'].map(function (n) {
     return { name: n, files: ['js/parse.js', 'js/base.js', 'js/' + n + '.js'] };
   }),
   thumbs: true

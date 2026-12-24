@@ -346,6 +346,104 @@
                 </div>
                 <p><a href="../kit-reference.html?field=languages#tree" lang="en">Full API reference</a></p>
               </template>
+              <template id="paradigm" data-title="Paradigm table" data-thumb="lang-paradigm" data-keywords="bang chia dong tu bien cach thi ngoi duoi conjugation declension tense case verb tieng tay ban nha tieng duc">
+                <p>Bảng chia động từ, biến cách. Đuôi được tô, chỗ bất quy tắc nổi lên; bấm một dạng để thấy nó còn ở ô nào. <span lang="en">Self-test</span> che hết các ô.</p>
+                <div class="k-specimen k-specimen--plain" data-label="Conjugation" data-files="fields/languages/js/paradigm.js · fields/languages/css/paradigm.css">
+                  <figure class="k-viz k-lang-paradigm">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Paradigm table</span>Spanish regular and stem-changing verbs</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "es",
+                      "tables": [
+                        {
+                          "label": "Present",
+                          "cols": ["hablar", "comer", "dormir"],
+                          "rows": [
+                            ["yo", "habl|o", "com|o", "d*ue*rm|o"],
+                            ["tú", "habl|as", "com|es", "d*ue*rm|es"],
+                            ["él, ella", "habl|a", "com|e", "d*ue*rm|e"],
+                            ["nosotros", "habl|amos", "com|emos", "dorm|imos"],
+                            ["vosotros", "habl|áis", "com|éis", "dorm|ís"],
+                            ["ellos", "habl|an", "com|en", "d*ue*rm|en"]
+                          ]
+                        },
+                        {
+                          "label": "Preterite",
+                          "cols": ["hablar", "comer", "dormir"],
+                          "rows": [
+                            ["yo", "habl|é", "com|í", "dorm|í"],
+                            ["tú", "habl|aste", "com|iste", "dorm|iste"],
+                            ["él, ella", "habl|ó", "com|ió", "d*u*rm|ió"],
+                            ["nosotros", "habl|amos", "com|imos", "dorm|imos"],
+                            ["vosotros", "habl|asteis", "com|isteis", "dorm|isteis"],
+                            ["ellos", "habl|aron", "com|ieron", "d*u*rm|ieron"]
+                          ]
+                        },
+                        {
+                          "label": "Imperfect",
+                          "cols": ["hablar", "comer", "dormir"],
+                          "rows": [
+                            ["yo", "habl|aba", "com|ía", "dorm|ía"],
+                            ["tú", "habl|abas", "com|ías", "dorm|ías"],
+                            ["él, ella", "habl|aba", "com|ía", "dorm|ía"],
+                            ["nosotros", "habl|ábamos", "com|íamos", "dorm|íamos"],
+                            ["vosotros", "habl|abais", "com|íais", "dorm|íais"],
+                            ["ellos", "habl|aban", "com|ían", "dorm|ían"]
+                          ]
+                        },
+                        {
+                          "label": "Future",
+                          "cols": ["hablar", "comer", "dormir"],
+                          "rows": [
+                            ["yo", "hablar|é", "comer|é", "dormir|é"],
+                            ["tú", "hablar|ás", "comer|ás", "dormir|ás"],
+                            ["él, ella", "hablar|á", "comer|á", "dormir|á"],
+                            ["nosotros", "hablar|emos", "comer|emos", "dormir|emos"],
+                            ["vosotros", "hablar|éis", "comer|éis", "dormir|éis"],
+                            ["ellos", "hablar|án", "comer|án", "dormir|án"]
+                          ]
+                        }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Thì tương lai gắn đuôi vào cả nguyên thể. “Dormir” đổi o thành ue ở hiện tại, thành u ở quá khứ.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Declension" data-files="fields/languages/js/paradigm.js · fields/languages/css/paradigm.css">
+                  <figure class="k-viz k-lang-paradigm">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Paradigm table</span>German articles</h3></header>
+                    <script type="application/json">
+                    {
+                      "lang": "de",
+                      "tables": [
+                        {
+                          "label": "Definite",
+                          "cols": ["Maskulin", "Feminin", "Neutrum", "Plural"],
+                          "rows": [
+                            ["Nominativ", "d|er", "d|ie", "d|as", "d|ie"],
+                            ["Akkusativ", "d|en", "d|ie", "d|as", "d|ie"],
+                            ["Dativ", "d|em", "d|er", "d|em", "d|en"],
+                            ["Genitiv", "d|es", "d|er", "d|es", "d|er"]
+                          ]
+                        },
+                        {
+                          "label": "Indefinite",
+                          "cols": ["Maskulin", "Feminin", "Neutrum", "Plural"],
+                          "rows": [
+                            ["Nominativ", "ein", "ein|e", "ein", ""],
+                            ["Akkusativ", "ein|en", "ein|e", "ein", ""],
+                            ["Dativ", "ein|em", "ein|er", "ein|em", ""],
+                            ["Genitiv", "ein|es", "ein|er", "ein|es", ""]
+                          ]
+                        }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Bấm “der”: một dạng, bốn ô. Chỉ giống đực phân biệt chủ cách với đối cách.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=languages#paradigm" lang="en">Full API reference</a></p>
+              </template>
           </div>
         </section>
 

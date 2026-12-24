@@ -40,6 +40,11 @@ Kit.thumbs.add(function (d) {
       function node(x, y, on) { return R(x - 12, y - 7, 24, 14, 7, { f: on ? 'a1' : 'card', s: on ? 'a' : 'g4', w: 1.5 }) + tb(x - 5.500, y, 11, on ? 'a' : 'g5', 3.4); }
       return P('M88 19L46 48M88 19L128 48M46 48V79M128 48L98 78M98 78V104', { s: 'g3', w: 2 }) + P('M128 48L158 78', { s: 'g3', w: 2 }) + P('M158 84L138 104H178Z', { f: 'a1', s: 'a', w: 1.8 }) +
         node(88, 19) + node(46, 48) + node(128, 48) + node(98, 78) + node(158, 78, 1) + tb(32, 86, 28, 'ink', 4) + tb(86, 111, 24, 'ink', 4) + run(138, 112, [[10, 'a'], [26, 'a']], 4);
+    },
+    'lang-paradigm': function () {   // ba cột, bốn hàng: thân mực, đuôi ngọc, một chỗ bất quy tắc san hô
+      return card(14, 13, 172, 102, 7) + tb(56, 25, 26, 'ink', 4) + tb(100, 25, 22, 'ink', 4) + tb(144, 25, 28, 'ink', 4) + P('M20 34H180', { s: 'axis', w: 1.2 }) +
+        rep(4, function (r) { var y = 45 + r * 19; return tb(22, y, [16, 12, 20, 15][r], 'mute') + (r < 3 ? P(D('M', 20, y + 9.5, 'H', 180), { s: 'grid', w: 1 }) : '') +
+          map([0, 1, 2], function (c) { var x = 56 + c * 44, odd = c === 2 && r < 3, e = [9, 13, 10, 16][r], s = c === 1 ? 12 : 15; return odd ? tb(x, y, 5, 'ink', 4) + R(x + 6.500, y - 5, 10, 10, 2.5, { f: 'a' }) + tb(x + 18, y, 4, 'ink', 4) + R(x + 23.500, y - 5, e, 10, 2.5, { f: 'g2' }) : tb(x, y, s, 'ink', 4) + R(x + s + 1.500, y - 5, e, 10, 2.5, { f: 'g2' }); }); });
     }
   };
 });
