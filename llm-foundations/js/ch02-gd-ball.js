@@ -40,7 +40,7 @@
     if (!isFinite(v)) return '∞';
     if (Math.abs(v) >= 1e5) return v.toExponential(2).replace('e+', 'e').replace('-', '−');
     var s = Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v;
-    return (s < 0 ? '−' : '') + Math.abs(s).toFixed(d);
+    return (s < 0 ? '−' : '') + Math.abs(s).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
 
   function sub(n) { return String(n).replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; }); }
@@ -60,6 +60,7 @@
     V.line(g, curve, { x: x, y: y, area: true });
     var vis = function (w) { return isFinite(w) && w >= 3 - r && w <= 3 + r && L(w) <= ymax; }, off = !vis(wk);
     V.el('line', { x1: x(3), x2: x(3), y1: y(0) + 2, y2: fr.y0, stroke: 'var(--c1)', 'stroke-width': 1.25, 'stroke-dasharray': '2 2' }, g);
+    segs.push([x(3), y(0) + 2, x(3), fr.y0, 1.25]);
     var n = tr.length, boxes = [], half = W < 480 ? 40 : 60;   // half: nửa dài của tiếp tuyến
     for (var i = 1; i < n - (moving ? 1 : 0); i++) {
       var a = tr[i - 1], b = tr[i];
@@ -154,5 +155,5 @@
   for (var i0 = 0; i0 < STEPS0; i0++) st.trail.push(st.trail[i0] - 2 * st.eta * (st.trail[i0] - 3));
   draw();
   V.onResize(plotBox, draw, { measure: function () { return V.innerW(plotBox, 280, 740); } });
-  V.hold(q('.k-readouts'), { k: '30 / 30', w: '−14000.000', loss: '1.96e8', grad: '−28000.000', factor: '−1.40' });   // chữ dài nhất, để kéo w₀ hay phân kỳ thì hình không đổi chiều cao
+  V.hold(q('.k-readouts'), { k: '30 / 30', w: '−14,000.000', loss: '1.96e8', grad: '−28,000.000', factor: '−1.40' });   // chữ dài nhất, để kéo w₀ hay phân kỳ thì hình không đổi chiều cao
 });
