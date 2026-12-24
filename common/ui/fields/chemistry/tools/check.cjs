@@ -41,7 +41,7 @@ ok(odd === 'Cr Cu Nb Mo Ru Rh Pd Ag La Ce Gd Pt Au Ac Th Pa U Np Cm Lr', 'danh s
   const e = E.by[s]; ok(e.conf.replace(/^\[\w+\]\s*/, '') === c, s + ': cấu hình ' + e.conf); ok(C.unpaired(C.shells(e.z)) === u, s + ': electron độc thân');
 });
 [['Fe', 2, '3d6'], ['Fe', 3, '3d5'], ['Cu', 2, '3d9'], ['Cu', 1, '3d10'], ['Zn', 2, '3d10'], ['Mn', 2, '3d5']].forEach(([s, q, c]) => ok(conf(C.ion(E.by[s].z, q)).endsWith('3s2 3p6 ' + c), s + q + '+: ' + conf(C.ion(E.by[s].z, q))));
-[['Na', 1, 'Ne'], ['Cl', -1, 'Ar'], ['O', -2, 'Ne'], ['Ca', 2, 'Ar'], ['Al', 3, 'Ne']].forEach(([s, q, g]) => ok(conf(C.ion(E.by[s].z, q)) === conf(C.shells(E.by[g].z)), 'ion ' + s + ' phải giống ' + g));
+[['Ce', 4, 'Xe'], ['Pb', 2, null], ['Na', 1, 'Ne'], ['Cl', -1, 'Ar'], ['O', -2, 'Ne'], ['Ca', 2, 'Ar'], ['Al', 3, 'Ne']].forEach(([s, q, g]) => ok(g ? conf(C.ion(E.by[s].z, q)) === conf(C.shells(E.by[g].z)) : conf(C.ion(E.by[s].z, q)).endsWith('5d10 6s2'), 'ion ' + s + ' phải giống ' + g));
 [['H', 1.008], ['C', 12.011], ['O', 15.999], ['Na', 22.98976928], ['Cl', 35.45], ['Fe', 55.845], ['Zr', 91.222], ['Lu', 174.967], ['U', 238.029]].forEach(([s, m]) => near(E.by[s].a, m, .006, 'khối lượng ' + s));
 
 /* ---- Công thức, phương trình ---- */
@@ -57,6 +57,8 @@ function balanced(eq, k) {
   ['Cu + HNO3 -> Cu(NO3)2 + NO + H2O', [3, 8, 3, 2, 4]], ['Zn -> Zn^2+ + e^-', [1, 1, 2]]].forEach(([s, want]) => run(s, () => {
   const eq = C.equation(s), b = C.balance(eq); ok(String(b.n) === String(want), s + ': ' + JSON.stringify(b)); ok(b.n && balanced(eq, b.n), s + ': chưa bảo toàn');
 }));
+ok(String(C.balance(C.equation('CH2=CH2 + H2 -> CH3-CH3')).n) === '1,1,1' && String(C.balance(C.equation('H2 + O2 = H2O')).n) === '2,1,2', 'liên kết viết rõ, dấu = làm mũi tên');
+['Fe3+ + Cl^- -> FeCl3', 'H2+O2 -> H2O', '1/2 O2 + H2 -> H2O', 'CO(k) + O2 -> CO2', 'Cl- + Na -> NaCl'].forEach((s) => { let t = false; try { C.equation(s); } catch (e) { t = !!e.bad; } ok(t, '"' + s + '" phải báo lỗi'); });
 ok(C.balance(C.equation('H2 -> O2')).error === 'none', 'H2 -> O2 phải báo không cân bằng được');
 
 /* ---- Phân tử ---- */
@@ -74,6 +76,12 @@ function molecule(m, tag) {
 }
 [['O', 'H2O'], ['N', 'H3N'], ['O=C=O', 'CO2'], ['CC(=O)Oc1ccccc1C(=O)O', 'C9H8O4'], ['Cn1cnc2c1c(=O)n(C)c(=O)n2C', 'C8H10N4O2'], ['OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O', 'C6H12O6'], ['c1ccc2ccccc2c1', 'C10H8'], ['[nH]1cccc1', 'C4H5N'], ['O=[N+]([O-])[O-]', 'NO3'], ['OS(=O)(=O)O', 'H2O4S'], ['C[C@]12CC[C@H]3[C@@H](CCc4cc(O)ccc34)[C@@H]1CC[C@@H]2O', 'C18H24O2']]
   .forEach(([s, f]) => run(s, () => { const m = S.read(s); ok(C.hill(S.counts(m)) === f, s + ': ' + C.hill(S.counts(m)) + ', phải là ' + f); molecule(m, s); }));
+/* Số vòng, và lập thể vẽ ra: dấu của nêm / gạch và cis / trans đã đối chiếu với RDKit */
+[['c1ccc2[nH]ccc2c1', '5,6'], ['c1ccc2cccc2cc1', '5,7'], ['c1cc2ccc3cccc4ccc(c1)c2c34', '6,6,6,6'], ['c1cc2ccc3ccc4ccc5ccc6ccc1c7c2c3c4c5c67', '6,6,6,6,6,6,6'], ['CC1([C@@H](N2[C@H](S1)[C@@H](C2=O)N)C(=O)O)C', '4,5'], ['C1CCC2(CC1)CCCC2', '5,6']]
+  .forEach(([s, r]) => run(s, () => { const m = S.read(s); ok(String(m.rings.map((x) => x.length).sort((a, b) => a - b)) === r, s + ': vòng ' + m.rings.map((x) => x.length)); molecule(m, s); const P = S.layout(m); m.bonds.forEach((b) => near(Math.hypot(P[b.a][0] - P[b.b][0], P[b.a][1] - P[b.b][1]), 1, .02, s + ': độ dài liên kết')); }));
+[['C/C=C/C', 0], ['C/C=C\\C', 1], ['C/C=C/1CCCCC1', null], ['C1CCCC/C1=C/C', null]].forEach(([s, cis]) => run(s, () => { const m = S.read(s), P = S.layout(m); if (cis != null) ok((Math.hypot(P[0][0] - P[3][0], P[0][1] - P[3][1]) < 2.2) === !!cis, s + ': sai cis / trans'); }));
+ok(S.read('[O-]Cl(=O)(=O)=O').atoms[1].h === 0, 'ClO4⁻'); ok(S.read('[Cu+2]').atoms[0].lp === 0, 'kim loại chuyển tiếp không vẽ cặp electron'); near(S.mass(S.read('[2H]O[2H]')), 20.028, .002, 'khối lượng D2O');
+['C1CCC/C=C/CC1', 'C1CC2CCC1C2'].forEach((s) => { let t = false; try { S.layout(S.read(s)); } catch (e) { t = !!e.bad; } ok(t, s + ' phải báo cần toạ độ'); });
 ['CC(C', 'C(C)(C)(C)(C)C', 'C1CC', 'Xx'].forEach((s) => { let t = false; try { S.read(s); } catch (e) { t = !!e.bad; } ok(t, 'SMILES hỏng "' + s + '" phải báo lỗi'); });
 
 /* ---- Chuẩn độ: đối chiếu công thức tính tay ---- */
@@ -85,6 +93,8 @@ near(C.pH({ kind: 'base', c: .1, v: 25, pKa: [9.25] }, NaOH, 0), 11.12, .01, 'pH
 /* ---- GHS ---- */
 ok(Object.keys(G.pics).length === 9 && Object.keys(G.name).length === 9 && Object.keys(G.about).length === 9, 'phải đủ chín hình đồ');
 [[['H314'], 'GHS05'], [['H225', 'H319'], 'GHS02,GHS07'], [['H301', 'H315'], 'GHS06'], [['H314', 'H335'], 'GHS05,GHS07'], [['H318', 'H315'], 'GHS05'], [['H334', 'H317'], 'GHS08'], [['H272', 'H302', 'H410'], 'GHS03,GHS07,GHS09'], [['H412'], '']].forEach(([h, g]) => ok(String(G.label(h)) === g, h + ': ' + G.label(h) + ', phải là ' + g));
+[[['H225', 'H319'], 'Danger'], [['H226'], 'Warning'], [['H228'], null], [['H412'], null], [['H301+H311'], 'Danger'], [['H315', 'EUH066'], 'Warning']].forEach(([h, g]) => ok(G.signal(h) === g, h + ': từ báo hiệu ' + G.signal(h)));
+ok(G.say('P305+P351+P338+P310') === G.text['P305+P351+P338'] + ' ' + G.text.P310 && G.say('P999') === null, 'ghép mã P');
 
 /* ---- Dữ liệu trong trang mẫu, bài mẫu, README ---- */
 const html = fs.readFileSync(path.join(root, 'kits/chemistry.html'), 'utf8'), md = fs.readFileSync(path.join(here, 'README.md'), 'utf8'), figs = [];
@@ -98,7 +108,7 @@ const KIND = {
   electrons(d, w) { if (d.element) ok(E.get(d.element), w + ': ' + d.element); (d.species || []).forEach((s) => run(w, () => { const p = C.parse(s), z = E.by[Object.keys(p.counts)[0]].z; ok(C.ion(z, p.charge).reduce((t, x) => t + x[2], 0) === z - p.charge, w + ': số electron của ' + s); })); },
   energy(d, w) { const e = d.paths.map((p) => p.points.map((q) => (typeof q === 'number' ? q : q.e))); e.forEach((p) => { ok(p.length % 2 && p.every((v, i) => !i || (i % 2 ? v > p[i - 1] : v < p[i - 1])), w + ': đáy, đỉnh không xen kẽ'); ok(p[0] === e[0][0] && p[p.length - 1] === e[0][e[0].length - 1], w + ': hai đầu khác nhau'); }); },
   titration(d, w) { [d.analyte, d.titrant].forEach((s) => s.name && run(w, () => C.parse(s.name))); ok(d.analyte.c > 0 && d.analyte.v > 0 && d.titrant.c > 0, w + ': nồng độ'); },
-  hazard(d, w) { if (d.pictograms === 'all') return; (d.substances || [d]).forEach((s) => { [].concat(s.hazards, s.precautions || []).forEach((c) => ok(c.text || G.text[c.code || c], w + ': không có câu ' + (c.code || c))); if (s.formula) run(w, () => C.parse(s.formula)); if (s.cas) { const t = s.cas.replace(/-/g, ''), k = [...t.slice(0, -1)].reverse().reduce((a, c, i) => a + c * (i + 1), 0) % 10; ok(k === +t.slice(-1), w + ': số CAS ' + s.cas + ' sai chữ số kiểm tra'); } }); },
+  hazard(d, w) { if (d.pictograms === 'all') return; (d.substances || [d]).forEach((s) => { [].concat(s.hazards, s.precautions || []).forEach((c) => ok(c.text || G.say(c.code || c), w + ': không có câu ' + (c.code || c))); const sig = G.signal(s.hazards.map((x) => x.code || x)); ok(!sig || !s.signal || sig === s.signal, w + ': từ báo hiệu ' + s.name); if (s.formula) run(w, () => C.parse(s.formula)); if (s.cas) { const t = s.cas.replace(/-/g, ''), k = [...t.slice(0, -1)].reverse().reduce((a, c, i) => a + c * (i + 1), 0) % 10; ok(k === +t.slice(-1), w + ': số CAS ' + s.cas + ' sai chữ số kiểm tra'); } }); },
   phase() {}
 };
 figs.forEach(([k, d, w]) => { ok(KIND[k], w + ': loại lạ'); if (d && KIND[k]) KIND[k](d, w); });

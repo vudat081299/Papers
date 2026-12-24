@@ -23,6 +23,8 @@ Mọi trường nhận công thức đọc cùng một cách viết:
 | `CuSO4.5H2O` | nước kết tinh, dấu `.` thành `·` |
 | `NaCl(aq)` | trạng thái: `s`, `l`, `g`, `aq` |
 | `e^-` | electron |
+| `CH2=CH2`, `C6H5-NO2` | liên kết viết rõ |
+| `AgCl↓`, `CO2↑` | kết tủa, khí thoát ra |
 
 ## Components <!-- #components -->
 
@@ -47,7 +49,7 @@ Dùng để tra một nguyên tố, chỉ ra một họ, hoặc cho thấy một
 | `colorBy` | `family` (mặc định), `en` độ âm điện, `ie` năng lượng ion hoá thứ nhất, `radius` bán kính cộng hoá trị |
 | `select` | nguyên tố chọn sẵn |
 | `highlight` | chỉ các nguyên tố này rõ, phần còn lại mờ |
-| `groups`, `periods` | bản rút gọn: chỉ các nhóm, chu kì này; ô to hơn, có tên |
+| `groups`, `periods` | bản rút gọn: chỉ các nhóm, chu kì này. Tới 9 nhóm thì ô to hơn, có tên |
 | `notes` | ký hiệu → một câu, hiện dưới bảng khi chọn nguyên tố ấy |
 
 - Mũi tên đi giữa các ô. Màn hẹp thì bảng cuộn ngang; bản rút gọn 8 nhóm vừa màn điện thoại.
@@ -78,11 +80,11 @@ Dùng cho công thức cấu tạo: chỉ nhóm chức, đếm electron, so đ�
 | `groups` | nhóm chức: `atoms`, `label`, `text`. Số nguyên tử đếm từ 0 theo thứ tự trong SMILES, không kể H |
 | `numbers` | `true`: hiện số nguyên tử, dùng lúc soạn `groups` |
 | `rotate`, `flip` | xoay (độ), soi gương hình vẽ; cấu hình lập thể giữ nguyên |
-| `formula` | đổi cách viết công thức phân tử, ví dụ `NH3` thay cho `H3N` |
+| `formula` | đổi cách viết công thức phân tử, ví dụ `CH3COOH` thay cho `C2H4O2` |
 
 - Trong JSON, `\` của SMILES viết thành `\\`.
 - Nguồn SMILES: PubChem, mục Isomeric SMILES. Chép nguyên vào là vẽ được.
-- Vòng bắc cầu (camphor, norbornane): dùng `atoms` và `bonds`. Lewis chỉ vẽ khi phân tử có không quá 30 nguyên tử kể cả H.
+- Hệ vòng không trải phẳng được (camphor, norbornane, porphyrin, trans trong vòng): hình báo lỗi, dùng `atoms` và `bonds`. Lewis chỉ vẽ khi phân tử có không quá 30 nguyên tử kể cả H.
 
 ### Reaction equation — `css/equation.css`, `js/equation.js` <!-- #equation -->
 
@@ -101,7 +103,7 @@ Dùng khi dạy cân bằng phương trình hoặc cần chỉ ra khối lượn
 
 | Field | Effect |
 |---|---|
-| `equation` | hai vế nối bằng `->` hoặc `<=>`; giữa các chất là `+` có dấu cách hai bên. Cách viết chất: [Writing formulas](#formulas) |
+| `equation` | hai vế nối bằng `->`, `=` hoặc `<=>`; giữa các chất là `+` có dấu cách hai bên. Cách viết chất: [Writing formulas](#formulas) |
 | hệ số trong `equation` | `2 H2 + O2 -> 2 H2O`: hệ số lúc mở trang; không viết là 1 |
 | `conditions` | chữ nhỏ trên mũi tên: xúc tác, nhiệt độ |
 | `equations` | nhiều phương trình trong một hình, mỗi mục có `name`, chọn bằng danh sách |
@@ -158,7 +160,7 @@ Dùng cho Ea, ΔH, vai trò của xúc tác, bước quyết định tốc độ
 | `temperature` | `[thấp, cao]` của thanh nhiệt độ, tính bằng K; chỉ có khi từ hai đường |
 
 - Các đường phải chung mức đầu, mức cuối: xúc tác không đổi ΔH. Sai thì hình báo lỗi.
-- Ea lấy theo bước khó nhất của chiều đang xem. Tỉ số tốc độ là exp(ΔEa / RT), coi hệ số A bằng nhau; cần `unit` là kJ/mol.
+- Ea lấy theo bước khó nhất của chiều đang xem. Tỉ số tốc độ là exp(ΔEa / RT), coi hệ số A bằng nhau; có khi `unit` là `kJ/mol`, `J/mol`, `kcal/mol` hoặc `eV`.
 - Số liệu H₂O₂ trong ví dụ: Ea 76 kJ/mol khi không xúc tác, 57 kJ/mol khi có I⁻ ([Univ. of Iowa, Chem 1120](https://pressbooks.uiowa.edu/chem1120/)); ΔH = −98 kJ/mol H₂O₂.
 
 ### Titration curve — `css/titration.css`, `js/titration.js` <!-- #titration -->
@@ -208,8 +210,8 @@ Dùng ở đầu bài thực hành, cạnh hoá chất học sinh sẽ cầm; ho
 | Field | Effect |
 |---|---|
 | `name`, `formula`, `cas` | dòng đầu của nhãn |
-| `signal` | `Danger` hoặc `Warning` |
-| `hazards`, `precautions` | mã H, mã P; chữ tự thêm. Câu khác chuẩn hoặc cần ghi rõ cơ quan, đường phơi nhiễm: `{ "code": "H370", "text": "…" }` |
+| `signal` | `Danger` hoặc `Warning`. Bỏ trống thì suy từ mã H; trái với mã H thì hình báo lỗi |
+| `hazards`, `precautions` | mã H, EUH, P; chữ tự thêm, mã P gộp lạ thì ghép từ các mã lẻ. Câu khác chuẩn hoặc cần ghi rõ cơ quan, đường phơi nhiễm: `{ "code": "H370", "text": "…" }` |
 | `pictograms` | bỏ trống thì suy từ mã H; `"all"`: bảng tra chín hình đồ |
 | `substances` | nhiều nhãn trong một hình, mỗi mục là một nhãn; `short` là tên trên nút |
 
