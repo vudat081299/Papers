@@ -1,0 +1,25 @@
+/* CÂY PHÁT SINH — nhánh vuông góc, ngọn thẳng hàng. JS: js/phylo.js */
+.k-bio-phylo { --k-reserve: 465px; }
+@media (max-width: 640px) { .k-bio-phylo { --k-reserve: 530px; } }
+.k-bio-phy > .k-svg { display: block; margin-inline: auto; }
+.k-bio-phy__e { fill: none; stroke: var(--viz-4); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; transition: opacity var(--dur) var(--ease); }
+.k-bio-phy__e.is-on { stroke: var(--viz-hot); stroke-width: 4; }
+.k-bio-phy :is(.k-bio-phy__e, .k-bio-phy__t).is-dim { opacity: .45; }
+.k-bio-phy__grid { stroke: var(--viz-grid); stroke-width: 1; }
+.k-bio-phy__n > circle { fill: var(--viz-card); stroke: var(--viz-4); stroke-width: 2.2; }
+.k-bio-phy__n:hover > circle { fill: var(--viz-2); }
+.k-bio-phy__n.is-path > circle { stroke: var(--viz-hot); }
+.k-bio-phy__n[aria-pressed=true] > circle { r: 8px; fill: var(--viz-hot); stroke: var(--viz-card); stroke-width: 3; }
+.k-bio-phy__t { transition: opacity var(--dur) var(--ease); }
+.k-bio-phy__t > circle { fill: var(--viz-4); stroke: var(--viz-card); stroke-width: 2; }
+.k-svg .k-bio-phy__name { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.k-svg .k-bio-phy__latin { font-style: italic; }
+.k-bio-phy__t:hover .k-hit { fill: var(--chip); }
+.k-bio-phy__t[aria-pressed=true] .k-hit { fill: color-mix(in oklab, var(--viz-hot) 18%, var(--viz-card)); }
+.k-bio-phy__t[aria-pressed=true] > circle { fill: var(--viz-hot); }
+.k-bio-phy__m > circle { fill: var(--viz-alt); stroke: var(--viz-card); stroke-width: 2; }
+.k-svg .k-bio-phy__m text { fill: var(--viz-card); font-size: 11px; font-weight: 700; }
+.k-bio-phy__m { pointer-events: none; }
+.k-bio-phy__key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: var(--s3) 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: var(--fs-sm); }
+.k-bio-phy__key li { display: inline-flex; align-items: center; gap: 6px; margin: 0 !important; }
+.k-bio-phy__key b { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--viz-alt); color: var(--viz-card); font: 700 11px/1 var(--sans); }

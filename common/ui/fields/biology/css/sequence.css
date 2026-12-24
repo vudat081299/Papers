@@ -1,0 +1,28 @@
+/* TRÌNH TỰ — mỗi codon một nút năm hàng: số, mạch mã hoá, mạch khuôn, mRNA, amino acid. JS: js/sequence.js. Chip amino acid dùng chung với css/codons.css. */
+.k-bio-sequence { --k-reserve: 360px; }
+@media (max-width: 640px) { .k-bio-sequence { --k-reserve: 660px; } }
+.k-bio-seq { display: grid; gap: var(--s4); }
+.k-bio-seq__line { display: flex; justify-content: flex-start; }
+.k-bio-seq__side, .k-bio-seq__codon { display: grid; grid-template-rows: 16px 20px 20px 24px 24px; align-items: center; padding: 3px 0; }
+.k-bio-seq__side { flex: 0 0 66px; color: var(--ink-3); font: 500 11px/1 var(--sans); white-space: nowrap; }
+.k-bio-seq__codon { flex: 0 0 var(--cw, 50px); width: var(--cw, 50px); justify-items: center; border: 1px solid transparent; border-radius: var(--r-sm); background: none; color: var(--ink); transition: background var(--dur) var(--ease); }
+.k-bio-seq__codon:hover { background: var(--chip); }
+.k-bio-seq__codon[aria-pressed=true] { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 14%, var(--viz-card)); }
+.k-bio-seq__n { color: var(--ink-3); font: 500 11px/1 var(--mono); }
+.k-bio-seq__b { display: flex; }
+.k-bio-seq__b i { width: 13px; font: 600 13px/18px var(--mono); text-align: center; border-radius: 3px; }
+.k-bio-seq__b.is-tpl i { color: var(--ink-3); font-weight: 500; }
+.k-bio-seq__b.is-rna { border-radius: 4px; background: color-mix(in oklab, var(--viz-2) 38%, var(--viz-card)); }
+.k-bio-seq__codon.is-off { opacity: .5; }
+.k-bio-seq__codon.is-off .k-bio-seq__b.is-rna { background: none; }
+.k-bio-seq__b i.is-mut { background: var(--viz-hot); color: var(--viz-hot-on, var(--ink)); font-weight: 700; }
+.k-bio-aa { display: inline-block; min-width: 38px; padding: 0 5px; border: 1px solid var(--viz-mute); border-radius: 5px; background: var(--viz-card); color: var(--ink); font: 600 11.5px/18px var(--sans); text-align: center; }
+.k-bio-aa[data-g=n] { border-color: var(--viz-3); background: color-mix(in oklab, var(--viz-2) 45%, var(--viz-card)); }
+.k-bio-aa[data-g=p] { border-color: var(--viz-alt); background: color-mix(in oklab, var(--viz-alt) 20%, var(--viz-card)); }
+.k-bio-aa[data-g=a] { border-color: var(--viz-hot); background: color-mix(in oklab, var(--viz-hot) 24%, var(--viz-card)); }
+.k-bio-aa[data-g=b] { border-color: var(--c5); background: color-mix(in oklab, var(--c5) 20%, var(--viz-card)); }
+.k-bio-aa[data-g=s] { border-color: var(--ink-2); background: var(--ink-2); color: var(--viz-card); }
+.k-bio-aa.is-mut { box-shadow: 0 0 0 2px var(--viz-card), 0 0 0 3.5px var(--viz-hot); }
+.k-bio-aa-legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-top: var(--s4); color: var(--ink-2); font-size: var(--fs-xs); }
+.k-bio-aa-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.k-bio-aa-legend .k-bio-aa { min-width: 0; width: 14px; height: 14px; padding: 0; border-radius: 4px; }

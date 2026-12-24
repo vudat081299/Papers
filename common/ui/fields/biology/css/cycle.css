@@ -1,0 +1,23 @@
+/* VÒNG ĐỜI — JS: js/cycle.js. Ngọc: 2n (hoặc vòng không khai ploidy); san hô: n. */
+.k-bio-cycle { --k-reserve: 585px; }
+@media (max-width: 640px) { .k-bio-cycle { --k-reserve: 700px; } }
+.k-bio-cyc > .k-svg { display: block; margin-inline: auto; }
+.k-bio-cyc__a { fill: none; stroke: var(--viz-3); stroke-width: 7; }
+.k-bio-cyc__a.is-n { stroke: var(--viz-hot); }
+.k-bio-cyc__h { fill: var(--viz-4); stroke: var(--viz-card); stroke-width: 3; paint-order: stroke; stroke-linejoin: round; }
+.k-bio-cyc__h.is-n { fill: color-mix(in oklab, var(--viz-hot) 80%, var(--ink)); }
+.k-bio-cyc__c rect { fill: var(--viz-card); stroke: var(--viz-mute); }
+.k-svg .k-bio-cyc__c text { fill: var(--ink-2); font-size: 11.5px; font-weight: 500; }
+.k-bio-cyc__p { fill: var(--viz-card); stroke: var(--viz-3); stroke-width: 1.8; transition: fill var(--dur) var(--ease); }
+.k-bio-cyc__s circle { fill: var(--viz-4); }
+.k-svg .k-bio-cyc__s text { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.k-bio-cyc__s.is-n .k-bio-cyc__p { stroke: var(--viz-hot); }
+.k-bio-cyc__s.is-n circle { fill: var(--viz-hot); }
+.k-bio-cyc__s:hover .k-bio-cyc__p { fill: var(--viz-1); }
+.k-bio-cyc__s[aria-pressed=true] .k-bio-cyc__p { fill: color-mix(in oklab, var(--viz-2) 70%, var(--viz-card)); stroke-width: 3; }
+.k-bio-cyc__s.is-n[aria-pressed=true] .k-bio-cyc__p { fill: color-mix(in oklab, var(--viz-hot) 26%, var(--viz-card)); }
+.k-svg .k-bio-cyc__big { fill: var(--ink); font-size: 18px; font-weight: 700; }
+.k-bio-cyc__key { display: flex; justify-content: center; gap: var(--s4); margin-top: var(--s3); color: var(--ink-2); font-size: var(--fs-xs); }
+.k-bio-cyc__key span { display: inline-flex; align-items: center; gap: 6px; }
+.k-bio-cyc__key i { width: 18px; height: 6px; border-radius: 3px; background: var(--viz-3); }
+.k-bio-cyc__key i[data-p=n] { background: var(--viz-hot); }

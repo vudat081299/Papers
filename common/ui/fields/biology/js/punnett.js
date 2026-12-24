@@ -16,7 +16,10 @@ Kit.define('bio-punnett', function (Kit) {
   }
   function flat(g) { return g.map(function (p) { return p.join(' '); }).join(' '); }                 // khoá so sánh
   function simple(g) { return g.every(function (p) { return p.every(function (x) { return x.length === 1; }); }); }
-  function plain(g) { return g.map(function (p) { return p.map(function (x) { return x.replace(/\^(.+)/, function (_, u) { return u.split('').map(function (c) { return SUP[c] || c; }).join(''); }); }).join(''); }).join(simple(g) ? '' : ' '); }
+  function plain(g) {      // chữ trong <option>: chỉ số trên bằng ký tự Unicode; thiếu ký tự (S, F…) thì viết liền: HbA HbS
+    var ok = g.every(function (p) { return p.every(function (x) { return (x.split('^')[1] || '').split('').every(function (c) { return SUP[c]; }); }); });
+    return g.map(function (p) { return p.map(function (x) { var m = x.split('^'); return m[0] + (m[1] ? ok ? m[1].split('').map(function (c) { return SUP[c]; }).join('') : m[1] : ''); }).join(ok ? '' : ' '); }).join(simple(g) ? '' : ' ');
+  }
   function allele(x) { var m = x.split('^'); return Kit.h('i', null, [m[0], m[1] ? Kit.h('sup', null, m[1]) : null]); }
   function geno(g) { return Kit.h('span', { class: 'k-bio-geno' }, g.map(function (p) { return Kit.h('span', null, p.map(allele)); })); }
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }

@@ -1,5 +1,87 @@
-{ "format": "kit-content/1", "blocks": [
-  { "type": "h3", "text": "Why the white flower comes back" },
-  "Lai hai cây đậu hoa tím, đời con vẫn có cây hoa trắng.",
-  { "type": "data-figure", "name": "bio-punnett", "label": "Punnett square", "title": "Aa × Aa", "data": { "parents": ["Aa", "Aa"], "traits": [{ "name": "Flower colour", "dominant": "Purple", "recessive": "White" }] }, "caption": "Bấm **White** để thấy ô của nó." }
-] }
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "h3",
+      "text": "One base, one disease"
+    },
+    "Hồng cầu bình thường tròn dẹt. Ở người mắc bệnh hồng cầu hình liềm, chúng cong lại như lưỡi liềm và làm tắc mạch máu nhỏ. Nguyên nhân nằm ở **một base** của gene làm ra haemoglobin.",
+    {
+      "type": "data-figure",
+      "name": "bio-sequence",
+      "label": "Sequence viewer",
+      "title": "Start of the beta-globin gene",
+      "data": {
+        "numbering": 0,
+        "variants": [
+          {
+            "label": "Normal",
+            "dna": "ATGGTGCATCTGACTCCTGAGGAGAAGTCT"
+          },
+          {
+            "label": "Sickle cell",
+            "dna": "ATGGTGCATCTGACTCCTGTGGAGAAGTCT"
+          }
+        ]
+      },
+      "caption": "Chuyển sang **Sickle cell**, xem codon 6: GAG thành GUG, glutamic acid thành valine. Đếm từ 0 vì Met đầu chuỗi bị cắt đi. Trình tự: gene HBB, NCBI NM_000518."
+    },
+    "Valine kỵ nước, nên các phân tử haemoglobin thiếu oxygen dính vào nhau thành sợi và kéo cong hồng cầu.",
+    {
+      "type": "h3",
+      "text": "How it passes to children"
+    },
+    "Người có một allele bệnh thường khoẻ mạnh. Hai người như vậy vẫn có thể sinh con mắc bệnh.",
+    {
+      "type": "data-figure",
+      "name": "bio-punnett",
+      "label": "Punnett square",
+      "title": "Two carriers",
+      "data": {
+        "parents": [
+          "Hb^A Hb^S",
+          "Hb^A Hb^S"
+        ],
+        "parentLabels": [
+          "Mother",
+          "Father"
+        ],
+        "traits": [
+          {
+            "name": "Red blood cells",
+            "phenotypes": {
+              "Hb^A Hb^A": "Unaffected",
+              "Hb^A Hb^S": "Carrier",
+              "Hb^S Hb^S": "Sickle cell disease"
+            }
+          }
+        ],
+        "colors": {
+          "Sickle cell disease": "c2",
+          "Carrier": "c3"
+        }
+      },
+      "caption": "Bốn ô có khả năng như nhau."
+    },
+    {
+      "type": "callout",
+      "title": "Why the allele is still common",
+      "kind": "info",
+      "blocks": [
+        "Người mang một allele ít bị sốt rét nặng hơn, nên allele này phổ biến ở những vùng từng nhiều sốt rét."
+      ]
+    },
+    {
+      "type": "quiz",
+      "q": "Hai vợ chồng đều là carrier. Con đầu mắc bệnh. Xác suất con thứ hai mắc bệnh là bao nhiêu?",
+      "options": [
+        "0, vì đã có một người mắc",
+        "1/4",
+        "1/2",
+        "3/4"
+      ],
+      "correct": 1,
+      "explain": "Mỗi lần sinh là một lần bốc allele mới từ mỗi bên, không phụ thuộc lần trước: vẫn là một trong bốn ô."
+    }
+  ]
+}

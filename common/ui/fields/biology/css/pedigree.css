@@ -1,0 +1,21 @@
+/* PHẢ HỆ — nét và màu của ký hiệu; bố cục tính trong js/pedigree.js */
+.k-bio-pedigree { --k-reserve: 610px; }
+@media (max-width: 640px) { .k-bio-pedigree { --k-reserve: 740px; } }
+.k-bio-ped { overflow-x: auto; }
+.k-bio-ped > .k-svg { display: block; margin-inline: auto; }
+.k-bio-ped__l { fill: none; stroke: var(--viz-ink); stroke-width: 1.4; }
+.k-bio-ped__s { fill: var(--viz-card); stroke: var(--viz-ink); stroke-width: 1.8; }
+.k-bio-ped__s.is-on { fill: var(--viz-4); stroke: var(--viz-4); }
+.k-bio-ped__dot { fill: var(--viz-hot); }
+.k-bio-ped__dot.is-geno { visibility: hidden; }
+.k-bio-ped__ring { fill: color-mix(in oklab, var(--viz-2) 55%, transparent); opacity: 0; transition: opacity var(--dur) var(--ease); }
+.k-bio-ped__p:hover .k-bio-ped__ring { opacity: .5; }
+.k-bio-ped__p[aria-pressed=true] .k-bio-ped__ring { opacity: 1; }
+.k-bio-ped__arrow { fill: none; stroke: var(--viz-hot); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.k-svg .k-bio-ped__g { visibility: hidden; font: 600 12px/1 var(--mono); }
+.k-svg .k-bio-ped__sup { font-size: 11px; }
+.is-geno .k-bio-ped__g, .is-geno .k-bio-ped__dot.is-geno { visibility: visible; }
+.is-geno .k-bio-ped__g ~ .k-bio-ped__id, .is-geno .k-bio-ped__id { visibility: hidden; }
+.k-bio-ped__key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-top: var(--s3); color: var(--ink-2); font-size: var(--fs-xs); }
+.k-bio-ped__key span { display: inline-flex; align-items: center; gap: 6px; }
+.k-bio-ped__key svg { flex: none; }

@@ -60,21 +60,405 @@
           <div class="k-section__head"><h2 lang="en">Components</h2></div>
           <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
           <div data-k-gallery="biology">
-            <template id="punnett" data-title="Punnett square" data-thumb="bio-punnett" data-keywords="lai di truyen mendel gene allele kieu hinh kieu gene ti le genetics cross">
+              <template id="cell" data-title="Cell diagram" data-thumb="bio-cell" data-keywords="te bao bao quan organelle dong vat thuc vat animal plant labelled diagram hinh co nhan">
+                <p>Hai hình tế bào vẽ sẵn, theo theme của trang. Chấm và chế độ tự kiểm: <a href="../kit.html#labelled" lang="en">Labelled diagram</a> của bộ General.</p>
+                <div class="k-specimen k-specimen--plain" data-label="Animal cell" data-files="fields/biology/img/animal-cell.svg">
+                  <figure class="k-viz k-labelled">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Cell diagram</span>Animal cell</h3></header>
+                    <script type="application/json">
+                    {
+                      "src": "../common/ui/fields/biology/img/animal-cell.svg", "ratio": 1.4,
+                      "alt": "Animal cell cut open",
+                      "points": [
+                        { "x": 44.5, "y": 44, "label": "Nucleus", "text": "Chứa DNA. Màng nhân có các lỗ cho RNA đi ra." },
+                        { "x": 28.5, "y": 47, "label": "Rough ER", "text": "Mạng túi dẹt gắn ribosome: nơi làm ra protein để xuất đi hoặc gắn vào màng." },
+                        { "x": 43, "y": 81, "label": "Smooth ER", "text": "Mạng ống không gắn ribosome: tổng hợp lipid, giải độc." },
+                        { "x": 71, "y": 43, "label": "Golgi apparatus", "text": "Sửa, phân loại và đóng gói protein vào các túi." },
+                        { "x": 65.5, "y": 18, "label": "Mitochondrion", "text": "Hô hấp tế bào: biến năng lượng trong glucose thành ATP." },
+                        { "x": 66.5, "y": 60, "to": [62, 65.5], "label": "Lysosome", "text": "Túi enzyme phân giải vật liệu cũ." },
+                        { "x": 51, "y": 27, "to": [57.5, 31], "label": "Centrioles", "text": "Một cặp ống vuông góc, giúp tổ chức thoi phân bào. Tế bào thực vật có hoa không có." },
+                        { "x": 86.5, "y": 53, "to": [80.6, 57.5], "label": "Ribosome", "text": "Nơi dịch mã mRNA thành protein." },
+                        { "x": 95.3, "y": 50, "label": "Cell membrane", "text": "Lớp kép phospholipid, chọn chất nào được qua." },
+                        { "x": 60, "y": 88, "to": [64.7, 84], "label": "Vesicle", "text": "Túi nhỏ chở vật liệu trong tế bào." }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Màu nhóm các bào quan cùng họ: hai loại ER và nhân cùng tông. Hình không theo tỉ lệ.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Plant cell" data-files="fields/biology/img/plant-cell.svg">
+                  <figure class="k-viz k-labelled">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Cell diagram</span>Plant cell</h3></header>
+                    <script type="application/json">
+                    {
+                      "src": "../common/ui/fields/biology/img/plant-cell.svg", "ratio": 1.4,
+                      "alt": "Plant cell cut open",
+                      "points": [
+                        { "x": 4, "y": 50, "label": "Cell wall", "text": "Vách cellulose cứng, giữ hình dạng tế bào. Tế bào động vật không có." },
+                        { "x": 89, "y": 50, "to": [94.9, 50], "label": "Cell membrane", "text": "Nằm sát bên trong vách." },
+                        { "x": 60, "y": 50, "label": "Central vacuole", "text": "Không bào lớn chứa nước và chất tan; no nước thì tế bào cứng lên." },
+                        { "x": 40.5, "y": 14, "label": "Chloroplast", "text": "Quang hợp. Các chồng nhỏ bên trong là grana." },
+                        { "x": 22, "y": 54, "label": "Nucleus", "text": "Bị không bào đẩy về một phía." },
+                        { "x": 58, "y": 13.5, "label": "Mitochondrion", "text": "Tế bào thực vật cũng hô hấp, nên cũng có ty thể." },
+                        { "x": 33.5, "y": 82, "label": "Golgi apparatus", "text": "Đóng gói protein và polysaccharide của vách." },
+                        { "x": 35, "y": 60, "label": "Rough ER", "text": "Mạng túi dẹt gắn ribosome quanh nhân." }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Ba thứ tế bào động vật không có: vách, không bào trung tâm, lục lạp.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=biology#cell" lang="en">Full API reference</a></p>
+              </template>
+              <template id="punnett" data-title="Punnett square" data-thumb="bio-punnett" data-keywords="lai di truyen mendel gene allele kieu hinh kieu gene ti le genetics cross nhom mau blood abo dihybrid x linked">
                 <p>Chọn kiểu gene của bố mẹ, ra các tổ hợp và tỉ lệ ở đời con. Bấm một kiểu hình để thấy nó nằm ở những ô nào.</p>
                 <div class="k-specimen k-specimen--plain" data-label="One gene, complete dominance" data-files="fields/biology/js/punnett.js · fields/biology/css/punnett.css">
                   <figure class="k-viz k-bio-punnett">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Punnett square</span>Flower colour in peas</h3></header>
                     <script type="application/json">
-                    {
-                      "parents": ["Aa", "Aa"],
-                      "traits": [{ "name": "Flower colour", "dominant": "Purple", "recessive": "White" }]
-                    }
+                    { "parents": ["Aa", "Aa"], "traits": [{ "name": "Flower colour", "dominant": "Purple", "recessive": "White" }] }
                     </script>
                     <figcaption class="k-viz__caption">Mỗi ô nhận một allele từ mỗi bên. Hoa trắng chỉ xuất hiện khi cây con nhận allele lặn từ cả hai.</figcaption>
                   </figure>
                 </div>
+                <div class="k-specimen k-specimen--plain" data-label="Multiple alleles" data-files="fields/biology/js/punnett.js · fields/biology/css/punnett.css">
+                  <figure class="k-viz k-bio-punnett">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Punnett square</span>ABO blood group</h3></header>
+                    <script type="application/json">
+                    {
+                      "parents": ["I^A i", "I^B i"],
+                      "parentLabels": ["Mother", "Father"],
+                      "traits": [
+                        {
+                          "name": "Blood group",
+                          "phenotypes": { "I^A I^A": "A", "I^A i": "A", "I^B I^B": "B", "I^B i": "B", "I^A I^B": "AB", "i i": "O" }
+                        }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">I<sup>A</sup> và I<sup>B</sup> đồng trội, i lặn. Mẹ nhóm A, bố nhóm B vẫn có thể sinh con nhóm O.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Gene on the X chromosome" data-files="fields/biology/js/punnett.js · fields/biology/css/punnett.css">
+                  <figure class="k-viz k-bio-punnett">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Punnett square</span>Red-green colour blindness</h3></header>
+                    <script type="application/json">
+                    {
+                      "parents": ["X^B X^b", "X^B Y"],
+                      "parentLabels": ["Mother", "Father"],
+                      "traits": [
+                        {
+                          "name": "Vision",
+                          "phenotypes": {
+                            "X^B X^B": "Typical, female",
+                            "X^B X^b": "Carrier, female",
+                            "X^b X^b": "Colour blind, female",
+                            "X^B Y": "Typical, male",
+                            "X^b Y": "Colour blind, male"
+                          }
+                        }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Con trai chỉ có một X, nhận từ mẹ, nên một allele lặn là đủ để biểu hiện.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Two genes" data-files="fields/biology/js/punnett.js · fields/biology/css/punnett.css">
+                  <figure class="k-viz k-bio-punnett">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Punnett square</span>Seed shape and colour</h3></header>
+                    <script type="application/json">
+                    {
+                      "parents": ["RrYy", "RrYy"],
+                      "traits": [
+                        { "name": "Shape", "dominant": "Round", "recessive": "Wrinkled" },
+                        { "name": "Colour", "dominant": "Yellow", "recessive": "Green" }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Hai gene phân li độc lập: 9 : 3 : 3 : 1.</figcaption>
+                  </figure>
+                </div>
                 <p><a href="../kit-reference.html?field=biology#punnett" lang="en">Full API reference</a></p>
+              </template>
+              <template id="pedigree" data-title="Pedigree chart" data-thumb="bio-pedigree" data-keywords="pha he gia dinh benh di truyen hereditary family tree carrier x linked recessive lien ket gioi tinh haemophilia">
+                <p>Ký hiệu chuẩn của di truyền người. <span lang="en">Genotypes</span> suy ra kiểu gene của từng người từ chính phả hệ.</p>
+                <div class="k-specimen k-specimen--plain" data-label="X-linked recessive" data-files="fields/biology/js/pedigree.js · fields/biology/css/pedigree.css">
+                  <figure class="k-viz k-bio-pedigree">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Pedigree chart</span>Haemophilia among descendants of Queen Victoria</h3></header>
+                    <script type="application/json">
+                    {
+                      "inheritance": "X-linked recessive",
+                      "allele": "H",
+                      "generations": [
+                        [
+                          { "sex": "M", "name": "Prince Albert" },
+                          { "sex": "F", "carrier": true, "name": "Queen Victoria", "text": "Có con trai mắc bệnh và hai con gái truyền gene." }
+                        ],
+                        [
+                          { "sex": "M", "name": "Edward VII" },
+                          { "sex": "M", "name": "Louis IV of Hesse" },
+                          { "sex": "F", "carrier": true, "name": "Alice" },
+                          { "sex": "M", "affected": true, "name": "Leopold" },
+                          { "sex": "M", "name": "Henry of Battenberg" },
+                          { "sex": "F", "carrier": true, "name": "Beatrice" }
+                        ],
+                        [
+                          { "sex": "F", "carrier": true, "name": "Irene", "text": "Hai con trai mắc bệnh (không vẽ ở đây)." },
+                          { "sex": "M", "affected": true, "name": "Friedrich" },
+                          { "sex": "M", "name": "Nicholas II of Russia" },
+                          { "sex": "F", "carrier": true, "name": "Alix" },
+                          { "sex": "F", "carrier": true, "name": "Victoria Eugenie", "text": "Truyền gene sang hoàng gia Tây Ban Nha." },
+                          { "sex": "M", "affected": true, "name": "Leopold Mountbatten" }
+                        ],
+                        [
+                          { "sex": "F", "name": "Olga" },
+                          { "sex": "F", "name": "Tatiana" },
+                          { "sex": "F", "name": "Maria" },
+                          { "sex": "F", "name": "Anastasia" },
+                          { "sex": "M", "affected": true, "proband": true, "name": "Alexei" }
+                        ]
+                      ],
+                      "families": [
+                        { "parents": ["I-1", "I-2"], "children": ["II-1", "II-3", "II-4", "II-6"] },
+                        { "parents": ["II-2", "II-3"], "children": ["III-1", "III-2", "III-4"] },
+                        { "parents": ["II-5", "II-6"], "children": ["III-5", "III-6"] },
+                        { "parents": ["III-3", "III-4"], "children": ["IV-1", "IV-2", "IV-3", "IV-4", "IV-5"] }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Rút gọn: không vẽ đủ các con. Bệnh truyền qua mẹ không biểu hiện, hiện ra ở con trai. Loại bệnh là haemophilia B (Rogaev và cộng sự, <span lang="en">Science</span>, 2009).</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Autosomal recessive" data-files="fields/biology/js/pedigree.js · fields/biology/css/pedigree.css">
+                  <figure class="k-viz k-bio-pedigree">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Pedigree chart</span>A couple who are first cousins</h3></header>
+                    <script type="application/json">
+                    {
+                      "inheritance": "autosomal recessive",
+                      "generations": [["M/", "F/"], ["M", "F", "M", "F"], ["F", "M", "F", "M"], ["F*>", "M", "M*", "F"]],
+                      "families": [
+                        { "parents": ["I-1", "I-2"], "children": ["II-2", "II-3"] },
+                        { "parents": ["II-1", "II-2"], "children": ["III-1", "III-2"] },
+                        { "parents": ["II-3", "II-4"], "children": ["III-3", "III-4"] },
+                        { "parents": ["III-2", "III-3"], "children": ["IV-1", "IV-2", "IV-3", "IV-4"], "related": true }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Phả hệ minh hoạ. Hai người không biểu hiện có con mắc bệnh: chắc chắn cả hai đều là Aa.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=biology#pedigree" lang="en">Full API reference</a></p>
+              </template>
+              <template id="sequence" data-title="Sequence viewer" data-thumb="bio-sequence" data-keywords="dna rna mrna protein amino acid codon dich ma phien ma dot bien translation transcription mutation gene">
+                <p>DNA, mRNA và protein thẳng hàng theo codon. Khai nhiều biến thể thì chỗ khác bản đầu được đánh dấu.</p>
+                <div class="k-specimen k-specimen--plain" data-files="fields/biology/js/sequence.js · fields/biology/css/sequence.css">
+                  <figure class="k-viz k-bio-sequence">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sequence viewer</span>One small change, four outcomes</h3></header>
+                    <script type="application/json">
+                    {
+                      "variants": [
+                        { "label": "Original", "dna": "ATGGCTTCAGAATGGCTAAAGTAA" },
+                        { "label": "Silent", "dna": "ATGGCCTCAGAATGGCTAAAGTAA" },
+                        { "label": "Missense", "dna": "ATGGCTTCAGTATGGCTAAAGTAA" },
+                        { "label": "Nonsense", "dna": "ATGGCTTCAGAATGACTAAAGTAA" },
+                        { "label": "Frameshift", "dna": "ATGGCTCAGAATGGCTAAAGTAA" }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Trình tự minh hoạ. Mạch mã hoá viết 5′ → 3′; mRNA giống nó, thay T bằng U.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=biology#sequence" lang="en">Full API reference</a></p>
+              </template>
+              <template id="codons" data-title="Codon table" data-thumb="bio-codons" data-keywords="bang ma di truyen genetic code amino acid 64 bo ba aug stop">
+                <p>Mã di truyền chuẩn, 64 codon. Bấm một codon, các codon cùng nghĩa sáng theo.</p>
+                <div class="k-specimen k-specimen--plain" data-files="fields/biology/js/codons.js · fields/biology/css/codons.css">
+                  <figure class="k-viz k-bio-codons">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Codon table</span>The standard genetic code</h3></header>
+                    <script type="application/json">
+                    {}
+                    </script>
+                    <figcaption class="k-viz__caption">Đọc: base thứ nhất ở hàng, thứ hai ở cột, thứ ba trong ô.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=biology#codons" lang="en">Full API reference</a></p>
+              </template>
+              <template id="phylo" data-title="Phylogenetic tree" data-thumb="bio-phylo" data-keywords="cay phat sinh tien hoa cladogram newick to tien chung evolution mrca loai">
+                <p>Cây dựng từ chuỗi Newick. Bấm hai loài để thấy tổ tiên chung gần nhất.</p>
+                <div class="k-specimen k-specimen--plain" data-label="Cladogram" data-files="fields/biology/js/phylo.js · fields/biology/css/phylo.css">
+                  <figure class="k-viz k-bio-phylo">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Phylogenetic tree</span>Six vertebrates</h3></header>
+                    <script type="application/json">
+                    {
+                      "newick": "(Shark,(Salmon,(Frog,((Lizard,Pigeon)Sauropsida,Cat)Amniota)Tetrapoda)Osteichthyes)Gnathostomata;",
+                      "species": {
+                        "Shark": { "latin": "Carcharodon carcharias" },
+                        "Salmon": { "latin": "Salmo salar" },
+                        "Frog": { "latin": "Rana temporaria" },
+                        "Lizard": { "latin": "Lacerta agilis" },
+                        "Pigeon": { "latin": "Columba livia" },
+                        "Cat": { "latin": "Felis catus" }
+                      },
+                      "traits": [
+                        { "on": "Gnathostomata", "label": "Jaws" },
+                        { "on": "Osteichthyes", "label": "Bony skeleton" },
+                        { "on": "Tetrapoda", "label": "Four limbs" },
+                        { "on": "Amniota", "label": "Amniotic egg" },
+                        { "on": "Pigeon", "label": "Feathers" },
+                        { "on": "Cat", "label": "Hair" }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Số trên nhánh: đặc điểm mới xuất hiện trên nhánh ấy. Độ dài nhánh ở đây không mang nghĩa thời gian.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Time tree" data-files="fields/biology/js/phylo.js · fields/biology/css/phylo.css">
+                  <figure class="k-viz k-bio-phylo">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Phylogenetic tree</span>Five species on a time scale</h3></header>
+                    <script type="application/json">
+                    { "newick": "(((Species_A:3,Species_B:3):5,Species_C:8):6,(Species_D:4,Species_E:4):10);", "scale": "Million years ago" }
+                    </script>
+                    <figcaption class="k-viz__caption">Số liệu minh hoạ. Có độ dài nhánh thì cây vẽ theo tỉ lệ.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=biology#phylo" lang="en">Full API reference</a></p>
+              </template>
+              <template id="cycle" data-title="Life cycle" data-thumb="bio-cycle" data-keywords="vong doi chu trinh song giai doan meiosis fertilisation giam phan thu tinh duong xi buom fern butterfly">
+                <p>Các giai đoạn đi theo chiều kim đồng hồ; màu cung cho biết lưỡng bội hay đơn bội.</p>
+                <div class="k-specimen k-specimen--plain" data-label="With ploidy" data-files="fields/biology/js/cycle.js · fields/biology/css/cycle.css">
+                  <figure class="k-viz k-bio-cycle">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Life cycle</span>Life cycle of a fern</h3></header>
+                    <script type="application/json">
+                    {
+                      "stages": [
+                        {
+                          "name": "Sporophyte",
+                          "ploidy": "2n",
+                          "next": "Meiosis",
+                          "text": "Cây dương xỉ ta thường thấy. Mặt dưới lá có các ổ túi bào tử."
+                        },
+                        { "name": "Spores", "ploidy": "n", "text": "Bào tử theo gió, gặp đất ẩm thì nảy mầm." },
+                        {
+                          "name": "Gametophyte",
+                          "ploidy": "n",
+                          "next": "Mitosis",
+                          "text": "Một bản mỏng hình tim, thường chưa tới một centimet, sống độc lập."
+                        },
+                        { "name": "Egg and sperm", "ploidy": "n", "next": "Fertilisation", "text": "Tinh trùng có roi, cần nước để bơi tới trứng." },
+                        { "name": "Zygote", "ploidy": "2n", "text": "Hợp tử nguyên phân, lớn lên thành cây mới ngay trên gametophyte." }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Hai thế hệ nối nhau: cây lưỡng bội và cây đơn bội.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="Without ploidy" data-files="fields/biology/js/cycle.js · fields/biology/css/cycle.css">
+                  <figure class="k-viz k-bio-cycle">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Life cycle</span>Life cycle of a butterfly</h3></header>
+                    <script type="application/json">
+                    {
+                      "stages": [
+                        { "name": "Egg", "text": "Đẻ trên lá cây thức ăn của sâu." },
+                        { "name": "Larva", "text": "Sâu bướm: ăn, lớn và lột xác nhiều lần." },
+                        { "name": "Pupa", "text": "Trong vỏ nhộng, phần lớn cơ thể sâu được sắp xếp lại thành bướm." },
+                        { "name": "Adult", "text": "Bướm trưởng thành: bay, giao phối, đẻ trứng." }
+                      ]
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Biến thái hoàn toàn: bốn giai đoạn khác hẳn nhau.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=biology#cycle" lang="en">Full API reference</a></p>
+              </template>
+              <template id="foodweb" data-title="Food web" data-thumb="bio-foodweb" data-keywords="luoi thuc an chuoi thuc an sinh thai ecology he sinh thai trophic bac dinh duong nam cuc antarctic">
+                <p>Mũi tên đi từ thức ăn tới kẻ ăn. Bấm một loài để thấy nó ăn gì và loài nào chỉ sống nhờ nó.</p>
+                <div class="k-specimen k-specimen--plain" data-files="fields/biology/js/foodweb.js · fields/biology/css/foodweb.css">
+                  <figure class="k-viz k-bio-foodweb">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Food web</span>Southern Ocean</h3></header>
+                    <script type="application/json">
+                    {
+                      "levels": [
+                        { "name": "Producers", "species": ["Phytoplankton", "Ice algae"] },
+                        {
+                          "name": "Primary consumers",
+                          "species": ["Copepods", { "name": "Antarctic krill", "text": "Giáp xác nhỏ, sống thành đàn rất lớn." }]
+                        },
+                        { "name": "Secondary consumers", "species": ["Silverfish", "Crabeater seal", "Blue whale"] },
+                        { "name": "Tertiary consumers", "species": ["Weddell seal", "Adélie penguin"] },
+                        { "name": "Top predators", "species": ["Killer whale", "Leopard seal"] }
+                      ],
+                      "eats": {
+                        "Copepods": ["Phytoplankton", "Ice algae"],
+                        "Antarctic krill": ["Phytoplankton", "Ice algae"],
+                        "Silverfish": ["Copepods", "Antarctic krill"],
+                        "Crabeater seal": ["Antarctic krill"],
+                        "Blue whale": ["Antarctic krill"],
+                        "Weddell seal": ["Silverfish"],
+                        "Adélie penguin": ["Antarctic krill", "Silverfish"],
+                        "Killer whale": ["Weddell seal", "Crabeater seal", "Adélie penguin"],
+                        "Leopard seal": ["Antarctic krill", "Crabeater seal", "Adélie penguin"]
+                      }
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Rút gọn còn các mối ăn chính. Lưới thật có nhiều loài hơn.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=biology#foodweb" lang="en">Full API reference</a></p>
+              </template>
+              <template id="taxa" data-title="Species card" data-thumb="bio-taxa" data-keywords="phan loai sinh vat classification taxonomy loai ho su tu soi saola iucn sach do red list bac phan loai">
+                <p>Bậc phân loại và tình trạng bảo tồn. Hai, ba loài đứng cạnh nhau thì bậc chung được tô màu.</p>
+                <div class="k-specimen k-specimen--plain" data-label="Compare species" data-files="fields/biology/js/taxa.js · fields/biology/css/taxa.css">
+                  <figure class="k-viz k-bio-taxa">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Species card</span>Tiger, lion and grey wolf</h3></header>
+                    <script type="application/json">
+                    {
+                      "species": [
+                        {
+                          "name": "Tiger",
+                          "latin": "Panthera tigris",
+                          "status": "EN",
+                          "taxa": ["Animalia", "Chordata", "Mammalia", "Carnivora", "Felidae", "Panthera", "P. tigris"]
+                        },
+                        {
+                          "name": "Lion",
+                          "latin": "Panthera leo",
+                          "status": "VU",
+                          "taxa": ["Animalia", "Chordata", "Mammalia", "Carnivora", "Felidae", "Panthera", "P. leo"]
+                        },
+                        {
+                          "name": "Grey wolf",
+                          "latin": "Canis lupus",
+                          "status": "LC",
+                          "taxa": ["Animalia", "Chordata", "Mammalia", "Carnivora", "Canidae", "Canis", "C. lupus"]
+                        }
+                      ],
+                      "notes": { "Carnivora": "Bộ thú ăn thịt.", "Felidae": "Họ mèo.", "Canidae": "Họ chó.", "Panthera": "Chi của các loài mèo lớn." }
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Tình trạng theo <span lang="en">IUCN Red List</span>; hạng có thể đổi ở lần đánh giá sau.</figcaption>
+                  </figure>
+                </div>
+                <div class="k-specimen k-specimen--plain" data-label="One species" data-files="fields/biology/js/taxa.js · fields/biology/css/taxa.css">
+                  <figure class="k-viz k-bio-taxa">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Species card</span>Saola</h3></header>
+                    <script type="application/json">
+                    {
+                      "species": [
+                        {
+                          "name": "Saola",
+                          "latin": "Pseudoryx nghetinhensis",
+                          "status": "CR",
+                          "taxa": ["Animalia", "Chordata", "Mammalia", "Artiodactyla", "Bovidae", "Pseudoryx", "P. nghetinhensis"],
+                          "facts": [["Range", "Dãy Trường Sơn, Việt Nam và Lào"], ["Described", "1993"], ["Last confirmed", "2013, bẫy ảnh"]]
+                        }
+                      ],
+                      "notes": { "Artiodactyla": "Bộ guốc chẵn.", "Bovidae": "Họ trâu bò.", "Pseudoryx": "Chi chỉ có một loài." }
+                    }
+                    </script>
+                    <figcaption class="k-viz__caption">Thêm <code>"image"</code> để thẻ có ảnh.</figcaption>
+                  </figure>
+                </div>
+                <p><a href="../kit-reference.html?field=biology#taxa" lang="en">Full API reference</a></p>
               </template>
           </div>
         </section>

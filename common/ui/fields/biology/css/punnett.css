@@ -1,5 +1,7 @@
 /* PUNNETT SQUARE — bảng HTML thật (đọc được bằng trình đọc màn hình), ô tô theo kiểu hình (--c). JS: js/punnett.js */
-.k-bio-punnett { --k-reserve: 540px; }
+.k-bio-punnett { --k-reserve: 568px; }
+@media (max-width: 640px) { .k-bio-punnett { --k-reserve: 830px; } }
+.k-bio-punnett__in { user-select: none; -webkit-user-select: none; }    /* lưới là hình, không phải chữ của bài */
 .k-bio-geno { white-space: nowrap; }
 .k-bio-geno i { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-style: italic; }
 .k-bio-geno sup { font-size: .68em; line-height: 0; }
@@ -36,4 +38,4 @@
 .k-bio-punnett__ge { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .k-bio-punnett__ge li { margin: 0 !important; padding: 3px 9px; border: 1px solid var(--viz-edge); border-radius: var(--r-pill); background: var(--viz-card); color: var(--ink); font-size: 15px; line-height: 1.4; }
 .k-bio-punnett__ge b { color: var(--ink-3); font: 600 12px/1 var(--mono); }
-@media (max-width: 640px) { .k-bio-punnett { --k-reserve: 860px; } .k-bio-punnett__in { grid-template-columns: minmax(0, 1fr); padding: 0; } }
+@media (max-width: 640px) { .k-bio-punnett__in { grid-template-columns: minmax(0, 1fr); padding: 0; } }

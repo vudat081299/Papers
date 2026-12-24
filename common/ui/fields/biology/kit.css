@@ -1,2 +1,9 @@
 /* Bộ UI Biology — chỉ có @import; mỗi component một file ở css/. Gắn sau common/ui/kit.css. */
 @import url("css/punnett.css");
+@import url("css/pedigree.css");
+@import url("css/sequence.css");
+@import url("css/codons.css");
+@import url("css/phylo.css");
+@import url("css/cycle.css");
+@import url("css/foodweb.css");
+@import url("css/taxa.css");
