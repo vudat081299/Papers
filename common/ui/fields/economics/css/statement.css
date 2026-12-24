@@ -1,0 +1,49 @@
+/* FINANCIAL STATEMENT — báo cáo tài chính: cấp bậc dòng, tổng, số âm trong ngoặc, thanh thác nước, đối chiếu hai vế. JS: js/statement.js */
+.k-econ-statement { --k-reserve: 563px; }
+.k-econ-statement > .k-viz__stage { padding: 0; }
+.k-econ-statement__t { width: 100%; margin: 0 !important; border-collapse: collapse; table-layout: fixed; background: var(--viz-card); font-size: 14px; line-height: 1.35; }
+.k-econ-statement__t :is(th, td) { padding: 0; border: 0; background: none; text-align: right; vertical-align: middle; }
+.k-econ-statement__t thead th { height: 38px; padding-right: var(--s4); border-bottom: 1px solid var(--line-btn); color: var(--ink-3); font: 500 11.5px/1.3 var(--mono); }
+.k-econ-statement__t thead th:first-child { width: 40%; padding-left: var(--s4); text-align: left; }
+.k-econ-statement__t thead th.is-bar { width: 24%; }
+.k-econ-statement__t thead th.is-change { width: 80px; }
+.k-econ-statement__t tbody tr { height: 30px; transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+.k-econ-statement__t tbody th { padding-left: calc(var(--s4) + var(--d, 0) * 16px); color: var(--ink-2); font-weight: 450; text-align: left; }
+.k-econ-statement__t tbody td { padding-right: var(--s4); color: var(--ink); font: 500 13px/1.3 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.k-econ-statement__t tbody td.is-change { color: var(--ink-3); font-size: 12px; }
+.k-econ-statement__t button { display: inline-flex; align-items: center; min-height: 28px; margin-left: -8px; padding: 0 8px; border: 0; border-radius: var(--r-sm); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+@media (hover: hover) { .k-econ-statement__t button:hover { background: var(--chip); } }
+@media (pointer: coarse) { .k-econ-statement__t button { min-height: var(--h-touch); } }
+.k-econ-statement__t button::after { content: ""; width: 5px; height: 5px; margin-left: 8px; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.k-econ-statement__t tr:is(.is-group, .is-total) > :is(th, td:not(.is-change)) { color: var(--ink); font-weight: 650; }
+.k-econ-statement__t tr.is-total > td.is-num { border-top: 1px solid var(--line-btn); }
+.k-econ-statement__t tr.is-last > td.is-num { border-bottom: 3px double var(--line-strong); }
+.k-econ-statement__t tr.is-side:not(:first-child) > * { border-top: 1px solid var(--line-btn); }
+.k-econ-statement__t tr.is-pick { background: var(--accent-soft); }
+.k-econ-statement__t tr.is-feed { background: color-mix(in oklab, var(--viz-alt) 11%, transparent); }
+.k-econ-statement__t.has-pick tr:not(.is-pick, .is-feed) { opacity: var(--dim); }
+.k-econ-statement__bar { position: relative; display: block; height: 11px; margin-left: 2px; }
+.k-econ-statement__bar::before { content: ""; position: absolute; top: -10px; bottom: -10px; left: var(--z); width: 1px; background: var(--viz-edge); }
+.k-econ-statement__bar > i { position: absolute; top: 0; left: var(--a); width: max(2px, var(--w)); height: 100%; border-radius: 2.5px; background: color-mix(in oklab, var(--c) 78%, var(--viz-card)); }
+.is-group .k-econ-statement__bar > i { height: 3px; top: 4px; }
+.k-econ-statement__foot { display: grid; align-content: center; min-height: 48px; padding: var(--s2) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; }
+.k-econ-statement__foot b { color: var(--ink); font: 600 13px/1.5 var(--mono); }
+.k-econ-statement__check { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s4); padding: var(--s2) var(--s4); border-top: 1px solid var(--line-2); font-size: var(--fs-sm); line-height: 1.6; }
+.k-econ-statement__check b { color: var(--ok); font-weight: 650; }
+.k-econ-statement__check.is-bad b { color: var(--danger); }
+.k-econ-statement__check span { color: var(--ink-2); font: 500 13px/1.6 var(--mono); }
+@media (max-width: 760px) {
+  .k-econ-statement { --k-reserve: 800px; }
+  .k-econ-statement__t :is(.is-bar) { display: none; }
+  .k-econ-statement__t thead th:first-child { width: 42%; }
+  .k-econ-statement__t thead th.is-change { width: 62px; }
+  .k-econ-statement__t :is(thead th, tbody td) { padding-right: var(--s2); }
+  .k-econ-statement__t :is(thead th, tbody td):last-child { padding-right: var(--s3); }
+  .k-econ-statement__t { font-size: 13px; }
+  .k-econ-statement__t tbody th { padding-block: 5px; padding-left: calc(var(--s3) + var(--d, 0) * 10px); }
+  .k-econ-statement__t tbody td { font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .k-econ-statement__t .is-change { display: none; }
+  .k-econ-statement__t thead th:first-child { width: 46%; }
+}

@@ -151,3 +151,37 @@ Dùng cho bất bình đẳng: phần thu nhập của nhóm nghèo nhất, hệ
 
 - Gini tính từ nhóm luôn nhỏ hơn Gini công bố, vì chênh lệch bên trong nhóm bị bỏ qua. Ghi điều này ở `figcaption`.
 - Thuế: thu cùng tỉ lệ t của mọi người rồi chia đều; Gini mới = (1 − t) × Gini cũ.
+
+### Financial statement — `css/statement.css`, `js/statement.js` <!-- #statement -->
+
+Demo: [kits/economics.html#statement](../../../../kits/economics.html#statement)
+
+Dùng cho báo cáo kết quả kinh doanh, lưu chuyển tiền, bảng cân đối kế toán. Tổng tự cộng, bấm một tổng thì sáng các dòng tạo ra nó.
+
+```html
+<figure class="k-viz k-econ-statement">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Income statement</span>A bookshop</h3></header>
+  <script type="application/json">
+  { "periods": ["2025", "2024"], "unit": "$ thousand",
+    "lines": [
+      { "label": "Revenue", "values": [420, 380] },
+      { "label": "Cost of goods sold", "values": [-248, -230] },
+      { "total": "Gross profit" },
+      { "label": "Expenses", "items": [{ "label": "Wages", "values": [-84, -78] }, { "label": "Rent", "values": [-36, -36] }] },
+      { "total": "Net income" }
+    ] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `periods` | tên các kỳ, kỳ mới nhất đứng đầu; nên dùng một tới ba |
+| `lines[]` | báo cáo cộng dồn. Dòng thường: `label`, `values` (mỗi kỳ một số, chi phí ghi âm). Nhóm: `label`, `items`. Tổng: `{"total": "Gross profit"}`, cộng mọi dòng cùng cấp phía trên |
+| `sides` | thay cho `lines`: hai nhóm của bảng cân đối; trang đối chiếu hai vế và báo khi lệch |
+| `unit`, `currency`, `digits` | đơn vị ở đầu bảng, ký hiệu tiền, số chữ số lẻ |
+| `base` | tên dòng làm 100% khi xem theo tỉ lệ; mặc định là dòng đầu |
+
+- Cột Change so độ lớn của kỳ đầu với kỳ thứ hai: chi phí tăng thì ghi dấu cộng; đổi dấu thì ghi `n/m`.
+- Bảng dài hơn khoảng 12 dòng: đặt `style="--k-reserve: …"` trên `figure`, xem [Figures from data](../../README.md#data-figure).
+- Thanh ở giữa (chỉ trên máy tính) vẽ kỳ đầu. Số bôi đen, chép được.

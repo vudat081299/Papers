@@ -46,6 +46,13 @@ Kit.thumbs.add(function (d) {
       var ln = 'M' + L.map(function (v, i) { return D(X(i), Y(v)); }).join('L');
       return map([1, 2, 3, 4], function (i) { return P(D('M', X(i), y1, 'V', y1 - H, 'M', x0, Y(i / 5), 'H', x0 + W), { s: 'grid', w: .8 }); }) + P(ln + 'Z', { f: d.fade('g3', .55, .2) }) + P(D('M', x0, y1 - H, 'V', y1, 'H', x0 + W), { s: 'axis', w: 1 }) +
         P(D('M', x0, y1, 'L', x0 + W, y1 - H), { s: 'ink', w: 1.2, da: '3.5 3' }) + P(ln, { s: 'g4', w: 2.4 }) + map([1, 3, 4], function (i) { return d.dot(X(i), Y(L[i]), 3.2, 'g4'); }) + P(D('M', x0, Y(L[2]), 'H', X(2), 'V', y1), { s: 'ink', w: .9, da: '2.5 2.5' }) + d.halo(X(2), Y(L[2]), 4.6) + tb(30, y1 - H + 2, 10, 'ink', 2.4) + tb(30, Y(L[2]), 10, 'ink', 2.4);
+    },
+    'econ-statement': function () {   // các dòng, thác nước, hai dòng tổng
+      var rows = [[0, 40, 0, 58, 'g3'], [0, 48, 24, 34, 'a1'], [1, 32, 0, 24, 'g4'], [0, 30, 12, 12, 'a1'], [0, 24, 7, 5, 'a1'], [1, 38, 0, 7, 'g4']];
+      return d.card(18, 14, 164, 100, 7) + map(rows, function (r) {
+        var y = 25 + rows.indexOf(r) * 15.6, t = r[0];
+        return (t ? P(D('M', 144, y - 7.6, 'H', 174), { s: 'ink', w: .9 }) : '') + tb(t ? 26 : 30, y, r[1], t ? 'ink' : 'mute', t ? 3.4 : 2.8) + R(82 + r[2], y - 3.6, r[3], 7.2, 1.6, { f: r[4] }) + tb(t ? 150 : 153, y, t ? 22 : 19, t ? 'ink' : 'mute', t ? 3.4 : 2.8);
+      }) + P(D('M', 82, 18, 'V', 110), { s: 'axis', w: 1 }) + P(D('M', 146, 109.4, 'H', 174, 'M', 146, 111.4, 'H', 174), { s: 'ink', w: .8 });
     }
   };
 });

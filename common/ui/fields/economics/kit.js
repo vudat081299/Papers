@@ -2,6 +2,6 @@
    Mỗi tên → js/<tên>.js, nạp khi trang có .k-econ-<tên>; base (js/calc.js phần tính, js/base.js phần dùng chung) nạp theo. */
 (window.KIT_FIELDS = window.KIT_FIELDS || []).push({
   field: 'economics', prefix: 'econ', src: document.currentScript.src,
-  modules: [{ name: 'base', files: ['js/calc.js', 'js/base.js'] }].concat(['market', 'ppf', 'costs', 'payoff', 'lorenz'].map(function (n) { return { name: n, deps: ['econ-base'] }; })),
+  modules: [{ name: 'base', files: ['js/calc.js', 'js/base.js'] }].concat(['market', 'ppf', 'costs', 'payoff', 'lorenz', 'statement'].map(function (n) { return { name: n, deps: ['econ-base'] }; })),
   thumbs: true
 });

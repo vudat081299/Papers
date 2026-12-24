@@ -223,6 +223,73 @@
               </div>
               <p><a href="../kit-reference.html?field=economics#lorenz" lang="en">Full API reference</a></p>
             </template>
+            <template id="statement" data-title="Financial statement" data-thumb="econ-statement" data-keywords="bao cao tai chinh ket qua kinh doanh bang can doi ke toan luu chuyen tien income statement balance sheet cash flow profit loss assets liabilities equity loi nhuan gop">
+              <p>Ghi các dòng, trang tự cộng tổng. Số âm nằm trong ngoặc, bảng cân đối tự đối chiếu hai vế. Bấm một dòng tổng để thấy nó cộng từ đâu.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Income statement" data-files="fields/economics/js/statement.js · fields/economics/css/statement.css">
+                <figure class="k-viz k-econ-statement">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Income statement</span>A neighbourhood bookshop</h3></header>
+                  <script type="application/json">
+                  {
+                    "periods": ["2025", "2024"], "unit": "$ thousand",
+                    "lines": [
+                      { "label": "Revenue", "values": [420, 380] },
+                      { "label": "Cost of goods sold", "values": [-248, -230] },
+                      { "total": "Gross profit" },
+                      { "label": "Operating expenses", "items": [
+                        { "label": "Wages", "values": [-84, -78] },
+                        { "label": "Rent", "values": [-36, -36] },
+                        { "label": "Depreciation", "values": [-9, -8] }
+                      ] },
+                      { "total": "Operating income" },
+                      { "label": "Interest", "values": [-5, -6] },
+                      { "total": "Income before tax" },
+                      { "label": "Income tax", "values": [-8, -5] },
+                      { "total": "Net income" }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Thanh ở giữa đi như thác nước: mỗi chi phí ăn dần vào doanh thu, phần còn lại là lãi ròng.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Balance sheet, real figures" data-files="fields/economics/js/statement.js · fields/economics/css/statement.css">
+                <figure class="k-viz k-econ-statement">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Balance sheet</span>Apple Inc., end of fiscal 2023</h3></header>
+                  <script type="application/json">
+                  {
+                    "periods": ["Sep 2023", "Sep 2022"], "unit": "$ million",
+                    "sides": [
+                      { "label": "Assets", "items": [
+                        { "label": "Current assets", "items": [
+                          { "label": "Cash and equivalents", "values": [29965, 23646] },
+                          { "label": "Marketable securities", "values": [31590, 24658] },
+                          { "label": "Accounts receivable", "values": [29508, 28184] },
+                          { "label": "Vendor receivables", "values": [31477, 32748] },
+                          { "label": "Inventories", "values": [6331, 4946] },
+                          { "label": "Other current assets", "values": [14695, 21223] }
+                        ] },
+                        { "label": "Non-current assets", "items": [
+                          { "label": "Marketable securities", "values": [100544, 120805] },
+                          { "label": "Property and equipment", "values": [43715, 42117] },
+                          { "label": "Other non-current", "values": [64758, 54428] }
+                        ] }
+                      ] },
+                      { "label": "Liabilities and equity", "items": [
+                        { "label": "Current liabilities", "values": [145308, 153982] },
+                        { "label": "Non-current liabilities", "values": [145129, 148101] },
+                        { "label": "Shareholders’ equity", "items": [
+                          { "label": "Common stock", "values": [73812, 64849] },
+                          { "label": "Accumulated deficit", "values": [-214, -3068] },
+                          { "label": "Other comprehensive loss", "values": [-11452, -11109] }
+                        ] }
+                      ] }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Nguồn: Apple Inc., Form 10-K năm tài chính 2023, bảng cân đối hợp nhất; nợ phải trả gộp theo ngắn hạn, dài hạn. Hai vế luôn bằng nhau: mọi tài sản đều do chủ nợ hoặc cổ đông góp vào.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=economics#statement" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 
