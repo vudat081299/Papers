@@ -194,8 +194,8 @@ Thêm: `.k-lead`, `.k-muted`, `.k-label` (nhãn mono chữ hoa), `dl.k-defs` (th
 ### TL;DR và callout — `callout.css`
 
 - `aside.k-tldr` > `span.k-tldr__label`, `p.k-tldr__big`, `ul`.
-- `div.k-callout.k-callout--{note|tip|warn|danger|analogy|deep}` > `p.k-callout__title` (Ghi chú, Mẹo, Lưu ý, Sai lầm, Ví von,
-  Cho người đã biết) + nội dung.
+- `div.k-callout.k-callout--{note|tip|warn|danger|analogy|deep}` > `p.k-callout__title` (tiếng Anh: Note, Tip, Pitfall, Mistake,
+  Analogy, Deep dive) + nội dung.
 
 ### So sánh, luồng — `compare.css`, `flow.css`
 

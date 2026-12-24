@@ -293,12 +293,12 @@
         <section class="k-section g-demo" id="callouts" data-files="css/components/callout.css">
           <div class="k-section__head"><h3>Callouts</h3></div>
           <div class="g-live">
-            <div class="k-callout k-callout--note"><p class="k-callout__title">Ghi chú</p><p>Thông tin thêm, không bắt buộc.</p></div>
-            <div class="k-callout k-callout--tip"><p class="k-callout__title">Mẹo</p><p>Cách nhớ nhanh hoặc cách làm tốt hơn.</p></div>
-            <div class="k-callout k-callout--warn"><p class="k-callout__title">Lưu ý</p><p>Hiểu lầm hay gặp: <span class="term" data-term="token">Token</span> không phải lúc nào cũng là một từ.</p></div>
-            <div class="k-callout k-callout--danger"><p class="k-callout__title">Sai lầm</p><p>Learning rate quá lớn làm loss nổ tung.</p></div>
-            <div class="k-callout k-callout--analogy"><p class="k-callout__title">Ví von</p><p>Embedding giống toạ độ trên bản đồ: từ nghĩa gần thì nằm gần.</p></div>
-            <div class="k-callout k-callout--deep"><p class="k-callout__title">Cho người đã biết</p><p>$\nabla_\theta L$ được tính bằng reverse-mode autodiff.</p></div>
+            <div class="k-callout k-callout--note"><p class="k-callout__title">Note</p><p>Thông tin thêm, không bắt buộc.</p></div>
+            <div class="k-callout k-callout--tip"><p class="k-callout__title">Tip</p><p>Cách nhớ nhanh hoặc cách làm tốt hơn.</p></div>
+            <div class="k-callout k-callout--warn"><p class="k-callout__title">Pitfall</p><p>Hiểu lầm hay gặp: <span class="term" data-term="token">Token</span> không phải lúc nào cũng là một từ.</p></div>
+            <div class="k-callout k-callout--danger"><p class="k-callout__title">Mistake</p><p>Learning rate quá lớn làm loss nổ tung.</p></div>
+            <div class="k-callout k-callout--analogy"><p class="k-callout__title">Analogy</p><p>Embedding giống toạ độ trên bản đồ: từ nghĩa gần thì nằm gần.</p></div>
+            <div class="k-callout k-callout--deep"><p class="k-callout__title">Deep dive</p><p>$\nabla_\theta L$ được tính bằng reverse-mode autodiff.</p></div>
           </div>
         </section>
 
@@ -370,8 +370,8 @@
           <div class="k-section__head"><h3>Expand</h3></div>
           <p>Chi tiết sâu đặt ngay sau ý nó mở rộng. Nút <em lang="en">Expand all</em> (có sẵn ở mục lục khi trang có khối gập) mở tất cả để đọc liền.</p>
           <div class="g-live">
-            <details class="k-details"><summary>Vì sao cần activation phi tuyến? <span class="k-level k-level--2">Deeper</span></summary><div class="k-details__body"><p>Chồng nhiều phép tuyến tính vẫn chỉ là một phép tuyến tính: $W_2(W_1x) = (W_2W_1)x$.</p></div></details>
-            <details class="k-details k-details--deep"><summary>Chứng minh đầy đủ</summary><div class="k-details__body"><p>Dành cho người muốn đọc kỹ.</p></div></details>
+            <details class="k-details"><summary>Why a non-linear activation? <span class="k-level k-level--2">Deeper</span></summary><div class="k-details__body"><p>Chồng nhiều phép tuyến tính vẫn chỉ là một phép tuyến tính: $W_2(W_1x) = (W_2W_1)x$.</p></div></details>
+            <details class="k-details k-details--deep"><summary>Full proof</summary><div class="k-details__body"><p>Dành cho người muốn đọc kỹ.</p></div></details>
             <details class="k-reveal"><summary>Show answer</summary><div class="k-reveal__body"><p>Đáp án: 0.73.</p></div></details>
             <button class="k-btn k-btn--sm" type="button" data-k-expand-all>Expand all</button>
           </div>
@@ -388,7 +388,7 @@
             </div>
             <dialog class="k-modal" id="demo-sheet"><div class="k-modal__panel">
               <div class="k-modal__head"><h2 class="k-modal__title">Lesson details</h2></div>
-              <div class="k-modal__body"><h3>Bài toán</h3><p>Cho ba token, tính trọng số attention của token cuối.</p><h3>Công thức</h3><p>$$\alpha_{ij} = \frac{e^{s_{ij}}}{\sum_k e^{s_{ik}}}$$</p><p>Nội dung dài thì cuộn bên trong tấm đáy.</p></div>
+              <div class="k-modal__body"><h3>Problem</h3><p>Cho ba token, tính trọng số attention của token cuối.</p><h3>Formula</h3><p>$$\alpha_{ij} = \frac{e^{s_{ij}}}{\sum_k e^{s_{ik}}}$$</p><p>Nội dung dài thì cuộn bên trong tấm đáy.</p></div>
             </div></dialog>
             <dialog class="k-modal k-modal--center" id="demo-center"><div class="k-modal__panel">
               <div class="k-modal__head"><h2 class="k-modal__title">Quick note</h2></div>
@@ -545,7 +545,7 @@
           <p>Điện thoại (≤ 760px): <code>.k-controls</code> (và <code>.k-readouts</code> ngay sau) tự dính đáy màn khi hình còn trong tầm nhìn, nên kéo thanh trượt vẫn thấy hình (tắt: <code>data-k-dock="off"</code>; tự bọc: <code>div.k-viz__dock</code>; đưa điều khiển lên trên: <code>.k-viz--controls-top</code>). Chữ SVG không bé hơn 11px: vẽ lại theo bề rộng thật bằng <code>V.onResize</code> (viewBox = bề rộng, hai mẫu dưới), hoặc phóng chữ bằng <code>V.svg(box, {…, minFont: true})</code>, <code>V.minFont(svg)</code>, <code>data-k-minfont</code> trên figure (mẫu Log scale). Phần không đang nói tới: <code>.is-dim</code> (token <code>--dim</code>).</p>
           <div class="g-live">
             <figure class="k-viz" id="viz-gd">
-              <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interactive</span>Gradient Descent trên một parabol</h3>
+              <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interactive</span>Gradient Descent on a parabola</h3>
                 <div class="k-btns"><button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="step">Step</button><button class="k-btn k-btn--sm" type="button" data-act="play">Play</button><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button></div></header>
               <div class="k-viz__stage" data-stage></div>
               <div class="k-controls">
@@ -556,7 +556,7 @@
             </figure>
 
             <figure class="k-viz" id="viz-attn">
-              <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Heatmap + bars</span>Attention weights và softmax temperature</h3></header>
+              <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Heatmap + bars</span>Attention weights and softmax temperature</h3></header>
               <div class="k-viz__stage" data-stage></div>
               <div class="k-controls">
                 <label class="k-control"><span class="k-control__label">Temperature <output>1.0</output></span><input class="k-range" type="range" min="0.1" max="3" step="0.1" value="1" data-temp></label>

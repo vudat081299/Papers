@@ -60,7 +60,7 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 ```json
 "Một đoạn văn."
 {"type": "p", "class": "k-lead", "text": "Đoạn có class."}
-{"type": "h3", "id": "causal-mask", "toc": "Causal mask", "text": "Không được nhìn trước"}
+{"type": "h3", "id": "causal-mask", "toc": "Causal mask", "text": "Causal mask: no looking ahead"}
 {"type": "ul", "items": ["ý 1", {"text": "ý có id", "id": "x"}, {"blocks": ["đoạn", {"type": "code", "text": "…"}]}]}
 {"type": "ol", "items": ["bước 1", "bước 2"]}
 {"type": "inline", "text": "chữ không bọc <p> (dùng trong el có con lẫn chữ và khối)"}
@@ -70,7 +70,7 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 ### `section`
 
 ```json
-{"type": "section", "id": "intuition", "level": 1, "title": "Attention tính bằng tay", "toc": "Intuition", "blocks": [ … ]}
+{"type": "section", "id": "intuition", "level": 1, "title": "Intuition: attention by hand", "toc": "Intuition", "blocks": [ … ]}
 ```
 → `section.k-section#intuition > div.k-section__head > (span.k-level.k-level--1 "Basics") + h2[data-toc]`, rồi các khối.
 `level` 1/2/3 = Basics/Deeper/Expert (bỏ thì không có nhãn; `levelLabel` đổi chữ). `titleId`: id cho h2.
@@ -97,15 +97,16 @@ Mỗi mục: JSON → markup dựng ra (rút gọn).
 ### `callout` (cả ví von)
 
 ```json
-{"type": "callout", "kind": "analogy", "title": "Ví von", "blocks": ["…", "**Chỗ ví von không khớp:** …"]}
+{"type": "callout", "kind": "analogy", "title": "Analogy", "blocks": ["…", "**Chỗ ví von không khớp:** …"]}
 ```
 → `div.k-callout.k-callout--analogy > p.k-callout__title + …`. `kind`: `note`, `tip`, `warn`, `danger`, `analogy`, `deep`.
+`title` bằng tiếng Anh: `Note`, `Tip`, `Pitfall`, `Mistake`, `Analogy`, `Deep dive`; nói rõ thêm thì nối bằng ` · ` (`Pitfall · …`).
 
 ### `compare`, `flow`, `defs`
 
 ```json
 {"type": "compare", "items": [{"kind": "bad", "blocks": [{"type": "h4", "text": "RNN"}, "…"]}, {"kind": "good", "blocks": ["…"]}]}
-{"type": "flow", "arrows": true, "items": [{"title": "Trước", "text": "[05 Tokenization](05-tokens-embeddings.html) …"}, {"title": "Chương này", "on": true, "text": "…"}]}
+{"type": "flow", "arrows": true, "items": [{"title": "Before", "text": "[05 Tokenization](05-tokens-embeddings.html) …"}, {"title": "This chapter", "on": true, "text": "…"}]}
 {"type": "defs", "items": [["Token", "mẩu chữ"], ["Vector", "dãy số"]]}
 ```
 → `div.k-compare > div.k-compare__bad|good`; `ol.k-flow.k-flow--arrows > li(.is-on) > b + chữ` (hoặc `blocks`); `dl.k-defs > dt + dd`.
@@ -141,7 +142,7 @@ Không có `sheet` → bảng được bọc `div.k-tablewrap[data-k-scroll-x]` 
 {"type": "tabs", "tabs": [{"label": "1 · Scores", "blocks": ["…"]}, {"label": "2 · Softmax", "blocks": ["…"]}]}
 {"type": "stepper", "id": "mech-steps", "label": "One attention layer, step by step",
  "steps": [{"title": "1 · Input", "text": "$X$ = …"}, {"title": "2 · Project", "blocks": ["…", "…"]}]}
-{"type": "details", "deep": true, "summary": "Đếm parameter", "blocks": [ … ]}
+{"type": "details", "deep": true, "summary": "Counting parameters", "blocks": [ … ]}
 ```
 → `div.k-tabs > div.k-tabs__list > button.k-tabs__tab…` + `div.k-tabs__panel…` (`default` → `data-k-tab-default`);
 `div.k-stepper#id[aria-label] > ol.k-stepper__steps > li.k-stepper__step > h4.k-stepper__title + …` (cấp tiêu đề tự chỉnh: một cấp dưới
@@ -161,7 +162,7 @@ tiêu đề gần nhất phía trước, ví dụ stepper ngay dưới h2 của 
 {"type": "papers", "items": [{"year": 2017, "venue": "NIPS", "title": "Attention Is All You Need", "href": "https://arxiv.org/abs/1706.03762",
   "authors": "Ashish Vaswani, …", "gist": "Một câu đóng góp.", "chips": ["Transformer", {"text": "Further reading", "variant": "outline"}],
   "notes": "paper-transformer"}]}
-{"type": "modal", "id": "paper-transformer", "title": "Attention Is All You Need (2017)", "blocks": [{"type": "h3", "text": "Vấn đề"}, "…"]}
+{"type": "modal", "id": "paper-transformer", "title": "Attention Is All You Need (2017)", "blocks": [{"type": "h3", "text": "Problem"}, "…"]}
 ```
 → `div.k-papers > article.k-paper > div.k-paper__year(<small>venue) + div > h3.k-paper__title > a[target=_blank][lang=en] +
 p.k-paper__authors[lang=en] + p.k-paper__gist + div.k-paper__tags(span.k-chip…, button[data-k-open=notes] "Paper notes")`
