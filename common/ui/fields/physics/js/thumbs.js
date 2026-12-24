@@ -23,6 +23,14 @@ Kit.thumbs.add(function (d) {
       return rep(3, function (i) { return line(a, 16 + i * 20, b, 16 + i * 20, i === 2 ? 'axis' : 'grid', i === 2 ? 1 : .75) + tb(a - 8, 16 + i * 20, 5, 'mute', 2); }) + rep(3, function (i) { return line(a, 78 + i * 17, b, 78 + i * 17, i === 2 ? 'axis' : 'grid', i === 2 ? 1 : .75) + tb(a - 8, 78 + i * 17, 5, 'mute', 2); }) +
         P(D('M', a, 112, 'L', X(3), vy(3), 'H', cx, 'V', 112, 'Z'), { f: 'g2', fo: .6 }) + line(cx, 13, cx, 112, 'ink', 1, '3 3') +
         P(curve(xt, a, b, 60), { s: 'g4', w: 2.3 }) + P(D('M', a, 112, 'L', X(3), vy(3), 'L', X(7), vy(7), 'L', b, 112), { s: 'g4', w: 2.3 }) + halo(cx, xt(cx), 4.2) + halo(cx, vy(5.2), 4.2);
+    },
+    'phys-projectile': function () {   // ba góc ném cùng tốc độ, vận tốc và hai thành phần trên đường cao nhất
+      var k = 155, y0 = 110, x0 = 18;
+      function q(deg) { var t = Math.tan(deg * Math.PI / 180), c = Math.cos(deg * Math.PI / 180); return { R: k * Math.sin(2 * deg * Math.PI / 180), y: function (x) { var u = x - x0; return y0 - (u * t - u * u / (2 * k * c * c)); } }; }
+      var A = q(30), B = q(45), Z = q(62), px = x0 + 34, py = Z.y(px), pts = [];
+      for (var i = 1; i < 8; i++) pts.push(x0 + Z.R * i / 8);
+      return R(14, y0, 172, 4, 2, { f: 'g2' }) + P(curve(A.y, x0, x0 + A.R), { s: 'g3', w: 1.4 }) + P(curve(B.y, x0, x0 + B.R), { s: 'g3', w: 1.4 }) + P(curve(Z.y, x0, x0 + Z.R), { s: 'g4', w: 2.4 }) +
+        map(pts, function (x) { return dot(x, Z.y(x), 2.7, 'g4'); }) + arrow(px, py, px + 25, py, 'g4', 1.4, 5) + arrow(px, py, px, py - 27, 'g4', 1.4, 5) + arrow(px, py, px + 25, py - 27, 'a', 2.4, 6.5) + halo(px, py, 5) + R(x0 + Z.R - 3, y0 - 3, 6, 6, 1.5, { f: 'g4', s: 'card', w: 1 });
     }
   };
 });

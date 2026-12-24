@@ -1,0 +1,6 @@
+/* PROJECTILE — quỹ đạo trên hai trục cùng tỉ lệ. JS: js/projectile.js */
+.k-phys-projectile { --k-reserve: 712px; }
+@media (max-width: 640px) { .k-phys-projectile { --k-reserve: 635px; } }
+.k-phys-projectile__ground { fill: color-mix(in oklab, var(--viz-3) 34%, var(--viz-card)); }
+.k-phys-projectile__stand { fill: var(--viz-card); stroke: var(--viz-axis); stroke-width: 1.25; }
+.k-phys-projectile__drop { stroke: var(--viz-axis); stroke-width: 1; stroke-dasharray: 3 3; }

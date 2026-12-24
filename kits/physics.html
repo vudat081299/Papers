@@ -133,6 +133,37 @@
               </div>
               <p><a href="../kit-reference.html?field=physics#motion" lang="en">Full API reference</a></p>
             </template>
+            <template id="projectile" data-title="Projectile motion" data-thumb="phys-projectile" data-keywords="nem xien nem ngang quy dao parabol tam xa do cao cuc dai van toc goc nem projectile trajectory range launch angle">
+              <p>Quỹ đạo của vật bị ném, vận tốc và hai thành phần ở từng lúc. Các chấm cách đều nhau về thời gian.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Launch angles compared" data-files="fields/physics/js/projectile.js · fields/physics/css/projectile.css">
+                <figure class="k-viz k-phys-projectile">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Projectile motion</span>Same speed, different angles</h3></header>
+                  <script type="application/json">
+                  {
+                    "speed": 20,
+                    "angle": { "value": 60, "min": 15, "max": 75 },
+                    "compare": [30, 45]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">30° và 60° rơi cùng một chỗ, 45° bay xa nhất. Thành phần ngang của vận tốc không đổi suốt đường bay.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="From a height, with a target">
+                <figure class="k-viz k-phys-projectile">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Projectile motion</span>Free throw</h3></header>
+                  <script type="application/json">
+                  {
+                    "speed": { "value": 7, "min": 6, "max": 8, "step": 0.1 },
+                    "angle": { "value": 60, "min": 35, "max": 70 },
+                    "height": 2.1,
+                    "target": { "x": 4.2, "y": 3.05, "name": "Hoop" }
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Vành rổ cao 3.05 m, cách vạch ném phạt khoảng 4.2 m. Có nhiều cặp tốc độ và góc cùng vào rổ. Hình bỏ qua lực cản không khí.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=physics#projectile" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

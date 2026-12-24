@@ -87,3 +87,28 @@ Dùng cho chuyển động thẳng theo từng đoạn, rơi tự do, bài toán
 
 - Đoạn đen trên x–t là tiếp tuyến (độ dốc = v). Vùng tô dưới v–t là độ dời từ lúc 0.
 - Vật hết đoạn trước vật kia thì đi tiếp với vận tốc cuối.
+
+### Projectile motion — `css/projectile.css`, `js/projectile.js` <!-- #projectile -->
+
+Demo: [kits/physics.html#projectile](../../../../kits/physics.html#projectile)
+
+Dùng cho ném xiên, ném ngang, so các góc ném. Không có lực cản.
+
+```html
+<figure class="k-viz k-phys-projectile">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Projectile motion</span>Off a cliff</h3></header>
+  <script type="application/json">
+  { "speed": { "value": 10, "min": 2, "max": 15 }, "angle": 0, "height": 20 }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `speed`, `angle` | m/s, độ so với phương ngang |
+| `height` | độ cao chỗ ném, m |
+| `g` | đổi thiên thể, ví dụ `1.62` cho Mặt Trăng |
+| `compare` | các góc vẽ mờ để so, tối đa 5 |
+| `target` | `{x, y, name}`: đích; số dưới hình cho biết bay cao hay thấp hơn đích |
+
+- Hai trục cùng tỉ lệ nên góc trên hình là góc thật. Các chấm cách đều nhau về thời gian.
