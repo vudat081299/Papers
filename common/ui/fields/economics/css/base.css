@@ -12,7 +12,7 @@
 .k-econ-table thead :is(th, td) { padding: 4px 0 4px var(--s2); color: var(--ink-3); font: 500 11px/1.4 var(--mono); }
 .k-econ-table tbody th { color: var(--ink-2); font-weight: 450; text-align: left; }
 .k-econ-table tbody td { padding-left: var(--s2); color: var(--ink); font: 500 13px/1.35 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.k-econ-table tbody td:nth-child(2):not(:last-child) { color: var(--ink-3); }
+.k-econ-table--before tbody td:nth-child(2) { color: var(--ink-3); }
 .k-econ-table tbody tr { height: 31px; transition: background var(--dur) var(--ease); }
 .k-econ-table tbody tr:last-child > * { border-bottom: 0; }
 .k-econ-table tr.is-sum > * { border-top: 1px solid var(--line-btn); color: var(--ink); font-weight: 650; }

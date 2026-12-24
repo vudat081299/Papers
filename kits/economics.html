@@ -93,6 +93,69 @@
               </div>
               <p><a href="../kit-reference.html?field=economics#market" lang="en">Full API reference</a></p>
             </template>
+            <template id="ppf" data-title="Production possibilities" data-thumb="econ-ppf" data-keywords="ppf duong gioi han kha nang san xuat chi phi co hoi loi the so sanh opportunity cost comparative advantage ricardo trade thuong mai tang truong">
+              <p>Muốn thêm một thứ thì phải bỏ bao nhiêu thứ kia. Kéo chấm vào trong, ra ngoài, hoặc dọc theo đường.</p>
+              <div class="k-specimen k-specimen--plain" data-label="One economy, from a table" data-files="fields/economics/js/ppf.js · fields/economics/css/ppf.css">
+                <figure class="k-viz k-econ-ppf">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Production possibilities</span>Butter or guns</h3></header>
+                  <script type="application/json">
+                  {
+                    "goods": ["Butter", "Guns"],
+                    "units": ["million pounds", "thousand"],
+                    "economies": [{ "points": [[0, 15], [1, 14], [2, 12], [3, 9], [4, 5], [5, 0]] }],
+                    "at": [2]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Bảng số của ví dụ kinh điển trong giáo trình Economics của Samuelson. Mỗi đơn vị bơ sau đắt hơn đơn vị trước: 1, 2, 3, 4 rồi 5 nghìn khẩu súng.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Two countries, comparative advantage" data-files="fields/economics/js/ppf.js · fields/economics/css/ppf.css">
+                <figure class="k-viz k-econ-ppf">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Production possibilities</span>England and Portugal</h3></header>
+                  <script type="application/json">
+                  {
+                    "goods": ["Cloth", "Wine"],
+                    "economies": [
+                      { "name": "England", "max": [36, 30] },
+                      { "name": "Portugal", "max": [40, 45] }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số công lao động của Ricardo (1817): một đơn vị vải cần 100 người ở Anh, 90 ở Bồ Đào Nha; một đơn vị rượu cần 120 và 80. Hình cho mỗi nước 3,600 người. Bồ Đào Nha giỏi hơn ở cả hai, vậy mà bấm <b lang="en">Specialise</b> thì tổng số vải giữ nguyên còn rượu tăng.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=economics#ppf" lang="en">Full API reference</a></p>
+            </template>
+            <template id="costs" data-title="Cost curves" data-thumb="econ-costs" data-keywords="chi phi bien trung binh mc atc avc mr doanh thu loi nhuan toi da canh tranh hoan hao doc quyen monopoly perfect competition shut down dong cua hang firm">
+              <p>Hãng nên làm bao nhiêu: tới chỗ MR = MC, miễn là giá còn bù được AVC. Kéo vạch sản lượng, hoặc đổi giá và chi phí cố định.</p>
+              <div class="k-specimen k-specimen--plain" data-label="A price taker" data-files="fields/economics/js/costs.js · fields/economics/css/costs.css">
+                <figure class="k-viz k-econ-costs">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Cost curves</span>A small bakery</h3></header>
+                  <script type="application/json">
+                  {
+                    "cost": { "fixed": 120, "linear": 12, "quadratic": -0.9, "cubic": 0.04 },
+                    "price": 24,
+                    "unit": "cakes per day", "currency": "$"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Kéo giá xuống dưới đáy ATC: tiệm lỗ nhưng vẫn mở. Xuống dưới đáy AVC: đóng cửa thì lỗ ít hơn, vì chỉ mất phần cố định.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="A monopolist" data-files="fields/economics/js/costs.js · fields/economics/css/costs.css">
+                <figure class="k-viz k-econ-costs">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Cost curves</span>The only ferry to the island</h3></header>
+                  <script type="application/json">
+                  {
+                    "cost": { "fixed": 48, "linear": 4, "quadratic": 0.5 },
+                    "demand": { "intercept": 40, "slope": -1 },
+                    "unit": "trips per week", "currency": "$"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. MR dốc gấp đôi đường cầu, nên sản lượng dừng sớm hơn chỗ cầu gặp MC. Phần gạch chéo là tổn thất vô ích.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=economics#costs" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

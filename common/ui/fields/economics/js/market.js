@@ -26,7 +26,7 @@ Kit.define('econ-market', function (Kit) {
     if (pol.kind !== 'none') { f.need(KIND[pol.kind], '"policy.kind" là một trong: tax, subsidy, ceiling, floor.'); amount[pol.kind] = pol.amount; }
     function money(v) { return E.money(v, cur); }
 
-    var box = E.split(f.stage), tab = E.table(['', 'Before', 'Now'], 'Prices, quantity and surplus before and now');
+    var box = E.split(f.stage), tab = E.table(['', 'Before', 'Now'], 'Prices, quantity and surplus before and now', true);
     box.side.appendChild(tab);
     var sl = {};
     ['demand', 'supply'].forEach(function (k) {

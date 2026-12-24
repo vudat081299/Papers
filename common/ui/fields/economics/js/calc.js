@@ -1,6 +1,6 @@
 /* fields/economics/js/calc.js — phần tính của mọi component Economics, không đụng DOM. Kit.econCalc.*; bài tự kiểm: node common/ui/fields/economics/tools/check.cjs
    market(d)     cung, cầu tuyến tính: cân bằng, thuế, trợ cấp, giá trần, giá sàn, thặng dư, tổn thất vô ích
-   frontier(e), standing(f, x, y)   đường giới hạn khả năng sản xuất, chi phí cơ hội
+   frontier(e), standing(f, x, y), specialise(fs, X)   đường giới hạn khả năng sản xuất, chi phí cơ hội
    firm(d)       chi phí bậc ba, giá cho sẵn hoặc đường cầu của người độc quyền: sản lượng tốt nhất
    game(d)       best response, chiến lược trội, cân bằng Nash thuần và hỗn hợp, kết cục kém cả hai
    lorenz(s)     điểm của đường Lorenz, hệ số Gini
@@ -59,18 +59,19 @@ Kit.define('econ-calc', function () {
   function qe(p, q, b) { return q ? p / q / b : NaN; }   // độ co giãn tại điểm: (dQ/dP)·(P/Q)
 
   /* ---- PPF. e: {max: [X, Y], bow} đường (x/X)^bow + (y/Y)^bow = 1 (bow 1: thẳng, 2: cung elip), hoặc {points: [[x, y]…]} nối các điểm đã cho.
-     → {X, Y, y(x), cost(x) = số Y phải bỏ cho thêm một X ngay tại đó, pts} */
+     → {X, Y, y(x), cost(x): số Y phải bỏ để thêm một X từ chỗ ấy, back(x): số X phải bỏ để thêm một Y (khác nhau ở chỗ gãy khúc; NaN, ∞ khi không thêm được), pts} */
   function frontier(e, grow) {
     var g = grow || [1, 1];
     if (e.points) {
       var p = e.points.map(function (q) { return [q[0] * g[0], q[1] * g[1]]; }).sort(function (a, b) { return a[0] - b[0]; }), n = p.length;
       var seg = function (x) { for (var i = 1; i < n - 1; i++) if (x < p[i][0] - 1e-9) return i; return n - 1; };
       var sl = function (i) { return (p[i][1] - p[i - 1][1]) / (p[i][0] - p[i - 1][0]); };
-      return { X: p[n - 1][0], Y: p[0][1], pts: p, y: function (x) { var i = seg(x); return p[i - 1][1] + sl(i) * (x - p[i - 1][0]); }, cost: function (x) { return tidy(-sl(seg(x))); } };
+      return { X: p[n - 1][0], Y: p[0][1], pts: p, y: function (x) { var i = seg(x); return p[i - 1][1] + sl(i) * (x - p[i - 1][0]); }, cost: function (x) { return x >= p[n - 1][0] - 1e-9 ? NaN : tidy(-sl(seg(x))); }, back: function (x) { if (x <= p[0][0] + 1e-9) return NaN; for (var i = 1; i < n - 1; i++) if (x <= p[i][0] + 1e-9) break; return -1 / sl(i); } };
     }
     var X = e.max[0] * g[0], Y = e.max[1] * g[1], b = e.bow || 1;
+    function cost(x) { if (b === 1) return Y / X; var u = x / X; return u >= 1 ? Infinity : Y / X * Math.pow(u, b - 1) * Math.pow(1 - Math.pow(u, b), 1 / b - 1); }
     return { X: X, Y: Y, y: function (x) { return Y * Math.pow(Math.max(0, 1 - Math.pow(x / X, b)), 1 / b); },
-      cost: function (x) { if (b === 1) return Y / X; var u = x / X; return u >= 1 ? Infinity : Y / X * Math.pow(u, b - 1) * Math.pow(1 - Math.pow(u, b), 1 / b - 1); } };
+      cost: cost, back: function (x) { return 1 / cost(x); } };
   }
   /** 'on' trên đường, 'in' bên trong (còn dư nguồn lực), 'out' ngoài tầm. tol: sai số theo phần của Y. */
   function standing(f, x, y, tol) {
@@ -79,8 +80,15 @@ Kit.define('econ-calc', function () {
     return Math.abs(k) <= t ? 'on' : k < 0 ? 'in' : 'out';
   }
 
+  /** Phân công theo lợi thế so sánh: giữ nguyên tổng X, giao X cho nơi có chi phí cơ hội thấp nhất trước → [x của từng nền kinh tế]. Chỉ đúng khi đường thẳng (chi phí không đổi). */
+  function specialise(fs, totalX) {
+    var out = fs.map(function () { return 0; }), left = totalX;
+    fs.map(function (f, i) { return i; }).sort(function (a, b) { return fs[a].cost(0) - fs[b].cost(0); }).forEach(function (i) { out[i] = Math.min(fs[i].X, left); left = tidy(left - out[i]); });
+    return out;
+  }
+
   /* ---- Hãng. d.cost {fixed, linear, quadratic, cubic}: TC = F + a·Q + b·Q² + c·Q³ (c ≥ 0). Giá cho sẵn: d.price; độc quyền: d.demand {intercept, slope} (P = A + B·Q, B < 0).
-     Tối ưu: MR = MC ở nhánh MC đang lên, rồi so với đóng cửa (P < AVC thì Q = 0). → {Q, P, mc, atc, avc, mr, d (hàm), profit, state: 'profit' | 'break-even' | 'loss' | 'shut', minAvc, minAtc, comp (độc quyền: Q khi P = MC), dwl} */
+     Tối ưu: MR = MC ở nhánh MC đang lên, rồi so với đóng cửa (P < AVC thì Q = 0). → {Q, P, mc, atc, avc, mr, d (hàm), profit, state: 'profit' | 'break-even' | 'loss' | 'shut', minAvc, minAtc, comp (độc quyền: Q khi P = MC), waste(q), dwl = waste(Q)} */
   function firm(d) {
     var c = d.cost, F = c.fixed || 0, a = c.linear || 0, b = c.quadratic || 0, k = c.cubic || 0, mono = !!d.demand;
     var A = mono ? d.demand.intercept : d.price, B = mono ? d.demand.slope : 0;
@@ -106,7 +114,8 @@ Kit.define('econ-calc', function () {
     o.state = !q ? 'shut' : Math.abs(o.best) < 1e-6 * Math.max(1, o.tc(q)) ? 'break-even' : o.best > 0 ? 'profit' : 'loss';
     if (mono) {
       o.comp = root(1);
-      o.dwl = q ? (o.p(q) + o.p(o.comp)) / 2 * (o.comp - q) - (o.vc(o.comp) - o.vc(q)) : 0;
+      o.waste = function (x) { return tidy((o.p(x) + o.p(o.comp)) / 2 * (o.comp - x) - (o.vc(o.comp) - o.vc(x))); };   // ∫ (cầu − MC) từ x tới comp
+      o.dwl = o.waste(q);
     }
     return o;
   }
@@ -200,5 +209,5 @@ Kit.define('econ-calc', function () {
     return o;
   }
 
-  return { sum: sum, market: market, frontier: frontier, standing: standing, firm: firm, game: game, lorenz: lorenz, statement: statement, cash: cash, irr: irr, circular: circular };
+  return { sum: sum, market: market, frontier: frontier, standing: standing, specialise: specialise, firm: firm, game: game, lorenz: lorenz, statement: statement, cash: cash, irr: irr, circular: circular };
 });

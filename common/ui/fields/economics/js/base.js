@@ -7,7 +7,7 @@
    E.split(stage)                  → {pic, side}: hình bên trái, bảng số bên phải; màn hẹp thì xếp dọc
    E.board(f, pic, {h, paint, label})   svg vẽ lại theo bề rộng; paint(svg, w, h) chạy sau khi xoá; h: số hoặc hàm(w). → {svg, paint}. Giữ focus theo data-drag, data-key
    E.chip(svg, x, y, text, o)      V.chip đè lên trục: số của trục nằm dưới nó được giấu
-   E.table(head, caption)          bảng số; .fill([{cells, color, kind, on, sum, pick, label}]) — kind: mẫu nét của .k-swatch
+   E.table(head, caption, before)  bảng số (before: cột số đầu là mốc so sánh, chữ nhạt); .fill([{cells, color, kind, on, sum, pick, label}]) — kind: mẫu nét của .k-swatch
    E.slider({label, min, max, step, value, fmt, on})   → {el, set(v), get(), range(min, max, step), input}
    E.drag(svg, {move(key, point, from), key(key, dx, dy)})   kéo phần tử có data-drag bằng chuột, ngón tay (toạ độ viewBox), phím mũi tên (Shift: 5 bước) */
 Kit.define('econ', function (Kit) {
@@ -22,7 +22,7 @@ Kit.define('econ', function (Kit) {
     return s.indexOf('.') < 0 ? s : s.replace(/\.?0+$/, '');
   };
   E.money = function (v, cur, d) {
-    if (v == null || isNaN(v)) return '—';
+    if (v == null || !isFinite(v)) return '—';
     var c = cur == null ? '$' : cur, a = Math.abs(v), s = d == null && a < 1000 && Math.abs(a - Math.round(a)) > .005 ? V.fmt(a, 2) : E.num(a, d == null ? 0 : d), neg = v < 0 && /[1-9]/.test(s) ? '−' : '';
     return neg + (/^\s/.test(c) ? s + c : c + s);
   };
@@ -60,8 +60,8 @@ Kit.define('econ', function (Kit) {
     return g;
   };
 
-  E.table = function (head, caption) {
-    var body = Kit.h('tbody'), t = Kit.h('table', { class: 'k-econ-table' }, [Kit.h('caption', { class: 'k-sr' }, caption), Kit.h('thead', null, Kit.h('tr', null, head.map(function (h, i) { return Kit.h(h ? 'th' : 'td', h ? { scope: 'col' } : null, h || ''); }))), body]);
+  E.table = function (head, caption, before) {
+    var body = Kit.h('tbody'), t = Kit.h('table', { class: 'k-econ-table' + (before ? ' k-econ-table--before' : '') }, [Kit.h('caption', { class: 'k-sr' }, caption), Kit.h('thead', null, Kit.h('tr', null, head.map(function (h, i) { return Kit.h(h ? 'th' : 'td', h ? { scope: 'col' } : null, h || ''); }))), body]);
     t.fill = function (rows) {
       var had = Kit.$$('button', body).indexOf(document.activeElement);
       body.replaceChildren.apply(body, rows.map(function (r) {

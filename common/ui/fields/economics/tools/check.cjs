@@ -38,8 +38,11 @@ eq('thuế bóp chết thị trường', mk({ kind: 'tax', amount: 12 }).Q, 0); 
 /* PPF. Đường thẳng 36 vải, 30 rượu: một vải = 30/36 rượu. Cung elip 10 × 10 tại x = 6: y 8, chi phí = x/y = 0.75 */
 let f = E.frontier({ max: [36, 30] }); eq('thẳng y', f.y(18), 15); eq('thẳng cost', f.cost(18), 30 / 36);
 f = E.frontier({ max: [10, 10], bow: 2 }); eq('elip y', f.y(6), 8); eq('elip cost', f.cost(6), .75); eq('trong', E.standing(f, 5, 5), 'in'); eq('trên', E.standing(f, 6, 8), 'on'); eq('ngoài', E.standing(f, 8, 8), 'out'); eq('ngoài X', E.standing(f, 11, 0), 'out');
-f = E.frontier({ points: [[0, 15], [1, 14], [2, 12], [3, 9], [4, 5], [5, 0]] }); eq('điểm y', f.y(2.5), 10.5); eq('điểm cost', f.cost(2), 3); eq('điểm cost đầu', f.cost(0), 1); eq('điểm cost cuối', f.cost(5), 5);
+f = E.frontier({ points: [[0, 15], [1, 14], [2, 12], [3, 9], [4, 5], [5, 0]] }); eq('điểm y', f.y(2.5), 10.5); eq('điểm cost', f.cost(2), 3); eq('điểm cost đầu', f.cost(0), 1); eq('hết đường', isNaN(f.cost(5)), true); eq('thêm súng từ 2 bơ: 1 bơ cho 2 khẩu', f.back(2), .5); eq('thêm súng từ 5 bơ', f.back(5), .2); eq('hết súng', isNaN(f.back(0)), true);
 f = E.frontier({ max: [10, 10], bow: 2 }, [2, 1]); eq('tăng trưởng', f.y(12), 8);
+
+/* Ricardo, mỗi nước 3,600 công: Anh 36 vải / 30 rượu, Bồ Đào Nha 40 / 45. Chi phí một vải 0.8333 và 1.125 rượu. Giữ 38 vải: Anh làm cả 36, Bồ Đào Nha 2 → rượu 45·(1 − 2/40) = 42.75 thay vì 37.5 */
+{ const en = E.frontier({ max: [36, 30] }), pt = E.frontier({ max: [40, 45] }); eq('vải Anh', en.cost(0), 100 / 120); eq('vải Bồ', pt.cost(0), 90 / 80); eq('chia việc', E.specialise([en, pt], 38).join(), '36,2'); eq('rượu trước', en.y(18) + pt.y(20), 37.5); eq('rượu sau', en.y(36) + pt.y(2), 42.75); }
 
 /* Hãng. TC = 120 + 12Q − 0.9Q² + 0.04Q³. MC(20) = 12 − 36 + 48 = 24, AVC(20) = 10, ATC(20) = 16: giá 24 → Q 20, lãi 160 */
 const cost = { fixed: 120, linear: 12, quadratic: -.9, cubic: .04 }, C = (price) => E.firm({ cost, price });

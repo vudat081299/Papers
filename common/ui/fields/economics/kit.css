@@ -1,3 +1,5 @@
 /* Bộ UI Economics — chỉ có @import; mỗi component một file ở css/. Gắn sau common/ui/kit.css. */
 @import url("css/base.css");
 @import url("css/market.css");
+@import url("css/ppf.css");
+@import url("css/costs.css");

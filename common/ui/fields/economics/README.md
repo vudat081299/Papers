@@ -44,3 +44,56 @@ Dùng cho cân bằng thị trường, dịch đường, thuế, trợ cấp, gi
 
 - Thặng dư khi thiếu hàng tính theo giả định người trả giá cao nhất mua được trước; khi thừa hàng: người bán chi phí thấp nhất bán được trước.
 - Cột Before là thị trường gốc, chưa dịch đường, chưa có chính sách.
+
+### Production possibilities — `css/ppf.css`, `js/ppf.js` <!-- #ppf -->
+
+Demo: [kits/economics.html#ppf](../../../../kits/economics.html#ppf)
+
+Dùng cho chi phí cơ hội, nguồn lực để không, tăng trưởng, lợi thế so sánh. Chấm kéo được: trên đường, bên trong, hoặc ngoài tầm.
+
+```html
+<figure class="k-viz k-econ-ppf">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Production possibilities</span>Fish and coconuts</h3></header>
+  <script type="application/json">
+  { "goods": ["Fish", "Coconuts"], "economies": [{ "max": [40, 60], "bow": 2 }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `goods` | hai mặt hàng; mục đầu ở trục ngang |
+| `units` | đơn vị ghi trong ngoặc ở hai trục |
+| `economies[]` | một hoặc hai nền kinh tế. `max`: `[X, Y]` khi dồn hết cho một thứ; `bow`: 1 là đường thẳng, lớn hơn thì cong ra ngoài |
+| `economies[].points` | thay cho `max`: bảng `[[x, y], …]`, nối bằng đoạn thẳng |
+| `economies[].name` | tên, cần khi có hai |
+| `at` | vị trí lúc mở trang, mỗi nền kinh tế một mục: `x` (nằm trên đường) hoặc `[x, y]` |
+| `growth` | hai thanh trượt năng lực sản xuất; mặc định có khi chỉ một nền kinh tế |
+
+- Hai đường thẳng thì có nút Specialise: giữ nguyên tổng mặt hàng đầu, giao nó cho nơi có chi phí cơ hội thấp hơn trước.
+- Ở chỗ gãy khúc của `points`, chi phí của hai chiều khác nhau: mỗi chiều tính theo đoạn sắp đi qua.
+
+### Cost curves — `css/costs.css`, `js/costs.js` <!-- #costs -->
+
+Demo: [kits/economics.html#costs](../../../../kits/economics.html#costs)
+
+Dùng cho quyết định sản lượng của một hãng: MR = MC, lãi, lỗ, đóng cửa; hãng nhận giá hoặc độc quyền.
+
+```html
+<figure class="k-viz k-econ-costs">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Cost curves</span>A small bakery</h3></header>
+  <script type="application/json">
+  { "cost": { "fixed": 120, "linear": 12, "quadratic": -0.9, "cubic": 0.04 }, "price": 24, "unit": "cakes per day" }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `cost` | TC = fixed + linear·Q + quadratic·Q² + cubic·Q³. MC phải tăng khi Q lớn |
+| `price` | giá thị trường; hãng nhận giá, MR = P |
+| `demand` | thay cho `price`: `{"intercept", "slope"}`, hãng độc quyền; thêm MR và tổn thất vô ích |
+| `output` | sản lượng lúc mở trang; bỏ thì là sản lượng tốt nhất |
+| `unit`, `currency`, `max` | như Supply and demand |
+
+- Đáy AVC ở Q = −quadratic / (2·cubic). Muốn đường AVC chữ U thì `quadratic` âm, `cubic` dương.
