@@ -21,7 +21,7 @@ Live: <https://vudat081299.github.io/Papers/>
 | `kit.html` | trang mẫu sống của mọi component |
 | `kits/` | trang mẫu của từng bộ UI theo ngành (`common/ui/fields/<ngành>/`) |
 | `templates/` | khuôn: `page.html` (page một file), `chapter.html` (chương), `chapter.json` (chữ), `viz.js` (JS một hình), `field.html` (trang ngành) |
-| `tools/` | `check.cjs` (kiểm mọi thứ vừa đổi), `smoke.cjs` (đo trang), `check-ui.cjs` (chụp, đo độ đứng yên), `kit-catalog.cjs` (sinh bảng component), `snapshot-text.cjs` + `compare-snapshots.cjs` (so chữ trước / sau), `html-to-content.cjs` (tách trang HTML cũ ra JSON) |
+| `tools/` | `check.cjs` (kiểm mọi thứ vừa đổi), `smoke.cjs` (đo trang), `check-ui.cjs` (chụp, đo độ đứng yên), `ui-audit.cjs` (tìm UI ngoài kit), `kit-catalog.cjs` (sinh bảng component), `snapshot-text.cjs` + `compare-snapshots.cjs` (so chữ trước / sau), `html-to-content.cjs` (tách trang HTML cũ ra JSON) |
 
 Luật cho người và agent sửa repo: [CLAUDE.md](CLAUDE.md). Việc dở: [HANDOFF.md](HANDOFF.md).
 
@@ -31,6 +31,7 @@ Luật cho người và agent sửa repo: [CLAUDE.md](CLAUDE.md). Việc dở: [
 python3 -m http.server 8000        # ở gốc repo, rồi mở http://localhost:8000/
 node tools/check.cjs               # kiểm mọi trang bị ảnh hưởng bởi phần chưa push; tự mở server
 node tools/check-ui.cjs shot 'kits/biology.html#punnett' /tmp/x.png --sheet   # (server đang chạy) chụp; phép đo khác: đầu file
+node tools/ui-audit.cjs            # (server đang chạy) nút, ô tích, ô nhập, bảng không lấy từ kit, bo góc hay chiều cao ngoài thang
 node tools/smoke.cjs               # (server đang chạy) đo mọi trang: lỗi console, request ra host không khai báo, tràn ngang
 node tools/smoke.cjs llm-foundations/index.html --timeout 120000   # vài trang; chờ mỗi lần mở trang tối đa 120 s
 node tools/snapshot-text.cjs /tmp/snap-a                           # chụp chữ mọi trang (trước khi đổi cấu trúc)

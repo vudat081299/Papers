@@ -19,7 +19,7 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 | `kit.html` | trang mẫu | mỗi component một mục, bản chạy + HTML để chép |
 | `kit-reference.html` | trang API | đọc `common/ui/README.md` và `CONTENT-SCHEMA.md` lúc chạy; sửa chữ thì sửa file `.md` |
 | `templates/` | khuôn | `page.html` (page một file), `chapter.html` (chương LLM), `chapter.json` (nội dung của cả hai), `viz.js` (JS một hình), `field.html` (trang ngành) |
-| `tools/` | công cụ | `check.cjs` kiểm mọi thứ vừa đổi; `smoke.cjs` đo trang; `check-ui.cjs` chụp, đo tấm, CLS, kéo, khe; `kit-catalog.cjs` sinh bảng component; `snapshot-text.cjs` + `compare-snapshots.cjs` so chữ trước / sau; `html-to-content.cjs` tách nội dung trang cũ ra JSON |
+| `tools/` | công cụ | `check.cjs` kiểm mọi thứ vừa đổi; `smoke.cjs` đo trang; `check-ui.cjs` chụp, đo tấm, CLS, kéo, khe; `ui-audit.cjs` tìm UI ngoài kit; `kit-catalog.cjs` sinh bảng component; `snapshot-text.cjs` + `compare-snapshots.cjs` so chữ trước / sau; `html-to-content.cjs` tách nội dung trang cũ ra JSON |
 
 Thư mục mới ở gốc thì thêm một dòng ở đây.
 
@@ -140,6 +140,7 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 - `node tools/check.cjs` phải sạch: kiểm mọi trang bị ảnh hưởng bởi phần chưa push. `--since HEAD`: chỉ phần chưa commit; `--quick`: nhanh, bỏ đo dáng;
   `--list`: xem sẽ chạy gì. Sửa kit chung thì mất vài phút: chạy nền hoặc `--quick` lúc đang làm.
 - Đo riêng một thứ: phần đầu file `tools/check-ui.cjs`. Cả repo: `node tools/smoke.cjs` (`README.md`, mục Chạy ở máy).
+- `node tools/ui-audit.cjs <trang>` phải sạch: nút, ô tích, ô nhập, bảng đều lấy từ kit. Khác có chủ ý thì khai báo trong `OK` ở đầu file, kèm lý do.
 - Sửa kit thì mở `kit.html` và vài trang đại diện, sáng và tối, máy tính và điện thoại.
 - Trang có hình tương tác: bấm thử mọi nút, kéo mọi thanh trượt, so số hiện ra với số tính tay.
 
