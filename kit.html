@@ -150,7 +150,7 @@
 
           <div class="k-section">
             <div data-k-gallery="kit">
-              <template id="shell" data-title="Page shell" data-thumb="shell" data-keywords="layout khung trang header nav thanh tren toc muc luc progress theme">
+              <template id="shell" data-title="Page shell" data-thumb="shell" data-keywords="layout khung trang header nav thanh tren toc muc luc progress theme responsive">
                 <p>Khung của mọi page; trang này chính là mẫu. Thanh trên dính, vạch tiến độ đọc, mục lục dựng từ h2 / h3; dưới 1100px mục lục thành tấm đáy.</p>
                 <div class="k-codeblock" data-label="HTML"><pre><code>&lt;header class="k-nav"&gt; … &lt;div class="k-progress"&gt;&lt;span class="k-progress__bar"&gt;&lt;/span&gt;&lt;/div&gt;&lt;/header&gt;
 &lt;div class="k-page"&gt;
@@ -171,6 +171,101 @@
                   </tbody>
                 </table></div></div>
                 <p><a href="kit-reference.html#shell" lang="en">Full API reference</a></p>
+              </template>
+              <template id="toc" data-title="Table of contents" data-thumb="toc" data-keywords="muc luc toc on this page scroll spy scrollspy outline contents dang doc muc dang xem">
+                <p>Danh sách "On this page" dựng từ h2 / h3: tô mục đang đọc, chữ sẫm cho mục đã qua, bấm thì cuộn tới. Mỗi trang đọc có một cái bên phải; một khung trong bài cũng có thể có mục lục riêng.</p>
+                <div class="k-specimen" data-files="css/components/toc.css · js/components/toc.js">
+                  <div class="k-variant k-variant--stack" data-label="Follows the reader">
+                    <div class="k-toc-layout k-toc-layout--framed">
+                      <div class="k-toc-layout__main" id="demo-solar" aria-label="The Solar System">
+                        <h2 lang="en">The Sun</h2>
+                        <p>Mặt Trời giữ hơn 99.8% khối lượng của cả hệ. Năng lượng sinh ra ở lõi, nơi hydro hợp thành heli ở khoảng 15 triệu °C.</p>
+                        <h2 lang="en">Rocky planets</h2>
+                        <p>Bốn hành tinh trong cùng nhỏ, đặc, có bề mặt rắn.</p>
+                        <h3 lang="en">Mercury and Venus</h3>
+                        <p>Mercury gần Mặt Trời hơn, nhưng Venus nóng hơn: khí quyển dày toàn CO₂ giữ nhiệt, bề mặt quanh 465 °C.</p>
+                        <h3 lang="en">Earth and Mars</h3>
+                        <p>Trái Đất có nước lỏng trên bề mặt. Mars lạnh và khô, còn dấu vết những dòng sông cổ.</p>
+                        <h2 lang="en">Giant planets</h2>
+                        <p>Bốn hành tinh ngoài lớn hơn nhiều và không có bề mặt rắn để đứng lên.</p>
+                        <h3 lang="en">Jupiter and Saturn</h3>
+                        <p>Chủ yếu là hydro và heli. Riêng Jupiter nặng hơn 300 lần Trái Đất.</p>
+                        <h3 lang="en">Uranus and Neptune</h3>
+                        <p>Nhiều nước, amoniac, metan ở bên trong nên gọi là hành tinh băng khổng lồ.</p>
+                        <details class="k-details"><summary><span class="k-details__title" lang="en">Why Uranus rolls on its side</span></summary><div class="k-details__body"><p>Trục quay của Uranus nghiêng khoảng 98°. Giả thuyết phổ biến: một vật thể lớn đã va vào nó khi hệ Mặt Trời còn trẻ.</p></div></details>
+                        <h2 lang="en">Beyond Neptune</h2>
+                        <p>Vành đai Kuiper nằm ngoài quỹ đạo Neptune, cách Mặt Trời khoảng 30 đến 50 lần khoảng cách Trái Đất – Mặt Trời. Pluto ở trong vành đai ấy.</p>
+                      </div>
+                      <aside class="k-toc" data-k-toc data-k-toc-for="demo-solar"></aside>
+                    </div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Top level only">
+                    <div class="k-toc-layout k-toc-layout--framed" style="--k-toc-h: 260px">
+                      <div class="k-toc-layout__main" id="demo-water" aria-label="The water cycle">
+                        <h2 lang="en">Evaporation</h2>
+                        <p>Nắng làm nước ở biển, sông, đất bốc hơi. Cây cũng thoát hơi nước qua lá.</p>
+                        <h3 lang="en">From plants</h3>
+                        <p>Hơi nước đi ra qua các lỗ khí ở mặt lá. Tiêu đề h3 này không vào mục lục.</p>
+                        <h2 lang="en">Condensation</h2>
+                        <p>Hơi nước lên cao thì lạnh đi, đọng lại thành giọt nhỏ quanh hạt bụi và thành mây.</p>
+                        <h2 lang="en">Precipitation</h2>
+                        <p>Giọt lớn dần tới khi rơi xuống thành mưa, tuyết hoặc mưa đá.</p>
+                        <h2 lang="en">Runoff</h2>
+                        <p>Một phần nước chảy theo sông ra biển, một phần ngấm xuống thành nước ngầm.</p>
+                      </div>
+                      <aside class="k-toc" data-k-toc="h2" data-k-toc-for="demo-water"></aside>
+                    </div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Hand-written list">
+                    <div class="k-toc-layout k-toc-layout--framed" style="--k-toc-h: 260px">
+                      <div class="k-toc-layout__main" id="demo-air" aria-label="Layers of the atmosphere">
+                        <p id="air-tropo"><b lang="en">Troposphere.</b> Từ mặt đất tới khoảng 12 km. Hầu hết hơi nước và thời tiết nằm ở đây; càng lên cao càng lạnh.</p>
+                        <p id="air-strato"><b lang="en">Stratosphere.</b> Tới khoảng 50 km. Tầng ozone hấp thụ tia cực tím nên không khí ấm dần theo độ cao.</p>
+                        <p id="air-meso"><b lang="en">Mesosphere.</b> Tới khoảng 85 km. Phần lớn thiên thạch nhỏ cháy hết ở tầng này.</p>
+                        <p id="air-thermo"><b lang="en">Thermosphere.</b> Từ khoảng 85 km trở lên, không khí rất loãng. Cực quang và Trạm Vũ trụ Quốc tế ở trong tầng này.</p>
+                      </div>
+                      <aside class="k-toc" data-k-toc data-k-toc-for="demo-air" data-title="By altitude">
+                        <ol>
+                          <li><a href="#air-tropo">0 – 12 km</a></li>
+                          <li><a href="#air-strato">12 – 50 km</a></li>
+                          <li><a href="#air-meso">50 – 85 km</a></li>
+                          <li><a href="#air-thermo">Above 85 km</a></li>
+                        </ol>
+                      </aside>
+                    </div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Phone: the ring opens the list">
+                    <div class="k-toc-layout k-toc-layout--framed" style="--k-toc-h: 320px; max-width: 360px">
+                      <div class="k-toc-layout__main" id="demo-moon" aria-label="The Moon">
+                        <h2 lang="en">Phases</h2>
+                        <p>Mặt Trời luôn chiếu sáng một nửa Mặt Trăng. Từ Trái Đất ta thấy phần sáng ấy nhiều hay ít tuỳ vị trí của Mặt Trăng trên quỹ đạo; một vòng trăng tròn dài khoảng 29.5 ngày.</p>
+                        <h2 lang="en">Eclipses</h2>
+                        <h3 lang="en">Solar</h3>
+                        <p>Mặt Trăng đi vào giữa, che Mặt Trời. Chỉ xảy ra lúc trăng non.</p>
+                        <h3 lang="en">Lunar</h3>
+                        <p>Trái Đất ở giữa, bóng của nó phủ lên Mặt Trăng. Chỉ xảy ra lúc trăng tròn.</p>
+                        <h2 lang="en">Tides</h2>
+                        <p>Lực hút của Mặt Trăng kéo phía gần mạnh hơn phía xa, tạo hai chỗ nước dâng. Trái Đất quay qua cả hai nên phần lớn bờ biển có hai lần triều lên mỗi ngày.</p>
+                      </div>
+                      <aside class="k-toc" data-k-toc data-k-toc-for="demo-moon"></aside>
+                    </div>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>data-k-toc</code></td><td>Mục lục của trang, đứng sau <code>main</code> trong <code>.k-page</code>. Mỗi trang một cái.</td></tr>
+                    <tr><td><code>data-k-toc-for="id"</code></td><td>Mục lục riêng của một vùng; bao nhiêu cái cũng được.</td></tr>
+                    <tr><td><code>.k-toc-layout--framed</code></td><td>Khung có viền, cao <code>--k-toc-h</code> (400px). Hẹp hơn 560px thì thành vòng % mở tấm đáy.</td></tr>
+                    <tr><td><code>data-k-toc="h2"</code></td><td>Chỉ lấy h2.</td></tr>
+                    <tr><td><code>&lt;ol&gt;</code> trong <code>aside</code></td><td>Danh sách viết tay, link tới <code>id</code> bất kỳ; <code>&lt;ol&gt;</code> lồng là mục con.</td></tr>
+                    <tr><td><code>data-title="…"</code></td><td>Đổi dòng "On this page".</td></tr>
+                    <tr><td><code>data-toc="…"</code></td><td>Trên tiêu đề: tên ngắn trong mục lục.</td></tr>
+                    <tr><td><code>data-k-toc-skip</code></td><td>Trên tiêu đề hoặc cả khối: không vào mục lục.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#toc" lang="en">Full API reference</a></p>
               </template>
               <template id="sidebar" data-title="Sidebar" data-thumb="sidebar" data-keywords="cot ben folder explorer thu gon collapse drawer menu trai navigation danh sach chuong side bar">
                 <p>Cột của cả trang là một thẻ ngay sau thanh trên. Kit dựng danh sách, nút ẩn / hiện ở đầu thanh trên và tấm trượt.</p>

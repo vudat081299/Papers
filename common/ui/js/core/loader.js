@@ -1,6 +1,7 @@
 /* core/loader.js — bản đồ "markup → module", nạp đúng thứ trang cần, gọi init theo thứ tự, rồi chạy hàng đợi KIT_READY.
    Xuất: Kit.define(name, factory), Kit.use(name) → Promise, Kit.ready(fn), Kit.modules (đã nạp).
    Thêm module: viết js/components/<tên>.js gọi Kit.define('<tên>', …), rồi thêm một dòng vào MANIFEST dưới đây.
+   Bộ theo ngành (common/ui/fields/<ngành>/kit.js) tự khai module bằng window.KIT_FIELDS, không sửa MANIFEST; xem Kit.field bên dưới.
    Trang tự viết JS dùng kit: (window.KIT_READY = window.KIT_READY || []).push(function (Kit) { … });
    — chạy sau khi mọi module của trang đã init, đặt trước hay sau kit.js đều được.
    Trang có [data-k-content]: module content tải JSON và dựng nội dung TRƯỚC khi quét, nên KIT_READY luôn thấy nội dung đã dựng. */
@@ -19,6 +20,7 @@
     { name: 'code-block', files: ['js/components/code-block.js'], sel: '.k-codeblock' },
     { name: 'ui-thumbs', files: ['js/components/gallery-thumbs.js', 'js/components/ui-thumbs.js'], sel: '[data-k-gallery], [data-k-index=tiles]' },
     { name: 'section-index', files: ['js/components/section-index.js'], sel: '[data-k-index]' },
+    { name: 'field-switch', files: ['js/components/field-switch.js'], sel: '[data-k-fields]' },
     { name: 'theme', files: ['js/components/theme.js'], always: true },
     { name: 'glossary', files: ['glossary/core.js', 'glossary/common-terms.js'], sel: '.term, [data-term], [data-k-glossary-list]' },
     { name: 'math', files: ['js/components/math.js'], sel: hasMath },
@@ -47,10 +49,30 @@
     { name: 'card-grid', files: ['js/components/gallery-thumbs.js', 'js/components/card-grid.js'], sel: '[data-k-roadmap], [data-k-collection]', deps: ['badge'] },
     { name: 'hub', files: ['js/components/hub.js'], sel: '[data-k-hub]', deps: ['modal'] },
     { name: 'pager', files: ['js/components/pager.js'], sel: '[data-k-pager]' },
-    { name: 'viz', files: VIZ, sel: '.k-viz, [data-k-viz]' }
+    { name: 'viz', files: VIZ, sel: '.k-viz, [data-k-viz]' },
+    { name: 'data-figure', files: ['js/components/data-figure.js'], sel: 'figure.k-viz > script[type="application/json"]', deps: ['viz'] }   // hình dựng từ dữ liệu: mọi component ngành và labelled
   ];
   var byName = {};
   MANIFEST.forEach(function (m) { byName[m.name] = m; });
+
+  /** Bộ theo ngành tự khai: (window.KIT_FIELDS = window.KIT_FIELDS || []).push({ field: 'biology', prefix: 'bio', src: document.currentScript.src,
+      modules: ['punnett', …], thumbs: true }) — đặt trước hay sau kit.js đều được.
+      Mỗi tên → js/<tên>.js cạnh file kit.js của ngành, module 'bio-punnett', nạp khi trang có .k-bio-punnett, sau module viz và data-figure.
+      Phần tử của modules cũng nhận object {name, files, sel, deps}. thumbs: js/thumbs.js, chỉ nạp khi trang có lưới gallery. */
+  Kit.fields = {};
+  Kit.field = function (f) {
+    if (Kit.fields[f.field]) return;
+    Kit.fields[f.field] = f;
+    function at(rel) { return new URL(rel, f.src).href; }
+    (f.modules || []).forEach(function (m) {
+      if (typeof m === 'string') m = { name: m };
+      var name = f.prefix + '-' + m.name;
+      byName[name] = { name: name, files: (m.files || ['js/' + m.name + '.js']).map(at), sel: m.sel || '.k-' + name, deps: ['data-figure'].concat(m.deps || []) };
+      MANIFEST.push(byName[name]);
+      if (booted && document.querySelector(byName[name].sel)) Kit.use(name);
+    });
+    if (f.thumbs) ['ui-thumbs', 'gallery'].forEach(function (n) { byName[n].files.push(at('js/thumbs.js')); });
+  };
 
   function hasMath(doc) {
     if (doc.querySelector('.k-formula, .k-math, [data-k-math]')) return true;
@@ -67,6 +89,8 @@
   var started = {};       // name → Promise (đã nạp + init)
   var booted = false;
   Kit.modules = defined;
+  (window.KIT_FIELDS || []).forEach(Kit.field);
+  window.KIT_FIELDS = { push: Kit.field };
 
   /** Module gọi khi file của nó chạy: Kit.define('tabs', function (Kit) { return { init: fn, …api } }). */
   Kit.define = function (name, factory) {
@@ -116,6 +140,7 @@
 
   function boot() {
     if (document.querySelector('body > .k-sidebar[data-k-page]')) Kit.use('sidebar');   // cột trái của trang: nút phải bấm được ngay, không đợi nội dung
+    if (document.querySelector('[data-k-fields]')) Kit.use('field-switch');             // nút chuyển ngành nằm đầu trang: dựng ngay
     // Trang có nội dung ở file JSON (data-k-content): tải và dựng nó trước, rồi mới quét markup → module.
     var pre = document.querySelector('[data-k-content]') ? Kit.use('content') : Promise.resolve();
     pre.then(scan);

@@ -316,27 +316,42 @@ Dùng cho nút sáng / tối trên thanh trên. Chưa chọn thì theo hệ đi�
 
 ### Table of contents — `toc.css`, `toc.js` <!-- #toc -->
 
-Dùng cho trang dài: danh sách "On this page" bên phải, tô mục đang đọc.
+Demo: [kit.html#toc](../../kit.html#toc)
+
+Dùng cho trang dài: danh sách "On this page" bên phải, tô mục đang đọc. Một khung trong bài cũng có mục lục riêng được.
 
 ```html
+<!-- của trang: trong .k-page, sau main -->
 <aside class="k-toc" data-k-toc></aside>
+
+<!-- của một khung -->
+<div class="k-toc-layout k-toc-layout--framed">
+  <div class="k-toc-layout__main" id="notes" aria-label="Notes"><h2>Overview</h2><p>Nội dung.</p><h2>Details</h2><p>Nội dung.</p></div>
+  <aside class="k-toc" data-k-toc data-k-toc-for="notes"></aside>
+</div>
 ```
 
 | Markup | Effect |
 |---|---|
-| `[data-k-toc]` | mục lục từ h2/h3 của `.k-article` |
+| `[data-k-toc]` | mục lục từ h2/h3 của `.k-article`; mỗi trang một cái |
+| `data-k-toc-for="id"` | mục lục riêng của phần tử ấy, bao nhiêu cái cũng được; tiêu đề trong đó không vào mục lục của trang |
+| `.k-toc-layout` | hai cột: `.k-toc-layout__main` và `.k-toc`; `--framed`: khung có viền, cao `--k-toc-h` (400px), nội dung cuộn bên trong |
 | `data-k-toc="h2"` | chỉ lấy h2 |
+| `<ol>` có sẵn trong `aside` | danh sách viết tay: link `#id` tới phần tử bất kỳ, `<ol>` lồng là mục con |
+| `data-title="…"` | đổi dòng "On this page" |
 | `data-toc="Nhãn ngắn"` trên tiêu đề | đổi chữ trong mục lục |
 | `[data-k-toc-skip]` | bỏ tiêu đề (hoặc cả khối) khỏi mục lục |
+| `button[data-k-toc-open="id"]` | nút mở mục lục trong tấm đáy; trống: mục lục của trang |
 
 - Bỏ qua tiêu đề có class (trừ tiêu đề trong `.k-section__head`) và tiêu đề nằm trong component (popup, viz, quiz, stepper, khối gập, thẻ, TL;DR, callout).
-- Tiêu đề thiếu `id` thì kit tự đặt; mỗi tiêu đề có neo `#`.
-- Trang có khối gập thì mục lục có thêm nút Expand all.
+- Tiêu đề thiếu `id` thì kit tự đặt; mỗi tiêu đề của trang có neo `#`.
+- Vùng có khối gập thì mục lục có thêm nút Expand all, chỉ mở khối trong vùng ấy.
 - Mục đang đọc: đo phần tử link nhảy tới (section khi link trỏ id của `section.k-section`, không thì tiêu đề).
-- < 1100px: vòng % đã đọc `.k-fab` (kit tự thêm) nằm trong thanh trên, trước nút Menu — không che nội dung, popup phủ lên nó; bấm mở
-  mục lục trong tấm đáy. Trang không có `.k-nav`: vòng nổi góc phải dưới.
+- Trang < 1100px: vòng % đã đọc `.k-fab` (kit tự thêm) nằm trong thanh trên, trước nút Menu; bấm mở mục lục trong tấm đáy.
+  Trang không có `.k-nav`: vòng nổi góc phải dưới. Khung hẹp hơn 560px: vòng ở góc phải dưới của khung.
+- Vùng cuộn riêng: bấm một mục chỉ cuộn vùng ấy, địa chỉ trang không đổi.
 - Trang đã có cột trái là mục lục (`data-k-page="toc"`): bỏ `.k-toc`, không có vòng `.k-fab`.
-- API: `Kit.toc.rebuild()` dựng lại sau khi đổi tiêu đề; `Kit.toc.refresh()` chỉ tô lại mục đang đọc.
+- API: `Kit.toc.rebuild()` dựng lại sau khi đổi tiêu đề, `rebuild(id)` cho một vùng; `Kit.toc.refresh()` chỉ tô lại mục đang đọc.
 
 ### Sections and levels — `layout.css`, `badge.css` <!-- #sections -->
 
@@ -809,7 +824,7 @@ Dùng cho phần sâu hơn mà người đọc tự mở.
 | `details.k-details` > `summary` + `div.k-details__body` | khối gập; trong summary được đặt `.k-level` |
 | `.k-details--deep` | thêm nhãn Deep dive |
 | `details.k-reveal` > `summary` + `div.k-reveal__body` | câu trả lời ẩn |
-| `button[data-k-expand-all]` | mở / đóng mọi `.k-details` |
+| `button[data-k-expand-all]` | mở / đóng mọi `.k-details`; có giá trị `="id"` thì chỉ trong phần tử ấy |
 | `data-k-expand-skip` trên `details` (hoặc tổ tiên) | nút Expand all bỏ qua khối ấy (khối không thuộc bài đọc) |
 
 - Link `#id` trỏ vào trong khối gập thì tự mở.

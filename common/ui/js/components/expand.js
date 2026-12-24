@@ -1,18 +1,21 @@
-/* components/expand.js — khối gập. Nút [data-k-expand-all] mở / đóng mọi details.k-details trong trang ("Expand all" ⇄ "Collapse all").
+/* components/expand.js — khối gập. Nút [data-k-expand-all] mở / đóng mọi details.k-details trong trang ("Expand all" ⇄ "Collapse all"); data-k-expand-all="id": chỉ trong phần tử ấy.
    Khối không thuộc nội dung đọc (ví dụ khung code của kit.html) thêm data-k-expand-skip (trên details hoặc tổ tiên): nút bỏ qua nó.
    Link #id trỏ vào bên trong một khối gập thì tự mở khối ấy. Viz bên trong khối vừa mở nhận sự kiện resize để vẽ lại.
    Xuất: Kit.expand.all(open). */
 Kit.define('expand', function (Kit) {
   'use strict';
-  function list() { return Kit.$$('details.k-details').filter(function (d) { return !d.closest('[data-k-expand-skip]'); }); }
+  function list(b) {
+    var id = b && b.getAttribute('data-k-expand-all'), root = id ? document.getElementById(id) : document;
+    return Kit.$$('details.k-details', root || document).filter(function (d) { return !d.closest('[data-k-expand-skip]'); });
+  }
   function sync() {
-    var open = list().length && list().every(function (d) { return d.open; });
     Kit.$$('[data-k-expand-all]').forEach(function (b) {
+      var l = list(b), open = l.length > 0 && l.every(function (d) { return d.open; });
       b.textContent = open ? 'Collapse all' : 'Expand all';
       b.setAttribute('aria-pressed', String(open));
     });
   }
-  function all(open) { list().forEach(function (d) { d.open = open; }); sync(); }
+  function all(open, b) { list(b).forEach(function (d) { d.open = open; }); sync(); }
   function reveal() {
     var id = decodeURIComponent(location.hash.slice(1));
     var t = id && document.getElementById(id);
@@ -22,12 +25,12 @@ Kit.define('expand', function (Kit) {
     if (changed) t.scrollIntoView();
   }
   return {
-    all: all, mount: sync,
+    all: function (open) { all(open); }, mount: sync,
     init: function () {
       document.addEventListener('click', function (e) {
         var b = e.target.closest('[data-k-expand-all]');
         if (!b) return;
-        all(!list().every(function (d) { return d.open; }));
+        all(!list(b).every(function (d) { return d.open; }), b);
       });
       document.addEventListener('toggle', function (e) {
         if (!e.target.matches || !e.target.matches('details')) return;

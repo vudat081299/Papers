@@ -1,7 +1,7 @@
 /* components/nav.js — thanh trên: nút [data-k-nav-toggle] (Chapters / Menu) mở bảng .k-nav__panel; Esc, bấm ra ngoài thì đóng.
    [data-k-chapters] trong bảng được điền từ window.COURSE (xem README, mục Course data). Link đúng trang hiện tại có aria-current.
    Thanh trên chưa có <nav> thì .k-nav__in nhận role=navigation, aria-label="Primary". Trang có mục lục ([data-k-toc]): bảng Menu
-   (điện thoại) có thêm nút "On this page" mở mục lục. */
+   (điện thoại) có thêm nút "On this page" mở mục lục. Nút Menu để trống thì kit tự vẽ biểu tượng. */
 Kit.define('nav', function (Kit) {
   'use strict';
   function fillChapters(list) {
@@ -23,9 +23,10 @@ Kit.define('nav', function (Kit) {
       var nav = Kit.$('.k-nav'), panel = nav && Kit.$('.k-nav__panel', nav);
       var bar = nav && Kit.$('.k-nav__in', nav);
       if (bar && !Kit.$('nav', nav) && bar.tagName !== 'NAV') { bar.setAttribute('role', 'navigation'); bar.setAttribute('aria-label', 'Primary'); }
+      Kit.$$('.k-nav__menu-btn', nav || document).forEach(function (b) { if (!b.innerHTML.trim()) b.innerHTML = Kit.icon('menu'); });
       if (!panel) return;
       var quick = Kit.$('.k-nav__panel-links', panel);
-      if (quick && Kit.$('[data-k-toc]') && !Kit.$('[data-k-toc-open]', quick)) {
+      if (quick && Kit.$('[data-k-toc]:not([data-k-toc-for])') && !Kit.$('[data-k-toc-open]', quick)) {
         quick.insertBefore(Kit.h('li', null, Kit.h('button', { class: 'k-nav__link k-nav__link--toc', type: 'button', 'data-k-toc-open': '' }, 'On this page')), quick.firstChild);
       }
       if (!panel.id) panel.id = Kit.uid('k-nav-panel');

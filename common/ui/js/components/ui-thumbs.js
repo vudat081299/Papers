@@ -59,6 +59,10 @@ Kit.define('ui-thumbs', function () {
     return pane(14, 12, 172, 104) + P('M14 25h96', { s: 'g4', w: 2 }) + tb(26, 39, 58, 'ink', 7) + lines(26, 51, [84, 78, 88, 52], 7) + R(26, 80, 88, 24, 5, { f: 'g1', s: 'g2', w: 1 }) + lines(34, 88, [50, 36], 8, 'g3') +
       P('M136 36V104', { s: 'edge', w: 1.2 }) + P('M136 52V62', { s: 'g4', w: 2.4 }) + each([26, 20, 30, 22, 28, 16], function (w, i) { return tb(i === 2 || i === 4 ? 148 : 143, 39 + i * 12, w, i === 1 ? 'g5' : 'mute'); });
   };
+  T.toc = function () {      // bài mờ bên trái, mục lục phóng to bên phải: mục đã qua, mục đang đọc, mục con
+    return card(14, 14, 172, 100, 8) + tb(26, 28, 40, 'axis', 5) + lines(26, 39, [58, 52], 7, 'grid') + R(20, 51, 72, 34, 6, { f: 'g1' }) + tb(26, 60, 34, 'g5', 5) + lines(26, 70, [58, 46], 7, 'g3') + tb(26, 95, 30, 'axis', 5) + tb(26, 105, 54, 'grid') +
+      P('M106 26V103', { s: 'edge', w: 1.4 }) + P('M106 48V62', { s: 'g4', w: 3 }) + each([['ink', 38], ['ink', 30], ['g5', 52], ['mute', 34], ['mute', 28], ['mute', 44]], function (r, i) { var on = i === 2, sub = i === 1 || i === 3 || i === 4; return tb(sub ? 124 : 115, 30 + i * 12.5, r[1], on ? 'g4' : i < 2 ? 'axis' : 'mute', on ? 5 : 3); });
+  };
   T.sidebar = function () {
     return card(14, 14, 172, 100, 8) + P('M22 14h48v100h-48q-8 0 -8 -8v-84q0 -8 8 -8z', { f: 'g1', fo: .6 }) + P('M70 14.5V113.5', { s: 'g3', w: 1.2 }) + tb(23, 25, 22, 'ink') + R(55, 21, 9, 8, 2, { f: 'card', s: 'g4', w: 1.2 }) + P('M58.4 21v8', { s: 'g4', w: 1.2 }) + P('M14 34h56', { s: 'g2', w: 1 }) + each([0, 1, 2, 3, 4, 5], function (i) { var x = [24, 32, 32, 24, 32, 24][i], y = 43 + i * 11.6, on = i === 2; return (on ? R(20, y - 5, 45, 10, 3.5, { f: 'card', s: 'g4', w: 1 }) : '') + (i % 3 ? file(x, y) : folder(x, y)) + tb(x + 13, y, [18, 14, 15, 20, 12, 16][i], on ? 'g4' : 'axis'); }) +
       tb(84, 30, 46, 'ink', 6) + lines(84, 42, [88, 80, 86, 48], 7) + hill(84, 74, 90, 30) + R(67.8, 57, 4.4, 17, 2.2, { f: 'card', s: 'a', w: 1.4 });
