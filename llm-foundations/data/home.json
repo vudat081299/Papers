@@ -24,7 +24,7 @@
       "blocks": [
         {
           "type": "callout",
-          "title": "Về số sao",
+          "title": "About the stars",
           "kind": "note",
           "blocks": [
             "Sao (★) là **mức ưu tiên học nếu mục tiêu là hiểu LLM**, không phải độ quan trọng của khái niệm với cả ngành AI. CNN và GAN là bước ngoặt lớn của thị giác máy tính và sinh ảnh, nhưng chỉ được 3 và 2 sao ở đây vì LLM không dùng trực tiếp chúng."
@@ -36,7 +36,7 @@
     {
       "type": "section",
       "id": "papers",
-      "title": "Dòng thời gian 10 bài báo",
+      "title": "Papers: a timeline of 10",
       "toc": "Papers",
       "blocks": [
         "Mười bài báo nền tảng, xếp theo năm. Mỗi thẻ trỏ tới chương giải thích bài đó.",

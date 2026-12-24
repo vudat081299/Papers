@@ -27,7 +27,7 @@
     },
     {
       "type": "callout",
-      "title": "Ví von",
+      "title": "Analogy",
       "kind": "analogy",
       "blocks": [
         "Bạn quyết định có đi chơi cuối tuần không. Trời nắng làm bạn muốn đi (+), có bạn thân đi cùng làm bạn muốn đi (+), sắp thi làm bạn không muốn đi (−). Mỗi lý do có \"sức nặng\" khác nhau — đó là **weight**. Tính chất \"dễ tính hay khó tính\" của bạn — đó là **bias**. Cộng hết lại, vượt ngưỡng thì \"đi\" — đó là **activation**.",
@@ -38,14 +38,14 @@
       "type": "section",
       "id": "intuition",
       "level": 1,
-      "title": "Một neuron tính gì?",
+      "title": "What does one neuron compute?",
       "toc": "One neuron",
       "blocks": [
         {
           "type": "h3",
           "id": "one-neuron",
           "toc": "Weighted vote",
-          "text": "Một neuron = cân nhắc có trọng số"
+          "text": "One neuron = a weighted vote"
         },
         "Ví dụ \"đi chơi hay không\" với 3 input (1 = có, 0 = không). Mỗi input có một [[Weight]]; neuron còn có một [[Bias]] $b$:",
         {
@@ -105,7 +105,7 @@
         "Quan sát: weight âm (sắp thi) kéo quyết định xuống; bias âm làm neuron \"khó tính\" hơn — cần nhiều lý do tích cực hơn mới vượt 0.5.",
         {
           "type": "callout",
-          "title": "Điều quan trọng nhất",
+          "title": "Key point",
           "kind": "tip",
           "blocks": [
             "Máy không được ai dặn \"sắp thi thì trừ 0.9\". Các con số 0.6, 0.4, −0.9, −0.2 là thứ mạng **tự học** từ dữ liệu ([chương 02](02-learning.html)). \"Huấn luyện mạng\" = tìm các weight và bias tốt."
@@ -125,10 +125,10 @@
       "type": "section",
       "id": "layers",
       "level": 1,
-      "title": "Vì sao cần nhiều neuron, nhiều layer?",
+      "title": "Why many neurons and many layers?",
       "toc": "Why layers",
       "blocks": [
-        {"type": "h3", "id": "why-layers", "toc": "XOR", "text": "Một đường thẳng không đủ: bài toán XOR"},
+        {"type": "h3", "id": "why-layers", "toc": "XOR", "text": "One straight line is not enough: the XOR problem"},
         "Một neuron chỉ vẽ được **một đường thẳng** để chia \"có\" và \"không\". Có những bài toán không thể chia bằng một đường thẳng. Ví dụ kinh điển là [[XOR]]: \"đúng khi **đúng một** trong hai input là 1\".",
         {
           "type": "table",
@@ -165,12 +165,12 @@
           "type": "h3",
           "id": "why-nonlinear",
           "toc": "Why nonlinear",
-          "text": "Vì sao activation phải \"cong\" (phi tuyến)?"
+          "text": "Why must the activation be \"curved\" (nonlinear)?"
         },
         "Nếu bỏ ReLU đi (activation là \"để nguyên\"), thì $y$ chỉ là tổng có trọng số của tổng có trọng số — vẫn là một tổng có trọng số của $x_1,x_2$, tức vẫn chỉ là một đường thẳng. Chồng 100 layer [[linear|tuyến tính]] cũng chỉ bằng 1 layer tuyến tính.",
         {
           "type": "callout",
-          "title": "Ghi chú",
+          "title": "Note",
           "kind": "note",
           "blocks": [
             "**Phi tuyến là thứ làm chiều sâu có ý nghĩa.** Thiếu nó, thêm layer chỉ tốn thêm phép tính mà không giải thêm được bài nào."
@@ -191,10 +191,10 @@
       "type": "section",
       "id": "mechanism",
       "level": 2,
-      "title": "Cách hoạt động, từng bước",
-      "toc": "Mechanism",
+      "title": "How it works, step by step",
+      "toc": "How it works",
       "blocks": [
-        {"type": "h3", "id": "forward-steps", "toc": "Forward pass", "text": "Forward pass, từng bước"},
+        {"type": "h3", "id": "forward-steps", "toc": "Forward pass", "text": "Forward pass, step by step"},
         "Cùng ý ở trên, viết gọn bằng vector và ma trận cho cả mạng nhiều layer — gọi là [[MLP]].",
         {
           "type": "stepper",
@@ -214,7 +214,7 @@
             {"title": "5 · Output", "text": "Layer cuối cho output (ví dụ xác suất các lớp qua softmax)."}
           ]
         },
-        {"type": "h3", "id": "one-neuron-formula", "toc": "Neuron formula", "text": "Một neuron"},
+        {"type": "h3", "id": "one-neuron-formula", "toc": "Neuron formula", "text": "Neuron formula"},
         {
           "type": "formula",
           "label": "One neuron",
@@ -229,7 +229,7 @@
           ],
           "say": "Đọc thành lời: nhân từng input với weight của nó, cộng hết, cộng bias được $z$; cho $z$ qua hàm $f$ được output $a$."
         },
-        {"type": "h3", "id": "layer-formula", "toc": "Layer formula", "text": "Một layer gồm $m$ neuron"},
+        {"type": "h3", "id": "layer-formula", "toc": "Layer formula", "text": "Layer formula: $m$ neurons"},
         {
           "type": "formula",
           "label": "One layer (column convention)",
@@ -241,7 +241,7 @@
           ],
           "say": "Đọc thành lời: gom weight của $m$ neuron thành một ma trận; một phép nhân ma trận–vector cho ra cả $m$ điểm tổng, cộng bias, rồi áp activation lên từng số."
         },
-        {"type": "h3", "id": "mlp-formula", "toc": "MLP formula", "text": "Mạng nhiều layer"},
+        {"type": "h3", "id": "mlp-formula", "toc": "MLP formula", "text": "MLP formula: many layers"},
         {
           "type": "formula",
           "label": "Multilayer perceptron (feed-forward network)",
@@ -253,7 +253,7 @@
           ],
           "say": "Đọc thành lời: output của layer này là input của layer sau; layer cuối thường không có activation (cho ra điểm thô, sau đó mới qua softmax)."
         },
-        {"type": "h3", "id": "activations", "toc": "Activations", "text": "Các activation hay gặp"},
+        {"type": "h3", "id": "activations", "toc": "Activations", "text": "Common activations"},
         {
           "type": "table",
           "variants": ["compact"],
@@ -279,13 +279,13 @@
       "type": "section",
       "id": "deep-dive",
       "level": 3,
-      "title": "Đào sâu",
+      "title": "Deep dive",
       "toc": "Deep dive",
       "blocks": [
         "Cho người muốn đếm parameter, đọc code hay biết giới hạn lý thuyết. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.",
         {
           "type": "details",
-          "summary": "Đếm parameter",
+          "summary": "Counting parameters",
           "deep": true,
           "blocks": [
             "Layer fully-connected (dense) từ $n$ input sang $m$ output có $mn + m$ [[Parameter]] ($mn$ weight, $m$ bias). MLP 784→128→10 (ảnh MNIST 28×28):",
@@ -303,7 +303,7 @@
         },
         {
           "type": "details",
-          "summary": "Cài đặt NumPy: forward pass của MLP",
+          "summary": "NumPy implementation: MLP forward pass",
           "deep": true,
           "blocks": [
             {
@@ -315,7 +315,7 @@
         },
         {
           "type": "details",
-          "summary": "Khởi tạo weight",
+          "summary": "Weight initialization",
           "deep": true,
           "blocks": [
             "Không được khởi tạo tất cả bằng 0: mọi neuron trong một layer sẽ nhận gradient giống nhau và mãi giống nhau (vấn đề đối xứng). Dùng ngẫu nhiên có thang đo phụ thuộc số input:",
@@ -331,7 +331,7 @@
         },
         {
           "type": "details",
-          "summary": "Logits và softmax ổn định số",
+          "summary": "Logits and numerically stable softmax",
           "deep": true,
           "blocks": [
             "Điểm thô trước softmax gọi là [[Logits]]. Tính $\\mathrm{softmax}(\\mathbf z)$ bằng $e^{z_i-\\max z}$ để tránh tràn số; kết quả không đổi vì nhân tử và mẫu với cùng $e^{-\\max z}$."
@@ -350,12 +350,12 @@
     {
       "type": "section",
       "id": "pitfalls",
-      "title": "Hiểu lầm thường gặp",
-      "toc": "Pitfalls",
+      "title": "Common misconceptions",
+      "toc": "Misconceptions",
       "blocks": [
         {
           "type": "callout",
-          "title": "Lưu ý · \"Neural network bắt chước bộ não\"",
+          "title": "Pitfall · \"Neural network bắt chước bộ não\"",
           "kind": "warn",
           "blocks": [
             "Nghe hợp lý vì tên gọi và hình vẽ giống tế bào thần kinh. Thực tế chỉ là cảm hứng ban đầu; neuron nhân tạo là phép nhân–cộng–hàm số, cách học (backprop) không giống cơ chế sinh học đã biết. Nên nghĩ: \"một hàm số có nhiều núm vặn\"."
@@ -363,7 +363,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Mỗi neuron hiểu một khái niệm rõ ràng\"",
+          "title": "Pitfall · \"Mỗi neuron hiểu một khái niệm rõ ràng\"",
           "kind": "warn",
           "blocks": [
             "Trong ví dụ đồ chơi thì có ($h_1$ = \"ít nhất một\"). Trong mạng thật, một khái niệm thường được biểu diễn rải trên nhiều neuron và một neuron tham gia nhiều khái niệm."
@@ -371,7 +371,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Thêm layer là luôn tốt hơn\"",
+          "title": "Pitfall · \"Thêm layer là luôn tốt hơn\"",
           "kind": "warn",
           "blocks": [
             "Không có phi tuyến thì thêm layer vô ích (vẫn tuyến tính). Có phi tuyến thì mạng sâu mạnh hơn nhưng khó train hơn — [chương 03](03-cnn-resnet.html) (ResNet) giải thích."
@@ -379,7 +379,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Output sigmoid 0.475 nghĩa là xác suất thật 47.5%\"",
+          "title": "Pitfall · \"Output sigmoid 0.475 nghĩa là xác suất thật 47.5%\"",
           "kind": "warn",
           "blocks": [
             "Chỉ đúng nếu mạng được train với loss phù hợp và được hiệu chỉnh (calibrated); với weight tự đặt như ví dụ thì đó chỉ là một con số trong (0, 1)."
@@ -387,7 +387,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Bias là thiên kiến\"",
+          "title": "Pitfall · \"Bias là thiên kiến\"",
           "kind": "warn",
           "blocks": ["Bias ở đây không phải \"thiên kiến\" theo nghĩa xã hội — chỉ là số cộng thêm để dời ngưỡng."]
         }
@@ -396,7 +396,7 @@
     {
       "type": "section",
       "id": "papers",
-      "title": "Bối cảnh lịch sử",
+      "title": "Historical background",
       "toc": "Background",
       "blocks": [
         "Chương này là nền tảng chung, không gắn với một bài báo trong danh sách của khoá.",
@@ -427,15 +427,15 @@
     {
       "type": "section",
       "id": "tables",
-      "title": "Bảng dữ liệu",
+      "title": "Data tables",
       "toc": "Data tables",
       "blocks": [
         "Bấm tiêu đề cột để sắp xếp.",
         {
           "type": "h3",
           "id": "table-activations",
-          "toc": "Activation cheat sheet",
-          "text": "So sánh các activation"
+          "toc": "Activations compared",
+          "text": "Activations compared"
         },
         {
           "type": "table",
@@ -481,7 +481,7 @@
     {
       "type": "section",
       "id": "quiz",
-      "title": "Tự kiểm tra",
+      "title": "Self-check",
       "toc": "Self-check",
       "blocks": [
         {
@@ -532,7 +532,7 @@
     {
       "type": "section",
       "id": "connections",
-      "title": "Kết nối",
+      "title": "Connections",
       "toc": "Connections",
       "blocks": [
         {
@@ -540,20 +540,20 @@
           "arrows": true,
           "items": [
             {
-              "title": "Trước",
+              "title": "Previous",
               "text": "[Roadmap](../index.html): đây là chương đầu tiên, chỉ cần cộng trừ nhân chia."
             },
             {
-              "title": "Chương này",
+              "title": "This chapter",
               "on": true,
               "text": "Neuron = nhân, cộng, activation; nhiều layer + phi tuyến tạo đặc trưng mới."
             },
             {
-              "title": "Tiếp theo",
+              "title": "Next",
               "text": "[02 Gradient Descent & Backprop](02-learning.html): ta vừa đặt weight bằng tay. Với hàng triệu weight thì không thể — cần đo \"sai bao nhiêu\" (loss) và cách tự chỉnh weight để bớt sai."
             },
             {
-              "title": "Về sau",
+              "title": "Later",
               "text": "FFN trong [06 Transformer](06-transformer.html) chính là một MLP 2 layer áp cho từng token; softmax xuất hiện lại trong attention (06) và khi chọn từ tiếp theo ([07](07-pretraining.html)); MoE ([10](10-inference-efficiency.html)) là \"nhiều MLP, mỗi token chỉ dùng vài cái\"."
             }
           ]

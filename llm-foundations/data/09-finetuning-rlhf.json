@@ -25,7 +25,7 @@
     },
     {
       "type": "callout",
-      "title": "Ví von",
+      "title": "Analogy",
       "kind": "analogy",
       "blocks": [
         "Học nấu ăn. Pre-training = đọc hàng nghìn cuốn sách dạy nấu (biết nhiều, nhưng chưa nấu theo ý ai). Fine-tuning = đầu bếp hướng dẫn làm mẫu vài món. RLHF = nấu cho khách nếm, khách so sánh hai đĩa \"đĩa nào ngon hơn\", bạn điều chỉnh để được khen nhiều hơn — nhưng không được đổi phong cách quá xa những gì đã học.",
@@ -36,20 +36,20 @@
       "type": "section",
       "id": "intuition",
       "level": 1,
-      "title": "Từ nối chữ tới trợ lý",
+      "title": "Intuition: from text completion to assistant",
       "toc": "Intuition",
       "blocks": [
         {
           "type": "h3",
           "id": "misaligned",
-          "toc": "Why not aligned?",
-          "text": "Vì sao mô hình pre-train chưa \"nghe lời\"?"
+          "toc": "Why not aligned yet?",
+          "text": "Why doesn't a pre-trained model follow instructions?"
         },
         "[[Pre-training]] dạy \"đoán token tiếp theo trên văn bản Internet\". Mục tiêu đó **khác** mục tiêu \"làm theo hướng dẫn của người dùng một cách hữu ích và an toàn\". Gõ \"Giải thích trọng lực cho trẻ 6 tuổi\", GPT-3 có thể nối thêm… một danh sách câu hỏi tương tự (vì trên mạng hay có danh sách như vậy), hoặc bịa thông tin. Bài InstructGPT gọi đây là mục tiêu language modeling bị **lệch** (misaligned) so với ý người dùng — bài toán [[Alignment]].",
-        {"type": "h3", "id": "sft", "toc": "SFT", "text": "Fine-tuning có giám sát (SFT)"},
+        {"type": "h3", "id": "sft", "toc": "SFT", "text": "Supervised fine-tuning (SFT)"},
         "Thuê người viết câu trả lời mẫu cho các prompt thật (\"Viết email xin nghỉ ốm\", \"Tóm tắt đoạn này\"…). Train tiếp mô hình bằng chính loss đoán token ([chương 07](07-pretraining.html#logits-softmax)), nhưng chỉ trên dữ liệu này — gọi là [[supervised-fine-tuning|SFT]]. InstructGPT: ~13 nghìn prompt cho bước này. Mô hình học **định dạng và thái độ** của một trợ lý.",
         "Giới hạn: viết câu trả lời hoàn hảo tốn công; và người dễ **so sánh** hai câu trả lời hơn là tự viết câu tốt nhất.",
-        {"type": "h3", "id": "rl-basics", "toc": "RL in 1 minute", "text": "Học tăng cường trong 1 phút"},
+        {"type": "h3", "id": "rl-basics", "toc": "RL in 1 minute", "text": "Reinforcement learning in 1 minute"},
         {
           "type": "table",
           "variants": ["compact"],
@@ -74,14 +74,14 @@
       "type": "section",
       "id": "preferences",
       "level": 1,
-      "title": "Học khẩu vị, rồi tối ưu có dây buộc",
-      "toc": "Preferences & KL leash",
+      "title": "Learn preferences, then optimize on a leash",
+      "toc": "Preferences & leash",
       "blocks": [
         {
           "type": "h3",
           "id": "reward-model",
           "toc": "Reward model",
-          "text": "Reward model: học \"khẩu vị\" từ so sánh"
+          "text": "Reward model: learning preferences from comparisons"
         },
         "Người gán nhãn xem $K$ câu trả lời (InstructGPT: $K$ từ 4 đến 9) cho cùng một prompt và **xếp hạng**. Mỗi xếp hạng cho $\\binom K2$ cặp so sánh (K = 4 → 6 cặp; K = 9 → 36 cặp). [[Reward Model]] $r_\\theta(x,y)$ — một mạng cho ra **một con số** — được train sao cho câu được ưa ($y_w$) có điểm cao hơn câu bị chê ($y_l$).",
         "Xác suất \"người thích $y_w$ hơn\" mô hình hoá là $\\sigma(r(y_w)-r(y_l))$, với $\\sigma$ là hàm [[sigmoid]]. Ví dụ:",
@@ -151,7 +151,7 @@
           "caption": "Bấm Next → để đi từng bước con; khối đang xét sáng lên. Ở bước 2, đổi thứ hạng bằng ↑ ↓ và kéo thanh K để xem danh sách cặp $(y_w, y_l)$ sinh ra. **Để ý:** chỉ bước 1 cần người **viết**; bước 2 người chỉ **so sánh**; bước 3 không cần người — [[reward model]] thay người chấm. Số prompt theo §3.2 bài báo.",
           "alt": "Bước 1 SFT: prompt → người gán nhãn viết câu mẫu → fine-tune GPT-3 (~13k prompt). Bước 2 RM: prompt → mô hình sinh K câu (A, B, C, D) → người xếp hạng D > C > A > B → 6 cặp (D,C), (D,A), (D,B), (C,A), (C,B), (A,B) → train reward model 6B (~33k prompt). Bước 3 PPO: prompt mới → policy sinh câu → RM chấm r → PPO cập nhật policy, có phạt KL so với SFT và trộn gradient pre-training (PPO-ptx) (~31k prompt). Số cặp = K(K−1)/2."
         },
-        {"type": "h3", "id": "kl-leash", "toc": "KL leash", "text": "Tối ưu bằng RL — nhưng có dây buộc"},
+        {"type": "h3", "id": "kl-leash", "toc": "KL leash", "text": "KL leash: optimize with RL, but stay close"},
         "Bước 3 dùng thuật toán [[PPO]] để chỉnh mô hình (policy) sao cho câu trả lời có reward cao. Nguy hiểm: reward model chỉ là xấp xỉ khẩu vị con người; tối ưu mạnh quá, policy tìm ra \"lỗ hổng\" — câu trả lời được chấm cao nhưng thực ra tệ ([[reward hacking]]). Giải pháp: phạt khi policy đi quá xa mô hình SFT ban đầu, bằng [[KL divergence]] với hệ số $\\beta$. KL divergence ở đây là một con số đo phân phối xác suất mới lệch khỏi SFT bao nhiêu: bằng 0 khi giống hệt, càng lệch càng lớn.",
         "Ví dụ đồ chơi: 4 câu trả lời có thể, mô hình SFT cho xác suất (0.4; 0.3; 0.2; 0.1), reward (0; 1; 2; −1). Bài toán \"tối đa reward − β·KL\" có nghiệm $\\pi^*\\propto\\pi_{SFT}\\cdot e^{r/\\beta}$ (đây là kết quả toán học chuẩn của bài toán KL-regularized, **không phải** từ bài InstructGPT — xem [Deep dive](#deep-dive); bài báo dùng PPO để tối ưu xấp xỉ):",
         {
@@ -193,10 +193,10 @@
       "type": "section",
       "id": "mechanism",
       "level": 2,
-      "title": "Cách hoạt động, từng bước",
-      "toc": "Mechanism",
+      "title": "How it works, step by step",
+      "toc": "How it works",
       "blocks": [
-        {"type": "h3", "id": "recipe", "toc": "InstructGPT recipe", "text": "Công thức InstructGPT"},
+        {"type": "h3", "id": "recipe", "toc": "InstructGPT recipe", "text": "The InstructGPT recipe"},
         {
           "type": "stepper",
           "id": "mech-steps",
@@ -221,7 +221,7 @@
             }
           ]
         },
-        {"type": "h3", "id": "rm-loss", "toc": "Reward model loss", "text": "Loss của reward model"},
+        {"type": "h3", "id": "rm-loss", "toc": "Reward model loss", "text": "Reward model loss"},
         {
           "type": "formula",
           "label": "Pairwise ranking loss (InstructGPT, Eq. 1)",
@@ -236,7 +236,7 @@
           ],
           "say": "Đọc thành lời: với mỗi cặp, lấy điểm câu thắng trừ điểm câu thua, cho qua sigmoid, lấy log, đổi dấu, rồi trung bình. Loss nhỏ khi $r(y_w)$ lớn hơn hẳn $r(y_l)$."
         },
-        {"type": "h3", "id": "rl-objective", "toc": "RL objective", "text": "Mục tiêu RL"},
+        {"type": "h3", "id": "rl-objective", "toc": "RL objective", "text": "RL objective"},
         {
           "type": "formula",
           "label": "PPO-ptx objective (InstructGPT, Eq. 2)",
@@ -256,7 +256,7 @@
           "type": "h3",
           "id": "finetune-general",
           "toc": "Fine-tuning in general",
-          "text": "Fine-tuning nói chung"
+          "text": "Fine-tuning in general"
         },
         "GPT-1: thêm đầu ra mới $W_y$, tối ưu $L_2+\\lambda L_1$ ([chương 07](07-pretraining.html#finetune-eq)). Fine-tuning = tiếp tục gradient descent từ weight đã pre-train, với [[learning rate]] nhỏ hơn (GPT-1: 6.25e-5 so với 2.5e-4 khi pre-train), ít epoch."
       ]
@@ -265,13 +265,13 @@
       "type": "section",
       "id": "deep-dive",
       "level": 3,
-      "title": "Đào sâu",
+      "title": "Deep dive",
       "toc": "Deep dive",
       "blocks": [
         "Cho người muốn đối chiếu bài báo hay tự cài đặt. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.",
         {
           "type": "details",
-          "summary": "Chi tiết InstructGPT (§3)",
+          "summary": "InstructGPT details (§3)",
           "deep": true,
           "blocks": [
             {
@@ -288,7 +288,7 @@
         },
         {
           "type": "details",
-          "summary": "PPO trong một đoạn",
+          "summary": "PPO in one paragraph",
           "deep": true,
           "blocks": [
             "Policy gradient tăng log-xác suất của hành động có advantage dương; [[PPO]] \"kẹp\" tỉ lệ $\\pi_{new}/\\pi_{old}$ trong $[1-\\epsilon,1+\\epsilon]$ để mỗi lần cập nhật không đi quá xa:",
@@ -300,7 +300,7 @@
             {
               "type": "p",
               "class": "k-muted",
-              "text": "Nguồn công thức: Schulman et al. 2017 (PPO, xem thẻ ở mục Bài báo gốc). Bài InstructGPT chỉ ghi \"dùng PPO\", không in lại công thức này."
+              "text": "Nguồn công thức: Schulman et al. 2017 (PPO, xem thẻ ở mục Papers). Bài InstructGPT chỉ ghi \"dùng PPO\", không in lại công thức này."
             },
             "Cần thêm một value model để ước lượng advantage — tức RLHF chạy cùng lúc 4 mô hình: policy, SFT (tham chiếu), RM, value."
           ]
@@ -308,7 +308,7 @@
         {
           "type": "details",
           "id": "hyperparameters",
-          "summary": "Hyperparameter huấn luyện InstructGPT (Phụ lục C)",
+          "summary": "InstructGPT training hyperparameters (Appendix C)",
           "deep": true,
           "blocks": [
             "Mọi số dưới đây chép từ Phụ lục C của bài (số mục ghi trong ngoặc). Chung cho mọi mô hình: kiến trúc GPT-3, Adam $\\beta_1=0.9$, $\\beta_2=0.95$; weight và activation fp16, bản master fp32; ngữ cảnh 2k token, bỏ prompt dài hơn 1k token, câu trả lời tối đa 1k token.",
@@ -390,7 +390,7 @@
         },
         {
           "type": "details",
-          "summary": "Pseudo-code: một vòng PPO-ptx",
+          "summary": "Pseudo-code: one PPO-ptx iteration",
           "deep": true,
           "blocks": [
             "Ghép từ §3.5 và Phụ lục C.4 của InstructGPT. Phần `L_clip` là công thức PPO của Schulman et al. 2017. Cách đặt phạt KL ở mọi token và cộng điểm RM vào token cuối theo Stiennon et al. 2020, bài InstructGPT nói làm \"giống như\" bài đó. Các dòng ghi `# ?` là chỗ bài không cho số.",
@@ -403,7 +403,7 @@
         },
         {
           "type": "details",
-          "summary": "Nghiệm dạng đóng của bài toán KL-regularized",
+          "summary": "Closed-form solution of the KL-regularized problem",
           "deep": true,
           "blocks": [
             {
@@ -415,7 +415,7 @@
         },
         {
           "type": "details",
-          "summary": "LoRA — fine-tune rẻ (đọc thêm, Hu et al. 2021)",
+          "summary": "LoRA: cheap fine-tuning (further reading, Hu et al. 2021)",
           "deep": true,
           "blocks": [
             "[[LoRA]] đóng băng $W_0$, chỉ học cập nhật hạng thấp:",
@@ -439,7 +439,7 @@
         },
         {
           "type": "details",
-          "summary": "Pseudo-code: RM loss cho một prompt",
+          "summary": "Pseudo-code: RM loss for one prompt",
           "deep": true,
           "blocks": [
             {
@@ -450,7 +450,7 @@
         },
         {
           "type": "details",
-          "summary": "Kết quả & giới hạn (InstructGPT §1, §4, §5)",
+          "summary": "Results and limitations (InstructGPT §1, §4, §5)",
           "deep": true,
           "blocks": [
             {
@@ -471,12 +471,12 @@
     {
       "type": "section",
       "id": "pitfalls",
-      "title": "Hiểu lầm thường gặp",
-      "toc": "Pitfalls",
+      "title": "Common misconceptions",
+      "toc": "Misconceptions",
       "blocks": [
         {
           "type": "callout",
-          "title": "Lưu ý · \"RLHF dạy mô hình kiến thức mới\"",
+          "title": "Pitfall · \"RLHF dạy mô hình kiến thức mới\"",
           "kind": "warn",
           "blocks": [
             "Nghe hợp lý vì mô hình sau RLHF có vẻ \"thông minh hơn\". Phần lớn kiến thức đến từ pre-training; RLHF chủ yếu đổi **hành vi**: định dạng, làm theo hướng dẫn, từ chối, mức thận trọng. Số liệu: chỉ vài chục nghìn prompt so với hàng trăm tỉ token pre-train."
@@ -484,7 +484,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Reward model biết sự thật\"",
+          "title": "Pitfall · \"Reward model biết sự thật\"",
           "kind": "warn",
           "blocks": [
             "RM học điều người gán nhãn *thích*; nếu người thích câu trả lời tự tin, RM có thể thưởng câu tự tin nhưng sai."
@@ -492,19 +492,19 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Càng tối ưu reward càng tốt\"",
+          "title": "Pitfall · \"Càng tối ưu reward càng tốt\"",
           "kind": "warn",
           "blocks": ["Quá mức thì reward hacking; vì vậy có KL penalty (xem hình \"β leash\" ở [trên](#kl-leash))."]
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Reinforcement learning = robot, game, không liên quan LLM\"",
+          "title": "Pitfall · \"Reinforcement learning = robot, game, không liên quan LLM\"",
           "kind": "warn",
           "blocks": ["RLHF là RL: policy là LLM, hành động là câu trả lời, reward từ RM."]
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"InstructGPT 1.3B giỏi hơn GPT-3 175B về mọi mặt\"",
+          "title": "Pitfall · \"InstructGPT 1.3B giỏi hơn GPT-3 175B về mọi mặt\"",
           "kind": "warn",
           "blocks": [
             "Kết quả là **người gán nhãn ưa hơn** trên phân phối prompt của API; trên vài benchmark NLP công khai còn bị giảm (alignment tax). Đó là đo \"hữu ích theo người dùng\", không phải năng lực tổng quát."
@@ -512,7 +512,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Fine-tuning luôn cần cập nhật mọi weight\"",
+          "title": "Pitfall · \"Fine-tuning luôn cần cập nhật mọi weight\"",
           "kind": "warn",
           "blocks": ["LoRA và các phương pháp tương tự chỉ học một phần rất nhỏ."]
         }
@@ -521,7 +521,7 @@
     {
       "type": "section",
       "id": "papers",
-      "title": "Bài báo gốc",
+      "title": "Papers",
       "toc": "Papers",
       "blocks": [
         {
@@ -563,11 +563,11 @@
           "id": "paper-instructgpt",
           "title": "InstructGPT (2022)",
           "blocks": [
-            {"type": "h3", "text": "Vấn đề"},
+            {"type": "h3", "text": "Problem"},
             "Mô hình lớn hơn không tự động làm theo ý người dùng tốt hơn; có thể bịa, độc hại, không hữu ích.",
-            {"type": "h3", "text": "Ý tưởng chính"},
+            {"type": "h3", "text": "Key idea"},
             "SFT trên câu trả lời mẫu → reward model từ xếp hạng → PPO với KL penalty (+ trộn gradient pre-training).",
-            {"type": "h3", "text": "Kết quả"},
+            {"type": "h3", "text": "Results"},
             {
               "type": "ul",
               "items": [
@@ -577,7 +577,7 @@
                 "Alignment tax nhỏ khi dùng PPO-ptx."
               ]
             },
-            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            {"type": "h3", "text": "Why it matters for LLMs"},
             "Là công thức nền của các trợ lý chat (ChatGPT và những mô hình tương tự) — biến mô hình nối chữ thành trợ lý.",
             "[arXiv:2203.02155](https://arxiv.org/abs/2203.02155)"
           ]
@@ -587,15 +587,15 @@
     {
       "type": "section",
       "id": "tables",
-      "title": "Bảng dữ liệu",
+      "title": "Data tables",
       "toc": "Data tables",
       "blocks": [
         "Bấm tiêu đề cột để sắp xếp; gõ vào ô lọc để tìm.",
         {
           "type": "h3",
           "id": "table-methods",
-          "toc": "Adaptation methods",
-          "text": "Các cách thích nghi một mô hình"
+          "toc": "Ways to adapt a model",
+          "text": "Ways to adapt a model"
         },
         {
           "type": "table",
@@ -636,7 +636,7 @@
           "type": "h3",
           "id": "table-instructgpt-data",
           "toc": "InstructGPT data",
-          "text": "Dữ liệu InstructGPT (§3.2, §3.4)"
+          "text": "InstructGPT data (§3.2, §3.4)"
         },
         {
           "type": "table",
@@ -655,7 +655,7 @@
     {
       "type": "section",
       "id": "quiz",
-      "title": "Tự kiểm tra",
+      "title": "Self-check",
       "toc": "Self-check",
       "blocks": [
         {
@@ -707,7 +707,7 @@
     {
       "type": "section",
       "id": "connections",
-      "title": "Kết nối",
+      "title": "Connections",
       "toc": "Connections",
       "blocks": [
         {
@@ -715,12 +715,12 @@
           "arrows": true,
           "items": [
             {
-              "title": "Trước",
+              "title": "Previous",
               "text": "[Chương 07 Pre-training](07-pretraining.html) cho mô hình pre-trained và loss token (dùng lại cho SFT); [Chương 02 Gradient Descent & Backprop](02-learning.html) cho gradient; [Chương 04 GAN](04-gan.html) cho ý \"một mạng đánh giá dẫn dắt mạng sinh\" (ở đây đánh giá theo sở thích người, không phải thật / giả)."
             },
-            {"title": "Chương này", "on": true, "text": "SFT → reward model từ so sánh → PPO có dây buộc KL."},
+            {"title": "This chapter", "on": true, "text": "SFT → reward model từ so sánh → PPO có dây buộc KL."},
             {
-              "title": "Tiếp theo",
+              "title": "Next",
               "text": "[Chương 10 KV Cache, Quantization & MoE](10-inference-efficiency.html): đã có trợ lý tốt — giờ làm sao chạy nó nhanh và rẻ cho hàng triệu người: KV cache, quantization, MoE."
             }
           ]

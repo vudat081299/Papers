@@ -14,10 +14,11 @@
       "type": "section",
       "id": "intuition",
       "level": 1,
-      "title": "TODO: trực giác",
+      "toc": "Intuition",
+      "title": "Intuition: TODO short English title",
       "blocks": [
         "TODO đoạn văn.",
-        {"type": "callout", "title": "Ví von", "kind": "analogy", "blocks": ["TODO."]},
+        {"type": "callout", "title": "Analogy", "kind": "analogy", "blocks": ["TODO."]},
         {
           "type": "viz",
           "id": "viz-main",
@@ -27,14 +28,15 @@
           "caption": "TODO: cách dùng hình. **Để ý:** TODO điều cần nhận ra.",
           "alt": "TODO: bản chữ của hình (các số chính, điều hình cho thấy)."
         },
-        {"type": "callout", "title": "Lưu ý", "kind": "warn", "blocks": ["TODO hiểu lầm hay gặp."]}
+        {"type": "callout", "title": "Pitfall · \"TODO hiểu lầm\"", "kind": "warn", "blocks": ["TODO hiểu lầm hay gặp."]}
       ]
     },
     {
       "type": "section",
       "id": "how-it-works",
       "level": 2,
-      "title": "TODO: cơ chế",
+      "toc": "How it works",
+      "title": "How it works, step by step",
       "blocks": [
         {
           "type": "formula",
@@ -43,7 +45,7 @@
           "legend": [["$x_i$", "TODO đầu vào"], ["$w_i$", "TODO trọng số"]],
           "say": "Đọc thành lời: TODO."
         },
-        {"type": "details", "summary": "TODO: chi tiết sâu", "deep": true, "blocks": ["TODO."]}
+        {"type": "details", "summary": "TODO deep detail (English title)", "deep": true, "blocks": ["TODO."]}
       ]
     },
     {

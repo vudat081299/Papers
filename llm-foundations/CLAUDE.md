@@ -52,20 +52,23 @@ Nội dung → khối JSON:
 | Phần | Khối |
 |---|---|
 | tên, tên Việt, câu dẫn, sao, bài báo | `hero`: eyebrow `["Chapter NN", "<part title>"]`, `title` = nav_title, `vi`, `lead` (câu hỏi + chương trả lời bằng gì), `meta` |
-| TL;DR + ví von | `tldr` (`big` một câu + 3 `items`), ngay sau là `callout` `kind: "analogy"` có câu "Chỗ ví von không khớp" |
-| mục dễ (L1) | `section` `id: "intuition"`, `level: 1`; mục con `h3` có `id` + `toc` tiếng Anh |
+| TL;DR + ví von | `tldr` (`big` một câu + 3 `items`), ngay sau là `callout` `kind: "analogy"`, `title: "Analogy"`, có câu "Chỗ ví von không khớp" |
+| mục dễ (L1) | `section` `id: "intuition"`, `level: 1`; mục con `h3` có `id` + `toc` |
 | tính tay nhiều bước | `tabs` một tab một bước; bảng tĩnh `table` `sheet: true`, `variants: ["compact"]` |
 | hình | `viz` ngay sau đoạn nó minh hoạ (xem dưới) |
 | cơ chế (L2) | `section` `id: "mechanism"`, `level: 2`; bước → `stepper` (`title` `N · English`); công thức → `formula` (`legend`, `say` "Đọc thành lời: …") |
 | chi tiết (L3) | `section` `id: "deep-dive"`, `level: 3`; mỗi ý → `details` `deep: true` |
-| hiểu lầm | `section` `id: "pitfalls"`; mỗi ý một `callout` `kind: "warn"`, `title: "Lưu ý · \"<hiểu lầm>\""` |
-| bài báo | `papers` (năm, venue, tên gốc + link chính thức, đủ tác giả, gist một câu, chip, `notes`) + `modal` (Vấn đề / Ý tưởng chính / Kết quả / Vì sao quan trọng) |
+| hiểu lầm | `section` `id: "pitfalls"`; mỗi ý một `callout` `kind: "warn"`, `title: "Pitfall · \"<hiểu lầm bằng tiếng Việt>\""` |
+| bài báo | `papers` (năm, venue, tên gốc + link chính thức, đủ tác giả, gist một câu, chip, `notes`) + `modal` (Problem / Key idea / Results / Why it matters for LLMs) |
 | bảng dữ liệu | `table` `sort: true` (thêm `filter` khi > 4 hàng), không `sheet`; cột số trong `num`, ô số có `value` (số chấm); hàng nhấn `hl: true` |
 | tự kiểm | `quiz` ≥ 2 câu; 3–4 lựa chọn, sai lấy từ lỗi hay gặp; `explain` nói cả vì sao phương án sai là sai |
-| kết nối | `flow` `arrows: true`: Trước · Chương này (`on: true`) · Tiếp theo · Về sau, link sang chương |
+| kết nối | `flow` `arrows: true`: Previous · This chapter (`on: true`) · Next · Later, link sang chương |
 | thuật ngữ | `[[Term]]` / `[[key\|chữ]]` lần đầu mỗi mục (hero, TL;DR, mỗi section, caption viz, mỗi details); không trong code, công thức, nút, tiêu đề |
 
-Tiêu đề section tiếng Việt + `toc` tiếng Anh. Nhãn Paper / Self-check / nút / readout / tab: tiếng Anh.
+Mọi tiêu đề (section, h3, h4, `summary`, cột bảng, callout) và `toc`: tiếng Anh, luật ở `../CLAUDE.md`, mục Ngôn ngữ. Chỉ `vi` của hero, thân bài,
+câu quiz và câu hiểu lầm trong ngoặc kép là tiếng Việt. Nhãn nút / readout / tab: tiếng Anh.
+Mục có ở nhiều chương dùng đúng một tên: `How it works, step by step` (toc `How it works`), `Deep dive`, `Common misconceptions` (toc `Misconceptions`),
+`Paper` / `Papers`, `Data tables`, `Self-check`, `Connections`. Mục có `toc` `Intuition` thì tiêu đề là `Intuition: …`.
 
 Một hình:
 - JSON, khối `viz`: `id: "viz-<id>"`, `title` (English), `label` (`Interactive`, hoặc `Interactive · illustrative numbers` khi số đặt tay),

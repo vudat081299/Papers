@@ -26,7 +26,7 @@
     },
     {
       "type": "callout",
-      "title": "Ví von",
+      "title": "Analogy",
       "kind": "analogy",
       "blocks": [
         "Trò \"Tìm Waldo\" ({en|*Where's Waldo?*} — tìm một nhân vật áo sọc đỏ trắng giữa bức tranh đông người): bạn không nhìn cả bức tranh cùng lúc mà quét một \"khung nhỏ\" khắp tranh, tìm cùng một đặc điểm (áo sọc đỏ trắng). Kernel chính là khung nhỏ mang \"đặc điểm cần tìm\".",
@@ -37,14 +37,14 @@
       "type": "section",
       "id": "intuition",
       "level": 1,
-      "title": "Trượt một bộ lọc trên ảnh",
+      "title": "Convolution: slide a filter over an image",
       "toc": "Convolution",
       "blocks": [
         {
           "type": "h3",
           "id": "convolution",
           "toc": "Convolution by hand",
-          "text": "Convolution: tính tay trên ảnh 5×5"
+          "text": "Convolution by hand on a 5×5 image"
         },
         "Ảnh xám 5×5 (0 = đen, 9 = trắng): nửa trái tối, nửa phải sáng — có một **cạnh dọc** ở giữa. Ta dò nó bằng một kernel 3×3. Phép này gọi là [[Convolution]]; ba bước, mỗi bước một tab:",
         {
@@ -118,7 +118,7 @@
           "type": "h3",
           "id": "why-conv",
           "toc": "Why not fully-connected",
-          "text": "Vì sao không dùng fully-connected?"
+          "text": "Why not fully-connected?"
         },
         "Ảnh 224×224×3 có 150,528 số. Nối thẳng vào 4096 neuron cần $150{,}528\\times4096\\approx616$ **triệu** weight — chỉ cho một layer. Layer convolution đầu tiên của AlexNet (96 kernel 11×11×3) chỉ có $96\\times11\\times11\\times3=34{,}848$ weight. Hai ý tưởng giúp tiết kiệm:",
         {
@@ -146,14 +146,14 @@
       "type": "section",
       "id": "milestones",
       "level": 1,
-      "title": "Hai cột mốc: AlexNet và ResNet",
+      "title": "Two milestones: AlexNet and ResNet",
       "toc": "AlexNet & ResNet",
       "blocks": [
         {
           "type": "h3",
           "id": "alexnet",
           "toc": "AlexNet (2012)",
-          "text": "AlexNet (2012): cú hích của deep learning"
+          "text": "AlexNet (2012): the push that launched deep learning"
         },
         "Cuộc thi ILSVRC (một phần của [[ImageNet]]): 1.2 triệu ảnh train, 1000 lớp. [[AlexNet]]: 5 layer convolution + 3 layer fully-connected, 60 triệu [[parameter]], [[softmax]] 1000 lớp ở cuối. Bốn thứ làm nên khác biệt:",
         {
@@ -178,11 +178,11 @@
           ]
         },
         "Kết quả ILSVRC-2012: **top-5 error 15.3%** (trung bình dự đoán của 7 CNN; một CNN đơn lẻ: 18.2% trên validation), đội hạng hai 26.2%. [[Top-5 error]] = tỉ lệ ảnh mà đáp án đúng *không* nằm trong 5 dự đoán hàng đầu.",
-        {"type": "h3", "id": "resnet", "toc": "ResNet (2015)", "text": "ResNet (2015): đi sâu bằng lối tắt"},
+        {"type": "h3", "id": "resnet", "toc": "ResNet (2015)", "text": "ResNet (2015): going deep with shortcuts"},
         "Suy nghĩ tự nhiên: mạng sâu hơn thì mạnh hơn. Nhưng He et al. thấy điều lạ: mạng thường (\"plain\") 56 layer có **training error cao hơn** mạng 20 layer (CIFAR-10). Không phải overfitting (overfitting thì train error thấp, test error cao) — mà là **khó tối ưu**: gọi là [[degradation problem]].",
         {
           "type": "callout",
-          "title": "Ghi chú",
+          "title": "Note",
           "kind": "note",
           "blocks": [
             "Tác giả cho rằng nguyên nhân *khó có thể* là vanishing gradient: các mạng plain này đều có [[batch-normalization|BatchNorm]] (chuẩn hoá output mỗi layer về trung bình 0, phương sai 1 trên từng mini-batch, rồi co giãn lại bằng hai số học được), và họ kiểm tra thấy gradient lan ngược vẫn có độ lớn bình thường. Lý do thật sự \"sẽ được nghiên cứu sau\" (bài báo chỉ phỏng đoán plain net hội tụ rất chậm)."
@@ -221,10 +221,10 @@
       "type": "section",
       "id": "mechanism",
       "level": 2,
-      "title": "Cách hoạt động, từng bước",
-      "toc": "Mechanism",
+      "title": "How it works, step by step",
+      "toc": "How it works",
       "blocks": [
-        {"type": "h3", "id": "cnn-pipeline", "toc": "CNN pipeline", "text": "Một CNN từ ảnh tới nhãn"},
+        {"type": "h3", "id": "cnn-pipeline", "toc": "CNN pipeline", "text": "CNN pipeline: from image to label"},
         "Một CNN phân loại ảnh, từ điểm ảnh tới xác suất 1000 lớp:",
         {
           "type": "stepper",
@@ -258,7 +258,7 @@
             }
           ]
         },
-        {"type": "h3", "id": "conv-formula", "toc": "Conv formula", "text": "Convolution 2D"},
+        {"type": "h3", "id": "conv-formula", "toc": "Conv formula", "text": "2D convolution formula"},
         {
           "type": "formula",
           "label": "2D convolution, one kernel, C input channels",
@@ -271,7 +271,7 @@
           ],
           "say": "Đọc thành lời: tại ô $(i, j)$ của output, cộng tích của kernel với vùng ảnh nó đang phủ, qua mọi kênh và mọi ô của kernel, rồi cộng bias. Mỗi kernel cho ra **một** feature map."
         },
-        {"type": "h3", "id": "output-size", "toc": "Output size", "text": "Kích thước output và số parameter"},
+        {"type": "h3", "id": "output-size", "toc": "Output size", "text": "Output size and parameter count"},
         {
           "type": "formula",
           "label": "Output size",
@@ -320,13 +320,13 @@
       "type": "section",
       "id": "deep-dive",
       "level": 3,
-      "title": "Đào sâu",
+      "title": "Deep dive",
       "toc": "Deep dive",
       "blocks": [
         "Cho người muốn đọc kiến trúc, cài đặt, hay so với bài báo. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.",
         {
           "type": "details",
-          "summary": "Kiến trúc AlexNet (§3.5 bài báo)",
+          "summary": "AlexNet architecture (paper §3.5)",
           "deep": true,
           "blocks": [
             {
@@ -354,7 +354,7 @@
         },
         {
           "type": "details",
-          "summary": "Ensemble và số liệu chi tiết (Table 2 AlexNet)",
+          "summary": "Ensembles and detailed numbers (AlexNet Table 2)",
           "deep": true,
           "blocks": [
             {
@@ -374,13 +374,13 @@
         },
         {
           "type": "details",
-          "summary": "ResNet — vì sao gradient đi qua dễ",
+          "summary": "ResNet: why gradients flow easily",
           "deep": true,
           "blocks": [
             "Với $\\mathbf x_{\\ell+1}=\\mathbf x_\\ell+\\mathcal F(\\mathbf x_\\ell)$, Jacobian là $I + \\partial\\mathcal F/\\partial\\mathbf x_\\ell$. Qua nhiều block, gradient chứa một số hạng đi thẳng qua tích các ma trận đơn vị — không bị nhân dồn bởi các Jacobian nhỏ. Bản vô hướng của ý này chính là hình \"Why the shortcut lets gradient through\" ở trên.",
             {
               "type": "callout",
-              "title": "Lưu ý nguồn",
+              "title": "Source note",
               "kind": "warn",
               "blocks": [
                 "Lập luận gradient này **không có trong bài ResNet 2015** — bài đó còn nói degradation khó có thể do [[vanishing gradient]] vì mạng plain đã có BatchNorm. Phân tích dựa trên $I+\\partial\\mathcal F/\\partial\\mathbf x$ là của He et al. 2016, \"Identity Mappings in Deep Residual Networks\", và chính xác khi *không* có ReLU sau phép cộng (kiểu pre-activation); khối gốc ở pseudo-code bên dưới có ReLU sau phép cộng nên chỉ gần đúng."
@@ -390,7 +390,7 @@
         },
         {
           "type": "details",
-          "summary": "Bottleneck block và chi phí tính toán",
+          "summary": "Bottleneck block and compute cost",
           "deep": true,
           "blocks": [
             "ResNet-50/101/152 dùng bottleneck: conv 1×1 giảm kênh → conv 3×3 → conv 1×1 tăng kênh, để giảm chi phí. Lối tắt identity đặc biệt quan trọng ở đây: đổi sang projection sẽ làm gấp đôi độ phức tạp và kích thước mô hình. Các độ sâu trong bài: 18/34/50/101/152 layer.",
@@ -412,7 +412,7 @@
         },
         {
           "type": "details",
-          "summary": "Ba kiểu shortcut (Table 3, top-1 val, 34 layer)",
+          "summary": "Three shortcut types (Table 3, top-1 val, 34 layers)",
           "deep": true,
           "blocks": [
             {
@@ -432,7 +432,7 @@
         },
         {
           "type": "details",
-          "summary": "Giới hạn của độ sâu: ResNet-1202",
+          "summary": "The limits of depth: ResNet-1202",
           "deep": true,
           "blocks": [
             "ResNet-1202 trên CIFAR-10 (19.4 triệu parameter) có test error 7.93%, *tệ hơn* ResNet-110 (6.43% là lần tốt nhất trong 5 lần chạy; trung bình 6.61±0.16%) dù training error tương tự (cả hai rất thấp; 1202 layer đạt <0.1%) — tác giả cho là overfitting trên tập dữ liệu nhỏ. Residual giải quyết bài toán **tối ưu**, không giải quyết overfitting."
@@ -440,7 +440,7 @@
         },
         {
           "type": "details",
-          "summary": "Pseudo-code residual block (PyTorch-style)",
+          "summary": "Pseudo-code: residual block (PyTorch-style)",
           "deep": true,
           "blocks": [
             {
@@ -451,7 +451,7 @@
         },
         {
           "type": "details",
-          "summary": "Từ CNN sang Transformer",
+          "summary": "From CNN to Transformer",
           "deep": true,
           "blocks": [
             "Transformer bỏ convolution nhưng giữ residual connection quanh *mọi* sub-layer (attention và FFN), theo sau là [[layer-normalization|LayerNorm]], tức $\\mathrm{LayerNorm}(x+\\mathrm{Sublayer}(x))$ ([ch.06](06-transformer.html)); bài \"Attention Is All You Need\" trích dẫn ResNet cho ý tưởng này."
@@ -462,12 +462,12 @@
     {
       "type": "section",
       "id": "pitfalls",
-      "title": "Hiểu lầm thường gặp",
-      "toc": "Pitfalls",
+      "title": "Common misconceptions",
+      "toc": "Misconceptions",
       "blocks": [
         {
           "type": "callout",
-          "title": "Lưu ý · \"Kernel do kỹ sư thiết kế\"",
+          "title": "Pitfall · \"Kernel do kỹ sư thiết kế\"",
           "kind": "warn",
           "blocks": [
             "Nghe hợp lý vì ví dụ kernel cạnh dọc rất \"có chủ ý\". Trong CNN, kernel là weight được học; ví dụ chỉ minh hoạ loại mẫu mà kernel học được thường giống."
@@ -475,13 +475,13 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Mạng sâu hơn kém hơn là do overfitting\"",
+          "title": "Pitfall · \"Mạng sâu hơn kém hơn là do overfitting\"",
           "kind": "warn",
           "blocks": ["Degradation problem khác overfitting: chính **training error** cũng tăng. Đây là vấn đề tối ưu."]
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Residual = thêm thông tin mới\"",
+          "title": "Pitfall · \"Residual = thêm thông tin mới\"",
           "kind": "warn",
           "blocks": [
             "Lối tắt không thêm parameter; nó chỉ đổi cách *tham số hoá* để việc học \"thay đổi nhỏ quanh identity\" trở nên dễ."
@@ -489,7 +489,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"AlexNet là CNN đầu tiên\"",
+          "title": "Pitfall · \"AlexNet là CNN đầu tiên\"",
           "kind": "warn",
           "blocks": [
             "Không: LeNet (LeCun et al., 1989–1998) đã dùng CNN để đọc chữ số. AlexNet là CNN *lớn* đầu tiên thắng thuyết phục trên ImageNet nhờ GPU, ReLU, dropout và dữ liệu lớn."
@@ -497,7 +497,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Top-5 error 15.3% nghĩa là đúng 84.7% theo nghĩa thông thường\"",
+          "title": "Pitfall · \"Top-5 error 15.3% nghĩa là đúng 84.7% theo nghĩa thông thường\"",
           "kind": "warn",
           "blocks": [
             "Đúng 84.7% theo nghĩa *đáp án nằm trong 5 đoán đầu*; top-1 error của AlexNet cao hơn nhiều (ví dụ 37.5% trên ILSVRC-2010)."
@@ -508,7 +508,7 @@
     {
       "type": "section",
       "id": "papers",
-      "title": "Bài báo gốc",
+      "title": "Papers",
       "toc": "Papers",
       "blocks": [
         {
@@ -541,11 +541,11 @@
           "id": "paper-alexnet",
           "title": "ImageNet Classification with Deep CNNs (2012)",
           "blocks": [
-            {"type": "h3", "text": "Vấn đề"},
+            {"type": "h3", "text": "Problem"},
             "Nhận dạng vật thể trong ảnh thực (1000 lớp) — các phương pháp đặc trưng thủ công (SIFT + Fisher Vector, sparse coding) dừng ở top-5 error ~26%.",
-            {"type": "h3", "text": "Ý tưởng chính"},
+            {"type": "h3", "text": "Key idea"},
             "CNN lớn (60M parameter, 650,000 neuron) train end-to-end trên GPU, ReLU, dropout, data augmentation.",
-            {"type": "h3", "text": "Kết quả"},
+            {"type": "h3", "text": "Results"},
             {
               "type": "ul",
               "items": [
@@ -553,7 +553,7 @@
                 "ILSVRC-2012 top-5 15.3% (ensemble) so với 26.2% của hạng hai."
               ]
             },
-            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            {"type": "h3", "text": "Why it matters for LLMs"},
             "Chứng minh công thức \"mô hình lớn + dữ liệu lớn + GPU + gradient descent\" — công thức mà LLM đẩy lên cực hạn; và đã dùng pre-train rồi fine-tune.",
             "[NeurIPS proceedings](https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)"
           ]
@@ -563,11 +563,11 @@
           "id": "paper-resnet",
           "title": "Deep Residual Learning (2015)",
           "blocks": [
-            {"type": "h3", "text": "Vấn đề"},
+            {"type": "h3", "text": "Problem"},
             "Mạng plain sâu hơn lại có training error cao hơn (degradation).",
-            {"type": "h3", "text": "Ý tưởng chính"},
+            {"type": "h3", "text": "Key idea"},
             "Học phần dư $F(x)$ và cộng lối tắt identity: $y=F(x)+x$.",
-            {"type": "h3", "text": "Kết quả"},
+            {"type": "h3", "text": "Results"},
             {
               "type": "ul",
               "items": [
@@ -575,7 +575,7 @@
                 "Ensemble top-5 test 3.57%, giải nhất ILSVRC 2015; ResNet-152 đơn lẻ top-5 val 4.49%."
               ]
             },
-            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            {"type": "h3", "text": "Why it matters for LLMs"},
             "Mỗi layer Transformer kiểu decoder-only như GPT có 2 residual connection (quanh attention và quanh FFN). Residual connection được coi là yếu tố then chốt để train mạng sâu như GPT-3 (96 layer) — đây là suy luận từ kinh nghiệm chung; bài ResNet chỉ chứng minh trên CNN ảnh.",
             "[arXiv:1512.03385](https://arxiv.org/abs/1512.03385)"
           ]
@@ -585,7 +585,7 @@
     {
       "type": "section",
       "id": "tables",
-      "title": "Bảng dữ liệu",
+      "title": "Data tables",
       "toc": "Data tables",
       "blocks": [
         "Bấm tiêu đề cột để sắp xếp; gõ vào ô lọc để tìm.",
@@ -593,7 +593,7 @@
           "type": "h3",
           "id": "table-ilsvrc",
           "toc": "ILSVRC over time",
-          "text": "ILSVRC — top-5 error theo thời gian"
+          "text": "ILSVRC: top-5 error over time"
         },
         {
           "type": "table",
@@ -677,7 +677,7 @@
     {
       "type": "section",
       "id": "quiz",
-      "title": "Tự kiểm tra",
+      "title": "Self-check",
       "toc": "Self-check",
       "blocks": [
         {
@@ -724,7 +724,7 @@
     {
       "type": "section",
       "id": "connections",
-      "title": "Kết nối",
+      "title": "Connections",
       "toc": "Connections",
       "blocks": [
         {
@@ -732,20 +732,20 @@
           "arrows": true,
           "items": [
             {
-              "title": "Trước",
+              "title": "Previous",
               "text": "[02 Learning](02-learning.html): công cụ học (backprop, gradient descent)."
             },
             {
-              "title": "Chương này",
+              "title": "This chapter",
               "on": true,
               "text": "Dùng công cụ đó cho mạng rất to, rất sâu; gặp vấn đề tối ưu, và residual là lời giải."
             },
             {
-              "title": "Tiếp theo",
+              "title": "Next",
               "text": "[04 GAN](04-gan.html): dùng mạng (thường là CNN) để **tạo** ảnh chứ không chỉ phân loại."
             },
             {
-              "title": "Về sau",
+              "title": "Later",
               "text": "[06](06-transformer.html): Transformer giữ residual connection; [07](07-pretraining.html), [09](09-finetuning-rlhf.html): tinh thần \"pre-train trên dữ liệu lớn rồi fine-tune\" đã xuất hiện trong AlexNet."
             }
           ]

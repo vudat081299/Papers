@@ -16,7 +16,7 @@
     },
     {
       "type": "callout",
-      "title": "Nhánh phụ · Side branch",
+      "title": "Side branch",
       "kind": "note",
       "blocks": [
         "Người chỉ muốn hiểu LLM có thể đọc TL;DR rồi sang [chương 05](05-tokens-embeddings.html). **Vì sao chỉ ★2:** LLM không dùng cơ chế đối kháng này; LLM tạo văn bản bằng cách đoán từng token ([ch.07](07-pretraining.html)). GAN có giá trị ở đây vì nó cho thấy một cách khác để \"học tạo dữ liệu\", và cách hai mục tiêu có thể kéo nhau (giống phần reward model ở [ch.09](09-finetuning-rlhf.html))."
@@ -34,7 +34,7 @@
     },
     {
       "type": "callout",
-      "title": "Ví von",
+      "title": "Analogy",
       "kind": "analogy",
       "blocks": [
         "Kẻ làm tiền giả và cảnh sát. Cảnh sát học phát hiện tiền giả; kẻ làm giả rút kinh nghiệm từ những lần bị bắt để làm tinh vi hơn.",
@@ -45,13 +45,13 @@
       "type": "section",
       "id": "intuition",
       "level": 1,
-      "title": "Tạo dữ liệu giống thật nghĩa là gì?",
+      "title": "Intuition: what counts as realistic data?",
       "toc": "Intuition",
       "blocks": [
-        {"type": "h3", "id": "distribution", "toc": "Distribution", "text": "\"Phân phối\" là gì?"},
+        {"type": "h3", "id": "distribution", "toc": "Distribution", "text": "What is a \"distribution\"?"},
         "Đo chiều cao 1000 học sinh, vẽ biểu đồ: phần lớn quanh 1m60, ít người rất cao hay rất thấp — hình cái chuông. Hình dạng đó gọi là [[probability-distribution|phân phối]] của dữ liệu.",
         "\"Tạo dữ liệu giống thật\" = tạo mẫu mới sao cho **đám mẫu giả có cùng hình dạng phân phối** với đám mẫu thật. Không phải chép lại một mẫu thật cụ thể. Đó là việc của mọi [[Generative Model]].",
-        {"type": "h3", "id": "toy-1d", "toc": "A 1-D example", "text": "Ví dụ một chiều"},
+        {"type": "h3", "id": "toy-1d", "toc": "A 1-D example", "text": "A 1-D example"},
         "Thu nhỏ bài toán về một trục số, bốn bước, mỗi bước một tab:",
         {
           "type": "tabs",
@@ -103,10 +103,10 @@
       "type": "section",
       "id": "mechanism",
       "level": 2,
-      "title": "Cách hoạt động, từng bước",
-      "toc": "Mechanism",
+      "title": "How it works, step by step",
+      "toc": "How it works",
       "blocks": [
-        {"type": "h3", "id": "training-loop", "toc": "Training loop", "text": "Một vòng huấn luyện"},
+        {"type": "h3", "id": "training-loop", "toc": "Training loop", "text": "Training loop: one round"},
         "Một vòng huấn luyện GAN, với hai mạng D và G train bằng [[backpropagation|backprop]]:",
         {
           "type": "stepper",
@@ -129,7 +129,7 @@
             {"title": "5 · Repeat", "text": "Lặp lại. Bài báo dùng $k = 1$."}
           ]
         },
-        {"type": "h3", "id": "minimax", "toc": "Minimax objective", "text": "Hàm mục tiêu: trò chơi minimax"},
+        {"type": "h3", "id": "minimax", "toc": "Minimax objective", "text": "Minimax objective: a two-player game"},
         {
           "type": "formula",
           "label": "GAN value function",
@@ -142,7 +142,7 @@
           ],
           "say": "Đọc thành lời: D muốn $V$ **lớn** (cho mẫu thật điểm gần 1, mẫu giả gần 0); G muốn $V$ **nhỏ** (làm $D(G(z))$ gần 1). Đây là một trò chơi [[minimax]]."
         },
-        {"type": "h3", "id": "optimal-d", "toc": "Optimal D", "text": "D tối ưu khi G cố định"},
+        {"type": "h3", "id": "optimal-d", "toc": "Optimal D", "text": "Optimal D for a fixed G"},
         {
           "type": "formula",
           "label": "Optimal discriminator",
@@ -153,8 +153,8 @@
         {
           "type": "h3",
           "id": "non-saturating",
-          "toc": "Non-saturating trick",
-          "text": "Mẹo thực hành: non-saturating loss"
+          "toc": "Non-saturating loss",
+          "text": "Practical trick: non-saturating loss"
         },
         "Lúc đầu G rất dở, D dễ dàng cho $D(G(z))\\approx0$ → $\\log(1-D(G(z)))$ gần như phẳng, gradient cho G rất yếu. Bài báo (§3) nói có thể cho G **maximize** $\\log D(G(z))$ thay vì minimize $\\log(1-D(G(z)))$: cùng điểm cố định của động lực G–D, gradient mạnh hơn lúc đầu. (Algorithm 1 trong bài vẫn viết dạng minimize; dạng maximize là biến thể được đề xuất.)",
         {
@@ -172,13 +172,13 @@
       "type": "section",
       "id": "deep-dive",
       "level": 3,
-      "title": "Đào sâu",
+      "title": "Deep dive",
       "toc": "Deep dive",
       "blocks": [
         "Cho người muốn đọc chứng minh, thuật toán, hay so với LLM. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.",
         {
           "type": "details",
-          "summary": "Chứng minh $D^*$ (Proposition 1)",
+          "summary": "Proof of $D^*$ (Proposition 1)",
           "deep": true,
           "blocks": [
             {"type": "math", "tex": "V=\\int_x p_{data}(x)\\log D(x) + p_g(x)\\log(1-D(x))\\,dx"},
@@ -187,7 +187,7 @@
         },
         {
           "type": "details",
-          "summary": "Theorem 1: cực tiểu toàn cục là $-\\log 4$",
+          "summary": "Theorem 1: the global minimum is $-\\log 4$",
           "deep": true,
           "blocks": [
             "Thay $D^*$ vào:",
@@ -200,7 +200,7 @@
         },
         {
           "type": "details",
-          "summary": "Giả định của lý thuyết",
+          "summary": "Assumptions of the theory",
           "deep": true,
           "blocks": [
             "Kết quả trong không gian hàm *non-parametric* (G, D có capacity vô hạn, D được tối ưu đến cùng mỗi bước). Mạng thật có capacity hữu hạn và chỉ cập nhật vài bước → không có bảo đảm hội tụ; thực tế GAN nổi tiếng khó train."
@@ -208,7 +208,7 @@
         },
         {
           "type": "details",
-          "summary": "Algorithm 1 (bài báo)",
+          "summary": "Algorithm 1 (from the paper)",
           "deep": true,
           "blocks": [
             {
@@ -220,7 +220,7 @@
         },
         {
           "type": "details",
-          "summary": "Vấn đề thực tế: mode collapse, đánh giá, ổn định",
+          "summary": "Practical problems: mode collapse, evaluation, stability",
           "deep": true,
           "blocks": [
             {
@@ -235,7 +235,7 @@
         },
         {
           "type": "details",
-          "summary": "Đối chiếu với LLM",
+          "summary": "Comparison with LLMs",
           "deep": true,
           "blocks": [
             "LLM là mô hình sinh có **likelihood tường minh**: $p(x)=\\prod_t p(x_t\\mid x_{<t})$ và được train bằng maximum likelihood ([ch.07](07-pretraining.html)). GAN không cho likelihood nhưng sinh mẫu một lượt. Phần lớn sinh văn bản hiện nay theo hướng [[autoregressive]] (sinh từng token, token sau dựa trên các token trước); sinh ảnh hiện nay chủ yếu dùng diffusion model (ngoài phạm vi khoá)."
@@ -246,12 +246,12 @@
     {
       "type": "section",
       "id": "pitfalls",
-      "title": "Hiểu lầm thường gặp",
-      "toc": "Pitfalls",
+      "title": "Common misconceptions",
+      "toc": "Misconceptions",
       "blocks": [
         {
           "type": "callout",
-          "title": "Lưu ý · \"G học bằng cách sao chép ảnh thật\"",
+          "title": "Pitfall · \"G học bằng cách sao chép ảnh thật\"",
           "kind": "warn",
           "blocks": [
             "Nghe hợp lý vì kết quả trông giống ảnh thật. Thực tế G **không bao giờ nhìn thấy ảnh thật trực tiếp** — nó chỉ nhận gradient đi qua D. Mục tiêu là khớp *phân phối*, không phải chép một mẫu (dù trên dữ liệu nhỏ GAN vẫn có thể ghi nhớ)."
@@ -259,7 +259,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"D đoán 50% nghĩa là D đã hỏng\"",
+          "title": "Pitfall · \"D đoán 50% nghĩa là D đã hỏng\"",
           "kind": "warn",
           "blocks": [
             "Ở điểm cân bằng lý tưởng, $D=1/2$ là kết quả *đúng* — không còn gì để phân biệt. Nhưng trong thực tế D≈0.5 cũng có thể vì D quá yếu; cần nhìn mẫu sinh ra và các chỉ số khác."
@@ -267,13 +267,13 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Loss của G giảm nghĩa là ảnh đẹp hơn\"",
+          "title": "Pitfall · \"Loss của G giảm nghĩa là ảnh đẹp hơn\"",
           "kind": "warn",
           "blocks": ["Hai mạng kéo nhau nên loss từng mạng dao động, không phản ánh chất lượng một cách đơn điệu."]
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Định lý đảm bảo GAN hội tụ\"",
+          "title": "Pitfall · \"Định lý đảm bảo GAN hội tụ\"",
           "kind": "warn",
           "blocks": [
             "Chỉ trong không gian hàm lý tưởng với D tối ưu. Chế độ Realistic của hình ở trên cho thấy mode collapse khi D học chậm, và dao động không dứt khi D học nhanh hơn."
@@ -284,7 +284,7 @@
     {
       "type": "section",
       "id": "papers",
-      "title": "Bài báo gốc",
+      "title": "Paper",
       "toc": "Paper",
       "blocks": [
         {
@@ -307,11 +307,11 @@
           "id": "paper-gan",
           "title": "Generative Adversarial Nets (2014)",
           "blocks": [
-            {"type": "h3", "text": "Vấn đề"},
+            {"type": "h3", "text": "Problem"},
             "Các mô hình sinh sâu thời đó cần tính toán xác suất khó (Markov chain, suy luận xấp xỉ).",
-            {"type": "h3", "text": "Ý tưởng chính"},
+            {"type": "h3", "text": "Key idea"},
             "Biến việc học mô hình sinh thành trò chơi giữa G và D; chỉ cần backprop, không cần Markov chain.",
-            {"type": "h3", "text": "Kết quả"},
+            {"type": "h3", "text": "Results"},
             {
               "type": "ul",
               "items": [
@@ -319,7 +319,7 @@
                 "Thử trên MNIST, TFD, CIFAR-10; ước lượng Parzen log-likelihood MNIST 225 ± 2, TFD 2057 ± 26 — cạnh tranh với các phương pháp đương thời."
               ]
             },
-            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            {"type": "h3", "text": "Why it matters for LLMs"},
             "Gián tiếp — làm quen với tư duy \"mô hình sinh\" và \"hai mục tiêu tối ưu kéo nhau\"; ý tưởng dùng một mạng đánh giá để dẫn dắt mạng sinh có họ hàng xa với reward model trong RLHF (ch.09), dù cơ chế khác.",
             "[arXiv:1406.2661](https://arxiv.org/abs/1406.2661)"
           ]
@@ -329,10 +329,10 @@
     {
       "type": "section",
       "id": "tables",
-      "title": "Bảng dữ liệu",
+      "title": "Data tables",
       "toc": "Data tables",
       "blocks": [
-        {"type": "h3", "id": "table-roles", "toc": "D vs G", "text": "Discriminator và Generator"},
+        {"type": "h3", "id": "table-roles", "toc": "D vs G", "text": "Discriminator vs Generator"},
         {
           "type": "table",
           "variants": ["compact", "sticky-col"],
@@ -379,7 +379,7 @@
     {
       "type": "section",
       "id": "quiz",
-      "title": "Tự kiểm tra",
+      "title": "Self-check",
       "toc": "Self-check",
       "blocks": [
         {
@@ -426,7 +426,7 @@
     {
       "type": "section",
       "id": "connections",
-      "title": "Kết nối",
+      "title": "Connections",
       "toc": "Connections",
       "blocks": [
         {
@@ -434,20 +434,20 @@
           "arrows": true,
           "items": [
             {
-              "title": "Trước",
+              "title": "Previous",
               "text": "[01 Neural Network](01-neural-network.html), [02 Gradient Descent & Backprop](02-learning.html): G và D là hai neural network train bằng backprop. [03 CNN, AlexNet & ResNet](03-cnn-resnet.html): trong thực tế G, D thường là CNN."
             },
             {
-              "title": "Chương này",
+              "title": "This chapter",
               "on": true,
               "text": "Hai mạng đấu nhau để học tạo dữ liệu — một mô hình sinh không có likelihood tường minh."
             },
             {
-              "title": "Tiếp theo",
+              "title": "Next",
               "text": "[05 Tokenization & Embedding](05-tokens-embeddings.html): chuyển sang ngôn ngữ — trước hết phải biến chữ thành số."
             },
             {
-              "title": "Về sau",
+              "title": "Later",
               "text": "[07 Pre-training](07-pretraining.html): LLM cũng là mô hình sinh, nhưng học bằng cách [[next-token-prediction|đoán token tiếp theo]], không đối kháng. [09 Fine-tuning & RLHF](09-finetuning-rlhf.html): [[reward model]] chấm điểm câu trả lời — một mạng đánh giá dẫn dắt mạng sinh, nhưng điểm đó học từ sở thích con người, không phải phân biệt thật/giả."
             }
           ]

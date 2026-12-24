@@ -25,7 +25,7 @@
     },
     {
       "type": "callout",
-      "title": "Ví von",
+      "title": "Analogy",
       "kind": "analogy",
       "blocks": [
         "Cuốn từ điển đánh số mục từ. Tokenization giống việc cắt câu thành từng mảnh, tra mỗi mảnh trong một cuốn từ điển cố định và ghi lại **số mục từ** của nó — đó là token ID. Nếu mảnh \"là\" xuất hiện ba lần trong một đoạn văn thì cả ba lần đều ghi cùng một số. Số mục từ cho biết \"đây là mảnh nào\", **không** cho biết mảnh đứng ở đâu trong câu; thứ tự trong câu được báo riêng bằng [[positional encoding]] (chương 06).",
@@ -37,14 +37,14 @@
       "type": "section",
       "id": "intuition",
       "level": 1,
-      "title": "Cắt chữ thành token",
+      "title": "Tokenization: cut text into tokens",
       "toc": "Tokenization",
       "blocks": [
         {
           "type": "h3",
           "id": "why-subword",
           "toc": "Why subwords",
-          "text": "Vì sao không cắt theo từ? Cũng không theo ký tự?"
+          "text": "Why subwords, not whole words or characters?"
         },
         "Có ba cách cắt một câu. Mỗi cách đánh đổi giữa kích thước từ điển và độ dài chuỗi:",
         {
@@ -53,21 +53,21 @@
             {
               "kind": "bad",
               "blocks": [
-                {"type": "h4", "text": "Theo từ"},
+                {"type": "h4", "text": "By word"},
                 "Từ điển phải chứa mọi từ → quá lớn. Gặp từ mới (tên riêng, từ lóng, lỗi chính tả) thì bó tay — gọi là từ ngoài từ điển ([[OOV]])."
               ]
             },
             {
               "kind": "bad",
               "blocks": [
-                {"type": "h4", "text": "Theo ký tự"},
+                {"type": "h4", "text": "By character"},
                 "Từ điển nhỏ (vài trăm ký tự), không bao giờ gặp OOV. Nhưng câu trở nên rất dài, mạng phải tự ghép chữ thành nghĩa từ đầu → tốn tính toán."
               ]
             },
             {
               "kind": "good",
               "blocks": [
-                {"type": "h4", "text": "Theo subword"},
+                {"type": "h4", "text": "By subword"},
                 "[[Subword]] (mảnh từ): từ phổ biến giữ nguyên (\"the\"), từ hiếm cắt thành mảnh quen (\"lower\" → \"low\" + \"er\"). Cân bằng giữa hai cách trên."
               ]
             }
@@ -84,14 +84,14 @@
           "caption": "Gõ vài từ tiếng Anh viết thường; mỗi dòng là một cách cắt, mỗi ô là một token. `</w>` đánh dấu cuối từ. **Để ý:** với \"low lowest wider\", cắt theo từ chỉ có 3 token nhưng 2 là [[OOV]]; cắt theo ký tự không mất gì nhưng dài 17 token; BPE vừa không mất gì vừa chỉ 8 token — \"lowest\" thành `low` + `est</w>`, hai mảnh đã học. Gõ chữ không có trong kho (ví dụ \"b\") để thấy ký tự lạ thành \"unknown\" — byte-level BPE (Deep dive) tránh được chuyện này.",
           "alt": "Kho: low ×5, lower ×2, newest ×6, widest ×3. Từ điển theo từ = 4 từ; theo ký tự = 11 ký hiệu (l, o, w, e, r, n, s, t, i, d, </w>); BPE = 11 + 10 luật gộp = 21. Câu \"low lowest wider\": theo từ → low · \\[OOV\\] · \\[OOV\\] (3 token); theo ký tự → 4 + 7 + 6 = 17 token; BPE → low</w> · low est</w> · wi d e r </w> (1 + 2 + 5 = 8 token)."
         },
-        {"type": "h3", "id": "bpe", "toc": "BPE", "text": "BPE: gộp cặp xuất hiện nhiều nhất"},
+        {"type": "h3", "id": "bpe", "toc": "BPE", "text": "BPE: merge the most frequent pair"},
         "Ý tưởng: bắt đầu từ ký tự, rồi **lặp lại**: đếm mọi cặp ký hiệu đứng cạnh nhau, gộp cặp xuất hiện nhiều nhất thành một ký hiệu mới. Mỗi lần gộp thêm một mục vào từ điển.",
         "Ví dụ đồ chơi lấy từ đoạn mã Algorithm 1 của bài báo BPE (Sennrich et al.; hình 1 của bài dùng một từ điển nhỏ khác, \\{low, lowest, newer, wider\\}): từ và số lần xuất hiện — *low* ×5, *lower* ×2, *newest* ×6, *widest* ×3. Ký hiệu `</w>` đánh dấu cuối từ.",
         {
           "type": "table",
           "variants": ["compact"],
           "num": [0, 2],
-          "head": ["Lần gộp", "Cặp được gộp", "Số lần", "Kết quả (các từ sau khi gộp)"],
+          "head": ["Merge", "Merged pair", "Count", "Result (words after the merge)"],
           "rows": [
             ["0", "—", "—", "`l o w </w>` · `l o w e r </w>` · `n e w e s t </w>` · `w i d e s t </w>`"],
             {
@@ -195,21 +195,21 @@
       "type": "section",
       "id": "vectors",
       "level": 1,
-      "title": "Từ số thứ tự tới vector có nghĩa",
+      "title": "Embedding: from IDs to meaningful vectors",
       "toc": "Embedding",
       "blocks": [
         {
           "type": "h3",
           "id": "embedding",
           "toc": "Embedding space",
-          "text": "Embedding: mỗi token thành một điểm trong không gian"
+          "text": "Embedding space: each token becomes a point"
         },
         "Một ID như 4721 không mang nghĩa — 4721 không \"gần\" 4720 về nghĩa. Ta cần cách biểu diễn mà **khoảng cách phản ánh nghĩa**. [[Embedding]] gán cho mỗi token một vector, ví dụ 2 chiều để vẽ được:",
         {
           "type": "table",
           "variants": ["compact", "nowrap"],
           "num": [1],
-          "head": ["Từ", "Vector (đồ chơi, tự đặt)"],
+          "head": ["Word", "Vector (toy, hand-set)"],
           "rows": [
             ["**vua** (king)", "(3, 3)"],
             ["**nữ hoàng** (queen)", "(3, 1)"],
@@ -246,7 +246,7 @@
         },
         {
           "type": "callout",
-          "title": "Rất quan trọng",
+          "title": "Very important",
           "kind": "warn",
           "blocks": [
             "Vector ở đây do chúng tôi đặt tay để minh hoạ. Trong mô hình thật, vector có hàng trăm đến hàng nghìn chiều (mô hình cỡ GPT-3, chương 07: 12,288 chiều), được **học bằng [[gradient descent]]** cùng phần còn lại của mạng, và các chiều thường không có nghĩa rõ ràng như \"hoàng gia\"."
@@ -269,8 +269,8 @@
       "type": "section",
       "id": "mechanism",
       "level": 2,
-      "title": "Cách hoạt động, từng bước",
-      "toc": "Mechanism",
+      "title": "How it works, step by step",
+      "toc": "How it works",
       "blocks": [
         "Từ văn bản thô tới vector đi vào [[Transformer]], rồi quay lại thành chữ:",
         {
@@ -315,8 +315,8 @@
         {
           "type": "h3",
           "id": "lookup",
-          "toc": "Lookup = one-hot × E",
-          "text": "Embedding là tra một hàng của ma trận"
+          "toc": "Embedding lookup",
+          "text": "Embedding lookup: pick one row of a matrix"
         },
         {
           "type": "formula",
@@ -354,7 +354,7 @@
           ],
           "say": "Đọc thành lời: tích vô hướng chia cho tích độ dài; 1 = cùng hướng, 0 = vuông góc, −1 = ngược hướng."
         },
-        {"type": "h3", "id": "learned", "toc": "How E is learned", "text": "Embedding được học thế nào?"},
+        {"type": "h3", "id": "learned", "toc": "How E is learned", "text": "How is the embedding learned?"},
         "Các hàng của $E$ chỉ là [[parameter]] như mọi weight khác. Khi train mô hình (ví dụ [[next-token-prediction|đoán token tiếp theo]] — chương 07), gradient chảy ngược tới đúng những hàng của các token xuất hiện trong batch và chỉnh chúng (khi embedding đầu vào không dùng chung với layer đầu ra). Token xuất hiện trong ngữ cảnh giống nhau nhận gradient giống nhau → vector dần gần nhau."
       ]
     },
@@ -362,13 +362,13 @@
       "type": "section",
       "id": "deep-dive",
       "level": 3,
-      "title": "Đào sâu",
+      "title": "Deep dive",
       "toc": "Deep dive",
       "blocks": [
         "Cho người muốn đọc code, đếm parameter, hay so với bài báo. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.",
         {
           "type": "details",
-          "summary": "BPE: pseudo-code của Sennrich et al. (Algorithm 1, rút gọn)",
+          "summary": "BPE: pseudo-code from Sennrich et al. (Algorithm 1, shortened)",
           "deep": true,
           "blocks": [
             {
@@ -380,7 +380,7 @@
         },
         {
           "type": "details",
-          "summary": "Biến thể dùng trong LLM",
+          "summary": "Variants used in LLMs",
           "deep": true,
           "blocks": [
             {
@@ -402,7 +402,7 @@
         },
         {
           "type": "details",
-          "summary": "Kích thước và chi phí; dùng chung weight",
+          "summary": "Size, cost and weight tying",
           "deep": true,
           "blocks": [
             "Ma trận embedding GPT-3 175B: $50{,}257\\times12{,}288\\approx617.6$ triệu parameter (~0.35% tổng). Nhiều mô hình **chia sẻ weight** ([[weight sharing]]) giữa embedding đầu vào và layer [[softmax]] đầu ra — Transformer gốc, GPT-1:",
@@ -420,7 +420,7 @@
         },
         {
           "type": "details",
-          "summary": "Trade-off kích thước vocabulary V",
+          "summary": "Trade-offs of vocabulary size V",
           "deep": true,
           "blocks": [
             {
@@ -444,7 +444,7 @@
         },
         {
           "type": "details",
-          "summary": "Hệ quả kỳ lạ của tokenization (thực hành)",
+          "summary": "Odd side effects of tokenization in practice",
           "deep": true,
           "blocks": [
             "Mô hình \"nhìn\" token chứ không nhìn chữ cái → các tác vụ như đếm chữ cái trong một từ, đảo ngược chuỗi, số học với số dài thường được cho là khó hơn mong đợi một phần vì lý do này (không phải nguyên nhân duy nhất). Cùng một từ có/không có dấu cách phía trước là hai token khác nhau."
@@ -452,7 +452,7 @@
         },
         {
           "type": "details",
-          "summary": "Tiền thân: word2vec, GloVe và contextual embedding",
+          "summary": "Predecessors: word2vec, GloVe and contextual embeddings",
           "deep": true,
           "blocks": [
             "[[Word2Vec]] (Mikolov et al. 2013) và GloVe (2014) học embedding riêng từ ngữ cảnh đồng xuất hiện; phép analogy king − man + woman ≈ queen nổi tiếng từ word2vec (đọc thêm: Mikolov et al. 2013, ngoài các bài chính của khoá). Phép này chỉ đúng xấp xỉ, và thường phải loại các từ đầu vào khỏi kết quả.",
@@ -464,12 +464,12 @@
     {
       "type": "section",
       "id": "pitfalls",
-      "title": "Hiểu lầm thường gặp",
-      "toc": "Pitfalls",
+      "title": "Common misconceptions",
+      "toc": "Misconceptions",
       "blocks": [
         {
           "type": "callout",
-          "title": "Lưu ý · \"1 token = 1 từ\"",
+          "title": "Pitfall · \"1 token = 1 từ\"",
           "kind": "warn",
           "blocks": [
             "Nghe hợp lý vì ví dụ tiếng Anh thường như vậy. Thực tế một từ có thể là nhiều token (từ hiếm, tiếng Việt có dấu, số dài), và một token có thể gồm cả dấu cách phía trước."
@@ -477,13 +477,13 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Token ID mang nghĩa\"",
+          "title": "Pitfall · \"Token ID mang nghĩa\"",
           "kind": "warn",
           "blocks": ["ID chỉ là số thứ tự; nghĩa nằm ở vector embedding mà mô hình học."]
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Phép analogy luôn đúng\"",
+          "title": "Pitfall · \"Phép analogy luôn đúng\"",
           "kind": "warn",
           "blocks": [
             "Với embedding thật, quan hệ chỉ *gần* song song; kết quả gần nhất thường lại là một trong các từ đầu vào (ví dụ \"vua\") nếu không loại trừ chúng. Analogy là xu hướng thống kê, không phải luật."
@@ -491,7 +491,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Embedding là cố định cho mỗi từ\"",
+          "title": "Pitfall · \"Embedding là cố định cho mỗi từ\"",
           "kind": "warn",
           "blocks": [
             "Embedding *đầu vào* (hàng của $E$) cố định cho mỗi token; nhưng biểu diễn bên trong mô hình sau các layer attention thay đổi theo ngữ cảnh (\"bank\" bờ sông vs ngân hàng)."
@@ -499,7 +499,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Tokenizer được train cùng mô hình\"",
+          "title": "Pitfall · \"Tokenizer được train cùng mô hình\"",
           "kind": "warn",
           "blocks": [
             "Thường thì không: [[tokenizer]] (BPE) được xây trước, cố định; chỉ embedding và phần còn lại mới học bằng gradient descent."
@@ -510,7 +510,7 @@
     {
       "type": "section",
       "id": "papers",
-      "title": "Bài báo gốc",
+      "title": "Paper",
       "toc": "Paper",
       "blocks": [
         "Danh sách 10 bài báo chính không có bài riêng về tokenization/embedding; bài dưới đây là **đọc thêm**.",
@@ -535,11 +535,11 @@
           "id": "paper-bpe",
           "title": "Neural Machine Translation of Rare Words with Subword Units (2016)",
           "blocks": [
-            {"type": "h3", "text": "Vấn đề"},
+            {"type": "h3", "text": "Problem"},
             "Dịch máy dùng từ điển từ cố định, không dịch được từ hiếm/từ mới.",
-            {"type": "h3", "text": "Ý tưởng chính"},
+            {"type": "h3", "text": "Key idea"},
             "Chuyển thuật toán nén BPE thành cách học các đơn vị subword; mạng làm việc trên chuỗi subword.",
-            {"type": "h3", "text": "Kết quả"},
+            {"type": "h3", "text": "Results"},
             {
               "type": "ul",
               "items": [
@@ -547,7 +547,7 @@
                 "Tốt hơn baseline back-off dictionary tới 1.1 [[BLEU]] (EN→DE) và 1.3 BLEU (EN→RU)."
               ]
             },
-            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            {"type": "h3", "text": "Why it matters for LLMs"},
             "BPE (dạng byte-level) là tokenizer của GPT-2, GPT-3 và nhiều LLM khác.",
             "[arXiv:1508.07909](https://arxiv.org/abs/1508.07909)"
           ]
@@ -557,15 +557,15 @@
     {
       "type": "section",
       "id": "tables",
-      "title": "Bảng dữ liệu",
+      "title": "Data tables",
       "toc": "Data tables",
       "blocks": [
         "Bấm tiêu đề cột để sắp xếp.",
         {
           "type": "h3",
           "id": "table-vocab",
-          "toc": "Vocabulary sizes",
-          "text": "Tokenizer và kích thước embedding"
+          "toc": "Vocabulary & embedding sizes",
+          "text": "Vocabulary and embedding sizes by tokenizer"
         },
         {
           "type": "table",
@@ -607,12 +607,12 @@
             }
           ]
         },
-        {"type": "h3", "id": "table-granularity", "toc": "Word / char / subword", "text": "Ba cách cắt"},
+        {"type": "h3", "id": "table-granularity", "toc": "Word / character / subword", "text": "Word, character and subword compared"},
         {
           "type": "table",
           "variants": ["sticky-col"],
           "sort": true,
-          "head": ["Cách cắt", "Kích thước từ điển", "Độ dài chuỗi", "OOV"],
+          "head": ["Split", "Vocabulary size", "Sequence length", "OOV"],
           "rows": [
             ["**Theo từ**", "rất lớn", "ngắn", "có"],
             ["**Theo ký tự**", "nhỏ", "rất dài", "không"],
@@ -627,7 +627,7 @@
     {
       "type": "section",
       "id": "quiz",
-      "title": "Tự kiểm tra",
+      "title": "Self-check",
       "toc": "Self-check",
       "blocks": [
         {
@@ -680,7 +680,7 @@
     {
       "type": "section",
       "id": "connections",
-      "title": "Kết nối",
+      "title": "Connections",
       "toc": "Connections",
       "blocks": [
         {
@@ -688,20 +688,20 @@
           "arrows": true,
           "items": [
             {
-              "title": "Trước",
+              "title": "Previous",
               "text": "[01 Neural Network](01-neural-network.html), [02 Gradient Descent & Backprop](02-learning.html): vector, ma trận weight, học bằng gradient — embedding chỉ là thêm một ma trận weight."
             },
             {
-              "title": "Chương này",
+              "title": "This chapter",
               "on": true,
               "text": "Cắt chữ thành token, đánh số, rồi tra bảng để mỗi token thành một vector học được."
             },
             {
-              "title": "Tiếp theo",
+              "title": "Next",
               "text": "[06 Self-Attention & Transformer](06-transformer.html): mỗi token giờ là một vector, nhưng vector của \"đô\" chưa biết nó đứng sau \"thủ\". [[Self-Attention]] cho các vector \"nhìn\" nhau để hiểu ngữ cảnh."
             },
             {
-              "title": "Về sau",
+              "title": "Later",
               "text": "[07 Pre-training](07-pretraining.html): layer cuối biến vector thành xác suất trên cả vocabulary để đoán token tiếp theo; [10 KV Cache, Quantization & MoE](10-inference-efficiency.html): số token quyết định kích thước [[KV Cache]]."
             }
           ]

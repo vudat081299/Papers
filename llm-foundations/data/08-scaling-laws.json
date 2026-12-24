@@ -30,7 +30,7 @@
   },
   {
    "type": "callout",
-   "title": "Ví von",
+   "title": "Analogy",
    "kind": "analogy",
    "blocks": [
     "Ôn thi với thời gian cố định. \"Mô hình to\" giống một bộ não có sức chứa lớn; \"dữ liệu\" giống số bài tập làm được. Bộ não rất lớn nhưng chỉ làm vài bài thì phí; làm cả nghìn bài với bộ não quá nhỏ cũng phí. Có một cách chia thời gian tối ưu.",
@@ -41,14 +41,14 @@
    "type": "section",
    "id": "intuition",
    "level": 1,
-   "title": "Luật luỹ thừa và đồ thị log-log",
+   "title": "Power laws on log-log plots",
    "toc": "Power laws",
    "blocks": [
     {
      "type": "h3",
      "id": "log-log",
      "toc": "Log-log plots",
-     "text": "Đồ thị log-log và luật luỹ thừa"
+     "text": "Log-log plots and power laws"
     },
     "Trước hết, một mẹo vẽ đồ thị. Trên trục số thường, mỗi vạch cách nhau một lượng **cộng thêm** bằng nhau: 0, 10, 20, 30… Trên trục **log**, mỗi vạch cách nhau một lần **nhân** bằng nhau: 1, 10, 100, 1000… Trục log giúp vẽ chung số rất nhỏ và số rất lớn trên một hình. [[log-log-plot|Đồ thị log-log]] là đồ thị có **cả hai** trục là trục log.",
     "[[Power law]] (luật luỹ thừa) là dạng quan hệ $L=(N_c/N)^{\\alpha_N}$: $N$ tăng thì $L$ giảm, nhưng giảm theo **tỉ lệ**, không theo lượng cố định. Kaplan đo được $\\alpha_N\\approx0.076$ và $N_c\\approx8.8\\times10^{13}$. Ở đây $L$ là [[Cross-Entropy Loss]] (đơn vị nat/token — càng nhỏ càng đoán chữ giỏi). Tính thử:",
@@ -96,7 +96,7 @@
     },
     {
      "type": "callout",
-     "title": "Lưu ý · hai dòng cuối là ngoại suy",
+     "title": "Note · the last two rows are extrapolated",
      "kind": "warn",
      "blocks": [
       "Kaplan chỉ đo $N$ từ khoảng $10^3$ đến $1.5\\times10^9$; các dòng $10^{10}$ và $10^{11}$ là **ngoại suy** (kéo dài đường kẻ ra ngoài vùng có số liệu). Chính bài báo (§6.3) cũng dự đoán luật phải chững lại trước khoảng $10^{12}$ parameter (loss ~1.7 nat/token), vì loss không thể xuống 0. Dòng $10^{11}$ ra 1.67, đã thấp hơn mốc ~1.7 ấy — thêm một lý do để không tin ngoại suy xa."
@@ -199,7 +199,7 @@
    "type": "section",
    "id": "allocation",
    "level": 1,
-   "title": "Mô hình to hay dữ liệu nhiều?",
+   "title": "Bigger model or more data?",
    "toc": "Model vs data",
    "blocks": [
     {
@@ -310,7 +310,7 @@
      "type": "h3",
      "id": "rule-of-20",
      "toc": "Rule of 20",
-     "text": "Quy tắc nhanh: 20 token / parameter"
+     "text": "Rule of thumb: 20 tokens per parameter"
     },
     "Ghép $D\\approx20N$ với $C\\approx6ND$: $C\\approx6N\\cdot20N=120N^2$, nên $N\\approx\\sqrt{C/120}$. Thử hai ngân sách:",
     {
@@ -320,7 +320,7 @@
        "blocks": [
         {
          "type": "h4",
-         "text": "Ngân sách $10^{21}$ FLOPs"
+         "text": "Budget of $10^{21}$ FLOPs"
         },
         "$N\\approx\\sqrt{10^{21}/120}\\approx2.9$B parameter, $D\\approx20N\\approx58$B token."
        ]
@@ -329,7 +329,7 @@
        "blocks": [
         {
          "type": "h4",
-         "text": "Ngân sách Gopher $5.76\\times10^{23}$"
+         "text": "Gopher's budget of $5.76\\times10^{23}$"
         },
         "$N\\approx69$B, $D\\approx1.39$T token — đúng cỡ Chinchilla."
        ]
@@ -338,7 +338,7 @@
     },
     {
      "type": "callout",
-     "title": "Ghi chú",
+     "title": "Note",
      "kind": "note",
      "blocks": [
       "\"20\" **không** phải câu chữ trong bài báo — nó suy ra từ Table 3 của Chinchilla (1B → 20.2B token; 10B → 205.1B; 175B → 3.7T…) và là quy tắc kinh nghiệm, không phải định luật."
@@ -384,7 +384,7 @@
       }
      ],
      "caption": [
-      "Kéo thanh *Compute budget* (thang log, $10^{18}$ → $10^{26}$) hoặc bấm nút ngân sách có sẵn; rê / chạm lên đường để đọc $N$, $D$, $\\hat L$ tại một điểm. Đường mờ là các ngân sách khác (mỗi bậc 10), đường chấm nối đáy của chúng. Bấm *Zoom to minimum* để nhìn toàn cảnh hoặc phóng to đáy. **Để ý:** đáy rất **phẳng** — từ ~30B đến ~70B loss chỉ khác ~0.007, nên có nhiều lựa chọn gần tối ưu. Nhưng 280B (Gopher) rõ ràng tệ hơn 70B ở cùng compute. Hình dùng đúng hệ số in trong bài nên đáy ra ~32B, trong khi bài báo ghi ~40B (xem [Đào sâu](#deep-dive), khối \"Approach 3 khó tái hiện\").",
+      "Kéo thanh *Compute budget* (thang log, $10^{18}$ → $10^{26}$) hoặc bấm nút ngân sách có sẵn; rê / chạm lên đường để đọc $N$, $D$, $\\hat L$ tại một điểm. Đường mờ là các ngân sách khác (mỗi bậc 10), đường chấm nối đáy của chúng. Bấm *Zoom to minimum* để nhìn toàn cảnh hoặc phóng to đáy. **Để ý:** đáy rất **phẳng** — từ ~30B đến ~70B loss chỉ khác ~0.007, nên có nhiều lựa chọn gần tối ưu. Nhưng 280B (Gopher) rõ ràng tệ hơn 70B ở cùng compute. Hình dùng đúng hệ số in trong bài nên đáy ra ~32B, trong khi bài báo ghi ~40B (xem [Deep dive](#deep-dive), khối \"Approach 3 khó tái hiện\").",
       "Chấm ◆ là mô hình thật, đặt ở $(N, \\hat L(N, D_{\\text{thật}}))$, sáng rõ khi ngân sách đang chọn gần compute $6ND$ của nó. Gopher: $6ND$ = 5.04·10²³, thấp hơn số báo cáo 5.76·10²³, nên chấm hơi lệch khỏi đường ngân sách Gopher."
      ],
      "alt": [
@@ -398,15 +398,15 @@
    "type": "section",
    "id": "mechanism",
    "level": 2,
-   "title": "Cách hoạt động, từng bước",
-   "toc": "Mechanism",
+   "title": "How it works, step by step",
+   "toc": "How it works",
    "blocks": [
     "Một [[scaling-laws|scaling law]] không được suy ra từ lý thuyết; nó được **đo**. Quy trình chung của cả hai bài báo:",
     {
      "type": "h3",
      "id": "measuring",
      "toc": "Measuring a law",
-     "text": "Đo một scaling law"
+     "text": "Measuring a scaling law"
     },
     {
      "type": "stepper",
@@ -439,7 +439,7 @@
      "type": "h3",
      "id": "kaplan-laws",
      "toc": "Kaplan's three laws",
-     "text": "Ba luật của Kaplan"
+     "text": "Kaplan's three laws"
     },
     "Mỗi luật đúng khi hai yếu tố còn lại không phải nút cổ chai.",
     {
@@ -478,7 +478,7 @@
      "type": "h3",
      "id": "chinchilla-loss",
      "toc": "Chinchilla loss model",
-     "text": "Mô hình loss của Chinchilla (Approach 3)"
+     "text": "Chinchilla's loss model (Approach 3)"
     },
     "**Ký hiệu.** Chinchilla dùng lại các chữ $\\alpha$, $\\beta$, $A$, $B$ với nghĩa riêng. Trong chương này, $\\alpha$, $\\beta$ **không** có chỉ số dưới là số mũ của Chinchilla (khác $\\alpha_N$, $\\alpha_D$ của Kaplan); $B$ là hệ số của phần dữ liệu (khác batch size, viết $B_{\\text{batch}}$).",
     {
@@ -505,7 +505,7 @@
      "type": "h3",
      "id": "optimal-allocation",
      "toc": "Optimal allocation",
-     "text": "Tối ưu với $C=6ND$"
+     "text": "Optimal allocation under $C=6ND$"
     },
     {
      "type": "formula",
@@ -529,13 +529,13 @@
    "type": "section",
    "id": "deep-dive",
    "level": 3,
-   "title": "Đào sâu",
+   "title": "Deep dive",
    "toc": "Deep dive",
    "blocks": [
     "Các phát hiện phụ của Kaplan, cách đếm compute, ba cách ước lượng của Chinchilla và chỗ khó tái hiện — để đối chiếu bài báo hoặc tự ước lượng ngân sách.",
     {
      "type": "details",
-     "summary": "Kaplan — các phát hiện khác (§1.1)",
+     "summary": "Kaplan: other findings (§1.1)",
      "deep": true,
      "blocks": [
       {
@@ -555,7 +555,7 @@
     },
     {
      "type": "details",
-     "summary": "Đếm compute chi tiết (Kaplan Table 1)",
+     "summary": "Counting compute in detail (Kaplan Table 1)",
      "deep": true,
      "blocks": [
       "Forward ≈ $2N+2n_{layer}n_{ctx}d_{attn}$ FLOPs/token; phần phụ thuộc ngữ cảnh nhỏ khi $d_{model}\\gg n_{ctx}/12$. Training ≈ 3× forward ⇒ $6N$/token, nên $C\\approx6ND$."
@@ -563,7 +563,7 @@
     },
     {
      "type": "details",
-     "summary": "Chinchilla — ba cách tiếp cận (Table 2)",
+     "summary": "Chinchilla: three approaches (Table 2)",
      "deep": true,
      "blocks": [
       {
@@ -609,12 +609,12 @@
     },
     {
      "type": "details",
-     "summary": "Approach 3 khó tái hiện từ số công bố",
+     "summary": "Approach 3 is hard to reproduce from the published numbers",
      "deep": true,
      "blocks": [
       "Hình IsoFLOP ở trên dùng đúng các số in ở Eq. 10 ($E=1.69$, $A=406.4$, $B=410.7$, $\\alpha=0.34$, $\\beta=0.28$) và cực tiểu hoá chính xác dưới ràng buộc $C=6ND$: ra $N_{opt}\\approx32$B ở ngân sách Gopher. Bài báo ghi ~40B cho Approach 3 (Figure 4; Table A3 cũng nhất quán với ~40B) và ~63–67B cho Approach 1/2. Sai khác ~25% về $N$ này không giải thích được trọn vẹn bằng các số đã công bố — có thể do làm tròn hệ số hoặc chi tiết khớp (Huber, L-BFGS) mà bài không in đủ; vì loss quanh đáy rất phẳng, hai nghiệm cho loss gần như bằng nhau. Cũng vậy, công thức đóng cho $a=\\beta/(\\alpha+\\beta)=0.452$, còn Table 2 ghi 0.46. Hình chỉ để hiểu hình dạng bài toán, không để chọn cỡ mô hình thật.",
       "Với các hệ số này, tỉ lệ $D/N$ tối ưu tăng dần theo $C$ (≈32 ở $10^{19}$, ≈93 ở $5.76\\times10^{23}$) — khác quy tắc 20 của Approach 1.",
-      "Bài cũng nói Approach 3 cho mô hình tối ưu nhỏ hơn Approach 1/2, do độ cong âm của biên tối ưu và cách loss Huber giảm ảnh hưởng của các điểm compute thấp. Khi cần con số, dùng Table 3 (Approach 1, ở mục [Bảng dữ liệu](#tables))."
+      "Bài cũng nói Approach 3 cho mô hình tối ưu nhỏ hơn Approach 1/2, do độ cong âm của biên tối ưu và cách loss Huber giảm ảnh hưởng của các điểm compute thấp. Khi cần con số, dùng Table 3 (Approach 1, ở mục [Data tables](#tables))."
      ]
     },
     {
@@ -627,7 +627,7 @@
     },
     {
      "type": "details",
-     "summary": "Giới hạn",
+     "summary": "Limitations",
      "deep": true,
      "blocks": [
       "Luật được đo cho loss [[Pre-training]] trên một phân phối dữ liệu; không trực tiếp dự đoán điểm benchmark từng tác vụ (có tác vụ cải thiện đột ngột theo quy mô); giả định dữ liệu không lặp lại (Chinchilla: số token < kích thước kho) — khi phải lặp dữ liệu, giá trị mỗi token giảm; dữ liệu chất lượng cao có hạn."
@@ -638,12 +638,12 @@
   {
    "type": "section",
    "id": "pitfalls",
-   "title": "Hiểu lầm thường gặp",
-   "toc": "Pitfalls",
+   "title": "Common misconceptions",
+   "toc": "Misconceptions",
    "blocks": [
     {
      "type": "callout",
-     "title": "Lưu ý · \"Scaling law là định luật tự nhiên như định luật Newton\"",
+     "title": "Pitfall · \"Scaling law là định luật tự nhiên như định luật Newton\"",
      "kind": "warn",
      "blocks": [
       "Nghe hợp lý vì có công thức đẹp. Thực tế là quy luật **thực nghiệm**, khớp trong một khoảng đo, với một họ kiến trúc và dữ liệu cụ thể. Ngoại suy xa là rủi ro; hằng số đổi khi đổi tokenizer / dữ liệu."
@@ -651,7 +651,7 @@
     },
     {
      "type": "callout",
-     "title": "Lưu ý · \"To hơn luôn tốt hơn\"",
+     "title": "Pitfall · \"To hơn luôn tốt hơn\"",
      "kind": "warn",
      "blocks": [
       "Với **cùng compute**, mô hình quá to (ít dữ liệu) tệ hơn — Gopher 280B thua Chinchilla 70B."
@@ -659,7 +659,7 @@
     },
     {
      "type": "callout",
-     "title": "Lưu ý · \"Loss giảm 16% mỗi ×10 nghĩa là thông minh hơn 16%\"",
+     "title": "Pitfall · \"Loss giảm 16% mỗi ×10 nghĩa là thông minh hơn 16%\"",
      "kind": "warn",
      "blocks": [
       "Loss là cross-entropy trên token; quan hệ với năng lực trên tác vụ cụ thể không tuyến tính."
@@ -667,7 +667,7 @@
     },
     {
      "type": "callout",
-     "title": "Lưu ý · \"Chinchilla chứng minh 20 token/parameter\"",
+     "title": "Pitfall · \"Chinchilla chứng minh 20 token/parameter\"",
      "kind": "warn",
      "blocks": [
       "Bài báo đưa ra số mũ và bảng dự đoán; \"20\" là quy tắc rút ra từ bảng, đúng cỡ chừng ở vùng đã đo."
@@ -675,7 +675,7 @@
     },
     {
      "type": "callout",
-     "title": "Lưu ý · \"Kaplan sai, Chinchilla đúng hoàn toàn\"",
+     "title": "Pitfall · \"Kaplan sai, Chinchilla đúng hoàn toàn\"",
      "kind": "warn",
      "blocks": [
       "Cả hai đúng về dạng luật luỹ thừa; khác nhau về cách phân bổ do phương pháp đo (lịch learning rate, dải kích cỡ). Kết luận mới hơn đáng tin hơn ở thời điểm đó, nhưng cũng là thực nghiệm."
@@ -686,7 +686,7 @@
   {
    "type": "section",
    "id": "papers",
-   "title": "Bài báo gốc",
+   "title": "Papers",
    "toc": "Papers",
    "blocks": [
     {
@@ -727,17 +727,17 @@
      "blocks": [
       {
        "type": "h3",
-       "text": "Vấn đề"
+       "text": "Problem"
       },
       "Hiệu năng mô hình ngôn ngữ phụ thuộc thế nào vào kích thước, dữ liệu, compute, kiến trúc?",
       {
        "type": "h3",
-       "text": "Ý tưởng chính"
+       "text": "Key idea"
       },
       "Đo có hệ thống và khớp luật luỹ thừa.",
       {
        "type": "h3",
-       "text": "Kết quả"
+       "text": "Results"
       },
       {
        "type": "ul",
@@ -749,7 +749,7 @@
       },
       {
        "type": "h3",
-       "text": "Vì sao quan trọng với LLM"
+       "text": "Why it matters for LLMs"
       },
       "Biến việc làm LLM thành bài toán kỹ thuật có thể dự đoán. Cùng nhóm OpenAI; lời khuyên \"dồn compute vào mô hình to\" khớp với cách GPT-3 (175B, ~300B token) được train.",
       "[arXiv:2001.08361](https://arxiv.org/abs/2001.08361)"
@@ -762,17 +762,17 @@
      "blocks": [
       {
        "type": "h3",
-       "text": "Vấn đề"
+       "text": "Problem"
       },
       "Với ngân sách FLOPs cố định, nên chia cho kích thước mô hình và số token thế nào?",
       {
        "type": "h3",
-       "text": "Ý tưởng chính"
+       "text": "Key idea"
       },
       "Hơn 400 mô hình, 3 cách ước lượng độc lập; cả ba cho thấy $N$ và $D$ tăng gần cùng tỉ lệ.",
       {
        "type": "h3",
-       "text": "Kết quả"
+       "text": "Results"
       },
       {
        "type": "ul",
@@ -783,7 +783,7 @@
       },
       {
        "type": "h3",
-       "text": "Vì sao quan trọng với LLM"
+       "text": "Why it matters for LLMs"
       },
       "Thay đổi cách cả ngành train mô hình: ít parameter hơn, nhiều dữ liệu hơn; nhấn mạnh dữ liệu là tài nguyên khan hiếm.",
       "[arXiv:2203.15556](https://arxiv.org/abs/2203.15556)"
@@ -794,7 +794,7 @@
   {
    "type": "section",
    "id": "tables",
-   "title": "Bảng dữ liệu",
+   "title": "Data tables",
    "toc": "Data tables",
    "blocks": [
     "Bấm tiêu đề cột để sắp xếp; gõ vào ô lọc để tìm.",
@@ -802,7 +802,7 @@
      "type": "h3",
      "id": "table-models",
      "toc": "Large models in 2022",
-     "text": "Mô hình lớn thời điểm 2022 (Chinchilla Table 1)"
+     "text": "Large models in 2022 (Chinchilla Table 1)"
     },
     {
      "type": "table",
@@ -921,8 +921,8 @@
     {
      "type": "h3",
      "id": "table-optimal",
-     "toc": "Compute-optimal sizes",
-     "text": "Ước lượng compute-optimal (Chinchilla Table 3, Approach 1)"
+     "toc": "Compute-optimal estimates",
+     "text": "Compute-optimal estimates (Chinchilla Table 3, Approach 1)"
     },
     {
      "type": "table",
@@ -1183,7 +1183,7 @@
   {
    "type": "section",
    "id": "quiz",
-   "title": "Tự kiểm tra",
+   "title": "Self-check",
    "toc": "Self-check",
    "blocks": [
     {
@@ -1249,7 +1249,7 @@
   {
    "type": "section",
    "id": "connections",
-   "title": "Kết nối",
+   "title": "Connections",
    "toc": "Connections",
    "blocks": [
     {
@@ -1257,20 +1257,20 @@
      "arrows": true,
      "items": [
       {
-       "title": "Trước",
+       "title": "Previous",
        "text": "[07 Pre-training](07-pretraining.html): loss pre-training là đại lượng mà scaling laws đo; GPT-3 là điểm dữ liệu quan trọng."
       },
       {
-       "title": "Chương này",
+       "title": "This chapter",
        "on": true,
        "text": "Loss giảm theo luật luỹ thừa; cùng ngân sách thì mô hình và dữ liệu tăng cùng tỉ lệ."
       },
       {
-       "title": "Tiếp theo",
+       "title": "Next",
        "text": "[09 Fine-tuning & RLHF](09-finetuning-rlhf.html): mô hình pre-train tốt (loss thấp) vẫn chưa chắc làm theo hướng dẫn — InstructGPT 1.3B được ưa hơn GPT-3 175B: căn chỉnh có thể quan trọng hơn kích thước với người dùng."
       },
       {
-       "title": "Về sau",
+       "title": "Later",
        "text": "[10](10-inference-efficiency.html): mô hình to đắt khi chạy → quantization, KV cache; MoE tăng parameter mà không tăng compute mỗi token — một cách \"lách\" scaling."
       }
      ]

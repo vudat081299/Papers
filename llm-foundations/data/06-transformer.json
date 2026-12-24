@@ -25,7 +25,7 @@
     },
     {
       "type": "callout",
-      "title": "Ví von",
+      "title": "Analogy",
       "kind": "analogy",
       "blocks": [
         "Tìm sách trong thư viện. Bạn có một câu hỏi (query); mỗi cuốn sách có nhãn gáy (key) và nội dung (value). So câu hỏi với từng nhãn để xem cuốn nào khớp, rồi đọc nội dung — đọc kỹ cuốn khớp nhiều, lướt cuốn khớp ít.",
@@ -36,10 +36,10 @@
       "type": "section",
       "id": "intuition",
       "level": 1,
-      "title": "Attention tính bằng tay",
+      "title": "Intuition: attention by hand",
       "toc": "Intuition",
       "blocks": [
-        {"type": "h3", "id": "why-attention", "toc": "Why attention", "text": "Vì sao cần attention?"},
+        {"type": "h3", "id": "why-attention", "toc": "Why attention", "text": "Why attention?"},
         "Trước 2017, mô hình ngôn ngữ chủ yếu là [[RNN]]: đọc từng token theo thứ tự, mang theo một \"bộ nhớ\" nhỏ. Cách này có hai vấn đề:",
         {
           "type": "compare",
@@ -47,14 +47,14 @@
             {
               "kind": "bad",
               "blocks": [
-                {"type": "h4", "text": "RNN — đọc lần lượt"},
+                {"type": "h4", "text": "RNN: reads in order"},
                 "Phải xong token 1 mới tới token 2, nên khó chạy song song trên [[GPU]]. Thông tin từ token xa phải đi qua nhiều bước nên dễ phai."
               ]
             },
             {
               "kind": "good",
               "blocks": [
-                {"type": "h4", "text": "Attention — nhìn thẳng"},
+                {"type": "h4", "text": "Attention: looks directly"},
                 "Mỗi token nhìn thẳng mọi token khác trong **một** bước, và mọi vị trí được tính cùng lúc."
               ]
             }
@@ -63,8 +63,8 @@
         {
           "type": "h3",
           "id": "attention-numbers",
-          "toc": "Attention by hand",
-          "text": "Attention bằng số: 3 token"
+          "toc": "Attention in numbers",
+          "text": "Attention in numbers: 3 tokens"
         },
         "Câu \"con mèo ngủ\" có 3 token. Giả sử sau khi nhân [[Embedding]] với các ma trận đã học, mỗi token có ba vector 2 chiều (2 chiều cho dễ tính, $d_k=2$):",
         {
@@ -142,7 +142,7 @@
           "type": "h3",
           "id": "causal-mask",
           "toc": "Causal mask",
-          "text": "Không được nhìn trước: causal mask"
+          "text": "Causal mask: no looking ahead"
         },
         "Khi mô hình học [[next-token-prediction|đoán token tiếp theo]] (như GPT), token ở vị trí $t$ không được nhìn các token sau nó — đó là đáp án! [[Causal Mask]] đặt điểm của các ô \"tương lai\" bằng $-\\infty$ trước softmax, nên weight của chúng bằng 0:",
         {
@@ -183,17 +183,17 @@
       "type": "section",
       "id": "transformer",
       "level": 1,
-      "title": "Từ attention tới Transformer",
-      "toc": "Building a Transformer",
+      "title": "From attention to the Transformer",
+      "toc": "From attention to Transformer",
       "blocks": [
-        {"type": "h3", "id": "multi-head", "toc": "Multi-head", "text": "Nhiều \"góc nhìn\": multi-head"},
+        {"type": "h3", "id": "multi-head", "toc": "Multi-head", "text": "Multi-head: several \"points of view\""},
         "Một token có thể cần nhiều loại thông tin cùng lúc: \"ai là chủ ngữ?\", \"từ ngay trước là gì?\", \"đại từ này chỉ ai?\". [[Multi-Head Attention]] chạy $h$ attention song song — mỗi cái là một [[Attention Head]] với bộ $W_Q, W_K, W_V$ riêng, làm việc trong không gian nhỏ hơn ($d_k=d_{model}/h$) — rồi ghép kết quả lại.",
         "Transformer gốc: $h=8$ head, $d_{model}=512$, nên mỗi head có $d_k=512/8=64$ chiều.",
         {
           "type": "h3",
           "id": "positional",
           "toc": "Positional encoding",
-          "text": "Thứ tự từ ở đâu? Positional encoding"
+          "text": "Positional encoding: where does word order come from?"
         },
         "Attention chỉ là tổng có trọng số. Đảo thứ tự token thì các cặp điểm vẫn y nguyên, chỉ đổi chỗ — \"mèo cắn chó\" và \"chó cắn mèo\" sẽ giống nhau! Vì vậy ta cộng vào embedding một vector mã hoá vị trí: [[Positional Encoding]].",
         {
@@ -203,7 +203,7 @@
             "GPT (không thuộc bài này) học thẳng một vector cho mỗi vị trí. Bài gốc thử cả hai và thấy kết quả gần như nhau (Table 3, hàng E)."
           ]
         },
-        {"type": "h3", "id": "block", "toc": "Transformer block", "text": "Lắp thành một Transformer block"},
+        {"type": "h3", "id": "block", "toc": "Transformer block", "text": "Assembling a Transformer block"},
         "Mỗi [[Transformer Block]] có hai phần con (sub-layer): attention và feed-forward. Mỗi sub-layer có lối tắt ([[Residual Connection]], chương 03) và một bước chuẩn hoá ([[layer-normalization|LayerNorm]]):",
         {
           "type": "flow",
@@ -217,7 +217,7 @@
             {"title": "× N", "text": "Xếp chồng $N$ block: Transformer gốc 6, GPT-3 96."}
           ]
         },
-        "**LayerNorm làm gì?** Với *từng token riêng*, nó nhìn mọi con số trong vector của token đó (ví dụ 768 số ở GPT-1), trừ đi trung bình của chúng rồi chia cho độ lệch chuẩn. Sau bước này các số nằm quanh 0 với độ lớn cỡ 1. Ví dụ vector (1, 2, 3, 6) có trung bình 3, độ lệch chuẩn ≈ 1.871, nên thành (−1.069, −0.535, 0, 1.604). Cuối cùng nhân và cộng thêm hai vector học được, để mô hình tự chỉnh lại thang đo nếu cần. Nhờ vậy các con số không phình to hay teo nhỏ dần khi đi qua hàng chục block, và việc train ổn định hơn. LayerNorm không trộn thông tin giữa các token. Công thức ở mục [Residual và LayerNorm](#residual-ln).",
+        "**LayerNorm làm gì?** Với *từng token riêng*, nó nhìn mọi con số trong vector của token đó (ví dụ 768 số ở GPT-1), trừ đi trung bình của chúng rồi chia cho độ lệch chuẩn. Sau bước này các số nằm quanh 0 với độ lớn cỡ 1. Ví dụ vector (1, 2, 3, 6) có trung bình 3, độ lệch chuẩn ≈ 1.871, nên thành (−1.069, −0.535, 0, 1.604). Cuối cùng nhân và cộng thêm hai vector học được, để mô hình tự chỉnh lại thang đo nếu cần. Nhờ vậy các con số không phình to hay teo nhỏ dần khi đi qua hàng chục block, và việc train ổn định hơn. LayerNorm không trộn thông tin giữa các token. Công thức ở mục [Residual and LayerNorm](#residual-ln).",
         "Đầu vào: embedding + vị trí. Đầu ra (kiểu GPT): một layer [[Linear]] cho mỗi token trong vocabulary một điểm ([[Logits]]), rồi softmax ra xác suất token tiếp theo.",
         {
           "type": "viz",
@@ -279,8 +279,8 @@
       "type": "section",
       "id": "mechanism",
       "level": 2,
-      "title": "Cách hoạt động, từng bước",
-      "toc": "Mechanism",
+      "title": "How it works, step by step",
+      "toc": "How it works",
       "blocks": [
         "Cùng ý ở trên, viết bằng ma trận cho cả câu $n$ token một lượt.",
         {
@@ -337,13 +337,13 @@
         "**Vì sao chia $\\sqrt{d_k}$?** Nếu các thành phần của $q, k$ độc lập, trung bình 0, phương sai 1 thì $q\\cdot k=\\sum_{i=1}^{d_k}q_ik_i$ có phương sai $d_k$ (bài báo, chú thích 4; mô phỏng với $d_k=64$ cho phương sai ≈ 64). Chia $\\sqrt{d_k}$ đưa phương sai về 1.",
         {
           "type": "callout",
-          "title": "Ghi chú",
+          "title": "Note",
           "kind": "note",
           "blocks": [
             "Lý do \"điểm lớn làm gradient cực nhỏ\" là **phỏng đoán** của tác giả (\"we suspect\"): điểm lớn đẩy softmax vào vùng gần one-hot, nơi gradient rất nhỏ. Họ dẫn thêm một thí nghiệm khác cho thấy additive attention hơn dot-product *không* chia khi $d_k$ lớn."
           ]
         },
-        {"type": "h3", "id": "multi-head-formula", "toc": "Multi-head formula", "text": "Multi-head"},
+        {"type": "h3", "id": "multi-head-formula", "toc": "Multi-head formula", "text": "Multi-head formula"},
         {
           "type": "formula",
           "label": "Multi-head attention",
@@ -355,7 +355,7 @@
           ],
           "say": "Đọc thành lời: mỗi head làm attention trong không gian nhỏ của riêng nó; $h$ kết quả (mỗi cái $n\\times d_v$) ghép cạnh nhau thành $n\\times hd_v$ rồi nhân $W^O$. Với $d_k=d_v=d_{model}/h$, chi phí tương đương một head đầy đủ chiều."
         },
-        {"type": "h3", "id": "ffn-formula", "toc": "Feed-forward", "text": "Feed-forward từng vị trí"},
+        {"type": "h3", "id": "ffn-formula", "toc": "Feed-forward", "text": "Position-wise feed-forward"},
         {
           "type": "formula",
           "label": "Position-wise FFN",
@@ -371,14 +371,14 @@
           "type": "h3",
           "id": "residual-ln",
           "toc": "Residual + LayerNorm",
-          "text": "Residual và LayerNorm: post-LN hay pre-LN"
+          "text": "Residual and LayerNorm: post-LN or pre-LN"
         },
         {
           "type": "compare",
           "items": [
             {
               "blocks": [
-                {"type": "h4", "text": "Post-LN (bài 2017)"},
+                {"type": "h4", "text": "Post-LN (2017 paper)"},
                 "$\\mathbf x \\leftarrow \\mathrm{LayerNorm}(\\mathbf x+\\mathrm{Sublayer}(\\mathbf x))$"
               ]
             },
@@ -410,7 +410,7 @@
           ],
           "say": "Đọc thành lời: chuẩn hoá vector của token về trung bình 0, phương sai 1, rồi co giãn bằng $\\boldsymbol\\gamma$ và dời bằng $\\boldsymbol\\beta$. Với $\\mathbf x=(1,2,3,6)$: $\\mu=3$, $\\sigma^2=3.5$, kết quả (bỏ $\\epsilon$, $\\boldsymbol\\gamma=\\mathbf 1$, $\\boldsymbol\\beta=\\mathbf 0$) là $(-1.069,\\ -0.535,\\ 0,\\ 1.604)$. Bài 2017 dùng layer normalization của Ba et al. (2016). Khác BatchNorm (chương 03): BatchNorm lấy trung bình theo cả mini-batch, LayerNorm chỉ trong một token, nên không phụ thuộc kích thước batch hay độ dài câu."
         },
-        {"type": "h3", "id": "sinusoidal", "toc": "Sin/cos positions", "text": "Positional encoding sin/cos"},
+        {"type": "h3", "id": "sinusoidal", "toc": "Sinusoidal encoding", "text": "Sinusoidal positional encoding"},
         {
           "type": "formula",
           "label": "Sinusoidal positional encoding",
@@ -428,13 +428,13 @@
       "type": "section",
       "id": "deep-dive",
       "level": 3,
-      "title": "Đào sâu",
+      "title": "Deep dive",
       "toc": "Deep dive",
       "blocks": [
         "Cho người muốn đọc code, đếm parameter, hay so với bài báo. Mỗi khối mở riêng; nút Expand all ở mục lục mở tất cả.",
         {
           "type": "details",
-          "summary": "Ba cách dùng attention trong bản gốc",
+          "summary": "Three uses of attention in the original paper",
           "deep": true,
           "blocks": [
             "Bài 2017 là kiến trúc encoder–decoder cho dịch máy, dùng attention ở ba chỗ:",
@@ -451,7 +451,7 @@
         },
         {
           "type": "details",
-          "summary": "Đếm parameter",
+          "summary": "Counting parameters",
           "deep": true,
           "blocks": [
             "Bỏ bias và LayerNorm, mỗi block có attention $4d_{model}^2$ ($W_Q, W_K, W_V, W_O$) và FFN $2d_{model}d_{ff}$. Với $d_{ff}=4d_{model}$: $12d_{model}^2$ mỗi block, tổng $N\\approx12\\,n_{layer}d_{model}^2$ (Kaplan et al., Eq. 2.1).",
@@ -460,7 +460,7 @@
               "variants": ["compact"],
               "sort": true,
               "num": [1, 2, 3],
-              "head": ["Model", "$n_{layer}$", "$d_{model}$", "$12\\,n_{layer}d_{model}^2$", "Ghi chú"],
+              "head": ["Model", "$n_{layer}$", "$d_{model}$", "$12\\,n_{layer}d_{model}^2$", "Note"],
               "rows": [
                 [
                   "Transformer base, 1 encoder layer",
@@ -489,7 +489,7 @@
         },
         {
           "type": "details",
-          "summary": "Độ phức tạp (Table 1 của bài báo)",
+          "summary": "Complexity (paper Table 1)",
           "deep": true,
           "blocks": [
             {
@@ -508,7 +508,7 @@
         },
         {
           "type": "details",
-          "summary": "Cài đặt NumPy: một head, có mask",
+          "summary": "NumPy implementation: one head, with mask",
           "deep": true,
           "blocks": [
             {
@@ -519,7 +519,7 @@
         },
         {
           "type": "details",
-          "summary": "Hyperparameter huấn luyện bản gốc",
+          "summary": "Original training hyperparameters",
           "deep": true,
           "blocks": [
             {
@@ -556,13 +556,13 @@
         },
         {
           "type": "details",
-          "summary": "Biến thể hiện đại (để đọc code LLM ngày nay)",
+          "summary": "Modern variants (for reading today's LLM code)",
           "deep": true,
           "blocks": [
             {
               "type": "table",
               "variants": ["compact"],
-              "head": ["Part", "Bài 2017", "Thường gặp ngày nay"],
+              "head": ["Part", "2017 paper", "Common today"],
               "rows": [
                 ["Vị trí", "Sin/cos cộng vào embedding", "RoPE (rotary position embedding)"],
                 ["Chuẩn hoá", "LayerNorm, post-LN", "RMSNorm, pre-LN"],
@@ -584,7 +584,7 @@
         },
         {
           "type": "details",
-          "summary": "Diễn giải head: đọc được tới đâu?",
+          "summary": "Interpreting heads: how far can we go?",
           "deep": true,
           "blocks": [
             "Có head học các mẫu dễ đọc: nhìn token ngay trước, khớp ngoặc, đồng tham chiếu. Nhưng heatmap attention **không** phải lời giải thích đầy đủ cho quyết định của mô hình — thông tin còn đi qua value, FFN và residual."
@@ -595,12 +595,12 @@
     {
       "type": "section",
       "id": "pitfalls",
-      "title": "Hiểu lầm thường gặp",
-      "toc": "Pitfalls",
+      "title": "Common misconceptions",
+      "toc": "Misconceptions",
       "blocks": [
         {
           "type": "callout",
-          "title": "Lưu ý · \"Weight cao nghĩa là mô hình hiểu quan hệ đó\"",
+          "title": "Pitfall · \"Weight cao nghĩa là mô hình hiểu quan hệ đó\"",
           "kind": "warn",
           "blocks": [
             "Heatmap trông rất trực quan, nhưng weight chỉ nói lượng value được trộn ở *một* head, *một* layer. Quyết định cuối là kết quả của nhiều head, nhiều layer và FFN. Đừng đọc heatmap như bằng chứng nhân quả."
@@ -608,7 +608,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Query, key, value là ba thứ khác nhau của dữ liệu\"",
+          "title": "Pitfall · \"Query, key, value là ba thứ khác nhau của dữ liệu\"",
           "kind": "warn",
           "blocks": [
             "Trong self-attention, cả ba được tính từ **cùng** vector token, qua ba ma trận học được khác nhau."
@@ -616,7 +616,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Transformer tự biết thứ tự từ\"",
+          "title": "Pitfall · \"Transformer tự biết thứ tự từ\"",
           "kind": "warn",
           "blocks": [
             "Không. Attention không phân biệt thứ tự; thứ tự đến từ positional encoding (và causal mask trong decoder)."
@@ -624,7 +624,7 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Chia √dₖ để chuẩn hoá xác suất\"",
+          "title": "Pitfall · \"Chia √dₖ để chuẩn hoá xác suất\"",
           "kind": "warn",
           "blocks": [
             "Softmax đã làm tổng bằng 1. Chia $\\sqrt{d_k}$ là để chỉnh **độ gắt** của softmax, tránh bão hoà."
@@ -632,13 +632,13 @@
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"GPT dùng cả encoder và decoder như bài 2017\"",
+          "title": "Pitfall · \"GPT dùng cả encoder và decoder như bài 2017\"",
           "kind": "warn",
           "blocks": ["GPT là decoder-only. Bản 2017 là encoder–decoder cho dịch máy."]
         },
         {
           "type": "callout",
-          "title": "Lưu ý · \"Attention là toàn bộ Transformer\"",
+          "title": "Pitfall · \"Attention là toàn bộ Transformer\"",
           "kind": "warn",
           "blocks": ["Khoảng 2/3 parameter mỗi block nằm ở FFN: $8d^2$ so với $4d^2$ của attention khi $d_{ff}=4d$."]
         }
@@ -647,7 +647,7 @@
     {
       "type": "section",
       "id": "papers",
-      "title": "Bài báo gốc",
+      "title": "Paper",
       "toc": "Paper",
       "blocks": [
         {
@@ -670,11 +670,11 @@
           "id": "paper-transformer",
           "title": "Attention Is All You Need (2017)",
           "blocks": [
-            {"type": "h3", "text": "Vấn đề"},
+            {"type": "h3", "text": "Problem"},
             "Dịch máy dùng RNN/CNN kèm attention — tuần tự, khó song song, khó nắm phụ thuộc xa.",
-            {"type": "h3", "text": "Ý tưởng chính"},
+            {"type": "h3", "text": "Key idea"},
             "Kiến trúc encoder–decoder bỏ hẳn recurrence và convolution; chỉ dùng multi-head scaled dot-product attention, FFN, residual, LayerNorm và positional encoding.",
-            {"type": "h3", "text": "Kết quả"},
+            {"type": "h3", "text": "Results"},
             {
               "type": "ul",
               "items": [
@@ -684,7 +684,7 @@
                 "Còn thử phân tích cú pháp tiếng Anh: WSJ F1 91.3 / 92.7 (bán giám sát)."
               ]
             },
-            {"type": "h3", "text": "Vì sao quan trọng với LLM"},
+            {"type": "h3", "text": "Why it matters for LLMs"},
             "GPT (không thuộc bài này) là chồng các block giống decoder của bài này nhưng bỏ cross-attention. Khả năng song song hoá là điều kiện để train trên hàng trăm tỉ token.",
             "[arXiv:1706.03762](https://arxiv.org/abs/1706.03762)"
           ]
@@ -694,7 +694,7 @@
     {
       "type": "section",
       "id": "tables",
-      "title": "Bảng dữ liệu",
+      "title": "Data tables",
       "toc": "Data tables",
       "blocks": [
         "Bấm tiêu đề cột để sắp xếp; gõ vào ô lọc để tìm.",
@@ -702,7 +702,7 @@
           "type": "h3",
           "id": "table-config",
           "toc": "Model configs",
-          "text": "Cấu hình Transformer gốc (Table 3)"
+          "text": "Original Transformer configs (Table 3)"
         },
         {
           "type": "table",
@@ -752,7 +752,7 @@
           "type": "h3",
           "id": "table-bleu",
           "toc": "Translation results",
-          "text": "Kết quả dịch (Table 2, BLEU, newstest2014)"
+          "text": "Translation results (Table 2, BLEU, newstest2014)"
         },
         {
           "type": "table",
@@ -813,7 +813,7 @@
     {
       "type": "section",
       "id": "quiz",
-      "title": "Tự kiểm tra",
+      "title": "Self-check",
       "toc": "Self-check",
       "blocks": [
         {
@@ -860,7 +860,7 @@
     {
       "type": "section",
       "id": "connections",
-      "title": "Kết nối",
+      "title": "Connections",
       "toc": "Connections",
       "blocks": [
         {
@@ -868,20 +868,20 @@
           "arrows": true,
           "items": [
             {
-              "title": "Trước",
+              "title": "Previous",
               "text": "[05 Tokenization & Embedding](05-tokens-embeddings.html) cho vector đầu vào; [01 Neural Network](01-neural-network.html) cho FFN và softmax; [03 CNN, AlexNet & ResNet](03-cnn-resnet.html) cho residual."
             },
             {
-              "title": "Chương này",
+              "title": "This chapter",
               "on": true,
               "text": "Attention trộn thông tin giữa các token; Transformer xếp chồng attention + FFN."
             },
             {
-              "title": "Tiếp theo",
+              "title": "Next",
               "text": "[07 Pre-training](07-pretraining.html): train kiến trúc này bằng cách đoán token tiếp theo trên kho văn bản khổng lồ."
             },
             {
-              "title": "Về sau",
+              "title": "Later",
               "text": "[10 KV Cache, Quantization & MoE](10-inference-efficiency.html): chi phí $O(n^2)$ và việc sinh từng token dẫn tới KV cache; FFN nhiều parameter dẫn tới MoE."
             }
           ]

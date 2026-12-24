@@ -72,6 +72,8 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 ## Ngôn ngữ trên trang
 
 - Chữ điều hướng bằng tiếng Anh: `<title>`, thanh trên, mục lục, nút, nhãn, tiêu đề popup, tiêu đề cột bảng tra.
+- Tiêu đề trong nội dung bằng tiếng Anh, sentence case: section, h3, h4 (cả trong popup, tab), `summary` khối gập, tiêu đề cột bảng, nhãn callout.
+- Tiêu đề và nhãn `toc` nói cùng một thứ: giống nhau, hoặc `toc` là bản ngắn của tiêu đề.
 - Thân trang tiếng Việt.
 - Tên khái niệm giữ nguyên tiếng Anh (Embedding, Self-Attention, Learning Rate…), bọc `[[Term]]` trong JSON (thành `<span class="term" data-term="…">`) để có
   tooltip giải thích tiếng Việt. Lần đầu khái niệm xuất hiện trong một mục thì bọc; không cần bọc mọi lần.
