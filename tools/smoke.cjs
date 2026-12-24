@@ -45,7 +45,9 @@ function walk(dir, out) {
         const ctx = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, deviceScaleFactor: 1 });
         const pg = await ctx.newPage();
         const errs = [];
-        pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
+        /* Trang chép nguyên: bỏ qua cảnh báo của KaTeX về chữ có dấu trong \text (chữ vẫn hiện, bằng font dự phòng). */
+        const katexNote = m => VERBATIM.test(page) && m.type() === 'warning' && m.text().startsWith('No character metrics for');
+        pg.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !katexNote(m)) errs.push(m.type() + ': ' + m.text()); });
         pg.on('pageerror', e => errs.push('js: ' + e.message));
         pg.on('requestfailed', r => errs.push('failed: ' + r.url()));
         pg.on('request', r => {
