@@ -86,5 +86,14 @@ eq('nhập lãi 12 lần', E.cash({ flows: [1, 0], rate: .12, compounding: 12, a
 const k = E.circular(['H', 'F', 'G', 'B'], [{ from: 'F', to: 'H', value: 100 }, { from: 'H', to: 'F', value: 70 }, { from: 'H', to: 'G', value: 20 }, { from: 'H', to: 'B', value: 10 }, { from: 'G', to: 'F', value: 20 }, { from: 'B', to: 'F', value: 10 }]);
 ['H', 'F', 'G', 'B'].forEach((x) => eq('cân ' + x, k[x].net, 0)); eq('GDP', k.F.in, 100);
 
+/* Cung thẳng đứng ở 30, cầu 100 − 2Q, thuế 10: Q 30, người mua vẫn trả 40, người bán nhận 30, không có DWL. Cầu thẳng đứng ở 30, cung 10 + Q: người mua chịu hết */
+all('cung co giãn 0', E.market({ demand: { intercept: 100, slope: -2 }, supply: { points: [[30, 0], [30, 100]] }, policy: { kind: 'tax', amount: 10 } }), { Q: 30, buyers: 40, sellers: 30, gov: 300, cs: 900, ps: 900, dwl: 0 });
+all('cầu co giãn 0', E.market({ demand: { points: [[30, 0], [30, 100]] }, supply: { intercept: 10, slope: 1 }, policy: { kind: 'tax', amount: 10 } }), { Q: 30, buyers: 50, sellers: 40, gov: 300, cs: Infinity, ps: 450, dwl: 0 });
+/* Trợ cấp 2.4 cho cầu 5 − Q, cung 1 + 0.01Q: người mua trả 0, dừng ở Q 5; người bán nhận 1.05 */
+all('trợ cấp tới giá 0', E.market({ demand: { intercept: 5, slope: -1 }, supply: { intercept: 1, slope: .01 }, policy: { kind: 'subsidy', amount: 2.4 } }), { Q: 5, buyers: 0, sellers: 1.05, gov: -5.25, cs: 12.5, ps: .125 });
+/* Trội yếu: hàng 1 (1, 1) so với (1, 0). −1000, 2300, −1320: IRR 10 % và 20 %; −100, 150, −100: không có; −100, 200, −100: nghiệm kép 0 % */
+g = E.game({ payoffs: [[[1, 1], [1, 0]], [[1, 0], [0, 0]]] }); eq('không trội chặt', g.domRow, -1); eq('trội yếu hàng', g.weakRow, 0); eq('trội yếu cột', g.weakCol, 0);
+eq('hai IRR', E.irrs([-1000, 2300, -1320]).map((x) => x.toFixed(6)).join(), '0.100000,0.200000'); eq('không IRR nào', E.irrs([-100, 150, -100]).length, 0); eq('nghiệm kép', E.irrs([-100, 200, -100])[0], 0, 1e-6); eq('kỳ 0 trống', E.irrs([0, -100, 110])[0], .1);
+
 console.log(bad ? bad + ' / ' + n + ' sai' : n + ' phép so đều khớp');
 process.exit(bad ? 1 : 0);

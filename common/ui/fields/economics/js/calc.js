@@ -15,10 +15,14 @@ Kit.define('econ-calc', function () {
   /* ---- Cung, cầu. Đường: {intercept, slope} của giá theo lượng P = intercept + slope·Q, hoặc {points: [[Q, P], [Q, P]]}.
      d: {demand, supply, shift: {demand, supply} (theo lượng: ở mọi mức giá, thêm ngần ấy), policy: {kind: 'none' | 'tax' | 'subsidy' | 'ceiling' | 'floor', amount}}.
      Giá trần, sàn chỉ có tác dụng khi thấp, cao hơn giá cân bằng. Khi thiếu hàng: coi như người mua trả giá cao nhất được mua; khi thừa: người bán chi phí thấp nhất được bán.
-     Đường cung dưới 0 thì tính là 0. → {Q, P, buyers, sellers (giá mỗi bên), Qd, Qs, cs, ps, gov, dwl, total, binding, free: {Q, P}, D(q), S(q), qd(p), qs(p)} */
-  function curve(c, shift) {
+     Đường cung dưới 0 thì tính là 0. Hai điểm cùng lượng: đường thẳng đứng (co giãn 0). Trợ cấp lớn tới mức người mua trả 0: dừng ở lượng cầu khi giá bằng 0. → {Q, P, buyers, sellers (giá mỗi bên), Qd, Qs, cs, ps, gov, dwl, total, binding, free: {Q, P}, D(q), S(q), qd(p), qs(p)} */
+  function curve(c, shift, side) {
     var a = c.intercept, b = c.slope;
-    if (c.points) { var p = c.points; b = (p[1][1] - p[0][1]) / (p[1][0] - p[0][0]); a = p[0][1] - b * p[0][0]; }
+    if (c.points) {
+      var p = c.points, dq = p[1][0] - p[0][0], up = Math.abs(p[1][1] - p[0][1]);
+      if (!dq) { var q = p[0][0] + (shift || 0); b = side * 1e7 * (up || 1) / Math.max(1e-9, Math.abs(p[0][0])); return { a: -b * q, b: b, q: q }; }   // thẳng đứng: đường rất dốc qua (q, 0)
+      b = (p[1][1] - p[0][1]) / dq; a = p[0][1] - b * p[0][0];
+    }
     return { a: a - b * (shift || 0), b: b };
   }
   function at(c) { return function (q) { return c.a + c.b * q; }; }
@@ -30,30 +34,37 @@ Kit.define('econ-calc', function () {
     return sum(x.slice(1).map(function (b, i) { var a = x[i]; return (f(a) - g(a) + f(b) - g(b)) / 2 * (b - a); }));
   }
   function market(d) {
-    var sh = d.shift || {}, D = curve(d.demand, sh.demand), S = curve(d.supply, sh.supply), pol = d.policy || {}, k = pol.kind || 'none', m = pol.amount || 0;
+    var sh = d.shift || {}, D = curve(d.demand, sh.demand, -1), S = curve(d.supply, sh.supply, 1), pol = d.policy || {}, k = pol.kind || 'none', m = pol.amount || 0;
     var fd = at(D), fs = floor0(S), brk = [S.b ? -S.a / S.b : 0, D.b ? -D.a / D.b : 0];
     function qd(p) { return D.b ? Math.max(0, (p - D.a) / D.b) : p > D.a ? 0 : Infinity; }
     function qs(p) { return S.b ? Math.max(0, (p - S.a) / S.b) : p < S.a ? 0 : Infinity; }
     function cross(wedge) {                       // lượng mà cầu cao hơn cung đúng wedge
       var q = Math.max(0, (D.a - S.a - wedge) / (S.b - D.b));
       if (S.a + S.b * q < 0) q = Math.max(0, D.b ? (wedge - D.a) / D.b : 0);   // người bán chỉ cần 0: cầu dừng ở mức giá = wedge
+      if (wedge < 0 && D.b && D.a + D.b * q < 0) q = Math.max(0, -D.a / D.b);
+      [D, S].forEach(function (c) { if (c.q > 0 && Math.abs(q - c.q) < 1e-5 * c.q) q = c.q; });
       return tidy(q);
     }
-    var Q0 = cross(0), P0 = Math.max(0, fd(Q0)), r = { Q: Q0, buyers: P0, sellers: P0, gov: 0, binding: false };
+    var Q0 = cross(0), P0 = Math.max(0, D.q ? fs(Q0) : fd(Q0)), r = { Q: Q0, buyers: P0, sellers: P0, gov: 0, binding: false };
     if (!Q0) r.buyers = r.sellers = P0 = fs(0);
     if (k === 'tax' || k === 'subsidy') {
       var w = k === 'tax' ? m : -m;
-      r.Q = cross(w); r.buyers = Math.max(0, fd(r.Q)); r.sellers = r.buyers - w; r.gov = w * r.Q; r.binding = m > 0;
+      r.Q = cross(w); r.buyers = Math.max(0, D.q && r.Q ? fs(r.Q) + w : fd(r.Q)); r.sellers = r.buyers - w; r.binding = m > 0;
+      if (k === 'subsidy' && r.buyers === 0) r.sellers = Math.min(r.sellers, fs(r.Q));   // không cần trả hết mức trợ cấp
+      r.gov = (r.buyers - r.sellers) * r.Q;
       if (!r.Q) { r.buyers = fd(0); r.sellers = fs(0); }
     } else if (k === 'ceiling' && m < P0) { r.Q = Math.min(qs(m), qd(m)); r.buyers = r.sellers = m; r.binding = true; }
     else if (k === 'floor' && m > P0) { r.Q = Math.min(qd(m), qs(m)); r.buyers = r.sellers = m; r.binding = true; }
     r.P = r.buyers;
     r.Qd = qd(r.buyers); r.Qs = qs(r.sellers);
-    r.cs = tidy(area(fd, function () { return r.buyers; }, 0, r.Q, brk)); r.ps = tidy(area(function () { return r.sellers; }, fs, 0, r.Q, brk));
-    r.dwl = tidy(r.Q < Q0 ? area(fd, fs, r.Q, Q0, brk) : area(fs, function (q) { return Math.max(0, fd(q)); }, Q0, r.Q, brk));
+    [['Qd', D], ['Qs', S]].forEach(function (x) { if (x[1].q && r[x[0]] > 0) r[x[0]] = x[1].q; });
+    r.cs = D.q && r.Q ? Infinity : tidy(area(fd, function () { return r.buyers; }, 0, r.Q, brk)); r.ps = tidy(area(function () { return r.sellers; }, fs, 0, r.Q, brk));
+    if (S.q) r.ps = tidy(r.sellers * r.Q);
+    r.dwl = r.Q === Q0 ? 0 : D.q && r.Q < Q0 ? Infinity : tidy(r.Q < Q0 ? area(fd, fs, r.Q, Q0, brk) : area(fs, function (q) { return Math.max(0, fd(q)); }, Q0, r.Q, brk));
     r.total = tidy(r.cs + r.ps + r.gov);
     r.free = { Q: Q0, P: P0 }; r.D = fd; r.S = fs; r.qd = qd; r.qs = qs; r.demand = D; r.supply = S;
     r.elastic = { demand: D.b ? qe(r.buyers, r.Q, D.b) : -Infinity, supply: S.b ? qe(r.sellers, r.Q, S.b) : Infinity };
+    if (D.q) r.elastic.demand = 0; if (S.q) r.elastic.supply = 0;
     return r;
   }
   function qe(p, q, b) { return q ? p / q / b : NaN; }   // độ co giãn tại điểm: (dQ/dP)·(P/Q)
@@ -121,18 +132,32 @@ Kit.define('econ-calc', function () {
   }
 
   /* ---- Trò chơi hai người. d: {payoffs: [[[a, b]…]…]} hàng là chiến lược của người 1. a, b càng lớn càng tốt.
-     → {brRow[r][c], brCol[r][c] (ô ấy là phản ứng tốt nhất), nash: [[r, c]…], domRow, domCol (chiến lược trội chặt, hoặc −1), better: [[r, c] tốt hơn cho cả hai so với Nash duy nhất], mixed: {p, q, row, col} | null (2 × 2)} */
+     → {brRow[r][c], brCol[r][c] (ô ấy là phản ứng tốt nhất), nash: [[r, c]…], domRow, domCol (chiến lược trội chặt, hoặc −1), weakRow, weakCol (trội yếu: không bao giờ kém, có lúc hơn mỗi chiến lược khác; −1 khi đã có trội chặt), better: [[r, c] cả hai cùng lợi hơn Nash duy nhất], mixed: {p, q, row, col} | null (2 × 2)} */
   function game(d) {
     var M = d.payoffs, R = M.length, C = M[0].length, eps = 1e-9, r, c;
     var brRow = M.map(function (row, r) { return row.map(function (x, c) { return M.every(function (o) { return o[c][0] <= x[0] + eps; }); }); });
     var brCol = M.map(function (row) { return row.map(function (x) { return row.every(function (o) { return o[1] <= x[1] + eps; }); }); });
     var nash = [];
     for (r = 0; r < R; r++) for (c = 0; c < C; c++) if (brRow[r][c] && brCol[r][c]) nash.push([r, c]);
-    function dom(n, m, u) { for (var i = 0; i < n; i++) { var ok = n > 1; for (var j = 0; j < n && ok; j++) if (j !== i) for (var k = 0; k < m; k++) if (u(i, k) <= u(j, k) + eps) { ok = false; break; } if (ok) return i; } return -1; }
-    var out = { brRow: brRow, brCol: brCol, nash: nash, domRow: dom(R, C, function (i, k) { return M[i][k][0]; }), domCol: dom(C, R, function (i, k) { return M[k][i][1]; }), better: [], mixed: null };
+    function dom(n, m, u, weak) {
+      for (var i = 0; i < n; i++) {
+        var ok = true;
+        for (var j = 0; j < n && ok; j++) if (j !== i) {
+          var more = 0, less = 0;
+          for (var k = 0; k < m; k++) { var v = u(i, k) - u(j, k); if (v > eps) more++; else if (v < -eps) less++; }
+          ok = weak ? more > 0 && !less : more === m;
+        }
+        if (ok) return i;
+      }
+      return -1;
+    }
+    function ur(i, k) { return M[i][k][0]; }
+    function uc(i, k) { return M[k][i][1]; }
+    var out = { brRow: brRow, brCol: brCol, nash: nash, domRow: dom(R, C, ur), domCol: dom(C, R, uc), better: [], mixed: null };
+    out.weakRow = out.domRow < 0 ? dom(R, C, ur, true) : -1; out.weakCol = out.domCol < 0 ? dom(C, R, uc, true) : -1;
     if (nash.length === 1) for (r = 0; r < R; r++) for (c = 0; c < C; c++) {
       var n = M[nash[0][0]][nash[0][1]], x = M[r][c];
-      if (x[0] >= n[0] - eps && x[1] >= n[1] - eps && (x[0] > n[0] + eps || x[1] > n[1] + eps)) out.better.push([r, c]);
+      if (x[0] > n[0] + eps && x[1] > n[1] + eps) out.better.push([r, c]);
     }
     if (R === 2 && C === 2) {   // p: xác suất hàng 1 làm người 2 thấy hai cột như nhau; q: xác suất cột 1 làm người 1 thấy hai hàng như nhau
       var dq = M[0][0][0] - M[1][0][0] - M[0][1][0] + M[1][1][0], dp = M[0][0][1] - M[0][1][1] - M[1][0][1] + M[1][1][1];
@@ -181,12 +206,12 @@ Kit.define('econ-calc', function () {
   }
 
   /* ---- Dòng tiền. d: {flows: [số của kỳ 0, 1, 2…], rate (mỗi năm), compounding (số lần nhập lãi mỗi kỳ, mặc định 1), at: 'start' | 'end'}.
-     → {rows: [{t, flow, factor, value}], total, growth (1 + lãi thực mỗi kỳ), irr, changes (số lần đổi dấu)} */
+     → {rows: [{t, flow, factor, value}], total, growth (1 + lãi thực mỗi kỳ), irr, irrs (mọi mức lãi suất làm NPV = 0), changes (số lần đổi dấu)} */
   function cash(d) {
     var m = d.compounding || 1, g = Math.pow(1 + d.rate / m, m), T = d.flows.length - 1, end = d.at === 'end';
     var rows = d.flows.map(function (c, t) { var k = end ? Math.pow(g, T - t) : Math.pow(g, -t); return { t: t, flow: c, factor: k, value: c * k }; });
     var s = d.flows.filter(Boolean).map(Math.sign);
-    return { rows: rows, total: sum(rows.map(function (r) { return r.value; })), growth: g, irr: irr(d.flows), changes: s.filter(function (v, i) { return i && v !== s[i - 1]; }).length };
+    return { rows: rows, total: sum(rows.map(function (r) { return r.value; })), growth: g, irr: irr(d.flows), irrs: irrs(d.flows), changes: s.filter(function (v, i) { return i && v !== s[i - 1]; }).length };
   }
   /** Lãi suất làm NPV = 0; null khi dòng tiền không đổi dấu, hoặc đổi dấu nhiều hơn một lần (có thể có nhiều nghiệm). */
   function irr(f) {
@@ -200,6 +225,28 @@ Kit.define('econ-calc', function () {
     return (lo + hi) / 2;
   }
 
+  /** Mọi IRR > −100%, tăng dần. NPV là đa thức của x = 1 / (1 + r): giữa hai cực trị liền nhau có nhiều nhất một nghiệm. */
+  function irrs(f) {
+    var big = Math.max.apply(null, f.map(Math.abs));
+    function roots(p) {   // nghiệm dương của p[0] + p[1]x + …
+      while (p.length > 1 && !p[p.length - 1]) p = p.slice(0, -1);
+      while (p.length > 1 && !p[0]) p = p.slice(1);
+      if (p.length < 2) return [];
+      function v(x) { return p.reduceRight(function (s, c) { return s * x + c; }, 0); }
+      var top = 1 + Math.max.apply(null, p.slice(0, -1).map(function (c) { return Math.abs(c / p[p.length - 1]); }));
+      var x = [0].concat(roots(p.slice(1).map(function (c, i) { return c * (i + 1); })), top), out = [];
+      for (var i = 1; i < x.length; i++) {
+        var a = x[i - 1], b = x[i], s = v(a);
+        if (i < x.length - 1 && Math.abs(v(b)) < 1e-9 * big) { out.push(b); continue; }   // chạm trục ở cực trị: nghiệm kép
+        if (!s || s * v(b) >= 0 || i > 1 && Math.abs(s) < 1e-9 * big) continue;
+        for (var k = 0; k < 200; k++) { var m = (a + b) / 2; if (v(m) * s > 0) a = m; else b = m; }
+        out.push((a + b) / 2);
+      }
+      return out;
+    }
+    return big ? roots(f).map(function (x) { return 1 / x - 1; }).sort(function (a, b) { return a - b; }) : [];
+  }
+
   /* ---- Vòng chu chuyển. flows: [{from, to, value}] (chỉ dòng tiền). → {tên: {in, out, net}} */
   function circular(names, flows) {
     var o = {};
@@ -209,5 +256,5 @@ Kit.define('econ-calc', function () {
     return o;
   }
 
-  return { sum: sum, market: market, frontier: frontier, standing: standing, specialise: specialise, firm: firm, game: game, lorenz: lorenz, statement: statement, cash: cash, irr: irr, circular: circular };
+  return { sum: sum, market: market, frontier: frontier, standing: standing, specialise: specialise, firm: firm, game: game, lorenz: lorenz, statement: statement, cash: cash, irr: irr, irrs: irrs, circular: circular };
 });
