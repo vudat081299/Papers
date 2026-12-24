@@ -10,35 +10,43 @@
 .k-flow--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-flow > li {
   position: relative; min-width: 0; margin: 0 !important; padding: var(--s3) var(--s4);
-  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-1);
   color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.55; counter-increment: k-flow;
 }
-.k-flow > li::before { content: counter(k-flow, decimal-leading-zero); display: block; margin-bottom: 2px; color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); }
-.k-flow--plain > li::before { content: none; }
-.k-flow > li > b:first-child { display: block; margin-bottom: 2px; color: var(--ink); font-size: var(--fs-md); line-height: 1.4; }
-.k-flow > li.is-on { border-color: var(--accent-strong); background: var(--accent-soft); }
-/* Mũi tên nằm giữa khe; mũi tên của ô cuối hàng rơi ra ngoài mép và bị cắt (overflow-x: clip), nên xuống hàng không thừa mũi tên. */
-.k-flow--arrows { gap: var(--s4) var(--s5); overflow-x: clip; }
-.k-flow--arrows > li:not(:last-child)::after {
-  content: "→"; position: absolute; top: 50%; right: calc(-1 * var(--s5) - 1px); z-index: 1;
-  display: grid; place-items: center; width: var(--s5); height: 20px; transform: translateY(-50%);
-  color: var(--ink-3); font: 600 14px/1 var(--mono);
+/* Số thứ tự là một nút tròn lòng trắng viền ngọc, đứng cùng dòng với tên bước; bước không có tên thì đứng trên chữ. */
+.k-flow > li::before {
+  content: counter(k-flow); display: grid; place-items: center; width: 24px; height: 24px; margin-bottom: 6px;
+  border: 1.5px solid var(--accent-2); border-radius: 50%; background: var(--surface); color: var(--accent-strong); font: 600 var(--fs-xs)/1 var(--mono);
 }
-/* Hai cột: từ ô cuối hàng sang ô đầu hàng dưới có mũi tên chéo ở giữa (ký tự ↓ xoay 45°). */
+.k-flow:not(.k-flow--plain) > li:has(> b:first-child)::before { position: absolute; top: var(--s3); left: var(--s4); margin: 0; }
+.k-flow--plain > li::before { content: none; }
+.k-flow > li > b:first-child { display: block; margin-bottom: 4px; color: var(--ink); font-size: var(--fs-md); line-height: 1.4; }
+.k-flow:not(.k-flow--plain) > li > b:first-child { min-height: 24px; padding: 1.5px 0 0 32px; }
+.k-flow > li.is-on { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 12%, var(--surface)); }
+.k-flow > li.is-on::before { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+/* Mũi tên nằm giữa khe; mũi tên của ô cuối hàng rơi ra ngoài mép và bị cắt (overflow-x: clip), nên xuống hàng không thừa mũi tên. */
+.k-flow--arrows { gap: var(--s4) var(--s5); overflow-x: clip; padding-bottom: 4px !important; margin-bottom: calc(var(--s5) - 4px);   /* chỗ cho bóng */
+  --k-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 10h14M12 5.5l4.5 4.5-4.5 4.5'/%3E%3C/svg%3E"); }
+.k-flow--arrows > li:not(:last-child)::after {
+  content: ""; position: absolute; top: 50%; right: calc(-1 * var(--s5) - 1px); z-index: 1;
+  width: var(--s5); height: 20px; transform: translateY(-50%); background: var(--line-strong);
+  -webkit-mask: var(--k-arrow) center / 16px no-repeat; mask: var(--k-arrow) center / 16px no-repeat;
+}
+/* Hai cột: từ ô cuối hàng sang ô đầu hàng dưới có mũi tên chéo ở giữa (cùng hình, xoay 135°). */
 @media (min-width: 641px) {
   .k-flow--arrows.k-flow--pairs { row-gap: var(--s5); }
-  .k-flow--arrows.k-flow--pairs > li:nth-child(even):not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: calc(var(--s5) / -2); height: var(--s5); transform: translateX(-50%) rotate(45deg); }
+  .k-flow--arrows.k-flow--pairs > li:nth-child(even):not(:last-child)::after { top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: calc(var(--s5) / -2); height: var(--s5); transform: translateX(-50%) rotate(135deg); }
 }
 /* Bốn bước tự xếp 2 × 2 (khung < 640px, ô rộng > 180px): cùng mũi tên chéo. */
 @media (min-width: 641px) and (max-width: 760px) {
   .k-flow--arrows:not(.k-flow--pairs):has(> :nth-child(4):last-child) { row-gap: var(--s5); }
   .k-flow--arrows:not(.k-flow--pairs):has(> :nth-child(4):last-child) > li { container-type: inline-size; }
   @container (min-width: 180px) {
-    .k-flow--arrows:not(.k-flow--pairs) > li:nth-child(2):nth-last-child(3)::after { content: "↓"; top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: calc(var(--s5) / -2); height: var(--s5); transform: translateX(-50%) rotate(45deg); }
+    .k-flow--arrows:not(.k-flow--pairs) > li:nth-child(2):nth-last-child(3)::after { top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: calc(var(--s5) / -2); height: var(--s5); transform: translateX(-50%) rotate(135deg); }
   }
 }
 @media (max-width: 640px) {
   .k-flow { grid-template-columns: minmax(0, 1fr); }
   .k-flow--arrows { row-gap: var(--s5); }
-  .k-flow--arrows > li:not(:last-child)::after { content: "↓"; top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: 50%; height: var(--s5); transform: translateX(-50%); }
+  .k-flow--arrows > li:not(:last-child)::after { top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: 50%; height: var(--s5); transform: translateX(-50%) rotate(90deg); }
 }

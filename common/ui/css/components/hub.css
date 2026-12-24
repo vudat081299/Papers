@@ -64,7 +64,7 @@ html.k-pointer .k-hub__input:focus { border-color: var(--accent-strong); }
 .k-hub__secs { display: grid; gap: var(--s6) 40px; }
 .k-hub__zone:first-child:not(:only-child) {
   margin-top: var(--s4); padding: var(--s4) var(--s4) var(--s2); border: 1px solid color-mix(in srgb, var(--accent-strong) 34%, var(--line)); border-radius: 20px;
-  background: radial-gradient(120% 90% at 0 0, color-mix(in srgb, var(--accent) 11%, var(--surface)), var(--surface) 62%) var(--surface);
+  background: linear-gradient(color-mix(in srgb, var(--accent-2) 10%, var(--surface)), var(--surface) 220px) var(--surface); box-shadow: var(--shadow-1);
 }
 .k-hub__zone:first-child:not(:only-child) .k-hub__ztitle { color: var(--accent-strong); }
 .k-hub__zone:first-child:not(:only-child) .k-hub__ztitle::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }

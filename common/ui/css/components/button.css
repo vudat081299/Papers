@@ -5,10 +5,10 @@
 .k-btn, .k-icbtn {
   position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--s2);
   min-height: var(--h); padding: 0 var(--s4);
-  border: 1px solid var(--line-btn); border-radius: var(--r-sm); background: var(--surface);
+  border: 1px solid var(--line-btn); border-radius: var(--r-sm); background: var(--surface); box-shadow: var(--shadow-1);
   color: var(--ink-2); font: 600 var(--fs-sm)/1 var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease), filter var(--dur) var(--ease), transform var(--dur) var(--ease);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 .k-icbtn { width: var(--h); height: var(--h); min-height: 0; padding: 0; }
 .k-btn svg, .k-icbtn svg { flex: none; width: 18px; height: 18px; }
@@ -19,28 +19,30 @@
 
 /* Biến thể */
 .k-btn--primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.k-btn--ghost, .k-icbtn--ghost { border-color: transparent; background: transparent; }
+.k-btn--ghost, .k-icbtn--ghost { border-color: transparent; background: transparent; box-shadow: none; }
 .k-btn--danger, .k-icbtn--danger { color: var(--danger); }
 .k-btn--danger.k-btn--primary { border-color: var(--danger); background: var(--danger); color: var(--surface); }
 /* Bật / tắt: chỉ .k-btn đổi nền; .k-icbtn có aria-pressed (nút theme) giữ nguyên dáng, icon tự đổi. */
-.k-btn[aria-pressed=true] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.k-btn[aria-pressed=true] { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 16%, var(--surface)); color: var(--accent-strong); box-shadow: none; }
 
 @media (hover: hover) {
-  .k-btn:not(:disabled):hover, .k-icbtn:not(:disabled):hover { background: var(--surface-2); color: var(--ink); }
-  .k-btn--ghost:not(:disabled):hover, .k-icbtn--ghost:not(:disabled):hover { background: var(--chip); }
-  .k-btn--danger:not(:disabled):hover, .k-icbtn--danger:not(:disabled):hover { background: var(--danger-soft); color: var(--danger); }
-  .k-btn--primary:not(:disabled):hover { background: var(--accent); color: var(--on-accent); filter: brightness(1.06); }
-  .k-btn--danger.k-btn--primary:not(:disabled):hover { background: var(--danger); color: var(--surface); }
-  .k-btn[aria-pressed=true]:not(:disabled):hover { background: var(--ink); color: var(--bg); }
+  .k-btn:not(:disabled):hover, .k-icbtn:not(:disabled):hover { border-color: var(--line-strong); color: var(--ink); }
+  .k-btn--ghost:not(:disabled):hover, .k-icbtn--ghost:not(:disabled):hover { border-color: transparent; background: var(--chip); }
+  .k-btn--danger:not(:disabled):hover, .k-icbtn--danger:not(:disabled):hover { border-color: color-mix(in srgb, var(--danger) 45%, var(--line-btn)); background: var(--danger-soft); color: var(--danger); }
+  .k-btn--primary:not(:disabled):hover { border-color: transparent; background: color-mix(in srgb, var(--accent) 88%, var(--ink)); color: var(--on-accent); box-shadow: var(--shadow-2); }
+  .k-btn--danger.k-btn--primary:not(:disabled):hover { border-color: transparent; background: color-mix(in srgb, var(--danger) 88%, var(--ink)); color: var(--surface); }
+  .k-btn[aria-pressed=true]:not(:disabled):hover { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 24%, var(--surface)); color: var(--accent-strong); }
 }
-.k-btn:not(:disabled):active, .k-icbtn:not(:disabled):active { transform: translateY(1px); }
+.k-btn:not(:disabled):active, .k-icbtn:not(:disabled):active { transform: translateY(1px); box-shadow: none; }
 
 /* Tắt: <button disabled>; thẻ <a> dùng aria-disabled="true" (kit chặn con trỏ, trang tự bỏ href nếu cần). */
-.k-btn:disabled, .k-icbtn:disabled, .k-btn[aria-disabled=true], .k-icbtn[aria-disabled=true] { opacity: .55; cursor: default; filter: none; transform: none; }
+.k-btn:disabled, .k-icbtn:disabled, .k-btn[aria-disabled=true], .k-icbtn[aria-disabled=true] { border-color: var(--line); background: var(--surface-2); color: var(--ink-4); box-shadow: none; cursor: default; transform: none; }
+:is(.k-btn--ghost, .k-icbtn--ghost):is(:disabled, [aria-disabled=true]) { border-color: transparent; background: transparent; }
 .k-btn[aria-disabled=true], .k-icbtn[aria-disabled=true] { pointer-events: none; }
 
 /* Đang chạy: aria-busy="true" (và disabled) — chữ mờ đi, vòng quay ở giữa. */
 .k-btn[aria-busy=true], .k-icbtn[aria-busy=true] { color: transparent !important; cursor: progress; }
+.k-btn--primary[aria-busy=true] { border-color: var(--accent); background: var(--accent); }
 .k-btn[aria-busy=true]::after, .k-icbtn[aria-busy=true]::after {
   content: ""; position: absolute; top: 50%; left: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px;
   border: 2px solid var(--ink-3); border-right-color: transparent; border-radius: var(--r-pill);
@@ -67,7 +69,7 @@
 
 /* Nhóm chọn một (các nút có aria-pressed): dạng viên cùng dáng với .k-tabs, khác hẳn nút bật / tắt đứng riêng (nền đậm). */
 .k-btn-group:has(> [aria-pressed]) { gap: 2px; padding: 3px; border-radius: var(--r); background: var(--surface-2); --ring-gap: 0px; }
-.k-btn-group > .k-btn[aria-pressed] { min-height: calc(var(--h) - 6px); margin: 0; border-color: transparent; border-radius: var(--r-sm); background: transparent; color: var(--ink-3); }
+.k-btn-group > .k-btn[aria-pressed] { min-height: calc(var(--h) - 6px); margin: 0; border-color: transparent; border-radius: var(--r-sm); background: transparent; box-shadow: none; color: var(--ink-3); }
 .k-btn-group > .k-btn[aria-pressed=true], .k-btn-group > .k-btn[aria-pressed=true]:not(:disabled):hover { border-color: var(--line); background: var(--pill); color: var(--ink); box-shadow: var(--shadow-1); }
 .k-btn-group:has(> [aria-pressed]) > .k-btn--sm { min-height: calc(var(--h-sm) - 6px); }
 @media (pointer: coarse) { .k-btn-group:has(> [aria-pressed]) > .k-btn { min-height: var(--h-touch); } }

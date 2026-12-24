@@ -3,16 +3,20 @@
 .k-cards > li { margin: 0 !important; }
 .k-card {
   position: relative; display: flex; flex-direction: column; gap: var(--s1); height: 100%; padding: var(--s4);
-  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink-2); text-decoration: none;
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-1); color: var(--ink-2); text-decoration: none;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 .k-card__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
-.k-card__num { color: var(--ink-3); font: 600 var(--fs-xs)/1 var(--mono); }
+.k-card__num { color: var(--accent-strong); font: 600 var(--fs-xs)/1 var(--mono); }
 .k-card__title { margin: var(--s1) 0 0; color: var(--ink); font: 650 var(--fs-lg)/1.25 var(--display); letter-spacing: -.01em; }
 .k-card__vi { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; }
 .k-card__foot { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: var(--s2); }
-.k-card.is-soon { border-style: dashed; }
-@media (hover: hover) { a.k-card:hover { border-color: var(--ink-4); box-shadow: var(--shadow-1); transform: translateY(-1px); } }
+.k-card.is-soon { border-style: dashed; background: none; box-shadow: none; }
+.k-card.is-soon .k-card__num { color: var(--ink-3); }
+/* Hình thu nhỏ trên đầu thẻ (chương có trường thumb: tên trong gallery-thumbs.js): tràn sát mép thẻ. */
+.k-card__pic { display: block; margin: calc(-1 * var(--s4)) calc(-1 * var(--s4)) var(--s3); overflow: hidden; border-bottom: 1px solid var(--line-2); border-radius: 11px 11px 0 0; background: linear-gradient(var(--th-bg), var(--th-bg-2)); }
+.k-card__pic svg { display: block; width: 100%; height: auto; aspect-ratio: 200 / 128; }
+@media (hover: hover) { a.k-card:hover { border-color: var(--accent-strong); box-shadow: var(--shadow-2); } }
 .k-part { margin: var(--s7) 0 0; }
 /* Lộ trình: mỗi phần 2–3 thẻ; auto-fit cho thẻ giãn đủ hàng, không để trống một phần ba hàng. */
 .k-part .k-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }

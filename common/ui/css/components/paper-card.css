@@ -1,7 +1,7 @@
 /* THẺ BÀI BÁO — năm, tên (link), tác giả, đóng góp một câu, chip khái niệm */
 .k-papers { display: grid; gap: var(--s3); margin: var(--s5) 0; }
-.k-paper { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s4); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
-.k-paper__year { padding-top: 2px; color: var(--ink); font: 700 20px/1 var(--mono); letter-spacing: -.02em; }
+.k-paper { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s4); padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-1); }
+.k-paper__year { padding-top: 2px; color: var(--accent-strong); font: 700 20px/1 var(--mono); letter-spacing: -.02em; }
 .k-paper__year small { display: block; margin-top: 6px; color: var(--ink-3); font: 500 var(--fs-2xs)/1.2 var(--mono); letter-spacing: 0; }
 .k-paper__title { margin: 0 !important; font: 650 var(--fs-md)/1.4 var(--sans) !important; letter-spacing: 0 !important; }
 .k-paper__title a { color: var(--ink); text-decoration: underline var(--link-line); text-underline-offset: .2em; }

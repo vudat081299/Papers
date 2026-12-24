@@ -1,8 +1,8 @@
 /* CHUYỂN CHƯƠNG — Previous / Next ở cuối trang (Kit dựng từ danh sách chương nếu để trống) */
 .k-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin: var(--s8) 0 0; padding-top: var(--s5); border-top: 1px solid var(--line); }
-.k-pager a { display: grid; gap: 2px; min-width: 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); text-decoration: none; }
+.k-pager a { display: grid; gap: 2px; min-width: 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow-1); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
 .k-pager a span { color: var(--ink-3); font: 500 var(--fs-xs)/1.3 var(--mono); letter-spacing: .05em; text-transform: uppercase; }
 .k-pager a b { overflow-wrap: anywhere; font: 650 var(--fs-md)/1.35 var(--display); }
 .k-pager__next { grid-column: 2; text-align: right; }
-@media (hover: hover) { .k-pager a:hover { border-color: var(--ink-4); } }
+@media (hover: hover) { .k-pager a:hover { border-color: var(--accent-strong); box-shadow: var(--shadow-2); } }
 @media (max-width: 480px) { .k-pager { grid-template-columns: minmax(0, 1fr); } .k-pager__next { grid-column: 1; } }

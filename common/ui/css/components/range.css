@@ -1,9 +1,12 @@
-/* THANH TRƯỢT — input.k-range. Phần đã kéo tô theo --k-fill: V.bind (hình) hoặc js/components/range.js (thanh trượt chưa nối) đặt. */
+/* THANH TRƯỢT — input.k-range. Nút kéo: lòng trắng, viền màu nhấn. Phần đã kéo tô theo --k-fill: V.bind (hình) hoặc js/components/range.js (thanh trượt chưa nối) đặt. */
 .k-range { --k-range-c: var(--accent-strong); width: 100%; height: var(--h-sm); margin: 0; border-radius: var(--r-xs); background: transparent; -webkit-appearance: none; appearance: none; }
 .k-range::-webkit-slider-runnable-track { height: 4px; border-radius: var(--r-pill); background: linear-gradient(var(--k-range-c), var(--k-range-c)) 0 / var(--k-fill, 50%) 100% no-repeat, var(--line); }
 .k-range::-moz-range-track { height: 4px; border-radius: var(--r-pill); background: var(--line); }
 .k-range::-moz-range-progress { height: 4px; border-radius: var(--r-pill); background: var(--k-range-c); }
-.k-range::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6px; border-radius: var(--r-pill); background: var(--k-range-c); -webkit-appearance: none; appearance: none; }
-.k-range::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: var(--r-pill); background: var(--k-range-c); }
+.k-range::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -7px; border: 2.5px solid var(--k-range-c); border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); transition: box-shadow var(--dur) var(--ease); -webkit-appearance: none; appearance: none; }
+.k-range::-moz-range-thumb { box-sizing: border-box; width: 18px; height: 18px; border: 2.5px solid var(--k-range-c); border-radius: var(--r-pill); background: var(--surface); box-shadow: var(--shadow-1); }
+/* Rê, đang kéo: quầng nhạt quanh nút, như điểm đang nói tới trong hình. */
+@media (hover: hover) { .k-range:not(:disabled):hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px color-mix(in srgb, var(--k-range-c) 16%, transparent); } }
+.k-range:not(:disabled):active::-webkit-slider-thumb { box-shadow: 0 0 0 7px color-mix(in srgb, var(--k-range-c) 20%, transparent); }
 .k-range:disabled { --k-range-c: var(--ink-4); cursor: not-allowed; }
 @media (pointer: coarse) { .k-range { height: var(--h-touch); } }

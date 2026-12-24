@@ -21,10 +21,14 @@
 .k-lead { font-size: var(--fs-lg); line-height: 1.6; color: var(--ink-2); }
 .k-muted { color: var(--ink-3); }
 .k-label { margin: 0; color: var(--ink-3); font: 500 var(--fs-xs)/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.k-defs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s2) var(--s4); margin: var(--s4) 0; }
-.k-defs dt { color: var(--ink); font-weight: 650; }
-.k-defs dd { margin: 0; color: var(--ink-2); }
+/* Mỗi cặp một hàng, ngăn bằng vạch mảnh; vạch liền qua hai cột vì khe nằm trong padding của dt. */
+.k-defs { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: var(--s4) 0; border-block: 1px solid var(--line); }
+.k-defs > :is(dt, dd) { padding-block: 9px; }
+.k-defs > dt { padding-right: var(--s5); color: var(--ink); font-weight: 650; }
+.k-defs > dd { margin: 0; color: var(--ink-2); }
+.k-defs > :is(dt, dd) ~ dt, .k-defs > dt:not(:first-of-type) + dd { border-top: 1px solid var(--line-2); }
 @media (max-width: 560px) {
-  .k-defs { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .k-defs dd { margin-bottom: var(--s2); }
+  .k-defs { grid-template-columns: minmax(0, 1fr); }
+  .k-defs > dt { padding: 9px 0 0; }
+  .k-defs > dd { padding: 2px 0 10px; border-top: 0 !important; }
 }

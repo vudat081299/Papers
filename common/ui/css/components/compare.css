@@ -1,10 +1,17 @@
 /* SO SÁNH HAI / BA CỘT (Trước – Sau, A vs B) */
 .k-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--s3); margin: var(--s5) 0; }
-.k-compare > * { min-width: 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.k-compare > * { min-width: 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-1); }
 /* Đúng ba khối: 3 cột khi khung ≥ 620px, hẹp hơn thì một cột; không bao giờ 2 + 1. */
 .k-compare:has(> :nth-child(3):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(190px, (620px - 100%) * 999)), 1fr)); }
 .k-compare h4 { margin: 0 0 var(--s1) !important; font-size: var(--fs-md) !important; }
 .k-compare p, .k-compare li { font-size: var(--fs-md); }
 .k-compare > * > :last-child { margin-bottom: 0; }
-.k-compare__good { border-color: color-mix(in srgb, var(--tip) 40%, var(--line)) !important; }
-.k-compare__bad { border-color: color-mix(in srgb, var(--danger) 40%, var(--line)) !important; }
+.k-compare__good { --k-c: var(--tip); --k-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.5 10.4 3 3 6-6.6'/%3E%3C/svg%3E"); }
+.k-compare__bad { --k-c: var(--danger); --k-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6.5 6.5 7 7M13.5 6.500l-7 7'/%3E%3C/svg%3E"); }
+.k-compare > :is(.k-compare__good, .k-compare__bad) { border-color: color-mix(in srgb, var(--k-c) 38%, var(--line)); }
+/* Dấu ✓ / ✗ ở góc: nói bên nào hơn, không chỉ bằng màu viền. */
+.k-compare > :is(.k-compare__good, .k-compare__bad) > h4:first-child { display: flex; justify-content: space-between; gap: var(--s2); }
+.k-compare > :is(.k-compare__good, .k-compare__bad) > h4:first-child::after {
+  content: ""; flex: none; width: 22px; height: 22px; margin-right: -3px; background: var(--k-c);
+  -webkit-mask: var(--k-mark) center / contain no-repeat; mask: var(--k-mark) center / contain no-repeat;
+}

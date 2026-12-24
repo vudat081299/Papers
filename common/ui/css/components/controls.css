@@ -6,7 +6,7 @@
   transition: border-color var(--dur) var(--ease);
 }
 .k-input::placeholder { color: var(--ink-3); opacity: 1; }
-html.k-pointer :is(.k-input, .k-select):focus { border-color: var(--ink); }   /* đang gõ (bấm chuột vào): viền đậm lên; bàn phím: vòng focus chung */
+html.k-pointer :is(.k-input, .k-select):focus { border-color: var(--accent-strong); }   /* đang gõ (bấm chuột vào): viền đậm lên; bàn phím: vòng focus chung */
 .k-select { max-width: 100%; height: var(--h); padding: 0 var(--s2) 0 var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: 500 var(--fs-sm)/1.3 var(--sans); }
 @media (pointer: coarse) {
   .k-input, .k-sheet__tools .k-input { height: var(--h-touch); font-size: 16px; }
@@ -28,5 +28,5 @@ html.k-pointer :is(.k-input, .k-select):focus { border-color: var(--ink); }   /*
 textarea.k-input { height: auto; min-height: calc(2 * var(--h)); padding-block: var(--s2); line-height: var(--lh); resize: vertical; }
 :is(.k-input, .k-select)[aria-invalid=true], html.k-pointer .k-input[aria-invalid=true]:focus { border-color: var(--danger); }
 .k-control:has([aria-invalid=true]) > .k-control__hint { color: var(--danger); }
-:is(.k-input, .k-select):disabled { background: var(--surface-2); color: var(--ink-3); cursor: not-allowed; }
+:is(.k-input, .k-select):disabled { border-color: var(--line); background: var(--surface-2); color: var(--ink-3); cursor: not-allowed; }
 .k-controls--bare { padding: 0; border-top: 0; }    /* lưới điều khiển đứng riêng, ngoài figure */

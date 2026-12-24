@@ -168,10 +168,13 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 
 Áp cho mọi component; component không tự đặt luật riêng.
 
-- Đang chọn (`aria-pressed`, `aria-selected`, `.is-on`, `.is-hl`, `.is-from`…): đổi màu viền sẵn có và nền. Một đường viền duy nhất: không thêm
+- Đang chọn (`aria-pressed`, `aria-selected`, `.is-on`, `.is-hl`, `.is-from`…): viền `--accent-strong`, nền ngọc nhạt. Một đường viền duy nhất: không thêm
   `outline`, không thêm `box-shadow: 0 0 0 Npx`, không khung bọc quanh khung. Chọn cả hàng thì một khung quanh cả hàng, không viền từng ô.
 - Vòng focus: chỉ hiện khi dùng bàn phím, một vòng `--ring-w` màu `--ring`, cách mép `--ring-gap`. Luật nằm một chỗ ở `reset.css`;
   component không tự viết `:focus`, `:focus-visible`. Chỗ chật (ô sát nhau, danh sách cuộn) đặt `--ring-gap` trên phần tử.
+- Màu nhấn là họ ngọc, cùng họ với hình thu nhỏ: `--accent` (nền nút chính, ô đã chọn; chữ trên nó `--on-accent`), `--accent-strong` (chữ, viền),
+  `--accent-2` (chấm, vạch, nền pha nhạt; không làm chữ), `--accent-soft`. Đổi cả trang: đặt lại bốn biến đầu ở `:root` và `html.dark`.
+- Bề mặt: thẻ trắng, viền `--line`, bóng `--shadow-1`; thẻ bấm được khi rê: viền `--accent-strong`, bóng `--shadow-2`.
 - Bấm chuột hoặc chạm: `<html>` mang `.k-pointer`, không có vòng nào, kể cả khi JS vẽ lại hình rồi `focus()` lại. Ô nhập đang gõ thì viền đậm lên.
 - Vừa chọn vừa focus bằng phím: đọc ra đúng hai tín hiệu (viền chọn, vòng focus).
 - SVG: Chrome tự vẽ outline cho phần tử SVG có `tabindex` ngay cả khi bấm chuột; `:focus { outline: none }` của kit đã tắt. Phần tử SVG muốn vòng bo góc:

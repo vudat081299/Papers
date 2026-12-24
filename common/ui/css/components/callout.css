@@ -1,27 +1,42 @@
-/* TL;DR + CALLOUT (Lưu ý, Mẹo, Cảnh báo, Ví von, Chuyên sâu) — viền đủ bốn cạnh nên bo góc được */
+/* TL;DR + CALLOUT (Lưu ý, Mẹo, Cảnh báo, Ví von, Chuyên sâu) — thẻ sáng, viền mảnh, bóng rất mỏng; màu của loại chỉ nằm ở ô biểu tượng.
+   Viền đủ bốn cạnh nên bo góc được. Đổi màu một khối: đặt --k-c trên phần tử. */
 .k-tldr {
-  margin: var(--s5) 0; padding: var(--s4) var(--s5);
-  border: 1px solid color-mix(in srgb, var(--accent-strong) 45%, var(--line)); border-radius: var(--r-lg);
-  background: var(--accent-soft);
+  margin: var(--s5) 0; padding: var(--s4) var(--s5) var(--s5);
+  border: 1px solid color-mix(in srgb, var(--accent-2) 60%, var(--line)); border-radius: var(--r-lg);
+  background: linear-gradient(var(--surface), color-mix(in srgb, var(--accent-2) 10%, var(--surface))); box-shadow: var(--shadow-1);
 }
-.k-tldr__label { display: inline-flex; align-items: center; height: var(--h-xs); margin-bottom: var(--s2); padding: 0 var(--s2); border-radius: var(--r-xs); background: var(--accent); color: var(--on-accent); font: 600 var(--fs-2xs)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.k-tldr__big { margin: 0 0 var(--s2) !important; color: var(--ink) !important; font: 650 var(--fs-lg)/1.45 var(--display); text-wrap: balance; }
+.k-tldr__label { display: inline-flex; align-items: center; gap: var(--s2); height: var(--h-xs); margin-bottom: var(--s2); color: var(--accent-strong); font: 600 var(--fs-xs)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+.k-tldr__label::before { content: ""; width: 10px; height: 10px; border: 2px solid var(--accent-strong); border-radius: 50%; background: color-mix(in srgb, var(--accent-2) 30%, var(--surface)); }
+.k-tldr__big { margin: 0 0 var(--s3) !important; color: var(--ink) !important; font: 650 var(--fs-lg)/1.45 var(--display); text-wrap: balance; }
 .k-tldr p, .k-tldr li { color: var(--ink); }
-.k-tldr ul { padding-left: 1.2em; }
+.k-tldr ul { padding-left: 0; list-style: none; }
+.k-tldr ul > li { position: relative; padding-left: 20px; }
+.k-tldr ul > li::before { content: ""; position: absolute; left: 1px; top: calc(.5lh - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); }
 .k-tldr > :last-child { margin-bottom: 0; }
+
 .k-callout {
-  --k-c: var(--note); --k-c-soft: var(--note-soft); --k-icon: "i";
-  margin: var(--s5) 0; padding: var(--s3) var(--s4);
-  border: 1px solid color-mix(in srgb, var(--k-c) 30%, var(--line)); border-radius: var(--r);
-  background: var(--k-c-soft);
+  --k-c: var(--note); --k-ic: 32px;
+  position: relative; margin: var(--s5) 0; padding: var(--s3) var(--s4) var(--s3) calc(var(--s3) + var(--k-ic) + var(--s3));
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-1);
 }
-.k-callout__title { display: flex; align-items: center; gap: var(--s2); margin: 0 0 var(--s1) !important; color: var(--k-c) !important; font: 650 var(--fs-sm)/1.4 var(--sans); }
-.k-callout__title::before { content: var(--k-icon); display: inline-grid; flex: none; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--k-c); color: var(--surface); font: 700 12px/1 var(--mono); }
+.k-callout__title { margin: 0 0 2px !important; color: var(--ink) !important; font: 650 var(--fs-md)/1.5 var(--sans); }
+/* Ô biểu tượng: nền pha nhạt từ --k-c (::before), hình vẽ bằng mask (::after). */
+.k-callout__title::before, .k-callout__title::after { content: ""; position: absolute; left: var(--s3); top: var(--s3); width: var(--k-ic); height: var(--k-ic); }
+.k-callout__title::before { border-radius: 9px; background: color-mix(in srgb, var(--k-c) 13%, var(--surface)); }
+.k-callout__title::after { background: var(--k-c); -webkit-mask: var(--k-icon) center / 20px no-repeat; mask: var(--k-icon) center / 20px no-repeat; }
 .k-callout p, .k-callout li { color: var(--ink-2); font-size: var(--fs-md); line-height: 1.65; }
 .k-callout > :last-child { margin-bottom: 0; }
-.k-callout--note { --k-c: var(--note); --k-c-soft: var(--note-soft); --k-icon: "i"; }
-.k-callout--tip { --k-c: var(--tip); --k-c-soft: var(--tip-soft); --k-icon: "✓"; }
-.k-callout--warn { --k-c: var(--warn); --k-c-soft: var(--warn-soft); --k-icon: "!"; }
-.k-callout--danger { --k-c: var(--danger); --k-c-soft: var(--danger-soft); --k-icon: "×"; }
-.k-callout--analogy { --k-c: var(--analogy); --k-c-soft: var(--analogy-soft); --k-icon: "≈"; }
-.k-callout--deep { --k-c: var(--ink-2); --k-c-soft: var(--surface-2); --k-icon: "∑"; }
+.k-callout:not(:has(> .k-callout__title)) { padding-left: var(--s4); }
+.k-callout, .k-callout--note { --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7.2'/%3E%3Cpath d='M10 9.300v4M10 6.600v.01' stroke-width='1.9'/%3E%3C/svg%3E"); }
+.k-callout--tip { --k-c: var(--tip); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.6 13.200c0-1.3-2.3-2.4-2.3-5.300a4.7 4.7 0 0 1 9.4 0c0 2.9-2.3 4-2.3 5.300zM8 15.800h4M9 18h2'/%3E%3C/svg%3E"); }
+.k-callout--warn { --k-c: var(--warn); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 3.2 17.3 16H2.700z'/%3E%3Cpath d='M10 8.200v3.400M10 13.700v.01' stroke-width='1.9'/%3E%3C/svg%3E"); }
+.k-callout--danger { --k-c: var(--danger); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7.2'/%3E%3Cpath d='m7.5 7.5 5 5M12.5 7.500l-5 5' stroke-width='1.8'/%3E%3C/svg%3E"); }
+.k-callout--analogy { --k-c: var(--analogy); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Ccircle cx='7.4' cy='10' r='4.9'/%3E%3Ccircle cx='12.6' cy='10' r='4.9'/%3E%3C/svg%3E"); }
+.k-callout--deep { --k-c: var(--ink-3); --k-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m10 3.2 7.2 3.700L10 10.6 2.8 6.900zM2.8 10.300l7.2 3.7 7.2-3.700M2.8 13.600l7.2 3.7 7.2-3.7'/%3E%3C/svg%3E"); }
+/* Màn hẹp: biểu tượng nhỏ đứng cùng dòng với nhãn, thân dùng hết bề ngang. */
+@media (max-width: 560px) {
+  .k-callout { --k-ic: 26px; padding-left: var(--s4); }
+  .k-callout__title { padding-left: calc(var(--k-ic) + var(--s2)); margin-bottom: var(--s1) !important; }
+  .k-callout__title::before, .k-callout__title::after { left: var(--s4); top: calc(var(--s3) - 2px); }
+  .k-callout__title::after { -webkit-mask-size: 17px; mask-size: 17px; }
+}

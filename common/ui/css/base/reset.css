@@ -27,7 +27,7 @@ body {
 button, input, select, textarea { font: inherit; color: inherit; }
 button, summary, select, [role=tab], input[type=range] { cursor: pointer; }
 img, svg, canvas, video { max-width: 100%; }
-::selection { background: var(--accent); color: var(--on-accent); }
+::selection { background: color-mix(in srgb, var(--accent-2) 38%, transparent); }
 /* VÒNG FOCUS — một luật cho mọi component: chỉ khi dùng bàn phím, một vòng, một kiểu. Component không tự vẽ vòng; chỗ chật chỉ đổi --ring-gap.
    :focus: tắt outline mặc định của trình duyệt. Chrome vẽ nó cho mọi phần tử SVG có tabindex ngay cả khi bấm chuột (viền thứ hai quanh ô đang chọn).
    html.k-pointer (js/core/input-mode.js): vừa bấm chuột hoặc chạm. */

@@ -1,13 +1,17 @@
-/* STEPPER — từng bước một: vạch tiến độ bấm được, Previous / Next, "Step n / N"; Show all trải hết. Học từ step-planner. */
-.k-stepper { margin: var(--s5) 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+/* STEPPER — từng bước một: dãy nút nối bằng vạch (bấm được; đã qua tô đặc, đang ở lòng trắng viền đậm), Previous / Next, "Step n / N"; Show all trải hết. Học từ step-planner. */
+.k-stepper { margin: var(--s5) 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); }
 .k-stepper__bar { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
 .k-stepper__count { color: var(--ink-3); font: 600 var(--fs-xs)/1 var(--mono); white-space: nowrap; }
-.k-stepper__dots { display: flex; flex: 1; gap: 4px; min-width: 0; }
-.k-stepper__dot { position: relative; flex: 1; height: 4px; padding: 0; border: 0; border-radius: var(--r-pill); background: var(--line); transition: background var(--dur) var(--ease); }
-.k-stepper__dot::before { content: ""; position: absolute; inset: -10px 0; }
-@media (pointer: coarse) { .k-stepper__dot::before { inset: -20px 0; } }
-.k-stepper__dot.is-done { background: color-mix(in srgb, var(--accent-strong) 50%, var(--line)); }
-.k-stepper__dot.is-on { background: var(--accent-strong); }
+.k-stepper__dots { display: flex; flex: 1; min-width: 0; }
+.k-stepper__dot { position: relative; flex: 1 1 0; height: 14px; padding: 0; border: 0; background: linear-gradient(var(--line), var(--line)) 14px 50% / calc(100% - 14px) 2px no-repeat; }
+.k-stepper__dot:last-child { flex: none; width: 14px; background: none; }
+.k-stepper__dot::after { content: ""; position: absolute; left: 1px; top: 1px; width: 12px; height: 12px; border: 2px solid var(--line-btn); border-radius: 50%; background: var(--surface); transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+.k-stepper__dot::before { content: ""; position: absolute; inset: -8px 0; }
+@media (pointer: coarse) { .k-stepper__dot::before { inset: -15px 0; } }
+.k-stepper__dot.is-done { background-image: linear-gradient(var(--accent-2), var(--accent-2)); }
+.k-stepper__dot.is-done::after { border-color: var(--accent-2); background: var(--accent-2); }
+.k-stepper__dot.is-on::after { border-width: 3.5px; border-color: var(--accent-strong); }
+@media (hover: hover) { .k-stepper__dot:not(.is-on):hover::after { border-color: var(--accent-strong); } }
 .k-stepper__steps { margin: 0 !important; padding: 0 !important; list-style: none; }
 .k-stepper__step { margin: 0 !important; padding: var(--s4); }
 .k-stepper__step > :first-child { margin-top: 0; }

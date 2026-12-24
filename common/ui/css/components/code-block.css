@@ -1,8 +1,8 @@
 /* KHỐI CODE — pre có nhãn và nút Copy; JS: js/components/code-block.js.
    Viết: div.k-codeblock[data-label="HTML"] > pre > code. Kit thêm thanh .k-codeblock__bar (nhãn + nút). Khối chỉ cần chữ thì dùng <pre><code> trần. */
-.k-codeblock { margin: var(--s4) 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+.k-codeblock { margin: var(--s4) 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-1); }
 .k-codeblock > pre { margin: 0; max-height: 60vh; padding: var(--s3) var(--s4) var(--s4); overflow: auto; border: 0; border-radius: 0; background: none; font: 500 13px/1.6 var(--mono); tab-size: 2; --ring-gap: calc(-1 * var(--ring-w)); }
 .k-codeblock > pre code { padding: 0; background: none; font: inherit; }
-.k-codeblock__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--h); padding: 0 var(--s1) 0 var(--s4); border-bottom: 1px solid var(--line-2); }
+.k-codeblock__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: var(--h); padding: 0 var(--s1) 0 var(--s4); border-bottom: 1px solid var(--line-2); background: color-mix(in srgb, var(--surface-2) 45%, var(--surface)); }
 .k-codeblock__bar .k-btn svg { color: var(--ink-3); }
 .k-codeblock__bar .k-btn.is-done svg { color: var(--accent-strong); }
