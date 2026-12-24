@@ -4,7 +4,7 @@
 :where(.k-article) h2 { margin: var(--s8) 0 var(--s3); font-size: var(--fs-h2); line-height: var(--lh-tight); font-weight: 700; }
 :where(.k-article) h3 { margin: var(--s6) 0 var(--s2); font-size: var(--fs-h3); line-height: 1.3; font-weight: 650; }
 :where(.k-article) h4 { margin: var(--s5) 0 var(--s2); font-size: var(--fs-body); line-height: 1.35; font-weight: 650; }
-:where(.k-article) p, :where(.k-article) li { color: var(--ink-2); }
+:where(.k-article) p, :where(.k-article) li { color: var(--ink-2); text-wrap: pretty; }
 :where(.k-article) p { margin: 0 0 var(--s4); }
 :where(.k-article) strong, :where(.k-article) b { color: var(--ink); font-weight: 650; }
 :where(.k-article) ul, :where(.k-article) ol { margin: 0 0 var(--s4); padding-left: 1.3em; }

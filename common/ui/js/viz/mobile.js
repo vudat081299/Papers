@@ -32,8 +32,7 @@
     function update() {
       var vb = svg.viewBox && svg.viewBox.baseVal, w = svg.getBoundingClientRect().width;
       if (!vb || !vb.width || !w) return;
-      var k = Kit.clamp(px / (base * (w / vb.width)), 1, max);
-      k = Math.round(k * 100) / 100;
+      var k = Kit.clamp(Math.ceil(px / (base * (w / vb.width)) * 100 - 1e-6) / 100, 1, max);   // làm tròn lên: chữ không hụt dưới px
       if (k === svg.__kFk) return;
       svg.__kFk = k;
       if (k === 1) svg.style.removeProperty('--k-fk'); else svg.style.setProperty('--k-fk', String(k));

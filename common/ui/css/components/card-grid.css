@@ -16,6 +16,8 @@
 .k-part { margin: var(--s7) 0 0; }
 /* Lộ trình: mỗi phần 2–3 thẻ; auto-fit cho thẻ giãn đủ hàng, không để trống một phần ba hàng. */
 .k-part .k-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+/* Ba thẻ: 3 cột hoặc 1 cột, không bao giờ 2 + 1. */
+.k-part .k-cards:has(> :nth-child(3):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(180px, (640px - 100%) * 999)), 1fr)); }
 .k-part__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); margin: 0 0 var(--s1); color: var(--ink); font: 700 var(--fs-h3)/1.3 var(--display); }
 .k-part__title span { color: var(--ink-3); font: 500 var(--fs-xs) var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .k-part__desc { margin: 0; color: var(--ink-2); font-size: var(--fs-md); }

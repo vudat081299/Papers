@@ -9,11 +9,11 @@ window.COURSE = {
   parts: [
     { id: 'learn', title: 'How networks learn', desc: 'Một neuron tính gì, và cả mạng học từ sai số ra sao.' },
     { id: 'vision', title: 'Deep learning classics', desc: 'Hai đột phá trước thời LLM: nhìn ảnh bằng CNN và sinh dữ liệu bằng GAN.' },
-    { id: 'language', title: 'Language models', desc: 'Biến chữ thành số, cho các từ "nhìn nhau", rồi học bằng cách đoán từ tiếp theo.' },
+    { id: 'language', title: 'Language models', desc: 'Biến chữ thành số, cho các từ “nhìn nhau”, rồi học bằng cách đoán từ tiếp theo.' },
     { id: 'scale', title: 'Scale, alignment & efficiency', desc: 'Lớn cỡ nào thì đủ, dạy mô hình nghe lời, và chạy nó rẻ hơn.' }
   ],
   chapters: [
-    { num: '01', slug: 'neural-network', part: 'learn', href: 'chapters/01-neural-network.html', title: 'Neural Network', vi: 'Mạng neuron', blurb: 'Neuron nhân tạo: cộng có trọng số rồi "bật/tắt".', stars: 5, ready: true },
+    { num: '01', slug: 'neural-network', part: 'learn', href: 'chapters/01-neural-network.html', title: 'Neural Network', vi: 'Mạng neuron', blurb: 'Neuron nhân tạo: cộng có trọng số rồi “bật/tắt”.', stars: 5, ready: true },
     { num: '02', slug: 'learning', part: 'learn', href: 'chapters/02-learning.html', title: 'Gradient Descent & Backprop', vi: 'Học từ sai số', blurb: 'Học từ sai số: đi xuống dốc của loss, tính độ dốc bằng lan truyền ngược.', stars: 5, ready: true },
     { num: '03', slug: 'cnn-resnet', part: 'vision', href: 'chapters/03-cnn-resnet.html', title: 'CNN, AlexNet & ResNet', vi: 'Mạng tích chập', blurb: 'Nhìn ảnh bằng bộ lọc, đi sâu bằng lối tắt.', stars: 3, ready: true },
     { num: '04', slug: 'gan', part: 'vision', href: 'chapters/04-gan.html', title: 'GAN', vi: 'Mạng đối kháng', blurb: 'Hai mạng thi đấu để tạo dữ liệu mới.', stars: 2, ready: true },

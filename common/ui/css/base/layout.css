@@ -3,6 +3,7 @@
 body { display: flex; flex-direction: column; min-height: 100dvh; }
 body > * { flex-shrink: 0; }
 .k-wrap { width: 100%; max-width: var(--wide); margin-inline: auto; padding-inline: var(--pad); }
+.k-wrap > .k-article { padding-bottom: var(--s8); }
 .k-page {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap);
   width: 100%; max-width: calc(var(--measure) + 2 * var(--pad));

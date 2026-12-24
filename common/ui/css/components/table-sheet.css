@@ -8,7 +8,7 @@
 /* Bảng chỉ cao hơn khung một chút: scroll-hint.js gắn .is-fit, bỏ khung cuộn dọc lồng trong trang. */
 .k-sheet__scroll.is-fit { max-height: none !important; }
 .k-sheet__scroll { max-height: var(--k-sheet-max, 70vh); overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
-.k-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; line-height: 1.45; }
+.k-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-sm); line-height: 1.45; }
 .k-table caption { padding: var(--s2) var(--s4) var(--s3); caption-side: bottom; color: var(--ink-3); font-size: 13px; text-align: left; }
 .k-table th, .k-table td { padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line-2); color: var(--ink-2); text-align: left; vertical-align: baseline; }
 .k-table th:first-child, .k-table td:first-child { padding-left: var(--s4); }
@@ -17,7 +17,7 @@
 .k-table tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, var(--surface)); }
 .k-table tbody tr:last-child td { border-bottom: 0; }
 @media (hover: hover) { .k-table tbody tr:hover td { background: var(--accent-soft); } }
-.k-table .num { font-family: var(--mono); font-size: 13px; text-align: right; }
+.k-table .num { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
 .k-table td b, .k-table td strong { color: var(--ink); }
 .k-table tr.is-hl td { background: var(--accent-soft) !important; }
 /* Hàng sai (kết quả không khớp, cách không dùng được). Trong ô vẫn cần chữ hoặc ✗: không báo bằng màu đơn thuần. */
@@ -68,7 +68,8 @@
   .k-table--stack tbody td, .k-table--stack tbody tr:nth-child(even) td { padding: 0 !important; border: 0; background: none; text-align: left; }
   .k-table--stack tbody td + td { margin-top: 2px; }
   .k-table--stack td[data-label]::before { content: attr(data-label) " · "; color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); }
-  .k-table--stack td a { display: inline-block; padding-block: var(--s2); }
+  .k-table--stack td a { position: relative; }
+  .k-table--stack td a::after { content: ""; position: absolute; inset: calc((1lh - var(--h-touch)) / 2) 0; }   /* vùng chạm cao 44px, hàng không cao thêm */
   .k-table--stack.k-table--sticky-col th:first-child, .k-table--stack.k-table--sticky-col td:first-child { position: static; box-shadow: none; background: none; }
   .k-table--stack .k-sheet__empty td { text-align: center; }
 }

@@ -26,6 +26,7 @@ Kit.define('scroll-hint', function (Kit) {
     if (d > 1 && d <= FIT) el.classList.add('is-fit');
   }
   function check(el, moved) {
+    if (getComputedStyle(el).overflowX === 'visible') { el.classList.remove('k-scrollx'); el.removeAttribute('data-k-at'); return; }   // khung không cuộn (V.windowGrid): phần thò ra là chỗ của vòng focus
     var sheet = el.classList.contains('k-sheet__scroll');
     if (sheet && moved !== true) fit(el);
     mark(el, 'k-scrollx', 'data-k-at', Math.abs(el.scrollLeft), el.scrollWidth - el.clientWidth);

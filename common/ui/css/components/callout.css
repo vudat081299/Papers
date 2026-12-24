@@ -5,7 +5,7 @@
   background: var(--accent-soft);
 }
 .k-tldr__label { display: inline-flex; align-items: center; height: var(--h-xs); margin-bottom: var(--s2); padding: 0 var(--s2); border-radius: var(--r-xs); background: var(--accent); color: var(--on-accent); font: 600 var(--fs-2xs)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.k-tldr__big { margin: 0 0 var(--s2) !important; color: var(--ink) !important; font: 650 var(--fs-lg)/1.45 var(--display); }
+.k-tldr__big { margin: 0 0 var(--s2) !important; color: var(--ink) !important; font: 650 var(--fs-lg)/1.45 var(--display); text-wrap: balance; }
 .k-tldr p, .k-tldr li { color: var(--ink); }
 .k-tldr ul { padding-left: 1.2em; }
 .k-tldr > :last-child { margin-bottom: 0; }

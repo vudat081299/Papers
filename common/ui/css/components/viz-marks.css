@@ -29,6 +29,7 @@
 
 /* Chú giải: mẫu nét giống hệt nét trong hình */
 .k-legend--stage { margin-top: var(--s3); }
+.k-viz__stage > .k-legend--stage:only-child { margin-top: 0; }
 .k-swatch--dash, .k-swatch--dotted { width: 24px; height: 0; border-top: 2.5px dashed var(--c, var(--c1)); border-radius: 0; background: none; }
 .k-swatch--dotted { border-top-style: dotted; }
 .k-swatch--area { width: 18px; height: 12px; border-top: 2px solid var(--c, var(--c1)); border-radius: 0; background: color-mix(in srgb, var(--c, var(--c1)) 18%, transparent); }

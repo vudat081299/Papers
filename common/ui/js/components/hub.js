@@ -405,9 +405,9 @@ Kit.define('hub', function (Kit) {
         var block = function (title, items) { return Kit.h('section', null, [Kit.h('h3', null, title), Kit.h('ul', null, items)]); };
         var body = Kit.h('div', { class: 'k-hub__keys' }, block('Search', [
           item(['/'], 'Search pages'), item([MAC ? '⌘' : 'Ctrl', 'K'], 'Search pages'), item(['↑', '↓'], 'Move through the results'), item(['Enter'], 'Open the selected result'),
-          item(['Esc'], 'Clear, then leave the search box'), item(['?'], 'Show this list')
+          item(['Esc'], 'Clear, then leave search'), item(['?'], 'Show this list')
         ]));
-        body.appendChild(block('View', [item([VIEW_KEY.toUpperCase()], 'Switch between Simple and Detailed')]));
+        body.appendChild(block('View', [item([VIEW_KEY.toUpperCase()], 'Simple or Detailed view')]));
         secs.forEach(function (s) {
           var own = entries.filter(function (e) { return e.sec === s && e.key; });
           if (own.length) body.appendChild(block(s.meta.title, own.map(function (e) { return item([e.key.toUpperCase()], Kit.h('a', { href: e.href }, e.title)); })));

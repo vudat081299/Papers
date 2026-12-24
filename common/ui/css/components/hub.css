@@ -9,7 +9,7 @@
 .k-hub__search { position: relative; flex: 1; min-width: 0; max-width: 560px; height: var(--h-touch); margin-inline: auto; }
 .k-hub__input {
   width: 100%; height: 100%; padding: 0 var(--h-touch); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); font-size: 16px;
-  appearance: none; transition: border-color var(--dur) var(--ease);
+  appearance: none; transition: border-color var(--dur) var(--ease); --ring-gap: -1px;   /* vòng focus nằm đúng trên viền: một nét, không phải hai */
 }
 .k-hub__input::placeholder { color: var(--ink-3); opacity: 1; }
 .k-hub__input::-webkit-search-cancel-button { display: none; }
@@ -228,7 +228,7 @@ a.k-hub__row:focus-visible .k-hub__key { border-color: var(--accent-strong); bac
 .k-hub__keys section { margin: 0 0 var(--s5); break-inside: avoid; }
 .k-hub__keys h3 { margin: 0 0 var(--s1); font: 600 var(--fs-md)/1.4 var(--display); }
 .k-hub__keys ul { margin: 0; padding: 0; list-style: none; }
-.k-hub__keys li { display: grid; grid-template-columns: var(--h-sm) minmax(0, 1fr); align-items: center; min-height: var(--h-sm); font-size: var(--fs-sm); line-height: 1.4; }
+.k-hub__keys li { display: grid; grid-template-columns: var(--h-sm) minmax(0, 1fr); align-items: center; min-height: var(--h-sm); padding-block: 3px; font-size: var(--fs-sm); line-height: 1.4; text-wrap: balance; }
 .k-hub__keys section:first-child li { grid-template-columns: 76px minmax(0, 1fr); }
 .k-hub__combo { display: flex; gap: var(--s1); }
 .k-hub__keys a { color: var(--ink); text-decoration: none; }

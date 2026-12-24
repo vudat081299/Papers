@@ -1,10 +1,10 @@
-/* THUẬT NGỮ + TOOLTIP — .term (chữ tiếng Anh, gạch chấm) → rê / focus / chạm hiện .k-tip từ glossary */
-.term {
+/* THUẬT NGỮ + TOOLTIP — .term, abbr[data-tip] (gạch chấm) → rê / focus / chạm hiện .k-tip từ glossary */
+.term, abbr[data-tip] {
   border-radius: 2px; color: inherit; font: inherit; cursor: help;
   text-decoration: underline dotted var(--ink-4); text-decoration-thickness: 1.5px; text-underline-offset: .22em;
   transition: text-decoration-color var(--dur) var(--ease), background var(--dur) var(--ease);
 }
-.term:hover, .term.is-tip-on { background: var(--accent-soft); text-decoration-color: var(--ink); }
+.term:hover, abbr[data-tip]:hover, :is(.term, abbr[data-tip]).is-tip-on { background: var(--accent-soft); text-decoration-color: var(--ink); }
 .term--missing { text-decoration-color: var(--danger); }
 .k-tip {
   position: fixed; left: 0; top: 0; z-index: 90;
