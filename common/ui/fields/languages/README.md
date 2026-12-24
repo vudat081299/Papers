@@ -41,3 +41,30 @@ Dùng cho một từ mới: phiên âm, trọng âm, các dạng, nghĩa, ví d�
 | `ipa` | `"/…/"`, hoặc `[["UK", "/…/", "en-GB"], …]`. Có dấu `ˈ` và dấu chấm giữa các âm tiết thì tự vẽ chấm trọng âm |
 | `say` | chuỗi đưa cho giọng đọc khi đọc riêng từ ấy dễ sai: `"to record"` |
 | `senses[]` | `mean` nghĩa, `ex` câu ví dụ (`**…**` in đậm), `tr` dịch câu |
+
+### Verse scansion — `css/verse.css`, `js/verse.js` <!-- #verse -->
+
+Demo: [kits/languages.html#verse](../../../../kits/languages.html#verse)
+
+Dùng cho nhịp và luật thơ: trọng âm tiếng Anh, bằng trắc tiếng Việt.
+
+```html
+<figure class="k-viz k-lang-verse">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Verse scansion</span>Lục bát</h3></header>
+  <script type="application/json">
+  { "lang": "vi", "form": "luc-bat", "lines": ["Trăm năm | trong cõi | người ta,", "Chữ tài | chữ mệnh | khéo là | ghét nhau."] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `lines[]`, `\|` | dòng thơ; `\|` ngắt nhịp, ngắt chân thơ |
+| `*`, `-` | thơ trọng âm: `*` trước âm tiết nhấn, `-` giữa hai âm tiết của một từ: `"Shall *I \| com-*pare"` |
+| `rhyme` | chữ vần cuối dòng: `"ABAB"` |
+| `form` | `"luc-bat"`: tự kiểm số tiếng, bằng trắc ở tiếng 2, 4, 6, 8, tự nối vần |
+| `rhymes` | thể khác: `[[[1, 7], [2, 7]]]` = tiếng 7 dòng 1 vần với tiếng 7 dòng 2 |
+| `mode` | `"tone"` hoặc `"stress"`; mặc định theo `lang` |
+
+- Tên chân (iamb, trochee, spondee…), tên nhịp tính từ dấu `*`; chân khác chân nền được tô là chân thay thế.
+- Kiểm lục bát không xét âm có thật sự vần hay không, chỉ nối đúng vị trí.

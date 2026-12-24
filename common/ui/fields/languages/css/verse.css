@@ -1,0 +1,44 @@
+/* VERSE — mỗi tiếng có dấu ở trên (/ ˘ hoặc B T), chân thơ ngăn bằng vạch. Dấu là nội dung CSS nên bôi đen chỉ ra câu thơ. JS: js/verse.js */
+.k-lang-verse { --k-reserve: 560px; }
+@media (max-width: 640px) { .k-lang-verse { --k-reserve: 680px; } }
+.k-lang-verse__frame { position: relative; isolation: isolate; width: fit-content; max-width: 100%; margin: 0 auto; padding: var(--s2) 0; }
+.k-lang-verse__scroll { overflow-x: auto; overflow-y: hidden; }
+.k-lang-verse__frame:has(> .is-tone) { width: max-content; max-width: none; }
+.is-tone .k-lang-verse__line { white-space: nowrap; }
+.k-lang-verse__over { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.k-lang-verse .k-lang-verse__metre { margin: var(--s1) 0 0; color: color-mix(in oklab, var(--viz-4) 72%, var(--ink)); font: 650 var(--fs-md)/1.4 var(--sans); text-align: center; }
+.k-lang-verse__row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: baseline; gap: var(--s2); }
+.k-lang-verse__no { color: var(--ink-3); font: 500 12px/1.5 var(--mono); text-align: right; user-select: none; -webkit-user-select: none; }
+.k-lang-verse__end { min-width: 26px; color: color-mix(in oklab, var(--c2) 70%, var(--ink)); font: 700 15px/1.5 var(--mono); text-align: center; user-select: none; -webkit-user-select: none; }
+.k-lang-verse .k-lang-verse__line { margin: 0; color: var(--ink); font-size: 20px; line-height: 1.3; }
+.k-lang-verse__foot { position: relative; display: inline-block; padding: 24px 5px 4px; border-radius: var(--r-sm); user-select: text; -webkit-user-select: text; cursor: pointer; --ring-gap: -2px; }
+.k-lang-verse__foot.is-next::before { content: ""; position: absolute; top: 27px; bottom: 6px; left: 0; width: 1.5px; background: var(--viz-axis); }
+.is-tone .k-lang-verse__foot { padding-inline: 9px; cursor: auto; }
+.k-lang-verse__s { position: relative; display: inline-block; padding: 0 1px; }
+.k-lang-verse__s::before { content: attr(data-m) / ""; position: absolute; top: -20px; left: 0; right: 0; color: var(--ink-3); font: 500 16px/20px var(--mono); text-align: center; }
+.k-lang-verse__s[data-m="/"]::before { color: color-mix(in oklab, var(--viz-4) 80%, var(--ink)); font-weight: 750; }
+.k-lang-verse__s[data-m="˘"]::before { content: ""; top: -11px; left: 50%; width: 9px; height: 4.5px; margin-left: -5.5px; border: solid var(--ink-3); border-width: 0 1.6px 1.6px; border-radius: 0 0 9px 9px; }
+.is-stress .k-lang-verse__s[data-m="/"] { font-weight: 650; }
+.is-stress .k-lang-verse__foot.is-odd { background: color-mix(in oklab, var(--viz-hot) 20%, transparent); }
+@media (hover: hover) { .is-stress .k-lang-verse__foot:not(.is-odd):hover, .is-tone .k-lang-verse__s:not(.is-rhyme):hover { background: var(--chip); } }
+.is-stress .k-lang-verse__foot.is-on { box-shadow: inset 0 0 0 1.5px var(--accent-strong); }
+.is-tone .k-lang-verse__line { padding-bottom: 14px; }
+.is-tone .k-lang-verse__foot { padding-top: 26px; }
+.is-tone .k-lang-verse__s { padding: 2px 4px; border-radius: 6px; user-select: text; -webkit-user-select: text; cursor: pointer; --ring-gap: 0px; }
+.is-tone .k-lang-verse__s::before { top: -20px; font: 600 12px/20px var(--mono); }
+.is-tone .k-lang-verse__s.is-rule::before { left: 50%; right: auto; width: 20px; height: 18px; margin-left: -10px; top: -19px; border-radius: 6px; background: color-mix(in oklab, var(--viz-2) 60%, var(--viz-card)); color: var(--ink); line-height: 18px; }
+.is-tone .k-lang-verse__s.is-off::before { background: var(--viz-hot); color: var(--ink); }
+.is-tone .k-lang-verse__s.is-rhyme { background: var(--viz-hot-soft); box-shadow: inset 0 0 0 1.2px var(--viz-hot); }
+.is-tone .k-lang-verse__s.is-on { box-shadow: inset 0 0 0 1.8px var(--accent-strong); }
+.is-plain .k-lang-verse__s::before { visibility: hidden; }
+.k-lang-verse .k-viz__stage > .k-legend { justify-content: center; margin-top: var(--s2); }
+@media (max-width: 640px) {
+  .k-lang-verse .k-lang-verse__line { font-size: 17px; }
+  .k-lang-verse__row { grid-template-columns: 16px minmax(0, 1fr) auto; gap: 4px; }
+  .k-lang-verse__foot { padding-inline: 3px; }
+  .is-tone .k-lang-verse__foot { padding-inline: 3px; }
+  .is-tone .k-lang-verse__s { padding-inline: 1.5px; }
+}
+@media (max-width: 420px) { .k-lang-verse .k-lang-verse__line { font-size: clamp(14px, 4.1vw, 16px); } .k-lang-verse__end { min-width: 14px; } .k-lang-verse .is-tone .k-lang-verse__line { font-size: 14.5px; } .is-tone .k-lang-verse__no { display: none; } .is-tone .k-lang-verse__row { grid-template-columns: minmax(0, 1fr); } }
+@media (forced-colors: active) { :is(.k-lang-verse__s, .k-lang-verse__foot).is-on { outline: 2px solid Highlight; } }
+.k-lang-verse .k-swatch--none { display: none; }

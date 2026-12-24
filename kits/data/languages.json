@@ -34,6 +34,20 @@
       "title": "Not every pair works this way",
       "blocks": ["Danh từ nhấn đầu, động từ nhấn sau chỉ đúng với một nhóm từ: record, present, export, permit… Những từ như answer, visit, promise nhấn âm đầu ở cả hai loại."]
     },
+    { "type": "h3", "text": "Stress makes the beat" },
+    "Thơ tiếng Anh xếp âm nhấn đều nhau. Bài thơ sau đi từng cặp nhẹ – nặng, dòng bốn cặp xen dòng ba cặp.",
+    {
+      "type": "data-figure",
+      "name": "lang-verse",
+      "label": "Verse scansion",
+      "title": "Because I could not stop for Death",
+      "data": {
+        "lang": "en",
+        "rhyme": "ABCB",
+        "lines": ["Be-*cause | I *could | not *stop | for *Death,", "He *kind-|ly *stopped | for *me;", "The *car-|riage *held | but *just | our-*selves", "And *Im-|mor-*tal-|i-*ty."]
+      },
+      "caption": "Emily Dickinson, bản in năm 1890. Tắt **Stress marks**, đọc thành tiếng, rồi bật lại để kiểm tra."
+    },
     { "type": "h3", "text": "Check yourself" },
     {
       "type": "quiz",
