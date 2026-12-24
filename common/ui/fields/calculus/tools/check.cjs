@@ -62,19 +62,30 @@ eq('√12', X.tex(X.norm(X.parse('sqrt(12)'))), '2\\sqrt{3}'); eq('√(2/3)', X.
 /* Loại gián đoạn */
 [['sin(x)/x', 0, 'removable'], ['x/|x|', 0, 'jump'], ['1/x^2', 0, 'infinite'], ['sin(1/x)', 0, 'oscillating'], ['x^2', 1, 'continuous'], ['sqrt(x)', 0, 'end'], ['sqrt(x)', -1, 'none'], ['floor(x)', 2, 'jump'], ['tan x', Math.PI / 2, 'infinite'], ['x^2 if x < 1; 3 - x if x >= 1', 1, 'jump'], ['x^2 if x < 1; 2 - x if x >= 1', 1, 'continuous'], ['x sin(1/x)', 0, 'removable'], ['x if x != 1; 5 if x = 1', 1, 'removable'], ['e^(1/x)', 0, 'infinite'], ['arctan(1/x)', 0, 'jump']]
   .forEach(([s, a, k]) => eq('loại ' + s, M.kind(M.compile(s).ast, a).type, k));
+/* Giới hạn khó: gộp ln, tích quá lớn, mẫu đổi dấu mãi, dao động */
+const lm = (s, a, d) => { const l = M.limit(M.compile(s).ast, a, d); return l.k === 'num' ? +l.v.toFixed(8) : l.k === 'inf' ? l.s * Infinity : l.k; };
+[['x(ln(x+1)-ln x)', Infinity, 1], ['x^100 e^-x', Infinity, 0], ['e^x/x^100', Infinity, Infinity], ['1/(x sin x)', Infinity, 'osc'], ['sin(1/x)', 0, 'osc'], ['x sin(1/x)', 0, 0], ['ln(ln x)/ln x', Infinity, '?']].forEach(([s, a, w]) => eq('giới hạn ' + s, lm(s, a, 1), w));
+/* Tích phân suy rộng không rõ bậc vô cực; khối không bị chặn */
+[['e^(1/x)', 0, 1, 'diverges'], ['1/(x ln(x))', 0, .5, 'diverges'], ['1/(x ln(x)^2)', 0, .5, 'unknown'], ['1/x', 0, 1, 'diverges']].forEach(([s, a, b, w]) => eq('∫ ' + s, M.integral(M.compile(s).ast, a, b).bad, w));
+eq('miền không bị chặn', M.volume(M.compile('1/(x-1)').ast, M.compile('0').ast, 0, 4, 'x', 0).bad, 'inf');
 /* Tiệm cận: đứng, ngang, xiên */
 const as = (s) => M.variation(M.compile(s).ast).asym.map((a) => a.k + (a.k === 'v' ? a.x : a.k === 'h' ? a.y : a.m + '/' + a.b) + (a.side ? (a.side > 0 ? '+' : '-') : '')).join(' ');
 [['(x^2+1)/(x-1)', 'v1 o1/1'], ['(2x+1)/(x-1)', 'v1 h2'], ['x^3', ''], ['e^x', 'h0-'], ['sqrt(x^2+1)', 'o-1/0- o1/0+'], ['x + 1', ''], ['1/(x^2-1)', 'v-1 v1 h0'], ['ln x', 'v0'], ['(x^2-1)/(x-1)', ''], ['arctan x', 'h' + -Math.PI / 2 + '- h' + Math.PI / 2 + '+'], ['x + ln x', 'v0']].forEach(([s, w]) => eq('tiệm cận ' + s, as(s), w));
 /* Điểm uốn, lớn nhất, nhỏ nhất */
 let v = M.variation(M.compile('x^3 - 3x + 1').ast, { lo: -2, hi: 3 }); eq('max đạt', v.best.max.v, 19); eq('min đạt hai chỗ', v.best.min.at.length, 2); eq('điểm uốn', v.infl[0].x, 0);
-v = M.variation(M.compile('x^2 if x < 1; 3 - x if x >= 1').ast); eq('cực đại ở chỗ nhảy', v.pts.filter((p) => p.ext).map((p) => p.ext + p.x + ',' + p.f).join(' '), 'min0,0 max1,2');
+const ext = (s, o) => M.variation(M.compile(s).ast, o).pts.filter((p) => p.ext).map((p) => p.ext + p.x + ',' + p.f).join(' ');
+eq('cực trị đòi liên tục', ext('x^2 if x < 1; 3 - x if x >= 1'), 'min0,0'); eq('cực đại ở chỗ nhảy khi không đòi', ext('x^2 if x < 1; 3 - x if x >= 1', { anyExt: true }), 'min0,0 max1,2');
+/* Điểm vô tỉ: số thực máy tính không trúng đúng nghiệm của mẫu, của ln, của căn */
+const pt = (s) => M.variation(M.compile(s).ast).pts.map((p) => (p.f == null ? p.type : +p.f.toFixed(6)) + (p.ext || '')).join(' ');
+eq('ln|x²−2|', pt('ln|x^2-2|'), 'end infinite 0.693147max infinite end'); eq('∛(x²−2)', pt('cbrt(x^2-2)'), 'end 0 -1.259921min 0 end'); eq('√(x²−3)', pt('sqrt(x^2-3)'), 'end 0 0 end');
+eq('(x²−2)/(x−√2)', pt('(x^2-2)/(x-sqrt(2))'), 'end removable end'); eq('đoạn nằm ngang', pt('|x|-|x-1|'), 'end -1 1 end'); eq('|u| không đổi dấu', X.tex(M.variation(M.compile('|x^2+1|').ast).d1), '2x');
 v = M.variation(M.compile('x^2 if x < 1; 3 - x if x > 1; 1.5 if x = 1').ast); eq('nhảy giữa chừng, không cực trị', v.pts.filter((p) => p.ext).length, 1);
 v = M.variation(M.compile('3').ast); eq('hàm hằng đạt max', v.best.max.at.length > 0 && v.best.max.v === 3 && v.best.min.at.length > 0, true); eq('hàm hằng không ghi cực trị', v.pts.filter((p) => p.ext).length, 0);
 v = M.variation(M.compile('1/x').ast); eq('không có max', v.best.max.v, Infinity); v = M.variation(M.compile('x^4').ast); eq('x⁴ không có điểm uốn', v.infl.length, 0);
 /* Tích phân không tồn tại */
 eq('1/x qua 0', M.integral(M.compile('1/x').ast, -1, 1).bad, 'diverges'); eq('1/x² tới 0', M.integral(M.compile('1/x^2').ast, 0, 1).bad, 'diverges'); eq('ln ngoài miền', M.integral(M.compile('ln x').ast, -1, 1).bad, 'none'); eq('đảo cận', M.integral(M.compile('x').ast, 2, 0).v, -2); eq('hàm bậc thang', M.integral(M.compile('floor(x)').ast, 0, 3).v, 3);
 /* Bán kính hội tụ: khoảng cách tới điểm kỳ dị phức gần nhất */
-[['e^x', 0, Infinity], ['1/(1-x)', 0, 1], ['1/(1+x^2)', 0, 1], ['1/(1+x^2)', 1, Math.SQRT2], ['ln x', 2, 2], ['sin(x)/x', 0, Infinity], ['tan x', 0, Math.PI / 2], ['sqrt(x)', 4, 4], ['x/(e^x-1)', 0, 2 * Math.PI], ['1/(1+e^-x)', 0, Math.PI], ['1/(2-sin x)', 0, null], ['arctan x', 0, 1], ['1/(x^2-3x+2)', 0, 1], ['(x^2-1)/(x-1)', 0, Infinity], ['x^5', 2, Infinity], ['e^(-x^2)', 0, Infinity], ['tanh x', 0, Math.PI / 2]].forEach(([s, a, R]) => { const r = M.radius(M.compile(s).ast, a); if (R == null) eq('ước lượng ' + s, r.exact === false && Math.abs(r.R / Math.hypot(Math.PI / 2, Math.log(2 + Math.sqrt(3))) - 1) < .1, true); else { eq('bán kính ' + s, r.R, R); eq('chắc chắn ' + s, r.exact, true); } });
+[['e^x', 0, Infinity], ['1/(1-x)', 0, 1], ['1/(1+x^2)', 0, 1], ['1/(1+x^2)', 1, Math.SQRT2], ['ln x', 2, 2], ['sin(x)/x', 0, Infinity], ['tan x', 0, Math.PI / 2], ['sqrt(x)', 4, 4], ['x/(e^x-1)', 0, 2 * Math.PI], ['1/(1+e^-x)', 0, Math.PI], ['1/(2-sin x)', 0, Math.hypot(Math.PI / 2, Math.acosh(2))], ['ln(1+e^x)', 0, Math.PI], ['1/(e^x+x)', 0, null], ['arctan x', 0, 1], ['1/(x^2-3x+2)', 0, 1], ['(x^2-1)/(x-1)', 0, Infinity], ['x^5', 2, Infinity], ['e^(-x^2)', 0, Infinity], ['tanh x', 0, Math.PI / 2]].forEach(([s, a, R]) => { const r = M.radius(M.compile(s).ast, a); if (R == null) eq('ước lượng ' + s, r.exact === false && Math.abs(r.R / .5671432904 - 1) < .02, true); else { eq('bán kính ' + s, r.R, R); eq('chắc chắn ' + s, r.exact, true); } });
 eq('|x| không có Taylor tại 0', M.taylor(M.compile('|x|').ast, 0, 4), null); eq('√x không có Taylor tại 0', M.taylor(M.compile('sqrt x').ast, 0, 4), null);
 /* Nghiệm nổ ở x = 1: y' = y², y(0) = 1 */
 { const p = M.ode((x, y) => y * y, 0, 1, 3, { method: 'ref', bound: 1e4 }); eq('nổ tại 1', p[p.length - 1][0], 1, 1e-3); }
