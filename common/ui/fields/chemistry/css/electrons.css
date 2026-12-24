@@ -1,0 +1,16 @@
+/* ELECTRON CONFIGURATION — ô orbital, mũi tên spin; electron độc thân màu nhấn. JS: js/electrons.js */
+.k-chem-electrons { --k-reserve: 623px; }
+.k-svg .k-chem-electrons__box { fill: none; stroke: var(--viz-grid); stroke-width: 1; }
+.k-svg .k-chem-electrons__box.is-on { fill: var(--viz-card); stroke: var(--viz-3); }
+.k-svg .k-chem-electrons__e { fill: none; stroke: var(--viz-4); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.k-svg .k-chem-electrons__e.is-one { stroke: var(--c2); stroke-width: 2.1; }
+.k-svg text.k-chem-electrons__s { fill: var(--ink-3); font-size: 12px; font-weight: 500; }
+.k-svg text.k-chem-electrons__s.is-on { fill: var(--ink); font-weight: 700; }
+.k-svg text.k-chem-electrons__sym { fill: var(--ink); font-size: 22px; font-weight: 700; }
+.k-chem-electrons__conf { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); margin: 0 !important; padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); color: var(--ink); font: 500 1.0625rem/1.7 var(--sans); font-variant-numeric: tabular-nums; }
+.k-chem-electrons__conf b { min-width: 2.2em; }
+.k-chem-electrons__conf .k-chem-conf { flex: 1; min-width: 0; white-space: normal; }
+.k-chem-electrons__conf .k-chem-conf > span { display: inline-block; }
+.k-chem-electrons__pick { padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
+.k-chem-electrons__pick .k-chem-f { pointer-events: none; }
+@media (max-width: 640px) { .k-chem-electrons { --k-reserve: 713px; } .k-chem-electrons__conf { font-size: 1rem; } }

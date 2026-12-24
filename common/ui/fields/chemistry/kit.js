@@ -6,7 +6,8 @@
     { name: 'core', files: ['js/elements.js', 'js/chem.js'] },
     { name: 'periodic', deps: ['chem-core'] },
     { name: 'molecule', files: ['js/smiles.js', 'js/molecule.js'], deps: ['chem-core'] },
-    { name: 'equation', deps: ['chem-core'] }
+    { name: 'equation', deps: ['chem-core'] },
+    { name: 'electrons', deps: ['chem-core'] }
   ],
   thumbs: true
 });

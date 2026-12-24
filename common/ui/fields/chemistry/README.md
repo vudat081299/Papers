@@ -107,3 +107,29 @@ Dùng khi dạy cân bằng phương trình hoặc cần chỉ ra khối lượn
 
 - Hệ số đúng do kit tự giải (nút Balance), kể cả phương trình ion: có điện tích thì bảng thêm hàng Charge.
 - Phương trình sai công thức, không cân bằng được: hình báo lỗi. Phương trình có nhiều lời giải (ví dụ H2O2 với KMnO4): viết sẵn hệ số đúng.
+
+### Electron configuration — `css/electrons.css`, `js/electrons.js` <!-- #electrons -->
+
+Demo: [kits/chemistry.html#electrons](../../../../kits/chemistry.html#electrons)
+
+Dùng khi giảng thứ tự điền electron, electron độc thân, ngoại lệ, ion của kim loại chuyển tiếp.
+
+```html
+<figure class="k-viz k-chem-electrons">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Electron configuration</span>Copper</h3></header>
+  <script type="application/json">
+  { "element": "Cu", "range": [19, 36] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `element` | nguyên tố lúc mở; thanh trượt chạy qua `range` |
+| `range` | `[Z đầu, Z cuối]`, mặc định `[1, 36]`. Có phân lớp f thì hình cuộn ngang trên điện thoại |
+| `species` | thay thanh trượt bằng nút chọn: `["Cu", "Cu^+", "Cu^2+"]` |
+| `notes` | nguyên tố hoặc ion → một câu, thay lời giải thích tự sinh |
+
+- Cấu hình nguyên tử lấy theo NIST, không suy từ quy tắc; nguyên tố lệch quy tắc n + ℓ thì hình tự nói lệch ở đâu.
+- Cấu hình ion do kit suy ra: ion dương mất electron ở n lớn nhất trước. Đúng với ion thường gặp ở phổ thông.
+- Từ Z = 104 trở đi là cấu hình dự đoán.

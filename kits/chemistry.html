@@ -176,6 +176,35 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#equation" lang="en">Full API reference</a></p>
             </template>
+            <template id="electrons" data-title="Electron configuration" data-thumb="chem-electrons" data-keywords="cau hinh electron orbital o luong tu phan lop spin hund aufbau pauli ngoai le cr cu ion shell subshell">
+              <p>Ô orbital theo mức năng lượng, điền theo cấu hình thật. Electron độc thân màu cam.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Slide through Z" data-files="fields/chemistry/js/electrons.js · fields/chemistry/css/electrons.css">
+                <figure class="k-viz k-chem-electrons">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Electron configuration</span>Hydrogen to krypton</h3></header>
+                  <script type="application/json">
+                  { "element": "Cr", "range": [1, 36] }
+                  </script>
+                  <figcaption class="k-viz__caption">Hai ngoại lệ trong khoảng này: Cr (24) và Cu (29).</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Atom and ions" data-files="fields/chemistry/js/electrons.js · fields/chemistry/css/electrons.css">
+                <figure class="k-viz k-chem-electrons">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Electron configuration</span>Iron and its ions</h3></header>
+                  <script type="application/json">
+                  { "species": ["Fe", "Fe^2+", "Fe^3+"], "notes": { "Fe^3+": "Năm ô 3d mỗi ô một electron: nửa đầy, bền hơn Fe²⁺." } }
+                  </script>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="With f orbitals" data-files="fields/chemistry/js/electrons.js · fields/chemistry/css/electrons.css">
+                <figure class="k-viz k-chem-electrons">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Electron configuration</span>Caesium to radon</h3></header>
+                  <script type="application/json">
+                  { "element": "Gd", "range": [55, 86] }
+                  </script>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=chemistry#electrons" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

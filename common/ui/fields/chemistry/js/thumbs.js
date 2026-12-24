@@ -30,6 +30,12 @@ Kit.thumbs.add(function (d) {
         return R(14, y, 72, 8, 2.5, { f: 'grid' }) + R(114, y, 72, 8, 2.5, { f: 'grid' }) + rep(l, function (i) { return R(86 - (i + 1) * q, y, q - 1, 8, 1.6, { f: c }); }) + rep(r, function (i) { return R(114 + 1 + i * q, y, q - 1, 8, 1.6, { f: c }); }) + R(92, y - 2, 16, 12, 3.5, { f: bad ? 'a1' : 'g1' }) + tb(96, y + 4, 8, 'ink');
       }
       return term(14) + plus(51) + term(56) + d.arrow(92, 34, 108, 34, 'ink', 1.5, 5) + term(112, 'a') + plus(149) + term(154) + bar(68, 3, 3) + bar(85, 8, 6) + bar(102, 7, 7);
+    },
+    'chem-electrons': function () {   // cấu hình Cr: 3d⁵ 4s¹, sáu electron độc thân màu nhấn; thẻ nguyên tố ở góc
+      var q = 14;
+      function spin(x, y, up, c) { var t = up ? -1 : 1; return P(D('M', x, y - 4.2 * t, 'V', y + 4.2 * t, 'M', x - 2, y + 2 * t, 'L', x, y + 4.2 * t, 'L', x + 2, y + 2 * t), { s: c, w: 1.4 }); }
+      function row(x, y, n, k) { return tb(x - 9, y + 6.5, 6, k ? 'ink' : 'mute', 2.4) + rep(n, function (i) { var a = k > i, b = k > n + i, c = x + i * q; return R(c + .5, y + .5, q - 1, 12, 2.4, { f: 'card', s: k ? 'g3' : 'grid', w: 1 }) + (a ? spin(c + (b ? 4.9 : 7), y + 6.5, true, b ? 'g4' : 'a') : '') + (b ? spin(c + 9.4, y + 6.5, false, 'g4') : ''); }); }
+      return '<g stroke-linecap="round" stroke-linejoin="round">' + d.arrow(18, 113, 18, 15, 'axis', 1.1, 5) + row(34, 99, 1, 2) + row(34, 74, 1, 2) + row(62, 70, 3, 6) + row(34, 49, 1, 2) + row(62, 45, 3, 6) + row(34, 24, 1, 1) + row(62, 16, 3, 0) + row(116, 20, 5, 5) + '</g>' + card(116, 76, 70, 36, 5) + tb(123, 86, 14, 'mute') + tb(123, 100, 20, 'ink', 7) + tb(156, 101, 23);
     }
   };
 });
