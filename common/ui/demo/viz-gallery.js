@@ -251,6 +251,7 @@
     });
     d.bind('L', function (v) { L = v; if (run) run(); });
     d.bind('g', function (v) { g = v; if (run) run(); }, f2);
+    V.hold(d.q('.k-readouts'), { a: '−8.8 × 10⁻¹⁵', b: '8888.88' });
   };
 
   /* 10. GAN 1-D: z ~ N(0, 1), G(z) = a·z + b nên p_G = N(b, a²); dữ liệu N(3, 0.8²); JSD tính bằng tổng Riemann */
@@ -373,16 +374,22 @@
     var P = ['The', '␣cat', '␣sat'], G = ['␣on', '␣the', '␣warm', '␣mat', '.'], row = h('div', { class: 'k-tokens', 'aria-live': 'off' });
     d.stage.appendChild(row);
     V.legend(d.stage, [{ label: 'prompt', color: 'ink-4' }, { label: 'generated' }, { label: 'computing Key, Value now', color: 'c2' }, { label: 'read from cache', kind: 'line', color: 'c3' }]);
-    d.bind('t', function (t) {
+    var cur = 1;
+    function draw(t) {
       V.clear(row);
       var n = P.length + t, all = P.concat(G);
       all.slice(0, n).forEach(function (w, i) {
         var fresh = i === n - 1, now = t === 1 ? i < n - 1 : i === n - 2;   // bước 1 xử lý cả prompt; các bước sau chỉ token vừa sinh
         row.appendChild(h('span', { class: 'k-token ' + (fresh ? 'is-new' : now ? 'is-active' : 'is-cached'), style: '--c: var(--' + (now ? 'c2' : i < P.length ? 'ink-4' : 'c1') + ')' }, [w, h('small', null, fresh ? 'new' : now ? 'k,v' : 'cached')]));
       });
+      return n;
+    }
+    d.bind('t', function (t) {
+      var n = draw(cur = t);
       var c = t === 1 ? P.length : 1;
       d.out('now', String(c)); d.out('hit', String(n - 1 - c)); d.out('no', String(n - 1));
     });
+    V.hold(d.stage, function (snap) { draw(G.length); snap(); draw(cur); });
   };
 
   /* 16. Lượng tử hoá đối xứng: s = 1 / (2^(b−1) − 1), q = round(w / s) */
@@ -443,12 +450,18 @@
     var EX = [['sea otter', 'loutre de mer'], ['peppermint', 'menthe poivrée'], ['plush giraffe', 'girafe en peluche'], ['cheese', 'fromage'], ['bread', 'pain']], box = h('div', { class: 'k-prompt', lang: 'en' });
     d.stage.appendChild(box);
     function line(t, tag, test) { return h('p', { class: 'k-prompt-line' + (test ? ' k-prompt-line--test' : '') }, [h('span', null, t), h('span', { class: 'k-prompt-line__tag' }, tag)]); }
-    d.bind('k', function (k) {
+    var cur = 0;
+    function draw(k) {
       var L = [line('Translate English to French.', 'instruction')].concat(EX.slice(0, k).map(function (e, i) { return line(e[0] + ' → ' + e[1], 'example ' + (i + 1)); }), line('milk →', 'model writes the rest', true));
       V.clear(box); L.forEach(function (l) { box.appendChild(l); });
+      return L;
+    }
+    d.bind('k', function (k) {
+      var L = draw(cur = k);
       d.out('kind', k === 0 ? 'zero-shot' : k === 1 ? 'one-shot' : 'few-shot');
       d.out('words', String(V.sum(L.map(function (l) { return l.firstChild.textContent.split(/\s+/).filter(function (w) { return /[a-z]/i.test(w); }).length; }))));
     });
+    V.hold(d.stage, function (snap) { draw(EX.length); snap(); draw(cur); });   // giữ chỗ cho prompt dài nhất: kéo thì số đọc không nhảy
   };
 
   /* 19. Xếp hạng → các cặp thắng / thua → loss của reward model: trung bình −log σ(r_thắng − r_thua) */
@@ -460,7 +473,7 @@
       d.out('n', String(P.length)); d.out('bad', String(P.filter(function (p) { return R[p[0]] < R[p[1]]; }).length));
       d.out('loss', V.fmt(-V.sum(P.map(function (p) { return Math.log(sig(R[p[0]] - R[p[1]])); })) / P.length, 3));
     }
-    var r = V.rank(d.stage, ['B', 'A', 'C', 'D'].map(function (k, i) { return { id: k, label: 'Answer ' + k, note: note[k] + ' · r = ' + V.fmt(R[k], 1), color: 'var(--c' + ('ABCD'.indexOf(k) + 1) + ')' }; }), { label: 'Answers, best first', onChange: sync });
+    var r = V.rank(d.stage, ['B', 'A', 'C', 'D'].map(function (k, i) { return { id: k, label: 'Answer ' + k, note: note[k] + ' · r\u00a0=\u00a0' + V.fmt(R[k], 1), color: 'var(--c' + ('ABCD'.indexOf(k) + 1) + ')' }; }), { label: 'Answers, best first', onChange: sync });
     d.stage.appendChild(pairs);
     V.legend(d.stage, [{ label: 'reward model agrees', color: 'c3' }, { label: 'reward model disagrees', kind: 'masked', color: 'danger' }]);
     sync(r.get());
@@ -620,8 +633,9 @@
       V.line(V.clip(svg, f), V.fn(function (t) { return Lp(Math.pow(10, t)); }, [5, 13]).map(function (p) { return [Math.pow(10, p[0]), p[1]]; }), { x: x, y: y, color: c.c1, width: 2.5 });
       var px = x(n), py = y(Lp(n));
       V.circle(svg, px, py, { r: 5, color: c.c2 });
-      V.el('line', { x1: px + 40, y1: py - 34, x2: px + 7, y2: py - 6, stroke: c.c2, 'stroke-width': 1.5, 'marker-end': V.arrow(svg, { color: c.c2 }) }, svg);
-      V.text(svg, px + 42, py - 38, 'N = ' + V.compact(n), { class: 'k-t-strong k-t-halo' });
+      var s = px > f.x1 - 100 ? -1 : 1;   // gần mép phải: nhãn sang trái, không tràn khung
+      V.el('line', { x1: px + s * 40, y1: py - 34, x2: px + s * 7, y2: py - 6, stroke: c.c2, 'stroke-width': 1.5, 'marker-end': V.arrow(svg, { color: c.c2 }) }, svg);
+      V.text(svg, px + s * 42, py - 38, 'N = ' + V.compact(n), { class: 'k-t-strong k-t-halo', 'text-anchor': s < 0 ? 'end' : 'start' });
       var svgB = V.svg(pB, { w: 360, h: 240, label: 'Grouped bars: two series for four groups' });
       var fb = V.frame(svgB, { m: { l: 36, b: 28, t: 12, r: 8 } }), yb = V.linear([0, 0.6], [fb.y0, fb.y1]), band = V.band(4, [fb.x0, fb.x1], 0.25);
       V.axes(svgB, { x: V.linear([0, 1], [fb.x0, fb.x1]), y: yb, frame: fb, xTicks: [], yTicks: [0, 0.2, 0.4, 0.6] });

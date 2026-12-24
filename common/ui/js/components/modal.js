@@ -1,8 +1,8 @@
 /* components/modal.js — popup trên <dialog class="k-modal">. Mở: nút [data-k-open="id"]; đóng: [data-k-close], Esc, bấm lớp mờ.
    Trang sau đứng yên khi mở (html.k-lock; chỗ của thanh cuộn được giữ nên không giật ngang).
    Dáng: đo chiều cao trước khi vẽ. Dưới 45% màn → hộp giữa (.k-modal--center), còn lại là tấm đáy. Ép dáng: viết sẵn .k-modal--center,
-   hoặc data-k-modal="sheet | center". Popup rộng, chứa hình: .k-modal--wide.
-   Xuất: Kit.modal.open(el|id), close(el|id), create({title, body: Node|string(HTML), center, sheet, wide, foot: Node}) → dialog.
+   hoặc data-k-modal="sheet | center". Popup rộng, chứa hình: .k-modal--wide. Lật nhiều nội dung mà khung đứng yên: .k-modal--fixed.
+   Xuất: Kit.modal.open(el|id), close(el|id), create({title, body: Node|string(HTML), center, sheet, wide, fixed, foot: Node}) → dialog.
    Phát k:modal {open, el}. */
 Kit.define('modal', function (Kit) {
   'use strict';
@@ -79,7 +79,7 @@ Kit.define('modal', function (Kit) {
   function create(o) {
     var body = Kit.h('div', { class: 'k-modal__body' });
     if (typeof o.body === 'string') body.innerHTML = o.body; else if (o.body) body.appendChild(o.body);
-    var d = Kit.h('dialog', { class: 'k-modal' + (o.center ? ' k-modal--center' : '') + (o.wide ? ' k-modal--wide' : ''), 'data-k-modal': o.sheet ? 'sheet' : null }, Kit.h('div', { class: 'k-modal__panel' }, [
+    var d = Kit.h('dialog', { class: 'k-modal' + (o.center ? ' k-modal--center' : '') + (o.wide ? ' k-modal--wide' : '') + (o.fixed ? ' k-modal--fixed' : ''), 'data-k-modal': o.sheet ? 'sheet' : null }, Kit.h('div', { class: 'k-modal__panel' }, [
       Kit.h('div', { class: 'k-modal__head' }, Kit.h('h2', { class: 'k-modal__title' }, o.title || '')), body, o.foot ? Kit.h('div', { class: 'k-modal__foot' }, o.foot) : null
     ]));
     document.body.appendChild(d);

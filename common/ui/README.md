@@ -242,8 +242,8 @@ Thuật ngữ không có trong glossary: `console.warn`, và gạch đỏ khi ch
 </div></dialog>
 ```
 Dáng tự chọn: đo trước khi hiện, dưới 45% chiều cao màn thì là hộp giữa, còn lại là tấm đáy. Ép dáng: `.k-modal--center` hoặc
-`data-k-modal="sheet | center"`. Popup chứa hình: thêm `.k-modal--wide`. Hàng nút không cuộn: `div.k-modal__foot` sau `.k-modal__body`.
-Nút × tự thêm. `Kit.modal.open(id|el)`, `close()`, `create({title, body, center, sheet, wide, foot})`.
+`data-k-modal="sheet | center"`. Popup chứa hình: thêm `.k-modal--wide`; lật nhiều nội dung mà khung đứng yên: `.k-modal--fixed`. Hàng nút không cuộn: `div.k-modal__foot` sau `.k-modal__body`.
+Nút × tự thêm. `Kit.modal.open(id|el)`, `close()`, `create({title, body, center, sheet, wide, fixed, foot})`.
 Esc đóng tooltip, dropdown đang mở trước, rồi mới đóng popup. Tooltip của chữ trong popup gắn vào chính popup.
 Lớp mờ đóng popup chỉ khi nhấn và thả đều trên nó. `open()` lúc popup đang đóng dở thì giữ popup mở. `html { scrollbar-gutter: stable }`
 (`reset.css`) giữ chỗ thanh cuộn nên khoá cuộn khi mở popup không làm trang nhảy ngang.
@@ -444,6 +444,7 @@ API: `Kit.dropdown.init(root)` (quét lại; thường không cần), `enhance(s
 
 - `div.k-specimen[data-files][data-label] > markup`: bản chạy, thanh có tên file, nút HTML, nút Copy. `--plain`: không khung (mẫu đã là thẻ lớn).
   `data-snippet="off"`: bỏ phần HTML. Thuộc tính `data-demo-*` và phần tử `data-demo-only` không vào đoạn chép.
+  `data-with="a.js b.js"`: file dữ liệu / JS mà mẫu cần, thành `<script src>` ở cuối đoạn chép.
 - `div[data-k-tokens="--bg --ink"][data-kind="color|size|space|radius"]`: mẫu và giá trị thật của token.
 - `nav[data-k-index][aria-label]`: mục lục nhóm, dựng từ `section.k-section--group` (h2) và các `section[id]` con (h3).
 - `kit.html` chỉ dùng component của kit: không `<style>`, không class riêng. Thiếu gì thì thêm vào kit.

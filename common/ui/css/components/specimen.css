@@ -24,7 +24,7 @@
 .k-specimen__code pre { max-height: 60vh; margin: 0; padding: var(--s3) var(--s4) var(--s4); overflow: auto; border: 0; background: none; font: 500 13px/1.6 var(--mono); --ring-gap: calc(-1 * var(--ring-w)); }
 .k-specimen.is-open > .k-specimen__bar { border-radius: 0; border-bottom-color: var(--line-2); }
 .k-specimen--plain > .k-specimen__stage { padding: 0; border: 0; border-radius: 0; background: none; }
-.k-specimen--plain > .k-specimen__bar { margin-top: var(--s2); padding-left: 0; border-color: transparent; background: none; }
+.k-specimen--plain > .k-specimen__bar { margin-top: var(--s2); padding-inline: 0; border-color: transparent; background: none; }
 .k-specimen--plain.is-open > .k-specimen__bar { border-color: transparent; }
 .k-specimen--plain > .k-specimen__code { border-top: 1px solid var(--line); border-radius: var(--r); }
-@media (max-width: 560px) { .k-specimen:not(.k-specimen--plain) > .k-specimen__stage { padding: var(--s4); } }
+@media (max-width: 560px) { .k-specimen__dir { display: none; } .k-specimen:not(.k-specimen--plain) > .k-specimen__stage { padding: var(--s4); } }

@@ -1,6 +1,6 @@
 /* components/gallery.js — lưới hình thu nhỏ; bấm một ô thì mở chi tiết trong tấm đáy (css/components/gallery.css).
    Viết: div[data-k-gallery="tên bộ"] > template[id][data-title][data-thumb="network"] > nội dung đầy đủ (figure.k-viz, .k-specimen, chữ…).
-     data-thumb: tên trong gallery-thumbs.js; hoặc tự vẽ: đặt <svg data-thumb viewBox="0 0 160 100"> làm con đầu của template.
+     data-thumb: tên trong gallery-thumbs.js; hoặc tự vẽ: đặt <svg data-thumb viewBox="0 0 200 128"> làm con đầu của template.
      data-alias="id-cu id-khac": link #id cũ cũng mở ô này. Nhiều lưới cùng tên bộ dùng chung một tấm, Previous / Next đi qua hết các lưới.
    Nội dung nằm trong <template> nên không chạy gì khi tải trang. Mở lần đầu mới dựng (Kit.mount), lúc tấm đã hiện nên hình đo đúng bề rộng;
    các lần sau hiện lại đúng trạng thái đang dở. Link sâu: #id mở thẳng tấm.
@@ -33,7 +33,7 @@ Kit.define('gallery', function (Kit) {
     set.count = Kit.h('span', { class: 'k-gallery__count', 'aria-live': 'polite' });
     set.prev.addEventListener('click', function () { step(set, -1); });
     set.next.addEventListener('click', function () { step(set, 1); });
-    set.dlg = Kit.modal.create({ title: ' ', wide: true, sheet: true, foot: [set.prev, set.count, set.next] });
+    set.dlg = Kit.modal.create({ title: ' ', wide: true, sheet: true, fixed: true, foot: [set.prev, set.count, set.next] });
     set.dlg.classList.add('k-gallery-sheet');
     set.title = Kit.$('.k-modal__title', set.dlg); set.title.lang = 'en';
     set.body = Kit.$('.k-modal__body', set.dlg);
@@ -45,8 +45,9 @@ Kit.define('gallery', function (Kit) {
     var set = it.set, dlg = sheet(set), n = set.items.length, i = set.items.indexOf(it);
     if (set.cur && set.cur !== it && set.cur.view) { set.cur.top = set.body.scrollTop; set.cur.view.hidden = true; }
     set.cur = it;
+    if (Kit.dropdown) Kit.dropdown.close();   // danh sách đang xổ của hình trước
     set.title.textContent = it.title;
-    set.count.textContent = (i + 1) + ' / ' + n;
+    set.count.textContent = String(i + 1).padStart(String(n).length, '\u2007') + ' / ' + n;   // dấu cách rộng bằng chữ số: nút hai bên không xê dịch khi số thêm chữ số
     [[set.prev, -1, 'Previous'], [set.next, 1, 'Next']].forEach(function (s) {
       var t = set.items[(i + s[1] + n) % n].title;
       Kit.$('.k-gallery__to', s[0]).textContent = t; s[0].setAttribute('aria-label', s[2] + ': ' + t);

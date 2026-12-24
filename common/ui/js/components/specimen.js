@@ -1,6 +1,7 @@
 /* components/specimen.js — mẫu chạy + đoạn HTML để chép, cho trang tài liệu của kit (css/components/specimen.css).
    Đứng đầu MANIFEST: lấy HTML khi component khác chưa dựng gì, nên đoạn chép ra đúng thứ tác giả viết.
-   Thuộc tính data-demo-* là móc riêng của trang mẫu: bị bỏ khỏi đoạn chép; phần tử có data-demo-only thì bỏ cả phần tử. */
+   Thuộc tính data-demo-* là móc riêng của trang mẫu: bị bỏ khỏi đoạn chép; phần tử có data-demo-only thì bỏ cả phần tử.
+   data-with="a.js b.js": file dữ liệu / JS mà mẫu cần; thêm thành <script src> cuối đoạn chép. */
 Kit.define('specimen', function (Kit) {
   'use strict';
   /* Bỏ thụt lề chung; dòng nằm trong <pre> giữ nguyên. */
@@ -21,7 +22,13 @@ Kit.define('specimen', function (Kit) {
     Kit.$$('*', c).forEach(function (el) {
       Array.prototype.slice.call(el.attributes).forEach(function (a) { if (a.name.indexOf('data-demo-') === 0) el.removeAttribute(a.name); });
     });
-    return dedent(c.innerHTML.replace(/ (?!value|alt)([a-z][\w-]*)=""/g, ' $1'));   // thuộc tính không giá trị: data-stage, không phải data-stage=""
+    Kit.$$('[data-k-content]', c).forEach(function (el) { el.textContent = ''; });   // content.js dựng trước: chỉ chép chỗ gắn
+    var js = (box.getAttribute('data-with') || '').split(/\s+/).filter(Boolean).map(function (f) { return '\n<script src="' + f + '"></' + 'script>'; }).join('');
+    return dedent(c.innerHTML.replace(/ (?!value|alt)([a-z][\w-]*)=""/g, ' $1')) + js;   // thuộc tính không giá trị: data-stage, không phải data-stage=""
+  }
+  /* Màn hẹp chỉ hiện tên file (thư mục nằm trong .k-specimen__dir). */
+  function paths(s) {
+    return (s || '').split(/((?:[\w-]+\/)+)/).filter(Boolean).map(function (t) { return /\/$/.test(t) ? Kit.h('span', { class: 'k-specimen__dir' }, t) : t; });
   }
   function build(box) {
     if (Kit.$(':scope > .k-specimen__stage', box)) return;
@@ -31,7 +38,7 @@ Kit.define('specimen', function (Kit) {
     while (box.firstChild) stage.appendChild(box.firstChild);
     if (name) box.appendChild(Kit.h('p', { class: 'k-specimen__name', lang: 'en' }, name));
     box.appendChild(stage);
-    var bar = Kit.h('div', { class: 'k-specimen__bar' }, Kit.h('span', { class: 'k-specimen__files', title: files }, files || ''));
+    var bar = Kit.h('div', { class: 'k-specimen__bar' }, Kit.h('span', { class: 'k-specimen__files', title: files }, paths(files)));
     box.appendChild(bar);
     if (off) return;
     var id = Kit.uid('k-spec'), code;
