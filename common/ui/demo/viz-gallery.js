@@ -385,7 +385,7 @@
 
   /* Đổi màu: bảng dựng sẵn cho cả hình (V.palette), và một thanh đổi màu riêng (opts.colors) */
   D.palettes = function (d) {
-    var btns = Kit.$$('[data-pal]', d.fig), one = d.q('[data-act=one]'), own = false, P = [[0.5, 0.25, 0.15, 0.1], [0.1, 0.6, 0.2, 0.1], [0.05, 0.15, 0.7, 0.1]];
+    var btns = Kit.$$('[data-pal]', d.fig), one = d.q('[data-act=one]'), own = false, names = ['cat', 'dog', 'fox', 'owl'], P = [[0.5, 0.25, 0.15, 0.1], [0.1, 0.6, 0.2, 0.1], [0.05, 0.15, 0.7, 0.1]];
     var a = h('div', { class: 'k-viz__panel' }), b = h('div', { class: 'k-viz__panel' }), top = h('div'), map = h('div', { style: 'margin-top: var(--s3)' });
     b.append(top, map); d.stage.append(h('div', { class: 'k-viz__panels', style: '--k-panel-min: 240px' }, [a, b]));
     function curve() {
@@ -400,9 +400,9 @@
       }
       V.marker(svg, 'dot', x(w), y(w * w), { r: 6, color: 'c2', halo: true });
     }
-    function bars() { V.clear(top); V.bars(top, P[0], { labels: ['cat', 'dog', 'fox', 'owl'], max: 0.5, fmt: f2, w: 340, colors: own ? [null, 'c3'] : [] }); }
+    function bars() { V.clear(top); V.bars(top, P[0], { labels: names, labelW: 52, max: 0.7, fmt: f2, w: 316, colors: own ? [null, 'c3'] : [] }); }
     curve(); bars();
-    V.heatmap(map, P, { min: 0, max: 0.7, values: true, cell: 44, maxW: 230, label: 'Three rows of probabilities' });
+    V.heatmap(map, P, { rows: ['img 1', 'img 2', 'img 3'], cols: names, labelW: 52, min: 0, max: 0.7, values: true, cell: 65, cellH: 32, label: 'Class probabilities of three images' });
     btns.forEach(function (e) {
       e.addEventListener('click', function () {
         var name = e.getAttribute('data-pal');
@@ -415,7 +415,7 @@
 
   /* 12. Encoder – decoder đi theo stepper; xác suất = softmax của điểm chọn tay (4, 2, 1, 0.5). Màu điểm chỉ dành cho cầu nối encoder → decoder */
   D.arch = function (d) {
-    var A = V.arch, body = h('div'), src = A.box('Encoder output', { note: 'Key, Value', shape: '(m, d)', step: '1 3', color: 'viz-5' }), cross = A.box('Cross-Attention', { note: 'Query từ decoder', shape: '(n, d)', step: 3, hot: true });
+    var A = V.arch, body = h('div'), src = A.box('Encoder output', { note: 'Key, Value', shape: '(m, d)', step: '1 3', color: 'viz-5' }), cross = A.box('Cross-Attention', { note: 'Query', shape: '(n, d)', step: 3, hot: true });
     var enc = A.col('Encoder', [A.box('Source tokens', { shape: '(m,)', step: 1, io: true }), A.arrow(),
       A.group([A.res([A.box('Self-Attention', { shape: '(m, d)', step: 1, color: 'c1' }), A.arrow(), A.add(1)], { step: 1, label: '' }), A.arrow(), A.res([A.box('FFN', { shape: '(m, d)', step: 1, color: 'viz-3' }), A.arrow(), A.add(1)], { step: 1, label: '' })], { repeat: '× N' }), A.arrow(), src]);
     var dec = A.col('Decoder', [A.box('Target tokens so far', { shape: '(n,)', step: 2, io: true }), A.arrow(),

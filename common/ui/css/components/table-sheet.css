@@ -23,11 +23,11 @@
 .k-table .num { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
 .k-table td b, .k-table td strong { color: var(--ink); }
 .k-table tr.is-hl td { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface) !important; }   /* màu nhạt có thể trong suốt: lót nền đặc để cột dính không lộ chữ trôi bên dưới */
-/* Chấm ngọc ở lề ô đầu: hàng đang nói tới không chỉ khác bằng nền. */
-.k-table tr.is-hl td:first-child { background: radial-gradient(circle 3px at 7px 50%, var(--accent-strong) 92%, transparent), linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface) !important; }
+/* Chấm ngọc ở lề ô đầu, ngang dòng chữ thứ nhất: hàng đang nói tới không chỉ khác bằng nền. */
+.k-table tr.is-hl td:first-child { background: radial-gradient(circle 3px at 7px calc(var(--k-cell-y, var(--s2)) + .725em), var(--accent-strong) 92%, transparent), linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface) !important; }
 /* Hàng sai (kết quả không khớp, cách không dùng được). Trong ô vẫn cần chữ hoặc ✗: không báo bằng màu đơn thuần. */
 .k-table tr.is-bad td { background: linear-gradient(var(--danger-soft), var(--danger-soft)), var(--surface) !important; }
-.k-table--compact th, .k-table--compact td { padding-block: 5px; }
+.k-table--compact th, .k-table--compact td { --k-cell-y: 5px; padding-block: 5px; }
 .k-table--sticky-col th:first-child, .k-table--sticky-col td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: 1px 0 0 var(--line-2); }
 .k-table--sticky-col thead th:first-child { z-index: 3; background: color-mix(in srgb, var(--surface-2) 70%, var(--surface)); }
 .k-sort { position: relative; display: inline-flex; align-items: baseline; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; }

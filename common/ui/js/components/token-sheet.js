@@ -24,7 +24,7 @@ Kit.define('token-sheet', function (Kit) {
       }
       var mark = { size: 'text', space: 'bar', radius: 'box' }[kind];
       box.appendChild(Kit.h('div', { class: 'k-tokensheet__row', style: '--v: var(' + n + ')' }, [Kit.h('span', null, n),
-        Kit.h('span', { class: 'k-tokensheet__val' }, px(n)), Kit.h('span', { class: 'k-tokensheet__' + mark, lang: mark === 'text' ? 'en' : null }, mark === 'text' ? sample : null)]));
+        Kit.h('span', { class: 'k-tokensheet__val' }, px(n)), Kit.h('span', { class: 'k-tokensheet__' + mark, lang: mark === 'text' && !box.hasAttribute('data-sample') ? 'en' : null }, mark === 'text' ? sample : null)]));
     });
   }
   function all(root) { Kit.$$('[data-k-tokens]', root).forEach(build); }

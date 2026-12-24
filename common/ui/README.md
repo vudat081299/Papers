@@ -1233,7 +1233,7 @@ Kit.on('step', (d) => { if (d.el === stepper) A.mark(root, d.index + 1); });
 | `.k-prompt--sheet`, `.k-prompt__head`, `.k-prompt-line__arrow`, `.k-prompt__out`, `.k-prompt__caret` | tờ thứ hai xếp sau, đầu thẻ, mũi tên trong dòng, chữ model viết ra, con trỏ |
 | `.k-viz__card` | thẻ nhỏ trong sân khấu |
 | `.k-viz__eq > .k-viz__panel + .k-viz__op` | phép tính trên một hàng: panel, dấu (`<small>`: chữ trên dấu), panel |
-| `.k-viz__link > .k-viz__panel` × 3 `+ svg.k-viz__over` | ảnh → kernel → feature map; lớp SVG phủ để vẽ tia nối |
+| `.k-viz__link > .k-viz__panel` × 3 `+ svg.k-viz__over` | ảnh → kernel → feature map; lớp SVG dưới các ô để vẽ tia nối |
 | `.k-rank` | do `V.rank` dựng |
 | `.k-swatch--dash`, `--dotted`, `--area`, `--band`, `--hatch`, `--masked`, `--ring`, `--square`, `--box`, `--diamond`, `--star` | mẫu nét của chú giải |
 

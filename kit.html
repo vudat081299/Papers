@@ -106,17 +106,19 @@
               <template id="tokens" data-title="Design tokens" data-thumb="design-tokens" data-keywords="color colour mau bien css variable font size chu spacing khoang cach radius bo goc theme">
                 <p>Dùng khi viết CSS: component chỉ gọi biến, không ghi mã màu thô. Đổi theme bằng nút trên thanh trên để xem bộ tối.</p>
                 <h3 lang="en">Surfaces, text, lines</h3>
-                            <div data-k-tokens="--bg --surface --surface-2 --ink --ink-2 --ink-3 --ink-4 --line --line-2 --line-btn --line-strong" data-kind="color"></div>
-                            <h3 lang="en">Accent and status</h3>
-                            <div data-k-tokens="--accent --accent-strong --note --tip --warn --danger --analogy --star" data-kind="color"></div>
-                            <h3 lang="en">Data series</h3>
-                            <div data-k-tokens="--c1 --c2 --c3 --c4 --c5 --c6" data-kind="color"></div>
-                            <h3 lang="en">Type scale</h3>
-                            <div data-k-tokens="--fs-h1 --fs-h2 --fs-h3 --fs-lg --fs-body --fs-md --fs-sm --fs-xs --fs-2xs" data-kind="size" data-sample="Chữ mẫu 0.823"></div>
-                            <h3 lang="en">Spacing</h3>
-                            <div data-k-tokens="--s1 --s2 --s3 --s4 --s5 --s6 --s7 --s8" data-kind="space"></div>
-                            <h3 lang="en">Radius</h3>
-                            <div data-k-tokens="--r-xs --r-sm --r --r-lg --r-pill" data-kind="radius"></div>
+                <div data-k-tokens="--bg --surface --surface-2 --ink --ink-2 --ink-3 --ink-4 --line --line-2 --line-btn --line-strong" data-kind="color"></div>
+                <h3 lang="en">Accent and status</h3>
+                <div data-k-tokens="--accent --accent-strong --note --tip --warn --danger --analogy --star" data-kind="color"></div>
+                <h3 lang="en">Figure scale and accents</h3>
+                <div data-k-tokens="--viz-1 --viz-2 --viz-3 --viz-4 --viz-5 --viz-hot --viz-alt" data-kind="color"></div>
+                <h3 lang="en">Data series</h3>
+                <div data-k-tokens="--c1 --c2 --c3 --c4 --c5 --c6" data-kind="color"></div>
+                <h3 lang="en">Type scale</h3>
+                <div data-k-tokens="--fs-h1 --fs-h2 --fs-h3 --fs-lg --fs-body --fs-md --fs-sm --fs-xs --fs-2xs" data-kind="size" data-sample="Chữ mẫu 0.823"></div>
+                <h3 lang="en">Spacing</h3>
+                <div data-k-tokens="--s1 --s2 --s3 --s4 --s5 --s6 --s7 --s8" data-kind="space"></div>
+                <h3 lang="en">Radius</h3>
+                <div data-k-tokens="--r-xs --r-sm --r --r-lg --r-pill" data-kind="radius"></div>
                 <p><a href="kit-reference.html#shared-rules" lang="en">Full API reference</a></p>
               </template>
               <template id="icons" data-title="Icons" data-thumb="icons" data-keywords="bieu tuong svg icon">
@@ -545,7 +547,7 @@
                 <div class="k-specimen k-specimen--plain" data-files="css/components/table-sheet.css · js/components/table-sheet.js · css/components/scroll-hint.css">
                   <div class="k-variant k-variant--stack" data-label="Default, highlighted row">
                     <div class="k-sheet"><div class="k-sheet__scroll">
-                      <table class="k-table">
+                      <table class="k-table k-table--nowrap">
                         <thead><tr><th>Model</th><th class="num">Year</th><th class="num">Params (B)</th><th class="num">Tokens (B)</th><th>Paper</th></tr></thead>
                         <tbody>
                           <tr><td><b>GPT-1</b></td><td class="num">2018</td><td class="num">0.117</td><td class="num">—</td><td>Radford et al.</td></tr>
@@ -557,7 +559,7 @@
                     </div></div>
                   </div>
                   <div class="k-variant k-variant--stack" data-label="Sort and filter">
-                    <table class="k-table k-table--sticky-col" data-k-sort data-k-filter="Filter models…">
+                    <table class="k-table k-table--sticky-col k-table--nowrap" data-k-sort data-k-filter="Filter models…">
                       <thead><tr><th>Model</th><th class="num">Year</th><th class="num">Params (B)</th><th class="num">Tokens (B)</th><th>Paper</th></tr></thead>
                       <tbody>
                         <tr><td><b>GPT-1</b></td><td class="num">2018</td><td class="num">0.117</td><td class="num">—</td><td>Radford et al.</td></tr>
@@ -1367,7 +1369,7 @@
                       <label class="k-control"><span class="k-control__label">Step <output></output></span><input class="k-range" type="range" min="0" max="40" step="1" value="12" data-in="k"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>MSE now</dt><dd data-k="loss">—</dd></div><div><dt>Lowest possible MSE</dt><dd data-k="min">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Kéo chấm lên xuống để đổi dữ liệu. Đoạn xám là sai số của từng điểm; dải san hô rộng ±√MSE nên hẹp lại khi mô hình khớp hơn. Trên trục log, loss giảm theo đường thẳng: mỗi step bớt cùng một tỉ lệ.</figcaption>
+                    <figcaption class="k-viz__caption">Kéo chấm lên xuống để đổi dữ liệu. Đoạn xám là sai số của từng điểm; dải đỏ cam rộng ±√MSE nên hẹp lại khi mô hình khớp hơn. Trên trục log, loss giảm theo đường thẳng: mỗi step bớt cùng một tỉ lệ.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1450,7 +1452,7 @@
                       <div class="k-btns"><div class="k-btn-group" role="group" aria-label="Kernel"><button class="k-btn k-btn--sm" type="button" data-kernel="vertical" aria-pressed="true">Vertical edge</button><button class="k-btn k-btn--sm" type="button" data-kernel="horizontal" aria-pressed="false">Horizontal edge</button><button class="k-btn k-btn--sm" type="button" data-kernel="blur" aria-pressed="false">Blur</button></div><button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="play">Play</button></div></header>
                     <div class="k-viz__stage" data-stage></div>
                     <dl class="k-readouts"><div><dt>Window</dt><dd data-k="at">—</dd></div><div><dt>Output</dt><dd data-k="sum">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Bấm một ô của ảnh hoặc của feature map, hoặc đi bằng phím mũi tên. Mỗi ô của feature map là tổng 9 tích trong khung; ngọc là số dương, san hô là số âm.</figcaption>
+                    <figcaption class="k-viz__caption">Bấm một ô của ảnh hoặc của feature map, hoặc đi bằng phím mũi tên. Mỗi ô của feature map là tổng 9 tích trong khung; ngọc là số dương, đỏ cam là số âm.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1467,7 +1469,7 @@
                       <label class="k-control"><span class="k-control__label">Stride s <output></output></span><input class="k-range" type="range" min="1" max="4" step="1" value="2" data-in="s"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>Output size</dt><dd data-k="out">—</dd></div><div><dt>Formula</dt><dd data-k="f">—</dd></div><div><dt>Unused cells</dt><dd data-k="left">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Mỗi thanh là một vị trí của kernel, dùng lại đúng bộ weight w₁, w₂, w₃. Ô kẻ đứt là padding; khung đỏ là phần cuối hàng không kernel nào chạm tới.</figcaption>
+                    <figcaption class="k-viz__caption">Mỗi thanh là một vị trí của kernel, dùng lại đúng bộ weight w₁, w₂, w₃. Ô kẻ đứt là padding; khung đỏ cam là phần cuối hàng không kernel nào chạm tới.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1533,7 +1535,7 @@
                     <div class="k-viz__stage" data-stage></div>
                     <div class="k-viz__body"><p class="k-label">Most frequent pairs, the top one merges next</p><div data-pairs></div></div>
                     <dl class="k-readouts"><div><dt>Last rule</dt><dd data-k="rule">—</dd></div><div><dt>Vocabulary</dt><dd data-k="vocab">—</dd></div><div><dt>Tokens in corpus</dt><dd data-k="tokens">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Mỗi lượt gộp cặp ký hiệu liền nhau gặp nhiều nhất. Dấu _ là cuối từ, × là số lần từ ấy có trong corpus. Hình mở ở lượt gộp thứ năm: hai token viền đứt gộp thành token san hô.</figcaption>
+                    <figcaption class="k-viz__caption">Mỗi lượt gộp cặp ký hiệu liền nhau gặp nhiều nhất. Dấu _ là cuối từ, × là số lần từ ấy có trong corpus. Hình mở ở lượt gộp thứ năm: hai token viền đứt gộp thành token đỏ cam.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1558,7 +1560,7 @@
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Ranking</span>One ranking gives many pairs</h3></header>
                     <div class="k-viz__stage" data-stage></div>
                     <dl class="k-readouts"><div><dt>Pairs</dt><dd data-k="n">—</dd></div><div><dt>Disagreements</dt><dd data-k="bad">—</dd></div><div><dt>Pairwise loss</dt><dd data-k="loss">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Kéo một hàng, hoặc dùng ↑ ↓, để đổi thứ hạng. Hàng san hô đứng trên một câu có điểm r cao hơn. Mỗi cặp là một ví dụ để train reward model; loss thấp nhất khi thứ tự khớp với điểm r.</figcaption>
+                    <figcaption class="k-viz__caption">Kéo một hàng, hoặc dùng ↑ ↓, để đổi thứ hạng. Hàng đỏ cam đứng trên một câu có điểm r cao hơn. Mỗi cặp là một ví dụ để train reward model; loss thấp nhất khi thứ tự khớp với điểm r.</figcaption>
                   </figure>
                 </div>
               </template>

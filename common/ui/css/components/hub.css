@@ -43,6 +43,7 @@ html.k-pointer .k-hub__input:focus { border-color: var(--accent-strong); }
   border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
   overflow-x: auto; overscroll-behavior-x: contain; scroll-behavior: smooth; scrollbar-width: none;
 }
+.k-modal .k-hub__toc { --bg: var(--surface); }   /* trong tấm chi tiết: nền dải viên theo nền tấm */
 .k-hub__toc::-webkit-scrollbar { display: none; }
 .k-hub__tz { display: contents; }
 .k-hub__tz + .k-hub__tz::before { content: ""; flex: none; width: 1px; height: 22px; margin: 0 4px; background: var(--line); }
