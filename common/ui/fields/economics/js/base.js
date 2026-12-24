@@ -105,6 +105,8 @@ Kit.define('econ', function (Kit) {
   E.drag = function (svg, o) {
     var on = null;
     function key(e) { var t = e.target.closest && e.target.closest('[data-drag]'); return t && t.getAttribute('data-drag'); }
+    /* Chromium bỏ qua touch-action trên phần tử con của SVG: chặn cuộn trang ngay ở đây khi ngón tay đặt lên tay cầm */
+    svg.addEventListener('touchstart', function (e) { if (key(e) && e.cancelable) e.preventDefault(); }, { passive: false });
     svg.addEventListener('pointerdown', function (e) {
       var k = key(e);
       if (!k || e.button) return;
