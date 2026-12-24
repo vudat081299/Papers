@@ -95,7 +95,7 @@
                     "show": "text"
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Người nghe lén chỉ có hai bản mã. XOR chúng thì khoá triệt tiêu, còn lại message 1 ⊕ message 2. Gõ tiếp phần đoán: đoán đúng câu này thì đọc được câu kia. Thử MEET ME AT NOON.</figcaption>
+                  <figcaption class="k-viz__caption">Người nghe lén chỉ có hai bản mã. XOR chúng thì khoá triệt tiêu, còn lại message 1 XOR message 2. Gõ tiếp phần đoán: đoán đúng câu này thì đọc được câu kia. Thử MEET ME AT NOON.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="Changing a ciphertext without the key" data-files="fields/cryptography/js/xor.js · fields/cryptography/css/xor.css">
@@ -269,7 +269,7 @@
                     "step": 3
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Khoá công khai là (n, e), khoá bí mật là d. Dòng Private exponent mở bảng Euclid mở rộng; Encrypt và Decrypt mở bảng bình phương và nhân.</figcaption>
+                  <figcaption class="k-viz__caption">Khoá công khai là (n, e), khoá bí mật là d. RSA trần như ở đây không an toàn dù số lớn: cùng m luôn ra cùng c. Dòng Private exponent mở bảng Euclid mở rộng; Encrypt và Decrypt mở bảng bình phương và nhân.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="Diffie–Hellman" data-files="fields/cryptography/js/pubkey.js · fields/cryptography/css/pubkey.css">
@@ -302,7 +302,7 @@
                     "step": 3
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Người gửi tự làm một nửa Diffie–Hellman với r, lấy bí mật chung làm mặt nạ nhân vào thông điệp.</figcaption>
+                  <figcaption class="k-viz__caption">Người gửi tự làm một nửa Diffie–Hellman với r, lấy bí mật chung làm mặt nạ nhân vào thông điệp. Bản này không chống sửa: nhân đôi c₂ là người nhận mở ra 2m.</figcaption>
                 </figure>
               </div>
               <p><a href="../kit-reference.html?field=cryptography#pubkey" lang="en">Full API reference</a></p>
@@ -350,18 +350,18 @@
                     "public": ["p = 23", "g = 5"],
                     "step": 2,
                     "steps": [
-                      { "at": "M", "learn": ["m = 13"], "title": "Mallory picks her own secret", "text": "Mallory không chỉ nghe: cô chặn và thay thông điệp." },
+                      { "at": "M", "learn": ["m = 13"], "title": "Mallory picks her own secret", "text": "Mallory không chỉ nghe mà chặn và thay thông điệp." },
                       { "from": "A", "to": "M", "send": ["A = 8"], "title": "Alice sends her half", "text": "Alice tưởng đang nói với Bob." },
-                      { "from": "M", "to": "B", "send": ["M = g^m = 21"], "title": "Mallory swaps it", "text": "Bob nhận 21 và tin đó là số của Alice." },
+                      { "from": "M", "to": "B", "send": ["A′ = g^m = 21"], "title": "Mallory swaps it", "text": "Bob nhận 21 và tin đó là số của Alice. Dấu ′ là số bị thay." },
                       { "from": "B", "to": "M", "send": ["B = 19"], "title": "Bob answers", "text": "Câu trả lời cũng bị chặn." },
-                      { "from": "M", "to": "A", "send": ["M = g^m = 21"], "title": "Swapped again", "text": "Alice nhận 21 và tin đó là số của Bob." },
-                      { "at": "A", "learn": ["s_1 = M^a = 18"], "title": "Alice’s key", "text": "21^6 mod 23 = 18. Mallory cũng tính được: 8^13 mod 23 = 18." },
-                      { "at": "B", "learn": ["s_2 = M^b = 7"], "title": "Bob’s key", "text": "21^15 mod 23 = 7. Mallory cũng tính được: 19^13 mod 23 = 7." },
+                      { "from": "M", "to": "A", "send": ["B′ = g^m = 21"], "title": "Swapped again", "text": "Alice nhận 21 và tin đó là số của Bob." },
+                      { "at": "A", "learn": ["s_1 = B′^a = 18"], "title": "Alice’s key", "text": "21^6 mod 23 = 18. Mallory cũng tính được: 8^13 mod 23 = 18." },
+                      { "at": "B", "learn": ["s_2 = A′^b = 7"], "title": "Bob’s key", "text": "21^15 mod 23 = 7. Mallory cũng tính được: 19^13 mod 23 = 7." },
                       {
                         "at": "M",
                         "learn": ["s_1 = 18", "s_2 = 7"],
                         "title": "Mallory holds both keys",
-                        "text": "Cô giải mã bằng một khoá, đọc, rồi mã hoá lại bằng khoá kia. Chữ ký và chứng chỉ sinh ra để chặn chuyện này."
+                        "text": "Mallory giải mã bằng một khoá, đọc, rồi mã hoá lại bằng khoá kia. Chữ ký và chứng chỉ sinh ra để chặn chuyện này."
                       }
                     ]
                   }
@@ -374,7 +374,7 @@
                   <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Protocol</span>TLS 1.3 full handshake</h3></header>
                   <script type="application/json">
                   {
-                    "parties": [{"id": "C", "name": "Client"}, {"id": "E", "name": "Eve", "listens": true}, {"id": "S", "name": "Server", "knows": ["signing key"]}],
+                    "parties": [{"id": "C", "name": "Client", "knows": ["trusted CAs"]}, {"id": "E", "name": "Eve", "listens": true}, {"id": "S", "name": "Server", "knows": ["signing key"]}],
                     "step": 5,
                     "steps": [
                       { "at": "C", "learn": ["x"], "title": "Client makes a one-time key", "text": "Khoá Diffie–Hellman dùng một lần cho phiên này." },
@@ -399,12 +399,11 @@
                         "text": "Server chọn cipher suite và gửi key_share của mình. Đây là thông điệp cuối còn để ngỏ."
                       },
                       {
-                        "at": "S",
+                        "at": ["C", "S"],
                         "learn": ["handshake keys"],
                         "title": "Both sides derive the handshake keys",
-                        "text": "Từ g^{xy} và nội dung hai Hello, qua HKDF. Client tính ra cùng bộ khoá ở bước sau."
+                        "text": "Từ g^{xy} và nội dung hai Hello, qua HKDF. Từ đây mọi thông điệp bắt tay đều mã hoá, mỗi chiều một khoá."
                       },
-                      { "at": "C", "learn": ["handshake keys"], "title": "Client derives the same keys", "text": "Từ đây mọi thông điệp bắt tay đều mã hoá." },
                       { "from": "S", "to": "C", "name": "EncryptedExtensions", "sealed": "handshake keys", "text": "Các tham số còn lại của kết nối, không cần để lộ." },
                       {
                         "from": "S",
@@ -430,11 +429,17 @@
                         "text": "HMAC trên toàn bộ nội dung bắt tay: không thông điệp nào bị sửa dọc đường."
                       },
                       {
+                        "at": ["C", "S"],
+                        "learn": ["application keys"],
+                        "title": "Both sides derive the application keys",
+                        "text": "Cũng từ g^{xy}, nhưng gắn với nội dung bắt tay tới hết Finished của server."
+                      },
+                      {
                         "from": "C",
                         "to": "S",
                         "name": "Finished",
                         "sealed": "handshake keys",
-                        "text": "Client kiểm chứng chỉ, chữ ký, Finished rồi mới gửi Finished của mình."
+                        "text": "Client kiểm chứng chỉ, chữ ký và Finished của server xong mới gửi. Vẫn dùng khoá bắt tay."
                       },
                       {
                         "from": "C",
@@ -442,7 +447,7 @@
                         "name": "Application Data",
                         "send": ["HTTP request"],
                         "sealed": "application keys",
-                        "text": "Khoá mới, dẫn xuất riêng cho dữ liệu. Một vòng đi về là đủ để gửi yêu cầu đầu tiên."
+                        "text": "Khoá riêng cho dữ liệu. Một vòng đi về là đủ để gửi yêu cầu đầu tiên."
                       },
                       {
                         "from": "S",
@@ -455,7 +460,7 @@
                     ]
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Thứ tự thông điệp theo RFC 8446, mục 2: bắt tay đầy đủ, server có chứng chỉ, client không. Ổ khoá: thông điệp đã mã hoá. Eve thấy có gói tin đi qua nhưng không đọc được chứng chỉ hay dữ liệu.</figcaption>
+                  <figcaption class="k-viz__caption">Thứ tự thông điệp theo RFC 8446, mục 2: bắt tay đầy đủ, server có chứng chỉ, client không. Ổ khoá: thông điệp đã mã hoá. Eve không đọc được chứng chỉ hay dữ liệu, nhưng vẫn thấy địa chỉ, cỡ gói tin, và thường cả tên miền ghi trong ClientHello.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="Schnorr identification, a sigma protocol" data-files="fields/cryptography/js/protocol.js · fields/cryptography/css/protocol.css">
@@ -467,7 +472,7 @@
                     "public": ["p = 23", "g = 2", "y = g^x = 13"],
                     "step": 2,
                     "steps": [
-                      { "at": "P", "learn": ["r = 4"], "title": "A fresh random number", "text": "r che cho x ở bước cuối. Mỗi lần chứng minh phải chọn r mới." },
+                      { "at": "P", "learn": ["r = 4"], "title": "A fresh random number", "text": "r che cho x ở bước cuối. Mỗi lần chứng minh phải chọn r mới: dùng lại r với hai câu hỏi khác nhau là lộ x." },
                       { "from": "P", "to": "V", "name": "Commit", "send": ["t = g^r = 16"], "text": "Gửi t trước, nên không đổi được r sau khi thấy câu hỏi." },
                       { "from": "V", "to": "P", "name": "Challenge", "send": ["c = 5"], "text": "Người kiểm chọn c ngẫu nhiên. Đoán trước được c thì gian lận được." },
                       {
@@ -486,7 +491,7 @@
                     ]
                   }
                   </script>
-                  <figcaption class="k-viz__caption">Số nhỏ, chỉ để học. Ba nhịp commit, challenge, respond là khuôn chung của mọi sigma protocol.</figcaption>
+                  <figcaption class="k-viz__caption">Số nhỏ, chỉ để học. Ở đây c chỉ có 11 giá trị nên đoán bừa trúng 1 / 11; thực tế c đủ dài để không đoán nổi. Ba nhịp commit, challenge, respond là khuôn chung của mọi sigma protocol.</figcaption>
                 </figure>
               </div>
               <p><a href="../kit-reference.html?field=cryptography#protocol" lang="en">Full API reference</a></p>
@@ -542,10 +547,10 @@
                     "p": 97,
                     "coefficients": [7, 3],
                     "use": [1, 3, 5],
-                    "names": ["Ann", "Bao", "Chi", "Dan", "Eve"]
+                    "names": ["Ann", "Bao", "Chi", "Dan", "Ha"]
                   }
                   </script>
-                  <figcaption class="k-viz__caption">f(x) = 42 + 7x + 3x². Đường cong chỉ để dễ hình dung; an toàn thật nằm ở phép mod 97: chọn Mod 97 để thấy các điểm rải khắp nơi.</figcaption>
+                  <figcaption class="k-viz__caption">f(x) = 42 + 7x + 3x². Đường cong chỉ để dễ hình dung; an toàn thật nằm ở phép mod 97: chọn Mod 97 để thấy các điểm rải khắp nơi. Hệ số thật phải chọn ngẫu nhiên.</figcaption>
                 </figure>
               </div>
               <div class="k-specimen k-specimen--plain" data-label="One share short" data-files="fields/cryptography/js/shamir.js · fields/cryptography/css/shamir.css">

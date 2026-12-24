@@ -35,7 +35,7 @@
       "type": "h3",
       "text": "Agreeing on a key in public"
     },
-    "Hai người cần cùng một khoá mà chỉ có kênh ai cũng nghe được. Diffie–Hellman để mỗi bên giữ một số bí mật và chỉ gửi đi luỹ thừa của nó.",
+    "Hai người cần cùng một khoá mà chỉ có kênh ai cũng nghe được. Diffie–Hellman để mỗi bên giữ một số bí mật và chỉ gửi đi g luỹ thừa số ấy.",
     {
       "type": "data-figure",
       "name": "crypto-protocol",
@@ -115,7 +115,7 @@
           }
         ]
       },
-      "caption": "Số nhỏ, chỉ để học. Eve thấy p, g, A, B; muốn có s thì phải tìm a hoặc b, tức giải bài toán logarit rời rạc."
+      "caption": "Số nhỏ, chỉ để học. Eve thấy p, g, A, B; cách tốt nhất đã biết để ra s là tìm a hoặc b, tức giải bài toán logarit rời rạc. Nếu Eve sửa được thông điệp thì Diffie–Hellman trần không đủ."
     },
     {
       "type": "h3",
@@ -131,14 +131,12 @@
       "num": [
         0,
         2,
-        3,
-        4
+        3
       ],
       "head": [
         "Security, bits",
         "Symmetric",
-        "RSA modulus, bits",
-        "Diffie–Hellman p / q, bits",
+        "RSA or Diffie–Hellman modulus, bits",
         "Elliptic curve, bits"
       ],
       "rows": [
@@ -146,7 +144,6 @@
           "112",
           "3TDEA",
           "2048",
-          "2048 / 224",
           "224–255"
         ],
         {
@@ -155,7 +152,6 @@
             "128",
             "AES-128",
             "3072",
-            "3072 / 256",
             "256–383"
           ]
         },
@@ -163,18 +159,16 @@
           "192",
           "AES-192",
           "7680",
-          "7680 / 384",
           "384–511"
         ],
         [
           "256",
           "AES-256",
           "15360",
-          "15360 / 512",
           "512+"
         ]
       ],
-      "caption": "Nguồn: NIST SP 800-57 Part 1 Rev. 5 (2020), Table 2. Các mức này chỉ tính máy tính thường; máy tính lượng tử đủ lớn sẽ phá được RSA, Diffie–Hellman và đường cong elliptic."
+      "caption": "Nguồn: RFC 5656, mục 1, dẫn lại NIST SP 800-57 Part 1. 3TDEA nay đã cũ: từ 2024 NIST không cho dùng để mã hoá mới. Các mức này chỉ tính máy tính thường; máy tính lượng tử đủ lớn sẽ phá được RSA, Diffie–Hellman và đường cong elliptic."
     },
     {
       "type": "quiz",
