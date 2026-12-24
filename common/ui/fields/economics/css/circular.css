@@ -1,0 +1,8 @@
+/* CIRCULAR FLOW — khu vực, dòng tiền, dòng hàng. JS: js/circular.js */
+.k-econ-circular { --k-reserve: 588px; }
+.k-econ-circular .k-econ-table { --k-econ-name: 74%; }
+.k-econ-circular .k-hot:focus-visible { outline: none; }
+.k-econ-circular__flow { transition: opacity var(--dur) var(--ease); }
+.k-econ-circular__flow.is-off { opacity: .16; }
+html:not(.k-pointer) .k-econ-circular__flow:focus-visible > .k-econ-hit { stroke: color-mix(in oklab, var(--ring) 35%, transparent); stroke-width: 14; }
+@media (max-width: 760px) { .k-econ-circular { --k-reserve: 1050px; } }

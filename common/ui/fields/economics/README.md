@@ -210,3 +210,32 @@ Dùng cho giá trị tiền theo thời gian: giá trị hiện tại, giá tr�
 | `period`, `currency`, `maxRate` | tên kỳ, ký hiệu tiền, mức cao nhất của thanh trượt |
 
 - IRR chỉ hiện khi dòng tiền có đổi dấu; đổi dấu nhiều hơn một lần thì không có một IRR duy nhất, trang nói rõ.
+
+### Circular flow — `css/circular.css`, `js/circular.js` <!-- #circular -->
+
+Demo: [kits/economics.html#circular](../../../../kits/economics.html#circular)
+
+Dùng cho vòng chu chuyển kinh tế: hai khu vực tới năm khu vực, dòng tiền, dòng hàng, tiền vào so với tiền ra.
+
+```html
+<figure class="k-viz k-econ-circular">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Circular flow</span>Two sectors</h3></header>
+  <script type="application/json">
+  { "sectors": ["Households", "Firms"],
+    "flows": [
+      { "from": "Households", "to": "Firms", "label": "Spending", "value": 800 },
+      { "from": "Firms", "to": "Households", "label": "Income", "value": 800 },
+      { "from": "Households", "to": "Firms", "label": "Labour", "kind": "real" }
+    ] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `sectors` | 2 tới 5 khu vực: tên, hoặc `{"name", "at"}` với `at` là `left`, `right`, `top`, `bottom`, `center` |
+| `flows[]` | `from`, `to`, `label`; `value` nếu có số tiền |
+| `flows[].kind` | `"money"` (mặc định, nét liền) hoặc `"real"`: hàng hoá, lao động (nét đứt) |
+| `currency`, `unit` | ký hiệu tiền; đơn vị ghi ở đầu danh sách |
+
+- Có cả hai loại dòng thì hiện nút chọn. Dòng không có `value` được đánh số, tên nằm ở danh sách bên cạnh.

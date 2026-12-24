@@ -319,6 +319,57 @@
               </div>
               <p><a href="../kit-reference.html?field=economics#cashflow" lang="en">Full API reference</a></p>
             </template>
+            <template id="circular" data-title="Circular flow" data-thumb="econ-circular" data-keywords="vong chu chuyen kinh te vi mo ho gia dinh doanh nghiep chinh phu gdp tieu dung dau tu xuat khau nhap khau households firms government macro income expenditure">
+              <p>Chi tiêu của người này là thu nhập của người kia. Bấm một khu vực để xem tiền vào, tiền ra có bằng nhau không.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Two sectors, money and goods" data-files="fields/economics/js/circular.js · fields/economics/css/circular.css">
+                <figure class="k-viz k-econ-circular">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Circular flow</span>Two markets</h3></header>
+                  <script type="application/json">
+                  {
+                    "sectors": [
+                      { "name": "Households", "at": "right" }, { "name": "Firms", "at": "left" },
+                      { "name": "Goods market", "at": "top" }, { "name": "Factor market", "at": "bottom" }
+                    ],
+                    "flows": [
+                      { "from": "Households", "to": "Goods market", "label": "Spending" },
+                      { "from": "Goods market", "to": "Firms", "label": "Revenue" },
+                      { "from": "Firms", "to": "Factor market", "label": "Wages, rent, profit" },
+                      { "from": "Factor market", "to": "Households", "label": "Income" },
+                      { "from": "Goods market", "to": "Households", "label": "Goods bought", "kind": "real" },
+                      { "from": "Firms", "to": "Goods market", "label": "Goods sold", "kind": "real" },
+                      { "from": "Factor market", "to": "Firms", "label": "Inputs hired", "kind": "real" },
+                      { "from": "Households", "to": "Factor market", "label": "Labour, land, capital", "kind": "real" }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Tiền đi một chiều, hàng hoá và lao động đi chiều ngược lại.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Government, banks and trade, with amounts" data-files="fields/economics/js/circular.js · fields/economics/css/circular.css">
+                <figure class="k-viz k-econ-circular">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Circular flow</span>An open economy</h3></header>
+                  <script type="application/json">
+                  {
+                    "sectors": ["Households", "Firms", "Government", "Rest of world", "Banks"],
+                    "flows": [
+                      { "from": "Firms", "to": "Households", "label": "Income", "value": 1000 },
+                      { "from": "Households", "to": "Firms", "label": "Consumption", "value": 650 },
+                      { "from": "Households", "to": "Government", "label": "Taxes less transfers", "value": 200 },
+                      { "from": "Government", "to": "Firms", "label": "Government purchases", "value": 200 },
+                      { "from": "Households", "to": "Banks", "label": "Saving", "value": 150 },
+                      { "from": "Banks", "to": "Firms", "label": "Investment", "value": 170 },
+                      { "from": "Rest of world", "to": "Firms", "label": "Exports", "value": 230 },
+                      { "from": "Firms", "to": "Rest of world", "label": "Imports", "value": 250 },
+                      { "from": "Rest of world", "to": "Banks", "label": "Capital from abroad", "value": 20 }
+                    ],
+                    "currency": "$", "unit": "$ billion"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. GDP theo chi tiêu: 650 + 170 + 200 + (230 − 250) = 1,000, đúng bằng thu nhập các hộ nhận.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=economics#circular" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

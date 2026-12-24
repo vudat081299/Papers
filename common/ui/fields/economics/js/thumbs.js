@@ -59,6 +59,13 @@ Kit.thumbs.add(function (d) {
       return R(18, 16, 28, 98, 6, { f: 'alt-soft', s: 'alt', w: .9, da: '3 3' }) + P(D('M', 20, y, 'H', 180), { s: 'ink', w: 1.2 }) + R(24, y, 16, 32, 2, { f: 'a1' }) + d.arrow(32, y, 32, 106, 'a', 2.1, 7) +
         map([1, 2, 3, 4], function (i) { var h = 26 * Math.pow(.86, i); return R(x[i] - 8, y - h, 16, h, 2, { f: 'g2' }) + d.arrow(x[i], y, x[i], y - 30, 'g4', 2.1, 7) + tb(x[i] - 4, y + 9, 8, 'ink', 2.4); }) +
         P(D('M', 164, 38, 'C', 160, 16, 44, 14, 33, 52), { s: 'alt', w: 1.5, da: '4 3', k: 'k-th-flow' }) + C(32, 56, 3.8, { f: 'alt', s: 'card', w: 1.4 });
+    },
+    'econ-circular': function () {   // bốn khu vực, tiền vòng ngoài, hàng vòng trong
+      function box(x, y, c) { return d.card(x - 21, y - 9, 42, 18, 5) + tb(x - 12, y, 24, c || 'ink'); }
+      function arc(a, t, c, da) { return P(a, da ? { s: c, w: 1.5, da: '4 3', k: 'k-th-flow' } : { s: c, w: 2.1 }) + d.tip(t[0], t[1], t[2], c, 6); }
+      return arc(D('M', 164, 52, 'Q', 158, 26, 126, 21), [122, 20, 3.3], 'g4') + arc(D('M', 78, 20, 'Q', 44, 26, 37, 49), [36, 53, 1.8], 'g4') + arc(D('M', 36, 76, 'Q', 42, 102, 74, 107), [78, 108, .16], 'g4') + arc(D('M', 122, 108, 'Q', 156, 102, 163, 79), [164, 75, -1.35], 'g4') +
+        arc(D('M', 114, 32, 'L', 140, 50), [144, 53, .64], 'a', 1) + arc(D('M', 56, 53, 'L', 82, 35), [86, 32, -.64], 'a', 1) + arc(D('M', 86, 96, 'L', 60, 78), [56, 75, 3.78], 'a', 1) + arc(D('M', 144, 75, 'L', 118, 93), [114, 96, 2.5], 'a', 1) +
+        box(100, 21) + box(37, 64, 'g4') + box(163, 64, 'g4') + box(100, 107);
     }
   };
 });
