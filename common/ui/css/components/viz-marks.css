@@ -40,6 +40,7 @@
 .k-svg .k-gnode__dot { fill: var(--c, var(--viz-3)); }
 .k-svg .k-gnode.is-on .k-gnode__shape { fill: color-mix(in oklab, var(--c, var(--c2)) 13%, var(--viz-card)); stroke: var(--c, var(--c2)); stroke-width: 2; }
 .k-svg .k-gnode.is-on:not(.is-dim) .k-gnode__halo { visibility: visible; }
+.k-svg .k-gnode[role=button] > .k-svg-ring { pointer-events: all; }   /* vùng chạm rộng hơn hình 4px mỗi phía */
 .k-svg .k-gnode.k-gnode--op.is-on .k-t-strong { fill: color-mix(in oklab, var(--c) 66%, var(--ink)); }
 .k-svg .k-gnode .k-t-mono { fill: var(--viz-ink); }
 .k-svg .k-gnode--btn { cursor: pointer; user-select: none; -webkit-user-select: none; }
@@ -87,7 +88,7 @@
 .k-swatch--star { width: 13px; height: 13px; border-radius: 0; clip-path: polygon(50% 0, 63% 33%, 98% 35%, 70% 57%, 79% 91%, 50% 71%, 21% 91%, 30% 57%, 2% 35%, 37% 33%); }
 
 /* Bảng chú giải: V.legend(…, {grid: true}) */
-.k-legend--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s4) var(--s4); }
+.k-legend--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: var(--s4); }
 .k-legend--grid li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: var(--s3); }
 .k-legend--grid .k-swatch { justify-self: center; transform: scale(1.45); }
 .k-legend--grid .k-swatch--diamond { transform: rotate(45deg) scale(1.45); }

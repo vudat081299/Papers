@@ -52,7 +52,7 @@
     }
     d.redraw(function (W) {
       var nar = W < 520, H = nar ? 340 : 352, svg = V.svg(d.stage, { w: W, h: H, minFont: true, label: 'Neural network with four pixels, two hidden layers of six neurons and three outputs' });
-      var X = nar ? [48, W * 0.38, W * 0.65, W - 44] : [W * 0.115, W * 0.36, W * 0.61, W * 0.84], cy = H / 2 - 6, gap = nar ? 49 : 52, r = nar ? 16 : 18;
+      var X = nar ? [48, W * 0.38, W * 0.65, W - 44] : [W * 0.115, W * 0.36, W * 0.61, W * 0.84], cy = H / 2 - 6, gap = nar ? 49 : 52, r = nar ? 17 : 18;
       var Y = function (l, i) { return cy + (i - (N[l] - 1) / 2) * (l === 3 && nar ? 70 : gap); }, nodes = [];
       N.forEach(function (k, l) { V.range(k).forEach(function (i) { nodes.push({ id: l + '.' + i, x: X[l], y: Y(l, i), r: l === 3 ? r + 2 : r, level: 0, onClick: l ? null : function () { x[i] = 1 - x[i]; sync(); } }); }); });
       g = V.graph(svg, nodes, [], { curve: true, arrow: false });
