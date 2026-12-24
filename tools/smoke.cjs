@@ -40,8 +40,9 @@ function walk(dir, out) {
   const browser = await chromium.launch();
   let bad = 0;
   for (const page of pages) {
+    /* 6 lần mở của một trang phần lớn là chờ mạng, nên chạy ba bề rộng cùng lúc. */
     for (const scheme of ['light', 'dark']) {
-      for (const width of [320, 390, 1280]) {
+      await Promise.all([320, 390, 1280].map(async width => {
         const ctx = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme, deviceScaleFactor: 1 });
         const pg = await ctx.newPage();
         const errs = [];
@@ -61,7 +62,7 @@ function walk(dir, out) {
         if (over > 0) errs.push('horizontal overflow ' + over + 'px');
         if (errs.length) { bad++; console.log('✗', page, scheme, width, '\n   ' + [...new Set(errs)].join('\n   ')); }
         await ctx.close();
-      }
+      }));
     }
     console.log('·', page);
   }

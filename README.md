@@ -30,6 +30,7 @@ Luật cho người và agent sửa repo: [CLAUDE.md](CLAUDE.md). Việc dở: [
 ```bash
 python3 -m http.server 8000        # ở gốc repo, rồi mở http://localhost:8000/
 node tools/check.cjs               # kiểm mọi trang bị ảnh hưởng bởi phần chưa push; tự mở server
+node tools/check.cjs --all --quick # mọi trang, mọi script kiểm
 node tools/check-ui.cjs shot 'kits/biology.html#punnett' /tmp/x.png --sheet   # (server đang chạy) chụp; phép đo khác: đầu file
 node tools/ui-audit.cjs            # (server đang chạy) nút, ô tích, ô nhập, bảng không lấy từ kit, bo góc hay chiều cao ngoài thang
 node tools/smoke.cjs               # (server đang chạy) đo mọi trang: lỗi console, request ra host không khai báo, tràn ngang
