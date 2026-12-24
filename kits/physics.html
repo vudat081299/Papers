@@ -164,6 +164,37 @@
               </div>
               <p><a href="../kit-reference.html?field=physics#projectile" lang="en">Full API reference</a></p>
             </template>
+            <template id="energy" data-title="Energy bars" data-thumb="phys-energy" data-keywords="dong nang the nang co nang bao toan nang luong ma sat nhiet tau luon cong energy conservation kinetic potential friction roller coaster">
+              <p>Vẽ đường trượt bằng vài điểm; động năng, thế năng, nhiệt tính ở từng lúc. Tổng luôn bằng năng lượng lúc đầu.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Roller coaster with friction" data-files="fields/physics/js/energy.js · fields/physics/css/energy.css">
+                <figure class="k-viz k-phys-energy">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Energy bars</span>Will the car clear the second hill?</h3></header>
+                  <script type="application/json">
+                  {
+                    "mass": 500,
+                    "track": [[0, 20], [30, 3], [55, 13], [80, 0], [110, 6]],
+                    "friction": { "value": 200, "min": 0, "max": 800, "step": 50 }
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Vạch tím là độ cao tối đa xe còn lên được. Ma sát hạ vạch ấy xuống dần; thấp hơn đỉnh đồi thì xe quay lại. Số minh hoạ.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="A bowl, swinging until it stops">
+                <figure class="k-viz k-phys-energy">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Energy bars</span>Skateboarder in a half-pipe</h3></header>
+                  <script type="application/json">
+                  {
+                    "mass": { "value": 60, "min": 30, "max": 90 },
+                    "track": [[0, 3], [1, 1.5], [2, 0.5], [3.5, 0], [5, 0.5], [6, 1.5], [7, 3]],
+                    "friction": 40,
+                    "tmax": 40
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Mỗi lượt lên thấp hơn lượt trước. Đến lúc dừng, gần như toàn bộ thế năng ban đầu đã thành nhiệt.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=physics#energy" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

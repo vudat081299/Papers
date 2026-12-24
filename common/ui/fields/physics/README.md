@@ -112,3 +112,28 @@ Dùng cho ném xiên, ném ngang, so các góc ném. Không có lực cản.
 | `target` | `{x, y, name}`: đích; số dưới hình cho biết bay cao hay thấp hơn đích |
 
 - Hai trục cùng tỉ lệ nên góc trên hình là góc thật. Các chấm cách đều nhau về thời gian.
+
+### Energy bars — `css/energy.css`, `js/energy.js` <!-- #energy -->
+
+Demo: [kits/physics.html#energy](../../../../kits/physics.html#energy)
+
+Dùng cho bảo toàn cơ năng, ma sát sinh nhiệt, câu hỏi "có qua được đỉnh không".
+
+```html
+<figure class="k-viz k-phys-energy">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Energy bars</span>Ski run</h3></header>
+  <script type="application/json">
+  { "mass": 70, "track": [[0, 30], [40, 8], [60, 12], [90, 0]], "friction": { "value": 40, "min": 0, "max": 120 } }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `mass`, `v0`, `g` | kg, tốc độ lúc đầu m/s, m/s² |
+| `track` | các điểm `[x, độ cao]` theo mét, x tăng dần; đường cong đi qua đúng các điểm và không vọt quá chúng |
+| `friction` | lực ma sát trượt có độ lớn không đổi, N. Nhiệt = ma sát × quãng đường |
+| `tmax` | dừng tính sau bấy nhiêu giây (mặc định 20) |
+
+- Thế năng lấy mốc ở độ cao 0. Vật là chất điểm bám đường, không lăn.
+- Vạch đứt trên đường trượt: độ cao tối đa còn lên được với cơ năng hiện có.

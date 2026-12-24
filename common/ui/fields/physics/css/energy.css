@@ -1,0 +1,7 @@
+/* ENERGY BARS — đường trượt, cột năng lượng lúc t, năng lượng chồng theo thời gian. JS: js/energy.js */
+.k-phys-energy { --k-reserve: 760px; }
+@media (max-width: 640px) { .k-phys-energy { --k-reserve: 765px; } }
+.k-phys-energy__hill { fill: color-mix(in oklab, var(--viz-1) 70%, var(--viz-card)); }
+.k-phys-energy__rail { fill: none; stroke: var(--viz-ink); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.k-phys-energy__level { stroke: var(--c3); stroke-width: 1.25; stroke-dasharray: 5 4; }
+.k-phys-energy__sum { stroke: var(--viz-ink); stroke-width: 1.25; stroke-dasharray: 3 3; }

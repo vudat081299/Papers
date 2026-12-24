@@ -1,5 +1,9 @@
 { "format": "kit-content/1", "blocks": [
-  {"type": "h3", "text": "Where does the speed come from?"},
+  { "type": "h3", "text": "Where does the speed come from?" },
   "Thả một xe trượt không ma sát từ đỉnh dốc cao 5 m. Chỉ có hai lực tác dụng lên xe: trọng lực và phản lực của mặt dốc.",
-  {"type": "data-figure", "name": "phys-forces", "label": "Free-body diagram", "title": "A cart on a smooth slope", "data": {"mass": 2, "incline": {"value": 30, "min": 5, "max": 60}, "forces": [{"kind": "weight"}, {"kind": "normal"}]}, "caption": "Phản lực khử thành phần vuông góc. Phần còn lại, $mg\\sin\\theta$, kéo xe xuống dốc."}
+  { "type": "data-figure", "name": "phys-forces", "label": "Free-body diagram", "title": "A cart on a smooth slope", "data": { "mass": 2, "incline": { "value": 30, "min": 5, "max": 60 }, "forces": [{ "kind": "weight" }, { "kind": "normal" }] }, "caption": "Phản lực khử thành phần vuông góc. Phần còn lại, $mg\\sin\\theta$, kéo xe xuống dốc." },
+  "Dốc càng đứng thì gia tốc càng lớn, nhưng quãng đường tới chân dốc lại càng ngắn. Dùng năng lượng thì không phải tính cả hai.",
+  { "type": "data-figure", "name": "phys-energy", "label": "Energy bars", "title": "The same 5 m drop", "data": { "mass": 2, "track": [[0, 5], [4, 2.6], [8, 0.6], [12, 0], [16, 0]] }, "caption": "Cột $K$ cao lên đúng bằng phần cột $U$ thấp xuống. Ở chân dốc, toàn bộ 98 J đã thành động năng." },
+  { "type": "formula", "label": "Speed at the bottom", "tex": "mgh=\\tfrac12 mv^2\\;\\Rightarrow\\; v=\\sqrt{2gh}=\\sqrt{2\\cdot 9.8\\cdot 5}\\approx 9.9\\ \\text{m/s}", "say": "Đọc thành lời: tốc độ ở chân dốc chỉ phụ thuộc độ cao, không phụ thuộc hình dạng dốc hay khối lượng." },
+  { "type": "quiz", "q": "Thay xe 2 kg bằng xe 4 kg, vẫn thả từ 5 m. Tốc độ ở chân dốc thế nào?", "options": ["Gấp đôi", "Gấp $\\sqrt2$ lần", "Như cũ", "Còn một nửa"], "correct": 2, "explain": "Khối lượng có ở cả hai vế của $mgh=\\tfrac12mv^2$ nên bị khử. Động năng gấp đôi, tốc độ vẫn khoảng 9.9 m/s." }
 ] }

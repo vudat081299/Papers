@@ -31,6 +31,15 @@ Kit.thumbs.add(function (d) {
       for (var i = 1; i < 8; i++) pts.push(x0 + Z.R * i / 8);
       return R(14, y0, 172, 4, 2, { f: 'g2' }) + P(curve(A.y, x0, x0 + A.R), { s: 'g3', w: 1.4 }) + P(curve(B.y, x0, x0 + B.R), { s: 'g3', w: 1.4 }) + P(curve(Z.y, x0, x0 + Z.R), { s: 'g4', w: 2.4 }) +
         map(pts, function (x) { return dot(x, Z.y(x), 2.7, 'g4'); }) + arrow(px, py, px + 25, py, 'g4', 1.4, 5) + arrow(px, py, px, py - 27, 'g4', 1.4, 5) + arrow(px, py, px + 25, py - 27, 'a', 2.4, 6.5) + halo(px, py, 5) + R(x0 + Z.R - 3, y0 - 3, 6, 6, 1.5, { f: 'g4', s: 'card', w: 1 });
+    },
+    'phys-energy': function () {   // đường trượt với xe, dưới là ba cột năng lượng và vùng chồng theo thời gian
+      function h(x) { return 40 - 20 * Math.exp(-Math.pow((x - 14) / 26, 2)) * 1.35 - 15 * Math.exp(-Math.pow((x - 112) / 24, 2)); }
+      var c = curve(h, 14, 186, 60), cx = 40, X0 = 84, X1 = 186, f = function (x) { return 1 - .34 * (x - X0) / (X1 - X0); };
+      function u(x) { return 112 - 44 * f(x) * (.5 + .42 * Math.cos((x - X0) / 15.5)); }
+      function m(x) { return 112 - 44 * f(x); }
+      return P(under(c, 14, 186, 50), { f: 'g1' }) + P(c, { s: 'ink', w: 1.8 }) + arrow(cx + 6, h(cx) - 1, cx + 21, h(cx) + 9, 'g4', 1.8, 5.5) + halo(cx, h(cx) - 5, 4.6, 'g4') +
+        line(14, 68, 186, 68, 'ink', 1, '3 3') + line(14, 112, 72, 112, 'axis') + R(18, 84, 13, 28, 2.5, { f: 'g4' }) + R(36, 93, 13, 19, 2.5, { f: 'g2' }) + R(54, 105, 13, 7, 2, { f: 'a' }) +
+        R(X0, 68, X1 - X0, 44, 0, { f: 'a1' }) + P(under(curve(m, X0, X1), X0, X1, 112), { f: 'g3' }) + P(under(curve(u, X0, X1, 60), X0, X1, 112), { f: 'g1' }) + P(curve(m, X0, X1), { s: 'a', w: 1.8 }) + P(curve(u, X0, X1, 60), { s: 'g4', w: 1.5 }) + line(X0, 112, X1, 112, 'axis');
     }
   };
 });
