@@ -149,9 +149,10 @@
             }
           ],
           "caption": [
-            "Bấm Next → để đi từng bước con; khối đang xét sáng lên, dấu ∇ ghi ở khối có train. Ở bước 2, kéo thanh K và đổi thứ hạng bằng ↑ ↓ để xem danh sách cặp $(y_w, y_l)$ sinh ra. **Để ý:** chỉ bước 1 cần người **viết**; bước 2 người chỉ **so sánh**; bước 3 không cần người — [[reward model]] thay người chấm.",
+            "Bấm Next → để đi từng bước con; khối đang xét sáng lên, dấu ∇ ghi ở khối có train. Ở bước 2, kéo thanh K và đổi thứ hạng bằng ↑ ↓ để xem bảng cặp $(y_w, y_l)$ sinh ra. **Để ý:** chỉ bước 1 cần người **viết**; bước 2 người chỉ **so sánh**; bước 3 không cần người — [[reward model]] thay người chấm.",
             {"type": "details", "summary": "About this figure", "blocks": [
-              "Bước 2 và 3 có thể lặp lại: cho người so sánh câu trả lời của policy mới, train lại reward model rồi tối ưu tiếp (§3.1). Số prompt theo §3.2 bài báo."
+              "Bước 2 và 3 có thể lặp lại: cho người so sánh câu trả lời của policy mới, train lại reward model rồi tối ưu tiếp (§3.1). Số prompt theo §3.2 bài báo.",
+                "Đường đỏ cam nối hai cột: mô hình train xong ở cột trước được dùng ở cột sau. Trong bảng xếp hạng, thanh là tỉ lệ số cặp mà câu ấy thắng; trong bảng cặp, hàng là câu thắng $y_w$, cột là câu thua $y_l$, hàng đỏ cam là các cặp của câu đứng đầu."
             ]}
           ],
           "alt": "Bước 1 SFT: prompt → người gán nhãn viết câu mẫu → fine-tune GPT-3 (~13k prompt). Bước 2 RM: prompt → mô hình sinh K câu (A, B, C, D) → người xếp hạng D > C > A > B → 6 cặp (D,C), (D,A), (D,B), (C,A), (C,B), (A,B) → train reward model 6B (~33k prompt). Bước 3 PPO: prompt mới → policy sinh câu → RM chấm r → PPO cập nhật policy, có phạt KL so với SFT và trộn gradient pre-training (PPO-ptx) (~31k prompt). Số cặp = K(K−1)/2."
