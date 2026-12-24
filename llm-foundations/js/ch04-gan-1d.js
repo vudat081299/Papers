@@ -24,7 +24,7 @@
   V.ui(fig, {
     head: [group('data-mode', 'Discriminator', [['ideal', 'Ideal D'], ['real', 'Realistic']]), ['div.k-btns',
       ['button.k-btn.k-btn--sm.k-btn--primary', { type: 'button', 'data-act': 'step' }, 'Step'],
-      ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'play', style: 'min-width: calc(2 * var(--h-sm))' }, 'Play'],
+      ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'play' }, 'Play'],
       ['button.k-btn.k-btn--sm.k-btn--ghost', { type: 'button', 'data-act': 'reset' }, 'Reset']]],
     ui: [V.ui.controls([
       control('data-speed', 'Play speed', [['20', '20 steps/s'], ['400', '400 steps/s']]),
@@ -189,17 +189,7 @@
   seg('data-mode', setMode);
   q('[data-act=reset]').addEventListener('click', reset);
 
-  /* Giữ chỗ hàng readout theo chữ dài nhất, để hình không đổi chiều cao khi số đổi. */
-  function hold(ro, worst) {
-    var dd = Kit.$$('dd', ro), old = dd.map(function (d) { return Array.from(d.childNodes); });
-    ro.style.minHeight = '';
-    dd.forEach(function (d) { var w = worst[d.getAttribute('data-k')]; if (w) d.textContent = w; });
-    var h = ro.offsetHeight;
-    dd.forEach(function (d, i) { d.replaceChildren.apply(d, old[i]); });
-    ro.style.minHeight = h + 'px'; ro.style.alignContent = 'start';
-  }
-  function holdAll() { hold(q('.k-readouts'), { t: '20000', mu: '4.000', s: '9.9·10⁻⁴', c: '−1.3853  (−log 4 = −1.3863)', status: 'mean D* on real data = 0.994 (→ 0.5)' }); }
   build(); setMode('ideal');
-  V.onResize(stage, function () { build(); holdAll(); });
-  document.fonts.ready.then(holdAll);
+  V.onResize(stage, function () { build(); });
+  V.hold(q('.k-readouts'), { t: '20000', mu: '4.000', s: '9.9·10⁻⁴', c: '−1.3853  (−log 4 = −1.3863)', status: 'mean D* on real data = 0.994 (→ 0.5)' });   // giữ chỗ theo chữ dài nhất, để hình không nhảy
 });

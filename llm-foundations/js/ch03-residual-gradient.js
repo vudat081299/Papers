@@ -61,16 +61,6 @@
   var bg = V.bind(q('[data-in=g]'), function (v) { st.g = v; draw(); }, { fmt: function (v) { return v.toFixed(2); } });
   q('[data-act=reset]').addEventListener('click', function () { bL.set(20); bg.set(0.05); });
 
-  /* Giữ chỗ hàng readout theo chữ dài nhất, để hình không đổi chiều cao khi số đổi. */
-  function hold(ro, worst) {
-    var dd = Kit.$$('dd', ro), old = dd.map(function (d) { return Array.from(d.childNodes); });
-    ro.style.minHeight = '';
-    dd.forEach(function (d) { var w = worst[d.getAttribute('data-k')]; if (w) d.textContent = w; });
-    var h = ro.offsetHeight;
-    dd.forEach(function (d, i) { d.replaceChildren.apply(d, old[i]); });
-    ro.style.minHeight = h + 'px'; ro.style.alignContent = 'start';
-  }
-  function holdAll() { hold(q('.k-readouts'), { plain: '−9.54·10⁻⁷⁹', res: '7.52·10⁻²³', lin: '0.7273 · 100% off (1+g)ᴸ' }); }
-  V.onResize(stage, function () { draw(); holdAll(); });
-  document.fonts.ready.then(holdAll);
+  V.onResize(stage, function () { draw(); });
+  V.hold(q('.k-readouts'), { plain: '−9.54·10⁻⁷⁹', res: '7.52·10⁻²³', lin: '0.7273 · 100% off (1+g)ᴸ' });   // giữ chỗ theo chữ dài nhất, để hình không nhảy
 });

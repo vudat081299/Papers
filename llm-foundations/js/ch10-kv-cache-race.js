@@ -10,7 +10,7 @@
   if (!fig) return;
   var V = Kit.viz, h = Kit.h;
   V.ui(fig, {
-    head: V.ui.btns([{ label: 'Step', act: 'step' }, { label: 'Play', act: 'play', pressed: false, attrs: { style: 'min-width: var(--s8)' } }, { label: 'Reset', act: 'reset', ghost: true }]),
+    head: V.ui.btns([{ label: 'Step', act: 'step' }, { label: 'Play', act: 'play', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
     ui: [V.ui.controls([
       V.ui.range({ label: 'Prompt tokens P', min: 1, max: 50, step: 1, value: 4, attrs: { 'data-in': 'p' } }),
       V.ui.range({ label: 'Generated tokens T', min: 1, max: 100, step: 1, value: 20, attrs: { 'data-in': 't' } }),
@@ -75,11 +75,10 @@
   }
   /** Giữ chỗ: làn luôn cao ít nhất bằng cấu hình mặc định (24 ô, chữ dài nhất). */
   function reserve() {
-    A.cells.style.minHeight = B.cells.style.minHeight = '';
-    drawLane(A, 'nc', 4, SHOW - 4);
-    var H = A.cells.offsetHeight;
-    A.cells.style.minHeight = B.cells.style.minHeight = H + 'px';
-    drawLane(A, 'nc', st.P, st.t);
+    V.hold([A.cells, B.cells], function (snap) {
+      drawLane(A, 'nc', 4, SHOW - 4); drawLane(B, 'nc', 4, SHOW - 4); snap();
+      drawLane(A, 'nc', st.P, st.t); drawLane(B, 'c', st.P, st.t);
+    });
   }
 
   var svg = null;
@@ -147,7 +146,7 @@
     cfg.value = '4718592'; st.bpt = 4718592;
     st.P = 4; pIn.set(4); tIn.set(20); st.t = 20; paint();
   });
-  reserve(); paint();
-  V.onResize(chartBox, function () { reserve(); drawChart(); }, { min: 8 });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(reserve);
+  paint();
+  V.onResize(chartBox, function () { drawChart(); }, { min: 8 });
+  reserve();
 });

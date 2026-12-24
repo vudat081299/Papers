@@ -10,7 +10,7 @@
   var V = Kit.viz;
   V.ui(fig, {
     head: V.ui.btns([{ label: 'Step', act: 'step', attrs: { class: 'k-btn k-btn--sm k-btn--primary' } },
-      { label: 'Play', act: 'play', pressed: false, attrs: { style: 'min-width: 5em' } }, { label: 'Reset', act: 'reset', ghost: true }]),
+      { label: 'Play', act: 'play', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
     ui: [
       ['div.k-viz__dock', ['div.k-controls', V.ui.range({ label: 'Learning rate η', min: 0.01, max: 1.2, step: 0.01, value: 0.05, attrs: { 'data-eta': '' } })]],
       ['div.k-controls',

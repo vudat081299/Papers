@@ -11,7 +11,7 @@
   if (!fig) return;
   var V = Kit.viz, h = Kit.h;
   var seg = function (label, key, opts, on) {
-    return ['div.k-control', ['span.k-control__label', label], ['div.k-btn-group', { role: 'group', 'aria-label': label, 'data-in': key, style: 'justify-self: start' }].concat(opts.map(function (o) {
+    return ['div.k-control', ['span.k-control__label', label], ['div.k-btn-group', { role: 'group', 'aria-label': label, 'data-in': key }].concat(opts.map(function (o) {
       return ['button.k-btn.k-btn--sm', { type: 'button', 'data-v': o[0], 'aria-pressed': String(o[0] === on) }, o[1]];
     }))];
   };

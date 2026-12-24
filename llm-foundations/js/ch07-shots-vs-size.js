@@ -9,7 +9,7 @@
   var V = Kit.viz, h = Kit.h;
   V.ui(fig, {      // điều khiển (nhãn là của code); lời giải thích của hình ở data/07-pretraining.json
     head: V.ui.btns([{ label: 'Reset', act: 'reset', ghost: true }]),
-    ui: [['div.k-viz__body', ['div.k-btn-group', { role: 'group', 'aria-label': 'Mode' }].concat(
+    ui: [['div.k-viz__body', ['div.k-btn-group.k-btn-group--pairs', { role: 'group', 'aria-label': 'Mode' }].concat(
       [['ft', 'Fine-tuning'], ['0', 'Zero-shot'], ['1', 'One-shot'], ['3', 'Few-shot']].map(function (m) {
         return ['button.k-btn.k-btn--sm', { type: 'button', 'data-mode': m[0], 'aria-pressed': String(m[0] === '0') }, m[1]];
       }))]],
@@ -82,22 +82,11 @@
   q('[data-act=less]').addEventListener('click', function () { st.k = Math.max(st.ft ? 1 : 0, st.k - 1); paint(); });
   q('[data-act=reset]').addEventListener('click', function () { st.ft = false; st.k = 0; paint(); });
 
-  /* Giữ chỗ theo trạng thái cao nhất, để đổi chế độ hay thêm ví dụ thì các nút bên dưới đứng yên. */
-  function hold() {
-    /* Màn hẹp: bốn chế độ không vừa một hàng thì xếp 2 × 2, không giấu nút sau mép cuộn. */
-    var modes = q('.k-btn-group');
-    modes.style.display = modes.style.gridTemplateColumns = '';
-    if (modes.scrollWidth > modes.clientWidth) { modes.style.display = 'grid'; modes.style.gridTemplateColumns = '1fr 1fr'; }
-    var keep = { ft: st.ft, k: st.k }, els = [pPrompt, note, q('.k-readouts')], max = [0, 0, 0];
-    els.forEach(function (e) { e.style.minHeight = ''; });
-    [[false, 0], [false, 3], [true, 3]].forEach(function (s) {
-      st.ft = s[0]; st.k = s[1]; paint();
-      els.forEach(function (e, i) { max[i] = Math.max(max[i], e.offsetHeight); });
-    });
-    els.forEach(function (e, i) { e.style.minHeight = max[i] + 'px'; });
-    st.ft = keep.ft; st.k = keep.k; paint();
-  }
   paint();
-  V.onResize(fig, hold);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(hold);
+  /* Giữ chỗ theo trạng thái cao nhất, để đổi chế độ hay thêm ví dụ thì các nút bên dưới đứng yên. */
+  V.hold([pPrompt, note, q('.k-readouts')], function (snap) {
+    var ft = st.ft, k = st.k;
+    [[false, 0], [false, 3], [true, 3]].forEach(function (s) { st.ft = s[0]; st.k = s[1]; paint(); snap(); });
+    st.ft = ft; st.k = k; paint();
+  });
 });

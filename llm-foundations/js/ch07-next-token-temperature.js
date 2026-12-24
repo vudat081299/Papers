@@ -11,7 +11,7 @@
     head: V.ui.btns([{ label: 'Edit logits', act: 'logits', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
     ui: [V.ui.controls([
       V.ui.range({ label: 'Temperature T', output: '1.00', min: 0.1, max: 3, step: 0.05, value: 1, attrs: { 'data-temp': '' } }),
-      ['div.k-btns', { style: 'flex-basis: auto' },
+      ['div.k-btns',
         ['button.k-btn.k-btn--sm.k-btn--primary', { type: 'button', 'data-act': 'one' }, 'Sample 1'],
         ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'hundred' }, 'Sample 100'],
         ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'greedy' }, 'Greedy']]]),
@@ -86,16 +86,6 @@
     tCtl.set(1);
     restart();
   });
-  /* Giữ chỗ cho readout dài nhất, để bấm Sample không đẩy phần dưới. */
-  var ro = q('.k-readouts');
-  function hold() {
-    ro.style.minHeight = '';
-    out('pick').textContent = 'sông (last of 100, p = 0.000)';
-    out('n').textContent = '900 · đô 700 · phố 100 · nhà 100 · sông 100';
-    ro.style.minHeight = ro.offsetHeight + 'px';
-    paint();
-  }
   restart();
-  V.onResize(fig, hold);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(hold);
+  V.hold(q('.k-readouts'), { pick: 'sông (last of 100, p = 0.000)', n: '900 · đô 700 · phố 100 · nhà 100 · sông 100' });   // để bấm Sample không đẩy phần dưới
 });

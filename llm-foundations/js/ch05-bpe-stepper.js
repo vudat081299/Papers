@@ -114,13 +114,14 @@
     q('[data-act=step]').disabled = st.k >= st.maxK;
   }
   /* Chiều cao lớn nhất của từng bảng qua mọi lần gộp, ở bề rộng hiện tại. */
+  var held = null;
   function reserve() {
-    var boxes = [wordsBox, pairsBox, rulesBox, tryBox], hi = [0, 0, 0, 0], k = st.k;
-    boxes.forEach(function (b) { b.style.minHeight = ''; });
-    for (st.k = 0; st.k <= st.maxK; st.k++) { paintStage(); boxes.forEach(function (b, i) { hi[i] = Math.max(hi[i], b.offsetHeight); }); }
-    st.k = k;
-    boxes.forEach(function (b, i) { b.style.minHeight = hi[i] + 'px'; });
-    paint();
+    if (held) { held.update(); return; }
+    held = V.hold([wordsBox, pairsBox, rulesBox, tryBox], function (snap) {
+      var k = st.k;
+      for (st.k = 0; st.k <= st.maxK; st.k++) { paintStage(); snap(); }
+      st.k = k; paint();
+    });
   }
 
   var slider = q('input[data-merges]'), inp = q('input[data-try]'), corpora = Kit.$$('[data-corpus]', fig);
@@ -141,5 +142,4 @@
   corpora.forEach(function (b) { b.addEventListener('click', function () { load(b.getAttribute('data-corpus')); setK(0); }); });
   inp.addEventListener('input', reserve);
   q('[data-act=reset]').addEventListener('click', function () { load('sennrich'); setK(0); });
-  V.onResize(stage, reserve);
 });

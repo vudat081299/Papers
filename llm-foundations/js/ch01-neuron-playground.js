@@ -8,7 +8,7 @@
   'use strict';
   var fig = document.getElementById('viz-neuron-playground');
   if (!fig) return;
-  var V = Kit.viz, TWO = { style: 'grid-template-columns: repeat(2, minmax(0, 1fr))' };
+  var V = Kit.viz;
   var W0 = [0.6, 0.4, -0.9], B0 = -0.2, H = 250;
   var NAMES = ['Sunny', 'Friend', 'Exam'], SUB = ['₁', '₂', '₃'];
   function slider(label, v, attrs) { return V.ui.range({ label: label, min: -2, max: 2, step: 0.1, value: v, attrs: attrs }); }
@@ -21,7 +21,7 @@
         ['label.k-control', ['span.k-control__label', 'Activation'],
           ['select.k-select', { 'data-fn': '' }, ['option', { value: 'sigmoid', selected: '' }, 'sigmoid'], ['option', { value: 'relu' }, 'ReLU'],
             ['option', { value: 'step' }, 'step (z > 0 → 1)'], ['option', { value: 'none' }, 'none (identity)']]]],
-      ['div.k-viz__dock', ['div.k-controls', TWO,
+      ['div.k-viz__dock', ['div.k-controls.k-controls--2',
         slider('w₁ (sunny)', 0.6, { 'data-w': 0 }), slider('w₂ (friend)', 0.4, { 'data-w': 1 }),
         slider('w₃ (exam)', -0.9, { 'data-w': 2 }), slider('Bias b', -0.2, { 'data-b': '' })]],
       V.ui.readouts([['sum', 'Weighted sum'], ['z', 'z'], ['fz', 'f(z)'], ['dec', 'Decision']])

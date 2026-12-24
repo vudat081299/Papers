@@ -11,7 +11,7 @@
     return ['label.k-control', ['span.k-control__label', label], ['input.k-input', { type: 'number', min: min, max: max, step: step, value: value, 'data-in': key }]];
   };
   var seg = function (label, key, opts) {
-    return ['div.k-control', ['span.k-control__label', label], ['div.k-btn-group', { role: 'group', 'aria-label': label, 'data-in': key, style: 'justify-self: start' }].concat(opts.map(function (o) {
+    return ['div.k-control', ['span.k-control__label', label], ['div.k-btn-group', { role: 'group', 'aria-label': label, 'data-in': key }].concat(opts.map(function (o) {
       return ['button.k-btn.k-btn--sm', { type: 'button', 'data-v': o[0], 'aria-pressed': 'false' }, o[1]];
     }))];
   };
@@ -19,12 +19,12 @@
     head: V.ui.btns([{ label: 'Reset', act: 'reset', ghost: true }]),
     ui: [
       ['div.k-viz__dock',
-        ['div.k-controls', { style: 'grid-template-columns: repeat(2, minmax(0, 1fr))' }, inp('Parameters (billions)', 'params', 0.1, 2000, 0.1, 70), inp('Tokens per sequence', 'tokens', 1, 1000000, 1, 4096)],
+        ['div.k-controls.k-controls--2', inp('Parameters (billions)', 'params', 0.1, 2000, 0.1, 70), inp('Tokens per sequence', 'tokens', 1, 1000000, 1, 4096)],
         V.ui.readouts([['per', 'KV bytes / token'], ['kv', 'KV cache total'], ['tot', 'INT4 weights + KV']])],
-      ['div.k-controls', { style: 'grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr))' },
+      ['div.k-controls', { style: '--k-control-min: 260px' },
         seg('KV cache preset', 'preset', [['80,8,128', 'GQA-8'], ['80,64,128', 'MHA-64'], ['96,96,128', 'GPT-3']]),
         seg('KV number format', 'kvb', [['4', 'FP32'], ['2', 'FP16'], ['1', 'INT8']])],
-      ['div.k-controls', { style: 'grid-template-columns: repeat(auto-fit, minmax(130px, 1fr))' },
+      ['div.k-controls', { style: '--k-control-min: 130px' },
         inp('Layers', 'layers', 1, 200, 1, 80), inp('KV heads', 'heads', 1, 256, 1, 8), inp('Head dim', 'dhead', 1, 1024, 1, 128), inp('Batch (sequences)', 'batch', 1, 1024, 1, 1)]
     ]
   });

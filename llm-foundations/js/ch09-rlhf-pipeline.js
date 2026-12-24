@@ -45,13 +45,9 @@
   var lab = h('div'), chips = h('div', { class: 'k-tokens k-mt-0 k-mb-0' });
   pairPanel.appendChild(chips);
   var kCtl = V.control(lab, { label: 'Step 2 · Answers to rank, K', min: 4, max: 9, step: 1, value: 4, fmt: String, onInput: function (v) { setK(v); } });
-  var list = V.rank(rankPanel, st.rank, { label: 'Ranking, best first', onChange: function (ids) { st.rank = ids; paint(); } });
+  var list = V.rank(rankPanel, st.rank, { label: 'Ranking, best first', perCol: 5, onChange: function (ids) { st.rank = ids; paint(); } });
   var work = h('div', { style: 'display: grid; gap: var(--s3); margin-top: var(--s5)' },
     [lab, h('div', { class: 'k-viz__panels', style: '--k-panel-min: 280px' }, [rankPanel, pairPanel])]);
-  /* Màn rộng: danh sách chảy theo cột, 5 hàng một cột, giữ sẵn 5 hàng → K từ 4 tới 9 không đổi chiều cao. */
-  V.onResize(stage, function (w) {
-    list.el.style.cssText = w < 640 ? '' : 'grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(5, calc(var(--h-sm) + var(--s2) + 2px))';
-  });
   stage.appendChild(arch); stage.appendChild(work);
 
   function setK(k) {

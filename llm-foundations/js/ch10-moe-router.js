@@ -14,7 +14,7 @@
     head: V.ui.btns([{ label: 'Balancing pressure', act: 'balance', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
     ui: [V.ui.controls([
       ['div.k-control', ['span.k-control__label', 'Experts per token (k)'],
-        ['div.k-btn-group', { role: 'group', 'aria-label': 'Experts per token', 'data-in': 'k', style: 'justify-self: start' }].concat([[2, 'Top-2'], [1, 'Top-1']].map(function (o) {
+        ['div.k-btn-group', { role: 'group', 'aria-label': 'Experts per token', 'data-in': 'k' }].concat([[2, 'Top-2'], [1, 'Top-1']].map(function (o) {
           return ['button.k-btn.k-btn--sm', { type: 'button', 'data-v': o[0], 'aria-pressed': String(o[0] === 2) }, o[1]];
         }))],
       V.ui.range({ label: 'Router skew λ toward E1', min: 0, max: 3, step: 0.1, value: 0, attrs: { 'data-in': 'skew' } }),

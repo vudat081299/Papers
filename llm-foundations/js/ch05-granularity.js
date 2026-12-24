@@ -16,9 +16,9 @@
       ['label.k-control', { style: 'flex: 1 1 200px' }, ['span.k-control__label', 'Type a few words (a–z)'],
         ['input.k-input', { type: 'text', 'data-text': '', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'Text to tokenize' }]],
       ['div.k-control', ['span.k-control__label', 'Presets'],
-        ['div', { style: 'min-width: 0' }, ['div.k-btn-group', { role: 'group', 'aria-label': 'Preset text', style: 'flex-wrap: wrap' }].concat(PRESETS.map(function (p) {
+        ['div.k-btn-group.k-btn-group--wrap', { role: 'group', 'aria-label': 'Preset text' }].concat(PRESETS.map(function (p) {
           return ['button.k-btn.k-btn--sm', { type: 'button', 'data-preset': p, 'aria-pressed': 'false' }, p];
-        }))]]]]],
+        }))]]]],
     readouts: V.ui.readouts([['word', 'Word tokens'], ['char', 'Character tokens'], ['bpe', 'BPE tokens']])
   });
   var q = function (s) { return fig.querySelector(s); };

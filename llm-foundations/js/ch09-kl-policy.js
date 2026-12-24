@@ -15,7 +15,7 @@
     ui: [V.ui.controls([
       V.ui.range({ label: 'Coefficient β', output: '1', min: -1.3, max: 2, step: 'any', value: 0, attrs: { 'data-beta': '' } }),
       ['div.k-control', ['span.k-control__label', 'β presets'],
-        ['div.k-btn-group', { role: 'group', 'aria-label': 'β presets', style: 'justify-self: start' }].concat(['0.1', '0.5', '1', '5'].map(function (b) {
+        ['div.k-btn-group', { role: 'group', 'aria-label': 'β presets' }].concat(['0.1', '0.5', '1', '5'].map(function (b) {
           return ['button.k-btn.k-btn--sm', { type: 'button', 'data-b': b, 'aria-pressed': 'false', 'aria-label': 'β = ' + b }, b];
         }))]]),
       ['div.k-controls', { 'data-edit-box': '', hidden: '' }],

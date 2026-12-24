@@ -126,20 +126,9 @@
     ready = false; aSlider.set(A0); curSlider.set(9); ready = true; draw();
   });
   ready = true;
-  lg.el.style.alignContent = 'flex-start';
+  draw();
+  V.onResize(stage, function () { draw(); });
   /* Chú giải và readout đổi theo trạng thái: giữ chỗ cho bản dài nhất, để kéo thanh trượt thì hình không nhảy. */
-  function layout() {
-    var max = 0;
-    lg.el.style.minHeight = '';
-    [true, false].forEach(function (p) { lg.update(legendItems(p)); max = Math.max(max, lg.el.offsetHeight); });
-    lg.el.style.minHeight = max + 'px';
-    var ro = q('.k-readouts');
-    ro.style.minHeight = '';
-    q('[data-k=region]').textContent = 'extrapolated';
-    ro.style.minHeight = ro.offsetHeight + 'px';
-    draw();
-  }
-  layout();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
-  V.onResize(stage, layout);
+  V.hold(lg.el, function (snap) { [true, false].forEach(function (p) { lg.update(legendItems(p)); snap(); }); draw(); });
+  V.hold(q('.k-readouts'), { region: 'extrapolated' });
 });

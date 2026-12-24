@@ -29,7 +29,7 @@
 
   function build() {
     V.clear(hmBox); V.clear(arcBox);
-    hm = V.heatmap(hmBox, A, { rows: TOK, cols: TOK, min: 0, max: 1, values: showNums, cell: 44, labelW: 54, maxW: 520,
+    hm = V.heatmap(hmBox, A, { rows: TOK, cols: TOK, colLabels: false, min: 0, max: 1, values: showNums, cell: 44, labelW: 54, maxW: 520,
       fmt: function (x) { return V.fmt(x, 2); }, label: 'Causal attention weights, 8 by 8, illustrative',
       onHover: function (i) { select(i, true); }, onClick: function (i) { pinned = i; select(i); }, onLeave: function () { select(pinned); } });
     hm.el.style.display = 'block'; hm.el.style.margin = '0 auto';

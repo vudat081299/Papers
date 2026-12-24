@@ -15,7 +15,7 @@
     ui: V.ui.controls([
       V.ui.range({ label: 'Compute budget C (FLOPs)', output: '', min: 18, max: 26, step: 0.01, value: 23.76, attrs: { 'data-logc': '' } }),
       ['div.k-control', ['span.k-control__label', 'Budget presets'],
-        ['div.k-btn-group', { role: 'group', 'aria-label': 'Budget presets', style: 'justify-self: start' }].concat([['3.15e23', 'GPT-3'], ['5.76e23', 'Gopher'], ['1e21', '10²¹']].map(function (p) {
+        ['div.k-btn-group', { role: 'group', 'aria-label': 'Budget presets' }].concat([['3.15e23', 'GPT-3'], ['5.76e23', 'Gopher'], ['1e21', '10²¹']].map(function (p) {
           return ['button.k-btn.k-btn--sm', { type: 'button', 'data-preset': p[0], 'aria-pressed': 'false' }, p[1]];
         }))]]),
     ui2: V.ui.readouts([['nopt', 'Optimal N'], ['flat', 'Flat bottom (L̂ ≤ min + 0.01)']])
@@ -169,21 +169,9 @@
     mb.setAttribute('aria-pressed', 'true'); zb.setAttribute('aria-pressed', 'true');
     setC(C0);
   });
-  lg.el.style.alignContent = 'flex-start';
-  /* Chú giải và readout đổi theo ngân sách: giữ chỗ cho bản dài nhất, để kéo thanh trượt thì hình không nhảy. */
-  function layout() {
-    lg.el.style.minHeight = '';
-    lg.update(legendItems(true, true));
-    lg.el.style.minHeight = lg.el.offsetHeight + 'px';
-    var ro = q('.k-readouts');
-    ro.style.minHeight = '';
-    q('[data-k=nopt]').textContent = '88.8M (D/N ≈ 8888)';
-    q('[data-k=flat]').textContent = '88.8M – 88.8M';
-    ro.style.minHeight = ro.offsetHeight + 'px';
-    draw();
-  }
   setC(C0);
-  layout();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
-  V.onResize(stage, layout);
+  V.onResize(stage, function () { draw(); });
+  /* Chú giải và readout đổi theo ngân sách: giữ chỗ cho bản dài nhất, để kéo thanh trượt thì hình không nhảy. */
+  V.hold(lg.el, function (snap) { lg.update(legendItems(true, true)); snap(); draw(); });
+  V.hold(q('.k-readouts'), { nopt: '88.8M (D/N ≈ 8888)', flat: '88.8M – 88.8M' });
 });

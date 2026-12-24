@@ -18,7 +18,7 @@
       })),
       ['button.k-btn.k-btn--sm.k-btn--ghost', { type: 'button', 'data-act': 'reset' }, 'Reset']]],
     ui: [
-      ['div.k-viz__dock', ['div.k-controls', { style: 'grid-template-columns: repeat(3, minmax(0, 1fr))' },
+      ['div.k-viz__dock', ['div.k-controls.k-controls--3',
         slider('w₁', 1, { 'data-xw': 0 }), slider('w₂', 1, { 'data-xw': 1 }), slider('b', -0.5, { 'data-xb': '' })]],
       V.ui.readouts([['mode', 'Mode'], ['score', 'Correct'], ['rule', 'Rule']])
     ]

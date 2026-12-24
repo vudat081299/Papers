@@ -55,17 +55,7 @@
   var b = V.bind(q('[data-in=a]'), function (v) { st.a = v; paint(); }, { fmt: function (v) { return v.toFixed(1); } });
   q('[data-act=reset]').addEventListener('click', function () { b.set(-4.6); });
 
-  /* Giữ chỗ hàng readout theo chữ dài nhất, để hình không đổi chiều cao khi số đổi. */
-  function hold(ro, worst) {
-    var dd = Kit.$$('dd', ro), old = dd.map(function (d) { return Array.from(d.childNodes); });
-    ro.style.minHeight = '';
-    dd.forEach(function (d) { var w = worst[d.getAttribute('data-k')]; if (w) d.textContent = w; });
-    var h = ro.offsetHeight;
-    dd.forEach(function (d, i) { d.replaceChildren.apply(d, old[i]); });
-    ro.style.minHeight = h + 'px'; ro.style.alignContent = 'start';
-  }
-  function holdAll() { hold(q('.k-readouts'), { d: '0.998', sat: '−0.010  ← nearly flat', ns: '−0.990' }); }
   build();
-  V.onResize(stage, function () { build(); holdAll(); });
-  document.fonts.ready.then(holdAll);
+  V.onResize(stage, function () { build(); });
+  V.hold(q('.k-readouts'), { d: '0.998', sat: '−0.010  ← nearly flat', ns: '−0.990' });   // giữ chỗ theo chữ dài nhất, để hình không nhảy
 });

@@ -42,7 +42,7 @@
   V.ui(fig, {
     head: [['div.k-btns',
       ['button.k-btn.k-btn--sm.k-btn--primary', { type: 'button', 'data-act': 'step' }, 'Step'],
-      ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'play', style: 'min-width: calc(2 * var(--h-sm))' }, 'Play'],
+      ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'play' }, 'Play'],
       ['label.k-choice', ['input', { type: 'checkbox', role: 'switch', 'data-act': 'relu' }], ['span', 'ReLU']],
       ['button.k-btn.k-btn--sm.k-btn--ghost', { type: 'button', 'data-act': 'reset' }, 'Reset']]],
     ui: [V.ui.controls([
@@ -50,7 +50,6 @@
       select('ker', 'Kernel', [['v', 'Vertical edge'], ['h', 'Horizontal edge'], ['b', 'Blur (all 1/9)'], ['c', 'Custom']])]),
       V.ui.readouts([['pos', 'Position'], ['sum', 'Window sum'], ['fm', 'Feature map'], ['size', 'Output size', '(5 − 3)/1 + 1 = 3 → 3×3']])]
   });
-  Kit.$$('dt', fig).forEach(function (d) { d.classList.add('k-nowrap'); });
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
   var stage = q('[data-stage]');
@@ -118,24 +117,8 @@
     paint();
   });
 
-  /* Giữ chỗ hàng readout theo chữ dài nhất, để hình không đổi chiều cao khi số đổi. */
-  function hold(ro, worst) {
-    var dd = Kit.$$('dd', ro), old = dd.map(function (d) { return Array.from(d.childNodes); });
-    ro.style.minHeight = '';
-    dd.forEach(function (d) { var w = worst[d.getAttribute('data-k')]; if (w) d.textContent = w; });
-    var h = ro.offsetHeight;
-    dd.forEach(function (d, i) { d.replaceChildren.apply(d, old[i]); });
-    ro.style.minHeight = h + 'px'; ro.style.alignContent = 'start';
-  }
-  function holdAll() {
-    hold(q('.k-readouts'), { pos: 'row 3, col 3 · 9 / 9', sum: 'ReLU(−27) = 0', fm: '(0, −27, −27) (0, −27, −27) (0, −27, −27)' });
-    var t = calc.textContent;
-    calc.style.minHeight = '';
-    calc.textContent = 'Window (3, 3): ' + V.range(9).map(function () { return '9·(−1)'; }).join(' + ') + ' = −27 → ReLU → 0';
-    var h = calc.offsetHeight;
-    calc.textContent = t; calc.style.minHeight = h + 'px';
-  }
   paint();
-  V.onResize(stage, holdAll);
-  document.fonts.ready.then(holdAll);
+  /* Giữ chỗ theo chữ dài nhất, để hình không đổi chiều cao khi số đổi. */
+  V.hold(q('.k-readouts'), { pos: 'row 3, col 3 · 9 / 9', sum: 'ReLU(−27) = 0', fm: '(0, −27, −27) (0, −27, −27) (0, −27, −27)' });
+  V.hold(calc, 'Window (3, 3): ' + V.range(9).map(function () { return '9·(−1)'; }).join(' + ') + ' = −27 → ReLU → 0');
 });

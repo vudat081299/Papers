@@ -24,13 +24,12 @@
     /* Nhóm 1 (H, k, p, s) quyết định hình vẽ, dính đáy màn điện thoại cùng H_out; nhóm 2 (C, K) chỉ đổi số parameter, nằm dưới. */
     ui: [
       ['div.k-viz__dock',
-        ['div.k-controls', { style: 'grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr))' },
+        ['div.k-controls', { style: '--k-control-min: 140px' },
           range('H', 'Input H', 5, 256), range('k', 'Kernel k', 1, 11), range('p', 'Padding p', 0, 5), range('s', 'Stride s', 1, 4)],
         ['dl.k-readouts', ['div', ['dt', 'H', ['sub', 'out']], ['dd', { 'data-k': 'out' }, '—']]]],
       V.ui.controls([range('C', 'Input channels C', 1, 256), range('K', 'Kernels K', 1, 384)]),
       V.ui.readouts([['params', 'Conv params'], ['fc', 'Fully-connected to 4096']])]
   });
-  Kit.$$('dt', fig).forEach(function (d) { d.classList.add('k-nowrap'); });
   var q = function (s) { return fig.querySelector(s); };
   var st = Object.assign({}, START);
   function n(x) { return Math.round(x).toLocaleString('en-US'); }
@@ -58,21 +57,9 @@
   Kit.$$('[data-preset]', fig).forEach(function (b) { b.addEventListener('click', function () { preset(PRE[b.getAttribute('data-preset')].v); }); });
   q('[data-act=reset]').addEventListener('click', function () { preset(START); });
 
-  /* Giữ chỗ hàng readout theo chữ dài nhất, để hình không đổi chiều cao khi số đổi. */
-  function hold(ro, worst) {
-    var dd = Kit.$$('dd', ro), old = dd.map(function (d) { return Array.from(d.childNodes); });
-    ro.style.minHeight = '';
-    dd.forEach(function (d) { var w = worst[d.getAttribute('data-k')]; if (w) d.textContent = w; });
-    var h = ro.offsetHeight;
-    dd.forEach(function (d, i) { d.replaceChildren.apply(d, old[i]); });
-    ro.style.minHeight = h + 'px'; ro.style.alignContent = 'start';
-  }
-  function holdAll() {
-    Kit.$$('.k-readouts', fig).forEach(function (ro) {
-      hold(ro, { out: '(224 − 11 + 2·0) / 4 + 1 = 54.25 → 54 (not an integer!)', params: '384·(11·11·256 + 1) = 11,895,168 (11,894,784 weights + 384 bias)', fc: '16,777,216 × 4096 = 68719.5M weights' });
-    });
-  }
   ready = true; draw();
-  V.onResize(fig, holdAll);
-  document.fonts.ready.then(holdAll);
+  /* Giữ chỗ readout theo chữ dài nhất, để hình không đổi chiều cao khi số đổi. */
+  Kit.$$('.k-readouts', fig).forEach(function (ro) {
+    V.hold(ro, { out: '(224 − 11 + 2·0) / 4 + 1 = 54.25 → 54 (not an integer!)', params: '384·(11·11·256 + 1) = 11,895,168 (11,894,784 weights + 384 bias)', fc: '16,777,216 × 4096 = 68719.5M weights' });
+  });
 });

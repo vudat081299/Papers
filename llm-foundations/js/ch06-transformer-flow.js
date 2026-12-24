@@ -62,10 +62,7 @@
       root = A.build([encoder(out), decoder(cross)]);
       stage.appendChild(root);
       /* Mũi tên vào khối Cross-Attention ở mép không có chữ "residual" (chữ nằm giữa đường tắt): post-LN mép trên, pre-LN mép dưới. */
-      A.link(root, out, { getBoundingClientRect: function () {
-        var r = cross.getBoundingClientRect(), k = 28;
-        return { left: r.left, top: st.pre ? r.bottom - k : r.top, height: k };
-      } });
+      A.link(root, out, cross, { toAt: st.pre ? 'bottom' : 'top' });
     } else stage.appendChild(root = A.build(decoder()));
     paint();
   }

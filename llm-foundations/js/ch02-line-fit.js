@@ -10,7 +10,7 @@
   var V = Kit.viz;
   V.ui(fig, {
     head: V.ui.btns([{ label: 'Step', act: 'step', attrs: { class: 'k-btn k-btn--sm k-btn--primary' } }, { label: '+10', act: 'step10' },
-      { label: 'Play', act: 'play', pressed: false, attrs: { style: 'min-width: 5em' } }, { label: 'Best fit', act: 'best', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
+      { label: 'Play', act: 'play', pressed: false }, { label: 'Best fit', act: 'best', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
     ui: [
       ['div.k-controls', ['div.k-control', ['span.k-control__label', 'Learning rate η'],
         ['div', ['div.k-btn-group', { role: 'group', 'aria-label': 'Learning rate' }].concat([0.01, 0.05, 0.1].map(function (v) {
