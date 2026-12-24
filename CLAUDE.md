@@ -14,7 +14,7 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 | `masters-degree/` | trang độc lập | 8 project cao học (môn học, đồ án, luận văn, lịch học); luật riêng ở `CLAUDE.md` trong từng thư mục con |
 | `web-builder/` | CSS độc lập | chỉ `web-builder.css`, ba trang của `masters-degree/` link vào |
 | `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng; riêng `probability-statistics` là trang độc lập |
-| `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
+| `common/ui/` | kit | UI dùng chung; luật thiết kế, chuyển động ở `common/ui/CLAUDE.md`; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
 | `kits/` | trang mẫu | `kits/<ngành>.html`: mẫu của bộ UI theo ngành (`common/ui/fields/<ngành>/`); xem `common/ui/README.md`, mục Field kits |
 | `kit.html` | trang mẫu | mỗi component một mục, bản chạy + HTML để chép |
 | `kit-reference.html` | trang API | đọc `common/ui/README.md` và `CONTENT-SCHEMA.md` lúc chạy; sửa chữ thì sửa file `.md` |
