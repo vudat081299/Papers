@@ -103,10 +103,21 @@
         {
           "type": "viz",
           "id": "viz-next-token-temperature",
+          "attrs": {"data-k-minfont": ""},
           "title": "Next-token prediction with temperature",
           "label": "Interactive · illustrative numbers",
           "goal": "Thấy softmax biến logits thành xác suất; temperature làm phân phối nhọn hơn hay phẳng hơn; sampling cho kết quả khác nhau mỗi lần. **Logits do chúng tôi đặt tay**, không lấy từ mô hình thật.",
-          "caption": "Kéo thanh T; bấm *Sample 1* hay *Sample 100* để rút token theo xác suất (bộ số ngẫu nhiên có seed cố định 42, nên cùng thao tác cho cùng kết quả; đổi T hay logits thì bảng đếm làm lại từ đầu). *Greedy* luôn lấy token cao nhất. **Để ý:** T = 0.1 gần như luôn ra \"đô\"; T = 3 thì \"sông\" ra khá thường. Khi **train**, T luôn bằng 1 — readout loss ở đây chỉ để so. GPT-3 có 50,257 ứng viên chứ không phải 4.",
+          "caption": [
+            "Kéo thanh T, rồi bấm *Sample 1* hay *Sample 100* để rút token theo xác suất; *Greedy* luôn lấy token cao nhất. **Để ý:** T = 0.1 gần như luôn ra \"đô\"; T = 3 thì \"sông\" ra khá thường.",
+            {
+              "type": "details",
+              "summary": "About this figure",
+              "blocks": [
+                "Bộ số ngẫu nhiên có seed cố định 42, nên cùng thao tác cho cùng kết quả; đổi T hay logits thì bảng đếm làm lại từ đầu.",
+                "Khi **train**, T luôn bằng 1 — readout loss ở đây chỉ để so. GPT-3 có 50,257 ứng viên chứ không phải 4."
+              ]
+            }
+          ],
           "alt": "Logits mặc định (4, 2, 1, 0.5) cho đô, phố, nhà, sông. T = 1 → xác suất (0.823, 0.111, 0.041, 0.025), loss −ln p(đô) = 0.195. T = 0.5 → (0.979, 0.018, 0.002, 0.001). T = 2 → (0.567, 0.208, 0.126, 0.098). Cùng số với hai bảng ở mục \"From logits to probabilities\" và \"Text generation and temperature\"."
         }
       ]
@@ -133,7 +144,7 @@
         "GPT-3 (2020): cùng ý tưởng nhưng 175 tỉ parameter (gấp 10 lần mọi mô hình ngôn ngữ không thưa trước đó), train trên 300 tỉ token. Phát hiện chính: mô hình làm được tác vụ mới chỉ bằng cách đọc mô tả và vài ví dụ trong [[prompt]] — gọi là [[in-context learning]]. Không có gradient, weight không đổi.",
         {
           "type": "code",
-          "text": "Dịch tiếng Anh sang tiếng Pháp:      ← mô tả tác vụ\nsea otter => loutre de mer           ← ví dụ 1\ncheese =>                            ← câu cần làm"
+          "text": "# mô tả tác vụ\nDịch tiếng Anh sang tiếng Pháp:\n# ví dụ 1\nsea otter => loutre de mer\n# câu cần làm\ncheese =>"
         },
         {
           "type": "ul",
@@ -147,11 +158,22 @@
         {
           "type": "viz",
           "id": "viz-shots-vs-size",
+          "attrs": {"data-k-minfont": ""},
           "texts": {"note-ft": "GPT-3 không fine-tune; bài báo chỉ báo cáo ba chế độ in-context.", "note-shots": "Số 71.2% đo với 64 ví dụ trong prompt (Table H.1). Ở đây chỉ hiện tối đa 3, nên thêm ví dụ thứ 2 hay thứ 3 không đổi số này."},
           "title": "Zero / one / few-shot vs fine-tuning",
           "goal": "Phân biệt rõ in-context learning (không cập nhật weight) với fine-tuning (cập nhật weight), và so độ chính xác TriviaQA của GPT-3 ở ba chế độ zero / one / few-shot.",
           "layout": ["ui", "stage", "ui2"],
-          "caption": "Chọn chế độ ở hàng nút trên; bấm *+ example* / *− example* (0–3 ví dụ) để thấy prompt dài thêm. Độ dài prompt đếm theo từ và ký hiệu — chỉ để minh hoạ, không phải số token thật. **Để ý:** thêm ví dụ = thêm chữ vào input, không đổi weight. Cái giá: prompt dài hơn → tốn [[context window]] và tính toán. Biểu đồ chỉ dùng 3 số TriviaQA của GPT-3 175B trích từ bài báo (§3.1.2, Table 3.3); không vẽ đường cong theo kích thước.",
+          "caption": [
+            "Chọn chế độ ở hàng nút trên; bấm *+ example* / *− example* (0–3 ví dụ) để thấy prompt dài thêm. **Để ý:** thêm ví dụ = thêm chữ vào input, không đổi weight. Cái giá: prompt dài hơn → tốn [[context window]] và tính toán.",
+            {
+              "type": "details",
+              "summary": "About this figure",
+              "blocks": [
+                "Độ dài prompt đếm theo từ và ký hiệu — chỉ để minh hoạ, không phải số token thật.",
+                "Biểu đồ chỉ dùng 3 số TriviaQA của GPT-3 175B trích từ bài báo (§3.1.2, Table 3.3); không vẽ đường cong theo kích thước."
+              ]
+            }
+          ],
           "alt": "Zero-shot: chỉ mô tả tác vụ rồi câu cần làm. One-shot: thêm 1 ví dụ. Few-shot: vài ví dụ (GPT-3 thường dùng 10–100). Cả ba không cập nhật weight. Fine-tuning: mỗi ví dụ là một bước gradient cập nhật weight, rồi prompt chỉ còn câu cần làm. TriviaQA, GPT-3 175B: zero-shot 64.3%, one-shot 68.0%, few-shot 71.2%."
         }
       ]
@@ -433,7 +455,7 @@
           "blocks": [
             {
               "type": "code",
-              "text": "logits = model(tokens[:, :-1])                  # (B, T-1, V)\nloss = F.cross_entropy(logits.reshape(-1, V),   # dự đoán ở vị trí t\n                       tokens[:, 1:].reshape(-1))  # đáp án = token t+1"
+              "text": "# logits: (B, T-1, V)\nlogits = model(tokens[:, :-1])\n# dự đoán ở vị trí t\n# đáp án = token t+1\nloss = F.cross_entropy(\n    logits.reshape(-1, V),\n    tokens[:, 1:].reshape(-1))"
             },
             "Dịch input sang trái một token để lấy đáp án: mỗi vị trí $t$ được chấm bằng token $t+1$."
           ]
@@ -605,7 +627,7 @@
               "12",
               "64",
               {"value": "500000", "text": "0.5M"},
-              {"value": "0.0006", "text": "6.0·10⁻⁴"}
+              {"value": "0.0006", "text": "$6.0\\cdot10^{-4}$"}
             ],
             [
               "GPT-3 Medium",
@@ -615,7 +637,7 @@
               "16",
               "64",
               {"value": "500000", "text": "0.5M"},
-              {"value": "0.0003", "text": "3.0·10⁻⁴"}
+              {"value": "0.0003", "text": "$3.0\\cdot10^{-4}$"}
             ],
             [
               "GPT-3 Large",
@@ -625,7 +647,7 @@
               "16",
               "96",
               {"value": "500000", "text": "0.5M"},
-              {"value": "0.00025", "text": "2.5·10⁻⁴"}
+              {"value": "0.00025", "text": "$2.5\\cdot10^{-4}$"}
             ],
             [
               "GPT-3 XL",
@@ -635,7 +657,7 @@
               "24",
               "128",
               {"value": "1000000", "text": "1M"},
-              {"value": "0.0002", "text": "2.0·10⁻⁴"}
+              {"value": "0.0002", "text": "$2.0\\cdot10^{-4}$"}
             ],
             [
               "GPT-3 2.7B",
@@ -645,7 +667,7 @@
               "32",
               "80",
               {"value": "1000000", "text": "1M"},
-              {"value": "0.00016", "text": "1.6·10⁻⁴"}
+              {"value": "0.00016", "text": "$1.6\\cdot10^{-4}$"}
             ],
             [
               "GPT-3 6.7B",
@@ -655,7 +677,7 @@
               "32",
               "128",
               {"value": "2000000", "text": "2M"},
-              {"value": "0.00012", "text": "1.2·10⁻⁴"}
+              {"value": "0.00012", "text": "$1.2\\cdot10^{-4}$"}
             ],
             [
               "GPT-3 13B",
@@ -665,7 +687,7 @@
               "40",
               "128",
               {"value": "2000000", "text": "2M"},
-              {"value": "0.0001", "text": "1.0·10⁻⁴"}
+              {"value": "0.0001", "text": "$1.0\\cdot10^{-4}$"}
             ],
             {
               "hl": true,
@@ -677,7 +699,7 @@
                 "96",
                 "128",
                 {"value": "3200000", "text": "3.2M"},
-                {"value": "0.00006", "text": "0.6·10⁻⁴"}
+                {"value": "0.00006", "text": "$0.6\\cdot10^{-4}$"}
               ]
             }
           ]

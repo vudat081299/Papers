@@ -6,22 +6,32 @@
   'use strict';
   var fig = document.getElementById('viz-next-token-temperature');
   if (!fig) return;
-  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "logits", "aria-pressed": "false" }, "Edit logits"], ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", ["label.k-control", ["span.k-control__label", "Temperature T ", ["output", "1.00"] ], ["input.k-range", { "type": "range", "min": "0.1", "max": "3", "step": "0.05", "value": "1", "data-temp": "" } ] ], ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--primary", { "type": "button", "data-act": "one" }, "Sample 1"], ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "hundred" }, "Sample 100"], ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "greedy" }, "Greedy"] ] ], ["div.k-controls", { "data-logit-box": "", "hidden": "" } ], ["dl.k-readouts", ["div", ["dt", "p(đô)"], ["dd", { "data-k": "p" }, "—"] ], ["div", ["dt", "Loss if answer = đô"], ["dd", { "data-k": "loss" }, "—"] ], ["div", ["dt", "Picked token"], ["dd", { "data-k": "pick" }, "—"] ], ["div", ["dt", "Samples drawn"], ["dd", { "data-k": "n" }, "—"] ] ] ] });
   var V = Kit.viz, h = Kit.h;
+  V.ui(fig, {      // điều khiển (nhãn là của code); lời giải thích của hình ở data/07-pretraining.json
+    head: V.ui.btns([{ label: 'Edit logits', act: 'logits', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
+    ui: [V.ui.controls([
+      V.ui.range({ label: 'Temperature T', output: '1.00', min: 0.1, max: 3, step: 0.05, value: 1, attrs: { 'data-temp': '' } }),
+      ['div.k-btns', { style: 'flex-basis: auto' },
+        ['button.k-btn.k-btn--sm.k-btn--primary', { type: 'button', 'data-act': 'one' }, 'Sample 1'],
+        ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'hundred' }, 'Sample 100'],
+        ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'greedy' }, 'Greedy']]]),
+      ['div.k-controls', { 'data-logit-box': '', hidden: '' }],
+      V.ui.readouts([['p', 'p(đô)'], ['loss', 'Loss if answer = đô'], ['pick', 'Picked token'], ['n', 'Samples drawn']])]
+  });
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
   var stage = q('[data-stage]');
   var TOK = ['đô', 'phố', 'nhà', 'sông'], Z0 = [4, 2, 1, 0.5], SEED = 42;
   var st = { T: 1, z: Z0.slice(), counts: [0, 0, 0, 0], n: 0, pick: null, how: '', rng: V.rng(SEED) };
 
-  /* Dòng ngữ cảnh: "Hà Nội là thủ ▢" — ô cuối hiện token vừa chọn. */
-  var slot = h('span', { class: 'k-token', style: '--c: var(--c2)' }, '▢');
+  /* Dòng ngữ cảnh: "Hà Nội là thủ ▢" — ô cuối (nét đứt) hiện token vừa chọn. */
+  var slot = h('span', { class: 'k-token is-new', style: '--c: var(--c2)' }, '▢');
   var ctx = h('div', { class: 'k-tokens', 'aria-live': 'polite' }, ['Hà', 'Nội', 'là', 'thủ'].map(function (t) {
     return h('span', { class: 'k-token', style: '--c: var(--c1)' }, t);
   }).concat([slot]));
   var panels = h('div', { class: 'k-viz__panels', style: '--k-panel-min: 250px' });
-  var pP = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'Probability p = softmax(z / T)'));
-  var pC = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'Sample counts (share of draws)'));
+  var pP = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'Probability after softmax'));
+  var pC = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'Share of samples drawn'));
   panels.appendChild(pP); panels.appendChild(pC);
   stage.appendChild(ctx); stage.appendChild(panels);
   var pct = function (x) { return (x * 100).toFixed(1) + '%'; };
@@ -56,7 +66,7 @@
     out('p').textContent = p[0].toFixed(3);
     out('loss').textContent = (-Math.log(p[0])).toFixed(3);
     slot.textContent = st.pick == null ? '▢' : TOK[st.pick];
-    out('pick').textContent = st.pick == null ? '— (press Sample or Greedy)' : TOK[st.pick] + ' (' + st.how + ', p = ' + p[st.pick].toFixed(3) + ')';
+    out('pick').textContent = st.pick == null ? '—' : TOK[st.pick] + ' (' + st.how + ', p = ' + p[st.pick].toFixed(3) + ')';
     out('n').textContent = st.n ? st.n + ' · ' + TOK.map(function (t, i) { return t + ' ' + st.counts[i]; }).join(' · ') : '0';
   }
 
@@ -76,6 +86,16 @@
     tCtl.set(1);
     restart();
   });
-  V.onTheme(function () { paint(); });
+  /* Giữ chỗ cho readout dài nhất, để bấm Sample không đẩy phần dưới. */
+  var ro = q('.k-readouts');
+  function hold() {
+    ro.style.minHeight = '';
+    out('pick').textContent = 'sông (last of 100, p = 0.000)';
+    out('n').textContent = '900 · đô 700 · phố 100 · nhà 100 · sông 100';
+    ro.style.minHeight = ro.offsetHeight + 'px';
+    paint();
+  }
   restart();
+  V.onResize(fig, hold);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(hold);
 });

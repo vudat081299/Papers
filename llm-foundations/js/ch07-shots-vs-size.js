@@ -6,8 +6,18 @@
   'use strict';
   var fig = document.getElementById('viz-shots-vs-size');
   if (!fig) return;
-  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-viz__body", ["div.k-btns", { "role": "group", "aria-label": "Mode" }, ["button.k-btn.k-btn--sm", { "type": "button", "data-mode": "ft", "aria-pressed": "false" }, "Fine-tuning"], ["button.k-btn.k-btn--sm", { "type": "button", "data-mode": "0", "aria-pressed": "true" }, "Zero-shot"], ["button.k-btn.k-btn--sm", { "type": "button", "data-mode": "1", "aria-pressed": "false" }, "One-shot"], ["button.k-btn.k-btn--sm", { "type": "button", "data-mode": "3", "aria-pressed": "false" }, "Few-shot"] ] ] ], "ui2": [ ["div.k-controls", ["div.k-btns", ["button.k-btn.k-btn--sm", { "type": "button", "data-act": "less", "aria-label": "Remove one example" }, "− example"], ["button.k-btn.k-btn--sm.k-btn--primary", { "type": "button", "data-act": "more", "aria-label": "Add one example" }, "+ example"] ] ], ["dl.k-readouts", ["div", ["dt", "Mode"], ["dd", { "data-k": "mode" }, "—"] ], ["div", ["dt", "Examples"], ["dd", { "data-k": "ex" }, "—"] ], ["div", ["dt", "Weights updated?"], ["dd", { "data-k": "w" }, "—"] ], ["div", ["dt", "Prompt length"], ["dd", { "data-k": "len" }, "—"] ], ["div", ["dt", "TriviaQA, 175B"], ["dd", { "data-k": "acc" }, "—"] ] ] ] });
   var V = Kit.viz, h = Kit.h;
+  V.ui(fig, {      // điều khiển (nhãn là của code); lời giải thích của hình ở data/07-pretraining.json
+    head: V.ui.btns([{ label: 'Reset', act: 'reset', ghost: true }]),
+    ui: [['div.k-viz__body', ['div.k-btn-group', { role: 'group', 'aria-label': 'Mode' }].concat(
+      [['ft', 'Fine-tuning'], ['0', 'Zero-shot'], ['1', 'One-shot'], ['3', 'Few-shot']].map(function (m) {
+        return ['button.k-btn.k-btn--sm', { type: 'button', 'data-mode': m[0], 'aria-pressed': String(m[0] === '0') }, m[1]];
+      }))]],
+    ui2: [V.ui.controls([['div.k-btns',
+      ['button.k-btn.k-btn--sm', { type: 'button', 'data-act': 'less', 'aria-label': 'Remove one example' }, '− example'],
+      ['button.k-btn.k-btn--sm.k-btn--primary', { type: 'button', 'data-act': 'more', 'aria-label': 'Add one example' }, '+ example']]]),
+      V.ui.readouts([['ex', 'Examples'], ['w', 'Weights updated?'], ['len', 'Prompt length'], ['acc', 'TriviaQA, 175B']])]
+  });
   var q = function (s) { return fig.querySelector(s); };
   var out = function (k) { return q('[data-k="' + k + '"]'); };
   var stage = q('[data-stage]');
@@ -22,43 +32,35 @@
   var pAcc = h('div', { class: 'k-viz__panel' }, h('p', { class: 'k-label' }, 'TriviaQA accuracy, GPT-3 175B (paper)'));
   panels.appendChild(pPrompt); panels.appendChild(pAcc);
   stage.appendChild(panels);
-  var bars = V.bars(pAcc, ACC, { labels: ACC_LAB, max: 100, w: 320, rowH: 30, labelW: 78, fmt: function (x) { return x.toFixed(1) + '%'; }, label: 'TriviaQA accuracy: zero-shot 64.3%, one-shot 68.0%, few-shot 71.2%' });
-  var note = h('p', { class: 'k-muted', style: 'font-size: var(--fs-sm, .85rem); margin: .5rem 0 0' });
+  var bars = V.bars(pAcc, ACC, { labels: ACC_LAB, max: 100, w: 320, rowH: 30, labelW: 84, fmt: function (x) { return x.toFixed(1) + '%'; }, label: 'TriviaQA accuracy: zero-shot 64.3%, one-shot 68.0%, few-shot 71.2%' });
+  var note = h('p', { class: 'k-muted', style: 'margin: var(--s2) 0 0; font-size: var(--fs-sm)' });
   pAcc.appendChild(note);
 
-  var MONO = 'font-family: var(--mono); font-size: .85rem; padding: .35rem .5rem; border-radius: 6px; background: var(--chip); margin: .25rem 0; overflow-wrap: anywhere;';
-  function line(text, tag, role) {
-    return h('div', { style: MONO + (role === 'test' ? ' outline: 1.5px dashed var(--c2);' : '') }, [
-      h('span', null, text),
-      tag ? h('span', { class: 'k-chip' + (role === 'grad' ? ' k-chip--accent' : ' k-chip--outline'), style: 'margin-left: .5rem; font-family: var(--sans)' }, tag) : null
-    ]);
+  function line(text, tag, test) {
+    return h('p', { class: 'k-prompt-line' + (test ? ' k-prompt-line--test' : '') }, [h('span', null, text), h('span', { class: 'k-prompt-line__tag' }, tag)]);
   }
-  function mode() { return st.ft ? 'Fine-tuning' : st.k === 0 ? 'Zero-shot' : st.k === 1 ? 'One-shot' : 'Few-shot'; }
+  function card(title, lines, next) {
+    return h('div', { class: 'k-viz__panel', style: next ? 'margin-top: var(--s4)' : null }, [h('p', { class: 'k-label' }, title), h('div', { class: 'k-prompt' }, lines)]);
+  }
   function words(arr) { return arr.join(' ').split(/\s+/).filter(Boolean).length; }
 
   function paint() {
     V.clear(pPrompt);
-    var lines = [];
+    var shown = EX.slice(0, st.k), test = line(TEST, 'model answers', true), text;
     if (st.ft) {
-      pPrompt.appendChild(h('p', { class: 'k-label' }, 'Training: one gradient step per example'));
-      for (var i = 0; i < st.k; i++) pPrompt.appendChild(line(EX[i], '∇ update weights', 'grad'));
-      pPrompt.appendChild(h('p', { class: 'k-label', style: 'margin-top: .75rem' }, 'Then the prompt at test time'));
-      pPrompt.appendChild(line(TEST, 'model answers', 'test'));
-      lines = [TEST];
+      text = [TEST];
+      pPrompt.appendChild(card('Training: one gradient step per example', shown.map(function (e) { return line(e, '∇ update'); })));
+      pPrompt.appendChild(card('Prompt at test time', [test], true));
     } else {
-      pPrompt.appendChild(h('p', { class: 'k-label' }, 'Prompt (weights frozen ❄)'));
-      lines = [TASK].concat(EX.slice(0, st.k)).concat([TEST]);
-      pPrompt.appendChild(line(TASK, 'task description'));
-      for (var j = 0; j < st.k; j++) pPrompt.appendChild(line(EX[j], 'example ' + (j + 1)));
-      pPrompt.appendChild(line(TEST, 'model answers', 'test'));
+      text = [TASK].concat(shown, TEST);
+      pPrompt.appendChild(card('Prompt: weights frozen', [line(TASK, 'task')].concat(shown.map(function (e, i) { return line(e, 'example ' + (i + 1)); }), test)));
     }
     var idx = st.ft ? -1 : Math.min(st.k, 2);
     bars.update(ACC, { highlight: idx });
     note.replaceChildren(V.ui.text(fig, st.ft ? 'note-ft' : 'note-shots'));   // chữ: data/07-pretraining.json, viz-shots-vs-size.texts
-    out('mode').textContent = mode();
     out('ex').textContent = st.ft ? st.k + ' (in training data)' : st.k + ' (in the prompt)';
     out('w').textContent = st.ft ? 'Yes — ' + st.k + ' gradient step' + (st.k > 1 ? 's' : '') : 'No — frozen';
-    out('len').textContent = words(lines) + ' words & symbols';
+    out('len').textContent = words(text) + ' words & symbols';
     out('acc').textContent = st.ft ? 'not reported' : ACC[idx].toFixed(1) + '%';
     Kit.$$('[data-mode]', fig).forEach(function (b) {
       var m = b.getAttribute('data-mode');
@@ -79,6 +81,23 @@
   q('[data-act=more]').addEventListener('click', function () { st.k = Math.min(3, st.k + 1); paint(); });
   q('[data-act=less]').addEventListener('click', function () { st.k = Math.max(st.ft ? 1 : 0, st.k - 1); paint(); });
   q('[data-act=reset]').addEventListener('click', function () { st.ft = false; st.k = 0; paint(); });
-  V.onTheme(function () { paint(); });
+
+  /* Giữ chỗ theo trạng thái cao nhất, để đổi chế độ hay thêm ví dụ thì các nút bên dưới đứng yên. */
+  function hold() {
+    /* Màn hẹp: bốn chế độ không vừa một hàng thì xếp 2 × 2, không giấu nút sau mép cuộn. */
+    var modes = q('.k-btn-group');
+    modes.style.display = modes.style.gridTemplateColumns = '';
+    if (modes.scrollWidth > modes.clientWidth) { modes.style.display = 'grid'; modes.style.gridTemplateColumns = '1fr 1fr'; }
+    var keep = { ft: st.ft, k: st.k }, els = [pPrompt, note, q('.k-readouts')], max = [0, 0, 0];
+    els.forEach(function (e) { e.style.minHeight = ''; });
+    [[false, 0], [false, 3], [true, 3]].forEach(function (s) {
+      st.ft = s[0]; st.k = s[1]; paint();
+      els.forEach(function (e, i) { max[i] = Math.max(max[i], e.offsetHeight); });
+    });
+    els.forEach(function (e, i) { e.style.minHeight = max[i] + 'px'; });
+    st.ft = keep.ft; st.k = keep.k; paint();
+  }
   paint();
+  V.onResize(fig, hold);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(hold);
 });
