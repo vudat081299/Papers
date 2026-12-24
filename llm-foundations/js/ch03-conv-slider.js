@@ -61,12 +61,12 @@
   /* sân khấu: 4 ô, dòng tính của cửa sổ, chú giải */
   function row(parent, css) { return parent.appendChild(Kit.h('div', { style: 'display: flex; ' + css })); }
   var panels = row(stage, 'flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s7)');
-  var main = row(panels, 'position: relative; flex: 5 1 300px; max-width: 480px; align-items: center; gap: clamp(36px, 14%, 72px)'), side = row(panels, 'flex: 3 1 216px; max-width: 290px; gap: var(--s5)');
+  var main = row(panels, 'position: relative; isolation: isolate; flex: 10 1 300px; max-width: 480px; align-items: center; gap: clamp(36px, 14%, 72px)'), side = row(panels, 'flex: 7 1 210px; max-width: 300px; gap: var(--s5)');
   /* cols: số cột của lưới, để ô của ảnh và của feature map bằng nhau. */
   function panel(parent, cols, title) { return parent.appendChild(Kit.h('div', { class: 'k-viz__panel', style: 'flex: ' + cols + ' 1 0; min-width: 0' }, Kit.h('p', { class: 'k-label' }, title))); }
   /* Thang âm / dương nới rộng hơn số lớn nhất, để ô không chạm hai đầu đậm nhất. */
   function soft(o, M) { var t = 1.5 * Math.max.apply(null, [].concat.apply([], M).map(Math.abs)) || 1; o.min = -t; o.max = t; return M; }
-  var oKer = { diverging: true, fmt: fmtK, cell: 38, label: 'Kernel 3 by 3' }, oProd = { diverging: true, fmt: fmtN, cell: 38, label: 'Element-wise products in the current window' }, oOut = { diverging: true, fmt: fmtN, cell: 46, label: 'Feature map 3 by 3', onMove: go };
+  var oKer = { diverging: true, fmt: fmtK, cell: 46, label: 'Kernel 3 by 3' }, oProd = { diverging: true, fmt: fmtN, cell: 46, label: 'Element-wise products in the current window' }, oOut = { diverging: true, fmt: fmtN, cell: 46, label: 'Feature map 3 by 3', onMove: go };
   function go(r, c) { stop(); st.pos = r * 3 + c; paint(); }
   var blank = R3.map(function () { return [0, 0, 0]; });
   var gImg = V.windowGrid(panel(main, 5, 'Image I'), IMG.v, { win: 3, gray: 'ink', cell: 46, min: 0, max: 9, label: 'Input image 5 by 5, sliding 3 by 3 window', onMove: go });
@@ -74,12 +74,13 @@
   var gKer = V.windowGrid(pKer, soft(oKer, KV), oKer);
   var gProd = V.windowGrid(panel(side, 3, 'I × K in window'), blank, oProd);
   var gOut = V.windowGrid(pMap, blank, oOut);
-  /* Chùm tia từ khung 3×3 sang ô ra: một svg phủ lên hai lưới. */
-  var beam = V.el('svg', { class: 'k-svg', 'aria-hidden': 'true', style: 'position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none' }, main);
+  /* Chùm tia từ khung 3×3 sang ô ra: một svg nằm dưới hai lưới, nên không che số trong ô. */
+  var beam = V.el('svg', { class: 'k-svg', 'aria-hidden': 'true', style: 'position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none' }, main);
   function shine() {
     var b = main.getBoundingClientRect(), r = Math.floor(st.pos / 3), c = st.pos % 3, a = gImg.rect(r, c, 3, 3), o = gOut.rect(r, c);
     if (!b.width) return;
     var x0 = a.x1 - b.left, x1 = o.x0 - b.left, e = [[a.y0 - b.top + 2, o.y0 - b.top + 2], [a.y1 - b.top - 2, o.y1 - b.top - 2]];
+    [gKer, gProd].forEach(function (g) { g.el.style.maxWidth = 3 * (o.x1 - o.x0) + 16 + 'px'; });   // kernel và tích: ô bằng ô của ảnh
     V.clear(beam);
     V.ribbon(beam, [x0, e[0][0], e[1][0]], [x1, e[0][1], e[1][1]], { straight: true, color: 'c3', from: .16, to: .2 });
     e.forEach(function (y) { V.el('line', { x1: x0, y1: y[0], x2: x1, y2: y[1], stroke: V.css('c3'), 'stroke-width': 1.25 }, beam); });
@@ -89,12 +90,15 @@
   Kit.$$('th', ed.el).forEach(function (th) { th.remove(); });
   [ed.el, ed.el.firstChild, Kit.$('table', ed.el)].concat(Kit.$$('input', ed.el)).forEach(function (e) { e.style.width = '100%'; });
   ed.el.style.maxWidth = '11em';
+  /* Hai bản chồng cùng một ô lưới, chỉ ẩn / hiện: đổi sang Custom thì hình không cao thêm. */
+  pKer.style.cssText += '; display: grid; align-content: start';
+  [gKer.el, ed.el].forEach(function (e) { e.style.gridArea = '2 / 1'; });
   var calc = stage.appendChild(Kit.h('p', { class: 'k-control__hint', style: 'margin: var(--s3) 0 0' }));
   V.legend(stage, [{ label: 'current window → its output cell', kind: 'box', color: 'c3' }, { label: 'negative', color: 'c2' }, { label: 'positive', color: 'c1' }]);
 
   function paint() {
     var I = IMG[st.img], K = kernel(), F = conv(I, K, st.relu), pi = Math.floor(st.pos / 3), pj = st.pos % 3, custom = st.ker === 'c';
-    gKer.el.style.display = custom ? 'none' : ''; ed.el.style.display = custom ? '' : 'none';
+    gKer.el.style.visibility = custom ? 'hidden' : ''; ed.el.style.visibility = custom ? '' : 'hidden';
     var P = R3.map(function (u) { return R3.map(function (v) { return Math.round(I[pi + u][pj + v] * K[u][v] * 1e9) / 1e9; }); });
     gImg.update(I); gImg.move(pi, pj);
     if (!custom) gKer.update(soft(oKer, K));
