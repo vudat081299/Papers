@@ -1,5 +1,5 @@
 /* viz/scale.js — thang đo. Xuất: V.linear([d0, d1], [r0, r1]) → f(x) có f.invert(y), f.ticks(n), f.domain, f.range;
-   V.band(n, [r0, r1], pad) → {x(i), bw, center(i)}; V.ticks(a, b, n) → mốc tròn đẹp (1, 2, 5 × 10^k). */
+   V.band(n | ['A', 'B'], [r0, r1], pad) → {x(i), bw, center(i), step, n, names}: trục phân loại, đưa thẳng vào V.axes được; V.ticks(a, b, n) → mốc tròn đẹp (1, 2, 5 × 10^k). */
 (function (Kit) {
   'use strict';
   var V = Kit.viz;
@@ -22,7 +22,9 @@
   };
   V.band = function (n, r, pad) {
     pad = pad == null ? 0.15 : pad;
+    var names = Array.isArray(n) ? n : null;
+    if (names) n = names.length;
     var step = (r[1] - r[0]) / Math.max(1, n), bw = step * (1 - pad);
-    return { step: step, bw: bw, x: function (i) { return r[0] + i * step + (step - bw) / 2; }, center: function (i) { return r[0] + (i + 0.5) * step; } };
+    return { step: step, bw: bw, n: n, names: names, x: function (i) { return r[0] + i * step + (step - bw) / 2; }, center: function (i) { return r[0] + (i + 0.5) * step; } };
   };
 })(window.Kit);
