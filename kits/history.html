@@ -517,6 +517,61 @@
               </div>
               <p><a href="../kit-reference.html?field=history#causes" lang="en">Full API reference</a></p>
             </template>
+            <template id="lineage" data-title="Family tree and succession" data-thumb="hist-lineage" data-keywords="pha he dong ho cay gia dinh vua noi ngoi trieu dai hoang toc hoang de genealogy dynasty succession king queen">
+              <p>Cây huyết thống, người trị vì có số thứ tự. Đi theo mũi tên để thấy ngôi báu chuyển từ ai sang ai; quan hệ giữa hai người được tính từ cây.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Contested succession" data-files="fields/history/js/lineage.js · fields/history/css/lineage.css">
+                <figure class="k-viz k-hist-lineage">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Succession</span>The Tudors</h3></header>
+                  <script type="application/json">
+                  {
+                    "title": "monarch",
+                    "open": "mary",
+                    "people": [
+                      { "id": "h7", "name": "Henry VII", "reign": [1485, 1509], "text": "Giành ngôi trên chiến trường Bosworth, rồi cưới Elizabeth of York để nối hai dòng họ." },
+                      { "id": "margaret", "name": "Margaret", "parent": "h7", "female": true, "text": "Lấy vua Scotland James IV. Qua nhánh này, một thế kỷ sau hai vương quốc có chung một vua." },
+                      { "id": "h8", "name": "Henry VIII", "parent": "h7", "reign": [1509, 1547], "text": "Sáu lần cưới, ba người con sống tới khi nối ngôi. Đạo luật năm 1544 định thứ tự: Edward, Mary, Elizabeth." },
+                      { "id": "duchess", "name": "Mary, Duchess of Suffolk", "parent": "h7", "female": true, "text": "Em gái Henry VIII, bà ngoại của Jane Grey." },
+                      { "id": "j5", "name": "James V of Scotland", "parent": "margaret", "text": "Vua Scotland, không trị vì nước Anh." },
+                      { "id": "mary", "name": "Mary I", "parent": "h8", "with": "Catherine", "female": true, "reign": ["1553-07-19", "1558-11-17"], "text": "Nữ hoàng đầu tiên thực sự trị vì nước Anh. Đưa nước này trở lại Công giáo." },
+                      { "id": "eliz", "name": "Elizabeth I", "parent": "h8", "with": "Anne Boleyn", "female": true, "reign": ["1558-11-17", 1603], "text": "Không kết hôn, không có con: dòng Tudor chấm dứt." },
+                      { "id": "e6", "name": "Edward VI", "parent": "h8", "with": "Jane Seymour", "reign": [1547, "1553-07-06"], "text": "Lên ngôi lúc 9 tuổi, trước hai chị vì là con trai. Mất năm 15 tuổi." },
+                      { "id": "frances", "name": "Frances Brandon", "parent": "duchess", "female": true, "text": "Mẹ của Jane Grey." },
+                      { "id": "mqs", "name": "Mary, Queen of Scots", "parent": "j5", "female": true, "text": "Nữ hoàng Scotland, bị xử tử ở Anh năm 1587." },
+                      { "id": "jane", "name": "Jane Grey", "parent": "frances", "female": true, "disputed": true, "reign": ["1553-07-10", "1553-07-19"], "text": "Edward VI chỉ định bà nối ngôi. Được tôn lên rồi bị phế sau chín ngày; nhiều danh sách vua Anh không tính bà." },
+                      { "id": "j6", "name": "James VI and I", "parent": "mqs", "reign": [1603, 1625], "text": "Vua Scotland từ năm 1567, thừa kế nước Anh năm 1603. Vị vua Stuart đầu tiên của Anh." }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Chỉ vẽ những người liên quan tới việc nối ngôi. Số thứ tự: ngôi vua nước Anh. Nguồn: <cite lang="en">Oxford Dictionary of National Biography</cite>.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Father to son" data-files="fields/history/js/lineage.js · fields/history/css/lineage.css">
+                <figure class="k-viz k-hist-lineage">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Succession</span>The Trần dynasty, first nine emperors</h3></header>
+                  <script type="application/json">
+                  {
+                    "title": "emperor",
+                    "people": [
+                      { "id": "thua", "name": "Trần Thừa", "text": "Cha của vị vua đầu triều. Không trị vì, được tôn làm Thượng hoàng." },
+                      { "id": "lieu", "name": "Trần Liễu", "parent": "thua", "text": "Anh ruột Thái Tông, cha của Hưng Đạo Vương." },
+                      { "id": "thaitong", "name": "Thái Tông", "parent": "thua", "reign": [1226, 1258], "text": "Được Lý Chiêu Hoàng nhường ngôi. Đánh lui quân Mông Cổ lần thứ nhất đầu năm 1258." },
+                      { "id": "tuan", "name": "Trần Quốc Tuấn", "parent": "lieu", "text": "Hưng Đạo Vương, tổng chỉ huy quân đội trong hai cuộc kháng chiến 1285 và 1287–1288." },
+                      { "id": "thanhtong", "name": "Thánh Tông", "parent": "thaitong", "reign": [1258, 1278], "text": "Được vua cha nhường ngôi. Nhường sớm rồi làm Thượng hoàng thành lệ của nhà Trần." },
+                      { "id": "nhantong", "name": "Nhân Tông", "parent": "thanhtong", "reign": [1278, 1293], "text": "Trị vì trong hai lần chống quân Nguyên. Về sau xuất gia, lập thiền phái Trúc Lâm." },
+                      { "id": "anhtong", "name": "Anh Tông", "parent": "nhantong", "reign": [1293, 1314], "text": "Trị vì thời hoà bình sau chiến tranh." },
+                      { "id": "minhtong", "name": "Minh Tông", "parent": "anhtong", "reign": [1314, 1329], "text": "Làm Thượng hoàng tới năm 1357. Bốn con trai lần lượt lên ngôi." },
+                      { "id": "hientong", "name": "Hiến Tông", "parent": "minhtong", "reign": [1329, 1341], "text": "Lên ngôi lúc 10 tuổi, quyền ở tay Thượng hoàng Minh Tông." },
+                      { "id": "dutong", "name": "Dụ Tông", "parent": "minhtong", "reign": [1341, 1369], "text": "Mất không có con nối. Ngôi vua vào tay Dương Nhật Lễ, người ngoài họ Trần, tới năm 1370." },
+                      { "id": "nghetong", "name": "Nghệ Tông", "parent": "minhtong", "reign": [1370, 1372], "text": "Giành lại ngôi cho họ Trần sau hơn một năm gián đoạn." },
+                      { "id": "duetong", "name": "Duệ Tông", "parent": "minhtong", "reign": [1372, 1377], "text": "Tử trận khi đánh Champa ở thành Đồ Bàn." }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Năm theo dương lịch, có thể lệch một năm so với sách tính theo âm lịch. Nguồn: <cite>Đại Việt sử ký toàn thư</cite>, Bản kỷ, quyển 5–7.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=history#lineage" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

@@ -209,3 +209,36 @@ Dùng khi một sự kiện có nhiều nguyên nhân, xa và gần, rồi kéo 
 
 - Hai mục trong một chặng nối nhau được, nếu nằm sát nhau.
 - Sơ đồ là một cách giải thích: ghi ở `figcaption` khi giới sử học còn tranh luận.
+
+### Family tree and succession — `css/lineage.css`, `js/lineage.js` <!-- #lineage -->
+
+Demo: [kits/history.html#lineage](../../../../kits/history.html#lineage)
+
+Dùng khi cần cho thấy ngôi vị chuyển đi trong một dòng họ: cha truyền con nối, tranh chấp, đứt dòng.
+
+```html
+<figure class="k-viz k-hist-lineage">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Succession</span>Title</h3></header>
+  <script type="application/json">
+  { "title": "emperor",
+    "people": [
+      { "id": "a", "name": "Thái Tông", "reign": [1226, 1258], "text": "Một, hai câu." },
+      { "id": "b", "name": "Thánh Tông", "parent": "a", "reign": [1258, 1278] }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `people[]` | cha mẹ đứng trước con; con cùng cha xếp từ trái sang theo thứ tự trong danh sách |
+| `id`, `name`, `parent` | `parent`: `id` của cha hoặc mẹ thuộc dòng họ |
+| `with` | tên người cha hoặc mẹ còn lại; hai con khác `with` được gọi là `half-brother` / `half-sister` |
+| `female` | `true` để gọi đúng quan hệ: `daughter`, `sister`, `niece`… |
+| `reign` | `[từ, đến]`; có `reign` thì có số thứ tự và nền màu. Cùng năm thì ghi tới ngày |
+| `when` | chữ thay cho năm trị vì |
+| `disputed` | `true`: viền đứt, vẫn tính trong thứ tự |
+| `title` | chữ trên nút `Next …`; mặc định `ruler` |
+| `open` | `id` chọn sẵn lúc mở |
+
+- Quan hệ với người trị vì trước được tính từ cây: `first cousin twice removed of Elizabeth I`.
+- Người ngoài dòng họ lên ngôi thì kể trong `text` của người kế tiếp.

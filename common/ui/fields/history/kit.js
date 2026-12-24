@@ -9,7 +9,8 @@
     { name: 'map', files: ['js/land.js', 'js/map.js'], deps: ['hist-years'] },
     'source',
     { name: 'versions', deps: ['hist-years'] },
-    'causes'
+    'causes',
+    { name: 'lineage', deps: ['hist-years'] }
   ],
   thumbs: true
 });
