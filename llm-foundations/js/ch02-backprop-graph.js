@@ -34,7 +34,14 @@
     r.fd = (Lw(p.w + e) - Lw(p.w - e)) / (2 * e);
     return r;
   }
-  function f4(v) { if (!isFinite(v)) return '∞'; var s = Math.abs(v) < 0.00005 ? 0 : v; return (s < 0 ? '−' : '') + Math.abs(s).toFixed(4); }
+  function comma(t) { var p = t.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+$)/g, ','); return p.join('.'); }
+  /** Số trên hình: nhỏ hơn 10 thì 4 chữ số thập phân, lớn hơn thì bớt dần, để viên số không dài thêm và không chạm nhau. */
+  function f5(v) {
+    var a = Math.abs(v);
+    if (!isFinite(v) || a < 9.99995) return f4(v);
+    return (v < 0 ? '−' : '') + (a >= 99999.5 ? a.toExponential(2).replace('e+', 'e') : comma(a.toFixed(a >= 999.995 ? 0 : a >= 99.9995 ? 2 : 3)));
+  }
+  function f4(v) { if (!isFinite(v)) return '∞'; var s = Math.abs(v) < 0.00005 ? 0 : v; return (s < 0 ? '−' : '') + comma(Math.abs(s).toFixed(4)); }
   function raw(v) { return (v < 0 ? '−' : '') + Math.abs(+v.toFixed(4)); }
   function par(v) { return v < 0 ? '(' + raw(v) + ')' : raw(v); }
 
@@ -87,20 +94,20 @@
       var B = BACK[id], on = s >= B[2], q = at.arc[id], arc = V.el('g', { opacity: on ? null : 0.5 }, g), now = s === B[2];
       var dx = q[6] - q[4], dy = q[7] - q[5], d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;   // hướng vào của đầu mũi tên
       if (id !== 'L') {
-        V.el('path', { class: 'k-dash-flow', d: 'M' + q[0] + ',' + q[1] + 'C' + q.slice(2, 6).join(',') + ',' + (q[6] - ux * 7).toFixed(1) + ',' + (q[7] - uy * 7).toFixed(1), fill: 'none', stroke: 'var(--c2)', 'stroke-width': now ? 2.25 : 1.75, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' }, arc);
+        V.el('path', { class: 'k-dash-flow', d: 'M' + q[0] + ',' + q[1] + 'C' + q.slice(2, 6).join(',') + ',' + (q[6] - ux * 7).toFixed(1) + ',' + (q[7] - uy * 7).toFixed(1), fill: 'none', stroke: 'var(--c2)', 'stroke-width': now ? 2.25 : 1.75, 'stroke-dasharray': '5 5', 'stroke-linecap': 'round' }, arc);
         V.vector(arc, q[6] - ux * 9.2, q[7] - uy * 9.2, q[6], q[7], { color: 'c2', width: 1.75, head: 9 });
       }
-      V.chip(arc, q[8], q[9], B[0] + (on ? (at.tight ? '=' : ' = ') + (B[1] ? f4(r[B[1]]) : '1') : ''), { color: 'c2' });
+      V.chip(arc, q[8], q[9], B[0] + (on ? (at.tight ? '=' : ' = ') + (B[1] ? f5(r[B[1]]) : '1') : ''), { color: 'c2' });
     });
-    E.forEach(function (e) { if (at.val && e[2] && s >= e[4]) V.text(g, at.val[e[2]][0], at.val[e[2]][1], e[2] + ' = ' + f4(r[e[3]]), { class: 'k-t-mono k-gedge__t k-t-halo', style: { fill: V.textColor('c1') } }); });
+    E.forEach(function (e) { if (at.val && e[2] && s >= e[4]) V.text(g, at.val[e[2]][0], at.val[e[2]][1], e[2] + ' = ' + f5(r[e[3]]), { class: 'k-t-mono k-gedge__t k-t-halo', style: { fill: V.textColor('c1') } }); });
     /* Thẻ loss: tên, parabol ½(a − y)² trên a ∈ [0, 1], điểm (a, L), giá trị L. */
     var cx = at.loss[0], T = at.loss[1] - 48, Lf = function (a) { return 0.5 * (a - p.y) * (a - p.y); };
     var x = V.linear([0, 1], [cx - 50, cx + 50]), y = V.linear([0, Math.max(Lf(0), Lf(1))], [T + 64, T + 30]);
     V.text(g, cx, T + 18, '½(a − y)²', { 'text-anchor': 'middle', class: 'k-t-strong' });
     V.line(g, V.fn(Lf, [0, 1], 40), { x: x, y: y, y0: 0, color: 'viz-3', width: 2, area: true });
     if (s >= 4) V.marker(g, 'dot', x(r.a), y(r.L), { r: 4.5, color: s === 4 ? 'c1' : 'c2', halo: true });
-    V.text(g, cx, T + 85, s >= 4 ? 'L = ' + f4(r.L) : 'L = ?', { 'text-anchor': 'middle', class: 'k-t-mono k-t-strong' });
-    if (s >= 9) { V.chip(g, at.next.w[0], at.next.w[1], '→ ' + f4(r.w2), { color: 'c1' }); V.chip(g, at.next.b[0], at.next.b[1], '→ ' + f4(r.b2), { color: 'c1' }); }
+    V.text(g, cx, T + 85, s >= 4 ? 'L = ' + f5(r.L) : 'L = ?', { 'text-anchor': 'middle', class: 'k-t-mono k-t-strong' });
+    if (s >= 9) { V.chip(g, at.next.w[0], at.next.w[1], '→ ' + f5(r.w2), { color: 'c1' }); V.chip(g, at.next.b[0], at.next.b[1], '→ ' + f5(r.b2), { color: 'c1' }); }
   }
 
   /** Mọi chuỗi nằm chồng một ô lưới, chỉ hiện chuỗi thứ i: hàng số đọc luôn cao bằng chuỗi dài nhất nên hình không nhảy khi bấm Next. */
@@ -116,7 +123,7 @@
     ['x', 'w', 'b', 'y'].forEach(function (k) { nodes[k].text = raw(p[k]); nodes[k].sub = k; });
     E.forEach(function (e) {
       var on = s >= e[4];
-      edges[e[0] + '-' + e[1]] = { text: !at.val && e[2] && on ? e[2] + ' = ' + f4(r[e[3]]) : '', color: on ? 'c1' : 'viz-axis', width: on ? 2 : 1.6 };
+      edges[e[0] + '-' + e[1]] = { text: !at.val && e[2] && on ? e[2] + ' = ' + f5(r[e[3]]) : '', color: on ? 'c1' : 'viz-axis', width: on ? 2 : 1.6 };
     });
     graph.update({ nodes: nodes, edges: edges });
     drawOver(p, r, s);
