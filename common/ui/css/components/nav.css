@@ -34,6 +34,9 @@
 }
 .k-nav__panel-in { max-width: var(--wide); margin-inline: auto; padding: var(--s4) var(--pad) var(--s5); }
 .k-nav__panel-links { display: none; flex-wrap: wrap; gap: var(--s1); margin: 0 0 var(--s3); padding: 0 0 var(--s3); border-bottom: 1px solid var(--line-2); list-style: none; }
+/* Dưới hàng link không còn gì (trang không có danh sách chương): bỏ vạch ngăn và khoảng chừa. */
+.k-nav__panel-links:not(:has(~ :not(:empty))) { margin: 0; padding: 0; border: 0; }
+.k-nav__panel-in:has(> .k-nav__panel-links:not(:has(~ :not(:empty)))) { padding-bottom: var(--s4); }
 .k-nav__group { margin: var(--s3) 0 var(--s2); color: var(--ink-3); font: 500 var(--fs-xs)/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .k-nav__group:first-child { margin-top: 0; }
 .k-nav__chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px var(--s3); margin: 0; padding: 0; list-style: none; }
