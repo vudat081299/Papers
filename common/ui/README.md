@@ -1876,5 +1876,7 @@ window.HUB = {
 - `hint`: vài chữ cùng dòng với tên ở chế độ Simple, tối đa 22 ký tự, nói bên trong có gì. `key`: một chữ / số, không trùng, trừ `v`.
 - `short`: tên trên hàng, là một phần của `title`; đứng dưới tên mục, tên môn nên không cần lặp lại chúng. Tìm kiếm và khung mô tả dùng `title`.
 - `keywords` (page, section), `tags`: từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương. `ready: false`: không bấm được, không có phím.
+- `hold`: danh sách ẩn, `{ title: 'Reserved', pages: [{ href, title, hint }] }`. Không vào danh mục, tìm kiếm, số đếm. Hiện ở đầu bảng phím tắt khi mở bằng phím `?`,
+  hoặc gõ đúng `?` vào ô tìm (điện thoại); mở bằng nút bàn phím thì không. Chỉ là giấu link: ai có URL vẫn mở được.
 - `art`: hình dưới hàng, mỗi mục nhiều nhất một page có. `{ kind: 'attention', tokens: […], from: <chỉ số token đang hỏi>, weights: […], caption: '…' }`
   (`caption` hiện ở chế độ Detailed); loại khác thì thêm hàm vào `ART` của `hub.js`.

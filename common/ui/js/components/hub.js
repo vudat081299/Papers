@@ -6,6 +6,7 @@
    Mục có `subject`: hai cột, chia theo môn. Page có `art`: hình nằm dưới hàng của nó.
    Page có `course`: nạp file course.js đó; chương chỉ hiện trong kết quả tìm.
    Section lạ hoặc thiếu: page vào mục "Other" ở cuối và báo ở console. Phím trùng / sai: bỏ phím, báo ở console.
+   Danh sách ẩn (`hold`): không vào danh mục, tìm kiếm, ô đếm; chỉ hiện ở đầu bảng phím tắt khi mở bằng phím ? hoặc gõ đúng ? vào ô tìm.
    Khuôn dữ liệu: common/ui/README.md, mục Hub data. */
 Kit.define('hub', function (Kit) {
   'use strict';
@@ -286,7 +287,10 @@ Kit.define('hub', function (Kit) {
       status.textContent = !q ? '' : hits.length ? plural(hits.length, 'result') : 'No page matches “' + q + '”.';
     }
     function clear() { input.value = ''; filter(); input.focus(); }
-    input.addEventListener('input', filter);
+    input.addEventListener('input', function () {
+      if (keysOn && input.value.trim() === '?') { input.value = ''; filter(); input.blur(); openHelp(null, true); return; }   // điện thoại không có phím ?
+      filter();
+    });
     clearBtn.addEventListener('click', clear);
     results.addEventListener('pointermove', function (e) {
       var i = Array.prototype.indexOf.call(results.children, e.target.closest('a.k-hub__hit'));
@@ -397,7 +401,8 @@ Kit.define('hub', function (Kit) {
     later();
 
     /* ---------- bảng phím tắt: sinh từ chính data ---------- */
-    function openHelp() {
+    var held = null;
+    function openHelp(e, peek) {      // peek: hiện cả danh sách ẩn; nút trên trang mở bảng thì không
       if (!help) {
         var item = function (combo, what) {
           return Kit.h('li', null, [Kit.h('span', { class: 'k-hub__combo' }, combo.map(function (k) { return Kit.h('kbd', { class: 'k-kbd' }, k); })), what]);
@@ -407,6 +412,14 @@ Kit.define('hub', function (Kit) {
           item(['/'], 'Search pages'), item([MAC ? '⌘' : 'Ctrl', 'K'], 'Search pages'), item(['↑', '↓'], 'Move through the results'), item(['Enter'], 'Open the selected result'),
           item(['Esc'], 'Clear, then leave search'), item(['?'], 'Show this list')
         ]));
+        body.firstChild.className = 'k-hub__find';
+        if (H.hold && (H.hold.pages || []).length) {
+          held = block(H.hold.title || 'Reserved', H.hold.pages.map(function (p) {
+            return Kit.h('li', null, [Kit.h('a', { href: new URL(p.href, H.root).href }, p.title), p.hint ? Kit.h('span', { lang: 'vi' }, p.hint) : null]);
+          }));
+          held.className = 'k-hub__hold';
+          body.insertBefore(held, body.firstChild);
+        }
         body.appendChild(block('View', [item([VIEW_KEY.toUpperCase()], 'Simple or Detailed view')]));
         secs.forEach(function (s) {
           var own = entries.filter(function (e) { return e.sec === s && e.key; });
@@ -415,6 +428,7 @@ Kit.define('hub', function (Kit) {
         help = Kit.modal.create({ title: 'Keyboard shortcuts', center: true, body: body });
         help.lang = 'en';
       }
+      if (held) held.hidden = !peek;
       Kit.modal.open(help);
     }
     helpBtn.addEventListener('click', openHelp);
@@ -431,7 +445,7 @@ Kit.define('hub', function (Kit) {
         || k === 'k' && e.ctrlKey !== e.metaKey && !e.altKey && !e.shiftKey && (e.target === input || !typing(e.target));
       if (find) { e.preventDefault(); input.focus(); input.select(); return; }
       if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
-      if (k === '?') { e.preventDefault(); openHelp(); return; }
+      if (k === '?') { e.preventDefault(); openHelp(e, true); return; }
       if (k === VIEW_KEY) { e.preventDefault(); setView(root.getAttribute('data-view') === 'simple' ? 'detailed' : 'simple', true); return; }
       if (Object.prototype.hasOwnProperty.call(keys, k)) { e.preventDefault(); location.assign(keys[k].href); }
     });
