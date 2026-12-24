@@ -1,0 +1,12 @@
+/* BẢNG TOKEN — đọc giá trị thật của biến CSS rồi vẽ mẫu; JS: js/components/token-sheet.js.
+   Viết: div[data-k-tokens="--bg --surface --ink"][data-kind="color|size|space|radius"]. Theme đổi thì giá trị đổi theo. */
+.k-tokensheet { margin: var(--s4) 0 var(--s5); }
+.k-tokensheet--color { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s3) var(--s4); }
+.k-tokensheet__sw { display: grid; grid-template-columns: var(--h) minmax(0, 1fr); align-items: center; gap: 0 var(--s3); color: var(--ink); font: 600 var(--fs-xs)/1.4 var(--mono); }
+.k-tokensheet__sw::before { content: ""; grid-row: 1 / 3; width: var(--h); height: var(--h); border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--v); }
+.k-tokensheet__val { color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); }
+.k-tokensheet__row { display: grid; grid-template-columns: 96px 64px minmax(0, 1fr); align-items: center; gap: var(--s3); min-height: var(--h); padding: var(--s1) 0; border-bottom: 1px solid var(--line-2); color: var(--ink); font: 600 var(--fs-xs)/1.4 var(--mono); }
+.k-tokensheet__row:last-child { border-bottom: 0; }
+.k-tokensheet__text { overflow: hidden; color: var(--ink); font: 600 var(--v)/1.3 var(--sans); text-overflow: ellipsis; white-space: nowrap; }
+.k-tokensheet__bar { width: var(--v); max-width: 100%; height: var(--s3); border-radius: 2px; background: var(--accent); }
+.k-tokensheet__box { width: var(--s8); height: var(--h); border: 1.5px solid var(--ink-3); border-radius: var(--v); background: var(--surface); }

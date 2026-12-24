@@ -6,7 +6,7 @@
   color: var(--ink-3); font: 600 13px/1 var(--sans); white-space: nowrap;
   transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
-.k-tabs__tab[aria-selected=true] { border-color: var(--line); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
+.k-tabs__tab[aria-selected=true] { border-color: var(--line); background: var(--pill); color: var(--ink); box-shadow: var(--shadow-1); }
 @media (hover: hover) { .k-tabs__tab:hover { color: var(--ink); } }
 @media (pointer: coarse) { .k-tabs__tab { min-height: var(--h-touch); } }
 .k-tabs__panel { padding-top: var(--s4); }

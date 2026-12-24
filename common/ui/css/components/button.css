@@ -5,7 +5,7 @@
 .k-btn, .k-icbtn {
   position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--s2);
   min-height: var(--h); padding: 0 var(--s4);
-  border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface);
+  border: 1px solid var(--line-btn); border-radius: var(--r-sm); background: var(--surface);
   color: var(--ink-2); font: 600 var(--fs-sm)/1 var(--sans); text-decoration: none; white-space: nowrap; cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease), filter var(--dur) var(--ease), transform var(--dur) var(--ease);
@@ -68,6 +68,6 @@
 /* Nhóm chọn một (các nút có aria-pressed): dạng viên cùng dáng với .k-tabs, khác hẳn nút bật / tắt đứng riêng (nền đậm). */
 .k-btn-group:has(> [aria-pressed]) { gap: 2px; padding: 3px; border-radius: var(--r); background: var(--surface-2); --ring-gap: 0px; }
 .k-btn-group > .k-btn[aria-pressed] { min-height: calc(var(--h) - 6px); margin: 0; border-color: transparent; border-radius: var(--r-sm); background: transparent; color: var(--ink-3); }
-.k-btn-group > .k-btn[aria-pressed=true], .k-btn-group > .k-btn[aria-pressed=true]:not(:disabled):hover { border-color: var(--line); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
+.k-btn-group > .k-btn[aria-pressed=true], .k-btn-group > .k-btn[aria-pressed=true]:not(:disabled):hover { border-color: var(--line); background: var(--pill); color: var(--ink); box-shadow: var(--shadow-1); }
 .k-btn-group:has(> [aria-pressed]) > .k-btn--sm { min-height: calc(var(--h-sm) - 6px); }
 @media (pointer: coarse) { .k-btn-group:has(> [aria-pressed]) > .k-btn { min-height: var(--h-touch); } }

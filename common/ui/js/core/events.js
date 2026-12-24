@@ -1,6 +1,6 @@
 /* core/events.js — sự kiện chung qua document (CustomEvent tên "k:<tên>").
    Xuất: Kit.on(name, fn) → hàm huỷ, Kit.emit(name, detail).
-   Sự kiện kit phát: k:theme {dark}, k:step {index, total, el}, k:ready, k:tabs {index, el}, k:modal {open, el}. */
+   Sự kiện kit phát: k:theme {dark}, k:step {index, total, el}, k:ready, k:tabs {index, el}, k:modal {open, el}, k:toggle {el, value, pressed}. */
 (function (Kit) {
   'use strict';
   Kit.on = function (name, fn) {

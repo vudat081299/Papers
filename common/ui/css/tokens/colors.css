@@ -12,12 +12,14 @@
   --ink-4: #7a837d;            /* vạch, biểu tượng mờ — không làm chữ */
   --line: #d6dad4;              /* vạch chia, viền thẻ / khối */
   --line-2: #e6e9e4;
-  --line-strong: #838b85;      /* viền điều khiển (ô nhập, ô chọn, nút viền, lựa chọn quiz): ≥ 3:1 trên --bg / --surface / --surface-2 */
+  --line-btn: #b3bab4;         /* viền nút phụ, lựa chọn quiz: chữ bên trong đã nói đây là nút nên viền nhẹ hơn ô nhập */
+  --line-strong: #838b85;      /* viền ô nhập, ô chọn: ≥ 3:1 trên --bg / --surface / --surface-2 */
   --accent: #22c55e;
   --on-accent: #052e16;
   --accent-strong: #15803d;    /* vạch trạng thái cần ≥ 3:1 trên nền sáng */
   --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
   --ring: var(--accent-strong);   /* khác màu viền "đang chọn" (--ink) để phân biệt chọn với focus */
+  --pill: var(--surface);      /* nền của lựa chọn đang bật trong tabs, nhóm chọn một (đặt trên --surface-2) */
   --link: var(--ink);
   --link-line: color-mix(in srgb, var(--ink) 35%, transparent);
   --chip: rgba(11, 15, 12, .05);
@@ -51,7 +53,7 @@
     color-scheme: dark;
     --bg: #090b0a; --surface: #101412; --surface-2: #171c19;
     --ink: #eef2ed; --ink-2: #b4bdb6; --ink-3: #8d9891; --ink-4: #5f6a63;
-    --line: #262d29; --line-2: #1a201c; --line-strong: #636e67;
+    --line: #262d29; --line-2: #1a201c; --line-btn: #434c46; --pill: #2b332f; --line-strong: #636e67;
     --accent: #4ade80; --on-accent: #052e16; --accent-strong: #4ade80;
     --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
     --ring: var(--accent); --link-line: color-mix(in srgb, var(--ink) 40%, transparent);
@@ -71,7 +73,7 @@ html.dark {
   color-scheme: dark;
   --bg: #090b0a; --surface: #101412; --surface-2: #171c19;
   --ink: #eef2ed; --ink-2: #b4bdb6; --ink-3: #8d9891; --ink-4: #5f6a63;
-  --line: #262d29; --line-2: #1a201c; --line-strong: #636e67;
+  --line: #262d29; --line-2: #1a201c; --line-btn: #434c46; --pill: #2b332f; --line-strong: #636e67;
   --accent: #4ade80; --on-accent: #052e16; --accent-strong: #4ade80;
   --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
   --ring: var(--accent); --link-line: color-mix(in srgb, var(--ink) 40%, transparent);

@@ -78,7 +78,6 @@ html:not(.k-pointer) .k-svg circle.k-hot:focus-visible, html:not(.k-pointer) .k-
 .k-token--unknown { --c: var(--danger); border-style: dashed; }   /* ký hiệu ngoài từ điển: [UNK], OOV */
 button.k-token { cursor: pointer; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
 @media (hover: hover) { button.k-token:hover { border-color: var(--c, var(--c1)); } }
-.k-token.is-new { border-color: var(--c, var(--c1)); background: color-mix(in srgb, var(--c, var(--c1)) 30%, var(--surface)); font-weight: 650; }   /* token vừa sinh ra ở bước này (BPE) */
 .k-token[aria-pressed=true] { border-color: var(--ink); background: color-mix(in srgb, var(--c, var(--c1)) 34%, var(--surface)); }
 
 /* MÀN HẸP (viz/mobile.js) — khối điều khiển dính đáy màn khi hình còn trong tầm nhìn; kéo thanh trượt mà vẫn thấy hình.

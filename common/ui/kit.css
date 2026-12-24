@@ -31,6 +31,7 @@
 @import url("css/components/button.css");
 @import url("css/components/controls.css");
 @import url("css/components/range.css");
+@import url("css/components/choice.css");
 @import url("css/components/dropdown.css");
 @import url("css/components/stepper.css");
 @import url("css/components/paper-card.css");
@@ -40,6 +41,10 @@
 @import url("css/components/footer.css");
 @import url("css/components/card-grid.css");
 @import url("css/components/hub.css");
+@import url("css/components/code-block.css");
+@import url("css/components/specimen.css");
+@import url("css/components/token-sheet.css");
+@import url("css/components/section-index.css");
 
 @import url("css/utilities/utilities.css");
 @import url("css/utilities/reserve.css");

@@ -7,7 +7,7 @@
 .k-quiz__opt {
   position: relative; display: block; width: 100%; min-height: var(--h-touch); padding: var(--s2) var(--s3) var(--s2) calc(var(--s3) + 24px + var(--s3));
   align-content: center;
-  border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface);
+  border: 1px solid var(--line-btn); border-radius: var(--r-sm); background: var(--surface);
   color: var(--ink-2); font-size: var(--fs-md); line-height: 1.45; text-align: left;
   transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
 }

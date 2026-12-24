@@ -17,4 +17,9 @@ html.k-pointer :is(.k-input, .k-select):focus { border-color: var(--ink); }   /*
 .k-control > .k-select { width: 100%; }
 .k-control__label { display: flex; justify-content: space-between; gap: var(--s2); color: var(--ink-2); font-size: 13px; line-height: 1.4; }
 .k-control__label output { flex: none; color: var(--ink); font: 600 var(--fs-xs)/1.6 var(--mono); }
+.k-control__hint { color: var(--ink-3); font-size: var(--fs-xs); line-height: 1.5; }
+textarea.k-input { height: auto; min-height: calc(2 * var(--h)); padding-block: var(--s2); line-height: var(--lh); resize: vertical; }
+:is(.k-input, .k-select)[aria-invalid=true], html.k-pointer .k-input[aria-invalid=true]:focus { border-color: var(--danger); }
+.k-control:has([aria-invalid=true]) > .k-control__hint { color: var(--danger); }
+:is(.k-input, .k-select):disabled { background: var(--surface-2); color: var(--ink-3); cursor: not-allowed; }
 .k-controls--bare { padding: 0; border-top: 0; }    /* lưới điều khiển đứng riêng, ngoài figure */

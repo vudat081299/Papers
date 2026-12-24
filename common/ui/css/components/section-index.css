@@ -1,0 +1,11 @@
+/* MỤC LỤC TRONG TRANG — danh sách nhóm và mục, dựng từ section.k-section--group (h2) và các section[id] con (h3). JS: js/components/section-index.js.
+   Viết: nav[data-k-index][aria-label]. Mỗi nhóm một hàng: tên bên trái, link bên phải, vạch mảnh giữa các hàng. */
+.k-index { margin: var(--s6) 0 0; border-top: 1px solid var(--line); }
+.k-index__row { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--s1) var(--s5); padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.k-index a { color: var(--ink-2); text-decoration: none; }
+.k-index .k-index__name { color: var(--ink); font-size: var(--fs-md); font-weight: 650; line-height: 1.6; }
+.k-index__list { display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin: 0; padding: 0; list-style: none; font-size: var(--fs-md); line-height: 1.6; }
+.k-index__list li { margin: 0; }
+@media (hover: hover) { .k-index a:hover { color: var(--ink); text-decoration: underline 1px var(--link-line); text-underline-offset: .2em; } }
+@media (max-width: 640px) { .k-index__row { grid-template-columns: minmax(0, 1fr); } }
+@media (pointer: coarse) { .k-index a { display: inline-flex; align-items: center; min-height: var(--h-touch); } .k-index__row { gap: 0; padding: var(--s1) 0; } }

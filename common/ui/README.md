@@ -34,7 +34,7 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
 | `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
 | `CONTENT-SCHEMA.md` | định dạng file nội dung JSON (mọi loại khối, cú pháp chữ trong dòng) |
-| `demo/` | `content-demo.json` cho mục Content của `kit.html`; `gallery.css` (khung bản chạy, nhãn module, khung code của `kit.html`; chỉ trang mẫu dùng) |
+| `demo/` | `content-demo.json` cho mục Content của `kit.html`; `viz-demo.js` (JS của các mẫu trong `kit.html`) |
 
 ## Bộ nạp: markup → module
 
@@ -43,6 +43,9 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | Module | Nạp khi trang có | File |
 |---|---|---|
 | content | `[data-k-content]` — chạy **trước** khi quét: tải JSON, dựng nội dung, rồi mới quét các dòng dưới | `js/components/content.js` |
+| code-block | `.k-codeblock` | `js/components/code-block.js` |
+| specimen | `.k-specimen` — trước mọi component khác, để chép HTML khi chưa ai dựng gì | `js/components/code-block.js`, `js/components/specimen.js` |
+| section-index | `[data-k-index]` | `js/components/section-index.js` |
 | theme | luôn | `js/components/theme.js` |
 | glossary | `.term`, `[data-term]`, `[data-k-glossary-list]` | `glossary/core.js`, `glossary/common-terms.js` |
 | math | `.k-formula`, `.k-math`, `[data-k-math]`, hoặc chữ có `$…$`, `\(…\)`, `\[…\]` | `js/components/math.js` |
@@ -55,6 +58,8 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | dropdown | `select`, `[data-k-menu]`, `.k-viz`, `[data-k-viz]` (hình hay tự dựng `<select>`) | `js/components/dropdown.js` |
 | range | `input.k-range` | `js/components/range.js` |
 | tabs | `.k-tabs` | `js/components/tabs.js` |
+| toggle | `[data-k-toggle]` | `js/components/toggle.js` |
+| token-sheet | `[data-k-tokens]` | `js/components/token-sheet.js` |
 | table-sheet | `table.k-table`, `table[data-k-sort]`, `table[data-k-filter]` | `js/components/table-sheet.js` |
 | scroll-hint | `.k-table`, `.k-formula`, `.k-viz`, `[data-k-scroll-x]`, hoặc trang có TeX | `js/components/scroll-hint.js` |
 | glossary-list | `[data-k-glossary-list]` | `js/components/glossary-list.js` |
@@ -169,6 +174,7 @@ Class có tiền tố `k-`. Ngoại lệ: `.term`. Chữ trên nút, nhãn, tiê
   Mục đang đọc: đo phần tử link nhảy tới (section khi link trỏ id của `section.k-section`, không thì tiêu đề).
   < 1100px: vòng % đã đọc `.k-fab` (kit tự thêm) nằm trong thanh trên, trước nút Menu — không che nội dung, popup phủ lên nó;
   bấm mở mục lục trong tấm đáy. Trang không có `.k-nav`: vòng nổi góc phải dưới.
+- `.k-section--group`: nhóm mục lớn của trang dài, vạch đậm trên h2; mục con dùng h3.
 - `.k-page--wide`: bỏ cột đọc hẹp. `.k-wrap`: khổ rộng cho trang không có mục lục.
 
 ### Chữ — `elements.css`
@@ -218,7 +224,7 @@ Thuật ngữ không có trong glossary: `console.warn`, và gạch đỏ khi ch
 - `details.k-details` > `summary` + `div.k-details__body`. `.k-details--deep` thêm nhãn Deep dive. Trong summary được đặt `.k-level`.
 - `details.k-reveal` > `summary` (Show answer) + `div.k-reveal__body`.
 - `button[data-k-expand-all]`: mở / đóng mọi `.k-details`. Link `#id` vào trong khối gập thì tự mở.
-- `data-k-expand-skip` trên `details` (hoặc tổ tiên): nút Expand all bỏ qua khối ấy (khối không thuộc bài đọc, ví dụ khung code của `kit.html`).
+- `data-k-expand-skip` trên `details` (hoặc tổ tiên): nút Expand all bỏ qua khối ấy (khối không thuộc bài đọc).
 
 ### Popup — `modal.css`, `modal.js`
 
@@ -324,7 +330,10 @@ Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ).
 - Cỡ: mặc định 40px, `--sm` 32px; màn cảm ứng luôn ≥ 44px. `.k-btn--block`: rộng hết hàng.
 - Trạng thái: `disabled` (thẻ `<a>`: `aria-disabled="true"`), `.k-btn[aria-pressed=true]` nút bật / tắt (trang tự đổi giá trị),
   `aria-busy="true"` + `disabled` hiện vòng quay. `.k-icbtn[aria-pressed]` không đổi dáng (nút theme dùng nó).
-- `.k-btns`: hàng nút có khoảng cách. `.k-btn-group[role=group][aria-label]`: nút dính liền.
+- `.k-btns`: hàng nút có khoảng cách. `.k-btn-group[role=group][aria-label]`: nút dính liền; các nút có `aria-pressed` thì thành nhóm chọn một (dạng viên).
+- Chọn một trong vài: `.k-btn-group`. Bật / tắt độc lập: `.k-btn[aria-pressed]` đứng riêng. Đừng dùng nút rời cho nhóm chọn một.
+- `data-k-toggle` trên nút hoặc trên `.k-btn-group`: kit tự đổi `aria-pressed` và phát `k:toggle {el, value, pressed}` (`toggle.js`).
+  Hình tự đổi `aria-pressed` bằng JS riêng thì đừng gắn.
 
 ### Dropdown — `dropdown.css`, `dropdown.js`
 
@@ -378,8 +387,9 @@ API: `Kit.dropdown.init(root)` (quét lại; thường không cần), `enhance(s
 
 `.k-input`, `.k-select`, `.k-range`; lưới `.k-controls` > `label.k-control` > `span.k-control__label` (+ `output`) và ô.
 - `.k-controls` có lề và vạch trên để nằm dưới hình; đứng riêng ngoài hình: thêm `.k-controls--bare`.
+- `span.k-control__hint` sau ô: gợi ý hoặc lời báo lỗi. Ô sai: `aria-invalid="true"`. `textarea.k-input`: ô nhiều dòng.
 - `<select class="k-select">` thành dropdown của kit (mục Dropdown); `data-k-dropdown="off"` giữ ô gốc, khi đó `.k-select` tạo dáng (cao 40px như dropdown).
-- Viền của điều khiển (ô nhập, ô chọn, nút viền, lựa chọn quiz, ô ma trận) dùng token `--line-strong` (≥ 3:1 với nền, WCAG 1.4.11).
+- Viền ô nhập, ô chọn, ô đánh dấu, ô ma trận: token `--line-strong` (≥ 3:1 với nền, WCAG 1.4.11). Nút phụ, lựa chọn quiz: `--line-btn`, nhẹ hơn.
   `--line`, `--line-2` chỉ cho vạch chia và viền khối.
 - Thanh trượt nối bằng `V.bind` (mọi hình): `V.bind` tô phần đã kéo, ghi `<output>`, đặt `aria-valuetext`, đánh dấu `data-k-bound`.
 - Thanh trượt chưa nối: `range.js` làm việc ấy khi kéo (chuột, chạm, phím): số theo số chữ số thập phân của `step`,
@@ -387,6 +397,24 @@ API: `Kit.dropdown.init(root)` (quét lại; thường không cần), `enhance(s
   Thanh trượt chèn sau khi tải: tô lần đầu bằng `Kit.range.sync(input)` hoặc `Kit.range.init(root)`.
   Nhãn có `<output>` thì `<output>` thành control của nhãn: `range.js` đặt `aria-label` cho thanh trượt (chữ nhãn trừ số) và
   `aria-live="off"` cho `<output>` (số đã đọc qua `aria-valuetext`). Trong `.k-viz` việc này do `viz/mobile.js`.
+
+### Ô đánh dấu, chọn một, công tắc — `choice.css` (chỉ CSS)
+
+- `label.k-choice` > `input[type=checkbox|radio]` + `span` (`small`: dòng phụ). Công tắc: thêm `role="switch"` vào checkbox.
+- Nhiều lựa chọn: `fieldset.k-choices` > `legend` + các `label`; `.k-choices--row`: một hàng.
+
+### Khối code — `code-block.css`, `code-block.js`
+
+- `div.k-codeblock[data-label="Python"] > pre > code`: thanh trên có nhãn và nút Copy. Đoạn không cần chép: `<pre><code>` trần.
+- `Kit.codeBlock.create({label, text})` → Node; `Kit.codeBlock.copyButton(() => text)` → nút Copy.
+
+### Trang tài liệu của kit — `specimen`, `token-sheet`, `section-index`
+
+- `div.k-specimen[data-files][data-label] > markup`: bản chạy, thanh có tên file, nút HTML, nút Copy. `--plain`: không khung (mẫu đã là thẻ lớn).
+  `data-snippet="off"`: bỏ phần HTML. Thuộc tính `data-demo-*` và phần tử `data-demo-only` không vào đoạn chép.
+- `div[data-k-tokens="--bg --ink"][data-kind="color|size|space|radius"]`: mẫu và giá trị thật của token.
+- `nav[data-k-index][aria-label]`: mục lục nhóm, dựng từ `section.k-section--group` (h2) và các `section[id]` con (h3).
+- `kit.html` chỉ dùng component của kit: không `<style>`, không class riêng. Thiếu gì thì thêm vào kit.
 
 ### Stepper — `stepper.css`, `stepper.js`
 
@@ -529,4 +557,4 @@ Chữ SVG trên điện thoại (≥ 11px thật):
    `.k-axis text` (11), `.k-arc-val` (12) với `--k-fk`. `.k-t-fixed`: chữ không phóng (số trong ô heatmap). Cỡ chữ inline
    (`style="font-size:13px"`) không được nhân: dùng class hoặc `calc(13px * var(--k-fk, 1))`. Bật xong thì xem ảnh 390px, dời nhãn chồng nhau
    (JS đo chữ thì nhân với `V.fontK(svg)`).
-Mẫu đầy đủ (gradient descent, attention heatmap, softmax bars, log–log + grouped bars): script cuối `kit.html`.
+Mẫu đầy đủ (gradient descent, attention heatmap, softmax bars, log–log + grouped bars): `demo/viz-demo.js`.

@@ -17,6 +17,11 @@ body > * { flex-shrink: 0; }
     max-width: calc(var(--measure) + var(--toc-w) + var(--gap) + 2 * var(--pad));
   }
 }
+/* Nhóm mục lớn trong trang dài (section.k-section--group > .k-section__head > h2): vạch đậm mở nhóm; các mục con dùng h3. */
+.k-section--group > .k-section__head { padding-top: var(--s5); border-top: 2px solid var(--ink); }
+.k-section--group > .k-section > .k-section__head { margin-top: var(--s7); }
+.k-section--group > .k-lead + .k-section > .k-section__head { margin-top: var(--s6); }
+.k-section--group > .k-section > .k-section__head h3 { flex-basis: 100%; margin: 0; }
 /* Mục: section.k-section bọc mỗi h2; đầu mục có nhãn độ sâu (badge.css) */
 /* Độ lệch khi nhảy tới #neo nằm ở html { scroll-padding-top } (reset.css); đừng cộng thêm scroll-margin ở đây. */
 .k-section__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: var(--s8) 0 var(--s3); }

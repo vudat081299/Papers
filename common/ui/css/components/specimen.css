@@ -1,0 +1,30 @@
+/* MẪU CHẠY — khung cho trang tài liệu của kit: phần trên là bản chạy thật, thanh dưới có tên file, nút HTML, nút Copy. JS: js/components/specimen.js.
+   Viết: div.k-specimen[data-files="css/…, js/…"] > markup mẫu. data-label="Sizes": tên nhỏ phía trên. data-snippet="off": không có phần HTML.
+   .k-specimen--plain: không khung, cho mẫu đã là một thẻ lớn (hình tương tác, hub, bảng). */
+.k-specimen { margin: var(--s4) 0 var(--s5); }
+.k-specimen__name { margin: 0 0 var(--s2); color: var(--ink); font: 600 var(--fs-sm)/1.4 var(--sans); }
+.k-specimen__stage { min-width: 0; padding: var(--s5); border: 1px solid var(--line); border-radius: var(--r) var(--r) 0 0; background: var(--bg); }
+.k-specimen__stage > :first-child { margin-top: 0 !important; }       /* !important: thắng lề !important của vài component khi đứng đầu / cuối khung */
+.k-specimen__stage > :last-child, .k-specimen__stage > [data-k-content] > :last-child { margin-bottom: 0 !important; }
+.k-specimen__stage > :nth-last-child(1 of :not(dialog)) { margin-bottom: 0 !important; }
+.k-specimen__stage > * + .k-btns, .k-specimen__stage > * + .k-controls { margin-top: var(--s4); }
+.k-specimen__stage > .k-hero { padding: 0; }
+.k-specimen__stage > .k-pager { margin: 0; padding: 0; border: 0; }
+.k-specimen__stage .k-hub { padding: 0; }
+.k-specimen__stage .k-hub__toc { position: static; margin-inline: 0; padding-inline: 0; }
+.k-specimen__bar {
+  display: flex; align-items: center; gap: var(--s1); min-height: var(--h); padding: 0 var(--s1) 0 var(--s4);
+  border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r) var(--r); background: var(--surface);
+}
+.k-specimen__files { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
+.k-specimen__bar .k-btn svg { transition: transform var(--dur) var(--ease); }
+.k-specimen__bar .k-btn[aria-expanded=true] svg { transform: rotate(180deg); }
+.k-specimen__code { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r) var(--r); background: var(--surface); }
+.k-specimen__code[hidden] { display: none; }
+.k-specimen__code pre { max-height: 60vh; margin: 0; padding: var(--s3) var(--s4) var(--s4); overflow: auto; border: 0; background: none; font: 500 13px/1.6 var(--mono); --ring-gap: calc(-1 * var(--ring-w)); }
+.k-specimen.is-open > .k-specimen__bar { border-radius: 0; border-bottom-color: var(--line-2); }
+.k-specimen--plain > .k-specimen__stage { padding: 0; border: 0; border-radius: 0; background: none; }
+.k-specimen--plain > .k-specimen__bar { margin-top: var(--s2); padding-left: 0; border-color: transparent; background: none; }
+.k-specimen--plain.is-open > .k-specimen__bar { border-color: transparent; }
+.k-specimen--plain > .k-specimen__code { border-top: 1px solid var(--line); border-radius: var(--r); }
+@media (max-width: 560px) { .k-specimen:not(.k-specimen--plain) > .k-specimen__stage { padding: var(--s4); } }

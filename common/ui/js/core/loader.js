@@ -13,6 +13,9 @@
      deps: module phải nạp trước. Thứ tự dòng = thứ tự init. */
   var MANIFEST = [
     { name: 'content', files: ['js/components/content.js'], sel: '[data-k-content]' },   // chạy trước, riêng (xem boot)
+    { name: 'specimen', files: ['js/components/code-block.js', 'js/components/specimen.js'], sel: '.k-specimen' },   // trước mọi component khác: chép HTML khi chưa ai dựng gì
+    { name: 'code-block', files: ['js/components/code-block.js'], sel: '.k-codeblock' },
+    { name: 'section-index', files: ['js/components/section-index.js'], sel: '[data-k-index]' },
     { name: 'theme', files: ['js/components/theme.js'], always: true },
     { name: 'glossary', files: ['glossary/core.js', 'glossary/common-terms.js'], sel: '.term, [data-term], [data-k-glossary-list]' },
     { name: 'math', files: ['js/components/math.js'], sel: hasMath },
@@ -25,6 +28,8 @@
     { name: 'dropdown', files: ['js/components/dropdown.js'], sel: 'select, [data-k-menu], .k-viz, [data-k-viz]' },   // .k-viz: hình hay tự dựng <select> trong KIT_READY
     { name: 'range', files: ['js/components/range.js'], sel: 'input.k-range' },
     { name: 'tabs', files: ['js/components/tabs.js'], sel: '.k-tabs' },
+    { name: 'toggle', files: ['js/components/toggle.js'], sel: '[data-k-toggle]' },
+    { name: 'token-sheet', files: ['js/components/token-sheet.js'], sel: '[data-k-tokens]' },
     { name: 'table-sheet', files: ['js/components/table-sheet.js'], sel: 'table.k-table, table[data-k-sort], table[data-k-filter], [data-k-glossary-list]' },
     { name: 'scroll-hint', files: ['js/components/scroll-hint.js'], sel: function (d) { return !!d.querySelector('.k-table, .k-formula, .k-viz, [data-k-scroll-x]') || hasMath(d); } },
     { name: 'glossary-list', files: ['js/components/glossary-list.js'], sel: '[data-k-glossary-list]', deps: ['glossary', 'table-sheet', 'tooltip'] },
