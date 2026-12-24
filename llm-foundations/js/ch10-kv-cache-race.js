@@ -13,7 +13,7 @@
     head: V.ui.btns([{ label: 'Step', act: 'step' }, { label: 'Play', act: 'play', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
     ui: [V.ui.controls([
       V.ui.range({ label: 'Prompt tokens P', min: 1, max: 50, step: 1, value: 4, attrs: { 'data-in': 'p' } }),
-      V.ui.range({ label: 'Generated tokens T', min: 1, max: 100, step: 1, value: 20, attrs: { 'data-in': 't' } }),
+      V.ui.range({ label: 'New tokens T', min: 1, max: 100, step: 1, value: 20, attrs: { 'data-in': 't' } }),
       ['label.k-control', ['span.k-control__label', 'Bytes per token (FP16)'], ['select.k-select', { 'data-in': 'cfg' },
         ['option', { value: '4718592' }, 'GPT-3 175B · 4.72 MB'], ['option', { value: '327680' }, '80L GQA-8 · 0.328 MB'], ['option', { value: '2621440' }, '80L MHA-64 · 2.62 MB']]]]),
     V.ui.readouts([['step', 'Step'], ['read', 'Attention reads this step'], ['mem', 'Cache memory']])]
@@ -36,12 +36,12 @@
   function num(n) { return n.toLocaleString('en-US'); }
 
   /* ---- DOM: hai làn + biểu đồ ---- */
-  var SHOW = 24, HEAD = 6;      // số ô tối đa của một làn; số ô đầu giữ lại khi gộp
+  var SHOW = 24, CUT = 20, HEAD = 6;      // số ô tối đa của một làn; số ô còn lại khi phải gộp (nhãn p34, t100 rộng hơn chữ thật); số ô đầu giữ lại
   function lane(title, key) {
-    var cells = h('div', { class: 'k-tokens k-mt-0 k-mb-0' });
+    var cells = h('div', { class: 'k-tokens k-mt-0 k-mb-0', style: 'align-content: flex-start' });
     var stat = function (name, k) { return h('div', null, [h('dt', null, name), h('dd', { 'data-k': k + key }, '—')]); };
-    return { cells: cells, box: h('div', { class: 'k-viz__panel' }, [h('p', { class: 'k-label' }, title),
-      h('dl', { class: 'k-readouts', style: 'padding: 0 0 var(--s2); border: 0' }, [stat('k,v computed this step', 'now'), stat('total', 'sum')]), cells]) };
+    var dl = h('dl', { class: 'k-readouts', style: 'padding: 0 0 var(--s2); border: 0' }, [stat('k,v computed this step', 'now'), stat('total', 'sum')]);
+    return { cells: cells, stat: dl, box: h('div', { class: 'k-viz__panel' }, [h('p', { class: 'k-label' }, title), dl, cells]) };
   }
   var A = lane('No cache · recompute all', 'A'), B = lane('KV cache · compute new only', 'B');
   stage.appendChild(h('div', { class: 'k-viz__panels', style: '--k-panel-min: 260px' }, [A.box, B.box]));
@@ -66,7 +66,7 @@
   }
   function drawLane(L, mode, P, t) {
     V.clear(L.cells);
-    var n = P + t, cut = n > SHOW ? n - SHOW + 1 : 0;       // số token gộp lại
+    var n = P + t, cut = n > SHOW ? n - CUT + 1 : 0;       // số token gộp lại
     for (var i = 0; i < n; i++) {
       var c = cell(i, mode, P, t);
       if (cut && i === HEAD) { c.textContent = '+' + cut + ' more'; c.style.setProperty('--c', c.classList.contains('is-active') ? 'var(--c2)' : 'var(--ink-4)'); i += cut - 1; }
@@ -149,4 +149,6 @@
   paint();
   V.onResize(chartBox, function () { drawChart(); }, { min: 8 });
   reserve();
+  V.hold([A.stat, B.stat], { nowA: '149', nowB: '50', sumA: '9,950', sumB: '149' });
+  V.hold(q(':scope > .k-readouts'), { step: '100 / 100 · decode', read: '149 cached k,v', mem: '703.1 MB = 149 × 4,718,592 B' });      // chữ dài nhất
 });

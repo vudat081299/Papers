@@ -427,7 +427,7 @@
         {
           "type": "formula",
           "label": "Sinusoidal positional encoding",
-          "tex": "\\begin{aligned}PE_{(pos,2i)}&=\\sin\\!\\left(\\frac{pos}{10000^{2i/d_{model}}}\\right)\\\\ PE_{(pos,2i+1)}&=\\cos\\!\\left(\\frac{pos}{10000^{2i/d_{model}}}\\right)\\end{aligned}",
+          "tex": "\\begin{aligned}PE_{(pos,2i)}&=\\sin\\!\\left(\\frac{pos}{10000^{2i/d_{model}}}\\right)\\\\[8pt] PE_{(pos,2i+1)}&=\\cos\\!\\left(\\frac{pos}{10000^{2i/d_{model}}}\\right)\\end{aligned}",
           "legend": [
             ["$pos$", "vị trí token: 0, 1, 2…"],
             ["$i$", "chỉ số cặp chiều; mỗi cặp là một sóng"],
@@ -487,12 +487,12 @@
                   "24",
                   "1024",
                   {"value": "302000000", "text": "≈302M"},
-                  "cộng embedding $50257\\cdot1024\\approx51$M → gần GPT-3 Medium 350M"
+                  "cộng embedding $50{,}257\\cdot1024\\approx51$M → gần GPT-3 Medium 350M"
                 ],
                 [
                   "GPT-3 175B",
                   "96",
-                  "12288",
+                  {"value": "12288", "text": "12,288"},
                   {"value": "173900000000", "text": "≈173.9B"},
                   "+ embedding token 0.62B + vị trí 0.03B ≈ 174.6B"
                 ]
@@ -577,8 +577,8 @@
               "variants": ["compact"],
               "head": ["Part", "2017 paper", "Common today"],
               "rows": [
-                ["Vị trí", "Sin/cos cộng vào embedding", "RoPE (rotary position embedding)"],
-                ["Chuẩn hoá", "LayerNorm, post-LN", "RMSNorm, pre-LN"],
+                ["Position", "Sin/cos cộng vào embedding", "RoPE (rotary position embedding)"],
+                ["Normalization", "LayerNorm, post-LN", "RMSNorm, pre-LN"],
                 ["FFN", "ReLU", "SwiGLU: thêm một nhánh cổng nhân vào, activation Swish"],
                 [
                   "Key/value",
@@ -586,7 +586,7 @@
                   "Multi-query / [[Grouped-Query Attention]] (chương 10) để giảm KV cache"
                 ],
                 [
-                  "Cách tính",
+                  "Computation",
                   "Tính thẳng ma trận $n\\times n$",
                   "FlashAttention: kết quả chính xác như cũ, tối ưu bộ nhớ"
                 ]
@@ -693,7 +693,7 @@
               "items": [
                 "WMT 2014 Anh→Đức: 28.4 [[BLEU]], hơn kết quả tốt nhất trước đó (kể cả ensemble) hơn 2 BLEU.",
                 "Anh→Pháp: 41.8 BLEU (single model) theo abstract và Table 2; mục 6.1 của cùng bản v7 ghi 41.0 — mâu thuẫn nội bộ của bài báo.",
-                "Big model train 3.5 ngày trên 8 GPU P100 (base: 12 giờ). Chi phí này thấp hơn nhiều các ensemble tốt nhất trước đó (Anh→Đức: 2.3·10¹⁹ so với 7.7·10¹⁹–1.8·10²⁰ FLOPs), nhưng ngang mô hình đơn GNMT + RL; bản base rẻ nhất, 3.3·10¹⁸.",
+                "Big model train 3.5 ngày trên 8 GPU P100 (base: 12 giờ). Chi phí này thấp hơn nhiều các ensemble tốt nhất trước đó (Anh→Đức: $2.3\\cdot10^{19}$ so với $7.7\\cdot10^{19}$–$1.8\\cdot10^{20}$ FLOPs), nhưng ngang mô hình đơn GNMT + RL; bản base rẻ nhất, $3.3\\cdot10^{18}$.",
                 "Còn thử phân tích cú pháp tiếng Anh: WSJ F1 91.3 / 92.7 (bán giám sát)."
               ]
             },
@@ -779,25 +779,25 @@
               "GNMT + RL",
               {"value": "24.6", "text": "24.6"},
               {"value": "39.92", "text": "39.92"},
-              {"value": "2.3e19", "text": "2.3·10¹⁹"}
+              {"value": "2.3e19", "text": "$2.3\\cdot10^{19}$"}
             ],
             [
               "ConvS2S",
               {"value": "25.16", "text": "25.16"},
               {"value": "40.46", "text": "40.46"},
-              {"value": "9.6e18", "text": "9.6·10¹⁸"}
+              {"value": "9.6e18", "text": "$9.6\\cdot10^{18}$"}
             ],
             [
               "MoE",
               {"value": "26.03", "text": "26.03"},
               {"value": "40.56", "text": "40.56"},
-              {"value": "2.0e19", "text": "2.0·10¹⁹"}
+              {"value": "2.0e19", "text": "$2.0\\cdot10^{19}$"}
             ],
             [
               "ConvS2S Ensemble",
               {"value": "26.36", "text": "26.36"},
               {"value": "41.29", "text": "41.29"},
-              {"value": "7.7e19", "text": "7.7·10¹⁹"}
+              {"value": "7.7e19", "text": "$7.7\\cdot10^{19}$"}
             ],
             {
               "hl": true,
@@ -805,7 +805,7 @@
                 "**Transformer (base)**",
                 {"value": "27.3", "text": "27.3"},
                 {"value": "38.1", "text": "38.1"},
-                {"value": "3.3e18", "text": "3.3·10¹⁸"}
+                {"value": "3.3e18", "text": "$3.3\\cdot10^{18}$"}
               ]
             },
             {
@@ -814,7 +814,7 @@
                 "**Transformer (big)**",
                 {"value": "28.4", "text": "28.4"},
                 {"value": "41.8", "text": "41.8"},
-                {"value": "2.3e19", "text": "2.3·10¹⁹"}
+                {"value": "2.3e19", "text": "$2.3\\cdot10^{19}$"}
               ]
             }
           ],
@@ -866,7 +866,7 @@
           "q": "5. Ước lượng số parameter của mô hình 24 block, $d_{model}=1024$ (bỏ embedding).",
           "options": ["≈ 12.6M", "≈ 25M", "≈ 100M", "≈ 302M"],
           "correct": 3,
-          "explain": "Mỗi block có $12d^2$ parameter (attention $4d^2$ + FFN $8d^2$ khi $d_{ff}=4d$), nên tổng là $12\\cdot24\\cdot1024^2\\approx302$M. ≈12.6M là chỉ đếm một block ($12\\cdot1024^2$), quên nhân 24; ≈25M là $24\\cdot1024^2$ — quên hệ số 12; ≈100M là quên phần FFN ($4d^2$ thay vì $12d^2$ mỗi block). Cộng embedding $50257\\cdot1024\\approx51$M thì gần GPT-3 Medium 350M."
+          "explain": "Mỗi block có $12d^2$ parameter (attention $4d^2$ + FFN $8d^2$ khi $d_{ff}=4d$), nên tổng là $12\\cdot24\\cdot1024^2\\approx302$M. ≈12.6M là chỉ đếm một block ($12\\cdot1024^2$), quên nhân 24; ≈25M là $24\\cdot1024^2$ — quên hệ số 12; ≈100M là quên phần FFN ($4d^2$ thay vì $12d^2$ mỗi block). Cộng embedding $50{,}257\\cdot1024\\approx51$M thì gần GPT-3 Medium 350M."
         }
       ]
     },
@@ -879,6 +879,7 @@
         {
           "type": "flow",
           "arrows": true,
+          "numbered": false,
           "items": [
             {
               "title": "Previous",

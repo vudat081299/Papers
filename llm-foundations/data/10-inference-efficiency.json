@@ -69,7 +69,7 @@
           "rows": [
             ["10", "10", "145", "19"],
             ["100", "100", "14,950", "199"],
-            {"hl": true, "cells": ["1000", "1000", "1,499,500", "1,999"]}
+            {"hl": true, "cells": ["1,000", "1,000", "1,499,500", "1,999"]}
           ],
           "sheet": true
         },
@@ -78,7 +78,7 @@
         "Mỗi token cần lưu $k$ và $v$ ở mọi layer. Với GPT-3 175B (96 layer, 96 head × 128 chiều = 12,288), lưu bằng [[FP16]] (2 byte mỗi số):",
         {
           "type": "math",
-          "tex": "\\begin{aligned}&2\\ (k,v)\\times96\\ \\text{layer}\\times12288\\times2\\ \\text{byte}\\\\&\\approx4.72\\ \\text{MB/token}\\end{aligned}"
+          "tex": "\\begin{aligned}&2\\ (k,v)\\times96\\ \\text{layer}\\times12{,}288\\times2\\ \\text{byte}\\\\&\\approx4.72\\ \\text{MB/token}\\end{aligned}"
         },
         "Một chuỗi đầy 2048 token ≈ **9.66 GB** — chỉ cho cache, chưa kể weight, và nhân thêm theo số người dùng cùng lúc. (GB trong chương này = $10^9$ byte.)",
         {
@@ -256,7 +256,7 @@
         "Lấy lại 8 số ở trên, đổi một số ($0.05$) thành $8.0$ — một [[Outlier]], tức giá trị lớn bất thường. Max mới là 8 → scale INT4 $=8/7\\approx1.14$: mọi số khác ($|x|\\le0.5$) đều làm tròn về **0**. Cả nhóm dùng chung một scale, nên một giá trị bất thường phá hỏng cả nhóm.",
         "Outlier mà bài LLM.int8() phát hiện trong LLM nằm ở **activation**, không phải ở weight. Weight là các số cố định đã học. Activation là các số \"chảy qua\" mạng khi chạy: vector của từng token ở mỗi layer, tức đầu vào $X$ của mỗi phép nhân ma trận $XW$.",
         "Bài LLM.int8() (Dettmers et al. 2022, §1, §3.2 và §4) đo activation của nhiều mô hình cỡ khác nhau. Từ khoảng 6.7B parameter, một vài chiều (cột) của $X$ có giá trị lớn tới khoảng 20 lần các chiều khác, xuất hiện ở mọi layer. Ở 6.7B có khoảng 150,000 outlier mỗi chuỗi, nhưng chúng chỉ nằm trong 6 chiều, khoảng 0.1% số chiều.",
-        "Vì sao điều này làm hỏng phép nhân 8 bit: muốn nhân $XW$ bằng số nguyên thì phải lượng tử hoá cả $X$, và mỗi hàng của $X$ (một token) dùng chung một scale. Hàng nào chứa outlier thì scale bị kéo lớn, các số bình thường chỉ còn dùng vài mức gần 0, số nhỏ thì thành 0. Hình dưới cho thấy điều này: ở 8 bit, bảy số còn lại chỉ dùng các mức từ −8 tới 8 trong dải −127…127; ở 4 bit, chúng thành 0 hết. Cách của LLM.int8(): tách các chiều có giá trị $|x|\\ge6$ ra, nhân phần đó ở 16 bit cùng các hàng tương ứng của $W$; 99.9% còn lại nhân ở 8 bit.",
+        "Vì sao điều này làm hỏng phép nhân 8 bit: muốn nhân $XW$ bằng số nguyên thì phải lượng tử hoá cả $X$, và mỗi hàng của $X$ (một token) dùng chung một scale. Hàng nào chứa outlier thì scale bị kéo lớn, các số bình thường chỉ còn dùng vài mức gần 0, số nhỏ thì thành 0. Hình dưới cho thấy điều này: ở 8 bit, bảy số còn lại chỉ dùng các mức từ −8 tới 8 trong dải −127…⁠127; ở 4 bit, chúng thành 0 hết. Cách của LLM.int8(): tách các chiều có giá trị $|x|\\ge6$ ra, nhân phần đó ở 16 bit cùng các hàng tương ứng của $W$; 99.9% còn lại nhân ở 8 bit.",
         {
           "type": "viz",
           "id": "viz-quantize-vector",
@@ -358,7 +358,7 @@
       "type": "section",
       "id": "mechanism",
       "level": 2,
-      "title": "How it works: one generation pass",
+      "title": "How it works, step by step",
       "toc": "How it works",
       "blocks": [
         "Ba mẹo có thể cùng có mặt trong một LLM: KV cache gần như luôn có, còn quantization và MoE thì tuỳ mô hình. Bấm Next để đi qua một lượt có đủ cả ba.",
@@ -517,7 +517,7 @@
           "blocks": [
             {
               "type": "table",
-              "variants": ["compact"],
+              "variants": ["compact", "nowrap"],
               "num": [1, 2],
               "head": ["Format", "Exponent bits", "Mantissa bits", "Note"],
               "rows": [
@@ -948,10 +948,11 @@
         {
           "type": "flow",
           "arrows": true,
+          "numbered": false,
           "items": [
             {
               "title": "Previous",
-              "text": "[Chương 06 Self-Attention & Transformer](06-transformer.html): K, V, attention, FFN, causal mask là lý do cache đúng; [Chương 07 Pre-training](07-pretraining.html): sinh tuần tự từng token; [Chương 08 Scaling Laws](08-scaling-laws.html): đếm parameter, compute — MoE thay đổi phép đếm; [Chương 01 Neural Network](01-neural-network.html): FFN = MLP."
+              "text": "[06 Self-Attention & Transformer](06-transformer.html): K, V, attention, FFN, causal mask là lý do cache đúng; [07 Pre-training](07-pretraining.html): sinh tuần tự từng token; [08 Scaling Laws](08-scaling-laws.html): đếm parameter, compute — MoE thay đổi phép đếm; [01 Neural Network](01-neural-network.html): FFN = MLP."
             },
             {
               "title": "This chapter",

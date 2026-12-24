@@ -161,4 +161,5 @@
   });
   build();
   V.onResize(stage, build, { key: function () { return V.innerW(svgBox, 250, 720); } });
+  V.hold(q('.k-readouts'), { scale: '0.071429 | 0.068571', mse: '1.0·10⁻⁶', mem: '80 bit (8×8 + 16×2 scale) vs 128 bit FP16' });      // chữ dài nhất, để đổi số nhóm thì phần dưới không nhảy
 });

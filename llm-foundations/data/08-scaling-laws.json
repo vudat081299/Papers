@@ -51,7 +51,7 @@
      "text": "Log-log plots and power laws"
     },
     "Trước hết, một mẹo vẽ đồ thị. Trên trục số thường, mỗi vạch cách nhau một lượng **cộng thêm** bằng nhau: 0, 10, 20, 30… Trên trục **log**, mỗi vạch cách nhau một lần **nhân** bằng nhau: 1, 10, 100, 1000… Trục log giúp vẽ chung số rất nhỏ và số rất lớn trên một hình. [[log-log-plot|Đồ thị log-log]] là đồ thị có **cả hai** trục là trục log.",
-    "[[Power law]] (luật luỹ thừa) là dạng quan hệ $L=(N_c/N)^{\\alpha_N}$: $N$ tăng thì $L$ giảm, nhưng giảm theo **tỉ lệ**, không theo lượng cố định. Kaplan đo được $\\alpha_N\\approx0.076$ và $N_c\\approx8.8\\times10^{13}$. Ở đây $L$ là [[Cross-Entropy Loss]] (đơn vị nat/token, nat là đơn vị khi dùng log tự nhiên; càng nhỏ càng đoán chữ giỏi). Tính thử:",
+    "[[Power law]] (luật luỹ thừa) là dạng quan hệ $L=(N_c/N)^{\\alpha_N}$: $N$ tăng thì $L$ giảm, nhưng giảm theo **tỉ lệ**, không theo lượng cố định. Kaplan đo được $\\alpha_N\\approx0.076$ và $N_c\\approx8.8\\cdot10^{13}$. Ở đây $L$ là [[Cross-Entropy Loss]] (đơn vị nat/token, nat là đơn vị khi dùng log tự nhiên; càng nhỏ càng đoán chữ giỏi). Tính thử:",
     {
      "type": "table",
      "variants": [
@@ -61,8 +61,8 @@
       1
      ],
      "head": [
-      "$N$ (non-embedding parameters)",
-      "$L(N)$ (nat/token)",
+      "$N$\n{small|non-embedding parameters}",
+      "$L(N)$\n{small|nat/token}",
       "Measured or extrapolated?"
      ],
      "rows": [
@@ -99,7 +99,7 @@
      "title": "Note · the last two rows are extrapolated",
      "kind": "warn",
      "blocks": [
-      "Kaplan chỉ đo $N$ từ khoảng $10^3$ đến $1.5\\times10^9$; các dòng $10^{10}$ và $10^{11}$ là **ngoại suy** (kéo dài đường kẻ ra ngoài vùng có số liệu). Chính bài báo (§6.3) cũng cho rằng luật phải chững lại: ngôn ngữ luôn có phần không đoán trước được, nên loss không thể xuống 0. Kéo dài các luật ra xa thì chúng mâu thuẫn nhau quanh $10^{12}$ parameter (loss ~1.7 nat/token), nên phải gãy ở đó hoặc sớm hơn; bài ghi rõ mốc này có thể lệch cả chục lần. Dòng $10^{11}$ ra 1.67, đã thấp hơn mốc ~1.7 ấy — thêm một lý do để không tin ngoại suy xa."
+      "Kaplan chỉ đo $N$ từ khoảng $10^3$ đến $1.5\\cdot10^9$; các dòng $10^{10}$ và $10^{11}$ là **ngoại suy** (kéo dài đường kẻ ra ngoài vùng có số liệu). Chính bài báo (§6.3) cũng cho rằng luật phải chững lại: ngôn ngữ luôn có phần không đoán trước được, nên loss không thể xuống 0. Kéo dài các luật ra xa thì chúng mâu thuẫn nhau quanh $10^{12}$ parameter (loss ~1.7 nat/token), nên phải gãy ở đó hoặc sớm hơn; bài ghi rõ mốc này có thể lệch cả chục lần. Dòng $10^{11}$ ra 1.67, đã thấp hơn mốc ~1.7 ấy — thêm một lý do để không tin ngoại suy xa."
      ]
     },
     "Mỗi lần **nhân 10** parameter, loss chỉ **nhân với** $10^{-0.076}\\approx0.84$ (giảm ~16%). Nhân đôi: nhân $2^{-0.076}\\approx0.95$. Trên trục thường, đường cong thoải dần; trên trục log-log nó thành **đường thẳng** có độ dốc $-0.076$ — vì lấy log hai vế cho $\\log L = \\alpha_N\\log N_c - \\alpha_N\\log N$, đúng dạng \"$y = k - \\alpha_N x$\" của một đường thẳng.",
@@ -116,12 +116,12 @@
        "type": "details",
        "summary": "About this figure",
        "blocks": [
-        "Đoạn trên $1.5\\times10^9$ là ngoại suy (nét đứt, nền gạch chéo); vòng tròn §6.3 đánh dấu mốc mà bài báo cho rằng xu hướng phải chững lại (nó không nằm trên đường vì suy từ hai luật khác: theo compute và theo dữ liệu).",
+        "Đoạn trên $1.5\\cdot10^9$ là ngoại suy (nét đứt, nền gạch chéo); vòng tròn §6.3 đánh dấu mốc mà bài báo cho rằng xu hướng phải chững lại (nó không nằm trên đường vì suy từ hai luật khác: theo compute và theo dữ liệu).",
         "Chỉ $\\alpha_N=0.076$ là số đo được; giá trị khác giữ nguyên $N_c$, chỉ để xem độ dốc đổi, nên cả đường chuyển sang nét đứt và vòng tròn ẩn đi. Hằng số chỉ đúng với dữ liệu WebText2 và [[tokenizer]] của bài."
        ]
       }
      ],
-     "alt": "Với $\\alpha_N=0.076$: $L(10^6)=4.02$; $L(10^7)=3.37$; $L(10^8)=2.83$; $L(10^9)=2.38$; $L(10^{10})=1.99$; $L(10^{11})=1.67$ nat/token. Mỗi bước ×10 nhân loss với 0.839. Trên trục log-log các điểm nằm trên một đường thẳng độ dốc −0.076; trên trục thường đường rơi rất nhanh gần $N=0$ rồi gần như nằm ngang. Từ $1.5\\times10^9$ trở lên là ngoại suy."
+     "alt": "Với $\\alpha_N=0.076$: $L(10^6)=4.02$; $L(10^7)=3.37$; $L(10^8)=2.83$; $L(10^9)=2.38$; $L(10^{10})=1.99$; $L(10^{11})=1.67$ nat/token. Mỗi bước ×10 nhân loss với 0.839. Trên trục log-log các điểm nằm trên một đường thẳng độ dốc −0.076; trên trục thường đường rơi rất nhanh gần $N=0$ rồi gần như nằm ngang. Từ $1.5\\cdot10^9$ trở lên là ngoại suy."
     },
     {
      "type": "h3",
@@ -150,15 +150,15 @@
         "GPT-3: $N=175$B, $D=300$B token.",
         {
          "type": "math",
-         "tex": "6\\times175\\text{B}\\times300\\text{B}\\approx3.15\\times10^{23}\\ \\text{FLOPs}"
+         "tex": "6\\times175\\text{B}\\times300\\text{B}\\approx3.15\\cdot10^{23}\\ \\text{FLOPs}"
         },
-        "Bài GPT-3 ghi 3.14·10²³ — công thức nhanh khớp tới chữ số thứ hai."
+        "Bài GPT-3 ghi $3.14\\cdot10^{23}$ — công thức nhanh khớp tới chữ số thứ hai."
        ]
       },
       {
        "label": "3 · Chinchilla vs Gopher",
        "blocks": [
-        "Chinchilla: $6\\times70\\text{B}\\times1.4\\text{T}\\approx5.9\\times10^{23}$. Bài Chinchilla dùng 5.76·10²³ cho Gopher (bài Gopher gốc ghi 6.31·10²³; $6ND$ cho 5.04·10²³) — \"cùng ngân sách\".",
+        "Chinchilla: $6\\times70\\text{B}\\times1.4\\text{T}\\approx5.9\\cdot10^{23}$. Bài Chinchilla dùng $5.76\\cdot10^{23}$ cho Gopher (bài Gopher gốc ghi $6.31\\cdot10^{23}$; $6ND$ cho $5.04\\cdot10^{23}$) — \"cùng ngân sách\".",
         {
          "type": "table",
          "variants": [
@@ -339,7 +339,7 @@
        "blocks": [
         {
          "type": "h4",
-         "text": "Gopher's budget of $5.76\\times10^{23}$"
+         "text": "Gopher's budget of $5.76\\cdot10^{23}$"
         },
         "$N\\approx69$B, $D\\approx1.39$T token — đúng cỡ Chinchilla."
        ]
@@ -384,7 +384,7 @@
         "Point",
         "N",
         "D",
-        "D / N",
+        "D/N",
         "L̂"
        ],
        "rows": [],
@@ -401,13 +401,13 @@
        "blocks": [
         "Đường mờ là các ngân sách khác (mỗi bậc 10), đường chấm nối đáy của chúng. Bấm *Zoom to minimum* để nhìn toàn cảnh hoặc phóng to đáy.",
         "Hình dùng đúng hệ số in trong bài nên đáy ra ~32B, trong khi bài báo ghi ~40B vì các hệ số in đã được làm tròn (xem [Deep dive](#deep-dive), khối \"Approach 3: why the printed coefficients give 32B, not 40B\").",
-        "Chấm ◆ là mô hình thật, đặt ở $(N, \\hat L(N, D_{\\text{thật}}))$, sáng rõ khi ngân sách đang chọn gần compute $6ND$ của nó. Gopher: $6ND$ = 5.04·10²³, thấp hơn số 5.76·10²³ mà bài Chinchilla dùng, nên chấm hơi lệch khỏi đường ngân sách Gopher."
+        "Chấm ◆ là mô hình thật, đặt ở $(N, \\hat L(N, D_{\\text{thật}}))$, sáng rõ khi ngân sách đang chọn gần compute $6ND$ của nó. Gopher: $6ND$ = $5.04\\cdot10^{23}$, thấp hơn số $5.76\\cdot10^{23}$ mà bài Chinchilla dùng, nên chấm hơi lệch khỏi đường ngân sách Gopher."
        ]
       }
      ],
      "alt": [
-      "Công thức: $\\hat L(N,D)=1.69+406.4/N^{0.34}+410.7/D^{0.28}$ với $D=C/(6N)$. Tại $C=5.76\\times10^{23}$: cực tiểu $N_{opt}\\approx32.2$B, $D\\approx2.98$T, $\\hat L\\approx1.931$; điểm 20 token/param: $N\\approx69.3$B, $D\\approx1.39$T, $\\hat L\\approx1.937$. Trên cùng đường: 10B → 1.947, 40B → 1.931, 70B → 1.938, 175B → 1.963, 280B → 1.984, 530B → 2.021.",
-      "Tại $C=10^{21}$: $N_{opt}\\approx1.8$B ($D/N\\approx50$); điểm 20 token/param $N\\approx2.9$B, $\\hat L\\approx2.335$. Mô hình thật: GPT-3 (175B, 300B, $6ND=3.15\\times10^{23}$) $\\hat L=2.002$; Gopher (280B, 300B, $5.04\\times10^{23}$) $\\hat L=1.993$; Chinchilla (70B, 1.4T, $5.88\\times10^{23}$) $\\hat L=1.937$. Kết luận bằng lời: mục \"Kaplan vs Chinchilla\" và \"Rule of thumb: 20 tokens per parameter\" ở trên."
+      "Công thức: $\\hat L(N,D)=1.69+406.4/N^{0.34}+410.7/D^{0.28}$ với $D=C/(6N)$. Tại $C=5.76\\cdot10^{23}$: cực tiểu $N_{opt}\\approx32.2$B, $D\\approx2.98$T, $\\hat L\\approx1.931$; điểm 20 token/param: $N\\approx69.3$B, $D\\approx1.39$T, $\\hat L\\approx1.937$. Trên cùng đường: 10B → 1.947, 40B → 1.931, 70B → 1.938, 175B → 1.963, 280B → 1.984, 530B → 2.021.",
+      "Tại $C=10^{21}$: $N_{opt}\\approx1.8$B ($D/N\\approx50$); điểm 20 token/param $N\\approx2.9$B, $\\hat L\\approx2.335$. Mô hình thật: GPT-3 (175B, 300B, $6ND=3.15\\cdot10^{23}$) $\\hat L=2.002$; Gopher (280B, 300B, $5.04\\cdot10^{23}$) $\\hat L=1.993$; Chinchilla (70B, 1.4T, $5.88\\cdot10^{23}$) $\\hat L=1.937$. Kết luận bằng lời: mục \"Kaplan vs Chinchilla\" và \"Rule of thumb: 20 tokens per parameter\" ở trên."
      ]
     }
    ]
@@ -479,7 +479,7 @@
       ],
       [
        "$C_{min}$",
-       "compute tối thiểu (PF-day; 1 PF-day $=8.64\\times10^{19}$ FLOPs)"
+       "compute tối thiểu (PF-day; 1 PF-day $=8.64\\cdot10^{19}$ FLOPs)"
       ],
       [
        "$\\alpha_N,\\ \\alpha_D,\\ \\alpha_C^{min}$",
@@ -487,7 +487,7 @@
       ],
       [
        "$N_c,\\ D_c,\\ C_c^{min}$",
-       "$\\approx8.8\\times10^{13}$; $\\approx5.4\\times10^{13}$; $\\approx3.1\\times10^{8}$"
+       "$\\approx8.8\\cdot10^{13}$; $\\approx5.4\\cdot10^{13}$; $\\approx3.1\\cdot10^{8}$"
       ]
      ],
      "say": "Đọc thành lời: loss bằng một hằng số chia cho đại lượng đang tăng, mũ một số nhỏ. Mũ càng nhỏ, loss giảm càng chậm. Các hằng số $N_c, D_c$ phụ thuộc tokenizer và dữ liệu, không có ý nghĩa cơ bản."
@@ -502,7 +502,7 @@
     {
      "type": "formula",
      "label": "Hoffmann et al. 2022, Eq. 10",
-     "tex": "\\begin{gathered}\\hat L(N,D)=E+\\frac{A}{N^{\\alpha}}+\\frac{B}{D^{\\beta}}\\\\[6pt] E=1.69,\\ A=406.4,\\ B=410.7,\\ \\alpha=0.34,\\ \\beta=0.28\\end{gathered}",
+     "tex": "\\begin{gathered}\\hat L(N,D)=E+\\frac{A}{N^{\\alpha}}+\\frac{B}{D^{\\beta}}\\\\[6pt] E=1.69,\\ A=406.4,\\ B=410.7\\\\[2pt] \\alpha=0.34,\\ \\beta=0.28\\end{gathered}",
      "legend": [
       [
        "$E$",
@@ -528,7 +528,7 @@
     {
      "type": "formula",
      "label": "Compute-optimal allocation",
-     "tex": "\\begin{aligned}N_{opt}(C)&=G\\left(\\frac C6\\right)^{a},\\quad D_{opt}(C)=G^{-1}\\left(\\frac C6\\right)^{b}\\\\[6pt] a&=\\frac{\\beta}{\\alpha+\\beta},\\quad b=\\frac{\\alpha}{\\alpha+\\beta},\\quad G=\\left(\\frac{\\alpha A}{\\beta B}\\right)^{\\frac{1}{\\alpha+\\beta}}\\end{aligned}",
+     "tex": "\\begin{aligned}N_{opt}(C)&=G\\left(\\frac C6\\right)^{a}\\\\[6pt] D_{opt}(C)&=G^{-1}\\left(\\frac C6\\right)^{b}\\\\[6pt] a&=\\frac{\\beta}{\\alpha+\\beta},\\quad b=\\frac{\\alpha}{\\alpha+\\beta}\\\\[6pt] G&=\\left(\\frac{\\alpha A}{\\beta B}\\right)^{\\frac{1}{\\alpha+\\beta}}\\end{aligned}",
      "legend": [
       [
        "$a,\\ b$",
@@ -646,7 +646,7 @@
      "deep": true,
      "blocks": [
       "Hình IsoFLOP ở trên dùng đúng các số in ở Eq. 10 ($E=1.69$, $A=406.4$, $B=410.7$, $\\alpha=0.34$, $\\beta=0.28$), và ra $N_{opt}\\approx32$B ở ngân sách Gopher. Bài báo ghi ~40B cho Approach 3 (Figure 4; Table A3 cũng nhất quán với ~40B) và ~63–67B cho Approach 1/2. Chênh lệch 32B với 40B là do **làm tròn hệ số**: ghi chú trong nguồn TeX của bài (arXiv v1) có $\\alpha\\approx0.3392$, $\\beta\\approx0.2849$; thay vào thì ra ~40B và $a=\\beta/(\\alpha+\\beta)\\approx0.46$, khớp bài báo (với số đã làm tròn, $a=0.452$). [Besiroglu et al., 2024](https://arxiv.org/abs/2404.10102) còn thấy bước khớp của Approach 3 dừng trước khi hội tụ; khớp lại thì kết quả phù hợp với Approach 1/2. Hình chỉ để hiểu hình dạng bài toán, không để chọn cỡ mô hình thật.",
-      "Với các hệ số in trong bài, tỉ lệ $D/N$ tối ưu tăng dần theo $C$ (≈32 ở $10^{19}$, ≈93 ở $5.76\\times10^{23}$; hệ số chưa làm tròn cho ≈59 ở ngân sách sau) — khác quy tắc 20 của Approach 1.",
+      "Với các hệ số in trong bài, tỉ lệ $D/N$ tối ưu tăng dần theo $C$ (≈32 ở $10^{19}$, ≈93 ở $5.76\\cdot10^{23}$; hệ số chưa làm tròn cho ≈59 ở ngân sách sau) — khác quy tắc 20 của Approach 1.",
       "Bài cũng nói Approach 3 cho mô hình tối ưu nhỏ hơn Approach 1/2, do độ cong âm của biên tối ưu và cách loss Huber giảm ảnh hưởng của các điểm compute thấp. Khi cần con số, dùng Table 3 (Approach 1, ở mục [Data tables](#tables))."
      ]
     },
@@ -1148,7 +1148,7 @@
     {
      "type": "h3",
      "id": "table-mmlu",
-     "toc": "MMLU results",
+     "toc": "MMLU 5-shot",
      "text": "MMLU 5-shot (Chinchilla Table 6)"
     },
     {
@@ -1233,14 +1233,14 @@
     },
     {
      "type": "quiz",
-     "q": "2. Ngân sách $C=1.2\\times10^{22}$ FLOPs. Theo quy tắc 20 token/param, $N$ và $D$ khoảng bao nhiêu?",
+     "q": "2. Ngân sách $C=1.2\\cdot10^{22}$ FLOPs. Theo quy tắc 20 token/param, $N$ và $D$ khoảng bao nhiêu?",
      "options": [
       "$N\\approx10\\text{B}$, $D\\approx200\\text{B}$",
       "$N\\approx100\\text{B}$, $D\\approx20\\text{B}$",
       "$N\\approx2\\text{B}$, $D\\approx1\\text{T}$"
      ],
      "correct": 0,
-     "explain": "$N=\\sqrt{C/120}=\\sqrt{10^{20}}=10^{10}=10$B, $D=20N=200$B — khớp Table 3 (10B ↔ 205.1B token, 1.23e22 FLOPs). Hai phương án kia cũng cho $6ND\\approx1.2\\times10^{22}$, nhưng sai tỉ lệ: 100B / 20B chỉ 0.2 token/param (mô hình quá to so với dữ liệu); 2B / 1T là 500 token/param, xa mức 20."
+     "explain": "$N=\\sqrt{C/120}=\\sqrt{10^{20}}=10^{10}=10$B, $D=20N=200$B — khớp Table 3 (10B ↔ 205.1B token, $1.23\\cdot10^{22}$ FLOPs). Hai phương án kia cũng cho $6ND\\approx1.2\\cdot10^{22}$, nhưng sai tỉ lệ: 100B / 20B chỉ 0.2 token/param (mô hình quá to so với dữ liệu); 2B / 1T là 500 token/param, xa mức 20."
     },
     {
      "type": "quiz",
@@ -1288,6 +1288,7 @@
     {
      "type": "flow",
      "arrows": true,
+     "numbered": false,
      "items": [
       {
        "title": "Previous",
@@ -1304,7 +1305,7 @@
       },
       {
        "title": "Later",
-       "text": "[10](10-inference-efficiency.html): mô hình to đắt khi chạy → quantization, KV cache; MoE tăng parameter mà không tăng compute mỗi token — một cách \"lách\" scaling."
+       "text": "[10 KV Cache, Quantization & MoE](10-inference-efficiency.html): mô hình to đắt khi chạy → quantization, KV cache; MoE tăng parameter mà không tăng compute mỗi token — một cách \"lách\" scaling."
       }
      ]
     }

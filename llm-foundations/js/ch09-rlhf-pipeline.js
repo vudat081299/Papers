@@ -82,4 +82,5 @@
     st.step = 1; paint();
   });
   paint();
+  V.hold(q('.k-readouts'), { stage: STAGE[1], human: HUMAN[2], trained: TRAINED[0], pairs: 'C(9,2) = 9·8/2 = 36' });      // chữ dài nhất, để bấm Next không đẩy phần dưới
 });

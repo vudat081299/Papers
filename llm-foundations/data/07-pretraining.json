@@ -11,7 +11,7 @@
         "stars": 5,
         "starsLabel": "Learning priority 5 of 5",
         "readtime": true,
-        "items": ["{en|Paper: Radford et al., 2018 · Brown et al., 2020}"]
+        "items": ["{en|Papers: Radford et al., 2018 · Brown et al., 2020}"]
       }
     },
     {
@@ -255,7 +255,7 @@
           "legend": [
             ["$\\mathrm{PPL}$", "\"mô hình phân vân giữa khoảng bao nhiêu lựa chọn\""]
           ],
-          "say": "Đọc thành lời: lấy e mũ loss trung bình. Loss 0.195 ↔ [[Perplexity]] 1.22. Đoán đều trên 50,257 token (kích thước vocabulary của GPT-2, GPT-3 dùng lại; nguồn: bài GPT-2, Radford et al. 2019) ↔ loss $\\ln50257=10.82$ nat (nat: đơn vị của loss khi dùng log tự nhiên; 1 nat ≈ 1.44 bit)."
+          "say": "Đọc thành lời: lấy e mũ loss trung bình. Loss 0.195 ↔ [[Perplexity]] 1.22. Đoán đều trên 50,257 token (kích thước vocabulary của GPT-2, GPT-3 dùng lại; nguồn: bài GPT-2, Radford et al. 2019) ↔ loss $\\ln50{,}257=10.82$ nat (nat: đơn vị của loss khi dùng log tự nhiên; 1 nat ≈ 1.44 bit)."
         },
         {"type": "h3", "id": "finetune-eq", "toc": "Fine-tuning objective", "text": "Supervised fine-tuning objective"},
         {
@@ -294,17 +294,17 @@
                   "Architecture",
                   "12 layer decoder-only, $d_{model}=768$, 12 head, FFN 3072; GELU; positional embedding học được"
                 ],
-                ["Optimizer", "Adam, lr tối đa 2.5e-4 (tăng tuyến tính 2000 bước đầu rồi cosine về 0)"],
+                ["Optimizer", "Adam, lr tối đa $2.5\\cdot10^{-4}$ (tăng tuyến tính 2000 bước đầu rồi cosine về 0)"],
                 ["Pre-train", "100 epoch, batch 64 chuỗi × 512 token"],
                 ["Tokenizer", "[[BPE]] 40,000 merges"],
                 [
                   "Init",
                   "weight rút từ phân phối chuẩn $\\mathcal N(0,\\,0.02^2)$: trung bình 0, độ lệch chuẩn 0.02"
                 ],
-                ["Fine-tune", "lr 6.25e-5, batch 32, 3 epoch, dropout 0.1 ở classifier, warmup 0.2%"]
+                ["Fine-tune", "lr $6.25\\cdot10^{-5}$, batch 32, 3 epoch, dropout 0.1 ở classifier, warmup 0.2%"]
               ]
             },
-            "Bài báo **không** ghi số parameter. Ước lượng của chúng tôi: $12\\cdot12\\cdot768^2+40478\\cdot768+512\\cdot768\\approx116$M (40,478 là kích thước vocabulary trong mã nguồn GPT-1 do OpenAI công bố, bài báo không ghi; con số hay được nhắc là 117M)."
+            "Bài báo **không** ghi số parameter. Ước lượng của chúng tôi: $12\\cdot12\\cdot768^2+40{,}478\\cdot768+512\\cdot768\\approx116$M (40,478 là kích thước vocabulary trong mã nguồn GPT-1 do OpenAI công bố, bài báo không ghi; con số hay được nhắc là 117M)."
           ]
         },
         {
@@ -351,7 +351,7 @@
           "summary": "GPT-3: architecture and compute (§2)",
           "deep": true,
           "blocks": [
-            "Kiến trúc như GPT-2 (pre-LN, khởi tạo sửa đổi, tokenization reversible) + xen kẽ dense và locally banded sparse attention. 8 kích cỡ ([bảng dữ liệu](#table-gpt3)), cùng 300B token. Compute của 175B: 3.14·10²³ [[FLOPs]] ≈ 3640 PF-day (Table D.1). Kiểm bằng $6ND$:",
+            "Kiến trúc như GPT-2 (pre-LN, khởi tạo sửa đổi, tokenization reversible) + xen kẽ dense và locally banded sparse attention. 8 kích cỡ ([bảng dữ liệu](#table-gpt3)), cùng 300B token. Compute của 175B: $3.14\\cdot10^{23}$ [[FLOPs]] ≈ 3640 PF-day (Table D.1). Kiểm bằng $6ND$:",
             {"type": "math", "tex": "6ND=6\\cdot175\\text{B}\\cdot300\\text{B}=3.15\\cdot10^{23}"},
             "Đọc là: mỗi token đi qua mỗi parameter tốn khoảng 6 phép tính (2 forward + 4 backward); $N$ là số parameter, $D$ số token train.",
             "Siêu tham số train dùng chung cho mọi cỡ GPT-3 (Phụ lục B; learning rate và batch của từng cỡ: [bảng dữ liệu](#table-gpt3)):",
@@ -615,7 +615,7 @@
             "$d_{model}$",
             "$n_{heads}$",
             "$d_{head}$",
-            "Batch (tokens)",
+            "Batch",
             "Learning rate"
           ],
           "rows": [
@@ -695,7 +695,7 @@
                 "**GPT-3 175B**",
                 {"value": "175000000000", "text": "175.0B"},
                 "96",
-                "12288",
+                {"value": "12288", "text": "12,288"},
                 "96",
                 "128",
                 {"value": "3200000", "text": "3.2M"},
@@ -707,7 +707,7 @@
         {
           "type": "p",
           "class": "k-muted",
-          "text": "\\* Ô $d_{model}=5140$ của 13B là đúng như in trong bài; $40\\times128=5120$ nên có thể là lỗi in. Dòng XL cũng chép đúng như in, dù $24\\times128=3072$ không bằng $d_{model}=2048$. Mọi mô hình dùng $n_{ctx}=2048$, $d_{ff}=4d_{model}$."
+          "text": "\\* Ô $d_{model}=5140$ của 13B là đúng như in trong bài; $40\\times128=5120$ nên có thể là lỗi in. Dòng XL cũng chép đúng như in, dù $24\\times128=3072$ không bằng $d_{model}=2048$. Mọi mô hình dùng $n_{ctx}=2048$, $d_{ff}=4d_{model}$. Batch tính bằng token."
         },
         {"type": "h3", "id": "table-gpt1-gpt3", "toc": "GPT-1 vs GPT-3", "text": "GPT-1 vs GPT-3"},
         {
@@ -715,7 +715,7 @@
           "variants": ["compact"],
           "head": ["", "GPT-1 (2018)", "GPT-3 175B (2020)"],
           "rows": [
-            ["Layer / $d_{model}$ / head", "12 / 768 / 12", "96 / 12288 / 96"],
+            ["Layer / $d_{model}$ / head", "12 / 768 / 12", "96 / 12,288 / 96"],
             ["Parameter", "~116M (ước lượng, bài không ghi)", "175B"],
             ["Context window", "512", "2048"],
             ["Data", "BooksCorpus (>7,000 sách)", "~300B token từ CC, WebText2, Books, Wikipedia"],
@@ -786,10 +786,11 @@
         {
           "type": "flow",
           "arrows": true,
+          "numbered": false,
           "items": [
             {
               "title": "Previous",
-              "text": "[05](05-tokens-embeddings.html) cho token; [06](06-transformer.html) cho Transformer decoder + causal mask; [02](02-learning.html) cho gradient descent."
+              "text": "[05 Tokenization & Embedding](05-tokens-embeddings.html) cho token; [06 Self-Attention & Transformer](06-transformer.html) cho Transformer decoder + causal mask; [02 Gradient Descent & Backprop](02-learning.html) cho gradient descent."
             },
             {
               "title": "This chapter",
@@ -802,7 +803,7 @@
             },
             {
               "title": "Later",
-              "text": "[09](09-finetuning-rlhf.html): GPT-3 giỏi nối chữ nhưng chưa chắc làm theo ý người dùng → fine-tuning và RLHF. [10](10-inference-efficiency.html): sinh từng token tuần tự → KV cache."
+              "text": "[09 Fine-tuning & RLHF](09-finetuning-rlhf.html): GPT-3 giỏi nối chữ nhưng chưa chắc làm theo ý người dùng → fine-tuning và RLHF. [10 KV Cache, Quantization & MoE](10-inference-efficiency.html): sinh từng token tuần tự → KV cache."
             }
           ]
         }

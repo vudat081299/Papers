@@ -17,7 +17,7 @@
         ['div.k-btn-group', { role: 'group', 'aria-label': 'Experts per token', 'data-in': 'k' }].concat([[2, 'Top-2'], [1, 'Top-1']].map(function (o) {
           return ['button.k-btn.k-btn--sm', { type: 'button', 'data-v': o[0], 'aria-pressed': String(o[0] === 2) }, o[1]];
         }))],
-      V.ui.range({ label: 'Router skew λ toward E1', min: 0, max: 3, step: 0.1, value: 0, attrs: { 'data-in': 'skew' } }),
+      V.ui.range({ label: 'Skew λ toward E1', min: 0, max: 3, step: 0.1, value: 0, attrs: { 'data-in': 'skew' } }),
       V.ui.range({ label: 'Capacity factor', min: 1, max: 2, step: 0.05, value: 1.25, attrs: { 'data-in': 'cap' } })]),
     V.ui.readouts([['tok', 'Token'], ['log', 'Logits'], ['eff', 'Logits + bias'], ['p', 'Softmax\u00a0p'], ['gate', 'Gate'], ['load', 'Load E1–E4'], ['capv', 'Capacity'], ['drop', 'Dropped'], ['aux', 'Aux = N·Σ fᵢPᵢ']])]
   });
@@ -140,4 +140,6 @@
   });
   draw(); build();
   V.onResize(stage, build, { key: function () { return V.innerW(box, 250, 640); } });
+  /* Readout đổi theo token và công tắc: giữ chỗ cho chữ dài nhất, để rê qua token thì phần dưới không nhảy. */
+  V.hold(q('.k-readouts'), { tok: 'Việt', log: '(−0.3, 0.4, 1.8, 0.9)', eff: '(−1.625, −0.125, −0.625, −0.625)', gate: 'E1 0.731 (dropped) · E2 0.269', capv: '8 = ceil(8·2/4 × 2.00)', drop: '16' });
 });

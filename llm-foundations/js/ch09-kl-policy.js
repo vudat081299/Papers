@@ -88,6 +88,7 @@
       segs: V.segs(pts, x, y).concat(st.wrong ? V.segs(tru, x, y) : []), boxes: dots.slice(1).map(function (d) { return { x: cx, y: y(d[0]), r: 6 }; }) });
   }
 
+  function legendItems(wrong) { return [{ label: 'score from the reward model', kind: 'line' }, wrong && { label: 'true quality', kind: 'dash', color: 'c2' }]; }
   function fmtB(b) { return String(+b.toPrecision(3)); }
   function paint() {
     var p = sft(), rRM = rm(), s = solve(st.beta, p, rRM);
@@ -98,7 +99,7 @@
     out('er').textContent = V.fmt(eRM, 3);
     out('kl').textContent = s.kl.toFixed(3);
     out('true').textContent = st.wrong ? V.fmt(eT, 3) + ' (D really = ' + V.fmt(st.r[3]) + ')' : V.fmt(eT, 3) + ' (RM is right)';
-    lgC.update([{ label: 'score from the reward model', kind: 'line' }, st.wrong && { label: 'true quality', kind: 'dash', color: 'c2' }]);
+    lgC.update(legendItems(st.wrong));
     Kit.$$('[data-b]', fig).forEach(function (bt) { bt.setAttribute('aria-pressed', String(Math.abs(+bt.getAttribute('data-b') - st.beta) < 1e-9)); });
   }
 
@@ -130,4 +131,7 @@
   V.onTheme(paint);
   paint();
   V.onResize(stage, paint, { min: 8 });
+  /* Chú giải và readout dài thêm khi bật "Reward model is wrong": giữ chỗ cho bản dài nhất. */
+  V.hold(lgC.el, function (snap) { lgC.update(legendItems(true)); snap(); lgC.update(legendItems(st.wrong)); });
+  V.hold(q('.k-readouts'), { pi: 'A 0.000 · B 0.000 · C 0.000 · D 1.000', er: '−0.500', true: '−0.500 (D really = −0.5)' });
 });

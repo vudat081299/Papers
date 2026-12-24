@@ -42,7 +42,7 @@
         {
           "type": "h3",
           "id": "misaligned",
-          "toc": "Why not aligned yet?",
+          "toc": "Not following instructions",
           "text": "Why doesn't a pre-trained model follow instructions?"
         },
         "[[Pre-training]] dạy \"đoán token tiếp theo trên văn bản Internet\". Mục tiêu đó **khác** mục tiêu \"làm theo hướng dẫn của người dùng một cách hữu ích và an toàn\". Gõ \"Giải thích trọng lực cho trẻ 6 tuổi\", GPT-3 có thể nối thêm… một danh sách câu hỏi tương tự (vì trên mạng hay có danh sách như vậy), hoặc bịa thông tin. Bài InstructGPT gọi đây là mục tiêu language modeling bị **lệch** (misaligned) so với ý người dùng — bài toán [[Alignment]].",
@@ -61,9 +61,9 @@
               "chiến thuật: ở tình huống này làm gì",
               "phân phối xác suất trên câu trả lời cho mỗi prompt"
             ],
-            ["Hành động", "một nước đi", "sinh một câu trả lời (chuỗi token)"],
+            ["Action", "hành động: một nước đi", "sinh một câu trả lời (chuỗi token)"],
             ["[[Reward]]", "điểm số", "điểm của reward model"],
-            ["Mục tiêu", "tối đa tổng điểm", "tối đa điểm kỳ vọng của câu trả lời"]
+            ["Objective", "mục tiêu: tối đa tổng điểm", "tối đa điểm kỳ vọng của câu trả lời"]
           ],
           "sheet": true
         },
@@ -87,7 +87,7 @@
         "Xác suất \"người thích $y_w$ hơn\" mô hình hoá là $\\sigma(r(y_w)-r(y_l))$, với $\\sigma$ là hàm [[sigmoid]]. Ví dụ:",
         {
           "type": "table",
-          "variants": ["compact"],
+          "variants": ["compact", "nowrap"],
           "num": [0, 1, 2, 3],
           "head": ["$r(y_w)$", "$r(y_l)$", "$\\sigma(\\text{diff})$", "Loss $-\\log\\sigma$", "Note"],
           "rows": [
@@ -158,17 +158,17 @@
         },
         {"type": "h3", "id": "kl-leash", "toc": "KL leash", "text": "KL leash: optimize with RL, but stay close"},
         "Bước 3 dùng thuật toán [[PPO]] để chỉnh mô hình (policy) sao cho câu trả lời có reward cao. Nguy hiểm: reward model chỉ là xấp xỉ khẩu vị con người; tối ưu mạnh quá, policy tìm ra \"lỗ hổng\" — câu trả lời được chấm cao nhưng thực ra tệ ([[reward hacking]]). Giải pháp: phạt khi policy đi quá xa mô hình SFT ban đầu, bằng [[KL divergence]] với hệ số $\\beta$. KL divergence ở đây là một con số đo phân phối xác suất mới lệch khỏi SFT bao nhiêu: bằng 0 khi giống hệt, càng lệch càng lớn.",
-        "Ví dụ đồ chơi: 4 câu trả lời có thể, mô hình SFT cho xác suất (0.4; 0.3; 0.2; 0.1), reward (0; 1; 2; −1). Bài toán \"tối đa reward − β·KL\" có nghiệm $\\pi^*\\propto\\pi_{SFT}\\cdot e^{r/\\beta}$ (đây là kết quả toán học chuẩn của bài toán KL-regularized, **không phải** từ bài InstructGPT — xem [Deep dive](#deep-dive); bài báo dùng PPO để tối ưu xấp xỉ):",
+        "Ví dụ đồ chơi: 4 câu trả lời có thể (A lan man; B đúng nhưng cộc lốc; C đúng, rõ ràng; D bịa), mô hình SFT cho xác suất (0.4; 0.3; 0.2; 0.1), reward (0; 1; 2; −1). Bài toán \"tối đa reward − β·KL\" có nghiệm $\\pi^*\\propto\\pi_{SFT}\\cdot e^{r/\\beta}$ (đây là kết quả toán học chuẩn của bài toán KL-regularized, **không phải** từ bài InstructGPT — xem [Deep dive](#deep-dive); bài báo dùng PPO để tối ưu xấp xỉ):",
         {
           "type": "table",
           "variants": ["compact", "nowrap"],
           "num": [1, 2, 3, 4, 5, 6],
           "head": [
             "$\\beta$",
-            "A lan man (r=0)",
-            "B đúng nhưng cộc lốc (r=1)",
-            "C đúng, rõ ràng (r=2)",
-            "D bịa (r=−1)",
+            "A lan man\n{small|r = 0}",
+            "B cộc lốc\n{small|r = 1}",
+            "C rõ ràng\n{small|r = 2}",
+            "D bịa\n{small|r = −1}",
             "Mean reward",
             "KL"
           ],
@@ -336,12 +336,12 @@
                 ],
                 ["Batch", "1.3B, 6B: 32 · 175B: 8 {.k-muted|(C.1)}"],
                 [
-                  "Chọn checkpoint",
+                  "Checkpoint",
                   "theo điểm RM trên validation, không theo validation loss {.k-muted|(C.1)}"
                 ],
                 [{"th": true, "colspan": 2, "text": "RM"}],
                 [
-                  "Mô hình",
+                  "Model",
                   "một RM 6B dùng cho mọi cỡ policy; khởi tạo từ GPT-3 6B đã fine-tune trên các tập NLP công khai (§3.5 mô tả là từ SFT; bài nói hai cách cho kết quả tương tự) {.k-muted|(C.2)}"
                 ],
                 [
@@ -353,7 +353,7 @@
                   "64 prompt; mỗi prompt $K=4$–9 câu → tối đa $64\\times\\binom92=2{,}304$ cặp; bỏ cặp hoà {.k-muted|(C.2)}"
                 ],
                 [{"th": true, "colspan": 2, "text": "PPO init"}],
-                ["Dữ liệu", "SFT 2 epoch trên câu mẫu, trộn 10% dữ liệu pre-training; bản SFT riêng này là điểm xuất phát của policy và là mốc tính KL {.k-muted|(C.3, C.4)}"],
+                ["Data", "SFT 2 epoch trên câu mẫu, trộn 10% dữ liệu pre-training; bản SFT riêng này là điểm xuất phát của policy và là mốc tính KL {.k-muted|(C.3, C.4)}"],
                 [
                   "Learning rate, batch",
                   "1.3B: $5\\cdot10^{-6}$ · 6B: $1.04\\cdot10^{-5}$ · 175B: $2.45\\cdot10^{-6}$; batch 32 / 32 / 8; cosine xuống 10% {.k-muted|(C.3)}"
@@ -362,7 +362,7 @@
                 {
                   "hl": true,
                   "cells": [
-                    "Hệ số KL $\\beta$",
+                    "KL coefficient $\\beta$",
                     "0.02 (bài thử thêm: tốt nhất khoảng 0.01–0.02, E.7) {.k-muted|(C.4)}"
                   ]
                 },
@@ -372,7 +372,7 @@
                   "Learning rate policy",
                   "hằng số, warmup 10 vòng đầu từ 1/10 đỉnh; bài quét $2.55\\cdot10^{-6}$ → $2.55\\cdot10^{-5}$ (1.3B, 6B) và chọn checkpoint có điểm người chấm cao nhất, không in một con số chung {.k-muted|(C.4, E.9)}"
                 ],
-                ["PPO clip, nhiệt độ", "clip ratio 0.2; sampling temperature 1 {.k-muted|(C.4)}"],
+                ["PPO clip, temperature", "clip ratio 0.2; sampling temperature 1 {.k-muted|(C.4)}"],
                 [
                   "Advantage, EMA",
                   "GAE (cách ước lượng advantage từ reward và value model), không chiết khấu (discount 1); EMA (trung bình trượt) của weight, decay 0.992 {.k-muted|(C.4)}"
@@ -385,7 +385,7 @@
                 {
                   "hl": true,
                   "cells": [
-                    "Hệ số $\\gamma$",
+                    "Coefficient $\\gamma$",
                     "27.8; số mẫu pre-training gấp 8 lần số episode RL; gradient PPO và gradient pre-training tính liên tiếp rồi cộng dồn {.k-muted|(C.4)}"
                   ]
                 }
@@ -419,7 +419,7 @@
           "blocks": [
             {
               "type": "math",
-              "tex": "\\max_\\pi\\ \\mathbb E_{y\\sim\\pi}[r(y)]-\\beta\\,\\mathrm{KL}(\\pi\\,\\|\\,\\pi_{ref})\\ \\Rightarrow\\ \\pi^*(y)=\\frac1Z\\,\\pi_{ref}(y)\\,e^{r(y)/\\beta}"
+              "tex": "\\begin{gathered}\\max_\\pi\\ \\mathbb E_{y\\sim\\pi}[r(y)]-\\beta\\,\\mathrm{KL}(\\pi\\,\\|\\,\\pi_{ref})\\\\[4pt] \\Rightarrow\\ \\pi^*(y)=\\frac1Z\\,\\pi_{ref}(y)\\,e^{r(y)/\\beta}\\end{gathered}"
             },
             "Đọc là: $Z$ là hằng số chuẩn hoá để tổng xác suất bằng 1; $\\pi_{ref}$ là mô hình tham chiếu (ở đây SFT). Dẫn ra bằng nhân tử Lagrange (dạng phân phối Gibbs). Đây là cơ sở của DPO (Rafailov et al. 2023 — đọc thêm), phương pháp tối ưu trực tiếp trên dữ liệu so sánh mà không cần RM và PPO riêng. Viz \"β leash\" ở trên tính đúng công thức này."
           ]
@@ -432,17 +432,17 @@
             "[[LoRA]] đóng băng $W_0$, chỉ học cập nhật hạng thấp:",
             {
               "type": "math",
-              "tex": "W=W_0+\\frac{\\alpha}{r}BA,\\qquad B\\in\\mathbb R^{d\\times r},\\ A\\in\\mathbb R^{r\\times k},\\ r\\ll\\min(d,k)"
+              "tex": "\\begin{gathered}W=W_0+\\frac{\\alpha}{r}BA\\\\[4pt] B\\in\\mathbb R^{d\\times r},\\ A\\in\\mathbb R^{r\\times k},\\ r\\ll\\min(d,k)\\end{gathered}"
             },
             "Đọc là: $W_0$ là weight đã pre-train (không đổi); $B$ và $A$ là hai ma trận \"mỏng\" được học; $r$ là hạng (rất nhỏ); $\\alpha/r$ là hệ số nhân. $B$ khởi tạo 0, $A$ khởi tạo ngẫu nhiên Gauss — nên lúc đầu mô hình y nguyên.",
             {
               "type": "table",
               "variants": ["compact"],
               "num": [1],
-              "head": ["Example: one $12288\\times12288$ matrix", "Trainable parameters"],
+              "head": ["Example: one $12{,}288\\times12{,}288$ matrix", "Trainable parameters"],
               "rows": [
                 ["Full fine-tuning", "151 triệu"],
-                {"hl": true, "cells": ["LoRA, $r=8$: $2\\cdot12288\\cdot8$", "196,608 (ít hơn 768 lần)"]}
+                {"hl": true, "cells": ["LoRA, $r=8$: $2\\cdot12{,}288\\cdot8$", "196,608 (ít hơn 768 lần)"]}
               ]
             },
             "Bài LoRA báo cáo với GPT-3 175B: giảm số parameter cần train tới 10,000 lần (checkpoint 350 GB → 35 MB) và bộ nhớ GPU 3 lần. Mức 10,000 lần là với $r=4$, chỉ áp vào ma trận query và value, mọi phần khác đóng băng (§4.2)."
@@ -724,15 +724,16 @@
         {
           "type": "flow",
           "arrows": true,
+          "numbered": false,
           "items": [
             {
               "title": "Previous",
-              "text": "[Chương 07 Pre-training](07-pretraining.html) cho mô hình pre-trained và loss token (dùng lại cho SFT); [Chương 02 Gradient Descent & Backprop](02-learning.html) cho gradient; [Chương 04 GAN](04-gan.html) cho ý \"một mạng đánh giá dẫn dắt mạng sinh\" (ở đây đánh giá theo sở thích người, không phải thật / giả)."
+              "text": "[07 Pre-training](07-pretraining.html) cho mô hình pre-trained và loss token (dùng lại cho SFT); [02 Gradient Descent & Backprop](02-learning.html) cho gradient; [04 GAN](04-gan.html) cho ý \"một mạng đánh giá dẫn dắt mạng sinh\" (ở đây đánh giá theo sở thích người, không phải thật / giả)."
             },
             {"title": "This chapter", "on": true, "text": "SFT → reward model từ so sánh → PPO có dây buộc KL."},
             {
               "title": "Next",
-              "text": "[Chương 10 KV Cache, Quantization & MoE](10-inference-efficiency.html): đã có trợ lý tốt — giờ làm sao chạy nó nhanh và rẻ cho hàng triệu người: KV cache, quantization, MoE."
+              "text": "[10 KV Cache, Quantization & MoE](10-inference-efficiency.html): đã có trợ lý tốt — giờ làm sao chạy nó nhanh và rẻ cho hàng triệu người: KV cache, quantization, MoE."
             }
           ]
         }
