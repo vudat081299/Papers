@@ -1,0 +1,264 @@
+#!/usr/bin/env node
+/* tools/check-ui.cjs — chụp và đo UI trong trình duyệt thật (Playwright, Chromium). smoke.cjs lo lỗi console và tràn ngang; file này lo dáng và độ đứng yên.
+     node tools/check-ui.cjs shot  <trang[#id]> <out.png> [--w 1280] [--h 900] [--dark] [--full] [--sheet]
+     node tools/check-ui.cjs sheet <trang…> [--w 1280] [--only id,id]   mở từng ô của lưới, bấm mọi nút: tấm và hình không đổi chiều cao, nút không rời chỗ
+     node tools/check-ui.cjs cls   <trang…> [--w 1280] [--slow]         tổng layout shift lúc tải ≤ 0.05
+     node tools/check-ui.cjs drag  <trang…> [--only id,id]              ngón tay kéo điểm: điểm đi, trang không cuộn
+     node tools/check-ui.cjs gap   <trang[#id]> '<selector>' [--at 0.5]  khe giữa các phần tử cạnh nhau (hay các vạch trong một
+                                                                       phần tử) bằng nhau, ≥ 2px, ở 8 cỡ màn × tỉ lệ điểm ảnh
+   --sheet: chỉ chụp tấm đang mở (#id). --w < 700: màn cảm ứng. gap --at: đo ở bao nhiêu phần chiều cao phần tử (tránh chữ).
+   BASE đổi gốc URL (mặc định http://127.0.0.1:8000/). -v: in cả trang sạch. Thoát mã 1 khi có lỗi, 2 khi gọi sai. */
+'use strict';
+const { chromium } = require('playwright');
+const BASE = (process.env.BASE || 'http://127.0.0.1:8000/').replace(/\/?$/, '/');
+const FLAGS = { '--dark': 0, '--full': 0, '--sheet': 0, '--slow': 0, '-v': 0, '--w': 1, '--h': 1, '--only': 1, '--at': 1 };
+const opt = {}, args = [];
+for (let i = 2; i < process.argv.length; i++) {
+  const a = process.argv[i];
+  if (a in FLAGS) opt[a.replace(/^-+/, '')] = FLAGS[a] ? process.argv[++i] : true;
+  else if (/^--?[a-z]/.test(a)) usage('không có tuỳ chọn ' + a);
+  else args.push(a);
+}
+const cmd = args.shift(), W = +opt.w || 1280, H = +opt.h || (W < 700 ? 844 : 900), only = (opt.only || '').split(',').filter(Boolean);
+const WAIT = 60000;
+let browser, bad = 0;
+
+function usage(msg) {
+  console.log((msg ? msg + '\n' : '') + require('fs').readFileSync(__filename, 'utf8').split('\n').slice(2, 8).map(s => s.trim()).join('\n'));
+  process.exit(2);
+}
+function report(name, lines, note) {
+  if (lines.length) { bad++; console.log('✗ ' + name + '\n   ' + lines.join('\n   ')); } else if (note || opt.v) console.log('· ' + name + (note ? '  ' + note : ''));
+}
+async function open(page, o) {
+  o = Object.assign({ w: W, h: H }, o);
+  const touch = o.touch || o.w < 700;
+  const ctx = await browser.newContext({ viewport: { width: o.w, height: o.h }, deviceScaleFactor: o.dpr || 1, hasTouch: touch, isMobile: touch, colorScheme: opt.dark ? 'dark' : 'light' });
+  const p = await ctx.newPage();
+  p.errs = [];
+  p.on('pageerror', e => p.errs.push('js: ' + e.message));
+  p.on('response', r => r.status() >= 400 && p.errs.push(r.status() + ' ' + r.url()));
+  if (o.before) await o.before(p, ctx);
+  await p.goto(new URL(page, BASE).href, { waitUntil: 'load', timeout: WAIT });
+  await p.waitForFunction(() => !window.Kit || document.documentElement.classList.contains('k-ready'), null, { timeout: WAIT });
+  return p;
+}
+async function pool(list, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, list.length) }, async (_, k) => { while (i < list.length) await fn(list[i++], k); }));
+}
+/* Mở ô id trong lưới gallery, đợi tấm đứng yên. */
+const openSheet = (p, id) => p.evaluate(async id => {
+  const frame = () => new Promise(r => requestAnimationFrame(r)), wait = t => new Promise(r => setTimeout(r, t));
+  document.querySelectorAll('dialog[open]').forEach(x => x.close());
+  await wait(60);
+  const shown = new Promise(r => Kit.on('gallery', d => { if (d.open && d.id === id) r(); }));
+  Kit.gallery.open(id);
+  await Promise.race([shown, wait(20000)]);
+  const d = document.querySelector('dialog.k-gallery-sheet[open]');
+  if (!d) throw new Error('không mở được tấm');
+  const panel = d.querySelector('.k-modal__panel'), body = d.querySelector('.k-modal__body');
+  let last = '', t = performance.now();
+  const start = t;
+  while (performance.now() - t < 300 && performance.now() - start < 6000) {
+    await frame();
+    const v = [panel.offsetHeight, body.scrollHeight, panel.getBoundingClientRect().top].join();
+    if (v !== last) { last = v; t = performance.now(); }
+  }
+}, id);
+const itemIds = p => p.$$eval('.k-gallery__item', e => e.map(x => x.id)).then(ids => only.length ? ids.filter(i => only.includes(i)) : ids);
+
+const CMD = {
+  async shot([page, out]) {
+    if (!out) usage('shot cần trang và file ảnh');
+    const p = await open(page);
+    await p.waitForLoadState('networkidle').catch(() => {});
+    await p.waitForTimeout(700);
+    const sheet = opt.sheet && p.locator('dialog.k-gallery-sheet[open] .k-modal__panel');
+    if (sheet && !await sheet.count()) p.errs.push('không có tấm nào mở: dùng <trang>#<id của ô>');
+    else await (sheet || p).screenshot(sheet ? { path: out } : { path: out, fullPage: !!opt.full });
+    report(page, p.errs, out);
+  },
+
+  async sheet(pages) {
+    for (const page of pages) {
+      const probe = await open(page), ids = await itemIds(probe), out = [];
+      await probe.context().close();
+      if (!ids.length) { report(page, only.length ? ['không có ô ' + only] : [], 'không có lưới gallery'); continue; }
+      let clicks = 0;
+      const tabs = await Promise.all(Array.from({ length: Math.min(ids.length > 30 ? 6 : 4, ids.length) }, () => open(page)));
+      await pool(ids, tabs.length, async (id, k) => {
+        const p = tabs[k];
+        let r;
+        for (let turn = 0; turn < 2; turn++) {           // máy bận thì hình dựng muộn, đo lệch: chỉ báo khi lần hai vẫn dời
+          try { await openSheet(p, id); r = await p.evaluate(pressAll); } catch (e) { r = { n: 0, moved: [e.message.split('\n')[0]] }; }
+          if (!r.moved.length) break;
+          await p.waitForTimeout(400);
+        }
+        clicks += r.n;
+        r.moved.forEach(m => out.push('#' + id + '  ' + m));
+      });
+      tabs.forEach(p => out.push(...p.errs));
+      await Promise.all(tabs.map(p => p.context().close()));
+      report(`${page} ${W}px`, [...new Set(out)].sort(), `${ids.length} tấm, ${clicks} nút`);
+    }
+    /* Chạy trong trang: bấm từng nút trong tấm hai lần (bật, tắt), theo dõi mọi khung hình. */
+    async function pressAll() {
+      const frame = () => new Promise(r => requestAnimationFrame(r)), d = document.querySelector('dialog.k-gallery-sheet[open]');
+      const panel = d.querySelector('.k-modal__panel'), view = [...d.querySelectorAll('.k-gallery__view')].find(x => !x.hidden) || d, moved = [];
+      const name = x => (x.textContent.trim() || x.getAttribute('aria-label') || x.className.baseVal || x.className).replace(/\s+/g, ' ').slice(0, 28);
+      const kinds = {}, list = [...view.querySelectorAll('[aria-controls^=k-spec], summary, [role=tab], figure.k-viz button, .k-hot')].filter(x => {
+        if (x.disabled || !x.getClientRects().length || x.closest('dialog') !== d || x.matches('[data-k-open], [aria-haspopup]')) return false;
+        const fig = x.closest('figure'), key = (x.matches('.k-hot') ? 'hot' : x.closest('.k-viz__stage') ? 'stage' : name(x)) + [...view.querySelectorAll('figure')].indexOf(fig);
+        return (kinds[key] = (kinds[key] || 0) + 1) <= 2;              // ô giống nhau trong một hình: thử hai ô là đủ
+      });
+      let n = 0;
+      for (const x of list) {
+        if (!x.isConnected || !x.getClientRects().length || x.disabled) continue;
+        x.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+        await frame(); await frame();
+        const fig = x.closest('figure.k-viz'), inStage = x.matches('.k-viz__stage *');     // phần tử trong sân khấu được dời theo hình; khung hình thì không được cao lên
+        const at = () => [panel.offsetHeight, x.isConnected ? x.getBoundingClientRect().top : null, fig && fig.isConnected ? fig.offsetHeight : 0], a = at(), label = name(x);
+        n++;
+        for (const step of x.matches('[role=tab], .k-hot') ? ['bấm'] : ['bấm', 'bấm lại']) {
+          let dh = 0, dt = 0, df = 0;
+          const t = performance.now();
+          x.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+          while (performance.now() - t < 280) {
+            await frame();
+            const b = at();
+            if (Math.abs(b[0] - a[0]) > Math.abs(dh)) dh = b[0] - a[0];
+            if (b[1] != null && x.getClientRects().length && Math.abs(b[1] - a[1]) > Math.abs(dt) && !inStage) dt = b[1] - a[1];
+            if (Math.abs(b[2] - a[2]) > Math.abs(df)) df = b[2] - a[2];
+          }
+          const off = [['tấm', dh], ['nút', dt], ['hình', df]].filter(q => Math.abs(q[1]) >= 1).map(q => `${q[0]} ${q[1] > 0 ? '+' : ''}${Math.round(q[1])}px`);
+          if (off.length) moved.push(`"${label}" ${step}: ${off.join(', ')}`);
+          if (!x.isConnected) break;
+        }
+      }
+      return { n, moved };
+    }
+  },
+
+  async cls(pages) {
+    await pool(pages, 3, async page => {
+      const p = await open(page, {
+        before: async (p, ctx) => {
+          if (opt.slow) {
+            const s = await ctx.newCDPSession(p);
+            await s.send('Network.enable');
+            await s.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 2e5, uploadThroughput: 9e4 });
+          }
+          await p.addInitScript(() => {
+            window.__cls = [];
+            new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput) __cls.push([e.value, e.sources.slice(0, 3).map(s => { const n = s.node && (s.node.nodeType === 1 ? s.node : s.node.parentElement); return (n ? n.tagName.toLowerCase() + '.' + n.classList.value.split(' ')[0] : '?') + ' y ' + Math.round(s.previousRect.y) + '→' + Math.round(s.currentRect.y); }).join(', ')]); })).observe({ type: 'layout-shift', buffered: true });
+          });
+        }
+      });
+      await p.waitForTimeout(opt.slow ? 3000 : 1500);
+      const r = await p.evaluate(() => __cls), sum = r.reduce((a, x) => a + x[0], 0);
+      report(`${page} ${W}px`, sum > .05 ? [`CLS ${sum.toFixed(3)}`, ...r.sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[0].toFixed(3) + '  ' + x[1])] : [], 'CLS ' + sum.toFixed(3));
+      await p.context().close();
+    });
+  },
+
+  async drag(pages) {
+    for (const page of pages) {
+      const mk = async () => { const p = await open(page, { w: 393, h: 851, touch: true }); return { p, cdp: await p.context().newCDPSession(p) }; };
+      const first = await mk(), ids = await itemIds(first.p), out = [];
+      const tabs = [first, ...await Promise.all(Array.from({ length: Math.min(4, ids.length - 1) }, mk))];
+      let n = 0;
+      /* Ô nào có điểm kéo thì phải mở ra mới biết: mở tất cả. Trang không có lưới: kéo ngay trên trang. */
+      await pool(ids.length ? ids : [null], tabs.length, async (id, k) => {
+        const { p, cdp } = tabs[k];
+        if (id) try { await openSheet(p, id); } catch (e) { out.push('#' + id + '  ' + e.message.split('\n')[0]); return; }
+        const count = await p.evaluate(() => {
+          const top = document.querySelector('dialog.k-gallery-sheet[open]') || document, one = new Map();
+          for (const e of top.querySelectorAll('.k-pt--drag')) if (e.getClientRects().length && !one.has(e.closest('figure'))) one.set(e.closest('figure'), e);
+          window.__pts = [...one.values()];
+          return __pts.length;
+        });
+        for (let i = 0; i < count; i++) {
+          n++;
+          let why = 'x';
+          for (let turn = 0; why && turn < 2; turn++) {          // chỉ báo khi lần hai vẫn sai
+            await p.evaluate(i => __pts[i].scrollIntoView({ block: 'center', behavior: 'instant' }), i);
+            await p.waitForTimeout(150 + 500 * turn);
+            const pos = () => p.evaluate(i => { const r = __pts[i].getBoundingClientRect(), s = [scrollY]; for (let e = __pts[i]; e; e = e.parentElement) s.push(e.scrollTop); return { x: r.x + r.width / 2, y: r.y + r.height / 2, s: s.join(), on: __pts[i].isConnected }; }, i);
+            let far = 0, scrolled = false;
+            for (const dir of [1, -1]) {                          // điểm nằm sát biên thì chỉ đi được một phía
+              const f = await pos(), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+              if (!f.on) break;
+              await touch('touchStart', f.x, f.y);
+              for (let k = 1; k <= 8; k++) { await touch('touchMove', f.x + 4 * k * dir, f.y - 8 * k * dir); await p.waitForTimeout(16); }
+              const z = await pos();
+              far = Math.max(far, Math.hypot(z.x - f.x, z.y - f.y));
+              await touch('touchEnd');
+              await p.waitForTimeout(80);
+              scrolled = scrolled || (await pos()).s !== f.s;
+            }
+            why = scrolled ? 'trang cuộn khi kéo điểm' : far < 3 ? 'điểm không đi theo ngón tay' : '';
+          }
+          if (why) out.push(`${id ? '#' + id : 'hình ' + (i + 1)}  ${why}`);
+        }
+      });
+      report(page, [...new Set(out.concat(...tabs.map(t => t.p.errs)))], n + ' điểm kéo');
+      await Promise.all(tabs.map(t => t.p.context().close()));
+    }
+  },
+
+  async gap([page, sel]) {
+    if (!sel) usage('gap cần trang và selector của các phần tử cạnh nhau');
+    await pool([[1280, 1], [1280, 2], [1164, 1.1], [1024, 1.25], [900, 1.5], [1440, 1.75], [390, 3], [393, 2.75]], 4, async ([w, dpr]) => {
+      const p = await open(page, { w, dpr });
+      await p.waitForTimeout(500);
+      /* Nhóm theo cha và dòng; dòng nhiều phần tử nhất trước. Phần tử đứng một mình: tự nó là một nhóm. */
+      const groups = await p.evaluate(sel => {
+        const by = new Map();
+        for (const e of document.querySelectorAll(sel)) {
+          const r = e.getBoundingClientRect();
+          if (!r.width || !r.height || !e.checkVisibility()) continue;
+          if (!by.has(e.parentElement)) by.set(e.parentElement, []);
+          const rows = by.get(e.parentElement), row = rows.find(q => { const t = q[0].getBoundingClientRect(); return Math.abs(t.y + t.height / 2 - r.y - r.height / 2) < 2; });
+          if (row) row.push(e); else rows.push([e]);
+        }
+        window.__g = [...by.values()].flat().sort((a, b) => b.length - a.length).slice(0, 8);
+        return __g.length;
+      }, sel), out = [], good = [];
+      for (let g = 0; g < groups; g++) {
+        await p.evaluate(g => __g[g][0].scrollIntoView({ block: 'center', behavior: 'instant' }), g);
+        await p.waitForTimeout(120);
+        const row = await p.evaluate(g => __g[g].map(e => e.getBoundingClientRect()).map(r => [r.left, r.right, r.top, r.height]).sort((a, b) => a[0] - b[0]).filter(r => r[0] >= 0 && r[1] <= innerWidth), g);
+        if (!row.length) continue;
+        const png = (await p.screenshot()).toString('base64');
+        const gaps = await p.evaluate(async ([png, row, dpr, at]) => {
+          const im = new Image(); im.src = 'data:image/png;base64,' + png; await im.decode();
+          const c = document.createElement('canvas'); c.width = im.width; c.height = 1;
+          const x = c.getContext('2d'), y = Math.floor((row[0][2] + row[0][3] * at) * dpr); x.drawImage(im, 0, -y);
+          const px = x.getImageData(0, 0, im.width, 1).data, same = (i, j) => [0, 1, 2].every(k => Math.abs(px[4 * i + k] - px[4 * j + k]) < 10);
+          if (row.length > 1) return row.slice(1).map((r, i) => { const m = Math.floor((row[i][1] + r[0]) / 2 * dpr); let a = m, b = m; while (a > 0 && same(a - 1, m) && m - a < 60) a--; while (b < im.width - 1 && same(b + 1, m) && b - m < 60) b++; return b - a + 1; });
+          /* Một phần tử tô vạch bằng gradient: các dải trong lòng nó; khe là màu có dải hẹp hơn. */
+          const runs = [], end = Math.floor(row[0][1] * dpr);
+          for (let i = Math.ceil(row[0][0] * dpr); i < end; i++) { const l = runs[runs.length - 1]; if (l && same(l.at, i)) l.n++; else runs.push({ at: i, n: 1 }); }
+          const kinds = [];
+          runs.slice(1, -1).forEach(r => { const k = kinds.find(k => same(k[0].at, r.at)); if (k) k.push(r); else kinds.push([r]); });
+          return kinds.filter(k => k.length > 1).sort((a, b) => a.reduce((s, r) => s + r.n, 0) / a.length - b.reduce((s, r) => s + r.n, 0) / b.length).map(k => k.map(r => r.n))[0] || [];
+        }, [png, row, dpr, +opt.at || .5]);
+        if (gaps.length < 2) continue;
+        if (new Set(gaps).size > 1 || gaps[0] < 2) out.push('khe (điểm ảnh thật): ' + gaps.slice(0, 24).join(' ')); else good.push(gaps[0]);
+      }
+      if (!out.length && !good.length) out.push(groups ? 'không hàng nào có từ hai khe trở lên' : 'không thấy phần tử nào khớp ' + sel);
+      report(`${page} ${w}px × ${dpr}`, out, good.length + ' hàng, khe ' + [...new Set(good)].join(', '));
+      await p.context().close();
+    });
+  }
+};
+
+if (!CMD[cmd] || !args.length) usage();
+(async () => {
+  browser = await chromium.launch(W < 700 || cmd === 'drag' ? {} : { ignoreDefaultArgs: ['--hide-scrollbars'] });
+  try { await CMD[cmd](args); } catch (e) { bad++; console.log('✗ ' + e.message.split('\n')[0]); }
+  await browser.close();
+  if (bad) console.log(bad + ' failing');
+  process.exit(bad ? 1 : 0);
+})();
