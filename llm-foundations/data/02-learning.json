@@ -142,7 +142,24 @@
           "id": "viz-gd-ball",
           "title": "Gradient descent on a loss curve",
           "goal": "Thấy learning rate quá nhỏ → chậm; vừa → nhanh; lớn → dao động; quá lớn → phân kỳ. Hàm loss: $L(w)=(w-3)^2$.",
-          "caption": "Bấm Step để đi một bước (tối đa 30), Play để tự chạy (mỗi bước 0.5 giây). Đổi η bằng thanh trượt hoặc nút preset; đổi điểm xuất phát $w_0$. Chấm cam là vị trí hiện tại, nét xanh nhạt là tiếp tuyến (độ dốc $2(w-3)$), mũi tên cong nối các bước. Bảng dưới hình ghi từng bước. **Để ý:** η = 0.05: 8 bước mới tới 1.71. η = 0.4: tới bước 3 đã 2.976. η = 0.9: nhảy hai bên 3 nhưng biên độ nhỏ dần (×0.8). η = 1.1: biên độ ×1.2 mỗi bước → phân kỳ. η = 0.5: tới đúng 3 sau 1 bước (hệ số 0). Ngưỡng $0<\\eta<1$ chỉ đúng cho $L=(w-3)^2$, không khái quát cho hàm khác.",
+          "caption": [
+            "Chọn một learning rate η rồi bấm Step để đi từng bước (tối đa 30), hoặc Play để tự chạy; $w_0$ là điểm xuất phát.",
+            "**Để ý:** η = 0.05 bò chậm (8 bước mới tới 1.71); η = 0.4 tới gần đáy sau 3 bước; η = 0.9 nhảy qua nhảy lại; η = 1.1 càng lúc càng xa.",
+            {
+              "type": "details",
+              "summary": "How to read it",
+              "blocks": [
+                {
+                  "type": "ul",
+                  "items": [
+                    "Chấm cam là vị trí hiện tại, nét tím là tiếp tuyến (độ dốc $2(w-3)$), mũi tên cong nối các bước. Bảng dưới hình ghi từng bước. Play đi mỗi bước 0.5 giây.",
+                    "η = 0.4: tới bước 3 đã 2.976. η = 0.9: nhảy hai bên 3 nhưng biên độ nhỏ dần (×0.8). η = 1.1: biên độ ×1.2 mỗi bước → phân kỳ. η = 0.5: tới đúng 3 sau 1 bước (hệ số 0).",
+                    "Ngưỡng $0<\\eta<1$ chỉ đúng cho $L=(w-3)^2$, không khái quát cho hàm khác."
+                  ]
+                }
+              ]
+            }
+          ],
           "alt": "Xuất phát $w_0=0$: η = 0.05 → sau 8 bước $w=1.71$ (chậm); η = 0.4 → 2.4; 2.88; 2.976; … tới 3.000 (nhanh, ổn định); η = 0.9 → 5.4; 1.08; 4.54; … 2.50 sau 8 bước (dao động, hội tụ chậm); η = 1.1 → 6.6; −1.32; 8.18; … −9.90 sau 8 bước (phân kỳ). Cùng kết quả với bảng 4 giá trị η ở trên."
         },
         {"type": "h3", "id": "line-fit", "toc": "Fitting a line", "text": "Fitting a line to the exam scores"},
@@ -150,9 +167,28 @@
         {
           "type": "viz",
           "id": "viz-line-fit",
+          "attrs": {"data-k-dock": "off"},
           "title": "Gradient descent fits a straight line",
           "goal": "Thấy gradient descent chỉnh đồng thời $w$ và $b$; loss giảm rất nhanh lúc đầu rồi chậm dần.",
-          "caption": "Khung {en|*Data and current line*}: 4 điểm dữ liệu, đường đoán $\\hat y=wx+b$ hiện tại, và đoạn thẳng đứng cam là sai số của từng điểm. Khung {en|*Loss vs. step*}: loss theo số bước, trục dọc dạng log (mỗi vạch gấp 10 lần). Bấm Step, +10 hoặc Play (tối đa 300 bước); đổi η thì chạy lại từ $w=b=0$. Best fit hiện nghiệm tối ưu (nét đứt). **Để ý:** với η = 0.05: loss 29.725 → 0.862 → 0.075 → … (bước 10: 0.046; bước 200: 0.021). Nghiệm tối ưu (least squares) $w=1.94$, $b=0.15$. η = 0.1 vẫn hội tụ với dữ liệu này nhưng dao động hơn; không hứa hẹn cho dữ liệu khác.",
+          "caption": [
+            "Bấm Step, +10 hoặc Play để đường thẳng tự khớp dần vào 4 điểm; đổi η thì chạy lại từ $w=b=0$. Best fit hiện nghiệm tối ưu.",
+            "**Để ý:** với η = 0.05, loss rơi rất nhanh lúc đầu (29.725 → 0.862 → 0.075) rồi chậm hẳn (bước 10: 0.046; bước 200: 0.021).",
+            {
+              "type": "details",
+              "summary": "How to read it",
+              "blocks": [
+                {
+                  "type": "ul",
+                  "items": [
+                    "Khung {en|*Data and current line*}: 4 điểm dữ liệu, đường đoán $\\hat y=wx+b$ hiện tại, và đoạn thẳng đứng cam là sai số của từng điểm.",
+                    "Khung {en|*Loss vs. step*}: loss theo số bước (tối đa 300), trục dọc dạng log (mỗi vạch gấp 10 lần).",
+                    "Nghiệm tối ưu (least squares) $w=1.94$, $b=0.15$.",
+                    "η = 0.1 vẫn hội tụ với dữ liệu này nhưng dao động hơn; không hứa hẹn cho dữ liệu khác."
+                  ]
+                }
+              ]
+            }
+          ],
           "alt": "Xuất phát $w=b=0$ (loss 29.725), η = 0.05: sau 1 bước loss 0.862, sau 2 bước 0.075, sau 10 bước 0.046, sau 200 bước 0.021; $w, b$ tiến về nghiệm tốt nhất $w\\approx1.94$, $b\\approx0.15$ (sau 200 bước còn khoảng 1.93 và 0.17). Cùng các mốc ở đoạn văn phía trên."
         }
       ]
@@ -223,6 +259,7 @@
         {
           "type": "viz",
           "id": "viz-backprop-graph",
+          "attrs": {"data-k-dock": "off"},
           "title": "Computational graph: forward, then backward",
           "goal": "Thấy giá trị chảy xuôi và gradient chảy ngược; mỗi nút nhân thêm đạo hàm cục bộ của nó.",
           "body": [
@@ -262,7 +299,23 @@
               ]
             }
           ],
-          "caption": "Bấm Next → để đi từng bước (phím ← → cũng được); sửa $x, w, b, y, \\eta$ trong ô số. Trên mỗi cạnh: số xanh (phía trên cạnh, hoặc bên trái khi hình xếp dọc trên điện thoại) là giá trị chiều xuôi, số cam (phía dưới, hoặc bên phải) là gradient $\\partial L/\\partial(\\cdot)$ của [[Backpropagation]]; nút đang tính được tô viền. **Để ý:** mặc định $z=0.6$, $a=0.6457$, $L=0.0628$; $\\partial L/\\partial a=-0.3543$; $\\partial L/\\partial z=-0.0811$; $\\partial L/\\partial w=\\partial L/\\partial b=-0.0811$; sau cập nhật $L=0.0506$. Mỗi gradient ở bước sau = gradient bước trước × một đạo hàm cục bộ (chain rule). Hiển thị 4 chữ số thập phân.",
+          "caption": [
+            "Bấm Next → để đi từng bước (phím ← → cũng được); sửa $x, w, b, y, \\eta$ trong ô số để thử ví dụ khác.",
+            "**Để ý:** bước 1–4 giá trị (xanh) chảy xuôi tới loss; bước 5–8 gradient (cam) chảy ngược, và mỗi gradient = gradient bước trước × một đạo hàm cục bộ (chain rule).",
+            {
+              "type": "details",
+              "summary": "How to read it",
+              "blocks": [
+                {
+                  "type": "ul",
+                  "items": [
+                    "Trên mỗi cạnh: số xanh là giá trị chiều xuôi, số cam là gradient $\\partial L/\\partial(\\cdot)$ của [[Backpropagation]]; nút đang tính được tô viền. Hiển thị 4 chữ số thập phân.",
+                    "Mặc định $z=0.6$, $a=0.6457$, $L=0.0628$; $\\partial L/\\partial a=-0.3543$; $\\partial L/\\partial z=-0.0811$; $\\partial L/\\partial w=\\partial L/\\partial b=-0.0811$; sau cập nhật $L=0.0506$."
+                  ]
+                }
+              ]
+            }
+          ],
           "alt": "Forward: $wx=0.8$; $z=0.6$; $a=0.6457$; $L=0.0628$. Backward: $\\partial L/\\partial a=-0.3543$; $\\partial L/\\partial z=-0.3543\\times0.2288=-0.0811$; $\\partial L/\\partial(wx)=\\partial L/\\partial b=-0.0811$; $\\partial L/\\partial w=-0.0811\\times1=-0.0811$; $\\partial L/\\partial x=-0.0811\\times0.8=-0.0649$. Update với $\\eta=1$: $w=0.8811$, $b=-0.1189$, $a=0.682$, loss 0.0506. Cùng ví dụ số trong tab phía trên."
         }
       ]
@@ -394,7 +447,7 @@
           "blocks": [
             {
               "type": "code",
-              "text": "def train_step(X, Y, W1, b1, W2, b2, lr):\n    Z1 = X @ W1 + b1; H = np.maximum(0, Z1)        # forward\n    Yh = H @ W2 + b2\n    L = ((Yh - Y) ** 2).mean()\n    dYh = 2 * (Yh - Y) / Y.size                     # backward\n    dW2 = H.T @ dYh;  db2 = dYh.sum(0)\n    dH = dYh @ W2.T;  dZ1 = dH * (Z1 > 0)\n    dW1 = X.T @ dZ1;  db1 = dZ1.sum(0)\n    for P, G in ((W1, dW1), (b1, db1), (W2, dW2), (b2, db2)):\n        P -= lr * G                                  # cập nhật tại chỗ\n    return L"
+              "text": "def train_step(X, Y, W1, b1, W2, b2, lr):\n    # forward\n    Z1 = X @ W1 + b1; H = np.maximum(0, Z1)\n    Yh = H @ W2 + b2\n    L = ((Yh - Y) ** 2).mean()\n    # backward\n    dYh = 2 * (Yh - Y) / Y.size\n    dW2 = H.T @ dYh;  db2 = dYh.sum(0)\n    dH = dYh @ W2.T;  dZ1 = dH * (Z1 > 0)\n    dW1 = X.T @ dZ1;  db1 = dZ1.sum(0)\n    for P, G in ((W1, dW1), (b1, db1), (W2, dW2), (b2, db2)):\n        # cập nhật tại chỗ\n        P -= lr * G\n    return L"
             }
           ]
         },

@@ -1,22 +1,28 @@
 /* ch02-backprop-graph.js — "Đồ thị tính toán: forward rồi backward" (chương 02, mục #backprop-intuition).
    Đồ thị: [x], [w] → (×) → wx; wx, [b] → (+) → z → (σ) → a; a, [y] → (½(a−y)²) → [L]. Stepper #bp-steps 10 bước (0 … 9):
-   1–4 forward (×, +, σ, loss), 5–8 backward (loss, σ, +, ×), 9 cập nhật w, b. Trên mỗi cạnh: giá trị forward (c1, trên), ∂L/∂(cạnh) (c2, dưới).
+   1–4 forward (×, +, σ, loss), 5–8 backward (loss, σ, +, ×), 9 cập nhật w, b.
+   Vẽ bằng V.graph: text = giá trị forward (c1), text2 = ∂L/∂(cạnh) (c2), nhãn tự tránh node và cạnh. Cạnh nối từ / tới một ô (x, w, b, y, L) không ghi
+   giá trị vì ô đã ghi. Sân khấu < 600px: xếp dọc. Mỗi bước chỉ vá đồ thị; khung đổi cỡ mới dựng lại.
    Kiểm (data/02-learning.json, viz backprop-graph): z = 0.6, a = 0.6457, L = 0.0628; ∂L/∂a = −0.3543; ∂L/∂z = −0.0811;
    ∂L/∂w = ∂L/∂b = −0.0811; sau cập nhật (η = 1) L = 0.0506. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-backprop-graph');
   if (!fig) return;
-  Kit.viz.ui(fig, { "head": [ ["div.k-btns", ["button.k-btn.k-btn--sm.k-btn--ghost", { "type": "button", "data-act": "reset" }, "Reset"] ] ], "ui": [ ["div.k-controls", { "style": "grid-template-columns: repeat(3, minmax(0, 1fr))" }, ["label.k-control", ["span.k-control__label", "x"], ["input.k-input", { "type": "number", "step": "0.1", "value": "1", "data-in": "x" } ] ], ["label.k-control", ["span.k-control__label", "w"], ["input.k-input", { "type": "number", "step": "0.1", "value": "0.8", "data-in": "w" } ] ], ["label.k-control", ["span.k-control__label", "b"], ["input.k-input", { "type": "number", "step": "0.1", "value": "-0.2", "data-in": "b" } ] ], ["label.k-control", ["span.k-control__label", "Target y"], ["input.k-input", { "type": "number", "step": "0.1", "value": "1", "data-in": "y" } ] ], ["label.k-control", ["span.k-control__label", "Learning rate η"], ["input.k-input", { "type": "number", "step": "0.1", "value": "1", "data-in": "eta" } ] ] ], ["dl.k-readouts", ["div", ["dt", "Step"], ["dd", { "data-k": "step" }, "—"] ], ["div", ["dt", "This step"], ["dd", { "data-k": "calc" }, "—"] ], ["div", ["dt", "Loss"], ["dd", { "data-k": "loss" }, "—"] ], ["div", ["dt", "Gradient check"], ["dd", { "data-k": "check" }, "—"] ] ] ] });
-  var V = Kit.viz;
+  var V = Kit.viz, D0 = { x: 1, w: 0.8, b: -0.2, y: 1, eta: 1 };
+  V.ui(fig, {
+    head: V.ui.btns([{ label: 'Reset', act: 'reset', ghost: true }]),
+    ui: [
+      ['div.k-controls', { style: 'grid-template-columns: repeat(auto-fit, minmax(90px, 1fr))' }].concat([['x', 'x'], ['w', 'w'], ['b', 'b'], ['y', 'Target y'], ['eta', 'Rate η']].map(function (p) {
+        return ['label.k-control', ['span.k-control__label', p[1]], ['input.k-input', { type: 'number', step: 0.1, value: D0[p[0]], 'data-in': p[0] }]];
+      })),
+      V.ui.readouts([['calc', 'This step'], ['loss', 'Loss'], ['check', 'Gradient check']])
+    ]
+  });
   var q = function (s) { return fig.querySelector(s); };
-  var out = function (k) { return q('[data-k="' + k + '"]'); };
-  var stage = q('[data-stage]');
-  var stepper = q('#bp-steps');
-  var D0 = { x: 1, w: 0.8, b: -0.2, y: 1, eta: 1 };
+  var stage = q('[data-stage]'), stepper = q('#bp-steps');
   var st = { p: Object.assign({}, D0), step: 0 };
   var sig = function (z) { return 1 / (1 + Math.exp(-z)); };
-  var NAMES = ['Start', 'Forward ×', 'Forward +', 'Forward σ', 'Forward loss', 'Backward loss', 'Backward σ', 'Backward +', 'Backward ×', 'Update weights'];
 
   function compute(p) {
     var wx = p.w * p.x, z = wx + p.b, a = sig(z), L = 0.5 * (a - p.y) * (a - p.y);
@@ -32,114 +38,59 @@
   function raw(v) { return (v < 0 ? '−' : '') + Math.abs(+v.toFixed(4)); }
   function par(v) { return v < 0 ? '(' + raw(v) + ')' : raw(v); }
 
-  /* Bố cục rộng (viewBox 950 × 300) khi sân khấu ≥ 600px; hẹp hơn thì xếp dọc (viewBox = bề rộng thật × 560), không cuộn ngang. */
-  var NW = {
-    x: { t: 'leaf', cx: 60, cy: 56 }, w: { t: 'leaf', cx: 60, cy: 204 },
-    mul: { t: 'op', cx: 220, cy: 130, s: '×' }, b: { t: 'leaf', cx: 400, cy: 252 },
-    add: { t: 'op', cx: 400, cy: 130, s: '+' }, sig: { t: 'op', cx: 580, cy: 130, s: 'σ' },
-    y: { t: 'leaf', cx: 760, cy: 252 }, loss: { t: 'op', cx: 760, cy: 130, s: '½(a−y)²', wide: true },
-    L: { t: 'leaf', cx: 890, cy: 130 }
-  };
-  function narrowNodes(W) {
-    var cx = W / 2;
-    return {
-      x: { t: 'leaf', cx: cx - 100, cy: 40 }, w: { t: 'leaf', cx: cx + 100, cy: 40 },
-      mul: { t: 'op', cx: cx, cy: 125, s: '×' }, b: { t: 'leaf', cx: cx + 122, cy: 225 },
-      add: { t: 'op', cx: cx, cy: 225, s: '+' }, sig: { t: 'op', cx: cx, cy: 325, s: 'σ' },
-      y: { t: 'leaf', cx: cx + 122, cy: 425 }, loss: { t: 'op', cx: cx, cy: 425, s: '½(a−y)²', wide: true },
-      L: { t: 'leaf', cx: cx, cy: 515 }
-    };
+  var LEAF = { shape: 'box', io: true, w: 80, h: 42 }, OP = { shape: 'circle', r: 22 };
+  var NODES = { x: LEAF, w: LEAF, b: LEAF, y: LEAF, L: LEAF, mul: Object.assign({ text: '×' }, OP), add: Object.assign({ text: '+' }, OP),
+    sig: Object.assign({ text: 'σ' }, OP), loss: { shape: 'pill', w: 88, h: 40, text: '½(a − y)²' } };
+  /** Tâm các node. Rộng: một hàng ngang, L sát mép phải; hẹp: một cột dọc, b và y ở bên phải. */
+  function layout(W) {
+    if (W >= 600) {
+      var k = (W - 84) / 634, X = function (v) { return Math.round(42 + v * k); };
+      return { h: 280, x: [42, 40], w: [42, 220], mul: [X(118), 130], add: [X(252), 130], b: [X(252), 252], sig: [X(376), 130], loss: [X(522), 130], y: [X(522), 252], L: [W - 42, 130] };
+    }
+    var cx = Math.min(W / 2, W - 156);
+    return { h: 568, x: [42, 26], w: [W - 42, 26], mul: [cx, 118], add: [cx, 220], b: [W - 42, 220], sig: [cx, 338], loss: [cx, 442], y: [W - 42, 442], L: [cx, 542] };
   }
-  /* Vị trí nhãn của từng cạnh khi xếp dọc (thay cột 8 của E). */
-  var POS_NARROW = { x: 'dl', w: 'dr', wx: 'vv', b: 'hb', z: 'vv', a: 'vv', y: 'hb', L: 'vv' };
-  var N = NW, narrow = false, LHW = 44;   // LHW: nửa bề rộng ô lá (nở ra khi chữ được phóng bởi minFont)
-  /* Cạnh: [từ, tới, tên, khoá giá trị, khoá gradient, bước hiện giá trị, bước hiện gradient, vị trí nhãn]. */
+  /* Cạnh: [từ, tới, tên giá trị (null: ô đã ghi), khoá giá trị, từ bước, tên gradient, khoá gradient, từ bước]. */
   var E = [
-    ['x', 'mul', 'x', 'x', 'dX', 0, 8, 'diag-up'], ['w', 'mul', 'w', 'w', 'dW', 0, 8, 'diag-down'],
-    ['mul', 'add', 'wx', 'wx', 'dWX', 1, 7, 'h'], ['b', 'add', 'b', 'b', 'dB', 0, 7, 'v'],
-    ['add', 'sig', 'z', 'z', 'dZ', 2, 6, 'h'], ['sig', 'loss', 'a', 'a', 'dA', 3, 5, 'h'],
-    ['y', 'loss', 'y', 'y', null, 0, 99, 'v'], ['loss', 'L', 'L', 'L', 'one', 4, 5, 'h-short']
+    ['x', 'mul', null, null, 0, '∂L/∂x', 'dX', 8], ['w', 'mul', null, null, 0, '∂L/∂w', 'dW', 8],
+    ['mul', 'add', 'wx', 'wx', 1, '∂L/∂(wx)', 'dWX', 7], ['b', 'add', null, null, 0, '∂L/∂b', 'dB', 7],
+    ['add', 'sig', 'z', 'z', 2, '∂L/∂z', 'dZ', 6], ['sig', 'loss', 'a', 'a', 3, '∂L/∂a', 'dA', 5],
+    ['y', 'loss', null, null, 0, null, null, 0], ['loss', 'L', null, null, 0, '∂L/∂L', null, 5]
   ];
   var ACTIVE = { 1: ['mul'], 2: ['add'], 3: ['sig'], 4: ['loss'], 5: ['loss', 'L'], 6: ['sig'], 7: ['add'], 8: ['mul'], 9: ['w', 'b'] };
 
-  var wrap = Kit.h('div');
-  var inner = Kit.h('div');
-  wrap.appendChild(inner);
-  var legend = Kit.h('ul', { class: 'k-legend', style: 'margin-top: var(--s2)' }, [
-    Kit.h('li', null, [Kit.h('span', { class: 'k-swatch', style: '--c: var(--c1)' }), 'value (forward)']),
-    Kit.h('li', null, [Kit.h('span', { class: 'k-swatch', style: '--c: var(--c2)' }), '∂L/∂(·) (backward)'])
-  ]);
-  stage.appendChild(wrap); stage.appendChild(legend);
+  var box = Kit.h('div'), graph = null;
+  stage.appendChild(box);
+  V.legend(stage, [{ label: 'value (forward)', color: 'c1' }, { label: '∂L/∂(·) (backward)', color: 'c2' }]);
 
-  function edgeEnds(a, b) {
-    var A = N[a], B = N[b];
-    var dx = B.cx - A.cx, dy = B.cy - A.cy, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
-    function pad(n, ux2, uy2) {
-      if (n.t === 'op') return n.wide ? (Math.abs(ux2) > Math.abs(uy2) ? 46 : 22) : 24;
-      var hw = LHW + 2, hh = 20;
-      return Math.min(Math.abs(ux2) > 1e-6 ? hw / Math.abs(ux2) : 1e9, Math.abs(uy2) > 1e-6 ? hh / Math.abs(uy2) : 1e9);
-    }
-    var pa = pad(A, ux, uy), pb = pad(B, ux, uy) + 4;
-    return { x1: A.cx + ux * pa, y1: A.cy + uy * pa, x2: B.cx - ux * pb, y2: B.cy - uy * pb };
+  function build() {
+    V.clear(box);
+    var W = V.innerW(box, 280, 760), at = layout(W);
+    var svg = V.svg(box, { w: W, h: at.h, label: 'Computational graph of one sigmoid neuron with forward values and backward gradients', minFont: true });
+    graph = V.graph(svg, Object.keys(NODES).map(function (id) { return Object.assign({ id: id, x: at[id][0], y: at[id][1] }, NODES[id]); }),
+      E.map(function (e) { return { from: e[0], to: e[1] }; }));
+  }
+
+  /** Mọi chuỗi nằm chồng một ô lưới, chỉ hiện chuỗi thứ i: hàng số đọc luôn cao bằng chuỗi dài nhất nên hình không nhảy khi bấm Next. */
+  function put(key, list, i) {
+    var dd = V.clear(q('[data-k="' + key + '"]'));
+    dd.style.display = 'grid';
+    list.forEach(function (t, j) { dd.appendChild(Kit.h('span', { style: 'grid-area: 1 / 1' + (j === i ? '' : '; visibility: hidden'), 'aria-hidden': j === i ? null : 'true' }, t)); });
   }
 
   function draw() {
-    var c = V.colors(), p = st.p, r = compute(p), s = st.step;
-    var val = { x: p.x, w: p.w, b: p.b, y: p.y, wx: r.wx, z: r.z, a: r.a, L: r.L };
-    var grad = { dX: r.dX, dW: r.dW, dWX: r.dWX, dB: r.dB, dZ: r.dZ, dA: r.dA, one: 1 };
-    var sw0 = (stage.clientWidth || 884) - 24;
-    narrow = sw0 < 600;
-    var W = narrow ? Math.round(Math.max(330, Math.min(560, sw0))) : 950, H = narrow ? 560 : 300;
-    N = narrow ? narrowNodes(W) : NW;
-    V.clear(inner);
-    var svg = V.svg(inner, { w: W, h: H, label: 'Computational graph of one sigmoid neuron with forward values and backward gradients', minFont: true });
-    var fk = V.fontK(svg);   // bố cục rộng thu nhỏ trong sân khấu hẹp → chữ được phóng để ≥ 11px; nhãn cạnh nâng lên, ô lá nở ra
-    LHW = Math.round(44 * fk);
-    var arrow = V.arrow(svg, { color: c.ink3, size: 6 });
-    var halo = { paintOrder: 'stroke', stroke: c.bg, strokeWidth: '4px', strokeLinejoin: 'round' };
+    var p = st.p, r = compute(p), s = st.step, act = ACTIVE[s] || [], nodes = {}, edges = {};
+    Object.keys(NODES).forEach(function (id) { nodes[id] = { on: act.indexOf(id) >= 0, color: s <= 4 ? 'var(--c1)' : 'var(--c2)' }; });
+    ['x', 'w', 'b', 'y'].forEach(function (k) { nodes[k].text = k + ' = ' + raw(p[k]); });
+    nodes.w.sub = s >= 9 ? '→ ' + f4(r.w2) : '';
+    nodes.b.sub = s >= 9 ? '→ ' + f4(r.b2) : '';
+    nodes.L.text = s >= 4 ? 'L = ' + f4(r.L) : 'L = ?';
     E.forEach(function (e) {
-      var g = edgeEnds(e[0], e[1]);
-      V.el('line', Object.assign({ stroke: c.ink4, 'stroke-width': 1.6, 'marker-end': arrow }, g), svg);
-      var mx = (g.x1 + g.x2) / 2, my = (g.y1 + g.y2) / 2, showG = e[4] && s >= e[6];
-      /* Xếp dọc: cạnh b → +, y → loss quá ngắn; ô lá đã ghi giá trị nên bỏ nhãn giá trị trên cạnh. */
-      var showV = s >= e[5] && !(narrow && (e[0] === 'b' || e[0] === 'y'));
-      var vs = e[2] + ' = ' + (e[5] === 0 ? raw(val[e[3]]) : f4(val[e[3]])), gs = '∂L/∂' + e[2] + ' = ' + f4(grad[e[4]]);
-      if (e[4] === 'one') gs = '∂L/∂L = 1';
-      var pv, pg, anc = 'middle', mode = narrow ? POS_NARROW[e[2]] : e[7], ancV = null, ancG = null;
-      if (mode === 'vv') { pv = [mx - 12, my + 4]; pg = [mx + 12, my + 4]; ancV = 'end'; ancG = 'start'; }
-      else if (mode === 'hb') { pv = [mx, my - 9]; pg = [N.add.cx + 30, my + 30]; ancG = 'start'; }
-      else if (mode === 'dl') { pv = [mx - 12, my - 6]; pg = [mx - 8, my + 16]; ancV = ancG = 'end'; }
-      else if (mode === 'dr') { pv = [mx + 12, my - 6]; pg = [mx + 8, my + 16]; ancV = ancG = 'start'; }
-      else if (mode === 'h') { pv = [mx, fk > 1.05 ? my - 30 : my - 9]; pg = [mx, fk > 1.05 ? my + 40 : my + 19]; }
-      else if (mode === 'h-short') { pv = [mx, my - 30]; pg = [mx, my + 38]; }
-      else if (mode === 'v') { pv = [mx - 8, my + 4]; pg = [mx + 8, my + 4]; }
-      else if (mode === 'diag-up') { pv = [mx + 14, my - 10]; pg = [mx - 20, my + 20]; }
-      else { pv = [mx - 20, my - 8]; pg = [mx + 16, my + 24]; }
-      if (showV) V.text(svg, pv[0], pv[1], vs, { 'text-anchor': ancV || (mode === 'v' ? 'end' : anc), class: 'k-t-mono', style: Object.assign({ fill: c.c1, fontWeight: 600 }, halo) });
-      if (showG) V.text(svg, pg[0], pg[1], gs, { 'text-anchor': ancG || (mode === 'v' ? 'start' : anc), class: 'k-t-mono', style: Object.assign({ fill: c.c2, fontWeight: 600 }, halo) });
+      edges[e[0] + '-' + e[1]] = { text: e[2] && s >= e[4] ? e[2] + ' = ' + f4(r[e[3]]) : '', text2: e[5] && s >= e[7] ? e[5] + ' = ' + (e[6] ? f4(r[e[6]]) : '1') : '' };
     });
-    var act = ACTIVE[s] || [];
-    Object.keys(N).forEach(function (k) {
-      var n = N[k], on = act.indexOf(k) >= 0;
-      var stroke = on ? c.c2 : c.ink3, sw = on ? 3 : 1.5;
-      if (n.t === 'op') {
-        if (n.wide) V.el('rect', { x: n.cx - 44, y: n.cy - 20, width: 88, height: 40, rx: 20, fill: c.surface, stroke: stroke, 'stroke-width': sw }, svg);
-        else V.el('circle', { cx: n.cx, cy: n.cy, r: 22, fill: c.surface, stroke: stroke, 'stroke-width': sw }, svg);
-        V.text(svg, n.cx, n.cy + 5, n.s, { 'text-anchor': 'middle', class: 'k-t-strong', style: { fontSize: n.wide ? 'calc(13px * var(--k-fk, 1))' : 'calc(17px * var(--k-fk, 1))' } });
-      } else {
-        var hw = LHW;
-        V.el('rect', { x: n.cx - hw, y: n.cy - 18, width: hw * 2, height: 36, rx: 7, fill: c.surface2, stroke: stroke, 'stroke-width': sw }, svg);
-        var label = k;
-        if (k === 'L') label = s >= 4 ? 'L = ' + f4(r.L) : 'L = ?';
-        else label = k + ' = ' + raw(p[k]);
-        if (s >= 9 && (k === 'w' || k === 'b')) {
-          V.text(svg, n.cx, n.cy - 2, label, { 'text-anchor': 'middle', class: 'k-t-strong k-t-mono' });
-          V.text(svg, n.cx, n.cy + 12, '→ ' + f4(k === 'w' ? r.w2 : r.b2), { 'text-anchor': 'middle', class: 'k-t-mono', style: { fill: c.c2, fontWeight: 700 } });
-        } else V.text(svg, n.cx, n.cy + 4, label, { 'text-anchor': 'middle', class: 'k-t-strong k-t-mono' });
-      }
-    });
+    graph.update({ nodes: nodes, edges: edges });
     // readouts
-    var calc = [
+    put('calc', [
       'Inputs: x = ' + raw(p.x) + ', w = ' + raw(p.w) + ', b = ' + raw(p.b) + ', y = ' + raw(p.y),
       'wx = ' + raw(p.w) + ' × ' + par(p.x) + ' = ' + f4(r.wx),
       'z = wx + b = ' + f4(r.wx) + ' + ' + par(p.b) + ' = ' + f4(r.z),
@@ -150,11 +101,9 @@
       '∂L/∂(wx) = ∂L/∂b = ∂L/∂z × 1 = ' + f4(r.dZ),
       '∂L/∂w = ∂L/∂z × x = ' + f4(r.dZ) + ' × ' + par(p.x) + ' = ' + f4(r.dW) + ';  ∂L/∂x = ∂L/∂z × w = ' + f4(r.dX),
       'w′ = ' + raw(p.w) + ' − ' + raw(p.eta) + ' × ' + par(+r.dW.toFixed(4)) + ' = ' + f4(r.w2) + ';  b′ = ' + f4(r.b2) + ';  new a = ' + f4(r.a2)
-    ];
-    out('step').textContent = s + ' / 9 · ' + NAMES[s];
-    out('calc').textContent = calc[s];
-    out('loss').textContent = s < 4 ? '— (not computed yet)' : s < 9 ? f4(r.L) : f4(r.L) + ' → ' + f4(r.L2);
-    out('check').textContent = s < 8 ? '— (after step 8)' : '(L(w+ε) − L(w−ε)) / 2ε = ' + f4(r.fd) + (Math.abs(r.fd - r.dW) < 1e-6 ? ' ✓ matches' : '');
+    ], s);
+    put('loss', ['— (not computed yet)', f4(r.L), f4(r.L) + ' → ' + f4(r.L2)], s < 4 ? 0 : s < 9 ? 1 : 2);
+    put('check', ['— (after step 8)', '(L(w+ε) − L(w−ε)) / 2ε = ' + f4(r.fd) + (Math.abs(r.fd - r.dW) < 1e-6 ? ' ✓ matches' : '')], s < 8 ? 0 : 1);
   }
 
   Kit.on('step', function (d) { if (d.el === stepper) { st.step = d.index; draw(); } });
@@ -174,7 +123,6 @@
     if (Kit.stepper) Kit.stepper.go(stepper, 0);
     draw();
   });
-  V.onTheme(draw);
-  draw();
-  V.onResize(stage, draw, { key: function (w) { return w < 600 ? 'n' + Math.round(Math.min(560, w) / 20) : 'w'; } });
+  build(); draw();
+  V.onResize(box, function () { build(); draw(); }, { measure: function () { return V.innerW(box, 280, 760); } });
 });
