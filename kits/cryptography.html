@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Cryptography kit — Papers</title>
+  <meta name="description" content="Component đặc thù cho trang dạy mật mã: bản chạy thật và HTML để chép.">
+  <link rel="stylesheet" href="../common/ui/kit.css">
+  <script src="../common/ui/kit.js"></script>
+  <link rel="stylesheet" href="../common/ui/fields/cryptography/kit.css">
+  <script src="../common/ui/fields/cryptography/kit.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+  <header class="k-nav">
+    <nav class="k-nav__in" aria-label="Primary">
+      <a class="k-brand" href="../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ UI Kit</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+        <li><a class="k-nav__link" href="../kit.html" aria-current="page">UI Kit</a></li>
+        <li><a class="k-nav__link" href="../kit-reference.html?field=cryptography">API reference</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </nav>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+          <li><a class="k-nav__link" href="../kit.html">UI Kit</a></li>
+          <li><a class="k-nav__link" href="../kit-reference.html?field=cryptography">API reference</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+        <nav data-k-fields aria-label="Field kits"></nav>
+        <header class="k-hero">
+          <p class="k-eyebrow">common/ui/fields/cryptography</p>
+          <h1 lang="en">Cryptography</h1>
+          <p class="k-hero__lead">XOR, AES, chế độ mã hoá, hàm băm, số học mô-đun, RSA, giao thức, đường cong elliptic, chia sẻ bí mật: tính thật từ dữ liệu của bạn, chỉ để dạy học. Nút, thẻ, bảng, mục lục vẫn dùng bộ <a href="../kit.html" lang="en">General</a>.</p>
+          <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#setup">Setup</a><a class="k-btn" href="../kit-reference.html?field=cryptography">API reference</a></div>
+        </header>
+
+        <div class="k-search" data-k-gallery-find data-k-slash>
+          <input class="k-input" type="search" placeholder="Search components…" aria-label="Search components" autocomplete="off" spellcheck="false">
+        </div>
+
+        <section class="k-section k-section--group" id="components">
+          <div class="k-section__head"><h2 lang="en">Components</h2></div>
+          <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
+          <div data-k-gallery="cryptography">
+            <template id="xor" data-title="XOR rows" data-thumb="crypto-xor" data-keywords="xor one time pad otp khoa dung mot lan stream cipher prg ma hoa dong dung lai khoa two time pad malleability sua ban ma bit byte hex nhi phan vigenere">
+              <p>Các hàng byte xếp thẳng cột, XOR tính thật. Chọn một byte để xem tám bit của nó.</p>
+              <div class="k-specimen k-specimen--plain" data-label="One-time pad" data-files="fields/cryptography/js/xor.js · fields/cryptography/css/xor.css">
+                <figure class="k-viz k-crypto-xor">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">XOR rows</span>One-time pad</h3></header>
+                  <script type="application/json">
+                  {
+                    "rows": [
+                      { "id": "m", "label": "Message", "text": "ATTACK AT DAWN", "editable": true },
+                      { "id": "k", "label": "Key", "random": true, "hex": "9f3c0ae17b52c8146de0b7394f82" },
+                      { "id": "c", "label": "Ciphertext", "xor": ["m", "k"] },
+                      { "id": "back", "label": "Decrypted", "xor": ["c", "k"] }
+                    ],
+                    "hot": "c",
+                    "at": 0
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Khoá ngẫu nhiên, dài bằng thông điệp, dùng đúng một lần. Bấm New key: cùng thông điệp ra bản mã khác hẳn. XOR lần nữa với chính khoá ấy thì về thông điệp cũ.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="The same key used twice" data-files="fields/cryptography/js/xor.js · fields/cryptography/css/xor.css">
+                <figure class="k-viz k-crypto-xor">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">XOR rows</span>Two messages, one key</h3></header>
+                  <script type="application/json">
+                  {
+                    "rows": [
+                      { "id": "c1", "label": "Ciphertext 1", "hex": "d25919c0133bae3475b497779b02c5" },
+                      { "id": "c2", "label": "Ciphertext 2", "hex": "cc5910d81331a45870c0e376900cd2" },
+                      { "id": "d", "label": "Key cancelled", "xor": ["c1", "c2"] },
+                      { "id": "g", "label": "Guess of message 1", "text": "MEET ", "editable": true },
+                      { "id": "m2", "label": "Then message 2 is", "xor": ["d", "g"] }
+                    ],
+                    "hot": "m2",
+                    "show": "text"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Người nghe lén chỉ có hai bản mã. XOR chúng thì khoá triệt tiêu, còn lại message 1 ⊕ message 2. Gõ tiếp phần đoán: đoán đúng câu này thì đọc được câu kia. Thử MEET ME AT NOON.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Changing a ciphertext without the key" data-files="fields/cryptography/js/xor.js · fields/cryptography/css/xor.css">
+                <figure class="k-viz k-crypto-xor">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">XOR rows</span>Bits can be flipped blind</h3></header>
+                  <script type="application/json">
+                  {
+                    "rows": [
+                      { "id": "p", "label": "Message", "text": "PAY BOB  100" },
+                      { "id": "k", "label": "Key", "hex": "4a1be6702c95d3387fa2510e" },
+                      { "id": "c", "label": "Ciphertext", "xor": ["p", "k"] },
+                      { "id": "d", "label": "Attacker’s change", "hex": "000000000000000000080000" },
+                      { "id": "c2", "label": "Changed ciphertext", "xor": ["c", "d"] },
+                      { "id": "p2", "label": "Bob decrypts", "xor": ["c2", "k"] }
+                    ],
+                    "hot": "p2",
+                    "show": "text",
+                    "at": 9
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Byte 10: “1” là 31, “9” là 39, khác nhau 08. XOR 08 vào bản mã là số tiền đổi từ 100 thành 900, không cần biết khoá. Vì vậy mã hoá luôn phải đi kèm MAC hoặc AEAD.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=cryptography#xor" lang="en">Full API reference</a></p>
+            </template>
+            <template id="modes" data-title="Block cipher modes" data-thumb="crypto-modes" data-keywords="che do ma hoa khoi block cipher mode ecb cbc ctr gcm aead iv nonce counter toan ven lat bit malleability anh lo hinh padding pkcs7 dem aes">
+              <p>Bốn chế độ chạy AES thật. Bấm một khối để lật một bit rồi xem khối nào đổi, cả khi mã hoá lẫn khi giải mã.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Flip a bit, follow the change" data-files="fields/cryptography/js/modes.js · fields/cryptography/css/modes.css">
+                <figure class="k-viz k-crypto-modes">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Block cipher modes</span>From blocks to a message</h3></header>
+                  <script type="application/json">
+                  {
+                    "text": "SEND 100 TO BOB.SEND 100 TO BOB.SEND 900 TO EVE",
+                    "key": "2b7e151628aed2a6abf7158809cf4f3c",
+                    "iv": "000102030405060708090a0b0c0d0e0f",
+                    "mode": "CBC",
+                    "direction": "decrypt",
+                    "flip": 2
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Khoá và IV mẫu của NIST SP 800-38A. Chữ đỏ là byte đã đổi. Chọn ECB, Encrypt: hai khối đầu giống nhau nên bản mã cũng giống nhau. Chọn GCM, Decrypt: thẻ xác thực bắt được chỗ sửa.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="A picture through ECB and CBC" data-files="fields/cryptography/js/modes.js · fields/cryptography/css/modes.css">
+                <figure class="k-viz k-crypto-modes">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Block cipher modes</span>ECB keeps the shapes</h3></header>
+                  <script type="application/json">
+                  {
+                    "image": "../common/ui/fields/cryptography/demo/boat.svg",
+                    "width": 160,
+                    "key": "2b7e151628aed2a6abf7158809cf4f3c",
+                    "iv": "000102030405060708090a0b0c0d0e0f",
+                    "modes": ["ECB", "CBC"]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Bốn điểm ảnh liền nhau là một khối 16 byte. Mảng cùng màu cho cùng một khối bản mã, nên ECB vẫn để lộ con thuyền. Thay ảnh khác ở "image"; ảnh ít màu, mảng phẳng lộ rõ nhất.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=cryptography#modes" lang="en">Full API reference</a></p>
+            </template>
+            <template id="aes" data-title="AES state" data-thumb="crypto-aes" data-keywords="aes rijndael fips 197 trang thai state subbytes shiftrows mixcolumns addroundkey s-box vong round key khoa vong ma khoi">
+              <p>Trạng thái 16 byte đi qua từng bước của từng vòng AES. Bấm một ô để xem nó được tính từ những byte nào.</p>
+              <div class="k-specimen k-specimen--plain" data-label="The FIPS 197 example" data-files="fields/cryptography/js/aes.js · fields/cryptography/css/aes.css">
+                <figure class="k-viz k-crypto-aes">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">AES state</span>AES-128, round by round</h3></header>
+                  <script type="application/json">
+                  {
+                    "key": "2b7e151628aed2a6abf7158809cf4f3c",
+                    "input": "3243f6a8885a308d313198a2e0370734",
+                    "round": 1,
+                    "op": "MixColumns",
+                    "cell": [0, 0]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Khoá và bản rõ của ví dụ trong FIPS 197, phụ lục B. Bấm Next để đi hết 40 bước. Ô cùng sắc độ là byte cùng cột trước khi biến đổi.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="A 256-bit key, 14 rounds" data-files="fields/cryptography/js/aes.js · fields/cryptography/css/aes.css">
+                <figure class="k-viz k-crypto-aes">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">AES state</span>AES-256, last round</h3></header>
+                  <script type="application/json">
+                  {
+                    "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+                    "input": "00112233445566778899aabbccddeeff",
+                    "round": 14,
+                    "op": "ShiftRows",
+                    "cell": [2, 1]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Khoá và bản rõ của FIPS 197, phụ lục C.3. Khoá dài hơn thì nhiều vòng hơn: 10, 12 hoặc 14. Vòng cuối không có MixColumns.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=cryptography#aes" lang="en">Full API reference</a></p>
+            </template>
+            <template id="hash" data-title="Hash function" data-thumb="crypto-hash" data-keywords="ham bam sha 256 hieu ung tuyet lo avalanche merkle damgard length extension noi dai hmac mac dem padding khoi digest birthday">
+              <p>SHA-256 tính thật trong trang. So hai đầu vào gần giống nhau, hoặc mở chuỗi khối bên trong.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Two inputs, one letter apart" data-files="fields/cryptography/js/hash.js · fields/cryptography/css/hash.css">
+                <figure class="k-viz k-crypto-hash">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Hash function</span>The avalanche effect</h3></header>
+                  <script type="application/json">
+                  {
+                    "a": "Transfer 100 to Bob",
+                    "b": "Transfer 900 to Bob"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Sửa hai ô nhập. Chỉ đổi một chữ số mà khoảng một nửa trong 256 bit của mã băm đổi theo, không đoán trước được bit nào.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Inside: blocks, padding, length extension" data-files="fields/cryptography/js/hash.js · fields/cryptography/css/hash.css">
+                <figure class="k-viz k-crypto-hash">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Hash function</span>Merkle–Damgård chain</h3></header>
+                  <script type="application/json">
+                  {
+                    "secret": "correct horse battery",
+                    "message": "user=alice&role=reader",
+                    "extend": "&role=admin",
+                    "view": "extend"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Dữ liệu trong hình, chỉ để học. Bấm một khối để xem 64 byte của nó. Kẻ tấn công không thấy secret (••), chỉ biết độ dài và mã băm đã công bố, vẫn tính đúng mã băm mới.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=cryptography#hash" lang="en">Full API reference</a></p>
+            </template>
+            <template id="modular" data-title="Modular arithmetic" data-thumb="crypto-modular" data-keywords="so hoc mo dun modulo dong ho dong du cong nhan luy thua phan tu sinh generator order cap cua phan tu nghich dao logarit roi rac discrete log">
+              <p>Cộng, nhân, luỹ thừa trên mặt đồng hồ n số. Kéo a và k, xem đường đi và dãy giá trị.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Powers: easy forward, hard back" data-files="fields/cryptography/js/modular.js · fields/cryptography/css/modular.css">
+                <figure class="k-viz k-crypto-modular">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Modular arithmetic</span>Powers of 3</h3></header>
+                  <script type="application/json">
+                  {
+                    "n": [17, 23, 31],
+                    "a": 3,
+                    "k": 6,
+                    "op": "power",
+                    "ops": ["multiply", "power"]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Phép nhân đi đều, còn luỹ thừa nhảy lung tung. Cho k thì tính aᵏ dễ; cho aᵏ mà tìm ngược k là bài toán logarit rời rạc, nền của Diffie–Hellman.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Clock arithmetic" data-files="fields/cryptography/js/modular.js · fields/cryptography/css/modular.css">
+                <figure class="k-viz k-crypto-modular">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Modular arithmetic</span>Hours on a clock</h3></header>
+                  <script type="application/json">
+                  {
+                    "n": [12, 24],
+                    "a": 9,
+                    "k": 5,
+                    "op": "add",
+                    "ops": ["add", "multiply"]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">9 giờ cộng 5 tiếng là 2 giờ. Chọn k · a với a = 3: chỉ ghé 4 số rồi lặp lại, vì 3 và 12 có ước chung.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=cryptography#modular" lang="en">Full API reference</a></p>
+            </template>
+            <template id="pubkey" data-title="Public-key arithmetic" data-thumb="crypto-pubkey" data-keywords="rsa diffie hellman elgamal khoa cong khai khoa bi mat euclid mo rong nghich dao luy thua mo dun binh phuong va nhan chu ky so square and multiply phi">
+              <p>RSA, Diffie–Hellman, ElGamal tính từng dòng với số nhỏ. Bấm một dòng để mở bảng tính của nó; sửa số ngay bên dưới.</p>
+              <div class="k-specimen k-specimen--plain" data-label="RSA: encrypt or sign" data-files="fields/cryptography/js/pubkey.js · fields/cryptography/css/pubkey.css">
+                <figure class="k-viz k-crypto-pubkey">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Public-key arithmetic</span>RSA with two small primes</h3></header>
+                  <script type="application/json">
+                  {
+                    "scheme": "rsa",
+                    "p": 61,
+                    "q": 53,
+                    "e": 17,
+                    "m": 65,
+                    "step": 3
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Khoá công khai là (n, e), khoá bí mật là d. Dòng Private exponent mở bảng Euclid mở rộng; Encrypt và Decrypt mở bảng bình phương và nhân.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Diffie–Hellman" data-files="fields/cryptography/js/pubkey.js · fields/cryptography/css/pubkey.css">
+                <figure class="k-viz k-crypto-pubkey">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Public-key arithmetic</span>A shared secret</h3></header>
+                  <script type="application/json">
+                  {
+                    "scheme": "dh",
+                    "p": 1019,
+                    "g": 2,
+                    "a": 347,
+                    "b": 613,
+                    "step": 1
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Bình phương và nhân: số mũ 347 chỉ cần 9 hàng, không phải 347 phép nhân. Với số mũ 2048 bit cũng chỉ khoảng 2048 hàng.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="ElGamal encryption" data-files="fields/cryptography/js/pubkey.js · fields/cryptography/css/pubkey.css">
+                <figure class="k-viz k-crypto-pubkey">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Public-key arithmetic</span>Diffie–Hellman turned into encryption</h3></header>
+                  <script type="application/json">
+                  {
+                    "scheme": "elgamal",
+                    "p": 467,
+                    "g": 2,
+                    "x": 153,
+                    "r": 197,
+                    "m": 331,
+                    "step": 3
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Người gửi tự làm một nửa Diffie–Hellman với r, lấy bí mật chung làm mặt nạ nhân vào thông điệp.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=cryptography#pubkey" lang="en">Full API reference</a></p>
+            </template>
+            <template id="protocol" data-title="Protocol" data-thumb="crypto-protocol" data-keywords="giao thuc alice bob eve ke nghe len server trao doi khoa diffie hellman tls bat tay man in the middle schnorr sigma zero knowledge so do tuan tu sequence diagram handshake">
+              <p>Thông điệp đi qua kênh công khai và mỗi bên biết gì sau từng bước. Bấm một bước, hoặc kéo thanh Step.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Diffie–Hellman, with an eavesdropper" data-files="fields/cryptography/js/protocol.js · fields/cryptography/css/protocol.css">
+                <figure class="k-viz k-crypto-protocol">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Protocol</span>Diffie–Hellman key exchange</h3></header>
+                  <script type="application/json">
+                  {
+                    "parties": [{"id": "A", "name": "Alice"}, {"id": "E", "name": "Eve", "listens": true}, {"id": "B", "name": "Bob"}],
+                    "public": ["p = 23", "g = 5"],
+                    "step": 3,
+                    "steps": [
+                      { "at": "A", "learn": ["a = 6"], "title": "Alice picks a secret", "text": "Số a chọn ngẫu nhiên, không gửi cho ai." },
+                      { "at": "B", "learn": ["b = 15"], "title": "Bob picks a secret", "text": "Bob làm y như vậy, độc lập với Alice." },
+                      { "from": "A", "to": "B", "send": ["A = g^a = 8"], "title": "Alice sends her half", "text": "5^6 mod 23 = 8. Eve cũng đọc được số 8." },
+                      {
+                        "from": "B",
+                        "to": "A",
+                        "send": ["B = g^b = 19"],
+                        "title": "Bob sends his half",
+                        "text": "5^15 mod 23 = 19. Từ 19 suy ngược ra 15 là bài toán logarit rời rạc."
+                      },
+                      { "at": "A", "learn": ["s = B^a = 2"], "title": "Alice gets the shared secret", "text": "19^6 mod 23 = 2." },
+                      {
+                        "at": "B",
+                        "learn": ["s = A^b = 2"],
+                        "title": "Bob gets the same number",
+                        "text": "8^15 mod 23 = 2. Hai bên cùng tính g^{ab}, thứ chưa từng đi qua kênh."
+                      }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số nhỏ, chỉ để học. Eve có p, g, A, B mà không có a hay b. Với p dài 2048 bit trở lên, chưa ai biết cách tính s từ bốn số ấy trong thời gian chấp nhận được.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="The same exchange, attacked" data-files="fields/cryptography/js/protocol.js · fields/cryptography/css/protocol.css">
+                <figure class="k-viz k-crypto-protocol">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Protocol</span>Someone in the middle</h3></header>
+                  <script type="application/json">
+                  {
+                    "parties": [{"id": "A", "name": "Alice"}, {"id": "M", "name": "Mallory"}, {"id": "B", "name": "Bob"}],
+                    "public": ["p = 23", "g = 5"],
+                    "step": 2,
+                    "steps": [
+                      { "at": "M", "learn": ["m = 13"], "title": "Mallory picks her own secret", "text": "Mallory không chỉ nghe: cô chặn và thay thông điệp." },
+                      { "from": "A", "to": "M", "send": ["A = 8"], "title": "Alice sends her half", "text": "Alice tưởng đang nói với Bob." },
+                      { "from": "M", "to": "B", "send": ["M = g^m = 21"], "title": "Mallory swaps it", "text": "Bob nhận 21 và tin đó là số của Alice." },
+                      { "from": "B", "to": "M", "send": ["B = 19"], "title": "Bob answers", "text": "Câu trả lời cũng bị chặn." },
+                      { "from": "M", "to": "A", "send": ["M = g^m = 21"], "title": "Swapped again", "text": "Alice nhận 21 và tin đó là số của Bob." },
+                      { "at": "A", "learn": ["s_1 = M^a = 18"], "title": "Alice’s key", "text": "21^6 mod 23 = 18. Mallory cũng tính được: 8^13 mod 23 = 18." },
+                      { "at": "B", "learn": ["s_2 = M^b = 7"], "title": "Bob’s key", "text": "21^15 mod 23 = 7. Mallory cũng tính được: 19^13 mod 23 = 7." },
+                      {
+                        "at": "M",
+                        "learn": ["s_1 = 18", "s_2 = 7"],
+                        "title": "Mallory holds both keys",
+                        "text": "Cô giải mã bằng một khoá, đọc, rồi mã hoá lại bằng khoá kia. Chữ ký và chứng chỉ sinh ra để chặn chuyện này."
+                      }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số nhỏ, chỉ để học. Diffie–Hellman trần không cho biết đang nói chuyện với ai.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="TLS 1.3 handshake" data-files="fields/cryptography/js/protocol.js · fields/cryptography/css/protocol.css">
+                <figure class="k-viz k-crypto-protocol">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Protocol</span>TLS 1.3 full handshake</h3></header>
+                  <script type="application/json">
+                  {
+                    "parties": [{"id": "C", "name": "Client"}, {"id": "E", "name": "Eve", "listens": true}, {"id": "S", "name": "Server", "knows": ["signing key"]}],
+                    "step": 5,
+                    "steps": [
+                      { "at": "C", "learn": ["x"], "title": "Client makes a one-time key", "text": "Khoá Diffie–Hellman dùng một lần cho phiên này." },
+                      {
+                        "from": "C",
+                        "to": "S",
+                        "name": "ClientHello",
+                        "send": ["g^x", "random_c"],
+                        "text": "Kèm danh sách cipher suite, phiên bản, và key_share g^x gửi luôn từ lượt đầu."
+                      },
+                      {
+                        "at": "S",
+                        "learn": ["y"],
+                        "title": "Server makes a one-time key",
+                        "text": "Cũng chỉ dùng cho phiên này. Lộ khoá ký về sau không mở được phiên cũ."
+                      },
+                      {
+                        "from": "S",
+                        "to": "C",
+                        "name": "ServerHello",
+                        "send": ["g^y", "random_s"],
+                        "text": "Server chọn cipher suite và gửi key_share của mình. Đây là thông điệp cuối còn để ngỏ."
+                      },
+                      {
+                        "at": "S",
+                        "learn": ["handshake keys"],
+                        "title": "Both sides derive the handshake keys",
+                        "text": "Từ g^{xy} và nội dung hai Hello, qua HKDF. Client tính ra cùng bộ khoá ở bước sau."
+                      },
+                      { "at": "C", "learn": ["handshake keys"], "title": "Client derives the same keys", "text": "Từ đây mọi thông điệp bắt tay đều mã hoá." },
+                      { "from": "S", "to": "C", "name": "EncryptedExtensions", "sealed": "handshake keys", "text": "Các tham số còn lại của kết nối, không cần để lộ." },
+                      {
+                        "from": "S",
+                        "to": "C",
+                        "name": "Certificate",
+                        "send": ["server’s public key"],
+                        "sealed": "handshake keys",
+                        "text": "Chuỗi chứng chỉ: tên miền này đi với khoá công khai này."
+                      },
+                      {
+                        "from": "S",
+                        "to": "C",
+                        "name": "CertificateVerify",
+                        "send": ["signature on the handshake"],
+                        "sealed": "handshake keys",
+                        "text": "Chữ ký trên toàn bộ nội dung bắt tay tới lúc này. Chứng minh server giữ khoá ký của chứng chỉ, và chặn kẻ đứng giữa."
+                      },
+                      {
+                        "from": "S",
+                        "to": "C",
+                        "name": "Finished",
+                        "sealed": "handshake keys",
+                        "text": "HMAC trên toàn bộ nội dung bắt tay: không thông điệp nào bị sửa dọc đường."
+                      },
+                      {
+                        "from": "C",
+                        "to": "S",
+                        "name": "Finished",
+                        "sealed": "handshake keys",
+                        "text": "Client kiểm chứng chỉ, chữ ký, Finished rồi mới gửi Finished của mình."
+                      },
+                      {
+                        "from": "C",
+                        "to": "S",
+                        "name": "Application Data",
+                        "send": ["HTTP request"],
+                        "sealed": "application keys",
+                        "text": "Khoá mới, dẫn xuất riêng cho dữ liệu. Một vòng đi về là đủ để gửi yêu cầu đầu tiên."
+                      },
+                      {
+                        "from": "S",
+                        "to": "C",
+                        "name": "Application Data",
+                        "send": ["HTTP response"],
+                        "sealed": "application keys",
+                        "text": "Chiều về dùng khoá khác chiều đi."
+                      }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Thứ tự thông điệp theo RFC 8446, mục 2: bắt tay đầy đủ, server có chứng chỉ, client không. Ổ khoá: thông điệp đã mã hoá. Eve thấy có gói tin đi qua nhưng không đọc được chứng chỉ hay dữ liệu.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Schnorr identification, a sigma protocol" data-files="fields/cryptography/js/protocol.js · fields/cryptography/css/protocol.css">
+                <figure class="k-viz k-crypto-protocol">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Protocol</span>Proving you know x</h3></header>
+                  <script type="application/json">
+                  {
+                    "parties": [{"id": "P", "name": "Prover", "knows": ["x = 7"]}, {"id": "V", "name": "Verifier"}],
+                    "public": ["p = 23", "g = 2", "y = g^x = 13"],
+                    "step": 2,
+                    "steps": [
+                      { "at": "P", "learn": ["r = 4"], "title": "A fresh random number", "text": "r che cho x ở bước cuối. Mỗi lần chứng minh phải chọn r mới." },
+                      { "from": "P", "to": "V", "name": "Commit", "send": ["t = g^r = 16"], "text": "Gửi t trước, nên không đổi được r sau khi thấy câu hỏi." },
+                      { "from": "V", "to": "P", "name": "Challenge", "send": ["c = 5"], "text": "Người kiểm chọn c ngẫu nhiên. Đoán trước được c thì gian lận được." },
+                      {
+                        "from": "P",
+                        "to": "V",
+                        "name": "Respond",
+                        "send": ["s = r + cx = 6"],
+                        "text": "4 + 5 · 7 = 39, lấy theo mod 11 là 6. 11 là số phần tử của nhóm do g sinh ra."
+                      },
+                      {
+                        "at": "V",
+                        "learn": ["g^s = 18", "t · y^c = 18"],
+                        "title": "Verifier checks",
+                        "text": "Hai vế bằng nhau: g^s = g^{r + cx} = t · y^c. Người kiểm tin là có x mà không biết x."
+                      }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số nhỏ, chỉ để học. Ba nhịp commit, challenge, respond là khuôn chung của mọi sigma protocol.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=cryptography#protocol" lang="en">Full API reference</a></p>
+            </template>
+            <template id="curve" data-title="Elliptic curve" data-thumb="crypto-curve" data-keywords="duong cong elliptic ecc ecdh ecdsa cong diem tiep tuyen truong huu han logarit roi rac nhan vo huong scalar multiplication secp256k1 x25519">
+              <p>Cộng hai điểm trên đường cong, trước trên số thực cho dễ thấy, rồi trên trường hữu hạn như dùng thật. Kéo P và Q.</p>
+              <div class="k-specimen k-specimen--plain" data-label="One curve, three views" data-files="fields/cryptography/js/curve.js · fields/cryptography/css/curve.css">
+                <figure class="k-viz k-crypto-curve">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Elliptic curve</span>Adding points</h3></header>
+                  <script type="application/json">
+                  {
+                    "a": -2,
+                    "b": 2,
+                    "p": 97,
+                    "P": [6, 20],
+                    "Q": [17, 82],
+                    "k": 7,
+                    "real": { "P": -1.6, "Q": 0.6 },
+                    "view": "real"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Đường cong y² = x³ − 2x + 2. Số nhỏ, chỉ để học: đường cong dùng thật như P-256 có p dài 256 bit.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="The curve behind Bitcoin, tiny field" data-files="fields/cryptography/js/curve.js · fields/cryptography/css/curve.css">
+                <figure class="k-viz k-crypto-curve">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Elliptic curve</span>y² = x³ + 7</h3></header>
+                  <script type="application/json">
+                  {
+                    "a": 0,
+                    "b": 7,
+                    "p": 79,
+                    "k": 9,
+                    "real": { "P": -1.5, "Q": [1, -1] },
+                    "view": "multiples"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">secp256k1 dùng đúng phương trình này nhưng với p dài 256 bit. Ở đây p = 79: 66 chấm và điểm O, cả thảy 67 điểm, một số nguyên tố.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=cryptography#curve" lang="en">Full API reference</a></p>
+            </template>
+            <template id="shamir" data-title="Secret sharing" data-thumb="crypto-shamir" data-keywords="chia se bi mat shamir da thuc noi suy lagrange threshold k tren n manh nguong tinh toan nhieu ben mpc">
+              <p>Chia một bí mật thành n mảnh, góp đủ k mảnh mới mở được. Đánh dấu các mảnh đang có.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Any 3 of 5" data-files="fields/cryptography/js/shamir.js · fields/cryptography/css/shamir.css">
+                <figure class="k-viz k-crypto-shamir">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Secret sharing</span>Three keys to one safe</h3></header>
+                  <script type="application/json">
+                  {
+                    "secret": 42,
+                    "k": 3,
+                    "n": 5,
+                    "p": 97,
+                    "coefficients": [7, 3],
+                    "use": [1, 3, 5],
+                    "names": ["Ann", "Bao", "Chi", "Dan", "Eve"]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">f(x) = 42 + 7x + 3x². Đường cong chỉ để dễ hình dung; an toàn thật nằm ở phép mod 97: chọn Mod 97 để thấy các điểm rải khắp nơi.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="One share short" data-files="fields/cryptography/js/shamir.js · fields/cryptography/css/shamir.css">
+                <figure class="k-viz k-crypto-shamir">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Secret sharing</span>Two of three needed, one present</h3></header>
+                  <script type="application/json">
+                  {
+                    "secret": 19,
+                    "k": 2,
+                    "n": 3,
+                    "p": 31,
+                    "use": [2],
+                    "view": "picture"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Bậc 1 là đường thẳng: một điểm thì có vô số đường đi qua. Đánh dấu thêm một mảnh để đường thẳng cố định lại. Hệ số chọn ngẫu nhiên mỗi lần tải.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=cryptography#shamir" lang="en">Full API reference</a></p>
+            </template>
+          </div>
+        </section>
+
+        <section class="k-section k-section--group" id="setup" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Setup</h2></div>
+          <p>Thêm hai dòng sau vào trang đã gắn kit, ngay dưới <code>kit.css</code> và <code>kit.js</code>. Chỉ component có mặt trên trang mới được tải.</p>
+          <div class="k-codeblock" data-label="HTML"><pre><code>&lt;link rel="stylesheet" href="../common/ui/fields/cryptography/kit.css"&gt;
+&lt;script src="../common/ui/fields/cryptography/kit.js"&gt;&lt;/script&gt;</code></pre></div>
+        </section>
+
+        <section class="k-section k-section--group" id="example-lesson" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Example lesson</h2></div>
+          <noscript><p class="k-notice">Trang này cần JavaScript để hiện nội dung.</p></noscript>
+          <div data-k-content="data/cryptography.json"></div>
+        </section>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">Papers · UI Kit</span>
+    <nav aria-label="Footer"><a href="../index.html">All pages</a><a href="../kit.html">UI Kit</a><a href="../kit-reference.html?field=cryptography">API reference</a></nav>
+  </div></footer>
+</body>
+</html>
