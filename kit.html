@@ -1089,16 +1089,14 @@
             <div class="k-section__head"><h3 lang="en">Networks &amp; graphs</h3></div>
             <div data-k-gallery="diagrams">
               <template id="demo-neural-net" data-keywords="mang neuron network layer so do" data-title="Neural network" data-thumb="network">
-                <p>Neuron và cạnh; nét dày là weight lớn, màu là dấu. Dựng bằng <code>V.graph</code>.</p>
+                <p>Neuron xếp thành lớp; lõi đậm là activation lớn, cạnh đậm là đóng góp lớn. Dựng bằng <code>V.graph</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/graph.js · label.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="neural-net">
-                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Neural network</span>Two hidden neurons solve XOR</h3></header>
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Neural network</span>Which pattern is in a 2 × 2 image?</h3>
+                      <div class="k-btn-group" role="group" aria-label="Pattern"><button class="k-btn k-btn--sm" type="button" data-pat="0" aria-pressed="false">Row</button><button class="k-btn k-btn--sm" type="button" data-pat="1" aria-pressed="true">Column</button><button class="k-btn k-btn--sm" type="button" data-pat="2" aria-pressed="false">Diagonal</button></div></header>
                     <div class="k-viz__stage" data-stage></div>
-                    <div class="k-controls">
-                      <label class="k-control"><span class="k-control__label">Weight h₂ → ŷ <output></output></span><input class="k-range" type="range" min="-4" max="1" step="0.25" value="-2" data-in="v"></label>
-                    </div>
-                    <dl class="k-readouts"><div><dt>h₁, h₂</dt><dd data-k="h">—</dd></div><div><dt>Output ŷ</dt><dd data-k="y">—</dd></div><div><dt>XOR target</dt><dd data-k="t">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Bấm x₁, x₂ để đổi 0 / 1. Nét càng dày thì weight càng lớn; xanh ngọc là dương, đỏ cam là âm. h₁ = ReLU(x₁ + x₂), h₂ = ReLU(x₁ + x₂ − 1). Với weight h₂ → ŷ bằng −2, ŷ trùng XOR ở cả bốn cặp.</figcaption>
+                    <dl class="k-readouts"><div><dt>Answer</dt><dd data-k="y">—</dd></div><div><dt>Strongest path</dt><dd data-k="p">—</dd></div><div><dt>Seen in training</dt><dd data-k="seen">—</dd></div></dl>
+                    <figcaption class="k-viz__caption">Bấm bốn pixel bên trái để bật, tắt từng ô. Mỗi cạnh dày, đậm theo |weight × activation|; đường đỏ cam nối các neuron đóng góp nhiều nhất cho đáp án. Mạng chỉ học sáu ảnh có đúng hai ô sáng; nếu bỏ hai lớp ẩn thì không bộ weight nào phân đúng cả sáu.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1107,13 +1105,13 @@
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/graph.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="comp-graph">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Computational graph</span>Forward values, backward gradients</h3>
-                      <div class="k-btns"><button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="next">Next step</button><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button></div></header>
+                      <div class="k-btns"><button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="next" style="min-width: 8.6em">Step through</button><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button></div></header>
                     <div class="k-viz__stage" data-stage></div>
                     <div class="k-controls">
-                      <label class="k-control"><span class="k-control__label">Weight w <output></output></span><input class="k-range" type="range" min="-2" max="3" step="0.5" value="1" data-in="w"></label>
+                      <label class="k-control"><span class="k-control__label">Weight w <output></output></span><input class="k-range" type="range" min="-2" max="3" step="0.5" value="0.5" data-in="w"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>Now</dt><dd data-k="step">—</dd></div><div><dt>Loss</dt><dd data-k="loss">—</dd></div><div><dt>∂L/∂w</dt><dd data-k="grad">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Loss L = (w·x + b − t)². Forward tính giá trị theo chiều mũi tên; backward đi ngược lại, nhân đạo hàm theo chain rule.</figcaption>
+                    <figcaption class="k-viz__caption">Loss L = (w·x + b − t)². Forward tính giá trị theo mũi tên xám; backward đi ngược theo cung đỏ cam, nhân đạo hàm theo chain rule. Trong thẻ L: đường (ŷ − t)² và chỗ ŷ đang đứng.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1128,7 +1126,7 @@
                       <label class="k-control"><span class="k-control__label">Capacity factor <output></output></span><input class="k-range" type="range" min="0.5" max="2" step="0.25" value="1" data-in="cf"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>Slots per expert</dt><dd data-k="cap">—</dd></div><div><dt>Busiest expert wants</dt><dd data-k="max">—</dd></div><div><dt>Dropped routes</dt><dd data-k="drop">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Mixture of Experts: mỗi token đi tới các expert có gate cao nhất. Expert đầy thì token đến sau bị bỏ. Bấm một token để xem gate của nó với từng expert.</figcaption>
+                    <figcaption class="k-viz__caption">Mixture of Experts: mỗi token đi tới các expert có gate cao nhất. Vạch đứng trên thanh là sức chứa; expert đầy thì token đến sau bị bỏ: đường và thẻ đỏ cam. Bấm một token để xem gate của nó với từng expert.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1141,28 +1139,30 @@
               <template id="demo-blocks" data-keywords="so do khoi kien truc block architecture" data-title="Block diagram" data-thumb="blocks" data-alias="arch">
                 <p>Chồng khối theo luồng dữ liệu. Khung nét đứt là phần lặp; đường bên trái là residual, vào nút cộng. Dựng bằng <code>.k-arch</code>.</p>
                 <div class="k-specimen" data-files="css/components/arch.css">
-                  <div class="k-arch">
+                  <div class="k-arch" style="max-width: 540px; margin-inline: auto">
                     <div class="k-arch__col">
                       <p class="k-arch__title">Decoder block</p>
                       <div class="k-arch__box k-arch__box--io"><b>Input</b><span class="k-arch__shape">(n, d)</span></div>
                       <span class="k-arch__arrow" aria-hidden="true"></span>
                       <div class="k-arch__group" data-repeat="× N">
                         <div class="k-arch__res" data-label="residual">
-                          <div class="k-arch__box" style="--c: var(--ink-4)"><b>LayerNorm</b></div>
+                          <div class="k-arch__box" style="--c: var(--viz-2)"><b>LayerNorm</b></div>
                           <span class="k-arch__arrow" aria-hidden="true"></span>
-                          <div class="k-arch__box is-on" style="--c: var(--c1)"><b>Attention</b><span>trộn giữa các token</span><span class="k-arch__shape">(n, d)</span></div>
+                          <div class="k-arch__box" style="--c: var(--c1)"><b>Attention</b><span>trộn giữa các token</span><span class="k-arch__shape">(n, d)</span></div>
                           <span class="k-arch__arrow" aria-hidden="true"></span>
                           <div class="k-arch__add" aria-label="add residual"></div>
                         </div>
                         <span class="k-arch__arrow" aria-hidden="true"></span>
                         <div class="k-arch__res" data-label="residual">
-                          <div class="k-arch__box is-dim" style="--c: var(--ink-4)"><b>LayerNorm</b></div>
+                          <div class="k-arch__box" style="--c: var(--viz-2)"><b>LayerNorm</b></div>
                           <span class="k-arch__arrow" aria-hidden="true"></span>
-                          <div class="k-arch__box is-dim" style="--c: var(--c4)"><b>FFN</b><span>xử lý từng token</span><span class="k-arch__shape">(n, d)</span></div>
+                          <div class="k-arch__box" style="--c: var(--viz-3)"><b>FFN</b><span>xử lý từng token</span><span class="k-arch__shape">(n, d)</span></div>
                           <span class="k-arch__arrow" aria-hidden="true"></span>
                           <div class="k-arch__add" aria-label="add residual"></div>
                         </div>
                       </div>
+                      <span class="k-arch__arrow" aria-hidden="true"></span>
+                      <div class="k-arch__box k-arch__box--io"><b>Output</b><span class="k-arch__shape">(n, d)</span></div>
                     </div>
                   </div>
                 </div>
@@ -1170,7 +1170,7 @@
                   <table class="k-table k-table--compact">
                     <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
                     <tbody>
-                      <tr><td><code>.k-arch__box</code></td><td>Một khối: tên, chú thích, shape. <code>--io</code>: viền đứt cho đầu vào, đầu ra.</td></tr>
+                      <tr><td><code>.k-arch__box</code></td><td>Một khối: tên, chú thích, shape. <code>--io</code>: hình viên thuốc cho đầu vào, đầu ra. <code>--c</code>: chấm trước tên.</td></tr>
                       <tr><td><code>.k-arch__group[data-repeat]</code></td><td>Khung phần lặp, nhãn “× N”.</td></tr>
                       <tr><td><code>.k-arch__res[data-label]</code></td><td>Đường tắt; khối đầu tới <code>.k-arch__add</code>.</td></tr>
                       <tr><td><code>.is-on / .is-dim</code></td><td>Khối đang nói tới; khối mờ.</td></tr>
@@ -1201,13 +1201,13 @@
                 <div class="k-specimen k-specimen--plain" data-files="css/components/figure-viz.css · js/viz/*.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="gd">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Interactive</span>Gradient Descent on a parabola</h3>
-                      <div class="k-btns"><button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="step">Step</button><button class="k-btn k-btn--sm" type="button" data-act="play">Play</button><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Reset</button></div></header>
+                      <div class="k-btns"><button class="k-btn k-btn--sm k-btn--primary" type="button" data-act="step">Step</button><button class="k-btn k-btn--sm" type="button" data-act="play">Play</button><button class="k-btn k-btn--sm k-btn--ghost" type="button" data-act="reset">Restart</button></div></header>
                     <div class="k-viz__stage" data-stage></div>
                     <div class="k-controls">
-                      <label class="k-control"><span class="k-control__label">Learning rate <output>0.10</output></span><input class="k-range" type="range" min="0.01" max="1.05" step="0.01" value="0.1" data-lr></label>
+                      <label class="k-control"><span class="k-control__label">Learning rate <output>0.20</output></span><input class="k-range" type="range" min="0.01" max="1.05" step="0.01" value="0.2" data-lr></label>
                     </div>
                     <dl class="k-readouts"><div><dt>Step</dt><dd data-k="n">0</dd></div><div><dt>w</dt><dd data-k="w">—</dd></div><div><dt>Loss</dt><dd data-k="loss">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Loss $L(w) = w^2$, gradient $2w$, mỗi bước $w \leftarrow w - \eta \cdot 2w$. Kéo learning rate lên trên 1 để thấy phân kỳ.</figcaption>
+                    <figcaption class="k-viz__caption">Loss $L(w) = w^2$, gradient $2w$, mỗi bước $w \leftarrow w - \eta \cdot 2w$. Kéo learning rate để xem lại ba bước đầu; trên 1 thì phân kỳ.</figcaption>
                   </figure>
                 </div>
                 <details class="k-details"><summary>Reference</summary><div class="k-details__body">
@@ -1233,10 +1233,10 @@
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Curve family</span>Best model size for a compute budget</h3></header>
                     <div class="k-viz__stage" data-stage></div>
                     <div class="k-controls">
-                      <label class="k-control"><span class="k-control__label">Parameters N <output></output></span><input class="k-range" type="range" min="8" max="11" step="0.02" value="9.5" data-in="n"></label>
+                      <label class="k-control"><span class="k-control__label">Parameters N <output></output></span><input class="k-range" type="range" min="8" max="11" step="0.02" value="9" data-in="n"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>N</dt><dd data-k="n">—</dd></div><div><dt>Tokens D at C = 10²²</dt><dd data-k="dt">—</dd></div><div><dt>Loss at C = 10²²</dt><dd data-k="l">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Mỗi đường là một ngân sách compute C (FLOP), với công thức loss của Chinchilla và số token D = C / 6N. Hình thoi là đáy; đáy dời sang phải khi C tăng. Rê chuột trên hình hoặc kéo thanh trượt.</figcaption>
+                    <figcaption class="k-viz__caption">Mỗi đường là một ngân sách compute C (FLOP), với công thức loss của Chinchilla và số token D = C / 6N. Vòng đỏ cam là đáy; đáy dời sang phải khi C tăng. Rê chuột trên hình hoặc kéo thanh trượt.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1251,7 +1251,7 @@
                       <label class="k-control"><span class="k-control__label">N (log) <output>1B</output></span><input class="k-range" type="range" min="6" max="12" step="0.1" value="9" data-logn></label>
                     </div>
                     <dl class="k-readouts"><div><dt>N</dt><dd data-k="n">—</dd></div><div><dt>L(N)</dt><dd data-k="l">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Trái: $L(N) = (8.8\cdot10^{13}/N)^{\alpha}$ là đường thẳng trên trục log–log; phần đường ngoài khung bị cắt. Phải: hai chuỗi cột mỗi nhóm.</figcaption>
+                    <figcaption class="k-viz__caption">Trái: $L(N) = (8.8\cdot10^{13}/N)^{\alpha}$ là đường thẳng trên trục log–log; các chấm lệch trong ±4%, dải là ±5%. Phải: gấp mười N thì loss luôn nhân với cùng một số, $10^{-\alpha}$, nên trên trục log–log đường ấy thẳng.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1280,18 +1280,18 @@
                       <label class="k-control"><span class="k-control__label">Shift b <output></output></span><input class="k-range" type="range" min="-2" max="5" step="0.1" value="0.5" data-in="b"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>Generator mean</dt><dd data-k="mean">—</dd></div><div><dt>Generator std</dt><dd data-k="sd">—</dd></div><div><dt>JS divergence</dt><dd data-k="js">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Mỗi mũi tên đưa một điểm z tới x = a·z + b. Chỉnh a và b để đường của generator trùng dữ liệu: khi ấy D(x) bằng 0.5 ở mọi nơi.</figcaption>
+                    <figcaption class="k-viz__caption">Cột là 600 điểm dữ liệu lấy mẫu. Mỗi mũi tên đưa một điểm z tới x = a·z + b. Chỉnh a và b để đường của generator trùng dữ liệu: khi ấy D(x) bằng 0.5 ở mọi nơi.</figcaption>
                   </figure>
                 </div>
               </template>
               <template id="demo-tradeoff" data-keywords="danh doi scatter duong bieu do" data-title="Trade-off curve" data-thumb="trade-off">
-                <p>Điểm chạy giữa hai mục tiêu. Dựng bằng <code>V.cursor</code>, <code>V.bars</code>.</p>
-                <div class="k-specimen k-specimen--plain" data-files="js/viz/cursor.js · marker.js" data-with="common/ui/demo/viz-gallery.js">
+                <p>Điểm chạy giữa hai mục tiêu. Dựng bằng <code>V.line</code>, <code>V.marker</code>, <code>V.bars</code>.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/viz/marker.js · bar.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="tradeoff">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Trade-off</span>Reward against staying close</h3></header>
                     <div class="k-viz__stage" data-stage></div>
                     <div class="k-controls">
-                      <label class="k-control"><span class="k-control__label">Penalty β <output></output></span><input class="k-range" type="range" min="-1.5" max="2" step="0.05" value="0" data-in="b"></label>
+                      <label class="k-control"><span class="k-control__label">Penalty β <output></output></span><input class="k-range" type="range" min="-1.5" max="2" step="0.05" value="-0.3" data-in="b"></label>
                     </div>
                     <dl class="k-readouts"><div><dt>KL</dt><dd data-k="kl">—</dd></div><div><dt>Expected reward</dt><dd data-k="er">—</dd></div></dl>
                     <figcaption class="k-viz__caption">Hệ số β nhỏ: policy dồn vào câu trả lời điểm cao nhất và rời xa policy gốc. β lớn: giữ gần policy gốc, reward thấp hơn.</figcaption>
@@ -1303,16 +1303,16 @@
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/bar.js · css/components/table-sheet.css" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="calculator">
                     <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Calculator</span>Does the model fit in memory?</h3></header>
-                    <div class="k-viz__stage" data-stage>
-                      <table class="k-table k-table--compact"><thead><tr><th>Format</th><th class="num">Byte / param</th><th class="num">Weights</th><th>Fits</th></tr></thead><tbody></tbody></table>
-                      <div data-bars></div>
-                    </div>
-                    <div class="k-controls">
+                    <div class="k-controls" style="border-top: 0; border-bottom: 1px solid var(--line-2)" data-k-dock="off">
                       <label class="k-control"><span class="k-control__label">Parameters (billions)</span><input class="k-input" type="number" min="0.1" max="2000" step="0.1" value="7" data-in="params"></label>
                       <label class="k-control"><span class="k-control__label">GPU memory</span><select class="k-select" data-in="mem"><option value="8">8 GB</option><option value="16" selected>16 GB</option><option value="24">24 GB</option><option value="80">80 GB</option></select></label>
                     </div>
+                    <div class="k-viz__stage" data-stage>
+                      <div data-bars></div>
+                      <div class="k-viz__panel" style="margin-top: var(--s4)"><table class="k-table k-table--compact"><thead><tr><th>Format</th><th class="num">Byte / param</th><th class="num">Weights</th><th>Fits</th></tr></thead><tbody></tbody></table></div>
+                    </div>
                     <dl class="k-readouts"><div><dt>Most precise format that fits</dt><dd data-k="fit">—</dd></div><div><dt>Its size</dt><dd data-k="mem">—</dd></div></dl>
-                    <figcaption class="k-viz__caption">Chỉ tính weight: số parameter × số byte, 1 GB = 10⁹ byte. Khi chạy thật cần thêm KV cache và activation.</figcaption>
+                    <figcaption class="k-viz__caption">Vạch đứt là bộ nhớ GPU; thanh vượt vạch thì không chứa nổi. Chỉ tính weight: số parameter × số byte, 1 GB = 10⁹ byte. Khi chạy thật cần thêm KV cache và activation.</figcaption>
                   </figure>
                 </div>
               </template>
@@ -1320,7 +1320,7 @@
                 <p>Mọi mẫu nét của chú giải. Dựng bằng <code>V.legend</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/legend.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="legend">
-                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Legend</span>Every swatch</h3></header>
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Legend</span>What each mark means</h3></header>
                     <div class="k-viz__stage" data-stage></div>
                     <figcaption class="k-viz__caption">Chú giải là HTML dưới hình. Chọn mẫu giống nét trong hình.</figcaption>
                   </figure>

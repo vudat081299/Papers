@@ -5,64 +5,106 @@
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V, h = Kit.h, D = {};
+  var SOFT = 'color-mix(in oklab, var(--viz-3) 35%, var(--viz-4))';   // ngọc nhạt mà nét vẫn ≥ 3:1 trên nền
   function relu(z) { return Math.max(0, z); }
   function sig(z) { return 1 / (1 + Math.exp(-z)); }
   function f2(v) { return V.fmt(v, 2); }
   function press(list, on) { list.forEach(function (b) { b.setAttribute('aria-pressed', String(b === on)); }); }
 
-  /* 1. Mạng neuron 2–2–1 giải XOR: h₁ = ReLU(x₁ + x₂), h₂ = ReLU(x₁ + x₂ − 1), ŷ = h₁ + v·h₂ */
+  /* 1. Mạng 4–6–6–3 nhận ảnh 2 × 2: hai lớp ẩn σ, đầu ra softmax. Weight học bằng gradient descent trên sáu ảnh có đúng hai ô sáng, làm tròn 1 chữ số;
+     cột cuối mỗi hàng là bias. Một lớp tuyến tính không làm được: tổng điểm "row" trên hai ảnh hàng, hai ảnh cột, hai ảnh chéo luôn bằng nhau. */
   D['neural-net'] = function (d) {
-    var x = [1, 0], v = -2, g;
-    function calc() { var s = x[0] + x[1], a = [relu(s), relu(s - 1)]; return { h: a, y: a[0] + v * a[1] }; }
+    var NET = [
+      [[-2.1, 2.1, 2.1, -2.1, -2.6], [1.7, -1.7, 1.7, -1.7, -2.2], [-1.7, 1.7, -1.7, 1.7, 2.2], [-1.7, 1.7, -1.7, 1.7, -2.2], [-2.1, 2.1, 2.1, -2.1, 2.6], [1.7, -1.7, 1.7, -1.7, 2.2]],
+      [[0.2, -1.9, 1.9, -1.9, -0.2, 1.9, -1.8], [-2.4, 0.3, -0.2, 0.3, 2.4, -0.2, -0.9], [-0.1, 1.9, -2, 1.9, 0, -2, 2], [2.5, -0.1, 0.1, -0.1, -2.5, 0.1, 1.1], [2.5, -0.2, 0.2, -0.2, -2.5, 0.2, 1], [-2.3, -1.7, 1.7, -1.7, 2.3, 1.7, -3.8]],
+      [[2.2, 1.8, -2.4, -2.1, -2, 4, -1.2], [-3.4, 1.2, 3.4, -1, -1.1, -2.3, 1.6], [1.2, -2.9, -1, 3.1, 3.1, -1.8, -0.7]]];
+    var N = [4, 6, 6, 3], NAME = ['row', 'column', 'diagonal'], PAT = [['1100', '0011'], ['0101', '1010'], ['0110', '1001']], POS = ['top left', 'top right', 'bottom left', 'bottom right'];
+    var x = [0, 1, 0, 1], g, gl, outT, btn = Kit.$$('[data-pat]', d.fig);
+    function run() {
+      var a = [x];
+      NET.forEach(function (M, l) { var z = M.map(function (r) { return V.dot(r, a[l].concat(1)); }); a.push(l < 2 ? z.map(sig) : V.softmax(z)); });
+      return a;
+    }
+    /** Đi ngược từ đáp án: ở mỗi lớp lấy neuron có weight × activation lớn nhất. */
+    function path(a) { for (var p = [V.argmax(a[3])], l = 2; l >= 0; l--) p.unshift(V.argmax(NET[l][p[0]].slice(0, -1).map(function (w, j) { return w * a[l][j]; }))); return p; }
+    function glyph(p, cx, cy, on) { [0, 1, 2, 3].forEach(function (i) { V.el('rect', { x: cx - 9 + i % 2 * 9.5, y: cy - 9 + (i >> 1) * 9.5, width: 8.5, height: 8.5, rx: 2, style: 'fill: ' + (on(i) ? 'var(--viz-4)' : 'var(--viz-grid)') }, p); }); }
     function sync() {
-      var r = calc(), n = {}, e = {};
-      [0, 1].forEach(function (i) {
-        n['x' + i] = { text: String(x[i]), on: !!x[i], pressed: !!x[i], aria: 'Input x' + (i + 1) + ' = ' + x[i] + ', press to flip' };
-        n['h' + i] = { text: V.fmt(r.h[i]), dim: !r.h[i] };
-        e['x' + i + '-h0'] = e['x' + i + '-h1'] = { dim: !x[i] };
-        e['h' + i + '-y'] = { dim: !r.h[i], weight: i ? v : 1 };
+      var a = run(), hot = path(a), n = {}, E = [], top = V.argmax(a[3]);
+      a.forEach(function (r, l) { r.forEach(function (v, i) {
+        var o = n[l + '.' + i] = { text: l ? f2(v).replace(/^0(?=\.)/, l < 3 ? '' : '0') : String(v), level: v, on: hot[l] === i };
+        if (l && l < 3) o.text = V.fmt(v, 1);
+        if (!l) { o.pressed = !!v; o.aria = 'Pixel ' + POS[i] + ' = ' + v + ', press to flip'; }
+      }); });
+      NET.forEach(function (M, l) {
+        var C = M.map(function (r) { return r.slice(0, -1).map(function (w, j) { return w * a[l][j]; }); }), hi = Math.max.apply(null, [].concat.apply([], C).map(Math.abs));
+        C.forEach(function (r, i) { r.forEach(function (c, j) {
+          var s = Math.abs(c) / hi, on = hot[l] === j && hot[l + 1] === i;
+          E.push({ from: l + '.' + j, to: (l + 1) + '.' + i, color: on ? 'c2' : s > 0.45 ? 'viz-4' : 'viz-3', width: on ? 2.6 : 0.7 + 1.7 * s * s, opacity: on ? 1 : 0.24 + 0.5 * s, z: on ? 2 : s });
+        }); });
       });
-      n.y = { text: f2(r.y) };
-      g.update({ nodes: n, edges: e });
-      d.out('y', f2(r.y)); d.out('t', String(x[0] ^ x[1])); d.out('h', V.fmt(r.h[0]) + ', ' + V.fmt(r.h[1]));
+      E.sort(function (p, q) { return p.z - q.z; });
+      g.update({ nodes: n }); g.setEdges(E);
+      V.clear(gl); gl.at.forEach(function (p, i) { glyph(gl, p[0], p[1], function (k) { return i < 4 ? k === i : PAT[i - 4][0][k] === '1'; }); });
+      outT.forEach(function (t, i) { t.setAttribute('class', 'k-t-halo' + (i === top ? ' k-t-strong' : '')); });
+      var key = x.join(''), cls = PAT.findIndex(function (p) { return p.indexOf(key) >= 0; });
+      btn.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === cls)); });
+      d.out('y', NAME[top] + ' (' + f2(a[3][top]) + ')'); d.out('p', POS[hot[0]] + ' → h' + (hot[1] + 1) + ' → g' + (hot[2] + 1) + ' → ' + NAME[top]); d.out('seen', cls < 0 ? 'no' : 'yes');
     }
     d.redraw(function (W) {
-      var svg = V.svg(d.stage, { w: W, h: 250, minFont: true, label: 'Neural network with two inputs, two hidden neurons and one output' });
-      var X = [38, W / 2, W - 42], flip = function (id) { x[+id[1]] = 1 - x[+id[1]]; sync(); };
-      g = V.graph(svg, [{ id: 'x0', x: X[0], y: 65, sub: 'x₁', r: 26, io: true, color: 'var(--c3)', onClick: flip }, { id: 'x1', x: X[0], y: 185, sub: 'x₂', r: 26, io: true, color: 'var(--c3)', onClick: flip },
-        { id: 'h0', x: X[1], y: 65, sub: 'h₁', r: 28 }, { id: 'h1', x: X[1], y: 185, sub: 'h₂', r: 28 }, { id: 'y', x: X[2], y: 125, sub: 'ŷ', r: 32, on: true, color: 'var(--c4)' }],
-      [{ from: 'x0', to: 'h0', weight: 1 }, { from: 'x0', to: 'h1', weight: 1 }, { from: 'x1', to: 'h0', weight: 1 }, { from: 'x1', to: 'h1', weight: 1 }, { from: 'h0', to: 'y', weight: 1 }, { from: 'h1', to: 'y', weight: v }]);
+      var nar = W < 520, H = nar ? 340 : 352, svg = V.svg(d.stage, { w: W, h: H, minFont: true, label: 'Neural network with four pixels, two hidden layers of six neurons and three outputs' });
+      var X = nar ? [48, W * 0.38, W * 0.65, W - 44] : [W * 0.115, W * 0.36, W * 0.61, W * 0.84], cy = H / 2 - 6, gap = nar ? 49 : 52, r = nar ? 16 : 18;
+      var Y = function (l, i) { return cy + (i - (N[l] - 1) / 2) * (l === 3 && nar ? 70 : gap); }, nodes = [];
+      N.forEach(function (k, l) { V.range(k).forEach(function (i) { nodes.push({ id: l + '.' + i, x: X[l], y: Y(l, i), r: l === 3 ? r + 2 : r, level: 0, onClick: l ? null : function () { x[i] = 1 - x[i]; sync(); } }); }); });
+      g = V.graph(svg, nodes, [], { curve: true, arrow: false });
+      gl = V.el('g', { 'pointer-events': 'none' }, svg);
+      gl.at = V.range(4).map(function (i) { return [nar ? 14 : X[0] - 42, Y(0, i)]; }).concat(nar ? [] : V.range(3).map(function (i) { return [X[3] + 40, Y(3, i)]; }));
+      outT = NAME.map(function (t, i) { return V.text(svg, nar ? X[3] : X[3] + 56, Y(3, i) + (nar ? 34 : 4), t, { 'text-anchor': nar ? 'middle' : 'start' }); });
+      ['pixels', 'hidden 1', 'hidden 2', 'output'].forEach(function (t, l) { V.text(svg, X[l], H - 6, t, { 'text-anchor': 'middle', class: 'k-t-muted' }); });
       sync();
     });
-    d.bind('v', function (k) { v = k; if (g) sync(); }, f2);
+    V.hold(d.q('.k-readouts'), { y: 'diagonal (0.98)', p: 'bottom right → h4 → g4 → diagonal', seen: 'yes' });
+    V.onTheme(function () { if (g) sync(); });
+    btn.forEach(function (b, i) { b.addEventListener('click', function () { var k = x.join('') === PAT[i][0] ? 1 : 0; x = PAT[i][k].split('').map(Number); sync(); }); });
   };
 
-  /* 2. Computational graph: u = w·x, ŷ = u + b, L = (ŷ − t)²; backward theo chain rule */
+  /* 2. Computational graph: u = w·x, ŷ = u + b, L = (ŷ − t)²; backward theo chain rule. Mở đầu ở bước cuối: đủ giá trị và gradient */
   D['comp-graph'] = function (d) {
-    var x = 2, b = 1, t = 4, w = 1, step = 0, g;
+    var x = 2, b = 1, t = 4, w = 0.5, step = 6, g, over, at, P, next = d.q('[data-act=next]');
     function sync() {
       var u = w * x, y = u + b, L = (y - t) * (y - t), dy = 2 * (y - t), F = V.fmt, s = step;
-      var bw = function (k, v) { return s >= k ? '∂L/∂' + v[0] + ' = ' + F(v[1]) : null; };
-      g.update({
-        nodes: { w: { text: F(w), on: s === 6 }, m: { on: s === 1 || s === 6 }, p: { on: s === 2 || s === 5 }, l: { on: s === 3 || s === 4, sub: s >= 3 ? 'L = ' + F(L) : 'L' } },
-        edges: { 'x-m': { text2: bw(6, ['x', dy * w]), on: s === 6 }, 'w-m': { text2: bw(6, ['w', dy * x]), on: s === 6 }, 'm-p': { text: s >= 1 ? 'u = ' + F(u) : null, text2: bw(5, ['u', dy]), on: s === 1 || s === 5 },
-          'b-p': { text2: bw(5, ['b', dy]), on: s === 5 }, 'p-l': { text: s >= 2 ? 'ŷ = ' + F(y) : null, text2: bw(4, ['ŷ', dy]), on: s === 2 || s === 4 } }
+      var f = function (a, c, k, txt) { return { from: a, to: c, text2: txt && s >= k ? txt : null, color2: 'c1', on: s === k, color: s === k ? 'c1' : 'viz-axis', width: 1.5 }; };
+      var back = [['l', 'p', 'ŷ', dy, 4], ['p', 'm', 'u', dy, 5], ['p', 'b', 'b', dy, 5], ['m', 'x', 'x', dy * w, 6], ['m', 'w', 'w', dy * x, 6]].filter(function (e) { return s >= e[4]; });
+      g.update({ nodes: { w: { text: F(w), on: s === 6 }, m: { on: s === 1 }, p: { on: s === 2 }, l: { on: s === 3 } } });
+      g.setEdges([f('x', 'm', 1), f('w', 'm', 1), f('m', 'p', 1, 'u = ' + F(u)), f('b', 'p', 2), f('p', 'l', 2, 'ŷ = ' + F(y)), f('t', 'l', 3)]
+        .concat(back.map(function (e) { return { id: 'back-' + e[2], from: e[0], to: e[1], bend: P.bend[e[2]], dash: '4 3', color: 'c2', width: 1.9 }; })));
+      V.clear(over);
+      back.forEach(function (e) {
+        var p = P[e[0]], q = P[e[1]], k = P.bend[e[2]], D0 = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        V.chip(over, (p[0] + q[0]) / 2 + (q[1] - p[1]) / D0 * k, (p[1] + q[1]) / 2 - (q[0] - p[0]) / D0 * k, '∂L/∂' + e[2] + ' = ' + F(e[3]), { color: 'c2' });
       });
+      // Trong thẻ L: parabol e² với e = ŷ − t, chấm là chỗ đang đứng
+      var c = P.l, X = V.linear([-7, 7], [c[0] - 60, c[0] + 60]), Y = V.linear([0, 49], [c[1] + 32, c[1] - 12]);
+      V.text(over, c[0] - 62, c[1] - 24, s >= 3 ? 'L = ' + F(L) : 'L', { class: 'k-t-strong' });
+      V.text(over, c[0] + 62, c[1] - 24, '(ŷ − t)²', { 'text-anchor': 'end', class: 'k-t-muted' });
+      V.line(over, V.fn(function (e) { return e * e; }, [-7, 7], 40), { x: X, y: Y, color: 'viz-3', width: 1.9, area: true, y0: 0 });
+      if (s >= 3) V.marker(over, 'dot', X(y - t), Y(L), { r: 4.5, color: 'c2', halo: s === 3 || s === 6 });
       d.out('step', ['Start', 'Forward: multiply', 'Forward: add', 'Forward: loss', 'Backward: loss', 'Backward: add', 'Backward: multiply'][s]);
       d.out('loss', s >= 3 ? F(L) : '—'); d.out('grad', s >= 6 ? F(dy * x) : '—');
-      d.q('[data-act=next]').disabled = s >= 6;
+      next.textContent = s === 6 ? 'Step through' : 'Next step';
     }
     d.redraw(function (W) {
-      var wide = W >= 560, P = wide ? { x: [40, 45], w: [40, 145], m: [W * 0.27, 95], b: [W * 0.27, 225], p: [W * 0.56, 95], l: [W - 62, 95], t: [W - 62, 225] }
-        : { x: [W * 0.2, 28], w: [W * 0.7, 28], m: [W * 0.45, 140], b: [W - 34, 240], p: [W * 0.45, 240], l: [W * 0.45, 345], t: [W - 34, 345] };
-      var svg = V.svg(d.stage, { w: W, h: wide ? 260 : 380, minFont: true, label: 'Computational graph of the squared error, forward values and backward gradients' });
-      var n = function (id, text, sub, o) { return Object.assign({ id: id, x: P[id][0], y: P[id][1], text: text, sub: sub, r: 24 }, o); }, io = { io: true };
-      g = V.graph(svg, [n('x', x, 'x', io), n('w', '', 'w', io), n('m', '×'), n('b', b, 'b', io), n('p', '+'), n('l', '(ŷ − t)²', 'L', { shape: 'box', w: 92, h: 46 }), n('t', t, 't', io)],
-        [['x', 'm'], ['w', 'm'], ['m', 'p'], ['b', 'p'], ['p', 'l'], ['t', 'l']].map(function (e) { return { from: e[0], to: e[1] }; }));
+      var wide = W >= 600;
+      P = wide ? { x: [W * 0.09, 74], w: [W * 0.09, 236], m: [W * 0.36, 155], b: [W * 0.40, 292], p: [W * 0.60, 155], l: [W - 86, 155], t: [W - 86, 292], bend: { 'ŷ': -66, u: -66, b: 32, x: -34, w: 34 } }
+        : { x: [36, 34], w: [W - 72, 34], m: [W * 0.5, 168], b: [W - 34, 292], p: [W * 0.5, 292], l: [W * 0.5, 428], t: [W - 30, 428], bend: { 'ŷ': 60, u: 60, b: 34, x: 34, w: -34 } };
+      var svg = V.svg(d.stage, { w: W, h: wide ? 326 : 482, minFont: true, label: 'Computational graph of the squared error, forward values and backward gradients' });
+      var n = function (id, text, sub, o) { return Object.assign({ id: id, x: P[id][0], y: P[id][1], text: text, sub: sub, r: 25 }, o); }, io = { io: true };
+      g = V.graph(svg, [n('x', x, 'x', io), n('w', '', 'w', io), n('m', '×', '', { r: 27 }), n('b', b, 'b', io), n('p', '+', '', { r: 27 }), n('l', '', '', { shape: 'box', w: 146, h: 92, color: 'c1' }), n('t', t, 't', io)], []);
+      over = V.el('g', { 'pointer-events': 'none' }, svg);
       sync();
     });
-    d.act('next', function () { step = Math.min(6, step + 1); sync(); });
-    d.act('reset', function () { step = 0; sync(); });
+    next.addEventListener('click', function () { step = step === 6 ? 0 : step + 1; sync(); });
+    d.act('reset', function () { step = 6; sync(); });
+    V.hold(d.q('.k-readouts'), { step: 'Backward: multiply', loss: '88.88', grad: '−88' });
     d.bind('w', function (v) { w = v; if (g) sync(); });
   };
 
@@ -144,29 +186,35 @@
     d.bind('k', function (v) { k = v; if (gd) gd(); });
   };
 
-  /* 5. Hai loss của generator theo D(G(z)): log(1 − D) và −log D, kèm tiếp tuyến */
+  /* 5. Hai loss của generator theo D(G(z)): −log D và log(1 − D), kèm tiếp tuyến */
   D.tangent = function (d) {
     var at = 0.1, run, A = function (t) { return Math.log(1 - t); }, B = function (t) { return -Math.log(t); };
     d.redraw(function (W) {
-      var svg = V.svg(d.stage, { w: W, h: 290, minFont: true, label: 'Two generator losses against D of G of z, with tangents' }), f = V.frame(svg, { m: { l: 44, r: 14, t: 12, b: 42 } });
-      var x = V.linear([0, 1], [f.x0, f.x1]), y = V.linear([-4, 4], [f.y0, f.y1]);
-      V.axes(svg, { x: x, y: y, frame: f, xLabel: 'D(G(z))', yLabel: 'loss', xTicks: 5, yTicks: 4 });
-      var c = V.clip(svg, f), dyn = V.el('g', null, svg);
-      V.line(c, V.fn(A, [0.001, 0.999], 300), { x: x, y: y, color: 'var(--c1)', width: 2.5 });
-      V.line(c, V.fn(B, [0.001, 0.999], 300), { x: x, y: y, color: 'var(--c4)', width: 2.5 });
+      var svg = V.svg(d.stage, { w: W, h: 340, minFont: true, label: 'Two generator losses against D of G of z, with tangents' }), f = V.frame(svg, { m: { l: 44, r: 14, t: 12, b: 42 } });
+      var x = V.linear([0, 1], [f.x0, f.x1]), y = V.linear([-3, 4], [f.y0, f.y1]);
+      V.axes(svg, { x: x, y: y, frame: f, xLabel: 'D(G(z))', yLabel: 'loss', xTicks: 5, yTicks: [-3, -2, -1, 0, 1, 2, 3, 4] });
+      var c = V.clip(svg, f), dyn = V.el('g', null, svg), pa = V.fn(A, [0.001, 0.999], 300), pb = V.fn(B, [0.001, 0.999], 300);
+      V.line(c, [[0, 0], [1, 0]], { x: x, y: y, color: 'viz-axis', width: 1 });
+      V.line(c, pa, { x: x, y: y, color: SOFT, width: 2 });
+      V.line(c, pb, { x: x, y: y, color: 'c1', width: 2.5, area: true, y0: 0 });
+      V.labels(svg, [{ key: 'b', x: x(0.62), y: y(B(0.62)), r: 4, text: '−log D', color: 'c1', prefer: ['ne', 'n'] }, { key: 'a', x: x(0.62), y: y(A(0.62)), r: 4, text: 'log(1 − D)', color: 'c1', prefer: ['sw', 's'] }],
+        { box: f, segs: V.segs(pa, x, y, 3).concat(V.segs(pb, x, y, 3)) });
       run = function () {
         V.clear(dyn);
-        var o = { x: x, y: y, frame: f, color: 'var(--c2)', len: 150 };
-        V.tangent(dyn, A, at, Object.assign({ slope: -1 / (1 - at), point: 'var(--c1)' }, o)); V.tangent(dyn, B, at, Object.assign({ slope: -1 / at, point: 'var(--c4)' }, o));
+        var o = { x: x, y: y, frame: f, color: 'c2', len: Math.min(230, W * 0.4) };
+        V.el('line', { x1: x(at), x2: x(at), y1: y(B(at)), y2: y(A(at)), class: 'k-leader' }, dyn);
+        V.tangent(dyn, A, at, Object.assign({}, o, { slope: -1 / (1 - at), width: 1.6, point: false, len: o.len * 0.6 }));
+        V.marker(dyn, 'ring', x(at), y(A(at)), { r: 4.5, color: 'c2' });
+        V.tangent(dyn, B, at, Object.assign({ slope: -1 / at, rise: true }, o));
         d.out('a', f2(-1 / (1 - at))); d.out('b', f2(-1 / at));
       };
       run();
     });
-    V.legend(d.stage, [{ label: 'saturating: log(1 − D)', kind: 'line' }, { label: 'non-saturating: −log D', kind: 'line', color: 'c4' }, { label: 'tangent at this D', kind: 'line', color: 'c2' }]);
+    V.legend(d.stage, [{ label: 'non-saturating: −log D', kind: 'area' }, { label: 'saturating: log(1 − D)', kind: 'line', color: SOFT }, { label: 'tangent at this D', kind: 'line', color: 'c2' }]);
     d.bind('at', function (v) { at = v; if (run) run(); }, f2);
   };
 
-  /* 6. XOR: một neuron σ(8(x₁cosθ + x₂sinθ − b)) so với mạng 2–2–1 ở mẫu 1 (ngưỡng 0.5). Mẫu nhỏ quanh mỗi góc: góc ấy cộng nhiễu cố định */
+  /* 6. XOR: một neuron σ(8(x₁cosθ + x₂sinθ − b)) so với mạng 2–2–1 (ngưỡng 0.5). Mẫu nhỏ quanh mỗi góc: góc ấy cộng nhiễu cố định */
   D.decision = function (d) {
     var deg = 45, off = 0.5, hidden = false, run, btn = Kit.$$('[data-net]', d.fig), X = [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]], M = Math.log(9) / 8;   // M: khoảng cách từ ranh giới tới chỗ output bằng 0.1 / 0.9
     function net(a, b) { return relu(a + b) - 2 * relu(a + b - 1); }
@@ -290,38 +338,49 @@
     V.hold(d.q('.k-readouts'), { a: '−8.8 × 10⁻¹⁵', b: '8888.88' });
   };
 
-  /* 10. GAN 1-D: z ~ N(0, 1), G(z) = a·z + b nên p_G = N(b, a²); dữ liệu N(3, 0.8²); JSD tính bằng tổng Riemann */
+  /* 10. GAN 1-D: z ~ N(0, 1), G(z) = a·z + b nên p_G = N(b, a²); dữ liệu N(3, 0.8²), cột: 600 điểm lấy mẫu từ chính phân phối ấy; JSD tính bằng tổng Riemann */
   D.mapping = function (d) {
-    var a = 1.4, b = 0.5, M = 3, S = 0.8, run;
+    var a = 1.4, b = 0.5, M = 3, S = 0.8, run, R = V.rng(7), BW = 0.2, hist = {};
+    V.range(600).forEach(function () { var k = Math.floor((M + S * V.randn(R)) / BW); hist[k] = (hist[k] || 0) + 1 / 600 / BW; });
     d.redraw(function (W) {
-      var svg = V.svg(d.stage, { w: W, h: 330, minFont: true, label: 'Data and generator densities; arrows map z to G of z' }), f = V.frame(svg, { m: { l: 52, r: 14, t: 12, b: 122 } });
-      var x = V.linear([-4, 7], [f.x0, f.x1]), y = V.linear([0, 1], [f.y0, f.y1]), z = V.linear([-4, 7], [f.x0, f.x1]);
-      V.axes(svg, { x: x, y: y, frame: f, xTicks: 6, yTicks: 4, yLabel: 'density' });
-      V.numberLine(svg, { x: z, y: 298, ticks: [-2, -1, 0, 1, 2], name: 'z' }); V.text(svg, f.x0 - 26, f.y0 + 16, 'x', { 'text-anchor': 'end' });
-      var dyn = V.clip(svg, { x: f.x0, y: f.y1, width: f.w, height: 302 - f.y1 });
+      var H = 392, svg = V.svg(d.stage, { w: W, h: H, minFont: true, label: 'Optimal discriminator above the data and generator densities; arrows map z to G of z' }), f = V.frame(svg, { m: { l: 46, r: 14, t: 88, b: 112 } });
+      var top = { x0: f.x0, x1: f.x1, y0: 58, y1: 12, w: f.w, h: 46 }, x = V.linear([-4, 7], [f.x0, f.x1]), yD = V.linear([0, 1], [58, 12]), zy = H - 24;
+      V.axes(svg, { x: x, y: yD, frame: top, xTicks: [], yTicks: [0, 0.5, 1] });
+      V.text(svg, f.x0 + 6, 24, 'D(x)', { class: 'k-t-strong k-t-halo' });
+      V.numberLine(svg, { x: x, y: zy, ticks: [-2, -1, 0, 1, 2], name: 'z' });
+      var ax = V.el('g', null, svg), dyn = V.clip(svg, { x: f.x0, y: 6, width: f.w, height: zy });
+      V.text(svg, f.x0 - 24, f.y0 + 16, 'x', { 'text-anchor': 'end', class: 'k-t-strong' });
       run = function () {
-        V.clear(dyn);
-        var pd = function (t) { return V.normal(t, M, S); }, pg = function (t) { return V.normal(t, b, a); };
-        V.line(dyn, V.fn(pd, [-4, 7], 260), { x: x, y: y, color: 'var(--c3)', width: 2.5, area: true, y0: 0 });
-        V.line(dyn, V.fn(pg, [-4, 7], 260), { x: x, y: y, color: 'var(--c1)', width: 2.5 });
-        V.line(dyn, V.fn(function (t) { return pd(t) / (pd(t) + pg(t)); }, [-4, 7], 260), { x: x, y: y, color: 'var(--c4)', width: 2, dash: '6 4' });
-        V.mapArrows(dyn, V.range(17).map(function (i) { return -2 + i / 4; }), function (v) { return a * v + b; }, { x: z, x2: x, y0: 298, y1: f.y0 + 28, color: 'var(--c1)' });
+        V.clear(dyn); V.clear(ax);
+        var pd = function (t) { return V.normal(t, M, S); }, pg = function (t) { return V.normal(t, b, a); }, y = V.linear([0, Math.max(0.6, 1.1 * pg(b))], [f.y0, f.y1]);
+        V.axes(ax, { x: x, y: y, frame: f, xTicks: 6, yTicks: 3 });
+        V.text(ax, f.x0 + 6, f.y1 + 6, 'density', { class: 'k-t-muted k-t-halo' });
+        var bw = x(BW) - x(0) - 1.5;
+        Object.keys(hist).forEach(function (k) { V.el('rect', { x: x(k * BW) + 0.75, y: y(hist[k]), width: bw, height: f.y0 - y(hist[k]), rx: 1.5, style: 'fill: var(--viz-3); fill-opacity: .24' }, dyn); });
+        V.line(dyn, V.fn(pg, [-4, 7], 260), { x: x, y: y, color: 'c2', width: 2, area: 0.34, y0: 0 });
+        V.line(dyn, V.fn(pd, [-4, 7], 260), { x: x, y: y, color: 'c1', width: 2.5, area: 0.34, y0: 0 });
+        [[b, pg(b), 'c2'], [M, pd(M), 'c1']].forEach(function (m) {
+          V.el('line', { x1: x(m[0]), x2: x(m[0]), y1: y(m[1]), y2: f.y0, 'stroke-width': 1.25, 'stroke-dasharray': '3 3', style: 'stroke: ' + V.css(m[2]) }, dyn);
+          V.marker(dyn, 'ring', x(m[0]), y(m[1]), { r: 4.5, color: m[2] });
+        });
+        V.line(dyn, V.fn(function (t) { return pd(t) / (pd(t) + pg(t)); }, [-4, 7], 260), { x: x, y: yD, color: 'viz-ink', width: 1.75, dash: '5 3', flow: true });
+        V.mapArrows(dyn, V.range(21).map(function (i) { return -2 + i / 5; }), function (v) { return a * v + b; }, { x: x, x2: x, y0: zy, y1: f.y0 + 26, color: 'viz-4', dot: 'c2' });
         var js = 0, dx = 0.02, t, p, q, m;
         for (t = -12; t < 14; t += dx) { p = pd(t); q = pg(t); m = (p + q) / 2; js += dx * ((p > 1e-300 ? p * Math.log(p / m) : 0) + (q > 1e-300 ? q * Math.log(q / m) : 0)) / 2; }
         d.out('mean', V.fmt(b, 1)); d.out('sd', V.fmt(a, 1)); d.out('js', V.fmt(Math.max(0, js), 3));
       };
       run();
     });
-    V.legend(d.stage, [{ label: 'real data', kind: 'area', color: 'c3' }, { label: 'generator', kind: 'line' }, { label: 'optimal D(x)', kind: 'dash', color: 'c4' }]);
+    V.legend(d.stage, [{ label: 'real data, 600 samples', kind: 'area' }, { label: 'generator', kind: 'area', color: 'c2' }, { label: 'optimal D(x)', kind: 'dash', color: 'viz-ink' }]);
     d.bind('a', function (v) { a = v; if (run) run(); }, function (v) { return V.fmt(v, 1); });
     d.bind('b', function (v) { b = v; if (run) run(); }, function (v) { return V.fmt(v, 1); });
   };
 
-  /* 11. Mọi mẫu nét của chú giải */
+  /* 11. Mọi mẫu nét của chú giải, xếp như một bảng chú giải */
   D.legend = function (d) {
-    V.legend(d.stage, ['fill', 'line', 'dash', 'dotted', 'area', 'band', 'hatch', 'masked', 'dot', 'ring', 'square', 'box', 'diamond', 'star'].map(function (k, i) {
-      return { label: k, kind: k, color: k === 'hatch' || k === 'masked' ? 'ink-3' : 'c' + (i % 5 + 1) };
-    }));
+    V.legend(d.stage, [['fill', 'c1', 'cột, ô đặc'], ['line', 'c1', 'đường chính'], ['dash', 'c2', 'dự đoán, so sánh'], ['dotted', 'viz-ink', 'mốc tham chiếu'], ['area', 'c1', 'đường có vùng tô'], ['band', 'c2', 'khoảng, vùng gần tốt nhất'],
+      ['hatch', 'viz-axis', 'ngoài vùng đã đo'], ['masked', 'viz-axis', 'ô bị che'], ['dot', 'viz-3', 'điểm dữ liệu'], ['ring', 'c2', 'điểm mốc, đáy, đỉnh'], ['square', 'viz-5', 'mức, giá trị làm tròn'], ['box', 'c1', 'lớp thứ hai, rỗng ruột'],
+      ['diamond', 'viz-5', 'kết quả tính ra'], ['star', 'c2', 'điểm tốt nhất']].map(function (k) { return { label: k[0], kind: k[0], color: k[1], note: k[2] }; }), { grid: true });
   };
 
   /* Đổi màu: bảng dựng sẵn cho cả hình (V.palette), và một thanh đổi màu riêng (opts.colors) */
@@ -354,84 +413,90 @@
     one.addEventListener('click', function () { own = !own; one.setAttribute('aria-pressed', String(own)); bars(); });
   };
 
-  /* 12. Encoder – decoder đi theo stepper; xác suất = softmax của điểm chọn tay (4, 2, 1, 0.5) */
+  /* 12. Encoder – decoder đi theo stepper; xác suất = softmax của điểm chọn tay (4, 2, 1, 0.5). Màu điểm chỉ dành cho cầu nối encoder → decoder */
   D.arch = function (d) {
-    var A = V.arch, body = h('div'), src = A.box('Encoder output', { note: 'Key, Value', shape: '(m, d)', step: '1 3', color: 'c2' }), cross = A.box('Cross-Attention', { note: 'Query từ decoder', shape: '(n, d)', step: 3, color: 'c2' });
+    var A = V.arch, body = h('div'), src = A.box('Encoder output', { note: 'Key, Value', shape: '(m, d)', step: '1 3', color: 'viz-5' }), cross = A.box('Cross-Attention', { note: 'Query từ decoder', shape: '(n, d)', step: 3, hot: true });
     var enc = A.col('Encoder', [A.box('Source tokens', { shape: '(m,)', step: 1, io: true }), A.arrow(),
-      A.group([A.res([A.box('Self-Attention', { shape: '(m, d)', step: 1, color: 'c1' }), A.arrow(), A.add(1)], { step: 1, label: '' }), A.arrow(), A.res([A.box('FFN', { shape: '(m, d)', step: 1, color: 'c4' }), A.arrow(), A.add(1)], { step: 1, label: '' })], { repeat: '× N' }), A.arrow(), src]);
+      A.group([A.res([A.box('Self-Attention', { shape: '(m, d)', step: 1, color: 'c1' }), A.arrow(), A.add(1)], { step: 1, label: '' }), A.arrow(), A.res([A.box('FFN', { shape: '(m, d)', step: 1, color: 'viz-3' }), A.arrow(), A.add(1)], { step: 1, label: '' })], { repeat: '× N' }), A.arrow(), src]);
     var dec = A.col('Decoder', [A.box('Target tokens so far', { shape: '(n,)', step: 2, io: true }), A.arrow(),
-      A.group([A.res([A.box('Masked Self-Attention', { shape: '(n, d)', step: 2, color: 'c1' }), A.arrow(), A.add(2)], { step: 2, label: '' }), A.arrow(), A.res([cross, A.arrow(), A.add(3)], { step: 3, label: '' }), A.arrow(), A.res([A.box('FFN', { shape: '(n, d)', step: 4, color: 'c4' }), A.arrow(), A.add(4)], { step: 4, label: '' })], { repeat: '× N' }), A.arrow(),
-      A.box('Linear + softmax', { shape: '(V,)', step: 5, color: 'c3', body: body })]);
+      A.group([A.res([A.box('Masked Self-Attention', { shape: '(n, d)', step: 2, color: 'c1' }), A.arrow(), A.add(2)], { step: 2, label: '' }), A.arrow(), A.res([cross, A.arrow(), A.add(3)], { step: 3, label: '' }), A.arrow(), A.res([A.box('FFN', { shape: '(n, d)', step: 4, color: 'viz-3' }), A.arrow(), A.add(4)], { step: 4, label: '' })], { repeat: '× N' }), A.arrow(),
+      A.box('Linear + softmax', { shape: '(V,)', step: 5, color: 'viz-5', body: body })]);
     var root = A.build([enc, dec], { min: 260 });
     d.stage.appendChild(root);
-    V.onResize(body, function () { V.clear(body); V.bars(body, V.softmax([4, 2, 1, 0.5]), { labels: ['mat', 'rug', 'sofa', 'roof'], max: 1, w: V.innerW(body, 180), rowH: 24, labelW: 48, highlight: 0, label: 'Next-token probabilities' }); }, { min: 8 });
-    A.link(root, src, cross, { color: 'var(--c2)' });
+    V.onResize(body, function () { V.clear(body); V.bars(body, V.softmax([4, 2, 1, 0.5]), { labels: ['mat', 'rug', 'sofa', 'roof'], max: 1, w: V.innerW(body, 180), rowH: 24, labelW: 48, color: 'viz-3', highlight: 0, accent: 'c1', label: 'Next-token probabilities' }); }, { min: 8 });
+    A.link(root, src, cross, { color: 'c2' });
     var st = d.q('.k-stepper');
-    Kit.on('step', function (e) { if (e.el === st) A.mark(root, e.index + 1); });
-    A.mark(root, 1);
+    function mark(k) { root.style.setProperty('--k-on', k === 3 ? 'var(--c2)' : 'var(--c1)'); A.mark(root, k, { dim: false }); }
+    Kit.on('step', function (e) { if (e.el === st) mark(e.index + 1); });
+    mark(1);
   };
 
   /* 13. Mixture of Experts: gate = softmax(logit), top-k expert, mỗi expert nhận tối đa ⌈k·T/E·hệ số⌉ token theo thứ tự */
   D.routing = function (d) {
     var T = ['The', 'cat', 'sat', 'on', 'the', 'mat'], E = 4, k = 2, cf = 1, sel = null, R = V.rng(11), g, btn = Kit.$$('[data-topk]', d.fig);
     var gate = T.map(function (_, i) { return V.softmax(V.range(E).map(function (e) { return 1.1 * V.randn(R) + (e === 0 ? 0.9 : 0); })); });
-    var col = function (i) { return 'var(--c' + (i % 5 + 1) + ')'; };
     function route() {
       var cap = Math.ceil(k * T.length / E * cf), load = V.range(E).map(function () { return 0; }), want = load.slice(), out = [];
       T.forEach(function (_, i) {
-        gate[i].map(function (p, e) { return [p, e]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, k).forEach(function (q) {
+        gate[i].map(function (p, e) { return [p, e]; }).sort(function (a, b) { return b[0] - a[0]; }).slice(0, k).forEach(function (q, rank) {
           want[q[1]]++;
           var drop = load[q[1]] >= cap; if (!drop) load[q[1]]++;
-          out.push({ t: i, e: q[1], p: q[0], drop: drop });
+          out.push({ t: i, e: q[1], p: q[0], drop: drop, rank: rank });
         });
       });
       return { cap: cap, load: load, want: want, out: out };
     }
-    function sync(fresh) {
-      var r = route(), n = {}, dropped = r.out.filter(function (o) { return o.drop; }).length, max = Math.max(r.cap, T.length);
-      T.forEach(function (t, i) { n['t' + i] = { on: sel === i, dim: sel != null && sel !== i, pressed: sel === i, aria: 'Token ' + t + ', show its experts' }; });
-      r.want.forEach(function (w, e) { n['e' + e] = { sub: Math.min(w, r.cap) + ' / ' + r.cap, bar: { v: w, max: max, cap: r.cap, color: 'var(--ink-3)' }, note: sel == null ? (w > r.cap ? w - r.cap + ' dropped' : 'all kept') : 'gate ' + V.fmt(gate[sel][e], 3) }; });
-      var E_ = r.out.map(function (o) { return { id: o.t + '-' + o.e, from: 't' + o.t, to: 'e' + o.e, curve: true, color: o.drop ? 'var(--danger)' : col(o.t), dash: o.drop ? '5 4' : null, width: 1.25 + 4 * o.p, dim: sel != null && sel !== o.t }; });
-      g.update({ nodes: n }); g.setEdges(E_);
-      d.out('cap', String(r.cap)); d.out('drop', dropped + ' / ' + r.out.length); d.out('max', String(Math.max.apply(null, r.want)));
+    function sync() {
+      var r = route(), n = {}, dropped = r.out.filter(function (o) { return o.drop; }), max = Math.max(r.cap, T.length);
+      T.forEach(function (t, i) {
+        var lost = dropped.some(function (o) { return o.t === i; });
+        n['t' + i] = { color: lost ? 'c2' : 'c1', on: lost || sel === i, dim: sel != null && sel !== i, pressed: sel === i, aria: 'Token ' + t + (lost ? ', loses a route' : '') + ', show its experts' };
+      });
+      r.want.forEach(function (w, e) { n['e' + e] = { sub: Math.min(w, r.cap) + ' / ' + r.cap, bar: { v: w, max: max, cap: r.cap, color: w > r.cap ? 'c2' : 'viz-3', over: w > r.cap ? 'c2' : 'viz-ink' }, note: sel == null ? (w > r.cap ? w - r.cap + ' dropped' : 'all kept') : 'gate ' + V.fmt(gate[sel][e], 3) }; });
+      var L = r.out.map(function (o) { return { id: o.t + '-' + o.e, from: 't' + o.t, to: 'e' + o.e, curve: true, color: o.drop ? 'c2' : o.rank ? SOFT : 'viz-5', arrow: o.drop ? true : 'dot', dash: o.drop ? '7 7' : null, width: 1.25 + 4 * o.p, dim: sel != null && sel !== o.t }; });
+      g.update({ nodes: n }); g.setEdges(L);
+      d.out('cap', String(r.cap)); d.out('drop', dropped.length + ' / ' + r.out.length); d.out('max', String(Math.max.apply(null, r.want)));
     }
     d.redraw(function (W) {
-      var svg = V.svg(d.stage, { w: W, h: 356, minFont: true, label: 'Tokens routed to experts; line width is the gate value' }), nar = W < 460;
-      g = V.graph(svg, T.map(function (t, i) { return { id: 't' + i, x: nar ? 32 : 60, y: 28 + i * 60, text: t, shape: 'pill', w: nar ? 54 : 84, h: 34, color: col(i), onClick: function () { sel = sel === i ? null : i; sync(); } }; })
-        .concat(V.range(E).map(function (e) { return { id: 'e' + e, x: W - (nar ? 70 : 100), y: 45 + e * 89, text: nar ? 'E' + (e + 1) : 'Expert ' + (e + 1), shape: 'box', w: nar ? 130 : 180, h: 74, bar: { v: 0, max: 1 }, note: '–' }; })), []);
+      var svg = V.svg(d.stage, { w: W, h: 368, minFont: true, label: 'Tokens routed to experts; line width is the gate value' }), nar = W < 460;
+      g = V.graph(svg, T.map(function (t, i) { return { id: 't' + i, x: nar ? 36 : 60, y: 30 + i * 61.6, text: t, shape: 'pill', w: nar ? 60 : 92, h: 36, color: 'c1', onClick: function () { sel = sel === i ? null : i; sync(); } }; })
+        .concat(V.range(E).map(function (e) { return { id: 'e' + e, x: W - (nar ? 68 : 100), y: 46 + e * 92, text: nar ? 'E' + (e + 1) : 'Expert ' + (e + 1), shape: 'box', w: nar ? 126 : 184, h: 76, bar: { v: 0, max: 1 }, note: '–' }; })), []);
       sync();
     });
-    V.legend(d.stage, [{ label: 'routed (width = gate)', kind: 'line', color: 'ink-2' }, { label: 'dropped: expert is full', kind: 'dash', color: 'danger' }]);
+    V.legend(d.stage, [{ label: 'first choice', kind: 'line', color: 'viz-5' }, { label: 'second choice', kind: 'line', color: SOFT }, { label: 'dropped: expert is full', kind: 'dash', color: 'c2' }]);
     btn.forEach(function (b) { b.addEventListener('click', function () { k = +b.getAttribute('data-topk'); press(btn, b); sync(); }); });
     d.bind('cf', function (v) { cf = v; if (g) sync(); }, f2);
   };
 
   /* 14. Isoflop của Chinchilla: L(N, D) = 1.69 + 406.4·N^−0.34 + 410.7·D^−0.28, D = C / 6N (Hoffmann et al. 2022, phụ lục D.3) */
   D.curves = function (d) {
-    var lg = 9.5, run, CS = [21, 22, 23], cols = ['var(--c5)', 'var(--c1)', 'var(--c3)'], slider;
+    var lg = 9, run, CS = [21, 22, 23], cols = [SOFT, 'viz-4', 'viz-5'], slider;
     function L(n, c) { return 1.69 + 406.4 * Math.pow(n, -0.34) + 410.7 * Math.pow(Math.pow(10, c) / (6 * n), -0.28); }
     var best = CS.map(function (c) { var b = [0, 1e9]; for (var q = 7.5; q <= 11.5; q += 0.005) { var n = Math.pow(10, q), v = L(n, c); if (v < b[1]) b = [n, v]; } return b; });
     var near = (function () { var a = null, b; for (var q = 7.5; q <= 11.5; q += 0.005) if (L(Math.pow(10, q), 22) <= best[1][1] * 1.005) { a = a || Math.pow(10, q); b = Math.pow(10, q); } return [a, b]; })();
     d.redraw(function (W) {
-      var svg = V.svg(d.stage, { w: W, h: 330, minFont: true, label: 'Predicted loss against parameters at three compute budgets' }), f = V.frame(svg, { m: { l: 46, r: 20, t: 12, b: 42 } });
-      var x = V.log([1e8, 1e11], [f.x0, f.x1]), y = V.linear([1.6, 3.2], [f.y0, f.y1]);
-      V.region(svg, near, { x: x, frame: f, color: 'var(--c1)' }); V.region(svg, [1.6e10, 1e11], { x: x, frame: f, hatch: true });
-      V.axes(svg, { x: x, y: y, frame: f, xLabel: 'parameters N (log scale)', yLabel: 'loss', fmtX: V.compact, yTicks: 4, fmtY: function (v) { return V.fmt(v, 1); } });
-      var g = V.clip(svg, f), segs = [], ref = V.refLine(svg, 1.69, { y: y, frame: f });
+      var svg = V.svg(d.stage, { w: W, h: 350, minFont: true, label: 'Predicted loss against parameters at three compute budgets' }), f = V.frame(svg, { m: { l: 46, r: 14, t: 12, b: 42 } });
+      var x = V.log([1e8, 1e11], [f.x0, f.x1]), y = V.linear([1.6, 3], [f.y0, f.y1]);
+      V.region(svg, near, { x: x, frame: f, color: 'c2', opacity: 0.12 }); V.region(svg, [1.6e10, 1e11], { x: x, frame: f, hatch: true, opacity: 0.28 });
+      V.axes(svg, { x: x, y: y, frame: f, xLabel: 'parameters N (log scale)', yLabel: 'loss', fmtX: V.compact, yTicks: 5, fmtY: function (v) { return V.fmt(v, 1); } });
+      var g = V.clip(svg, f), segs = [], ref = V.refLine(svg, 1.69, { y: y, frame: f, color: 'viz-axis' });
       var pts = CS.map(function (c) { return V.range(121).map(function (i) { var n = Math.pow(10, 8 + i / 40); return [n, L(n, c)]; }); });
+      V.line(g, pts[2], { x: x, y: y, color: 'viz-4', area: 0.26 });
       pts.forEach(function (p, i) { V.line(g, p, { x: x, y: y, color: cols[i], width: 2.5 }); segs = segs.concat(V.segs(p, x, y, 3)); });
-      best.forEach(function (b, i) { V.marker(svg, 'diamond', x(b[0]), y(b[1]), { color: cols[i] }); });
+      V.line(svg, best, { x: x, y: y, color: 'c2', width: 1.4, dash: '3 3', flow: true });
+      best.forEach(function (b, i) { V.marker(svg, i === 1 ? 'dot' : 'ring', x(b[0]), y(b[1]), { r: i === 1 ? 6 : 4.5, color: 'c2', halo: i === 1 }); });
       var cur = V.cursor(svg, { x: x, frame: f, onMove: function (n) { slider.set(Math.round(Math.log10(n) * 50) / 50); } });
       var labs = CS.map(function (c, i) { var p = pts[i][108]; return { key: c, x: x(p[0]), y: y(p[1]), r: 3, text: 'C = ' + V.pow10(c), color: cols[i], prefer: ['nw', 'n', 'se', 's'] }; }).concat({ key: 'e', x: f.x0 + 90, y: y(1.69), r: 2, text: 'floor 1.69', class: 'k-t-muted', prefer: ['n'] });
       V.labels(svg, labs, { box: f, segs: segs.concat([ref.seg]), boxes: best.map(function (b) { return { x: x(b[0]), y: y(b[1]), r: 9 }; }) });
       run = function () {
         var n = Math.pow(10, lg);
-        cur.set(n, CS.map(function (c, i) { return { y: y(L(n, c)), color: cols[i] }; }));
+        cur.set(n, CS.map(function (c, i) { return { y: y(L(n, c)), color: cols[i], r: 4 }; }));
         d.out('n', V.compact(n)); d.out('dt', V.compact(1e22 / (6 * n))); d.out('l', V.fmt(L(n, 22), 3));
       };
       run();
     });
-    V.legend(d.stage, [{ label: 'lowest loss for that compute', kind: 'diamond', color: 'ink-2' }, { label: 'within 0.5% of the lowest, C = 10²²', kind: 'band' }, { label: 'beyond the trained models', kind: 'hatch', color: 'ink-3' }, { label: 'irreducible loss', kind: 'dash', color: 'ink-3' }]);
+    V.legend(d.stage, [{ label: 'lowest loss for that compute', kind: 'ring', color: 'c2' }, { label: 'within 0.5% of the lowest, C = 10²²', kind: 'band', color: 'c2' }, { label: 'beyond the trained models', kind: 'hatch', color: 'viz-axis' }, { label: 'irreducible loss', kind: 'dash', color: 'viz-axis' }]);
+    V.hold(d.q('.k-readouts'), { n: '88.8B', dt: '88.88T', l: '8.888' });
     slider = d.bind('n', function (v) { lg = v; if (run) run(); }, function (v) { return V.compact(Math.pow(10, v)); });
   };
 
@@ -521,29 +586,30 @@
 
   /* 17. KL-regularized policy: π*(y) ∝ π_ref(y)·exp(r(y)/β); đường cong là (KL, E[r]) khi β chạy */
   D.tradeoff = function (d) {
-    var p0 = [0.5, 0.3, 0.15, 0.05], r = [0.2, 0.5, 1, 2], run, lb = 0;
+    var p0 = [0.5, 0.3, 0.15, 0.05], r = [0.2, 0.5, 1, 2], run, lb = -0.3;
     function pol(b) { var q = p0.map(function (p, i) { return p * Math.exp((r[i] - 2) / b); }), s = V.sum(q), pi = q.map(function (v) { return v / s; });
       return { p: pi, kl: V.sum(pi.map(function (v, i) { return v > 0 ? v * Math.log(v / p0[i]) : 0; })), er: V.dot(pi, r) }; }
-    var A = h('div', { class: 'k-viz__panel' }), B = h('div', { class: 'k-viz__panel' });
+    var A = h('div', { class: 'k-viz__panel' }), B = h('div', { class: 'k-viz__panel' }), bars;
     d.stage.appendChild(h('div', { class: 'k-viz__panels', style: '--k-panel-min: 280px' }, [A, B]));
-    B.appendChild(h('p', { class: 'k-label' }, 'Policy after tuning'));
-    var barBox = h('div'), bars; B.appendChild(barBox);
     d.redraw(function () {
-      V.clear(A); V.clear(barBox);
-      var W = V.innerW(A, 240), svg = V.svg(A, { w: W, h: 250, minFont: true, label: 'Expected reward against KL divergence as beta changes' }), f = V.frame(svg, { m: { l: 44, r: 12, t: 12, b: 42 } });
-      var x = V.linear([0, 3.2], [f.x0, f.x1]), y = V.linear([0, 2.5], [f.y0, f.y1]), pts = V.range(161).map(function (i) { var q = pol(Math.pow(10, 2 - i / 40)); return [q.kl, q.er]; });
+      V.clear(A); V.clear(B);
+      var W = V.innerW(A, 240), svg = V.svg(A, { w: W, h: 268, minFont: true, label: 'Expected reward against KL divergence as beta changes' }), f = V.frame(svg, { m: { l: 40, r: 12, t: 12, b: 42 } });
+      var x = V.linear([0, 3], [f.x0, f.x1]), y = V.linear([0, 2.4], [f.y0, f.y1]), pts = V.range(161).map(function (i) { var q = pol(Math.pow(10, 2 - i / 40)); return [q.kl, q.er]; });
       V.axes(svg, { x: x, y: y, frame: f, xLabel: 'KL from the reference policy', yLabel: 'E[r]', xTicks: 3, yTicks: 4 });
-      V.line(svg, pts, { x: x, y: y, width: 2.5, color: 'var(--c1)' });
-      var ref = V.refLine(svg, 2, { y: y, frame: f, label: 'best possible reward', end: 'left' }), dyn = V.el('g', null, svg), segs = V.segs(pts, x, y, 3).concat([ref.seg]);
-      bars = V.bars(barBox, p0, { labels: ['A · r 0.2', 'B · r 0.5', 'C · r 1', 'D · r 2'], max: 1, w: W, labelW: 78, label: 'Probability of each answer' });
+      V.line(svg, pts, { x: x, y: y, width: 2.5, area: true, y0: 0 });
+      [10, 2, 1, 0.7, 0.35, 0.25].forEach(function (b) { var q = pol(b); V.marker(svg, 'dot', x(q.kl), y(q.er), { r: 3.6, color: SOFT }); });
+      var ref = V.refLine(svg, 2, { y: y, frame: f, label: 'best possible reward', end: 'left', color: 'viz-5' }), dyn = V.el('g', null, svg), segs = V.segs(pts, x, y, 3).concat([ref.seg]);
+      bars = V.bars(B, p0, { card: 'Policy after tuning', labels: ['A · reward 0.2', 'B · reward 0.5', 'C · reward 1', 'D · reward 2'], max: 1, w: W, rowH: 53, barH: 12, color: 'viz-3', highlight: 3, accent: 'viz-hot', label: 'Probability of each answer' });
       run = function () {
-        var q = pol(Math.pow(10, lb)); V.clear(dyn);
-        V.marker(dyn, 'dot', x(q.kl), y(q.er), { r: 7, color: 'var(--c2)' });
-        V.label(dyn, x(q.kl), y(q.er), 'β = ' + V.fmt(Math.pow(10, lb), 2), { r: 8, prefer: ['se', 's', 'nw'], box: f, segs: segs });
-        bars.update(q.p); d.out('kl', V.fmt(q.kl, 3)); d.out('er', V.fmt(q.er, 3));
+        var q = pol(Math.pow(10, lb)), px = x(q.kl), py = y(q.er); V.clear(dyn);
+        V.el('path', { class: 'k-hop k-dash-flow', d: 'M' + px + ',' + py + 'V' + f.y0 + 'M' + px + ',' + py + 'H' + f.x0, style: '--c: var(--c2); stroke-width: 1.25' }, dyn);
+        V.marker(dyn, 'dot', px, py, { r: 7, color: 'c2', halo: true });
+        V.label(dyn, px, py, 'β = ' + V.fmt(Math.pow(10, lb), 2), { r: 10, prefer: ['se', 's', 'nw'], class: 'k-t-strong', box: f, segs: segs.concat([[px, py, px, f.y0, 1], [px, py, f.x0, py, 1]]) });
+        bars.update(q.p, { marks: p0 }); d.out('kl', V.fmt(q.kl, 3)); d.out('er', V.fmt(q.er, 3));
       };
       run();
     });
+    V.legend(d.stage, [{ label: 'best answer', color: 'viz-hot' }, { label: 'reference policy', kind: 'ring', color: 'viz-ink' }]);
     d.bind('b', function (v) { lb = v; if (run) run(); }, function (v) { return f2(Math.pow(10, v)); });
   };
 
@@ -594,12 +660,13 @@
     function sync() {
       var p = Math.max(0, parseFloat(P.value) || 0), m = +M.value, v = F.map(function (f) { return p * f[1]; });
       V.clear(T); F.forEach(function (f, i) { T.appendChild(h('tr', { class: v[i] <= m ? 'is-hl' : null }, [h('td', null, f[0]), h('td', { class: 'num' }, String(f[1])), h('td', { class: 'num' }, gb(v[i])), h('td', null, v[i] <= m ? 'Yes' : 'No')])); });
-      if (bars) bars.update(v); else bars = V.bars(box, v, { labels: F.map(function (f) { return f[0]; }), w: V.innerW(box, 240), labelW: 48, fmt: gb, label: 'Weight memory per format' });
+      if (bars) bars.update(v, { limit: m }); else bars = V.bars(box, v, { labels: F.map(function (f) { return f[0]; }), w: V.innerW(box, 240), labelW: 48, rowH: 40, barH: 22, limit: m, accent: 'viz-hot', fmt: gb, label: 'Weight memory per format against the GPU memory' });
       var ok = F.filter(function (f, i) { return v[i] <= m; })[0];
       d.out('fit', ok ? ok[0] : 'none'); d.out('mem', ok ? gb(p * ok[1]) : '—');
     }
     P.addEventListener('input', sync); M.addEventListener('change', sync);
     sync();
+    box.after(V.legend(null, [{ label: 'fits' }, { label: 'over the limit', color: 'viz-hot' }, { label: 'GPU memory', kind: 'dash', color: 'c2' }]).el);
     V.onResize(box, function () { V.clear(box); bars = null; sync(); }, { min: 8 });
   };
 
@@ -707,35 +774,36 @@
     pick(1);
   };
 
-  /* 23. Gradient descent trên L(w) = w² */
+  /* 23. Gradient descent trên L(w) = w²; mở đầu đã đi ba bước, đổi learning rate thì đi lại ba bước ấy */
   D.gd = function (d) {
-    var fig = d.fig, stage = fig.querySelector('[data-stage]');
-    var lr = 0.1, w = 2.6, n = 0, trail = [w];
-    var out = function (k) { return fig.querySelector('[data-k="' + k + '"]'); };
-    function draw() {
-      V.clear(stage);
-      /* Vẽ theo bề rộng thật của sân khấu (trừ lề 2 × 12px): viewBox = px màn hình nên chữ 11px vẫn là 11px trên điện thoại. */
-      var W = Math.round(Math.max(200, Math.min(820, stage.clientWidth - 24 || 600)));
-      var svg = V.svg(stage, { w: W, h: W < 420 ? 220 : 260, label: 'Parabola L(w) = w squared with gradient descent steps' });
-      var f = V.frame(svg, { m: { l: 40, b: 34 } });
+    var W0 = -2.6, lr = 0.2, w, n, trail, run, play = d.q('[data-act=play]');
+    d.redraw(function (W) {
+      var svg = V.svg(d.stage, { w: W, h: W < 420 ? 250 : 320, minFont: true, label: 'Parabola L(w) = w squared with gradient descent steps' }), f = V.frame(svg, { m: { l: 40, r: 14, t: 12, b: 38 } });
       var x = V.linear([-3, 3], [f.x0, f.x1]), y = V.linear([0, 9], [f.y0, f.y1]);
-      V.axes(svg, { x: x, y: y, frame: f, xLabel: 'w', yLabel: 'Loss' });
-      V.line(svg, V.fn(function (t) { return t * t; }, [-3, 3]), { x: x, y: y, area: true, y0: 0 });
-      var pts = trail.filter(function (t) { return Math.abs(t) <= 3; }).map(function (t) { return [t, t * t]; });
-      if (pts.length > 1) V.line(svg, pts, { x: x, y: y, color: V.colors().c2, width: 1.5, dash: '4 4' });
-      pts.forEach(function (p, i) { V.circle(svg, x(p[0]), y(p[1]), { r: i === pts.length - 1 ? 6 : 3.5, color: V.colors().c2 }); });
-      out('n').textContent = n; out('w').textContent = V.fmt(w, 3); out('loss').textContent = Math.abs(w) > 1e6 ? '∞' : V.fmt(w * w, 4);
-    }
-    function step() { w = w - lr * 2 * w; n++; trail.push(w); if (trail.length > 40) trail.shift(); draw(); return Math.abs(w) > 1e-3 && Math.abs(w) < 50 && n < 200; }
-    function reset() { w = 2.6; n = 0; trail = [w]; loop.stop(); play.textContent = 'Play'; draw(); }
-    var acc = 0, play = fig.querySelector('[data-act=play]');
-    var loop = V.loop(function (dt) { acc += dt; if (acc < 0.35) return; acc = 0; if (!step()) { play.textContent = 'Play'; return false; } }, stage);
-    V.bind(fig.querySelector('[data-lr]'), function (v) { lr = v; reset(); }, { fmt: function (v) { return v.toFixed(2); } });
-    fig.querySelector('[data-act=step]').addEventListener('click', step);
-    fig.querySelector('[data-act=reset]').addEventListener('click', reset);
+      V.axes(svg, { x: x, y: y, frame: f, xLabel: 'w', yLabel: 'loss' });
+      V.line(svg, V.fn(function (t) { return t * t; }, [-3, 3]), { x: x, y: y, width: 2.5, area: true, y0: 0 });
+      V.refLine(svg, 0, { x: x, frame: f, color: 'viz-3', dash: '3 3' });
+      var hops = V.clip(svg, { x: f.x0, y: 0, width: f.w, height: f.y0 }), dots = V.el('g', null, svg);
+      run = function () {
+        V.clear(hops); V.clear(dots);
+        trail.forEach(function (t, i) {
+          var u = trail[i + 1], last = i === trail.length - 1;
+          if (u != null && Math.abs(t) < 6 && Math.abs(x(u) - x(t)) > 1.5) V.hop(hops, x(t), y(t * t), x(u), y(u * u), { lift: Math.min(26, Math.abs(x(u) - x(t)) * 0.24) });
+          if (Math.abs(t) > 3) return;
+          if (last) V.marker(dots, 'dot', x(t), y(t * t), { r: 7, color: 'c2', halo: true });
+          else V.marker(dots, 'dot', x(t), y(t * t), { r: 5, color: V.tint('c2', 38 + 34 * i / trail.length) }).style.stroke = 'var(--c2)';
+        });
+        d.out('n', String(n)); d.out('w', V.fmt(w, 3)); d.out('loss', Math.abs(w) > 1e6 ? '∞' : V.fmt(w * w, 4));
+      };
+      if (trail) run();
+    });
+    function step() { w -= lr * 2 * w; n++; trail.push(w); if (trail.length > 40) trail.shift(); return Math.abs(w) > 1e-3 && Math.abs(w) < 50 && n < 200; }
+    function start(k) { loop.stop(); play.textContent = 'Play'; w = W0; n = 0; trail = [w]; while (k--) step(); run(); }
+    var acc = 0, loop = V.loop(function (dt) { acc += dt; if (acc < 0.35) return; acc = 0; var go = step(); run(); if (!go) { play.textContent = 'Play'; return false; } }, d.stage);
+    V.bind(d.q('[data-lr]'), function (v) { lr = v; start(3); }, { fmt: f2 });
+    d.act('step', function () { step(); run(); });
+    d.act('reset', function () { start(0); });
     play.addEventListener('click', function () { loop.toggle(); play.textContent = loop.running ? 'Pause' : 'Play'; });
-    V.onTheme(draw);
-    V.onResize(stage, draw);
   };
 
   /* 24. Attention causal của 8 token: heatmap, và các thanh của hàng đang chọn. Điểm chấm chọn tay; softmax tính thật, ô bị che (−∞) để trống */
@@ -786,44 +854,38 @@
     upd();
   };
 
-  /* 26. Log scale + minor ticks, compact numbers, clip, arrow, halo, grouped bars, onResize */
+  /* 26. Trục log có vạch phụ, V.clip, cột theo nhóm. L(N) = (8.8·10¹³ / N)^α; sáu chấm: số đo minh hoạ, lệch trong ±4%; dải: ±5% */
   D['log-log'] = function (d) {
-    var fl = d.fig, sl = fl.querySelector('[data-stage]');
-    var pl = Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 260px' }); sl.appendChild(pl);
-    var pA = Kit.h('div', { class: 'k-viz__panel' }), pB = Kit.h('div', { class: 'k-viz__panel' }); pl.appendChild(pA); pl.appendChild(pB);
-    var alpha = 0.076, logN = 9, Lp = function (n) { return Math.pow(8.8e13 / n, alpha); };
-    function drawHelpers() {
+    var alpha = 0.076, logN = 9, run, btn = Kit.$$('[data-a]', d.fig), RUNS = [[6.4, 1.035], [7.2, 0.97], [8.1, 1.03], [9.7, 0.965], [10.6, 1.04], [11.5, 0.975]], G = V.range(7).map(function (i) { return i + 6; });
+    function L(q) { return Math.pow(8.8e13 / Math.pow(10, q), alpha); }
+    var pA = h('div', { class: 'k-viz__panel' }), pB = h('div', { class: 'k-viz__panel' });
+    d.stage.appendChild(h('div', { class: 'k-viz__panels', style: '--k-panel-min: 280px' }, [pA, pB]));
+    run = function () {
       V.clear(pA); V.clear(pB);
-      var c = V.colors(), n = Math.pow(10, logN);
-      var svg = V.svg(pA, { w: 360, h: 240, label: 'Power law L(N) on log-log axes' });
-      var f = V.frame(svg, { m: { l: 40, b: 36, t: 12, r: 12 } });
-      var x = V.log([1e6, 1e12], [f.x0, f.x1]), y = V.log([1, 6], [f.y0, f.y1]);
-      V.axes(svg, { x: x, y: y, frame: f, xTicks: x.ticks().filter(function (v, i) { return i % 2 === 0; }), yTicks: [1, 2, 3, 4, 6], fmtX: V.compact, xMinor: true, grid: 'both', xLabel: 'N (log scale)', yLabel: 'L (log)' });
-      V.line(V.clip(svg, f), V.fn(function (t) { return Lp(Math.pow(10, t)); }, [5, 13]).map(function (p) { return [Math.pow(10, p[0]), p[1]]; }), { x: x, y: y, color: c.c1, width: 2.5 });
-      var px = x(n), py = y(Lp(n));
-      V.circle(svg, px, py, { r: 5, color: c.c2 });
-      var s = px > f.x1 - 100 ? -1 : 1;   // gần mép phải: nhãn sang trái, không tràn khung
-      V.el('line', { x1: px + s * 40, y1: py - 34, x2: px + s * 7, y2: py - 6, stroke: c.c2, 'stroke-width': 1.5, 'marker-end': V.arrow(svg, { color: c.c2 }) }, svg);
-      V.text(svg, px + s * 42, py - 38, 'N = ' + V.compact(n), { class: 'k-t-strong k-t-halo', 'text-anchor': s < 0 ? 'end' : 'start' });
-      var svgB = V.svg(pB, { w: 360, h: 240, label: 'Grouped bars: two series for four groups' });
-      var fb = V.frame(svgB, { m: { l: 36, b: 28, t: 12, r: 8 } }), yb = V.linear([0, 0.6], [fb.y0, fb.y1]), band = V.band(4, [fb.x0, fb.x1], 0.25);
-      V.axes(svgB, { x: V.linear([0, 1], [fb.x0, fb.x1]), y: yb, frame: fb, xTicks: [], yTicks: [0, 0.2, 0.4, 0.6] });
-      V.groupedBars(svgB, [[0.4, 0.15], [0.3, 0.25], [0.2, 0.55], [0.1, 0.05]], { band: band, y: yb });
-      ['A', 'B', 'C', 'D'].forEach(function (t, i) { V.text(svgB, band.center(i), fb.y0 + 16, t, { 'text-anchor': 'middle', class: 'k-t-strong' }); });
-      fl.querySelector('[data-k=n]').textContent = V.compact(n);
-      fl.querySelector('[data-k=l]').textContent = V.fmt(Lp(n), 3);
-    }
-    V.bind(fl.querySelector('[data-logn]'), function (v) { logN = v; drawHelpers(); }, { fmt: function (v) { return V.compact(Math.pow(10, v)); } });
-    Kit.$$('[data-a]', fl).forEach(function (b) {
-      b.addEventListener('click', function () {
-        alpha = +b.getAttribute('data-a');
-        Kit.$$('[data-a]', fl).forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
-        drawHelpers();
-      });
-    });
-    drawHelpers();
-    V.onTheme(drawHelpers);
-    V.onResize(pA, drawHelpers);
+      var W = V.innerW(pA, 240), n = Math.pow(10, logN), H = 270;
+      var svg = V.svg(pA, { w: W, h: H, minFont: true, label: 'Power law L(N) on log-log axes' }), f = V.frame(svg, { m: { l: 40, b: 42, t: 12, r: 10 } });
+      var x = V.log([1e6, 1e12], [f.x0, f.x1]), y = V.log([1, 6], [f.y0, f.y1]), grid = V.el('g', { class: 'k-grid', 'stroke-opacity': 0.75 }, svg);
+      x.minor().forEach(function (v) { V.el('line', { x1: x(v), x2: x(v), y1: f.y0, y2: f.y1, style: 'stroke-width: .5' }, grid); });
+      [1.2, 1.4, 1.6, 1.8, 2.5, 3.5, 4.5, 5.5].forEach(function (v) { V.el('line', { x1: f.x0, x2: f.x1, y1: y(v), y2: y(v), style: 'stroke-width: .5' }, grid); });
+      V.axes(svg, { x: x, y: y, frame: f, xTicks: x.ticks().filter(function (v, i) { return i % 2 === 0; }), yTicks: [1, 2, 3, 4, 5, 6], fmtX: V.compact, grid: 'both', yLine: true, xLabel: 'N (log scale)', yLabel: 'L (log)' });
+      var c = V.clip(svg, f), at = function (k) { return [5.5, 12.5].map(function (q) { return [Math.pow(10, q), L(q) * k]; }); };
+      V.el('path', { d: V.path(at(1.05).concat(at(0.95).reverse()), x, y) + 'Z', style: 'fill: var(--viz-3); fill-opacity: .2' }, c);
+      V.line(c, at(1), { x: x, y: y, width: 2.5 });
+      RUNS.forEach(function (p) { V.marker(c, 'dot', x(Math.pow(10, p[0])), y(L(p[0]) * p[1]), { r: 4, color: SOFT }); });
+      var px = x(n), py = y(L(logN));
+      V.marker(svg, 'dot', px, py, { r: 7, color: 'c2', halo: true });
+      V.label(svg, px, py, 'N = ' + V.compact(n), { r: 13, prefer: ['ne', 'nw'], class: 'k-t-strong', box: f, segs: V.segs(at(1), x, y, 14) });
+      var s2 = V.svg(pB, { w: W, h: H, minFont: true, label: 'Loss at N and at ten times N, for seven sizes' }), fb = V.frame(s2, { m: { l: 30, b: 42, t: 12, r: 6 } }), yb = V.linear([0, L(6) * 1.04], [fb.y0, fb.y1]), band = V.band(7, [fb.x0, fb.x1], 0.24);
+      V.axes(s2, { x: V.linear([0, 1], [fb.x0, fb.x1]), y: yb, frame: fb, xTicks: [], yTicks: 4, xLabel: 'model size N' });
+      var hot = Math.round(logN - 6);
+      V.groupedBars(s2, G.map(function (q) { return [L(q), L(q + 1)]; }), { band: band, y: yb, gap: 2, highlight: hot, accent: 'viz-hot' });
+      G.forEach(function (q, i) { if (W > 300 || i % 2 === hot % 2) V.text(s2, band.center(i), fb.y0 + 16, V.compact(Math.pow(10, q)), { 'text-anchor': 'middle', class: i === hot ? 'k-t-strong' : 'k-t-muted' }); });
+      d.out('n', V.compact(n)); d.out('l', V.fmt(L(logN), 3));
+    };
+    V.legend(d.stage, [{ label: 'measured runs (illustrative)', kind: 'dot', color: SOFT }, { label: 'loss at N' }, { label: 'loss at 10 × N', kind: 'box' }, { label: 'nearest to the chosen N', color: 'viz-hot' }]);
+    V.bind(d.q('[data-logn]'), function (v) { logN = v; run(); }, { fmt: function (v) { return V.compact(Math.pow(10, v)); } });
+    btn.forEach(function (b) { b.addEventListener('click', function () { alpha = +b.getAttribute('data-a'); press(btn, b); run(); }); });
+    V.onResize(pA, run);
   };
 
   function build(root) { V = Kit.viz; Kit.$$('[data-viz-demo]', root).forEach(function (fig) {
