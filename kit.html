@@ -118,7 +118,7 @@
 
         <section class="k-section k-section--group" id="cat-layout">
           <div class="k-section__head"><h2 lang="en">Layout &amp; navigation</h2></div>
-          <p class="k-lead">Khung trang: thanh trên, mục lục, tiến độ đọc, chuyển chương, chân trang.</p>
+          <p class="k-lead">Khung trang: thanh trên, mục lục, tiến độ đọc, chuyển chương, chân trang, cây file, cột bên.</p>
 
           <section class="k-section" id="shell">
             <div class="k-section__head"><h3 lang="en">Page shell</h3></div>
@@ -175,6 +175,189 @@
             <div class="k-section__head"><h3 lang="en">Section index</h3></div>
             <p>Danh sách nhóm và mục ở đầu trang dài, dựng từ các <code>.k-section--group</code>. Bản chạy: ngay dưới phần mở đầu trang này.</p>
             <div class="k-codeblock" data-label="HTML"><pre><code>&lt;nav data-k-index aria-label="Components"&gt;&lt;/nav&gt;</code></pre></div>
+          </section>
+
+          <section class="k-section" id="tree">
+            <div class="k-section__head"><h3 lang="en">File tree</h3></div>
+            <p>Viết danh sách lồng nhau; mục có <code>ul</code> bên trong là folder. Nét ngọc nối từ gốc tới file đang chọn. Phím: mũi tên, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>*</kbd> mở mọi folder cùng cấp, gõ chữ để nhảy tới tên.</p>
+            <div class="k-specimen" data-label="Folders, badges, notes" data-files="css/components/tree.css · js/components/tree.js">
+              <div class="k-tree k-tree--card" aria-label="Project files">
+                <ul>
+                  <li data-open>common
+                    <ul>
+                      <li data-open>ui <small>shared kit</small>
+                        <ul>
+                          <li>css
+                            <ul><li>tokens.css</li><li>tree.css</li></ul>
+                          </li>
+                          <li data-open data-badge="2">js
+                            <ul>
+                              <li data-badge="M" data-tone="warn">loader.js</li>
+                              <li data-on data-badge="New" data-tone="on">tree.js</li>
+                            </ul>
+                          </li>
+                          <li>README.md</li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                  <li>data
+                    <ul><li>collection.json</li><li>scores.csv</li></ul>
+                  </li>
+                  <li>cover.png</li>
+                  <li>index.html <small>home page</small></li>
+                </ul>
+              </div>
+            </div>
+            <div class="k-specimen" data-label="With filter" data-files="css/components/tree.css · js/components/tree.js">
+              <button class="k-btn k-btn--sm" type="button" data-k-tree-all="tree-find">Expand all</button>
+              <div class="k-tree k-tree--card" id="tree-find" aria-label="Course files" data-k-filter="Filter files…">
+                <ul>
+                  <li data-open>chapters
+                    <ul>
+                      <li>01-overview.html</li>
+                      <li>05-tokens-embeddings.html</li>
+                      <li data-on>06-transformer.html</li>
+                      <li>07-pretraining.html</li>
+                    </ul>
+                  </li>
+                  <li>data
+                    <ul><li>05-tokens-embeddings.json</li><li>06-transformer.json</li></ul>
+                  </li>
+                  <li>js
+                    <ul><li>attention.js</li><li>tokenizer.js</li></ul>
+                  </li>
+                  <li>glossary.js</li>
+                </ul>
+              </div>
+            </div>
+            <div class="k-specimen" data-label="Pick several" data-files="css/components/tree.css · js/components/tree.js">
+              <div class="k-tree k-tree--card" aria-label="Files to export" data-k-multi>
+                <ul>
+                  <li data-open>notes
+                    <ul><li data-on>week-1.md</li><li data-on>week-2.md</li><li>week-3.md</li></ul>
+                  </li>
+                  <li data-open>figures
+                    <ul><li data-on>loss.svg</li><li data-on>attention.png</li></ul>
+                  </li>
+                  <li>report.pdf</li>
+                </ul>
+              </div>
+            </div>
+            <div class="k-specimen" data-label="Compact, roomy, no icons" data-files="css/components/tree.css · js/components/tree.js">
+              <div class="k-grid-2">
+                <div class="k-tree k-tree--compact" aria-label="Compact tree">
+                  <ul><li data-open>src<ul><li data-on>model.py</li><li>train.py</li></ul></li><li>config.yaml</li></ul>
+                </div>
+                <div class="k-tree k-tree--roomy" aria-label="Roomy tree">
+                  <ul><li data-open>src<ul><li data-on>model.py</li><li>train.py</li></ul></li><li>config.yaml</li></ul>
+                </div>
+                <div class="k-tree k-tree--plain" aria-label="Topics">
+                  <ul><li data-open>Attention<ul><li data-on><a href="#tree">Self-Attention</a></li><li><a href="#tree">Multi-Head Attention</a></li></ul></li><li><a href="#tree">Position</a></li></ul>
+                </div>
+                <div class="k-tree" aria-label="Flat list">
+                  <ul><li data-on data-badge="12">train.csv</li><li data-badge="3">valid.csv</li><li data-badge="Missing" data-tone="danger">test.csv</li></ul>
+                </div>
+              </div>
+            </div>
+            <details class="k-details"><summary>Reference</summary><div class="k-details__body">
+              <table class="k-table k-table--compact">
+                <thead><tr><th>Attribute</th><th>Effect</th></tr></thead>
+                <tbody>
+                  <tr><td><code>data-open</code>, <code>data-on</code></td><td>Folder mở sẵn; mục đang chọn (tự mở các folder chứa nó).</td></tr>
+                  <tr><td><code>data-badge</code>, <code>data-tone</code></td><td>Huy hiệu ở cuối hàng; tông <code>on</code>, <code>point</code>, <code>warn</code>, <code>danger</code>.</td></tr>
+                  <tr><td><code>data-icon</code></td><td><code>folder</code>, <code>file</code>, <code>text</code>, <code>code</code>, <code>data</code>, <code>image</code>. Bỏ trống: theo đuôi file.</td></tr>
+                  <tr><td><code>data-k-panel="id"</code></td><td>Chọn mục thì hiện phần tử ấy, ẩn phần của các mục khác.</td></tr>
+                  <tr><td><code>data-k-filter</code>, <code>data-k-multi</code></td><td>Trên cây: ô lọc; ô đánh dấu từng mục.</td></tr>
+                  <tr><td><code>data-k-store="key"</code></td><td>Trên cây: nhớ folder mở, gập ở máy người đọc.</td></tr>
+                  <tr><td><code>data-k-tree-all="id"</code></td><td>Trên nút: mở hết, gập hết.</td></tr>
+                  <tr><td><code>Kit.tree.create(items, options)</code></td><td>Dựng cây từ dữ liệu; <code>Kit.tree.fromPaths([…])</code> đổi danh sách đường dẫn thành <code>items</code>.</td></tr>
+                  <tr><td><code>--k-tree-on</code>, <code>--k-tree-on-bg</code>, <code>--k-tree-folder</code>…</td><td>Đổi màu một cây: đặt biến trên phần tử.</td></tr>
+                </tbody>
+              </table>
+            </div></details>
+          </section>
+
+          <section class="k-section" id="sidebar">
+            <div class="k-section__head"><h3 lang="en">Sidebar</h3></div>
+            <p>Cột bên chứa cây, mục lục hay nội dung bất kỳ. Thu gọn bằng nút ở đầu cột, kéo mép để đổi bề rộng. Màn hẹp thì thành tấm trượt từ trái.</p>
+            <div class="k-specimen" data-label="File explorer" data-files="css/components/sidebar.css · js/components/sidebar.js · tree.js">
+              <div class="k-sidebar-layout k-sidebar-layout--framed">
+                <aside class="k-sidebar" id="demo-files" aria-label="Files">
+                  <div class="k-sidebar__head">
+                    <p class="k-sidebar__title">Transformer notes</p>
+                    <button class="k-icbtn k-icbtn--sm k-icbtn--ghost" type="button" data-k-tree-all></button>
+                  </div>
+                  <div class="k-sidebar__body">
+                    <div class="k-tree" aria-label="Transformer notes" data-k-filter="Filter files…">
+                      <ul>
+                        <li data-open>concepts
+                          <ul>
+                            <li data-on data-k-panel="doc-attention">attention.md</li>
+                            <li data-k-panel="doc-position">position.md</li>
+                          </ul>
+                        </li>
+                        <li data-open>code
+                          <ul><li data-k-panel="doc-softmax">softmax.py</li></ul>
+                        </li>
+                        <li data-k-panel="doc-models">models.csv</li>
+                      </ul>
+                    </div>
+                  </div>
+                  <div class="k-sidebar__foot" lang="en">4 files</div>
+                </aside>
+                <div class="k-sidebar-layout__main">
+                  <section id="doc-attention">
+                    <h4 lang="en">Attention</h4>
+                    <p>Mỗi token chấm điểm mọi token khác, đổi điểm thành trọng số cộng lại bằng 1, rồi lấy trung bình có trọng số.</p>
+                    <div class="k-callout k-callout--tip"><p class="k-callout__title">Tip</p><p>Trọng số lớn nghĩa là token ấy góp nhiều vào kết quả.</p></div>
+                  </section>
+                  <section id="doc-position" hidden>
+                    <h4 lang="en">Position</h4>
+                    <p>Attention không biết thứ tự. Mỗi vị trí có một vector riêng, cộng vào vector của token trước lớp đầu tiên.</p>
+                  </section>
+                  <section id="doc-softmax" hidden>
+                    <h4 lang="en">Softmax</h4>
+                    <pre><code>def softmax(x):
+    e = np.exp(x - x.max())
+    return e / e.sum()</code></pre>
+                  </section>
+                  <section id="doc-models" hidden>
+                    <h4 lang="en">Models</h4>
+                    <dl class="k-defs"><dt>Transformer (base)</dt><dd>6 lớp, 8 head, 65M parameter</dd><dt>Transformer (big)</dt><dd>6 lớp, 16 head, 213M parameter</dd></dl>
+                  </section>
+                </div>
+              </div>
+            </div>
+            <div class="k-specimen" data-label="Hidden until opened" data-files="css/components/sidebar.css · js/components/sidebar.js">
+              <div class="k-sidebar-layout k-sidebar-layout--framed" style="--k-sidebar-h: 260px; --k-sidebar-w: 220px">
+                <aside class="k-sidebar" id="demo-outline" aria-label="Outline" data-k-sidebar="hide" data-k-off>
+                  <div class="k-sidebar__body">
+                    <div class="k-tree k-tree--plain k-tree--compact" aria-label="Outline">
+                      <ul><li data-on><a href="#sidebar">Overview</a></li><li data-open>Mechanism<ul><li><a href="#sidebar">Query, key, value</a></li><li><a href="#sidebar">Scaling</a></li></ul></li></ul>
+                    </div>
+                  </div>
+                </aside>
+                <div class="k-sidebar-layout__main">
+                  <button class="k-btn k-btn--sm" type="button" data-k-sidebar-toggle="demo-outline">Outline</button>
+                  <p>Cột ẩn hẳn khi thu gọn; nút mở đặt ở đâu trên trang cũng được.</p>
+                </div>
+              </div>
+            </div>
+            <details class="k-details"><summary>Reference</summary><div class="k-details__body">
+              <table class="k-table k-table--compact">
+                <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
+                <tbody>
+                  <tr><td><code>.k-sidebar-layout--framed</code></td><td>Khung có viền, cao <code>--k-sidebar-h</code> (440px).</td></tr>
+                  <tr><td><code>.k-sidebar-layout--page</code></td><td>Cột của cả trang, dính dưới thanh trên.</td></tr>
+                  <tr><td><code>data-k-sidebar="hide"</code></td><td>Thu gọn thì ẩn hẳn; mặc định còn một thanh hẹp.</td></tr>
+                  <tr><td><code>.k-sidebar__rail</code></td><td>Nút của riêng thanh hẹp (tuỳ chọn).</td></tr>
+                  <tr><td><code>data-k-sidebar-toggle="id"</code></td><td>Trên nút: mở, thu gọn; màn hẹp thì mở tấm trượt.</td></tr>
+                  <tr><td><code>data-k-store="key"</code></td><td>Nhớ bề rộng và trạng thái ở máy người đọc.</td></tr>
+                  <tr><td><code>data-k-min</code>, <code>data-k-max</code></td><td>Giới hạn kéo, mặc định 180 và 420px.</td></tr>
+                </tbody>
+              </table>
+            </div></details>
           </section>
         </section>
 

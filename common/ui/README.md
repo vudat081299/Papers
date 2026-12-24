@@ -56,6 +56,8 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | `modal` | `{open, el}` |
 | `menu` | `{value, item, menu}` |
 | `gallery` | `{open, id, view}` |
+| `tree` | `{type: 'select' \| 'toggle' \| 'check', el, item, path, value, open, checked}` |
+| `sidebar` | `{el, open, narrow, width}` |
 | `content-ready` | `{mount, data}` |
 | `markdown-ready` | `{mount}` |
 | `mount` | `{root}` |
@@ -85,6 +87,8 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | nav | `.k-nav` | `js/components/nav.js` |
 | scroll-progress | `.k-progress`, `.k-fab`, `[data-k-toc]` | `js/components/scroll-progress.js` |
 | toc | `[data-k-toc]` | `js/components/toc.js` |
+| sidebar | `.k-sidebar` | `js/components/sidebar.js` |
+| tree | `.k-tree` | `js/components/tree.js` |
 | tooltip | `.term`, `[data-term]`, `[data-tip]` | `js/components/tooltip.js` |
 | expand | `details.k-details`, `details.k-reveal`, `[data-k-expand-all]` | `js/components/expand.js` |
 | dropdown | `select`, `[data-k-menu]`, `.k-viz`, `[data-k-viz]` (hình hay tự dựng `<select>`) | `js/components/dropdown.js` |
@@ -202,7 +206,7 @@ Dùng khi viết chữ trong bài: chỉ cần thẻ HTML thường bên trong `
 
 ## Layout and navigation <!-- #cat-layout -->
 
-Khung của một trang: thanh trên, cột đọc, mục lục, mục, chuyển chương, chân trang.
+Khung của một trang: thanh trên, cột đọc, mục lục, mục, chuyển chương, chân trang, cây file, cột bên.
 
 ### App shell — `layout.css`, `nav.css`, `nav.js`, `scroll-progress.js` <!-- #shell -->
 
@@ -329,6 +333,85 @@ Demo: [kit.html#footer](../../kit.html#footer)
 
 - Trang ngắn: chân trang vẫn nằm sát đáy màn.
 - `.k-footer--slim`: chân trang thấp (trang chủ).
+
+### File tree — `tree.css`, `tree.js` <!-- #tree -->
+
+Demo: [kit.html#tree](../../kit.html#tree)
+
+Dùng cho danh sách folder, file; hoặc danh mục nhiều cấp.
+
+```html
+<div class="k-tree k-tree--card" aria-label="Project files" data-k-filter="Filter files…">
+  <ul>
+    <li data-open>pages
+      <ul><li data-on><a href="a.html">a.html</a></li><li data-badge="3">notes.md <small>draft</small></li></ul></li>
+    <li>index.html</li>
+  </ul>
+</div>
+```
+
+`li` có `ul` bên trong là folder. Nhãn: chữ, `<a href>`, hoặc `<button>`; `<small>` là ghi chú mờ.
+
+| Trên `li` | Việc |
+|---|---|
+| `data-open` | folder mở sẵn |
+| `data-on` | đang chọn (tự mở folder chứa nó); cây chọn nhiều: đã đánh dấu |
+| `data-badge="3"`, `data-tone="on\|point\|warn\|danger"` | huy hiệu cuối hàng và tông của nó |
+| `data-icon="folder\|file\|text\|code\|data\|image"` | biểu tượng; bỏ trống thì theo đuôi file |
+| `data-value` | giá trị riêng, thay đường dẫn |
+| `data-k-panel="id"` | chọn mục thì hiện phần tử ấy, ẩn phần của các mục khác |
+
+| Trên `.k-tree` | Việc |
+|---|---|
+| `data-k-filter="Filter files…"` | ô lọc: không phân biệt hoa thường, dấu; chữ lọc có `/` thì khớp cả đường dẫn; xoá chữ lọc thì cây về như cũ |
+| `data-k-multi` | ô đánh dấu; đánh dấu folder là đánh dấu mọi file bên trong |
+| `data-k-store="khoá"` | nhớ folder mở / gập ở `localStorage` |
+| `--compact`, `--roomy`, `--plain`, `--card` | hàng thấp, hàng cao, không biểu tượng, khung thẻ |
+| `--k-tree-on`, `--k-tree-on-bg`, `--k-tree-on-line`, `--k-tree-guide`, `--k-tree-folder`, `--k-tree-folder-back`, `--k-tree-folder-line`, `--k-tree-glyph` | đổi màu một cây: đặt biến trên phần tử |
+
+- Đường dẫn một mục = các tên nối bằng `/`. Link có `aria-current="page"`, hoặc trỏ đúng trang đang mở, thì tự thành mục đang chọn.
+- `button[data-k-tree-all="id"]`: mở hết / gập hết. Để trống id thì lấy cây trong cùng `.k-sidebar`; nút không chữ thì kit tự đặt icon.
+- Phím: ↑ ↓ Home End; → mở / vào con; ← gập / về cha; `*` mở mọi folder cùng cấp; gõ chữ tới tên; Enter, Space chọn.
+- `Kit.tree.create(items, {label, filter, multi, store, class, onSelect, onCheck})` → phần tử, trang tự chèn. `items`: chuỗi hoặc
+  `{name, open, on, href, note, badge, tone, icon, value, panel, children}`. `Kit.tree.fromPaths(['a/b.md', …])` → `items` (folder đứng trước).
+- `Kit.tree.set(cây, items)` thay dữ liệu, giữ trạng thái. Còn có `open`, `close`, `select(cây, mục, {focus, silent})`, `selected`, `check`, `checked`,
+  `expandAll`, `collapseAll`, `filter(cây, chữ)`. Cây: phần tử hoặc id. Mục: đường dẫn, `data-value`, hoặc `li`. Phát `tree`.
+- JS của trang tự dựng cây mà HTML không có `.k-tree`: `window.KIT_NEEDS = ['tree']`.
+
+### Sidebar — `sidebar.css`, `sidebar.js` <!-- #sidebar -->
+
+Demo: [kit.html#sidebar](../../kit.html#sidebar)
+
+Dùng khi cần một cột bên chứa cây, mục lục hay nội dung bất kỳ, thu gọn được.
+
+```html
+<div class="k-sidebar-layout k-sidebar-layout--framed">
+  <aside class="k-sidebar" id="files" aria-label="Files" data-k-store="my-page:files">
+    <div class="k-sidebar__head"><p class="k-sidebar__title">Files</p>
+      <button class="k-icbtn k-icbtn--sm k-icbtn--ghost" type="button" data-k-tree-all></button></div>
+    <div class="k-sidebar__body"><div class="k-tree">…</div></div>
+    <div class="k-sidebar__foot">…</div>
+  </aside>
+  <div class="k-sidebar-layout__main">…</div>
+</div>
+```
+
+| Viết | Việc |
+|---|---|
+| `.k-sidebar-layout--framed` | khung có viền, cao `--k-sidebar-h` (440px) |
+| `.k-sidebar-layout--page` | cột của cả trang, dính dưới thanh trên |
+| `--k-sidebar-w` trên `.k-sidebar-layout` | bề rộng ban đầu (264px) |
+| `data-k-sidebar="hide"` | thu gọn thì ẩn hẳn, cần một nút mở; mặc định còn thanh hẹp |
+| `button[data-k-sidebar-toggle="id"]` | nút thu gọn / mở, đặt ở đâu trên trang cũng được |
+| `div.k-sidebar__rail` | nút riêng của thanh hẹp (tuỳ chọn) |
+| `data-k-off` | bắt đầu ở dạng thu gọn |
+| `data-k-min`, `data-k-max`, `data-k-resize="off"` | giới hạn kéo (180, 420px, và 60% khung); bỏ mép kéo |
+| `data-k-store="khoá"` | nhớ bề rộng và trạng thái ở `localStorage` |
+
+- Mép kéo: chuột, chạm, ← → (Shift: bước lớn), Home End, bấm đúp về ban đầu.
+- Màn ≤ 760px, hoặc khung hẹp hơn 480px: cột thành tấm trượt trái (`Kit.modal`: nền mờ, bẫy focus, Esc). Trang không có nút mở thì kit thêm một
+  nút ở đầu phần chính. Chọn file trong cây hoặc bấm link trong cột thì tấm đóng.
+- API: `Kit.sidebar.toggle(id)`, `open`, `close`, `width(id, px)`, `state(id)` → `{open, narrow, width}`. Phát `sidebar`.
 
 ## Actions and inputs <!-- #cat-actions -->
 

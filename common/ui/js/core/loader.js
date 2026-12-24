@@ -25,6 +25,8 @@
     { name: 'scroll-progress', files: ['js/components/scroll-progress.js'], sel: '.k-progress, .k-fab, [data-k-toc]' },
     { name: 'toc', files: ['js/components/toc.js'], sel: '[data-k-toc]', deps: ['modal'] },
     { name: 'tooltip', files: ['js/components/tooltip.js'], sel: '.term, [data-term], [data-tip]', deps: ['glossary'] },
+    { name: 'sidebar', files: ['js/components/sidebar.js'], sel: '.k-sidebar', deps: ['modal'] },   // trước tree: nút trong đầu cột có sẵn khi cây chạy
+    { name: 'tree', files: ['js/components/tree.js'], sel: '.k-tree' },
     { name: 'expand', files: ['js/components/expand.js'], sel: 'details.k-details, details.k-reveal, [data-k-expand-all]' },
     { name: 'dropdown', files: ['js/components/dropdown.js'], sel: 'select, [data-k-menu], .k-viz, [data-k-viz]' },   // .k-viz: hình hay tự dựng <select> trong KIT_READY
     { name: 'range', files: ['js/components/range.js'], sel: 'input.k-range' },

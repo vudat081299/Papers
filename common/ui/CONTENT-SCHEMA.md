@@ -167,6 +167,21 @@ Demo: [kit.html#sheet](../../kit.html#sheet)
 - Ô: chuỗi, hoặc `{text | blocks, value → data-value, num (đè cột), th: true (ô tiêu đề trong tbody), colspan, rowspan, label → data-label, sort → data-sort}`.
 - Hàng: mảng ô, hoặc `{cells, hl: true}` → `tr.is-hl` (đang nói tới), `{cells, bad: true}` → `tr.is-bad` (sai; trong ô vẫn ghi chữ hoặc ✗).
 
+### `tree` <!-- #tree -->
+
+Demo: [kit.html#tree](../../kit.html#tree)
+
+```json
+{"type": "tree", "label": "Page files", "filter": true, "items": [
+  {"name": "pages", "open": true, "children": [{"name": "attention.html", "on": true, "note": "khung"}, {"name": "data", "children": ["attention.json"]}]},
+  {"name": "index.html", "href": "index.html", "badge": "New", "tone": "on"}]}
+```
+→ `div.k-tree.k-tree--card[aria-label] > ul > li(data-open, data-on, data-badge, data-tone, data-icon) > a | chữ + small + ul`.
+
+- Mục: chuỗi (chỉ tên), hoặc `{name, open, on, href, note, badge, tone, icon, panel → data-k-panel, children}`; có `children` là folder.
+- `name` giữ từng ký tự, không đọc cú pháp trong dòng. `note` đọc cú pháp; không đặt link hay `[[Term]]`.
+- `filter`, `multi`, `store`, `variants` (`compact`, `roomy`, `plain`): như `README.md`, mục File tree. `card: false`: không khung.
+
 ### `tabs`, `stepper`, `details` <!-- #tabs #stepper #details -->
 
 Demo: [kit.html#tabs](../../kit.html#tabs) · [kit.html#stepper](../../kit.html#stepper) · [kit.html#expand](../../kit.html#expand)

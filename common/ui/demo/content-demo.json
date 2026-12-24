@@ -6,6 +6,7 @@
     {"type": "table", "sheet": true, "variants": ["compact"], "num": [1], "head": ["Model", "Params"], "rows": [["base", {"text": "65M", "value": "65"}], {"hl": true, "cells": ["**big**", {"text": "213M", "value": "213"}]}, {"bad": true, "cells": ["base, no attention ✗", "—"]}]},
     {"type": "flow", "arrows": true, "numbered": true, "items": [{"title": "Tokenize", "text": "cắt chữ"}, {"title": "Embed", "on": true, "text": "đổi thành vector"}, {"title": "Attend", "text": "nhìn nhau"}]},
     {"type": "compare", "items": [{"blocks": [{"type": "h4", "text": "Word"}, "Ít token."]}, {"blocks": [{"type": "h4", "text": "Character"}, "Chuỗi dài."]}, {"blocks": [{"type": "h4", "text": "Subword"}, "Ở giữa."]}]},
+    {"type": "tree", "label": "Page files", "items": [{"name": "pages", "open": true, "children": [{"name": "data", "open": true, "children": [{"name": "attention.json", "on": true, "note": "nội dung"}]}, {"name": "attention.html", "note": "khung"}]}, "index.html"]},
     {"type": "quiz", "q": "$\\sqrt{64}$ bằng bao nhiêu?", "options": ["4", "8", "16"], "correct": 1, "explain": "$8 \\cdot 8 = 64$."}
   ]
 }

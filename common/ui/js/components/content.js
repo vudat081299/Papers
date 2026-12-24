@@ -377,6 +377,22 @@ Kit.define('content', function (Kit) {
       return f;
     },
     table: table,
+    tree: function (b) {
+      var t = common(el('div', { class: cls('k-tree', b.card === false ? null : 'k-tree--card', (b.variants || []).map(function (v) { return 'k-tree--' + v; }).join(' ')), 'aria-label': b.label || 'Files',
+        'data-k-filter': b.filter === true ? 'Filter files…' : b.filter || null, 'data-k-multi': !!b.multi, 'data-k-store': b.store }), b);
+      (function level(items, parent) {
+        var ul = parent.appendChild(el('ul'));
+        (items || []).forEach(function (x) {
+          if (typeof x === 'string') x = { name: x };
+          var li = ul.appendChild(el('li', { 'data-open': !!x.open, 'data-on': !!x.on, 'data-badge': x.badge, 'data-tone': x.tone, 'data-icon': x.icon, 'data-k-panel': x.panel }));
+          var href = x.href != null ? safeHref(x.href) : null;
+          (href != null ? li.appendChild(el('a', { href: href })) : li).appendChild(document.createTextNode(x.name));   // tên file giữ từng ký tự, không đọc cú pháp
+          if (x.note != null) li.appendChild(fill(el('small'), x.note));
+          if (x.children) level(x.children, li);
+        });
+      })(b.items, t);
+      return t;
+    },
     tabs: function (b) {
       var t = common(el('div', { class: 'k-tabs' }), b);
       if (b.default != null) t.setAttribute('data-k-tab-default', b.default);

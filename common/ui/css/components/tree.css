@@ -1,0 +1,123 @@
+/* CÂY FILE — div.k-tree > ul > li (> ul là folder). JS: js/components/tree.js dựng hàng, biểu tượng, phím; chưa có JS thì là danh sách lồng nhau.
+   Hàng: chevron · biểu tượng · tên (cắt …) · ghi chú · huy hiệu. Nhánh từ gốc tới mục đang chọn là một nét ngọc liền, uốn vào đúng hàng ấy.
+   Biến thể: --compact, --roomy (cao hàng), --plain (không biểu tượng), --card (khung thẻ).
+   Đổi màu, cỡ một cây: đặt lại các biến --k-tree-* trên phần tử. */
+.k-tree {
+  --k-tree-row: var(--h-sm);
+  --k-tree-step: 18px;                       /* thụt mỗi cấp */
+  --k-tree-fs: var(--fs-sm);
+  --k-tree-on: var(--th-g4);                 /* nét nhánh hiện tại, biểu tượng của mục chọn */
+  --k-tree-on-bg: var(--th-g1); --k-tree-on-line: var(--th-g2);
+  --k-tree-guide: var(--th-edge);
+  --k-tree-folder: var(--th-g1); --k-tree-folder-back: var(--th-g2); --k-tree-folder-line: var(--th-g4);
+  --k-tree-file: var(--th-card); --k-tree-file-line: var(--th-axis); --k-tree-glyph: var(--th-g4);
+  --chev: 16px; --ic: 18px; --pad: 5px;      /* ô chevron, biểu tượng, đệm trái hàng */
+  --elbow: 7px;                              /* bán kính chỗ nét nhánh uốn vào hàng */
+  display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  font: 400 var(--k-tree-fs)/var(--lh-tight) var(--sans); color: var(--ink-2);
+}
+.k-tree--compact { --k-tree-row: 26px; --k-tree-fs: 13px; --k-tree-step: 16px; --ic: 16px; --chev: 14px; }
+.k-tree--roomy { --k-tree-row: var(--h); --k-tree-fs: var(--fs-md); --k-tree-step: 20px; --ic: 20px; }
+.k-tree--card { margin: var(--s4) 0; padding: var(--s2); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+@media (pointer: coarse) { .k-tree { --k-tree-row: var(--h-touch); --k-tree-fs: var(--fs-md); } }
+
+.k-tree ul { margin: 0; padding: 0; list-style: none; }
+.k-tree ul ul { padding-left: var(--k-tree-step); }
+.k-tree li { position: relative; margin: 0; color: inherit; }
+/* Trước khi JS dựng: cùng chiều cao hàng, nhánh chưa mở đã gập sẵn, nên trang không nhảy. */
+.k-tree:not(.is-ready) li { padding-left: calc(var(--pad) + var(--chev)); line-height: var(--k-tree-row); }
+@media (scripting: enabled) { .k-tree:not(.is-ready) li:not([data-open]) > ul { display: none; } }
+
+/* Thân: chỗ cuộn duy nhất. Cây rất sâu trong cột hẹp thì cuộn ngang (--depth: cấp sâu nhất đang hiện) thay vì bóp tên. */
+.k-tree__body { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior-x: contain; }
+.k-tree__body > ul { min-width: calc(var(--depth, 0) * var(--k-tree-step) + var(--pad) + var(--chev) + var(--ic) + 104px); }
+
+/* VẠCH THỤT: mỗi mục tự vẽ đoạn vạch của mình, dưới tâm chevron của folder cha. .is-path: folder chứa mục chọn; .is-cur: chính nó.
+   Mục đứng trước chúng trong cùng folder: vạch thành nét ngọc; tới đúng chúng: nét uốn vào hàng. */
+.k-tree li li { --x: calc(var(--pad) + var(--chev) / 2 - var(--k-tree-step)); }
+.k-tree li li::before { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--x) - .5px); width: 1px; background: var(--k-tree-guide); }
+.k-tree li li:has(~ li:is(.is-path, .is-cur))::before { left: calc(var(--x) - .75px); width: 0; border-left: 1.5px solid var(--k-tree-on); background: none; }
+.k-tree li li:is(.is-path, .is-cur)::after {
+  content: ""; position: absolute; top: 0; left: calc(var(--x) - .75px); width: calc(var(--k-tree-step) - var(--chev) / 2 - var(--pad) + var(--lead, 0px)); height: calc(var(--k-tree-row) / 2 + .75px);
+  border: solid var(--k-tree-on); border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: var(--elbow); pointer-events: none;
+}
+
+/* HÀNG: thẻ (::before) lùi 1px trên dưới, vùng bấm trọn chiều cao. File bỏ ô chevron ra ngoài thẻ. */
+.k-tree__row {
+  position: relative; isolation: isolate; display: flex; align-items: center; gap: 6px; height: var(--k-tree-row); padding: 0 var(--s2) 0 var(--pad);
+  border-radius: var(--r-sm); color: inherit; text-decoration: none; cursor: pointer; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; --ring-gap: calc(-1 * var(--ring-w));
+}
+button.k-tree__row { width: 100%; border: 0; background: none; font: inherit; text-align: left; }
+.k-tree__row::before {
+  content: ""; position: absolute; z-index: -1; inset: 1px 0; border: 1px solid transparent; border-radius: var(--r-sm);
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.k-tree:not(.is-flat) .k-tree__row:not([aria-expanded]) { margin-left: calc(var(--chev) + 3px); }
+button.k-tree__row:not([aria-expanded]) { width: calc(100% - var(--chev) - 3px); }
+.is-flat button.k-tree__row { width: 100%; }
+.k-tree li:not(.is-folder) { --lead: calc(var(--chev) + 3px); }
+.k-tree__row[aria-expanded] { color: var(--ink); }
+.k-tree__row[aria-expanded] > .k-tree__name { font-weight: 550; }
+@media (hover: hover) {
+  .k-tree__row:hover { color: var(--ink); }
+  .k-tree__row:hover::before { background: var(--chip); }
+}
+.k-tree__row.is-on { color: var(--ink); }
+.k-tree__row.is-on::before { border-color: var(--k-tree-on-line); background: var(--k-tree-on-bg); }
+.k-tree__row.is-on > .k-tree__name, .k-tree .is-path > .k-tree__row[aria-expanded=false] > .k-tree__name { font-weight: 650; }
+
+.k-tree__chev, .k-tree__ic, .k-tree__box { flex: none; display: grid; place-items: center; }
+.k-tree__chev { align-self: stretch; width: var(--chev); margin-right: -3px; color: var(--ink-3); }
+.k-tree__chev svg { width: 14px; height: 14px; transform: rotate(-90deg); transition: transform var(--dur) var(--ease); }
+.k-tree__row[aria-expanded=true] > .k-tree__chev svg { transform: none; }
+.k-tree .is-empty > .k-tree__row > .k-tree__chev { visibility: hidden; }
+.k-tree__name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
+.k-tree__name code { padding: 0; background: none; color: inherit; font-size: .94em; }
+.k-tree__name mark { margin: 0 -1px; padding: 0 1px; border-radius: 3px; background: var(--th-g2); color: var(--ink); }
+.k-tree__note { flex: 0 1000 auto; min-width: 0; overflow: hidden; color: var(--ink-3); font-size: .93em; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+.k-tree__end { flex: none; margin-left: auto; padding-left: var(--s1); }
+
+/* Biểu tượng hai tông: folder nền ngọc nhạt, file là tờ giấy trắng với dấu riêng từng loại. */
+.k-tree__ic svg { display: block; width: var(--ic); height: var(--ic); overflow: visible; }
+.k-tree__ic .f { fill: var(--k-tree-file); stroke: var(--k-tree-file-line); }
+.k-tree__ic .g { fill: none; stroke: var(--k-tree-glyph); }
+.k-tree__ic .d { fill: var(--k-tree-glyph); stroke: none; }
+.k-tree__ic .a { fill: var(--k-tree-folder); stroke: var(--k-tree-folder-line); }
+.k-tree__ic .back { fill: var(--k-tree-folder-back); stroke: var(--k-tree-folder-line); }
+.k-tree__ic .b { fill: var(--k-tree-folder); stroke: var(--k-tree-folder-line); }
+.k-tree__row.is-on > .k-tree__ic .f { stroke: var(--k-tree-on); }
+.k-tree--plain .k-tree__ic { display: none; }
+.k-tree--plain .k-tree__chev { margin-right: -1px; }
+.k-tree--plain .k-tree__row:not([aria-expanded]) { padding-left: 7px; }
+
+/* HUY HIỆU: data-badge; data-tone = on | point | warn | danger. */
+.k-tree__badge {
+  display: inline-block; min-width: 20px; padding: 0 6px; border: 1px solid transparent; border-radius: var(--r-pill); background: var(--chip); color: var(--ink-3);
+  font: 600 var(--fs-2xs)/17px var(--mono); font-variant-numeric: tabular-nums; text-align: center;
+}
+.k-tree__badge[data-tone=on] { border-color: var(--th-g2); background: var(--th-g1); color: var(--th-g5); }
+.k-tree__badge[data-tone=point] { border-color: color-mix(in srgb, var(--th-a) 45%, transparent); background: var(--th-a1); color: var(--ink); }
+.k-tree__badge[data-tone=warn] { background: var(--warn-soft); color: var(--warn); }
+.k-tree__badge[data-tone=danger] { background: var(--danger-soft); color: var(--danger); }
+.k-tree__row.is-on .k-tree__badge:not([data-tone]) { background: var(--th-card); color: var(--ink-2); }
+
+/* CHỌN NHIỀU (data-k-multi): ô đánh dấu trước biểu tượng; folder đủ con thì đánh dấu, thiếu vài con thì gạch ngang. */
+.k-tree__box { align-self: stretch; width: 18px; }
+.k-tree__box::before { content: ""; grid-area: 1 / 1; width: 16px; height: 16px; border: 1.5px solid var(--line-strong); border-radius: var(--r-xs); background: var(--th-card); transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.k-tree__box svg { grid-area: 1 / 1; width: 13px; height: 13px; color: var(--th-card); opacity: 0; transform: scale(.7); transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+[aria-checked=true] > .k-tree__box::before, [aria-checked=mixed] > .k-tree__box::before { border-color: var(--k-tree-on); background: var(--k-tree-on); }
+[aria-checked=true] > .k-tree__box .is-yes, [aria-checked=mixed] > .k-tree__box .is-part { opacity: 1; transform: none; }
+
+/* Ô LỌC */
+.k-tree__find { flex: none; position: relative; margin-bottom: var(--s2); color: var(--ink-3); }
+.k-tree__find > svg { position: absolute; top: 50%; left: 9px; width: 15px; height: 15px; transform: translateY(-50%); pointer-events: none; }
+.k-tree__find .k-input { height: var(--h-sm); padding: 0 34px 0 31px; border-color: var(--line-btn); color: var(--ink); font-size: var(--k-tree-fs); }
+.k-tree__find .k-input::-webkit-search-cancel-button { display: none; }
+.k-tree__clear { position: absolute; top: 0; right: 0; bottom: 0; display: grid; place-items: center; width: 32px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-3); --ring-gap: -4px; }
+.k-tree__clear svg { width: 14px; height: 14px; }
+@media (hover: hover) { .k-tree__clear:hover { color: var(--ink); } }
+.k-tree__count { margin: 0 0 var(--s1); padding: 0 var(--s2); color: var(--ink-3); font-size: var(--fs-xs); line-height: 1.6; overflow-wrap: anywhere; }
+@media (pointer: coarse) { .k-tree__find .k-input { height: var(--h-touch); font-size: 16px; } .k-tree__clear { width: var(--h-touch); } }
+@media (forced-colors: active) { .k-tree__row.is-on::before { border-color: Highlight; } }
+@media print { .k-tree__find { display: none; } .k-tree__body { overflow: visible; } }
