@@ -39,7 +39,17 @@ Kit.define('gallery', function (Kit) {
     set.dlg.classList.add('k-gallery-sheet');
     set.title = Kit.$('.k-modal__title', set.dlg); set.title.lang = 'en';
     set.body = Kit.$('.k-modal__body', set.dlg);
+    var w = 0;
+    new ResizeObserver(function () { if (w && set.body.clientWidth && w !== set.body.clientWidth) fit(set); w = set.body.clientWidth || w; }).observe(set.body);
     return set.dlg;
+  }
+  /** Tấm cao vừa nội dung của hình đang xem (tối thiểu, tối đa ở gallery.css) rồi giữ nguyên: mép trên dời, hàng Previous / Next vẫn ở đáy màn.
+      Phần mở ra sau đó (khối gập, tab) cuộn trong tấm, nên chỗ vừa bấm không chạy khỏi con trỏ; còn khối gập đóng thì chừa sẵn một khoảng. */
+  function fit(set) {
+    var v = set.cur && set.cur.view, card = Kit.$('.k-modal__panel', set.dlg), cs = getComputedStyle(set.body);
+    if (!v || !v.offsetHeight) return;
+    var room = Kit.$('details:not([open])', v) ? 160 : 0;
+    card.style.setProperty('--k-sheet-fit', Math.ceil(card.offsetHeight - set.body.offsetHeight + v.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + room) + 'px');
   }
   function step(set, d) { var i = set.items.indexOf(set.cur) + d, n = set.items.length; show(set.items[(i + n) % n]); }
 
@@ -62,9 +72,10 @@ Kit.define('gallery', function (Kit) {
     set.body.scrollTop = it.top || 0;
     if (!was) it.btn.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     if (location.hash !== '#' + it.id) history.replaceState(history.state, '', '#' + it.id);
-    if (first) Kit.mount(it.view).then(function () { if (!it.top) set.body.scrollTop = 0; Kit.emit('gallery', { open: true, id: it.id, view: it.view }); });
+    if (first) Kit.mount(it.view).then(function () { fit(set); setTimeout(function () { if (set.cur === it && !it.fit) { it.fit = true; fit(set); } }, 450); if (!it.top) set.body.scrollTop = 0; Kit.emit('gallery', { open: true, id: it.id, view: it.view }); });
     else {
       if (it.stale) { it.stale = false; Kit.emit('theme', { dark: document.documentElement.getAttribute('data-theme') === 'dark' }); }   // theme đã đổi lúc hình đang ẩn: vẽ lại khi đo được
+      fit(set);
       Kit.emit('gallery', { open: true, id: it.id, view: it.view });
     }
     last = set;

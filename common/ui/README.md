@@ -810,13 +810,14 @@ Dùng cho nhiều hình, mẫu cùng loại: lưới ô nhỏ, bấm một ô m�
 ```
 - Mỗi `template` thành một ô bấm được: hình thu nhỏ + tên. 4 cột, 2 cột ở ≤ 640px. Bấm thì mở nội dung trong tấm đáy, có Previous / Next.
 - Nhiều lưới cùng tên `data-k-gallery` dùng chung một tấm; Previous / Next đi qua hết.
+- Tấm cao vừa nội dung của ô đang xem; mép trên dời, hàng Previous / Next đứng yên ở đáy màn.
 - `#id` mở thẳng tấm; `data-alias` giữ link cũ. Nội dung chỉ dựng khi mở lần đầu, sau đó giữ trạng thái.
 - Ô tìm: `div.k-search[data-k-gallery-find]` lọc mọi lưới của trang theo tên ô và `data-keywords` (từ đồng nghĩa, tiếng Việt không dấu); Enter mở ô khớp nhất.
   Phần tử `data-k-find-hide` ẩn khi đang tìm.
 - `data-thumb`: tên trong `gallery-thumbs.js` (diagram, `Kit.thumbs.names()`) hoặc `ui-thumbs.js` (component giao diện, `Kit.uiThumbs.names()`); hai file không trùng tên. Tự vẽ: `<svg data-thumb viewBox="0 0 200 128">` là con đầu của template.
 - Thêm hình: `T['tên'] = function () { return …; }` trong `gallery-thumbs.js` hoặc `ui-thumbs.js`, ghép từ hàm có sẵn (`card`, `tb`, `axes`, `curve`, `cells`, `halo`…).
   Khung 200 × 128, vẽ trong 14…186 × 12…116; là bản thu nhỏ của diagram thật, không chữ (`tb` = vạch giả chữ); đường cong tính bằng công thức.
-  Màu: chỉ token `--viz-*`, cùng bộ với hình thật (Đổi màu hình); mỗi hình là ngọc `g1`…`g5` + một màu điểm `a` (san hô; tên có trong `IRIS` thì thành chàm). Lưới .75, trục 1, đường chính 2.2.
+  Màu: chỉ token `--viz-*`, cùng bộ với hình thật (mục Recolouring figures); mỗi hình là ngọc `g1`…`g5` + một màu điểm `a` (san hô; tên có trong `IRIS` thì thành chàm). Lưới .75, trục 1, đường chính 2.2.
 - JS vẽ hình trong template: chạy ở `Kit.on('mount', ({root}) => …)`, không ở `KIT_READY` (lúc ấy hình chưa có trong trang).
 - API: `Kit.gallery.open(id)`, `close()`. Mở, đóng phát `gallery {open, id, view}`.
 
@@ -1020,7 +1021,7 @@ Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['out
 - Chữ đổi theo trạng thái (readout, chú giải, ghi chú): gọi `V.hold` để hình không đổi chiều cao khi kéo.
 - Chữ SVG không bé hơn 11px: xem `V.minFont` ở bảng Kit.viz.
 
-### Sơ đồ kiến trúc — `arch.css` (chỉ CSS)
+### Architecture diagram — `arch.css` (chỉ CSS) <!-- #arch #so-do-kien-truc -->
 
 ```html
 <div class="k-arch"><div class="k-arch__col"><p class="k-arch__title">Decoder</p>
@@ -1043,7 +1044,7 @@ Hình thật mang đúng màu và nét của hình thu nhỏ: một thang ngọc
 Màu truyền cho helper là tên token (`'c1'`, `'viz-3'`), `var(--…)` hoặc màu CSS bất kỳ; helper viết ra dạng CSS nên đổi theme không phải vẽ lại.
 Chỉ canvas, heatmap tự vẽ và phép pha màu bằng JS mới cần `V.colors(el)` và `V.onTheme(fn)`.
 
-### Đổi màu hình
+### Recolouring figures <!-- #recolour #doi-mau-hinh -->
 
 | Token | Vai |
 |---|---|
@@ -1087,7 +1088,7 @@ V.graph(svg, [{ id: 'a', x: 40, y: 40, text: '1', on: true, color: '#b04a86' }],
 | File | Hàm |
 |---|---|
 | `theme-colors.js` | `colors(el)`, `css(c)` (tên token → `var()`), `textColor(c)`, `resolve(c, el)`, `series(i, el)`, `rgb(css)`, `mix(a, b, t)`, `seq(t, el)`, `div(t, el)`, `inkOn(bg)`, `palette(el, p)`, `palettes`, `onTheme(fn)` |
-| `paint.js` | `grad`, `fade`, `tone`, `tint(c, %)`, `halo`, `card`, `dashFrame`, `meter`, `chip`, `bracket`, `bez`, `hop` — xem Mảnh vẽ chung |
+| `paint.js` | `grad`, `fade`, `tone`, `tint(c, %)`, `halo`, `card`, `dashFrame`, `meter`, `chip`, `bracket`, `bez`, `hop`, `ribbon` — xem Shared drawing marks |
 | `svg.js` | `svg(box, {w, h, label, palette})`, `el(tag, attrs, parent)`, `text(p, x, y, s, attrs)`, `clear(n)`, `defs(svg)`, `canvas(box, {h})`, `tip(stage)`, `point(svg, e)` (toạ độ chuột → viewBox) |
 | `scale.js` | `linear(domain, range)` (`.invert`, `.ticks`), `band(n, range, pad)`, `ticks(a, b, n)` |
 | `scale-log.js` | `log(domain, range)` thang log10 (`.invert`, `.ticks()` các bậc 10, `.minor()` 2…9 × 10^k) |
@@ -1096,14 +1097,14 @@ V.graph(svg, [{ id: 'a', x: 40, y: 40, text: '1', on: true, color: '#b04a86' }],
 | `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, flow, area, halo})` (`area`: vùng tô nhạt dần xuống đáy), `circle(parent, cx, cy, {r, color, ring, halo})` (chấm tròn), `fn(f, [a, b], n)` |
 | `bar.js` | `bars(box, values, {labels, max, fmt, color, colors, highlight, accent, card})` → `{update(values, {highlight, marks})}`; `card: 'Tiêu đề'`: các thanh trong một thẻ, nhãn phía trên thanh; `marks`: giá trị thứ hai, vòng tròn trên thanh |
 | `grouped-bars.js` | `groupedBars(parent, groups, {band, y, base, gap, rx, colors, highlight, accent, attrs(i, j, v)})` → `{rects, x(i, j), w}` — cột đứng, mỗi nhóm K chuỗi; hai chuỗi: chuỗi sau là bản nhạt có viền |
-| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, color, accent, values, cell, maxW, fmt, bars, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; `bars: true`: bên phải là các thanh của hàng đang chọn, nối bằng dải nhạt; ô `null` / `±Infinity` = bị che (viền đứt, không số); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
+| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, color, accent, values, cell, maxW, fmt, bars, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; `bars: true`: bên phải là các thanh của hàng đang chọn, nối bằng dải nhạt; ô `null` / `±Infinity` = bị che (viền đứt, không số; `masked: 'plain'`: ô xám trơn, cho ma trận lớn); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
 | `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, color, accent, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight; cung nặng nhất và token đang hỏi mang màu `accent`; số trên cung tự tránh cung khác, luôn gần cung của nó nhất |
 | `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, fit, heat, onChange})` → `{get(), set(M), mark(r, c, cls)}`; `matrixRow(box, [panel, '×', panel, '=', panel])`: phép tính trên một hàng — bảng HTML có ngoặc, CSS ở `matrix.css`; `fit: true`: ô hẹp lại theo khung; không có `rows` thì không có cột nhãn; ô tô nhạt theo độ lớn (`heat: false` để tắt) |
 | `slider-bind.js` | `bind(input, fn, {output, fmt})` → `{get, set}`, `control(parent, {label, min, max, step, value, onInput})` |
 | `animate.js` | `loop(fn(dt, t), el)` → `{start, stop, toggle, running}` (có `el` thì tạm dừng khi `el` bị ẩn), `tween(from, to, ms, fn)`, `ease`, `reduced` |
 | `numeric.js` | `softmax(z, T)`, `dot(a, b)` (tích vô hướng), `matvec`, `matmul`, `transpose`, `rng(seed)`, `randn(rng)`, `range`, `sum`, `argmax`, `round` |
 | `marker.js` | `arrow(svg, {color, size, orient})` → `'url(#id)'` cho `marker-end` / `marker-start` |
-| `clip.js` | `clip(svg, frame \| {x, y, width, height}, parent)` → `<g>` bị cắt trong vùng vẽ, gắn vào DOM lúc gọi |
+| `clip.js` | `clip(svg, frame \| {x, y, width, height}, parent, rx)` → `<g>` bị cắt trong vùng vẽ (`rx`: bo góc), gắn vào DOM lúc gọi |
 | `resize.js` | `onResize(el, fn(w), {min, measure, key})` → vẽ lại khi bề rộng đổi > `min` px (mặc định 4), hoặc khi `key(w)` đổi (ví dụ `w < 520`) |
 | `hold.js` | `hold(el \| [el], worst)` → `{update()}`: giữ `min-height` theo trạng thái cao nhất, tự đo lại khi đổi bề rộng và khi font nạp xong |
 | `ui.js` | `ui(fig, {head, ui, …})` dựng điều khiển vào chỗ trống của khối viz; `ui.btns(list)`, `ui.range(o)` (`label`: chữ hoặc Node), `ui.controls(list)`, `ui.readouts(pairs)`, `ui.lit(h-literal)`, `ui.text(fig, key)` (lời trong trường `texts` của khối viz) |
@@ -1119,7 +1120,7 @@ Chữ SVG trên điện thoại (≥ 11px thật):
    (`style="font-size:13px"`) không được nhân: dùng class hoặc `calc(13px * var(--k-fk, 1))`. Bật xong thì xem ảnh 390px, dời nhãn chồng nhau
    (JS đo chữ thì nhân với `V.fontK(svg)`).
 
-### Mảnh vẽ chung (`paint.js`)
+### Shared drawing marks — `paint.js` <!-- #paint #manh-ve-chung-paint-js -->
 
 Khi không helper nào vẽ sẵn thứ cần vẽ. Gradient nằm trong chính `parent`, `V.clear(parent)` là sạch.
 
@@ -1130,20 +1131,23 @@ V.card(g, 40, 40, 160, 36); V.meter(g, 52, 62, 136, 6, 0.4);  // thẻ, thanh t�
 V.bez(g, 200, 58, 280, 90, { flow: true, head: true });       // dây cong đậm dần, có mũi tên
 V.chip(g, 120, 20, '+0.42', { color: 'c2' });                 // viên chữ, ví dụ gradient trên dây
 V.hop(g, x0, y0, x1, y1);                                     // bước nhảy nét đứt của gradient descent
+V.ribbon(g, [x0, a, b], [x1, c, d], { color: 'c3' });         // dải mờ nối cạnh x0 (từ a tới b) sang cạnh x1 (từ c tới d)
 V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   // cột đổi sắc nhẹ
 ```
 
 - Mỗi hình một màu điểm, chỉ cho thứ đang nói tới; phần còn lại dùng thang ngọc và xám.
 - Quầng chỉ ở một, hai điểm; đặt nó trước chấm.
+- `V.ribbon`: `vertical: true` nối hai cạnh nằm ngang, ghi `[y, x0, x1]`; `straight: true` là tia thẳng; `from`, `to`: độ đục hai đầu.
+  Dời dải đã vẽ: `el.setAttribute('d', V.ribbon.d(a, b, o))`.
 - Chuyển động khi rê chuột vào hình: quầng tự nở; nét đứt có class `k-dash-flow` chảy chậm theo chiều vẽ. `V.hop`, và `V.bez`, `V.vector`, cạnh `V.graph` có `dash`,
   tự có class ấy; `V.line` thì thêm `flow: true`. Đổi chiều: `--k-flow-dir: reverse` trên phần tử. Vạch tham chiếu, trục thì để yên. Kit tự tắt khi
   `prefers-reduced-motion` hoặc máy không có chuột.
 
-### Hình dựng sẵn trong `Kit.viz`
+### Ready-made figures — `Kit.viz` <!-- #viz-helpers #hinh-dung-san-trong-kit-viz -->
 
 - Vẽ thứ có trong bảng thì gọi helper, đừng vẽ tay trong trang.
 - `V.innerW(stage)` cho bề rộng viewBox; vẽ lại bằng `V.onResize`; chữ khi ấy luôn ≥ 11px (kèm `minFont: true`).
-- Màu: tên token, `var(--…)` hoặc màu CSS; xem Đổi màu hình.
+- Màu: tên token, `var(--…)` hoặc màu CSS; xem Recolouring figures.
 - Mọi nhãn của một hình đưa vào một lần gọi (`V.labels`, `V.scatter`, `V.graph`) thì chúng mới tránh được nhau.
 - Chú giải là `V.legend` (HTML dưới hình), không vẽ chú giải trong SVG.
 - Số âm in bằng "−": `V.fmt` và nhãn trục tự làm; chuỗi tự ghép thì bọc `V.minus(s)`.
@@ -1167,12 +1171,12 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 | `V.boundary(parent, [a, b, c], {x, y, frame})` | đường thẳng a·x + b·y + c = 0 | `region.js` |
 | `V.field(parent, f, {x, y, frame, color, color0})` | nền vùng quyết định 2-D, hai phía hai màu; `color0: false`: chỉ tô phía 1 | `field.js` |
 | `V.tangent(parent, f, a, {x, y, frame, slope, rise})` | tiếp tuyến đã cắt trong khung; `rise: true`: tam giác độ dốc | `tangent.js` |
-| `V.windowGrid(box, M, {win, gray, onMove})` | kernel trượt trên ảnh, feature map có ô chọn; `gray: true`: điểm ảnh 0 = đen; `'ink'`: nét vẽ, 0 = ô trống | `window-grid.js` |
-| `V.stride(box, {n, k, p, s})` | dải ô stride, padding | `stride.js` |
-| `V.logBars(parent, values, {x0, x1, y, layers, skip})`, `V.pow10(n)`, `V.put(el, text)` | cột theo layer trên trục log; `pow10`: chữ "10⁻⁸" cho SVG; `put`: ghi readout, số mũ thành `<sup>` cho dễ đọc | `log-bars.js` |
+| `V.windowGrid(box, M, {win, gray, onMove})` | kernel trượt trên ảnh, feature map có ô chọn; `gray: true`: điểm ảnh 0 = đen; `'ink'`: nét vẽ, 0 = ô trống; `.rect(r, c, h, w)`: chỗ của cụm ô trên màn hình, để vẽ tia nối | `window-grid.js` |
+| `V.stride(box, {n, k, p, s})` | dải ô stride, padding; các vị trí của kernel xếp bậc thang, vị trí cuối mang màu chọn | `stride.js` |
+| `V.logBars(parent, values, {x0, x1, y, layers, skip})`, `V.pow10(n)`, `V.put(el, text)` | cột theo layer trên trục log; `dir: 'down'` / `'up'`: chỉ một phía của mốc 1, kèm `ticks`; `pow10`: chữ "10⁻⁸" cho SVG; `put`: ghi readout, số mũ thành `<sup>` cho dễ đọc | `log-bars.js` |
 | `V.numberLine(parent, {x, y, ticks})`, `V.mapArrows(parent, values, f, o)` | trục số, ánh xạ z → x | `map-axis.js` |
 | `V.arch.box / arrow / add / res / group / col / build / mark / link` | sơ đồ khối `.k-arch` theo stepper; `box(…, {hot: true})`: khối mang màu điểm; `build(…, {slim: true})`: một cột hẹp ở giữa | `arch.js` |
-| `V.rank(parent, items, {onChange, perCol})` | danh sách xếp hạng ↑ ↓; `perCol: 5`: quá 5 mục thì sang cột mới ở màn rộng | `rank.js` |
+| `V.rank(parent, items, {onChange, perCol, hot})` | danh sách xếp hạng: kéo hàng, hoặc ↑ ↓; mục có `score: 0…1` thì có thanh điểm; `hot(id, ids)`: hàng cần chú ý; `perCol: 5`: quá 5 mục thì sang cột mới ở màn rộng, chỉ còn nút | `rank.js` |
 | `V.clipSeg(seg, frame)`, `V.normal(x, mu, s)`, `V.innerW(el)`, `V.onFontK(svg, node, fn)` | phần tính dùng chung | `clip`, `numeric`, `resize`, `mobile` |
 
 Đồ thị; vá trạng thái tại chỗ, node đang focus không mất focus:
@@ -1218,12 +1222,18 @@ Kit.on('step', (d) => { if (d.el === stepper) A.mark(root, d.index + 1); });
 - `V.arch.link(root, a, b, {fromAt, toAt})`: điểm neo `'top'`, `'middle'` (mặc định), `'bottom'`.
 - `V.arch.link` ẩn khi các cột xếp dọc trên điện thoại: ghi quan hệ ấy cả bằng chữ trong `note`.
 
-### Class HTML đi kèm (`css/components/viz-marks.css`)
+### HTML classes for figures — `viz-marks.css`, `figure-viz.css` <!-- #viz-classes #class-html-di-kem-css-components-viz-marks-css -->
 
 | Class | Là gì |
 |---|---|
 | `.k-token.is-new` / `.is-active` / `.is-cached` / `.is-off` | token vừa tạo hoặc vừa gộp / đang tính / đọc từ cache / bị bỏ. Đang chọn: `aria-pressed` |
+| `.k-token--strong` / `--plain` | nền đậm hơn / không tô |
+| `.k-tokens--ids`, `.k-tokens__caret` | ID (`<small>`) nằm dưới token; con trỏ đang viết |
 | `.k-prompt > p.k-prompt-line > span + span.k-prompt-line__tag` | thẻ prompt; `--test`: dòng model viết tiếp |
+| `.k-prompt--sheet`, `.k-prompt__head`, `.k-prompt-line__arrow`, `.k-prompt__out`, `.k-prompt__caret` | tờ thứ hai xếp sau, đầu thẻ, mũi tên trong dòng, chữ model viết ra, con trỏ |
+| `.k-viz__card` | thẻ nhỏ trong sân khấu |
+| `.k-viz__eq > .k-viz__panel + .k-viz__op` | phép tính trên một hàng: panel, dấu (`<small>`: chữ trên dấu), panel |
+| `.k-viz__link > .k-viz__panel` × 3 `+ svg.k-viz__over` | ảnh → kernel → feature map; lớp SVG phủ để vẽ tia nối |
 | `.k-rank` | do `V.rank` dựng |
 | `.k-swatch--dash`, `--dotted`, `--area`, `--band`, `--hatch`, `--masked`, `--ring`, `--square`, `--box`, `--diamond`, `--star` | mẫu nét của chú giải |
 
@@ -1276,6 +1286,7 @@ Quy ước trong file `.md` (GitHub vẫn đọc được):
 | Viết trong `.md` | Ra trên trang |
 |---|---|
 | tiêu đề + `<!-- #id #id-khác -->` | id neo cố định (id đầu) và neo phụ; không ghi thì id = slug của tên |
+| bảng có cột đầu `Helper`, hoặc hai cột `File`, `Hàm` | mỗi hàm một neo `#v-tên`: `kit-reference.html#v-heatmap`, `#v-ribbon`, `#v-arch` |
 | `### Tên — file.css, file.js` | tên lớn, tên file chữ nhỏ; mục lục chỉ ghi tên |
 | đoạn bắt đầu bằng `Demo:` | hàng link sang mẫu chạy |
 | bảng | `.k-table` cuộn ngang trong khung |
