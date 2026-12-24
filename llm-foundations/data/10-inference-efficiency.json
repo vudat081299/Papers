@@ -877,8 +877,8 @@
           "label": "Interactive · calculator",
           "attrs": {"data-k-minfont": "", "data-k-dock": "off"},
           "goal": "Tự tính bộ nhớ weight (parameter × byte mỗi parameter) cho từng định dạng, và bộ nhớ KV cache theo công thức ở mục How it works. GB = $10^9$ byte; chưa tính activation và scale.",
-          "caption": "Gõ số parameter và cấu hình; bảng tự tính lại. **Để ý:** với 70B và cấu hình GQA 8 KV head, 4096 token, cache chỉ 1.34 GB — nhỏ hơn nhiều so với 35 GB weight INT4; đổi sang MHA 64 head (10.7 GB) hoặc batch 32 thì cache bắt đầu lấn weight.",
-          "alt": "Weight = parameter × byte: FP32 4, FP16/BF16 2, INT8 1, INT4 0.5 byte. 70B → 280 / 140 / 70 / 35 GB. KV cache = $2\\times n_{layer}\\times n_{kv\\_head}\\times d_{head}\\times n_{token}\\times n_{batch}\\times b$; 80 layer × 8 KV head × 128, FP16, 4096 token → 327,680 byte/token, ≈ 1.34 GB."
+          "caption": "Gõ số parameter, chọn bộ nhớ GPU và cấu hình; thanh và bảng tự tính lại. Vạch đứt là bộ nhớ của GPU: thanh đỏ cam vượt vạch là không vừa, đoạn gạch chéo là phần KV cache. **Để ý:** với 70B và cấu hình GQA 8 KV head, 4096 token, cache chỉ 1.34 GB — nhỏ hơn nhiều so với 35 GB weight INT4; đổi sang MHA 64 head (10.7 GB) hoặc batch 32 thì cache bắt đầu lấn weight.",
+          "alt": "Weight = parameter × byte: FP32 4, FP16/BF16 2, INT8 1, INT4 0.5 byte. 70B → 280 / 140 / 70 / 35 GB. KV cache = $2\\times n_{layer}\\times n_{kv\\_head}\\times d_{head}\\times n_{token}\\times n_{batch}\\times b$; 80 layer × 8 KV head × 128, FP16, 4096 token → 327,680 byte/token, ≈ 1.34 GB. Với GPU 80 GB, tổng của INT8 (71.3 GB) và INT4 (36.3 GB) vừa; FP32 (281 GB) và FP16 (141 GB) thì không."
         }
       ]
     },
