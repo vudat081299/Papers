@@ -135,7 +135,7 @@
       throw e;
     });
     return loading[name];
-  };
+  }
 
   var fontDone = {};
   /** Kit.font('inter'): chèn preconnect + stylesheet một lần. Font lỗi thì trình duyệt dùng font dự phòng của token. */

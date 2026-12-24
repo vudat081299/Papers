@@ -1410,6 +1410,7 @@ Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['out
 - Trong `.k-viz__dock`, `.k-controls` có từ 2 ô tự chia 2 cột.
 - Chữ đổi theo trạng thái (readout, chú giải, ghi chú): gọi `V.hold` để hình không đổi chiều cao khi kéo.
 - Chữ SVG không bé hơn 11px: xem `V.minFont` ở bảng Kit.viz.
+
 ### Chart from data — `chart.css`, `chart.js` <!-- #chart -->
 
 Biểu đồ chỉ cần số liệu, không viết JS. Demo: [kit.html#demo-chart-bar](../../kit.html#demo-chart-bar)
@@ -1460,7 +1461,6 @@ spec đầy đủ); `data-src="data/ten.csv"` (`.csv`, `.tsv`, `.json`, tính t�
 - JavaScript: `const c = Kit.viz.chart(el, {type: 'line', title, unit, columns: ['Year', 'Japan'], rows: [[1952, 63], …]})`, `c.update({rows})`
   (trộn vào spec cũ), `c.stop()`. `el` là figure hoặc `div` trong một hình khác. Để kit nạp sẵn: thêm `data-k-chart` (trống) vào `el`, hoặc
   `window.KIT_NEEDS = ['chart']`.
-
 
 ### Architecture diagram — `arch.css` (CSS only) <!-- #arch #so-do-kien-truc -->
 
