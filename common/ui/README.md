@@ -246,6 +246,8 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
   `--accent-2` (chấm, vạch, nền pha nhạt; không làm chữ), `--accent-soft`. Đổi cả trang: đặt lại bốn biến đầu ở `:root` và `html.dark`.
 - Bề mặt: thẻ trắng, viền `--line`, bóng `--shadow-1`; thẻ bấm được khi rê: viền `--accent-strong`, bóng `--shadow-2`.
 - Bấm chuột hoặc chạm: `<html>` mang `.k-pointer`, không có vòng nào, kể cả khi JS vẽ lại hình rồi `focus()` lại. Ô nhập đang gõ thì viền đậm lên.
+- Bôi đen chữ: chỉ nội dung và ô nhập. Nút, nhãn, thanh điều hướng, điều khiển, chữ trong hình thì không (`user-select: none`, một chỗ ở `base/elements.css`).
+  Component mới dùng `button`, `label`, `role=…` thì tự theo; phần khác thêm class vào danh sách ấy. Ngoại lệ: `.k-select`, `.k-noselect`.
 - Vừa chọn vừa focus bằng phím: đọc ra đúng hai tín hiệu (viền chọn, vòng focus).
 - SVG: Chrome tự vẽ outline cho phần tử SVG có `tabindex` ngay cả khi bấm chuột; `:focus { outline: none }` của kit đã tắt. Phần tử SVG muốn vòng bo góc:
   thêm con trực tiếp `rect.k-svg-ring` (mẫu ở `viz/arcs.js`), không thì dùng outline chung.

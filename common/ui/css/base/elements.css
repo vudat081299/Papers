@@ -32,3 +32,14 @@
   .k-defs > dt { padding-bottom: 0; border-right: 0; }
   .k-defs > dd { padding-top: 2px; border-top: 0 !important; }
 }
+
+/* BÔI ĐEN CHỮ: chỉ nội dung (đoạn văn, tiêu đề, bảng, code, chú thích hình) và ô nhập. Thứ để bấm, để đi lại, nhãn điều khiển, chữ vẽ trong hình thì không.
+   Chip, token nằm giữa câu vẫn chọn được, để chép câu không mất chữ. Đổi riêng một chỗ: .k-select, .k-noselect. */
+:where(button, summary, label, legend, [role=button], [role=tab], [role=menuitem], [role=option], [role=treeitem], [role=slider], [role=switch],
+  .k-btn, .k-nav, .k-skip, .k-anchor, .k-toc, .k-fab, .k-pager, .k-tabs__list, .k-index__tile, .k-index__name, .k-card, .k-hub__row, .k-hub__num, .k-hub__count,
+  .k-tree, .k-sidenav, .k-sidebar__head, .k-sidebar__foot, .k-sidebar__spine, .k-gallery__count, .k-stepper__count, .k-sheet__count, .k-preview__info,
+  .k-controls, .k-control, .k-choice, .k-dd, .k-stars, .k-level, .k-svg, .k-matrix, .k-arch, .k-viz__op, .k-legend, .k-codeblock__bar),
+:where(.k-chip, .k-token):not(:where(p, td, dd, blockquote) *) { -webkit-user-select: none; user-select: none; }
+:where(input, textarea, [contenteditable=true], [contenteditable=""]) { -webkit-user-select: text; user-select: text; }
+.k-noselect { -webkit-user-select: none; user-select: none; }
+.k-select { -webkit-user-select: text; user-select: text; }

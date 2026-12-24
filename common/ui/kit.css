@@ -52,8 +52,8 @@
 @import url("css/components/tree.css");
 @import url("css/components/sidebar.css");
 @import url("css/components/sidenav.css");
-
-@import url("css/utilities/utilities.css");
 @import url("css/components/data-figure.css");
 @import url("css/components/field-switch.css");
+
+@import url("css/utilities/utilities.css");
 @import url("css/utilities/reserve.css");
