@@ -1,0 +1,54 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    { "type": "h3", "text": "Move the stress, change the word" },
+    "Nhiều từ tiếng Anh hai âm tiết viết giống hệt nhau mà vừa là danh từ, vừa là động từ. Người nghe phân biệt nhờ **trọng âm**.",
+    {
+      "type": "data-figure",
+      "name": "lang-vocab",
+      "label": "Vocabulary entry",
+      "title": "present",
+      "data": {
+        "lang": "en-GB",
+        "word": "present",
+        "entries": [
+          {
+            "pos": "noun",
+            "ipa": "/ˈprez.ənt/",
+            "say": "a present",
+            "senses": [{ "mean": "món quà", "ex": "This **present** is for you.", "tr": "Món quà này dành cho bạn." }]
+          },
+          {
+            "pos": "verb",
+            "ipa": "/prɪˈzent/",
+            "say": "to present",
+            "senses": [{ "mean": "trình bày", "ex": "She will **present** the results on Monday.", "tr": "Thứ Hai cô ấy sẽ trình bày kết quả." }]
+          }
+        ]
+      },
+      "caption": "Trọng âm dời đi, nguyên âm cũng đổi: /e/ ở âm tiết nhấn, /ɪ/ hoặc /ə/ ở âm tiết nhẹ."
+    },
+    {
+      "type": "callout",
+      "kind": "warn",
+      "title": "Not every pair works this way",
+      "blocks": ["Danh từ nhấn đầu, động từ nhấn sau chỉ đúng với một nhóm từ: record, present, export, permit… Những từ như answer, visit, promise nhấn âm đầu ở cả hai loại."]
+    },
+    { "type": "h3", "text": "Check yourself" },
+    {
+      "type": "quiz",
+      "q": "Trong câu “They will export rice next year”, từ “export” nhấn âm tiết nào?",
+      "options": ["Âm tiết đầu: EX-port", "Âm tiết sau: ex-PORT", "Hai âm tiết như nhau"],
+      "correct": 1,
+      "explain": "Sau “will” là động từ, nên nhấn âm tiết sau: /ɪkˈspɔːt/. Danh từ “an export” nhấn âm tiết đầu: /ˈek.spɔːt/."
+    },
+    {
+      "type": "cloze",
+      "q": "Điền từ có trọng âm đúng.",
+      "text": "“Keep a {{REcord}}” dùng danh từ; “they {{reCORD}} a song” dùng động từ.",
+      "bank": true,
+      "extra": ["REcording"],
+      "explain": "Sau mạo từ “a” là danh từ; sau chủ ngữ “they” là động từ."
+    }
+  ]
+}

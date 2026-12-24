@@ -1,0 +1,8 @@
+/* LANGUAGES, phần dùng chung: ruby, nút đọc, chữ bấm được. JS: js/base.js */
+[class*="k-lang-"] ruby { ruby-align: center; ruby-position: over; }
+[class*="k-lang-"] rt { padding: 0 1.5px; color: var(--ink-3); font: 500 max(.56em, 11px)/1.2 var(--sans); letter-spacing: 0; user-select: none; -webkit-user-select: none; }
+.k-lang-noread rt { visibility: hidden; }
+.k-lang-press { user-select: text; -webkit-user-select: text; }
+.k-lang-say.is-off { visibility: hidden; }
+.k-lang-say.is-on { color: var(--accent-strong); background: var(--accent-soft); }
+.k-lang-say svg { width: 18px; height: 18px; }

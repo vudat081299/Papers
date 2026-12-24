@@ -1,0 +1,44 @@
+/* VOCABULARY ENTRY — từ, chấm trọng âm, phiên âm, nghĩa, ví dụ. Hai mục (hai từ loại) đứng cạnh nhau để so. JS: js/vocab.js */
+.k-lang-vocab { --k-reserve: 500px; }
+@media (max-width: 640px) { .k-lang-vocab { --k-reserve: 900px; } }
+.k-lang-vocab__list { display: grid; gap: var(--s5); padding: var(--s2); }
+.k-lang-vocab__list.is-many { grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: var(--s3); padding: 0; }
+.k-lang-vocab__list:not(.is-many) > .k-lang-vocab__e { display: grid; grid-template-columns: minmax(180px, 2fr) minmax(0, 3fr); gap: var(--s5); }
+.k-lang-vocab__list.is-many > .k-lang-vocab__e { padding: var(--s4); border: 1px solid var(--viz-edge); border-radius: var(--r); background: var(--viz-card); box-shadow: 0 1px 1px var(--viz-shadow), 0 3px 4px -1px var(--viz-shadow); }
+.k-lang-vocab__e :is(p, ul, ol, dl, dt, dd) { margin: 0 !important; padding: 0; }
+.k-lang-vocab__e :is(ul, ol) { list-style: none; }
+.k-lang-vocab__e li { margin: 0 !important; }
+.k-lang-vocab__w { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); }
+.k-lang-vocab__word { color: var(--ink); font: 700 30px/1.35 var(--sans); }
+.k-lang-vocab__word:has(ruby) { font-size: 38px; line-height: 1.7; }
+.k-lang-vocab__word rt { font-size: 15px; }
+.k-lang-vocab__beat { display: inline-flex; align-items: center; gap: 6px; }
+.k-lang-vocab__beat i { width: 8px; height: 8px; border: 1.5px solid var(--viz-3); border-radius: 50%; background: var(--viz-card); }
+.k-lang-vocab__beat .is-second { width: 11px; height: 11px; }
+.k-lang-vocab__beat .is-main { width: 17px; height: 17px; border-color: var(--c2); background: var(--c2); }
+.k-lang-vocab__pos { color: color-mix(in oklab, var(--viz-4) 72%, var(--ink)); font: 600 var(--fs-sm)/1.5 var(--sans); }
+.k-lang-vocab__ipa { display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin-top: var(--s1) !important; }
+.k-lang-vocab__ipa li { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+.k-lang-vocab__reg { color: var(--ink-3); font: 600 11px/1 var(--sans); }
+.k-lang-vocab__ph { color: var(--ink); font-size: 17px; white-space: nowrap; }
+.k-lang-vocab__forms { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-top: var(--s1) !important; font-size: var(--fs-sm); line-height: 1.6; }
+.k-lang-vocab__forms > div { display: flex; align-items: baseline; gap: 6px; }
+.k-lang-vocab__forms dt { color: var(--ink-3); font-weight: 400; }
+.k-lang-vocab__forms dd { color: var(--ink); font-size: var(--fs-md); }
+.k-lang-vocab__list:not(.is-many) .k-lang-vocab__forms { display: grid; gap: 4px; margin-top: var(--s2) !important; }
+.k-lang-vocab__list:not(.is-many) .k-lang-vocab__forms > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); }
+.k-lang-vocab__senses { counter-reset: s; display: grid; align-content: start; gap: var(--s4); }
+.is-many .k-lang-vocab__senses { margin-top: var(--s3) !important; padding-top: var(--s3); border-top: 1px solid var(--viz-grid); }
+.k-lang-vocab__senses > li { position: relative; padding-left: 26px; counter-increment: s; }
+.k-lang-vocab__senses > li::before { content: counter(s); position: absolute; top: 3px; left: 0; color: var(--ink-3); font: 600 13px/20px var(--mono); }
+.k-lang-vocab__senses.is-one > li { padding-left: 0; }
+.k-lang-vocab__senses.is-one > li::before { content: none; }
+.k-lang-vocab__mean { color: var(--ink); font-size: var(--fs-md); font-weight: 600; line-height: 1.6; }
+.k-lang-vocab__ex { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s1); margin-top: 3px; padding-left: var(--s3); border-left: 2px solid var(--viz-2); }
+.k-lang-vocab__q { color: var(--ink); font-size: var(--fs-md); line-height: 1.6; }
+.k-lang-vocab__q:is(:lang(ja), :lang(zh)) { font-size: var(--fs-body); line-height: 2; }
+.k-lang-vocab__q b { color: color-mix(in oklab, var(--viz-4) 72%, var(--ink)); font-weight: 700; }
+.k-lang-vocab__tr { color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; }
+@media (max-width: 560px) {
+  .k-lang-vocab__list:not(.is-many) > .k-lang-vocab__e { grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+}
