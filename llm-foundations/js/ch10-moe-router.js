@@ -68,7 +68,7 @@
   var box = Kit.h('div');
   stage.appendChild(box);
   V.legend(stage, [{ label: 'selected token', kind: 'line', color: 'c2' }, { label: 'other tokens', kind: 'line', color: 'viz-3' },
-    { label: 'dropped: expert is full', kind: 'dash', color: 'c2' }, { label: 'load', color: 'c1' }, { label: 'capacity', kind: 'line', color: 'c2' }]);
+    { label: 'dropped: expert is full', kind: 'dash', color: 'c2' }, { label: 'load', color: 'c1' }, { label: 'capacity', kind: 'tick', color: 'c2' }]);
   function build() {
     V.clear(box);
     var W = V.innerW(box, 250, 640), nar = W < 460, tw = nar ? 60 : 84, ew = nar ? 124 : 172;
@@ -107,7 +107,7 @@
     calc.toks.forEach(function (t, i) {
       t.top.forEach(function (e, j) {
         var sel = i === st.sel, kept = t.kept[j];
-        edges.push({ from: 't' + i, to: 'e' + e, curve: true, arrow: kept ? 'dot' : true, width: kept ? (sel ? 0.8 + 3.6 * t.gate[j] : 0.8 + 4.6 * t.gate[j]) : 1.3, color: sel || !kept ? 'c2' : t.gate[j] > .5 ? 'c1' : 'viz-3', dash: kept ? null : '5 4', on: sel });
+        edges.push({ from: 't' + i, to: 'e' + e, curve: true, arrow: kept ? 'dot' : true, width: kept ? 0.8 + 4.6 * t.gate[j] : 1.3, color: sel || !kept ? 'c2' : t.gate[j] > .5 ? 'c1' : 'viz-3', dash: kept ? null : '5 4', on: sel });
       });
     });
     g.setEdges(edges.sort(function (a, b) { return a.on - b.on; }));

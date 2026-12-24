@@ -83,7 +83,7 @@
   }
   /** Bậc thang: cột = token, hàng = bước. San hô: tính k,v ở bước ấy; ngọc: đọc từ cache (càng đậm: đã đọc càng nhiều lần). Ô quá nhỏ thì vẽ cả đoạn liền. */
   function stairs(svg, mode, P, t, T) {
-    var g = V.el('g', null, svg), k = V.fontK(svg), L = 8 + 20 * k, W = svg.W - L, n = P + T - 1, cw = W / n, rh = ROWS / T, fine = cw >= 6 && rh >= 4.5, gx = fine ? Math.min(3, cw * .16) : 0, gy = fine ? Math.min(3, rh * .2) : -.4;
+    var g = V.el('g', null, svg), k = V.fontK(svg), L = 8 + 20 * k, n = P + T - 1, W = Math.min(svg.W - L, n * 40), cw = W / n, rh = Math.min(ROWS / T, 18), fine = cw >= 6 && rh >= 4.5, gx = fine ? Math.min(3, cw * .16) : 0, gy = fine ? Math.min(3, rh * .2) : -.4;
     var rx = fine ? Math.min(3, cw / 4, rh / 4) : 0, none = { fill: V.tint('viz-grid', 75) }, jade = ['viz-1', 'viz-2', 'viz-3', 'viz-4'];
     function heat(a) { var u = Kit.clamp(a, 0, 1) * 2.2 + .6, i = Math.min(2, Math.floor(u)); return 'color-mix(in oklab, ' + V.css(jade[i + 1]) + ' ' + Math.round((u - i) * 100) + '%, ' + V.css(jade[i]) + ')'; }
     function rect(a, b, r, attrs) { if (b > a) V.el('rect', Object.assign({ x: (L + a * cw).toFixed(2), y: (TOP + r * rh).toFixed(2), width: Math.max(.6, (b - a) * cw - gx).toFixed(2), height: Math.max(.6, rh - gy).toFixed(2), rx: rx }, attrs), g); }
@@ -98,7 +98,7 @@
       V.text(g, L - 6, TOP + (v - .5) * rh + 4 * k, v, { 'text-anchor': 'end', class: 'k-t-mono' + (v === t ? ' k-t-c' : ''), style: v === t ? '--c: var(--c2); font-weight: 650' : null });
     });
     /* Dưới bậc thang: phần nào của chuỗi là prompt, phần nào sinh ra. */
-    var yb = TOP + ROWS + 5, xp = L + P * cw - gx / 2;
+    var yb = TOP + rh * T + 5, xp = L + P * cw - gx / 2;
     [[L, xp - 2, 'prompt'], [xp + 2, L + W - gx, 'generated']].forEach(function (s, j) {
       if (s[1] - s[0] < 3) return;
       V.el('path', { d: 'M' + s[0] + ',' + yb + 'v3H' + s[1] + 'v-3', fill: 'none', stroke: 'var(--viz-axis)' }, g);
