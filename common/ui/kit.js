@@ -15,7 +15,7 @@
   Kit.version = '1.0.0';
   Kit.base = new URL('.', me.src).href;                  // …/common/ui/
   try {
-    var t = localStorage.getItem('hub-theme');           // khoá chung với vudat081299.github.io (cùng origin)
+    var t = localStorage.getItem('hub-theme');           // khoá chung của mọi page
     if (t === 'dark' || t === 'light') document.documentElement.classList.add(t);
   } catch (e) { /* bộ nhớ bị chặn: theo hệ điều hành */ }
   ['js/core/dom.js', 'js/core/input-mode.js', 'js/core/base-url.js', 'js/core/libs.js', 'js/core/events.js', 'js/core/storage.js', 'js/core/anchor.js', 'js/core/loader.js'].forEach(function (f) {

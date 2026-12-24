@@ -16,7 +16,7 @@
 :where(.k-article) pre { margin: 0 0 var(--s4); padding: var(--s3) var(--s4); overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font: 500 var(--fs-sm)/1.6 var(--mono); }
 :where(.k-article) pre code { padding: 0; background: none; font-size: inherit; }
 :where(.k-article) hr { margin: var(--s7) 0; border: 0; border-top: 1px solid var(--line); }
-/* Vạch một cạnh: góc vuông (học từ vudat081299 REPO-025) */
+/* Vạch một cạnh: góc vuông */
 :where(.k-article) blockquote { margin: 0 0 var(--s4); padding: var(--s1) 0 var(--s1) var(--s4); border-left: 3px solid var(--line); color: var(--ink-2); }
 .k-lead { font-size: var(--fs-lg); line-height: 1.6; color: var(--ink-2); }
 .k-muted { color: var(--ink-3); }
