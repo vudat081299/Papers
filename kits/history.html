@@ -209,6 +209,111 @@
               </div>
               <p><a href="../kit-reference.html?field=history#eras" lang="en">Full API reference</a></p>
             </template>
+            <template id="map" data-title="Historical map" data-thumb="hist-map" data-keywords="ban do lich su tuyen duong hanh quan chien dich thuong mai vung lanh tho thanh pho campaign route trade empire">
+              <p>Vùng, thành phố, tuyến đi vẽ từ kinh độ, vĩ độ. Đi từng mốc bằng <b lang="en">Next</b> hoặc kéo theo năm; đoạn đã qua là nét liền, đoạn còn lại là nét chấm.</p>
+              <div class="k-specimen k-specimen--plain" data-label="A campaign, stop by stop" data-files="fields/history/js/map.js · fields/history/js/land.js · fields/history/css/map.css">
+                <figure class="k-viz k-hist-map">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Historical map</span>Hannibal in the Second Punic War, 218–202 BCE</h3></header>
+                  <script type="application/json">
+                  {
+                    "view": [-7, 33.5, 20, 46.8],
+                    "stops": [
+                      { "date": "-218-05", "title": "Leaving New Carthage", "place": "New Carthage", "text": "Hannibal rời Tân Carthage (nay là Cartagena), vượt sông Ebro rồi đi dọc bờ biển Gaul." },
+                      { "date": "-218-11", "title": "Across the Alps", "place": "Alps", "text": "Vượt dãy Alps cuối mùa thu. Đi qua đèo nào thì các nhà sử học vẫn tranh luận." },
+                      { "date": "-218-12", "title": "Trebia", "place": "Trebia", "text": "Trận lớn đầu tiên thắng quân Rome trên đất Ý, giữa mùa đông." },
+                      { "date": "-217-06", "title": "Lake Trasimene", "place": "Trasimene", "text": "Quân Rome bị phục kích trên dải đất hẹp giữa hồ và đồi." },
+                      { "date": "-216-08", "title": "Cannae", "place": "Cannae", "text": "Quân ít hơn bao vây quân nhiều hơn. Polybius và Livy chép số người chết khác nhau." },
+                      { "date": -203, "title": "Called home", "place": "Croton", "text": "Carthage gọi Hannibal về sau khi Scipio đổ bộ lên châu Phi." },
+                      { "date": "-202-10", "title": "Zama", "place": "Zama", "text": "Scipio thắng; Carthage phải cầu hoà năm sau. Vị trí chiến trường chỉ biết gần đúng." }
+                    ],
+                    "places": [
+                      { "name": "New Carthage", "at": [-0.98, 37.6], "side": "w" },
+                      { "name": "Alps", "at": [6.9, 44.9], "date": "-218-11", "side": "n" },
+                      { "name": "Trebia", "at": [9.6, 45.05], "date": "-218-12", "kind": "battle", "side": "n" },
+                      { "name": "Trasimene", "at": [12.1, 43.15], "date": "-217-06", "kind": "battle", "side": "e" },
+                      { "name": "Cannae", "at": [16.13, 41.3], "date": "-216-08", "kind": "battle", "side": "n" },
+                      { "name": "Croton", "at": [17.12, 39.08], "date": -203, "side": "e" },
+                      { "name": "Zama", "at": [9.2, 36.1], "date": "-202-10", "kind": "battle", "side": "s" },
+                      { "name": "Rome", "at": [12.48, 41.9], "kind": "capital", "side": "w" },
+                      { "name": "Carthage", "at": [10.32, 36.85], "kind": "capital", "side": "e" }
+                    ],
+                    "routes": [
+                      { "name": "Hannibal", "color": "c2", "via": [
+                        { "at": [-0.98, 37.6], "date": "-218-05" }, [0.5, 40.8], [2.9, 42.4], [4.8, 44.0], "Alps", "Trebia", "Trasimene", [14.2, 42.3], "Cannae",
+                        [15.2, 40.6], "Croton", [16.6, 37.1], [13.2, 35.9], [10.75, 35.65], "Zama"
+                      ] },
+                      { "name": "Scipio", "color": "c3", "via": [{ "at": [12.43, 37.8], "date": -204 }, { "at": [10.06, 37.06], "date": "-204-07" }, { "at": [8.9, 36.6], "date": -203 }, "Zama"] }
+                    ],
+                    "regions": [
+                      { "name": "Rome and allies", "color": "c3", "from": -218, "areas": [
+                        [[9.5, 44.3], [12.6, 44.4], [19, 41], [19, 39.6], [17.6, 38.4], [16.2, 37.6], [15.6, 36.3], [12, 37.2], [12, 38.5], [15.5, 38.6], [12, 41]],
+                        [[8, 38.6], [10, 38.6], [10, 43.2], [8.2, 43.2]]
+                      ], "label": [12.7, 39.75] },
+                      { "name": "Carthage", "color": "c2", "from": -218, "areas": [
+                        [[-6.5, 36], [-2, 36], [0.5, 38.5], [0.6, 40.6], [-2, 40], [-6.5, 38.6]],
+                        [[-6, 35.6], [-1, 35.9], [5, 37.5], [11.4, 37.5], [11.4, 33.6], [9, 34.6], [4, 35.6], [-1, 34.4], [-6, 34.6]]
+                      ], "label": [3.4, 35.75] }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Vùng tô là phạm vi ước lượng năm 218 TCN. Nguồn: Polybius, <cite lang="en">Histories</cite> III, XV; Livy, <cite lang="en">Ab urbe condita</cite> XXI–XXX.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Day by day" data-files="fields/history/js/map.js · fields/history/js/land.js · fields/history/css/map.css">
+                <figure class="k-viz k-hist-map">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Historical map</span>Quang Trung marches north, 1788–1789</h3></header>
+                  <script type="application/json">
+                  {
+                    "view": [102.4, 15.9, 109.6, 21.9],
+                    "stops": [
+                      { "date": "1788-12-22", "title": "Phú Xuân", "place": "Phú Xuân", "text": "25 tháng 11 năm Mậu Thân: Nguyễn Huệ lên ngôi, lấy niên hiệu Quang Trung, xuất quân ngay hôm ấy." },
+                      { "date": "1788-12-26", "title": "Nghệ An", "place": "Nghệ An", "text": "29 tháng 11: tới Nghệ An, dừng lại tuyển thêm quân và duyệt binh." },
+                      { "date": "1789-01-15", "title": "Tam Điệp", "place": "Tam Điệp", "text": "20 tháng Chạp: hội quân với cánh rút từ Thăng Long về, cho quân ăn Tết trước." },
+                      { "date": "1789-01-25", "title": "Setting out", "text": "30 tháng Chạp: từ Tam Điệp tiến ra Bắc." },
+                      { "date": "1789-01-30", "title": "Thăng Long", "place": "Thăng Long", "text": "Mồng 5 Tết Kỷ Dậu: hạ đồn Ngọc Hồi, vào Thăng Long. Từ ngày xuất quân là 39 ngày." }
+                    ],
+                    "places": [
+                      { "name": "Phú Xuân", "at": [107.58, 16.47], "kind": "capital", "side": "s" },
+                      { "name": "Nghệ An", "at": [105.68, 18.67], "date": "1788-12-26", "side": "w" },
+                      { "name": "Tam Điệp", "at": [105.87, 20.13], "date": "1789-01-15", "side": "w" },
+                      { "name": "Thăng Long", "at": [105.85, 21.03], "date": "1789-01-30", "kind": "battle", "side": "n" }
+                    ],
+                    "routes": [
+                      { "name": "Tây Sơn army", "color": "c2", "via": [{ "at": [107.58, 16.47], "date": "1788-12-22" }, [106.6, 17.5], [106.0, 18.25], "Nghệ An", [105.75, 19.8], "Tam Điệp", { "at": [105.88, 20.16], "date": "1789-01-25" }, "Thăng Long"] }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Ngày dương lịch đổi từ âm lịch; tuyến vẽ giản lược theo đường ven biển. Nguồn: <cite>Hoàng Lê nhất thống chí</cite>; <cite>Khâm định Việt sử thông giám cương mục</cite>.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Year by year" data-files="fields/history/js/map.js · fields/history/js/land.js · fields/history/css/map.css">
+                <figure class="k-viz k-hist-map">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Historical map</span>Printing presses reach Europe’s cities</h3></header>
+                  <script type="application/json">
+                  {
+                    "view": [-9.5, 36.2, 25, 60.5],
+                    "years": [1450, 1485],
+                    "year": 1469,
+                    "places": [
+                      { "name": "Mainz", "at": [8.27, 50.0], "date": "c. 1450", "text": "Xưởng của Gutenberg; bộ Kinh Thánh 42 dòng in xong khoảng 1455." },
+                      { "name": "Strasbourg", "at": [7.75, 48.58], "date": "c. 1460", "text": "Johann Mentelin mở xưởng in." },
+                      { "name": "Subiaco", "at": [13.1, 41.92], "date": 1465, "text": "Nhà in đầu tiên ở Ý, trong tu viện; hai thợ in chuyển vào Rome năm 1467." },
+                      { "name": "Cologne", "at": [6.96, 50.94], "date": 1466, "text": "Ulrich Zell in sách; thành phố sau này là một trung tâm in lớn." },
+                      { "name": "Venice", "at": [12.34, 45.44], "date": 1469, "text": "Tới cuối thế kỷ 15 là nơi in nhiều sách bậc nhất châu Âu." },
+                      { "name": "Paris", "at": [2.35, 48.86], "date": 1470, "text": "Xưởng in đặt ngay tại Sorbonne." },
+                      { "name": "Kraków", "at": [19.94, 50.06], "date": 1474, "text": "Bản in sớm nhất còn lại là một tờ lịch cho năm 1474." },
+                      { "name": "Valencia", "at": [-0.38, 39.47], "date": 1474, "text": "Một trong những nơi in sớm nhất ở Tây Ban Nha." },
+                      { "name": "Westminster", "at": [-0.13, 51.5], "date": 1476, "text": "William Caxton mang nghề in về Anh." },
+                      { "name": "Stockholm", "at": [18.07, 59.33], "date": 1483, "text": "Johann Snell in cuốn sách đầu tiên ở Thuỵ Điển." }
+                    ],
+                    "hint": "Kéo thanh năm; bấm một thành phố để đọc."
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Năm là năm có bản in sớm nhất được biết; một vài thành phố lệch một, hai năm tuỳ sách. Nguồn: <cite lang="en">Incunabula Short Title Catalogue</cite>; <cite lang="en">Encyclopaedia Britannica</cite>.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=history#map" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

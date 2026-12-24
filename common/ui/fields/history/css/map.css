@@ -1,0 +1,24 @@
+/* HISTORICAL MAP — nền đường bờ, vùng tô, tuyến đi (nét liền: đã qua, nét chấm: còn lại), địa điểm. JS: js/map.js, js/land.js */
+.k-hist-map { --k-reserve: 790px; }
+.k-hist-map__sea { fill: color-mix(in oklab, var(--viz-3) 9%, var(--viz-card)); }
+.k-hist-map__grat { stroke: var(--viz-3); stroke-opacity: .16; stroke-width: .8; }
+.k-hist-map__land { fill: var(--viz-card); fill-rule: evenodd; }
+.k-hist-map__coast { fill: none; stroke: color-mix(in oklab, var(--viz-3) 62%, var(--viz-card)); stroke-width: 1; stroke-linejoin: round; }
+.k-hist-map__frame { fill: none; stroke: var(--viz-edge); }
+.k-hist-map__region { fill: color-mix(in srgb, var(--c) 24%, transparent); stroke: var(--c); stroke-opacity: .5; stroke-width: 1.2; stroke-dasharray: 4 3; transition: opacity .3s var(--ease); }
+.k-hist-map .is-gone { opacity: 0; }
+.k-hist-map__plan { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 1 5; stroke-linecap: round; opacity: .65; }
+.k-hist-map__way-bg { fill: none; stroke: var(--viz-card); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; opacity: .8; }
+.k-hist-map__way { fill: none; stroke: var(--c); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.k-hist-map__place.is-later { opacity: .42; }
+.k-hist-map__place.is-here .k-mark { --c: var(--c2) !important; }
+.k-svg .k-hist-map__name { fill: var(--ink); font-weight: 550; stroke: var(--viz-card); transition: opacity .2s var(--ease); }
+.k-svg .k-hist-map__name.is-later { fill: var(--ink-3); font-weight: 400; }
+.k-svg .k-hist-map__name.is-here { font-weight: 700; }
+.k-svg .k-hist-map__rname { font: 600 calc(11px * var(--k-fk, 1)) var(--mono); letter-spacing: .08em; text-transform: uppercase; stroke: var(--viz-card); transition: opacity .3s var(--ease); }
+.k-hist-map__scale path { fill: none; stroke: var(--viz-ink); stroke-width: 1.2; }
+.k-hist-map__note { margin: var(--s1) 0 0 !important; color: var(--ink-3); font-size: 12px; line-height: 1.4; }
+.k-hist-map .k-legend { margin-top: var(--s3); }
+.k-hist-map .k-controls:has(> .k-hist-map__ctl) { display: block; }
+.k-hist-map__ctl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s3); }
+@media (max-width: 640px) { .k-hist-map { --k-reserve: 730px; } }

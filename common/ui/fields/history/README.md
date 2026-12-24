@@ -87,3 +87,39 @@ Dùng khi cần so triều đại, thời kỳ của nhiều vùng, hoặc các 
 | `hint` | câu gợi ý khi chưa bấm đời nào |
 
 - Năm giao thời thuộc cả hai đời: đời cũ ghi `ends`, đời mới ghi `begins`.
+
+### Historical map — `css/map.css`, `js/map.js`, `js/land.js` <!-- #map -->
+
+Demo: [kits/history.html#map](../../../../kits/history.html#map)
+
+Dùng cho chiến dịch, tuyến thương mại, sự lan truyền theo thời gian. Mọi thứ vẽ từ kinh độ, vĩ độ của bạn.
+
+```html
+<figure class="k-viz k-hist-map">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Historical map</span>Title</h3></header>
+  <script type="application/json">
+  { "view": [-7, 33, 20, 47],
+    "stops": [
+      { "date": "-218-05", "title": "Leaving New Carthage", "place": "New Carthage", "text": "…" },
+      { "date": "-216-08", "title": "Cannae", "place": "Cannae", "text": "…" } ],
+    "places": [
+      { "name": "New Carthage", "at": [-0.98, 37.6], "date": "-218-05" },
+      { "name": "Cannae", "at": [16.13, 41.3], "date": "-216-08", "kind": "battle" } ],
+    "routes": [{ "name": "Hannibal", "via": ["New Carthage", [4.8, 44], [6.9, 44.9], "Cannae"] }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `view` | khung nhìn `[kinh tây, vĩ nam, kinh đông, vĩ bắc]`, độ thập phân; tây và nam là số âm |
+| `stops[]` | các mốc để bấm Back / Next: `date`, `title`, `text`, `place` (địa điểm đang nói tới) |
+| `years`, `year` | thay cho `stops`: thanh trượt từng năm `[từ, đến]`, năm mở đầu |
+| `places[]` | `name`, `at` `[kinh, vĩ]`, `date` (trước ngày này thì mờ), `kind`: `city` / `capital` / `battle`, `text` (bấm để đọc), `side`: hướng nhãn |
+| `routes[]` | `name`, `color`, `via`: tên địa điểm, `[kinh, vĩ]`, hoặc `{ "at", "date" }`. Có ngày thì tuyến dài dần theo thời gian |
+| `regions[]` | `name`, `color`, `area` (một đa giác) hoặc `areas`, `from`, `to`, `label`: chỗ đặt tên |
+
+- Nền chỉ có đường bờ biển hiện nay, giản lược từ Natural Earth 1:50m: không biên giới, bỏ đảo và hồ nhỏ. Hình tự ghi điều này.
+- Vùng tự cắt theo bờ biển nên đa giác vẽ thô, lấn ra biển cũng được. Ghi trong caption phạm vi vùng là ước lượng.
+- Bờ biển thời xưa có thể khác hiện nay; khác nhiều thì nói trong caption.
+- Khung hẹp dưới khoảng 4 độ thì đường bờ bị thô.

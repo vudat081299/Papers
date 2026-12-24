@@ -1,3 +1,4 @@
 /* Bộ UI History — chỉ có @import; mỗi component một file ở css/. Gắn sau common/ui/kit.css. */
 @import url("css/timeline.css");
 @import url("css/eras.css");
+@import url("css/map.css");
