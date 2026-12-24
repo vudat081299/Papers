@@ -10,6 +10,7 @@ Component đặc thù cho trang dạy hoá học. Trang gắn kit như thường
 - Mỗi component là `figure.k-viz` + class của nó + dữ liệu trong `<script type="application/json">`. Khung, giữ chỗ, báo lỗi: [Figures from data](../../README.md#data-figure).
 - Trong file nội dung JSON: khối `{"type": "data-figure", "name": "chem-periodic", …}`.
 - Đổi màu: [Recolouring figures](../../README.md#recolour).
+- Sửa dữ liệu, phần tính hoặc ví dụ thì chạy `node common/ui/fields/chemistry/tools/check.cjs` ở gốc repo: không cần trình duyệt, thoát mã 1 khi sai.
 
 ## Writing formulas <!-- #formulas -->
 
