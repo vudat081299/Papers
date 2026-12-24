@@ -14,6 +14,8 @@
 .k-chem-periodic__el[aria-pressed=true] { z-index: 1; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); opacity: 1; }
 @media (hover: hover) { .k-chem-periodic__el:not([aria-pressed=true]):hover { z-index: 1; border-color: var(--ink-3); box-shadow: 0 0 0 1px var(--ink-3); } }
 .k-chem-periodic__f { display: grid; place-items: center; border-style: dashed; color: var(--ink-2); font: 500 11px/1.1 var(--sans); text-align: center; }
+/* Bản rút gọn, hơn 9 nhóm: ô cỡ thường, chỉ các hàng đã chọn */
+.k-chem-periodic__grid--part { grid-template-rows: 16px; grid-auto-rows: 42px; }
 /* Bản rút gọn: ô rộng, có tên */
 .k-chem-periodic__grid--mini { grid-template-columns: 14px repeat(var(--n), minmax(0, 1fr)); grid-template-rows: 16px; grid-auto-rows: 58px; gap: 3px; width: auto; }
 .k-chem-periodic__grid--mini .k-chem-periodic__el b { font-size: 18px; }
@@ -45,6 +47,7 @@
 .k-chem-periodic__scale span:last-child { color: var(--ink-3); }
 @media (pointer: coarse) {
   .k-chem-periodic__grid:not(.k-chem-periodic__grid--mini) { grid-template-columns: 14px repeat(var(--n), minmax(44px, 1fr)); grid-template-rows: 16px repeat(7, 44px) 10px repeat(2, 44px); }
+  .k-chem-periodic__grid.k-chem-periodic__grid--part { grid-template-rows: 16px; grid-auto-rows: 44px; }
   .k-chem-periodic__fams button { min-height: var(--h-touch); }
 }
 @media (max-width: 640px) {

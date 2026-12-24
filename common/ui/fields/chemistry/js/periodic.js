@@ -1,7 +1,7 @@
 /* fields/chemistry/js/periodic.js — Periodic table: 118 nguyên tố, tô theo họ hoặc theo một đại lượng, bấm xem chi tiết. figure.k-viz.k-chem-periodic.
    JSON (mọi trường đều tuỳ chọn): { "colorBy": "family" | "en" | "ie" | "radius", "select": "Fe", "highlight": ["C", "H", "O"],
      "groups": [1, 2, 13, 14, 15, 16, 17, 18], "periods": [1, 2, 3, 4], "notes": { "Fe": "một câu cho nguyên tố này" } }
-   Có groups hoặc periods: bản rút gọn, ô to hơn, có tên và khối lượng. Dữ liệu nguyên tố: js/elements.js. */
+   Có groups hoặc periods: bản rút gọn; tới 9 nhóm thì ô to hơn, có tên. Dữ liệu nguyên tố: js/elements.js. */
 Kit.define('chem-periodic', function (Kit) {
   'use strict';
   var V = Kit.viz, E = Kit.chemElements, C = Kit.chemCore;
@@ -23,16 +23,18 @@ Kit.define('chem-periodic', function (Kit) {
   function say(m, v) { return v == null ? '—' : V.fmt(v, m.d); }
 
   return Kit.dataFigure.module('k-chem-periodic', function (f) {
-    var d = f.data, mini = !!(d.groups || d.periods), groups = d.groups || V.range(18).map(function (i) { return i + 1; }), periods = d.periods || [1, 2, 3, 4, 5, 6, 7];
+    var d = f.data, part = !!(d.groups || d.periods), groups = d.groups || V.range(18).map(function (i) { return i + 1; }), periods = d.periods || [1, 2, 3, 4, 5, 6, 7], mini = part && groups.length <= 9;
     var known = function (s) { f.need(E.by[s], 'Không có nguyên tố "' + s + '".'); return s; };
-    var hi = (d.highlight || []).map(known), mode = d.colorBy || 'family', family = null, cells = {};
+    var hi = (d.highlight || []).map(known), mode = d.colorBy || 'family', family = null, cells = {}, tight = false;
     f.need(MODES[mode], '"colorBy" là một trong: ' + Object.keys(MODES).join(', ') + '.');
     f.need(groups.every(function (g) { return g >= 1 && g <= 18; }) && periods.every(function (p) { return p >= 1 && p <= 7; }), '"groups" từ 1 tới 18, "periods" từ 1 tới 7.');
-    var fb = !mini, list = E.list.filter(function (e) { return periods.indexOf(e.period) >= 0 && (e.group ? groups.indexOf(e.group) >= 0 : fb); });
-    var on = E.by[known(d.select || hi[0] || (mini ? list[0].sym : 'Fe'))];
+    var fb = !part, list = E.list.filter(function (e) { return periods.indexOf(e.period) >= 0 && (e.group ? groups.indexOf(e.group) >= 0 : fb); });
+    f.need(list.length, 'Không có nguyên tố nào ở "groups", "periods" này.');
+    [].concat(d.select || [], Object.keys(d.notes || {})).forEach(function (s) { f.need(list.indexOf(E.by[known(s)]) >= 0, s + ' không nằm trong "groups", "periods" đã chọn.'); });
+    var on = E.by[d.select] || list.filter(function (e) { return e.sym === hi[0]; })[0] || (part ? list[0] : E.by.Fe);
 
     /* Lưới: hàng 1 = số nhóm, cột 1 = số chu kì; hai hàng f cách ra bằng một khe. */
-    var grid = Kit.h('div', { class: 'k-chem-periodic__grid' + (mini ? ' k-chem-periodic__grid--mini' : ''), role: 'group', 'aria-label': 'Periodic table of the elements', style: '--n: ' + groups.length });
+    var grid = Kit.h('div', { class: 'k-chem-periodic__grid' + (mini ? ' k-chem-periodic__grid--mini' : part ? ' k-chem-periodic__grid--part' : ''), role: 'group', 'aria-label': 'Periodic table of the elements', style: '--n: ' + groups.length });
     groups.forEach(function (g, i) { grid.appendChild(Kit.h('span', { class: 'k-chem-periodic__no', style: 'grid-area: 1 / ' + (i + 2) }, String(g))); });
     periods.forEach(function (p, i) { grid.appendChild(Kit.h('span', { class: 'k-chem-periodic__no', style: 'grid-area: ' + (i + 2) + ' / 1' }, String(p))); });
     function place(e) {
@@ -99,7 +101,7 @@ Kit.define('chem-periodic', function (Kit) {
         b.style.setProperty('--p', (m.key ? (v == null ? 0 : seq(m, v)) : TINT[e.cat][1]) + '%');
         b.classList.toggle('is-none', !!m.key && v == null);
         b.classList.toggle('is-dim', (hi.length > 0 && hi.indexOf(e.sym) < 0) || (!m.key && family != null && e.cat !== family));
-        b.firstChild.textContent = m.key ? say(m, v) : e.z;
+        b.firstChild.textContent = m.key ? (tight ? say(m, v).replace(',', '') : say(m, v)) : e.z;
       });
       fams.classList.toggle('is-off', !!m.key); scale.classList.toggle('is-off', !m.key);
       Kit.$$('button', fams).forEach(function (b, i) { b.setAttribute('aria-pressed', String(cats[i] === family)); });
@@ -113,9 +115,10 @@ Kit.define('chem-periodic', function (Kit) {
     f.stage.appendChild(scroll);
     f.stage.classList.add('k-chem-periodic__stage');
     f.draw(function (w) {                  // rộng: thẻ chi tiết nằm trong chỗ trống giữa nhóm 2 và 13; hẹp, hoặc bản rút gọn: nằm dưới bảng
-      var now = !mini && w >= 620;
+      var now = !part && w >= 620;
       if (now !== wide) { (now ? grid : f.stage).appendChild(card); card.classList.toggle('is-in', now); wide = now; }
-      var b = cells[on.z];
+      var b = cells[on.z], thin = mini && !!b && b.offsetWidth < 34;      // ô quá hẹp cho "1,681": bỏ dấu phẩy
+      if (thin !== tight) { tight = thin; paint(); }
       if (b) scroll.scrollLeft = b.offsetLeft - (scroll.clientWidth - b.offsetWidth) / 2;
     });
     V.ui(f.fig, { ui: [Kit.h('div', { class: 'k-chem-periodic__bar' }, [Kit.h('label', { class: 'k-control' }, [Kit.h('span', { class: 'k-control__label' }, 'Colour by'), sel]), legend]), info].filter(Boolean) });
