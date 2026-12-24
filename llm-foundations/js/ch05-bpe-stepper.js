@@ -97,11 +97,11 @@
   }
   function paintPairs(s) {
     V.clear(pairsBox);
-    if (!s.pairs.length) { pairsBox.appendChild(h('p', { class: 'k-muted k-mb-0' }, V.ui.text(fig, 'no-pairs'))); return; }
+    if (!s.pairs.length) { pairsBox.appendChild(h('p', { class: 'k-muted k-mb-0', style: 'font-size: var(--fs-sm)' }, V.ui.text(fig, 'no-pairs'))); return; }
     var win = B.best(s.pairs), list = s.pairs.slice().sort(function (x, y) { return y.n - x.n || x.order - y.order; });
     pairsBox.appendChild(sheet([['Pair'], ['Count', 'num'], ['Note']], list.slice(0, TOP).map(function (p) {
       return h('tr', { class: p === win ? 'is-hl' : null, style: p === win && st.k < st.maxK ? '--accent-soft: color-mix(in srgb, var(--c2) 13%, transparent); --accent-strong: var(--c2)' : null }, [mono(fmtPair(p)), h('td', { class: 'num' }, String(p.n)),
-        h('td', null, p === win ? 'next' : p.n === win.n ? 'tie' : '')]);
+        h('td', null, p === win ? (st.k < st.maxK ? 'next' : 'top') : p.n === win.n ? 'tie' : '')]);
     })));
     if (list.length > TOP) pairsBox.appendChild(h('p', { class: 'k-muted k-mb-0', style: 'margin-top: var(--s1); font-size: var(--fs-xs)' }, plural(list.length - TOP, 'more pair') + ', count ≤ ' + list[TOP].n));
   }
