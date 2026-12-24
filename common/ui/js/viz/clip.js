@@ -1,14 +1,14 @@
 /* viz/clip.js — cắt hình trong vùng vẽ (đường, vùng tô không tràn qua trục).
-   V.clip(svg, rect, parent) → <g clip-path> mới, gắn vào parent (mặc định svg) ngay lúc gọi — gọi đúng chỗ muốn lớp hình nằm.
+   V.clip(svg, rect, parent, rx) → <g clip-path> mới, gắn vào parent (mặc định svg) ngay lúc gọi — gọi đúng chỗ muốn lớp hình nằm. rx: bo góc vùng cắt.
    rect: frame của V.frame ({x0, y1, w, h}) hoặc {x, y, width, height}. <clipPath> id riêng nằm trong <defs> của svg.
    V.clipSeg([x1, y1, x2, y2], rect) → đoạn thẳng còn lại trong rect (tính bằng số, không cần <clipPath>), null khi nằm ngoài. */
 (function (Kit) {
   'use strict';
   var V = Kit.viz;
-  V.clip = function (svg, rect, parent) {
+  V.clip = function (svg, rect, parent, rx) {
     var r = rect.width != null ? rect : { x: rect.x0, y: rect.y1, width: rect.w, height: rect.h };
     var id = Kit.uid('k-clip');
-    V.el('rect', { x: r.x, y: r.y, width: r.width, height: r.height }, V.el('clipPath', { id: id }, V.defs(svg)));
+    V.el('rect', { x: r.x, y: r.y, width: r.width, height: r.height, rx: rx || null }, V.el('clipPath', { id: id }, V.defs(svg)));
     return V.el('g', { 'clip-path': 'url(#' + id + ')' }, parent || svg);
   };
   V.clipSeg = function (s, rect) {   // Liang–Barsky

@@ -9,7 +9,10 @@
    V.meter(parent, x, y, w, h, v, {color, track}) — thanh tải: ray nhạt + phần đầy v ∈ [0, 1].
    V.chip(parent, x, y, text, {color, solid, class, h}) → <g> viên chữ canh giữa tại (x, y), rộng theo chữ. V.bracket(parent, x, y, w, h) — ngoặc vuông của ma trận.
    V.bez(parent, x1, y1, x2, y2, {color, width, dash, opacity, vertical, flow, head}) — dây cong nối hai điểm; flow: đậm dần về đích; head: có đầu mũi tên.
-   V.hop(parent, x1, y1, x2, y2, {color, lift}) — bước nhảy nét đứt giữa hai điểm (gradient descent). */
+   V.hop(parent, x1, y1, x2, y2, {color, lift}) — bước nhảy nét đứt giữa hai điểm (gradient descent).
+   V.ribbon(parent, [x, y0, y1], [x, y0, y1], {color, from, to, vertical, straight}) — dải nối mờ từ một cạnh sang một cạnh khác (hàng của ma trận → vector, hai token → token vừa gộp).
+     vertical: hai cạnh nằm ngang, ghi [y, x0, x1]. from / to: độ đục hai đầu (mặc định .3 → .07). straight: tia thẳng (khung trượt → ô ra).
+     Dời dải đã vẽ: el.setAttribute('d', V.ribbon.d(a, b, o)) — trượt mượt sang chỗ mới. */
 (function (Kit) {
   'use strict';
   var V = Kit.viz;
@@ -76,4 +79,15 @@
     var lift = o.lift == null ? Math.min(12, Math.hypot(x2 - x1, y2 - y1) * .22) : o.lift;
     return V.el('path', { class: 'k-hop k-dash-flow', d: 'M' + n2(x1) + ',' + n2(y1) + 'Q' + n2(x1 + (x2 - x1) * .75) + ',' + n2(Math.min(y1, y2 + (y1 - y2) * .85) - lift) + ' ' + n2(x2) + ',' + n2(y2), style: '--c: ' + V.css(o.color || 'c2') }, parent);
   };
+  function ribbon(a, b, o) {
+    var v = o.vertical, m = (a[0] + b[0]) / 2, p = function (s, t) { return (v ? [t, s] : [s, t]).map(n2).join(','); };
+    var go = function (s, t, s2, t2) { return o.straight ? 'L' + p(s2, t2) : 'C' + p(m, t) + ' ' + p(m, t2) + ' ' + p(s2, t2); };
+    return 'M' + p(a[0], a[1]) + go(a[0], a[1], b[0], b[1]) + 'L' + p(b[0], b[2]) + go(b[0], b[2], a[0], a[2]) + 'Z';
+  }
+  V.ribbon = function (parent, a, b, o) {
+    o = o || {};
+    var v = o.vertical;
+    return V.el('path', { class: 'k-ribbon', d: ribbon(a, b, o), fill: V.grad(parent, [[0, o.color || 'c3', o.from == null ? .3 : o.from], [1, o.color || 'c3', o.to == null ? .07 : o.to]], v ? [0, a[0], 0, b[0]] : [a[0], 0, b[0], 0]) }, parent);
+  };
+  V.ribbon.d = function (a, b, o) { return ribbon(a, b, o || {}); };
 })(window.Kit);

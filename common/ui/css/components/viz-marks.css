@@ -8,6 +8,10 @@
 .k-svg .k-under { fill: none; stroke: var(--viz-bg); stroke-linecap: round; stroke-linejoin: round; }
 .k-svg .k-dashframe { fill: color-mix(in oklab, var(--viz-1) 55%, transparent); stroke: var(--c, var(--viz-3)); stroke-width: 1.25; stroke-dasharray: 4 3; }
 .k-svg .k-bracket { fill: none; stroke: var(--viz-axis); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.k-svg .k-ribbon { stroke: none; pointer-events: none; }
+.k-svg .k-ribbon--edge { fill: none; stroke: var(--c, var(--c3)); stroke-width: 1.25; }
+@media (prefers-reduced-motion: no-preference) { .k-svg .k-ribbon { transition: d .2s var(--ease); } .k-svg .k-slide { transition: transform .2s var(--ease); } }   /* .k-slide: khung, vạch dời bằng style.transform */
+.k-svg .k-mark--mini { stroke-width: 1.25; opacity: .8; }
 .k-svg .k-hop { fill: none; stroke: var(--c, var(--c2)); stroke-width: 1.5; stroke-dasharray: 3 3; stroke-linecap: round; }
 .k-svg .k-rise { fill: color-mix(in srgb, var(--c, var(--c2)) 13%, transparent); stroke: var(--c, var(--c2)); stroke-width: 1; stroke-dasharray: 3 3; }
 .k-svg .k-vchip rect { fill: color-mix(in oklab, var(--c) 13%, var(--viz-card)); stroke: var(--c); stroke-width: 1.1; }
@@ -99,11 +103,35 @@
 @media (min-width: 761px) { .k-rank--cols { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--k-rank-rows), minmax(calc(var(--h-sm) + var(--s2) + 2px), auto)); } }
 .k-rank__item { display: flex; align-items: center; gap: var(--s1); margin: 0 !important; padding: var(--s1) var(--s1) var(--s1) var(--s2); border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); box-shadow: 0 1px 1px var(--viz-shadow), 0 3px 4px -1px var(--viz-shadow); }
 .k-rank__n { flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-right: var(--s1); border-radius: 50%; background: var(--viz-1); color: var(--viz-5); font: 650 13px/1 var(--mono); }
-.k-rank__t { flex: 1 1 0; min-width: 0; color: var(--ink-3); font-size: 13px; line-height: 1.4; }
-.k-rank__t > b { margin-right: var(--s2); color: var(--ink); font-weight: 650; }
-.k-rank__item[style*="--c"] .k-rank__t > b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c); vertical-align: 1px; }
+.k-rank__t { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px var(--s3); color: var(--ink-3); font-size: 13px; line-height: 1.4; }
+.k-rank__w { flex: 1 1 200px; min-width: 0; }
+.k-rank__w > b { margin-right: var(--s2); color: var(--ink); font-weight: 650; }
+.k-rank__m { flex: 0 1 180px; height: 8px; margin-right: var(--s2); border-radius: 4px; background: var(--viz-grid); }   /* thanh điểm */
+.k-rank__m > i { display: block; height: 100%; min-width: 8px; border-radius: inherit; background: linear-gradient(90deg, var(--viz-3), var(--viz-4)); }
+.k-rank__item.is-hot { border-color: var(--c2); background: color-mix(in oklab, var(--c2) 13%, var(--viz-card)); }
+.k-rank__item.is-hot .k-rank__n { background: color-mix(in oklab, var(--c2) 82%, var(--ink)); color: var(--viz-card); }
+.k-rank__item.is-hot .k-rank__m > i { background: var(--c2); }
+.k-rank__item.is-hot .k-rank__w { color: var(--ink-2); }
+/* Kéo hàng: hàng nhấc lên theo con trỏ, để lại chỗ trống kẻ đứt. */
+.k-rank--drag { position: relative; }
+.k-rank--drag .k-rank__item { cursor: grab; user-select: none; -webkit-user-select: none; }
+.k-rank--drag .k-rank__n { position: relative; touch-action: none; }
+.k-rank--drag .k-rank__n::after { content: ""; position: absolute; inset: -10px; }
+.k-rank--drag .k-rank__item.is-drag { position: relative; z-index: 2; cursor: grabbing; border-color: var(--c2); box-shadow: 0 2px 3px var(--viz-shadow), 0 8px 14px -2px var(--viz-shadow); }
+.k-rank__slot { position: absolute; left: 0; right: 0; margin: 0 !important; border: 1px dashed var(--viz-axis); border-radius: var(--r-sm); background: color-mix(in oklab, var(--viz-grid) 60%, transparent); pointer-events: none; }
+.k-rank__item[style*="--c"] .k-rank__w > b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c); vertical-align: 1px; }
 
 /* Lồng trong sơ đồ khối (V.arch) */
+.k-prompt-line__arrow { margin-inline: .3em; color: var(--viz-4); font: 700 15px/1 var(--sans); }
+.k-prompt-line--test .k-prompt-line__arrow { color: var(--c); }
+/* Đầu thẻ: .k-prompt__head > b (tên) + span; .k-prompt--sheet: tờ thứ hai xếp sau; .k-prompt__out: token model viết ra; .k-prompt__caret: con trỏ đang viết. */
+.k-prompt--sheet { margin-top: 6px; box-shadow: 0 1px 1px var(--viz-shadow), 0 3px 4px -1px var(--viz-shadow), 0 -17px 0 -11px var(--viz-card), 0 -17px 0 -10px var(--viz-edge); }
+.k-prompt__head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s2); margin: 0 calc(-1 * var(--s2)) var(--s1); padding: 2px var(--s4) var(--s2); border-bottom: 1px solid var(--viz-grid); color: var(--ink-3); font-size: 13px; }
+.k-prompt__head::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--viz-4); }
+.k-prompt__head > b { color: var(--ink); font-weight: 650; }
+.k-prompt__head > :last-child { margin-left: auto; }
+.k-prompt__out { display: inline-block; margin-right: 3px; padding: 0 6px; border-radius: 5px; background: color-mix(in oklab, var(--c2) 45%, var(--viz-card)); color: var(--ink); font-weight: 650; }
+.k-prompt__caret { display: inline-block; width: 2.5px; height: 1.35em; border-radius: 2px; background: var(--c2); vertical-align: -.3em; }
 .k-arch:has(> .k-arch__links) { position: relative; }
 .k-arch__links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .k-arch__body { flex: 1 0 100%; min-width: 0; margin-top: var(--s2); }

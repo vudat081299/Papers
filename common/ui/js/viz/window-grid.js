@@ -3,7 +3,7 @@
      M: ma trận số; ô null = chưa có / bị che (kẻ đứt). win: khung [cao, rộng] hoặc một số (mặc định 1 = chọn từng ô; không có cả win lẫn onMove thì chỉ là lưới số). stride: bước của khung (mặc định 1).
      gray: true — điểm ảnh thật (min đen, max trắng, giống nhau ở hai theme); gray: 'ink' — nét vẽ trên giấy (0 = ô trống, càng lớn càng đậm); diverging: âm san hô, dương ngọc; mặc định thang ngọc. color: màu khung (mặc định c3).
      onMove(r, c): khung tới vị trí thứ (r, c) — chỉ số của vị trí khung, tức là ô (r, c) của feature map. Gọi khi bấm / phím, không gọi khi trang tự move.
-   g.update(M), g.move(r, c), g.at() → [r, c], g.size → [số vị trí dọc, ngang].
+   g.update(M), g.move(r, c), g.at() → [r, c], g.size → [số vị trí dọc, ngang], g.rect(r, c, h, w) → {x0, y0, x1, y1}: chỗ của ô (hay khối h × w ô) trên màn hình, để nối sang hình khác.
    Cả lưới là một điểm dừng Tab: mũi tên đi từng bước, Home / End về đầu / cuối hàng. CSS: viz-marks.css. */
 (function (Kit) {
   'use strict';
@@ -55,6 +55,7 @@
     });
     paint(); move(pos[0], pos[1]);
     var off = V.onTheme(function () { if (svg.isConnected) paint(); else off(); });
-    return { el: svg, size: size, update: function (x) { M = x; paint(); move(pos[0], pos[1]); }, move: move, at: function () { return pos.slice(); } };
+    return { el: svg, size: size, update: function (x) { M = x; paint(); move(pos[0], pos[1]); }, move: move, at: function () { return pos.slice(); },
+      rect: function (r, c, hh, ww) { var b = svg.getBoundingClientRect(), k = b.width / svg.W, x = b.left + (m + c * S) * k, y = b.top + (m + r * S) * k; return { x0: x, y0: y, x1: x + (ww || 1) * S * k, y1: y + (hh || 1) * S * k }; } };
   };
 })(window.Kit);
