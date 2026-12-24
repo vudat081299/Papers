@@ -6,8 +6,8 @@
 html:not(.k-ready) .k-article[data-k-content] { min-height: 2400px; }
 html:not(.k-ready) main[data-k-content] { min-height: 100dvh; }
 [data-k-hub]:not(.k-hub) { min-height: 100dvh; }
-[data-k-roadmap]:empty { min-height: var(--k-roadmap-reserve, 1730px); }
+[data-k-roadmap]:empty { min-height: var(--k-roadmap-reserve, 1930px); }
 @media (min-width: 721px) {
-  [data-k-roadmap]:empty { min-height: var(--k-roadmap-reserve-wide, 880px); }
+  [data-k-roadmap]:empty { min-height: var(--k-roadmap-reserve-wide, 1470px); }
 }
 [data-k-content] { display: flow-root; }
