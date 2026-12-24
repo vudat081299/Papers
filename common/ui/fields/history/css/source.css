@@ -17,7 +17,7 @@
 .k-hist-source__pic { position: relative; overflow: hidden; border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); }
 .k-hist-source__pic img { display: block; width: 100%; height: auto; margin: 0; border: 0; border-radius: 0; }
 .k-hist-source__spot { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); padding: 0; border: 1.5px solid var(--viz-3); border-radius: var(--r-box); background: transparent; box-shadow: 0 0 0 1px color-mix(in srgb, var(--viz-card) 45%, transparent); cursor: pointer; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
-.k-hist-source__spot > span { position: absolute; top: -1px; left: -1px; display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: var(--r-box) 0; background: var(--accent); color: var(--on-accent); font: 650 12px/1 var(--mono); }
+.k-hist-source__spot > span { position: absolute; top: -1px; left: -1px; display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: calc(var(--r-box) - 1px) 0; background: var(--accent); color: var(--on-accent); font: 650 12px/1 var(--mono); }
 .k-hist-source__spot.is-small > span { top: 50%; left: 100%; margin: -11px 0 0 5px; border-radius: var(--r-box); }
 @media (pointer: coarse) { .k-hist-source__spot.is-small::after { content: ""; position: absolute; inset: -14px -5px; } }
 @media (hover: hover) { .k-hist-source__spot:hover { background: color-mix(in srgb, var(--c1) 22%, transparent); } }
