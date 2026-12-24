@@ -33,7 +33,7 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 - Chữ của mọi page (đoạn văn, tiêu đề, bảng, quiz, callout, thẻ bài báo, lời giải thích của hình) nằm ở file JSON trong thư mục
   `data/` của page đó: `<page>/data/<tên>.json`; page một file: `pages/data/<tên>.json`. Định dạng: `common/ui/CONTENT-SCHEMA.md`.
-- HTML chỉ là khung: `<head>` (title, description), thanh trên, mount `data-k-content="…json"`, mục lục, pager, chân trang, `<script>`.
+- HTML chỉ là khung: `<head>` (title, description), thanh trên, cột trái, mount `data-k-content="…json"`, mục lục, pager, chân trang, `<script>`.
   Không viết chữ nội dung trong HTML.
 - JS chỉ là hành vi: vẽ hình, tính số, nhãn của nút / thanh trượt / readout (dựng bằng `Kit.viz.ui`). Lời giải thích không nằm trong JS;
   lời đổi theo trạng thái của hình đặt ở trường `texts` của khối `viz`, JS lấy bằng `Kit.viz.ui.text(fig, key)`.
@@ -99,6 +99,7 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 - Chỉ dùng component của `common/ui/`. Thiếu component thì thêm vào kit (CSS + JS cùng tên, một dòng ở `kit.css` và `MANIFEST`,
   một mục ở `kit.html`), đừng viết riêng trong một page. Khung HTML không có `<style>`; CSS riêng (hiếm) ở file `css/` của page, chỉ dùng token.
   Giữ chỗ chống nhảy trang (CLS) cho phần JS dựng muộn: `common/ui/css/utilities/reserve.css`.
+- Điều hướng của page nhiều trang, mục lục dài: một thẻ `<aside class="k-sidebar" data-k-page="…">` sau thanh trên; không thêm nút Menu, danh sách xổ xuống cùng nội dung.
 - Mọi page gắn đúng hai file kit bằng đường dẫn tương đối, `kit.js` trong `<head>`, không `defer`. Không đường dẫn tuyệt đối `/…`.
 - Màu, cỡ, bo góc, khoảng cách: chỉ dùng token (`common/ui/css/tokens/`). Không mã màu thô trong component hay page.
 - Theme lần đầu theo hệ điều hành; nút theme lưu lựa chọn ở `localStorage['hub-theme']` và lựa chọn ấy thắng.

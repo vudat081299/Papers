@@ -42,30 +42,18 @@
       <a class="k-brand" href="index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ UI Kit</span></a>
       <ul class="k-nav__links">
         <li><a class="k-nav__link" href="index.html">Pages</a></li>
-        <li><button class="k-nav__link" type="button" data-k-nav-toggle>Chapters <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></li>
         <li><a class="k-nav__link" href="kit.html">UI Kit</a></li>
+        <li><a class="k-nav__link" href="kit-reference.html">API reference</a></li>
       </ul>
       <span class="k-nav__spacer"></span>
       <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">
         <svg class="k-ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>
         <svg class="k-ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
       </button>
-      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
     </nav>
-    <div class="k-nav__panel" hidden>
-      <div class="k-nav__panel-in">
-        <ul class="k-nav__panel-links">
-          <li><a class="k-nav__link" href="index.html">Pages</a></li>
-          <li><a class="k-nav__link" href="kit.html">UI Kit</a></li>
-        </ul>
-        <p class="k-nav__group">LLM Foundations · Chapters</p>
-        <ol class="k-nav__chapters" data-k-chapters></ol>
-      </div>
-    </div>
     <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
   </header>
+  <aside class="k-sidebar" data-k-page="toc" data-k-open-groups aria-label="Components"></aside>
 
   <div class="k-page">
     <main class="k-main" id="main">
@@ -151,8 +139,9 @@
           <div class="k-section">
             <div data-k-gallery="kit">
               <template id="shell" data-title="Page shell" data-thumb="shell" data-keywords="layout khung trang header nav thanh tren toc muc luc progress theme">
-                <p>Khung của mọi page; trang này chính là mẫu. Thanh trên dính, vạch tiến độ đọc, mục lục dựng từ h2 / h3; dưới 1100px mục lục thành tấm đáy.</p>
+                <p>Khung của mọi page; trang này chính là mẫu. Thanh trên dính, cột trái ẩn hiện được, vạch tiến độ đọc, mục lục dựng từ h2 / h3; dưới 1100px mục lục thành tấm đáy.</p>
                 <div class="k-codeblock" data-label="HTML"><pre><code>&lt;header class="k-nav"&gt; … &lt;div class="k-progress"&gt;&lt;span class="k-progress__bar"&gt;&lt;/span&gt;&lt;/div&gt;&lt;/header&gt;
+&lt;aside class="k-sidebar" data-k-page="course"&gt;&lt;/aside&gt;
 &lt;div class="k-page"&gt;
   &lt;main class="k-main" id="main"&gt;&lt;article class="k-article"&gt; … &lt;/article&gt;&lt;/main&gt;
   &lt;aside class="k-toc" data-k-toc&gt;&lt;/aside&gt;
@@ -165,14 +154,30 @@
                     <tr><td><code>.k-grid-2</code></td><td>Lưới hai cột tự xuống một cột trên màn hẹp.</td></tr>
                     <tr><td><code>data-k-toc-skip</code></td><td>Tiêu đề không vào mục lục.</td></tr>
                     <tr><td><code>data-toc=&quot;…&quot;</code></td><td>Tên ngắn trong mục lục.</td></tr>
-                    <tr><td><code>data-k-nav-toggle</code></td><td>Nút mở bảng Menu / Chapters.</td></tr>
+                    <tr><td><code>data-k-page</code></td><td>Cột trái của cả trang; xem ô Sidebar.</td></tr>
+                    <tr><td><code>data-k-nav-toggle</code></td><td>Nút mở bảng Menu, cho trang không có cột trái.</td></tr>
                     <tr><td><code>.k-section--group</code></td><td>Nhóm mục lớn: vạch đậm phía trên h2.</td></tr>
                   </tbody>
                 </table></div></div>
                 <p><a href="kit-reference.html#shell" lang="en">Full API reference</a></p>
               </template>
-              <template id="sidebar" data-title="Sidebar" data-thumb="sidebar" data-keywords="cot ben folder explorer thu gon collapse drawer menu trai">
-                <p>Cột bên chứa cây, mục lục hay nội dung bất kỳ. Thu gọn bằng nút ở đầu cột, kéo mép để đổi bề rộng. Màn hẹp thì thành tấm trượt từ trái.</p>
+              <template id="sidebar" data-title="Sidebar" data-thumb="sidebar" data-keywords="cot ben folder explorer thu gon collapse drawer menu trai navigation danh sach chuong side bar">
+                <p>Cột của cả trang là một thẻ ngay sau thanh trên; mọi trang của khoá LLM Foundations và chính trang này dùng nó. Kit dựng danh sách, nút ẩn / hiện ở đầu thanh trên và tấm trượt.</p>
+                <svg viewBox="0 0 452 120" role="img" aria-label="Three screens. Wide: the column stands left of the text and the table of contents. Medium: the column slides over the page. Phone: the column is a drawer." style="display:block;width:100%;height:auto"><rect x="8" y="8" width="176" height="104" rx="7" style="fill:var(--th-card);stroke:var(--th-edge)"/><path d="M8 22h176" style="fill:none;stroke:var(--th-edge)"/><path d="M8 22h42v90h-35a7 7 0 0 1 -7 -7z" style="fill:var(--th-g1)"/><path d="M50 22v90" style="fill:none;stroke:var(--th-edge)"/><rect x="12" y="52" width="34" height="11" rx="3" style="fill:var(--th-card)"/><rect x="15" y="32" width="19.0" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="15" y="44" width="25.840000000000003" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="15" y="56" width="22.8" height="3" rx="1.5" style="fill:var(--th-g5)"/><rect x="15" y="68" width="17.1" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="15" y="80" width="25.080000000000002" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="15" y="92" width="19.76" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="62" y="33" width="58" height="6" rx="1.5" style="fill:var(--th-ink)"/><rect x="62" y="46" width="72" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="62" y="55" width="66" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="62" y="64" width="74" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="62" y="73" width="50" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="62" y="82" width="70" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="62" y="91" width="60" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="150" y="34" width="22" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="150" y="43" width="16" height="3" rx="1.5" style="fill:var(--th-g3)"/><rect x="150" y="52" width="24" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="150" y="61" width="18" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="15" y="12.5" width="8" height="6" rx="1.5" style="fill:none;stroke:var(--th-g4);stroke-width:1.2"/><path d="M17.8 12.5v6" style="stroke:var(--th-g4);stroke-width:1.2"/><rect x="200" y="8" width="176" height="104" rx="7" style="fill:var(--th-card);stroke:var(--th-edge)"/><path d="M200 22h176" style="fill:none;stroke:var(--th-edge)"/><rect x="266" y="33" width="44" height="6" rx="1.5" style="fill:var(--th-ink)"/><rect x="266" y="46" width="68" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="266" y="55" width="62" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="266" y="64" width="70" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="266" y="73" width="46" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="266" y="82" width="66" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="266" y="91" width="56" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="348" y="34" width="18" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="348" y="43" width="14" height="3" rx="1.5" style="fill:var(--th-g3)"/><rect x="348" y="52" width="20" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="200" y="8" width="176" height="104" rx="7" style="fill:var(--scrim)"/><path d="M207 8h39a6 6 0 0 1 6 6v92a6 6 0 0 1 -6 6h-39a7 7 0 0 1 -7 -7V15a7 7 0 0 1 7 -7z" style="fill:var(--th-card);stroke:var(--th-g4)"/><rect x="204" y="52" width="43" height="11" rx="3" style="fill:var(--th-g1)"/><rect x="207" y="32" width="22.0" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="207" y="44" width="29.92" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="207" y="56" width="26.4" height="3" rx="1.5" style="fill:var(--th-g5)"/><rect x="207" y="68" width="19.8" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="207" y="80" width="29.040000000000003" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="207" y="92" width="22.880000000000003" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="207" y="12.5" width="8" height="6" rx="1.5" style="fill:none;stroke:var(--th-g4);stroke-width:1.2"/><path d="M209.8 12.5v6" style="stroke:var(--th-g4);stroke-width:1.2"/><rect x="392" y="8" width="52" height="104" rx="7" style="fill:var(--th-card);stroke:var(--th-edge)"/><path d="M392 22h52" style="fill:none;stroke:var(--th-edge)"/><rect x="392" y="8" width="52" height="104" rx="7" style="fill:var(--scrim)"/><path d="M399 8h27a6 6 0 0 1 6 6v92a6 6 0 0 1 -6 6h-27a7 7 0 0 1 -7 -7V15a7 7 0 0 1 7 -7z" style="fill:var(--th-card);stroke:var(--th-g4)"/><rect x="396" y="52" width="31" height="11" rx="3" style="fill:var(--th-g1)"/><rect x="399" y="32" width="16.0" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="399" y="44" width="21.76" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="399" y="56" width="19.2" height="3" rx="1.5" style="fill:var(--th-g5)"/><rect x="399" y="68" width="14.4" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="399" y="80" width="21.12" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="399" y="92" width="16.64" height="3" rx="1.5" style="fill:var(--th-axis)"/><rect x="399" y="12.5" width="8" height="6" rx="1.5" style="fill:none;stroke:var(--th-g4);stroke-width:1.2"/><path d="M401.8 12.5v6" style="stroke:var(--th-g4);stroke-width:1.2"/></svg>
+                <dl class="k-defs"><dt lang="en">Wide</dt><dd>Cột đứng bên trái, nội dung và mục lục phải căn giữa phần còn lại.</dd><dt lang="en">Medium</dt><dd>Chữ sẽ bị bó nên cột tự ẩn; nút mở nó đè lên trang.</dd><dt lang="en">Phone</dt><dd>Tấm trượt trái, có thêm link của thanh trên.</dd></dl>
+                <div class="k-codeblock" data-label="HTML"><pre><code>&lt;!-- từ window.COURSE --&gt;
+&lt;aside class="k-sidebar" data-k-page="course"&gt;&lt;/aside&gt;
+
+&lt;!-- mục lục của trang: h2, h3, ô gallery --&gt;
+&lt;aside class="k-sidebar" data-k-page="toc"&gt;&lt;/aside&gt;
+
+&lt;!-- viết tay --&gt;
+&lt;aside class="k-sidebar" data-k-page aria-label="Guides"&gt;
+  &lt;ul&gt;&lt;li&gt;&lt;a href="index.html"&gt;Overview&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;Basics&lt;ul&gt;&lt;li data-n="01"&gt;&lt;a href="setup.html"&gt;Setup&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;&lt;/ul&gt;
+&lt;/aside&gt;</code></pre></div>
+                <h3 lang="en">Inside a frame</h3>
+                <p>Cột bên trong một khung của bài: chứa cây, danh sách hay nội dung bất kỳ. Thu gọn bằng nút ở đầu cột, kéo mép để đổi bề rộng. Màn hẹp thì thành tấm trượt từ trái.</p>
                 <div class="k-specimen" data-files="css/components/sidebar.css · js/components/sidebar.js · tree.js">
                   <div class="k-variant k-variant--stack" data-label="File explorer">
                     <div class="k-sidebar-layout k-sidebar-layout--framed">
@@ -222,6 +227,26 @@
                       </div>
                     </div>
                   </div>
+                  <div class="k-variant k-variant--stack" data-label="Link list">
+                    <div class="k-sidebar-layout k-sidebar-layout--framed" style="--k-sidebar-h: 330px; --k-sidebar-w: 240px">
+                      <aside class="k-sidebar" id="demo-course" aria-label="Course">
+                        <div class="k-sidebar__body">
+                          <ul class="k-sidenav">
+                            <li><a href="#sidebar">Roadmap</a></li>
+                            <li>How networks learn
+                              <ul>
+                                <li data-n="01"><a href="#sidebar">Neural Network</a></li>
+                                <li data-n="02"><a href="#sidebar" aria-current="true">Backpropagation</a></li>
+                                <li data-n="03"><a href="#sidebar">Optimizers</a></li>
+                              </ul>
+                            </li>
+                            <li data-sep><a href="#sidebar">Glossary</a></li>
+                          </ul>
+                        </div>
+                      </aside>
+                      <div class="k-sidebar-layout__main"><p>Danh sách <code>ul.k-sidenav</code>, cùng loại với cột của cả trang: số, nhóm, vạch ngăn, mục đang đứng.</p></div>
+                    </div>
+                  </div>
                   <div class="k-variant k-variant--stack" data-label="Hidden until opened">
                     <div class="k-sidebar-layout k-sidebar-layout--framed" style="--k-sidebar-h: 260px; --k-sidebar-w: 220px">
                       <aside class="k-sidebar" id="demo-outline" aria-label="Outline" data-k-sidebar="hide" data-k-off>
@@ -242,8 +267,10 @@
                 <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
                   <thead><tr><th>Class / attribute</th><th>Effect</th></tr></thead>
                   <tbody>
+                    <tr><td><code>data-k-page</code></td><td>Cột của cả trang: <code>course</code>, <code>toc</code>, hoặc trống khi viết tay. Phím Ctrl / ⌘ + B.</td></tr>
+                    <tr><td><code>ul.k-sidenav</code></td><td>Danh sách link; <code>data-n</code> số, <code>data-sep</code> vạch ngăn, <code>data-k-fold</code> nhóm gập được.</td></tr>
                     <tr><td><code>.k-sidebar-layout--framed</code></td><td>Khung có viền, cao <code>--k-sidebar-h</code> (440px).</td></tr>
-                    <tr><td><code>.k-sidebar-layout--page</code></td><td>Cột của cả trang, dính dưới thanh trên.</td></tr>
+                    <tr><td><code>.k-sidebar-layout--page</code></td><td>Cột dính dưới thanh trên, trong khung tự viết.</td></tr>
                     <tr><td><code>data-k-sidebar="hide"</code></td><td>Thu gọn thì ẩn hẳn; mặc định còn một thanh hẹp.</td></tr>
                     <tr><td><code>.k-sidebar__rail</code></td><td>Nút của riêng thanh hẹp (tuỳ chọn).</td></tr>
                     <tr><td><code>data-k-sidebar-toggle="id"</code></td><td>Trên nút: mở, thu gọn; màn hẹp thì mở tấm trượt.</td></tr>
@@ -1571,7 +1598,6 @@
         </section>
       </article>
     </main>
-    <aside class="k-toc" data-k-toc></aside>
   </div>
 
   <footer class="k-footer"><div class="k-footer__in">

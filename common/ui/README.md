@@ -87,7 +87,7 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | nav | `.k-nav` | `js/components/nav.js` |
 | scroll-progress | `.k-progress`, `.k-fab`, `[data-k-toc]` | `js/components/scroll-progress.js` |
 | toc | `[data-k-toc]` | `js/components/toc.js` |
-| sidebar | `.k-sidebar` | `js/components/sidebar.js` |
+| sidebar | `.k-sidebar`, `.k-sidenav`; trang có cột trái thì chạy ngay khi DOM sẵn sàng, trước nội dung JSON | `js/components/sidebar.js` |
 | tree | `.k-tree` | `js/components/tree.js` |
 | tooltip | `.term`, `[data-term]`, `[data-tip]` | `js/components/tooltip.js` |
 | expand | `details.k-details`, `details.k-reveal`, `[data-k-expand-all]` | `js/components/expand.js` |
@@ -156,7 +156,7 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 | `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` (riêng `matrix.css` đi với `js/viz/matrix.js`) |
 | `css/utilities/utilities.css` | lớp một việc, luật in |
 | `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap`, `data-k-hub` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
-| `js/core/` | `dom.js`, `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `loader.js` (bản đồ markup → module) |
+| `js/core/` | `dom.js`, `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `sidenav.js` (danh sách link của cột trái, dựng trước lần vẽ đầu), `loader.js` (bản đồ markup → module) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
 | `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
@@ -206,7 +206,7 @@ Dùng khi viết chữ trong bài: chỉ cần thẻ HTML thường bên trong `
 
 ## Layout and navigation <!-- #cat-layout -->
 
-Khung của một trang: thanh trên, cột đọc, mục lục, mục, chuyển chương, chân trang, cây file, cột bên.
+Khung của một trang: thanh trên, cột trái, cột đọc, mục lục, mục, chuyển chương, chân trang, cây file, cột bên.
 
 ### App shell — `layout.css`, `nav.css`, `nav.js`, `scroll-progress.js` <!-- #shell -->
 
@@ -219,18 +219,13 @@ Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên 
 <header class="k-nav">
   <nav class="k-nav__in" aria-label="Primary">
     <a class="k-brand" href="…"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ Page</span></a>
-    <ul class="k-nav__links"><li><a class="k-nav__link" href="…">Roadmap</a></li>
-      <li><button class="k-nav__link" type="button" data-k-nav-toggle>Chapters …</button></li></ul>
+    <ul class="k-nav__links"><li><a class="k-nav__link" href="…">Glossary</a></li></ul>
     <span class="k-nav__spacer"></span>
-    <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">…</button>
-    <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">…</button>
+    <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
   </nav>
-  <div class="k-nav__panel" hidden><div class="k-nav__panel-in">
-    <ul class="k-nav__panel-links">…link lặp lại cho điện thoại…</ul>
-    <ol class="k-nav__chapters" data-k-chapters></ol>
-  </div></div>
   <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
 </header>
+<aside class="k-sidebar" data-k-page="course"></aside>
 <div class="k-page">
   <main class="k-main" id="main"><article class="k-article">…</article></main>
   <aside class="k-toc" data-k-toc></aside>
@@ -238,23 +233,67 @@ Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên 
 <footer class="k-footer"><div class="k-footer__in">…</div></footer>
 ```
 
-**Tuỳ chọn**
-
 | Markup | Effect |
 |---|---|
-| `nav.k-nav__in[aria-label=Primary]` | landmark điều hướng chính (trang cũ dùng `div.k-nav__in` thì kit tự gắn `role=navigation`) |
-| `data-k-nav-toggle` | mở / đóng `.k-nav__panel`; Esc, bấm ra ngoài thì đóng |
-| `[data-k-chapters]` | điền danh sách chương từ `window.COURSE` |
-| `.k-progress` | vạch tiến độ đọc 2px (`--k-progress` 0–1 trên `<html>`), chỉ hiện ≥ 1100px |
+| `aside.k-sidebar[data-k-page]` | cột trái, nút ẩn / hiện ở đầu thanh trên: mục Page sidebar |
+| `.k-nav__links` | link ngang; ≤ 760px nằm ở cuối tấm trượt của cột trái |
+| `nav.k-nav__in[aria-label=Primary]` | landmark điều hướng chính (`div.k-nav__in` thì kit tự gắn `role=navigation`) |
+| `.k-progress` | vạch tiến độ đọc 2px (`--k-progress` 0–1 trên `<html>`); trang có mục lục phải thì chỉ ≥ 1100px |
 | `.k-page--wide` | bỏ cột đọc hẹp |
 | `.k-wrap` | khổ rộng cho trang không có mục lục |
 
-- ≤ 760px: link ngang ẩn, nút Menu hiện; trang có mục lục thì bảng Menu có thêm nút `On this page`.
+- Trang không có cột trái: `button.k-nav__menu-btn[data-k-nav-toggle]` ở cuối thanh trên mở `div.k-nav__panel[hidden]` > `.k-nav__panel-in` >
+  `ul.k-nav__panel-links` ở màn ≤ 760px. Đừng dùng cùng lúc với cột trái.
 - Link trỏ đúng trang đang mở có `aria-current="page"`.
-- Màn cảm ứng: mọi link của thanh trên, bảng Menu cao ≥ 44px.
+- Màn cảm ứng: mọi link của thanh trên cao ≥ 44px.
 - Mở trang bằng `#neo`: `core/anchor.js` canh lại đích (dưới thanh trên) khi trang còn cao thêm (KaTeX, viz, font) trong 4 giây đầu,
   dừng khi người đọc tự cuộn. Độ lệch đặt một chỗ: `html { scroll-padding-top }`; đừng thêm `scroll-margin-top`.
 - API: `Kit.scrollProgress.value()` (0–1).
+
+### Page sidebar — `sidebar.css`, `sidenav.css`, `core/sidenav.js`, `sidebar.js` <!-- #page-sidebar -->
+
+Demo: [kit.html#sidebar](../../kit.html#sidebar)
+
+Dùng cho cột trái của cả trang: danh sách chương, danh mục, mục lục dài. Một thẻ, ngay sau thanh trên, con trực tiếp của `body`; kit dựng danh sách,
+nút ẩn / hiện, tấm trượt.
+
+```html
+<aside class="k-sidebar" data-k-page="course"></aside>
+
+<!-- hoặc danh sách viết tay -->
+<aside class="k-sidebar" data-k-page aria-label="Guides">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li>Basics
+      <ul><li data-n="01"><a href="setup.html">Setup</a></li><li data-n="02"><a href="run.html">First run</a></li></ul></li>
+    <li data-sep><a href="glossary.html">Glossary</a></li>
+  </ul>
+</aside>
+```
+
+| Markup | Effect |
+|---|---|
+| `data-k-page="course"` | từ `window.COURSE`: Roadmap, chương theo `parts`, rồi `links` |
+| `data-k-page="toc"` | mục lục của trang: h2 → h3 → ô của lưới gallery, gập được, tô mục đang đọc. Thay cho `.k-toc`, đừng dùng cả hai |
+| `data-k-open-groups` | (`toc`) mọi nhóm h2 mở sẵn; không có thì nhóm đang đọc tự mở |
+| `data-k-page` trống | danh sách viết tay ở trong, hoặc cây `.k-tree` trong `.k-sidebar__body` |
+| `aria-label`, `data-title` | tên cột, và tên ở đầu tấm trượt |
+| trên `li`: `data-n="01"`, `data-sep`, `data-off` | số đứng trước; vạch ngăn phía trên; mục chưa có, chữ mờ |
+| trên `ul` ngoài cùng: `data-k-fold`; trên `li`: `data-open` | nhóm gập được; nhóm mở sẵn |
+
+| Width | Page with `.k-toc` | Page without `.k-toc` |
+|---|---|---|
+| đủ chỗ: cột đứng bên trái | ≥ 1240px | ≥ 1080px |
+| chật: ẩn, nút mở tấm trượt trái đè lên trang | < 1240px | < 1080px |
+
+- Ngưỡng là bề rộng để chữ còn ≥ 664px (có mục lục phải) hoặc đủ 740px (một cột). Đổi ở `sidebar.css`, một chỗ; JS đọc `--k-dock`.
+- Nút ở đầu thanh trên, kit tự chèn, cùng một nút ở mọi khổ. Phím: Ctrl / ⌘ + B. Esc, bấm ra ngoài, chọn một link thì tấm trượt đóng.
+- Người đọc ẩn cột thì nhớ ở `localStorage['hub-side']`, chung cho mọi page; mở tấm trượt không đổi lựa chọn ấy. `kit.js` áp trước lần vẽ đầu.
+- Link của thanh trên đã có trong cột thì ẩn khi cột đang hiện.
+- Chỗ cuộn và nhóm đang mở nhớ trong phiên; mục đang đứng luôn trong tầm nhìn.
+- Bề rộng cột: token `--side-w` (256px).
+- `ul.k-sidenav` dùng được trong mọi `.k-sidebar` khác. API: `Kit.sidebar.*` với id `k-side`; `Kit.sidenav.list(items)`, `build(ul)`, `fill(box, items)`.
+  `items`: `{title, href, n, open, sep, off, children}`.
 
 ### Theme toggle — `theme.js`, `theme-toggle.css` <!-- #theme -->
 
@@ -289,6 +328,7 @@ Dùng cho trang dài: danh sách "On this page" bên phải, tô mục đang đ�
 - Mục đang đọc: đo phần tử link nhảy tới (section khi link trỏ id của `section.k-section`, không thì tiêu đề).
 - < 1100px: vòng % đã đọc `.k-fab` (kit tự thêm) nằm trong thanh trên, trước nút Menu — không che nội dung, popup phủ lên nó; bấm mở
   mục lục trong tấm đáy. Trang không có `.k-nav`: vòng nổi góc phải dưới.
+- Trang đã có cột trái là mục lục (`data-k-page="toc"`): bỏ `.k-toc`, không có vòng `.k-fab`.
 - API: `Kit.toc.rebuild()` dựng lại sau khi đổi tiêu đề; `Kit.toc.refresh()` chỉ tô lại mục đang đọc.
 
 ### Sections and levels — `layout.css`, `badge.css` <!-- #sections -->
@@ -382,7 +422,7 @@ Dùng cho danh sách folder, file; hoặc danh mục nhiều cấp.
 
 Demo: [kit.html#sidebar](../../kit.html#sidebar)
 
-Dùng khi cần một cột bên chứa cây, mục lục hay nội dung bất kỳ, thu gọn được.
+Dùng khi cần một cột bên trong một khung của bài: chứa cây, danh sách hay nội dung bất kỳ, thu gọn được. Cột trái của cả trang: mục Page sidebar.
 
 ```html
 <div class="k-sidebar-layout k-sidebar-layout--framed">
@@ -399,7 +439,7 @@ Dùng khi cần một cột bên chứa cây, mục lục hay nội dung bất k
 | Markup | Effect |
 |---|---|
 | `.k-sidebar-layout--framed` | khung có viền, cao `--k-sidebar-h` (440px) |
-| `.k-sidebar-layout--page` | cột của cả trang, dính dưới thanh trên |
+| `.k-sidebar-layout--page` | cột dính dưới thanh trên, trong khung tự viết; cột trái của cả trang thì dùng `data-k-page` (mục Page sidebar) |
 | `--k-sidebar-w` trên `.k-sidebar-layout` | bề rộng ban đầu (264px) |
 | `data-k-sidebar="hide"` | thu gọn thì ẩn hẳn, cần một nút mở; mặc định còn thanh hẹp |
 | `button[data-k-sidebar-toggle="id"]` | nút thu gọn / mở, đặt ở đâu trên trang cũng được |
@@ -1359,10 +1399,11 @@ window.COURSE = {
   home: 'index.html', title: 'LLM Foundations',
   parts: [{ id: 'learn', title: 'How networks learn', desc: '…' }],
   chapters: [{ num: '01', slug: 'neural-network', part: 'learn', href: 'chapters/01-neural-network.html',
-               title: 'Neural Network', vi: 'Mạng nơ-ron', blurb: '…', stars: 5, ready: true, tags: [], thumb: 'network' }]
+               title: 'Neural Network', vi: 'Mạng neuron', blurb: '…', stars: 5, ready: true, tags: [], thumb: 'network' }],
+  links: [{ title: 'Glossary', href: 'glossary.html' }]   // tuỳ chọn: đứng sau các chương trong cột trái
 };
 ```
-`ready: false`: thẻ viền đứt, không bấm được, pager bỏ qua.
+`ready: false`: thẻ viền đứt, không bấm được, pager bỏ qua, chữ mờ trong cột trái.
 
 ### Hub data (`window.HUB`, `data/collection.js`) <!-- #hub-data -->
 
