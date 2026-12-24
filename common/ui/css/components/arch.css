@@ -1,12 +1,12 @@
 /* SƠ ĐỒ KIẾN TRÚC — chồng khối theo luồng dữ liệu (Transformer, ResNet, MoE…). Chỉ CSS; JS của trang dựng / đổi trạng thái.
    div.k-arch > div.k-arch__col (> p.k-arch__title) > các phần tử theo thứ tự luồng:
      div.k-arch__box (> b tên, span chú thích, span.k-arch__shape bên phải), span.k-arch__arrow (mũi tên ↓ giữa hai khối),
-     div.k-arch__group[data-repeat="× N"] (khung nét đứt cho phần lặp), div.k-arch__res[data-label="residual"] (đường tắt bên trái),
+     div.k-arch__group[data-repeat="× N"] (khung nét đứt cho phần lặp), div.k-arch__res[data-label="residual"] (đường tắt bên trái, chữ dọc),
      div.k-arch__add (nút ⊕ cộng residual).
    Nhiều cột cạnh nhau (encoder | decoder): .k-arch--cols. Trạng thái: .is-on (đang nói tới), .is-dim (mờ), [hidden].
    Màu chấm trước tên: style="--c: var(--c3)" trên .k-arch__box. */
 .k-arch { display: grid; gap: var(--s4); margin: 0; }
-.k-arch--cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); align-items: end; }
+.k-arch--cols { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); align-items: start; }
 .k-arch__col { display: flex; flex-direction: column; align-items: stretch; gap: 0; min-width: 0; }
 .k-arch__title { margin: 0 0 var(--s2) !important; color: var(--ink-3); font: 600 var(--fs-xs)/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .k-arch__box {
@@ -19,19 +19,46 @@
 .k-arch__box > b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c, var(--ink-4)); vertical-align: 1px; }
 .k-arch__shape { margin-left: auto; color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); white-space: nowrap; }
 .k-arch__box--io { border-style: dashed; background: transparent; }
-.k-arch__arrow { display: block; height: 18px; color: var(--ink-4); font: 600 12px/18px var(--mono); text-align: center; }
-.k-arch__arrow::before { content: "↓"; }
+/* Mũi tên trên trục: vẽ bằng mask (nét 1.5px, cao trọn khoảng hở) để nối liền khối trên với khối dưới, và đường tắt rẽ ra đúng từ trục. */
+.k-arch__arrow { display: block; height: 18px; }
+.k-arch__arrow::before, .k-arch__group:has(> .k-arch__res:first-child)::before {
+  content: ""; display: block; width: 10px; height: 18px; margin-inline: auto; background: var(--ink-4);
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='18' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 0v16M1.6 12.8 5 16.2l3.4-3.4'/%3E%3C/svg%3E");
+  -webkit-mask: var(--m) center / 10px 18px no-repeat; mask: var(--m) center / 10px 18px no-repeat;
+}
 .k-arch__group { position: relative; display: flex; flex-direction: column; padding: var(--s5) var(--s3) var(--s3); border: 1px dashed var(--ink-4); border-radius: var(--r); transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
 .k-arch__group[data-repeat]::after {
   content: attr(data-repeat); position: absolute; top: 6px; right: var(--s3);
   color: var(--ink-3); font: 650 var(--fs-xs)/1.2 var(--mono);
 }
-.k-arch__res { position: relative; display: flex; flex-direction: column; padding-left: 22px; }
-.k-arch__res::before { content: ""; position: absolute; top: -9px; bottom: 14px; left: 6px; width: 10px; border-top: 1.5px solid var(--ink-4); border-bottom: 1.5px solid var(--ink-4); border-left: 1.5px solid var(--ink-4); }
-.k-arch__res[data-label]::after { content: attr(data-label); position: absolute; top: 50%; left: -2px; color: var(--ink-3); font: 500 10px/1 var(--mono); transform: rotate(-90deg) translateX(50%); transform-origin: left top; white-space: nowrap; }
-.k-arch__add { display: grid; place-items: center; align-self: center; width: 26px; height: 26px; border: 1.5px solid var(--ink-3); border-radius: 50%; background: var(--surface); color: var(--ink); font: 700 15px/1 var(--mono); }
+/* Đường tắt: lưới ba cột [ray | khối | ray]. Hai ray rộng bằng nhau nên khối, mũi tên trong nhóm và mũi tên ngoài nhóm thẳng một trục.
+   ::before vẽ đường: rẽ khỏi trục phía trên khối đầu, đi xuống trong ray trái, vào nút ⊕ (chân đường = hàng của ⊕, dù ⊕ đứng cuối hay giữa).
+   ::after là chữ dọc, căn giữa theo chính đường ấy. */
+.k-arch__res { --rail: 32px; --rail-x: 20px; --rail-end: -1; position: relative; display: grid; grid-template-columns: var(--rail) minmax(0, 1fr) var(--rail); }
+.k-arch__res:not([data-label]) { --rail: 18px; --rail-x: 6px; }
+.k-arch__res > * { grid-column: 2; }
+.k-arch__res:has(> .k-arch__add:nth-child(2)) { --rail-end: 3; }
+.k-arch__res:has(> .k-arch__add:nth-child(3)) { --rail-end: 4; }
+.k-arch__res:has(> .k-arch__add:nth-child(4)) { --rail-end: 5; }
+.k-arch__res:has(> .k-arch__add:nth-child(5)) { --rail-end: 6; }
+.k-arch__res:has(> .k-arch__add:nth-child(7)) { --rail-end: 8; }
+.k-arch__res:has(> .k-arch__add:nth-child(9)) { --rail-end: 10; }
+.k-arch__res::before, .k-arch__res[data-label]::after { position: absolute; top: -9px; bottom: 13px; grid-row: 1 / var(--rail-end); }   /* absolute: khung chứa là đúng vùng lưới 1 → ⊕ */
+.k-arch__res::before {
+  content: ""; grid-column: 1 / 3; left: var(--rail-x); width: calc(50% + var(--rail) / 2 - var(--rail-x)); pointer-events: none;
+  --l: linear-gradient(var(--ink-4), var(--ink-4)) no-repeat;
+  background: var(--l) 0 0 / 100% 1.5px, var(--l) 0 0 / 1.5px 100%, var(--l) 0 100% / calc(100% - 13px) 1.5px;
+}
+.k-arch__res[data-label]::after {
+  content: attr(data-label); grid-column: 1; left: 0; display: flex; align-items: center; justify-content: center; color: var(--ink-3);
+  font: 500 var(--fs-2xs)/13px var(--mono); white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg);
+}
+/* Nhóm mở đầu bằng đường tắt: thêm mũi tên trục ở đầu nhóm để đường tắt có chỗ rẽ ra. */
+.k-arch__group:has(> .k-arch__res) { padding-inline: var(--s2); }
+.k-arch__group:has(> .k-arch__res:first-child) { padding-top: 0; }
+.k-arch__add { display: grid; place-items: center; align-self: center; justify-self: center; width: 26px; height: 26px; border: 1.5px solid var(--ink-3); border-radius: 50%; background: var(--surface); color: var(--ink); font: 700 15px/1 var(--mono); }
 .k-arch__add::before { content: "+"; }
-.k-arch .is-on { border-color: var(--accent-strong); background: var(--accent-soft); }
-.k-arch .k-arch__box.is-on { box-shadow: 0 0 0 1px var(--accent-strong); }
+.k-arch .is-on { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.k-arch .k-arch__box--io.is-on { border-style: solid; }
 .k-arch .is-dim { opacity: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .k-arch__box, .k-arch__group { transition: none; } }
