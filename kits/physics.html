@@ -236,6 +236,42 @@
               </div>
               <p><a href="../kit-reference.html?field=physics#circuit" lang="en">Full API reference</a></p>
             </template>
+            <template id="field" data-title="Field lines" data-thumb="phys-field" data-keywords="dien truong duong suc dien tich dang the dien the coulomb luong cuc electric field charge dipole equipotential potential">
+              <p>Đường sức và đường đẳng thế của các điện tích điểm. Kéo điện tích hoặc kéo điểm đo; phím mũi tên cũng được.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Dipole" data-files="fields/physics/js/field.js · fields/physics/css/field.css">
+                <figure class="k-viz k-phys-field">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Field lines</span>Two opposite charges</h3></header>
+                  <script type="application/json">
+                  {
+                    "charges": [
+                      { "q": 2, "x": -2.5, "y": 0 },
+                      { "q": -2, "x": 2.5, "y": 0 }
+                    ],
+                    "probe": { "x": 0, "y": 1.6 }
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Đường sức đi từ điện tích dương sang điện tích âm và luôn cắt vuông góc đường đẳng thế. Chỗ đường sức dày là chỗ trường mạnh.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Unequal charges, with a slider">
+                <figure class="k-viz k-phys-field">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Field lines</span>Where does the field vanish?</h3></header>
+                  <script type="application/json">
+                  {
+                    "charges": [
+                      { "q": 1, "x": -2, "y": 0 },
+                      { "q": { "value": 4, "min": -4, "max": 4, "step": 1 }, "x": 2.5, "y": 0 }
+                    ],
+                    "probe": { "x": 0.5, "y": 1 },
+                    "potential": false,
+                    "lines": 10
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Hai điện tích cùng dấu: có một điểm nằm giữa mà trường bằng 0, gần điện tích nhỏ hơn. Kéo điểm đo tới đó, hoặc đổi dấu q₂ để điểm ấy chạy ra ngoài.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=physics#field" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

@@ -168,3 +168,29 @@ Dùng cho mạch một chiều nối tiếp, song song. Ký hiệu theo IEC 6061
 - Dòng vẽ theo chiều quy ước. `Potential` tô dây theo điện thế, lấy cực − làm 0 V.
 - Ampe kế, dây nối: 0 Ω. Vôn kế: điện trở vô cùng lớn; đặt nó như một nhánh song song với phần tử cần đo. Bóng đèn có điện trở không đổi.
 - Không vẽ được mạch cầu, mạch nhiều pin.
+
+### Field lines — `css/field.css`, `js/field.js` <!-- #field -->
+
+Demo: [kits/physics.html#field](../../../../kits/physics.html#field)
+
+Dùng cho điện trường của một tới sáu điện tích điểm trong chân không.
+
+```html
+<figure class="k-viz k-phys-field">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Field lines</span>Three charges</h3></header>
+  <script type="application/json">
+  { "charges": [{ "q": 1, "x": -3, "y": -1 }, { "q": 1, "x": 3, "y": -1 }, { "q": -2, "x": 0, "y": 1.5 }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `charges[]` | `q` (nC), `x`, `y` (cm), gốc ở giữa hình; kéo được bằng chuột, ngón tay, phím mũi tên |
+| `probe` | `{x, y}`: điểm đo lúc đầu |
+| `width` | bề rộng vùng nhìn, cm (mặc định 12) |
+| `lines` | số đường sức của điện tích nhỏ nhất (mặc định 12, màn hẹp 8); điện tích lớn gấp mấy thì nhiều đường gấp bấy nhiêu |
+| `potential` | `false`: tắt đường đẳng thế lúc mở |
+
+- Trường tính trong không gian ba chiều, vẽ mặt cắt chứa các điện tích. V = 0 ở vô cực. Hai đường đẳng thế liền nhau có V gấp đôi nhau; đường đậm là V = 0.
+- Độ dài mũi tên ở điểm đo nén theo thang log; độ lớn thật đọc ở số dưới hình.

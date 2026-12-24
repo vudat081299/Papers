@@ -49,6 +49,19 @@ Kit.thumbs.add(function (d) {
         C(131, 28, 16, { f: 'a', fo: .2, k: 'k-th-halo' }) + C(131, 28, 9.5, { f: 'card', s: 'ink', w: 1.7 }) + P('M124.300 21.300l13.400 13.400M137.700 21.300l-13.400 13.400', w) + res(58, 28) + res(131, 68) +
         tb(50, 14.500, 16, 'ink') + tb(125, 83, 12, 'ink') + C(98, 28, 2.8, { f: 'ink' }) + C(164, 28, 2.8, { f: 'ink' }) +
         R(94, 94, 10, 22, 0, { f: 'card' }) + line(94.500, 94, 94.500, 118, 'ink', 2) + line(103, 100, 103, 112, 'ink', 4);
+    },
+    'phys-field': function () {   // lưỡng cực: đường sức lần theo E thật, đẳng thế gần đúng là họ đường tròn quanh hai điện tích
+      var a = 38, X = 100, Y = 64, s = '';
+      function E(x, y) { var p = x - X + a, q = x - X - a, u = y - Y, m = Math.pow(p * p + u * u, -1.5), n = Math.pow(q * q + u * u, -1.5), ex = p * m - q * n, ey = u * m - u * n, r = Math.hypot(ex, ey); return [ex / r, ey / r]; }
+      function trace(th, from) {   // from 1: từ điện tích dương theo chiều E; -1: từ điện tích âm ngược chiều E
+        var x = X - from * a + 8 * Math.cos(th), y = Y + 8 * Math.sin(th), p = [[x, y]], i, e;
+        for (i = 0; i < 400 && x > 14 && x < 186 && y > 12 && y < 116 && (i < 6 || Math.hypot(x - X - from * a, y - Y) > 8); i++) { e = E(x, y); e = E(x + from * e[0] * .75, y + from * e[1] * .75); x += from * e[0] * 1.5; y += from * e[1] * 1.5; p.push([x, y]); }
+        i = Math.round(p.length * (Math.hypot(x - X - from * a, y - Y) > 9 ? .62 : .5)); e = E(p[i][0], p[i][1]);
+        return P('M' + p.map(function (q) { return D(q[0], q[1]); }).join('L'), { s: 'g4', w: 1.5 }) + tip(p[i][0] + 2.5 * e[0], p[i][1] + 2.5 * e[1], Math.atan2(e[1], e[0]), 'g4', 5.5);
+      }
+      map([2, 3.4], function (k) { map([1, -1], function (g) { s += C(X + g * a * (k * k + 1) / (k * k - 1), Y, 2 * a * k / (k * k - 1), { s: 'mute', w: .9, f: 'none' }); return ''; }); return ''; });
+      s += line(X, 12, X, 116, 'mute', 1.2) + map([0, .5, -.5, 1.02, -1.02, 1.6, -1.6, 2.3, -2.3, Math.PI], function (t) { return trace(t, 1); }) + map([1.6, -1.6, 2.3, -2.3, Math.PI], function (t) { return trace(Math.PI - t, -1); });
+      return s + C(X - a, Y, 9, { f: 'a', s: 'card', w: 1.6 }) + C(X + a, Y, 9, { f: 'g5', s: 'card', w: 1.6 }) + P(D('M', X - a - 4, Y, 'h8M', X - a, Y - 4, 'v8M', X + a - 4, Y, 'h8'), { s: 'card', w: 2 });
     }
   };
 });
