@@ -73,8 +73,9 @@
 .is-wrong > .k-num { --num-c: var(--danger); --num-bg: var(--danger); --num-ink: var(--surface); }
 
 /* DẢI TIẾN ĐỘ: mỗi câu, mỗi thẻ một đoạn */
-.k-segs { display: flex; gap: 3px; }
-.k-segs > i { flex: 1; height: 5px; border-radius: var(--r-2xs); background: var(--line); transition: background var(--dur) var(--ease); }
+/* --n: số đoạn (JS đặt) */
+.k-segs { --gap: calc(round(up, 3px, var(--px)) + .01px); display: flex; gap: var(--gap); }
+.k-segs > i { flex: none; width: round(down, (100% - (var(--n, 1) - 1) * var(--gap)) / var(--n, 1), var(--px)); height: 5px; border-radius: var(--r-2xs); background: var(--line); transition: background var(--dur) var(--ease); }
 .k-segs > .is-good { background: var(--accent-2); }
 .k-segs > .is-part { background: linear-gradient(90deg, var(--accent-2) 50%, var(--viz-hot) 0); }
 .k-segs > .is-bad { background: var(--viz-hot); }

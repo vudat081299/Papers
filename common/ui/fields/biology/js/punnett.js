@@ -84,7 +84,7 @@ Kit.define('bio-punnett', function (Kit) {
     function results(t, total) {
       var gs = t.gs, ps = t.ps, P = order.concat(Object.keys(ps)).filter(function (p, i, all) { return ps[p] && all.indexOf(p) === i; }), pn = P.map(function (p) { return ps[p]; });
       var K = Object.keys(gs).sort(), kn = K.map(function (k) { return gs[k].n; });
-      var bar = Kit.h('div', { class: 'k-bio-punnett__bar', 'aria-hidden': 'true' }, P.map(function (p) { return Kit.h('span', { style: '--c: ' + color(p) + '; flex: ' + ps[p] }); }));
+      var bar = Kit.h('div', { class: 'k-bio-punnett__bar', 'aria-hidden': 'true', style: '--gaps: ' + (P.length - 1) }, P.map(function (p) { return Kit.h('span', { style: '--c: ' + color(p) + '; --w: ' + ps[p] / V.sum(P.map(function (x) { return ps[x]; })) }); }));
       var ph = Kit.h('div', null, [bar, Kit.h('ul', { class: 'k-bio-punnett__ph' }, P.map(function (p) {
         var btn = Kit.h('button', { type: 'button', 'aria-pressed': 'false' }, [Kit.h('span', { class: 'k-swatch', style: '--c: ' + color(p) }), Kit.h('span', null, p), Kit.h('b', null, ps[p] + '/' + total), Kit.h('span', { class: 'k-muted' }, +(ps[p] / total * 100).toFixed(2) + '%')]);
         btn.__p = p;

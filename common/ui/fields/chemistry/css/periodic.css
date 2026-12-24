@@ -1,8 +1,9 @@
 /* PERIODIC TABLE — lưới nút HTML; màu ô = --c pha --p % vào nền thẻ. JS: js/periodic.js */
 .k-chem-periodic { --k-reserve: 676px; }
 .k-chem-periodic__stage { display: grid; gap: var(--s3); }
-.k-chem-periodic__scroll { min-width: 0; margin: calc(-1 * var(--s1)); padding: var(--s1); overflow-x: auto; }
-.k-chem-periodic__grid { display: grid; grid-template-columns: 14px repeat(var(--n), minmax(34px, 1fr)); grid-template-rows: 16px repeat(7, 42px) 10px repeat(2, 42px); gap: 2px; min-width: 100%; width: max-content; }
+.k-chem-periodic__scroll { min-width: 0; margin: calc(-1 * var(--s1)); padding: var(--s1); overflow-x: auto; container-type: inline-size; }
+/* Cột, hàng và khe đều tròn điểm ảnh thật; phần dư dồn vào cột số chu kỳ */
+.k-chem-periodic__grid { --gap: calc(round(up, 2px, var(--px)) + .01px); --row: round(42px, var(--px)); --min: 34px; --col: max(round(up, var(--min), var(--px)), round(down, (100cqw - 14px - var(--n) * var(--gap)) / var(--n), var(--px))); display: grid; grid-template-columns: max(14px, 100cqw - var(--n) * (var(--col) + var(--gap))) repeat(var(--n), var(--col)); grid-template-rows: 16px repeat(7, var(--row)) 10px repeat(2, var(--row)); gap: var(--gap); width: max-content; }
 .k-chem-periodic__no { align-self: center; color: var(--ink-3); font: 500 11px/1 var(--mono); text-align: center; }
 .k-chem-periodic__el, .k-chem-periodic__f, .k-chem-periodic__tile { border: 1px solid color-mix(in oklab, var(--c) 34%, var(--viz-edge)); border-radius: var(--r-box); background: color-mix(in oklab, var(--c) var(--p), var(--viz-card)); color: var(--ink); }
 .k-chem-periodic__el { --ring-gap: 0px; position: relative; display: grid; align-content: center; justify-items: center; gap: 1px; min-width: 0; padding: 0; line-height: 1; transition: opacity var(--dur) var(--ease), background var(--dur) var(--ease); }
@@ -15,9 +16,9 @@
 @media (hover: hover) { .k-chem-periodic__el:not([aria-pressed=true]):hover { z-index: 1; border-color: var(--ink-3); box-shadow: 0 0 0 1px var(--ink-3); } }
 .k-chem-periodic__f { display: grid; place-items: center; border-style: dashed; color: var(--ink-2); font: 500 11px/1.1 var(--sans); text-align: center; }
 /* Bản rút gọn, hơn 9 nhóm: ô cỡ thường, chỉ các hàng đã chọn */
-.k-chem-periodic__grid--part { grid-template-rows: 16px; grid-auto-rows: 42px; }
+.k-chem-periodic__grid--part { grid-template-rows: 16px; grid-auto-rows: var(--row); }
 /* Bản rút gọn: ô rộng, có tên */
-.k-chem-periodic__grid--mini { grid-template-columns: 14px repeat(var(--n), minmax(0, 1fr)); grid-template-rows: 16px; grid-auto-rows: 58px; gap: 3px; width: auto; }
+.k-chem-periodic__grid--mini { --gap: calc(round(up, 3px, var(--px)) + .01px); --row: round(58px, var(--px)); --min: 0px; grid-template-rows: 16px; grid-auto-rows: var(--row); }
 .k-chem-periodic__grid--mini .k-chem-periodic__el b { font-size: 18px; }
 .k-chem-periodic__grid--mini .k-chem-periodic__el > span { overflow: hidden; max-width: 100%; padding: 0 2px; color: var(--ink-2); font: 500 11px/1.2 var(--sans); text-overflow: ellipsis; }
 /* Thẻ chi tiết */
@@ -59,8 +60,7 @@
   .k-chem-periodic__tile { width: 70px; }
   .k-chem-periodic__facts dl { column-gap: var(--s2); }
   .k-chem-periodic__facts dl > :nth-child(2) { grid-column: 1 / -1; order: -1; }   /* cấu hình electron dài: một hàng riêng */
-  .k-chem-periodic__grid--mini { gap: 2px; }
+  .k-chem-periodic__grid--mini { --gap: calc(round(up, 2px, var(--px)) + .01px); --row: round(48px, var(--px)); }
   .k-chem-periodic__grid--mini .k-chem-periodic__el > span { display: none; }
-  .k-chem-periodic__grid--mini { grid-auto-rows: 48px; }
   .k-chem-periodic__grid--mini .k-chem-periodic__el b { font-size: 16px; }
 }

@@ -104,7 +104,7 @@ html:not(.k-pointer) .k-svg circle.k-hot:focus-visible, html:not(.k-pointer) .k-
 .k-viz .is-dim { opacity: var(--dim); }
 .k-viz-tip { position: absolute; z-index: 5; padding: 4px 8px; border-radius: var(--r-xs); background: var(--ink); color: var(--bg); font: 500 12px/1.4 var(--mono); white-space: nowrap; pointer-events: none; transform: translate(-50%, calc(-100% - 8px)); }
 /* Hàng token / ô chữ (Tokenization, Attention…) */
-.k-tokens { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--s3) 0; }
+.k-tokens { display: flex; flex-wrap: wrap; gap: round(up, 4px, var(--px)); margin: var(--s3) 0; }
 .k-token {
   display: inline-flex; align-items: center; height: 28px; padding: 0 var(--s2);
   --ring-gap: 1px; border: 1px solid color-mix(in oklab, var(--c, var(--c1)) 62%, var(--viz-card)); border-radius: var(--r-box);
@@ -114,7 +114,7 @@ html:not(.k-pointer) .k-svg circle.k-hot:focus-visible, html:not(.k-pointer) .k-
 .k-token small { margin-left: 6px; color: var(--ink-2); font-size: 10px; }
 .k-token[aria-pressed=true] small { color: var(--ink); }
 /* Số ID nằm dưới token (.k-tokens--ids), con trỏ đang viết (.k-tokens__caret), token không tô (.k-token--plain). */
-.k-tokens--ids { gap: var(--s2) 5px; }
+.k-tokens--ids { gap: var(--s2) round(up, 5px, var(--px)); }
 .k-tokens--ids .k-token { position: relative; justify-content: center; min-width: 38px; margin-bottom: 18px; }
 .k-tokens--ids .k-token small { position: absolute; top: calc(100% + 4px); left: 50%; margin: 0; font-size: 11px; transform: translateX(-50%); }
 .k-tokens__caret { width: 2.5px; height: 28px; border-radius: 2px; background: var(--c2); }

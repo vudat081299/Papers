@@ -81,7 +81,7 @@ Kit.define('chem-electrons', function (Kit) {
         V.text(g, o.x - 6, cy + 4, o.n + C.L[o.l], { 'text-anchor': 'end', class: k ? 'k-chem-electrons__s is-on' : 'k-chem-electrons__s' });
         for (var i = 0; i < m; i++) {
           var up = k > i, down = k > m + i, bx = o.x + i * q;
-          V.el('rect', { x: bx + .5, y: o.y + .5, width: q - 1, height: bh - 1, rx: 4, class: 'k-chem-electrons__box' + (k ? ' is-on' : '') }, g);
+          V.el('rect', { x: bx + 1, y: o.y + .5, width: q - 2, height: bh - 1, rx: 4, class: 'k-chem-electrons__box' + (k ? ' is-on' : '') }, g);
           if (up) spin(bx + q * (down ? .34 : .5), 1, !down);
           if (down) spin(bx + q * .66, -1);
         }
@@ -98,7 +98,7 @@ Kit.define('chem-electrons', function (Kit) {
     }
     f.draw(function (w) {
       var W = Math.max(w, cols === 4 ? 520 : 0), n = cols === 4 ? 16 : 9, ax = 26, lab = 24, gap = W < 420 ? 4 : 14;
-      var q = Math.min(34, (W - ax - lab * cols - gap * (cols - 1)) / n), bh = Math.min(28, Math.max(22, q)), step = 7, pitch = bh + (cols === 4 ? 26 : 22), H = rows * pitch + 22;
+      var q = Kit.px(Math.min(34, (W - ax - lab * cols - gap * (cols - 1)) / n)), bh = Math.min(28, Math.max(22, q)), step = 7, pitch = bh + (cols === 4 ? 26 : 22), H = rows * pitch + 22;
       var x0 = ax + (W - ax - (q * n + lab * cols + gap * (cols - 1))) / 2, xs = [], x = x0;
       for (var l = 0; l < cols; l++) { xs.push(x + lab); x += lab + (2 * l + 1) * q + gap; }
       var cells = [];
@@ -108,6 +108,7 @@ Kit.define('chem-electrons', function (Kit) {
       svg = V.svg(wrap, { w: W, h: H, label: 'Orbital diagram' });
       if (W > w) { svg.style.width = W + 'px'; svg.style.maxWidth = 'none'; }
       wrap.replaceChildren(svg);
+      Kit.snap(svg, q);
       var a = V.el('g', null, svg);
       V.vector(a, x0 - 6, H - 8, x0 - 6, 14, { color: 'viz-axis' });
       if (H > 96) V.text(a, x0 - 12, H / 2, 'Filling order', { 'text-anchor': 'middle', class: 'k-t-muted', transform: 'rotate(-90 ' + (x0 - 12) + ' ' + H / 2 + ')', style: 'font-size: 11.5px' });

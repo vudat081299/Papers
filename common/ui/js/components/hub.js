@@ -81,7 +81,7 @@ Kit.define('hub', function (Kit) {
           arcs[main ? 1 : 0] += '<mask id="' + pen + '" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><path class="k-hub__pen' + main + '" pathLength="1" d="' + d + '"/></mask>'
             + '<path class="k-hub__arc' + main + '" mask="url(#' + pen + ')" d="' + d + '" stroke-width="' + (1.4 + w * 6.5).toFixed(2) + '" style="--w: ' + (w / max).toFixed(2) + '"/>';
         }
-        cards += '<rect class="k-hub__card' + main + '" x="' + (x(i) - 20.5).toFixed(1) + '" y="' + base + '" width="41" height="28" rx="7"/>';
+        cards += '<rect class="k-hub__card' + main + '" x="' + (pad + i * step - 20.5) + '" y="' + base + '" width="41" height="28" rx="7"/>';
       });
       var svg = Kit.h('div', { html: '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="k-hub__arcs">' + arcs.join('') + '</g>' + cards + '</svg>' }).firstChild;
       a.tokens.forEach(function (t, i) {
@@ -90,7 +90,7 @@ Kit.define('hub', function (Kit) {
         s.setAttribute('x', x(i)); s.setAttribute('y', base + 14); s.setAttribute('dy', '.35em'); s.setAttribute('text-anchor', 'middle');
         s.textContent = t; svg.appendChild(s);
       });
-      return svg;
+      return Kit.snap(svg, step);
     }
   };
 

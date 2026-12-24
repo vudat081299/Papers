@@ -37,7 +37,7 @@ Kit.thumbs.add(function (d) {
     'bio-codons': function () {   // bốn cột bốn hàng, mỗi ô bốn codon; một họ codon san hô
       return rep(3, function (r) { return rep(4, function (c) {
         var x = 16 + c * 43, y = 14 + r * 34, hot = r === 1 && c === 1, cool = (r + c) % 3 === 2;
-        return card(x, y, 39, 30, 5) + rep(3, function (k) { return R(x + 4, y + 4 + k * 7.8, 31, 5.8, 2, { f: hot ? 'a' : cool ? 'mute' : k === 2 && r === 0 && c === 3 ? 'g5' : 'g2' }); });
+        return card(x, y, 39, 30, 5) + rep(3, function (k) { return R(x + 4, y + 4 + k * 8, 31, 5.4, 2, { f: hot ? 'a' : cool ? 'mute' : k === 2 && r === 0 && c === 3 ? 'g5' : 'g2' }); });
       }); });
     },
     'bio-phylo': function () {   // cây sáu ngọn; đường nối hai loài san hô, tổ tiên chung là chấm to
@@ -58,7 +58,7 @@ Kit.thumbs.add(function (d) {
         pill(100, 20, 46) + pill(44, 42, 40, 'by') + pill(104, 42, 40, 'by') + pill(160, 42, 40, 'by') + pill(60, 70, 40) + pill(132, 70, 46, 'on') + pill(58, 108, 46, 'food') + pill(140, 108, 40, 'food');
     },
     'bio-taxa': function () {   // bậc chung vắt qua ba cột, tách dần xuống dưới
-      return map([0, 1, 2], function (i) { return tb(52 + i * 47, 18, 26, 'ink') + rep(4, function (k) { return R(52 + i * 47 + k * 9.4, 25, 7.6, 6, 1.5, { f: k === [2, 1, 0][i] ? (i < 2 ? 'a' : 'g4') : 'mute' }); }); }) +
+      return map([0, 1, 2], function (i) { return tb(52 + i * 47, 18, 26, 'ink') + rep(4, function (k) { return R(52 + i * 47 + k * 9.6, 25, 7, 6, 1.5, { f: k === [2, 1, 0][i] ? (i < 2 ? 'a' : 'g4') : 'mute' }); }); }) +
         rep(5, function (r) { var y = 38 + r * 16; return tb(16, y + 6, 24, 'mute') +
           map(r < 2 ? [[0, 3, 1]] : r < 4 ? [[0, 2, 1], [2, 1, 0]] : [[0, 1, 0], [1, 1, 0], [2, 1, 0]], function (c) { var x = 48 + c[0] * 47, w = c[1] * 47 - 4; return R(x, y, w, 12.5, 3.5, { f: c[2] ? 'g2' : 'card', s: c[2] ? 'g3' : 'edge', w: 1.2 }) + tb(x + w / 2 - 9, y + 6.2, 18, c[2] ? 'g5' : 'ink'); }); });
     }

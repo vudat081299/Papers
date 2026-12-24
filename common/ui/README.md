@@ -39,6 +39,7 @@ API chung, nạp cùng `kit.js` (`js/core/`):
 | Group | Functions |
 |---|---|
 | DOM, chuỗi | `Kit.$`, `Kit.$$`, `Kit.h(tag, attrs, children)`, `Kit.slug`, `Kit.uid`, `Kit.clamp`, `Kit.icon(name)` |
+| Điểm ảnh thật | `Kit.px(v)`: tròn xuống số nguyên điểm ảnh; `Kit.snap(svg, bước \| [ngang, dọc])`: thu svg chút ít để bước lặp của ô đúng số nguyên điểm ảnh; `--px` (CSS): một điểm ảnh, khe viết `round(up, 3px, var(--px))` |
 | Đường dẫn, nạp file | `Kit.url(rel)` (tính từ `common/ui/`), `Kit.root` (gốc repo), `Kit.loadScript`, `Kit.loadCss`, `Kit.isCurrent(href)` |
 | Sự kiện | `Kit.on(name, fn)`, `Kit.emit(name, detail)` |
 | `localStorage` | `Kit.store.get/set/remove` |
@@ -271,7 +272,7 @@ Dấu nhỏ có mặt ở nhiều component, vẽ ở một chỗ. Component c�
 | `<i class="k-check" aria-hidden="true"></i>` trong phần tử có `aria-checked` | ô đánh dấu 18px, giống hệt checkbox của `.k-choice`; `--sm`: 16px; `--hand`: tick tay |
 | `.is-right`, `.is-wrong`, `.is-missed` trên phần tử cha | ô, số, viền, nền đổi theo kết quả chấm; hình dạng giữ nguyên |
 | `.k-num` | số trong vòng tròn 24px; `--sm` 18px, `--line` viền, `--solid` nền đậm |
-| `.k-segs > i` | dải tiến độ: `.is-good`, `.is-part`, `.is-bad`, `.is-now` |
+| `.k-segs > i` (`style="--n: số đoạn"`) | dải tiến độ: `.is-good`, `.is-part`, `.is-bad`, `.is-now` |
 | `var(--mk-check)`, `--mk-cross`, `--mk-dash`, `--mk-hand`… | hình dấu, dùng làm `mask` |
 
 - Bo góc theo cỡ: `--r-2xs` mẫu màu, thanh mảnh; `--r-xs` phím, nhãn trong hình; `--r-box` ô vuông 14–28px; `--r-sm` nút, ô nhập, lựa chọn; `--r` thẻ; `--r-lg` khung lớn.
@@ -697,6 +698,7 @@ Dùng cho mọi nút và nhóm nút.
 | `.k-btn-group[role=group][aria-label]` | nút dính liền; các nút có `aria-pressed` thì thành nhóm chọn một (dạng viên) |
 | `.k-btn-group--wrap` | xuống dòng ở mọi bề rộng (nhóm chọn một đã tự xuống dòng ở ≤ 760px) |
 | `.k-btn-group--pairs` | hai nút một hàng ở ≤ 480px |
+| `.k-btn--pill` | nút bo tròn hai đầu: chọn một mục trong danh sách từ, tên |
 
 - Chọn một trong vài: `.k-btn-group`. Bật / tắt độc lập: `.k-btn[aria-pressed]` đứng riêng. Đừng dùng nút rời cho nhóm chọn một.
 - `data-k-toggle` trên nút hoặc trên `.k-btn-group` (`toggle.js`): kit tự đổi `aria-pressed` và phát `k:toggle {el, value, pressed}`.
@@ -1634,6 +1636,8 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 | `V.numberLine(parent, {x, y, ticks})`, `V.mapArrows(parent, values, f, o)` | trục số, ánh xạ z → x | `map-axis.js` |
 | `V.arch.box / arrow / add / res / group / col / build / mark / link` | sơ đồ khối `.k-arch` theo stepper; `box(…, {hot: true})`: khối mang màu điểm; `build(…, {slim: true})`: một cột hẹp ở giữa | `arch.js` |
 | `V.rank(parent, items, {onChange, perCol, hot})` | danh sách xếp hạng: kéo hàng, hoặc ↑ ↓; mục có `score: 0…1` thì có thanh điểm; `hot(id, ids)`: hàng cần chú ý; `perCol: 5`: quá 5 mục thì sang cột mới ở màn rộng, chỉ còn nút | `rank.js` |
+| `table.k-viz-table` | bảng số bên cạnh hình; `--k-name` bề rộng cột tên, `--k-row` chiều cao hàng, `--k-on` màu hàng đang chọn | `viz-marks.css` |
+| `ul.k-legend.k-legend--center` | chú giải canh giữa | `viz-marks.css` |
 | `V.clipSeg(seg, frame)`, `V.normal(x, mu, s)`, `V.innerW(el)`, `V.onFontK(svg, node, fn)` | phần tính dùng chung | `clip`, `numeric`, `resize`, `mobile` |
 
 Đồ thị; vá trạng thái tại chỗ, node đang focus không mất focus:

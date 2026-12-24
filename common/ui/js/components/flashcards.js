@@ -16,7 +16,7 @@ Kit.define('flashcards', function (Kit) {
     });
     var end = Kit.h('div', { class: 'k-flash__end', tabindex: '-1' }, [Kit.h('p', { class: 'k-flash__sum' }), Kit.h('div', { class: 'k-btns' })]);
     var stage = Kit.h('div', { class: 'k-flash__stage' }, cards.concat(end));
-    var dots = Kit.h('div', { class: 'k-segs k-flash__dots', 'aria-hidden': 'true' }, lis.map(function () { return Kit.h('i'); }));
+    var dots = Kit.h('div', { class: 'k-segs k-flash__dots', 'aria-hidden': 'true', style: '--n: ' + lis.length }, lis.map(function () { return Kit.h('i'); }));
     var count = Kit.h('span', { class: 'k-quiz__hint', role: 'status' });
     var no = Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button' }, Kit.t('Again')), yes = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--primary', type: 'button' }, Kit.t('Got it'));
     var foot = Kit.h('div', { class: 'k-quiz__foot' }, [count, no, yes]);

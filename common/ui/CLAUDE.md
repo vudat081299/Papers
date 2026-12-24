@@ -28,7 +28,7 @@ Bộ theo ngành: `fields/CLAUDE.md`.
 ## Khung và điểm ảnh
 
 - Bấm nút, đổi lựa chọn, mở code: tấm chi tiết giữ nguyên chiều cao, nút không rời khỏi con trỏ.
-- Ô, đoạn, vạch lặp đều: bước và khe là số nguyên điểm ảnh thật (`Math.floor(v * devicePixelRatio) / devicePixelRatio`), khe ≥ 2px, phần dư để ở lề.
+- Ô, đoạn, vạch lặp đều: bước và khe là số nguyên điểm ảnh thật (`Kit.px(v)`; svg: `Kit.snap(svg, bước)`; CSS: `round(down, …, var(--px))`), khe ≥ 2px, phần dư để ở lề.
   Khe lẻ điểm ảnh sẽ hiện chỗ to chỗ nhỏ.
 - Chú thích, thanh nút không có nội dung thì không vẽ khung.
 

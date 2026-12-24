@@ -66,7 +66,7 @@ Kit.define('thumbs', function () {
   }
   function chip(x, y, w, h, f, s, t) { return card(x, y, w, h, 4.5, f, s) + tb(x + 5, y + h / 2, w - 10, t); }
   function bracket(x, y, w, h) { return P(D('M', x + 4, y, 'H', x, 'V', y + h, 'H', x + 4, 'M', x + w - 4, y, 'H', x + w, 'V', y + h, 'H', x + w - 4), { s: 'axis', w: 1.3 }); }
-  function cells(x, y, q, M, gap) { return map(M, function (row, i) { return map(row, function (v, j) { return R(x + j * q, y + i * q, q - (gap || 1.2), q - (gap || 1.2), q > 9 ? 2 : 1.6, { f: v == null ? 'grid' : v }); }); }); }
+  function cells(x, y, q, M, gap) { return map(M, function (row, i) { return map(row, function (v, j) { return R(x + j * q, y + i * q, q - (gap || 2.4), q - (gap || 2.4), q > 9 ? 2 : 1.6, { f: v == null ? 'grid' : v }); }); }); }
   /** Trục: lưới ngang mờ, vạch chia, vạch giả số. */
   function axes(x0, x1, y0, y1, nx, ny) {
     nx = nx || 6; ny = ny || 4;
@@ -181,7 +181,7 @@ Kit.define('thumbs', function () {
       var x = p[1], y = p[2];
       function f(t) { return y + 36 - 27 * Math.exp(-Math.pow((t - x - 26) / 11, 2)); }
       return '<g' + (p[0] ? ' data-k-palette="' + p[0] + '"' : '') + '>' + card(x, y, 83, 47, 6) + P(curve(f, x + 6, x + 48, 24) + 'V' + (y + 38) + 'H' + (x + 6) + 'Z', { f: 'g3', fo: .22 }) + P(curve(f, x + 6, x + 48, 24), { s: 'g4', w: 1.8 }) +
-        P(D('M', x + 6, y + 38, 'H', x + 48), { s: 'axis', w: 1 }) + halo(x + 36, f(x + 36), 2.8) + map([.18, .5, .85, .5, .85, .3], function (v, i) { return R(x + 55 + i % 2 * 11, y + 7 + Math.floor(i / 2) * 11, 9.5, 9.5, 2, { f: v }); }) + '</g>';
+        P(D('M', x + 6, y + 38, 'H', x + 48), { s: 'axis', w: 1 }) + halo(x + 36, f(x + 36), 2.8) + map([.18, .5, .85, .5, .85, .3], function (v, i) { return R(x + 55 + i % 2 * 11.4, y + 6.8 + Math.floor(i / 2) * 11.4, 9, 9, 2, { f: v }); }) + '</g>';
     });
   };
   /* ---- Điểm, vùng ---- */
@@ -231,14 +231,14 @@ Kit.define('thumbs', function () {
   };
   T.lookup = function () {
     var q = 13.6, M = seq(7).map(function (i) { return seq(6).map(function (j) { return noise(i * 6 + j + 2) * .95; }); }), y = 17 + 3 * q;
-    return cells(17, 17, q, seq(7).map(function () { return [null]; })) + R(17, y, q - 1.2, q - 1.2, 2, { f: 'a' }) + bracket(41, 13, 6 * q + 9, 7 * q + 6.8) + cells(46, 17, q, M.map(function (r) { return r.map(function (v) { return v * .36; }); })) + R(46, y, 6 * q, q, 2, { f: 'card' }) + cells(46, y, q, [M[3]]) +
+    return cells(17, 17, q, seq(7).map(function () { return [null]; })) + R(17, y, q - 2.4, q - 2.4, 2, { f: 'a' }) + bracket(41, 13, 6 * q + 9, 7 * q + 6.8) + cells(46, 17, q, M.map(function (r) { return r.map(function (v) { return v * .36; }); })) + R(46, y, 6 * q, q, 2, { f: 'card' }) + cells(46, y, q, [M[3]]) +
       P(D('M', 47 + 6 * q, y - 1.6, 'C', 150, y - 1.6, 144, 22, 166, 22, 'V', 105.4, 'C', 144, 105.4, 150, y + q + .4, 47 + 6 * q, y + q + .4, 'Z'), { f: G([[0, 'a', .32], [1, 'a', .06]], [128, 0, 166, 0]) }) + R(44.2, y - 1.8, 6 * q + 2.6, q + 2.4, 3.4, { s: 'a', w: 1.7 }) + P(D('M', 31.5, y + 6, 'H', 39), { s: 'a', w: 1.3, da: '2 2.5' }) +
       card(163, 19.5, 19, 88, 5, 'card', 'a') + cells(166.5, 23, q, M[3].map(function (v) { return [v]; }));
   };
   T['sliding-window'] = function () {   // tích chập thật: kernel cạnh dọc trên hình số 7
     var I = ['0000000', '0111110', '0000110', '0001100', '0011000', '0011000', '0000000'].map(function (r) { return r.split('').map(Number); }), Kn = [1, 2, 1], q = 12.4, r = 1, c = 4, O;
     O = seq(5).map(function (i) { return seq(5).map(function (j) { var s = 0; Kn.forEach(function (k, a) { s += k * (I[i + a][j] - I[i + a][j + 2]); }); return Math.abs(s) / 4; }); });
-    var x = 14 + c * q, y = 21 + r * q, u = 125 + c * q, v = 33.4 + r * q, w = 3 * q, e = q - 1.2;
+    var x = 14 + c * q, y = 21 + r * q, u = 125 + c * q, v = 33.4 + r * q, w = 3 * q, e = q - 2.4;
     return cells(14, 21, q, I.map(function (row, i) { return row.map(function (b, j) { return b ? .62 + noise(i * 7 + j) * .38 : null; }); })) + P(D('M', x + w, y, 'L', u, v, 'V', v + e, 'L', x + w, y + w, 'Z'), { f: 'a', fo: .16 }) +
       cells(125, 33.4, q, O.map(function (row) { return row.map(function (v) { return v ? .1 + v * .85 : null; }); })) + P(D('M', x + w, y, 'L', u, v - .5, 'M', x + w, y + w - 1, 'L', u, v + e + .5), { s: 'a', w: 1 }) +
       R(x - 1.2, y - 1.2, w + 1.2, w + 1.2, 3.5, { f: 'a', fo: .16, s: 'a', w: 1.9 }) + R(u - 1.2, v - 1.2, q + 1.2, q + 1.2, 3.2, { s: 'a', w: 1.9 });
@@ -249,7 +249,7 @@ Kit.define('thumbs', function () {
       var x = 14.5 + i * 2 * q, y = 14 + i * 19, on = i === 3;
       return P(D('M', x, y + 14, 'V', 98, 'M', x + 3 * q, y + 14, 'V', 98), { s: on ? 'a' : 'g3', w: 1, so: .7, da: '2 2.5' }) + (on ? R(x, y + 14, 3 * q, 98 - y - 14, 0, { f: fade('a', .22, .05) }) : '') + R(x, y + 1.6, 3 * q, 14, 4, { f: 'shadow' }) + R(x, y, 3 * q, 14, 4, { f: on ? 'a1' : i * .13 + .08, s: on ? 'a' : 'g4', w: 1.3 }) +
         P(D('M', x + q, y + 3, 'v8M', x + 2 * q, y + 3, 'v8'), { s: on ? 'a' : 'g4', w: .8, so: .6 }) + rep(3, function (k) { return tb(x + k * q + 6.5, y + 7, 6, on ? 'a' : 'g5', 2.4); });
-    }) + rep(9, function (i) { var p = !i || i === 8; return R(14.5 + i * q + .7, 98, q - 1.4, 17, 3, p ? { f: 'none', s: 'axis', w: 1, da: '2.5 2' } : { f: i > 5 ? 'a1' : 'card', s: i > 5 ? 'a' : 'edge', w: 1 }) + (p ? '' : tb(14.5 + i * q + 6, 106.5, 7, i > 5 ? 'a' : 'ink', 2.6)); });
+    }) + rep(9, function (i) { var p = !i || i === 8; return R(14.5 + i * q + 1.2, 98, q - 2.4, 17, 3, p ? { f: 'none', s: 'axis', w: 1, da: '2.5 2' } : { f: i > 5 ? 'a1' : 'card', s: i > 5 ? 'a' : 'edge', w: 1 }) + (p ? '' : tb(14.5 + i * q + 6, 106.5, 7, i > 5 ? 'a' : 'ink', 2.6)); });
   };
   T['layer-bars'] = function () {   // cấp số nhân trên thang log: chiều cao đổi đều, về 1 ở layer cuối
     return map([28, 40, 52], function (y) { return P(D('M', 14, y, 'H', 186), { s: 'grid', w: .75 }); }) + rep(16, function (i) {

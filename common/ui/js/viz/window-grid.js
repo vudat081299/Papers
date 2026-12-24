@@ -9,10 +9,11 @@
   'use strict';
   var V = Kit.viz;
   V.windowGrid = function (container, M, o) {
-    var R = M.length, C = M[0].length, S = o.cell || 40, gap = Math.max(1.5, S * .06), rx = +(S * .15).toFixed(1), W = [].concat(o.win || 1, o.win || 1), st = o.stride || 1, m = 8, pos = o.at || [0, 0];
+    var R = M.length, C = M[0].length, S = o.cell || 40, gap = Math.max(2, S * .06), rx = +(S * .15).toFixed(1), W = [].concat(o.win || 1, o.win || 1), st = o.stride || 1, m = 8, pos = o.at || [0, 0];
     var h = W[0], w = W[1], size = [Math.floor((R - h) / st) + 1, Math.floor((C - w) / st) + 1];
     var svg = V.svg(container, { w: C * S + 2 * m, h: R * S + 2 * m, label: o.label || 'Grid', minFont: { max: 1.3 } });
     svg.style.maxWidth = (o.maxW || C * S + 2 * m) + 'px'; svg.style.width = 'calc(100% + ' + 2 * m + 'px)'; svg.style.margin = -m / 2 + 'px ' + -m + 'px';   // m là chỗ của vòng focus: kéo ra ngoài để ô đầu thẳng mép với nhãn
+    Kit.snap(svg, S);
     var g = V.el('g', { class: 'k-wgrid', transform: 'translate(' + m + ',' + m + ')' }, svg), cells = [];
     if (o.onMove) { g.setAttribute('tabindex', 0); g.setAttribute('role', 'application'); g.setAttribute('aria-roledescription', 'grid, arrow keys move'); V.live(g); }
     M.forEach(function (row, r) { cells.push(row.map(function (_, c) {

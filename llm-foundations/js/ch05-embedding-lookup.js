@@ -37,6 +37,7 @@
     var full = nameW + 10 + oW + g1 + 2 * cw + 14 + flare + eW, x = Math.max(0, (W - full - (slim ? 0 : 40)) / 2);
     V.clear(box);
     var svg = V.svg(box, { w: W, h: y0 + 5 * rh + 12, minFont: true, label: 'One-hot vector with a 1 at position ' + i + ' picks row ' + i + ' of E, so e = (' + E[i].join(', ') + ')' });
+    Kit.snap(svg, rh);
     var xo = x + nameW + 10, xE = xo + oW + g1, xR = xE + 2 * cw + 8, xe = xR + 6 + flare, yi = y0 + i * rh, my = y0 + 2.5 * rh - 2, on = V.css('c3');
     var mid = { 'text-anchor': 'middle', 'pointer-events': 'none' }, put = function (tx, ty, t, cls, a) { return V.text(svg, tx, ty, t, Object.assign({ class: cls }, mid, a)); };
     function cell(cx, cy, w, hh, v, top, cls) {

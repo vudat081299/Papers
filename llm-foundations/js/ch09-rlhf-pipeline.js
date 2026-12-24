@@ -79,8 +79,8 @@
   function drawPairs() {
     V.clear(pairBox);
     var R = st.rank, K = R.length, W = V.innerW(pairBox, 220, 560), n = K * (K - 1) / 2, list = [];
-    var svg = V.svg(pairBox, { w: W, h: PH, minFont: true }), k = V.fontK(svg), L = 24 * k, T = 24 * k, cw = (W - L) / K, rh = (PH - T) / K, gap = 3;
-    svg.style.display = 'block';
+    var svg = V.svg(pairBox, { w: W, h: PH, minFont: true }), k = V.fontK(svg), L = 24 * k, T = 24 * k, cw = Kit.px((W - L) / K), rh = Kit.px((PH - T) / K), gap = 3;
+    svg.style.display = 'block'; Kit.snap(svg, [cw, rh]);
     R.forEach(function (w, i) {
       V.text(svg, L + (i + .5) * cw, T - 9, w, { 'text-anchor': 'middle', class: i ? 'k-t-strong' : 'k-t-muted' });
       V.text(svg, L / 2 - 2, T + (i + .5) * rh + 4 * k, w, { 'text-anchor': 'middle', class: 'k-t-strong' + (i ? i === K - 1 ? ' k-t-muted' : '' : ' k-t-c'), style: i ? null : '--c: var(--c2)' });

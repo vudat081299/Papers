@@ -69,7 +69,7 @@
 .k-btn-group > :focus-visible, .k-btn-group > [aria-pressed=true] { z-index: 1; }
 
 /* Nhóm chọn một (các nút có aria-pressed) và dãy tab: cùng một viên, khác hẳn nút bật / tắt đứng riêng (nền đậm). */
-.k-btn-group:has(> [aria-pressed]), .k-tabs__list { gap: 2px; padding: 3px; border-radius: var(--r); background: var(--surface-2); --ring-gap: 0px; }
+.k-btn-group:has(> [aria-pressed]), .k-tabs__list { gap: round(up, 2px, var(--px)); padding: 3px; border-radius: var(--r); background: var(--surface-2); --ring-gap: 0px; }
 .k-btn-group > .k-btn[aria-pressed], .k-tabs__tab { min-height: calc(var(--h) - 6px); margin: 0; border-color: transparent; border-radius: var(--r-sm); background: transparent; box-shadow: none; color: var(--ink-3); }
 .k-btn-group > .k-btn[aria-pressed=true], .k-btn-group > .k-btn[aria-pressed=true]:not(:disabled):hover, .k-tabs__tab:is([aria-selected=true], [aria-current=page]) { border-color: var(--line); background: var(--pill); color: var(--ink); box-shadow: var(--shadow-1); }
 .k-btn-group:has(> [aria-pressed]) > .k-btn--sm { min-height: calc(var(--h-sm) - 6px); }

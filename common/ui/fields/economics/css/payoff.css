@@ -1,16 +1,16 @@
 /* PAYOFF MATRIX — ô chia chéo: nửa dưới trái là người chơi hàng, nửa trên phải là người chơi cột. JS: js/payoff.js */
 .k-econ-payoff { --k-reserve: 450px; --p1: var(--c1); --p2: var(--c2); }
-.k-econ-payoff__grid { display: grid; grid-template: "b x" auto "y t" auto / 24px minmax(0, 1fr); gap: var(--s1); width: 100%; max-width: 470px; margin-inline: auto; user-select: none; -webkit-user-select: none; }
+.k-econ-payoff__grid { display: grid; grid-template: "b x" auto "y t" auto / 24px minmax(0, 1fr); gap: var(--s1); width: 100%; max-width: 470px; margin-inline: auto; user-select: none; -webkit-user-select: none; container-type: inline-size; }
 .k-econ-payoff__who { grid-area: x; padding-left: 19%; font: 600 13px/1.4 var(--sans); text-align: center; }
 .k-econ-payoff__who--y { grid-area: y; padding: 0; writing-mode: vertical-rl; transform: rotate(180deg); }
-.k-econ-payoff__grid > table { grid-area: t; width: 100%; margin: 0 !important; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.k-econ-payoff__grid > table { --gap: calc(round(up, 4px, var(--px)) + .01px); --hd: round(19cqw - 6px, var(--px)); --fix: calc(var(--hd) + 2 * var(--gap)); grid-area: t; width: calc(round(down, 100% - var(--fix), 12 * var(--px)) + var(--fix)); margin: 0 !important; border-collapse: separate; border-spacing: var(--gap); table-layout: fixed; }
 .k-econ-payoff__grid :is(th, td) { padding: 0; border: 0; background: none; vertical-align: middle; }
-.k-econ-payoff__grid tr > :first-child { width: 19%; }
+.k-econ-payoff__grid tr > :first-child { width: var(--hd); }
 .k-econ-payoff__grid th { height: 34px; color: var(--ink); font: 500 13px/1.25 var(--sans); text-align: center; overflow-wrap: anywhere; }
 .k-econ-payoff__grid th small { display: block; color: var(--ink-3); font: 600 11px/1.5 var(--mono); }
-.k-econ-payoff__grid tbody td { height: 104px; }
-.k-econ-payoff__grid.is-3 tbody td { height: 82px; }
-.k-econ-payoff__grid.is-4 tbody td { height: 68px; }
+.k-econ-payoff__grid tbody td { height: round(104px, var(--px)); }
+.k-econ-payoff__grid.is-3 tbody td { height: round(82px, var(--px)); }
+.k-econ-payoff__grid.is-4 tbody td { height: round(68px, var(--px)); }
 .k-econ-payoff__cell { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 1px solid var(--viz-edge); border-radius: var(--r-sm); color: var(--ink); cursor: pointer; --ring-gap: 0px;
   background: linear-gradient(to top right, color-mix(in oklab, var(--p1) 9%, var(--viz-card)) calc(50% - .6px), var(--viz-edge) calc(50% - .6px) calc(50% + .6px), color-mix(in oklab, var(--p2) 8%, var(--viz-card)) calc(50% + .6px)); }
 @media (hover: hover) { .k-econ-payoff__cell:hover { border-color: var(--line-strong); } }

@@ -27,11 +27,11 @@
   var CELLS = TOKS.map(function (t) { var r = V.rng(t[1]); return V.range(8).map(function () { return .06 + .8 * r(); }); });
   function lookup() {
     btns.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === pick)); });
-    var W = V.innerW(vecs, 180, 720), slim = W < 400, n = W < 230 ? 4 : slim ? 5 : 8, q = slim ? 13 : W < 600 ? 19 : 24, lab = W < 230 ? 32 : slim ? 36 : 44, rl = slim ? 20 : 26, rh = 22, y0 = 26, w = n * q, xE = lab + 8, xV = W - rl - w - 6;
+    var W = V.innerW(vecs, 180, 720), slim = W < 400, n = W < 230 ? 4 : slim ? 5 : 8, q = slim ? 13 : W < 600 ? 19 : 24, lab = W < 230 ? 32 : slim ? 36 : 44, rl = slim ? 20 : 26, rh = 22, y0 = 26, w = n * (q = Kit.px(q)), xE = lab + 8, xV = W - rl - w - 6;
     V.clear(vecs);
     var svg = V.svg(vecs, { w: W, h: y0 + 5 * rh + 10, minFont: true, label: 'Rows ' + ORDER.map(function (i) { return TOKS[i][1]; }).join(', ') + ' of E are copied out, in sentence order, as vectors e1 to e5' });
-    svg.style.maxWidth = W + 'px';
-    function strip(x, y, i) { CELLS[i].slice(0, n).forEach(function (v, j) { V.el('rect', { class: 'k-cell', x: x + j * q + .75, y: y + 2, width: q - 1.5, height: rh - 5, rx: 3, fill: V.seq(i === pick ? v : v * .42, svg) }, svg); }); }
+    svg.style.maxWidth = W + 'px'; Kit.snap(svg, q);
+    function strip(x, y, i) { CELLS[i].slice(0, n).forEach(function (v, j) { V.el('rect', { class: 'k-cell', x: x + j * q + 1, y: y + 2, width: q - 2, height: rh - 5, rx: 3, fill: V.seq(i === pick ? v : v * .42, svg) }, svg); }); }
     V.text(svg, xE + w / 2, 12, 'E', { 'text-anchor': 'middle', class: 'k-t-strong' });
     V.text(svg, xV + w / 2, 12, slim ? 'vectors' : 'one vector per token', { 'text-anchor': 'middle', class: slim ? 'k-t-strong' : 'k-t-muted' });
     [false, true].forEach(function (top) {   // dải của token đang chọn vẽ sau cùng
