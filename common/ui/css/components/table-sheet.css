@@ -43,7 +43,7 @@
 .k-table th.num .k-sort { flex-direction: row-reverse; }
 /* Vùng bấm của nút sắp xếp rộng hơn chữ (≥ 44px cao trên màn cảm ứng) mà không làm hàng tiêu đề cao thêm. */
 .k-sort::before { content: ""; position: absolute; inset: -6px -8px; }
-@media (pointer: coarse) { .k-sort::before { inset: -14px -10px; } }
+@media (pointer: coarse) { .k-sort::before { inset: -14px -10px; } .k-table thead th:has(> .k-sort) { height: calc(var(--h-touch) + 1px); } }
 /* Bảng thường: vùng bấm phủ cả ô tiêu đề (th sticky là khối chứa của ::before). */
 .k-table thead th > .k-sort { position: static; }
 .k-table thead th > .k-sort::before { inset: 0; }

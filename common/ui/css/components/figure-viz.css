@@ -113,6 +113,7 @@ html:not(.k-pointer) .k-svg circle.k-hot:focus-visible, html:not(.k-pointer) .k-
 }
 .k-token small { margin-left: 6px; color: var(--ink-2); font-size: 10px; }
 .k-token[aria-pressed=true] small { color: var(--ink); }
+@media (pointer: coarse) { button.k-token { position: relative; } button.k-token::after { content: ""; position: absolute; inset: -9px -2px; } }   /* vùng chạm 44px */
 /* Số ID nằm dưới token (.k-tokens--ids), con trỏ đang viết (.k-tokens__caret), token không tô (.k-token--plain). */
 .k-tokens--ids { gap: var(--s2) round(up, 5px, var(--px)); }
 .k-tokens--ids .k-token { position: relative; justify-content: center; min-width: 38px; margin-bottom: 18px; }
