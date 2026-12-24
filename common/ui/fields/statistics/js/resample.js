@@ -64,11 +64,12 @@ Kit.define('stat-resample', function (Kit) {
       }
 
       /* Phân phối của thống kê qua các lần làm lại */
-      var mid = perm ? 0 : obs, x = V.linear([mid - half, mid + half], [x0, x1]), y0 = h - 24, yT = rowY[1] + 60, px = (x1 - x0) / Math.min(48, Math.round(w / 9)), step = 2 * half * px / (x1 - x0), a = Math.abs(obs);
+      var mid = perm ? 0 : obs, x = V.linear([mid - half, mid + half], [x0, x1]), y0 = h - 34, yT = rowY[1] + 60, px = (x1 - x0) / Math.min(48, Math.round(w / 9)), step = 2 * half * px / (x1 - x0), a = Math.abs(obs);
       if (perm && a > step) step = a / Math.round(a / step);   // mép ô rơi đúng vào thống kê đã thấy
       var nb = Math.ceil(half / step), cnt = {}, most = 1, lim = perm ? null : ci();
       stats.forEach(function (v) { var u = v - mid, i = Math.floor(Math.abs(u) / step + 1e-7), j = u < 0 ? -1 - i : i; cnt[j] = (cnt[j] || 0) + 1; most = Math.max(most, cnt[j]); });
-      V.axes(back, { x: x, y: null, frame: { x0: x0, x1: x1, y0: y0, y1: yT, w: x1 - x0, h: y0 - yT }, xTicks: w < 380 ? 5 : 7 });
+      var axes = V.axes(back, { x: x, y: null, frame: { x0: x0, x1: x1, y0: y0, y1: yT, w: x1 - x0, h: y0 - yT }, xTicks: w < 380 ? 5 : 7 });
+      Kit.$$('text', axes).forEach(function (t) { t.setAttribute('y', y0 + 26); });   // chừa hàng cho tam giác chỉ lần làm lại mới nhất, giữa trục và số
       var sy = (y0 - yT) / Math.max(most, 6);
       for (i = -nb; i < nb; i++) if (cnt[i]) {
         var L = Math.max(x0, S.snap(x(mid + i * step))), R = Math.min(x1, S.snap(x(mid + (i + 1) * step))), e = step * 1e-6, out = perm ? tail === 'two' ? (i >= 0 ? i * step : -(i + 1) * step) >= a - e : tail === 'greater' ? i * step >= obs - e : (i + 1) * step <= obs + e : mid + (i + .5) * step < lim[0] || mid + (i + .5) * step > lim[1];
@@ -76,7 +77,7 @@ Kit.define('stat-resample', function (Kit) {
       }
       (perm ? tail === 'two' ? [obs, -obs] : [obs] : lim).forEach(function (v, q) { if (v == null || isNaN(v)) return; V.el('line', { x1: x(v), x2: x(v), y1: y0, y2: yT - 10, stroke: V.css('c2'), 'stroke-width': 2, 'stroke-dasharray': perm && !q ? null : '5 4' }, back); });
       if (perm) V.text(back, x(obs) + (obs > 0 ? -6 : 6), yT - 2, 'observed ' + S.num(obs), { class: 'k-t-strong k-t-halo', 'text-anchor': obs > 0 ? 'end' : 'start' });
-      if (stats.length) { var lx = x(stats[stats.length - 1]); if (lx > x0 && lx < x1) { V.el('path', { d: 'M' + lx + ',' + (y0 + 1) + 'l4.5,7h-9Z', fill: V.css('viz-ink') }, back); } }
+      if (stats.length) { var lx = x(stats[stats.length - 1]); if (lx > x0 && lx < x1) { V.el('path', { d: 'M' + lx + ',' + (y0 + 3) + 'l4.5,7h-9Z', fill: V.css('viz-ink') }, back); } }
       fresh = false;
     } });
     function ci() { if (stats.length < 20) return [NaN, NaN]; var s = seen && seen.n === stats.length && seen.st === st ? seen.s : stats.slice().sort(function (a, b) { return a - b; }); seen = { n: stats.length, st: st, s: s }; return [C.quantile(s, (1 - conf) / 2), C.quantile(s, 1 - (1 - conf) / 2)]; }
