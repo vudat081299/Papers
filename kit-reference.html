@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- API của UI kit, đọc thẳng từ common/ui/README.md và common/ui/CONTENT-SCHEMA.md (component markdown): sửa chữ thì sửa file .md,
-     không sửa ở đây. Mẫu chạy của từng component: kit.html. -->
+     không sửa ở đây. ?field=biology: đọc common/ui/fields/biology/README.md thay cho file chung (nút chuyển ngành ở đầu trang). Mẫu chạy của từng component: kit.html. -->
 <html lang="vi">
 <head>
   <meta charset="utf-8">
@@ -43,6 +43,7 @@
   <div class="k-page">
     <main class="k-main" id="main">
       <article class="k-article">
+        <nav data-k-fields="reference" aria-label="Field kits"></nav>
         <header class="k-hero">
           <p class="k-eyebrow">common/ui</p>
           <h1 lang="en">API reference</h1>
@@ -63,7 +64,7 @@
             <div data-k-md-status role="status" lang="en" hidden></div>
           </div>
           <div class="k-tabs__panel">
-            <div id="components-api" data-k-markdown="common/ui/README.md" data-k-md-source="https://github.com/vudat081299/Papers/blob/main/"></div>
+            <div id="components-api" data-k-markdown="common/ui/README.md" data-k-md-field="common/ui/fields/{field}/README.md" data-k-md-source="https://github.com/vudat081299/Papers/blob/main/"></div>
           </div>
           <div class="k-tabs__panel">
             <div id="content-schema" data-k-markdown="common/ui/CONTENT-SCHEMA.md" data-k-md-prefix="json-" data-k-md-source="https://github.com/vudat081299/Papers/blob/main/"></div>

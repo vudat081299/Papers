@@ -270,6 +270,17 @@ Hình tương tác.
 - `layout`: thứ tự các phần giữa goal và caption, mặc định `["body", "stage", "ui"]` (không có body: `["stage", "ui"]`). Tên khác
   `body` / `stage` là chỗ trống cho JS, ví dụ `["stage", "ui", "body", "ui2"]` → JS gọi `V.ui(fig, {ui: […], ui2: […]})`.
 
+### `data-figure` <!-- #data-figure -->
+
+Hình dựng từ dữ liệu: component của một ngành (`common/ui/fields/<ngành>/`) hoặc `labelled` của bộ chung.
+
+```json
+{"type": "data-figure", "name": "bio-punnett", "label": "Punnett square", "title": "Aa × Aa",
+ "data": {"parents": ["Aa", "Aa"]}, "caption": "Đọc hình thế nào."}
+```
+→ `figure.k-viz.k-bio-punnett` có `<script type="application/json">` chứa `data`. Nhận thêm mọi trường của `viz`.
+Trang phải gắn hai file của ngành. Trường của `data`: tài liệu từng ngành, [`kit-reference.html`](../../kit-reference.html?field=biology).
+
 ### `el` <!-- #el -->
 
 Markup bất kỳ (lối thoát).

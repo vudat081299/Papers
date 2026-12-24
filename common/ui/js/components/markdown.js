@@ -18,6 +18,9 @@ Kit.define('markdown', function (Kit) {
   function register(mount) {
     if (mount._kMd) return mount._kMd;
     var src = mount.getAttribute('data-k-markdown');
+    // kit-reference.html?field=biology: đọc tài liệu của ngành thay cho file chung (data-k-md-field="…/{field}/README.md").
+    var field = mount.getAttribute('data-k-md-field') && new URLSearchParams(location.search).get('field');
+    if (field && /^[a-z][a-z-]*$/.test(field)) src = mount.getAttribute('data-k-md-field').replace('{field}', field);
     var d = mount._kMd = { mount: mount, src: src, url: new URL(src, location.href), prefix: mount.getAttribute('data-k-md-prefix') || '' };
     if (!mount.id) mount.id = d.prefix + Kit.slug(src.split('/').pop().replace(/\.md$/i, ''));
     mount.classList.add('k-md', 'k-nomath');   // $…$ trong tài liệu là chữ, không phải công thức

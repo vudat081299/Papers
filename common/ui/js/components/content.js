@@ -474,6 +474,13 @@ Kit.define('content', function (Kit) {
       return q;
     },
     viz: viz,
+    'data-figure': function (b) {   // hình dựng từ dữ liệu (component ngành, labelled): khối viz + class + JSON
+      var f = viz(b), data = el('script', { type: 'application/json' });
+      if (/^[a-z][a-z0-9-]*$/.test(b.name || '')) f.classList.add('k-' + b.name); else console.warn('Kit.content: data-figure needs a "name"', b);
+      data.textContent = JSON.stringify(b.data || {});
+      f.insertBefore(data, f.querySelector('.k-viz__stage').nextSibling);
+      return f;
+    },
     el: function (b) {
       var tag = String(b.tag || 'div').toLowerCase();
       if (TAGS.indexOf(tag) < 0) { console.warn('Kit.content: tag not allowed', tag); return null; }

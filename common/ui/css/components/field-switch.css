@@ -1,0 +1,13 @@
+/* CHUYỂN NGÀNH — nav[data-k-fields] ở đầu .k-article, trước .k-hero: General và các bộ theo ngành. Dáng của .k-tabs. JS + danh sách: js/components/field-switch.js.
+   Chiều cao đặt sẵn nên trang không nhảy khi JS dựng; hero bớt lề trên để tiêu đề vẫn ở chỗ cũ. */
+[data-k-fields] { height: 40px; margin-top: var(--s4); }
+.k-article > [data-k-fields] + .k-hero { padding-top: clamp(24px, 3vw, 32px); }
+.k-fields__list { position: relative; display: flex; width: fit-content; margin: 0; }
+.k-fields__list > .k-tabs__tab { display: inline-flex; align-items: center; gap: 6px; padding-inline: 10px; text-decoration: none; }
+.k-tabs__tab[aria-current=page] { border-color: var(--line); background: var(--pill); color: var(--ink); box-shadow: var(--shadow-1); }
+.k-fields__ico { display: flex; color: var(--ink-4); }
+.k-fields__ico svg { width: 16px; height: 16px; }
+.k-tabs__tab[aria-current=page] > .k-fields__ico { color: var(--accent-strong); }
+@media (pointer: coarse) { [data-k-fields] { height: 52px; } }
+@media (max-width: 760px) { .k-fields__ico { display: none; } .k-fields__list { margin-inline: calc(-1 * var(--s1)); } }
+.k-search[data-k-gallery-find] ~ .k-section--group:first-of-type > .k-section__head { margin-top: var(--s6); }    /* trang ngành: lưới ô đứng ngay dưới ô tìm */

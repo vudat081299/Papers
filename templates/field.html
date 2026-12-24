@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- Khuôn trang của một bộ UI theo ngành. Chép thành kits/<field>.html rồi: thay FIELD (tên thư mục, chữ thường), Field (tên hiện trên trang), dòng lead,
+     hai dòng gắn kit trong #setup; thêm ô vào lưới; chữ của bài mẫu ở kits/data/<field>.json. Chỉ component đặc thù của ngành; nút, thẻ, bảng, mục lục lấy ở kit.html.
+     Đầy đủ: kits/biology.html. Cách thêm ngành: common/ui/README.md, mục Field kits. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Field kit — Papers</title>
+  <meta name="description" content="Component đặc thù cho trang dạy Field: bản chạy thật và HTML để chép.">
+  <link rel="stylesheet" href="../common/ui/kit.css">
+  <script src="../common/ui/kit.js"></script>
+  <link rel="stylesheet" href="../common/ui/fields/FIELD/kit.css">
+  <script src="../common/ui/fields/FIELD/kit.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+  <header class="k-nav">
+    <nav class="k-nav__in" aria-label="Primary">
+      <a class="k-brand" href="../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ UI Kit</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+        <li><a class="k-nav__link" href="../kit.html" aria-current="page">UI Kit</a></li>
+        <li><a class="k-nav__link" href="../kit-reference.html?field=FIELD">API reference</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </nav>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+          <li><a class="k-nav__link" href="../kit.html">UI Kit</a></li>
+          <li><a class="k-nav__link" href="../kit-reference.html?field=FIELD">API reference</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+        <nav data-k-fields aria-label="Field kits"></nav>
+        <header class="k-hero">
+          <p class="k-eyebrow">common/ui/fields/FIELD</p>
+          <h1 lang="en">Field</h1>
+          <p class="k-hero__lead">Một câu: bộ này vẽ được gì. Nút, thẻ, bảng, mục lục vẫn dùng bộ <a href="../kit.html" lang="en">General</a>.</p>
+          <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#setup">Setup</a><a class="k-btn" href="../kit-reference.html?field=FIELD">API reference</a></div>
+        </header>
+
+        <div class="k-search" data-k-gallery-find data-k-slash>
+          <input class="k-input" type="search" placeholder="Search components…" aria-label="Search components" autocomplete="off" spellcheck="false">
+        </div>
+
+        <section class="k-section k-section--group" id="components">
+          <div class="k-section__head"><h2 lang="en">Components</h2></div>
+          <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
+          <div data-k-gallery="FIELD">
+            <!-- <template id="name" data-title="Name" data-thumb="prefix-name" data-keywords="tu khoa khong dau">
+              <p>Dùng khi nào, một câu.</p>
+              <div class="k-specimen k-specimen--plain" data-files="fields/FIELD/js/name.js · fields/FIELD/css/name.css">
+                <figure class="k-viz k-prefix-name">…</figure>
+              </div>
+              <p><a href="../kit-reference.html?field=FIELD#name" lang="en">Full API reference</a></p>
+            </template> -->
+          </div>
+        </section>
+
+        <section class="k-section k-section--group" id="setup" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Setup</h2></div>
+          <p>Thêm hai dòng sau vào trang đã gắn kit, ngay dưới <code>kit.css</code> và <code>kit.js</code>. Chỉ component có mặt trên trang mới được tải.</p>
+          <div class="k-codeblock" data-label="HTML"><pre><code>&lt;link rel="stylesheet" href="../common/ui/fields/FIELD/kit.css"&gt;
+&lt;script src="../common/ui/fields/FIELD/kit.js"&gt;&lt;/script&gt;</code></pre></div>
+        </section>
+
+        <section class="k-section k-section--group" id="example-lesson" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Example lesson</h2></div>
+          <div data-k-content="data/FIELD.json"></div>
+        </section>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">Papers · UI Kit</span>
+    <nav aria-label="Footer"><a href="../index.html">All pages</a><a href="../kit.html">UI Kit</a><a href="../kit-reference.html?field=FIELD">API reference</a></nav>
+  </div></footer>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{ "format": "kit-content/1", "blocks": [
+  { "type": "h3", "text": "Why the white flower comes back" },
+  "Lai hai cây đậu hoa tím, đời con vẫn có cây hoa trắng.",
+  { "type": "data-figure", "name": "bio-punnett", "label": "Punnett square", "title": "Aa × Aa", "data": { "parents": ["Aa", "Aa"], "traits": [{ "name": "Flower colour", "dominant": "Purple", "recessive": "White" }] }, "caption": "Bấm **White** để thấy ô của nó." }
+] }

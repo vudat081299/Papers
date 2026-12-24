@@ -4,6 +4,7 @@
 /* Các lưới liền nhau trong một nhóm: đứng gần nhau. */
 .k-section--group > .k-section:has(> .k-gallery) > .k-section__head { margin: var(--s5) 0 0; }
 .k-gallery:not(:has(> :not(template))) { min-height: 148px; }    /* giữ chỗ một hàng trước khi JS dựng */
+.k-gallery:not(:has(> :not(template))):has(> template:nth-of-type(5)) { min-height: 308px; }    /* từ 5 ô: hai hàng */
 .k-gallery__item {
   display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 0; overflow: hidden; cursor: pointer;
   border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); font: inherit; text-align: left; box-shadow: var(--shadow-1);
@@ -22,7 +23,11 @@
   @media (prefers-reduced-motion: no-preference) { .k-gallery__item:hover .k-th-flow { animation: k-th-flow 6s linear infinite; } }
 }
 @keyframes k-th-flow { to { stroke-dashoffset: -84; } }
-@media (max-width: 640px) { .k-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); } }
+@media (max-width: 640px) {
+  .k-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+  .k-gallery:not(:has(> :not(template))):has(> template:nth-of-type(5)) { min-height: 460px; }
+  .k-gallery:not(:has(> :not(template))):has(> template:nth-of-type(7)) { min-height: 616px; }
+}
 
 /* Đang tìm (gallery-find.js): chỉ còn tên nhóm và các ô khớp, các nhóm đứng sát nhau. */
 .k-gallery-status { min-height: 1.5em; margin: var(--s2) 0 0; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }

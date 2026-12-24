@@ -4,7 +4,9 @@
    axis, ink, mute; số 0…1 là một bậc trên thang màu g1 → g5 (ô heatmap). Mỗi hình: ngọc + một màu điểm. IRIS: các hình dùng màu điểm chàm thay cho san hô.
    Nét: lưới .75, trục 1, đường chính 2.2. Đường cong tính bằng công thức thật (curve), điểm lấy từ chính công thức ấy.
    Thêm hình: T['tên'] = function () { return chuỗi phần tử; }. Id gradient tự sinh, không trùng giữa các SVG.
-   Xuất: Kit.thumbs.svg(tên) → chuỗi SVG, Kit.thumbs.names(). */
+   Bộ theo ngành thêm hình của mình từ file riêng: Kit.thumbs.add(function (d) { return { 'bio-punnett': function () { return d.card(…) + d.tb(…); } }; },
+     { iris: ['bio-punnett'] }) — d: mọi hàm vẽ dưới đây (el, R, C, P, D, tb, card, dot, ring, halo, tip, arrow, chip, bracket, cells, axes, curve, under, bez, vez, G, fade, map, seq, rep, noise, tok).
+   Xuất: Kit.thumbs.svg(tên) → chuỗi SVG, Kit.thumbs.names(), add. */
 Kit.define('thumbs', function () {
   'use strict';
   var defs = '', uid = 0, accent = 'a';
@@ -284,11 +286,15 @@ Kit.define('thumbs', function () {
     return row(16, 12, 0) + R(16, 39, 160, 21, 5.5, { f: 'grid', fo: .6, s: 'axis', w: 1, so: .6, da: '3 3' }) + row(16, 66, 2) + row(16, 93, 3) + '<g transform="rotate(-1.6 104 48)">' + row(26, 36, 1, 1) + '</g>';
   };
 
+  var KIT = { el: el, R: R, C: C, P: P, D: D, tb: tb, card: card, dot: dot, ring: ring, halo: halo, tip: tip, arrow: arrow, chip: chip, bracket: bracket, cells: cells, axes: axes,
+    curve: curve, under: under, bez: bez, vez: vez, G: G, fade: fade, map: map, seq: seq, rep: rep, noise: noise, tok: tok };
+  var iris = {};
   return {
     names: function () { return Object.keys(T); },
+    add: function (make, o) { Object.assign(T, make(KIT)); ((o && o.iris) || []).forEach(function (n) { iris[n] = 1; }); },
     svg: function (name) {
       if (!T[name]) return '';
-      defs = ''; accent = IRIS.test(name) ? 'b' : 'a';
+      defs = ''; accent = IRIS.test(name) || iris[name] ? 'b' : 'a';
       var body = T[name]();
       return '<svg viewBox="0 0 200 128" fill="none" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">' + (defs ? '<defs>' + defs + '</defs>' : '') + body + '</svg>';
     }

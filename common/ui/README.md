@@ -56,6 +56,7 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | `modal` | `{open, el}` |
 | `menu` | `{value, item, menu}` |
 | `gallery` | `{open, id, view}` |
+| `data-figure` | `{el}` |
 | `tree` | `{type: 'select' \| 'toggle' \| 'check', el, item, path, value, open, checked}` |
 | `sidebar` | `{el, open, narrow, width}` |
 | `content-ready` | `{mount, data}` |
@@ -103,6 +104,8 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | quiz | `.k-quiz` | `js/components/quiz.js` |
 | badge | `.k-stars`, `[data-k-readtime]` | `js/components/badge.js` |
 | card-grid | `[data-k-roadmap]`, `[data-k-collection]` | `js/components/card-grid.js` |
+| data-figure | `figure.k-viz > script[type="application/json"]`: hình dựng từ dữ liệu | `js/components/data-figure.js` |
+| field-switch | `[data-k-fields]` | `js/components/field-switch.js` |
 | hub | `[data-k-hub]` | `js/components/hub.js` |
 | pager | `[data-k-pager]` | `js/components/pager.js` |
 | viz | `.k-viz`, `[data-k-viz]` | `js/viz/*.js` |
@@ -114,6 +117,68 @@ Thêm module: viết `js/components/<tên>.js` gọi `Kit.define('<tên>', Kit =
 thêm một dòng `@import` vào `kit.css` và một dòng vào `MANIFEST`, thêm một mục vào `kit.html`.
 
 ## External libraries (`Kit.lib`) <!-- #libs -->
+Component của một ngành không khai ở đây: xem [Field kits](#field-kits).
+
+## Field kits <!-- #field-kits -->
+
+Demo: [kits/biology.html](../../kits/biology.html)
+
+Bộ theo ngành: `common/ui/fields/<ngành>/`, chỉ chứa component đặc thù của ngành. Nút, thẻ, bảng, mục lục… vẫn lấy ở bộ chung. Trang dùng thì thêm hai dòng dưới `kit.css`, `kit.js`:
+
+```html
+<link rel="stylesheet" href="../common/ui/fields/biology/kit.css">
+<script src="../common/ui/fields/biology/kit.js"></script>
+```
+
+| File | Role |
+|---|---|
+| `fields/<ngành>/kit.js` | khai module vào `window.KIT_FIELDS`: `{field, prefix, src, modules, thumbs}`; mỗi tên → `js/<tên>.js`, nạp khi trang có `.k-<prefix>-<tên>` |
+| `fields/<ngành>/kit.css` | `@import` từng `css/<tên>.css` |
+| `fields/<ngành>/js/thumbs.js` | hình thu nhỏ, `Kit.thumbs.add(d => ({…}))` với bộ hàm vẽ của `gallery-thumbs.js` |
+| `fields/<ngành>/README.md` | tài liệu; đọc ở `kit-reference.html?field=<ngành>` |
+| `kits/<ngành>.html`, `kits/data/<ngành>.json` | trang mẫu và chữ của bài mẫu |
+
+Thêm một ngành:
+
+1. Chép `templates/field.html` thành `kits/<ngành>.html`, tạo thư mục `fields/<ngành>/` như bảng trên (mẫu: `fields/biology/`).
+2. Thêm một dòng vào `FIELDS` của `js/components/field-switch.js` (tên, icon). Nút chuyển ngành trên mọi trang tự có thêm mục.
+3. Component dùng được cho mọi ngành thì đưa vào bộ chung, không để ở ngành.
+
+- `<nav data-k-fields></nav>`: nút chuyển ngành, con đầu của `.k-article`. `data-k-fields="reference"`: link sang tài liệu của ngành.
+
+### Figures from data — `data-figure.css`, `data-figure.js` <!-- #data-figure -->
+
+Khung chung của mọi component nhận dữ liệu người dùng. Trang chỉ viết JSON trong `figure`; sửa JSON là đổi hình.
+
+```html
+<figure class="k-viz k-bio-punnett">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Punnett square</span>Aa × Aa</h3></header>
+  <script type="application/json">{ "parents": ["Aa", "Aa"] }</script>
+  <figcaption class="k-viz__caption">Đọc hình thế nào.</figcaption>
+</figure>
+```
+
+- Trong file nội dung JSON: khối [`data-figure`](CONTENT-SCHEMA.md#data-figure).
+- Chỗ giữ trước khi dựng: `--k-reserve` trên class của component, hoặc `style="--k-reserve: 480px"` trên `figure`.
+- Dữ liệu sai: hiện khung báo trong hình, console có lỗi.
+
+| `f.…` | Output |
+|---|---|
+| `f.data`, `f.stage`, `f.fig` | JSON đã đọc, sân khấu, figure |
+| `f.draw(fn(w), {min, max})` | vẽ ngay và vẽ lại khi bề rộng đổi; `w` là px thật, dùng làm bề rộng viewBox |
+| `f.info([{title, tag, text}], hint)` | vùng chữ dưới hình, cao bằng mục dài nhất; `.show(i)`, `.show(null)` |
+| `f.choice({label, options, value, onChange})` | nhóm chọn một, có `.set(v)` |
+| `f.toggle({label, on, onChange})` | nút bật / tắt, có `.set(bool)` |
+| `f.hot(g, {label, on, pressed, x, y, w, h})` | phần tử SVG bấm được bằng chuột, chạm, phím; `x, y, w, h`: tâm và cỡ vùng chạm |
+| `f.need(ok, 'câu báo')` | dữ liệu sai thì dừng và báo |
+
+```js
+Kit.define('bio-punnett', function (Kit) {
+  return Kit.dataFigure.module('k-bio-punnett', function (f) { /* f.data → f.stage, V.ui(f.fig, {head, ui}) */ });
+});
+Kit.dataFigure.set(fig, data);   // thay dữ liệu lúc chạy, dựng lại hình
+```
+
 
 - Registry duy nhất: `js/core/libs.js`.
   - `LIBS`: thư viện CDN (version ghim, `css` / `js` kèm SRI `integrity`, `globals` phải có sau khi nạp).
@@ -158,6 +223,7 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 | `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap`, `data-k-hub` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
 | `js/core/` | `dom.js`, `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `sidenav.js` (danh sách link của cột trái, dựng trước lần vẽ đầu), `loader.js` (bản đồ markup → module) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
+| `fields/<ngành>/` | bộ theo ngành, trang tự gắn (Field kits) |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
 | `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
 | `CONTENT-SCHEMA.md` | định dạng file nội dung JSON (mọi loại khối, cú pháp chữ trong dòng) |
@@ -929,6 +995,7 @@ Dùng cho sao ưu tiên, nhãn độ sâu, chip khái niệm, phím, thời gian
 ```html
 <span class="k-stars" data-stars="4"></span>
 <span class="k-level k-level--2">Deeper</span>
+  Bộ theo ngành: thêm từ file riêng bằng `Kit.thumbs.add` (Field kits).
 <span class="k-chip k-chip--accent">Transformer</span> <kbd class="k-kbd">/</kbd>
 <span data-k-readtime></span>
 ```
@@ -1390,6 +1457,7 @@ Dùng cho trang mẫu của kit (`kit.html`).
 
 ## Page data <!-- #page-data -->
 
+| `data-k-md-field="…/{field}/README.md"` | trang mở với `?field=biology` thì đọc file của ngành ấy thay cho `data-k-markdown` |
 Dữ liệu JS mà một page khai để kit dùng.
 
 ### Glossary <!-- #glossary -->

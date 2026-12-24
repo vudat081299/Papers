@@ -1,0 +1,13 @@
+/* HÌNH TỪ DỮ LIỆU — phần dùng chung của component ngành (common/ui/fields/) và labelled: giữ chỗ khi chờ JS, vùng chữ dưới hình.
+   JS: js/components/data-figure.js. */
+.k-viz:not(.is-ready):has(> script[type="application/json"]) { min-height: var(--k-reserve, 420px); }
+/* Mọi mục xếp chồng trong một ô lưới, chỉ mục .is-on hiện: vùng chữ luôn cao bằng mục dài nhất, đổi mục không nhảy. */
+.k-viz__info { display: grid; padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); font-size: var(--fs-sm); line-height: 1.6; }
+.k-viz__fact { grid-area: 1 / 1; visibility: hidden; min-width: 0; }
+.k-viz__fact.is-on { visibility: visible; }
+.k-viz__fact p { margin: 0; color: var(--ink-2); }
+.k-viz__fact.is-hint p { color: var(--ink-3); }
+.k-viz__fact-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s2); }
+.k-viz__fact-t b { color: var(--ink); font-size: var(--fs-md); font-weight: 650; }
+.k-viz__fact-t span { color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); }
+.k-viz__stage > .k-callout { margin: 0; }
