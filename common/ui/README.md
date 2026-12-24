@@ -1144,7 +1144,7 @@ Dùng cho nhiều hình, mẫu cùng loại: lưới ô nhỏ, bấm một ô m�
 ```
 - Mỗi `template` thành một ô bấm được: hình thu nhỏ + tên. 4 cột, 2 cột ở ≤ 640px. Bấm thì mở nội dung trong tấm đáy, có Previous / Next.
 - Nhiều lưới cùng tên `data-k-gallery` dùng chung một tấm; Previous / Next đi qua hết.
-- Tấm cao vừa nội dung của ô đang xem; hàng Previous / Next đứng yên ở đáy màn. Bấm trong tấm (HTML, khối gập, tab) không làm tấm đổi chiều cao: phần mở ra cuộn bên trong.
+- Tấm cao vừa nội dung của ô đang xem; hàng Previous / Next đứng yên ở đáy màn. Bấm trong tấm (HTML, khối gập, tab) không làm tấm đổi chiều cao, nút vừa bấm đứng yên.
 - `#id` mở thẳng tấm; `data-alias` giữ link cũ. Nội dung chỉ dựng khi mở lần đầu, sau đó giữ trạng thái.
 - Ô tìm: `div.k-search[data-k-gallery-find]` lọc mọi lưới của trang theo tên ô và `data-keywords` (từ đồng nghĩa, tiếng Việt không dấu); Enter mở ô khớp nhất.
   Phần tử `data-k-find-hide` ẩn khi đang tìm.
@@ -1756,7 +1756,7 @@ Dùng cho trang mẫu của kit (`kit.html`).
 
 | Markup | Effect |
 |---|---|
-| `div.k-specimen[data-files]` | bản chạy, thanh có tên file, nút HTML, nút Copy |
+| `div.k-specimen[data-files]` | bản chạy, thanh có tên file, nút HTML, nút Copy. Khung code là lớp nổi, không đẩy nội dung: mở xuống dưới khi đủ chỗ, không thì lên trên; bấm lại hoặc Esc để đóng |
 | `data-label` | tên nhỏ phía trên |
 | `.k-specimen > .k-variant[data-label]` | nhiều biến thể trong một khung: mỗi hàng có nhãn, nút xem HTML, nút chép riêng; `.k-variant--stack` đặt nhãn phía trên, cho mẫu rộng |
 | `.k-specimen[data-code="common/ui/demo/snippets/gd.html"]` | mẫu cần JS: hai nút HTML, JS xem một trang tối giản chạy được, Copy chép cả trang |

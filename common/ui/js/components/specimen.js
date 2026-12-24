@@ -4,6 +4,7 @@
    Nhiều biến thể trong một khung: các con .k-variant[data-label="Sizes"]; mỗi hàng có nút xem HTML và nút chép riêng, thanh dưới chỉ còn tên file.
    data-with="a.js b.js": file dữ liệu / JS mà mẫu cần; thêm thành <script src> cuối đoạn chép.
    data-code="common/ui/demo/snippets/gd.html": một trang mẫu tối giản chạy được. Thanh dưới có hai nút HTML, JS (khung trang | đoạn JS của nó) mở chung một khung;
+   Khung code nổi trên mẫu, không chiếm chỗ: mở, đóng không đẩy gì, không đổi chiều cao tấm (hàm place).
    Copy chép cả trang. Mẫu không có data-with (HTML tự đủ) thì HTML vẫn là markup của mẫu; Copy chép cả trang khi đang mở JS. Không tải được trang mẫu: lùi về markup của mẫu. */
 Kit.define('specimen', function (Kit) {
   'use strict';
@@ -34,17 +35,49 @@ Kit.define('specimen', function (Kit) {
     return (s || '').split(/((?:[\w-]+\/)+)/).filter(Boolean).map(function (t) { return /\/$/.test(t) ? Kit.h('span', { class: 'k-specimen__dir' }, t) : t; });
   }
   var CODE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></svg>';
+  /* Khung code là lớp nổi trong khung mẫu, như danh sách xổ: mở xuống dưới hàng nút khi còn đủ chỗ nhìn thấy; không thì mở về phía rộng hơn
+     (thường là lên trên, đè lên mẫu). Vì thế thấy code ngay, nút đứng yên, trang không cuộn. Mỗi lúc một khung; Esc đóng khung trước, tấm sau. */
+  var GAP = 6, shown = null;   // shown: {panel, bar, close} của khung đang mở
+  function place() {
+    if (!shown || !shown.panel.isConnected || !shown.panel.offsetParent) return;
+    var p = shown.panel, box = p.parentNode, r = box.getBoundingClientRect(), bar = shown.bar.getBoundingClientRect();
+    var body = box.closest('.k-modal__body'), view = body && body.getBoundingClientRect(), css = p.style;
+    var top = view ? view.top : parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0, end = view ? view.top + body.clientHeight : innerHeight;
+    css.maxHeight = css.top = css.bottom = '';
+    var most = Math.min(p.offsetHeight, innerHeight * .6), up = bar.top - top - 2 * GAP;
+    var from = end - r.bottom - 2 * GAP >= most ? r.bottom : bar.bottom, down = end - from - 2 * GAP, below = down >= most || down >= up;   // cả khung mẫu còn thấy và đủ chỗ dưới nó: đừng đè lên mẫu
+    css.maxHeight = Math.max(120, Math.min(most, below ? down : up)) + 'px';
+    if (below) css.top = from - r.top - box.clientTop + GAP + 'px'; else css.bottom = r.bottom - bar.top - box.clientTop + GAP + 'px';
+  }
+  function show(panel, bar, close) {
+    if (shown && shown.panel !== panel) shown.close();
+    shown = { panel: panel, bar: bar, close: close };
+    panel.hidden = false;
+    place();
+  }
+  function hide(panel) { panel.hidden = true; if (shown && shown.panel === panel) shown = null; }
+  addEventListener('resize', place);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || e.defaultPrevented || !shown || !shown.panel.offsetParent) return;
+    e.preventDefault();
+    var btn = Kit.$('[aria-expanded=true]', shown.bar);
+    shown.close();
+    if (btn) btn.focus({ preventScroll: true });
+  });
+
   /* Khung code đóng mở bằng btn; chữ chỉ dựng khi mở lần đầu. text: chuỗi, hoặc hàm khi chữ còn đổi (panel._kSync dựng lại). */
-  function codePanel(btn, text, onToggle) {
+  function codePanel(btn, bar, text) {
     var id = Kit.uid('k-spec'), code, now = typeof text === 'function' ? text : function () { return text; };
     var panel = Kit.h('div', { class: 'k-specimen__code', id: id, hidden: true, 'data-lines': now().split('\n').length });
-    panel._kSync = function () { if (code) { code.firstChild.textContent = now(); code.scrollTop = 0; } };
+    panel._kSync = function () { if (code) { code.firstChild.textContent = now(); code.scrollTop = 0; place(); } };
+    function toggle(on) {
+      if (on) show(panel, bar, function () { toggle(false); }); else hide(panel);
+      btn.setAttribute('aria-expanded', String(on));
+    }
     btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id);
     btn.addEventListener('click', function () {
       if (!code) { code = Kit.h('pre', { tabindex: 0 }, Kit.h('code', null, now())); panel.appendChild(code); }
-      panel.hidden = !panel.hidden;
-      btn.setAttribute('aria-expanded', String(!panel.hidden));
-      if (onToggle) onToggle(!panel.hidden);
+      toggle(panel.hidden);
     });
     return panel;
   }
@@ -58,8 +91,8 @@ Kit.define('specimen', function (Kit) {
     var btn = Kit.h('button', { class: 'k-icbtn k-icbtn--sm k-icbtn--ghost', type: 'button', 'aria-label': 'HTML: ' + name, title: 'HTML', html: CODE });
     var copy = Kit.codeBlock.copyButton(function () { return text; });
     copy.setAttribute('aria-label', 'Copy HTML: ' + name); copy.title = 'Copy';
-    v.appendChild(Kit.h('div', { class: 'k-variant__tools' }, [btn, copy]));
-    v.appendChild(codePanel(btn, text));
+    var bar = v.appendChild(Kit.h('div', { class: 'k-variant__tools' }, [btn, copy]));
+    v.appendChild(codePanel(btn, bar, text));
   }
   function build(box) {
     if (Kit.$(':scope > .k-specimen__stage', box)) return;
@@ -79,27 +112,26 @@ Kit.define('specimen', function (Kit) {
   /* Nút HTML, nút Copy ở cuối thanh dưới, khung code dưới thanh. Trả về khung code. */
   function tools(box, bar, text) {
     var btn = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', html: 'HTML' + Kit.icon('chev') });
-    var panel = codePanel(btn, text, function (open) { box.classList.toggle('is-open', open); });
+    var panel = codePanel(btn, bar, text);
     bar.appendChild(btn);
     bar.appendChild(Kit.codeBlock.copyButton(function () { return typeof text === 'function' ? text() : text; }));
     box.appendChild(panel);
     return panel;
   }
-  /* data-code: tải trang mẫu ngay lúc dựng, để Copy chép được trong đúng cú bấm. Hai <pre> chồng cùng một ô lưới: đổi HTML / JS không đổi chiều cao. */
+  /* data-code: tải trang mẫu ngay lúc dựng, để Copy chép được trong đúng cú bấm. Hai <pre> chồng cùng một ô lưới: đổi HTML / JS không đổi cỡ khung. */
   function pageTools(box, bar, own) {
     var src = box.getAttribute('data-code'), fixed = !box.hasAttribute('data-with'), page = '', cur = null;
     var part = { HTML: own, JS: '' }, pres = {}, btns = {};
     var panel = Kit.h('div', { class: 'k-specimen__code k-specimen__code--tabs', id: Kit.uid('k-spec'), hidden: true, 'data-lines': 40 });
-    function paint() { Object.keys(pres).forEach(function (k) { pres[k].firstChild.textContent = part[k]; }); }
+    function paint() { Object.keys(pres).forEach(function (k) { pres[k].firstChild.textContent = part[k]; }); place(); }
     function open(k) {
       if (!pres[k]) {
         ['HTML', 'JS'].forEach(function (n) { pres[n] = panel.appendChild(Kit.h('pre', { tabindex: 0, 'aria-label': n }, Kit.h('code'))); });
         paint();
       }
       cur = cur === k ? null : k;
-      panel.hidden = !cur;
       Object.keys(btns).forEach(function (n) { btns[n].setAttribute('aria-expanded', String(n === cur)); if (cur) pres[n].classList.toggle('is-off', n !== cur); });
-      box.classList.toggle('is-open', !!cur);
+      if (cur) show(panel, bar, function () { if (cur) open(cur); }); else hide(panel);
     }
     ['HTML', 'JS'].forEach(function (n) {
       btns[n] = bar.appendChild(Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', 'aria-expanded': 'false', 'aria-controls': panel.id, html: n + Kit.icon('chev'), onclick: function () { open(n); } }));
