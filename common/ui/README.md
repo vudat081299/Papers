@@ -103,9 +103,9 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | stepper | `.k-stepper` | `js/components/stepper.js` |
 | quiz | `.k-quiz` | `js/components/quiz.js` |
 | badge | `.k-stars`, `[data-k-readtime]` | `js/components/badge.js` |
-| card-grid | `[data-k-roadmap]`, `[data-k-collection]` | `js/components/card-grid.js` |
 | data-figure | `figure.k-viz > script[type="application/json"]`: hình dựng từ dữ liệu | `js/components/data-figure.js` |
 | field-switch | `[data-k-fields]` | `js/components/field-switch.js` |
+| card-grid | `[data-k-roadmap]`, `[data-k-collection]` | `js/components/card-grid.js` |
 | hub | `[data-k-hub]` | `js/components/hub.js` |
 | pager | `[data-k-pager]` | `js/components/pager.js` |
 | viz | `.k-viz`, `[data-k-viz]` | `js/viz/*.js` |
@@ -116,7 +116,6 @@ hoặc `Kit.use('tabs')` (trả Promise).
 Thêm module: viết `js/components/<tên>.js` gọi `Kit.define('<tên>', Kit => ({ init() {…}, …api }))`, thêm CSS cùng tên,
 thêm một dòng `@import` vào `kit.css` và một dòng vào `MANIFEST`, thêm một mục vào `kit.html`.
 
-## External libraries (`Kit.lib`) <!-- #libs -->
 Component của một ngành không khai ở đây: xem [Field kits](#field-kits).
 
 ## Field kits <!-- #field-kits -->
@@ -179,6 +178,7 @@ Kit.define('bio-punnett', function (Kit) {
 Kit.dataFigure.set(fig, data);   // thay dữ liệu lúc chạy, dựng lại hình
 ```
 
+## External libraries (`Kit.lib`) <!-- #libs -->
 
 - Registry duy nhất: `js/core/libs.js`.
   - `LIBS`: thư viện CDN (version ghim, `css` / `js` kèm SRI `integrity`, `globals` phải có sau khi nạp).
@@ -222,8 +222,8 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 | `css/utilities/utilities.css` | lớp một việc, luật in |
 | `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap`, `data-k-hub` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
 | `js/core/` | `dom.js`, `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `sidenav.js` (danh sách link của cột trái, dựng trước lần vẽ đầu), `loader.js` (bản đồ markup → module) |
-| `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `fields/<ngành>/` | bộ theo ngành, trang tự gắn (Field kits) |
+| `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
 | `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
 | `CONTENT-SCHEMA.md` | định dạng file nội dung JSON (mọi loại khối, cú pháp chữ trong dòng) |
