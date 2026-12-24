@@ -181,3 +181,31 @@ Dùng khi hai, ba nguồn kể khác nhau về cùng một sự kiện.
 | `points[].note` | cách cân nhắc chỗ ấy, hiện khi bấm dòng |
 
 - Câu trong `quote` phải đúng nguyên văn; không chắc thì thuật lại bằng `text`.
+
+### Cause and effect — `css/causes.css`, `js/causes.js` <!-- #causes -->
+
+Demo: [kits/history.html#causes](../../../../kits/history.html#causes)
+
+Dùng khi một sự kiện có nhiều nguyên nhân, xa và gần, rồi kéo theo hệ quả.
+
+```html
+<figure class="k-viz k-hist-causes">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Cause and effect</span>Title</h3></header>
+  <script type="application/json">
+  { "stages": [
+      { "title": "Causes", "items": [{ "id": "debt", "title": "State debt", "when": "1780s", "text": "Một, hai câu." }] },
+      { "title": "Event", "event": true, "items": [{ "id": "rev", "title": "Revolution", "when": "1789", "text": "…" }] }],
+    "links": [["debt", "rev"]] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `stages[]` | các chặng theo thứ tự thời gian: `title`, `items` (một đến ba), `event: true` cho chặng sự kiện chính |
+| `items[]` | `id` (riêng), `title` (ngắn), `when`, `text` (hiện khi bấm) |
+| `links[]` | `[id nguyên nhân, id hệ quả]`; nguyên nhân phải đứng trước |
+| `open` | `id` sáng sẵn lúc mở |
+
+- Hai mục trong một chặng nối nhau được, nếu nằm sát nhau.
+- Sơ đồ là một cách giải thích: ghi ở `figcaption` khi giới sử học còn tranh luận.

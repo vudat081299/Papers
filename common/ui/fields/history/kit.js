@@ -8,7 +8,8 @@
     { name: 'eras', deps: ['hist-years'] },
     { name: 'map', files: ['js/land.js', 'js/map.js'], deps: ['hist-years'] },
     'source',
-    { name: 'versions', deps: ['hist-years'] }
+    { name: 'versions', deps: ['hist-years'] },
+    'causes'
   ],
   thumbs: true
 });

@@ -449,6 +449,74 @@
               </div>
               <p><a href="../kit-reference.html?field=history#versions" lang="en">Full API reference</a></p>
             </template>
+            <template id="causes" data-title="Cause and effect" data-thumb="hist-causes" data-keywords="nhan qua nguyen nhan he qua xa gan ngoi no chien tranh cai cach chuoi su kien causes consequences trigger">
+              <p>Nguyên nhân xa, nguyên nhân gần, ngòi nổ, sự kiện, hệ quả. Bấm một ô để lần ngược về nguyên nhân và lần xuôi tới hệ quả.</p>
+              <div class="k-specimen k-specimen--plain" data-label="A war" data-files="fields/history/js/causes.js · fields/history/css/causes.css">
+                <figure class="k-viz k-hist-causes">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Cause and effect</span>How a murder became a world war, 1914</h3></header>
+                  <script type="application/json">
+                  {
+                    "stages": [
+                      { "title": "Long-term", "items": [
+                        { "id": "bloc", "title": "Rival alliances", "when": "1882–1907", "text": "Đức, Áo – Hung, Ý lập khối năm 1882. Pháp, Nga, Anh xích lại thành phe đối trọng, hoàn tất năm 1907." },
+                        { "id": "arms", "title": "Arms race", "when": "from 1898", "text": "Đức đóng hạm đội lớn, Anh đáp lại. Kế hoạch chiến tranh của các nước đều dựa vào việc động viên quân thật nhanh." },
+                        { "id": "nation", "title": "Balkan nationalism", "when": "19th century", "text": "Các dân tộc vùng Balkan giành độc lập khi đế quốc Ottoman suy yếu. Serbia muốn quy tụ người Slav phía nam." }
+                      ] },
+                      { "title": "Short-term", "items": [
+                        { "id": "bosnia", "title": "Bosnia annexed", "when": "1908", "text": "Áo – Hung sáp nhập Bosnia và Herzegovina, nơi có đông người Serb. Serbia và Nga phản đối." },
+                        { "id": "wars", "title": "Balkan Wars", "when": "1912–1913", "text": "Serbia thắng và gần gấp đôi lãnh thổ. Vienna coi nước này là mối đe doạ." }
+                      ] },
+                      { "title": "Trigger", "items": [
+                        { "id": "sarajevo", "title": "Sarajevo shooting", "when": "28 Jun 1914", "text": "Gavrilo Princip bắn chết Thái tử Áo – Hung Franz Ferdinand và vợ." },
+                        { "id": "serbia", "title": "Austria-Hungary declares war on Serbia", "when": "28 Jul 1914", "text": "Vienna gửi tối hậu thư, rồi tuyên chiến đúng một tháng sau vụ ám sát, với sự ủng hộ của Berlin." }
+                      ] },
+                      { "title": "Event", "event": true, "items": [
+                        { "id": "war", "title": "General war", "when": "1–4 Aug 1914", "text": "Đức tuyên chiến với Nga và Pháp, đánh qua nước Bỉ trung lập; Anh tham chiến. Một xung đột vùng thành chiến tranh châu Âu trong một tuần." }
+                      ] },
+                      { "title": "Consequences", "items": [
+                        { "id": "fall", "title": "Four empires fall", "when": "1917–1922", "text": "Các đế quốc Nga, Đức, Áo – Hung và Ottoman lần lượt chấm dứt." },
+                        { "id": "peace", "title": "Treaty of Versailles", "when": "28 Jun 1919", "text": "Đức mất đất, phải giải trừ quân bị và bồi thường. Hiệp ước ký đúng năm năm sau vụ Sarajevo." }
+                      ] }
+                    ],
+                    "links": [["bloc", "war"], ["arms", "war"], ["nation", "bosnia"], ["nation", "wars"], ["bosnia", "sarajevo"], ["wars", "serbia"], ["sarajevo", "serbia"], ["serbia", "war"], ["war", "fall"], ["war", "peace"]]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Nguyên nhân nào nặng hơn, nước nào chịu trách nhiệm chính vẫn còn tranh luận. Nguồn: C. Clark, <cite lang="en">The Sleepwalkers</cite> (2012); M. MacMillan, <cite lang="en">The War That Ended Peace</cite> (2013).</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="A reform" data-files="fields/history/js/causes.js · fields/history/css/causes.css">
+                <figure class="k-viz k-hist-causes">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Cause and effect</span>Why Vietnam turned to Đổi Mới</h3></header>
+                  <script type="application/json">
+                  {
+                    "open": "congress",
+                    "stages": [
+                      { "title": "Background", "items": [
+                        { "id": "plan", "title": "Central planning", "when": "1976–1980", "text": "Nhà nước định giá, phân phối bằng tem phiếu; nông dân làm chung trong hợp tác xã. Các chỉ tiêu lớn của kế hoạch 5 năm không đạt." },
+                        { "id": "war", "title": "War and isolation", "when": "from 1979", "text": "Xung đột ở hai đầu biên giới, chi phí quân sự lớn, bị cấm vận và mất nhiều nguồn viện trợ." }
+                      ] },
+                      { "title": "Pressure", "items": [
+                        { "id": "k100", "title": "Household contracts tried", "when": "1981", "text": "Chỉ thị 100 cho hộ nông dân nhận khoán và hưởng phần vượt mức. Sản lượng tăng: cách làm mới có hiệu quả." },
+                        { "id": "price", "title": "Price, wage and currency reform", "when": "Sep 1985", "text": "Đổi tiền, tăng giá, tăng lương cùng lúc; ngân sách thiếu hụt phải in thêm tiền." },
+                        { "id": "infl", "title": "Runaway inflation", "when": "1986", "text": "Giá cả năm 1986 tăng 774.7%." }
+                      ] },
+                      { "title": "Decision", "event": true, "items": [
+                        { "id": "congress", "title": "Sixth Party Congress", "when": "Dec 1986", "text": "Đại hội VI đề ra đường lối Đổi Mới: thừa nhận kinh tế nhiều thành phần, bỏ dần cơ chế bao cấp." }
+                      ] },
+                      { "title": "Results", "items": [
+                        { "id": "fdi", "title": "Foreign investment law", "when": "Dec 1987", "text": "Luật Đầu tư nước ngoài mở cửa cho vốn từ bên ngoài." },
+                        { "id": "k10", "title": "Land to households", "when": "Apr 1988", "text": "Nghị quyết 10 giao ruộng cho hộ nông dân sử dụng lâu dài." },
+                        { "id": "rice", "title": "Rice exporter again", "when": "1989", "text": "Từ nước phải nhập lương thực, Việt Nam vào nhóm nước xuất khẩu gạo lớn nhất." }
+                      ] }
+                    ],
+                    "links": [["plan", "k100"], ["plan", "price"], ["war", "price"], ["price", "infl"], ["k100", "congress"], ["infl", "congress"], ["congress", "fdi"], ["congress", "k10"], ["k10", "rice"]]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Sơ đồ giản lược, chỉ giữ các mắt xích chính. Nguồn: Văn kiện Đại hội VI; Tổng cục Thống kê (lạm phát 1986).</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=history#causes" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

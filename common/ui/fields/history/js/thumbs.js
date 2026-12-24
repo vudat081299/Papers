@@ -41,6 +41,15 @@ Kit.thumbs.add(function (d) {
           P(D('M', 58, y + 3, 'V', y + 20, 'M', 122, y + 3, 'V', y + 20), { s: 'edge', w: 1 }) + tb(66, y + 8, r[2], on ? 'a' : 'mute', 2.6) + tb(130, y + 8, r[3], on ? 'a' : 'mute', 2.6) + (i === 2 ? tb(66, y + 15.5, 24, 'mute', 2.6) : tb(66, y + 15.5, 24, on ? 'a' : 'mute', 2.6) + tb(130, y + 15.5, 30, on ? 'a' : 'mute', 2.6));
       });
       return o;
+    },
+    'hist-causes': function () {   // các chặng từ trái sang phải; ô đang chọn, đường tới nó màu ngọc, đường đi ra màu điểm
+      function b(x, y, w, h, s, f) { return R(x, y, w, h, 4, { f: f || 'card', s: s, w: 1.3 }) + tb(x + 5, y + 8, w - 16, 'ink', 2.8) + tb(x + 5, y + 14.5, w * .38, 'axis', 2.2); }
+      function lk(d, c) { return P(d, { s: c, w: 1.7 }); }
+      function ar(x, y, c) { return P(D('M', x - 5, y - 3.4, 'L', x, y, 'L', x - 5, y + 3.4, 'Z'), { f: c }); }
+      return map([16, 62, 108, 154], function (x, i) { return tb(x, 15, [18, 22, 14, 24][i], 'mute', 2.2); }) +
+        lk('M50 38C56 38 54 50 59 50', 'g4') + ar(62, 50, 'g4') + lk('M50 68C56 68 54 54 59 54', 'g4') + lk('M50 98C56 98 54 91 59 91', 'g2') + ar(62, 91, 'g2') +
+        lk('M96 52C102 52 100 64 105 64', 'g4') + ar(108, 65, 'g4') + lk('M96 91C102 91 100 71 105 70', 'g2') + lk('M142 62C148 62 146 40 151 40', 'a') + ar(154, 40, 'a') + lk('M142 72C148 72 146 91 151 91', 'a') + ar(154, 91, 'a') +
+        b(16, 28, 34, 20, 'g4') + b(16, 58, 34, 20, 'g4') + b(16, 88, 34, 20, 'edge') + b(62, 41, 34, 22, 'g4') + b(62, 81, 34, 20, 'edge') + R(105.5, 53.5, 39, 27, 6, { f: 'g1', s: 'ink', w: 1.8 }) + tb(113, 63, 22, 'ink') + tb(113, 71, 13, 'axis', 2.2) + b(154, 30, 32, 20, 'a', 'a1') + b(154, 81, 32, 20, 'a', 'a1');
     }
   };
 });
