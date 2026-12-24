@@ -11,6 +11,7 @@ Kit.define('cloze', function (Kit) {
     /* Chỉ số trên, dưới (₂ ²) so như chữ số thường. */
     function norm(s) { s = String(s).normalize('NFKC').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim(); return loose ? s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd') : s.normalize('NFC'); }
     var keys = spots.map(function (s) { return (s.getAttribute('data-answer') || '').split('|').map(function (t) { return t.trim(); }); });
+    if (keys.some(function (k) { return !k[0]; })) return Kit.exercise.fail(q, 'Mỗi .k-blank cần data-answer.');
     var extra = (q.getAttribute('data-extra') || '').split('|').map(function (t) { return t.trim(); }).filter(Boolean);
     var wide = Math.max.apply(null, keys.map(function (k) { return k[0].length; }).concat(bank ? extra.map(function (t) { return t.length; }) : 0));
     var blanks = spots.map(function (s, i) {
@@ -29,7 +30,7 @@ Kit.define('cloze', function (Kit) {
     function give(i) { var b = blanks[i]; if (!b._chip) return; b._chip.disabled = false; b._chip.classList.remove('is-used'); b._chip = null; b.textContent = ''; label(i); }
     function take(chip, keysOn) {
       if (done()) return;
-      if (value(cur)) { var f = blanks.findIndex(function (b, i) { return !value(i); }); if (f < 0) return; cur = f; }
+      if (cur < 0 || value(cur)) { var f = blanks.findIndex(function (b, i) { return !value(i); }); if (f < 0) return; cur = f; }
       var b = blanks[cur];
       b._chip = chip; b.textContent = chip.textContent; chip.disabled = true; chip.classList.add('is-used'); label(cur);
       var nx = blanks.findIndex(function (x, i) { return !value(i); });

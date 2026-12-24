@@ -29,3 +29,5 @@
 .k-match__lines .is-right { stroke: var(--ok); }
 .k-match__lines .is-wrong { stroke: var(--danger); stroke-dasharray: 6 6; }
 @media (max-width: 420px) { .k-match__board { gap: 36px; } .k-match__item { padding-inline: 9px; font-size: var(--fs-sm); } .k-match__col:first-child > .k-match__item { padding-right: 16px; } .k-match__col:nth-child(2) > .k-match__item { padding-left: 17px; } }
+/* Lời nhắc nhiều nhất hai dòng, bằng chiều cao nút: chọn, nối không làm thẻ cao thấp. */
+.k-match .k-quiz__hint { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

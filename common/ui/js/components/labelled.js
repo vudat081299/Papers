@@ -22,7 +22,7 @@ Kit.define('labelled', function (Kit) {
   return Kit.dataFigure.module('k-labelled', function (f) {
     var d = f.data, P = d.points || [], cur = null, test = null;    // test: {left: [chỉ số còn lại], miss}
     f.need(P.length, '"points" cần ít nhất một điểm: { "x": 50, "y": 40, "label": "Nucleus" }.');
-    P.forEach(function (p) { f.need(isFinite(p.x) && isFinite(p.y) && p.label, 'Mỗi điểm cần "x", "y" (0–100) và "label".'); });
+    P.forEach(function (p) { f.need([p.x, p.y].every(function (v) { return typeof v === 'number' && v >= 0 && v <= 100; }) && p.label, 'Mỗi điểm cần "x", "y" là phần trăm của ảnh (0–100, không phải pixel) và "label".'); });
 
     var art = Kit.h('div', { class: 'k-labelled__art' });
     while (f.stage.firstChild) art.appendChild(f.stage.firstChild);
@@ -50,7 +50,7 @@ Kit.define('labelled', function (Kit) {
     });
     function hover(i, on) { dots[i].classList.toggle('is-near', on); rows[i].classList.toggle('is-near', on); }
 
-    var info = f.info(P.map(function (p, i) { return { title: p.label, tag: String(i + 1), text: p.text }; }), d.hint || 'Bấm một chấm hoặc một tên.');
+    var info = f.info(P.map(function (p, i) { return { title: p.label, tag: String(i + 1), text: p.text }; }), d.hint || Kit.t('Choose a dot or a name.'));
     var ask = Kit.h('p', { class: 'k-labelled__ask', role: 'status' }), box = Kit.h('div', { class: 'k-labelled__foot' }, [info, ask]);
     var mode = f.choice({ label: 'Mode', options: [['learn', 'Learn'], ['test', 'Test yourself']], value: 'learn', onChange: function (v) {
       test = v === 'test' ? { left: shuffle(P.length), miss: 0 } : null;

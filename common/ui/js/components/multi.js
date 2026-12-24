@@ -5,6 +5,7 @@ Kit.define('multi', function (Kit) {
   'use strict';
   function setup(q) {
     var opts = Kit.$$('.k-quiz__opt', q), max = opts.filter(function (b) { return b.hasAttribute('data-correct'); }).length, list = Kit.$('.k-quiz__opts', q), ask = Kit.$('.k-quiz__q', q);
+    if (!max) return Kit.exercise.fail(q, 'Chưa có đáp án đúng: thêm data-correct vào các lựa chọn đúng.');
     function on(b) { return b.getAttribute('aria-checked') === 'true'; }
     function put(b, v) { b.setAttribute('aria-checked', String(v)); }
     ask.id = ask.id || Kit.uid('k-q');

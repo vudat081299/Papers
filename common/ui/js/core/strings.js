@@ -13,6 +13,7 @@
     'Correct!': 'Chính xác!',
     'Not quite. Here is why:': 'Chưa đúng — xem giải thích:',
     '{say}. Here is why:': '{say} — xem giải thích:', 'Not quite': 'Chưa đúng', '{n} of {total} correct': 'Đúng {n} / {total}', 'Answer:': 'Đáp án:',
+    'Linked {a} to {b}.': 'Đã nối {a} với {b}.', 'Choose an item on the left to link to {name}.': 'Chọn ô bên trái để nối với {name}.', 'Choose an item on the right to link to {name}.': 'Chọn ô bên phải để nối với {name}.', 'Choose a dot or a name.': 'Bấm một chấm hoặc một tên.',
     'Choose all correct answers.': 'Chọn mọi đáp án đúng.', 'Choose at least one answer.': 'Chọn ít nhất một đáp án.', 'missed': 'bỏ sót',
     '{n} of {total} found': 'Chọn đúng {n} / {total}', '{n} of {total} found, {extra} wrong': 'Chọn đúng {n} / {total}, chọn thừa {extra}',
     'Type a number first.': 'Nhập một số trước đã.', 'Could not read this number. Examples: 9.8 or 1,250.': 'Chưa đọc được số này. Ví dụ: 9.8 hoặc 1,250.',

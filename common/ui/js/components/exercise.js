@@ -2,6 +2,7 @@
    Mỗi bài là một thẻ .k-quiz: p.k-quiz__q, phần làm bài, div.k-quiz__explain (ẩn tới khi chấm), hàng cuối có dòng nhắc và nút Check / Try again cùng một chỗ.
    Kit.exercise.setup(q, {check() → {score, max, say (chữ thay dòng kết quả khi chưa đúng)} | null (chưa làm xong), missing() → lời nhắc, reset(), first() → phần tử nhận focus khi làm lại}).
    Chấm xong: focus sang dòng kết quả, phát k:exercise {el, score, max, done}. Làm lại: done false.
+   Kit.exercise.fail(q, câu báo): markup sai, hiện khung báo thay cho phần làm bài.
    Thẻ gộp: section.k-exercise > h3.k-exercise__title + nhiều .k-quiz (kể cả .k-quiz một đáp án); điểm mỗi câu = score / max. */
 Kit.define('exercise', function (Kit) {
   'use strict';
@@ -48,6 +49,13 @@ Kit.define('exercise', function (Kit) {
     return q._kEx;
   }
 
+  function fail(q, msg) {
+    var ex = Kit.$('.k-quiz__explain', q); if (ex) ex.hidden = true;
+    q._kEx = { reset: function () {} };
+    console.error('Kit.exercise: ' + msg, q);
+    q.appendChild(Kit.h('div', { class: 'k-callout k-callout--danger', role: 'alert' }, [Kit.h('p', { class: 'k-callout__title', lang: 'en' }, 'Exercise markup problem'), Kit.h('p', null, msg)]));
+  }
+
   /* Trộn thứ tự 0…n−1: nhiều nhất một phần tư số mục còn đứng ở chỗ cũ. */
   function shuffle(n) {
     var a = [], i, j, x;
@@ -89,7 +97,7 @@ Kit.define('exercise', function (Kit) {
   }
   function all(root) { Kit.$$('.k-exercise', root).forEach(card); }
   return {
-    setup: setup, shuffle: shuffle, mount: all,
+    setup: setup, fail: fail, shuffle: shuffle, mount: all,
     init: function () {
       all();
       Kit.on('exercise', function (d) { var c = d.el.closest('.k-exercise'); if (c && c._kCard && c._kCard.has(d.el)) c._kCard.take(d); });

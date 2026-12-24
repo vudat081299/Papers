@@ -12,6 +12,7 @@ Kit.define('numeric', function (Kit) {
     var f = /^([^/]+)\/([^/]+)$/.exec(s);
     if (f) { var b = parse(f[2]); return b ? parse(f[1]) / b : NaN; }
     if (/^[+-]?[1-9]\d{0,2}(,\d{3})+(\.\d+)?(e[+-]?\d+)?$/i.test(s)) s = s.replace(/,/g, '');   // 1,250: phẩy ngăn hàng nghìn
+    else if (/^[+-]?[1-9]\d{0,2}(\.\d{3}){2,}(,\d+)?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');           // 96.208.984: chấm ngăn hàng nghìn
     else s = s.replace(/^([+-]?\d*),(\d+)/, '$1.$2');                                            // 9,8: phẩy thập phân
     return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? +s : NaN;
   }
@@ -22,9 +23,11 @@ Kit.define('numeric', function (Kit) {
   }
   function setup(q) {
     var raw = q.getAttribute('data-answer'), want = parse(raw), tol = q.getAttribute('data-tol') || '0', unit = q.getAttribute('data-unit') || '';
-    if (isNaN(want)) { console.error('Kit.numeric: data-answer is not a number', q); return; }
+    if (isNaN(want)) return Kit.exercise.fail(q, 'data-answer="' + (raw || '') + '" không phải một số.');
     var units = (q.getAttribute('data-units') || '').split(',').map(function (u) { u = u.trim().split('='); return { name: u[0], k: u[1] ? +u[1] : u[0] === unit ? 1 : null }; }).filter(function (u) { return u.name; });
-    var gap = /%$/.test(tol) ? Math.abs(want) * parseFloat(tol) / 100 : +tol;
+    var gap = parse(tol.replace(/%$/, '')) * (/%$/.test(tol) ? Math.abs(want) / 100 : 1);
+    if (!(gap >= 0)) return Kit.exercise.fail(q, 'data-tol="' + tol + '" không phải một số hoặc phần trăm.');
+    if (units.some(function (u) { return u.k !== null && !(u.k > 0); })) return Kit.exercise.fail(q, 'data-units: hệ số phải là số dương, ví dụ "km, m=0.001".');
     var ask = Kit.$('.k-quiz__q', q); ask.id = ask.id || Kit.uid('k-q');
     var inp = Kit.h('input', { class: 'k-input k-numeric__in', type: 'text', inputmode: want < 0 || /e/i.test(raw) ? 'text' : 'decimal', autocomplete: 'off', spellcheck: 'false', 'aria-labelledby': ask.id, placeholder: '0' });
     var sel = units.length ? Kit.h('select', { class: 'k-select', 'aria-label': t('Unit') }, [Kit.h('option', { value: '' }, t('Unit'))].concat(units.map(function (u, i) { return Kit.h('option', { value: i }, u.name); }))) : null;

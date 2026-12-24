@@ -1,7 +1,7 @@
 /* TỰ KIỂM — câu hỏi nhiều lựa chọn: bấm một đáp án → tô đúng/sai, hiện giải thích */
 .k-quiz { margin: var(--s5) 0; padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); }
 .k-quiz__q { margin: 0 0 var(--s3) !important; color: var(--ink) !important; font-weight: 600; }
-.k-quiz__opts { display: grid; gap: var(--s2); margin: 0 !important; padding: 0 !important; list-style: none; }
+.k-quiz__opts { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: var(--s2); margin: 0 !important; padding: 0 !important; list-style: none; }
 .k-quiz__opts li { margin: 0 !important; }
 /* Khối thường (không flex) để chữ lẫn công thức KaTeX xuống dòng như đoạn văn; chữ cái A/B/C đặt tuyệt đối bên trái. */
 .k-quiz__opt {

@@ -7,6 +7,7 @@ Kit.define('flashcards', function (Kit) {
   function setup(q) {
     var src = Kit.$('.k-flash__cards', q), lis = Kit.$$(':scope > li', src);
     if (q._kFlash || !lis.length) return;
+    if (lis.some(function (li) { return li.children.length < 2; })) { q._kFlash = true; return Kit.exercise.fail(q, 'Mỗi thẻ cần hai phần tử: mặt trước rồi mặt sau, ví dụ <b>…</b><div>…</div>.'); }
     q._kFlash = true;
     var known = new Set(), deck = lis.map(function (_, i) { return i; }), at = 0, over = false, asked = 0;
     var cards = lis.map(function (li, i) {

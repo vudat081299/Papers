@@ -1,5 +1,6 @@
 /* components/match.js — ghép cặp (css/components/match.css). Viết sẵn từng cặp đúng, kit trộn cột phải:
    <div class="k-quiz k-match"><p class="k-quiz__q">…</p><ul class="k-match__pairs"><li><b>Nam Cao</b><span>Chí Phèo</span></li>…</ul><div class="k-quiz__explain">…</div></div>
+   Hai vế phải giống hệt nhau (hai con vật cùng một lớp) thì nối vế nào cũng đúng.
    Ba cách làm: bấm một ô bên trái rồi một ô bên phải (thứ tự nào cũng được); chuột kéo từ ô này sang ô kia (chạm: kéo từ chấm tròn);
    bàn phím: Enter chọn, focus tự sang cột kia; mũi tên đi giữa các ô, Esc bỏ chọn. Bấm một ô đã nối: gỡ dây. */
 Kit.define('match', function (Kit) {
@@ -8,6 +9,7 @@ Kit.define('match', function (Kit) {
   function setup(q) {
     var src = Kit.$('.k-match__pairs', q), rows = Kit.$$(':scope > li', src), n = rows.length, link = [], sel = null, L = [], R = [], skip = false;
     if (n < 2) return;
+    if (rows.some(function (li) { return li.children.length < 2; })) return Kit.exercise.fail(q, 'Mỗi cặp cần hai phần tử, ví dụ <li><b>…</b><span>…</span></li>.');
     var svg = document.createElementNS(NS, 'svg'), rubber = document.createElementNS(NS, 'path'), lines = [];
     svg.setAttribute('class', 'k-match__lines'); svg.setAttribute('aria-hidden', 'true');
     rubber.setAttribute('class', 'k-match__rubber');
@@ -27,13 +29,14 @@ Kit.define('match', function (Kit) {
     src.replaceWith(board);
 
     function of(b) { return b._side ? link.indexOf(b._id) : (link[b._id] >= 0 ? b._id : -1); }   // chỉ số dây của một ô, −1: chưa nối
-    function text(b) { return b.firstChild.textContent.trim(); }
+    function text(b) { var im = Kit.$('img', b); return b.firstChild.textContent.trim() || b.firstChild.alt || (im ? im.alt : ''); }
+    function same(i, j) { return i === j || i >= 0 && R[i].firstChild.innerHTML === R[j].firstChild.innerHTML && R[i].firstChild.textContent.trim() !== ''; }
     function pick(b) { sel = b; L.concat(R).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); board.classList.toggle('is-picking', !!b); }
     function cut(b) { var i = of(b); if (i >= 0) link[i] = -1; }
     function join(a, b) {
       var l = a._side ? b : a, r = a._side ? a : b;
       cut(l); cut(r); link[l._id] = r._id; pick(null); paint();
-      ex.hint('Đã nối ' + text(l) + ' với ' + text(r) + '.');
+      ex.hint(Kit.t('Linked {a} to {b}.', { a: text(l), b: text(r) }));
     }
     function press(b, keys) {
       if (q.classList.contains('is-done')) return;
@@ -45,7 +48,7 @@ Kit.define('match', function (Kit) {
       if (sel === b) { pick(null); ex.hint(''); return; }
       if (of(b) >= 0) { cut(b); paint(); }
       pick(b);
-      ex.hint('Chọn ô bên ' + (b._side ? 'trái' : 'phải') + ' để nối với ' + text(b) + '.');
+      ex.hint(Kit.t(b._side ? 'Choose an item on the left to link to {name}.' : 'Choose an item on the right to link to {name}.', { name: text(b) }));
       if (keys) { var to = (b._side ? L : RR).filter(function (x) { return of(x) < 0; })[0]; if (to) to.focus(); }
     }
     /* Toạ độ mép trong của một ô, tính trong khung. */
@@ -56,7 +59,7 @@ Kit.define('match', function (Kit) {
       L.forEach(function (l, i) {
         var r = link[i] < 0 ? null : R[link[i]];
         lines[i].setAttribute('d', r ? curve(port(l), port(r)) : '');
-        lines[i].setAttribute('class', !done ? '' : link[i] === i ? 'is-right' : 'is-wrong');
+        lines[i].setAttribute('class', !done ? '' : same(link[i], i) ? 'is-right' : 'is-wrong');
         l.classList.toggle('is-linked', !!r);
         l.lastChild.textContent = r ? ', ' + Kit.t('linked to {name}', { name: text(r) }) : '';
       });
@@ -100,15 +103,17 @@ Kit.define('match', function (Kit) {
     });
     var ex = Kit.exercise.setup(q, {
       check: function () {
-        var left = link.filter(function (x) { return x < 0; }).length, good = 0;
+        var left = link.filter(function (x) { return x < 0; }).length, good = 0, miss = link.map(function (_, i) { return i; }).filter(function (i) { return !same(link[i], i); });
         if (left) return null;
         pick(null);
         q.classList.add('is-done');
         link.forEach(function (r, i) {
-          var ok = r === i;
+          var ok = same(r, i);
           if (ok) good++;
           L[i].classList.add(ok ? 'is-right' : 'is-wrong'); R[r].classList.add(ok ? 'is-right' : 'is-wrong');
-          if (!ok) R[r].insertBefore(Kit.h('span', { class: 'k-match__fix' }, [Kit.h('span', { class: 'k-sr' }, Kit.t('Answer:') + ' '), String(r + 1)]), R[r].lastChild);   // số ô bên trái đúng ra phải nối
+          if (ok) return;
+          var to = miss.splice(miss.findIndex(function (k) { return same(k, r); }), 1)[0];
+          R[r].insertBefore(Kit.h('span', { class: 'k-match__fix' }, [Kit.h('span', { class: 'k-sr' }, Kit.t('Answer:') + ' '), String(to + 1)]), R[r].lastChild);   // số ô bên trái đúng ra phải nối
         });
         L.concat(R).forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
         paint();
