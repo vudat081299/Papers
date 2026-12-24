@@ -21,4 +21,4 @@
 }
 .k-chip--accent { background: color-mix(in srgb, var(--accent-2) 20%, var(--surface)); color: var(--accent-strong); font-weight: 600; }
 .k-chip--outline { border: 1px solid var(--line); background: transparent; }
-.k-kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--surface); color: var(--ink-2); font: 500 var(--fs-xs)/1.4 var(--mono); text-align: center; }
+.k-kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: var(--r-xs); background: var(--surface); color: var(--ink-2); font: 500 var(--fs-xs)/1.4 var(--mono); text-align: center; }

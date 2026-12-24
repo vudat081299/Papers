@@ -23,7 +23,11 @@ Kit.define('nav', function (Kit) {
       var nav = Kit.$('.k-nav'), panel = nav && Kit.$('.k-nav__panel', nav);
       var bar = nav && Kit.$('.k-nav__in', nav);
       if (bar && !Kit.$('nav', nav) && bar.tagName !== 'NAV') { bar.setAttribute('role', 'navigation'); bar.setAttribute('aria-label', 'Primary'); }
-      Kit.$$('.k-nav__menu-btn', nav || document).forEach(function (b) { if (!b.innerHTML.trim()) b.innerHTML = Kit.icon('menu'); });
+      Kit.$$('.k-nav__menu-btn, .k-nav [data-k-nav-toggle]').forEach(function (b) {
+        if (b.innerHTML.trim()) return;
+        b.innerHTML = Kit.icon('menu');
+        if (!b.hasAttribute('aria-label')) b.setAttribute('aria-label', Kit.t('Menu'));
+      });
       if (!panel) return;
       var quick = Kit.$('.k-nav__panel-links', panel);
       if (quick && Kit.$('[data-k-toc]:not([data-k-toc-for])') && !Kit.$('[data-k-toc-open]', quick)) {

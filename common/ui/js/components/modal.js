@@ -33,7 +33,13 @@ Kit.define('modal', function (Kit) {
     var body = Kit.$('.k-modal__body', d); if (body) body.scrollTop = 0;
     shape(d);
     d.classList.remove('is-measure');
+    watch(d);
     Kit.emit('modal', { open: true, el: d });
+  }
+  /* Popup bị gỡ khỏi trang khi đang mở: đóng hẳn, để trang sau cuộn lại được. */
+  function watch(d) {
+    var o = d._kWatch = d._kWatch || new MutationObserver(function () { if (!d.isConnected && d.open) d.close(); });
+    o.observe(document.documentElement, { childList: true, subtree: true });
   }
   function close(x) {
     var d = get(x);
@@ -48,6 +54,7 @@ Kit.define('modal', function (Kit) {
   }
   /* Dọn ở sự kiện close: trình duyệt cũng tự đóng dialog được (Esc hai lần liền, form method=dialog). */
   function closed(d) {
+    if (d._kWatch) d._kWatch.disconnect();
     d.classList.remove('is-closing');
     if (!Kit.$('dialog.k-modal[open]')) document.documentElement.classList.remove('k-lock');
     var o = d._kOpener; d._kOpener = null;

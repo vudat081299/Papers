@@ -78,11 +78,15 @@ Kit.define('stepper', function (Kit) {
     }
     new ResizeObserver(function () { if (box.clientWidth !== w) { w = box.clientWidth; measure(); } }).observe(box);
     if (Kit.math && Kit.math.ready) Kit.math.ready.then(measure);
-    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
+    root._kMeasure = measure;
   }
   return {
     go: function (el, j) { if (el && el._kGo) el._kGo(j); },
-    init: function () { Kit.$$('.k-stepper').forEach(setup); },
+    init: function () {
+      Kit.$$('.k-stepper').forEach(setup);
+      // Một listener cho cả trang: stepper đã gỡ khỏi trang không bị document.fonts giữ lại.
+      if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { Kit.$$('.k-stepper').forEach(function (r) { if (r._kMeasure) r._kMeasure(); }); });
+    },
     mount: function (root) { Kit.$$('.k-stepper', root).forEach(setup); }
   };
 });

@@ -7,7 +7,7 @@
 .k-quiz__opt {
   position: relative; display: block; width: 100%; min-height: var(--h-touch); padding: var(--s2) var(--s3) var(--s2) calc(var(--s3) + 24px + var(--s3));
   align-content: center;
-  border: 1px solid var(--line-btn); border-radius: 10px; background: var(--surface);
+  border: 1px solid var(--line-btn); border-radius: var(--r-sm); background: var(--surface);
   color: var(--ink-2); font-size: var(--fs-md); line-height: 1.45; text-align: left;
   transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
 }
@@ -19,7 +19,7 @@
 .k-quiz__opt.is-right::before { content: "✓"; border-color: var(--ok); background: var(--ok); color: var(--surface); }
 .k-quiz__opt.is-wrong { border-color: var(--danger); background: var(--danger-soft); }
 .k-quiz__opt.is-wrong::before { content: "×"; border-color: var(--danger); background: var(--danger); color: var(--surface); }
-.k-quiz__explain { margin-top: var(--s3); padding: var(--s3) var(--s4); border: 1px solid var(--line-2); border-radius: 10px; background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); font-size: var(--fs-md); }
+.k-quiz__explain { margin-top: var(--s3); padding: var(--s3) var(--s4); border: 1px solid var(--line-2); border-radius: var(--r-sm); background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); font-size: var(--fs-md); }
 .k-quiz__explain > :last-child { margin-bottom: 0; }
 .k-quiz__verdict { margin: 0 0 var(--s1) !important; color: var(--ink) !important; font-weight: 650; }
 .k-quiz__foot { display: flex; justify-content: flex-end; margin-top: var(--s2); }
