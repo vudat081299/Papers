@@ -1,7 +1,8 @@
 /* ch01-neuron-playground.js — "Neuron playground" (chương 01, mục #one-neuron).
    3 input bật/tắt (0/1), 3 weight + bias kéo được, chọn activation → z = w·x + b, f(z).
-   Trái: V.graph, một neuron (cạnh dày theo |w|, c1 = weight dương, c2 = weight âm, input 0 = nét đứt mờ; bấm ô input để đổi 0 / 1).
-   Phải: đồ thị f trên z ∈ [−6, 6] + chấm tại (z, f(z)), nét đứt = ngưỡng quyết định. Hai svg rộng đúng bằng khung, vẽ lại khi khung đổi cỡ.
+   Trái: V.graph theo hình mini comp-graph: node tròn → Σ → thẻ f có đường cong nhỏ. Dây cong dày theo |w|, số trên viên chữ, c1 = weight dương, c2 = weight âm,
+     input 0 = nét đứt mờ; bấm node input để đổi 0 / 1. Phải: hình mini function: vùng tô dưới f(z), điểm (z, f(z)) có quầng và hai đường dóng, nét đứt = ngưỡng.
+   Bấm nút thì điểm trượt dọc đường cong 0,26 giây (số đọc đổi ngay). Hai svg rộng đúng bằng khung, vẽ lại khi khung đổi cỡ.
    Trên điện thoại chỉ 4 thanh trượt dính đáy màn (.k-viz__dock).
    Kiểm (data/01-neural-network.json, viz neuron-playground): mặc định z = −0.10, σ = 0.475; tắt x3 → z = 0.80, σ = 0.690. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
@@ -32,9 +33,9 @@
   var st = { x: [1, 1, 1], w: W0.slice(), b: B0, fn: 'sigmoid' };
 
   var FN = {
-    sigmoid: { f: function (z) { return 1 / (1 + Math.exp(-z)); }, y: [-0.1, 1.1], thr: 0.5, name: 'σ(z)', fn: 'σ' },
-    relu: { f: function (z) { return Math.max(0, z); }, y: [-1, 6], thr: 0, name: 'ReLU(z)', fn: 'ReLU' },
-    step: { f: function (z) { return z > 0 ? 1 : 0; }, y: [-0.1, 1.1], thr: 0.5, name: 'step(z)', fn: 'step' },
+    sigmoid: { f: function (z) { return 1 / (1 + Math.exp(-z)); }, y: [0, 1.08], thr: 0.5, name: 'σ(z)', fn: 'σ' },
+    relu: { f: function (z) { return Math.max(0, z); }, y: [0, 6.4], thr: 0, name: 'ReLU(z)', fn: 'ReLU' },
+    step: { f: function (z) { return z > 0 ? 1 : 0; }, y: [0, 1.08], thr: 0.5, name: 'step(z)', fn: 'step' },
     none: { f: function (z) { return z; }, y: [-6, 6], thr: 0, name: 'f(z) = z', fn: 'identity' }
   };
 
@@ -42,8 +43,8 @@
   var pN = Kit.h('div', { class: 'k-viz__panel' }, [Kit.h('p', { class: 'k-label' }, 'One neuron'), boxN]);
   var pF = Kit.h('div', { class: 'k-viz__panel' }, [Kit.h('p', { class: 'k-label' }, 'Activation'), boxF]);
   stage.appendChild(Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 260px' }, [pN, pF]));
-  V.legend(pN, [{ label: 'weight > 0', kind: 'line', color: 'c1' }, { label: 'weight < 0', kind: 'line', color: 'c2' }, { label: 'input = 0', kind: 'dash', color: 'ink-4' }]);
-  V.legend(pF, [{ label: 'f(z)', kind: 'line', color: 'c1' }, { label: 'current z', kind: 'dot', color: 'c2' }, { label: 'threshold', kind: 'dash', color: 'ink-3' }]);
+  V.legend(pN, [{ label: 'weight > 0', kind: 'line', color: 'c1' }, { label: 'weight < 0', kind: 'line', color: 'c2' }, { label: 'input = 0', kind: 'dash', color: 'viz-axis' }]);
+  V.legend(pF, [{ label: 'f(z)', kind: 'area', color: 'c1' }, { label: 'current z', kind: 'dot', color: 'c2' }, { label: 'threshold', kind: 'dash', color: 'viz-ink' }]);
 
   function fix(v, d) { return V.minus((Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d)); }
   function par(v) { return v < 0 ? '(' + fix(v, 1) + ')' : fix(v, 1); }
@@ -54,45 +55,68 @@
     list.forEach(function (t, i) { dd.appendChild(Kit.h('span', { style: 'grid-area: 1 / 1' + (i ? '; visibility: hidden' : ''), 'aria-hidden': i ? 'true' : null }, t)); });
   }
 
-  var graph = null, tight = false;   // tight: khung < 320 đơn vị (điện thoại nhỏ) → ô hẹp hơn, nhãn cạnh chỉ còn con số
+  var graph = null, geo = null, over = null;   // geo: chỗ đặt các mảnh; over: viên số, tên input, ruột thẻ f vẽ đè lên đồ thị
+  function curveOf(F, n) { return st.fn === 'step' ? [[[-6, 0], [0, 0]], [[0, 1], [6, 1]]] : [V.fn(F.f, [-6, 6], n)]; }
   /** Trạng thái hiện tại dưới dạng bản vá của V.graph. */
-  function state(z, a) {
-    var N = { b: { text: 'b = ' + fix(st.b, 1) }, n: { sub: 'z = ' + fix(z, 2) }, a: { sub: fix(a, 3) } }, E = { 'b-n': { weight: st.b } };
+  function state() {
+    var N = { b: { text: fix(st.b, 1) } }, E = { 'b-n': { weight: st.b, text: '' } };
     st.x.forEach(function (x, i) {
-      N['x' + i] = { text: 'x' + SUB[i] + ' = ' + x, dim: !x, pressed: !!x };
-      var col = st.w[i] < 0 ? 'var(--c2)' : 'var(--c1)', name = (tight ? '' : 'w' + SUB[i] + ' = ') + fix(st.w[i], 1), low = i === 2;   // cạnh dưới cùng: nhãn nằm dưới cạnh
-      E['x' + i + '-n'] = { weight: st.w[i], text: low ? '' : name, text2: low ? name : '', color2: col, dash: x ? null : '5 5', dim: !x };
+      N['x' + i] = { text: String(x), dim: !x, pressed: !!x };
+      E['x' + i + '-n'] = { weight: st.w[i], text: '', dash: x ? null : '5 5', dim: !x };
     });
     return { nodes: N, edges: E };
   }
   function buildNeuron() {
     V.clear(boxN);
-    var W = V.innerW(boxN, 280, 420), svg = V.svg(boxN, { w: W, h: H, minFont: true, label: 'Diagram of one neuron: three inputs with weighted arrows, a bias, and the output' });
-    tight = W < 320;
-    var cx = Math.round(W * (tight ? 0.585 : 0.62)), cy = 98, wx = tight ? 62 : 80, wa = tight ? 56 : 62;
-    var s = state(0, 0), nodes = NAMES.map(function (n, i) {
-      return { id: 'x' + i, x: wx / 2 + 2, y: 26 + 72 * i, w: wx, h: 42, shape: 'box', io: true, sub: n, onClick: function () { flip(i); }, aria: 'Toggle input x' + (i + 1) + ' (' + n + ')' };
-    }).concat({ id: 'n', x: cx, y: cy, r: 36, text: 'Σ → f' }, { id: 'b', x: cx, y: 224, w: 84, h: 32, shape: 'box', io: true },
-      { id: 'a', x: W - wa / 2 - 2, y: cy, w: wa, h: 42, shape: 'box', io: true, text: 'f(z)' });
-    var edges = NAMES.map(function (n, i) { return Object.assign({ from: 'x' + i, to: 'n' }, s.edges['x' + i + '-n']); })
-      .concat({ from: 'b', to: 'n', weight: st.b, text: '' }, { from: 'n', to: 'a', color: 'var(--ink-3)' });
+    var W = V.innerW(boxN, 280, 420), svg = V.svg(boxN, { w: W, h: H, minFont: true, label: 'Diagram of one neuron: three inputs with weighted arrows, a bias, the sum and the activation' });
+    var tight = W < 380, cw = tight ? 92 : 108;
+    geo = { W: W, tight: tight, x: 28, y: [28, 104, 180], n: Math.round(tight ? 28 + (W - cw - 28) * 0.66 : W * 0.53), cy: 104, cx: W - cw / 2 - 2, cw: cw, ch: 100 };
+    var nodes = NAMES.map(function (n, i) {
+      return { id: 'x' + i, x: geo.x, y: geo.y[i], r: 22, sub: 'x' + SUB[i], onClick: function () { flip(i); }, aria: 'Toggle input x' + (i + 1) + ' (' + n + ')' };
+    }).concat({ id: 'n', x: geo.n, y: geo.cy, r: 22, text: 'Σ', op: true }, { id: 'b', x: geo.n, y: 216, r: 22, io: true, sub: 'b' },
+      { id: 'a', x: geo.cx, y: geo.cy, w: cw, h: geo.ch, shape: 'box' });
+    var edges = NAMES.map(function (n, i) { return { from: 'x' + i, to: 'n', weight: 1, text: '', curve: true }; })
+      .concat({ from: 'b', to: 'n', weight: 1, text: '' }, { from: 'n', to: 'a' });
     graph = V.graph(svg, nodes, edges);
+    over = V.el('g', { 'pointer-events': 'none' }, svg);
+    V.onFontK(svg, over, function () { drawOver(shown); });
+  }
+  /** Viên số trên dây, z trên Σ, tên input, ruột của thẻ f. */
+  function drawOver(z) {
+    var F = FN[st.fn], a = F.f(z), g = V.clear(over), k = V.fontK(over.ownerSVGElement);
+    st.x.forEach(function (x, i) {
+      var p = graph.edges['x' + i + '-n'].querySelector('path'), q = p.getPointAtLength(p.getTotalLength() * (geo.tight ? 0.42 : 0.4));
+      V.chip(g, q.x, q.y, (geo.tight ? '' : 'w' + SUB[i] + ' = ') + fix(st.w[i], 1), { color: st.w[i] < 0 ? 'c2' : 'c1' }).classList.toggle('is-dim', !x);
+      var shape = graph.nodes['x' + i].querySelector('.k-gnode__shape');
+      shape.style.fill = x ? 'var(--viz-1)' : ''; shape.style.stroke = x ? '' : 'var(--viz-axis)';
+      V.text(g, geo.x, geo.y[i] + 22 + 12 * k, NAMES[i], { 'text-anchor': 'middle', class: 'k-t-muted' });
+    });
+    V.chip(g, geo.n, geo.cy - 40, 'z = ' + fix(z, 2), { color: z < 0 ? 'c2' : 'c1' });
+    var L = geo.cx - geo.cw / 2, T = geo.cy - geo.ch / 2, x = V.linear([-6, 6], [L + 12, L + geo.cw - 12]), y = V.linear(F.y, [T + 66, T + 30]);
+    V.text(g, geo.cx, T + 18, F.name, { 'text-anchor': 'middle', class: 'k-t-strong' });
+    curveOf(F, 60).forEach(function (pts) { V.line(g, pts, { x: x, y: y, y0: 0, color: 'viz-3', width: 2, area: true }); });
+    V.marker(g, 'dot', x(Kit.clamp(z, -6, 6)), y(Kit.clamp(a, F.y[0], F.y[1])), { r: 4, color: 'c2', halo: true });
+    V.text(g, geo.cx, T + geo.ch - 14, fix(a, 3), { 'text-anchor': 'middle', class: 'k-t-mono k-t-strong' });
+    V.chip(g, geo.cx, T + geo.ch + 24, decide(z, a).split(' (')[0], { color: /go|step = 1/.test(decide(z, a)) ? 'c1' : 'c2' });
   }
 
-  function drawFn(z, a) {
+  function drawFn(z) {
     V.clear(boxF);
-    var F = FN[st.fn], W = V.innerW(boxF, 280, 420);
+    var F = FN[st.fn], a = F.f(z), W = V.innerW(boxF, 280, 420);
     var svg = V.svg(boxF, { w: W, h: H, minFont: true, label: 'Graph of the activation ' + F.name + ' with the current point' });
     var fr = V.frame(svg, { m: { l: 46, b: 36, t: 12, r: 12 } });
     var x = V.linear([-6, 6], [fr.x0, fr.x1]), y = V.linear(F.y, [fr.y0, fr.y1]);
     V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'z', yLabel: F.name, xTicks: [-6, -4, -2, 0, 2, 4, 6] });
-    var thr = V.refLine(svg, F.thr, { y: y, frame: fr, width: 1.2 });
-    var pts = st.fn === 'step' ? [[-6, 0], [0, 0], [0, NaN], [0, 1], [6, 1]] : V.fn(F.f, [-6, 6], 200);
-    V.line(V.clip(svg, fr), pts, { x: x, y: y, color: V.colors().c1 });
-    var zc = Kit.clamp(z, -6, 6), ac = Kit.clamp(a, F.y[0], F.y[1]), px = x(zc), py = y(ac);
-    V.el('line', { x1: px, x2: px, y1: fr.y0, y2: py, stroke: 'var(--c2)', 'stroke-dasharray': '3 3' }, svg);
-    V.marker(svg, 'dot', px, py, { r: 6, color: 'var(--c2)' });
-    if (zc !== z || ac !== a) V.label(svg, px, py, 'off chart', { r: 7, class: 'k-t-muted', prefer: ['sw', 'se', 'w'], box: fr, segs: V.segs(pts, x, y, 2).concat([thr.seg, [px, fr.y0, px, py, 1]]) });
+    var thr = V.refLine(svg, F.thr, { y: y, frame: fr, width: 1.2 }), segs = thr.seg ? [thr.seg] : [];
+    curveOf(F, 200).forEach(function (pts) { V.line(svg, pts, { x: x, y: y, y0: 0, area: true }); segs = segs.concat(V.segs(pts, x, y, 2.25)); });
+    if (st.fn === 'step') V.el('line', { x1: x(0), x2: x(0), y1: y(0), y2: y(1), stroke: 'var(--c1)', 'stroke-width': 1.25, 'stroke-dasharray': '3 3' }, svg);
+    var zc = Kit.clamp(z, -6, 6), ac = Kit.clamp(a, F.y[0], F.y[1]), px = x(zc), py = y(ac), off = zc !== z || ac !== a;
+    [[px, fr.y0, px, py], [fr.x0, py, px, py]].forEach(function (d) {
+      V.el('path', { class: 'k-hop k-dash-flow', d: 'M' + d[0] + ',' + d[1] + 'L' + d[2] + ',' + d[3], style: '--c: var(--c2)' }, svg);
+      segs.push(d.concat(1.5));
+    });
+    V.marker(svg, 'dot', px, py, { r: 6.5, color: 'c2', halo: true });
+    V.label(svg, px, py, off ? 'off chart' : fix(a, 3), { r: 12, color: off ? null : 'c2', class: off ? 'k-t-muted' : 'k-t-strong', prefer: ['se', 'nw', 'e', 'w'], box: fr, segs: segs });
   }
 
   function decide(z, a) {
@@ -101,9 +125,12 @@
     return z > 0 ? 'go (z > 0)' : 'stay (z ≤ 0)';
   }
 
-  function paint() {
-    var z = st.w[0] * st.x[0] + st.w[1] * st.x[1] + st.w[2] * st.x[2] + st.b, a = FN[st.fn].f(z);
-    graph.update(state(z, a)); drawFn(z, a);
+  var shown = 0, run = 0;   // shown: z đang vẽ (khác z thật trong lúc trượt)
+  function plot(z) { shown = z; drawOver(z); drawFn(z); }
+  function paint(glide) {
+    var z = st.w[0] * st.x[0] + st.w[1] * st.x[1] + st.w[2] * st.x[2] + st.b, a = FN[st.fn].f(z), from = shown, id = ++run;
+    graph.update(state());
+    if (glide === true) V.tween(0, 1, 260, function (t) { if (id === run) plot(t === 1 ? z : from + (z - from) * t); }); else plot(z);
     put('sum', [st.w.map(function (w, i) { return par(w) + '·' + st.x[i]; }).join(' + ') + ' + ' + par(st.b), '(−0.9)·1 + (−0.9)·1 + (−0.9)·1 + (−0.2)']);
     put('z', [fix(z, 2), '−0.00']);
     put('fz', [FN[st.fn].fn + '(' + fix(z, 2) + ') = ' + fix(a, 3), FN[st.fn].fn + '(−0.00) = ' + (st.fn === 'none' ? '−0.000' : '0.000')]);
@@ -111,7 +138,7 @@
     Kit.$$('[data-x]', fig).forEach(function (btn) { btn.setAttribute('aria-pressed', String(st.x[+btn.getAttribute('data-x')] === 1)); });
   }
 
-  function flip(i) { st.x[i] = st.x[i] ? 0 : 1; paint(); }
+  function flip(i) { st.x[i] = st.x[i] ? 0 : 1; paint(true); }
   function redraw() { buildNeuron(); paint(); }
   Kit.$$('[data-x]', fig).forEach(function (btn) { btn.addEventListener('click', function () { flip(+btn.getAttribute('data-x')); }); });
   buildNeuron();
@@ -126,7 +153,6 @@
     sb.set(B0);
     paint();
   });
-  V.onTheme(paint);
   paint();
   V.onResize(boxN, redraw, { measure: function () { return V.innerW(boxN, 280, 420); } });
 });

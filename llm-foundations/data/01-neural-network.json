@@ -126,7 +126,8 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Mũi tên càng dày, |weight| càng lớn; xanh ngọc = weight dương, đỏ cam = weight âm; nét đứt mờ là input đang bằng 0 nên không góp gì.",
+                    "Dây càng dày, |weight| càng lớn; xanh ngọc = weight dương, đỏ cam = weight âm (số ghi ngay trên dây); nét đứt mờ là input đang bằng 0 nên không góp gì.",
+                    "$\\Sigma$ cộng mọi thứ thành $z$, thẻ bên phải đổi $z$ thành $f(z)$. Khung {en|*Activation*} phóng to thẻ ấy: chấm đỏ cam là $z$ hiện tại, vạch đứt ngang là ngưỡng quyết định.",
                     "Decision: go = đi, stay = không đi; leaning go / leaning stay = hơi nghiêng về một phía.",
                     "Kéo $b$ từ −0.2 xuống −0.7 (vẫn tắt x₃): chỉ trời nắng thì không đủ nữa ($z=-0.10$), phải có cả bạn đi cùng ($z=0.30$, $\\sigma=0.574$). Xuống −1.5 thì không tổ hợp nào vượt 0.5.",
                     "Đổi dấu $w_3$: \"sắp thi\" thành lý do để đi.",
@@ -197,11 +198,11 @@
         {
           "type": "viz",
           "id": "viz-xor-network",
-          "texts": {"note-A": "Một neuron: output 1 khi z > 0. Đường đứt là z = 0: chỗ output vượt mốc 0.5.", "note-B": "h₁ = ReLU(x₁+x₂), h₂ = ReLU(x₁+x₂−1), y = h₁ − 2h₂. Vùng \"1\" là dải giữa hai đường đứt.", "note-C": "Bỏ ReLU: y = (x₁+x₂) − 2(x₁+x₂−1) = −(x₁+x₂) + 2 — lại là một mặt phẳng nghiêng, chỉ một đường ranh giới."},
+          "texts": {"note-A": "Một neuron: output 1 khi z > 0. Đường đậm là z = 0: chỗ output vượt mốc 0.5.", "note-B": "h₁ = ReLU(x₁+x₂), h₂ = ReLU(x₁+x₂−1), y = h₁ − 2h₂. Vùng \"1\" là dải giữa hai đường đậm.", "note-C": "Bỏ ReLU: y = (x₁+x₂) − 2(x₁+x₂−1) = −(x₁+x₂) + 2 — lại là một mặt phẳng nghiêng, chỉ một đường ranh giới."},
           "title": "XOR: one straight line is not enough",
           "goal": "Thấy một neuron (một đường thẳng) không tách được XOR, còn 2 neuron ẩn + ReLU thì được — và bỏ ReLU thì lại mất khả năng ấy.",
           "caption": [
-            "Ở mode A, kéo $w_1, w_2, b$ để xoay và dời đường thẳng, thử tách hai chấm đỏ cam khỏi hai chấm xám. Rồi chuyển sang B và C.",
+            "Ở mode A, kéo $w_1, w_2, b$ để xoay và dời đường thẳng, thử tách hai chấm tròn tím khỏi hai ô vuông xanh ngọc. Rồi chuyển sang B và C.",
             "**Để ý:** A không bao giờ đạt 4/4. B đạt 4/4 vì vùng \"1\" là một *dải* giữa hai đường song song. C bỏ ReLU nên lại chỉ còn một đường thẳng.",
             {
               "type": "details",
@@ -210,8 +211,9 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Chấm đỏ cam = XOR bằng 1, chấm xám = XOR bằng 0; chấm có vòng đỏ là bị phân loại sai.",
-                    "Nền tô theo output của mạng (đậm = gần 1); nét đứt là nơi output bằng 0.5. Ngưỡng 0.5 chỉ là quy ước của hình.",
+                    "Tròn tím = XOR bằng 1, vuông xanh ngọc = XOR bằng 0; điểm có vòng đứt và chữ {en|*wrong*} là bị phân loại sai.",
+                    "Nền tím là vùng mạng trả lời 1, nền xanh ngọc là vùng trả lời 0, càng xa ranh giới càng đậm; đường đậm là ranh giới, nơi output bằng 0.5. Ngưỡng 0.5 chỉ là quy ước của hình.",
+                    "Mỗi nét đứt nối hai điểm cùng loại. Hai nét ấy cắt nhau ở giữa, nên không đường thẳng nào để được hai loại ở hai phía.",
                     "Mode B: dải giữa hai đường song song là thứ một đường thẳng không làm được. Mode C mất khả năng ấy vì thiếu phi tuyến."
                   ]
                 }

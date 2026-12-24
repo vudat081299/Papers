@@ -1,6 +1,7 @@
 /* ch01-xor-network.js — "XOR: một đường thẳng không đủ" (chương 01, mục #why-layers / #why-nonlinear).
    Mặt phẳng [−0.5, 1.5]², 4 điểm XOR. Mode A: 1 neuron, output = (w1·x1 + w2·x2 + b > 0); Mode B: y = ReLU(s) − 2·ReLU(s − 1), s = x1 + x2;
-   Mode C: bỏ ReLU → y = −s + 2. Nền: V.field tô theo output (cắt về [0, 1]); ranh giới: V.boundary; 4 chấm: V.scatter, chấm sai có vòng đỏ.
+   Mode C: bỏ ReLU → y = −s + 2. Theo hình mini regions: nền hai phía ngọc / chàm (V.field, càng xa ranh giới càng đậm), ranh giới nét đậm, XOR = 0 vuông ngọc, XOR = 1
+   tròn chàm, hai đoạn đứt nối hai điểm cùng loại (cắt nhau: không đường thẳng nào tách được), điểm sai có vòng đứt và chữ "✗ wrong".
    Thanh trượt chỉ có tác dụng ở mode A: mode khác thì tắt và mờ chứ không ẩn, để hình không đổi chiều cao.
    Điểm đúng khi (output > 0.5) == (XOR == 1). Kiểm: A ≤ 3/4 (mặc định OR: 3/4), B 4/4, C 3/4 (sai ở (0,0), y = 2). */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
@@ -42,7 +43,7 @@
   var pP = Kit.h('div', { class: 'k-viz__panel' }, [Kit.h('p', { class: 'k-label' }, 'Input plane'), boxP]);
   var pT = Kit.h('div', { class: 'k-viz__panel' }, [Kit.h('p', { class: 'k-label' }, 'The 4 points'), boxT, notes]);
   stage.appendChild(Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 260px' }, [pP, pT]));
-  V.legend(pP, [{ label: 'XOR = 1', kind: 'dot', color: 'c2' }, { label: 'XOR = 0', kind: 'dot', color: 'ink-4' }, { label: 'wrong', kind: 'ring', color: 'danger' }, { label: 'output = 0.5', kind: 'dash', color: 'ink-2' }]);
+  V.legend(pP, [{ label: 'XOR 0', kind: 'square', color: 'c1' }, { label: 'XOR 1', kind: 'dot', color: 'c3' }, { label: 'boundary', kind: 'line', color: 'viz-ink' }, { label: 'same class', kind: 'dash', color: 'viz-axis' }]);
   /* Các lời ghi / dòng luật nằm chồng một ô lưới, chỉ hiện lời của mode đang xem: chiều cao luôn là của lời dài nhất. */
   function show(node, on) { node.style.visibility = on ? '' : 'hidden'; if (on) node.removeAttribute('aria-hidden'); else node.setAttribute('aria-hidden', 'true'); }
   var NOTE = {}, NM = {}, RULE = {};
@@ -65,15 +66,27 @@
     svg.style.maxWidth = W + 'px';
     var fr = V.frame(svg, { m: { l: 46, b: 36, t: 10, r: 10 } });
     var x = V.linear([-0.5, 1.5], [fr.x0, fr.x1]), y = V.linear([-0.5, 1.5], [fr.y0, fr.y1]), at = { x: x, y: y, frame: fr }, ticks = [-0.5, 0, 0.5, 1, 1.5];
-    V.field(svg, function (x1, x2) { return model(x1, x2).y; }, at);
-    V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'x₁', yLabel: 'x₂', xTicks: ticks, yTicks: ticks, grid: false });
+    V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'x₁', yLabel: 'x₂', xTicks: ticks, yTicks: ticks, grid: false, yLine: false }).querySelectorAll('.k-axis line').forEach(function (l) { l.remove(); });
+    V.card(svg, fr.x0, fr.y1, fr.w, fr.h, { r: 8 });
+    /* Mode A: output chỉ là 0 / 1 nên độ đậm lấy theo z, để nền vẫn nói được "cách ranh giới bao xa". */
+    V.field(svg, function (x1, x2) { var m = model(x1, x2); return st.mode === 'A' ? 1 / (1 + Math.exp(-2.6 * m.z)) : m.y; }, Object.assign({ color: 'viz-alt', color0: 'viz-3', max: 0.46 }, at)).el.style.clipPath = 'inset(0 round 8px)';
+    var segs = [];
+    [[1, 'c3'], [0, 'c1']].forEach(function (c) {
+      var p = PTS.filter(function (q) { return q[2] === c[0]; }), s = [x(p[0][0]), y(p[0][1]), x(p[1][0]), y(p[1][1])];
+      V.el('path', { class: 'k-hop k-dash-flow', d: 'M' + s[0] + ',' + s[1] + 'L' + s[2] + ',' + s[3], style: '--c: var(--' + c[1] + ')' }, svg);
+      segs.push(s.concat(1.5));
+    });
     var lines = st.mode === 'A' ? [[st.w1, st.w2, st.b]] : st.mode === 'B' ? [[1, 1, -0.5], [1, 1, -1.5]] : [[1, 1, -1.5]];
-    var segs = lines.map(function (L) { return V.boundary(svg, L, Object.assign({ dash: '6 4' }, at)); }).filter(Boolean)
-      .map(function (l) { return ['x1', 'y1', 'x2', 'y2'].map(function (a) { return +l.getAttribute(a); }).concat(2); });
-    rows.forEach(function (r) { if (!r.ok) V.el('circle', { cx: x(r.p[0]), cy: y(r.p[1]), r: 13, fill: 'none', stroke: 'var(--danger)', 'stroke-width': 2.5 }, svg); });
+    lines.forEach(function (L) {
+      var l = V.boundary(svg, L, Object.assign({ width: 2.25 }, at));
+      if (l) segs.push(['x1', 'y1', 'x2', 'y2'].map(function (a) { return +l.getAttribute(a); }).concat(2.25));
+    });
+    rows.forEach(function (r) {
+      if (!r.ok) V.el('circle', { class: 'k-dash-flow', cx: x(r.p[0]), cy: y(r.p[1]), r: 14, fill: 'none', stroke: 'var(--' + (r.p[2] ? 'c3' : 'c1') + ')', 'stroke-width': 1.75, 'stroke-dasharray': '4 3' }, svg);
+    });
     V.scatter(svg, rows.map(function (r, i) {
-      return { id: i, x: r.p[0], y: r.p[1], r: 8, color: r.p[2] ? 'var(--c2)' : 'var(--ink-4)' };
-    }), Object.assign({ segs: segs }, at));
+      return { id: i, x: r.p[0], y: r.p[1], r: 8, mark: r.p[2] ? 'dot' : 'square', color: r.p[2] ? 'c3' : 'c1', label: r.ok ? '' : '✗ wrong', prefer: ['n', 's', 'e', 'w'] };
+    }), Object.assign({ segs: segs, boxes: rows.filter(function (r) { return !r.ok; }).map(function (r) { return { x: x(r.p[0]), y: y(r.p[1]), r: 15 }; }) }, at));
   }
 
   function paint() {
