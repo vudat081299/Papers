@@ -40,6 +40,16 @@
         texts[i].push(o.values ? V.text(svg, lw + j * cell + cell / 2, th + i * cell + cell / 2 + 4, '', { 'text-anchor': 'middle', class: 'k-t-mono k-t-fixed', 'pointer-events': 'none' }) : null);
       }
     }
+    var sel = V.el('rect', { class: 'k-cell-sel', rx: 2, visibility: 'hidden' }, svg);   // một khung quanh cả hàng / ô đang chọn
+    /* Số trong ô: cỡ thật luôn ≥ 11px. Ô hẹp thì bỏ số 0 đầu (".64"); vẫn không vừa thì ẩn cả bảng số (số vẫn có ở tooltip và readout). */
+    function fitValues() {
+      if (!o.values) return;
+      var sc = svg.getBoundingClientRect().width / (lw + C * cell + 2) || 1, fs = Math.max(11, 11 / sc), room = (cell - 2) / (fs * .61);
+      var all = [].concat.apply([], texts), len = function (s) { return Math.max.apply(null, all.map(function (t) { return (t.__v || '').replace(s ? /^([−-]?)0\./ : /$^/, '$1.').length; })); };
+      var strip = len(false) > room, hide = strip && len(true) > room;
+      all.forEach(function (t) { t.style.fontSize = fs + 'px'; t.textContent = hide ? '' : strip ? (t.__v || '').replace(/^([−-]?)0\./, '$1.') : t.__v || ''; });
+    }
+    if (o.values) new ResizeObserver(fitValues).observe(svg);
     function ok(v) { return v != null && isFinite(v); }
     function paint() {
       var flat = [].concat.apply([], M).filter(ok);
@@ -49,11 +59,12 @@
       for (var i = 0; i < R; i++) for (var j = 0; j < C; j++) {
         var v = M[i][j];
         rects[i][j].classList.toggle('is-masked', !ok(v));
-        if (!ok(v)) { rects[i][j].removeAttribute('fill'); if (texts[i][j]) texts[i][j].textContent = ''; continue; }
+        if (!ok(v)) { rects[i][j].removeAttribute('fill'); if (texts[i][j]) texts[i][j].__v = ''; continue; }
         var fill = o.diverging ? V.div(v / span) : V.seq((v - lo) / ((hi - lo) || 1));
         rects[i][j].setAttribute('fill', fill);
-        if (texts[i][j]) { texts[i][j].textContent = (o.fmt || function (x) { return V.fmt(x, 2); })(v); texts[i][j].style.fill = V.inkOn(fill); }
+        if (texts[i][j]) { texts[i][j].__v = (o.fmt || function (x) { return V.fmt(x, 2); })(v); texts[i][j].style.fill = V.inkOn(fill); }
       }
+      fitValues();
     }
     svg.addEventListener('pointermove', function (e) {
       var t = e.target.closest && e.target.closest('.k-cell');
@@ -72,7 +83,11 @@
       el: svg,
       layout: { left: lw, top: th, cell: cell, w: lw + C * cell + 2, h: th + R * cell + 2 },   // để canh hàng token (V.arcs align) theo cột
       update: function (m) { M = m; paint(); },
-      focus: function (r, c) { if (r == null) r = -1; rects.forEach(function (row, i) { row.forEach(function (x, j) { x.classList.toggle('is-focus', i === r && (c == null || j === c)); }); }); }
+      focus: function (r, c) { 
+        if (r == null || r < 0 || r >= R) { sel.setAttribute('visibility', 'hidden'); return; }
+        var one = c != null;
+        [['x', lw + (one ? c * cell : 0)], ['y', th + r * cell], ['width', one ? cell : C * cell], ['height', cell], ['visibility', 'visible']].forEach(function (a) { sel.setAttribute(a[0], a[1]); });
+      }
     };
   };
 })(window.Kit);

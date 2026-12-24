@@ -41,12 +41,14 @@ Kit.define('dropdown', function (Kit) {
     pop.style.maxWidth = Math.floor(maxX - minX) + 'px';
     pop.style.maxHeight = '';
     var ph = pop.offsetHeight, pw = pop.offsetWidth;
-    var below = vh - r.bottom - gap - edge, above = r.top - gap - edge;
+    var ctl = cur.anchor.closest('.k-control'), lab = ctl && ctl.querySelector('.k-control__label');
+    var top = lab ? Math.min(r.top, lab.getBoundingClientRect().top) : r.top;   // lật lên thì chừa nhãn của ô chọn
+    var below = vh - r.bottom - gap - edge, above = top - gap - edge;
     var up = ph > below && above > below;
     var room = Math.max(Math.min(up ? above : below, 420), 140);
     pop.style.maxHeight = Math.floor(room) + 'px';
     var ht = Math.min(ph, room);
-    pop.style.top = Math.round(up ? r.top - gap - ht : r.bottom + gap) + 'px';
+    pop.style.top = Math.round(up ? top - gap - ht : r.bottom + gap) + 'px';
     var left = r.left + pw <= maxX ? r.left : (r.right - pw >= minX ? r.right - pw : minX);
     pop.style.left = Math.round(Math.max(minX, left)) + 'px';
     pop.setAttribute('data-side', up ? 'up' : 'down');

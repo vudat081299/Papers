@@ -15,13 +15,13 @@ select.k-dd__native {
   border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface);
   color: var(--ink); font: 500 var(--fs-sm)/1.3 var(--sans); text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  transition: border-color var(--dur) var(--ease);
 }
 .k-dd__btn--sm { min-height: var(--h-sm); }
 .k-dd__val { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-dd__val:empty::before { content: attr(data-placeholder); color: var(--ink-3); }
 .k-dd__btn > svg, .k-menu [data-k-menu] > svg:last-child { flex: none; width: 16px; height: 16px; color: var(--ink-3); transition: transform var(--dur) var(--ease); }
-.k-dd__btn[aria-expanded=true], .k-dd__btn:focus-visible { border-color: var(--ring); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.k-dd__btn[aria-expanded=true] { border-color: var(--ink); }
 .k-dd__btn[aria-expanded=true] > svg, .k-menu [data-k-menu][aria-expanded=true] > svg:last-child { transform: rotate(180deg); }
 .k-dd__btn:disabled { opacity: .55; cursor: default; }
 @media (hover: hover) { .k-dd__btn:not(:disabled):hover { border-color: var(--ink-3); } }
@@ -36,7 +36,7 @@ select.k-dd__native {
 }
 .k-menu__list[hidden] { display: none; }
 .k-dd__pop { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
-.k-dd__pop:focus, .k-dd__list:focus, .k-menu__list:focus { outline: none; }
+.k-dd__pop:focus-visible, .k-dd__list:focus-visible, .k-menu__list:focus-visible { outline: none; }   /* mục đang trỏ mới mang vòng */
 @media (prefers-reduced-motion: no-preference) {
   .k-dd__pop, .k-menu__list:not([hidden]) { animation: k-dd-in var(--dur) var(--ease); }
 }
@@ -58,8 +58,10 @@ select.k-dd__native {
   -webkit-tap-highlight-color: transparent;
 }
 @media (pointer: coarse) { .k-dd__opt, .k-menu__item { min-height: var(--h-touch); font-size: var(--fs-md); } }
-/* Mục đang trỏ: nền đậm hơn + vạch trái, thấy rõ ở cả hai theme */
-.k-dd__opt.is-active, .k-menu__item:focus-visible, .k-menu__item.is-active { outline: none; background: var(--surface-2); box-shadow: inset 3px 0 0 var(--ring); }
+/* Mục đang trỏ: nền đậm hơn. Đang dùng phím: thêm vòng focus nằm trong mục (ô chọn trỏ bằng aria-activedescendant nên vẽ theo .is-active). */
+.k-dd__opt, .k-menu__item { --ring-gap: calc(-1 * var(--ring-w)); }
+.k-dd__opt.is-active, .k-menu__item:focus-visible, .k-menu__item.is-active { background: var(--surface-2); }
+html:not(.k-pointer) .k-dd__opt.is-active { outline: var(--ring-w) solid var(--ring); outline-offset: var(--ring-gap); }
 @media (hover: hover) { .k-menu__item:not([aria-disabled=true]):hover { background: var(--surface-2); } }
 .k-dd__opt[aria-selected=true] .k-dd__label { font-weight: 600; }
 .k-dd__opt > svg { flex: none; width: 16px; height: 16px; margin-left: auto; color: var(--accent-strong); visibility: hidden; }

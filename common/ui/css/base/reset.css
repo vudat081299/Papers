@@ -3,6 +3,7 @@
 [hidden] { display: none !important; }
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;   /* chạm: không chớp khung xám quanh nút, ô SVG */
   background: var(--bg);
   scroll-padding-top: calc(var(--nav-h) + var(--s4));
   scrollbar-gutter: stable; /* giữ chỗ thanh cuộn: khoá cuộn khi mở popup (html.k-lock) không làm trang nhảy ngang */
@@ -27,7 +28,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button, summary, select, [role=tab], input[type=range] { cursor: pointer; }
 img, svg, canvas, video { max-width: 100%; }
 ::selection { background: var(--accent); color: var(--on-accent); }
-:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: 2px; }
+/* VÒNG FOCUS — một luật cho mọi component: chỉ khi dùng bàn phím, một vòng, một kiểu. Component không tự vẽ vòng; chỗ chật chỉ đổi --ring-gap.
+   :focus: tắt outline mặc định của trình duyệt. Chrome vẽ nó cho mọi phần tử SVG có tabindex ngay cả khi bấm chuột (viền thứ hai quanh ô đang chọn).
+   html.k-pointer (js/core/input-mode.js): vừa bấm chuột hoặc chạm. */
+:focus { outline: none; }
+:focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: var(--ring-gap); }
+html.k-pointer :focus-visible { outline: none; }
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
 .k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

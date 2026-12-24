@@ -29,7 +29,7 @@ Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở g�
 | `css/components/<tên>.css` | một component một file; component có JS thì JS cùng tên ở `js/components/<tên>.js` (riêng `matrix.css` đi với `js/viz/matrix.js`) |
 | `css/utilities/utilities.css` | lớp một việc, luật in |
 | `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap`, `data-k-hub` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
-| `js/core/` | `dom.js`, `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `loader.js` (bản đồ markup → module) |
+| `js/core/` | `dom.js`, `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `loader.js` (bản đồ markup → module) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
 | `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
@@ -118,6 +118,17 @@ Kit tải file, dựng khối vào đầu mount, phát `k:content-ready`, rồi 
 ## Component
 
 Class có tiền tố `k-`. Ngoại lệ: `.term`. Chữ trên nút, nhãn, tiêu đề popup: tiếng Anh.
+
+### Trạng thái chọn và vòng focus — `reset.css`, `js/core/input-mode.js`
+
+- Đang chọn (`aria-pressed`, `aria-selected`, `.is-on`, `.is-hl`, `.is-from`…): đổi màu viền sẵn có và nền. Một đường viền duy nhất: không thêm
+  `outline`, không thêm `box-shadow: 0 0 0 Npx`, không khung bọc quanh khung. Chọn cả hàng thì một khung quanh cả hàng, không viền từng ô.
+- Vòng focus: chỉ hiện khi dùng bàn phím, một vòng `--ring-w` màu `--ring`, cách mép `--ring-gap`. Luật nằm một chỗ ở `reset.css`;
+  component không tự viết `:focus`, `:focus-visible`. Chỗ chật (ô sát nhau, danh sách cuộn) đặt `--ring-gap` trên phần tử.
+- Bấm chuột hoặc chạm: `<html>` mang `.k-pointer`, không có vòng nào, kể cả khi JS vẽ lại hình rồi `focus()` lại. Ô nhập đang gõ thì viền đậm lên.
+- Vừa chọn vừa focus bằng phím: đọc ra đúng hai tín hiệu (viền chọn, vòng focus).
+- SVG: Chrome tự vẽ outline cho phần tử SVG có `tabindex` ngay cả khi bấm chuột; `:focus { outline: none }` của kit đã tắt. Phần tử SVG muốn vòng bo góc:
+  thêm con trực tiếp `rect.k-svg-ring` (mẫu ở `viz/arcs.js`), không thì dùng outline chung.
 
 ### Khung trang — `layout.css`, `nav.css`, `theme-toggle.css`, `scroll-progress.css`, `toc.css`, `footer.css`
 
@@ -294,6 +305,8 @@ Phần tử: Node, hoặc h-literal `['label.k-control', {attrs}, 'chữ', ['out
   </div>
 </div></div>
 ```
+`.k-arch__res`: đường tắt rẽ khỏi trục phía trên khối đầu rồi vào `.k-arch__add`, dù nút ấy đứng cuối (pre-LN) hay giữa (post-LN); chữ dọc căn giữa đường.
+Hai bên có ray rộng bằng nhau nên mọi mũi tên thẳng một trục. Không có `data-label` thì ray hẹp lại.
 `.k-arch--cols`: nhiều cột cạnh nhau (encoder | decoder), tự xếp dọc trên điện thoại. `.k-arch__box--io`: ô vào / ra (viền đứt).
 Trạng thái do JS trang đặt: `.is-on` (đang nói tới), `.is-dim` (mờ). Mẫu đồng bộ với stepper: `llm-foundations/js/ch06-transformer-flow.js`.
 
@@ -495,8 +508,8 @@ Màu luôn đọc từ token, nên vẽ lại trong `V.onTheme(fn)` là đủ ch
 | `plot-line.js` | `path(pts, x, y)`, `line(parent, pts, {x, y, color, width, dash, area})`, `circle(parent, cx, cy, {r, color, ring})` (chấm tròn), `fn(f, [a, b], n)` |
 | `bar.js` | `bars(box, values, {labels, max, fmt, highlight})` → `{update(values)}` |
 | `grouped-bars.js` | `groupedBars(parent, groups, {band, y, base, gap, rx, attrs(i, j, v)})` → `{rects, x(i, j), w}` — cột đứng, mỗi nhóm K chuỗi |
-| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, values, cell, maxW, fmt, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; ô `null` / `±Infinity` = bị che (kẻ đứt, không số); `focus(r)` tô cả hàng, `focus(null)` bỏ |
-| `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight |
+| `heatmap.js` | `heatmap(box, M, {rows, cols, min, max, diverging, values, cell, maxW, fmt, onHover, onLeave, onClick})` → `{update(M), focus(r, c)}`; ô `null` / `±Infinity` = bị che (kẻ đứt, không số); `focus(r)` khung quanh cả hàng, `focus(null)` bỏ |
+| `arcs.js` | `arcs(box, tokens, {gap, h, maxW, fontSize, label})` → `{update(from, weights, {values, min}), onPick(fn)}` — cung từ token `from`, dày theo weight; số trên cung tự tránh cung khác |
 | `matrix.js` | `matrix(box, M, {name, rows, cols, editable, step, digits, onChange})` → `{get(), set(M), mark(r, c, cls)}` — bảng HTML có ngoặc, CSS ở `matrix.css` |
 | `slider-bind.js` | `bind(input, fn, {output, fmt})` → `{get, set}`, `control(parent, {label, min, max, step, value, onInput})` |
 | `animate.js` | `loop(fn(dt, t))` → `{start, stop, toggle, running}`, `tween(from, to, ms, fn)`, `ease`, `reduced` |
