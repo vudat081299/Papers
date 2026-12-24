@@ -69,7 +69,7 @@ Kit.define('footnotes', function (Kit) {
   }
   function mount(root) {
     Kit.$$('.k-refs, .k-notes', root).forEach(build);
-    Kit.$$('.k-cite', root).forEach(function (a) { if (!target(a)) console.warn('Kit.footnotes: no entry ' + a.getAttribute('href')); });
+    Kit.$$('.k-cite', root).forEach(function (a) { if (target(a)) return; if (!a.textContent) a.textContent = '[?]'; console.warn('Kit.footnotes: no entry ' + a.getAttribute('href')); });
   }
   return { init: function () { mount(document); }, mount: mount };
 });

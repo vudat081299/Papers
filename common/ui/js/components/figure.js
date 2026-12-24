@@ -16,7 +16,7 @@ Kit.define('figure', function (Kit) {
     Kit.$$('.k-figure', root).forEach(function (f) {
       if (root === document && f.closest('.k-gallery__view')) return;
       var own = f.getAttribute('data-n'), c = Kit.$(':scope > figcaption', f);
-      if (own === 'off') return;
+      if (own === 'off' || (!own && !c && !(f.id && Kit.$('a[href="#' + f.id + '"]', root)))) return;   // không chú thích, không ai nhắc: không chiếm số
       f._kName = Kit.t('Figure {n}', { n: own || ++n });
       if (!c) return;
       var b = Kit.$(':scope > .k-figure__n', c);

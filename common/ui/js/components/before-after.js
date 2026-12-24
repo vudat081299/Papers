@@ -16,7 +16,8 @@ Kit.define('before-after', function (Kit) {
       Kit.h('span', { class: 'k-ba__bar', 'aria-hidden': 'true', html: '<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 7-5 5 5 5M15 7l5 5-5 5"/></svg></i>' }));
     function sync() {
       frame.style.setProperty('--p', r.value + '%');
-      frame.classList.toggle('is-a', +r.value > 82); frame.classList.toggle('is-b', +r.value < 18);   // nhãn bị thanh kéo đè thì ẩn
+      var x = frame.clientWidth * r.value / 100, ta = Kit.$('.k-ba__tag--a', frame), tb = Kit.$('.k-ba__tag--b', frame);   // nhãn bị thanh kéo đè thì ẩn
+      frame.classList.toggle('is-a', x > tb.offsetLeft - 4); frame.classList.toggle('is-b', x < ta.offsetLeft + ta.offsetWidth + 4);
       r.setAttribute('aria-valuetext', r.value + '% ' + a);
     }
     r.addEventListener('input', sync);
@@ -25,7 +26,7 @@ Kit.define('before-after', function (Kit) {
     r.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); r.focus({ preventScroll: true }); r.setPointerCapture(e.pointerId); r._on = true; at(e); });
     r.addEventListener('pointermove', function (e) { if (r._on) at(e); });
     ['lostpointercapture', 'pointercancel'].forEach(function (n) { r.addEventListener(n, function () { r._on = false; }); });
-    sync();
+    new ResizeObserver(sync).observe(frame);
   }
   function all(root) { Kit.$$('.k-ba', root).forEach(setup); }
   return { init: function () { all(); }, mount: all };

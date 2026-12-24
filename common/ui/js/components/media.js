@@ -6,7 +6,7 @@
 Kit.define('media', function (Kit) {
   'use strict';
   function sec(s) { return String(s || 0).split(':').reduce(function (n, p) { return n * 60 + (+p || 0); }, 0); }
-  function clock(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+  function clock(t) { t = Math.max(0, Math.floor(t || 0)); var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(t % 60).padStart(2, '0'); }
 
   /** Tới giây t. Máy chủ không trả từng đoạn (python3 -m http.server không có Range) thì trình duyệt không nhảy được:
       tải trọn file một lần rồi phát từ bộ nhớ. */
@@ -45,7 +45,8 @@ Kit.define('media', function (Kit) {
     bar.addEventListener('input', function () { var t = +bar.value; bar.style.setProperty('--k-fill', 100 * t / bar.max + '%'); seek(a, t, sync); });
     ['timeupdate', 'loadedmetadata', 'seeked'].forEach(function (e) { a.addEventListener(e, sync); });
     ['play', 'pause', 'ended'].forEach(function (e) { a.addEventListener(e, icon); });
-    a.addEventListener('error', function () { now.textContent = Kit.t('Audio not available'); btn.disabled = bar.disabled = true; }, true);
+    function dead() { now.textContent = Kit.t('Audio not available'); btn.disabled = bar.disabled = true; }
+    a.addEventListener('error', dead, true);
     a.removeAttribute('controls');
     a.after(Kit.h('div', { class: 'k-media__bar' }, [btn, bar, now]));
     icon(); sync();
@@ -86,6 +87,7 @@ Kit.define('media', function (Kit) {
     if (f.hasAttribute('data-k-embed')) return embed(f);
     var m = Kit.$('video, audio', f);
     if (!m) return;
+    if (m.error) m.load();   // sinh ra trong <template> (lưới ô mẫu): lần tải đầu bị trình duyệt chặn; file hỏng thật thì báo lỗi lại
     if (m.tagName === 'AUDIO') { f.classList.add('k-media--audio'); audio(f, m); }
     script(f, m);
     m.addEventListener('play', function () { Kit.$$('.k-media :is(video, audio)').forEach(function (o) { if (o !== m) o.pause(); }); });
