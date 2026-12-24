@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One Transformer block</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Block diagram</span>One Transformer block</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Khung nét đứt lặp lại 12 lần. Đường vòng là residual.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Khối đi từ trên xuống. "residual" là nhóm có đường tắt nối thẳng tới nút cộng.
+  const title = 'Decoder', repeat = '× 12';
+  const parts = [
+    { residual: [['LayerNorm', '(n, d)'], ['Masked Self-Attention', '(n, d)']] },
+    { residual: [['LayerNorm', '(n, d)'], ['FFN', '(n, d)']] }
+  ];
+  const first = ['Token embeddings', '(n, d)'], last = ['Linear + softmax', '(V,)'];
+
+  const A = V.arch, box = ([name, shape], o) => A.box(name, Object.assign({ shape }, o));
+  const chain = (list) => list.flatMap((el, i) => (i ? [A.arrow(), el] : [el]));   // chèn mũi tên giữa hai khối
+  const block = A.group(chain(parts.map((p) => A.res(chain(p.residual.map((b, i) => box(b, { color: i ? 'c1' : 'viz-3' })).concat(A.add()))))), { repeat });
+  stage.append(A.build([A.col(title, chain([box(first, { io: true }), block, box(last, { io: true })]))], { slim: true }));
+});
+</script>
+</body>
+</html>

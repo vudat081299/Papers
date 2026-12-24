@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which word each word looks at</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Heatmap with bars</span>Which word each word looks at</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Bấm một hàng để xem các thanh của hàng ấy. Số minh hoạ.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Một hàng một từ; null là ô bị che. Mỗi hàng cộng lại bằng 1.
+  const words = ['The', 'cat', 'sat', 'on', 'it'];
+  const weights = [
+    [1, null, null, null, null], [0.3, 0.7, null, null, null], [0.1, 0.65, 0.25, null, null], [0.1, 0.2, 0.5, 0.2, null], [0.05, 0.6, 0.15, 0.1, 0.1]
+  ];
+  let row = 4;   // hàng mở đầu
+
+  V.onResize(stage, function () {
+    V.clear(stage);
+    const map = Kit.h('div'), side = Kit.h('div', { style: 'margin-top: var(--s4)' });
+    stage.append(map, side);
+    const W = V.innerW(stage, 240, 420);
+    const heat = V.heatmap(map, weights, { rows: words, cols: words, min: 0, max: 1, values: true, masked: 'plain', cell: Math.floor((W - 50) / words.length), cellH: 40, labelW: 46, minFont: true, label: 'Attention weights', onClick: pick });
+    heat.el.style.maxWidth = heat.layout.w + 'px';
+    const bars = V.bars(side, words.map(() => 0), { labels: words, max: 1, color: 'viz-3', accent: 'c3', fmt: (v) => (v ? V.fmt(v, 2) : ''), w: W, labelW: 46, label: 'Weights of the chosen row' });
+    bars.el.style.maxWidth = W + 'px';
+    function pick(r) { row = r; heat.focus(r); bars.update(weights[r].map((v) => v || 0), { highlight: V.argmax(weights[r].map((v) => v || 0)) }); }
+    pick(row);
+  });
+});
+</script>
+</body>
+</html>

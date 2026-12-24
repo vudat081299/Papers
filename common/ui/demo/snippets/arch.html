@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where the two halves meet</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Encoder–decoder</span>Where the two halves meet</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <div class="k-controls">
+      <label class="k-control"><span class="k-control__label">Step <output></output></span><input class="k-range" type="range" min="1" max="4" step="1" value="3" data-in="step"></label>
+    </div>
+    <figcaption class="k-viz__caption">Cross-Attention lấy Query từ decoder, Key và Value từ encoder.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Mỗi khối: [tên, shape, bước]. Bước đang chọn thì tô khối ấy.
+  const encoder = [['Source tokens', '(m,)', 1], ['Self-Attention', '(m, d)', 1], ['FFN', '(m, d)', 1], ['Encoder output', '(m, d)', '1 3']];
+  const decoder = [['Target tokens', '(n,)', 2], ['Masked Self-Attention', '(n, d)', 2], ['Cross-Attention', '(n, d)', 3], ['FFN', '(n, d)', 4]];
+  const bridge = { from: 'Encoder output', to: 'Cross-Attention' };
+
+  const A = V.arch, boxes = {};
+  const column = (title, list) => A.col(title, list.flatMap(([name, shape, step], i) => {
+    const el = A.box(name, { shape, step, io: i === 0, hot: name === bridge.to });
+    if (name === bridge.from || name === bridge.to) boxes[name] = el;
+    return i ? [A.arrow(), el] : [el];
+  }));
+  const root = A.build([column('Encoder', encoder), column('Decoder', decoder)], { min: 220 });
+  stage.append(root);
+  A.link(root, boxes[bridge.from], boxes[bridge.to], { color: 'c2' });
+  V.bind(fig.querySelector('[data-in=step]'), (step) => A.mark(root, step, { dim: false }));
+});
+</script>
+</body>
+</html>

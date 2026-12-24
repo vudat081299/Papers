@@ -241,7 +241,7 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
 | `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
 | `CONTENT-SCHEMA.md` | định dạng file nội dung JSON (mọi loại khối, cú pháp chữ trong dòng) |
-| `demo/` | `content-demo.json` cho mục Content của `kit.html`; `viz-demo.js`, `viz-gallery.js` (JS của các hình mẫu trong `kit.html`) |
+| `demo/` | `content-demo.json` cho mục Content của `kit.html`; `viz-demo.js`, `viz-gallery.js` (JS của các hình mẫu trong `kit.html`); `snippets/`: mỗi hình một trang tối giản chạy được, chỗ chép về thay số liệu |
 
 ## Shared rules <!-- #shared-rules -->
 
@@ -1595,7 +1595,8 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 - `V.arch.mark(root, step, {dim: false})`: tô khối đang tới, các khối khác không mờ.
 - `V.bars(…, {limit: v})`: vạch đứt ở `v`, thanh vượt mang màu `accent`, phần quá vạch nhạt đi.
 - Node dùng `level`: gọi `g.update()` trong `V.onTheme`, vì màu lõi tính lúc vẽ.
-- Tìm loại hình: `kit.html`, mục Visualization (lưới hình thu nhỏ); mã: `demo/viz-gallery.js`, `demo/viz-demo.js`.
+- Tìm loại hình: `kit.html`, mục Visualization (lưới hình thu nhỏ); mã ngắn nhất để chép: `demo/snippets/<tên>.html`; bản đủ tương tác: `demo/viz-gallery.js`, `demo/viz-demo.js`.
+- Sửa helper vẽ thì chạy `node tools/smoke.cjs common/ui/demo/snippets/*.html`.
 
 | Helper | Use for | File |
 |---|---|---|
@@ -1758,6 +1759,7 @@ Dùng cho trang mẫu của kit (`kit.html`).
 | `div.k-specimen[data-files]` | bản chạy, thanh có tên file, nút HTML, nút Copy |
 | `data-label` | tên nhỏ phía trên |
 | `.k-specimen > .k-variant[data-label]` | nhiều biến thể trong một khung: mỗi hàng có nhãn, nút xem HTML, nút chép riêng; `.k-variant--stack` đặt nhãn phía trên, cho mẫu rộng |
+| `.k-specimen[data-code="common/ui/demo/snippets/gd.html"]` | mẫu cần JS: hai nút HTML, JS xem một trang tối giản chạy được, Copy chép cả trang |
 | `.k-specimen--plain` | không khung (mẫu đã là thẻ lớn) |
 | `data-snippet="off"` | bỏ phần HTML |
 | `data-demo-*`, `[data-demo-only]` | thuộc tính, phần tử không vào đoạn chép |

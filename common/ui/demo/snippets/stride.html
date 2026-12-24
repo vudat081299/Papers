@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How many places the kernel fits</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Stride and padding</span>How many places the kernel fits</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <div class="k-controls">
+      <label class="k-control"><span class="k-control__label">Padding p <output></output></span><input class="k-range" type="range" min="0" max="2" step="1" value="1" data-in="p"></label>
+      <label class="k-control"><span class="k-control__label">Stride s <output></output></span><input class="k-range" type="range" min="1" max="3" step="1" value="2" data-in="s"></label>
+    </div>
+    <dl class="k-readouts"><div><dt>Output length</dt><dd data-k="out">—</dd></div><div><dt>Cells left over</dt><dd data-k="left">—</dd></div></dl>
+    <figcaption class="k-viz__caption">Số vị trí = ⌊(n − k + 2p) / s⌋ + 1.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // n: độ dài dãy vào, k: kernel, p: padding, s: bước nhảy.
+  const size = { n: 7, k: 3, p: 1, s: 2 };
+  const strip = V.stride(stage, size);
+
+  function show() {
+    const r = strip.out();
+    fig.querySelector('[data-k=out]').textContent = r.out;
+    fig.querySelector('[data-k=left]').textContent = r.left;
+  }
+  ['p', 's'].forEach((key) => V.bind(fig.querySelector('[data-in=' + key + ']'), (v) => { size[key] = v; strip.update(size); show(); }));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A one-hot vector picks one row</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Table lookup</span>A one-hot vector picks one row</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <div class="k-controls">
+      <label class="k-control"><span class="k-control__label">Word <output></output></span><input class="k-range" type="range" min="0" max="3" step="1" value="1" data-in="at"></label>
+    </div>
+    <figcaption class="k-viz__caption">Nhân vector one-hot với bảng thì chỉ còn đúng một hàng.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Bảng tra: mỗi hàng là vector của một từ.
+  const words = ['the', 'cat', 'sat', 'mat'];
+  const table = [[0.2, 0.1, 0.4, 0.3], [0.9, 0.3, 0.5, 0.1], [0.3, 0.8, 0.1, 0.6], [0.7, 0.4, 0.9, 0.2]];
+  let at = 1;
+
+  function draw() {
+    V.clear(stage);
+    const W = V.innerW(stage), q = Kit.clamp((W - 110) / 6.4, 28, 46), x1 = 44, x2 = x1 + q + 26, x3 = x2 + 4 * q + 40, top = 30, H = top + words.length * q + 10;
+    const svg = V.svg(stage, { w: W, h: H, minFont: true, label: 'Row ' + words[at] + ' of the table is copied to the output' }), c = V.colors(svg);
+    const cell = (x, y, fill, text) => {
+      V.el('rect', { x: x + 1.5, y: y + 1.5, width: q - 3, height: q - 3, rx: 6, fill }, svg);
+      V.text(svg, x + q / 2, y + q / 2 + 4, text, { 'text-anchor': 'middle', class: 'k-t-mono', style: { fill: V.inkOn(fill) } });
+    };
+    const row = (i) => top + i * q, hot = words.map((_, i) => (i === at ? 1 : 0)), out = V.matmul([hot], table)[0];
+    [['one-hot', x1 + q / 2], ['table', x2 + 2 * q], ['output', x3 + q / 2]].forEach(([t, x]) => V.text(svg, x, 14, t, { 'text-anchor': 'middle', class: 'k-t-muted' }));
+    V.ribbon(svg, [x2 + 4 * q, row(at), row(at + 1)], [x3, row(0), row(4)], { from: 0.35, to: 0.1 });
+    words.forEach((w, i) => {
+      V.text(svg, x1 - 8, row(i) + q / 2 + 4, w, { 'text-anchor': 'end', class: i === at ? 'k-t-strong' : null });
+      cell(x1, row(i), hot[i] ? c.c3 : c.grid, String(hot[i]));
+      table[i].forEach((v, j) => cell(x2 + j * q, row(i), V.seq(i === at ? v : v * 0.3, svg), V.fmt(v)));
+      cell(x3, row(i), V.seq(out[i], svg), V.fmt(out[i]));
+    });
+  }
+  V.bind(fig.querySelector('[data-in=at]'), (v) => { at = v; draw(); }, { fmt: (v) => words[v] });
+  V.onResize(stage, draw);
+  V.onTheme(draw);   // màu ô tính lúc vẽ
+});
+</script>
+</body>
+</html>

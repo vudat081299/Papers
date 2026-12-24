@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Every mark a legend can show</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Legend marks</span>Every mark a legend can show</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Dấu trong chú giải phải giống dấu trong hình.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // [nhãn, loại nét, màu, dòng nhỏ]. Bỏ {grid: true} thì chú giải nằm một hàng dưới hình.
+  const items = [
+    ['Measured', 'dot', 'c1', 'từng lần đo'], ['Model', 'line', 'c1', 'đường khớp'], ['Forecast', 'dash', 'c2', 'chưa đo'],
+    ['Limit', 'dotted', 'viz-ink', 'mốc tham chiếu'], ['Uncertainty', 'band', 'c2', 'khoảng tin cậy'], ['No data', 'hatch', 'viz-axis', 'ngoài vùng đo'],
+    ['Average', 'ring', 'c2', 'điểm mốc'], ['Best', 'star', 'c2', 'điểm tốt nhất'], ['Group B', 'square', 'viz-5', 'nhóm thứ hai'], ['Result', 'diamond', 'viz-5', 'kết quả tính']
+  ];
+  V.legend(stage, items.map(([label, kind, color, note]) => ({ label, kind, color, note })), { grid: true });
+});
+</script>
+</body>
+</html>

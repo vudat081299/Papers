@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scores, softmax, then one row as arcs</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Matrix and arcs</span>Scores, softmax, then one row as arcs</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Bấm một hàng hoặc một từ. Mỗi hàng của Q × K qua softmax thành tỉ lệ cộng lại bằng 1.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Q: mỗi từ một hàng; K: mỗi từ một cột. Sửa số ngay trong ô của Q cũng được.
+  const words = ['The', 'cat', 'sat', 'down'];
+  let Q = [[1, 0], [0, 1], [1, 2], [0.5, 1.5]], row = 3;
+  const K = [[1, 0, 1, 0.5], [0, 2, 0.5, 1]];
+
+  const line = stage.appendChild(Kit.h('div', { class: 'k-viz__eq' })), low = stage.appendChild(Kit.h('div'));
+  const cell = () => line.appendChild(Kit.h('div', { class: 'k-viz__panel' }));
+  const sign = (s, note) => line.append(Kit.h('div', { class: 'k-viz__op' }, [note ? Kit.h('small', null, note) : null, s]));
+  const weights = () => V.matmul(Q, K).map((r) => V.softmax(r));
+  const left = V.matrix(cell(), Q, { name: 'Q', rows: words, editable: true, step: 0.5, digits: 1, label: 'Matrix Q', onChange: (m) => { Q = m; update(); } });
+  sign('×');
+  V.matrix(cell(), K, { name: 'K', cols: words, digits: 1, label: 'Matrix K' });
+  sign('→', 'softmax');
+  const pick = (r) => { row = r; update(); };
+  const heat = V.heatmap(cell(), weights(), { rows: words, cols: words, min: 0, max: 1, values: true, cell: 42, labelW: 46, maxW: 216, label: 'Weights', onClick: pick });
+  const arcs = V.arcs(low, words, { gap: 100, h: 140, maxW: 440, label: 'Arcs from the chosen word' });
+  arcs.onPick(pick);
+  function update() {
+    const w = weights();
+    heat.update(w); heat.focus(row); left.mark(null); left.mark(row); arcs.update(row, w[row], { values: true });
+  }
+  update();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One line separates two classes</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Decision regions</span>One line separates two classes</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Màu nền càng rõ, mô hình càng chắc chắn.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Mỗi điểm: [x₁, x₂, lớp 0 hoặc 1]. Ranh giới: a·x₁ + b·x₂ + c = 0.
+  const data = [[1, 4, 0], [1.6, 2.6, 0], [2.2, 4.4, 0], [2.6, 3, 0], [3.2, 4.2, 0], [4.2, 1.6, 1], [4.8, 3, 1], [5.4, 1.2, 1], [5.8, 2.4, 1], [6.4, 3.4, 1]];
+  const line = { a: 1, b: -1, c: -1 }, sharp = 2;
+  const p1 = (u, v) => 1 / (1 + Math.exp(-sharp * (line.a * u + line.b * v + line.c)));   // xác suất lớp 1
+
+  V.onResize(stage, function () {
+    V.clear(stage);
+    const W = V.innerW(stage), svg = V.svg(stage, { w: W, h: Kit.clamp(W * 0.55, 270, 360), minFont: true, label: 'Two classes and a decision boundary' });
+    const F = V.frame(svg, { m: { l: 34, r: 10, t: 12, b: 40 } }), x = V.linear([0, 7], [F.x0, F.x1]), y = V.linear([0, 6], [F.y0, F.y1]);
+    V.field(V.clip(svg, F), p1, { x, y, frame: F, color: 'c3', max: 0.34 });
+    V.axes(svg, { x, y, frame: F, xLabel: 'x₁', yLabel: 'x₂', grid: false });
+    V.boundary(svg, [line.a, line.b, line.c], { x, y, frame: F, width: 2.5 });
+    data.forEach(([u, v, k]) => V.marker(svg, k ? 'dot' : 'square', x(u), y(v), { r: 6.5, color: k ? 'c3' : 'c1' }));
+    V.legend(stage, [{ label: 'class 0', kind: 'square' }, { label: 'class 1', kind: 'dot', color: 'c3' }, { label: 'boundary', kind: 'line', color: 'viz-ink' }]);
+  });
+});
+</script>
+</body>
+</html>

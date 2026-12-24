@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three examples, then the question</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Prompt card</span>Three examples, then the question</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Dòng viền đứt là chỗ model viết tiếp.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Chỉ dẫn, các ví dụ [vào, ra], câu hỏi cuối và chữ model viết tiếp.
+  const task = 'Translate English to French.', test = ['milk', 'lait'];
+  const examples = [['cheese', 'fromage'], ['bread', 'pain'], ['apple', 'pomme']];
+
+  const line = (text, tag, answer) => Kit.h('p', { class: 'k-prompt-line' + (answer ? ' k-prompt-line--test' : '') }, [
+    Kit.h('span', null, [text, answer ? Kit.h('span', { class: 'k-prompt__out' }, answer) : null]), Kit.h('span', { class: 'k-prompt-line__tag' }, tag)]);
+  stage.append(Kit.h('div', { class: 'k-prompt k-prompt--sheet', lang: 'en' }, [
+    Kit.h('p', { class: 'k-prompt__head' }, [Kit.h('b', null, 'Prompt'), Kit.h('span', null, examples.length + ' examples')]),
+    line(task, 'instruction'),
+    ...examples.map(([a, b], i) => line(a + ' → ' + b, 'example ' + (i + 1))),
+    line(test[0] + ' → ', 'model writes the rest', test[1])
+  ]));
+});
+</script>
+</body>
+</html>

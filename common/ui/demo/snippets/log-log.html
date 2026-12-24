@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metabolic rate grows slower than body mass</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Log scale, grouped bars</span>Metabolic rate grows slower than body mass</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Hệ số 70 và số mũ 0.75: Kleiber (1947), cho động vật có vú.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Luật Kleiber: B = 70 · M^0.75 (kcal mỗi ngày, M tính bằng kg). Trục log biến luật lũy thừa thành đường thẳng.
+  const law = (m) => 70 * Math.pow(m, 0.75), masses = [0.01, 1, 100], size = { x: [0.01, 1000], y: [1, 1e5] };
+  const panels = Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 260px' }, [0, 1].map(() => Kit.h('div', { class: 'k-viz__panel' })));
+  stage.append(panels);
+  const [left, right] = panels.children;
+
+  V.onResize(left, function () {
+    V.clear(left); V.clear(right);
+    const W = V.innerW(left, 240), svg = V.svg(left, { w: W, h: 270, minFont: true, label: 'Metabolic rate against body mass, log scales' });
+    const F = V.frame(svg, { m: { l: 44, r: 12, t: 12, b: 42 } }), x = V.log(size.x, [F.x0, F.x1]), y = V.log(size.y, [F.y0, F.y1]);
+    V.axes(svg, { x, y, frame: F, xLabel: 'mass (kg)', yLabel: 'kcal / day', fmtX: V.compact, fmtY: V.compact, grid: 'both', xMinor: true, yMinor: true });
+    V.line(V.clip(svg, F), size.x.map((m) => [m, law(m)]), { x, y });
+    masses.forEach((m) => V.marker(svg, 'dot', x(m), y(law(m)), { r: 5, color: 'c2' }));
+
+    // Cột theo nhóm: khối lượng gấp 10 thì B gấp bao nhiêu, và gấp bao nhiêu nếu tỉ lệ thuận.
+    const s2 = V.svg(right, { w: W, h: 270, minFont: true, label: 'Growth when mass is multiplied' }), G = V.frame(s2, { m: { l: 40, r: 8, t: 12, b: 42 } });
+    const times = [2, 5, 10], b = V.band(times.length, [G.x0, G.x1], 0.35), v = V.linear([0, 10], [G.y0, G.y1]);
+    V.axes(s2, { x: b, y: v, frame: G, xTicks: times.map((t) => 'mass × ' + t), yLabel: 'B is multiplied by', xLabel: '' });
+    V.groupedBars(s2, times.map((t) => [Math.pow(t, 0.75), t]), { band: b, y: v, colors: ['viz-4', 'viz-2'] });
+  });
+  fig.insertBefore(Kit.h('div', { class: 'k-viz__body' }, V.legend(null, [{ label: 'Kleiber’s law', color: 'viz-4' }, { label: 'in proportion', color: 'viz-2' }]).el), fig.lastElementChild);
+});
+</script>
+</body>
+</html>

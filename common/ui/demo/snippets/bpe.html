@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Byte Pair Encoding, step by step</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Merging pairs</span>Byte Pair Encoding, step by step</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <div class="k-controls">
+      <label class="k-control"><span class="k-control__label">Merges <output></output></span><input class="k-range" type="range" min="0" max="8" step="1" value="4" data-in="rounds"></label>
+    </div>
+    <figcaption class="k-viz__caption">Màu đỏ cam là token vừa sinh ra ở lượt cuối.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Từ và số lần gặp. Mỗi lượt gộp cặp liền nhau gặp nhiều nhất; "_" là cuối từ.
+  const corpus = { low: 5, lower: 2, newest: 6, widest: 3 };
+  let rounds = 4;
+
+  function merge(n) {
+    let words = Object.keys(corpus).map((w) => [...w, '_']), last = '';
+    while (n--) {
+      const seen = new Map();
+      words.forEach((w, i) => w.slice(1).forEach((b, j) => { const k = w[j] + ' ' + b; seen.set(k, (seen.get(k) || 0) + Object.values(corpus)[i]); }));
+      const [a, b] = [...seen].sort((p, q) => q[1] - p[1])[0][0].split(' ');
+      last = a + b;
+      words = words.map((w) => w.reduce((out, t) => (t === b && out[out.length - 1] === a && !out.done ? (out[out.length - 1] = last, out) : (out.push(t), out)), []));
+    }
+    return { words, last };
+  }
+  V.bind(fig.querySelector('[data-in=rounds]'), (n) => {
+    const { words, last } = merge(n);
+    V.clear(stage);
+    words.forEach((w, i) => stage.append(Kit.h('div', { class: 'k-tokens', style: 'margin-bottom: var(--s2)' }, w.map((t) =>
+      Kit.h('span', { class: 'k-token' + (t.length > 1 ? '' : ' k-token--plain'), style: t === last ? '--c: var(--viz-hot)' : null }, t))
+      .concat(Kit.h('span', { class: 'k-label', style: 'align-self: center' }, '× ' + Object.values(corpus)[i])))));
+  });
+});
+</script>
+</body>
+</html>

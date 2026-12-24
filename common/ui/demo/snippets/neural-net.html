@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three inputs, one hidden layer</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Neural network</span>Three inputs, one hidden layer</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Số trong neuron là activation. Nét dày theo |weight × activation|, nét xám là weight âm.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Mỗi ma trận nối hai lớp: một hàng là một neuron của lớp sau, số cuối hàng là bias.
+  const input = [0.9, 0.1, 0.6];
+  const weights = [
+    [[2, -1, 1, -1], [-2, 2, 1, 0], [1, 1, -2, 0.5], [-1, -2, 2, 0]],
+    [[2, -1, 1, 1, -1], [-1, 2, 0.5, -2, 0]]
+  ];
+  const names = [['x1', 'x2', 'x3'], ['', '', '', ''], ['yes', 'no']];
+
+  const sigmoid = (z) => 1 / (1 + Math.exp(-z)), layers = [input];
+  weights.forEach((M, l) => {
+    const z = M.map((row) => V.dot(row, layers[l].concat(1)));
+    layers.push(l === weights.length - 1 ? V.softmax(z) : z.map(sigmoid));
+  });
+
+  function draw() {
+    V.clear(stage);
+    const W = V.innerW(stage), H = 300, svg = V.svg(stage, { w: W, h: H, minFont: true, label: 'Neural network' });
+    const x = (l) => 50 + l * (W - 100) / weights.length, y = (l, i) => H / 2 + (i - (layers[l].length - 1) / 2) * 66;
+    const top = V.argmax(layers[layers.length - 1]), nodes = [], edges = [];
+    layers.forEach((a, l) => a.forEach((v, i) => nodes.push({
+      id: l + '.' + i, x: x(l), y: y(l, i), r: 20, level: v, text: V.fmt(v, 2), on: l === weights.length && i === top
+    })));
+    weights.forEach((M, l) => M.forEach((row, i) => row.slice(0, -1).forEach((w, j) => edges.push({
+      from: l + '.' + j, to: (l + 1) + '.' + i, color: w < 0 ? 'viz-axis' : 'viz-4', width: 0.8 + Math.abs(w * layers[l][j]), opacity: 0.6
+    }))));
+    V.graph(svg, nodes, edges, { curve: true, arrow: false });
+    names.forEach((list, l) => list.forEach((t, i) => V.text(svg, x(l), y(l, i) + 36, t, { 'text-anchor': 'middle' })));
+  }
+  V.onResize(stage, draw);
+  V.onTheme(draw);   // màu lõi neuron tính lúc vẽ
+});
+</script>
+</body>
+</html>

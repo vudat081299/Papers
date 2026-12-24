@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Squared error of one example</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Computational graph</span>Squared error of one example</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Mũi tên xám là giá trị đi tới, cung đỏ cam là gradient ∂L đi lùi.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Số vào; gradient tính bằng chain rule ở dưới.
+  const x = 2, w = 0.5, b = 1, target = 4;
+  const u = w * x, y = u + b, loss = (y - target) ** 2, dy = 2 * (y - target);
+  // Mỗi node: [chữ, dòng nhỏ, cột 0–3, hàng 0–2]; mỗi cạnh: [từ, tới, chữ trên cạnh, gradient đi ngược].
+  const nodes = {
+    x: [x, 'x', 0, 0], w: [w, 'w', 0, 2], mul: ['×', '', 1, 1], b: [b, 'b', 1, 2.6], add: ['+', '', 2, 1], loss: [V.fmt(loss), 'loss', 3, 1]
+  };
+  const edges = [
+    ['x', 'mul', '', dy * w], ['w', 'mul', '', dy * x], ['mul', 'add', 'u = ' + V.fmt(u), dy], ['b', 'add', '', dy], ['add', 'loss', 'ŷ = ' + V.fmt(y), dy]
+  ];
+
+  V.onResize(stage, function () {
+    V.clear(stage);
+    const W = V.innerW(stage), svg = V.svg(stage, { w: W, h: 330, minFont: true, label: 'Computational graph with gradients' });
+    const list = Object.keys(nodes).map((id) => {
+      const [text, sub, col, row] = nodes[id];
+      return { id, text: String(text), sub, io: !!sub && id !== 'loss', on: id === 'loss', r: 24, x: 40 + col * (W - 80) / 3, y: 56 + row * 90 };
+    });
+    V.graph(svg, list, edges.map(([from, to, text]) => ({ from, to, text }))
+      .concat(edges.map(([from, to, , grad]) => ({ id: 'back-' + from, from: to, to: from, bend: from === 'w' || from === 'b' ? 34 : -34, text: V.fmt(grad), color: 'c2', dash: '4 3' }))));
+  });
+});
+</script>
+</body>
+</html>

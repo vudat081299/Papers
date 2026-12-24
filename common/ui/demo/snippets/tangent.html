@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The slope of sin x is cos x</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Tangent</span>The slope of sin x is cos x</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <div class="k-controls">
+      <label class="k-control"><span class="k-control__label">x <output></output></span><input class="k-range" type="range" min="0" max="6.2" step="0.1" value="1" data-in="at"></label>
+    </div>
+    <dl class="k-readouts"><div><dt>Slope f′(x)</dt><dd data-k="slope">—</dd></div></dl>
+    <figcaption class="k-viz__caption">Tam giác nhỏ cho thấy: đi ngang 1 thì đi lên bằng độ dốc.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Hàm, đạo hàm và khung nhìn.
+  const f = Math.sin, df = Math.cos, domain = [0, 2 * Math.PI], yRange = [-1.5, 1.5];
+  let at = 1;
+
+  function draw() {
+    V.clear(stage);
+    const W = V.innerW(stage), svg = V.svg(stage, { w: W, h: 300, minFont: true, label: 'Sine curve with a tangent' });
+    const F = V.frame(svg, { m: { l: 42, r: 14, t: 14, b: 40 } }), x = V.linear(domain, [F.x0, F.x1]), y = V.linear(yRange, [F.y0, F.y1]);
+    V.axes(svg, { x, y, frame: F, xLabel: 'x', yLabel: 'f(x)' });
+    V.line(svg, V.fn(f, domain), { x, y });
+    V.tangent(svg, f, at, { x, y, frame: F, slope: df(at), rise: true, color: 'c2', len: W * 0.35 });
+    fig.querySelector('[data-k=slope]').textContent = V.fmt(df(at), 2);
+  }
+  V.bind(fig.querySelector('[data-in=at]'), (v) => { at = v; draw(); }, { fmt: (v) => V.fmt(v, 2) });
+  V.onResize(stage, draw);
+});
+</script>
+</body>
+</html>

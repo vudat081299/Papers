@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>What is ready at each step</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">State grid</span>What is ready at each step</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Từ bước hai, mỗi bước chỉ phải tính thêm một token.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Một hàng một bước, một cột một token: new = vừa tính, old = đã có sẵn, null = chưa tới.
+  const tokens = ['The', 'cat', 'sat', 'on', 'the'];
+  const steps = [['new', 'new', null, null, null], ['old', 'old', 'new', null, null], ['old', 'old', 'old', 'new', null], ['old', 'old', 'old', 'old', 'new']];
+  const look = { new: 'viz-hot', old: 'viz-2' };
+
+  V.onResize(stage, function () {
+    V.clear(stage);
+    const W = V.innerW(stage), left = 54, q = (W - left) / tokens.length, svg = V.svg(stage, { w: W, h: 40 + steps.length * 38, minFont: true, label: 'Which tokens are computed at each step' });
+    tokens.forEach((t, i) => V.text(svg, left + (i + 0.5) * q, 20, t, { 'text-anchor': 'middle', class: 'k-t-mono' }));
+    steps.forEach((row, r) => {
+      const y = 34 + r * 38;
+      V.text(svg, 0, y + 20, 'step ' + (r + 1), { class: 'k-t-muted' });
+      row.forEach((state, i) => V.el('rect', { x: left + i * q + 3, y, width: q - 6, height: 30, rx: 6, class: state ? null : 'k-track', fill: state ? V.css(look[state]) : null }, svg));
+    });
+    V.legend(stage, [{ label: 'computed now', color: look.new }, { label: 'kept from before', color: look.old }]);
+  });
+});
+</script>
+</body>
+</html>

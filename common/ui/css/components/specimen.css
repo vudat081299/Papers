@@ -25,6 +25,9 @@
 .k-specimen__code { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--r) var(--r); background: var(--surface); }
 .k-specimen__code[hidden] { display: none; }
 .k-specimen__code pre { max-height: 60vh; margin: 0; padding: var(--s3) var(--s4) var(--s4); overflow: auto; border: 0; background: none; font: 500 13px/1.6 var(--mono); --ring-gap: calc(-1 * var(--ring-w)); }
+.k-specimen__code--tabs:not([hidden]) { display: grid; }   /* HTML và JS chồng cùng một ô: đổi qua lại không đổi chiều cao */
+.k-specimen__code--tabs > pre { grid-area: 1 / 1; min-width: 0; }
+.k-specimen__code--tabs > .is-off { visibility: hidden; }
 .k-specimen.is-open > .k-specimen__bar { border-radius: 0; border-bottom-color: var(--line-2); }
 .k-specimen--plain > .k-specimen__stage { padding: 0; border: 0; border-radius: 0; background: none; }
 .k-specimen--plain > .k-specimen__bar { margin-top: var(--s2); padding-inline: 0; border-color: transparent; background: none; }

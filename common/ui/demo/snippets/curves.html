@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Range of a ball thrown at three speeds</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Curve family</span>Range of a ball thrown at three speeds</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Góc 45° cho tầm xa lớn nhất ở mọi tốc độ. Rê chuột để đọc cả ba đường.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Mỗi đường một tốc độ v (m/s): tầm xa R = v² · sin 2θ / g, không có sức cản của không khí.
+  const speeds = [10, 15, 20], g = 9.81, colors = ['viz-3', 'viz-4', 'viz-5'];
+  const range = (v, deg) => v * v * Math.sin(2 * deg * Math.PI / 180) / g;
+  const domain = [0, 90], top = 45, mark = 45;   // top: giá trị lớn nhất của trục y; mark: góc cần nhấn
+
+  V.onResize(stage, function () {
+    V.clear(stage);
+    const svg = V.svg(stage, { w: V.innerW(stage), h: 320, minFont: true, label: 'Range against launch angle for three speeds' });
+    const F = V.frame(svg, { m: { l: 46, r: 14, t: 14, b: 42 } }), x = V.linear(domain, [F.x0, F.x1]), y = V.linear([0, top], [F.y0, F.y1]);
+    V.region(svg, [mark - 5, mark + 5], { x, frame: F, color: 'c2', opacity: 0.12 });
+    V.axes(svg, { x, y, frame: F, xLabel: 'launch angle (°)', yLabel: 'range (m)', xTicks: [0, 15, 30, 45, 60, 75, 90] });
+    const lines = speeds.map((v) => V.fn((a) => range(v, a), domain));
+    lines.forEach((p, i) => V.line(svg, p, { x, y, color: colors[i] }));
+    speeds.forEach((v) => V.marker(svg, 'dot', x(mark), y(range(v, mark)), { r: 5, color: 'c2' }));
+    V.labels(svg, speeds.map((v, i) => ({ key: v, x: x(24), y: y(range(v, 24)), r: 5, text: v + ' m/s', color: colors[i], prefer: ['nw', 'n'] })),
+      { box: F, segs: lines.flatMap((p) => V.segs(p, x, y, 3)) });
+    const cursor = V.cursor(svg, { x, frame: F, onMove: move });
+    function move(a) { cursor.set(a, speeds.map((v, i) => ({ y: y(range(v, a)), color: colors[i] }))); }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A sentence cut into tokens</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Token chips</span>A sentence cut into tokens</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Số nhỏ là id của token trong tokenizer cl100k_base; ␣ là dấu cách.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // [chữ, id, loại]. Loại: word, part (nối tiếp từ trước), mark (dấu câu).
+  const tokens = [['Hello', 9906, 'word'], [',', 11, 'mark'], ['␣world', 1917, 'word'], ['!', 0, 'mark'], ['␣The', 578, 'word'], ['␣cat', 8415, 'word']];
+  const colors = { word: 'viz-2', part: 'viz-4' };
+
+  stage.append(
+    Kit.h('div', { class: 'k-tokens k-tokens--ids' }, tokens.map(([text, id, kind]) =>
+      Kit.h('span', { class: 'k-token' + (kind === 'mark' ? ' k-token--plain' : ''), style: colors[kind] ? '--c: var(--' + colors[kind] + ')' : null }, [text, Kit.h('small', null, id)]))));
+  V.legend(stage, [{ label: 'word', color: 'viz-2' }, { label: 'punctuation', kind: 'box', color: 'viz-axis' }]);
+});
+</script>
+</body>
+</html>

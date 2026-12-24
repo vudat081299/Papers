@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dose: effect against side effects</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Trade-off curve</span>Dose: effect against side effects</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <div class="k-controls">
+      <label class="k-control"><span class="k-control__label">Dose <output></output></span><input class="k-range" type="range" min="0" max="5" step="1" value="2" data-in="pick"></label>
+    </div>
+    <figcaption class="k-viz__caption">Mỗi điểm trên đường là một liều. Qua khúc cong, thêm liều chủ yếu là thêm tác dụng phụ.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Mỗi liều cho một cặp (tác dụng phụ, hiệu quả), đều từ 0 đến 1. Số minh hoạ.
+  const doses = [10, 20, 40, 80, 160, 320];
+  const effect = (d) => d / (d + 30), harm = (d) => d ** 2 / (d ** 2 + 150 ** 2);
+  let pick = 2;
+
+  function draw() {
+    V.clear(stage);
+    const svg = V.svg(stage, { w: V.innerW(stage), h: 300, minFont: true, label: 'Effect against side effects as the dose grows' });
+    const F = V.frame(svg, { m: { l: 46, r: 14, t: 14, b: 42 } }), x = V.linear([0, 1], [F.x0, F.x1]), y = V.linear([0, 1], [F.y0, F.y1]);
+    V.axes(svg, { x, y, frame: F, xLabel: 'side effects', yLabel: 'effect' });
+    const curve = V.range(200).map((i) => 2 * Math.pow(250, i / 199)).map((d) => [harm(d), effect(d)]);
+    V.line(svg, curve, { x, y, area: true, y0: 0 });
+    doses.forEach((d) => V.marker(svg, 'dot', x(harm(d)), y(effect(d)), { r: 4, color: 'viz-3' }));
+    const px = x(harm(doses[pick])), py = y(effect(doses[pick]));
+    V.marker(svg, 'dot', px, py, { r: 7, color: 'c2', halo: true });
+    V.label(svg, px, py, doses[pick] + ' mg', { r: 11, prefer: ['se', 's'], class: 'k-t-strong', box: F, segs: V.segs(curve, x, y, 3) });
+  }
+  V.bind(fig.querySelector('[data-in=pick]'), (v) => { pick = v; draw(); }, { fmt: (v) => doses[v] + ' mg' });
+  V.onResize(stage, draw);
+});
+</script>
+</body>
+</html>

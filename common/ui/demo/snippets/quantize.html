@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rounding values to a few levels</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Number line</span>Rounding values to a few levels</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <div class="k-controls">
+      <label class="k-control"><span class="k-control__label">Bits <output></output></span><input class="k-range" type="range" min="2" max="5" step="1" value="3" data-in="bits"></label>
+    </div>
+    <figcaption class="k-viz__caption">Thêm một bit thì số mức tăng hơn gấp đôi, sai số giảm hơn một nửa.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Mỗi số tròn về mức gần nhất; levels mức chia đều từ −1 tới 1.
+  const values = [-0.82, -0.46, -0.31, -0.12, 0.06, 0.27, 0.44, 0.58, 0.93], focus = 7;
+  let bits = 3;
+
+  function draw() {
+    V.clear(stage);
+    const W = V.innerW(stage), svg = V.svg(stage, { w: W, h: 210, minFont: true, label: 'Values and the level each one is rounded to' });
+    const x = V.linear([-1, 1], [34, W - 26]), half = 2 ** (bits - 1) - 1, levels = V.range(2 * half + 1).map((i) => (i - half) / half);
+    V.numberLine(svg, { x, y: 40, ticks: false, name: 'w' });
+    V.numberLine(svg, { x, y: 160, ticks: false, name: 'q' });
+    levels.forEach((v) => { V.marker(svg, 'square', x(v), 160, { r: 6 }); if (bits < 4) V.text(svg, x(v), 192, V.fmt(v, 2), { 'text-anchor': 'middle' }); });
+    values.forEach((v, i) => {
+      const color = i === focus ? 'c3' : 'viz-3';
+      V.bez(svg, x(v), 48, x(Math.round(v * half) / half), 148, { vertical: true, color, width: i === focus ? 2.75 : 1.5 });
+      V.marker(svg, 'dot', x(v), 40, { r: i === focus ? 7 : 5.5, color, halo: i === focus });
+    });
+  }
+  V.bind(fig.querySelector('[data-in=bits]'), (v) => { bits = v; draw(); });
+  V.onResize(stage, draw);
+});
+</script>
+</body>
+</html>

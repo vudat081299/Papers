@@ -2,7 +2,9 @@
    Đứng đầu MANIFEST: lấy HTML khi component khác chưa dựng gì, nên đoạn chép ra đúng thứ tác giả viết.
    Thuộc tính data-demo-* là móc riêng của trang mẫu: bị bỏ khỏi đoạn chép; phần tử có data-demo-only thì bỏ cả phần tử.
    Nhiều biến thể trong một khung: các con .k-variant[data-label="Sizes"]; mỗi hàng có nút xem HTML và nút chép riêng, thanh dưới chỉ còn tên file.
-   data-with="a.js b.js": file dữ liệu / JS mà mẫu cần; thêm thành <script src> cuối đoạn chép. */
+   data-with="a.js b.js": file dữ liệu / JS mà mẫu cần; thêm thành <script src> cuối đoạn chép.
+   data-code="common/ui/demo/snippets/gd.html": một trang mẫu tối giản chạy được. Thanh dưới có hai nút HTML, JS (khung trang | đoạn JS của nó) mở chung một khung;
+   Copy chép cả trang. Mẫu không có data-with (HTML tự đủ) thì HTML vẫn là markup của mẫu; Copy chép cả trang khi đang mở JS. Không tải được trang mẫu: lùi về markup của mẫu. */
 Kit.define('specimen', function (Kit) {
   'use strict';
   /* Bỏ thụt lề chung; dòng nằm trong <pre> giữ nguyên. */
@@ -71,7 +73,8 @@ Kit.define('specimen', function (Kit) {
     box.appendChild(stage);
     var bar = Kit.h('div', { class: 'k-specimen__bar' }, Kit.h('span', { class: 'k-specimen__files', title: files }, paths(files)));
     box.appendChild(bar);
-    if (!off && !rows.length) tools(box, bar, text);
+    if (off || rows.length) return;
+    if (box.hasAttribute('data-code')) pageTools(box, bar, text); else tools(box, bar, text);
   }
   /* Nút HTML, nút Copy ở cuối thanh dưới, khung code dưới thanh. Trả về khung code. */
   function tools(box, bar, text) {
@@ -81,6 +84,37 @@ Kit.define('specimen', function (Kit) {
     bar.appendChild(Kit.codeBlock.copyButton(function () { return typeof text === 'function' ? text() : text; }));
     box.appendChild(panel);
     return panel;
+  }
+  /* data-code: tải trang mẫu ngay lúc dựng, để Copy chép được trong đúng cú bấm. Hai <pre> chồng cùng một ô lưới: đổi HTML / JS không đổi chiều cao. */
+  function pageTools(box, bar, own) {
+    var src = box.getAttribute('data-code'), fixed = !box.hasAttribute('data-with'), page = '', cur = null;
+    var part = { HTML: own, JS: '' }, pres = {}, btns = {};
+    var panel = Kit.h('div', { class: 'k-specimen__code k-specimen__code--tabs', id: Kit.uid('k-spec'), hidden: true, 'data-lines': 40 });
+    function paint() { Object.keys(pres).forEach(function (k) { pres[k].firstChild.textContent = part[k]; }); }
+    function open(k) {
+      if (!pres[k]) {
+        ['HTML', 'JS'].forEach(function (n) { pres[n] = panel.appendChild(Kit.h('pre', { tabindex: 0, 'aria-label': n }, Kit.h('code'))); });
+        paint();
+      }
+      cur = cur === k ? null : k;
+      panel.hidden = !cur;
+      Object.keys(btns).forEach(function (n) { btns[n].setAttribute('aria-expanded', String(n === cur)); if (cur) pres[n].classList.toggle('is-off', n !== cur); });
+      box.classList.toggle('is-open', !!cur);
+    }
+    ['HTML', 'JS'].forEach(function (n) {
+      btns[n] = bar.appendChild(Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', 'aria-expanded': 'false', 'aria-controls': panel.id, html: n + Kit.icon('chev'), onclick: function () { open(n); } }));
+    });
+    btns.JS.disabled = true;
+    bar.appendChild(Kit.codeBlock.copyButton(function () { return page && (!fixed || cur === 'JS') ? page : own; }));
+    box.appendChild(panel);
+    fetch(src).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+      page = t.replace(/\.\.\/\.\.\//g, src.replace(/demo\/snippets\/.*/, ''));   // đường dẫn tính từ trang mẫu → từ trang của người chép
+      var js = /<script>\n([\s\S]*?)<\/script>/.exec(page);
+      part.JS = js[1].replace(/\s+$/, '');
+      if (!fixed) part.HTML = page.replace(js[0], '<script>\n/* JS */\n</' + 'script>').replace(/\s+$/, '');
+      btns.JS.disabled = false;
+      paint();
+    }).catch(function (e) { console.warn('[Kit] specimen: ' + src + ' — ' + e.message); });
   }
   function all(root) { Kit.$$('.k-specimen', root).forEach(build); }
   return { init: function () { all(); }, mount: all, build: build, tools: tools, paths: paths };

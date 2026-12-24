@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A kernel finds vertical edges</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Sliding window</span>A kernel finds vertical edges</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <figcaption class="k-viz__caption">Bấm một ô của Output để thấy vùng ảnh sinh ra nó. Số lớn là cạnh dọc.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  // Ảnh: 0 là nền, 1 là nét. Kernel trượt từng ô, nhân rồi cộng.
+  const image = ['000000', '011110', '010010', '010010', '011110', '000000'].map((r) => r.split('').map(Number));
+  const kernel = [[1, 0, -1], [2, 0, -2], [1, 0, -1]], size = kernel.length;
+
+  const out = V.range(image.length - size + 1).map((r) => V.range(image[0].length - size + 1).map((c) =>
+    V.sum(kernel.map((row, i) => V.sum(row.map((k, j) => k * image[r + i][c + j]))))));
+  const line = stage.appendChild(Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 190px' }));
+  const panel = (name) => line.appendChild(Kit.h('div', { class: 'k-viz__panel' }, Kit.h('p', { class: 'k-label' }, name)));
+  const grid = (name, M, o) => V.windowGrid(panel(name), M, Object.assign({ label: name }, o));
+  const big = (M) => 1.3 * Math.max(...M.flat().map(Math.abs));   // thang màu cân hai phía số 0
+  const a = grid('Image', image, { win: size, gray: 'ink', min: 0, max: 1, onMove: move });
+  grid('Kernel', kernel, { diverging: true, min: -big(kernel), max: big(kernel) });
+  const b = grid('Output', out, { diverging: true, min: -big(out), max: big(out), onMove: move });
+  function move(r, c) { a.move(r, c); b.move(r, c); }
+  move(1, 0);
+});
+</script>
+</body>
+</html>
