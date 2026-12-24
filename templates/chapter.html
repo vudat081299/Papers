@@ -1,7 +1,8 @@
 <!doctype html>
 <!--
-  KHUÔN CHƯƠNG — chép thành llm-foundations/chapters/NN-slug.html; chép templates/chapter.json thành llm-foundations/data/NN-slug.json.
-  File này chỉ là khung: mọi chữ của chương nằm ở file JSON (định dạng: common/ui/CONTENT-SCHEMA.md), JS của hình ở js/chNN-*.js.
+  KHUÔN CHƯƠNG — chép ba file: file này → llm-foundations/chapters/NN-slug.html, templates/chapter.json → llm-foundations/data/NN-slug.json,
+  templates/viz.js → llm-foundations/js/chNN-main.js; đổi NN-slug, chNN, title, description. Cách dựng: llm-foundations/CLAUDE.md, "Chapter page recipe".
+  File này chỉ là khung: mọi chữ của chương nằm ở file JSON (định dạng: common/ui/CONTENT-SCHEMA.md). Page một file: dùng templates/page.html.
   Đường dẫn ở đây đúng cho file nằm trong llm-foundations/chapters/ (lên hai cấp là gốc repo).
   Luật: chữ điều hướng và mọi tiêu đề (section, h3, h4, khối gập) tiếng Anh; thân tiếng Việt; tên khái niệm giữ tiếng Anh, bọc .term để có tooltip.
   Thứ tự lớp đọc: Hero → TL;DR (đủ hiểu ý chính) → các mục dễ → khó; chi tiết sâu nằm trong details.k-details / popup.
@@ -33,10 +34,7 @@
         <li><a class="k-nav__link" href="../glossary.html">Glossary</a></li>
       </ul>
       <span class="k-nav__spacer"></span>
-      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">
-        <svg class="k-ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/></svg>
-        <svg class="k-ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4 17 7M7 17l-1.6 1.6"/></svg>
-      </button>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
       <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -71,30 +69,7 @@
     <nav aria-label="Footer"><a href="../index.html">Roadmap</a><a href="../glossary.html">Glossary</a><a href="../../index.html">All pages</a></nav>
   </div></footer>
 
-  <!-- JS riêng của chương: chỉ vẽ viz. Dùng hàng đợi KIT_READY để chạy sau khi kit sẵn sàng. -->
-  <script>
-    (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
-      var V = Kit.viz, fig = document.getElementById('viz-main');
-      if (!fig) return;
-      // Điều khiển do JS dựng (nhãn là của code); goal / caption / text version của hình ở file JSON (khối "viz").
-      V.ui(fig, {
-        head: V.ui.btns([{ label: 'Reset', act: 'reset', ghost: true }]),
-        ui: [V.ui.controls([V.ui.range({ label: 'Weight', output: '0.5', min: -2, max: 2, step: 0.1, value: 0.5, attrs: { 'data-w': '' } })]),
-          V.ui.readouts([['out', 'Output']])]
-      });
-      var stage = fig.querySelector('[data-stage]');
-      function draw(w) {
-        V.clear(stage);
-        var svg = V.svg(stage, { w: 560, h: 220, label: 'TODO mô tả hình cho trình đọc màn hình' });
-        var f = V.frame(svg), x = V.linear([-3, 3], [f.x0, f.x1]), y = V.linear([-1, 1], [f.y0, f.y1]);
-        V.axes(svg, { x: x, y: y, frame: f, xLabel: 'x', yLabel: 'y' });
-        V.line(svg, V.fn(function (t) { return Math.tanh(w * t); }, [-3, 3]), { x: x, y: y });
-        fig.querySelector('[data-k=out]').textContent = V.fmt(Math.tanh(w), 3);
-      }
-      var w = V.bind(fig.querySelector('[data-w]'), draw, { fmt: function (v) { return v.toFixed(1); } });
-      fig.querySelector('[data-act=reset]').addEventListener('click', function () { w.set(0.5); });
-      V.onTheme(function () { draw(w.get()); });
-    });
-  </script>
+  <!-- JS của hình: mỗi hình một file, chép từ templates/viz.js. -->
+  <script src="../js/chNN-main.js"></script>
 </body>
 </html>

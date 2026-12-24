@@ -5,7 +5,7 @@ Mọi page của repo, ở bất kỳ độ sâu nào, dùng chung bộ này. Kh
 - Đọc file này thành trang: [`kit-reference.html`](../../kit-reference.html) (tìm theo tên component, hàm, class).
 - Mẫu chạy thật của từng component: [`kit.html`](../../kit.html) ở gốc repo.
 - Định dạng file nội dung JSON: [`CONTENT-SCHEMA.md`](CONTENT-SCHEMA.md).
-- Khuôn một chương: [`templates/chapter.html`](../../templates/chapter.html).
+- Khuôn trang: [`templates/page.html`](../../templates/page.html) (page một file), [`templates/chapter.html`](../../templates/chapter.html) (chương).
 
 ## Setup <!-- #setup -->
 
@@ -124,8 +124,8 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 Trang dựng markup bằng JS sau khi tải (nên bộ quét không thấy) thì ép nạp: `window.KIT_NEEDS = ['viz', 'tabs']` trước `kit.js`,
 hoặc `Kit.use('tabs')` (trả Promise).
 
-Thêm module: viết `js/components/<tên>.js` gọi `Kit.define('<tên>', Kit => ({ init() {…}, …api }))`, thêm CSS cùng tên,
-thêm một dòng `@import` vào `kit.css` và một dòng vào `MANIFEST`, thêm một mục vào `kit.html`.
+Thêm module: viết `js/components/<tên>.js` gọi `Kit.define('<tên>', Kit => ({ init() {…}, …api }))`, thêm một dòng vào `MANIFEST`.
+Các file khác phải sửa kèm: [`CLAUDE.md`](CLAUDE.md), mục Thêm hoặc sửa component chung.
 
 Component của một ngành không khai ở đây: xem [Field kits](#field-kits).
 
@@ -148,11 +148,7 @@ Bộ theo ngành: `common/ui/fields/<ngành>/`, chỉ chứa component đặc th
 | `fields/<ngành>/README.md` | tài liệu; đọc ở `kit-reference.html?field=<ngành>` |
 | `kits/<ngành>.html`, `kits/data/<ngành>.json` | trang mẫu và chữ của bài mẫu |
 
-Thêm một ngành:
-
-1. Chép `templates/field.html` thành `kits/<ngành>.html`, tạo thư mục `fields/<ngành>/` như bảng trên (mẫu: `fields/biology/`).
-2. Thêm một dòng vào `FIELDS` của `js/components/field-switch.js` (tên, icon). Nút chuyển ngành trên mọi trang tự có thêm mục.
-3. Component dùng được cho mọi ngành thì đưa vào bộ chung, không để ở ngành.
+Thêm một ngành, thêm component ngành: [`fields/CLAUDE.md`](fields/CLAUDE.md).
 
 - `<nav data-k-fields></nav>`: nút chuyển ngành, con đầu của `.k-article`. `data-k-fields="reference"`: link sang tài liệu của ngành.
 
