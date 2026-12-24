@@ -1,0 +1,6 @@
+/* DISTRIBUTION TABLES — JS: js/distribution.js */
+.k-stat-distribution { --k-reserve: 719px; }
+.k-stat-distribution__cuts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) var(--s4); }
+.k-stat-distribution__par { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width: 640px) { .k-stat-distribution__par { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .k-stat-distribution__par > :first-child { grid-column: 1 / -1; } :is(.k-stat-distribution__cuts, .k-stat-distribution__par) { gap: var(--s2); } }
+@media (max-width: 760px) { .k-stat-distribution { --k-reserve: 850px; } }

@@ -1,0 +1,5 @@
+/* VENN DIAGRAM — JS: js/venn.js */
+.k-stat-venn { --k-reserve: 600px; }
+.k-stat-venn__area { cursor: pointer; transition: fill var(--dur) var(--ease); }
+.k-stat-venn > .k-controls { grid-template-columns: repeat(2, minmax(0, 260px)); }
+@media (max-width: 760px) { .k-stat-venn { --k-reserve: 625px; } }

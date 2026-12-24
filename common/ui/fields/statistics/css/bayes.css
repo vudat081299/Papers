@@ -1,0 +1,6 @@
+/* BAYESIAN UPDATING — JS: js/bayes.js */
+.k-stat-bayes { --k-reserve: 614px; }
+.k-stat-bayes .k-legend { margin-top: var(--s2); }
+.k-stat-bayes .k-control > .k-btns { flex-wrap: nowrap; margin: 0; }
+@media (max-width: 760px) { .k-stat-bayes > .k-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .k-stat-bayes > .k-controls > :has(.k-btns) { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .k-stat-bayes { --k-reserve: 950px; } }

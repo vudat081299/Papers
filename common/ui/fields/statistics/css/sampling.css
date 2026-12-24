@@ -1,0 +1,7 @@
+/* SAMPLING DISTRIBUTION — JS: js/sampling.js */
+.k-stat-sampling { --k-reserve: 705px; }
+.k-stat-sampling__acts { display: flex; align-items: center; min-height: var(--h); }
+.k-stat-sampling__acts > .k-btns { flex-wrap: nowrap; }
+.k-stat-sampling > .k-controls { grid-template-columns: auto minmax(0, 1fr) minmax(0, 170px); }
+@media (max-width: 640px) { .k-stat-sampling > .k-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .k-stat-sampling > .k-controls > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .k-stat-sampling { --k-reserve: 867px; } }

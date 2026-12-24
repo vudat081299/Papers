@@ -1,0 +1,6 @@
+/* HYPOTHESIS TEST — JS: js/test.js */
+.k-stat-test { --k-reserve: 631px; }
+.k-stat-test .k-stat-read { min-height: 4.8em; }
+.k-stat-test > .k-controls { grid-template-columns: repeat(auto-fit, minmax(0, 260px)); }
+@media (max-width: 760px) { .k-stat-test .k-stat-read { min-height: 9.6em; } .k-stat-test > .k-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .k-stat-test > .k-controls > :only-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .k-stat-test { --k-reserve: 960px; } }
