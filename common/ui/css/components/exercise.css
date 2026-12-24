@@ -11,10 +11,6 @@
 .k-exercise__title { margin: 0 !important; color: var(--ink); font: 650 var(--fs-md)/1.35 var(--display) !important; letter-spacing: 0 !important; }
 .k-exercise__score { grid-column: 2; color: var(--ink-3); font: 600 13px/1.4 var(--sans); white-space: nowrap; }
 .k-exercise.is-done .k-exercise__score { color: var(--accent-strong); }
-.k-exercise__bar { grid-column: 1 / -1; display: flex; gap: 3px; padding-right: var(--s1); }
-.k-exercise__bar > i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); transition: background var(--dur) var(--ease); }
-.k-exercise__bar > .is-good { background: var(--accent-2); }
-.k-exercise__bar > .is-part { background: linear-gradient(90deg, var(--accent-2) 50%, var(--viz-hot) 0); }
-.k-exercise__bar > .is-bad { background: var(--viz-hot); }
+.k-exercise__bar { grid-column: 1 / -1; padding-right: var(--s1); }
 .k-exercise > .k-quiz { margin: 0; border-width: 1px 0 0; border-radius: 0; background: none; box-shadow: none; }
 @media (max-width: 420px) { .k-exercise__head { grid-template-columns: minmax(0, 1fr) auto; } .k-exercise__title { grid-column: 1 / -1; } .k-exercise__score { grid-column: 1; } }

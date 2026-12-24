@@ -14,7 +14,7 @@ Kit.define('match', function (Kit) {
     svg.setAttribute('class', 'k-match__lines'); svg.setAttribute('aria-hidden', 'true');
     rubber.setAttribute('class', 'k-match__rubber');
     function item(node, side, id) {
-      var b = Kit.h('button', { class: 'k-match__item', type: 'button', 'aria-pressed': 'false' }, [node, Kit.h('span', { class: 'k-match__dot', 'aria-hidden': 'true' }, side ? '' : String(id + 1)), Kit.h('span', { class: 'k-sr' })]);
+      var b = Kit.h('button', { class: 'k-match__item', type: 'button', 'aria-pressed': 'false' }, [node, Kit.h('span', { class: 'k-num k-match__dot', 'aria-hidden': 'true' }, side ? '' : String(id + 1)), Kit.h('span', { class: 'k-sr' })]);
       b._side = side; b._id = id;
       b.addEventListener('click', function (e) { if (skip) { skip = false; return; } press(b, !e.detail); });
       b.addEventListener('pointerdown', drag);

@@ -10,6 +10,7 @@
 @import url("css/base/elements.css");
 @import url("css/base/layout.css");
 
+@import url("css/components/marks.css");
 @import url("css/components/nav.css");
 @import url("css/components/theme-toggle.css");
 @import url("css/components/scroll-progress.css");

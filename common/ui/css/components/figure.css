@@ -21,7 +21,7 @@
 .k-figure__set > figure { margin: 0; }
 .k-figure__set figcaption { margin-top: var(--s2); }
 .k-figure__set + figcaption { margin-top: var(--s3); padding-top: 10px; border-top: 1px solid var(--line-2); }
-.k-figure__key { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px; border-radius: 50%; background: var(--viz-1); color: var(--viz-5); font: 650 12px/1 var(--mono); vertical-align: 1px; }
+.k-figure__key { display: inline-grid; margin-right: 6px; vertical-align: 1px; }
 
 /* Popup phóng to: ảnh vừa khung; bấm vào ảnh thì gấp đôi, cuộn hoặc kéo để xem từng phần. */
 .k-zoom .k-modal__body { display: flex; flex-direction: column; gap: var(--s3); }

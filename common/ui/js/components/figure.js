@@ -47,7 +47,7 @@ Kit.define('figure', function (Kit) {
       var c = Kit.$(':scope > figcaption', s);
       if (!c) s.appendChild(c = Kit.h('figcaption'));
       s._kKey = String.fromCharCode(97 + i);
-      c.insertBefore(Kit.h('b', { class: 'k-figure__key' }, s._kKey), c.firstChild);
+      c.insertBefore(Kit.h('b', { class: 'k-num k-num--sm k-figure__key' }, s._kKey), c.firstChild);
       if (!off) zoomable(s, sub, i);
     });
     if (!sub.length && !off) zoomable(f, [f], 0);

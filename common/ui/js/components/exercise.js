@@ -69,7 +69,7 @@ Kit.define('exercise', function (Kit) {
   function card(c) {
     if (c._kCard) return;
     var qs = Kit.$$('.k-quiz', c), res = new Map(), title = Kit.$('.k-exercise__title', c);
-    var bar = Kit.h('span', { class: 'k-exercise__bar', 'aria-hidden': 'true' }, qs.map(function () { return Kit.h('i'); }));
+    var bar = Kit.h('span', { class: 'k-segs k-exercise__bar', 'aria-hidden': 'true' }, qs.map(function () { return Kit.h('i'); }));
     var out = Kit.h('span', { class: 'k-exercise__score', role: 'status' });
     var over = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', disabled: true }, t('Start over'));
     var head = Kit.h('header', { class: 'k-exercise__head' });

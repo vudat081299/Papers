@@ -20,9 +20,5 @@
 .k-flash__end.is-on { visibility: visible; }
 .k-flash__end > .k-btns { justify-content: center; }
 .k-flash__sum { margin: 0 !important; color: var(--ink) !important; font-size: var(--fs-lg); font-weight: 650; }
-.k-flash__dots { display: flex; gap: 4px; margin-top: var(--s3); }
-.k-flash__dots > i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
-.k-flash__dots > .is-good { background: var(--accent-2); }
-.k-flash__dots > .is-bad { background: var(--viz-hot); }
-.k-flash__dots > .is-now { background: var(--ink-3); }
+.k-flash__dots { margin-top: var(--s3); }
 .k-flash .k-quiz__foot.is-over > .k-btn { visibility: hidden; }

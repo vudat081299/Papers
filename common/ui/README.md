@@ -266,6 +266,20 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 - SVG: Chrome tự vẽ outline cho phần tử SVG có `tabindex` ngay cả khi bấm chuột; `:focus { outline: none }` của kit đã tắt. Phần tử SVG muốn vòng bo góc:
   thêm con trực tiếp `rect.k-svg-ring` (mẫu ở `viz/arcs.js`), không thì dùng outline chung.
 
+### Marks — `marks.css` <!-- #marks -->
+
+Dấu nhỏ có mặt ở nhiều component, vẽ ở một chỗ. Component cần thì dùng lại, không vẽ ô, dấu ✓ ×, số tròn riêng.
+
+| Class | Effect |
+|---|---|
+| `<i class="k-check" aria-hidden="true"></i>` trong phần tử có `aria-checked` | ô đánh dấu 18px, giống hệt checkbox của `.k-choice`; `--sm`: 16px; `--hand`: tick tay |
+| `.is-right`, `.is-wrong`, `.is-missed` trên phần tử cha | ô, số, viền, nền đổi theo kết quả chấm; hình dạng giữ nguyên |
+| `.k-num` | số trong vòng tròn 24px; `--sm` 18px, `--line` viền, `--solid` nền đậm |
+| `.k-segs > i` | dải tiến độ: `.is-good`, `.is-part`, `.is-bad`, `.is-now` |
+| `var(--mk-check)`, `--mk-cross`, `--mk-dash`, `--mk-hand`… | hình dấu, dùng làm `mask` |
+
+- Bo góc theo cỡ: `--r-2xs` mẫu màu, thanh mảnh; `--r-xs` phím, nhãn trong hình; `--r-box` ô vuông 14–28px; `--r-sm` nút, ô nhập, lựa chọn; `--r` thẻ; `--r-lg` khung lớn.
+
 ### Brand colour — `tokens/colors.css` <!-- #brand #doi-mau-trang -->
 
 Một biến ở `:root`, sau `kit.css`, đổi màu cả trang ở hai theme:
@@ -818,7 +832,7 @@ Demo: [kit.html#search-field](../../kit.html#search-field)
 - `Kit.search.fold(chữ)`: chữ thường, bỏ dấu, để so. `Kit.search.clear(el)`.
 - `.k-empty`: tối đa một nút; `<svg aria-hidden="true">` đứng đầu là hình tuỳ chọn.
 
-### Checkbox, radio, switch — `choice.css` (CSS only) <!-- #choice -->
+### Checkbox, radio, switch — `choice.css`, `marks.css` (CSS only) <!-- #choice -->
 
 Demo: [kit.html#choice](../../kit.html#choice)
 
@@ -836,6 +850,7 @@ Dùng cho bật / tắt trong form; input gốc của trình duyệt, vẽ lại
 | `label.k-choice` > `input[type=checkbox\|radio]` + `span` (`small`: dòng phụ) | một lựa chọn |
 | `role="switch"` trên checkbox | công tắc |
 | `fieldset.k-choices` > `legend` + các `label` | nhiều lựa chọn |
+| `.k-check--hand` trên `label`, `fieldset`, `.k-quiz`, `.k-exercise`, `.k-tree` | dấu V như tick bằng bút, ô để trống nền; mọi ô đánh dấu bên trong theo |
 | `.k-choices--row` | một hàng |
 
 ### Tabs — `tabs.css`, `tabs.js` <!-- #tabs -->

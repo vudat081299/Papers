@@ -11,11 +11,11 @@
   .k-stepper__dot::after { forced-color-adjust: none; border-color: CanvasText; background: Canvas; }
   .k-stepper__dot.is-done::after { background: CanvasText; }
   .k-stepper__dot.is-on::after { border-color: Highlight; background: Highlight; }
-  .k-choice > input, .k-choice > input::before { forced-color-adjust: none; }
-  .k-choice > input { border-color: CanvasText; background: Canvas; }
+  .k-choice > input:is([type=radio], [role=switch]), .k-choice > input:is([type=radio], [role=switch])::before { forced-color-adjust: none; }
+  .k-choice > input:is([type=radio], [role=switch]) { border-color: CanvasText; background: Canvas; }
   .k-choice > input[role=switch]::before { background: CanvasText; }
-  .k-choice > input:checked, .k-choice > input[type=checkbox]:indeterminate { border-color: Highlight; background: Highlight; }
-  .k-choice > input:checked::before, .k-choice > input[type=checkbox]:indeterminate::before { background: HighlightText; }
+  .k-choice > input:is([type=radio], [role=switch]):checked { border-color: Highlight; background: Highlight; }
+  .k-choice > input:is([type=radio], [role=switch]):checked::before { background: HighlightText; }
   .k-range { forced-color-adjust: none; --k-range-c: Highlight; --line: CanvasText; --surface: Canvas; }
   .k-quiz__opt.is-right, .k-quiz__opt.is-wrong { border-width: 2px; }
   .k-progress__bar, .k-toc__list a.is-active::before { forced-color-adjust: none; background: Highlight; }

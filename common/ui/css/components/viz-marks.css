@@ -128,14 +128,14 @@
 /* V.rank({perCol: n}): màn rộng thì chảy theo cột, n mục một cột, giữ sẵn n hàng nên thêm mục không đổi chiều cao. */
 @media (min-width: 761px) { .k-rank--cols { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: repeat(var(--k-rank-rows), minmax(calc(var(--h-sm) + var(--s2) + 2px), auto)); } }
 .k-rank__item { display: flex; align-items: center; gap: var(--s1); margin: 0 !important; padding: var(--s1) var(--s1) var(--s1) var(--s2); border: 1px solid var(--viz-edge); border-radius: var(--r-sm); background: var(--viz-card); box-shadow: 0 1px 1px var(--viz-shadow), 0 3px 4px -1px var(--viz-shadow); }
-.k-rank__n { flex: none; display: grid; place-items: center; width: 26px; height: 26px; margin-right: var(--s1); border-radius: 50%; background: var(--viz-1); color: var(--viz-5); font: 650 13px/1 var(--mono); }
+.k-rank__n { margin-right: var(--s1); }
 .k-rank__t { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px var(--s3); color: var(--ink-3); font-size: 13px; line-height: 1.4; }
 .k-rank__w { flex: 1 1 200px; min-width: 0; }
 .k-rank__w > b { margin-right: var(--s2); color: var(--ink); font-weight: 650; }
 .k-rank__m { flex: 0 1 180px; height: 8px; margin-right: var(--s2); border-radius: 4px; background: var(--viz-grid); }   /* thanh điểm */
 .k-rank__m > i { display: block; height: 100%; min-width: 8px; border-radius: inherit; background: linear-gradient(90deg, var(--viz-3), var(--viz-4)); }
 .k-rank__item.is-hot { border-color: var(--c2); background: color-mix(in oklab, var(--c2) 13%, var(--viz-card)); }
-.k-rank__item.is-hot .k-rank__n { background: color-mix(in oklab, var(--c2) 82%, var(--ink)); color: var(--viz-card); }
+.k-rank__item.is-hot .k-rank__n { --num-bg: color-mix(in oklab, var(--c2) 82%, var(--ink)); --num-ink: var(--viz-card); }
 .k-rank__item.is-hot .k-rank__m > i { background: var(--c2); }
 .k-rank__item.is-hot .k-rank__w { color: var(--ink-2); }
 /* Kéo hàng: hàng nhấc lên theo con trỏ, để lại chỗ trống kẻ đứt. */

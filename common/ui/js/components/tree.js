@@ -80,7 +80,7 @@ Kit.define('tree', function (Kit) {
     var kind = li.dataset.icon || (group ? 'folder' : KIND[(/\.([a-z0-9]+)$/i.exec(n.name) || ['', ''])[1].toLowerCase()] || 'file');
     n.kind = kind;
     if (group) row.appendChild(span('k-tree__chev', Kit.icon('chev')));
-    if (t.multi) row.appendChild(span('k-tree__box', Kit.icon('check', 'is-yes') + '<svg class="is-part" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 12h12"/></svg>'));
+    if (t.multi) row.appendChild(span('k-tree__box', '<i class="k-check k-check--sm" aria-hidden="true"></i>'));
     n.ic = row.appendChild(span('k-tree__ic', icon(kind)));
     row.appendChild(name);
     if (note) row.appendChild(Kit.h('span', { class: 'k-tree__note' }, Array.prototype.slice.call(note.childNodes)));

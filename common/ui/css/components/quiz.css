@@ -1,4 +1,4 @@
-/* TỰ KIỂM — câu hỏi nhiều lựa chọn: bấm một đáp án → tô đúng/sai, hiện giải thích */
+/* TỰ KIỂM — câu hỏi nhiều lựa chọn: bấm một đáp án → tô đúng/sai, hiện giải thích. Ô chữ cái, dấu và màu đúng / sai: marks.css. */
 .k-quiz { margin: var(--s5) 0; padding: var(--s4); border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-1); }
 .k-quiz__q { margin: 0 0 var(--s3) !important; color: var(--ink) !important; font-weight: 600; }
 .k-quiz__opts { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: var(--s2); margin: 0 !important; padding: 0 !important; list-style: none; }
@@ -11,14 +11,10 @@
   color: var(--ink-2); font-size: var(--fs-md); line-height: 1.45; text-align: left;
   transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
 }
-.k-quiz__opt::before { content: attr(data-key); position: absolute; top: 50%; left: var(--s3); display: grid; place-items: center; transform: translateY(-50%); width: 24px; height: 24px; border: 1px solid var(--line); border-radius: 7px; background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); color: var(--ink-3); font: 600 12px/1 var(--mono); }
+.k-quiz__opt::before { content: attr(data-key); position: absolute; top: 50%; left: var(--s3); transform: translateY(-50%); }
 @media (hover: hover) { .k-quiz__opt:not(:disabled):hover { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 7%, var(--surface)); }
   .k-quiz__opt:not(:disabled):hover::before { border-color: var(--accent-2); background: var(--surface); color: var(--accent-strong); } }
 .k-quiz__opt:disabled { cursor: default; }
-.k-quiz__opt.is-right { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
-.k-quiz__opt.is-right::before { content: "✓"; border-color: var(--ok); background: var(--ok); color: var(--surface); }
-.k-quiz__opt.is-wrong { border-color: var(--danger); background: var(--danger-soft); }
-.k-quiz__opt.is-wrong::before { content: "×"; border-color: var(--danger); background: var(--danger); color: var(--surface); }
 .k-quiz__explain { margin-top: var(--s3); padding: var(--s3) var(--s4); border: 1px solid var(--line-2); border-radius: var(--r-sm); background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); font-size: var(--fs-md); }
 .k-quiz__explain > :last-child { margin-bottom: 0; }
 .k-quiz__verdict { margin: 0 0 var(--s1) !important; color: var(--ink) !important; font-weight: 650; }

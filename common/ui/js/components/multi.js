@@ -1,6 +1,6 @@
 /* components/multi.js — câu hỏi có nhiều đáp án đúng (css/components/multi.css). Cùng markup với quiz một đáp án, thêm class k-multi:
    <div class="k-quiz k-multi"><p class="k-quiz__q">…</p><ul class="k-quiz__opts"><li><button class="k-quiz__opt" data-correct>…</button></li>…</ul><div class="k-quiz__explain">…</div></div>
-   Mỗi lựa chọn là một ô đánh dấu. Điểm = số chọn đúng − số chọn sai (không âm), trên số đáp án đúng. Đáp án đúng bị bỏ sót viền đứt. */
+   Mỗi lựa chọn là một ô đánh dấu (.k-check). Điểm = số chọn đúng − số chọn sai (không âm), trên số đáp án đúng. Đáp án đúng bị bỏ sót viền đứt. */
 Kit.define('multi', function (Kit) {
   'use strict';
   function setup(q) {
@@ -13,6 +13,7 @@ Kit.define('multi', function (Kit) {
     ask.appendChild(Kit.h('small', { class: 'k-multi__note' }, Kit.t('Choose all correct answers.')));
     opts.forEach(function (b) {
       b.type = 'button'; b.setAttribute('role', 'checkbox'); put(b, false);
+      b.insertBefore(Kit.h('i', { class: 'k-check', 'aria-hidden': 'true' }), b.firstChild);
       b.parentNode.setAttribute('role', 'presentation');
       b.addEventListener('click', function () { if (!q.classList.contains('is-done')) { put(b, !on(b)); q._kEx.hint(''); } });
     });
@@ -24,7 +25,7 @@ Kit.define('multi', function (Kit) {
           var ok = b.hasAttribute('data-correct'), c = on(b);
           b.disabled = true;
           if (c) { b.classList.add(ok ? 'is-right' : 'is-wrong'); if (ok) good++; else bad++; }
-          else if (ok) { b.classList.add('is-missed'); b.appendChild(Kit.h('span', { class: 'k-multi__tag' }, Kit.t('missed'))); }
+          else if (ok) { b.classList.add('is-missed'); b.appendChild(Kit.h('span', { class: 'k-chip k-chip--ok k-multi__tag' }, Kit.t('missed'))); }
         });
         return { score: Math.max(0, good - bad), max: max, say: Kit.t(bad ? '{n} of {total} found, {extra} wrong' : '{n} of {total} found', { n: good, total: max, extra: bad }) };
       },

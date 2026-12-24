@@ -1,14 +1,10 @@
-/* SẮP THỨ TỰ — .k-quiz.k-order: danh sách kéo được .k-rank (viz-marks.css), khoá và tô đúng / sai khi chấm. JS: js/components/order.js */
+/* SẮP THỨ TỰ — .k-quiz.k-order: danh sách kéo được .k-rank (viz-marks.css), khoá và tô đúng / sai (marks.css) khi chấm. JS: js/components/order.js */
 .k-order__items { margin: 0; padding-left: 1.5em; }
 .k-order__end { margin: var(--s1) 0 !important; color: var(--ink-3) !important; font-size: 13px; line-height: 1.5; }
 .k-order .k-rank__item { min-height: calc(var(--h-touch) + 2px); border-color: var(--line-btn); }
 .k-order .k-rank__t { color: var(--ink); font-size: var(--fs-md); }
 .k-order .k-rank__w > b { font-weight: 500; }
 .k-order .k-rank.is-locked { pointer-events: none; }
-.k-order .k-rank__item.is-right { border-color: var(--ok); background: var(--ok-soft); }
-.k-order .k-rank__item.is-right > .k-rank__n { background: var(--ok); color: var(--surface); }
-.k-order .k-rank__item.is-wrong { border-color: var(--danger); background: var(--danger-soft); }
-.k-order .k-rank__item.is-wrong > .k-rank__n { background: var(--danger); color: var(--surface); }
 .k-order__res { flex: none; display: flex; align-items: center; gap: var(--s2); padding-right: var(--s2); font: 600 13px/1.4 var(--sans); }
 .k-order__note { color: var(--ink-2); font-family: var(--mono); }
 .k-order__res > b { min-width: 2.4em; color: var(--ok); font-weight: 650; text-align: right; }

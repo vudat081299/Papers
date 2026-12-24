@@ -100,12 +100,8 @@ button.k-tree__row { width: 100%; border: 0; background: none; font: inherit; te
 .k-tree__badge[data-tone=danger] { background: var(--danger-soft); color: var(--danger); }
 .k-tree__row.is-on .k-tree__badge:not([data-tone]) { background: var(--th-card); color: var(--ink-2); }
 
-/* CHỌN NHIỀU (data-k-multi): ô đánh dấu trước biểu tượng; folder đủ con thì đánh dấu, thiếu vài con thì gạch ngang. */
-.k-tree__box { align-self: stretch; width: 18px; }
-.k-tree__box::before { content: ""; grid-area: 1 / 1; width: 16px; height: 16px; border: 1.5px solid var(--line-strong); border-radius: var(--r-xs); background: var(--th-card); transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
-.k-tree__box svg { grid-area: 1 / 1; width: 13px; height: 13px; color: var(--th-card); opacity: 0; transform: scale(.7); transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
-[aria-checked=true] > .k-tree__box::before, [aria-checked=mixed] > .k-tree__box::before { border-color: var(--k-tree-on); background: var(--k-tree-on); }
-[aria-checked=true] > .k-tree__box .is-yes, [aria-checked=mixed] > .k-tree__box .is-part { opacity: 1; transform: none; }
+/* CHỌN NHIỀU (data-k-multi): ô đánh dấu .k-check (marks.css) trước biểu tượng; folder đủ con thì đánh dấu, thiếu vài con thì gạch ngang. */
+.k-tree__box { align-self: stretch; width: 18px; --k-check-on: var(--k-tree-on); --k-check-bg: var(--th-card); }
 
 /* Ô LỌC */
 .k-tree__find { flex: none; position: relative; margin-bottom: var(--s2); color: var(--ink-3); }

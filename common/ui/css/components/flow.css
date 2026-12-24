@@ -13,17 +13,15 @@
   border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-1);
   color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.55; counter-increment: k-flow;
 }
-/* Số thứ tự là một nút tròn lòng trắng viền ngọc, đứng cùng dòng với tên bước; bước không có tên thì đứng trên chữ. */
+/* Số thứ tự là .k-num--line (marks.css), đứng cùng dòng với tên bước; bước không có tên thì đứng trên chữ. */
 .k-flow > li::before {
-  content: counter(k-flow); display: grid; place-items: center; width: 24px; height: 24px; margin-bottom: 6px;
-  border: 1.5px solid var(--accent-2); border-radius: 50%; background: var(--surface); color: var(--accent-strong); font: 600 var(--fs-xs)/1 var(--mono);
+  content: counter(k-flow); width: 24px; margin-bottom: 6px;
 }
 .k-flow:not(.k-flow--plain) > li:has(> b:first-child)::before { position: absolute; top: var(--s3); left: var(--s4); margin: 0; }
 .k-flow--plain > li::before { content: none; }
 .k-flow > li > b:first-child { display: block; margin-bottom: 4px; color: var(--ink); font-size: var(--fs-md); line-height: 1.4; }
 .k-flow:not(.k-flow--plain) > li > b:first-child { min-height: 24px; padding: 1.5px 0 0 32px; }
 .k-flow > li.is-on { border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent-2) 12%, var(--surface)); }
-.k-flow > li.is-on::before { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 /* Mũi tên nằm giữa khe; mũi tên của ô cuối hàng rơi ra ngoài mép và bị cắt (overflow-x: clip), nên xuống hàng không thừa mũi tên. */
 .k-flow--arrows { gap: var(--s4) var(--s5); overflow-x: clip; padding-bottom: 4px !important; margin-bottom: calc(var(--s5) - 4px);   /* chỗ cho bóng */
   --k-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 10h14M12 5.5l4.5 4.5-4.5 4.5'/%3E%3C/svg%3E"); }

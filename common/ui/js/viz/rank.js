@@ -41,7 +41,7 @@
       V.clear(ol);
       items.forEach(function (x, i) {
         var li = h('li', { class: 'k-rank__item', style: x.color ? '--c: ' + V.css(x.color) : null }, [
-          h('span', { class: 'k-rank__n' }), h('span', { class: 'k-rank__t' }, [h('span', { class: 'k-rank__w' }, [h('b', null, x.label == null ? x.id : x.label), x.note ? h('span', null, x.note) : null]),
+          h('span', { class: 'k-num k-rank__n' }), h('span', { class: 'k-rank__t' }, [h('span', { class: 'k-rank__w' }, [h('b', null, x.label == null ? x.id : x.label), x.note ? h('span', null, x.note) : null]),
             x.score == null ? null : h('span', { class: 'k-rank__m', 'aria-hidden': 'true' }, h('i', { style: 'width: ' + (100 * Kit.clamp(x.score, 0, 1)).toFixed(1) + '%' }))]), btn(i, -1), btn(i, 1)]);
         li.__id = x.id; dress(li, i); ol.appendChild(li);
       });

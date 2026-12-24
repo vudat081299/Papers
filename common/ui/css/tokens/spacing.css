@@ -1,7 +1,9 @@
 /* TOKEN KHOẢNG CÁCH, BO GÓC, CHIỀU CAO ĐIỀU KHIỂN, KHỔ BỐ CỤC */
 :root {
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 72px;
+  --r-2xs: 3px;   /* mẫu màu, thanh mảnh, đoạn tiến độ */
   --r-xs: 4px;    /* huy hiệu, phím */
+  --r-box: 6px;   /* ô vuông 14–28px: chữ cái A B C, token, phím số, ô biểu tượng */
   --r-sm: 8px;    /* nút, ô nhập */
   --r: 12px;      /* thẻ, khối */
   --r-lg: 16px;   /* bề mặt lớn: viz, hộp thoại */

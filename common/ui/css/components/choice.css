@@ -1,27 +1,23 @@
 /* Ô ĐÁNH DẤU, CHỌN MỘT, CÔNG TẮC — input gốc của trình duyệt, vẽ lại bằng CSS. Không cần JS.
    label.k-choice > input[type=checkbox|radio] + chữ (span; small = dòng phụ). Công tắc: thêm role="switch" vào checkbox.
+   Ô của checkbox: .k-check trong marks.css (cùng ô với Multiple answers, File tree); thêm .k-check--hand vào label hoặc fieldset: dấu tick tay.
    Nhiều lựa chọn: fieldset.k-choices > legend + label.k-choice… (.k-choices--row: một hàng). Trong hình: đặt thẳng vào .k-controls. */
 .k-choices { display: grid; gap: var(--s1); min-width: 0; margin: 0; padding: 0; border: 0; }
 .k-choices > legend { margin-bottom: var(--s1); padding: 0; color: var(--ink-2); font-size: 13px; line-height: 1.4; }
 .k-choices--row { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); }
 .k-choice { display: inline-grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; justify-self: start; gap: 0 10px; padding: 5px 0; color: var(--ink); font-size: var(--fs-sm); line-height: 20px; cursor: pointer; }
 .k-choice small { display: block; color: var(--ink-3); font-size: var(--fs-xs); line-height: 1.5; }
-.k-choice > input {
-  appearance: none; -webkit-appearance: none; display: grid; place-items: center; flex: none; width: 18px; height: 18px; margin: 1px 0 0;
-  border: 1.5px solid var(--line-strong); border-radius: 5px; background: var(--surface); cursor: inherit;
-  box-shadow: var(--shadow-1); transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+.k-choice > input { margin: 1px 0 0; cursor: inherit; }
+.k-choice > input:is([type=radio], [role=switch]) {
+  appearance: none; -webkit-appearance: none; display: grid; place-items: center; flex: none; width: 18px; height: 18px; border: 1.5px solid var(--line-strong); border-radius: 50%; background: var(--surface);
+  box-shadow: var(--shadow-1); -webkit-print-color-adjust: exact; print-color-adjust: exact; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
-.k-choice > input::before { content: ""; width: 12px; height: 12px; background: var(--on-accent); opacity: 0;
-  -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat;
-  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.2 6.4 2.5 2.4 5-5.4'/%3E%3C/svg%3E"); }
-.k-choice > input:checked, .k-choice > input[type=checkbox]:indeterminate { border-color: var(--accent); background: var(--accent); }
-.k-choice > input:checked::before, .k-choice > input[type=checkbox]:indeterminate::before { opacity: 1; }
-.k-choice > input[type=checkbox]:indeterminate::before { height: 2px; -webkit-mask: none; mask: none; }
-.k-choice > input[type=radio] { border-radius: 50%; }
-.k-choice > input[type=radio]::before { width: 8px; height: 8px; border-radius: 50%; -webkit-mask: none; mask: none; }
+.k-choice > input:is([type=radio], [role=switch])::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--on-accent); opacity: 0; }
+.k-choice > input:is([type=radio], [role=switch]):checked { border-color: var(--accent); background: var(--accent); }
+.k-choice > input:checked::before { opacity: 1; }
 .k-choice > input[role=switch] { justify-items: start; width: 34px; height: 20px; margin-top: 0; padding: 0 2px; border-radius: var(--r-pill); }
-.k-choice > input[role=switch]::before { width: 12px; height: 12px; border-radius: 50%; background: var(--ink-3); opacity: 1; -webkit-mask: none; mask: none; transition: translate var(--dur) var(--ease); }
+.k-choice > input[role=switch]::before { width: 12px; height: 12px; background: var(--ink-3); opacity: 1; transition: translate var(--dur) var(--ease); }
 .k-choice > input[role=switch]:checked::before { background: var(--on-accent); translate: 15px 0; box-shadow: var(--shadow-1); }
 .k-choice:has(> input:disabled) { opacity: .55; cursor: default; }
-@media (hover: hover) { .k-choice:hover > input:not(:disabled, :checked) { border-color: var(--accent-strong); } }
+@media (hover: hover) { .k-choice:hover > input:is([type=radio], [role=switch]):not(:disabled, :checked) { border-color: var(--accent-strong); } }
 @media (pointer: coarse) { .k-choice { min-height: var(--h-touch); align-content: center; padding: 0; } }

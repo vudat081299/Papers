@@ -1473,24 +1473,32 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                 </div>
                 <p><a href="kit-reference.html#controls" lang="en">Full API reference</a></p>
               </template>
-              <template id="choice" data-title="Checkbox, radio, switch" data-thumb="choice" data-keywords="chon cong tac bat tat toggle form">
-                <p>Ô đánh dấu cho nhiều lựa chọn, nút tròn khi chỉ chọn một, công tắc khi có tác dụng ngay.</p>
-                <div class="k-specimen" data-files="css/components/choice.css">
-                  <div class="k-variant k-variant--stack" data-label="Checkbox and radio">
+              <template id="choice" data-title="Checkbox, radio, switch" data-thumb="choice" data-keywords="chon cong tac bat tat toggle form tick tay danh dau checkmark">
+                <p>Ô đánh dấu cho nhiều lựa chọn, nút tròn khi chỉ chọn một, công tắc khi có tác dụng ngay. Dấu tick tay hợp với danh sách việc, phiếu bài tập.</p>
+                <div class="k-specimen" data-files="css/components/choice.css · css/components/marks.css">
+                  <div class="k-variant k-variant--stack" data-label="Checkbox: default, handwritten tick">
                     <div class="k-grid-2">
                       <fieldset class="k-choices">
                         <legend>Show layers</legend>
                         <label class="k-choice"><input type="checkbox" checked><span>Residual</span></label>
                         <label class="k-choice"><input type="checkbox"><span>LayerNorm <small>Pre-LN như GPT-2</small></span></label>
-                        <label class="k-choice"><input type="checkbox" disabled><span>Dropout</span></label>
+                        <label class="k-choice"><input type="checkbox" checked disabled><span>Dropout</span></label>
                       </fieldset>
-                      <fieldset class="k-choices">
-                        <legend>Decoding</legend>
-                        <label class="k-choice"><input type="radio" name="decoding" checked><span>Greedy</span></label>
-                        <label class="k-choice"><input type="radio" name="decoding"><span>Top-p</span></label>
-                        <label class="k-choice"><input type="radio" name="decoding" disabled><span>Beam search</span></label>
+                      <fieldset class="k-choices k-check--hand">
+                        <legend>Read today</legend>
+                        <label class="k-choice"><input type="checkbox" checked><span>Self-Attention</span></label>
+                        <label class="k-choice"><input type="checkbox"><span>Embedding <small>Đọc lại phần Token</small></span></label>
+                        <label class="k-choice"><input type="checkbox" checked disabled><span>Tokenizer</span></label>
                       </fieldset>
                     </div>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Radio">
+                    <fieldset class="k-choices k-choices--row">
+                      <legend>Decoding</legend>
+                      <label class="k-choice"><input type="radio" name="decoding" checked><span>Greedy</span></label>
+                      <label class="k-choice"><input type="radio" name="decoding"><span>Top-p</span></label>
+                      <label class="k-choice"><input type="radio" name="decoding" disabled><span>Beam search</span></label>
+                    </fieldset>
                   </div>
                   <div class="k-variant k-variant--stack" data-label="Switch">
                     <div class="k-choices k-choices--row">

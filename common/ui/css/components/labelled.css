@@ -8,15 +8,14 @@
 .k-labelled__lines line { stroke: var(--viz-ink); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
 .k-labelled__lines line.is-on { stroke: var(--accent-strong); stroke-width: 2.25; }
 .k-labelled__dot {
-  position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
-  border: 1.5px solid var(--viz-4); border-radius: 50%; background: var(--viz-card); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--viz-card) 55%, transparent), var(--shadow-1);
-  color: var(--ink); font: 650 12px/1 var(--sans); translate: -50% -50%; transition: background var(--dur) var(--ease), color var(--dur) var(--ease), scale var(--dur) var(--ease);
+  position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); --num-c: var(--viz-4); --num-bg: var(--viz-card); --num-ink: var(--ink); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--viz-card) 55%, transparent), var(--shadow-1);
+  translate: -50% -50%; transition: background var(--dur) var(--ease), color var(--dur) var(--ease), scale var(--dur) var(--ease);
 }
 .k-labelled__dot::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
-.k-labelled__dot[aria-pressed=true], .k-labelled__dot.is-found { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.k-labelled__dot[aria-pressed=true], .k-labelled__dot.is-found { --num-c: var(--accent); --num-bg: var(--accent); --num-ink: var(--on-accent); }
 .k-labelled__dot[aria-pressed=true] { z-index: 1; scale: 1.2; }
-.k-labelled__dot.is-near:not([aria-pressed=true]) { background: var(--viz-2); }
-.k-labelled__dot.is-wrong { border-color: var(--danger); animation: k-labelled-no .32s var(--ease); }
+.k-labelled__dot.is-near:not([aria-pressed=true]) { --num-bg: var(--viz-2); }
+.k-labelled__dot.is-wrong { --num-c: var(--danger); animation: k-labelled-no .32s var(--ease); }
 @keyframes k-labelled-no { 25% { transform: translateX(-4px); } 60% { transform: translateX(4px); } }
 .k-labelled__list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .k-labelled__list li { min-width: 0; margin: 0 !important; }

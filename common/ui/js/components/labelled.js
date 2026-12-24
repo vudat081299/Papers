@@ -34,7 +34,7 @@ Kit.define('labelled', function (Kit) {
       P.forEach(function (p) { if (p.to) V.el('line', { x1: p.x, y1: p.y, x2: p.to[0], y2: p.to[1] }, over); });
     }
     var dots = P.map(function (p, i) {
-      return Kit.h('button', { class: 'k-labelled__dot', type: 'button', style: '--x: ' + p.x + '; --y: ' + p.y, onclick: function () { pick(i); } }, [Kit.h('span', null, String(i + 1))]);
+      return Kit.h('button', { class: 'k-num k-labelled__dot', type: 'button', style: '--x: ' + p.x + '; --y: ' + p.y, onclick: function () { pick(i); } }, [Kit.h('span', null, String(i + 1))]);
     });
     dots.forEach(function (b) { art.appendChild(b); });
     var rows = P.map(function (p, i) {
