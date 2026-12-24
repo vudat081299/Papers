@@ -58,3 +58,32 @@ Dùng khi cần thấy việc nào trước, việc nào cùng lúc ở nơi kh�
 
 - Kéo ngang, hai ngón, `Ctrl` + lăn chuột, nút − / +; dải nhỏ bên dưới là toàn cảnh (phím ← → + −).
 - Measure: bấm mốc thứ nhất rồi mốc thứ hai.
+
+### Eras side by side — `css/eras.css`, `js/eras.js` <!-- #eras -->
+
+Demo: [kits/history.html#eras](../../../../kits/history.html#eras)
+
+Dùng khi cần so triều đại, thời kỳ của nhiều vùng, hoặc các thế lực chồng lấn trong một nước.
+
+```html
+<figure class="k-viz k-hist-eras">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Eras side by side</span>Title</h3></header>
+  <script type="application/json">
+  { "year": 1600,
+    "tracks": [
+      { "name": "China", "eras": [{ "name": "Ming", "from": 1368, "to": 1644 }, { "name": "Qing", "from": 1644, "to": 1912 }] },
+      { "name": "Japan", "eras": [{ "name": "Edo", "from": 1603, "to": 1868, "text": "Mạc phủ Tokugawa." }] } ] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `tracks[].name`, `tracks[].eras` | mỗi vùng một dải; đời chồng lấn tự sang hàng dưới |
+| `eras[].name`, `from`, `to`, `text` | tên, năm đầu, năm cuối, lời khi bấm |
+| `eras[].short` | tên ngắn khi dải hẹp; vẫn không vừa thì chỉ hiện ở lát cắt bên dưới |
+| `range` | khung năm; đời dài hơn khung thì bị cắt ở mép |
+| `year` | năm mở đầu của vạch |
+| `hint` | câu gợi ý khi chưa bấm đời nào |
+
+- Năm giao thời thuộc cả hai đời: đời cũ ghi `ends`, đời mới ghi `begins`.

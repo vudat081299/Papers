@@ -128,6 +128,87 @@
               </div>
               <p><a href="../kit-reference.html?field=history#timeline" lang="en">Full API reference</a></p>
             </template>
+            <template id="eras" data-title="Eras side by side" data-thumb="hist-eras" data-keywords="trieu dai thoi ky song song chong lan dong dai vua chua nam bac trieu dynasty period empire contemporaries">
+              <p>Các triều đại, thời kỳ của nhiều vùng xếp cạnh nhau, đời chồng lấn thì tách hàng. Kéo vạch năm để biết ai cùng thời với ai.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Overlapping dynasties in one country" data-files="fields/history/js/eras.js · fields/history/css/eras.css">
+                <figure class="k-viz k-hist-eras">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Eras side by side</span>Vietnam and its neighbours, 1400–1850</h3></header>
+                  <script type="application/json">
+                  {
+                    "range": [1400, 1850],
+                    "year": 1600,
+                    "tracks": [
+                      { "name": "Đại Việt", "eras": [
+                        { "name": "Hồ", "from": 1400, "to": 1407, "text": "Quốc hiệu Đại Ngu; kết thúc khi nhà Minh đánh chiếm." },
+                        { "name": "Lê sơ", "from": 1428, "to": 1527, "text": "Từ Lê Thái Tổ tới khi Mạc Đăng Dung lên ngôi." },
+                        { "name": "Mạc", "from": 1527, "to": 1592, "text": "Mất Thăng Long năm 1592; con cháu còn giữ vùng Cao Bằng tới năm 1677." },
+                        { "name": "Lê trung hưng", "from": 1533, "to": 1789, "text": "Vua Lê được lập lại ở phía nam rồi về Thăng Long; quyền điều hành nằm trong tay chúa Trịnh." },
+                        { "name": "Trịnh lords", "short": "Trịnh", "from": 1545, "to": 1787, "text": "Các chúa cầm quyền ở Đàng Ngoài, dưới danh nghĩa vua Lê." },
+                        { "name": "Nguyễn lords", "short": "Nguyễn", "from": 1558, "to": 1777, "text": "Tính từ khi Nguyễn Hoàng vào trấn Thuận Hoá; các chúa cầm quyền ở Đàng Trong." },
+                        { "name": "Tây Sơn", "from": 1778, "to": 1802, "text": "Nguyễn Nhạc xưng đế năm 1778; Quang Trung lên ngôi năm 1788." },
+                        { "name": "Nguyễn", "from": 1802, "to": 1945, "text": "Triều đại cuối cùng, đóng đô ở Huế." }
+                      ] },
+                      { "name": "China", "eras": [
+                        { "name": "Ming", "from": 1368, "to": 1644, "text": "Kết thúc khi Bắc Kinh thất thủ năm 1644; các triều Nam Minh còn chống cự ở phía nam." },
+                        { "name": "Qing", "from": 1644, "to": 1912, "text": "Quốc hiệu Thanh đặt từ năm 1636; năm 1644 vào Bắc Kinh." }
+                      ] },
+                      { "name": "Siam", "eras": [
+                        { "name": "Ayutthaya", "from": 1351, "to": 1767, "text": "Kinh đô Ayutthaya bị quân Miến Điện phá năm 1767." },
+                        { "name": "Thonburi", "from": 1767, "to": 1782, "text": "Triều của vua Taksin." },
+                        { "name": "Rattanakosin", "short": "Bangkok", "from": 1782, "to": 1932, "text": "Bắt đầu khi Rama I dời đô sang Bangkok; năm 1932 là lúc chế độ quân chủ chuyên chế chấm dứt." }
+                      ] },
+                      { "name": "Japan", "eras": [
+                        { "name": "Muromachi", "from": 1336, "to": 1573, "text": "Thời Mạc phủ Ashikaga; nửa sau là thời Chiến quốc." },
+                        { "name": "Azuchi–Momoyama", "from": 1573, "to": 1603, "text": "Oda Nobunaga rồi Toyotomi Hideyoshi thống nhất đất nước." },
+                        { "name": "Edo", "from": 1603, "to": 1868, "text": "Thời Mạc phủ Tokugawa." }
+                      ] }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Năm 1600, Đại Việt có một vua Lê và hai họ chúa cầm quyền thực tế. Nguồn: <cite>Đại Việt sử ký toàn thư</cite>; <cite>Việt Nam sử lược</cite>; <cite lang="en">Encyclopaedia Britannica</cite>.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Empires across year 1" data-files="fields/history/js/eras.js · fields/history/css/eras.css">
+                <figure class="k-viz k-hist-eras">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Eras side by side</span>From Rome to Han China</h3></header>
+                  <script type="application/json">
+                  {
+                    "range": [-350, 300],
+                    "year": 100,
+                    "tracks": [
+                      { "name": "Rome", "eras": [
+                        { "name": "Republic", "from": -509, "to": -27, "text": "Năm 509 TCN là mốc truyền thống của việc lật đổ vua cuối cùng." },
+                        { "name": "Empire", "from": -27, "to": 476, "text": "Augustus nhận danh hiệu năm 27 TCN; phần phía Tây chấm dứt năm 476." }
+                      ] },
+                      { "name": "Egypt", "eras": [
+                        { "name": "Ptolemaic", "from": -305, "to": -30, "text": "Kết thúc khi Cleopatra VII mất và Rome sáp nhập Ai Cập." },
+                        { "name": "Roman Egypt", "from": -30, "to": 641, "text": "Một tỉnh của Rome, sau thuộc Đông La Mã." }
+                      ] },
+                      { "name": "Persia", "eras": [
+                        { "name": "Seleucid", "from": -312, "to": -141, "text": "Mất vùng Lưỡng Hà vào tay Parthia khoảng năm 141 TCN; phần Syria còn tới năm 63 TCN." },
+                        { "name": "Parthian", "from": -247, "to": 224, "text": "Triều Arsacid, khởi từ vùng Parthia." },
+                        { "name": "Sasanian", "from": 224, "to": 651, "text": "Ardashir I thắng vua Parthia cuối cùng năm 224." }
+                      ] },
+                      { "name": "India", "eras": [
+                        { "name": "Maurya", "from": "c. 322 BCE", "to": "c. 185 BCE", "text": "Ashoka trị vì khoảng 268–232 TCN." },
+                        { "name": "Kushan", "from": "c. 30", "to": "c. 375", "text": "Niên đại các vua Kushan còn được bàn cãi." }
+                      ] },
+                      { "name": "China", "eras": [
+                        { "name": "Warring States", "from": "c. 475 BCE", "to": -221, "text": "Có sách lấy mốc mở đầu là năm 403 TCN." },
+                        { "name": "Qin", "from": -221, "to": -206, "text": "Triều đại thống nhất đầu tiên." },
+                        { "name": "Western Han", "from": -202, "to": 9, "text": "Đô ở Trường An." },
+                        { "name": "Xin", "from": 9, "to": 23, "text": "Triều của Vương Mãng." },
+                        { "name": "Eastern Han", "from": 25, "to": 220, "text": "Đô ở Lạc Dương." }
+                      ] }
+                    ],
+                    "hint": "Kéo tới năm 100: bốn đế quốc cùng tồn tại dọc các tuyến đường từ Địa Trung Hải tới Hoàng Hà."
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Nét đứt: năm đầu hoặc năm cuối là ước tính. Nguồn: <cite lang="en">Encyclopaedia Britannica</cite>.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=history#eras" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

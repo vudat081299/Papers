@@ -1,0 +1,27 @@
+/* ERAS — dải thời kỳ theo vùng, vạch năm cắt ngang, lát cắt bằng HTML bên dưới. JS: js/eras.js */
+.k-hist-eras { --k-reserve: 800px; }
+.k-hist-eras__svg { touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.k-hist-eras__lane { fill: color-mix(in oklab, var(--viz-grid) 45%, var(--viz-card)); }
+.k-hist-eras__tick { stroke: var(--viz-grid); }
+.k-hist-eras__rule { stroke: var(--viz-axis); }
+.k-hist-eras__bar { fill: color-mix(in oklab, var(--c1) 13%, var(--viz-card)); stroke: color-mix(in oklab, var(--c1) 36%, var(--viz-card)); transition: fill var(--dur) var(--ease), stroke var(--dur) var(--ease); }
+.k-hist-eras__era.is-now .k-hist-eras__bar { fill: color-mix(in oklab, var(--c1) 38%, var(--viz-card)); stroke: var(--c1); }
+.k-hist-eras__era.is-on .k-hist-eras__bar { stroke: var(--accent-strong); stroke-width: 2.25; }
+.k-hist-eras__names { pointer-events: none; }
+.k-svg .k-hist-eras__names text { fill: var(--ink-2); paint-order: stroke; stroke: color-mix(in oklab, var(--c1) 13%, var(--viz-card)); stroke-width: 5px; stroke-linejoin: round; }
+.k-svg .k-hist-eras__names text.is-now { fill: var(--ink); stroke: color-mix(in oklab, var(--c1) 38%, var(--viz-card)); font-weight: 600; }
+.k-hist-eras__cur { pointer-events: none; }
+.k-hist-eras__cur line { stroke: var(--c2); stroke-width: 1.6; }
+.k-hist-eras__cur circle { fill: var(--c2); stroke: var(--viz-card); stroke-width: 1.2; }
+.k-hist-eras__cut { padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
+.k-hist-eras__cut > .k-label { margin: 0 0 var(--s2) !important; }
+.k-hist-eras__cut dl { display: grid; gap: var(--s2); margin: 0; }
+.k-hist-eras__cut dl > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: baseline; gap: var(--s2); }
+.k-hist-eras__cut dt { margin: 0; color: var(--ink-3); font-size: 13px; font-weight: 400; line-height: 1.35; }
+.k-hist-eras__cut dd { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin: 0; }
+.k-hist-eras__now { position: relative; display: inline-flex; align-items: baseline; gap: 6px; padding-bottom: 5px; color: var(--ink); font-size: var(--fs-sm); line-height: 1.35; }
+.k-hist-eras__now b { font-weight: 600; }
+.k-hist-eras__now small { color: var(--ink-3); font: 500 11px/1.35 var(--mono); }
+.k-hist-eras__now i { position: absolute; inset: auto 0 0; height: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--c1) calc(var(--v) * 100%), var(--viz-grid) 0); }
+.k-hist-eras__none { color: var(--ink-4); }
+@media (max-width: 640px) { .k-hist-eras { --k-reserve: 1000px; } .k-hist-eras__cut dl > div { grid-template-columns: 84px minmax(0, 1fr); } }

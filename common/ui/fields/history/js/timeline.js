@@ -102,7 +102,7 @@ Kit.define('hist-timeline', function (Kit) {
       Y.ticks(view[0], view[1], Math.max(3, F.width / 78), ce).forEach(function (t) {
         var x = X(t.t);
         V.el('line', { class: 'k-hist-timeline__tick' + (t.major && ce ? ' is-era' : ''), x1: x, x2: x, y1: F.y, y2: bot }, g);
-        if (x > (L ? L - 10 : 16) && x < W - 14) V.text(axis, x, 13, t.text, { 'text-anchor': 'middle' });
+        if (x >= F.x - 1 && x < W - 14) V.text(axis, L || x > 18 ? x : 1, 13, t.text, { 'text-anchor': L || x > 18 ? 'middle' : 'start' });
       });
       V.el('line', { x1: F.x, x2: F.x + F.width, y1: 21, y2: 21, class: 'k-hist-timeline__rule' }, scene);
       guides(bot);

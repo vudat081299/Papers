@@ -4,7 +4,8 @@
   field: 'history', prefix: 'hist', src: document.currentScript.src,
   modules: [
     { name: 'years' },
-    { name: 'timeline', deps: ['hist-years'] }
+    { name: 'timeline', deps: ['hist-years'] },
+    { name: 'eras', deps: ['hist-years'] }
   ],
   thumbs: true
 });
