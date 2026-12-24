@@ -10,17 +10,19 @@ Kit.define('bio-sequence', function (Kit) {
     var vars = (d.variants || [{ label: 'Sequence', dna: d.dna }]).map(function (v) {
       var s = String(v.dna || '').toUpperCase().replace(/[\s-]/g, '').replace(/U/g, 'T'), out = [], stop = false;
       f.need(/^[ACGT]{3,}$/.test(s), '"dna" chỉ gồm A, C, G, T (hoặc U), ít nhất ba base.');
-      s = s.slice(from);
+      s = s.slice(from); f.need(s.length >= 3, '"start" quá lớn: sau nó không còn đủ một codon.');
       for (var i = 0; i + 3 <= s.length; i += 3) { var c = s.slice(i, i + 3), a = X.of(c); out.push({ c: c, a: a, off: stop }); if (a.one === '*') stop = true; }
       return { label: v.label, n: s.length, codons: out };
     });
     var ref = vars[0], most = Math.max.apply(null, vars.map(function (v) { return v.codons.length; }));
     function change(v, i) {     // so với bản đầu → null | {bases: [vị trí khác], aa: bool, text}
       var x = v.codons[i], r = ref.codons[i];
-      if (v === ref || (r && r.c === x.c && r.off === x.off)) return null;
+      if (v === ref || (r && r.c === x.c && (r.off === x.off || x.off))) return null;
       if (v.n !== ref.n) return { bases: [], aa: !x.off, text: (Math.abs(v.n - ref.n) % 3 ? 'Khung đọc đã lệch' : 'Khác bản đầu') + (r && !r.off ? ': ở đây vốn là ' + rna(r.c) + ' (' + r.a.abbr + ').' : '.') };
-      var b = [0, 1, 2].filter(function (k) { return x.c[k] !== r.c[k]; });
-      return { bases: b, aa: x.a !== r.a && !x.off, text: rna(r.c) + ' (' + r.a.abbr + ') đổi thành ' + rna(x.c) + ' (' + x.a.abbr + '): ' + (x.a === r.a ? 'silent mutation.' : x.a.one === '*' ? 'nonsense mutation.' : 'missense mutation.') };
+      var b = [0, 1, 2].filter(function (k) { return x.c[k] !== r.c[k]; }), start = i === 0 && r.a.one === 'M' && x.a !== r.a;
+      if (!b.length) return { bases: b, aa: true, text: 'Bản đầu dừng trước chỗ này; ở đây vẫn dịch tiếp.' };
+      if (x.off || r.off) return { bases: b, aa: !x.off, text: rna(r.c) + ' đổi thành ' + rna(x.c) + (x.off ? ', nằm ngoài đoạn được dịch.' : '. Bản đầu không dịch tới đây.') };
+      return { bases: b, aa: x.a !== r.a, text: rna(r.c) + ' (' + r.a.abbr + ') đổi thành ' + rna(x.c) + ' (' + x.a.abbr + '): ' + (start ? 'start-loss mutation, mất codon mở đầu.' : x.a === r.a ? 'silent mutation.' : x.a.one === '*' ? 'nonsense mutation.' : r.a.one === '*' ? 'stop-loss mutation, chuỗi dài thêm.' : 'missense mutation.') };
     }
     var facts = [], at = vars.map(function (v) {
       var o = facts.length;
@@ -38,7 +40,7 @@ Kit.define('bio-sequence', function (Kit) {
     function paint() {
       var per = Math.max(3, Math.floor((width - 66) / 50)), cw = Math.min(72, Math.floor((width - 66) / Math.min(per, most))), v = vars[now], lines = [], focus = body.contains(document.activeElement) ? cur : null;
       for (var l = 0; l * per < most; l++) {
-        var row = Kit.h('div', { class: 'k-bio-seq__line' }, [Kit.h('div', { class: 'k-bio-seq__side', 'aria-hidden': 'true', lang: 'en' }, ['', '5′ Coding', '3′ Template', '5′ mRNA', 'Protein'].map(function (t) { return Kit.h('span', null, t); }))]);
+        var row = Kit.h('div', { class: 'k-bio-seq__line' }, [Kit.h('div', { class: 'k-bio-seq__side', style: l * per < v.codons.length ? null : 'visibility: hidden', 'aria-hidden': 'true', lang: 'en' }, ['', '5′ Coding', '3′ Template', '5′ mRNA', 'Protein'].map(function (t) { return Kit.h('span', null, t); }))]);
         for (var i = l * per; i < Math.min(most, (l + 1) * per); i++) (function (i) {
           var x = v.codons[i];
           if (!x) { row.appendChild(Kit.h('div', { class: 'k-bio-seq__codon is-empty', 'aria-hidden': 'true' })); return; }

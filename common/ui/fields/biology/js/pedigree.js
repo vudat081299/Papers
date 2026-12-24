@@ -1,7 +1,7 @@
 /* fields/biology/js/pedigree.js — phả hệ theo ký hiệu chuẩn (vuông nam, tròn nữ, tô kín mắc bệnh, chấm giữa mang gene), suy kiểu gene từ kiểu di truyền. figure.k-viz.k-bio-pedigree.
    JSON: { "generations": [[ { "sex": "M" | "F" | "U", "affected"?, "carrier"?, "dead"?, "proband"?, "name"?, "text"? } … ] …],   mỗi thế hệ một hàng, trái sang phải; mã người: "II-3"
            "families": [{ "parents": ["I-1", "I-2"], "children": ["II-1", …], "related"?: true }],
-           "inheritance"?: "autosomal recessive" | "autosomal dominant" | "X-linked recessive", "allele"?: "A" }
+           "inheritance"?: "autosomal recessive" | "autosomal dominant" | "X-linked recessive" | "X-linked dominant", "allele"?: "A" }
    Người viết gọn bằng chuỗi: "M" "F" "U", thêm * mắc bệnh, + mang gene, / đã mất, > người đầu tiên được khám. Ví dụ "F*>".
    Suy kiểu gene: coi như gene biểu hiện đủ, không có đột biến mới; chỉ dùng thông tin trong phả hệ. */
 Kit.define('bio-pedigree', function (Kit) {
@@ -51,7 +51,8 @@ Kit.define('bio-pedigree', function (Kit) {
 
   return Kit.dataFigure.module('k-bio-pedigree', function (f) {
     var d = f.data, P = {}, list = [], rows, fam = d.families || [], mode = d.inheritance || '', A = d.allele || 'A', geno = false, cur = null;
-    f.need((d.generations || []).length, '"generations" cần ít nhất một hàng người.');
+    f.need((d.generations || []).length && d.generations.length <= ROMAN.length, '"generations" cần từ một đến tám hàng người.');
+    f.need(!mode || /^(autosomal|x[- ]linked) (recessive|dominant)$/i.test(mode), '"inheritance" phải là một trong: autosomal recessive, autosomal dominant, X-linked recessive, X-linked dominant. Kiểu khác thì bỏ trường này.');
     rows = d.generations.map(function (r, i) { return r.map(function (p, j) { p = typeof p === 'string' ? { sex: p[0], affected: /\*/.test(p), carrier: /\+/.test(p), dead: /\//.test(p), proband: />/.test(p) } : Object.assign({ sex: 'U' }, p); p.id = ROMAN[i] + '-' + (j + 1); p.row = i; P[p.id] = p; list.push(p); return p; }); });
     fam.forEach(function (F) { F.parents.concat(F.children || (F.children = [])).forEach(function (k) { f.need(P[k], '"families" nhắc tới "' + k + '" không có trong "generations".'); }); });
     var XL = /^x/i.test(mode);

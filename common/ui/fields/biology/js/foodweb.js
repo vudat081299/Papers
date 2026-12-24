@@ -10,7 +10,7 @@ Kit.define('bio-foodweb', function (Kit) {
     d.levels.forEach(function (l, i) { l.items = (l.species || []).map(function (s) { s = typeof s === 'string' ? { name: s } : s; var o = { name: s.name, text: s.text, level: i }; all.push(o); return o; }); });
     function get(name) { var o = all.filter(function (s) { return s.name === name; })[0]; f.need(o, '"eats" nhắc tới "' + name + '" không có trong "levels".'); return o; }
     all.forEach(function (s) { s.food = []; s.by = []; });
-    Object.keys(eats).forEach(function (k) { eats[k].forEach(function (m) { var a = get(m), b = get(k); b.food.push(a); a.by.push(b); links.push({ a: a, b: b }); }); });
+    Object.keys(eats).forEach(function (k) { eats[k].forEach(function (m) { var a = get(m), b = get(k); b.food.push(a); a.by.push(b); if (a !== b) links.push({ a: a, b: b }); }); });      // ăn thịt đồng loại: chỉ ghi ở phần chữ
     function names(l) { return l.map(function (s) { return s.name; }).join(', '); }
     all.forEach(function (s) { s.only = s.by.filter(function (b) { return b.food.length === 1; }); });
     var info = f.info(all.map(function (s) {
@@ -33,6 +33,12 @@ Kit.define('bio-foodweb', function (Kit) {
       all.forEach(function (s) { var r = s.el.getBoundingClientRect(); s.x = r.left - o.left + r.width / 2; s.y0 = r.top - o.top; s.y1 = r.bottom - o.top; s.w = r.width; });
       function port(list, me, s) { var i = list.slice().sort(function (p, q) { return p.x - q.x; }).indexOf(me), n = list.length, m = Math.min(s.w - 24, (n - 1) * 12); return s.x + (n > 1 ? -m / 2 + m * i / (n - 1) : 0); }
       links.forEach(function (l) {
+        if (l.a.y0 < l.b.y1 + 2) {      // thức ăn nằm cùng hàng hoặc cao hơn kẻ ăn: mũi tên đi xuống, vào từ phía trên
+          var level = Math.abs(l.a.y0 - l.b.y0) < 2, dir = l.b.x < l.a.x ? -1 : 1, X1 = l.a.x + (level ? dir * l.a.w / 4 : 0), X2 = l.b.x - (level ? dir * l.b.w / 4 : 0), Y1 = level ? l.a.y0 : l.a.y1, Y2 = l.b.y0 - 2, bend = level ? -13 : Math.max(12, (Y2 - Y1) * .5);
+          l.p.setAttribute('d', 'M' + X1 + ' ' + Y1 + 'C' + X1 + ' ' + (Y1 + bend) + ' ' + X2 + ' ' + (level ? Y1 + bend : Y2 - bend) + ' ' + X2 + ' ' + (Y2 - 6));
+          l.h.setAttribute('transform', 'translate(' + X2 + ' ' + Y2 + ') rotate(90)');
+          return;
+        }
         var x1 = port(l.a.by, l.b, l.a), x2 = port(l.b.food, l.a, l.b), y1 = l.a.y0, y2 = l.b.y1 + 2, px = x1, py = y1, p = 'M' + x1 + ' ' + y1;
         function to(x, y) { var c = Math.max(14, (py - y) * .5); p += 'C' + px + ' ' + (py - c) + ' ' + x + ' ' + (y + c) + ' ' + x + ' ' + y; px = x; py = y; }
         all.filter(function (s) { return s.y1 < y1 && s.y0 > y2; }).map(function (s) { return s.y0; }).filter(function (y, i, a) { return a.indexOf(y) === i; }).sort(function (a, b) { return b - a; }).forEach(function (y0) {      // mỗi hàng nằm giữa: lách qua khe gần nhất, không chạy sau lưng loài khác

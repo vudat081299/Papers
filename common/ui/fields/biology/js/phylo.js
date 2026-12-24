@@ -40,15 +40,15 @@ Kit.define('bio-phylo', function (Kit) {
     function chain(n) { var a = []; for (; n; n = n.up) a.push(n); return a; }
     function mrca() { if (sel.length < 2) return null; var a = chain(sel[0]); return chain(sel[1]).filter(function (n) { return a.indexOf(n) >= 0; })[0]; }
     f.draw(function (w) {
-      var latin = tips.some(function (t) { return (sp[t.name] || {}).latin; }), LW = Math.min(w * .44, Math.max.apply(null, tips.map(function (t) { return Math.max(t.name.length * 7.6, ((sp[t.name] || {}).latin || '').length * 6.1); })) + 22);
+      var latin = tips.some(function (t) { return (sp[t.name] || {}).latin; }), LW = Math.min(w * (w < 480 ? .6 : .44), Math.max.apply(null, tips.map(function (t) { return Math.max(t.name.length * 7.6, ((sp[t.name] || {}).latin || '').length * 6.1); })) + 22);
       var top = 20, H = top + (tips.length - 1) * ROW + 24 + (scaled ? 34 : 0), x0 = traits.some(function (t) { return t.node === root; }) ? 40 : 22, x1 = w - LW, focus = box.contains(document.activeElement) ? document.activeElement.__n : null;
       function X(n) { return x0 + (x1 - x0) * (scaled ? n.depth / far : 1 - n.h / root.h); }
       function Y(n) { return top + n.y * ROW; }
       box.replaceChildren();
       var svg = V.svg(box, { w: w, h: H, label: 'Phylogenetic tree of ' + tips.map(function (t) { return t.name; }).join(', '), minFont: true });
       if (scaled) {
-        var step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500].map(function (m) { return m * Math.pow(10, Math.floor(Math.log10(far / 4)) - (far / 4 >= 100 ? 2 : far / 4 >= 10 ? 1 : 0)); }).filter(function (s) { return far / s <= (w < 480 ? 4 : 7); })[0] || far, yb = H - 34;
-        for (var a = 0; a <= far + 1e-9; a += step) { var gx = x1 - (x1 - x0) * a / far; V.el('line', { class: 'k-bio-phy__grid', x1: gx, y1: 6, x2: gx, y2: yb }, svg); V.text(svg, gx, yb + 14, String(+a.toFixed(3)), { class: 'k-t-muted', 'text-anchor': 'middle' }); }
+        var step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].map(function (m) { return m * Math.pow(10, Math.floor(Math.log10(far / 4)) - (far / 4 >= 100 ? 2 : far / 4 >= 10 ? 1 : 0)); }).filter(function (s) { return far / s <= (w < 480 ? 4 : 7); })[0] || far, yb = H - 34;
+        for (var a = 0; a <= far + 1e-9; a += step) { var gx = x1 - (x1 - x0) * a / far; V.el('line', { class: 'k-bio-phy__grid', x1: gx, y1: 6, x2: gx, y2: yb }, svg); V.text(svg, gx, yb + 14, a >= 1000 ? String(Math.round(a)).replace(/\B(?=(\d{3})+$)/g, ',') : String(+a.toFixed(4)), { class: 'k-t-muted', 'text-anchor': 'middle' }); }
         if (d.scale) V.text(svg, x0, yb + 29, d.scale, { class: 'k-t-muted' });
       }
       var edges = nodes.map(function (n) { return V.el('path', { class: 'k-bio-phy__e', d: n.up ? 'M' + X(n.up) + ' ' + Y(n.up) + 'V' + Y(n) + 'H' + X(n) : 'M' + (x0 === 40 ? 6 : 8) + ' ' + Y(n) + 'H' + X(n) }, svg); });

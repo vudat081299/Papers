@@ -20,11 +20,14 @@
 .k-bio-punnett__t tbody td.is-on { border-color: var(--c); background: color-mix(in oklab, var(--c) 32%, var(--viz-card)); }
 .k-bio-punnett__t:has(th:nth-of-type(4)) :is(th, tbody td) { font-size: 16px; }
 .k-bio-punnett__t:has(th:nth-of-type(4)) tbody td { font-size: 17px; }
+@media (max-width: 400px) { .k-bio-punnett__t.is-long:has(th:nth-of-type(4)) :is(th, tbody td) { font-size: 12.5px; } .k-bio-punnett__t.is-long { border-spacing: 2px; } }
 .k-bio-punnett__t tbody td.is-dim { opacity: .32; }
-.k-bio-punnett__out { display: grid; gap: var(--s4); }
-.k-bio-punnett__out > div { position: relative; }
-.k-bio-punnett__out .k-label { margin: 0 0 var(--s2); }
-.k-bio-punnett__ratio { position: absolute; top: -3px; right: 0; margin: 0; color: var(--ink); font: 600 var(--fs-sm)/1.4 var(--mono); }
+.k-bio-punnett__out { display: grid; }
+.k-bio-punnett__res { display: grid; grid-area: 1 / 1; align-content: start; gap: var(--s4); min-width: 0; }
+.k-bio-punnett__res.is-ghost { visibility: hidden; }
+.k-bio-punnett__hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--s3); margin-bottom: var(--s2); }
+.k-bio-punnett__hd .k-label { margin: 0; }
+.k-bio-punnett__ratio { margin: 0 0 0 auto; text-align: right; color: var(--ink); font: 600 var(--fs-sm)/1.4 var(--mono); }
 .k-bio-punnett__bar { display: flex; gap: 2px; height: 10px; margin-bottom: var(--s1); overflow: hidden; border-radius: var(--r-pill); }
 .k-bio-punnett__bar > span { background: color-mix(in oklab, var(--c) 80%, var(--viz-card)); }
 .k-bio-punnett__ph, .k-bio-punnett__ge { margin: 0 !important; padding: 0 !important; list-style: none; font-size: var(--fs-sm); }

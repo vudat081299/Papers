@@ -55,7 +55,7 @@ Dùng cho phép lai một hoặc hai gene: chọn kiểu gene bố mẹ, ra bả
 | `parentLabels` | tên hai bên |
 | `colors` | kiểu hình → màu (token hoặc màu CSS) |
 
-- Hai gene coi như phân li độc lập. Có allele `Y` thì bên ấy chỉ chọn được kiểu gene có `Y`.
+- Hai gene coi như phân li độc lập. Bên có `Y` của cặp XY (`"X^B Y"`) hay `W` của cặp ZW (`"Z^B W"`) chỉ chọn được kiểu gene có nó.
 
 ### Pedigree chart — `css/pedigree.css`, `js/pedigree.js` <!-- #pedigree -->
 
@@ -80,7 +80,7 @@ Phả hệ theo ký hiệu chuẩn: vuông nam, tròn nữ, tô kín mắc bện
 | người, dạng chuỗi | `"M"`, `"F"`, `"U"`, thêm `*` mắc bệnh, `+` mang gene, `/` đã mất, `>` người được khám đầu tiên |
 | người, dạng object | `sex`, `affected`, `carrier`, `dead`, `proband`, `name`, `text` |
 | `families[]` | `parents` (hai mã), `children`, `related: true` cho vạch đôi |
-| `inheritance` | `autosomal recessive`, `autosomal dominant`, `X-linked recessive`: có thì hiện nút `Genotypes` |
+| `inheritance` | `autosomal recessive`, `autosomal dominant`, `X-linked recessive`, `X-linked dominant`: có thì hiện nút `Genotypes`. Kiểu khác thì bỏ trường này |
 | `allele` | chữ của allele trội, mặc định `A` |
 
 - Kiểu gene suy từ chính phả hệ, coi như gene biểu hiện đủ và không có đột biến mới; chưa chắc thì ghi `?`. Phả hệ trái với `inheritance` thì hình báo lỗi.
@@ -104,7 +104,7 @@ DNA, mRNA, amino acid thẳng hàng theo codon; so một đột biến với b�
 | Field | Effect |
 |---|---|
 | `dna` | một trình tự: mạch mã hoá, viết 5′ → 3′, `T` hay `U` đều nhận |
-| `variants[]` | nhiều trình tự `{label, dna}`; mục đầu là bản gốc, chỗ khác nó được đánh dấu và gọi tên (silent, missense, nonsense, lệch khung đọc) |
+| `variants[]` | nhiều trình tự `{label, dna}`; mục đầu là bản gốc, chỗ khác nó được đánh dấu và gọi tên (silent, missense, nonsense, start-loss, stop-loss, lệch khung đọc) |
 | `start` | base đầu tiên của khung đọc, mặc định 1 |
 | `numbering` | số của codon đầu, mặc định 1; đặt 0 khi đếm theo protein đã cắt Met |
 
@@ -205,7 +205,7 @@ Một loài: thẻ thông tin. Hai, ba loài: so bậc phân loại, bậc chung
 | Field | Effect |
 |---|---|
 | `species[].taxa` | bảy bậc từ Kingdom tới Species, đủ số mục với `ranks` |
-| `species[].status` | hạng IUCN: `LC`, `NT`, `VU`, `EN`, `CR`, `EW`, `EX` |
+| `species[].status` | hạng IUCN: `LC`, `NT`, `VU`, `EN`, `CR`, `EW`, `EX`; ngoài thang: `DD`, `NE` |
 | `species[].image`, `alt`, `facts` | ảnh; các dòng `[nhãn, chữ]` |
 | `ranks` | đổi bộ bậc, ví dụ thêm `Domain` |
 | `notes` | tên bậc → lời giải thích |

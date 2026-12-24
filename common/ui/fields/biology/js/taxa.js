@@ -4,13 +4,15 @@
 Kit.define('bio-taxa', function (Kit) {
   'use strict';
   var V = Kit.viz, RANKS = ['Kingdom', 'Phylum', 'Class', 'Order', 'Family', 'Genus', 'Species'];
+  var NONE = { DD: 'Data Deficient', NE: 'Not Evaluated' };      // không nằm trên thang nguy cấp: chỉ ghi chữ
   var IUCN = [['LC', 'Least Concern'], ['NT', 'Near Threatened'], ['VU', 'Vulnerable'], ['EN', 'Endangered'], ['CR', 'Critically Endangered'], ['EW', 'Extinct in the Wild'], ['EX', 'Extinct']];
   return Kit.dataFigure.module('k-bio-taxa', function (f) {
     var d = f.data, R = d.ranks || RANKS, S = d.species || [], notes = d.notes || {}, m = S.length, cur = null, facts = [], cells = [];
     f.need(m >= 1 && m <= 3, '"species" cần một đến ba loài.');
-    S.forEach(function (s) { f.need((s.taxa || []).length === R.length, '"' + s.name + '": "taxa" cần ' + R.length + ' mục, ứng với ' + R.join(', ') + '.'); f.need(!s.status || IUCN.some(function (x) { return x[0] === s.status; }), 'status phải là một trong: ' + IUCN.map(function (x) { return x[0]; }).join(', ') + '.'); });
+    S.forEach(function (s) { f.need((s.taxa || []).length === R.length, '"' + s.name + '": "taxa" cần ' + R.length + ' mục, ứng với ' + R.join(', ') + '.'); f.need(!s.status || NONE[s.status] || IUCN.some(function (x) { return x[0] === s.status; }), 'status phải là một trong: ' + IUCN.map(function (x) { return x[0]; }).join(', ') + ', DD, NE.'); });
     function strip(s) {
       if (!s.status) return null;
+      if (NONE[s.status]) return Kit.h('p', { class: 'k-bio-iucn' }, Kit.h('span', { class: 'k-bio-iucn__t', lang: 'en' }, NONE[s.status] + ' (' + s.status + ')'));
       var full = IUCN.filter(function (x) { return x[0] === s.status; })[0][1];
       return Kit.h('div', { class: 'k-bio-iucn', role: 'img', 'aria-label': 'IUCN Red List: ' + full }, [Kit.h('div', { class: 'k-bio-iucn__bar', 'aria-hidden': 'true' }, IUCN.map(function (x) { return Kit.h('span', { 'data-s': x[0], class: x[0] === s.status ? 'is-on' : null }, x[0]); })), Kit.h('span', { class: 'k-bio-iucn__t', lang: 'en', 'aria-hidden': 'true' }, full)]);
     }

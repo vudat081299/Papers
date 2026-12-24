@@ -22,4 +22,4 @@
 .k-bio-phy__m { pointer-events: none; }
 .k-bio-phy__key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: var(--s3) 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: var(--fs-sm); }
 .k-bio-phy__key li { display: inline-flex; align-items: center; gap: 6px; margin: 0 !important; }
-.k-bio-phy__key b { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--viz-alt); color: var(--viz-card); font: 700 11px/1 var(--sans); }
+.k-bio-phy__key b { display: grid; flex: none; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--viz-alt); color: var(--viz-card); font: 700 11px/1 var(--sans); }
