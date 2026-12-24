@@ -192,6 +192,37 @@
               </div>
               <p><a href="../kit-reference.html?field=economics#payoff" lang="en">Full API reference</a></p>
             </template>
+            <template id="lorenz" data-title="Lorenz curve" data-thumb="econ-lorenz" data-keywords="lorenz gini bat binh dang thu nhap phan phoi inequality income distribution quintile thue tax redistribution">
+              <p>Nhóm nghèo nhất giữ bao nhiêu phần của tổng thu nhập. Đường càng võng xa đường chéo, hệ số Gini càng lớn.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Published quintile shares" data-files="fields/economics/js/lorenz.js · fields/economics/css/lorenz.css">
+                <figure class="k-viz k-econ-lorenz">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Lorenz curve</span>Household income, United States, 2022</h3></header>
+                  <script type="application/json">
+                  {
+                    "series": [{ "name": "2022", "shares": [3.0, 8.2, 14.0, 22.5, 52.1] }],
+                    "of": "income", "people": "households"
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Nguồn: U.S. Census Bureau, thu nhập bằng tiền trước thuế, năm nhóm hộ bằng nhau. Census công bố Gini 0.488; số tính từ năm nhóm nhỏ hơn vì bỏ qua chênh lệch bên trong mỗi nhóm.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Raw incomes, two groups" data-files="fields/economics/js/lorenz.js · fields/economics/css/lorenz.css">
+                <figure class="k-viz k-econ-lorenz">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Lorenz curve</span>Two villages, ten families each</h3></header>
+                  <script type="application/json">
+                  {
+                    "series": [
+                      { "name": "Rice valley", "values": [8, 9, 9, 10, 11, 12, 12, 13, 15, 21] },
+                      { "name": "Port", "values": [2, 3, 4, 5, 6, 8, 11, 16, 25, 60] }
+                    ],
+                    "people": "families", "at": 0.5
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Số minh hoạ. Kéo thuế lên 50%: thu một nửa của mọi nhà rồi chia đều thì Gini cũng còn một nửa.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=economics#lorenz" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 

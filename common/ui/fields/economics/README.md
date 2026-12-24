@@ -124,3 +124,30 @@ Dùng cho lý thuyết trò chơi hai người: phản ứng tốt nhất, chi�
 
 - Cân bằng, chiến lược trội do trang tự tìm từ `payoffs`; đừng ghi đáp án vào dữ liệu.
 - Cân bằng hỗn hợp chỉ tính cho bảng 2 × 2.
+
+### Lorenz curve — `css/lorenz.css`, `js/lorenz.js` <!-- #lorenz -->
+
+Demo: [kits/economics.html#lorenz](../../../../kits/economics.html#lorenz)
+
+Dùng cho bất bình đẳng: phần thu nhập của nhóm nghèo nhất, hệ số Gini, thuế chia lại.
+
+```html
+<figure class="k-viz k-econ-lorenz">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Lorenz curve</span>Household income</h3></header>
+  <script type="application/json">
+  { "series": [{ "name": "2022", "shares": [3.0, 8.2, 14.0, 22.5, 52.1] }], "of": "income", "people": "households" }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `series[]` | một tới ba phân phối, mỗi cái có `name` |
+| `series[].shares` | phần của từng nhóm bằng nhau (ngũ phân vị, thập phân vị) |
+| `series[].values` | thay cho `shares`: số của từng người, từng hộ; không cần xếp sẵn |
+| `of`, `people` | chữ ở hai trục; mặc định `income`, `households` |
+| `at` | vị trí thanh kéo lúc mở trang, 0 tới 1 |
+| `tax: false` | bỏ thanh trượt thuế |
+
+- Gini tính từ nhóm luôn nhỏ hơn Gini công bố, vì chênh lệch bên trong nhóm bị bỏ qua. Ghi điều này ở `figcaption`.
+- Thuế: thu cùng tỉ lệ t của mọi người rồi chia đều; Gini mới = (1 − t) × Gini cũ.

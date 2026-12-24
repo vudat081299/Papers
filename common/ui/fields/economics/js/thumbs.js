@@ -39,6 +39,13 @@ Kit.thumbs.add(function (d) {
           (nash ? R(x, y, w, h, 5, { s: 'alt', w: 2.4 }) : '');
       }
       return tb(x0 + 20, 18, 22, 'a') + tb(x0 + w + g + 20, 18, 22, 'a') + tb(20, y0 + h / 2, 24, 'g4') + tb(20, y0 + h * 1.5 + g, 24, 'g4') + map([[0, 0], [0, 1], [1, 0], [1, 1]], function (q) { return cell(q[0], q[1]); });
+    },
+    'econ-lorenz': function () {   // đường chéo, đường Lorenz, vùng A
+      var x0 = 46, y1 = 110, W = 116, H = 94, L = [0, .03, .112, .252, .477, 1];
+      function X(i) { return x0 + W * i / 5; } function Y(v) { return y1 - H * v; }
+      var ln = 'M' + L.map(function (v, i) { return D(X(i), Y(v)); }).join('L');
+      return map([1, 2, 3, 4], function (i) { return P(D('M', X(i), y1, 'V', y1 - H, 'M', x0, Y(i / 5), 'H', x0 + W), { s: 'grid', w: .8 }); }) + P(ln + 'Z', { f: d.fade('g3', .55, .2) }) + P(D('M', x0, y1 - H, 'V', y1, 'H', x0 + W), { s: 'axis', w: 1 }) +
+        P(D('M', x0, y1, 'L', x0 + W, y1 - H), { s: 'ink', w: 1.2, da: '3.5 3' }) + P(ln, { s: 'g4', w: 2.4 }) + map([1, 3, 4], function (i) { return d.dot(X(i), Y(L[i]), 3.2, 'g4'); }) + P(D('M', x0, Y(L[2]), 'H', X(2), 'V', y1), { s: 'ink', w: .9, da: '2.5 2.5' }) + d.halo(X(2), Y(L[2]), 4.6) + tb(30, y1 - H + 2, 10, 'ink', 2.4) + tb(30, Y(L[2]), 10, 'ink', 2.4);
     }
   };
 });
