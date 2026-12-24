@@ -78,7 +78,7 @@
   var DIR = { ne: [1, -1], nw: [-1, -1], se: [1, 1], sw: [-1, 1], e: [1, 0], w: [-1, 0], n: [0, -1], s: [0, 1] };
   /** Tám hướng quanh chấm, năm vòng từ sát ra xa. */
   function around(it, w, h) {
-    var r = (it.r == null ? 6 : it.r) + 3, out = [], pref = [].concat(it.prefer || []);
+    var r = (it.r == null ? 6 : it.r) + 5, out = [], pref = [].concat(it.prefer || []);
     [0, 14, 30, 50, 75].forEach(function (ext, ring) {
       Object.keys(DIR).forEach(function (d, i) {
         var u = DIR[d], q = u[0] && u[1] ? 0.72 : 1, p = pref.indexOf(d);

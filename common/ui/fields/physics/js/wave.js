@@ -49,7 +49,8 @@ Kit.define('phys-wave', function (Kit) {
       var Y = F.map(function (q) { return V.linear([-top, top], [q.y0, q.y1]); });
       var sx = P.scale(L), st = P.scale(D);
       [[x, 'Snapshot at time t', 'x (' + sx.u + u + ')'], [s, 'Motion of the point', 't (' + st.u + 's)']].forEach(function (q, i) {
-        V.axes(svg, { x: V.linear([0, (i ? D / st.k : L / sx.k)], [m, w - r]), y: Y[i], frame: F[i], xTicks: narrow ? 5 : 8, yTicks: 4, fmtX: function (v) { return P.num(v); }, fmtY: function (v) { return P.num(v); } });
+        var axes = V.axes(svg, { x: V.linear([0, (i ? D / st.k : L / sx.k)], [m, w - r]), y: Y[i], frame: F[i], xTicks: narrow ? 5 : 8, yTicks: 4, fmtX: function (v) { return P.num(v); }, fmtY: function (v) { return P.num(v); } });
+        if (many) Kit.$$('text[text-anchor=end]', axes).forEach(function (t) { t.setAttribute('x', m - 12); });   // vòng đánh dấu nút nằm ở x = 0: số trục lùi ra cho khỏi chạm
         V.el('line', { class: 'k-phys-wave__zero', x1: m, x2: w - r, y1: Y[i](0), y2: Y[i](0) }, svg);
         V.text(svg, m, F[i].y1 - 9 - lift, q[1], { class: 'k-t-strong' });
         V.text(svg, w - r, F[i].y0 + 30, q[2], { class: 'k-t-muted', 'text-anchor': 'end' });

@@ -72,7 +72,9 @@ Kit.define('phys-projectile', function (Kit) {
         [[p.vx, 0, 'v_x'], [0, p.vy, 'v_y']].forEach(function (q) {
           V.vector(now, px, py, px + q[0] * L, py - q[1] * L, { color: 'c3', width: 1.75, head: 7 });
           var n = Math.hypot(q[0], q[1]) * L;
-          if (n > 14) P.sym(now, px + q[0] * L + (q[0] ? 10 : -12), py - q[1] * L + (q[1] ? (q[1] > 0 ? 2 : 6) : p.vy > 0 && clear(px + q[0] * L + 10, py + 14) ? 14 : -7), q[2], { class: 'k-t-c k-t-halo', style: '--c: var(--c3); font-size: 14px', 'text-anchor': 'middle' });
+          var side = -12, ly = Math.min(py - q[1] * L + (q[1] > 0 ? 2 : 6), Math.max(py, fr.y0 - 6));   // v_y: không xuống tới số trục, gặp dấu đích thì sang phải
+          if (q[1] && d.target && Math.abs(x(d.target.x) - (px - 14)) < 20 && Math.abs(y(d.target.y) - (ly - 4)) < 18) side = 13;
+          if (n > 14) P.sym(now, px + q[0] * L + (q[0] ? 10 : side), q[1] ? ly : py - q[1] * L + (p.vy > 0 && clear(px + q[0] * L + 10, py + 14) ? 14 : -7), q[2], { class: 'k-t-c k-t-halo', style: '--c: var(--c3); font-size: 14px', 'text-anchor': 'middle' });
         });
         V.vector(now, px, py, px + p.vx * L, py - p.vy * L, { color: 'c2', width: 2.75, head: 9 });
         var sp = Math.hypot(p.vx, p.vy);

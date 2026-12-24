@@ -73,7 +73,7 @@ Kit.define('econ', function (Kit) {
   /** Viên số đè lên trục: giấu số của trục nằm dưới nó. */
   E.chip = function (svg, x, y, text, o) {
     var g = V.chip(svg, x, y, text, o), b = g.getBBox();
-    Kit.$$('.k-axis text', svg).forEach(function (t) { var q = t.getBBox(); if (q.x < b.x + b.width + 1 && q.x + q.width > b.x - 1 && q.y < b.y + b.height && q.y + q.height > b.y) t.setAttribute('visibility', 'hidden'); });
+    Kit.$$('.k-axis text', svg).forEach(function (t) { var q = t.getBBox(); if (q.x < b.x + b.width + 5 && q.x + q.width > b.x - 5 && q.y < b.y + b.height && q.y + q.height > b.y) t.setAttribute('visibility', 'hidden'); });
     return g;
   };
 

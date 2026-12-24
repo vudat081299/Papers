@@ -28,7 +28,7 @@ Kit.define('crypto-modular', function (Kit) {
     V.ui(f.fig, { head: head, ui: [ctl, ro] });
 
     function clock(w) {
-      var s = Math.min(w, 380), c = s / 2, R = c - 26, svg = V.svg(pic[0], { w: s, h: s, label: 'Numbers 0 to ' + (n - 1) + ' on a circle; path of ' + OPS[op] + ' mod ' + n + ', ending at ' + val(k) });
+      var s = Math.min(w, 380), c = s / 2, R = c - 30, svg = V.svg(pic[0], { w: s, h: s, label: 'Numbers 0 to ' + (n - 1) + ' on a circle; path of ' + OPS[op] + ' mod ' + n + ', ending at ' + val(k) });
       svg.style.width = s + 'px'; svg.style.margin = '0 auto';
       function at(v, r) { var t = v / n * 2 * Math.PI - Math.PI / 2; return [c + r * Math.cos(t), c + r * Math.sin(t)]; }
       V.el('circle', { cx: c, cy: c, r: R, style: { fill: 'var(--viz-card)', stroke: 'var(--viz-edge)' }, 'stroke-width': 1.5 }, svg);
@@ -44,7 +44,7 @@ Kit.define('crypto-modular', function (Kit) {
         if (last) V.el('path', { d: 'M' + q + 'L' + [q[0] - 9 * Math.cos(an - .45), q[1] - 9 * Math.sin(an - .45)] + 'L' + [q[0] - 9 * Math.cos(an + .45), q[1] - 9 * Math.sin(an + .45)] + 'Z', style: { fill: 'var(--c2)' } }, svg);
       }
       V.range(n).forEach(function (v) {
-        var p = at(v, R), t = at(v, R + 15), hot = v === end;
+        var p = at(v, R), t = at(v, R + 15 + (v > 9 ? 5 * Math.abs(Math.cos(v / n * 2 * Math.PI - Math.PI / 2)) : 0)), hot = v === end;
         if (hot) V.halo(svg, p[0], p[1], { r: rr, color: 'c2' });
         V.marker(svg, seen[v] ? 'dot' : 'ring', p[0], p[1], { r: hot ? rr + .5 : seen[v] ? rr : rr - 1.5, color: hot ? 'c2' : seen[v] ? 'c1' : 'viz-mute' });
         if (hot || v % every === 0 && (n - v >= every || !v) && !(every > 1 && Math.min(Math.abs(v - end), n - Math.abs(v - end)) < every)) V.text(svg, t[0], t[1] + 4, String(v), { 'text-anchor': 'middle', class: 'k-t-mono k-t-fixed' + (hot ? ' k-t-c' : ''), style: (hot ? '--c: var(--c2); font-weight: 700; ' : '') + 'font-size: 12px' });

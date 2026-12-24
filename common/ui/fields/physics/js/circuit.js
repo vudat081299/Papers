@@ -124,7 +124,7 @@ Kit.define('phys-circuit', function (Kit) {
         var t = P.sym(text, bx + 25, bot - 13, 'r'); V.el('tspan', { class: 'k-phys-circuit__val', text: '\u00a0' + P.si(r, 'Ω') }, t);
       }
       V.el('path', { d: 'M' + (bx - 6) + ',' + (bot - 17) + 'v34', class: 'k-phys-circuit__plus' }, bat); V.el('path', { d: 'M' + (bx + 6) + ',' + (bot - 8.5) + 'v17', class: 'k-phys-circuit__minus' }, bat);
-      V.text(text, bx - 14, bot - 9, '+', { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 15px' }); V.text(text, bx + 14, bot - 9, '−', { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 15px' });
+      V.text(text, bx - (r != null ? 14 : 17), bot - 10, '+', { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 15px' }); V.text(text, bx + (r != null ? 14 : 17), bot - 10, '−', { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 15px' });
       V.text(text, bx, bot + (r != null ? 40 : 34), P.unit(d.battery.emf, 'V'), { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 14px' });
       volt(x0 + 0, (top + bot) / 2, R.U); volt(x1 - 0, (top + bot) / 2, 0);
 
