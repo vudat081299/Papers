@@ -1,0 +1,25 @@
+/* TIMELINE — các làn là dải nền, khoảng là thanh, mốc là chấm; mốc đang chọn mang màu điểm và vạch dóng lên trục. JS: js/timeline.js */
+.k-hist-timeline { --k-reserve: 610px; }
+.k-hist-timeline__svg { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.k-hist-timeline__svg.is-drag, .k-hist-timeline__svg.is-drag * { cursor: grabbing !important; }
+.k-hist-timeline__lane { fill: color-mix(in oklab, var(--viz-grid) 45%, var(--viz-card)); }
+.k-hist-timeline__tick { stroke: var(--viz-grid); }
+.k-hist-timeline__tick.is-era { stroke: var(--viz-axis); stroke-dasharray: 2 3; }
+.k-svg .k-axis .k-hist-timeline__rule, .k-hist-timeline__rule { stroke: var(--viz-axis); }
+.k-hist-timeline__bar { fill: color-mix(in oklab, var(--c) 32%, var(--viz-card)); stroke: color-mix(in oklab, var(--c) 66%, var(--viz-card)); stroke-width: 1.2; }
+.k-hist-timeline__dot { fill: var(--c); stroke: var(--viz-card); stroke-width: 1.6; }
+.k-hist-timeline__dot.is-approx { fill: var(--viz-card); stroke: var(--c); stroke-dasharray: 2.4 1.8; }
+.k-svg .k-hist-timeline__t { fill: var(--ink-2); }
+.k-hist-timeline__t:not(.is-in), .k-hist-timeline__name { paint-order: stroke; stroke: color-mix(in oklab, var(--viz-grid) 45%, var(--viz-card)); stroke-width: 4px; stroke-linejoin: round; }
+.k-hist-timeline__item.is-on .k-hist-timeline__t { fill: var(--ink); font-weight: 650; }
+.k-hist-timeline__item.is-on .k-hist-timeline__bar { fill: color-mix(in oklab, var(--c) 30%, var(--viz-card)); stroke: var(--c); stroke-width: 1.6; }
+.k-hist-timeline__item.is-off { opacity: .22; }
+@media (hover: hover) { .k-hist-timeline__item.k-hot:hover .k-hist-timeline__t { fill: var(--ink); } .k-hist-timeline__item.k-hot:hover .k-hist-timeline__bar { stroke: var(--c); } }
+.k-hist-timeline__guide { stroke: var(--c2); stroke-width: 1.2; stroke-dasharray: 3 3; opacity: .75; }
+.k-hist-timeline__pin { fill: var(--c2); stroke: var(--viz-card); stroke-width: 1.2; }
+.k-hist-timeline__span { stroke: var(--c2); stroke-width: 1.6; }
+.k-hist-timeline__rail { fill: var(--viz-grid); }
+.k-hist-timeline__speck { fill: var(--viz-axis); }
+.k-hist-timeline__win { fill: color-mix(in srgb, var(--c1) 16%, transparent); stroke: var(--c1); stroke-width: 1.5; }
+.k-hist-timeline__over { cursor: ew-resize; }
+@media (max-width: 640px) { .k-hist-timeline { --k-reserve: 840px; } }

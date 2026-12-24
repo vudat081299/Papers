@@ -1,0 +1,155 @@
+<!doctype html>
+<!-- Trang mẫu của bộ UI History (common/ui/fields/history/). Chỉ component đặc thù của ngành; component chung ở kit.html. Mã: README.md của thư mục ngành. -->
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>History kit — Papers</title>
+  <meta name="description" content="Component đặc thù cho trang dạy History: bản chạy thật và HTML để chép.">
+  <link rel="stylesheet" href="../common/ui/kit.css">
+  <script src="../common/ui/kit.js"></script>
+  <link rel="stylesheet" href="../common/ui/fields/history/kit.css">
+  <script src="../common/ui/fields/history/kit.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+  <header class="k-nav">
+    <nav class="k-nav__in" aria-label="Primary">
+      <a class="k-brand" href="../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ UI Kit</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+        <li><a class="k-nav__link" href="../kit.html" aria-current="page">UI Kit</a></li>
+        <li><a class="k-nav__link" href="../kit-reference.html?field=history">API reference</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme"></button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </nav>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="../index.html">Pages</a></li>
+          <li><a class="k-nav__link" href="../kit.html">UI Kit</a></li>
+          <li><a class="k-nav__link" href="../kit-reference.html?field=history">API reference</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+        <nav data-k-fields aria-label="Field kits"></nav>
+        <header class="k-hero">
+          <p class="k-eyebrow">common/ui/fields/history</p>
+          <h1 lang="en">History</h1>
+          <p class="k-hero__lead">Dòng thời gian, triều đại, tư liệu gốc, bản đồ, nhân quả, phả hệ: vẽ từ dữ liệu của bài. Nút, thẻ, bảng, mục lục vẫn dùng bộ <a href="../kit.html" lang="en">General</a>.</p>
+          <div class="k-hero__actions"><a class="k-btn k-btn--primary" href="#setup">Setup</a><a class="k-btn" href="../kit-reference.html?field=history">API reference</a></div>
+        </header>
+
+        <div class="k-search" data-k-gallery-find data-k-slash>
+          <input class="k-input" type="search" placeholder="Search components…" aria-label="Search components" autocomplete="off" spellcheck="false">
+        </div>
+
+        <section class="k-section k-section--group" id="components">
+          <div class="k-section__head"><h2 lang="en">Components</h2></div>
+          <p class="k-lead">Bấm một ô để xem bản chạy và HTML để chép. Sửa dữ liệu trong khối JSON là đổi hình.</p>
+          <div data-k-gallery="history">
+            <template id="timeline" data-title="Timeline" data-thumb="hist-timeline" data-keywords="dong thoi gian moc su kien nam the ky truoc cong nguyen bce ce lan song song phong to loc khoang cach can chi chronology">
+              <p>Đặt nhiều vùng cạnh nhau trên cùng một trục năm. Kéo để dời, phóng to để tách các mốc sát nhau, bật <b lang="en">Measure</b> để đo hai mốc.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Three regions side by side" data-files="fields/history/js/timeline.js · fields/history/css/timeline.css">
+                <figure class="k-viz k-hist-timeline">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Timeline</span>Đại Việt and the world, 900–1500</h3></header>
+                  <script type="application/json">
+                  {
+                    "range": [900, 1500],
+                    "canChi": true,
+                    "lanes": [
+                      { "name": "Đại Việt", "items": [
+                        { "title": "Bạch Đằng", "date": 938, "kind": "War", "text": "Ngô Quyền đánh bại quân Nam Hán, mở đầu thời kỳ tự chủ." },
+                        { "title": "Capital at Thăng Long", "date": 1010, "kind": "Rule", "text": "Lý Thái Tổ dời đô từ Hoa Lư ra thành Đại La, đổi tên là Thăng Long." },
+                        { "title": "Temple of Literature", "date": 1070, "kind": "Society", "text": "Lý Thánh Tông cho dựng Văn Miếu ở Thăng Long." },
+                        { "title": "Mongol wars", "from": 1258, "to": 1288, "kind": "War", "text": "Ba lần quân Mông – Nguyên tiến vào: 1258, 1285 và 1287–1288." },
+                        { "title": "Ming rule", "from": 1407, "to": 1427, "kind": "Rule", "text": "Nhà Minh cai trị từ khi nhà Hồ thua trận tới khi nghĩa quân Lam Sơn thắng." }
+                      ] },
+                      { "name": "East Asia", "items": [
+                        { "title": "Song dynasty", "from": 960, "to": 1279, "kind": "Rule", "text": "Từ năm 1127 triều đình chỉ còn giữ phía nam, gọi là Nam Tống." },
+                        { "title": "Genghis Khan", "date": 1206, "kind": "Rule", "text": "Thiết Mộc Chân được tôn làm Thành Cát Tư Hãn." },
+                        { "title": "Yuan", "from": 1271, "to": 1368, "kind": "Rule", "text": "Hốt Tất Liệt đặt quốc hiệu Nguyên năm 1271; nhà Tống mất hẳn năm 1279." },
+                        { "title": "Joseon", "date": 1392, "kind": "Rule", "text": "Yi Seong-gye lên ngôi ở Triều Tiên, lập triều Joseon." }
+                      ] },
+                      { "name": "Europe", "items": [
+                        { "title": "Hastings", "date": "1066-10-14", "kind": "War", "text": "William xứ Normandy thắng Harold II, lên ngôi vua nước Anh." },
+                        { "title": "First Crusade", "from": 1096, "to": 1099, "kind": "War", "text": "Kết thúc bằng việc quân Thập tự chiếm Jerusalem tháng 7 năm 1099." },
+                        { "title": "Magna Carta", "date": "1215-06-15", "kind": "Rule", "text": "Vua John đóng ấn tại Runnymede; nhà vua cũng phải theo luật." },
+                        { "title": "Black Death", "from": 1347, "to": 1351, "kind": "Society", "text": "Đợt dịch hạch lớn. Số người chết chỉ ước tính được, thường nêu từ một phần ba tới một nửa dân số châu Âu." },
+                        { "title": "Printing in Mainz", "date": "c. 1450", "kind": "Society", "text": "Xưởng của Gutenberg in bằng chữ rời kim loại." }
+                      ] }
+                    ]
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Chấm là một thời điểm, thanh là một khoảng, nét đứt là ước tính. Nguồn: <cite>Đại Việt sử ký toàn thư</cite>; <cite lang="en">Encyclopaedia Britannica</cite>.</figcaption>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Across BCE and CE" data-files="fields/history/js/timeline.js · fields/history/css/timeline.css">
+                <figure class="k-viz k-hist-timeline">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Timeline</span>Antiquity across year 1</h3></header>
+                  <script type="application/json">
+                  {
+                    "lanes": [
+                      { "name": "Vietnam", "items": [
+                        { "title": "Âu Lạc", "from": "c. 208 BCE", "to": -179, "text": "Toàn thư chép An Dương Vương lập nước năm 257 TCN; nhiều nhà nghiên cứu nay lấy mốc khoảng 208 TCN." },
+                        { "title": "Trưng Sisters", "from": 40, "to": 43, "text": "Hai Bà Trưng nổi dậy chống nhà Hán, tự lập khoảng ba năm." }
+                      ] },
+                      { "name": "China", "items": [
+                        { "title": "Confucius", "from": -551, "to": -479, "text": "Năm sinh, năm mất theo truyền thống." },
+                        { "title": "First Emperor", "date": -221, "text": "Tần Thuỷ Hoàng thống nhất các nước." },
+                        { "title": "Western Han", "from": -202, "to": 9, "text": "Kết thúc khi Vương Mãng lập nhà Tân." },
+                        { "title": "Paper at court", "date": 105, "text": "Sái Luân dâng cách làm giấy lên triều đình, theo Hậu Hán thư. Giấy thô hơn đã có từ trước đó." }
+                      ] },
+                      { "name": "Mediterranean", "items": [
+                        { "title": "Marathon", "date": -490, "text": "Athens thắng quân Ba Tư." },
+                        { "title": "Alexander", "from": -336, "to": -323, "text": "Thời gian Alexander Đại đế trị vì." },
+                        { "title": "Punic Wars", "from": -264, "to": -146, "text": "Ba cuộc chiến giữa Rome và Carthage." },
+                        { "title": "Ides of March", "date": "-44-03-15", "text": "Julius Caesar bị ám sát ở Rome." },
+                        { "title": "Vesuvius", "date": 79, "text": "Núi lửa vùi lấp Pompeii và Herculaneum." }
+                      ] }
+                    ],
+                    "hint": "Bật Measure, bấm Ides of March rồi Vesuvius: 122 năm, không phải 123, vì không có năm 0."
+                  }
+                  </script>
+                  <figcaption class="k-viz__caption">Sau năm 1 BCE là năm 1 CE. Khoảng cách qua mốc ấy bằng tổng hai năm trừ đi 1. Nguồn: <cite lang="en">Encyclopaedia Britannica</cite>; <cite>Lịch sử Việt Nam</cite>, tập 1.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=history#timeline" lang="en">Full API reference</a></p>
+            </template>
+          </div>
+        </section>
+
+        <section class="k-section k-section--group" id="setup" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Setup</h2></div>
+          <p>Thêm hai dòng sau vào trang đã gắn kit, ngay dưới <code>kit.css</code> và <code>kit.js</code>. Chỉ component có mặt trên trang mới được tải.</p>
+          <div class="k-codeblock" data-label="HTML"><pre><code>&lt;link rel="stylesheet" href="../common/ui/fields/history/kit.css"&gt;
+&lt;script src="../common/ui/fields/history/kit.js"&gt;&lt;/script&gt;</code></pre></div>
+        </section>
+
+        <section class="k-section k-section--group" id="example-lesson" data-k-find-hide>
+          <div class="k-section__head"><h2 lang="en">Example lesson</h2></div>
+          <div data-k-content="data/history.json"></div>
+        </section>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">Papers · UI Kit</span>
+    <nav aria-label="Footer"><a href="../index.html">All pages</a><a href="../kit.html">UI Kit</a><a href="../kit-reference.html?field=history">API reference</a></nav>
+  </div></footer>
+</body>
+</html>

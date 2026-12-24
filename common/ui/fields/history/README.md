@@ -1,0 +1,60 @@
+# History
+
+Component đặc thù cho trang dạy lịch sử. Trang gắn kit như thường, thêm hai dòng:
+
+```html
+<link rel="stylesheet" href="../common/ui/fields/history/kit.css">
+<script src="../common/ui/fields/history/kit.js"></script>
+```
+
+- Mỗi component là `figure.k-viz` + class của nó + dữ liệu trong `<script type="application/json">`. Khung, giữ chỗ, báo lỗi: [Figures from data](../../README.md#data-figure).
+- Trong file nội dung JSON: khối `{"type": "data-figure", "name": "hist-timeline", …}`.
+- Đổi màu: [Recolouring figures](../../README.md#recolour).
+- So ảnh xưa và nay: dùng component so sánh hai ảnh của bộ chung, không có bản riêng ở đây.
+
+## Dates <!-- #dates -->
+
+Mọi component viết ngày theo cùng một cách. Phép tính ở `js/years.js` (`Kit.histYears`), tự kiểm: `node common/ui/fields/history/years.test.cjs`.
+
+| Value | Meaning |
+|---|---|
+| `1428`, `"1428-04-29"`, `"1428-04"` | năm; ngày; tháng |
+| `-44`, `"44 BCE"`, `"-44-03-15"` | trước Công nguyên |
+| `"c. 1450"`, `"~1450"` | ước tính: hiện `c. 1450`, nét đứt |
+
+- Không có năm 0: sau 1 BCE là 1 CE. Viết `0` là báo lỗi. Khoảng cách, tuổi, thế kỷ qua mốc ấy đã tính đúng.
+- Ngày giữ nguyên lịch người viết đưa vào. Kit không đổi Julius ↔ Gregorius; ghi rõ trong caption nếu bài dùng lịch cũ.
+- Điều còn tranh cãi thì nói trong `text`: ai chép gì, vì sao khác nhau.
+
+## Components <!-- #components -->
+
+### Timeline — `css/timeline.css`, `js/timeline.js` <!-- #timeline -->
+
+Demo: [kits/history.html#timeline](../../../../kits/history.html#timeline)
+
+Dùng khi cần thấy việc nào trước, việc nào cùng lúc ở nơi khác.
+
+```html
+<figure class="k-viz k-hist-timeline">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Timeline</span>Title</h3></header>
+  <script type="application/json">
+  { "lanes": [
+      { "name": "Rome", "items": [
+        { "title": "Punic Wars", "from": -264, "to": -146, "kind": "War", "text": "Ba cuộc chiến với Carthage." },
+        { "title": "Vesuvius", "date": 79, "text": "Pompeii bị vùi lấp." } ] } ] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `lanes[].name`, `lanes[].items` | mỗi làn một vùng hoặc một chủ đề; `color` tuỳ chọn |
+| `items[].date` hoặc `from` + `to` | một thời điểm (chấm) hoặc một khoảng (thanh) |
+| `items[].title`, `text` | nhãn trên hình (ngắn), lời ở vùng chữ bên dưới |
+| `items[].kind` | loại; có từ hai loại thì hiện nút lọc |
+| `range` | khung lớn nhất, ví dụ `[-600, 300]`; bỏ trống thì vừa khít dữ liệu |
+| `canChi` | `true`: thêm tên năm can chi (mốc ở tháng 1, 2 thì không ghi vì có thể thuộc năm âm lịch trước) |
+| `hint` | câu gợi ý khi chưa chọn mốc nào |
+
+- Kéo ngang, hai ngón, `Ctrl` + lăn chuột, nút − / +; dải nhỏ bên dưới là toàn cảnh (phím ← → + −).
+- Measure: bấm mốc thứ nhất rồi mốc thứ hai.
