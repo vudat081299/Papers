@@ -123,3 +123,34 @@ Dùng cho chiến dịch, tuyến thương mại, sự lan truyền theo thời 
 - Vùng tự cắt theo bờ biển nên đa giác vẽ thô, lấn ra biển cũng được. Ghi trong caption phạm vi vùng là ước lượng.
 - Bờ biển thời xưa có thể khác hiện nay; khác nhiều thì nói trong caption.
 - Khung hẹp dưới khoảng 4 độ thì đường bờ bị thô.
+
+### Primary source — `css/source.css`, `js/source.js` <!-- #source -->
+
+Demo: [kits/history.html#source](../../../../kits/history.html#source)
+
+Dùng khi học sinh phải đọc chính tư liệu: văn bản có bản dịch, hoặc ảnh hiện vật.
+
+```html
+<figure class="k-viz k-hist-source">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Primary source</span>Title</h3></header>
+  <script type="application/json">
+  { "facts": [["Author", "…"], ["Date", "1010"]],
+    "context": "Lúc viết, chuyện gì đang diễn ra.",
+    "text": [["Chữ thường, ", { "mark": "chỗ cần giải thích", "title": "Tên chú giải", "note": "Lời giải." }, " rồi chữ thường."]],
+    "questions": [{ "type": "Origin", "q": "Ai viết, viết cho ai?", "hint": "Gợi ý." }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `text` | danh sách đoạn; mỗi đoạn là chuỗi hoặc danh sách chuỗi xen `{ "mark", "title", "note" }` |
+| `translation`, `labels`, `open` | bản thứ hai, cùng số chỗ đánh dấu và cùng thứ tự (chỉ cần `mark`); tên hai bản; `"original"` để mở bản gốc trước |
+| `lang`, `translationLang` | mã ngôn ngữ, ví dụ `zh-Hant`, `vi`, `la` |
+| `image`, `alt`, `width`, `height` | thay cho `text`: ảnh tư liệu; `alt` bắt buộc; ghi cỡ ảnh để trang không nhảy |
+| `marks[]` | vùng trên ảnh: `x`, `y`, `w`, `h` theo phần trăm, `title`, `note` |
+| `facts[]` | lai lịch: `[nhãn, nội dung]` |
+| `context` | một, hai câu bối cảnh |
+| `questions[]` | `type` (nhãn nút), `q`, `hint`; gợi ý chỉ hiện khi bấm |
+
+- Ghi rõ bản dịch của ai. Ảnh vẽ lại thì nói là vẽ lại.
