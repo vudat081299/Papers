@@ -251,7 +251,7 @@
                 </table></div></div>
                 <p><a href="kit-reference.html#sidebar" lang="en">Full API reference</a></p>
               </template>
-              <template id="tree" data-title="File tree" data-thumb="tree" data-keywords="cay thu muc folder file explorer nested">
+              <template id="tree" data-title="File tree" data-thumb="tree" data-keywords="folder cay thu muc file explorer directory nested">
                 <p>Viết danh sách lồng nhau; mục có <code>ul</code> bên trong là folder. Nét ngọc nối từ gốc tới file đang chọn. Phím: mũi tên, <kbd>Home</kbd>, <kbd>End</kbd>, <kbd>*</kbd> mở mọi folder cùng cấp, gõ chữ để nhảy tới tên.</p>
                 <div class="k-specimen" data-files="css/components/tree.css · js/components/tree.js">
                   <div class="k-variant k-variant--stack" data-label="Folders, badges, notes">
@@ -938,7 +938,7 @@
                 </table></div></div>
                 <p><a href="kit-reference.html#dropdown" lang="en">Full API reference</a></p>
               </template>
-              <template id="controls" data-title="Text field" data-thumb="inputs" data-keywords="input o nhap textarea form number loi error">
+              <template id="controls" data-title="Text field" data-thumb="inputs" data-keywords="form input o nhap textarea number loi error bieu mau">
                 <p>Nhãn luôn đứng trên ô. Lỗi báo bằng màu viền và một dòng chữ, không chỉ bằng màu.</p>
                 <div class="k-specimen" data-files="css/components/controls.css">
                   <div class="k-variant k-variant--stack" data-label="Text fields">
@@ -1088,7 +1088,7 @@
           <section class="k-section" id="viz-graphs">
             <div class="k-section__head"><h3 lang="en">Networks &amp; graphs</h3></div>
             <div data-k-gallery="diagrams">
-              <template id="demo-neural-net" data-keywords="mang neuron network layer so do" data-title="Neural network" data-thumb="network">
+              <template id="demo-neural-net" data-keywords="mang neuron network layer so do perceptron mlp" data-title="Neural network" data-thumb="network">
                 <p>Neuron xếp thành lớp; lõi đậm là activation lớn, cạnh đậm là đóng góp lớn. Dựng bằng <code>V.graph</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/graph.js · label.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="neural-net">
@@ -1115,7 +1115,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-routing" data-keywords="mixture of experts sankey dinh tuyen" data-title="Routing graph" data-thumb="routing">
+              <template id="demo-routing" data-keywords="mixture of experts sankey dinh tuyen moe" data-title="Routing graph" data-thumb="routing">
                 <p>Mỗi token nối tới vài expert; hộp cho thấy tải. Dựng bằng <code>V.graph</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/graph.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="routing">
@@ -1179,7 +1179,7 @@
                   </table>
                 </div></details>
               </template>
-              <template id="demo-arch" data-keywords="transformer kien truc hai cot" data-title="Encoder–decoder" data-thumb="blocks-columns">
+              <template id="demo-arch" data-keywords="transformer kien truc hai cot encoder decoder" data-title="Encoder–decoder" data-thumb="blocks-columns">
                 <p>Nhiều cột, tô khối theo từng bước. Dựng bằng <code>V.arch</code>, <code>.k-stepper</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/arch.js · js/components/stepper.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="arch">
@@ -1196,7 +1196,7 @@
           <section class="k-section" id="viz-curves">
             <div class="k-section__head"><h3 lang="en">Curves &amp; charts</h3></div>
             <div data-k-gallery="diagrams">
-              <template id="demo-gd" data-keywords="gradient descent duong cong line chart bieu do ham so" data-title="Function and moving point" data-thumb="function" data-alias="viz-gd viz viz-types">
+              <template id="demo-gd" data-keywords="loss gradient descent gd sgd duong cong line chart bieu do ham so mat mat plot" data-title="Function and moving point" data-thumb="function" data-alias="viz-gd viz viz-types">
                 <p>Điểm nhảy từng bước trên một đường cong. Dựng bằng <code>V.axes</code>, <code>V.line</code>, <code>V.loop</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="css/components/figure-viz.css · js/viz/*.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="gd">
@@ -1226,7 +1226,7 @@
                   </table>
                 </div></details>
               </template>
-              <template id="demo-curves" data-keywords="line chart bieu do duong nhieu duong" data-title="Curve family" data-thumb="curve-family">
+              <template id="demo-curves" data-keywords="line chart bieu do duong nhieu duong plot loss training" data-title="Curve family" data-thumb="curve-family">
                 <p>Nhiều đường, kèm con trỏ, dải, vạch tham chiếu, điểm mốc. Dựng bằng <code>V.cursor</code>, <code>V.region</code>, <code>V.refLine</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/cursor.js · region.js · marker.js · label.js · legend.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="curves">
@@ -1240,7 +1240,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-log-log" data-keywords="bar chart bieu do cot thang log" data-title="Log scale, grouped bars" data-thumb="log-log" data-alias="viz-helpers-demo viz-helpers">
+              <template id="demo-log-log" data-keywords="bar chart bieu do cot thang log scaling" data-title="Log scale, grouped bars" data-thumb="log-log" data-alias="viz-helpers-demo viz-helpers">
                 <p>Trục log có vạch phụ, lớp hình cắt trong vùng vẽ, cột theo nhóm. Số minh hoạ. Dựng bằng <code>V.log</code>, <code>V.clip</code>, <code>V.groupedBars</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/scale-log.js · clip.js · marker.js · grouped-bars.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="log-log" data-k-minfont>
@@ -1269,7 +1269,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-mapping" data-keywords="phan phoi xac suat histogram gaussian chuan" data-title="Distributions" data-thumb="distributions">
+              <template id="demo-mapping" data-keywords="phan phoi xac suat histogram gaussian chuan normal distribution" data-title="Distributions" data-thumb="distributions">
                 <p>Hai mật độ, và ánh xạ từ trục z sang trục x. Dựng bằng <code>V.mapArrows</code>, <code>V.numberLine</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/map-axis.js · numeric.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="mapping">
@@ -1284,7 +1284,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-tradeoff" data-keywords="danh doi scatter duong bieu do" data-title="Trade-off curve" data-thumb="trade-off">
+              <template id="demo-tradeoff" data-keywords="danh doi scatter duong bieu do pareto" data-title="Trade-off curve" data-thumb="trade-off">
                 <p>Điểm chạy giữa hai mục tiêu. Dựng bằng <code>V.line</code>, <code>V.marker</code>, <code>V.bars</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/marker.js · bar.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="tradeoff">
@@ -1298,7 +1298,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-calculator" data-keywords="may tinh uoc luong thanh bar" data-title="Calculator" data-thumb="calculator" data-alias="viz-calculator">
+              <template id="demo-calculator" data-keywords="may tinh uoc luong thanh bar slider" data-title="Calculator" data-thumb="calculator" data-alias="viz-calculator">
                 <p>Ô nhập số; bảng và cột cùng cập nhật. Dựng bằng <code>V.bars</code>, <code>.k-table</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/bar.js · css/components/table-sheet.css" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="calculator">
@@ -1316,7 +1316,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-legend" data-keywords="chu giai ky hieu mau" data-title="Legend" data-thumb="legend">
+              <template id="demo-legend" data-keywords="chu giai ky hieu mau key" data-title="Legend" data-thumb="legend">
                 <p>Mọi mẫu nét của chú giải. Dựng bằng <code>V.legend</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/legend.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="legend">
@@ -1346,7 +1346,7 @@
           <section class="k-section" id="viz-points">
             <div class="k-section__head"><h3 lang="en">Points &amp; regions</h3></div>
             <div data-k-gallery="diagrams">
-              <template id="demo-embedding" data-keywords="vector mui ten mat phang embedding toa do" data-title="Vectors on a plane" data-thumb="vectors">
+              <template id="demo-embedding" data-keywords="vector mui ten mat phang embedding toa do word2vec cosine" data-title="Vectors on a plane" data-thumb="vectors">
                 <p>Điểm kéo được bằng chuột, ngón tay hoặc phím mũi tên; tên tự tránh nhau. Dựng bằng <code>V.scatter</code>, <code>V.vector</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/scatter.js · marker.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="embedding">
@@ -1357,7 +1357,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-line-fit" data-keywords="diem hoi quy regression scatter bieu do phan tan" data-title="Scatter and fitted line" data-thumb="line-fit">
+              <template id="demo-line-fit" data-keywords="diem hoi quy regression scatter bieu do phan tan linear tuyen tinh loss" data-title="Scatter and fitted line" data-thumb="line-fit">
                 <p>Sai số từng điểm, và loss trên trục log. Dựng bằng <code>V.scatter</code>, <code>V.line</code>, <code>V.marker</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/scatter.js · tangent.js · log-bars.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="line-fit">
@@ -1371,7 +1371,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-decision" data-keywords="vung phan loai classification" data-title="Decision regions" data-thumb="regions">
+              <template id="demo-decision" data-keywords="vung phan loai classification ranh gioi quyet dinh perceptron sigmoid" data-title="Decision regions" data-thumb="regions">
                 <p>Nền tô theo output, đường ranh giới. Dựng bằng <code>V.field</code>, <code>V.boundary</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/field.js · region.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="decision">
@@ -1405,7 +1405,7 @@
           <section class="k-section" id="viz-grids">
             <div class="k-section__head"><h3 lang="en">Matrices &amp; grids</h3></div>
             <div data-k-gallery="diagrams">
-              <template id="demo-attention" data-keywords="ban do nhiet ma tran attention cot" data-title="Heatmap and bars" data-thumb="heatmap" data-alias="viz-attn">
+              <template id="demo-attention" data-keywords="attention softmax heatmap ban do nhiet ma tran cot self weights" data-title="Heatmap and bars" data-thumb="heatmap" data-alias="viz-attn">
                 <p>Weight của từng cặp token, và xác suất của một hàng. Dựng bằng <code>V.heatmap</code> với <code>bars</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/heatmap.js · bar.js · numeric.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="attn">
@@ -1418,7 +1418,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-matrix" data-keywords="ma tran cung noi" data-title="Matrix and arcs" data-thumb="matrix-arcs" data-alias="viz-matrix matrix">
+              <template id="demo-matrix" data-keywords="ma tran cung noi attention causal mask heatmap ban do nhiet" data-title="Matrix and arcs" data-thumb="matrix-arcs" data-alias="viz-matrix matrix">
                 <p>Ma trận sửa được, heatmap che tam giác, cung giữa các token. Dựng bằng <code>V.matrix</code>, <code>V.heatmap</code>, <code>V.arcs</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="css/components/matrix.css · js/viz/matrix.js · arcs.js · heatmap.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="matrix">
@@ -1442,7 +1442,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-convolution" data-keywords="cua so truot tich chap convolution kernel cnn" data-title="Sliding window" data-thumb="sliding-window">
+              <template id="demo-convolution" data-keywords="convolution cua so truot tich chap kernel cnn" data-title="Sliding window" data-thumb="sliding-window">
                 <p>Kernel trượt trên ảnh, ra feature map. Dựng bằng <code>V.windowGrid</code>, <code>V.ribbon</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/window-grid.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="convolution">
@@ -1454,7 +1454,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-stride" data-keywords="buoc nhay dem convolution" data-title="Stride and padding" data-thumb="stride">
+              <template id="demo-stride" data-keywords="buoc nhay dem convolution cnn" data-title="Stride and padding" data-thumb="stride">
                 <p>Kernel đặt vừa bao nhiêu chỗ trên một hàng. Dựng bằng <code>V.stride</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/stride.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="stride">
@@ -1471,7 +1471,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-log-bars" data-keywords="bieu do cot tung lop bar chart" data-title="Per-layer bars" data-thumb="layer-bars">
+              <template id="demo-log-bars" data-keywords="bieu do cot tung lop bar chart residual gradient" data-title="Per-layer bars" data-thumb="layer-bars">
                 <p>Độ lớn theo từng layer, trục log. Dựng bằng <code>V.logBars</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/log-bars.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="log-bars">
@@ -1492,7 +1492,7 @@
           <section class="k-section" id="viz-text">
             <div class="k-section__head"><h3 lang="en">Tokens &amp; text</h3></div>
             <div data-k-gallery="diagrams">
-              <template id="demo-tokens" data-keywords="chu mau the token" data-title="Token chips" data-thumb="tokens" data-alias="token-row">
+              <template id="demo-tokens" data-keywords="chu mau the token tokenization" data-title="Token chips" data-thumb="tokens" data-alias="token-row">
                 <p>Hàng token có ID (tokenizer <code>cl100k_base</code>); token chọn được là nút có <code>aria-pressed</code>. Dựng bằng <code>.k-token</code>.</p>
                 <div class="k-specimen" data-label="With IDs" data-files="css/components/figure-viz.css">
                   <div class="k-tokens k-tokens--ids"><span class="k-token">Hello<small>9906</small></span><span class="k-token k-token--plain">,<small>11</small></span><span class="k-token">␣world<small>1917</small></span><span class="k-token k-token--plain">!<small>0</small></span><span class="k-token">␣The<small>578</small></span><span class="k-token">␣cat<small>8415</small></span><span class="k-token">␣sat<small>7731</small></span><span class="k-token">␣on<small>389</small></span><span class="k-token">␣the<small>279</small></span><span class="k-token">␣mat<small>5634</small></span><span class="k-token k-token--plain">.<small>13</small></span><span class="k-token">␣Token<small>9857</small></span><span class="k-token k-token--strong">ization<small>2065</small></span><span class="k-token">␣splits<small>41567</small></span><span class="k-token">␣unh<small>31175</small></span><span class="k-token k-token--strong">appiness<small>67391</small></span><span class="k-token">␣into<small>1139</small></span><span class="k-token">␣sub<small>1207</small></span><span class="k-token k-token--strong">word<small>1178</small></span><span class="k-token">␣pieces<small>9863</small></span><span class="k-token k-token--plain">.<small>13</small></span><span class="k-token" style="--c: var(--c2)">&lt;|endoftext|&gt;<small>100257</small></span><span class="k-tokens__caret" aria-hidden="true"></span></div>
@@ -1510,7 +1510,7 @@
                   </div>
                 </div>
               </template>
-              <template id="demo-token-states" data-keywords="trang thai token sinh chu bang luoi" data-title="Token states" data-thumb="token-states">
+              <template id="demo-token-states" data-keywords="trang thai token sinh chu bang luoi mask" data-title="Token states" data-thumb="token-states">
                 <p>Token đang tính, đã có trong cache, vừa sinh ra, qua từng bước. Dựng bằng <code>V.card</code>, <code>V.seq</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/paint.js · theme-colors.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="token-states">
@@ -1537,7 +1537,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-prompt" data-keywords="the hoi dap chat" data-title="Prompt card" data-thumb="prompt">
+              <template id="demo-prompt" data-keywords="the hoi dap chat few shot" data-title="Prompt card" data-thumb="prompt">
                 <p>Chỉ dẫn, ví dụ, chỗ model viết tiếp. Dựng bằng <code>.k-prompt</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="css/components/viz-marks.css" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="prompt">
@@ -1551,7 +1551,7 @@
                   </figure>
                 </div>
               </template>
-              <template id="demo-rank" data-keywords="xep hang thu tu danh sach" data-title="Ranking list" data-thumb="ranking">
+              <template id="demo-rank" data-keywords="xep hang thu tu danh sach keo tha drag reorder" data-title="Ranking list" data-thumb="ranking">
                 <p>Đổi thứ tự, sinh ra các cặp để so. Dựng bằng <code>V.rank</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/rank.js" data-with="common/ui/demo/viz-gallery.js">
                   <figure class="k-viz" data-viz-demo="rank">

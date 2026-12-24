@@ -5,24 +5,34 @@
 Kit.define('gallery-find', function (Kit) {
   'use strict';
   var fold, box, status, empty, best = null;
-  function score(name, words, q) {   // 0: không khớp
-    var hay = ' ' + name + ' ' + words;
-    if (!q.split(' ').every(function (w) { return hay.indexOf(' ' + w) >= 0 || (w.length > 2 && hay.indexOf(w) >= 0); })) return 0;
-    return name === q ? 5 : name.indexOf(q) === 0 ? 4 : (' ' + name).indexOf(' ' + q) >= 0 ? 3 : name.indexOf(q) >= 0 ? 2 : 1;
+  /* Điểm của một ô = trung bình điểm các từ: đúng từ trong tên 6, đúng từ khoá 5 (từ khoá đứng trước hơn một chút), đầu từ trong tên 4,
+     đầu từ khoá 3, giữa từ 1. Thiếu một từ: 0. Tên trùng cả câu: 9. */
+  function score(name, words, q) {
+    var N = name.split(' '), K = words.split(' '), Q = q.split(' '), sum = 0, mid = false;
+    function head(list, w) { return list.some(function (t) { return t.indexOf(w) === 0; }); }
+    if (name === q) return 9;
+    for (var i = 0; i < Q.length; i++) {
+      var w = Q[i], k = K.indexOf(w);
+      var s = N.indexOf(w) >= 0 ? 6 : k >= 0 ? 5 - k * .01 : head(N, w) ? 4 : head(K, w) ? 3 : w.length > 2 && (name + ' ' + words).indexOf(w) >= 0 ? 1 : 0;
+      if (!s) return 0;
+      if (s === 1) mid = true;
+      sum += s;
+    }
+    return mid ? 1 : sum / Q.length + (name.indexOf(q) === 0 ? .1 : 0);
   }
   function find(value) {
     var q = fold(value), n = 0, top = 0, scope = box.closest('.k-article') || document.body;
     best = null;
     scope.classList.toggle('is-finding', !!q);
     Kit.$$('[data-k-find-hide]', scope).forEach(function (el) { el.hidden = !!q; });
+    var all = Kit.$$('.k-section--group .k-gallery__item', scope).map(function (b) {
+      var s = q ? score(fold(Kit.$('.k-gallery__name', b).textContent), fold(b.getAttribute('data-keywords') || ''), q) : 1;
+      if (q && s > top) { top = s; best = b; }
+      return [b, s];
+    });
+    all.forEach(function (o) { o[0].hidden = !o[1] || (top > 1 && o[1] <= 1); });   // khớp giữa từ chỉ dùng khi không ô nào khớp từ đầu từ
     Kit.$$('.k-section--group', scope).forEach(function (g) {
-      var hit = 0;
-      Kit.$$('.k-gallery__item', g).forEach(function (b) {
-        var s = q ? score(fold(Kit.$('.k-gallery__name', b).textContent), fold(b.getAttribute('data-keywords') || ''), q) : 1;
-        b.hidden = !s;
-        if (s) hit++;
-        if (q && s > top) { top = s; best = b; }
-      });
+      var hit = Kit.$$('.k-gallery__item:not([hidden])', g).length;
       g.hidden = !!q && !hit;
       Kit.$$(':scope .k-section', g).forEach(function (s) { s.hidden = !!q && !Kit.$('.k-gallery__item:not([hidden])', s); });
       n += hit;
