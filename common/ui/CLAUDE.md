@@ -32,18 +32,26 @@ Bộ theo ngành: `fields/CLAUDE.md`.
   Khe lẻ điểm ảnh sẽ hiện chỗ to chỗ nhỏ.
 - Chú thích, thanh nút không có nội dung thì không vẽ khung.
 
+## Hình tự vẽ
+
+- Tỉ lệ: lấy miền giá trị lớn nhất mà thanh trượt cho phép, rồi vẽ vừa khít khung. Hình ở giá trị mặc định chiếm ít nhất nửa khung.
+- Nhãn: đặt bằng `V.labels` (tự tránh nhau, tránh nét). Tự đặt thì thử ở giá trị nhỏ nhất: cạnh ngắn hơn nhãn thì đưa nhãn ra ngoài hoặc ẩn.
+- `node tools/check-ui.cjs text <trang>` báo chữ đè nhau ở năm mức của mỗi thanh trượt. Nó không thấy hình quá nhỏ, chữ đè nét: chụp rồi xem ảnh.
+
 ## Thêm hoặc sửa component chung
 
 - Sửa: mở đúng cặp `css/components/<tên>.css` + `js/components/<tên>.js` (cột File của bảng dưới), đọc mục README của nó. Đổi HTML hay API thì sửa cả README và ô trong `kit.html`.
 - Thêm, khi bảng dưới không có thứ cần:
   1. `css/components/<tên>.css` + một dòng `@import` ở `kit.css`.
-  2. Có hành vi: `js/components/<tên>.js` gọi `Kit.define`, + một dòng `MANIFEST` ở `js/core/loader.js` (tên, file, selector, `deps`). Khuôn: README `#loader`.
+  2. Có hành vi: `js/components/<tên>.js` gọi `Kit.define`, + một dòng `MANIFEST` ở `js/core/loader.js` (tên, file, selector, `deps`). Khuôn: README `#loader`; thêm dòng vào bảng ở đó.
      Chữ kit tự viết ra: `Kit.t`, README `#strings`. Hình nhận dữ liệu: `Kit.dataFigure`, README `#data-figure`.
-  3. Dùng được trong bài viết JSON: thêm hàm vào bảng `R` của `js/components/content.js` và mục ở `CONTENT-SCHEMA.md`.
-  4. `kit.html`: một `<template id data-title data-thumb data-keywords>` trong nhóm hợp; câu đầu tiên nói dùng khi nào; `.k-specimen[data-files]`; link `kit-reference.html#<neo>`.
+  3. Dùng được trong bài viết JSON: trong `js/components/content.js` thêm hàm vào bảng `R` và trường bắt buộc vào `NEED`; mục ở `CONTENT-SCHEMA.md`;
+     một khối mẫu ở `demo/content-demo.json`.
+  4. `kit.html`: một `<template id data-title data-thumb data-keywords>` trong nhóm hợp (cột nhóm của bảng dưới; hình ở Visualization); câu đầu tiên nói dùng khi nào; `.k-specimen[data-files]`; link `kit-reference.html#<neo>`.
   5. Hình mini cùng tên `data-thumb`: `js/components/ui-thumbs.js` (giao diện) hoặc `gallery-thumbs.js` (hình vẽ).
   6. README: mục `### Tên — css, js <!-- #neo -->` có câu dùng khi nào, HTML, bảng thuộc tính.
-  7. `node tools/kit-catalog.cjs` ghi lại bảng dưới; nó báo bước nào còn thiếu.
+  7. Trạng thái hay nét chỉ phân biệt bằng màu nền: thêm vào `css/utilities/forced-colors.css`. Có phần ẩn, cuộn, nút bấm: thêm vào `print.css` cùng chỗ.
+  8. `node tools/kit-catalog.cjs` ghi lại bảng dưới; nó báo bước nào còn thiếu.
 - Kiểm: `node tools/check.cjs --since HEAD`. Đang sửa dở thì đo riêng ô ấy: `node tools/check-ui.cjs sheet kit.html --only <id>`; chụp: `… shot 'kit.html#<id>' x.png --sheet`.
 
 ## Chọn component
