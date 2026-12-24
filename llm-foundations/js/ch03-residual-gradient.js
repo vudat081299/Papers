@@ -58,13 +58,13 @@
       V.el('rect', { x: x - bw / 2, y: b, width: bw, height: 14, rx: Math.min(4, bw / 3), class: 'k-vcard', style: { stroke: c } }, g);
       if (i < n - 1) V.el('path', { d: 'M' + x + ',' + (b + 16) + 'q' + cw / 2 + ',' + Math.min(16, 6 + cw / 3) + ' ' + cw + ',0', fill: 'none', stroke: 'var(--viz-3)', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, g);
     });
-    if (top <= 12) V.el('line', { class: 'k-dash-flow', x1: o.x0, x2: o.x1, y1: y(1), y2: y(1), stroke: 'var(--viz-5)', 'stroke-width': 1.25, 'stroke-dasharray': '4 3' }, g);
+    if (top <= 20) V.el('line', { class: 'k-dash-flow', x1: o.x0, x2: o.x1, y1: y(1), y2: y(1), stroke: 'var(--viz-5)', 'stroke-width': 1.25, 'stroke-dasharray': '4 3' }, g);
     return { bottom: o.y + HB + 38 };
   }
   function draw() {
     var W = V.innerW(stage), L = st.L, g = st.g;
     V.clear(box);
-    var svg = V.svg(box, { w: W, h: H, minFont: true, label: 'Gradient size at each layer, plain network versus residual network, log scale' });
+    var svg = V.svg(box, { w: W, h: H, minFont: true, label: 'Gradient size at each layer, plain network on a log scale versus residual network on a linear scale' });
     var x0 = 46, x1 = W - 4;
     V.text(svg, x1, 14, W < 480 ? 'gradient: input ← output' : '← gradient flows from output (right) to input (left)', { 'text-anchor': 'end', class: 'k-t-muted' });
     ROWS.forEach(function (row) {
