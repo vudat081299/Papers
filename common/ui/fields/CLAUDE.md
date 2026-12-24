@@ -47,7 +47,7 @@ Một tên cho mọi chỗ, `<p>` là tiền tố ngắn của ngành (`bio`, `c
 
 ## Thêm một component
 
-Khuôn đủ để bắt đầu:
+Khuôn chạy được, thay phần vẽ:
 
 ```js
 /* fields/<ngành>/js/<tên>.js — một câu: vẽ gì, nhận dữ liệu gì. */
@@ -55,18 +55,25 @@ Kit.define('<p>-<tên>', function (Kit) {
   'use strict';
   var V = Kit.viz;
   return Kit.dataFigure.module('k-<p>-<tên>', function (f) {
-    var d = f.data, pick = null, svg;                               // lựa chọn giữ ở ngoài f.draw
+    var d = f.data, pick = null, svg, nodes = [];                   // lựa chọn giữ ở ngoài f.draw
     f.need(Array.isArray(d.items) && d.items.length, '"items" cần một danh sách.');
     var info = f.info(d.items.map(function (x) { return { title: x.name, text: x.text }; }), 'Bấm một mục để xem.');
     V.ui(f.fig, { ui: [info] });
+    function choose(i) {
+      pick = pick === i ? null : i;
+      info.show(pick);
+      nodes.forEach(function (g, k) { g.setAttribute('aria-pressed', String(k === pick)); g.style.setProperty('--c', V.css(k === pick ? 'c2' : 'c1')); });
+    }
     f.draw(function (w) {                                           // chạy ngay, và mỗi khi bề rộng đổi; w: px thật
       if (svg) svg.remove();
       svg = V.svg(f.stage, { w: w, h: 220, label: 'Mô tả hình bằng lời', minFont: true });
       var step = w / d.items.length;
-      d.items.forEach(function (x, i) {
+      nodes = d.items.map(function (x, i) {
         var g = V.el('g', {}, svg), cx = step * (i + .5);
-        V.el('circle', { cx: cx, cy: 110, r: 18, fill: V.css('c1') }, g);
-        f.hot(g, { label: x.name, x: cx, y: 110, w: 48, h: 48, on: function () { pick = pick === i ? null : i; info.show(pick); } });
+        V.el('circle', { cx: cx, cy: 110, r: 18, fill: 'var(--c)' }, g);
+        V.text(g, cx, 152, x.name, { 'text-anchor': 'middle' });
+        g.style.setProperty('--c', V.css(pick === i ? 'c2' : 'c1'));
+        return f.hot(g, { label: x.name, pressed: pick === i, x: cx, y: 110, w: 48, h: 48, on: function () { choose(i); } });
       });
     });
   });

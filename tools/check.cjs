@@ -4,7 +4,7 @@
      node tools/check.cjs --since HEAD          # chỉ phần chưa commit
      node tools/check.cjs kits/biology.html …   # đúng các trang này
      node tools/check.cjs --quick | --list      # chỉ kiểm tĩnh + smoke | chỉ in việc sẽ chạy
-   Kiểm tĩnh: bảng component (kit-catalog.cjs), glossary, phần tính của ngành, tools/check.sh của phần độc lập.
+   Kiểm tĩnh: chữ của khuôn còn sót, bảng component (kit-catalog.cjs), glossary, phần tính của ngành, tools/check.sh của phần độc lập.
    Trên trình duyệt, mỗi trang: smoke.cjs, ui-audit.cjs (nếu có), check-ui.cjs cls; trang có lưới gallery thêm sheet, drag.
    BASE: dùng server đang chạy thay vì tự mở. --jobs <n>: số việc cùng lúc (mặc định 3). Thoát mã 1 khi có lỗi. */
 'use strict';
@@ -47,6 +47,7 @@ function affect(f) {
     return chapters();
   }
   if (/^data\//.test(f)) return page('index.html');
+  if ((m = f.match(/^pages\/js\/([\w-]+)\.js$/))) return htmlIn('pages').filter(p => m[1].startsWith(p.slice(6, -5))).forEach(page);
   if ((m = f.match(/^pages\/(?:data\/|tools\/verify-)?([\w-]+)\.(?:html|json|py)$/))) {
     if (has(`pages/tools/verify-${m[1]}.py`)) scripts.set(`verify-${m[1]}`, ['python3', `pages/tools/verify-${m[1]}.py`]);
     return page(`pages/${m[1]}.html`);
@@ -85,6 +86,14 @@ if (list) { console.log([...P, ...scripts.keys(), ...web.map(w => w[0])].map(s =
 const env = Object.assign({}, process.env);
 if (!env.NODE_PATH) try { env.NODE_PATH = execFileSync('npm', ['root', '-g'], { encoding: 'utf8' }).trim(); } catch (e) { /* playwright cài trong repo hoặc NODE_PATH sẵn */ }
 let bad = 0;
+/* Chữ của khuôn (templates/) còn sót trong trang và file JSON của nó. */
+function leftovers() {
+  const re = /\bTODO\b|\bPAGE\b|\bFIELD\b|NN-slug|chNN|KHUÔN |Dùng khi nào, một câu|prefix-name|>Component name</;
+  for (const p of P.filter(kitPage)) for (const f of [p, p.replace(/^(.*\/)?([\w-]+)\.html$/, (_, d, n) => (d || '').replace(/chapters\/$/, '') + 'data/' + n + '.json')]) {
+    if (!has(f)) continue;
+    fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((line, i) => { const m = line.match(re); if (m) { bad++; console.log(`✗ chữ của khuôn còn sót: ${f}:${i + 1}  ${m[0].trim()}`); } });
+  }
+}
 const run = ([label, cmd]) => new Promise(done => {
   const t = Date.now(), c = spawn(cmd[0], cmd.slice(1), { cwd: ROOT, env });
   let out = '';
@@ -101,6 +110,7 @@ const freePort = () => new Promise(r => { const s = net.createServer().listen(0,
 
 (async () => {
   let server;
+  leftovers();
   await all([...scripts], JOBS);
   if (web.length) {
     if (!env.BASE) {
