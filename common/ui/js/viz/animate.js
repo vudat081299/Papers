@@ -36,7 +36,7 @@
     return new Promise(function (ok) {
       var t0 = performance.now();
       (function step(now) {
-        var k = Math.min(1, (now - t0) / ms);
+        var k = Math.max(0, Math.min(1, (now - t0) / ms));      // khung hình đầu có thể mang mốc trước t0
         fn(from + (to - from) * ease(k));
         if (k < 1) requestAnimationFrame(step); else ok();
       })(t0);
