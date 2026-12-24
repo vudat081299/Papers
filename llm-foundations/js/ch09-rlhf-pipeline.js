@@ -50,8 +50,11 @@
   var kCtl = V.control(lab, { label: 'Step 2 · Answers to rank, K', min: 4, max: 9, step: 1, value: 4, fmt: String, onInput: function (v) { setK(v); } });
   var list = V.rank(rankPanel, items(st.rank), { label: 'Ranking, best first; the bar is the share of its pairs an answer wins', perCol: 5, hot: function (id, ids) { return id === ids[0]; },
     onChange: function (ids) { st.rank = ids; Kit.$$('.k-rank__m > i', list.el).forEach(function (b, i) { b.style.width = (100 * wins(i, ids.length)).toFixed(1) + '%'; }); paint(); } });
-  /* Mọi bề rộng: 5 hàng một cột, từ mục thứ 6 sang cột bên. */
-  Object.assign(list.el.style, { gridAutoFlow: 'column', gridAutoColumns: 'minmax(0, 1fr)', gridTemplateRows: 'repeat(5, minmax(' + (matchMedia('(pointer: coarse)').matches ? 54 : 42) + 'px, auto))' });
+  /* Mọi bề rộng: 5 hàng một cột, từ mục thứ 6 sang cột bên. K = 4: bốn hàng chia đều đúng chiều cao ấy, không để trống một hàng. */
+  var RH = matchMedia('(pointer: coarse)').matches ? 54 : 42;
+  Object.assign(list.el.style, { gridAutoFlow: 'column', gridAutoColumns: 'minmax(0, 1fr)' });
+  function rows() { list.el.style.gridTemplateRows = st.rank.length < 5 ? 'repeat(4, minmax(calc((' + 5 * RH + 'px + var(--s2)) / 4), auto))' : 'repeat(5, minmax(' + RH + 'px, auto))'; }
+  rows();
   var work = h('div', { style: 'display: grid; gap: var(--s3); margin-top: var(--s5)' },
     [lab, h('div', { class: 'k-viz__panels', style: '--k-panel-min: 280px' }, [rankPanel, pairPanel])]);
   stage.appendChild(arch); stage.appendChild(work);
@@ -70,7 +73,7 @@
     if (k === st.rank.length) return;
     var keep = st.rank.filter(function (l) { return LET.indexOf(l) < k; });
     LET.slice(0, k).forEach(function (l) { if (keep.indexOf(l) < 0) keep.push(l); });
-    st.rank = keep; list.set(items(keep)); meters(); paint();
+    st.rank = keep; list.set(items(keep)); rows(); meters(); paint();
   }
   /** Bảng tam giác: ô (hàng i, cột j > i) = cặp (thắng, thua). Khung cao cố định, ô co theo K. */
   function drawPairs() {
@@ -106,7 +109,7 @@
   }
   Kit.on('step', function (d) { if (d.el.id === 'rlhf-steps') { st.step = d.index + 1; paint(); } });
   q('[data-act=reset]').addEventListener('click', function () {
-    st.rank = RANK0.slice(); list.set(items(st.rank)); meters(); kCtl.set(4);
+    st.rank = RANK0.slice(); list.set(items(st.rank)); rows(); meters(); kCtl.set(4);
     if (Kit.stepper) Kit.stepper.go(q('#rlhf-steps'), 0);
     st.step = 1; paint();
   });
