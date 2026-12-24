@@ -269,31 +269,31 @@
               "label": "Forward and backward pass of one sigmoid neuron",
               "steps": [
                 {
-                  "title": "0 · Start",
+                  "title": "1 · Start",
                   "text": "Có input $x$, weight $w$, bias $b$ và đáp án $y$. Chưa tính gì."
                 },
-                {"title": "1 · Forward ×", "text": "Nhân: $wx$."},
-                {"title": "2 · Forward +", "text": "Cộng bias: $z = wx + b$."},
-                {"title": "3 · Forward σ", "text": "Sigmoid: $a = \\sigma(z)$."},
-                {"title": "4 · Forward loss", "text": "Loss: $L = \\frac12(a-y)^2$. Hết chiều xuôi."},
+                {"title": "2 · Forward ×", "text": "Nhân: $wx$."},
+                {"title": "3 · Forward +", "text": "Cộng bias: $z = wx + b$."},
+                {"title": "4 · Forward σ", "text": "Sigmoid: $a = \\sigma(z)$."},
+                {"title": "5 · Forward loss", "text": "Loss: $L = \\frac12(a-y)^2$. Hết chiều xuôi."},
                 {
-                  "title": "5 · Backward loss",
+                  "title": "6 · Backward loss",
                   "text": "Bắt đầu từ cuối: $\\partial L/\\partial L = 1$, rồi $\\partial L/\\partial a = a - y$."
                 },
                 {
-                  "title": "6 · Backward σ",
+                  "title": "7 · Backward σ",
                   "text": "Nhân với đạo hàm cục bộ của sigmoid $a(1-a)$: được $\\partial L/\\partial z$."
                 },
                 {
-                  "title": "7 · Backward +",
+                  "title": "8 · Backward +",
                   "text": "Nút cộng chuyền gradient nguyên vẹn cho cả hai nhánh: $\\partial L/\\partial(wx) = \\partial L/\\partial b = \\partial L/\\partial z$."
                 },
                 {
-                  "title": "8 · Backward ×",
+                  "title": "9 · Backward ×",
                   "text": "Nút nhân đổi chéo: $\\partial L/\\partial w = \\partial L/\\partial z\\cdot x$, $\\partial L/\\partial x = \\partial L/\\partial z\\cdot w$."
                 },
                 {
-                  "title": "9 · Update weights",
+                  "title": "10 · Update weights",
                   "text": "$w' = w - \\eta\\,\\partial L/\\partial w$, $b' = b - \\eta\\,\\partial L/\\partial b$; chạy forward lại để xem loss mới."
                 }
               ]
@@ -301,7 +301,7 @@
           ],
           "caption": [
             "Bấm Next → để đi từng bước (phím ← → cũng được); sửa $x, w, b, y, \\eta$ trong ô số để thử ví dụ khác.",
-            "**Để ý:** bước 1–4 giá trị (xanh) chảy xuôi tới loss; bước 5–8 gradient (cam) chảy ngược, và mỗi gradient = gradient bước trước × một đạo hàm cục bộ (chain rule).",
+            "**Để ý:** bước 2–5 giá trị (xanh) chảy xuôi tới loss; bước 6–9 gradient (cam) chảy ngược, và mỗi gradient = gradient bước trước × một đạo hàm cục bộ (chain rule).",
             {
               "type": "details",
               "summary": "How to read it",

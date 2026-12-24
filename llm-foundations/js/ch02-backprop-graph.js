@@ -1,6 +1,6 @@
 /* ch02-backprop-graph.js — "Đồ thị tính toán: forward rồi backward" (chương 02, mục #backprop-intuition).
-   Đồ thị: [x], [w] → (×) → wx; wx, [b] → (+) → z → (σ) → a; a, [y] → (½(a−y)²) → [L]. Stepper #bp-steps 10 bước (0 … 9):
-   1–4 forward (×, +, σ, loss), 5–8 backward (loss, σ, +, ×), 9 cập nhật w, b.
+   Đồ thị: [x], [w] → (×) → wx; wx, [b] → (+) → z → (σ) → a; a, [y] → (½(a−y)²) → [L]. Stepper #bp-steps 10 bước; st.step đếm từ 0:
+   1–4 forward (×, +, σ, loss), 5–8 backward (loss, σ, +, ×), 9 cập nhật w, b. Tiêu đề bước trên trang đánh số từ 1 cho khớp bộ đếm.
    Vẽ bằng V.graph: text = giá trị forward (c1), text2 = ∂L/∂(cạnh) (c2), nhãn tự tránh node và cạnh. Cạnh nối từ / tới một ô (x, w, b, y, L) không ghi
    giá trị vì ô đã ghi. Sân khấu < 600px: xếp dọc. Mỗi bước chỉ vá đồ thị; khung đổi cỡ mới dựng lại.
    Kiểm (data/02-learning.json, viz backprop-graph): z = 0.6, a = 0.6457, L = 0.0628; ∂L/∂a = −0.3543; ∂L/∂z = −0.0811;
@@ -13,7 +13,7 @@
   V.ui(fig, {
     head: V.ui.btns([{ label: 'Reset', act: 'reset', ghost: true }]),
     ui: [
-      ['div.k-controls', { style: 'grid-template-columns: repeat(auto-fit, minmax(90px, 1fr))' }].concat([['x', 'x'], ['w', 'w'], ['b', 'b'], ['y', 'Target y'], ['eta', 'Rate η']].map(function (p) {
+      ['div.k-controls', { style: '--k-control-min: 90px' }].concat([['x', 'x'], ['w', 'w'], ['b', 'b'], ['y', 'Target y'], ['eta', 'Rate η']].map(function (p) {
         return ['label.k-control', ['span.k-control__label', p[1]], ['input.k-input', { type: 'number', step: 0.1, value: D0[p[0]], 'data-in': p[0] }]];
       })),
       V.ui.readouts([['calc', 'This step'], ['loss', 'Loss'], ['check', 'Gradient check']])
@@ -103,7 +103,7 @@
       'w′ = ' + raw(p.w) + ' − ' + raw(p.eta) + ' × ' + par(+r.dW.toFixed(4)) + ' = ' + f4(r.w2) + ';  b′ = ' + f4(r.b2) + ';  new a = ' + f4(r.a2)
     ], s);
     put('loss', ['— (not computed yet)', f4(r.L), f4(r.L) + ' → ' + f4(r.L2)], s < 4 ? 0 : s < 9 ? 1 : 2);
-    put('check', ['— (after step 8)', '(L(w+ε) − L(w−ε)) / 2ε = ' + f4(r.fd) + (Math.abs(r.fd - r.dW) < 1e-6 ? ' ✓ matches' : '')], s < 8 ? 0 : 1);
+    put('check', ['— (after step 9)', '(L(w+ε) − L(w−ε)) / 2ε = ' + f4(r.fd) + (Math.abs(r.fd - r.dW) < 1e-6 ? ' ✓ matches' : '')], s < 8 ? 0 : 1);
   }
 
   Kit.on('step', function (d) { if (d.el === stepper) { st.step = d.index; draw(); } });
