@@ -58,17 +58,44 @@ Kit.define('sidebar', function (Kit) {
 
   /* ---------- cột trái của cả trang ---------- */
   function docked() { return getComputedStyle(document.body).getPropertyValue('--k-dock').trim() === '1'; }
+  /* Dòng đang đọc ở đầu màn: cột ẩn / hiện làm chữ xuống dòng lại, giữ đúng dòng ấy ở chỗ cũ tới khi hình vẽ lại xong. Trả về hàm canh lại. */
+  function pin() {
+    if (scrollY < 8) return function () { /* đang ở đầu trang */ };
+    var art = Kit.$('main .k-article') || Kit.$('main'), box = art && art.getBoundingClientRect(), y = Math.max(box ? box.top : 0, Kit.$('.k-nav') ? Kit.$('.k-nav').offsetHeight : 0) + 12, spot = null, part = 0;
+    // Đầu màn là một hình: hình co giãn theo bề rộng, nên giữ đúng tỉ lệ của hình ở chỗ ấy.
+    var fig = box && document.elementFromPoint(box.left + box.width / 2, y);
+    fig = fig && fig.closest('.k-viz');
+    if (fig) { spot = fig; part = (y - fig.getBoundingClientRect().top) / fig.offsetHeight; }
+    function at() { var b = spot.getBoundingClientRect(); return b.top + part * b.height; }
+    for (; box && !spot && y < innerHeight * .6; y += 14) {
+      var r = document.caretRangeFromPoint ? document.caretRangeFromPoint(box.left + 24, y) : null, n = r && r.startContainer;
+      if (n && n.nodeType === 3 && art.contains(n) && n.data.trim()) spot = r;
+      else if (!document.caretRangeFromPoint) { n = document.elementFromPoint(box.left + 24, y); if (n && n !== art && art.contains(n) && n.offsetHeight < innerHeight) spot = n; }
+    }
+    if (!spot) return function () { /* không có chữ để giữ */ };
+    var was = at(), end = performance.now() + 500, evs = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    function stop() { end = 0; evs.forEach(function (t) { removeEventListener(t, stop, true); }); }
+    return function fix() {
+      if (!end) return;
+      if (performance.now() > end) return stop();
+      var d = at() - was;
+      if (Math.abs(d) >= 1) scrollTo({ top: scrollY + d, behavior: 'instant' });
+      requestAnimationFrame(fix);
+      if (!fix.on) { fix.on = true; setTimeout(function () { evs.forEach(function (t) { if (end) addEventListener(t, stop, { capture: true, passive: true }); }); }); }
+    };
+  }
   /* Bố cục đổi một lần duy nhất (hình chỉ vẽ lại một lần), rồi nội dung trượt từ chỗ cũ sang chỗ mới. */
   function pageOff(s, off) {
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches, html = document.documentElement, inside = s.el.contains(document.activeElement);
     var parts = Kit.$$('body > .k-page, body > main, body > .k-footer > .k-footer__in');
     function left(p) { return p.getBoundingClientRect().left; }
-    var was = parts.map(left);
+    var was = parts.map(left), hold = pin();
     s.off = off;
     clearTimeout(s.timer);
     parts.concat(s.el).forEach(function (p) { if (p._kSlide) { p._kSlide.cancel(); p._kSlide = null; } });
     s.el.classList.toggle('is-leaving', off && !still);
     html.classList.toggle('k-side-off', off);
+    hold();
     if (!still) {
       html.classList.add('k-side-moving');
       parts.forEach(function (p, i) { var d = was[i] - left(p); if (d) p._kSlide = p.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], { duration: 260, easing: EASE }); });
