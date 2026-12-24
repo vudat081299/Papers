@@ -162,6 +162,18 @@ window.HUB = {
       keywords: 'ôn nhanh xem trước tóm tắt từng bài cheat sheet lộ trình thứ tự học'
     },
     {
+      section: 'data-science-path',
+      href: 'pages/probability-statistics.html',
+      key: 'p',
+      kind: 'Visual lab',
+      title: 'Probability & Statistics Visual Lab',
+      short: 'Probability & Statistics',
+      hint: 'Học bằng biểu đồ',
+      desc: 'Xác suất thống kê qua 73 bài, mỗi bài một biểu đồ kéo thử: từ xác suất cơ bản, phân phối, EDA tới kiểm định và đánh giá mô hình.',
+      tags: ['Bayes', 'Hypothesis Testing', 'ROC'],
+      keywords: 'xác suất thống kê toán math PMF PDF CDF histogram KDE box plot lag plot ACF Q-Q plot contour CLT bootstrap confidence interval khoảng tin cậy t-test ANOVA Chi-square A/B test p-value kiểm định giả thuyết confusion matrix TP FP TN FN precision recall calibration mô phỏng simulation'
+    },
+    {
       section: 'master-thesis',
       href: 'masters-degree/research-proposal-project/research-proposal-project.html',
       key: 'r',

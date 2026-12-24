@@ -13,7 +13,7 @@ chủ đề dựa trên bài báo gốc. File này chỉ ghi luật áp cho mọ
 | `md-annotate/` | app chép nguyên | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
 | `masters-degree/` | trang chép nguyên | 8 project cao học (môn học, đồ án, luận văn, lịch học); luật riêng ở `CLAUDE.md` trong từng thư mục con |
 | `web-builder/` | CSS chép nguyên | chỉ `web-builder.css`, ba trang của `masters-degree/` link vào |
-| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng |
+| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), không cần tài liệu riêng; riêng `probability-statistics` là trang chép nguyên |
 | `common/ui/` | kit | UI dùng chung; API ở `common/ui/README.md`; định dạng nội dung ở `common/ui/CONTENT-SCHEMA.md` |
 | `kit.html` | trang mẫu | mỗi component một mục, bản chạy + HTML để chép |
 | `templates/` | khuôn | `chapter.html` (khung) + `chapter.json` (nội dung) |
@@ -44,16 +44,18 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 - Đổi cấu trúc mà không đổi chữ (tách nội dung, đổi khối, sửa renderer): chụp `node tools/snapshot-text.cjs <dir> <trang>` trước và sau,
   `node tools/compare-snapshots.cjs <trước> <sau>` phải sạch (chỉ khác khoảng trắng; thời gian đọc là ghi chú).
 
-## Phần chép nguyên (step-planner, md-annotate, masters-degree, web-builder)
+## Phần chép nguyên (step-planner, md-annotate, masters-degree, web-builder, pages/probability-statistics)
 
 - Chép nguyên từ `vudat081299.github.io`: `step-planner/`, `md-annotate/` ở commit `da6529a`; `masters-degree/`, `web-builder/web-builder.css`
   ở commit `844b179`. Luật của chúng ở `CLAUDE.md` trong thư mục.
+- `pages/probability-statistics.html`, `pages/data/probability-statistics.json`, `pages/tools/verify-probability-statistics.py` cũng ở commit `844b179`;
+  chỉ đổi chữ thương hiệu trên thanh trên thành `Papers`. Sửa trang thì chạy `python3 pages/tools/verify-probability-statistics.py`.
 - `masters-degree/`: không chép `data-science-roadmap/LEARNING-LOG.md` (nhật ký riêng, repo nguồn cũng chặn khỏi site) và `__pycache__/`.
 - Tài liệu trong `masters-degree/` nhắc cổng, hook, `pages/tools/` của repo nguồn: những thứ đó không có ở đây.
 - Không áp luật kit, nội dung JSON theo `CONTENT-SCHEMA.md`, luật `libs.js` / `Kit.lib`, không `DECISIONS.md`.
 - Đồng bộ bằng cách chép lại từ repo nguồn (`cp -a`). Không sửa tay, trừ khi sửa một đường dẫn bị hỏng do đổi chỗ.
 - Chúng giữ link CDN riêng: `md-annotate` tải marked, DOMPurify từ cdnjs và font từ Google Fonts; `step-planner` tải font từ Google Fonts;
-  `masters-degree` tải font từ Google Fonts, KaTeX từ jsDelivr.
+  `masters-degree`, `pages/probability-statistics.html` tải font từ Google Fonts, KaTeX từ jsDelivr.
 - Mỗi app, mỗi trang của `masters-degree/` có mục trong `data/collection.js`; link về trang chủ của chúng trỏ về trang chủ này.
 
 ## Bộ tài liệu của một thư mục

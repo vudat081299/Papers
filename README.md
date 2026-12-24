@@ -16,7 +16,7 @@ Live: <https://vudat081299.github.io/Papers/>
 | `md-annotate/` | app chép nguyên: nhận xét lên văn bản markdown, gom thành prompt (có bộ tài liệu riêng) |
 | `masters-degree/` | trang cao học chép nguyên từ `vudat081299.github.io`: ghi chép môn, đồ án, luận văn, lịch học |
 | `web-builder/` | `web-builder.css`, CSS mà ba trang của `masters-degree/` dùng |
-| `pages/` | chỗ cho page một file HTML (chưa có); chữ ở `pages/data/<tên>.json` |
+| `pages/` | page một file HTML (`probability-statistics.html`: xác suất thống kê, chép nguyên); chữ ở `pages/data/<tên>.json` |
 | `common/ui/` | UI kit dùng chung: CSS, JS, glossary, helper vẽ hình — tài liệu: [`common/ui/README.md`](common/ui/README.md) |
 | `kit.html` | trang mẫu sống của mọi component |
 | `templates/` | khuôn trang: `chapter.html` (khung) + `chapter.json` (chữ) |
