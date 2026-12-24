@@ -1,0 +1,10 @@
+/* ENERGY PROFILE — đường năng lượng, mũi tên Ea (màu nhấn) và ΔH (chàm). JS: js/energy.js */
+.k-chem-energy { --k-reserve: 755px; }
+.k-svg .k-chem-energy__line { fill: none; stroke: var(--viz-3); stroke-width: 1.6; stroke-dasharray: 5 4; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+.k-svg .k-chem-energy__line.is-on { stroke: var(--c1); stroke-width: 2.5; stroke-dasharray: none; opacity: 1; }
+.k-svg .k-chem-energy__ref { stroke: var(--viz-axis); stroke-width: 1; stroke-dasharray: 3 4; }
+.k-svg text.k-chem-energy__name { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.k-svg text.k-chem-energy__val { fill: var(--c); font-size: 12.5px; font-weight: 700; }
+.k-svg :is(text.k-chem-energy__name, text.k-chem-energy__val) { paint-order: stroke; stroke: var(--viz-card); stroke-width: 4px; stroke-linejoin: round; }
+.k-chem-energy__pick { padding: var(--s3) var(--s4); border-top: 1px solid var(--line-2); }
+@media (max-width: 640px) { .k-chem-energy { --k-reserve: 832px; } }

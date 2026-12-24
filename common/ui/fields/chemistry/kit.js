@@ -7,7 +7,8 @@
     { name: 'periodic', deps: ['chem-core'] },
     { name: 'molecule', files: ['js/smiles.js', 'js/molecule.js'], deps: ['chem-core'] },
     { name: 'equation', deps: ['chem-core'] },
-    { name: 'electrons', deps: ['chem-core'] }
+    { name: 'electrons', deps: ['chem-core'] },
+    { name: 'energy', deps: ['chem-core'] }
   ],
   thumbs: true
 });

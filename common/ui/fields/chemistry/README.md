@@ -133,3 +133,29 @@ Dùng khi giảng thứ tự điền electron, electron độc thân, ngoại l�
 - Cấu hình nguyên tử lấy theo NIST, không suy từ quy tắc; nguyên tố lệch quy tắc n + ℓ thì hình tự nói lệch ở đâu.
 - Cấu hình ion do kit suy ra: ion dương mất electron ở n lớn nhất trước. Đúng với ion thường gặp ở phổ thông.
 - Từ Z = 104 trở đi là cấu hình dự đoán.
+
+### Energy profile — `css/energy.css`, `js/energy.js` <!-- #energy -->
+
+Demo: [kits/chemistry.html#energy](../../../../kits/chemistry.html#energy)
+
+Dùng cho Ea, ΔH, vai trò của xúc tác, bước quyết định tốc độ.
+
+```html
+<figure class="k-viz k-chem-energy">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Energy profile</span>An endothermic reaction</h3></header>
+  <script type="application/json">
+  { "paths": [{ "label": "Direct", "points": [{ "e": 0, "label": "A" }, 95, { "e": 40, "label": "B" }] }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `paths` | một tới ba đường, mỗi đường có `label`, `points` |
+| `points` | xen kẽ đáy, đỉnh, đáy: chất đầu, trạng thái chuyển tiếp, (chất trung gian, trạng thái chuyển tiếp,) sản phẩm. Mỗi điểm là một số, hoặc `{ "e", "label", "text" }` |
+| `unit` | mặc định `kJ/mol` |
+| `temperature` | `[thấp, cao]` của thanh nhiệt độ, tính bằng K; chỉ có khi từ hai đường |
+
+- Các đường phải chung mức đầu, mức cuối: xúc tác không đổi ΔH. Sai thì hình báo lỗi.
+- Ea lấy theo bước khó nhất của chiều đang xem. Tỉ số tốc độ là exp(ΔEa / RT), coi hệ số A bằng nhau; cần `unit` là kJ/mol.
+- Số liệu H₂O₂ trong ví dụ: Ea 76 kJ/mol khi không xúc tác, 57 kJ/mol khi có I⁻ ([Univ. of Iowa, Chem 1120](https://pressbooks.uiowa.edu/chem1120/)); ΔH = −98 kJ/mol H₂O₂.

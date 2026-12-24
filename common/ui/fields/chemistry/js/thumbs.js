@@ -1,7 +1,7 @@
 /* fields/chemistry/js/thumbs.js — hình thu nhỏ của các component Chemistry, 200 × 128, cùng nét với js/components/gallery-thumbs.js (Kit.thumbs.add). */
 Kit.thumbs.add(function (d) {
   'use strict';
-  var R = d.R, C = d.C, P = d.P, D = d.D, tb = d.tb, card = d.card, map = d.map, rep = d.rep, seq = d.seq;
+  var R = d.R, C = d.C, P = d.P, D = d.D, tb = d.tb, card = d.card, dot = d.dot, fade = d.fade, arrow = d.arrow, map = d.map, rep = d.rep, seq = d.seq;
   return {
     'chem-periodic': function () {   // đúng dáng bảng 18 cột; Fe đang chọn, thẻ chi tiết ở chỗ trống phía trên
       var s = '', q = 9.6, x0 = 14, y0 = 13;
@@ -36,6 +36,11 @@ Kit.thumbs.add(function (d) {
       function spin(x, y, up, c) { var t = up ? -1 : 1; return P(D('M', x, y - 4.2 * t, 'V', y + 4.2 * t, 'M', x - 2, y + 2 * t, 'L', x, y + 4.2 * t, 'L', x + 2, y + 2 * t), { s: c, w: 1.4 }); }
       function row(x, y, n, k) { return tb(x - 9, y + 6.5, 6, k ? 'ink' : 'mute', 2.4) + rep(n, function (i) { var a = k > i, b = k > n + i, c = x + i * q; return R(c + .5, y + .5, q - 1, 12, 2.4, { f: 'card', s: k ? 'g3' : 'grid', w: 1 }) + (a ? spin(c + (b ? 4.9 : 7), y + 6.5, true, b ? 'g4' : 'a') : '') + (b ? spin(c + 9.4, y + 6.5, false, 'g4') : ''); }); }
       return '<g stroke-linecap="round" stroke-linejoin="round">' + d.arrow(18, 113, 18, 15, 'axis', 1.1, 5) + row(34, 99, 1, 2) + row(34, 74, 1, 2) + row(62, 70, 3, 6) + row(34, 49, 1, 2) + row(62, 45, 3, 6) + row(34, 24, 1, 1) + row(62, 16, 3, 0) + row(116, 20, 5, 5) + '</g>' + card(116, 76, 70, 36, 5) + tb(123, 86, 14, 'mute') + tb(123, 100, 20, 'ink', 7) + tb(156, 101, 23);
+    },
+    'chem-energy': function () {   // đường không xúc tác và có xúc tác, Ea màu nhấn, ΔH ở sản phẩm
+      function hill(t) { return D('M', 18, 74, 'H', 40, 'C', 62, 74, 66, t, 92, t, 'C', 122, t, 124, 100, 150, 100, 'H', 184); }
+      return P(hill(22) + 'V114H18Z', { f: d.fade('g4', .22, .02) }) + map([38, 56, 92], function (y) { return P(D('M', 16, y, 'H', 186), { s: 'grid', w: .75 }); }) + P('M16 12V114H186', { s: 'axis', w: 1 }) +
+        P(hill(44), { s: 'g3', w: 1.5, da: '4 3', k: 'k-th-flow' }) + P(D('M', 40, 74, 'H', 176), { s: 'axis', w: .9, da: '2.5 3' }) + P(hill(22), { s: 'g4', w: 2.3 }) + d.arrow(92, 74, 92, 26, 'a', 1.7, 6) + d.arrow(168, 74, 168, 98, 'g5', 1.6, 6) + tb(99, 56, 14, 'a', 3.4) + tb(24, 83, 14, 'ink') + tb(160, 107.5, 20, 'ink') + dot(40, 74, 3.2) + dot(92, 22, 3.8, 'a') + dot(150, 100, 3.2);
     }
   };
 });
