@@ -12,8 +12,10 @@ body > * { flex-shrink: 0; }
 .k-page--wide { max-width: var(--wide); }
 .k-main { min-width: 0; }
 .k-article > * + * { margin-top: 0; }
+/* .k-toc đứng cuối .k-page: file HTML dài thì trình duyệt vẽ lần đầu khi chưa đọc tới nó. Lúc còn đọc dở (sau .k-page chưa có gì; :last-child không khớp khi trang còn đọc dở),
+   coi như có mục lục để cột chữ đứng đúng chỗ ngay; trừ trang chắc chắn không có (--wide, hoặc cột trái là mục lục). */
 @media (min-width: 1100px) {
-  .k-page:has(> .k-toc) {
+  .k-page:has(> .k-toc), html:not(.k-ready) .k-page:not(:has(+ *), .k-page--wide, .k-sidebar[data-k-page=toc] ~ .k-page) {
     grid-template-columns: minmax(0, var(--measure)) var(--toc-w);
     max-width: calc(var(--measure) + var(--toc-w) + var(--gap) + 2 * var(--pad));
   }

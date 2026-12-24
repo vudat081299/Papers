@@ -59,7 +59,7 @@ Kit.define('content', function (Kit) {
         if (j > 0) {
           var raw = s.slice(i + 2, j), bar = raw.indexOf('|');
           var key = bar >= 0 ? raw.slice(0, bar) : null, txt = bar >= 0 ? raw.slice(bar + 1) : raw;
-          sub = el('span', { class: 'term', 'data-term': key != null ? key : Kit.slug(txt) });
+          sub = el('span', { class: 'term', 'data-term': key != null ? key : Kit.slug(txt), lang: 'en' });
           parse(txt, 0, null, sub);
           flush(); frag.appendChild(sub); i = j + 2; continue;
         }
