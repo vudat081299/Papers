@@ -32,12 +32,14 @@ Kit.define('specimen', function (Kit) {
     return (s || '').split(/((?:[\w-]+\/)+)/).filter(Boolean).map(function (t) { return /\/$/.test(t) ? Kit.h('span', { class: 'k-specimen__dir' }, t) : t; });
   }
   var CODE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></svg>';
-  /* Khung code đóng mở bằng btn; chữ chỉ dựng khi mở lần đầu. */
+  /* Khung code đóng mở bằng btn; chữ chỉ dựng khi mở lần đầu. text: chuỗi, hoặc hàm khi chữ còn đổi (panel._kSync dựng lại). */
   function codePanel(btn, text, onToggle) {
-    var id = Kit.uid('k-spec'), code, panel = Kit.h('div', { class: 'k-specimen__code', id: id, hidden: true, 'data-lines': text.split('\n').length });
+    var id = Kit.uid('k-spec'), code, now = typeof text === 'function' ? text : function () { return text; };
+    var panel = Kit.h('div', { class: 'k-specimen__code', id: id, hidden: true, 'data-lines': now().split('\n').length });
+    panel._kSync = function () { if (code) { code.firstChild.textContent = now(); code.scrollTop = 0; } };
     btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', id);
     btn.addEventListener('click', function () {
-      if (!code) { code = Kit.h('pre', { tabindex: 0 }, Kit.h('code', null, text)); panel.appendChild(code); }
+      if (!code) { code = Kit.h('pre', { tabindex: 0 }, Kit.h('code', null, now())); panel.appendChild(code); }
       panel.hidden = !panel.hidden;
       btn.setAttribute('aria-expanded', String(!panel.hidden));
       if (onToggle) onToggle(!panel.hidden);
@@ -69,13 +71,17 @@ Kit.define('specimen', function (Kit) {
     box.appendChild(stage);
     var bar = Kit.h('div', { class: 'k-specimen__bar' }, Kit.h('span', { class: 'k-specimen__files', title: files }, paths(files)));
     box.appendChild(bar);
-    if (off || rows.length) return;
+    if (!off && !rows.length) tools(box, bar, text);
+  }
+  /* Nút HTML, nút Copy ở cuối thanh dưới, khung code dưới thanh. Trả về khung code. */
+  function tools(box, bar, text) {
     var btn = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', html: 'HTML' + Kit.icon('chev') });
     var panel = codePanel(btn, text, function (open) { box.classList.toggle('is-open', open); });
     bar.appendChild(btn);
-    bar.appendChild(Kit.codeBlock.copyButton(function () { return text; }));
+    bar.appendChild(Kit.codeBlock.copyButton(function () { return typeof text === 'function' ? text() : text; }));
     box.appendChild(panel);
+    return panel;
   }
   function all(root) { Kit.$$('.k-specimen', root).forEach(build); }
-  return { init: function () { all(); }, mount: all, build: build };
+  return { init: function () { all(); }, mount: all, build: build, tools: tools, paths: paths };
 });

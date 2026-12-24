@@ -16,6 +16,7 @@
   var MANIFEST = [
     { name: 'content', files: ['js/components/content.js'], sel: '[data-k-content]' },   // chạy trước, riêng (xem boot)
     { name: 'specimen', files: ['js/components/code-block.js', 'js/components/specimen.js'], sel: '.k-specimen' },   // trước mọi component khác: chép HTML khi chưa ai dựng gì
+    { name: 'preview', files: ['js/components/preview.js'], sel: '[data-k-preview]', deps: ['specimen', 'modal'] },
     { name: 'markdown', files: ['js/components/markdown.js'], sel: '[data-k-markdown]' },
     { name: 'code-block', files: ['js/components/code-block.js'], sel: '.k-codeblock' },
     { name: 'ui-thumbs', files: ['js/components/gallery-thumbs.js', 'js/components/ui-thumbs.js'], sel: '[data-k-gallery], [data-k-index=tiles]' },

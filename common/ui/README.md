@@ -79,6 +79,7 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | markdown | `[data-k-markdown]` | `js/components/markdown.js` |
 | code-block | `.k-codeblock` | `js/components/code-block.js` |
 | specimen | `.k-specimen` — trước mọi component khác, để chép HTML khi chưa ai dựng gì | `js/components/code-block.js`, `js/components/specimen.js` |
+| preview | `[data-k-preview]` | `js/components/preview.js` |
 | section-index | `[data-k-index]` | `js/components/section-index.js` |
 | theme | luôn | `js/components/theme.js` |
 | glossary | `.term`, `[data-term]`, `[data-k-glossary-list]` | `glossary/core.js`, `glossary/common-terms.js` |
@@ -280,30 +281,80 @@ Khung của một trang: thanh trên, cột đọc, mục lục, mục, chuyển
 
 Demo: [kit.html#shell](../../kit.html#shell)
 
-Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên phải, chân trang.
+Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên phải, chân trang. Cả file, lưu vào `pages/` là chạy
+(bản mẫu: `demo/shell.html`; có cột trái: `demo/shell-sidebar.html`):
 
 ```html
-<a class="k-skip" href="#main">Skip to content</a>
-<header class="k-nav">
-  <nav class="k-nav__in" aria-label="Primary">
-    <a class="k-brand" href="…"><span class="k-brand__mark" aria-hidden="true"></span><span>Papers</span><span class="k-brand__sub">/ Page</span></a>
-    <ul class="k-nav__links"><li><a class="k-nav__link" href="…">Roadmap</a></li>
-      <li><button class="k-nav__link" type="button" data-k-nav-toggle>Chapters …</button></li></ul>
-    <span class="k-nav__spacer"></span>
-    <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Toggle light / dark theme">…</button>
-    <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu">…</button>
-  </nav>
-  <div class="k-nav__panel" hidden><div class="k-nav__panel-in">
-    <ul class="k-nav__panel-links">…link lặp lại cho điện thoại…</ul>
-    <ol class="k-nav__chapters" data-k-chapters></ol>
-  </div></div>
-  <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
-</header>
-<div class="k-page">
-  <main class="k-main" id="main"><article class="k-article">…</article></main>
-  <aside class="k-toc" data-k-toc></aside>
-</div>
-<footer class="k-footer"><div class="k-footer__in">…</div></footer>
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Photosynthesis — Biology</title>
+  <meta name="description" content="Lá cây đổi ánh sáng thành đường như thế nào.">
+  <link rel="stylesheet" href="../common/ui/kit.css">
+  <script src="../common/ui/kit.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+
+  <header class="k-nav">
+    <nav class="k-nav__in" aria-label="Primary">
+      <a class="k-brand" href="../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Biology</span><span class="k-brand__sub">/ Plants</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="lessons.html">Lessons</a></li>
+        <li><a class="k-nav__link" href="glossary.html">Glossary</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Dark theme"></button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu"></button>
+    </nav>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="lessons.html">Lessons</a></li>
+          <li><a class="k-nav__link" href="glossary.html">Glossary</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article">
+        <header class="k-hero">
+          <p class="k-eyebrow">Lesson 02</p>
+          <h1 lang="en">Photosynthesis</h1>
+          <p class="k-hero__lead">Lá cây dùng ánh sáng để ghép nước và CO₂ thành đường.</p>
+        </header>
+        <section class="k-section" id="recipe">
+          <div class="k-section__head"><h2 lang="en">The recipe</h2></div>
+          <p>Nội dung của mục.</p>
+          <h3 lang="en">Where it happens</h3>
+          <p>Nội dung của mục con.</p>
+        </section>
+        <section class="k-section" id="stages">
+          <div class="k-section__head"><h2 lang="en">Two stages</h2></div>
+          <p>Nội dung của mục.</p>
+        </section>
+        <nav class="k-pager" aria-label="Lessons">
+          <a class="k-pager__prev" href="leaf.html"><span>← Previous</span><b lang="en">Leaves</b></a>
+          <a class="k-pager__next" href="respiration.html"><span>Next →</span><b lang="en">Respiration</b></a>
+        </nav>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">Biology · Plants</span>
+    <nav aria-label="Footer"><a href="lessons.html">Lessons</a><a href="glossary.html">Glossary</a></nav>
+  </div></footer>
+</body>
+</html>
 ```
 
 **Tuỳ chọn**
@@ -311,11 +362,11 @@ Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên 
 | Markup | Effect |
 |---|---|
 | `nav.k-nav__in[aria-label=Primary]` | landmark điều hướng chính (trang cũ dùng `div.k-nav__in` thì kit tự gắn `role=navigation`) |
-| `data-k-nav-toggle` | mở / đóng `.k-nav__panel`; Esc, bấm ra ngoài thì đóng |
+| `data-k-nav-toggle` | mở / đóng `.k-nav__panel`; Esc, bấm ra ngoài thì đóng. `.k-nav__menu-btn`, nút theme để trống thì kit tự vẽ biểu tượng |
 | `[data-k-chapters]` | điền danh sách chương từ `window.COURSE` |
 | `.k-progress` | vạch tiến độ đọc 2px (`--k-progress` 0–1 trên `<html>`), chỉ hiện ≥ 1100px |
 | `aside.k-sidebar[data-k-page]` | tuỳ chọn: cột trái của cả trang (mục Page sidebar); khi ấy bỏ nút Menu |
-| `.k-page--wide` | bỏ cột đọc hẹp |
+| `.k-page--wide` | rộng 1240px, cho trang không có mục lục |
 | `.k-wrap` | khổ rộng cho trang không có mục lục |
 
 - ≤ 760px: link ngang ẩn, nút Menu hiện; trang có mục lục thì bảng Menu có thêm nút `On this page`.
@@ -329,7 +380,7 @@ Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên 
 
 Demo: [kit.html#sidebar](../../kit.html#sidebar)
 
-Dùng cho cột trái của cả trang: danh sách chương, danh mục, mục lục dài. Một thẻ, ngay sau thanh trên, con trực tiếp của `body`; kit dựng danh sách,
+Tuỳ chọn, cho trang cần một danh sách dài luôn ở bên trái: danh sách chương, danh mục, mục lục dài. Một thẻ, ngay sau thanh trên, con trực tiếp của `body`; kit dựng danh sách,
 nút ẩn / hiện, tấm trượt.
 
 ```html
@@ -1429,15 +1480,16 @@ Quy ước trong file `.md` (GitHub vẫn đọc được):
 - Nạp xong phát `markdown-ready {mount}`, dựng lại mục lục.
 - API: `Kit.markdown.render(mount)` → Promise; `Kit.markdown.reveal(id)` mở tab chứa neo rồi cuộn tới; `Kit.markdown.find(text)`.
 
-### Docs components — `specimen`, `token-sheet`, `section-index` <!-- #section-index #specimen -->
+### Docs components — `specimen`, `preview`, `token-sheet`, `section-index` <!-- #section-index #specimen #preview -->
 
-Demo: [kit.html#section-index](../../kit.html#section-index) · [kit.html#tokens](../../kit.html#tokens)
+Demo: [kit.html#section-index](../../kit.html#section-index) · [kit.html#shell](../../kit.html#shell) · [kit.html#tokens](../../kit.html#tokens)
 
 Dùng cho trang mẫu của kit (`kit.html`).
 
 ```html
 <div class="k-specimen" data-files="css/components/button.css">…markup mẫu…</div>
 <div data-k-tokens="--bg --ink" data-kind="color"></div>
+<div data-k-preview><a href="common/ui/demo/shell.html">Contents only</a><a href="common/ui/demo/shell-sidebar.html">With sidebar</a></div>
 <nav data-k-index aria-label="Components"></nav>
 ```
 
@@ -1451,11 +1503,16 @@ Dùng cho trang mẫu của kit (`kit.html`).
 | `data-demo-*`, `[data-demo-only]` | thuộc tính, phần tử không vào đoạn chép |
 | `data-with="a.js b.js"` | file dữ liệu / JS mà mẫu cần, thành `<script src>` ở cuối đoạn chép |
 | `div[data-k-tokens="--bg --ink"][data-kind="color\|size\|space\|radius"]` | mẫu và giá trị thật của token; `data-sample` đổi chữ mẫu |
+| `div[data-k-preview]` > `a[href]`… | xem thử cả trang trong khung: Desktop, Tablet, Phone; hai link trở lên thì có nút chọn trang; HTML là cả file. Chỉ nạp khi khung hiện ra |
+| `data-size="desktop\|tablet\|phone"`, `--k-preview-h` | khổ ban đầu (trống: tự chọn theo bề rộng khung); chiều cao khung |
+| `<html data-k-sandbox>` | trang mẫu trong khung: không ghi `localStorage`, theo theme trang ngoài, link sang trang khác không chạy |
 | `div[data-k-tokens="menu search"][data-kind="icon"]` | biểu tượng của `Kit.icon` |
 | `nav[data-k-index][aria-label]` | mục lục nhóm, dựng từ `section.k-section--group` (h2) và các `section[id]` con (h3), ô gallery |
 | `nav[data-k-index="tiles"]` | như trên, mỗi nhóm một ô có hình (`data-thumb` của nhóm) và số mục |
 
 `kit.html` chỉ dùng component của kit: không `<style>`, không class riêng. Thiếu gì thì thêm vào kit.
+- File cho `data-k-preview`: `<!-- demo: … -->`, `data-k-sandbox`, `data-k-content` không vào đoạn chép; khối `<!-- starter … starter -->` thành nội dung khởi đầu.
+
 
 ## Page data <!-- #page-data -->
 

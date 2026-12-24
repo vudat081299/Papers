@@ -1,0 +1,73 @@
+<!doctype html>
+<!-- demo: trang mẫu của ô Page shell trong kit.html (js/components/preview.js nạp vào khung và lấy chính file này làm đoạn HTML để chép: bỏ ghi chú "demo", data-k-sandbox, data-k-content; mở phần "starter"). Chữ của bài: shell.json. Bản có cột trái: shell-sidebar.html -->
+<html lang="vi" data-k-sandbox>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f6f3">
+  <title>Photosynthesis — Biology</title>
+  <meta name="description" content="Lá cây đổi ánh sáng thành đường như thế nào.">
+  <link rel="stylesheet" href="../kit.css">
+  <script src="../kit.js"></script>
+</head>
+<body>
+  <a class="k-skip" href="#main">Skip to content</a>
+
+  <header class="k-nav">
+    <nav class="k-nav__in" aria-label="Primary">
+      <a class="k-brand" href="../index.html"><span class="k-brand__mark" aria-hidden="true"></span><span>Biology</span><span class="k-brand__sub">/ Plants</span></a>
+      <ul class="k-nav__links">
+        <li><a class="k-nav__link" href="lessons.html">Lessons</a></li>
+        <li><a class="k-nav__link" href="glossary.html">Glossary</a></li>
+      </ul>
+      <span class="k-nav__spacer"></span>
+      <button class="k-icbtn k-icbtn--ghost k-theme" type="button" data-k-theme aria-label="Dark theme"></button>
+      <button class="k-icbtn k-icbtn--ghost k-nav__menu-btn" type="button" data-k-nav-toggle aria-label="Menu"></button>
+    </nav>
+    <div class="k-nav__panel" hidden>
+      <div class="k-nav__panel-in">
+        <ul class="k-nav__panel-links">
+          <li><a class="k-nav__link" href="lessons.html">Lessons</a></li>
+          <li><a class="k-nav__link" href="glossary.html">Glossary</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="k-progress" aria-hidden="true"><span class="k-progress__bar"></span></div>
+  </header>
+
+  <div class="k-page">
+    <main class="k-main" id="main">
+      <article class="k-article" data-k-content="shell.json">
+        <!-- starter
+        <header class="k-hero">
+          <p class="k-eyebrow">Lesson 02</p>
+          <h1 lang="en">Photosynthesis</h1>
+          <p class="k-hero__lead">Lá cây dùng ánh sáng để ghép nước và CO₂ thành đường.</p>
+        </header>
+        <section class="k-section" id="recipe">
+          <div class="k-section__head"><h2 lang="en">The recipe</h2></div>
+          <p>Nội dung của mục.</p>
+          <h3 lang="en">Where it happens</h3>
+          <p>Nội dung của mục con.</p>
+        </section>
+        <section class="k-section" id="stages">
+          <div class="k-section__head"><h2 lang="en">Two stages</h2></div>
+          <p>Nội dung của mục.</p>
+        </section>
+        starter -->
+        <nav class="k-pager" aria-label="Lessons">
+          <a class="k-pager__prev" href="leaf.html"><span>← Previous</span><b lang="en">Leaves</b></a>
+          <a class="k-pager__next" href="respiration.html"><span>Next →</span><b lang="en">Respiration</b></a>
+        </nav>
+      </article>
+    </main>
+    <aside class="k-toc" data-k-toc></aside>
+  </div>
+
+  <footer class="k-footer"><div class="k-footer__in">
+    <span lang="en">Biology · Plants</span>
+    <nav aria-label="Footer"><a href="lessons.html">Lessons</a><a href="glossary.html">Glossary</a></nav>
+  </div></footer>
+</body>
+</html>

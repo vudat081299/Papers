@@ -1,0 +1,139 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": [
+    "Lesson 02",
+    "Inside a plant"
+   ],
+   "title": "Photosynthesis",
+   "lead": "Lá cây dùng ánh sáng để ghép nước và CO₂ thành đường. Oxy ta thở là phần thừa của việc ấy."
+  },
+  {
+   "type": "tldr",
+   "big": "Ánh sáng tách nước, lấy năng lượng ra; năng lượng ấy ghép CO₂ thành đường.",
+   "items": [
+    "Diễn ra trong lục lạp, chủ yếu ở lá.",
+    "Hai chặng: chặng cần sáng, rồi chặng dựng đường.",
+    "Oxy thoát ra đến từ nước, không phải từ CO₂."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "recipe",
+   "title": "The recipe",
+   "blocks": [
+    "Sáu phân tử CO₂ và sáu phân tử nước, thêm ánh sáng, cho một phân tử glucose và sáu phân tử oxy:",
+    {
+     "type": "callout",
+     "kind": "note",
+     "title": "Overall reaction",
+     "blocks": [
+      "6 CO₂ + 6 H₂O + ánh sáng → C₆H₁₂O₆ + 6 O₂"
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "where",
+     "text": "Where it happens"
+    },
+    "Trong tế bào lá có nhiều lục lạp. Mỗi lục lạp chứa các chồng màng mỏng gọi là thylakoid, ngâm trong chất nền gọi là stroma.",
+    {
+     "type": "h3",
+     "id": "green",
+     "text": "Why leaves look green"
+    },
+    "Chất diệp lục hấp thụ mạnh ánh sáng xanh lam và đỏ. Ánh sáng lục bị hấp thụ ít hơn, phần dội lại đi vào mắt ta nên lá có màu xanh."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "stages",
+   "title": "Two stages",
+   "blocks": [
+    {
+     "type": "flow",
+     "arrows": true,
+     "items": [
+      {
+       "title": "Light reactions",
+       "text": "Màng thylakoid: tách nước, nạp năng lượng vào ATP và NADPH."
+      },
+      {
+       "title": "Calvin cycle",
+       "text": "Stroma: dùng ATP và NADPH để ghép CO₂ thành đường."
+      }
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "light",
+     "text": "Light reactions"
+    },
+    "Diệp lục nhận ánh sáng và đẩy electron lên mức năng lượng cao. Nước bị tách để bù electron đã mất, và oxy thoát ra ngoài.",
+    {
+     "type": "h3",
+     "id": "calvin",
+     "text": "Calvin cycle"
+    },
+    "Enzyme rubisco gắn CO₂ vào một phân tử có sẵn trong stroma. Chặng này không dùng ánh sáng trực tiếp, nhưng cần ATP và NADPH do chặng trước làm ra.",
+    {
+     "type": "details",
+     "summary": "How much energy one sugar costs",
+     "blocks": [
+      "Ghép sáu CO₂ thành lượng đường bằng một glucose cần 18 ATP và 12 NADPH."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "limits",
+   "title": "What sets the speed",
+   "blocks": [
+    "Quang hợp chạy nhanh bằng yếu tố đang thiếu nhất. Thêm sáng không giúp gì khi CO₂ đã là chỗ nghẽn.",
+    {
+     "type": "table",
+     "sheet": true,
+     "variants": [
+      "compact"
+     ],
+     "head": [
+      "Factor",
+      "Effect"
+     ],
+     "rows": [
+      [
+       "Light",
+       "Tăng tới một mức rồi đi ngang."
+      ],
+      [
+       "CO₂",
+       "Tăng tới một mức rồi đi ngang."
+      ],
+      [
+       "Temperature",
+       "Nhanh nhất ở một khoảng vừa phải; quá nóng thì enzyme làm việc kém đi."
+      ]
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "dry",
+     "text": "Hot and dry places"
+    },
+    "Lá phải mở lỗ khí để lấy CO₂, và mất nước qua chính lỗ ấy. Xương rồng mở lỗ khí ban đêm, cất CO₂ lại, ban ngày đóng lỗ khí và dùng dần."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "matters",
+   "title": "Why it matters",
+   "blocks": [
+    "Gần như mọi chuỗi thức ăn bắt đầu từ đường do quang hợp làm ra. Than và dầu mỏ cũng là năng lượng ấy, do sinh vật cổ để lại.",
+    "{small|Nguồn: OpenStax, {en|Biology 2e}, chương 8.}"
+   ]
+  }
+ ]
+}

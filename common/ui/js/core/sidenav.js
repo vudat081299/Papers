@@ -121,7 +121,7 @@
     var kind = el.getAttribute('data-k-page'), C = window.COURSE, ul = Kit.$(':scope > ul', el);
     col = el;
     key = 'k-side:' + (kind === 'course' && C ? C.root : ul ? '' : location.pathname);
-    try { memo = JSON.parse(sessionStorage.getItem(key)) || {}; } catch (e) { /* bộ nhớ bị chặn, dữ liệu hỏng: bắt đầu lại */ }
+    try { memo = !Kit.sandbox && JSON.parse(sessionStorage.getItem(key)) || {}; } catch (e) { /* bộ nhớ bị chặn, dữ liệu hỏng: bắt đầu lại */ }
     memo.open = memo.open || {};
     el.id = el.id || 'k-side';
     if (!el.hasAttribute('role')) el.setAttribute('role', 'navigation');
@@ -135,7 +135,7 @@
     bar(el);
     if (body.clientHeight && memo.top) body.scrollTop = memo.top;
     reveal(el);
-    addEventListener('pagehide', function () {
+    if (!Kit.sandbox) addEventListener('pagehide', function () {
       if (body.clientHeight) memo.top = body.scrollTop;
       try { sessionStorage.setItem(key, JSON.stringify(memo)); } catch (e) { /* bỏ qua */ }
     });
