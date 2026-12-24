@@ -8,19 +8,20 @@ Luật chung của repo: `CLAUDE.md` ở gốc. API từng component: `README.md
 - Mỗi hình một màu điểm, chỉ cho thứ đang nói tới; phần còn lại dùng thang ngọc và xám.
 - Một vai trò một kiểu: ô đánh dấu, nút, chip, bảng… luôn dùng component có sẵn, kể cả bên trong component khác.
 
-## Chuyển động: SVG kết hợp CSS
+## Chuyển động
 
-- Hình vẽ bằng SVG, chuyển động bằng CSS (`transition`, `@keyframes`) đặt lên phần tử SVG. Hình nào có dòng chảy, hướng đi, trạng thái thì nên có.
-- Ba cách đang dùng:
+- Nên kết hợp hình SVG với chuyển động của web. Kết hợp thế nào thì tự chọn theo hình: CSS, JS, Web Animations, hay cả ba; đẹp, mượt, đúng nghĩa là được.
+- Hình nào có dòng chảy, hướng đi, trạng thái thì nên có chuyển động.
+- Có sẵn trong kit, dùng lại khi hợp:
   - Dòng chảy: nét đứt trôi theo chiều vẽ (`stroke-dashoffset`), class `k-dash-flow`; trong hình mini là `k-th-flow`.
   - Điểm đang nói tới: quầng nở nhẹ khi rê chuột (`transform: scale`), class `k-halo`; trong hình mini là `k-th-halo`.
   - Đổi trạng thái: `transition` cho `transform`, `opacity`, `d`, `width`, để phần tử trượt tới chỗ mới thay vì nhảy.
-- Chỉ dùng JS (`V.tween`, `V.loop`) khi con số phải tính lại ở từng khung hình.
+  - Số tính lại từng khung hình, mô phỏng: `V.tween`, `V.loop`.
 - Chuyển động phải nói một điều của nội dung: chiều dữ liệu đi, điểm đang chọn, cái gì vừa đổi. Vạch trục, vạch tham chiếu đứng yên.
 - Trang trí chỉ chạy khi rê chuột, chậm và nhẹ. Mô phỏng dài thì chỉ chạy khi bấm Play.
 - Thời lượng và nhịp lấy từ `css/tokens/motion.css` (`--dur`, `--ease`). Vòng lặp nét đứt: quãng trôi chia hết cho chu kỳ nét để không giật.
 - `transform` trên phần tử SVG cần `transform-box: fill-box` và `transform-origin`.
-- Bọc trong `@media (prefers-reduced-motion: no-preference)`; tắt chuyển động thì hình vẫn đủ nghĩa.
+- Tôn trọng `prefers-reduced-motion`; tắt chuyển động thì hình vẫn đủ nghĩa.
 - Chuyển động không làm đổi chiều cao khung hay đẩy phần tử khác.
 
 ## Khung và điểm ảnh
