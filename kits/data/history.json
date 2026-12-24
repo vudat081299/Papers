@@ -1,1 +1,68 @@
-{ "format": "kit-content/1", "blocks": [ { "type": "h3", "text": "Placeholder" } ] }
+{
+  "format": "kit-content/1",
+  "blocks": [
+    { "type": "h3", "text": "Twenty-eight years of a wall" },
+    "Đêm 13 tháng 8 năm 1961, Đông Đức giăng dây thép gai cắt đôi Berlin. Từ năm 1949 tới lúc ấy, khoảng **2.7 triệu người** đã bỏ sang phía Tây. Bức tường đứng tới năm 1989.",
+    {
+      "type": "data-figure", "name": "hist-timeline", "label": "Timeline", "title": "Germany divided, 1945–1990",
+      "data": {
+        "range": [1944, 1992],
+        "lanes": [
+          { "name": "Berlin", "items": [
+            { "title": "Blockade", "from": "1948-06-24", "to": "1949-05-12", "kind": "Crisis", "text": "Liên Xô chặn đường bộ vào Tây Berlin; phương Tây tiếp tế bằng máy bay." },
+            { "title": "The Wall", "from": "1961-08-13", "to": "1989-11-09", "kind": "Border", "text": "Ít nhất 140 người chết tại bức tường trong thời gian này." }
+          ] },
+          { "name": "Germany", "items": [
+            { "title": "Four zones", "from": 1945, "to": 1949, "kind": "State", "text": "Mỹ, Anh, Pháp, Liên Xô chia nhau quản lý; Berlin cũng chia bốn." },
+            { "title": "Two German states", "from": "1949-10-07", "to": "1990-10-03", "kind": "State", "text": "Cộng hoà Liên bang Đức ở phía tây, Cộng hoà Dân chủ Đức ở phía đông." }
+          ] },
+          { "name": "Eastern Europe", "items": [
+            { "title": "Hungary, 1956", "date": 1956, "kind": "Crisis", "text": "Cuộc nổi dậy bị quân Liên Xô dập tắt." },
+            { "title": "Prague Spring", "date": 1968, "kind": "Crisis", "text": "Cải cách ở Tiệp Khắc bị quân khối Warsaw chặn lại." },
+            { "title": "Gorbachev", "from": 1985, "to": 1991, "kind": "State", "text": "Mở đầu cải tổ, không đưa quân can thiệp vào Đông Âu nữa." }
+          ] }
+        ]
+      },
+      "caption": "Bức tường đứng 28 năm, trong 41 năm có hai nước Đức. Nguồn: Stiftung Berliner Mauer."
+    },
+    { "type": "h3", "text": "Why it opened that night" },
+    "Không ai ra lệnh mở tường vào tối 9 tháng 11 năm 1989. Áp lực đã dồn từ lâu; một câu trả lời nhầm ở buổi họp báo làm nốt phần còn lại.",
+    {
+      "type": "data-figure", "name": "hist-causes", "label": "Cause and effect", "title": "The opening of the Wall, 1989",
+      "data": {
+        "stages": [
+          { "title": "Long-term", "items": [
+            { "id": "economy", "title": "Stagnant economy", "when": "1980s", "text": "Đông Đức nợ nước ngoài ngày càng nhiều, mức sống thua xa Tây Đức." },
+            { "id": "soviet", "title": "Moscow steps back", "when": "from 1985", "text": "Gorbachev để các nước Đông Âu tự quyết, không dùng quân đội giữ họ." }
+          ] },
+          { "title": "Short-term", "items": [
+            { "id": "protest", "title": "Monday protests", "when": "autumn 1989", "text": "Ngày 9 tháng 10, khoảng 70,000 người xuống đường ở Leipzig; công an không nổ súng." },
+            { "id": "border", "title": "Hungary opens its border", "when": "Sep 1989", "text": "Hàng chục nghìn người Đông Đức đi vòng qua Hungary và Áo để sang phía Tây." }
+          ] },
+          { "title": "Trigger", "items": [
+            { "id": "press", "title": "A press conference slip", "when": "9 Nov 1989", "text": "Günter Schabowski công bố quy định đi lại mới, rồi nói nó có hiệu lực ngay." }
+          ] },
+          { "title": "Event", "event": true, "items": [
+            { "id": "open", "title": "The Wall opens", "when": "9 Nov 1989", "text": "Đám đông kéo tới các cửa khẩu. Lính gác không có lệnh rõ ràng, mở cổng trong đêm." }
+          ] },
+          { "title": "Consequence", "items": [
+            { "id": "unity", "title": "One Germany", "when": "3 Oct 1990", "text": "Hai nước Đức thống nhất, chưa đầy một năm sau." }
+          ] }
+        ],
+        "links": [["economy", "protest"], ["soviet", "protest"], ["soviet", "border"], ["protest", "press"], ["border", "press"], ["press", "open"], ["open", "unity"]]
+      },
+      "caption": "Nguồn: M. E. Sarotte, *The Collapse* (2014)."
+    },
+    {
+      "type": "callout", "kind": "tip", "title": "Trigger or cause?",
+      "blocks": ["Thử bỏ ngòi nổ đi: không có buổi họp báo, bức tường có đứng mãi không? Nếu áp lực vẫn còn đó, ngòi nổ chỉ quyết định **lúc nào**, không quyết định **có hay không**."]
+    },
+    {
+      "type": "quiz",
+      "q": "Điều nào là nguyên nhân xa của việc bức tường mở?",
+      "options": ["Lời đáp của Schabowski ở họp báo", "Đám đông ở cửa khẩu tối 9 tháng 11", "Liên Xô không còn can thiệp bằng quân đội", "Nước Đức thống nhất"],
+      "correct": 2,
+      "explain": "Chính sách của Moscow đổi từ năm 1985, làm nền cho cả biểu tình lẫn việc mở biên giới. Họp báo là ngòi nổ; thống nhất là hệ quả."
+    }
+  ]
+}
