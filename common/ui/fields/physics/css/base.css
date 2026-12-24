@@ -12,7 +12,7 @@
 .k-phys-table :is(th, td) { padding: 0 6px; border: 0; border-top: 1px solid var(--viz-edge); background: none; height: 34px; font-weight: 500; text-align: right; vertical-align: middle; }
 .k-phys-table thead th { height: 28px; border-top: 0; color: var(--ink-3); font-size: 12px; }
 .k-phys-table :is(th, td):first-child { width: 38%; padding: 0 0 0 8px; text-align: left; }
-.k-phys-table td { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12.5px; white-space: nowrap; }
+.k-phys-table td { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12.5px; }
 .k-phys-table tbody th { position: relative; }
 .k-phys-table button { width: 100%; min-height: 28px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; line-height: 1.25; }
 .k-phys-table tr { position: relative; }

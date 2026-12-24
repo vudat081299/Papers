@@ -8,13 +8,13 @@ Kit.define('phys-calc', function () {
   'use strict';
   var RAD = Math.PI / 180, G = 9.8, KE = 8.9875517923e9;   // KE: hằng số Coulomb, N·m²/C²
   function sum(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
-  function zero(v, ref) { return Math.abs(v) < 1e-9 * Math.max(1, ref || 0) ? 0 : v; }
+  function zero(v, ref) { return Math.abs(v) < 1e-9 * ref ? 0 : v; }   // nhiễu làm tròn so với cỡ ref
 
   /* ---- Lực. d: {mass, g, incline, forces: [{kind: 'weight' | 'normal' | 'friction', magnitude: số | '?', angle, mu | static, kinetic, moving}]}
      Trục x dọc mặt đỡ (chỉ lên dốc), trục y vuông góc mặt đỡ. normal: vừa đủ để vật không xuyên mặt, không âm.
      friction: vật đang yên thì lực nghỉ cân bằng tới giới hạn static·N, quá thì trượt với kinetic·N; moving: 1 | -1 là đang trượt theo +x | −x.
-     magnitude '?': một hoặc hai lực chưa biết, giải từ điều kiện cân bằng.
-     → {forces: [{mag, ang, x, y, …}], net: {x, y, mag, ang}, state: 'rest' | 'slides' | null, a} */
+     magnitude '?': một hoặc hai lực chưa biết, giải từ điều kiện cân bằng; có normal thì một ẩn, cân bằng dọc mặt đỡ (normal lo trục y).
+     → {forces: [{mag, ang, x, y, …}], net: {x, y, mag, ang}, state: 'rest' | 'slides' | 'lifts' | null, dir: 1 | -1 (chiều trượt), solved: false khi không có nghiệm, a} */
   function forces(d) {
     var th = d.incline || 0, g = d.g == null ? G : d.g, state = null;
     var F = d.forces.map(function (f) {
@@ -28,28 +28,31 @@ Kit.define('phys-calc', function () {
     function put(o) { o.x = zero(o.mag * Math.cos(o.ang * RAD), o.mag); o.y = zero(o.mag * Math.sin(o.ang * RAD), o.mag); }
     function known(k) { return sum(F.filter(function (o) { return o.mag != null; }).map(function (o) { return o[k]; })); }
     F.forEach(function (o) { if (o.mag != null) put(o); });
-    var un = F.filter(function (o) { return o.mag == null && !o.kind; });
+    var un = F.filter(function (o) { return o.mag == null && !o.kind; }), solved = true, N = F.filter(function (o) { return o.kind === 'normal'; })[0], f = F.filter(function (o) { return o.kind === 'friction'; })[0];
     if (un.length) {
       var bx = -known('x'), by = -known('y'), a = un[0].ang * RAD;
-      if (un.length === 1) un[0].mag = bx * Math.cos(a) + by * Math.sin(a);
+      if (N) { solved = un.length === 1 && Math.abs(Math.cos(a)) > 1e-9; un[0].mag = bx / Math.cos(a); }
+      else if (un.length === 1) { un[0].mag = bx * Math.cos(a) + by * Math.sin(a); solved = Math.abs(bx * Math.sin(a) - by * Math.cos(a)) < 1e-6 * Math.max(1, Math.hypot(bx, by)); }
       else {
         var b = un[1].ang * RAD, D = Math.cos(a) * Math.sin(b) - Math.cos(b) * Math.sin(a);
+        solved = un.length === 2 && Math.abs(D) > 1e-9;
         un[0].mag = (bx * Math.sin(b) - by * Math.cos(b)) / D; un[1].mag = (by * Math.cos(a) - bx * Math.sin(a)) / D;
       }
-      un.forEach(put);
+      un.forEach(function (o) { if (solved) put(o); else { o.mag = NaN; o.x = o.y = 0; } });
     }
-    var N = F.filter(function (o) { return o.kind === 'normal'; })[0], f = F.filter(function (o) { return o.kind === 'friction'; })[0];
-    if (N) { N.mag = Math.max(0, zero(-known('y'), 1)); put(N); }
+    var big = Math.max.apply(null, F.map(function (o) { return Math.abs(o.mag) || 0; }));
+    if (N) { N.mag = Math.max(0, zero(-known('y'), big)); put(N); }
     if (f) {
-      var drive = known('x'), n = N ? N.mag : 0, us = f.static == null ? f.mu || 0 : f.static, uk = f.kinetic == null ? f.mu || 0 : f.kinetic;
-      state = f.moving || Math.abs(drive) > us * n + 1e-9 ? 'slides' : 'rest';
+      var drive = zero(known('x'), big), n = N ? N.mag : 0, us = [f.static, f.mu, f.kinetic, 0].filter(function (v) { return v != null; })[0], uk = [f.kinetic, f.mu, f.static, 0].filter(function (v) { return v != null; })[0];
+      state = f.moving || Math.abs(drive) > us * n + 1e-9 * big ? 'slides' : 'rest';
       f.mag = state === 'rest' ? Math.abs(drive) : uk * n;
       f.ang = (f.moving ? f.moving : drive) > 0 ? 180 : 0;
       f.limit = us * n;
       put(f);
     }
-    var ref = Math.max.apply(null, F.map(function (o) { return Math.abs(o.mag); })), x = zero(known('x'), ref), y = zero(known('y'), ref), m = Math.hypot(x, y);
-    return { forces: F, net: { x: x, y: y, mag: m, ang: m ? Math.atan2(y, x) / RAD : 0 }, state: state, a: d.mass ? m / d.mass : null };
+    var ref = Math.max.apply(null, F.map(function (o) { return Math.abs(o.mag) || 0; })), x = zero(known('x'), ref), y = zero(known('y'), ref), m = Math.hypot(x, y);
+    if (N && y > 0) state = 'lifts';
+    return { solved: solved, dir: f && f.moving || Math.sign(x), forces: F, net: { x: x, y: y, mag: m, ang: m ? Math.atan2(y, x) / RAD : 0 }, state: state, a: d.mass ? m / d.mass : null };
   }
 
   /* ---- Ném xiên. {speed, angle, height, g} → {T, R, H, tH, at(t), y(x)} */
@@ -63,7 +66,7 @@ Kit.define('phys-calc', function () {
   }
 
   /* ---- Mạch. d: {battery: {emf, internal}, circuit: nút}. Nút: {series: [...]}, {parallel: [...]}, {R}, {type: 'ammeter' | 'voltmeter' | 'switch', closed}.
-     Ampe kế, dây, khoá đóng: 0 Ω; vôn kế, khoá mở: ∞. Nhiều nhánh cùng 0 Ω thì chia đều dòng.
+     Ampe kế, dây, khoá đóng: 0 Ω; vôn kế, khoá mở: ∞. Nhiều nhánh cùng 0 Ω thì chia đều dòng. Đoản mạch với pin không có điện trở trong: I không xác định (NaN).
      → {R, I, U (áp hai cực), P, short, leaves: [nút lá, đã gắn .I .V .P]}. V của đoạn không xác định (hai chỗ hở nối tiếp) = null. */
   function res(n) {
     if (n.series) return sum(n.series.map(res));
@@ -77,7 +80,7 @@ Kit.define('phys-calc', function () {
     n.V = V; n.I = I;
     if (n.series) {
       var open = n.series.filter(function (c) { return res(c) === Infinity; }).length;
-      n.series.forEach(function (c) { var r = res(c); share(c, r === Infinity ? (open > 1 ? null : V) : I * r, I, out); });
+      n.series.forEach(function (c) { var r = res(c); share(c, r === Infinity ? (open > 1 ? null : V) : r && I * r, I, out); });
     } else if (n.parallel) {
       var shorted = n.parallel.filter(function (c) { return res(c) === 0; }).length;
       n.parallel.forEach(function (c) { var r = res(c); share(c, V, shorted ? (r === 0 ? I / shorted : 0) : r === Infinity ? 0 : (V || 0) / r, out); });
@@ -86,7 +89,7 @@ Kit.define('phys-calc', function () {
   function circuit(d) {
     var E = d.battery.emf, r = d.battery.internal || 0, R = res(d.circuit), leaves = [], short = R + r === 0;
     var I = short ? Infinity : R === Infinity ? 0 : E / (R + r), U = short ? 0 : E - I * r;
-    share(d.circuit, U, short ? 0 : I, leaves);
+    share(d.circuit, U, short ? NaN : I, leaves);
     return { R: R, I: I, U: U, P: short ? Infinity : E * I, short: short, leaves: leaves };
   }
 
@@ -144,7 +147,7 @@ Kit.define('phys-calc', function () {
     return { x: ex, y: ey, mag: Math.hypot(ex, ey) };
   }
   function potential(Q, x, y) { return sum(Q.map(function (c) { return KE * c.q / (Math.hypot(x - c.x, y - c.y) || 1e-30); })); }
-  /* Đường sức: số đường tỉ lệ |q| (per: số đường của điện tích nhỏ nhất). Vẽ từ điện tích dương ra; điện tích âm nào còn thiếu đường thì vẽ ngược từ nó, ở khoảng góc trống nhất.
+  /* Đường sức: số đường tỉ lệ |q| (per: số đường của điện tích nhỏ nhất). Vẽ từ điện tích nhỏ trước (dương ra, âm ngược về); điện tích sau chỉ vẽ thêm số còn thiếu, vào khoảng góc trống nhất, nên số đường ở mỗi điện tích đúng tỉ lệ.
      o: {box: {x0, x1, y0, y1}, per, r (bán kính chấm), step}. → [{pts, from, to}] theo chiều của E. */
   function fieldLines(Q, o) {
     Q = Q.filter(function (c) { return c.q; });
@@ -163,28 +166,39 @@ Kit.define('phys-calc', function () {
       return { pts: pts, hit: hit };
     }
     var end = new Map(Q.map(function (c) { return [c, []]; }));
-    function want(c) { return Math.round((o.per || 8) * Math.abs(c.q) / unit); }
+    var big = Math.max.apply(null, Q.map(function (c) { return Math.abs(c.q); })), per = Math.min(o.per || 8, 72 * unit / big);   // chênh nhau quá nhiều: lớn nhất 72 đường, vẫn đúng tỉ lệ
+    function want(c) { return Math.round(per * Math.abs(c.q) / unit); }
     function start(c) {   // góc đầu: hướng của trường do các điện tích khác, để hình đối xứng
       var e = field(Q.filter(function (q) { return q !== c; }), c.x, c.y);
       return e.mag > 1e-9 ? Math.atan2(e.y, e.x) : 0;
     }
-    Q.filter(function (c) { return c.q > 0; }).forEach(function (c) {
-      var n = want(c), a0 = start(c);
-      for (var i = 0; i < n; i++) {
-        var l = trace(c, a0 + 2 * Math.PI * (i + .5) / n, 1), p = l.pts[l.pts.length - 1];
+    Q.slice().sort(function (p, q) { return Math.abs(p.q) - Math.abs(q.q) || q.q - p.q; }).forEach(function (c) {
+      var A = end.get(c).sort(function (p, q) { return p - q; }), n = want(c) - A.length, a0 = start(c), s = Math.sign(c.q), L = [], T = 2 * Math.PI;
+      if (n <= 0) return;
+      /* gaps: các khoảng góc còn trống. Chia đều n đường; đường nào đâm vào điện tích đã đủ đường thì thu khoảng ấy lại rồi chia lại. */
+      var gaps = A.length ? A.map(function (p, k) { return { a: p, w: k + 1 < A.length ? A[k + 1] - p : A[0] + T - p, e: 1 }; }) : [{ a: a0, w: T, e: 0 }];
+      for (var round = 0; round < 6 && gaps.length; round++) {
+        gaps.forEach(function (g) { g.n = 0; });
+        for (var i = 0; i < n; i++) gaps.reduce(function (b, g) { return g.w / (g.n + 1) > b.w / (b.n + 1) + 1e-6 ? g : b; }).n++;
+        var bad = 0; L = [];
+        gaps.forEach(function (g) {
+          var d = g.w / (g.n + (g.e ? 1 : 0)), R = [], lo = 0;
+          for (var j = 0; j < g.n; j++) { var l = trace(c, g.a + d * (g.e ? j + 1 : j + .5), s); l.off = !!l.hit && end.get(l.hit).length >= want(l.hit); R.push(l); if (l.off) bad++; else L.push(l); }
+          if (!R.some(function (l) { return l.off; })) return;
+          if (!g.e) { while (!R[lo].off) lo++; g.a += d * (lo + .5); g.e = 1; R = R.slice(lo + 1).concat(R.slice(0, lo)); }   // cả vòng: cắt ở một đường bị loại
+          for (lo = 0; lo < R.length && R[lo].off; lo++);
+          for (var hi = R.length; hi > lo && R[hi - 1].off; hi--);
+          g.a += d * lo; g.w = hi > lo ? g.w - d * (lo + R.length - hi) : 0;
+        });
+        if (!bad) break;
+        gaps = gaps.filter(function (g) { return g.w > 0; });
+      }
+      L.forEach(function (l) {
+        var p = l.pts[l.pts.length - 1];
         if (l.hit) end.get(l.hit).push(Math.atan2(p[1] - l.hit.y, p[0] - l.hit.x));
-        out.push({ pts: l.pts, from: c, to: l.hit });
-      }
-    });
-    Q.filter(function (c) { return c.q < 0; }).forEach(function (c) {
-      var A = end.get(c).sort(function (p, q) { return p - q; }), n = want(c), a0 = start(c), angles = [], i, j;
-      if (!A.length) for (i = 0; i < n; i++) angles.push(a0 + 2 * Math.PI * (i + .5) / n);
-      else {   // mỗi đường còn thiếu vào khoảng góc đang thưa nhất, rồi chia đều trong từng khoảng
-        var gaps = A.map(function (p, k) { return { a: p, w: k + 1 < A.length ? A[k + 1] - p : A[0] + 2 * Math.PI - p, n: 0 }; });
-        for (i = A.length; i < n; i++) gaps.reduce(function (b, g) { return g.w / (g.n + 1) > b.w / (b.n + 1) + 1e-6 ? g : b; }).n++;
-        gaps.forEach(function (g) { for (j = 1; j <= g.n; j++) angles.push(g.a + g.w * j / (g.n + 1)); });
-      }
-      angles.forEach(function (a) { var l = trace(c, a, -1); out.push({ pts: l.pts.reverse(), from: l.hit, to: c }); });
+        end.get(c).push(0);   // đã vẽ: chỉ còn cần số lượng
+        out.push(s > 0 ? { pts: l.pts, from: c, to: l.hit } : { pts: l.pts.reverse(), from: l.hit, to: c });
+      });
     });
     return out;
   }

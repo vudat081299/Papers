@@ -25,6 +25,14 @@ eq('N khi kéo chếch', F(r, 'N').mag, 67.90925, 1e-5); eq('ΣF kéo chếch', 
 const hang = (a, b) => P.forces({ forces: [{ symbol: 'T1', magnitude: '?', angle: 180 - a }, { symbol: 'T2', magnitude: '?', angle: b }, { symbol: 'W', magnitude: 100, angle: -90 }] });
 eq('T dây 30/30', F(hang(30, 30), 'T1').mag, 100); eq('T1 dây 30/45', F(hang(30, 45), 'T1').mag, 73.20508, 1e-6); eq('T2 dây 30/45', F(hang(30, 45), 'T2').mag, 89.65755, 1e-6); eq('cân bằng', hang(30, 45).net.mag, 0);
 
+/* Dây kéo chếch 20° giữ khối 4 kg trên dốc nhẵn 30°: T = 19.6/cos20 = 20.857894; N = 33.948196 − 19.6·tan20 = 26.814380 */
+r = P.forces({ mass: 4, incline: 30, forces: [{ symbol: 'W', kind: 'weight' }, { symbol: 'N', kind: 'normal' }, { symbol: 'T', magnitude: '?', angle: 20 }] });
+eq('T có mặt đỡ', F(r, 'T').mag, 20.857894, 1e-6); eq('N có dây kéo', F(r, 'N').mag, 26.814380, 1e-6); eq('cân bằng có mặt đỡ', r.net.mag, 0);
+eq('một dây chếch không treo được vật', P.forces({ mass: 2, forces: [{ kind: 'weight' }, { magnitude: '?', angle: 45 }] }).solved, false);
+eq('chỉ cho static thì kinetic bằng nó', F(inc({ static: .3 }), 'f').mag, .3 * 33.948196, 1e-5); eq('đang lên dốc: chiều trượt', inc({ kinetic: .2, moving: 1 }).dir, 1);
+eq('lực rất nhỏ không bị làm tròn về 0', P.forces({ mass: 2e-9, forces: [{ kind: 'weight' }, { magnitude: 1.5e-8, angle: 90 }] }).net.mag, 4.6e-9, 1e-15);
+eq('nhấc khỏi mặt', P.forces({ mass: 1, forces: [{ kind: 'weight' }, { kind: 'normal' }, { magnitude: 20, angle: 90 }] }).state, 'lifts');
+
 /* Ném xiên. 20 m/s, 30°, g = 10: T = 2, H = 5, R = 34.641. Ném ngang 10 m/s từ 20 m: T = 2, R = 20. 45°: R = v²/g */
 r = P.shot({ speed: 20, angle: 30, g: 10 });
 eq('T', r.T, 2); eq('H', r.H, 5); eq('R', r.R, 34.641016, 1e-6); eq('vy lúc chạm', r.at(2).vy, -10); eq('đỉnh', r.at(r.tH).y, 5);
@@ -75,6 +83,7 @@ const box = { x0: -4, x1: 4, y0: -3, y1: 3 };
 let L = P.fieldLines(di, { box, per: 12, r: .15 }); eq('12 đường ra khỏi +', L.filter((l) => l.from === di[0]).length, 12); eq('12 đường vào −', L.filter((l) => l.to === di[1]).length, 12);
 const q2 = [{ q: 2e-9, x: -1, y: 0 }, { q: -1e-9, x: 1, y: 0 }]; L = P.fieldLines(q2, { box, per: 8, r: .15 }); eq('+2 có 16 đường', L.filter((l) => l.from === q2[0]).length, 16); eq('−1 nhận 8', L.filter((l) => l.to === q2[1]).length, 8);
 L = P.fieldLines([{ q: 1e-9, x: -1, y: 0 }, { q: 1e-9, x: 1, y: 0 }], { box, per: 8, r: .15 }); eq('hai dương: không đường nào nối', L.filter((l) => l.to).length, 0);
+for (const c of [[4, -1], [-5, 1], [3, -1]]) { const q = [{ q: c[0] * 1e-9, x: -1, y: 0 }, { q: c[1] * 1e-9, x: 1, y: 0 }], l = P.fieldLines(q, { box, per: 8, r: .15 }), n = (k) => l.filter((o) => o.from === k || o.to === k).length; eq('tỉ lệ đường ' + c + ', lớn', n(q[0]), 8 * Math.abs(c[0])); eq('tỉ lệ đường ' + c + ', nhỏ', n(q[1]), 8); }
 eq('một âm: 8 đường vào', P.fieldLines([{ q: -1e-9, x: 0, y: 0 }], { box, per: 8, r: .15 }).length, 8);
 
 /* Cơ năng. Dốc thẳng 10 → 0 m, không ma sát: v = √(2·9.8·10) = 14; bảo toàn; dốc 3-4-5 dài 50 m: a = 5.88, T = 4.1239 */

@@ -5,6 +5,7 @@
 Kit.define('phys-forces', function (Kit) {
   'use strict';
   var V = Kit.viz, P = Kit.phys, RAD = Math.PI / 180;
+  var FAT = window.matchMedia && matchMedia('(pointer: coarse)').matches ? 44 : 26;   // bề rộng vùng bấm của mũi tên
   var NAME = { weight: ['Weight', 'W'], normal: ['Normal force', 'N'], friction: ['Friction', 'f'] };
 
   return Kit.dataFigure.module('k-phys-forces', function (f) {
@@ -21,13 +22,19 @@ Kit.define('phys-forces', function (Kit) {
     d.forces.forEach(function (o, i) {
       var n = NAME[o.kind] || [];
       o.symbol = o.symbol || n[1] || 'F_' + (i + 1); o.name = o.name || n[0] || o.symbol;
+      f.need(!o.kind || n.length, '"kind" là "weight", "normal" hoặc "friction", đang là "' + o.kind + '".');
       f.need(o.kind || o.magnitude === '?' || typeof o.magnitude === 'number', 'Lực "' + o.name + '" cần "magnitude" (số N, hoặc "?" để giải từ cân bằng) và "angle".');
       if (o.kind === 'weight') f.need(typeof d.mass === 'number' || typeof o.magnitude === 'number', 'Trọng lực cần "mass" của vật.');
     });
-    f.need(d.forces.filter(function (o) { return o.magnitude === '?'; }).length <= 2, 'Tối đa hai lực chưa biết ("?").');
-    var surface = d.surface == null ? d.incline != null || d.forces.some(function (o) { return o.kind === 'normal'; }) : d.surface, body = d.body || (surface ? 'block' : 'ball');
-    var on = d.select == null ? Math.max(0, d.forces.findIndex(function (o) { return o.kind === 'weight'; })) : d.select, parts = d.components !== false, sumOn = true, R, reach = 1;
-    P.extremes(list, function () { var r = P.calc.forces(d); reach = Math.max.apply(null, [reach, r.net.mag].concat(r.forces.map(function (o) { return Math.abs(o.mag); }))); });
+    function has(k) { return d.forces.some(function (o) { return o.kind === k; }); }
+    var asked = d.forces.filter(function (o) { return o.magnitude === '?'; }).length;
+    f.need(asked <= (has('normal') ? 1 : 2), 'Tối đa hai lực chưa biết ("?"); đã có "normal" thì một.');
+    f.need(!asked || !has('friction'), 'Lực "?" không dùng cùng "friction": ma sát nghỉ cũng là một ẩn.');
+    f.need(!asked || P.calc.forces(d).solved, 'Lực "?" ở góc này không cân bằng được các lực còn lại. Đổi "angle", hoặc thêm một lực "?" thứ hai.');
+    var surface = d.surface == null ? d.incline != null || has('normal') : d.surface, body = d.body || (surface ? 'block' : 'ball');
+    var on = d.select == null ? Math.max(0, d.forces.findIndex(function (o) { return o.kind === 'weight'; })) : d.select, parts = d.components !== false, sumOn = true, R, reach = 0;
+    P.extremes(list, function () { var r = P.calc.forces(d); reach = Math.max.apply(null, [reach, r.net.mag].concat(r.forces.map(function (o) { return Math.abs(o.mag) || 0; }))); });
+    reach = reach || 1;
 
     var pic = Kit.h('div'), tab = P.table(['Force (N)', 'Size', 'x', 'y'], 'Forces in newtons and their components');
     f.stage.appendChild(Kit.h('div', { class: 'k-phys-split' }, [pic, tab]));
@@ -42,6 +49,14 @@ Kit.define('phys-forces', function (Kit) {
 
     var svg = V.svg(pic, { w: 400, h: H, label: 'Free-body diagram', minFont: true });
     function pick(i) { on = i; paint(); }
+    var shafts = [];   // thân các mũi tên lực đang vẽ: [i, x, y ở ngọn]
+    function dist(p, x1, y1, x2, y2) { var u = x2 - x1, v = y2 - y1, t = Kit.clamp(((p[0] - x1) * u + (p[1] - y1) * v) / (u * u + v * v || 1), 0, 1); return Math.hypot(p[0] - x1 - t * u, p[1] - y1 - t * v); }
+    /** Vùng bấm rộng nên chồng nhau ở gốc: lấy mũi tên gần chỗ bấm nhất. */
+    function nearest(e, i, cx, cy) {
+      if (e.clientX == null) return i;
+      var q = V.point(svg, e);
+      return shafts.slice().sort(function (a, b) { return dist([q.x, q.y], cx, cy, a[1], a[2]) - dist([q.x, q.y], cx, cy, b[1], b[2]); })[0][0];
+    }
 
     function paint() {
       R = P.calc.forces(d);
@@ -63,7 +78,8 @@ Kit.define('phys-forces', function (Kit) {
           var r = 46, e = [x0 + r * Math.cos(th * RAD), y0 - r * Math.sin(th * RAD)];
           V.el('line', { class: 'k-phys-forces__part', x1: x0, y1: y0, x2: x0 + r + 26, y2: y0 }, g);
           V.el('path', { d: 'M' + (x0 + r) + ',' + y0 + 'A' + r + ',' + r + ' 0 0 0 ' + e, fill: 'none', stroke: V.css('viz-ink'), 'stroke-width': 1.25 }, g);
-          V.text(g, x0 > 60 ? x0 - 9 : x0 + r + 6, y0 - 7, P.num(th) + '°', { class: 'k-t-mono', 'text-anchor': x0 > 60 ? 'end' : 'start' });   // dốc đứng: chân dốc sát vật, chữ sang phía trống
+          if (th > 35) V.text(g, x0 + (r + 6) * Math.cos(th * RAD / 2), y0 - (r + 6) * Math.sin(th * RAD / 2) + 4, P.num(th) + '°', { class: 'k-t-mono' });
+          else V.text(g, x0 > 60 ? x0 - 9 : x0 + r + 6, y0 - 7, P.num(th) + '°', { class: 'k-t-mono', 'text-anchor': x0 > 60 ? 'end' : 'start' });
         }
       }
       var bg = V.el('g', { transform: 'rotate(' + -th + ' ' + cx + ' ' + cy + ')' }, svg);
@@ -77,51 +93,62 @@ Kit.define('phys-forces', function (Kit) {
         V.text(ax, ox + 42 * q[0][0], oy + 42 * q[0][1] + 4, q[1], { class: 'k-t-muted', 'text-anchor': 'middle', 'font-style': 'italic' });
       });
 
-      var labels = [];
-      function tag(tip, dir, s, c, strong) {
-        labels.push([tip[0] + dir[0] * 15, tip[1] + dir[1] * 13 + 4, s, c, strong]);
+      var labels = [], segs = [];
+      function tag(tip, dir, s, c, strong) { labels.push({ tip: tip, dir: dir, s: s, c: c, strong: strong }); }
+      function shaft(tip) { segs.push([cx, cy, tip[0], tip[1]]); }
+      function over(tip, o) { var g = V.vector(svg, cx, cy, tip[0], tip[1], o); if (g) g.setAttribute('pointer-events', 'none'); shaft(tip); }   // vẽ đè lên mũi tên lực mà không chắn chỗ bấm; quá ngắn thì V.vector không vẽ
+      /** Chữ đứng trước ngọn; chỗ ấy vướng chữ hay mũi tên khác thì sang bên nào của thân mũi tên trống hơn. */
+      function place() {
+        var put = [];
+        labels.forEach(function (l) {
+          var t = l.tip, u = l.dir, best = [[t[0] + u[0] * 15, t[1] + u[1] * 13], [t[0] - u[0] * 4 - u[1] * 19, t[1] - u[1] * 4 + u[0] * 19], [t[0] - u[0] * 4 + u[1] * 19, t[1] - u[1] * 4 - u[0] * 19]].map(function (p, i) {
+            var bad = i * 4;
+            put.forEach(function (q) { bad += 2 * Math.max(0, 26 - Math.hypot(q[0] - p[0], q[1] - p[1])); });
+            segs.forEach(function (q) { bad += 2 * Math.max(0, 12 - dist(p, q[0], q[1], q[2], q[3])); });
+            return [bad, p];
+          }).sort(function (p, q) { return p[0] - q[0]; })[0][1];
+          put.push(best);
+          P.sym(svg, Kit.clamp(best[0], 12, w - 14), Kit.clamp(best[1] + 4, 12, H - 6), l.s, { class: 'k-t-c k-t-halo' + (l.strong ? ' k-t-strong' : ''), style: '--c: ' + V.css(l.c) + '; font-size: 16px', 'text-anchor': 'middle', 'pointer-events': 'none' });
+        });
       }
-      function room(x, y) { return labels.reduce(function (m, l) { return Math.min(m, Math.hypot(l[0] - x, l[1] - y)); }, 1e9); }
-      function tagNet(tip, dir) {   // trước mũi nếu trống; không thì sang bên nào của thân mũi tên xa các nhãn khác hơn
-        var p = [tip[0] + dir[0] * 15, tip[1] + dir[1] * 13 + 4];
-        if (room(p[0], p[1]) < 28) p = [1, -1].map(function (s) { return [tip[0] - dir[0] * 4 - s * dir[1] * 21, tip[1] - dir[1] * 4 + s * dir[0] * 21 + 5]; }).sort(function (a, b) { return room(b[0], b[1]) - room(a[0], a[1]); })[0];
-        labels.push([p[0], p[1], 'ΣF', 'c2', true]);
-      }
+      shafts = [];
       R.forces.forEach(function (o, i) {
         var tip = at(o.x, o.y), dir = u(o.ang), sel = i === on, long = Math.hypot(tip[0] - cx, tip[1] - cy);
         if (o.mag < 0) dir = [-dir[0], -dir[1]];
-        if (long < 10) return;
-        if (parts && sel && Math.abs(o.x) > 1e-6 && Math.abs(o.y) > 1e-6) [[o.x, 0], [0, o.y]].forEach(function (c, j) {
+        if (!(long >= 10)) return;
+        shafts.push([i, tip[0], tip[1]]); shaft(tip);
+        if (parts && sel && o.x && o.y) [[o.x, 0], [0, o.y]].forEach(function (c, j) {
           var q = at(c[0], c[1]), n = [Math.sign(c[0]) * ux[0] + Math.sign(c[1]) * uy[0], Math.sign(c[0]) * ux[1] + Math.sign(c[1]) * uy[1]];
           V.el('line', { class: 'k-phys-forces__part', x1: q[0], y1: q[1], x2: tip[0], y2: tip[1] }, svg);
-          V.vector(svg, cx, cy, q[0], q[1], { color: 'c3', width: 1.75, head: 8 });
+          over(q, { color: 'c3', width: 1.75, head: 8 });
           if (Math.hypot(q[0] - cx, q[1] - cy) > 30) tag(q, n, o.symbol + (/_/.test(o.symbol) ? '' : '_') + 'xy'.charAt(j), 'c3', false);
         });
         var gr = V.el('g', { 'data-i': i }, svg);
         if (sel) V.el('line', { x1: cx, y1: cy, x2: tip[0], y2: tip[1], stroke: V.css('c1'), 'stroke-opacity': .16, 'stroke-width': 11, 'stroke-linecap': 'round' }, gr);
         V.vector(gr, cx, cy, tip[0], tip[1], { color: 'c1', width: sel ? 3 : 2.25, head: 10 });
-        f.hot(gr, { label: o.name + ', ' + P.unit(o.mag, 'N'), pressed: sel, on: function () { pick(i); } });
-        V.el('line', { class: 'k-hit', x1: cx + dir[0] * hb, y1: cy + dir[1] * hb, x2: tip[0], y2: tip[1], stroke: 'transparent', 'stroke-width': 26 }, gr);
+        f.hot(gr, { label: o.name + ', ' + P.unit(o.mag, 'N'), pressed: sel, on: function (e) { pick(nearest(e, i, cx, cy)); } });
+        V.el('line', { class: 'k-hit', x1: cx + dir[0] * hb, y1: cy + dir[1] * hb, x2: tip[0], y2: tip[1], stroke: 'transparent', 'stroke-width': FAT }, gr);
         tag(tip, dir, o.symbol, 'c1', sel);
       });
       if (sumOn && R.net.mag * k > 10) {
         var t = at(R.net.x, R.net.y);
-        V.vector(svg, cx, cy, t[0], t[1], { color: 'c2', width: 4, head: 12 });
-        tagNet(t, u(R.net.ang));
+        over(t, { color: 'c2', width: 4, head: 12 });
+        tag(t, u(R.net.ang), 'ΣF', 'c2', true);
       }
       V.marker(svg, 'dot', cx, cy, { r: 4.5, color: 'ink' });
-      labels.forEach(function (l) { P.sym(svg, Kit.clamp(l[0], 12, w - 14), Kit.clamp(l[1], 12, H - 6), l[2], { class: 'k-t-c k-t-halo' + (l[4] ? ' k-t-strong' : ''), style: '--c: ' + V.css(l[3]) + '; font-size: 16px', 'text-anchor': 'middle' }); });
+      place();
 
-      tab.fill(R.forces.map(function (o) { return [[P.symH(o.symbol), ' ', Kit.h('span', { class: 'k-muted' }, o.name)], P.num(o.mag), P.num(o.x), P.num(o.y)]; }).concat([['Net force', P.num(R.net.mag), P.num(R.net.x), P.num(R.net.y)]]), { on: on, last: true, pick: pick });
-      var say = R.net.mag < 1e-6 ? 'Balanced' : R.state === 'slides' ? (th ? (R.net.x < 0 ? 'Slides down the slope' : 'Slides up the slope') : 'Slides') : 'Accelerates';
-      Kit.$('[data-k=net]', read).textContent = P.unit(R.net.mag, 'N');
-      if (d.mass) Kit.$('[data-k=a]', read).textContent = P.unit(R.a, 'm/s²');
+      tab.fill(R.forces.map(function (o) { return [[P.symH(o.symbol), o.name === o.symbol ? null : ' ', o.name === o.symbol ? null : Kit.h('span', { class: 'k-muted' }, o.name)].filter(Boolean), P.num(o.mag, 3, 0), P.num(o.x, 3, 0), P.num(o.y, 3, 0)]; }).concat([['Net force', P.num(R.net.mag, 3, 0), P.num(R.net.x, 3, 0), P.num(R.net.y, 3, 0)]]), { on: on, last: true, pick: pick });
+      var say = !R.solved ? 'No equilibrium' : !R.net.mag ? (R.state === 'slides' ? 'Constant velocity' : 'Balanced') : R.state === 'lifts' ? 'Lifts off the surface'
+        : R.state === 'slides' ? 'Slides' + (th ? (R.dir < 0 ? ' down the slope' : ' up the slope') : '') + (R.dir * R.net.x < 0 ? ', slowing' : '') : 'Accelerates';
+      Kit.$('[data-k=net]', read).textContent = P.unit(R.net.mag, 'N', 3, 0);
+      if (d.mass) Kit.$('[data-k=a]', read).textContent = P.unit(R.a, 'm/s²', 3, 0);
       Kit.$('[data-k=say]', read).textContent = say;
       svg.setAttribute('aria-label', 'Free-body diagram: ' + R.forces.map(function (o) { return o.name + ' ' + P.unit(o.mag, 'N'); }).join(', ') + '; net force ' + P.unit(R.net.mag, 'N'));
       if (had != null) { var again = svg.querySelector('[data-i="' + had + '"]'); if (again) again.focus(); }
     }
     paint();
     V.onResize(pic, paint);
-    V.hold(read, { net: '−8,888 N', a: '88.88 m/s²', say: 'Slides down the slope' });
+    V.hold(read, { net: '−8,888 N', a: '88.88 m/s²', say: 'Slides down the slope' + (d.forces.some(function (o) { return o.moving; }) ? ', slowing' : '') });
   });
 });
