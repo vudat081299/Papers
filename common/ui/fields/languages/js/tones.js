@@ -28,13 +28,15 @@ Kit.define('lang-tones', function (Kit) {
   return Kit.dataFigure.module('k-lang-tones', function (f) {
     var d = f.data, cur = null, svg;
     f.need(Array.isArray(d.tones) && d.tones.length, 'Cần "tones": danh sách thanh điệu.');
+    f.need(d.tones.every(function (t) { return t && (t.name || t.syllable); }), 'Mỗi thanh cần "name" hoặc "syllable".');
+    function title(t) { return t.name || t.syllable; }
     var tones = d.tones.map(function (t) {
       var cs = [].concat(t.contour == null ? '' : t.contour).map(P.contour);
       return { o: t, c: cs, num: [].concat(t.contour).join(' ').replace(/\?/g, 'ˀ') };
     });
-    d.tones.forEach(function (t, i) { if (t.name === d.compare) cur = i; });
-    var info = f.info(d.tones.map(function (t, i) { return { title: t.name, tag: tones[i].num, text: [t.word || t.gloss ? (t.word ? P.plain(t.word) : t.syllable) + (t.gloss ? ' “' + t.gloss + '”' : '') + '.' : '', t.text || ''].join(' ').trim() }; }), 'Bấm một thanh để nghe và so với các thanh khác.');
-    var says = Kit.h('div', { class: 'k-lang-tones__says' }, d.tones.map(function (t) { return B.say(t.say || P.plain(t.word || t.syllable), d.lang, 'Listen: ' + t.name); }));
+    if (d.compare != null) d.tones.forEach(function (t, i) { if (t.name === d.compare) cur = i; });
+    var info = f.info(d.tones.map(function (t, i) { return { title: title(t), tag: tones[i].num, text: [t.word || t.gloss ? (t.word ? P.plain(t.word) : t.syllable || t.name) + (t.gloss ? ' “' + t.gloss + '”' : '') + '.' : '', t.text || ''].join(' ').trim() }; }), 'Bấm một thanh để so với các thanh khác.');
+    var says = Kit.h('div', { class: 'k-lang-tones__says' }, d.tones.map(function (t) { return B.say(t.say || P.plain(t.word || t.syllable || t.name), d.lang, 'Listen: ' + title(t)); }));
     var foot = Kit.h('div', { class: 'k-lang-tones__foot' }, [info, says]);
     V.ui(f.fig, { ui: foot });
     var W = 0;
@@ -45,7 +47,7 @@ Kit.define('lang-tones', function (Kit) {
       var pw = Math.min(190, (W - ax - gap * (per - 1)) / per), ph = 104, rowH = ph + 78, rows = Math.ceil(n / per), x00 = ax + (W - ax - (pw * per + gap * (per - 1))) / 2, H = rows * rowH + 6;
       var had = svg && svg.contains(document.activeElement) ? +document.activeElement.getAttribute('data-i') : null;
       if (svg) svg.remove();
-      svg = V.svg(f.stage, { w: W, h: H, label: 'Tone contours: ' + tones.map(function (t) { return t.o.name + ' ' + t.num; }).join(', '), minFont: true });
+      svg = V.svg(f.stage, { w: W, h: H, label: 'Tone contours: ' + tones.map(function (t) { return title(t.o) + ' ' + t.num; }).join(', '), minFont: true });
       tones.forEach(function (t, i) {
         var col = i % per, x = x00 + col * (pw + gap), top = 8 + Math.floor(i / per) * rowH, on = cur === i, y = function (v) { return top + 12 + (5 - v) * (ph - 24) / 4; };
         if (!col) [1, 3, 5].forEach(function (v) { V.text(svg, x - 9, y(v) + 4, String(v), { 'text-anchor': 'end', class: 'k-t-muted' }); });
@@ -64,10 +66,10 @@ Kit.define('lang-tones', function (Kit) {
         }
         if (cur != null && !on && tones[cur].c.length === t.c.length) draw(tones[cur], { color: 'c2', w: 2, dash: '2 5' });
         draw(t, { color: on ? 'c2' : 'c1', w: 4 });
-        V.text(g, x + pw / 2, top + ph + 27, t.o.syllable, { 'text-anchor': 'middle', class: 'k-lang-tones__syl', lang: d.lang || null });
-        V.text(g, x + pw / 2, top + ph + 47, t.o.name, { 'text-anchor': 'middle', class: 'k-lang-tones__name' });
+        V.text(g, x + pw / 2, top + ph + 27, t.o.syllable || '', { 'text-anchor': 'middle', class: 'k-lang-tones__syl', lang: d.lang || null });
+        V.text(g, x + pw / 2, top + ph + 47, t.o.name || '', { 'text-anchor': 'middle', class: 'k-lang-tones__name' });
         V.text(g, x + pw / 2, top + ph + 63, t.num, { 'text-anchor': 'middle', class: 'k-t-mono' });
-        f.hot(g, { label: t.o.name + ', ' + t.o.syllable + ', contour ' + t.num, pressed: on, x: x + pw / 2, y: top + (ph + 68) / 2, w: pw, h: ph + 68, on: function () { cur = on ? null : i; paint(); } });
+        f.hot(g, { label: [t.o.name, t.o.syllable].filter(Boolean).join(', ') + ', contour ' + t.num, pressed: on, x: x + pw / 2, y: top + (ph + 68) / 2, w: pw, h: ph + 68, on: function () { cur = on ? null : i; paint(); } });
         if (had === i) g.focus({ preventScroll: true });
       });
       info.show(cur); Kit.$$('.k-lang-say', says).forEach(function (b, i) { b.classList.toggle('is-cur', i === cur); });

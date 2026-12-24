@@ -38,7 +38,7 @@ Dùng cho một từ mới: phiên âm, trọng âm, các dạng, nghĩa, ví d�
 | `word` | từ; cách đọc phía trên chữ viết `{食\|た}べる` |
 | `entries[]` | mỗi từ loại một mục; hai mục trở lên thì đứng cạnh nhau |
 | `pos`, `forms` | từ loại; `[["tên dạng", "dạng"], …]` |
-| `ipa` | `"/…/"`, hoặc `[["UK", "/…/", "en-GB"], …]`. Có dấu `ˈ` và dấu chấm giữa các âm tiết thì tự vẽ chấm trọng âm |
+| `ipa` | `"/…/"`, hoặc `[["UK", "/…/", "en-GB"], …]`. Có dấu `ˈ` và dấu chấm giữa mọi âm tiết thì tự vẽ chấm trọng âm; thiếu dấu chấm thì không vẽ |
 | `say` | chuỗi đưa cho giọng đọc khi đọc riêng từ ấy dễ sai: `"to record"` |
 | `senses[]` | `mean` nghĩa, `ex` câu ví dụ (`**…**` in đậm), `tr` dịch câu |
 
@@ -113,14 +113,16 @@ Dùng cho nhịp và luật thơ: trọng âm tiếng Anh, bằng trắc tiếng
 
 | Field | Effect |
 |---|---|
-| `lines[]`, `\|` | dòng thơ; `\|` ngắt nhịp, ngắt chân thơ |
+| `lines[]`, `\|` | dòng thơ; `\|` ngắt nhịp, ngắt chân thơ; `""` là khoảng cách giữa hai khổ |
+| `start` | số của dòng đầu |
 | `*`, `-` | thơ trọng âm: `*` trước âm tiết nhấn, `-` giữa hai âm tiết của một từ: `"Shall *I \| com-*pare"` |
 | `rhyme` | chữ vần cuối dòng: `"ABAB"` |
 | `form` | `"luc-bat"`: tự kiểm số tiếng, bằng trắc ở tiếng 2, 4, 6, 8, tự nối vần |
 | `rhymes` | thể khác: `[[[1, 7], [2, 7]]]` = tiếng 7 dòng 1 vần với tiếng 7 dòng 2 |
-| `mode` | `"tone"` hoặc `"stress"`; mặc định theo `lang` |
+| `mode` | `"tone"` (chỉ tiếng Việt) hoặc `"stress"`; mặc định theo `lang` |
 
 - Tên chân (iamb, trochee, spondee…), tên nhịp tính từ dấu `*`; chân khác chân nền được tô là chân thay thế.
+- Câu lục ngắt `3 | 3` (Mai cốt cách, | tuyết tinh thần) thì tiếng 2 được là thanh trắc.
 - Kiểm lục bát không xét âm có thật sự vần hay không, chỉ nối đúng vị trí.
 
 ### Interlinear gloss — `css/gloss.css`, `js/gloss.js` <!-- #gloss -->
@@ -147,6 +149,7 @@ Dùng cho ví dụ ngôn ngữ học theo quy ước Leipzig.
 | `abbr` | thêm ký hiệu riêng: `{ "HON": "kính ngữ" }` |
 
 - Nghĩa của ký hiệu (NOM, ACC, 1PL…) có sẵn, bấm hình vị để xem.
+- Bôi đen rồi chép thì ra đúng các dòng: câu gốc, hình vị, gloss, bản dịch.
 
 ### Syntax tree — `css/tree.css`, `js/tree.js` <!-- #tree -->
 

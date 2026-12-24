@@ -8,8 +8,9 @@
 .k-lang-vocab__e :is(p, ul, ol, dl, dt, dd) { margin: 0 !important; padding: 0; }
 .k-lang-vocab__e :is(ul, ol) { list-style: none; }
 .k-lang-vocab__e li { margin: 0 !important; }
+.k-lang-vocab__e > * { min-width: 0; }
 .k-lang-vocab__w { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); }
-.k-lang-vocab__word { color: var(--ink); font: 700 30px/1.35 var(--sans); }
+.k-lang-vocab__word { color: var(--ink); font: 700 30px/1.35 var(--sans); overflow-wrap: anywhere; }
 .k-lang-vocab__word:has(ruby) { font-size: 38px; line-height: 1.7; }
 .k-lang-vocab__word rt { font-size: 15px; }
 .k-lang-vocab__beat { display: inline-flex; align-items: center; gap: 6px; }
@@ -20,11 +21,12 @@
 .k-lang-vocab__ipa { display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin-top: var(--s1) !important; }
 .k-lang-vocab__ipa li { display: flex; align-items: center; gap: 6px; min-height: 40px; }
 .k-lang-vocab__reg { color: var(--ink-3); font: 600 11px/1 var(--sans); }
-.k-lang-vocab__ph { color: var(--ink); font-size: 17px; white-space: nowrap; }
+.k-lang-vocab__ph { color: var(--ink); font-size: 17px; overflow-wrap: anywhere; }
 .k-lang-vocab__forms { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-top: var(--s1) !important; font-size: var(--fs-sm); line-height: 1.6; }
 .k-lang-vocab__forms > div { display: flex; align-items: baseline; gap: 6px; }
 .k-lang-vocab__forms dt { color: var(--ink-3); font-weight: 400; }
-.k-lang-vocab__forms dd { color: var(--ink); font-size: var(--fs-md); }
+.k-lang-vocab__forms dd { color: var(--ink); font-size: var(--fs-md); overflow-wrap: anywhere; }
+.k-lang-vocab__forms dd[dir=rtl] { justify-self: start; }
 .k-lang-vocab__list:not(.is-many) .k-lang-vocab__forms { display: grid; gap: 4px; margin-top: var(--s2) !important; }
 .k-lang-vocab__list:not(.is-many) .k-lang-vocab__forms > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); }
 .k-lang-vocab__senses { counter-reset: s; display: grid; align-content: start; gap: var(--s4); }

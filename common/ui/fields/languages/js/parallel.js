@@ -8,7 +8,7 @@ Kit.define('lang-parallel', function (Kit) {
   return Kit.dataFigure.module('k-lang-parallel', function (f) {
     var d = f.data, to = d.to || 'vi', links = {}, cur = null, seen = [];
     f.need(Array.isArray(d.rows) && d.rows.length, 'Cần "rows": mỗi hàng là ["câu gốc", "bản dịch"].');
-    var rows = d.rows.map(function (r) { return Array.isArray(r) ? { s: r[0], t: r[1] } : r; }), talk = rows.some(function (r) { return r.who; }), ruby = rows.some(function (r) { return /\{[^{}|]+\|/.test(r.s); });
+    var rows = d.rows.map(function (r) { return Array.isArray(r) ? { s: r[0], t: r[1] } : r || {}; }), talk = rows.some(function (r) { return r.who; }), ruby = rows.some(function (r) { return /\{[^{}|]+\|/.test(r.s); });
     rows.forEach(function (r, i) { f.need(r.s && r.t, 'Hàng ' + (i + 1) + ': cần cả câu gốc và bản dịch.'); });
     var who = []; rows.forEach(function (r) { if (r.who && who.indexOf(r.who) < 0) who.push(r.who); });
     function pick(k) { cur = cur === k ? null : k; Object.keys(links).forEach(function (q) { links[q].forEach(function (n) { n.classList.toggle('is-on', q === cur); n.setAttribute('aria-pressed', String(q === cur)); }); }); }

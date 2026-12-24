@@ -5,17 +5,19 @@
 Kit.define('lang-vocab', function (Kit) {
   'use strict';
   var P = Kit.langParse, B = Kit.langBase;
-  /** '/rɪˈkɔːd/' → [0, 1]; không có ˈ thì null */
+  /** '/rɪˈkɔːd/' → [0, 1]; không có ˈ, hoặc một đoạn chứa hơn một nguyên âm (thiếu dấu chấm nên không đếm được âm tiết) thì null */
   function stress(ipa) {
     if (ipa.indexOf('ˈ') < 0) return null;
-    return ipa.replace(/[\/\[\]]/g, '').replace(/([^.])([ˈˌ])/g, '$1.$2').split(/[.\s]/).filter(Boolean).map(function (s) { return s[0] === 'ˈ' ? 2 : s[0] === 'ˌ' ? 1 : 0; });
+    var parts = ipa.replace(/[\/\[\]]/g, '').replace(/([^.])([ˈˌ])/g, '$1.$2').split(/[.\s]/).filter(Boolean);
+    if (parts.some(function (s) { return (s.match(/[aeiouyæɑɒɔəɚɘɛɜɝɞɪɨɯɤɐɵʉʊʌøœɶ][aeiouyæɑɒɔəɚɘɛɜɝɞɪɨɯɤɐɵʉʊʌøœɶː\p{M}]*/gu) || []).length > 1; })) return null;
+    return parts.map(function (s) { return s[0] === 'ˈ' ? 2 : s[0] === 'ˌ' ? 1 : 0; });
   }
   return Kit.dataFigure.module('k-lang-vocab', function (f) {
     var d = f.data, list = d.entries || [d];
     f.need(d.word, 'Cần "word".');
-    f.need(Array.isArray(list) && list.every(function (e) { return Array.isArray(e.senses) && e.senses.length; }), 'Mỗi mục trong "entries" cần "senses": [{ "mean": "…" }].');
+    f.need(Array.isArray(list) && list.every(function (e) { return e && Array.isArray(e.senses) && e.senses.length && e.senses.every(function (s) { return s && s.mean; }); }), 'Mỗi mục trong "entries" cần "senses": [{ "mean": "…" }].');
     f.stage.appendChild(Kit.h('div', { class: 'k-lang-vocab__list' + (list.length > 1 ? ' is-many' : '') }, list.map(function (e) {
-      var ipa = e.ipa ? Array.isArray(e.ipa) ? e.ipa : [['', e.ipa]] : [], beats = ipa.length && stress(ipa[0][1]);
+      var ipa = e.ipa ? (Array.isArray(e.ipa) ? e.ipa : [e.ipa]).map(function (p) { return Array.isArray(p) ? p : ['', p]; }) : [], beats = ipa.length && stress(ipa[0][1]);
       return Kit.h('section', { class: 'k-lang-vocab__e' }, [
         Kit.h('div', { class: 'k-lang-vocab__h' }, [
           Kit.h('div', { class: 'k-lang-vocab__w' }, [B.line('p', 'k-lang-vocab__word', e.word || d.word, d.lang),

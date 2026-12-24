@@ -19,14 +19,14 @@ Kit.define('lang-annotated', function (Kit) {
       });
     }
     var at = d.start || 1, every = d.every == null ? 1 : d.every;
-    var text = Kit.h('div', { class: 'k-lang-annotated__text' + (d.prose ? ' is-prose' : ''), lang: d.lang || null, dir: B.rtl(d.lang) ? 'rtl' : null }, d.lines.map(function (s) {
+    var text = Kit.h('div', { class: 'k-lang-annotated__text' + (d.prose ? ' is-prose' : ''), lang: d.lang || null, dir: B.rtl(d.lang) ? 'rtl' : null, style: '--no: ' + String(at + d.lines.length).length }, d.lines.map(function (s) {
       if (!s) return Kit.h('div', { class: 'k-lang-annotated__gap' });
       var no = at++, p = Kit.h('p', { 'data-n': !d.prose && every && no % every === 0 ? no : null });
       P.marks(s).forEach(function (x) {
         if (typeof x === 'string') { B.words(x, d.lang).forEach(function (n) { p.append(n); }); return; }
         f.need(notes[x.i], 'Chỗ "' + x.t + '" gắn với chú giải ' + (x.i + 1) + ', nhưng "notes" chỉ có ' + notes.length + ' mục.');
         var cut = /\{/.test(x.t) ? 0 : x.t.lastIndexOf(' ') + 1;       // số chú giải dính với từ cuối, không rớt dòng một mình
-        var m = B.press(Kit.h('span', { class: 'k-lang-annotated__m', style: look(notes[x.i]) }, B.words(x.t.slice(0, cut), d.lang).concat(Kit.h('span', { class: 'k-lang-annotated__tail', 'data-i': x.i + 1 }, B.words(x.t.slice(cut), d.lang)))), function () { pick(x.i); });
+        var m = B.press(Kit.h('span', { class: 'k-lang-annotated__m', style: look(notes[x.i]) }, B.words(x.t.slice(0, cut), d.lang).concat(Kit.h('span', { class: 'k-lang-annotated__tail', 'data-i': x.i + 1, 'data-long': x.i > 8 ? '' : null }, B.words(x.t.slice(cut), d.lang)))), function () { pick(x.i); });
         spots[x.i].push(m); p.append(m);
       });
       return p;

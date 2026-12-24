@@ -29,6 +29,7 @@ Kit.define('lang-parse', function () {
       out.push({ t: t, i: n - 1 }); at = i + all.length;
     });
     if (at < s.length) out.push(s.slice(at));
+    out.forEach(function (x) { if (typeof x === 'string' && /\]\(\d*\)/.test(x)) bad('"' + s + '": chỗ đánh dấu viết [chữ](số), không lồng nhau, không để trống.'); });
     return out;
   };
   P.plain = function (s) { return String(s).replace(/\{([^{}|]+)\|[^{}|]+\}/g, '$1').replace(/\[([^\[\]]+)\]\(\d+\)/g, '$1').replace(/\*\*/g, ''); };
@@ -57,8 +58,8 @@ Kit.define('lang-parse', function () {
   };
   var ABBR = {};
   ('1 ngôi một|2 ngôi hai|3 ngôi ba|SG số ít|DU số đôi|PL số nhiều|M giống đực|F giống cái|N giống trung|A chủ thể của động từ ngoại động|S chủ thể của động từ nội động|P bị thể của động từ ngoại động|' +
-    'ABL cách ly cách|ABS tuyệt đối cách|ACC đối cách|ADJ tính từ|ADV trạng từ|AGR hợp|ALL hướng cách|ANTIP phản bị động|APPL ứng dụng cách|ART mạo từ|AUX trợ động từ|BEN lợi cách|CAUS gây khiến|CLF loại từ|COM liên đới cách|' +
-    'COMP từ dẫn mệnh đề phụ|COMPL hoàn tất|COND điều kiện|COP hệ từ|CVB chuyển động từ|DAT tặng cách|DECL trần thuật|DEF xác định|DEM chỉ định|DET định từ|DIST xa|DISTR phân phối|DUR kéo dài|ERG khiển cách|EXCL loại trừ người nghe|' +
+    'ABL ly cách|ABS tuyệt đối cách|ACC đối cách|ADJ tính từ|ADV trạng từ|AGR hoà hợp|ALL hướng cách|ANTIP phản bị động|APPL thể ứng dụng (applicative)|ART mạo từ|AUX trợ động từ|BEN lợi cách|CAUS gây khiến|CLF loại từ|COM liên đới cách|' +
+    'COMP từ dẫn mệnh đề phụ|COMPL hoàn tất|COND điều kiện|COP hệ từ|CVB phó động từ (converb)|DAT tặng cách|DECL trần thuật|DEF xác định|DEM chỉ định|DET định từ|DIST xa|DISTR phân phối|DUR kéo dài|ERG khiển cách|EXCL loại trừ người nghe|' +
     'FOC tiêu điểm|FUT tương lai|GEN sở hữu cách|IMP mệnh lệnh|INCL gồm cả người nghe|IND trực thuyết|INDF không xác định|INF nguyên thể|INS công cụ cách|INTR nội động|IPFV chưa hoàn thành|IRR phi hiện thực|LOC vị trí cách|' +
     'NEG phủ định|NMLZ danh hoá|NOM chủ cách|OBJ tân ngữ|OBL gián cách|PASS bị động|PFV hoàn thành|POSS sở hữu|PRED vị ngữ|PRF dĩ thành|PROG tiếp diễn|PROH cấm đoán|PROX gần|PRS hiện tại|PST quá khứ|PTCP phân từ|PURP mục đích|' +
     'Q nghi vấn|QUOT trích dẫn|RECP tương hỗ|REFL phản thân|REL quan hệ|RES kết quả|SBJ chủ ngữ|SBJV giả định|TOP đề ngữ|TR ngoại động|VOC hô cách')
@@ -125,10 +126,11 @@ Kit.define('lang-parse', function () {
 
   /* ---- Thơ ---- */
   P.feet = function (s) {
-    var feet = [[]], join = false;
-    (String(s).match(/\||\s+|-|\*?[^\s|*-]+/g) || []).forEach(function (t) {
+    var feet = [[]], join = false, last = null;
+    (String(s).replace(/(^|\s)-+(?=\s|$)/g, '$1–').match(/\||\s+|-|\*?[^\s|*-]+/g) || []).forEach(function (t) {
       var f = feet[feet.length - 1];
-      if (t === '|') { if (f.length) feet.push([]); } else if (t === '-') join = true; else if (/\S/.test(t)) { f.push({ t: t.replace('*', ''), on: t[0] === '*', glue: join }); join = false; }
+      if (t === '|') { if (f.length) feet.push([]); } else if (t === '-') join = true; else if (last && !/[\p{L}\p{N}]/u.test(t)) { if (t.trim()) last.t += ' ' + t; }      // gạch ngang, dấu câu đứng riêng: không phải một tiếng
+      else if (/\S/.test(t)) { f.push(last = { t: t.replace('*', ''), on: t[0] === '*', glue: join }); join = false; }
     });
     return feet.filter(function (f) { return f.length; });
   };
@@ -169,8 +171,8 @@ Kit.define('lang-parse', function () {
       else if (/\S/.test(c)) bad('"' + s + '": đường thanh điệu ghi bằng chữ số 1 đến 5 (5 cao nhất), ˀ là chỗ thanh hầu tắc lại.');
     });
     if (!levels.length) bad('Thanh điệu cần "contour", ví dụ "35".');
-    if (levels.length === 1) levels.push(levels[0]);
     if (breaks[breaks.length - 1] === levels.length - 1) { breaks.pop(); stop = true; }
+    if (levels.length === 1) levels.push(levels[0]);
     return { levels: levels, breaks: breaks, stop: stop };
   };
   return P;

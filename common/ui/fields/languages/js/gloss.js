@@ -15,10 +15,10 @@ Kit.define('lang-gloss', function (Kit) {
         return Kit.h('span', { class: 'k-lang-gloss__word' }, w.map(function (s) {
           var i = facts.length, gram = P.abbr(s.g, d.abbr);
           facts.push({ title: s.m, tag: s.g, text: (gram.length ? gram.join(', ') : 'nghĩa từ vựng') + '.' + (s.sep === '=' ? ' Phụ từ bám (clitic).' : s.sep === '-' ? ' Phụ tố hoặc thành tố ghép.' : s.sep === '~' ? ' Phần láy.' : '') });
-          var c = Kit.h('button', { class: 'k-lang-gloss__m' + (gram.length ? ' is-gram' : ''), type: 'button', 'aria-pressed': 'false', 'aria-label': s.m + ': ' + s.g, onclick: function () { pick(i); } }, [
+          var c = B.press(Kit.h('span', { class: 'k-lang-gloss__m' + (gram.length ? ' is-gram' : ''), 'aria-pressed': 'false', 'aria-label': s.m + ': ' + s.g }, [
             Kit.h('span', { class: 'k-lang-gloss__s', lang: latin }, [s.sep ? Kit.h('i', null, s.sep) : null, s.m]),
-            Kit.h('span', { class: 'k-lang-gloss__g', lang: 'en' }, [s.sep ? Kit.h('i', null, s.sep) : null].concat(s.g.split(/([.<>:\\\/])/).map(function (t) { return P.abbr(t, d.abbr).length || /^[A-Z0-9]{2,}$/.test(t) ? Kit.h('span', { class: 'k-lang-gloss__sc' }, t) : t; })))]);
-          cells.push(c); return c;
+            Kit.h('span', { class: 'k-lang-gloss__g', lang: 'en' }, [s.sep ? Kit.h('i', null, s.sep) : null].concat(s.g.split(/([.<>:\\\/])/).map(function (t) { return P.abbr(t, d.abbr).length || /^[A-Z0-9]{2,}$/.test(t) ? Kit.h('span', { class: 'k-lang-gloss__sc' }, t) : t; })))]), function () { pick(i); });
+          c.__t = [s.sep + s.m, s.sep + s.g]; cells.push(c); return c;
         }));
       });
       return Kit.h('li', null, [
@@ -31,6 +31,17 @@ Kit.define('lang-gloss', function (Kit) {
     }));
     var info = f.info(facts, 'Bấm một hình vị để xem nghĩa của ký hiệu.');
     f.stage.appendChild(body);
+    /* Chép từ hai hình vị trở lên: ra từng dòng (câu gốc, hình vị, gloss, bản dịch), từ cách nhau một tab để thẳng cột */
+    body.addEventListener('copy', function (e) {
+      var s = getSelection(), out = [];
+      function has(n) { return n && s.containsNode(n, true); }
+      if (cells.filter(has).length < 2) return;
+      Kit.$$('li', body).forEach(function (li) {
+        function row(k) { return Kit.$$('.k-lang-gloss__word', li).map(function (w) { return Array.from(w.children).filter(has).map(function (c) { return c.__t[k]; }).join(''); }).filter(Boolean).join('\t'); }
+        ['text', 'words', 'free', 'note'].forEach(function (p) { var n = Kit.$('.k-lang-gloss__' + p, li); if (has(n)) out = out.concat(p === 'words' ? [row(0), row(1)] : p === 'text' ? P.plain(list[Array.from(body.children).indexOf(li)].text) : n.textContent); });
+      });
+      e.clipboardData.setData('text/plain', out.join('\n')); e.preventDefault();
+    });
     V.ui(f.fig, { ui: info });
   });
 });

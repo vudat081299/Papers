@@ -47,6 +47,7 @@ eq('thanh', ['ma', 'mà', 'má', 'mả', 'mã', 'mạ', 'người', 'thoi', 'ch�
 const KIEU = ['Trăm năm trong cõi người ta', 'Chữ tài chữ mệnh khéo là ghét nhau', 'Trải qua một cuộc bể dâu', 'Những điều trông thấy mà đau đớn lòng'].map((l) => l.split(' '));
 const lb = P.couplets(KIEU); eq('Kiều: đúng luật', lb.odd, []);
 eq('Kiều: vần', lb.rhymes.map((g) => g.map((p) => KIEU[p[0]][p[1]])), [['ta', 'là'], ['nhau', 'dâu', 'đau']]);
+const flat = (s) => P.feet(s).map((f) => f.map((x) => x.t)); eq('gạch ngang không phải một tiếng', [flat('năm – trong - cõi'), flat('*bright — ')], [[['năm –', 'trong –', 'cõi']], [['bright —']]]);
 fails('lục bát thiếu tiếng', () => P.couplets([['a', 'b']]), /cần 6/);
 
 /* Dạng từ, ruby, chỗ đánh dấu, thanh điệu */
@@ -54,6 +55,8 @@ eq('dạng từ', P.form('d*ue*rm|o'), [{ t: 'd', end: false, odd: false }, { t:
 fails('thiếu *', () => P.form('d*uermo'), /\*/);
 eq('ruby', P.ruby('{你|nǐ}{好|hǎo}!'), [{ t: '你', r: 'nǐ' }, { t: '好', r: 'hǎo' }, { t: '!' }]); eq('chữ trơn', P.plain('{食|た}べる [x y](2) **z**'), '食べる x y z');
 eq('đánh dấu', P.marks('a [b c](2), d'), ['a ', { t: 'b c', i: 1 }, ', d']);
+fails('chỗ đánh dấu lồng nhau', () => P.marks('a [b [c](1) d](2)'), /lồng nhau/);
+eq('thanh nhập 5ʔ', P.contour('5ʔ'), { levels: [5, 5], breaks: [], stop: true });
 eq('thanh 214', P.contour('214'), { levels: [2, 1, 4], breaks: [], stop: false }); eq('ngã', P.contour('3ˀ5'), { levels: [3, 5], breaks: [0], stop: false }); eq('nặng', P.contour('32ʔ'), { levels: [3, 2], breaks: [], stop: true }); fails('số sai', () => P.contour('36'), /1 đến 5/);
 
 console.log(wrong ? wrong + ' / ' + n + ' sai' : n + ' phép kiểm, đúng hết'); process.exit(wrong ? 1 : 0);
