@@ -362,9 +362,9 @@
           "rows": [
             ["**Input**", "mẫu $x$ (thật hoặc giả)", "nhiễu $z\\sim p_z$"],
             ["**Output**", "xác suất \"thật\" $\\in(0,1)$", "mẫu giả $G(z)$"],
-            ["**Muốn**", "$D(x)\\to1$, $D(G(z))\\to0$", "$D(G(z))\\to1$"],
-            ["**Loss (thực hành)**", "$-\\log D(x)-\\log(1-D(G(z)))$", "$-\\log D(G(z))$"],
-            {"hl": true, "cells": ["**Tại cân bằng lý tưởng**", "$D=1/2$ mọi nơi", "$p_g=p_{data}$"]}
+            ["**Goal**", "$D(x)\\to1$, $D(G(z))\\to0$", "$D(G(z))\\to1$"],
+            ["**Loss in practice**", "$-\\log D(x)-\\log(1-D(G(z)))$", "$-\\log D(G(z))$"],
+            {"hl": true, "cells": ["**Ideal equilibrium**", "$D=1/2$ mọi nơi", "$p_g=p_{data}$"]}
           ],
           "sheet": true
         },
@@ -454,6 +454,7 @@
         {
           "type": "flow",
           "arrows": true,
+          "numbered": false,
           "items": [
             {
               "title": "Previous",

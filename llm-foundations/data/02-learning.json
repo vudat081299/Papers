@@ -42,15 +42,15 @@
       "toc": "Intuition",
       "blocks": [
         {"type": "h3", "id": "loss", "toc": "1 · Loss", "text": "Step 1: measure the error with a loss"},
-        "Muốn mạng dự đoán điểm thi từ số giờ học. Dữ liệu: (1 giờ → 2.1 điểm), (2 → 3.9), (3 → 6.2), (4 → 7.8). Mô hình đơn giản nhất: $\\hat y = w\\cdot x + b$ (đọc \"y mũ\" — điểm mạng đoán). Với $w=0, b=0$ mạng đoán 0 cho mọi người — sai hết.",
-        "[[Loss Function]] phổ biến cho dự đoán số là **trung bình bình phương sai số** ([[MSE]]): $L=\\frac1n\\sum(\\hat y_i - y_i)^2$ — lấy từng sai số, bình phương (cho khỏi âm và phạt nặng lỗi lớn), rồi lấy trung bình.",
+        "Muốn mạng dự đoán điểm thi từ số giờ học. Dữ liệu: (1 giờ → 2.1 điểm), (2 → 3.9), (3 → 6.2), (4 → 7.8). Mô hình đơn giản nhất: $\\hat y = w\\cdot x + b$ (đọc \"y mũ\" — điểm mạng đoán). Với ${w=0}$, ${b=0}$ mạng đoán 0 cho mọi người — sai hết.",
+        "[[Loss Function]] phổ biến cho dự đoán số là **trung bình bình phương sai số** ([[MSE]]): ${L=\\frac1n\\sum(\\hat y_i - y_i)^2}$ — lấy từng sai số, bình phương (cho khỏi âm và phạt nặng lỗi lớn), rồi lấy trung bình.",
         {
           "type": "table",
           "variants": ["compact"],
           "head": [
             {"num": true, "text": "Hours $x$"},
-            {"num": true, "text": "True score $y$"},
-            {"num": true, "text": "Guess $\\hat y$ ($w=b=0$)"},
+            {"num": true, "text": "True $y$"},
+            {"num": true, "text": "Guess $\\hat y$"},
             {"num": true, "text": "Error"},
             {"num": true, "text": "Squared"}
           ],
@@ -144,7 +144,7 @@
           "goal": "Thấy learning rate quá nhỏ → chậm; vừa → nhanh; lớn → dao động; quá lớn → phân kỳ. Hàm loss: $L(w)=(w-3)^2$.",
           "caption": [
             "Chọn một learning rate η rồi bấm Step để đi từng bước (tối đa 30), hoặc Play để tự chạy; $w_0$ là điểm xuất phát.",
-            "**Để ý:** η = 0.05 bò chậm (8 bước mới tới 1.71); η = 0.4 tới gần đáy sau 3 bước; η = 0.9 nhảy qua nhảy lại; η = 1.1 càng lúc càng xa.",
+            "**Để ý:** η = 0.05 bò chậm (8 bước mới tới 1.71); η = 0.4 tới gần đáy sau 3 bước; η = 0.9 nhảy qua nhảy lại; η = 1.1 càng lúc càng xa.",
             {
               "type": "details",
               "summary": "How to read it",
@@ -153,14 +153,14 @@
                   "type": "ul",
                   "items": [
                     "Chấm cam là vị trí hiện tại, nét tím là tiếp tuyến (độ dốc $2(w-3)$), mũi tên cong nối các bước. Bảng dưới hình ghi từng bước. Play đi mỗi bước 0.5 giây.",
-                    "η = 0.4: tới bước 3 đã 2.976. η = 0.9: nhảy hai bên 3 nhưng biên độ nhỏ dần (×0.8). η = 1.1: biên độ ×1.2 mỗi bước → phân kỳ. η = 0.5: tới đúng 3 sau 1 bước (hệ số 0).",
+                    "η = 0.4: tới bước 3 đã 2.976. η = 0.9: nhảy hai bên 3 nhưng biên độ nhỏ dần (×0.8). η = 1.1: biên độ ×1.2 mỗi bước → phân kỳ. η = 0.5: tới đúng 3 sau 1 bước (hệ số 0).",
                     "Ngưỡng $0<\\eta<1$ chỉ đúng cho $L=(w-3)^2$, không khái quát cho hàm khác."
                   ]
                 }
               ]
             }
           ],
-          "alt": "Xuất phát $w_0=0$: η = 0.05 → sau 8 bước $w=1.71$ (chậm); η = 0.4 → 2.4; 2.88; 2.976; … tới 3.000 (nhanh, ổn định); η = 0.9 → 5.4; 1.08; 4.54; … 2.50 sau 8 bước (dao động, hội tụ chậm); η = 1.1 → 6.6; −1.32; 8.18; … −9.90 sau 8 bước (phân kỳ). Cùng kết quả với bảng 4 giá trị η ở trên."
+          "alt": "Xuất phát $w_0=0$: η = 0.05 → sau 8 bước $w=1.71$ (chậm); η = 0.4 → 2.4; 2.88; 2.976; … tới 3.000 (nhanh, ổn định); η = 0.9 → 5.4; 1.08; 4.54; … 2.50 sau 8 bước (dao động, hội tụ chậm); η = 1.1 → 6.6; −1.32; 8.18; … −9.90 sau 8 bước (phân kỳ). Cùng kết quả với bảng 4 giá trị η ở trên."
         },
         {"type": "h3", "id": "line-fit", "toc": "Fitting a line", "text": "Fitting a line to the exam scores"},
         "Với bài điểm thi, gradient có hai thành phần — theo $w$ và theo $b$ — và ta chỉnh cả hai cùng lúc, $\\eta=0.05$. Loss giảm $29.73 \\to 0.86$ (sau 1 bước) $\\to 0.075$ (2 bước) $\\to 0.046$ (10 bước) $\\to 0.021$ (200 bước), tiến về nghiệm tốt nhất $w\\approx1.94$, $b\\approx0.15$.",
@@ -172,7 +172,7 @@
           "goal": "Thấy gradient descent chỉnh đồng thời $w$ và $b$; loss giảm rất nhanh lúc đầu rồi chậm dần.",
           "caption": [
             "Bấm Step, +10 hoặc Play để đường thẳng tự khớp dần vào 4 điểm; đổi η thì chạy lại từ $w=b=0$. Best fit hiện nghiệm tối ưu.",
-            "**Để ý:** với η = 0.05, loss rơi rất nhanh lúc đầu (29.725 → 0.862 → 0.075) rồi chậm hẳn (bước 10: 0.046; bước 200: 0.021).",
+            "**Để ý:** với η = 0.05, loss rơi rất nhanh lúc đầu (29.725 → 0.862 → 0.075) rồi chậm hẳn (bước 10: 0.046; bước 200: 0.021).",
             {
               "type": "details",
               "summary": "How to read it",
@@ -183,13 +183,13 @@
                     "Khung {en|*Data and current line*}: 4 điểm dữ liệu, đường đoán $\\hat y=wx+b$ hiện tại, và đoạn thẳng đứng cam là sai số của từng điểm.",
                     "Khung {en|*Loss vs. step*}: loss theo số bước (tối đa 300), trục dọc dạng log (mỗi vạch gấp 10 lần).",
                     "Nghiệm tối ưu (least squares) $w=1.94$, $b=0.15$.",
-                    "η = 0.1 vẫn hội tụ với dữ liệu này nhưng dao động hơn; không hứa hẹn cho dữ liệu khác."
+                    "η = 0.1 vẫn hội tụ với dữ liệu này nhưng dao động hơn; không hứa hẹn cho dữ liệu khác."
                   ]
                 }
               ]
             }
           ],
-          "alt": "Xuất phát $w=b=0$ (loss 29.725), η = 0.05: sau 1 bước loss 0.862, sau 2 bước 0.075, sau 10 bước 0.046, sau 200 bước 0.021; $w, b$ tiến về nghiệm tốt nhất $w\\approx1.94$, $b\\approx0.15$ (sau 200 bước còn khoảng 1.93 và 0.17). Cùng các mốc ở đoạn văn phía trên."
+          "alt": "Xuất phát $w=b=0$ (loss 29.725), η = 0.05: sau 1 bước loss 0.862, sau 2 bước 0.075, sau 10 bước 0.046, sau 200 bước 0.021; $w, b$ tiến về nghiệm tốt nhất $w\\approx1.94$, $b\\approx0.15$ (sau 200 bước còn khoảng 1.93 và 0.17). Cùng các mốc ở đoạn văn phía trên."
         }
       ]
     },
@@ -217,7 +217,7 @@
           ]
         },
         "Ký hiệu $\\partial L/\\partial w$ (đọc \"đạo hàm riêng của $L$ theo $w$\") chỉ là độ dốc của loss khi nhích riêng weight $w$, giữ các số khác nguyên — giống $L'(w)$ ở Step 2, nhưng dùng khi có nhiều weight.",
-        "**Ví dụ số (1 neuron sigmoid):** $x=1$, $w=0.8$, $b=-0.2$, đáp án đúng $y=1$, loss $L=\\frac12(a-y)^2$. Số $\\frac12$ chỉ để đạo hàm gọn (nó triệt tiêu số 2 sinh ra khi lấy đạo hàm), không đổi vị trí đáy. Ba bước, mỗi bước một tab:",
+        "**Ví dụ số (1 neuron sigmoid):** $x=1$, $w=0.8$, $b=-0.2$, đáp án đúng $y=1$, loss ${L=\\frac12(a-y)^2}$. Số $\\frac12$ chỉ để đạo hàm gọn (nó triệt tiêu số 2 sinh ra khi lấy đạo hàm), không đổi vị trí đáy. Ba bước, mỗi bước một tab:",
         {
           "type": "tabs",
           "tabs": [
@@ -520,7 +520,7 @@
           "type": "callout",
           "title": "Pitfall · \"Learning rate càng lớn học càng nhanh\"",
           "kind": "warn",
-          "blocks": ["Chỉ đến một ngưỡng; vượt ngưỡng thì dao động rồi phân kỳ (bảng η = 1.1)."]
+          "blocks": ["Chỉ đến một ngưỡng; vượt ngưỡng thì dao động rồi phân kỳ (bảng η = 1.1)."]
         },
         {
           "type": "callout",
@@ -697,6 +697,7 @@
         {
           "type": "flow",
           "arrows": true,
+          "numbered": false,
           "items": [
             {
               "title": "Previous",
@@ -709,7 +710,7 @@
             },
             {
               "title": "Next",
-              "text": "[03 CNN & ResNet](03-cnn-resnet.html): áp dụng cho ảnh — mạng rất to (AlexNet 60 triệu parameter) và rất sâu (ResNet 152 layer). Mạng rất sâu khó tối ưu (degradation); residual connection là lời giải — chương 03 giải thích vì sao đây không đơn giản là vanishing gradient."
+              "text": "[03 CNN, AlexNet & ResNet](03-cnn-resnet.html): áp dụng cho ảnh — mạng rất to (AlexNet 60 triệu parameter) và rất sâu (ResNet 152 layer). Mạng rất sâu khó tối ưu (degradation); residual connection là lời giải — chương 03 giải thích vì sao đây không đơn giản là vanishing gradient."
             },
             {
               "title": "Later",

@@ -118,7 +118,7 @@
           "goal": "Thấy mỗi weight kéo quyết định lên/xuống thế nào, bias dời ngưỡng, và sigmoid nén $z$ về khoảng $(0, 1)$.",
           "caption": [
             "Bấm nút input để bật / tắt từng lý do (Sunny = trời nắng, Friend = có bạn đi cùng, Exam = sắp thi); kéo thanh trượt để đổi [[Weight]] và bias.",
-            "**Để ý:** mặc định $z=-0.10$, $\\sigma=0.475$, hơi nghiêng về không đi. Tắt x₃ (sắp thi = 0) thì $z=0.80$, $\\sigma=0.690$: quyết định lật sang đi.",
+            "**Để ý:** mặc định ${z=-0.10}$, ${\\sigma=0.475}$, hơi nghiêng về không đi. Tắt x₃ (sắp thi = 0) thì ${z=0.80}$, ${\\sigma=0.690}$: quyết định lật sang đi.",
             {
               "type": "details",
               "summary": "How to read it",
@@ -152,7 +152,6 @@
         {
           "type": "table",
           "variants": ["compact"],
-          "num": [0, 1, 2],
           "head": ["$x_1$", "$x_2$", "XOR"],
           "rows": [["0", "0", "0"], ["1", "0", "1"], ["0", "1", "1"], ["1", "1", "0"]],
           "sheet": true
@@ -169,7 +168,7 @@
         {
           "type": "table",
           "variants": ["compact"],
-          "num": [0, 1, 2, 3],
+          "num": [1, 2, 3],
           "head": ["$x_1,x_2$", "$h_1$", "$h_2$", "$y$"],
           "rows": [
             ["0,0", "0", "0", "0"],
@@ -574,6 +573,7 @@
         {
           "type": "flow",
           "arrows": true,
+          "numbered": false,
           "items": [
             {
               "title": "Previous",

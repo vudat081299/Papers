@@ -83,7 +83,8 @@
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy vì sao subword là điểm cân bằng: cắt theo từ gặp từ lạ là bó tay, cắt theo ký tự thì chuỗi rất dài. Cả ba từ điển đều học từ cùng một kho đồ chơi 4 từ (low, lower, newest, widest) — **không phải tokenizer thật**.",
           "caption": [
-            "Gõ vài từ tiếng Anh viết thường hoặc chọn một preset; mỗi dòng là một cách cắt, mỗi ô là một token, `</w>` đánh dấu cuối từ. **Để ý:** với \"low lowest wider\", cắt theo từ chỉ có 3 token nhưng 2 là [[OOV]]; cắt theo ký tự dài 17 token; BPE không mất gì mà chỉ 8 token.",
+            "Gõ vài từ tiếng Anh viết thường hoặc chọn một preset; mỗi dòng là một cách cắt, mỗi ô là một token, `</w>` đánh dấu cuối từ.",
+            "**Để ý:** với \"low lowest wider\", cắt theo từ chỉ có 3 token nhưng 2 là [[OOV]]; cắt theo ký tự dài 17 token; BPE không mất gì mà chỉ 8 token.",
             {"type": "details", "summary": "More to try", "blocks": [
               "BPE cắt \"lowest\" thành `low` + `est</w>`: hai mảnh đã học. Cắt theo ký tự cũng không mất gì, chỉ dài.",
               "Gõ chữ không có trong kho (ví dụ \"b\") để thấy ký tự lạ thành \"unknown\" — byte-level BPE (Deep dive) tránh được chuyện này."
@@ -100,17 +101,17 @@
           "num": [0, 2],
           "head": ["Merge", "Merged pair", "Count", "Result (words after the merge)"],
           "rows": [
-            ["0", "—", "—", "`l o w </w>` · `l o w e r </w>` · `n e w e s t </w>` · `w i d e s t </w>`"],
+            ["0", "—", "—", "`l o w </w>`, `l o w e r </w>`, `n e w e s t </w>`, `w i d e s t </w>`"],
             {
               "hl": true,
-              "cells": ["1", "e + s → `es`", "9 (6 newest + 3 widest)", "`n e w es t </w>`, `w i d es t </w>`"]
+              "cells": ["1", "e + s → `es`", "9 (6 + 3)", "`n e w es t </w>`, `w i d es t </w>`"]
             },
-            ["2", "es + t → `est`", "9", "`n e w est </w>`, `w i d est </w>`"],
-            ["3", "est + `</w>` → `est</w>`", "9", "`n e w est</w>`, `w i d est</w>`"],
-            ["4", "l + o → `lo`", "7 (5 + 2)", "`lo w </w>`, `lo w e r </w>`"],
-            ["5", "lo + w → `low`", "7", "`low </w>`, `low e r </w>`"],
-            ["6", "n + e → `ne`", "6", "`ne w est</w>`"],
-            ["7", "ne + w → `new`", "6", "`new est</w>`"],
+            ["2", "es + t → `est`", "9", "`n e w est </w>`, `w i d est </w>`"],
+            ["3", "est + `</w>` → `est</w>`", "9", "`n e w est</w>`, `w i d est</w>`"],
+            ["4", "l + o → `lo`", "7 (5 + 2)", "`lo w </w>`, `lo w e r </w>`"],
+            ["5", "lo + w → `low`", "7", "`low </w>`, `low e r </w>`"],
+            ["6", "n + e → `ne`", "6", "`ne w est</w>`"],
+            ["7", "ne + w → `new`", "6", "`new est</w>`"],
             ["8", "new + est`</w>` → `newest</w>`", "6", "`newest</w>`"],
             ["9", "low + `</w>` → `low</w>`", "5", "`low</w>`"],
             ["10", "w + i → `wi`", "3", "`wi d est</w>`"]
@@ -120,7 +121,7 @@
         {
           "type": "p",
           "class": "k-muted",
-          "text": "Khi nhiều cặp hoà số lần, chọn cặp gặp trước khi quét các từ theo thứ tự liệt kê, từ trái sang phải — quy tắc của đoạn mã trong bài báo; đã chạy lại bằng Python."
+          "text": "Khi nhiều cặp hoà số lần, chọn cặp gặp trước khi quét các từ theo thứ tự liệt kê, từ trái sang phải — quy tắc của đoạn mã trong bài báo."
         },
         {
           "type": "viz",
@@ -131,7 +132,8 @@
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy BPE chỉ là \"đếm cặp – gộp cặp nhiều nhất – lặp lại\"; từ điển lớn dần và từ được cắt ngắn dần. Mọi con số do thuật toán thật tính trực tiếp trong trình duyệt.",
           "caption": [
-            "Bấm Step → (hoặc kéo thanh Merges) để gộp cặp đang tô; ô viền đứt là ký hiệu vừa được tạo. **Để ý:** cặp phổ biến được gộp trước, nên đuôi \"est\" chung cho newest/widest được học sớm; từ mới vẫn cắt được — \"lower\" sau 10 lần gộp thành `low · e · r · </w>`.",
+            "Bấm Step (hoặc kéo thanh Merges) để gộp cặp đang tô; ô viền đứt là ký hiệu vừa được tạo.",
+            "**Để ý:** cặp phổ biến được gộp trước, nên đuôi \"est\" chung cho newest/widest được học sớm; từ mới vẫn cắt được — \"lower\" sau 10 lần gộp thành `low · e · r · </w>`.",
             {"type": "details", "summary": "How to read the tables", "blocks": [
               "Số # trên ô là luật gộp đã tạo ra nó (theo thứ tự ở *Learned merge rules*); ô xám là ký tự gốc.",
               "*Pair counts* đếm các cặp *cho lần gộp kế tiếp* (mỗi cặp nhân với số lần từ xuất hiện) và hiện 6 cặp nhiều nhất; dòng tô là cặp sẽ thắng, \"tie\" là cặp hoà nhưng gặp sau nên thua.",
@@ -224,7 +226,7 @@
           "type": "table",
           "variants": ["compact", "nowrap"],
           "num": [1],
-          "head": ["Word", "Vector (toy, hand-set)"],
+          "head": ["Word", "Vector (hand-set)"],
           "rows": [
             ["**vua** (king)", "(3, 3)"],
             ["**nữ hoàng** (queen)", "(3, 1)"],
@@ -276,7 +278,8 @@
           "attrs": {"data-k-minfont": "", "data-k-dock": "off"},
           "goal": "Thấy từ gần nghĩa nằm gần nhau; phép cộng trừ vector có thể \"chuyển\" một thuộc tính; cosine đo góc. **Vector đặt tay, 2 chiều** — chỉ minh hoạ hình học, không phải dữ liệu học được.",
           "caption": [
-            "Kéo-thả một điểm (hoặc Tab tới điểm rồi dùng phím mũi tên). Mũi tên liền đi từ A tới B; mũi tên đứt là cùng mũi tên đó đặt ở C, đầu của nó là ★ = B − A + C. **Để ý:** analogy ở đây chính xác chỉ vì dữ liệu đặt tay \"song song hoàn hảo\"; kéo lệch một điểm là kết quả không còn đúng tuyệt đối.",
+            "Kéo-thả một điểm (hoặc Tab tới điểm rồi dùng phím mũi tên). Mũi tên liền đi từ A tới B; mũi tên đứt là cùng mũi tên đó đặt ở C, đầu của nó là ★ = B − A + C.",
+            "**Để ý:** analogy ở đây chính xác chỉ vì dữ liệu đặt tay \"song song hoàn hảo\"; kéo lệch một điểm là kết quả không còn đúng tuyệt đối.",
             {"type": "details", "summary": "Why exclude the input words?", "blocks": [
               "Bảng sắp theo [[cosine-similarity|cosine]] với ★; điểm kéo bắt vào lưới 0.5.",
               "Tắt *Exclude inputs* rồi kéo \"nữ hoàng\" xuống dưới trục ngang, tới (3, −0.5): từ gần nhất theo cosine lại là \"vua\" (bằng điểm với \"phụ nữ\", 0.894), đều là từ đầu vào. Trong embedding thật, phải loại các từ đầu vào thì analogy mới thường cho đúng."
@@ -330,7 +333,10 @@
               ]
             }
           ],
-          "caption": "Bấm Next → để đi từng bước; khối đang xét sáng lên. **Để ý:** tokenizer không học bằng gradient — nó cố định từ trước; còn ma trận [[embedding matrix]] là [[parameter]] như mọi weight khác. Dấu ▮▮▮▮ chỉ tượng trưng cho $d_{model}$ con số của mỗi vector.",
+          "caption": [
+            "Bấm Next → để đi từng bước; khối đang xét sáng lên.",
+            "**Để ý:** tokenizer không học bằng gradient — nó cố định từ trước; còn ma trận [[embedding matrix]] là [[parameter]] như mọi weight khác. Dấu ▮▮▮▮ chỉ tượng trưng cho $d_{model}$ con số của mỗi vector."
+          ],
           "alt": [
             "Năm bước trong khung Step ở trên là bản chữ đầy đủ của sơ đồ. Shape: từ điển $V$ mục → (5,) ID → (5, $d_{model}$) vector → (5, $d_{model}$) sau Transformer → ($V$,) xác suất ở vị trí cuối.",
             "Phần học bằng gradient descent: hàng của $E$, mọi weight của Transformer và layer đầu ra (có thể dùng chung $E$). Phần không học bằng gradient: BPE (chạy một lần rồi cố định) và bước Encode (chỉ tra bảng). \"␣\" là dấu cách ở đầu token."
@@ -364,7 +370,10 @@
           "label": "Interactive · illustrative numbers",
           "attrs": {"data-k-minfont": ""},
           "goal": "Thấy phép nhân $\\mathbf o^\\top E$ không làm gì ngoài chọn đúng một hàng, và đếm ma trận $E$ thật lớn cỡ nào. $E$ ở đây là 5 vector đặt tay của mục trên ($V=5$, $d_{model}=2$).",
-          "caption": "Chạm một token: số 1 trong vector one-hot $\\mathbf o$ \"bật\" đúng hàng của $E$, kết quả $\\mathbf e$ bằng hàng đó. Đổi \"Size of E\" để đếm [[parameter]] = $V\\times d_{model}$. **Để ý:** với GPT-3, riêng bảng tra này đã ≈ 617.6 triệu parameter — nhưng chỉ ~0.35% tổng 175 tỉ.",
+          "caption": [
+            "Chạm một token: số 1 trong vector one-hot $\\mathbf o$ \"bật\" đúng hàng của $E$, kết quả $\\mathbf e$ bằng hàng đó. Đổi \"Size of E\" để đếm [[parameter]] = $V\\times d_{model}$.",
+            "**Để ý:** với GPT-3, riêng bảng tra này đã ≈ 617.6 triệu parameter — nhưng chỉ ~0.35% tổng 175 tỉ."
+          ],
           "alt": "Chọn \"nữ hoàng\" (ID 1): $\\mathbf o=(0,1,0,0,0)$, $\\mathbf o^\\top E=$ hàng 1 $=(3, 1)$. Số parameter: 5 × 2 = 10; 50,000 × 768 = 38,400,000; 50,257 × 12,288 = 617,558,016 ≈ 617.6 triệu."
         },
         {"type": "h3", "id": "cosine", "toc": "Cosine similarity", "text": "Cosine similarity"},
@@ -452,13 +461,13 @@
               "items": [
                 {
                   "blocks": [
-                    {"type": "p", "text": "**$V$ lớn**"},
+                    {"type": "h4", "text": "Large $V$"},
                     "Chuỗi ngắn hơn (rẻ attention, ngữ cảnh \"chứa\" nhiều chữ hơn) nhưng ma trận embedding/softmax lớn và token hiếm ít được học."
                   ]
                 },
                 {
                   "blocks": [
-                    {"type": "p", "text": "**$V$ nhỏ**"},
+                    {"type": "h4", "text": "Small $V$"},
                     "Ngược lại: ma trận nhỏ, mỗi token được học nhiều, nhưng chuỗi dài hơn."
                   ]
                 }
@@ -638,11 +647,11 @@
           "sort": true,
           "head": ["Split", "Vocabulary size", "Sequence length", "OOV"],
           "rows": [
-            ["**Theo từ**", "rất lớn", "ngắn", "có"],
-            ["**Theo ký tự**", "nhỏ", "rất dài", "hiếm (chỉ ký tự lạ)"],
+            ["**By word**", "rất lớn", "ngắn", "có"],
+            ["**By character**", "nhỏ", "rất dài", "hiếm (chỉ ký tự lạ)"],
             {
               "hl": true,
-              "cells": ["**Subword (BPE)**", "vừa (chọn được)", "vừa", "không (byte-level) / hiếm"]
+              "cells": ["**By subword (BPE)**", "vừa (chọn được)", "vừa", "không (byte-level) / hiếm"]
             }
           ]
         }
@@ -710,6 +719,7 @@
         {
           "type": "flow",
           "arrows": true,
+          "numbered": false,
           "items": [
             {
               "title": "Previous",

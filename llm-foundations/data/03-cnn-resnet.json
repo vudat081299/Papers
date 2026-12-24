@@ -308,7 +308,7 @@
               "type": "details",
               "summary": "AlexNet and the fully-connected comparison",
               "blocks": [
-                {"type": "ul", "items": ["AlexNet conv1 (96 kernel 11×11×3, stride 4): với 224 ra $54.25$ — không nguyên; với 227 ra 55.", "Dòng *Fully-connected to 4096* so với việc nối cả ảnh $H\\times H\\times C$ vào 4096 neuron: 224×224×3 cần ≈ 616 triệu weight.", "Khi có từ 9 vị trí trở lên, hình chỉ vẽ ba khung đầu và khung cuối."]}
+                {"type": "ul", "items": ["AlexNet conv1 (96 kernel 11×11×3, stride 4): với *H = 224* ra $54.25$ — không nguyên; với *H = 227* ra 55.", "Dòng *Fully-connected to 4096* so với việc nối cả ảnh $H\\times H\\times C$ vào 4096 neuron: 224×224×3 cần ≈ 616 triệu weight.", "Khi có từ 9 vị trí trở lên, hình chỉ vẽ ba khung đầu và khung cuối."]}
               ]
             }
           ],
@@ -410,14 +410,15 @@
               "variants": ["compact"],
               "sort": true,
               "num": [1],
-              "head": ["Model", "FLOPs (multiply-add)"],
+              "head": ["Model", "FLOPs (billions)"],
               "rows": [
-                ["ResNet-34 (và plain-34)", {"value": "3.6", "text": "3.6 tỉ — 18% VGG-19"}],
-                ["ResNet-50", {"value": "3.8", "text": "3.8 tỉ"}],
-                {"hl": true, "cells": ["ResNet-152", {"value": "11.3", "text": "11.3 tỉ"}]},
-                ["VGG-16", {"value": "15.3", "text": "15.3 tỉ"}],
-                ["VGG-19", {"value": "19.6", "text": "19.6 tỉ"}]
-              ]
+                ["ResNet-34 (và plain-34)", "3.6"],
+                ["ResNet-50", "3.8"],
+                {"hl": true, "cells": ["ResNet-152", "11.3"]},
+                ["VGG-16", "15.3"],
+                ["VGG-19", "19.6"]
+              ],
+              "caption": "FLOPs ở đây đếm phép multiply-add. ResNet-34 chỉ bằng 18% VGG-19."
             }
           ]
         },
@@ -741,10 +742,11 @@
         {
           "type": "flow",
           "arrows": true,
+          "numbered": false,
           "items": [
             {
               "title": "Previous",
-              "text": "[02 Learning](02-learning.html): công cụ học (backprop, gradient descent)."
+              "text": "[02 Gradient Descent & Backprop](02-learning.html): công cụ học (backprop, gradient descent)."
             },
             {
               "title": "This chapter",
