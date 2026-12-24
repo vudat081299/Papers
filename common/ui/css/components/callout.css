@@ -22,7 +22,7 @@
 .k-callout__title { margin: 0 0 2px !important; color: var(--ink) !important; font: 650 var(--fs-md)/1.5 var(--sans); }
 /* Ô biểu tượng: nền pha nhạt từ --k-c (::before), hình vẽ bằng mask (::after). */
 .k-callout__title::before, .k-callout__title::after { content: ""; position: absolute; left: var(--s3); top: var(--s3); width: var(--k-ic); height: var(--k-ic); }
-.k-callout__title::before { border-radius: 9px; background: color-mix(in srgb, var(--k-c) 13%, var(--surface)); }
+.k-callout__title::before { border-radius: var(--r-sm); background: color-mix(in srgb, var(--k-c) 13%, var(--surface)); }
 .k-callout__title::after { background: var(--k-c); -webkit-mask: var(--k-icon) center / 20px no-repeat; mask: var(--k-icon) center / 20px no-repeat; }
 .k-callout p, .k-callout li { color: var(--ink-2); font-size: var(--fs-md); line-height: 1.65; }
 .k-callout > :last-child { margin-bottom: 0; }

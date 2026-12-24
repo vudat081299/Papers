@@ -18,12 +18,7 @@
 /* Ghim bằng chạm: chạm xuyên qua thân tooltip xuống trang; chỉ link và nút × nhận chạm. */
 .k-tip.is-pinned { padding-right: calc(var(--s3) + 32px); pointer-events: none; }
 .k-tip.is-pinned a, .k-tip.is-pinned button { pointer-events: auto; }
-.k-tip__close {
-  position: absolute; top: 2px; right: 2px; display: grid; place-items: center; width: var(--h); height: var(--h); padding: 0;
-  border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-3);
-}
-.k-tip__close svg { width: 16px; height: 16px; }
-@media (hover: hover) { .k-tip__close:hover { background: var(--chip); color: var(--ink); } }
+.k-tip > .k-tip__close { position: absolute; top: 2px; right: 2px; }
 /* Màn cảm ứng: vùng chạm của thuật ngữ ≥ 44 × 44px bằng lớp trong suốt (::after), dòng chữ không cao thêm, nền tô chỉ quanh chữ. */
 @media (pointer: coarse) {
   .term, abbr[data-tip] { position: relative; }

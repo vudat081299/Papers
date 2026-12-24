@@ -1,13 +1,10 @@
-/* TABS — nhóm nút dạng viên (segmented); Kit gắn role/aria theo thứ tự tab ↔ panel */
+/* TABS — viên và tab đang chọn: cùng luật với nhóm nút chọn một, ở button.css. Kit gắn role/aria theo thứ tự tab ↔ panel */
 .k-tabs { margin: var(--s5) 0; }
-.k-tabs__list { display: inline-flex; max-width: 100%; gap: 2px; padding: 4px; overflow-x: auto; border-radius: var(--r); background: var(--surface-2); scrollbar-width: none; }
+.k-tabs__list { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .k-tabs__tab {
-  flex: none; min-height: var(--h-sm); padding: 0 var(--s3); border: 1px solid transparent; border-radius: var(--r-sm); background: transparent;
-  color: var(--ink-3); font: 600 13px/1 var(--sans); white-space: nowrap;
+  flex: none; padding: 0 var(--s3); border: 1px solid transparent; font: 600 13px/1 var(--sans); white-space: nowrap;
   transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
-.k-tabs__tab[aria-selected=true] { border-color: var(--line); background: var(--pill); color: var(--ink); box-shadow: var(--shadow-1); }
 @media (hover: hover) { .k-tabs__tab:hover { color: var(--ink); } }
-@media (pointer: coarse) { .k-tabs__tab { min-height: var(--h-touch); } }
 .k-tabs__panel { padding-top: var(--s4); }
 .k-tabs__panel > :last-child { margin-bottom: 0; }

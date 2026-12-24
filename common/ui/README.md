@@ -793,6 +793,7 @@ Dùng cho ô chữ, ô chọn, thanh trượt, nhất là dưới một hình.
 | `span.k-control__hint` sau ô | gợi ý hoặc lời báo lỗi |
 | `aria-invalid="true"` | ô sai |
 | `textarea.k-input` | ô nhiều dòng |
+| `.k-input--sm` | 32px: ô lọc trong thanh công cụ, danh sách nổi, cây |
 | `<select class="k-select">` | thành dropdown của kit (mục Dropdown); `data-k-dropdown="off"` giữ ô gốc, khi đó `.k-select` tạo dáng (cao 40px như dropdown) |
 
 - Viền ô nhập, ô chọn, ô đánh dấu, ô ma trận: token `--line-strong` (≥ 3:1 với nền, WCAG 1.4.11). Nút phụ, lựa chọn quiz: `--line-btn`, nhẹ hơn.
@@ -1224,7 +1225,9 @@ Dùng cho sao ưu tiên, nhãn độ sâu, chip khái niệm, phím, thời gian
 | Markup | Effect |
 |---|---|
 | `span.k-stars[data-stars="4"]` | ★★★★☆; `data-label` đổi chữ đọc màn hình (mặc định `Priority`), `data-max` đổi số sao |
-| `.k-level`, `.k-chip` (`--accent`, `--outline`), `kbd.k-kbd` | nhãn, chip, phím |
+| `.k-level`, `.k-chip`, `kbd.k-kbd` | nhãn, chip, phím |
+| `.k-chip--accent`, `--outline`, `--ok`, `--warn`, `--danger`, `--point` | tông của chip |
+| `.k-chip--sm`, `--float` | 18px chữ mono (số đếm, huy hiệu cuối hàng); chip nằm trên ảnh |
 | `span[data-k-readtime]` | "~12 min read" tính từ chữ trong `.k-article`; giá trị là selector thì đếm khối tổ tiên gần nhất khớp nó |
 
 API: `Kit.badge.stars(el, n)`, `Kit.badge.readTime(root)`.

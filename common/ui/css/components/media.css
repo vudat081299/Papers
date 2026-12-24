@@ -26,4 +26,4 @@
 .k-media__go { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 26%, transparent), var(--shadow-pop); color: var(--on-accent); transform: translate(-50%, -50%); transition: box-shadow var(--dur) var(--ease); }
 .k-media__go svg { width: 28px; height: 28px; margin-left: 3px; fill: currentColor; }
 @media (hover: hover) { .k-media__poster:hover > .k-media__go { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 34%, transparent), var(--shadow-pop); } }
-.k-media__host { position: absolute; left: 10px; bottom: 10px; padding: 4px 10px; border-radius: var(--r-pill); background: var(--surface); color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.4; }
+.k-media__host { position: absolute; left: 10px; bottom: 10px; }

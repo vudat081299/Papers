@@ -72,7 +72,7 @@ button.k-tree__row { width: 100%; border: 0; background: none; font: inherit; te
 .k-tree .is-empty > .k-tree__row > .k-tree__chev { visibility: hidden; }
 .k-tree__name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
 .k-tree__name code { padding: 0; background: none; color: inherit; font-size: .94em; }
-.k-tree__name mark { margin: 0 -1px; padding: 0 1px; border-radius: 3px; background: var(--th-g2); color: var(--ink); }
+.k-tree__name mark { margin: 0 -1px; padding: 0 1px; border-radius: var(--r-2xs); background: var(--th-g2); color: var(--ink); }
 .k-tree__note { flex: 0 1000 auto; min-width: 0; overflow: hidden; color: var(--ink-3); font-size: .93em; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 .k-tree__end { flex: none; margin-left: auto; padding-left: var(--s1); }
 
@@ -89,15 +89,7 @@ button.k-tree__row { width: 100%; border: 0; background: none; font: inherit; te
 .k-tree--plain .k-tree__chev { margin-right: -1px; }
 .k-tree--plain:not(.is-flat) .k-tree__row:not([aria-expanded]) { padding-left: calc(var(--pad) + var(--chev) + 5px); }
 
-/* HUY HIỆU: data-badge; data-tone = on | point | warn | danger. */
-.k-tree__badge {
-  display: inline-block; min-width: 20px; padding: 0 6px; border: 1px solid transparent; border-radius: var(--r-pill); background: var(--chip); color: var(--ink-3);
-  font: 600 var(--fs-2xs)/17px var(--mono); font-variant-numeric: tabular-nums; text-align: center;
-}
-.k-tree__badge[data-tone=on] { border-color: var(--th-g2); background: var(--th-g1); color: var(--th-g5); }
-.k-tree__badge[data-tone=point] { border-color: color-mix(in srgb, var(--th-a) 45%, transparent); background: var(--th-a1); color: var(--ink); }
-.k-tree__badge[data-tone=warn] { background: var(--warn-soft); color: var(--warn); }
-.k-tree__badge[data-tone=danger] { background: var(--danger-soft); color: var(--danger); }
+/* HUY HIỆU: data-badge là .k-chip--sm; data-tone = on | point | warn | danger. */
 .k-tree__row.is-on .k-tree__badge:not([data-tone]) { background: var(--th-card); color: var(--ink-2); }
 
 /* CHỌN NHIỀU (data-k-multi): ô đánh dấu .k-check (marks.css) trước biểu tượng; folder đủ con thì đánh dấu, thiếu vài con thì gạch ngang. */
@@ -106,12 +98,10 @@ button.k-tree__row { width: 100%; border: 0; background: none; font: inherit; te
 /* Ô LỌC */
 .k-tree__find { flex: none; position: relative; margin-bottom: var(--s2); color: var(--ink-3); }
 .k-tree__find > svg { position: absolute; top: 50%; left: 9px; width: 15px; height: 15px; transform: translateY(-50%); pointer-events: none; }
-.k-tree__find .k-input { height: var(--h-sm); padding: 0 34px 0 31px; border-color: var(--line-btn); color: var(--ink); font-size: var(--k-tree-fs); }
+.k-tree__find .k-input { padding: 0 34px 0 31px; border-color: var(--line-btn); color: var(--ink); font-size: var(--k-tree-fs); }
 .k-tree__find .k-input::-webkit-search-cancel-button { display: none; }
-.k-tree__clear { position: absolute; top: 0; right: 0; bottom: 0; display: grid; place-items: center; width: 32px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-3); --ring-gap: -4px; }
-.k-tree__clear svg { width: 14px; height: 14px; }
-@media (hover: hover) { .k-tree__clear:hover { color: var(--ink); } }
+.k-tree__find > .k-tree__clear { position: absolute; top: 0; right: 0; --ring-gap: -4px; }
 .k-tree__count { margin: 0 0 var(--s1); padding: 0 var(--s2); color: var(--ink-3); font-size: var(--fs-xs); line-height: 1.6; overflow-wrap: anywhere; }
-@media (pointer: coarse) { .k-tree__find .k-input { height: var(--h-touch); font-size: 16px; } .k-tree__clear { width: var(--h-touch); } }
+@media (pointer: coarse) { .k-tree__find .k-input { font-size: 16px; } }
 @media (forced-colors: active) { .k-tree__row.is-on::before { border-color: Highlight; } }
 @media print { .k-tree__find { display: none; } .k-tree__body { overflow: visible; } }

@@ -40,7 +40,7 @@ Kit.define('cloze', function (Kit) {
     if (bank) {
       var words = keys.map(function (k) { return k[0]; }).concat(extra);
       chips = Kit.exercise.shuffle(words.length).map(function (i) {
-        var c = Kit.h('button', { class: 'k-cloze__chip', type: 'button' }, words[i]);
+        var c = Kit.h('button', { class: 'k-btn k-btn--sm k-btn--pill k-cloze__chip', type: 'button' }, words[i]);
         c.addEventListener('click', function (e) { take(c, !e.detail); });
         return c;
       });

@@ -173,10 +173,10 @@ Kit.define('hub', function (Kit) {
 
     /* công tắc Simple | Detailed, nút bảng phím */
     var views = ['simple', 'detailed'].map(function (v) {
-      return Kit.h('button', { class: 'k-hub__view', type: 'button', 'data-view': v, title: keysOn ? 'Switch view (V)' : null, onclick: function () { setView(v, true); } }, v[0].toUpperCase() + v.slice(1));
+      return Kit.h('button', { class: 'k-btn k-hub__view', type: 'button', 'data-view': v, title: keysOn ? 'Switch view (V)' : null, onclick: function () { setView(v, true); } }, v[0].toUpperCase() + v.slice(1));
     });
     var helpBtn = Kit.h('button', { class: 'k-icbtn k-icbtn--ghost k-hub__help', type: 'button', 'aria-label': 'Keyboard shortcuts', title: 'Keyboard shortcuts (?)', 'aria-haspopup': 'dialog', html: Kit.icon('keyboard'), onclick: openHelp });
-    hero.appendChild(Kit.h('div', { class: 'k-hub__tools', lang: 'en' }, [Kit.h('div', { class: 'k-hub__views', role: 'group', 'aria-label': 'View' }, views), helpBtn]));
+    hero.appendChild(Kit.h('div', { class: 'k-hub__tools', lang: 'en' }, [Kit.h('div', { class: 'k-btn-group k-hub__views', role: 'group', 'aria-label': 'View' }, views), helpBtn]));
     function setView(v, save) {
       v = v === 'detailed' ? v : 'simple';
       hideTip(true);

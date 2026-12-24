@@ -59,7 +59,7 @@
 :is(.k-readouts, .k-control__label) sup { font-size: 11px; line-height: 0; }
 .k-legend { display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--s1) var(--s4); margin: 0; padding: 0 !important; color: var(--ink-2); font-size: 13px; list-style: none; }
 .k-legend li { display: inline-flex; align-items: center; gap: var(--s2); margin: 0 !important; }
-.k-swatch { flex: none; width: 14px; height: 11px; border-radius: 3px; background: var(--c, var(--c1)); }
+.k-swatch { flex: none; width: 14px; height: 11px; border-radius: var(--r-2xs); background: var(--c, var(--c1)); }
 .k-swatch--line { height: 0; border-top: 2.5px solid var(--c, var(--c1)); border-radius: 0; background: none; }
 .k-swatch--dot { width: 10px; height: 10px; border-radius: 50%; }
 .k-svg { overflow: visible; font-family: var(--sans); }
@@ -107,7 +107,7 @@ html:not(.k-pointer) .k-svg circle.k-hot:focus-visible, html:not(.k-pointer) .k-
 .k-tokens { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--s3) 0; }
 .k-token {
   display: inline-flex; align-items: center; height: 28px; padding: 0 var(--s2);
-  --ring-gap: 1px; border: 1px solid color-mix(in oklab, var(--c, var(--c1)) 62%, var(--viz-card)); border-radius: 7px;
+  --ring-gap: 1px; border: 1px solid color-mix(in oklab, var(--c, var(--c1)) 62%, var(--viz-card)); border-radius: var(--r-box);
   background: color-mix(in oklab, var(--c, var(--c1)) 13%, var(--viz-card)); box-shadow: 0 1px 1px var(--viz-shadow), 0 3px 3px -1px var(--viz-shadow);
   color: var(--ink); font: 500 13px/1 var(--mono); white-space: pre;
 }

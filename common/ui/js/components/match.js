@@ -113,7 +113,7 @@ Kit.define('match', function (Kit) {
           L[i].classList.add(ok ? 'is-right' : 'is-wrong'); R[r].classList.add(ok ? 'is-right' : 'is-wrong');
           if (ok) return;
           var to = miss.splice(miss.findIndex(function (k) { return same(k, r); }), 1)[0];
-          R[r].insertBefore(Kit.h('span', { class: 'k-match__fix' }, [Kit.h('span', { class: 'k-sr' }, Kit.t('Answer:') + ' '), String(to + 1)]), R[r].lastChild);   // số ô bên trái đúng ra phải nối
+          R[r].insertBefore(Kit.h('span', { class: 'k-chip k-chip--sm k-match__fix' }, [Kit.h('span', { class: 'k-sr' }, Kit.t('Answer:') + ' '), String(to + 1)]), R[r].lastChild);   // số ô bên trái đúng ra phải nối
         });
         L.concat(R).forEach(function (b) { b.setAttribute('aria-disabled', 'true'); });
         paint();

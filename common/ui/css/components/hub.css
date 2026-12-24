@@ -19,7 +19,7 @@ html.k-pointer .k-hub__input:focus { border-color: var(--accent-strong); }
 .k-hub__clear { position: absolute; right: 0; top: 0; width: var(--h-touch); height: 100%; }
 .k-hub__slash { position: absolute; right: var(--s3); top: 50%; transform: translateY(-50%); pointer-events: none; }
 .k-hub__search:focus-within .k-hub__slash, .k-hub__clear:not([hidden]) + .k-hub__slash { display: none; }
-.k-hub__slash { min-width: 20px; padding: 3px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; color: var(--ink-3); font: 500 var(--fs-2xs)/1 var(--mono); text-align: center; }
+.k-hub__slash { min-width: 20px; padding: 3px 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: var(--r-xs); color: var(--ink-3); font: 500 var(--fs-2xs)/1 var(--mono); text-align: center; }
 
 @media (max-width: 374px) { .k-nav__in:has(> .k-hub__search) .k-brand { margin-right: 0; } .k-nav__in:has(> .k-hub__search) .k-brand__mark + span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
@@ -28,10 +28,6 @@ html.k-pointer .k-hub__input:focus { border-color: var(--accent-strong); }
 .k-hub__hero h1 { margin: 0 0 var(--s4); color: var(--ink); font: 600 clamp(28px, 10cqi, 54px)/1.03 var(--display); letter-spacing: -.038em; }
 .k-hub__hero h1 em { color: var(--accent-strong); font-style: normal; }
 .k-hub__tools { display: flex; align-items: center; gap: var(--s2); }
-.k-hub__views { display: flex; padding: 2px; border-radius: var(--r); background: var(--surface-2); }
-.k-hub__view { min-height: 34px; padding: 0 14px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--ink-3); font: 500 13px/1 var(--sans); transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
-.k-hub__view[aria-pressed=true] { border-color: var(--line); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-1); }
-@media (hover: hover) { .k-hub__view:hover { color: var(--ink); } }
 
 /* ---- số thứ tự, số đếm: chữ mono nhỏ, dùng chung cho mục lục và đầu mục ---- */
 .k-hub__num, .k-hub__count { flex: none; color: var(--ink-3); font: 500 var(--fs-2xs)/1 var(--mono); font-variant-numeric: tabular-nums; }
@@ -64,7 +60,7 @@ html.k-pointer .k-hub__input:focus { border-color: var(--accent-strong); }
 .k-hub__zdesc { margin: 0; color: var(--ink-3); font-size: 13px; line-height: 1.4; }
 .k-hub__secs { display: grid; gap: var(--s6) 40px; }
 .k-hub__zone:first-child:not(:only-child) {
-  margin-top: var(--s4); padding: var(--s4) var(--s4) var(--s2); border: 1px solid color-mix(in srgb, var(--accent-strong) 34%, var(--line)); border-radius: 20px;
+  margin-top: var(--s4); padding: var(--s4) var(--s4) var(--s2); border: 1px solid color-mix(in srgb, var(--accent-strong) 34%, var(--line)); border-radius: var(--r-lg);
   background: linear-gradient(color-mix(in srgb, var(--accent-2) 10%, var(--surface)), var(--surface) 220px) var(--surface); box-shadow: var(--shadow-1);
 }
 .k-hub__zone:first-child:not(:only-child) .k-hub__ztitle { color: var(--accent-strong); }
@@ -90,9 +86,9 @@ html.k-pointer .k-hub__input:focus { border-color: var(--accent-strong); }
   position: relative; isolation: isolate; display: grid; grid-template-columns: 24px minmax(0, 1fr); align-content: center; align-items: center; gap: 0 var(--s3);
   min-height: 42px; padding: 7px 0; border-top: 1px solid var(--line-2); color: var(--ink); text-decoration: none;
 }
-.k-hub__row::before { content: ""; position: absolute; z-index: -1; inset: 0 -10px; border-radius: 9px; background: var(--accent-soft); opacity: 0; transition: opacity var(--dur) var(--ease); }
+.k-hub__row::before { content: ""; position: absolute; z-index: -1; inset: 0 -10px; border-radius: var(--r-sm); background: var(--accent-soft); opacity: 0; transition: opacity var(--dur) var(--ease); }
 .k-hub__key {
-  display: grid; place-items: center; width: 24px; height: var(--h-xs); padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--ink-2);
+  display: grid; place-items: center; width: 24px; height: var(--h-xs); padding: 0; border: 1px solid var(--line); border-radius: var(--r-box); background: var(--surface-2); color: var(--ink-2);
   font: 500 var(--fs-2xs)/1 var(--mono); transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 .k-hub__key.is-none { visibility: hidden; }
@@ -155,7 +151,7 @@ a.k-hub__row:focus-visible .k-hub__key { border-color: var(--accent-strong); bac
   position: relative; isolation: isolate; display: grid; grid-template: "key title" auto "key meta" auto "key desc" auto / 24px minmax(0, 1fr); align-items: baseline; gap: 1px var(--s3);
   padding: var(--s3) 0; border-top: 1px solid var(--line-2); color: var(--ink); text-decoration: none; scroll-margin: calc(var(--nav-h) + var(--s8)) 0 var(--s4);
 }
-.k-hub__hit::before { content: ""; position: absolute; z-index: -1; inset: 0 -12px; border-radius: 10px; background: var(--accent-soft); opacity: 0; }
+.k-hub__hit::before { content: ""; position: absolute; z-index: -1; inset: 0 -12px; border-radius: var(--r-sm); background: var(--accent-soft); opacity: 0; }
 .k-hub__hit[aria-selected=true]::before { opacity: 1; }
 .k-hub__hit[aria-selected=true] .k-hub__key { border-color: var(--accent-strong); background: var(--accent-strong); color: var(--surface); }
 .k-hub__hit .k-hub__key { grid-area: key; align-self: start; }
@@ -169,7 +165,7 @@ a.k-hub__row:focus-visible .k-hub__key { border-color: var(--accent-strong); bac
 .k-hub__found:has(> .k-hub__results[hidden]) > .k-hub__status { color: var(--ink-2); font: 400 var(--fs-md)/1.5 var(--sans); letter-spacing: 0; text-transform: none; }
 
 /* ---- mô tả nổi (dùng khung .k-tip của kit) ---- */
-.k-hub__tip { width: 300px; padding: 14px var(--s4); border-radius: 14px; }
+.k-hub__tip { width: 300px; padding: 14px var(--s4); border-radius: var(--r); }
 .k-hub__tip .k-tip__head { justify-content: space-between; flex-wrap: nowrap; }
 .k-hub__tip .k-tip__en { font: 600 var(--fs-md)/1.35 var(--display); }
 .k-hub__tip .k-hub__meta { margin-top: 6px; font-size: var(--fs-xs); }
@@ -220,7 +216,6 @@ a.k-hub__row:focus-visible .k-hub__key { border-color: var(--accent-strong); bac
 }
 @media (hover: none), (pointer: coarse) {
   .k-hub__slash, .k-hub__help { display: none; }
-  .k-hub__view { min-height: calc(var(--h-touch) + 2px); }
   .k-hub__row, .k-hub__toc a, .k-hub__toc a[aria-current] { min-height: var(--h-touch); align-items: center; }
   @container k-hub (max-width: 639px) { .k-hub__views { flex: 1; } .k-hub__view { flex: 1; } }
 }

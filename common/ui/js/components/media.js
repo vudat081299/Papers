@@ -74,7 +74,7 @@ Kit.define('media', function (Kit) {
     f.insertBefore(btn, f.firstChild);
     if (img) btn.appendChild(img);
     btn.appendChild(Kit.h('span', { class: 'k-media__go', 'aria-hidden': 'true', html: Kit.icon('play') }));
-    btn.appendChild(Kit.h('span', { class: 'k-media__host' }, Kit.t('Loads from {host}', { host: E.host })));
+    btn.appendChild(Kit.h('span', { class: 'k-chip k-chip--float k-media__host' }, Kit.t('Loads from {host}', { host: E.host })));
     btn.addEventListener('click', function () {
       var fr = Kit.h('iframe', { src: E.url(id), title: title, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', referrerpolicy: 'strict-origin-when-cross-origin' });
       btn.replaceWith(fr);

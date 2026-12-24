@@ -1,6 +1,6 @@
 /* NÚT — .k-btn (chữ, có thể kèm icon), .k-icbtn (chỉ icon, bắt buộc aria-label), .k-btns (hàng nút), .k-btn-group (nút dính liền).
    Biến thể: mặc định = --secondary (viền), --primary (nền accent), --ghost (trong suốt), --danger (chữ đỏ; thêm --primary để nền đỏ).
-   Cỡ: mặc định md (40px), --sm (32px); màn cảm ứng luôn ≥ 44px. Trạng thái: :hover, :active, :focus-visible, :disabled / [aria-disabled=true],
+   Cỡ: mặc định md (40px), --sm (32px); --pill: đầu tròn, cho từ, tên nhấc ra khỏi câu hay hình; màn cảm ứng luôn ≥ 44px. Trạng thái: :hover, :active, :focus-visible, :disabled / [aria-disabled=true],
    .k-btn[aria-pressed=true] (nút bật / tắt), [aria-busy=true] (đang chạy: vòng quay, không bấm được). Không JS. */
 .k-btn, .k-icbtn {
   position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--s2);
@@ -15,6 +15,7 @@
 .k-btn--sm { min-height: var(--h-sm); padding: 0 var(--s3); font-size: 13px; }
 .k-btn--sm svg { width: 16px; height: 16px; }
 .k-icbtn--sm { width: var(--h-sm); height: var(--h-sm); }
+.k-btn--pill { border-radius: var(--r-pill); }
 .k-btn--block { display: flex; width: 100%; }
 
 /* Biến thể */
@@ -67,12 +68,12 @@
 .k-btn-group > :last-child { border-top-right-radius: var(--r-sm); border-bottom-right-radius: var(--r-sm); }
 .k-btn-group > :focus-visible, .k-btn-group > [aria-pressed=true] { z-index: 1; }
 
-/* Nhóm chọn một (các nút có aria-pressed): dạng viên cùng dáng với .k-tabs, khác hẳn nút bật / tắt đứng riêng (nền đậm). */
-.k-btn-group:has(> [aria-pressed]) { gap: 2px; padding: 3px; border-radius: var(--r); background: var(--surface-2); --ring-gap: 0px; }
-.k-btn-group > .k-btn[aria-pressed] { min-height: calc(var(--h) - 6px); margin: 0; border-color: transparent; border-radius: var(--r-sm); background: transparent; box-shadow: none; color: var(--ink-3); }
-.k-btn-group > .k-btn[aria-pressed=true], .k-btn-group > .k-btn[aria-pressed=true]:not(:disabled):hover { border-color: var(--line); background: var(--pill); color: var(--ink); box-shadow: var(--shadow-1); }
+/* Nhóm chọn một (các nút có aria-pressed) và dãy tab: cùng một viên, khác hẳn nút bật / tắt đứng riêng (nền đậm). */
+.k-btn-group:has(> [aria-pressed]), .k-tabs__list { gap: 2px; padding: 3px; border-radius: var(--r); background: var(--surface-2); --ring-gap: 0px; }
+.k-btn-group > .k-btn[aria-pressed], .k-tabs__tab { min-height: calc(var(--h) - 6px); margin: 0; border-color: transparent; border-radius: var(--r-sm); background: transparent; box-shadow: none; color: var(--ink-3); }
+.k-btn-group > .k-btn[aria-pressed=true], .k-btn-group > .k-btn[aria-pressed=true]:not(:disabled):hover, .k-tabs__tab:is([aria-selected=true], [aria-current=page]) { border-color: var(--line); background: var(--pill); color: var(--ink); box-shadow: var(--shadow-1); }
 .k-btn-group:has(> [aria-pressed]) > .k-btn--sm { min-height: calc(var(--h-sm) - 6px); }
-@media (pointer: coarse) { .k-btn-group:has(> [aria-pressed]) > .k-btn { min-height: var(--h-touch); } }
+@media (pointer: coarse) { .k-btn-group:has(> [aria-pressed]) > .k-btn, .k-tabs__tab { min-height: var(--h-touch); } }
 /* Nhiều nút: xuống dòng trong viên, không giấu nút sau mép cuộn. Màn hẹp tự bật; .k-btn-group--wrap: mọi bề rộng;
    .k-btn-group--pairs: màn hẹp xếp hai nút một hàng (bốn nút dài). */
 .k-btn-group--wrap { flex-wrap: wrap; overflow: visible; }

@@ -18,7 +18,7 @@ Kit.define('tooltip', function (Kit) {
   function fill(el, pin) {
     var e = entryOf(el);
     tip.innerHTML = '';
-    if (pin) tip.appendChild(Kit.h('button', { class: 'k-tip__close', type: 'button', 'aria-label': Kit.t('Close'), html: Kit.icon('close') }));
+    if (pin) tip.appendChild(Kit.h('button', { class: 'k-icbtn k-icbtn--sm k-icbtn--ghost k-tip__close', type: 'button', 'aria-label': Kit.t('Close'), html: Kit.icon('close') }));
     if (!e) { tip.appendChild(Kit.h('p', { class: 'k-tip__body' }, Kit.t('No glossary entry yet.'))); return; }
     if (e.node) { tip.appendChild(e.node); return; }
     if (e.en || e.vi) tip.appendChild(Kit.h('div', { class: 'k-tip__head' }, [

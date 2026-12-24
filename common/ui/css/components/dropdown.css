@@ -45,8 +45,6 @@ select.k-dd__native {
 @keyframes k-dd-up { from { opacity: 0; translate: 0 var(--s1); } to { opacity: 1; translate: 0 0; } }
 
 .k-dd__search { flex: none; padding: var(--s1); border-bottom: 1px solid var(--line-2); }
-.k-dd__search .k-input { height: var(--h-sm); }
-@media (pointer: coarse) { .k-dd__search .k-input { height: var(--h-touch); } }
 .k-dd__list { flex: 1 1 auto; min-height: 0; padding: var(--s1); overflow: auto; overscroll-behavior: contain; }
 .k-dd__empty { margin: 0; padding: var(--s2) var(--s3); color: var(--ink-3); font-size: var(--fs-sm); }
 

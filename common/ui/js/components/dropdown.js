@@ -252,7 +252,7 @@ Kit.define('dropdown', function (Kit) {
       items.push({ opt: o, el: el, label: fold(o.textContent), off: off, shown: true });
     }
     if (st.search) {
-      input = Kit.h('input', { class: 'k-input', type: 'text', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'true',
+      input = Kit.h('input', { class: 'k-input k-input--sm', type: 'text', role: 'combobox', 'aria-autocomplete': 'list', 'aria-expanded': 'true',
         'aria-controls': list.id, placeholder: sel.getAttribute('data-k-search') || Kit.t('Search…'), 'aria-label': Kit.t('Filter options'), autocomplete: 'off', spellcheck: 'false' });
       pop.appendChild(Kit.h('div', { class: 'k-dd__search' }, input));
       empty = Kit.h('p', { class: 'k-dd__empty', hidden: true }, Kit.t('No matches'));

@@ -4,14 +4,13 @@
   display: flex; align-items: center; gap: var(--s3); min-height: var(--h-touch); padding: var(--s2) var(--s4);
   border-radius: var(--r); color: var(--ink); font-size: var(--fs-md); font-weight: 600; line-height: 1.4;
 }
-.k-details > summary::before {
+/* Nút tròn viền mảnh, mũi tên bên trong: một dấu cho mọi khối gập. */
+.k-details > summary::before, .k-reveal > summary::after {
   content: ""; flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ink-3);
-  /* nút tròn viền mảnh, mũi tên bên trong: vẽ bằng mask để đổi màu theo theme */
-  -webkit-mask: var(--k-chev) center / contain no-repeat; mask: var(--k-chev) center / contain no-repeat;
-  --k-chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='10.3' stroke-width='1.2' stroke-opacity='.45'/%3E%3Cpath d='m9.4 7.4 3.6 3.6-3.6 3.6' stroke-width='1.7'/%3E%3C/svg%3E");
+  -webkit-mask: var(--mk-chev) center / contain no-repeat; mask: var(--mk-chev) center / contain no-repeat;
   transition: transform var(--dur) var(--ease), background var(--dur) var(--ease);
 }
-.k-details[open] > summary::before { background: var(--accent-strong); transform: rotate(90deg); }
+.k-details[open] > summary::before, .k-reveal[open] > summary::after { background: var(--accent-strong); transform: rotate(90deg); }
 .k-details__title { flex: 1 1 auto; min-width: 0; }
 .k-details > summary > .k-level, .k-details > summary > .k-chip { margin-left: auto; }
 @media (hover: hover) { .k-details:hover { border-color: var(--line-btn); } .k-details > summary:hover::before { background: var(--accent-strong); } }
@@ -25,8 +24,6 @@
 .k-reveal { margin: var(--s3) 0; }
 .k-reveal > summary { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--h-sm); color: var(--ink); font-size: var(--fs-sm); font-weight: 600; text-decoration: underline var(--link-line); text-underline-offset: 3px; }
 @media (pointer: coarse) { .k-reveal > summary { min-height: var(--h-touch); } }
-.k-reveal > summary::after { content: "+"; display: grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--accent-2); border-radius: 50%; color: var(--accent-strong); font: 600 13px/1 var(--mono); }
-.k-reveal[open] > summary::after { content: "−"; }
-@media (hover: hover) { .k-reveal > summary:hover { text-decoration-color: currentColor; } .k-reveal > summary:hover::after { border-color: var(--accent); background: var(--accent); color: var(--on-accent); } }
+@media (hover: hover) { .k-reveal > summary:hover { text-decoration-color: currentColor; } .k-reveal > summary:hover::after { background: var(--accent-strong); } }
 .k-reveal__body { margin-top: var(--s2); padding: var(--s3) var(--s4); border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-md); }
 .k-reveal__body > :last-child { margin-bottom: 0; }

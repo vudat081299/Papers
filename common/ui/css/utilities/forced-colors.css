@@ -3,7 +3,7 @@
 @media (forced-colors: active) {
   .k-tabs__tab:is([aria-selected=true], [aria-current=page]), .k-btn[aria-pressed=true], .k-btn-group > .k-btn[aria-pressed=true], .k-icbtn[aria-pressed=true]:not([data-k-theme]),
   .k-token[aria-pressed=true], .k-match__item[aria-pressed=true], .k-labelled__dot[aria-pressed=true], .k-labelled__list button[aria-pressed=true],
-  .k-multi .k-quiz__opt[aria-checked=true], .k-hub__view[aria-pressed=true], .k-hub__hit[aria-selected=true], .k-dd__opt[aria-selected=true],
+  .k-multi .k-quiz__opt[aria-checked=true], .k-hub__hit[aria-selected=true], .k-dd__opt[aria-selected=true],
   .k-nav__link[aria-current=page], .k-nav__chapters a[aria-current=page] {
     forced-color-adjust: none; border-color: Highlight !important; background: Highlight !important; color: HighlightText !important;
   }

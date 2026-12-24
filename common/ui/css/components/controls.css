@@ -5,12 +5,13 @@
   border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-sm);
   transition: border-color var(--dur) var(--ease);
 }
+.k-input--sm { height: var(--h-sm); }   /* ô lọc trong thanh công cụ, danh sách nổi, cây */
 .k-input::placeholder { color: var(--ink-3); opacity: 1; }
 @media (hover: hover) { :is(.k-input, .k-select):not(:disabled, :focus, [aria-invalid=true]):hover { border-color: var(--ink-3); } }
 html.k-pointer :is(.k-input, .k-select):focus { border-color: var(--accent-strong); }   /* đang gõ (bấm chuột vào): viền đậm lên; bàn phím: vòng focus chung */
 .k-select { max-width: 100%; height: var(--h); padding: 0 var(--s2) 0 var(--s3); border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: 500 var(--fs-sm)/1.3 var(--sans); }
 @media (pointer: coarse) {
-  .k-input, .k-sheet__tools .k-input { height: var(--h-touch); font-size: 16px; }
+  .k-input { height: var(--h-touch); font-size: 16px; }
   .k-select { height: var(--h-touch); font-size: 16px; }
 }
 /* Số cột: tự theo --k-control-min (mặc định 200px); .k-controls--2 / --3: luôn đúng 2 / 3 cột. */

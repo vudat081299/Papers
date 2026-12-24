@@ -9,7 +9,7 @@
 .k-matrix__grid { border-collapse: separate; border-spacing: 3px; margin: 0; font: 500 13px/1.2 var(--mono); }
 .k-matrix__grid th { padding: 0 4px; color: var(--ink-3); font: 500 11px/1.2 var(--mono); text-align: center; white-space: nowrap; }
 .k-matrix__grid tbody th { text-align: right; }
-.k-matrix__grid td { padding: 0; border-radius: 5px; text-align: center; transition: background var(--dur) var(--ease); }
+.k-matrix__grid td { padding: 0; border-radius: var(--r-xs); text-align: center; transition: background var(--dur) var(--ease); }
 .k-matrix__grid td:has(> .k-matrix__v, > .k-matrix__in) { --k-bg: color-mix(in oklab, var(--viz-3) var(--k-heat, 0%), color-mix(in oklab, var(--viz-grid) 45%, var(--viz-card))); background: var(--k-bg); }
 .k-matrix__grid td.is-neg:has(> *) { --k-bg: color-mix(in oklab, var(--viz-hot) var(--k-heat, 0%), color-mix(in oklab, var(--viz-grid) 45%, var(--viz-card))); }
 .k-matrix__v { display: inline-block; min-width: var(--k-mx, 3.4em); padding: 4px 4px; color: var(--ink); }
