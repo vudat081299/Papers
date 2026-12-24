@@ -44,7 +44,7 @@
 @media (prefers-reduced-motion: no-preference) and (max-width: 720px) {
   .ma-dlg[open]:not(.ma-dlg--center) .ma-dlg__in { animation: ma-sheet-in var(--dur-sheet) var(--ease); }
 }
-/* HELP (#dlg-keys): các phần nối nhau, tách bằng một vạch trên (không bo, REPO-025); mỗi phần một nhãn (.ma-label, nhỏ
+/* HELP (#dlg-keys): các phần nối nhau, tách bằng một vạch trên (không bo); mỗi phần một nhãn (.ma-label, nhỏ
    hơn tiêu đề hộp), rồi các bảng. */
 .ma-help { display: flex; flex-direction: column; gap: var(--s2); }
 .ma-help + .ma-help { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--line); }

@@ -2,8 +2,8 @@
 <!--
   Markdown Annotate — bôi đen đoạn văn markdown, ghi nhận xét, gom thành một prompt.
   Luật và bản đồ code: md-annotate/CLAUDE.md. File này chỉ có markup; CSS ở css/, JS ở js/ (vào: js/main.js).
-  Chữ lặp ở data/ (REPO-001): gợi ý mặc định hints.json, bảng phím tắt shortcuts.json.
-  Nền, mực, font theo trang chủ; một màu xanh sáng riêng, token ở css/tokens.css (REPO-028); theme dùng khoá chung 'hub-theme' (REPO-024).
+  Chữ lặp ở data/: gợi ý mặc định hints.json, bảng phím tắt shortcuts.json.
+  Nền, mực, font theo trang chủ; một màu xanh sáng riêng, token ở css/tokens.css; theme dùng khoá chung 'hub-theme'.
 -->
 <html lang="en">
   <head>
@@ -54,7 +54,7 @@
         </button>
         <a class="ma-brand" href="../" aria-label="Back to home">
           <span class="ma-brand__mark" aria-hidden="true"></span>
-          <span class="ma-brand__txt"><span class="ma-brand__own">vudat081299 / </span><b>md-annotate</b></span>
+          <span class="ma-brand__txt"><span class="ma-brand__own">Papers / </span><b>md-annotate</b></span>
         </a>
         <span class="ma-bar__sp"></span>
         <!-- .ma-bar__opt: điện thoại (≤ 720px) ẩn, có ở menu More (#btn-more, ui/bar.js). -->
@@ -487,7 +487,7 @@
       </div>
     </dialog>
 
-    <!-- Help: hai phần, chữ ở data/shortcuts.json và data/search-help.json, ui/help.js vẽ bằng cùng một vòng lặp (REPO-001). -->
+    <!-- Help: hai phần, chữ ở data/shortcuts.json và data/search-help.json, ui/help.js vẽ bằng cùng một vòng lặp. -->
     <dialog class="ma-dlg ma-dlg--center" id="dlg-keys" aria-labelledby="dlg-keys-t">
       <div class="ma-dlg__in">
         <div class="ma-dlg__h">
@@ -533,7 +533,7 @@
       </div>
     </dialog>
 
-    <!-- Văn bản mẫu: khối độc nhất, nên nằm ở HTML (REPO-001). -->
+    <!-- Văn bản mẫu: khối độc nhất, nên nằm ở HTML. -->
     <script type="text/plain" id="sample-md"># How to use Markdown Annotate
 
 This page lets you **comment on individual passages** of a markdown text, then gathers every comment into one prompt you can paste into an AI chat.

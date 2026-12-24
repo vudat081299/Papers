@@ -191,7 +191,7 @@
 .ma-md strong { font-weight: 600; }
 .ma-md .ma-a { color: var(--gh-link); text-decoration: none; cursor: text; }
 @media (hover: hover) { .ma-md .ma-a:hover { text-decoration: underline; } }
-/* Trích khối: vạch trái một cạnh, không bo (REPO-025). */
+/* Trích khối: vạch trái một cạnh, không bo. */
 .ma-md blockquote { margin-left: 0; margin-right: 0; padding: 0 1em; color: var(--gh-muted); border-left: .25em solid var(--gh-border); }
 .ma-md blockquote > :last-child { margin-bottom: 0; }
 .ma-md :is(code, kbd, pre, samp) { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
@@ -239,7 +239,7 @@
 .ma-md .hljs-deletion { color: var(--hl-del); background: var(--hl-del-bg); }
 .ma-note { color: var(--ink-3); font-style: italic; }
 
-/* Đoạn đã nhận xét. Không bo góc: có gạch chân (REPO-025 chỉ cấm viền một cạnh + bo; ở đây là nền). */
+/* Đoạn đã nhận xét. Không bo góc: có gạch chân (luật chung chỉ cấm viền một cạnh + bo; ở đây là nền). */
 .ma-hl {
   background: var(--hl); color: inherit; cursor: pointer;
   text-decoration: underline 2px var(--accent-line); text-underline-offset: 3px;

@@ -69,7 +69,7 @@ html.ma-railed .ma-grid > .ma-panel .ma-rail { display: flex; flex-direction: co
   .ma-rail .ma-rail__copy { width: var(--h-touch); height: var(--h-touch); }
 }
 
-/* THẺ NHẬN XÉT: nhận xét nổi bật, trích dẫn mờ có vạch trái (một cạnh nên không bo, REPO-025). */
+/* THẺ NHẬN XÉT: nhận xét nổi bật, trích dẫn mờ có vạch trái (một cạnh nên không bo). */
 .ma-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s1); }
 .ma-item {
   position: relative; display: flex; align-items: flex-start; border-radius: var(--r);

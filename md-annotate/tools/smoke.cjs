@@ -3,7 +3,7 @@
  * thanh trên ở điện thoại (menu More).
  * Chạy: python3 -m http.server 8347 (ở gốc repo), rồi
  *       node md-annotate/tools/smoke.cjs http://127.0.0.1:8347/md-annotate/
- * Thiếu playwright thì thoát mã 2 (BỎ QUA), như tools/smoke-index.js. */
+ * Thiếu playwright thì thoát mã 2 (BỎ QUA). */
 'use strict';
 const BASE = process.argv[2] || 'http://127.0.0.1:8347/md-annotate/';
 

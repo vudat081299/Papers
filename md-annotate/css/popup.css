@@ -11,7 +11,7 @@
   .ma-pop:not([hidden]) { animation: ma-pop-in var(--dur) var(--ease); }
 }
 @keyframes ma-pop-in { from { opacity: 0; transform: translateY(4px) scale(.985); } to { opacity: 1; transform: none; } }
-/* Vạch trái một cạnh, không bo (REPO-025). Dài quá 2 dòng thì mờ dần. */
+/* Vạch trái một cạnh, không bo. Dài quá 2 dòng thì mờ dần. */
 .ma-pop__q {
   margin: 0 0 var(--s3); padding: 0 0 0 var(--s2); border-left: 2px solid var(--accent);
   font-size: var(--fs-sm); line-height: var(--lh); color: var(--ink-2); max-height: 3em; overflow: hidden; overflow-wrap: anywhere;

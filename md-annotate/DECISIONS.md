@@ -97,7 +97,7 @@ giữa cả hai; tắt được trong *Settings*.
 Chữ giao diện bằng tiếng Anh: nút, nhãn, tooltip, placeholder giao diện, toast, hộp thoại, văn bản mẫu; `lang="en"`.
 Nội dung đi vào prompt bằng tiếng Việt: gợi ý nhận xét mặc định, câu số dòng, `Văn bản gốc:`, câu mẫu và ví dụ của lời
 dẫn đầu / cuối. Số đếm của gợi ý tiếng Anh cũ chuyển về gợi ý tiếng Việt tương ứng qua `renamed`; phiên đã lưu không
-đổi. `desc` trên trang chủ vẫn tiếng Việt (REPO-002).
+đổi. `desc` trên trang chủ vẫn tiếng Việt.
 
 ## MDAN-008 · Code tách theo tính năng, logic tách khỏi giao diện, không build
 19/11/2026 · `md-annotate/`
@@ -411,7 +411,7 @@ chính quy chỉ so với 200 ký tự đầu của tên file (tìm chữ thư�
 ## MDAN-076 · Cổng xanh thì push main ngay, smoke chạy sau
 21/11/2026 · `md-annotate/`
 
-Commit qua cổng (check.sh của md-annotate và của gốc, hook pre-commit) thì push lên main ngay, không chờ smoke. Smoke
+Commit qua cổng (`md-annotate/tools/check.sh`) thì push lên main ngay, không chờ smoke. Smoke
 chạy sau; đỏ thì sửa bằng commit mới rồi push tiếp, không amend hay force-push commit đã push. Chỉ push nhánh main.
 
 ## MDAN-079 · Làn đánh dấu khối hiện tại và khối gợi ý, gợi ý thắng; viên thuốc Accept N · thay cho MDAN-077, MDAN-078

@@ -1,4 +1,4 @@
-/* Hộp Help (#dlg-keys): hai phần, mỗi phần một bảng hàng { cách bấm / mẫu, nghĩa } đọc từ data/ (REPO-001) lần mở đầu và
+/* Hộp Help (#dlg-keys): hai phần, mỗi phần một bảng hàng { cách bấm / mẫu, nghĩa } đọc từ data/ lần mở đầu và
    vẽ bằng cùng một vòng lặp, cách bấm là chip <kbd class="ma-key">, mẫu để gõ (nhóm "code") là <code>: phím tắt và cú bấm
    mới (data/shortcuts.json), tìm file ở cây (data/search-help.json, mẫu của ô lọc). Mở bằng nút #btn-keys ở hộp Settings, hoặc phím ? khi không gõ trong ô
    nhập và không có hộp thoại nào mở. Logic chuẩn hoá dữ liệu ở core/help.js.

@@ -3,7 +3,7 @@
 - Một trang, `index.html`: dán văn bản markdown, xem ở *Source* hoặc *Preview* (đủ chỗ thì có *Split*), bôi đen
   một đoạn để ghi nhận xét, mọi nhận xét gom thành một prompt theo thứ tự trong văn bản.
 - Không bước build: `index.html` là markup, CSS ở `css/`, JS là module ES ở `js/` (mục *Code*, MDAN-008).
-  Chữ lặp ở `data/` (REPO-001): gợi ý mặc định `hints.json`, bảng phím tắt `shortcuts.json`; *Sample text* và câu mẫu lời dẫn ở HTML.
+  Chữ lặp ở `data/`: gợi ý mặc định `hints.json`, bảng phím tắt `shortcuts.json`; *Sample text* và câu mẫu lời dẫn ở HTML.
 
 ## Code (MDAN-008)
 
@@ -37,11 +37,11 @@
 
 ## Giao diện
 
-- Giao diện không ghi thành văn (REPO-028): màu, cỡ, bo, khoảng cách là token ở `css/tokens.css`, dáng là CSS. Đang đẹp thì đừng đổi.
+- Giao diện không ghi thành văn: màu, cỡ, bo, khoảng cách là token ở `css/tokens.css`, dáng là CSS. Đang đẹp thì đừng đổi.
 - Chữ ≥ 4,5:1, chỉ báo trạng thái ≥ 3:1, cả hai theme; `--accent` không làm chữ trên nền sáng (chữ trên nó: `--on-accent`). Vòng focus chỉ sau Tab, hay mũi tên / Home / End trong cây, menu của nó và menu *More* (MDAN-020).
-- Token ở `css/tokens.css` (chữ `--fs-*` + `--lh*`, bo `--r-*`, vật lồng trong bo nhỏ hơn; cao `--h-*`, khoảng `--s*`, `--dur`). Mỗi file CSS gom luật theo component, mỗi component một đoạn liền có chú thích đầu, kể cả luật cảm ứng / điện thoại của nó; component dùng token, không số thô. Dời luật giữa file: giữ kết quả cascade, so ảnh trước / sau (skill `agent-practices`). Biến đổi lúc chạy mà văn bản không dùng (cây, vách): `@property … inherits: false`, đặt lên phần tử dùng nó; lớp ở `html` không kết bộ chọn bằng `:not()` / `*`. Không thì mỗi lần đổi tính lại kiểu mọi nút của văn bản (10.000 dòng: ~0,6 s).
+- Token ở `css/tokens.css` (chữ `--fs-*` + `--lh*`, bo `--r-*`, vật lồng trong bo nhỏ hơn; cao `--h-*`, khoảng `--s*`, `--dur`). Mỗi file CSS gom luật theo component, mỗi component một đoạn liền có chú thích đầu, kể cả luật cảm ứng / điện thoại của nó; component dùng token, không số thô. Dời luật giữa file: giữ kết quả cascade, so ảnh trước / sau. Biến đổi lúc chạy mà văn bản không dùng (cây, vách): `@property … inherits: false`, đặt lên phần tử dùng nó; lớp ở `html` không kết bộ chọn bằng `:not()` / `*`. Không thì mỗi lần đổi tính lại kiểu mọi nút của văn bản (10.000 dòng: ~0,6 s).
 - Họ component chung luật ở `css/base.css` (nút, menu, nhóm tab `.ma-tabs` / `.ma-seg` / `.ma-fmt`, ô nhập, huy hiệu, phím): thêm biến thể vào họ.
-- Theme: khoá chung `hub-theme`, đặt trước lần vẽ đầu; chưa chọn thì theo hệ điều hành (REPO-024). `html` và `body` có nền `--bg` đặt rõ. Thanh trên, cây, panel, thanh đáy không bôi đen được trừ ô gõ chữ và hộp prompt `.ma-out` (MDAN-072): một luật ở `css/base.css` (MDAN-064), đừng đặt `user-select` từng phần tử.
+- Theme: khoá chung `hub-theme`, đặt trước lần vẽ đầu; chưa chọn thì theo hệ điều hành. `html` và `body` có nền `--bg` đặt rõ. Thanh trên, cây, panel, thanh đáy không bôi đen được trừ ô gõ chữ và hộp prompt `.ma-out` (MDAN-072): một luật ở `css/base.css` (MDAN-064), đừng đặt `user-select` từng phần tử.
 - Lớp mờ: phần tử fixed trọn khung nhìn, không `::backdrop` / bóng (iOS 26 Safari tô vùng thanh trạng thái theo nền phần tử fixed ở mép). Hộp thoại: chính `<dialog>`, nền `--scrim`, thẻ là con; tấm nhận xét: `#pop-scrim`, `--scrim-live` (nhẹ hơn: không chặn chạm), không có khi chọn dòng (MDAN-026).
   Hiện / ẩn lớp: `syncBar()`: `theme-color` = nền trộn lớp, và `html.ma-lock` (trang sau lớp không cuộn, đóng không nhảy); thẻ, tấm `overscroll-behavior: contain`.
 - Bề rộng (MDAN-005): `.ma-wrap` theo `--wrap-f`, `--wrap-min` của khung nhìn trừ cây docked, không quá chỗ ấy, căn giữa trong nó, lề `--pad`. Panel rộng `--side` (kéo `#panel-grip`,
