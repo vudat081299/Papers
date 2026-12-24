@@ -80,6 +80,25 @@ Kit.define('markdown', function (Kit) {
     });
   }
 
+  /* Bảng hàm của Kit.viz (cột đầu "Helper", hoặc "File" + "Hàm"): mỗi hàm một neo #v-tên, trỏ tới ô của nó. */
+  function helpers(frag, d) {
+    Kit.$$('table', frag).forEach(function (t) {
+      var th = t.tHead ? Array.prototype.map.call(t.tHead.rows[0].cells, function (c) { return c.textContent.trim(); }) : [];
+      var col = th[0] === 'Helper' ? 0 : th[0] === 'File' && th[1] === 'Hàm' ? 1 : -1;
+      if (col < 0) return;
+      Kit.$$('tbody tr', t).forEach(function (r) {
+        Kit.$$('code', r.cells[col]).forEach(function (c) {
+          var before = c.previousSibling, m = /^(?:V\.)?([a-z]\w*)(?=[(. ]|$)/i.exec(c.textContent);
+          if (!m || (before && !/[,.]\s*$/.test(before.textContent))) return;
+          var id = d.prefix + 'v-' + m[1].toLowerCase();
+          if (taken[id] || document.getElementById(id)) return;
+          taken[id] = 1;
+          c.parentNode.insertBefore(Kit.h('span', { class: 'k-md__alias', id: id }), c);
+        });
+      });
+    });
+  }
+
   /* Link tương đối tính theo vị trí file .md. Link tới file .md đang đọc trên trang → neo trong trang. */
   function links(frag, d) {
     var source = d.mount.getAttribute('data-k-md-source');
@@ -177,6 +196,7 @@ Kit.define('markdown', function (Kit) {
     var frag = parse(text);
     code(frag);
     tables(frag);
+    helpers(frag, d);
     links(frag, d);
     demos(frag);
     return nest(frag, d);
@@ -243,7 +263,9 @@ Kit.define('markdown', function (Kit) {
     if (!el || !docs.some(function (d) { return d.mount === el || d.mount.contains(el); })) return false;
     if (query && el.closest('.k-md [hidden]')) find('');
     showTab(el);
-    var to = el.classList.contains('k-md__alias') ? el.parentNode : el;
+    Kit.$$('.k-md__alias.is-target').forEach(function (n) { n.classList.remove('is-target'); });
+    if (el.closest('td')) el.classList.add('is-target');   // nền cho tên hàm vừa nhảy tới
+    var to = el.classList.contains('k-md__alias') ? el.closest('tr') || el.parentNode : el;
     // Nhảy rất xa thì không cuộn mượt qua cả chục nghìn px.
     to.scrollIntoView({ behavior: Math.abs(to.getBoundingClientRect().top) > 4 * innerHeight ? 'instant' : 'auto' });
     return true;
