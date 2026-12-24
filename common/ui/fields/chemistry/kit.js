@@ -10,7 +10,8 @@
     { name: 'electrons', deps: ['chem-core'] },
     { name: 'energy', deps: ['chem-core'] },
     { name: 'titration', deps: ['chem-core'] },
-    { name: 'hazard', files: ['js/ghs.js', 'js/hazard.js'], deps: ['chem-core'] }
+    { name: 'hazard', files: ['js/ghs.js', 'js/hazard.js'], deps: ['chem-core'] },
+    { name: 'phase' }
   ],
   thumbs: true
 });

@@ -215,3 +215,30 @@ Dùng ở đầu bài thực hành, cạnh hoá chất học sinh sẽ cầm; ho
 - Phân loại khác nhau theo nồng độ và nhà cung cấp: chép đúng mục 2 của SDS đi kèm chai, đừng chép ví dụ ở đây.
 - Hình đồ theo thứ tự ưu tiên ở [điều 26 CLP](https://reachonline.eu/clp/en/title-iii-chapter-1-article-26.html): ví dụ có GHS06 thì không còn GHS07.
 - Viền đỏ, ký hiệu đen, nền trắng là chuẩn, giữ nguyên ở theme tối.
+
+### Phase diagram — `css/phase.css`, `js/phase.js` <!-- #phase -->
+
+Demo: [kits/chemistry.html#phase](../../../../kits/chemistry.html#phase)
+
+Dùng để giải thích điểm sôi đổi theo áp suất, sự thăng hoa, điểm ba, điểm tới hạn.
+
+```html
+<figure class="k-viz k-chem-phase">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Phase diagram</span>Water</h3></header>
+  <script type="application/json">
+  { "substance": "water", "at": [100, 50000], "points": [{ "label": "Room", "at": [25, 101325], "text": "Nước lỏng." }] }
+  </script>
+</figure>
+```
+
+| Field | Effect |
+|---|---|
+| `substance` | có sẵn `water`, `carbon dioxide` |
+| `at` | điểm lúc mở: `[°C, Pa]`, mặc định 25 °C, 1 atm |
+| `points` | nút nhảy tới một điều kiện: `label`, `at`, `text` |
+| `triple`, `critical` | chất khác: `[K, Pa]` |
+| `sublimation`, `melting`, `vapour` | chất khác: danh sách `[K, Pa]` tăng dần, không kể điểm ba và điểm tới hạn |
+| `range` | chất khác: `{ "T": [°C, °C], "P": [Pa, Pa] }`; ghi đè được cho chất có sẵn |
+
+- Nguồn: nước theo IAPWS-95 và [IAPWS R14-08(2011)](https://iapws.org/relguide/MeltSub.html); CO₂ theo Span & Wagner (1996).
+- Nước vẽ tới 200 MPa: trên mức ấy băng đổi sang dạng khác băng Ih, hình không có.

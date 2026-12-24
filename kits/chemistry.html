@@ -322,6 +322,34 @@
               </div>
               <p><a href="../kit-reference.html?field=chemistry#hazard" lang="en">Full API reference</a></p>
             </template>
+            <template id="phase" data-title="Phase diagram" data-thumb="chem-phase" data-keywords="gian do pha trang thai ran long khi diem ba diem toi han soi nong chay thang hoa ap suat nhiet do triple critical supercritical">
+              <p>Kéo điểm trên hình, hoặc hai thanh trượt, để đi qua các pha.</p>
+              <div class="k-specimen k-specimen--plain" data-label="Water" data-files="fields/chemistry/js/phase.js · fields/chemistry/css/phase.css">
+                <figure class="k-viz k-chem-phase">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Phase diagram</span>Water</h3></header>
+                  <script type="application/json">
+                  {
+                    "substance": "water",
+                    "points": [
+                      { "label": "Pressure cooker", "at": [115, 200000], "text": "Áp suất gấp đôi khí quyển: nước 115 °C vẫn còn lỏng nên thức ăn chín nhanh." },
+                      { "label": "Top of Everest", "at": [80, 33700], "text": "Áp suất chỉ một phần ba: nước sôi quanh 71 °C, tới 80 °C đã là hơi." },
+                      { "label": "Triple point", "at": [0.01, 611.657] }
+                    ]
+                  }
+                  </script>
+                </figure>
+              </div>
+              <div class="k-specimen k-specimen--plain" data-label="Carbon dioxide" data-files="fields/chemistry/js/phase.js · fields/chemistry/css/phase.css">
+                <figure class="k-viz k-chem-phase">
+                  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Phase diagram</span>Why dry ice never melts on a table</h3></header>
+                  <script type="application/json">
+                  { "substance": "carbon dioxide", "at": [-90, 101325] }
+                  </script>
+                  <figcaption class="k-viz__caption">Điểm ba nằm ở 5.1 atm, cao hơn áp suất phòng: đá khô chuyển thẳng thành khí.</figcaption>
+                </figure>
+              </div>
+              <p><a href="../kit-reference.html?field=chemistry#phase" lang="en">Full API reference</a></p>
+            </template>
           </div>
         </section>
 
