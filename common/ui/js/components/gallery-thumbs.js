@@ -174,6 +174,14 @@ Kit.define('thumbs', function () {
       R(0, 0, 14, 10, 2.5, { f: 'grid', s: 'axis', w: 1, da: '2.5 2' }), P('M1 9L6 1M5 9L10 1M9 9L14 1', { s: 'axis', w: 1.2 }), R(2.5, .5, 9, 9, 1.5, { f: 'card', s: 'g4', w: 1.8 }), R(0, 1, 14, 8, 2.5, { f: G([[0, 'g1', 1], [.5, 'g3', 1], [1, 'g5', 1]], [0, 0, 14, 0]) })];
     return card(14, 12, 172, 104, 8) + tb(25, 24, 34, 'ink') + tb(63, 24, 14) + P('M25 33H175', { s: 'grid', w: 1 }) + map(S, function (s, i) { var x = 25 + Math.floor(i / 4) * 52, y = 41 + (i % 4) * 18; return '<g transform="translate(' + x + ' ' + y + ')">' + s + tb(20, 5, 16 + noise(i + 3) * 11, i % 4 ? 'mute' : 'ink') + '</g>'; });
   };
+  T.palettes = function () {   // cùng một hình trên bốn bảng màu dựng sẵn: chỉ khác data-k-palette
+    return map([['', 14, 14], ['iris', 103, 14], ['ocean', 14, 67], ['ember', 103, 67]], function (p) {
+      var x = p[1], y = p[2];
+      function f(t) { return y + 36 - 27 * Math.exp(-Math.pow((t - x - 26) / 11, 2)); }
+      return '<g' + (p[0] ? ' data-k-palette="' + p[0] + '"' : '') + '>' + card(x, y, 83, 47, 6) + P(curve(f, x + 6, x + 48, 24) + 'V' + (y + 38) + 'H' + (x + 6) + 'Z', { f: 'g3', fo: .22 }) + P(curve(f, x + 6, x + 48, 24), { s: 'g4', w: 1.8 }) +
+        P(D('M', x + 6, y + 38, 'H', x + 48), { s: 'axis', w: 1 }) + halo(x + 36, f(x + 36), 2.8) + map([.18, .5, .85, .5, .85, .3], function (v, i) { return R(x + 55 + i % 2 * 11, y + 7 + Math.floor(i / 2) * 11, 9.5, 9.5, 2, { f: v }); }) + '</g>';
+    });
+  };
   /* ---- Điểm, vùng ---- */
   T.vectors = function () {
     return rep(9, function (i) { return P(D('M', 20 + i * 20, 12, 'V', 116), { s: 'grid', w: .75 }); }) + rep(6, function (i) { return P(D('M', 14, 14 + i * 20, 'H', 186), { s: 'grid', w: .75 }); }) + P('M40 12V116M14 94H186', { s: 'axis', w: 1 }) +

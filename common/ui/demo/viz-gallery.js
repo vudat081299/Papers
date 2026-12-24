@@ -288,6 +288,36 @@
     }));
   };
 
+  /* Đổi màu: bảng dựng sẵn cho cả hình (V.palette), và một thanh đổi màu riêng (opts.colors) */
+  D.palettes = function (d) {
+    var btns = Kit.$$('[data-pal]', d.fig), one = d.q('[data-act=one]'), own = false, P = [[0.5, 0.25, 0.15, 0.1], [0.1, 0.6, 0.2, 0.1], [0.05, 0.15, 0.7, 0.1]];
+    var a = h('div', { class: 'k-viz__panel' }), b = h('div', { class: 'k-viz__panel' }), top = h('div'), map = h('div', { style: 'margin-top: var(--s3)' });
+    b.append(top, map); d.stage.append(h('div', { class: 'k-viz__panels', style: '--k-panel-min: 240px' }, [a, b]));
+    function curve() {
+      var svg = V.svg(a, { w: 360, h: 240, minFont: true, label: 'Loss w squared with four gradient descent steps' }), F = V.frame(svg, { m: { l: 34, r: 12, t: 12, b: 26 } });
+      var x = V.linear([-3, 3], [F.x0, F.x1]), y = V.linear([0, 9], [F.y0, F.y1]), w = -2.8, i, n;
+      V.axes(svg, { x: x, y: y, frame: F, xTicks: [-3, 0, 3], yTicks: [0, 3, 6, 9] });
+      V.line(svg, V.fn(function (v) { return v * v; }, [-3, 3], 80), { x: x, y: y, area: true });
+      for (i = 0; i < 4; i++) {   // w ← w − 0.19 · 2w
+        n = w * 0.62;
+        V.hop(svg, x(w), y(w * w), x(n), y(n * n)); V.marker(svg, 'dot', x(w), y(w * w), { r: 4, color: 'c2' });
+        w = n;
+      }
+      V.marker(svg, 'dot', x(w), y(w * w), { r: 6, color: 'c2', halo: true });
+    }
+    function bars() { V.clear(top); V.bars(top, P[0], { labels: ['cat', 'dog', 'fox', 'owl'], max: 0.5, fmt: f2, w: 340, colors: own ? [null, 'c3'] : [] }); }
+    curve(); bars();
+    V.heatmap(map, P, { min: 0, max: 0.7, values: true, cell: 44, maxW: 230, label: 'Three rows of probabilities' });
+    btns.forEach(function (e) {
+      e.addEventListener('click', function () {
+        var name = e.getAttribute('data-pal');
+        press(btns, e); V.palette(d.fig, name === 'jade' ? null : name);
+        d.out('attr', name === 'jade' ? 'none' : 'data-k-palette="' + name + '"');
+      });
+    });
+    one.addEventListener('click', function () { own = !own; one.setAttribute('aria-pressed', String(own)); bars(); });
+  };
+
   /* 12. Encoder – decoder đi theo stepper; xác suất = softmax của điểm chọn tay (4, 2, 1, 0.5) */
   D.arch = function (d) {
     var A = V.arch, body = h('div'), src = A.box('Encoder output', { note: 'Key, Value', shape: '(m, d)', step: '1 3', color: 'c2' }), cross = A.box('Cross-Attention', { note: 'Query từ decoder', shape: '(n, d)', step: 3, color: 'c2' });

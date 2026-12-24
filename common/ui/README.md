@@ -1053,7 +1053,7 @@ Chỉ canvas, heatmap tự vẽ và phép pha màu bằng JS mới cần `V.colo
 | `--viz-bg`, `--viz-bg-2`, `--viz-card`, `--viz-edge`, `--viz-shadow` | nền sân khấu (trên, dưới), thẻ, viền thẻ, bóng |
 | `--viz-grid`, `--viz-axis`, `--viz-ink`, `--viz-mute` | lưới, ray; trục, viền phụ; chữ; chấm phụ |
 
-Ba tầng, dùng tầng nhỏ nhất đủ việc:
+Ba tầng, dùng tầng nhỏ nhất đủ việc (thử ở [kit.html#demo-palettes](../../kit.html#demo-palettes)):
 
 ```html
 <!-- 1. Cả trang, hoặc mọi hình trong một vùng -->
