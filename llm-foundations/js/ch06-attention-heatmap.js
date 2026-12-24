@@ -1,7 +1,7 @@
 /* ch06-attention-heatmap.js — "Heatmap attention trên một câu" (chương 06, mục #causal-mask). Số điểm ĐẶT TAY để minh hoạ.
    S[i][i] = 1; ô j < i mặc định 0, ghi đè theo bảng OVR; ô j > i bị che (causal mask). A[i] = softmax trên j ≤ i.
    Bố cục theo hình mini `heatmap`: heatmap, dải nối hàng đang chọn sang các thanh weight (V.heatmap bars); dưới là chính hàng ấy vẽ thành cung trên câu.
-   Màn hẹp: bật số thì heatmap chiếm cả bề rộng (ô đủ chỗ cho số), các thanh nhường chỗ.
+   Màn rất hẹp: bật số thì heatmap chiếm cả bề rộng (ô đủ chỗ cho số), các thanh nhường chỗ; ô giữ nguyên chiều cao nên trang không nhảy.
    Kiểm (content/verify/transformer.md #21): hàng "nó" = .032 .642 .032 .032 .143 .032 .087; hàng "mệt" = .041 .184 .041×4 .500 .111. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
@@ -30,9 +30,10 @@
 
   function build() {
     V.clear(hmBox); V.clear(arcBox);
-    var W = V.innerW(stage, 240, 760), narrow = W < 520, lab = narrow ? 46 : 54, full = narrow && showNums;
-    var cell = Math.floor(full ? (W - lab - 2) / n : narrow ? (W - lab - 86) / n : Math.min(46, (W - lab - 250) / n)), used = lab + n * cell + 2;
-    hm = V.heatmap(hmBox, A, { rows: TOK, cols: TOK, masked: 'plain', colLabels: !narrow || full, min: 0, max: 1, values: showNums, cell: cell, labelW: lab, labelH: 26,
+    var W = V.innerW(stage, 240, 760), narrow = W < 520, lab = narrow ? 46 : 54;
+    var cellH = Math.floor(narrow ? (W - lab - 86) / n : Math.min(46, (W - lab - 250) / n)), full = narrow && showNums && cellH < 25;   // 25px: chỗ vừa cho ".64" ở cỡ 11px
+    var cell = full ? Math.floor((W - lab - 2) / n) : cellH, used = lab + n * cell + 2;
+    hm = V.heatmap(hmBox, A, { rows: TOK, cols: TOK, masked: 'plain', colLabels: !narrow, min: 0, max: 1, values: showNums, cell: cell, cellH: cellH, labelW: lab, labelH: 26,
       bars: full ? null : { gap: narrow ? 16 : 44, w: W - used - (narrow ? 16 : 44), labels: !narrow },
       fmt: function (x) { return V.fmt(x, 2); }, label: 'Causal attention weights, 8 by 8, illustrative; bars: weights of the selected row',
       onHover: function (i) { select(i, true); }, onClick: function (i) { pinned = i; select(i); }, onLeave: function () { select(pinned); } });

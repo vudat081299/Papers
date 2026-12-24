@@ -19,31 +19,32 @@
   var out = function (k) { return q('[data-k="' + k + '"]'); };
   var stage = q('[data-stage]');
 
-  function panel(title, sym) {   // sym: phần ký hiệu toán, giữ nguyên chữ thường / hoa
-    return Kit.h('div', { class: 'k-viz__panel' }, Kit.h('p', { class: 'k-label' }, [title.replace(/ \S+$/, ' '), Kit.h('span', { style: 'text-transform: none' }, (/ \S+$/.exec(title) || [''])[0].trim() + ' ' + sym)]));
+  function panel(name, sub) {   // hai dòng: tên (viết hoa), rồi nó là gì (giữ nguyên chữ thường / hoa của ký hiệu)
+    return Kit.h('div', { class: 'k-viz__panel' }, Kit.h('p', { class: 'k-label' }, [name.replace(/ \S+$/, ' '), Kit.h('span', { style: 'text-transform: none' }, (/ \S+$/.exec(name) || [''])[0].trim()), Kit.h('small', { style: 'display: block; margin-top: 3px; font-size: 1em; letter-spacing: 0; text-transform: none; white-space: nowrap' }, sub)]));
   }
   /* Bố cục theo hình mini `matrix-arcs`: hai phép nhân ma trận (Q × Kᵀ = S, A × V = Out), dưới là cung từ token đang hỏi. */
-  var tight = V.innerW(stage, 200, 1000) < 480, ed = { editable: true, step: 0.5, fit: false }, cell = tight ? 43 : 46;
+  var tight = V.innerW(stage, 200, 1000) < 480, ed = { editable: true, step: 0.5, fit: false }, cell = tight ? 43 : 46, mx = tight ? 39 : 43;   // ô sửa được cao bằng ô heatmap (cách nhau 3px) nên hàng nào ngang hàng ấy
   var cols2 = tight ? ['d1', 'd2'] : ['dim 1', 'dim 2'];
-  var pQ = panel('Query Q', '· what I look for'), pK = panel('Key Kᵀ', '· what I am'), pS = panel('Scores S', '');
-  var pA = panel('Weights A', '= softmax(S)'), pV = panel('Value V', '· what I carry'), pO = panel('Output', '= A · V');
+  var pQ = panel('Query Q', 'what I look for'), pK = panel('Key Kᵀ', 'what I am'), pS = panel('Scores S', '');
+  var pA = panel('Weights A', 'softmax(S)'), pV = panel('Value V', 'what I carry'), pO = panel('Output O', 'A · V');
   V.matrixRow(stage, [pQ, '×', pK, '=', pS]);
   V.matrixRow(stage, [pA, '×', pV, '=', pO]);
   var T = function (M) { return V.transpose(M); };
   var mQ = V.matrix(pQ, st.Q, Object.assign({ label: 'Q', rows: TOK, cols: cols2, onChange: function (m) { st.Q = m; run(); } }, ed));
   var mK = V.matrix(pK, T(st.K), Object.assign({ label: 'K transposed', rows: cols2, cols: TOK, onChange: function (m) { st.K = T(m); run(); } }, ed));
   var mV = V.matrix(pV, st.V, Object.assign({ label: 'V', rows: TOK, cols: cols2, onChange: function (m) { st.V = m; run(); } }, ed));
-  if (tight) [mQ, mK, mV].forEach(function (m) { m.el.style.setProperty('--k-mx', '39px'); });   // Q × Kᵀ vừa một hàng trên điện thoại
+  [mQ, mK, mV].forEach(function (m) { m.el.style.setProperty('--k-mx', mx + 'px'); m.el.style.setProperty('--h-sm', cell - 3 + 'px'); });
   var arcBox = Kit.h('div', { class: 'k-viz__panel', style: 'margin-top: var(--s5)' }, Kit.h('p', { class: 'k-label' }, 'Who does the selected token look at?'));
   stage.appendChild(arcBox);
 
   var calc = compute();
-  var hmS = V.heatmap(pS, calc.Sview, { rows: TOK, cols: TOK, values: true, diverging: true, cell: 52, labelW: 36, labelH: 22, label: 'Score matrix S', fmt: function (x) { return V.fmt(x, 3); },
+  var hmS = V.heatmap(pS, calc.Sview, { rows: TOK, cols: TOK, values: true, diverging: true, cell: tight ? 52 : cell, labelW: 36, labelH: 22, label: 'Score matrix S', fmt: function (x) { return V.fmt(x, Math.abs(x) < 10 ? 3 : 1); },
     onHover: hover, onClick: pin, onLeave: unhover });
   var hmA = V.heatmap(pA, calc.A, { rows: TOK, cols: TOK, min: 0, max: 1, values: true, cell: cell, labelW: 36, labelH: 22, label: 'Attention weight matrix A', fmt: function (x) { return V.fmt(x, 3); },
     onHover: hover, onClick: pin, onLeave: unhover });
-  [hmS, hmA].forEach(function (h) { h.el.style.width = h.layout.w + 'px'; });
-  var mO = V.matrix(pO, calc.Out, { label: 'Output', rows: TOK, cols: cols2 });
+  var hmO = V.heatmap(pO, calc.Out, { rows: TOK, cols: cols2, min: 0, max: 1, values: true, cell: cell, labelW: 36, labelH: 22, label: 'Output matrix', fmt: function (x) { return V.fmt(x, 3); },
+    onHover: function (i) { st.row = i; st.cell = null; paint(); }, onLeave: unhover });
+  [hmS, hmA, hmO].forEach(function (h) { h.el.style.width = h.layout.w + 'px'; });
   var arcs = V.arcs(arcBox, TOK, { gap: tight ? 104 : 190, h: 132, maxW: 600, label: 'Attention arcs from the selected token' });
   arcs.onPick(function (i) { st.row = i; st.cell = null; paint(); });
 
@@ -62,12 +63,12 @@
   function f3(x) { return V.fmt(x, 3); }
   function paint() {
     var i = st.row, cell = st.cell;
-    hmS.update(calc.Sview); hmA.update(calc.A); mO.set(calc.Out);
+    hmS.update(calc.Sview); hmA.update(calc.A); hmO.update(calc.Out);
     hmA.focus(i, cell ? cell[1] : null); hmS.focus(i, cell ? cell[1] : null);
-    mQ.mark(i); mO.mark(i);
+    mQ.mark(i); hmO.focus(i);
     mK.mark(null, cell ? cell[1] : null, 'is-hl-2');
     mV.mark(cell ? cell[1] : null, null, 'is-hl-2');
-    pS.querySelector('.k-label > span').textContent = 'S = ' + (st.c !== 1 ? 'c·' : '') + 'QKᵀ' + (st.scale ? '/√dₖ' : '');
+    pS.querySelector('.k-label > small').textContent = (st.c !== 1 ? 'c·' : '') + 'QKᵀ' + (st.scale ? '/√dₖ' : '');
     arcs.update(i, calc.A[i], { values: true });
     var row = calc.Araw[i];
     out('row').textContent = TOK[i];
