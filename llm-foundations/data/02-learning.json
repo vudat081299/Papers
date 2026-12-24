@@ -143,7 +143,7 @@
           "title": "Gradient descent on a loss curve",
           "goal": "Thấy learning rate quá nhỏ → chậm; vừa → nhanh; lớn → dao động; quá lớn → phân kỳ. Hàm loss: $L(w)=(w-3)^2$.",
           "caption": [
-            "Chọn một learning rate η rồi bấm Step để đi từng bước (tối đa 30), hoặc Play để tự chạy; $w_0$ là điểm xuất phát.",
+            "Chọn một learning rate η rồi bấm Step để đi từng bước (tối đa 30), hoặc Play để tự chạy; $w_0$ là điểm xuất phát. Hình mở ra ở η = 0.2 và đã đi 3 bước; Reset đưa về bước 0.",
             "**Để ý:** η = 0.05 bò chậm (8 bước mới tới 1.71); η = 0.4 tới gần đáy sau 3 bước; η = 0.9 nhảy qua nhảy lại; η = 1.1 càng lúc càng xa.",
             {
               "type": "details",
@@ -152,7 +152,7 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Chấm đỏ cam là vị trí hiện tại, nét tím là tiếp tuyến (độ dốc $2(w-3)$), mũi tên cong nối các bước. Bảng dưới hình ghi từng bước. Play đi mỗi bước 0.5 giây.",
+                    "Chấm đỏ cam có quầng là vị trí hiện tại, đoạn thẳng chạm đường cong ở đó là tiếp tuyến (độ dốc $2(w-3)$); nét đứt cong nối các bước, chấm càng nhạt là bước càng cũ. Bảng dưới hình ghi từng bước. Play đi mỗi bước 0.5 giây.",
                     "η = 0.4: tới bước 3 đã 2.976. η = 0.9: nhảy hai bên 3 nhưng biên độ nhỏ dần (×0.8). η = 1.1: biên độ ×1.2 mỗi bước → phân kỳ. η = 0.5: tới đúng 3 sau 1 bước (hệ số 0).",
                     "Ngưỡng $0<\\eta<1$ chỉ đúng cho $L=(w-3)^2$, không khái quát cho hàm khác."
                   ]
@@ -160,7 +160,7 @@
               ]
             }
           ],
-          "alt": "Xuất phát $w_0=0$: η = 0.05 → sau 8 bước $w=1.71$ (chậm); η = 0.4 → 2.4; 2.88; 2.976; … tới 3.000 (nhanh, ổn định); η = 0.9 → 5.4; 1.08; 4.54; … 2.50 sau 8 bước (dao động, hội tụ chậm); η = 1.1 → 6.6; −1.32; 8.18; … −9.90 sau 8 bước (phân kỳ). Cùng kết quả với bảng 4 giá trị η ở trên."
+          "alt": "Xuất phát $w_0=0$: η = 0.2 (lúc mở ra) → 1.2; 1.92; 2.352 (tiến đều về 3); η = 0.05 → sau 8 bước $w=1.71$ (chậm); η = 0.4 → 2.4; 2.88; 2.976; … tới 3.000 (nhanh, ổn định); η = 0.9 → 5.4; 1.08; 4.54; … 2.50 sau 8 bước (dao động, hội tụ chậm); η = 1.1 → 6.6; −1.32; 8.18; … −9.90 sau 8 bước (phân kỳ). Cùng kết quả với bảng 4 giá trị η ở trên."
         },
         {"type": "h3", "id": "line-fit", "toc": "Fitting a line", "text": "Fitting a line to the exam scores"},
         "Với bài điểm thi, gradient có hai thành phần — theo $w$ và theo $b$ — và ta chỉnh cả hai cùng lúc, $\\eta=0.05$. Loss giảm $29.73 \\to 0.86$ (sau 1 bước) $\\to 0.075$ (2 bước) $\\to 0.046$ (10 bước) $\\to 0.021$ (200 bước), tiến về nghiệm tốt nhất $w\\approx1.94$, $b\\approx0.15$.",
@@ -171,7 +171,7 @@
           "title": "Gradient descent fits a straight line",
           "goal": "Thấy gradient descent chỉnh đồng thời $w$ và $b$; loss giảm rất nhanh lúc đầu rồi chậm dần.",
           "caption": [
-            "Bấm Step, +10 hoặc Play để đường thẳng tự khớp dần vào 4 điểm; đổi η thì chạy lại từ $w=b=0$. Best fit hiện nghiệm tối ưu.",
+            "Bấm Step, +10 hoặc Play để đường thẳng tự khớp dần vào 4 điểm; hình mở ra ở bước 1. Reset hoặc đổi η thì chạy lại từ $w=b=0$. Best fit hiện nghiệm tối ưu.",
             "**Để ý:** với η = 0.05, loss rơi rất nhanh lúc đầu (29.725 → 0.862 → 0.075) rồi chậm hẳn (bước 10: 0.046; bước 200: 0.021).",
             {
               "type": "details",
@@ -180,7 +180,7 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Khung {en|*Data and current line*}: 4 điểm dữ liệu, đường đoán $\\hat y=wx+b$ hiện tại, và đoạn thẳng đứng đỏ cam là sai số của từng điểm.",
+                    "Khung {en|*Data and current line*}: 4 điểm dữ liệu, đường đoán $\\hat y=wx+b$ hiện tại (đỏ cam), và đoạn thẳng đứng xám là sai số của từng điểm. Dải nhạt quanh đường rộng $\\pm\\sqrt{\\text{loss}}$, tức cỡ sai số điển hình: loss giảm thì dải hẹp lại.",
                     "Khung {en|*Loss vs. step*}: loss theo số bước (tối đa 300), trục dọc dạng log (mỗi vạch gấp 10 lần).",
                     "Nghiệm tối ưu (least squares) $w=1.94$, $b=0.15$.",
                     "η = 0.1 vẫn hội tụ với dữ liệu này nhưng dao động hơn; không hứa hẹn cho dữ liệu khác."
@@ -309,7 +309,7 @@
                 {
                   "type": "ul",
                   "items": [
-                    "Trên mỗi cạnh: số xanh ngọc là giá trị chiều xuôi, số đỏ cam là gradient $\\partial L/\\partial(\\cdot)$ của [[Backpropagation]]; nút đang tính được tô viền. Hiển thị 4 chữ số thập phân.",
+                    "Số xanh ngọc trên mũi tên là giá trị chiều xuôi; cung đứt nét đỏ cam đi ngược, viên số trên cung là gradient $\\partial L/\\partial(\\cdot)$ của [[Backpropagation]] (chưa tính tới thì mờ, chỉ có tên). Nút đang tính có quầng. Thẻ cuối vẽ loss theo $a$ từ 0 tới 1. Hiển thị 4 chữ số thập phân.",
                     "Mặc định $z=0.6$, $a=0.6457$, $L=0.0628$; $\\partial L/\\partial a=-0.3543$; $\\partial L/\\partial z=-0.0811$; $\\partial L/\\partial w=\\partial L/\\partial b=-0.0811$; sau cập nhật $L=0.0506$."
                   ]
                 }

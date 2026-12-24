@@ -1,18 +1,20 @@
 /* ch02-gd-ball.js — "Gradient descent trên đường cong loss" (chương 02, mục #learning-rate).
    L(w) = (w − 3)², w_{k+1} = w_k − η·2(w_k − 3) ⇔ w_{k+1} − 3 = (1 − 2η)(w_k − 3). Tối đa 30 bước; |w| > 1e4 → "Diverged".
    Khung nhìn tự co giãn quanh 3: nửa bề rộng r ∈ [4, 15] (tối đa w ∈ [−12, 18]), trục L ∈ [0, min(250, r²)], phần vượt bị cắt.
-   Tiếp tuyến (V.tangent, c3) khác màu đường cong; bảng lịch sử chừa sẵn 6 hàng rồi cuộn. Trên điện thoại chỉ thanh trượt η dính đáy màn.
+   Theo hình mini function: vùng tô, vệt bước nét đứt (V.hop), chấm cũ nhạt dần, điểm hiện tại có quầng và tiếp tuyến (V.tangent) cùng màu c2; điểm trượt dọc
+   đường cong khi bấm Step. Mở ra ở η = 0.2, đã đi 3 bước (0 → 1.2 → 1.92 → 2.352); Reset và đổi η, w₀ thì về bước 0.
+   Bảng lịch sử chừa sẵn 6 hàng rồi cuộn. Trên điện thoại chỉ thanh trượt η dính đáy màn.
    Kiểm (data/02-learning.json, bảng η): w0 = 0, sau 8 bước: η 0.05 → 1.709; 0.4 → 3.000; 0.9 → 2.497; 1.1 → −9.900. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-gd-ball');
   if (!fig) return;
-  var V = Kit.viz;
+  var V = Kit.viz, ETA0 = 0.2, STEPS0 = 3;
   V.ui(fig, {
     head: V.ui.btns([{ label: 'Step', act: 'step', attrs: { class: 'k-btn k-btn--sm k-btn--primary' } },
       { label: 'Play', act: 'play', pressed: false }, { label: 'Reset', act: 'reset', ghost: true }]),
     ui: [
-      ['div.k-viz__dock', ['div.k-controls', V.ui.range({ label: 'Learning rate η', min: 0.01, max: 1.2, step: 0.01, value: 0.05, attrs: { 'data-eta': '' } })]],
+      ['div.k-viz__dock', ['div.k-controls', V.ui.range({ label: 'Learning rate η', min: 0.01, max: 1.2, step: 0.01, value: ETA0, attrs: { 'data-eta': '' } })]],
       ['div.k-controls',
         ['div.k-control', ['span.k-control__label', 'Learning rate presets'],
           ['div', ['div.k-btn-group', { role: 'group', 'aria-label': 'Learning rate presets' }].concat([0.05, 0.4, 0.9, 1.1].map(function (v) {
@@ -27,11 +29,11 @@
   var stage = q('[data-stage]');
   var MAX = 30, ROWS = 6;
   var L = function (w) { return (w - 3) * (w - 3); };
-  var st = { eta: 0.05, w0: 0, trail: [0], diverged: false };
+  var st = { eta: ETA0, w0: 0, trail: [0], diverged: false };
 
   var plotBox = Kit.h('div'), scroll = Kit.h('div', { class: 'k-sheet__scroll' });
   stage.appendChild(plotBox);
-  V.legend(stage, [{ label: 'loss L(w)', kind: 'area', color: 'c1' }, { label: 'current w', kind: 'dot', color: 'c2' }, { label: 'steps', kind: 'line', color: 'c2' }, { label: 'tangent (slope)', kind: 'line', color: 'c3' }]);
+  V.legend(stage, [{ label: 'loss L(w)', kind: 'area', color: 'c1' }, { label: 'current w', kind: 'dot', color: 'c2' }, { label: 'steps', kind: 'dash', color: 'c2' }, { label: 'tangent (slope)', kind: 'line', color: 'c2' }]);
   stage.appendChild(Kit.h('div', { class: 'k-sheet k-mb-0', style: 'margin-top: var(--s3)' }, scroll));
 
   function fmt(v, d) {
@@ -41,41 +43,51 @@
     return (s < 0 ? '−' : '') + Math.abs(s).toFixed(d);
   }
 
-  function draw() {
-    var c = V.colors(), tr = st.trail, wk = tr[tr.length - 1];
+  function sub(n) { return String(n).replace(/\d/g, function (d) { return '₀₁₂₃₄₅₆₇₈₉'[d]; }); }
+
+  /** Hình. at: chỗ đang vẽ điểm hiện tại, khi nó còn trượt từ bước trước tới wₖ. */
+  function plot(at) {
+    var tr = st.trail, wk = tr[tr.length - 1], moving = at !== wk;
     var far = tr.reduce(function (m, w) { return isFinite(w) ? Math.max(m, Math.abs(w - 3)) : m; }, 0);
     var r = Kit.clamp(far * 1.25, 4, 15), ymax = Math.min(250, r * r);
     /* viewBox theo bề rộng thật để chữ không bé trên điện thoại. */
     var W = V.innerW(plotBox, 280, 740), svg = V.svg(V.clear(plotBox), { w: W, h: W < 480 ? 260 : 300, minFont: true, label: 'Parabola L(w) = (w − 3) squared with gradient descent steps' });
-    var arrow = V.arrow(svg, { color: c.c2, size: 7 });
     var fr = V.frame(svg, { m: { l: 50, b: 36, t: 14, r: 14 } });
-    var x = V.linear([3 - r, 3 + r], [fr.x0, fr.x1]), y = V.linear([0, ymax], [fr.y0, fr.y1]);
-    V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'w', yLabel: 'L(w)' });
+    /* Đáy khung thấp hơn L = 0 một chút: đáy đường cong không nằm bẹp trên trục, vạch cực tiểu có chỗ. */
+    var x = V.linear([3 - r, 3 + r], [fr.x0, fr.x1]), y = V.linear([-0.08 * ymax, ymax], [fr.y0, fr.y1]);
+    V.axes(svg, { x: x, y: y, frame: fr, xLabel: 'w', yLabel: 'L(w)', yTicks: V.ticks(0, ymax, 5) });
     var g = V.clip(svg, fr), curve = V.fn(L, [3 - r, 3 + r], 200), segs = V.segs(curve, x, y, 2);
-    V.line(g, curve, { x: x, y: y, area: true, y0: 0 });
+    V.line(g, curve, { x: x, y: y, area: true });
     var vis = function (w) { return isFinite(w) && w >= 3 - r && w <= 3 + r && L(w) <= ymax; }, off = !vis(wk);
-    /* Có dòng báo ở đỉnh khung thì vạch cực tiểu dừng dưới dòng ấy. */
-    var min = V.refLine(g, 3, { x: x, frame: off ? Object.assign({}, fr, { y1: fr.y1 + 44 }) : fr, color: 'var(--ink-4)', width: 1, dash: '3 4' });
-    // mũi tên cong giữa các bước
-    for (var i = 1; i < tr.length; i++) {
+    V.el('line', { x1: x(3), x2: x(3), y1: y(0) + 2, y2: fr.y0, stroke: 'var(--c1)', 'stroke-width': 1.25, 'stroke-dasharray': '2 2' }, g);
+    var n = tr.length, boxes = [], half = W < 480 ? 40 : 60;   // half: nửa dài của tiếp tuyến
+    for (var i = 1; i < n - (moving ? 1 : 0); i++) {
       var a = tr[i - 1], b = tr[i];
       if (!vis(a) || !vis(b)) continue;
-      var x1 = x(a), y1 = y(L(a)), x2 = x(b), y2 = y(L(b));
-      var mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 18 - Math.abs(x2 - x1) * 0.12;
-      V.el('path', { d: 'M' + x1 + ',' + y1 + ' Q' + mx + ',' + my + ' ' + x2 + ',' + y2, fill: 'none', stroke: c.c2, 'stroke-width': 1.4,
-        opacity: 0.35 + 0.65 * i / tr.length, 'marker-end': arrow }, g);
-      for (var k = 0, p = [x1, y1]; k < 12; k++) {
-        var t = (k + 1) / 12, u = 1 - t, n = [u * u * x1 + 2 * u * t * mx + t * t * x2, u * u * y1 + 2 * u * t * my + t * t * y2];
-        segs.push(p.concat(n, 1.4)); p = n;
-      }
+      var h = [x(a), y(L(a)), x(b), y(L(b))];
+      if (Math.hypot(h[2] - h[0], h[3] - h[1]) < 5) continue;
+      V.hop(g, h[0], h[1], h[2], h[3]).style.opacity = 0.45 + 0.55 * i / n;
+      segs.push(h.concat(1.5));
     }
-    tr.forEach(function (w, i) { if (vis(w) && i < tr.length - 1) V.marker(g, 'dot', x(w), y(L(w)), { r: 3.5, color: 'var(--c2)' }); });
-    if (off) V.text(svg, (fr.x0 + fr.x1) / 2, fr.y1 + 28, st.diverged ? 'Diverged: w ran off to ' + fmt(wk, 0) : 'Off the chart (w = ' + fmt(wk, 2) + ')', { 'text-anchor': 'middle', class: 'k-t-strong k-t-halo' });
-    else {
-      V.tangent(g, L, wk, { x: x, y: y, frame: fr, slope: 2 * (wk - 3), len: 130, color: 'c3', width: 2.5, point: false });
-      V.marker(g, 'dot', x(wk), y(L(wk)), { r: 7, color: 'var(--c2)' });
-    }
-    V.label(svg, x(3), min.seg[1] + 8, 'min at w = 3', { r: 2, prefer: ['e', 'w'], class: 'k-t-muted', box: fr, segs: segs.concat([min.seg]) });
+    if (!off || moving) V.tangent(g, L, at, { x: x, y: y, frame: fr, slope: 2 * (at - 3), len: 2 * half, color: 'c2', width: 2.25, point: false });
+    tr.forEach(function (w, i) {
+      if (!vis(w) || i === n - 1) return;
+      V.el('circle', { cx: x(w), cy: y(L(w)), r: 4.25, style: { fill: V.tint('c2', 25 + 50 * i / n), stroke: 'var(--c2)', strokeWidth: 1.25 } }, g);
+      boxes.push({ x: x(w), y: y(L(w)), r: 5 });
+    });
+    if (vis(at)) { V.marker(g, 'dot', x(at), y(L(at)), { r: 7, color: 'c2', halo: true }); boxes.push({ x: x(at), y: y(L(at)), r: 13 }); }
+    if (off && !moving) V.text(svg, (fr.x0 + fr.x1) / 2, fr.y1 + 28, st.diverged ? 'Diverged: w ran off to ' + fmt(wk, 0) : 'Off the chart (w = ' + fmt(wk, 2) + ')', { 'text-anchor': 'middle', class: 'k-t-strong k-t-halo' });
+    var tg = V.clipSeg((function () { var dx = x(at + 1) - x(at), dy = y(L(at) + 2 * (at - 3)) - y(L(at)), k = half / Math.hypot(dx, dy); return [x(at) - dx * k, y(L(at)) - dy * k, x(at) + dx * k, y(L(at)) + dy * k]; })(), fr);
+    if (tg) segs.push(tg.concat(2.25));
+    V.labels(svg, [
+      { key: 'w', x: x(at), y: y(L(at)), r: 13, text: off || moving ? '' : 'w' + sub(n - 1) + ' = ' + fmt(wk, 3), color: 'c2', prefer: wk <= 3 ? ['ne', 'e', 'n'] : ['nw', 'w', 'n'] },
+      { key: 'min', x: x(3), y: y(0), r: 3, text: 'min at w = 3', class: 'k-t-muted', prefer: wk <= 3 ? ['n', 'ne'] : ['n', 'nw'] }
+    ], { box: fr, segs: segs, boxes: boxes });
+  }
+
+  function draw() {
+    var tr = st.trail, wk = tr[tr.length - 1];
+    run++; plot(wk);
     // bảng: chừa sẵn ROWS hàng, dài hơn thì cuộn trong đúng chiều cao ấy → nút không bị đẩy xuống khi bấm Step
     var row = function (cells, a) { return Kit.h('tr', a, cells.map(function (t) { return Kit.h('td', { class: 'num' }, String(t)); })); };
     var rows = tr.map(function (w, k) { return row([k, fmt(w, 3), fmt(L(w), 3), fmt(2 * (w - 3), 3)], { class: k === tr.length - 1 ? 'is-hl' : null }); });
@@ -110,12 +122,14 @@
     tr.push(nw);
     if (Math.abs(nw) > 1e4) st.diverged = true;
     draw();
+    var id = run;   // số đọc và bảng đã đổi; chỉ điểm trên hình còn trượt tới chỗ mới
+    if (!V.reduced && isFinite(nw)) V.tween(0, 1, 280, function (t) { if (id === run) plot(t === 1 ? nw : w + (nw - w) * t); });
     return tr.length - 1 < MAX && !st.diverged;
   }
   function reset() { stop(); st.trail = [st.w0]; st.diverged = false; draw(); }
 
   var stepBtn = q('[data-act=step]'), playBtn = q('[data-act=play]');
-  var acc = 0;
+  var acc = 0, run = 0;   // run: đổi trạng thái giữa chừng thì chuyển động cũ dừng
   var loop = V.loop(function (dt) { acc += dt; if (acc < 0.5) return; acc = 0; if (!step()) { stop(); return false; } });
   function stop() { loop.stop(); playBtn.setAttribute('aria-pressed', 'false'); playBtn.textContent = 'Play'; }
   playBtn.addEventListener('click', function () {
@@ -136,8 +150,9 @@
   presets.forEach(function (b) { b.addEventListener('click', function () { etaCtl.set(+b.getAttribute('data-preset')); }); });
   V.bind(q('input[data-w0]'), function (v) { st.w0 = v; if (ready) reset(); }, { fmt: function (v) { return v.toFixed(1); } });
   ready = true;
-  V.onTheme(draw);
   reset();
+  for (var i0 = 0; i0 < STEPS0; i0++) st.trail.push(st.trail[i0] - 2 * st.eta * (st.trail[i0] - 3));
+  draw();
   V.onResize(plotBox, draw, { measure: function () { return V.innerW(plotBox, 280, 740); } });
   V.hold(q('.k-readouts'), { k: '30 / 30', w: '−14000.000', loss: '1.96e8', grad: '−28000.000', factor: '−1.40' });   // chữ dài nhất, để kéo w₀ hay phân kỳ thì hình không đổi chiều cao
 });

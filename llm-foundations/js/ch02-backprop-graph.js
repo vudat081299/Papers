@@ -1,8 +1,8 @@
 /* ch02-backprop-graph.js — "Đồ thị tính toán: forward rồi backward" (chương 02, mục #backprop-intuition).
-   Đồ thị: [x], [w] → (×) → wx; wx, [b] → (+) → z → (σ) → a; a, [y] → (½(a−y)²) → [L]. Stepper #bp-steps 10 bước; st.step đếm từ 0:
+   Đồ thị: (x), (w) → (×) → wx; wx, (b) → (+) → z → (σ) → a; a, (y) → thẻ loss [½(a−y)² · parabol · L]. Stepper #bp-steps 10 bước; st.step đếm từ 0:
    1–4 forward (×, +, σ, loss), 5–8 backward (loss, σ, +, ×), 9 cập nhật w, b. Tiêu đề bước trên trang đánh số từ 1 cho khớp bộ đếm.
-   Vẽ bằng V.graph: text = giá trị forward (c1), text2 = ∂L/∂(cạnh) (c2), nhãn tự tránh node và cạnh. Cạnh nối từ / tới một ô (x, w, b, y, L) không ghi
-   giá trị vì ô đã ghi. Sân khấu < 600px: xếp dọc. Mỗi bước chỉ vá đồ thị; khung đổi cỡ mới dựng lại.
+   Theo hình mini comp-graph. V.graph vẽ node, cạnh xuôi (text = giá trị; cạnh đã tính thì c1); cung gradient ngược vẽ riêng ở BACK: c2, nét đứt, viên số ở đỉnh cung.
+   Chưa tới bước thì cung mờ, viên chỉ có tên. Sân khấu < 680px: xếp dọc. Mỗi bước chỉ vá đồ thị; khung đổi cỡ mới dựng lại.
    Kiểm (data/02-learning.json, viz backprop-graph): z = 0.6, a = 0.6457, L = 0.0628; ∂L/∂a = −0.3543; ∂L/∂z = −0.0811;
    ∂L/∂w = ∂L/∂b = −0.0811; sau cập nhật (η = 1) L = 0.0506. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
@@ -38,37 +38,69 @@
   function raw(v) { return (v < 0 ? '−' : '') + Math.abs(+v.toFixed(4)); }
   function par(v) { return v < 0 ? '(' + raw(v) + ')' : raw(v); }
 
-  var LEAF = { shape: 'box', io: true, w: 80, h: 42 }, OP = { shape: 'circle', r: 22 };
-  var NODES = { x: LEAF, w: LEAF, b: LEAF, y: LEAF, L: LEAF, mul: Object.assign({ text: '×' }, OP), add: Object.assign({ text: '+' }, OP),
-    sig: Object.assign({ text: 'σ' }, OP), loss: { shape: 'pill', w: 88, h: 40, text: '½(a − y)²' } };
-  /** Tâm các node. Rộng: một hàng ngang, L sát mép phải; hẹp: một cột dọc, b và y ở bên phải. */
+  var LEAF = { r: 23, io: true }, OP = { r: 23, op: true };
+  var NODES = { x: LEAF, w: LEAF, b: LEAF, y: LEAF, mul: Object.assign({ text: '×' }, OP), add: Object.assign({ text: '+' }, OP), sig: Object.assign({ text: 'σ' }, OP), loss: { shape: 'box', w: 132, h: 96 } };
+  /* Cạnh xuôi: [từ, tới, tên giá trị, khoá giá trị, từ bước]; tên null: node đầu cạnh đã ghi số. */
+  var E = [['x', 'mul', null, null, 1], ['w', 'mul', null, null, 1], ['mul', 'add', 'wx', 'wx', 1], ['b', 'add', null, null, 2], ['add', 'sig', 'z', 'z', 2], ['sig', 'loss', 'a', 'a', 3], ['y', 'loss', null, null, 4]];
+  /* Cung ngược: tên trong layout().arc → [tên gradient, khoá, từ bước]. */
+  var BACK = { L: ['∂L/∂L', null, 5], a: ['∂L/∂a', 'dA', 5], z: ['∂L/∂z', 'dZ', 6], wx: ['∂L/∂(wx)', 'dWX', 7], b: ['∂L/∂b', 'dB', 7], w: ['∂L/∂w', 'dW', 8], x: ['∂L/∂x', 'dX', 8] };
+  /** Tâm các node; arc: cung [x1, y1, cx1, cy1, cx2, cy2, x2, y2, x viên số, y viên số]; next: chỗ ghi w′, b′;
+      val: chỗ ghi giá trị xuôi khi xếp dọc (nằm ngang thì V.graph tự đặt trên cạnh). Rộng: một hàng ngang; hẹp: một cột dọc, b và y ở bên phải. */
   function layout(W) {
-    if (W >= 600) {
-      var k = (W - 84) / 634, X = function (v) { return Math.round(42 + v * k); };
-      return { h: 280, x: [42, 40], w: [42, 220], mul: [X(118), 130], add: [X(252), 130], b: [X(252), 252], sig: [X(376), 130], loss: [X(522), 130], y: [X(522), 252], L: [W - 42, 130] };
+    if (W >= 680) {
+      var k = Math.min(1, (W - 70) / 690), X = function (v) { return Math.round(W / 2 + (v - 380) * k); }, y = 150;
+      var m = X(186), p = X(330), s = X(472), l = X(674), x0 = X(44), hop = function (a, ya, b) { return [a, ya, a - 2, y - 88, b + 4, y - 88, b, y - 27, (a + b) / 2, y - 73]; };
+      return { h: 326, tight: W < 720, x: [x0, 86], w: [x0, 214], mul: [m, y], add: [p, y], b: [p, 268], sig: [s, y], loss: [l, y], y: [l, 268],
+        arc: { L: [l, y - 72, l, y - 68, l, y - 62, l, y - 52, l, y - 84], a: [l - 40, y - 52, l - 44, y - 90, s + 6, y - 92, s + 1, y - 27, (s + l - 40) / 2, y - 80], z: hop(s - 5, y - 26, p + 3), wx: hop(p - 5, y - 26, m + 3),
+          x: [m - 9, y - 26, m - 22, 26, x0 + 48, 14, x0 + 20, 66, X(122), 38], w: [m - 9, y + 26, m - 22, 274, x0 + 48, 286, x0 + 20, 234, X(122), 262], b: [p + 14, y + 23, p + 42, y + 52, p + 42, 236, p + 23, 256, p + 40 + 34, 212] },
+        next: { w: [x0 + 4, 171], b: [p, 310] } };
     }
-    var cx = Math.min(W / 2, W - 156);
-    return { h: 568, x: [42, 26], w: [W - 42, 26], mul: [cx, 118], add: [cx, 220], b: [W - 42, 220], sig: [cx, 338], loss: [cx, 442], y: [W - 42, 442], L: [cx, 542] };
+    var c = Math.round(Math.min(W * 0.49, W - 142)), r = W - 26, mx = Math.max(68, Math.round(c * 0.42)), Y = { m: 152, p: 264, s: 380, l: 502 };
+    var up = function (ya, yb) { return [c - 24, ya, mx - 6, ya - 8, mx - 6, yb + 14, c - 27, yb + 4, mx, (ya + yb) / 2]; };
+    return { h: 586, tight: W < 310, x: [26, 28], w: [r, 28], mul: [c, Y.m], add: [c, Y.p], b: [r, Y.p], sig: [c, Y.s], loss: [c, Y.l], y: [r, Y.l],
+      arc: { L: [c, Y.l + 64, c, Y.l + 60, c, Y.l + 56, c, Y.l + 52, c, Y.l + 73], a: [c - 40, Y.l - 50, mx - 20, Y.l - 62, mx - 20, Y.s + 10, c - 27, Y.s + 4, mx, 426], z: up(Y.s - 6, Y.p), wx: up(Y.p - 6, Y.m),
+        x: [c - 25, Y.m - 5, 50, Y.m - 6, 26, 116, 26, 56, mx, 131], w: [c + 25, Y.m, r - 24, Y.m - 2, r, 116, r, 56, W - 62, 131], b: [c + 18, Y.p + 20, c + 44, Y.p + 60, r, Y.p + 66, r, Y.p + 28, W - 62, Y.p + 50] },
+      val: { wx: [c + 8, 204], z: [c + 8, 346], a: [c + 8, 434] },
+      next: { w: [r - 68, 22], b: [W - 40, Y.p - 40] } };
   }
-  /* Cạnh: [từ, tới, tên giá trị (null: ô đã ghi), khoá giá trị, từ bước, tên gradient, khoá gradient, từ bước]. */
-  var E = [
-    ['x', 'mul', null, null, 0, '∂L/∂x', 'dX', 8], ['w', 'mul', null, null, 0, '∂L/∂w', 'dW', 8],
-    ['mul', 'add', 'wx', 'wx', 1, '∂L/∂(wx)', 'dWX', 7], ['b', 'add', null, null, 0, '∂L/∂b', 'dB', 7],
-    ['add', 'sig', 'z', 'z', 2, '∂L/∂z', 'dZ', 6], ['sig', 'loss', 'a', 'a', 3, '∂L/∂a', 'dA', 5],
-    ['y', 'loss', null, null, 0, null, null, 0], ['loss', 'L', null, null, 0, '∂L/∂L', null, 5]
-  ];
-  var ACTIVE = { 1: ['mul'], 2: ['add'], 3: ['sig'], 4: ['loss'], 5: ['loss', 'L'], 6: ['sig'], 7: ['add'], 8: ['mul'], 9: ['w', 'b'] };
+  var ACTIVE = { 1: ['mul'], 2: ['add'], 3: ['sig'], 4: ['loss'], 5: ['loss'], 6: ['sig'], 7: ['add'], 8: ['mul'], 9: ['w', 'b'] };
 
-  var box = Kit.h('div'), graph = null;
+  var box = Kit.h('div'), graph = null, over = null, at = null;
   stage.appendChild(box);
-  V.legend(stage, [{ label: 'value (forward)', color: 'c1' }, { label: '∂L/∂(·) (backward)', color: 'c2' }]);
+  V.legend(stage, [{ label: 'value (forward)', kind: 'line', color: 'c1' }, { label: '∂L/∂(·) (backward)', kind: 'dash', color: 'c2' }]);
 
   function build() {
     V.clear(box);
-    var W = V.innerW(box, 280, 760), at = layout(W);
-    var svg = V.svg(box, { w: W, h: at.h, label: 'Computational graph of one sigmoid neuron with forward values and backward gradients', minFont: true });
+    var W = V.innerW(box, 280, 780), svg;
+    at = layout(W);
+    svg = V.svg(box, { w: W, h: at.h, label: 'Computational graph of one sigmoid neuron with forward values and backward gradients', minFont: true });
     graph = V.graph(svg, Object.keys(NODES).map(function (id) { return Object.assign({ id: id, x: at[id][0], y: at[id][1] }, NODES[id]); }),
       E.map(function (e) { return { from: e[0], to: e[1] }; }));
+    over = V.el('g', { 'pointer-events': 'none' }, svg);
+    V.onFontK(svg, over, draw);
+  }
+
+  /** Vẽ đè lên đồ thị: cung ngược và viên số, ruột thẻ loss, w′ b′ ở bước cuối. */
+  function drawOver(p, r, s) {
+    var g = V.clear(over);
+    Object.keys(BACK).forEach(function (id) {
+      var B = BACK[id], on = s >= B[2], q = at.arc[id], arc = V.el('g', { opacity: on ? null : 0.5 }, g), now = s === B[2];
+      var dx = q[6] - q[4], dy = q[7] - q[5], d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;   // hướng vào của đầu mũi tên
+      if (id !== 'L') {
+        V.el('path', { class: 'k-dash-flow', d: 'M' + q[0] + ',' + q[1] + 'C' + q.slice(2, 6).join(',') + ',' + (q[6] - ux * 7).toFixed(1) + ',' + (q[7] - uy * 7).toFixed(1), fill: 'none', stroke: 'var(--c2)', 'stroke-width': now ? 2.25 : 1.75, 'stroke-dasharray': '5 4', 'stroke-linecap': 'round' }, arc);
+        V.vector(arc, q[6] - ux * 9.2, q[7] - uy * 9.2, q[6], q[7], { color: 'c2', width: 1.75, head: 9 });
+      }
+      V.chip(arc, q[8], q[9], B[0] + (on ? (at.tight ? '=' : ' = ') + (B[1] ? f4(r[B[1]]) : '1') : ''), { color: 'c2' });
+    });
+    E.forEach(function (e) { if (at.val && e[2] && s >= e[4]) V.text(g, at.val[e[2]][0], at.val[e[2]][1], e[2] + ' = ' + f4(r[e[3]]), { class: 'k-t-mono k-gedge__t k-t-halo', style: { fill: V.textColor('c1') } }); });
+    /* Thẻ loss: tên, parabol ½(a − y)² trên a ∈ [0, 1], điểm (a, L), giá trị L. */
+    var cx = at.loss[0], T = at.loss[1] - 48, Lf = function (a) { return 0.5 * (a - p.y) * (a - p.y); };
+    var x = V.linear([0, 1], [cx - 50, cx + 50]), y = V.linear([0, Math.max(Lf(0), Lf(1))], [T + 64, T + 30]);
+    V.text(g, cx, T + 18, '½(a − y)²', { 'text-anchor': 'middle', class: 'k-t-strong' });
+    V.line(g, V.fn(Lf, [0, 1], 40), { x: x, y: y, y0: 0, color: 'viz-3', width: 2, area: true });
+    if (s >= 4) V.marker(g, 'dot', x(r.a), y(r.L), { r: 4.5, color: s === 4 ? 'c1' : 'c2', halo: true });
+    V.text(g, cx, T + 85, s >= 4 ? 'L = ' + f4(r.L) : 'L = ?', { 'text-anchor': 'middle', class: 'k-t-mono k-t-strong' });
+    if (s >= 9) { V.chip(g, at.next.w[0], at.next.w[1], '→ ' + f4(r.w2), { color: 'c1' }); V.chip(g, at.next.b[0], at.next.b[1], '→ ' + f4(r.b2), { color: 'c1' }); }
   }
 
   /** Mọi chuỗi nằm chồng một ô lưới, chỉ hiện chuỗi thứ i: hàng số đọc luôn cao bằng chuỗi dài nhất nên hình không nhảy khi bấm Next. */
@@ -80,15 +112,14 @@
 
   function draw() {
     var p = st.p, r = compute(p), s = st.step, act = ACTIVE[s] || [], nodes = {}, edges = {};
-    Object.keys(NODES).forEach(function (id) { nodes[id] = { on: act.indexOf(id) >= 0, color: s <= 4 ? 'var(--c1)' : 'var(--c2)' }; });
-    ['x', 'w', 'b', 'y'].forEach(function (k) { nodes[k].text = k + ' = ' + raw(p[k]); });
-    nodes.w.sub = s >= 9 ? '→ ' + f4(r.w2) : '';
-    nodes.b.sub = s >= 9 ? '→ ' + f4(r.b2) : '';
-    nodes.L.text = s >= 4 ? 'L = ' + f4(r.L) : 'L = ?';
+    Object.keys(NODES).forEach(function (id) { nodes[id] = { on: act.indexOf(id) >= 0, color: s <= 4 || s === 9 ? 'c1' : 'c2' }; });
+    ['x', 'w', 'b', 'y'].forEach(function (k) { nodes[k].text = raw(p[k]); nodes[k].sub = k; });
     E.forEach(function (e) {
-      edges[e[0] + '-' + e[1]] = { text: e[2] && s >= e[4] ? e[2] + ' = ' + f4(r[e[3]]) : '', text2: e[5] && s >= e[7] ? e[5] + ' = ' + (e[6] ? f4(r[e[6]]) : '1') : '' };
+      var on = s >= e[4];
+      edges[e[0] + '-' + e[1]] = { text: !at.val && e[2] && on ? e[2] + ' = ' + f4(r[e[3]]) : '', color: on ? 'c1' : 'viz-axis', width: on ? 2 : 1.6 };
     });
     graph.update({ nodes: nodes, edges: edges });
+    drawOver(p, r, s);
     // readouts
     put('calc', [
       'Inputs: x = ' + raw(p.x) + ', w = ' + raw(p.w) + ', b = ' + raw(p.b) + ', y = ' + raw(p.y),
@@ -124,5 +155,5 @@
     draw();
   });
   build(); draw();
-  V.onResize(box, function () { build(); draw(); }, { measure: function () { return V.innerW(box, 280, 760); } });
+  V.onResize(box, function () { build(); draw(); }, { measure: function () { return V.innerW(box, 280, 780); } });
 });
