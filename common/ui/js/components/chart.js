@@ -23,6 +23,7 @@ Kit.define('chart', function (Kit) {
     if (blank(v)) return NaN;
     var s = String(v).trim().replace(/−/g, '-').replace(/[%\s]+$/, '').replace(/^[$€£¥]\s*/, '');
     if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, '');
+    else if (/^[+-]?\d+,\d+$/.test(s)) s = s.replace(',', '.');   // 8,5: phẩy thập phân
     return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? +s : NaN;
   }
   function numeric(col) { var some = col.some(function (v) { return !blank(v); }); return some && col.every(function (v) { return blank(v) || !isNaN(num(v)); }); }
@@ -63,7 +64,8 @@ Kit.define('chart', function (Kit) {
   }
   /** Số trong bảng và thẻ số: đúng chữ số người viết ghi (40.0 vẫn là 40.0), thêm dấu phẩy hàng nghìn. */
   function raw(c, d) {
-    var s = String(c == null ? '' : c).trim().replace(/−/g, '-').replace(/,/g, '').replace(/\s*%$/, '');
+    var s = String(c == null ? '' : c).trim().replace(/−/g, '-').replace(/\s*%$/, '');
+    s = /^-?\d+,\d+$/.test(s) && !/^-?\d{1,3},\d{3}$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
     return typeof c === 'string' && /^-?\d+(\.\d+)?$/.test(s) && !/^-?0\d/.test(s) ? (s[0] === '-' ? '−' : '') + group(s.replace('-', '')) : say(num(c), d);
   }
   function short(v) { var a = Math.abs(v); return a >= 1000 ? (a >= 1e5 ? V.compact(v, 3) : say(v, 0)) : (v < 0 ? '−' : '') + String(+a.toPrecision(3)); }   // số ghi trên cột
@@ -116,7 +118,7 @@ Kit.define('chart', function (Kit) {
     }
     var col = function (j) { return rows.map(function (r) { return r[j]; }); }, isNum = cols.map(function (_, j) { return numeric(col(j)); });
     m.isNum = isNum;
-    var dec = 0; rows.forEach(function (r) { r.forEach(function (c, j) { if (isNum[j] && !blank(c)) dec = Math.max(dec, (String(c).split('.')[1] || '').replace(/\D/g, '').length); }); });
+    var dec = 0; rows.forEach(function (r) { r.forEach(function (c, j) { if (isNum[j] && !blank(c)) dec = Math.max(dec, (String(c).split(/\.|,(?=\d{1,2}$|\d{4,}$)/)[1] || '').replace(/\D/g, '').length); }); });
     m.dec = Math.min(dec, 6);
     if (t === 'scatter') {
       var lab = isNum[0] ? -1 : 0, g = cols.findIndex(function (_, j) { return j > lab + 2 && !isNum[j]; }), seen = {};
@@ -135,6 +137,7 @@ Kit.define('chart', function (Kit) {
       m.labels = col(0).map(String); m.xName = cols[0];
       m.series = cols.slice(1).map(function (c, j) { return { name: c, values: col(j + 1).map(num), raw: col(j + 1) }; }).filter(function (s, j) { return isNum[j + 1]; });
       m.xs = m.labels.map(num);
+      cols.forEach(function (c, j) { if (j && !isNum[j]) col(j).some(function (v) { if (/^\s*[+−-]?\d/.test(v) && isNaN(num(v))) throw new Error('column "' + c + '": "' + v + '" is not a plain number. Put units in data-unit.'); }); });
       m.number = m.xs.every(function (v, i) { return !isNaN(v) && (!i || v > m.xs[i - 1]); });
     }
     if (o.type === 'histogram' ? !m.values.length : m.groups ? !m.groups.length : !m.series.length) throw new Error('no numbers found in the data');
@@ -275,7 +278,7 @@ Kit.define('chart', function (Kit) {
     if (k === 2 && !st && !o.colors) col = ['c1', 'c3'];
     /* Giá trị vẽ: phần trăm của hàng, hoặc cộng dồn (số âm dồn riêng xuống dưới vạch gốc). */
     var tot = m.labels.map(function (_, i) { return V.sum(S.map(function (s) { return Math.abs(s.values[i]) || 0; })); });
-    var segs = m.labels.map(function (_, i) { var a = 0, b = 0; return S.map(function (s) { var v = s.values[i]; if (isNaN(v)) return null; if (pct) v = v / tot[i] * 100; if (!st) return [0, v]; if (v < 0) { b += v; return [b - v, b]; } a += v; return [a - v, a]; }); });
+    var segs = m.labels.map(function (_, i) { var a = 0, b = 0; return S.map(function (s) { var v = s.values[i]; if (isNaN(v)) return null; if (pct) v = tot[i] ? v / tot[i] * 100 : 0; if (!st) return [0, v]; if (v < 0) { b += v; return [b - v, b]; } a += v; return [a - v, a]; }); });
     var vals = [].concat.apply([], segs.map(function (r) { return [].concat.apply([], r.filter(Boolean)); })).concat(pct ? [100] : refs(o).map(function (r) { return r.v; }));
     var name = o.yLabel || (pct ? 'Share' : k === 1 ? S[0].name : ''), head = axisName(pct ? { unit: '%' } : o, name), all = o.values !== 'off' && o.values !== false && k === 1 && !st;
     var lab = function (i) { return withUnit(Math.abs(S[0].values[i]) < 1e5 ? raw(S[0].raw[i], 2) : short(S[0].values[i]), u === '%' || /^[$€£¥]$/.test(u) ? u : ''); }, wide = all ? Math.max.apply(null, m.labels.map(function (_, i) { return tw(lab(i), 11, true); })) : 0;
@@ -297,7 +300,8 @@ Kit.define('chart', function (Kit) {
       }
     }
     if (hor) {
-      var rowH = st || k === 1 ? 32 : k * 13 + 16, lw = Math.min(W * .42, Math.max.apply(null, m.labels.map(function (l) { return tw(l); })) + 10), top = head ? 22 : 4, foot = all ? 4 : 22;
+      var rowH = st || k === 1 ? 32 : k * 13 + 16, lw = Math.min(W * .42, Math.max.apply(null, m.labels.map(function (l) { return tw(l); })) + 10), top = head ? 22 : 4, foot = all ? 4 : 22, names = m.labels.map(function (l) { return wrap(l, lw - 8, 4) || [cut(l, lw - 8)]; });
+      rowH = Math.max(rowH, Math.max.apply(null, names.map(function (l) { return l.length; })) * 13 + 8);
       H = top + n * rowH + foot;
       svg = c.svg(H); f = V.frame(svg, { m: { l: Math.ceil(lw), r: all ? wide + 10 : 14, t: top, b: foot } });
       if (all && vals.some(function (q) { return q < 0; })) f.x0 += wide + 6;
@@ -305,8 +309,7 @@ Kit.define('chart', function (Kit) {
       if (all) { v = V.linear([Math.min.apply(null, vals.concat(0)), Math.max.apply(null, vals.concat(0))], [f.x0, f.x1]); v.list = []; }
       else { V.axes(svg, { x: v, y: V.linear([0, 1], [f.y0, f.y1]), frame: f, xTicks: v.list, yTicks: [], fmtX: fmt, grid: 'both', yLine: false }); }
       cat = V.band(n, [f.y1, f.y0], k > 1 && !st ? .2 : .42);
-      m.labels.forEach(function (l, i) {
-        var L = wrap(l, lw - 8, rowH > 34 ? 3 : 2) || [cut(l, lw - 8)];
+      names.forEach(function (L, i) {
         L.forEach(function (t, q) { V.text(svg, Math.ceil(lw) - 8, cat.center(i) + 4 + (q - (L.length - 1) / 2) * 13, t, { 'text-anchor': 'end', class: on === i ? 'k-t-strong' : null }); });
       });
     }
@@ -354,7 +357,7 @@ Kit.define('chart', function (Kit) {
     lay();
     if (nameEnds) { var srt = ends.map(function (e) { return e.y; }).sort(function (a, b) { return a - b; }); if (srt.some(function (v, i) { return i && v - srt[i - 1] < 15; })) { nameEnds = false; lay(); } }
     var pos, ticks, lx = /x/.test(o.log || '') && m.number && m.xs[0] > 0;
-    if (m.number) { x = (lx ? V.log : V.linear)([m.xs[0], m.xs[n - 1]], [f.x0, f.x1]); pos = m.xs.map(x); for (var q = Math.max(2, Math.floor(f.w / 90)); !ticks || (ticks.length < 3 && q < f.w / 46); q++) ticks = lx ? x.ticks() : x.ticks(q); }
+    if (m.number) { x = (lx ? V.log : V.linear)([m.xs[0], m.xs[n - 1]], [f.x0, f.x1]); pos = m.xs.map(x); for (var q = Math.max(2, Math.floor(f.w / 90)); !ticks || (ticks.length < 3 && q < f.w / 46); q++) ticks = lx ? x.ticks() : x.ticks(q); if (m.xs.every(function (v) { return v % 1 === 0; })) ticks = ticks.filter(function (v) { return v % 1 === 0; }); }
     else { x = V.linear([0, Math.max(1, n - 1)], [f.x0 + 8, f.x1 - 8]); pos = V.range(n).map(x); }
     yAxis(svg, f, y, fmt, log ? { yMinor: true } : null);
     var years = m.number && ticks.every(function (t) { return t % 1 === 0 && Math.abs(t) < 1e4; }), ax = V.el('g', { class: 'k-axis' }, svg);
@@ -406,12 +409,12 @@ Kit.define('chart', function (Kit) {
     V.axes(svg, { x: x, y: y, frame: f, xTicks: x.list, yTicks: y.list, fmtX: fx, fmtY: fy, xLabel: o.xLabel || m.xName, grid: 'both', yLine: false, xMinor: lx, yMinor: ly });
     title(svg, yn);
     var g = V.el('g', null, svg), many = all.length > 60, r = many ? 4 : 5.5, segs = [], note = null;
-    if (o.trend && all.length > 2) {   // bình phương tối thiểu; trục log: khớp trên log
+    if (o.trend && all.length > 2 && Math.min.apply(null, X) < Math.max.apply(null, X)) {   // bình phương tối thiểu; trục log: khớp trên log
       var a = X.map(function (v) { return lx ? Math.log10(v) : v; }), b = Y.map(function (v) { return ly ? Math.log10(v) : v; }), N = a.length, mx = V.sum(a) / N, my = V.sum(b) / N;
       var sxy = V.sum(a.map(function (v, i) { return (v - mx) * (b[i] - my); })), sxx = V.sum(a.map(function (v) { return (v - mx) * (v - mx); })), syy = V.sum(b.map(function (v) { return (v - my) * (v - my); })), B = sxy / sxx, A = my - B * mx;
       var L = [Math.min.apply(null, a), Math.max.apply(null, a)].map(function (v) { return [lx ? Math.pow(10, v) : v, ly ? Math.pow(10, A + B * v) : A + B * v]; });
       V.line(g, L, { x: x, y: y, color: 'viz-ink', width: 1.5, dash: '6 4' }); segs = V.segs(L, x, y, 3);
-      note = { label: 'least-squares line, ' + (lx && ly ? 'slope ' + V.fmt(B, 2) + ', ' : '') + 'r = ' + V.fmt(sxy / Math.sqrt(sxx * syy), 2), kind: 'dash', color: 'viz-ink' };
+      note = { label: 'least-squares line, ' + (lx && ly ? 'slope ' + V.fmt(B, 2) + ', ' : '') + 'r = ' + (syy ? V.fmt(sxy / Math.sqrt(sxx * syy), 2) : 'undefined'), kind: 'dash', color: 'viz-ink' };
     }
     var items = [];
     G.forEach(function (q, j) { q.points.forEach(function (p) {
@@ -452,10 +455,11 @@ Kit.define('chart', function (Kit) {
       return { a: a, q1: q1, med: quant(a, .5), q3: q3, lo: inn[0], hi: inn[inn.length - 1], out: a.filter(function (v) { return v < q1 - r || v > q3 + r; }) };
     });
     var all = [].concat.apply([], G.map(function (g) { return g.values; })).concat(refs(o).map(function (r) { return r.v; })), H = +o.height || Kit.clamp(W * .5, 280, 360), svg = c.svg(H), pre = scale(all, [1, 0], 5, false, false, o.min), fmt = tick(pre.list), l0 = left(pre.list, fmt);
-    var fit = fitCats(G.map(function (g) { return g.name; }), (W - l0 - 4) / n, false) || fitCats(G.map(function (g) { return cut(g.name, (W - l0 - 4) / n - 6); }), (W - l0 - 4) / n, false), head = axisName(o, o.yLabel || '');
-    var f = V.frame(svg, { m: { l: l0, r: 4, t: head ? 24 : 12, b: 12 + fit.rows * 14 + (o.xLabel ? 18 : 0) } }), y = scale(all, [f.y0, f.y1], 5, false, false, o.min), B = V.band(n, [f.x0, f.x1], .5), bw = Math.min(B.bw, 64);
+    var names = G.map(function (g) { return g.name; }), fit = fitCats(names, (W - l0 - 4) / n, false), up = fit ? null : names.map(function (l) { return cut(l, 110); }), head = axisName(o, o.yLabel || '');
+    var f = V.frame(svg, { m: { l: l0, r: 4, t: head ? 24 : 12, b: 12 + (up ? Math.max.apply(null, up.map(function (l) { return tw(l); })) + 4 : fit.rows * 14) + (o.xLabel ? 18 : 0) } }), y = scale(all, [f.y0, f.y1], 5, false, false, o.min), B = V.band(n, [f.x0, f.x1], .5), bw = Math.min(B.bw, 64);
     yAxis(svg, f, y, fmt);
-    catLabels(svg, fit, B.center, f.y0 + 17, on);
+    if (up) up.forEach(function (l, i) { V.text(svg, 0, 0, l, { 'text-anchor': 'end', transform: 'translate(' + (B.center(i) + 4) + ',' + (f.y0 + 9) + ') rotate(-90)', class: on === i ? 'k-t-strong' : null }); });   // nhiều nhóm, khung hẹp: tên đứng dọc
+    else catLabels(svg, fit, B.center, f.y0 + 17, on);
     if (o.xLabel) V.text(svg, (f.x0 + f.x1) / 2, svg.H - 3, o.xLabel, { 'text-anchor': 'middle', class: 'k-t-muted' });
     title(svg, head);
     var under = below(svg), g = V.el('g', null, svg);
@@ -474,6 +478,7 @@ Kit.define('chart', function (Kit) {
 
   DRAW.pie = function (c, donut) {
     var o = c.o, m = c.m, L = m.labels.map(function (l, i) { return { name: l, v: Math.max(0, m.series[0].values[i] || 0) }; }).filter(function (p) { return p.v > 0; }), tot = V.sum(L.map(function (p) { return p.v; }));
+    if (!L.length || m.series[0].values.some(function (v) { return v < 0; })) throw new Error('a ' + (donut ? 'donut' : 'pie') + ' needs positive numbers');
     if (L.length > MAXS) {   // quá sáu phần: gộp các phần nhỏ nhất thành Other, bảng số vẫn đủ
       var keep = L.slice().sort(function (a, b) { return b.v - a.v; }).slice(0, MAXS - 1), rest = L.filter(function (p) { return keep.indexOf(p) < 0; });
       L = L.filter(function (p) { return keep.indexOf(p) >= 0; }).concat({ name: 'Other', v: V.sum(rest.map(function (p) { return p.v; })), of: rest });
@@ -498,7 +503,7 @@ Kit.define('chart', function (Kit) {
         V.el('path', { d: arc(a, a1, r0, R + 5), fill: V.css(col[i]), class: 'k-chart__slice' }, over); if (mid) centre(p); li.forEach(function (e, j) { e.classList.toggle('is-on', i === j); });
       } };
     });
-    var first = hi >= 0 ? hi : V.argmax(L.map(function (p) { return p.v; }));
+    var first = hi >= 0 ? hi : V.argmax(L.map(function (p) { return p.of ? 0 : p.v; }));
     c.box.appendChild(list);
     return { items: items, over: svg, rest: function () { if (mid) centre(L[first]); li.forEach(function (e) { e.classList.remove('is-on'); }); }, pick: function (px, py) {
       var d = Math.hypot(px - cc, py - cc), a = Math.atan2(py - cc, px - cc); if (d > R + 6 || d < r0 - 4) return -1;
@@ -518,6 +523,7 @@ Kit.define('chart', function (Kit) {
   function fail(fig, e) {
     console.error('Kit.chart ' + (fig.id || fig.getAttribute('data-title') || fig.getAttribute('data-k-chart')) + ': ' + e.message);
     fig.classList.add('is-ready');
+    Kit.$$(':scope > .k-chart__stage, .k-chart__toggle', fig).forEach(function (x) { x.remove(); });
     var t = $('table', fig); if (t) t.classList.add('k-table');
     fig.insertBefore(h('div', { class: 'k-callout k-callout--danger', role: 'alert', lang: 'en' }, [h('p', { class: 'k-callout__title' }, 'Chart not drawn'), h('p', null, e.message)]), $(':scope > figcaption', fig));
   }

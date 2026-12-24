@@ -1300,14 +1300,14 @@ Dùng cho câu hỏi tự kiểm nhiều lựa chọn.
 
 Demo: [kit.html#multi](../../kit.html#multi) · [kit.html#numeric](../../kit.html#numeric) · [kit.html#match](../../kit.html#match) · [kit.html#order](../../kit.html#order) · [kit.html#cloze](../../kit.html#cloze) · [kit.html#flashcards](../../kit.html#flashcards) · [kit.html#exercise](../../kit.html#exercise)
 
-Mọi dạng là một thẻ `.k-quiz`: câu hỏi `p.k-quiz__q`, phần làm bài, `div.k-quiz__explain` ẩn tới khi chấm. Kit thêm Check, Try again, dòng kết quả.
+Mọi dạng là một thẻ `.k-quiz`: câu hỏi `p.k-quiz__q`, phần làm bài, `div.k-quiz__explain` ẩn tới khi chấm. Kit thêm Check, Try again, dòng kết quả. Markup thiếu (không có đáp án đúng, thẻ một mặt…) thì hiện khung báo trong thẻ.
 
 | Type | Markup in the card | Options |
 |---|---|---|
 | Multiple answers `.k-multi` | như quiz, nhiều `data-correct` | |
 | Numeric answer `.k-numeric` | không cần gì thêm | `data-answer`, `data-tol="0.05"` hoặc `"2%"`, `data-unit="km"`, `data-units="km, m=0.001, kg"` (không có hệ số là đơn vị sai), `data-show` (chữ đáp án in ra) |
-| Matching `.k-match` | `ul.k-match__pairs > li > b + span`: các cặp đúng | |
-| Ordering `.k-order` | `ol.k-order__items > li[data-note]`: thứ tự đúng; `data-note` hiện sau khi chấm | `data-from`, `data-to`: nhãn hai đầu |
+| Matching `.k-match` | `ul.k-match__pairs > li > b + span`: các cặp đúng; hai vế phải giống hệt nhau thì nối vế nào cũng đúng | |
+| Ordering `.k-order` | `ol.k-order__items > li[data-note]`: thứ tự đúng; `data-note` hiện sau khi chấm, hai mục cùng `data-note` đổi chỗ được | `data-from`, `data-to`: nhãn hai đầu |
 | Fill in the blank `.k-cloze` | `p.k-cloze__text` chứa `span.k-blank[data-answer="a\|b"]` | `data-bank` (chọn từ), `data-extra="x\|y"` (từ nhiễu), `data-accents="ignore"` |
 | Flashcards `.k-flash` | `ul.k-flash__cards > li`: hai con là mặt trước, mặt sau | |
 | Exercise set `.k-exercise` | `section > h3.k-exercise__title + .k-quiz…` | |
@@ -1432,12 +1432,13 @@ Biểu đồ chỉ cần số liệu, không viết JS. Demo: [kit.html#demo-cha
 | `bar` | cột 1: tên mục; mỗi cột sau: một chuỗi (từ hai chuỗi: cột theo nhóm) |
 | `line`, `area` | cột 1: trục x (toàn số tăng dần thì đúng tỉ lệ, không thì cách đều); mỗi cột sau: một đường. `area` nhiều chuỗi thì xếp chồng |
 | `scatter` | `[tên,] x, y [, nhóm]`; có cột tên thì ghi tên cạnh điểm (tối đa 16 điểm) |
-| `pie`, `donut` | tên phần, giá trị; quá 6 phần thì các phần nhỏ nhất gộp thành Other |
+| `pie`, `donut` | tên phần, giá trị (không âm); quá 6 phần thì các phần nhỏ nhất gộp thành Other |
 | `histogram` | một cột số đo thô; tự chia khoảng, khoảng là `[a, b)` |
 | `box` | mỗi cột một nhóm, ô là từng số đo; tứ phân vị nội suy tuyến tính, râu tới điểm xa nhất trong 1.5 × IQR, ngoài đó vẽ vòng nhỏ |
 
 Số liệu đặt ở một trong ba chỗ: `<table>`; `<script type="application/json">` trong figure (mảng các hàng có hàng đầu là tên cột, mảng object, hoặc
-spec đầy đủ); `data-src="data/ten.csv"` (`.csv`, `.tsv`, `.json`, tính từ trang). Ô trống, `—`, `n/a`: thiếu số liệu.
+spec đầy đủ); `data-src="data/ten.csv"` (`.csv`, `.tsv`, `.json`, tính từ trang). Ô trống, `—`, `n/a`: thiếu số liệu. Đọc được `1,250` (hàng nghìn)
+và `8,5` (phẩy thập phân); ô kèm đơn vị (`12 km`) thì báo lỗi, đơn vị đặt ở `data-unit`.
 
 | Attribute | Effect |
 |---|---|
