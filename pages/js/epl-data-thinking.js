@@ -220,7 +220,7 @@
       V.ui(fig, { ui: [V.ui.btns(STEP.map(function (n, i) { return btn('data-r', i, n, !i); }))] });
       function box(name, note, rows, step, o) { return A.box(name, Object.assign({ note: note, shape: rows, step: step }, o)); }
       var src = [box('Zenodo', 'matches, 85 columns', '', 1, { io: true }), box('Wikipedia', 'manager changes', '', 1, { io: true }), box('football-data', 'matches, odds', '', 1, { io: true })];
-      var bro = [box('Raw matches', '', '9,880', 1), box('Raw manager changes', '', '278', 1), box('Raw odds', '', '9,880', 1)];
+      var bro = [box('Raw matches', '', '9,880', 1), box('Raw manager changes', '', '278', 1), box('Raw odds', '', '9,880', 1), box('Quarantine', 'blocked rows, with reason', '', 1)];
       var sil = [box('Match', '', '9,880', 2), box('Team in a match', '', '19,760', 2), box('Match odds', '', '9,880', 2), box('Season totals', '', '520', 2), box('Names', 'team, referee, manager', '', 2)];
       var out = [box('Waiting room', 'BQ-1 to BQ-4, draft', '', 3), A.arrow(), box('Gate', 'checks every rule', '', 3), A.arrow(), box('Gold', 'BQ-1 to BQ-4', '', 4), A.arrow(), box('Dashboard', 'reads Gold only', '', 4, { io: true })];
       var root = A.build([A.col('Sources', src), A.col('Bronze · as is', bro), A.col('Silver · clean', sil), A.col('Gold · served', out)], { min: 150 });
