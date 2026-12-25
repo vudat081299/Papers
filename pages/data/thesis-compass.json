@@ -1,0 +1,2233 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "id": "top",
+   "eyebrow": [
+    "Master thesis",
+    "Decision & plan"
+   ],
+   "title": "Thesis Compass: ARIMA, Prophet, LSTM",
+   "vi": "La bàn cho một luận văn so sánh ba mô hình dự báo bán lẻ",
+   "lead": "Không hỏi thêm một lần \"mô hình nào tốt nhất\", mà đo xem câu trả lời cho câu hỏi đó tin được tới đâu.",
+   "meta": {
+    "readtime": true
+   }
+  },
+  {
+   "type": "tldr",
+   "id": "tldr",
+   "big": "Giữ tên đề tài, đổi câu hỏi: thay vì hỏi thêm một lần \"[[arima|ARIMA]], [[prophet|Prophet]] hay [[lstm|LSTM]] tốt hơn\", đo xem câu trả lời ấy có còn đúng khi làm lại thí nghiệm theo cách khác.",
+   "items": [
+    "**Quyết định:** nâng cấp đề tài đang có, không đổi sang đề tài khác.",
+    "**Vì sao:** trong lần chạy thử, ARIMA và LSTM gần như hoà, và mô hình đứng đầu đổi qua lại tuỳ khoảng thời gian dùng để kiểm tra.",
+    "**Kiểm được sớm:** sau hai tuần chạy thử đã có quyết định tạm, theo một quy tắc ghi sẵn và đã thử bằng mô phỏng.",
+    "**Đường lui:** thí nghiệm yếu thì thu hẹp phạm vi; chỉ khi cả thí nghiệm lẫn phần đọc bài đều không đạt mới cân nhắc chuyển sang hướng dự phòng về [[stockout|hết hàng]].",
+    "**Hạn chốt hướng:** hết tuần thứ sáu kể từ ngày bắt đầu; sau đó chỉ thu hẹp, không đổi hướng.",
+    "**Việc đầu tiên:** ghi sẵn giả thuyết và tiêu chí vào [[pre-registration|bản ghi trước]] rồi mới chạy; đang phân vân thì đọc [Lập luận khi phân vân](#mindset) trước."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "options",
+   "level": 1,
+   "title": "Các phương án và vì sao chọn",
+   "toc": "Options",
+   "blocks": [
+    "Bảy hướng được chấm theo thứ tự ưu tiên của học viên: đóng góp trước, rồi giá trị học tập, rồi khả năng hoàn thành và rủi ro. Hai hướng sát nhau thì hướng kiểm chứng được sớm và có đường lùi thắng.",
+    {
+     "type": "table",
+     "sheet": true,
+     "variants": [
+      "compact"
+     ],
+     "num": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "head": [
+      "Option",
+      "Contribution",
+      "Learning",
+      "Fallback",
+      "Early check"
+     ],
+     "sheetStyle": "--k-sheet-max: none",
+     "rows": [
+      {
+       "hl": true,
+       "cells": [
+        "**Nâng cấp (được chọn)**",
+        "3",
+        "5",
+        "5",
+        "5"
+       ]
+      },
+      [
+       "Chỉ làm thí nghiệm, bỏ chương đọc bài",
+       "3",
+       "4",
+       "5",
+       "5"
+      ],
+      [
+       "Giữ nguyên, làm thật chuẩn",
+       "1",
+       "4",
+       "5",
+       "3"
+      ],
+      [
+       "[[stockout|Hết hàng]] làm chính",
+       "2",
+       "4",
+       "4",
+       "4"
+      ],
+      [
+       "Đổi đề tài: kiểm toán notebook Kaggle",
+       "4",
+       "3",
+       "2",
+       "4"
+      ],
+      [
+       "Kiểm toán khoảng 100 bài làm lõi",
+       "2",
+       "3",
+       "4",
+       "1"
+      ],
+      [
+       "Đổi đề tài: dữ liệu package Dart/Flutter",
+       "3?",
+       "2",
+       "2",
+       "3"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "class": "k-muted",
+     "text": "Thang 1–5, 5 là tốt; \"?\" là điểm chưa kiểm. Điểm là phán đoán có căn cứ, không phải số đo."
+    },
+    "**Vì sao chọn nâng cấp.** Trong lần chạy thử trên 300 chuỗi, [[arima|ARIMA]] và [[lstm|LSTM]] gần như hoà (sai số 0.878 và 0.881), còn ngôi đầu đổi qua lại: LSTM đứng đầu 9 trên 16 giai đoạn, ARIMA 7. Câu hỏi \"mô hình nào tốt hơn\" vì thế đáng được đo; phép đo có cổng kiểm sau hai tuần và một sàn nằm ngay trong tên đề tài.",
+    {
+     "type": "details",
+     "summary": "Bảng chấm đầy đủ",
+     "blocks": [
+      "Đọc theo thứ tự cột, không cộng điểm. Cột rủi ro: 5 là rủi ro thấp. Tiêu chí \"giá trị lâu dài\" không chấm vì phụ thuộc mục tiêu sau tốt nghiệp (xem [Lỡ chọn sai hướng](#reversal)).",
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "sticky-col",
+        "stack"
+       ],
+       "head": [
+        "Option",
+        "Contribution",
+        "Learning",
+        "Finish in ~6 months",
+        "Risk (5 = low)",
+        "Math + coding",
+        "Fallback",
+        "Early check"
+       ],
+       "sheetStyle": "--k-sheet-max: none",
+       "rows": [
+        {
+         "hl": true,
+         "cells": [
+          "**Nâng cấp (được chọn)**",
+          {
+           "text": "3 · độ lớn, bản đồ, quy tắc là phần riêng",
+           "label": "Contribution"
+          },
+          {
+           "text": "5",
+           "label": "Learning"
+          },
+          {
+           "text": "4 · tuần 3–6 căng",
+           "label": "Finish in ~6 months"
+          },
+          {
+           "text": "3 · có thể mọi cặp đều ổn định",
+           "label": "Risk (5 = low)"
+          },
+          {
+           "text": "5",
+           "label": "Math + coding"
+          },
+          {
+           "text": "5 · sàn nằm trong tên",
+           "label": "Fallback"
+          },
+          {
+           "text": "5 · cổng đã thử bằng mô phỏng",
+           "label": "Early check"
+          }
+         ]
+        },
+        [
+         "Chỉ làm thí nghiệm, bỏ chương đọc bài",
+         {
+          "text": "3 · ít lời đáp cho \"nhiều người làm rồi\"",
+          "label": "Contribution"
+         },
+         {
+          "text": "4",
+          "label": "Learning"
+         },
+         {
+          "text": "5",
+          "label": "Finish in ~6 months"
+         },
+         {
+          "text": "3",
+          "label": "Risk (5 = low)"
+         },
+         {
+          "text": "5",
+          "label": "Math + coding"
+         },
+         {
+          "text": "5",
+          "label": "Fallback"
+         },
+         {
+          "text": "5",
+          "label": "Early check"
+         }
+        ],
+        [
+         "Giữ nguyên, làm thật chuẩn",
+         {
+          "text": "1 · ngôi đầu thường không phân định được",
+          "label": "Contribution"
+         },
+         {
+          "text": "4",
+          "label": "Learning"
+         },
+         {
+          "text": "5",
+          "label": "Finish in ~6 months"
+         },
+         {
+          "text": "3 · dễ bị hỏi \"thêm được gì\"",
+          "label": "Risk (5 = low)"
+         },
+         {
+          "text": "3",
+          "label": "Math + coding"
+         },
+         {
+          "text": "5 · chính nó là sàn",
+          "label": "Fallback"
+         },
+         {
+          "text": "3",
+          "label": "Early check"
+         }
+        ],
+        [
+         "Hết hàng làm chính",
+         {
+          "text": "2 · lõi đã có người làm",
+          "label": "Contribution"
+         },
+         {
+          "text": "4",
+          "label": "Learning"
+         },
+         {
+          "text": "3 · dữ liệu mới",
+          "label": "Finish in ~6 months"
+         },
+         {
+          "text": "2 · nhu cầu thật phải mô phỏng",
+          "label": "Risk (5 = low)"
+         },
+         {
+          "text": "4",
+          "label": "Math + coding"
+         },
+         {
+          "text": "4",
+          "label": "Fallback"
+         },
+         {
+          "text": "4 · có thử nghiệm thật",
+          "label": "Early check"
+         }
+        ],
+        [
+         "Đổi đề tài: kiểm toán notebook Kaggle",
+         {
+          "text": "4 · chưa thấy ai đo",
+          "label": "Contribution"
+         },
+         {
+          "text": "3",
+          "label": "Learning"
+         },
+         {
+          "text": "3 · đổi đề tài",
+          "label": "Finish in ~6 months"
+         },
+         {
+          "text": "2 · chưa chắc được coi là Data Science",
+          "label": "Risk (5 = low)"
+         },
+         {
+          "text": "4",
+          "label": "Math + coding"
+         },
+         {
+          "text": "2",
+          "label": "Fallback"
+         },
+         {
+          "text": "4 · mẫu thật đã lấy",
+          "label": "Early check"
+         }
+        ],
+        [
+         "Kiểm toán khoảng 100 bài làm lõi",
+         {
+          "text": "2 · thể loại đã đông",
+          "label": "Contribution"
+         },
+         {
+          "text": "3",
+          "label": "Learning"
+         },
+         {
+          "text": "3 · ước 70–90 giờ công",
+          "label": "Finish in ~6 months"
+         },
+         {
+          "text": "2 · giả thuyết chính không kiểm được",
+          "label": "Risk (5 = low)"
+         },
+         {
+          "text": "2",
+          "label": "Math + coding"
+         },
+         {
+          "text": "4",
+          "label": "Fallback"
+         },
+         {
+          "text": "1 · cổng gần như chắc qua",
+          "label": "Early check"
+         }
+        ],
+        [
+         "Đổi đề tài: dữ liệu package Dart/Flutter",
+         {
+          "text": "3? · khoảng trống có thể chắc hơn, chưa kiểm",
+          "label": "Contribution"
+         },
+         {
+          "text": "2 · không học dự báo",
+          "label": "Learning"
+         },
+         {
+          "text": "3",
+          "label": "Finish in ~6 months"
+         },
+         {
+          "text": "2 · chưa được thẩm định đầy đủ",
+          "label": "Risk (5 = low)"
+         },
+         {
+          "text": "4",
+          "label": "Math + coding"
+         },
+         {
+          "text": "2",
+          "label": "Fallback"
+         },
+         {
+          "text": "3",
+          "label": "Early check"
+         }
+        ]
+       ],
+       "caption": "Mỗi ô: điểm · lý do ngắn."
+      }
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": "Hai chỗ phương án được chọn không dẫn đầu",
+     "blocks": [
+      "Xét riêng đóng góp, hướng kiểm toán notebook Kaggle nhỉnh hơn (4 so với 3), nhưng phải đổi đề tài và không có sàn. Hướng Dart/Flutter có khoảng trống có thể chắc hơn nhưng chưa kiểm; nó ngang hàng chỉ khi mục tiêu sau tốt nghiệp nghiêng hẳn về phần mềm."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Nếu đổi sang kiểm toán notebook Kaggle?",
+     "blocks": [
+      "Tính mới sạch hơn, dữ liệu vào được: 2,284 trên 2,286 phiên bản notebook có nộp bài tải được mã; 17 trên 42 notebook có tập holdout rõ ràng chia ngẫu nhiên theo dòng (40%). Nhưng phải đổi đề tài; một câu hỏi gần như chắc rỗng vì thứ hạng công khai và thứ hạng kín tương quan 0.91–0.997 ở 10 trên 11 cuộc thi; regex khớp nhãn tay 69%. Thu hẹp thì rơi về một thí nghiệm trên [[m5|M5]], tức không có sàn riêng. Luật của chính học viên: khó hơn chỉ đáng khi giá trị vượt trội mà rủi ro vẫn kiểm soát được; ở đây cả hai vế đều không thoả."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Nếu làm hướng hết hàng làm chính?",
+     "blocks": [
+      "Hướng này có một hiệu ứng sắc đã thấy trong thử nghiệm: cách chấm chính thức của bộ dữ liệu (chỉ chấm ngày còn hàng) làm độ lệch đo được của dự báo sai đi 10–32 điểm phần trăm khi hết hàng phụ thuộc nhu cầu. Nhưng thí nghiệm lõi đã có người làm (một kho mã công khai và một bài trên {en|Scientific Reports} tháng 12/2026), mảng này ra ít nhất 15 công trình trong 5 tháng, và \"nhu cầu thật\" phải dựng bằng mô phỏng. Rủi ro bị công bố trước có ở cả hai hướng nên không dùng để phân định. Khác biệt quyết định: phương án được chọn đã có số đo trên đúng ba mô hình và một phép kiểm đã được thử."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Nếu giữ nguyên và làm thật chuẩn?",
+     "blocks": [
+      "Đây là sàn mà mọi hướng giữ tên đều lùi về được, không phải một phương án riêng. Kết quả dễ đoán: thứ hạng bền ở chỗ dễ ([[prophet|Prophet]] luôn cuối), còn ngôi đầu giữa hai mô hình sát nhau thì một phép so sánh thường không phân định được. Con số \"phương pháp giải thích 75–77% phương sai thứ hạng\" từng được dùng để nói hướng này nhạt; trên dữ liệu ba mô hình, chỉ số tương ứng ([[kendall-w|Kendall W]]) là 0.754, nhưng toàn bộ đến từ việc Prophet luôn cuối; riêng cặp ARIMA–LSTM chỉ 0.016."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Nếu đổi sang dữ liệu package Dart/Flutter?",
+     "blocks": [
+      "Khoảng trống của hướng này được đánh giá là có thể chắc hơn, nhưng chưa kiểm, và đáp án thô có thể đã có trên trang thống kê của hệ sinh thái; hướng này chưa được thẩm định đầy đủ. Nó không học dự báo. Nếu mục tiêu sau tốt nghiệp là phần mềm thì nâng cấp và đổi đề tài thành ngang nhau; khi đó vẫn chạy phép kiểm hai tuần trước rồi mới chọn."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Vì sao có chương đọc bài mà không làm kiểm toán 100 bài?",
+     "blocks": [
+      "Bốn lý do. Mảng kiểm toán tài liệu dự báo đã đông (ít nhất chín bản đăng ký và năm bài trong năm 2026; một tổng quan 96 nghiên cứu nhu cầu hàng tiêu dùng đăng ký ngày 11/12/2026). Giả thuyết \"tái tạo phân phối ai thắng\" không kiểm được: 11 trên 22 bài thử có mô hình thắng nằm ngoài năm mô hình của thí nghiệm, 1 bài không tuyên bố mô hình nào. Cổng thí nghiệm của bản đó gần như chắc qua. Và một nửa khối lượng là đọc bài, việc ít dùng toán và lập trình. Phần dùng được giữ lại thành một chương 40–60 bài, có cổng riêng."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Năm hướng bị loại sớm",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**So bằng mức phục vụ và chi phí tồn kho.** Hai bài trên M5 đã trả lời phần lớn (Spiliotis và cộng sự 2021; Theodorou, Spiliotis, Assimakopoulos 2025).",
+        "**Tune lệch làm lõi.** Chiều đã biết từ lâu; Gul (2026) đã đo độ lớn của việc tune theo tập kiểm thử. Giữ làm nhánh tuỳ chọn.",
+        "**Phân phối đầu ra; tần suất huấn luyện lại.** Ba bài trên M5 phủ phần lớn hướng đầu; hướng sau đã có bài làm trọn.",
+        "**32 nghìn A/B test của Upworthy.** Hai nhóm đã làm phần chính; phần còn lại dễ bị coi là project portfolio.",
+        "**Độ tin cậy của benchmark độ trễ trên điện thoại.** Không có dữ liệu sẵn; dịch vụ thuê máy chính đóng ngày 30/09/2027."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "mindset",
+   "level": 1,
+   "title": "Lập luận khi phân vân",
+   "toc": "Reasoning",
+   "blocks": [
+    "Phân vân thường xoay quanh ba câu dưới đây. Mỗi câu có câu trả lời ngắn trước, bằng chứng sau.",
+    {
+     "type": "h3",
+     "id": "outcomes",
+     "toc": "Weak results?",
+     "text": "Lỡ kết quả không ra gì"
+    },
+    "**Trả lời ngắn:** kết quả nào cũng viết thành luận văn được, vì câu hỏi là đo chứ không phải chứng minh một mô hình thắng; chỉ khác nhau ở độ mạnh. Quy tắc quyết định đã thử bằng mô phỏng trên số liệu chạy thử: khi kết luận thật ra không đổi theo giai đoạn, nó báo nhầm \"đi tiếp\" 1–8% số lần (một lần mô phỏng độc lập khác ra tới 13%); khi kết luận đổi thật, nó nhận ra 93–98%.",
+    {
+     "type": "table",
+     "sheet": true,
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "If the result is…",
+      "The thesis says…",
+      "Strength"
+     ],
+     "sheetStyle": "--k-sheet-max: none",
+     "rows": [
+      [
+       "Có cặp vừa sát nhau vừa dao động theo giai đoạn vượt mốc nhiễu và nhiễu [[seed|seed]]",
+       {
+        "text": "\"Với cặp này, một giai đoạn không đủ; cần tối thiểu chừng này; thêm giai đoạn trước, seed sau.\"",
+        "label": "The thesis says…"
+       },
+       {
+        "text": "Mạnh",
+        "label": "Strength"
+       }
+      ],
+      [
+       "Cặp đứng đầu ra \"không phân định\" ở nghiên cứu đầy đủ",
+       {
+        "text": "\"Ở cỡ 600 × 30 không đủ bằng chứng để nói mô hình nào hơn; tỉ lệ nghiên cứu nhỏ vẫn tuyên bố thắng có ý nghĩa là tỉ lệ kết luận không có căn cứ.\"",
+        "label": "The thesis says…"
+       },
+       {
+        "text": "Mạnh–vừa",
+        "label": "Strength"
+       }
+      ],
+      [
+       "Dừng vì seed: dao động theo seed lớn hơn dao động theo giai đoạn",
+       {
+        "text": "\"So sánh chỉ dùng một seed thì không tin được.\"",
+        "label": "The thesis says…"
+       },
+       {
+        "text": "Vừa; bất lợi cho thực hành hiện có",
+        "label": "Strength"
+       }
+      ],
+      [
+       "Đổi thước đo hay cách gộp làm đổi người thắng",
+       {
+        "text": "\"Chọn thước đo là chọn người thắng\", kèm cơ chế",
+        "label": "The thesis says…"
+       },
+       {
+        "text": "Vừa: đã thấy ở cấp mặt hàng",
+        "label": "Strength"
+       }
+      ],
+      [
+       "Dừng vì ổn định: không cặp nào dao động vượt mốc nhiễu",
+       {
+        "text": "\"Ở cỡ này, một giai đoạn là đủ\"; luận văn dồn về bản đồ ở vùng ít chuỗi",
+        "label": "The thesis says…"
+       },
+       {
+        "text": "Vừa–yếu",
+        "label": "Strength"
+       }
+      ],
+      [
+       "Một chuỗi, một giai đoạn vẫn cho kết luận ổn định",
+       {
+        "text": "Sự bất nhất trong tài liệu đến từ khác biệt dữ liệu, không từ nhiễu thiết kế",
+        "label": "The thesis says…"
+       },
+       {
+        "text": "Vừa",
+        "label": "Strength"
+       }
+      ],
+      [
+       "Không giả thuyết nào ra",
+       {
+        "text": "Sàn: so sánh năm mô hình đúng chuẩn trên 30 giai đoạn, báo thẳng cả việc [[ets|ETS]] thắng",
+        "label": "The thesis says…"
+       },
+       {
+        "text": "Yếu nhưng bảo vệ được",
+        "label": "Strength"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Đọc 'dừng' theo điều kiện trượt",
+     "blocks": [
+      "Một kết quả \"dừng\" vẫn là một câu kết luận, nhưng phải đọc nó dừng vì điều kiện nào. Dừng vì dao động không vượt mốc nhiễu, hoặc vì các cặp cách nhau xa: một giai đoạn là đủ ở cỡ này. Dừng vì seed: so sánh một seed không tin được. Trong mô phỏng, quy tắc ra \"dừng\" 88–99% số lần khi không có dao động thật và 2–7% khi có dao động 1.5–2%."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "novelty",
+     "toc": "Not new?",
+     "text": "Lỡ đề tài không mới"
+    },
+    "**Trả lời ngắn:** chiều của hiệu ứng đã có người chỉ ra; phần riêng của luận văn là độ lớn, bản đồ và quy tắc cho đúng ba mô hình trên dữ liệu bán lẻ. Luận văn không dùng chữ \"đầu tiên\", và viết đóng góp ở dạng \"đo được bao nhiêu\".",
+    {
+     "type": "table",
+     "sheet": true,
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Already known",
+      "Shown by",
+      "Still open (this thesis)"
+     ],
+     "sheetStyle": "--k-sheet-max: none",
+     "rows": [
+      [
+       "Thứ hạng trên [[m5|M5]] đổi theo giai đoạn kiểm tra",
+       {
+        "text": "Ma và Fildes 2022; Hewamalage và cộng sự 2021",
+        "label": "Shown by"
+       },
+       {
+        "text": "Độ lớn cho [[arima|ARIMA]], [[prophet|Prophet]], [[lstm|LSTM]] ở cấp sản phẩm × cửa hàng",
+        "label": "Still open (this thesis)"
+       }
+      ],
+      [
+       "Seed làm đổi kết luận khi so thuật toán",
+       {
+        "text": "Bouthillier và cộng sự 2021; arXiv 2603.16886",
+        "label": "Shown by"
+       },
+       {
+        "text": "Thêm giai đoạn hay thêm seed trước: quy tắc phân bổ",
+        "label": "Still open (this thesis)"
+       }
+      ],
+      [
+       "Bỏ qua phụ thuộc giữa các chuỗi thì kiểm định báo nhầm",
+       {
+        "text": "Qu, Timmermann và Zhu 2024",
+        "label": "Shown by"
+       },
+       {
+        "text": "Tỉ lệ kết luận sai theo số chuỗi và số giai đoạn",
+        "label": "Still open (this thesis)"
+       }
+      ],
+      [
+       "Đổi cách gộp, thước đo là đổi mô hình được chọn",
+       {
+        "text": "arXiv 2606.24715",
+        "label": "Shown by"
+       },
+       {
+        "text": "Vị trí các bài so sánh ba mô hình đã công bố trên bản đồ",
+        "label": "Still open (this thesis)"
+       }
+      ]
+     ]
+    },
+    "Câu trả lời chuẩn bị sẵn cho các câu hỏi khó nằm ở [Câu hỏi của hội đồng](#committee).",
+    {
+     "type": "h3",
+     "id": "reversal",
+     "toc": "Wrong direction?",
+     "text": "Lỡ chọn sai hướng"
+    },
+    "**Trả lời ngắn:** hướng chưa bị khoá ngay: sáu tuần đầu có hai lần quyết định theo tín hiệu ghi sẵn, không theo cảm giác, và có một phương án dự phòng; sau đó chỉ thu hẹp. Phân vân cũng có giá: nếu hạn bảo vệ cố định, mỗi tuần chưa bắt đầu bị trừ khỏi lộ trình 26 tuần, còn hai tuần [[pilot|pilot]] là cách rẻ nhất để có thông tin trước khi chốt.",
+    {
+     "type": "table",
+     "sheet": true,
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Signal",
+      "Action",
+      "By when"
+     ],
+     "sheetStyle": "--k-sheet-max: none",
+     "rows": [
+      [
+       "Lần xác nhận \"Dừng\", cổng đọc bài \"Không đạt\", dự phòng qua hai phép kiểm",
+       {
+        "text": "Chuyển sang dự phòng",
+        "label": "Action"
+       },
+       {
+        "text": "Hết tuần 6",
+        "label": "By when"
+       }
+      ],
+      [
+       "Như trên, dự phòng không qua kiểm",
+       {
+        "text": "Thu hẹp: RQ2 vùng ít chuỗi, nhánh tune lệch bắt buộc, sàn",
+        "label": "Action"
+       },
+       {
+        "text": "Hết tuần 6",
+        "label": "By when"
+       }
+      ],
+      [
+       "Lần xác nhận \"Dừng\", cổng đọc bài \"Đạt\"",
+       {
+        "text": "Thu hẹp: RQ2 vùng ít chuỗi, RQ4, nhánh tune lệch bắt buộc",
+        "label": "Action"
+       },
+       {
+        "text": "Hết tuần 6",
+        "label": "By when"
+       }
+      ],
+      [
+       "Có công trình đã đo dao động theo giai đoạn và seed cho dự báo bán lẻ, kèm quy tắc phân bổ",
+       {
+        "text": "Bỏ RQ3; viết đóng góp thành lặp lại và mở rộng",
+        "label": "Action"
+       },
+       {
+        "text": "Bất cứ lúc nào",
+        "label": "By when"
+       }
+      ],
+      [
+       "Có đường hợp pháp tới dữ liệu bán hàng có mức tồn kho thật",
+       {
+        "text": "Hướng [[stockout|hết hàng]] đáng làm chính",
+        "label": "Action"
+       },
+       {
+        "text": "Trước hết tuần 6",
+        "label": "By when"
+       }
+      ],
+      [
+       "Mục tiêu sau tốt nghiệp đổi hẳn sang phần mềm",
+       {
+        "text": "Xét lại hướng đổi đề tài bằng cùng bảng chấm",
+        "label": "Action"
+       },
+       {
+        "text": "Trước hết tuần 6",
+        "label": "By when"
+       }
+      ],
+      [
+       "Máy chạy không nổi",
+       {
+        "text": "Thu hẹp (ít chuỗi, ít seed), không chuyển: dự phòng cũng cần Prophet và LSTM",
+        "label": "Action"
+       },
+       {
+        "text": "Bất cứ lúc nào",
+        "label": "By when"
+       }
+      ],
+      [
+       "Đã qua hết tuần 6",
+       {
+        "text": "Chỉ thu hẹp, không đổi hướng",
+        "label": "Action"
+       },
+       {
+        "text": "—",
+        "label": "By when"
+       }
+      ]
+     ],
+     "caption": "Hết tuần 6 là 31/01/2027 nếu bắt đầu 21/12/2026."
+    },
+    {
+     "type": "h3",
+     "id": "noise-vs-bias",
+     "toc": "Noise vs. systematic",
+     "text": "Không phải mọi bất đồng đều là nhiễu"
+    },
+    "Hai nghiên cứu ra hai kết luận khác nhau có thể vì **nhiễu** (may rủi khi chọn chuỗi, giai đoạn, seed; thêm dữ liệu thì giảm) hoặc vì **khác biệt có hệ thống** (đo hai thứ khác nhau; thêm bao nhiêu dữ liệu cũng không làm chúng đồng ý). Lần chạy thử có cả hai:",
+    {
+     "type": "ul",
+     "items": [
+      "Gộp bằng trung bình [[mase|MASE]] thì ARIMA đứng đầu; gộp bằng trung vị thì LSTM đứng đầu 15 trên 16 giai đoạn.",
+      "Theo [[rmse|RMSE]], LSTM thắng 33% số ô; theo [[mape|MAPE]], 51%. LSTM dự báo thấp hơn thực tế ở 65% số ô, và MAPE phạt dự báo thấp nhẹ hơn dự báo cao.",
+      "Tính trên từng ô chuỗi × giai đoạn, ARIMA, mô hình có sai số gộp thấp nhất, chỉ thắng khoảng 28% số ô, ít hơn mức chọn bừa một trong ba; Prophet thắng khoảng 33%, LSTM khoảng 38%. Ngay người thắng khi gộp cũng không vững: không cắt dự báo âm thì LSTM thành người thắng. Theo định nghĩa của luận văn, cặp ARIMA–LSTM ở lần chạy thử là \"không phân định\"."
+     ]
+    },
+    "Hình dưới so hai nghiên cứu nhỏ độc lập: \"n × m\" là n chuỗi × m giai đoạn; \"Trio\" là ba mô hình của đề tài, \"Five models\" thêm hai mô hình khác, trong đó có ETS; [[rmsse|RMSSE]] là RMSE chia cho sai số của một cách dự báo đơn giản.",
+    {
+     "type": "viz",
+     "id": "viz-agreement",
+     "title": "How often do two studies agree?",
+     "goal": "So xem hai nghiên cứu nhỏ có chọn cùng mô hình không khi đổi cỡ và cách gộp.",
+     "body": [
+      "Ký hiệu n × m nghĩa là n chuỗi × m giai đoạn kiểm tra. **Trio** là bộ ba ARIMA, Prophet, LSTM; **Five models** là bộ ba cộng thêm hai mô hình khác của lần chạy thử, trong đó có ETS.",
+      "Với bộ ba gộp bằng trung bình MASE, thêm chuỗi và giai đoạn gần như không làm hai nghiên cứu đồng ý hơn, vì ARIMA và LSTM sát nhau. Đổi sang trung vị thì chúng đồng ý nhiều hơn, nhưng là đồng ý chọn LSTM: đổi cách gộp là đổi người thắng."
+     ],
+     "caption": "Số ở cấp mặt hàng, 300 chuỗi × 16 giai đoạn, LSTM huấn luyện ngắn. Tab B so với người dẫn đầu theo ước lượng điểm; theo định nghĩa của luận văn, cặp ARIMA–LSTM ở đây là không phân định. Mọi thiết kế ở tab B dùng chung dữ liệu với tham chiếu nên tỉ lệ trùng bị thổi lên; luận văn sẽ so các nghiên cứu nhỏ không chung dữ liệu.",
+     "alt": "Đường tỉ lệ đồng ý của hai nghiên cứu nhỏ theo bốn cỡ thiết kế, kèm đường mức 1 × 1."
+    },
+    {
+     "type": "details",
+     "summary": "Cần bao nhiêu giai đoạn để phân định một cặp? (ước tính thô)",
+     "blocks": [
+      "Công thức cỡ mẫu quen thuộc (hai phía, mức 0.05, lực 80%): $m\\approx\\left(\\dfrac{2.80\\cdot s}{|\\bar d|}\\right)^2$, với $s$ là độ lệch chuẩn của chênh lệch giữa các giai đoạn. Thay số của lần chạy thử (cấp mặt hàng, 300 chuỗi):",
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "num": [
+        1,
+        2,
+        3
+       ],
+       "head": [
+        "Pair",
+        "Mean gap (absolute)",
+        "SD across periods",
+        "Periods needed"
+       ],
+       "sheetStyle": "--k-sheet-max: none",
+       "rows": [
+        [
+         "ARIMA–LSTM",
+         "0.30%",
+         "2.79%",
+         "khoảng 680"
+        ],
+        [
+         "ARIMA–Prophet",
+         "5.36%",
+         "3.11%",
+         "khoảng 3"
+        ],
+        [
+         "Prophet–LSTM",
+         "5.06%",
+         "2.04%",
+         "khoảng 2"
+        ]
+       ]
+      },
+      {
+       "type": "p",
+       "class": "k-muted",
+       "text": "Giả định các giai đoạn độc lập. Chính chênh lệch 0.30% có sai số chuẩn khoảng 0.70% (16 giai đoạn), nên số giai đoạn cần có thể từ vài chục tới không giới hạn; 680 chỉ đúng nếu khoảng cách thật bằng đúng ước lượng hiện tại. Ví dụ, khoảng cách 1.0% cần khoảng 61 giai đoạn."
+      },
+      "Đọc: cặp cách nhau rõ (khoảng 5%) thì vài giai đoạn là đủ; cặp cách nhau vài phần mười phần trăm trong khi dao động giữa các giai đoạn gần 3% thì không thiết kế khả thi nào phân định được. Ở cấp sản phẩm × cửa hàng với LSTM huấn luyện đủ, khoảng cách có thể khác hẳn."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "traps",
+     "toc": "Traps",
+     "text": "Bẫy đã gặp, và bốn thói quen chặn chúng"
+    },
+    {
+     "type": "ol",
+     "items": [
+      "**Viết trước, chạy sau.** Ngưỡng, định nghĩa, giao thức nằm trong file commit trước khi mở kết quả của giai đoạn đánh giá.",
+      "**Gọi đúng tên.** Pilot là thăm dò; chỉ lần chạy cuối tuần 6 được dùng để kết luận.",
+      "**Không chọn gì bằng tập kiểm thử.** Chuỗi, seed, cấu hình chỉ chọn bằng dữ liệu trước kỳ kiểm thử.",
+      "**Hỏi con số đo cái gì.** Ngôi đầu hay ngôi cuối; đồng thuận thô hay [[cohens-kappa|kappa]]; cùng một phép thử cho mọi phương án."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Mười bẫy và cách chặn",
+     "blocks": [
+      "Phần lớn đã xảy ra thật trong lần chạy thử và khi lập kế hoạch; dòng \"tune theo tập kiểm thử\" là phép tính cho thấy độ lớn.",
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Trap",
+        "What happened",
+        "Guard in this plan"
+       ],
+       "sheetStyle": "--k-sheet-max: none",
+       "rows": [
+        [
+         "Chọn chuỗi bằng thông tin tương lai ([[look-ahead|look-ahead]])",
+         {
+          "text": "Bằng chứng dẫn đầu cũ (p ≈ 0.0002) không lặp lại khi kiểm bằng phép kiểm khoá trước (p = 0.11). Chọn \"bán chạy nhất\" bằng dữ liệu sát kỳ kiểm thử chọn ra chuỗi có doanh số kỳ kiểm thử cao hơn kỳ trước 6–10%",
+          "label": "What happened"
+         },
+         {
+          "text": "Chọn chuỗi chỉ bằng dữ liệu trước T0, rút ngẫu nhiên có ghi hạt giống",
+          "label": "Guard in this plan"
+         }
+        ],
+        [
+         "Chọn seed theo [[test-set|tập kiểm thử]]",
+         {
+          "text": "Chọn seed tốt hơn trong hai seed của cùng một LSTM: tỉ lệ thắng của LSTM tăng từ 38.4% lên 43.8% dù mô hình không đổi",
+          "label": "What happened"
+         },
+         {
+          "text": "Seed cố định trước; báo mọi seed",
+          "label": "Guard in this plan"
+         }
+        ],
+        [
+         "Tune theo tập kiểm thử",
+         {
+          "text": "Nếu các mô hình ngang nhau, chọn cấu hình tốt nhất trong K theo tập kiểm thử cho LSTM xác suất thắng bốn đối thủ là K/(K + 4): K = 1 cho 20%, K = 8 cho khoảng 67%",
+          "label": "What happened"
+         },
+         {
+          "text": "Chỉ chọn trên 4 giai đoạn phát triển; Prophet và LSTM cùng số cấu hình",
+          "label": "Guard in this plan"
+         }
+        ],
+        [
+         "Coi đồng thuận thô là đủ",
+         {
+          "text": "Một mục trong kho của Gul đồng thuận 92.6% mà kappa −0.04",
+          "label": "What happened"
+         },
+         {
+          "text": "Kappa; vế riêng cho biến hiếm",
+          "label": "Guard in this plan"
+         }
+        ],
+        [
+         "Chọn cách xử lý sau khi thấy số",
+         {
+          "text": "Cắt dự báo âm làm 10 chuỗi rơi khỏi phép tính; chênh lệch ARIMA–Prophet đổi từ −9.7% thành −5.1%",
+          "label": "What happened"
+         },
+         {
+          "text": "Quy tắc ghi trước; chênh lệch tính trên tỉ số hai trung bình nên không rơi chuỗi",
+          "label": "Guard in this plan"
+         }
+        ],
+        [
+         "Kiểm định trong một giai đoạn, coi chuỗi độc lập",
+         {
+          "text": "Hai seed của cùng một LSTM bị báo \"khác có ý nghĩa\" ở 9 trên 16 giai đoạn; khoảng tin cậy \"95%\" theo chuỗi chỉ phủ 70–78%",
+          "label": "What happened"
+         },
+         {
+          "text": "Giai đoạn là đơn vị suy luận; điều kiện về seed",
+          "label": "Guard in this plan"
+         }
+        ],
+        [
+         "Đọc con số tổng mà quên nó đo gì",
+         {
+          "text": "\"75–77% phương sai thứ hạng\" từng dùng để nói thí nghiệm thuần sẽ nhạt; con số đó đến từ Prophet luôn cuối, cặp ARIMA–LSTM chỉ 0.016",
+          "label": "What happened"
+         },
+         {
+          "text": "Hỏi: ngôi đầu hay ngôi cuối?",
+          "label": "Guard in this plan"
+         }
+        ],
+        [
+         "Viết \"chưa ai làm\"",
+         {
+          "text": "Hướng hết hàng từng được xếp đầu vì \"chưa ai làm\"; tìm kỹ thì thí nghiệm lõi đã có người làm (một kho mã công khai, một bài trên {en|Scientific Reports})",
+          "label": "What happened"
+         },
+         {
+          "text": "Không dùng chữ \"đầu tiên\"; tìm công trình mới mỗi tháng",
+          "label": "Guard in this plan"
+         }
+        ],
+        [
+         "So xác suất chủ quan có định nghĩa khác nhau",
+         {
+          "text": "Ba con số 40%, 45%, 60–65% từng được gộp thành \"30–50% cho cả ba\"",
+          "label": "What happened"
+         },
+         {
+          "text": "Cùng tiêu chí, cùng phép thử cho mọi phương án",
+          "label": "Guard in this plan"
+         }
+        ],
+        [
+         "Gọi phân tích làm sau là xác nhận",
+         {
+          "text": "Phân tích dao động của lần chạy thử làm sau khi xem kết quả, ở cấp mặt hàng, LSTM huấn luyện ngắn",
+          "label": "What happened"
+         },
+         {
+          "text": "Chỉ lần chạy cuối tuần 6 dùng để kết luận",
+          "label": "Guard in this plan"
+         }
+        ]
+       ]
+      },
+      "Thêm bốn thói quen nhỏ: ghi dự đoán của chính mình trước khi chạy để biết điều gì thật sự bất ngờ; báo cả kết quả bất lợi (ETS thắng, \"không phân định\", mọi seed); tìm công trình mới mỗi tháng; ghi nhật ký việc giao cho AI."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "committee",
+     "toc": "Committee Q&A",
+     "text": "Câu trả lời chuẩn bị cho hội đồng"
+    },
+    {
+     "type": "details",
+     "summary": "“Đề tài này nhiều người làm rồi.”",
+     "blocks": [
+      "Đúng, và đó là lý do của luận văn. Semantic Scholar có 452 bài nhắc cả ba mô hình, số trích dẫn trung vị là 1; [[openalex|OpenAlex]] có 694 bài. Trong 22 bài mã hoá thử (do AI mã hoá, mọi lĩnh vực), 21 bài chỉ dùng một giai đoạn kiểm tra và 10 bài chỉ dùng một chuỗi. Luận văn không thêm một bài như vậy; nó đo xem kết luận từ kiểu thiết kế đó tin được tới đâu, và đặt các bài đã công bố lên bản đồ."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "“M5 là doanh số, không phải nhu cầu.”",
+     "blocks": [
+      "Đúng. M5 ghi lượng bán; 68.0% số ô bằng 0 và không có cờ hết hàng. Luận văn định nghĩa nhu cầu bằng doanh số quan sát, và mọi kết luận là về dự báo doanh số. Câu hỏi là so sánh tương đối giữa các mô hình; trong thử nghiệm che giả trên dữ liệu có cờ hết hàng, thứ tự các họ mô hình thống kê gần như không đổi theo cách chấm (chưa có Prophet và LSTM). Chưa có dữ liệu mở nào đo được nhu cầu thật. Và thực hành mà luận văn đánh giá chính là so trên doanh số: 0 trên 22 bài thử xử lý hết hàng."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "“Cái gì là mới?”",
+     "blocks": [
+      "Xem bảng ở mục [Lỡ đề tài không mới](#novelty). Chiều của hiệu ứng đã có người chỉ ra; phần riêng là độ lớn cho đúng ba mô hình trên bán lẻ, bản đồ xác suất lặp lại theo số chuỗi và số giai đoạn, quy tắc phân bổ công sức đánh giá, và vị trí của các bài đã công bố trên bản đồ."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "“Ai cũng biết một giai đoạn kiểm tra là không đủ.”",
+     "blocks": [
+      "Người trong ngành biết chiều, chưa biết độ lớn cho ba mô hình này. Ở cấp mặt hàng, ARIMA và Prophet cách nhau khoảng 5% nên vài giai đoạn là phân định được; ARIMA và LSTM cách nhau khoảng 0.3% trong khi dao động giữa các giai đoạn gần 3%: nếu khoảng cách thật cỡ đó thì cần hàng trăm giai đoạn, nhiều hơn mọi thiết kế khả thi. Luận văn đo khoảng cách này ở cấp sản phẩm × cửa hàng, kèm dự đoán ghi trước để thấy mức bất ngờ."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "“Vì sao không chọn hướng hết hàng?”",
+     "blocks": [
+      "Thí nghiệm lõi của hướng đó đã có người làm: một kho mã công khai đã chấm cùng bộ dự báo theo nhu cầu thật, theo doanh số bị che và theo ngày còn hàng trên chính bộ dữ liệu này; một bài trên {en|Scientific Reports} (12/2026) cho thấy kết luận đổi theo tập mục tiêu được chấm. Mảng này ra ít nhất 15 công trình trong 5 tháng, và \"nhu cầu thật\" phải dựng bằng mô phỏng. Hướng này được giữ làm dự phòng."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "“LSTM tự dựng. Hiệu ứng nhỏ có phải vì LSTM kém?”",
+     "blocks": [
+      "LSTM dùng một cài đặt có sẵn của thư viện dự báo, huấn luyện chung mọi chuỗi (LSTM được cho là chỉ cạnh tranh khi huấn luyện chung; điều này chưa kiểm), ít nhất 3 seed, chỉnh theo giao thức ghi trước; luận văn ghi rõ LSTM nào. Đường ống có kiểm thử: đổi dữ liệu sau ngày dừng thì dự báo không đổi; cố ý gây rò rỉ thì sai số phải giảm giả tạo. ETS và [[seasonal-naive|seasonal naive]] là mốc để thấy LSTM không bị làm yếu đi vô lý."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "“Ngân sách tune có cân không?”",
+     "blocks": [
+      "Prophet và LSTM mỗi mô hình có một lưới 4 cấu hình ghi trước, chọn trên cùng 4 giai đoạn phát triển. Auto-ARIMA và ETS tự chọn dạng mô hình bên trong; đó là ngoại lệ, ghi rõ. LSTM được chỉnh lâu hơn về thời gian (huấn luyện đủ), nhưng không nhiều cấu hình hơn."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "“Phần nào là của học viên khi có AI hỗ trợ?”",
+     "blocks": [
+      "Bản ghi trước được commit trước khi chạy; nhật ký việc giao cho AI; kiểm thử chống rò rỉ do học viên viết và giải thích được; học viên mã hoá bài trước khi mở nhãn của AI; các ước lượng lõi (mốc nhiễu, phép hoán vị, kappa) học viên tự giải thích được."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "“Ngưỡng 10 điểm phần trăm từ đâu ra?”",
+     "blocks": [
+      "Là ngưỡng tạm do học viên chọn, ghi trước khi chạy, đặt cạnh mức lệch do riêng seed đo trên giai đoạn phát triển. Kết quả báo ở cả 5, 10 và 15 điểm, nên kết luận không treo vào một ngưỡng."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "“Gul (2026) đã làm gần như vậy.”",
+     "blocks": [
+      "Gul kiểm toán rò rỉ thông tin trong 140 bài dự báo và có thí nghiệm chọn siêu tham số theo tập kiểm thử. Bảng dữ liệu của Gul không ghi số chuỗi, số giai đoạn kiểm tra hay mô hình thắng, và không có bản đồ để đặt bài lên. Nhánh tune theo tập kiểm thử của luận văn ghi rõ là lặp lại thí nghiệm của Gul cho ba mô hình này."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Tự kiểm tra: ba câu hỏi",
+     "blocks": [
+      {
+       "type": "quiz",
+       "q": "1. Lần xác nhận cuối tuần 6 ra \"Dừng\", cổng đọc bài (chốt ở tuần 2) ra \"Đạt\". Làm gì?",
+       "options": [
+        "Chuyển sang phương án dự phòng",
+        "Thu hẹp: RQ2 ở vùng ít chuỗi, RQ4, nhánh tune lệch bắt buộc",
+        "Giữ đủ RQ1–RQ4",
+        "Chạy lại với LSTM khác"
+       ],
+       "correct": 1,
+       "explain": "Dự phòng chỉ dùng khi cả hai cổng cùng trượt và dự phòng qua hai phép kiểm. Giữ đủ RQ1–RQ4 là bỏ qua cổng thí nghiệm. Chạy lại với LSTM khác sau khi thấy số là đổi tiêu chí sau khi thấy kết quả."
+      },
+      {
+       "type": "quiz",
+       "q": "2. Pilot tuần 2 ra \"Đi tiếp\", lần xác nhận tuần 6 ra \"Ở giữa\". Dùng kết quả nào?",
+       "options": [
+        "Tuần 2, vì ra trước",
+        "Tuần 6, vì đó là lần xác nhận duy nhất",
+        "Trung bình hai lần",
+        "Chạy thêm lần thứ ba để phân xử"
+       ],
+       "correct": 1,
+       "explain": "Pilot là thăm dò, với LSTM cấu hình mặc định, huấn luyện ngắn. Lần cuối tuần 6 là lần xác nhận duy nhất; khác nhau thì theo tuần 6, và luận văn báo rõ kết quả phụ thuộc một giai đoạn lệch. Chạy thêm lần ba là tìm đến khi ra kết quả mình thích."
+      },
+      {
+       "type": "quiz",
+       "q": "3. ARIMA có sai số gộp thấp nhất trong lần chạy thử, nhưng chỉ thắng khoảng 28% số ô chuỗi × giai đoạn. Điều đó nói gì?",
+       "options": [
+        "ARIMA thật ra kém nhất",
+        "Thắng khi gộp nhiều chuỗi và thắng ở từng ô là hai thước đo khác nhau",
+        "Lần chạy thử bị lỗi",
+        "Nghiên cứu một chuỗi luôn chọn sai"
+       ],
+       "correct": 1,
+       "explain": "Prophet, mô hình luôn đứng cuối khi gộp, vẫn thắng khoảng 33% số ô. Một nghiên cứu một chuỗi đo thứ khác với nghiên cứu nhiều chuỗi. Một giải thích có thể: sai số của ARIMA ít khi vọt lên ở các ô khó, nên thấp nhất khi lấy trung bình dù ít khi thấp nhất ở từng ô. Nguồn chỉ đo hiện tượng, chưa đo cơ chế."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "plan",
+   "level": 2,
+   "title": "Kế hoạch chi tiết",
+   "toc": "Final plan",
+   "blocks": [
+    "Chạy ba mô hình cùng hai mốc so sánh đơn giản trên vài trăm chuỗi, 30 giai đoạn kiểm tra và nhiều [[seed|seed]], lưu mọi dự báo. Từ kho dự báo đó dựng lại hàng nghìn \"nghiên cứu nhỏ\" (ví dụ một chuỗi, một giai đoạn, một seed) mà không huấn luyện thêm, rồi đếm xem chúng kết luận giống nghiên cứu đầy đủ bao nhiêu lần.",
+    {
+     "type": "h3",
+     "id": "questions",
+     "toc": "Questions",
+     "text": "Câu hỏi nghiên cứu"
+    },
+    {
+     "type": "ol",
+     "items": [
+      "**RQ1.** Với từng cặp trong ba mô hình, chênh lệch sai số dao động bao nhiêu giữa các giai đoạn kiểm tra và giữa các seed, sau khi trừ mốc nhiễu?",
+      "**RQ2.** Một nghiên cứu nhỏ (n chuỗi, m giai đoạn, một seed, một thước đo, một cách gộp) kết luận giống nghiên cứu đầy đủ với xác suất bao nhiêu?",
+      "**RQ3.** Với cùng giờ máy, nên thêm giai đoạn, seed hay chuỗi; cần tối thiểu bao nhiêu để tỉ lệ kết luận sai dưới 5%?",
+      "**RQ4.** Các bài so sánh ba mô hình đã công bố nằm ở đâu trên bản đồ của RQ2?"
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Bốn giả thuyết, ngưỡng 10 điểm, giữ / thêm / bỏ",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**H1.** Có ít nhất một cặp mà dao động giữa các giai đoạn vượt mốc nhiễu, lớn hơn dao động do seed, và chênh lệch trung bình nhỏ hơn hai lần dao động đó. H1 dùng cùng phép đo với cổng thí nghiệm (điều kiện a, c, d).",
+        "**H2.** (a) Ở thiết kế một chuỗi × một giai đoạn, với mỗi cặp mà nghiên cứu đầy đủ phân định được (và với \"người đứng đầu\", nếu tham chiếu có), tỉ lệ trùng không cao hơn mức chọn bừa quá 10 điểm phần trăm. (b) Với các cặp đó, tỉ lệ trùng tăng theo số chuỗi và số giai đoạn. (c) Đổi [[rmse|RMSE]] sang [[mape|MAPE]] làm tỉ lệ thắng của [[lstm|LSTM]] đổi ít nhất 10 điểm.",
+        "**H3.** Thêm giai đoạn lợi hơn thêm seed; so với thêm chuỗi thì chưa biết, chiều nào cũng cho một quy tắc.",
+        "**H4 (mô tả).** Đa số bài đã công bố nằm ở vùng ít chuỗi, một giai đoạn, không báo seed.",
+        "**Ngưỡng 10 điểm** là ngưỡng tạm do học viên tự chọn, đặt cạnh mức lệch do riêng seed đo trên 4 giai đoạn phát triển; kết quả báo ở cả 5, 10 và 15 điểm.",
+        "**H2 vế (c) không tính là phát hiện.** Ở cấp mặt hàng, đổi RMSE sang MAPE đã đưa tỉ lệ thắng của LSTM từ 33% lên 51%; LSTM dự báo thấp hơn thực tế ở 65% số ô (tổng dự báo chia tổng thực tế 0.94, mô hình khác 0.99–1.01). Vế này là đo lại ở cấp sản phẩm × cửa hàng, kèm cơ chế.",
+        "**Giữ:** tên, ba mô hình, bài toán bán lẻ, phép so sánh làm đúng chuẩn. **Thêm:** đo dao động của kết luận; bản đồ xác suất lặp lại; chương đọc 40–60 bài. **Bỏ:** \"tìm mô hình tốt nhất\" làm kết luận chính."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "definitions",
+     "toc": "Definitions",
+     "text": "Định nghĩa: một chỗ duy nhất"
+    },
+    "Mọi chữ dưới đây chỉ có một nghĩa trên toàn trang và trong [[pre-registration|bản ghi trước]].",
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Giai đoạn kiểm tra và kỳ kiểm thử",
+       "Giai đoạn kiểm tra ([[forecast-origin|forecast origin]]) là một ngày dừng: huấn luyện trên 365 ngày trước đó, dự báo 28 ngày tiếp theo; 28 ngày ấy là kỳ kiểm thử."
+      ],
+      [
+       "Nghiên cứu đầy đủ và nghiên cứu nhỏ",
+       "Nghiên cứu đầy đủ (tham chiếu): 600 chuỗi sản phẩm × cửa hàng × 30 giai đoạn đánh giá, LSTM lấy trung bình các seed, thước đo [[mase|MASE]] gộp bằng tỉ số hai trung bình. Nghiên cứu nhỏ: một phần của kho dự báo (n chuỗi × m giai đoạn × một seed × một thước đo × một cách gộp), dựng lại bằng tính toán."
+      ],
+      [
+       "Kết luận và kết luận sai",
+       "Tham chiếu xếp mỗi cặp vào một trong ba hạng: A tốt hơn, B tốt hơn, **không phân định**; nghiên cứu nhỏ chọn mô hình có sai số gộp thấp hơn. **Kết luận sai** là chọn ngược bên mà tham chiếu phân định, hoặc tuyên bố một bên thắng có ý nghĩa thống kê khi tham chiếu không phân định."
+      ],
+      [
+       "Mốc nhiễu",
+       "Dao động giữa các giai đoạn mà riêng may rủi khi rút chuỗi tạo ra; tính bằng cách xáo nhãn giai đoạn trong từng chuỗi ít nhất 1,000 lần."
+      ]
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Các định nghĩa còn lại",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**Giai đoạn phát triển và đánh giá.** 4 giai đoạn phát triển nằm trước, theo thời gian, 30 giai đoạn đánh giá; các kỳ kiểm thử không chồng nhau. Giai đoạn phát triển chỉ dùng để sửa lỗi và chọn cấu hình. Ngày dừng của giai đoạn phát triển đầu tiên gọi là **T0**; quy tắc chọn chuỗi và thang chia của MASE chỉ dùng dữ liệu trước T0.",
+        "**Seed.** Hạt giống ngẫu nhiên khi huấn luyện LSTM; cùng mô hình, cùng dữ liệu, khác seed thì dự báo hơi khác.",
+        "**Tham chiếu cho 70 chuỗi cửa hàng × ngành hàng.** Một tham chiếu riêng, cùng định nghĩa, ở cấp gộp đó.",
+        "**Trùng và ngược.** Chỉ tính với cặp tham chiếu phân định được. Với cặp không phân định, báo tỉ lệ nghiên cứu nhỏ chọn mỗi bên và tỉ lệ tuyên bố thắng có ý nghĩa. \"Người đứng đầu\" của tham chiếu chỉ có khi nó tốt hơn có ý nghĩa cả hai mô hình kia.",
+        "**Mức chọn bừa.** Tỉ lệ trùng với tham chiếu nếu nghiên cứu nhỏ chọn bừa: 1/2 cho một cặp, 1/3 cho \"ai đứng đầu trong ba\". Dùng cho RQ2 và H2.",
+        "**Tỉ lệ thắng của LSTM.** Ở một thiết kế cho trước, tỉ lệ nghiên cứu nhỏ mà LSTM có sai số gộp thấp nhất trong ba mô hình; ở một chuỗi × một giai đoạn là tỉ lệ ô mà LSTM tốt hơn cả [[arima|ARIMA]] lẫn [[prophet|Prophet]] (lần chạy thử: 38.4%).",
+        "**Lượng tính toán.** Đơn vị chính là giờ máy đo được ở [[pilot|pilot]]; số lần huấn luyện báo kèm. Thêm một giai đoạn là huấn luyện lại mọi mô hình; thêm một seed chỉ có nghĩa với cặp có LSTM; thêm chuỗi làm tăng giờ của các mô hình khớp từng chuỗi (ARIMA, [[ets|ETS]], Prophet) nhiều hơn LSTM huấn luyện chung.",
+        "**Lần chạy thăm dò và lần chạy xác nhận.** Lần chạy 30 giai đoạn trong pilot là thăm dò. Lần xác nhận duy nhất ở cuối tuần 6, sau khi chỉnh LSTM theo giao thức ghi trước, chỉ trên 4 giai đoạn phát triển. Mọi kết luận lấy từ lần này; kết quả thăm dò báo kèm như độ nhạy.",
+        "**Ô bản đồ dùng chung dữ liệu với tham chiếu** (600 chuỗi hoặc 30 giai đoạn) có tỉ lệ trùng bị thổi lên; các ô này chỉ để mô tả. Khi tìm mức tối thiểu cho RQ3, so hai nghiên cứu nhỏ không chung chuỗi và không chung giai đoạn."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "deep": true,
+     "summary": "Công thức: chênh lệch theo giai đoạn, mốc nhiễu, σ_origin, σ_seed",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Với cặp A, B và giai đoạn o: $d_o=\\log\\dfrac{\\overline{\\mathrm{MASE}}_{A,o}}{\\overline{\\mathrm{MASE}}_{B,o}}$, trung bình trên mọi chuỗi ở giai đoạn o; tỉ số hai trung bình để chuỗi có sai số bằng 0 không bị rơi. $\\bar d$ là trung bình của $d_o$.",
+        "Mốc nhiễu: mỗi lần xáo, mỗi chuỗi nhận một thứ tự giai đoạn mới, dùng chung cho hai mô hình; $\\sigma_{\\text{origin}}^2=\\operatorname{Var}(d_o)-\\overline{\\operatorname{Var}}_{\\text{xáo}}(d_o)$. Lần chạy thử, cặp ARIMA–LSTM: $\\sqrt{2.79^2-1.70^2}\\approx2.21\\%$.",
+        "p của điều kiện (a) là tỉ lệ bản xáo có phương sai lớn hơn hoặc bằng bản thật; ở (b), mỗi bản xáo cũng bỏ giai đoạn lệch nhất của chính nó.",
+        "σ_seed: tính cùng cách cho hai seed của cùng một LSTM, chia $\\sqrt2$ để ra độ lệch của một lần chạy: $\\sqrt{1.35^2-0.53^2}/\\sqrt2\\approx0.88\\%$."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "design",
+     "toc": "Data & design",
+     "text": "Dữ liệu và thiết kế ba tầng"
+    },
+    "Dữ liệu [[m5|M5]] (Walmart, Mỹ): 30,490 chuỗi sản phẩm × cửa hàng trong 1,941 ngày, có giá, lịch, sự kiện; không có tồn kho hay cờ [[stockout|hết hàng]], 68.0% số ô bằng 0. Giấy phép gốc chưa xác minh: việc của ngày 1 là đọc và lưu trang Rules; không phát lại dữ liệu thô.",
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": "Doanh số không phải nhu cầu",
+     "blocks": [
+      "Ngày hết hàng, lượng bán thấp hơn lượng khách muốn mua, và M5 không cho biết ngày nào như vậy. Mọi kết luận là về dự báo doanh số (quyết định 4)."
+     ]
+    },
+    {
+     "type": "stepper",
+     "id": "three-tiers",
+     "label": "Three tiers, in order",
+     "steps": [
+      {
+       "title": "Tầng 1, thí nghiệm lõi (bắt buộc)",
+       "text": "600 chuỗi sản phẩm × cửa hàng và 70 chuỗi cửa hàng × ngành hàng; 4 giai đoạn phát triển rồi 30 giai đoạn đánh giá; [[seasonal-naive|seasonal naive]], ETS, auto-ARIMA, Prophet, LSTM [[global-model|huấn luyện chung]] với ít nhất 3 seed; lưu dự báo từng ngày; dựng bản đồ từ kho dự báo."
+      },
+      {
+       "title": "Tầng 2, chương đọc bài (RQ4), nếu cổng đọc bài đạt",
+       "text": "40–60 bài so sánh đủ ba mô hình, sáu biến lõi; học viên mã hoá trước, AI mã hoá mù sau."
+      },
+      {
+       "title": "Tầng 3, nhánh tune lệch (tuỳ chọn; bắt buộc trong kịch bản \"Dừng / Đạt\")",
+       "text": "170 chuỗi, 13 giai đoạn, LSTM nhỏ huấn luyện riêng từng chuỗi, năm cách tune."
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Chi tiết ba tầng",
+     "blocks": [
+      "**Tầng 1.**",
+      {
+       "type": "ul",
+       "items": [
+        "Chuỗi: rút ngẫu nhiên có ghi hạt giống từ các chuỗi có bán ở ít nhất ba phần tư số ngày trong 365 ngày trước T0 (ngưỡng chốt ở ngày 1), mỗi mặt hàng một cửa hàng. Không chọn \"bán chạy nhất\": cách đó nhìn trước tương lai. 70 chuỗi cửa hàng × ngành hàng khớp mô hình trực tiếp ở cấp đó.",
+        "Thời gian: kỳ kiểm thử 28 ngày, không chồng. Hai đoạn 28 ngày cuối của M5 khoá lại, chỉ mở một lần để mô tả. Kiểm nhanh: 34 × 28 = 952 ngày; cộng 365 ngày huấn luyện là 1,317 ngày, nằm gọn trong 1,941 − 56 = 1,885 ngày.",
+        "Bản đồ: số chuỗi (1, 10, 100, 300, 600), số giai đoạn (1, 4, 13, 30), thước đo (MASE, RMSE, MAPE), cách gộp (trung bình, trung vị). Nghiên cứu nhiều giai đoạn rút ngẫu nhiên trong 30.",
+        "Phân tầng theo đặc trưng chuỗi (độ dài, tỉ lệ số 0, độ mạnh mùa vụ, cấp gộp); đây cũng là cách kiểm lời giải thích cạnh tranh của Mutungi và Lyhagen (2026)."
+       ]
+      },
+      "**Tầng 2.**",
+      {
+       "type": "ul",
+       "items": [
+        "Sáu biến lõi: số chuỗi; số giai đoạn kiểm tra và độ dài kỳ kiểm thử; có báo seed hoặc lặp lại không; thước đo; mô hình được tuyên bố thắng; kết quả từng cặp theo bảng sai số. Biến tuỳ chọn: bộ dữ liệu, tần suất, độ dài chuỗi, baseline naive, mô hình nào được tune và thử bao nhiêu cấu hình, cách LSTM dự báo, cờ \"mô hình do tác giả đề xuất\", có xử lý hết hàng không.",
+        "Mỗi mã kèm câu trích và số trang; báo đồng thuận thô, [[cohens-kappa|kappa]], và với biến hiếm, số bài hai bên cùng ghi \"có\".",
+        "RQ4 chỉ nói \"bài này nằm ở vùng thiết kế nào\", không nói \"bài này sai\", vì các bài trải nhiều lĩnh vực và phần lớn là chuỗi tháng hoặc năm ngắn."
+       ]
+      },
+      "**Tầng 3.**",
+      {
+       "type": "ul",
+       "items": [
+        "70 chuỗi cửa hàng × ngành hàng và 100 chuỗi sản phẩm, 13 giai đoạn. Năm cách tune: không tune; mọi mô hình cùng tune trên [[validation-set|validation]]; chỉ LSTM tune trên validation; chỉ LSTM chọn theo [[test-set|tập kiểm thử]]; mọi mô hình chọn theo tập kiểm thử. 4 cấu hình mỗi mô hình.",
+        "Hai đối chứng: chia 6 seed của cùng một cấu hình thành hai nửa; \"chọn theo tập kiểm thử\" giữa các seed của một cấu hình. Nhánh chọn theo tập kiểm thử ghi rõ là lặp lại thí nghiệm của Gul (2026). Chỉ bắt đầu khi tầng 1 xong trước tuần 13."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "evaluation",
+     "toc": "Evaluation",
+     "text": "Mốc so sánh, thước đo và kiểm định"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**[[baseline|Mốc so sánh]].** Seasonal naive và ETS luôn có mặt; trong lần chạy thử ETS tốt hơn cả ba mô hình (MASE 0.853), và luận văn phải báo thẳng điều đó.",
+      "**Chia theo thời gian ([[rolling-origin|rolling-origin]]), chống [[data-leakage|rò rỉ]].** Hai kiểm thử tự động, có một [[positive-control|đối chứng dương]].",
+      "**Tune cân.** Prophet và LSTM mỗi mô hình một lưới 4 cấu hình ghi trước, chọn trên cùng 4 giai đoạn phát triển; auto-ARIMA và ETS tự chọn dạng mô hình bên trong (ngoại lệ, ghi rõ).",
+      "**Thước đo.** Chính: MASE; phụ: RMSE, [[wape|WAPE]]; MAPE chỉ dùng trong bản đồ.",
+      "**Kiểm định.** Đơn vị suy luận là giai đoạn kiểm tra; mỗi cặp nhận một trong ba hạng."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Chi tiết đánh giá",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**Chống rò rỉ.** Chuẩn hoá chỉ ước lượng trên phần huấn luyện của từng giai đoạn; [[hyperparameter|siêu tham số]] chỉ chọn trên 4 giai đoạn phát triển; LSTM [[early-stopping|dừng sớm]] bằng phần cuối của tập huấn luyện. Kiểm thử 1: đổi dữ liệu sau ngày dừng thì dự báo không được đổi. Kiểm thử 2 (đối chứng dương): cố ý cho mô hình thấy dữ liệu tương lai, đường ống phải đo được sai số giảm giả tạo.",
+        "**Thước đo.** MASE chia sai số cho sai số của seasonal naive trên 365 ngày trước T0, cố định cho mọi giai đoạn, gộp bằng tỉ số hai trung bình; trên một chuỗi, xếp hạng theo MASE trùng xếp hạng theo [[mae|MAE]] vì mẫu số là hằng số. MAPE chỉ tính trên ngày có bán. Dự báo âm cắt về 0 cho mọi mô hình, báo số giá trị bị cắt; kỳ kiểm thử toàn số 0 giữ nguyên. Ghi trước vì trong lần chạy thử, đổi cách xử lý dự báo âm đã làm chênh lệch ARIMA–Prophet đổi từ −9.7% thành −5.1%.",
+        "**Kiểm định.** [[confidence-interval|Khoảng tin cậy]] t trên 30 giá trị $d_o$ và [[permutation-test|phép hoán vị]] đổi dấu; [[holm-correction|hiệu chỉnh Holm]] trên ba cặp. Lý do: mọi chuỗi chung một kỳ kiểm thử nên không độc lập; một lần đo trên M5 cho thấy khoảng \"95%\" tính bằng cách [[bootstrap|lấy mẫu lại]] theo chuỗi chỉ phủ 70–78%.",
+        "**[[autocorrelation|Tự tương quan]].** Hai giai đoạn liền nhau dùng chung gần hết dữ liệu huấn luyện; báo hệ số tự tương quan bậc 1 của $d_o$, làm độ nhạy với cỡ mẫu hiệu dụng $m(1-\\rho)/(1+\\rho)$.",
+        "**\"Không phân định\" khác \"tương đương\".** Muốn nói hai mô hình tương đương thì cần [[equivalence-test|kiểm định tương đương]] với biên ghi trước (ví dụ ±1%, do học viên chốt).",
+        "**Kiểm định \"thông thường\" để đếm kết luận sai của nghiên cứu nhỏ.** Nhiều chuỗi: [[wilcoxon-test|Wilcoxon]] ghép cặp trên các ô chuỗi × giai đoạn, coi các ô độc lập, mức 0.05. Một chuỗi: [[diebold-mariano|Diebold–Mariano]] trên sai số theo ngày của các kỳ kiểm thử, mức 0.05. Cả hai ghi trước. Có lý do để nghi kiểu kiểm định này dễ báo nhầm: hai seed của cùng một LSTM bị Wilcoxon trong từng giai đoạn báo \"khác có ý nghĩa\" ở 9 trên 16 giai đoạn."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "gates",
+     "toc": "Gates & decisions",
+     "text": "Hai cổng và bảng quyết định"
+    },
+    "Hai cổng độc lập, ghi trước khi chạy, không đổi sau khi thấy số. **Cổng thí nghiệm** (quy tắc đã thử bằng mô phỏng trên số liệu chạy thử): một cặp \"đạt\" khi đủ các điều kiện sau.",
+    {
+     "type": "ol",
+     "items": [
+      "(a) Dao động của chênh lệch giữa các giai đoạn vượt mốc nhiễu, [[p-value|p]] < 0.05.",
+      "(b) Bỏ giai đoạn lệch nhất, vẫn vượt.",
+      "(c) Chênh lệch trung bình nhỏ hơn hai lần dao động.",
+      "(d) Với cặp có LSTM: dao động theo giai đoạn lớn hơn dao động theo seed."
+     ]
+    },
+    "**Đi tiếp:** ít nhất một cặp đạt đủ (cặp không có LSTM chỉ cần a–c). **Ở giữa:** có cặp chỉ trượt (b). **Dừng:** mọi trường hợp còn lại.",
+    {
+     "type": "viz",
+     "id": "viz-gate-check",
+     "title": "Experiment gate on the trial run",
+     "goal": "Thử xem cổng thí nghiệm ra kết luận gì trên lần chạy thử, khi nào nó đổi, và 'dừng' thì dừng vì đâu.",
+     "body": [
+      "Mỗi hàng là một cặp mô hình. Kéo nhiễu seed lên: tới 2.21%, cặp ARIMA–LSTM không còn dao động theo giai đoạn nhiều hơn dao động theo seed, và cổng chuyển sang dừng vì điều kiện (d). Kéo khoảng cách giả định để thấy số giai đoạn cần thay đổi mạnh thế nào. Tab mô phỏng: khi không có dao động thật, quy tắc báo nhầm 'đi tiếp' 1–8% số lần trong mô phỏng; một lần kiểm chứng độc lập ra tới 13%."
+     ],
+     "caption": [
+      "Số của lần chạy thử ở cấp mặt hàng, LSTM huấn luyện ngắn, 2 seed; phân tích làm sau khi xem kết quả. Số giai đoạn cần là ước tính thô, giả định các giai đoạn độc lập; chênh lệch 0.30% có sai số chuẩn khoảng 0.70% nên con số 678 chỉ đúng nếu khoảng cách thật bằng đúng ước lượng.",
+      "Một mô phỏng khác (quy tắc không có (d), mức 0.05, dao động thật đưa vào LSTM) cho tỉ lệ 'đi tiếp' theo độ lớn dao động thật: 0% → 2%; 1.0% → 59%; 1.5% → 96%; 2.0% và 3.0% → 100%.",
+      "Với số liệu của lần chạy thử, hình không bao giờ ra 'Ở giữa': kết luận đó cần một cặp chỉ trượt điều kiện (b), mà cặp duy nhất có thể trượt (b) là ARIMA–Prophet thì luôn trượt cả (c)."
+     ],
+     "alt": "Bảng ba cặp mô hình với bốn điều kiện a đến d, đánh dấu đạt hoặc trượt, số giai đoạn cần và kết luận của cổng."
+    },
+    "**Cổng đọc bài.** Đạt khi lấy được đủ toàn văn, hai bên mã hoá khớp nhau đủ mức, và thời gian mã hoá trung vị không quá 40 phút mỗi bài.",
+    {
+     "type": "details",
+     "summary": "Ba điều kiện của cổng đọc bài, và vế riêng cho biến số giai đoạn",
+     "blocks": [
+      "Đạt khi đủ cả ba; thiếu một là không đạt: (1) ước tính lấy được ít nhất 40 toàn văn đủ điều kiện (ngoại suy từ 40 bài rút thử); (2) trên 20 bài mã hoá theo bộ mã đã sửa, kappa biến \"ai thắng\" từ 0.6, biến số chuỗi trùng từ 80%, và biến số giai đoạn đạt vế riêng bên dưới; (3) thời gian trung vị không quá 40 phút mỗi bài.",
+      "**Vế riêng cho biến số giai đoạn kiểm tra.** Trong 20 bài phải có ít nhất 3 bài dùng hơn một giai đoạn (khung mẫu không đủ thì chủ động thêm các bài như vậy, ghi rõ là mẫu làm giàu), và hai bên cùng nhận ra đủ các bài đó; không đủ 3 bài thì điều kiện (2) không đạt. Lý do: 21 trên 22 bài thử chỉ dùng một giai đoạn và 10 trên 10 bài mã hoá lại đều là \"không\", nên đồng thuận thô gần như không thể trượt; một mục trong kho của Gul đồng thuận 92.6% mà kappa −0.04. Biến này là trục của bản đồ mà RQ4 đặt bài lên, nên không bỏ được."
+     ]
+    },
+    "**Thời điểm.** Hết tuần 2: áp cả hai cổng lên kết quả pilot, ra **quyết định tạm**; kết quả cổng đọc bài lúc này là kết quả cuối của cổng đó. Hết tuần 6: áp lại cổng thí nghiệm lên lần chạy xác nhận, ra **quyết định cuối**, cũng là hạn chót chuyển hướng. Hai lần khác nhau thì theo tuần 6.",
+    {
+     "type": "table",
+     "sheet": true,
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Experiment gate (week 6)",
+      "Reading gate (week 2)",
+      "Action"
+     ],
+     "sheetStyle": "--k-sheet-max: none",
+     "rows": [
+      [
+       "Đi tiếp hoặc Ở giữa",
+       {
+        "text": "Đạt",
+        "label": "Reading gate (week 2)"
+       },
+       {
+        "text": "Đủ RQ1–RQ4; nhánh tune lệch tuỳ chọn. Nếu \"Ở giữa\": báo rõ kết quả phụ thuộc một giai đoạn lệch",
+        "label": "Action"
+       }
+      ],
+      [
+       "Đi tiếp hoặc Ở giữa",
+       {
+        "text": "Không đạt",
+        "label": "Reading gate (week 2)"
+       },
+       {
+        "text": "Bỏ RQ4; còn RQ1–RQ3",
+        "label": "Action"
+       }
+      ],
+      [
+       "Dừng",
+       {
+        "text": "Đạt",
+        "label": "Reading gate (week 2)"
+       },
+       {
+        "text": "Thu hẹp: RQ2 vùng ít chuỗi, RQ4, nhánh tune lệch **bắt buộc**; ghi rõ là kịch bản yếu hơn",
+        "label": "Action"
+       }
+      ],
+      [
+       "Dừng",
+       {
+        "text": "Không đạt",
+        "label": "Reading gate (week 2)"
+       },
+       {
+        "text": "Sang dự phòng nếu qua hai phép kiểm; không qua thì thu hẹp: RQ2 vùng ít chuỗi, nhánh tune lệch bắt buộc, sàn",
+        "label": "Action"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Ngoài bảng",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Tuần 2 ra \"Dừng\" **và** cổng đọc bài \"Không đạt\": tuần 3–6 vẫn làm kế hoạch chính, dành tối đa một ngày mỗi tuần chuẩn bị dự phòng (tải dữ liệu, tìm công trình mới, phác bản ghi trước của dự phòng). Nếu cổng đọc bài \"Đạt\" thì không cần chuẩn bị dự phòng.",
+        "Cổng đọc bài \"Không đạt\": bỏ RQ4 ngay, dồn giờ đọc sang học mô hình và chỉnh LSTM.",
+        "Máy chạy không nổi: thu hẹp (ít chuỗi, ít seed), không chuyển hướng."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "viz",
+     "id": "viz-decision-gates",
+     "title": "Decision explorer",
+     "goal": "Chọn kết quả của hai cổng để thấy kế hoạch đi tiếp thế nào.",
+     "caption": "Bảng ghi trước khi chạy; kết quả rơi vào ô nào thì làm theo ô đó. Hạn tính theo ngày bắt đầu ở hình lộ trình.",
+     "alt": "Bộ chọn kết quả hai cổng và danh sách câu hỏi nghiên cứu còn lại."
+    },
+    {
+     "type": "h3",
+     "id": "pilot",
+     "toc": "Pilot",
+     "text": "Pilot hai tuần"
+    },
+    "Giả định quan trọng nhất cần kiểm: ở cấp sản phẩm × cửa hàng, có ít nhất một cặp vừa sát nhau vừa dao động giữa các giai đoạn nhiều hơn mốc nhiễu và nhiều hơn nhiễu seed. Buổi sáng làm thí nghiệm, buổi chiều đọc bài; dùng lại script chạy mô hình và hàm tiêu chí dừng của lần chạy thử. Ngày 2 và 3 là phần nặng nhất; nếu trượt, kéo sang ngày 6–7, tiêu chí không đổi.",
+    {
+     "type": "details",
+     "summary": "Lịch từng ngày (ngày 1 = thứ Hai 21/12/2026)",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Day",
+        "Morning: experiment",
+        "Afternoon: reading",
+        "Output"
+       ],
+       "sheetStyle": "--k-sheet-max: none",
+       "rows": [
+        [
+         "1",
+         {
+          "text": "Chốt năm quyết định; commit 1 của bản ghi trước. Đọc và lưu Rules của M5; đếm lại các số đếm tài liệu. Dựng môi trường; chạy seasonal naive, ETS, auto-ARIMA trên 4 giai đoạn phát triển",
+          "label": "Morning: experiment"
+         },
+         {
+          "text": "Đếm số toàn văn lấy được trong 40 bài rút ngẫu nhiên; viết bộ mã bản 1 (sáu biến lõi) rồi đóng băng; mã hoá 3 bài có bấm giờ",
+          "label": "Afternoon: reading"
+         },
+         {
+          "text": "Commit 1; bảng sai số ba mô hình cổ điển; số đếm toàn văn",
+          "label": "Output"
+         }
+        ],
+        [
+         "2",
+         {
+          "text": "Prophet (4 cấu hình) và LSTM (cấu hình mặc định, huấn luyện ngắn) trên 4 giai đoạn phát triển; chọn cấu hình Prophet; hai kiểm thử rò rỉ; đo thời gian (Prophet, LSTM ngắn, một lần LSTM huấn luyện đủ); commit 2, đóng băng mã. Qua đêm: seasonal naive, ETS, auto-ARIMA, Prophet trên 30 giai đoạn đánh giá",
+          "label": "Morning: experiment"
+         },
+         {
+          "text": "Mã hoá 3 bài",
+          "label": "Afternoon: reading"
+         },
+         {
+          "text": "Commit 2; bảng năm mô hình trên giai đoạn phát triển; thời gian chạy",
+          "label": "Output"
+         }
+        ],
+        [
+         "3",
+         {
+          "text": "LSTM (mặc định, huấn luyện ngắn) 3 seed trên 30 giai đoạn đánh giá; lưu mọi dự báo",
+          "label": "Morning: experiment"
+         },
+         {
+          "text": "Mã hoá 4 bài (đủ 10); AI mã hoá mù 10 bài đó, chưa mở kết quả",
+          "label": "Afternoon: reading"
+         },
+         {
+          "text": "Kho dự báo thăm dò",
+          "label": "Output"
+         }
+        ],
+        [
+         "4",
+         {
+          "text": "Tính chênh lệch từng cặp, mốc nhiễu 1,000 lần xáo, σ_seed; áp cổng thí nghiệm",
+          "label": "Morning: experiment"
+         },
+         {
+          "text": "Mở nhãn AI; tính đồng thuận, kappa, vế biến hiếm; sửa bộ mã một lần",
+          "label": "Afternoon: reading"
+         },
+         {
+          "text": "Kết quả thăm dò",
+          "label": "Output"
+         }
+        ],
+        [
+         "5",
+         {
+          "text": "Bản đồ sơ bộ. Tìm lại công trình mới ([[osf|OSF]] theo từ khoá, arXiv, Semantic Scholar; Google Scholar nếu vào được)",
+          "label": "Morning: experiment"
+         },
+         {
+          "text": "Ghi biên bản quyết định tạm một trang, commit",
+          "label": "Afternoon: reading"
+         },
+         {
+          "text": "Biên bản",
+          "label": "Output"
+         }
+        ],
+        [
+         "6–10",
+         {
+          "text": "Đệm cho ngày 2–3; đo thời gian LSTM riêng từng chuỗi trên 5 chuỗi",
+          "label": "Morning: experiment"
+         },
+         {
+          "text": "Mã hoá thêm 10 bài (đủ 20, gồm các bài nhiều giai đoạn) theo bộ mã đã sửa; mã hoá lại các biến đã sửa ở 10 bài đầu; AI mã hoá mù lại; tính cổng đọc bài",
+          "label": "Afternoon: reading"
+         },
+         {
+          "text": "Hết tuần 2 (03/01/2027): quyết định tạm; cổng đọc bài chốt",
+          "label": "Output"
+         }
+        ]
+       ],
+       "caption": "Ngày 6–10 là 28/12/2026–01/01/2027; 01/01/2027 là ngày nghỉ, nằm trong phần đệm."
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Bản ghi trước: hai lần commit",
+     "blocks": [
+      "**Commit 1, sáng ngày 1:**",
+      {
+       "type": "ol",
+       "items": [
+        "Năm quyết định.",
+        "RQ1–RQ4, H1–H4; ngưỡng 10 điểm (tạm; báo 5, 10, 15).",
+        "Khối định nghĩa ở trang này, chép nguyên văn.",
+        "Quy tắc chọn chuỗi (hạt giống; ngưỡng ba phần tư số ngày trước T0; mỗi mặt hàng một cửa hàng; cả 70 chuỗi cửa hàng × ngành hàng).",
+        "Bố trí thời gian (T0; 4 giai đoạn phát triển trước 30 giai đoạn đánh giá; 28 ngày, không chồng; huấn luyện 365 ngày; khoá hai đoạn 28 ngày cuối).",
+        "Mô hình: thư viện, phiên bản, chu kỳ mùa; lưới 4 cấu hình của Prophet và của LSTM; auto-ARIMA và ETS tự chọn (ngoại lệ); số seed.",
+        "Thước đo, cách gộp, xử lý số 0 và dự báo âm, MAPE.",
+        "Hai cổng, bảng quyết định, mốc tuần 2 và tuần 6.",
+        "Hai kiểm thử rò rỉ."
+       ]
+      },
+      "**Commit 2, chậm nhất cuối ngày 2, trước lượt chạy qua đêm trên giai đoạn đánh giá:**",
+      {
+       "type": "ol",
+       "items": [
+        "Cấu hình Prophet đã chọn; giao thức chỉnh LSTM (lưới, độ dài huấn luyện tối đa, quy tắc dừng sớm, chọn theo MASE trung bình trên 4 giai đoạn phát triển).",
+        "Kiểm định: đơn vị suy luận, t và hoán vị đổi dấu, Holm, ba hạng, tự tương quan; kiểm định \"thông thường\" cho nghiên cứu nhỏ; biên tương đương nếu dùng.",
+        "Lưới bản đồ và quy tắc ô dùng chung dữ liệu.",
+        "Dự đoán của chính học viên: dao động theo giai đoạn của từng cặp; tỉ lệ trùng ở một chuỗi × một giai đoạn; mức đổi tỉ lệ thắng của LSTM khi đổi RMSE sang MAPE.",
+        "Đoạn tóm tắt mở đầu (bên dưới)."
+       ],
+       "attrs": {
+        "start": "10"
+       }
+      },
+      "Không mở kết quả giai đoạn đánh giá trước commit 2."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Đoạn tóm tắt mở đầu cho bản ghi trước (200 từ)",
+     "blocks": [
+      "Đề tài \"So sánh ARIMA, Prophet và LSTM trong dự báo nhu cầu tiêu dùng ngành bán lẻ\" được nâng cấp: luận văn đo xem kết luận \"mô hình nào tốt hơn\" lặp lại được tới đâu khi đổi giai đoạn kiểm tra, seed, số chuỗi và thước đo. Lý do: có hàng trăm bài so sánh ba mô hình này; trong 22 bài mã hoá thử bằng AI, 21 bài chỉ dùng một giai đoạn kiểm tra. Dữ liệu: M5; \"nhu cầu\" đo bằng doanh số quan sát. Thiết kế: 600 chuỗi sản phẩm × cửa hàng, 70 chuỗi cửa hàng × ngành hàng; 4 giai đoạn phát triển rồi 30 giai đoạn đánh giá, mỗi giai đoạn 28 ngày; thêm seasonal naive, ETS; LSTM ít nhất 3 seed. Đóng góp dự kiến: số đo dao động của kết luận, bản đồ xác suất lặp lại, quy tắc phân bổ công sức đánh giá, bảng 40–60 bài đặt lên bản đồ. Giả thuyết, định nghĩa, tiêu chí dừng ghi trước; một lần chạy xác nhận duy nhất cuối tuần 6. Hai cổng cùng trượt, dự phòng qua hai phép kiểm thì chuyển sang hết hàng; không thì thu hẹp."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "roadmap",
+     "toc": "Roadmap",
+     "text": "Lộ trình 26 tuần"
+    },
+    "Ngày tính cho trường hợp bắt đầu thứ Hai 21/12/2026; tuần chạy từ thứ Hai đến Chủ nhật. Mùng 1 Tết Đinh Mùi là thứ Bảy 06/02/2027, nằm trong tuần 7; tuần đó để nghỉ. Kỳ nghỉ chính thức có thể lấn sang đầu tuần 8; tuần đệm 23 bù phần này.",
+    "Mốc chính: quyết định tạm hết tuần 2 (03/01/2027); quyết định cuối và hạn chuyển hướng hết tuần 6 (31/01/2027); bản đầy đủ hết tuần 22 (23/05/2027); sẵn sàng bảo vệ hết tuần 26 (20/06/2027). Bắt đầu ngày khác thì xem hình bên dưới.",
+    {
+     "type": "details",
+     "summary": "Bảng lộ trình theo ngày (bắt đầu 21/12/2026)",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Week",
+        "Dates",
+        "Work",
+        "Milestone"
+       ],
+       "sheetStyle": "--k-sheet-max: none",
+       "rows": [
+        [
+         "1–2",
+         {
+          "text": "21/12/2026–03/01/2027",
+          "label": "Dates"
+         },
+         {
+          "text": "Pilot",
+          "label": "Work"
+         },
+         {
+          "text": "Quyết định tạm; cổng đọc bài chốt",
+          "label": "Milestone"
+         }
+        ],
+        [
+         "3–6",
+         {
+          "text": "04/01–31/01/2027",
+          "label": "Dates"
+         },
+         {
+          "text": "Học ba mô hình, ETS, đánh giá dự báo; chỉnh LSTM theo giao thức (huấn luyện đủ); lần chạy xác nhận; 1–2 giờ đọc bài mỗi ngày",
+          "label": "Work"
+         },
+         {
+          "text": "**31/01/2027: quyết định cuối; hạn chót chuyển hướng**",
+          "label": "Milestone"
+         }
+        ],
+        [
+         "7",
+         {
+          "text": "01/02–07/02/2027",
+          "label": "Dates"
+         },
+         {
+          "text": "**Nghỉ Tết**",
+          "label": "Work"
+         },
+         {
+          "text": "—",
+          "label": "Milestone"
+         }
+        ],
+        [
+         "8–12",
+         {
+          "text": "08/02–14/03/2027",
+          "label": "Dates"
+         },
+         {
+          "text": "Phân tích RQ1–RQ3; xong mã hoá 40–60 bài và mã hoá lần hai; nháp chương phương pháp từ bản ghi trước",
+          "label": "Work"
+         },
+         {
+          "text": "14/03/2027: kết quả RQ1–RQ3; dữ liệu mã hoá khoá lại",
+          "label": "Milestone"
+         }
+        ],
+        [
+         "13–16",
+         {
+          "text": "15/03–11/04/2027",
+          "label": "Dates"
+         },
+         {
+          "text": "RQ4; nhánh tune lệch nếu kịp (bắt buộc trong kịch bản Dừng / Đạt); hoàn thiện chương phương pháp",
+          "label": "Work"
+         },
+         {
+          "text": "11/04/2027: bảng các bài đặt lên bản đồ",
+          "label": "Milestone"
+         }
+        ],
+        [
+         "17–18",
+         {
+          "text": "12/04–25/04/2027",
+          "label": "Dates"
+         },
+         {
+          "text": "Kiểm tra độ vững; chạy lại toàn bộ từ dữ liệu thô trên môi trường sạch",
+          "label": "Work"
+         },
+         {
+          "text": "25/04/2027: mọi bảng và hình sinh lại được bằng một lệnh",
+          "label": "Milestone"
+         }
+        ],
+        [
+         "19–22",
+         {
+          "text": "26/04–23/05/2027",
+          "label": "Dates"
+         },
+         {
+          "text": "Viết luận văn (chương phương pháp đã có nháp)",
+          "label": "Work"
+         },
+         {
+          "text": "23/05/2027: bản đầy đủ",
+          "label": "Milestone"
+         }
+        ],
+        [
+         "23",
+         {
+          "text": "24/05–30/05/2027",
+          "label": "Dates"
+         },
+         {
+          "text": "**Tuần đệm**",
+          "label": "Work"
+         },
+         {
+          "text": "—",
+          "label": "Milestone"
+         }
+        ],
+        [
+         "24–25",
+         {
+          "text": "31/05–13/06/2027",
+          "label": "Dates"
+         },
+         {
+          "text": "Tự rà soát theo danh sách kiểm; sửa theo góp ý nếu có người đọc thử",
+          "label": "Work"
+         },
+         {
+          "text": "13/06/2027: bản nộp",
+          "label": "Milestone"
+         }
+        ],
+        [
+         "26",
+         {
+          "text": "14/06–20/06/2027",
+          "label": "Dates"
+         },
+         {
+          "text": "Slide, tập trả lời câu hỏi khó",
+          "label": "Work"
+         },
+         {
+          "text": "20/06/2027: sẵn sàng bảo vệ",
+          "label": "Milestone"
+         }
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Quy tắc khi chậm",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Sau hết tuần 6 chỉ thu hẹp, không đổi hướng.",
+        "Chậm thì dùng tuần đệm trước; hết đệm thì cắt theo thứ tự: nhánh tune lệch → quy tắc phân bổ chi tiết (giữ bản đơn giản) → RQ4 → giảm từ 600 xuống 300 chuỗi. Không giảm số giai đoạn kiểm tra. Trong kịch bản Dừng / Đạt, nhánh tune lệch không bị cắt.",
+        "Viết luận văn rút từ 5 xuống 4 tuần vì chương phương pháp đã có nháp từ tuần 8; tuần dư thành tuần đệm 23.",
+        "Mỗi tháng tìm công trình mới một lần, có tìm sổ đăng ký OSF theo từ khoá. Lịch nghỉ Tết chính thức cần kiểm khi được công bố."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "viz",
+     "id": "viz-roadmap",
+     "title": "26-week roadmap with dates",
+     "goal": "Xem lịch thật của kế hoạch theo ngày bắt đầu.",
+     "body": [
+      "Mốc tính theo tuần làm việc: nếu Tết rơi vào sáu tuần đầu, hạn chuyển hướng dời theo một tuần lịch."
+     ],
+     "caption": "Ngày Tết tính theo thiên văn; lịch nghỉ chính thức cần đối chiếu khi được công bố.",
+     "alt": "Biểu đồ Gantt 26 tuần với tuần nghỉ Tết, tuần đệm và các mốc."
+    },
+    {
+     "type": "h3",
+     "id": "compute",
+     "toc": "Compute",
+     "text": "Giờ máy"
+    },
+    "Theo số đo của lần chạy thử (cấp mặt hàng, máy 4 lõi), tầng 1 với 600 chuỗi × 30 giai đoạn cần khoảng 2–7 giờ cho auto-ARIMA, 1–2 giờ cho LSTM 3 seed huấn luyện ngắn, dưới một giờ cho Prophet. Giờ của LSTM huấn luyện đủ chưa ai đo; đo ở ngày 2.",
+    {
+     "type": "details",
+     "summary": "Số đo và giả định",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Mỗi giai đoạn, 300 chuỗi: auto-ARIMA 122–402 giây; ETS khoảng 9 giây; Prophet 20–26 giây trên một lõi; LSTM huấn luyện chung khoảng 42 giây mỗi seed (300 bước).",
+        "23 giây cho 300 chuỗi Prophet là nhanh bất thường (khoảng 0.077 giây mỗi chuỗi); đo lại ở ngày 2.",
+        "Tầng 3: 170 chuỗi × 13 giai đoạn × 15 lần = 33,150 lần huấn luyện (15 = 4 cấu hình × 3 seed, cộng 3 seed thêm cho một cấu hình); 46–92 giờ lõi nếu mỗi lần 5–10 giây, tức khoảng 11.5–23 giờ đồng hồ nếu chạy song song đủ 4 lõi. Con số 5–10 giây chưa ai đo.",
+        "Lần chạy xác nhận chạy lại LSTM (đã chỉnh theo giao thức) và chạy mới cả năm mô hình trên 70 chuỗi cửa hàng × ngành hàng. ETS, auto-ARIMA và Prophet đã chọn cấu hình trên giai đoạn phát triển trước khi chạy giai đoạn đánh giá nên dùng lại kết quả."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "viz",
+     "id": "viz-compute",
+     "title": "Machine-hours budget",
+     "goal": "Ước tính giờ máy cần cho thí nghiệm lõi.",
+     "body": [
+      "Số đo của lần chạy thử là ở cấp mặt hàng với LSTM huấn luyện ngắn. Kéo hệ số LSTM để thấy giờ máy thay đổi thế nào nếu huấn luyện đủ tốn gấp nhiều lần; con số thật đo ở ngày 2 của pilot."
+     ],
+     "caption": "Giờ đồng hồ trên máy 4 lõi. Ngoại suy tuyến tính theo số chuỗi và số giai đoạn; hệ số LSTM và thời gian mỗi lần huấn luyện ở tầng 3 chưa đo; tầng 3 quy từ giờ lõi với giả định dùng đủ 4 lõi.",
+     "alt": "Thanh giờ máy theo từng mô hình với khoảng thấp và cao."
+    },
+    {
+     "type": "h3",
+     "id": "backup",
+     "toc": "Backup",
+     "text": "Phương án dự phòng (đúng một)"
+    },
+    "**\"So sánh ARIMA, Prophet và LSTM khi [[censored-demand|doanh số bị che]] do hết hàng\"**, trên [[freshretailnet-lt|FreshRetailNet-LT]] cộng mô phỏng tồn kho trên M5. Chỉ dùng theo dòng cuối của bảng quyết định, chậm nhất hết tuần 6, và sau hai phép kiểm. Giá trị kỳ vọng của hướng này thấp hơn phương án chính.",
+    {
+     "type": "details",
+     "summary": "Câu hỏi, bằng chứng hai chiều, phép kiểm trước khi chuyển",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**Dữ liệu.** FreshRetailNet-LT: 22,939 chuỗi hàng tươi, cờ hết hàng theo giờ, giấy phép CC BY 4.0; 48.2% số ngày-chuỗi có ít nhất một giờ hết hàng.",
+        "**Câu hỏi lõi** (đề xuất; chốt sau khi kiểm tính mới): khi chấm trên doanh số, [[incumbent-model|mô hình đương nhiệm]] (mô hình đang dùng để đặt hàng) được lợi bao nhiêu, và từ tỉ lệ ngày hết hàng nào thì kết luận đảo?",
+        "**Câu hỏi phụ** (ghi rõ là lặp lại công trình đã có): cách chấm \"chỉ ngày còn hàng\" làm lệch kết luận đến đâu?",
+        "**Bằng chứng thuận.** Một mô phỏng thô trên M5: khi khoảng 20% số ngày bị che và Prophet là đương nhiệm, Prophet vượt ARIMA khoảng 2% trên doanh số dù trên nhu cầu thật kém khoảng 5%; LSTM vẫn đứng đầu trên doanh số. Một thử nghiệm che giả trên FreshRetailNet-LT: cách chấm \"chỉ ngày còn hàng\" lệch 10–32 điểm phần trăm khi hết hàng phụ thuộc nhu cầu.",
+        "**Bằng chứng ngược.** Một lần tính lại độc lập (chưa kiểm lại) cho thấy phần lợi riêng của mô hình đương nhiệm chỉ khoảng 0.3 điểm với ARIMA (0.5–5.6 điểm với Prophet và LSTM). Một kho mã công khai đã nêu đúng luận điểm \"backtest theo doanh số chọn sai mô hình\", trên dữ liệu tổng hợp.",
+        "**Giới hạn.** Mô phỏng trên M5 thuận cho mô hình đương nhiệm (tồn kho bám dự báo từng ngày, không tồn chuyển, không huấn luyện lại trên doanh số bị che), nên độ lệch là mức trần. Thử nghiệm che giả chưa có Prophet và LSTM. \"Nhu cầu thật\" ở cả hai đều dựng bằng mô phỏng.",
+        "**Hai phép kiểm trước khi chuyển.** (1) Chưa có công trình làm đúng câu hỏi lõi; đối chiếu ít nhất với gói dữ liệu năm 2026 về ngưỡng thiếu cầu tối thiểu khi so chính sách bổ sung hàng và kho mã nói trên. (2) Học viên chấp nhận \"nhu cầu thật\" mô phỏng (quyết định 5). Không qua một trong hai: thu hẹp kế hoạch chính, không chuyển.",
+        "**Dùng lại.** Mã chạy mô hình dùng lại được; kho dự báo thì không."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "outputs",
+     "toc": "Outputs",
+     "text": "Kết quả cần tạo ra"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "Bảng xếp hạng tham chiếu của năm mô hình, kèm khoảng tin cậy của chênh lệch giữa hai mô hình đứng đầu; nói thẳng khi không phân định được.",
+      "Bảng dao động theo giai đoạn và theo seed cho ba cặp; bản đồ xác suất lặp lại và tỉ lệ kết luận sai; quy tắc phân bổ công sức đánh giá; bảng 40–60 bài trên bản đồ (nếu cổng đọc bài đạt).",
+      "Mã nguồn, bản ghi trước và dữ liệu mã hoá được công khai."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Công khai đến đâu; phần nào là Data Science, phần nào là kỹ nghệ phần mềm",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Kho dự báo chỉ công khai nếu điều khoản của M5 cho phép, và không kèm sai số từng ngày, vì từ dự báo cộng sai số suy ra được số bán thật.",
+        "**Data Science:** định nghĩa đại lượng và mốc nhiễu; suy luận theo giai đoạn kiểm tra; thiết kế lấy mẫu lại; bộ mã có đo độ tin cậy. Tri thức mới là các con số và quy tắc, không phải công cụ.",
+        "**Chỉ là kỹ nghệ phần mềm:** tải dữ liệu, điều phối các lần chạy, kho dự báo, hạ tầng tái lập."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "decisions",
+   "level": 1,
+   "title": "Năm quyết định chốt ở ngày 1",
+   "toc": "Day-1 decisions",
+   "blocks": [
+    "Học viên tự quyết mọi việc, không chờ ai trả lời. Năm điều dưới đây ghi vào [[pre-registration|bản ghi trước]]; mỗi điều có một lựa chọn mặc định, và kế hoạch chạy được với cả hai lựa chọn.",
+    {
+     "type": "table",
+     "sheet": true,
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Decision",
+      "Default"
+     ],
+     "sheetStyle": "--k-sheet-max: none",
+     "rows": [
+      [
+       "**1. Phụ đề**",
+       {
+        "text": "Giữ nguyên tên, không phụ đề; câu hỏi lõi nằm ở mục tiêu và câu đầu của tóm tắt. Chỉ thêm phụ đề nếu không cần thủ tục đổi tên",
+        "label": "Default"
+       }
+      ],
+      [
+       "**2. Chương đọc bài (RQ4)**",
+       {
+        "text": "Giữ, với bộ mã sáu biến lõi; cổng đọc bài quyết định cuối tuần 2",
+        "label": "Default"
+       }
+      ],
+      [
+       "**3. Người mã hoá thứ hai**",
+       {
+        "text": "AI mã hoá mù sau khi học viên mã hoá xong; thêm một người thật mã hoá lại 20 bài nếu tìm được trước tuần 8, không có thì ghi ở phần hạn chế",
+        "label": "Default"
+       }
+      ],
+      [
+       "**4. Chữ \"nhu cầu\"**",
+       {
+        "text": "Định nghĩa ở chương 1: nhu cầu đo bằng doanh số quan sát; mọi kết luận là về dự báo doanh số; phần hạn chế nêu 68.0% số ô bằng 0",
+        "label": "Default"
+       }
+      ],
+      [
+       "**5. Chấp nhận \"nhu cầu thật\" mô phỏng nếu phải sang dự phòng**",
+       {
+        "text": "Chấp nhận, với điều kiện báo kết quả theo ít nhất hai cơ chế [[stockout|hết hàng]] (ngẫu nhiên và phụ thuộc nhu cầu)",
+        "label": "Default"
+       }
+      ]
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Đánh đổi của từng lựa chọn",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Decision",
+        "Trade-off"
+       ],
+       "sheetStyle": "--k-sheet-max: none",
+       "rows": [
+        [
+         "**1. Phụ đề**",
+         {
+          "text": "Không phụ đề: không rủi ro thủ tục, nhưng tên dễ bị hiểu là so sánh thường. Thí nghiệm như nhau ở cả hai cách",
+          "label": "Trade-off"
+         }
+        ],
+        [
+         "**2. Chương đọc bài (RQ4)**",
+         {
+          "text": "Giữ: có lời đáp bằng số cho \"nhiều người làm rồi\", tốn khoảng 13–40 giờ mã hoá (40–60 bài × 20–40 phút). Bỏ: còn lại thí nghiệm thuần",
+          "label": "Trade-off"
+         }
+        ],
+        [
+         "**3. Người mã hoá thứ hai**",
+         {
+          "text": "Người thật làm độ tin cậy vững hơn (ba lượt AI trùng 8/10 ở biến \"ai thắng\" không thay được người); tốn khoảng 7–10 giờ của người đó",
+          "label": "Trade-off"
+         }
+        ],
+        [
+         "**4. Chữ \"nhu cầu\"**",
+         {
+          "text": "Trung thực và đúng thực hành đang được đánh giá (0/22 bài thử xử lý hết hàng)",
+          "label": "Trade-off"
+         }
+        ],
+        [
+         "**5. Chấp nhận \"nhu cầu thật\" mô phỏng nếu phải sang dự phòng**",
+         {
+          "text": "Không chấp nhận: ô \"Dừng / Không đạt\" dẫn về bản thu hẹp thay vì sang dự phòng",
+          "label": "Trade-off"
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "unknowns",
+   "level": 2,
+   "title": "Rủi ro và điều chưa biết",
+   "toc": "Unknowns",
+   "blocks": [
+    "Rủi ro lớn nhất: ở cấp sản phẩm × cửa hàng, với [[lstm|LSTM]] huấn luyện đủ, có thể mọi cặp đều ổn định; luận văn khi đó viết được nhưng mỏng, và cổng thí nghiệm đo đúng rủi ro này. Rủi ro thứ hai: hội đồng có thể không coi \"đo độ lớn\" là đóng góp; chỉ giảm được bằng bảng \"đã biết / còn mở\", dự đoán ghi trước và cách viết đóng góp ở dạng đo.",
+    {
+     "type": "details",
+     "summary": "Bảng điều chưa biết và cách biết",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Unknown",
+        "Why it matters",
+        "How it will be known",
+        "When"
+       ],
+       "sheetStyle": "--k-sheet-max: none",
+       "rows": [
+        [
+         "Kết quả ở cấp sản phẩm × cửa hàng với LSTM huấn luyện đủ",
+         {
+          "text": "Cổng thí nghiệm",
+          "label": "Why it matters"
+         },
+         {
+          "text": "[[pilot|Pilot]], rồi lần chạy xác nhận",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Tuần 2; hết tuần 6",
+          "label": "When"
+         }
+        ],
+        [
+         "Dao động theo [[seed|seed]] ở cấp sản phẩm × cửa hàng",
+         {
+          "text": "Điều kiện (d)",
+          "label": "Why it matters"
+         },
+         {
+          "text": "3 seed trong pilot",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Ngày 4",
+          "label": "When"
+         }
+        ],
+        [
+         "Giờ máy của LSTM huấn luyện đủ, của LSTM riêng từng chuỗi; giờ thật của [[prophet|Prophet]]",
+         {
+          "text": "Lịch tuần 3–6; tầng 3",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Đo ngày 2; đo trên 5 chuỗi ở ngày 6–10",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Tuần 1–2",
+          "label": "When"
+         }
+        ],
+        [
+         "Máy dùng được: có GPU không, chạy qua đêm nhiều ngày được không",
+         {
+          "text": "Cỡ thí nghiệm",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Thử ở ngày 1–2",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Tuần 1",
+          "label": "When"
+         }
+        ],
+        [
+         "Thời gian mã hoá một bài của học viên; [[cohens-kappa|kappa]] với AI",
+         {
+          "text": "Cổng đọc bài",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Bấm giờ; 20 bài",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Tuần 1–2",
+          "label": "When"
+         }
+        ],
+        [
+         "Giấy phép [[m5|M5]]",
+         {
+          "text": "Công khai kho dự báo",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Đọc và lưu Rules",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Ngày 1",
+          "label": "When"
+         }
+        ],
+        [
+         "Các số đếm [[openalex|OpenAlex]] (694, 434, 62, 43)",
+         {
+          "text": "Khung mẫu của chương đọc bài",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Đếm lại",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Ngày 1",
+          "label": "When"
+         }
+        ],
+        [
+         "Công trình chưa thấy (Google Scholar, Scopus, Web of Science chưa tìm)",
+         {
+          "text": "Tính mới",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Tìm ở tuần 1, rồi mỗi tháng",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Tuần 1",
+          "label": "When"
+         }
+        ],
+        [
+         "Tính mới của câu hỏi lõi của dự phòng",
+         {
+          "text": "Có nên chuyển không",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Tìm trước khi chuyển",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Trước hết tuần 6",
+          "label": "When"
+         }
+        ],
+        [
+         "Tự tương quan giữa hai giai đoạn liền nhau",
+         {
+          "text": "Độ tin của kiểm định",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Tính trên lần chạy xác nhận",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Tuần 8–12",
+          "label": "When"
+         }
+        ],
+        [
+         "Quy định của trường về chỉnh tên, tiêu chí chấm",
+         {
+          "text": "Quyết định 1",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Tự tra quy định",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Ngày 1",
+          "label": "When"
+         }
+        ],
+        [
+         "Lịch nghỉ Tết chính thức",
+         {
+          "text": "Lộ trình",
+          "label": "Why it matters"
+         },
+         {
+          "text": "Kiểm khi được công bố",
+          "label": "How it will be known"
+         },
+         {
+          "text": "Trước tuần 7",
+          "label": "When"
+         }
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "origin",
+   "level": 2,
+   "title": "Kế hoạch này đến từ đâu",
+   "toc": "Where this came from",
+   "blocks": [
+    "Kế hoạch qua ba vòng. Vòng 1 chạy thử ba mô hình trên 300 chuỗi cấp mặt hàng × 16 giai đoạn và thử quy tắc dừng bằng mô phỏng. Vòng 2 xét rộng các hướng (đọc khoảng 100 bài, [[stockout|hết hàng]], đổi đề tài) rồi đổi lõi về thí nghiệm, giữ chương đọc 40–60 bài và thêm bản đồ. Vòng 3 soát để định nghĩa, cổng và lịch khớp nhau."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "sources",
+   "title": "Nguồn",
+   "toc": "Sources",
+   "blocks": [
+    "Số liệu chạy thử (300 chuỗi cấp mặt hàng × 16 giai đoạn, LSTM huấn luyện ngắn) và mô phỏng tiêu chí dừng là tài liệu làm việc, chưa công bố.",
+    {
+     "type": "ul",
+     "items": [
+      "Hewamalage và cộng sự (2021), {en|A Look at the Evaluation Setup of the M5 Forecasting Competition}: [arXiv 2108.03588](https://arxiv.org/abs/2108.03588)",
+      "Ma và Fildes (2022), thứ hạng M5 đổi theo giai đoạn kiểm tra: [doi.org/10.1016/j.ijforecast.2021.09.002](https://doi.org/10.1016/j.ijforecast.2021.09.002)",
+      "Qu, Timmermann và Zhu (2024), kiểm định khi các chuỗi phụ thuộc nhau: [doi.org/10.1016/j.ijforecast.2023.08.001](https://doi.org/10.1016/j.ijforecast.2023.08.001)",
+      "Bouthillier và cộng sự (2021), phương sai trong so sánh thuật toán học máy: [arXiv 2103.03098](https://arxiv.org/abs/2103.03098)",
+      "Mutungi và Lyhagen (2026), kết quả LSTM–ARIMA không nhất quán và đặc trưng chuỗi: [doi.org/10.3390/forecast8060119](https://doi.org/10.3390/forecast8060119)",
+      "Bảng xếp hạng và chọn mô hình: [arXiv 2611.31619](https://arxiv.org/abs/2611.31619), [arXiv 2606.24715](https://arxiv.org/abs/2606.24715), [arXiv 2603.16886](https://arxiv.org/abs/2603.16886), [arXiv 2612.12308](https://arxiv.org/abs/2612.12308)",
+      "Roque và cộng sự (2025), {en|Cherry-Picking in Time Series Forecasting}: [arXiv 2412.14435](https://arxiv.org/abs/2412.14435)",
+      "Hewamalage, Ackermann và Bergmeir (2023), lỗi thường gặp khi đánh giá dự báo: [link.springer.com](https://link.springer.com/content/pdf/10.1007/s10618-022-00894-5.pdf)",
+      "Gul (2026), kiểm toán rò rỉ thông tin trong 140 bài: [bản đăng ký OSF](https://doi.org/10.17605/osf.io/5ubdx), [kho mã](https://github.com/DeepStatistix/leakage-audit)",
+      "Bản đăng ký OSF cùng thể loại trong miền bán lẻ: [osf.io/7pkfm](https://osf.io/7pkfm/), [osf.io/p69u3](https://osf.io/p69u3/)",
+      "M5: [kho của ban tổ chức](https://github.com/Mcompetitions/M5-methods), [trang cuộc thi trên Kaggle](https://www.kaggle.com/competitions/m5-forecasting-accuracy)",
+      "FreshRetailNet-LT: [Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-LT), [arXiv 2505.16319](https://arxiv.org/abs/2505.16319)",
+      "Ahn, kho mã thí nghiệm che giả: [github.com/suhoahn-web/censored-demand-tsfm](https://github.com/suhoahn-web/censored-demand-tsfm)",
+      "Zhang và cộng sự (2026), {en|Scientific Reports}: [doi.org/10.1038/s41598-026-81756-8](https://doi.org/10.1038/s41598-026-81756-8)"
+     ]
+    }
+   ]
+  }
+ ]
+}

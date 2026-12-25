@@ -210,6 +210,17 @@ window.HUB = {
       keywords: 'chọn đề tài impact difficulty risk Selector so sánh ứng viên bảng xếp hạng'
     },
     {
+      section: 'master-thesis',
+      href: 'pages/thesis-compass.html',
+      key: 'c',
+      kind: 'Plan',
+      title: 'Thesis Compass',
+      hint: 'Kế hoạch 26 tuần',
+      desc: 'Kế hoạch luận văn so sánh ARIMA, Prophet và LSTM: vì sao chọn hướng này, cổng quyết định sau hai tuần, lộ trình 26 tuần và lập luận khi phân vân.',
+      tags: ['Forecasting', 'Research design', 'Thesis plan'],
+      keywords: 'la bàn kế hoạch luận văn lộ trình chuỗi thời gian dự báo bán lẻ M5 seed pilot hội đồng rủi ro'
+    },
+    {
       section: 'tools',
       href: 'step-planner/',
       key: '4',
