@@ -4716,7 +4716,8 @@
           "**9.35 là gì?** Đặt 1 đồng cho Villa, Villa thắng thì nhận về 9.35 đồng. Trả càng cao là càng ít tin.",
           "**Vì sao chỉ lấy cơ hội của Villa?** Vì Villa là đội thắng thật. Trận hoà thì lấy cơ hội hoà.",
           "**log₂ là gì?** Đếm số lần chia đôi: 50% là 1 lần, 25% là 2 lần, 12.5% là 3 lần. 10.25% là khoảng 3.29 lần.",
-          "**1.45 và 0.72 ở đâu ra?** Trung bình và mức lệch thường của điểm sốc trong 380 trận mùa 2020-21."
+          "**Vì sao dùng log₂?** Đây là cách đo độ bất ngờ của Shannon, người lập ra lý thuyết thông tin (tên gọi: {en|surprisal}). Nó đúng với ba điều ta muốn: chắc chắn xảy ra (100%) thì 0 điểm; càng hiếm điểm càng cao; hai chuyện không liên quan cùng xảy ra thì điểm **cộng lại** (50% và 50% là 25%, 1 + 1 = 2 điểm).",
+          "**1.45 ở đâu ra?** Tính điểm sốc cho cả 380 trận mùa 2020-21, rồi lấy trung bình: 550.53 ÷ 380 = 1.45. Ví dụ Man City thắng West Brom (80.15%) được 0.32 điểm, Leeds thắng Newcastle (49.80%) được 1.01, Villa thắng Liverpool được 3.29. Số 0.72 là mức lệch thường của 380 điểm ấy."
          ]
         }
        ]

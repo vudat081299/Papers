@@ -344,6 +344,11 @@ def strange_matches(m):
     say('shock-worked', *(f'1 ÷ {o} = {p:.4f}' for o, p in zip(odds, one)), ' + '.join(f'{p:.4f}' for p in one) + f' = {sum(one):.4f}',
         f'{one[0]:.4f} ÷ {sum(one):.4f} = {one[0] / sum(one):.4f}', f'−log₂({one[0] / sum(one):.4f}) = **{x:.2f}**')
     say('calc-shock', f'({x:.2f} − {mean:.2f}) ÷ {sd:.2f} = **{zz:.2f}**')
+    ups = m.up[m.season == '2020-21']
+    say('calc-shock', f'{ups.sum():.2f} ÷ {len(ups)} = {ups.mean():.2f}')
+    for i, name in (('2020-21_west_brom_man_city', 'Man City thắng West Brom'), ('2020-21_newcastle_leeds', 'Leeds thắng Newcastle')):
+        u = m.up[m.id == i].iloc[0]
+        say('calc-shock', f'{name} ({100 * 2 ** -u:.2f}%) được {u:.2f}')
     r = m[m.id == '2012-13_southampton_qpr'].index[0]
     row = next(n for n in walk(BY_ID['three-layers']) if 'z shock' in n.get('head', []))['rows'][0]
     check('z của Southampton – QPR', [*z.loc[r].round(2), lamps[r]], [number(v) for v in row[1:]])
