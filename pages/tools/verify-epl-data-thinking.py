@@ -552,7 +552,7 @@ def managers(t, cache):
     inside = swap & (t.groupby('team').season.shift() == t.season)
     zen = Counter(t.d[inside].dt.month)
     check('đổi HLV theo tháng', [[zen[k], month[k]] for k in range(1, 13)], [r[1:] for r in rows(BY_TITLE['Manager changes by month']['rows'])])
-    say('managers-in-january' if 'blocks' in BY_ID['managers-in-january'] else 'hidden-errors', f'Zenodo: {inside.sum()} lần đổi giữa mùa', f'Wikipedia: {len(e)} lần')
+    say('managers-in-january' if 'blocks' in BY_ID['managers-in-january'] else 'hidden-errors', f'{inside.sum()} lần đổi giữa mùa', f'Wikipedia: {len(e)} lần')
 
     # Mỗi trận: lần đổi gần nhất trước trận, trong cùng một đợt liền mạch ở Premier League.
     at = {s: i for i, s in enumerate(SEASONS)}
@@ -594,33 +594,31 @@ def managers(t, cache):
     bars = rows(BY_TITLE['Form breaks tagged "near a manager change"']['rows'])
     check('nhãn "gần lúc đổi HLV" trước, sau khi sửa', [['Before', real, int(old.sum()) - real], ['After', int((close & alarm).sum()), 0]], bars)
 
-    # Chuỗi 5 trận không quá 4 điểm, không chồng nhau.
+    # Đúng cách chọn của notebook nhóm (eda.ipynb): sự kiện = trận mà 5 trận gần nhất trong mùa không quá 4 điểm, cách sự kiện trước ít nhất 10 trận;
+    # xét khoảng cách trước, rồi mới bỏ sự kiện thiếu trận trước hoặc sau. Có thay: ngày trống ghế trong [trận cuối của chuỗi, trận thứ 5 sau đó].
+    left = {k: x.vacancy.fillna(x.appointed).values for k, x in e.groupby(['team', 'season'])}
     runs = []
     for key, g in t.groupby(['team', 'season']):
-        p, c, i = g.pts.values, g.changed.values, 9
-        while i + 10 < len(p):
-            if p[i - 4:i + 1].sum() <= 4:   # c[i + 1]: đổi ngay sau chuỗi; hai cột cuối: không tính, tính tới 3 trận
-                runs.append((key[0] + key[1], p[:i - 4].mean(), p[i + 1:i + 11].mean(), *(float(c[i - 4:i + k].any()) for k in (2, 1, 4)), c[i + 2:i + 11].any()))
-                i += 15
-            else:
-                i += 1
-    d = pd.DataFrame(runs, columns=['key', 'before', 'after', 'swap', 'swap0', 'swap3', 'late'])
-
-    def effect(col):
-        x = np.c_[np.ones(len(d)), d.before, d[col]]
-        inv = np.linalg.inv(x.T @ x)
-        beta = inv @ x.T @ d.after.values
-        resid = d.after.values - x @ beta
-        meat = sum(np.outer(v, v) for ix in d.groupby('key').indices.values() for v in [x[ix].T @ resid[ix]])   # sai số chuẩn gộp theo đội-mùa
-        return beta[2], math.sqrt((inv @ meat @ inv)[2, 2])
-    diff, se = effect('swap')
+        p, day, last = g.pts.values, g.d.values, -10
+        for i in range(4, len(p)):
+            if p[i - 4:i + 1].sum() > 4 or i < last + 10:
+                continue
+            last = i
+            if i >= 9 and i + 10 < len(p):
+                v = left.get(key, np.array([], 'M8[ns]'))
+                runs.append((p[max(i - 14, 0):i - 4].mean(), p[i + 1:i + 11].mean(), float(((v >= day[i]) & (v <= day[i + 5])).any()), p[i - 4:i + 1].sum(), i))
+    d = pd.DataFrame(runs, columns=['before', 'after', 'swap', 'bad', 'idx'])
+    x = np.c_[np.ones(len(d)), d.swap, d.before, d.bad, d.idx]
+    inv = np.linalg.inv(x.T @ x)
+    beta = inv @ x.T @ d.after.values
+    resid = d.after.values - x @ beta
+    diff, se = beta[1], math.sqrt(resid @ resid / (len(d) - x.shape[1]) * inv[1, 1])
     g = d.groupby('swap')[['before', 'after']].agg(['size', 'mean'])
     want = rows(next(n for n in walk(BY_ID['form-breaks']) if 'Points before' in n.get('head', []))['rows'])
     for k, name, row in ((1.0, 'Có thay HLV', want[0]), (0.0, 'Giữ nguyên', want[1])):
         check(f'chuỗi tệ: {name}', [f'{name} ({g.loc[k, ("before", "size")]:.0f})', f'{g.loc[k, ("before", "mean")]:.3f}', f'{g.loc[k, ("after", "mean")]:.3f}'], row)
     span = f'từ {signed(diff - 1.96 * se, 3)} đến {diff + 1.96 * se:.3f}'
-    say('form-breaks', f'{len(d)} chuỗi', f'chênh {signed(diff, 3)} điểm mỗi trận, khoảng tin cậy 95% {span}',
-        f'gồm cả {int(((d.swap == 0) & d.late).sum())} chuỗi mà đội đổi HLV muộn hơn', f'chạy từ {signed(effect("swap0")[0])} xuống {signed(effect("swap3")[0])}')
+    say('form-breaks', f'{len(d)} chuỗi', f'chênh {signed(diff, 3)} điểm mỗi trận, khoảng tin cậy 95% {span}')
     say('quick-review', f'chênh {signed(diff, 3)} điểm mỗi trận', f'khoảng tin cậy {span}')
 
 

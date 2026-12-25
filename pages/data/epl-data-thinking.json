@@ -4765,7 +4765,7 @@
        "deep": true,
        "summary": "Does changing the manager help?",
        "blocks": [
-        "Gọi 5 trận liền trong một mùa được không quá 4 điểm là một chuỗi tệ. Lấy các chuỗi có ít nhất 5 trận trước nó và 10 trận sau nó, không chuỗi nào dính vào 10 trận sau của chuỗi trước: 533 chuỗi, chia hai nhóm:",
+        "Gọi 5 trận liền trong một mùa được không quá 4 điểm là một chuỗi tệ. Lấy các chuỗi có ít nhất 5 trận trước nó và 10 trận sau nó, hai chuỗi cách nhau ít nhất 10 trận: 518 chuỗi, chia hai nhóm:",
         {
          "type": "table",
          "variants": [
@@ -4782,20 +4782,20 @@
          ],
          "rows": [
           [
-           "Có thay HLV (47)",
-           "0.960",
-           "1.145"
+           "Có thay HLV (51)",
+           "1.037",
+           "1.010"
           ],
           [
-           "Giữ nguyên (486)",
-           "1.309",
-           "1.209"
+           "Giữ nguyên (467)",
+           "1.332",
+           "1.223"
           ]
          ],
-         "caption": "Điểm trung bình mỗi trận: trước là từ đầu mùa tới lúc vào chuỗi, sau là 10 trận kế tiếp. Có thay: đổi trong chuỗi hoặc ngay sau chuỗi. Nhóm giữ nguyên gồm cả 79 chuỗi mà đội đổi HLV muộn hơn, trong 10 trận kế tiếp."
+         "caption": "Điểm trung bình mỗi trận: trước là tối đa 10 trận ngay trước chuỗi, sau là 10 trận kế tiếp. Có thay: HLV rời ghế từ trận cuối của chuỗi tới trận thứ 5 sau đó."
         },
-        "Nhìn thì nhóm thay người khá lên. Nhưng họ **vốn đã yếu hơn từ trước**, mà đang ở mức thấp thì hay tự bật lên. Tính cả chuyện đó vào thì chỉ còn chênh +0.073 điểm mỗi trận, khoảng tin cậy 95% từ −0.070 đến 0.217: có thể tệ hơn chút, có thể tốt hơn chút. Đổi cách hiểu chữ \"ngay sau\" (không tính, hay tính tới 3 trận) thì số ấy chạy từ +0.15 xuống −0.03. Chưa kết luận được.",
-        "{.k-chip.k-chip--outline|Side analysis} Phép so này tính riêng từ dữ liệu trận và ngày đổi HLV trên Wikipedia, không nằm trên con đường tới dashboard."
+        "Nhóm thay người **vốn đã yếu hơn từ trước**. Tính cả chuyện đó vào thì chênh −0.096 điểm mỗi trận, khoảng tin cậy 95% từ −0.225 đến 0.033: có thể tệ hơn, có thể tốt hơn. Đổi định nghĩa chuỗi tệ hay lúc thay người đi một chút thì dấu cũng đổi. Chưa kết luận được.",
+        "{.k-chip.k-chip--outline|Notebook only} Phép so này làm trong notebook phân tích, không nằm trên con đường tới dashboard."
        ]
       },
       {
@@ -5787,7 +5787,7 @@
         "**\"From the future\" thì hại gì?** Lấy điểm cuối mùa để đoán trận tháng 8 thì lúc thử rất đúng, đem dùng thật thì hỏng, vì lúc đó chưa có số ấy.",
         "**Sút trúng đích đổi cách đếm, sao vẫn dùng?** Số vẫn khớp với từng trận. So trong cùng một mùa thì cách đếm như nhau.",
         "**Lấy ngày trên Wikipedia có tin được không?** Đã ghim đúng một phiên bản của mỗi trang, nên ai cũng kiểm lại được. Chỗ nào không có thông tin thì ghi \"không biết\", không đoán.",
-        "**Đổi HLV có giúp đội khá lên không?** Chưa kết luận được. Sau chuỗi trận tệ, nhóm đổi người chênh +0.073 điểm mỗi trận (đã tính chuyện họ vốn yếu hơn), nhưng khoảng tin cậy từ −0.070 đến 0.217: con số thật có thể âm, cũng có thể dương.",
+        "**Đổi HLV có giúp đội khá lên không?** Chưa kết luận được. Sau chuỗi trận tệ, nhóm đổi người chênh −0.096 điểm mỗi trận (đã tính chuyện họ vốn yếu hơn), nhưng khoảng tin cậy từ −0.225 đến 0.033: con số thật có thể âm, cũng có thể dương.",
         "**Có phải vắng khán giả làm mất lợi thế sân nhà?** Có thể góp phần. Mùa đó còn dịch bệnh và lịch dày, không tách riêng ra được."
        ]
       }
