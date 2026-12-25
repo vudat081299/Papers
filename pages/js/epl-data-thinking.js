@@ -2,7 +2,8 @@
    Số: pages/data/epl-data-thinking-figures.json. Lời: pages/data/epl-data-thinking.json (goal, caption, alt, texts của từng khối viz).
      xg[mùa] {r, n, p: [xG, bàn, số đội]} · crowd [ngày, khán giả, n | c | l] · ref.all / now {mean, p: [số trận, thẻ mỗi trận, biên dưới, biên trên, 1 nghiêm | −1 nhẹ | 0 | 9 ít trận]}
      lamps {t, s, score, z[5]} · cusum [ngày, đối thủ, sân nhà, hiệu số] · sprt[mùa] chuỗi H D A theo thứ tự trận · ideas [tên, rơi ở rây mấy, 0 = giữ].
-   Mỗi hình: một hàm trong FIG, vẽ lại theo bề rộng thật (V.onResize). */
+   Mỗi hình: một hàm trong FIG, vẽ lại theo bề rộng thật (V.onResize).
+   Nút Focus (thanh trên): ẩn phần đánh dấu attrs {"data-focus": …} trong JSON. out: ẩn; đặt ở h3, h4 thì ẩn tới tiêu đề cùng bậc hoặc tới khối có "in". only: chỉ hiện khi Focus. */
 (function () {
   'use strict';
   var DATA = new URL('../data/epl-data-thinking-figures.json', document.currentScript.src).href;
@@ -55,7 +56,7 @@
       });
       pick(fig, 'data-s', function (v) { cur = v; b.redraw(); });
       b.start();
-      V.legend(fig.querySelector('[data-stage]'), [{ label: 'Teams in a match', kind: 'dot', color: 'c1' }, { label: 'Trend', kind: 'line', color: 'c2' }]);
+      V.legend(fig.querySelector('[data-stage]'), [{ label: 'Teams in a match', kind: 'dot', color: 'c1' }, { label: 'Linear regression', kind: 'line', color: 'c2' }]);
     };
 
     /* ---- Hai luật gắn nhãn đóng cửa ---- */
@@ -274,6 +275,60 @@
       pick(fig, 'data-n', function (v) { cur = +v; b.redraw(); });
       b.start();
     };
+
+    /* ---- Nút Focus ---- */
+    (function () {
+      var KEY = 'epl-data-thinking-focus', btn = Kit.$('[data-focus-toggle]'), art = Kit.$('.k-article'), out = [];
+      if (!btn) return;
+      Kit.$$('[data-focus=out]', art).forEach(function (e) {
+        var lv = /^H([2-6])$/.test(e.tagName) ? +e.tagName[1] : 0, n = e.nextElementSibling;
+        out.push(e);
+        while (lv && n && n.getAttribute('data-focus') !== 'in' && !(/^H[2-6]$/.test(n.tagName) && +n.tagName[1] <= lv)) { out.push(n); n = n.nextElementSibling; }
+      });
+      function pressed() { return btn.getAttribute('aria-pressed') === 'true'; }
+      function isOut(x) { return out.some(function (e) { return e.contains(x); }); }
+      function outHash(hash) {
+        var t = null;
+        try { t = document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { /* hash hỏng */ }
+        return !!t && isOut(t);
+      }
+      function set(on) {
+        out.forEach(function (e) { e.hidden = on; e.toggleAttribute('data-k-toc-skip', on); });
+        Kit.$$('[data-focus=only]', art).forEach(function (e) { e.hidden = !on; });
+        btn.setAttribute('aria-pressed', String(on));
+        Kit.store.set(KEY, on ? '1' : '0');
+        Kit.toc.rebuild();
+      }
+      /* Hình vừa hiện lại còn tự vẽ theo bề rộng: canh lại trong 0.7 giây, dừng ngay khi người đọc tự cuộn. */
+      function hold(el, y) {
+        var end = performance.now() + 700, evs = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+        function stop() { end = 0; evs.forEach(function (n) { removeEventListener(n, stop, true); }); }
+        evs.forEach(function (n) { addEventListener(n, stop, { capture: true, passive: true }); });
+        (function step() {
+          if (performance.now() > end) return stop();
+          var d = el.getBoundingClientRect().top - y;
+          if (Math.abs(d) > 1) scrollBy({ top: d, behavior: 'instant' });
+          requestAnimationFrame(step);
+        })();
+      }
+      function seen(x) { return x.getClientRects().length > 0; }
+      /* Giữ chỗ đang đọc: tiêu đề đang ở đầu màn đứng yên; nó bị ẩn thì tới tiêu đề còn hiện ngay sau. */
+      btn.addEventListener('click', function () {
+        var heads = Kit.$$('h2, h3', art).filter(function (x) { return seen(x) || isOut(x); }), at = -1, top = 0, to;
+        heads.forEach(function (x, i) { if (seen(x) && x.getBoundingClientRect().top < 140) at = i; });
+        if (at >= 0) top = heads[at].getBoundingClientRect().top;
+        set(!pressed());
+        if (at < 0) return;
+        for (to = at; to < heads.length && !seen(heads[to]);) to++;
+        if (to < heads.length) hold(heads[to], to === at ? top : 90);
+      });
+      /* Link tới phần đang ẩn: hiện lại cả trang rồi mới nhảy. */
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest('a[href^="#"]');
+        if (a && pressed() && outHash(a.getAttribute('href'))) set(false);
+      }, true);
+      if (Kit.store.get(KEY) === '1' && !outHash(location.hash)) set(true);
+    })();
 
     var figs = Object.keys(FIG).map(function (id) { return document.getElementById(id); }).filter(Boolean);
     if (figs.length) fetch(DATA).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (D) { figs.forEach(function (f) { FIG[f.id](f, D); }); })
