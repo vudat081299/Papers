@@ -6338,14 +6338,57 @@
       },
       {
        "type": "h3",
-       "text": "3 · Fix three result tables in Gold"
+       "text": "3 · Repair three Gold tables we already had"
       },
       {
        "type": "ul",
        "items": [
-        "**[Trận lạ](#strange-matches):** bỏ xG, chỉ so mỗi trận với các trận cùng mùa.",
-        "**[Phong độ](#form-breaks):** dùng ngày đổi HLV đúng. 1,500 lần báo đổi phong độ, chỉ 99 lần gần lúc đổi HLV.",
-        "**[Sân nhà](#home-advantage):** thêm nhãn khán giả. 22 trên 26 mùa có lợi thế sân nhà."
+        "Nhóm đã có ba bảng kết quả ở Gold, nhưng tính trên dữ liệu còn lỗi. Em sửa code rồi chạy lại, không dựng bảng mới.",
+        {
+         "blocks": [
+          {
+           "type": "inline",
+           "text": "**[Trận lạ](#strange-matches):** sửa cách tính."
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Trước: 20 trong 51 trận lạ dựa vào xG hỏng, và so gộp cả 26 mùa.",
+            "Sau: không dùng xG nữa, chỉ so với các trận cùng mùa."
+           ]
+          }
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "inline",
+           "text": "**[Phong độ](#form-breaks):** cách tính giữ nguyên, thay ngày đổi HLV."
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Trước: 59 trong 87 lần ghi \"gần lúc đổi HLV\" là không có thật.",
+            "Sau: 99 lần, đều có thật."
+           ]
+          }
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "inline",
+           "text": "**[Sân nhà](#home-advantage):** cách tính giữ nguyên, thay nhãn sân đóng cửa."
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Trước: cứ 0 khán giả là đóng cửa, sai 148 trận.",
+            "Sau: gắn nhãn theo lịch, không sai trận nào. Có thêm nhóm sân mở một phần."
+           ]
+          }
+         ]
+        }
        ]
       },
       {
