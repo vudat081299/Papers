@@ -18,6 +18,7 @@
 }
 .k-arch__box > b { color: var(--ink); font-size: var(--fs-sm); font-weight: 650; }
 .k-arch__box > b::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--c, var(--viz-3)); vertical-align: 0; }
+.k-arch__col > .k-arch__box + .k-arch__box { margin-top: var(--s2); }   /* các khối cùng tầng, không có mũi tên nối */
 .k-arch__shape { margin-left: auto; color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); white-space: nowrap; }
 .k-arch__box--io { border-radius: 999px; padding-inline: var(--s4); }
 .k-arch__box--hot { --c: var(--viz-hot); border-color: var(--c); background: var(--viz-hot-soft); }

@@ -1,6 +1,7 @@
 /* pages/js/epl-data-thinking-glossary.js — thuật ngữ riêng của pages/epl-data-thinking.html. Khuôn một mục: common/ui/README.md, mục Glossary. */
 window.GLOSSARY = Object.assign(window.GLOSSARY || {}, {
   'grain': { en: 'Grain', vi: 'Một dòng là gì', short: 'Câu trả lời cho "một dòng của bảng này là một cái gì?": một trận, một đội trong một trận, hay một cầu thủ.' },
+  'medallion': { en: 'Medallion', vi: 'Kiến trúc ba tầng', short: 'Chia kho dữ liệu thành Bronze (giữ nguyên xi), Silver (đã rửa, đã ghép), Gold (bảng trả lời câu hỏi). Tầng sau chỉ làm từ tầng trước.' },
   'xg': { en: 'xG', vi: 'Bàn thắng kỳ vọng', short: 'Cộng độ dễ ăn của mọi cú sút. xG 2.4 nghĩa là với những cơ hội ấy, thường ghi được khoảng 2.4 bàn.' },
   'data-leakage': { en: 'Data leakage', vi: 'Rò rỉ tương lai', short: 'Dùng nhầm thứ mà lúc đó chưa ai biết. Kết quả đẹp trên giấy, dùng thật thì hỏng.', aliases: ['data leakage'] },
   'correlation': { en: 'Correlation', vi: 'Tương quan', short: 'Con số từ −1 đến 1 đo hai thứ có đi cùng nhau không. Gần 0: chẳng liên quan. Gần 1: cùng lên, cùng xuống.' },
