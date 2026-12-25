@@ -95,7 +95,7 @@
       {
        "tone": "leak",
        "label": "Tách riêng hoặc bỏ",
-       "note": "biết trước tương lai, hoặc tự tính lại được"
+       "note": "biết trước tương lai, tự tính lại được, hoặc không dùng"
       }
      ],
      "caption": "Mỗi ô là một cột của file, xếp đúng thứ tự trong file. [Soi từng cột](#viz-columns)"
@@ -113,11 +113,10 @@
    ]
   },
   {
-   "type": "el",
-   "tag": "nav",
+   "type": "mount",
+   "name": "index",
+   "label": "Sections by part",
    "attrs": {
-    "data-k-index": "",
-    "aria-label": "Sections by part",
     "style": "--k-index-reserve: 295px; --k-index-reserve-narrow: 511px"
    }
   },
@@ -405,7 +404,7 @@
           "group": "Shots, fouls, cards",
           "means": "Số cú sút trúng đích của đội nhà: sẽ vào lưới nếu không ai cản.",
           "mark": "warn",
-          "why": "Từ 2013-14 số rơi hơn một phần ba, chắc nguồn đổi cách đếm. Số vẫn khớp với trận nên vẫn dùng, nhưng chỉ so trong cùng mùa.",
+          "why": "Từ 2013-14 số rơi hơn một phần ba, nhiều khả năng do nguồn đổi cách đếm. Số vẫn khớp với trận nên vẫn dùng, nhưng chỉ so trong cùng mùa.",
           "num": true
          },
          {
@@ -413,7 +412,7 @@
           "group": "Shots, fouls, cards",
           "means": "Số cú sút trúng đích của đội khách: sẽ vào lưới nếu không ai cản.",
           "mark": "warn",
-          "why": "Từ 2013-14 số rơi hơn một phần ba, chắc nguồn đổi cách đếm. Số vẫn khớp với trận nên vẫn dùng, nhưng chỉ so trong cùng mùa.",
+          "why": "Từ 2013-14 số rơi hơn một phần ba, nhiều khả năng do nguồn đổi cách đếm. Số vẫn khớp với trận nên vẫn dùng, nhưng chỉ so trong cùng mùa.",
           "num": true
          },
          {
@@ -690,7 +689,7 @@
           "group": "Place, manager",
           "means": "Tên sân.",
           "mark": "warn",
-          "why": "Đổi tên sân ngay từ tháng Một của năm chuyển, sớm nửa mùa. Không câu hỏi nào dùng, nên để yên."
+          "why": "Đổi tên sân ngay từ tháng Một của năm chuyển, sớm tới nửa mùa. Không câu hỏi nào dùng, nên để yên."
          },
          {
           "name": "HomeManager",
@@ -801,17 +800,15 @@
          {
           "name": "CommunityShieldHome",
           "group": "Titles won that season",
-          "means": "Mùa đó đội nhà có vô địch Community Shield không.",
-          "mark": "leak",
-          "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+          "means": "Đội nhà có thắng Community Shield đầu mùa đó không.",
+          "why": "Trận này đá ngay trước vòng 1 nên không lộ tương lai. Bỏ vì không câu hỏi nào dùng.",
           "drop": true
          },
          {
           "name": "CommunityShieldAway",
           "group": "Titles won that season",
-          "means": "Mùa đó đội khách có vô địch Community Shield không.",
-          "mark": "leak",
-          "why": "Kết quả của cả mùa, chép vào mọi trận. Trận vòng 1 đã biết đáp án. Bỏ, không câu hỏi nào dùng.",
+          "means": "Đội khách có thắng Community Shield đầu mùa đó không.",
+          "why": "Trận này đá ngay trước vòng 1 nên không lộ tương lai. Bỏ vì không câu hỏi nào dùng.",
           "drop": true
          },
          {
@@ -1859,7 +1856,7 @@
          "điểm và danh hiệu cuối mùa, phong độ tự tính lại được"
         ]
        ],
-       "caption": "Ba cột phong độ (62 đến 64) không sai, nhưng tự tính lại được nên bỏ."
+       "caption": "Ba cột phong độ (62 đến 64) không sai, nhưng tự tính lại được nên bỏ. Hai cột Community Shield (72, 73) cũng không lộ tương lai, bỏ vì không dùng."
       },
       {
        "type": "callout",
@@ -3031,7 +3028,7 @@
        "items": [
         {
          "kind": "think",
-         "text": "Bóng đá không đổi tính trong một mùa hè. Khả năng cao số xG có thật nhưng **dán nhầm trận**. Thử vài cách ghép lại, không cách nào khớp."
+         "text": "Bóng đá không đổi tính trong một mùa hè. Có thể số xG có thật nhưng bị **dán nhầm trận**, cũng có thể là số bịa. Thử vài cách ghép lại, không cách nào khớp, nên chưa biết nó từ đâu ra."
         },
         {
          "kind": "think",
@@ -3740,7 +3737,7 @@
         ],
         "hint": "Bấm ô có màu để xem vì sao."
        },
-       "caption": "10 trong 20 đội. Cột của đội khách đúng, cột của đội nhà sai cả 20 đội, 15 đội trùng y hệt mùa trước: file **dán nhầm bảng mùa cũ**. Cùng Nottingham mà khi đá sân nhà có 36 điểm, đá sân khách có 65."
+       "caption": "10 trong 20 đội. Cột của đội khách đúng, cột của đội nhà sai cả 20 đội, 15 đội trùng y hệt mùa trước: file **dán nhầm bảng mùa cũ**. Cùng Nottingham mà khi đá sân nhà có 36 điểm, đá sân khách có 65. Đội từng bị trừ điểm (Everton, Nottingham mùa 2023-24) thì điểm chính thức thấp hơn số tự cộng."
       },
       "{.k-chip.k-chip--outline|Not fixed yet} Đã ghi sổ, chưa sửa: bảng tổng kết mùa ở Silver chép thẳng con số từ trận cuối của mỗi đội. Đội nào kết mùa trên sân nhà thì dính số sai: 10 trên 20 đội mùa 2024-25. Không câu hỏi nào đọc cột này. Cần điểm đúng thì tự cộng từ bảng `fact_team_match`.",
       {
@@ -3936,7 +3933,7 @@
          "Sút trúng đích",
          "đổi từ từ",
          {
-          "text": "rơi một phần ba",
+          "text": "rơi hơn một phần ba",
           "mark": "warn"
          },
          "so trong cùng mùa",
@@ -3988,7 +3985,7 @@
           "Cột sai, bỏ đi"
          ],
          "correct": 1,
-         "explain": "xG từ 2019-20 đủ 100% và nằm trong khoảng hợp lý, mà vẫn dán nhầm trận. **Không trống không có nghĩa là đúng.**"
+         "explain": "xG từ 2019-20 đủ 100% và nằm trong khoảng hợp lý, mà không khớp với trận nó đứng cạnh. **Không trống không có nghĩa là đúng.**"
         },
         {
          "type": "quiz",
@@ -4113,7 +4110,7 @@
        "type": "ul",
        "items": [
         "**Tên HLV → BQ-3.** Thấy phong độ gãy, ai cũng hỏi có phải do thay HLV. Đội thay người tháng 11 mà file báo tháng 1 thì kết luận ngược hẳn.",
-        "**xG, sút trúng đích → BQ-1.** Tìm trận có con số khác thường. Số dán nhầm trận thì trận thường bị báo lạ, trận lạ thì bị bỏ sót.",
+        "**xG, sút trúng đích → BQ-1.** Tìm trận có con số khác thường. Số không khớp với trận thì trận thường bị báo lạ, trận lạ thì bị bỏ sót.",
         "**Khán giả → BQ-4.** So trận có khán giả với trận sân trống. Trận sân trống mà ghi có người thì hai nhóm lẫn vào nhau.",
         "**Vòng đấu → BQ-3, BQ-4.** Hai câu này cộng dồn từng trận **theo thứ tự**. Sai thứ tự thì như đọc truyện bị đảo trang.",
         "**Điểm cuối mùa, thứ.** Không câu nào cần, nên cấm dùng là đủ. BQ-2 chỉ cần tên trọng tài và số thẻ nên không dính lỗi nào."
@@ -4280,7 +4277,7 @@
          0
         ]
        ],
-       "caption": "Trước khi sửa, 59 trên 87 câu chuyện \"đổi HLV\" là chuyện không có thật. Tôi còn viết sẵn một danh sách điều phải đạt: trước khi sửa đạt 15, trượt 6; sau khi sửa đạt 22, không trượt điều nào."
+       "caption": "Trước khi sửa, 59 trên 87 câu chuyện \"đổi HLV\" là chuyện không có thật: Wikipedia không ghi lần đổi nào trong 90 ngày quanh ngày mà file báo. Sau khi sửa thì đương nhiên bằng 0, vì nhãn lấy ngày thẳng từ Wikipedia. Tôi còn viết sẵn một danh sách điều phải đạt: trước khi sửa đạt 15, trượt 6; sau khi sửa đạt 22, không trượt điều nào."
       },
       "{.k-chip.k-chip--outline|Gold} Đếm ở bảng `bq3_team_cusum`. Con số đổi là vì tên HLV nhận từ Silver đã đổi.",
       {
@@ -4580,7 +4577,7 @@
        "alt": "26 mùa: 58 người đủ mẫu, 3 nghiêm hơn (một người vì thẻ đỏ), 6 nhẹ hơn, 49 bình thường. Từ 2021-22: 25 người đủ mẫu, 0 nghiêm hơn, 1 nhẹ hơn, 24 bình thường.",
        "texts": {
         "all": "B ít thẻ hơn A mà vẫn vượt biên, vì bắt 561 trận nên biên rất hẹp. C nằm trong biên thẻ vàng nhưng vượt biên thẻ **đỏ**.",
-        "now": "Không ai nghiêm hơn mức chung. Câu trả lời lật lại: không phải vài người lạ, mà **cả giải** đã đổi."
+        "now": "Không ai vượt biên trên. A ở hình kia trông nghiêm phần lớn vì bắt đúng thời **cả giải** rút nhiều thẻ. B thì nghiêm thật: so với trung bình của đúng từng mùa, B vẫn vượt biên."
        }
       },
       "{.k-chip.k-chip--accent|Silver → Gold} Gom `fact_match` theo trọng tài và giai đoạn: 9,880 trận thành 242 dòng ở `bq2_referee_anom`. 82 dòng dưới 20 trận vẫn được giữ, chỉ ghi là chưa đủ mẫu.",
@@ -4590,7 +4587,7 @@
        "text": "Strange people, or a strange era?",
        "toc": "People or era"
       },
-      "Phạm lỗi ít đi mà thẻ nhiều lên. Người bắt hồi đầu những năm 2000 đem so với trung bình 26 mùa thì tự nhiên trông hiền {small|(suy luận)}.",
+      "Phạm lỗi ít đi mà thẻ nhiều lên. Người bắt hồi đầu những năm 2000 đem so với trung bình 26 mùa thì tự nhiên trông hiền. So mỗi trận với trung bình của đúng mùa ấy, số người nhẹ hơn giảm từ 6 xuống 3.",
       {
        "type": "table",
        "variants": [
@@ -4680,7 +4677,7 @@
        "text": "A hole in the method",
        "toc": "Method hole"
       },
-      "Cả 26 mùa có 1,500 lần gãy, chỉ 99 lần nằm gần lúc đổi HLV. Rồi tôi gộp theo đội, và thấy một chỗ hở to:",
+      "Cả 26 mùa có 1,500 lần gãy, chỉ 99 lần nằm gần lúc đổi HLV: 6.6%, mà chọn bừa một trận cũng đã 5.4%. Rồi tôi gộp theo đội, và thấy một chỗ hở to:",
       {
        "type": "chart",
        "chart": "bar",
@@ -4713,14 +4710,14 @@
          33
         ]
        ],
-       "caption": "Không ai \"khá lên\" 109 lần. Arsenal chỉ đơn giản là đội mạnh: mức chuẩn đang là 0 cho mọi đội, nên xô của đội mạnh lúc nào cũng đầy. Đúng ra phải so mỗi đội với **chính họ**. Bản hiện tại chưa sửa."
+       "caption": "Không ai \"khá lên\" 109 lần. Arsenal chỉ đơn giản là đội mạnh: mức chuẩn đang là 0 cho mọi đội, nên xô của đội mạnh lúc nào cũng đầy. Đúng ra phải so mỗi đội với **chính họ**. Ngưỡng 5 cũng quá thấp: xáo ngẫu nhiên thứ tự trận trong từng mùa của mỗi đội, chuông vẫn kêu khoảng 1,500 lần, tức là phần lớn tiếng chuông không phải do phong độ đổi trong mùa. Bản hiện tại chưa sửa."
       },
       {
        "type": "details",
        "deep": true,
        "summary": "Does changing the manager help?",
        "blocks": [
-        "Gọi 5 trận liền được không quá 4 điểm là một chuỗi tệ. Có 518 chuỗi, chia hai nhóm:",
+        "Gọi 5 trận liền trong một mùa được không quá 4 điểm là một chuỗi tệ. Lấy các chuỗi có ít nhất 5 trận trước nó và 10 trận sau nó, không chuỗi nào dính vào 10 trận sau của chuỗi trước: 533 chuỗi, chia hai nhóm:",
         {
          "type": "table",
          "variants": [
@@ -4737,20 +4734,20 @@
          ],
          "rows": [
           [
-           "Có thay HLV (51)",
-           "1.037",
-           "1.010"
+           "Có thay HLV (47)",
+           "0.960",
+           "1.145"
           ],
           [
-           "Giữ nguyên (467)",
-           "1.332",
-           "1.223"
+           "Giữ nguyên (486)",
+           "1.309",
+           "1.209"
           ]
          ],
-         "caption": "Điểm trung bình mỗi trận."
+         "caption": "Điểm trung bình mỗi trận: trước là từ đầu mùa tới lúc vào chuỗi, sau là 10 trận kế tiếp. Có thay: đổi trong chuỗi hoặc ngay sau chuỗi. Nhóm giữ nguyên gồm cả 79 chuỗi mà đội đổi HLV muộn hơn, trong 10 trận kế tiếp."
         },
-        "Nhóm thay người **vốn đã yếu hơn từ trước**. Tính cả chuyện đó vào thì chênh −0.096 điểm mỗi trận. Số thật nằm đâu đó giữa −0.225 và 0.033: có thể tệ hơn chút, có thể tốt hơn chút. Chưa kết luận được.",
-        "{.k-chip.k-chip--outline|Notebook only} Phép so này làm trong notebook phân tích, không nằm trên con đường tới dashboard."
+        "Nhìn thì nhóm thay người khá lên. Nhưng họ **vốn đã yếu hơn từ trước**, mà đang ở mức thấp thì hay tự bật lên. Tính cả chuyện đó vào thì chỉ còn chênh +0.073 điểm mỗi trận, khoảng tin cậy 95% từ −0.070 đến 0.217: có thể tệ hơn chút, có thể tốt hơn chút. Đổi cách hiểu chữ \"ngay sau\" (không tính, hay tính tới 3 trận) thì số ấy chạy từ +0.15 xuống −0.03. Chưa kết luận được.",
+        "{.k-chip.k-chip--outline|Side analysis} Phép so này tính riêng từ dữ liệu trận và ngày đổi HLV trên Wikipedia, không nằm trên con đường tới dashboard."
        ]
       },
       {
@@ -4894,7 +4891,7 @@
          "58.7"
         ]
        ],
-       "caption": "Chỉ mùa 2020-21 rơi dưới 50%: khách thắng 153, chủ nhà thắng 144. Tính theo trận: khán giả bình thường 61.3%, đóng cửa 49.7%."
+       "caption": "Chỉ mùa 2020-21 rơi dưới 50%: khách thắng 153, chủ nhà thắng 144. Tính theo trận: khán giả bình thường 61.3% (riêng 2018-19 đến 2021-22: 57.9%), đóng cửa 49.7%."
       },
       "Dấu vết thứ hai, thẻ vàng mỗi trận:",
       {
@@ -4915,10 +4912,16 @@
        ],
        "rows": [
         [
-         "Có khán giả",
+         "Có khán giả, cả 26 mùa",
          "1.48",
          "1.82",
          "+0.34"
+        ],
+        [
+         "Có khán giả, 2018-19 đến 2021-22",
+         "1.60",
+         "1.76",
+         "+0.16"
         ],
         [
          "Đóng cửa",
@@ -4929,7 +4932,7 @@
          }
         ]
        ],
-       "caption": "Đếm thẳng từ bảng `fact_match` ở Silver."
+       "caption": "Đếm thẳng từ bảng `fact_match` ở Silver. So với các mùa kề bên mới công bằng, vì thẻ cũng đổi theo thời: chênh từ +0.16 xuống −0.03, không phải từ +0.34."
       },
       {
        "type": "h3",
@@ -4991,7 +4994,7 @@
          }
         ]
        ],
-       "caption": "Mùa đó lịch dày hơn, có dịch bệnh, nhiều thứ đổi cùng lúc. Không tách ra được."
+       "caption": "Mùa đó lịch dày hơn, có dịch bệnh, nhiều thứ đổi cùng lúc. Không tách ra được. Lại thêm 92 trận đóng cửa cuối mùa 2019-20: chủ nhà vẫn thắng 59.7%, dù ít trận nên con số còn chao."
       },
       {
        "type": "callout",
@@ -5134,7 +5137,7 @@
         "0": "22 ý, chưa lọc.",
         "1": "**Cột này tin được không?** Rơi 9 ý: xG, tên HLV, khán giả, vòng đấu, và các ý dựa vào cột hỏng.",
         "2": "**Có thật, hay may rủi?** Rơi 1 ý. Sau trận thắng đậm, trận kế hơn 0.59 bàn, nghe hay. Nhưng trận **trước đó** cũng đã hơn 0.56: đội mạnh thì trước sau đều mạnh.",
-        "3": "**Ai dùng nó để quyết gì?** Rơi 5 ý. Thẻ đỏ làm mất 0.58 điểm mỗi trận, rất thật, nhưng ai cũng đã biết phải tránh thẻ đỏ.",
+        "3": "**Ai dùng nó để quyết gì?** Rơi 5 ý. Đội có thẻ đỏ được ít hơn 0.58 điểm mỗi trận, chênh rõ, nhưng ai cũng đã biết phải tránh thẻ đỏ.",
         "4": "**Vừa sức không, xếp vào đâu?** Còn 7 ý, gom trên 6 trang dashboard."
        }
       },
@@ -5215,7 +5218,7 @@
         ],
         [
          "Thẻ phạt đổi cả giải",
-         "0 trên 25 trọng tài vượt biên trên",
+         "0.113 → 0.176 thẻ vàng mỗi lỗi",
          "đừng so với chuyện 20 năm trước"
         ],
         [
@@ -5224,9 +5227,9 @@
          "bỏ ra khi xem lại"
         ],
         [
-         "Phong độ gãy ít dính đổi HLV",
-         "99 trên 1,500 lần",
-         "đừng vội tin \"thay tướng đổi vận\""
+         "Chuông phong độ chưa tin được",
+         "1,500 lần gãy, xáo thứ tự trận vẫn ra ngần ấy",
+         "sửa mức chuẩn và ngưỡng trước, rồi mới bàn chuyện đổi HLV"
         ]
        ]
       },
@@ -5239,7 +5242,7 @@
       {
        "type": "ol",
        "items": [
-        "**BQ-3:** so mỗi đội với chính họ. Đang đo lẫn \"đội mạnh\" với \"đội mạnh lên\".",
+        "**BQ-3:** so mỗi đội với chính họ, và nâng ngưỡng. Đang đo lẫn \"đội mạnh\" với \"đội mạnh lên\", và chuông kêu cả khi không có gì đổi.",
         "**BQ-4:** chạm vạch thì dừng ngay trong bảng. Bảng đang cộng tiếp, dashboard thì đã dừng đúng.",
         "**BQ-2:** biên đang rộng hơn cách tính quen dùng, dễ bỏ sót.",
         "**Cổng:** Silver được ghi xong rồi mới soát. Lỗi bị chặn trước Gold, nhưng đã nằm trong Silver.",
@@ -5395,7 +5398,7 @@
          "type": "ul",
          "items": [
           "Số liệu tính trên 26 mùa đã xong, từ 2000-01 đến 2025-26.",
-          "Dữ liệu trận: file gộp trên Zenodo; tỷ lệ cược: football-data.co.uk; ngày đổi HLV: Wikipedia.",
+          "Dữ liệu trận: [file gộp trên Zenodo](https://zenodo.org/records/22055597); tỷ lệ cược: football-data.co.uk; ngày đổi HLV: Wikipedia.",
           "**(suy luận)**: project chỉ cho thấy việc đã làm, không ghi lý do; lý do đó là phỏng đoán.",
           "Project do một nhóm làm. Lời \"tôi\" là giọng kể dựng lại cho dễ theo."
          ]
@@ -5555,7 +5558,7 @@
        ],
        "caption": "Thứ tự sửa: lỗi nào làm hỏng câu hỏi thì sửa trước. Bronze không bao giờ sửa."
       },
-      "**[Sửa có tác dụng không?](#before-and-after)** Trước khi sửa, 87 lần phong độ gãy bị gắn là \"gần lúc đổi HLV\", trong đó 59 lần không hề có ai đổi. Sau khi sửa còn 99 lần, cả 99 đều có thật.",
+      "**[Sửa có tác dụng không?](#before-and-after)** Trước khi sửa, 87 lần phong độ gãy bị gắn là \"gần lúc đổi HLV\", trong đó 59 lần không hề có ai đổi. Sau khi sửa có 99 lần, cả 99 đều có thật, vì nhãn giờ lấy ngày thẳng từ Wikipedia.",
       {
        "type": "h3",
        "id": "review-gate",
@@ -5568,7 +5571,7 @@
         "**[Luật từ đâu ra](#where-rules-come-from):** 12 luật đầu viết sau khi khám lần một, trước khi dựng Silver. Mỗi lỗi lớn tìm thêm được để lại một luật mới. Giờ cổng soát 21 luật mỗi sáng, 16 đỏ và 5 vàng.",
         "**Đỏ:** lỗi do mình xử lý hỏng, như một trận chép thành hai dòng. Dừng, dashboard giữ bản hôm qua: cũ một ngày nhưng đúng.",
         "**Vàng:** lỗi nhỏ có sẵn ở nguồn, như 3 trận trúng đích nhiều hơn tổng cú sút. Đi tiếp và ghi sổ.",
-        "Vì sao phải tách: lúc đầu lỗi nào cũng đỏ, nên 3 trận ấy chặn cả 9,880 trận."
+        "Vì sao phải tách: lúc đầu gần như luật nào cũng đỏ, nên 3 trận ấy chặn cả 9,880 trận."
        ]
       },
       {
@@ -5598,7 +5601,7 @@
        "items": [
         "**Cách làm:** so số thẻ của từng người với mức chung, có tính số trận đã bắt. Bắt ít trận thì chưa vội phán.",
         "**Kết quả:** tính cả 26 mùa thì 3 người nghiêm hơn, 6 người nhẹ hơn. Chỉ tính từ 2021-22 thì 0 trên 25 người nghiêm hơn.",
-        "**Ý chính:** không phải vài người lạ, mà cả giải đã đổi. Lỗi ít đi (26.17 xuống 21.51 mỗi trận) mà thẻ vàng nhiều lên (2.95 lên 3.79). [Xem lại BQ-2](#strict-referees)"
+        "**Ý chính:** phần lớn không phải do vài người lạ, mà do cả giải đã đổi. Lỗi ít đi (26.17 xuống 21.51 mỗi trận) mà thẻ vàng nhiều lên (2.95 lên 3.79). [Xem lại BQ-2](#strict-referees)"
        ]
       },
       {
@@ -5609,8 +5612,8 @@
        "type": "ul",
        "items": [
         "**Cách làm:** như xô hứng nước có lỗ rò. Mỗi trận đổ vào hiệu số bàn thắng, rò ra 0.5. Đầy tới 5 thì báo phong độ gãy.",
-        "**Kết quả:** 1,500 lần gãy, chỉ 99 lần nằm gần lúc đổi HLV.",
-        "**Chỗ yếu, nên tự nói ra:** Arsenal \"khá lên\" 109 lần, vô lý. Cách này đang lẫn đội mạnh với đội đang mạnh lên. Đúng ra phải so mỗi đội với chính họ. [Xem lại BQ-3](#form-breaks)"
+        "**Kết quả:** 1,500 lần gãy, chỉ 99 lần nằm gần lúc đổi HLV: 6.6%, chọn bừa một trận cũng đã 5.4%.",
+        "**Chỗ yếu, nên tự nói ra:** Arsenal \"khá lên\" 109 lần, vô lý. Cách này đang lẫn đội mạnh với đội đang mạnh lên. Đúng ra phải so mỗi đội với chính họ, và nâng ngưỡng: xáo thứ tự trận, chuông vẫn kêu ngần ấy. [Xem lại BQ-3](#form-breaks)"
        ]
       },
       {
@@ -5656,7 +5659,7 @@
         "**\"From the future\" thì hại gì?** Lấy điểm cuối mùa để đoán trận tháng 8 thì lúc thử rất đúng, đem dùng thật thì hỏng, vì lúc đó chưa có số ấy.",
         "**Sút trúng đích đổi cách đếm, sao vẫn dùng?** Số vẫn khớp với từng trận. So trong cùng một mùa thì cách đếm như nhau.",
         "**Lấy ngày trên Wikipedia có tin được không?** Đã ghim đúng một phiên bản của mỗi trang, nên ai cũng kiểm lại được. Chỗ nào không có thông tin thì ghi \"không biết\", không đoán.",
-        "**Đổi HLV có giúp đội khá lên không?** Chưa kết luận được. Sau chuỗi trận tệ, nhóm đổi người chênh −0.096 điểm mỗi trận, nhưng con số thật có thể âm, cũng có thể dương.",
+        "**Đổi HLV có giúp đội khá lên không?** Chưa kết luận được. Sau chuỗi trận tệ, nhóm đổi người chênh +0.073 điểm mỗi trận (đã tính chuyện họ vốn yếu hơn), nhưng khoảng tin cậy từ −0.070 đến 0.217: con số thật có thể âm, cũng có thể dương.",
         "**Có phải vắng khán giả làm mất lợi thế sân nhà?** Có thể góp phần. Mùa đó còn dịch bệnh và lịch dày, không tách riêng ra được."
        ]
       }

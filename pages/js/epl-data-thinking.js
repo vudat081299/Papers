@@ -41,14 +41,14 @@
       V.ui(fig, { ui: [V.ui.btns(names.map(function (n, i) { return btn('data-s', n, n, !i); })), V.ui.readouts([['r', 'Correlation'], ['n', 'xG values present']])] });
       var b = base(fig, function (w) {
         var s = svg(b.box, w, 300, 'Goals against xG, season ' + cur), f = V.frame(s, { m: { t: 14, r: 14, b: 40, l: 40 } });
-        var x = V.linear([0, 4], [f.x0, f.x1]), y = V.linear([0, 9], [f.y0, f.y1]), P = D.xg[cur].p, n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
-        V.axes(s, { x: x, y: y, frame: f, xTicks: [0, 1, 2, 3, 4], yTicks: [0, 3, 6, 9], xLabel: 'xG in the file', yLabel: 'Goals scored' });
+        var x = V.linear([0, 6], [f.x0, f.x1]), y = V.linear([0, 9], [f.y0, f.y1]), P = D.xg[cur].p, n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0;
+        V.axes(s, { x: x, y: y, frame: f, xTicks: [0, 1, 2, 3, 4, 5, 6], yTicks: [0, 3, 6, 9], xLabel: 'xG in the file', yLabel: 'Goals scored' });
         P.forEach(function (p) {
-          V.el('circle', { cx: x(Math.min(p[0], 4)), cy: y(p[1]), r: 2 + Math.sqrt(p[2]) * 1.1, fill: 'var(--c1)', 'fill-opacity': .32 }, s);
+          V.el('circle', { cx: x(p[0]), cy: y(p[1]), r: 2 + Math.sqrt(p[2]) * 1.1, fill: 'var(--c1)', 'fill-opacity': .32 }, s);
           n += p[2]; sx += p[0] * p[2]; sy += p[1] * p[2]; sxx += p[0] * p[0] * p[2]; sxy += p[0] * p[1] * p[2];
         });
         var k = (n * sxy - sx * sy) / (n * sxx - sx * sx), a = (sy - k * sx) / n;
-        V.el('line', { x1: x(0), y1: y(a), x2: x(4), y2: y(a + 4 * k), stroke: 'var(--c2)', 'stroke-width': 3, 'stroke-linecap': 'round' }, s);
+        V.el('line', { x1: x(0), y1: y(a), x2: x(6), y2: y(a + 6 * k), stroke: 'var(--c2)', 'stroke-width': 3, 'stroke-linecap': 'round' }, s);
         fig.querySelector('[data-k=r]').textContent = D.xg[cur].r.toFixed(3);
         fig.querySelector('[data-k=n]').textContent = D.xg[cur].n + ' / 760';
         b.note(cur === names[0] ? 'good' : 'flat');
