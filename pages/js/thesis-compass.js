@@ -105,7 +105,7 @@
   function emitShared() { shared.subs.forEach(function (f) { f(); }); }
 
   /* =====================================================================
-     Hình 5 — viz-agreement. Tab A: tỉ lệ hai nghiên cứu nhỏ độc lập chọn cùng người đứng đầu (4,000 lần rút mỗi ô).
+     Hình 5 — viz-agreement. Tab A: tỉ lệ hai nghiên cứu nhỏ rút từ cùng lần chạy thử chọn cùng người đứng đầu (4,000 lần rút mỗi ô).
      Tab B: tỉ lệ nghiên cứu nhỏ chọn ARIMA, người dẫn đầu theo ước lượng điểm của tham chiếu 300 × 16. */
   (function () {
     var fig = document.getElementById('viz-agreement');
@@ -119,12 +119,12 @@
       'five|median': { v: [0.228, 0.405, 0.499, 0.519], win: 'ETS 64%, LSTM 35%' }
     };
     var B = [
-      { d: '1 series × 1 period', v: 28.5, ref: 100 / 3, refL: '1 in 3', share: 'one cell of the reference', src: 'Count of cells in the trial run.' },
+      { d: '1 series × 1 period', v: 28.2, ref: 100 / 3, refL: '1 in 3', share: 'one cell of the reference', src: 'Count of cells in the trial run.' },
       { d: '300 series × 1 period', v: 43.8, ref: 50, refL: '1 in 2', share: 'all series', src: 'ARIMA led 7 of 16 periods; a 4,000-draw resample gave 45%.' },
       { d: '50 series × 16 periods', v: 53, ref: 50, refL: '1 in 2', share: 'all periods', src: '4,000-draw resample.' },
       { d: '300 series × 4 periods', v: 58.5, ref: 50, refL: '1 in 2', share: 'all series', src: 'Trial-run count; a 4,000-draw resample gave 56%.' }
     ];
-    var CELL = [['ARIMA', 28.2, 'var(--c1)'], ['Prophet', 33.4, 'var(--c4)'], ['LSTM', 38.5, 'var(--c2)']];
+    var CELL = [['ARIMA', 28.2, 'var(--c1)'], ['Prophet', 33.4, 'var(--c4)'], ['LSTM', 38.4, 'var(--c2)']];
     var st = { tab: 'a', set: 'trio', agg: 'mean' };
     var SETN = { trio: 'Trio', five: 'Five models' }, AGGN = { mean: 'mean MASE', median: 'median MASE', rmsse: 'mean RMSSE' };
     V.ui(fig, {
@@ -154,7 +154,7 @@
       var lab = 'Winner at 100 × 4: ' + row.win, two = lab.length * 6.6 > w - 24, H = two ? 264 : 250;
       var m = { l: 40, r: 16, t: 14, b: two ? 70 : 56 };
       V.clear(paneA);
-      var svg = V.svg(paneA, { w: w, h: H, label: 'Share of times two independent small studies pick the same leader, ' + SETN[st.set] + ', ' + AGGN[st.agg] + ': ' +
+      var svg = V.svg(paneA, { w: w, h: H, label: 'Share of times two small studies from the same trial run pick the same leader, ' + SETN[st.set] + ', ' + AGGN[st.agg] + ': ' +
         DES.map(function (d, i) { return d + ' ' + num(row.v[i], 3); }).join(', ') + '. Winner at 100 × 4: ' + row.win + '.' });
       var x = function (i) { return m.l + (i + 0.5) * (w - m.l - m.r) / 4; };
       var y = V.linear([0, 1], [H - m.b, m.t]);
@@ -232,7 +232,7 @@
         sheet(['Set, aggregation'].concat(DES, ['Winner at 100 × 4']), Object.keys(A).map(function (k) {
           var p = k.split('|');
           return [SETN[p[0]] + ', ' + AGGN[p[1]]].concat(A[k].v.map(function (v) { return num(v, 3); }), [A[k].win]);
-        }), { num: [1, 2, 3, 4], caption: 'Share of times two independent small studies (n series × m periods) pick the same leader.' }),
+        }), { num: [1, 2, 3, 4], caption: 'Share of times two small studies (n series × m periods) from the same trial run pick the same leader.' }),
         sheet(['Design', 'Picks ARIMA', 'Chance line', 'Shares data with the reference'], B.map(function (r) { return [r.d, pct(r.v, 1), r.refL, r.share]; }),
           { num: [1], caption: 'Small study vs. the reference leader. Cell wins at 1 × 1: ' + CELL.map(function (c) { return c[0] + ' ' + pct(c[1], 1); }).join(', ') + '.' })
       ]);
