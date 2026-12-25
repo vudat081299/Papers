@@ -51,7 +51,7 @@ Kit.define('phys-circuit', function (Kit) {
       var W = V.innerW(f.stage, 240, 860), side = W < 520 ? 16 : 40, cw = Math.max(CW, Math.min(150, (W - 2 * side) / d.circuit.w)), w = Math.max(W, cw * d.circuit.w + 2 * side);
       var had = svg && svg.contains(document.activeElement) ? document.activeElement.getAttribute('data-i') : null;
       if (svg) svg.remove();
-      var top = 40, H = top + d.circuit.h * ROW + 52, bot = H - 40, x0 = (w - cw * d.circuit.w) / 2, x1 = w - x0;
+      var top = 40, bot = top + d.circuit.h * ROW + 12, H = bot + (d.battery.internal != null ? 50 : 40), x0 = (w - cw * d.circuit.w) / 2, x1 = w - x0;
       if (d.circuit.w * cw < w * .62) { x0 = w * .19; x1 = w - x0; cw = (x1 - x0) / d.circuit.w; }
       x0 = Math.max(x0 - (side - 12), 10); x1 = w - x0; var pad = (x1 - x0 - cw * d.circuit.w) / 2;
       svg = V.svg(box, { w: w, h: H, label: 'Circuit diagram' });
@@ -126,7 +126,8 @@ Kit.define('phys-circuit', function (Kit) {
       V.el('path', { d: 'M' + (bx - 6) + ',' + (bot - 17) + 'v34', class: 'k-phys-circuit__plus' }, bat); V.el('path', { d: 'M' + (bx + 6) + ',' + (bot - 8.5) + 'v17', class: 'k-phys-circuit__minus' }, bat);
       V.text(text, bx - (r != null ? 14 : 17), bot - 10, '+', { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 15px' }); V.text(text, bx + (r != null ? 14 : 17), bot - 10, '−', { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 15px' });
       V.text(text, bx, bot + (r != null ? 40 : 34), P.unit(d.battery.emf, 'V'), { 'text-anchor': 'middle', class: 'k-t-strong', style: 'font-size: 14px' });
-      volt(x0 + 0, (top + bot) / 2, R.U); volt(x1 - 0, (top + bot) / 2, 0);
+      var tw = P.unit(R.U, 'V').length * 3.7 + 11;      // nửa bề rộng viên: khung hẹp thì đẩy vào trong, không để mép cắt
+      volt(Math.max(x0, tw), (top + bot) / 2, R.U); volt(Math.min(x1, w - tw), (top + bot) / 2, 0);
 
       tab.fill(R.leaves.map(function (n) { return [[P.symH(n.name), n.R ? Kit.h('span', { class: 'k-muted' }, ' ' + P.si(n.R, 'Ω')) : Kit.h('span', { class: 'k-muted' }, ' ' + n.type)], P.num(n.V, 3, 0), P.num(n.I, 3, 0), P.num(n.P, 3, 0)]; }), { on: on == null ? null : R.leaves.indexOf(leaves[on]), pick: function (i) { pick(leaves.indexOf(R.leaves[i])); } });
       function put(k, s) { Kit.$('[data-k=' + k + ']', read).textContent = s; }

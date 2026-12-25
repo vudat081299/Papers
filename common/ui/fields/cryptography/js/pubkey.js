@@ -10,12 +10,12 @@ Kit.define('crypto-pubkey', function (Kit) {
   /* Bảng tính của một dòng */
   function powT(a, e, n, na, ne) {
     var s = X.powSteps(a, e, n);
-    return { cap: ne + ' = ' + N(e) + ' in binary is ' + e.toString(2) + '. Start from ' + na + ', square on every row, multiply in the rows whose bit is 1.', head: ['Bit', 'Square', 'Product so far'],
+    return { cap: ne + ' = ' + N(e) + ' viết nhị phân là ' + e.toString(2) + '. Bắt đầu từ ' + na + ', mỗi hàng bình phương một lần, hàng có bit 1 thì nhân thêm.', head: ['Bit', 'Square', 'Product so far'],
       rows: s.map(function (r) { return { on: r.bit, cells: [String(r.bit), N(r.sq), r.bit ? N(r.acc) : '·'] }; }) };
   }
   function invT(e, phi) {
     var g = X.egcd(phi, e), y = g.y;
-    return { cap: 'Extended Euclid. Last column times ' + N(e) + ' leaves the remainder, mod ' + N(phi) + '. The inverse is ' + N(y) + (y < 0n ? ' + ' + N(phi) + ' = ' + N(X.mod(y, phi)) : '') + '.', head: ['Division', 'Remainder', 'Coefficient'],
+    return { cap: 'Euclid mở rộng: cột cuối nhân ' + N(e) + ' thì ra số dư, theo mod ' + N(phi) + '. Nghịch đảo là ' + N(y) + (y < 0n ? ' + ' + N(phi) + ' = ' + N(X.mod(y, phi)) : '') + '.', head: ['Division', 'Remainder', 'Coefficient'],
       rows: g.rows.map(function (r, i) { var next = g.rows[i + 1]; return { on: r.r === one, cells: [N(r.a) + ' = ' + N(r.q) + '\u00a0·\u00a0' + N(r.b), N(r.r), next ? N(next.y) : '·'] }; }) };
   }
   function mulT(list) { return { cap: '', head: ['Expression', 'Value'], rows: list.map(function (r) { return { on: r[2], cells: [r[0], N(r[1])] }; }) }; }
@@ -79,7 +79,7 @@ Kit.define('crypto-pubkey', function (Kit) {
 
     var list = h('div', { class: 'k-crypto-pubkey__list', role: 'group', 'aria-label': 'Steps' }), det = h('div', { class: 'k-crypto-pubkey__det' });
     f.stage.append(h('div', { class: 'k-crypto-pubkey__in' }, [list, det]));
-    var NOTE = C.NOTE + '. Real keys are hundreds of digits long.', note = h('p', { class: 'k-crypto-pubkey__note', role: 'status' }, NOTE);
+    var NOTE = C.NOTE + '. Khoá thật dài hàng trăm chữ số.', note = h('p', { class: 'k-crypto-pubkey__note', role: 'status' }, NOTE);
     var fields = {}, ctl = V.ui.controls(R.keys.map(function (k) {
       var input = h('input', { class: 'k-input', type: 'text', inputmode: 'numeric', value: String(v[k[0]]), autocomplete: 'off', oninput: read });
       fields[k[0]] = input;

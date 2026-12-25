@@ -48,10 +48,10 @@ Kit.define('crypto-protocol', function (Kit) {
     }
     var rows = S.map(function (s, k) {
       var lo = Math.min(s.a, s.b), hi = Math.max(s.a, s.b), self = !!s.all, many = self && s.all.length > 1, edge = many ? ' is-many' : self ? (lo === 0 ? ' is-first' : lo === n - 1 ? ' is-last' : '') : '';
-      function body() { return [s.name ? h('b', null, C.rich(s.name)) : null, s.items.length ? h('span', { class: 'k-crypto-protocol__items' }, s.items.map(function (t) { return h('span', null, C.rich(t)); })) : null]; }
+      function body() { return [s.name ? h('b', null, [s.sealed ? C.lock() : null, C.rich(s.name)]) : null, s.items.length ? h('span', { class: 'k-crypto-protocol__items' }, s.items.map(function (t) { return h('span', null, C.rich(t)); })) : null]; }
       return h('div', { class: 'k-crypto-protocol__msg ' + (self ? 'is-self' + edge : s.a < s.b ? 'is-r' : 'is-l') + (s.sealed ? ' is-sealed' : ''), role: 'button', tabindex: '0', 'aria-label': 'Step ' + (k + 1) + ', ' + label(s) + ': ' + (s.name || s.items.join(', ')) + (s.sealed ? ', encrypted' : ''),
         style: 'grid-row: ' + (k + 2) + '; grid-column: ' + (many ? '1 / -1' : lo + 1 + ' / ' + (hi + 2)) + '; --m: ' + (hi - lo + 1), onclick: function () { run.set(k); }, onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run.set(k); } } }, [].concat(
-        many ? s.all.map(function (i) { return h('span', { class: 'k-crypto-protocol__box', style: 'grid-column: ' + (i + 1) }, h('span', null, body())); }) : h('span', { class: 'k-crypto-protocol__box' }, [s.sealed ? C.lock() : null, h('span', null, body())]),
+        many ? s.all.map(function (i) { return h('span', { class: 'k-crypto-protocol__box', style: 'grid-column: ' + (i + 1) }, h('span', null, body())); }) : h('span', { class: 'k-crypto-protocol__box' }, [s.sealed && !s.name ? C.lock() : null, h('span', null, body())]),
         self ? null : h('i', { class: 'k-crypto-protocol__line', 'aria-hidden': 'true' }, [wire(s)].concat(P.map(function (p, i) { return p.spy && i > lo && i < hi ? h('span', { class: 'k-crypto-protocol__tap', style: 'left: ' + (i - lo) / (hi - lo) * 100 + '%' }) : null; })))));
     });
     var sheet = h('div', { class: 'k-crypto-protocol__seq', style: '--n: ' + n + '; --rows: ' + (S.length + 2) }, P.map(function (p, i) { return h('i', { class: 'k-crypto-protocol__lane' + (p.spy ? ' is-spy' : ''), 'aria-hidden': 'true', style: 'grid-column: ' + (i + 1) }); })

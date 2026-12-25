@@ -28,7 +28,7 @@ Kit.define('econ-circular', function (Kit) {
     var lean0 = has('top') === has('bottom') ? 0 : has('top') ? 1 : -1;   // chỉ có trên hoặc chỉ có dưới: hàng ngang lệch về phía trống
     var board = E.board(f, box.pic, { h: function (w) { return flat ? 236 : lean0 ? 300 : w < 420 ? 350 : 390; }, label: 'Circular flow', paint: paint });
     function text() {
-      if (!pick) return 'Click a sector to see what comes in and goes out.';
+      if (!pick) return 'Bấm một khu vực để xem dòng vào, dòng ra.';
       if (pick.flow != null) { var q = L[pick.flow]; return q.from + ' → ' + q.to + ': ' + q.label + (typeof q.value === 'number' ? ', ' + amt(q.value) : ''); }
       var s = sum[pick.node];
       return !valued ? pick.node + ': ' + money.filter(function (q) { return q.to === pick.node; }).length + ' money flows in, ' + money.filter(function (q) { return q.from === pick.node; }).length + ' out'

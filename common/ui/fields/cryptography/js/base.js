@@ -57,6 +57,6 @@ Kit.define('crypto-core', function (Kit) {
     el.style.setProperty('--q', q + 'px'); el.style.setProperty('--g', g + 'px');
     return { q: q, g: g };
   };
-  C.NOTE = 'Small numbers, for learning only';
+  C.NOTE = 'Số nhỏ, chỉ để học';
   return C;
 });

@@ -35,6 +35,7 @@
 .k-crypto-protocol__know ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 !important; padding: 0 !important; list-style: none; }
 .k-crypto-protocol__know li { min-width: 0; margin: 0 !important; padding: 2px 7px; border: 1px solid var(--viz-edge); border-radius: 6px; background: var(--viz-bg-2); color: var(--ink); font: 500 12px/1.5 var(--mono); overflow-wrap: anywhere; }
 .k-crypto-protocol__know li.is-new { border-color: color-mix(in oklab, var(--c2) 60%, var(--viz-card)); background: var(--viz-hot-soft); }
+.k-crypto-protocol__box b > .k-crypto-lock, .k-crypto-protocol__know .k-crypto-lock { margin-right: 6px; }
 .k-crypto-protocol__know li.is-sealed { border-style: dashed; color: var(--ink-3); }
 .k-crypto-protocol__know li.is-off { visibility: hidden; }
 /* Bước vừa chọn: gói tin chạy dọc dây, tới nơi thì thẻ mới hiện ra */

@@ -35,7 +35,7 @@ Kit.define('calc-variation', function (Kit) {
     function show(k, on) { off[k] = !on; wrap.classList.toggle('is-no-' + k, !on); facts.classList.toggle('is-hidden', !!(off.signs || off.arrows)); }
     ['signs', 'arrows', 'graph'].forEach(function (k) { show(k, hide.indexOf(k) < 0); });
     var read = V.ui.readouts([['x', 'x'], ['f', 'f(x)'], ['d', 'f′(x)'], ['w', 'Here']]);
-    V.ui(f.fig, { head: [Kit.h('div', { class: 'k-btn-group', role: 'group', 'aria-label': 'Show' }, [ts, ta, tg])], ui: [read] });
+    V.ui(f.fig, { head: [Kit.h('div', { class: 'k-btns', role: 'group', 'aria-label': 'Show' }, [ts, ta, tg])], ui: [read] });
 
     function swap(change) { var a = fn, b = dom; change(); win = yw = null; try { load(); } catch (e) { fn = a; dom = b; load(); throw e; } }
     function load() {

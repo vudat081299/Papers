@@ -61,8 +61,9 @@ Kit.define('bio-cycle', function (Kit) {
         var W = at[i].W, Hh = at[i].H, L = names[i], p = [at[i].x, at[i].y], g = V.el('g', { class: 'k-bio-cyc__s' + tone(s) }, svg);
         f.hot(g, { label: 'Stage ' + (i + 1) + ', ' + s.name + (s.ploidy ? ', ' + WORD[s.ploidy] : ''), pressed: false, x: p[0], y: p[1], w: W, h: Hh, on: function () { go(i); } });
         V.el('rect', { class: 'k-bio-cyc__p', x: p[0] - W / 2, y: p[1] - Hh / 2, width: W, height: Hh, rx: 17 }, g);
-        V.el('circle', { cx: p[0] - W / 2 + 15, cy: p[1], r: 4.5 }, g);
-        L.forEach(function (t, k) { V.text(g, p[0] + 9, p[1] + 4.5 + (k - (L.length - 1) / 2) * 15, t, { 'text-anchor': 'middle' }); });
+        var dot = V.el('circle', { cx: p[0] - W / 2 + 15, cy: p[1], r: 4.5 }, g), T = L.map(function (t, k) { return V.text(g, p[0] + 8.5, p[1] + 4.5 + (k - (L.length - 1) / 2) * 15, t, { 'text-anchor': 'middle' }); });
+        var tw = Math.max.apply(null, T.map(function (t) { return t.getComputedTextLength(); }));      // chấm và chữ cùng nằm giữa viên, theo bề rộng thật của chữ
+        dot.setAttribute('cx', p[0] - (tw + 8) / 2);
         return g;
       });
       paint();

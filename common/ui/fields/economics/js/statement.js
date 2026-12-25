@@ -59,7 +59,7 @@ Kit.define('econ-statement', function (Kit) {
     V.ui(f.fig, { head: f.choice({ label: 'Units', value: false, options: [[false, 'Amounts'], [true, base.label.length > 24 ? 'Percent' : '% of ' + base.label.toLowerCase()]], onChange: function (v) { common = v; paint(); } }), ui: ui });
 
     function say(id) {
-      if (id == null) return 'Click a total to see what goes into it.';
+      if (id == null) return 'Bấm một dòng tổng để xem nó gồm những gì.';
       var r = R[id];
       return [r.label + ' ' + d.periods[0] + ' = ', Kit.h('b', null, r.feeds.map(function (k, i) { var v = R[k].values[0], s = V.fmt(Math.abs(v), digits); return (i ? (v < 0 ? ' − ' : ' + ') : v < 0 ? '−' : '') + s; }).join('') + ' = ' + amount(r.values[0]))];
     }

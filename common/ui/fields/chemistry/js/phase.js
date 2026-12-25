@@ -55,7 +55,7 @@ Kit.define('chem-phase', function (Kit) {
     Kit.$$('dd', out).forEach(function (n) { dd[n.dataset.k] = n; });
     V.ui(f.fig, { ui: [ctl, chips.length ? h('div', { class: 'k-btns k-chem-phase__chips' }, chips) : null, info, out].filter(Boolean) });
 
-    var W = 0, H = 0, svg, x, y, fr, live, names, sT, sP;
+    var W = 0, H = 0, svg, x, y, fr, live, names, nameY, sT, sP;
     function deg(T) { return T == null ? '—' : V.fmt(T - K0, 1) + ' °C'; }
     function read(p) { var c = cross(p); dd.m.textContent = deg(c.melt); dd.b.textContent = deg(c.boil); dd.s.textContent = deg(c.sub); }
     function jump(T, p, i) {
@@ -91,6 +91,7 @@ Kit.define('chem-phase', function (Kit) {
         if (c[2] > 8 && (i < 3 || (fr.x1 - xc > 60 && yc - fr.y1 > 36))) w.forEach(function (s, k) { V.el('tspan', { text: s, x: t.getAttribute('x'), dy: k ? 16 : w.length > 1 ? -8 : null }, t); });
         return t;
       });
+      nameY = names.map(function (t) { return +t.getAttribute('y'); });
       V.marker(svg, 'diamond', X(A[0]), y(A[1]), { r: 5.5, color: 'c3' }); V.marker(svg, 'dot', xc, yc, { r: 5, color: 'c3' });
       V.labels(svg, [{ key: 't', x: X(A[0]), y: y(A[1]), r: 8, text: W < 440 ? 'Triple' : 'Triple point', prefer: ['e', 'se'], color: 'c3' }, { key: 'c', x: xc, y: yc, r: 8, text: W < 440 ? 'Critical' : 'Critical point', prefer: ['s', 'se', 'sw', 'e'], color: 'c3' }], { box: fr });
       svg.style.touchAction = 'pan-y'; svg.classList.add('k-chem-phase__svg');
@@ -109,7 +110,10 @@ Kit.define('chem-phase', function (Kit) {
       V.el('line', { class: 'k-chem-phase__iso', x1: fr.x0, x2: fr.x1, y1: py, y2: py }, live);
       [c.sub, c.melt, c.boil].forEach(function (T) { var q = T == null ? -1 : x(T - K0); if (q >= fr.x0 && q <= fr.x1) V.marker(live, 'ring', q, py, { r: 4, color: 'c2' }); });
       V.marker(live, 'dot', px, py, { r: 6, color: 'c2', halo: true });
-      names.forEach(function (n, i) { n.classList.toggle('is-on', i === k); });
+      names.forEach(function (n, i) {
+        n.classList.toggle('is-on', i === k);
+        if (i < 3 && !n.hasAttribute('transform')) { var m = nameY[i] - 5; n.setAttribute('y', Math.abs(m - py) < 14 ? (m < py ? py - 10 : py + 20) : nameY[i]); }   // tránh vạch áp suất
+      });
     }
     f.draw(function (w) { W = w; H = Math.round(Kit.clamp(w * .58, 300, 400)); paint(); });
     V.hold(out, function (snap) { V.range(25).forEach(function (i) { read(Math.pow(10, Math.log10(P0[0]) + Math.log10(P0[1] / P0[0]) * i / 24)); snap(); }); read(at[1]); });
