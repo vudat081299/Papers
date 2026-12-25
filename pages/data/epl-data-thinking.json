@@ -4550,7 +4550,7 @@
        "label": "Interactive · real data",
        "title": "The six strangest matches in 26 seasons",
        "goal": "Đổi trận và xem đèn nào sáng. Mỗi trận lạ theo một kiểu.",
-       "caption": "Thanh dài là xa mức thường của mùa đó. Vượt vạch đứt ở ±2 thì đèn sáng.",
+       "caption": "Số cạnh mỗi thanh là z của mặt đó, tính như bảng trên. Vượt vạch đứt ở ±2 thì đèn sáng.",
        "alt": "Hạng 1 Arsenal – Leeds 2001-02 sáng đèn thẻ và lỗi; hạng 2 Portsmouth – Reading 2007-08 sáng bàn, trúng đích và quá ít lỗi; hạng 6 Aston Villa – Liverpool 2020-21 sáng bàn, trúng đích và sốc.",
        "texts": {
         "0": "Tỷ số 1–2 chẳng có gì. Nhưng có 57 lỗi, 9 thẻ vàng, 2 thẻ đỏ. Chỉ nhìn tỷ số thì không bao giờ tìm ra.",
@@ -4561,6 +4561,8 @@
         "5": "Chín bàn, và đội thắng chỉ được đoán có khoảng 10% cơ hội."
        }
       },
+      "**Hạng #1 đến #6 xếp theo gì?** Theo điểm chung của trận: bình phương 5 số z, lấy trung bình, rồi lấy căn. Bình phương để z âm cũng tính là lạ. Arsenal – Leeds được **2.70**, cao nhất trong 9,880 trận.",
+      "**Số lấy từ đâu?** Bàn, trúng đích, thẻ, lỗi lấy từ file chính (Zenodo). Riêng độ sốc lấy từ tỷ lệ cược của football-data.",
       "{.k-chip.k-chip--accent|Silver → Gold} Đọc `fact_match` và `fact_match_odds`, cộng số của hai đội, tính z theo từng mùa, ghi ra `bq1_match_outliers`. Không trận nào bị bỏ: vẫn đủ 9,880 dòng, trận lạ chỉ được đánh dấu.",
       {
        "type": "h3",
@@ -4592,7 +4594,7 @@
         {
          "title": "1 · Odds before the match",
          "blocks": [
-          "9.35 nghĩa là đặt 1 đồng cho Villa, Villa thắng thì nhận về 9.35 đồng. Trả càng cao là càng ít tin Villa thắng.",
+          "**Số có sẵn** trong file football-data. 9.35 nghĩa là đặt 1 đồng cho Villa, Villa thắng thì nhận về 9.35 đồng. Trả càng cao là càng ít tin Villa thắng.",
           {
            "type": "table",
            "variants": [
@@ -4623,7 +4625,7 @@
         {
          "title": "2 · One divided by the odds",
          "blocks": [
-          "Lấy 1 chia cho tỷ lệ thì ra phần trăm cơ hội: 1 ÷ 9.35 = 10.7%. Nhưng cộng cả ba lại được 104.4%, dư 4.4%. Đó là tiền lãi của nhà cái.",
+          "**Từ bước này là tự tính**, file không có sẵn. Lấy 1 chia cho tỷ lệ thì ra phần trăm cơ hội: 1 ÷ 9.35 = 10.7%. Nhưng cộng cả ba lại được 104.4%, dư 4.4%. Đó là tiền lãi của nhà cái.",
           {
            "type": "table",
            "variants": [

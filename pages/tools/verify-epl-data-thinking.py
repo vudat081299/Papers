@@ -327,6 +327,7 @@ def strange_matches(m):
     say('strange-matches', f'{n} strange matches', f'{n} trận, {100 * n / len(m):.2f}% của 26 mùa')
     say('results', f'{n} trận')
     top = (z ** 2).mean(axis=1).sort_values(ascending=False).index[:6]
+    say('strange-matches', f'**{math.sqrt((z.loc[top[0]] ** 2).mean()):.2f}**, cao nhất trong {len(m):,} trận')
     for i, f in zip(top, figs['lamps']):
         r = m.loc[i]
         check(f'trận lạ {f["t"]}', [f'{r.HomeTeam} – {r.AwayTeam}', r.season, f'{r.HomeGoal:.0f}–{r.AwayGoal:.0f}', list(z.loc[i].round(2))], [f['t'], f['s'], f['score'], f['z']])
