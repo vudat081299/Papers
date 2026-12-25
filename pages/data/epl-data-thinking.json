@@ -5130,7 +5130,7 @@
        "label": "Interactive · real data",
        "title": "The scale, match by match",
        "goal": "Chọn mùa, kéo số trận. Cán cân chạm vạch nào trước?",
-       "caption": "Cân giữa hai khả năng: chủ nhà thắng 60%, hay chỉ 50% số trận không hoà. Chủ nhà thắng: +0.182. Khách thắng: −0.223. Hoà: đứng yên. Vạch trên +2.89 là \"có lợi thế\", vạch dưới −2.25 là \"không có\". Đường mờ là phần sau khi đã xử xong.",
+       "caption": "Trục dọc (**Evidence**) là tổng điểm cộng dồn từ đầu mùa, bắt đầu từ 0. Cân giữa hai khả năng: chủ nhà thắng 60%, hay chỉ 50% số trận không hoà. Chủ nhà thắng: +0.182. Khách thắng: −0.223. Hoà: đứng yên. Vạch trên +2.89 là \"có lợi thế\", vạch dưới −2.25 là \"không có\". Đường mờ là phần sau khi đã xử xong.",
        "alt": "22 mùa chạm vạch có lợi thế; 2015-16, 2020-21, 2024-25 chạm vạch không có; 2021-22 không chạm vạch nào. Mùa 2020-21 chạm ở trận 25, ngày 27/09/2020.",
        "texts": {
         "home": "Chạm vạch trên trước: **có lợi thế sân nhà**. Có 22 mùa như vậy.",
