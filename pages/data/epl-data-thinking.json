@@ -695,7 +695,7 @@
          {
           "name": "HomeManager",
           "group": "Place, manager",
-          "means": "Huấn luyện viên (HLV) của đội nhà.",
+          "means": "Huấn luyện viên (HLV) của đội nhà. File gốc ghi tên thật, ở đây thay bằng chữ cái: Manager A, B, C…",
           "mark": "bad",
           "why": "File chỉ ghi một tên cho cả năm dương lịch. Đội thay người giữa năm thì nhiều trận bị ghi sai tên. Điền lại tên theo ngày nhậm chức trên Wikipedia.",
           "fixed": "manager (Wikipedia)"
@@ -703,7 +703,7 @@
          {
           "name": "AwayManager",
           "group": "Place, manager",
-          "means": "Huấn luyện viên (HLV) của đội khách.",
+          "means": "Huấn luyện viên (HLV) của đội khách. File gốc ghi tên thật, ở đây thay bằng chữ cái: Manager A, B, C…",
           "mark": "bad",
           "why": "File chỉ ghi một tên cho cả năm dương lịch. Đội thay người giữa năm thì nhiều trận bị ghi sai tên. Điền lại tên theo ngày nhậm chức trên Wikipedia.",
           "fixed": "manager (Wikipedia)"
@@ -976,14 +976,8 @@
           "North",
           "No",
           "Highbury",
-          {
-           "v": "Manager name",
-           "fix": "Manager name"
-          },
-          {
-           "v": "Manager name",
-           "fix": "Manager name"
-          },
+          "Manager A",
+          "Manager B",
           "2",
           "0",
           "WLDWW",
@@ -1085,15 +1079,12 @@
           "No",
           "St Mary’s Stadium",
           {
-           "v": "Old manager",
-           "fix": "New manager",
+           "v": "Manager C",
+           "fix": "Manager D",
            "mark": "bad",
-           "why": "Người mới nhận việc ngày 18/01/2013. Trận này đá 02/03 mà file vẫn ghi người cũ."
+           "why": "File ghi C, đúng ra là D. D nhận việc ngày 18/01/2013, trận này đá 02/03, mà file vẫn ghi người cũ."
           },
-          {
-           "v": "Manager name",
-           "fix": "Manager name"
-          },
+          "Manager E",
           "0",
           "0",
           "LWDLD",
@@ -1188,15 +1179,12 @@
           "No",
           "Tottenham Hotspur Stadium",
           {
-           "v": "New manager",
-           "fix": "Old manager",
+           "v": "Manager F",
+           "fix": "Manager D",
            "mark": "bad",
-           "why": "Người mới nhận việc ngày 20/11/2019. Trận này đá 10/08 mà file đã ghi tên người mới."
+           "why": "File ghi F, đúng ra là D. Trận này đá 10/08/2019, mà F tới 20/11/2019 mới nhận việc."
           },
-          {
-           "v": "Manager name",
-           "fix": "Manager name"
-          },
+          "Manager G",
           "0",
           "0",
           "DLLWL",
@@ -1298,15 +1286,12 @@
           "North",
           "No",
           "Villa Park",
+          "Manager G",
           {
-           "v": "Manager name",
-           "fix": "Manager name"
-          },
-          {
-           "v": "Wrong name",
-           "fix": "Right name",
+           "v": "Manager H",
+           "fix": "Manager I",
            "mark": "bad",
-           "why": "Người này không dẫn dắt đội ở trận đó."
+           "why": "File ghi H, đúng ra là I. H là HLV của Sheffield Wednesday, một đội khác cùng thành phố."
           },
           "0",
           "0",
@@ -1408,15 +1393,12 @@
           "No",
           "St James’ Park",
           {
-           "v": "Wrong name",
-           "fix": "Right name",
+           "v": "Manager J",
+           "fix": "Manager K",
            "mark": "bad",
-           "why": "Người này không dẫn dắt đội ở trận đó."
+           "why": "File ghi J, đúng ra là K. J chỉ làm tạm quyền từ 20/10 đến 08/11/2021, sau khi K nghỉ. Trận này đá 15/08."
           },
-          {
-           "v": "Manager name",
-           "fix": "Manager name"
-          },
+          "Manager L",
           "0",
           "0",
           "WWLWL",
@@ -1520,15 +1502,12 @@
           "South",
           "No",
           "Etihad Stadium",
+          "Manager M",
           {
-           "v": "Manager name",
-           "fix": "Manager name"
-          },
-          {
-           "v": "Wrong name",
-           "fix": "Right name",
+           "v": "Manager N",
+           "fix": "Manager O",
            "mark": "bad",
-           "why": "Người này không dẫn dắt đội ở trận đó."
+           "why": "File ghi N, đúng ra là O. N đã rời Bournemouth từ đầu năm 2021."
           },
           "3",
           "0",
@@ -1679,15 +1658,12 @@
           "South",
           "No",
           "City Ground",
+          "Manager P",
           {
-           "v": "Manager name",
-           "fix": "Manager name"
-          },
-          {
-           "v": "Old manager",
-           "fix": "New manager",
+           "v": "Manager Q",
+           "fix": "Manager R",
            "mark": "bad",
-           "why": "Người này đã rời Brighton từ tháng 5/2024."
+           "why": "File ghi Q, đúng ra là R. Q đã rời Brighton từ tháng 5/2024."
           },
           "0",
           "0",
@@ -1724,7 +1700,7 @@
          "warn": "Use with care"
         }
        },
-       "caption": "Mỗi ô vuông là một cột. **Home** là đội nhà, **Away** là đội khách. Kéo ngang bảng để xem đủ 85 cột. Ô đậm là chỗ sai của đúng trận đó. Tên trọng tài và HLV đã được thay bằng nhãn chung."
+       "caption": "Mỗi ô vuông là một cột. **Home** là đội nhà, **Away** là đội khách. Kéo ngang bảng để xem đủ 85 cột. Ô đậm là chỗ sai của đúng trận đó. **Manager A, B, C…** là HLV: file gốc ghi tên thật, ở đây tôi đổi thành chữ cái để không nêu tên người. Cùng chữ là cùng một người. Trọng tài cũng vậy."
       },
       "Ba màu nghĩa là:",
       {
@@ -2045,12 +2021,12 @@
        "label": "Interactive · real tables",
        "title": "From the source to the dashboard",
        "goal": "Bấm từng chặng, xem dữ liệu đang nằm ở đâu và ai làm việc gì.",
-       "caption": "Số bên phải là số dòng thật của từng bảng, tính trên 26 mùa đã xong.",
-       "alt": "Ba nguồn (Zenodo, Wikipedia, football-data.co.uk) vào ba bảng Bronze giữ nguyên xi. Silver rửa và ghép thành bảng trận, bảng đội trong trận, bảng tổng kết mùa và các bảng tên. Bốn câu hỏi được tính trong phòng chờ, qua cổng kiểm rồi mới thành Gold. Dashboard chỉ đọc Gold.",
+       "caption": "Số bên phải là số dòng thật của từng bảng, tính trên 26 mùa đã xong. **Raw matches** và **Raw odds** cùng 9,880 dòng vì cùng kể về những trận ấy, từ hai nguồn khác nhau. Raw odds có thêm tỷ lệ cược trước trận.",
+       "alt": "Ba nguồn (Zenodo, Wikipedia, football-data.co.uk) vào ba bảng Bronze giữ nguyên xi. Silver rửa và ghép thành bảng trận, bảng đội trong trận, bảng tỷ lệ cược, bảng tổng kết mùa và các bảng tên. Bốn câu hỏi được tính trong phòng chờ, qua cổng kiểm rồi mới thành Gold. Dashboard chỉ đọc Gold.",
        "texts": {
         "0": "Đi từ trái sang phải, như rau từ chợ tới bàn ăn: mua về, rửa, nấu, nếm thử, rồi mới bưng ra. Dagster bấm nút chạy mỗi sáng.",
         "1": "**Bronze: mua về, cất nguyên xi.** Python tải ba nguồn, mỗi nguồn một bảng. Cột sai cũng giữ, để sau này còn đối chiếu. Dòng nào sai khuôn thì để riêng một chỗ kèm lý do.",
-        "2": "**Silver: rửa và ghép.** dbt và DuckDB sửa giờ, đánh mã trận, gắn đúng HLV từ bảng Wikipedia vào từng trận, tách điểm cuối mùa sang bảng riêng. Chưa trả lời câu hỏi nào.",
+        "2": "**Silver: rửa và ghép.** dbt và DuckDB sửa giờ, đánh mã trận, gắn đúng HLV từ bảng Wikipedia vào từng trận, đổi tỷ lệ cược thành phần trăm cơ hội, tách điểm cuối mùa sang bảng riêng. Chưa trả lời câu hỏi nào.",
         "3": "**Phòng chờ: nấu xong, chưa bưng ra.** Bốn câu hỏi được tính từ Silver, nhưng nằm ở chỗ tạm. Cổng soát các luật trên Silver và trên bản nháp này.",
         "4": "**Gold: bưng ra.** Đạt thì chuyển hết sang Gold. Superset chỉ đọc Gold, nên người xem không bao giờ thấy số chưa soát."
        }
@@ -2101,6 +2077,12 @@
            "`fact_team_match`",
            "một đội trong một trận",
            "19,760"
+          ],
+          [
+           "Silver",
+           "`fact_match_odds`",
+           "một trận: mỗi bên có bao nhiêu phần trăm cơ hội thắng, theo nhà cái",
+           "9,880"
           ],
           [
            "Silver",
@@ -3004,7 +2986,7 @@
        ],
        "caption": "Zenodo: 168 lần đổi giữa mùa, cả 168 rơi vào tháng Một. Wikipedia: 278 lần, nhiều nhất cuối mùa, đông vào tháng 11 và 12. Hai nguồn đếm hai kiểu, nên hãy nhìn hình dáng, đừng so con số."
       },
-      "Soi một đội cho chắc. Tottenham mùa 2019-20 bổ nhiệm người mới ngày **20/11/2019**:",
+      "Soi một đội cho chắc. Tottenham mùa 2019-20 thay HLV D bằng HLV F ngày **20/11/2019**:",
       {
        "type": "data-figure",
        "name": "data-check",
@@ -3014,62 +2996,62 @@
        "data": {
         "columns": [
          "Date",
-         "Match",
          {
-          "name": "HomeManager / AwayManager",
+          "name": "Manager",
           "mark": "bad",
           "why": "File chỉ ghi một tên cho cả năm dương lịch.",
           "fixed": "manager (Wikipedia)"
-         }
+         },
+         "Match"
         ],
         "rows": [
          [
           "2019-08-10",
-          "Tottenham – Aston Villa",
           {
-           "v": "New manager",
+           "v": "Manager F",
            "mark": "bad",
-           "why": "Còn 102 ngày nữa người mới mới nhận việc.",
-           "fix": "Old manager"
-          }
+           "why": "Đúng ra là D. Còn 102 ngày nữa F mới nhận việc.",
+           "fix": "Manager D"
+          },
+          "Tottenham – Aston Villa"
          ],
          [
           "2019-08-17",
-          "Man City – Tottenham",
           {
-           "v": "New manager",
+           "v": "Manager F",
            "mark": "bad",
-           "why": "Chưa nhận việc.",
-           "fix": "Old manager"
-          }
+           "why": "Đúng ra là D. F chưa nhận việc.",
+           "fix": "Manager D"
+          },
+          "Man City – Tottenham"
          ],
          [
           "2019-11-09",
-          "Tottenham – Sheffield",
           {
-           "v": "New manager",
+           "v": "Manager F",
            "mark": "bad",
-           "why": "Còn 11 ngày nữa mới nhận việc.",
-           "fix": "Old manager"
-          }
+           "why": "Đúng ra là D. Còn 11 ngày nữa mới nhận việc.",
+           "fix": "Manager D"
+          },
+          "Tottenham – Sheffield"
          ],
          [
           "2019-11-23",
-          "West Ham – Tottenham",
           {
-           "v": "New manager",
+           "v": "Manager F",
            "mark": "ok",
-           "why": "Trận đầu tiên thật sự của người mới."
-          }
+           "why": "Trận đầu tiên thật sự của F."
+          },
+          "West Ham – Tottenham"
          ],
          [
           "2019-11-30",
-          "Tottenham – Bournemouth",
           {
-           "v": "New manager",
+           "v": "Manager F",
            "mark": "ok",
-           "why": "Đúng."
-          }
+           "why": "Đúng, F đã nhận việc."
+          },
+          "Tottenham – Bournemouth"
          ]
         ],
         "hint": "Bấm ô có màu để xem vì sao."
