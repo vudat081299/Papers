@@ -5138,6 +5138,23 @@
         "open": "Chưa chạm vạch nào: **chưa đủ chứng cứ**."
        }
       },
+      {
+       "type": "el",
+       "tag": "p",
+       "blocks": [
+        {
+         "type": "el",
+         "tag": "button",
+         "class": "k-btn k-btn--sm",
+         "attrs": {
+          "type": "button",
+          "data-k-open": "calc-sprt",
+          "lang": "en"
+         },
+         "text": "See the full calculation"
+        }
+       ]
+      },
       "{.k-chip.k-chip--accent|Silver → Gold} Đọc `fact_match`, ghi ra `bq4_home_advantage_sprt`. Trận hoà không bị bỏ, chỉ cộng 0. Tính hai cách, có và không có trận hoà, nên 9,880 trận thành 19,760 dòng.",
       {
        "type": "h3",
@@ -5189,6 +5206,67 @@
          "items": [
           "Đếm tay trước, dùng phép thử sau. Hai cái phải kể cùng một câu chuyện.",
           "Mùa 2015-16 bị xử \"không có\" mới sau 34 trận, mà hết mùa chủ nhà vẫn thắng 57.5%. Dừng sớm thì nhanh, nhưng có thể vội."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "modal",
+       "id": "calc-sprt",
+       "title": "The scale: where the points come from",
+       "blocks": [
+        "Mỗi trận chỉ hỏi: kết quả này hợp với bên nào hơn, và hơn bao nhiêu lần?",
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "num": [
+          1,
+          2,
+          3,
+          4
+         ],
+         "head": [
+          "Result",
+          "Edge",
+          "No edge",
+          "Ratio",
+          "Points"
+         ],
+         "rows": [
+          [
+           "Chủ nhà thắng",
+           "60%",
+           "50%",
+           "1.2",
+           "+0.182"
+          ],
+          [
+           "Khách thắng",
+           "40%",
+           "50%",
+           "0.8",
+           "−0.223"
+          ],
+          [
+           "Hoà",
+           "–",
+           "–",
+           "–",
+           "0"
+          ]
+         ],
+         "caption": "**Edge**: nếu có lợi thế sân nhà. **No edge**: nếu không có. **Ratio**: Edge ÷ No edge. **Points**: ln(Ratio). Trận hoà bị bỏ qua."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "**Sao khách thắng lại trừ nhiều hơn chủ nhà thắng được cộng?** Nếu có lợi thế thật thì khách thắng là chuyện ít gặp hơn (40%). Nên mỗi lần xảy ra, nó là chứng cứ mạnh hơn một chút.",
+          "**Sao phải dùng ln?** Gộp nhiều trận là nhân các tỉ lệ. Nhân mấy trăm số thì khó theo dõi, ln đổi nhân thành cộng. Ví dụ nhà thắng, nhà thắng, khách thắng: 1.2 × 1.2 × 0.8 = 1.152, còn cộng điểm là 0.182 + 0.182 − 0.223 = 0.141 = ln(1.152).",
+          "**Vì sao ln đổi được nhân thành cộng?** Vì log chỉ hỏi: **mũ mấy** thì ra số này? Mà nhân hai số cùng cơ số thì số mũ cộng lại: 100 × 1,000 = 10² × 10³ = 10⁵, vì 2 + 3 = 5. ln cũng vậy, cơ số là e ≈ 2.718: 1.2 là e mũ 0.182, 0.8 là e mũ −0.223.",
+          "**60% ở đâu ra?** Nhóm đặt sẵn trong code, không phải tính từ từng mùa. Số thật rất gần: bỏ trận hoà còn 7,429 trận, chủ nhà thắng 4,512 trận, tức 60.7%.",
+          "**Hai vạch ở đâu ra?** Từ mức sai chấp nhận trước. Tối đa 5% nói \"có\" khi thật ra không: ln(0.90 ÷ 0.05) = 2.89. Tối đa 10% nói \"không\" khi thật ra có: ln(0.10 ÷ 0.95) = −2.25."
          ]
         }
        ]

@@ -469,6 +469,9 @@ def home_advantage(m):
         check(f'thẻ vàng: {row[0]}', [f'{h:.2f}', f'{a:.2f}', signed(a - h)], [x.strip('*') for x in row[1:]])
 
     up, down, hi, lo = math.log(.6 / .5), math.log(.4 / .5), math.log(.9 / .05), math.log(.1 / .95)
+    decided, home_wins = int((m.Result != 'D').sum()), int((m.Result == 'H').sum())
+    say('calc-sprt', signed(up, 3), signed(down, 3), f'{2 * up + down:.3f} = ln({math.exp(2 * up + down):.3f})', f'= {hi:.2f}.', f'= {signed(lo)}.',
+        f'{decided:,} trận, chủ nhà thắng {home_wins:,} trận, tức {100 * home_wins / decided:.1f}%')
     say('viz-sprt', f'{signed(up, 3)}. Khách thắng: {signed(down, 3)}', f'{signed(hi)} là "có lợi thế"', f'{signed(lo)} là "không có"')
     verdict = defaultdict(list)
     hits = {}
