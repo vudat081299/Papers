@@ -37,8 +37,9 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 
 ## 5. Gate nhẹ trước commit, không CI
 
-- **Chọn**: hook của agent chạy lint tĩnh khoảng một giây. Đo trên trình duyệt (`tools/check.cjs`) chạy tay khi cần.
-- **Phương án khác**: bắt đo đủ trên trình duyệt trước mỗi lần push; chạy CI trên GitHub.
-- **Được**: không làm chậm việc; lỗi cú pháp, link hỏng, content lẫn vào code bị chặn chắc chắn.
-- **Mất**: lỗi chỉ thấy khi chạy (tràn ngang, lỗi console) phụ thuộc vào việc có nhớ chạy `check.cjs`; commit ngoài Claude Code không qua hook.
+- **Chọn**: hook của agent chạy lint tĩnh khoảng một giây, chỉ trên code mới hoặc vừa đổi, cộng kiến trúc của page mới. Đo trên trình duyệt (`tools/check.cjs`) chạy tay khi cần.
+- **Phương án khác**: hook lint cả repo; bắt đo đủ trên trình duyệt trước mỗi lần push; chạy CI trên GitHub.
+- **Được**: không làm chậm việc, không bị chặn vì lỗi cũ của file khác; lỗi cú pháp, link hỏng, content lẫn vào code, page mới sai chỗ bị chặn chắc chắn.
+- **Mất**: lỗi chỉ thấy khi chạy (tràn ngang, lỗi console) phụ thuộc vào việc có nhớ chạy `check.cjs`; commit ngoài Claude Code không qua hook;
+  lỗi đã nằm trên `origin/main` không ai nhắc cho tới khi chạy lint không cờ.
 - **Xem lại khi**: lỗi hiển thị lọt lên trang nhiều lần.

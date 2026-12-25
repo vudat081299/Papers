@@ -26,7 +26,8 @@
           "attrs": {"data-k-minfont": ""},
           "goal": "TODO: một câu — người đọc thấy được gì sau khi chơi với hình.",
           "caption": "TODO: cách dùng hình. **Để ý:** TODO điều cần nhận ra.",
-          "alt": "TODO: bản chữ của hình (các số chính, điều hình cho thấy)."
+          "alt": "TODO: bản chữ của hình (các số chính, điều hình cho thấy).",
+          "texts": {"label": "TODO: mô tả hình cho trình đọc màn hình."}
         },
         {"type": "callout", "title": "Pitfall · \"TODO hiểu lầm\"", "kind": "warn", "blocks": ["TODO hiểu lầm hay gặp."]}
       ]
