@@ -4437,7 +4437,7 @@
          }
         ]
        ],
-       "caption": "Từ 12 luật, giờ có 22: 17 đỏ, 5 vàng. Cổng soát 21 luật mỗi sáng, luật đỏ còn lại chạy khi sửa code."
+       "caption": "Từ 12 luật, giờ có [22 luật](#all-rules): 17 đỏ, 5 vàng. Cổng soát 21 luật mỗi sáng, luật đỏ còn lại chạy khi sửa code."
       },
       {
        "type": "callout",
@@ -5310,7 +5310,7 @@
        "label": "Interactive",
        "title": "Break something and watch the gate",
        "goal": "Chọn một lỗi. Dashboard hôm nay hiện bản nào?",
-       "caption": "Đây là vài luật tiêu biểu trong 21 luật của cổng (16 đỏ, 5 vàng). [Luật từ đâu ra](#where-rules-come-from)?",
+       "caption": "Đây là vài luật tiêu biểu trong [21 luật của cổng](#all-rules) (16 đỏ, 5 vàng). [Luật từ đâu ra](#where-rules-come-from)?",
        "alt": "Không lỗi: bản mới lên Gold. Lỗi đèn vàng (3 trận trúng đích nhiều hơn sút): vẫn lên, có ghi sổ. Lỗi đèn đỏ (trận trùng, trận ở tương lai, xG quay lại): bị chặn, dashboard giữ bản hôm qua.",
        "texts": {
         "clean": "Mọi luật đạt. Bản hôm nay lên Gold.",
@@ -5350,7 +5350,7 @@
         [
          "**2 · Luật**",
          "Waiting room → Gold",
-         "cả bảng: 21 luật ở trên",
+         "cả bảng: [21 luật](#all-rules)",
          "một luật đỏ là dừng cả bản mới"
         ],
         [
@@ -5434,6 +5434,259 @@
        "attrs": {
         "data-focus": "in"
        }
+      },
+      {
+       "type": "modal",
+       "id": "all-rules",
+       "title": "All the rules, one by one",
+       "blocks": [
+        "**Đỏ**: sai là dừng, dashboard giữ bản cũ. **Vàng**: vẫn đi tiếp, ghi vào sổ.",
+        {
+         "type": "h3",
+         "text": "Silver: `fact_match`, one row per match"
+        },
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Code",
+          "Rule",
+          "Light"
+         ],
+         "rows": [
+          [
+           "DQ-001",
+           "Mỗi trận có một mã riêng, không trùng, không trống.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-002",
+           "Các ô bắt buộc không được trống: mùa, ngày, hai đội, trọng tài, nguồn nạp.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-003",
+           "Bàn thắng, khán giả không âm. Đội nhà khác đội khách.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-004",
+           "Kết quả khớp tỷ số: 2–1 thì phải là chủ nhà thắng.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-005",
+           "xG trước mùa 2018-19 phải trống.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-006",
+           "Một đội có xG thì đội kia cũng phải có. File nguồn sai sẵn 1 trận.",
+           {
+            "text": "Vàng",
+            "mark": "warn"
+           }
+          ],
+          [
+           "DQ-007",
+           "Mùa, đội, trọng tài, HLV của mỗi trận phải tra được ở các bảng danh mục.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-013",
+           "Trúng đích không nhiều hơn tổng cú sút. File nguồn sai sẵn 3 trận.",
+           {
+            "text": "Vàng",
+            "mark": "warn"
+           }
+          ],
+          [
+           "DQ-026",
+           "Nhãn đóng cửa theo lịch, không theo số khán giả.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-027",
+           "Tỷ lệ trúng đích lệch quá 10 điểm phần trăm so với mùa trước thì nhắc. Đang nhắc 1 mùa: 2013-14.",
+           {
+            "text": "Vàng",
+            "mark": "warn"
+           }
+          ],
+          [
+           "DQ-030",
+           "Mùa đã xong đủ 380 trận, mỗi đội 19 trận sân nhà, 19 trận sân khách.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-033",
+           "Không có trận nào ở ngày tương lai.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ]
+         ]
+        },
+        {
+         "type": "h3",
+         "text": "Silver: the other tables"
+        },
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Code",
+          "Rule",
+          "Light"
+         ],
+         "rows": [
+          [
+           "DQ-008",
+           "`fact_team_match`: mỗi trận đúng hai dòng, mỗi đội một dòng.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-009",
+           "`fact_team_season_summary`: mỗi đội mỗi mùa một dòng, mỗi mùa 20 đội.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-018",
+           "`dim_manager_tenure`: HLV bắt đầu đúng ngày ghi trên Wikipedia.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-028",
+           "`bridge_referee_name`: hai trọng tài có tên gần giống nhau thì nhắc xem có phải một người.",
+           {
+            "text": "Vàng",
+            "mark": "warn"
+           }
+          ],
+          [
+           "DQ-031",
+           "`fact_match_odds`: trận đá từ 4 ngày trước phải có tỷ lệ cược; tỷ số và ngày khớp giữa hai nguồn.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-034",
+           "`fact_match_odds`: trận mới đá dưới 4 ngày mà chưa có tỷ lệ cược thì nhắc.",
+           {
+            "text": "Vàng",
+            "mark": "warn"
+           }
+          ]
+         ]
+        },
+        {
+         "type": "h3",
+         "text": "Gold: the drafts in the waiting room"
+        },
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Code",
+          "Rule",
+          "Light"
+         ],
+         "rows": [
+          [
+           "DQ-010",
+           "`bq1_match_outliers`: mỗi trận đúng một dòng, không thiếu trận nào.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-012",
+           "`bq4_home_advantage_sprt`: trận xếp đúng thứ tự trong mùa, điểm và kết luận không trống.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ],
+          [
+           "DQ-016",
+           "`bq1_match_outliers`: không dùng xG.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ]
+         ]
+        },
+        {
+         "type": "h3",
+         "text": "Rule 22: only when the code changes"
+        },
+        {
+         "type": "table",
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Code",
+          "Rule",
+          "Light"
+         ],
+         "rows": [
+          [
+           "DQ-011",
+           "`bq3_team_cusum`: đổi số của trận sau thì kết quả các trận trước phải giữ nguyên.",
+           {
+            "text": "Đỏ",
+            "mark": "bad"
+           }
+          ]
+         ],
+         "caption": "Mã nhảy số vì luật đã bỏ thì không dùng lại mã."
+        }
+       ]
       }
      ]
     },
@@ -5902,7 +6155,7 @@
       {
        "type": "ul",
        "items": [
-        "**[Luật từ đâu ra](#where-rules-come-from):** 12 luật đầu viết sau lần khám một, trước khi dựng Silver. Sau đó mỗi lỗi lớn thêm một luật. Giờ cổng soát 21 luật mỗi sáng: 16 đỏ, 5 vàng.",
+        "**[Luật từ đâu ra](#where-rules-come-from):** 12 luật đầu viết sau lần khám một, trước khi dựng Silver. Sau đó mỗi lỗi lớn thêm một luật. Giờ cổng soát [21 luật](#all-rules) mỗi sáng: 16 đỏ, 5 vàng.",
         "**Đỏ:** lỗi do mình xử lý hỏng, như một trận chép thành hai dòng. Dừng, dashboard giữ bản hôm qua: cũ một ngày nhưng đúng.",
         "**Vàng:** lỗi nhỏ có sẵn ở nguồn, như 3 trận trúng đích nhiều hơn tổng cú sút. Đi tiếp và ghi sổ.",
         "Vì sao phải tách: lúc đầu gần như luật nào cũng đỏ, nên 3 trận ấy chặn cả 9,880 trận.",
@@ -6002,6 +6255,111 @@
         "**Lấy ngày trên Wikipedia có tin được không?** Đã ghim đúng một phiên bản của mỗi trang, nên ai cũng kiểm lại được. Chỗ nào không có thông tin thì ghi \"không biết\", không đoán.",
         "**Đổi HLV có giúp đội khá lên không?** Chưa kết luận được. Sau chuỗi trận tệ, nhóm đổi người chênh −0.096 điểm mỗi trận (đã tính chuyện họ vốn yếu hơn), nhưng khoảng tin cậy từ −0.225 đến 0.033: con số thật có thể âm, cũng có thể dương.",
         "**Có phải vắng khán giả làm mất lợi thế sân nhà?** Có thể góp phần. Mùa đó còn dịch bệnh và lịch dày, không tách riêng ra được."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "my-script",
+     "title": "My script: what I did",
+     "toc": "My script",
+     "blocks": [
+      "Em phụ trách chất lượng dữ liệu, và phần Silver, Gold cho ba câu hỏi: trận lạ, phong độ, sân nhà.",
+      {
+       "type": "h3",
+       "text": "1 · Explore the data (EDA)"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "Em soi 85 cột của file gốc: 9,880 trận, 26 mùa.",
+        {
+         "blocks": [
+          {
+           "type": "inline",
+           "text": "Lỗi khó nhất là cột đầy đủ số mà số lại sai. Có bốn lỗi lớn:"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "**[xG](#xg-wrong-match):** từ mùa 2019-20 gần như không liên quan tới bàn thắng thật.",
+            "**Sút trúng đích:** tụt từ 14.2 xuống 8.9 mỗi trận ở mùa 2013-14, khả năng cao do nguồn đổi cách đếm.",
+            "**Ngày đổi HLV:** cả 168 lần đổi giữa mùa đều rơi vào tháng Một.",
+            "**Khán giả:** coi \"0 người\" là sân đóng cửa thì sai 148 trận."
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "2 · Fix the data, Bronze → Silver"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "Bronze giữ nguyên bản gốc, em chỉ sửa ở các tầng sau.",
+        "**HLV:** nạp thêm bảng đổi HLV của Wikipedia, rồi gắn đúng người vào từng trận.",
+        "**Khán giả:** gắn nhãn sân đóng cửa theo lịch, không theo số người."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "3 · Fix three result tables in Gold"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**[Trận lạ](#strange-matches):** bỏ xG, chỉ so mỗi trận với các trận cùng mùa.",
+        "**[Phong độ](#form-breaks):** dùng ngày đổi HLV đúng. 1,500 lần báo đổi phong độ, chỉ 99 lần gần lúc đổi HLV.",
+        "**[Sân nhà](#home-advantage):** thêm nhãn khán giả. 22 trên 26 mùa có lợi thế sân nhà."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "4 · Keep the errors from coming back"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "Em viết trước [danh sách điều phải đạt](#before-and-after): trước khi sửa trượt 6, sau khi sửa đạt cả 22.",
+        {
+         "blocks": [
+          {
+           "type": "inline",
+           "text": "Em thêm luật kiểm mới. Cả project hiện có [22 luật](#all-rules), 21 luật chạy ở cổng trước khi dữ liệu lên dashboard."
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Luật đỏ: vi phạm là dừng, dashboard giữ bản cũ.",
+            "Luật vàng: vẫn chạy tiếp, nhưng ghi lại."
+           ]
+          }
+         ]
+        },
+        "Em làm thêm dashboard **Data Health** để theo dõi các lần chạy và kết quả kiểm."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "5 · Load new data automatically"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Mỗi ngày:** hệ thống tự lấy trận mới, dựng lại bảng, qua cổng kiểm rồi mới lên dashboard.",
+        "**Trận đang đá:** lấy diễn biến trực tiếp, đưa qua Kafka vào một bảng riêng."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Closing line",
+       "blocks": [
+        "Điều em rút ra là cột đầy đủ chưa chắc là cột đúng. Phải hỏi: nếu cột này đúng thì nó phải cư xử ra sao?"
        ]
       }
      ]

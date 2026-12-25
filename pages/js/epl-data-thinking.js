@@ -330,6 +330,14 @@
       if (Kit.store.get(KEY) === '1' && !outHash(location.hash)) set(true);
     })();
 
+    /* Link tới một popup (href="#id" của dialog): mở popup thay vì nhảy. */
+    function popup(hash) { var m = /^#[\w-]+$/.test(hash || '') && document.getElementById(hash.slice(1)); return m && m.matches('dialog.k-modal') ? m : null; }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]'), m = a && popup(a.getAttribute('href'));
+      if (m) { e.preventDefault(); Kit.modal.open(m); }
+    });
+    if (popup(location.hash)) Kit.modal.open(popup(location.hash));
+
     var figs = Object.keys(FIG).map(function (id) { return document.getElementById(id); }).filter(Boolean);
     if (figs.length) fetch(DATA).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (D) { figs.forEach(function (f) { FIG[f.id](f, D); }); })
       .catch(function (e) { console.error('epl-data-thinking: figures failed', e); });
