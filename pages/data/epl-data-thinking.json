@@ -5130,7 +5130,7 @@
        "label": "Interactive · real data",
        "title": "The scale, match by match",
        "goal": "Chọn mùa, kéo số trận. Cán cân chạm vạch nào trước?",
-       "caption": "Trục dọc (**Evidence**) là tổng điểm cộng dồn từ đầu mùa, bắt đầu từ 0. Cân giữa hai khả năng: chủ nhà thắng 60%, hay chỉ 50% số trận không hoà. Chủ nhà thắng: +0.182. Khách thắng: −0.223. Hoà: đứng yên. Vạch trên +2.89 là \"có lợi thế\", vạch dưới −2.25 là \"không có\". Đường mờ là phần sau khi đã xử xong.",
+       "caption": "Trục dọc (**Evidence**) là tổng điểm cộng dồn từ đầu mùa, bắt đầu từ 0. Cân giữa hai khả năng: chủ nhà thắng 60%, hay chỉ 50% số trận không hoà. Chủ nhà thắng: +0.182. Khách thắng: −0.223. Hoà: đứng yên. [Hai số này từ đâu ra?](#calc-sprt) Vạch trên +2.89 là \"có lợi thế\", vạch dưới −2.25 là \"không có\". Đường mờ là phần sau khi đã xử xong.",
        "alt": "22 mùa chạm vạch có lợi thế; 2015-16, 2020-21, 2024-25 chạm vạch không có; 2021-22 không chạm vạch nào. Mùa 2020-21 chạm ở trận 25, ngày 27/09/2020.",
        "texts": {
         "home": "Chạm vạch trên trước: **có lợi thế sân nhà**. Có 22 mùa như vậy.",
@@ -5448,17 +5448,20 @@
         {
          "type": "table",
          "variants": [
-          "compact"
+          "compact",
+          "stack"
          ],
          "head": [
           "Code",
           "Rule",
+          "Why",
           "Light"
          ],
          "rows": [
           [
            "DQ-001",
            "Mỗi trận có một mã riêng, không trùng, không trống.",
+           "Trùng thì một trận bị đếm hai lần, mọi tổng đều sai.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5467,6 +5470,7 @@
           [
            "DQ-002",
            "Các ô bắt buộc không được trống: mùa, ngày, hai đội, trọng tài, nguồn nạp.",
+           "Thiếu ngày hay đội thì không ghép được với bảng khác, không xếp được thứ tự trận.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5475,6 +5479,7 @@
           [
            "DQ-003",
            "Bàn thắng, khán giả không âm. Đội nhà khác đội khách.",
+           "Số âm thì chắc chắn ghi sai. Một đội cũng không thể tự đá với mình.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5483,6 +5488,7 @@
           [
            "DQ-004",
            "Kết quả khớp tỷ số: 2–1 thì phải là chủ nhà thắng.",
+           "Tỷ số và kết quả nằm ở hai cột riêng, có thể lệch nhau. BQ-4 dựa vào cột kết quả.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5491,6 +5497,7 @@
           [
            "DQ-005",
            "xG trước mùa 2018-19 phải trống.",
+           "Nguồn không có xG cho các mùa ấy. Có số tức là ai đó đã điền bừa.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5499,6 +5506,7 @@
           [
            "DQ-006",
            "Một đội có xG thì đội kia cũng phải có. File nguồn sai sẵn 1 trận.",
+           "Thiếu một bên thì không so được hai đội. Lỗi có sẵn ở nguồn nên chỉ nhắc.",
            {
             "text": "Vàng",
             "mark": "warn"
@@ -5507,6 +5515,7 @@
           [
            "DQ-007",
            "Mùa, đội, trọng tài, HLV của mỗi trận phải tra được ở các bảng danh mục.",
+           "Tra không ra tức là ghép bảng hỏng, trận ấy có thể rơi mất khi tính.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5515,6 +5524,7 @@
           [
            "DQ-013",
            "Trúng đích không nhiều hơn tổng cú sút. File nguồn sai sẵn 3 trận.",
+           "Cú trúng đích cũng là một cú sút. Nguồn sai sẵn, nếu chặn thì không bản mới nào lên được.",
            {
             "text": "Vàng",
             "mark": "warn"
@@ -5523,6 +5533,7 @@
           [
            "DQ-026",
            "Nhãn đóng cửa theo lịch, không theo số khán giả.",
+           "Coi \"0 khán giả\" là đóng cửa thì sai 148 trận, BQ-4 so nhầm nhóm.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5531,6 +5542,7 @@
           [
            "DQ-027",
            "Tỷ lệ trúng đích lệch quá 10 điểm phần trăm so với mùa trước thì nhắc. Đang nhắc 1 mùa: 2013-14.",
+           "Tụt đột ngột thường do nguồn đổi cách đếm. Nhắc để nhớ chỉ so trong cùng mùa.",
            {
             "text": "Vàng",
             "mark": "warn"
@@ -5539,6 +5551,7 @@
           [
            "DQ-030",
            "Mùa đã xong đủ 380 trận, mỗi đội 19 trận sân nhà, 19 trận sân khách.",
+           "Thiếu trận thì chuỗi phong độ (BQ-3) và cái cân sân nhà (BQ-4) bị đứt quãng.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5547,6 +5560,7 @@
           [
            "DQ-033",
            "Không có trận nào ở ngày tương lai.",
+           "Dữ liệu tự nạp mỗi ngày: trận chưa đá có thể lọt vào, hoặc ngày bị đọc nhầm.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5561,17 +5575,20 @@
         {
          "type": "table",
          "variants": [
-          "compact"
+          "compact",
+          "stack"
          ],
          "head": [
           "Code",
           "Rule",
+          "Why",
           "Light"
          ],
          "rows": [
           [
            "DQ-008",
            "`fact_team_match`: mỗi trận đúng hai dòng, mỗi đội một dòng.",
+           "BQ-3 đi theo từng đội. Thừa hay thiếu một dòng là chuỗi của đội ấy sai.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5580,6 +5597,7 @@
           [
            "DQ-009",
            "`fact_team_season_summary`: mỗi đội mỗi mùa một dòng, mỗi mùa 20 đội.",
+           "Trùng dòng thì khi ghép vào, số trận bị nhân đôi.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5588,6 +5606,7 @@
           [
            "DQ-018",
            "`dim_manager_tenure`: HLV bắt đầu đúng ngày ghi trên Wikipedia.",
+           "File gốc ghi cả 168 lần đổi giữa mùa vào tháng Một. Luật này canh để lỗi ấy không quay lại.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5596,6 +5615,7 @@
           [
            "DQ-028",
            "`bridge_referee_name`: hai trọng tài có tên gần giống nhau thì nhắc xem có phải một người.",
+           "Một người ghi hai kiểu tên thì bị tách làm hai, BQ-2 tính sai cho cả hai.",
            {
             "text": "Vàng",
             "mark": "warn"
@@ -5604,6 +5624,7 @@
           [
            "DQ-031",
            "`fact_match_odds`: trận đá từ 4 ngày trước phải có tỷ lệ cược; tỷ số và ngày khớp giữa hai nguồn.",
+           "Thiếu tỷ lệ cược thì BQ-1 không tính được độ sốc. Tỷ số lệch tức là ghép nhầm trận.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5612,6 +5633,7 @@
           [
            "DQ-034",
            "`fact_match_odds`: trận mới đá dưới 4 ngày mà chưa có tỷ lệ cược thì nhắc.",
+           "Nguồn có thể đăng kết quả trước tỷ lệ cược. Đợi vài ngày là có, nên chỉ nhắc.",
            {
             "text": "Vàng",
             "mark": "warn"
@@ -5626,17 +5648,20 @@
         {
          "type": "table",
          "variants": [
-          "compact"
+          "compact",
+          "stack"
          ],
          "head": [
           "Code",
           "Rule",
+          "Why",
           "Light"
          ],
          "rows": [
           [
            "DQ-010",
            "`bq1_match_outliers`: mỗi trận đúng một dòng, không thiếu trận nào.",
+           "Ghép thêm bảng tỷ lệ cược dễ làm mất dòng hoặc nhân đôi dòng.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5645,6 +5670,7 @@
           [
            "DQ-012",
            "`bq4_home_advantage_sprt`: trận xếp đúng thứ tự trong mùa, điểm và kết luận không trống.",
+           "Cái cân cộng dồn theo thứ tự trận. Sai thứ tự là sai kết luận.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5653,6 +5679,7 @@
           [
            "DQ-016",
            "`bq1_match_outliers`: không dùng xG.",
+           "xG từ mùa 2019-20 không khớp với trận. Bản đầu từng dùng: 20 trong 51 trận lạ dựa vào nó.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5667,17 +5694,20 @@
         {
          "type": "table",
          "variants": [
-          "compact"
+          "compact",
+          "stack"
          ],
          "head": [
           "Code",
           "Rule",
+          "Why",
           "Light"
          ],
          "rows": [
           [
            "DQ-011",
            "`bq3_team_cusum`: đổi số của trận sau thì kết quả các trận trước phải giữ nguyên.",
+           "Phong độ hôm nay không được biết trước kết quả ngày mai.",
            {
             "text": "Đỏ",
             "mark": "bad"
@@ -5686,7 +5716,8 @@
          ],
          "caption": "Mã nhảy số vì luật đã bỏ thì không dùng lại mã."
         }
-       ]
+       ],
+       "class": "k-modal--wide"
       }
      ]
     },
