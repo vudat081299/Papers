@@ -1521,7 +1521,7 @@ Hình tương tác, sơ đồ, và helper vẽ `Kit.viz`.
 ```
 Thêm: `p.k-viz__goal` (câu mục tiêu, ngay dưới head: `<b>Goal.</b> …`), `.k-viz__panels` > `.k-viz__panel` (> `p.k-label`) xếp nhiều
 bảng / hình nhỏ thành lưới (`style="--k-panel-min: 160px"`), `.k-viz__stage--flush`, `.k-viz__body`, `ul.k-legend` > `li` > `span.k-swatch(--line|--dot)` với `style="--c: var(--c2)"`,
-`div.k-tokens` > `span.k-token` (`style="--c: var(--c3)"`, `<small>` id; `.k-token--unknown`: viền đứt màu danger cho `[UNK]` / OOV).
+`div.k-tokens` > `span.k-token` (`style="--c: var(--c3)"`, `<small>` id; `.k-token--unknown`: viền đứt màu danger cho `[UNK]` / OOV); trong JSON: khối [`tokens`](CONTENT-SCHEMA.md#tokens).
 `.k-btns` đặt thẳng trong `figure.k-viz` (ngoài head) có lề và vạch trên như các khối khác.
 Phần không đang nói tới: `.is-dim` (độ mờ = token `--dim`, chữ mờ vẫn ≥ 3:1 ở cả hai theme; đừng tự đặt `opacity` thấp hơn).
 
@@ -1751,6 +1751,8 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 | `V.field(parent, f, {x, y, frame, color, color0})` | nền vùng quyết định 2-D, hai phía hai màu; `color0: false`: chỉ tô phía 1 | `field.js` |
 | `V.tangent(parent, f, a, {x, y, frame, slope, rise})` | tiếp tuyến đã cắt trong khung; `rise: true`: tam giác độ dốc | `tangent.js` |
 | `V.windowGrid(box, M, {win, gray, onMove})` | kernel trượt trên ảnh, feature map có ô chọn; `gray: true`: điểm ảnh 0 = đen; `'ink'`: nét vẽ, 0 = ô trống; `.rect(r, c, h, w)`: chỗ của cụm ô trên màn hình, để vẽ tia nối | `window-grid.js` |
+| `V.tokenRow(svg, n, at, {y, width})` | dãy token đang có ở một bước; `at(i)` → `[chữ, trạng thái]`: `now`, `cached`, `new`, `idle`; hết chỗ thì phần đầu gộp thành "+k" | `token-steps.js` |
+| `V.tokenSteps(svg, {prompt, steps, at, from, y, height, maxCell})` | bậc thang bước × token: ô tính ở bước ấy, ô đọc lại; `from(bước, độ dài)`: token đầu tiên phải tính, mặc định như KV cache; ô nhỏ quá thì vẽ đoạn liền | `token-steps.js` |
 | `V.stride(box, {n, k, p, s})` | dải ô stride, padding; các vị trí của kernel xếp bậc thang, vị trí cuối mang màu chọn | `stride.js` |
 | `V.logBars(parent, values, {x0, x1, y, layers, skip})`, `V.pow10(n)`, `V.put(el, text)` | cột theo layer trên trục log; `dir: 'down'` / `'up'`: chỉ một phía của mốc 1, kèm `ticks`; `pow10`: chữ "10⁻⁸" cho SVG; `put`: ghi readout, số mũ thành `<sup>` cho dễ đọc | `log-bars.js` |
 | `V.numberLine(parent, {x, y, ticks})`, `V.mapArrows(parent, values, f, o)` | trục số, ánh xạ z → x | `map-axis.js` |

@@ -1258,14 +1258,17 @@ function momentStats(xs) {
 }
 function momentsPlot(g, { shape, outlier }) {
   const random = rng(5417);
-  const base = range(200, () => shape === 'skew' ? -Math.log(1 - random()) - 1 : normal(random));
+  const raw = range(200, () => shape === 'skew' ? -Math.log(1 - random()) : normal(random));
+  // The axis counts SDs from the mean of these 200 values, so standardise with their own mean and SD.
+  const { average, sd } = momentStats(raw);
+  const base = raw.map(x => (x - average) / sd);
   const xs = [...base, outlier];
   const all = momentStats(xs);
   const without = momentStats(base);
   const fourth = xs.map(x => (x - all.average) ** 4);
   const share = fourth.at(-1) / sum(fourth);
   const low = -4;
-  const high = Math.max(5, Math.ceil(outlier) + 1);
+  const high = Math.max(5, Math.ceil(Math.max(...base, outlier)) + 1);
   const width = .5;
   const bars = histogram(base, low, high, Math.round((high - low) / width));
   const reference = x => base.length * width * pdf(x, without.average, without.sd);
@@ -1729,20 +1732,16 @@ function sumsPlot(g, { relation }) {
     ['Cov(X, Y)', number(relation === 'independent' ? 0 : 35 / 12)]];
 }
 // Right-tail 5% cut-offs. t is two-sided (2,5% each side); χ² and F are one-sided.
-function chiSquareQuantile(df, q) {
-  const high = df + 12 * Math.sqrt(2 * df);
-  const steps = 6000;
-  const h = high / steps;
-  let total = 0;
-  let previous = gammaPDF(0, df / 2, .5);
-  for (let i = 1; i <= steps; i++) {
-    const current = gammaPDF(i * h, df / 2, .5);
-    const next = total + (previous + current) * h / 2;
-    if (next >= q) return (i - 1) * h + h * (q - total) / (next - total);
-    total = next;
-    previous = current;
+function chiSquareCDF(x, df) {
+  // Regularised lower incomplete gamma P(df/2, x/2) by its power series.
+  const [a, t] = [df / 2, x / 2];
+  let term = Math.exp(a * Math.log(t) - t - logGamma(a + 1));
+  let total = term;
+  for (let i = 1; term > total * 1e-15 || i <= t; i++) {
+    term *= t / (a + i);
+    total += term;
   }
-  return high;
+  return total;
 }
 function bisect(fn, low, high) {
   for (let i = 0; i < 60; i++) {
@@ -1754,7 +1753,7 @@ function bisect(fn, low, high) {
 }
 function referenceCutoff(family, df) {
   if (family === 'student') return bisect(x => studentP(x, df) <= .05, 0, 60);
-  if (family === 'chi') return chiSquareQuantile(df, .95);
+  if (family === 'chi') return bisect(x => chiSquareCDF(x, df) >= .95, 0, df + 12 * Math.sqrt(2 * df));
   return bisect(x => betaCDF(df * x / (df * x + 10), df / 2, 5) >= .95, 0, 60);
 }
 function referencePlot(g, { family, df }) {

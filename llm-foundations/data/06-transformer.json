@@ -221,7 +221,7 @@
               "title": "Feed-Forward",
               "text": "[[Feed-Forward Network]]: một [[MLP]] 2 layer áp *riêng* cho từng token — \"suy nghĩ\" về thông tin vừa thu."
             },
-            {"title": "× N", "text": "Xếp chồng $N$ block: Transformer gốc 6, GPT-3 96."}
+            {"title": "× N", "text": "Xếp chồng $N$ block: Transformer gốc 6 mỗi bên encoder, decoder; GPT-3 96."}
           ]
         },
         "**LayerNorm làm gì?** Với *từng token riêng*, nó nhìn mọi con số trong vector của token đó (ví dụ 768 số ở GPT-1), trừ đi trung bình của chúng rồi chia cho độ lệch chuẩn. Sau bước này các số nằm quanh 0 với độ lớn cỡ 1. Ví dụ vector (1, 2, 3, 6) có trung bình 3, độ lệch chuẩn ≈ 1.871, nên thành (−1.069, −0.535, 0, 1.604). Cuối cùng nhân và cộng thêm hai vector học được, để mô hình tự chỉnh lại thang đo nếu cần. Nhờ vậy các con số đi vào mỗi sub-layer ở cỡ vừa phải, dù mạng có hàng chục block, và việc train ổn định hơn. LayerNorm không trộn thông tin giữa các token. Công thức ở mục [Residual and LayerNorm](#residual-ln).",
@@ -818,7 +818,7 @@
               ]
             }
           ],
-          "caption": "Bảng lược bỏ ByteNet, ensemble của GNMT/Deep-Att và cột chi phí EN-FR. EN-FR big: 41.8 theo abstract và Table 2; mục 6.1 ghi 41.0."
+          "caption": "Bảng lược bỏ ByteNet, Deep-Att + PosUnk (đơn và ensemble), GNMT + RL Ensemble và cột chi phí EN-FR. EN-FR big: 41.8 theo abstract và Table 2; mục 6.1 ghi 41.0."
         },
         "Transformer base đạt 27.3 BLEU với chi phí train thấp hơn mọi mô hình trong bảng."
       ]

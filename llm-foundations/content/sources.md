@@ -2,6 +2,7 @@
 
 Mọi con số xuất hiện trong nội dung phải truy được về một dòng trong file này. Cột "Trạng thái":
 - **PDF** — đã đọc trực tiếp trong bản PDF tải từ nguồn chính thức (arXiv / papers.nips.cc / cdn.openai.com) trong phiên soạn nội dung (2026-12-20).
+- **Mã nguồn** — đếm hoặc đọc trong mã nguồn, cấu hình do chính nhóm tác giả công bố.
 - **Tính lại** — số do chúng tôi tự tính (Python) từ công thức/số của bài báo; script ở phần cuối.
 - **Kiến thức chung** — không lấy được bản gốc; ghi theo kiến thức chuẩn, cần đọc lại khi có bản gốc.
 
@@ -11,7 +12,7 @@ Mỗi bài báo có một báo cáo fact-check riêng trong `content/verify/` (�
 
 | Bài báo | Đối chiếu PDF? | OK / fixed / flagged | Báo cáo |
 |---|---|---|---|
-| RHW86 + Ch.01–02 (Backprop, NN) | **Không** (PDF 1986 không tải được; theo kiến thức chuẩn, số tính lại bằng Python) | phần toán: OK, 1 fixed (ngưỡng η); phần RHW86: 1 added(flagged) + 2 fixed | [verify/backprop-nn.md](verify/backprop-nn.md) |
+| RHW86 + Ch.01–02 (Backprop, NN) | **Không** (nature.com, cs.toronto.edu bị chặn mạng); đối chiếu qua nguồn thứ cấp, xem mục Ch.2 | phần toán: OK, 1 fixed (ngưỡng η); phần RHW86: 1 added + 2 fixed; còn phải xem bản gốc: xem mục Ch.2 | [verify/backprop-nn.md](verify/backprop-nn.md) |
 | AlexNet | Có | 17 OK / 4 fixed / 1 flagged (nhẹ) | [verify/alexnet.md](verify/alexnet.md) |
 | GAN | Có (v1) | 15 OK / 5 fixed / 2 flagged | [verify/gan.md](verify/gan.md) |
 | ResNet | Có (v1) | 12 OK / 6 fixed / 1 flagged→labeled (+1 added) | [verify/resnet.md](verify/resnet.md) |
@@ -30,7 +31,12 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 
 | Mã | Bài báo | Link | Trạng thái tải |
 |---|---|---|---|
-| RHW86 | Rumelhart, Hinton, Williams (1986). *Learning representations by back-propagating errors*. Nature 323:533–536 | https://doi.org/10.1038/323533a0 | **Không tải được** (nature.com bị chặn bởi network policy; bản gốc có paywall) → dùng kiến thức chung |
+| RHW86 | Rumelhart, Hinton, Williams (1986). *Learning representations by back-propagating errors*. Nature 323:533–536 | https://doi.org/10.1038/323533a0 | **Không tải được bản gốc** (nature.com, cs.toronto.edu bị chặn mạng) → nguồn thứ cấp |
+| MCP43 | McCulloch, Pitts (1943). *A Logical Calculus of the Ideas Immanent in Nervous Activity*. Bull. Math. Biophys. 5:115–133 | https://doi.org/10.1007/BF02478259 | Chưa đọc bản gốc → nguồn thứ cấp |
+| R58 | Rosenblatt (1958). *The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain*. Psychol. Rev. 65(6):386–408 | https://doi.org/10.1037/h0042519 | Chưa đọc bản gốc → nguồn thứ cấp |
+| MP69 | Minsky, Papert (1969). *Perceptrons: An Introduction to Computational Geometry*. MIT Press | https://en.wikipedia.org/wiki/Perceptrons_(book) | Sách; chưa đọc bản gốc → Wikipedia |
+| Wang & Raj | Wang, Raj (2017). *On the Origin of Deep Learning*. arXiv:1702.07800 | https://arxiv.org/abs/1702.07800 | PDF (bài tổng quan) |
+| Vu-Quoc & Humer | Vu-Quoc, Humer (2022). *Deep learning applied to computational mechanics*. arXiv:2212.08989 | https://arxiv.org/abs/2212.08989 | PDF (bài tổng quan) |
 | AlexNet | Krizhevsky, Sutskever, Hinton (2012). *ImageNet Classification with Deep Convolutional Neural Networks*. NIPS | https://papers.nips.cc/paper_files/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html | PDF |
 | GAN | Goodfellow et al. (2014). *Generative Adversarial Nets*. arXiv:1406.2661 | https://arxiv.org/abs/1406.2661 | PDF (v1, 10 Jun 2014; "NIPS 2014" là venue, ngoài PDF) |
 | ResNet | He, Zhang, Ren, Sun (2015). *Deep Residual Learning for Image Recognition*. arXiv:1512.03385 | https://arxiv.org/abs/1512.03385 | PDF (v1) |
@@ -58,19 +64,41 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | MQA | Shazeer (2019). *Fast Transformer Decoding: One Write-Head is All You Need*. arXiv:1911.02150 | https://arxiv.org/abs/1911.02150 | PDF (đọc thêm) |
 | PPO | Schulman et al. (2017). *Proximal Policy Optimization Algorithms*. arXiv:1707.06347 | https://arxiv.org/abs/1707.06347 | PDF (đọc thêm) |
 | AWQ / SmoothQuant | Lin et al. (2023); Xiao et al. (2022) — phân loại weight-only vs weight+activation quantization | https://arxiv.org/abs/2306.00978 ; https://arxiv.org/abs/2211.10438 | Abstract |
-| word2vec / WordPiece / SentencePiece | Mikolov et al. 2013; Schuster & Nakajima 2012; Kudo & Richardson 2018 | — | Kiến thức chung, ngoài bộ bài báo của khoá (chưa đối chiếu PDF) |
+| word2vec / SentencePiece / Pre-LN | Mikolov et al. 2013; Kudo & Richardson 2018; Xiong et al. 2020 | https://arxiv.org/abs/1301.3781 ; https://arxiv.org/abs/1808.06226 ; https://arxiv.org/abs/2002.04745 | PDF (đọc thêm) |
+| Unigram LM | Kudo (2018). *Subword Regularization*. arXiv:1804.10959 | https://arxiv.org/abs/1804.10959 | PDF (đọc thêm) |
+| WordPiece | Schuster & Nakajima (2012); mô tả lại trong GNMT, Wu et al. (2016), arXiv:1609.08144 | https://arxiv.org/abs/1609.08144 | Chưa đọc bản gốc 2012 → PDF của GNMT §4.1 |
+| GloVe | Pennington et al. (2014) | https://en.wikipedia.org/wiki/GloVe | Chưa đọc bản gốc (nlp.stanford.edu, aclanthology.org bị chặn mạng) → Wikipedia |
+| RoPE / RMSNorm / SwiGLU / FlashAttention | Su et al. 2021; Zhang & Sennrich 2019; Shazeer 2020; Dao et al. 2022 | https://arxiv.org/abs/2104.09864 ; https://arxiv.org/abs/1910.07467 ; https://arxiv.org/abs/2002.05202 ; https://arxiv.org/abs/2205.14135 | PDF (đọc thêm) |
+| DCGAN / WGAN / SN-GAN / StyleGAN | Radford et al. 2015; Arjovsky et al. 2017; Miyato et al. 2018; Karras et al. 2018 (CVPR 2019) | https://arxiv.org/abs/1511.06434 ; https://arxiv.org/abs/1701.07875 ; https://arxiv.org/abs/1802.05957 ; https://arxiv.org/abs/1812.04948 | PDF (đọc thêm) |
+| Llama 2 / DeepSeek-V3 | Touvron et al. 2023; DeepSeek-AI 2024 | https://arxiv.org/abs/2307.09288 ; https://arxiv.org/abs/2412.19437 | PDF (đọc thêm) |
+| Mã nguồn công bố | vocabulary GPT-1; tokenizer GPT-2; cấu hình Llama 2 | https://github.com/openai/finetune-transformer-lm ; https://github.com/openai/tiktoken ; https://github.com/meta-llama/llama-models | Mã nguồn |
 
 ## Các khẳng định chính → vị trí trong nguồn
+
+### Ch.1 — Neural Network
+| Khẳng định | Nguồn | Trạng thái |
+|---|---|---|
+| MCP43: neuron cộng input có trọng số, đạt ngưỡng thì bật, thời gian rời rạc; nối lại tính được mọi hàm logic | Wikipedia *A Logical Calculus…*; Wang & Raj §2.5 | Nguồn thứ cấp |
+| MCP43: weight cố định, đặt bằng tay, không học | Wang & Raj §2.5; Schmidhuber 2015 §5.1 ("did not learn") | PDF (bài tổng quan) |
+| R58: ba loại đơn vị sensory / association / response; nối ngẫu nhiên tới association; đạt ngưỡng thì bật | Wang & Raj §2.6; Wikipedia *Perceptron* | PDF (bài tổng quan) + Wikipedia |
+| Mark I Perceptron: trình diễn công khai 23/6/1960, 400 photocell 20×20, nối S→A cố định, chỉ A→R được học | Wikipedia *Perceptron*, *Mark I Perceptron* | Wikipedia |
+| Luật học perceptron dừng khi dữ liệu tách tuyến tính được (Novikoff 1962), không dừng khi không tách được | Wikipedia *Perceptron* | Wikipedia |
+| MP69: nêu giới hạn của perceptron (XOR, connectedness); tác giả biết mạng nhiều layer tính được XOR | Wikipedia *Perceptrons (book)*, *Perceptron*; Wang & Raj §2.7 | Wikipedia + PDF (bài tổng quan) |
+| Universal approximation: Cybenko 1989 (sigmoid), Leshno et al. 1993 (mọi activation không phải đa thức) | Wikipedia *Universal approximation theorem* | Wikipedia |
+| Mọi số của chương (neuron, XOR, softmax, 101,770 parameter, activation, quiz) | `tools/numbers/ch01.py` | Tính lại |
 
 ### Ch.2 — Backpropagation (RHW86)
 | Khẳng định | Nguồn | Trạng thái |
 |---|---|---|
-| Bài 1986 mô tả thủ tục điều chỉnh lặp lại các weight để giảm sai lệch giữa output thực và output mong muốn; các hidden unit học được đặc trưng (representation) hữu ích | RHW86, abstract | Kiến thức chung |
+| Bài 1986 mô tả thủ tục điều chỉnh lặp lại các weight để giảm sai lệch giữa output thực và output mong muốn; các hidden unit học được đặc trưng (representation) hữu ích | RHW86, abstract (qua kết quả WebSearch); Schmidhuber 2015 §5.5 | Nguồn thứ cấp |
 | Không khẳng định bài 1986 "phát minh" backprop (đã có tiền thân: Linnainmaa 1970 về reverse-mode differentiation, Werbos 1974 — luận án, bàn sơ bộ; áp dụng rõ cho NN: Werbos 1981, in 1982) | Schmidhuber 2015 (arXiv:1404.7828) §5.5; năm in 1982: Springer LNCIS 38 | PDF (bài tổng quan) |
-| Công thức chi tiết trong mục "Bài báo gốc": unit logistic, $x_j=\sum_i y_iw_{ji}$, $E=\tfrac12\sum\sum(y-d)^2$, Δw = −ε∂E/∂w, momentum α | RHW86 (tóm tắt) | Kiến thức chuẩn, **chưa đối chiếu PDF** |
-| Ví dụ symmetry / family trees; "local minima hiếm gặp" — không nêu số unit cụ thể vì chưa đối chiếu | RHW86 (tóm tắt) | Kiến thức chuẩn, **chưa đối chiếu PDF** |
-| Lịch sử: McCulloch–Pitts 1943, Rosenblatt 1958, Minsky–Papert 1969 (perceptron một layer; XOR chỉ là ví dụ, không quy hết cho XOR) | Schmidhuber 2015 §5.1, §5.5 (các mốc); ví dụ XOR: giáo trình | PDF (bài tổng quan) + kiến thức chung |
-| Ví dụ số Ch.01–02 (neuron, XOR, softmax, GD $(w-3)^2$, ngưỡng η gồm η=1 và vùng dao động 0,5<η<1, line fit, backprop 1 neuron, finite-diff) | Tính lại bằng Python (script verify cho ch.01–02) | Tính lại |
+| Momentum: update = −(learning rate)·gradient + α·(update trước), có trong bài 1986 | Wikipedia *Stochastic gradient descent*, mục Momentum (dẫn RHW86) | Nguồn thứ cấp |
+| Chỉ số $w_{ji}$ = từ unit $i$ tới unit $j$ | Wikipedia *Backpropagation* (ghi chú trích RHW86) | Nguồn thứ cấp |
+| Dạng chính xác của $x_j=\sum_i y_iw_{ji}$, unit logistic, $E=\tfrac12\sum_c\sum_j(y-d)^2$, ký hiệu ε, α | — | Kiến thức chuẩn, **cần bản gốc**. Chuỗi đạo hàm suy từ các công thức ấy thì đúng (kiểm bằng sai phân ở `tools/numbers/ch02.py`) |
+| Ví dụ cây gia phả: mạng học vector đặc trưng (mã hoá phân tán) cho từng người, từng quan hệ | Hinton kể lại, trích ở Vu-Quoc & Humer §13.4; kết quả WebSearch | Nguồn thứ cấp |
+| Ví dụ symmetry: rất ít hidden unit (hai). "Local minima" có thể có nhưng rất hiếm khi kẹt ở chỗ tệ | Kết quả WebSearch (bản tóm tắt trích lại bài), không mở được trang nguồn | Nguồn thứ cấp yếu, **nên xem bản gốc**; trang không nêu số unit cụ thể |
+| Lịch sử: McCulloch–Pitts 1943, Rosenblatt 1958, Minsky–Papert 1969 (perceptron một layer; XOR chỉ là ví dụ, không quy hết cho XOR) | Schmidhuber 2015 §5.1, §5.5 (các mốc); XOR: Wang & Raj §2.7 | PDF (bài tổng quan) |
+| Ví dụ số Ch.01–02 (neuron, XOR, softmax, GD $(w-3)^2$, ngưỡng η gồm η=1 và vùng dao động 0,5<η<1, line fit, backprop 1 neuron, finite-diff) | `tools/numbers/ch01.py`, `ch02.py` | Tính lại |
 
 ### Ch.3 — AlexNet
 | Khẳng định | Nguồn | Trạng thái |
@@ -84,6 +112,7 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Overfitting vẫn là "significant problem" dù 1,2M ảnh (không phải "dữ liệu đủ lớn để mạng không học thuộc") | §1, §4 | PDF |
 | LRN giảm top-1/top-5 1,4%/1,2%; augmentation: crop 224 từ 256 + lật, PCA màu | §3.3, §4.1 | PDF |
 | 96·11·11·3 = 34.848 weight ở conv1 | Tính lại | Tính lại |
+| $150{,}528\times4096=616{,}562{,}688\approx617$ triệu weight nếu nối ảnh 224×224×3 vào 4096 neuron | `tools/numbers/ch03.py` | Tính lại |
 | Câu "CNN lớn đầu tiên thắng ImageNet nhờ GPU" cần giới hạn "trên ImageNet": Cireşan et al. đã train CNN trên GPU trước (ref [5]) | §1 refs | PDF (flagged nhẹ) |
 | ReLU $f(x)=\max(0,x)$; mạng 4 lớp trên CIFAR-10 đạt 25% training error nhanh hơn ~6 lần so với tanh | §3.1, Figure 1 | PDF |
 | Dropout ở 2 lớp fully-connected đầu; dropout làm số vòng lặp cần để hội tụ tăng ~gấp đôi | §4.2 | PDF |
@@ -130,7 +159,8 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Datasets MNIST, TFD, CIFAR-10; D dùng maxout + dropout; G dùng ReLU/sigmoid | §5 | PDF |
 | TFD: Stacked CAE 2110 > GAN 2057 — "at least competitive" trong bài nói về mẫu sinh ra (Figure 2, 3), không phải số Parzen | Table 1, §5 | PDF |
 | Viz GAN ("lý tưởng"/"thực tế"): số liệu chạy lại Python khớp; C→−log4 = −1,3863; viz Realistic k=1 sụp do D học chậm hơn G (không phải do D bậc hai), về sau s bung và co lặp lại (đã chạy tới vòng 80,000); k=50: dao động tắt dần về s≈0.5 (chạy tới vòng 40,000) | Tính lại | Tính lại |
-| "GAN có thể ghi nhớ dữ liệu nhỏ"; DCGAN 2015, WGAN 2017, SN 2018, StyleGAN 2019, FID/IS, diffusion, "GAN khó train" | — | **Ngoài bài báo** (lịch sử về sau / nhận định chung) |
+| DCGAN, WGAN, SN nhắm vào độ ổn định khi train; StyleGAN chỉ đổi G, "do not modify the discriminator or the loss function" | DCGAN abstract; WGAN abstract; SN-GAN abstract; StyleGAN §1 | PDF (đọc thêm) |
+| "GAN có thể ghi nhớ dữ liệu nhỏ"; FID/IS, diffusion, "GAN khó train" | — | **Ngoài bài báo** (lịch sử về sau / nhận định chung) |
 
 ### Ch.5 — BPE / Tokenization
 | Khẳng định | Nguồn | Trạng thái |
@@ -140,13 +170,17 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Kết quả: tới +1,1 / +1,3 BLEU so với back-off dictionary; ký tự lạ vẫn có thể xuất hiện (footnote 3) — byte-level BPE giải quyết | BPE abstract, fn.3 | PDF |
 | One-hot×E, V×d; embedding 617,6M (0,35%); cos(vua,nữ hoàng)=0,894, cos(vua,táo)=−0,949 | Tính lại | Tính lại |
 | Tied embeddings | Transformer §3.4; GPT-1 Eq.(2) | PDF |
-| Phép loại suy word2vec (vua − đàn ông + phụ nữ ≈ nữ hoàng), WordPiece (Schuster & Nakajima 2012), SentencePiece (Kudo & Richardson 2018), Mikolov 2013 | — | Kiến thức chung, **ngoài bài báo** (chưa đối chiếu PDF) |
+| WordPiece: giống BPE nhưng chọn cặp theo likelihood của mô hình ngôn ngữ thay vì tần suất | GNMT §4.1; Kudo 2018 §3.2 và fn. 2 | PDF (đọc thêm) |
+| Unigram LM: bắt đầu từ vocabulary lớn, chạy EM rồi bỏ dần subword làm likelihood giảm ít nhất | Kudo 2018 §3.2 | PDF (đọc thêm) |
+| GloVe (2014): vector học từ thống kê đồng xuất hiện | Wikipedia | Nguồn thứ cấp |
 | Transformer dùng BPE ~37000 token (EN-DE), word-piece 32000 (EN-FR) | Transformer §5.1 | PDF |
 | GPT-1 dùng BPE với 40.000 merges | GPT-1 §4.1 | PDF |
-| GPT-3 dùng cùng tokenization "reversible" như GPT-2 | GPT-3 §2.1 | PDF |
-| Từ vựng GPT-2/GPT-3 có 50.257 token = 256 byte + ~50k merge + 1 special (byte-level BPE; GPT-2 paper §2.2) — **không có trong bài GPT-3** | GPT-2 §2.2–2.3 (từ điển byte 256, tổng 50.257); phép tách 50k merge + 1 special theo mã nguồn | PDF (đọc thêm) + Kiến thức chung (cách tách) |
+| GPT-3 dùng cùng tokenization "reversible" như GPT-2; dùng lại "byte-level BPE tokenizer of GPT-2" | GPT-3 §2.1, §3.3 | PDF |
+| Từ vựng GPT-2/GPT-3 có 50.257 token = 256 byte + ~50k merge + 1 special (byte-level BPE; GPT-2 paper §2.2) — con số này **không có trong bài GPT-3** | GPT-2 §2.2–2.3 (từ điển byte 256, tổng 50.257); phép tách theo mã nguồn: tiktoken `gpt2` có `explicit_n_vocab` 50257 và một special token ở id 50256, còn lại 50.256 = 256 byte + 50.000 merge | PDF (đọc thêm) + Mã nguồn |
 | Chú thích 3 nêu hai trường hợp "unknown": ký tự lạ, và ký hiệu mà mọi lần xuất hiện đã bị gộp vào ký hiệu lớn hơn; Fig.1 có bốn luật: r·, lo, low, er· | BPE §3.2 fn.3, Fig.1 | PDF |
 | Từ điển gốc theo Unicode cần hơn 130.000 ký hiệu, theo byte chỉ 256 | GPT-2 §2.2 | PDF (đọc thêm) |
+| Phép loại suy vua − đàn ông + phụ nữ ≈ nữ hoàng; loại từ đầu vào khi tìm từ gần nhất ("we discard the input question words") | word2vec, arXiv:1301.3781, §1, §4 | PDF (đọc thêm) |
+| SentencePiece xử lý dấu cách như ký hiệu thường (▁, U+2581) | arXiv:1808.06226, §3 | PDF (đọc thêm) |
 | Word embedding pre-trained là "the most compelling evidence" cho học không giám sát | GPT-1 §1 | PDF |
 
 ### Ch.6 — Transformer
@@ -172,7 +206,10 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | GPT-2/GPT-3 dùng pre-normalization ("ổn định hơn" là nhận định chung, không thuộc bài Transformer 2017) | GPT-3 §2.1 | PDF + Ngoài bài báo (Transformer) |
 | Chi phí train EN-DE: big $2{,}3\cdot10^{19}$ = GNMT+RL; ConvS2S Ensemble $7{,}7\cdot10^{19}$, GNMT+RL Ensemble $1{,}8\cdot10^{20}$; base $3{,}3\cdot10^{18}$ ("a small fraction" trong abstract là so với *best models*) | abstract, Table 2 | PDF |
 | RNN tuần tự; ByteNet, ConvS2S tính song song mọi vị trí nhưng số phép tính tăng theo khoảng cách | §1, §2 | PDF |
+| Pre-LN train được không cần giai đoạn warmup | Xiong et al. 2020, arXiv:2002.04745, abstract, §1 | PDF (đọc thêm) |
+| Table 2 còn các dòng trang lược bỏ: ByteNet, Deep-Att + PosUnk (đơn, ensemble), GNMT + RL Ensemble | Table 2 | PDF |
 | Pre-LN có từ GPT-2: LayerNorm chuyển lên đầu mỗi sub-block, thêm một LayerNorm cuối | GPT-2 §2.3 | PDF (đọc thêm) |
+| Modern variants: RoPE xoay query, key theo vị trí; RMSNorm bỏ bước trừ trung bình; SwiGLU là FFN có cổng dùng Swish; FlashAttention cho kết quả chính xác, chỉ sắp lại phép đọc ghi bộ nhớ | RoPE §3; RMSNorm §4; SwiGLU Eq. 6; FlashAttention abstract, §3 | PDF (đọc thêm) |
 
 ### Ch.7 — Pre-training (GPT-1, GPT-3)
 | Khẳng định | Nguồn | Trạng thái |
@@ -185,15 +222,15 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | SOTA 9/12 tác vụ; +8,9% Story Cloze, +5,7% RACE, +1,5% MultiNLI | GPT-1 abstract | PDF |
 | Bỏ pre-training → giảm 14,8 **điểm** trung bình (74,7→59,9; tương đối ≈19,8%; bài ghi "14.8%" — diễn đạt lỏng); thay Transformer bằng LSTM → giảm 5,6 điểm trung bình; aux-LM giúp tập lớn (NLI, QQP) (Table 5; "w/o aux LM" avg 75,0 > full 74,7) | GPT-1 §5, Table 5 | PDF |
 | Input transformations: start/end token, delimiter cho entailment, similarity cả hai thứ tự cộng element-wise, QA [z;q;$;a_k] | GPT-1 §3.3 | PDF |
-| Zero-shot heuristics (CoLA, SST-2, RACE, DPRD); LSTM phương sai cao hơn | GPT-1 §5 | PDF |
+| Zero-shot heuristics: CoLA, RACE, DPRD theo log-prob **trung bình** mỗi token (DPRD thay đại từ bằng hai danh từ ứng viên), SST-2 thêm "very"; LSTM phương sai cao hơn | GPT-1 §5 | PDF |
 | Perplexity 18,4 | GPT-1 §4.1 | PDF |
 | Eq.(2): $h_0=UW_e+W_p$, softmax($h_nW_e^\top$); Eq.(3)–(5); warmup 2000 + cosine, init N(0;0,02), learned position embedding; fine-tune warmup 0,2% | GPT-1 §3.1–3.2, §4.1 | PDF |
-| GPT-1 ≈117M parameter | **Không có trong bài báo**; chúng tôi tính lại ≈116,4M (84.934.656 + 31.087.104 + 393.216 = 116.414.976; bỏ qua bias/LayerNorm); vocab 40.478 cũng không có trong bài (40.000 merge + 478 ký tự cơ sở) | Tính lại |
+| GPT-1 ≈117M parameter | **Không có trong bài báo**; chúng tôi tính lại ≈116,4M (84.934.656 + 31.087.104 + 393.216 = 116.414.976; bỏ qua bias/LayerNorm); vocab 40.478 cũng không có trong bài (40.000 merge + 477 ký tự cơ sở + `<unk>`; đếm được đúng 40.478 mục trong `encoder_bpe_40000.json` của mã nguồn GPT-1) | Tính lại + Mã nguồn |
 | GPT-3: 175B parameter, lớn hơn 10× mọi LM non-sparse trước đó; không cập nhật gradient khi few-shot | GPT-3 abstract | PDF |
-| 8 kích cỡ 125M → 175B; 175B: 96 lớp, $d_{model}$ 12288, 96 head, $d_{head}$ 128, batch 3,2M token, lr 0,6e-4; tất cả train 300B token. Table 2.1 ghi $d_{model}$ của 13B = 5140 (40×128 = 5120 → nghi lỗi in) | GPT-3 Table 2.1 | PDF |
+| 8 kích cỡ 125M → 175B; 175B: 96 lớp, $d_{model}$ 12288, 96 head, $d_{head}$ 128, batch 3,2M token, lr 0,6e-4; tất cả train 300B token. Table 2.1 ghi $d_{model}$ của 13B = 5140 (40×128 = 5120 → nhiều khả năng lỗi in: Table D.1 ghi 12,850M parameter, tính với 5120 ra 12,851M, với 5140 ra 12,950M) | GPT-3 Table 2.1, D.1 | PDF + Tính lại |
 | Context window $n_{ctx}=2048$; few-shot K thường 10–100 | GPT-3 §2 | PDF |
-| Dữ liệu: Common Crawl lọc 410B token (60%), WebText2 19B (22%), Books1 12B (8%), Books2 55B (8%), Wikipedia 3B (3%) | GPT-3 Table 2.2 | PDF |
-| Compute GPT-3 175B: 3,14e23 FLOPs ≈ 3640 PF-days | GPT-3 Table D.1 | PDF (+ kiểm 6ND = 3,15e23) |
+| Dữ liệu: Common Crawl lọc 410B token (60%), WebText2 19B (22%), Books1 12B (8%), Books2 55B (8%), Wikipedia 3B (3%); epoch in trong bài 0.44 / 2.9 / 1.9 / 0.43 / 3.4. Tỉ lệ cộng lại 101%; nhân ra WebText2 ≈ 3.5, không khớp 2.9 in trong bài | GPT-3 Table 2.2 | PDF + Tính lại |
+| Compute GPT-3 175B: 3,14e23 FLOPs ≈ 3640 PF-days | GPT-3 Table D.1 | PDF (+ kiểm 6ND = 3,15e23; bài nhân với 174,600M parameter nên ra 3,14e23) |
 | Kiến trúc như GPT-2 nhưng xen kẽ dense và locally banded sparse attention | GPT-3 §2.1 | PDF |
 | TriviaQA: 64,3% zero-shot, 68,0% one-shot, 71,2% few-shot | GPT-3 §3.1.2, Table 3.3 (cũng abstract/§1) | PDF |
 | Khoảng cách 0S/1S/FS **thường** tăng theo kích thước (không phải luôn luôn) | GPT-3 §1, Fig 1.2–1.3 | PDF |
@@ -241,7 +278,7 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Cực tiểu của Eq.(10) với hệ số in trong bài tại 5,76e23 FLOPs: N=32,2B, D=2,98T, L=1,931, a=β/(α+β)=0,452. Bài ghi ~40B (Fig 4) và a=0,46 (Table 2): lệch **do làm tròn hệ số**. Hệ số chưa làm tròn (α=0,33917, β=0,28491, E=1,6934, A=406,40, B=410,72) cho N=40,4B, D=2,38T, D/N≈59, a=0,4565. Loss phẳng gần cực tiểu (30–70B trong ~0,007) | Comment trong `main.tex` của arXiv:2203.15556v1 (App. D.2); Besiroglu et al. 2024 §3.1 | PDF + nguồn TeX + Tính lại |
 | N tối ưu tại ngân sách Gopher: Approach 1 / 2 / 3 = 67B / ~63B / 40B | Table 3, A3, Fig 4 | PDF |
 | Phê bình Kaplan: số token cố định và LR schedule cố định cho mọi mô hình (cosine tới 130B token → ước lượng loss quá cao cho D nhỏ); mô hình của Kaplan chủ yếu <100M param | Chinchilla §2 | PDF |
-| Vì sao Kaplan và Chinchilla lệch nhau (bài sau): đếm parameter không tính embedding + quy mô nhỏ (mô phỏng: số mũ 0,78; đếm đủ: 0,51) | Pearce & Song 2024, abstract, Fig.1 | PDF (đọc thêm) |
+| Vì sao Kaplan và Chinchilla lệch nhau (bài sau): đếm parameter không tính embedding + quy mô nhỏ (mô phỏng: số mũ 0,74 với hệ số gốc của Chinchilla, 0,78 với hệ số Epoch AI = Besiroglu et al. khớp lại; đếm đủ: 0,46 và 0,51) | Pearce & Song 2024, Eq. 9–10, 21–22, Fig.1 | PDF (đọc thêm) |
 | Như trên: compute của layer cuối, warmup quá dài với mô hình nhỏ, optimizer chỉnh theo quy mô; learning rate decay không cốt yếu | Porian et al. 2024, abstract, §3.3–3.4 | PDF (đọc thêm) |
 | Approach 3 khớp trên mọi loss cuối của Approach 1 và 2 (không độc lập về dữ liệu) | Chinchilla §3.3 | PDF |
 | Bước khớp của Approach 3 dừng trước khi hội tụ; khớp lại thì phù hợp Approach 1/2 | Besiroglu et al. 2024, abstract | PDF (đọc thêm) |
@@ -277,18 +314,25 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | PPO-clip: tỉ số ρ, ε = 0.2; clip bỏ lợi ích khi đẩy ρ ra ngoài khoảng, min cho cận dưới | Schulman 2017 §3, Eq. 7 | PDF |
 | Prompt SFT train: 11,295 do người gán nhãn viết, 1,430 từ khách hàng API | InstructGPT App. A.3, Table 6 | PDF |
 | Bước 2 và 3 có thể lặp lại; compute: PPO-ptx 175B 60 petaflop/s-day so với GPT-3 3,640 | InstructGPT §3.1; §5.1 | PDF |
-| LoRA 10,000×: r = 4, chỉ ma trận query và value | LoRA §4.2 | PDF |
+| LoRA 10,000×: r = 4, chỉ ma trận query và value; VRAM khi train 1.2 TB → 350 GB; throughput 43.1 so với 32.5 token/s mỗi V100; 100 bản: 354 GB so với 35 TB | LoRA §4.2, chú thích 4, 5 | PDF |
+| LoRA trên GPT-3 175B, 4.7M parameter so với fine-tune đủ: WikiSQL 73.4 / 73.8 (±0.5), MNLI-m 91.7 / 89.5, SAMSum R1 53.8 / 52.0 | LoRA Table 4 | PDF |
+| LoRA, MultiNLI, query + value: r = 1 → 91.3, r = 64 → 91.4; r nhỏ không chắc đủ cho mọi tác vụ (ví dụ đổi ngôn ngữ) | LoRA Table 6, chú thích 6 | PDF |
+| Giả thuyết phần thay đổi của weight có hạng thấp; cộng BA vào W0 nên không thêm độ trễ | LoRA §4.1 | PDF |
+| PPO: policy gradient dùng lại một lô nhiều bước hay gây cập nhật quá lớn; TRPO phức tạp hơn | PPO §1, §2.1 | PDF |
+| PPO, 7 tác vụ MuJoCo: clip ε = 0.2 → 0.82; KL tốt nhất 0.74 (adaptive, d_targ = 0.01); không clip, không phạt −0.39 | PPO Table 1 | PDF |
+| PPO, 49 game Atari, số game thắng (A2C / ACER / PPO / hoà): cả quá trình 1 / 18 / 30 / 0; 100 episode cuối 1 / 28 / 19 / 1 | PPO Table 2 | PDF |
+| Phạt KL từng token là của InstructGPT; điểm RM chỉ có ở cuối câu | InstructGPT §3.5; Stiennon et al. 2020, chú thích 8 | PDF |
 | GPT-1 fine-tune trên tập từ ≈5.7k (STS-B) tới ≈550k (SNLI) ví dụ | GPT-1, phần kết quả | PDF |
 
 ### Ch.10 — KV cache, Quantization, MoE
 | Khẳng định | Nguồn | Trạng thái |
 |---|---|---|
 | Bộ nhớ KV cache = 2 × n_layer × n_kv_head × d_head × bytes/phần tử mỗi token; attention vẫn O(n) mỗi bước | Suy từ định nghĩa attention | Tính lại |
-| GPT-3 175B, fp16: 4.718.592 B/token; 2048 token ≈ 9,66 GB (10⁹ byte; = 9,0 GiB) / chuỗi; 4096 → 19,3 GB. Cấu hình 80L×64h×128: 2,62 MB/token; 80L×8×128 (kiểu Llama 2 70B): 0,328 MB/token | Tính lại từ Table 2.1 | Tính lại |
+| GPT-3 175B, fp16: 4.718.592 B/token; 2048 token ≈ 9,66 GB (10⁹ byte; = 9,0 GiB) / chuỗi; 4096 → 19,3 GB. Cấu hình 80L×64h×128: 2,62 MB/token; 80L×8×128 (kiểu Llama 2 70B): 0,328 MB/token | Tính lại từ Table 2.1; Llama 2 70B có 80 layer, 64 head, 8 KV head: `sku_list.py` của llama-models (bài chỉ ghi 8 KV projection, A.2.1) | Tính lại + Mã nguồn |
 | Quantization tính lại: absmax scale 8-bit 0,003937, 4-bit 0,0714, 2-bit 0,5; ví dụ outlier 4-bit q=[0,0,0,7,0,0,0,0]; 13B INT4 = 6,5 GB; "giảm 1 bit thì scale gần gấp đôi" chỉ xấp xỉ | Tính lại | Tính lại |
 | MQA dùng 1 key-value head (cache giảm H lần) | MQA §3; GQA §2.2 | PDF |
 | MQA, WMT14 EN-DE trên TPUv2: decode 46 → 3.8 µs/token (greedy); BLEU test beam 4: 28.5 so với 28.4; ln(PPL) dev 1.439 so với 1.424 | MQA Table 1, 2, §4.3 | PDF |
-| Số expert được chọn mỗi token ở mô hình mới: DeepSeek-V3 chọn 8 trong 256 | arXiv:2412.19437 | PDF |
+| Số expert được chọn mỗi token ở mô hình mới: DeepSeek-V3 chọn 8 trong 256 | arXiv:2412.19437 §4.2 | PDF |
 | GQA: số KV head trung gian, uptrain từ MHA checkpoint (mean-pool KV head) với ~5% compute pre-train; chất lượng gần MHA, tốc độ gần MQA | GQA abstract, §3 | PDF |
 | LLM.int8(): giảm một nửa bộ nhớ so với 16-bit, không suy giảm tới 175B; outlier features xuất hiện có hệ thống từ ~6,7B; vector-wise quantization + mixed-precision decomposition: ≈0,1% chiều là outlier (giữ 16-bit), phần còn lại 8-bit | LLM.int8 abstract, §1 | PDF |
 | AWQ là weight-only, bảo vệ các kênh weight quan trọng; SmoothQuant là W8A8 | arXiv:2306.00978, 2211.10438 | Abstract |
@@ -301,6 +345,8 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Mixtral 8x7B: 8 expert SwiGLU/lớp, router top-2 (softmax trên 2 logit); 47B param tổng, 13B active / token; expert chọn theo cú pháp hơn chủ đề (§5, Fig 7–8) | Mixtral abstract, §2, §5 | PDF |
 
 ## Script tính lại
+Chạy được trong repo: `python3 llm-foundations/tools/verify-numbers.py [NN …]` (mỗi chương một file `tools/numbers/chNN.py`): tính lại từ đầu và đối chiếu với chữ trong `data/`.
+
 Script verify bổ sung trong phiên fact-check (scratchpad): `v/bpe.py` (Algorithm 1 nguyên bản), `chk.py` (ch.10), và script cho ch.01–02, 08 (Eq.10 minimisation).
 
 Các ví dụ số (neuron, gradient descent, backprop, convolution, BPE, attention, temperature, scaling laws, RM loss, KL-optimum, KV cache, quantization, router MoE) được tính bằng các script Python trong scratchpad của phiên soạn (verify.py, verify2.py, verify3.py, verify4.py, gan2.py). Kết quả đã chép vào từng chương; mỗi khối `viz` ghi lại công thức để có thể tính lại trong trình duyệt.

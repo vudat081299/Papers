@@ -13,7 +13,7 @@
 | "Bỏ pre-training giảm 14,8%" | **fixed** | Table 5: 74.7→59.9 = 14.8 *điểm*; relative 19.8%. Paper's wording "14.8% decrease" is loose. Chapter now says "14,8 điểm" |
 | ~116M params is an estimate | OK | Labeled "ước lượng, bài không ghi" in 3 places. Recomputed: 84,934,656 + 31,087,104 + 393,216 = 116,414,976 ≈116.4M (ignores biases/LayerNorm). 40,478 vocab not in paper (40,000 merges + 478 base chars) |
 | Input transformations | **fixed (added)** | §3.3: start/end tokens, entailment delimiter, similarity both orders added element-wise, QA [z;q;$;a_k]. Added to deep dive |
-| Zero-shot analysis | **fixed (added)** | §5: CoLA/SST-2/RACE/DPRD heuristics; LSTM higher variance. Added; also PPL 18.4 |
+| Zero-shot analysis | **fixed (added)** | §5: CoLA/SST-2/RACE/DPRD heuristics (average token log-prob); LSTM higher variance. Added; also PPL 18.4 |
 
 Counts: OK 9 groups, fixed 3 (1 error, 2 additions), flagged 0.
 Note: Table 5 shows "w/o aux LM" avg 75.0 > full 74.7; chapter wording ("benefit for large sets only") is consistent.

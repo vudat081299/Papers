@@ -147,47 +147,9 @@
         {"type": "h3", "id": "token-id", "toc": "Token IDs", "text": "Token ID"},
         "Sau khi có từ điển, mỗi token gán một số nguyên. Câu → dãy số. Ví dụ minh hoạ (**ID tự đặt**, không phải của tokenizer thật):",
         {
-          "type": "el",
-          "tag": "div",
-          "class": "k-tokens",
-          "attrs": {"aria-label": "Illustrative tokens with made-up IDs"},
-          "blocks": [
-            {
-              "type": "el",
-              "tag": "span",
-              "class": "k-token",
-              "attrs": {"style": "--c: var(--c1)"},
-              "text": "Hà{small|1012}"
-            },
-            {
-              "type": "el",
-              "tag": "span",
-              "class": "k-token",
-              "attrs": {"style": "--c: var(--c2)"},
-              "text": "␣Nội{small|2045}"
-            },
-            {
-              "type": "el",
-              "tag": "span",
-              "class": "k-token",
-              "attrs": {"style": "--c: var(--c3)"},
-              "text": "␣là{small|87}"
-            },
-            {
-              "type": "el",
-              "tag": "span",
-              "class": "k-token",
-              "attrs": {"style": "--c: var(--c4)"},
-              "text": "␣thủ{small|3310}"
-            },
-            {
-              "type": "el",
-              "tag": "span",
-              "class": "k-token",
-              "attrs": {"style": "--c: var(--c5)"},
-              "text": "␣đô{small|4721}"
-            }
-          ]
+          "type": "tokens",
+          "label": "Illustrative tokens with made-up IDs",
+          "items": [["Hà", 1012], ["␣Nội", 2045], ["␣là", 87], ["␣thủ", 3310], ["␣đô", 4721]]
         },
         {
           "type": "table",
@@ -419,7 +381,7 @@
             {
               "type": "ul",
               "items": [
-                "**Byte-level BPE** ([[GPT]]-2/GPT-3): bắt đầu từ 256 byte thay vì ký tự Unicode → mọi chuỗi đều mã hoá được, không cần token \"không biết\". GPT-2/GPT-3 có vocabulary 50,257 token = 256 byte + 50,000 lần gộp + 1 token đặc biệt (nguồn: báo cáo GPT-2, Radford et al. 2019, và bộ tokenizer họ công bố; bài GPT-3 chỉ ghi dùng cùng \"reversible tokenization\" như GPT-2).",
+                "**Byte-level BPE** ([[GPT]]-2/GPT-3): bắt đầu từ 256 byte thay vì ký tự Unicode → mọi chuỗi đều mã hoá được, không cần token \"không biết\". GPT-2/GPT-3 có vocabulary 50,257 token = 256 byte + 50,000 lần gộp + 1 token đặc biệt (nguồn: báo cáo GPT-2, Radford et al. 2019, và bộ tokenizer họ công bố; bài GPT-3 §3.3 ghi dùng lại byte-level BPE của GPT-2 nhưng không ghi con số này).",
                 "**WordPiece** (BERT; Transformer gốc dùng word-piece 32,000 cho EN-FR): chọn cặp gộp theo mức tăng likelihood thay vì tần suất thô.",
                 "**Unigram LM:** ngược với BPE — bắt đầu từ từ điển lớn rồi tỉa dần: mỗi vòng bỏ những mảnh mà nếu bỏ đi thì mô hình xác suất của kho văn bản kém đi ít nhất.",
                 "**SentencePiece** không phải một thuật toán riêng mà là một **thư viện** cài đặt cả BPE lẫn Unigram LM. Điểm khác: nó xử lý dấu cách như một ký tự thường (viết thành ▁), nên dùng được cho ngôn ngữ không tách từ bằng dấu cách.",

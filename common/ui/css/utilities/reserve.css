@@ -1,14 +1,15 @@
 /* utilities/reserve.css — giữ chỗ cho phần JS dựng muộn để trang không nhảy (CLS); không cần CSS trong khung HTML.
    - Bài dài dựng từ JSON (.k-article[data-k-content]): cao tối thiểu tới khi kit xong (html.k-ready), nên chân trang / pager nằm dưới màn lúc chờ.
+     Chân trang, pager chưa biết đứng đâu (bài ngắn: sát đáy màn; bài dài: dưới màn) thì chưa hiện: kit xong mới hiện, đúng chỗ, một lần. Nhờ thế trang ngắn hơn chỗ giữ không nhảy.
    - Mount luôn là flow-root: margin của con có sẵn (pager) không lọt ra ngoài khi mount còn trống.
    - Trang chủ: <main data-k-content> chưa có gì thì cao một màn; khối data-k-hub chưa dựng xong (chưa có class .k-hub) cũng vậy.
    - Lộ trình khoá (data-k-roadmap) còn trống: chỗ cho 10 thẻ chương; đổi bằng --k-roadmap-reserve trên phần tử cha nếu khoá khác cỡ. */
 html:not(.k-ready) .k-article[data-k-content] { min-height: 2400px; }
-html:not(.k-ready) .k-article[data-k-content] > .k-pager { visibility: hidden; }     /* lúc bài còn trống nó nằm trên đầu trang */
+html:not(.k-ready) :is(.k-article[data-k-content] > .k-pager, body:has([data-k-content]) > .k-footer) { visibility: hidden; }
 html:not(.k-ready) main[data-k-content] { min-height: 100dvh; }
 [data-k-hub]:not(.k-hub) { min-height: 100dvh; }
 /* Tắt JavaScript: không có gì tới để giữ chỗ; trang chỉ còn câu trong <noscript>. */
-@media (scripting: none) { html:not(.k-ready) :is(.k-article, main)[data-k-content] { min-height: 0; } html:not(.k-ready) .k-article[data-k-content] > .k-pager { visibility: visible; } }
+@media (scripting: none) { html:not(.k-ready) :is(.k-article, main)[data-k-content] { min-height: 0; } html:not(.k-ready) :is(.k-article[data-k-content] > .k-pager, body:has([data-k-content]) > .k-footer) { visibility: visible; } }
 [data-k-roadmap]:empty { min-height: var(--k-roadmap-reserve, 1930px); }
 @media (min-width: 721px) {
   [data-k-roadmap]:empty { min-height: var(--k-roadmap-reserve-wide, 1470px); }

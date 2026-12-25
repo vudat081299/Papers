@@ -2402,7 +2402,22 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                   </figure>
                 </div>
               </template>
-              <template id="demo-bpe" data-keywords="gop token bpe tokenization" data-title="Token merging" data-thumb="merge">
+              <template id="demo-token-steps" data-keywords="hang token theo thoi gian bac thang buoc sinh chu kv cache tung buoc timeline" data-title="Tokens over time" data-thumb="token-steps">
+                <p>Chuỗi dài thêm một token mỗi bước: bước nào tính token nào, token nào đọc lại. Dựng bằng <code>V.tokenRow</code>, <code>V.tokenSteps</code>.</p>
+                <div class="k-specimen k-specimen--plain" data-files="js/viz/token-steps.js" data-with="demo/viz-gallery.js" data-code="demo/snippets/token-steps.html">
+                  <figure class="k-viz" data-viz-demo="token-steps">
+                    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Tokens over time</span>One row per step, one column per token</h3>
+                      <div class="k-btns"><button class="k-btn k-btn--sm" type="button" data-cache="1" aria-pressed="true">KV cache</button><button class="k-btn k-btn--sm" type="button" data-cache="0" aria-pressed="false">No cache</button></div></header>
+                    <div class="k-viz__stage" data-stage></div>
+                    <div class="k-controls">
+                      <label class="k-control"><span class="k-control__label">Step <output></output></span><input class="k-range" type="range" min="1" max="12" step="1" value="8" data-in="t"></label>
+                    </div>
+                    <dl class="k-readouts"><div><dt>Input tokens</dt><dd data-k="len">—</dd></div><div><dt>Computed this step</dt><dd data-k="now">—</dd></div><div><dt>Computed so far</dt><dd data-k="sum">—</dd></div></dl>
+                    <figcaption class="k-viz__caption">Hàng trên là chuỗi ở bước đang xem; hết chỗ thì phần đầu gộp thành một ô +n. Trong bậc thang, đỏ cam là token phải tính ở bước ấy, ngọc là token đọc lại từ cache.</figcaption>
+                  </figure>
+                </div>
+              </template>
+              <template id="demo-bpe"data-keywords="gop token bpe tokenization" data-title="Token merging" data-thumb="merge">
                 <p>Chữ cái gộp dần thành token, và số lần gặp của từng cặp. Dựng bằng <code>V.card</code>, <code>V.ribbon</code>, <code>V.bars</code>.</p>
                 <div class="k-specimen k-specimen--plain" data-files="js/viz/paint.js · bar.js" data-with="demo/viz-gallery.js" data-code="demo/snippets/bpe.html">
                   <figure class="k-viz" data-viz-demo="bpe">

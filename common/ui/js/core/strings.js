@@ -35,7 +35,7 @@
   var viUi = {
     'Part {n} of {total}': 'Phần {n} / {total}',
     'Try again': 'Làm lại', 'Check': 'Kiểm tra', '← Previous': '← Trước', 'Next →': 'Sau →', 'Show all': 'Hiện tất cả', '← Course': '← Khoá học',
-    'Step {n} / {total}': 'Bước {n} / {total}', 'All {total} steps': 'Cả {total} bước', 'Step {n}': 'Bước {n}', 'Step {n}: {title}': 'Bước {n}: {title}',
+    'Step {n} / {total}': 'Bước {n} / {total}', 'All {total} steps': 'Cả {total} bước', 'Step {n}': 'Bước {n}', 'Step {n}: {title}': 'Bước {n}: {title}', 'step': 'bước', 'generated': 'sinh ra',
     'On this page': 'Mục lục', 'On this page ({n} read)': 'Mục lục (đã đọc {n})', 'Expand all': 'Mở tất cả', 'Collapse all': 'Gập tất cả', '↑ Back to top': '↑ Lên đầu trang',
     'Link to this section': 'Link tới mục này', 'Close': 'Đóng', 'Copy': 'Chép', 'Copied': 'Đã chép', 'Copy failed': 'Không chép được', 'Read more →': 'Đọc thêm →',
     'Clear search': 'Xoá ô tìm', 'Clear filter': 'Xoá bộ lọc', 'Search…': 'Tìm…', 'Filter options': 'Lọc lựa chọn', 'No matches': 'Không có kết quả',

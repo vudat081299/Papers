@@ -35,6 +35,7 @@ Số liệu tính lại bằng Python (script: scratchpad chk.py). Verdict: OK /
 ## ch09
 - LoRA: W0+BA, B=0, A Gauss, r≪min(d,k), 10.000× (checkpoint 350GB→35MB), 3× GPU mem: OK; "tới 10.000×", thêm α/r → fixed. Ví dụ 12288², r=8: 196.608 vs 150.994.944 = 768×: OK.
 - PPO-clip: gắn nhãn "theo kiến thức", thêm ρ và ε≈0,2 → fixed.
+- Popup LoRA (2106.09685v2: Table 4, 6, §4.1–4.2) và PPO (1707.06347v2: Eq. 7, Table 1, 2): mọi số đối chiếu PDF: OK. Phần kẹp nằm trong hàm mục tiêu, không chặn cứng tỉ lệ → fixed chữ ở Deep dive.
 
 ## Đề xuất cập nhật sources.md
 - Thêm dòng: Shazeer 2019 MQA (arXiv 1911.02150) — chưa đọc, nguồn gián tiếp qua GQA §2; Schulman 2017 PPO (arXiv 1707.06347) — theo kiến thức; AWQ/SmoothQuant — theo kiến thức.

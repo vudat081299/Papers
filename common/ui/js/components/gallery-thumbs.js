@@ -267,6 +267,12 @@ Kit.define('thumbs', function () {
     return rep(6, function (i) { var x = 14 + i * q; return i === 5 ? card(x, 12, 26, 17, 4.5, 'card', 'g3', '3 2.5') + tb(x + 7, 20.5, 12) : chip(x, 12, 26, 17, i === 4 ? 'a1' : 'g1', i === 4 ? 'a' : 'g3', i === 4 ? 'a' : 'g4') + tb(x + 3, 34, 20, i === 4 ? 'a' : 'g3', 2.6); }) +
       rep(5, function (r) { return rep(6, function (i) { return R(14 + i * q, 43 + r * 15, 26, 12, 3, i > r ? { f: 'grid', fo: .7 } : i === r ? { f: 'a', o: .45 + r * .1375 } : { f: .16 + (r - i) * .1 }) + (i <= r ? tb(20 + i * q, 49 + r * 15, 14, i === r ? 'card' : 'g5', 2) : ''); }); });
   };
+  T['token-steps'] = function () {   // dãy token đang có, rồi bậc thang prompt + từng bước
+    var q = 14.4, n0 = 4;
+    return map([[14, 20, 'g1', 'g3'], [38, 30, 'g1', 'g3'], [72, 24, 'g1', 'g3'], [100, 32, 'g1', 'g3'], [136, 24, 'a1', 'a']], function (c) { return chip(c[0], 12, c[1], 15, c[2], c[3], c[2] === 'a1' ? 'a' : 'g4') + tb(c[0] + 2, 31, c[1] - 4, c[3], 2.4); }) + card(164, 12, 22, 15, 4.5, 'card', 'g3', '3 2.5') + tb(170, 19.5, 10) +
+      rep(9, function (r) { return rep(12, function (i) { var n = n0 + r, now = r ? i === n - 1 : i < n; return R(14 + i * q, 40 + r * 7.7, 12, 5.8, 1.6, r > 6 || i >= n ? { f: 'grid', fo: .7 } : now ? { f: 'a', o: .45 + r * .09 } : { f: .16 + (r - Math.max(0, i - n0 + 1)) * .09 }); }); }) +
+      P(D('M', 14, 111, 'v3H', 11 + n0 * q, 'v-3', 'M', 14 + n0 * q, 111, 'v3H', 184, 'v-3'), { s: 'axis', w: 1 });
+  };
   T.merge = function () {   // BPE: ký tự → cặp → token
     var W = [seq(8).map(function () { return 18; }), [18, 40, 18, 40, 40], [62, 18, 84]], Y = [13, 54, 95], L = [[[0], [1, 2], [3], [4, 5], [6, 7]], [[0, 1], [2], [3, 4]]], g = 4;
     var pos = W.map(function (r, l) { var x = 100 - (r.reduce(function (a, b) { return a + b; }) + g * (r.length - 1)) / 2; return r.map(function (w) { var p = [x, w]; x += w + g; return p; }); });

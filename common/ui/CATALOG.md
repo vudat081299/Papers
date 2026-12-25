@@ -122,8 +122,9 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 | Sliding window `#demo-convolution` | Kernel trượt trên ảnh, ra feature map | `viz` | `V.windowGrid`, `V.ribbon` | `demo/snippets/convolution.html` |
 | Stride and padding `#demo-stride` | Kernel đặt vừa bao nhiêu chỗ trên một hàng | `viz` | `V.stride` | `demo/snippets/stride.html` |
 | Per-layer bars `#demo-log-bars` | Độ lớn theo từng layer, trục log | `viz` | `V.logBars` | `demo/snippets/log-bars.html` |
-| Token chips `#demo-tokens` | Hàng token có ID (tokenizer cl100k_base); token chọn được là nút có aria-pressed | `viz` | `.k-token` | `demo/snippets/tokens.html` |
+| Token chips `#demo-tokens` | Hàng token có ID (tokenizer cl100k_base); token chọn được là nút có aria-pressed | `tokens` | `.k-token` | `demo/snippets/tokens.html` |
 | Token states `#demo-token-states` | Token đang tính, đã có trong cache, vừa sinh ra, qua từng bước | `viz` | `V.card`, `V.seq` | `demo/snippets/token-states.html` |
+| Tokens over time `#demo-token-steps` | Chuỗi dài thêm một token mỗi bước: bước nào tính token nào, token nào đọc lại | `viz` | `V.tokenRow`, `V.tokenSteps` | `demo/snippets/token-steps.html` |
 | Token merging `#demo-bpe` | Chữ cái gộp dần thành token, và số lần gặp của từng cặp | `viz` | `V.card`, `V.ribbon`, `V.bars` | `demo/snippets/bpe.html` |
 | Prompt card `#demo-prompt` | Chỉ dẫn, ví dụ, chỗ model viết tiếp | `viz` | `.k-prompt` | `demo/snippets/prompt.html` |
 | Ranking list `#demo-rank` | Đổi thứ tự, sinh ra các cặp để so | `viz` | `V.rank` | `demo/snippets/rank.html` |

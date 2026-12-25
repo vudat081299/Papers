@@ -393,7 +393,7 @@
      "type": "details",
      "summary": "Nếu giữ nguyên và làm thật chuẩn?",
      "blocks": [
-      "Đây là sàn mà mọi hướng giữ tên đều lùi về được, không phải một phương án riêng. Kết quả dễ đoán: thứ hạng bền ở chỗ dễ ([[prophet|Prophet]] luôn cuối), còn ngôi đầu giữa hai mô hình sát nhau thì một phép so sánh thường không phân định được. Con số \"phương pháp giải thích 75–77% phương sai thứ hạng\" từng được dùng để nói hướng này nhạt; trên dữ liệu ba mô hình, chỉ số tương ứng ([[kendall-w|Kendall W]]) là 0.754, nhưng toàn bộ đến từ việc Prophet luôn cuối; riêng cặp ARIMA–LSTM chỉ 0.016."
+      "Đây là sàn mà mọi hướng giữ tên đều lùi về được, không phải một phương án riêng. Kết quả dễ đoán: thứ hạng bền ở chỗ dễ ([[prophet|Prophet]] luôn cuối), còn ngôi đầu giữa hai mô hình sát nhau thì một phép so sánh thường không phân định được. Con số \"phương pháp giải thích 75–77% phương sai thứ hạng\" từng được dùng để nói hướng này nhạt; trên dữ liệu ba mô hình, chỉ số tương ứng ([[kendall-w|Kendall W]]) là 0.754, nhưng gần như toàn bộ đến từ việc Prophet luôn cuối; riêng cặp ARIMA–LSTM chỉ 0.016."
      ]
     },
     {
@@ -421,7 +421,7 @@
         "**Tune lệch làm lõi.** Chiều đã biết từ lâu; Gul (2026) đã đo độ lớn của việc tune theo tập kiểm thử. Giữ làm nhánh tuỳ chọn.",
         "**Phân phối đầu ra; tần suất huấn luyện lại.** Ba bài trên M5 phủ phần lớn hướng đầu; hướng sau đã có bài làm trọn.",
         "**32 nghìn A/B test của Upworthy.** Hai nhóm đã làm phần chính; phần còn lại dễ bị coi là project portfolio.",
-        "**Độ tin cậy của benchmark độ trễ trên điện thoại.** Không có dữ liệu sẵn; dịch vụ thuê máy chính đóng ngày 30/09/2027."
+        "**Độ tin cậy của benchmark độ trễ trên điện thoại.** Không có dữ liệu sẵn; dịch vụ thuê máy chính (Firebase Test Lab) đóng ngày 30/09/2027, người dùng phải chuyển sang dịch vụ thay thế."
        ]
       }
      ]
@@ -568,7 +568,7 @@
       [
        "Thứ hạng trên [[m5|M5]] đổi theo giai đoạn kiểm tra",
        {
-        "text": "Ma và Fildes 2022; Hewamalage và cộng sự 2021",
+        "text": "Ma và Fildes 2022; Hewamalage và cộng sự 2021 (khi gộp mọi cấp; riêng cấp sản phẩm × cửa hàng, thứ hạng theo MASE của hai nửa 14 ngày vẫn tương quan 0.91)",
         "label": "Shown by"
        },
        {
@@ -577,9 +577,9 @@
        }
       ],
       [
-       "Seed làm đổi kết luận khi so thuật toán",
+       "Seed có thể làm đổi kết luận khi so thuật toán",
        {
-        "text": "Bouthillier và cộng sự 2021; arXiv 2603.16886",
+        "text": "Bouthillier và cộng sự 2021. Bằng chứng ngược: arXiv 2603.16886 thấy seed chỉ chiếm tối đa 0.04% phương sai khi tính gộp (chín mạng, dữ liệu tài chính)",
         "label": "Shown by"
        },
        {
@@ -739,7 +739,7 @@
       "Tính trên từng ô chuỗi × giai đoạn, ARIMA, mô hình có sai số gộp thấp nhất, chỉ thắng khoảng 28% số ô, ít hơn mức chọn bừa một trong ba; Prophet thắng khoảng 33%, LSTM khoảng 38%. Ngay người thắng khi gộp cũng không vững: không cắt dự báo âm thì LSTM thành người thắng. Theo định nghĩa của luận văn, cặp ARIMA–LSTM ở lần chạy thử là \"không phân định\"."
      ]
     },
-    "Hình dưới so hai nghiên cứu nhỏ độc lập: \"n × m\" là n chuỗi × m giai đoạn; \"Trio\" là ba mô hình của đề tài, \"Five models\" thêm hai mô hình khác, trong đó có ETS; [[rmsse|RMSSE]] là RMSE chia cho sai số của một cách dự báo đơn giản.",
+    "Hình dưới so hai nghiên cứu nhỏ rút từ cùng lần chạy thử: \"n × m\" là n chuỗi × m giai đoạn; \"Trio\" là ba mô hình của đề tài, \"Five models\" thêm hai mô hình khác, trong đó có ETS; [[rmsse|RMSSE]] là RMSE chia cho sai số của một cách dự báo đơn giản.",
     {
      "type": "viz",
      "id": "viz-agreement",
@@ -747,7 +747,8 @@
      "goal": "So xem hai nghiên cứu nhỏ có chọn cùng mô hình không khi đổi cỡ và cách gộp.",
      "body": [
       "Ký hiệu n × m nghĩa là n chuỗi × m giai đoạn kiểm tra. **Trio** là bộ ba ARIMA, Prophet, LSTM; **Five models** là bộ ba cộng thêm hai mô hình khác của lần chạy thử, trong đó có ETS.",
-      "Với bộ ba gộp bằng trung bình MASE, thêm chuỗi và giai đoạn gần như không làm hai nghiên cứu đồng ý hơn, vì ARIMA và LSTM sát nhau. Đổi sang trung vị thì chúng đồng ý nhiều hơn, nhưng là đồng ý chọn LSTM: đổi cách gộp là đổi người thắng."
+      "Với bộ ba gộp bằng trung bình MASE, thêm chuỗi và giai đoạn gần như không làm hai nghiên cứu đồng ý hơn, vì ARIMA và LSTM sát nhau. Đổi sang trung vị thì chúng đồng ý nhiều hơn, nhưng là đồng ý chọn LSTM: đổi cách gộp là đổi người thắng.",
+      "Hai nghiên cứu rút từ cùng 16 giai đoạn nên không độc lập. Vì vậy tỉ lệ đồng ý của bộ ba có lúc dưới 0.5 dù chỉ còn hai mô hình tranh ngôi đầu; hai mẫu độc lập thì không thể thấp như thế."
      ],
      "caption": "Số ở cấp mặt hàng, 300 chuỗi × 16 giai đoạn, LSTM huấn luyện ngắn. Tab B so với người dẫn đầu theo ước lượng điểm; theo định nghĩa của luận văn, cặp ARIMA–LSTM ở đây là không phân định. Mọi thiết kế ở tab B dùng chung dữ liệu với tham chiếu nên tỉ lệ trùng bị thổi lên; luận văn sẽ so các nghiên cứu nhỏ không chung dữ liệu.",
      "alt": "Đường tỉ lệ đồng ý của hai nghiên cứu nhỏ theo bốn cỡ thiết kế, kèm đường mức 1 × 1."
@@ -863,7 +864,7 @@
         [
          "Tune theo tập kiểm thử",
          {
-          "text": "Nếu các mô hình ngang nhau, chọn cấu hình tốt nhất trong K theo tập kiểm thử cho LSTM xác suất thắng bốn đối thủ là K/(K + 4): K = 1 cho 20%, K = 8 cho khoảng 67%",
+          "text": "Nếu các mô hình ngang nhau và sai số các cấu hình độc lập với nhau, chọn cấu hình tốt nhất trong K theo tập kiểm thử cho LSTM xác suất thắng bốn đối thủ là K/(K + 4): K = 1 cho 20%, K = 8 cho khoảng 67%",
           "label": "What happened"
          },
          {
@@ -1223,7 +1224,7 @@
         "Chuỗi: rút ngẫu nhiên có ghi hạt giống từ các chuỗi có bán ở ít nhất ba phần tư số ngày trong 365 ngày trước T0 (ngưỡng chốt ở ngày 1), mỗi mặt hàng một cửa hàng. Không chọn \"bán chạy nhất\": cách đó nhìn trước tương lai. 70 chuỗi cửa hàng × ngành hàng khớp mô hình trực tiếp ở cấp đó.",
         "Thời gian: kỳ kiểm thử 28 ngày, không chồng. Hai đoạn 28 ngày cuối của M5 khoá lại, chỉ mở một lần để mô tả. Kiểm nhanh: 34 × 28 = 952 ngày; cộng 365 ngày huấn luyện là 1,317 ngày, nằm gọn trong 1,941 − 56 = 1,885 ngày.",
         "Bản đồ: số chuỗi (1, 10, 100, 300, 600), số giai đoạn (1, 4, 13, 30), thước đo (MASE, RMSE, MAPE), cách gộp (trung bình, trung vị). Nghiên cứu nhiều giai đoạn rút ngẫu nhiên trong 30.",
-        "Phân tầng theo đặc trưng chuỗi (độ dài, tỉ lệ số 0, độ mạnh mùa vụ, cấp gộp); đây cũng là cách kiểm lời giải thích cạnh tranh của Mutungi và Lyhagen (2026)."
+        "Phân tầng theo đặc trưng chuỗi (độ dài, tỉ lệ số 0, độ mạnh mùa vụ, cấp gộp); đây cũng là cách kiểm một phần lời giải thích cạnh tranh của Mutungi và Lyhagen (2026): bài ấy quy chênh lệch LSTM–ARIMA cho tính dừng, độ mạnh xu hướng, tự tương quan, độ nhạy với điểm ngoại lai và tỉ số độ dài chuỗi trên tầm dự báo."
        ]
       },
       "**Tầng 2.**",
@@ -1546,7 +1547,7 @@
       {
        "type": "ol",
        "items": [
-        "Cấu hình Prophet đã chọn; giao thức chỉnh LSTM (lưới, độ dài huấn luyện tối đa, quy tắc dừng sớm, chọn theo MASE trung bình trên 4 giai đoạn phát triển).",
+        "Cấu hình Prophet đã chọn; giao thức chỉnh LSTM trên lưới đã ghi ở commit 1 (độ dài huấn luyện tối đa, quy tắc dừng sớm, chọn theo MASE trung bình trên 4 giai đoạn phát triển).",
         "Kiểm định: đơn vị suy luận, t và hoán vị đổi dấu, Holm, ba hạng, tự tương quan; kiểm định \"thông thường\" cho nghiên cứu nhỏ; biên tương đương nếu dùng.",
         "Lưới bản đồ và quy tắc ô dùng chung dữ liệu.",
         "Dự đoán của chính học viên: dao động theo giai đoạn của từng cặp; tỉ lệ trùng ở một chuỗi × một giai đoạn; mức đổi tỉ lệ thắng của LSTM khi đổi RMSE sang MAPE.",
@@ -1572,7 +1573,7 @@
      "toc": "Roadmap",
      "text": "Lộ trình 26 tuần"
     },
-    "Ngày tính cho trường hợp bắt đầu thứ Hai 21/12/2026; tuần chạy từ thứ Hai đến Chủ nhật. Mùng 1 Tết Đinh Mùi là thứ Bảy 06/02/2027, nằm trong tuần 7; tuần đó để nghỉ. Kỳ nghỉ chính thức có thể lấn sang đầu tuần 8; tuần đệm 23 bù phần này.",
+    "Ngày tính cho trường hợp bắt đầu thứ Hai 21/12/2026; tuần chạy từ thứ Hai đến Chủ nhật. Mùng 1 Tết Đinh Mùi là thứ Bảy 06/02/2027, nằm trong tuần 7; tuần đó để nghỉ. Kỳ nghỉ của công chức, viên chức là 04/02–10/02/2027 (Thông báo 11483/TB-BNV), lấn sang ba ngày đầu tuần 8; tuần đệm 23 bù phần này.",
     "Mốc chính: quyết định tạm hết tuần 2 (03/01/2027); quyết định cuối và hạn chuyển hướng hết tuần 6 (31/01/2027); bản đầy đủ hết tuần 22 (23/05/2027); sẵn sàng bảo vệ hết tuần 26 (20/06/2027). Bắt đầu ngày khác thì xem hình bên dưới.",
     {
      "type": "details",
@@ -1757,7 +1758,7 @@
         "Sau hết tuần 6 chỉ thu hẹp, không đổi hướng.",
         "Chậm thì dùng tuần đệm trước; hết đệm thì cắt theo thứ tự: nhánh tune lệch → quy tắc phân bổ chi tiết (giữ bản đơn giản) → RQ4 → giảm từ 600 xuống 300 chuỗi. Không giảm số giai đoạn kiểm tra. Trong kịch bản Dừng / Đạt, nhánh tune lệch không bị cắt.",
         "Viết luận văn rút từ 5 xuống 4 tuần vì chương phương pháp đã có nháp từ tuần 8; tuần dư thành tuần đệm 23.",
-        "Mỗi tháng tìm công trình mới một lần, có tìm sổ đăng ký OSF theo từ khoá. Lịch nghỉ Tết chính thức cần kiểm khi được công bố."
+        "Mỗi tháng tìm công trình mới một lần, có tìm sổ đăng ký OSF theo từ khoá."
        ]
       }
      ]
@@ -1770,7 +1771,7 @@
      "body": [
       "Mốc tính theo tuần làm việc: nếu Tết rơi vào sáu tuần đầu, hạn chuyển hướng dời theo một tuần lịch."
      ],
-     "caption": "Ngày Tết tính theo thiên văn; lịch nghỉ chính thức cần đối chiếu khi được công bố.",
+     "caption": "Mùng 1 Tết tính theo trăng mới, giờ Việt Nam. Lịch nghỉ năm 2027 của công chức, viên chức: 04/02–10/02.",
      "alt": "Biểu đồ Gantt 26 tuần với tuần nghỉ Tết, tuần đệm và các mốc."
     },
     {
@@ -1954,7 +1955,7 @@
         [
          "**3. Người mã hoá thứ hai**",
          {
-          "text": "Người thật làm độ tin cậy vững hơn (ba lượt AI trùng 8/10 ở biến \"ai thắng\" không thay được người); tốn khoảng 7–10 giờ của người đó",
+          "text": "Người thật làm độ tin cậy vững hơn (ba lượt AI trùng 8/10 ở biến \"ai thắng\" không thay được người); tốn khoảng 7–13 giờ của người đó (20 bài × 20–40 phút)",
           "label": "Trade-off"
          }
         ],
@@ -2169,21 +2170,6 @@
           "text": "Ngày 1",
           "label": "When"
          }
-        ],
-        [
-         "Lịch nghỉ Tết chính thức",
-         {
-          "text": "Lộ trình",
-          "label": "Why it matters"
-         },
-         {
-          "text": "Kiểm khi được công bố",
-          "label": "How it will be known"
-         },
-         {
-          "text": "Trước tuần 7",
-          "label": "When"
-         }
         ]
        ]
       }
@@ -2216,13 +2202,13 @@
       "Qu, Timmermann và Zhu (2024), kiểm định khi các chuỗi phụ thuộc nhau: [doi.org/10.1016/j.ijforecast.2023.08.001](https://doi.org/10.1016/j.ijforecast.2023.08.001)",
       "Bouthillier và cộng sự (2021), phương sai trong so sánh thuật toán học máy: [arXiv 2103.03098](https://arxiv.org/abs/2103.03098)",
       "Mutungi và Lyhagen (2026), kết quả LSTM–ARIMA không nhất quán và đặc trưng chuỗi: [doi.org/10.3390/forecast8060119](https://doi.org/10.3390/forecast8060119)",
-      "Bảng xếp hạng và chọn mô hình: [arXiv 2611.31619](https://arxiv.org/abs/2611.31619), [arXiv 2606.24715](https://arxiv.org/abs/2606.24715), [arXiv 2603.16886](https://arxiv.org/abs/2603.16886), [arXiv 2612.12308](https://arxiv.org/abs/2612.12308)",
+      "Bảng xếp hạng, chọn mô hình và phần phương sai do seed: [arXiv 2611.31619](https://arxiv.org/abs/2611.31619), [arXiv 2606.24715](https://arxiv.org/abs/2606.24715), [arXiv 2603.16886](https://arxiv.org/abs/2603.16886), [arXiv 2612.12308](https://arxiv.org/abs/2612.12308)",
       "Roque và cộng sự (2025), {en|Cherry-Picking in Time Series Forecasting}: [arXiv 2412.14435](https://arxiv.org/abs/2412.14435)",
       "Hewamalage, Ackermann và Bergmeir (2023), lỗi thường gặp khi đánh giá dự báo: [link.springer.com](https://link.springer.com/content/pdf/10.1007/s10618-022-00894-5.pdf)",
       "Gul (2026), kiểm toán rò rỉ thông tin trong 140 bài: [bản đăng ký OSF](https://doi.org/10.17605/osf.io/5ubdx), [kho mã](https://github.com/DeepStatistix/leakage-audit)",
       "Bản đăng ký OSF cùng thể loại trong miền bán lẻ: [osf.io/7pkfm](https://osf.io/7pkfm/), [osf.io/p69u3](https://osf.io/p69u3/)",
       "M5: [kho của ban tổ chức](https://github.com/Mcompetitions/M5-methods), [trang cuộc thi trên Kaggle](https://www.kaggle.com/competitions/m5-forecasting-accuracy)",
-      "FreshRetailNet-LT: [Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-LT), [arXiv 2505.16319](https://arxiv.org/abs/2505.16319)",
+      "FreshRetailNet-LT: [Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-LT), [arXiv 2505.16319v3](https://arxiv.org/abs/2505.16319v3) (bản mới nhất của bài này mô tả bộ FreshRetailNet-50K)",
       "Ahn, kho mã thí nghiệm che giả: [github.com/suhoahn-web/censored-demand-tsfm](https://github.com/suhoahn-web/censored-demand-tsfm)",
       "Zhang và cộng sự (2026), {en|Scientific Reports}: [doi.org/10.1038/s41598-026-81756-8](https://doi.org/10.1038/s41598-026-81756-8)"
      ]

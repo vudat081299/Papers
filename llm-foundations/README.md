@@ -17,7 +17,7 @@ Live: <https://vudat081299.github.io/Papers/llm-foundations/>
 | `glossary.js` | thuật ngữ riêng của khoá (`window.GLOSSARY`), **sinh** từ `content/glossary.md` bằng `tools/build-glossary.cjs` |
 | `js/chNN-<viz>.js` | JS của một hình tương tác trong chương NN, một hình một file: logic + nhãn điều khiển |
 | `content/` | `outline.md` (dàn ý, thứ tự chương), `sources.md` (nguồn từng con số), `glossary.md`, `verify/`; `README.md` nói từng file dùng làm gì |
-| `tools/` | `build-glossary.cjs` (sinh `glossary.js`) |
+| `tools/` | `build-glossary.cjs` (sinh `glossary.js`); `verify-numbers.py` (tính lại số của từng chương, phép tính ở `numbers/chNN.py`) |
 
 Luật riêng: [CLAUDE.md](CLAUDE.md). Việc dở: [HANDOFF.md](HANDOFF.md). Luật chung của repo: [`../CLAUDE.md`](../CLAUDE.md).
 
@@ -28,6 +28,7 @@ cd ..   # gốc repo
 python3 -m http.server 8000      # mở http://localhost:8000/llm-foundations/
 node common/ui/tools/smoke.cjs llm-foundations/index.html llm-foundations/chapters/06-transformer.html
 node llm-foundations/tools/build-glossary.cjs   # sau khi sửa content/glossary.md
+python3 llm-foundations/tools/verify-numbers.py 06   # sau khi sửa số của chương 06; bỏ số chương: cả khoá
 node common/ui/tools/lint.cjs                   # mọi data-term có trong glossary, content tách khỏi code
 ```
 

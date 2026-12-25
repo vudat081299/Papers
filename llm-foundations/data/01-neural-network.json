@@ -437,7 +437,88 @@
       "title": "Historical background",
       "toc": "Background",
       "blocks": [
-        "Chương này là nền tảng chung, không gắn với một bài báo trong danh sách của khoá.",
+        "Ba tài liệu gốc của ba ý trong chương: neuron (1943), neuron học được weight (1958), giới hạn của một layer (1969).",
+        {
+          "type": "papers",
+          "items": [
+            {
+              "title": "A Logical Calculus of the Ideas Immanent in Nervous Activity",
+              "year": 1943,
+              "venue": "Bull. Math. Biophys.",
+              "href": "https://doi.org/10.1007/BF02478259",
+              "authors": "Warren S. McCulloch, Walter Pitts · Bulletin of Mathematical Biophysics 5, 115–133",
+              "gist": "Mô hình toán của neuron kiểu bật/tắt: cộng các input, đạt ngưỡng thì ra 1, không thì ra 0 — và nối nhiều neuron như vậy thì tính được mọi hàm logic.",
+              "chips": ["Neuron", "Threshold"],
+              "notes": "paper-mcp43"
+            },
+            {
+              "title": "The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain",
+              "year": 1958,
+              "venue": "Psychol. Rev.",
+              "href": "https://doi.org/10.1037/h0042519",
+              "authors": "Frank Rosenblatt · Psychological Review 65(6), 386–408",
+              "gist": "Perceptron: mạng neuron có ngưỡng mà weight nối tới output được chỉnh dần từ ví dụ, thay vì đặt bằng tay.",
+              "chips": ["Perceptron", "Learned weights"],
+              "notes": "paper-rosenblatt58"
+            },
+            {
+              "title": "Perceptrons: An Introduction to Computational Geometry",
+              "year": 1969,
+              "venue": "MIT Press",
+              "href": "https://en.wikipedia.org/wiki/Perceptrons_(book)",
+              "authors": "Marvin Minsky, Seymour Papert",
+              "gist": "Cuốn sách chứng minh những việc perceptron đơn giản không làm được. XOR là ví dụ hay được nhắc nhất; mạng nhiều layer thì làm được, và hai tác giả biết điều đó.",
+              "chips": ["XOR", {"text": "Book", "variant": "outline"}]
+            }
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-mcp43",
+          "title": "A Logical Calculus of the Ideas Immanent in Nervous Activity (1943)",
+          "blocks": [
+            {"type": "h3", "text": "Problem"},
+            "Mô tả hoạt động của hệ thần kinh bằng toán: các tế bào chỉ \"bắn\" hoặc \"không bắn\" thì cả mạng tính được những gì?",
+            {"type": "h3", "text": "Key idea"},
+            "Mỗi neuron là một phần tử logic: ở mỗi nhịp thời gian, cộng các input đang bật có trọng số; tổng đạt ngưỡng $\\theta$ thì ra 1, không thì ra 0.",
+            {"type": "h3", "text": "Results"},
+            "Nối các neuron này theo nhiều cách thì tính được mọi hàm logic. Ví dụ với hai input 0/1: ngưỡng 1 cho phép OR, ngưỡng 2 cho phép AND.",
+            {"type": "h3", "text": "Compared with this chapter"},
+            {
+              "type": "ul",
+              "items": [
+                "Ngưỡng $\\theta$ chính là bias đổi dấu: $\\sum_i w_ix_i\\ge\\theta$ cũng là $\\sum_i w_ix_i+b\\ge0$ với $b=-\\theta$.",
+                "Activation là hàm bậc thang 0/1, chưa phải sigmoid hay ReLU.",
+                "Weight đặt bằng tay; chưa có cách học weight từ dữ liệu."
+              ]
+            },
+            {"type": "h3", "text": "Why it matters for LLMs"},
+            "\"Cộng có trọng số rồi qua một hàm phi tuyến\" vẫn là phép tính cơ bản trong FFN của Transformer.",
+            {"type": "h3", "text": "Sources"},
+            "Tóm tắt theo [Wikipedia](https://en.wikipedia.org/wiki/A_Logical_Calculus_of_the_Ideas_Immanent_in_Nervous_Activity), [Wang & Raj 2017](https://arxiv.org/abs/1702.07800) (§2.5) và [Schmidhuber 2015](https://arxiv.org/abs/1404.7828) (§5.1).",
+            "[doi:10.1007/BF02478259](https://doi.org/10.1007/BF02478259)"
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-rosenblatt58",
+          "title": "The Perceptron (1958)",
+          "blocks": [
+            {"type": "h3", "text": "Problem"},
+            "Neuron 1943 có weight cố định. Làm sao một mạng neuron tự lưu thông tin và nhận ra mẫu nhờ kinh nghiệm?",
+            {"type": "h3", "text": "Key idea"},
+            "Ba loại đơn vị nối tiếp: *sensory* (nhận kích thích, như võng mạc), *association* (nối ngẫu nhiên với tầng trước, tổng tín hiệu đạt ngưỡng thì bật) và *response* (cho câu trả lời). Weight nối tới *response* được chỉnh trong lúc học.",
+            {"type": "h3", "text": "Results"},
+            "Mô hình được dựng thành máy thật, Mark I Perceptron, trình diễn công khai năm 1960: 400 tế bào quang điện xếp lưới 20×20; các nối ngẫu nhiên ở tầng đầu cố định, chỉ weight nối tới *response* được học.",
+            {"type": "h3", "text": "Limits"},
+            "Chỉ học được một layer weight, nên trên các đặc trưng cho sẵn nó vẫn chỉ vẽ một đường thẳng (siêu phẳng). Dữ liệu tách được bằng một đường thẳng thì luật học perceptron chắc chắn dừng ở một đường đúng (chứng minh của Novikoff, 1962); không tách được, như XOR, thì không bao giờ dừng.",
+            {"type": "h3", "text": "Why it matters for LLMs"},
+            "LLM cũng học weight từ ví dụ thay vì đặt bằng tay. Cách học cho nhiều layer là chuyện của [chương 02](02-learning.html).",
+            {"type": "h3", "text": "Sources"},
+            "Tóm tắt theo [Wang & Raj 2017](https://arxiv.org/abs/1702.07800) (§2.6–2.7) và Wikipedia: [Perceptron](https://en.wikipedia.org/wiki/Perceptron), [Mark I Perceptron](https://en.wikipedia.org/wiki/Mark_I_Perceptron).",
+            "[doi:10.1037/h0042519](https://doi.org/10.1037/h0042519)"
+          ]
+        },
         {
           "type": "flow",
           "arrows": true,

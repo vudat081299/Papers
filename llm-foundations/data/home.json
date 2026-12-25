@@ -2,19 +2,11 @@
   "format": "kit-content/1",
   "blocks": [
     {
-      "type": "el",
-      "tag": "header",
-      "class": "k-hero",
-      "blocks": [
-        {"type": "p", "class": "k-eyebrow", "text": "Course · 10 chapters"},
-        {"type": "el", "tag": "h1", "attrs": {"lang": "en"}, "text": "LLM Foundations"},
-        {"type": "p", "class": "k-hero__vi", "text": "Hiểu mô hình ngôn ngữ lớn từ con số 0"},
-        {
-          "type": "p",
-          "class": "k-hero__lead",
-          "text": "Từ một [[Neuron]] đơn lẻ tới [[Transformer]], [[Pre-training]] và [[RLHF]] — đi từ dễ tới khó, mỗi chương có hình kéo thử."
-        }
-      ]
+      "type": "hero",
+      "eyebrow": "Course · 10 chapters",
+      "title": "LLM Foundations",
+      "vi": "Hiểu mô hình ngôn ngữ lớn từ con số 0",
+      "lead": "Từ một [[Neuron]] đơn lẻ tới [[Transformer]], [[Pre-training]] và [[RLHF]] — đi từ dễ tới khó, mỗi chương có hình kéo thử."
     },
     {
       "type": "el",
@@ -30,7 +22,7 @@
             "Sao (★) là **mức ưu tiên học nếu mục tiêu là hiểu LLM**, không phải độ quan trọng của khái niệm với cả ngành AI. CNN và GAN là bước ngoặt lớn của thị giác máy tính và sinh ảnh, nhưng chỉ được 3 và 2 sao ở đây vì LLM không dùng trực tiếp chúng. Riêng lối tắt của ResNet (chương 03) thì có mặt trong mọi block Transformer."
           ]
         },
-        {"type": "el", "tag": "div", "attrs": {"data-k-roadmap": ""}}
+        {"type": "mount", "name": "roadmap"}
       ]
     },
     {
