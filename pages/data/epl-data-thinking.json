@@ -4479,79 +4479,32 @@
        ]
       },
       "Cách tính chỉ cần ba con số: **z = (số của trận − trung bình mùa) ÷ mức lệch thường**. Mức lệch thường (độ lệch chuẩn) cho biết các trận trong mùa hay cách trung bình bao xa.",
-      "Thử với số lỗi của Arsenal – Leeds: trận này 57 lỗi, mùa đó trung bình 26.6, mức lệch thường 7.57. Vậy z = (57 − 26.6) ÷ 7.57 = **4.02**. Năm mặt đều tính y như vậy, số lấy của cả hai đội cộng lại:",
+      "Ví dụ trận Arsenal – Leeds có 57 lỗi, cả mùa trung bình chỉ 26.6. Tính ra z là **4.02**: rất lạ.",
+      "Mỗi trận đo năm mặt: bàn, trúng đích, thẻ, lỗi, [độ sốc](#measuring-shock). Mặt nào có z từ 2 trở lên (hoặc −2 trở xuống) thì **bật đèn**. Từ 2 đèn mới gọi là trận lạ.",
       {
-       "type": "table",
-       "id": "z-worked",
-       "variants": [
-        "compact"
-       ],
-       "num": [
-        1,
-        2,
-        3,
-        4
-       ],
-       "head": [
-        "",
-        "Match",
-        "Average",
-        "Spread",
-        "z"
-       ],
-       "rows": [
-        [
-         "Số bàn",
-         "3",
-         "2.63",
-         "1.70",
-         "0.21"
-        ],
-        [
-         "Trúng đích",
-         "7",
-         "10.15",
-         "3.41",
-         "−0.92"
-        ],
-        [
-         "Thẻ",
-         "13",
-         "3.44",
-         "2.27",
-         {
-          "text": "4.21",
-          "mark": "warn"
-         }
-        ],
-        [
-         "Số lỗi",
-         "57",
-         "26.61",
-         "7.57",
-         {
-          "text": "4.02",
-          "mark": "warn"
-         }
-        ],
-        [
-         "[Độ sốc](#measuring-shock)",
-         "2.24",
-         "1.43",
-         "0.60",
-         "1.35"
-        ]
-       ],
-       "caption": "Arsenal – Leeds, mùa 2001-02. **Match**: số của trận. **Average**: trung bình 380 trận của mùa. **Spread**: mức lệch thường. Thẻ tính bằng thẻ vàng + 2 × thẻ đỏ. Số ghi đã làm tròn."
+       "type": "el",
+       "tag": "p",
+       "blocks": [
+        {
+         "type": "el",
+         "tag": "button",
+         "class": "k-btn k-btn--sm",
+         "attrs": {
+          "type": "button",
+          "data-k-open": "calc-z",
+          "lang": "en"
+         },
+         "text": "See the full calculation"
+        }
+       ]
       },
-      "Mặt nào có z từ 2 trở lên (hoặc −2 trở xuống) thì **bật đèn**. Từ 2 đèn mới gọi là trận lạ. Trận này sáng 2 đèn: thẻ và lỗi.",
       {
        "type": "viz",
        "id": "viz-lamps",
        "label": "Interactive · real data",
        "title": "The six strangest matches in 26 seasons",
        "goal": "Đổi trận và xem đèn nào sáng. Mỗi trận lạ theo một kiểu.",
-       "caption": "Số cạnh mỗi thanh là z của mặt đó, tính như bảng trên. Vượt vạch đứt ở ±2 thì đèn sáng.",
+       "caption": "Số cạnh mỗi thanh là z của mặt đó. Vượt vạch đứt ở ±2 thì đèn sáng.",
        "alt": "Hạng 1 Arsenal – Leeds 2001-02 sáng đèn thẻ và lỗi; hạng 2 Portsmouth – Reading 2007-08 sáng bàn, trúng đích và quá ít lỗi; hạng 6 Aston Villa – Liverpool 2020-21 sáng bàn, trúng đích và sốc.",
        "texts": {
         "0": "Tỷ số 1–2 chẳng có gì. Nhưng có 57 lỗi, 9 thẻ vàng, 2 thẻ đỏ. Chỉ nhìn tỷ số thì không bao giờ tìm ra.",
@@ -4562,7 +4515,7 @@
         "5": "Chín bàn, và đội thắng chỉ được đoán có khoảng 10% cơ hội."
        }
       },
-      "**Hạng #1 đến #6 xếp theo gì?** Theo điểm chung của trận: bình phương 5 số z, lấy trung bình, rồi lấy căn. Bình phương để z âm cũng tính là lạ. Arsenal – Leeds được **2.70**, cao nhất trong 9,880 trận.",
+      "**Hạng #1 đến #6 xếp theo gì?** Theo điểm chung, gộp từ 5 số z. Trận nào xa mức thường nhất thì đứng đầu.",
       "**Số lấy từ đâu?** Bàn, trúng đích, thẻ, lỗi lấy từ file chính (Zenodo). Riêng độ sốc lấy từ tỷ lệ cược của football-data.",
       "{.k-chip.k-chip--accent|Silver → Gold} Đọc `fact_match` và `fact_match_odds`, cộng số của hai đội, tính z theo từng mùa, ghi ra `bq1_match_outliers`. Không trận nào bị bỏ: vẫn đủ 9,880 dòng, trận lạ chỉ được đánh dấu.",
       {
@@ -4588,208 +4541,25 @@
         }
        ]
       },
+      "Ví dụ Aston Villa thắng Liverpool 7–2. Tỷ lệ cược trước trận cho Villa khoảng **10%** cơ hội thắng. Cơ hội càng nhỏ mà vẫn xảy ra thì điểm sốc càng cao. Trận này z sốc là **2.56**, đèn sáng.",
       {
-       "type": "stepper",
-       "label": "From odds to shock: Aston Villa – Liverpool, 7–2",
-       "steps": [
+       "type": "el",
+       "tag": "p",
+       "blocks": [
         {
-         "title": "1 · Odds before the match",
-         "blocks": [
-          "**Số có sẵn** trong file football-data. 9.35 nghĩa là đặt 1 đồng cho Villa, Villa thắng thì nhận về 9.35 đồng. Trả càng cao là càng ít tin Villa thắng.",
-          {
-           "type": "table",
-           "variants": [
-            "compact"
-           ],
-           "num": [
-            1,
-            2,
-            3
-           ],
-           "head": [
-            "",
-            "Villa win",
-            "Draw",
-            "Liverpool win"
-           ],
-           "rows": [
-            [
-             "Tỷ lệ cược",
-             "9.35",
-             "5.41",
-             "1.33"
-            ]
-           ]
-          }
-         ]
-        },
-        {
-         "title": "2 · One divided by the odds",
-         "blocks": [
-          "**Từ bước này là tự tính**, file không có sẵn. Lấy 1 chia cho tỷ lệ thì ra phần trăm cơ hội: 1 ÷ 9.35 = 10.7%. Nhưng cộng cả ba lại được 104.4%, dư 4.4%. Đó là tiền lãi của nhà cái.",
-          {
-           "type": "table",
-           "variants": [
-            "compact"
-           ],
-           "num": [
-            1,
-            2,
-            3
-           ],
-           "head": [
-            "",
-            "Villa win",
-            "Draw",
-            "Liverpool win"
-           ],
-           "rows": [
-            [
-             "1 chia tỷ lệ",
-             "10.7%",
-             "18.5%",
-             "75.2%"
-            ]
-           ]
-          }
-         ]
-        },
-        {
-         "title": "3 · Scale back to 100%",
-         "blocks": [
-          "Chia mỗi số cho 104.4% để tổng về đúng 100%. Vậy trước trận, Villa chỉ có khoảng 10% cơ hội thắng.",
-          {
-           "type": "table",
-           "variants": [
-            "compact"
-           ],
-           "num": [
-            1,
-            2,
-            3
-           ],
-           "head": [
-            "",
-            "Villa win",
-            "Draw",
-            "Liverpool win"
-           ],
-           "rows": [
-            [
-             "Chia lại cho đủ",
-             {
-              "text": "10.25%",
-              "mark": "warn"
-             },
-             "17.71%",
-             "72.04%"
-            ]
-           ]
-          }
-         ]
-        },
-        {
-         "title": "4 · From chance to shock score",
-         "blocks": [
-          "Villa thắng thật, nên lấy cơ hội của Villa. Quy tắc: 50% là 1 điểm sốc, cơ hội cứ **giảm một nửa** thì **thêm 1 điểm**.",
-          {
-           "type": "table",
-           "variants": [
-            "compact"
-           ],
-           "num": [
-            1,
-            2,
-            3,
-            4
-           ],
-           "head": [
-            "",
-            "",
-            "",
-            "",
-            "Villa"
-           ],
-           "rows": [
-            [
-             "Cơ hội trước trận",
-             "50%",
-             "25%",
-             "12.5%",
-             {
-              "text": "10.25%",
-              "mark": "warn"
-             }
-            ],
-            [
-             "Điểm sốc",
-             "1",
-             "2",
-             "3",
-             {
-              "text": "3.29",
-              "mark": "warn"
-             }
-            ]
-           ],
-           "caption": "Công thức: điểm sốc = −log₂(cơ hội)."
-          }
-         ]
+         "type": "el",
+         "tag": "button",
+         "class": "k-btn k-btn--sm",
+         "attrs": {
+          "type": "button",
+          "data-k-open": "calc-shock",
+          "lang": "en"
+         },
+         "text": "See the full calculation"
         }
        ]
       },
-      "**Cả bài tính, từ đầu tới cuối.** Hai dòng cuối là tính z, y như mọi mặt khác:",
-      {
-       "type": "table",
-       "id": "shock-worked",
-       "variants": [
-        "stack"
-       ],
-       "head": [
-        "Step",
-        "Formula",
-        "Villa 7–2"
-       ],
-       "rows": [
-        [
-         "Tỷ lệ cược",
-         "có sẵn trong file",
-         "Villa 9.35, hoà 5.41, Liverpool 1.33"
-        ],
-        [
-         "Đổi ra cơ hội",
-         "1 ÷ tỷ lệ",
-         "1 ÷ 9.35 = 0.1070\n1 ÷ 5.41 = 0.1848\n1 ÷ 1.33 = 0.7519"
-        ],
-        [
-         "Cộng lại",
-         "cộng cả ba",
-         "0.1070 + 0.1848 + 0.7519 = 1.0437"
-        ],
-        [
-         "Bỏ tiền lãi",
-         "cơ hội ÷ tổng",
-         "0.1070 ÷ 1.0437 = 0.1025, tức **10.25%**"
-        ],
-        [
-         "Điểm sốc",
-         "−log₂(cơ hội)",
-         "−log₂(0.1025) = **3.29**"
-        ],
-        [
-         "z sốc",
-         "(điểm sốc − trung bình mùa) ÷ mức lệch thường",
-         "(3.29 − 1.45) ÷ 0.72 = **2.56**"
-        ],
-        [
-         "Bật đèn?",
-         "z từ 2 trở lên",
-         "2.56 lớn hơn 2, đèn sáng"
-        ]
-       ],
-       "caption": "Vì sao phải chia cho tổng? Thắng, hoà, thua gộp lại phải đúng bằng 1 (100%). Ở đây ra 1.0437, nên chia để kéo về 1."
-      },
-      "{.k-chip.k-chip--accent|Bronze → Silver} Bốn bước trên làm ở Silver, từ tỷ lệ trung bình của các nhà cái, ghi vào `fact_match_odds`. Riêng z sốc tính sau, ở {.k-chip.k-chip--accent|Silver → Gold}.",
+      "{.k-chip.k-chip--accent|Bronze → Silver} Điểm sốc tính ở Silver, từ tỷ lệ trung bình của các nhà cái, ghi vào `fact_match_odds`. Riêng z sốc tính sau, ở {.k-chip.k-chip--accent|Silver → Gold}.",
       {
        "type": "callout",
        "kind": "note",
@@ -4804,6 +4574,151 @@
        "title": "Take away",
        "blocks": [
         "\"Lạ so với ai?\" quan trọng hơn công thức. So trong cùng mùa hay so cả 26 mùa ra hai danh sách khác hẳn."
+       ]
+      },
+      {
+       "type": "modal",
+       "id": "calc-z",
+       "title": "Arsenal – Leeds: from raw numbers to z",
+       "blocks": [
+        "**z = (số của trận − trung bình mùa) ÷ mức lệch thường**",
+        "Số lỗi: (57 − 26.6) ÷ 7.57 = **4.02**. Bốn mặt kia tính y như vậy, số của hai đội cộng lại:",
+        {
+         "type": "table",
+         "id": "z-worked",
+         "variants": [
+          "compact"
+         ],
+         "num": [
+          1,
+          2,
+          3,
+          4
+         ],
+         "head": [
+          "",
+          "Match",
+          "Average",
+          "Spread",
+          "z"
+         ],
+         "rows": [
+          [
+           "Số bàn",
+           "3",
+           "2.63",
+           "1.70",
+           "0.21"
+          ],
+          [
+           "Trúng đích",
+           "7",
+           "10.15",
+           "3.41",
+           "−0.92"
+          ],
+          [
+           "Thẻ",
+           "13",
+           "3.44",
+           "2.27",
+           {
+            "text": "4.21",
+            "mark": "warn"
+           }
+          ],
+          [
+           "Số lỗi",
+           "57",
+           "26.61",
+           "7.57",
+           {
+            "text": "4.02",
+            "mark": "warn"
+           }
+          ],
+          [
+           "Độ sốc",
+           "2.24",
+           "1.43",
+           "0.60",
+           "1.35"
+          ]
+         ],
+         "caption": "Arsenal – Leeds, mùa 2001-02. **Match**: số của trận. **Average**: trung bình 380 trận của mùa. **Spread**: mức lệch thường. Thẻ tính bằng thẻ vàng + 2 × thẻ đỏ. Số ghi đã làm tròn."
+        },
+        {
+         "type": "h3",
+         "text": "Overall score, used for the ranking"
+        },
+        "Bình phương 5 số z, lấy trung bình, rồi lấy căn. Bình phương để z âm cũng tính là lạ.",
+        "√((0.21² + 0.92² + 4.21² + 4.02² + 1.35²) ÷ 5) ≈ **2.70**, cao nhất trong 9,880 trận."
+       ]
+      },
+      {
+       "type": "modal",
+       "id": "calc-shock",
+       "title": "Aston Villa – Liverpool 7–2: from odds to z",
+       "blocks": [
+        {
+         "type": "table",
+         "id": "shock-worked",
+         "variants": [
+          "stack"
+         ],
+         "head": [
+          "Step",
+          "Formula",
+          "Villa 7–2"
+         ],
+         "rows": [
+          [
+           "Tỷ lệ cược",
+           "có sẵn trong file",
+           "Villa 9.35, hoà 5.41, Liverpool 1.33"
+          ],
+          [
+           "Đổi ra cơ hội",
+           "1 ÷ tỷ lệ",
+           "1 ÷ 9.35 = 0.1070\n1 ÷ 5.41 = 0.1848\n1 ÷ 1.33 = 0.7519"
+          ],
+          [
+           "Cộng lại",
+           "cộng cả ba",
+           "0.1070 + 0.1848 + 0.7519 = 1.0437"
+          ],
+          [
+           "Bỏ tiền lãi",
+           "cơ hội ÷ tổng",
+           "0.1070 ÷ 1.0437 = 0.1025, tức **10.25%**\n(hoà 17.71%, Liverpool 72.04%)"
+          ],
+          [
+           "Điểm sốc",
+           "−log₂(cơ hội)",
+           "−log₂(0.1025) = **3.29**"
+          ],
+          [
+           "z sốc",
+           "(điểm sốc − trung bình mùa) ÷ mức lệch thường",
+           "(3.29 − 1.45) ÷ 0.72 = **2.56**"
+          ],
+          [
+           "Bật đèn?",
+           "z từ 2 trở lên",
+           "2.56 lớn hơn 2, đèn sáng"
+          ]
+         ],
+         "caption": "Vì sao phải chia cho tổng? Thắng, hoà, thua gộp lại phải đúng bằng 1 (100%). Ở đây ra 1.0437, nên chia để kéo về 1."
+        },
+        {
+         "type": "ul",
+         "items": [
+          "**9.35 là gì?** Đặt 1 đồng cho Villa, Villa thắng thì nhận về 9.35 đồng. Trả càng cao là càng ít tin.",
+          "**Vì sao chỉ lấy cơ hội của Villa?** Vì Villa là đội thắng thật. Trận hoà thì lấy cơ hội hoà.",
+          "**log₂ là gì?** Đếm số lần chia đôi: 50% là 1 lần, 25% là 2 lần, 12.5% là 3 lần. 10.25% là khoảng 3.29 lần.",
+          "**1.45 và 0.72 ở đâu ra?** Trung bình và mức lệch thường của điểm sốc trong 380 trận mùa 2020-21."
+         ]
+        }
        ]
       }
      ]

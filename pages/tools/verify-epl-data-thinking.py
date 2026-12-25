@@ -327,7 +327,7 @@ def strange_matches(m):
     say('strange-matches', f'{n} strange matches', f'{n} trận, {100 * n / len(m):.2f}% của 26 mùa')
     say('results', f'{n} trận')
     top = (z ** 2).mean(axis=1).sort_values(ascending=False).index[:6]
-    say('strange-matches', f'**{math.sqrt((z.loc[top[0]] ** 2).mean()):.2f}**, cao nhất trong {len(m):,} trận')
+    say('calc-z', f'**{math.sqrt((z.loc[top[0]] ** 2).mean()):.2f}**, cao nhất trong {len(m):,} trận')
     for i, f in zip(top, figs['lamps']):
         r = m.loc[i]
         check(f'trận lạ {f["t"]}', [f'{r.HomeTeam} – {r.AwayTeam}', r.season, f'{r.HomeGoal:.0f}–{r.AwayGoal:.0f}', list(z.loc[i].round(2))], [f['t'], f['s'], f['score'], f['z']])
@@ -343,14 +343,13 @@ def strange_matches(m):
     one = [1 / o for o in odds]
     say('shock-worked', *(f'1 ÷ {o} = {p:.4f}' for o, p in zip(odds, one)), ' + '.join(f'{p:.4f}' for p in one) + f' = {sum(one):.4f}',
         f'{one[0]:.4f} ÷ {sum(one):.4f} = {one[0] / sum(one):.4f}', f'−log₂({one[0] / sum(one):.4f}) = **{x:.2f}**')
-    say('measuring-shock' if 'blocks' in BY_ID['measuring-shock'] else 'strange-matches', f'({x:.2f} − {mean:.2f}) ÷ {sd:.2f} = **{zz:.2f}**')
+    say('calc-shock', f'({x:.2f} − {mean:.2f}) ÷ {sd:.2f} = **{zz:.2f}**')
     r = m[m.id == '2012-13_southampton_qpr'].index[0]
     row = next(n for n in walk(BY_ID['three-layers']) if 'z shock' in n.get('head', []))['rows'][0]
     check('z của Southampton – QPR', [*z.loc[r].round(2), lamps[r]], [number(v) for v in row[1:]])
     v = m[m.id == '2020-21_aston_villa_liverpool'].iloc[0]
     inv = np.array([1 / v.oh, 1 / v.od, 1 / v.oa])
-    say('measuring-shock' if 'blocks' in BY_ID['measuring-shock'] else 'strange-matches', f'{v.oh}', f'{v.od}', f'{v.oa}',
-        *(f'{100 * x:.1f}%' for x in inv), f'{100 * inv.sum():.1f}%', *(f'{100 * x:.2f}%' for x in inv / inv.sum()))
+    say('calc-shock', *(f'{100 * x:.2f}%' for x in inv / inv.sum()))
 
 
 def referees(m):
