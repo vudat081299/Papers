@@ -46,6 +46,7 @@ Lệnh chạy từ gốc repo. `check <trang>` là `node tools/check.cjs <trang>
 | Thêm thư viện, font ngoài | `common/ui/js/core/libs.js`; `grep -n '#libs' common/ui/README.md` | `check <trang>` |
 | Thêm, giấu, đổi mục ở trang chủ | ghi chú đầu file `data/collection.js` | `check index.html` |
 | Sửa một bài Probability & Statistics | chữ: `grep -n '"id": "<id bài>"' -A120 pages/data/probability-statistics.json`; mô phỏng: `pages/js/probability-statistics-labs.js`; dựng bài: `pages/js/probability-statistics.js` | `python3 pages/tools/verify-probability-statistics.py` |
+| Sửa số, công thức một trang | phép tính của page một file: `pages/tools/verify-<tên>.py`; khoá LLM: `llm-foundations/tools/numbers/chNN.py`. Sửa cả hai bên cho khớp | `check --quick <trang>` (tự chạy script ấy) |
 | Sửa app, trang độc lập | mục Phần độc lập; `CLAUDE.md` của thư mục | mục Phần độc lập |
 | Hook báo lỗi | mỗi dòng báo ghi chỗ sai, cách sửa, mục phải đọc: mở đúng mục ấy | `node common/ui/tools/lint.cjs --changed` |
 | Chụp, đo giao diện | `python3 -m http.server 8000`, rồi `node common/ui/tools/check-ui.cjs shot <trang> <out.png>`; phép đo khác: đầu file ấy | mở ảnh ra xem |
