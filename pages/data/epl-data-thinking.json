@@ -4324,6 +4324,57 @@
        ],
        "caption": "Trước khi sửa, 59 trên 87 lần \"đổi HLV\" là không có thật: Wikipedia không ghi lần đổi nào trong 90 ngày quanh ngày mà file báo. Sau khi sửa thì đương nhiên bằng 0, vì nhãn lấy ngày thẳng từ Wikipedia. Tôi còn viết sẵn danh sách điều phải đạt: trước khi sửa đạt 15, trượt 6; sau khi sửa đạt 22, không trượt."
       },
+      {
+       "type": "details",
+       "summary": "The 6 checks that failed, and why",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": [
+          "compact",
+          "stack"
+         ],
+         "head": [
+          "It should be",
+          "Before",
+          "After"
+         ],
+         "rows": [
+          [
+           "BQ-1 không dùng xG",
+           "20 trong 51 trận lạ dựa vào xG hỏng",
+           "không trận nào"
+          ],
+          [
+           "BQ-1 xét đủ mặt, so trong cùng mùa",
+           "thiếu mặt trúng đích và mặt lỗi, so gộp cả 26 mùa",
+           "đủ mặt, so theo từng mùa"
+          ],
+          [
+           "Ngày đổi HLV khớp Wikipedia",
+           "4 trong 168 lần khớp",
+           "239 trong 239 lần khớp"
+          ],
+          [
+           "BQ-3 chỉ ghi \"gần lúc đổi HLV\" khi có đổi thật",
+           "59 trong 87 lần không có thật",
+           "99 lần, đều có thật"
+          ],
+          [
+           "Nhãn đóng cửa đúng theo lịch",
+           "sai 148 trận",
+           "không sai trận nào"
+          ],
+          [
+           "Mọi luật đều được máy chạy, có mã để tra",
+           "5 trong 19 luật",
+           "19 trong 19 luật"
+          ]
+         ],
+         "caption": "Trước khi sửa còn 1 điều ở mức nhắc nhở, sửa xong cũng đạt. Vậy nên 15 + 6 + 1 = 22."
+        }
+       ]
+      },
       "{.k-chip.k-chip--outline|Gold} Đếm ở bảng `bq3_team_cusum`. Con số đổi là vì tên HLV nhận từ Silver đã đổi.",
       {
        "type": "h3",
