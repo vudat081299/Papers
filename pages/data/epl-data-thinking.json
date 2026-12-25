@@ -5128,9 +5128,14 @@
        "caption": "Bước 3 đáng nhiều thời gian nhất. Project này phải làm lại nhiều là do bước 3 làm muộn."
       },
       {
-       "type": "flashcards",
-       "q": "Ten questions to carry to any project",
-       "cards": [
+       "type": "h3",
+       "id": "ten-questions",
+       "text": "Ten questions to carry to any project",
+       "toc": "Ten questions"
+      },
+      {
+       "type": "defs",
+       "items": [
         [
          "Một dòng là gì?",
          "Một dòng dữ liệu là một cái gì? Trả lời sai câu này thì mọi thứ sau sai theo."
@@ -5207,9 +5212,39 @@
       {
        "type": "p",
        "class": "k-lead",
-       "text": "Cả trang trong bốn câu: tải về 85 cột, kiểm ra chỉ 33 cột dùng được. Giữ bản gốc ở Bronze, sửa ở Silver, trả lời ở Gold. Có cổng soát trước khi lên dashboard. Rồi mới trả lời bốn câu hỏi."
+       "text": "Cả trang, kể lại theo đúng thứ tự thuyết trình. Tên mục in đậm có link để quay lại chỗ giải thích kỹ."
       },
-      "Kể theo đúng thứ tự này. Mỗi dòng một ý, một con số. Quên ý nào thì bấm vào tên để quay lại mục đó.",
+      {
+       "type": "h3",
+       "id": "review-start",
+       "text": "1 · Where it starts",
+       "toc": "Start"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Đề bài:** làm kho dữ liệu nhiều tầng, có dashboard, có tìm điểm bất thường. Chọn bóng đá Anh, 26 mùa từ 2000-01 đến 2025-26.",
+        "**[Một dòng là một trận](#one-row).** Ban đầu muốn theo dõi từng cầu thủ, nhưng dữ liệu chỉ có từng trận, nên đổi câu hỏi theo dữ liệu.",
+        "**File chính:** 9,880 trận, 85 cột, tải từ Zenodo. Thêm Wikipedia (278 lần thay HLV) và football-data.co.uk (tỷ lệ cược).",
+        "**[Tool](#tools):** cả kho 77.9 MB nên dùng DuckDB, không cần Spark. MinIO và Iceberg để lưu, dbt để biến đổi, Dagster để chạy mỗi sáng, Superset để vẽ."
+       ]
+      },
+      "Bốn câu hỏi, cho một người xem là **ban huấn luyện trước trận đấu**:",
+      {
+       "type": "ul",
+       "items": [
+        "**BQ-1:** trận nào lạ ở nhiều mặt cùng lúc?",
+        "**BQ-2:** trọng tài nào rút thẻ khác mức chung?",
+        "**BQ-3:** phong độ một đội gãy lúc nào?",
+        "**BQ-4:** sân nhà còn lợi không, vắng khán giả thì sao?"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "review-layers",
+       "text": "2 · Bronze, Silver, Gold",
+       "toc": "Layers"
+      },
       {
        "type": "table",
        "variants": [
@@ -5217,66 +5252,185 @@
         "stack"
        ],
        "head": [
-        "Point",
-        "Say",
-        "Number"
+        "Layer",
+        "What happens",
+        "In this project"
        ],
        "rows": [
         [
-         "[1 · Data](#open-the-file)",
-         "Một file gộp 26 mùa Ngoại hạng Anh. Mỗi dòng là một trận.",
-         "9,880 trận, 85 cột"
+         "**Bronze**",
+         "cất nguyên xi, sai cũng giữ",
+         "3 bảng cho 3 nguồn. Dòng sai khuôn để riêng, kèm lý do"
         ],
         [
-         "[2 · Goals](#one-row)",
-         "Bốn câu: trận nào lạ, trọng tài nào nghiêm, phong độ gãy lúc nào, sân nhà còn lợi không.",
-         "BQ-1 đến BQ-4"
+         "**Silver**",
+         "rửa, ghép, tách",
+         "sửa giờ, đánh mã trận, gắn đúng HLV vào từng trận, tách điểm cuối mùa. Có bảng mỗi trận (9,880 dòng) và bảng mỗi đội trong trận (19,760 dòng)"
         ],
         [
-         "[3 · Errors](#hidden-errors)",
-         "Lỗi nguy hiểm nhất là cột trông đầy đủ mà vẫn sai. Bắt nó bằng câu hỏi: nếu cột này đúng thì nó phải cư xử ra sao?",
-         "33 cột giữ, 7 cột hỏng, 45 cột tách hoặc bỏ"
+         "**Phòng chờ và cổng**",
+         "tính nháp, soát luật",
+         "đạt thì chuyển hết, trượt thì không chuyển gì"
         ],
         [
-         "[4 · Layers](#three-layers)",
-         "Bronze giữ nguyên xi. Silver rửa và ghép. Gold trả lời câu hỏi, dashboard chỉ đọc Gold.",
-         "3 nguồn, 3 tầng"
-        ],
-        [
-         "[5 · Fixes](#which-layer)",
-         "Không sửa bản gốc. Lỗi dữ liệu sửa ở Silver, lỗi cách so sửa ở Gold.",
-         "chuyện \"đổi HLV\" không có thật: 59 → 0"
-        ],
-        [
-         "[6 · Gate](#the-gate)",
-         "Lỗi do mình thì đèn đỏ, dừng. Lỗi nhỏ của nguồn thì đèn vàng, đi tiếp và ghi sổ.",
-         "22 luật: 17 đỏ, 5 vàng"
-        ],
-        [
-         "[7 · BQ-1](#strange-matches)",
-         "Trận lạ là trận có từ hai mặt khác thường, so với các trận cùng mùa.",
-         "173 trận, 1.75%"
-        ],
-        [
-         "[8 · BQ-2](#strict-referees)",
-         "Thời hiện tại không trọng tài nào nghiêm hơn hẳn. Cả giải rút thẻ nhiều hơn trước.",
-         "0 trên 25 người"
-        ],
-        [
-         "[9 · BQ-3](#form-breaks)",
-         "Phần lớn lần phong độ gãy không nằm gần lúc đổi HLV. Cách đo này còn lẫn đội mạnh với đội đang mạnh lên.",
-         "99 trên 1,500 lần"
-        ],
-        [
-         "[10 · BQ-4](#home-advantage)",
-         "Sân nhà vẫn lợi nhưng nhạt dần. Mùa vắng khán giả thì mất hẳn, nhưng không dám nói là **vì** vắng khán giả.",
-         "62.4% → 58.0%; mùa 2020-21: 48.5%"
-        ],
-        [
-         "[11 · Limits](#results)",
-         "Dữ liệu này chỉ cho thấy chuyện gì xảy ra cùng lúc, không chứng minh được nguyên nhân.",
-         "–"
+         "**Gold**",
+         "bảng trả lời câu hỏi",
+         "mỗi BQ một bảng, dashboard chỉ đọc chỗ này"
         ]
+       ],
+       "caption": "Vì sao chia tầng: sửa sai thì làm lại được từ Bronze, và người xem không thấy số chưa soát."
+      },
+      "Ví dụ để kể: trận [Southampton – QPR](#the-missing-match) ghi giờ \"18:30:\", thừa một dấu, nên bị loại lúc nạp. Đếm theo mùa thấy 2012-13 chỉ có 379 trận mới phát hiện ra. Nới luật cho qua, rồi cắt dấu thừa ở Silver.",
+      {
+       "type": "h3",
+       "id": "review-errors",
+       "text": "3 · Errors, and where each was fixed",
+       "toc": "Errors"
+      },
+      "85 cột chia ra: **33** cột giữ, **7** cột hỏng, **45** cột tách riêng hoặc bỏ. Lỗi khó nhất là cột trông đầy đủ mà vẫn sai. Bắt nó bằng một câu: **nếu cột này đúng thì nó phải cư xử ra sao?**",
+      {
+       "type": "table",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Error",
+        "How I noticed",
+        "Hurts",
+        "Fix"
+       ],
+       "rows": [
+        [
+         "**[xG](#xg-wrong-match)**",
+         "18 mùa đầu trống. Từ 2019-20 đủ số, nhưng tương quan với bàn thắng gần 0 (mùa 2018-19 là 0.558). Có trận thắng 9–0 mà xG thấp hơn",
+         "BQ-1",
+         "**Gold:** bỏ, dùng sút trúng đích"
+        ],
+        [
+         "**[Tên HLV](#managers-in-january)**",
+         "168 lần đổi giữa mùa đều rơi vào tháng Một. File ghi một tên cho cả năm",
+         "BQ-3",
+         "**Silver:** điền lại theo ngày trên Wikipedia"
+        ],
+        [
+         "**[Khán giả](#crowds-in-empty-stadiums)**",
+         "sân đóng cửa tháng 6/2020 mà ghi 42,303 người. Lấy \"khán giả bằng 0\" làm luật thì sai 148 trận",
+         "BQ-4",
+         "**Silver:** gắn nhãn đóng cửa theo lịch: 387 trận"
+        ],
+        [
+         "**[Sút trúng đích](#shots-on-target-break)**",
+         "từ 14.24 rơi xuống 8.92 mỗi trận chỉ sau một mùa hè, tổng cú sút không giảm. Chắc nguồn đổi cách đếm",
+         "BQ-1",
+         "**Gold:** chỉ so trong cùng mùa"
+        ],
+        [
+         "**[Vòng đấu](#round-and-weekday)**",
+         "nhiều trận liền của một đội ghi cùng một vòng",
+         "BQ-3, BQ-4",
+         "**Silver:** tự đánh số trận theo ngày"
+        ],
+        [
+         "**[Điểm, cúp cuối mùa](#from-the-future)**",
+         "trận tháng 8 đã có điểm lúc hết mùa: biết trước tương lai. Riêng 2024-25, cột đội nhà còn dán nhầm bảng cũ",
+         "không câu nào",
+         "**Silver:** tách sang bảng riêng, không dùng"
+        ],
+        [
+         "**[Thứ trong tuần](#round-and-weekday)**",
+         "sai 1,849 dòng khi so với ngày",
+         "không câu nào",
+         "cấm dùng"
+        ]
+       ],
+       "caption": "Thứ tự sửa: lỗi nào làm hỏng câu hỏi thì sửa trước. Bronze không bao giờ sửa."
+      },
+      "**[Sửa có tác dụng không?](#before-and-after)** Trước khi sửa, 87 lần phong độ gãy bị gắn là \"gần lúc đổi HLV\", trong đó 59 lần không hề có ai đổi. Sau khi sửa còn 99 lần, cả 99 đều có thật.",
+      {
+       "type": "h3",
+       "id": "review-gate",
+       "text": "4 · The gate",
+       "toc": "Gate"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "Cổng có 22 luật, 17 đỏ và 5 vàng, soát mỗi lần chạy.",
+        "**Đỏ:** lỗi do mình xử lý hỏng, như một trận chép thành hai dòng. Dừng, dashboard giữ bản hôm qua: cũ một ngày nhưng đúng.",
+        "**Vàng:** lỗi nhỏ có sẵn ở nguồn, như 3 trận trúng đích nhiều hơn tổng cú sút. Đi tiếp và ghi sổ.",
+        "Vì sao phải tách: lúc đầu lỗi nào cũng đỏ, nên 3 trận ấy chặn cả 9,880 trận."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "review-answers",
+       "text": "5 · Four answers",
+       "toc": "Answers"
+      },
+      {
+       "type": "h4",
+       "text": "BQ-1 · Strange matches"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Cách làm:** đo mỗi trận cách mức thường của mùa đó bao xa, ở năm mặt: bàn thắng, sút trúng đích, thẻ, lỗi, độ sốc. Từ 2 lần mức lệch thường thì bật đèn. Từ 2 đèn là trận lạ.",
+        "**Kết quả:** 173 trận, 1.75%. Đứng đầu là Arsenal – Leeds 2001-02: tỷ số 1–2 bình thường, nhưng có 57 lỗi, 9 thẻ vàng, 2 thẻ đỏ.",
+        "**Dùng để:** đừng lấy trận quá lạ làm mẫu khi xem lại băng. [Xem lại BQ-1](#strange-matches)"
+       ]
+      },
+      {
+       "type": "h4",
+       "text": "BQ-2 · Referees"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Cách làm:** so số thẻ của từng người với mức chung, có tính số trận đã bắt. Bắt ít trận thì chưa vội phán.",
+        "**Kết quả:** tính cả 26 mùa thì 3 người nghiêm hơn, 6 người nhẹ hơn. Chỉ tính từ 2021-22 thì 0 trên 25 người nghiêm hơn.",
+        "**Ý chính:** không phải vài người lạ, mà cả giải đã đổi. Lỗi ít đi (26.17 xuống 21.51 mỗi trận) mà thẻ vàng nhiều lên (2.95 lên 3.79). [Xem lại BQ-2](#strict-referees)"
+       ]
+      },
+      {
+       "type": "h4",
+       "text": "BQ-3 · Form breaks"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Cách làm:** như xô hứng nước có lỗ rò. Mỗi trận đổ vào hiệu số bàn thắng, rò ra 0.5. Đầy tới 5 thì báo phong độ gãy.",
+        "**Kết quả:** 1,500 lần gãy, chỉ 99 lần nằm gần lúc đổi HLV.",
+        "**Chỗ yếu, nên tự nói ra:** Arsenal \"khá lên\" 109 lần, vô lý. Cách này đang lẫn đội mạnh với đội đang mạnh lên. Đúng ra phải so mỗi đội với chính họ. [Xem lại BQ-3](#form-breaks)"
+       ]
+      },
+      {
+       "type": "h4",
+       "text": "BQ-4 · Home advantage"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Cách làm:** bỏ trận hoà, đếm phần trăm chủ nhà thắng. Rồi cân dần từng trận tới khi đủ chứng cứ để kết luận.",
+        "**Kết quả:** 62.4% (2000 đến 2018) xuống 58.0% (2021 đến 2026). 22 trên 26 mùa đủ chứng cứ là có lợi thế.",
+        "**Mùa vắng khán giả 2020-21:** 48.5%, khách thắng nhiều hơn chủ nhà. Thẻ vàng của đội khách cũng không còn nhiều hơn.",
+        "**Nói cho đúng:** hai chuyện xảy ra **cùng lúc**, không nói **vì** vắng khán giả. [Xem lại BQ-4](#home-advantage)"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "review-end",
+       "text": "6 · Dashboard and limits",
+       "toc": "Dashboard, limits"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**[Chọn ý](#ideas-funnel):** 22 ý qua bốn cái rây: dữ liệu tin được không, có thật hay may rủi, ai dùng để quyết gì, có vừa sức không. Còn 7 ý, gom trên 6 trang.",
+        "**[Kết luận chung](#results):** nên ưu tiên dữ liệu gần đây, vì cả lợi thế sân nhà lẫn cách rút thẻ đều đã đổi.",
+        "**Không nói được:** nguyên nhân. Dữ liệu chỉ là quan sát, cũng không có chấn thương, cúp, từng cầu thủ.",
+        "**Sẽ sửa tiếp:** BQ-3 so mỗi đội với chính họ, và đặt cổng gác cả Silver.",
+        "**Bài học lớn nhất:** khám kỹ từng cột **trước** khi dựng. Project phải làm lại nhiều vì khám muộn."
        ]
       },
       {
@@ -5284,43 +5438,17 @@
        "id": "they-may-ask",
        "text": "Questions they may ask"
       },
-      "Đọc câu hỏi, tự trả lời thành tiếng, rồi lật thẻ để so:",
       {
-       "type": "flashcards",
-       "q": "Eight likely questions",
-       "cards": [
-        [
-         "Sao phải chia Bronze, Silver, Gold?",
-         "Để có đường lui. Sửa sai thì làm lại từ Bronze. Người xem chỉ thấy Gold, nơi số đã được soát."
-        ],
-        [
-         "Sao bỏ hẳn xG?",
-         "18 mùa đầu trống. Từ 2019-20 đủ số nhưng không khớp trận: tương quan với bàn thắng gần 0. Chỉ còn 197 trận dùng được."
-        ],
-        [
-         "Cột \"From the future\" là gì?",
-         "Số cuối mùa bị chép vào mọi trận. Lúc trận diễn ra chưa ai biết số đó, nên dùng nó là gian lận mà không hay."
-        ],
-        [
-         "Sao biết tên HLV sai?",
-         "168 lần đổi giữa mùa đều rơi vào tháng Một. File ghi một tên cho cả năm. Sửa bằng ngày nhậm chức trên Wikipedia."
-        ],
-        [
-         "Sút trúng đích đổi cách đếm, sao vẫn dùng?",
-         "Số vẫn khớp với từng trận. Chỉ cần so trong cùng một mùa thì cách đếm như nhau."
-        ],
-        [
-         "Đèn đỏ khác đèn vàng ra sao?",
-         "Đỏ: lỗi do mình xử lý hỏng, phải dừng. Vàng: lỗi nhỏ có sẵn ở nguồn, đi tiếp và ghi sổ."
-        ],
-        [
-         "Sao không dùng Spark?",
-         "File chính 4.5 MB, cả kho 77.9 MB. DuckDB chạy trên một máy là dư sức."
-        ],
-        [
-         "Có phải vắng khán giả làm mất lợi thế sân nhà?",
-         "Hai chuyện xảy ra cùng lúc, nên khán giả có thể góp phần. Mùa đó còn dịch bệnh và lịch dày, không tách ra được."
-        ]
+       "type": "ul",
+       "items": [
+        "**Sao phải chia Bronze, Silver, Gold, một bảng không được à?** Chỉ vẽ bốn biểu đồ thì được. Chia tầng để có đường lui khi sửa sai, và để dashboard không bao giờ đọc số chưa soát.",
+        "**Sao không giữ lại phần xG đúng?** Chỉ còn 197 trận của một mùa, quá ít để so 26 mùa.",
+        "**Sao không điền trung bình vào ô trống?** Trống nghĩa là không biết. Điền vào thì 7 trên 10 con số xG là do mình bịa.",
+        "**\"From the future\" thì hại gì?** Lấy điểm cuối mùa để đoán trận tháng 8 thì lúc thử rất đúng, đem dùng thật thì hỏng, vì lúc đó chưa có số ấy.",
+        "**Sút trúng đích đổi cách đếm, sao vẫn dùng?** Số vẫn khớp với từng trận. So trong cùng một mùa thì cách đếm như nhau.",
+        "**Lấy ngày trên Wikipedia có tin được không?** Đã ghim đúng một phiên bản của mỗi trang, nên ai cũng kiểm lại được. Chỗ nào không có thông tin thì ghi \"không biết\", không đoán.",
+        "**Đổi HLV có giúp đội khá lên không?** Chưa kết luận được. Sau chuỗi trận tệ, nhóm đổi người chênh −0.096 điểm mỗi trận, nhưng con số thật có thể âm, cũng có thể dương.",
+        "**Có phải vắng khán giả làm mất lợi thế sân nhà?** Có thể góp phần. Mùa đó còn dịch bệnh và lịch dày, không tách riêng ra được."
        ]
       }
      ]
