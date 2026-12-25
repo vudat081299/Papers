@@ -4324,6 +4324,7 @@
        ],
        "caption": "Trước khi sửa, 59 trên 87 lần \"đổi HLV\" là không có thật: Wikipedia không ghi lần đổi nào trong 90 ngày quanh ngày mà file báo. Sau khi sửa thì đương nhiên bằng 0, vì nhãn lấy ngày thẳng từ Wikipedia. Tôi còn viết sẵn danh sách điều phải đạt: trước khi sửa đạt 15, trượt 6; sau khi sửa đạt 22, không trượt."
       },
+      "**Danh sách này kiểm lúc nào?** Sau EDA. EDA tìm ra lỗi, từ đó mới viết được danh sách. Rồi đo hai lần trên bảng đã dựng: một lần **trước khi sửa**, một lần **sau khi sửa**. Về sau, mỗi lần đổi code thì đo lại.",
       {
        "type": "details",
        "summary": "The 6 checks that failed, and why",
@@ -4737,7 +4738,57 @@
         }
        ]
       },
-      "Có điểm sốc rồi thì tính z như mọi mặt khác. Mùa 2020-21, điểm sốc trung bình là 1.45, mức lệch thường 0.72. Vậy z sốc = (3.29 − 1.45) ÷ 0.72 = **2.56**, đèn sáng.",
+      "**Cả bài tính, từ đầu tới cuối.** Hai dòng cuối là tính z, y như mọi mặt khác:",
+      {
+       "type": "table",
+       "id": "shock-worked",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Step",
+        "Formula",
+        "Villa 7–2"
+       ],
+       "rows": [
+        [
+         "Tỷ lệ cược",
+         "có sẵn trong file",
+         "Villa 9.35, hoà 5.41, Liverpool 1.33"
+        ],
+        [
+         "Đổi ra cơ hội",
+         "1 ÷ tỷ lệ",
+         "1 ÷ 9.35 = 0.1070\n1 ÷ 5.41 = 0.1848\n1 ÷ 1.33 = 0.7519"
+        ],
+        [
+         "Cộng lại",
+         "cộng cả ba",
+         "0.1070 + 0.1848 + 0.7519 = 1.0437"
+        ],
+        [
+         "Bỏ tiền lãi",
+         "cơ hội ÷ tổng",
+         "0.1070 ÷ 1.0437 = 0.1025, tức **10.25%**"
+        ],
+        [
+         "Điểm sốc",
+         "−log₂(cơ hội)",
+         "−log₂(0.1025) = **3.29**"
+        ],
+        [
+         "z sốc",
+         "(điểm sốc − trung bình mùa) ÷ mức lệch thường",
+         "(3.29 − 1.45) ÷ 0.72 = **2.56**"
+        ],
+        [
+         "Bật đèn?",
+         "z từ 2 trở lên",
+         "2.56 lớn hơn 2, đèn sáng"
+        ]
+       ],
+       "caption": "Vì sao phải chia cho tổng? Thắng, hoà, thua gộp lại phải đúng bằng 1 (100%). Ở đây ra 1.0437, nên chia để kéo về 1."
+      },
       "{.k-chip.k-chip--accent|Bronze → Silver} Bốn bước trên làm ở Silver, từ tỷ lệ trung bình của các nhà cái, ghi vào `fact_match_odds`. Riêng z sốc tính sau, ở {.k-chip.k-chip--accent|Silver → Gold}.",
       {
        "type": "callout",

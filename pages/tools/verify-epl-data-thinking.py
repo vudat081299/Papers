@@ -339,6 +339,10 @@ def strange_matches(m):
     for (x, mean, sd, zz), row in zip(parts(m[m.id == '2001-02_arsenal_leeds'].index[0]), table):
         check(f'z tính tay: {row[0]}', all(abs(number(s) - v) <= .0051 for s, v in zip(row[1:], (x, mean, sd, zz))), True)
     x, mean, sd, zz = parts(m[m.id == '2020-21_aston_villa_liverpool'].index[0])[4]
+    odds = [m[k][m.id == '2020-21_aston_villa_liverpool'].iloc[0] for k in ('oh', 'od', 'oa')]
+    one = [1 / o for o in odds]
+    say('shock-worked', *(f'1 ÷ {o} = {p:.4f}' for o, p in zip(odds, one)), ' + '.join(f'{p:.4f}' for p in one) + f' = {sum(one):.4f}',
+        f'{one[0]:.4f} ÷ {sum(one):.4f} = {one[0] / sum(one):.4f}', f'−log₂({one[0] / sum(one):.4f}) = **{x:.2f}**')
     say('measuring-shock' if 'blocks' in BY_ID['measuring-shock'] else 'strange-matches', f'({x:.2f} − {mean:.2f}) ÷ {sd:.2f} = **{zz:.2f}**')
     r = m[m.id == '2012-13_southampton_qpr'].index[0]
     row = next(n for n in walk(BY_ID['three-layers']) if 'z shock' in n.get('head', []))['rows'][0]
