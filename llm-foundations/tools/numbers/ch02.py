@@ -39,6 +39,7 @@ def neuron(x, w, b, y):
 
 # Số không tính lại được: chép từ nguồn hoặc cho sẵn (verify-numbers.py đòi mọi số khác phải có phép kiểm)
 GIVEN = {
+    'RHW86 Fig. 1': '1,425',
     'learning rate của hình và bảng': '0.05',
     'AlexNet §5': '0.0005 0.01',
     'Transformer §5.3; Adam mặc định': '0.98 0.999',
