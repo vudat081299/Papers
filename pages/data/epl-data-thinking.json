@@ -110,7 +110,10 @@
     "Cách bắt lỗi: hỏi \"nếu cột này đúng thì nó phải cư xử ra sao?\", rồi đi kiểm.",
     "Dữ liệu sạch rồi mới trả lời bốn câu hỏi: trận nào lạ, trọng tài nào nghiêm, phong độ gãy lúc nào, sân nhà còn lợi không.",
     "Đọc xong cần ôn để thuyết trình thì xem thẳng [Quick review](#quick-review) ở cuối trang."
-   ]
+   ],
+   "attrs": {
+    "data-focus": "out"
+   }
   },
   {
    "type": "el",
@@ -118,8 +121,32 @@
    "attrs": {
     "data-k-index": "",
     "aria-label": "Sections by part",
-    "style": "--k-index-reserve: 295px; --k-index-reserve-narrow: 511px"
+    "style": "--k-index-reserve: 295px; --k-index-reserve-narrow: 511px",
+    "data-focus": "out"
    }
+  },
+  {
+   "type": "callout",
+   "kind": "note",
+   "title": "Focus: my parts only",
+   "attrs": {
+    "data-focus": "only",
+    "hidden": ""
+   },
+   "blocks": [
+    {
+     "type": "ul",
+     "items": [
+      "**Khám lần hai:** tìm ra 8 lỗi khó thấy, trong đó có [xG, tên HLV, khán giả, sút trúng đích](#hidden-errors).",
+      "**Nguồn mới:** lấy 278 lần thay HLV từ Wikipedia, [dựng lại ở Silver](#who-was-in-charge) xem trận nào ai dẫn đội.",
+      "**Luật:** viết thêm [8 luật](#each-fix-leaves-a-rule) canh các lỗi ấy ở [cổng](#the-gate).",
+      "**Gold:** [BQ-1](#strange-matches) bỏ xG và so trong cùng mùa, [BQ-3](#form-breaks) dùng đúng HLV, [BQ-4](#home-advantage) có nhãn khán giả theo lịch.",
+      "**Vận hành:** trang Data Health, tự nạp dữ liệu mỗi sáng, nạp trận đang đá."
+     ]
+    },
+    "Nhóm đã có sẵn: 12 luật đầu, cách tách đỏ và vàng, bản đầu của BQ-1, BQ-3, BQ-4. Mặt thứ năm của BQ-1 (tỷ lệ cược) do bạn khác thêm sau.",
+    "Bấm **Focus** lần nữa để xem lại cả trang."
+   ]
   },
   {
    "type": "part",
@@ -265,7 +292,10 @@
         "Trước khi chọn tool hay thuật toán, viết được câu \"một dòng là một ___\"."
        ]
       }
-     ]
+     ],
+     "attrs": {
+      "data-focus": "out"
+     }
     },
     {
      "type": "section",
@@ -273,8 +303,8 @@
      "title": "Open the file: 85 columns",
      "toc": "85 columns",
      "blocks": [
-      "File chính lấy từ Zenodo, một kho dữ liệu nghiên cứu ai cũng tải được: 9,880 trận, mỗi trận một dòng, 85 cột. Tôi chọn nó vì có hai thứ nguồn khác không có: xG và tên HLV.",
-      "Dưới đây là 7 dòng thật. Bấm **Raw** để thấy file như ngày đầu mở ra: trông ổn cả. Bấm **Errors** để thấy thứ tôi biết sau hai lần khám. Bấm **Fixed** để thấy phần còn lại sau khi sửa.",
+      "File chính tải từ Zenodo, kho dữ liệu mở cho nghiên cứu: 9,880 dòng, mỗi dòng một trận, 85 cột. Tôi chọn nó vì có xG và tên HLV, hai thứ nguồn khác không có.",
+      "Dưới đây là 7 dòng thật. **Raw** là file lúc mới mở, trông ổn cả. **Errors** là chỗ sai, thấy sau hai lần khám. **Fixed** là phần còn lại sau khi sửa.",
       {
        "type": "data-figure",
        "name": "data-check",
@@ -1700,7 +1730,7 @@
          "warn": "Use with care"
         }
        },
-       "caption": "Mỗi ô vuông là một cột. **Home** là đội nhà, **Away** là đội khách. Kéo ngang bảng để xem đủ 85 cột. Ô đậm là chỗ sai của đúng trận đó. **Manager A, B, C…** là HLV: file gốc ghi tên thật, ở đây tôi đổi thành chữ cái để không nêu tên người. Cùng chữ là cùng một người. Trọng tài cũng vậy."
+       "caption": "Mỗi ô vuông là một cột. Kéo ngang bảng để xem đủ 85 cột. **Home** là đội nhà, **Away** là đội khách. Ô đậm là chỗ sai của đúng trận đó. **Manager A, B, C…** là HLV: file gốc ghi tên thật, tôi đổi thành chữ cái. Cùng chữ là cùng một người. Trọng tài cũng vậy."
       },
       "Ba màu nghĩa là:",
       {
@@ -1744,7 +1774,7 @@
          "chỉ so trong cùng mùa"
         ]
        ],
-       "caption": "Vì sao tím nguy hiểm: lấy điểm cuối mùa để đoán một trận tháng 8 thì giống đi thi mà đề in sẵn đáp án. Vài ô tím còn sai cả số, như dòng Nottingham."
+       "caption": "Vì sao tím nguy hiểm: lấy điểm cuối mùa để đoán trận tháng 8 thì như đi thi có sẵn đáp án. Vài ô tím còn sai cả số, như dòng Nottingham."
       },
       {
        "type": "details",
@@ -1866,7 +1896,7 @@
        "kind": "tip",
        "title": "Take away",
        "blocks": [
-        "Lúc đầu tôi chọn nguồn này vì nó có xG và tên HLV. Kiểm ra mới biết cả hai đều hỏng: xG phải bỏ, tên HLV phải điền lại từ Wikipedia. Lần sau, chọn nguồn vì cột nào thì **thử cột đó trước tiên**, lúc còn kịp đổi nguồn."
+        "Tôi chọn nguồn này vì xG và tên HLV, rồi cả hai đều hỏng: xG phải bỏ, tên HLV phải điền lại từ Wikipedia. Lần sau, chọn nguồn vì cột nào thì **thử cột đó trước tiên**, lúc còn kịp đổi nguồn."
        ]
       }
      ]
@@ -1989,7 +2019,10 @@
         "Nếu chỉ cần bốn biểu đồ thì một file DuckDB là đủ. Nhiều tầng như vậy vì môn học là **quản lý** dữ liệu: phân quyền, truy vết, quay lui. {small|(suy luận)}"
        ]
       }
-     ]
+     ],
+     "attrs": {
+      "data-focus": "out"
+     }
     },
     {
      "type": "section",
@@ -2370,8 +2403,8 @@
        "type": "ul",
        "items": [
         "Bộ kiểm xét **cả dòng**: một ô sai khuôn là cả trận bị chặn, dù 84 ô kia đúng.",
-        "Lỗi là do luật của tôi quá chặt. Sửa khuôn cho phép thừa dấu hai chấm, nạp lại, Bronze đủ 9,880. Dấu thừa thì cắt ở Silver.",
-        "Trận bị chặn không bị xoá. Nó nằm ở khu cách ly kèm lý do, nên mới tìm lại được."
+        "Khuôn của tôi quá chặt. Nới cho phép thừa dấu hai chấm rồi nạp lại, Bronze đủ 9,880. Dấu thừa cắt ở Silver.",
+        "Trận bị chặn không mất. Nó nằm ở khu cách ly, kèm lý do."
        ]
       },
       {
@@ -2421,7 +2454,7 @@
        ],
        "caption": "Chặn nhầm ở chỗ đầu tiên là nguy hiểm nhất: các tầng sau không biết là mình thiếu."
       },
-      "Từ đây trở đi, chỗ nào dữ liệu bị đổi thì ngay tại đó có một nhãn ghi **đoạn đường**, kèm trước và sau. {.k-chip.k-chip--accent|Bronze → Silver} là đổi giữa hai tầng ấy. {.k-chip.k-chip--outline|No change} là để nguyên.",
+      "Từ đây, chỗ nào dữ liệu bị đổi thì có nhãn ghi **đoạn đường**, kèm trước và sau. {.k-chip.k-chip--accent|Bronze → Silver} là đổi giữa hai tầng ấy. {.k-chip.k-chip--outline|No change} là để nguyên.",
       {
        "type": "callout",
        "kind": "tip",
@@ -2436,7 +2469,10 @@
         }
        ]
       }
-     ]
+     ],
+     "attrs": {
+      "data-focus": "out"
+     }
     }
    ]
   },
@@ -2457,7 +2493,10 @@
        "type": "h3",
        "id": "empty-xg",
        "text": "Empty: xG before 2018-19",
-       "toc": "Empty xG"
+       "toc": "Empty xG",
+       "attrs": {
+        "data-focus": "out"
+       }
       },
       {
        "type": "chart",
@@ -2600,7 +2639,10 @@
        "type": "h3",
        "id": "impossible-values",
        "text": "Impossible: more on target than shots",
-       "toc": "Impossible values"
+       "toc": "Impossible values",
+       "attrs": {
+        "data-focus": "out"
+       }
       },
       {
        "type": "data-figure",
@@ -2688,7 +2730,10 @@
        "type": "h3",
        "id": "from-the-future",
        "text": "From the future: the answer on the exam paper",
-       "toc": "From the future"
+       "toc": "From the future",
+       "attrs": {
+        "data-focus": "out"
+       }
       },
       {
        "type": "data-figure",
@@ -2757,7 +2802,7 @@
        "text": "Where do the rules come from?",
        "toc": "Where rules come from"
       },
-      "Khám xong lần một, **trước khi dựng Silver**, tôi viết ra những điều dữ liệu bắt buộc phải đúng. Mỗi điều là một **luật** để máy tự soát, khỏi phải nhìn bằng mắt mỗi ngày. Đợt đầu có 12 luật, lấy từ ba chỗ:",
+      "Khám xong lần một, **trước khi dựng Silver**, tôi viết ra những điều dữ liệu bắt buộc phải đúng. Mỗi điều là một **luật**, để máy tự soát mỗi ngày. Đợt đầu có 12 luật, lấy từ ba chỗ:",
       {
        "type": "table",
        "variants": [
@@ -2788,7 +2833,7 @@
        ],
        "caption": "Luật nằm trong một file riêng. dbt đọc bảng, báo luật nào đạt, luật nào không."
       },
-      "Sau lần khám hai, danh sách này [còn dài thêm](#each-fix-leaves-a-rule).",
+      "Sau lần khám hai, danh sách này [còn dài thêm](#each-fix-leaves-a-rule). Luật cũng chỉ là một trong [bốn vòng kiểm](#four-rounds).",
       {
        "type": "h3",
        "id": "red-or-yellow",
@@ -2810,7 +2855,7 @@
         {
          "title": "Check",
          "on": true,
-         "text": "Soát các luật vừa viết ở trên. Đèn đỏ, đèn vàng nằm ở đây."
+         "text": "Soát các luật ở trên. Đèn đỏ, đèn vàng nằm ở đây."
         },
         {
          "title": "Publish",
@@ -2818,8 +2863,8 @@
         }
        ]
       },
-      "Lúc đầu gần như luật nào cũng là luật chặn. Có luật \"trúng đích không được nhiều hơn tổng cú sút\", mà 3 trận ở trên phạm đúng luật ấy. Thế là bước 4 không chạy, **cả bản mới** với 9,880 trận không lên được Gold.",
-      "Sáng hôm sau chạy lại vẫn vậy, vì 3 trận ấy sai sẵn trong file nguồn. Nên tôi tách luật làm hai loại:",
+      "Lúc đầu gần như luật nào cũng chặn. Có luật \"trúng đích không được nhiều hơn tổng cú sút\", mà [3 trận](#impossible-values) trong file nguồn sai sẵn. Thế là bước 4 không chạy, **cả bản mới** với 9,880 trận không lên được Gold. Chạy lại bao nhiêu lần cũng vậy.",
+      "Nên tôi tách luật làm hai loại:",
       {
        "type": "table",
        "variants": [
@@ -2852,7 +2897,7 @@
          "đi tiếp bước 4, nhưng ghi vào sổ"
         ]
        ],
-       "caption": "Đỏ hết thì dashboard đứng mãi vì vài lỗi không sửa được. Vàng hết thì lỗi nặng cũng lọt lên."
+       "caption": "Đỏ hết thì vài lỗi không sửa được làm dashboard đứng mãi. Vàng hết thì lỗi nặng cũng lọt."
       },
       {
        "type": "callout",
@@ -2905,8 +2950,8 @@
        "id": "viz-xg",
        "label": "Interactive · real data",
        "title": "Do goals follow xG?",
-       "goal": "Đổi mùa và xem đường xu hướng còn dốc lên không.",
-       "caption": "Mỗi chấm là một nhóm đội có cùng xG và cùng số bàn trong một trận; chấm to là nhiều đội. **Để ý:** chỉ mùa 2018-19 dốc lên. Từ 2019-20 đường nằm ngang: xG cao hay thấp cũng ghi bàn như nhau.",
+       "goal": "Đổi mùa và xem đường hồi quy còn dốc lên không.",
+       "caption": "Chấm: các đội có cùng xG và cùng số bàn trong một trận; chấm to là nhiều đội. Đường kẻ: **hồi quy tuyến tính** (linear regression), đường thẳng khớp nhất với mọi đội trong mùa. Mùa 2018-19, thêm 1 xG thì thêm khoảng 0.89 bàn. Từ 2019-20 chỉ còn 0.02 đến 0.15: gần như nằm ngang, xG cao hay thấp cũng ghi bàn như nhau.",
        "alt": "Tương quan giữa xG và bàn thắng: 2018-19 là 0.558; các mùa sau lần lượt 0.051, 0.015, 0.090, 0.014, 0.038, 0.020, 0.009.",
        "texts": {
         "good": "[[Correlation|Tương quan]] rõ: xG cao đi cùng nhiều bàn. Nhưng mùa này chỉ có số ở 395 trên 760 ô.",
@@ -3050,7 +3095,7 @@
        "text": "Managers: only fired in January?",
        "toc": "Managers"
       },
-      "File không có cột nào ghi ngày thay HLV, chỉ có **tên** ở từng trận. Tên đổi từ trận nào thì coi như thay người lúc đó. **Nếu đúng:** các đội thay HLV rải rác quanh năm. Đếm thử theo tháng:",
+      "File không ghi ngày thay HLV, chỉ có **tên** ở từng trận. Tên đổi từ trận nào thì coi như thay người từ trận đó. **Nếu đúng:** các đội thay HLV rải rác quanh năm. Đếm thử theo tháng:",
       {
        "type": "chart",
        "chart": "bar",
@@ -3124,7 +3169,7 @@
          34
         ]
        ],
-       "caption": "Zenodo: 168 lần đổi giữa mùa, cả 168 rơi vào tháng Một. Wikipedia: 278 lần, nhiều nhất cuối mùa, đông vào tháng 11 và 12. Hai nguồn đếm hai kiểu, nên hãy nhìn hình dáng, đừng so con số."
+       "caption": "Zenodo: cả 168 lần đổi giữa mùa đều rơi vào tháng Một. Wikipedia: 278 lần, nhiều nhất cuối mùa, đông vào tháng 11 và 12. Hai nguồn đếm hai kiểu: nhìn hình dáng, đừng so con số."
       },
       "Soi một đội cho chắc. Tottenham mùa 2019-20 thay HLV D bằng HLV F ngày **20/11/2019**:",
       {
@@ -3270,7 +3315,7 @@
         ],
         "hint": "Bấm ô có màu để xem vì sao."
        },
-       "caption": "Tìm ra **cách** nó sai thì đoán được chỗ sai tiếp theo. Cột này không câu hỏi nào dùng nên tôi chỉ ghi sổ, không sửa trong kho."
+       "caption": "Biết **cách** nó sai thì đoán được chỗ sai tiếp theo. Không câu hỏi nào dùng cột này, nên tôi chỉ ghi sổ, không sửa."
       },
       "{.k-chip.k-chip--outline|No change} Bronze và Silver vẫn mang tên sân sai. Gold không có cột này.",
       {
@@ -3364,14 +3409,14 @@
        },
        "caption": "Cả file có 514 dòng lặp kiểu này, giống lỗi kéo ô trong bảng tính."
       },
-      "Thử hai luật để gắn nhãn \"đóng cửa\". Luật nào sai bao nhiêu trận?",
+      "Thử hai cách gắn nhãn \"đóng cửa\". Mỗi cách sai bao nhiêu trận?",
       {
        "type": "viz",
        "id": "viz-crowd",
        "label": "Interactive · real data",
        "title": "Two rules for \"closed doors\"",
-       "goal": "Đổi luật và xem chấm đỏ còn hay hết.",
-       "caption": "Mỗi chấm là một trận, từ 01/2020 tới 08/2021. Nền sẫm là lúc đóng cửa, nền tím là hai đợt mở một phần. Ở đây lấy lịch làm đáp án để chấm luật cũ.",
+       "goal": "Đổi cách và xem chấm đỏ còn hay hết.",
+       "caption": "Mỗi chấm là một trận, từ 01/2020 tới 08/2021. Nền sẫm là lúc đóng cửa, nền tím là hai đợt mở một phần. Đúng hay sai là so với lịch.",
        "alt": "Luật khán giả bằng 0 sai 148 trận: 86 trận đóng cửa có ghi người, 62 trận mở một phần ghi 0. Luật theo lịch: 387 trận đóng cửa, 85 trận hạn chế.",
        "texts": {
         "zero": "Sai **148 trận**: 86 trận đóng cửa mà ghi có người, 62 trận mở một phần mà ghi 0.",
@@ -3740,9 +3785,9 @@
         ],
         "hint": "Bấm ô có màu để xem vì sao."
        },
-       "caption": "10 trong 20 đội. Cột của đội khách đúng, cột của đội nhà sai cả 20 đội, 15 đội trùng y hệt mùa trước: file **dán nhầm bảng mùa cũ**. Cùng Nottingham mà khi đá sân nhà có 36 điểm, đá sân khách có 65."
+       "caption": "10 trong 20 đội. Cột đội khách đúng. Cột đội nhà sai cả 20 đội, 15 đội trùng y hệt mùa trước: file **dán nhầm bảng mùa cũ**. Cùng là Nottingham mà đá sân nhà ghi 36 điểm, đá sân khách ghi 65."
       },
-      "{.k-chip.k-chip--outline|Not fixed yet} Đã ghi sổ, chưa sửa: bảng tổng kết mùa ở Silver chép thẳng con số từ trận cuối của mỗi đội. Đội nào kết mùa trên sân nhà thì dính số sai: 10 trên 20 đội mùa 2024-25. Không câu hỏi nào đọc cột này. Cần điểm đúng thì tự cộng từ bảng `fact_team_match`.",
+      "{.k-chip.k-chip--outline|Not fixed yet} Đã ghi sổ, chưa sửa, vì không câu hỏi nào đọc cột này. Bảng tổng kết mùa ở Silver chép số từ trận cuối của mỗi đội, nên đội nào kết mùa trên sân nhà thì dính số sai: 10 trên 20 đội mùa 2024-25. Cần điểm đúng thì cộng từ `fact_team_match`.",
       {
        "type": "h3",
        "id": "round-and-weekday",
@@ -3879,7 +3924,7 @@
         ],
         "hint": "Bấm ô có màu để xem vì sao."
        },
-       "caption": "Không câu hỏi nào cần hai cột này theo file, nên không sửa từng ô: số trận thì tự đánh lại theo ngày, còn cột thứ thì để nguyên và cấm dùng, cần thì tính từ ngày."
+       "caption": "Không sửa từng ô. Số trận thì tự đánh lại theo ngày. Cột thứ thì cấm dùng, cần thì tính từ ngày."
       },
       "{.k-chip.k-chip--accent|Bronze → Silver} **Trước:** chỉ có số vòng của file. **Sau:** bảng `fact_team_match` có thêm số thứ tự trận của mỗi đội, đánh theo ngày. Hai cột gốc vẫn để đó, không dùng.",
       {
@@ -4108,13 +4153,13 @@
         ]
        ]
       },
-      "Vì sao hỏng? Mỗi câu hỏi cần vài cột. Cột nó cần mà sai thì câu trả lời sai theo:",
+      "Vì sao hỏng? Câu hỏi cần cột nào mà cột ấy sai, thì câu trả lời sai theo:",
       {
        "type": "ul",
        "items": [
-        "**Tên HLV → BQ-3.** Thấy phong độ gãy, ai cũng hỏi có phải do thay HLV. Đội thay người tháng 11 mà file báo tháng 1 thì kết luận ngược hẳn.",
-        "**xG, sút trúng đích → BQ-1.** Tìm trận có con số khác thường. Số dán nhầm trận thì trận thường bị báo lạ, trận lạ thì bị bỏ sót.",
-        "**Khán giả → BQ-4.** So trận có khán giả với trận sân trống. Trận sân trống mà ghi có người thì hai nhóm lẫn vào nhau.",
+        "**Tên HLV → BQ-3.** Phong độ gãy thì ai cũng hỏi có phải do thay HLV. Đội thay người tháng 11 mà file ghi tháng 1 thì kết luận sai.",
+        "**xG, sút trúng đích → BQ-1.** Câu này tìm trận có số khác thường. Số dán nhầm trận thì trận thường bị báo lạ, trận lạ bị bỏ sót.",
+        "**Khán giả → BQ-4.** Câu này so trận có khán giả với trận sân trống. Ghi nhầm thì hai nhóm lẫn vào nhau.",
         "**Vòng đấu → BQ-3, BQ-4.** Hai câu này cộng dồn từng trận **theo thứ tự**. Sai thứ tự thì như đọc truyện bị đảo trang.",
         "**Điểm cuối mùa, thứ.** Không câu nào cần, nên cấm dùng là đủ. BQ-2 chỉ cần tên trọng tài và số thẻ nên không dính lỗi nào."
        ]
@@ -4214,8 +4259,8 @@
       {
        "type": "ul",
        "items": [
-        "Wikipedia có bảng thay HLV cho đủ 26 mùa. Tôi ghim đúng **một phiên bản** của mỗi trang, để mai người ta sửa thì kết quả của tôi vẫn vậy.",
-        "Với mỗi trận, nhìn lùi về lần thay gần nhất rồi hỏi: người mới đã nhận việc chưa?"
+        "Wikipedia có bảng thay HLV cho đủ 26 mùa. Tôi ghim **một phiên bản** của mỗi trang: mai người ta sửa trang thì kết quả vẫn vậy.",
+        "Với mỗi trận, nhìn lùi về lần thay gần nhất: người mới đã nhận việc chưa?"
        ]
       },
       {
@@ -4280,7 +4325,7 @@
          0
         ]
        ],
-       "caption": "Trước khi sửa, 59 trên 87 câu chuyện \"đổi HLV\" là chuyện không có thật. Tôi còn viết sẵn một danh sách điều phải đạt: trước khi sửa đạt 15, trượt 6; sau khi sửa đạt 22, không trượt điều nào."
+       "caption": "Trước khi sửa, 59 trên 87 lần \"đổi HLV\" là không có thật. Tôi còn viết sẵn danh sách điều phải đạt: trước khi sửa đạt 15, trượt 6; sau khi sửa đạt 22, không trượt."
       },
       "{.k-chip.k-chip--outline|Gold} Đếm ở bảng `bq3_team_cusum`. Con số đổi là vì tên HLV nhận từ Silver đã đổi.",
       {
@@ -4289,7 +4334,7 @@
        "text": "Each fix leaves a rule behind",
        "toc": "New rules"
       },
-      "Lỗi cũ hay quay lại. Nên với mỗi lỗi tìm được ở lần khám hai, tôi viết luật **trước**, sửa sau. Luật đạt thì mới tính là sửa xong, và từ đó nó đứng canh ở cổng:",
+      "Lỗi cũ hay quay lại. Nên với mỗi lỗi lớn, tôi viết luật **trước**, sửa sau. Luật đạt mới tính là xong, rồi nó ở lại canh cổng:",
       {
        "type": "table",
        "variants": [
@@ -4343,7 +4388,7 @@
          }
         ]
        ],
-       "caption": "Từ 12 luật, giờ có 22: 17 đỏ, 5 vàng. Cổng soát 21 luật mỗi sáng, một luật đỏ còn lại chạy riêng khi sửa code."
+       "caption": "Từ 12 luật, giờ có 22: 17 đỏ, 5 vàng. Cổng soát 21 luật mỗi sáng, luật đỏ còn lại chạy khi sửa code."
       },
       {
        "type": "callout",
@@ -4639,7 +4684,10 @@
         }
        ]
       }
-     ]
+     ],
+     "attrs": {
+      "data-focus": "out"
+     }
     },
     {
      "type": "section",
@@ -4713,7 +4761,7 @@
          33
         ]
        ],
-       "caption": "Không ai \"khá lên\" 109 lần. Arsenal chỉ đơn giản là đội mạnh: mức chuẩn đang là 0 cho mọi đội, nên xô của đội mạnh lúc nào cũng đầy. Đúng ra phải so mỗi đội với **chính họ**. Bản hiện tại chưa sửa."
+       "caption": "Không ai \"khá lên\" 109 lần. Arsenal chỉ là đội mạnh: mọi đội đang so với cùng mức 0, nên xô của đội mạnh lúc nào cũng đầy. Đúng ra phải so mỗi đội với **chính họ**. Chỗ này chưa sửa."
       },
       {
        "type": "details",
@@ -4749,7 +4797,7 @@
          ],
          "caption": "Điểm trung bình mỗi trận."
         },
-        "Nhóm thay người **vốn đã yếu hơn từ trước**. Tính cả chuyện đó vào thì chênh −0.096 điểm mỗi trận. Số thật nằm đâu đó giữa −0.225 và 0.033: có thể tệ hơn chút, có thể tốt hơn chút. Chưa kết luận được.",
+        "Nhóm thay người **vốn đã yếu hơn từ trước**. Tính cả chuyện đó thì chênh −0.096 điểm mỗi trận, số thật nằm giữa −0.225 và 0.033: có thể tệ hơn, có thể tốt hơn. Chưa kết luận được.",
         "{.k-chip.k-chip--outline|Notebook only} Phép so này làm trong notebook phân tích, không nằm trên con đường tới dashboard."
        ]
       },
@@ -4937,7 +4985,7 @@
        "text": "A scale that says when to stop",
        "toc": "The scale"
       },
-      "Đếm là thấy rồi, sao còn cần thống kê? Vì tôi muốn biết **lúc nào** thì đủ chứng cứ để nói. [[SPRT]] giống người phân xử nghe từng nhân chứng: cán cân nghiêng dần, chạm vạch bên nào thì xử bên đó.",
+      "Đếm là thấy rồi, sao còn cần thống kê? Để biết **lúc nào** thì đủ chứng cứ. [[SPRT]] như người phân xử nghe từng nhân chứng: cân nghiêng dần, chạm vạch bên nào thì xử bên đó.",
       {
        "type": "viz",
        "id": "viz-sprt",
@@ -5046,18 +5094,73 @@
        "label": "Interactive",
        "title": "Break something and watch the gate",
        "goal": "Chọn một lỗi. Dashboard hôm nay hiện bản nào?",
-       "caption": "Cổng thật soát 21 luật, 16 đỏ và 5 vàng. Đây là 5 luật tiêu biểu. Luật từ đâu ra: xem [Where do the rules come from](#where-rules-come-from).",
+       "caption": "Đây là vài luật tiêu biểu trong 21 luật của cổng (16 đỏ, 5 vàng). [Luật từ đâu ra](#where-rules-come-from)?",
        "alt": "Không lỗi: bản mới lên Gold. Lỗi đèn vàng (3 trận trúng đích nhiều hơn sút): vẫn lên, có ghi sổ. Lỗi đèn đỏ (trận trùng, trận ở tương lai, xG quay lại): bị chặn, dashboard giữ bản hôm qua.",
        "texts": {
         "clean": "Mọi luật đạt. Bản hôm nay lên Gold.",
         "shots": "Đèn **vàng**: lỗi của nguồn, đã biết trước. Vẫn đi tiếp, ghi vào sổ.",
         "dup": "Đèn **đỏ**: một trận bị đếm hai lần. Không chuyển gì cả, người xem thấy bản hôm qua: cũ một ngày nhưng đúng.",
         "future": "Đèn **đỏ**: có trận ở ngày mai, tức là lịch thi đấu lọt vào hoặc đọc sai ngày. Chặn.",
-        "xg": "Đèn **đỏ**: ai đó lén dùng lại xG. Lỗi cũ hay quay lại, nên mỗi lỗi sửa xong để lại một luật canh."
+        "xg": "Đèn **đỏ**: ai đó dùng lại xG. Lỗi cũ quay lại thì bị chặn ngay."
        }
       },
-      "{.k-chip.k-chip--accent|Waiting room → Gold} Đạt thì **cả bộ** bảng Gold được thay bằng bản mới. Một luật đỏ là không bảng nào được thay.",
-      "Ai được chạm vào cái gì cũng chia rõ. Lỡ tay ở dashboard không thể làm hỏng dữ liệu gốc:",
+      "{.k-chip.k-chip--accent|Waiting room → Gold} Đạt thì thay **cả bộ** bảng Gold. Một luật đỏ là không thay bảng nào.",
+      {
+       "type": "h3",
+       "id": "four-rounds",
+       "text": "Four rounds of checks",
+       "toc": "Four rounds"
+      },
+      "Cổng chỉ là vòng 2. Từ nguồn tới dashboard có ba vòng, thêm một vòng cho code:",
+      {
+       "type": "table",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Round",
+        "Where",
+        "Checks",
+        "If it fails"
+       ],
+       "rows": [
+        [
+         "**1 · Khuôn**",
+         "Source → Bronze, lúc nạp",
+         "từng dòng: đủ cột, đúng kiểu, đúng dạng ngày giờ",
+         "dòng ấy vào Quarantine, dòng khác đi tiếp"
+        ],
+        [
+         "**2 · Luật**",
+         "Waiting room → Gold",
+         "cả bảng: 21 luật ở trên",
+         "một luật đỏ là dừng cả bản mới"
+        ],
+        [
+         "**3 · Đếm lại**",
+         "lúc chép lên Gold",
+         "bản nháp có thiếu bảng, có rỗng không; chép xong số dòng có khớp không",
+         "trả mọi bảng về bản cũ"
+        ],
+        [
+         "**4 · Thử code**",
+         "khi sửa code, tự tay chạy",
+         "code tính có đúng không. Ví dụ: đổi số của trận sau thì kết quả trận trước phải giữ nguyên",
+         "sửa code tiếp, chưa đem chạy thật"
+        ]
+       ],
+       "caption": "22 luật chia ra: 21 ở vòng 2, 1 ở vòng 4. Vòng 1 và 3 là phép kiểm riêng, không tính vào 22 luật."
+      },
+      {
+       "type": "h3",
+       "id": "who-can-touch",
+       "text": "Who can touch what",
+       "attrs": {
+        "data-focus": "out"
+       }
+      },
+      "Quyền chia rõ, nên lỡ tay ở dashboard không làm hỏng được dữ liệu gốc:",
       {
        "type": "table",
        "variants": [
@@ -5111,7 +5214,10 @@
           "Có cổng thì phải cố ý làm hỏng một lần, xem nó có chặn không."
          ]
         }
-       ]
+       ],
+       "attrs": {
+        "data-focus": "in"
+       }
       }
      ]
     },
@@ -5121,7 +5227,7 @@
      "title": "22 ideas, keep 7",
      "toc": "Idea funnel",
      "blocks": [
-      "Thử nhiều quá, có 22 ý muốn đưa lên dashboard. Chọn theo thích thì cuối cùng giữ hết. Nên tôi đặt bốn cái rây, đặt **trước** khi nhìn danh sách.",
+      "Có 22 ý muốn đưa lên dashboard. Chọn theo sở thích thì giữ hết, nên tôi đặt bốn cái rây **trước** khi nhìn danh sách.",
       {
        "type": "viz",
        "id": "viz-funnel",
@@ -5187,7 +5293,10 @@
         "Hỏi \"cho ai, để quyết gì?\" **trước** khi vẽ. Tôi hỏi muộn nên phải làm lại."
        ]
       }
-     ]
+     ],
+     "attrs": {
+      "data-focus": "out"
+     }
     },
     {
      "type": "section",
@@ -5255,7 +5364,10 @@
         "Nguyên nhân. Ở đây chỉ có quan sát, không có thí nghiệm. Cũng không có chuyện cúp, châu Âu, chấn thương, từng cầu thủ."
        ]
       }
-     ]
+     ],
+     "attrs": {
+      "data-focus": "out"
+     }
     },
     {
      "type": "section",
@@ -5402,7 +5514,10 @@
         }
        ]
       }
-     ]
+     ],
+     "attrs": {
+      "data-focus": "out"
+     }
     }
    ]
   },
@@ -5427,7 +5542,10 @@
        "type": "h3",
        "id": "review-start",
        "text": "1 · Where it starts",
-       "toc": "Start"
+       "toc": "Start",
+       "attrs": {
+        "data-focus": "out"
+       }
       },
       {
        "type": "ul",
@@ -5452,7 +5570,10 @@
        "type": "h3",
        "id": "review-layers",
        "text": "2 · Bronze, Silver, Gold",
-       "toc": "Layers"
+       "toc": "Layers",
+       "attrs": {
+        "data-focus": "out"
+       }
       },
       {
        "type": "table",
@@ -5489,7 +5610,7 @@
        ],
        "caption": "Vì sao chia tầng: sửa sai thì làm lại được từ Bronze, và người xem không thấy số chưa soát."
       },
-      "Ví dụ để kể: trận [Southampton – QPR](#the-missing-match) ghi giờ \"18:30:\", thừa một dấu, nên bộ kiểm **giữa nguồn và Bronze** chặn cả trận. Đếm theo mùa thấy 2012-13 chỉ có 379 trận mới phát hiện ra. Nới luật cho qua, rồi cắt dấu thừa ở Silver. [Dữ liệu bị bỏ lại ở đoạn nào](#where-data-drops).",
+      "Ví dụ để kể: trận [Southampton – QPR](#the-missing-match) ghi giờ \"18:30:\", thừa một dấu, nên bộ kiểm **giữa nguồn và Bronze** chặn cả trận. Đếm theo mùa mới thấy: 2012-13 chỉ có 379 trận. Nới khuôn cho qua, rồi cắt dấu thừa ở Silver. [Dữ liệu bị bỏ lại ở đoạn nào](#where-data-drops).",
       {
        "type": "h3",
        "id": "review-errors",
@@ -5524,7 +5645,7 @@
         ],
         [
          "**[Khán giả](#crowds-in-empty-stadiums)**",
-         "sân đóng cửa tháng 6/2020 mà ghi 42,303 người. Lấy \"khán giả bằng 0\" làm luật thì sai 148 trận",
+         "sân đóng cửa tháng 6/2020 mà ghi 42,303 người. Coi \"khán giả bằng 0\" là đóng cửa thì sai 148 trận",
          "BQ-4",
          "**Silver:** gắn nhãn đóng cửa theo lịch: 387 trận"
         ],
@@ -5565,10 +5686,11 @@
       {
        "type": "ul",
        "items": [
-        "**[Luật từ đâu ra](#where-rules-come-from):** 12 luật đầu viết sau khi khám lần một, trước khi dựng Silver. Mỗi lỗi lớn tìm thêm được để lại một luật mới. Giờ cổng soát 21 luật mỗi sáng, 16 đỏ và 5 vàng.",
+        "**[Luật từ đâu ra](#where-rules-come-from):** 12 luật đầu viết sau lần khám một, trước khi dựng Silver. Sau đó mỗi lỗi lớn thêm một luật. Giờ cổng soát 21 luật mỗi sáng: 16 đỏ, 5 vàng.",
         "**Đỏ:** lỗi do mình xử lý hỏng, như một trận chép thành hai dòng. Dừng, dashboard giữ bản hôm qua: cũ một ngày nhưng đúng.",
         "**Vàng:** lỗi nhỏ có sẵn ở nguồn, như 3 trận trúng đích nhiều hơn tổng cú sút. Đi tiếp và ghi sổ.",
-        "Vì sao phải tách: lúc đầu lỗi nào cũng đỏ, nên 3 trận ấy chặn cả 9,880 trận."
+        "Vì sao phải tách: lúc đầu gần như luật nào cũng đỏ, nên 3 trận ấy chặn cả 9,880 trận.",
+        "**[Bốn vòng kiểm](#four-rounds):** soát khuôn lúc nạp, soát luật ở cổng, đếm lại dòng khi lên Gold, thử code mỗi khi sửa."
        ]
       },
       {
@@ -5591,7 +5713,10 @@
       },
       {
        "type": "h4",
-       "text": "BQ-2 · Referees"
+       "text": "BQ-2 · Referees",
+       "attrs": {
+        "data-focus": "out"
+       }
       },
       {
        "type": "ul",
@@ -5630,7 +5755,10 @@
        "type": "h3",
        "id": "review-end",
        "text": "6 · Dashboard and limits",
-       "toc": "Dashboard, limits"
+       "toc": "Dashboard, limits",
+       "attrs": {
+        "data-focus": "out"
+       }
       },
       {
        "type": "ul",
