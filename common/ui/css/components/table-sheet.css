@@ -72,6 +72,7 @@
 @media (max-width: 640px) {
   .k-table--stack, .k-table--stack tbody, .k-table--stack tr, .k-table--stack td { display: block; width: 100%; }
   .k-table--stack thead { display: block; }
+  .k-table--stack caption { display: block; width: 100%; }   /* bảng thành block thì chú thích co theo từng chữ, phải trải lại */
   .k-table--stack thead tr { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); padding: 0 var(--s4); border-bottom: 1px solid var(--line); background: var(--surface-2); }
   .k-sheet--flow .k-table--stack thead { position: sticky; top: var(--nav-h); z-index: 2; }
   .k-table--stack thead th { position: static; display: flex; align-items: center; min-height: var(--h-touch); padding: 0 !important; border: 0; background: none; }
