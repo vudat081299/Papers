@@ -4477,7 +4477,73 @@
         "Lớp cao trung bình 150 cm, thường lệch nhau 5 cm. Bạn cao 160 cm là hơn 10 cm, gấp **2 lần** mức lệch thường. Z của bạn là 2."
        ]
       },
-      "Đo từng mặt, mặt nào có z từ 2 trở lên (hoặc −2 trở xuống) thì **bật đèn**. Từ 2 đèn mới gọi là trận lạ.",
+      "Cách tính chỉ cần ba con số: **z = (số của trận − trung bình mùa) ÷ mức lệch thường**. Mức lệch thường (độ lệch chuẩn) cho biết các trận trong mùa hay cách trung bình bao xa.",
+      "Thử với số lỗi của Arsenal – Leeds: trận này 57 lỗi, mùa đó trung bình 26.6, mức lệch thường 7.57. Vậy z = (57 − 26.6) ÷ 7.57 = **4.02**. Năm mặt đều tính y như vậy, số lấy của cả hai đội cộng lại:",
+      {
+       "type": "table",
+       "id": "z-worked",
+       "variants": [
+        "compact"
+       ],
+       "num": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "head": [
+        "",
+        "Match",
+        "Average",
+        "Spread",
+        "z"
+       ],
+       "rows": [
+        [
+         "Số bàn",
+         "3",
+         "2.63",
+         "1.70",
+         "0.21"
+        ],
+        [
+         "Trúng đích",
+         "7",
+         "10.15",
+         "3.41",
+         "−0.92"
+        ],
+        [
+         "Thẻ",
+         "13",
+         "3.44",
+         "2.27",
+         {
+          "text": "4.21",
+          "mark": "warn"
+         }
+        ],
+        [
+         "Số lỗi",
+         "57",
+         "26.61",
+         "7.57",
+         {
+          "text": "4.02",
+          "mark": "warn"
+         }
+        ],
+        [
+         "[Độ sốc](#measuring-shock)",
+         "2.24",
+         "1.43",
+         "0.60",
+         "1.35"
+        ]
+       ],
+       "caption": "Arsenal – Leeds, mùa 2001-02. **Match**: số của trận. **Average**: trung bình 380 trận của mùa. **Spread**: mức lệch thường. Thẻ tính bằng thẻ vàng + 2 × thẻ đỏ. Số ghi đã làm tròn."
+      },
+      "Mặt nào có z từ 2 trở lên (hoặc −2 trở xuống) thì **bật đèn**. Từ 2 đèn mới gọi là trận lạ. Trận này sáng 2 đèn: thẻ và lỗi.",
       {
        "type": "viz",
        "id": "viz-lamps",
@@ -4511,11 +4577,11 @@
         },
         {
          "kind": "think",
-         "text": "Phải biết **trước trận** người ta nghĩ gì. Ai phải trả tiền thật khi đoán sai? Nhà cái."
+         "text": "Sốc là chuyện xảy ra mà **trước trận** ít ai tin. Vậy cần biết trước trận người ta tin bao nhiêu phần trăm."
         },
         {
          "kind": "decide",
-         "text": "Lấy tỷ lệ cược từ football-data.co.uk, nguồn từng bị tôi bỏ."
+         "text": "Lấy từ tỷ lệ cược: nhà cái đoán sai là mất tiền thật, nên họ đoán kỹ."
         }
        ]
       },
@@ -4526,7 +4592,7 @@
         {
          "title": "1 · Odds before the match",
          "blocks": [
-          "Tỷ lệ càng cao, người ta càng ít tin.",
+          "9.35 nghĩa là đặt 1 đồng cho Villa, Villa thắng thì nhận về 9.35 đồng. Trả càng cao là càng ít tin Villa thắng.",
           {
            "type": "table",
            "variants": [
@@ -4557,7 +4623,7 @@
         {
          "title": "2 · One divided by the odds",
          "blocks": [
-          "Cộng lại được 104.4%, dư 4.4%. Đó là tiền lãi của nhà cái.",
+          "Lấy 1 chia cho tỷ lệ thì ra phần trăm cơ hội: 1 ÷ 9.35 = 10.7%. Nhưng cộng cả ba lại được 104.4%, dư 4.4%. Đó là tiền lãi của nhà cái.",
           {
            "type": "table",
            "variants": [
@@ -4588,7 +4654,7 @@
         {
          "title": "3 · Scale back to 100%",
          "blocks": [
-          "Villa chỉ có khoảng 10% cơ hội mà đã thắng. Càng hiếm, điểm sốc càng cao: z sốc là **2.56**, đèn sáng.",
+          "Chia mỗi số cho 104.4% để tổng về đúng 100%. Vậy trước trận, Villa chỉ có khoảng 10% cơ hội thắng.",
           {
            "type": "table",
            "variants": [
@@ -4618,10 +4684,59 @@
            ]
           }
          ]
+        },
+        {
+         "title": "4 · From chance to shock score",
+         "blocks": [
+          "Villa thắng thật, nên lấy cơ hội của Villa. Quy tắc: 50% là 1 điểm sốc, cơ hội cứ **giảm một nửa** thì **thêm 1 điểm**.",
+          {
+           "type": "table",
+           "variants": [
+            "compact"
+           ],
+           "num": [
+            1,
+            2,
+            3,
+            4
+           ],
+           "head": [
+            "",
+            "",
+            "",
+            "",
+            "Villa"
+           ],
+           "rows": [
+            [
+             "Cơ hội trước trận",
+             "50%",
+             "25%",
+             "12.5%",
+             {
+              "text": "10.25%",
+              "mark": "warn"
+             }
+            ],
+            [
+             "Điểm sốc",
+             "1",
+             "2",
+             "3",
+             {
+              "text": "3.29",
+              "mark": "warn"
+             }
+            ]
+           ],
+           "caption": "Công thức: điểm sốc = −log₂(cơ hội)."
+          }
+         ]
         }
        ]
       },
-      "{.k-chip.k-chip--accent|Bronze → Silver} Ba bước này làm ở Silver, từ tỷ lệ trung bình của các nhà cái, ghi vào `fact_match_odds`. Riêng z sốc tính sau, ở {.k-chip.k-chip--accent|Silver → Gold}.",
+      "Có điểm sốc rồi thì tính z như mọi mặt khác. Mùa 2020-21, điểm sốc trung bình là 1.45, mức lệch thường 0.72. Vậy z sốc = (3.29 − 1.45) ÷ 0.72 = **2.56**, đèn sáng.",
+      "{.k-chip.k-chip--accent|Bronze → Silver} Bốn bước trên làm ở Silver, từ tỷ lệ trung bình của các nhà cái, ghi vào `fact_match_odds`. Riêng z sốc tính sau, ở {.k-chip.k-chip--accent|Silver → Gold}.",
       {
        "type": "callout",
        "kind": "note",
@@ -5760,7 +5875,7 @@
       {
        "type": "ul",
        "items": [
-        "**Cách làm:** đo mỗi trận cách mức thường của mùa đó bao xa, ở năm mặt: bàn thắng, sút trúng đích, thẻ, lỗi, độ sốc. Từ 2 lần mức lệch thường thì bật đèn. Từ 2 đèn là trận lạ.",
+        "**Cách làm:** đo mỗi trận ở năm mặt: bàn thắng, sút trúng đích, thẻ, lỗi, [độ sốc](#measuring-shock). Mỗi mặt tính z = (số của trận − trung bình mùa) ÷ mức lệch thường. Từ 2 trở lên thì bật đèn. Từ 2 đèn là trận lạ.",
         "**Kết quả:** 173 trận, 1.75%. Đứng đầu là Arsenal – Leeds 2001-02: tỷ số 1–2 bình thường, nhưng có 57 lỗi, 9 thẻ vàng, 2 thẻ đỏ.",
         "**Dùng để:** đừng lấy trận quá lạ làm mẫu khi xem lại băng. [Xem lại BQ-1](#strange-matches)"
        ]

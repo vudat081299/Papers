@@ -330,6 +330,15 @@ def strange_matches(m):
     for i, f in zip(top, figs['lamps']):
         r = m.loc[i]
         check(f'trận lạ {f["t"]}', [f'{r.HomeTeam} – {r.AwayTeam}', r.season, f'{r.HomeGoal:.0f}–{r.AwayGoal:.0f}', list(z.loc[i].round(2))], [f['t'], f['s'], f['score'], f['z']])
+    # Bảng tính tay z của Arsenal – Leeds, và z sốc của Aston Villa – Liverpool.
+    def parts(i):
+        same = m.season == m.season[i]
+        return [(v[i], v[same].mean(), v[same].std(), z.loc[i, k]) for k, v in axes.items()]
+    table = rows(BY_ID['z-worked']['rows'])
+    for (x, mean, sd, zz), row in zip(parts(m[m.id == '2001-02_arsenal_leeds'].index[0]), table):
+        check(f'z tính tay: {row[0]}', all(abs(number(s) - v) <= .0051 for s, v in zip(row[1:], (x, mean, sd, zz))), True)
+    x, mean, sd, zz = parts(m[m.id == '2020-21_aston_villa_liverpool'].index[0])[4]
+    say('measuring-shock' if 'blocks' in BY_ID['measuring-shock'] else 'strange-matches', f'({x:.2f} − {mean:.2f}) ÷ {sd:.2f} = **{zz:.2f}**')
     r = m[m.id == '2012-13_southampton_qpr'].index[0]
     row = next(n for n in walk(BY_ID['three-layers']) if 'z shock' in n.get('head', []))['rows'][0]
     check('z của Southampton – QPR', [*z.loc[r].round(2), lamps[r]], [number(v) for v in row[1:]])
