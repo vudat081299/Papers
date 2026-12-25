@@ -12,7 +12,7 @@ Mỗi bài báo có một báo cáo fact-check riêng trong `content/verify/` (�
 
 | Bài báo | Đối chiếu PDF? | OK / fixed / flagged | Báo cáo |
 |---|---|---|---|
-| RHW86 + Ch.01–02 (Backprop, NN) | **Không** (nature.com, cs.toronto.edu bị chặn mạng); đối chiếu qua nguồn thứ cấp, xem mục Ch.2 | phần toán: OK, 1 fixed (ngưỡng η); phần RHW86: 1 added + 2 fixed; còn phải xem bản gốc: xem mục Ch.2 | [verify/backprop-nn.md](verify/backprop-nn.md) |
+| RHW86 + Ch.01–02 (Backprop, NN) | Có (bản quét ở cs.toronto.edu/~hinton/absps/naturebp.pdf) | phần toán: 1 fixed (ngưỡng η); phần RHW86: phương trình 1–9, hai ví dụ, local minima khớp bản in | [verify/backprop-nn.md](verify/backprop-nn.md) |
 | AlexNet | Có | 17 OK / 4 fixed / 1 flagged (nhẹ) | [verify/alexnet.md](verify/alexnet.md) |
 | GAN | Có (v1) | 15 OK / 5 fixed / 2 flagged | [verify/gan.md](verify/gan.md) |
 | ResNet | Có (v1) | 12 OK / 6 fixed / 1 flagged→labeled (+1 added) | [verify/resnet.md](verify/resnet.md) |
@@ -31,7 +31,7 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 
 | Mã | Bài báo | Link | Trạng thái tải |
 |---|---|---|---|
-| RHW86 | Rumelhart, Hinton, Williams (1986). *Learning representations by back-propagating errors*. Nature 323:533–536 | https://doi.org/10.1038/323533a0 | **Không tải được bản gốc** (nature.com, cs.toronto.edu bị chặn mạng) → nguồn thứ cấp |
+| RHW86 | Rumelhart, Hinton, Williams (1986). *Learning representations by back-propagating errors*. Nature 323:533–536 | https://doi.org/10.1038/323533a0 | Đã đọc bản quét: cs.toronto.edu/~hinton/absps/naturebp.pdf |
 | MCP43 | McCulloch, Pitts (1943). *A Logical Calculus of the Ideas Immanent in Nervous Activity*. Bull. Math. Biophys. 5:115–133 | https://doi.org/10.1007/BF02478259 | Chưa đọc bản gốc → nguồn thứ cấp |
 | R58 | Rosenblatt (1958). *The Perceptron: A Probabilistic Model for Information Storage and Organization in the Brain*. Psychol. Rev. 65(6):386–408 | https://doi.org/10.1037/h0042519 | Chưa đọc bản gốc → nguồn thứ cấp |
 | MP69 | Minsky, Papert (1969). *Perceptrons: An Introduction to Computational Geometry*. MIT Press | https://en.wikipedia.org/wiki/Perceptrons_(book) | Sách; chưa đọc bản gốc → Wikipedia |
@@ -90,13 +90,12 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 ### Ch.2 — Backpropagation (RHW86)
 | Khẳng định | Nguồn | Trạng thái |
 |---|---|---|
-| Bài 1986 mô tả thủ tục điều chỉnh lặp lại các weight để giảm sai lệch giữa output thực và output mong muốn; các hidden unit học được đặc trưng (representation) hữu ích | RHW86, abstract (qua kết quả WebSearch); Schmidhuber 2015 §5.5 | Nguồn thứ cấp |
+| Bài 1986 mô tả thủ tục điều chỉnh lặp lại các weight để giảm sai lệch giữa output thực và output mong muốn; các hidden unit học được đặc trưng (representation) hữu ích | RHW86, abstract | PDF |
 | Không khẳng định bài 1986 "phát minh" backprop (đã có tiền thân: Linnainmaa 1970 về reverse-mode differentiation, Werbos 1974 — luận án, bàn sơ bộ; áp dụng rõ cho NN: Werbos 1981, in 1982) | Schmidhuber 2015 (arXiv:1404.7828) §5.5; năm in 1982: Springer LNCIS 38 | PDF (bài tổng quan) |
-| Momentum: update = −(learning rate)·gradient + α·(update trước), có trong bài 1986 | Wikipedia *Stochastic gradient descent*, mục Momentum (dẫn RHW86) | Nguồn thứ cấp |
-| Chỉ số $w_{ji}$ = từ unit $i$ tới unit $j$ | Wikipedia *Backpropagation* (ghi chú trích RHW86) | Nguồn thứ cấp |
-| Dạng chính xác của $x_j=\sum_i y_iw_{ji}$, unit logistic, $E=\tfrac12\sum_c\sum_j(y-d)^2$, ký hiệu ε, α | — | Kiến thức chuẩn, **cần bản gốc**. Chuỗi đạo hàm suy từ các công thức ấy thì đúng (kiểm bằng sai phân ở `tools/numbers/ch02.py`) |
-| Ví dụ cây gia phả: mạng học vector đặc trưng (mã hoá phân tán) cho từng người, từng quan hệ | Hinton kể lại, trích ở Vu-Quoc & Humer §13.4; kết quả WebSearch | Nguồn thứ cấp |
-| Ví dụ symmetry: rất ít hidden unit (hai). "Local minima" có thể có nhưng rất hiếm khi kẹt ở chỗ tệ | Kết quả WebSearch (bản tóm tắt trích lại bài), không mở được trang nguồn | Nguồn thứ cấp yếu, **nên xem bản gốc**; trang không nêu số unit cụ thể |
+| $x_j=\sum_i y_iw_{ji}$; unit logistic; $E=\tfrac12\sum_c\sum_j(y_{j,c}-d_{j,c})^2$; chuỗi đạo hàm; $\Delta w=-\varepsilon\,\partial E/\partial w$; momentum α | RHW86, phương trình 1–9 (bản quét ở cs.toronto.edu/~hinton/absps/naturebp.pdf) | PDF |
+| Symmetry: 64 input vector (6 bit), 2 hidden unit, 1,425 lượt | RHW86, Fig. 1 và tr. 535 | PDF |
+| Cây gia phả: train 100 trên 104 bộ ba, đúng cả 4 bộ còn lại; unit mã hoá thế hệ, nhánh họ (Fig. 4) | RHW86, tr. 535, Fig. 4 | PDF |
+| "Very rarely gets stuck in poor local minima that are significantly worse than the global minimum"; chỉ gặp ở mạng vừa đủ connection | RHW86, tr. 535 | PDF |
 | Lịch sử: McCulloch–Pitts 1943, Rosenblatt 1958, Minsky–Papert 1969 (perceptron một layer; XOR chỉ là ví dụ, không quy hết cho XOR) | Schmidhuber 2015 §5.1, §5.5 (các mốc); XOR: Wang & Raj §2.7 | PDF (bài tổng quan) |
 | Ví dụ số Ch.01–02 (neuron, XOR, softmax, GD $(w-3)^2$, ngưỡng η gồm η=1 và vùng dao động 0,5<η<1, line fit, backprop 1 neuron, finite-diff) | `tools/numbers/ch01.py`, `ch02.py` | Tính lại |
 

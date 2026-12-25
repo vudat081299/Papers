@@ -1,14 +1,14 @@
 # Verify: RHW86 + ch.01 Neural Network + ch.02 Learning
-Phương pháp: PDF 1986 không tải được → đối chiếu qua nguồn thứ cấp (mục E); mọi số tính lại bằng `tools/numbers/ch01.py`, `ch02.py`.
+Phương pháp: đối chiếu bản quét của bài 1986 (cs.toronto.edu/~hinton/absps/naturebp.pdf); mọi số tính lại bằng `tools/numbers/ch01.py`, `ch02.py`.
 
 ## A. Claims gắn với bài 1986 (RHW86)
 | Claim | Verdict | Ghi chú |
 |---|---|---|
-| Unit logistic, x_j=Σ y_i w_ji, E=½ΣΣ(y−d)², backward, Δw=−ε∂E/∂w, momentum | added (flagged) | Thêm vào mục Bài báo gốc, nhãn "tóm tắt từ kiến thức chuẩn, chưa đối chiếu PDF" |
-| Ví dụ symmetry / family trees | OK, softened | Không nêu số unit cụ thể (24 input, 6-unit, 2 hidden) vì chưa đối chiếu PDF |
-| Local minima hiếm gặp | added (cautious) | |
+| Unit logistic, x_j=Σ y_i w_ji, E=½ΣΣ(y−d)², backward, Δw=−ε∂E/∂w, momentum | OK | Khớp phương trình 1–9 |
+| Ví dụ symmetry / family trees | OK | Fig. 1: 64 dãy 6 bit, 2 hidden unit, 1,425 lượt; tr. 535 và Fig. 4: train 100/104 bộ ba, đúng cả 4 bộ còn lại |
+| Local minima hiếm gặp | OK | tr. 535: rất hiếm khi kẹt ở chỗ tệ hơn hẳn; chỉ gặp ở mạng vừa đủ connection |
 | "không ai biết cách huấn luyện hidden unit" | fixed | overclaim → "chưa có thủ tục được áp dụng rộng rãi" |
-| 1986 không phát minh backprop; Linnainmaa 1970, Werbos 1974 | OK, refined | Werbos 1974 thesis, áp dụng cho NN rõ hơn 1982; gắn nhãn chưa đối chiếu |
+| 1986 không phát minh backprop; Linnainmaa 1970, Werbos 1974 | OK, refined | Werbos 1974 thesis, áp dụng cho NN rõ hơn 1982 |
 | Ghi chú nguồn | fixed | dùng đúng nhãn |
 
 ## B. Toán / số (tính lại bằng Python)
@@ -35,14 +35,5 @@ McCulloch–Pitts 1943, Rosenblatt 1958: OK. Minsky–Papert 1969: OK, diễn đ
 - Ch.2: thêm "công thức chi tiết (logistic, E=½ΣΣ, momentum α), symmetry/family trees: kiến thức chuẩn, chưa đối chiếu PDF; số unit cụ thể chưa khẳng định".
 - Thêm nguồn "kiến thức chung": Minsky–Papert 1969, McCulloch–Pitts 1943, Rosenblatt 1958, Linnainmaa 1970, Werbos 1974/1982.
 - Ghi script verify cho ch.01–02.
-
-## E. Đối chiếu RHW86 qua nguồn thứ cấp
-| Điều trên trang | Nguồn thứ cấp | Verdict |
-|---|---|---|
-| Thủ tục chỉnh weight, hidden unit học đặc trưng có ý nghĩa | abstract qua WebSearch; Schmidhuber 2015 §5.5 | OK |
-| Momentum | Wikipedia *Stochastic gradient descent* | OK |
-| Cây gia phả, mã hoá phân tán | lời Hinton trích ở arXiv:2212.08989 | OK |
-| Symmetry với rất ít hidden unit; local minima hiếm khi thành vấn đề | bản tóm tắt của WebSearch | khớp, nguồn yếu |
-| Dạng in của các phương trình (logistic, $x_j$, $E$, ε, α) | không có | **cần bản gốc** |
 
 Quiz 3 ch.02: phương án "gấp đôi" ghi 0.162 (2 × 0.08107 = 0.1621; bản cũ 0.1622 là nhân số đã làm tròn).

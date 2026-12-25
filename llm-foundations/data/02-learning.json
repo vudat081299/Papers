@@ -585,13 +585,13 @@
             {"type": "h3", "text": "Key idea"},
             "Dùng sai số ở output, truyền ngược qua mạng bằng chain rule để biết mỗi weight — kể cả weight của hidden unit — đóng góp bao nhiêu vào sai số; chỉnh weight theo gradient descent.",
             {"type": "h3", "text": "Results"},
-            "Các hidden unit tự học được đặc trưng có ý nghĩa của bài toán. Bài báo minh hoạ trên các bài toán nhỏ như phát hiện đối xứng với rất ít hidden unit, và bài toán cây gia phả với mã hoá phân tán của từng người/quan hệ; bài cũng nói thủ tục có thể kẹt ở cực tiểu cục bộ nhưng trong các ví dụ của họ hiếm khi là vấn đề lớn.",
+            "Các hidden unit tự học được đặc trưng có ý nghĩa của bài toán. Hai ví dụ trong bài: (1) nhận ra dãy 6 bit đối xứng hay không, chỉ cần 2 hidden unit, sau 1,425 lượt qua đủ 64 dãy; (2) hai cây gia phả, học 100 trên 104 quan hệ rồi trả lời đúng cả 4 quan hệ chưa thấy, nhờ hidden unit tự mã hoá thế hệ và nhánh họ. Bài cũng nói thủ tục có thể kẹt ở cực tiểu cục bộ, nhưng qua nhiều bài toán thì rất hiếm khi kẹt ở chỗ tệ hơn hẳn cực tiểu toàn cục; họ chỉ gặp khi mạng có vừa đủ connection.",
             {"type": "h3", "text": "Technical details"},
             "Bài dùng unit logistic $y_j=1/(1+e^{-x_j})$ với $x_j=\\sum_i y_i w_{ji}$, sai số $E=\\frac12\\sum_c\\sum_j(y_{j,c}-d_{j,c})^2$, lan truyền ngược $\\partial E/\\partial y\\to\\partial E/\\partial x=\\partial E/\\partial y\\cdot y(1-y)\\to\\partial E/\\partial w_{ji}=\\partial E/\\partial x_j\\cdot y_i$, và cập nhật $\\Delta w=-\\varepsilon\\,\\partial E/\\partial w$, có thêm biến thể momentum $\\Delta w(t)=-\\varepsilon\\,\\partial E/\\partial w(t)+\\alpha\\,\\Delta w(t-1)$. Ví dụ \"neuron sigmoid + ½(a−y)²\" ở Step 4 cùng dạng với các công thức này.",
             {"type": "h3", "text": "Why it matters for LLMs"},
             "Mọi LLM ngày nay — kể cả GPT có hàng trăm tỉ parameter — vẫn được huấn luyện bằng đúng nguyên lý này: forward, tính loss, backprop, cập nhật.",
             {"type": "h3", "text": "Sources"},
-            "Tóm tắt theo abstract của bài và bài tổng quan [Schmidhuber 2015](https://arxiv.org/abs/1404.7828) (§5.5); momentum theo [Wikipedia](https://en.wikipedia.org/wiki/Stochastic_gradient_descent#Momentum); ví dụ cây gia phả theo lời kể của Hinton, trích trong [Vu-Quoc & Humer 2022](https://arxiv.org/abs/2212.08989); ký hiệu các công thức theo cách trình bày chuẩn trong giáo trình.",
+            "Đối chiếu với [bản in của bài](https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf): công thức ở phương trình 1–9, hai ví dụ ở hình 1–4. Lịch sử theo bài tổng quan [Schmidhuber 2015](https://arxiv.org/abs/1404.7828) (§5.5).",
             "[doi:10.1038/323533a0](https://doi.org/10.1038/323533a0)"
           ]
         }
