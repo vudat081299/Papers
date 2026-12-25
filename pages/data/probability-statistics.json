@@ -35,7 +35,7 @@
       },
       {
        "term": "Mẫu ngẫu nhiên đơn giản (simple random sample)",
-       "text": "Mỗi người dùng có cùng cơ hội vào mẫu, độc lập với nhau. Khi ấy tỷ trọng khách quen trong mẫu dao động quanh 65%, đúng như trong tổng thể."
+       "text": "Mọi nhóm cùng cỡ có cùng cơ hội thành mẫu, nên mỗi người dùng có cùng cơ hội được hỏi. App đông hơn mẫu rất nhiều thì coi các lần chọn là độc lập. Khi ấy tỷ trọng khách quen trong mẫu dao động quanh 65%, đúng như trong tổng thể."
       },
       {
        "term": "Kỳ vọng của ước lượng $\\E[\\hat{p}]$",
@@ -400,13 +400,13 @@
       "Vạch và chấm cam: giá trị nhập nhầm, kéo được bằng thanh trượt. Trục ngang tự giãn để luôn thấy nó."
      ],
      "try": [
-      "Mặc định (Chiều cao, giá trị nhập nhầm 4): skewness 0.26 so với 0.02 khi bỏ điểm này; excess kurtosis 0.44 so với −0.34. Một điểm trong 201 chiếm 33.7% tổng $z^4$.",
-      "Kéo “Giá trị nhập nhầm” về 2: skewness 0.03, phần của tổng $z^4$ chỉ 3.1%. Một điểm cách trung bình 2 SD là chuyện bình thường.",
-      "Kéo lên 13: skewness 4.40, excess kurtosis 40.91, một điểm chiếm 98.2% tổng $z^4$. Hai con số giờ chỉ còn mô tả điểm nhập nhầm.",
+      "Mặc định (Chiều cao, giá trị nhập nhầm 4): skewness 0.24 so với 0.02 khi bỏ điểm này; excess kurtosis 0.38 so với −0.34. Một điểm trong 201 chiếm 32.0% tổng $z^4$.",
+      "Kéo “Giá trị nhập nhầm” về 2: skewness vẫn 0.02, phần của tổng $z^4$ chỉ 2.9%. Một điểm cách trung bình 2 SD là chuyện bình thường.",
+      "Kéo lên 13: skewness 4.27, excess kurtosis 39.31, một điểm chiếm 98.1% tổng $z^4$. Hai con số giờ chỉ còn mô tả điểm nhập nhầm.",
       "Chọn “Thời gian chờ xe buýt” và kéo về 0: skewness 2.74 và excess kurtosis 9.33 đến từ chính hình dạng lệch phải, không từ một điểm."
      ],
      "use": [
-      "Chẩn đoán trước khi mô hình hóa: skewness lớn gợi ý thử log hoặc biến đổi Box-Cox; kurtosis lớn gợi ý dùng ước lượng bền (Median, Huber loss) hoặc kiểm tra ngoại lệ.",
+      "Chẩn đoán trước khi mô hình hóa: skewness dương lớn ở dữ liệu dương gợi ý thử log hoặc biến đổi Box-Cox; kurtosis lớn gợi ý dùng ước lượng bền (Median, Huber loss) hoặc kiểm tra ngoại lệ.",
       "Kiểm chất lượng dữ liệu: kurtosis tăng vọt giữa hai lần nạp dữ liệu thường là dấu hiệu lỗi nhập hoặc lỗi đơn vị."
      ],
      "question": "Một cột dữ liệu có skewness 0 nhưng excess kurtosis 5. Phân phối của nó có giống phân phối chuẩn không?",
@@ -513,7 +513,7 @@
       "Mặc định (MAR: lớp B ít nộp phiếu, Mức thiếu 75%): thu được 147 phiếu lớp A nhưng chỉ 32 phiếu lớp B. Mean bỏ phiếu thiếu 66.0, cao hơn mean thật 61.0, vì lớp A học khá chiếm phần lớn số phiếu. Mean điều chỉnh theo lớp 60.9, gần như đúng.",
       "Nhìn mean từng lớp: 68.9 và 52.9, đều gần mean thật của lớp (69.7 và 52.4). Lớp B ít phiếu nhưng phiếu không lệch, nên chỉ cần ghép lại đúng tỷ trọng 50/50.",
       "Chọn “MNAR: điểm thấp ngại báo”: mean bỏ phiếu thiếu 66.4, điều chỉnh theo lớp 64.3, vẫn lệch. Mean từng lớp giờ đã cao quá: 71.4 so với 69.7 và 57.3 so với 52.4.",
-      "Chọn “MCAR: phiếu thất lạc ngẫu nhiên”: mean bỏ phiếu thiếu 61.0, không lệch dù mất 51.5% phiếu. Chỉ mất cỡ mẫu.",
+      "Chọn “MCAR: phiếu thất lạc ngẫu nhiên”: mean bỏ phiếu thiếu 61.0, không lệch dù mất 51.5% phiếu (xác suất thiếu là 45%; lần mô phỏng này mất nhiều hơn). Chỉ mất cỡ mẫu.",
       "Kéo “Mức thiếu” về 0: ba vạch trùng nhau. Chọn lại MAR và kéo lên 100%: lớp B mất hết phiếu, nét xanh dương biến mất vì không còn mean lớp B để ghép."
      ],
      "use": [
@@ -701,7 +701,7 @@
        "tex": "P(n, k) = \\dfrac{n!}{(n-k)!} = n(n-1)\\cdots(n-k+1)",
        "text": [
         "Quy tắc nhân với $k$ bước: $n$ cách cho vai đầu, $n - 1$ cho vai thứ hai, …, $n - k + 1$ cho vai thứ $k$.",
-        "Viết gọn thành $n! / (n - k)!$ vì $(n - k)!$ triệt tiêu phần đuôi $(n - k)(n - k - 1)\\cdots 1$ của $n!$. Khi $k = n$, công thức cho $n!$."
+        "Viết gọn thành $n! / (n - k)!$ vì $(n - k)!$ triệt tiêu phần đuôi $(n - k)(n - k - 1)\\cdots 1$ của $n!$. Khi $k = n$, công thức cho $n!$. Cần $k \\le n$: không chọn được nhiều người hơn số đang có, nên $k > n$ thì có 0 cách."
        ]
       },
       {
@@ -1304,7 +1304,7 @@
      "use": [
       "Số lượt mua trong n lượt truy cập, số email spam trong một lô, số câu mô hình trả lời đúng trên n mẫu test: đều mô hình hóa được bằng nhị thức nếu các lượt độc lập và cùng $p$.",
       "Khoảng tin cậy và kiểm định cho một tỷ lệ, như trong thử nghiệm A/B, dựa trên phân phối này.",
-      "Một người truy cập nhiều lần, hoặc $p$ khác nhau giữa các nhóm khách, làm phương sai thật lớn hơn $np(1-p)$ (overdispersion, phân tán vượt mức); khi ấy cần mô hình khác như Beta-Binomial."
+      "Một người truy cập nhiều lần, hoặc $p$ của cả ngày lên xuống cùng nhau (hôm có khuyến mãi, hôm không), làm phương sai thật lớn hơn $np(1-p)$ (overdispersion, phân tán vượt mức); khi ấy cần mô hình khác như Beta-Binomial."
      ],
      "question": "Một ngày vắng chỉ có 5 khách, mỗi khách vẫn bấm Mua với xác suất 35%. Xác suất có ít nhất 2 người mua là bao nhiêu?",
      "answer": [
@@ -1664,7 +1664,7 @@
      ],
      "example": [
       "$P(K = 0) = e^{-4} \\approx 0.0183$.",
-      "Mỗi số hạng sau bằng số hạng trước nhân $\\lambda/k$: $P(1) = 0.0183 \\times 4 = 0.0733$; $P(2) = 0.0733 \\times 4/2 = 0.1465$; $P(3) = 0.1465 \\times 4/3 = 0.1954$; $P(4) = 0.1954$; $P(5) = 0.1563$; $P(6) = 0.1042$.",
+      "Mỗi số hạng sau bằng số hạng trước nhân $\\lambda/k$ (nhân với số chưa làm tròn): $P(1) = 0.0183 \\times 4 = 0.0733$; $P(2) = 0.0733 \\times 4/2 = 0.1465$; $P(3) = 0.1465 \\times 4/3 = 0.1954$; $P(4) = 0.1954$; $P(5) = 0.1563$; $P(6) = 0.1042$.",
       "$P(K \\le 6) = 0.0183 + 0.0733 + 0.1465 + 0.1954 + 0.1954 + 0.1563 + 0.1042 \\approx 0.889$.",
       "$P(K > 6) = 1 - 0.889 = 0.111$, tức 11.1%."
      ],
@@ -2249,7 +2249,7 @@
        "tex": "s_{XY} = \\dfrac{1}{n-1} \\sum_{i=1}^{n} (x_i - \\bar{x})(y_i - \\bar{y})",
        "text": [
         "$x_i$, $y_i$ là giờ học và điểm của học sinh thứ i; $\\bar{x}$, $\\bar{y}$ là hai trung bình mẫu; $n = 64$.",
-        "Chia $n - 1$ thay vì n vì độ lệch đo quanh trung bình mẫu, vốn sát dữ liệu hơn trung bình thật, làm tổng tích nhỏ đi; chia $n - 1$ bù lại để ước lượng không chệch."
+        "Chia $n - 1$ thay vì n vì độ lệch đo quanh trung bình mẫu, vốn sát dữ liệu hơn trung bình thật, nên tổng tích thường gần 0 hơn; chia $n - 1$ bù lại để ước lượng không chệch."
        ]
       },
       {
@@ -2283,7 +2283,7 @@
       "Chọn \"Thang 4\": Cov còn 1.048, tức 0.4 lần; SD của Y còn 0.66 điểm; r vẫn 0.746."
      ],
      "use": [
-      "PCA phân tích ma trận covariance. Nếu các cột khác đơn vị, cột có số lớn áp đảo, nên thường chuẩn hóa trước, tức dùng ma trận tương quan.",
+      "PCA phân tích ma trận covariance. Nếu các cột khác đơn vị, cột có phương sai lớn áp đảo, nên thường chuẩn hóa trước, tức dùng ma trận tương quan.",
       "Covariance giữa các đặc trưng cho biết đặc trưng nào trùng thông tin; covariance giữa các tài sản là đầu vào của bài toán phân bổ danh mục đầu tư."
      ],
      "question": "Đổi giờ tự học thành phút (nhân 60), giữ điểm thang 10. Từ $\\Cov = 2.619$ và $r = 0.746$, hai con số mới là bao nhiêu?",
@@ -2390,7 +2390,7 @@
      "focus": false,
      "tags": "Student t distribution chi-square chi squared F distribution degrees of freedom critical value",
      "brief": "Ước lượng chiều cao trung bình từ 5 học sinh mà không biết $\\sigma$: phải nới ngưỡng 1.96 ra bao nhiêu? Biểu đồ vẽ t, chi-square và F theo bậc tự do, tô phần đuôi 5% và ghi ngưỡng cắt.",
-     "line": "Chi-square là tổng bình phương $k$ biến chuẩn tắc độc lập; t là chuẩn tắc chia căn chi-square trên bậc tự do; F là tỷ số hai chi-square. Đó là phân phối của thống kê kiểm định.",
+     "line": "Chi-square là tổng bình phương $k$ biến chuẩn tắc độc lập; t là chuẩn tắc chia căn của chi-square/df; F là tỷ số hai chi-square/df. Đó là phân phối của thống kê kiểm định.",
      "formula": [
       "\\chi^2_k = Z_1^2 + Z_2^2 + \\dots + Z_k^2",
       "T = \\dfrac{Z}{\\sqrt{U/k}}, \\quad U \\sim \\chi^2_k",
@@ -2563,8 +2563,8 @@
       {
        "tex": "h \\approx 0.9 \\cdot \\min\\!\\left(s, \\dfrac{\\text{IQR}}{1.34}\\right) n^{-1/5}",
        "text": [
-        "Quy tắc Silverman chọn $h$ tự động; nhiều thư viện dùng nó làm mặc định. $s$ là độ lệch chuẩn mẫu, IQR là khoảng tứ phân vị, $n$ là số điểm.",
-        "Quy tắc này tối ưu khi dữ liệu gần chuẩn và một đỉnh. Với dữ liệu nhiều đỉnh nó thường cho $h$ quá lớn, làm mờ các nhóm."
+        "Quy tắc Silverman chọn $h$ tự động và là mặc định của R; SciPy và seaborn mặc định dùng quy tắc Scott, cũng tỷ lệ với $n^{-1/5}$. $s$ là độ lệch chuẩn mẫu, IQR là khoảng tứ phân vị, $n$ là số điểm.",
+        "Quy tắc này hợp với dữ liệu gần chuẩn và một đỉnh. Với dữ liệu nhiều đỉnh nó thường cho $h$ quá lớn, làm mờ các nhóm."
        ]
       }
      ],
@@ -2809,7 +2809,7 @@
       },
       {
        "term": "Đa cộng tuyến (multicollinearity)",
-       "text": "Hai hay nhiều đặc trưng gần như là tổ hợp tuyến tính của nhau ($|r|$ gần 1). Hồi quy tuyến tính khi đó khó tách tác dụng riêng của từng đặc trưng, nên hệ số dao động mạnh."
+       "text": "Một đặc trưng gần như là tổ hợp tuyến tính của các đặc trưng khác. Với hai đặc trưng, đó là $|r|$ gần 1; từ ba trở lên có thể xảy ra dù không cặp nào có $|r|$ gần 1, nên heatmap không thấy hết. Hồi quy tuyến tính khi đó khó tách tác dụng riêng của từng đặc trưng, nên hệ số dao động mạnh."
       }
      ],
      "explain": [
@@ -2946,13 +2946,13 @@
      ],
      "try": [
       "Mặc định (nhiệt độ, k = 12): chấm bám sát đường chéo, ACF(12) = 0.85.",
-      "Kéo \"Độ trễ k\" về 6: chấm theo đường chéo đi xuống, ACF(6) = −0.88. Về 3: ACF(3) = 0.00, một đám tròn.",
+      "Kéo \"Độ trễ k\" về 6: chấm theo đường chéo đi xuống, ACF(6) = −0.88. Về 3: ACF(3) = 0.00, các chấm xếp thành vòng quanh gốc: không có xu hướng thẳng, dù vẫn có quy luật.",
       "Chọn \"Khách mỗi ngày: AR(1)\": ACF(1) = 0.73, ACF(2) = 0.46, ACF(5) = 0.11. Mức giống nhau giảm dần khi xa hơn và không lặp lại.",
       "Chọn \"Nhiễu trắng\" và \"Biểu đồ\" là \"Autocorrelation (ACF)\": các cột đều nằm trong dải xanh dương, ví dụ ACF(1) = 0.07."
      ],
      "use": [
       "Chọn đặc trưng trễ (lag feature) cho mô hình dự báo: đỉnh ACF ở 12 gợi ý dùng giá trị 12 kỳ trước; ACF giảm dần gợi ý dùng vài giá trị gần nhất.",
-      "Kiểm phần dư của mô hình chuỗi thời gian: phần dư tốt phải giống nhiễu trắng, ACF nằm trong dải. Chuỗi có xu hướng cho ACF lớn ở mọi $k$; bỏ xu hướng (ví dụ bằng sai phân) rồi mới đọc nhịp.",
+      "Kiểm phần dư của mô hình chuỗi thời gian: phần dư tốt phải giống nhiễu trắng, ACF nằm trong dải. Chuỗi có xu hướng cho ACF dương, lớn và giảm rất chậm theo $k$; bỏ xu hướng (ví dụ bằng sai phân) rồi mới đọc nhịp.",
       "Có tự tương quan thì các quan sát không độc lập: chia train/test theo thời gian, không dùng k-fold xáo trộn."
      ],
      "question": "ACF của một chuỗi theo tháng có đỉnh ở độ trễ 12 và 24, đáy ở 6 và 18. Chuỗi lặp lại sau bao nhiêu tháng? Nên thêm đặc trưng trễ nào?",
@@ -3373,7 +3373,7 @@
      "explain": [
       "Lấy trung bình làm giá trị lớn và nhỏ bù trừ nhau: một lần chờ 20 phút bị pha với các lần chờ ngắn khác. Càng nhiều số, hình dạng riêng của từng lần càng bị mài đi, chỉ còn tâm và độ rộng.",
       "Với dữ liệu này, $n = 1$ còn lệch mạnh; $n = 4$ bớt lệch; $n = 30$ đã gần đường chuông. Tốc độ phụ thuộc độ lệch của dữ liệu gốc: trung bình $n$ lần chờ có skewness $2/\\sqrt{n}$. Dữ liệu gần đối xứng chỉ cần vài quan sát; đuôi rất dài cần nhiều hơn. Không có ngưỡng chung kiểu \"$n \\ge 30$\".",
-      "Điều kiện: quan sát độc lập, cùng phân phối, phương sai hữu hạn. Phương sai vô hạn (như Cauchy) thì định lý không áp dụng; quan sát phụ thuộc mạnh (chuỗi thời gian tự tương quan) làm SE thật lớn hơn $\\sigma/\\sqrt{n}$."
+      "Điều kiện: quan sát độc lập, cùng phân phối, phương sai hữu hạn. Phương sai vô hạn (như Cauchy) thì định lý không áp dụng; quan sát phụ thuộc nhau (chuỗi thời gian tự tương quan dương) làm SE thật lớn hơn $\\sigma/\\sqrt{n}$."
      ],
      "formulas": [
       {
@@ -3539,7 +3539,7 @@
       },
       {
        "term": "Hàm hợp lý (likelihood) $L(p)$",
-       "text": "Xác suất thấy đúng dữ liệu đã có ($k = 6$ trên $n = 20$), tính lần lượt cho từng giá trị $p$ đem thử. Cùng công thức với xác suất Binomial, chỉ đổi thứ được giữ cố định."
+       "text": "Xác suất thấy đúng dữ liệu đã có ($k = 6$ trên $n = 20$), tính lần lượt cho từng giá trị $p$ đem thử. Cùng công thức với xác suất Binomial, chỉ đổi thứ được giữ cố định. Với dữ liệu liên tục, dùng mật độ thay cho xác suất."
       },
       {
        "term": "Log-likelihood $\\ell(p)$",
@@ -3672,7 +3672,7 @@
       },
       {
        "tex": "\\bar{x} \\pm t_{n-1,\\,\\alpha/2}\\, \\dfrac{s}{\\sqrt{n}}",
-       "text": "Khi $\\sigma$ chưa biết: thay $\\sigma$ bằng độ lệch chuẩn mẫu $s$, và $z$ bằng giá trị tới hạn của phân phối t với $n - 1$ bậc tự do. Khoảng rộng hơn một chút khi $n$ nhỏ, để bù cho việc $s$ cũng ngẫu nhiên."
+       "text": "Khi $\\sigma$ chưa biết: thay $\\sigma$ bằng độ lệch chuẩn mẫu $s$, và $z$ bằng giá trị tới hạn của phân phối t với $n - 1$ bậc tự do. Giá trị t lớn hơn $z$ để bù cho việc $s$ cũng ngẫu nhiên: với 95%, 3.18 khi $n = 4$, 2.13 khi $n = 16$, so với 1.96."
       }
      ],
      "example": [
@@ -3741,7 +3741,7 @@
       },
       {
        "term": "Quy tắc số 3 (rule of three)",
-       "text": "Khi $k = 0$, cận trên 95% của $p$ xấp xỉ $3/n$. Với $n = 50$: 6%."
+       "text": "Khi $k = 0$, cận trên một phía 95% của $p$ xấp xỉ $3/n$, vì $(1 - p)^n = 0.05$ cho $p \\approx 3/n$. Với $n = 50$: 6%."
       }
      ],
      "explain": [
@@ -3796,7 +3796,7 @@
      "question": "Một tính năng thanh toán mới chạy 300 lần, không lần nào lỗi. Có thể nói tỷ lệ lỗi bằng 0 không? Cận trên 95% xấp xỉ bao nhiêu?",
      "answer": [
       "Không. 0/300 chỉ cho biết tỷ lệ lỗi thấp, không chứng minh nó bằng 0.",
-      "Cận trên Wilson khi $k = 0$: $z^2/(n + z^2) = 3.8415/303.84 \\approx 1.26\\%$. Quy tắc số 3 cho $3/300 = 1\\%$."
+      "Cận trên Wilson khi $k = 0$: $z^2/(n + z^2) = 3.8415/303.84 \\approx 1.26\\%$. Quy tắc số 3 cho $3/300 = 1\\%$, thấp hơn vì là cận một phía 95%, còn Wilson ở đây là khoảng hai phía."
      ]
     },
     {
@@ -3876,7 +3876,7 @@
      "use": [
       "Dự báo nhu cầu: kho cần khoảng cho số đơn của ngày mai (PI), không phải khoảng cho số đơn trung bình (CI).",
       "Mô hình hồi quy: khi báo \"giá dự đoán ± sai số\", dùng khoảng dự đoán và kiểm độ phủ trên tập test. Trong hồi quy tuyến tính, PI tại $x_0$ cũng có số 1 trong căn: $\\hat{y}_0 \\pm t\\, s \\sqrt{1 + h_0}$, với $h_0$ là leverage của $x_0$.",
-      "Conformal prediction tạo khoảng dự đoán có độ phủ được đảm bảo mà không cần giả định phân phối chuẩn."
+      "Conformal prediction tạo khoảng dự đoán có độ phủ được đảm bảo (tính trung bình trên mọi quan sát mới) mà không cần giả định phân phối chuẩn, miễn là dữ liệu cũ và mới hoán đổi được, như khi i.i.d."
      ],
      "question": "Với $\\sigma = 1$ g, cân 1,000 gói. CI 95% và PI 95% rộng bao nhiêu? PI có thu về một điểm khi $n$ rất lớn không?",
      "answer": [
@@ -3937,7 +3937,7 @@
       },
       {
        "tex": "\\widehat{\\SE}_{\\text{boot}} = \\sqrt{\\dfrac{1}{B - 1} \\sum_{b=1}^{B} \\left(\\hat{\\theta}^{*}_b - \\bar{\\theta}^{*}\\right)^2}",
-       "text": "Sai số chuẩn bootstrap: độ lệch chuẩn của $B$ giá trị bootstrap, $\\bar{\\theta}^{*}$ là trung bình của chúng. Dùng được cho mọi thống kê, không cần công thức riêng."
+       "text": "Sai số chuẩn bootstrap: độ lệch chuẩn của $B$ giá trị bootstrap, $\\bar{\\theta}^{*}$ là trung bình của chúng. Dùng được cho phần lớn thống kê (trừ loại như max, min) mà không cần công thức riêng."
       },
       {
        "tex": "\\left[\\, \\hat{\\theta}^{*}_{(2.5\\%)},\\ \\hat{\\theta}^{*}_{(97.5\\%)} \\,\\right]",
@@ -4057,7 +4057,7 @@
      "example": [
       "$H_0: p_A = p_B$. $H_1: p_A \\ne p_B$.",
       "Tỷ lệ gộp dưới $H_0$: $(300 + 348) / 6{,}000 = 0.108$. $\\SE^2 = 0.108 \\times 0.892 \\times (1/3{,}000 + 1/3{,}000)$, lấy căn được $\\SE \\approx 0.0080$, tức 0.8 đpt.",
-      "$z = 1.6 / 0.8 = 2.00$.",
+      "$z \\approx 1.6 / 0.8 = 2.00$ (không làm tròn $\\SE$: $z = 1.997$, $p = 0.0459$).",
       "$1 - \\Phi(2) \\approx 0.0228$: đó là số 2.3% ghi trên mỗi đuôi.",
       "$p = 2 \\times 0.0228 = 0.0455$.",
       "Với $\\alpha = 5\\%$: $0.0455 \\le 0.05$, bác bỏ $H_0$. Với $\\alpha = 1\\%$: chưa bác bỏ.",
@@ -4330,7 +4330,7 @@
       },
       {
        "term": "Welch t-test",
-       "text": "So trung bình hai nhóm độc lập, không giả định hai nhóm có cùng phương sai. Là mặc định của nhiều thư viện."
+       "text": "So trung bình hai nhóm độc lập, không giả định hai nhóm có cùng phương sai. R dùng nó làm mặc định; SciPy mặc định gộp phương sai, phải đặt equal_var=False mới là Welch."
       }
      ],
      "explain": [
@@ -4383,7 +4383,7 @@
      ],
      "use": [
       "A/B test với chỉ số liên tục (doanh thu mỗi khách, thời gian trên trang): Welch t-test cho hai nhóm chia ngẫu nhiên.",
-      "So hai mô hình trên cùng các mẫu test hay cùng các fold: dữ liệu ghép cặp, dùng paired t-test trên hiệu điểm. Các fold của cross-validation không hoàn toàn độc lập, nên p-value chỉ là xấp xỉ.",
+      "So hai mô hình trên cùng các mẫu test hay cùng các fold: dữ liệu ghép cặp, dùng paired t-test trên hiệu điểm. Các fold của cross-validation dùng chung dữ liệu train nên không độc lập: p-value thường nhỏ hơn mức đúng, báo động sai nhiều hơn mức $\\alpha$ đã chọn.",
       "Mẫu nhỏ: xem dạng phân phối và ngoại lệ trước khi tin p-value. Lệch mạnh thì dùng kiểm định hoán vị hoặc kiểm định hạng."
      ],
      "question": "9 khách quen có hiệu giá trị đơn sau − trước trung bình +12 nghìn đồng, độ lệch chuẩn của hiệu 18 nghìn đồng. Tính $t$, bậc tự do, và cho biết p hai phía có dưới 5% không.",
@@ -4619,7 +4619,7 @@
      "explain": [
       "Nếu mô hình đúng, mỗi số đếm dao động quanh 10; chênh vài gói là thường. Lệch lớn và có hệ thống, như các cột tăng dần từ trái sang phải, làm $\\chi^2$ lớn.",
       "Bác bỏ ở mặc định là bác bỏ đúng mô hình $N(0, 1)$, chưa phải bác bỏ tính chuẩn: các gói vẫn lệch theo phân phối chuẩn, chỉ trung bình dời 0.4 g.",
-      "Chia khoảng làm mất thông tin vị trí bên trong mỗi khoảng. Hai khoảng ngoài cùng gom cả phần đuôi: gói lệch 1 g hay 4 g đều chỉ là một gói trong khoảng ấy. Vì thế với 60 gói, máy dao động gấp 1.5 lần mô hình vẫn chưa bị phát hiện.",
+      "Chia khoảng làm mất thông tin vị trí bên trong mỗi khoảng. Hai khoảng ngoài cùng gom cả phần đuôi: gói lệch 1 g hay 4 g đều chỉ là một gói trong khoảng ấy. Vì thế với 60 gói, máy dao động gấp 1.5 lần mô hình vẫn bị bỏ sót khoảng 4 trong 10 lần, như ở mẫu của lab.",
       "Cỡ mẫu chi phối kết luận: ít dữ liệu thì bỏ sót nhiều; rất nhiều dữ liệu thì sai lệch nhỏ vô hại cũng cho p rất nhỏ. Kiểm định cho biết có lệch không, biểu đồ cho biết lệch ở đâu và có đáng lo không."
      ],
      "formulas": [
@@ -4672,7 +4672,7 @@
      "focus": false,
      "tags": "ANOVA F test post hoc Tukey between within variance",
      "brief": "Ba cách bày trang sản phẩm A, B, C, mỗi cách 14 khách. Giá trị đơn trung bình có khác nhau giữa ba cách không? Mỗi chấm là một đơn, vạch là trung bình của trang.",
-     "line": "ANOVA kiểm $H_0$: mọi trung bình nhóm bằng nhau, bằng tỷ số $F$ giữa độ tản của các trung bình nhóm và độ tản bên trong nhóm. $F$ lớn hơn hẳn 1 thì có ít nhất một nhóm khác.",
+     "line": "ANOVA kiểm $H_0$: mọi trung bình nhóm bằng nhau, bằng tỷ số $F$ giữa độ tản của các trung bình nhóm và độ tản bên trong nhóm. $F$ lớn hơn hẳn 1 là bằng chứng có ít nhất một nhóm khác.",
      "formula": [
       "F = \\dfrac{MS_{\\text{giữa}}}{MS_{\\text{trong}}} = \\dfrac{SS_{\\text{giữa}}/(g - 1)}{SS_{\\text{trong}}/(N - g)}"
      ],
@@ -4859,7 +4859,7 @@
      "focus": true,
      "tags": "multiple comparisons Bonferroni Holm Benjamini Hochberg FWER FDR p-hacking",
      "brief": "So nút A với B trên 20 chỉ số, chỉ 3 chỉ số thay đổi thật. Dời ngưỡng thế nào để bắt được chúng mà không báo bừa? Biểu đồ xếp 20 p-value và cho thấy mỗi cách đặt ngưỡng bắt được gì.",
-     "line": "Kiểm $m$ giả thuyết cùng lúc, mỗi phép ở mức $\\alpha$, thì gần như chắc có báo động sai. Bonferroni giữ FWER (xác suất có ít nhất một báo sai); Benjamini–Hochberg giữ FDR (tỷ lệ báo sai).",
+     "line": "Kiểm $m$ giả thuyết, mỗi phép ở mức $\\alpha$: $m$ càng lớn càng dễ có báo động sai. Bonferroni giữ FWER (xác suất có ít nhất một báo sai); Benjamini–Hochberg giữ FDR (tỷ lệ báo sai kỳ vọng).",
      "formula": [
       "\\text{FWER} = 1 - (1 - \\alpha)^m",
       "\\text{Bonferroni: bác bỏ } H_i \\text{ khi } p_i \\le \\alpha/m",
@@ -4877,7 +4877,7 @@
       },
       {
        "term": "FWER (family-wise error rate)",
-       "text": "Xác suất có ít nhất một báo động sai trong cả họ. Kiểm soát FWER ở 5% nghĩa là 95% số lần, danh sách phát hiện không có cái nào sai."
+       "text": "Xác suất có ít nhất một báo động sai trong cả họ. Kiểm soát FWER ở 5% nghĩa là ít nhất 95% số lần, danh sách phát hiện không có cái nào sai."
       },
       {
        "term": "FDR (false discovery rate)",
@@ -4894,7 +4894,7 @@
      ],
      "explain": [
       "Mỗi phép kiểm riêng lẻ vẫn đúng mức 5%. Vấn đề là ta chọn báo cái nào sau khi thấy cả 20 kết quả, nên cơ hội để ít nhất một chỉ số vô hại lọt ngưỡng cộng dồn theo $m$.",
-      "Bonferroni chia ngưỡng cho $m$, đủ chặt để cả họ chỉ có 5% rủi ro báo sai, dù các phép phụ thuộc nhau thế nào. Cái giá: ngưỡng 0.0025 bỏ lỡ cả những chỉ số thật có p = 0.004.",
+      "Bonferroni chia ngưỡng cho $m$, đủ chặt để cả họ có không quá 5% rủi ro báo sai, dù các phép phụ thuộc nhau thế nào. Cái giá: ngưỡng 0.0025 bỏ lỡ cả những chỉ số thật có p = 0.004.",
       "Benjamini–Hochberg chấp nhận một tỷ lệ nhỏ phát hiện sai, đổi lại bắt được nhiều hơn. Ngưỡng nới dần theo thứ hạng: p nhỏ thứ $i$ chỉ cần dưới $i q/m$.",
       "Chọn FWER khi một báo động sai đã tốn kém (kết luận chính trong báo cáo). Chọn FDR khi sàng lọc nhiều ứng viên để kiểm lại sau (gen, đặc trưng, phân khúc)."
      ],
@@ -4906,7 +4906,7 @@
       {
        "tex": "\\text{FWER} \\le \\sum_{i=1}^{m} P(p_i \\le \\alpha/m) = m \\cdot \\dfrac{\\alpha}{m} = \\alpha",
        "text": [
-        "Vì sao Bonferroni đúng: xác suất để ít nhất một trong $m$ sự kiện xảy ra không vượt tổng xác suất của chúng (bất đẳng thức Boole). Không cần độc lập.",
+        "Vì sao Bonferroni đúng: xác suất để ít nhất một trong $m$ sự kiện xảy ra không vượt tổng xác suất của chúng (bất đẳng thức Boole). Không cần độc lập. Dòng trên viết cho trường hợp mọi $H_0$ đúng; nếu chỉ $m_0$ giả thuyết đúng thì tổng chỉ chạy qua chúng, bằng $m_0\\alpha/m \\le \\alpha$.",
         "Holm là bản cải tiến, vẫn giữ FWER ≤ $\\alpha$ và luôn bác bỏ ít nhất bằng Bonferroni: so $p_{(i)}$ với $\\alpha/(m - i + 1)$ từ nhỏ lên, dừng ở lần đầu không qua."
        ]
       },
@@ -4939,7 +4939,7 @@
      ],
      "use": [
       "A/B test có nhiều chỉ số hay nhiều phân khúc: chọn một chỉ số chính khai báo trước, các chỉ số phụ điều chỉnh bằng Holm hoặc BH.",
-      "Lọc đặc trưng bằng kiểm định đơn biến trên hàng trăm đặc trưng: dùng BH để kiểm soát số đặc trưng vô ích lọt vào.",
+      "Lọc đặc trưng bằng kiểm định đơn biến trên hàng trăm đặc trưng: dùng BH để kiểm soát tỷ lệ đặc trưng vô ích trong số được chọn.",
       "Kiểm nhiều cũng gồm những cách ngầm: thử nhiều phân khúc, nhiều khoảng thời gian, nhiều cách loại ngoại lệ rồi chỉ báo cách có p nhỏ (p-hacking)."
      ],
      "question": "Kiểm 10 chỉ số độc lập, cả 10 đều không đổi, mỗi phép ở $\\alpha = 5\\%$. Xác suất có ít nhất một báo động sai là bao nhiêu? Ngưỡng Bonferroni cho mỗi phép là bao nhiêu?",
@@ -5023,7 +5023,7 @@
      ],
      "try": [
       "Mặc định 90% khách B đến từ quảng cáo: B − A trong từng loại khách đều +5 đpt, nhưng gộp là −10.75 đpt.",
-      "Kéo \"Tỷ lệ khách quảng cáo ở nhóm nút B\" về 55%, bằng nhóm A: chênh lệch gộp đúng +5.00 đpt. Đây là điều chia ngẫu nhiên bảo đảm.",
+      "Kéo \"Tỷ lệ khách quảng cáo ở nhóm nút B\" về 55%, bằng nhóm A: chênh lệch gộp đúng +5.00 đpt. Chia ngẫu nhiên đưa hai tỷ phần về gần bằng nhau như vậy, mẫu càng lớn càng sát.",
       "Kéo đến 66%: chênh lệch gộp gần 0 (+0.05 đpt). Vượt khoảng 66.1% thì dấu đảo.",
       "Kéo về 0%: B chỉ có khách quen, gộp +29.75 đpt. Thành phần khách lệch theo chiều kia thổi phồng tác dụng."
      ],
@@ -5188,7 +5188,7 @@
       },
       {
        "tex": "\\text{tương đương khi } [L, U] \\subset (-\\delta, \\delta)",
-       "text": "Muốn chứng minh “không khác đáng kể” (ví dụ bản rẻ hơn không làm giảm tỷ lệ mua quá $\\delta$), dùng kiểm định tương đương TOST hoặc không kém hơn (non-inferiority): cả khoảng phải nằm trong vùng chấp nhận."
+       "text": "Muốn chứng minh “không khác đáng kể” theo cả hai phía: kiểm định tương đương TOST, cả khoảng phải nằm trong $(-\\delta, \\delta)$ (TOST ở mức 5% dùng khoảng 90%). Chỉ cần “không kém quá $\\delta$”, ví dụ bản rẻ hơn không làm giảm tỷ lệ mua quá $\\delta$: kiểm định không kém hơn (non-inferiority), chỉ cần $L > -\\delta$."
       }
      ],
      "example": [
@@ -5278,7 +5278,7 @@
       },
       {
        "tex": "\\text{nhiều biến giải thích} \\to \\text{hồi quy tuyến tính, logistic}",
-       "text": "Khi cần điều chỉnh biến gây nhiễu hay xét nhiều yếu tố cùng lúc. Các phép kiểm trong chương là trường hợp riêng của các mô hình này: t-test là hồi quy với một biến nhóm, ANOVA là hồi quy với biến danh mục."
+       "text": "Khi cần điều chỉnh biến gây nhiễu hay xét nhiều yếu tố cùng lúc. Vài phép kiểm trong chương là trường hợp riêng của các mô hình này: t-test gộp phương sai là hồi quy tuyến tính với một biến nhóm, ANOVA là hồi quy tuyến tính với biến danh mục."
       }
      ],
      "example": [
@@ -5366,7 +5366,7 @@
       "Suy luận Bayes là định lý Bayes áp cho tham số: thay “có bệnh” bằng một giá trị của $p$, thay “dương tính” bằng dữ liệu. Mỗi giá trị $p$ có một độ tin trước (prior) và một mức giải thích dữ liệu (likelihood); nhân hai thứ rồi chuẩn hóa được độ tin sau (posterior).",
       "Vì là phép nhân, posterior chỉ cao ở nơi cả prior và likelihood đều không thấp. Nên nó nằm giữa hai đường: prior kéo về 0.5, dữ liệu kéo về 0.7.",
       "Bên nào kéo mạnh hơn tùy lượng thông tin. Prior Beta(2, 2) đáng giá 4 khách tưởng tượng, dữ liệu là 10 khách thật, nên posterior gần dữ liệu hơn. Với 100 khách, prior gần như hết tác dụng; prior Beta(14, 2) đáng giá 16 khách, nên kéo mạnh khi dữ liệu ít.",
-      "Posterior hẹp hơn prior: thêm dữ liệu là thêm chắc chắn. Khoảng khả tín co lại khi $n$ tăng."
+      "Posterior thường hẹp hơn prior, và khoảng khả tín co lại khi $n$ tăng. Ngoại lệ: ít dữ liệu mà trái hẳn một prior mạnh có thể làm posterior rộng ra."
      ],
      "formulas": [
       {
@@ -5586,13 +5586,13 @@
       },
       {
        "term": "$R^2$ và RMSE",
-       "text": "$R^2$ là tỷ lệ biến động của $y$ mà mô hình giải thích, từ 0 đến 1. RMSE là căn trung bình bình phương phần dư, cùng đơn vị với $y$: sai số dự đoán điển hình."
+       "text": "$R^2$ là tỷ lệ biến động của $y$ mà mô hình giải thích: từ 0 đến 1 khi tính trên chính dữ liệu fit (OLS có hệ số chặn), có thể âm trên dữ liệu mới. RMSE là căn trung bình bình phương phần dư, cùng đơn vị với $y$: sai số dự đoán điển hình."
       }
      ],
      "explain": [
       "Khi quan hệ thật cong lên, đường thẳng buộc phải đi “trung bình”: nằm dưới dữ liệu ở hai đầu, trên dữ liệu ở giữa. Phần dư vì thế dương ở hai đầu, âm ở giữa: chữ U.",
       "$R^2$ gói mọi sai số vào một con số nên không cho thấy sai ở đâu. Phần dư giữ lại từng sai số theo vị trí, nên lộ ra quy luật mà đường thẳng bỏ sót.",
-      "Độ dốc OLS không đổi khi tăng độ cong: đường thẳng không tự sửa được độ cong. Phải thêm thành phần mới vào mô hình, ví dụ $x^2$.",
+      "Trong lab, độ dốc OLS không đổi khi tăng độ cong, vì nhiệt độ rải đối xứng quanh 25 °C: đường thẳng không tự sửa được độ cong. Phải thêm thành phần mới vào mô hình, ví dụ $x^2$.",
       "Vẽ phần dư theo $\\hat{y}$ thay vì theo $x$ vì cách này dùng được cả khi mô hình có nhiều biến đầu vào."
      ],
      "formulas": [
@@ -5787,7 +5787,7 @@
       }
      ],
      "explain": [
-      "Dù dự báo hoàn hảo ($q = p$), mỗi ngày vẫn còn bất ngờ, vì không ai biết chắc mai có mưa. Phần này là entropy, không mô hình nào bỏ được.",
+      "Dù dự báo hoàn hảo ($q = p$), mỗi ngày vẫn còn bất ngờ, vì không ai biết chắc mai có mưa. Phần này là entropy: chỉ biết tỷ lệ mưa thì không dự báo nào xuống thấp hơn được. Muốn thấp hơn phải có thêm thông tin, như mây hay độ ẩm hôm nay.",
       "App báo 70% thì ngày nắng, loại ngày chiếm 70%, bị gán chỉ 30%: mỗi ngày nắng bất ngờ 1.204 thay vì 0.357. Cộng trung bình lại, độ bất ngờ vượt entropy 0.339 nat mỗi ngày.",
       "Đường cong dựng đứng ở hai đầu: báo 1% hay 99% cho điều có thật xảy ra 30% số ngày thì mỗi lần trúng điều “gần như không thể” bị phạt rất nặng. Tự tin quá mức tốn hơn hẳn thận trọng.",
       "Log loss của bài hồi quy logistic chính là cross-entropy đo trên mẫu: $P$ là nhãn thật, $Q$ là xác suất mô hình báo."
@@ -5976,7 +5976,7 @@
        "tex": "\\E\\big[(y - \\hat{f}(x))^2\\big] = \\big(\\E[\\hat{f}(x)] - f(x)\\big)^2 + \\Var\\big(\\hat{f}(x)\\big) + \\sigma^2",
        "text": [
         "Vế trái: sai số bình phương kỳ vọng khi đoán một lần đo mới $y$ tại $x$. Kỳ vọng lấy qua cả tập train lẫn nhiễu của lần đo mới.",
-        "Suy ra bằng cách viết $y - \\hat{f} = (f - \\E\\hat{f}) + (\\E\\hat{f} - \\hat{f}) + \\varepsilon$ rồi bình phương; các tích chéo có kỳ vọng 0 vì nhiễu mới độc lập với tập train.",
+        "Suy ra bằng cách viết $y - \\hat{f} = (f - \\E\\hat{f}) + (\\E\\hat{f} - \\hat{f}) + \\varepsilon$ rồi bình phương; các tích chéo có kỳ vọng 0 vì $\\E\\hat{f} - \\hat{f}$ và $\\varepsilon$ có trung bình 0, và nhiễu mới độc lập với tập train.",
         "Chỉ đúng cho mất mát bình phương. Với mất mát 0–1 trong phân loại không có phép tách cộng gọn như vậy."
        ]
       },
@@ -6233,7 +6233,7 @@
       },
       {
        "term": "Platt scaling và isotonic regression",
-       "text": "Hai cách sửa hiệu chỉnh mà không đổi thứ tự: học một hàm tăng từ điểm sang xác suất trên dữ liệu riêng. Platt dùng một đường logistic; isotonic dùng một hàm bậc thang không giảm."
+       "text": "Hai cách sửa hiệu chỉnh mà không đảo thứ tự: học một hàm từ điểm sang xác suất trên dữ liệu riêng. Platt dùng một đường logistic; isotonic dùng một hàm bậc thang không giảm, nên có thể gộp vài điểm thành bằng nhau."
       }
      ],
      "explain": [
@@ -6282,12 +6282,12 @@
      ],
      "use": [
       "Khi xác suất được dùng để tính tiền: chi phí kỳ vọng, giá bảo hiểm, phân bổ nguồn lực theo nguy cơ.",
-      "Nhiều mô hình mạnh (gradient boosting, mạng nơ-ron sâu) xếp hạng tốt nhưng hay quá tự tin. scikit-learn có CalibratedClassifierCV và calibration_curve. Fit bộ hiệu chỉnh trên tập calibration riêng hoặc qua cross-validation, không trên dữ liệu đã train."
+      "Nhiều mô hình xếp hạng tốt mà xác suất lệch: mạng nơ-ron sâu và Naive Bayes hay quá tự tin, random forest có thể thiếu tự tin. scikit-learn có CalibratedClassifierCV và calibration_curve. Fit bộ hiệu chỉnh trên tập calibration riêng hoặc qua cross-validation, không trên dữ liệu đã train."
      ],
      "question": "Mô hình A có AUC ROC 0.90 nhưng ECE 15%. Mô hình B có AUC 0.85 và ECE 2%. Mỗi tuần chỉ mời được 100 người có nguy cơ cao nhất đi xét nghiệm: dùng mô hình nào? Nếu phải báo cho từng người “nguy cơ có bệnh là x%” thì sao?",
      "answer": [
-      "Mời 100 người cao nhất chỉ cần thứ tự, nên chọn A: AUC cao hơn nghĩa là người bệnh được xếp lên trên tốt hơn. ECE không đổi danh sách được mời.",
-      "Để báo con số, hiệu chỉnh A trên dữ liệu riêng, ví dụ bằng Platt scaling. Đó là hàm tăng nghiêm ngặt nên thứ tự và AUC 0.90 giữ nguyên, còn ECE và Brier giảm. Không cần đổi sang B."
+      "Mời 100 người cao nhất chỉ cần thứ tự, nên chọn A: AUC cao hơn nghĩa là nhìn chung người bệnh được xếp lên trên tốt hơn. Chắc hơn thì so precision trong 100 người đầu của mỗi mô hình. ECE không đổi danh sách được mời.",
+      "Để báo con số, hiệu chỉnh A trên dữ liệu riêng, ví dụ bằng Platt scaling. Đó là hàm tăng nghiêm ngặt nên thứ tự và AUC 0.90 giữ nguyên, còn ECE và Brier thường giảm. Không cần đổi sang B."
      ]
     },
     {
@@ -6427,7 +6427,7 @@
      "formulas": [
       {
        "tex": "\\text{Chi phí}(t) = c_{FP}\\, FP(t) + c_{FN}\\, FN(t)",
-       "text": "Tính trên một tập đánh giá cố định, rồi tìm $t$ nhỏ nhất trên lưới 0.00; 0.01; …; 1.00. Có thể cộng thêm chi phí của TP (giá xét nghiệm cho người bệnh) nếu cần; ở đây coi bằng 0."
+       "text": "Tính trên một tập đánh giá cố định, rồi tìm $t$ có chi phí nhỏ nhất trên lưới 0.00; 0.01; …; 1.00. Có thể cộng thêm chi phí của TP (giá xét nghiệm cho người bệnh) nếu cần; ở đây coi bằng 0."
       },
       {
        "tex": "\\text{mời khi } p\\, c_{FN} > (1 - p)\\, c_{FP} \\iff p > \\dfrac{c_{FP}}{c_{FP} + c_{FN}}",
@@ -6514,7 +6514,7 @@
      "explain": [
       "Markov cho $P(X \\ge 20) \\le 50\\%$; phân phối mũ thật chỉ có 13.5%. Lý do Markov đúng: nếu hơn một nửa số lần phải chờ từ 20 phút, riêng phần ấy đã kéo trung bình vượt 10.",
       "Cận phải đúng cho mọi phân phối có cùng trung bình, kể cả phân phối kỳ quặc nhất, nên nó lỏng với các phân phối thường gặp. Không thể làm chặt hơn nếu chỉ biết chừng ấy: $X = a$ với xác suất $\\E[X]/a$, còn lại $X = 0$, đạt đúng dấu bằng.",
-      "Biết thêm thì cận chặt hơn. Markov chỉ dùng trung bình, giảm như $1/k$; Chebyshev dùng thêm phương sai, giảm như $1/k^2$. Cả hai chỉ có ích khi ngưỡng vượt hẳn trung bình (hoặc độ lệch chuẩn), tức $k > 1$."
+      "Biết thêm thì chặn đuôi xa chặt hơn. Markov chỉ dùng trung bình, giảm như $1/k$; Chebyshev dùng thêm phương sai, giảm như $1/k^2$. Cả hai chỉ có ích khi ngưỡng vượt hẳn trung bình (hoặc độ lệch chuẩn), tức $k > 1$."
      ],
      "formulas": [
       {
@@ -6639,8 +6639,8 @@
      ],
      "use": [
       "Tìm phân phối của tổng biến độc lập: tổng Poisson là Poisson, tổng chuẩn là chuẩn.",
-      "Chứng minh định lý giới hạn trung tâm: MGF của trung bình chuẩn hóa tiến về $e^{t^2/2}$, MGF của $N(0, 1)$.",
-      "Cận Chernoff: $P(X \\ge a) \\le e^{-ta} M_X(t)$ với mọi $t > 0$, chặt hơn nhiều so với Markov."
+      "Chứng minh định lý giới hạn trung tâm (khi MGF tồn tại quanh 0): MGF của trung bình chuẩn hóa tiến về $e^{t^2/2}$, MGF của $N(0, 1)$.",
+      "Cận Chernoff: $P(X \\ge a) \\le e^{-ta} M_X(t)$ với mọi $t > 0$; chọn $t$ tốt nhất thì ở đuôi xa thường chặt hơn nhiều so với Markov."
      ],
      "question": "Quầy A có 3 khách, quầy B có 2 khách, mỗi khách mua với xác suất 0.4, độc lập. Viết MGF của tổng số khách mua ở hai quầy và nhận ra phân phối của nó. Nếu khách quầy B mua với xác suất 0.7 thì tổng còn là Binomial không?",
      "answer": [
@@ -6749,7 +6749,7 @@
      ],
      "problem": [
       "Doanh số tính bằng triệu đồng. Doanh số trung bình của 42 tháng sau cao hơn hẳn 42 tháng đầu, và trong mỗi năm cao vào hè, thấp vào đông.",
-      "Nhiều mô hình dự báo (như ARIMA) đòi hỏi chuỗi có mức trung bình và độ dao động không đổi. Câu hỏi: lấy tháng này trừ tháng nào để đưa chuỗi kem về dạng ấy: tháng liền trước, hay cùng tháng năm trước?"
+      "Nhiều mô hình dự báo (như phần ARMA của ARIMA) đòi hỏi chuỗi có mức trung bình và độ dao động không đổi. Câu hỏi: lấy tháng này trừ tháng nào để đưa chuỗi kem về dạng ấy: tháng liền trước, hay cùng tháng năm trước?"
      ],
      "concepts": [
       {
@@ -6858,7 +6858,7 @@
       },
       {
        "term": "Bất khả quy, không tuần hoàn",
-       "text": "Bất khả quy: đi được giữa mọi cặp trạng thái. Không tuần hoàn: không bị khóa vào nhịp cố định. Có hai điều này thì xích hội tụ về $\\pi$ từ mọi điểm xuất phát."
+       "text": "Bất khả quy: đi được giữa mọi cặp trạng thái. Không tuần hoàn: không bị khóa vào nhịp cố định. Có hai điều này thì xích hữu hạn trạng thái hội tụ về $\\pi$ từ mọi điểm xuất phát."
       }
      ],
      "explain": [
@@ -6888,7 +6888,7 @@
      ],
      "example": [
       "$p_0 = 0.05$. $p_1 = 0.1 \\times 0.95 + 0.85 \\times 0.05 = 0.095 + 0.0425 = 0.1375$.",
-      "$p_2 = 0.1 \\times 0.8625 + 0.85 \\times 0.1375 \\approx 0.0863 + 0.1169 = 0.2031$.",
+      "$p_2 = 0.1 \\times 0.8625 + 0.85 \\times 0.1375 = 0.08625 + 0.116875 \\approx 0.2031$.",
       "$\\pi = 0.1/(0.1 + 0.15) = 0.4$. Kiểm tra: $0.1 \\times 0.6 = 0.06 = 0.15 \\times 0.4$.",
       "$p_5 = 0.4 + 0.75^5 \\times (0.05 - 0.4) = 0.4 - 0.2373 \\times 0.35 \\approx 0.317$."
      ],
@@ -6949,7 +6949,7 @@
       },
       {
        "term": "Trung vị thời gian sống",
-       "text": "Tháng nhỏ nhất mà $\\hat{S}(t) \\le 0.5$. Nếu đường chưa xuống tới 0.5 thì trung vị chưa ước lượng được."
+       "text": "Tháng nhỏ nhất mà $\\hat{S}(t) \\le 0.5$. Khi $\\hat{S}$ nằm đúng 0.5 trên cả một đoạn, survival (R) báo điểm giữa đoạn: ở đây là 8 thay vì 7. Nếu đường chưa xuống tới 0.5 thì trung vị chưa ước lượng được."
       }
      ],
      "explain": [
@@ -7041,7 +7041,7 @@
  },
  "references": [
   [
-   "OpenStax — Introductory Statistics",
+   "OpenStax — Introductory Statistics 2e",
    "https://openstax.org/books/introductory-statistics-2e/pages/1-introduction"
   ],
   [
