@@ -17,6 +17,8 @@ rồi kit mới chạy các component khác (glossary, KaTeX, mục lục, bản
 
 - Đường dẫn tính từ trang (như `fetch`). Khối dựng ra được chèn vào đầu phần tử mang `data-k-content`.
 - Cần HTTP: `python3 -m http.server` ở gốc repo, hoặc GitHub Pages. Mở bằng `file://` thì trang hiện hướng dẫn, không có nội dung.
+- Dữ liệu có cấu trúc riêng (danh sách bài, mỗi lúc hiện một bài): `data-k-content-shape="tên"` và `window.KIT_SHAPES = {tên: data => […khối]}`.
+  Đổi bài: `Kit.content.blocks(khối)`, `Kit.mount(root)`, `Kit.toc.rebuild()`. Mẫu: `pages/probability-statistics.html`.
 - Tải lỗi (thiếu file, JSON hỏng): trang hiện khung đỏ "Content not loaded", console có lỗi.
 - Xong phát `k:content-ready {mount, data}`. Mở bằng `#neo`: kit canh lại đích sau khi dựng.
 - `<title>`, `<meta name="description">` vẫn ở `<head>` của HTML (cần có trước khi JS chạy).
@@ -142,7 +144,7 @@ Demo: [kit.html#formula](kit.html#formula)
  "legend": [["$Q\\in\\mathbb R^{n\\times d_k}$", "mỗi hàng là query của một token"]], "say": "Đọc thành lời: …"}
 ```
 → `<p>$$…$$</p>`; `div.k-formula > p.k-label.k-formula__label + div.k-formula__tex($$…$$) + dl.k-formula__legend + p.k-formula__say`.
-`tex` không có `$$` bao ngoài; trong JSON mỗi `\` viết thành `\\`.
+`tex`, `say` nhận một chuỗi hoặc mảng (nhiều công thức, nhiều câu trong một khung). `tex` không có `$$` bao ngoài; trong JSON mỗi `\` viết thành `\\`.
 
 ### `table` <!-- #table -->
 

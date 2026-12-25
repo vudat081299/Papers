@@ -10,6 +10,7 @@
    Tấm trượt dùng Kit.modal: bẫy focus, Esc, bấm lớp mờ. Chọn file trong cây hoặc bấm link trong cột thì tấm tự đóng.
    Cột trái của cả trang (body > aside.k-sidebar[data-k-page], dựng ở js/core/sidenav.js) dùng cùng nút, tấm trượt và hàm: đủ chỗ (--k-dock ở sidebar.css)
    thì ẩn / hiện cột và nhớ ở localStorage 'hub-side'; chật thì mở tấm trượt, không đổi lựa chọn đã nhớ. Phím: Ctrl / ⌘ + B.
+   Ô lọc của danh sách link: data-k-filter="Filter lessons…"; thêm data-k-filter-key="Core only" thì có nút chỉ hiện li[data-key]. Lọc không dấu, theo tên, data-find và tên nhóm.
    Xuất: Kit.sidebar.toggle(id | el), open, close, width(id, px?), state(id) → {open, narrow, width}. Phát k:sidebar {el, open, narrow, width}. */
 Kit.define('sidebar', function (Kit) {
   'use strict';
@@ -119,6 +120,7 @@ Kit.define('sidebar', function (Kit) {
     s.fold = Kit.h('button', { class: 'k-icbtn k-icbtn--ghost', type: 'button', onclick: function () { toggle(s, false); } });
     head.insertBefore(s.fold, head.firstChild);
     foldIcon(s);
+    finder(el);
     toggles(s).forEach(function (b) {
       b.setAttribute('aria-controls', el.id);
       if (!b.hasAttribute('aria-label') && !b.textContent.trim()) b.setAttribute('aria-label', 'Sidebar');
@@ -148,6 +150,49 @@ Kit.define('sidebar', function (Kit) {
     addEventListener('storage', function (e) { if (e.key === 'hub-side') sync(); });
     addEventListener('pageshow', function (e) { if (e.persisted) sync(); });
     all.push(s);
+  }
+
+  /* ---------- lọc danh sách link ---------- */
+  function fold(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase(); }
+  function finder(el) {
+    var hint = el.getAttribute('data-k-filter'), only = el.getAttribute('data-k-filter-key'), body = Kit.$('.k-sidebar__body', el);
+    if (!hint || !body || Kit.$('.k-sidenav__find', el)) return;
+    var input = Kit.h('input', { class: 'k-input k-input--sm', type: 'search', placeholder: hint, 'aria-label': hint.replace(/…$/, ''), autocomplete: 'off', spellcheck: 'false' });
+    var clear = Kit.h('button', { class: 'k-icbtn k-icbtn--sm k-icbtn--ghost k-tree__clear', type: 'button', 'aria-label': Kit.t('Clear filter'), hidden: true, html: Kit.icon('close') });
+    var key = only && Kit.h('button', { class: 'k-btn k-btn--sm', type: 'button', 'aria-pressed': 'false' }, [Kit.h('i', { class: 'k-sidenav__key', 'aria-hidden': 'true' }), only]);
+    var count = Kit.h('span', { class: 'k-sidenav__count', role: 'status' });
+    el.insertBefore(Kit.h('div', { class: 'k-sidenav__find' }, [Kit.h('div', { class: 'k-tree__find' }, [Kit.h('span', { html: Kit.icon('search') }).firstChild, input, clear]), Kit.h('div', { class: 'k-sidenav__only' }, [key, count])]), body);
+    function run() {
+      var words = fold(input.value).split(/\s+/).filter(Boolean), core = !!key && key.getAttribute('aria-pressed') === 'true', on = core || words.length > 0, hits = 0, total = 0;
+      function text(li) { return fold([li.getAttribute('data-find') || '', (Kit.$(':scope > .k-sidenav__row, :scope > .k-sidenav__label', li) || li).textContent].join(' ')); }
+      Kit.$$('.k-sidenav', body).forEach(function (ul) {
+        ul.classList.toggle('is-filtering', on);
+        (function walk(box, above) {
+          return Array.prototype.reduce.call(box.children, function (any, li) {
+            var sub = Kit.$(':scope > ul', li), t = above + ' ' + text(li), show;
+            if (sub) show = walk(sub, t);
+            else { show = (!core || li.hasAttribute('data-key')) && words.every(function (w) { return t.indexOf(w) >= 0; }); total++; if (show) hits++; }
+            li.hidden = !show;
+            return any || show;
+          }, false);
+        })(ul, '');
+      });
+      clear.hidden = !input.value;
+      count.textContent = on ? hits ? hits + ' / ' + total : Kit.t('No matches') : '';
+      if (!on) Kit.sidenav.reveal(el); else body.scrollTop = 0;
+    }
+    input.addEventListener('input', run);
+    input.addEventListener('keydown', function (e) {
+      if (e.isComposing || e.keyCode === 229) return;              // phím của bộ gõ tiếng Việt
+      var first = Kit.$$('.k-sidenav a[href]', body).filter(function (a) { return a.getClientRects().length; })[0];
+      if (e.key === 'Escape' && input.value) { input.value = ''; run(); }
+      else if (e.key === 'ArrowDown' && first) first.focus();
+      else if (e.key === 'Enter' && first && input.value) first.click();
+      else return;
+      e.preventDefault(); e.stopPropagation();
+    });
+    clear.addEventListener('click', function () { input.value = ''; run(); input.focus(); });
+    if (key) key.addEventListener('click', function () { key.setAttribute('aria-pressed', String(key.getAttribute('aria-pressed') !== 'true')); run(); });
   }
 
   /* ---------- tấm trượt ---------- */

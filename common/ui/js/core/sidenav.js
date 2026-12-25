@@ -7,14 +7,14 @@
      course: dựng từ window.COURSE. toc: mục lục của trang, toc.js điền. Bỏ trống: danh sách viết tay ở trong.
    Đóng mở, tấm trượt, phím: js/components/sidebar.js. Chỗ cuộn và nhóm đang mở nhớ ở sessionStorage, nên sang trang khác cột đứng yên.
    Xuất: Kit.sidenav.list(items) → ul, build(ul), fill(hộp, items), current(hộp, a | null), reveal(cột).
-   items: {title, href, n, open, sep, off, children}. */
+   items: {title, href, n, open, sep, off, find, key, children}. find: từ khoá thêm cho ô lọc; key: mục trọng tâm, có chấm và lọc riêng được (sidebar.js). */
 (function (Kit) {
   'use strict';
   var col = null, memo = {}, key = '';
 
   function list(items) {
     return Kit.h('ul', { class: 'k-sidenav' }, items.map(function li(x) {
-      return Kit.h('li', { 'data-n': x.n, 'data-sep': !!x.sep, 'data-open': !!x.open, 'data-off': !!x.off }, [
+      return Kit.h('li', { 'data-n': x.n, 'data-find': x.find, 'data-key': !!x.key, 'data-sep': !!x.sep, 'data-open': !!x.open, 'data-off': !!x.off }, [
         x.href && !x.off ? Kit.h('a', { href: x.href }, x.title) : x.title, x.children && x.children.length ? Kit.h('ul', null, x.children.map(li)) : null]);
     }));
   }

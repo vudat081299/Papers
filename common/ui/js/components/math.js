@@ -6,7 +6,8 @@
    Xuất: Kit.math.render(el) — vẽ lại vùng mới chèn; Kit.math.tex(src, el, display) — vẽ một chuỗi vào el; Kit.math.ready (Promise). */
 Kit.define('math', function (Kit) {
   'use strict';
-  var MACROS = { '\\R': '\\mathbb{R}', '\\E': '\\mathbb{E}', '\\softmax': '\\operatorname{softmax}' };
+  var MACROS = { '\\R': '\\mathbb{R}', '\\E': '\\mathbb{E}', '\\softmax': '\\operatorname{softmax}', '\\mid': '\\;\\vert\\;' };
+  ['Var', 'Cov', 'Corr', 'SD', 'SE', 'logit'].forEach(function (n) { MACROS['\\' + n] = '\\operatorname{' + n + '}'; });
   function draw(src, el, display) { window.katex.render(src, el, { displayMode: !!display, throwOnError: false, strict: 'ignore', macros: MACROS }); }
   var ready = null;
   function load() {

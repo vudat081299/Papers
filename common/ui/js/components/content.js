@@ -6,6 +6,7 @@
    An toàn: không innerHTML; chữ đi qua textContent; chỉ thẻ / thuộc tính trong danh sách trắng; href lạ (javascript:…) bị bỏ.
    Cần HTTP (fetch): file:// không chạy — trang hiện hướng dẫn mở qua python3 -m http.server.
    Định dạng JSON (mọi loại khối, cú pháp chữ trong dòng): common/ui/CONTENT-SCHEMA.md.
+   data-k-content-shape="tên": JSON là dữ liệu có cấu trúc riêng (danh sách bài học…), window.KIT_SHAPES[tên](data) → khối; gắn script của trang trước khi HTML đọc xong.
    Xuất: Kit.content.render(data, mount) → Promise, Kit.content.inline(str) → DocumentFragment, Kit.content.blocks(list) → DocumentFragment. */
 Kit.define('content', function (Kit) {
   'use strict';
@@ -393,11 +394,9 @@ Kit.define('content', function (Kit) {
     formula: function (b) {
       var f = common(el('div', { class: 'k-formula' }), b);
       if (b.label != null) f.appendChild(fill(el('p', { class: 'k-label k-formula__label' }), b.label));
-      var t = el('div', { class: 'k-formula__tex' });
-      t.appendChild(document.createTextNode('$$' + b.tex + '$$'));
-      f.appendChild(t);
+      [].concat(b.tex).forEach(function (x) { f.appendChild(el('div', { class: 'k-formula__tex' })).appendChild(document.createTextNode('$$' + x + '$$')); });
       if (b.legend) f.appendChild(R.defs({ plain: true, class: 'k-formula__legend', items: b.legend }));
-      if (b.say != null) f.appendChild(fill(el('p', { class: 'k-formula__say' }), b.say));
+      [].concat(b.say == null ? [] : b.say).forEach(function (x) { f.appendChild(fill(el('p', { class: 'k-formula__say' }), x)); });
       return f;
     },
     table: table,
@@ -655,7 +654,11 @@ Kit.define('content', function (Kit) {
     }
     return fetch(src, { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' for ' + src); return r.json(); })
-      .then(function (data) { return render(data, mount); })
+      .then(function (data) {
+        var shape = mount.getAttribute('data-k-content-shape'), fn = shape && (window.KIT_SHAPES || {})[shape];
+        if (shape && !fn) throw new Error('window.KIT_SHAPES.' + shape + ' is missing');
+        return render(fn ? fn(data) : data, mount);
+      })
       .catch(function (e) {
         console.error('Kit.content:', e);
         message(mount, Kit.t('Could not load {src}. Reload the page; if it persists, check the file exists and is valid JSON.', { src: '`' + src.replace(/`/g, '') + '`' }));

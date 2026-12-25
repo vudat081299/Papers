@@ -12,7 +12,7 @@
 .k-tldr ul { padding-left: 0; list-style: none; }
 .k-tldr ul > li { position: relative; padding-left: 20px; }
 .k-tldr ul > li::before { content: ""; position: absolute; left: 1px; top: calc(.5lh - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); }
-.k-tldr > :last-child { margin-bottom: 0; }
+.k-tldr > :last-child { margin-bottom: 0 !important; }
 
 .k-callout {
   --k-c: var(--note); --k-ic: 32px;

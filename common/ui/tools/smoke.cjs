@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* common/ui/tools/smoke.cjs — đo mọi trang HTML trong trình duyệt thật (Playwright, Chromium).
    Kiểm: lỗi console / lỗi JS, request hỏng, request ra host ngoài không khai báo ở common/ui/js/core/libs.js, tràn ngang ở 320 / 390 / 1280,
-   sáng và tối, thuật ngữ .term thiếu trong glossary. Trang độc lập, không dùng kit (step-planner/, md-annotate/, masters-degree/, pages/probability-statistics.html) giữ CDN riêng: không kiểm host ngoài.
+   sáng và tối, thuật ngữ .term thiếu trong glossary. Trang độc lập, không dùng kit (step-planner/, md-annotate/, masters-degree/) giữ CDN riêng: không kiểm host ngoài.
    Chạy:  python3 -m http.server 8000   (ở gốc repo, một terminal khác)
           node common/ui/tools/smoke.cjs                       # mọi *.html của repo, trừ templates/
           node common/ui/tools/smoke.cjs llm-foundations/index.html kit.html

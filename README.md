@@ -32,7 +32,7 @@ node common/ui/tools/compare-snapshots.cjs /tmp/snap-a /tmp/snap-b           # s
 - `smoke.cjs`: `--timeout <ms>` hoặc `TIMEOUT=<ms>` (mặc định 60000) cho mỗi lần mở trang. Mỗi trang chạy 6 lần (sáng / tối × 320 / 390 / 1280),
   cả repo mất vài phút: đặt timeout của shell dư ra.
 - `smoke.cjs` chỉ cho request ra ngoài tới host khai báo trong `common/ui/js/core/libs.js`; host khác là lỗi.
-  Trang độc lập (`step-planner/`, `md-annotate/`, `masters-degree/`, `pages/probability-statistics.html`; CDN riêng) không bị kiểm mục này.
+  Trang độc lập (`step-planner/`, `md-annotate/`, `masters-degree/`; CDN riêng) không bị kiểm mục này.
 - Cần Node + Playwright (Chromium); `lint.cjs` chỉ cần Node.
 
 Không có bước build. Chữ của trang nằm ở file JSON nên phải mở qua HTTP; `file://` chỉ hiện hướng dẫn.

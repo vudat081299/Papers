@@ -11,7 +11,7 @@ const at = f => path.join(R, f), read = f => fs.readFileSync(at(f), 'utf8');
 /* Bản sao: kit, khoá LLM, page một file, trang chủ. Trang độc lập không cần nên cấu hình để trống. */
 fs.mkdirSync(R);
 for (const f of git(SRC, '-c', 'core.quotePath=false', 'ls-files', '-co', '--exclude-standard').split('\n')) {
-  if (!/^(common|llm-foundations|pages|data|tools|\.claude)\/|^index\.html$/.test(f) || /probability-statistics/.test(f) || !fs.existsSync(path.join(SRC, f))) continue;
+  if (!/^(common|llm-foundations|pages|data|tools|\.claude)\/|^index\.html$/.test(f) || !fs.existsSync(path.join(SRC, f))) continue;
   fs.mkdirSync(path.dirname(at(f)), { recursive: true }); fs.copyFileSync(path.join(SRC, f), at(f));
 }
 fs.writeFileSync(at('tools/lint.json'), '{ "standalone": [] }');

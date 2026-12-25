@@ -499,6 +499,8 @@ nút ẩn / hiện, tấm trượt.
 | `data-k-page` trống | danh sách viết tay ở trong, hoặc cây `.k-tree` trong `.k-sidebar__body` |
 | `aria-label`, `data-title` | tên cột, và tên ở đầu tấm trượt |
 | trên `li`: `data-n="01"`, `data-sep`, `data-off` | số đứng trước; vạch ngăn phía trên; mục chưa có, chữ mờ |
+| `data-k-filter="Filter lessons…"` | ô lọc ở đầu cột: không dấu, theo tên, tên nhóm và `data-find` của `li`; Enter mở kết quả đầu |
+| `data-k-filter-key="Core only"` | thêm nút chỉ hiện `li[data-key]` (mục trọng tâm, có chấm) |
 | trên `ul` ngoài cùng: `data-k-fold`; trên `li`: `data-open` | nhóm gập được; nhóm mở sẵn |
 
 | Width | Page with `.k-toc` | Page without `.k-toc` |
@@ -1021,7 +1023,7 @@ Dùng cho công thức TeX, trong câu hoặc đóng khung có chú giải ký h
 - TeX thẳng trong chữ: `$x$`, `$$…$$`, `\(…\)`, `\[…\]`. Bỏ qua trong `code`, `pre`, `.k-nomath`.
 - `$…$` là công thức khi `$` mở không đứng trước khoảng trắng, `$` đóng không đứng sau khoảng trắng và không đứng trước chữ số: "giá $5 và $6" vẫn là chữ.
   Câu có thể nhầm ("$5 hay 6$") thì viết `\$`. Luật chung cho HTML và JSON ở `js/core/tex.js`.
-- Macro: `\R`, `\E`, `\softmax`.
+- Macro: `\R`, `\E`, `\Var`, `\Cov`, `\Corr`, `\SD`, `\SE`, `\logit`, `\softmax`; `\mid` không cho bẻ dòng.
 - API: `Kit.math.render(el)` sau khi chèn chữ mới; `Kit.math.tex(src, el, display)`; `Kit.math.ready`.
 - KaTeX nạp qua `Kit.lib('katex')`; nạp hỏng thì giữ nguyên TeX và hiện một `.k-callout--warn` đầu bài.
 

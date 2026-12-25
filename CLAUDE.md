@@ -12,7 +12,7 @@ File này là bản đồ và luật làm việc. Luật riêng của một ph�
 | `index.html` + `data/collection.js` | trang chủ | danh mục page theo mục, tìm kiếm, phím tắt |
 | `common/ui/` | UI Kit | thư viện dùng chung, đứng riêng được: component, khuôn trang, trang mẫu, công cụ. Bắt đầu ở `common/ui/CLAUDE.md` |
 | `llm-foundations/` | page nhiều file | khoá LLM Foundations; luật riêng ở `llm-foundations/CLAUDE.md` |
-| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung); riêng `probability-statistics` là trang độc lập |
+| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung) |
 | `step-planner/` | app độc lập | Data Science Step Planner; luật riêng ở `step-planner/CLAUDE.md` |
 | `md-annotate/` | app độc lập | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
 | `masters-degree/` | trang độc lập | 8 project cao học (môn học, đồ án, luận văn, lịch học); luật riêng ở `CLAUDE.md` trong từng thư mục con |
@@ -42,18 +42,17 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
   `key` tuỳ chọn, không trùng, không đổi phím cũ. Số đếm tự tính, đừng ghi tay.
 - Tên file, thư mục: tiếng Anh, chữ thường, nối bằng `-`.
 
-## Phần độc lập (step-planner, md-annotate, masters-degree, web-builder, pages/probability-statistics)
+## Phần độc lập (step-planner, md-annotate, masters-degree, web-builder)
 
 - Các app, trang có CSS, JS riêng, không dùng kit. Sửa trực tiếp tại đây; luật ở `CLAUDE.md` trong thư mục của chúng.
 - Chúng có trước kit. Trang mới, kể cả trong các thư mục này, dùng kit; đừng thêm trang vào `standalone` của `tools/lint.json`.
 - Không áp luật kit, nội dung JSON theo `CONTENT-SCHEMA.md`, luật `libs.js` / `Kit.lib`. `DECISIONS.md`, `HISTORY.md` đang có thì giữ, dùng theo
   `CLAUDE.md` của thư mục.
 - Sửa thư mục nào thì chạy `tools/check.sh` của thư mục ấy (nếu có) rồi `node common/ui/tools/smoke.cjs <trang>`.
-- Sửa `pages/probability-statistics.html` hoặc `pages/data/probability-statistics.json`: chạy `python3 pages/tools/verify-probability-statistics.py`.
 - `web-builder/web-builder.css`: ba trang của `masters-degree/` dùng chung; sửa thì xem cả ba.
 - `LEARNING-LOG.md` của `masters-degree/data-science-roadmap/` là nhật ký riêng, `.gitignore` chặn: đừng đưa vào repo.
 - Chúng giữ link CDN riêng: `md-annotate` tải marked, DOMPurify từ cdnjs và font từ Google Fonts; `step-planner` tải font từ Google Fonts;
-  `masters-degree`, `pages/probability-statistics.html` tải font từ Google Fonts, KaTeX từ jsDelivr.
+  `masters-degree` tải font từ Google Fonts, KaTeX từ jsDelivr.
 - Mỗi app, mỗi trang của `masters-degree/` có mục trong `data/collection.js`; link về trang chủ của chúng trỏ về trang chủ này.
 - Không đổi khoá `localStorage` của chúng: người dùng đang có dữ liệu.
 
