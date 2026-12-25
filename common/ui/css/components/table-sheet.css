@@ -82,6 +82,8 @@
   .k-table--stack tbody tr:last-child { border-bottom: 0; }
   .k-table--stack tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 45%, var(--surface)); }
   .k-table--stack tbody td, .k-table--stack tbody tr:nth-child(even) td { padding: 0 !important; border: 0; background: none; text-align: left; }
+  .k-table--stack tbody tr.is-hl { background: radial-gradient(circle 3px at 7px calc(var(--s3) + .725em), var(--accent-strong) 92%, transparent), linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); }
+  .k-table--stack tbody tr.is-hl td:nth-child(n) { background: none !important; }   /* tô cả thẻ, không tô từng ô */
   .k-table--stack tbody td + td { margin-top: 2px; }
   .k-table--stack tbody td:first-child { color: var(--ink); font-weight: 600; }
   .k-table--stack tbody td[data-mark] { background: none !important; }

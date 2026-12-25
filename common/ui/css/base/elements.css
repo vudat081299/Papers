@@ -10,7 +10,7 @@
 :where(.k-article) ul, :where(.k-article) ol { margin: 0 0 var(--s4); padding-left: 1.3em; }
 :where(.k-article) li + li { margin-top: var(--s1); }
 :where(.k-article) li::marker { color: var(--ink-4); }
-:where(.k-article) a:not([class]) { color: var(--link); text-decoration: underline 1px var(--link-line); text-underline-offset: .2em; }
+:where(.k-article) a:not([class]) { color: var(--link); text-decoration: underline 1px var(--link-line); text-underline-offset: .2em; overflow-wrap: break-word; }
 :where(.k-article) a:not([class]):hover { text-decoration-color: currentColor; }
 :where(.k-article) code, .k-code { padding: .1em .35em; border-radius: var(--r-xs); background: var(--chip); color: var(--ink); font: 500 .88em/1.4 var(--mono); }
 :where(.k-article) pre { margin: 0 0 var(--s4); padding: var(--s3) var(--s4); overflow: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); font: 500 var(--fs-sm)/1.6 var(--mono); }

@@ -75,7 +75,8 @@ Kit.define('tooltip', function (Kit) {
     el.dataset.kTip = '1';
     if (el.hasAttribute('data-term')) el.classList.add('term');
     if (!el.matches('a, button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '0');
-    if (el.classList.contains('term') && !el.hasAttribute('lang')) el.setAttribute('lang', 'en');
+    /* [[key|chữ tiếng Việt]] giữ lang của trang, để trình đọc màn hình đọc đúng giọng. */
+    if (el.classList.contains('term') && !el.hasAttribute('lang') && el.textContent === el.textContent.normalize('NFD').replace(/[\u0300-\u036fđĐ]/g, '')) el.setAttribute('lang', 'en');
   }
   var missing = [];
   function audit() {
