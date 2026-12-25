@@ -28,11 +28,11 @@ Kit.define('hub', function (Kit) {
       return ws.every(function (w) { return e.hay.indexOf(w.length >= 3 ? w : ' ' + w + (loose ? '' : ' ')) >= 0; });
     };
   }
-  /** Xếp hạng: từ nằm trong title nặng nhất, rồi tới tags / kind / môn / mục, rồi mô tả và từ khoá; cả cụm liền nhau thì cộng thêm. */
+  /** Xếp hạng: từ nằm trong title nặng nhất, rồi tới tags / kind / môn / tên và từ khoá của mục, rồi từ khoá của page, rồi mô tả; cả cụm liền nhau thì cộng thêm. */
   function score(e, ws) {
     var phrase = ' ' + ws.join(' ');
     return ws.reduce(function (n, w) {
-      return n + (e.top.indexOf(' ' + w + ' ') >= 0 ? 6 : e.top.indexOf(' ' + w) >= 0 ? 4 : e.mid.indexOf(' ' + w) >= 0 ? 2 : e.low.indexOf(' ' + w) >= 0 ? 1 : 0);
+      return n + (e.top.indexOf(' ' + w + ' ') >= 0 ? 6 : e.top.indexOf(' ' + w) >= 0 ? 4 : e.mid.indexOf(' ' + w) >= 0 ? 3 : e.words.indexOf(' ' + w) >= 0 ? 2 : e.low.indexOf(' ' + w) >= 0 ? 1 : 0);
     }, e.top.indexOf(phrase) >= 0 ? 4 : e.hay.indexOf(phrase + ' ') >= 0 ? 3 : e.hay.indexOf(phrase) >= 0 ? 1 : 0);
   }
   function plural(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
@@ -220,7 +220,7 @@ Kit.define('hub', function (Kit) {
     secs.forEach(function (s) {
       s.pages = s.pages.map(function (x) {
         var p = x.page, e = { page: p, sec: s, title: p.title, kind: p.kind || 'Page', where: p.subject || s.meta.title, desc: p.desc, key: x.key, href: x.href,
-          top: hay([p.title]), mid: hay([p.tags, p.kind, p.subject, s.meta.title]), low: hay([p.desc, p.hint]), hay: hay([p.title, p.desc, p.hint, p.tags, p.kind, p.keywords, s.meta.title, s.meta.keywords, s.zone.title, p.subject]) };
+          top: hay([p.title]), mid: hay([p.tags, p.kind, p.subject, s.meta.title, s.meta.keywords]), words: hay([p.keywords]), low: hay([p.desc, p.hint]), hay: hay([p.title, p.desc, p.hint, p.tags, p.kind, p.keywords, s.meta.title, s.meta.keywords, s.zone.title, p.subject]) };
         entries.push(e);
         if (x.key) keys[x.key] = e;
         return e;
@@ -246,7 +246,7 @@ Kit.define('hub', function (Kit) {
           if (c.ready === false) return;
           var part = (C.parts || []).filter(function (p) { return p.id === c.part; })[0];
           chapters.push({ title: c.title, kind: 'Chapter ' + c.num, where: parent.title, desc: c.blurb || c.vi, key: '', href: new URL(c.href, C.root).href, num: parseInt(c.num, 10),
-            top: hay([c.title]), mid: hay([c.vi, c.tags, part && part.title]), low: hay([c.blurb]), hay: hay([c.title, c.vi, c.blurb, c.slug, c.tags, c.keywords, part && part.title, 'chapter chương', c.num]) });
+            top: hay([c.title]), mid: hay([c.vi, c.tags, part && part.title]), words: hay([c.keywords]), low: hay([c.blurb]), hay: hay([c.title, c.vi, c.blurb, c.slug, c.tags, c.keywords, part && part.title, 'chapter chương', c.num]) });
         });
         if (input.value.trim()) filter();
       }).catch(function (e) { console.error(e); });
@@ -426,7 +426,11 @@ Kit.define('hub', function (Kit) {
         body.firstChild.className = 'k-hub__find';
         if (H.hold && (H.hold.pages || []).length) {
           held = block(H.hold.title || 'Reserved', H.hold.pages.map(function (p) {
-            return Kit.h('li', null, [Kit.h('a', { href: new URL(p.href, H.root).href }, p.title), p.hint ? Kit.h('span', { lang: 'vi' }, p.hint) : null]);
+            var pic = Kit.h('span', { class: 'k-hub__pic', 'aria-hidden': 'true' });
+            if (p.thumb) Kit.use('ui-thumbs').then(function () { pic.innerHTML = Kit.uiThumbs.svg(p.thumb) || Kit.thumbs.svg(p.thumb); }, function () {});
+            return Kit.h('li', null, Kit.h('a', { class: 'k-hub__card', href: new URL(p.href, H.root).href }, [p.thumb ? pic : null,
+              Kit.h('span', { class: 'k-hub__say' }, [Kit.h('b', null, p.title), p.hint ? Kit.h('span', { lang: 'vi' }, p.hint) : null]),
+              Kit.h('span', { class: 'k-hub__go', 'aria-hidden': 'true' }, '→')]));
           }));
           held.className = 'k-hub__hold';
           body.insertBefore(held, body.firstChild);

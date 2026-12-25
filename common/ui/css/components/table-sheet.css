@@ -49,13 +49,18 @@
 .k-table thead th > .k-sort::before { inset: 0; }
 .k-sheet__empty td { padding: var(--s5) !important; color: var(--ink-3); text-align: center !important; }
 .k-table thead th.num { font: 600 13px/1.3 var(--sans); }
+.k-table thead th { vertical-align: bottom; }   /* mọi tiêu đề ngồi sát đáy hàng, dù ô nào xuống dòng hay hàng bị kéo cao cho vùng chạm */
 .k-table--nowrap td { white-space: nowrap; }
 /* Cột số: tiêu đề canh phải theo số (kit tự thêm .num cho th khi mọi ô thân của cột là td.num). */
 .k-table th.num, .k-table td.num { text-align: right; }
 
 /* Ô do content.js đánh dấu: công thức ngắn không bẻ dòng; cột chữ dài giữ bề rộng đọc được (bảng cuộn ngang thay vì bóp còn một từ). */
-.k-table .k-cell-math { white-space: nowrap; }
-@media (max-width: 640px) { .k-table:not(.k-table--stack) .k-cell-text { min-width: 136px; } }
+.k-table :is(.k-cell-math, .k-cell-code) { white-space: nowrap; }
+@media (max-width: 640px) {
+  .k-table:not(.k-table--stack) .k-cell-text { min-width: 136px; }
+  .k-tablewrap thead th:is(.k-cell-text, .num) { white-space: normal; }   /* tiêu đề dài xuống dòng, đừng đẩy bảng rộng ra */
+  .k-table--roomy :is(th, td):is(:first-child, :last-child) { min-width: 104px; }
+}
 
 /* .k-sheet--flow: bảng dài cao theo trang, không có khung cuộn lồng; tiêu đề dính dưới thanh trên.
    overflow: clip giữ bo góc mà không tạo khung cuộn (sticky bám theo trang). Dùng cho bảng hẹp (không cần cuộn ngang). */
@@ -78,6 +83,9 @@
   .k-table--stack tbody tr:nth-child(even) { background: color-mix(in srgb, var(--surface-2) 45%, var(--surface)); }
   .k-table--stack tbody td, .k-table--stack tbody tr:nth-child(even) td { padding: 0 !important; border: 0; background: none; text-align: left; }
   .k-table--stack tbody td + td { margin-top: 2px; }
+  .k-table--stack tbody td:first-child { color: var(--ink); font-weight: 600; }
+  .k-table--stack tbody td[data-mark] { background: none !important; }
+  .k-table--stack .k-cell-code { white-space: normal; }
   .k-table--stack td[data-label]::before { content: attr(data-label) " · "; color: var(--ink-3); font: 500 var(--fs-xs)/1.4 var(--mono); }
   .k-table--stack td a { position: relative; }
   .k-table--stack td a::after { content: ""; position: absolute; inset: calc((1lh - var(--h-touch)) / 2) 0; }   /* vùng chạm cao 44px, hàng không cao thêm */

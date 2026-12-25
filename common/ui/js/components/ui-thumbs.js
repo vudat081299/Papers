@@ -71,6 +71,13 @@ Kit.define('ui-thumbs', function () {
     var rows = [[0, 1, 44], [1, 1, 34], [2, 0, 48], [2, 0, 40], [1, 1, 30], [2, 0, 36], [0, 0, 42]];
     return P('M29 26V79.2M29 34.8h11M29 79.2h11M49 41V64.4M49 49.6h12M49 64.4h9M49 85.5V94h12', { s: 'g3', w: 1.1 }) + each(rows, function (r, i) { var x = 24 + r[0] * 20, y = 20 + i * 14.8, on = i === 3; return (on ? R(x - 5, y - 6.5, 100, 13, 4.5, { f: 'g1', s: 'g4', w: 1.1 }) : '') + (r[1] ? folder(x, y) : file(x + 1, y)) + tb(x + 16, y, r[2], on ? 'g5' : r[1] ? 'ink' : 'axis') + (i === 2 ? C(x + 84, y, 4.6, { f: 'a1' }) + tb(x + 81, y, 6, 'a', 2.4) : on ? tb(x + 78, y, 10, 'g4') : ''); });
   };
+  T.part = function () {   // hai phần: vạch đậm, số phần và dải đoạn, tên phần, các mục bên dưới
+    return each([[16, 1], [70, 2]], function (r) {
+      var y = r[0];
+      return P('M18 ' + y + 'H182', { s: 'ink', w: 2 }) + tb(18, y + 9, 26, 'g4', 3) + each([0, 1, 2], function (k) { return R(52 + k * 16, y + 7.5, 13, 3, 1.5, { f: k < r[1] ? 'g4' : 'g2' }); }) + tb(18, y + 19, 74, 'ink', 6) +
+        each([0, 1], function (k) { return card(18 + k * 84, y + 27, 80, 20, 5) + tb(25 + k * 84, y + 34, 34, 'g5') + tb(25 + k * 84, y + 41, 58, 'grid'); });
+    });
+  };
   T['section-index'] = function () {
     return card(14, 12, 172, 18, 6) + C(25, 20.6, 3.2, { s: 'g4', w: 1.5 }) + mark('M27.6 23.2l2.6 2.6', 'g4', 1.5) + tb(36, 21, 44) + each([0, 1, 2, 3, 4, 5], function (i) { var x = 14 + (i % 3) * 59, y = 38 + Math.floor(i / 3) * 40, on = i === 1; return card(x, y, 54, 34, 6, 'card', on ? 'g4' : 'edge') + R(x + 6, y + 7, 16, 20, 4, { f: 'g1' }) + (i % 2 ? each([5, 10, 7], function (h, k) { return R(x + 9 + k * 4, y + 23 - h, 2.6, h, 1, { f: on && k === 1 ? 'a' : 'g3' }); }) : C(x + 14, y + 17, 4, { f: i ? 'g3' : 'g4' })) + tb(x + 27, y + 13, 20, 'ink') + tb(x + 27, y + 21, 12); });
   };
@@ -92,6 +99,20 @@ Kit.define('ui-thumbs', function () {
   T.tldr = function () { var g = fade('g2', 0, .42); return card(14, 14, 172, 98, 10) + g[1] + R(14.5, 14.5, 171, 97, 9.5, { f: g[0], s: 'g3', w: 1.4 }) + ring(29, 28, 3.6) + tb(37, 28, 22, 'g4') + tb(26, 43, 132, 'ink', 6.5) + tb(26, 55, 92, 'ink', 6.5) + each([118, 134, 84], function (w, i) { return C(29, 72 + i * 13, 2.6, { f: 'g3' }) + tb(37, 72 + i * 13, w, 'axis'); }); };
   T.callouts = function () {
     return each([['b', 'b1', 58], ['g4', 'g1', 74], ['a', 'a1', 46]], function (c, i) { var y = 12 + i * 36; return card(14, y, 172, 30, 7) + R(20, y + 6, 18, 18, 5, { f: c[1] }) + (i === 0 ? C(29, y + 15, 5, { s: c[0], w: 1.4 }) + mark('M29 ' + (y + 14.5) + 'v3M29 ' + (y + 12) + 'v.01', c[0], 1.5) : i === 1 ? check(29, y + 15, c[0], 1.1) : mark('M29 ' + (y + 9.5) + 'l5.5 10h-11zM29 ' + (y + 14) + 'v2', c[0], 1.4)) + tb(47, y + 11, c[2] - 16, 'ink') + tb(47, y + 20, [118, 96, 108][i]); });
+  };
+  T.think = function () {   // các nút nối nhau: hỏi, nghĩ, quyết (nút đặc)
+    var g = fade('g2', .5, .12);
+    return card(14, 12, 172, 104, 10) + g[1] + R(14.5, 12.5, 171, 103, 9.5, { f: g[0], s: 'g3', w: 1.2 }) + P('M35 32V96', { s: 'g3', w: 2 }) + ring(35, 31, 8, 'g3') + mark('M32.8 29.200a2.3 2.3 0 1 1 3.3 2.100c-.8 .5 -1.1 .8 -1.1 1.600M35 35.200v.01', 'g4', 1.4) + ring(35, 63, 8, 'g3') +
+      each([31.4, 35, 38.6], function (x) { return C(x, 63, 1.1, { f: 'g4' }); }) + C(35, 96, 12, { f: 'g3', fo: .35, k: 'k-th-halo' }) + C(35, 96, 8, { f: 'g4' }) + check(35, 96, 'card') +
+      tb(54, 25, 18, 'g4', 2.4) + tb(54, 34, 104, 'ink', 6) + tb(54, 57, 14, 'g4', 2.4) + lines(54, 65, [112, 72], 7) + tb(54, 91, 18, 'g4', 2.4) + tb(54, 100, 88, 'ink', 5);
+  };
+  T.units = function () {   // 60 ô: phần đầu dùng được, vài ô hỏng, phần sau tách riêng
+    var bad = [4, 6, 15, 29], i, s = '';
+    for (i = 0; i < 60; i++) {
+      var x = 16 + (i % 12) * 14, y = 20 + Math.floor(i / 12) * 14, no = bad.indexOf(i) >= 0;
+      s += i > 30 && i < 48 || i > 50 ? R(x + .5, y + .5, 11, 11, 2.5, { f: 'b1', s: 'b', w: 1 }) : R(x, y, 12, 12, 2.5, { f: no ? 'a' : 'g4' }) + (no ? cross(x + 6, y + 6, 'card') : '');
+    }
+    return s + each([['g4', 34], ['a', 20], ['b', 30]], function (k, j) { return R(16 + j * 58, 100, 7, 7, 2, { f: k[0] }) + tb(27 + j * 58, 103.5, k[1], 'mute'); });
   };
   T.definitions = function () { return card(14, 14, 172, 100, 8) + each([34, 26, 38, 30], function (w, i) { var y = 27 + i * 24.7; return (i ? P('M24 ' + (y - 12.3) + 'H176', { s: 'grid', w: 1.2 }) : '') + tb(26, y - 1, w, 'g4', 4) + lines(80, y - 3, i % 2 ? [92, 56] : [84, 70], 7); }) + P('M71 22V106', { s: 'grid', w: 1 }); };
   T.terms = function () { return lines(18, 78, [58], 1) + tb(82, 78, 34, 'g4') + P('M82 84h34', { s: 'g4', w: 1.6, da: '1.5 3' }) + tb(122, 78, 56) + lines(18, 92, [160, 142], 11) + tb(18, 114, 60) + P('M93 64l6 7 6 -7z', { f: 'card', s: 'g3', w: 1.1 }) + card(42, 14, 114, 50, 8, 'card', 'g3') + P('M94 63.5h10', { s: 'card', w: 2 }) + tb(52, 26, 38, 'ink', 4) + tb(95, 26, 24) + lines(52, 38, [92, 84, 50], 8); };

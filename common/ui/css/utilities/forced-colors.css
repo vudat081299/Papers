@@ -20,4 +20,14 @@
   .k-quiz__opt.is-right, .k-quiz__opt.is-wrong { border-width: 2px; }
   .k-progress__bar, .k-toc__list a.is-active::before { forced-color-adjust: none; background: Highlight; }
   .k-toc__list a:is(.is-active, [aria-current]) { color: Highlight; }
+  .k-think > li { forced-color-adjust: none; --ink: CanvasText; --ink-2: CanvasText; --accent-strong: CanvasText; background: linear-gradient(CanvasText, CanvasText) calc(var(--k-think-dot) / 2 - 1px) var(--k-think-dot) / 2px 100% no-repeat; }
+  .k-think > li:last-child { background: none; }
+  .k-think > li::before, .k-think > li::after { forced-color-adjust: none; border-color: CanvasText; background: Canvas; box-shadow: none !important; }
+  .k-think > li::after { background: CanvasText; }
+  .k-think > .k-think__decide::before { border-color: Highlight; background: Highlight; }
+  .k-think > .k-think__decide::after { background: HighlightText; }
+  .k-units { forced-color-adjust: none; border-color: CanvasText; background: Canvas; --viz-bg: Canvas; --ink: CanvasText; --ink-3: CanvasText; }
+  .k-units [data-tone][data-tone] { --m: CanvasText; --m-bg: CanvasText; --m-line: CanvasText; }
+  .k-units [data-tone]:is([data-tone=leak], [data-tone=mute]) { --m-bg: Canvas; }
+  .k-hub__go { border: 1px solid ButtonText; }
 }

@@ -15,7 +15,7 @@
       { type: 'el', tag: 'a', class: cls, attrs: { href: '#' + all[i].lesson.id }, blocks: [{ type: 'el', tag: 'span', text: label }, { type: 'el', tag: 'b', attrs: { lang: 'en' }, text: all[i].lesson.name }] };
     const section = (key, title, toc, blocks) => blocks.length ? { type: 'section', id: id + '--' + key, title, toc, blocks } : null;
     return [
-      { type: 'hero', eyebrow: ['Chapter ' + two(n), chapter.name], title: lesson.name, vi: lesson.vi, lead: lesson.brief,
+      { type: 'hero', eyebrow: ['Chapter ' + two(n), '{tip=' + chapter.vi + '. ' + chapter.goal + '|' + chapter.name + '}'], title: lesson.name, vi: lesson.vi, lead: lesson.brief,
         meta: { items: ['Lesson ' + (index + 1) + ' of ' + all.length].concat(lesson.focus ? ['{.k-chip.k-chip--accent|Core for DS / ML}'] : []) } },
       { type: 'viz', id: 'lab', label: 'Interactive', title: 'Try it on the chart', caption: [
         { type: 'details', summary: 'How to read this chart', blocks: [{ type: 'ul', items: list(lesson.read) }] },
@@ -34,7 +34,9 @@
       { type: 'el', tag: 'nav', class: 'k-pager', attrs: { 'aria-label': 'Lessons' }, blocks: [to(index - 1, 'k-pager__prev', '← Previous'), to(index + 1, 'k-pager__next', 'Next →')].filter(Boolean) }
     ].filter(Boolean);
   }
-  const fromHash = () => all.findIndex(x => x.lesson.id === decodeURIComponent(location.hash.slice(1)).split('--')[0]);
+  /* Ẩn phần dưới hero tới khi hình đầu tiên dựng xong: nút, chú giải chen vào làm trang nhảy. */
+  const wait = on => document.querySelector('.k-article').classList.toggle('k-wait', on);
+  const fromHash = () => all.findIndex(x => x.lesson.id === location.hash.slice(1).split('--')[0]);
   window.KIT_SHAPES = {
     lesson(data) {
       ({ labs, graphics } = window.PROB_LABS(data.texts));
@@ -43,6 +45,8 @@
       column(data.chapters);
       now = Math.max(0, fromHash());
       mark(window.Kit);
+      wait(true);
+      setTimeout(wait, 6000, false);           // JS hỏng: vẫn hiện bài
       return shape(now);
     }
   };
@@ -137,12 +141,17 @@
     art.replaceChildren(Kit.content.blocks(shape(now)));
     mark(Kit);
     scrollTo({ top: 0, behavior: 'instant' });
-    return Kit.mount(art).then(() => { lab(Kit); Kit.toc.rebuild(); if (location.hash.includes('--')) Kit.anchor.start(1500); });
+    return Kit.mount(art).then(() => { 
+      lab(Kit); Kit.toc.rebuild();
+      const h1 = Kit.$('h1', art);             // trình đọc màn hình đọc tên bài mới
+      h1.tabIndex = -1; h1.focus({ preventScroll: true });
+      if (location.hash.includes('--')) Kit.anchor.start(1500);
+    });
   }
   window.KIT_READY = window.KIT_READY || [];
   window.KIT_READY.push(Kit => {
     if (now < 0) return;                       // không tải được JSON: kit đã báo trên trang
-    lab(Kit);
+    try { lab(Kit); } finally { requestAnimationFrame(() => requestAnimationFrame(() => wait(false))); }   // hiện ở khung hình sau lúc dựng, để trang không bị tính là nhảy
     addEventListener('hashchange', () => {
       const i = location.hash ? fromHash() : 0;
       if (i >= 0 && i !== now) show(Kit, i);

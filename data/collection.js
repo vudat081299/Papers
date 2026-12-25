@@ -6,7 +6,8 @@
    · key: một chữ / số, không trùng, trừ v (đổi chế độ xem), đừng đổi phím cũ · tags, keywords: từ khoá ẩn cho ô tìm
    · course: file course.js, để tìm được từng chương · art: hình dưới hàng (caption hiện ở chế độ Detailed) · ready: false khi chưa mở được.
    Danh sách ẩn (hold): page không muốn bày trên trang chủ. Chỉ hiện khi bấm ? (Shift + /) hoặc gõ đúng ? vào ô tìm; ai có link vẫn mở được.
-     Mục: href, title (tiếng Anh), hint (tiếng Việt); không có section, key.
+     Mục: href, title (tiếng Anh), hint (một câu tiếng Việt), thumb (tên hình nhỏ của kit); không có section, key.
+     Tên thumb: giá trị data-thumb của các ô trong common/ui/kit.html, hình vẽ ở common/ui/js/components/ui-thumbs.js và gallery-thumbs.js.
    Khu (zones): nhóm các mục; khu đầu nằm trong khung xanh. title tiếng Anh, desc tiếng Việt. Mục (sections): zone: id của khu chứa nó.
    Page mới: chọn mục có sẵn hợp nhất. Chỉ thêm mục khi chủ đề không thuộc mục nào và sẽ còn page cùng loại; chưa chắc thì hỏi chủ trang.
    Mục mới đặt ở khu 'beyond-class' (các mục chia cột đều nhau). Khu 'coursework' xếp theo lưới riêng: thêm vào đó phải xem lại trang chủ ở 1280px và 390px. Không thêm khu. */
@@ -26,7 +27,8 @@ window.HUB = {
   hold: {
     title: 'Reserved',
     pages: [
-      { href: 'pages/epl-data-thinking.html', title: 'Inside a Data Scientist\'s Head', hint: 'Mở file, bôi đỏ cột sai, sửa, rồi mới tính' }
+      { href: 'pages/epl-data-thinking.html', title: 'Inside a Data Scientist\'s Head', thumb: 'units',
+        hint: 'Mở file 85 cột, bôi đỏ cột sai, sửa, rồi mới tính' }
     ]
   },
   pages: [

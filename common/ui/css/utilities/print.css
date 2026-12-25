@@ -5,7 +5,7 @@
   html, body { background: #fff; }
   .k-nav, .k-toc, .k-fab, .k-pager, .k-footer, .k-controls, .k-skip, .k-tip,
   .k-tabs:has(> .k-tabs__panel) > .k-tabs__list, .k-stepper__bar, .k-stepper__nav, .k-quiz__foot, .k-sheet__tools, .k-codeblock__bar .k-btn, .k-anchor { display: none !important; }
-  .k-details, .k-viz, .k-callout, .k-quiz, .k-stepper__step, .k-section__head { break-inside: avoid; }
+  .k-details, .k-think, .k-units, .k-viz, .k-callout, .k-quiz, .k-stepper__step, .k-section__head { break-inside: avoid; }
   h2, h3, h4, .k-section__head { break-after: avoid; }
   details::details-content { content-visibility: visible; height: auto; opacity: 1; }
   .k-stepper__step[hidden], .k-tabs__panel[hidden] { display: block !important; }

@@ -18,7 +18,7 @@ rồi kit mới chạy các component khác (glossary, KaTeX, mục lục, bản
 - Đường dẫn tính từ trang (như `fetch`). Khối dựng ra được chèn vào đầu phần tử mang `data-k-content`.
 - Cần HTTP: `python3 -m http.server` ở gốc repo, hoặc GitHub Pages. Mở bằng `file://` thì trang hiện hướng dẫn, không có nội dung.
 - Dữ liệu có cấu trúc riêng (danh sách bài, mỗi lúc hiện một bài): `data-k-content-shape="tên"` và `window.KIT_SHAPES = {tên: data => […khối]}`.
-  Đổi bài: `Kit.content.blocks(khối)`, `Kit.mount(root)`, `Kit.toc.rebuild()`. Mẫu: `pages/probability-statistics.html`.
+  Đổi bài: `Kit.content.blocks(khối)`, `Kit.mount(root)`, `Kit.toc.rebuild()`. JS dựng thêm phần ở đầu bài thì gắn `.k-wait` cho mount tới khi xong. Mẫu: `pages/probability-statistics.html`.
 - Tải lỗi (thiếu file, JSON hỏng): trang hiện khung đỏ "Content not loaded", console có lỗi.
 - Xong phát `k:content-ready {mount, data}`. Mở bằng `#neo`: kit canh lại đích sau khi dựng.
 - `<title>`, `<meta name="description">` vẫn ở `<head>` của HTML (cần có trước khi JS chạy).
@@ -84,6 +84,20 @@ Demo: [kit.html#shell](kit.html#shell)
 → `section.k-section#intuition > div.k-section__head > (span.k-level.k-level--1 "Basics") + h2[data-toc]`, rồi các khối.
 `level` 1/2/3 = Basics/Deeper/Expert (bỏ thì không có nhãn; `levelLabel` đổi chữ). `titleId`: id cho h2.
 
+### `part` <!-- #part -->
+
+Demo: [kit.html#part](kit.html#part)
+
+Gom vài `section` của trang dài (từ 8 section trở lên) thành một phần có tên.
+
+```json
+{"type": "part", "id": "part-look", "title": "Look at the data", "desc": "Một dòng là gì, file có gì.", "blocks": [ …section… ]}
+```
+→ `div.k-part#id[data-title] > div.k-part__head (span.k-part__n "Part 1 of 5" + span.k-segs + p.k-part__title + p.k-part__desc)`, rồi các section.
+Số thứ tự kit tự điền. Tên phần không phải tiêu đề: h2 của section giữ nguyên cấp. Mục lục bên hiện tên phần giữa các mục.
+Mục lục trong trang, đặt ngay sau TL;DR: `{"type": "el", "tag": "nav", "attrs": {"data-k-index": "", "aria-label": "Sections by part", "style": "--k-index-reserve: 230px; --k-index-reserve-narrow: 460px"}}`
+(hai chiều cao giữ chỗ: máy tính, ≤ 640px).
+
 ### `hero` <!-- #hero -->
 
 Demo: [kit.html#hero](kit.html#hero)
@@ -95,7 +109,7 @@ Demo: [kit.html#hero](kit.html#hero)
  "actions": [ …khối… ]}
 ```
 → `header.k-hero > p.k-eyebrow (span · span.k-meta__sep · span) + h1[lang=en] + p.k-hero__vi + p.k-hero__lead + div.k-meta
-(span.k-stars[data-stars][data-label], span[data-k-readtime], span…) + div.k-hero__actions`. `titleLang` đổi `lang` của h1.
+(span.k-stars[data-stars][data-label], span[data-k-readtime], span…) + div.k-hero__actions`. `titleLang` đổi `lang` của h1. `blocks`: hình đứng cuối hero, ví dụ `units`.
 
 ### `tldr` <!-- #tldr -->
 
@@ -132,7 +146,27 @@ Demo: [kit.html#blocks](kit.html#blocks) · [kit.html#flow](kit.html#flow) · [k
 
 - `compare`: hai hoặc ba khối. Không có bên đúng, bên sai thì bỏ `kind`.
 - `flow`, `numbered`: `true` đánh số 01, 02…; `false` không đánh. Bỏ trống: đánh số khi có `arrows` và tên bước không bắt đầu bằng số (năm, số thứ tự).
-- `flow` bốn bước, có bước dài hơn 120 ký tự: kit tự xếp 2 × 2 (`.k-flow--pairs`).
+- `flow` bốn bước, có bước dài hơn 120 ký tự: không mũi tên thì kit xếp 2 × 2 (`.k-flow--pairs`); có `arrows` thì một cột, mũi tên xuống (`.k-flow--rows`).
+
+### `think` <!-- #think -->
+
+Demo: [kit.html#think](kit.html#think)
+
+```json
+{"type": "think", "items": [{"kind": "ask", "text": "Điền trung bình vào ô trống nhé?"}, {"kind": "think", "text": "Trống nghĩa là **không biết**."}, {"kind": "decide", "text": "Để trống."}]}
+```
+→ `ol.k-think > li.k-think__ask|think|see|decide > span.k-think__label + p`. Nhãn theo `<html lang>` (Tự hỏi, Nghĩ, Thấy, Quyết); `label` đổi nhãn của một bước.
+
+### `units` <!-- #units -->
+
+Demo: [kit.html#units](kit.html#units)
+
+```json
+{"type": "units", "cols": 17, "label": "85 cột của file", "runs": [["ok", 4], ["bad", 1], ["ok", 1]],
+ "groups": [{"tone": "ok", "label": "Giữ", "note": "tỷ số, đội, ngày"}, {"tone": "bad", "label": "Bỏ"}], "caption": "Mỗi ô là một cột."}
+```
+→ `figure.k-units > div.k-units__in > div.k-units__fit > div.k-units__grid[role=img] > i[data-tone]…` + `ul.k-units__key > li > b + span + small`, `figcaption`.
+`runs`: `[tone, số ô]` theo thứ tự ô; số đếm mỗi nhóm tự cộng. `tone`: `ok`, `bad`, `warn`, `leak`, `mute`.
 
 ### `math`, `formula` <!-- #formula #math -->
 
@@ -165,10 +199,11 @@ Demo: [kit.html#sheet](kit.html#sheet)
 | `sheet` | bỏ thì không bọc khung sheet: bảng được bọc `div.k-tablewrap[data-k-scroll-x]` (cuộn ngang trên điện thoại, có dấu mờ báo còn nội dung). `"flow"` → `.k-sheet--flow` |
 | `sheetStyle` | vd. `"--k-sheet-max: 50vh"`: khung cuộn dọc. Không đặt: bảng chỉ dài hơn khung một chút thì hiện hết, bảng trong khối gập hiện hết |
 | `num` | chỉ số cột (từ 0) mang `.num` ở cả `th` và `td` |
-| `variants` | `compact`, `sticky-col`, `nowrap`, `stack` |
+| `variants` | `compact`, `sticky-col`, `nowrap`; `roomy`: cột đầu, cột cuối rộng ít nhất 104px trên điện thoại; `stack`: ≤ 640px mỗi hàng thành một thẻ, nhãn ô lấy từ `head` (bảng chữ từ 4 cột) |
 | `head` | một hàng; nhiều hàng thì mảng các mảng |
 
 - Ô: chuỗi, hoặc `{text | blocks, value → data-value, num (đè cột), th: true (ô tiêu đề trong tbody), colspan, rowspan, label → data-label, sort → data-sort}`.
+- Ô ngắn là mã, khoảng năm, tỷ số (`BQ-1`, `2000-01`, `7–2`, tối đa 20 ký tự) tự không bẻ dòng (`.k-cell-code`).
 - `mark` trên ô: tô chỗ sai trong bảng tĩnh. `bad` (sai, ✗), `warn` (đáng ngờ, !), `leak` (biết trước tương lai, »), `miss` (trống), `ok` (đúng, ✓).
   Cần bấm để xem vì sao, hoặc so trước và sau khi sửa: [`data-check`](#data-check).
 - Hàng: mảng ô, hoặc `{cells, hl: true}` → `tr.is-hl` (đang nói tới), `{cells, bad: true}` → `tr.is-bad` (sai; trong ô vẫn ghi chữ hoặc ✗).

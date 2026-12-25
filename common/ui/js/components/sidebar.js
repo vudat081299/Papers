@@ -153,7 +153,7 @@ Kit.define('sidebar', function (Kit) {
   }
 
   /* ---------- lọc danh sách link ---------- */
-  function fold(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase(); }
+  function fold(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, ' '); }
   function finder(el) {
     var hint = el.getAttribute('data-k-filter'), only = el.getAttribute('data-k-filter-key'), body = Kit.$('.k-sidebar__body', el);
     if (!hint || !body || Kit.$('.k-sidenav__find', el)) return;
@@ -170,7 +170,11 @@ Kit.define('sidebar', function (Kit) {
         (function walk(box, above) {
           return Array.prototype.reduce.call(box.children, function (any, li) {
             var sub = Kit.$(':scope > ul', li), t = above + ' ' + text(li), show;
-            if (sub) show = walk(sub, t);
+            if (sub) {
+              show = walk(sub, t);
+              var btn = Kit.$(':scope > [aria-expanded]', li);      // đang lọc thì nhóm nào cũng mở; thôi lọc thì về như cũ
+              if (btn) btn.setAttribute('aria-expanded', String(on || !sub.hidden));
+            }
             else { show = (!core || li.hasAttribute('data-key')) && words.every(function (w) { return t.indexOf(w) >= 0; }); total++; if (show) hits++; }
             li.hidden = !show;
             return any || show;

@@ -6,7 +6,7 @@
   'use strict';
   var stopAt = 0, target = null, ro = null;
   function find() {
-    var id = decodeURIComponent(location.hash.slice(1));
+    var id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* hash hỏng */ }
     return id ? document.getElementById(id) || document.getElementsByName(id)[0] || null : null;
   }
   function offset(el) {

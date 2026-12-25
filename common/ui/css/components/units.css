@@ -1,0 +1,39 @@
+/* DẢI Ô ĐƠN VỊ — mỗi ô vuông là một thứ đếm được (một cột, một người, một ngày), màu theo nhóm; chú giải kèm số đếm. Chỉ CSS.
+   figure.k-units[style="--cols: 17"] > div.k-units__in > div.k-units__fit > div.k-units__grid[role=img][aria-label] > i[data-tone]…
+     + ul.k-units__key > li[data-tone] > b (số đếm) + span (tên nhóm) + small   ·   figcaption
+   data-tone: ok (tô đặc) · bad (tô đặc, dấu ✗) · warn (dấu –) · leak (nền nhạt, viền) · mute (xám). Mỗi nhóm một tone; dáng ô cũng khác nhau nên không chỉ dựa vào màu.
+   --cols: số ô mỗi hàng. --k-unit: cỡ ô lớn nhất (22px). Ô, khe luôn là số nguyên điểm ảnh, phần dư nằm ở lề phải. */
+.k-units { --cols: 10; --k-unit: 22px; --gap: round(up, 3px, var(--px)); margin: var(--s5) 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: linear-gradient(var(--viz-bg), var(--viz-bg-2)); box-shadow: var(--shadow-1); }
+.k-units__in { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4) var(--s6); padding: var(--s5); }
+.k-units__fit { flex: 0 1 calc(var(--cols) * (var(--k-unit) + var(--gap)) - var(--gap)); min-width: 0; container-type: inline-size; }
+.k-units__grid { --u: min(var(--k-unit), round(down, (100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols), var(--px))); display: grid; grid-template-columns: repeat(var(--cols), var(--u)); grid-auto-rows: var(--u); gap: var(--gap); }
+.k-units [data-tone] { --m: var(--ink-3); --m-bg: var(--line); --m-line: var(--line); --m-mark: none; }
+.k-units [data-tone=ok] { --m: var(--accent-strong); --m-bg: var(--c1); --m-line: var(--c1); }
+.k-units [data-tone=bad] { --m: var(--danger); --m-bg: var(--c2); --m-line: var(--c2); --m-mark: var(--mk-cross); }
+.k-units [data-tone=warn] { --m: var(--warn); --m-bg: var(--c4); --m-line: var(--c4); --m-mark: var(--mk-dash); }
+.k-units [data-tone=leak] { --m: var(--analogy); --m-bg: color-mix(in srgb, var(--analogy) 16%, var(--viz-bg)); --m-line: color-mix(in srgb, var(--analogy) 50%, var(--viz-bg)); }
+.k-units__grid > i, .k-units__key > li::before {
+  display: grid; place-items: center; box-sizing: border-box; border: 1px solid var(--m-line); border-radius: var(--r-2xs); background: var(--m-bg);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; transition: opacity var(--dur) var(--ease);
+}
+.k-units__grid > i:is([data-tone=bad], [data-tone=warn])::before { content: ""; width: 70%; height: 70%; background: var(--viz-bg); -webkit-mask: var(--m-mark) center / contain no-repeat; mask: var(--m-mark) center / contain no-repeat; }
+.k-units__key { display: grid; flex: 1 1 190px; gap: var(--s3); margin: 0; padding: 0; list-style: none; }
+.k-units__key > li { display: grid; grid-template-columns: 14px auto minmax(0, 1fr); align-items: baseline; column-gap: var(--s2); margin: 0; }
+.k-units__key > li::before { content: ""; grid-area: 1 / 1; align-self: center; width: 14px; height: 14px; }
+.k-units__key > li:is([data-tone=bad], [data-tone=warn])::after { content: ""; grid-area: 1 / 1; place-self: center; width: 10px; height: 10px; background: var(--viz-bg); -webkit-mask: var(--m-mark) center / contain no-repeat; mask: var(--m-mark) center / contain no-repeat; }
+.k-units__key b { min-width: 2ch; color: var(--m); font: 700 var(--fs-h2)/1 var(--display); font-variant-numeric: tabular-nums; text-align: right; }
+.k-units__key span { color: var(--ink); font-size: var(--fs-md); font-weight: 600; line-height: 1.35; }
+.k-units__key small { grid-column: 3; color: var(--ink-3); font-size: 13px; line-height: 1.4; }
+.k-units > figcaption { padding: var(--s3) var(--s5); border-top: 1px solid var(--line-2); color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
+.k-units > figcaption p { margin: 0; color: inherit; font-size: inherit; }
+/* Rê vào một dòng chú giải: nhóm ấy nổi lên trong dải. */
+@media (hover: hover) {
+  .k-units:has(li[data-tone=ok]:hover) i:not([data-tone=ok]), .k-units:has(li[data-tone=bad]:hover) i:not([data-tone=bad]), .k-units:has(li[data-tone=warn]:hover) i:not([data-tone=warn]),
+  .k-units:has(li[data-tone=leak]:hover) i:not([data-tone=leak]), .k-units:has(li[data-tone=mute]:hover) i:not([data-tone=mute]) { opacity: .22; }
+}
+@media (max-width: 640px) {
+  .k-units__in { display: grid; grid-template-columns: minmax(0, 1fr); padding: var(--s4); }
+  .k-units__key { gap: var(--s2); }
+  .k-units > figcaption { padding-inline: var(--s4); }
+}
+.k-hero > .k-units { margin: var(--s5) 0 0; }

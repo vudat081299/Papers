@@ -23,6 +23,8 @@
 @media (pointer: coarse) {
   .term, abbr[data-tip] { position: relative; }
   .term::after, abbr[data-tip]::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, var(--h-touch)); height: var(--h-touch); transform: translate(-50%, -50%); }
+  /* Hàng cuối của bảng: vùng chạm mọc lên trên, không thò khỏi đáy khung cuộn. */
+  .k-table tr:last-child :is(.term, abbr[data-tip])::after { top: auto; bottom: -8px; transform: translateX(-50%); }
 }
 .k-tip__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s2); margin-bottom: 4px; }
 .k-tip__en { color: var(--ink); font-weight: 650; }

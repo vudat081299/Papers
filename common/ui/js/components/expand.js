@@ -17,7 +17,7 @@ Kit.define('expand', function (Kit) {
   }
   function all(open, b) { list(b).forEach(function (d) { d.open = open; }); sync(); }
   function reveal() {
-    var id = decodeURIComponent(location.hash.slice(1));
+    var id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* hash hỏng */ }
     var t = id && document.getElementById(id);
     if (!t) return;
     var d = t.closest('details'), changed = false;

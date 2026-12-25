@@ -72,7 +72,9 @@ Kit.define('table-sheet', function (Kit) {
         if (th.getAttribute('data-sort') === 'none') return;
         var mode = th.getAttribute('data-sort') || (th.classList.contains('num') || rows.every(function (r) { var c = r.cells[col]; return !c || !c.textContent.trim() || !isNaN(parseFloat(c.textContent.replace(/[ ,_%]/g, ''))); }) ? 'num' : 'text');
         var btn = Kit.h('button', { class: 'k-sort', type: 'button' });
-        while (th.firstChild) btn.appendChild(th.firstChild);
+        var label = Kit.h('span');                            // một ô flex: tiêu đề có công thức, .k-nb không bị tách rời hay đảo thứ tự
+        while (th.firstChild) label.appendChild(th.firstChild);
+        btn.appendChild(label);
         named(btn);
         th.appendChild(btn);
         th.setAttribute('aria-sort', 'none');

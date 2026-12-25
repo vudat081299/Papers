@@ -4,6 +4,7 @@
      <div class="k-toc-layout k-toc-layout--framed"><div class="k-toc-layout__main" id="notes">…</div><aside class="k-toc" data-k-toc data-k-toc-for="notes"></aside></div>
      Vùng cuộn riêng thì đo và cuộn đúng vùng ấy, địa chỉ trang không đổi. Khung hẹp: vòng % ở góc khung mở tấm đáy.
    data-k-toc="h2": chỉ h2. Có sẵn <ol> trong aside: danh sách viết tay, link #id tới phần tử bất kỳ, <ol> lồng là mục con. data-title: đổi chữ "On this page".
+   data-k-toc-fold: chỉ hiện h3 của h2 đang đọc (trang có nhiều mục con). Trang có .k-part: tên phần thành nhãn nhỏ giữa các mục.
    Có details.k-details thì thêm nút Expand all.
    Trong cột trái (aside.k-sidebar[data-k-page="toc"]): cùng tiêu đề, dựng thành nhóm gập được; ô của lưới gallery đứng dưới tiêu đề của nó.
    Xuất: Kit.toc.rebuild(vùng?), refresh(). vùng: phần tử hoặc id; bỏ trống là mục lục của trang. */
@@ -47,12 +48,17 @@ Kit.define('toc', function (Kit) {
       t.heads = headings(t, root);
       name(t.heads, !t.region);
       // Scroll-spy đo đúng phần tử link nhảy tới: section (khi link trỏ id của section) hoặc chính tiêu đề.
-      t.marks = t.heads.map(function (h) { return (h.dataset.kTarget && document.getElementById(h.dataset.kTarget)) || h; });
+      // Section đầu của một phần (.k-part) tính từ dải nhãn của phần: nhảy tới phần thì section ấy sáng.
+      t.marks = t.heads.map(function (h) { var m = (h.dataset.kTarget && document.getElementById(h.dataset.kTarget)) || h; return m.matches('.k-part > .k-part__head + .k-section') ? m.parentNode : m; });
       if (t.side) { column(t, root); return true; }
-      items = t.heads.map(function (h) { return { href: href(h), text: label(h), sub: h.tagName === 'H3' }; });
+      items = t.heads.map(function (h) { var p = h.closest('.k-part'); return { href: href(h), text: label(h), sub: h.tagName === 'H3', part: p && p.getAttribute('data-title') }; });
     }
-    var list = Kit.h('ol', { class: 'k-toc__list' }), title = box.getAttribute('data-title') || Kit.t('On this page');
-    items.forEach(function (x) { list.appendChild(Kit.h('li', null, Kit.h('a', { href: x.href, class: x.sub ? 'is-sub' : null }, x.text))); });
+    var list = Kit.h('ol', { class: 'k-toc__list' }), title = box.getAttribute('data-title') || Kit.t('On this page'), part = null;
+    items.forEach(function (x) {
+      if (x.part && x.part !== part) list.appendChild(Kit.h('li', { class: 'k-toc__part', lang: 'en' }, x.part));
+      part = x.part;
+      list.appendChild(Kit.h('li', null, Kit.h('a', { href: x.href, class: x.sub ? 'is-sub' : null }, x.text)));
+    });
     box.innerHTML = '';
     box.setAttribute('aria-label', title);
     if (box.tagName !== 'NAV') box.setAttribute('role', 'navigation');
@@ -126,6 +132,8 @@ Kit.define('toc', function (Kit) {
         if (i === cur) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
       });
     });
+    if (!t.region && t.box.hasAttribute('data-k-toc-fold')) fold(t.links, cur);
+    more(t.box);
     // Mục lục dài hơn màn: cuộn nó theo để mục đang đọc luôn thấy được.
     var a = t.links[cur], box = a && a.closest('.k-toc');
     if (box && box.scrollHeight > box.clientHeight) {
@@ -133,6 +141,14 @@ Kit.define('toc', function (Kit) {
       if (r.top < b.top + 24 || r.bottom > b.bottom - 24) box.scrollTop += r.top - b.top - box.clientHeight / 3;
     }
   }
+  /* data-k-toc-fold: h3 của h2 đang đọc thì hiện, h3 của h2 khác thì cất. */
+  function fold(links, cur) {
+    var h = cur, top = -1;
+    while (h > 0 && links[h].classList.contains('is-sub')) h--;
+    links.forEach(function (a, i) { var sub = a.classList.contains('is-sub'); if (!sub) top = i; a.parentNode.classList.toggle('is-folded', sub && top !== h); });
+  }
+  /* Còn mục bên dưới mép: mờ dần ở đáy (toc.css). */
+  function more(box) { box.classList.toggle('is-more', box.scrollHeight - box.scrollTop - box.clientHeight > 8); }
   function later(t) { if (!t.raf) t.raf = requestAnimationFrame(function () { t.raf = 0; spy(t); }); }
 
   /* ---------- tấm đáy ---------- */
@@ -200,6 +216,8 @@ Kit.define('toc', function (Kit) {
         main = make(box);
         if (main) {
           addEventListener('scroll', function () { later(main); }, { passive: true });
+          box.addEventListener('scroll', function () { more(box); }, { passive: true });
+          addEventListener('resize', function () { later(main); });
           spy(main);
           Kit.on('gallery', function (d) { if (main.side && d.open) { seen = find(main, '#' + d.id); spy(main); } });
         }

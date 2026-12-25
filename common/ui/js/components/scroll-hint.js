@@ -18,11 +18,16 @@ Kit.define('scroll-hint', function (Kit) {
     if (!over) el.removeAttribute(attr);
     else el.setAttribute(attr, pos <= 1 ? 'start' : pos >= max - 1 ? 'end' : 'mid');
   }
+  /* Tràn dọc của bảng tính theo chiều cao <table>: scrollHeight gồm cả vùng chạm trong suốt của .term thò khỏi hàng cuối. */
+  function overY(el) {
+    var t = el.classList.contains('k-sheet__scroll') && el.firstElementChild;
+    return t && t.tagName === 'TABLE' ? Math.ceil(t.getBoundingClientRect().height) - el.clientHeight : el.scrollHeight - el.clientHeight;
+  }
   /* Đo lúc chưa có .is-fit rồi mới quyết, nên đổi bề rộng màn thì kết quả vẫn đúng. */
   function fit(el) {
     if (getComputedStyle(el).getPropertyValue('--k-sheet-max').trim()) return;
     el.classList.remove('is-fit');
-    var d = el.scrollHeight - el.clientHeight;
+    var d = overY(el);
     if (d > 1 && d <= FIT) el.classList.add('is-fit');
   }
   function check(el, moved) {
@@ -30,7 +35,7 @@ Kit.define('scroll-hint', function (Kit) {
     var sheet = el.classList.contains('k-sheet__scroll');
     if (sheet && moved !== true) fit(el);
     mark(el, 'k-scrollx', 'data-k-at', Math.abs(el.scrollLeft), el.scrollWidth - el.clientWidth);
-    if (sheet || el.tagName === 'PRE') mark(el, 'k-scrolly', 'data-k-at-y', el.scrollTop, el.scrollHeight - el.clientHeight);
+    if (sheet || el.tagName === 'PRE') mark(el, 'k-scrolly', 'data-k-at-y', el.scrollTop, overY(el));
   }
   function watchChild(el) {
     var c = el.firstElementChild;

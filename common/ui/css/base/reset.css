@@ -34,8 +34,10 @@ img, svg, canvas, video { max-width: 100%; }
 :focus { outline: none; }
 :focus-visible { outline: var(--ring-w) solid var(--ring); outline-offset: var(--ring-gap); }
 html.k-pointer :focus-visible { outline: none; }
+h1[tabindex="-1"]:focus-visible { outline: none; }     /* tiêu đề nhận focus bằng JS sau khi đổi bài, không phải chỗ bấm */
 summary { list-style: none; }
 summary::-webkit-details-marker { display: none; }
+.k-nb { white-space: nowrap; }   /* cụm có dấu nối trước chữ số (GPT-3, 5–6): content.js tự gắn */
 .k-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .k-skip {
   position: absolute; left: var(--s3); top: -100px; z-index: 100;

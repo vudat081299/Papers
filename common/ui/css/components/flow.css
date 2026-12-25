@@ -1,11 +1,11 @@
 /* LUỒNG BƯỚC (pipeline) — ngang trên máy tính, dọc trên điện thoại; .is-on tô bước đang nói tới.
    Tên bước là <b> đứng đầu li; <b> giữa câu là chữ đậm thường. Chữ của bước không có tên: bọc trong <span>.
-   .k-flow--pairs: hai cột (4 bước chữ dài). .k-flow--plain: không đánh số 01, 02… (kit tự gắn cả hai khi dựng từ JSON). */
+   Bốn bước chữ dài: .k-flow--pairs hai cột (không mũi tên), .k-flow--rows một cột (có mũi tên). .k-flow--plain: không đánh số 01, 02… (kit tự gắn cả ba khi dựng từ JSON). */
 .k-flow {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s2);
   margin: var(--s5) 0; padding: 0 !important; list-style: none; counter-reset: k-flow;
 }
-/* Bốn bước: 4 cột hoặc 2×2, không bao giờ 3 + 1. */
+/* Bốn bước, không mũi tên: 4 cột hoặc 2×2, không bao giờ 3 + 1. */
 .k-flow:where(:has(> :nth-child(4):last-child)) { grid-template-columns: repeat(auto-fit, minmax(max(140px, min(45%, (640px - 100%) * 999)), 1fr)); }
 .k-flow--pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-flow > li {
@@ -30,18 +30,17 @@
   width: var(--s5); height: 20px; transform: translateY(-50%); background: var(--line-strong);
   -webkit-mask: var(--k-arrow) center / 16px no-repeat; mask: var(--k-arrow) center / 16px no-repeat;
 }
-/* Hai cột: từ ô cuối hàng sang ô đầu hàng dưới có mũi tên chéo ở giữa (cùng hình, xoay 135°). */
-@media (min-width: 641px) {
-  .k-flow--arrows.k-flow--pairs { row-gap: var(--s5); }
-  .k-flow--arrows.k-flow--pairs > li:nth-child(even):not(:last-child)::after { top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: calc(var(--s5) / -2); height: var(--s5); transform: translateX(-50%) rotate(135deg); }
+/* Bốn bước có mũi tên không xếp 2 × 2 (thứ tự đọc bị gãy): khung < 640px thì một cột, ô rộng hơn 320px nghĩa là đang một cột → mũi tên xuống. */
+.k-flow--arrows:where(:has(> :nth-child(4):last-child)) { row-gap: var(--s5); grid-template-columns: repeat(auto-fit, minmax(max(140px, min(100%, (640px - 100%) * 999)), 1fr)); }
+.k-flow--arrows:has(> :nth-child(4):last-child) > li { container-type: inline-size; }
+@container (min-width: 320px) {
+  .k-flow--arrows > li:nth-child(-n+3):nth-last-child(n+2)::after { top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: 50%; height: var(--s5); transform: translateX(-50%) rotate(90deg); }
 }
-/* Bốn bước tự xếp 2 × 2 (khung < 640px, ô rộng > 180px): cùng mũi tên chéo. */
-@media (min-width: 641px) and (max-width: 760px) {
-  .k-flow--arrows:not(.k-flow--pairs):has(> :nth-child(4):last-child) { row-gap: var(--s5); }
-  .k-flow--arrows:not(.k-flow--pairs):has(> :nth-child(4):last-child) > li { container-type: inline-size; }
-  @container (min-width: 180px) {
-    .k-flow--arrows:not(.k-flow--pairs) > li:nth-child(2):nth-last-child(3)::after { top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: calc(var(--s5) / -2); height: var(--s5); transform: translateX(-50%) rotate(135deg); }
-  }
+/* Một cột, tên bước bên trái, chữ bên phải: gọn hơn thẻ rộng chỉ có hai dòng chữ. */
+.k-flow--arrows.k-flow--rows { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 641px) {
+  .k-flow--rows > li { display: flow-root; padding-left: 176px; }
+  .k-flow--rows > li > b:first-child { float: left; width: 144px; margin: 0 0 0 -160px; }
 }
 @media (max-width: 640px) {
   .k-flow { grid-template-columns: minmax(0, 1fr); }

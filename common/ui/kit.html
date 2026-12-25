@@ -262,6 +262,7 @@
                     <tr><td><code>data-k-toc-for="id"</code></td><td>Mục lục riêng của một vùng; bao nhiêu cái cũng được.</td></tr>
                     <tr><td><code>.k-toc-layout--framed</code></td><td>Khung có viền, cao <code>--k-toc-h</code> (400px). Hẹp hơn 560px thì thành vòng % mở tấm đáy.</td></tr>
                     <tr><td><code>data-k-toc="h2"</code></td><td>Chỉ lấy h2.</td></tr>
+                    <tr><td><code>data-k-toc-fold</code></td><td>Chỉ hiện h3 của h2 đang đọc, cho mục lục dài hơn một màn.</td></tr>
                     <tr><td><code>&lt;ol&gt;</code> trong <code>aside</code></td><td>Danh sách viết tay, link tới <code>id</code> bất kỳ; <code>&lt;ol&gt;</code> lồng là mục con.</td></tr>
                     <tr><td><code>data-title="…"</code></td><td>Đổi dòng "On this page".</td></tr>
                     <tr><td><code>data-toc="…"</code></td><td>Trên tiêu đề: tên ngắn trong mục lục.</td></tr>
@@ -374,6 +375,7 @@
                   <tbody>
                     <tr><td><code>data-k-page</code></td><td>Cột của cả trang: <code>course</code>, <code>toc</code>, hoặc trống khi viết tay. Phím Ctrl / ⌘ + B.</td></tr>
                     <tr><td><code>ul.k-sidenav</code></td><td>Danh sách link; <code>data-n</code> số, <code>data-sep</code> vạch ngăn, <code>data-k-fold</code> nhóm gập được.</td></tr>
+                    <tr><td><code>data-k-filter="…"</code>, <code>data-k-filter-key="Core only"</code></td><td>Cột của trang: ô lọc danh sách; thêm nút chỉ hiện mục trọng tâm <code>li[data-key]</code>.</td></tr>
                     <tr><td><code>.k-sidebar-layout--framed</code></td><td>Khung có viền, cao <code>--k-sidebar-h</code> (440px).</td></tr>
                     <tr><td><code>.k-sidebar-layout--page</code></td><td>Cột dính dưới thanh trên, trong khung tự viết.</td></tr>
                     <tr><td><code>data-k-sidebar="hide"</code></td><td>Thu gọn thì ẩn hẳn; mặc định còn một thanh hẹp.</td></tr>
@@ -486,8 +488,33 @@
                 </table></div></div>
                 <p><a href="kit-reference.html#tree" lang="en">Full API reference</a></p>
               </template>
+              <template id="part" data-title="Part" data-thumb="part" data-keywords="phan chuong gom nhom section trang dai chia phan part 1 of 5 danh so phan">
+                <p>Gom vài section của trang dài thành một phần có tên, có số thứ tự. Dùng khi trang có từ 8 section trở lên.</p>
+                <div class="k-specimen" data-files="css/base/layout.css · js/components/content.js">
+                  <div>
+                    <div class="k-part" data-title="Look at the data">
+                      <div class="k-part__head"><span class="k-part__n">Part 1 of 2</span><span class="k-segs k-part__segs" style="--n: 2" aria-hidden="true"><i class="is-good"></i><i></i></span><p class="k-part__title" lang="en">Look at the data</p><p class="k-part__desc">Một dòng là gì, file có gì.</p></div>
+                      <section class="k-section"><div class="k-section__head"><h2 lang="en">One row</h2></div><p>Mỗi dòng là một trận đấu.</p></section>
+                      <section class="k-section"><div class="k-section__head"><h2 lang="en">Missing values</h2></div><p>Bảy trên mười ô của cột này trống.</p></section>
+                    </div>
+                    <div class="k-part" data-title="Build a model">
+                      <div class="k-part__head"><span class="k-part__n">Part 2 of 2</span><span class="k-segs k-part__segs" style="--n: 2" aria-hidden="true"><i class="is-good"></i><i class="is-good"></i></span><p class="k-part__title" lang="en">Build a model</p><p class="k-part__desc">Chọn mốc so sánh rồi mới train.</p></div>
+                      <section class="k-section"><div class="k-section__head"><h2 lang="en">Baseline</h2></div><p>Luôn đoán đội nhà thắng.</p></section>
+                    </div>
+                  </div>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Markup</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>{"type": "part"}</code></td><td>Khối JSON: kit dựng dải nhãn, tự đánh số và tô các đoạn.</td></tr>
+                    <tr><td><code>.k-part[id][data-title]</code></td><td>Tên phần hiện giữa các mục của mục lục bên, và trong Section index.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#part" lang="en">Full API reference</a></p>
+              </template>
               <template id="section-index" data-title="Section index" data-thumb="section-index" data-keywords="muc luc dau trang overview tong quan tiles">
-                <p>Đứng đầu trang dài, cho thấy cả trang có những nhóm nào. Dựng từ các <code>.k-section--group</code>; hình lấy từ <code>data-thumb</code> của nhóm.</p>
+                <p>Đứng đầu trang dài, cho thấy cả trang có những nhóm nào. Dựng từ các <code>.k-section--group</code>, hoặc các phần <code>.k-part</code> của bài dài; hình lấy từ <code>data-thumb</code> của nhóm.</p>
                 <div class="k-specimen" data-files="css/components/section-index.css · js/components/section-index.js">
                   <div class="k-variant k-variant--stack" data-label="Tiles, with thumbnails">
                     <nav data-k-index="tiles" aria-label="Components, tiles"></nav>
@@ -603,6 +630,27 @@
                   <dl class="k-defs"><dt lang="en">Policy</dt><dd>Quy tắc chọn hành động (ở đây: chính LLM).</dd><dt lang="en">Reward</dt><dd>Điểm thưởng cho một câu trả lời.</dd></dl>
                 </div>
                 <p><a href="kit-reference.html#text" lang="en">Full API reference</a></p>
+              </template>
+              <template id="think" data-title="Train of thought" data-thumb="think" data-keywords="dong suy nghi tu hoi nghi thay quyet dinh reasoning decision question vi sao quyet dinh ke chuyen">
+                <p>Kể các bước suy nghĩ dẫn tới một quyết định, có đường nối: tự hỏi, nghĩ hoặc thấy, rồi quyết. Việc phải làm theo thứ tự thì dùng Flow hoặc Stepper.</p>
+                <div class="k-specimen" data-files="css/components/think.css">
+                  <ol class="k-think">
+                    <li class="k-think__ask"><span class="k-think__label">Tự hỏi</span><p>Điền trung bình vào ô trống nhé?</p></li>
+                    <li class="k-think__see"><span class="k-think__label">Thấy</span><p>Bảy trên mười ô của cột này trống.</p></li>
+                    <li class="k-think__think"><span class="k-think__label">Nghĩ</span><p>Trống nghĩa là không biết, khác với bằng 0. Điền vào là bịa số.</p></li>
+                    <li class="k-think__decide"><span class="k-think__label">Quyết</span><p>Để trống.</p></li>
+                  </ol>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Class</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>.k-think__ask</code></td><td>Câu tự hỏi: chữ to, đậm.</td></tr>
+                    <tr><td><code>.k-think__think</code>, <code>.k-think__see</code></td><td>Điều nghĩ, điều nhìn thấy trong dữ liệu.</td></tr>
+                    <tr><td><code>.k-think__decide</code></td><td>Quyết định: nút tô đặc, chữ đậm.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#think" lang="en">Full API reference</a></p>
               </template>
               <template id="terms" data-title="Term tooltip" data-thumb="terms" data-keywords="chu thich giai nghia hover glossary thuat ngu tooltip">
                 <p>Rê chuột, Tab tới hoặc chạm để xem nghĩa tiếng Việt. Thuật ngữ thiếu trong glossary bị gạch đỏ khi chạy ở máy.</p>
@@ -929,6 +977,32 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                 </div>
                 <p><a href="kit-reference.html#data-check" lang="en">Full API reference</a></p>
               </template>
+              <template id="units" data-title="Unit strip" data-thumb="units" data-keywords="waffle dai o vuong don vi pictogram dem ty le thanh phan phan loai bao nhieu tren tong so isotype">
+                <p>Cho thấy bao nhiêu trên tổng số khi đếm được từng thứ một (cột, người, ngày), tối đa khoảng 200 ô. Số lớn hơn hoặc cần so chính xác thì dùng biểu đồ cột.</p>
+                <div class="k-specimen" data-files="css/components/units.css">
+                  <figure class="k-units" style="--cols: 10">
+                    <div class="k-units__in">
+                      <div class="k-units__fit"><div class="k-units__grid" role="img" aria-label="20 ngày đo: 13 dùng được, 2 hỏng, 5 thiếu"><i data-tone="ok"></i><i data-tone="ok"></i><i data-tone="ok"></i><i data-tone="ok"></i><i data-tone="ok"></i><i data-tone="ok"></i><i data-tone="bad"></i><i data-tone="ok"></i><i data-tone="ok"></i><i data-tone="ok"></i><i data-tone="ok"></i><i data-tone="mute"></i><i data-tone="mute"></i><i data-tone="mute"></i><i data-tone="mute"></i><i data-tone="mute"></i><i data-tone="bad"></i><i data-tone="ok"></i><i data-tone="ok"></i><i data-tone="ok"></i></div></div>
+                      <ul class="k-units__key">
+                        <li data-tone="ok"><b>13</b><span>Dùng được</span></li>
+                        <li data-tone="bad"><b>2</b><span>Máy đo hỏng</span></li>
+                        <li data-tone="mute"><b>5</b><span>Thiếu</span><small>ngày nghỉ</small></li>
+                      </ul>
+                    </div>
+                    <figcaption>Mỗi ô là một ngày đo. Số minh hoạ.</figcaption>
+                  </figure>
+                </div>
+                <h3 lang="en">Reference</h3>
+                <div class="k-sheet k-sheet--flow"><div class="k-sheet__scroll"><table class="k-table k-table--compact">
+                  <thead><tr><th>Attribute</th><th>Effect</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>data-tone</code></td><td><code>ok</code>, <code>bad</code> (✗), <code>warn</code> (–), <code>leak</code> (nền nhạt), <code>mute</code> (xám). Mỗi nhóm một tone.</td></tr>
+                    <tr><td><code>--cols</code></td><td>Số ô mỗi hàng.</td></tr>
+                    <tr><td><code>--k-unit</code></td><td>Cỡ ô lớn nhất, 22px.</td></tr>
+                  </tbody>
+                </table></div></div>
+                <p><a href="kit-reference.html#units" lang="en">Full API reference</a></p>
+              </template>
               <template id="blocks" data-title="Compare" data-thumb="compare" data-alias="compare" data-keywords="so sanh tot xau pros cons versus hai cot">
                 <p>Hai hoặc ba khối cạnh nhau. Dùng <code>__good</code> / <code>__bad</code> khi một bên rõ ràng tốt hơn.</p>
                 <div class="k-specimen" data-files="css/components/compare.css">
@@ -969,7 +1043,7 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                 <p><a href="kit-reference.html#before-after" lang="en">Full API reference</a></p>
               </template>
               <template id="flow" data-title="Flow" data-thumb="flow" data-keywords="luong buoc quy trinh timeline moc thoi gian pipeline process">
-                <p>Chuỗi bước ngắn. Ngang trên máy tính, dọc trên điện thoại; <code>.is-on</code> là bước đang nói tới.</p>
+                <p>Các bước của một quy trình, dòng thời gian, có mũi tên nối: thấy cả chuỗi cùng lúc. Ngang trên máy tính, dọc trên điện thoại; <code>.is-on</code> là bước đang nói tới.</p>
                 <div class="k-specimen" data-files="css/components/flow.css">
                   <div class="k-variant k-variant--stack" data-label="Numbered, with arrows">
                     <ol class="k-flow k-flow--arrows">
@@ -993,6 +1067,14 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                       <li><b>Serve</b>Nén số, giữ KV cache để trả lời nhanh.</li>
                     </ol>
                   </div>
+                  <div class="k-variant k-variant--stack" data-label="One column, longer text in order">
+                    <ol class="k-flow k-flow--arrows k-flow--rows k-flow--plain">
+                      <li><b>Previous</b>Chương trước đổi mỗi token thành một vector.</li>
+                      <li class="is-on"><b>This chapter</b>Attention trộn thông tin giữa các token; Transformer xếp chồng attention và FFN.</li>
+                      <li><b>Next</b>Train kiến trúc này bằng cách đoán token tiếp theo.</li>
+                      <li><b>Later</b>Mỗi token sinh ra đọc lại mọi token trước, nên cần KV cache.</li>
+                    </ol>
+                  </div>
                   <div class="k-variant k-variant--stack" data-label="Timeline, no extra numbers">
                     <ol class="k-flow k-flow--arrows k-flow--plain">
                       <li><b>2012 · AlexNet</b>8 layer</li>
@@ -1004,7 +1086,7 @@ Chữ tài chữ mệnh khéo là ghét nhau.</p></blockquote>
                 <p><a href="kit-reference.html#flow" lang="en">Full API reference</a></p>
               </template>
               <template id="stepper" data-title="Stepper" data-thumb="stepper" data-keywords="tung buoc wizard next previous">
-                <p>Hiện từng bước một; <em lang="en">Show all</em> để đọc liền. Phát sự kiện <code>k:step</code>, ở đây dùng để tô luồng bên dưới.</p>
+                <p>Đi qua các bước, mỗi lần bấm hiện một bước. <em lang="en">Show all</em> để đọc liền. Phát sự kiện <code>k:step</code>, ở đây dùng để tô luồng bên dưới.</p>
                 <div class="k-specimen" data-files="css/components/stepper.css · js/components/stepper.js">
                   <div class="k-stepper" id="demo-stepper" aria-label="RLHF steps">
                     <ol class="k-stepper__steps">

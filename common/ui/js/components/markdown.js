@@ -61,9 +61,20 @@ Kit.define('markdown', function (Kit) {
     });
   }
 
+  /* Code trong ô bảng: không bẻ sau dấu gạch của tên ngắn (--/accent-strong); tên dài hơn 17 chữ và dấu / vẫn bẻ được, bảng không rộng ra. */
+  function hyphens(t) {
+    Kit.$$('td code', t).forEach(function (c) {
+      if (c.children.length || c.textContent.indexOf('-') < 0) return;
+      var parts = c.textContent.split(/([^\s\/]*-[^\s\/]*)/);
+      c.textContent = '';
+      parts.forEach(function (p, i) { if (p) c.appendChild(i % 2 && p.length <= 17 ? Kit.h('span', { class: p.slice(0, 2) === '--' ? 'k-nb k-nb--token' : 'k-nb' }, p) : document.createTextNode(p)); });
+    });
+  }
+
   function tables(frag) {
     Kit.$$('table', frag).forEach(function (t) {
       t.className = 'k-table k-table--compact';
+      hyphens(t);
       var head = t.tHead ? Array.prototype.map.call(t.tHead.rows[0].cells, function (th) { th.setAttribute('scope', 'col'); return th; }) : [];
       var wide = [];
       Array.prototype.forEach.call(t.tBodies, function (b) {
@@ -352,7 +363,11 @@ Kit.define('markdown', function (Kit) {
       return Kit.$$('.k-md__sec', d.mount).some(function (s) { return hit(headText(s.firstElementChild), terms); });
     });
     var heads = [], total = 0, more = 0;
-    Kit.$$('[data-k-md-find]').forEach(function (i) { if (fold(i.value).trim() !== query) i.value = text || ''; });
+    Kit.$$('[data-k-md-find]').forEach(function (i) {
+      if (fold(i.value).trim() !== query) i.value = text || '';
+      var x = i.parentElement && Kit.$('.k-search__clear', i.parentElement);
+      if (x) x.hidden = !i.value;
+    });
     docs.forEach(function (d) {
       var out = { count: 0, more: 0, heads: [] };
       d.mount.classList.toggle('is-filtering', !!terms);
@@ -400,11 +415,12 @@ Kit.define('markdown', function (Kit) {
       var input = Kit.$('[data-k-md-find]');
       if (!input) return;
       if (e.key === 'Escape' && e.target === input && input.value) { e.preventDefault(); input.value = ''; find(''); return; }
-      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || Kit.$('dialog[open]')) return;
+      if (e.key !== '/' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || Kit.$('dialog[open]')) return;
       if (e.target.matches && e.target.matches('input, textarea, select, [contenteditable]')) return;
       e.preventDefault();
       input.focus();
     });
+    Kit.on('search', function (ev) { if (!ev.value && query && ev.input.matches('[data-k-md-find]')) find(''); });   // nút xoá, Esc của .k-search
     addEventListener('hashchange', function () { reveal(hash()); });
     // Link trỏ đúng neo đang có trên địa chỉ: không có hashchange.
     document.addEventListener('click', function (e) {

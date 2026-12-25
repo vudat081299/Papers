@@ -553,6 +553,7 @@ Dùng cho trang dài: danh sách "On this page" bên phải, tô mục đang đ�
 | `data-k-toc-for="id"` | mục lục riêng của phần tử ấy, bao nhiêu cái cũng được; tiêu đề trong đó không vào mục lục của trang |
 | `.k-toc-layout` | hai cột: `.k-toc-layout__main` và `.k-toc`; `--framed`: khung có viền, cao `--k-toc-h` (400px), nội dung cuộn bên trong |
 | `data-k-toc="h2"` | chỉ lấy h2 |
+| `data-k-toc-fold` | chỉ hiện h3 của h2 đang đọc; dùng khi danh sách dài hơn một màn (mục lục của trang) |
 | `<ol>` có sẵn trong `aside` | danh sách viết tay: link `#id` tới phần tử bất kỳ, `<ol>` lồng là mục con |
 | `data-title="…"` | đổi dòng "On this page" |
 | `data-toc="Nhãn ngắn"` trên tiêu đề | đổi chữ trong mục lục |
@@ -584,6 +585,26 @@ Dùng để chia bài thành mục, gắn nhãn độ sâu.
 |---|---|
 | `.k-level--1` / `--2` / `--3` | Basics / Deeper / Expert |
 | `.k-section--group` | nhóm mục lớn của trang dài, vạch đậm trên h2; mục con dùng h3 |
+
+### Part — `layout.css` <!-- #part -->
+
+Demo: [kit.html#part](kit.html#part)
+
+Dùng khi trang dài từ 8 section trở lên: gom vài section thành một phần có tên. Trang JSON dùng khối `part` ([CONTENT-SCHEMA.md](CONTENT-SCHEMA.md#part)), kit tự đánh số.
+
+```html
+<div class="k-part" id="part-look" data-title="Look at the data">
+  <div class="k-part__head"><span class="k-part__n">Part 1 of 2</span><span class="k-segs k-part__segs" style="--n: 2" aria-hidden="true"><i class="is-good"></i><i></i></span>
+    <p class="k-part__title">Look at the data</p><p class="k-part__desc">Một dòng là gì.</p></div>
+  <section class="k-section" id="one-row">…</section>
+</div>
+```
+
+| Markup | Effect |
+|---|---|
+| `div.k-part[id][data-title]` | bọc các section, h2 giữ nguyên cấp; `data-title` hiện giữa các mục của mục lục bên và trong Section index |
+| `.k-part__n`, `.k-part__segs` | số phần và dải đoạn đã tới (`i.is-good`) |
+| `.k-part__title`, `.k-part__desc` | tên phần, một dòng mô tả |
 
 ### Pager — `pager.css`, `pager.js` <!-- #pager -->
 
@@ -962,9 +983,10 @@ Dùng compare để đặt hai, ba khối cạnh nhau; flow cho chuỗi bước,
 | `.k-compare__good`, `.k-compare__bad` | tô viền bên đúng, bên sai |
 | `ol.k-flow` > `li` > `b` tên bước (đứng đầu) + chữ | dãy bước, đánh số 01, 02… |
 | `li.is-on` | bước đang nói |
-| `.k-flow--arrows` | có mũi tên (hai cột thì có mũi tên chéo sang hàng dưới) |
+| `.k-flow--arrows` | có mũi tên; bốn bước thì một hàng hoặc một cột, không xếp 2 × 2 |
 | `.k-flow--plain` | không đánh số (mốc năm, danh sách không theo thứ tự) |
-| `.k-flow--pairs` | hai cột, cho bốn bước chữ dài |
+| `.k-flow--pairs` | hai cột, cho bốn bước chữ dài không mũi tên |
+| `.k-flow--arrows.k-flow--rows` | một cột, tên bước bên trái, mũi tên xuống; cho bốn bước chữ dài có thứ tự |
 
 ### Before / after — `before-after.css`, `before-after.js` <!-- #before-after -->
 
@@ -980,6 +1002,50 @@ Dùng khi hai ảnh cùng góc nhìn: bản đồ hai thời, tranh trước và
 ```
 
 - Kéo, chạm, hoặc phím ← → (thanh trượt thật, `aria-label` là hai nhãn).
+
+### Train of thought — `think.css` (CSS only) <!-- #think -->
+
+Demo: [kit.html#think](kit.html#think)
+
+Dùng khi kể một mạch suy nghĩ dẫn tới quyết định: hỏi, nghĩ hoặc thấy, rồi quyết.
+
+```html
+<ol class="k-think">
+  <li class="k-think__ask"><span class="k-think__label">Tự hỏi</span><p>Điền trung bình vào ô trống nhé?</p></li>
+  <li class="k-think__decide"><span class="k-think__label">Quyết</span><p>Để trống.</p></li>
+</ol>
+```
+
+| Markup | Effect |
+|---|---|
+| `li.k-think__ask` | câu tự hỏi, chữ to và đậm |
+| `li.k-think__think`, `li.k-think__see` | điều nghĩ, điều thấy |
+| `li.k-think__decide` | quyết định, nút tô đặc |
+| `--k-think-dot` | cỡ nút tròn (32px; điện thoại 28px) |
+
+### Unit strip — `units.css` (CSS only) <!-- #units -->
+
+Demo: [kit.html#units](kit.html#units)
+
+Dùng khi muốn thấy bao nhiêu trên tổng số, mỗi ô một thứ đếm được (tối đa khoảng 200 ô).
+
+```html
+<figure class="k-units" style="--cols: 10">
+  <div class="k-units__in">
+    <div class="k-units__fit"><div class="k-units__grid" role="img" aria-label="3 ngày: 2 dùng được, 1 hỏng"><i data-tone="ok"></i><i data-tone="ok"></i><i data-tone="bad"></i></div></div>
+    <ul class="k-units__key"><li data-tone="ok"><b>2</b><span>Dùng được</span></li><li data-tone="bad"><b>1</b><span>Hỏng</span><small>máy đo lỗi</small></li></ul>
+  </div>
+  <figcaption>Mỗi ô là một ngày.</figcaption>
+</figure>
+```
+
+| Attribute | Effect |
+|---|---|
+| `data-tone` | `ok`, `bad` (✗), `warn` (–), `leak` (nền nhạt, có viền), `mute` (xám); mỗi nhóm một tone |
+| `--cols` | số ô mỗi hàng |
+| `--k-unit` | cỡ ô lớn nhất, 22px; khung hẹp thì ô nhỏ lại, luôn là số nguyên điểm ảnh |
+
+Rê vào một dòng chú giải thì nhóm ấy nổi lên.
 
 ### Term tooltip — `term-tooltip.css`, `tooltip.js` <!-- #terms #tooltip -->
 
@@ -1320,7 +1386,7 @@ Dùng cho trang chủ: danh mục mọi page, tìm kiếm, phím tắt.
 - Hình của page (`art`) nằm dưới hàng, bấm cũng mở page; rê vào hàng hoặc hình thì cung vẽ lại từ token đang hỏi. Cung hiện dần qua mask (`.k-hub__pen`):
   đừng đặt dash thẳng lên `.k-hub__arc`, vì `non-scaling-stroke` làm dash lặp lại khi svg phóng to.
 - Tìm: không phân biệt hoa thường và dấu (đ = d), mọi từ phải khớp, trên title, desc, tags, kind, khu, section, subject, `keywords`.
-  Từ dưới 3 chữ cái phải khớp nguyên một từ; không có kết quả thì nới thành đầu từ. Xếp hạng: title, rồi tags / kind / môn / mục, rồi desc, rồi `keywords`.
+  Từ dưới 3 chữ cái phải khớp nguyên một từ; không có kết quả thì nới thành đầu từ. Xếp hạng: title, rồi tags / kind / môn / tên và `keywords` của mục, rồi `keywords` của page, rồi desc.
   Chương của khoá (`course`) chỉ có trong kết quả tìm.
 - Phím: `/`, Ctrl / ⌘ + K vào ô tìm; ↑ ↓ chọn, Enter mở; Esc xoá rồi rời ô; `key` mở page; `v` đổi chế độ xem; `?` mở bảng phím tắt.
   Không chạy khi đang gõ, giữ Ctrl / ⌘ / Alt, bộ gõ đang ghép chữ, phím lặp, hoặc có `<dialog>` đang mở.
@@ -1792,7 +1858,7 @@ Dùng để đọc file `.md` của repo thành trang, không chép nội dung s
 | `data-k-markdown="đường-dẫn.md"` | đường dẫn tính từ trang; cần HTTP |
 | `data-k-md-prefix="json-"` | thêm trước mọi id, khi một trang đọc nhiều file |
 | `data-k-md-source="https://…/blob/main/"` | gốc repo trên web xem mã: link `.md` không được đọc trên trang trỏ tới đó |
-| `input[type=search][data-k-md-find="selector"]` | ô tìm, lọc mọi khối markdown trong `selector`; phím `/` vào ô, Esc xoá |
+| `input[type=search][data-k-md-find="selector"]` | ô tìm, lọc mọi khối markdown trong `selector`; phím `/` vào ô, Esc xoá. Bọc trong `div.k-search[data-k-slash]` để có kính lúp, nút xoá, gợi ý phím |
 | `[data-k-md-status]` | chỗ ghi số mục khớp và link nhảy tới |
 | `[data-k-md-count="id của khối"]` | số mục khớp của một khối (ghi cạnh tên tab) |
 | `.k-mdbar` | thanh dính chứa tab và ô tìm |
@@ -1842,7 +1908,7 @@ Dùng cho trang mẫu của kit (`kit.html`).
 | `data-size="desktop\|tablet\|phone"`, `--k-preview-h` | khổ ban đầu (trống: tự chọn theo bề rộng khung); chiều cao khung |
 | `<html data-k-sandbox>` | trang mẫu trong khung: không ghi `localStorage`, theo theme trang ngoài, link sang trang khác không chạy |
 | `div[data-k-tokens="menu search"][data-kind="icon"]` | biểu tượng của `Kit.icon` |
-| `nav[data-k-index][aria-label]` | mục lục nhóm, dựng từ `section.k-section--group` (h2) và các `section[id]` con (h3), ô gallery |
+| `nav[data-k-index][aria-label]` | mục lục nhóm, dựng từ `section.k-section--group` (h2) và các `section[id]` con (h3), ô gallery; hoặc từ `.k-part[id]` và các section trong nó |
 | `nav[data-k-index="tiles"]` | như trên, mỗi nhóm một ô có hình (`data-thumb` của nhóm) và số mục |
 
 `kit.html` chỉ dùng component của kit: không `<style>`, không class riêng. Thiếu gì thì thêm vào kit.
@@ -1904,7 +1970,7 @@ window.HUB = {
 - `hint`: vài chữ cùng dòng với tên ở chế độ Simple, tối đa 22 ký tự, nói bên trong có gì. `key`: một chữ / số, không trùng, trừ `v`.
 - `short`: tên trên hàng, là một phần của `title`; đứng dưới tên mục, tên môn nên không cần lặp lại chúng. Tìm kiếm và khung mô tả dùng `title`.
 - `keywords` (page, section), `tags`: từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương. `ready: false`: không bấm được, không có phím.
-- `hold`: danh sách ẩn, `{ title: 'Reserved', pages: [{ href, title, hint }] }`. Không vào danh mục, tìm kiếm, số đếm. Hiện ở đầu bảng phím tắt khi mở bằng phím `?`,
+- `hold`: danh sách ẩn, `{ title: 'Reserved', pages: [{ href, title, hint, thumb }] }` (`hint` một câu, `thumb` tên hình trong `ui-thumbs.js` hoặc `gallery-thumbs.js`). Không vào danh mục, tìm kiếm, số đếm. Hiện ở đầu bảng phím tắt khi mở bằng phím `?`,
   hoặc gõ đúng `?` vào ô tìm (điện thoại); mở bằng nút bàn phím thì không. Chỉ là giấu link: ai có URL vẫn mở được.
 - `art`: hình dưới hàng, mỗi mục nhiều nhất một page có. `{ kind: 'attention', tokens: […], from: <chỉ số token đang hỏi>, weights: […], caption: '…' }`
   (`caption` hiện ở chế độ Detailed); loại khác thì thêm hàm vào `ART` của `hub.js`.

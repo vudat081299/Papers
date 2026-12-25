@@ -24,6 +24,7 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 | Table of contents `#toc` | Danh sách "On this page" dựng từ h2 / h3: tô mục đang đọc, chữ sẫm cho mục đã qua, bấm thì cuộn tới |  | `#toc` | `toc.css` |
 | Sidebar `#sidebar` | Hai loại: cột trái của cả trang, và cột trong một khung của bài |  | `#sidebar` | `sidebar.css` |
 | File tree `#tree` | Viết danh sách lồng nhau; mục có ul bên trong là folder | `tree` | `#tree` | `tree.css` |
+| Part `#part` | Gom vài section của trang dài thành một phần có tên, có số thứ tự | `part` | `#part` | `css/base/layout.css` |
 | Section index `#section-index` | Đứng đầu trang dài, cho thấy cả trang có những nhóm nào |  | `#section-index` | `section-index.css` |
 | Pager `#pager` | Cuối trang chương: sang chương trước, chương sau |  | `#pager` | `pager.css` |
 | Footer `#footer` | Trang ngắn thì chân trang vẫn nằm sát đáy màn |  | `#footer` | `footer.css` |
@@ -38,6 +39,7 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 | TL;DR `#tldr` | Đọc xong khối này là đủ ý chính: một câu lớn, tối đa ba gạch | `tldr` | `#callouts` | `callout.css` |
 | Callouts `#callouts` | Sáu loại, mỗi loại một màu và một dấu | `callout` | `#callouts` | `callout.css` |
 | Definitions `#definitions` | Danh sách thuật ngữ và nghĩa, cho vài mục ngắn | `defs` | `#text` | `css/base/elements.css` |
+| Train of thought `#think` | Kể các bước suy nghĩ dẫn tới một quyết định, có đường nối: tự hỏi, nghĩ hoặc thấy, rồi quyết | `think` | `#think` | `think.css` |
 | Term tooltip `#terms` | Rê chuột, Tab tới hoặc chạm để xem nghĩa tiếng Việt |  | `#terms` | `term-tooltip.css` |
 | Expand `#expand` | Đặt ngay sau ý nó mở rộng | `details` | `#expand` | `expand.css` |
 | Formula `#formula` | Viết TeX trong chữ: $…$ trong câu, $$…$$ thành khối | `formula` | `#formula` | `formula.css` |
@@ -53,10 +55,11 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 |---|---|---|---|---|
 | Table `#sheet` | Tiêu đề dính, cột số canh phải | `table` | `#sheet` | `table-sheet.css` |
 | Data check `#data-check` | Bảng dữ liệu có chỗ sai được bôi đỏ | `data-check` | `#data-check` | `js/components/data-check.js` |
+| Unit strip `#units` | Cho thấy bao nhiêu trên tổng số khi đếm được từng thứ một (cột, người, ngày), tối đa khoảng 200 ô | `units` | `#units` | `units.css` |
 | Compare `#blocks` | Hai hoặc ba khối cạnh nhau | `compare` | `#blocks` | `compare.css` |
 | Before / after `#before-after` | Hai ảnh cùng góc nhìn chồng lên nhau | `before-after` | `#before-after` | `before-after.css` |
-| Flow `#flow` | Chuỗi bước ngắn | `flow` | `#flow` | `flow.css` |
-| Stepper `#stepper` | Hiện từng bước một; Show all để đọc liền | `stepper` | `#stepper` | `stepper.css` |
+| Flow `#flow` | Các bước của một quy trình, dòng thời gian, có mũi tên nối: thấy cả chuỗi cùng lúc | `flow` | `#flow` | `flow.css` |
+| Stepper `#stepper` | Đi qua các bước, mỗi lần bấm hiện một bước | `stepper` | `#stepper` | `stepper.css` |
 | Tabs `#tabs` | Cùng một ý, vài cách xem | `tabs` | `#tabs` | `tabs.css` |
 | Self-check `#quiz` | Bấm một đáp án: tô đúng, sai rồi hiện giải thích | `quiz` | `#quiz` | `quiz.css` |
 | Multiple answers `#multi` | Câu hỏi có nhiều đáp án đúng | `quiz` | `#multi` | `multi.css` |

@@ -16,8 +16,11 @@ html:not(.k-ready) main[data-k-content] { min-height: 100dvh; }
 /* Ô chỉ mục nhóm (data-k-index="tiles") còn trống: chỗ cho 6 nhóm; khác số nhóm thì đặt --k-index-reserve. */
 [data-k-index=tiles]:empty { min-height: var(--k-index-reserve, 302px); margin-top: var(--s5); }
 @media (max-width: 760px) { [data-k-index=tiles]:empty { min-height: var(--k-index-reserve, 600px); } }
+/* Chỉ mục dạng hàng: đặt --k-index-reserve (máy tính), --k-index-reserve-narrow (≤ 640px) trên nav. */
+[data-k-index=""]:empty { min-height: var(--k-index-reserve, 0px); margin-top: var(--s6); }
+@media (max-width: 640px) { [data-k-index=""]:empty { min-height: var(--k-index-reserve-narrow, 0px); } }
 /* Hàng meta dưới tiêu đề: chỗ của sao và phút đọc, trước khi badge.js điền. */
 .k-stars[data-stars]:empty::before { content: "★★★★★"; visibility: hidden; }
 [data-k-readtime]:empty::before { content: "~20 min read"; visibility: hidden; }
 [data-k-content] { display: flow-root; }
-.k-math-wait { visibility: hidden; }     /* content.js: đầu bài có công thức, chờ KaTeX vẽ xong rồi mới hiện, lâu nhất 1 giây */
+.k-math-wait, .k-wait > :not(.k-hero) { visibility: hidden; }     /* .k-wait: phần dưới hero ẩn tới khi JS của trang dựng xong hình, trang tự gắn và gỡ. .k-math-wait: content.js: đầu bài có công thức, chờ KaTeX vẽ xong rồi mới hiện, lâu nhất 1 giây */

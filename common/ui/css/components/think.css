@@ -1,0 +1,32 @@
+/* DÒNG SUY NGHĨ — một mạch tự hỏi rồi quyết của người làm: các nút tròn nối nhau bằng một đường dọc. Chỉ CSS.
+   ol.k-think > li.k-think__ask | __think | __see | __decide > span.k-think__label + p
+   Câu hỏi: chữ to, đậm. Quyết định: nút tô đặc, chữ đậm. Cỡ nút: --k-think-dot. */
+.k-think {
+  --k-think-dot: 32px; --k-think-line: color-mix(in srgb, var(--accent-2) 55%, var(--surface));
+  display: grid; margin: var(--s5) 0; padding: var(--s5); border: 1px solid color-mix(in srgb, var(--accent-2) 38%, var(--line)); border-radius: var(--r-lg);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--accent-2) 17%, var(--surface)), color-mix(in srgb, var(--accent-2) 6%, var(--surface)) 72%); list-style: none;
+}
+.k-think > li {
+  --ic: var(--k-think-i); position: relative; display: grid; grid-template-columns: var(--k-think-dot) minmax(0, 1fr); column-gap: var(--s4); margin: 0; padding: 0 0 var(--s4);
+  background: linear-gradient(var(--k-think-line), var(--k-think-line)) calc(var(--k-think-dot) / 2 - 1px) var(--k-think-dot) / 2px 100% no-repeat;   /* đường nối: từ đáy nút này tới đỉnh nút sau */
+}
+.k-think > li:last-child { padding-bottom: 0; background: none; }
+.k-think > li::before, .k-think > li::after { content: ""; grid-area: 1 / 1 / span 2; box-sizing: border-box; width: var(--k-think-dot); height: var(--k-think-dot); }
+.k-think > li::before { border: 1.5px solid var(--accent-2); border-radius: 50%; background: var(--surface); }
+.k-think > li::after { background: var(--accent-strong); -webkit-mask: var(--ic) center / 20px no-repeat; mask: var(--ic) center / 20px no-repeat; }
+.k-think__label { grid-column: 2; color: var(--accent-strong); font: 600 var(--fs-xs)/16px var(--mono); letter-spacing: .03em; }
+.k-think > li > p { grid-column: 2; margin: 2px 0 0; color: var(--ink-2); font-size: var(--fs-body); line-height: 1.6; text-wrap: pretty; }
+.k-think > .k-think__ask > p { color: var(--ink); font: 650 var(--fs-h3)/1.4 var(--display); letter-spacing: -.01em; }
+.k-think > .k-think__decide > p { color: var(--ink); font-weight: 600; }
+.k-think > .k-think__decide > p small { font-weight: 400; }
+.k-think > .k-think__decide::before { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-2) 26%, transparent); }
+.k-think > .k-think__decide::after { background: var(--on-accent); }
+.k-think__ask { --k-think-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7.3a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.1-1.5 2.2M10 15.2v.01'/%3E%3C/svg%3E"); }
+.k-think__think { --k-think-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M5.5 10v.01M10 10v.01M14.5 10v.01'/%3E%3C/svg%3E"); }
+.k-think__see { --k-think-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.8 10S5.4 5.2 10 5.2 17.2 10 17.2 10 14.6 14.8 10 14.8 2.8 10 2.8 10z'/%3E%3Ccircle cx='10' cy='10' r='2.2'/%3E%3C/svg%3E"); }
+.k-think__decide { --k-think-i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5.2 10.6 3.2 3.1 6.4-7.2'/%3E%3C/svg%3E"); }
+@media (max-width: 560px) {
+  .k-think { --k-think-dot: 28px; padding: var(--s4); }
+  .k-think > li { column-gap: var(--s3); }
+  .k-think > .k-think__ask > p { font-size: 18px; }
+}

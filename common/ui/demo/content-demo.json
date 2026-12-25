@@ -5,6 +5,8 @@
     {"type": "callout", "kind": "tip", "title": "Tip", "blocks": ["Một callout dựng từ JSON."]},
     {"type": "table", "sheet": true, "variants": ["compact"], "num": [1], "head": ["Model", "Params"], "rows": [["base", {"text": "65M", "value": "65"}], {"hl": true, "cells": ["**big**", {"text": "213M", "value": "213"}]}, {"bad": true, "cells": ["base, no attention ✗", "—"]}]},
     {"type": "flow", "arrows": true, "numbered": true, "items": [{"title": "Tokenize", "text": "cắt chữ"}, {"title": "Embed", "on": true, "text": "đổi thành vector"}, {"title": "Attend", "text": "nhìn nhau"}]},
+    {"type": "think", "items": [{"kind": "ask", "text": "Cắt theo chữ hay theo từ?"}, {"kind": "think", "text": "Theo từ thì gặp từ lạ là chịu."}, {"kind": "decide", "text": "Cắt theo mẩu từ."}]},
+    {"type": "units", "cols": 10, "label": "20 token", "runs": [["ok", 14], ["mute", 6]], "groups": [{"tone": "ok", "label": "Chữ thường"}, {"tone": "mute", "label": "Dấu câu"}], "caption": "Số minh hoạ."},
     {"type": "compare", "items": [{"blocks": [{"type": "h4", "text": "Word"}, "Ít token."]}, {"blocks": [{"type": "h4", "text": "Character"}, "Chuỗi dài."]}, {"blocks": [{"type": "h4", "text": "Subword"}, "Ở giữa."]}]},
     {"type": "tree", "label": "Page files", "items": [{"name": "pages", "open": true, "children": [{"name": "data", "open": true, "children": [{"name": "attention.json", "on": true, "note": "nội dung"}]}, {"name": "attention.html", "note": "khung"}]}, "index.html"]},
     {"type": "chart", "chart": "bar", "title": "Parameters of GPT models", "unit": "B", "highlight": "GPT-3", "columns": ["Model", "Parameters"], "rows": [["GPT", 0.117], ["GPT-2", 1.5], ["GPT-3", 175]], "caption": "Số parameter theo bài báo của từng model."},
@@ -12,6 +14,8 @@
     "Lá mở khí khổng để lấy CO₂ ([](#json-leaf))[^json-note].",
     {"type": "refs", "notes": true, "items": [["json-note", "Khí khổng là khe nhỏ, phần lớn ở mặt dưới lá."]]},
     {"type": "cloze", "bank": true, "extra": ["đông đặc"], "q": "Điền từ.", "text": "Hơi nước {{ngưng tụ}} thành mây, rồi rơi xuống thành {{mưa}}.", "explain": "Ngưng tụ: khí thành lỏng."},
-    {"type": "quiz", "q": "$\\sqrt{64}$ bằng bao nhiêu?", "options": ["4", "8", "16"], "correct": 1, "explain": "$8 \\cdot 8 = 64$."}
+    {"type": "quiz", "q": "$\\sqrt{64}$ bằng bao nhiêu?", "options": ["4", "8", "16"], "correct": 1, "explain": "$8 \\cdot 8 = 64$."},
+    {"type": "part", "id": "json-part-text", "title": "From text to tokens", "desc": "Cắt chữ thành mẩu.", "blocks": [{"type": "section", "id": "json-split", "title": "Split", "blocks": ["Mỗi mẩu là một token."]}]},
+    {"type": "part", "id": "json-part-vector", "title": "From tokens to vectors", "desc": "Đổi mẩu thành số.", "blocks": [{"type": "section", "id": "json-lookup", "title": "Look up", "blocks": ["Mỗi token có một vector."]}]}
   ]
 }
