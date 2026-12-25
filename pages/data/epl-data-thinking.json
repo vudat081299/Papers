@@ -2934,7 +2934,7 @@
         }
        ]
       },
-      "Phần này vẫn khám trên **bản gốc**. Cuối mỗi mục có nhãn ghi chỗ sửa trên đường đi.",
+      "Các lỗi dưới đây tìm ra trong lúc **EDA**, tức là mở bản gốc ra soi. EDA không có chỗ cố định, làm lúc nào cũng được. Cuối mỗi mục có nhãn ghi lỗi ấy **sửa** ở đoạn nào.",
       {
        "type": "h3",
        "id": "xg-wrong-match",
@@ -3166,7 +3166,7 @@
          34
         ]
        ],
-       "caption": "Zenodo: cả 168 lần đổi giữa mùa đều rơi vào tháng Một. Wikipedia: 278 lần, nhiều nhất cuối mùa, đông vào tháng 11 và 12. Hai nguồn đếm hai kiểu: nhìn hình dáng, đừng so con số."
+       "caption": "Zenodo: 168 lần đổi giữa mùa, tất cả rơi vào tháng Một. Wikipedia: 278 lần, nhiều nhất cuối mùa, đông vào tháng 11 và 12. Hai nguồn đếm hai kiểu: nhìn hình dáng, đừng so con số."
       },
       "Soi một đội cho chắc. Tottenham mùa 2019-20 thay HLV D bằng HLV F ngày **20/11/2019**:",
       {
@@ -3608,23 +3608,23 @@
         "columns": [
          "Team",
          {
-          "name": "SeasonPointsHome",
+          "name": "In file: SeasonPointsHome",
           "num": true,
           "mark": "bad",
           "why": "Mùa 2024-25, cột của đội nhà sai ở cả 380 trận.",
-          "fixed": "points (own sum)"
+          "fixed": "Correct points"
          },
          {
-          "name": "SeasonPointsAway",
+          "name": "In file: SeasonPointsAway",
           "num": true,
           "drop": true
          },
          {
-          "name": "Own sum 2024-25",
+          "name": "My sum 2024-25",
           "num": true
          },
          {
-          "name": "Own sum 2023-24",
+          "name": "My sum 2023-24",
           "num": true
          }
         ],
@@ -3782,7 +3782,7 @@
         ],
         "hint": "Bấm ô có màu để xem vì sao."
        },
-       "caption": "10 trong 20 đội. Cột đội khách đúng. Cột đội nhà sai cả 20 đội, 15 đội trùng y hệt mùa trước: file **dán nhầm bảng mùa cũ**. Cùng là Nottingham mà đá sân nhà ghi 36 điểm, đá sân khách ghi 65. Đội từng bị trừ điểm (Everton, Nottingham mùa 2023-24) thì điểm chính thức thấp hơn số tự cộng."
+       "caption": "Hai cột **In file** là số gốc trong file. Hai cột **My sum** là tôi tự cộng từ kết quả từng trận, để đối chiếu. Cột đội khách đúng. Cột đội nhà sai cả 20 đội (ở đây hiện 10), 15 đội trùng y hệt mùa trước: file **dán nhầm bảng mùa cũ**. Cùng là Nottingham mà đá sân nhà ghi 36 điểm, đá sân khách ghi 65. Nút **Fixed** chỉ cho thấy số đúng phải là bao nhiêu; trong kho chưa sửa. Đội từng bị trừ điểm (Everton, Nottingham mùa 2023-24) thì điểm chính thức thấp hơn số tự cộng."
       },
       "{.k-chip.k-chip--outline|Not fixed yet} Đã ghi sổ, chưa sửa, vì không câu hỏi nào đọc cột này. Bảng tổng kết mùa ở Silver chép số từ trận cuối của mỗi đội, nên đội nào kết mùa trên sân nhà thì dính số sai: 10 trên 20 đội mùa 2024-25. Cần điểm đúng thì cộng từ `fact_team_match`.",
       {
@@ -5620,7 +5620,7 @@
        "text": "3 · Errors, and where each was fixed",
        "toc": "Errors"
       },
-      "85 cột chia ra: **33** cột giữ, **7** cột hỏng, **45** cột tách riêng hoặc bỏ. Lỗi khó nhất là cột trông đầy đủ mà vẫn sai. Bắt nó bằng một câu: **nếu cột này đúng thì nó phải cư xử ra sao?**",
+      "85 cột chia ra: **33** cột giữ, **7** cột hỏng, **45** cột tách riêng hoặc bỏ. Các lỗi này tìm ra trong lúc EDA. Khó nhất là cột trông đầy đủ mà vẫn sai. Bắt nó bằng một câu: **nếu cột này đúng thì nó phải cư xử ra sao?**",
       {
        "type": "table",
        "variants": [
