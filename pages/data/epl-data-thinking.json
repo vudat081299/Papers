@@ -2753,6 +2753,44 @@
       "{.k-chip.k-chip--accent|Bronze → Silver} **Trước:** điểm cuối mùa nằm chung dòng với từng trận. **Sau:** tách ra bảng `fact_team_season_summary`, mỗi đội mỗi mùa một dòng. Bảng trận `fact_match` không còn cột nào biết trước tương lai.",
       {
        "type": "h3",
+       "id": "where-rules-come-from",
+       "text": "Where do the rules come from?",
+       "toc": "Where rules come from"
+      },
+      "Khám xong lần một, **trước khi dựng Silver**, tôi viết ra những điều dữ liệu bắt buộc phải đúng. Mỗi điều là một **luật** để máy tự soát, khỏi phải nhìn bằng mắt mỗi ngày. Đợt đầu có 12 luật, lấy từ ba chỗ:",
+      {
+       "type": "table",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "From",
+        "Rule",
+        "If broken"
+       ],
+       "rows": [
+        [
+         "**Luật bóng đá, lẽ thường**",
+         "Tỷ số 2–1 thì kết quả phải là chủ nhà thắng. Trúng đích không nhiều hơn tổng cú sút.",
+         "số ghi sai"
+        ],
+        [
+         "**Cách tôi xếp bảng**",
+         "Mỗi trận đúng một dòng ở `fact_match`, đúng hai dòng ở `fact_team_match`.",
+         "tôi ghép bảng hỏng"
+        ],
+        [
+         "**Điều vừa thấy khi khám**",
+         "xG trước mùa 2018-19 phải trống.",
+         "ai đó đã điền số bịa"
+        ]
+       ],
+       "caption": "Luật nằm trong một file riêng. dbt đọc bảng, báo luật nào đạt, luật nào không."
+      },
+      "Sau lần khám hai, danh sách này [còn dài thêm](#each-fix-leaves-a-rule).",
+      {
+       "type": "h3",
        "id": "red-or-yellow",
        "text": "Red light or yellow light?"
       },
@@ -2772,7 +2810,7 @@
         {
          "title": "Check",
          "on": true,
-         "text": "Soát 22 luật. Đèn đỏ, đèn vàng nằm ở đây."
+         "text": "Soát các luật vừa viết ở trên. Đèn đỏ, đèn vàng nằm ở đây."
         },
         {
          "title": "Publish",
@@ -2780,7 +2818,7 @@
         }
        ]
       },
-      "Lúc đầu, ở bước 3, phạm luật nào cũng bị chặn. Có một luật nói \"trúng đích không được nhiều hơn tổng cú sút\", mà 3 trận ở trên phạm luật ấy. Thế là bước 4 không chạy, **cả bản mới** với 9,880 trận không lên được Gold.",
+      "Lúc đầu gần như luật nào cũng là luật chặn. Có luật \"trúng đích không được nhiều hơn tổng cú sút\", mà 3 trận ở trên phạm đúng luật ấy. Thế là bước 4 không chạy, **cả bản mới** với 9,880 trận không lên được Gold.",
       "Sáng hôm sau chạy lại vẫn vậy, vì 3 trận ấy sai sẵn trong file nguồn. Nên tôi tách luật làm hai loại:",
       {
        "type": "table",
@@ -3704,7 +3742,7 @@
        },
        "caption": "10 trong 20 đội. Cột của đội khách đúng, cột của đội nhà sai cả 20 đội, 15 đội trùng y hệt mùa trước: file **dán nhầm bảng mùa cũ**. Cùng Nottingham mà khi đá sân nhà có 36 điểm, đá sân khách có 65."
       },
-      "{.k-chip.k-chip--outline|Not fixed yet} Bảng tổng kết mùa ở Silver chép thẳng con số từ trận cuối của mỗi đội. Đội nào kết mùa trên sân nhà thì dính số sai: 10 trên 20 đội mùa 2024-25. Không câu hỏi nào đọc cột này. Cần điểm đúng thì tự cộng từ bảng `fact_team_match`.",
+      "{.k-chip.k-chip--outline|Not fixed yet} Đã ghi sổ, chưa sửa: bảng tổng kết mùa ở Silver chép thẳng con số từ trận cuối của mỗi đội. Đội nào kết mùa trên sân nhà thì dính số sai: 10 trên 20 đội mùa 2024-25. Không câu hỏi nào đọc cột này. Cần điểm đúng thì tự cộng từ bảng `fact_team_match`.",
       {
        "type": "h3",
        "id": "round-and-weekday",
@@ -4245,6 +4283,68 @@
        "caption": "Trước khi sửa, 59 trên 87 câu chuyện \"đổi HLV\" là chuyện không có thật. Tôi còn viết sẵn một danh sách điều phải đạt: trước khi sửa đạt 15, trượt 6; sau khi sửa đạt 22, không trượt điều nào."
       },
       "{.k-chip.k-chip--outline|Gold} Đếm ở bảng `bq3_team_cusum`. Con số đổi là vì tên HLV nhận từ Silver đã đổi.",
+      {
+       "type": "h3",
+       "id": "each-fix-leaves-a-rule",
+       "text": "Each fix leaves a rule behind",
+       "toc": "New rules"
+      },
+      "Lỗi cũ hay quay lại. Nên với mỗi lỗi tìm được ở lần khám hai, tôi viết luật **trước**, sửa sau. Luật đạt thì mới tính là sửa xong, và từ đó nó đứng canh ở cổng:",
+      {
+       "type": "table",
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Error",
+        "New rule",
+        "Light"
+       ],
+       "rows": [
+        [
+         "Tên HLV",
+         "Mỗi HLV phải bắt đầu đúng ngày ghi trên Wikipedia.",
+         {
+          "text": "Đỏ",
+          "mark": "bad"
+         }
+        ],
+        [
+         "xG",
+         "BQ-1 không được dùng xG.",
+         {
+          "text": "Đỏ",
+          "mark": "bad"
+         }
+        ],
+        [
+         "Khán giả",
+         "Nhãn đóng cửa phải theo lịch, không theo số người.",
+         {
+          "text": "Đỏ",
+          "mark": "bad"
+         }
+        ],
+        [
+         "Thiếu trận",
+         "Mùa đã xong phải đủ 380 trận, mỗi đội 19 trận sân nhà, 19 trận sân khách.",
+         {
+          "text": "Đỏ",
+          "mark": "bad"
+         }
+        ],
+        [
+         "Sút trúng đích",
+         "Tỷ lệ trúng đích lệch quá 10 điểm phần trăm so với mùa trước thì nhắc.",
+         {
+          "text": "Vàng",
+          "mark": "warn"
+         }
+        ]
+       ],
+       "caption": "Từ 12 luật, giờ có 22: 17 đỏ, 5 vàng. Cổng soát 21 luật mỗi sáng, một luật đỏ còn lại chạy riêng khi sửa code."
+      },
       {
        "type": "callout",
        "kind": "tip",
@@ -4946,7 +5046,7 @@
        "label": "Interactive",
        "title": "Break something and watch the gate",
        "goal": "Chọn một lỗi. Dashboard hôm nay hiện bản nào?",
-       "caption": "Cổng thật có 22 luật, 17 đỏ và 5 vàng. Đây là 5 luật tiêu biểu.",
+       "caption": "Cổng thật soát 21 luật, 16 đỏ và 5 vàng. Đây là 5 luật tiêu biểu. Luật từ đâu ra: xem [Where do the rules come from](#where-rules-come-from).",
        "alt": "Không lỗi: bản mới lên Gold. Lỗi đèn vàng (3 trận trúng đích nhiều hơn sút): vẫn lên, có ghi sổ. Lỗi đèn đỏ (trận trùng, trận ở tương lai, xG quay lại): bị chặn, dashboard giữ bản hôm qua.",
        "texts": {
         "clean": "Mọi luật đạt. Bản hôm nay lên Gold.",
@@ -5465,7 +5565,7 @@
       {
        "type": "ul",
        "items": [
-        "Cổng có 22 luật, 17 đỏ và 5 vàng, soát mỗi lần chạy.",
+        "**[Luật từ đâu ra](#where-rules-come-from):** 12 luật đầu viết sau khi khám lần một, trước khi dựng Silver. Mỗi lỗi lớn tìm thêm được để lại một luật mới. Giờ cổng soát 21 luật mỗi sáng, 16 đỏ và 5 vàng.",
         "**Đỏ:** lỗi do mình xử lý hỏng, như một trận chép thành hai dòng. Dừng, dashboard giữ bản hôm qua: cũ một ngày nhưng đúng.",
         "**Vàng:** lỗi nhỏ có sẵn ở nguồn, như 3 trận trúng đích nhiều hơn tổng cú sút. Đi tiếp và ghi sổ.",
         "Vì sao phải tách: lúc đầu lỗi nào cũng đỏ, nên 3 trận ấy chặn cả 9,880 trận."
