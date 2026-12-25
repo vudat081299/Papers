@@ -214,6 +214,28 @@
       V.hold(fig.querySelector('.k-readouts'), { verdict: 'Home advantage' });
     };
 
+    /* ---- Con đường dữ liệu: nguồn → Bronze → Silver → phòng chờ, cổng → Gold → dashboard ---- */
+    FIG['viz-road'] = function (fig) {
+      var STEP = ['Whole road', '1 Bronze', '2 Silver', '3 Waiting room', '4 Gold'], A = V.arch;
+      V.ui(fig, { ui: [V.ui.btns(STEP.map(function (n, i) { return btn('data-r', i, n, !i); }))] });
+      function box(name, note, rows, step, o) { return A.box(name, Object.assign({ note: note, shape: rows, step: step }, o)); }
+      var src = [box('Zenodo', 'matches, 85 columns', '', 1, { io: true }), box('Wikipedia', 'manager changes', '', 1, { io: true }), box('football-data', 'matches, odds', '', 1, { io: true })];
+      var bro = [box('Raw matches', '', '9,880', 1), box('Raw manager changes', '', '278', 1), box('Raw odds', '', '9,880', 1)];
+      var sil = [box('Match', '', '9,880', 2), box('Team in a match', '', '19,760', 2), box('Season totals', '', '520', 2), box('Names', 'team, referee, manager', '', 2)];
+      var out = [box('Waiting room', 'BQ-1 to BQ-4, draft', '', 3), A.arrow(), box('Gate', 'checks every rule', '', 3), A.arrow(), box('Gold', 'BQ-1 to BQ-4', '', 4), A.arrow(), box('Dashboard', 'reads Gold only', '', 4, { io: true })];
+      var root = A.build([A.col('Sources', src), A.col('Bronze · as is', bro), A.col('Silver · clean', sil), A.col('Gold · served', out)], { min: 150 });
+      root.setAttribute('lang', 'en');
+      var b = base(fig, function () {});
+      fig.querySelector('[data-stage]').insertBefore(root, b.box);
+      b.box.style.height = 'var(--s4)';
+      src.forEach(function (e, i) { A.link(root, e, bro[i], { color: 'viz-4' }); });
+      A.link(root, bro[0], sil[0], { color: 'viz-4', toAt: 'top' });
+      A.link(root, bro[1], sil[0], { color: 'viz-4', toAt: 'bottom' });
+      A.link(root, sil[0], out[0], { color: 'viz-4' });
+      pick(fig, 'data-r', function (v) { A.mark(root, +v || null); b.note(v); });
+      b.start(); b.note('0');
+    };
+
     /* ---- Cổng kiểm: chọn một lỗi, xem hôm nay dashboard hiện bản nào ---- */
     FIG['viz-gate'] = function (fig) {
       var OPT = [['clean', 'Nothing broken'], ['shots', '3 matches: on target > shots'], ['dup', 'A match counted twice'], ['future', 'A match from tomorrow'], ['xg', 'xG is back']];
