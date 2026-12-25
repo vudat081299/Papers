@@ -6326,14 +6326,68 @@
       },
       {
        "type": "h3",
-       "text": "2 · Fix the data, Bronze → Silver"
+       "text": "2 · Handle the four errors, and why"
       },
       {
        "type": "ul",
        "items": [
-        "Bronze giữ nguyên bản gốc, em chỉ sửa ở các tầng sau.",
-        "**HLV:** nạp thêm bảng đổi HLV của Wikipedia, rồi gắn đúng người vào từng trận.",
-        "**Khán giả:** gắn nhãn sân đóng cửa theo lịch, không theo số người."
+        "Bronze giữ nguyên bản gốc để còn đối chiếu. Em chỉ xử lý ở các tầng sau.",
+        {
+         "blocks": [
+          {
+           "type": "inline",
+           "text": "**xG: bỏ, dùng sút trúng đích thay thế.**"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Vì sao: số không khớp với trận, mà các nguồn nhóm đang dùng không có xG khác để thay. Dùng thì kết quả sai theo."
+           ]
+          }
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "inline",
+           "text": "**Sút trúng đích: giữ, nhưng chỉ so trong cùng mùa.**"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Vì sao: trong một mùa thì các trận được đếm cùng một kiểu, nên vẫn so được. Không biết chắc cách đếm đổi ra sao thì không tự nhân chia cho khớp."
+           ]
+          }
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "inline",
+           "text": "**Ngày đổi HLV: thay bằng ngày trên Wikipedia.**"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Vì sao: có nguồn khác ghi đúng ngày. BQ-3 cần ngày này để biết phong độ gãy có gần lúc đổi HLV không."
+           ]
+          }
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "inline",
+           "text": "**Khán giả: gắn nhãn sân đóng cửa theo ngày đá.**"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Vì sao: số người bị ghi sai, còn lịch đóng cửa của giải thì đã biết rõ."
+           ]
+          }
+         ]
+        }
        ]
       },
       {
