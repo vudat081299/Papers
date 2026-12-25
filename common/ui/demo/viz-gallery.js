@@ -540,6 +540,30 @@
     V.onTheme(function () { if (run) run(); });
   };
 
+  /* 15b. Hàng token theo thời gian (V.tokenRow, V.tokenSteps). Số token phải tính tới bước t: có cache P + t − 1, không cache tP + t(t − 1)/2 */
+  D['token-steps'] = function (d) {
+    var WORDS = ['The', '␣cat', '␣sat', '␣on', '␣the', '␣old', '␣mat', '␣and', '␣watched', '␣the', '␣rain', '␣fall', '␣all', '␣day', '␣long', '.'];
+    var P = 4, T = 12, t = 8, cache = true, btn = Kit.$$('[data-cache]', d.fig), run;
+    function first(r, len) { return cache && r > 1 ? len - 1 : 0; }
+    d.redraw(function (W) {
+      run = function () {
+        V.clear(d.stage);
+        var len = P + t - 1, svg = V.svg(d.stage, { w: W, h: 224, minFont: true, label: 'Token row at step ' + t + ' of ' + T + '. ' + (cache ? 'After step 1 only one token is computed per step' : 'Every step computes all its tokens again') });
+        V.tokenRow(svg, len + 1, function (i) { return [WORDS[i], i === len ? 'new' : i >= first(t, len) ? 'now' : 'cached']; });
+        V.tokenSteps(svg, { prompt: P, steps: T, at: t, y: 58, height: 130, maxCell: 60, from: first });
+        V.legend(d.stage, [{ label: 'computed in that step', color: 'c2' }, { label: 'read from cache', color: 'viz-3' }, { label: 'just generated', kind: 'masked', color: 'viz-3' }]);
+      };
+      run();
+    });
+    function paint() {
+      var len = P + t - 1;
+      if (run) run();
+      d.out('len', String(len)); d.out('now', String(len - first(t, len))); d.out('sum', String(cache ? len : t * P + t * (t - 1) / 2));
+    }
+    d.bind('t', function (v) { t = v; paint(); });
+    btn.forEach(function (b) { b.addEventListener('click', function () { cache = b.getAttribute('data-cache') === '1'; press(btn, b); paint(); }); });
+  };
+
   /* 16. Lượng tử hoá đối xứng: s = 1 / (2^(b−1) − 1), q = round(w / s). Đường cong: mật độ ước lượng của chính 12 weight (kernel Gauss, độ rộng 0.16) */
   D.quantize = function (d) {
     var W_ = [-0.82, -0.46, -0.31, -0.22, -0.12, -0.03, 0.06, 0.14, 0.27, 0.44, 0.58, 0.93], bits = 3, hot = 9, btn = Kit.$$('[data-bits]', d.fig), run;

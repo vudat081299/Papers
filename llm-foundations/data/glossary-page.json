@@ -2,19 +2,11 @@
   "format": "kit-content/1",
   "blocks": [
     {
-      "type": "el",
-      "tag": "header",
-      "class": "k-hero",
-      "blocks": [
-        {"type": "p", "class": "k-eyebrow", "text": "Reference"},
-        {"type": "el", "tag": "h1", "attrs": {"lang": "en"}, "text": "Glossary"},
-        {
-          "type": "p",
-          "class": "k-hero__lead",
-          "text": "Mọi thuật ngữ của khoá. Trong bài, chữ có gạch chấm là thuật ngữ: rê chuột hoặc chạm để xem nghĩa ngắn."
-        }
-      ]
+      "type": "hero",
+      "eyebrow": "Reference",
+      "title": "Glossary",
+      "lead": "Mọi thuật ngữ của khoá. Trong bài, chữ có gạch chấm là thuật ngữ: rê chuột hoặc chạm để xem nghĩa ngắn."
     },
-    {"type": "el", "tag": "div", "attrs": {"data-k-glossary-list": ""}}
+    {"type": "mount", "name": "glossary-list"}
   ]
 }

@@ -10,8 +10,8 @@ const ROOT = path.resolve(__dirname, '..'), UI = ROOT;                     // m�
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const problems = [];
 
-/* Ô trong kit.html khác tên khối JSON tương ứng. */
-const BLOCK = { callouts: 'callout', blocks: 'compare', definitions: 'defs', expand: 'details', codeblock: 'code', multi: 'quiz', labelled: 'data-figure', footnotes: 'refs', sheet: 'table', slider: null };
+/* Ô trong kit.html khác tên khối JSON tương ứng (null: ô trùng tên mà không phải khối ấy). */
+const BLOCK = { callouts: 'callout', blocks: 'compare', definitions: 'defs', expand: 'details', codeblock: 'code', multi: 'quiz', labelled: 'data-figure', footnotes: 'refs', sheet: 'table', slider: null, tokens: null, 'demo-tokens': 'tokens' };
 /* CSS nền, không phải thứ để chọn: không đòi có mục trong kit.html. */
 const BASE = new Set(['data-figure', 'field-switch', 'nav', 'preview', 'scroll-hint', 'scroll-progress', 'sidenav', 'specimen', 'theme-toggle', 'token-sheet']);
 

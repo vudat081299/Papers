@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tokens over time</title>
+  <link rel="stylesheet" href="../../kit.css">
+  <script src="../../kit.js"></script>
+</head>
+<body>
+<main class="k-article">
+  <figure class="k-viz" id="fig">
+    <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Tokens over time</span>One row per step, one column per token</h3></header>
+    <div class="k-viz__stage" data-stage></div>
+    <div class="k-controls">
+      <label class="k-control"><span class="k-control__label">Step <output></output></span><input class="k-range" type="range" min="1" max="12" step="1" value="8" data-in="t"></label>
+    </div>
+    <figcaption class="k-viz__caption">Từ bước hai, KV cache chỉ phải tính token cuối; phần còn lại đọc lại từ cache.</figcaption>
+  </figure>
+</main>
+<script>
+(window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
+  const V = Kit.viz, fig = document.getElementById('fig'), stage = fig.querySelector('[data-stage]');
+  const words = ['The', '␣cat', '␣sat', '␣on', '␣the', '␣old', '␣mat', '␣and', '␣watched', '␣the', '␣rain', '.'];
+  const prompt = 4, steps = 12;      // bước t: chuỗi vào có prompt + t − 1 token, token kế tiếp là token vừa sinh
+  let t = 8;
+
+  function draw() {
+    V.clear(stage);
+    const n = prompt + t, svg = V.svg(stage, { w: V.innerW(stage), h: 224, minFont: true, label: 'Tokens computed and read at each step' });
+    V.tokenRow(svg, n, (i) => [words[i] || 't' + (i + 1), i === n - 1 ? 'new' : t === 1 || i === n - 2 ? 'now' : 'cached']);
+    V.tokenSteps(svg, { prompt, steps, at: t, y: 58, height: 130, maxCell: 60 });   // from: () => 0 → không cache, bước nào cũng tính lại hết
+    V.legend(stage, [{ label: 'computed in that step', color: 'c2' }, { label: 'read from cache', color: 'viz-3' }, { label: 'just generated', kind: 'masked', color: 'viz-3' }]);
+  }
+  V.bind(fig.querySelector('[data-in=t]'), (v) => { t = v; draw(); });
+  V.onResize(stage, draw);
+});
+</script>
+</body>
+</html>

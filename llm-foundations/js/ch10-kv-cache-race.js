@@ -2,8 +2,8 @@
    Bước t (1..T) sinh token thứ t; chuỗi vào có P + t − 1 token.
    Không cache: tính k,v cho cả P + t − 1 token; cộng dồn = t·P + t(t−1)/2.  Có cache: bước 1 (prefill) P, sau đó 1; cộng dồn = P + t − 1.
    Bộ nhớ cache sau bước t = (P + t − 1) × byte/token (= số k,v đã tính; token vừa sinh chưa có k,v), 0 ở t = 0; byte/token = 2 × n_layer × n_kv_head × d_head × 2 byte.
-   Kiểm: P=T=10 → 145 vs 19; GPT-3 4,718,592 byte/token; P=4, T=20 → 23 token × 4.718592 MB = 108.5 MB. Mẫu nhìn: hình thu nhỏ
-   token-states. Mỗi làn: dãy token hiện có (hết chỗ thì phần đầu gộp thành "+n") rồi bậc thang T hàng × (P + T − 1) cột; số ô san hô = tổng k,v đã tính. Chiều cao cố định. */
+   Kiểm: P=T=10 → 145 vs 19; GPT-3 4,718,592 byte/token; P=4, T=20 → 23 token × 4.718592 MB = 108.5 MB. Mỗi làn: V.tokenRow
+   (dãy token hiện có) rồi V.tokenSteps (bậc thang T hàng × (P + T − 1) cột); số ô san hô = tổng k,v đã tính. Chiều cao cố định. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-kv-cache-race');
@@ -58,59 +58,11 @@
     var nIn = P + t - 1;
     return t < 1 ? 'idle' : i === nIn ? 'new' : mode === 'nc' || t === 1 || i === nIn - 1 ? 'now' : 'cached';
   }
-  var LOOK = { idle: ['viz-card', 'viz-edge', 'ink'], now: ['viz-hot-soft', 'c2', 'c2'], cached: ['viz-1', 'viz-3', 'viz-4'], 'new': ['viz-card', 'viz-4', 'ink'] };
-  /** Dãy token: xếp từ token mới nhất ngược về đầu; hết chỗ thì phần đầu gộp thành một ô "+n". */
-  function strip(svg, mode, P, t) {
-    var g = V.el('g', null, svg), n = P + t, k = V.fontK(svg), PAD = 7, GAP = 4, items = [], used = 0, i, c;
-    function chip(text, s) {
-      var e = V.el('g', null, g), tx = V.text(e, 0, 0, text, { 'text-anchor': 'middle', class: 'k-t-mono', style: 'font-weight: 600; fill: ' + (LOOK[s][2] === 'ink' ? 'var(--ink-2)' : V.textColor(LOOK[s][2])) });
-      return { g: e, t: tx, s: s, w: Math.max(18, V.textBox(tx).w + 2 * PAD) };
-    }
-    for (i = n - 1; i >= 0; i--) {
-      c = chip(tokLabel(i, P), state(i, mode, P, t));
-      if (used + c.w + (i ? 2 * PAD + 8 * k * (String(i).length + 1) + GAP : 0) + 1 > svg.W) { c.g.remove(); break; }
-      items.unshift(c); used += c.w + GAP;
-    }
-    if (i >= 0) items.unshift(chip('+' + (i + 1), state(0, mode, P, t)));
-    var x = 0;
-    items.forEach(function (c) {
-      var L = LOOK[c.s], y = 2, H = 24;
-      c.g.insertBefore(V.card(c.g, x + 1, y, c.w - 1, H, { r: 6, shadow: false, fill: L[0], stroke: L[1], width: c.s === 'idle' ? 1 : 1.25, dash: c.s === 'new' ? '4 3' : null, class: c.s === 'new' ? 'k-dash-flow' : null }), c.t);
-      c.t.setAttribute('x', x + c.w / 2); c.t.setAttribute('y', y + H / 2 + V.textBox(c.t).dy);
-      if (c.s === 'now' || c.s === 'cached') V.el('rect', { x: x + 4, y: y + H + 4, width: c.w - 7, height: 3.5, rx: 1.75, fill: V.css(c.s === 'now' ? 'c2' : 'viz-3') }, c.g);
-      x += c.w + GAP;
-    });
-  }
-  /** Bậc thang: cột = token, hàng = bước. San hô: tính k,v ở bước ấy; ngọc: đọc từ cache (càng đậm: đã đọc càng nhiều lần). Ô quá nhỏ thì vẽ cả đoạn liền. */
-  function stairs(svg, mode, P, t, T) {
-    var g = V.el('g', null, svg), k = V.fontK(svg), L = 8 + 20 * k, n = P + T - 1, W = Math.min(svg.W - L, n * 40), cw = W / n, rh = Math.min(ROWS / T, 18), fine = cw >= 6 && rh >= 4.5 && !!(cw = Kit.px(cw), rh = Kit.px(rh), W = n * cw), gx = fine ? Math.min(3, cw * .16) : 0, gy = fine ? Math.min(3, rh * .2) : -.4;
-    var rx = fine ? Math.min(3, cw / 4, rh / 4) : 0, none = { fill: V.tint('viz-grid', 75) }, jade = ['viz-1', 'viz-2', 'viz-3', 'viz-4'];
-    function heat(a) { var u = Kit.clamp(a, 0, 1) * 2.2 + .6, i = Math.min(2, Math.floor(u)); return 'color-mix(in oklab, ' + V.css(jade[i + 1]) + ' ' + Math.round((u - i) * 100) + '%, ' + V.css(jade[i]) + ')'; }
-    function rect(a, b, r, attrs) { if (b > a) V.el('rect', Object.assign({ x: (L + a * cw).toFixed(2), y: (TOP + r * rh).toFixed(2), width: Math.max(.6, (b - a) * cw - gx).toFixed(2), height: Math.max(.6, rh - gy).toFixed(2), rx: rx }, attrs), g); }
-    for (var r = 0; r < T; r++) {      // hàng r = bước r + 1, chuỗi vào có P + r token
-      var len = P + r, from = mode === 'nc' || r === 0 ? 0 : len - 1, on = r < t, hot = { fill: V.tint('c2', Math.round(42 + 58 * Math.pow((r + 1) / Math.max(1, t), 2))) };
-      if (!fine) {
-        if (!on) { rect(0, n, r, none); continue; }
-        rect(0, from, r, { fill: V.grad(g, [[0, heat(1)], [1, heat(0)]], [L, 0, L + (P + t) * cw, 0]) }); rect(len, n, r, none); rect(Math.min(from, len - 2 / cw), len, r, hot);
-      } else for (var i = 0; i < n; i++) rect(i, i + 1, r, !on || i >= len ? none : i >= from ? hot : { fill: heat((r - Math.max(0, i - P + 1)) / Math.max(4, T - 1)) });
-    }
-    [1, t > 1 + 11 * k / rh && t < T - 11 * k / rh ? t : 0, T].filter(function (v, i, a) { return v && a.indexOf(v) === i; }).forEach(function (v) {
-      V.text(g, L - 6, TOP + (v - .5) * rh + 4 * k, v, { 'text-anchor': 'end', class: 'k-t-mono' + (v === t ? ' k-t-c' : ''), style: v === t ? '--c: var(--c2); font-weight: 650' : null });
-    });
-    /* Dưới bậc thang: phần nào của chuỗi là prompt, phần nào sinh ra. */
-    var yb = TOP + rh * T + 5, xp = L + P * cw - gx / 2;
-    [[L, xp - 2, 'prompt'], [xp + 2, L + W - gx, 'generated']].forEach(function (s, j) {
-      if (s[1] - s[0] < 3) return;
-      V.el('path', { d: 'M' + s[0] + ',' + yb + 'v3H' + s[1] + 'v-3', fill: 'none', stroke: 'var(--viz-axis)' }, g);
-      var tx = V.text(g, (s[0] + s[1]) / 2, yb + 7 + 10 * k, s[2], { 'text-anchor': 'middle', class: 'k-t-muted' }), w = V.textBox(tx).w / 2;
-      tx.setAttribute('x', Kit.clamp((s[0] + s[1]) / 2, L + w - 14, svg.W - w));
-    });
-    V.text(g, 0, TOP - 7, 'step', { class: 'k-t-muted' });
-  }
   function drawLane(L, mode, P, t) {
     V.clear(L.box);
     var svg = V.svg(L.box, { w: V.innerW(L.box, 250, 720), h: Hl, minFont: true, label: (mode === 'nc' ? 'No cache' : 'KV cache') + ': one row per step, one column per token. ' + (mode === 'nc' ? 'Every row recomputes all its tokens' : 'After the first row only the last token of each row is computed') });
-    strip(svg, mode, P, t); stairs(svg, mode, P, t, st.T);
+    V.tokenRow(svg, P + t, function (i) { return [tokLabel(i, P), state(i, mode, P, t)]; });
+    V.tokenSteps(svg, { prompt: P, steps: st.T, at: t, y: TOP, height: ROWS, from: mode === 'nc' ? function () { return 0; } : null });
   }
 
   var svg = null;

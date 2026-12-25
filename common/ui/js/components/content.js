@@ -332,6 +332,8 @@ Kit.define('content', function (Kit) {
     return f;
   }
 
+  /* Chỗ gắn component tự dựng từ dữ liệu: tên → thẻ. */
+  var MOUNT = { 'glossary-list': 'div', roadmap: 'div', index: 'nav' };
   var THINK = { ask: 'I ask', think: 'I think', see: 'I see', decide: 'I decide' };
   var R = {
     p: function (b) { return fill(common(el('p'), b), b.text); },
@@ -439,6 +441,23 @@ Kit.define('content', function (Kit) {
       });
       if (b.caption != null) f.appendChild(body(b.caption, el('figcaption')));
       return f;
+    },
+    /* Hàng token: mỗi mục là chữ, [chữ, id], hoặc {text, id, color, state, kind}. Không ghi color, state, kind thì màu xoay vòng c1…c5. */
+    tokens: function (b) {
+      var d = common(el('div', { class: cls('k-tokens', b.below ? 'k-tokens--ids' : null), role: b.label ? 'group' : null, 'aria-label': b.label }), b);
+      (b.items || []).forEach(function (it, i) {
+        var o = Array.isArray(it) ? { text: it[0], id: it[1] } : typeof it === 'object' ? it : { text: it }, c = o.color || (o.state || o.kind ? null : 'c' + (i % 5 + 1));
+        var t = d.appendChild(el('span', { class: cls('k-token', o.kind && 'k-token--' + o.kind, o.state && 'is-' + o.state), style: c && /^[\w-]+$/.test(c) ? '--c: var(--' + c + ')' : null }));
+        t.appendChild(document.createTextNode(o.text));      // token giữ từng ký tự, không đọc cú pháp
+        if (o.id != null) t.appendChild(el('small')).textContent = o.id;
+      });
+      return d;
+    },
+    mount: function (b) {
+      if (!Object.prototype.hasOwnProperty.call(MOUNT, b.name)) { console.warn('Kit.content: mount: name is ' + Object.keys(MOUNT).join(', ') + ', not', b.name); return null; }
+      var m = el(MOUNT[b.name], { 'aria-label': b.label });
+      m.setAttribute('data-k-' + b.name, b.variant || '');
+      return common(m, b);
     },
     /* Phần: gom vài section của trang dài. Số thứ tự điền ở parts(), sau khi dựng cả bài. */
     part: function (b) {
@@ -659,7 +678,7 @@ Kit.define('content', function (Kit) {
   /* Trường bắt buộc của từng loại khối; chỉ core/lint.js đọc (lúc mở ở máy). 'a|b': có một trong hai. */
   var NEED = {
     p: ['text'], h2: ['text'], h3: ['text'], h4: ['text'], ul: ['items'], ol: ['items'], section: ['id', 'title', 'blocks'], hero: ['title'], tldr: ['big|items|blocks'],
-    callout: ['blocks'], compare: ['items'], flow: ['items'], defs: ['items'], think: ['items'], units: ['runs', 'groups'], part: ['id', 'title', 'blocks'], math: ['tex'], formula: ['tex'], table: ['rows'], tree: ['items'], tabs: ['tabs'], stepper: ['steps'],
+    callout: ['blocks'], compare: ['items'], flow: ['items'], defs: ['items'], think: ['items'], units: ['runs', 'groups'], tokens: ['items'], mount: ['name'], part: ['id', 'title', 'blocks'], math: ['tex'], formula: ['tex'], table: ['rows'], tree: ['items'], tabs: ['tabs'], stepper: ['steps'],
     details: ['summary', 'blocks'], code: ['text'], papers: ['items'], modal: ['id', 'title', 'blocks'], quiz: ['q', 'options', 'correct'], figure: ['src|images'], quote: ['text'],
     refs: ['items'], media: ['src|embed'], 'before-after': ['before', 'after'], numeric: ['q', 'answer'], match: ['pairs'], order: ['items'], cloze: ['text'], flashcards: ['cards'],
     exercise: ['blocks'], viz: ['id', 'title'], 'data-figure': ['name', 'title', 'data'], chart: ['rows|src|series|values']

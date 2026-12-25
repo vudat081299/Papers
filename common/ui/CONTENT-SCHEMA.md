@@ -95,8 +95,7 @@ Gom vài `section` của trang dài (từ 8 section trở lên) thành một ph�
 ```
 → `div.k-part#id[data-title] > div.k-part__head (span.k-part__n "Part 1 of 5" + span.k-segs + p.k-part__title + p.k-part__desc)`, rồi các section.
 Số thứ tự kit tự điền. Tên phần không phải tiêu đề: h2 của section giữ nguyên cấp. Mục lục bên hiện tên phần giữa các mục.
-Mục lục trong trang, đặt ngay sau TL;DR: `{"type": "el", "tag": "nav", "attrs": {"data-k-index": "", "aria-label": "Sections by part", "style": "--k-index-reserve: 230px; --k-index-reserve-narrow: 460px"}}`
-(hai chiều cao giữ chỗ: máy tính, ≤ 640px).
+Mục lục trong trang, đặt ngay sau TL;DR: khối [`mount`](#mount), `"name": "index"`.
 
 ### `hero` <!-- #hero -->
 
@@ -167,6 +166,33 @@ Demo: [kit.html#units](kit.html#units)
 ```
 → `figure.k-units > div.k-units__in > div.k-units__fit > div.k-units__grid[role=img] > i[data-tone]…` + `ul.k-units__key > li > b + span + small`, `figcaption`.
 `runs`: `[tone, số ô]` theo thứ tự ô; số đếm mỗi nhóm tự cộng. `tone`: `ok`, `bad`, `warn`, `leak`, `mute`.
+
+### `tokens` <!-- #tokens -->
+
+Demo: [kit.html#demo-tokens](kit.html#demo-tokens)
+
+```json
+{"type": "tokens", "label": "Illustrative tokens with made-up IDs", "items": [["Hà", 1012], ["␣Nội", 2045], {"text": "␣là", "id": 87, "state": "active"}]}
+```
+→ `div.k-tokens[role=group][aria-label] > span.k-token[style="--c: …"] > chữ + small`.
+Mục: chữ, `[chữ, id]`, hoặc `{text, id, color, state, kind}`. `color`: tên token màu (`c1`, `viz-2`); `state`: `new`, `active`, `cached`, `off`; `kind`: `plain`, `strong`, `unknown`.
+Không ghi cả ba thì màu xoay vòng `c1`…`c5`. `below: true`: id nằm dưới token. Chữ của token giữ từng ký tự, không đọc cú pháp trong dòng.
+
+### `mount` <!-- #mount -->
+
+Chỗ gắn component kit tự dựng từ dữ liệu của trang.
+
+```json
+{"type": "mount", "name": "roadmap"}
+{"type": "mount", "name": "index", "label": "Sections by part", "attrs": {"style": "--k-index-reserve: 230px; --k-index-reserve-narrow: 460px"}}
+```
+→ `div[data-k-roadmap]`, `nav[data-k-index][aria-label]`. `variant` là giá trị của thuộc tính (`"tiles"` → `data-k-index="tiles"`).
+
+| `name` | Dựng ra | API |
+|---|---|---|
+| `roadmap` | thẻ chương từ `window.COURSE` | [`README.md`](README.md#cards) |
+| `glossary-list` | bảng thuật ngữ từ `window.GLOSSARY` | [`README.md`](README.md#glossary) |
+| `index` | mục lục trong trang, đặt ngay sau TL;DR; `style`: hai chiều cao giữ chỗ (máy tính, ≤ 640px) | [`README.md`](README.md#section-index) |
 
 ### `math`, `formula` <!-- #formula #math -->
 
@@ -409,8 +435,8 @@ Trường của `data`: [`README.md`](README.md#data-check), mục Data check. C
 Markup bất kỳ (lối thoát).
 
 ```json
-{"type": "el", "tag": "div", "class": "k-tokens", "attrs": {"aria-label": "Tokens"}, "blocks": [
-  {"type": "el", "tag": "span", "class": "k-token", "attrs": {"style": "--c: var(--c3)"}, "text": "Hà{small|17}"}]}
+{"type": "el", "tag": "p", "blocks": [
+  {"type": "el", "tag": "a", "class": "k-btn k-btn--primary", "attrs": {"href": "../index.html"}, "text": "Back to Roadmap"}]}
 ```
 - `tag` trong danh sách trắng: div span p section article aside header footer nav figure figcaption h1–h6 ul ol li dl dt dd table
   thead tbody tfoot tr td th caption colgroup col details summary dialog pre code b strong i em small sub sup kbd mark s u q abbr br hr
