@@ -35,3 +35,6 @@ Totals: OK 15, fixed 5 (#6,7,13,14/15 merged as 2 edits to viz + deep-dive), fla
 - Add row: "Prop.2: hội tụ nếu D tối ưu mỗi bước, p_g cập nhật đủ nhỏ (non-parametric) | §4.2 | PDF".
 - Source line 14: note "arXiv v1, 10 Jun 2014; NIPS 2014 là venue (ngoài PDF)".
 - data/home.json timeline row 2014: OK, no change.
+
+## Tính lại hình GAN một chiều
+`tools/numbers/ch04.py` chạy lại Ideal (gradient giải tích, khác cách tính của trang) và Realistic tới vòng 24,000 (k=1), 4,000 (k=50). Chạy riêng `run_real(50, 0.01, 30000)`, khoảng 2 phút: s trong 0.29–0.79 ở vòng 4,000–8,000; 0.475–0.525 ở vòng 20,000–30,000. Khớp chữ trên trang.

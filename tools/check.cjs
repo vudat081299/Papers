@@ -34,6 +34,8 @@ function field(id) {
   const dir = `common/ui/fields/${id}`;
   for (const d of [dir + '/tools', dir]) if (has(d)) fs.readdirSync(path.join(ROOT, d)).filter(f => /^check\.cjs$|\.test\.cjs$/.test(f)).forEach(f => node(`${d}/${f}`, `${d}/${f}`));
 }
+/* Số của khoá LLM: một chương, hoặc cả khoá khi không ghi chương. */
+const LLM_NUMBERS = 'llm-foundations/tools/verify-numbers.py', numbers = (...nn) => script(['verify-numbers', ...nn].join(' '), 'python3', LLM_NUMBERS, ...nn);
 const SAMPLE = ['common/ui/kits/biology.html', 'llm-foundations/chapters/06-transformer.html'];
 /* Một file đổi → trang và script cần chạy. */
 function affect(f) {
@@ -51,6 +53,9 @@ function affect(f) {
     return;
   }
   if (/^llm-foundations\//.test(f)) {
+    if ((m = f.match(/^llm-foundations\/(?:data\/|chapters\/|tools\/numbers\/ch)(\d+)/))) numbers(m[1]);
+    if (f === LLM_NUMBERS) numbers();
+    if ((m = f.match(/data\/(home|glossary-page)\.json$/))) return page('llm-foundations/' + (m[1] === 'home' ? 'index.html' : 'glossary.html'));
     if ((m = f.match(/(?:chapters|data)\/([\w-]+)\.(?:html|json)$/))) return page(`llm-foundations/chapters/${m[1]}.html`);
     if ((m = f.match(/js\/ch(\d+)\b/))) return chapters().filter(p => p.includes(`/${m[1]}-`)).forEach(page);
     if (/\.md$|\/tools\//.test(f)) return;
@@ -77,6 +82,7 @@ if (all) {
   sitePages().forEach(page);
   tracked().filter(f => /^common\/ui\/fields\/.*(?:\/check\.cjs|\.test\.cjs)$/.test(f)).forEach(f => node(f, f));
   tracked().filter(f => /\/tools\/check\.sh$/.test(f)).forEach(f => script(f, 'bash', f));
+  numbers();
   tracked().filter(f => /^pages\/tools\/verify-.*\.py$/.test(f)).forEach(f => script(path.basename(f, '.py'), 'python3', f));
 } else if (argv.length) argv.map(p => path.isAbsolute(p) ? path.relative(ROOT, p) : p).forEach(p => { if (!has(p)) { console.log('không có trang ' + p); process.exit(2); } if (p.endsWith('.html')) page(p); affect(p); });
 else {
@@ -86,6 +92,7 @@ else {
   const none = files.filter(f => { hit = false; affect(f); return !hit && !/\.md$|(^|\/)\.git\w+$/.test(f); });
   if (none.length) console.log('! chưa có phép kiểm riêng cho: ' + none.join(', '));
 }
+if (scripts.has('verify-numbers')) [...scripts.keys()].filter(k => k.startsWith('verify-numbers ')).forEach(k => scripts.delete(k));
 node('lint', 'common/ui/tools/lint.cjs');
 
 const P = [...pages].sort(), kitPage = usesKit, shape = P.filter(p => full || direct.has(p)), gallery = shape.filter(p => /data-k-gallery=/.test(fs.readFileSync(path.join(ROOT, p), 'utf8')));

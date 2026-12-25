@@ -343,7 +343,7 @@
           "summary": "GPT-1: zero-shot (§5)",
           "deep": true,
           "blocks": [
-            "Không fine-tune, dùng heuristic: CoLA — ngưỡng log-prob trung bình; SST-2 — thêm \"very\" rồi so xác suất \"positive\" / \"negative\"; RACE — chọn đáp án có log-prob cao nhất; DPRD — thay đại từ. Hiệu năng tăng đều theo số bước pre-train; LSTM dao động nhiều hơn Transformer. Perplexity trên BooksCorpus: 18.4."
+            "Không fine-tune, dùng heuristic: CoLA — ngưỡng log-prob trung bình; SST-2 — thêm \"very\" rồi so xác suất \"positive\" / \"negative\"; RACE — chọn đáp án có log-prob trung bình cao nhất; DPRD — thay đại từ bằng từng danh từ ứng viên rồi so log-prob trung bình của phần còn lại. Hiệu năng tăng đều theo số bước pre-train; LSTM dao động nhiều hơn Transformer. Perplexity trên BooksCorpus: 18.4."
           ]
         },
         {
@@ -381,7 +381,7 @@
           "summary": "GPT-3: training data (Table 2.2)",
           "deep": true,
           "blocks": [
-            "Lấy mẫu không theo kích thước — dữ liệu chất lượng cao được lặp nhiều hơn.",
+            "Lấy mẫu không theo kích thước — dữ liệu chất lượng cao được lặp nhiều hơn. Số chép đúng như in: cột tỉ lệ cộng lại 101%, và nhân ra không khớp hẳn cột epoch (WebText2: $0.22\\cdot300/19\\approx3.5$, bài ghi 2.9).",
             {
               "type": "table",
               "variants": ["compact"],
@@ -509,7 +509,7 @@
           "title": "Pitfall · \"Xác suất cao = đúng sự thật\"",
           "kind": "warn",
           "blocks": [
-            "Mô hình học cái *thường xuất hiện* trong dữ liệu, không phải cái *đúng*. Đây là gốc của việc \"bịa\" ([[hallucination]]), [chương 09](09-finetuning-rlhf.html) bàn tiếp."
+            "Mô hình học cái *thường xuất hiện* trong dữ liệu, không phải cái *đúng*. Đây là một gốc của việc \"bịa\" ([[hallucination]]), [chương 09](09-finetuning-rlhf.html) bàn tiếp."
           ]
         }
       ]
@@ -707,7 +707,7 @@
         {
           "type": "p",
           "class": "k-muted",
-          "text": "\\* Ô $d_{model}=5140$ của 13B là đúng như in trong bài; $40\\times128=5120$ nên có thể là lỗi in. Dòng XL cũng chép đúng như in, dù $24\\times128=3072$ không bằng $d_{model}=2048$. Mọi mô hình dùng $n_{ctx}=2048$, $d_{ff}=4d_{model}$. Batch tính bằng token."
+          "text": "\\* Ô $d_{model}=5140$ của 13B là đúng như in trong bài; $40\\times128=5120$ và Table D.1 ghi 12,850M parameter, khớp với 5120, nên nhiều khả năng là lỗi in. Dòng XL cũng chép đúng như in, dù $24\\times128=3072$ không bằng $d_{model}=2048$. Mọi mô hình dùng $n_{ctx}=2048$, $d_{ff}=4d_{model}$. Batch tính bằng token."
         },
         {"type": "h3", "id": "table-gpt1-gpt3", "toc": "GPT-1 vs GPT-3", "text": "GPT-1 vs GPT-3"},
         {

@@ -634,7 +634,7 @@
        "type": "ul",
        "items": [
         "**Giải thích của Chinchilla (§2):** Kaplan train mọi mô hình với cùng số token và cùng lịch learning rate (giảm dần tới 130B token). Loss đọc giữa chừng, khi mới qua ít token, vì thế cao hơn loss của một lần train ngắn có lịch riêng → đánh giá thấp hiệu quả của việc train với **ít** token, và góp phần dẫn tới kết luận mô hình nên to lên nhanh hơn dữ liệu.",
-        "**Cách đếm:** Kaplan đếm parameter và compute không tính [[Embedding]]. Với mô hình nhỏ, phần bị bỏ ra này đáng kể. Mô phỏng từ chính mô hình loss của Chinchilla nhưng đếm như Kaplan, trên dải kích cỡ của Kaplan, thì số mũ của $N$ ra ~0.78, gần 0.73; đếm đủ thì ra ~0.51 ([Pearce & Song, 2024](https://arxiv.org/abs/2406.12907)).",
+        "**Cách đếm:** Kaplan đếm parameter và compute không tính [[Embedding]]. Với mô hình nhỏ, phần bị bỏ ra này đáng kể. Mô phỏng từ mô hình loss của Chinchilla nhưng đếm như Kaplan, trên dải kích cỡ của Kaplan, thì số mũ của $N$ ra 0.74 với hệ số gốc, 0.78 với hệ số do Besiroglu et al. khớp lại, đều gần 0.73; đếm đủ thì ra 0.46 và 0.51 ([Pearce & Song, 2024](https://arxiv.org/abs/2406.12907)).",
         "**Tái lập thí nghiệm:** [Porian et al., 2024](https://arxiv.org/abs/2406.19146) dựng lại kết quả của Kaplan rồi sửa ba thứ — tính cả compute của layer cuối, rút ngắn warmup (quá dài với mô hình nhỏ), chỉnh optimizer theo kích cỡ — thì khớp với Chinchilla. Họ cũng thấy lịch giảm learning rate **không** phải yếu tố quyết định."
        ]
       }

@@ -591,7 +591,7 @@
             {"type": "h3", "text": "Why it matters for LLMs"},
             "Mọi LLM ngày nay — kể cả GPT có hàng trăm tỉ parameter — vẫn được huấn luyện bằng đúng nguyên lý này: forward, tính loss, backprop, cập nhật.",
             {"type": "h3", "text": "Sources"},
-            "Tóm tắt theo abstract của bài và bài tổng quan [Schmidhuber 2015](https://arxiv.org/abs/1404.7828) (§5.5); các ví dụ và công thức theo cách trình bày chuẩn trong giáo trình.",
+            "Tóm tắt theo abstract của bài và bài tổng quan [Schmidhuber 2015](https://arxiv.org/abs/1404.7828) (§5.5); momentum theo [Wikipedia](https://en.wikipedia.org/wiki/Stochastic_gradient_descent#Momentum); ví dụ cây gia phả theo lời kể của Hinton, trích trong [Vu-Quoc & Humer 2022](https://arxiv.org/abs/2212.08989); ký hiệu các công thức theo cách trình bày chuẩn trong giáo trình.",
             "[doi:10.1038/323533a0](https://doi.org/10.1038/323533a0)"
           ]
         }
@@ -659,7 +659,7 @@
         {
           "type": "quiz",
           "q": "3. Trong ví dụ neuron sigmoid, đổi $x=1$ thành $x=2$ (giữ $w=0.8$, $b=-0.2$, $y=1$). Độ lớn của $\\partial L/\\partial w$ so với 0.0811 thế nào?",
-          "options": ["Gấp đôi: 0.1622, vì gradient = δ × x", "Giảm: còn 0.0628", "Không đổi: 0.0811"],
+          "options": ["Gấp đôi: 0.162, vì gradient = δ × x", "Giảm: còn 0.0628", "Không đổi: 0.0811"],
           "correct": 1,
           "explain": "$z=1.4$, $a=0.802$, $\\partial L/\\partial a=-0.198$, $a(1-a)=0.159$ → $\\delta=-0.0314$, $\\partial L/\\partial w=\\delta\\cdot x=-0.0628$. Nhiều người chỉ nghĩ \"x gấp đôi thì gradient gấp đôi\", nhưng $x$ còn làm $z$ và $a$ đổi: $a$ đã gần đáp án nên sai số nhỏ hơn, và sigmoid bão hoà hơn. Phải tính lại cả chuỗi. Thử ngay trong hình \"Computational graph\" ở trên."
         },

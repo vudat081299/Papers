@@ -3,7 +3,7 @@
 | Claim | Verdict | Evidence |
 |---|---|---|
 | 8 sizes, n_layers/d_model/n_heads/d_head/batch/LR (all 8 rows) | OK | Table 2.1, every cell matches |
-| 13B d_model=5140 | OK + noted | Printed 5140 in paper; 40×128=5120 → likely typo. Footnote added |
+| 13B d_model=5140 | OK + noted | Printed 5140 in paper; 40×128=5120 → likely typo; Table D.1 (12,850M) matches 5120. Footnote added |
 | 175B: 96 layers, 12288, 96 heads, d_head 128, batch 3.2M, lr 0.6e-4 | OK | Table 2.1 |
 | n_ctx = 2048; K typically 10–100 | OK | §2, §2.4 |
 | 300B training tokens (all models) | OK | Table 2.1 caption |
@@ -20,7 +20,7 @@
 | Humans ~52% on GPT-3 175B news | fixed (precision) | Table 3.11 is for ~200-word articles; added. (500-word: also ~52%, Table 3.12) |
 | Contamination discussed in §4 | fixed (added detail) | §2.2: filtering bug left overlaps, no retraining |
 | Limitations (weak tasks) | OK / flagged | §5: WiC, ANLI ≈ chance few-shot; repetition, incoherence. Chapter mentions only briefly — consider expanding |
-| Vocab 50,257 | fixed (labelled) | Not in GPT-3 paper; marked as common knowledge |
+| Vocab 50,257 | fixed (labelled) | Number not in GPT-3 paper (GPT-2 §2.3); §3.3 does say it reuses "the byte-level BPE tokenizer of GPT-2" |
 | Softmax/temperature table | fixed | python: T=0.5 (0.979,0.018,0.002,0.001), T=1 (0.823,0.111,0.041,0.025), T=2 (0.567,**0.208**,0.126,**0.098**); chapter had 0.209/0.099 (summed to 1.001). Table + viz spec corrected. loss −ln0.823=0.195 OK; ln50257=10.82 OK |
 
 ## Proposed sources.md updates

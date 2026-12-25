@@ -250,7 +250,7 @@
               "items": [
                 "**[[Mode collapse]]** (bài báo gọi là \"Helvetica scenario\", §6; tên \"mode collapse\" xuất hiện về sau): G gom nhiều $z$ về cùng một $x$ → thiếu đa dạng; bài báo cảnh báo xảy ra khi train G quá nhiều mà không cập nhật D (D phải được \"đồng bộ\" với G). Chế độ Realistic của hình ở mục \"Intuition: what counts as realistic data?\" tái hiện đúng cơ chế này: D học chậm ($k=1$) thì $s$ tụt xuống gần 0, về sau bung ra rồi lại co; cho D nhiều bước hơn ($k=50$) thì không sụp hẳn và $s$ ổn định dần quanh 0.5. Lý do không phải D quá đơn giản: sigmoid của hàm bậc hai vẽ được đúng $D^*$ giữa hai cái chuông.",
                 "**Đánh giá khó:** không có $p_g(x)$ tường minh để tính likelihood. Bài báo dùng ước lượng Parzen window và tự thừa nhận phương pháp này có phương sai khá cao, không hoạt động tốt ở không gian nhiều chiều (§5); về sau cộng đồng dùng FID, IS.",
-                "**Huấn luyện mất ổn định** (nhận định chung của cộng đồng, không phải kết quả của bài báo): D quá mạnh → gradient cho G biến mất; các cải tiến về sau: DCGAN (2015), WGAN (2017), spectral normalization (2018), StyleGAN (2019)."
+                "**Huấn luyện mất ổn định** (nhận định chung của cộng đồng, không phải kết quả của bài báo): D quá mạnh → gradient cho G biến mất; các cải tiến về sau cho ổn định hơn: DCGAN (2015), WGAN (2017), spectral normalization (2018). StyleGAN (2019) đổi kiến trúc của G để ảnh đẹp và dễ điều khiển hơn, không đổi loss hay D."
               ]
             }
           ]

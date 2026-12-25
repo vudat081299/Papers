@@ -1,7 +1,7 @@
 /* ch03-conv-size.js — "Máy tính kích thước output và số parameter" (chương 03, mục #output-size).
    H_out = ⌊(H − k + 2p)/s⌋ + 1; params = K·(k·k·C + 1); so với fully-connected H·H·C → 4096.
    Kiểm (data/03-cnn-resnet.json): (32, 5, 0, 1) → 28; 64 kernel 3×3×3 → 1792; AlexNet conv1 (11, s4): 224 → 54.25, 227 → 55;
-   96·11·11·3 = 34,848 weight; 224·224·3·4096 ≈ 616 triệu. Dùng Kit.viz: stride (dải ô), bind. */
+   96·11·11·3 = 34,848 weight; 224·224·3·4096 ≈ 617 triệu. Dùng Kit.viz: stride (dải ô), bind. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var fig = document.getElementById('viz-conv-size');

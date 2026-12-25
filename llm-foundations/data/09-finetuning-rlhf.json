@@ -303,7 +303,7 @@
           "summary": "PPO in one paragraph",
           "deep": true,
           "blocks": [
-            "Policy gradient tăng log-xác suất của hành động có advantage dương; [[PPO]] \"kẹp\" tỉ lệ $\\pi_{new}/\\pi_{old}$ trong $[1-\\epsilon,1+\\epsilon]$ để mỗi lần cập nhật không đi quá xa:",
+            "Policy gradient tăng log-xác suất của hành động có advantage dương; [[PPO]] \"kẹp\" tỉ lệ $\\pi_{new}/\\pi_{old}$ trong $[1-\\epsilon,1+\\epsilon]$ ngay trong hàm mục tiêu, để policy không có lợi khi đi quá xa trong một lần cập nhật:",
             {
               "type": "math",
               "tex": "L^{CLIP}=\\mathbb E\\big[\\min\\big(\\rho A,\\ \\mathrm{clip}(\\rho,1-\\epsilon,1+\\epsilon)\\,A\\big)\\big]"
@@ -405,7 +405,7 @@
           "summary": "Pseudo-code: one PPO-ptx iteration",
           "deep": true,
           "blocks": [
-            "Ghép từ §3.5 và Phụ lục C.4 của InstructGPT. Phần `L_clip` là công thức PPO của Schulman et al. 2017. Cách đặt phạt KL ở mọi token và cộng điểm RM vào token cuối theo Stiennon et al. 2020, bài InstructGPT nói làm \"giống như\" bài đó. Các dòng ghi `# ?` là chỗ bài không cho số.",
+            "Ghép từ §3.5 và Phụ lục C.4 của InstructGPT. Phần `L_clip` là công thức PPO của Schulman et al. 2017. Phạt KL ở mọi token là của InstructGPT (§3.5); điểm RM chỉ có khi câu đã xong nên cộng vào token cuối, như Stiennon et al. 2020. Các dòng ghi `# ?` là chỗ bài không cho số.",
             {
               "type": "code",
               "text": "for it in range(n_iters):\n    x = sample_prompts(512)             # batch 512 (C.4)\n\n    # rollout; giữ log-prob từng token\n    y, logp_old = policy.generate(x, temperature=1)\n    logp_sft = sft.logprob(x, y)        # mô hình SFT đóng băng\n\n    # phạt KL từng token, beta = 0.02\n    rew = -beta * (logp_old - logp_sft)\n    # RM cho 1 số / câu, cộng ở token cuối\n    rew[:, -1] += rm(x, y)\n\n    v_old = value(x, y)                 # value 6B, khởi tạo từ RM\n    adv, ret = gae(rew, v_old, discount=1.0, lam=LAM)  # LAM: ?\n\n    # 8 minibatch x 64, 1 epoch\n    for mb in split(range(512), 8):\n        rho = exp(policy.logprob(x[mb], y[mb]) - logp_old[mb])\n        # Schulman 2017, eps = 0.2\n        L_clip = mean(min(rho * adv[mb],\n                          clip(rho, 0.8, 1.2) * adv[mb]))\n        # PPO-ptx, gamma = 27.8\n        L_ptx = mean(policy.logprob(pretrain_batch()))\n        step(policy, -(L_clip + gamma * L_ptx))\n        step(value, mean((value(x[mb], y[mb]) - ret[mb]) ** 2))\n    ema_update(policy, decay=0.992)"
@@ -556,7 +556,8 @@
               "href": "https://arxiv.org/abs/2106.09685",
               "authors": "Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen",
               "gist": "Đóng băng weight gốc, chỉ học cập nhật hạng thấp $BA$ — giảm tới 10,000 lần số parameter cần train với GPT-3.",
-              "chips": [{"text": "Further reading", "variant": "outline"}, "LoRA"]
+              "chips": [{"text": "Further reading", "variant": "outline"}, "LoRA"],
+              "notes": "paper-lora"
             },
             {
               "title": "Proximal Policy Optimization Algorithms",
@@ -565,7 +566,8 @@
               "href": "https://arxiv.org/abs/1707.06347",
               "authors": "John Schulman, Filip Wolski, Prafulla Dhariwal, Alec Radford, Oleg Klimov",
               "gist": "Thuật toán RL \"kẹp\" mức thay đổi của policy mỗi lần cập nhật — được InstructGPT dùng ở bước 3.",
-              "chips": [{"text": "Further reading", "variant": "outline"}, "PPO"]
+              "chips": [{"text": "Further reading", "variant": "outline"}, "PPO"],
+              "notes": "paper-ppo"
             }
           ]
         },
@@ -586,12 +588,58 @@
                 "InstructGPT 1.3B được ưa hơn GPT-3 175B dù ít hơn 100× parameter.",
                 "175B InstructGPT thắng GPT-3 85 ± 3%.",
                 "Bịa giảm trên tác vụ closed-domain (21% vs 41%).",
-                "Alignment tax nhỏ khi dùng PPO-ptx."
+                "PPO-ptx giảm alignment tax, nhưng vẫn kém GPT-3 trên DROP, SQuAD v2 và dịch thuật."
               ]
             },
             {"type": "h3", "text": "Why it matters for LLMs"},
             "Là công thức nền của các trợ lý chat (ChatGPT và những mô hình tương tự) — biến mô hình nối chữ thành trợ lý.",
             "[arXiv:2203.02155](https://arxiv.org/abs/2203.02155)"
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-lora",
+          "title": "LoRA (2021)",
+          "blocks": [
+            {"type": "h3", "text": "Problem"},
+            "Fine-tune đầy đủ thì cập nhật mọi weight, nên mỗi tác vụ cần một bản sao to bằng mô hình gốc: với GPT-3 175B là 350 GB mỗi bản.",
+            {"type": "h3", "text": "Key idea"},
+            "Đóng băng weight gốc $W_0$, chỉ học phần thay đổi dưới dạng tích $BA$ của hai ma trận mỏng, hạng $r$ rất nhỏ. Giả thuyết của bài: khi thích nghi với một tác vụ, phần thay đổi của weight có hạng thấp. Train xong thì cộng $BA$ vào $W_0$, nên lúc chạy không chậm thêm.",
+            {"type": "h3", "text": "Results"},
+            {
+              "type": "ul",
+              "items": [
+                "GPT-3 175B, LoRA chỉ train 4.7M parameter so với fine-tune đầy đủ: MultiNLI 91.7% so với 89.5%, SAMSum Rouge-1 53.8 so với 52.0, WikiSQL 73.4% so với 73.8% (dao động ±0.5%) (Bảng 4).",
+                "Với $r=4$, chỉ ở ma trận query và value: checkpoint từ 350 GB xuống 35 MB, khoảng 10,000 lần. Bộ nhớ GPU khi train từ 1.2 TB xuống 350 GB (§4.2).",
+                "Train nhanh hơn: 43.1 so với 32.5 token/giây trên mỗi GPU V100 (§4.2).",
+                "Hạng rất nhỏ có thể đã đủ: MultiNLI đạt 91.3% với $r=1$, 91.4% với $r=64$ (query và value, Bảng 6). Bài lưu ý $r$ nhỏ không chắc đủ cho mọi tác vụ, ví dụ khi đổi sang ngôn ngữ khác."
+              ]
+            },
+            {"type": "h3", "text": "Why it matters for LLMs"},
+            "Fine-tune mô hình lớn với ít GPU hơn. Nhiều tác vụ dùng chung một mô hình gốc, mỗi tác vụ chỉ thêm $A$, $B$ của nó: 100 bản của GPT-3 tốn khoảng 354 GB thay vì 35 TB.",
+            "[arXiv:2106.09685](https://arxiv.org/abs/2106.09685)"
+          ]
+        },
+        {
+          "type": "modal",
+          "id": "paper-ppo",
+          "title": "Proximal Policy Optimization (2017)",
+          "blocks": [
+            {"type": "h3", "text": "Problem"},
+            "Policy gradient thường chỉ dùng mỗi lô dữ liệu cho một bước cập nhật; dùng lại nhiều bước thì policy hay bị đẩy đi quá xa và hỏng. TRPO ổn định hơn nhưng khá phức tạp.",
+            {"type": "h3", "text": "Key idea"},
+            "Kẹp tỉ lệ xác suất mới / cũ trong $[1-\\epsilon,1+\\epsilon]$ ngay trong hàm mục tiêu, rồi lấy min với bản không kẹp: đẩy policy ra ngoài khoảng thì không được lợi thêm. Nhờ vậy train được nhiều epoch trên cùng một lô, chỉ cần gradient thường.",
+            {"type": "h3", "text": "Results"},
+            {
+              "type": "ul",
+              "items": [
+                "7 tác vụ điều khiển robot mô phỏng, điểm chuẩn hoá trung bình (0 = policy ngẫu nhiên, 1 = kết quả tốt nhất): kẹp với $\\epsilon=0.2$ được 0.82, cao nhất trong các biến thể; phạt KL tốt nhất được 0.74; không kẹp, không phạt là −0.39 (Bảng 1).",
+                "49 game Atari, theo điểm trung bình suốt quá trình train: PPO thắng 30 game, ACER 18, A2C 1. Chỉ tính 100 episode cuối: ACER 28, PPO 19, A2C 1, hoà 1 (Bảng 2)."
+              ]
+            },
+            {"type": "h3", "text": "Why it matters for LLMs"},
+            "InstructGPT dùng thuật toán này ở bước 3, với $\\epsilon=0.2$. Đừng lẫn hai mốc: phần kẹp giữ policy gần chính nó **ngay trước lần cập nhật này** (bản đã sinh ra lô dữ liệu), còn phạt KL của RLHF giữ policy gần mô hình **SFT**. Bài này chỉ thử trên robot mô phỏng và Atari, không có mô hình ngôn ngữ.",
+            "[arXiv:1707.06347](https://arxiv.org/abs/1707.06347)"
           ]
         }
       ]
