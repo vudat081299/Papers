@@ -4,14 +4,14 @@ Luật: `CLAUDE.md` cùng thư mục. File này là các bước. Lệnh chạy 
 
 ## Các file của một trang
 
-| File | Chứa | Khuôn |
-|---|---|---|
-| `<trang>.html` | chỉ khung: `<head>`, thanh trên, mount `data-k-content`, mục lục, chân trang, `<script>` | `templates/page.html`; chương của một khoá: `templates/chapter.html` |
-| `data/<trang>.json` | mọi chữ | `templates/chapter.json` |
-| `js/<trang>-<hình>.js` | một hình một file: logic, nhãn điều khiển | `templates/viz.js` |
-| `js/<trang>-glossary.js` | thuật ngữ riêng, nếu có | README `#glossary` |
+File nào chứa gì: `CLAUDE.md`, mục Content tách khỏi code.
 
-Sửa chữ thì mở JSON (`grep -n '"id"' <file>` để tìm mục), sửa hình thì mở JS, sửa khung thì mở HTML.
+| File | Khuôn |
+|---|---|
+| `<trang>.html` | `templates/page.html`; chương của một khoá: `templates/chapter.html` |
+| `data/<trang>.json` | `templates/chapter.json` |
+| `js/<trang>-<hình>.js` (một hình một file) | `templates/viz.js` |
+| `js/<trang>-glossary.js`, nếu có thuật ngữ riêng | README `#glossary` |
 
 ## Các bước
 
@@ -38,8 +38,7 @@ Sửa chữ thì mở JSON (`grep -n '"id"' <file>` để tìm mục), sửa hì
 | kết nối | `flow` `arrows: true`: Previous · This chapter (`on: true`) · Next · Later, link sang chương |
 | thuật ngữ | `[[Term]]` / `[[key\|chữ]]` lần đầu mỗi mục (hero, TL;DR, mỗi section, caption viz, mỗi details); không trong code, công thức, nút, tiêu đề |
 
-Mọi tiêu đề (section, h3, h4, `summary`, cột bảng, callout) và `toc`: tiếng Anh, luật ở `CLAUDE.md`, mục Ngôn ngữ trên trang. Chỉ `vi` của hero, thân bài,
-câu quiz và câu hiểu lầm trong ngoặc kép là tiếng Việt. Nhãn nút / readout / tab: tiếng Anh.
+Ngôn ngữ của tiêu đề, `toc`, nhãn: `CLAUDE.md`, mục Ngôn ngữ trên trang. Trong khối, chỉ `vi` của hero, thân bài, câu quiz và câu hiểu lầm trong ngoặc kép là tiếng Việt.
 Mục có ở nhiều trang dùng đúng một tên: `How it works, step by step` (toc `How it works`), `Deep dive`, `Common misconceptions` (toc `Misconceptions`),
 `Paper` / `Papers`, `Data tables`, `Self-check`, `Connections`. Mục có `toc` `Intuition` thì tiêu đề là `Intuition: …`.
 

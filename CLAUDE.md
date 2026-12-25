@@ -12,7 +12,7 @@ File này là bản đồ và luật làm việc. Luật riêng của một ph�
 | `index.html` + `data/collection.js` | trang chủ | danh mục page theo mục, tìm kiếm, phím tắt |
 | `common/ui/` | UI Kit | thư viện dùng chung, đứng riêng được: component, khuôn trang, trang mẫu, công cụ. Bắt đầu ở `common/ui/CLAUDE.md` |
 | `llm-foundations/` | page nhiều file | khoá LLM Foundations; luật riêng ở `llm-foundations/CLAUDE.md` |
-| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung) |
+| `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), JS ở `pages/js/` |
 | `step-planner/` | app độc lập | Data Science Step Planner; luật riêng ở `step-planner/CLAUDE.md` |
 | `md-annotate/` | app độc lập | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
 | `masters-degree/` | trang độc lập | 8 project cao học (môn học, đồ án, luận văn, lịch học); luật riêng ở `CLAUDE.md` trong từng thư mục con |
@@ -26,15 +26,33 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 ## Bắt đầu một việc
 
-| Việc | Đọc |
-|---|---|
-| Page mới, sửa giao diện | `common/ui/CLAUDE.md`, rồi `common/ui/PAGE-GUIDE.md` (các bước, khuôn) và `common/ui/CATALOG.md` (chọn component) |
-| Sửa chữ của một trang | chỉ file JSON của trang; cú pháp ở `common/ui/CONTENT-SCHEMA.md` |
-| Thêm, sửa component chung | `common/ui/CLAUDE.md`, mục Thêm hoặc sửa component chung |
-| Thêm bộ ngành, component ngành | `common/ui/fields/CLAUDE.md` |
+Lệnh chạy từ gốc repo. `check <trang>` là `node tools/check.cjs <trang>`; `lint` là `node common/ui/tools/lint.cjs`.
+
+| Việc | Mở | Xong thì kiểm |
+|---|---|---|
+| Thêm page một file | mục Page mới; các bước: `common/ui/PAGE-GUIDE.md` | `check <trang>` |
+| Thêm page nhiều file | mục Page mới và Bộ tài liệu của một thư mục; mẫu: `llm-foundations/` | `check <trang>` |
+| Sửa chữ một trang | `grep -rn '<đoạn chữ>' pages/data llm-foundations/data` | `lint` |
+| Thêm, sửa hình tương tác | `common/ui/PAGE-GUIDE.md`, mục Một hình; JS ở `pages/js/`, `llm-foundations/js/` | `check <trang>` |
+| Sửa khung, thanh trên | file `.html` của trang; `grep -n '#shell' common/ui/README.md` | `check <trang>` |
+| Tìm component theo nhu cầu | `grep -in '<từ khoá>' common/ui/CATALOG.md` | |
+| HTML mẫu, API của component | `grep -n 'template id="<id>"' -A40 common/ui/kit.html`; `grep -n '#<neo>' common/ui/README.md` | |
+| Cú pháp khối JSON | `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md` | `lint` |
+| Thêm, sửa component chung | `common/ui/CLAUDE.md`, mục Thêm hoặc sửa component chung | cuối mục ấy |
+| Thêm bộ ngành, component ngành | `common/ui/fields/CLAUDE.md` | `check common/ui/kits/<ngành>.html` |
+| Thêm chương khoá LLM | `llm-foundations/CLAUDE.md`, mục Khung một chương | `check <chương>` |
+| Thêm thuật ngữ | chung: `common/ui/glossary/common-terms.js`; một page: `pages/js/<tên>-glossary.js`; khoá LLM: `llm-foundations/CLAUDE.md`, mục File dữ liệu | `lint` |
+| Đổi màu, cỡ, token | `common/ui/css/tokens/`; `grep -n '#brand' common/ui/README.md` | `node tools/check.cjs --full` (chạy nền) |
+| Thêm thư viện, font ngoài | `common/ui/js/core/libs.js`; `grep -n '#libs' common/ui/README.md` | `check <trang>` |
+| Thêm, giấu, đổi mục ở trang chủ | ghi chú đầu file `data/collection.js` | `check index.html` |
+| Sửa một bài Probability & Statistics | chữ: `grep -n '"id": "<id bài>"' -A120 pages/data/probability-statistics.json`; mô phỏng: `pages/js/probability-statistics-labs.js`; dựng bài: `pages/js/probability-statistics.js` | `python3 pages/tools/verify-probability-statistics.py` |
+| Sửa app, trang độc lập | mục Phần độc lập; `CLAUDE.md` của thư mục | mục Phần độc lập |
+| Hook báo lỗi | mỗi dòng báo ghi chỗ sai, cách sửa, mục phải đọc: mở đúng mục ấy | `node common/ui/tools/lint.cjs --changed` |
+| Chụp, đo giao diện | `python3 -m http.server 8000`, rồi `node common/ui/tools/check-ui.cjs shot <trang> <out.png>`; phép đo khác: đầu file ấy | mở ảnh ra xem |
 
 ## Page mới
 
+- Các bước, khuôn: `common/ui/PAGE-GUIDE.md`.
 - Một file HTML: `pages/<tên-tiếng-anh>.html` + nội dung ở `pages/data/<tên-tiếng-anh>.json`. JS của hình và glossary riêng (nếu có) ở `pages/js/<tên>-….js`.
   Không cần `README` / `CLAUDE` / `HANDOFF`.
 - Nhiều file (chương, data, tools, content): thư mục riêng ở gốc, bắt buộc có `README.md`, `CLAUDE.md`, `HANDOFF.md`.
@@ -72,11 +90,14 @@ Thư mục mới ở gốc thì thêm một dòng ở đây.
 
 ## Kiểm
 
-- Hook chạy `node common/ui/tools/lint.cjs` mỗi khi agent `git commit`, `git push`: cú pháp, link, content tách khỏi code, glossary. Có lỗi thì chặn; sửa rồi commit lại, đừng đi vòng.
+- Hook chạy `node common/ui/tools/lint.cjs --changed` mỗi khi agent `git commit`, `git push`: chỉ xét code mới hoặc vừa đổi so với `origin/main`, và link, thuật ngữ mà thay đổi ấy làm hỏng ở file khác.
+- Hook xét đúng phần sắp commit: file nháp chưa `git add` không chặn, trừ khi cùng lệnh còn làm việc khác ngoài `git`.
+- Kiểm: cú pháp, link, content và dữ liệu tách khỏi code, mục của `data/collection.js`, glossary. Page mới thêm kiến trúc: đúng chỗ, đúng tên, gắn kit, có mục trong `data/collection.js`; thư mục mới đủ ba file tài liệu và một dòng ở Bản đồ.
+- Có lỗi thì chặn. Mỗi dòng báo ghi chỗ sai, cách sửa, mục phải đọc; sửa rồi commit lại, đừng đi vòng. Kiểm cả repo: bỏ `--changed`.
 - Đổi giao diện, hình, JS của trang: tự chạy `node tools/check.cjs --quick` (đo trên trình duyệt các trang bị ảnh hưởng; không tham số: thêm phần đo dáng; `--list`: xem sẽ chạy gì).
   Đụng `common/ui/` thì mất vài phút: chạy nền.
 - Sửa kit thì chỉ `common/ui/kit.html` và trang vừa đổi được đo dáng, trang còn lại chỉ smoke, CLS. Đổi thứ mọi hình đều dùng (`js/viz/`, token): thêm `--full`.
-- Trang có hình tương tác: bấm thử mọi nút, kéo mọi thanh trượt, so số hiện ra với số tính tay. Chụp (`common/ui/tools/check-ui.cjs shot`) rồi mở ảnh ra xem trước khi báo xong.
+- Đổi giao diện, hình: trước khi báo xong làm đủ mục Xong khi của `common/ui/PAGE-GUIDE.md`.
 
 ## Git
 

@@ -33,5 +33,4 @@ node common/ui/tools/lint.cjs                   # mọi data-term có trong glos
 
 ## Thêm hoặc dựng một chương
 
-Làm theo [`PAGE-GUIDE.md`](../common/ui/PAGE-GUIDE.md) của kit và [CLAUDE.md](CLAUDE.md) của khoá. Chương mẫu: `chapters/06-transformer.html` + `data/06-transformer.json`.
-Sửa chữ: chỉ mở `data/NN-slug.json`. Sửa hình: chỉ mở `js/chNN-*.js`. Trang cần chạy qua HTTP (không `file://`).
+Làm theo [`PAGE-GUIDE.md`](../common/ui/PAGE-GUIDE.md) của kit và mục Khung một chương trong [CLAUDE.md](CLAUDE.md).

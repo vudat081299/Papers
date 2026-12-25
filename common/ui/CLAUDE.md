@@ -37,8 +37,7 @@ Dựng hay sửa giao diện của bất kỳ trang nào cũng theo file này. F
 - Chỉ dùng component của kit. Thiếu component thì thêm vào kit, làm đủ các bước ở mục "Thêm hoặc sửa component chung";
   đừng viết riêng trong một page. Khung HTML không có `<style>`; CSS riêng (hiếm) ở file `css/` của page, chỉ dùng token.
   Giữ chỗ chống nhảy trang (CLS) cho phần JS dựng muộn: `css/utilities/reserve.css`.
-- Component chỉ một ngành cần thì vào `fields/<ngành>/`, không vào `kit.css` / `MANIFEST`; nhiều ngành dùng được thì thuộc bộ chung (`kit.html`).
-  Trang ngành (`kits/`) không lặp lại thứ bộ chung đã có: nút, thẻ, bảng, sidebar, mục lục.
+- Component chỉ một ngành cần thì vào `fields/<ngành>/`, không vào `kit.css` / `MANIFEST`: `fields/CLAUDE.md`.
 - Mọi page gắn đúng hai file kit bằng đường dẫn tương đối, `kit.js` trong `<head>`, không `defer`. Không đường dẫn tuyệt đối `/…`.
 - Màu, cỡ, bo góc, khoảng cách: chỉ dùng token (`css/tokens/`). Không mã màu thô trong component hay page.
 - Theme lần đầu theo hệ điều hành; nút theme lưu lựa chọn ở `localStorage['hub-theme']` và lựa chọn ấy thắng.
@@ -47,7 +46,7 @@ Dựng hay sửa giao diện của bất kỳ trang nào cũng theo file này. F
   ghim version, có SRI `integrity` (sha384) khi provider cho phép.
 - Nạp qua adapter `Kit.lib(name)` / `Kit.font(name)`. Page và component không ghi URL ngoài; thiếu thì thêm mục vào `libs.js`.
 - Thư viện ngoài nạp hỏng thì trang vẫn đọc được (lùi về chữ thô, báo ở console). Cách dùng: `README.md`, mục External libraries.
-- Không build, không framework. JS thường (không ES module). Trang nội dung cần HTTP (xem "Content tách khỏi code").
+- Không build, không framework. JS thường (không ES module).
 - Truy cập: tương phản đủ, có vòng focus, vùng chạm ≥ 44px trên màn cảm ứng, SVG có `role="img"` và `aria-label`,
   có `prefers-reduced-motion`.
 - Không tràn ngang ở 320 / 390 / 1280px, sáng và tối. Bảng, công thức rộng thì cuộn ngang trong khung (kit tự thêm gợi ý mờ mép).
@@ -59,7 +58,7 @@ Dựng hay sửa giao diện của bất kỳ trang nào cũng theo file này. F
 - Chữ điều hướng bằng tiếng Anh: `<title>`, thanh trên, mục lục, nút, nhãn, tiêu đề popup, tiêu đề cột bảng tra.
 - Tiêu đề trong nội dung bằng tiếng Anh, sentence case: section, h3, h4 (cả trong popup, tab), `summary` khối gập, tiêu đề cột bảng, nhãn callout.
 - Tiêu đề và nhãn `toc` nói cùng một thứ: giống nhau, hoặc `toc` là bản ngắn của tiêu đề.
-- Thân trang tiếng Việt.
+- Thân trang tiếng Việt. Nhãn điều khiển, readout nói về tình huống của bài thì được viết tiếng Việt (mẫu: `pages/probability-statistics.html`).
 - Tên khái niệm giữ nguyên tiếng Anh (Embedding, Self-Attention, Learning Rate…), bọc `[[Term]]` trong JSON (thành `<span class="term" data-term="…">`) để có
   tooltip giải thích tiếng Việt. Lần đầu khái niệm xuất hiện trong một mục thì bọc; không cần bọc mọi lần.
 - Chữ tiếng Anh trong thân trang tiếng Việt mang `lang="en"` khi là cụm dài (tên bài báo, tiêu đề tiếng Anh).
