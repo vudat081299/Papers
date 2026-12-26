@@ -1,0 +1,2218 @@
+{"format": "kit-content/1",
+ "blocks": [
+  {"type": "hero", "id": "top", "eyebrow": ["Book summary", "Madsen Pirie, 2006"], "title": "How to Win Every Argument", "titleLang": "en",
+   "vi": "{u|Ngụy biện không phải lời nói dối} — nó là mẹo khiến một lập luận *nghe có lý* mà không thật sự có lý.",
+   "lead": "Đây là bản **diễn giải và sắp xếp lại đầy đủ** cuốn **“Cãi gì cũng thắng”** của Madsen Pirie — giữ nguyên toàn bộ ~79 lối ngụy biện trong sách, và với mỗi lối giữ đủ bốn thứ: **cơ chế** (cái bẫy là gì, vì sao nó lừa được ta), **ví dụ**, **cách (lạm) dụng** mà Pirie bày, và **cách gỡ**.",
+   "meta": {"readtime": true,
+    "items": ["Giữ đủ toàn bộ ~79 lối", "Mỗi lối: cơ chế · ví dụ · cách lạm dụng · cách gỡ", "Bản tiếng Việt Alpha Books", "Diễn giải lại để học tư duy phản biện"]}
+  },
+  {"type": "tldr",
+   "big": "Ý tưởng gốc của cả cuốn sách nằm ở một chỗ: **“nghe thuyết phục” và “đúng về mặt logic” là hai chuyện tách rời nhau**. Ngụy biện sống trong cái khe giữa hai điều đó.",
+   "items": [
+    "Hiểu chúng có hai công dụng: **để phòng thủ** (bắt được khi người khác dùng chiêu với mình) và — như Pirie viết rất tinh quái — **để tấn công** (biết cách dựng chúng lên). Trang này giữ cả hai mặt đó.",
+    "Điểm khác bản gốc: thay vì xếp theo bảng chữ cái, mỗi lối được gom về đúng **chỗ mà nó làm lập luận bị nứt**."
+   ]
+  },
+  {"type": "defs",
+   "items": [
+    ["5 nhóm", "Tương ứng 5 chỗ một lập luận có thể nứt: cấu trúc · chữ nghĩa · phần bị bỏ · cảm xúc/con người · giả định lén cài"],
+    ["~79 lối", "Mọi lối ngụy biện trong sách đều được giữ và giải thích đầy đủ, kèm ví dụ và cách lạm dụng"],
+    ["2 trục tách rời", "“nghe có xuôi tai không” và “có thật sự chứng minh không” là hai câu hỏi khác nhau — ngụy biện sống ở khe giữa"],
+    ["1 câu hỏi lọc", "Bỏ phần khiến ta xúc động / nể uy tín / theo số đông đi — bằng chứng còn lại có thật sự dẫn tới kết luận không?"]
+   ]
+  },
+  {"type": "mount", "name": "index", "label": "Parts of the book", "attrs": {"style": "--k-index-reserve: 240px; --k-index-reserve-narrow: 460px"}},
+  {"type": "section", "id": "mo-dau", "title": "Trước hết: ngụy biện là gì, và vì sao nó lại lừa được cả người thông minh", "toc": "Bắt đầu từ đây",
+   "blocks": [
+    {"type": "p", "class": "k-eyebrow", "text": "Mở đầu · cách đọc trang này"},
+    "Ngụy biện là gì, vì sao nó lừa được ta, cái máy dò một câu, và cách phòng thủ — đọc phần Mở đầu trước.",
+    "Ba mục dưới đây là bộ khung tư duy cho cả trang. Nắm ba điều này rồi thì 79 lối phía sau chỉ còn là các biến thể của cùng một trò."
+   ]
+  },
+  {"type": "section", "id": "s-la-gi", "title": "Ngụy biện là lỗi ở *chỗ nối* giữa lý lẽ và kết luận — không phải ở chỗ lý lẽ đúng hay sai", "toc": "Ngụy biện là gì",
+   "blocks": [
+    {"type": "p", "class": "k-eyebrow", "text": "Mở đầu — định nghĩa & hiểu nhầm phổ biến"},
+    "Rất nhiều người nghĩ “ngụy biện” nghĩa là **nói sai sự thật**, hoặc là **chửi bới, xúc phạm**. Nghe thì hợp lý, vì ta hay gặp ngụy biện đi kèm với dối trá và công kích. **Nhưng đó là hiểu nhầm**, và nếu không gỡ nó ra trước thì cả trang này sẽ bị đọc lệch.",
+    "Sự thật là: **một lập luận có thể dùng toàn những câu đúng mà vẫn là ngụy biện.** Lỗi không nằm ở các viên gạch (các mệnh đề), mà nằm ở **vữa gắn giữa chúng** — ở chỗ người ta tuyên bố rằng “vì thế này nên suy ra thế kia”, trong khi cái “thế này” chẳng thật sự đỡ cho cái “thế kia”. Pirie định nghĩa rất rộng: bất kỳ mánh nào trong lý luận hay ngôn ngữ khiến một phát biểu được chấp nhận như một thứ mà nó không phải, đều là ngụy biện.",
+    {"type": "callout", "kind": "analogy", "title": "Analogy",
+     "blocks": [
+      "Hãy hình dung một lập luận như một cây cầu: hai bờ là **lý lẽ** và **kết luận**, nhịp cầu là **phép suy luận** nối chúng. Ngụy biện là cây cầu **trông thì liền lạc** nhưng nhịp giữa đã gãy — bạn bước lên vì nó *trông* chắc, rồi mới rơi.",
+      "Chỗ ví von này cũng có giới hạn: cầu gãy thì ai cũng thấy, còn ngụy biện được thiết kế để **không** lộ chỗ gãy — đó mới là lý do phải học nhận diện."
+     ]
+    },
+    "Vì lỗi nằm ở chỗ nối chứ không ở viên gạch, có hai hệ quả quan trọng: **(1)** người nói ngụy biện có thể hoàn toàn chân thành và tin điều mình nói; **(2)** bác được một lối ngụy biện *không* có nghĩa kết luận của họ sai — chỉ có nghĩa là **lý lẽ vừa đưa ra chưa chứng minh được nó**. Nhầm hai điều này lại chính là một ngụy biện (xem *Bác bỏ ví dụ* ở Nhóm 3)."
+   ]
+  },
+  {"type": "section", "id": "s-hai-truc", "title": "Hai trục tách rời, và cái máy dò chỉ gồm một câu hỏi", "toc": "Hai trục & máy dò một câu",
+   "blocks": [
+    {"type": "p", "class": "k-eyebrow", "text": "Mở đầu — mô hình cốt lõi"},
+    "Nếu chỉ mang theo một hình ảnh từ cả cuốn sách, hãy mang hình này. Mọi phát biểu nằm ở đâu đó trên một mặt phẳng có **hai trục độc lập**:",
+    {"type": "ul",
+     "items": [
+      "**Trục ngang — “nghe có xuôi tai / thuyết phục không?”** Đây là chuyện tâm lý: nó có làm ta gật đầu không.",
+      "**Trục dọc — “có thật sự chứng minh được kết luận không?”** Đây là chuyện logic: lý lẽ có thật sự đỡ cho kết luận không."
+     ]
+    },
+    "Hai trục này **không đi cùng nhau**. Chính vì thế mới có một ô nguy hiểm: **nghe rất xuôi tai nhưng không chứng minh được gì**. Toàn bộ 79 lối trong sách đều nằm gọn trong ô đó.",
+    {"type": "viz", "id": "viz-two-axes", "label": "Diagram", "title": "Two separate axes",
+     "texts": {"xLo": "← ít thuyết phục", "xHi": "rất thuyết phục →", "xAxis": "TRỤC NGANG · “nghe có xuôi tai không?”", "yAxis": "TRỤC DỌC · “có thật sự chứng minh không?”",
+      "tl1": "Đúng nhưng vụng", "tl2": "(chắc mà trình bày chán,", "tl3": "dễ bị phớt lờ)", "tr1": "Lập luận tốt", "tr2": "vừa chặt vừa thuyết phục", "bl1": "Vừa dở vừa sai",
+      "bl2": "(không ai bận tâm)", "br1": "NGỤY BIỆN", "br2": "nghe rất xuôi tai", "br3": "nhưng KHÔNG chứng minh gì", "br4": "← cả cuốn sách nằm ở ô này"},
+     "caption": "Mô hình do trang này dựng để diễn giải ý “sức thuyết phục ≠ tính hợp lệ” xuyên suốt cuốn sách. Ô đỏ = nơi mọi ngụy biện trú ngụ.",
+     "alt": "Bản đồ hai trục: nghe thuyết phục (ngang) và có chứng minh được không (dọc); ngụy biện nằm ở ô thuyết phục nhưng không chứng minh được."
+    },
+    {"type": "h3", "text": "Máy dò một câu"},
+    "Từ mô hình trên rút ra một thao tác dùng được ngay: khi một lập luận khiến bạn muốn gật đầu, hãy **tạm gỡ bỏ mọi thứ tác động lên trục ngang** — cảm xúc, uy tín người nói, số đông đang tin, những từ ngữ được chọn để gây ấn tượng — rồi hỏi:",
+    "**“Bỏ hết những cái đó đi, phần bằng chứng còn lại có thật sự dẫn tới kết luận này không?”**",
+    "Nếu sức thuyết phục **bốc hơi** ngay khi bạn gỡ bỏ những thứ đó, thì thứ đang thuyết phục bạn không phải là bằng chứng — bạn vừa tìm thấy ngụy biện, và câu hỏi tiếp theo chỉ là “nó thuộc lối nào trong 79 lối dưới đây”."
+   ]
+  },
+  {"type": "section", "id": "s-phong-thu", "title": "Cách gỡ chung, và vì sao Pirie dạy cả cách tấn công", "toc": "Cách phòng thủ & đạo đức của Pirie",
+   "blocks": [
+    {"type": "p", "class": "k-eyebrow", "text": "Mở đầu — phòng thủ & đạo đức"},
+    "Trước khi vào từng lối, có vài cách gỡ vạn năng, dùng được cho gần như mọi ngụy biện:",
+    {"type": "ul",
+     "items": [
+      "**Bắt lập luận đứng yên.** Yêu cầu phát biểu lại thật rõ: tiền đề là gì, kết luận là gì. Nhiều ngụy biện chỉ sống được nhờ mập mờ; viết nó ra mạch lạc là nửa cách gỡ.",
+      "**Tách người nói khỏi điều được nói.** Ai nói, họ giàu hay nghèo, có nhất quán hay không — đều không quyết định điều đó đúng hay sai.",
+      "**Tách cảm xúc khỏi bằng chứng.** Đổi những từ ngữ nhuốm màu sang từ trung tính, rồi xem lập luận còn đứng vững không.",
+      "**Hỏi “còn thiếu gì?”** Mặt kia của vấn đề, lựa chọn thứ ba, ngoại lệ, hay tiền đề đang bị giấu.",
+      "**Đòi đúng người phải chứng minh.** Ai đưa ra tuyên bố mới thì người đó gánh việc chứng minh, không phải người nghi ngờ."
+     ]
+    },
+    {"type": "callout", "kind": "note", "title": "Note",
+     "blocks": [
+      "Pirie viết cuốn này như một chỉ dẫn thực hành để **giành chiến thắng** trong tranh luận — kể cả cách dựng ngụy biện một cách tinh vi. Ông nói thẳng: rơi vào tay người xấu, đây là vũ khí.",
+      "Nhưng lập luận của ông là: chính vì học cách **dựng** chúng mà bạn mới thật sự biết cách **nhận ra và miễn nhiễm** khi bị dùng chiêu. Trang này giữ đủ mục “cách lạm dụng” đúng tinh thần đó — để phòng thủ là mục đích chính."
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "g1", "title": "Nhóm 1 — Cấu trúc suy luận",
+   "desc": "**Ngụy biện chính thống.** Bộ khung logic hỏng — trông y hệt phép suy luận đúng nhưng lệch một mắt xích. Bắt được mà không cần biết chủ đề.",
+   "blocks": [
+    {"type": "section", "id": "g1-body", "title": "Cấu trúc suy luận gãy — 11 lối hỏng ngay ở bộ khung logic", "toc": "11 lối hỏng ở bộ khung logic",
+     "blocks": [
+      "Đây là nhóm “chính thống” (formal): lỗi nằm hoàn toàn ở **hình dạng** của phép suy luận. Điểm đặc biệt — bạn **không cần biết chủ đề** cũng bắt được lỗi, chỉ cần nhìn cái khung. Chúng nguy hiểm vì trông *y hệt* những phép suy luận đúng, chỉ lệch đúng một mắt xích.",
+      "Phần lớn nhóm này xoay quanh câu điều kiện “Nếu P thì Q” và tam đoạn luận (kiểu “Mọi A là B; mọi B là C; vậy…”). Bảng dưới là chìa khoá cho hai lối hay gặp nhất — hãy để ý cột giữa (đúng) và cột phải (bẫy) khác nhau ở đâu:",
+      {"type": "table", "sheet": true, "sheetStyle": "--k-sheet-max: none", "variants": ["compact"], "head": ["Bạn biết", "Suy luận ĐÚNG", "Bẫy NGỤY BIỆN"],
+       "rows": [
+        ["“Nếu P thì Q” & P đúng", "⇒ Q đúng *(modus ponens — hợp lệ)*", "—"],
+        ["“Nếu P thì Q” & Q đúng", "không suy ra được gì về P", "⇒ “vậy P đúng” **= Khẳng định hậu thức**"],
+        ["“Nếu P thì Q” & P sai", "không suy ra được gì về Q", "⇒ “vậy Q sai” **= Phủ định tiền kiện**"]
+       ]
+      },
+      {"type": "entry", "id": "f-khang-dinh-hau-thuc", "no": "1.01", "title": "Khẳng định hậu thức", "alt": "affirming the consequent",
+       "blocks": [
+        "Trong câu “Nếu P thì Q”, P là tiền kiện, Q là hậu thức. Suy luận đúng đi từ P sang Q; lối ngụy biện này làm ngược — thấy **hậu thức Q đã xảy ra rồi kết luận nguyên nhân P là đúng**. Nó lừa được vì một kết quả thường có **nhiều nguyên nhân**, nên chỉ nhìn thấy Q không thể chỉ đích danh P."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Mèo chết khi bị nhím dại cắn; con mèo này chết ⇒ hẳn nhím cắn” — dù nó có thể chết vì điện giật, bị xe cán.",
+            "*Đúng (modus ponens):* “Làm rơi trứng thì trứng vỡ; tôi làm rơi ⇒ nó vỡ.” *Ngụy biện:* “Trứng vỡ ⇒ chắc tôi làm rơi” (có thể do vật khác rơi trúng).",
+            "“Trung Quốc muốn hoà bình thì sẽ ủng hộ giao lưu văn hoá; họ đang ủng hộ ⇒ họ muốn hoà bình” (có thể vì lý do khác)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Rất hợp để quy kết động cơ phạm tội: động cơ không lộ ra, nhưng hành động do nó thúc đẩy thì có — gom nhiều hành động “đáng ngờ” lại (mua bảo hiểm, mua thuốc diệt cỏ…) để người nghe khó tin là trùng hợp."
+        ],
+        ["Cách gỡ", "Hỏi hậu thức đó còn có thể do nguyên nhân nào khác không; cảnh giác với chuỗi “chứng cứ gián tiếp” gộp lại — chúng từng xử oan người vô tội."]
+       ]
+      },
+      {"type": "entry", "id": "f-phu-dinh-tien-kien", "no": "1.02", "title": "Phủ định tiền kiện", "alt": "denying the antecedent",
+       "blocks": [
+        "Cũng từ “Nếu P thì Q”, nhưng **phủ định phần “nếu” rồi kết luận phủ định phần “thì”**: “vì không P nên không Q”. Sai vì cùng một kết quả Q có thể đến từ nhiều nguyên nhân khác ngoài P — bác được nguyên nhân này không bác được kết quả. (Hai dạng hợp lệ là khẳng định P, hoặc phủ định Q — *modus tollens*.)"
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Ăn nhiều thì bệnh; tôi chưa ăn nhiều ⇒ sẽ không bệnh” — nhưng vẫn có thể bệnh vì nốc cả chai rượu hay dầm mưa cả đêm.",
+            "“Nếu anh ta chậm thì thua; anh ta không chậm ⇒ không thua” — nhưng nếu anh ta còn phạm sai lầm khác thì sao?",
+            "Giải trừ quân bị: “quân đội mạnh khiến nước khác sợ mà đánh; bỏ vũ trang ⇒ hết rủi ro đó” — nhưng họ cũng có thể đánh vì bạn không còn khả năng trả đũa."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dùng để bảo vệ hiện trạng: chỉ ra hành động được đề xuất “có thể dẫn tới cái chết và thuế má”, dụ người nghe bác bỏ nó — mặc kệ sự thật là chết và thuế rồi cũng tới bất kể làm gì."
+        ],
+        ["Cách gỡ", "“Nếu P thì Q” chỉ nói P **đủ** để có Q, không nói P là con đường **duy nhất**; hỏi Q còn có thể đến từ đâu nữa."]
+       ]
+      },
+      {"type": "entry", "id": "f-ket-luan-choi-bo-tien-de", "no": "1.03", "title": "Kết luận chối bỏ tiền đề", "alt": "self-refuting",
+       "blocks": [
+        "Lập luận mở đầu bằng một khẳng định chắc chắn rồi kết thúc ở một **kết luận mâu thuẫn thẳng với chính khẳng định đó**. Vì chúng chỏi nhau, ít nhất một vế phải sai. Nó lừa được nhờ khoảng cách giữa mở đầu và kết luận che mất lỗ hổng."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Người cha: “Trên đời chẳng có gì chắc chắn, nên phải dựa vào kinh nghiệm”; con hỏi “Cha chắc không?”; cha đáp “Chắc chắn.”",
+            "Lập luận “nguyên nhân đầu tiên”: *mọi thứ* đều phải có nguyên nhân, nhưng phải có một “nguyên nhân không có nguyên nhân” — mâu thuẫn với chữ “mọi thứ”.",
+            "“Không gì trường tồn mãi, nên phải có Chúa khởi đầu” — nhưng chính Chúa lại được cho là trường tồn mãi."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Đặt kết luận cách thật xa tiền đề để khó bắt mâu thuẫn; phát biểu về “tất cả mọi người” nhưng ngầm loại trừ chính mình; hoặc gán cho đối tượng của kết luận một đặc tính ngoại lệ để ngụy biện dễ lọt."
+        ],
+        [
+         "Nguồn gốc",
+         "Được nhiều triết gia dùng mà không tự nhận là ngụy biện (kể cả Aristotle, Aquinas); xuất hiện dày trong tranh luận tôn giáo với các tên “nguyên nhân đầu tiên”, “động cơ đầu tiên”."
+        ],
+        ["Cách gỡ", "Đối chiếu thẳng kết luận với tiền đề gốc; đặc biệt cảnh giác chữ “tất cả” thực chất ngầm hiểu là “tất cả ngoại trừ X”."]
+       ]
+      },
+      {"type": "entry", "id": "f-tien-de-mau-thuan", "no": "1.04", "title": "Tiền đề mâu thuẫn", "alt": "contradictory premises",
+       "blocks": [
+        "Lập luận đứng trên các tiền đề **không thể cùng đúng**. Suy diễn có thể “có căn cứ” về mặt hình thức, nhưng vì chắc chắn có một tiền đề sai nên nó không thể “hợp lý”. Nghịch lý logic: từ một cặp mâu thuẫn, người ta suy ra được **bất cứ điều gì**."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Dùng đồng thời “sữa màu trắng” và “sữa không màu trắng” để “chứng minh” mặt trăng làm bằng phô mai xanh.",
+            "“Mọi thứ đều có thể chết, nhưng Chúa bất tử ⇒ Chúa không phải là mọi thứ” — nghe như bác thuyết phiếm thần, thực ra tiền đề chỏi nhau.",
+            "“Anh ta thật sự chuyên nghiệp, nhưng đôi khi hơi nghiệp dư” — mâu thuẫn giấu trong cách nói mơ hồ, nghe lọt tai."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Khó dùng trực diện vì dễ bị bắt; nên lấy những mâu thuẫn quen tai (kiểu “chuyên nghiệp mà nghiệp dư”), nói mơ hồ rồi khoác cho chúng lớp vỏ lý luận chặt chẽ."
+        ],
+        ["Cách gỡ", "Kiểm tra các tiền đề có thể cùng đúng không; nếu chúng loại trừ nhau thì dù suy diễn “có căn cứ” đến đâu, kết luận vẫn vô giá trị."]
+       ]
+      },
+      {"type": "entry", "id": "f-tien-de-loai-tru", "no": "1.05", "title": "Tiền đề loại trừ", "alt": "exclusive premises",
+       "blocks": [
+        "Trong tam đoạn luận, nếu **cả hai tiền đề đều phủ định** (“không… là…”) thì chúng không thiết lập được bất kỳ quan hệ nào để rút ra kết luận. Hai câu “không” không nối được gì với nhau; nó lừa được vì các vế vẫn nghe liên quan."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Người khéo tay không phải thợ bánh; không thợ bánh nào là ngư dân ⇒ không người khéo tay nào là ngư dân” (thay “ngư dân” bằng “người trốn thuế” là thấy ngay kết luận sai).",
+            "“Không ai ăn pudding mà gầy; vài người hút thuốc không ăn pudding ⇒ vài người hút thuốc gầy.”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Biến các phát biểu phủ định thành thứ người nghe chấp nhận; khi bạn tới một kết luận nghe hợp lý, họ tưởng bạn đã chứng minh. Dùng chất liệu trong tầm kinh nghiệm của họ (“không người thợ dọn nhà nào cẩn thận cả”)."
+        ],
+        ["Cách gỡ", "Thấy cả hai tiền đề đều phủ định thì biết ngay không có kết luận hợp lệ, dù các thành phần trông liên quan đến đâu."]
+       ]
+      },
+      {"type": "entry", "id": "f-ket-luan-khang-dinh-tien-de-phu-dinh", "no": "1.06", "title": "Kết luận khẳng định từ tiền đề phủ định", "alt": "illicit affirmative",
+       "blocks": [
+        "Quy tắc tam đoạn luận: hễ **một tiền đề mang tính phủ định thì kết luận buộc phải phủ định**. Rút ra một kết luận khẳng định từ đó là gãy khung. Nếu hai sự việc có quan hệ khác nhau với một sự việc thứ ba (một quan hệ là loại trừ) thì không thể xếp chúng cùng một nhóm."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Vài con mèo không ngu; mọi con mèo là động vật ⇒ vài động vật ngu.”",
+            "Cố thuyết phục “chuột là cừu” bằng cách kể chuột là gì và cừu *không* phải là gì — dễ lộ vì hai thứ quá khác nhau."
+           ]
+          }
+         ]
+        ],
+        ["Cách lạm dụng", "Cơ may “trốn thoát” gần như duy nhất là gọi vào chương trình phát thanh trực tiếp, nơi mọi thứ trôi quá nhanh để ai kịp bắt lỗi."],
+        ["Cách gỡ", "Đếm dấu phủ định trong tiền đề: có một thì kết luận không được phép khẳng định — lỗi này “ngửi thấy từ xa”."]
+       ]
+      },
+      {"type": "entry", "id": "f-khang-dinh-ton-tai", "no": "1.07", "title": "Ngụy biện khẳng định sự tồn tại", "alt": "existential fallacy",
+       "blocks": [
+        "Câu **phổ quát** (“mọi…”, “không… nào”) **không hề nói** nhóm đó có thành viên nào tồn tại hay không; nhưng câu về “vài” thành viên lại ngầm khẳng định có tồn tại. Ngụy biện xảy ra khi rút một kết luận dạng “vài…” (hàm ý tồn tại) từ những tiền đề phổ quát vốn không chứa ngụ ý đó."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Mọi UFO là phi thuyền; mọi phi thuyền là vật ngoài trái đất ⇒ *vài* UFO là vật ngoài trái đất” — kết luận “vài” lén khẳng định UFO có thật.",
+            "“Mọi cảnh sát đều cao; không người xứ Wales trung thực nào cao ⇒ vài người xứ Wales trung thực không phải cảnh sát” — chưa có bằng chứng “người xứ Wales trung thực” tồn tại."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Người nghe tôn trọng bước chuyển “khiêm tốn” từ “tất cả” xuống “vài thành viên”; chính thiện chí đó là cánh cửa để lái cỗ xe chở tiên, chú lùn và đủ thứ siêu nhiên chui qua."
+        ],
+        ["Cách gỡ", "Nhớ: tiền đề phổ quát không xác lập sự tồn tại; đòi bằng chứng đối tượng có thật trước khi chấp nhận, và cảnh giác chữ “vài” lẻn vào kết luận."]
+       ]
+      },
+      {"type": "entry", "id": "f-hoan-vi-sai", "no": "1.08", "title": "Hoán vị sai", "alt": "illicit conversion",
+       "blocks": [
+        "Đảo chỗ chủ ngữ và vị ngữ ở một dạng câu **không cho phép** đảo. Bốn dạng — “Tất cả”, “Vài”, “Không cái nào”, “Vài… không” — nhưng chỉ “Vài…” và “Không cái nào…” đảo được hợp lệ. Đảo “Tất cả A là B” hay “Vài A không là B” cho ra kết luận sai dù tiền đề đúng; nó lừa được vì hai câu nghe na ná nhau."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Mọi con mèo là động vật” ⇒ (sai) “mọi động vật là mèo.”",
+            "“Vài sinh vật đã chết không phải mèo” ⇒ (sai) “vài con mèo không phải sinh vật đã chết” — như thể có giống mèo bất tử.",
+            "*Hợp lệ:* “Không nhà cách tân nào là quan liêu” ⇒ “không quan liêu nào là nhà cách tân.”"
+           ]
+          }
+         ]
+        ],
+        ["Cách lạm dụng", "Là ngón chiến thuật ngắn hạn, cần dàn xếp kỹ; giấu tốt nhất bằng cách không để đối phương biết bạn đang nói “vài” hay “tất cả”."],
+        ["Cách gỡ", "Xác định câu thuộc dạng nào — chỉ “Vài” và “Không cái nào” mới đảo được; canh chừng câu cố tình giấu việc nó nói về “vài” hay “tất cả”."]
+       ]
+      },
+      {"type": "entry", "id": "f-suy-luan-sai-cach", "no": "1.09", "title": "Suy luận sai cách", "alt": "illicit process",
+       "blocks": [
+        "Nếu một từ trong kết luận nói về **cả nhóm** (được “phân bố”) thì tiền đề dẫn tới nó cũng phải nói về cả nhóm. Biết vài thành viên có tính chất nào đó không cho phép kết luận về toàn nhóm. Sách tách thành hai dạng cùng một lỗi — **sai cách chủ yếu** (lỗi ở đại tiền đề) và **sai cách thứ yếu** (lỗi ở tiểu tiền đề)."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Người thu thuế là công bộc và hay bắt nạt dân ⇒ mọi công bộc đều hay bắt nạt dân” (sai cách thứ yếu — kết luận bao cả nhóm “công bộc”).",
+            "“Người đi xe đạp thì tiết kiệm; không nông dân nào đi xe đạp ⇒ không nông dân nào tiết kiệm” (sai cách chủ yếu — “người tiết kiệm” bị phân bố ở kết luận mà không ở tiền đề)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Cần luyện tập; dùng để chống lưng cho một kết luận trông hợp lý nhưng có khuyết điểm kỹ thuật bạn không chứng minh nổi — rút gọn từ vài đặc tính rời rạc thành phán quyết cho cả tập thể."
+        ],
+        ["Cách gỡ", "Quy tắc: câu “tất cả/không có gì” phân bố chủ ngữ, câu phủ định phân bố vị ngữ. Từ nào “toàn bộ” trong kết luận thì phải “toàn bộ” trong tiền đề."]
+       ]
+      },
+      {"type": "entry", "id": "f-trung-to-phan-bo-lech", "no": "1.10", "title": "Trung tố phân bố lệch", "alt": "undistributed middle",
+       "blocks": [
+        "Trung tố là thuật ngữ nối hai tiền đề. Muốn kết luận chắc chắn, trung tố phải **“phân bố đều” — bao trọn cả nhóm của nó ít nhất một lần**. Nếu nó chỉ chạm tới các phần khác nhau của nhóm, hai vế không thực sự nối được, cây cầu logic không bắc thành."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Ngựa có bốn chân; chó có bốn chân ⇒ ngựa là chó” — “bốn chân” chưa lần nào gói trọn nhóm.",
+            "“Chủ nghĩa ưu tú chỉ lợi cho một số người; tennis cũng chỉ lợi cho một số người ⇒ tennis là chủ nghĩa ưu tú.”",
+            "“Kẻ áp bức lao động tệ nhất là địa chủ; Jones là địa chủ ⇒ Jones là kẻ áp bức tệ nhất.”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Gán cho thứ bạn ủng hộ cùng phẩm chất với cái được thán phục rộng rãi (hoặc bôi ý đối thủ cùng phẩm chất với thứ bị ghét); có thể chồng thêm các trung tố “sâu hơn” để củng cố."
+        ],
+        ["Cách gỡ", "Kiểm tra “khâu giữa” đã phủ trọn nhóm ít nhất một lần chưa; nếu chưa, mối liên hệ không được bảo đảm."]
+       ]
+      },
+      {"type": "entry", "id": "f-bon-dieu-kien", "no": "1.11", "title": "Ngụy biện bốn điều kiện", "alt": "quaternio terminorum",
+       "blocks": [
+        "Tam đoạn luận hợp lệ chỉ được dùng **đúng ba hạn từ**, với một hạn từ trung gian lặp lại y hệt ở hai tiền đề rồi biến mất ở kết luận. Nhưng nếu hạn từ trung gian không thật sự lặp y hệt — một tiền đề nói “bên phải Peter”, tiền đề kia chỉ nói “Peter” — thì hoá ra có tới **bốn hạn từ**, không còn cầu nối chung, kết luận vô căn cứ. Hay gặp nhất khi lập luận tựa vào một quan hệ (“nể”, “bên phải”) nghe như bắc cầu được mà thật ra không. (Thường do vô ý hơn cố tình.)"
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“John ở bên phải Peter; Peter ở bên phải Paul ⇒ John ở bên phải Paul” — “bên phải Peter” ≠ “Peter”.",
+            "“John nể Peter; Peter nể Paul ⇒ John nể Paul” — nhưng John nể Peter vì thông minh, Peter nể Paul vì giàu; quan hệ “nể” không bắc cầu.",
+            "“Trung Quốc thanh bình hơn Pháp; Pháp hơn Mỹ ⇒ Trung Quốc hơn Mỹ” (chỉ hợp lệ nếu “hơn” thực sự truyền ứng)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Lén chèn vào giữa một chuỗi “thể so sánh” bắc cầu được (“to hơn”, “mạnh hơn”…); sau vài bước quen tai, nhanh chóng đưa một quan hệ **không** bắc cầu, lập luận có thể lọt qua."
+        ],
+        [
+         "Cách gỡ",
+         "Đếm số khái niệm *thật sự* tham gia — phải đúng ba, có một trung gian lặp thật; cảnh giác khi quan hệ nối (“là”, “nể”, “bên phải”) không thực sự truyền ứng."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "g2", "title": "Nhóm 2 — Chữ nghĩa",
+   "desc": "**Phi chính thống — ngôn ngữ.** Một từ mang hai nghĩa và bị tráo giữa chừng, hoặc một câu đọc được theo hai cách. Lỗi nằm trong chính ngôn ngữ.",
+   "blocks": [
+    {"type": "section", "id": "g2-body", "title": "Chữ nghĩa trượt nghĩa — 6 lối lỗi nằm trong chính ngôn ngữ", "toc": "6 lối trượt nghĩa của từ",
+     "blocks": [
+      "Ở nhóm này bộ khung logic có thể hoàn toàn đúng, nhưng một **từ** bị trượt nghĩa giữa chừng, hoặc một câu đọc được theo hai cách. Lý luận là việc xử lý quan hệ giữa các khái niệm — nếu bản thân khái niệm đổi nghĩa khi đang chạy, cả lập luận thành vô nghĩa.",
+      {"type": "entry", "id": "f-trong-am", "no": "2.01", "title": "Ngụy biện trọng âm", "alt": "accent",
+       "blocks": [
+        "Đổi nghĩa một phát biểu bằng cách **nhấn giọng vào những từ khác nhau**, gài thêm hàm ý không có trong nghĩa đen. Ẩn ý này được đưa vào lén lút, không thuộc phần đối phương đã chấp thuận. Trong văn nói nó dễ lọt vì không có in nghiêng hay chú thích để lộ."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Đừng nói xấu bạn bè **hôm nay**” ⇒ ngầm cho phép “ngày mai thì được”.",
+            "“Con người **sinh ra** bình đẳng” ⇒ hàm ý sự bình đẳng đó không duy trì được, nên không cần cho quyền bầu cử ngang nhau.",
+            "Mẹ cấm “ném **đá** vào cửa sổ” ⇒ dùng tảng kim loại thì “không vi phạm”."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dùng nhiều nhất để hạ đối thủ khi trích lời họ với trọng âm lệch: “Ông ấy hứa không nói dối **người dân Mỹ**” — ám chỉ mọi đối tượng khác thì có. Richelieu cần sáu dòng của người trung thực nhất để tìm cớ treo cổ; nhấn giọng khéo chỉ cần nửa dòng."
+        ],
+        ["Nguồn gốc", "Nhiều truyện cổ dùng lối này để tìm kẽ trong lời nguyền/lời hứa — như Perseus, hay Samson bị làm mù dù được hứa “không đụng vào anh này”."],
+        [
+         "Cách gỡ",
+         "Hàm ý sinh ra từ chỗ nhấn không nằm trong điều hai bên đã thống nhất — nó là hàng lậu. Khi soạn quy tắc/luật, cảnh giác vì người khéo dùng nhấn giọng để bẻ ý."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-choi-chu", "no": "2.02", "title": "Chơi chữ", "alt": "amphiboly",
+       "blocks": [
+        "Ngụy biện dựa trên **câu mơ hồ về ngữ pháp**: nghĩa tổng thể đọc được theo nhiều cách, thường do lỗi bất cẩn về cấu trúc hay chấm câu. Người nói không nhận ra vẫn còn một cách hiểu khác đang tồn tại, hoặc để ngỏ cả hai để “nói sao cũng đúng”."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Lời sấm với vua Croesus: “Ngươi sẽ tiêu diệt một đế chế hùng mạnh” — hoá ra là đế chế của chính Croesus.",
+            "Quảng cáo: “XE BÁN: do một quý bà đứng tuổi sở hữu, với thân xe mới và bánh dự phòng.”",
+            "“Tôi gặp ngài đại sứ cưỡi ngựa của ông ta; nó khịt mũi phì phò nên tôi cho nó một cục đường” — “nó” là con ngựa hay ngài đại sứ?"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Ngón nghề của thầy bói, nhà tiên tri: câu hai nghĩa cho phép rào lời tiên đoán để kiểu gì cũng “đúng”. Muốn khéo thì hờ hững với dấu phẩy, thủ sẵn kho danh từ dùng được như động từ và văn phong mờ về chủ–vị."
+        ],
+        ["Cách gỡ", "Viết lại câu cho chỉ còn một nghĩa; đòi làm rõ chủ–vị và dấu câu. Nếu người nói né việc làm rõ, đó là cố ý."]
+       ]
+      },
+      {"type": "entry", "id": "f-loi-noi-lap-lo", "no": "2.03", "title": "Ngụy biện lối nói lập lờ", "alt": "equivocation",
+       "blocks": [
+        "Dùng một **từ mang hai nghĩa** và **tráo nghĩa giữa chừng**, trong khi lập luận đòi từ đó phải giữ nguyên một nghĩa từ đầu tới cuối. Lý trí xử lý quan hệ giữa các khái niệm, nên khi khái niệm lặng lẽ đổi nghĩa, kết luận rỗng vẫn trông như được suy ra chặt chẽ."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Cái ‘cuối’ (mục đích) của đời là hạnh phúc; cái ‘cuối’ (chấm hết) của đời là cái chết ⇒ hạnh phúc là chết.”",
+            "“Nửa ổ bánh mì hơn không có gì; không có gì quan trọng hơn sức khoẻ ⇒ nửa ổ bánh mì quan trọng hơn sức khoẻ.”",
+            "Thư từ chối lịch sự: “lá thư của anh sẽ nhận được sự quan tâm mà nó xứng đáng” (tức là vào sọt rác)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Hữu ích để hàn gắn bất hoà bằng những hiệp ước/cam kết mà mỗi bên hiểu một nghĩa; ứng viên chính trị hứa với phe này hình phạt “thực tế”, phe kia sự “cân nhắc nhân đạo” — cùng một câu mập mờ ôm cả hai."
+        ],
+        ["Cách gỡ", "Soi mỗi từ khoá: nó có giữ đúng một nghĩa xuyên suốt không? Nếu một thuật ngữ đổi nghĩa giữa tiền đề và kết luận thì phép suy luận vô hiệu."]
+       ]
+      },
+      {"type": "entry", "id": "f-tong-the", "no": "2.04", "title": "Ngụy biện tổng thể", "alt": "composition",
+       "blocks": [
+        "Cho rằng cái đúng với **từng cá nhân** trong nhóm thì cũng đúng với **cả nhóm như một tổng thể** — không nhận ra nhóm là một thực thể riêng, có đặc tính khác các thành viên. Bằng chứng về từng phần không đủ để đánh giá cái toàn thể."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Mỗi nhạc công đều xuất sắc ⇒ dàn nhạc chắc chắn hay” — chơi ăn ý là chuyện khác (HLV mua nhiều ngôi sao rồi phải bán vì họ không đá ăn nhập).",
+            "“Nếu ai trong xã hội cũng tự lo cho mình thì xã hội đó tự lo cho chính nó” — xã hội còn cần sự phối hợp.",
+            "“Trợ giá cho từng ngành đều có lợi ⇒ trợ giá mọi sản phẩm thì cả nền kinh tế hưởng lợi” — thực ra ai cũng đóng thuế và mất tiền vào bộ máy."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Gán mọi phẩm chất cảm thông của một cá nhân cho cả “người dân nước ta”: “Người Anh vốn hào phóng, nên xã hội ta phải nâng phúc lợi…” — dù hào phóng chỉ đúng khi do cá nhân tự làm."
+        ],
+        [
+         "Nguồn gốc",
+         "Người Mỹ dễ mắc hơn vì ngữ pháp dùng động từ số ít cho danh từ tập hợp, không phân biệt “the crew is” (thực thể) với “the crew are” (các thành viên)."
+        ],
+        ["Cách gỡ", "Ý thức nhóm là thực thể riêng, có thuộc tính không suy ra được từ từng cá nhân; đòi bằng chứng về chính cái tổng thể."]
+       ]
+      },
+      {"type": "entry", "id": "f-phan-hoa", "no": "2.05", "title": "Ngụy biện phân hóa", "alt": "division",
+       "blocks": [
+        "“Hình ảnh phản chiếu” của lối tổng thể: gán cho **từng cá nhân** một đặc tính vốn chỉ đúng với **cả nhóm**. Nguồn lỗi là danh từ tập hợp bị dùng lẫn hai nghĩa (cả nhóm vs cá nhân) trong cùng một lập luận."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Người nói tiếng xứ Wales đang biến mất; Dafydd nói tiếng đó ⇒ Dafydd đang biến mất” — chỉ cả nhóm mai một, không phải mỗi người.",
+            "“Người Pháp chơi rugby giỏi; Marcel là người Pháp ⇒ Marcel phải chơi giỏi.”",
+            "“Bộ Phúc Âm gồm bốn cuốn; sách của St. Mark là một Phúc Âm ⇒ sách của St. Mark là bốn” — “Phúc Âm” bị dùng lẫn nghĩa cả bộ và một cuốn."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Tự nhận về mình những công trạng chưa hề tự làm ra, chỉ nhờ là thành viên của một nhóm được khen (“California là bang giàu, nên người đến từ đó chắc có của”)."
+        ],
+        ["Cách gỡ", "Phân biệt điều đúng với “cả nhóm” và điều đúng với “từng cá nhân”; kiểm tra một danh từ tập hợp có bị dùng lẫn hai nghĩa không."]
+       ]
+      },
+      {"type": "entry", "id": "f-do-vat-hoa", "no": "2.06", "title": "Đồ vật hóa", "alt": "reification",
+       "blocks": [
+        "Giả định rằng **ngôn từ phải chỉ tới một vật có thật**, biến một đặc tính miêu tả hay danh từ trừu tượng thành một thực thể tồn tại độc lập. Thán phục “màu đỏ” của hoàng hôn không có nghĩa “màu đỏ” là một vật nằm cạnh quả bóng, cái bàn. Ngôn từ chỉ là công cụ nói về trải nghiệm, không phải bằng chứng về vật."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Chúng tôi chiết xuất màu xanh của bầu trời hè rồi lồng vào một thanh xà bông” — “màu xanh” đâu phải một chất.",
+            "“Anh ta quẳng đi tương lai của mình rồi dành cả buổi chiều đi tìm lại nó” (vật hoá “tương lai”); Plato đi “tìm công lý”.",
+            "Nụ cười của mèo Cheshire vẫn lơ lửng sau khi phần còn lại đã biến mất — nụ cười bị coi như vật tồn tại độc lập."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Vật hoá một khái niệm trừu tượng thành thực thể thật rồi mô tả “bản chất thực” của nó sao cho trùng khớp luận điểm của mình — nắm lấy cái mọi người ủng hộ và tuyên bố nó cũng ủng hộ bạn."
+        ],
+        [
+         "Cách gỡ",
+         "Thay danh từ trừu tượng bằng mô tả cụ thể (“nhiều người đang bán vì lo sợ” thay cho “thị trường sợ hãi”) để lộ có “vật” thật hay không; khi ai buộc bạn thừa nhận điều gì qua “bản chất” của một từ, hãy đổi chính từ đó."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "g3", "title": "Nhóm 3 — Bỏ sót & né tránh",
+   "desc": "**Phi chính thống — lược bỏ & né tránh.** Mệnh đề có thể đúng, nhưng một mảnh quan trọng bị giấu ra ngoài khung hình: sự thật bị bỏ, câu hỏi bị né, gánh nặng bị đẩy đi.",
+   "blocks": [
+    {"type": "section", "id": "g3-body", "title": "Bỏ sót & né tránh — 21 lối thu hẹp tầm nhìn của bạn", "toc": "21 lối thu hẹp tầm nhìn",
+     "blocks": [
+      "Ở nhóm này các mệnh đề có thể đúng và phép suy luận có thể chuẩn, nhưng **một mảnh quan trọng bị đẩy ra ngoài khung hình**: một sự thật liên quan bị giấu, một câu hỏi bị né, gánh nặng chứng minh bị đùn sang người khác, hay quan điểm đối phương bị bóp méo. Mẹo chung của cả nhóm là **làm bạn nhìn hẹp lại** để không thấy thứ đáng lẽ phải thấy.",
+      {"type": "entry", "id": "f-song-de-gia", "no": "3.01", "title": "Song đề giả", "alt": "bogus / false dilemma",
+       "blocks": [
+        "Đưa ra hai hậu quả và cảnh báo rằng vì buộc phải hành động, ta phải nuốt một trong hai. Song đề chỉ có căn cứ nếu các hậu quả là thật và lựa chọn thực sự chỉ có hai; thành ngụy biện khi thông tin sai hoặc còn lối khác. Nó lừa được vì trông giống một hình thái lập luận chặt chẽ."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Không theo chúng ta thì là chống lại chúng ta” (bỏ qua người trung lập).",
+            "Bà mẹ Hy Lạp khuyên con đừng làm chính trị: nói thật thì dân ghét, nói dối thì thần ghét — kiểu gì cũng bị ghét.",
+            "Vụ Protagoras kiện học trò: “Toà xử tôi thắng thì anh phải trả; xử anh thắng thì anh cũng phải trả” — và học trò dựng ngay song đề ngược lại."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Đặt lựa chọn giữa một thứ cực kỳ khó chịu và phương án bạn đang bênh (“hoặc làm theo tôi, hoặc là ngày tận thế”). Học dẫn dắt bằng câu: “Thưa quý vị, có vẻ chúng ta chỉ có hai lựa chọn khả dĩ…”"
+        ],
+        [
+         "Cách gỡ",
+         "Ba cách phá: “nắm sừng” (bác một/cả hai hậu quả là giả), “đi giữa hai sừng” (chỉ ra lựa chọn thứ ba), hoặc dựng một song đề ngược lại gồm cùng yếu tố."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-luan-quan", "no": "3.02", "title": "Lập luận luẩn quẩn", "alt": "circulus in probando",
+       "blocks": [
+        "Dùng một dữ kiện làm bằng chứng, nhưng dữ kiện ấy lại được xác minh bởi chính kết luận mà nó phải chứng minh — lập luận chạy vòng tròn. Nó nối cái chưa biết với cái chưa biết; hai ẩn số đuổi đuôi nhau, không cái nào kịp chạm vào thực tế."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Ta biết về Chúa từ Kinh Thánh; và ta tin Kinh Thánh vì đó là lời đầy cảm hứng từ Chúa.”",
+            "“Cậu Smith sẽ làm chứng cho sự trung thực của tôi.” — “Sao tin cậu ta?” — “Tôi bảo đảm cậu ấy trung thực.”",
+            "Kế hoạch Quốc gia của Anh thập niên 1960: giả định tăng trưởng 3.8%, bắt các công ty lập kế hoạch theo đó, rồi cộng lại “chứng minh” nền kinh tế đạt 3.8%."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Kết luận càng dễ được chấp nhận sẵn vì lý do khác thì càng dễ lén dùng vòng tròn để “hỗ trợ” nó, vì người ta không soi kỹ; nên để dành cho những cuộc khẩu chiến chóng quên."
+        ],
+        ["Cách gỡ", "Truy xem bằng chứng có độc lập với kết luận không; đòi một điểm tựa nằm **ngoài** vòng tròn. Lối này ít mánh khoé nên khá dễ nhận ra."]
+       ]
+      },
+      {"type": "entry", "id": "f-luong-hoa-che-day", "no": "3.03", "title": "Lượng hóa che đậy", "alt": "concealed quantification",
+       "blocks": [
+        "Một phát biểu về “một nhóm” mà **không nói rõ là tất cả, một vài, hay chỉ một thành viên**. Cách diễn đạt mơ hồ khiến câu chỉ đúng với vài người lại được thả lỏng để người nghe hiểu thành “tất cả” — vì “tất cả” nghe mạnh và hay hơn."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Thợ sửa xe toàn quân lừa đảo” — nghe như tất cả, thực chỉ vài người.",
+            "“Ai cũng biết thành viên phong trào giải trừ hạt nhân là cộng sản” — không phải tất cả; vài người là cộng sản cũng không suy ra cả nhóm.",
+            "“Đừng thuê Thomson, anh ta mê câu cá; kẻ vô công rồi nghề hay câu cá” — dụ người nghe hiểu thành “chỉ kẻ vô công mới câu cá”."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Biến một ví dụ kém vững thành có lý hơn: mượn tư cách thành viên của ai đó trong một nhóm để bôi xấu họ, rồi để người nghe tự điền phần “tất cả” hay “chỉ” cần thiết."
+        ],
+        ["Cách gỡ", "Hỏi thẳng “tất cả hay chỉ một số?”; câu chỉ đúng với vài thành viên thì không được suy rộng ra cả nhóm hay để quy tội một cá nhân."]
+       ]
+      },
+      {"type": "entry", "id": "f-ly-le-khuat-ban", "no": "3.04", "title": "Lý lẽ khuất bán", "alt": "concealed qualification",
+       "blocks": [
+        "Một phát biểu **vốn có giới hạn** nhưng được nhấn giọng/cấu trúc để giấu nửa phần giới hạn đó, rồi dùng như thể là quy luật tổng quát. Người nghe bỏ qua các ngoại lệ; nếu bị vặn, người nói vẫn rút lui được rằng “tôi đâu nói tất cả”."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“**Thực tế** mỗi lần nới cung tiền đều làm giá tăng” — giọng dồn vào “mỗi lần”, còn chữ “thực tế” (≈ “hầu như”) mới là phần giới hạn bị nuốt, để sau còn chối “tôi đâu nói mọi lần”.",
+            "“**Hầu hết** sếp đều tán tỉnh thư ký” — người nghe chỉ nghĩ đến các sếp làm vậy mà họ biết.",
+            "“**Gần như** người Cambridge nào ở Bộ Ngoại giao cuối thập niên 1940 đều thành gián điệp” — “gần như” chỉ ám chỉ một số, nhưng người ta chỉ nhớ vài vụ nổi tiếng."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Lợi dụng nết người là hướng suy nghĩ vào đúng trường hợp khớp với phát biểu; dùng khuynh hướng đó để dụ nhiều người tin theo tuyên bố giới hạn của bạn."
+        ],
+        ["Cách gỡ", "Bắt lấy các từ định lượng bị lướt (“hầu hết”, “gần như”, “thường”, “mỗi lần”); hỏi nó áp dụng cho bao nhiêu ca và ngoại lệ là gì."]
+       ]
+      },
+      {"type": "entry", "id": "f-che-bai-lua-chon", "no": "3.05", "title": "Chê bai các lựa chọn khác", "alt": "damning the alternatives",
+       "blocks": [
+        "Chứng minh một phương án là tốt bằng cách **dìm hết các phương án còn lại**. Hợp lý khi nhóm lựa chọn đã cố định và chỉ cần chọn cái tốt hơn; thành ngụy biện khi cần đánh giá tuyệt đối hoặc còn lựa chọn chưa xét — vì hạ cái khác không làm cái này tốt lên (có thể tất cả đều dở)."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Chelsea là đội lớn; nhìn Liverpool và Man United vô dụng kìa.”",
+            "“Lý thuyết Hawkins phải đúng vì mọi lý thuyết khác đều đã bị bác” — nhưng nó cũng có thể bị bác vào ngày mai.",
+            "Vận động tranh cử: “Bạn chọn đi — một kẻ hiếp dâm, một kẻ ngoại tình, một tay biển thủ, và tôi.”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Chọn vài phương án đối thủ, phơi khuyết điểm của chúng để kéo ánh mắt soi lỗi ra khỏi đề xuất của bạn; người nghe sẽ mặc nhiên cho rằng bạn sẽ không dìm cái khác nếu ý bạn không hơn — họ đã lầm."
+        ],
+        ["Cách gỡ", "Hỏi phương án được đề xuất tự nó tốt tới đâu; nhắc rằng còn lựa chọn chưa nêu, và “các cái kia dở” không kéo theo “cái này hay”."]
+       ]
+      },
+      {"type": "entry", "id": "f-rut-lui-dinh-nghia", "no": "3.06", "title": "Ngụy biện rút lui định nghĩa", "alt": "definitional retreat",
+       "blocks": [
+        "Khi bị phản bác, người nói **lặng lẽ đổi nghĩa** của một từ để câu ban đầu vẫn “đúng”, khiến phát biểu cũ âm thầm biến thành phát biểu khác. Núp dưới vỏ “giải thích ngữ nghĩa thực sự”, họ tráo một khái niệm bằng khái niệm khác, phá vỡ nền tảng chung của cuộc đối thoại."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Nó chưa từng ra nước ngoài.” — “Nó từng đi Boulogne.” — “Đi Boulogne không tính là ra nước ngoài.”",
+            "Tài xế say: “Tôi nói ‘không uống rượu’ nghĩa là không hơn lượng của một buổi xã giao bình thường.”",
+            "Humpty Dumpty: “‘vinh quang’ nghĩa là ‘một cú hạ gục đẹp mắt’, vì khi ta dùng một từ, nó chỉ có nghĩa ta chọn.”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Khi rút lui, tuyên bố nghĩa mới cho từ ít hợp lý nhất nhưng phải có chút căn cứ; mẹo hay là viện vốn từ kỹ thuật rồi phỏng định “ai cũng hiểu nghĩa thứ hai, chỉ kẻ cầu kỳ mới không thấy”."
+        ],
+        [
+         "Cách gỡ",
+         "Chốt nghĩa của từ theo nghĩa thông thường ngay từ đầu; khi đối phương đổi nghĩa giữa chừng, chỉ ra đó đã là một phát biểu khác, không cứu được câu nói ban đầu."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-cat-xen-ngoai-dien", "no": "3.07", "title": "Cắt xén ngoại diên", "alt": "extensional pruning",
+       "blocks": [
+        "Dùng một từ theo **nghĩa đầy đủ, giàu sắc thái** mà cả hai bên vốn cùng hiểu, nhưng khi bị vặn thì **rút về nghĩa đen trơ trụi**, chối bỏ các liên tưởng đã ngầm hứa. (Ngôn từ vừa có nghĩa đen vừa mang sắc thái qua liên tưởng chung — cắt xén là phản bội phần sắc thái đó.)"
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Hứa “sẽ có một **cuộc điều tra**” (ai cũng ngầm hiểu: độc lập, công khai), khi bị hỏi thì rút về nghĩa kỹ thuật hẹp nhất.",
+            "“Chúng tôi chỉ nói sẽ lắp một bảng điều khiển, chứ không nói nó sẽ hoạt động.”",
+            "Quảng cáo: “Đổi xe một năm tuổi bằng đúng giá bạn đã trả” — nhưng không hoàn phần thuế đã đóng."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Các câu như “tất cả những gì tôi nói là…” hay “nếu bạn nghiền ngẫm chính xác ngôn từ của tôi…” báo hiệu một tay lão luyện đang cắt tỉa lời hứa sau khi hậu quả đã tới."
+        ],
+        ["Cách gỡ", "Giữ người nói đúng theo nghĩa thông thường mà cả hai đã hiểu lúc phát biểu; vạch ra động tác rút về nghĩa đen hẹp như một chiêu lẩn tránh."]
+       ]
+      },
+      {"type": "entry", "id": "f-rao-truoc", "no": "3.08", "title": "Rào trước", "alt": "hedging",
+       "blocks": [
+        "Trú ẩn trong những từ ngữ **tối nghĩa, chọn lựa kỹ** để sau này có thể diễn giải lại hoặc rút lui theo một nghĩa khác. Là ngụy biện vì nó gói nhiều hơn một lập luận trong vỏ bọc một lập luận; người nghe bị truyền một hàm ý khác điều thực sự được nói."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Tôi chỉ nói sẽ về nhà vào thời điểm thích hợp. Ba giờ sáng là thời điểm thích hợp.”",
+            "Lời sấm Nostradamus mơ hồ đến mức “khớp” gần như mọi sự kiện đã xảy ra.",
+            "Lời phù thuỷ trong Macbeth: “kẻ do đàn bà sinh ra không hại được ngươi” — giấu việc Macduff sinh bằng mổ đẻ."
+           ]
+          }
+         ]
+        ],
+        ["Cách lạm dụng", "Rất ít ai ứng khẩu ra câu tối nghĩa hay; nên thủ sẵn một kho câu nghe đơn giản từ xa nhưng đầy “hàng rào” khi lại gần."],
+        [
+         "Cách gỡ",
+         "Buộc người nói định nghĩa rõ (“thời điểm thích hợp là khi nào?”); ngờ vực lời tiên đoán có thể diễn giải sao cũng đúng — đòi phát biểu kiểm chứng được."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-bat-kha-tri", "no": "3.09", "title": "Ngụy biện bất khả tri", "alt": "ad ignorantiam",
+       "blocks": [
+        "Dùng việc **thiếu kiến thức/bằng chứng** về một điều để suy ra rằng điều ngược lại là đúng. Nó coi “chưa bác bỏ được” là “đã chứng minh”, chèn cái “ta không thể biết” như tư liệu không liên quan vào một lập luận khác."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Ma có thật, vì bao năm và bao tiền của vẫn chưa ai chứng minh được ma không tồn tại.”",
+            "Bản phủ định: “Bàn về sự sống ngoài Trái đất là vô lý, vì mọi nỗ lực chứng minh nó đều thất bại.”",
+            "*Trường hợp hợp lệ:* có quyền không tin “quái vật nuốt toà thị chính” nếu lẽ ra phải có tin tức, nhân chứng mà lại không có gì."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Bảo vệ quan điểm lạ bằng cách chỉ ra không ai bác bỏ được ý đối lập; khi bị dồn bằng ví dụ, đẩy xa hơn: bảo chưa ai chứng minh các bằng chứng đó đáng tin."
+        ],
+        ["Nguồn gốc", "Socrates được sấm truyền coi là thông thái nhất vì chỉ mình ông biết mình dốt — một nền tảng tồi cho suy luận."],
+        [
+         "Cách gỡ",
+         "Vắng bằng chứng bác bỏ không phải là bằng chứng khẳng định; phân biệt ca hợp lệ (đáng lẽ phải có dấu vết nếu điều đó có thật) với bước nhảy vô căn cứ."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-cung-dau", "no": "3.10", "title": "Ngụy biện cứng đầu", "alt": "ad lapidem",
+       "blocks": [
+        "Mặc kệ mọi lý lẽ, **từ chối thảo luận vào trọng tâm**, gạt bỏ một quan điểm chỉ vì nó trái ý mình. Từ chối thừa nhận tư liệu liên quan không làm lập luận đó sai — đó là né tránh, không phải phản bác."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Anh ấy là bạn tôi. Tôi không nghe một lời nói xấu nào về anh ấy đâu.”",
+            "“Ta biết ta có quyền tự do lựa chọn, và chấm hết.”",
+            "Nhóm học thuật đòi cấm lưu hành sách “sai” và hét át đi thay vì nghe lập luận."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dùng với toàn bộ tự tin: tuyên bố dữ kiện của đối thủ đi ngược **tất cả** chứng cứ và mọi phép tắc được thừa nhận, khiến ý kiến của họ như không đáng thảo luận. Khi có quyền lực thì khỏi cần tinh tế."
+        ],
+        ["Nguồn gốc", "Đặt theo giai thoại bác sĩ Johnson đá vào hòn đá để “bác bỏ” quan điểm của Giám mục Berkeley (rằng vật không tồn tại độc lập với nhận thức)."],
+        ["Cách gỡ", "Nhận ra khi ai đó từ chối đối thoại với chính lập luận; buộc họ trả lời bằng lý lẽ và bằng chứng thay vì gạt phăng hay hét át."]
+       ]
+      },
+      {"type": "entry", "id": "f-diep-khuc", "no": "3.11", "title": "Lập luận điệp khúc", "alt": "ad nauseam",
+       "blocks": [
+        "Lặp đi lặp lại một khẳng định **thật nhiều lần** cho tới khi nó được chấp nhận, dù không thêm lý lẽ nào. Lặp lại chỉ bào mòn khả năng phê phán và tạo tác dụng tâm lý — con người dễ tin điều nghe mãi thành quen."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Quảng cáo bột giặt: “trắng hơn cả thuốc tẩy, trắng hơn cả thuốc tẩy, vâng! trắng hơn cả thuốc tẩy”.",
+            "“Tôi đã nói ba lần rồi; cái gì tôi nói ba lần thì luôn đúng” (thực ra nói ba lần vì hết cái để nói).",
+            "Một hệ thống kinh tế đem lại phồn vinh vẫn bị lặp lại là “bóc lột” mà không cần chứng minh."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Chỉ cần lặp lại, liên tục, trong thời gian dài (hiệu quả hơn xuất hiện chốc lát), hoàn toàn vô cảm trước lập luận đối thủ; khán giả mệt mỏi sẽ bắt đầu tin họ không thể chống lại bạn."
+        ],
+        ["Cách gỡ", "Số lần nói không cộng thêm một chút chứng cứ nào; đòi lý lẽ mới thay vì tuyên bố cũ, đừng để sự bào mòn tâm lý thay cho kiểm tra bằng chứng."]
+       ]
+      },
+      {"type": "entry", "id": "f-nhin-phien-dien", "no": "3.12", "title": "Nhìn phiến diện", "alt": "one-sided assessment",
+       "blocks": [
+        "Nhiều quyết định có cả ưu lẫn khuyết; phán quyết đúng phải cân cả hai. Ngụy biện xảy ra khi **chỉ trưng một mặt** (chỉ toàn hại, hoặc chỉ toàn lợi) rồi né một phán quyết cân bằng. Chỉ nhìn một phía nghe rất thuyết phục nên dễ lừa."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Tôi sẽ không lập gia đình” — chỉ kể trách nhiệm, mất tự do, chi phí; nếu chỉ có thế thì chẳng ai cưới.",
+            "Quảng cáo bách khoa toàn thư: bạn bè thán phục, con cái hưởng lợi, tủ sách trọn vẹn — lờ đi việc tốn cả đống tiền.",
+            "“Đừng đi Ibiza — nghĩ cái nóng, muỗi, đám đông” (bỏ qua nắng đẹp, rượu rẻ, đồ ăn ngon)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dùng “nhìn phiến diện thông minh”: giả vờ nhượng bộ một lập luận yếu của bên kia trước, rồi tung hàng loạt lý lẽ của mình — khoác lớp vỏ khách quan giả để đánh bóng lý lẽ."
+        ],
+        [
+         "Ngược lại",
+         "Ở toà án Anh–Mỹ có cách làm ngược lại và *không* ngụy biện: mỗi bên trình bày luận điểm mạnh nhất của mình để người quan sát trung lập cân nhắc và phán quyết."
+        ],
+        ["Cách gỡ", "Đòi đưa cả mặt còn lại vào cân; kiểm tra có tư liệu liên quan nào bị loại khỏi lập luận không."]
+       ]
+      },
+      {"type": "entry", "id": "f-bac-bo-vi-du", "no": "3.13", "title": "Bác bỏ ví dụ", "alt": "refuting the example",
+       "blocks": [
+        "Ví dụ được viện để minh hoạ cho luận điểm. Ngụy biện xảy ra khi người ta chỉ chăm chăm **đánh đổ một ví dụ** rồi coi như đã đánh đổ luôn cả luận điểm — dù luận điểm vẫn có thể đúng nhờ vô số ví dụ khác. Mất một ví dụ không làm lập luận mất giá trị."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Giới trẻ nay hư…” — “Sai rồi, Simon đâu còn là thanh niên nữa.”",
+            "Chống “săn bắn tàn nhẫn” qua một nhóm săn cụ thể, nhưng khám nghiệm cho thấy con cáo chết vì nguyên nhân tự nhiên.",
+            "Tranh cử: điều tra người trong áp phích “gia đình hạnh phúc” của đối thủ rồi công bố hôn nhân họ trục trặc, hòng làm công chúng ít tin cả thông điệp."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Khiêu khích đối phương đưa ví dụ (“ví dụ như?”) rồi tấn công chính ví dụ đó; nếu không phá được, mở rộng thành tranh cãi định nghĩa (“thế nào là nghèo?”) để câu giờ."
+        ],
+        ["Cách gỡ", "Phân biệt “bác một ví dụ” với “bác luận điểm”; đòi đối phương đối mặt với chính luận điểm, không chỉ với minh hoạ."]
+       ]
+      },
+      {"type": "entry", "id": "f-dich-chuyen-can-cu", "no": "3.14", "title": "Dịch chuyển căn cứ", "alt": "shifting ground",
+       "blocks": [
+        "Giữa cuộc tranh luận, người nói **lặng lẽ thay hẳn luận điểm** đang bảo vệ nhưng vờ vẫn nói chuyện cũ. Đây là phiên bản mạnh hơn của “rào trước” và “rút lui định nghĩa”: mọi phê phán nhắm vào luận điểm gốc bỗng hụt đích vì chúng chưa đụng gì tới luận điểm mới vừa được tráo vào."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Tôi đã nói tôi thích dự án này… nhưng giờ tôi thấy nó không đủ tốt để đáng thích” (nhảy từ khen sang chê mà vờ nhất quán).",
+            "“Ta sẽ mạnh hơn sau bầu cử… phản ứng tốt trước chỉ trích cũng là sức mạnh… nay ủng hộ giảm 9%, tôi cho rằng…” (biến thất bại thành sức mạnh).",
+            "“Đúng, tôi vượt đèn xanh, thưa anh hải quan, và tôi giải thích được về chai rượu đó” — trượt từ tội giao thông sang tội buôn lậu."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dùng để tự vệ, né bị phát hiện là sai (không nhằm thuyết phục ai theo quan điểm mới). Đối thủ tưởng đã dồn được bạn thì ngỡ ngàng thấy bạn đã đánh sang trận địa khác."
+        ],
+        ["Cách gỡ", "Nhận ra thời điểm bản chất luận điểm bị tráo; kéo đối thủ về đúng luận điểm ban đầu và nhấn mạnh phê phán gốc vẫn chưa được trả lời."]
+       ]
+      },
+      {"type": "entry", "id": "f-dich-chuyen-ganh-nang", "no": "3.15", "title": "Dịch chuyển gánh nặng bằng chứng", "alt": "shifting the burden of proof",
+       "blocks": [
+        "Nêu một tuyên bố **không kèm bằng chứng** rồi bắt người nghe phải chứng minh nó **sai**. Bình thường ai nêu tuyên bố mới thì người đó phải chứng minh; ở đây trách nhiệm bị lật ngược nhờ giả định ẩn “cứ phải chấp nhận trừ khi ai đó bác được”."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Học sinh nên được chọn giáo viên.” — “Tại sao?” — “Nêu thử một lý do vì sao không nên.”",
+            "“Có một hội kín giật dây thế giới hàng trăm năm qua. Hãy chứng minh không phải vậy.” (Cũng chẳng ai phải chứng minh nó không do quỷ lùn vô hình.)",
+            "UFO, ngoại cảm, ma quỷ, muỗng bị cong “không rõ nguyên nhân” — người ủng hộ bắt ta gánh việc chứng minh chúng KHÔNG tồn tại."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Đừng nói thô “chứng minh nó sai đi”, mà khoác lớp vỏ hoa mỹ “bạn chỉ ra được bằng chứng nào bác bỏ không…?” để dụ người nghe nêu ví dụ, rồi dùng chiêu “bác bỏ ví dụ”."
+        ],
+        ["Đối trọng", "“Dao cạo Occam”: không nên nhân thêm thực thể hay lý giải nhiều hơn mức cần thiết."],
+        [
+         "Cách gỡ",
+         "Trả gánh nặng về đúng chỗ — người nêu tuyên bố (người muốn đổi hiện trạng) phải chứng minh; “hãy chứng minh đi” và “hãy chứng minh không phải” không hề ngang vị."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-bien-ho-dac-biet", "no": "3.16", "title": "Biện hộ đặc biệt", "alt": "special pleading",
+       "blocks": [
+        "Áp một **tiêu chuẩn kép**: quy tắc chung cho mọi người, nhưng một vài trường hợp (thường của chính người nói) được coi là ngoại lệ, xét theo cách dễ dãi khác — mà **không nêu được lý do chính đáng** cho sự khác biệt đó."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Nhà báo: “Xâm phạm đời tư người khác là sai — nhưng cánh nhà báo chúng tôi làm thì không sao vì phục vụ công chúng.”",
+            "Ta chen hàng vì “khẩn cấp”, người khác chen thì không được; ta mua bốc đồng là “do nhu cầu”, người khác là “vung tay quá trán”.",
+            "“Với cậu khác tôi sẽ nhận đốt trường là sai; nhưng Michael chỉ quá căng thẳng như những tài năng thường bị…”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Khi bênh phe mình, luôn thủ sẵn lời bào chữa “đặc biệt”; đừng bao giờ nói “vì đó là phe ta”, luôn khoác là “trường hợp đặc biệt vì lợi ích công chúng”."
+        ],
+        [
+         "Nguồn gốc",
+         "“Quyền lợi của giới tăng lữ” thời trung cổ — tăng lữ phạm tội được xét ở toà án nhà thờ nhẹ tay hơn; đúng thứ kẻ biện hộ đặc biệt luôn tìm: quyền được xử ở một toà khác."
+        ],
+        ["Cách gỡ", "Đòi lý do xác minh cho tiêu chuẩn đặc biệt; lập luận phải theo quy tắc chung, mọi ngoại lệ phải được chứng minh chứ không chỉ được viện."]
+       ]
+      },
+      {"type": "entry", "id": "f-nguoi-rom", "no": "3.17", "title": "Người rơm", "alt": "straw man",
+       "blocks": [
+        "Bịa ra một **phiên bản xuyên tạc, dựng sẵn cho dễ đổ** của luận điểm đối phương rồi xô ngã nó — trong khi lập luận thật của họ vẫn nguyên. Đánh ngã “bù nhìn rơm” đó nhằm gợi sự khinh bỉ lây sang hình tượng thật mà nó “đại diện”."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Nên tự do hoá luật cần sa” bị tráo thành “cho tiếp cận mọi ma tuý không giới hạn” rồi công kích cái sau.",
+            "“Phủ định” thuyết tiến hoá bằng cách cẩn thận bác Darwin, rồi tạo cảm giác đã bác cả thuyết hiện đại (vốn đã tiến xa nhờ di truyền học).",
+            "Chọn phát ngôn viên ngu ngốt/cực đoan nhất của bên kia rồi đánh nó thay cho nhân vật chính."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dựng và phá người rơm **sau khi** đối thủ đã nói xong hoặc vắng mặt — nếu họ có mặt, họ sẽ chối gã người rơm là mình. Một hai “chiến thắng dễ” cũng giúp lên tinh thần."
+        ],
+        [
+         "Cách gỡ",
+         "Nêu lại chính xác luận điểm thật của mình; chỉ ra cái bị đánh không phải quan điểm mình nói; nếu có mặt, thẳng thừng từ chối nhận gã người rơm là mình."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-ngoai-le-chung-minh-quy-luat", "no": "3.18", "title": "Ngoại lệ chứng minh quy luật", "alt": "exception proves the rule",
+       "blocks": [
+        "Gạt một **phản ví dụ có thật** bằng câu cửa miệng “ngoại lệ chứng minh quy luật” — tức chối bỏ một phản bác đúng đắn bằng một câu nghe có vẻ khôn ngoan. Nó lừa nhờ hiểu sai chữ “chứng minh” (gốc nghĩa là “thử thách”)."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Không bài hát nào về thành phố Anh xa London” — bị nhắc “Scarborough Fair” liền phủi “đó là ngoại lệ chứng minh quy luật”.",
+            "“Tiến bộ y học nhờ nghiên cứu cần mẫn chứ không phải may mắn; penicillin chỉ là ngoại lệ.”",
+            "Vay tiền: “Tôi luôn trả mà.” — “Tuần trước thì sao?” — “Đó là ngoại lệ thôi.”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Cái hay là lập luận thành bất khả xâm phạm: bằng chứng vạch bạn sai rành rành cũng bị nuốt gọn thành “ngoại lệ”, chỉ là một đoạn dừng nhỏ trong tuyên bố hùng hồn."
+        ],
+        ["Nguồn gốc", "“Prove” xưa nghĩa là “kiểm tra”; thế giới trung cổ đầy quy luật phổ quát (không có thiên nga đen) bị phá bởi đúng những ngoại lệ đem ra thử."],
+        [
+         "Cách gỡ",
+         "Chỉ cần một ngoại lệ được thừa nhận là đủ phủ định một quy luật phổ quát; việc mọi người đồng ý có một ngoại lệ đã tự chứng tỏ quy luật ấy không phổ quát."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-phan-bac-vun-vat", "no": "3.19", "title": "Phản bác vụn vặt", "alt": "trivial objections",
+       "blocks": [
+        "Đánh vào những **chi tiết nhỏ nhặt, phụ** thay vì trả lời tuyên bố trọng tâm. Là ngụy biện KHÔNG phải vì các phản bác sai (chúng thường có căn cứ), mà vì quá vụn vặt, không đủ đánh sập luận điểm. Họ hàng gần với người rơm: né đối đầu trực diện."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Tôi phản đối xây đường vòng quanh thị trấn vì nó khiến mọi tấm bản đồ bị lỗi thời.”",
+            "“Dù cấm xe ở High Street làm cửa hàng tôi thiệt nặng, tôi vẫn đồng tình — trừ một thứ: ta không có thợ nào làm nổi các biển báo cần thiết.”",
+            "“Tôi cũng thích thêm máy bán hàng trên tàu, nhưng có tám phản bác. Thứ nhất, hành khách xoay đâu ra tiền lẻ? Thứ hai…”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Với ý tưởng khó phản đối trực diện, hãy nặn ra thật nhiều phản bác từ tình huống giả thuyết ít khả năng xảy ra và chứng minh từng cái “có căn cứ” — người nghe bị choáng bởi số lượng mà quên rằng chẳng cái nào chạm tới cốt lõi. Tuyệt đối tránh phản bác thật."
+        ],
+        ["Cách gỡ", "Kéo tranh luận về đúng tuyên bố trọng tâm; thừa nhận phản bác có thể đúng nhưng chỉ rõ nó quá nhỏ để đánh đổ luận điểm."]
+       ]
+      },
+      {"type": "entry", "id": "f-tam-doan-luan-gian-uoc", "no": "3.20", "title": "Tam đoạn luận giản ước không chấp nhận", "alt": "unaccepted enthymeme",
+       "blocks": [
+        "Lập luận **giấu ngầm một bước tiền đề**. Bình thường điều này vô hại (ta luôn tỉnh lược điều hiển nhiên); thành ngụy biện khi bước ngầm đó lại là thứ người nghe **không hề chấp nhận**. Vì ta quen bỏ qua các bước “hiển nhiên”, người nghe dễ ngỡ lập luận vững hơn thực chất."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Bill chắc chắn ngu, phải rất ngu mới thi rớt bằng lái” — ngầm định Bill đã rớt, nhưng Bill không rớt.",
+            "“Dì quá cố nói sẽ thưởng cho người từng chăm sóc bà” — ngầm định bạn đã chăm dì (thực ra bạn bỏ mặc).",
+            "“Tôi trễ vì không thể trông cậy xe buýt, tàu hoả” — ngầm định bạn đi phương tiện công, nhưng chỉ cần đi bộ qua một ngã tư."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Đưa ra một phát biểu chung để đáp cho một ca cụ thể; người nghe sẽ tự động điền tiền đề còn thiếu. Khi nói xấu ai, thói thích hóng chuyện xấu khiến họ càng sẵn lòng lấp chỗ trống giúp bạn."
+        ],
+        ["Cách gỡ", "Lôi giả định ẩn ra ánh sáng và kiểm tra nó có đúng, có được chấp nhận không; khi buộc phải nói rõ, “cái nạng” tệ hại của lập luận sẽ lộ ra."]
+       ]
+      },
+      {"type": "entry", "id": "f-hoan-hao-bat-kha-thi", "no": "3.21", "title": "Sự hoàn hảo bất khả thi", "alt": "impossible perfection",
+       "blocks": [
+        "Bác một lựa chọn chỉ vì nó **không hoàn hảo** — trong khi mọi lựa chọn khác, kể cả giữ nguyên hiện trạng, cũng đều không hoàn hảo. Tiêu chuẩn “hoàn hảo” áp cho tất cả nên không phân biệt được gì; câu hỏi đúng là “có tốt hơn không?”, không phải “có hoàn hảo không?”."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Cấm điện hạt nhân vì nó không bao giờ tuyệt đối an toàn” — nhưng than, dầu, thuỷ điện cũng gây chết người.",
+            "“Cấm thuốc trị tim mới vì thỉnh thoảng gây rối loạn thần kinh” — dù nó cứu 15,000 bệnh nhân mỗi năm; hiện trạng cũng đâu hoàn hảo.",
+            "“Cấm xe khỏi Park Street chẳng cứu được người già, vì vẫn còn ván trượt, xe đạp” — câu hỏi thật là nó có giảm tai nạn so với hiện tại không."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Hai biến thể tinh vi: (1) bác một đề nghị vì “chưa đủ xa”, đòi một “giải pháp toàn diện hơn” không bao giờ xuất hiện; (2) đòi hỏi thứ ngoài tầm tay người ra quyết định để họ không làm được, đặt cạnh cái họ làm được."
+        ],
+        ["Nguồn gốc", "Là kho tư liệu của phóng sự truyền hình và phòng họp uỷ ban — nơi mọi đề xuất bị mổ tìm khuyết điểm để níu giữ hiện trạng."],
+        ["Cách gỡ", "Hỏi đúng câu: không phải “có hoàn hảo không?” mà “có **tốt hơn** các phương án còn lại / hiện trạng không?”."]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "g4", "title": "Nhóm 4 — Cảm xúc & con người",
+   "desc": "**Phi chính thống — cảm xúc & công kích.** Bằng chứng bị thay bằng cảm xúc, uy tín, đám đông hoặc nhân thân người nói. Đây là nhóm bạn gặp nhiều nhất ngoài đời.",
+   "blocks": [
+    {"type": "section", "id": "g4-body", "title": "Cảm xúc & con người — 22 lối thay bằng chứng bằng thứ khác", "toc": "22 lối thay bằng chứng bằng cảm xúc",
+     "blocks": [
+      "Thay vì trả lời câu hỏi “bằng chứng có dẫn tới kết luận không?”, cả nhóm này đánh lạc sang **“bạn CẢM THẤY thế nào?”** hoặc **“AI đang nói?”**. Bằng chứng bị thay bằng cảm xúc, uy tín, đám đông, hay nhân thân người nói. Đây là nhóm bạn gặp nhiều nhất trong quảng cáo, chính trị và mạng xã hội — và cũng là nhóm hiệu quả nhất về mặt tâm lý.",
+      {"type": "entry", "id": "f-cong-kich-ca-nhan", "no": "4.01", "title": "Công kích cá nhân", "alt": "ad hominem, abusive",
+       "blocks": [
+        "Không đánh được lập luận thì **quay sang công kích chính người nói**. Bản thân lời lăng mạ không phải ngụy biện, nhưng được cài có toan tính để hạ giá trị lập luận trong mắt người nghe. Sai vì lập luận phải xét theo giá trị của nó, không theo phẩm chất người nói."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Bác sĩ Green bảo vệ hợp lý việc dùng fluor, nhưng bị moi ra chuyện mười năm trước — chẳng liên quan gì tới fluor.",
+            "“Từ khi giáo sư Robinson bị án lái xe say ba năm trước, ta phải tự hỏi…” (dấu hiệu: “tôi không muốn nham hiểm nhưng…”).",
+            "Chính trị gia soạn sẵn câu đối đáp mạ lỵ như “giống bị một con cừu chết giẫm lên”."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Cần gan lì để làm cho hành động lăng mạ trông có vẻ liên quan; rải tư liệu bôi nhọ ở mọi chỗ, cấu trúc chúng để gợi câu hỏi liệu đối thủ có đáng được cân nhắc hay không."
+        ],
+        ["Cách gỡ", "Người tệ vẫn có thể nói đúng. Tách con người khỏi điều họ nói; chú ý mô-típ mở màn “tôi không muốn nham hiểm nhưng…”."]
+       ]
+      },
+      {"type": "entry", "id": "f-hoan-canh", "no": "4.02", "title": "Ngụy biện hoàn cảnh", "alt": "ad hominem, circumstantial",
+       "blocks": [
+        "Thúc ép chấp nhận một quan điểm dựa vào **hoàn cảnh, lợi ích hay lai lịch riêng** của người nghe (hoặc người nói), thay vì bằng chứng đúng–sai. Nó thuyết phục được một nhóm thính giả cụ thể nhưng không xác lập được điều đó đúng hay sai."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Anh là tín đồ, nên đương nhiên phải phản đối việc cho vay lấy lãi” (vô hiệu với người ngoài đạo).",
+            "Bác ý của giám đốc công ty dầu về năng lượng tương lai, quy cho “chỉ vì tư lợi doanh nghiệp”.",
+            "Hạ nhân chứng chuyên gia bằng nụ cười ngọt: “Ông ấy sẽ nói vậy thôi, phải không?”."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Chọn hoàn cảnh đủ rộng để trùm phần lớn thính giả (“Bạn, với tư cách người lao động…”); hoặc gộp nhiều nhóm lợi ích (nhân viên công, công đoàn, người nhận phúc lợi) để né chuyện đúng/sai."
+        ],
+        ["Cách gỡ", "Hoàn cảnh của người nghe không quyết định một điều đúng hay sai; hỏi liệu luận điểm có đúng độc lập với hoàn cảnh cá nhân đó không."]
+       ]
+      },
+      {"type": "entry", "id": "f-tha-doc-gieng-nuoc", "no": "4.03", "title": "Thả độc giếng nước", "alt": "poisoning the well",
+       "blocks": [
+        "Gắn sẵn một **nhãn nhục cho bất kỳ ai sắp phản đối**, trước khi họ kịp lên tiếng — ai bước ra tranh cãi thì tự “uống nước độc”, tự bôi nhọ mình. Là công kích cá nhân đánh phủ đầu: vừa gợi sự chế nhạo, vừa làm thoái chí người bất đồng."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Ngoài mấy kẻ ngu dốt ra, ai cũng biết ta chi chưa đủ tiền cho giáo dục” (ai bảo đã đủ thì tự nhận mình ngu).",
+            "“Chỉ những kẻ không đủ khả năng tình dục mới bênh việc dạy tách riêng một giới” (có ai tình nguyện nhận không?).",
+            "Trò “xã hội học tri thức”: tuyên bố mọi ý kiến chỉ là biểu hiện lợi ích nhóm — trừ ý kiến của chính người chơi, vốn “rất khách quan”."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dùng cả hai đặc tính của chất độc — gợi tiếng cười từ thính giả và làm nản lòng người muốn cãi; đầu độc khéo khiến họ thành lố bịch, còn bạn thành dí dỏm tự tin, che luôn việc bạn sai."
+        ],
+        ["Cách gỡ", "Lời sỉ nhục cài sẵn không phải lập luận và không liên quan đến đề nghị; ngay cả khi nó đúng vẫn phải xét lập luận theo giá trị riêng của nó."]
+       ]
+      },
+      {"type": "entry", "id": "f-anh-cung-the", "no": "4.04", "title": "Anh cũng thế", "alt": "tu quoque",
+       "blocks": [
+        "Né một phản bác bằng cách chỉ ra **người tố cũng phạm chính điều đó**, hoặc từng mâu thuẫn với quan điểm cũ của họ — như thể điều đó gỡ tội. Nó chuyển chủ đề từ tuyên bố sang lý lịch người nói; lừa được vì ta có khuynh hướng mạnh đòi người khác phải nhất quán."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Bạn tố tôi lạm quyền, nhưng chính bạn cho đỗ xe công ty ở trường đua ngựa!”",
+            "“Sao phải nghe Brown ủng hộ bãi đậu xe mới, khi năm ngoái anh ta phản đối toàn bộ ý tưởng?”",
+            "Chất vấn nghị viện: “Xin nhắc người đồng nghiệp đáng kính rằng ông đã làm thế sớm hơn, tệ hơn…”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Rất dễ dùng vì ai cũng có lúc thiếu nhất quán, ít người có quá khứ sạch; nếu không tìm được gì để hạ đối thủ, ngay cả một thực tế bình thường về họ cũng đủ dùng."
+        ],
+        ["Nguồn gốc", "Tu quoque tiếng Latin nghĩa “Anh cũng thế”; nghị viện Anh là “ngôi nhà” của lối này (chất vấn “PQ”, câu đối đáp kiểu này gọi tắt “TQ”)."],
+        [
+         "Cách gỡ",
+         "Lỗi của người tố không xoá lỗi đang bàn — cả hai có thể cùng sai. Kéo về việc, không xét người (dù nếu họ đổi ý vì một lập luận nào đó thì sự đổi ý ấy đáng nghe)."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-loi-dung-quyen-luc", "no": "4.05", "title": "Lợi dụng quyền lực", "alt": "ad verecundiam",
+       "blocks": [
+        "Mượn **uy tín của một chuyên gia/người nổi tiếng** để đỡ cho một luận điểm nằm **ngoài lĩnh vực chuyên môn thật sự** của họ. Trích chuyên gia đúng ngành là chính đáng; thành ngụy biện khi cho rằng danh tiếng ở ngành này có thẩm quyền phát biểu về ngành khác."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Diễn viên đoạt Oscar quảng cáo thức ăn cho chó; ngôi sao thể thao khuyên mua bảo hiểm nhân thọ.",
+            "“Hàng trăm nhà khoa học hàng đầu phản đối tiến hoá” — kiểm tra thì họ gần như không có chuyên môn về sinh học tiến hoá.",
+            "“Quyền lực ẩn danh”: “các nhà khoa học hàng đầu”, “những bà mẹ kén chọn” — không rõ là ai nên ta buộc phải tin."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dù mục tiêu gàn dở đến đâu, luôn triệu tập được một nhóm tên tuổi ưu tú (diễn viên, tác giả, ngôi sao) làm “người bảo trợ danh dự”, cho chiến dịch mượn quyền lực uy tín của họ."
+        ],
+        ["Nguồn gốc", "Verecundiam (Latin) chỉ việc lợi dụng lòng kính nể; lối này thống trị thế giới quảng cáo."],
+        ["Cách gỡ", "Hỏi người đó có chuyên môn thật về đúng lĩnh vực đang bàn không; ngoài ngành, danh tiếng không thay được lập luận và bằng chứng."]
+       ]
+      },
+      {"type": "entry", "id": "f-keu-goi-cong-luan", "no": "4.06", "title": "Kêu gọi công luận", "alt": "ad populum",
+       "blocks": [
+        "Đánh thẳng vào **thái độ, cảm xúc và định kiến của đám đông** thay vì đưa tư liệu liên quan. Khai thác tâm lý bầy đàn và những định kiến sẵn có; rất hiệu quả trên bục diễn thuyết, nhưng chẳng chứng minh được gì."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Mọi đồng tiền khôn ngoan đều đặt cửa vào ông Higginbottom” (ngụ ý ai không theo là kẻ ngốc).",
+            "Mark Anthony biến lễ tang Caesar thành cơn thịnh nộ của đám đông bằng cách khơi lòng ghét sự bất trung — không hề lập luận.",
+            "Gán đối thủ với “bọn đầu cơ trục lợi” — hình ảnh xấu có sẵn trong định kiến phổ biến."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Đến tự nhiên khi bạn đứng về “người nhỏ bé, kẻ thua thiệt” và gán đối thủ là “ông chủ lớn, quan liêu”; khi định kiến mờ nhạt, dùng ngôn từ ước lệ (gọi nhóm thiểu số là “kẻ lạ mặt” dù họ ở đây lâu hơn bạn)."
+        ],
+        ["Cách gỡ", "Hợp lòng đám đông không phải hợp lý; bóc lớp mị dân ra và đòi bằng chứng, lý lẽ thực thay cho hình ảnh gợi cảm xúc."]
+       ]
+      },
+      {"type": "entry", "id": "f-so-dong", "no": "4.07", "title": "Lập luận số đông", "alt": "ad numeram",
+       "blocks": [
+        "Đánh đồng **số lượng người tin** với tính đúng đắn: đông người ủng hộ nên nó phải đúng. Người ta thích cảm giác an toàn khi được số đông hậu thuẫn (“nhiều người khó cùng sai”), nhưng số người ủng hộ không khẳng định hay chối bỏ đúng–sai."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“50 triệu người Pháp không thể sai được!” (nhìn lịch sử thì họ sai khá thường xuyên).",
+            "“Nếu sai, sao hàng triệu người tin nó suốt bao thế kỷ?” — dễ hiểu thôi, ai cũng mắc sai lầm.",
+            "“Mọi người đều hút thuốc Whifters, sao anh không hút?” — vì anh nghĩ người hút đều ngốc."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Đừng đếm đầu người lộ liễu, mà gợi cảm giác bị xúc phạm khi “ý kiến hiển nhiên của rất nhiều người bị phớt lờ”; nếu phe bạn thiểu số, trích quá khứ khi nó từng đông người theo, hoặc dẫn một quốc gia mà đa số đồng ý."
+        ],
+        ["Nguồn gốc", "Là vũ khí của kẻ mị dân; Giordano Bruno từng “sai” theo số đông khi nói Trái đất quay quanh Mặt trời, còn nhà cầm quyền “đúng” khi hoả thiêu ông."],
+        ["Cách gỡ", "Được chấp nhận rộng rãi không đồng nghĩa đúng; mọi ý tưởng mới đều khởi đầu từ thiểu số. Hỏi con số ấy có thêm giá trị thực nào cho lập luận không."]
+       ]
+      },
+      {"type": "entry", "id": "f-ke-giau", "no": "4.08", "title": "Ngụy biện kẻ giàu", "alt": "ad crumenam",
+       "blocks": [
+        "Lấy **tiền bạc làm thước đo lẽ phải**: ngầm cho rằng người giàu thì nhiều khả năng đúng. Lừa được nhờ cách nói nước đôi nối “kiếm được tiền” với “có lý”, và niềm tin ngầm rằng tiền mua được gần như mọi thứ."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Nếu anh giỏi thế sao anh không giàu?”",
+            "“Người kiếm hơn 100,000 Bảng/năm thường đồng tình với tôi” — vô nghĩa như nói “người cao trên 1m80 đồng ý với tôi”.",
+            "Sếp: “Làm theo cách này vì tôi sở hữu 60% cổ phần” — cả phòng đồng thanh “Anh đúng!” (bản trẻ con: “đây là bàn thắng vì trái banh là của tớ”)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dùng tốt nhất khi bạn chắc rằng tiền không chỉ có tiếng nói mà còn nắm thế chủ động độc quyền trong cuộc hội thoại (bạn là cổ đông lớn, hay là người cầm trái banh)."
+        ],
+        [
+         "Nguồn gốc",
+         "Một phiên bản từng tiếp sức Cách mạng Công nghiệp: niềm tin “cần kiệm, chăm chỉ được tiền tưởng thưởng” bị đảo thành “của cải là tiêu chuẩn đạo đức”."
+        ],
+        ["Cách gỡ", "Số dư tài khoản không liên quan gì đến đúng–sai; đòi luận cứ thực chất thay vì để địa vị/tài sản chốt tranh luận."]
+       ]
+      },
+      {"type": "entry", "id": "f-loi-dung-ngheo-kho", "no": "4.09", "title": "Lợi dụng nghèo khó", "alt": "ad lazarum",
+       "blocks": [
+        "Chiều ngược của lối kẻ giàu: cho rằng vì ai đó **nghèo nên họ thật thà, đúng đắn hơn**. Nó dồn chú ý vào người tranh luận thay vì luận điểm; ăn sâu vào ta vì ta quen nghĩ người nghèo ít cơ hội phạm sai lầm."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Tin ngay lời bác tiều phu/ngư dân “nghèo mà chân chất” bàn về kinh tế vĩ mô — “ông ấy chân thật thế thì sao có thể sai?”.",
+            "Chính trị gia bỏ limousine, mặc như cử tri để ra vẻ nghèo (mẹo chỉ hợp với người GIẢ nghèo; người nghèo thật không rảnh).",
+            "Dùng gương mặt tiều tụy, từng trải của người lao động làm “chủ thể” để đặt quan điểm của mình vào miệng họ."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Vì người ta mặc định người nghèo thật thà hơn, hãy ăn mặc và tỏ ra nghèo để chiếm lòng tin; gom các “nhân chứng” bình dân rồi đặt quan điểm của bạn vào miệng họ."
+        ],
+        ["Nguồn gốc", "Đặt theo Lazarus, một người vô cùng nghèo trong Kinh Thánh."],
+        ["Cách gỡ", "Cái nghèo không làm lập luận hợp lý hơn; xét luận điểm theo giá trị tự thân, cảnh giác với “người bình dân chân chất” được dựng lên làm bằng chứng."]
+       ]
+      },
+      {"type": "entry", "id": "f-long-trac-an", "no": "4.10", "title": "Lòng trắc ẩn", "alt": "ad misericordiam",
+       "blocks": [
+        "Dùng **lòng thương hại** thay cho lập luận để buộc người ta chấp nhận kết luận. Lòng trắc ẩn là phẩm chất tốt nhưng không phải cơ sở tranh luận: sự thương hại về hệ quả của một phán quyết không liên quan đến bản thân tính đúng–sai của vấn đề."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Đánh tráo câu hỏi “anh ta có tội không” thành cảnh anh ta bị tù, mất tự do, bị cộng đồng ruồng bỏ.",
+            "“Cắt trợ cấp là đẩy người nghèo vào đói khổ, bệnh tật” — dùng nỗi thương để bác một chính sách.",
+            "“Tuy tôi tin lương cao gây thất nghiệp thanh niên, nhưng tôi có lương tâm với người nghèo giành miếng ăn.”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Ranh giới thật–hư mong manh nên dễ vẽ ra hình ảnh nạn nhân đáng thương (như địa chủ tàn nhẫn thời Victoria), khiến người nghe kết luận theo cảm xúc."
+        ],
+        [
+         "Nguồn gốc",
+         "Cả truyện {en|*A Christmas Carol*} của Dickens được xem là một ví dụ khổng lồ về lối này — Scrooge bị các bóng ma dùng lòng trắc ẩn ép đổi quyết định."
+        ],
+        [
+         "Cách gỡ",
+         "Tách hệ quả cảm tính khỏi đúng–sai, hỏi lại đúng câu hỏi gốc; khi bị đánh vào cảm xúc, có thể lật ngược: nỗi khổ bên kia cũng do phía bạn bảo vệ gây ra."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-de-doa", "no": "4.11", "title": "Ngụy biện đe dọa", "alt": "ad baculum",
+       "blocks": [
+        "Hết lý lẽ thì dùng “roi”: thay lập luận bằng **quyền lực và lời hứa về hậu quả khó chịu** nếu không làm theo. Sức mạnh đe doạ (không nhất thiết là vũ lực) là tư liệu không liên quan đến việc luận điểm đúng hay sai — nó bỏ mặc lập luận."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Nếu anh không giao kế hoạch chế tạo tên lửa, tôi e mấy tấm ảnh này sẽ đến tay báo chí.”",
+            "Câu tóm về Stalin: “Khi Stalin nói ‘nhảy!’, người thông minh phải biết nhảy.”",
+            "Stalin giễu đề xuất mời Giáo Hoàng dự hội nghị: “Đức Giáo Hoàng có bao nhiêu phân khu?”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dùng được khi bạn có thể ra tay mà không gánh hậu quả; nhưng lời dọa không nhất thiết cần vũ lực — nhiều người thắng chỉ bằng cách doạ sẽ tự gây thiệt hại cho chính mình cho tới khi được đáp ứng."
+        ],
+        ["Nguồn gốc", "Stalin được nêu là bậc thầy của lối này; kỹ thuật đe doạ thường diễn ra trên sân khấu quan hệ quốc tế khi đối thoại hợp lý thất bại."],
+        [
+         "Cách gỡ",
+         "Sức mạnh và lời dọa không làm một tuyên bố trở nên đúng; gọi tên sự đe doạ và tách nó khỏi vấn đề (pháp luật tồn tại một phần để tranh luận không luôn kết thúc bằng chiến thắng của kẻ mạnh)."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-cam-tinh", "no": "4.12", "title": "Ngụy biện cảm tính", "alt": "appeal to emotion",
+       "blocks": [
+        "Biến **cảm xúc thành cách quyết định tính hợp lý** của lập luận, dù phạm vi lý trí và cảm xúc vốn tách bạch. Đây là một “họ hàng” lớn: sách liệt kê hàng loạt biến thể theo từng cảm xúc bị khơi — **sợ hãi, đố kỵ, ghen ghét, lòng kiêu hãnh, sự mê tín**, cả chiêu gợi **“sự cân bằng”** (ai cũng muốn thấy mình công bằng) và luận điệu **“cảm xúc đáng tin hơn lý trí”**."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "*Sợ hãi:* bác giải trừ vũ khí hạt nhân bằng cách mô tả rùng rợn cảnh nổ nhiệt hạch đốt cháy nhãn cầu, bốc hơi da thịt.",
+            "*Đố kỵ:* “Robinson không giải nổi bài này đâu; giải được thì anh ta giỏi hơn tất cả chúng ta rồi.”",
+            "*“Cảm xúc hơn lý trí”:* “Phần lớn rắc rối thế giới do con người cứ cố suy nghĩ thay vì phản ứng bằng sự nồng ấm.”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Khám phá tính khí người nghe, dựng sẵn ngôn ngữ có toan tính bằng những miêu tả sinh động để khuấy cảm xúc rồi lồng vào cuộc thảo luận; dùng luân phiên sợ hãi, đố kỵ, kiêu hãnh, mê tín."
+        ],
+        [
+         "Nguồn gốc",
+         "Gợi từ câu của David Hume — đam mê thúc đẩy hành động, lý trí chỉ định phương hướng — và hình ảnh Odysseus bịt tai thuỷ thủ trước tiếng gọi nàng tiên cá."
+        ],
+        [
+         "Cách gỡ",
+         "Nhận ra ngôn ngữ được dựng để khơi cảm xúc chứ không cấp bằng chứng; hỏi cảm xúc đó có liên quan gì đến đúng–sai (đố kỵ không đổi kết quả; nỗi sợ vụ nổ không trả lời được giải trừ vũ khí làm tăng hay giảm nguy cơ)."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-ngon-ngu-xuc-cam", "no": "4.13", "title": "Ngôn ngữ xúc cảm", "alt": "emotional language",
+       "blocks": [
+        "Cố ý chọn những **từ nhuốm màu định kiến** để khơi thiện chí hay ác cảm vượt quá thực chất dữ kiện. Các từ đồng nghĩa mang sắc thái khác nhau tác động đến thái độ; lỗi là ở chỗ những phản ứng phụ đó không liên quan đến đúng–sai nhưng lại được gợi lên để tăng hiệu quả."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“HITLER TRIỆU TẬP CÁC TƯ LỆNH CHIẾN TRANH” vs “DALADIER HỎI Ý KIẾN CÁC TƯỚNG LĨNH QUỐC PHÒNG” — cùng một việc, khác hẳn sắc thái.",
+            "Chia động từ: “Tôi là người kiên định, bạn là kẻ cứng đầu, còn anh ta là một con lợn ngoan cố.”",
+            "“Kẻ khủng bố” vs “người chiến đấu cho tự do”; “chế độ” vs “chính thể”; “hối lộ” của phe kia vs “cam kết” của phe ta."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Vẽ giải pháp của đối phương màu ảm đạm, của mình màu hồng: “khoản đầu tư khôn ngoan” của bạn đối lập “sự tiêu xài vô độ” của họ; “nhận xét công tâm” của bạn đối lập “chỉ trích điên cuồng” của họ."
+        ],
+        ["Cách gỡ", "Bóc bỏ từ mang định kiến và phát biểu lại bằng từ trung lập; nếu sức nặng biến mất thì đó là màu chữ, không phải sự thật."]
+       ]
+      },
+      {"type": "entry", "id": "f-ca-trich-do", "no": "4.14", "title": "Ngụy biện cá trích đỏ", "alt": "red herring",
+       "blocks": [
+        "Ném vào một **tư liệu lạc đề nhưng hấp dẫn** để kéo mọi người khỏi vấn đề đang bàn, dẫn sang một kết luận khác. Như con cá trích nồng mùi kéo ngang đường mòn khiến chó săn bỏ mồi thật mà chạy theo mùi mới; nó “quá cuốn hút” nên người ta không cưỡng lại được."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Bị chất vấn về môi trường: “Trái đất tan chảy chẳng tệ hơn chút phiền hà này sao?”",
+            "“Anh chẳng bao giờ nhớ sinh nhật em.” — “Anh đã bảo em mắt em đẹp lắm chưa nhỉ?”",
+            "Luật sư bày mánh (dây kim loại luồn qua điếu xì gà) để bồi thẩm dán mắt vào tàn thuốc thay vì nghe chi tiết vụ án."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Luôn thủ sẵn “túi cá trích đỏ” trước khi bắt đầu một lập luận yếu; chọn cá theo “khẩu vị” của từng nhóm thính giả để họ không cưỡng lại — cá càng giống con đường mòn cũ càng hiệu quả."
+        ],
+        ["Nguồn gốc", "Từ nghề săn: người ta kéo con cá trích đỏ buộc dây ngang mũi đàn chó để lái chúng khỏi mùi thật."],
+        ["Cách gỡ", "Nhận ra khi ai đó chuyển sang tư liệu hấp dẫn nhưng không liên quan; kéo cuộc bàn về đúng câu hỏi gốc."]
+       ]
+      },
+      {"type": "entry", "id": "f-thieu-xac-dang", "no": "4.15", "title": "Thiếu xác đáng", "alt": "ignoratio elenchi",
+       "blocks": [
+        "Người tranh luận tưởng đang chứng minh vấn đề này nhưng thực ra **chứng minh một vấn đề khác**, hướng thẳng tới một kết luận khác — rồi coi như đã giải quyết xong. Sức mạnh nằm ở chỗ kết luận được chứng minh đầy đủ; chỉ có điều nó không phải kết luận đang cần."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Được yêu cầu phản đối việc cho học sinh nghỉ sớm, người nói lại đi… chứng minh giá trị của giáo dục.",
+            "Bộ trưởng bị hỏi có hạ chuẩn sống của người nghèo không, đáp: “Tôi đã tăng 3.7% phụ cấp cho phụ nữ không con, 3.9% cho goá phụ hai con…”.",
+            "“Thân chủ tôi không thể ra lệnh giết người vì tôi đã chứng minh ông ấy không ở trong nước lúc án xảy ra” (vẫn có thể ra lệnh trước)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Phòng thủ: liệt kê thật kỹ mọi thứ bạn KHÔNG làm để thính giả quên điều bạn thực sự bị cáo buộc. Tấn công: chứng minh đủ thứ trừ cái liên quan."
+        ],
+        ["Nguồn gốc", "Một trong những ngụy biện lâu đời nhất, được Aristotle định dạng đầu tiên."],
+        ["Cách gỡ", "Hỏi: “điều vừa chứng minh có thật sự trả lời **đúng câu hỏi** đang đặt ra không?”; lặp lại câu hỏi gốc, không chấp nhận một điểm đúng-nhưng-lạc-đề."]
+       ]
+      },
+      {"type": "entry", "id": "f-che-day-khoa-hoc", "no": "4.16", "title": "Che đậy bằng khoa học", "alt": "blinding with science",
+       "blocks": [
+        "Khoác lên tuyên bố một lớp **biệt ngữ kỹ thuật giả tạo** để người nghe tin đó là phát biểu có bản chất khoa học, có bằng chứng thí nghiệm chống lưng. Khoa học có uy tín lớn nên sự chói sáng của biệt ngữ khiến người nghe không dám đánh giá bằng chứng thật — dù lớp ngôn từ ấy không đổi được giá trị đúng–sai."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Diễn đạt rối rắm câu “người ta không làm việc khi bạn bè không làm, trừ khi muốn thành công” thành một tràng “hội chứng mất động cơ dưới áp lực đồng trang lứa…”.",
+            "Thêm chữ “khoa học” để thành “khoa học kinh tế”, “khoa học chính trị”, “khoa học xã hội”.",
+            "Nguyên tắc dùng từ dài: đừng dùng từ 4 chữ khi có thể dùng từ 24 chữ."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dùng từ thật dài và biệt ngữ dày đặc; nhiệm vụ là biến cái sáo rỗng, tầm thường thành cái nghe sâu sắc, ấn tượng, khó chối từ — và lừa người nghe tin bạn hiểu điều mình nói."
+        ],
+        [
+         "Nguồn gốc",
+         "Địa hạt đặc biệt của lối này là các chủ đề tự nhận là khoa học nhưng thực ra không phải (vì con người, khác vật thể, có bất đồng và muốn những thứ khác nhau)."
+        ],
+        ["Cách gỡ", "Bóc lớp biệt ngữ, quy về ngôn ngữ thường để xem còn lại nội dung thật gì; đòi dữ liệu và phương pháp — nói khó hiểu không đồng nghĩa với đúng."]
+       ]
+      },
+      {"type": "entry", "id": "f-hoc-sinh-nao-cung-biet", "no": "4.17", "title": "Học sinh nào cũng biết", "alt": "every schoolboy knows",
+       "blocks": [
+        "Cam đoan điều mình nói là thứ **“học sinh nào cũng biết”**, khiến người nghe giữ im lặng vì sợ bị coi là dốt hơn cả trẻ con. Nhờ đó, những tuyên bố phức tạp và đáng ngờ thoát khỏi mọi chất vấn."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Học sinh nào cũng biết công thức tính tỷ lệ gen mất trong hệ tái tạo kín” (thực ra là chuyện súng cao su và cây dẻ ngựa).",
+            "“Rất hiển nhiên, ngay cả với một đứa trẻ…” — mào đầu một tuyên bố mập mờ để chặn câu hỏi.",
+            "Viện dẫn một vụ án tối nghĩa không ai kiểm chứng (“Rex kiện Swanson 1749”) để không ai dám cãi."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Đây là trường hợp đặc biệt của lối tự quảng cáo quan điểm; muốn hiệu quả thì mang cả “nửa nhà trẻ” theo — thêm đứa trẻ, mọi học sinh, và một “kẻ ngốc thông thái” để chỉ dạy cả chuyên gia."
+        ],
+        ["Cách gỡ", "Cứ hỏi. Sự xấu hổ không phải bằng chứng; nếu trong người nghe có ai biết rõ, họ sẽ đứng lên phản bác bằng dữ kiện thật."]
+       ]
+      },
+      {"type": "entry", "id": "f-hai-huoc-thieu-xac-dang", "no": "4.18", "title": "Hài hước thiếu xác đáng", "alt": "irrelevant humour",
+       "blocks": [
+        "Chêm một **yếu tố gây cười không liên quan** để chuyển hướng chú ý khỏi lập luận. Lỗi không ở việc dùng hài hước mà ở việc dùng nó để đánh lạc hướng vấn đề đúng–sai: tràng cười lấy được cảm tình nhưng không giúp chứng minh gì."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Người hỏi: “Một con heo có mấy ngón chân?” — Nancy Astor: “Sao anh không bỏ giày ra mà đếm?”",
+            "Giám mục Wilberforce hỏi Huxley có tổ tiên khỉ từ bên nội hay ngoại; Huxley đáp thà nhận tổ tiên khỉ còn hơn nhận họ với kẻ dùng tài hùng biện che giấu dốt nát.",
+            "Nghị sĩ đòi đổi “Christmas” thành “Christ-tide”, bị hỏi lại ông thấy sao nếu bị gọi “Thotide Tidey-Tidey” — dự luật chìm trong tiếng cười."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Tràng cười làm nạn nhân mất căn cứ và cho bạn thời gian nghĩ; thủ sẵn một giỏ chuyện cười. Không cần quá khéo, quan trọng là kể đúng cách, đúng lúc."
+        ],
+        ["Cách gỡ", "Nhận ra chuyện cười dù duyên vẫn không chạm tới lập luận; cười xong, kéo cuộc thảo luận về nội dung."]
+       ]
+      },
+      {"type": "entry", "id": "f-di-truyen", "no": "4.19", "title": "Ngụy biện di truyền", "alt": "genetic fallacy",
+       "blocks": [
+        "Bác bỏ (hoặc hạ thấp) một lập luận chỉ vì **ghét nguồn gốc/xuất xứ** của nó, thay vì xét nội dung. Nguồn gốc chẳng liên quan đến giá trị: kẻ xấu vẫn có thể nói đúng, còn thánh nhân vẫn có thể ngớ ngẩn — lập luận đứng một mình."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Đừng ám ảnh đúng giờ; Mussolini từng muốn tàu chạy đúng giờ đấy.”",
+            "Bỏ qua phản bác về thời gian biểu xe buýt “vì chỉ do dân bất động sản đưa ra” — cùng ý đó từ “Bạn bè Trái đất” lại được lắng nghe.",
+            "“Sửa gen là hành động phát xít vì Hitler từng làm” — thực ra Hitler muốn nhân giống nòi “thượng đẳng”, khác hẳn việc chữa rối loạn gen."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Chỉ cần nói đối thủ đang lặp lại lập luận từng dùng trong Đức Quốc Xã rồi bởi các nhà độc tài — còn bạn thì theo quan điểm của Mẹ Teresa và bảo mẫu Mary Poppins."
+        ],
+        ["Nguồn gốc", "Tên gọi không liên quan gì Darwin hay Mendel; “di truyền” ở đây chỉ việc bám vào nguồn gốc, xuất xứ."],
+        ["Cách gỡ", "Tách lập luận khỏi nguồn của nó và xét theo giá trị bất kể ai nói; cảnh giác khi ai đó bác bỏ chỉ bằng cách gắn nhãn nguồn gốc xấu."]
+       ]
+      },
+      {"type": "entry", "id": "f-tuot-doc", "no": "4.20", "title": "Lý luận tuột dốc", "alt": "slippery slope",
+       "blocks": [
+        "Cho rằng chỉ một bước đầu tiên là **chắc chắn, không cưỡng lại nổi**, kéo tuột tới những hệ quả cực đoan. Nó không nói các bước sau *có thể* xảy ra mà khẳng định chúng *bắt buộc* phải xảy ra — bỏ qua sự thật là con người thường dừng lại được."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Hạ tuổi uống rượu 21→18 thì rồi sẽ xuống 16, 14… cuối cùng trẻ sơ sinh uống rượu thay sữa.”",
+            "“Cứ để lối nghĩ của người Pháp về ăn uống ảnh hưởng tới ta thì chẳng mấy chốc ta chỉ ăn ốc sên với tỏi và bắt con cái hát quốc ca Pháp” — mỗi bước bị coi là *bắt buộc* kéo theo bước kế.",
+            "*Không phải tuột dốc:* giai thoại Shaw — khi “nguyên tắc đã được thừa nhận”, phần còn lại chỉ là mặc cả giá, đó là chiều rơi thẳng đứng chứ không dốc."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dùng để phản đối mọi thay đổi — hiếm đề xuất nào không thành thảm hoạ “nếu đi quá xa”. Hiệu quả nhất với người bi quan: cứ cam đoan làm bất cứ điều gì thì điều tồi tệ chắc chắn xảy ra."
+        ],
+        ["Cách gỡ", "Chỉ ra bước đầu không tất yếu kéo theo các bước sau — con người chọn dừng được; đòi bằng chứng cho tính “tất yếu” của chuỗi."]
+       ]
+      },
+      {"type": "entry", "id": "f-chuyen-tau-chay-tron", "no": "4.21", "title": "Chuyến tàu chạy trốn", "alt": "runaway train",
+       "blocks": [
+        "Một lập luận ủng hộ một hành vi hoá ra lại ủng hộ nó **ở mức cực đoan hơn** — như chuyến tàu chở bạn tới đích nhưng không dừng, đưa đi xa hơn nơi muốn. Nếu lý do bạn viện thực ra dẫn tới một mức cực đoan hơn, bạn cần một lập luận *khác* để giải thích vì sao dừng ở điểm mình chọn. (Khác tuột dốc: đây là chính lý lẽ tự chạy tiếp, không phải chuỗi hệ quả tất yếu.)"
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Giảm tốc độ 110→95 km/h để cứu mạng — nhưng lý do đó còn đòi 80, 65… tới tận 0 nếu mục tiêu duy nhất là cứu mạng.",
+            "Bao cấp opera vì sản xuất tốn kém — vậy phải bao cấp cả hoà nhạc ánh sáng, tái hiện lịch sử; opera khác biệt ở đâu thì phải nói rõ.",
+            "“Đã cho mở phòng bingo vì ai cũng có quyền chọn đánh bạc — vậy đặt máy đánh bạc ở mọi góc đường luôn, cùng lý do đó.”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Trước hết giành sự đồng ý với các “yếu tố cơ bản” để đỡ cho một mục tiêu hợp lý; chỉ khi đối phương đã gật, mới tiết lộ rằng chính các yếu tố ấy cũng đỡ cho một mục tiêu phi lý."
+        ],
+        ["Cách gỡ", "Chỉ ra vài “bến đỗ” phi lý xa hơn trên cùng hướng đi; hỏi vì sao lập luận lại dừng đúng ở trường hợp này — buộc phải có lý do riêng cho điểm dừng."]
+       ]
+      },
+      {"type": "entry", "id": "f-vong-tuong", "no": "4.22", "title": "Vọng tưởng", "alt": "wishful thinking",
+       "blocks": [
+        "Chấp nhận một luận điểm **vì ta muốn nó thành hiện thực** (thay vì vì bằng chứng), hoặc chối bỏ một điều chỉ vì không muốn nó xảy ra. Mong muốn của ta hầu như không liên quan đến chuyện đúng hay sai; đem vọng tưởng vào cuộc bàn lợi–hại là ngụy biện, dù nghĩ “thế giới nên theo ý mình” là điều rất tự nhiên."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Thời tiết tệ thế này chẳng tốt cho ai, tôi nghỉ ở nhà” — mong muốn nghỉ không thuyết phục ai ngoài chính mình.",
+            "“Hội nghị môi trường tất nhiên sẽ thành công, nếu không thì loài người diệt vong” — muốn thành công không khiến nó thành công.",
+            "“Việc kinh doanh này chắc chắn thắng, bạn sẽ hoàn vốn tuyệt vời” (còn khéo hơn câu “bạn sẽ giàu suốt đời!”)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Hầu hết chúng ta rất giỏi dùng vọng tưởng để tự thuyết phục mình. Khi dùng nó để thuyết phục người khác, hãy nhớ đánh vào vọng tưởng của **họ**, chứ không phải của bản thân bạn."
+        ],
+        ["Nguồn gốc", "Giai thoại James Boswell thăm David Hume trên giường bệnh, hỏi về kiếp sau; Hume kiên quyết không để vọng tưởng về đời sau chi phối phán đoán."],
+        [
+         "Cách gỡ",
+         "Tách mong muốn khỏi sự thật — hỏi bằng chứng nói gì, không phải ta muốn gì; khi quy luật vũ trụ mô tả điều khác điều ta muốn, hãy nghĩ cách đối phó với kết quả thay vì vọng tưởng."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "g5", "title": "Nhóm 5 — Giả định lén cài",
+   "desc": "**Phi chính thống — giả định lén cài.** Một tiền đề chưa chứng minh được lén nhét vào, rồi cả lập luận xây tiếp như thể nó đã đúng: so sánh, nhân quả, nói vòng.",
+   "blocks": [
+    {"type": "section", "id": "g5-body", "title": "Giả định lén cài — 19 lối nhét một tiền đề chưa chứng minh", "toc": "19 lối cài tiền đề chưa chứng minh",
+     "blocks": [
+      "Nhóm này **lén đưa vào một tiền đề chưa được chứng minh**, rồi xây tiếp cả lập luận như thể nó đã đúng. Giả định ẩn có thể là một phép so sánh, một quan hệ nhân quả tưởng tượng, niềm tin “cũ là tốt” hay “mới là tốt”, một ngoại lệ bị ép vào quy tắc chung, hoặc chính kết luận được nói vòng lại thành lý do.",
+      {"type": "entry", "id": "f-suy-luan-giem-pha", "no": "5.01", "title": "Suy luận gièm pha", "alt": "abusive analogy",
+       "blocks": [
+        "Một biến thể tinh vi của công kích cá nhân: thay vì sỉ nhục thẳng, người nói **khéo léo so sánh** đối thủ với thứ gì đó khiến người nghe tự nảy phản ứng khinh rẻ. Không cần nói sai sự thật — chỉ cần gợi ra hình ảnh rồi để liên tưởng tự lấp đầy sự gièm pha."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Smith khuyên cả nhóm chèo thuyền ra biển, dù hiểu biết về tàu thuyền của anh ta chỉ ngang một nhạc trưởng ở vùng không giáp biển.",
+            "Daniel O’Connell tả Sir Robert Peel: nụ cười “như tấm kim loại bạc trên chiếc quan tài” (gợi sự lạnh lùng sau nụ cười).",
+            "Nhà phê bình tả diễn viên: bồn chồn lên sân khấu “như trinh nữ chờ vua Thổ tiếp kiến” — và chết ngay sau đêm đầu."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Phép so sánh phải chứa một yếu tố chính xác thật rồi mới gợi sự gièm pha qua liên tưởng — giữ yếu tố thật thì lời bịa mới không chướng tai; phải chuẩn bị kỹ, tránh kho so sánh cũ mèm."
+        ],
+        ["Nguồn gốc", "Giai thoại Daniel O’Connell nói về chính khách Sir Robert Peel; sách xếp lối này là một phiên bản của công kích cá nhân."],
+        ["Cách gỡ", "Tách phép so sánh ra khỏi nội dung — tư liệu đem so sánh chẳng liên quan gì tới giá trị thật của lập luận, nó chỉ tác động qua cảm xúc/liên tưởng."]
+       ]
+      },
+      {"type": "entry", "id": "f-ngau-nhien", "no": "5.02", "title": "Ngụy biện ngẫu nhiên", "alt": "accident",
+       "blocks": [
+        "Lấy đặc trưng kỳ lạ, “ngẫu nhiên” của một **ngoại lệ quái đản** để bác cả một quy luật tổng quát vốn vẫn đúng trong đại đa số trường hợp. Nó lừa được vì đòi phát biểu khái quát phải bao trùm cả những ca dị thường — mức chính xác mà khái quát hoá chưa bao giờ có."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Nên trả lại đồ đã mượn” bị bác: lỡ mượn vũ khí rồi người cho mượn hoá điên thì chẳng lẽ vẫn trả, tức đặt vũ khí vào tay kẻ điên?",
+            "Bác mọi khái quát về hệ quả một hành động bằng cớ “lỡ người nói bị thiên thạch rơi trúng trước khi hệ quả kịp xảy ra”.",
+            "“Không phải lúc nào cũng nên giữ lời hứa”: kẹt trên hoang đảo, chỉ đủ ăn cho một người mà bạn đã trót hứa với người kia…"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Hữu dụng cho người muốn phản bác mọi luật lệ. Khi bị cáo buộc phạm luật, bịa ra ngoại lệ quái dị nhất: nếu luật không áp cho ca đó thì sao lại áp với bạn?"
+        ],
+        ["Nguồn gốc", "Chính Plato từng dùng lối này (chuyện trả nợ vũ khí cho người hoá điên)."],
+        [
+         "Cách gỡ",
+         "Nhớ khái quát hoá không đòi đúng với mọi ngoại lệ; các ca ngẫu nhiên vẫn được chấp nhận mà không làm mất giá trị quy luật chung — đừng cố đưa ra định nghĩa “không thể phản bác”."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-loai-suy", "no": "5.03", "title": "Ngụy biện loại suy", "alt": "false analogy",
+       "blocks": [
+        "Giả định rằng những thứ **giống nhau ở khía cạnh đã biết** thì cũng **giống nhau ở khía cạnh chưa biết**. Là ngụy biện vì phép loại suy chỉ là công cụ giao tiếp, không phải nguồn kiến thức: nó gợi ra hướng truy vấn nhưng không cung cấp nền tảng để chứng minh."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Bộ máy chính trị như cơ thể người, cần một cái đầu điều khiển ⇒ chế độ độc tài hiệu quả hơn” (không nói gì tới gan, tuyến tuỵ…).",
+            "Diễn dịch lịch sử theo “vòng đời”: nền văn minh “nở hoa” rồi “héo tàn và chết” như cơ thể sống.",
+            "Hume: Cleanthes ví vũ trụ với chiếc đồng hồ (từ đó suy ra “người làm đồng hồ”); Philo bác lại rằng vũ trụ giống một cái bắp cải hơn."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Sắc bén nhất khi đối phó chính người vừa dùng loại suy: nắm lấy phép loại suy của họ rồi phát triển tiếp theo hướng có lợi cho bạn (“con thuyền của ta thuận buồm — nhưng người chèo bị kỷ luật, thuyền chìm thì họ chìm theo”)."
+        ],
+        ["Nguồn gốc", "David Hume, “Đối thoại về tôn giáo tự nhiên” — cuộc tranh biện Cleanthes (đồng hồ) và Philo (bắp cải)."],
+        [
+         "Cách gỡ",
+         "Hỏi hai thứ đó **khác nhau ở đâu** ngay tại điểm đang bàn; loại suy chỉ gợi ý, không kết luận thay ta — có thể lật ngược chính phép loại suy để phơi điểm yếu."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-loi-mon", "no": "5.04", "title": "Ngụy biện lối mòn", "alt": "ad antiquitam",
+       "blocks": [
+        "Cho rằng một thứ **tốt hay đúng chỉ vì nó đã có từ lâu**. “Số tuổi” của một niềm tin không phản ánh tính đúng của nó. Về bản chất đây là thói quen giảm thiểu suy nghĩ — làm theo cách cũ cho khỏi phải nghĩ — được tô điểm bằng tính liên tục và sự ưu ái bản năng dành cho cái quen thuộc."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Đây là cách tôi luôn làm và sẽ tiếp tục làm” — dù cách đó vốn mang lại nghèo khổ.",
+            "“Anh không có xe hơi ư? Tôi chưa bao giờ có, cha tôi chưa bao giờ có, ông tôi cũng vậy.”",
+            "“Chúng tôi làm đồ gia dụng theo cách thức cũ, tốt nhất” — và nó cũng bất tiện y như nó vẫn luôn vậy."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Cần chút kiến thức về những nền văn minh cổ: cái gì cũng từng được thử qua đâu đó, nên bạn luôn có thể tuyên bố cái mình bênh là “một phong tục cổ xưa đáng kính” đã mang lại ấm no suốt hàng thế kỷ."
+        ],
+        ["Nguồn gốc", "Thuật ngụy biện cổ xưa này nằm ở cốt lõi nhiều lập luận của Edmund Burke; là “ngôi nhà” của tư tưởng bảo thủ."],
+        [
+         "Cách gỡ",
+         "Tiến bộ đến từ việc thay cái cũ kỹ bằng cái tốt hơn; niềm tin kéo dài nghìn năm không có nghĩa nó đúng (cũng không có nghĩa nó sai) — phải xét bằng chứng thực."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-cai-moi", "no": "5.05", "title": "Lập luận cái mới", "alt": "ad novitam",
+       "blocks": [
+        "Chiều ngược của lối mòn: cho rằng một thứ **tốt/đúng chỉ vì nó mới mẻ, hiện đại, hợp thời**. Tính mới không phải nhân tố cấu thành tính hợp lý; nó lừa được vì con người muốn cập nhật, sợ lạc hậu."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Những toà nhà mới sắp hoàn thành; ta cũng nên xây vài toà như thế” (mới nhưng vẫn phá cảnh quan).",
+            "Quảng cáo lạm dụng chữ “mới”: bột giặt, kem đánh răng “mới, được cải tiến”.",
+            "Gói kết luận đạo đức/xã hội của bạn thành “nhận thức mới”, “lý thuyết kinh tế mới” để buộc thính giả đổi tư duy."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Nhớ nó mâu thuẫn với lối mòn, nên thu hẹp cách dùng: đừng ủng hộ “nhà mới” (người ta thích nhà cũ), nhưng ủng hộ “học thuyết kinh tế mới” (“cái cũ có gì hay?”)."
+        ],
+        [
+         "Nguồn gốc",
+         "Từng được các nhà cải cách đón nhận, còn lối mòn được người bảo thủ ưa; nay quảng cáo cân cả hai — có hãng còn quay lại phong cách “Như đã từng” để gợi hoài niệm."
+        ],
+        ["Cách gỡ", "Tính mới không chi phối đúng–sai; hỏi cái mới ấy tốt hơn ở điểm cụ thể nào, và cảnh giác cả hai chiều — “mới” lẫn “cũ” đều có thể là ngụy biện."]
+       ]
+      },
+      {"type": "entry", "id": "f-tien-nghiem", "no": "5.06", "title": "Chủ nghĩa tiên nghiệm", "alt": "apriorism",
+       "blocks": [
+        "Bình thường ta dùng dữ kiện để kiểm tra nguyên tắc. Lối này làm ngược: **bám vào nguyên tắc định sẵn rồi dùng nó để chấp nhận hay gạt bỏ dữ kiện**, không cho dữ kiện chỉnh sửa nguyên tắc — như “cây chổi quét dữ kiện xuống dưới tấm thảm định kiến”."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Khỏi cần nhìn qua kính viễn vọng, Galileo ạ. Chúng tôi biết không thể có quá bảy thiên thể.”",
+            "Thuốc có bản quyền: bệnh nhân khỏi thì “thuốc công hiệu”, không khỏi thì “cần tăng liều” — mặt ngửa họ thắng, mặt sấp lý luận thua.",
+            "Bê bối của chính khách phe mình là “tình huống tôi luyện nên ứng viên sáng giá hơn”; với người khác thì đúng tình huống đó lại khiến họ “không đủ tư cách”."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Gạt phăng dữ kiện với lý do “chúng sai” là vô ích (người nghe có thể đã tận mắt thấy); thành công hơn nếu bạn **diễn giải lại** chính các dữ kiện đó để chứng minh thực chất chúng ủng hộ luận điệu của bạn."
+        ],
+        ["Nguồn gốc", "Giai thoại Galileo — giới chức từ chối nhìn qua kính viễn vọng vì đã “biết” không thể có hơn bảy thiên thể."],
+        [
+         "Cách gỡ",
+         "Dấu hiệu: mọi kết quả đều được diễn giải để khớp lý thuyết (“mặt ngửa thắng, mặt sấp thua”), khiến lý thuyết không thể bị phản bác; đòi lý thuyết phải chịu kiểm chứng và cho dữ kiện sửa lại nguyên tắc."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-re-doi", "no": "5.07", "title": "Ngụy biện rẽ đôi", "alt": "bifurcation",
+       "blocks": [
+        "Chỉ bày ra **hai lựa chọn** (“trắng và đen”) trong khi thực tế còn nhiều phương án trung gian. Sai ở chỗ loại trừ những tư liệu liên quan — ép bức tranh thành hai cực rạch ròi, che mất cả một dải liên tục các khả năng ở giữa. (Rất gần với “song đề giả”.)"
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Nếu các anh không ở phe chúng tôi, các anh đang chống lại chúng tôi” (bỏ qua người trung lập hoặc chỉ đồng ý một phần).",
+            "“Có hai loại người: kẻ giàu và kẻ thất bại. Anh muốn giàu hay vui vẻ làm kẻ thất bại?” (giàu/thất bại vốn là một thang liên tục).",
+            "Lời hiệu triệu của Nelson: “Tu viện Westminster hay chiến thắng!” (bỏ qua khả năng đạt cả hai)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Công dụng đắt giá nhất là đặt lựa chọn giữa một thứ cực kỳ khó chịu và phương án bạn ủng hộ (“hoặc làm theo tôi, hoặc cả khu chê anh vô mắt thẩm mỹ”); dẫn dắt bằng “có vẻ như chúng ta chỉ có hai lựa chọn…”."
+        ],
+        [
+         "Cách gỡ",
+         "Chỉ ra các vùng trung gian và phương án bị bỏ sót; nhắc rằng đây không phải chuyện “trắng và đen”, và nhận diện tư liệu liên quan đã bị loại khỏi thảo luận."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-cau-hoi-phuc", "no": "5.08", "title": "Ngụy biện câu hỏi phức", "alt": "plurium interrogationum",
+       "blocks": [
+        "Gộp nhiều câu hỏi thành một, ép trả lời có/không, khiến người bị hỏi **không thể tách ra đáp riêng từng phần**. Câu hỏi đã cài sẵn một giả định chưa được chứng minh; chấp nhận trả lời tức là ngầm thừa nhận giả định đó."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Anh đã ngừng đánh vợ chưa?” (trả lời “rồi” = từng đánh; “chưa” = vẫn đang đánh).",
+            "“Sự ô nhiễm mà anh gây ra làm tăng hay giảm lợi nhuận của anh?”",
+            "“Người phụ nữ tôi thấy đi cùng anh hôm qua là ai?” (loại trừ khả năng “không có ai cả”)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Là “cách hiệu quả để đưa cái có vẻ dân chủ vào gia đình” — cho quyền chọn mà mọi lựa chọn đều dẫn tới điều bạn muốn: “Con muốn đi ngủ ngay, hay sau khi uống xong ly ca cao?” (cẩn thận, mười năm sau chúng hỏi ngược lại bạn)."
+        ],
+        ["Cách gỡ", "Tách câu hỏi phức thành các câu nhỏ và chối bỏ giả định ẩn trước; không câu hỏi nào có cơ sở cho tới khi các dữ kiện căn cứ được thiết lập."]
+       ]
+      },
+      {"type": "entry", "id": "f-diep-nguyen-luan", "no": "5.09", "title": "Điệp nguyên luận", "alt": "petitio principii · begging the question",
+       "blocks": [
+        "Dùng **chính cái cần chứng minh làm tiền đề** — kết luận được diễn đạt lại thành một lý do nghe khác đi. Lập luận đúng phải nêu điều đã biết để chứng minh điều chưa biết; ở đây tiền đề phụ thuộc vào kết luận chưa được chứng minh, thường ngụy trang khéo nên nghe như có lý do."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Công lý đòi mức lương cao hơn, vì kiếm được nhiều tiền hơn là điều đúng” (rốt cuộc: công lý đòi lương cao vì… công lý đòi lương cao).",
+            "“Nên cấm xuất khẩu bức tranh này, vì chính phủ nên ngăn xuất khẩu mọi tác phẩm nghệ thuật” (= cấm vì nên cấm).",
+            "Từ “lời hứa” đã hàm sẵn “nên/phải” — triết gia gán trách nhiệm lên ta bằng chính ngôn từ chứa sẵn giả định."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Che giấu giả định bằng cách chọn ngôn từ đã chứa sẵn nó (“mục đích”, “lời hứa”); khi bị dồn, “đào thoát” bằng cách kết hợp một sự thật tổng quát với một cách diễn đạt lại kết luận."
+        ],
+        [
+         "Nguồn gốc",
+         "Latin *petitio principii*, tiếng Anh quen gọi “begging the question”; được coi là “bậc thầy ngụy trang”, hay gặp nhất khi người ta giảng về cách cư xử."
+        ],
+        [
+         "Cách gỡ",
+         "Mổ xẻ các từ nối “bởi vì”, “do đó” xem tiền đề có thực sự độc lập với kết luận không, hay chỉ là kết luận nói lại lần nữa; cảnh giác ngôn từ đã cài sẵn giả định."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-nhan-qua", "no": "5.10", "title": "Ngụy biện nhân quả", "alt": "post hoc ergo propter hoc",
+       "blocks": [
+        "Vì B **xảy ra sau** A nên cho rằng A gây ra B. Chỉ liên tục về thời gian là chưa đủ — hai sự kiện có thể do một nhân tố chung, hoặc chỉ tiếp nối tình cờ. (Hume chỉ ra “nhân quả” thực chất là kỳ vọng của ta về sự thường xuyên.)"
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Ngay sau khi đậu đóng hộp ra mắt, tỷ lệ sinh ngoài giá thú đạt kỷ lục ⇒ phải kiêng cả đậu đóng hộp” (thực ra: sự giàu lên làm tăng cả hai).",
+            "Trẻ ở máy đánh bạc đan tay, nhắm mắt khi thắng — gán một cử chỉ ngẫu nhiên với vận may.",
+            "“Nhà tù mở thay bỏ tù man rợ” bị bác: “Thuỵ Điển thử rồi tự tử, nát rượu khắp nơi” (đổ cho một nguyên nhân chỉ vì nó xảy ra trước)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Coi đây là “vùng cơ hội”: bất cứ điều gì đối phương đề xuất chắc từng được thử ở đâu đó; chỉ cần quy cho nó những hệ quả khó chịu vô tình theo sau, dùng thuật ngữ khó bác như “thoái hoá đạo đức”."
+        ],
+        ["Nguồn gốc", "David Hume phân tích nhân quả (đòi tính thường xuyên + liền kề không–thời gian); các sử gia Hy Lạp từng lý giải động đất theo hành vi con người."],
+        ["Cách gỡ", "Thứ tự thời gian chưa đủ; đòi cơ chế liên kết và loại trừ trùng hợp / nhân tố chung trước khi gán nhân quả."]
+       ]
+      },
+      {"type": "entry", "id": "f-sai-nguyen-nhan", "no": "5.11", "title": "Ngụy biện sai nguyên nhân", "alt": "cum hoc ergo propter hoc",
+       "blocks": [
+        "Thấy hai sự kiện **xảy ra cùng lúc / đi kèm nhau** liền cho là chúng có quan hệ nhân quả, bỏ qua khả năng trùng hợp hoặc cùng do một **nhân tố thứ ba**. Khác lối nhân quả (post hoc) nối vì *liên tiếp*; lối này nối vì *đồng thời*. Tương quan không phải nhân quả."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Chữ viết đẹp tương quan 99% với bàn chân to ở trẻ 7–12 tuổi — thực ra cả hai đều do **tuổi** (trẻ lớn viết chỉn chu hơn và chân to hơn).",
+            "“Súng là nguyên nhân chính của tội phạm; Mỹ nhiều súng, tội phạm cao” — nhưng Thuỵ Sĩ nhà nào cũng có súng mà tội phạm rất thấp.",
+            "Nhà lập pháp thấy tỷ lệ phạm tội tương quan số tù nhân, đề xuất… tha bổng tù để hạ tội phạm (đảo ngược nhân quả)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Tinh vi nhất khi kèm hàng loạt thống kê; người nghe choáng trước con số sẽ khó phản bác, càng dễ tin nếu bạn dẫn nguồn “khoa học xã hội”. Ở dạng bản tin, chỉ cần đặt hai bài báo cạnh nhau."
+        ],
+        [
+         "Nguồn gốc",
+         "Xưa thầy phù thuỷ chọn “hành động nào nối với hệ quả nào”; nay nó ẩn trong phân tích hồi quy — hệ số tương quan kèm “xác suất 95%/99%” dễ bị đọc thành nhân quả."
+        ],
+        ["Cách gỡ", "Luôn hỏi: có trùng hợp, có nhân tố thứ ba, hay quan hệ nhân quả ngược không; tương quan (kể cả 99%) không phải nguyên nhân."]
+       ]
+      },
+      {"type": "entry", "id": "f-thong-ke-sau-su-viec", "no": "5.12", "title": "Thống kê sau sự việc", "alt": "ex post facto",
+       "blocks": [
+        "Áp quy tắc xác suất lên một sự kiện **đã xảy ra rồi**, lấy “xác suất tiên nghiệm rất thấp” của nó làm bằng chứng cho điều siêu nhiên. Nhưng mọi kết quả cụ thể đều hiếm như nhau, và một kết quả nào đó thì tất phải xảy ra."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Tôi rút được con át bích, chỉ 1/52 mà lại ra nó!” — lá nào cũng 1/52, và chắc chắn phải rút ra một lá.",
+            "Gặp dì ở quảng trường Trafalgar giữa hàng trăm nghìn người “chắc là thần giao cách cảm” — xác suất ấy đúng với mọi người bạn có thể gặp.",
+            "“Hành tinh ta nhiệt độ vừa phải, đủ không khí để thở — phải hơn cả may mắn” (sinh vật thở ammoniac ở nơi khác cũng nói y vậy)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Tuỳ tính khí: muốn tỏ ra “con của định mệnh” (“Tôi được sắp đặt nhận việc này…”), hoặc xin cảm thông (“Số tôi thật xui, đủ thứ xui rơi trúng tôi đúng lúc tệ nhất!”)."
+        ],
+        ["Cách gỡ", "Mọi kết cục cụ thể đều xác suất thấp như nhau và tất phải có một cái xảy ra; đừng tính xác suất **sau khi** sự việc đã rồi."]
+       ]
+      },
+      {"type": "entry", "id": "f-ke-co-bac", "no": "5.13", "title": "Ngụy biện kẻ cờ bạc", "alt": "gambler's fallacy",
+       "blocks": [
+        "Tin rằng cú tung/xoay/rút tiếp theo **bị ảnh hưởng bởi kết quả trước**, trong khi các sự kiện ngẫu nhiên vốn độc lập nhau. Sai lầm nằm ở việc lẫn xác suất của cả một chuỗi với xác suất của một sự kiện riêng lẻ (luôn không đổi)."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Ra ngửa 4 lần liền rồi, cứ nghĩ lần thứ 5 “phải” ra sấp — thực ra vẫn 1/2.",
+            "“Hệ thống” nhân đôi tiền cược mỗi lần thua — thất bại vì cần tiền vô hạn và có giới hạn cược tối đa.",
+            "“Ba ứng viên trước đều vô dụng nên tôi đã trải hết cái xui, người này sẽ ổn” — có thể chỉ là quyết định sai được nguỵ trang."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Gợi lên niềm tin thiếu cơ sở rằng thế giới “công bằng, đến lượt mình rồi”; hữu dụng để thuyết phục người khác nghe theo dù ghi chép quá khứ cho thấy xác suất chẳng liên quan."
+        ],
+        ["Nguồn gốc", "Kết luận cổ điển của sòng bạc: quy tắc duy nhất đáng cược là “nhà cái luôn thắng”."],
+        [
+         "Cách gỡ",
+         "Sự kiện ngẫu nhiên độc lập không “nhớ” quá khứ; phân biệt rõ với ca có phụ thuộc (rút bài — quá khứ CÓ ảnh hưởng), và đừng tin vào “hệ thống” đặt cược."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-thu-tieu-ngoai-le", "no": "5.14", "title": "Thủ tiêu ngoại lệ", "alt": "dicto simpliciter",
+       "blocks": [
+        "Áp một **quy tắc chung** lên một ca cụ thể mà đặc trưng riêng của nó khiến nó đáng ra là **ngoại lệ**, rồi khăng khăng quy tắc phải đúng cho mọi trường hợp. Nhiều phát biểu tổng quát của ta không thật sự phổ quát; ta mang tư liệu của cả nhóm áp lên cá nhân mà chưa xác minh. (Ngược với “ngụy biện ngẫu nhiên”.)"
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Tập thể dục tốt cho sức khoẻ ⇒ người vừa mổ tim cũng phải tập nặng.”",
+            "“Anh làm ở bến tàu, hiệp hội có 120,000 phiếu ủng hộ, tất nhiên anh cũng bỏ phiếu theo.”",
+            "Suy một người hàng xóm lịch sự, lái xe xịn “phải là giáo đồ Thiên Chúa Giáo hay cầu thủ bóng quần”."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Bắt chước các bậc phụ huynh: dùng khái quát để dụ một cá nhân làm điều bạn muốn (“trẻ ngoan đều làm thế này”) — nhưng cẩn thận, đứa trẻ có thể tự nhận mình là “trẻ hư” để thoát khỏi nhóm."
+        ],
+        ["Nguồn gốc", "Gắn với các lý tưởng chính trị đối xử với con người chỉ như thành viên của “nhóm”, tước mất đặc tính cá nhân."],
+        [
+         "Cách gỡ",
+         "Hỏi ca cụ thể này có đặc trưng riêng khiến nó là ngoại lệ không; quy tắc chung không phổ quát, và tư liệu về cả nhóm chưa được xác minh cho cá nhân này."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-khai-quat-voi-va", "no": "5.15", "title": "Khái quát hóa vội vã", "alt": "secundum quid",
+       "blocks": [
+        "Rút ra một **quy tắc chung từ vài ví dụ ít ỏi** và nhiều khả năng không đại diện. Một hai ví dụ không chứng minh được quy luật chung, chẳng khác gì tung đồng xu ra mặt ngửa một lần rồi bảo lúc nào cũng vậy. (Mặt trái của “thủ tiêu ngoại lệ” — đây là vơ đũa cả nắm.)"
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Đi mười phút gặp ba người say ⇒ cả vùng này nát rượu triền miên” (tối thứ Bảy khác hẳn sáng Chủ nhật).",
+            "“Đừng mua ở đây, tôi từng mua ít phô mai và chúng bị mốc.”",
+            "Khảo sát bầu cử Mỹ đoán sai vì phỏng vấn qua điện thoại — mẫu lệch, người theo phe kia ít có điện thoại hơn."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Nêu một hai ví dụ (tốt nhất là ví dụ nổi tiếng) coi như bằng chứng cho một đánh giá tổng quát hợp ý bạn, rồi dùng “cây cọ nhựa đường” từ hai ví dụ đó để bôi đen cả một nhóm."
+        ],
+        [
+         "Nguồn gốc",
+         "Ngay khoa học cũng như trận địa đầy “bom mìn khái quát vội vã”: lý thuyết dựa trên hữu hạn ví dụ, một quả táo rơi ngược có thể buộc điều chỉnh cả định luật."
+        ],
+        ["Cách gỡ", "Đòi mẫu đủ lớn và đại diện; phân biệt với ca mà một hai ví dụ đủ để quyết (hệ thống cần an toàn 100%). Nguyên tắc: “đừng vội vàng đưa ra kết luận”."]
+       ]
+      },
+      {"type": "entry", "id": "f-tinh-chinh-xac-doi-tra", "no": "5.16", "title": "Tính chính xác dối trá", "alt": "false precision",
+       "blocks": [
+        "Gắn những **con số chính xác** vào một khái niệm vốn **không thể đo chính xác**, khi độ chính xác của con số vượt quá độ chính xác thực của phép đo. Vì toán/khoa học có uy tín, con số làm phát biểu nghe chi tiết và đáng tin hơn thực chất."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Người vùng X hào phóng hơn người vùng Y đúng 63%” — đo sự hào phóng bằng cách nào ra con số đó?",
+            "“Nước súc miệng tốt hơn gấp đôi đối thủ” — đo chất lượng bằng đơn vị nào?",
+            "Tăng trưởng “1.4% thay vì 1.7% dự đoán” — trong khi chỉ số GDP có sai số tới 5–10%."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Dùng khi cần thêm sức nặng: đằng sau con số, người nghe tưởng tượng ra một đội quân vô hình các nhà khoa học áo trắng gật đầu ủng hộ — “luôn phải chính xác ngay cả khi đang mơ hồ”."
+        ],
+        ["Cách gỡ", "Hỏi con số ra bằng phương pháp và đơn vị nào, khái niệm đó có thật sự đo được không, và độ chính xác của phép đo có cho phép mức chi tiết đó không."]
+       ]
+      },
+      {"type": "entry", "id": "f-thieu-xet-doan", "no": "5.17", "title": "Thiếu xét đoán", "alt": "appeal to inertia",
+       "blocks": [
+        "Giả định mọi thứ đáng nói/đáng làm thì đã được nói và làm rồi; một ý mới bị bác chỉ vì **“nếu hay thì hẳn đã có từ lâu”**. Đề xuất bị từ chối mà không được cân nhắc, nhờ viện uy tín của quá khứ và tiền nhân."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "“Nếu thuốc lá thật sự hại, sao trước giờ không cấm?” (trước đây chưa ai sống đủ lâu để thấy hại, chưa có công nghệ đánh giá).",
+            "“Kiến nghị này bị trì hoãn hơn 20 năm; nếu có giá trị thì đã triển khai rồi.”",
+            "“Nếu để phụ nữ, trẻ em tham gia quyết định là tốt thì phải phát hiện ra từ lâu chứ?”"
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Cực hữu ích để chống mọi cải cách: liệt kê một “quân đoàn tưởng tượng” những người lẽ ra đã tiếp nhận ý tưởng nhưng cuối cùng không làm, khiến họ có vẻ đứng cùng phía bạn."
+        ],
+        [
+         "Cách gỡ",
+         "Tiến bộ diễn ra liên tục; không thể chứng minh tiền nhân đã khám phá ra tất cả — “chưa ai làm” thường do thiếu điều kiện chứ không phải ý tưởng vô giá trị."
+        ]
+       ]
+      },
+      {"type": "entry", "id": "f-on-hoa", "no": "5.18", "title": "Ngụy biện ôn hòa", "alt": "ad temperantiam · golden mean",
+       "blocks": [
+        "Coi lập trường **trung dung, ở giữa hai thái cực** đương nhiên là đúng, bất kể giá trị thực của các bên. Ôn hoà hữu ích để điều tiết ham muốn nhưng không có giá trị chứng minh: chẳng có quy tắc nào bảo chân lý phải là trung bình của mọi quan điểm được nêu."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Công đoàn đòi 6%, ban quản trị chịu 2% ⇒ chốt 4% cho “khỏi đình công”.",
+            "Một bên nói 2+2=4, bên kia nói 2+2=6 ⇒ “dàn xếp” 2+2=5 và lên án cả hai “cực đoan”.",
+            "Hội đồng: một người đòi thu 0%, người khác đòi 50% ⇒ “hợp lý là 25%” — nhưng con số 50 chỉ được thả ra để đỡ cho ngụy biện này (tranh luận thật là giữa 25 và 0)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Tô đối thủ thành kẻ cực đoan, chỉ mình bạn đi “con đường trung dung”; đặc biệt hữu dụng khi tự **bịa ra** một thái cực (như con số 50%) để kéo điểm giữa về phía mình — và ra tay mau lẹ vì nhiều người sẽ tranh giành vị trí giữa."
+        ],
+        [
+         "Nguồn gốc",
+         "“Nếu ngụy biện được trao quốc tịch, lối này mang quốc tịch Anh”: tầng lớp thượng lưu coi mọi hăng hái là dấu hiệu nòi giống xấu; gắn với các khẩu hiệu “Con Đường Thứ Ba”, “con đường chính giữa”."
+        ],
+        ["Cách gỡ", "Vị trí giữa không tự động đúng; kiểm tra xem các cực có bị bịa/thổi phồng để dịch điểm giữa, và xác định đâu là cuộc tranh luận thật."]
+       ]
+      },
+      {"type": "entry", "id": "f-do-loi-thatcher", "no": "5.19", "title": "Đổ lỗi kiểu Thatcher", "alt": "blame Thatcher",
+       "blocks": [
+        "Đổ lỗi cho một người/hành động **bất kể kết quả sau đó ra sao** — vì phán quyết “có lỗi” đã được định trước, đứng trên mọi kết quả. Mọi kịch bản tưởng tượng được đều đã bị bao trọn để lên án, nên bằng chứng và hậu quả trở nên vô nghĩa. Nó vờ như phán quyết dựa trên kết quả, trong khi thực ra áp cho bất kỳ kết quả nào."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {"type": "ul",
+           "items": [
+            "Công bố chính sách ở nơi A trước = “lấy dân A làm chuột thí nghiệm”; ở nơi B trước = “bỏ rơi dân A”; cùng lúc = “coi thường khác biệt” — sấp bạn thua, ngửa bạn thua.",
+            "Hành động nhanh bị chê “vội vã bất cẩn”; giải pháp cần thời gian bị chê “trì hoãn không thể chấp nhận”.",
+            "“Chắc họ sẽ đặt cho đứa bé cái tên kỳ quái để bị cười — hoặc một cái tên nhàm chán biến nó thành kẻ vô vị” (bao trọn mọi khả năng)."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cách lạm dụng",
+         "Chất đầy khinh miệt lên hành động bị đề xuất bằng cách tiên đoán một kết quả bất lợi, rồi tung tiếp bằng cụm “Và thậm chí nếu…” để dự đoán một kết cục còn thảm hơn — người nghe không nhận ra bạn đã bao trọn mọi trường hợp."
+        ],
+        [
+         "Nguồn gốc",
+         "Tên từ Thatcher vì lối này hay được dùng để chống chính bà, và nó “bao quát mọi chuyện”; rất phổ biến trên báo lá cải — người nổi tiếng hết được ưa thì mọi hành động đều đáng lên án."
+        ],
+        [
+         "Cách gỡ",
+         "Vạch ra rằng phán quyết tiêu cực đã áp trước cho MỌI kết quả, nên kết quả thực chẳng chi phối gì; buộc đối thủ nêu trước tiêu chí đánh giá và ít nhất một kết cục nào đó được coi là chấp nhận được."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "ket", "title": "Kết",
+   "blocks": [
+    {"type": "section", "id": "s-ket", "title": "Sáu điều mang theo sau khi gấp sách", "toc": "Sáu điều mang theo",
+     "blocks": [
+      "Nếu quên hết 79 cái tên phía trên, sáu điều này vẫn đủ để bạn cầm cự trong gần như mọi cuộc tranh luận.",
+      {"type": "flow", "class": "k-flow--pairs", "numbered": false,
+       "items": [
+        {"title": "1 · Một câu hỏi lọc mọi ngụy biện",
+         "text": "**Bỏ phần khiến ta xúc động / nể uy tín / theo số đông đi — bằng chứng còn lại có thật sự dẫn tới kết luận không?** Nếu sức thuyết phục bốc hơi ngay khi gỡ những thứ đó, bạn đã tìm thấy ngụy biện."},
+        {"title": "2 · Lỗi ở chỗ nối, không ở viên gạch",
+         "text": "Một lập luận có thể dùng **toàn câu đúng** mà vẫn là ngụy biện, vì lỗi nằm ở phép suy luận nối chúng. Ngược lại, bác được ngụy biện **không** chứng minh kết luận của họ sai."},
+        {"title": "3 · Năm chỗ để soi",
+         "text": "Gặp một lập luận đáng ngờ, hỏi vết nứt nằm ở đâu: **cấu trúc** logic, một **từ** trượt nghĩa, phần bị **bỏ sót**, **cảm xúc/con người** thế chỗ bằng chứng, hay một **giả định** lén cài?"},
+        {"title": "4 · Xét việc, đừng xét người",
+         "text": "Ai nói — giàu hay nghèo, mới hay cũ, đông hay ít người tin, có nhất quán hay không — **đều không quyết định** điều đó đúng hay sai. Cả một nhóm lớn ngụy biện chỉ là các biến thể của việc đánh tráo “ai nói” vào chỗ “nói đúng không”."},
+        {"title": "5 · Đòi đúng người phải chứng minh",
+         "text": "Người đưa ra tuyên bố mới là người gánh việc chứng minh — không phải người nghi ngờ. “Cãi được thì cãi đi” là một cái bẫy, không phải một lý lẽ."},
+        {"title": "6 · Hiểu để phòng thủ, không phải để bắt nạt",
+         "text": "Pirie dạy cả cách *dựng* ngụy biện, nhưng đích đến là **miễn nhiễm**: biết mặt cái bẫy thì không sập bẫy. Dùng bộ này để bảo vệ suy nghĩ của mình cho tỉnh táo, không phải để thắng người khác bằng mẹo."}
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Về bản diễn giải này",
+       "blocks": [
+        "Diễn giải và sắp xếp lại từ cuốn **“Cãi gì cũng thắng”** (nguyên tác {en|*How to Win Every Argument*}) của **Madsen Pirie**, bản tiếng Việt do Alpha Books thực hiện. Bản gốc xếp các ngụy biện theo bảng chữ cái; trang này giữ đủ toàn bộ nội dung — cơ chế, ví dụ, phần “cách lạm dụng” và ghi chú nguồn gốc — nhưng **gom lại theo 5 nhóm** đúng như bảng phân loại ở cuối sách, và giải thích lại bằng lời cho dễ nắm.",
+        "Các ví dụ được viết lại hoặc rút gọn để minh hoạ cơ chế, **không sao chép nguyên văn**. Trang phục vụ mục đích học tư duy phản biện; nếu thấy hữu ích, hãy tìm đọc bản sách đầy đủ để ủng hộ tác giả và nhà xuất bản."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

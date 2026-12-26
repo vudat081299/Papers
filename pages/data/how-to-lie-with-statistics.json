@@ -1,0 +1,979 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero", "eyebrow": ["Book summary", "Darrell Huff, 1954"], "title": "How to Lie with Statistics", "titleLang": "en",
+   "vi": "Phần lớn con số đánh lừa bạn {u|không hề sai} — chúng chỉ được chọn, cắt và vẽ sao cho chính bạn tự đi tới kết luận sai.",
+   "lead": "Bản tóm tắt đầy đủ cuốn **{en|How to Lie with Statistics}** của **Darrell Huff**, tranh **Irving Geis** (W. W. Norton, 1954).",
+   "meta": {"readtime": true, "items": ["Giữ đủ lời giới thiệu + 10 chương"]}
+  },
+  "Sách mỏng, giá trị nằm ở từng mẹo, nên trang giữ **lời giới thiệu và cả 10 chương**. Mỗi mẹo có bốn phần: **cơ chế**, **ví dụ trong sách**, **một ví dụ hôm nay** gần người Việt, và **câu hỏi để hỏi lại**.",
+  "Cái bỏ đi: chuyện đùa dài và những quảng cáo Mỹ thập niên 1950 chỉ lặp lại một ý đã rõ. Cái thêm vào: sáu mô hình để tự kéo và nhìn mẹo vận hành, và mục **Độ vững** kể điều sách không kể — kể cả chuyện tác giả về sau nhận tiền ngành thuốc lá.",
+  {
+   "type": "defs",
+   "items": [
+    ["1954", "in lần đầu ở New York, NXB W. W. Norton; tranh của Irving Geis"],
+    ["142 trang", "sách mỏng, nhiều tranh; bốn chương đầu chỉ 49 trang"],
+    ["10 chương", "cộng lời giới thiệu — trang giữ đủ, không bỏ chương nào"],
+    ["5 câu hỏi", "chương cuối gói cả cuốn thành năm câu để hỏi lại mọi con số"]
+   ]
+  },
+  "Mỗi mẹo: cơ chế · trong sách · hôm nay · hỏi lại. Viết lại bằng lời của trang này — không chép nguyên văn sách.",
+  {"type": "mount", "name": "index", "label": "Sections by part"},
+  {
+   "type": "part", "id": "start", "title": "Cách đọc trang này, và vì sao một cuốn sách lại dạy nói dối",
+   "desc": "Cách đọc trang, bảng đối chiếu chương sách với mục trên trang, và lời giới thiệu của sách.\nHai mục ngắn: trang được xếp thế nào so với sách, và lời giới thiệu của Huff — nơi ông nói mình viết cho ai, để làm gì.",
+   "blocks": [
+    {
+     "type": "section", "id": "s-read", "title": "Mỗi mẹo đi qua bốn câu hỏi, và các chương xếp theo đường đi của một con số", "toc": "0.1 How to read this page",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "0.1 — How to read this page"},
+      {"type": "p", "class": "k-lead", "text": "Trước mẹo đầu tiên, cần gỡ một hiểu nhầm: **lừa bằng số không có nghĩa là bịa số**."},
+      "Hiểu nhầm ấy nghe hợp lý: số sai mới lừa được. Nhưng gần như mọi mẹo trong sách dùng số thật; cái bị chỉnh là ai được hỏi, số nào được chọn, vẽ ra sao, gắn vào kết luận nào. Nên phải hỏi thêm: **con số đã đi qua những tay nào?**",
+      "Mỗi mẹo có bốn phần: **Cơ chế**; **Trong sách** — ví dụ của Huff, phần lớn từ nước Mỹ thập niên 1930–1950; **Hôm nay** — ví dụ gần người Việt, đa số là tình huống dựng với **số minh hoạ** (số liệu thật thì có nguồn); và **Hỏi lại**.",
+      "Trang dời chương 3 và 4 lên cạnh chương 1 (cùng hỏi mẫu nói được bao nhiêu), chương 9 lên cạnh chương 2 (cùng là chọn con số để kể), thành năm phần theo đường đi của một con số:",
+      {
+       "type": "flow", "class": "k-flow--rows", "arrows": true, "numbered": false,
+       "attrs": {"aria-label": "Năm chặng một con số đi qua trước khi tới tay bạn"},
+       "items": [
+        {"title": "Phần 1 · sinh ra", "text": "**Mẫu**\nai được hỏi, bao nhiêu người, dao động bao nhiêu · ch. 1, 3, 4"},
+        {"title": "Phần 2 · tóm lại", "text": "**Một con số**\ntrung bình kiểu nào, phần trăm trên gốc nào · ch. 2, 9"},
+        {"title": "Phần 3 · vẽ ra", "text": "**Một hình**\ntrục dọc, tỉ lệ khung, hình phóng to · ch. 5, 6"},
+        {"title": "Phần 4 · gắn vào", "text": "**Một kết luận**\nsố về chuyện này, kết luận về chuyện khác · ch. 7, 8"},
+        {"title": "Phần 5 · tới tay bạn", "text": "**Cãi lại**\nnăm câu hỏi của chương cuối · ch. 10"}
+       ]
+      },
+      {
+       "type": "table", "sheet": true, "variants": ["compact"], "head": ["Chương", "Tên gốc", "Mục"],
+       "rows": [
+        ["Giới thiệu", "{en|Introduction}", "[0.2](#s-intro)"],
+        ["1", "{en|The Sample with the Built-in Bias}", "[1.1](#c1)"],
+        ["2", "{en|The Well-Chosen Average}", "[2.1](#c2)\n{small|dời xuống}"],
+        ["3", "{en|The Little Figures That Are Not There}", "[1.2](#c3)\n{small|dời lên}"],
+        ["4", "{en|Much Ado about Practically Nothing}", "[1.3](#c4)\n{small|dời lên}"],
+        ["5", "{en|The Gee-Whiz Graph}", "[3.1](#c5)"],
+        ["6", "{en|The One-Dimensional Picture}", "[3.2](#c6)"],
+        ["7", "{en|The Semiattached Figure}", "[4.1](#c7)"],
+        ["8", "{en|Post Hoc Rides Again}", "[4.2](#c8)"],
+        ["9", "{en|How to Statisticulate}", "[2.2](#c9)\n{small|dời lên}"],
+        ["10", "{en|How to Talk Back to a Statistic}", "[5.1](#c10)"]
+       ],
+       "caption": "Tên và số chương đối chiếu với bản ghi mục lục trên Open Library (ấn bản Victor Gollancz, 1960) và bài của J. Michael Steele (2005). Xem mục [Nguồn](#s-src)."
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "s-intro", "title": "Lời giới thiệu: một cuốn “dạy nói dối” viết cho người bị nói dối", "toc": "0.2 The book's introduction",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "0.2 — Introduction · the book's opening"},
+      "Huff biết tên sách nghe như cẩm nang lừa đảo và trả lời ngay trang đầu: **“kẻ gian đã thạo những mẹo này; người ngay phải học để tự vệ”** {small|(Huff, lời giới thiệu)}. Sách viết cho người đọc báo, xem quảng cáo, gần như không có công thức.",
+      "Theo ông, thứ ngôn ngữ nghe rất khoa học của thống kê hấp dẫn một xã hội chuộng \"sự thật bằng số\", nên hay bị dùng để làm to chuyện, làm rối, làm quá đơn giản — và một con số gói khéo dẫn người đọc đi sai mà không ai bắt lỗi được người nói.",
+      "Ví dụ đầu tiên: lấy **số trang báo dành cho tin tội phạm** làm thước đo **mức độ tội phạm**. Báo đăng nhiều tin cướp giật có khi chỉ vì tin ấy dễ bán. Đó là khuôn của hầu hết mẹo phía sau: một con số thật, về một thứ *gần giống* thứ bạn quan tâm.",
+      {
+       "type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Một con số giống một bức ảnh chụp người thật: không ai sửa ảnh, người chụp chỉ chọn góc và cắt khung.",
+        "**Chỗ ví von này hỏng:** ảnh bị cắt còn để lộ mép cắt. Con số tóm tắt thì không — không tự hỏi, bạn không biết phần nào đã bị bỏ ra."
+       ]
+      },
+      {
+       "type": "slots",
+       "items": [
+        ["Bạn vừa có", "Cách nhìn mọi con số như một thứ đã đi qua nhiều tay, và năm chặng trang này đi theo."],
+        ["Nó dẫn đi đâu", "Phần lớn con số ra đời ở chặng đầu — một nhóm nhỏ được hỏi thay cho cả nhóm lớn. Nhóm nhỏ ấy được chọn thế nào, và ai đã vắng mặt?"]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "p1", "title": "Mẫu và độ tin: con số sinh ra từ đâu",
+   "desc": "Con số sinh ra từ đâu: hỏi ai, bao nhiêu người, dao động bao nhiêu chỉ vì may rủi. Chương 1, 3, 4.\nGần như mọi con số về \"người Việt\", \"khách hàng\", \"người dùng\" đến từ việc hỏi một nhóm nhỏ rồi suy ra nhóm lớn. Ba chương hỏi ba câu: nhóm nhỏ có giống nhóm lớn không (chương 1), nó lớn cỡ nào và so với ai (chương 3), và kết quả dao động bao nhiêu chỉ vì may rủi (chương 4).",
+   "blocks": [
+    {
+     "type": "section", "id": "c1", "title": "Mẫu có sẵn độ lệch: hỏi sai người thì mẫu to mấy cũng vô ích", "toc": "1.1 Built-in bias · ch. 1",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "1.1 — Chapter 1 · The Sample with the Built-in Bias"},
+      {"type": "p", "class": "k-lead", "text": "Khảo sát chỉ tốt bằng cách nó chọn người để hỏi. Mẫu lệch mà to thì cho ra **một câu trả lời sai rất chính xác**."},
+      {
+       "type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Huff ví mẫu với một nắm đậu bốc từ thùng; người Việt quen hơn với thìa canh nếm từ nồi. Một thìa đủ cho cả nồi — nếu nồi đã được khuấy đều.",
+        "**Chỗ ví von này hỏng:** nồi canh khuấy được, xã hội thì không. Người làm khảo sát phải chọn sao cho ai cũng có cơ hội được chọn như nhau — và vẫn còn những người được chọn mà không chịu trả lời."
+       ]
+      },
+      {
+       "type": "entry", "id": "t1-1", "no": "Mẹo 1.1a", "title": "Chỉ nghe được người muốn nói", "alt": "self-selection · non-response",
+       "blocks": [
+        "**Cơ chế.** Khảo sát chỉ nói về **người đã trả lời**. Nếu việc trả lời dính tới chính điều đang hỏi, con số lệch một phía — hỏi thêm bao nhiêu người cũng không sửa được."
+       ],
+       "slots": [
+        [
+         "Trong sách",
+         "Tạp chí *Time* dẫn tin của tờ *{en|New York Sun}*: cựu sinh viên Yale khoá 1924 kiếm **trung bình 25,111 USD một năm**. Con số chỉ tính từ những người trường còn giữ địa chỉ và chịu điền phiếu; người thất bại, mất liên lạc vắng mặt, còn người trả lời thì có lý do khai cao."
+        ],
+        [
+         "Hôm nay",
+         "Nhóm Facebook dân lập trình làm \"khảo sát lương\": người lương cao hào hứng điền, người lương thấp lướt qua, rồi \"lương trung bình 35 triệu\" (số minh hoạ) được dẫn như lương cả ngành."
+        ],
+        ["Hỏi lại", "Ai đã không trả lời — họ có khác người đã trả lời không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t1-2", "no": "Mẹo 1.1b", "title": "Danh sách để chọn người đã lệch sẵn", "alt": "sampling frame",
+       "blocks": ["**Cơ chế.** Danh sách dùng để chọn người bỏ sót cả một nhóm thì mẫu lệch từ trước câu hỏi đầu tiên; danh sách càng dài, kết quả sai càng tự tin."],
+       "slots": [
+        [
+         "Trong sách",
+         "Năm 1936, tạp chí *Literary Digest* gửi khoảng 10 triệu phiếu, nhận về khoảng 2.4 triệu, và dự đoán ứng viên Cộng hoà Alf Landon thắng Tổng thống Roosevelt **370 phiếu đại cử tri so với 161**. Kết quả: **Roosevelt 523, Landon 8**. Danh sách lấy từ người đặt tạp chí, chủ xe hơi, chủ điện thoại — thời Đại khủng hoảng là nhóm khá giả. Huff chỉ ra: thăm dò thường lệch về người nhiều tiền, học cao, nếp sống ổn định hơn mức chung."
+        ],
+        [
+         "Hôm nay",
+         "Ví điện tử khảo sát ngay trong ứng dụng: \"72% người Việt quen thanh toán không tiền mặt\" (số minh hoạ). Người chỉ dùng tiền mặt không có trong danh sách."
+        ],
+        ["Hỏi lại", "Danh sách lấy từ đâu — ai không có tên trong đó?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t1-3", "no": "Mẹo 1.1c", "title": "Người trả lời nói điều dễ nghe", "alt": "response bias",
+       "blocks": ["**Cơ chế.** Người ta trả lời cho mình trông khá hơn, hoặc theo điều đoán người hỏi muốn nghe."],
+       "slots": [
+        [
+         "Trong sách",
+         "Nhiều gia đình khai đọc tạp chí trí thức *Harper's* hơn tạp chí bình dân *True Story*, dù *True Story* bán chạy hơn hẳn. Hỏi thu nhập thì lệch hai chiều: có người khai cao cho sang, có người khai thấp cho khớp tờ khai thuế."
+        ],
+        ["Hôm nay", "Tập thể dục mấy buổi, đọc mấy cuốn sách, có phân loại rác không — câu tự khai thường đẹp hơn đời thật."],
+        ["Hỏi lại", "Con số đo việc người ta làm, hay điều người ta chịu khai?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t1-4", "no": "Mẹo 1.1d", "title": "Ai hỏi, hỏi ở đâu cũng đổi câu trả lời", "alt": "interviewer effect",
+       "blocks": ["**Cơ chế.** Cùng một câu hỏi, câu trả lời xê dịch theo người hỏi, nơi hỏi, giờ hỏi."],
+       "slots": [
+        [
+         "Trong sách",
+         "Thời Thế chiến II, một cuộc thăm dò hỏi người da đen ở Mỹ: nếu Nhật chiếm nước Mỹ, họ sẽ được đối xử tốt hơn hay tệ hơn? Người phỏng vấn da đen ghi **9%** đáp \"tốt hơn\", người phỏng vấn da trắng chỉ **2%**; \"tệ hơn\" là 25% so với 45%. Hỏi ngoài phố thì thiếu người ở nhà; gõ cửa ban ngày thì thiếu người đi làm."
+        ],
+        ["Hôm nay", "Nhân viên đứng ngay quầy hỏi \"anh chị có hài lòng không?\" — ít ai nỡ nói không."],
+        ["Hỏi lại", "Người trả lời có lý do gì để nói khác đi với người hỏi này?"]
+       ]
+      },
+      {"type": "h3", "id": "cach-chua", "text": "Cách chữa, và vì sao nó không bao giờ xong hẳn"},
+      "Cách chữa sách nêu là **mẫu ngẫu nhiên** — ai cũng có cơ hội được chọn như nhau — hoặc rẻ hơn, **mẫu phân tầng**: chia dân số theo tỉ lệ đã biết (tuổi, vùng, thu nhập) rồi chọn trong từng nhóm, dù tỉ lệ \"đã biết\" có thể sai. Với đề tài nhạy cảm như các báo cáo của Kinsey về tình dục, sách chỉ ra ba tầng mẫu: người được hỏi, bộ câu hỏi và câu trả lời — tầng nào cũng chỉ là một phần của cái thật. Huff kết: không tìm ra nguồn lệch thì vẫn nên hoài nghi một chút, vì lúc nào cũng có. Mô hình dưới đây cho thấy vì sao mẫu to không cứu được mẫu lệch.",
+      {
+       "type": "viz", "id": "lab-resp", "label": "Interactive · illustrative numbers", "title": "Mô hình 1 / 6 · Ai chịu trả lời một khảo sát lương?",
+       "goal": "Một ngành có mười mức lương, 8–100 triệu đồng/tháng (số minh hoạ). Trung bình 10 người được mời mới có 1 người trả lời. **×1.5** nghĩa là người lương gấp đôi thì khả năng trả lời gấp rưỡi.",
+       "layout": ["read", "stage", "ui"],
+       "texts": {
+        "label": "Biểu đồ cột: tỉ lệ mỗi mức lương trong cả ngành so với trong nhóm trả lời khảo sát, kèm vạch trung bình thật và trung bình khảo sát",
+        "true": "trung bình của cả ngành", "bias": "không co lại khi mời thêm", "moe": "co lại khi mời thêm"
+       },
+       "caption": [
+        "**Điều cần thấy:** kéo số người được mời lên 1,000,000. Sai số may rủi co về gần 0, nhưng khoảng lệch do ai chịu trả lời vẫn nguyên — như *Literary Digest* với 2.4 triệu phiếu. Chỉ khi kéo về ×1.0, tức ai cũng trả lời như nhau, khảo sát mới nói đúng.",
+        "Dưới ×1.0 là chiều ngược lại: người lương thấp hăng hái than hơn, và khảo sát nói thấp hơn sự thật. Độ lệch đi được cả hai hướng; mẫu to không sửa được hướng nào."
+       ],
+       "alt": "Biểu đồ cột: tỉ lệ mỗi mức lương trong cả ngành so với trong nhóm trả lời khảo sát, kèm vạch trung bình thật và trung bình khảo sát."
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "c3", "title": "Những con số nhỏ vắng mặt: bao nhiêu người, so với ai, dao động cỡ nào", "toc": "1.2 The missing figures · ch. 3",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "1.2 — Chapter 3 · The Little Figures That Are Not There"},
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Con số in to thường là thật. Cái bị bỏ là những con số in nhỏ: **bao nhiêu người**, **so với ai**, **dao động cỡ nào**, và **khả năng tất cả chỉ là may rủi**."
+      },
+      {
+       "type": "entry", "id": "t3-1", "no": "Mẹo 1.2a", "title": "Nhóm thử quá nhỏ, thử đến khi may ra số đẹp", "alt": "small sample · cherry-picking",
+       "blocks": ["**Cơ chế.** Nhóm nhỏ thì riêng may rủi đã tạo ra khác biệt lớn. Thử nhiều lượt rồi chỉ công bố lượt đẹp nhất là có \"bằng chứng\" mà không phải nói dối."],
+       "slots": [
+        [
+         "Trong sách",
+         "Kem đánh răng \"Doakes\" (tên bịa) quảng cáo **ít sâu răng hơn 23%**, với nhóm thử chừng một chục người. Cách làm Huff tả: kết quả xấu thì cất hồ sơ, thử nhóm khác, tới khi may rủi cho một nhóm \"cải thiện rõ\". Tự thử cũng được: tung đồng xu 10 lần ra 8 ngửa là thành \"80% ra ngửa\". Có nhóm đối chứng mà nhóm nhỏ thì vẫn vô ích: một cuộc thử vắc-xin bại liệt (450 trẻ được tiêm, 680 trẻ không) chẳng chứng minh được gì, vì bại liệt thể liệt vốn hiếm: nhóm cỡ ấy chỉ dự kiến chừng hai ca, và rốt cuộc cả hai nhóm đều không có ca nào."
+        ],
+        ["Hôm nay", "Livestream bán trà giảm cân: \"7 trên 10 chị em giảm 3 kg sau 2 tuần\" (số minh hoạ) — mười người, không có nhóm so sánh."],
+        ["Hỏi lại", "Bao nhiêu người — và đã thử bao nhiêu lần?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t3-2", "no": "Mẹo 1.2b", "title": "Không có nhóm để so", "alt": "no control group",
+       "blocks": ["**Cơ chế.** Nhiều thứ tự khỏi, tự lên xuống. Không có nhóm *không dùng* để so thì không biết phần nào do sản phẩm."],
+       "slots": [
+        ["Trong sách", "Thuốc cảm \"khỏi trong một tuần\" — không uống gì cũng khỏi chừng ấy."],
+        ["Hôm nay", "Trung tâm luyện thi: \"học viên tăng 1.5 điểm sau 3 tháng\" (số minh hoạ). Học sinh nào ôn ba tháng cuối cũng tăng điểm."],
+        ["Hỏi lại", "So với ai — không làm gì thì sao?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t3-3", "no": "Mẹo 1.2c", "title": "Chỉ nói mức trung bình, giấu khoảng dao động", "alt": "missing range",
+       "blocks": ["**Cơ chế.** Mức trung bình không kèm độ rộng bị hiểu thành chuẩn phải đạt, dù một nửa số trường hợp nằm dưới nó."],
+       "slots": [
+        [
+         "Trong sách",
+         "Báo in \"chuẩn Gesell\" về phát triển trẻ em kiểu \"trẻ biết ngồi vững lúc X tháng\". Đó là tuổi trung bình, nên cứ hai trẻ có một trẻ chậm hơn; thiếu khoảng dao động, nhiều cha mẹ lo con chậm phát triển, có người còn ép con cho kịp."
+        ],
+        ["Hôm nay", "Cha mẹ so con với \"mốc\" trên mạng: con nhà bên 10 tháng đã đi, con mình 13 tháng chưa."],
+        ["Hỏi lại", "Đây là mức trung bình hay tối thiểu — khoảng bình thường rộng bao nhiêu?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t3-4", "no": "Mẹo 1.2d", "title": "Giấu khả năng “chỉ là may rủi”", "alt": "significance",
+       "blocks": [
+        "**Cơ chế.** Kết quả rút từ mẫu có thể do may rủi. Con số cho biết khả năng ấy — **mức ý nghĩa**, thường dùng mức 5% — hay bị bỏ đi vì \"người đọc không hiểu\"; Huff mỉa: hoặc vì sợ người đọc hiểu quá rõ."
+       ],
+       "slots": [
+        ["Trong sách", "Huff dặn đòi mức ý nghĩa đi kèm kết quả — dù chính cách ông giải thích con số này có một lỗi (mục [6.1](#s-huff))."],
+        ["Hôm nay", "Báo viết \"khác biệt có ý nghĩa thống kê\" mà không nói khác biệt lớn cỡ nào."],
+        ["Hỏi lại", "Kết quả này có thể chỉ là may rủi không?"]
+       ]
+      },
+      "Mô hình dưới đây dựng lại mẹo kem đánh răng; mức ý nghĩa được giảng kỹ ở [mục kiểm định & p-value](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-test) của trang Toán cho học máy.",
+      {
+       "type": "viz", "id": "lab-small", "label": "Interactive · illustrative numbers", "title": "Mô hình 2 / 6 · Kem vô dụng vẫn “giảm 23% sâu răng” — nếu nhóm thử đủ nhỏ",
+       "goal": "Mỗi thử nghiệm có hai nhóm bằng nhau, một dùng kem mới, một dùng kem cũ. Kem mới **không có tác dụng gì**: ở cả hai nhóm, mỗi người có 50% khả năng bị sâu răng mới. Mô hình chạy **20 thử nghiệm**; kéo cỡ nhóm, bấm chạy lại vài lần.",
+       "layout": ["read", "stage", "ui"],
+       "texts": {
+        "label": "Hai mươi thử nghiệm, mỗi chấm là mức giảm sâu răng quan sát được, so với ngưỡng 23% mà quảng cáo dùng", "hit": "giảm từ 23% trở lên",
+        "best": "các lượt khác cất vào tủ", "fact": "kem mới không làm gì"
+       },
+       "caption": [
+        "**Điều cần thấy:** với 12 người mỗi nhóm, cứ khoảng bốn lượt có một lượt vượt ngưỡng 23% dù kem vô dụng (tính chính xác: 26.6%). Mỗi lượt ấy đủ làm một quảng cáo. Với 100 người mỗi nhóm, khả năng ấy còn 3.4%; với 400 người, khoảng 0.01%. May rủi không biến mất, chỉ nhỏ đi khi mẫu lớn lên — nên \"bao nhiêu người?\" phải đi cùng \"đã thử bao nhiêu lần?\"."
+       ],
+       "alt": "Hai mươi thử nghiệm, mỗi chấm là mức giảm sâu răng quan sát được, so với ngưỡng 23% mà quảng cáo dùng."
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "c4", "title": "Chênh lệch nằm trong sai số: làm to chuyện một khác biệt không có thật", "toc": "1.3 Ado about noise · ch. 4",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "1.3 — Chapter 4 · Much Ado about Practically Nothing"},
+      {
+       "type": "p", "class": "k-lead", "text": "Mọi phép đo đều rung. Khác biệt **nhỏ hơn độ rung** chưa phải khác biệt; khác biệt có thật vẫn có thể **quá nhỏ để đáng kể**."
+      },
+      {
+       "type": "entry", "id": "t4-1", "no": "Mẹo 1.3a", "title": "So hai con số mà quên sai số", "alt": "margin of error",
+       "blocks": ["**Cơ chế.** Mỗi con số đo được là một **khoảng**; hai khoảng chồng nhau thì chưa nói được bên nào hơn."],
+       "slots": [
+        [
+         "Trong sách",
+         "Peter có IQ 98, Linda 101. Sách dùng \"sai số khả dĩ\" ±3 điểm: Peter ở khoảng 95–101, Linda 98–104 — chồng nhau, nên nói Linda thông minh hơn là vô căn cứ. Huff thêm: \"bình thường\" là cả khoảng 90–110, và IQ vốn không đo nhiều thứ ta gọi là trí tuệ, như óc tưởng tượng hay sự chăm chỉ."
+        ],
+        ["Hôm nay", "Xếp hạng đại học: trường A 78.4 điểm, trường B 78.1 (số minh hoạ), và báo viết \"A vượt B\". Thăm dò 51% – 49% với sai số ±3% thực chất là hoà."],
+        ["Hỏi lại", "Sai số mỗi bên bao nhiêu — hai khoảng có chồng nhau không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t4-2", "no": "Mẹo 1.3b", "title": "Khác biệt có thật nhưng quá nhỏ để có nghĩa", "alt": "trivial difference",
+       "blocks": ["**Cơ chế.** Khác biệt đo được nhưng nhỏ tới mức không ai cảm nhận — vẫn đủ in thành quảng cáo \"số một\"."],
+       "slots": [
+        [
+         "Trong sách",
+         "Tạp chí *Reader's Digest* cho phòng thí nghiệm đo nicotin trong khói của nhiều hãng thuốc lá và kết luận các hãng gần như y hệt. Nhưng phải có một hãng đứng cuối danh sách — Old Gold — và hãng này quảng cáo rầm rộ rằng khói của mình \"ít nhất\"."
+        ],
+        ["Hôm nay", "\"Sạc nhanh nhất phân khúc\": nhanh hơn máy kế bên hai phút cho một lần sạc (số minh hoạ)."],
+        ["Hỏi lại", "Khác biệt ấy có đủ lớn để đổi quyết định của tôi không?"]
+       ]
+      },
+      "\"Sai số khả dĩ\" là thước đo cũ: khoảng chứa giá trị thật với xác suất **50%**. Khoảng 95% dùng ngày nay rộng gấp chừng 2.9 lần — ±3 thành **±8.7** điểm — và nhìn theo nó, Peter và Linda gần như trùng nhau.",
+      {
+       "type": "viz", "id": "viz-peter-linda", "label": "Figure", "title": "Khoảng IQ của Peter và Linda", "layout": ["stage"],
+       "texts": {"label": "Hai khoảng IQ của Peter và Linda: khoảng đậm là ±3 điểm, khoảng nhạt là ±8.7 điểm; cả hai cặp khoảng chồng lên nhau gần hết"},
+       "alt": "Hai khoảng IQ của Peter và Linda: khoảng đậm là ±3 điểm, khoảng nhạt là ±8.7 điểm; cả hai cặp khoảng chồng lên nhau gần hết.",
+       "caption": ["Hình do trang này vẽ từ ví dụ Peter–Linda của sách. Hệ số 2.9 = 1.96 ÷ 0.6745: tỉ số giữa nửa độ rộng của khoảng 95% và của khoảng 50% trong phân phối chuẩn."]
+      },
+      {
+       "type": "slots",
+       "items": [
+        ["Bạn vừa có", "Ba câu hỏi cho mọi con số rút từ mẫu — hỏi ai, bao nhiêu người, dao động bao nhiêu."],
+        [
+         "Nó dẫn đi đâu",
+         "Giả sử mẫu tốt và số đo chuẩn, người muốn lừa vẫn còn chỗ chen vào: chọn con số nào để kể. \"Trung bình\" có ít nhất ba nghĩa — nghĩa nào sẽ được in ra?"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "p2", "title": "Chọn con số để kể: cùng dữ liệu, nhiều câu chuyện",
+   "desc": "Trung bình kiểu nào, phần trăm tính trên gốc nào. Cùng dữ liệu, nhiều câu chuyện. Chương 2, 9.\nHai chương, một mẹo ở hai dạng: chọn kiểu trung bình (chương 2) và chọn cách tính phần trăm (chương 9). Dữ liệu không đổi; chỉ cái được kể ra là đổi.",
+   "blocks": [
+    {
+     "type": "section", "id": "c2", "title": "“Trung bình” chọn khéo: ba con số cùng một tên, kể ba chuyện khác nhau", "toc": "2.1 The well-chosen average · ch. 2",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "2.1 — Chapter 2 · The Well-Chosen Average"},
+      {
+       "type": "p", "class": "k-lead",
+       "text": "\"Trung bình\" là tên chung của ít nhất ba con số: **trung bình cộng** (cộng hết rồi chia đều), **trung vị** (người đứng giữa khi xếp từ thấp tới cao) và **yếu vị** (mức hay gặp nhất)."
+      },
+      "Với dữ liệu cân đối như chiều cao, ba số nằm gần nhau; với dữ liệu lệch như thu nhập, chúng cách xa, và người nói chọn số hợp ý mà vẫn nói thật.",
+      {
+       "type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Một xe buýt 40 người, một tỉ phú bước lên: \"tài sản trung bình\" của cả xe vọt lên hàng trăm tỉ, không ai giàu thêm đồng nào.",
+        "**Chỗ ví von này hỏng:** trên xe, ai cũng thấy tỉ phú bước lên. Trong một con số in trên báo, người kéo trung bình lên là vô hình."
+       ]
+      },
+      {
+       "type": "entry", "id": "t2-1", "no": "Mẹo 2.1a", "title": "Đổi kiểu trung bình tuỳ lúc", "alt": "mean vs median",
+       "blocks": ["**Cơ chế.** Trung bình cộng bị vài giá trị cực lớn kéo đi, trung vị thì gần như không. Nói \"trung bình\" mà không nói kiểu nào là để ngỏ đường chọn."],
+       "slots": [
+        [
+         "Trong sách",
+         "Một người rao bán nhà nói thu nhập trung bình của khu phố là **15,000 USD** một năm; một năm sau, khi chống tăng thuế, cũng người ấy nói **3,500 USD**. Cả hai đúng: con số đầu là trung bình cộng, bị vài triệu phú về nghỉ cuối tuần kéo lên; con số sau là trung vị."
+        ],
+        [
+         "Hôm nay",
+         "Tổng cục Thống kê công bố thu nhập bình quân năm 2024 là **5.4 triệu đồng một người một tháng** — một trung bình cộng. Cùng thông cáo: 20% dân số thu nhập cao nhất đạt 11.8 triệu, gấp 7.4 lần 20% thấp nhất (1.6 triệu). Trung vị không được công bố, nên 5.4 triệu chưa cho biết người đứng giữa kiếm bao nhiêu."
+        ],
+        ["Hỏi lại", "Trung bình kiểu nào — và tính trên những ai?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t2-2", "no": "Mẹo 2.1b", "title": "“Lương trung bình” mà phần đông không với tới", "alt": "skewed pay",
+       "blocks": ["**Cơ chế.** Khi vài người ở đỉnh nhận rất nhiều, phần đông nhân viên nằm dưới \"lương trung bình\" của chính công ty mình."],
+       "slots": [
+        ["Trong sách", "Gặp một con số lương trung bình, Huff bảo việc đầu tiên là hỏi nó gộp những ai — chẳng hạn có tính cả giám đốc không."],
+        ["Hôm nay", "Tin tuyển dụng \"thu nhập trung bình 25 triệu\" (số minh hoạ) ở một công ty mà nhân viên mới nhận 12 triệu."],
+        ["Hỏi lại", "Người đứng giữa nhận bao nhiêu?"]
+       ]
+      },
+      {
+       "type": "viz", "id": "lab-avg", "label": "Interactive · illustrative numbers", "title": "Mô hình 3 / 6 · Kéo lương chủ xưởng lên — xem “lương trung bình” chạy theo",
+       "goal": "Xưởng may 11 người (số minh hoạ, triệu đồng/tháng): 5 công nhân 8, 2 tổ trưởng 12, kế toán 15, thợ cả 18, quản đốc 25 — và **chủ xưởng**. Chỉ kéo lương của chủ xưởng.",
+       "layout": ["read", "stage", "ui"],
+       "texts": {
+        "label": "Biểu đồ thanh: lương của 11 người trong xưởng xếp từ thấp tới cao, kèm vạch trung bình cộng và vạch trung vị", "mean": "con số tin tuyển dụng sẽ in",
+        "med": "người đứng giữa", "mode": "mức nhiều người nhận nhất", "below": "số người trong xưởng"
+       },
+       "caption": [
+        "**Điều cần thấy:** kéo lương chủ xưởng từ 25 lên 400 triệu: trung bình cộng đi từ khoảng 13 lên hơn 47 triệu, còn trung vị đứng yên ở 12, yếu vị ở 8. Không ai khác được thêm đồng nào. Ở mặc định, 9 trên 11 người nhận dưới mức \"trung bình\" — với dữ liệu lệch, đó là chuyện thường."
+       ],
+       "alt": "Biểu đồ thanh: lương của 11 người trong xưởng xếp từ thấp tới cao, kèm vạch trung bình cộng và vạch trung vị."
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "c9", "title": "Mẹo phần trăm và những phép tính tráo gốc", "toc": "2.2 Statisticulation · ch. 9",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "2.2 — Chapter 9 · How to Statisticulate"},
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Huff gọi việc dùng số liệu để người đọc hiểu sai là **statisticulation** — ghép *statistics* (thống kê) với *manipulation* (thao túng)."
+      },
+      "Chủ tịch Hội Thống kê Hoa Kỳ từng bảo Huff rằng phần nhiều là do kém cỏi chứ không phải gian dối. Huff không hẳn đồng ý: sai sót cứ nghiêng về phía có lợi cho người nói thì khó đổ hết cho vụng về.",
+      {
+       "type": "entry", "id": "t9-1", "no": "Mẹo 2.2a", "title": "Phần trăm hay điểm phần trăm", "alt": "percent vs percentage points",
+       "blocks": ["**Cơ chế.** Từ 3% lên 6% là tăng 3 **điểm phần trăm**, cũng là tăng **100%**: muốn nghe nhỏ thì nói điểm, muốn nghe to thì nói phần trăm."],
+       "slots": [
+        ["Trong sách", "Lợi nhuận trên vốn từ 3% lên 6% có thể gọi là \"tăng 3 điểm phần trăm\" hay \"tăng 100%\", tuỳ người nói muốn nghe khiêm tốn hay ấn tượng."],
+        [
+         "Hôm nay",
+         "Lãi suất tiết kiệm từ 5% lên 6%: quảng cáo viết \"tăng 20%\", báo viết \"tăng 1 điểm phần trăm\" — với 100 triệu gửi một năm là chênh 1 triệu tiền lãi."
+        ],
+        ["Hỏi lại", "Phần trăm của một con số, hay hiệu của hai tỉ lệ?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t9-2", "no": "Mẹo 2.2b", "title": "Phần trăm trên nền nhỏ", "alt": "small base",
+       "blocks": ["**Cơ chế.** Phần trăm trên một gốc nhỏ lúc nào cũng to: từ 2 lên 6 là \"tăng 200%\", nhưng chỉ thêm 4."],
+       "slots": [
+        ["Trong sách", "Huff cảnh báo phần trăm tính trên ít trường hợp rất dễ gây hiểu lầm; ví dụ Johns Hopkins ở mục [5.1](#c10) là dạng cực đoan."],
+        ["Hôm nay", "\"Doanh số tăng 300% sau livestream\" — từ 5 lên 20 đơn (số minh hoạ)."],
+        ["Hỏi lại", "Con số gốc là bao nhiêu?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t9-3", "no": "Mẹo 2.2c", "title": "Tráo gốc so sánh", "alt": "shifting base",
+       "blocks": ["**Cơ chế.** Phần trăm tăng và phần trăm giảm tính trên hai gốc khác nhau nên không triệt tiêu nhau."],
+       "slots": [
+        [
+         "Trong sách",
+         "Một người bán bánh mì thịt thỏ rẻ lạ lùng thú nhận có trộn thêm thịt ngựa, \"năm mươi – năm mươi\": một con ngựa, một con thỏ — tính theo con, không theo cân."
+        ],
+        ["Hôm nay", "Tăng giá 25% rồi dán \"giảm 20%\": 100,000 → 125,000 → 100,000 đồng. Cổ phiếu mất 50% phải tăng 100% mới hoà vốn."],
+        ["Hỏi lại", "Tính trên gốc nào — lần trước tính trên gốc nào?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t9-4", "no": "Mẹo 2.2d", "title": "Bản đồ tô theo diện tích", "alt": "area on maps",
+       "blocks": ["**Cơ chế.** Trên bản đồ, mắt đọc diện tích: tô vùng rộng mà thưa người thì con số trông khổng lồ."],
+       "slots": [
+        [
+         "Trong sách",
+         "Để nói chi tiêu liên bang bằng tổng thu nhập của dân một số bang, có thể tô các bang miền Tây rộng mà thu nhập thấp — nửa nước Mỹ tối sẫm — hoặc vài bang miền Đông nhỏ mà giàu. Cả hai đúng; ai muốn doạ về chính phủ phình to sẽ chọn bản đồ đầu."
+        ],
+        ["Hôm nay", "Bản đồ \"tỉnh có ca bệnh\" tô đỏ cả tỉnh dù chỉ một xã có ca."],
+        ["Hỏi lại", "Màu đang đếm đất, hay đếm người?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t9-5", "no": "Mẹo 2.2e", "title": "Số lẻ và thứ hạng: vẻ chính xác giả", "alt": "false precision · percentiles",
+       "blocks": ["**Cơ chế.** Nhiều chữ số lẻ trông như đo kỹ; thứ hạng che mất khoảng cách thật giữa các bậc."],
+       "slots": [
+        [
+         "Trong sách",
+         "Huff lưu ý số thập phân gợi ra độ chính xác hiếm khi có thật. Xếp theo bách phân vị, người ở bậc 99 có lẽ hơn hẳn người ở bậc 90, còn bậc 40 và bậc 60 có thể gần như ngang nhau."
+        ],
+        ["Hôm nay", "\"Chỉ số hài lòng đạt 87.36 điểm\" (số minh hoạ), từ một khảo sát vài trăm người."],
+        ["Hỏi lại", "Con số được đo chính xác tới mức ấy thật sao?"]
+       ]
+      },
+      "Chương này còn mẹo trích nửa câu: một rạp ở New York in thật to lời báo *{en|New York Times}* tả phim *Quo Vadis* là \"historical pretentiousness\" (sự phô trương kiểu lịch sử), như thể đó là lời khen.",
+      "Mẹo nền nhỏ gây hại nhiều nhất vì hay nằm trong tin sức khoẻ: \"nguy cơ tăng gấp đôi\". Mô hình dưới đây tách hai con số mà tiêu đề gộp làm một.",
+      {
+       "type": "viz", "id": "lab-base", "label": "Interactive · illustrative numbers", "title": "Mô hình 4 / 6 · “Nguy cơ tăng gấp đôi” — từ bao nhiêu lên bao nhiêu?",
+       "goal": "Chọn **tỉ lệ ban đầu** của một rủi ro và **mức tăng**. Tiêu đề thường chỉ in con số tương đối; hai khối vuông, mỗi khối 1,000 người, cho thấy con số tuyệt đối.",
+       "layout": ["read", "stage", "ui"],
+       "texts": {
+        "label": "Hai khối, mỗi khối 1,000 chấm là 1,000 người; chấm đậm là người gặp rủi ro, trước và sau khi rủi ro tăng", "rel": "tăng tương đối", "abs": "trên 10,000 người",
+        "ba": "trên 10,000 người", "cap": "số người trên 10,000 · mỗi chấm = 1 người · mỗi khối = 1,000 người",
+        "cap-few": "chưa tới 1 người trên mỗi khối 1,000 — cả hai khối gần như trống"
+       },
+       "caption": [
+        "**Điều cần thấy:** giữ ×2 và kéo tỉ lệ ban đầu từ 1 trên 100,000 lên 1 trên 5. Tiêu đề không đổi — \"tăng gấp đôi\" — nhưng số người bị ảnh hưởng thêm đi từ 0.1 lên 2,000 trên 10,000: hai chuyện khác nhau hai vạn lần, cùng một tiêu đề.",
+        "Chuyện thật: tháng 10/1995, cơ quan quản lý thuốc của Anh cảnh báo một số loại thuốc tránh thai làm nguy cơ huyết khối \"tăng gấp đôi\" — tính tuyệt đối là từ khoảng 1 lên 2 trên 7,000 phụ nữ. Nhiều người bỏ thuốc; năm 1996, số ca phá thai ở Anh và xứ Wales tăng 8%, thêm khoảng 13,600 ca. Mặc định của mô hình chính là con số ấy.",
+        "Nguồn vụ thuốc tránh thai: A. Furedi, {en|\"The public health implications of the 1995 ‘pill scare’\"}, *{en|Human Reproduction Update}* 5(6), 1999; và thư đăng trên *The Lancet* {en|\"Conceptions and terminations after the 1995 warning about oral contraceptives\"}. Xem mục [Nguồn](#s-src)."
+       ],
+       "alt": "Hai khối, mỗi khối 1,000 chấm là 1,000 người; chấm đậm là người gặp rủi ro, trước và sau khi rủi ro tăng."
+      },
+      {
+       "type": "slots",
+       "items": [
+        ["Bạn vừa có", "Hai câu hỏi cho mọi con số tóm tắt — \"trung bình kiểu nào, tính trên ai?\" và \"từ bao nhiêu lên bao nhiêu?\"."],
+        [
+         "Nó dẫn đi đâu",
+         "Con số đúng, cách tóm cũng đúng — vẫn còn hình vẽ. Mắt đọc hình nhanh hơn đọc số, và hình có những cách lừa riêng mà không cần đổi con số nào."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "p3", "title": "Hình vẽ: cùng số liệu, cảm giác khác hẳn",
+   "desc": "Cắt đáy trục, bóp khung, phóng hình theo chiều cao để mắt đọc theo diện tích. Chương 5, 6.\nMắt đọc hình trước khi đọc số. Hai chương là hai cách lợi dụng điều ấy: kéo dốc một đường (chương 5) và phóng to một hình (chương 6).",
+   "blocks": [
+    {
+     "type": "section", "id": "c5", "title": "Biểu đồ “Gee-Whiz”: cắt đáy trục, bóp khung, và 10% hoá thành cú vọt", "toc": "3.1 The gee-whiz graph · ch. 5",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "3.1 — Chapter 5 · The Gee-Whiz Graph"},
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Độ dốc của một đường không nằm trong số liệu mà ở hai lựa chọn của người vẽ: **trục dọc bắt đầu từ đâu** và **khung rộng hay hẹp**. (\"Gee whiz\" là tiếng thốt kiểu \"trời đất ơi\".)"
+      },
+      {
+       "type": "entry", "id": "t5-1", "no": "Mẹo 3.1a", "title": "Cắt đáy trục dọc", "alt": "truncated axis",
+       "blocks": ["**Cơ chế.** Trục dọc không bắt đầu từ 0 thì phần nhô lên trông lớn hơn nhiều; với biểu đồ cột, đó là bóp méo trực tiếp vì chiều dài cột chính là con số."],
+       "slots": [
+        [
+         "Trong sách",
+         "Thu nhập quốc dân tăng 10% trong một năm. Vẽ từ 0, đường dốc nhẹ; cắt phần dưới trục, đường dựng đứng. Huff chốt: *“Nothing has been falsified—except the impression that it gives.”* — không gì bị làm giả, trừ ấn tượng nó tạo ra."
+        ],
+        ["Hôm nay", "Ứng dụng chứng khoán tự co trục theo biên độ: giảm 1% trông như rơi xuống vực."],
+        ["Hỏi lại", "Trục dọc bắt đầu từ đâu?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t5-2", "no": "Mẹo 3.1b", "title": "Bóp khung, đổi tỉ lệ hai trục", "alt": "aspect ratio",
+       "blocks": ["**Cơ chế.** Bóp trục ngang hay kéo giãn trục dọc thì đường dốc hơn; làm ngược lại, một cú giảm trông như đi ngang."],
+       "slots": [
+        ["Trong sách", "Bước tiếp theo của Huff: đổi tỉ lệ giữa hai trục. Không luật nào cấm, và mức tăng 10% thành cú vọt mà người vẽ không cần một tính từ nào."],
+        ["Hôm nay", "Báo cáo thường niên đặt biểu đồ doanh thu vào ô hẹp và cao, biểu đồ nợ xấu vào ô rộng và thấp."],
+        ["Hỏi lại", "Vẽ lại trong khung vuông, từ 0, còn dốc vậy không?"]
+       ]
+      },
+      {
+       "type": "viz", "id": "lab-gee", "label": "Interactive · illustrative numbers", "title": "Mô hình 5 / 6 · Cùng một mức tăng 10%, kéo cho nó thành cú vọt",
+       "goal": "Doanh thu tháng của một cửa hàng đi từ 200 lên 220 triệu đồng trong 12 tháng (số minh hoạ) — tăng 10%. Kéo hai tay cầm; không con số nào đổi.",
+       "layout": ["read", "stage", "ui"],
+       "texts": {
+        "label": "Biểu đồ đường doanh thu 12 tháng, trục dọc bắt đầu từ giá trị bạn chọn", "fact": "từ 200 lên 220", "see": "so chiều cao hai đầu đường", "lie": "1 là trung thực",
+        "ang": "từ tháng 1 tới tháng 12"
+       },
+       "caption": [
+        "**Điều cần thấy:** ở mặc định, trục bắt đầu từ 180 và hình gợi ra +100% cho mức tăng thật 10%. Kéo về 0: đường gần như nằm ngang. Bóp khung xuống 30%: góc dốc tăng vọt dù trục không đổi.",
+        "**Hệ số nói dối** (Edward Tufte, 1983) là độ lớn của hiệu ứng trên hình chia cho độ lớn của hiệu ứng trong số liệu. Bằng 1 là hình nói đúng tỉ lệ; bằng 10 là phóng đại gấp mười."
+       ],
+       "alt": "Biểu đồ đường doanh thu 12 tháng, trục dọc bắt đầu từ giá trị bạn chọn."
+      },
+      "Cắt trục không phải lúc nào cũng là lừa: với nhiệt độ cơ thể từ 36 lên 39°C, vẽ từ 0 độ mới che mất điều đáng thấy. Quy tắc dùng được: cột nên bắt đầu từ 0; đường được cắt nhưng phải ghi rõ số ở chân trục, và người xem nên đọc số ấy trước khi nhìn độ dốc (xem thêm mục [6.3](#s-held))."
+     ]
+    },
+    {
+     "type": "section", "id": "c6", "title": "Hình một chiều: phóng hình theo chiều cao, mắt đọc theo diện tích", "toc": "3.2 One-dimensional pictures · ch. 6",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "3.2 — Chapter 6 · The One-Dimensional Picture"},
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Khi chiều cao của hình mang con số mà hình được phóng cả bề ngang, mắt đọc **diện tích**, thậm chí **thể tích**: gấp đôi thành gấp bốn, gấp tám. Con số chỉ có một chiều; hình thì có hai hoặc ba."
+      },
+      {
+       "type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Gọi một cốc trà đá \"cỡ gấp đôi\", người ta bưng ra cái xô to gấp đôi mọi chiều — đựng gấp tám.",
+        "**Chỗ ví von này hỏng:** cái xô thật sự đựng gấp tám. Trên biểu đồ, con số vẫn chỉ gấp đôi; phần \"gấp tám\" là do mắt ta tự thêm vào."
+       ]
+      },
+      {
+       "type": "entry", "id": "t6-1", "no": "Mẹo 3.2a", "title": "Phóng cả hình thay vì kéo dài cột", "alt": "pictogram scaling",
+       "blocks": ["**Cơ chế.** Cao gấp đôi, rộng gấp đôi thì diện tích gấp bốn; với vật có khối, cảm giác tới gấp tám."],
+       "slots": [
+        [
+         "Trong sách",
+         "Lương tuần của thợ mộc ở Mỹ là 60 USD, ở xứ \"Rotundia\" (tên bịa) là 30 USD. Hai cột là trung thực; hai túi tiền, túi lớn cao gấp đôi và rộng gấp đôi, thì mắt thấy gấp bốn trở lên. Tạp chí *Newsweek* từng vẽ tuổi thọ ở Mỹ tăng từ 34 năm (1879–1889) lên 68.2 năm bằng hai hình người: người sau cao gấp đôi mà trông nặng gấp tám."
+        ],
+        ["Hôm nay", "Infographic \"giá nhà gấp đôi\" vẽ căn nhà sau to gấp đôi mọi chiều (số minh hoạ)."],
+        ["Hỏi lại", "Con số nằm ở chiều cao hay ở diện tích?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t6-2", "no": "Mẹo 3.2b", "title": "Con bò “lớn dần”", "alt": "the crescive cow",
+       "blocks": ["**Cơ chế.** Với vật được đánh giá bằng khối, thể tích tăng theo lập phương của chiều cao."],
+       "slots": [
+        [
+         "Trong sách",
+         "Để nói đàn bò Mỹ tăng từ 8 lên 25 triệu con, một hình vẽ con bò sau cao gấp 25/8 ≈ 3.1 lần. Nhà thống kê J. Michael Steele nhớ mãi hình này từ thời trung học: ta nhìn con bò theo khối, và khối thì gấp 3.1³ ≈ 30 lần."
+        ],
+        ["Hôm nay", "\"Xe máy tăng gấp đôi\" minh hoạ bằng chiếc xe máy to gấp đôi mọi chiều."],
+        ["Hỏi lại", "Thay hình bằng cột thì cột sau cao gấp mấy lần?"]
+       ]
+      },
+      "Cách vẽ trung thực: giữ cột, hoặc xếp nhiều hình cùng cỡ, mỗi hình là một lượng cố định.",
+      {
+       "type": "viz", "id": "lab-pic", "label": "Interactive · illustrative numbers", "title": "Mô hình 6 / 6 · Giá nhà gấp đôi — vẽ ngôi nhà to gấp mấy?",
+       "goal": "Giá nhà năm nay gấp **k** lần một mốc cũ (số minh hoạ). Chọn cách vẽ rồi kéo k; nhìn \"diện tích mắt thấy\" — đó là thứ mắt bạn đang so.",
+       "layout": ["read", "stage", "ui"],
+       "texts": {
+        "label": "Ngôi nhà mốc bên trái và ngôi nhà được vẽ theo cách bạn chọn bên phải", "data": "điều cần nói", "h": "so với nhà mốc", "a": "thứ mắt đang so",
+        "v": "cảm giác thể tích"
+       },
+       "caption": [
+        "**Điều cần thấy:** \"phóng cả hình\" với k = 3 cho diện tích gấp 9 — con số gấp ba mà mắt thấy gấp chín. \"Phóng theo diện tích\" sửa được diện tích nhưng chiều cao chỉ còn gấp √k, nên ai so chiều cao lại bị lừa theo chiều ngược. Chỉ \"xếp nhiều hình\" giữ cả hai cho đúng: gấp đôi là hai ngôi nhà."
+       ],
+       "alt": "Ngôi nhà mốc bên trái và ngôi nhà được vẽ theo cách bạn chọn bên phải."
+      },
+      {
+       "type": "slots",
+       "items": [
+        ["Bạn vừa có", "Hai phản xạ khi nhìn hình — đọc số ở chân trục trước khi nhìn độ dốc, và hỏi con số nằm ở chiều cao hay ở diện tích."],
+        [
+         "Nó dẫn đi đâu",
+         "Ba phần trên đều giả định con số nói đúng về chính thứ nó đo. Phần tiếp theo khó thấy hơn: số đúng, đo đúng, vẽ đúng — nhưng về một chuyện khác với kết luận được rút ra."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "p4", "title": "Từ số tới kết luận: chứng minh một chuyện, kết luận chuyện khác",
+   "desc": "Chứng minh một chuyện rồi kết luận chuyện khác; hai thứ đi cùng nhau bị kể thành nhân quả. Chương 7, 8.\nChỗ khó thấy nhất, vì con số không sai. Chương 7 gom những lần con số nói về một thứ **gần giống** điều được kết luận; chương 8 gom những lần hai thứ đi cùng nhau bị kể thành **thứ này gây ra thứ kia**.",
+   "blocks": [
+    {
+     "type": "section", "id": "c7", "title": "Con số “dính hờ”: không chứng minh được điều muốn nói thì chứng minh điều khác", "toc": "4.1 The semiattached figure · ch. 7",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "4.1 — Chapter 7 · The Semiattached Figure"},
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Công thức của Huff, nói bằng lời thường: không chứng minh được điều mình muốn thì chứng minh một điều na ná, rồi đánh đồng hai điều ấy. Khi con số va vào đầu người đọc, hiếm ai còn đủ tỉnh để thấy chỗ tráo."
+      },
+      {
+       "type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Hỏi xe có bền không, người bán đáp: \"xe này chạy được 200 km/h\".",
+        "**Chỗ ví von này hỏng:** câu trả lời ấy lạc đề lộ liễu. Con số dính hờ thường sát đề tới mức nghe như trả lời đúng — chính vì thế nó lọt qua."
+       ]
+      },
+      {
+       "type": "entry", "id": "t7-1", "no": "Mẹo 4.1a", "title": "Đo trong ống nghiệm, hứa trong cơ thể", "alt": "lab proxy",
+       "blocks": ["**Cơ chế.** Con số đo một thứ dễ đo, ở nơi dễ đo; lời hứa nói về thứ khác, ở nơi khác."],
+       "slots": [
+        [
+         "Trong sách",
+         "Không chứng minh được thuốc chữa cảm thì in to báo cáo phòng thí nghiệm: nửa ounce thuốc diệt **31,108 vi trùng trong ống nghiệm trong 11 giây**. Ống nghiệm không phải cổ họng người, và cảm lạnh vốn không do loại vi trùng ấy gây ra."
+        ],
+        ["Hôm nay", "Nước rửa rau \"diệt 99.9% vi khuẩn\" trên mẫu thử thành \"rau sạch, cả nhà khoẻ\"."],
+        ["Hỏi lại", "Số đo cái gì, ở đâu — có đúng là điều được hứa không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t7-2", "no": "Mẹo 4.1b", "title": "So với một thứ chẳng ai còn dùng", "alt": "weak comparison",
+       "blocks": ["**Cơ chế.** \"Hơn X%\" cần chữ \"hơn cái gì\"; chọn đối thủ yếu thì số nào cũng đẹp."],
+       "slots": [
+        [
+         "Trong sách",
+         "Máy ép trái cây quảng cáo ép **nhiều hơn 26% nước**, \"phòng thí nghiệm chứng minh\", có viện thử nghiệm của tạp chí *Good Housekeeping* bảo đảm — hơn cái vắt tay kiểu cũ, không phải hơn các máy ép khác."
+        ],
+        ["Hôm nay", "\"Máy lọc không khí giảm 90% bụi mịn\" — so với phòng đóng kín không bật gì."],
+        ["Hỏi lại", "Hơn cái gì?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t7-3", "no": "Mẹo 4.1c", "title": "Con số đúng mà chẳng chứng minh gì", "alt": "irrelevant figure",
+       "blocks": ["**Cơ chế.** Con số có thật, nghe liên quan, nhưng không trả lời câu bạn cần hỏi."],
+       "slots": [
+        [
+         "Trong sách",
+         "Quảng cáo khoe 27% trong một mẫu lớn các bác sĩ nổi tiếng hút hãng Throaties, nhiều hơn mọi hãng khác. Cứ cho là thật: bác sĩ có biết hơn bạn hãng nào ít hại hơn không? Huff bảo chỉ cần hỏi: \"Thì sao?\""
+        ],
+        ["Hôm nay", "\"Hai triệu người theo dõi tin dùng\" không chứng minh sản phẩm làm được điều nó hứa."],
+        ["Hỏi lại", "Nếu con số này đúng hoàn toàn, nó chứng minh được gì?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t7-4", "no": "Mẹo 4.1d", "title": "So hai nhóm khác loại", "alt": "unlike groups",
+       "blocks": ["**Cơ chế.** Hai nhóm khác nhau ở nhiều thứ ngoài điều đang so."],
+       "slots": [
+        [
+         "Trong sách",
+         "Thời chiến tranh Mỹ – Tây Ban Nha (1898), tỉ lệ tử vong trong Hải quân Mỹ là **9 phần nghìn**, của dân thường New York là **16 phần nghìn**. Đi lính không vì thế mà an toàn hơn: lính là thanh niên khoẻ đã qua khám tuyển, còn dân thường gồm cả trẻ sơ sinh, người già, người ốm."
+        ],
+        ["Hôm nay", "Bệnh viện tuyến trung ương có tỉ lệ tử vong cao hơn tuyến huyện chưa chắc vì chữa kém: ca nặng nhất được chuyển lên tuyến trên."],
+        ["Hỏi lại", "Hai nhóm có giống nhau ở những điểm khác không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t7-5", "no": "Mẹo 4.1e", "title": "Đếm tổng thay vì tính tỉ lệ", "alt": "counts vs rates",
+       "blocks": ["**Cơ chế.** Chỗ nào đông hơn thì cũng nhiều chuyện hơn; đếm tổng mà không chia thì chỗ đông nào cũng thành chỗ nguy hiểm."],
+       "slots": [
+        [
+         "Trong sách",
+         "Tai nạn lúc trời quang nhiều hơn lúc sương mù vì trời quang chiếm phần lớn thời gian. Một báo cáo nêu 4,712 người chết liên quan tới đường sắt, nhưng gần một nửa là ô tô đâm tàu ở chỗ giao cắt, phần đông số còn lại là người đu tàu đi lậu; chỉ 132 người là hành khách."
+        ],
+        ["Hôm nay", "\"Phần lớn tai nạn giao thông có xe máy\" gần như tất nhiên khi xe máy chiếm phần lớn phương tiện; phải chia cho số ki-lô-mét đã đi."],
+        ["Hỏi lại", "Phải chia cho cái gì mới công bằng?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t7-6", "no": "Mẹo 4.1f", "title": "Đổi cách ghi nhận, rồi báo là thực tế đã đổi", "alt": "changed definitions",
+       "blocks": ["**Cơ chế.** Định nghĩa đổi, báo cáo đầy đủ hơn, có thêm lý do để khai — con số đổi dù thực tế đứng yên."],
+       "slots": [
+        [
+         "Trong sách",
+         "Trước năm 1940, miền Nam nước Mỹ ghi hàng trăm nghìn ca sốt rét mỗi năm; vài năm sau chỉ còn một nhúm, chủ yếu vì từ đó chỉ ghi ca đã xác nhận. Ngược lại, một năm bại liệt \"kỷ lục\" có thể chỉ do báo cáo đầy đủ hơn và có bảo hiểm khiến người ta khai. Huff gợi ý nhìn số ca tử vong, vốn được ghi kỹ hơn."
+        ],
+        ["Hôm nay", "\"Bạo lực học đường tăng vọt\" sau khi ai cũng quay được bằng điện thoại: được ghi nhận nhiều hơn chưa chắc là xảy ra nhiều hơn."],
+        ["Hỏi lại", "Nhiều ca được ghi nhận hơn, hay nhiều ca hơn?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t7-7", "no": "Mẹo 4.1g", "title": "Câu hỏi không đo điều nó tuyên bố", "alt": "attitude, not fact",
+       "blocks": ["**Cơ chế.** Hỏi người ta nghĩ gì về một thực tế thì đo được suy nghĩ, không đo được thực tế."],
+       "slots": [
+        [
+         "Trong sách",
+         "Văn phòng Nghiên cứu Dư luận của Princeton hỏi người da đen có cơ hội việc làm như người da trắng không, kèm vài câu đo định kiến: khoảng hai phần ba người có định kiến nặng nói \"có\", khoảng hai phần ba người có thiện cảm nói \"không\". Câu hỏi đo thái độ nhiều hơn đo việc làm."
+        ],
+        ["Hôm nay", "Khảo sát \"bạn có thấy giá nhà quá cao không?\" được dùng để kết luận về giá nhà."],
+        ["Hỏi lại", "Câu trả lời cho biết về thế giới, hay về người trả lời?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t7-8", "no": "Mẹo 4.1h", "title": "Một sự thật, năm cách nói", "alt": "pick the framing",
+       "blocks": ["**Cơ chế.** Một kết quả có nhiều cách nói đúng; người nói chọn cách lọt tai nhất."],
+       "slots": [
+        [
+         "Trong sách",
+         "Cùng một năm kinh doanh: lãi 1% trên doanh thu, 15% trên vốn, 10 triệu USD, tăng 40% so với trung bình 1935–1939, hay giảm 60% so với năm trước. Còn theo tạp chí của nghiệp đoàn công nhân ô tô Mỹ mà Huff dẫn, phần lợi nhuận được báo cáo có khi chỉ bằng một nửa hay một phần ba thực tế — phần còn lại nằm trong khấu hao và dự phòng."
+        ],
+        ["Hôm nay", "\"Doanh thu kỷ lục\" khi lợi nhuận giảm; \"lợi nhuận tăng 300%\" khi năm trước gần hoà vốn."],
+        ["Hỏi lại", "Vì sao người nói chọn cách nói này?"]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "c8", "title": "Post hoc: hai thứ đi cùng nhau chưa chắc thứ này gây ra thứ kia", "toc": "4.2 Post hoc · ch. 8",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "4.2 — Chapter 8 · Post Hoc Rides Again"},
+      {
+       "type": "p", "class": "k-lead",
+       "text": "{en|\"Post hoc ergo propter hoc\"} — tiếng Latin, \"sau cái này, vậy là do cái này\" — là tên Huff dùng cho mọi lần một **mối liên hệ** (tương quan) bị kể thành **nguyên nhân**."
+      },
+      "Ông chia các tương quan \"vô chủ\" thành bốn loại, ứng với bốn thẻ dưới đây, và nhắc: quan hệ vật lý như \"càng xa bóng đèn càng tối\" mới cho tương quan gần hoàn hảo; số liệu kinh doanh, xã hội, y tế hiếm khi gọn thế. Khi có nhiều lời giải thích hợp lý, không ai được chọn lời mình thích rồi khăng khăng.",
+      {
+       "type": "entry", "id": "t8-1", "no": "Mẹo 4.2a", "title": "Tương quan do may rủi", "alt": "chance correlation",
+       "blocks": ["**Cơ chế.** Mẫu càng nhỏ, càng dễ thấy tương quan giữa hai thứ bất kỳ; thử đủ nhiều cặp, kiểu gì cũng có cặp khớp."],
+       "slots": [
+        ["Trong sách", "Huff nói thẳng điều này — đó là mẹo kem đánh răng ở mục [1.2](#c3), áp vào chuyện nhân quả."],
+        ["Hôm nay", "\"Năm nào đội tuyển vô địch, chứng khoán tăng\" — vài năm số liệu, sau hàng chục cặp không khớp."],
+        ["Hỏi lại", "Bao nhiêu điểm dữ liệu — đã thử bao nhiêu cặp?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t8-2", "no": "Mẹo 4.2b", "title": "Nhân quả đi ngược chiều", "alt": "reverse causation",
+       "blocks": ["**Cơ chế.** A đi cùng B: có thể A gây ra B, cũng có thể B gây ra A."],
+       "slots": [
+        [
+         "Trong sách",
+         "Sinh viên hút thuốc có điểm thấp hơn; có thể học kém khiến người ta hút nhiều hơn, hoặc cả hai do một thứ khác. Dân quần đảo New Hebrides tin chấy làm người ta khoẻ, vì người khoẻ thường có chấy; thật ra người ốm sốt nóng lên và chấy bỏ đi."
+        ],
+        ["Hôm nay", "\"Cửa hàng nhiều nhân viên bán được nhiều\" — có khi vì đông khách mới phải thuê nhiều người."],
+        ["Hỏi lại", "Có thể \"kết quả\" đã gây ra \"nguyên nhân\" không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t8-3", "no": "Mẹo 4.2c", "title": "Cả hai cùng do một thứ thứ ba", "alt": "confounder",
+       "blocks": ["**Cơ chế.** Hai thứ cùng tăng vì một thứ khác đẩy cả hai lên — thời gian, tuổi tác, thu nhập, quy mô."],
+       "slots": [
+        [
+         "Trong sách",
+         "Lương mục sư Trưởng lão ở Massachusetts và giá rượu rum ở Havana cùng tăng vì giá cả chung đều tăng. Nhà nhiều tổ cò trên mái thì nhiều con, vì nhà to vừa có gia đình đông vừa có nhiều ống khói. Ung thư có vẻ phổ biến ở nơi uống nhiều sữa (New England, Minnesota, Wisconsin, Thuỵ Sĩ) và hiếm ở Ceylon, nay là Sri Lanka; nhưng ung thư chủ yếu là bệnh từ tuổi trung niên, và dân những nơi kia sống lâu hơn."
+        ],
+        ["Hôm nay", "\"Học thêm nhiều thì điểm cao\" — gia đình khá giả vừa cho con học thêm, vừa có nhiều điều kiện khác."],
+        ["Hỏi lại", "Có thứ thứ ba nào đẩy cả hai lên không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t8-4", "no": "Mẹo 4.2d", "title": "Tương quan có thật, áp sai chỗ", "alt": "beyond the data",
+       "blocks": ["**Cơ chế.** Liên hệ đúng trong một khoảng chưa chắc đúng ngoài khoảng ấy, và xu hướng chung chưa chắc đúng với từng người."],
+       "slots": [
+        [
+         "Trong sách",
+         "Người học đại học kiếm nhiều hơn, nhưng đại học nhận nhiều trẻ vừa giỏi vừa giàu, những người có lẽ vẫn kiếm nhiều dù không học; và chưa ai chứng minh điều ấy cho những năm sau cử nhân. Với một người cụ thể, học thêm vẫn có thể là khoản lỗ."
+        ],
+        ["Hôm nay", "\"Cử nhân kiếm nhiều hơn 40%\" (số minh hoạ) không có nghĩa bằng thạc sĩ cộng thêm 40% nữa."],
+        ["Hỏi lại", "Còn đúng ở mức cao hơn, và với trường hợp của tôi không?"]
+       ]
+      },
+      "Mô hình biến thứ ba đã có ở [mục phương pháp của trang Tâm lý học](https://vudat081299.github.io/pages/psychology.html#s-how) (kéo tác động thật về 0 mà tương quan vẫn cao), nên trang này không dựng lại. Sáu bậc từ trùng hợp tới nhân quả có ở [nguyên tắc 30 của The Little Blue Reasoning Book](the-little-blue-reasoning-book.html#t30); cách tách nhân quả bằng thử nghiệm ngẫu nhiên có ở trang [Experimentation & Causal Inference](https://vudat081299.github.io/pages/experimentation-causal-inference.html).",
+      {
+       "type": "slots",
+       "items": [
+        ["Bạn vừa có", "Hai câu hỏi cho mọi câu \"X giúp Y\" — con số này đo đúng điều được kết luận chưa, và còn lời giải thích nào khác cho mối liên hệ."],
+        ["Nó dẫn đi đâu", "Huff gói tất cả thành năm câu hỏi ở chương cuối. Chính cuộc đời ông về sau lại là phép thử khắc nghiệt nhất cho năm câu hỏi ấy."]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "p5", "title": "Cãi lại một con số: năm câu hỏi",
+   "desc": "Năm câu hỏi của chương cuối, mỗi câu nối về những mẹo nó bắt được. Chương 10.\nChương cuối không thêm mẹo mới. Huff thừa nhận người đọc hiếm khi kiểm được một con số tới nơi tới chốn, nhưng năm câu hỏi sau đủ để gạt đi phần lớn những điều không đáng tin. Mỗi câu kèm ví dụ của sách và chỉ về những mẹo nó bắt được.",
+   "blocks": [
+    {
+     "type": "section", "id": "c10", "title": "Năm câu hỏi, mỗi câu bắt một nhóm mẹo", "toc": "5.1 Five questions · ch. 10",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "5.1 — Chapter 10 · How to Talk Back to a Statistic"},
+      {
+       "type": "entry", "id": "q1", "no": "Câu 1", "title": "Ai nói?", "alt": "Who says so?",
+       "blocks": ["Người đưa ra con số được gì nếu bạn tin nó? Nhìn cả **độ lệch vô ý** — Huff cho là nguy hiểm hơn, vì người nói tin thật lòng."],
+       "slots": [
+        [
+         "Trong sách",
+         "Phòng thí nghiệm cần chứng minh một lý thuyết hay lấy thù lao; tờ báo cần tin hay; chủ và thợ giằng co về lương. Với \"cái tên bảo chứng\", xem tổ chức ấy đứng sau con số hay chỉ đứng cạnh nó."
+        ],
+        ["Hôm nay", "\"Theo nghiên cứu của một trường đại học\" — thực ra là khảo sát do hãng sữa tài trợ, có một giảng viên tham gia."],
+        ["Nối về", "[1.1 mẫu lệch](#c1) · [4.1 con số dính hờ](#c7)"]
+       ]
+      },
+      {
+       "type": "entry", "id": "q2", "no": "Câu 2", "title": "Làm sao họ biết?", "alt": "How does he know?",
+       "blocks": ["Mẫu có lệch, có tự chọn, có đủ lớn không — và có ai biết được điều ấy bằng cách nào?"],
+       "slots": [
+        [
+         "Trong sách",
+         "Huff nêu một con số kiểu \"người Mỹ đánh răng trung bình 1.02 lần một ngày\" và hỏi: ai biết bằng cách nào? Chỉ có thể hỏi, và người ta nói điều dễ nghe."
+        ],
+        ["Hôm nay", "\"80% người Việt từng mua hàng qua livestream\" (số minh hoạ), hỏi ngay trên một nền tảng livestream."],
+        ["Nối về", "[1.1 mẫu lệch](#c1) · [1.2 mẫu nhỏ](#c3)"]
+       ]
+      },
+      {
+       "type": "entry", "id": "q3", "no": "Câu 3", "title": "Thiếu gì?", "alt": "What's missing?",
+       "blocks": ["Cỡ mẫu, sai số, kiểu trung bình, con số gốc sau phần trăm, nhóm để so."],
+       "slots": [
+        [
+         "Trong sách",
+         "Khi Đại học Johns Hopkins mới nhận nữ sinh, có tin **33⅓% nữ sinh lấy giảng viên** — trường có ba nữ sinh, một người lấy giảng viên. Tin \"tử vong do ung thư tăng mạnh\" cũng phải trừ đi cách ghi nhận mới, chẩn đoán tốt hơn, dân số già đi và đông lên."
+        ],
+        ["Hôm nay", "\"Tai nạn giảm 30%\" — so với năm nào?"],
+        ["Nối về", "[1.2 con số vắng mặt](#c3) · [2.1 trung bình](#c2) · [2.2 phần trăm](#c9)"]
+       ]
+      },
+      {
+       "type": "entry", "id": "q4", "no": "Câu 4", "title": "Có ai đổi đề không?", "alt": "Did somebody change the subject?",
+       "blocks": ["Giữa số thô và kết luận có bị tráo không: ghi nhận thành thật, khai thành làm, tổng thành tỉ lệ, trước–sau thành nguyên nhân?"],
+       "slots": [
+        [
+         "Trong sách",
+         "Dân số một vùng ở Trung Quốc được ghi 28 triệu, năm năm sau là 105 triệu: lần đầu đếm để thu thuế và bắt lính, lần sau để phát cứu đói. Điều tra dân số Mỹ đếm được nhiều người 35 tuổi hơn người 34 hay 36, vì người khai hộ hay làm tròn tuổi."
+        ],
+        ["Hôm nay", "Tuổi, thu nhập khai khi xin trợ cấp và khi tính thuế bị kéo về hai phía ngược nhau."],
+        ["Nối về", "[4.1 con số dính hờ](#c7) · [4.2 post hoc](#c8)"]
+       ]
+      },
+      {
+       "type": "entry", "id": "q5", "no": "Câu 5", "title": "Có hợp lý không?", "alt": "Does it make sense?",
+       "blocks": ["Nhiều con số sai hiển nhiên nếu dừng lại nghĩ một phút. Để ý độ chính xác khó tin, và mọi phép ngoại suy."],
+       "slots": [
+        [
+         "Trong sách",
+         "Có người bảo tuổi hưu 65 là lừa vì \"tuổi thọ trung bình chỉ khoảng 63\". Sai: tuổi thọ tính từ lúc sinh bị kéo xuống bởi người mất từ nhỏ; ai sống tới sáu mươi thường còn sống thêm nhiều năm. Về ngoại suy, Huff mượn Mark Twain: sông Mississippi ngắn đi 242 dặm trong 176 năm, vậy một triệu năm trước nó phải dài hơn một triệu dặm. Xu hướng tới hôm nay là sự thật; xu hướng tương lai là phỏng đoán."
+        ],
+        ["Hôm nay", "Tuổi thọ trung bình của người Việt khoảng 74–75 năm (Tổng cục Thống kê, 2023–2024) không có nghĩa người 70 tuổi chỉ còn sống bốn, năm năm."],
+        ["Nối về", "[3.1 biểu đồ Gee-Whiz](#c5) · [2.2 số lẻ và phần trăm](#c9)"]
+       ]
+      },
+      "Huff cũng tự rào trước ở cuối chương 9: đừng vì những mẹo này mà vứt bỏ thống kê. Bác bỏ mọi con số cũng vô lý như thôi đọc sách vì có người dùng chữ để che giấu sự thật.",
+      {
+       "type": "slots",
+       "items": [
+        ["Bạn vừa có", "Năm câu hỏi phủ gần hết các mẹo trong sách, và biết câu nào bắt mẹo nào."],
+        [
+         "Nó dẫn đi đâu",
+         "Chính người viết ra năm câu hỏi ấy về sau đã dùng mẹo của mình để phục vụ ngành thuốc lá. Mục Độ vững kể chuyện đó, và điều nó dạy mà sách không tự dạy."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "robust", "title": "Độ vững: điều đã thay đổi từ khi sách ra năm 1954",
+   "desc": "Mục này gom những gì mạch chính cố ý để riêng: điều sách nói, điều nghiên cứu sau này xác nhận hoặc chỉnh lại, và điều đã sai. Nhãn cho biết mức chắc chắn: {.k-chip.k-chip--ok|đã xác nhận} {.k-chip.k-chip--warn|cần chỉnh} {.k-chip.k-chip--danger|sai}",
+   "blocks": [
+    {
+     "type": "section", "id": "s-huff", "title": "Huff là nhà báo, không phải nhà thống kê — và sách có một lỗi nền tảng", "toc": "6.1 A journalist, not a statistician",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "6.1 — A journalist, not a statistician"},
+      "Darrell Huff (1913–2001) học báo chí ở Đại học Iowa, làm biên tập tạp chí, rồi từ năm 1946 viết tự do ở California — phần lớn là sách hướng dẫn việc nhà. Ông không được đào tạo về thống kê; sức mạnh của sách là cách viết và tranh của Irving Geis, người về sau nổi tiếng vì vẽ cấu trúc phân tử protein.",
+      "Nhà thống kê J. Michael Steele (2005) viết sách đã bán hơn nửa triệu bản tiếng Anh, nhiều hơn mọi sách thống kê khác. Wikipedia ghi \"hơn một triệu rưỡi bản\" và dẫn chính bài của Steele, nhưng bài ấy không có con số đó — một dịp để hỏi \"làm sao họ biết?\".",
+      {
+       "type": "ul",
+       "items": [
+        "{.k-chip.k-chip--danger|sai} **Cách đọc mức ý nghĩa.** Sách giải thích mức ý nghĩa 1% là \"99 phần 100 khả năng khác biệt là thật\" — lỗi đảo điều kiện, lỗi phổ biến nhất về p-value. Mức ý nghĩa nói về khả năng thấy dữ liệu như thế *nếu không có khác biệt nào*; muốn biết khả năng khác biệt là thật phải dùng định lý Bayes. Alex Reinhart (2014) thấy lỗi này lặp lại ở nhiều chương trong bản thảo về thuốc lá của Huff. Xem [p-value](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-test) và [Bayes](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-bayes) ở trang Toán cho học máy.",
+        "{.k-chip.k-chip--warn|cần chỉnh} **Sai số khả dĩ** (khoảng 50%) nay được thay bằng khoảng tin cậy 95%, rộng hơn chừng 2.9 lần. Ý của Huff vẫn đúng; thước đo đã đổi (mục [1.3](#c4)).",
+        "{.k-chip.k-chip--warn|cần chỉnh} **Vụ *Literary Digest*.** Nhà chính trị học Peverill Squire (1988), dựa trên một cuộc thăm dò năm 1937, kết luận danh sách lệch chỉ là một yếu tố; nguyên nhân chính là **ai chịu gửi phiếu lại** — cơ chế của mẹo 1.1a và Mô hình 1."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "s-tobacco", "title": "Người dạy cãi lại con số đã bán kỹ năng ấy cho ngành thuốc lá", "toc": "6.2 The tobacco manuscript",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "6.2 — The tobacco manuscript"},
+      "Năm 1964, báo cáo *{en|Smoking and Health}* của Tổng Y sĩ Hoa Kỳ kết luận hút thuốc góp phần đáng kể vào tử vong. Cùng năm, ngành thuốc lá thuê Huff viết một tập mỏng về \"những lỗ hổng\" trong lập luận chống thuốc lá. Năm 1965, ông điều trần trước Uỷ ban Thương mại Thượng viện Mỹ và dùng lại ví dụ con cò ở mục [4.2](#c8); khi Thượng nghị sĩ Maurine Neuberger hỏi ông có thật nghĩ hai chuyện giống nhau không, ông đáp là có.",
+      "Ông mở rộng tập mỏng thành bản thảo *{en|How to Lie with Smoking Statistics}* và được trả khoảng 10,000 USD — theo Reinhart là hơn 70,000 USD theo giá năm 2014. Macmillan định in 100,000 bản, nhưng dự án chết đột ngột cuối năm 1968, không rõ vì sao. Bản thảo chỉ lộ ra sau thoả thuận dàn xếp năm 1998 giữa các hãng thuốc lá lớn và các bang Mỹ, khi hàng chục triệu trang tài liệu nội bộ bị buộc công khai.",
+      "{.k-chip.k-chip--danger|Huff sai} Theo Tổ chức Y tế Thế giới (tờ thông tin tháng 6/2026), thuốc lá giết hơn 7 triệu người mỗi năm, trong đó hơn 1.6 triệu người không hút mà phải hít khói thụ động.",
+      {"type": "h3", "id": "bai-hoc-thuoc-la", "text": "Câu chuyện này dạy điều gì"},
+      "Hiểu nhầm cần gỡ: **biết hết mẹo thì miễn nhiễm, và cũng trung thực**. Nghe có lý, vì người viết cẩm nang chống lừa hẳn phải khó lừa nhất. Nhưng biết mẹo là một kỹ năng; dùng vào việc gì là chuyện khác. Reinhart chỉ ra Huff không cần bác bỏ cả khối bằng chứng — chỉ cần một đám nghi ngờ nhỏ cho từng nghiên cứu, nghi ngờ nào nghe cũng có lý.",
+      "Năm câu hỏi dùng để **kiểm**, không phải để **bác**: hỏi xong phải chịu nhận câu trả lời, kể cả khi nó là \"con số này vững\", và hỏi đều tay với cả con số hợp ý mình. Ngược lại, bỏ cuốn sách chỉ vì người viết là mắc [ngụy biện hoàn cảnh](how-to-win-every-argument.html#f-hoan-canh): lợi ích của người nói là lý do để kiểm kỹ hơn, không phải để bác ngay.",
+      "Caroline Jarrett, chuyên gia về biểu mẫu và khảo sát ở Anh, đã thôi giới thiệu cuốn sách (2021, cập nhật 2025) vì cho rằng nó gieo hoài nghi với thống kê nói chung — thứ ngành thuốc lá, và về sau những người chống vắc-xin, tận dụng. Nhà kinh tế học Tim Harford cũng cảnh báo: hoài nghi mọi con số không làm ta khôn hơn, chỉ khiến ta bị dẫn dắt theo kiểu khác."
+     ]
+    },
+    {
+     "type": "section", "id": "s-held", "title": "Điều nghiên cứu sau này xác nhận, và điều đã thay đổi", "toc": "6.3 What held up, what changed",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "6.3 — What held up, what changed"},
+      {
+       "type": "ul",
+       "items": [
+        "{.k-chip.k-chip--ok|đã xác nhận} **Cắt trục.** Michael Correll, Enrico Bertini và Steven Franconeri (hội nghị CHI 2020) thấy trục bị cắt khiến người xem đánh giá hiệu ứng lớn hơn, kể cả khi hình có dấu hiệu rõ ràng báo trục đã bị cắt; với biểu đồ đường, cắt trục có khi là lựa chọn đúng, tuỳ mục đích.",
+        "{.k-chip.k-chip--ok|đã xác nhận} **Mốc phát triển trẻ em.** Tháng 2/2022, CDC và Viện Hàn lâm Nhi khoa Hoa Kỳ (AAP) đổi mốc theo dõi từ mức một nửa số trẻ đạt được (bách phân vị 50) sang mức ba phần tư (bách phân vị 75): với mốc cũ, cứ hai trẻ có một trẻ \"chưa đạt\", nên cảnh báo mất tác dụng — đúng điều Huff chê ở chuẩn Gesell. Hiệp hội Ngôn ngữ – Lời nói – Thính học Hoa Kỳ (ASHA) bày tỏ lo ngại rằng mốc mới khiến trẻ được đưa đi đánh giá muộn hơn.",
+        "{.k-chip.k-chip--ok|đã xác nhận} **Mẫu nhỏ, chọn kết quả đẹp.** Năm 2015, Open Science Collaboration làm lại 100 nghiên cứu tâm lý: 97% bản gốc có kết quả \"có ý nghĩa thống kê\", bản làm lại chỉ 36%. Xem [mục khủng hoảng lặp lại](https://vudat081299.github.io/pages/psychology.html#s-repl) ở trang Tâm lý học.",
+        "{.k-chip.k-chip--ok|đã xác nhận} **Ai không trả lời.** Tỉ lệ trả lời khảo sát điện thoại của Pew Research Center giảm từ 36% năm 1997 xuống 6% năm 2018 — câu hỏi của mẹo 1.1a giờ quan trọng hơn năm 1954 nhiều."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "s-new", "title": "Kiểu mới sau 1954: mẹo cũ, kênh mới", "toc": "6.4 New tricks since 1954",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "6.4 — New tricks since 1954"},
+      {
+       "type": "ul",
+       "items": [
+        "**Biểu đồ trên mạng xã hội:** ảnh chụp màn hình mất trục, mất nguồn, được chia sẻ hàng nghìn lần; ứng dụng tài chính tự co trục nên biến động nào cũng trông kịch tính.",
+        "**Khảo sát trực tuyến tự chọn:** bình chọn trên fanpage, thăm dò trong story — mẫu tự chọn của chương 1, rẻ tới mức ai cũng làm được.",
+        "**\"Tăng 200%\" trên nền nhỏ:** tin sức khoẻ ưa nguy cơ tương đối vì nó to (Mô hình 4, mục [2.2](#c9)).",
+        "**Chọn kết quả ở quy mô lớn:** chạy hàng chục phép kiểm rồi chỉ báo cái \"có ý nghĩa\", hay dừng A/B test đúng ngày số đẹp — xem [các bẫy của kiểm định](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-traps)."
+       ]
+      },
+      {
+       "type": "slots",
+       "items": [
+        [
+         "Bạn vừa có",
+         "Biết phần nào của sách vẫn vững (gần như mọi mẹo), phần nào cần chỉnh (cách hiểu p-value, sai số khả dĩ, vụ *Literary Digest*), và bài học sách không tự dạy: người biết mẹo vẫn có thể dùng mẹo."
+        ],
+        ["Nó dẫn đi đâu", "Phần cuối gói tất cả thành mười câu hỏi mang theo — kể cả một câu mà Huff lẽ ra nên tự hỏi mình."]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "ket", "title": "Mang theo: mười câu hỏi cho một con số",
+   "desc": "Quên hết tên các mẹo thì mười câu dưới đây — mỗi câu ứng với một mục — vẫn đủ dùng. Năm câu của Huff nằm trong đó, tách nhỏ cho dễ nhớ.",
+   "blocks": [
+    {
+     "type": "section", "id": "s-carry", "title": "Mười câu hỏi, theo đường đi của con số", "toc": "7.1 Ten questions to carry",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "7.1 — Ten questions to carry"},
+      {
+       "type": "flow", "class": "k-flow--pairs",
+       "items": [
+        {"title": "1 · Ai đã không trả lời?", "text": "Mẫu to không sửa được mẫu lệch. [1.1](#c1)"},
+        {"title": "2 · Bao nhiêu người, so với ai?", "text": "Nhóm nhỏ, không đối chứng, thử nhiều lần giữ lần đẹp. [1.2](#c3)"},
+        {"title": "3 · Sai số bao nhiêu?", "text": "Hai khoảng chồng nhau thì chưa bên nào hơn. [1.3](#c4)"},
+        {"title": "4 · Trung bình kiểu nào, tính trên ai?", "text": "Người đứng giữa nhận bao nhiêu? [2.1](#c2)"},
+        {"title": "5 · Từ bao nhiêu lên bao nhiêu?", "text": "Phần trăm hay điểm phần trăm, gốc lớn hay nhỏ. [2.2](#c9)"},
+        {"title": "6 · Trục dọc bắt đầu từ đâu?", "text": "Đọc số ở chân trục trước khi nhìn độ dốc. [3.1](#c5)"},
+        {"title": "7 · Số nằm ở chiều cao hay diện tích?", "text": "Phóng hai chiều biến gấp đôi thành gấp bốn. [3.2](#c6)"},
+        {"title": "8 · Con số đo đúng điều được kết luận chưa?", "text": "Hơn cái gì, tổng hay tỉ lệ, cách đếm có đổi không. [4.1](#c7)"},
+        {"title": "9 · Còn lời giải thích nào khác?", "text": "May rủi, chiều ngược lại, hay một thứ thứ ba. [4.2](#c8)"},
+        {
+         "title": "10 · Tôi có hỏi đủ chín câu trên với con số hợp ý mình không?",
+         "text": "Chỉ hoài nghi con số trái ý mình là cách Huff đã dùng năm câu hỏi của chính ông. [6.2](#s-tobacco)"
+        }
+       ]
+      },
+      {
+       "type": "slots",
+       "items": [
+        ["Bạn vừa có", "Một cách nhìn mọi con số như thứ đã đi qua nhiều tay — chọn mẫu, tóm tắt, vẽ, gắn vào kết luận — và mười câu hỏi cho từng chặng."],
+        [
+         "Nó dẫn đi đâu",
+         "Hỏi thì dễ; biết lúc nào một con số đủ vững để tin mới khó. Bước tiếp theo: khoảng tin cậy và p-value ở trang [Toán cho học máy](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-ci), cách tách nhân quả ở trang [Experimentation & Causal Inference](https://vudat081299.github.io/pages/experimentation-causal-inference.html), các lối ngụy biện dùng lời thay vì số ở trang [How to Win Every Argument](how-to-win-every-argument.html) — và một cuốn viết sau Huff với tinh thần ngược lại: *{en|How to Make the World Add Up}* (bản Mỹ: *{en|The Data Detective}*) của Tim Harford, tò mò thay vì nghi ngờ."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "s-src", "title": "Nguồn", "toc": "7.2 Sources",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "7.2 — Sources"},
+      {
+       "type": "ul",
+       "items": [
+        "**Sách.** Darrell Huff, *{en|How to Lie with Statistics}*, tranh Irving Geis, W. W. Norton, New York, 1954, 142 trang — [trang của NXB](https://wwnorton.com/books/9780393310726). Tên và số trang các chương đối chiếu với [bản ghi Open Library](https://openlibrary.org/books/OL52836735M) (ấn bản Victor Gollancz, 1960). Bản tiếng Việt: [*Bịp bợm bằng thống kê – Những bài học vỡ lòng về thống kê và nghệ thuật bóp méo dữ liệu*](https://shop.alphabooks.vn/bip-bom-bang-thong-ke-nhung-bai-hoc-vo-long-ve-thong-ke-va-nghe-thuat-bop-meo-du-lieu-p39109134.html), NXB Thế Giới, Alpha Books phát hành, 2026, 188 trang.",
+        "**Về sách và tác giả.** J. Michael Steele, {en|\"Darrell Huff and Fifty Years of How to Lie with Statistics\"}, *Statistical Science* 20(3), 2005, tr. 205–209 — [doi:10.1214/088342305000000205](https://doi.org/10.1214/088342305000000205). Tiểu sử bổ sung: [Wikipedia — Darrell Huff](https://en.wikipedia.org/wiki/Darrell_Huff).",
+        "**Chuyện thuốc lá.** Alex Reinhart, \"Huff and puff\", *Significance* 11(4), 2014, tr. 28–33 — [doi:10.1111/j.1740-9713.2014.00765.x](https://doi.org/10.1111/j.1740-9713.2014.00765.x); tài liệu gốc tập hợp tại [refsmmat.com](https://www.refsmmat.com/articles/smoking-statistics.html). Tim Harford, *Cautionary Tales*, {en|\"Storks, Smoking and the Power of Doubt\"}, 16/9/2020. Caroline Jarrett, [{en|\"Why I no longer recommend How to lie with statistics\"}](https://www.effortmark.co.uk/avoid-how-to-lie-with-statistics/), Effortmark, 2021 (cập nhật 2025). WHO, [tờ thông tin về thuốc lá](https://www.who.int/news-room/fact-sheets/detail/tobacco), 26/6/2026.",
+        "**Nghiên cứu về sau.** Peverill Squire, {en|\"Why the 1936 Literary Digest Poll Failed\"}, *{en|Public Opinion Quarterly}* 52(1), 1988 — [doi:10.1086/269085](https://doi.org/10.1086/269085); số liệu cuộc thăm dò: [Wikipedia — The Literary Digest](https://en.wikipedia.org/wiki/The_Literary_Digest). M. Correll, E. Bertini, S. Franconeri, [{en|\"Truncating the Y-Axis: Threat or Menace?\"}](https://arxiv.org/abs/1907.02035), CHI 2020. J. M. Zubler và cộng sự, [{en|\"Evidence-Informed Milestones for Developmental Surveillance Tools\"}](https://publications.aap.org/pediatrics/article/149/3/e2021052138/184748/), *Pediatrics* 149(3), 2022. Open Science Collaboration, {en|\"Estimating the reproducibility of psychological science\"}, *Science* 349, 2015 — [doi:10.1126/science.aac4716](https://doi.org/10.1126/science.aac4716). Pew Research Center, [{en|\"Response rates in telephone surveys have resumed their decline\"}](https://www.pewresearch.org/short-reads/2019/02/27/response-rates-in-telephone-surveys-have-resumed-their-decline/), 27/2/2019. A. Furedi, [{en|\"The public health implications of the 1995 ‘pill scare’\"}](https://pubmed.ncbi.nlm.nih.gov/10652971/), *{en|Human Reproduction Update}* 5(6), 1999. Edward Tufte, *{en|The Visual Display of Quantitative Information}*, 1983 (hệ số nói dối).",
+        "**Số liệu Việt Nam.** Tổng cục Thống kê, [Thông cáo báo chí kết quả Khảo sát mức sống dân cư năm 2024](https://www.nso.gov.vn/tin-tuc-thong-ke/2025/05/thong-cao-bao-chi-ket-qua-khao-sat-muc-song-dan-cu-nam-2024/) (5/2025). Tuổi thọ trung bình: số của Tổng cục Thống kê năm 2023–2024 do báo chí đưa tin, ví dụ [Báo Chính phủ](https://baochinhphu.vn/tuoi-tho-trung-binh-cua-nguoi-viet-nam-dat-745-tuoi-102240711142540252.htm)."
+       ]
+      },
+      {
+       "type": "callout", "kind": "note", "title": "Về bản tóm tắt này",
+       "blocks": [
+        "Tóm tắt và viết lại bằng lời của trang này từ cuốn **{en|How to Lie with Statistics}** của **Darrell Huff** (W. W. Norton, 1954). Trang giữ lời giới thiệu và cả 10 chương, sắp lại thành năm phần theo đường đi của một con số, có bảng đối chiếu ở mục 0.1. Không chép đoạn văn của sách; chỉ có hai câu trích ngắn có ghi nguồn (mục 0.2 và 3.1). Tranh và biểu đồ của sách không được chép lại; các hình trên trang do trang tự vẽ bằng số minh hoạ.",
+        "Ví dụ \"Hôm nay\" phần lớn là tình huống dựng để minh hoạ, trừ những chỗ có ghi nguồn. Nếu thấy hữu ích, hãy tìm đọc bản đầy đủ của sách để ủng hộ tác giả và nhà xuất bản."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -4,11 +4,12 @@
    · hint (tiếng Việt, tối đa 22 ký tự, đứng cùng dòng với tên ở chế độ Simple: nhìn là biết bên trong có gì).
    Tuỳ chọn: short: tên ngắn trên hàng, là một phần của title (title dùng cho tìm kiếm, khung mô tả) · subject: môn, page cùng môn đứng chung nhóm
    · key: một chữ / số, không trùng, trừ v (đổi chế độ xem), đừng đổi phím cũ · tags, keywords: từ khoá ẩn cho ô tìm
-   · course: file course.js, để tìm được từng chương · art: hình dưới hàng (caption hiện ở chế độ Detailed) · ready: false khi chưa mở được.
+   · course: file course.js, để tìm được từng chương
+   · cover: bìa ở mục dạng kệ sách { by: tác giả, tone, art } (tone, art: ghi chú đầu common/ui/js/components/cover.js) · art: hình dưới hàng (caption hiện ở chế độ Detailed) · ready: false khi chưa mở được.
    Danh sách ẩn (hold): page không muốn bày trên trang chủ. Chỉ hiện khi bấm ? (Shift + /) hoặc gõ đúng ? vào ô tìm; ai có link vẫn mở được.
      Mục: href, title (tiếng Anh), hint (một câu tiếng Việt), thumb (tên hình nhỏ của kit); không có section, key.
      Tên thumb: giá trị data-thumb của các ô trong common/ui/kit.html, hình vẽ ở common/ui/js/components/ui-thumbs.js và gallery-thumbs.js.
-   Khu (zones): nhóm các mục; khu đầu nằm trong khung xanh. title tiếng Anh, desc tiếng Việt. Mục (sections): zone: id của khu chứa nó.
+   Khu (zones): nhóm các mục; khu đầu nằm trong khung xanh. title tiếng Anh, desc tiếng Việt. Mục (sections): zone: id của khu chứa nó; shelf: true thì bày thành kệ sách.
    Page mới: chọn mục có sẵn hợp nhất. Chỉ thêm mục khi chủ đề không thuộc mục nào và sẽ còn page cùng loại; chưa chắc thì hỏi chủ trang.
    Mục mới đặt ở khu 'beyond-class' (các mục chia cột đều nhau). Khu 'coursework' xếp theo lưới riêng: thêm vào đó phải xem lại trang chủ ở 1280px và 390px. Không thêm khu. */
 window.HUB = {
@@ -22,7 +23,8 @@ window.HUB = {
     { id: 'ai-foundations', zone: 'coursework', title: 'AI Foundations', desc: 'Ý tưởng nền của AI, giải thích từ bài báo gốc.', keywords: 'trí tuệ nhân tạo artificial intelligence' },
     { id: 'data-science-path', zone: 'beyond-class', title: 'Data Science Path', desc: 'Tự học từ đầu: khoá đầy đủ và bản tóm tắt.', keywords: 'cao học thạc sĩ master degree khoa học dữ liệu' },
     { id: 'master-thesis', zone: 'beyond-class', title: 'Master\'s Thesis', desc: 'Chọn đề tài, nghiên cứu, viết luận văn.', keywords: 'cao học thạc sĩ master degree luận văn' },
-    { id: 'tools', zone: 'beyond-class', title: 'Tools', desc: 'Công cụ chạy ngay trong trình duyệt.', keywords: 'công cụ app' }
+    { id: 'tools', zone: 'beyond-class', title: 'Tools', desc: 'Công cụ chạy ngay trong trình duyệt.', keywords: 'công cụ app' },
+    { id: 'books', zone: 'beyond-class', title: 'Book Summaries', shelf: true, desc: 'Đọc một trang thay một cuốn: giữ lập luận, ví dụ và chỗ sách bị phản biện.', keywords: 'sách tóm tắt book summary đọc sách kệ sách' }
   ],
   hold: {
     title: 'Reserved',
@@ -242,6 +244,95 @@ window.HUB = {
       desc: 'Dán văn bản markdown, bôi đen từng đoạn để ghi nhận xét, rồi chép tất cả thành một prompt gửi cho AI.',
       tags: ['Markdown', 'Prompt', 'Review'],
       keywords: 'comment quote trích dẫn AI prompt gom nhận xét'
+    },
+    {
+      section: 'books',
+      href: 'pages/how-to-lie-with-statistics.html',
+      kind: 'Book summary',
+      title: 'How to Lie with Statistics',
+      hint: 'Số liệu đánh lừa',
+      desc: 'Mười cách một con số đúng vẫn đánh lừa được người đọc: chọn mẫu, chọn trung bình, cắt trục, nhầm tương quan với nhân quả. Có mô hình để tự thử.',
+      cover: { by: 'Darrell Huff', tone: 'paper', art: 'bars' },
+      tags: ['Statistics', 'Critical Thinking'],
+      keywords: 'số liệu đánh lừa thống kê biểu đồ cắt trục mẫu lệch trung bình tương quan nhân quả 1954'
+    },
+    {
+      section: 'books',
+      href: 'pages/the-art-of-doing-science-and-engineering.html',
+      kind: 'Book summary',
+      title: 'The Art of Doing Science and Engineering',
+      hint: 'Chọn việc đáng làm',
+      desc: 'Richard Hamming dạy cách làm việc lớn: chọn bài toán quan trọng, nghi ngờ dữ liệu và mô phỏng, học cách học.',
+      cover: { by: 'Richard Hamming', tone: 'ink', art: 'walk' },
+      tags: ['Research', 'Career'],
+      keywords: 'khoa học kỹ thuật học cách học nghiên cứu mô phỏng bài toán quan trọng 1997'
+    },
+    {
+      section: 'books',
+      href: 'pages/the-little-blue-reasoning-book.html',
+      kind: 'Book summary',
+      title: 'The Little Blue Reasoning Book',
+      hint: '50 nguyên tắc',
+      desc: 'Năm mươi nguyên tắc tư duy rõ ràng, mỗi nguyên tắc có cơ chế, ví dụ và cách áp dụng: nhìn cho đúng, mở ý, chọn, mổ xẻ lập luận, logic.',
+      cover: { by: 'Brandon Royal', tone: 'sky', art: 'window' },
+      tags: ['Reasoning', 'Logic'],
+      keywords: 'tư duy phản biện lập luận giả định logic ra quyết định brainstorming'
+    },
+    {
+      section: 'books',
+      href: 'pages/how-to-win-every-argument.html',
+      kind: 'Book summary',
+      title: 'How to Win Every Argument',
+      hint: '79 lối nguỵ biện',
+      desc: 'Khoảng 79 lối nguỵ biện xếp thành năm nhóm: nhận ra, gọi đúng tên và gỡ khi người khác dùng với mình.',
+      cover: { by: 'Madsen Pirie', tone: 'coral', art: 'talk' },
+      tags: ['Fallacies', 'Debate'],
+      keywords: 'ngụy biện nguỵ biện tranh luận phản biện fallacy logic'
+    },
+    {
+      section: 'books',
+      href: 'pages/how-money-works.html',
+      kind: 'Book summary',
+      title: 'How Money Works',
+      hint: 'Tiền, thuế, nợ',
+      desc: 'Tiền vận hành ra sao: doanh nghiệp, thị trường, ngân hàng trung ương, thuế và nợ công, rồi tới tài chính cá nhân.',
+      cover: { by: 'DK', tone: 'forest', art: 'coins' },
+      tags: ['Money', 'Economics'],
+      keywords: 'tiền tài chính cá nhân kinh tế doanh nghiệp ngân hàng trung ương thuế lạm phát chứng khoán lương hưu 2017'
+    },
+    {
+      section: 'books',
+      href: 'pages/seeing-like-a-state.html',
+      kind: 'Book summary',
+      title: 'Seeing Like a State',
+      hint: 'Quy hoạch thất bại',
+      desc: 'Nhà nước đơn giản hoá xã hội để quản lý được nó, và vì sao những kế hoạch lớn nhất lại thất bại vì bỏ qua hiểu biết tại chỗ.',
+      cover: { by: 'James C. Scott', tone: 'sun', art: 'trees' },
+      tags: ['Politics', 'Planning'],
+      keywords: 'nhà nước quy hoạch đơn giản hoá métis hiện đại cao tập thể hoá brasília 1998'
+    },
+    {
+      section: 'books',
+      href: 'pages/a-short-history-of-nearly-everything.html',
+      kind: 'Book summary',
+      title: 'A Short History of Nearly Everything',
+      hint: 'Vũ trụ tới sự sống',
+      desc: 'Vũ trụ, Trái Đất, sự sống, và câu chuyện con người tìm ra những điều ấy bằng cách nào.',
+      cover: { by: 'Bill Bryson', tone: 'iris', art: 'orbit' },
+      tags: ['Science', 'History'],
+      keywords: 'lịch sử khoa học vũ trụ trái đất địa chất sinh học tiến hoá nguyên tử 2003'
+    },
+    {
+      section: 'books',
+      href: 'pages/books-in-brief.html',
+      key: 'b',
+      kind: 'Book summary',
+      title: 'Books in Brief',
+      hint: '12 cuốn, một trang',
+      desc: 'Ý cốt lõi của mười hai cuốn về cách ta nghĩ, thuyết phục, cân bằng chứng và vì sao có nước giàu nước nghèo: Kahneman, Haidt, Cialdini, Tetlock, Diamond…',
+      cover: { by: '12 authors', tone: 'mint', art: 'books' },
+      tags: ['Psychology', 'Reading List'],
+      keywords: 'tóm tắt nhiều sách kahneman galef manson cialdini haidt simler hanson sagan tetlock deutsch rosling diamond acemoglu tư duy nhanh và chậm súng vi trùng thép'
     }
   ]
 };

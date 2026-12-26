@@ -1,0 +1,996 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero", "eyebrow": ["Book summary", "Brandon Royal, 2010"], "title": "The Little Blue Reasoning Book", "titleLang": "en",
+   "vi": "Người nghĩ kém thường không phải vì thiếu thông minh — mà vì nhìn thấy quá ít: chỉ thấy một phía, một lựa chọn, một nguyên nhân.",
+   "lead": "Đây là bản **diễn giải và sắp xếp lại** cuốn **“{en|The Little Blue Reasoning Book}”** của **Brandon Royal** — 50 nguyên tắc tư duy rõ ràng.",
+   "meta": {"readtime": true, "items": ["Giữ đủ 50 nguyên tắc", "Mỗi nguyên tắc: cơ chế · ví dụ · cách áp dụng", "Diễn giải lại để học tư duy rõ ràng — sáng tạo và phân tích"]}
+  },
+  {
+   "type": "tldr",
+   "big": "Cả cuốn sách chỉ huấn luyện một thứ mà tác giả gọi là **“tư duy toàn diện”**: cố tình nhìn ra *phần còn lại* mà bản năng bỏ sót.",
+   "items": [
+    "**50 nguyên tắc**: toàn bộ “reasoning tips” trong sách đều được giữ và giải thích đầy đủ, kèm ví dụ",
+    "**5 chặng**: nhìn cho đúng · mở ý ra · chọn cho tỉnh · mổ xẻ lập luận · chặt chẽ với logic",
+    "**2 chế độ**: mở trí óc (phân kỳ) để bày ra lựa chọn ↔ khép lại (hội tụ) để chốt một quyết định",
+    "**1 công thức**: Bằng chứng + Giả định = Kết luận — cái giả định “ẩn” là chỗ mọi lập luận nứt ra"
+   ]
+  },
+  "Trang này giữ đủ 50 nguyên tắc, và với mỗi nguyên tắc giữ đúng ba thứ: **cơ chế** (nó giúp gì / bẫy ở đâu), **ví dụ thật**, và **cách áp dụng**.",
+  "Điểm khác bản gốc: thay vì để 50 mẹo rời rạc, trang gom chúng về **5 chặng của một dòng suy nghĩ** — bạn **nhìn** thế nào, **mở** ý ra sao, **chọn** thế nào, **mổ xẻ** lập luận của người khác ra sao, và **chặt chẽ** với logic đến đâu. Nắm cái xương sống ấy rồi thì 50 nguyên tắc chỉ còn là các nước đi cụ thể.",
+  "**Bắt đầu từ đây.** Kẻ thù chung là “thấy quá ít”, hai chế độ mở–khép, và công thức Bằng chứng + Giả định = Kết luận. Đọc [Mở đầu](#mo-dau) trước.",
+  {"type": "mount", "name": "index", "label": "Sections by part"},
+  {
+   "type": "part", "id": "mo-dau", "title": "Mở đầu", "desc": "Ba ý này là bộ khung cho cả cuốn sách",
+   "blocks": [
+    "{small|Mở đầu · cách đọc trang này}",
+    {
+     "type": "p", "class": "k-lead",
+     "text": "Nếu nắm ba điều dưới đây, 50 nguyên tắc phía sau chỉ còn là các biến thể cụ thể của cùng một tinh thần: **cố tình nhìn ra phần mình đang bỏ sót**."
+    },
+    {
+     "type": "section", "id": "s-see", "title": "Vấn đề gốc không phải “nghĩ sai”, mà là *thấy quá ít*", "toc": "Kẻ thù chung: thấy quá ít",
+     "blocks": [
+      "{small|Mở đầu · ý xuyên suốt & hiểu nhầm phổ biến}",
+      "Nhiều người nghĩ tư duy tốt nghĩa là **thông minh hơn** hay **biết nhiều hơn**. Nghe hợp lý, nhưng đó là hiểu nhầm cần gỡ trước. Cuốn sách này đặt vấn đề ở chỗ khác: **trí óc ta liên tục thu hẹp tầm nhìn mà ta không hay biết** — nó chỉ giữ lại cái hợp với mục tiêu, kỳ vọng, cảm xúc của ta ngay lúc đó, rồi trình bày phần bị cắt xén ấy như thể là toàn bộ sự thật.",
+      {
+       "type": "quote",
+       "text": "Sách mở đầu bằng lời một người vừa hồi phục thị lực sau 30 năm mù: **“Tôi cố nhìn tất cả cùng lúc, nên rốt cuộc gần như chẳng thấy gì.”** Người bình thường thì ngược lại — ta lọc bỏ quá nhiều, quen đến mức không nhận ra mình đang lọc.",
+       "where": "Chỗ ví von này có giới hạn: người mù kia khổ vì *thấy quá nhiều*; còn cả cuốn sách nói về cái khổ ngược lại — *thấy quá ít* mà cứ tưởng đã thấy đủ."
+      },
+      "Vì lỗi nằm ở chỗ “thấy thiếu” chứ không ở “nghĩ dở”, cách chữa cũng đơn giản mà khó làm: **chủ động đi tìm phía còn lại** — góc nhìn khác, lựa chọn khác, nguyên nhân khác, cách đọc khác. Brandon Royal gọi đó là **tư duy toàn diện** (all-around thinking), và nói thẳng: đây là tài sản lớn nhất mà việc rèn tư duy phản biện mang lại. Toàn bộ trang này là 50 cách rất cụ thể để làm đúng một việc đó."
+     ]
+    },
+    {
+     "type": "section", "id": "s-modes", "title": "Hai chế độ đối nghịch: mở trí óc ra, rồi khép lại", "toc": "Hai chế độ: mở ra rồi khép lại",
+     "blocks": [
+      "{small|Mở đầu · mô hình cốt lõi}",
+      "Nếu chỉ mang theo một hình ảnh từ cả cuốn sách, hãy mang hình này. Ở bất kỳ khoảnh khắc nào khi đang giải một vấn đề, trí óc bạn chỉ ở một trong **hai chế độ**:",
+      {
+       "type": "ul",
+       "items": [
+        "**Phân kỳ (mở ra).** Bày thêm bằng chứng, thêm phương án, thêm cách nhìn. Đây là lúc *sáng tạo* — càng nhiều càng tốt, và **cấm phán xét**.",
+        "**Hội tụ (khép lại).** Loại dần phương án yếu, gom về *một* quyết định. Đây là lúc *phân tích* và chốt."
+       ]
+      },
+      "Cần cả hai: thiếu phân kỳ thì không nghĩ ra gì mới; thiếu hội tụ thì phân tích mãi không xong. Vấn đề là **đa số người bẩm sinh giỏi khép hơn mở** — ta khép quá sớm, chốt phương án đầu tiên nghe được. Cả chặng “Mở ý ra” tồn tại để cưỡng lại thói quen đó.",
+      {
+       "type": "viz", "id": "viz-two-modes", "label": "Diagram", "title": "Phân kỳ rồi hội tụ",
+       "caption": [
+        "Mô hình do trang này dựng để diễn giải cặp khái niệm “phân kỳ / hội tụ” (Tip 4) làm xương sống cho cả cuốn. Ví von của tác giả: như ống kính máy ảnh mở rộng khung hình (phân kỳ) rồi zoom hẹp lại (hội tụ)."
+       ],
+       "alt": "Hai chế độ tư duy: bên trái phân kỳ (một điểm toả ra nhiều lựa chọn), bên phải hội tụ (nhiều lựa chọn gom về một quyết định), và một vòng lặp lại giữa hai chế độ.",
+       "texts": {
+        "open": "PHÂN KỲ · mở ra", "close": "HỘI TỤ · khép lại", "open-note": "bày ra nhiều: lựa chọn · góc nhìn · nguyên nhân", "close-note": "loại dần → chốt về một quyết định", "loop": "lặp lại chu trình này mỗi khi vấn đề còn ngổn ngang"
+       }
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "s-glue", "title": "Mọi lập luận đều là: Bằng chứng + Giả định = Kết luận", "toc": "Công thức của mọi lập luận",
+     "blocks": [
+      "{small|Mở đầu · công cụ dùng được ngay}",
+      "Đây là ý thực dụng nhất của cả cuốn (và là xương sống của chặng 4). Bất kỳ lập luận nào cũng gồm ba mảnh. Hai mảnh **hiện** ra: **bằng chứng** và **kết luận**. Mảnh thứ ba luôn **ẩn**: **giả định** — cái keo lặng lẽ gắn bằng chứng vào kết luận.",
+      {
+       "type": "compare",
+       "items": [
+        {"blocks": [{"type": "h4", "text": "Bằng chứng · hiện"}, "Dorothy đạt điểm cao kỳ thi đầu vào."]},
+        {"blocks": [{"type": "h4", "text": "+ Giả định · ẩn"}, "Kỹ năng thi tốt = kỹ năng học đại học tốt."]},
+        {"blocks": [{"type": "h4", "text": "= Kết luận · hiện"}, "**Dorothy sẽ thành công ở đại học.**"]}
+       ]
+      },
+      "Vì giả định không được nói ra, nó là chỗ dễ nứt nhất — và cũng là chỗ ta hay bỏ sót. Muốn tìm nó, lấy **Kết luận trừ đi Bằng chứng**: phần còn thiếu để hai đầu nối được với nhau chính là giả định. Ở ví dụ trên, giữa “điểm thi cao” và “thành công ở đại học” có một cây cầu ngầm: *rằng hai việc đó cần cùng một bộ kỹ năng* — mà thực ra học đại học còn cần động lực, sự độc lập, làm việc nhóm.",
+      "**Từ đó có đúng hai cách (và chỉ hai) để công một lập luận: đánh vào bằng chứng, hoặc đánh vào giả định. Gần như toàn bộ chặng 4 chỉ là học cách nhận ra những kiểu giả định ẩn hay gặp nhất.**",
+      "*Mẹo nhỏ:* có những “từ chỉ đường” luôn báo hiệu. “Vì / bởi / do / xét rằng” đứng trước **bằng chứng**; “nên / vậy / do đó / rõ ràng” đứng trước **kết luận**."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "g1", "title": "Chặng 1 · Nhìn cho đúng",
+   "desc": "Trước khi nghĩ giỏi phải thấy đúng. Tri giác chọn lọc, ảo giác trùng hợp, và bốn kiểu tư duy khiến ta thấy khác nhau.",
+   "blocks": [
+    {
+     "type": "section", "id": "g1-body", "title": "Nhìn cho đúng — trước khi nghĩ giỏi, phải thấy đúng", "toc": "Tri giác, trùng hợp, kiểu tư duy",
+     "blocks": [
+      "{small|Chặng 1 · Perception & Mindset}",
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Ba nguyên tắc đầu là về **cái nhìn**: ta bóp méo hiện thực thế nào, khi nào một chuỗi trùng hợp đánh lừa ta, và vì sao hai người thông minh nhìn cùng một việc lại thấy khác hẳn."
+      },
+      {
+       "type": "entry", "id": "t01", "no": "Tip 01", "title": "Tri giác chọn lọc", "alt": "selective perception",
+       "blocks": [
+        "Ta có xu hướng thấy thế giới như mình **muốn** nó là, chứ không như nó **đang** là. Cái gì “nổi bật” với ta thường do mục tiêu, kỳ vọng và kinh nghiệm của ta quyết định — *“cầm búa trong tay thì thấy gì cũng là đinh.”* Ta có thể chọn, xếp, sắp lại bằng chứng để nó đỡ cho quan điểm mình đã có sẵn."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "Hai bản tin về cùng một người, Remus Reid: bên cảnh sát viết “tên trộm ngựa, cướp tàu, bị treo cổ năm 1889”; bên họ hàng viết “doanh nhân lừng lẫy… qua đời trong một buổi lễ vinh danh khi bục sân khấu sập.” Cùng một cuộc đời, hai câu chuyện trái ngược — chỉ khác ở cách chọn lọc."
+        ],
+        [
+         "Áp dụng",
+         "Người nghĩ giỏi **tạm hoãn phán xét**, chủ động đi tìm góc nhìn khác và bằng chứng phản bác. Ở đây lo “thấy quá ít” chứ đừng lo “thấy quá nhiều”; đừng để định kiến, kinh nghiệm lẻ hay ấn tượng ban đầu dẫn dắt."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t-coincidence", "no": "Nền", "title": "Ảo giác trùng hợp & hiệu ứng hào quang", "alt": "coincidence · halo effect",
+       "blocks": [
+        "Hai cái bẫy đi kèm tri giác chọn lọc. **Trùng hợp:** một chuỗi giống nhau đến mức “kỳ diệu” không chứng minh mối liên hệ nào — cho đủ cơ hội, gần như điều gì cũng xảy ra. **Hào quang:** đánh giá tổng thể một người/vật chỉ dựa trên một chi tiết đơn lẻ."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {
+           "type": "ul",
+           "items": [
+            "Danh sách trùng hợp Lincoln–Kennedy (bầu Quốc hội cách nhau đúng 100 năm, thư ký mang tên nhau…) nghe rợn người, nhưng số điểm **khác** nhau giữa hai vụ có lẽ cũng nhiều y như thế. *“Cho tỉ con khỉ gõ máy đủ lâu, một con sẽ gõ ra trọn bộ Chiến tranh và Hoà bình.”*",
+            "Ứng viên ăn mặc bảnh bao → ta thấy “có năng lực” và bỏ qua việc kiểm tra chuyên môn thật."
+           ]
+          }
+         ]
+        ],
+        ["Áp dụng", "Đếm cả những điểm **khác nhau**, đừng chỉ gom điểm giống. Tách một ấn tượng đơn lẻ ra khỏi kết luận tổng thể trước khi tin nó."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t02", "no": "Tip 02", "title": "Bốn kiểu tư duy", "alt": "the four classic mindsets",
+       "blocks": [
+        "Bốn khuynh hướng cơ bản: **Realist** (cốt “xong việc”), **Idealist** (tìm câu trả lời “đúng”), **Analyst** (đòi đánh giá kỹ lưỡng), **Synthesist** (ghép một cái nhìn tổng hợp). Chia thêm theo hai trục: *thực dụng* nhiều/ít và *cảm xúc* nhiều/ít."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "Câu hỏi “trong 5 môn — bóng chày, cricket, bóng đá, golf, khúc côn cầu — môn nào *khác* 4 môn kia?”. Người phân tích nhìn **dụng cụ**, người tổng hợp nhìn **mùa/nơi chơi**, người thiên kết quả nhìn **điểm cao/thấp**. Mọi đáp án đều vừa đúng vừa sai — vì mỗi kiểu người bám một tiêu chí khác nhau."
+        ],
+        [
+         "Áp dụng",
+         "Biết mình nghiêng kiểu nào để cố mượn điểm mạnh của kiểu khác (khó làm diễn viên, đạo diễn và nhà sản xuất cùng lúc vì ba kiểu tính cách khác nhau). Và đừng để định kiến nghề nghiệp dán nhãn người khác."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "g2", "title": "Chặng 2 · Mở ý ra",
+   "desc": "Tư duy sáng tạo là “nghĩ cửa sau”: đổi khung bài toán, hoãn phán xét, brainstorming, và tái định nghĩa vấn đề.",
+   "blocks": [
+    {
+     "type": "section", "id": "g2-body", "title": "Mở ý ra — tám cách cưỡng lại thói khép quá sớm", "toc": "8 nguyên tắc tư duy sáng tạo",
+     "blocks": [
+      "{small|Chặng 2 · Creative Thinking}",
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Đây là pha **phân kỳ**. Tám nguyên tắc (Tip 3–10) cùng kỹ thuật *sơ đồ tư duy* dưới đây đều phục vụ một việc: giữ trí óc mở đủ lâu để ý mới kịp xuất hiện, trước khi cái “tay đánh giá” vội vàng giết chúng."
+      },
+      {
+       "type": "entry", "id": "t03", "no": "Tip 03", "title": "Sáng tạo là “nghĩ cửa sau”", "alt": "lateral thinking",
+       "blocks": [
+        "Tư duy **dọc** (vertical) đi thẳng, hợp lý, xác suất cao — giải bài toán trong khung có sẵn. Tư duy **ngang** (lateral) đi vòng, đổi luôn **khung** của bài toán thay vì chấp nhận nó."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "Cô gái buộc phải rút một trong hai viên sỏi mà kẻ cho vay đã gian lận bỏ vào **hai viên đen**. Người nghĩ dọc chấp nhận luật: rút trúng đen thì thua. Cô nghĩ ngang: rút một viên rồi **cố ý làm rơi** cho lẫn vào sỏi đường, rồi đề nghị xem viên còn lại — nếu viên còn lại là đen thì viên cô rút “hẳn là trắng”. Cô đổi khung, và thắng chắc."
+        ],
+        [
+         "Áp dụng",
+         "Khi bí, đừng cố giải bài toán — hỏi **có thể đổi luật của bài toán** không. *Giới hạn của ví von:* “cửa sau” chỉ nghĩa là đường vòng bất ngờ, không có nghĩa lén lút hay gian."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t04", "no": "Tip 04", "title": "Hội tụ khép, phân kỳ mở", "alt": "convergent vs divergent",
+       "blocks": [
+        "Phân kỳ **mở** trí óc: thêm bằng chứng, thêm phương án. Hội tụ **khép** trí óc: loại phương án yếu, gom về một. Đây chính là cặp chế độ ở phần Mở đầu — và là xương sống của cả cuốn."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "Như ống kính máy ảnh: zoom hẹp đến khi chủ thể chật khung (hội tụ), hoặc mở rộng khung hình bao quát (phân kỳ). Thiếu phân kỳ thì không sáng tạo; thiếu hội tụ thì phân tích mãi không xong."
+        ],
+        [
+         "Cảnh báo",
+         "Đa số người bẩm sinh giỏi hội tụ hơn, nên **khép quá sớm** — chốt ngay phương án đầu tiên nghe được. Hãy tách bạch hai pha: lúc mở thì tuyệt đối cấm phán xét."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t-mindmaps", "no": "Nền", "title": "Sơ đồ tư duy (mind map)", "alt": "mind maps",
+       "blocks": [
+        "Cách ghi chú dùng **cả hai nửa não** (chữ nghĩa + hình ảnh) thay cho ghi dòng-nối-dòng. Tony Buzan là người đặt cho nó cái tên dễ nhớ. Vì ghi tuyến tính chỉ chạm tới một nửa não, ghi theo nhánh toả ra giúp **nhớ lâu hơn và thấy được “bức tranh lớn”**."
+       ],
+       "slots": [
+        [
+         "Cách vẽ",
+         "Ý chính đặt giữa trang và khoanh lại; mỗi ý lớn một nhánh toả ra, **mỗi nhánh một màu**, mỗi nhánh chỉ một từ khoá; dùng mũi tên nối các nhánh, thêm ký hiệu/hình vẽ, chữ IN HOA, và để **kích cỡ phản ánh tầm quan trọng**."
+        ],
+        ["Áp dụng", "Hợp nhất khi cần bày cả một chủ đề ra để thấy quan hệ giữa các mảnh — tức đang ở pha **phân kỳ**. Người học kiểu hình ảnh hưởng lợi nhiều nhất."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t05", "no": "Tip 05", "title": "Luật sư của quỷ", "alt": "devil’s advocate",
+       "blocks": [
+        "Cố tình bênh vực phía đối lập **như thể mình tin nó đúng**, để ép bản thân khách quan và buộc trí óc phân kỳ. Nó chữa đúng căn bệnh “chỉ tự xác nhận điều mình đã tin”."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "Nhà phân tích tin chắc “thị trường sản phẩm A đang nhạy giá hơn”. Trước khi đi phỏng vấn, anh ta cố tình hỏi câu **bác bỏ** chính niềm tin đó: “Có phải thị trường A đang *bớt* nhạy giá không?” — câu trả lời thu về mới cho bức tranh đầy đủ."
+        ],
+        ["Áp dụng", "Cực hợp cho đàm phán (buộc hiểu phía kia) và cho lúc cả nhóm cùng tin một điều — khi ấy rủi ro lớn nhất là chỉ nghe thấy tiếng vọng của chính mình."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t06", "no": "Tip 06", "title": "Ba kẻ giết sáng tạo lớn nhất", "alt": "creativity inhibitors",
+       "blocks": ["Ba thứ bóp chết ý tưởng nhiều nhất: **(1)** không dám thách thức điều hiển nhiên, **(2)** đánh giá ý tưởng quá nhanh, **(3)** sợ bị coi là ngốc."],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {
+           "type": "ul",
+           "items": [
+            "“1 + 1” chắc chắn = 2? Có thể = 11 (đặt cạnh nhau), hoặc = chữ “T” (một gạch đè lên gạch kia). Thách thức cái hiển nhiên mở ra lối khác.",
+            "Sợ bị chê khiến cả người mới lẫn sếp lâu năm đều **không** dám nêu ý “điên”. Beatles từng bị hãng đĩa từ chối “nhạc guitar sắp hết thời”; Harry Potter bị hơn chục nhà xuất bản chê."
+           ]
+          }
+         ]
+        ],
+        [
+         "Áp dụng",
+         "Tách **“tay sản xuất ý tưởng”** khỏi **“tay đánh giá”**: sản ra hết đã, đánh giá sau. Nhớ: bỏ lỡ một ý hay (lỗi loại II) là lỗi *vô hình* nên rẻ về hậu quả — vì thế người ta hay nói “không” cho an toàn, dù đó mới là cái mất lớn."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t07", "no": "Tip 07", "title": "Câu giết ý tưởng & câu nuôi ý tưởng", "alt": "idea killers & growers",
+       "blocks": ["Giữ sẵn trong đầu hai danh sách. Nghe thấy một **“câu giết”** bật ra là dấu hiệu sáng tạo đang bị bóp; cố thay bằng một **“câu nuôi”**."],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {
+           "type": "ul",
+           "items": [
+            "**Giết:** “Trước thử rồi”, “Làm gì có thời gian”, “Không phải việc của tôi”, “Khách hàng sẽ không chịu đâu”, “Nghe điên rồ”.",
+            "**Nuôi:** “Nếu… thì sao?”, “Ta còn thiếu gì nhỉ?”, “Ai khác bị ảnh hưởng?”, “Có thông tin mới, tôi đổi ý”, “Còn cách nào cải thiện nữa không?”."
+           ]
+          }
+         ]
+        ],
+        ["Áp dụng", "Dùng như một cái còi báo động cá nhân trong họp: mỗi lần định thốt ra câu giết, dừng lại một nhịp."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t08", "no": "Tip 08", "title": "Luật của brainstorming", "alt": "brainstorming rules",
+       "blocks": [
+        "Brainstorming có luật rõ: **ưu tiên số lượng**, ý **càng “điên” càng tốt**, **hoãn đánh giá** là bắt buộc, và khuyến khích **“đi nhờ xe”** (một ý của người này gợi ra ý của người khác)."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "Nhóm 6–15 người, viết mọi ý lên bảng, gom nhóm về sau. Câu hỏi vàng để mở khung: **“Ta thực sự đang làm nghề gì?”** — Coca-Cola tự định nghĩa là “nước ngọt có ga” (80% thị phần) rồi định nghĩa lại thành “đồ uống sẵn” (thị phần rơi xuống 10% nhưng thị trường rộng ra vô kể)."
+        ],
+        ["Áp dụng", "Đặt ra một quy ước sắt: trong lúc bày ý, **không ai được phê bình**. Đánh giá là một buổi khác."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t09", "no": "Tip 09", "title": "Tái định khung vấn đề", "alt": "reframing problems",
+       "blocks": [
+        "Trước khi bày chiến lược, hỏi: **“Vấn đề có thật là vấn đề không? Mục tiêu có thật là mục tiêu không?”** Đa số người nghe xong đề bài là lao ngay vào giải, bỏ qua bước định lại mục tiêu."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {
+           "type": "ul",
+           "items": [
+            "Nhà hàng mất khách vì xếp hàng lâu. Ngoài “phục vụ nhanh hơn”, còn hai mục tiêu khác: làm khách **bớt bực khi chờ** (TV, đồ ăn nhẹ), hoặc **dàn khách sang giờ vắng** (ưu đãi giờ thấp điểm).",
+            "Lê bị dập khi vận chuyển. Đổi mục tiêu từ “bọc kỹ hơn” thành “**tạo giống lê ít dập**” → lai ra quả “lê-táo” cứng như táo."
+           ]
+          }
+         ]
+        ],
+        ["Áp dụng", "Ép mình nêu tối thiểu **2–3 mục tiêu khác nhau** cho mỗi vấn đề trước khi nghĩ giải pháp."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t10", "no": "Tip 10", "title": "Bán ý tưởng sáng tạo", "alt": "selling creative ideas",
+       "blocks": [
+        "Một ý tưởng chỉ thành hiện thực nếu được người khác ủng hộ — và người ta bị thuyết phục bởi **độ xác tín và cam kết** của bạn **hơn** là bởi một bài trình bày logic chi li."
+       ],
+       "slots": [
+        [
+         "Áp dụng",
+         [
+          {
+           "type": "ul",
+           "items": [
+            "Thử ý với người cấp dưới trước để dò câu hỏi và điểm yếu; coi những người bị ảnh hưởng nhất là **đồng minh**, mời họ góp ý.",
+            "Ý hay thường bị đánh bại bởi những phản đối **lạc đề** — ghi trước và chuẩn bị đỡ.",
+            "Chấp nhận thoả hiệp là điều tất yếu; và trình bày phải **có lửa**, không chỉ có lý."
+           ]
+          }
+         ]
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "g3", "title": "Chặng 3 · Chọn cho tỉnh",
+   "desc": "Công cụ để khép lại: lợi–hại, ma trận, cây quyết định, trọng số, chi phí chìm và thế lưỡng nan người tù.",
+   "blocks": [
+    {
+     "type": "section", "id": "g3-body", "title": "Chọn cho tỉnh — chín công cụ để khép lại", "toc": "9 công cụ ra quyết định",
+     "blocks": [
+      "{small|Chặng 3 · Decision Making}",
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Đây là pha **hội tụ**. Sau khi đã mở ra nhiều phương án, đây là bộ công cụ để **cấu trúc** việc chọn. Lưu ý: công cụ không quyết định thay bạn — nó chỉ là bản vẽ, còn người xây nhà vẫn là bạn."
+      },
+      {
+       "type": "entry", "id": "t11", "no": "Tip 11", "title": "Lợi–hại bằng “tài khoản chữ T”", "alt": "pros-and-cons",
+       "blocks": [
+        "Kẻ một chữ T: **lợi** một bên, **hại** một bên; ép nêu ít nhất **ba điểm mỗi bên**, gồm cả định tính lẫn định lượng. Mục đích là “tư duy toàn diện” — thấy cả hai phía."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "Có nên phá toà nhà lịch sử để xây mới? Lợi: doanh thu thuê/thuế cao hơn, đỡ chi phí bảo trì, an toàn hơn. Hại: mất nguồn thu từ du lịch, mất giá trị văn hoá–giáo dục, tốn vốn khởi công lớn."
+        ],
+        ["Áp dụng", "Đa số người giỏi bới lỗi, kém tìm điểm tốt. Chữ T ép cân bằng: buộc phải nghĩ ra cả những điểm **ngược** với thiên hướng của mình."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t12", "no": "Tip 12", "title": "Ma trận 2×2", "alt": "matrixes",
+       "blocks": [
+        "Bảng hai biến, bốn ô, tóm gọn nhiều thông tin. Chạy đúng khi dữ liệu **loại trừ lẫn nhau và bao trùm hết** (MECE) — khi đó tổng phải khớp cả hàng ngang lẫn cột dọc, và ta suy ra được ô còn thiếu."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "100 đồ chơi, mỗi cái vừa xanh/lục vừa to/nhỏ: điền số đã biết rồi suy ra ô chưa biết. Ma trận quản lý thời gian nổi tiếng (quan trọng × khẩn) chỉ ra chỗ ta hay bỏ bê: việc **“quan trọng nhưng không khẩn”**."
+        ],
+        [
+         "Phân biệt",
+         "Mọi ma trận là bảng, nhưng không phải bảng nào cũng là ma trận: bảng chỉ nhóm thông tin, ma trận phải tổng được cả hai chiều. Đừng nhét dữ liệu ngẫu nhiên (danh sách thành phố) vào ô ma trận."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t13", "no": "Tip 13", "title": "Cây quyết định–sự kiện", "alt": "decision-event trees",
+       "blocks": ["Vẽ thành sơ đồ cành để thấy các **kết cục** rẽ nhánh trong một tình huống — như một lưu đồ. Cây áp đặt trật tự và thứ bậc."],
+       "slots": [
+        [
+         "Ví dụ",
+         "Mớ thuật ngữ pháp lý rối rắm (dân sự vs hình sự → vi cảnh, khinh tội, trọng tội → giết người, phản quốc…) đọc thành đoạn văn thì khó nuốt, nhưng vẽ thành cây thì quan hệ hiện ra ngay."
+        ],
+        ["Áp dụng", "Khi một mô tả có quá nhiều nhánh “nếu… thì rẽ sang…”, hãy chuyển nó thành cây thay vì cố nhớ bằng lời."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t14", "no": "Tip 14", "title": "Cây xác suất phải cộng về 1", "alt": "probability trees",
+       "blocks": ["Trong cây xác suất, tổng xác suất ở **các nhánh cuối phải bằng 1** — vì chúng là toàn bộ khả năng có thể xảy ra."],
+       "slots": [
+        ["Ví dụ", "Tung đồng xu ba lần: cây có 8 nhánh cuối, mỗi nhánh xác suất **½ × ½ × ½ = 1/8**, và 8 × 1/8 = 1."],
+        ["Áp dụng", "Dùng phép cộng-về-1 như một cái phanh kiểm tra: nếu tổng ≠ 1, chắc chắn bạn đã **sót** một khả năng hoặc **đếm trùng** đâu đó."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t15", "no": "Tip 15", "title": "Xếp hạng có trọng số", "alt": "weighted ranking",
+       "blocks": [
+        "Biến lựa chọn cảm tính thành con số: chấm mỗi phương án theo từng tiêu chí, nhân với **trọng số** của tiêu chí đó, rồi cộng lại. Tiêu chí càng quan trọng, trọng số càng lớn (thường tổng trọng số = 1)."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "Chọn Quản lý bán hàng từ 10 người, ba tiêu chí: kỹ thuật (0.2), giao tiếp (0.3), thành tích (0.5). Sabrina điểm thô không nổi bật nhất, nhưng vì mạnh ở tiêu chí **nặng ký nhất** (thành tích) nên tổng có trọng số cao nhất → được chọn."
+        ],
+        [
+         "Áp dụng",
+         "Cực hợp cho tuyển dụng, thăng chức, mua nhà — nơi cảm tính dễ lấn át. Việc phải **gán trọng số công khai** tự nó ép bạn nói rõ điều gì thực sự quan trọng."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t16", "no": "Tip 16", "title": "Phân tích hữu dụng", "alt": "utility analysis",
+       "blocks": [
+        "**Hữu dụng = cái mình *muốn*** (độ đáng khao khát), có thể khác hẳn tiền bạc. **Xác suất = cái mình *nhận được***. Ghép chúng lại: **Giá trị kỳ vọng (EV) = hữu dụng × xác suất**."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "Sinh viên chọn nghề: viết du ký là mơ ước (hữu dụng 100) nhưng xác suất thành công chỉ 0.10 → EV = 10. Ngoại giao (70 × 0.40 = 28) lại có EV cao nhất, nên **khách quan** nên chọn — dù không phải cái “thích nhất”."
+        ],
+        [
+         "Áp dụng",
+         "Gán 100 cho lựa chọn đáng mơ nhất làm mốc, các mức khác là bội của 10 (chính xác hơn nữa là ảo tưởng). Rồi chọn theo **EV cao nhất**, tức phần thưởng đã được nhân với khả năng thật."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t17", "no": "Tip 17", "title": "Chi phí chìm là vô can", "alt": "sunk costs",
+       "blocks": ["Chi phí đã bỏ ra và không lấy lại được (**sunk cost**) **không** nên ảnh hưởng đến quyết định tương lai. Chỉ có chi phí và lợi ích **phía trước** mới đáng cân."],
+       "slots": [
+        [
+         "Ví dụ",
+         "Bạn đã mua vé máy bay 500\\$ không hoàn tiền cho chuyến nghỉ, rồi một cuộc họp quan trọng ập tới. Tiền vé đã mất dù bạn làm gì; nếu lợi ích cuộc họp lớn hơn chuyến nghỉ thì cứ bỏ vé mà đi họp."
+        ],
+        [
+         "Bẫy",
+         "Cảm xúc kêu “đã bỏ ra bao công của rồi” → ta ném tiền tốt theo tiền xấu. Cách gỡ: nhớ rằng cắt lỗ **không** đồng nghĩa đã sai; hỏi ý một người ngoài; và mọi trải nghiệm cũ đều để lại kỹ năng dùng được về sau."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t18", "no": "Tip 18", "title": "Kiểm định giả thuyết cần bảng hai chiều", "alt": "hypothesis testing",
+       "blocks": ["Muốn suy nhân quả, tối thiểu phải lập một **bảng hai chiều** (2×2) và so **tỉ lệ phần trăm** — không so số tuyệt đối khi hai nhóm to nhỏ khác nhau."],
+       "slots": [
+        [
+         "Ví dụ",
+         "Môi giới đoán đúng 50/200 = **25%**; người thường 100/800 = **12.5%**. Nhìn số thô (50 vs 100) tưởng người thường giỏi hơn; nhìn tỉ lệ mới thấy môi giới đúng gấp đôi."
+        ],
+        [
+         "Áp dụng",
+         "Với mỗi giả thuyết, hỏi hai câu về **lỗi loại I** (bác giả thuyết đúng) và **loại II** (nhận giả thuyết sai): “nếu nó đúng mà mình bác thì hại gì? nếu sai mà mình nhận thì hại gì?”. Ví dụ “tôi không bị ung thư”: bỏ sót bệnh (II) nguy hơn báo động giả (I)."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t19", "no": "Tip 19", "title": "Thế lưỡng nan của người tù", "alt": "prisoner’s dilemma",
+       "blocks": ["Một trò chơi “động cơ hỗn hợp” cho thấy vì sao **hợp tác thắng cạnh tranh** xét trên tổng thể — dù cho từng cá nhân, phản bội luôn có vẻ lợi hơn."],
+       "slots": [
+        [
+         "Ví dụ",
+         "Hai nghi phạm bị giam riêng. Nếu cả hai im lặng: mỗi người 3 năm. Nếu một khai một im: kẻ khai tự do, kẻ im 10 năm. Nếu cả hai cùng khai: mỗi người 7 năm. Xét riêng, khai luôn lợi cho mình — nhưng vì cả hai đều tính thế, cả hai lãnh 7 năm, dù cùng im chỉ 3 năm."
+        ],
+        [
+         "Áp dụng",
+         "Trong quan hệ **lặp lại** (đối tác, đội nhóm, hôn nhân), hợp tác cho tổng lợi ích lớn hơn hẳn. “Người tốt về chót” chỉ đúng khi trò chơi chỉ chơi một lần."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "g4", "title": "Chặng 4 · Mổ xẻ lập luận", "desc": "Chặng dài nhất. Mọi lập luận = bằng chứng + giả định ẩn. 22 nguyên tắc để tìm và bẻ cái giả định đó.",
+   "blocks": [
+    {
+     "type": "section", "id": "g4-body", "title": "Mổ xẻ lập luận — 22 cách tìm và bẻ cái giả định ẩn", "toc": "22 nguyên tắc phân tích",
+     "blocks": [
+      "{small|Chặng 4 · Analyzing Arguments}",
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Chặng dài nhất, và thực dụng nhất. Nhớ công thức ở Mở đầu: mọi lập luận = **bằng chứng + giả định ẩn**. Tip 20–21 dựng khung; Tip 22 liệt kê **năm loại giả định** hay sai nhất (loại đầu — so sánh & loại suy — có card riêng ngay dưới); Tip 23–41 đi sâu từng loại kèm bài tập thật."
+      },
+      {
+       "type": "entry", "id": "t20", "no": "Tip 20", "title": "Bằng chứng + Giả định = Kết luận", "alt": "argument structure",
+       "blocks": [
+        "Cấu trúc của mọi lập luận. Bằng chứng và kết luận luôn **hiện** (được nói ra); giả định luôn **ẩn** (nằm trong đầu người nói). Giả định là **keo** gắn bằng chứng vào kết luận. Muốn lôi nó ra: lấy **Kết luận − Bằng chứng**."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Vì Dorothy đạt điểm cao kỳ thi đầu vào, cô ấy chắc chắn sẽ thành công ở đại học.” Bằng chứng: điểm thi cao. Kết luận: thành công ở đại học. Giả định ẩn: **kỹ năng thi tốt = kỹ năng học đại học tốt**."
+        ],
+        [
+         "Mẹo",
+         "“Từ chỉ đường” giúp định vị: *vì / bởi / do / xét rằng* đứng trước bằng chứng; *nên / vậy / do đó / rõ ràng* đứng trước kết luận. (Nhưng không phải lúc nào cũng có.)"
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t21", "no": "Tip 21", "title": "Chỉ có hai cách để công một lập luận", "alt": "attack evidence or assumption",
+       "blocks": [
+        "Đã biết ba mảnh, việc đánh giá gọn lại thành hai mũi: **đánh vào bằng chứng** (nó có thật, đủ, đúng không?) hoặc **đánh vào giả định** (cái cầu ngầm ấy có vững không?)."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "Vẫn chuyện Dorothy. **Đánh bằng chứng:** điểm “cao” thật không, cao là bao nhiêu? **Đánh giả định:** thi tốt có dự báo học tốt không — còn động lực, sự độc lập, khả năng làm nhóm thì sao?"
+        ],
+        [
+         "Áp dụng",
+         "Trước một lập luận đáng ngờ, đừng phản đối chung chung. Chỉ đúng hai câu: “bằng chứng có vấn đề gì?” và “giả định ngầm nào đang bị coi là hiển nhiên?”."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t22", "no": "Tip 22", "title": "Năm loại giả định hay sai nhất", "alt": "five reasoning flaws",
+       "blocks": [
+        "Bản đồ cho phần còn lại của chặng. Năm loại giả định sai phổ biến nhất: **(1)** so táo với cam (so sánh khập khiễng), **(2)** khái quát vội từ mẫu nhỏ, **(3)** chọn lọc / bỏ sót bằng chứng, **(4)** lẫn nhân với quả, **(5)** không lường “nút thắt cổ chai” khi triển khai."
+       ],
+       "slots": [["Áp dụng", "Khi bắt được một giả định ẩn, thử phân nó vào một trong năm loại này — mỗi loại có sẵn một cách bẻ riêng ở các nguyên tắc dưới đây."]]
+      },
+      {
+       "type": "entry", "id": "t-analogy", "no": "Nền", "title": "So sánh & loại suy: đừng so táo với cam", "alt": "comparison & analogy",
+       "blocks": [
+        "Loại thứ nhất trong năm loại giả định (Tip 22). Loại suy nói: vì A và B giống nhau ở *vài* điểm, hãy coi chúng giống nhau ở *điểm khác* nữa. Chiến lược bẻ rất gọn: nếu lập luận bảo **A giống B**, hãy tìm chỗ **khác**; nếu bảo **A khác B**, hãy tìm chỗ **giống**."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {
+           "type": "ul",
+           "items": [
+            "“Martha bán dao kéo giỏi → cho phụ trách bán căn hộ.” Giả định ẩn: kỹ năng bán mới là chính, mặt hàng là phụ. Bẻ bằng chỗ **khác**: dao kéo là hàng tiêu dùng, căn hộ là hàng xa xỉ — bán rất khác nhau.",
+            "“Vận động viên nay hơn hẳn xưa.” Bẻ bằng chỗ **giống**: điểm chung kết của Nicklaus (271, năm 1965) và Woods (272, năm 2002) trên đúng cùng một sân golf gần như y nhau."
+           ]
+          }
+         ]
+        ],
+        [
+         "Cảnh báo",
+         "So sánh qua các mốc thời gian còn dễ hỏng vì **cách thu thập dữ liệu đã khác** — độ hài lòng nhân viên thập niên 1940 so với nay khó mà so trực tiếp."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t23", "no": "Tip 23", "title": "Cảnh giác “trượt phạm vi”", "alt": "scope shift",
+       "blocks": ["Một từ bị lặng lẽ thay bằng từ khác trong lúc lập luận trôi đi, khiến kết luận nói về một thứ khác với bằng chứng."],
+       "slots": [
+        [
+         "Ví dụ",
+         "Bài báo nói “**tội phạm được báo cáo** giảm 20%” rồi kết “tội phạm đã giảm”. Nhưng *tội phạm được báo cáo* ≠ *tội phạm thực tế*: số báo cáo có thể giảm trong khi thực tế y nguyên, thậm chí tăng."
+        ],
+        ["Cách bẻ", "Gạch chân danh từ then chốt ở bằng chứng và ở kết luận — xem chúng có đúng là **cùng một thứ** không."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t24", "no": "Tip 24", "title": "Đổi định nghĩa thì phá so sánh", "alt": "changed definitions", "blocks": ["Nếu định nghĩa của một khái niệm thay đổi giữa hai mốc, mọi so sánh giữa chúng đều mất hiệu lực."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Trẻ nay hiếu động hơn 10 năm trước” sụp nếu ngày nay **nhiều loại hành vi hơn** bị xếp là “hiếu động”. Tương tự, “ô nhiễm nay tệ gấp 10 lần” đáng ngờ nếu định nghĩa ô nhiễm nay gộp thêm cả tiếng ồn và rác."
+        ],
+        ["Cách bẻ", "Hỏi: hai con số đang so có được đo bằng **cùng một định nghĩa và cùng cách thu thập** không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t25", "no": "Tip 25", "title": "Có “khảo sát” thì soi mẫu", "alt": "representative sample",
+       "blocks": ["Thấy một khảo sát, kiểm mẫu có đại diện **cả về lượng lẫn chất** không. Đủ lượng: cỡ mẫu đủ lớn. Đủ chất: đa dạng, ngẫu nhiên, không lệch về một nhóm."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Khảo sát cho thấy phim về sát nhân đã hết thời” — nhưng chỉ hỏi khán giả **suất chiếu chiều Chủ nhật**, một nhóm không đại diện cho toàn bộ người xem phim. Hay “ba trên bốn du khách khen Morocco” mà cả mẫu đều là người châu Phi."
+        ],
+        ["Cách bẻ", "Thường vấn đề không phải mẫu nhỏ mà là mẫu **lệch**: chỉ ra một nhóm quan trọng bị bỏ ra ngoài là đủ lung lay kết luận."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t26", "no": "Tip 26", "title": "Giả định đại diện", "alt": "representativeness",
+       "blocks": ["Coi một “cái nhỏ” là đại diện cho “cái lớn”. Lập luận mạnh lên nếu cái nhỏ **thật sự** đại diện, yếu đi nếu không."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Chỉ số chứng khoán NSE tăng 1,000 điểm → kinh tế Ấn Độ mạnh” chỉ vững **nếu** NSE là thước đo tốt cho cả nền kinh tế, chứ không phải chỉ một góc thị trường tài chính."
+        ],
+        ["Cách bẻ", "Hỏi thẳng: cái mẫu / chỉ số này có thật sự đại diện cho cái tổng thể mà kết luận đang nói tới không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t27", "no": "Tip 27", "title": "Suy từ cái riêng ra cái chung", "alt": "particular → general",
+       "blocks": [
+        "Nói rộng ra: giả định đại diện xuất hiện **mỗi khi ta suy từ cái riêng ra cái chung**. Phân biệt với loại suy: loại suy là “A ≈ B” (hai vật ngang hàng), còn đại diện là “a ≈ A” (mẫu nhỏ ↔ tổng thể)."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "Quảng cáo gậy golf “Sweet Spot” tăng độ chính xác putt 25% → suy ra “bạn sẽ có điểm golf thấp”. Giả định ẩn: chất lượng cả ván golf **chủ yếu** do putt quyết định. Bên cạnh đó, Gallup chỉ cần ~1,800 người là đủ chính xác cho cả nước — **nếu** chia đúng các nhóm nhỏ (tuổi, giới, vùng…)."
+        ],
+        ["Cách bẻ", "Với cỡ mẫu, câu hỏi quan trọng hơn “đủ lớn chưa” thường là “**đủ đa dạng chưa**”."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t28", "no": "Tip 28", "title": "Bằng chứng có bị hái chọn?", "alt": "proof by selected instances",
+       "blocks": ["Kiểm xem bằng chứng có bị **chọn lọc có chủ đích** để đỡ cho kết luận không — nếu có, ta dính “chứng minh bằng ví dụ hái sẵn”."],
+       "slots": [
+        [
+         "Ví dụ",
+         "Cuốn *Sự suy tàn của tiểu thuyết gia* phân tích 200 cuốn để “chứng minh” nhà văn nay kém kỹ thuật hơn xưa. Lỗ hổng: 200 cuốn ấy có thể chính là những cuốn **ủng hộ sẵn** luận điểm của tác giả."
+        ],
+        ["Cách bẻ", "Hỏi: bằng chứng này được chọn thế nào? Còn những ca **ngược lại** nào bị bỏ ra ngoài khung hình không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t29", "no": "Tip 29", "title": "“Bằng chứng bị bỏ sót”", "alt": "evidence omitted", "blocks": ["Cái **không** được nêu ra nhiều khi mới là chìa khoá phán xét một lập luận."],
+       "slots": [
+        [
+         "Ví dụ",
+         "Steve: “Hai bạn tóc đỏ của tôi đều nóng tính → người tóc đỏ nóng tính.” John: “Vô lý, ba bạn tóc đỏ của tôi đều hiền.” Cả hai đều đúng **trong mẫu của mình** — cái bị bỏ sót là *tổng số bạn tóc đỏ mỗi người quen*, khiến hai kết luận trái ngược mà không ai sai về dữ kiện."
+        ],
+        ["Cách bẻ", "Trước một lập luận, hỏi thêm: “Còn thiếu dữ kiện nào mà nếu có sẽ đổi kết luận?”"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t30", "no": "Tip 30", "title": "Tương quan ≠ nhân quả", "alt": "correlation ≠ causation",
+       "blocks": ["Hai thứ đi cùng nhau không có nghĩa cái này gây ra cái kia. Đây là gốc của cả cụm nhân–quả (Tip 31–35)."],
+       "slots": [
+        [
+         "Ví dụ",
+         "Tay đua chuyên nghiệp có 4–11% mỡ cơ thể. Không suy ra được “giảm mỡ xuống mức đó thì ai cũng đua đẳng cấp thế giới” — đây là lấy một đặc điểm **đi kèm** làm **nguyên nhân**."
+        ],
+        [
+         "Cách bẻ",
+         "Thấy A và B đi cùng, đừng vội kết A→B. Sáu bậc quan hệ: trùng hợp → tương quan thấp → tương quan cao (vẫn chưa nhân quả) → nhân quả thật → nguyên nhân thay thế → nhân quả đảo."
+        ]
+       ]
+      },
+      {
+       "type": "entry", "id": "t31", "no": "Tip 31", "title": "Cái trước không hẳn là nguyên nhân", "alt": "post hoc",
+       "blocks": ["Giả định nhân–quả thường bắt nguồn từ ý ngây thơ: “vì B xảy ra **sau** A, nên A gây ra B.” Trình tự thời gian không chứng minh nhân quả."],
+       "slots": [
+        [
+         "Ví dụ",
+         "Điểm SAT trung bình tăng → “sinh viên giỏi hơn”? Tác giả phản bác bằng một **giải thích thay thế**: điểm tăng vì học sinh *giỏi thi hơn*, chứ kỹ năng đọc–viết–toán thực chất đang giảm dần."
+        ],
+        ["Cách bẻ", "Nghe “A rồi B nên A gây B”, hỏi ngay: có cách giải thích nào khác cho B không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t32", "no": "Tip 32", "title": "Nghĩ tới nguyên nhân thay thế", "alt": "alternative cause (C→B)",
+       "blocks": ["Gặp nhân–quả, việc đầu tiên là hỏi: nếu người ta nói **A gây B**, liệu có một **C** khác mới thật sự gây B không?"],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Từ khi bà Valdez làm chủ tịch, lợi nhuận tăng từ 8% lên 15% → nhờ tài marketing của bà.” Điểm yếu: ngay trước đó, người tiền nhiệm đã **thâu tóm một đối thủ**, gần như gấp đôi doanh thu. C (vụ thâu tóm) mới là nguyên nhân."
+        ],
+        ["Cách bẻ", "Liệt kê vài nguyên nhân C khả dĩ khác. Chỉ cần một C hợp lý là đủ làm lung lay “A gây B”."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t33", "no": "Tip 33", "title": "Một nguyên nhân chung sinh hai kết quả", "alt": "common cause (C→A & C→B)",
+       "blocks": ["Dạng tinh vi hơn: A và B đi cùng nhau không phải vì cái này gây cái kia, mà vì **một C chung gây ra cả hai**."],
+       "slots": [
+        [
+         "Ví dụ",
+         "Tít báo “Béo phì gắn với trầm cảm” ngụ ý béo → trầm cảm. Nhưng **lòng tự trọng thấp** (C) có thể gây **cả** béo phì **lẫn** trầm cảm — hai kết quả của một gốc chung."
+        ],
+        ["Cách bẻ", "Thấy A và B liên hệ, thử hỏi: có yếu tố thứ ba nào đứng sau, gây ra cả hai không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t34", "no": "Tip 34", "title": "Nhân quả đảo chiều", "alt": "reverse causation",
+       "blocks": ["Ngỡ A gây B, nhưng thật ra chính B gây A. Chỉ cần nêu khả năng đảo chiều là đủ gieo nghi ngờ nghiêm trọng."],
+       "slots": [
+        [
+         "Ví dụ",
+         [
+          {
+           "type": "ul",
+           "items": [
+            "“Sally chăm nên sếp giao việc khó.” Hay ngược lại: **vì bị giao việc khó nên buộc phải chăm**?",
+            "Xem TV bạo lực nhiều → hung hăng hơn? Có thể người **sẵn hung hăng** mới chọn xem nhiều TV bạo lực.",
+            "Trẻ con tưởng “lính cứu hoả gây ra cháy” vì đám cháy nào cũng thấy họ ở đó."
+           ]
+          }
+         ]
+        ],
+        ["Cách bẻ", "Với mỗi “A gây B”, thử phát biểu ngược “B gây A” và xem nó có nghe hợp lý không."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t35", "no": "Tip 35", "title": "Thử kịch bản ngược lại", "alt": "test the opposite",
+       "blocks": ["Nghe “X làm Y tăng”, luôn hỏi: khi **không** có X thì Y thế nào? Không có nhóm đối chứng thì tuyên bố nhân quả treo lơ lửng."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Trăng tròn làm tội phạm tăng” → hỏi tội phạm ra sao khi trăng **không** tròn. “Đồ lặn ánh kim không bị cá mập cắn” chỉ có nghĩa **nếu** đồ đen **vẫn** bị cắn trong cùng thời gian đó."
+        ],
+        ["Cách bẻ", "Đòi cho xem trường hợp đối chứng: cái gì xảy ra ở nhóm **không** có yếu tố được cho là nguyên nhân."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t36", "no": "Tip 36", "title": "Lý thuyết có thể lìa thực hành", "alt": "plans ≠ action",
+       "blocks": ["Một kế hoạch nghe hoàn hảo không tự nó thành kết quả. Đừng cho rằng kế hoạch tốt tất sẽ chạy trơn tru."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Năng lượng mặt trời sạch, không nhập khẩu, không phóng xạ → nên khuyến khích mọi nhà dùng.” Điểm yếu chí mạng: **chưa có cách trữ điện mặt trời khả thi** cho hộ gia đình. Kế hoạch đẹp trên giấy vẫn kẹt ở khâu thực thi."
+        ],
+        ["Cách bẻ", "Hỏi: giữa “kế hoạch” và “kết quả” có khoảng trống thực thi nào chưa được lấp?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t37", "no": "Tip 37", "title": "“Có thể” ≠ “sẽ”", "alt": "can ≠ will",
+       "blocks": ["Khả năng làm một việc không suy ra rằng việc đó **sẽ** được làm — do người ta có thể không chọn, hoặc lơ là."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Người biết chữ mà không lười thì **đọc được** kinh điển; ít người đọc → đa số lười.” Giả định ẩn: hễ ai đọc **được** thì sẽ **chọn** đọc — điều không đúng."
+        ],
+        ["Cách bẻ", "Tách rõ “có năng lực” với “sẽ thực hiện năng lực đó”. Chúng là hai chuyện khác nhau."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t38", "no": "Tip 38", "title": "Lường trước nút thắt cổ chai", "alt": "anticipate bottlenecks",
+       "blocks": ["Cách hay nhất để lộ giả định triển khai: hỏi “**nếu mọi người cùng làm thì sao?**” — hệ thống có chịu nổi không."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Mọi người nên bỏ xe riêng, chuyển sang giao thông công cộng.” Giả định ẩn: hệ thống hiện tại **chở nổi** tất cả người chuyển sang, và tuyến ấy sẵn có, tới được. (Giống việc ai cũng dùng hệ thống email mới cùng lúc → sập.)"
+        ],
+        ["Cách bẻ", "Hình dung kế hoạch được nhân lên toàn bộ quy mô, rồi tìm khâu sẽ nghẽn đầu tiên."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t39", "no": "Tip 39", "title": "Giả định “đã biết” sẵn", "alt": "awareness assumption",
+       "blocks": ["Một lập luận có thể ngầm dựa vào việc ai đó **đã biết** một sự việc có sẵn — nếu họ không biết, lập luận sụp."],
+       "slots": [
+        ["Ví dụ", "“Tina chẳng quan tâm môi trường vì vẫn dùng bút của Rainbow Corp — hãng vừa bị tố xả thải độc.” Sụp ngay nếu **Tina không hề biết** tin đó."],
+        ["Cách bẻ", "Hỏi: kết luận này có ngầm cho rằng nhân vật đã nắm một thông tin mà thực ra họ có thể chưa biết không?"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t40", "no": "Tip 40", "title": "Tìm được chưa chắc nhận ra", "alt": "recognition assumption",
+       "blocks": ["Đi tìm một thứ không đảm bảo ta **nhận diện đúng** nó khi gặp. Khả năng nhận ra chính xác thường là một giả định ẩn."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Phỏng vấn giúp chọn ứng viên có tính cách hợp trường kinh doanh.” Giả định nền: người phỏng vấn **nhận diện chính xác** được tính cách hợp/không hợp — điều không hiển nhiên."
+        ],
+        ["Cách bẻ", "Tách “đi tìm X” khỏi “nhận ra X”. Công cụ tìm kiếm chỉ có ích nếu ta phân biệt được thứ mình cần khi nó hiện ra."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t41", "no": "Tip 41", "title": "Soi các từ mơ hồ", "alt": "vague terms",
+       "blocks": ["Luôn tìm những từ **mơ hồ** trong lập luận và đòi làm rõ — mập mờ là nơi nhiều kết luận trốn khỏi việc bị kiểm chứng."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Yuppie Café quảng cáo trên Internet và doanh thu tăng 15% → bạn cũng làm được như vậy.” Mơ hồ ở “**thành công**”, ở giả định nhân quả (Internet mới là nguyên nhân?), và ở việc quán bạn có **giống** quán này không."
+        ],
+        ["Cách bẻ", "Với mỗi từ mấu chốt, hỏi “ý chính xác là gì?” trước khi đồng ý hay phản đối."]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "g5", "title": "Chặng 5 · Chặt chẽ với logic",
+   "desc": "Câu “nếu… thì”, “mọi/một số/hầu hết”: những lỗi nhỏ trong logic hình thức mà lời nói hằng ngày hay giấu.",
+   "blocks": [
+    {
+     "type": "section", "id": "g5-body", "title": "Chặt chẽ với logic — chín lỗi nhỏ mà lời nói hằng ngày hay giấu", "toc": "9 nguyên tắc logic hình thức",
+     "blocks": [
+      "{small|Chặng 5 · Mastering Logic}",
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Chặng cuối là logic hình thức: câu **“nếu… thì”** và các lượng từ **“không / một số / hầu hết / tất cả”**. Điểm chung của cả chín nguyên tắc: **đừng đọc một chiều thành hai chiều**. Vẽ vòng tròn khi lời nói bắt đầu mập mờ."
+      },
+      "Cả nhóm “nếu… thì” xoay quanh một bảng nhỏ đáng thuộc lòng. Từ “Nếu A thì B”, chỉ có **một** suy luận luôn đúng — cái ở dòng cuối:",
+      {
+       "type": "table", "sheet": true, "variants": ["compact"], "head": ["Từ “Nếu A thì B”, suy ra…", "Tên trong logic", "Có hợp lệ không?"],
+       "rows": [
+        ["Nếu B thì A", "khẳng định hậu thức", "**Không** — đảo chiều là sai"],
+        ["Nếu không A thì không B", "phủ định tiền kiện", "**Không** — sai"],
+        ["Nếu **không B** thì **không A**", "đảo đề (contrapositive)", "**Có** — luôn đúng"]
+       ]
+      },
+      {
+       "type": "entry", "id": "t42", "no": "Tip 42", "title": "Đừng đảo chiều “nếu… thì”", "alt": "affirming the consequent", "blocks": ["“Nếu A thì B” **không** bằng “Nếu B thì A”. Đảo chiều là lỗi *khẳng định hậu thức*."],
+       "slots": [
+        ["Ví dụ", "“Nếu là tiền đô Mỹ thì màu xanh.” Thấy một vật màu xanh **không** suy ra nó là tiền Mỹ — cây thông, bút chì xanh, ếch Kermit cũng xanh."],
+        ["Nhớ", "Câu điều kiện chỉ đọc được **một chiều**: từ vòng trong (A) ra vòng ngoài (B), không đọc ngược lại."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t43", "no": "Tip 43", "title": "Suy luận hợp lệ duy nhất: đảo đề", "alt": "contrapositive", "blocks": ["Từ “Nếu A thì B”, thứ **duy nhất** luôn suy ra được là: “Nếu **không B** thì **không A**.”"],
+       "slots": [
+        ["Ví dụ", "“Nếu là tiền Mỹ thì màu xanh” ⇒ “Nếu **không xanh** thì **không phải** tiền Mỹ.” Đúng, vì màu xanh là một điều kiện *cần* của tiền Mỹ."],
+        ["Nhớ", "Đây là công cụ mạnh: muốn phủ nhận A, chỉ cần chứng minh B vắng mặt."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t44", "no": "Tip 44", "title": "Đừng phủ định tiền kiện", "alt": "denying the antecedent",
+       "blocks": ["“Nếu A thì B” **không** bằng “Nếu **không A** thì **không B**”. Kết cục B có thể đến từ nhiều nguyên nhân khác ngoài A."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Nếu chăm chỉ thì thành công.” Suy “không chăm chỉ → sẽ không thành công” là sai: người ta còn có thể thành công nhờ khéo léo, thông minh, hoặc may mắn."
+        ],
+        ["Nhớ", "Bác một nguyên nhân của B không bác được B — vì B nhiều đường tới."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t45", "no": "Tip 45", "title": "Một kết quả, nhiều con đường", "alt": "multiple sufficient causes", "blocks": ["“A dẫn tới B” không có nghĩa **chỉ** A mới dẫn tới B — C, D, E cũng có thể cùng dẫn tới B."],
+       "slots": [
+        ["Ví dụ", "“Làm rơi trứng thì trứng vỡ” — nhưng trứng cũng vỡ vì bị bóp, bị vật khác rơi trúng. Thấy trứng vỡ không suy ra “ắt do làm rơi”."],
+        ["Nhớ", "Đây là lý do sâu xa khiến khẳng định hậu thức sai: một B có thể có nhiều A."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t46", "no": "Tip 46", "title": "Điều kiện cần ≠ điều kiện đủ", "alt": "necessary vs sufficient",
+       "blocks": ["Điều kiện **cần** phải có thì sự việc mới xảy ra, nhưng một mình nó chưa chắc làm nó xảy ra. Điều kiện **đủ** thì một mình nó là chắc chắn đủ."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Cần nước để khoẻ” không có nghĩa “chỉ nước là đủ khoẻ”. “Tôi cho hamster uống nước mỗi ngày mà nó vẫn chết” — nước là **cần** nhưng chưa **đủ** (còn cần thức ăn)."
+        ],
+        ["Nhớ", "Đảo chiều một câu “nếu… thì” chính là lỗi biến điều kiện *cần* thành *đủ* một cách lén lút."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t47", "no": "Tip 47", "title": "“Nếu A thì B” ≠ “Chỉ A mới là B”", "alt": "if ≠ only if", "blocks": ["Câu điều kiện không tuyên bố tính độc quyền. “Nếu A thì B” không đồng nghĩa “chỉ A mới là B”."],
+       "slots": [
+        ["Ví dụ", "“Muốn làm salad ngon thì nên dùng cà chua” **không** có nghĩa chỉ cà chua mới làm nên salad ngon."],
+        ["Nhớ", "Chữ “chỉ / duy nhất” là một tuyên bố mạnh hơn hẳn — đừng tự thêm nó vào một câu điều kiện thường."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t48", "no": "Tip 48", "title": "“Mọi A là B” ≠ “Chỉ A mới là B”", "alt": "all ≠ only", "blocks": ["Tương tự cho lượng từ “mọi”. “Mọi A là B” không đồng nghĩa “chỉ A mới là B”."],
+       "slots": [
+        ["Ví dụ", "“Mọi con mèo đều là thú có vú” **không** có nghĩa “chỉ mèo mới là thú có vú” — chó, voi, người cũng là thú có vú."],
+        ["Nhớ", "“Mọi A là B” đặt A **nằm gọn trong** B; nó không nói gì về việc có những B khác ngoài A hay không."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t49", "no": "Tip 49", "title": "Không / một số / tất cả", "alt": "no-some-all",
+       "blocks": [
+        "Ba lượng từ, ba hình quan hệ: “**tất cả**” → bao hàm (vòng này nằm trong vòng kia); “**không**” → loại trừ (hai vòng tách rời); “**một số**” → giao nhau (hai vòng chồng một phần)."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Mọi mèo là thú có vú” = “Nếu là mèo thì là thú có vú” = “Chỉ thú có vú mới là mèo” = “Không con mèo nào không phải thú có vú” — cùng một quan hệ bao hàm, nhiều cách nói."
+        ],
+        ["Áp dụng", "Khi lời nói bắt đầu rối, **vẽ vòng tròn**: ngôn ngữ đời thường mơ hồ, hình vẽ thì không."]
+       ]
+      },
+      {
+       "type": "entry", "id": "t50", "no": "Tip 50", "title": "“Một số” đối xứng, “hầu hết” thì không", "alt": "reciprocality", "blocks": ["“**Một số**” có tính đối xứng (đảo lại vẫn đúng); “**hầu hết**” thì **không** nhất thiết."],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Một số bác sĩ là người giàu” ⇒ “một số người giàu là bác sĩ” (đúng). Nhưng “**hầu hết** bác sĩ giàu” **không** ⇒ “hầu hết người giàu là bác sĩ” — vì người giàu đông hơn bác sĩ rất nhiều."
+        ],
+        ["Nhớ", "Cũng nhớ: “một số” hàm ý thiểu số (dưới nửa), “hầu hết” hàm ý đa số (trên nửa)."]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "g6", "title": "Phụ lục",
+   "blocks": [
+    {
+     "type": "section", "id": "g6-body", "title": "Ngoài 50 nguyên tắc — ba bộ công cụ nữa từ phần phụ lục", "toc": "3 công cụ bổ trợ",
+     "blocks": [
+      "{small|Phụ lục · công cụ bổ trợ}",
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Cuốn sách còn vài phụ lục là **nội dung thật** (khác với phần đáp án và bài tập). Ba cái đáng mang theo nhất: phân biệt **suy diễn với giả định**, mười **kiểu loại suy**, và mười **cặp đánh đổi kinh điển**."
+      },
+      {
+       "type": "entry", "id": "t-inference", "no": "PL III", "title": "Suy diễn (inference) ≠ Giả định (assumption)", "alt": "improper inferences",
+       "blocks": [
+        "Hai thứ rất dễ lẫn. **Giả định** là tiền đề *ẩn phải có* thì lập luận mới đứng được (mắt xích còn thiếu). **Suy diễn** là phát biểu *rút ra được hợp lệ* từ lập luận. Điểm mấu chốt: “suy diễn hợp lệ” là cái thòng lọng **chặt hơn nhiều** so với “nhiều khả năng đúng”."
+       ],
+       "slots": [
+        [
+         "Ví dụ",
+         "“Mua sản phẩm chúng tôi — rẻ nhất thị trường.” **Giả định** (ẩn, buộc phải có): giá là yếu tố quyết định việc mua. **Suy diễn** (rút ra hợp lệ): các sản phẩm khác đắt hơn. Ngược lại, “trời mưa nhiều → bán ô tăng” chỉ là *nhiều khả năng đúng*, **không** phải suy diễn hợp lệ."
+        ],
+        [
+         "Áp dụng",
+         "Khi mổ xẻ lập luận, tách rõ “cái buộc phải ngầm tin để nó chạy” (giả định — chỗ để công) với “cái suy ra được từ nó” (suy diễn). Đừng nhận một suy diễn lỏng lẻo như thể nó chắc như logic."
+        ]
+       ]
+      },
+      {"type": "h3", "id": "pl-loaisuy", "text": "Mười kiểu loại suy (analogy)"},
+      "Loại suy là công cụ định rõ **quan hệ** giữa hai vật. Nhận diện được kiểu quan hệ giúp cả suy luận lẫn sáng tạo. Đây là bảng bổ trợ cho card *“So sánh & loại suy”* ở chặng 4.",
+      {
+       "type": "table", "sheet": true, "variants": ["compact"], "head": ["Kiểu", "Quan hệ", "Ví dụ"],
+       "rows": [
+        ["Đồng nghĩa", "nghĩa gần nhau", "GIÚP : HỖ TRỢ"],
+        ["Trái nghĩa", "nghĩa đối nhau", "LẠC QUAN : BI QUAN"],
+        ["Bộ phận–toàn thể", "phần nhỏ trong cái lớn", "CÀNH : CÂY"],
+        ["Bộ phận–bộ phận", "hai phần của hai chỉnh thể", "BÀN CHÂN : BÀN TAY"],
+        ["Nhân–quả", "cái gây ra ↔ kết quả", "LỬA : KHÓI"],
+        ["Mức độ", "tăng/giảm cường độ", "VUI : NGẤT NGÂY"],
+        ["Trình tự", "cái này nối tiếp cái kia", "XUÂN : HẠ"],
+        ["Chức năng", "dùng để làm gì", "KÉO : CẮT"],
+        ["Đặc tính", "tả bằng một nét nổi bật", "NHÀ SƯ : KHOAN DUNG"],
+        ["Liên tưởng", "gắn nhau theo quy ước", "PHÁP : THÁP EIFFEL"]
+       ]
+      },
+      {"type": "h3", "id": "pl-danhdoi", "text": "Mười cặp đánh đổi kinh điển"},
+      "Nhiều vấn đề lý luận thực chất là các **cặp đối cực** — được cái này thì bớt cái kia. Nhận ra đúng cặp đánh đổi giúp thấy nhanh cốt lõi của một tranh cãi (giống hai câu tục ngữ chỏi nhau: *“Do dự là hỏng việc”* vs *“Dục tốc bất đạt”*).",
+      {
+       "type": "table", "sheet": true, "variants": ["compact"], "head": ["Cặp đánh đổi", "Cốt lõi"],
+       "rows": [
+        ["**Rộng vs Sâu**", "Biết một ít của nhiều thứ, hay biết thật sâu một thứ? (đa dạng hoá đầu tư ↔ dồn một chỗ)"],
+        ["**Kiểm soát vs May rủi**", "Càng chủ động kiểm soát thì càng ít phó mặc may rủi. (tranh cãi “bẩm sinh ↔ nuôi dưỡng”)"],
+        ["**Cá nhân vs Tập thể**", "Đề cao quyền cá nhân có hy sinh quyền cộng đồng không? Hiến pháp nước nào cũng xoay quanh đây."],
+        ["**Cách làm vs Kết quả**", "Cùng đích nhưng khác đường, hoặc cùng đường mà chưa rõ đích. (means ↔ ends)"],
+        ["**Lượng vs Chất**", "Hiếm khi vừa nhiều vừa tốt: giá thấp → nhiều & kém; giá cao → tốt & ít."],
+        ["**Ngắn hạn vs Dài hạn**", "Đôi khi hai bên chỉ khác nhau ở *khung thời gian*, chứ không khác về đích."],
+        ["**Cụ thể vs Tổng quát**", "Thấy cây ↔ thấy rừng. Startup thắng nhờ ngách, lớn lên thì thành đa năng."],
+        ["**Chủ quan vs Khách quan**", "Cảm xúc ↔ logic, nghệ thuật ↔ khoa học — khó giữ cả hai cùng lúc."],
+        ["**Lý thuyết vs Thực hành**", "Học đường ↔ kinh nghiệm làm việc; cái này nhiều thường kéo theo cái kia ít."],
+        ["**Truyền thống vs Đổi mới**", "Quá khứ ↔ tương lai; giữ nếp cũ ↔ thay giá trị mới."]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "ket", "title": "Kết",
+   "blocks": [
+    {
+     "type": "section", "id": "s-ket", "title": "Năm câu hỏi mang theo sau khi gấp sách", "toc": "Năm câu hỏi mang theo",
+     "blocks": [
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Nếu quên hết 50 cái tên phía trên, năm câu hỏi này — mỗi câu ứng một chặng — vẫn đủ để giữ đầu óc bạn tỉnh táo trong gần như mọi tình huống."
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {"type": "h4", "text": "1 · Tôi có đang thấy quá ít không?"},
+          "Cái “nổi bật” với tôi lúc này có phải do mục tiêu, cảm xúc, kỳ vọng của tôi tô đậm lên không? **Phía còn lại** — góc nhìn khác, bằng chứng phản bác — nằm ở đâu?"
+         ]
+        },
+        {
+         "blocks": [
+          {"type": "h4", "text": "2 · Tôi đã mở đủ trước khi khép chưa?"},
+          "Tôi có đang chốt vội phương án đầu tiên nghe được không? Đã bày ra **2–3 lựa chọn** (và 2–3 **mục tiêu**) khác nhau, tách pha sáng tạo khỏi pha đánh giá chưa?"
+         ]
+        },
+        {
+         "blocks": [
+          {"type": "h4", "text": "3 · Chi phí đã bỏ có đang lái tôi không?"},
+          "Tôi có đang “ném tiền tốt theo tiền xấu” chỉ vì tiếc công của đã bỏ ra không? Chỉ chi phí và lợi ích **phía trước** mới được quyền quyết định."
+         ]
+        },
+        {
+         "blocks": [
+          {"type": "h4", "text": "4 · Giả định ẩn ở đây là gì?"},
+          "Lấy **Kết luận − Bằng chứng**: cái keo ngầm nối chúng là gì, và nó có vững không? Nhất là coi chừng lẫn **nhân với quả** và **tương quan với nhân quả**."
+         ]
+        },
+        {
+         "blocks": [
+          {"type": "h4", "text": "5 · Tôi có đang đọc ngược một chiều?"},
+          "“Nếu A thì B” không phải “nếu B thì A”; “mọi A là B” không phải “chỉ A là B”. Khi lời nói rối, **vẽ vòng tròn** ra cho chắc."
+         ]
+        },
+        {
+         "blocks": [
+          {"type": "h4", "text": "Sợi chỉ đỏ xuyên suốt"},
+          "Cả năm câu chỉ là một việc: **cố tình nhìn ra phần mình đang bỏ sót**. Tư duy rõ ràng không phải nghĩ nhanh hơn, mà là nghĩ *rộng hơn một cách có kỷ luật*."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout", "kind": "note", "title": "Về bản diễn giải này",
+       "blocks": [
+        "Diễn giải và sắp xếp lại từ cuốn **“{en|The Little Blue Reasoning Book: 50 Powerful Principles for Clear and Effective Thinking}”** của **Brandon Royal** (Maven Publishing, 2010). Bản gốc trình bày 50 “reasoning tips” theo năm chương; trang này giữ đủ toàn bộ 50 nguyên tắc — cơ chế, ví dụ và cách áp dụng — nhưng **gom lại theo 5 chặng của một dòng suy nghĩ** và giải thích lại bằng lời cho dễ nắm.",
+        "Các ví dụ được viết lại hoặc rút gọn để minh hoạ cơ chế, **không sao chép nguyên văn**. Trang phục vụ mục đích học tư duy; nếu thấy hữu ích, hãy tìm đọc bản sách đầy đủ để ủng hộ tác giả và nhà xuất bản."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,625 @@
+{"format": "kit-content/1",
+ "blocks": [
+  {"type": "hero",
+   "eyebrow": ["Book summary", "James C. Scott, 1998"],
+   "title": "Seeing Like a State", "titleLang": "en", "vi": "Nhìn bằng mắt nhà nước",
+   "lead": "Nhà nước chỉ điều hành được thứ nó đọc được, nên nó rút rừng, đất, tên người, thành phố thành vài con số và ô vuông.",
+   "meta": {"readtime": true, "items": ["Nhà nước, dữ liệu và kế hoạch", "11 mục", "445 trang bản gốc"]}},
+  {"type": "tldr",
+   "big": "Kế hoạch hỏng vì **nó phá đúng thứ tri thức thực hành tại chỗ (mētis) mà mọi trật tự đang chạy được đều dựa vào**.",
+   "items": [
+    "Phép đơn giản hoá ấy là công cụ thường ngày của cả phúc lợi lẫn áp bức.",
+    "Nó thành thảm hoạ khi đi cùng niềm tin mù quáng vào thiết kế “khoa học”, một nhà nước sẵn sàng cưỡng ép và một xã hội hết sức chống lại."
+   ]},
+  {"type": "defs",
+   "items": [
+    ["Bản gốc", "{en|Seeing Like a State: How Certain Schemes to Improve the Human Condition Have Failed}"],
+    ["Tác giả", "James C. Scott"],
+    ["Xuất bản", "Yale University Press, 1998"],
+    ["Độ dài", "445 trang, đọc sách gốc ≈ 11 giờ 10 phút"],
+    [
+     "Trang này",
+     "Ít hơn khoảng 20 lần. Giữ đủ các ca, vì mỗi ca thêm một mảnh của lập luận. Bỏ: phần chú thích (tr. 359–432), lịch sử chi tiết Liên Xô và Lenin, Chandigarh, ca Ethiopia, các ví dụ thứ hai của cùng một ý."
+    ]
+   ]},
+  {"type": "section", "id": "tong-quan", "title": "Tổng quan",
+   "blocks": [
+    {"type": "h3", "text": "Mạch lập luận", "tocSkip": true},
+    {"type": "flow", "arrows": true,
+     "items": [
+      {"title": "Điểm xuất phát",
+       "blocks": [{"type": "inline", "text": "**[Đọc được](#ch-1)**. Muốn đếm, thu thuế, điều hành, nhà nước phải đơn giản hoá thực tế."}]},
+      {"title": "Nhưng bản đồ không chỉ ghi",
+       "blocks": [{"type": "inline", "text": "**[Bản đồ đổi lãnh thổ](#ch-2)**. Có quyền lực sau lưng, phép đơn giản hoá ép thực tế giống nó."}]},
+      {"title": "Thêm niềm tin và quyền lực",
+       "blocks": [{"type": "inline", "text": "**[Bốn điều kiện](#ch-4)**. Đủ bản đồ, ý thức hệ, cưỡng ép và xã hội kiệt sức thì thành thảm hoạ."}]},
+      {"title": "Kiểm bằng các ca",
+       "blocks": [{"type": "inline", "text": "**[Thành phố, nông thôn, ruộng](#ch-5)**. Brasília, tập thể hoá, làng ujamaa, nông nghiệp một loài."}]},
+      {"title": "Vì sao hỏng",
+       "blocks": [{"type": "inline", "text": "**[Mētis](#ch-10)**. Kế hoạch chính thức sống nhờ tri thức không viết ra được."}]},
+      {"title": "Vậy khi buộc phải can thiệp",
+       "blocks": [{"type": "inline", "text": "**[Bốn quy tắc](#ch-11)**. Bước nhỏ, đảo ngược được, chờ bất ngờ, chừa chỗ cho người."}]}
+     ]},
+    {"type": "h3", "text": "Các mục", "tocSkip": true},
+    {"type": "mount", "name": "index", "label": "Sections by part", "attrs": {"style": "--k-index-reserve: 230px; --k-index-reserve-narrow: 460px"}}
+   ]},
+  {"type": "part", "id": "part-legible", "title": "Đọc được",
+   "desc": "Muốn đếm, thu thuế, điều hành, nhà nước phải đơn giản hoá thực tế. Có quyền lực sau lưng, phép đơn giản hoá ép thực tế giống nó.",
+   "blocks": [
+    {"type": "section", "id": "ch-1", "title": "Rừng tính toán: đo gì thì thấy nấy", "toc": "Rừng tính toán",
+     "blocks": [
+      {"type": "p", "class": "k-muted", "text": "Mục 1 · Chương 1"},
+      {"type": "p", "class": "k-lead", "text": "Người quản lý chỉ thấy thứ mình đo; phần không đo vẫn đang giữ cho hệ thống sống."},
+      {"type": "slots",
+       "items": [
+        {"label": "Ý chính", "key": true,
+         "blocks": ["Làm cho đọc được nghĩa là cắt thực tế xuống còn vài thứ đếm được. Thứ được nhìn rõ thì quản được; thứ bị cắt đi không biến mất, nó chỉ không còn ai trông."]},
+        [
+         "Lập luận",
+         [
+          "Scott bắt đầu từ một câu hỏi nhỏ: vì sao nhà nước nào cũng khó chịu với dân du mục, dân du canh, người không chỗ ở cố định? Vì nhà nước tiền hiện đại gần như mù. Nó không biết ai có gì, ở đâu, bao nhiêu. Muốn thu thuế, bắt lính, dẹp loạn, nó phải biến xã hội thành bảng biểu.",
+          {"type": "defs",
+           "items": [
+            [
+             "Đọc được",
+             "({en|legibility}) Xã hội hay tự nhiên được sắp xếp sao cho người ở trung tâm đếm, so, ra lệnh được mà không cần hiểu chuyện tại chỗ."
+            ],
+            ["Đơn giản hoá mỏng", "({en|thin simplification}) Bản mô tả chỉ giữ vài thuộc tính phục vụ một mục đích, bỏ hết phần còn lại."]
+           ]},
+          "Rừng là ca mẫu, và Scott dùng nó làm ẩn dụ cho cả cuốn sách."
+         ]
+        ],
+        [
+         "Ví dụ then chốt",
+         [
+          "Phổ và Sachsen, khoảng 1765–1800. Với ngân khố, rừng chỉ là doanh thu gỗ. Các nhà toán học tính thể tích gỗ bán được của một “cây chuẩn” (*Normalbaum*) theo cỡ và tuổi, rồi lập bảng. Sau đó người ta làm rừng thật giống bảng: dọn bụi, trồng một loài, thường là vân sam Na Uy, cùng tuổi, thẳng hàng.",
+          "Vòng trồng đầu lãi lớn. Tới vòng thứ hai, rừng thuần loài thoái hoá: đất kiệt, sâu bệnh, cây yếu. Một nguồn Scott dẫn ghi hai, ba thế hệ vân sam thuần làm mất 20–30% sản lượng. Hậu quả mất khoảng một thế kỷ mới lộ rõ.",
+          {"type": "viz", "id": "fig-forest", "label": "Diagram", "title": "Cùng một khu rừng, hai cách nhìn",
+           "texts": {"l0": "Người dân thấy:", "l1": "củi, lá, quả, thuốc, chỗ chăn thả, thú săn, nấm, bụi giữ đất", "r0": "Bảng tính thấy:",
+            "r1": "m³ gỗ bán được theo cỡ và tuổi cây"},
+           "caption": "Phần bị cắt khỏi bảng (bụi, nấm, côn trùng, đất) chính là phần nuôi rừng. Thất bại đến chậm, nên lúc vòng đầu thắng lớn không ai thấy nó.",
+           "alt": "Hai khu rừng nhìn từ trên xuống. Rừng tự nhiên: cây to nhỏ khác loài, có bụi rậm; người dân thấy ở đó củi, lá, quả, thuốc, chỗ chăn thả, thú săn, nấm và bụi giữ đất. Rừng tính toán: mười sáu cây giống hệt xếp lưới bốn nhân bốn; bảng tính chỉ thấy thể tích gỗ bán được. Rừng tính toán lãi lớn ở vòng trồng đầu, mất 20 đến 30 phần trăm sản lượng sau hai ba thế hệ."},
+          "Tiếng Đức có thêm từ *Waldsterben*, “rừng chết”, cho những ca nặng nhất. Người dân cũng mất: cây có giá thành “gỗ”, cây cạnh tranh thành “cây tạp”; củi, chỗ chăn thả, thú săn biến mất khỏi khu rừng chỉ còn một loài."
+         ]
+        ],
+        [
+         "Dùng vào đâu",
+         [
+          {"type": "ul",
+           "items": [
+            "**Khi chọn KPI cho dashboard hay hàm mục tiêu cho mô hình:** Viết ra những gì chỉ số không thấy (bụi rậm và đất của hệ thống), rồi đặt cạnh nó ít nhất một chỉ số chậm như tỉ lệ giữ chân hay khiếu nại.",
+            "**Khi đánh giá một mô hình gợi ý hay một chính sách:** Cửa sổ đánh giá phải dài hơn chu kỳ phản hồi. A/B test một tuần không thấy được “vòng trồng thứ hai”."
+           ]}
+         ]
+        ],
+        [
+         "Giới hạn",
+         "Rừng chết ở Đức thập niên 1980 có nhiều nguyên nhân, trong đó có mưa axit; Scott dùng từ này cho các ca rừng thuần loài suy thoái, đừng đọc thành một nguyên nhân duy nhất. Rừng ở đây là ẩn dụ: nó cho thấy cơ chế, chưa chứng minh mọi phép đơn giản hoá đều hỏng như thế."
+        ]
+       ]},
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/seeing-like-a-state.html"}}
+     ]},
+    {"type": "section", "id": "ch-2", "title": "Đơn vị đo, địa chính và thuế cửa sổ", "toc": "Đo, đất, thuế",
+     "blocks": [
+      {"type": "p", "class": "k-muted", "text": "Mục 2 · Chương 1"},
+      {"type": "p", "class": "k-lead", "text": "Cách đo và ghi sổ tại chỗ rất hợp lý với người trong cuộc, nhưng người ngoài không đọc được."},
+      {"type": "slots",
+       "items": [
+        {"label": "Ý chính", "key": true,
+         "blocks": ["Mỗi cách đo, mỗi cuốn sổ là một phép chọn: làm rõ thứ trung tâm cần, xoá thứ người tại chỗ cần. Khi được dùng để thu thuế hay chia quyền, nó còn đổi luôn cái nó đo."]},
+        [
+         "Lập luận",
+         [
+          "Trước hệ mét, đơn vị đo gắn với việc đang làm. Dây được đo bằng khoảng từ ngón cái tới khuỷu tay, vì người ta quấn dây như thế. “Đủ mưa” nghĩa là đủ cho cây đang trồng. Mỗi vùng một cái giạ, và cỡ cái giạ là chuyện tranh chấp: theo sử gia Witold Kula, cái giạ dùng thu tô ở Pháp to thêm một phần ba từ 1674 tới 1716. Hệ mét, do Cách mạng Pháp và nhà nước Napoléon áp đặt, làm mọi thứ so được với nhau: lợi cho buôn bán, cho thuế, cho bình đẳng trước luật. Cái giá là mất nghĩa tại chỗ.",
+          "Đất cũng vậy. Quyền dùng đất ở làng thường chồng lớp: người này cày, người kia mót lúa, cả làng chăn thả sau mùa gặt. Bản đồ địa chính thay tất cả bằng một chủ, một thửa, một mức thuế."
+         ]
+        ],
+        [
+         "Ví dụ then chốt",
+         [
+          "Làng Novoselok, Nga, trước cải cách ruộng đất Stolypin đầu thế kỷ 20. Mỗi hộ có tới 10–15 mảnh ruộng rải khắp mọi vùng sinh thái của làng; Scott gọi đó là “một mẫu đại diện” các vùng đất và vi khí hậu. Cách chia ấy rải rủi ro của từng hộ. Đất được chia lại khi hộ đông lên hay ít đi. Người đo địa chính nhìn vào thì chóng mặt; giấc mơ của quan chức là gom thành trang trại liền khối, mỗi hộ một chủ, một sổ.",
+          {"type": "viz", "id": "fig-strip", "label": "Diagram", "title": "Ruộng của ba hộ, trước và sau khi gom thửa",
+           "texts": {"before": "Trước: mỗi hộ có dải ở mọi vùng", "after": "Sau: mỗi hộ một khối, một sổ"},
+           "caption": "Chia dải theo vùng là lấy mẫu phân tầng để chia rủi ro. Bản đồ gọn hơn thì rủi ro dồn vào từng hộ.",
+           "alt": "Sơ đồ minh hoạ, không phải bản đồ thật. Trên: trước cải cách, ba hộ A, B, C mỗi hộ có dải ruộng ở cả ba vùng đất cao, đất trũng, đồng cỏ. Dưới: sau khi gom thửa, mỗi hộ một khối liền nằm trọn trong một vùng; năm hạn hộ A mất mùa, năm lụt hộ B mất mùa."},
+          "Thuế cửa ra vào và cửa sổ ở Pháp, đặt thời Đốc chính (1795–1799), tới 1917 mới bỏ. Người đặt thuế đoán số cửa tỉ lệ với cỡ nhà, nên nhân viên thuế chỉ cần đứng ngoài đường mà đếm. Dân xây và sửa nhà cho ít lỗ cửa nhất. Theo Scott, hậu quả với sức khoẻ nông dân kéo dài hơn một thế kỷ.",
+          "Scott gọi đây là “nguyên lý Heisenberg của thuế”: phép đo đổi vật được đo. Đây là cùng một hiện tượng với luật Goodhart, đã giảng ở [trang thực nghiệm và suy luận nhân quả](https://vudat081299.github.io/pages/experimentation-causal-inference.html#s-oec)."
+         ]
+        ],
+        [
+         "Dùng vào đâu",
+         [
+          {"type": "ul",
+           "items": [
+            "**Khi thiết kế schema, ở môn Quản trị dữ liệu hay trong dự án:** Mỗi enum, mỗi đơn vị quy đổi là một quyết định bỏ thông tin. Ghi vào data dictionary trường đó bỏ gì (ô “Khác” gom những gì, đơn vị gốc là gì) để người sau không tưởng nó đầy đủ.",
+            "**Khi một chỉ số sắp thành căn cứ thưởng phạt hay chấm điểm:** Đoán trước người bị đo sẽ “bít cửa sổ” thế nào, và theo dõi song song một thước đo khó lách."
+           ]}
+         ]
+        ],
+        [
+         "Giới hạn",
+         "Đo lường tại chỗ cũng là chỗ kẻ mạnh tại chỗ gian lận: cái giạ to dần chính là tô tăng ngầm. Chuẩn hoá đo lường bảo vệ người yếu. Scott có kể điều này nhưng ít đặt nó lên cân với cái mất."
+        ]
+       ]},
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/seeing-like-a-state.html"}}
+     ]},
+    {"type": "section", "id": "ch-3", "title": "Làm cho con người đọc được", "toc": "Họ, tuổi, phố",
+     "blocks": [
+      {"type": "p", "class": "k-muted", "text": "Mục 3 · Chương 2"},
+      {"type": "p", "class": "k-lead", "text": "Họ cố định, tuổi chính xác, phố thẳng, điều tra dân số: cùng một việc là làm cho dân đếm được."},
+      {"type": "slots",
+       "items": [
+        {"label": "Ý chính", "key": true,
+         "blocks": ["Con người cũng được đơn giản hoá như rừng. Cùng một công cụ vừa là nền của quyền công dân và phúc lợi, vừa là công cụ để vây bắt."]},
+        [
+         "Lập luận",
+         [
+          "Họ cố định phần lớn do nhà nước đặt ra: thuế, lính, toà án cần biết ai là ai. Tuổi chính xác cũng vậy. Trong cuộc điều tra *catasto* của Florence năm 1427, người dân khai tuổi tròn 5, 10 năm, vì ở làng biết “con cả”, “con út” là đủ. Nhà nước thì cần đúng tuổi, vì 18 là tuổi chịu thuế và đi lính, quá 60 thì hết thuế thân. Kết quả: số người khai ngay dưới 18 và ngay trên 60 đông bất thường.",
+          {"type": "table", "sheet": true,
+           "head": ["", "Khó đọc", "Dễ đọc"],
+           "rows": [
+            [{"text": "Nơi ở", "th": true}, "Trại du mục, du canh", "Làng cố định, đồn điền"],
+            [{"text": "Thành phố", "th": true}, "Phố cổ tự mọc (medina Damascus)", "Thành phố lưới (Chicago, Brasília)"],
+            [{"text": "Đất", "th": true}, "Đất chung, sổ làng", "Sở hữu tư nhân, địa chính quốc gia"],
+            [{"text": "Danh tính", "th": true}, "Tên theo tục địa phương", "Họ cố định, căn cước, hộ chiếu"]
+           ],
+           "caption": "Khó đọc và dễ đọc với nhà nước (rút từ bảng của Scott)"},
+          {"type": "quote",
+           "text": "Chúng thiết yếu cho phúc lợi và tự do của ta, cũng như cho mưu đồ của một kẻ muốn làm chuyên chế hiện đại.",
+           "by": "Scott, phần Mở đầu, nói về các phép đơn giản hoá của nhà nước (dịch)"}
+         ]
+        ],
+        [
+         "Ví dụ then chốt",
+         [
+          "Philippines, sắc lệnh ngày 21/11/1849 của Toàn quyền Narciso Clavería. Dân dùng tên thánh lấy từ một nhóm nhỏ, nên sổ sách “lẫn lộn”. Giải pháp là một cuốn danh mục họ xếp theo vần chữ cái; mỗi viên chức địa phương được phát một số trang. Kết quả là cả thị trấn mang họ bắt đầu bằng cùng một chữ, và ở vùng ít người di cư dấu vết ấy vẫn trải trên bản đồ hơn 150 năm sau.",
+          "Paris thời Haussmann, 1853–1869. Đại lộ thẳng, rộng mang lại không khí, vệ sinh, giao thông, và an ninh: chiến luỹ đã dựng lên chín lần trong 25 năm trước 1851, nên thành phố mới được thiết kế trước hết để chống nổi dậy.",
+          "Mặt tối của cùng công cụ: tháng 5/1941, ở Amsterdam dưới sự chiếm đóng của Đức, bản đồ “phân bố người Do Thái” được lập từ sổ đăng ký dân, mỗi chấm mười người. Khoảng 65,000 người bị trục xuất."
+         ]
+        ],
+        [
+         "Dùng vào đâu",
+         [
+          {"type": "ul",
+           "items": [
+            "**Khi làm sạch dữ liệu khảo sát hay hồ sơ:** Vẽ histogram theo từng giá trị trước khi tin. Dồn đống ở số tròn hay ngay dưới một ngưỡng (tuổi 17, thu nhập ngay dưới mức chịu thuế) nghĩa là người khai đang trả lời luật, không trả lời câu hỏi.",
+            "**Khi thiết kế định danh khách hàng cho một sản phẩm:** Cùng một khoá giúp phục vụ đúng người và giúp theo dõi họ. Chốt từ đầu: gộp những bản ghi nào, ai được tra, giữ bao lâu."
+           ]}
+         ]
+        ],
+        [
+         "Giới hạn",
+         "J. Bradford DeLong (“Perhaps. And Sometimes.”, Cato Unbound, 2010) dẫn ca hoàng đế Justinian năm 542: ở vùng nhà nước không đọc được, địa chủ lớn thuê lính của triều đình làm tay chân riêng để ép tá điền. Chỗ không đọc được chưa chắc là tự do; đọc được có thể là cách người yếu được luật bảo vệ. Scott thừa nhận điều này trên nguyên tắc, nhưng các ca trong sách gần như chỉ kể chiều ngược lại."
+        ]
+       ]},
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/seeing-like-a-state.html"}}
+     ]}
+   ]},
+  {"type": "part", "id": "part-disaster", "title": "Bốn điều kiện, và các ca",
+   "desc": "Đủ bản đồ, ý thức hệ, cưỡng ép và xã hội kiệt sức thì thành thảm hoạ. Brasília, tập thể hoá, làng ujamaa, nông nghiệp một loài.",
+   "blocks": [
+    {"type": "section", "id": "ch-4", "title": "Hiện đại cao và bốn điều kiện của thảm hoạ", "toc": "Bốn điều kiện",
+     "blocks": [
+      {"type": "p", "class": "k-muted", "text": "Mục 4 · Chương 3"},
+      {"type": "p", "class": "k-lead", "text": "Đơn giản hoá chỉ thành thảm hoạ khi có đủ bản đồ, niềm tin, quyền lực, và không ai chống lại."},
+      {"type": "slots",
+       "items": [
+        {"label": "Ý chính", "key": true,
+         "blocks": ["Thiếu một trong bốn điều kiện thì có kế hoạch tồi, chưa có thảm hoạ toàn diện. Cái nguy không nằm ở việc lập kế hoạch, mà ở kế hoạch không ai cản được."]},
+        [
+         "Lập luận",
+         [
+          {"type": "defs",
+           "items": [
+            [
+             "Hiện đại cao",
+             "({en|high modernism}) Niềm tin “cơ bắp” vào tiến bộ kỹ thuật, chế ngự tự nhiên (kể cả bản tính người) và thiết kế trật tự xã hội theo lý trí. Nó mượn uy tín của khoa học nhưng không hoài nghi như khoa học."
+            ]
+           ]},
+          "Đỉnh cao của nó là nền kinh tế huy động thời chiến của Đức trong Thế chiến I, cộng với cách Frederick Taylor chia lao động nhà máy thành từng động tác. Nó có mặt cả bên trái lẫn bên phải: Scott kể Le Corbusier, Walther Rathenau, Robert Moses, Lenin, Nyerere. Người theo nó có hai thói quen. Họ nhìn trật tự bằng mắt: thẳng hàng, đều ô nghĩa là hiệu quả. Và khi kế hoạch lớn vấp, họ lui về **thu nhỏ**: làng mẫu, thành phố mẫu, trang trại trình diễn, nơi kiểm soát được mọi biến.",
+          {"type": "quote", "text": "Cả bốn đều cần thì mới thành một thảm hoạ toàn diện.", "by": "Scott, phần Mở đầu (dịch)"},
+          {"type": "viz", "id": "fig-four", "label": "Diagram", "title": "Bốn điều kiện cùng đổ về một ô",
+           "caption": "Ô đầu tiên là công cụ thường ngày của mọi nhà nước. Ba ô sau mới biến nó thành vũ khí, và ô cuối là thứ duy nhất người bị ảnh hưởng tự giữ được.",
+           "alt": "Bốn điều kiện cùng đổ về một ô thảm hoạ toàn diện. Sắp xếp hành chính cho năng lực. Ý thức hệ hiện đại cao cho ý muốn. Nhà nước độc đoán cho quyết tâm. Xã hội dân sự kiệt sức cho mặt bằng trống. Phải đủ cả bốn."}
+         ]
+        ],
+        [
+         "Ví dụ then chốt",
+         [
+          "Chương này dựng khung; các ca ở mục 5–9 là phép thử. Đặt cạnh nhau, chúng cho thấy điều kiện thứ tư quyết định mức thiệt hại. Scott dẫn Amartya Sen cho cùng ý: nạn đói hiếm xảy ra nơi có báo chí tự do và bầu cử, vì ở đó cái đói được nói ra và người cầm quyền phải trả giá.",
+          {"type": "table", "sheet": true,
+           "head": ["Ca", "Xã hội còn chống được?", "Kết cục"],
+           "rows": [
+            [{"text": "Brasília", "th": true}, "Có: bầu cử cạnh tranh, người nghèo tổ chức đòi đất", "Thành phố khác bản vẽ, không thảm hoạ"],
+            [{"text": "Tanzania", "th": true}, "Yếu: nhà nước một đảng, ít kênh phản đối", "Thất bại kinh tế và sinh thái"],
+            [{"text": "Liên Xô", "th": true}, "Không: nội chiến và trấn áp đã bẻ gãy", "Nạn đói, nông nghiệp trì trệ nửa thế kỷ"]
+           ],
+           "caption": "Ba ca, cùng ý thức hệ, khác điều kiện thứ tư"}
+         ]
+        ],
+        [
+         "Dùng vào đâu",
+         [
+          {"type": "ul",
+           "items": [
+            "**Nếu đề tài luận văn là hệ hỗ trợ ra quyết định cho một tổ chức lớn:** Kiểm điều kiện thứ tư: người bị hệ chấm điểm có kênh khiếu nại, sửa dữ liệu sai về mình, hay từ chối không? Không có thì đó là rủi ro chính, lớn hơn độ chính xác của mô hình.",
+            "**Khi thấy mình thích một kiến trúc hay dashboard vì nó gọn:** Hỏi nó gọn vì chạy tốt hay vì thẳng hàng. Gọn trên sơ đồ là thẩm mỹ hiện đại cao, chưa phải bằng chứng."
+           ]}
+         ]
+        ],
+        [
+         "Giới hạn",
+         "Scott Alexander (Slate Star Codex, 2017) cho rằng Scott gần như tự nhận đã “xếp sẵn xúc xắc”: sách chọn toàn ca thất bại, trong khi quy hoạch vệ sinh đô thị và nông nghiệp khoa học như Cách mạng Xanh đã cứu hàng triệu người. Bốn điều kiện cũng được rút ra từ vài ca sau khi đã biết kết cục, nên khó kiểm định: chưa có cách đo trước xã hội “kiệt sức” tới đâu thì đủ."
+        ]
+       ]},
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/seeing-like-a-state.html"}}
+     ]},
+    {"type": "section", "id": "ch-5", "title": "Thành phố vẽ từ trên cao: Brasília", "toc": "Brasília",
+     "blocks": [
+      {"type": "p", "class": "k-muted", "text": "Mục 5 · Chương 4"},
+      {"type": "p", "class": "k-lead", "text": "Thành phố quy hoạch đẹp trên bản vẽ nhưng mất đời sống phố; phần sống được là phần không ai vẽ."},
+      {"type": "slots",
+       "items": [
+        {"label": "Ý chính", "key": true,
+         "blocks": ["Trật tự nhìn thấy (hình học, mỗi khu một chức năng) khác trật tự trải nghiệm (phố đông, dùng lẫn). Quy hoạch hiện đại cao tối ưu cái thứ nhất và giết cái thứ hai."]},
+        [
+         "Lập luận",
+         [
+          "Le Corbusier muốn xoá phố cổ, coi thành phố là cỗ máy: tách nơi ở, nơi làm, nơi chơi, đường xe, và thiết kế tất cả từ một bàn vẽ. Phần lớn đồ án của ông không được xây, nhưng học thuyết của ông, qua hội kiến trúc sư CIAM, định hình quy hoạch hiện đại.",
+          "Jane Jacobs ({en|*The Death and Life of Great American Cities*}, 1961) là phản đề. Phố an toàn cần ranh giới công tư rõ, “mắt trên phố” và người qua lại suốt ngày. Trật tự ấy đến từ dùng lẫn: cửa hàng, nhà ở, quán xá chen nhau. Khu phố đa dạng cũng bền hơn trước suy thoái, như rừng hỗn giao bền hơn rừng một loài."
+         ]
+        ],
+        [
+         "Ví dụ then chốt",
+         [
+          "Tổng thống Kubitschek hứa “năm mươi năm tiến bộ trong năm năm”. Năm 1957 Lúcio Costa thắng cuộc thi thiết kế thủ đô mới bằng vài phác thảo, Oscar Niemeyer lo các công trình; cả hai theo học thuyết Le Corbusier. Thành phố mọc trên đất trống ở cao nguyên trung tâm.",
+          "Brasília không có góc phố, quảng trường nhỏ, quán vỉa hè; chỉ có không gian công cộng chính thức như sân vận động, nhà hát. Cư dân đời đầu đặt ra một bệnh giễu: *brasilite*, nỗi trống trải khi thiếu đời sống ngoài trời của các thành phố Brazil khác.",
+          "Hơn 60,000 thợ xây được giả định sẽ xây xong rồi lặng lẽ rời đi. Họ ở lại, dựng nhà trên đất chiếm, tổ chức đòi đất và dịch vụ, và được nghe vì có phiếu bầu. Tới 1980, 75% dân Brasília sống ở những khu không có trong kế hoạch, còn thành phố quy hoạch chưa đạt nửa số dân dự kiến 557,000.",
+          "Le Corbusier tự xây được Chandigarh, thủ phủ bang Punjab của Ấn Độ; kết cục cũng là một thành phố tự mọc ở rìa, trái hẳn trật tự ở giữa."
+         ]
+        ],
+        [
+         "Dùng vào đâu",
+         [
+          {"type": "ul",
+           "items": [
+            "**Khi thiết kế app hay dashboard cho dự án khởi nghiệp:** Chấm thiết kế bằng cách người dùng thật đi qua nó (event log, phỏng vấn), không bằng độ gọn của wireframe. Lối tắt người dùng tự tạo, như khu tự mọc quanh Brasília, là dữ liệu về nhu cầu thật.",
+            "**Khi chọn giữa module sạch và hệ chồng chức năng:** Đừng mặc định cái sạch hơn là tốt hơn; hỏi cái nào còn chạy khi một phần hỏng."
+           ]}
+         ]
+        ],
+        [
+         "Giới hạn",
+         "Brasília vẫn làm được việc của một thủ đô. Phố cổ “sống động” cũng từng chật, thiếu cống, bệnh tật; Scott Alexander nhắc rằng chính Scott thừa nhận dân phố cũ tuổi thọ thấp, chết vì dịch tả. Jacobs viết về đô thị Mỹ giữa thế kỷ 20; không phải trật tự tự phát nào cũng tốt."
+        ]
+       ]},
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/seeing-like-a-state.html"}}
+     ]},
+    {"type": "section", "id": "ch-6", "title": "Đảng tiên phong: kỹ sư hay bà đỡ", "toc": "Đảng tiên phong",
+     "blocks": [
+      {"type": "p", "class": "k-muted", "text": "Mục 6 · Chương 5"},
+      {"type": "p", "class": "k-lead", "text": "Cùng một khuôn áp vào chính trị: Lenin muốn chỉ huy cách mạng như kỹ sư, Luxemburg coi nó như ca sinh nở."},
+      {"type": "slots",
+       "items": [
+        {"label": "Ý chính", "key": true,
+         "blocks": ["Một phong trào xã hội cũng là hệ phức tạp. Người lập kế hoạch tin mình biết hết sẽ coi sáng kiến của số đông là nhiễu."]},
+        [
+         "Lập luận",
+         "Trong *Làm gì?* (1902), Lenin xếp đảng vào vai thầy giáo và sĩ quan: công nhân tự mình chỉ đòi lương, đảng phải nâng họ lên ý thức chính trị và điều quân. Sau 1917 ông ca ngợi Taylor và kinh tế thời chiến Đức. Rosa Luxemburg phản bác: đảng là thầy thuốc và bà đỡ, không phải tổng tham mưu; cách làm cách mạng tạo ra chính giai cấp công nhân, nên sức tự phát của họ không thể bị đúc theo khuôn."
+        ],
+        [
+         "Ví dụ then chốt",
+         "Theo Scott, cách mạng 1917 gần như không do đảng tiên phong làm ra. Công nhân tự chiếm nhà máy và chính quyền thành phố; Bolshevik giỏi ở chỗ nắm lấy cuộc cách mạng đã xảy ra. Hannah Arendt tóm lại: họ thấy quyền lực nằm ngoài đường và nhặt lên. Một tháng trước Cách mạng Tháng Hai, chính Lenin còn viết thế hệ ông có thể không kịp thấy trận quyết định."
+        ],
+        [
+         "Dùng vào đâu",
+         [
+          {"type": "ul",
+           "items": ["**Khi viết lại lịch sử một dự án thành công:** Tách phần kế hoạch thật sự quyết định khỏi phần mình chỉ nắm được sau khi nó đã xảy ra. Bài học rút sai sẽ thành kế hoạch sai cho lần sau."]}
+         ]
+        ],
+        [
+         "Giới hạn",
+         "Chương này dựa gần như hoàn toàn vào văn bản của Lenin và Luxemburg, không có dữ liệu. Nó cho thấy khuôn hiện đại cao không chỉ nằm ở bản vẽ vật chất, nhưng không thêm cơ chế mới."
+        ]
+       ]},
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/seeing-like-a-state.html"}}
+     ]},
+    {"type": "section", "id": "ch-7", "title": "Tập thể hoá Xô viết, giấc mơ tư bản", "toc": "Tập thể hoá",
+     "blocks": [
+      {"type": "p", "class": "k-muted", "text": "Mục 7 · Chương 6"},
+      {"type": "p", "class": "k-lead", "text": "Nông trang khổng lồ là để thu thóc và kiểm soát; về sản xuất nó hỏng, và sống được nhờ phần phi chính thức."},
+      {"type": "slots",
+       "items": [
+        {"label": "Ý chính", "key": true,
+         "blocks": ["Đủ cả bốn điều kiện, kế hoạch vẫn thắng ở việc nhà nước cần (thu thóc, dẹp phản kháng) và thua ở việc nó hứa (ruộng năng suất cao). Trồng gì thì tập trung được cũng có quy luật."]},
+        [
+         "Lập luận",
+         [
+          "Giấc mơ trang trại công nghiệp không riêng gì phe xã hội chủ nghĩa. Năm 1918 Thomas Campbell lập ở Montana một trang trại lúa mì 95,000 mẫu Anh, gọi vốn như một công ty, tuyên bố làm nông là “90% kỹ thuật, 10% nông nghiệp”. Kỹ sư nông nghiệp Nga sang Mỹ hầu như đều ghé thăm. Tháng 12/1928, vài chuyên gia Mỹ lên kế hoạch cho một nông trường lúa mì Xô viết 500,000 mẫu Anh, từ bố trí ruộng tới lịch làm việc, trong hai tuần ở một phòng khách sạn Chicago.",
+          "Ở Liên Xô, tập thể hoá toàn diện từ mùa đông 1929–30 sinh ra từ cuộc chiến giành thóc với nông dân. Năm 1931 nhà nước thu khoảng 63% toàn bộ vụ mùa. Ở Velikie Luki, khi đề án 80,000 ha quá cồng kềnh, người ta chia nó thành 32 ô vuông bằng nhau trên bản đồ, mỗi ô một nông trang, không ngó tới làng, sông, đồi, đầm lầy.",
+          "Kết quả: Scott dẫn các ước tính người chết vì tập thể hoá và nạn đói theo sau từ 3–4 triệu tới hơn 20 triệu. Suốt nửa thế kỷ, năng suất nhiều cây trì trệ hoặc thấp hơn thập niên 1920. Hệ thống đứng được sáu mươi năm nhờ chợ đen, đổi chác và mảnh vườn riêng, như Brasília sống nhờ phần không có trong bản vẽ."
+         ]
+        ],
+        [
+         "Ví dụ then chốt",
+         [
+          {"type": "table", "sheet": true,
+           "head": ["", "Lúa mì", "Mâm xôi"],
+           "rows": [
+            [{"text": "Chăm sóc", "th": true}, "Gieo xong gần như để đó", "Cần đúng đất, tỉa mỗi năm"],
+            [{"text": "Thu hoạch", "th": true}, "Máy gặt đập một lượt", "Hái tay, nhiều đợt"],
+            [{"text": "Bảo quản", "th": true}, "Để lâu, ít hao", "Hỏng sau vài giờ nếu xếp chặt hay nóng"],
+            [{"text": "Ở Liên Xô", "th": true}, "Nông trang tập thể trồng được", "Đến từ mảnh vườn riêng của xã viên"]
+           ],
+           "caption": "Cây “vô sản” và cây “tiểu tư sản” (chữ của Scott)"},
+          "Việc chuẩn hoá được, chịu được thô bạo, ít cần phán đoán tại chỗ thì tập trung hoá làm tốt. Việc cần chăm từng chút, cần tốc độ và người có lợi ích trực tiếp thì không.",
+          "Một ca gần: hợp tác xã nông nghiệp miền Bắc Việt Nam. Những năm 1960, Bí thư Tỉnh uỷ Vĩnh Phúc Kim Ngọc cho khoán tới hộ; mô hình bị dừng và bị phê phán. Nhiều nơi nông dân vẫn lén khoán (“khoán chui”). Chỉ thị 100-CT/TW của Ban Bí thư (13/1/1981) mở rộng khoán sản phẩm đến nhóm lao động; Nghị quyết 10-NQ/TW của Bộ Chính trị (5/4/1988, “Khoán 10”) giao ruộng ổn định khoảng 15 năm và để hộ nhận khoán giữ khoảng 40% sản lượng khoán trở lên. Từ chỗ nhập lương thực, vài năm sau Việt Nam đã thành nước xuất khẩu gạo lớn.",
+          "Benedict Kerkvliet ({en|*The Power of Everyday Politics*}, 2005) lập luận hợp tác xã sụp từ bên trong: nông dân lặng lẽ làm trái từng chút một, và chính sách đi theo."
+         ]
+        ],
+        [
+         "Dùng vào đâu",
+         [
+          {"type": "ul",
+           "items": [
+            "**Khi chọn việc để tự động hoá hay đưa về một hệ trung tâm:** Xếp từng việc vào cột “lúa mì” (chuẩn, lặp, sai ít hại) hay “mâm xôi” (ngoại lệ nhiều, cần người có trách nhiệm tại chỗ). Tự động hoá cột đầu trước; cột sau thì làm công cụ hỗ trợ người, đừng thay họ.",
+            "**Khi một hệ thống “vẫn chạy” dù quy trình chính thức tệ:** Tìm phần phi chính thức đang gánh nó (bảng tính riêng, nhóm chat, người quen việc) trước khi thay hệ mới; xoá nó là xoá thứ đang giữ hệ sống."
+           ]}
+         ]
+        ],
+        [
+         "Giới hạn",
+         "Chính Scott viết thất bại của nông nghiệp Xô viết có nhiều nguyên nhân ngoài hiện đại cao: lý thuyết sai của Lysenko, ý riêng của Stalin, chiến tranh, thời tiết. Mục đích chính của tập thể hoá là thu thóc, nên đây là ca quyền lực nhiều hơn ca “tầm nhìn khoa học”."
+        ]
+       ]},
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/seeing-like-a-state.html"}}
+     ]},
+    {"type": "section", "id": "ch-8", "title": "Làng ujamaa ở Tanzania: thẩm mỹ và thu nhỏ", "toc": "Làng ujamaa",
+     "blocks": [
+      {"type": "p", "class": "k-muted", "text": "Mục 8 · Chương 7"},
+      {"type": "p", "class": "k-lead", "text": "Ngay cả bản “mềm”, thiện chí, ít bạo lực của hiện đại cao vẫn hỏng vì bỏ qua tri thức tại chỗ."},
+      {"type": "slots",
+       "items": [
+        {"label": "Ý chính", "key": true,
+         "blocks": ["Làng mới được xây theo cách một bộ máy dễ làm và dễ nhìn, không theo cách nông dân sống được. Kiểm soát được dân không có nghĩa là dân sản xuất được."]},
+        [
+         "Lập luận",
+         [
+          "*Ujamaa* trong tiếng Swahili là “tình gia đình”. Tổng thống Julius Nyerere muốn đưa nông dân sống rải rác vào làng để có trường, trạm xá, nước sạch và ruộng tập thể. Ông nói không ai bị ép. Nhưng với lệnh tháng 12/1973, cả bộ máy nhà nước dồn vào di dân bắt buộc. Từ 1973 tới 1976, ít nhất 5 triệu người phải chuyển chỗ; Scott gọi đó là cuộc tái định cư cưỡng bức lớn nhất ở châu Phi độc lập tới lúc ấy.",
+          "Bạo lực ít hơn Liên Xô nhiều, nhưng kết quả cùng một kiểu: thất bại cả về kinh tế lẫn sinh thái."
+         ]
+        ],
+        [
+         "Ví dụ then chốt",
+         [
+          "Quan chức thích đặt làng dọc đường lớn, nơi dễ tới và dễ giám sát. Nyerere tới Shinyanga năm 1975 và thấy có làng là “một dãy nhà dài hàng dặm như toa tàu”. Nhà sát nhau, thẳng hàng; ruộng ở ngoài làng, chia khối, mỗi khối một loại cây, để cán bộ khuyến nông dễ kiểm tra.",
+          "Hậu quả: nông dân bị dời khỏi đất ngập hằng năm, nơi họ cấy theo lũ, lên đất xấu trên cao; nhà xa ruộng nên không canh được chim và sâu; người và gia súc tập trung làm bùng dịch tả và dịch gia súc. Với dân du mục như người Maasai, dồn bò về một chỗ là tai hoạ cho đồng cỏ.",
+          "Khi kế hoạch lớn vấp, bộ máy lui về làng mẫu và trang trại trình diễn: ít biến lạ, dễ kiểm soát, đẹp để khoe với cấp trên. Scott ví với “làng Potemkin”."
+         ]
+        ],
+        [
+         "Dùng vào đâu",
+         [
+          {"type": "ul",
+           "items": [
+            "**Khi xem demo một mô hình hay pilot thành công:** Hỏi pilot đã loại bớt những biến nào (dữ liệu sạch tay, người dùng chọn lọc, nhóm làm thêm giờ). Làng mẫu chạy tốt chưa nói gì về khi nhân ra cả nước.",
+            "**Khi buộc người dùng chuyển sang hệ mới cho dễ báo cáo:** Đo cái họ mất (thời gian, lối tắt cũ, dữ liệu không còn chỗ ghi), đừng chỉ đo cái quản lý được thấy thêm."
+           ]}
+         ]
+        ],
+        [
+         "Giới hạn",
+         "Scott tự nhận mình là “dân nghiệp dư” về châu Phi, và chương này dựa nhiều vào tư liệu thứ cấp, trong đó có một khoá luận đại học. Ông cũng thừa nhận chuyên gia của Nyerere có đóng góp thật; cái hỏng là họ đòi độc quyền tri thức."
+        ]
+       ]},
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/seeing-like-a-state.html"}}
+     ]},
+    {"type": "section", "id": "ch-9", "title": "Nông nghiệp đọc được: độc canh và đa canh", "toc": "Nông nghiệp một loài",
+     "blocks": [
+      {"type": "p", "class": "k-muted", "text": "Mục 9 · Chương 8"},
+      {"type": "p", "class": "k-lead", "text": "Thí nghiệm cô lập một biến rất mạnh, nhưng chính vì thế mà mù trước độ phức tạp của cánh đồng thật."},
+      {"type": "slots",
+       "items": [
+        {"label": "Ý chính", "key": true,
+         "blocks": ["Khoa học nông nghiệp không sai; nó sai khi đòi làm đế quốc, tức không nhận tri thức nào ngoài khuôn của mình."]},
+        [
+         "Lập luận",
+         [
+          "Từ 1945 tới 1975, mô hình nông nghiệp Mỹ (cơ giới, độc canh, phân bón, đập thuỷ lợi kiểu TVA) được xuất khẩu khắp thế giới. Scott nêu bốn lý do khiến nhiều đề án thất bại:",
+          {"type": "ol",
+           "items": [
+            "Giả định mang từ vùng ôn đới công nghiệp hoá, áp vào nhiệt đới không hợp.",
+            "Đề án bị bẻ theo quyền lực và vị thế của quan chức.",
+            "Tầm nhìn một mắt: chỉ thấy quan hệ đầu vào với sản lượng, bỏ qua kết quả dài hạn (đất, nước, quyền sở hữu) và tác động lên bên thứ ba cho tới khi chúng làm giảm sản lượng.",
+            "Thí nghiệm cô lập một biến trên ô thí nghiệm không xử lý được ruộng thật, nơi mọi thứ tương tác."
+           ]}
+         ]
+        ],
+        [
+         "Ví dụ then chốt",
+         [
+          "Chuyên gia nông nghiệp thuộc địa tới Tây Phi thấy ruộng trồng xen tới bốn loại cây cùng lúc và cho là lộn xộn, ấu trĩ. Về sau đa canh được nghiên cứu nghiêm túc, một phần vì các đề án độc canh thay nó cứ hỏng. Nó hợp với đất nghèo. Trồng dày lấn được cỏ dại; ngũ cốc xen cây họ đậu lấy dinh dưỡng ở các tầng đất khác nhau; ruộng nhiều loài không để sâu bệnh tích tụ như ruộng một loài. Trồng nhiều giống với thời gian chín, sức chịu hạn và sức kháng sâu bệnh khác nhau là cách chia rủi ro và có cái ăn trong mùa giáp hạt. Scott dẫn số liệu: các dạng đa canh chiếm 80% đất canh tác ở Tây Phi.",
+          "Nông dân chọn giống còn theo những tiêu chí ô thí nghiệm không đo: nấu có ngon không, để được bao lâu, ai trong nhà được quyền thu hoạch."
+         ]
+        ],
+        [
+         "Dùng vào đâu",
+         [
+          {"type": "ul",
+           "items": [
+            "**Khi một A/B test thắng trên một chỉ số:** Hỏi ba câu của Scott: chỉ số có bỏ qua tác động dài hạn không, có tác động lên bên thứ ba không (người bán, nhóm người dùng khác), và kết quả trên mẫu thử có còn đúng khi tương tác với tính năng khác không.",
+            "**Khi mô hình tốt trên tập kiểm định mà kém ngoài thực tế:** Đó là khoảng cách giữa ô thí nghiệm và ruộng thật. Kiểm sự lệch phân phối (distribution shift) trước khi chỉnh thêm siêu tham số."
+           ]}
+         ]
+        ],
+        [
+         "Giới hạn",
+         "Jason Crawford (Roots of Progress, 2024) nêu Cách mạng Xanh của Borlaug (giống lúa mì, lúa nước năng suất cao từ thập niên 1960) là phản ví dụ lớn mà sách gần như bỏ qua. Chương này mạnh ở chỗ chỉ ra điểm mù của độc canh, yếu ở chỗ cân lợi hại tổng thể."
+        ]
+       ]},
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/seeing-like-a-state.html"}}
+     ]}
+   ]},
+  {"type": "part", "id": "part-metis", "title": "Vì sao hỏng, và bốn quy tắc",
+   "desc": "Kế hoạch chính thức sống nhờ tri thức không viết ra được. Bước nhỏ, đảo ngược được, chờ bất ngờ, chừa chỗ cho người.",
+   "blocks": [
+    {"type": "section", "id": "ch-10", "title": "Mētis: mắt xích còn thiếu", "toc": "Mētis",
+     "blocks": [
+      {"type": "p", "class": "k-muted", "text": "Mục 10 · Chương 9"},
+      {"type": "p", "class": "k-lead", "text": "Mọi trật tự chạy được đều dựa vào tri thức thực hành không viết ra được; kế hoạch chính thức sống nhờ nó."},
+      {"type": "slots",
+       "items": [
+        {"label": "Ý chính", "key": true,
+         "blocks": ["Kế hoạch chính thức ký sinh vào những thực hành phi chính thức mà tự nó không tạo ra hay duy trì được. Đè bẹp chúng là tự cắt chân mình."]},
+        [
+         "Lập luận",
+         [
+          {"type": "defs",
+           "items": [
+            [
+             "Mētis",
+             "(tiếng Hy Lạp, “mưu trí”) Tri thức thực hành, gắn với một nơi và một việc, học bằng làm và bắt chước. Người Hy Lạp khen Odysseus có nhiều mētis."
+            ],
+            ["Techne", "Tri thức phổ quát, suy diễn được, viết thành quy tắc và kiểm chứng được ở bất cứ đâu."]
+           ]},
+          "Hiện đại cao coi chỉ techne là tri thức. Taylor hoá lao động là ví dụ rõ: tách tay nghề thành động tác để thay thợ giỏi bằng thợ không cần nghề, và làm mất luôn cái mà chỉ thợ giỏi biết."
+         ]
+        ],
+        [
+         "Ví dụ then chốt",
+         [
+          "Đình công làm đúng luật (*work-to-rule*). Khi muốn gây sức ép lên thành phố, tài xế taxi Paris chỉ cần tuân thủ đúng từng điều của luật giao thông, và giao thông trung tâm Paris đứng lại. Xe cộ chạy được là nhờ những thói quen tài xế tự học, nằm ngoài và đôi khi trái với luật.",
+          "Theo một truyền thuyết, người da đỏ Squanto dặn những người Anh định cư đầu tiên ở New England: trồng ngô khi lá sồi to bằng tai sóc. Câu ấy gói sẵn nhiệt độ đất và tiến trình mùa xuân của chính vùng ấy, chính xác hơn một ngày cố định trên lịch, và dùng được ở bất cứ đâu có sồi và sóc."
+         ]
+        ],
+        [
+         "Dùng vào đâu",
+         [
+          {"type": "ul",
+           "items": [
+            "**Khi đề tài dùng dữ liệu vận hành (bán lẻ, y tế, logistics):** Phỏng vấn người làm thật trước khi tin feature. Log không ghi lại thủ thuật không chính thức: nhân viên nhập mã tạm cho kịp, ca đêm làm khác ca ngày.",
+            "**Khi viết quy tắc hay pipeline thay cho phán đoán của người:** Thử “làm đúng luật”: nếu ai cũng chỉ làm đúng những gì quy tắc ghi, hệ có đứng lại không? Chỗ đứng lại là chỗ mētis đang gánh."
+           ]}
+         ]
+        ],
+        [
+         "Giới hạn",
+         "Sách lãng mạn hoá mētis. Nó không cho tiêu chí tách tri thức địa phương tốt khỏi tập tục có hại, cũng không nói khi nào chuyên gia nên thắng. Chính Scott có nhắc tục chia đất làng thường bất công với phụ nữ độc thân, con trai thứ và người ngoài."
+        ]
+       ]},
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/seeing-like-a-state.html"}}
+     ]},
+    {"type": "section", "id": "ch-11", "title": "Kết luận: bốn quy tắc khi buộc phải can thiệp", "toc": "Bốn quy tắc",
+     "blocks": [
+      {"type": "p", "class": "k-muted", "text": "Mục 11 · Chương 10"},
+      {"type": "p", "class": "k-lead", "text": "Gốc của thảm hoạ là coi thường sự mình không biết; quy tắc nào cũng xuất phát từ đó."},
+      {"type": "slots",
+       "items": [
+        {"label": "Ý chính", "key": true,
+         "blocks": ["Ta không biết trước hậu quả của một can thiệp vào hệ phức tạp. Vậy hãy thiết kế để học được và sửa được, không thiết kế để đúng ngay lần đầu."]},
+        [
+         "Lập luận",
+         [
+          {"type": "ol",
+           "items": [
+            "**Đi từng bước nhỏ.** Bước một bước, lùi lại quan sát, rồi mới tính bước sau.",
+            "**Ưu tiên việc đảo ngược được.** Can thiệp không gỡ được thì hậu quả cũng không gỡ được.",
+            "**Lên kế hoạch cho bất ngờ.** Chọn phương án chừa chỗ nhiều nhất cho điều chưa lường: ruộng trồng được nhiều cây, nhà đổi được công năng.",
+            "**Lên kế hoạch cho sự sáng tạo của con người.** Giả định người tham gia sau sẽ có kinh nghiệm để làm tốt hơn thiết kế ban đầu."
+           ]},
+          "Scott dẫn Aldo Leopold: quy tắc đầu tiên của việc mày mò thông minh là giữ lại mọi bộ phận."
+         ]
+        ],
+        [
+         "Ví dụ then chốt",
+         "Mỗi quy tắc là một ca trong sách đọc ngược: rừng Phổ đổi cả vùng trong một vòng trồng (không bước nhỏ); làng ujamaa phá nhà cũ (không đảo ngược); nông trang 500,000 mẫu Anh vẽ trong hai tuần (không chừa bất ngờ); Brasília coi cư dân là người thi hành bản vẽ (không chừa sáng tạo)."
+        ],
+        [
+         "Dùng vào đâu",
+         [
+          {"type": "ul",
+           "items": [
+            "**Khi triển khai một mô hình vào sản phẩm:** Bốn quy tắc là canary release, feature flag, nút rollback và một trường ghi chú tự do cho người vận hành ghi đè quyết định của mô hình.",
+            "**Khi chọn đề tài luận văn:** Chọn đề tài có một bản nhỏ làm xong được trong vài tuần, rồi mới mở rộng. Đừng chọn đề tài chỉ có giá trị khi mọi phần đều xong.",
+            "**Khi lập kế hoạch nghề năm năm tới:** Đừng “quy hoạch Brasília” cho đời mình. Giữ các lựa chọn đảo ngược được (học thêm, dự án phụ) cho tới khi thông tin đủ để chốt cửa một chiều."
+           ]}
+         ]
+        ],
+        [
+         "Giới hạn",
+         "Bốn quy tắc khó vận hành: “nhỏ” là bao nhiêu? Có việc phải đổi một lần cho cả hệ, như một chuẩn kết nối, và bước nhỏ không có nghĩa. Sách cũng gần như chỉ nhìn nhà nước. Fernando Coronil (“Smelling Like a Market”, {en|*American Historical Review*}, 2001) cho rằng thị trường cũng đơn giản hoá như thế; Marion Fourcade và Kieran Healy (“Seeing like a market”, *Socio-Economic Review*, 2017) chỉ ra nền tảng số và thị trường đang phân loại, chấm điểm con người như nhà nước từng làm."
+        ]
+       ]},
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/seeing-like-a-state.html"}}
+     ]}
+   ]},
+  {"type": "part", "id": "part-keep", "title": "Mang theo", "desc": "Công cụ tư duy, tự kiểm, đọc tiếp và nguồn.",
+   "blocks": [
+    {"type": "section", "id": "cong-cu", "title": "Công cụ tư duy rút ra", "toc": "Công cụ tư duy",
+     "blocks": [
+      "Mỗi công cụ là một câu hỏi mang theo được.",
+      {"type": "defs",
+       "items": [
+        ["Cái bị cắt khỏi bảng", "Chỉ số này không thấy gì, và phần không thấy ấy đang giữ hệ thống sống ra sao? [Mục 1](#ch-1)"],
+        ["Bít cửa sổ", "Khi thước đo thành căn cứ thưởng phạt, người bị đo sẽ đổi gì? [Mục 2](#ch-2)"],
+        ["Đọc được cho ai", "Dữ liệu này bảo vệ người bị ghi, hay giúp vây bắt họ? Thường là cả hai. [Mục 3](#ch-3)"],
+        ["Bốn điều kiện", "Có bản đồ, niềm tin, quyền lực; còn ai đủ sức nói không? [Mục 4](#ch-4)"],
+        ["Lúa mì hay mâm xôi", "Việc này chuẩn hoá được, hay cần người có lợi ích trực tiếp chăm từng chút? [Mục 7](#ch-7)"],
+        ["Ô thí nghiệm và ruộng thật", "Kết quả một biến còn đúng khi mọi thứ tương tác không? [Mục 9](#ch-9)"],
+        ["Phép thử làm đúng luật", "Nếu ai cũng chỉ làm đúng quy trình, hệ có đứng lại không? [Mục 10](#ch-10)"],
+        ["Bốn quy tắc", "Bước nhỏ, đảo ngược được, chừa bất ngờ, chừa chỗ cho người. [Mục 11](#ch-11)"]
+       ]}
+     ]},
+    {"type": "section", "id": "tu-kiem", "title": "Tự kiểm", "toc": "Tự kiểm",
+     "blocks": [
+      "Trả lời trong đầu trước, rồi mở đáp án.",
+      {"type": "details", "summary": "1 · Rừng vân sam thuần loài lãi lớn ở vòng đầu. Vì sao người ta không thấy vấn đề sớm hơn?",
+       "blocks": [
+        "Vì phần nuôi rừng (bụi, nấm, côn trùng, đất) nằm ngoài bảng tính, và hậu quả chỉ lộ ra ở vòng trồng thứ hai, khoảng một thế kỷ sau. Chỉ số đo đúng thứ nó đo, nhưng cửa sổ quan sát quá ngắn.",
+        "Xem lại: [Mục 1](#ch-1)"
+       ]},
+      {"type": "details", "summary": "2 · Mỗi hộ ở Novoselok có 10–15 mảnh ruộng rải khắp làng. Đó là lộn xộn hay có lý?",
+       "blocks": [
+        "Có lý: các mảnh là một mẫu đại diện mọi vùng sinh thái, nên năm hạn hay năm lụt không hộ nào mất trắng. Gom thành một khối thì dễ ghi sổ hơn nhưng dồn rủi ro vào từng hộ.",
+        "Xem lại: [Mục 2](#ch-2)"
+       ]},
+      {"type": "details", "summary": "3 · Trong dữ liệu tuổi khai thuế, số người 17 tuổi đông gấp đôi số 18 tuổi. Đọc thế nào?",
+       "blocks": [
+        "Như catasto Florence 1427: người khai né ngưỡng chịu thuế. Dữ liệu phản ánh luật cộng với hành vi né luật, không phản ánh tháp tuổi thật.",
+        "Xem lại: [Mục 3](#ch-3)"
+       ]},
+      {"type": "details",
+       "summary": "4 · Brasília và tập thể hoá Xô viết cùng mang ý thức hệ hiện đại cao. Vì sao một bên chỉ thành thành phố khác bản vẽ, bên kia thành nạn đói?",
+       "blocks": [
+        "Điều kiện thứ tư. Ở Brazil có bầu cử cạnh tranh, người nghèo tổ chức đòi đất và được nghe. Ở Liên Xô xã hội đã bị nội chiến và trấn áp bẻ gãy, không còn ai cản được kế hoạch.",
+        "Xem lại: [Mục 4](#ch-4)"
+       ]},
+      {"type": "details",
+       "summary": "5 · Một mô hình gợi ý tăng tỉ lệ bấm 8% trong A/B test hai tuần. Theo chương nông nghiệp, cần hỏi thêm gì trước khi bật cho mọi người?",
+       "blocks": [
+        "Tác động dài hạn (người dùng có chán, có rời đi), tác động lên bên thứ ba (người bán nhỏ, nội dung khác), và tương tác với các tính năng khác ngoài điều kiện thử. Đó là ba điểm mù của tầm nhìn một mắt và thí nghiệm một biến.",
+        "Xem lại: [Mục 9](#ch-9)"
+       ]},
+      {"type": "details", "summary": "6 · Vì sao đình công làm đúng luật lại làm sản xuất gần như dừng?",
+       "blocks": [
+        "Vì quy trình chính thức không đủ để vận hành; nó dựa vào vô số thói quen và ứng biến không ghi ra (mētis). Bỏ phần ấy, chỉ làm đúng chữ, thì hệ đứng lại.",
+        "Xem lại: [Mục 10](#ch-10)"
+       ]}
+     ]},
+    {"type": "section", "id": "doc-tiep", "title": "Đọc tiếp và nguồn", "toc": "Đọc tiếp và nguồn",
+     "blocks": [
+      {"type": "ul",
+       "items": [
+        "**Bản gốc: Seeing Like a State — James C. Scott, Yale University Press, 1998, 445 trang**\nĐọc bản đầy đủ khi cần chi tiết lịch sử của tập thể hoá và Tanzania, hoặc phần Lenin và Luxemburg. Thân sách hết ở tr. 357; phần còn lại là chú thích.",
+        "**The Modernist City: An Anthropological Critique of Brasília — James Holston, 1989**\nNguồn chính của chương Brasília, có ảnh và phỏng vấn cư dân.",
+        "**{en|The Death and Life of Great American Cities} — Jane Jacobs, 1961**\nPhản đề đầy đủ của quy hoạch hiện đại cao: phố dùng lẫn, mắt trên phố.",
+        "**{en|The Power of Everyday Politics} — Benedict J. Tria Kerkvliet, 2005**\nHợp tác xã nông nghiệp miền Bắc Việt Nam sụp từ bên trong thế nào; ca Việt Nam của mục 7.",
+        "**{en|Seeing like a market} — Marion Fourcade và Kieran Healy, 2017**\nNền tảng số và thị trường phân loại, chấm điểm người: phần tiếp của Scott cho người làm dữ liệu.",
+        "**Phản biện: Scott Alexander, “Book Review: Seeing Like A State” (2017); Jason Crawford, “A review of Seeing Like a State in six tweets” (2024); J. Bradford DeLong, “Perhaps. And Sometimes.” (2010); Fernando Coronil, “Smelling Like a Market” (2001)**\nBa hướng: sách chọn ca thất bại và bỏ qua Cách mạng Xanh; không đọc được thì kẻ mạnh tại chỗ bóc lột; thị trường cũng đơn giản hoá.",
+        "**Trên site: [luật Goodhart](https://vudat081299.github.io/pages/experimentation-causal-inference.html#s-oec) · [Acemoglu và Robinson](books-in-brief.html#acemoglu) · [Tetlock: nhím và cáo](books-in-brief.html#tetlock)**\nGoodhart là mục 2 nói theo ngôn ngữ chỉ số. Acemoglu nói thể chế bòn rút làm nước nghèo; Scott thêm rằng thể chế tốt vẫn hỏng vì tầm nhìn đơn giản hoá. Con nhím một ý lớn của Tetlock là tư duy hiện đại cao."
+       ]},
+      {"type": "p", "class": "k-muted", "text": "Trích dẫn và số liệu đối chiếu với toàn văn sách. Ca Việt Nam đối chiếu với văn bản Nghị quyết 10-NQ/TW và báo chí trong nước."}
+     ]}
+   ]}
+ ]}

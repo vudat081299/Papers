@@ -1,0 +1,1052 @@
+{"format": "kit-content/1",
+ "blocks": [
+  {"type": "hero", "id": "top", "eyebrow": ["Book summary", "Bill Bryson, 2003"], "title": "A Short History of Nearly Everything", "titleLang": "en",
+   "vi": "Những điều ta tưởng hiển nhiên — Trái Đất nặng bao nhiêu, bao nhiêu tuổi, ta từ đâu tới — đều do những con người cụ thể {u|đo ra}, phần lớn chỉ trong ba thế kỷ gần đây.",
+   "lead": "Bản tóm tắt đầy đủ cuốn **A Short History of Nearly Everything** của **Bill Bryson** (2003), bản tiếng Việt *Lược sử vạn vật*.",
+   "meta": {"readtime": true,
+    "items": ["Giữ lời mở đầu + 30 chương", "Mỗi chương: câu hỏi · bây giờ · bằng cách nào · người và số", "Viết lại bằng lời của trang này — không chép nguyên văn sách"]}
+  },
+  {"type": "tldr", "big": "Cuốn sách không có một luận điểm để tóm; giá trị của nó là cả một khối kiến thức cùng câu chuyện **làm sao loài người biết được** từng điều.",
+   "items": [
+    "Vì vậy trang giữ **lời mở đầu và cả 30 chương**, mỗi chương bốn phần: câu hỏi lớn, điều ta biết bây giờ, ta biết bằng cách nào, người và con số đáng nhớ.",
+    "Cái bỏ đi: giai thoại kéo dài và những câu đùa chỉ minh hoạ một ý đã rõ.",
+    "Cái thêm vào: cập nhật mọi chỗ sách đã cũ sau hơn hai mươi năm, có nguồn; ba mô hình để tự kéo; và mục **Độ vững**, kể cả những chỗ sách sai ngay từ đầu."
+   ]
+  },
+  {"type": "defs",
+   "items": [
+    ["2003", "In lần đầu ở Mỹ và Anh; năm 2025 tác giả ra bản sửa 2.0"],
+    ["30 chương", "Trong 6 phần, cộng lời mở đầu; trang giữ đủ, đúng thứ tự của sách"],
+    ["13.8 tỉ năm", "Tuổi vũ trụ theo vệ tinh Planck; năm 2003 sách dùng khoảng 13.7; xem mục 1.1"],
+    ["4.54 tỉ năm", "Tuổi Trái Đất, đọc từ chì trong thiên thạch; xem mục 3.3"]
+   ]
+  },
+  {"type": "mount", "name": "index", "label": "Parts of the book", "attrs": {"style": "--k-index-reserve: 420px; --k-index-reserve-narrow: 900px"}},
+  {"type": "section", "id": "start", "title": "Cách đọc trang này, và vì sao một nhà văn du ký đi viết về khoa học", "toc": "Start",
+   "blocks": [
+    {"type": "p", "class": "k-eyebrow", "text": "Mở đầu · Start"},
+    "Cách đọc trang, bảng đối chiếu chương sách với mục trên trang, và lời mở đầu của Bryson.",
+    "Hai mục ngắn: trang được xếp thế nào so với sách, và lời mở đầu của Bryson, nơi ông nói mình viết cuốn này để trả lời câu hỏi gì."
+   ]
+  },
+  {"type": "section", "id": "s-read", "title": "Mỗi chương đi qua bốn câu hỏi, theo đúng thứ tự của sách", "toc": "0.1 How to read this page",
+   "blocks": [
+    {"type": "p", "class": "k-eyebrow", "text": "0.1 — {en|How to read this page}"},
+    {"type": "p", "class": "k-lead", "text": "Mỗi chương trên trang trả lời bốn câu hỏi, và câu thứ ba là xương sống: **ta biết điều đó bằng cách nào?**"},
+    "Trước hết cần gỡ một hiểu nhầm: khoa học là một kho đáp án có sẵn để học thuộc. Nghe hợp lý, vì sách giáo khoa trình bày nó như vậy. Nhưng cuốn sách này kể điều ngược lại. Gần như mọi con số trong đó do một người cụ thể đo ra, bằng một mẹo cụ thể, có khi sai rồi mới được sửa. Nhiều con số đã đổi chỉ vài năm sau khi sách in (mục [7.2](#s-changed)). Cái bền là cách đo, không phải kết quả.",
+    "Vì vậy mỗi chương có cùng một khuôn: **Câu hỏi lớn**; **Điều ta biết bây giờ**, với số liệu hiện tại chứ không phải số của năm 2003; **Ta biết bằng cách nào**, tức câu chuyện của phép đo; và **Người và con số** đáng nhớ. Chỗ nào sách đã cũ có thêm khung **Sách 2003 → nay**, kèm nguồn.",
+    "Trang giữ đúng thứ tự của sách, sáu phần và ba mươi chương, vì thứ tự ấy đã là một đường đi dễ theo: từ vũ trụ xuống Trái Đất, xuống nguyên tử, qua những hiểm hoạ, tới sự sống và loài người. Ba mô hình để tự kéo nằm ở mục [1.2](#c2) (thu nhỏ Hệ Mặt Trời), [3.3](#c10) (đồng hồ phóng xạ) và [5.7](#c22) (lịch sử Trái Đất trong 24 giờ).",
+    {"type": "table", "sheet": true, "sheetStyle": "--k-sheet-max: none", "variants": ["compact"], "head": ["Ch.", "Tên gốc", "Chủ đề", "Mục"],
+     "rows": [
+      ["—", "{en|Introduction}", "Vì sao Bryson viết cuốn này", "[0.2](#s-intro)"],
+      [{"th": true, "colspan": 4, "text": "Phần I · {en|Lost in the Cosmos}"}],
+      ["1", "{en|How to Build a Universe}", "Vụ Nổ Lớn, bức xạ nền, tuổi vũ trụ", "[1.1](#c1)"],
+      ["2", "{en|Welcome to the Solar System}", "Kích thước Hệ Mặt Trời, Diêm Vương", "[1.2](#c2)"],
+      ["3", "{en|The Reverend Evans's Universe}", "Siêu tân tinh, nguyên tố từ sao", "[1.3](#c3)"],
+      [{"th": true, "colspan": 4, "text": "Phần II · {en|The Size of the Earth}"}],
+      ["4", "{en|The Measure of Things}", "Newton, đo hình dạng và cân Trái Đất", "[2.1](#c4)"],
+      ["5", "{en|The Stone-Breakers}", "Địa chất và thời gian sâu", "[2.2](#c5)"],
+      ["6", "{en|Science Red in Tooth and Claw}", "Hoá thạch, khủng long, tuổi Trái Đất", "[2.3](#c6)"],
+      ["7", "{en|Elemental Matters}", "Hoá học, bảng tuần hoàn, phóng xạ", "[2.4](#c7)"],
+      [{"th": true, "colspan": 4, "text": "Phần III · {en|A New Age Dawns}"}],
+      ["8", "{en|Einstein's Universe}", "Ánh sáng, thuyết tương đối, vũ trụ giãn nở", "[3.1](#c8)"],
+      ["9", "{en|The Mighty Atom}", "Cấu tạo nguyên tử, lượng tử", "[3.2](#c9)"],
+      ["10", "{en|Getting the Lead Out}", "Patterson, tuổi Trái Đất, xăng pha chì", "[3.3](#c10)"],
+      ["11", "{en|Muster Mark's Quarks}", "Hạt cơ bản, vật chất tối, năng lượng tối", "[3.4](#c11)"],
+      ["12", "{en|The Earth Moves}", "Lục địa trôi, kiến tạo mảng", "[3.5](#c12)"],
+      [{"th": true, "colspan": 4, "text": "Phần IV · {en|Dangerous Planet}"}],
+      ["13", "{en|Bang!}", "Va chạm tiểu hành tinh, khủng long tuyệt chủng", "[4.1](#c13)"],
+      ["14", "{en|The Fire Below}", "Lòng đất, động đất", "[4.2](#c14)"],
+      ["15", "{en|Dangerous Beauty}", "Siêu núi lửa Yellowstone", "[4.3](#c15)"],
+      [{"th": true, "colspan": 4, "text": "Phần V · {en|Life Itself}"}],
+      ["16", "{en|Lonely Planet}", "Giới hạn sống được, lặn sâu, điều kiện hiếm", "[5.1](#c16)"],
+      ["17", "{en|Into the Troposphere}", "Khí quyển, thời tiết", "[5.2](#c17)"],
+      ["18", "{en|The Bounding Main}", "Nước, đại dương, nghề cá", "[5.3](#c18)"],
+      ["19", "{en|The Rise of Life}", "Nguồn gốc sự sống, ôxy", "[5.4](#c19)"],
+      ["20", "{en|Small World}", "Vi khuẩn, virus, ba lãnh giới", "[5.5](#c20)"],
+      ["21", "{en|Life Goes On}", "Hoá thạch, bùng nổ kỷ Cambri", "[5.6](#c21)"],
+      ["22", "{en|Good-bye to All That}", "Lên cạn, các đại tuyệt chủng", "[5.7](#c22)"],
+      ["23", "{en|The Richness of Being}", "Phân loại, số loài chưa biết", "[5.8](#c23)"],
+      ["24", "{en|Cells}", "Tế bào", "[5.9](#c24)"],
+      ["25", "{en|Darwin's Singular Notion}", "Chọn lọc tự nhiên", "[5.10](#c25)"],
+      ["26", "{en|The Stuff of Life}", "ADN, gen, bộ gen người", "[5.11](#c26)"],
+      [{"th": true, "colspan": 4, "text": "Phần VI · {en|The Road to Us}"}],
+      ["27", "{en|Ice Time}", "Kỷ băng hà, khí hậu đổi đột ngột", "[6.1](#c27)"],
+      ["28", "{en|The Mysterious Biped}", "Hoá thạch người cổ", "[6.2](#c28)"],
+      ["29", "{en|The Restless Ape}", "Người hiện đại rời châu Phi, Neanderthal", "[6.3](#c29)"],
+      ["30", "{en|Good-bye}", "Những loài con người làm tuyệt chủng", "[6.4](#c30)"]
+     ]
+    },
+    {"type": "p", "text": "{small|Tên và số chương đối chiếu với mục lục của Thư viện Quốc hội Mỹ cho ấn bản Broadway Books, 2003. Xem mục [Nguồn](#s-src).}"}
+   ]
+  },
+  {"type": "section", "id": "s-intro", "title": "Lời mở đầu: làm sao họ biết được điều đó?", "toc": "0.2 Introduction",
+   "blocks": [
+    {"type": "p", "class": "k-eyebrow", "text": "0.2 — {en|Introduction · the book's opening}"},
+    "Bill Bryson sinh năm 1951 ở Des Moines, bang Iowa, làm báo rồi nổi tiếng với sách du ký như {en|*Notes from a Small Island*} (1995) và {en|*A Walk in the Woods*}. Lời mở đầu kể hai khoảnh khắc. Năm chừng mười tuổi, ông mở một cuốn sách giáo khoa cũ có hình Trái Đất bị bổ đi một phần tư để lộ các lớp bên trong, và tự hỏi: **làm sao họ biết?** Sách không nói. Nhiều năm sau, trên một chuyến bay dài qua Thái Bình Dương, ông nhìn xuống mặt biển và nhận ra mình không biết cả những điều cơ bản về hành tinh duy nhất mình sẽ sống, chẳng hạn vì sao nước biển mặn mà các Hồ Lớn ở Mỹ thì không.",
+    "Ông dành khoảng ba năm đọc sách và hỏi chuyện các nhà khoa học. Theo ông, sách khoa học ở trường như muốn **\"giữ kín phần hay nhất\"** {small|(Bryson, lời mở đầu)} sau những trang khô khốc. Cuốn này đi theo hướng ngược lại: kể con người và câu chuyện đứng sau từng con số.",
+    "Lời mở đầu còn đặt ra chủ đề thứ hai chạy suốt cuốn sách: **việc bạn có mặt ở đây là một chuỗi may mắn**. Chừng 7 tỉ tỉ tỉ nguyên tử vô tri (7 × 10²⁷) tạm tụ lại thành bạn trong vài chục năm. Tổ tiên bạn, qua hàng tỉ năm, chưa đời nào chết trước khi kịp sinh con. Và hầu hết các loài từng sống đều đã tuyệt chủng.",
+    {"type": "slots",
+     "items": [
+      ["Bạn vừa có", "Câu hỏi làm xương sống cho cả trang (làm sao họ biết?) và khuôn bốn phần của mỗi chương."],
+      ["Nó dẫn đi đâu", "Câu hỏi khó nhất nằm ngay ở chương đầu. Làm sao biết chuyện xảy ra 13.8 tỉ năm trước, khi không ai có mặt?"]
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "p1", "title": "Lost in the Cosmos",
+   "desc": "**Lạc giữa vũ trụ: vũ trụ bắt đầu thế nào, và ta nhỏ bé đến đâu.** Vụ Nổ Lớn và bức xạ nền, kích thước thật của Hệ Mặt Trời, những ngôi sao nổ tung. Chương 1–3.\nBa chương hỏi ba câu: vũ trụ bắt đầu thế nào (chương 1), khu nhà của ta lớn cỡ nào (chương 2), và các ngôi sao sống, chết ra sao (chương 3). Mạch chung: phần lớn những điều này mới được biết trong thế kỷ 20, nhờ bắt được những tín hiệu cực yếu.",
+   "blocks": [
+    {"type": "section", "id": "c1", "title": "Vũ trụ có tuổi, và ta đọc được tuổi ấy từ một tiếng rè trong ăng-ten", "toc": "1.1 How to build a universe · ch. 1",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "1.1 — {en|Chapter 1 · How to Build a Universe}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Vũ trụ bắt đầu thế nào, và vì sao ta dám nói về một thời điểm không ai có mặt?"]}]},
+      "**Điều ta biết bây giờ.** Khoảng 13.8 tỉ năm trước, mọi thứ nằm trong một trạng thái cực nóng, cực đặc, rồi giãn ra và nguội dần. Trong chừng hai mươi phút đầu, heli và một ít liti được \"nấu\" từ proton và neutron. Các nguyên tố nặng hơn, như cacbon trong cơ thể bạn hay sắt trong máu, đến muộn hơn nhiều, từ lò lửa của các ngôi sao (mục [1.3](#c3)).",
+      "Hiểu nhầm cần gỡ: \"Vụ Nổ Lớn\" nghe như một quả bom nổ tại một điểm, văng mảnh vào khoảng trống xung quanh. Cái tên gợi đúng như vậy, nhưng không có khoảng trống nào bao quanh cả. Chính không gian giãn ra và kéo các thiên hà xa nhau. Cái tên \"Big Bang\" do nhà thiên văn Fred Hoyle đặt trên đài BBC tháng 3/1949, để chê một thuyết ông không tin.",
+      {"type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Hình dung ổ bánh mì nho đang nở trong lò: nho không tự bò đi đâu, nhưng khoảng cách giữa chúng tăng dần vì bột nở, và hai hạt càng xa nhau thì càng rời nhau nhanh.",
+        "Chỗ ví von này hỏng: ổ bánh có vỏ, có tâm, và nở vào không khí trong lò. Vũ trụ, theo mô hình chuẩn, không có mép, không có tâm, và không nở \"vào\" cái gì cả."
+       ]
+      },
+      "**Ta biết bằng cách nào.** Năm 1964, Arno Penzias và Robert Wilson ở phòng thí nghiệm Bell (Holmdel, bang New Jersey) chỉnh một ăng-ten hình loa để làm thiên văn vô tuyến, và gặp một tiếng rè không tắt được. Nó đến từ mọi hướng, ngày cũng như đêm. Họ dọn cả phân chim bồ câu trong ăng-ten; tiếng rè vẫn còn. Cách đó không xa, nhóm của Robert Dicke ở Đại học Princeton đang chuẩn bị đi tìm đúng tín hiệu ấy: ánh sáng còn sót lại từ vũ trụ sơ khai, nay đã nguội thành sóng vi ba. Nhận cuộc điện thoại từ Bell, Dicke hiểu ngay nhóm mình đã bị đi trước.",
+      "Tín hiệu ấy, bức xạ nền vi sóng, đã được Ralph Alpher và Robert Herman dự đoán từ năm 1948, ở mức chừng 5 độ trên độ không tuyệt đối (5 K). Đo ngày nay: 2.725 K. Giải Nobel Vật lý 1978 trao cho Penzias và Wilson, không có Dicke. Mảnh ghép thứ hai là **lạm phát vũ trụ**: năm 1978, nhà vật lý trẻ Alan Guth nghe Dicke giảng vì sao vũ trụ \"phẳng\" một cách khó tin; năm 1979, Guth đề xuất rằng trong một phần cực nhỏ của giây đầu tiên, vũ trụ đã phồng lên nhanh khủng khiếp, và điều đó giải thích vì sao nó phẳng và đều như ta đo được.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Arno Penzias, Robert Wilson (Bell) · Robert Dicke (Princeton) · Ralph Alpher, Robert Herman · Fred Hoyle · Alan Guth"],
+        ["Con số", "**13.8 tỉ năm** · bức xạ nền **2.725 K** · dự đoán năm 1948, bắt được năm 1964, Nobel năm 1978"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Sách viết năm 2003 dùng con số khoảng 13.7 tỉ năm. Nay, theo vệ tinh Planck (kết quả công bố năm 2018): **13.787 ± 0.020 tỉ năm**.",
+        "Chỗ còn mở là tốc độ giãn nở. Tính từ bức xạ nền, cứ xa thêm 3.26 triệu năm ánh sáng thì thiên hà lùi nhanh thêm 67.4 km mỗi giây; đo trực tiếp bằng sao và siêu tân tinh gần thì ra khoảng 73. Hai cách lệch nhau quá sai số của cả hai. Giới thiên văn gọi đó là \"căng thẳng Hubble\", và chưa ai giải thích được."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c2", "title": "Hệ Mặt Trời gần như hoàn toàn trống rỗng", "toc": "1.2 Welcome to the solar system · ch. 2",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "1.2 — {en|Chapter 2 · Welcome to the Solar System}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Hệ Mặt Trời lớn cỡ nào, và vì sao nhìn trời bằng kính thiên văn hơn ba thế kỷ mà ta vẫn còn bị bất ngờ?"]}]},
+      "**Điều ta biết bây giờ.** Mặt Trời giữ 99.86% khối lượng của cả hệ. Phần còn lại rải trên những khoảng cách mà hình vẽ trong sách giáo khoa không thể vẽ đúng tỉ lệ. Qua Sao Hải Vương là vành đai Kuiper, nơi Diêm Vương chỉ là một thành viên lớn. Xa hơn nữa là đám mây sao chổi Oort, rồi mới tới ngôi sao gần nhất, Proxima Centauri, cách 4.25 năm ánh sáng.",
+      "**Ta biết bằng cách nào.** Nhà thiên văn Percival Lowell tin có một \"Hành tinh X\" ngoài Sao Hải Vương (ông cũng tin Sao Hoả có kênh đào). Sau khi ông mất năm 1916, đài thiên văn mang tên ông thuê Clyde Tombaugh, một thanh niên lớn lên trên nông trại ở Kansas, tự mài ống kính, không có bằng đại học. Tombaugh chụp cùng một vùng trời cách nhau vài ngày, rồi cho hai tấm ảnh chớp qua chớp lại trong một máy so ảnh, tìm một chấm sáng dịch chỗ giữa hàng trăm nghìn ngôi sao đứng yên. Ngày 18/2/1930, ở tuổi 24, anh tìm thấy Diêm Vương.",
+      "Diêm Vương nhỏ và mờ tới mức phải đợi tới ngày 22/6/1978, James Christy ở Đài quan sát Hải quân Mỹ mới nhận ra một cái bướu trên ảnh chụp là vệ tinh Charon. Bryson dùng chuyện này để nói một điều ít ai nghĩ tới: kính thiên văn lớn không quét trời, chúng được đặt để nhìn vào những vùng đã chọn.",
+      "Bryson đưa ra một hình ảnh về tỉ lệ: thu Trái Đất bằng hạt đậu thì Sao Mộc cách hơn 300 mét, Diêm Vương cách chừng hai cây số rưỡi và nhỏ \"cỡ vi khuẩn\". Khoảng cách thì đúng. Kích thước Diêm Vương thì sai hàng trăm tới cả nghìn lần. Mô hình dưới đây cho bạn tự thay số.",
+      {"type": "viz", "id": "lab-scale", "label": "Interactive · model 1 / 3 · scale", "title": "Thu Trái Đất bằng một hạt đậu: mọi thứ khác nằm ở đâu?",
+       "body": [
+        "Kéo cỡ Trái Đất; mọi thứ co theo cùng một tỉ lệ. Số thật dùng để tính: Trái Đất rộng 12,742 km, Mặt Trời 1,392,700 km, Diêm Vương 2,377 km. Khoảng cách tính từ Mặt Trời, riêng Mặt Trăng tính từ Trái Đất."
+       ],
+       "texts": {"dot": "vật thể thu nhỏ", "ref": "khoảng cách thật, quen thuộc", "tick": "mỗi vạch gấp 10 lần"},
+       "caption": [
+        "**Điều cần thấy:** ở cỡ hạt đậu, Mặt Trời là một quả bóng rộng hơn nửa mét đặt cách bạn gần 60 mét; Diêm Vương cách hơn 2 km và rộng chưa tới 1 mm, tức cỡ hạt cát. Vi khuẩn thường chỉ dài một đến hai phần nghìn milimét, nên \"cỡ vi khuẩn\" nhỏ hơn thật vài trăm tới gần một nghìn lần. Giữa các chấm ấy là khoảng trống.",
+        "Kéo Trái Đất lên cỡ quả bóng đá: Diêm Vương cách chừng 100 km, còn sao gần nhất nằm xa gần gấp đôi khoảng cách thật từ Trái Đất tới Mặt Trăng. Mỗi vạch trên thước là gấp mười lần vạch trước."
+       ],
+       "alt": "Thước chia theo luỹ thừa của mười: vị trí thu nhỏ của Mặt Trăng, Mặt Trời, Sao Mộc, Diêm Vương và sao Proxima Centauri, đặt cạnh những khoảng cách quen thuộc."
+      },
+      {"type": "slots",
+       "items": [["Người", "Percival Lowell · Clyde Tombaugh · James Christy"], ["Con số", "Mặt Trời giữ **99.86%** khối lượng · Proxima Centauri cách **4.25 năm ánh sáng**"]]},
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Sách viết năm 2003 là Diêm Vương là hành tinh thứ chín. Sau khi người ta tìm thấy thêm nhiều vật thể cỡ tương tự trong vành đai Kuiper (Eris, Sedna, Quaoar), ngày 24/8/2006 Hiệp hội Thiên văn Quốc tế xếp nó vào nhóm **hành tinh lùn**. Tàu New Horizons bay qua Diêm Vương ngày 14/7/2015; Voyager 1 rời vùng gió Mặt Trời, vào không gian liên sao ngày 25/8/2012. Riêng Sao Thổ nay có 274 vệ tinh được xác nhận (3/2025). Kính quét trời cũng đã có: ngày 30/6/2026, Đài quan sát Vera Rubin ở Chile bắt đầu chương trình mười năm, cứ vài đêm lại chụp toàn bộ bầu trời phía nam."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c3", "title": "Nhìn lên trời là nhìn về quá khứ, và những ngôi sao chết đã làm ra ta", "toc": "1.3 The Reverend Evans's universe · ch. 3",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "1.3 — {en|Chapter 3 · The Reverend Evans's Universe}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Làm sao biết một ngôi sao cách hàng triệu năm ánh sáng vừa nổ tung, và chuyện đó dính gì tới ta?"]}]},
+      "**Điều ta biết bây giờ.** Ánh sáng cần thời gian để đi, nên thứ ta thấy trên trời là quá khứ. Một ngôi sao lớn chết trong vụ nổ siêu tân tinh, trong chốc lát sáng ngang cả một thiên hà. Lõi các ngôi sao và những vụ nổ ấy đã rèn ra phần lớn các nguyên tố nặng hơn heli, như cacbon, ôxy, sắt, rồi rải chúng vào không gian. Về sau, chính chúng góp phần làm nên Mặt Trời, Trái Đất và cơ thể bạn.",
+      "**Ta biết bằng cách nào.** Nhân vật mở chương là Robert Evans, mục sư Giáo hội Hợp nhất ở vùng núi Blue Mountains gần Sydney, săn siêu tân tinh bằng kính thiên văn đặt ở hiên sau nhà. Ông thuộc lòng dáng vẻ của hàng nghìn thiên hà, nên liếc qua là nhận ra một chấm sáng mới: khoảng 50 thiên hà mỗi giờ, 120 thiên hà mỗi giờ ở vùng chòm Xử Nữ, nơi thiên hà dày đặc. Ông tìm được siêu tân tinh đầu tiên được công nhận năm 1981, và cả đời 42 cái bằng mắt nhìn qua kính, một kỷ lục; ông mất năm 2022.",
+      {"type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Bryson ví việc Evans làm như trải bàn ăn kín một bãi đỗ xe, rắc lên mỗi bàn một nhúm muối, rồi nhận ra bàn nào vừa có thêm một hạt.",
+        "Chỗ ví von này hỏng: Evans không đếm từng hạt. Ông nhớ hình dạng tổng thể của mỗi thiên hà, như ta nhận ra một gương mặt quen vừa mọc thêm nốt ruồi."
+       ]
+      },
+      "Người đặt ra chữ \"siêu tân tinh\" là Fritz Zwicky ở Viện Công nghệ California, cùng Walter Baade. Đầu thập niên 1930, hai người cho rằng khi lõi một ngôi sao lớn sụp xuống, nó ép thành một khối neutron siêu đặc, sao neutron, và năng lượng thoát ra làm vỏ sao bùng sáng. Năm 1933, Zwicky còn tính ra cụm thiên hà Coma phải nặng gấp nhiều lần phần nhìn thấy được, và gọi phần thiếu là \"vật chất tối\" (vài người trước ông đã dùng chữ ấy cho khối lượng không thấy trong Ngân Hà). Zwicky nổi tiếng khó chịu và hay bị đồng nghiệp phớt lờ, nhưng cả hai ý tưởng đều đứng vững: sao neutron được tìm thấy năm 1967, dưới dạng những sao xung; vật chất tối nay được đa số giới thiên văn chấp nhận, dù chưa ai biết nó là gì.",
+      "Chương này cũng nói tới phương trình Drake (1961), ước số nền văn minh trong Ngân Hà bằng cách nhân một chuỗi tỉ lệ phần lớn chưa ai đo được: bao nhiêu sao có hành tinh, bao nhiêu hành tinh ở được, trên bao nhiêu hành tinh sự sống thành trí tuệ. Sách viết kể cả với giả định dè dặt nhất vẫn ra hàng triệu; thật ra tuỳ người điền, kết quả đi từ gần bằng không tới hàng chục triệu.",
+      {"type": "slots",
+       "items": [["Người", "Robert Evans · Fritz Zwicky, Walter Baade · Frank Drake"], ["Con số", "**42** siêu tân tinh bằng mắt · Zwicky suy ra vật chất tối năm **1933**"]]},
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Năm 2003, số hành tinh quay quanh những ngôi sao khác mới khoảng một trăm: danh mục của NASA hiện ghi 109 hành tinh được phát hiện tới hết năm ấy. Ngày 28/9/2026, con số đã xác nhận là **6,372** (NASA Exoplanet Archive). Câu hỏi \"có ai ngoài kia không\" vẫn chưa có lời đáp, nhưng câu hỏi \"sao khác có hành tinh không\" thì đã có: rất nhiều."
+       ]
+      },
+      {"type": "slots",
+       "items": [
+        ["Bạn vừa có", "Tuổi vũ trụ và cách ta đọc nó từ bức xạ nền; kích thước thật của Hệ Mặt Trời; và chuyện các nguyên tố trong người bạn được rèn trong sao."],
+        ["Nó dẫn đi đâu", "Từ trời xuống đất. Người thế kỷ 18 chưa ai rời khỏi mặt đất, vậy họ đo hình dạng và cân Trái Đất bằng cách nào?"]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "p2", "title": "The Size of the Earth",
+   "desc": "**Kích thước Trái Đất: đo, cân và định tuổi hành tinh của mình.** Cân Trái Đất, thời gian sâu trong đá, xương khủng long, bảng tuần hoàn và phóng xạ. Chương 4–7.\nBốn chương về việc đo chính hành tinh dưới chân: hình dạng, khoảng cách tới Mặt Trời và khối lượng (chương 4); tuổi của đá (chương 5); xương của những loài đã mất và cuộc cãi về tuổi Trái Đất (chương 6); và hoá học, thứ cuối cùng trao cho địa chất một chiếc đồng hồ (chương 7).",
+   "blocks": [
+    {"type": "section", "id": "c4", "title": "Cân Trái Đất mà không cần cái cân nào đủ to", "toc": "2.1 The measure of things · ch. 4",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "2.1 — {en|Chapter 4 · The Measure of Things}"},
+      {"type": "slots",
+       "items": [
+        {"label": "Câu hỏi lớn", "key": true,
+         "blocks": ["Trái Đất hình gì, cách Mặt Trời bao xa, nặng bao nhiêu, khi chưa ai rời được mặt đất và không có cái cân nào đủ to?"]}
+       ]
+      },
+      "**Điều ta biết bây giờ.** Trái Đất hơi dẹt: bán kính ở xích đạo dài hơn ở hai cực khoảng 21 km. Nó cách Mặt Trời trung bình 149.6 triệu km và nặng 5.97 × 10²⁴ kg, tức gần 6,000 tỉ tỉ tấn. Tính trung bình, mỗi phân khối Trái Đất nặng gấp 5.5 lần một phân khối nước.",
+      "**Ta biết bằng cách nào.** Tháng 1/1684, ở London, Edmond Halley, Christopher Wren và Robert Hooke cãi nhau vì sao hành tinh đi theo quỹ đạo hình elip. Mùa hè năm ấy Halley tới Cambridge hỏi Isaac Newton. Newton đáp rằng mình đã tính ra từ lâu, chỉ là không tìm thấy tờ giấy. Ông tính lại, rồi viết tiếp thành bộ *Principia* (1687): mọi vật hút mọi vật. Luật ấy còn dự đoán một điều kiểm được: Trái Đất tự quay thì phải phình ra ở xích đạo.",
+      "Để kiểm, Viện Hàn lâm Pháp cử hai đoàn đi đo độ dài một độ kinh tuyến. Đoàn tới vùng Quito dưới xích đạo (Pierre Bouguer, Charles-Marie de La Condamine) rời Pháp năm 1735 và vật lộn gần mười năm trên dãy Andes. Đoàn tới Lapland gần vòng cực Bắc (Pierre Louis Maupertuis, 1736) xong trước và đã xác nhận: Trái Đất dẹt ở hai cực, đúng như Newton nói.",
+      "Khoảng cách tới Mặt Trời đến từ một ý của Halley: khi Sao Kim đi ngang mặt Mặt Trời, người ở những nơi cách xa nhau bấm giờ, và hình học sẽ cho ra khoảng cách. Hiện tượng ấy đến theo cặp cách nhau tám năm, mỗi cặp cách nhau hơn một thế kỷ. Năm 1761 và 1769, nhiều đoàn đi khắp thế giới, trong đó có James Cook tới Tahiti. Jérôme Lalande gom các kết quả, ra khoảng 153 triệu km, chỉ lệch chừng 2% so với số đo ngày nay.",
+      "Cân Trái Đất thì cần đo lực hút giữa hai vật thường. Năm 1774, Nevil Maskelyne đo xem ngọn núi Schiehallion ở Scotland kéo lệch dây dọi bao nhiêu; Charles Hutton tính ra Trái Đất nặng khoảng 4.5 lần nước, và tiện thể nghĩ ra đường đồng mức để tính thể tích ngọn núi. Năm 1797–1798, Henry Cavendish, một quý ông nhút nhát tới mức chỉ nói với người hầu bằng giấy nhắn, dựng lại bộ cân xoắn do John Michell thiết kế: hai quả cầu chì lớn, mỗi quả chừng 158 kg, hút hai quả cầu nhỏ treo trên một thanh ngang, làm sợi dây treo xoắn đi một chút. Ông khoá kín nhà kho và nhìn qua ống kính xuyên tường để hơi người không làm không khí xao động. Kết quả: 5.448 lần nước. Số ngày nay là 5.514; ông lệch khoảng 1%.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Newton, Halley · Maupertuis, La Condamine · James Cook, Jérôme Lalande · Maskelyne, Charles Hutton · John Michell, Henry Cavendish"],
+        ["Con số", "dẹt **21 km** · Mặt Trời cách **149.6 triệu km** · Trái Đất nặng **5.97 × 10²⁴ kg**, gấp **5.5 lần** nước"]
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c5", "title": "Đá kể chuyện rất chậm: phát hiện ra thời gian sâu", "toc": "2.2 The stone-breakers · ch. 5",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "2.2 — {en|Chapter 5 · The Stone-Breakers}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Đá có thể cho biết Trái Đất đã tồn tại bao lâu không?"]}]},
+      "**Điều ta biết bây giờ.** Đá ghi lịch sử theo lớp: lớp dưới thường cũ hơn lớp trên. Những quá trình rất chậm ta thấy hôm nay, như mưa bào mòn đất, sông đổ phù sa ra biển, đáy biển thành đá rồi bị nâng lên, cộng dồn qua thời gian đủ dài thì dựng nên núi và khoét nên thung lũng. \"Đủ dài\" nghĩa là hàng trăm triệu tới hàng tỉ năm; con số chính xác phải đợi tới chiếc đồng hồ ở mục [3.3](#c10).",
+      "**Ta biết bằng cách nào.** James Hutton, người Edinburgh học y rồi làm nông, trình bày năm 1785 một ý tưởng: đất bị bào mòn ra biển, lắng thành đá, rồi bị sức nóng trong lòng đất nâng lên lại, thành một vòng không có điểm đầu. Năm 1788, ông cùng nhà toán học John Playfair tới mỏm Siccar Point trên bờ biển Scotland. Ở đó, những lớp đá xám dựng đứng bị một lớp sa thạch đỏ gần như nằm ngang phủ lên. Muốn có cảnh ấy, lớp dưới phải lắng xuống, bị dựng đứng, bị bào phẳng, rồi mới có lớp trên phủ lên; mỗi bước tốn một khoảng thời gian khổng lồ. Hutton kết luận ông không thấy dấu vết của một khởi đầu, cũng không thấy triển vọng của một kết thúc.",
+      {"type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Đọc các lớp đá giống đọc một chồng báo để lâu năm trong góc nhà: tờ nằm dưới là tờ cũ hơn.",
+        "Chỗ ví von này hỏng: chồng đá có thể bị lật ngược, bẻ gãy, hoặc mất hẳn một khúc giữa. Ở Siccar Point, khúc bị bào mất dài hàng chục triệu năm, còn chồng báo thì không tự mất vài năm ở giữa."
+       ]
+      },
+      "Hutton viết khó đọc tới mức bộ sách hai tập của ông (1795) gần như không ai đọc hết. Ý của ông chỉ lan ra nhờ bản tóm tắt của Playfair (1802), rồi nhờ bộ {en|*Principles of Geology*} của Charles Lyell (1830–1833), cuốn sách Darwin mang theo trên tàu Beagle. Lyell bênh vực **thuyết đều đặn**: quá khứ được tạo bởi đúng những quá trình chậm như hôm nay, chống lại **thuyết tai biến** cho rằng Trái Đất được nặn bởi những thảm hoạ lớn. Cùng thời, các quý ông của Hội Địa chất London (lập năm 1807) đặt tên các kỷ địa chất và cãi nhau về chúng: cuộc tranh chấp ranh giới giữa kỷ Cambri và kỷ Silur giữa Adam Sedgwick và Roderick Murchison chỉ được gỡ khi Charles Lapworth, năm 1879, chen vào giữa một kỷ mới, kỷ Ordovic; tên ấy tới năm 1960 mới được quốc tế chính thức công nhận.",
+      {"type": "slots",
+       "items": [
+        ["Người", "James Hutton · John Playfair · Charles Lyell · Adam Sedgwick, Roderick Murchison · Charles Lapworth"],
+        ["Con số", "Siccar Point **1788** · {en|*Principles of Geology*} **1830–1833**"]
+       ]
+      },
+      "**Độ vững.** Địa chất ngày nay giữ cả hai: phần lớn là quá trình chậm, nhưng thỉnh thoảng có tai biến thật, như tiểu hành tinh ở mục [4.1](#c13). Lyell đúng về thời gian, sai khi gạt hẳn thảm hoạ."
+     ]
+    },
+    {"type": "section", "id": "c6", "title": "Xương khủng long, và cuộc tranh giành tên tuổi quanh chúng", "toc": "2.3 Science red in tooth and claw · ch. 6",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "2.3 — {en|Chapter 6 · Science Red in Tooth and Claw}"},
+      {"type": "slots",
+       "items": [
+        {"label": "Câu hỏi lớn", "key": true,
+         "blocks": ["Những bộ xương khổng lồ trong đá là của ai, và vì sao con người mất lâu như vậy mới chịu tin có những loài đã biến mất hẳn?"]}
+       ]
+      },
+      "**Điều ta biết bây giờ.** Tuyệt chủng là chuyện bình thường của sự sống: hầu hết các loài từng tồn tại nay đã mất. Khủng long xuất hiện hơn 230 triệu năm trước và biến mất (trừ nhánh về sau thành chim) cách nay 66 triệu năm. Còn Trái Đất thì già hơn mọi con số thế kỷ 19 dám nghĩ.",
+      "**Ta biết bằng cách nào.** Cuối thế kỷ 18, nhiều người vẫn tin Tạo hoá không để loài nào mất đi. Năm 1796, Georges Cuvier ở Paris so xương voi ma mút với voi đang sống và cho thấy đó là loài khác, nay không còn: tuyệt chủng có thật. Ở Anh, những người tìm xương đầu tiên thường ở ngoài giới học thuật. Mary Anning, con gái một thợ mộc nghèo ở thị trấn biển Lyme Regis, khoảng năm 1811–1812, khi mới 12 tuổi, cùng anh trai đào được hộp sọ rồi cả bộ xương một con thằn lằn cá (ichthyosaur), và năm 1823 tìm được một bộ xương plesiosaur gần như nguyên vẹn; giới khoa học toàn đàn ông mua hoá thạch của bà mà hiếm khi ghi tên bà. Năm 1822, vợ chồng bác sĩ Gideon Mantell tìm thấy những chiếc răng lạ, về sau đặt tên là *Iguanodon*. Năm 1824, William Buckland đặt tên *Megalosaurus*, chi khủng long đầu tiên được đặt tên hợp lệ. Richard Owen đặt ra chữ \"Dinosauria\" (thằn lằn kinh khủng), rồi nhận công tìm ra *Iguanodon* về mình và Cuvier, gạt hẳn Mantell.",
+      "Ở Mỹ, Edward Drinker Cope và Othniel Charles Marsh biến việc săn xương thành một cuộc chiến kéo dài từ thập niên 1870 tới 1890, có cả gián điệp, mua chuộc và đập phá hoá thạch cho đối thủ khỏi lấy. Kết quả vẫn là một kho báu: hai người mô tả 142 loài khủng long mới.",
+      "Câu hỏi \"Trái Đất bao nhiêu tuổi\" khi ấy do một nhà vật lý thống trị. William Thomson, tức Huân tước Kelvin, coi Trái Đất như một khối nóng chảy đang nguội dần và tính ngược thời gian nguội: năm 1862 ra 20 tới 400 triệu năm, năm 1897 thu lại còn 20 tới 40 triệu năm. John Joly (1899) tính theo lượng muối sông đổ ra biển và ra 80 tới 100 triệu năm. Nhà địa chất và Darwin cần nhiều thời gian hơn thế, nhưng không đưa ra được phép tính nào đứng vững trước Kelvin.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Georges Cuvier · Mary Anning · Gideon Mantell · William Buckland · Richard Owen · Edward Drinker Cope, Othniel Marsh · Huân tước Kelvin · John Joly"],
+        ["Con số", "*Megalosaurus* **1824** · **142** loài khủng long từ \"Cuộc chiến xương\" · Kelvin: **20–40 triệu năm** (1897)"]
+       ]
+      },
+      "**Độ vững.** Kelvin sai vì hai thứ ông không thể biết: lòng đất tự sinh nhiệt nhờ phóng xạ, và quan trọng hơn, lớp manti bên dưới đối lưu, liên tục mang nhiệt lên gần bề mặt. Năm 1895, kỹ sư John Perry, học trò cũ của ông, đã chỉ ra giả định sai về truyền nhiệt, nhưng ít ai nghe."
+     ]
+    },
+    {"type": "section", "id": "c7", "title": "Từ lò giả kim tới bảng tuần hoàn, rồi tới chiếc đồng hồ nằm trong đá", "toc": "2.4 Elemental matters · ch. 7",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "2.4 — {en|Chapter 7 · Elemental Matters}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Mọi thứ được làm từ gì, và vì sao câu trả lời lại trao cho địa chất một chiếc đồng hồ?"]}]},
+      "**Điều ta biết bây giờ.** Có 118 nguyên tố, 94 trong số đó có trong tự nhiên. Nguyên tử của cùng một nguyên tố giống hệt nhau và ghép lại thành mọi chất. Một số hạt nhân không bền, tự vỡ ra với tốc độ cố định bất kể nóng lạnh, và chính sự đều đặn ấy biến chúng thành đồng hồ.",
+      "**Ta biết bằng cách nào.** Hoá học lớn lên từ giả kim thuật. Năm 1669, Hennig Brand ở Hamburg đun cặn nước tiểu để tìm đá biến kim loại thành vàng, và thu được một chất phát sáng rồi tự bốc cháy: phốtpho. Antoine Lavoisier ở Pháp, với người vợ Marie-Anne ghi chép và vẽ lại các thí nghiệm, cân kỹ mọi phản ứng, cho thấy khối lượng không tự mất đi, và cùng vài đồng nghiệp dựng lại cách gọi tên các chất; ông lên máy chém ngày 8/5/1794 vì từng làm nghề thu thuế. Humphry Davy dùng dòng điện tách ra kali và natri (1807). John Dalton đưa ra thuyết nguyên tử hiện đại (sách in năm 1808).",
+      "Năm 1869, Dmitri Mendeleev xếp các nguyên tố theo khối lượng và tính chất thành một bảng, cố ý để trống vài ô và đoán trước tính chất của những nguyên tố chưa ai tìm thấy (gali, germani, scandi). Khi chúng được tìm ra, tính chất khớp với lời đoán. Một bảng xếp được coi là đúng khi nó dự đoán trúng điều chưa ai biết.",
+      "Cuối thế kỷ 19, hoá học chạm tới đồng hồ. Năm 1896, Henri Becquerel thấy muối urani tự phát ra tia. Marie Curie cùng chồng là Pierre tìm ra poloni và radi (1898); bà là người đầu tiên nhận hai giải Nobel. Ernest Rutherford và Frederick Soddy chứng minh phóng xạ là nguyên tố này tự biến thành nguyên tố khác, và Rutherford nhận ra mỗi chất phóng xạ mất đi một nửa sau một khoảng thời gian cố định, gọi là chu kỳ bán rã. Cuối năm 1904, ông đề xuất dùng nó để định tuổi đá. Năm 1907, Bertram Boltwood đo lượng chì tích tụ trong quặng urani; các mẫu của ông, sau khi hiệu chỉnh, có tuổi từ 410 triệu tới 2.2 tỉ năm, già hơn giới hạn của Kelvin hàng chục lần.",
+      {"type": "slots",
+       "items": [
+        [
+         "Người",
+         "Antoine và Marie-Anne Lavoisier · John Dalton · Dmitri Mendeleev · Henri Becquerel · Marie và Pierre Curie · Ernest Rutherford, Frederick Soddy · Bertram Boltwood"
+        ],
+        ["Con số", "bảng tuần hoàn **1869** · phóng xạ **1896** · **118** nguyên tố"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Từ khi sách ra",
+       "blocks": [
+        "Bốn nguyên tố cuối (số 113, 115, 117, 118) được công nhận cuối năm 2015 và đặt tên năm 2016, lấp kín bảy hàng đầu của bảng tuần hoàn. Xem thêm về bảng tuần hoàn và liên kết hoá học ở trang [Chemistry](https://vudat081299.github.io/pages/chemistry.html)."
+       ]
+      },
+      {"type": "slots",
+       "items": [
+        ["Bạn vừa có", "Hình dạng và khối lượng của Trái Đất, ý niệm về thời gian sâu, và chiếc đồng hồ phóng xạ nằm sẵn trong đá."],
+        [
+         "Nó dẫn đi đâu",
+         "Đồng hồ có rồi nhưng chưa ai đọc chính xác được. Muốn đọc phải hiểu nguyên tử, thứ mà đầu thế kỷ 20 lật tung mọi hiểu biết cũ; và phải đợi tới năm 1953 mới có người đọc ra tuổi thật của Trái Đất."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "p3", "title": "A New Age Dawns",
+   "desc": "**Thời đại mới: thế kỷ 20 đảo lộn những gì tưởng đã xong.** Einstein, bên trong nguyên tử, tuổi Trái Đất đọc từ chì, hạt quark, lục địa trôi. Chương 8–12.\nNăm chương về thế kỷ khoa học đổi nhanh nhất: ánh sáng và không-thời gian (chương 8), bên trong nguyên tử (chương 9), tuổi thật của Trái Đất và chì trong xăng (chương 10), những hạt nhỏ hơn cả nguyên tử (chương 11), và những lục địa không đứng yên (chương 12).",
+   "blocks": [
+    {"type": "section", "id": "c8", "title": "Ánh sáng không chịu đổi tốc độ, và vũ trụ đang giãn ra", "toc": "3.1 Einstein's universe · ch. 8",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "3.1 — {en|Chapter 8 · Einstein's Universe}"},
+      {"type": "slots",
+       "items": [
+        {"label": "Câu hỏi lớn", "key": true,
+         "blocks": ["Vì sao ngành vật lý tưởng như đã xong vào cuối thế kỷ 19 lại phải viết lại từ gốc, và làm sao biết vũ trụ lớn hơn Ngân Hà?"]}
+       ]
+      },
+      "**Điều ta biết bây giờ.** Tốc độ ánh sáng trong chân không như nhau với mọi người đo, dù họ đứng yên hay đang chạy. Để điều đó đúng, thời gian và khoảng cách phải co giãn theo chuyển động. Khối lượng là một dạng năng lượng (E = mc²), còn lực hấp dẫn là không-thời gian bị các vật nặng uốn cong. Ngân Hà chỉ là một trong vô số thiên hà, và các thiên hà đang lùi xa nhau.",
+      "**Ta biết bằng cách nào.** Năm 1887, Albert Michelson và Edward Morley ở Cleveland đo tốc độ ánh sáng theo nhiều hướng để tìm \"ê-te\", môi trường vô hình được cho là chở ánh sáng như nước chở sóng. Họ không thấy chút khác biệt nào. Năm 1900, Max Planck đề xuất năng lượng được phát ra theo từng gói, gọi là lượng tử. Năm 1905, Albert Einstein, một nhân viên thẩm định ở phòng cấp bằng sáng chế tại Bern, công bố bốn bài báo: ánh sáng là những hạt năng lượng (công trình được nêu trong giải Nobel năm 1921 của ông), chuyển động nhảy loạn của hạt nhỏ trong nước là bằng chứng nguyên tử có thật, thuyết tương đối hẹp, và E = mc². Mười năm sau là thuyết tương đối rộng. Ngày 29/5/1919, hai đoàn quan sát nhật thực ở đảo Príncipe và ở Sobral (Brazil), do Arthur Eddington thúc đẩy, đo được ánh sáng sao bị Mặt Trời bẻ cong đúng như Einstein tính.",
+      "Chuyện vũ trụ lớn cỡ nào bắt đầu từ một người ít được nhắc: Henrietta Swan Leavitt, một \"người tính toán\" được trả lương thấp ở đài thiên văn Harvard. Năm 1908–1912, bà nhận ra một loại sao biến quang (sao Cepheid) càng sáng thật thì chớp càng chậm. Biết tốc độ chớp là biết độ sáng thật, so với độ sáng nhìn thấy là ra khoảng cách. Năm 1924, Edwin Hubble dùng kính 100 inch (2.5 m) trên núi Wilson tìm thấy sao Cepheid trong \"tinh vân\" Andromeda: nó quá xa để thuộc Ngân Hà, tức là một thiên hà khác. Năm 1929, Hubble cho thấy thiên hà càng xa thì lùi càng nhanh, nghĩa là vũ trụ đang giãn nở. Linh mục người Bỉ Georges Lemaître đã suy ra điều ấy hai năm trước; năm 2018, Hiệp hội Thiên văn Quốc tế đề nghị gọi là định luật Hubble–Lemaître.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Albert Michelson, Edward Morley · Max Planck · Albert Einstein · Arthur Eddington · Henrietta Swan Leavitt · Edwin Hubble · Georges Lemaître"],
+        ["Con số", "**1905** năm kỳ diệu của Einstein · nhật thực **29/5/1919** · Andromeda là thiên hà khác: **1924**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Từ khi sách ra",
+       "blocks": [
+        "Thuyết tương đối rộng dự đoán không-thời gian có thể gợn sóng. Ngày 14/9/2015, hai máy dò LIGO ở Mỹ bắt được gợn sóng ấy từ hai lỗ đen, nặng 36 và 29 lần Mặt Trời, nhập vào nhau (công bố 11/2/2016, giải Nobel 2017). Ngày 10/4/2019, kính Event Horizon Telescope công bố ảnh đầu tiên chụp bóng một lỗ đen. Muốn đi sâu vào thuyết tương đối, xem trang [Relativity](https://vudat081299.github.io/pages/relativity.html)."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c9", "title": "Nguyên tử gần như toàn là khoảng trống", "toc": "3.2 The mighty atom · ch. 9",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "3.2 — {en|Chapter 9 · The Mighty Atom}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Nếu mọi thứ làm từ nguyên tử, thì nguyên tử trông ra sao, khi không kính hiển vi quang học nào nhìn thấy nó?"]}]},
+      "**Điều ta biết bây giờ.** Nguyên tử cực nhỏ: một milimét xếp được khoảng mười triệu nguyên tử hydro. Gần như toàn bộ khối lượng nằm trong một hạt nhân tí hon ở giữa, gồm proton và neutron; quanh đó là electron, không chạy trên quỹ đạo như hành tinh mà tồn tại như một đám mây xác suất. Phần còn lại là khoảng trống. Nguyên tử lại rất bền và được dùng đi dùng lại: cacbon, ôxy hay sắt trong người bạn được rèn trong những ngôi sao đã chết từ trước khi có Mặt Trời, và phần lớn đã từng thuộc về nhiều sinh vật khác trước khi tới lượt bạn.",
+      "**Ta biết bằng cách nào.** John Dalton, một thầy giáo ở Manchester, đưa ra thuyết nguyên tử hiện đại năm 1808, nhưng cả thế kỷ sau nhiều nhà khoa học vẫn coi nguyên tử là một tiện lợi tính toán. Bài báo năm 1905 của Einstein về chuyển động của hạt nhỏ trong nước đã cho một cách kiểm, và thí nghiệm của Jean Perrin vài năm sau khép lại tranh cãi. Năm 1909, hai trợ lý của Ernest Rutherford là Hans Geiger và Ernest Marsden bắn hạt alpha vào lá vàng mỏng: hầu hết bay xuyên qua, nhưng một số ít bật ngược trở lại. Rutherford nói điều đó khó tin như bắn một quả đạn pháo vào tờ giấy lụa mà nó bật lại trúng mình. Năm 1911, ông kết luận nguyên tử có một hạt nhân đặc, nhỏ xíu. Năm 1913, Niels Bohr đặt electron lên những mức năng lượng cố định; năm 1932, James Chadwick tìm ra neutron.",
+      {"type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Bryson ví: nếu nguyên tử to bằng một nhà thờ lớn, hạt nhân chỉ cỡ một con ruồi bay giữa lòng nhà thờ.",
+        "Chỗ ví von này hỏng: con ruồi ấy phải nặng hơn cả toà nhà, vì hơn 99.9% khối lượng nằm ở hạt nhân; và electron không phải những chấm đậu trên tường, mà là một đám mờ phủ cả không gian bên trong."
+       ]
+      },
+      "Rồi tới cơ học lượng tử, phần kỳ lạ nhất của chương. Werner Heisenberg (1927) cho thấy không thể biết chính xác cùng lúc cả vị trí và tốc độ của một electron; Erwin Schrödinger viết phương trình mô tả electron như một sóng; Wolfgang Pauli và Paul Dirac hoàn thiện bức tranh. Einstein không bao giờ chấp nhận hết, và chỉ ra rằng theo lý thuyết này, hai hạt từng tương tác có thể \"biết\" trạng thái của nhau dù ở rất xa, điều ông gọi là tác động ma quái từ xa.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Ernest Rutherford, Hans Geiger, Ernest Marsden · Niels Bohr · James Chadwick · Werner Heisenberg, Erwin Schrödinger"],
+        ["Con số", "lá vàng **1909** · hạt nhân **1911** · neutron **1932** · hạt nhân giữ hơn **99.9%** khối lượng nguyên tử"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Từ khi sách ra",
+       "blocks": [
+        "Cái \"ma quái\" Einstein không chịu đã được đo đi đo lại: giải Nobel Vật lý 2022 trao cho John Clauser, Alain Aspect và Anton Zeilinger vì các thí nghiệm cho thấy những hạt vướng víu lượng tử thật sự tương quan theo cách mà mọi lý thuyết kiểu \"mỗi hạt mang sẵn đáp án từ trước\" đều không giải thích được."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c10", "title": "Tuổi Trái Đất đo bằng chì, và cái giá của chì trong xăng", "toc": "3.3 Getting the lead out · ch. 10",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "3.3 — {en|Chapter 10 · Getting the Lead Out}"},
+      {"type": "slots",
+       "items": [
+        {"label": "Câu hỏi lớn", "key": true,
+         "blocks": ["Trái Đất bao nhiêu tuổi, tính chính xác, và vì sao người trả lời được câu ấy lại dành nửa đời còn lại để đánh nhau với ngành xăng dầu?"]}
+       ]
+      },
+      "**Điều ta biết bây giờ.** Trái Đất 4.54 tỉ năm tuổi, sai số chừng 1%. Con số ấy đọc từ đồng hồ phóng xạ trong thiên thạch, vốn hình thành cùng lúc với Hệ Mặt Trời. Và chì pha vào xăng suốt hơn nửa thế kỷ đã nhiễm vào không khí, đất và máu của gần như mọi người trên hành tinh.",
+      "**Ta biết bằng cách nào.** Chương mở bằng Thomas Midgley, kỹ sư của General Motors, người năm 1921 tìm ra rằng pha chì tetraethyl vào xăng làm động cơ hết kêu lọc cọc. Chì độc đã được biết từ lâu; năm 1924, năm công nhân chết ngay trong hai tháng đầu nhà máy Bayway (New Jersey) chạy. Xăng pha chì vẫn được bán khắp thế giới. Midgley còn phát minh ra khí CFC cho tủ lạnh, về sau hoá ra ăn mòn tầng ôzôn.",
+      "Người đọc được tuổi Trái Đất là Clair Patterson, một nghiên cứu sinh ở Chicago. Ý tưởng đã có: urani biến dần thành chì với tốc độ cố định, nên đo tỉ lệ các loại chì là ra tuổi. Khó ở chỗ đá cổ nhất trên Trái Đất đã bị xáo trộn, nên Patterson đo thiên thạch, mẫu vật nguyên sơ từ thuở Hệ Mặt Trời mới hình thành, trong đó có mảnh thiên thạch Canyon Diablo ở Arizona. Mẫu của ông cứ bị nhiễm chì từ không khí, bụi, dụng cụ, nên ông phải dựng một trong những phòng sạch đầu tiên. Năm 1953, đo bằng máy khối phổ ở Phòng thí nghiệm Argonne, ông ra con số; bài báo năm 1956 ghi **4.55 ± 0.07 tỉ năm**.",
+      "Chì nhiễm bẩn khắp nơi khiến Patterson đi tìm nguồn gốc của nó, và ông chỉ vào xăng. Ngành công nghiệp chì, với nhà khoa học Robert Kehoe làm người bênh vực, lập luận rằng mức chì trong máu người thường là \"bình thường\" nên vô hại. Patterson mất tài trợ nghiên cứu và năm 1971 bị loại khỏi hội đồng của Hội đồng Nghiên cứu Quốc gia Mỹ bàn về ô nhiễm chì, dù khi ấy ông là chuyên gia hàng đầu. Rốt cuộc Mỹ cấm xăng pha chì cho xe chạy đường bộ từ năm 1996; tới cuối thập niên 1990, lượng chì trong máu người Mỹ đã giảm tới 80%.",
+      {"type": "viz", "id": "lab-rad", "label": "Interactive · model 2 / 3 · dating", "title": "Đọc tuổi từ lượng chất phóng xạ còn lại",
+       "body": [
+        "Chọn một đồng hồ, rồi kéo xem trong mẫu còn lại bao nhiêu phần chất phóng xạ ban đầu. Mỗi **chu kỳ bán rã** chất ấy mất đi một nửa. Cacbon-14: khoảng 5,730 năm. Urani-238 (biến dần thành chì): khoảng 4.46 tỉ năm."
+       ],
+       "texts": {"xName": "số lần chia đôi", "young": "quá ít để đo", "old": "già hơn Hệ Mặt Trời", "c14-far": "còn quá ít để đếm: giới hạn khoảng 50,000 năm",
+        "c14-new": "mới mất chưa tới 1%, gần như chưa đổi", "c14-ok": "trong khoảng đo của cacbon-14",
+        "u238-far": "già hơn cả Hệ Mặt Trời (4.57 tỉ năm): không mẫu nào như thế", "u238-new": "urani gần như chưa đổi: quá trẻ cho đồng hồ này",
+        "u238-ok": "trong khoảng đo của urani – chì"},
+       "caption": [
+        "**Điều cần thấy:** mỗi lần chia đôi tốn đúng một khoảng thời gian như nhau, dù còn nhiều hay còn ít. Sau mười chu kỳ chỉ còn chưa tới 0.1%, nên cacbon-14 không định tuổi được thứ gì già hơn khoảng 50,000 năm, càng không đo được xương khủng long. Ngược lại, urani-238 thay đổi quá ít trong vài nghìn năm để định tuổi một chiếc bình gốm.",
+        "Trái Đất già đúng chừng một chu kỳ của urani-238: gần một nửa lượng urani-238 có lúc Trái Đất hình thành vẫn còn tới hôm nay. Mô hình giản lược: thực tế người ta đo tỉ lệ chất con trên chất mẹ nên không cần biết lượng ban đầu, và Patterson dùng tỉ lệ giữa các đồng vị chì trong thiên thạch, một cách còn chắc hơn."
+       ],
+       "alt": "Đường phân rã: phần chất phóng xạ còn lại giảm một nửa sau mỗi chu kỳ bán rã, kèm điểm ứng với mẫu đang chọn và vùng đồng hồ đo được."
+      },
+      "Chương cũng kể về Willard Libby, người nghĩ ra cách định tuổi bằng cacbon-14 (công bố năm 1949, Nobel Hoá học năm 1960): sinh vật hấp thụ cacbon-14 khi còn sống, chết đi thì lượng ấy chỉ còn giảm. Vì lượng cacbon-14 trong không khí không hoàn toàn cố định, niên đại nay được hiệu chỉnh bằng vòng gỗ.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Thomas Midgley · Clair Patterson · Robert Kehoe · Willard Libby"],
+        ["Con số", "Trái Đất **4.54 tỉ năm** · Patterson **4.55 ± 0.07** (1956) · chì trong máu người Mỹ giảm tới **80%**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Khi sách ra, vẫn còn nước bán xăng pha chì. Việt Nam chuyển sang xăng không chì trên toàn quốc từ năm 2001. Tháng 7/2021, Algeria, nước cuối cùng, ngừng bán; ngày 30/8/2021, Chương trình Môi trường Liên Hợp Quốc tuyên bố xăng pha chì cho ô tô đã chấm dứt trên toàn thế giới.",
+        "Còn CFC thì bị Nghị định thư Montreal (ký ngày 16/9/1987) loại bỏ dần. Theo đánh giá của Liên Hợp Quốc năm 2023, tầng ôzôn đang trên đường hồi phục về mức năm 1980 vào khoảng năm 2040 ở hầu hết thế giới, 2045 ở Bắc Cực và 2066 ở Nam Cực."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c11", "title": "Hạt nhỏ hơn hạt nhỏ, và phần lớn vũ trụ vẫn chưa biết là gì", "toc": "3.4 Muster Mark's quarks · ch. 11",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "3.4 — {en|Chapter 11 · Muster Mark's Quarks}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Proton và neutron được làm từ gì, và vì sao càng đo kỹ vũ trụ thì phần ta chưa biết càng lớn?"]}]},
+      "**Điều ta biết bây giờ.** Proton và neutron được ghép từ những hạt nhỏ hơn gọi là quark. Cùng với electron, neutrino và các hạt mang lực, chúng tạo thành **Mô hình Chuẩn**, một trong những lý thuyết được kiểm nghiệm chính xác nhất của vật lý. Nhưng tất cả thứ Mô hình Chuẩn mô tả chỉ chiếm khoảng 5% vũ trụ. Khoảng 27% là vật chất tối, chỉ lộ ra qua lực hút; khoảng 68% là năng lượng tối, thứ đang làm vũ trụ giãn nở nhanh dần.",
+      "**Ta biết bằng cách nào.** Năm 1911, C. T. R. Wilson, người Scotland, chế một buồng tạo mây để nghiên cứu mây, và thấy các hạt mang điện để lại vệt sương như máy bay để lại vệt khói: máy dò hạt đầu tiên ra đời một cách tình cờ (giải Nobel 1927). Sau đó là các máy gia tốc ngày càng lớn: bắn hạt vào nhau thật mạnh rồi xem mảnh vỡ. Tới thập niên 1960, người ta đã có cả một \"vườn thú\" hơn trăm loại hạt. Năm 1964, Murray Gell-Mann và George Zweig, mỗi người một ngả, đề xuất rằng nhiều hạt trong số ấy được ghép từ vài viên gạch nhỏ hơn. Gell-Mann đặt tên chúng là quark, lấy từ câu \"Three quarks for Muster Mark\" trong tiểu thuyết *Finnegans Wake* của James Joyce, và đó cũng là tên chương. Quark cuối cùng, quark đỉnh, được tìm thấy năm 1995.",
+      "Bryson kể cả cái giá của vật lý hạt: năm 1993, Quốc hội Mỹ huỷ Máy siêu va chạm siêu dẫn ở Texas khi đã đào xong khoảng 22 km đường hầm và tiêu hết chừng 2 tỉ USD. Ông cũng ngao ngán thuyết dây, cho rằng mọi hạt là những sợi dây rung trong mười hay mười một chiều: đẹp về toán học, nhưng chưa có thí nghiệm nào kiểm được. Chương khép lại với vũ trụ học: tốc độ giãn nở đo mãi vẫn lệch nhau, các thiên hà quay nhanh tới mức phải có vật chất tối níu lại (Vera Rubin đo điều này từ thập niên 1970), và năm 1998, hai nhóm theo dõi siêu tân tinh xa thấy vũ trụ giãn nhanh dần.",
+      {"type": "slots",
+       "items": [
+        ["Người", "C. T. R. Wilson · Murray Gell-Mann, George Zweig · Vera Rubin · các nhóm siêu tân tinh 1998 (Saul Perlmutter; Brian Schmidt và Adam Riess)"],
+        ["Con số", "vật chất thường **~5%** · vật chất tối **~27%** · năng lượng tối **~68%**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Sách viết năm 2003 là boson Higgs, mảnh cuối cùng của Mô hình Chuẩn, vẫn chưa được tìm thấy. Ngày 4/7/2012, hai nhóm ATLAS và CMS ở Máy va chạm hạt lớn LHC (đường hầm 27 km dưới biên giới Pháp – Thuỵ Sĩ) công bố đã thấy nó, nặng khoảng 125 GeV; Peter Higgs và François Englert nhận giải Nobel năm 2013. Năm 1998, thí nghiệm Super-Kamiokande ở Nhật cho thấy neutrino có khối lượng, điều Mô hình Chuẩn ban đầu không có.",
+        "Về năng lượng tối: tháng 3/2025, nhóm DESI công bố kết hợp dữ liệu của họ với bức xạ nền và siêu tân tinh thì nghiêng về khả năng năng lượng tối yếu dần theo thời gian, ở mức 2.8 tới 4.2 sigma. Ngưỡng để coi là phát hiện trong vật lý là 5 sigma, và riêng dữ liệu DESI vẫn khớp mô hình chuẩn. Đây là một dấu hiệu đáng theo dõi, chưa phải kết luận."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c12", "title": "Lục địa trôi: đúng từ sớm, được tin rất muộn", "toc": "3.5 The Earth moves · ch. 12",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "3.5 — {en|Chapter 12 · The Earth Moves}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Các lục địa có đứng yên không, và vì sao một ý tưởng đúng phải đợi nửa thế kỷ mới được chấp nhận?"]}]},
+      "**Điều ta biết bây giờ.** Vỏ Trái Đất vỡ thành những mảng lớn trôi trên lớp manti nóng, dẻo bên dưới. Ở giữa Đại Tây Dương, hai bờ tách xa nhau 10 tới 40 mm mỗi năm, chừng tốc độ móng tay mọc; mảng Nazca ở Thái Bình Dương đi tới khoảng 160 mm mỗi năm. Núi, động đất, núi lửa và hình dạng bờ biển phần lớn là chuyện của các mảng ấy va, trượt và tách nhau.",
+      "**Ta biết bằng cách nào.** Ngày 6/1/1912, nhà khí tượng học người Đức Alfred Wegener trình bày ở Frankfurt rằng các lục địa từng dính liền và đã trôi xa nhau: bờ Nam Mỹ khớp với bờ châu Phi, cùng một loại hoá thạch và đá xuất hiện ở hai bờ đại dương. Sách của ông ra năm 1915. Giới địa chất bác bỏ, một phần vì ông \"không phải người trong nghề\", một phần vì ông không chỉ ra được lực nào đủ sức đẩy cả lục địa. Để giải thích hoá thạch giống nhau, họ nghĩ ra những \"cầu đất\" nối các lục địa rồi chìm mất. Wegener chết trên băng Greenland tháng 11/1930, khi ý tưởng của ông vẫn bị coi là kỳ quặc.",
+      "Mảnh ghép cơ chế đến từ Arthur Holmes: nhiệt phóng xạ trong lòng đất làm lớp manti đối lưu như nồi cháo sôi, đủ sức kéo lớp vỏ bên trên. Bằng chứng đến từ đáy biển. Trong Thế chiến II, Harry Hess, một giáo sư địa chất làm thuyền trưởng tàu vận tải USS *Cape Johnson*, để máy đo sâu hồi âm chạy suốt các chuyến đi. Năm 1962, ông đề xuất đáy đại dương liên tục được sinh ra ở các sống núi giữa biển rồi trôi ra hai bên. Năm 1963, Fred Vine và Drummond Matthews ở Cambridge chỉ ra các dải từ tính đối xứng hai bên sống núi, ghi lại những lần từ trường Trái Đất đảo chiều, như băng ghi âm ghi lại lịch sử đáy biển; nhà địa vật lý Canada Lawrence Morley có cùng ý nhưng bị cả hai tạp chí từ chối. Cuối thập niên 1960, kiến tạo mảng trở thành nền của địa chất học.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Alfred Wegener · Arthur Holmes · Harry Hess · Fred Vine, Drummond Matthews · Lawrence Morley"],
+        ["Con số", "đề xuất **1912** · được chấp nhận **cuối thập niên 1960** · **10–40 mm/năm** ở giữa Đại Tây Dương"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Từ khi sách ra",
+       "blocks": ["Ngày nay không cần suy ra nữa: các trạm định vị vệ tinh GPS đo trực tiếp chuyển động của từng mảng, tới từng milimét mỗi năm."]},
+      {"type": "slots",
+       "items": [
+        [
+         "Bạn vừa có",
+         "Không-thời gian của Einstein, bên trong nguyên tử, tuổi thật của Trái Đất đọc từ chì, những viên gạch nhỏ nhất đã biết, và một mặt đất không đứng yên."
+        ],
+        ["Nó dẫn đi đâu", "Mặt đất trôi, va và vỡ, trời thì thỉnh thoảng rơi đá xuống. Hành tinh này nguy hiểm tới đâu, và ta biết trước được bao lâu?"]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "p4", "title": "Dangerous Planet",
+   "desc": "**Hành tinh nguy hiểm: đá từ trời và lửa từ lòng đất.** Tiểu hành tinh, động đất, siêu núi lửa Yellowstone, và rủi ro thật của từng thứ. Chương 13–15.\nBa chương về những thứ có thể xoá sổ cả một phần sự sống: tiểu hành tinh (chương 13), động đất và lòng đất (chương 14), siêu núi lửa (chương 15). Mạch chung: phần lớn các mối nguy này mới được hiểu trong vài chục năm, và ta nhận ra chúng muộn hơn nhiều người nghĩ.",
+   "blocks": [
+    {"type": "section", "id": "c13", "title": "Đá từ trời rơi xuống, và ta biết trước được bao lâu", "toc": "4.1 Bang! · ch. 13",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "4.1 — {en|Chapter 13 · Bang!}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Điều gì đã giết khủng long, và nếu một tảng đá lớn đang lao về phía Trái Đất, ta có biết trước không?"]}]},
+      "**Điều ta biết bây giờ.** Cách nay 66 triệu năm, một tiểu hành tinh rộng khoảng 10 km đâm xuống nơi nay là bán đảo Yucatán (Mexico), để lại hố Chicxulub rộng chừng 200 km, nay chôn sâu dưới một cây số đá trầm tích. Khói bụi che Mặt Trời và cú sốc môi trường sau đó quét sạch khủng long (trừ nhánh chim) cùng phần lớn các loài khác. Những tảng nhỏ hơn rơi xuống thường xuyên hơn nhiều, và ta chỉ mới lập danh sách chúng trong vài chục năm.",
+      "**Ta biết bằng cách nào.** Bryson mở chương ở quê mình, bang Iowa: năm 1912, thợ khoan giếng ở thị trấn Manson moi lên loại đá vỡ vụn bất thường, dấu vết của một cú va chạm rộng chừng 35–38 km đã bị băng hà chôn vùi. Có thời nó bị nghi là thủ phạm diệt khủng long, cho tới khi đo tuổi: khoảng 74 triệu năm, sớm hơn chừng tám triệu năm. Người chứng minh các hố như thế đến từ trời là Eugene Shoemaker: ông tìm thấy ở Hố Thiên thạch (Arizona) loại thạch anh chỉ hình thành dưới áp suất khổng lồ của một cú va đập, thứ núi lửa không tạo ra được.",
+      "Lời giải cho khủng long bắt đầu từ một lớp đất sét mỏng ở Gubbio (Ý), nằm đúng ranh giới giữa kỷ Phấn trắng và kỷ Cổ cận. Nhà địa chất Walter Alvarez nhờ cha mình, nhà vật lý đoạt giải Nobel Luis Alvarez, tìm cách đo xem lớp ấy lắng đọng trong bao lâu. Họ đo iridi, nguyên tố hiếm trên mặt đất nhưng có nhiều trong thiên thạch, và thấy nồng độ trong lớp sét ấy cao gấp khoảng 30 lần bình thường; ở một vách đá tại Đan Mạch, gấp 160 lần. Năm 1980, nhóm Alvarez cùng hai nhà hoá học Frank Asaro và Helen Michel công bố giả thuyết một tiểu hành tinh đã đâm vào Trái Đất. Giới cổ sinh vật phản đối gay gắt nhiều năm. Hố va chạm được hai nhà địa vật lý làm cho công ty dầu Pemex, Antonio Camargo và Glen Penfield, nhận ra từ cuối thập niên 1970, và năm 1990–1991 Alan Hildebrand nối hố ấy với lớp iridi.",
+      {"type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Bryson ví quỹ đạo Trái Đất như một xa lộ mà ta là chiếc xe duy nhất, còn những tảng đá lớn hơn 10 mét là người đi bộ băng qua đường, không ai biết lúc nào.",
+        "Chỗ ví von này hỏng: trên xa lộ thật, tài xế thấy người đi bộ và phanh được. Trái Đất không phanh, không lái, và mãi tới năm 2022 con người mới thử đẩy lệch một tảng đá lần đầu."
+       ]
+      },
+      "Tháng 7/1994, các mảnh sao chổi Shoemaker–Levy 9 lần lượt đâm vào Sao Mộc trong sáu ngày, lần đầu con người tận mắt thấy hai thiên thể va nhau.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Eugene và Carolyn Shoemaker, David Levy · Walter và Luis Alvarez, Frank Asaro, Helen Michel · Antonio Camargo, Glen Penfield, Alan Hildebrand"],
+        ["Con số", "Chicxulub: **66 triệu năm**, hố **~200 km**, đá **~10 km** · Manson: **~74 triệu năm**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Khi sách viết, danh sách những tảng đá cắt ngang quỹ đạo Trái Đất còn rất thiếu. Ngày 28/9/2026, cơ sở dữ liệu của NASA JPL ghi **42,534** tiểu hành tinh gần Trái Đất. Theo một ước tính năm 2021, có khoảng 980 tảng rộng từ 1 km trở lên và hơn 90% đã được tìm thấy; với loại từ 140 m, mới thấy khoảng một nửa.",
+        "Ngày 15/2/2013, một thiên thạch rộng 17–20 m nổ trên trời Chelyabinsk (Nga) mà không ai phát hiện trước, vì nó bay tới từ phía gần Mặt Trời; 1,491 người bị thương phải chữa trị, chủ yếu do kính vỡ. Ngày 26/9/2022, tàu DART của NASA đâm vào tiểu hành tinh nhỏ Dimorphos và rút ngắn quỹ đạo của nó 32 phút: lần đầu con người đẩy lệch một thiên thể. Đầu năm 2025, tiểu hành tinh 2024 YR4 từng có xác suất 3.1% đâm Trái Đất năm 2032, rồi bị loại trừ chỉ vài ngày sau khi có thêm số đo."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c14", "title": "Lòng đất: nơi chưa ai chạm tới, chỉ nghe được bằng động đất", "toc": "4.2 The fire below · ch. 14",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "4.2 — {en|Chapter 14 · The Fire Below}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Bên dưới chân ta là gì, khi lỗ khoan sâu nhất chưa xuyên nổi một phần năm trăm đường tới tâm Trái Đất?"]}]},
+      "**Điều ta biết bây giờ.** Tâm Trái Đất cách mặt đất 6,371 km. Bên dưới lớp vỏ mỏng là lớp manti đá nóng, rồi lõi ngoài bằng kim loại lỏng và lõi trong rắn. Lõi ngoài chuyển động tạo ra từ trường của Trái Đất. Lỗ khoan sâu nhất, ở bán đảo Kola (Nga), dừng ở 12,262 m năm 1989, chưa tới 0.2% đường tới tâm.",
+      "**Ta biết bằng cách nào.** Nghe động đất. Sóng động đất đi qua các lớp đá khác nhau với tốc độ khác nhau và bị bẻ cong ở ranh giới, giống ánh sáng bị bẻ khi đi từ không khí vào nước. Năm 1906, nhà địa chất Anh Richard Oldham dùng thời gian sóng tới các trạm đo để đưa ra bằng chứng trực tiếp đầu tiên rằng Trái Đất có lõi. Sau trận động đất gần Zagreb ngày 8/10/1909, Andrija Mohorovičić phát hiện một ranh giới giữa vỏ và manti, nay gọi là Moho. Năm 1936, nhà địa chấn học Đan Mạch Inge Lehmann nhận ra lõi trong phải là khối rắn. Năm 1935, Charles Richter (cùng Beno Gutenberg) lập thang đo độ lớn động đất; mỗi độ tăng lên nghĩa là năng lượng lớn gấp khoảng 32 lần.",
+      {"type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Hình dung việc gõ vào một quả dưa để đoán ruột nó đặc hay rỗng: không bổ ra, chỉ nghe tiếng dội lại.",
+        "Chỗ ví von này hỏng: người gõ dưa chọn chỗ gõ và nghe một tiếng. Nhà địa chấn không chọn được chỗ động đất xảy ra, và phải ghép hàng nghìn bản ghi từ khắp thế giới mới dựng được hình ảnh bên trong."
+       ]
+      },
+      "Bryson mở chương bằng một nghĩa địa hoá thạch: năm 1971, nhà cổ sinh vật Michael Voorhies thấy một hộp sọ tê giác non lộ ra ở mép một khe xói tại Nebraska. Cả một hố nước đầy xác tê giác, ngựa và nhiều loài khác, chết vì hít tro núi lửa khoảng 10–12 triệu năm trước. Tro ấy bay tới từ một siêu núi lửa ở Idaho, cách chừng 1,600 km, trên cùng một điểm nóng nay nằm dưới Yellowstone. Chương cũng kể những trận động đất lớn: Lisbon ngày 1/11/1755, khoảng 40,000–50,000 người chết nếu tính cả Tây Ban Nha và Maroc; Chile năm 1960, trận mạnh nhất từng đo được, độ lớn khoảng 9.5; núi St. Helens ở Mỹ phun trào ngày 18/5/1980, giết khoảng 57 người.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Richard Oldham · Andrija Mohorovičić · Inge Lehmann · Charles Richter, Beno Gutenberg · Michael Voorhies"],
+        ["Con số", "tâm Trái Đất **6,371 km** · lỗ khoan sâu nhất **12,262 m** · mỗi độ Richter ≈ **32 lần** năng lượng"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sau khi sách ra",
+       "blocks": [
+        "Ngày 26/12/2004, trận động đất độ lớn 9.1 ngoài khơi Sumatra gây sóng thần khắp Ấn Độ Dương, giết 227,898 người ở nhiều nước quanh bờ biển. Nó cho thấy điều chương sách nói: ta hiểu vì sao động đất xảy ra, nhưng chưa dự báo được lúc nào."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c15", "title": "Yellowstone: một công viên nằm trên nồi magma", "toc": "4.3 Dangerous beauty · ch. 15",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "4.3 — {en|Chapter 15 · Dangerous Beauty}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Vì sao một núi lửa lớn nhất nước Mỹ lại không ai nhìn thấy, và nguy cơ nó phun trào thật ra là bao nhiêu?"]}]},
+      "**Điều ta biết bây giờ.** Yellowstone không phải một ngọn núi hình nón mà là một hõm chảo khổng lồ: mặt đất đã sụp xuống sau những lần phun trào lớn tới mức rút rỗng cả khối magma bên dưới. Nó có ba lần siêu phun trào, cách nay khoảng 2.08 triệu, 1.3 triệu và 631,000 năm. Magma bên dưới nay phần lớn đã đông đặc.",
+      "**Ta biết bằng cách nào.** Thập niên 1960, nhà địa chất Bob Christiansen của Cơ quan Khảo sát Địa chất Mỹ (USGS) bối rối vì không tìm thấy miệng núi lửa nào ở Yellowstone, dù suối nước nóng và mạch phun ở đó rõ ràng là núi lửa. Lời giải đến từ ảnh chụp trên cao của NASA: cả công viên chính là miệng núi lửa, rộng tới mức đứng trong đó không nhận ra.",
+      "Để hình dung cỡ, chương so với Krakatau (Indonesia) năm 1883: tiếng nổ nghe được ở đảo Rodrigues cách 4,800 km, và ít nhất 36,417 người chết, phần lớn vì sóng thần. Krakatau phun ra khoảng 20 km³ tro đá; lần siêu phun trào lớn nhất của Yellowstone, 2.08 triệu năm trước, phun ra hơn 2,450 km³, gấp hơn trăm lần. Một ví dụ gần ta hơn: núi Pinatubo ở Philippines, bên kia Biển Đông, phun trào tháng 6/1991 và bơm khí lưu huỳnh lên tầng bình lưu, làm nhiệt độ trung bình toàn cầu giảm khoảng 0.4°C trong một hai năm sau; mà Pinatubo nhỏ hơn một siêu phun trào rất nhiều.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Bob Christiansen (USGS)"],
+        ["Con số", "ba siêu phun trào: **2.08 triệu · 1.3 triệu · 631,000 năm** trước · Krakatau **1883**: nghe thấy ở **4,800 km**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Sách viết năm 2003 rằng Yellowstone phun khoảng 600,000 năm một lần và lần cuối đã hơn 600,000 năm, rồi kết luận Yellowstone \"có vẻ đã đến hạn\". USGS nay nói rõ Yellowstone **không quá hạn**: hai khoảng cách giữa ba lần phun là 0.8 và 0.66 triệu năm, trung bình khoảng 0.73 triệu năm, và núi lửa không chạy theo lịch. Xác suất một siêu phun trào mỗi năm được ước chừng **1 trên 730,000** (0.00014%), và dữ liệu quan trắc không cho thấy dấu hiệu sắp phun.",
+        "Đông Nam Á cũng có siêu núi lửa: Toba ở Sumatra, cách TP.HCM chừng 1,250 km, phun khoảng 74,000 năm trước. Thuyết cho rằng Toba suýt xoá sổ loài người từng phổ biến; các nghiên cứu về sau, như một nghiên cứu năm 2018 ở Nam Phi, thấy người thời ấy vẫn sống và phát triển qua được."
+       ]
+      },
+      {"type": "slots",
+       "items": [
+        ["Bạn vừa có", "Ba mối nguy lớn nhất của hành tinh (đá từ trời, động đất, siêu núi lửa), cách ta dò ra chúng, và con số rủi ro thật thay cho cảm giác."],
+        [
+         "Nó dẫn đi đâu",
+         "Với ngần ấy hiểm hoạ, việc sự sống tồn tại suốt 4 tỉ năm thật đáng ngạc nhiên. Sự sống cần những gì, và vì sao phần ở được của Trái Đất lại mỏng như vậy?"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "p5", "title": "Life Itself",
+   "desc": "**Chính sự sống: từ một lớp vỏ mỏng có thể ở được tới ADN.** Khí quyển, biển, nguồn gốc sự sống, vi khuẩn, hoá thạch, tế bào, Darwin, ADN. Chương 16–26.\nPhần dài nhất, mười một chương, đi từ ngoài vào trong: nơi sự sống có thể tồn tại (chương 16–18), nó bắt đầu và lan ra thế nào (19–22), có bao nhiêu dạng sống và ta xếp chúng ra sao (23), rồi xuống tế bào, chọn lọc tự nhiên và ADN (24–26).",
+   "blocks": [
+    {"type": "section", "id": "c16", "title": "Hành tinh cô đơn: phần ở được của Trái Đất mỏng hơn ta tưởng", "toc": "5.1 Lonely planet · ch. 16",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "5.1 — {en|Chapter 16 · Lonely Planet}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Sự sống cần những gì, và vì sao phần hành tinh con người thật sự sống được lại nhỏ như vậy?"]}]},
+      "**Điều ta biết bây giờ.** Từ đáy vực biển sâu nhất, gần 11 km, lên tới độ cao con người còn thở được, chừng 8 km, là một lớp dày chưa tới hai chục km, và gần như mọi sự sống ta biết nằm trong lớp ấy. Con người còn hẹp hơn: sống trên đất liền, không quá cao, không quá sâu. Vi khuẩn thì có mặt ở cả những nơi khắc nghiệt nhất, nhưng sự sống phức tạp cần cả một chuỗi điều kiện cùng đúng một lúc.",
+      "**Ta biết bằng cách nào.** Phần lớn bằng những người tự đem cơ thể ra thử. Cơ thể ta phần lớn là nước nên không bị áp suất đè bẹp; thứ nguy hiểm là khí. Lặn sâu, khí nitơ hoà vào máu; trồi lên quá nhanh, nó sủi bọt như chai nước ngọt vừa mở nắp và làm tắc mạch máu. Công nhân xây móng cầu Eads (St. Louis) và cầu Brooklyn (New York) làm việc trong buồng khí nén dưới đáy sông đã mắc chứng bệnh lạ này; riêng cầu Eads có 15 người chết. Nhà sinh lý học người Scotland John Scott Haldane dùng chuột bạch hoặc chim hoàng yến để báo khí độc trong hầm mỏ, và năm 1908 công bố bảng giảm áp theo từng chặng, nền của mọi bảng lặn sau này. Con trai ông, J. B. S. Haldane, tự làm vật thí nghiệm trong buồng áp suất tới thủng cả màng nhĩ.",
+      "Bệnh giảm áp vẫn là tai nạn nghề nghiệp quen thuộc ở Việt Nam. Tháng 3/2026, bệnh xá đảo Song Tử Tây cấp cứu một ngư dân Lý Sơn bị liệt hai chân sau sáu lần lặn xuống độ sâu 30–35 m bắt hải sản ở Trường Sa.",
+      "Chương điểm ra bốn điều kiện khiến Trái Đất ở được: **vị trí** vừa phải so với Mặt Trời, gần hơn thì nước sôi, xa hơn thì đóng băng; **đúng loại hành tinh**, với lõi nóng chảy sinh ra từ trường và làm các mảng lục địa chuyển động; **một hành tinh đôi**, tức Mặt Trăng lớn giữ cho trục quay ít chao đảo; và **đúng thời điểm**, một chuỗi biến cố như cú va chạm 66 triệu năm trước đã mở đường cho loài có vú.",
+      {"type": "slots",
+       "items": [
+        ["Người", "John Scott Haldane · J. B. S. Haldane"],
+        ["Con số", "vực sâu nhất gần **11 km** · bảng giảm áp **1908** · bốn điều kiện: vị trí, loại hành tinh, Mặt Trăng, thời điểm"]
+       ]
+      },
+      "**Độ vững.** Một ý hay đi kèm danh sách này, rằng Sao Mộc là tấm khiên hút bớt sao chổi cho Trái Đất, đã bị nghi ngờ: mô phỏng của Jonathan Horner và Barrie Jones (2008) cho thấy Sao Mộc có khi đẩy về phía ta nhiều thiên thể hơn là chặn lại."
+     ]
+    },
+    {"type": "section", "id": "c17", "title": "Bầu khí quyển mỏng như một lớp sơn", "toc": "5.2 Into the troposphere · ch. 17",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "5.2 — {en|Chapter 17 · Into the Troposphere}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Lớp không khí che chở ta dày bao nhiêu, và thời tiết vận hành ra sao?"]}]},
+      "**Điều ta biết bây giờ.** Gần như toàn bộ thời tiết nằm trong tầng đối lưu, dày trung bình khoảng 12 km, từ chừng 9 km ở hai cực tới 17 km ở xích đạo. Càng lên cao càng lạnh, trung bình mất khoảng 6.5°C mỗi km. Trên đó là tầng bình lưu có lớp ôzôn, rồi tầng giữa và tầng nhiệt. Bryson ví: thu Trái Đất bằng quả địa cầu để bàn, khí quyển chỉ dày cỡ một hai lớp vecni. Không khí cũng là một chiếc chăn: nhờ khí nhà kính, Trái Đất đủ ấm để có nước lỏng.",
+      "**Ta biết bằng cách nào.** Thế kỷ 18, người đi khinh khí cầu tưởng lên cao sẽ ấm hơn vì gần Mặt Trời, và bị cái lạnh cùng không khí loãng làm tỉnh ra. Năm 1902, nhà khí tượng học Pháp Léon Teisserenc de Bort, sau hơn 200 lần thả bóng thám không mang dụng cụ đo (không người lái), cùng lúc với Richard Assmann ở Đức, phát hiện một độ cao mà nhiệt độ thôi không giảm nữa: ranh giới của tầng bình lưu. Việc gọi tên mây do Luke Howard, một nhà sản xuất hoá chất mê quan sát trời, đề xuất năm 1802 với những chữ vẫn dùng tới nay: mây ti (cirrus), mây tích (cumulus), mây tầng (stratus). Năm 1835, Gaspard-Gustave Coriolis viết ra công thức cho hiệu ứng mang tên ông: vì Trái Đất quay, gió và dòng hải lưu bị lệch sang phải ở Bắc bán cầu, sang trái ở Nam bán cầu, và bão xoáy theo chiều ngược nhau ở hai bán cầu.",
+      {"type": "callout", "kind": "analogy", "title": "Analogy",
+       "blocks": [
+        "Khí quyển giống lớp chăn đắp buổi sáng mùa đông ở Hà Nội: không tự sinh nhiệt, chỉ giữ lại hơi ấm của cơ thể.",
+        "Chỗ ví von này hỏng: chăn giữ nhiệt bằng cách chặn không khí ấm thoát đi. Khí nhà kính thì để ánh sáng Mặt Trời đi xuống, nhưng hấp thụ tia hồng ngoại mặt đất toả lên rồi phát trở lại, một cơ chế khác hẳn."
+       ]
+      },
+      {"type": "slots",
+       "items": [
+        ["Người", "Léon Teisserenc de Bort, Richard Assmann · Luke Howard · Gaspard-Gustave Coriolis"],
+        ["Con số", "tầng đối lưu **9–17 km** · giảm khoảng **6.5°C/km** · tầng bình lưu phát hiện năm **1902**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Lượng CO₂ trong không khí đo tại đỉnh Mauna Loa (Hawaii) trung bình năm 2003 là 376 phần triệu; năm 2025 là **427** phần triệu (NOAA), tăng khoảng 14% trong hơn hai mươi năm. Sách cũng có vài con số nhầm ở chương này, gom ở mục [7.3](#s-wrong)."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c18", "title": "Biển: nơi rộng nhất mà ta biết ít nhất", "toc": "5.3 The bounding main · ch. 18",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "5.3 — {en|Chapter 18 · The Bounding Main}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Dưới đáy đại dương có gì, và vì sao ta biết về nó ít như vậy?"]}]},
+      "**Điều ta biết bây giờ.** Khoảng 97% nước trên Trái Đất nằm ở biển, mặn tới mức không uống được; phần lớn nước ngọt lại đóng băng ở hai cực. Nước là chất kỳ lạ: khi đóng băng nó nở ra và nổi lên, nên hồ và biển đóng băng từ mặt xuống, giữ nước lỏng bên dưới. Biển sâu tối đen nhưng không chết: có cả những hệ sinh thái sống nhờ hoá chất phun lên từ lòng đất, không cần ánh sáng Mặt Trời.",
+      "**Ta biết bằng cách nào.** Thập niên 1840, nhà tự nhiên học Edward Forbes cho rằng dưới vài trăm mét không có sự sống. Rồi dây cáp điện báo kéo lên từ đáy biển để sửa có sinh vật bám đầy, và chuyến thám hiểm của tàu HMS *Challenger* (12/1872–5/1876) đi vòng quanh thế giới, tìm thấy khoảng 4,700 loài mới. Ngày 15/8/1934, William Beebe và Otis Barton ngồi trong một quả cầu thép treo dưới dây cáp, gọi là bathysphere, xuống sâu 923 m. Ngày 23/1/1960, Jacques Piccard và Don Walsh đưa tàu lặn *Trieste* xuống vực Challenger, chỗ sâu nhất đại dương. Năm 1977, tàu lặn *Alvin* thấy quanh các miệng phun nước nóng dưới đáy biển gần quần đảo Galápagos đầy những con vật chưa ai biết.",
+      "Chương cũng là một lời cảnh báo về đánh bắt quá mức. Ví dụ lớn nhất là đàn cá tuyết ở bãi Grand Banks ngoài khơi Canada, nguồn cá nuôi sống vùng này suốt mấy thế kỷ. Năm 1992, Canada phải cấm đánh bắt, khiến hơn 35,000 ngư dân và công nhân chế biến mất việc, lần đóng cửa ngành nghề lớn nhất lịch sử nước này.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Edward Forbes · đoàn tàu HMS *Challenger* · William Beebe, Otis Barton · Jacques Piccard, Don Walsh"],
+        ["Con số", "**97%** nước là nước biển · **4,700** loài mới (1872–1876) · **923 m** năm 1934 · đáy vực Challenger năm **1960**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Ngày 26/3/2012, đạo diễn James Cameron một mình lặn xuống vực Challenger, lần thứ hai con người xuống tới đó sau năm 1960. Tháng 4/2026, dự án Seabed 2030 công bố **28.7%** đáy đại dương đã được lập bản đồ theo chuẩn hiện đại, nghĩa là hơn bảy phần mười đáy biển vẫn chưa được đo chi tiết."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c19", "title": "Sự sống bắt đầu thế nào: câu hỏi vẫn chưa có lời đáp", "toc": "5.4 The rise of life · ch. 19",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "5.4 — {en|Chapter 19 · The Rise of Life}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Làm sao những phân tử vô tri tự ráp thành một thứ biết ăn, lớn lên và sinh sản?"]}]},
+      "**Điều ta biết bây giờ.** Sự sống xuất hiện rất sớm. Dấu vết chắc chắn cổ nhất là những thảm vi khuẩn hoá đá (stromatolite) 3.48 tỉ năm tuổi ở vùng Pilbara, Tây Úc; có những dấu hiệu cũ hơn nhưng còn tranh cãi. Suốt hàng tỉ năm, sự sống chỉ là vi sinh vật. Vi khuẩn lam quang hợp dần làm ôxy tích tụ trong không khí, bắt đầu khoảng 2.4 tỉ năm trước. Nhưng chính bước đầu tiên, từ hoá chất thành tế bào, thì vẫn chưa ai biết.",
+      "**Ta biết bằng cách nào.** Năm 1952, Stanley Miller, nghiên cứu sinh ở Chicago, cho nước, mêtan, amôniắc và hydro vào bình kín, phóng tia lửa điện giả làm sét. Sau một tuần, bình chứa axit amin, những viên gạch của protein (công bố năm 1953). Thí nghiệm nổi tiếng, nhưng ngày nay người ta cho rằng khí quyển sơ khai không giống hỗn hợp ấy, và tạo axit amin còn cách một tế bào sống rất xa. Axit amin cũng có sẵn trong không gian: thiên thạch Murchison rơi xuống Úc ngày 28/9/1969 chứa hàng chục loại.",
+      "Bryson nêu cái khó bằng xác suất: một protein cần hàng trăm, có loại hơn một nghìn, axit amin xếp đúng thứ tự, và khả năng chúng tự xếp đúng một lần là gần như bằng không. Nhà thiên văn Fred Hoyle ví điều đó như một cơn lốc quét qua bãi phế liệu mà ráp xong một chiếc Boeing 747. Câu trả lời của sinh học: sự sống không cần ráp một lần. Các bước nhỏ được giữ lại rồi cộng dồn, như Richard Dawkins lập luận. Bước quan trọng tiếp theo là tế bào có nhân: Lynn Margulis đề xuất (bài báo năm 1967, sau khi bị khoảng mười lăm tạp chí từ chối) rằng ti thể trong tế bào ta vốn là vi khuẩn sống cộng sinh rồi ở lại luôn. Ý tưởng ấy nay đã được chấp nhận rộng rãi.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Stanley Miller (và thầy Harold Urey) · Fred Hoyle · Richard Dawkins · Lynn Margulis"],
+        ["Con số", "stromatolite **3.48 tỉ năm** · ôxy tích tụ từ khoảng **2.4 tỉ năm** trước · thí nghiệm Miller **1952**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Từ khi sách ra",
+       "blocks": [
+        "Năm 2024, một nghiên cứu so sánh bộ gen của nhiều nhóm sinh vật ước tính tổ tiên chung cuối cùng của mọi sự sống hiện nay đã sống khoảng 4.2 tỉ năm trước, chỉ vài trăm triệu năm sau khi Trái Đất hình thành. Nếu đúng, sự sống bắt đầu rất nhanh, ngay khi hành tinh vừa đủ nguội."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c20", "title": "Thế giới nhỏ: đây là hành tinh của vi khuẩn", "toc": "5.5 Small world · ch. 20",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "5.5 — {en|Chapter 20 · Small World}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Nếu tính theo số lượng, tuổi đời và mức cần thiết, ai mới là chủ nhân của Trái Đất?"]}]},
+      "**Điều ta biết bây giờ.** Vi khuẩn có mặt từ trước ta hàng tỉ năm, ở khắp nơi, từ ruột người tới đá sâu trong lòng đất. Chúng làm những việc sự sống khác không làm được: biến nitơ trong không khí thành chất dinh dưỡng, phân huỷ xác chết, giúp ta tiêu hoá. Chúng sinh sản nhanh, thỉnh thoảng một cá thể đột biến chịu được kháng sinh, rồi còn trao gen ấy cho nhau. Đó là lý do kháng kháng sinh lan nhanh. Cây sự sống ngày nay chia ba nhánh lớn: vi khuẩn, cổ khuẩn, và sinh vật nhân thực, nhánh gồm cả nấm, cây cỏ và ta.",
+      "**Ta biết bằng cách nào.** Sách giáo khoa lâu nay chia sinh giới thành động vật và thực vật, rồi thành năm giới. Năm 1977, nhà vi sinh vật học Carl Woese ở Đại học Illinois so sánh một đoạn ARN có ở mọi tế bào (ARN ribosome) của nhiều vi sinh vật, và thấy một nhóm trông như vi khuẩn nhưng khác hẳn về di truyền: cổ khuẩn. Năm 1990, ông đề xuất cây sự sống ba nhánh. Phần lớn sự đa dạng của sự sống hoá ra nằm ở thế giới nhỏ, không phải ở chim thú.",
+      "Chương này cũng nói về virus và dịch bệnh. Cúm năm 1918 giết khoảng 25 tới 50 triệu người theo ước tính thường được chấp nhận, có ước tính lên tới 100 triệu. Bryson còn kể một phát hiện gây chấn động năm 2000: nhóm của Russell Vreeland công bố đã hồi sinh vi khuẩn bị nhốt 250 triệu năm trong tinh thể muối. Kết quả ấy tới nay vẫn bị nghi ngờ, vì ADN của vi khuẩn quá giống loài đang sống, dấu hiệu thường gặp của mẫu bị nhiễm bẩn, và chưa phòng thí nghiệm độc lập nào lặp lại được.",
+      {"type": "slots",
+       "items": [["Người", "Carl Woese · Russell Vreeland"], ["Con số", "cổ khuẩn **1977** · ba nhánh sự sống **1990** · cúm 1918: **25–50 triệu** người chết"]]},
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Sách viết mỗi cơ thể người có khoảng mười triệu tỉ tế bào và chứa số tế bào vi khuẩn gấp mười lần, con số được nhắc nhiều thời ấy. Năm 2016, Ron Sender, Shai Fuchs và Ron Milo tính lại: một người đàn ông 70 kg có khoảng 38 nghìn tỉ vi khuẩn và khoảng 30 nghìn tỉ tế bào người, tức gần một đối một (1.3 : 1).",
+        "Về dịch bệnh, Tổ chức Y tế Thế giới ước tính COVID-19 gây ra khoảng 14.8 triệu ca tử vong vượt mức trên toàn cầu trong hai năm 2020–2021."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c21", "title": "Hoá thạch: đọc lịch sử sự sống từ một mẩu xương trong một tỉ", "toc": "5.6 Life goes on · ch. 21",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "5.6 — {en|Chapter 21 · Life Goes On}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Làm sao đọc được lịch sử sự sống, khi gần như không sinh vật nào để lại dấu vết?"]}]},
+      "**Điều ta biết bây giờ.** Hoá thạch cực hiếm. Một con vật phải chết đúng chỗ, bị vùi nhanh trong bùn thiếu ôxy, lớp đá chứa nó phải còn nguyên qua hàng trăm triệu năm, rồi có người tìm thấy. Phần lớn hoá thạch vì thế là sinh vật biển. Khoảng 538.8 triệu năm trước, gần như mọi nhóm động vật lớn còn sống tới nay xuất hiện trong một khoảng thời gian ngắn theo thang địa chất: **bùng nổ kỷ Cambri**.",
+      "Bryson dẫn một ước tính: chỉ chừng một mẩu xương trong một tỉ trở thành hoá thạch. Thay số cho Việt Nam: 102.3 triệu người (2025), mỗi người 206 chiếc xương, là khoảng 21 tỉ chiếc xương, và theo tỉ lệ ấy sẽ để lại chừng **21 mẩu** hoá thạch cho cả nước. Tỉ lệ một phần tỉ là con số phỏng chừng, nhưng nó cho thấy vì sao cả một loài có thể sống rồi biến mất mà không để lại mẩu xương nào.",
+      "**Ta biết bằng cách nào.** Ngày 30/8/1909, nhà cổ sinh vật Charles Walcott tìm thấy ở dãy Rocky (Canada) lớp đá phiến Burgess, loại đá giữ được cả phần mềm của động vật kỷ Cambri. Ông gom hơn 65,000 mẫu nhưng xếp chúng vào những nhóm đã biết, rồi cất vào ngăn kéo. Thập niên 1970, Harry Whittington và hai học trò, Derek Briggs và Simon Conway Morris, xem lại và thấy chúng lạ hơn nhiều. Năm 1989, cuốn *Wonderful Life* của Stephen Jay Gould làm chúng nổi tiếng, với luận điểm rằng lịch sử sự sống đầy may rủi: tua lại cuộn băng, kết quả có thể khác hẳn. Chính Conway Morris về sau phản bác, cho rằng tiến hoá hay đi tới những lời giải giống nhau.",
+      "Một ví dụ về cách tri thức tự sửa: con *Hallucigenia* kỳ quặc từng được dựng ngược, đi bằng gai và vẫy tua trên lưng. Năm 1991, Lars Ramsköld và Hou Xianguang, dựa trên hoá thạch ở Trừng Giang (Vân Nam, Trung Quốc), lật nó lại: tua là chân, gai là gai. Lớp hoá thạch Trừng Giang, nổi tiếng từ năm 1984, còn cổ hơn Burgess. Sớm hơn nữa là sinh vật Ediacara, do Reg Sprigg tìm thấy ở miền Nam nước Úc năm 1946.",
+      {"type": "slots",
+       "items": [
+        [
+         "Người",
+         "Charles Walcott · Harry Whittington, Derek Briggs, Simon Conway Morris · Stephen Jay Gould · Hou Xianguang, Lars Ramsköld · Reg Sprigg · Richard Fortey (người dẫn Bryson xem bọ ba thuỳ)"
+        ],
+        ["Con số", "bùng nổ kỷ Cambri **538.8 triệu năm** · Burgess **1909**, hơn **65,000** mẫu · Trừng Giang cổ tới **518 triệu năm**"]
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c22", "title": "Lên cạn, tuyệt chủng, và cả lịch sử sự sống trong một ngày", "toc": "5.7 Good-bye to all that · ch. 22",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "5.7 — {en|Chapter 22 · Good-bye to All That}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Sự sống lên cạn thế nào, và vì sao hầu hết các loài từng sống đều đã biến mất?"]}]},
+      "**Điều ta biết bây giờ.** Cây cỏ lên cạn khoảng 470 triệu năm trước; động vật có xương sống theo sau muộn hơn cả trăm triệu năm, qua những con cá có chân như Tiktaalik, khoảng 375 triệu năm trước. Trong chừng 450 triệu năm qua, sự sống đã qua năm lần đại tuyệt chủng. Lần lớn nhất, cuối kỷ Permi khoảng 252 triệu năm trước, xoá sổ phần lớn các loài biển. Lần gần nhất, 66 triệu năm trước, mở đường cho thú có vú.",
+      "**Ta biết bằng cách nào.** Bryson mở chương bằng địa y, thứ bám đá hàng trăm năm và lớn cực chậm, để nhắc rằng phần lớn sự sống chỉ đơn giản là tồn tại. Bước lên cạn đòi phải có xương đỡ nổi thân và phổi thở không khí. Hoá thạch cho thấy những bàn chân đầu tiên không có năm ngón: *Acanthostega*, do Jenny Clack tìm ở Greenland năm 1987, có tám ngón ở mỗi chi trước; *Ichthyostega* có bảy ngón ở mỗi chân sau. Kỷ Than đá có những côn trùng khổng lồ: chuồn chuồn *Meganeura* sải cánh 65–75 cm, loài giống rết *Arthropleura* dài hơn 2 m, một phần nhờ lượng ôxy trong không khí lên tới 25–30%, so với 21% hôm nay.",
+      "Để thấy các biến cố ấy nằm ở đâu, Bryson nén cả lịch sử Trái Đất vào một ngày: sự sống đơn bào xuất hiện từ sáng sớm, rồi gần như đứng yên suốt nhiều giờ; động vật và cây cỏ lớn chỉ tới vào buổi tối; loài người xuất hiện khoảng một phút trước nửa đêm. Mô hình dưới đây dựng lại hình ảnh ấy bằng số liệu hiện nay.",
+      {"type": "viz", "id": "lab-clock", "label": "Interactive · model 3 / 3 · deep time", "title": "Nén 4.54 tỉ năm vào 24 giờ",
+       "body": [
+        "Nửa đêm đầu ngày là lúc Trái Đất hình thành, nửa đêm cuối ngày là hôm nay. Mỗi giờ trên đồng hồ ứng với khoảng 189 triệu năm, mỗi giây khoảng 52,500 năm. Kéo để chọn một mốc. Hai dải dưới phóng to **giờ cuối** và **phút cuối**."
+       ],
+       "texts": {"z1": "chỉ vi sinh vật", "z2": "sinh vật lớn", "z3": "thời khủng long", "ev1": "Trái Đất hình thành", "ev2": "Tinh thể khoáng cổ nhất còn lại",
+        "ev3": "Dấu vết sự sống chắc chắn cổ nhất", "ev4": "Ôxy bắt đầu tích tụ trong không khí", "ev5": "Sinh vật nhiều bào lớn đầu tiên", "ev6": "Bùng nổ kỷ Cambri",
+        "ev7": "Cây cỏ lên cạn", "ev8": "Cá có chân (Tiktaalik)", "ev9": "Đại tuyệt chủng cuối kỷ Permi", "ev10": "Khủng long đầu tiên",
+        "ev11": "Tiểu hành tinh, khủng long tuyệt chủng", "ev12": "Chi Homo xuất hiện", "ev13": "Homo sapiens xuất hiện", "ev14": "Bắt đầu trồng trọt, chăn nuôi",
+        "ev15": "Một đời người Việt (74.7 năm)", "ago": "theo số liệu hiện nay", "left": "phần lịch sử phía sau mốc này"},
+       "caption": [
+        "**Điều cần thấy:** suốt hơn 20 giờ đầu, sự sống chỉ là vi sinh vật. Mọi con vật và cái cây bạn từng thấy đều nằm trong khoảng ba giờ cuối. Khủng long chiếm chừng 53 phút; loài *Homo sapiens* chỉ khoảng 6 giây cuối cùng; toàn bộ lịch sử có chữ viết, khoảng 5,200 năm, chỉ chừng một phần mười giây.",
+        "Đồng hồ trông chắc chắn hơn thực tế: nhiều mốc còn sai số lớn. Dấu vết sự sống cổ nhất được công nhận rộng rãi ở 3.48 tỉ năm (05:36); nếu các dấu hiệu 3.7 tỉ năm đang tranh cãi là thật, mốc ấy lùi về khoảng 04:26."
+       ],
+       "alt": "Ba dải thời gian: cả ngày 24 giờ, giờ cuối cùng và phút cuối cùng, đánh dấu các mốc từ lúc Trái Đất hình thành tới hôm nay."
+      },
+      {"type": "slots",
+       "items": [
+        ["Người", "Jenny Clack · những người nghiên cứu các đại tuyệt chủng"],
+        ["Con số", "cây lên cạn **~470 triệu năm** · **năm** đại tuyệt chủng lớn · *Meganeura* sải cánh **65–75 cm**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Năm 2004, trên đảo Ellesmere (Canada), nhóm của Neil Shubin tìm thấy *Tiktaalik*, một con cá có cổ, có xương vai và vây như chân, sống khoảng 375 triệu năm trước, đúng hình dạng trung gian giữa cá và động vật bốn chân mà họ đã dự đoán sẽ nằm trong lớp đá tuổi ấy (công bố năm 2006).",
+        "Con số của cuộc đại tuyệt chủng cuối kỷ Permi cũng đổi. Thời sách ra, người ta hay nói tới 90–96% loài biển biến mất; năm 2016, nhà cổ sinh vật Steven Stanley tính lại còn khoảng 81%, vì con số cũ gộp nhầm với một đợt tuyệt chủng khác xảy ra sớm hơn 7–10 triệu năm."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c23", "title": "Ta chưa biết trên Trái Đất có bao nhiêu loài", "toc": "5.8 The richness of being · ch. 23",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "5.8 — {en|Chapter 23 · The Richness of Being}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Trên Trái Đất có bao nhiêu loài sinh vật, và vì sao câu hỏi đơn giản ấy chưa ai trả lời được?"]}]},
+      "**Điều ta biết bây giờ.** Khoa học đã đặt tên khoảng 2.1 triệu loài đang sống (danh mục Catalogue of Life, bản tháng 9/2026). Một ước tính năm 2011 của Camilo Mora và cộng sự cho rằng riêng sinh vật nhân thực (động vật, thực vật, nấm…) đã có khoảng 8.7 triệu loài, sai số chừng 1.3 triệu, nghĩa là phần lớn chưa có tên. Con số chưa tính vi khuẩn, thứ còn khó đếm hơn nhiều. Mỗi năm vẫn có loài mới được tìm thấy, kể cả thú lớn.",
+      "**Ta biết bằng cách nào.** Bằng những người kiên nhẫn đếm và đặt tên. Bryson đi qua những hành lang phía sau Bảo tàng Lịch sử Tự nhiên London, nơi lưu khoảng 80 triệu mẫu vật, và gặp người phụ trách bộ sưu tập rêu: riêng rêu đã có hơn mười nghìn loài được biết (nay ước chừng 12,000), và mô tả chính thức một loài mới có thể mất nhiều tháng. Thế kỷ 18, nhà thực vật học Thuỵ Điển Carl Linnaeus dẹp đi những cái tên dài lê thê bằng cách gọi hai chữ, tên chi rồi tên loài, như *Homo sapiens*: bộ *Systema Naturae* in lần đầu năm 1735, cách đặt tên cho thực vật tính từ năm 1753, cho động vật từ bản năm 1758, bản đầu tiên xếp cá voi vào lớp thú. Bryson kể Linnaeus rất tự phụ và thích đặt tên cây dại theo tên những người ông ghét.",
+      "Ví dụ gần ta nhất cho câu \"ta chưa biết hết\": tháng 5/1992, một đoàn khảo sát của Bộ Lâm nghiệp Việt Nam cùng Quỹ Quốc tế Bảo vệ Thiên nhiên (WWF) ở vùng rừng Vũ Quang, Hà Tĩnh, tìm thấy sừng và xương của một loài thú lớn chưa ai biết: **sao la**. WWF công bố phát hiện ngày 17/7/1992; bài mô tả khoa học in trên tạp chí *Nature* năm 1993. Sao la là loài thú lớn đầu tiên được phát hiện ở vùng này sau khoảng năm mươi năm. Tới nay, hình ảnh cuối cùng chụp được sao la ngoài tự nhiên là từ một bẫy ảnh năm 2013.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Carl Linnaeus · Camilo Mora · đoàn khảo sát Vũ Quang năm 1992, trong đó có Đỗ Tước, Vũ Văn Dũng và John MacKinnon"],
+        ["Con số", "đã có tên **~2.1 triệu** loài · ước tính **~8.7 triệu** loài nhân thực · sao la phát hiện năm **1992**"]
+       ]
+      },
+      "**Độ vững.** Con số 8.7 triệu dựa trên một cách ngoại suy từ các bậc phân loại đã biết; nhiều nhà khoa học cho rằng cách ấy có thể đếm thiếu hoặc thừa đáng kể. Điều chắc chắn hơn là tốc độ: người mô tả loài mới ít hơn nhiều so với số loài đang chờ, và một số loài có thể biến mất trước khi kịp có tên (mục [6.4](#c30))."
+     ]
+    },
+    {"type": "section", "id": "c24", "title": "Tế bào: cỗ máy nhỏ nhất biết tự sao chép", "toc": "5.9 Cells · ch. 24",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "5.9 — {en|Chapter 24 · Cells}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Đơn vị nhỏ nhất của sự sống là gì, và làm sao người ta nhìn thấy nó?"]}]},
+      "**Điều ta biết bây giờ.** Mọi sinh vật được làm từ tế bào, và tế bào chỉ sinh ra từ tế bào. Một người trưởng thành có khoảng 30 nghìn tỉ tế bào thuộc vài trăm loại, từ tế bào thần kinh có sợi dài tới tế bào hồng cầu không có nhân. Mỗi tế bào có nhân mang đủ bộ chỉ dẫn di truyền; bên trong là hàng nghìn loại protein làm việc không ngừng, và những ti thể biến thức ăn thành năng lượng dùng được. Phần lớn những gì diễn ra bên trong tế bào vẫn còn đang được tìm hiểu.",
+      "**Ta biết bằng cách nào.** Năm 1665, Robert Hooke in cuốn *Micrographia* với những hình vẽ qua kính hiển vi; nhìn một lát bần, ông thấy những ô nhỏ như phòng của tu sĩ và gọi chúng là \"cell\" (ô, phòng nhỏ). Antonie van Leeuwenhoek, một người buôn vải ở Delft (Hà Lan) không học đại học, tự mài những thấu kính nhỏ phóng đại tới khoảng 275 lần, và từ năm 1673 gửi thư mô tả điều mình thấy cho Hội Hoàng gia London. Tháng 10/1676, ông kể về vô số \"con vật nhỏ\" bơi trong giọt nước, trong đó có những mô tả vi khuẩn đầu tiên; hội mất một thời gian mới tin ông.",
+      "Năm 1831, nhà thực vật học Robert Brown đặt tên cho nhân tế bào. Năm 1838–1839, Matthias Schleiden (với thực vật) và Theodor Schwann (với động vật) kết luận mọi sinh vật đều làm từ tế bào. Năm 1855, Rudolf Virchow gói lại bằng câu \"mọi tế bào sinh ra từ tế bào\", dựa trên công trình của Robert Remak mà không ghi công ông.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Robert Hooke · Antonie van Leeuwenhoek · Robert Brown · Matthias Schleiden, Theodor Schwann · Rudolf Virchow, Robert Remak"],
+        ["Con số", "*Micrographia* **1665** · phóng đại **~275 lần** · **~30 nghìn tỉ** tế bào trong một người"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Sách viết cơ thể người có khoảng mười triệu tỉ (10¹⁶) tế bào, tạo ra sau 47 lần phân chia. Phép tính tự mâu thuẫn: nhân đôi 47 lần chỉ ra 2⁴⁷ ≈ 1.4 × 10¹⁴, tức khoảng 140 nghìn tỉ. Các ước tính kỹ về sau (Eva Bianconi và cộng sự năm 2013: khoảng 37 nghìn tỉ; Ron Sender và cộng sự năm 2016: khoảng 30 nghìn tỉ) cho con số nhỏ hơn con số của sách chừng 300 lần."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c25", "title": "Ý tưởng độc nhất của Darwin, và hai mươi năm ông giữ kín", "toc": "5.10 Darwin's singular notion · ch. 25",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "5.10 — {en|Chapter 25 · Darwin's Singular Notion}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Vì sao các loài lại khớp khéo đến thế với nơi chúng sống, mà không cần ai thiết kế?"]}]},
+      "**Điều ta biết bây giờ.** Cá thể trong một loài khác nhau chút ít. Cá thể nào hợp với môi trường hơn thì sống sót và sinh nhiều con hơn, và những đặc điểm ấy truyền lại cho con. Lặp lại qua rất nhiều thế hệ, loài biến đổi, có khi tách thành loài mới. Đó là **chọn lọc tự nhiên**. Di truyền theo gen giải thích vì sao những khác biệt nhỏ ấy không bị hoà tan đi sau vài đời.",
+      "Hiểu nhầm cần gỡ: \"kẻ mạnh nhất thì sống sót\". Nghe hợp lý vì cụm từ \"sống sót của kẻ thích nghi nhất\" gắn liền với Darwin. Nhưng cụm ấy do triết gia Herbert Spencer đặt ra năm 1864, Darwin chỉ đưa vào sách từ bản in lần năm (1869), và \"thích nghi nhất\" nghĩa là hợp môi trường nhất, không phải to khoẻ nhất. Ở chỗ thiếu mồi, con nhỏ ăn ít có khi thắng.",
+      "**Ta biết bằng cách nào.** Charles Darwin học y bỏ dở, chuyển sang học thần học, rồi được nhận lên tàu HMS *Beagle* (27/12/1831 – 2/10/1836) làm bạn đồng hành của thuyền trưởng Robert FitzRoy. Ở quần đảo Galápagos, ông gom chim mà không ghi rõ con nào từ đảo nào. Về London, nhà điểu học John Gould báo rằng những con ông tưởng thuộc nhiều họ khác nhau đều là một nhóm sẻ hoàn toàn mới gồm 12 loài, còn chim nhại ở các đảo khác nhau là những loài khác nhau. Darwin phác thảo xong thuyết của mình vào năm 1844 rồi cất đi, phần vì biết nó sẽ gây bão. Năm 1858, Alfred Russel Wallace, đang thu mẫu vật ở quần đảo Maluku (Indonesia ngày nay), gửi cho ông một bài viết với gần như cùng ý tưởng. Ngày 1/7/1858, bài của cả hai được đọc chung ở Hội Linnean London. Cuốn {en|*On the Origin of Species*} ra ngày 24/11/1859; 1,250 bản in đầu được các hiệu sách đặt hết ngay. Darwin không dùng chữ \"tiến hoá\" (evolution) cho tới bản in lần sáu (1872).",
+      "Mảnh còn thiếu nằm ở một tu viện ở Brno: Gregor Mendel lai đậu Hà Lan, trình bày kết quả năm 1865 và in năm 1866, cho thấy đặc điểm di truyền theo những \"đơn vị\" riêng rẽ. Darwin không bao giờ biết tới. Ba nhà khoa học tìm lại công trình của Mendel năm 1900, và phải tới thập niên 1930–1940, thuyết Darwin và di truyền học mới ghép thành một.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Charles Darwin · Robert FitzRoy · John Gould · Alfred Russel Wallace · Herbert Spencer · Gregor Mendel"],
+        ["Con số", "*Beagle* **1831–1836** · đọc chung **1/7/1858** · *Origin* **24/11/1859** · Mendel in năm **1866**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Từ khi sách ra",
+       "blocks": [
+        "Tiến hoá nay được đo tận mắt. Từ năm 1973, Peter và Rosemary Grant năm nào cũng bắt, đo và đánh dấu chim sẻ trên đảo nhỏ Daphne Major ở Galápagos. Sau trận hạn năm 1977, khi cả mùa mưa chỉ có 24 mm, chỉ những con mỏ to đủ sức cắn hạt cứng mới sống sót, và thế hệ sau có mỏ to hơn đo được. Chọn lọc tự nhiên diễn ra trong vòng một đời người nghiên cứu."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c26", "title": "Chất liệu của sự sống: ADN, gen, và cuốn sách đọc chưa xong", "toc": "5.11 The stuff of life · ch. 26",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "5.11 — {en|Chapter 26 · The Stuff of Life}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Bản chỉ dẫn để làm ra một con người được cất ở đâu, và viết bằng thứ chữ gì?"]}]},
+      "**Điều ta biết bây giờ.** Chỉ dẫn nằm trong ADN, hai sợi xoắn vào nhau, viết bằng bốn \"chữ\" A, T, G, C. Bộ gen người dài khoảng 3.1 tỉ cặp chữ, chia trong 23 cặp nhiễm sắc thể, và chỉ chừng 19,000–20,000 gen làm ra protein. Tính theo những chữ đơn lẻ khác nhau, hai người bất kỳ giống nhau khoảng 99.9%; tính cả những đoạn bị lặp hay mất thì khác nhau nhiều hơn một chút.",
+      "Bryson mở chương bằng một phép tính về tổ tiên, thay số cho người Việt thế này: mỗi người có 2 cha mẹ, 4 ông bà, 8 cụ; lùi 30 đời, chừng 750–900 năm, tức khoảng thời Lý – Trần, số \"ghế\" tổ tiên là 2³⁰, hơn một tỉ. Nhưng cả thế giới khi ấy chỉ có khoảng 360 tới 500 triệu người. Vậy nhiều ghế phải do cùng một người ngồi, và mọi người đang sống đều là họ hàng xa của nhau.",
+      "**Ta biết bằng cách nào.** Năm 1869, Friedrich Miescher, người Thuỵ Sĩ, tách được một chất lạ từ nhân tế bào trong mủ trên băng gạc bệnh viện: axit nucleic. Từ khoảng năm 1910, phòng thí nghiệm ruồi giấm của Thomas Hunt Morgan ở Đại học Columbia, bắt đầu từ một con ruồi đột biến mắt trắng, cho thấy gen nằm trên nhiễm sắc thể. Năm 1944, Oswald Avery cùng Colin MacLeod và Maclyn McCarty chứng minh chính ADN, chứ không phải protein, mang thông tin di truyền. Tháng 5/1952, trong nhóm của Rosalind Franklin ở King's College London, nghiên cứu sinh Raymond Gosling chụp được ảnh nhiễu xạ tia X số 51, bằng chứng rõ ràng về dạng xoắn. Maurice Wilkins đưa ảnh cho James Watson xem khi Franklin chưa đồng ý. Ngày 25/4/1953, Watson và Francis Crick công bố mô hình xoắn kép. Giải Nobel năm 1962 trao cho Watson, Crick và Wilkins; Franklin đã mất năm 1958, ở tuổi 37, mà giải Nobel không trao cho người đã khuất.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Friedrich Miescher · Thomas Hunt Morgan · Oswald Avery · Rosalind Franklin, Raymond Gosling · Maurice Wilkins · James Watson, Francis Crick"],
+        ["Con số", "bộ gen **~3.1 tỉ** cặp chữ · **19,000–20,000** gen mã hoá protein · xoắn kép công bố **25/4/1953**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Sách viết năm 2003 rằng người ta từng tưởng người có ít nhất 100,000 gen, và Dự án Bộ gen Người gợi ý chỉ khoảng 35,000–40,000. Con số đếm được hôm nay còn ít hơn nữa: **19,000–20,000** gen mã hoá protein. Dự án tuyên bố hoàn tất ngày 14/4/2003, nhưng khi ấy mới giải được khoảng 92% bộ gen. Ngày 31/3/2022, nhóm Telomere-to-Telomere công bố trình tự đầy đủ đầu tiên, lấp nốt phần còn thiếu; nhiễm sắc thể Y được giải trọn năm 2023.",
+        "Câu chuyện Franklin cũng được kể lại. Năm 2023, hai nhà sử học khoa học Matthew Cobb và Nathaniel Comfort, dựa trên tài liệu mới tìm thấy, cho rằng bà là một thành viên ngang hàng trong cuộc đua, chứ không chỉ là nạn nhân bị lấy mất ảnh. Việc Wilkins cho Watson xem ảnh số 51 khi bà chưa đồng ý thì vẫn đúng."
+       ]
+      },
+      {"type": "slots",
+       "items": [
+        [
+         "Bạn vừa có",
+         "Lớp vỏ mỏng nơi sự sống tồn tại, những vi sinh vật làm chủ hành tinh, lịch sử sự sống đọc từ hoá thạch hiếm hoi, và ba tầng giải thích: tế bào, chọn lọc tự nhiên, ADN."
+        ],
+        [
+         "Nó dẫn đi đâu",
+         "Tất cả chuẩn bị cho một loài rất muộn. Khí hậu thất thường của những kỷ băng hà đã nhào nặn loài người thế nào, và ta biết về tổ tiên mình từ những mẩu xương nào?"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "p6", "title": "The Road to Us",
+   "desc": "**Con đường dẫn tới chúng ta: băng, xương và gen.** Kỷ băng hà, xương người cổ, cuộc rời châu Phi, những loài ta đã làm mất. Chương 27–30.\nBốn chương cuối kể loài người: khí hậu thất thường đã nhào nặn ta (chương 27), những mẩu xương hiếm hoi của tổ tiên (28), cuộc lan ra khắp thế giới và những loài người khác ta đã gặp (29), và những gì ta đã làm với các loài còn lại (30).",
+   "blocks": [
+    {"type": "section", "id": "c27", "title": "Kỷ băng hà: khí hậu đã từng lật chỉ trong vài năm", "toc": "6.1 Ice time · ch. 27",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "6.1 — {en|Chapter 27 · Ice Time}"},
+      {"type": "slots", "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Khí hậu Trái Đất ổn định tới đâu, và điều gì khiến băng hà đến rồi đi?"]}]},
+      "**Điều ta biết bây giờ.** Từ khoảng 2.58 triệu năm trước, băng hà tiến lui hàng chục lần theo nhịp dao động của quỹ đạo Trái Đất: quỹ đạo dẹt hay tròn hơn theo chu kỳ khoảng 100,000 năm, trục quay nghiêng nhiều hay ít theo chu kỳ khoảng 41,000 năm, và trục ấy còn lắc như con quay theo chu kỳ khoảng 26,000 năm. Ta đang sống trong một quãng ấm giữa hai kỳ băng hà, bắt đầu từ 11,700 năm trước. Khoảng 21,000 năm trước, băng phủ dày nhất và mực nước biển thấp hơn nay khoảng 125 m.",
+      "Thay số cho vùng biển quen thuộc: vịnh Bắc Bộ phần lớn sâu chưa tới 75 m và không chỗ nào sâu quá 100 m, nên khi nước biển rút 125 m, cả vịnh là đất liền; thềm lục địa Sunda lộ ra, nối bán đảo Đông Dương với Sumatra, Java và Borneo.",
+      "**Ta biết bằng cách nào.** Chương mở bằng núi Tambora (Indonesia) phun trào tháng 4/1815, khoảng 10,000–11,000 người chết ngay, 49,000–90,000 người chết sau đó vì đói và dịch bệnh; năm 1816 ở châu Âu và Bắc Mỹ được gọi là \"năm không có mùa hè\". Nông dân vùng núi Thuỵ Sĩ từ lâu đã đoán những tảng đá lạc chỗ là do băng mang tới; ngày 24/7/1837, nhà tự nhiên học Louis Agassiz trình bày thuyết kỷ băng hà ở Neuchâtel, và phải nhiều năm sau mới được chấp nhận. Năm 1864, James Croll, một người gác cổng ở Đại học Anderson (Glasgow) tự học trong thư viện, đề xuất rằng thay đổi quỹ đạo gây ra băng hà. Kỹ sư Serbia Milutin Milanković tính tay suốt nhiều năm, gộp độ dẹt quỹ đạo, độ nghiêng và sự lắc của trục thành lượng nắng mà từng vĩ độ nhận được qua hàng trăm nghìn năm. Năm 1976, James Hays, John Imbrie và Nicholas Shackleton đọc thấy đúng những nhịp ấy trong lõi trầm tích đáy biển.",
+      "Lõi băng khoan ở Greenland cho thấy khí hậu có thể lật rất nhanh. Khoảng 12,900 năm trước, lúc Trái Đất đang ấm dần, Bắc bán cầu lại lạnh đột ngột: Greenland lạnh đi tới 10°C chỉ trong vài thập kỷ, có phần diễn ra trong ba năm hoặc ít hơn. Xa hơn nữa, trong kỷ Cryogen (720–635 triệu năm trước), Trái Đất có thể đã đóng băng gần như toàn bộ, giả thuyết \"Trái Đất quả cầu tuyết\" mà Joseph Kirschvink đặt tên năm 1992.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Louis Agassiz · James Croll · Milutin Milanković · James Hays, John Imbrie, Nicholas Shackleton · Joseph Kirschvink"],
+        ["Con số", "chu kỳ **100,000 · 41,000 · 26,000 năm** · nước biển thấp **~125 m** cách nay 21,000 năm · Tambora **1815**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Từ khi sách ra",
+       "blocks": [
+        "Lõi băng EPICA ở Nam Cực, công bố từ năm 2004, kéo dài ghi chép khí hậu ra 800,000 năm. Trong suốt khoảng ấy, lượng CO₂ trong không khí dao động giữa 172 và 299 phần triệu (số liệu của Dieter Lüthi và cộng sự, 2008). Năm 2025, con số đo ở Mauna Loa là 427 (mục [5.2](#c17))."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c28", "title": "Loài hai chân bí ẩn: dựng cây gia phả từ vài thùng xương", "toc": "6.2 The mysterious biped · ch. 28",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "6.2 — {en|Chapter 28 · The Mysterious Biped}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Tổ tiên loài người là ai, khi hoá thạch của họ ít tới mức cãi nhau về từng mẩu xương?"]}]},
+      "**Điều ta biết bây giờ.** Dòng người tách khỏi dòng tinh tinh ở châu Phi từ nhiều triệu năm trước. Đi bằng hai chân có trước bộ não lớn rất lâu. Trên đường ấy có nhiều loài người khác nhau, nhiều loài sống cùng thời, và \"cây gia phả\" của ta trông giống một bụi rậm nhiều nhánh hơn là một cái thang. Chi *Homo* xuất hiện khoảng 2.8 triệu năm trước.",
+      "**Ta biết bằng cách nào.** Bằng những lần đào may mắn và những cuộc cãi dai dẳng. Năm 1887, bác sĩ quân y Hà Lan Eugène Dubois sang Đông Ấn chỉ vì tin tổ tiên loài người sẽ nằm ở đó; năm 1891–1892, đội của ông tìm thấy nắp sọ, răng và xương đùi ở Trinil (Java), nay gọi là người Java, *Homo erectus*. Giới khoa học châu Âu chê bai tới mức ông chán nản. Năm 1924, nhà giải phẫu Raymond Dart nhận được hộp sọ một đứa trẻ tìm thấy ở Taung (Nam Phi) và năm 1925 đặt tên *Australopithecus africanus*; ông bị gạt đi suốt nhiều năm, một phần vì giới chuyên môn đang tin vào \"người Piltdown\" ở Anh, hoá ra là đồ giả ghép sọ người với hàm vượn, chỉ bị vạch trần năm 1953. Sáng 24/11/1974, ở Hadar (Ethiopia), Donald Johanson và sinh viên Tom Gray tìm thấy \"Lucy\", khoảng 40% bộ xương một cá thể cái sống cách nay khoảng 3.2 triệu năm. Năm 1976, nhóm của Mary Leakey tìm thấy ở Laetoli (Tanzania) những dấu chân người đi hai chân in trên tro núi lửa 3.66 triệu năm tuổi. Năm 1984, Kamoya Kimeu tìm thấy \"cậu bé Turkana\" gần như nguyên vẹn ở Kenya.",
+      "Bryson nhấn vào sự khan hiếm: toàn bộ xương người cổ từng tìm được khi ấy gom lại chỉ chất vừa thùng một chiếc xe bán tải, nên mỗi mẩu mới có thể lật cả cây gia phả, và người ta chia loài theo nhiều cách khác nhau.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Eugène Dubois · Raymond Dart · Donald Johanson, Tom Gray · Mary Leakey · Kamoya Kimeu"],
+        ["Con số", "người Java **1891** · Taung **1924** · Lucy **3.2 triệu năm** · dấu chân Laetoli **3.66 triệu năm** · chi *Homo* **~2.8 triệu năm**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Ngay sau khi sách ra, bụi rậm có thêm nhiều nhánh, hai trong số đó ở ngay Đông Nam Á. Năm 2003, trong hang Liang Bua trên đảo Flores (Indonesia), người ta tìm thấy *Homo floresiensis*, loài người cao khoảng 1.1 m (công bố năm 2004). Ban đầu họ được tưởng sống tới 12,000 năm trước; năm 2016, đo lại địa tầng cho thấy xương có tuổi 60,000–100,000 năm, và dấu vết cuối cùng biến mất vào khoảng lúc người hiện đại tới vùng này. Năm 2015 là *Homo naledi* ở Nam Phi (335,000–236,000 năm tuổi), năm 2019 là *Homo luzonensis* trong hang Callao ở đảo Luzon (Philippines). Hoá thạch *Homo* cổ nhất đã biết, hàm Ledi-Geraru ở Ethiopia khoảng 2.8 triệu năm tuổi, được công bố năm 2015."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c29", "title": "Loài vượn không chịu ngồi yên: ta rời châu Phi, và đã gặp ai", "toc": "6.3 The restless ape · ch. 29",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "6.3 — {en|Chapter 29 · The Restless Ape}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Người hiện đại ra đời ở đâu, lan khắp thế giới thế nào, và chuyện gì đã xảy ra với những loài người khác?"]}]},
+      "**Điều ta biết bây giờ.** *Homo sapiens* xuất hiện ở châu Phi; hoá thạch cổ nhất đã biết, ở Jebel Irhoud (Maroc), khoảng 315,000 năm tuổi. Người hiện đại rời châu Phi và gặp những loài người đã ở sẵn đó, như người Neanderthal ở châu Âu và Tây Á, người Denisova ở châu Á, và đã có con với họ. Người ngoài châu Phi ngày nay mang khoảng 1–4% ADN Neanderthal; một số cư dân ở Melanesia và Philippines mang thêm vài phần trăm ADN Denisova.",
+      "**Ta biết bằng cách nào.** Trước tiên bằng đá. Rìu tay hình giọt nước, do tổ tiên ta ghè đẽo từ khoảng 1.76 triệu năm trước, là công cụ được dùng lâu nhất lịch sử; Bryson tới Olorgesailie (Kenya), nơi vợ chồng Mary và Louis Leakey khai quật từ năm 1943 và rìu tay nằm rải cả vùng. Rồi bằng ADN. Năm 1987, Rebecca Cann, Mark Stoneking và Allan Wilson so ADN ty thể, thứ chỉ truyền theo dòng mẹ, của người khắp các châu, và lần ngược về một tổ tiên chung ở châu Phi, báo chí gọi là \"Eva ty thể\". Phe \"đa vùng\" của Alan Thorne phản đối, cho rằng người hiện đại tiến hoá song song ở nhiều nơi từ *Homo erectus*. Người Neanderthal, được nhận ra lần đầu năm 1856 ở thung lũng Neander (Đức), có bộ não to và chịu lạnh giỏi, và biến mất khoảng 40,000 năm trước.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Mary và Louis Leakey · Rebecca Cann, Mark Stoneking, Allan Wilson · Alan Thorne · Svante Pääbo"],
+        ["Con số", "*Homo sapiens* **~315,000 năm** · rìu tay từ **~1.76 triệu năm** · ADN Neanderthal trong người ngoài châu Phi **1–4%**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Khi sách viết, các mẫu ADN ty thể Neanderthal đầu tiên (của nhóm Svante Pääbo, từ năm 1997) chưa cho thấy lai giống, và Bryson kể vụ hoá thạch \"người Mungo\" ở Úc được cho là mang một dòng ADN khác thường. Cả hai đều đã đổi. Tháng 5/2010, nhóm Pääbo công bố bản nháp bộ gen Neanderthal cho thấy có lai giống; cũng năm 2010, ADN từ một đốt xương ngón tay trong hang Denisova (Siberia) lộ ra một nhóm người chưa ai biết, người Denisova. Pääbo nhận giải Nobel Y học năm 2022. Năm 2025, protein và ADN ty thể lấy từ cao răng của hộp sọ Cáp Nhĩ Tân (Trung Quốc), hơn 146,000 năm tuổi, cho thấy nó thuộc người Denisova, lần đầu nhóm người này có một khuôn mặt.",
+        "Còn người Mungo: tuổi 62,000 năm (ước tính năm 1999) được hiệu chỉnh còn khoảng 40,000 năm (2003); năm 2016, một nhóm phân tích lại và cho rằng dòng ADN \"khác thường\" công bố năm 2001 có thể là ADN của người châu Âu hiện đại nhiễm vào mẫu."
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "c30", "title": "Tạm biệt: loài làm tuyệt chủng các loài khác", "toc": "6.4 Good-bye · ch. 30",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "6.4 — {en|Chapter 30 · Good-bye}"},
+      {"type": "slots",
+       "items": [{"label": "Câu hỏi lớn", "key": true, "blocks": ["Loài người đã làm gì với những loài sống cùng hành tinh, và điều đó nói gì về chính ta?"]}]},
+      "**Điều ta biết bây giờ.** Ở nhiều nơi, sự có mặt của con người trùng với sự biến mất của phần lớn thú lớn. Nhiều loài đã mất vì săn bắn, vì mất chỗ sống, vì những con vật ta mang theo như chuột và mèo. Hôm nay, theo báo cáo đánh giá toàn cầu của IPBES (2019), khoảng một triệu loài đang có nguy cơ tuyệt chủng.",
+      "**Ta biết bằng cách nào.** Bằng những lần nhìn thấy cuối cùng được ghi lại. Chim dodo trên đảo Mauritius, không biết sợ người, được ghi nhận lần cuối năm 1662. Hai con chim anh vũ lớn không bay (great auk) cuối cùng bị giết ngày 3/6/1844 trên đảo đá Eldey ngoài khơi Iceland. Bồ câu viễn khách, từng bay thành đàn hàng tỉ con ở Bắc Mỹ, mất con cuối cùng, tên Martha, ngày 1/9/1914 ở vườn thú Cincinnati; vẹt Carolina cuối cùng chết cũng ở đó, ngày 21/2/1918. Bryson dẫn cuốn {en|*A Gap in Nature*} của Tim Flannery và Peter Schouten, và kể cả những nhà sưu tầm như Walter Rothschild, người gom mẫu vật của những loài quý hiếm tới mức góp phần đẩy vài loài tới chỗ mất hẳn.",
+      "Ví dụ gần ta: tê giác Java ở Việt Nam. Đến cuối thập niên 1980, một quần thể nhỏ được phát hiện ở vùng Cát Tiên; con cuối cùng bị bắn năm 2010, và năm 2011 Quỹ Quốc tế Bảo vệ Thiên nhiên (WWF) tuyên bố tê giác Java đã tuyệt chủng tại Việt Nam. Sao la ở mục [5.8](#c23), phát hiện mới năm 1992, nay chỉ còn biết qua một tấm ảnh bẫy năm 2013.",
+      "Cuốn sách khép lại bằng hai ý đi cùng nhau. Theo những gì ta biết, ta là loài duy nhất hiểu được vũ trụ, và việc ta có mặt là một chuỗi may mắn khó tin. Nhưng ta cũng là mối nguy lớn nhất cho sự sống quanh mình, trên hành tinh duy nhất mà ta biết là có sự sống.",
+      {"type": "slots",
+       "items": [
+        ["Người", "Tim Flannery, Peter Schouten · Walter Rothschild"],
+        ["Con số", "dodo: lần cuối **1662** · great auk **1844** · bồ câu viễn khách **1914** · tê giác Java ở Việt Nam **2010**"]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Sách 2003 → nay",
+       "blocks": [
+        "Sách lại kể chuyện hồng tước đảo Stephens (New Zealand), loài chim sẻ không biết bay, bị con mèo của người gác hải đăng xoá sổ. Chuyện một con mèo diệt cả loài là truyền thuyết: loài chim ấy bị cả một đàn mèo hoang trên đảo săn. Danh Sách Đỏ của IUCN (phiên bản 2026-1, 9/7/2026) đã đánh giá 175,909 loài, trong đó 49,505 loài bị đe doạ tuyệt chủng, gần ba phần mười."
+       ]
+      },
+      {"type": "slots",
+       "items": [
+        ["Bạn vừa có", "Khí hậu thất thường đã nhào nặn loài người, những mẩu xương và đoạn gen kể chuyện tổ tiên, và cái giá các loài khác đã trả cho sự có mặt của ta."],
+        [
+         "Nó dẫn đi đâu",
+         "Cả cuốn sách là ảnh chụp tri thức năm 2003, và ảnh ấy đã cũ đi nhiều chỗ. Phần tiếp theo gom lại những gì đã đổi, và những chỗ sách sai ngay từ đầu."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "robust", "title": "Robustness",
+   "desc": "**Độ vững: điều đã thay đổi từ khi sách ra năm 2003.** Bản sửa năm 2025 của tác giả, những con số đã đổi từ 2003, và những chỗ sách sai.\nMục này gom những gì mạch chính để riêng: bản sửa của chính tác giả, những con số đã đổi, và những chỗ sách sai ngay từ đầu. Nhãn cho biết mức chắc chắn: {.k-chip.k-chip--sm.k-chip--ok|đã xác nhận} {.k-chip.k-chip--sm.k-chip--warn|còn mở} {.k-chip.k-chip--sm.k-chip--danger|đã bị bác}",
+   "blocks": [
+    {"type": "section", "id": "s-rev", "title": "Chính tác giả đã viết lại cuốn sách", "toc": "7.1 Bryson's own 2025 revision",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "7.1 — {en|Bryson's own 2025 revision}"},
+      "Sách đoạt giải Aventis về sách khoa học năm 2004 (Bryson tặng toàn bộ 10,000 bảng tiền thưởng cho quỹ của Bệnh viện Nhi Great Ormond Street) và giải Descartes của Liên minh châu Âu về truyền thông khoa học năm 2005. Ngày 21/10/2025, nhà xuất bản Doubleday ở Anh in {en|*A Short History of Nearly Everything 2.0*}, bản sửa lại mọi chương theo hai mươi năm phát hiện mới: Diêm Vương thôi là hành tinh, số vệ tinh trong Hệ Mặt Trời tăng hơn gấp đôi, di truyền học tìm ra những loài người cổ chưa ai biết, boson Higgs, và việc ta vẫn chưa biết phần lớn vũ trụ làm bằng gì.",
+      "Trang này tóm bản năm 2003, bản đã được dịch ra tiếng Việt với tên *Lược sử vạn vật* (Khương Duy và Hán Ngọc dịch, NXB Khoa học Xã hội, 2020). Các cập nhật trên trang do trang tự tra từ nguồn gốc, không lấy từ bản 2.0, và chưa được đối chiếu với nội dung bản ấy."
+     ]
+    },
+    {"type": "section", "id": "s-changed", "title": "Những con số đã đổi, gom một chỗ", "toc": "7.2 What changed since 2003",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "7.2 — {en|What changed since 2003}"},
+      {"type": "table", "sheet": true, "sheetStyle": "--k-sheet-max: none", "variants": ["stack"], "head": ["Chủ đề", "Khi sách ra (2003)", "Nay (có nguồn trong mục)", "Mục"],
+       "rows": [
+        [
+         "Tuổi vũ trụ",
+         "khoảng 13.7 tỉ năm",
+         "{.k-chip.k-chip--sm.k-chip--ok|xác nhận} 13.787 ± 0.020 tỉ năm; {.k-chip.k-chip--sm.k-chip--warn|còn mở} tốc độ giãn nở đo hai cách lệch nhau",
+         "[1.1](#c1)"
+        ],
+        ["Diêm Vương", "hành tinh thứ chín", "{.k-chip.k-chip--sm.k-chip--ok|xác nhận} hành tinh lùn (2006); tàu New Horizons bay qua (2015)", "[1.2](#c2)"],
+        ["Hành tinh quanh sao khác", "khoảng một trăm", "{.k-chip.k-chip--sm.k-chip--ok|xác nhận} 6,372 (28/9/2026)", "[1.3](#c3)"],
+        ["Sóng hấp dẫn", "chưa đo trực tiếp được", "{.k-chip.k-chip--sm.k-chip--ok|xác nhận} đo được ngày 14/9/2015", "[3.1](#c8)"],
+        ["Boson Higgs", "chưa tìm thấy", "{.k-chip.k-chip--sm.k-chip--ok|xác nhận} công bố ngày 4/7/2012", "[3.4](#c11)"],
+        [
+         "Năng lượng tối",
+         "mới phát hiện (1998)",
+         "{.k-chip.k-chip--sm.k-chip--warn|còn mở} chưa biết là gì; DESI 2025 gợi ý nó yếu dần, chưa đạt ngưỡng phát hiện",
+         "[3.4](#c11)"
+        ],
+        ["Xăng pha chì", "còn bán ở nhiều nước", "{.k-chip.k-chip--sm.k-chip--ok|xác nhận} xăng pha chì cho ô tô chấm dứt trên toàn thế giới (2021)", "[3.3](#c10)"],
+        [
+         "Tiểu hành tinh gần Trái Đất",
+         "danh sách còn thiếu",
+         "{.k-chip.k-chip--sm.k-chip--ok|xác nhận} 42,534 đã biết; lần đầu đẩy lệch một thiên thể (2022)",
+         "[4.1](#c13)"
+        ],
+        [
+         "Yellowstone",
+         "phun khoảng 600,000 năm một lần",
+         "{.k-chip.k-chip--sm.k-chip--danger|bị bác} USGS: không có lịch, không \"quá hạn\"; khoảng 1/730,000 mỗi năm",
+         "[4.3](#c15)"
+        ],
+        ["CO₂ trong không khí", "376 phần triệu", "{.k-chip.k-chip--sm.k-chip--ok|xác nhận} 427 phần triệu (2025)", "[5.2](#c17)"],
+        ["Vi khuẩn so với tế bào người", "gấp mười lần", "{.k-chip.k-chip--sm.k-chip--danger|bị bác} gần một đối một (2016)", "[5.5](#c20)"],
+        [
+         "Đại tuyệt chủng cuối kỷ Permi",
+         "90–96% loài biển",
+         "{.k-chip.k-chip--sm.k-chip--danger|bị bác} tính lại khoảng 81% (2016): số cũ gộp nhầm hai đợt tuyệt chủng",
+         "[5.7](#c22)"
+        ],
+        ["Số tế bào trong người", "mười triệu tỉ", "{.k-chip.k-chip--sm.k-chip--danger|bị bác} khoảng 30 nghìn tỉ", "[5.9](#c24)"],
+        ["Số gen người", "35,000–40,000", "{.k-chip.k-chip--sm.k-chip--ok|xác nhận} 19,000–20,000; trình tự đầy đủ năm 2022", "[5.11](#c26)"],
+        [
+         "Loài người cổ",
+         "chưa biết người Denisova, người Flores",
+         "{.k-chip.k-chip--sm.k-chip--ok|xác nhận} thêm bốn nhóm (2004–2019); người hiện đại có lai với Neanderthal",
+         "[6.2](#c28)"
+        ],
+        ["Người Mungo", "62,000 năm, ADN khác thường", "{.k-chip.k-chip--sm.k-chip--danger|bị bác} khoảng 40,000 năm; ADN có thể bị nhiễm bẩn", "[6.3](#c29)"]
+       ]
+      },
+      "Đọc bảng theo chiều dọc sẽ thấy một điều: gần như không mục nào đổi vì phương pháp sai. Chúng đổi vì có dụng cụ đo tốt hơn (vệ tinh Planck, máy dò LIGO, máy giải trình tự gen), có thêm mẫu vật, hoặc vì ai đó chịu tính lại. Đó chính là điều cuốn sách dạy: kết luận thì tạm, cách đi tới kết luận mới là thứ bền."
+     ]
+    },
+    {"type": "section", "id": "s-wrong", "title": "Chỗ sách sai: thay số vào là thấy", "toc": "7.3 What the book got wrong",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "7.3 — {en|What the book got wrong}"},
+      {"type": "p", "class": "k-lead",
+       "text": "Vài chỗ trong sách sai ngay từ lúc in, và nhiều chỗ lộ ra chỉ bằng một phép tính. Chúng không làm hỏng bức tranh lớn, nhưng là bài tập tốt cho một quy tắc: **có con số thì thay vào kiểm**."},
+      {"type": "ul",
+       "items": [
+        "{.k-chip.k-chip--sm.k-chip--danger|sai} **Diêm Vương cỡ vi khuẩn.** Diêm Vương rộng bằng 0.187 lần Trái Đất; Trái Đất là hạt đậu 5–7.5 mm thì Diêm Vương rộng 0.9–1.4 mm, lớn hơn một con vi khuẩn dài 1–2 phần nghìn milimét chừng 470 tới 1,400 lần (Mô hình 1, mục [1.2](#c2)).",
+        "{.k-chip.k-chip--sm.k-chip--danger|sai} **Số proton trong dấu chấm chữ i và số giây của nửa triệu năm.** Sách viết 500 tỉ proton còn nhiều hơn số giây của nửa triệu năm. Một năm có 31,536,000 giây, nên 500 tỉ giây chỉ chừng 15,900 năm; nửa triệu năm là khoảng 15,800 tỉ giây, lớn hơn khoảng 30 lần.",
+        "{.k-chip.k-chip--sm.k-chip--danger|sai} **Bốn mươi bảy lần phân chia ra mười triệu tỉ tế bào.** 2⁴⁷ ≈ 140 nghìn tỉ (mục [5.9](#c24)).",
+        "{.k-chip.k-chip--sm.k-chip--danger|sai} **Electron chạy 47,000 vòng quanh đường hầm 7 km trong chưa tới một giây.** 47,000 × 7 km = 329,000 km mỗi giây, nhanh hơn ánh sáng (khoảng 299,792 km/s).",
+        "{.k-chip.k-chip--sm.k-chip--danger|sai} **45 tỉ tỉ phân tử trong một phân khối không khí ở 0°C.** Chia số Avogadro (6.022 × 10²³) cho thể tích một mol khí (22,414 cm³) được khoảng 27 tỉ tỉ.",
+        "{.k-chip.k-chip--sm.k-chip--danger|sai} **Nhiệt độ giảm 1.6°C mỗi 1,000 m.** Trong tầng đối lưu, mức giảm trung bình khoảng 6.5°C mỗi km (mục [5.2](#c17)).",
+        "{.k-chip.k-chip--sm.k-chip--danger|sai} **Kính cửa nhà thờ cổ dày ở đáy vì thuỷ tinh chảy dần.** Thuỷ tinh đã đông thì không chảy; tấm kính cổ dày mỏng không đều vì cách làm kính thời ấy.",
+        "{.k-chip.k-chip--sm.k-chip--danger|sai} **Phương trình Drake, kể cả với giả định dè dặt nhất, vẫn ra hàng triệu nền văn minh.** Tuỳ giả định, kết quả đi từ gần bằng không tới hàng chục triệu (mục [1.3](#c3))."
+       ]
+      },
+      "Danh sách đầy đủ hơn do độc giả tự lập tại trang errata của sách (xem Nguồn); trang này chỉ giữ những lỗi tự kiểm lại được bằng phép tính hoặc bằng nguồn gốc. Một bài tập cùng tinh thần cho mọi con số trên báo: năm câu hỏi của Darrell Huff ở trang [{en|How to Lie with Statistics}](how-to-lie-with-statistics.html#c10)."
+     ]
+    }
+   ]
+  },
+  {"type": "part", "id": "ket", "title": "Take away",
+   "desc": "**Mang theo: những câu hỏi cho mọi điều \"khoa học đã chứng minh\".** Tám câu hỏi để đọc mọi tin khoa học, và toàn bộ nguồn của trang.\nQuên hết tên người và năm tháng thì tám câu dưới đây, mỗi câu gắn với một câu chuyện trên trang, vẫn đủ dùng khi đọc một tin khoa học.",
+   "blocks": [
+    {"type": "section", "id": "s-carry", "title": "Tám câu hỏi, rút từ cả cuốn sách", "toc": "8.1 Questions to carry",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "8.1 — {en|Questions to carry}"},
+      {"type": "flow", "class": "k-flow--pairs", "numbered": false,
+       "items": [
+        {"title": "1 · Ta biết điều này bằng cách nào?",
+         "text": "Đo trực tiếp, suy ra từ một thứ khác, hay chỉ là mô hình? Tuổi vũ trụ được đọc từ một tiếng rè. [1.1](#c1)"},
+        {"title": "2 · Ai đo, bằng gì, sai số bao nhiêu?",
+         "text": "Cavendish cân Trái Đất trong nhà kho và chỉ lệch 1%. Con số không kèm sai số là con số chưa xong. [2.1](#c4)"},
+        {"title": "3 · Con số này của năm nào?", "text": "Hơn chục con số trong sách đã đổi sau năm 2003. Sách hay vẫn có hạn dùng. [7.2](#s-changed)"},
+        {"title": "4 · Thay số vào có ra không?", "text": "Một phép nhân đủ lộ ra Diêm Vương \"cỡ vi khuẩn\" là sai hàng trăm tới cả nghìn lần. [7.3](#s-wrong)"},
+        {"title": "5 · Dụng cụ có hợp với câu hỏi không?", "text": "Cacbon-14 không định tuổi được khủng long; urani không định tuổi được bình gốm. [3.3](#c10)"},
+        {"title": "6 · Nếu đúng, nó dự đoán được gì?",
+         "text": "Newton đoán Trái Đất dẹt, Mendeleev đoán nguyên tố chưa ai thấy, nhóm Shubin đoán nơi tìm *Tiktaalik*. [2.4](#c7)"},
+        {"title": "7 · Ý này bị gạt vì sai, hay vì người nói là người ngoài?",
+         "text": "Wegener, Margulis, Dart đều bị gạt đi trước khi được công nhận. Người ngoài ngành không tự động đúng, nhưng cũng không tự động sai. [3.5](#c12)"},
+        {"title": "8 · Điều này đặt ta ở đâu?",
+         "text": "Trên một hạt đậu giữa khoảng trống, trong sáu giây cuối của một ngày 4.54 tỉ năm; và theo những gì ta biết, là loài duy nhất hiểu được điều đó. [5.7](#c22)"}
+       ]
+      },
+      {"type": "slots",
+       "items": [
+        ["Bạn vừa có", "Một bức tranh gần đủ về vũ trụ, Trái Đất, sự sống và loài người, cùng câu chuyện phía sau từng con số, và tám câu hỏi để đọc mọi tin khoa học."],
+        [
+         "Nó dẫn đi đâu",
+         "Mỗi chương là một cửa. Đi sâu vào nguyên tử và liên kết ở trang [Chemistry](https://vudat081299.github.io/pages/chemistry.html), không-thời gian ở trang [Relativity](https://vudat081299.github.io/pages/relativity.html), cách đọc con số ở trang [{en|How to Lie with Statistics}](how-to-lie-with-statistics.html), vì sao khoa học tự sửa được ở mục Carl Sagan của trang [{en|Books in Brief}](books-in-brief.html#sagan). Và một câu hỏi để ngỏ: Bryson đã tự viết lại cuốn sách năm 2025, vậy hai mươi năm nữa, dòng nào trên trang này sẽ phải sửa?"
+        ]
+       ]
+      }
+     ]
+    },
+    {"type": "section", "id": "s-src", "title": "Nguồn", "toc": "8.2 Sources",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "8.2 — {en|Sources}"},
+      {"type": "slots",
+       "items": [
+        [
+         "Sách",
+         "Bill Bryson, {en|*A Short History of Nearly Everything*}, Broadway Books (Mỹ) và Doubleday (Anh), 2003. Tên và số chương theo [mục lục của Thư viện Quốc hội Mỹ](https://catdir.loc.gov/catdir/toc/fy042/2003046006.html). Bản sửa: [{en|*A Short History of Nearly Everything 2.0*}](https://www.penguin.co.uk/books/463567/a-short-history-of-nearly-everything-20-by-bryson-bill/9781529941050), Doubleday, 21/10/2025. Bản tiếng Việt: *Lược sử vạn vật*, Khương Duy và Hán Ngọc dịch, NXB Khoa học Xã hội, 2020, 722 trang ([thư mục Thư viện Dòng Tên](https://thuviendongten.net/PrintedBook/ShowInfo?id=38210)); bản in năm 2022 do Omega Plus phát hành ([Google Books](https://books.google.com/books?id=yLU6EQAAQBAJ)). Giải thưởng: [Wikipedia](https://en.wikipedia.org/wiki/A_Short_History_of_Nearly_Everything). Lỗi của sách: [trang errata do độc giả lập](http://errata.wikidot.com/0767908171) (mọi lỗi dẫn trên trang đã được tự tính lại hoặc đối chiếu nguồn gốc). Nội dung từng chương đối chiếu thêm với tóm tắt của LitCharts; không dùng bản sách lậu."
+        ],
+        [
+         "Vũ trụ",
+         "Planck Collaboration, \"Planck 2018 results. VI\", [arXiv:1807.06209](https://arxiv.org/abs/1807.06209). Berkeley Lab, [{en|\"New DESI Results Strengthen Hints That Dark Energy May Evolve\"}](https://newscenter.lbl.gov/2025/03/19/new-desi-results-strengthen-hints-that-dark-energy-may-evolve/), 19/3/2025. [{en|NASA Exoplanet Archive}](https://exoplanetarchive.ipac.caltech.edu/) (bảng pscomppars, tra ngày 28/9/2026). Rubin Observatory, [{en|\"Action! NSF–DOE Vera C. Rubin Observatory Begins Capturing the Greatest Cosmic Movie Ever Made\"}](https://rubinobservatory.org/news/action-rubin-lsst-begins), 30/6/2026. Diêm Vương, Charon, Voyager, vệ tinh Sao Thổ, vật chất tối, sóng hấp dẫn, Higgs: các bài Wikipedia tương ứng ([IAU 2006](https://en.wikipedia.org/wiki/IAU_definition_of_planet), [vệ tinh Sao Thổ](https://en.wikipedia.org/wiki/Moons_of_Saturn), [lịch sử khái niệm vật chất tối](https://en.wikipedia.org/wiki/Dark_matter), [GW150914](https://en.wikipedia.org/wiki/First_observation_of_gravitational_waves), [boson Higgs](https://en.wikipedia.org/wiki/Higgs_boson)). Robert Evans: [Wikipedia](https://en.wikipedia.org/wiki/Robert_Evans_(astronomer\\))."
+        ],
+        [
+         "Trái Đất",
+         "[Thí nghiệm Cavendish](https://en.wikipedia.org/wiki/Cavendish_experiment); [tuổi Trái Đất](https://en.wikipedia.org/wiki/Age_of_Earth); C. Patterson, \"Age of meteorites and the earth\", {en|*Geochimica et Cosmochimica Acta*} 10, 1956, [doi:10.1016/0016-7037(56)90036-9](https://doi.org/10.1016/0016-7037(56\\)90036-9); [chì tetraethyl và việc chấm dứt xăng pha chì](https://en.wikipedia.org/wiki/Tetraethyllead). L. W. Alvarez và cộng sự, *Science* 208, 1980, [doi:10.1126/science.208.4448.1095](https://doi.org/10.1126/science.208.4448.1095). [Hố va chạm Manson](https://en.wikipedia.org/wiki/Manson_impact_structure). NASA JPL, [Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_query.html) (tra ngày 28/9/2026); A. W. Harris, P. W. Chodas, *Icarus* 365, 2021, [doi:10.1016/j.icarus.2021.114452](https://doi.org/10.1016/j.icarus.2021.114452); [DART](https://en.wikipedia.org/wiki/Double_Asteroid_Redirection_Test); [2024 YR4](https://en.wikipedia.org/wiki/2024_YR4). USGS, [{en|Questions about future volcanic activity at Yellowstone}](https://www.usgs.gov/volcanoes/yellowstone/questions-about-future-volcanic-activity-yellowstone). [Sóng thần 2004](https://en.wikipedia.org/wiki/2004_Indian_Ocean_earthquake_and_tsunami); [Pinatubo 1991](https://en.wikipedia.org/wiki/1991_eruption_of_Mount_Pinatubo)."
+        ],
+        [
+         "Khí hậu và biển",
+         "NOAA, [CO₂ tại Mauna Loa](https://gml.noaa.gov/ccgg/trends/) (trung bình năm). D. Lüthi và cộng sự, *Nature* 453, 2008, [doi:10.1038/nature06949](https://doi.org/10.1038/nature06949); số liệu [{en|EPICA Dome C}](https://www.ncei.noaa.gov/pub/data/paleo/icecore/antarctica/epica_domec/edc-co2-2008.txt). J. D. Hays, J. Imbrie, N. J. Shackleton, *Science* 194, 1976, [doi:10.1126/science.194.4270.1121](https://doi.org/10.1126/science.194.4270.1121). IHO, [Seabed 2030, 28/4/2026](https://iho.int/en/global-seabed-mapping-reaches-new-milestone-as-five-million-square-kilometres-added-in-a-year). [Cực đại băng hà cuối cùng](https://en.wikipedia.org/wiki/Last_Glacial_Maximum); [vịnh Bắc Bộ](https://en.wikipedia.org/wiki/Gulf_of_Tonkin)."
+        ],
+        [
+         "Sự sống",
+         "R. Sender, S. Fuchs, R. Milo, *PLOS Biology* 14, 2016, [doi:10.1371/journal.pbio.1002533](https://doi.org/10.1371/journal.pbio.1002533). C. Mora và cộng sự, *PLOS Biology* 9, 2011, [doi:10.1371/journal.pbio.1001127](https://doi.org/10.1371/journal.pbio.1001127). [{en|Catalogue of Life}](https://www.catalogueoflife.org/), bản phát hành 11/9/2026 (2,269,433 loài được chấp nhận, trong đó 171,616 loài đã tuyệt chủng). E. R. R. Moody và cộng sự, {en|*Nature Ecology & Evolution*}, 2024, [doi:10.1038/s41559-024-02461-1](https://doi.org/10.1038/s41559-024-02461-1). S. M. Stanley, *PNAS* 113, 2016, [doi:10.1073/pnas.1613094113](https://doi.org/10.1073/pnas.1613094113). E. B. Daeschler, N. H. Shubin, F. A. Jenkins, *Nature* 440, 2006, [doi:10.1038/nature04639](https://doi.org/10.1038/nature04639). S. Nurk và cộng sự, \"The complete sequence of a human genome\", *Science* 376, 2022, [doi:10.1126/science.abj6987](https://doi.org/10.1126/science.abj6987). M. Cobb, N. Comfort, *Nature* 616, 2023, [doi:10.1038/d41586-023-01313-5](https://doi.org/10.1038/d41586-023-01313-5). R. H. Vreeland và cộng sự, *Nature* 407, 2000, [doi:10.1038/35038060](https://doi.org/10.1038/35038060). Sao la: Vũ Văn Dũng và cộng sự, *Nature* 363, 1993, [doi:10.1038/363443a0](https://doi.org/10.1038/363443a0). [Thuỷ tinh cổ không chảy](https://en.wikipedia.org/wiki/Glass)."
+        ],
+        [
+         "Loài người và tuyệt chủng",
+         "T. Sutikna và cộng sự, *Nature* 532, 2016, [doi:10.1038/nature17179](https://doi.org/10.1038/nature17179). R. E. Green và cộng sự, *Science* 328, 2010, [doi:10.1126/science.1188021](https://doi.org/10.1126/science.1188021). Q. Fu và cộng sự, *Cell* 188, 2025, [doi:10.1016/j.cell.2025.05.040](https://doi.org/10.1016/j.cell.2025.05.040). D. Richter và cộng sự, *Nature* 546, 2017, [doi:10.1038/nature22335](https://doi.org/10.1038/nature22335). T. H. Heupink và cộng sự, *PNAS* 113, 2016, [doi:10.1073/pnas.1521066113](https://doi.org/10.1073/pnas.1521066113). R. L. Cann, M. Stoneking, A. C. Wilson, *Nature* 325, 1987, [doi:10.1038/325031a0](https://doi.org/10.1038/325031a0). IPBES, [{en|Global Assessment Report}](https://www.ipbes.net/global-assessment), 2019. IUCN Red List 2026-1, tóm tắt tại [artensterben.de](https://www.artensterben.de/en/iucn-update-2026-15-more-animal-species-declared-extinct/). [Tê giác Java](https://en.wikipedia.org/wiki/Javan_rhinoceros); [hồng tước đảo Stephens](https://en.wikipedia.org/wiki/Lyall%27s_wren)."
+        ],
+        [
+         "Số liệu Việt Nam",
+         "Cục Thống kê, [Thông cáo báo chí về dân số, lao động, việc làm năm 2025](https://www.nso.gov.vn/tin-tuc-thong-ke/2026/01/thong-cao-bao-chi-ve-tinh-hinh-dan-so-lao-dong-viec-lam-quy-iv-va-nam-2025/) (dân số 102.3 triệu, tuổi thọ 74.7). VnExpress, [\"Sử dụng xăng không pha chì vô hại với tất cả các loại xe\"](https://vnexpress.net/su-dung-xang-khong-pha-chi-vo-hai-voi-tat-ca-cac-loai-xe-2661180.html), 13/12/2000. Pháp Luật TP.HCM, [\"Bệnh xá đảo Song Tử Tây cứu thợ lặn bị liệt chi do giảm áp\"](https://plo.vn/benh-xa-dao-song-tu-tay-cuu-tho-lan-bi-liet-chi-do-giam-ap-post899929.html), 17/3/2026. Khoảng cách Hà Nội – TP.HCM, Toba – TP.HCM: trang tự tính theo đường tròn lớn."
+        ]
+       ]
+      },
+      {"type": "callout", "kind": "note", "title": "Về bản tóm tắt này",
+       "blocks": [
+        "Tóm tắt và viết lại bằng lời của trang này từ cuốn **A Short History of Nearly Everything** của **Bill Bryson** (2003). Trang giữ lời mở đầu và cả 30 chương theo đúng thứ tự của sách, có bảng đối chiếu ở mục 0.1. Không chép đoạn văn của sách; chỉ có hai trích dẫn rất ngắn, đều ghi rõ là lời sách: một cụm ở mục 0.2 và cụm \"cỡ vi khuẩn\" ở mục 1.2. Ba mô hình và mọi con số cập nhật là của trang, có nguồn ở trên.",
+        "Nếu thấy hữu ích, hãy tìm đọc bản đầy đủ của sách, bản gốc hoặc bản dịch *Lược sử vạn vật*, để ủng hộ tác giả, dịch giả và nhà xuất bản."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,990 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero", "eyebrow": ["Book summary", "Richard W. Hamming, 1997"], "title": "The Art of Doing Science and Engineering: Learning to Learn", "titleLang": "en",
+   "vi": "Nghệ thuật làm khoa học và kỹ thuật: học cách học",
+   "lead": "Tầm nhìn, chọn bài toán quan trọng, mã Hamming, chuyên gia, dữ liệu không tin được, mô phỏng, đo lường, kỹ thuật hệ thống, không gian nhiều chiều.",
+   "meta": {"readtime": true, "items": ["Khoa học và kỹ thuật"]}
+  },
+  {
+   "type": "section", "id": "tong-quan", "title": "Tổng quan",
+   "blocks": [
+    {
+     "type": "tldr",
+     "big": "Kiến thức kỹ thuật hết hạn nhanh; thứ mang theo được cả đời là **phong cách nghĩ**: có hướng đi cho sự nghiệp, làm bài toán quan trọng mà mình có cách tấn công, nghi ngờ dữ liệu, chuyên gia và mô phỏng, và luôn hỏi cả hệ thống cần gì.",
+     "blocks": ["Hamming cho rằng phong cách không truyền được bằng định nghĩa, như hội hoạ, nên ông dạy bằng chuyện của chính mình qua 30 năm ở Bell Labs."]
+    },
+    {
+     "type": "defs",
+     "items": [
+      ["Tác giả", "Richard W. Hamming"],
+      ["Xuất bản", "1997 · Stripe Press 2020"],
+      ["Độ dài", "432 trang"],
+      ["Trang này", "11 mục"],
+      ["Đọc sách gốc", "≈ 10 giờ 50 phút"],
+      [
+       "Đọc trang này",
+       "≈ 49 phút. Ít hơn **khoảng 13 lần**. Bỏ đi: lịch sử máy tính, AI nhìn từ năm 1995, toán mã hoá và lọc số, cáp quang, cơ học lượng tử. [Bảng chương đã bỏ](#bo-qua) ở cuối trang."
+      ]
+     ]
+    },
+    {"type": "h3", "id": "mach-lap-luan", "text": "Mạch lập luận"},
+    {
+     "type": "flow", "class": "k-flow--rows", "arrows": true, "numbered": false,
+     "items": [
+      {"title": "Điểm xuất phát", "text": "**[Có hướng](#m1)**\nKhông có hướng, n lựa chọn ngẫu nhiên chỉ đưa ta đi xa cỡ √n bước."},
+      {"title": "Có hướng rồi, chọn việc", "text": "**[Bài toán quan trọng](#m2)**\nQuan trọng nghĩa là có cách tấn công, không phải to tát."},
+      {"title": "Khi bắt tay làm", "text": "**[Cách làm việc](#m3)**\nLàm bền, cửa mở, bán được ý; điều kiện xấu thường là lối vào."},
+      {"title": "Kiểm điều mình tin", "text": "**[Chuyên gia, dữ liệu, mô phỏng, thước đo](#m6)**\nMỗi nguồn niềm tin dựa trên giả định phải soi."},
+      {"title": "Nhìn cả hệ", "text": "**[Hệ thống và nhiều chiều](#m10)**\nTối ưu từng phần làm hỏng cái chung; trực giác ba chiều hỏng trong n chiều."}
+     ]
+    },
+    {"type": "h3", "id": "cac-muc", "text": "Các mục"},
+    {"type": "mount", "name": "index", "label": "Sections by part"}
+   ]
+  },
+  {
+   "type": "part", "id": "part-huong", "title": "Có hướng rồi, chọn việc",
+   "blocks": [
+    {
+     "type": "section", "id": "m1", "title": "Có hướng hay trôi: người say và người có đích", "toc": "Có hướng",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "Mục 1 · Lời nói đầu, chương 1"},
+      {"type": "p", "class": "k-lead", "text": "Nhiều lựa chọn nhỏ không có hướng thì triệt tiêu nhau; có hướng thì chúng cộng dồn."},
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "Ý chính", "key": true,
+         "blocks": [
+          "Một đời làm nghề là hàng nghìn lựa chọn nhỏ. Nếu mỗi lựa chọn là một bước ngẫu nhiên, sau n bước ta chỉ cách chỗ xuất phát cỡ √n; nếu các bước nghiêng về một hướng, quãng đường tỉ lệ với n. Tầm nhìn đúng hay sai ít quan trọng hơn ta tưởng: đi tới đâu đó vẫn hơn trôi."
+         ]
+        },
+        {
+         "label": "Lập luận",
+         "blocks": [
+          "Từ thời Newton, kiến thức khoa học kỹ thuật tăng gấp đôi khoảng 17 năm một lần; Hamming thấy đúng nhịp ấy ở số nhân viên Bell Labs trong 30 năm ông làm ở đó. Ông dẫn thêm một ước lượng phổ biến: một nửa kiến thức kỹ thuật học ở trường lỗi thời sau khoảng 15 năm. Vậy phần lớn thứ ta cần lúc đỉnh sự nghiệp chưa tồn tại lúc ta đi học.",
+          "Lối ra có hai vế. Một là học **nền tảng**: thứ đã đứng vững lâu, và từ đó suy ra được phần còn lại của ngành. Hai là tập tự học ngành mới, vì không ai dạy lại những gì ra đời sau khi ta rời trường.",
+          {"type": "quote", "lang": "en", "text": "Education is what, when, and why to do things, Training is how to do it.", "where": "Chương 1"},
+          "Giáo dục là biết làm gì, khi nào, vì sao; đào tạo là biết làm thế nào. Cuốn sách chỉ nhắm vào vế đầu.",
+          "Chương này cũng làm mẫu một thói quen ông thấy ở người giỏi: nghe con số nào là dựng mô hình thô để thử. Hai câu hay nghe là \"kiến thức gấp đôi mỗi 17 năm\" và \"90% nhà khoa học từng sống hiện còn sống\". Nếu số nhà khoa học tăng theo hàm mũ, gấp đôi mỗi D năm, và mỗi người ở trong nghề L năm, thì tỉ lệ còn sống là 1 − 2{sup|−L/D}. Muốn bằng 90% thì L = D × log₂10 ≈ 17 × 3.32 ≈ 56 năm: hợp lý, nên hai câu khớp nhau."
+         ]
+        },
+        {
+         "label": "Ví dụ then chốt",
+         "blocks": [
+          "Mỗi đường dưới đây là một người đi 400 bước, mỗi bước tiến hoặc lùi một ô. Nhóm xám tung đồng xu công bằng; nhóm xanh nghiêng về một hướng với xác suất 60%.",
+          {
+           "type": "viz", "id": "viz-walk", "label": "Interactive", "title": "Người say và người có đích", "layout": ["stage", "ui"],
+           "texts": {
+            "label": "Hai nhóm người, mỗi người đi 400 bước ngẫu nhiên. Nhóm không có hướng tản quanh vạch xuất phát, khoảng cách trung bình cỡ 16 bước. Nhóm nghiêng 60 phần trăm về một phía đi xa trung bình cỡ 80 bước.",
+            "run": "Lần chạy này, trên 2,000 người mỗi nhóm: không hướng đi xa trung bình **0** bước, có hướng **0** bước."
+           },
+           "caption": [
+            "Không hướng thì các bước triệt tiêu: khoảng cách trung bình chỉ cỡ √(2n/π) ≈ 16 bước. Nghiêng 60/40 thì trung bình đi được 0.2n = 80 bước, gấp năm lần, dù mỗi bước vẫn chỉ thắng thế một chút."
+           ],
+           "alt": "Hai nhóm người, mỗi người đi 400 bước ngẫu nhiên. Nhóm không có hướng tản quanh vạch xuất phát, khoảng cách trung bình cỡ 16 bước. Nhóm nghiêng 60 phần trăm về một phía đi xa trung bình cỡ 80 bước."
+          },
+          "Hamming áp bài này cho chính mình: nhiều năm ông dành chiều thứ Sáu, khoảng 10% thời gian, để nghĩ xem máy tính sẽ thay đổi khoa học ra sao (mục 2)."
+         ]
+        },
+        {
+         "label": "Dùng vào đâu",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "**Khi chọn đề tài luận văn:** Hỏi đề tài đẩy mình về đâu sau 5–10 năm. Đề tài cùng hướng với nghề muốn tới thì một năm luận văn cộng dồn với kinh nghiệm đã có, không phải một bước lạc.",
+            "**Khi chia giờ học:** Giờ cho xác suất thống kê, đại số tuyến tính, thiết kế thí nghiệm có lãi lâu hơn giờ học thuộc giao diện một thư viện."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Giới hạn",
+         "blocks": [
+          "17 năm và 15 năm là ước lượng thô; chính Hamming tin con số 17 hơn con số 90%. Hình người say giả định các bước độc lập và cùng cỡ, trong khi sự nghiệp thật có vài bước rất lớn, như đổi ngành. Theo một tầm nhìn sai quá lâu cũng tốn; Hamming vá chỗ này bằng lời khuyên đổi mảng khoảng bảy năm một lần (mục 3)."
+         ]
+        }
+       ]
+      },
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/the-art-of-doing-science-and-engineering.html"}}
+     ]
+    },
+    {
+     "type": "section", "id": "m2", "title": "Làm bài toán quan trọng, loại có cách tấn công", "toc": "Bài toán quan trọng",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "Mục 2 · Chương 30 và bài nói 1986"},
+      {"type": "p", "class": "k-lead", "text": "Không làm bài toán quan trọng thì khó có kết quả quan trọng; quan trọng là có lối vào, không phải to tát."},
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "Ý chính", "key": true,
+         "blocks": [
+          "Phần lớn người làm nghiên cứu tiêu gần hết thời gian vào việc chính họ tin là không quan trọng. Muốn có kết quả lớn, trước hết phải chọn bài toán quan trọng; và một bài toán chỉ quan trọng khi có cách tấn công hợp lý."
+         ]
+        },
+        {
+         "label": "Lập luận",
+         "blocks": [
+          "Chương 30 viết lại bài nói {en|\"You and Your Research\"} ở Bell Communications Research ngày 7/3/1986; bản ghi bài nói đọc miễn phí được, và các ý ở mục này và mục 3 đã đối chiếu với cả hai bản.",
+          {"type": "quote", "lang": "en", "text": "If you do not work on an important problem, it's unlikely you'll do important work.", "where": "Bài nói 1986"},
+          "Du hành thời gian, dịch chuyển tức thời và phản trọng lực là ba bài ai giải được cũng có giải Nobel, vậy mà ở Bell Labs không ai làm, vì không ai có cách tấn công. Hậu quả to tát không làm một bài toán quan trọng; có lối vào hợp lý mới làm.",
+          {"type": "defs", "items": [["Cách tấn công · {en|attack}", "Một hướng cụ thể để bắt đầu: dữ liệu có sẵn, công cụ đủ mạnh, một ý mà người khác chưa có."]]},
+          "Người làm việc lớn giữ trong đầu 10–20 bài toán quan trọng chưa biết cách giải. Khi một ý mới xuất hiện, họ nhận ra nó dính tới bài nào, bỏ việc khác và lao vào, nên thường về trước. Hamming nhắc mãi câu của Pasteur: may mắn đến với đầu óc có chuẩn bị.",
+          "Chiều ngược lại: người đã nổi tiếng thường chỉ chịu làm bài lớn, nên thôi gieo \"hạt sồi\", những việc nhỏ có thể lớn lên. Ông thấy điều đó ở Brattain sau giải Nobel và ở Shannon sau lý thuyết thông tin.",
+          "Để giữ mắt trên bài toán lớn, ông lập **giờ ý lớn** (Great Thoughts Time): từ trưa thứ Sáu chỉ bàn những câu như \"máy tính sẽ thay đổi khoa học thế nào\". Từ đó ông nói với các phó chủ tịch rằng thí nghiệm sẽ từ 9 phần trong phòng lab, 1 phần trên máy, đảo thành ngược lại. Họ không tin; ông đúng.",
+          {
+           "type": "callout", "kind": "tip", "title": "Mô hình tư duy · Ba câu hỏi chọn bài toán",
+           "blocks": [
+            "Dùng khi chọn đề tài, dự án, hay hướng học tiếp.",
+            {
+             "type": "ol",
+             "items": [
+              "Viết ra mười bài toán quan trọng nhất của mảng.",
+              "Với từng bài: mình có lối vào nào, bằng dữ liệu, công cụ hay hiểu biết mà người khác thiếu?",
+              "Chọn giao của \"quan trọng\" và \"có lối vào\". Xem lại danh sách định kỳ để nhận ra khi một lối vào mới mở."
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Ví dụ then chốt",
+         "blocks": [
+          "Hamming sang ngồi bàn ăn của nhóm hoá học ở Bell Labs. Đầu tiên ông hỏi: bài toán quan trọng của ngành các anh là gì? Ít lâu sau: các anh đang làm bài quan trọng nào? Rồi một hôm: nếu việc các anh làm không quan trọng và không dẫn tới gì quan trọng, sao lại làm nó? Sau câu ấy ông phải sang bàn khác.",
+          "Mùa thu, một người ở bàn ấy chặn ông ngoài hành lang: câu hỏi làm anh nghĩ suốt mùa hè về các bài toán quan trọng của ngành; anh chưa đổi đề tài, nhưng thấy đáng. Vài tháng sau anh lên trưởng nhóm, nhiều năm sau vào Viện Hàn lâm Kỹ thuật Hoa Kỳ. Hamming không nghe ai khác ở bàn ấy được nhắc tới trong giới khoa học."
+         ]
+        },
+        {
+         "label": "Dùng vào đâu",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "**Khi xếp hạng đề tài luận văn:** [Bảng đề tài](../masters-degree/thesis-topic-selector/thesis-topic-selector.html) đã chấm tác động và độ khó. Hamming thêm câu bảng không chấm hộ được: với đề tài này, mình có lối vào nào người khác không có? Nhiều năm làm app là một lối vào thật: dữ liệu hành vi trong app, mô hình chạy trên điện thoại.",
+            "**Khi gặp thầy hướng dẫn:** Hỏi \"bài toán quan trọng nhất của mảng này là gì, vì sao chưa ai giải\" trước khi hỏi \"em nên làm gì\"."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Giới hạn",
+         "blocks": [
+          "Lời khuyên rút từ người thành công ở Bell Labs, nơi độc quyền và giàu tài nguyên hiếm có; chính Hamming nhận mẫu của ông lệch vì chưa từng hỏi người không làm được việc lớn. Sinatra và cộng sự (2016) xem sự nghiệp của hàng nghìn nhà khoa học ở bảy ngành và thấy công trình có tác động lớn nhất rơi ngẫu nhiên ở bất kỳ vị trí nào trong chuỗi công trình của một người. Số lần thử cũng quan trọng; chọn đúng bài là một kênh, không phải kênh duy nhất."
+         ]
+        }
+       ]
+      },
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/the-art-of-doing-science-and-engineering.html"}}
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "part-bat-tay", "title": "Khi bắt tay làm",
+   "blocks": [
+    {
+     "type": "section", "id": "m3", "title": "Làm bền, cửa mở, và bán được ý tưởng", "toc": "Cách làm việc",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "Mục 3 · Chương 30 và bài nói 1986"},
+      {"type": "p", "class": "k-lead", "text": "Năng suất cộng dồn như lãi kép, nhưng chỉ khi đặt đúng chỗ và được người khác thấy, dùng."},
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "Ý chính", "key": true,
+         "blocks": [
+          "Chọn đúng bài mới là điều kiện cần. Phần còn lại là thói quen: làm thêm một chút mỗi ngày, gắn bó với bài toán, để cửa mở, chịu được mơ hồ, trình bày cho người khác dùng được, và làm cùng hệ thống thay vì đánh nhau với nó."
+         ]
+        },
+        {
+         "label": "Lập luận",
+         "blocks": [
+          "Hamming gạt hai cái cớ trước. May mắn có thật, nhưng việc lớn cứ lặp lại ở cùng một số người (Shannon, Einstein). Trí thông minh cũng không đủ: Bill Pfann, người nghĩ ra phương pháp tinh chế vùng nóng chảy, không giỏi toán và bị chính phòng mình coi nhẹ, nhưng về sau nhận đủ giải thưởng của ngành.",
+          "Bảng dưới gom các thói quen còn lại, kèm nơi mỗi ý xuất hiện: bài nói 1986, chương 30, hay cả hai.",
+          {
+           "type": "table", "sheet": "flow", "variants": ["compact", "stack"], "head": ["Thói quen", "Hamming nói", "Có ở"],
+           "rows": [
+            [
+             "**Dũng khí**",
+             "Không biết dựng mã tốt, Shannon hỏi: mã chọn ngẫu nhiên trung bình tốt cỡ nào? Ông chứng minh mã trung bình tốt tuỳ ý, vậy phải có một mã tốt.",
+             "cả hai"
+            ],
+            [
+             "**Lãi kép**",
+             "Sếp bảo Hamming: anh sẽ ngạc nhiên mình biết bao nhiêu nếu làm chăm như John Tukey chừng ấy năm. Thêm một giờ nghĩ mỗi ngày, cả đời làm ra hơn gấp đôi. Nhưng chăm sai hướng không đưa tới đâu.",
+             "cả hai"
+            ],
+            [
+             "**Gắn bó cảm xúc**",
+             "Ý mới đến từ tiềm thức, và tiềm thức nhai lại điều chiếm đầu óc ban ngày. Bám một bài toán liên tục thì tiềm thức chỉ còn nó để làm.",
+             "bài nói, chương 25"
+            ],
+            ["**Chịu mơ hồ**", "Tin lý thuyết đủ để đi tiếp, ngờ đủ để thấy chỗ hở. Darwin ghi lại mọi bằng chứng trái ý mình kẻo quên.", "cả hai"],
+            ["**Cửa mở**", "Người đóng cửa làm được nhiều hơn hôm nay, nhưng mười năm sau làm hơi lệch bài đáng làm. Ông chỉ thấy tương quan.", "cả hai"],
+            [
+             "**Giải cả lớp bài**",
+             "Không giải một bài lẻ, trừ khi nó đại diện cho cả một lớp; làm sao cho người sau đứng trên vai mình được.",
+             "bài nói; chương 30 một phần"
+            ],
+            ["**Bán ý tưởng**", "Viết rõ, nói trước hội nghị, và nói ứng biến giữa cuộc họp. Ít nhất một nửa thời gian cho trình bày.", "cả hai; con số chỉ ở bài nói"],
+            [
+             "**Làm cùng hệ thống**",
+             "Người tự làm hết vì không tin ai chỉ đi xa được bằng sức một người. Hamming đổi cách ăn mặc khi thấy nó làm mình bị phục vụ chậm. Bực thì được, giận thì không.",
+             "bài nói"
+            ],
+            ["**Đọc có chọn lọc**", "Đọc để biết bài toán nào đang mở, không để lấy lời giải; đọc mọi thứ thì nghĩ giống mọi người.", "hỏi đáp của bài nói"],
+            [
+             "**Đổi mảng**",
+             "Khoảng bảy năm đổi mảng một lần vì ý tưởng sẽ cạn. Sau mã sửa lỗi, ông thôi đọc bài trong ngành ấy để buộc mình làm việc khác.",
+             "hỏi đáp của bài nói"
+            ]
+           ],
+           "caption": "Thói quen làm việc lớn, đối chiếu hai bản"
+          },
+          "Ông tóm lý do người có năng lực vẫn không làm được việc lớn thành bốn điều, dùng được như một phép tự kiểm.",
+          {
+           "type": "callout", "kind": "tip", "title": "Mô hình tư duy · Bốn câu tự kiểm",
+           "blocks": [
+            "Dùng cuối mỗi tháng, hay khi thấy mình bận mà không tiến.",
+            {
+             "type": "ol",
+             "items": [
+              "Việc mình đang làm có quan trọng, theo nghĩa có lối vào không?",
+              "Mình có thật sự gắn bó với nó, hay chỉ làm trong giờ?",
+              "Chỗ khó nhất có biến được thành một bài dễ làm hơn mà vẫn quan trọng không?",
+              "Mình đang tự kể lý do nào để giải thích vì sao chưa làm?"
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Ví dụ then chốt",
+         "blocks": [
+          "Hamming cho các nhóm khác mượn lập trình viên của phòng mình, kèm điều kiện: bài báo nào dùng sức họ phải cảm ơn người lập trình đích danh. Vài năm sau, ông đếm trong một năm tạp chí kỹ thuật của hệ thống Bell tỉ lệ bài có lời cảm ơn ấy, rồi đem tới sếp: tạp chí quan trọng bao nhiêu thì máy tính quan trọng bấy nhiêu. Sếp phải chịu.",
+          "Một chuyện, ba thói quen: làm cùng hệ thống, bán ý bằng bằng chứng, và gieo trước một phép đo để vài năm sau dùng."
+         ]
+        },
+        {
+         "label": "Dùng vào đâu",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "**Khi lập kế hoạch luận văn:** Dành sẵn nhiều thời gian cho viết và trình bày. Buổi bảo vệ là bán ý: nói vì sao bài toán quan trọng trước, rồi mới vào chi tiết.",
+            "**Khi viết code thí nghiệm:** Để người sau chạy lại được: dữ liệu, hạt giống ngẫu nhiên, hướng dẫn chạy. Người khác đứng được trên vai mình thì mới trích dẫn mình.",
+            "**Khi học nhóm hay đi làm:** Nói ý ngay trong cuộc họp, đừng gửi email sau khi đã chốt. Bàn ý với người biết phản biện, không chỉ người gật đầu."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Giới hạn",
+         "blocks": [
+          "Lời khuyên ăn mặc và chiều theo hệ thống phản ánh công sở Mỹ những năm 1950. Cái giá của làm thêm có thật: ông kể suốt những năm ở Bell Labs mình chớm loét dạ dày. Về tuổi, Hamming cho rằng nhà toán học và vật lý làm việc lớn nhất khi còn trẻ; Sinatra và cộng sự (2016) thấy đỉnh sớm chủ yếu vì người trẻ công bố nhiều hơn, còn xác suất một công trình thành lớn không đổi theo tuổi."
+         ]
+        }
+       ]
+      },
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/the-art-of-doing-science-and-engineering.html"}}
+     ]
+    },
+    {
+     "type": "section", "id": "m4", "title": "Biến điều kiện xấu thành lối vào: mã Hamming", "toc": "Lật ngược bài toán",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "Mục 4 · Chương 12, 30"},
+      {"type": "p", "class": "k-lead", "text": "Máy đã biết có lỗi thì cũng có thể biết lỗi ở đâu; một câu hỏi bực bội sinh ra mã sửa lỗi."},
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "Ý chính", "key": true,
+         "blocks": ["Điều kiện mình mong hiếm khi là điều kiện tốt nhất cho mình. Khi bị chặn, thử lật bài toán: cái đang là khuyết điểm có thể dẫn tới việc quan trọng hơn."]
+        },
+        {
+         "label": "Lập luận",
+         "blocks": [
+          "Hamming kể ba lần lật. Bell Labs không cho ông cả đội lập trình viên viết mã máy bằng tay; ông tự hỏi sao không bắt máy tự viết chương trình, và thế là vào lập trình tự động từ rất sớm. Lần khác, đang giải trên máy số một bài vi phân mà máy tương tự chưa giải nổi, ông nhận ra việc thật không phải ra đáp số mà là chứng minh máy số thắng máy tương tự trên sân nhà; ông viết lại phương pháp cho gọn, và nó được dùng nhiều năm dưới tên \"Hamming's method\".",
+          "Lần thứ ba là mã sửa lỗi, khoảng 1947–1948. Ông chỉ được dùng máy rơ-le Model 5 vào cuối tuần. Gặp lỗi, máy thử lại ba lần rồi bỏ bài. Hai cuối tuần liền, máy hỏng ngay tối thứ Sáu và ông nhận về gần như không có gì.",
+          {
+           "type": "quote", "lang": "en",
+           "text": "If the machine can locate there is an error, why can it not locate where it is, and then fix it by simply changing the bit to the opposite state?",
+           "where": "Chương 12"
+          },
+          "Ông có sẵn nền: đã hiểu tận gốc phép kiểm chẵn lẻ. Ý đầu là xếp bit thành hình chữ nhật, kiểm từng hàng và từng cột; hàng lỗi và cột lỗi chỉ ra bit sai. Vài tuần sau, ngồi xe thư của công ty, ông thấy hình tam giác tốn ít bit kiểm hơn, rồi khối lập phương, rồi khối nhiều chiều. Cuối cùng ông nghĩ thẳng: kết quả các phép kiểm, đọc như một số nhị phân, nên chính là số thứ tự của bit lỗi. Tất cả mất ba tới sáu tháng làm lúc rảnh; bài báo in năm 1950.",
+          {
+           "type": "defs",
+           "items": [
+            ["Bit kiểm chẵn lẻ · {en|parity bit}", "Bit thêm vào để một nhóm bit luôn có số chữ số 1 chẵn; nhóm nào ra lẻ là có lỗi."],
+            ["Hội chứng · {en|syndrome}", "Dãy kết quả của các phép kiểm, 0 là đúng, 1 là sai. Trong mã Hamming, nó là số nhị phân chỉ vị trí bit lỗi."]
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Ví dụ then chốt",
+         "blocks": [
+          "Mã (7,4): 7 bit gửi đi, 4 bit dữ liệu. Bit kiểm đặt ở vị trí 1, 2, 4; dữ liệu ở 3, 5, 6, 7. Phép kiểm 1 gom các vị trí có chữ số cuối là 1 khi viết nhị phân (1, 3, 5, 7); kiểm 2 gom vị trí có chữ số giữa là 1 (2, 3, 6, 7); kiểm 4 gom vị trí có chữ số đầu là 1 (4, 5, 6, 7). Mỗi nhóm phải có số chữ số 1 chẵn.",
+          {
+           "type": "viz", "id": "viz-hamming", "label": "Interactive", "title": "Mã Hamming (7,4): bit sai ở đâu?", "layout": ["stage", "ui"],
+           "texts": {
+            "label": "Ví dụ mã Hamming 7,4 của chính Hamming. Dữ liệu 1001 đặt vào vị trí 3, 5, 6, 7; ba bit kiểm ở vị trí 1, 2, 4 là 0, 0, 1; từ mã gửi đi 0011001. Lỗi làm lật bit thứ 6, nhận 0011011. Phép kiểm 1 trên vị trí 1, 3, 5, 7 có hai số 1, đúng, ra 0. Phép kiểm 2 trên vị trí 2, 3, 6, 7 có ba số 1, sai, ra 1. Phép kiểm 4 trên vị trí 4, 5, 6, 7 có ba số 1, sai, ra 1. Đọc từ kiểm 4 xuống kiểm 1 được 110, tức 6: lật bit 6 thì được lại từ mã.",
+            "d0": "Từ nhận được trùng từ mã gửi đi.", "d1": "Đúng một bit khác từ mã gửi đi, nên hội chứng chỉ đúng chỗ.",
+            "dn": "bit khác từ mã gửi đi. Mã (7,4) chỉ sửa được một lỗi; với nhiều lỗi, hội chứng chỉ nhầm chỗ hoặc báo không lỗi."
+           },
+           "caption": [
+            "Đây là ví dụ Hamming tự làm trong chương 12. Bit 6 viết nhị phân là 110, nên nó nằm trong đúng hai nhóm kiểm 4 và kiểm 2; lỗi ở đó làm sai đúng hai phép kiểm ấy. Vị trí nào cũng vậy, nên hội chứng luôn đọc ra chỗ sai.",
+            "Bấm một bit để lật nó; ba phép kiểm tính lại ngay."
+           ],
+           "alt": "Ví dụ mã Hamming 7,4 của chính Hamming. Dữ liệu 1001 đặt vào vị trí 3, 5, 6, 7; ba bit kiểm ở vị trí 1, 2, 4 là 0, 0, 1; từ mã gửi đi 0011001. Lỗi làm lật bit thứ 6, nhận 0011011. Phép kiểm 1 trên vị trí 1, 3, 5, 7 có hai số 1, đúng, ra 0. Phép kiểm 2 trên vị trí 2, 3, 6, 7 có ba số 1, sai, ra 1. Phép kiểm 4 trên vị trí 4, 5, 6, 7 có ba số 1, sai, ra 1. Đọc từ kiểm 4 xuống kiểm 1 được 110, tức 6: lật bit 6 thì được lại từ mã."
+          },
+          "Ba phép kiểm cho 2³ = 8 kết quả: 7 vị trí có thể sai và 1 trường hợp không lỗi, vừa khít. Thêm một bit chẵn lẻ trên cả từ mã thì phát hiện được thêm trường hợp hai lỗi, dù không sửa được."
+         ]
+        },
+        {
+         "label": "Dùng vào đâu",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "**Khi đề tài bị chặn vì thiếu tài nguyên:** Hỏi: nếu cái thiếu là đặc điểm của bài toán thì bài nào trở nên hay? Thiếu nhãn dẫn tới học bán giám sát; thiếu GPU dẫn tới mô hình nhỏ chạy trên điện thoại, đúng chỗ người làm mobile có lợi thế.",
+            "**Khi vừa giải xong một bài:** Hỏi nó đại diện cho lớp bài nào, rồi viết lại lời giải cho cả lớp."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Giới hạn",
+         "blocks": [
+          "Chính Hamming dặn đừng tin hẳn lời kể của người phát minh: ông chỉ thấy được phần ý thức của quá trình. Câu \"ai ở vị trí tôi cũng làm được nếu đã chuẩn bị\" khó kiểm, vì ta không thấy những người cũng chuẩn bị mà không gặp dịp."
+         ]
+        }
+       ]
+      },
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/the-art-of-doing-science-and-engineering.html"}}
+     ]
+    },
+    {
+     "type": "section", "id": "m5", "title": "Sáng tạo: mới lạ chưa đủ, phải có giá trị", "toc": "Sáng tạo",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "Mục 5 · Chương 25"},
+      {"type": "p", "class": "k-lead", "text": "Nhân hai số mười chữ số chọn bừa là việc gần như chắc chưa ai làm, và chẳng có giá trị gì."},
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "Ý chính", "key": true,
+         "blocks": [
+          "Sáng tạo là ghép một cách có ích những thứ trước đó không ai thấy liên quan. Khoảng cách trong đầu giữa hai thứ càng xa, cú ghép càng đáng giá, dù làm ra có khi rất dễ."
+         ]
+        },
+        {
+         "label": "Lập luận",
+         "blocks": [
+          "Một người bạn muốn làm \"điều gì đó chưa ai làm\" với máy tính. Hamming bảo: nhân hai số mười chữ số chọn bừa, gần như chắc chưa ai từng làm. Người bạn không vui; anh ta sẽ vui nếu tìm được số nguyên tố lớn nhất từng biết. Khác nhau ở giá trị.",
+          "Từ chuyện của mình và tiểu sử người khác, ông thấy một nhịp lặp lại:",
+          {
+           "type": "ol",
+           "items": [
+            "Nhận ra vấn đề một cách lờ mờ.",
+            "Mài lại cách phát biểu. Vội thì đặt bài theo dạng quen và nhận lời giải quen.",
+            "Nghĩ dồn dập một thời gian dài, đôi khi tạm bỏ hẳn.",
+            "Lời giải loé ra. Lần đầu thường sai, nhưng cái sai thu hẹp các hướng còn lại.",
+            "Trình bày lại cho người khác, việc này thường làm chính mình hiểu sâu hơn."
+           ]
+          },
+          "Khi bí, ông tự hỏi: nếu có lời giải rồi thì nó trông thế nào, phải thoả định luật bảo toàn hay đối xứng nào, và mỗi giả định có cần thật không?",
+          "Công cụ chính là **loại suy**: thấy cái này giống cái kia. Loại suy không cần sát, chỉ cần gợi bước tiếp. Muốn có nó, kiến thức phải có nhiều \"móc\". Hamming thấy John Tukey hay nhớ ra đúng thông tin cần, và đoán lý do: Tukey quen lật đi lật lại cái mới học. Từ đó, học gì mới ông cũng nghĩ thêm những chỗ khác có thể dùng nó.",
+          "Hai mẹo tự quản lý: hứa trước một kết quả vào một ngày rồi, như chuột bị dồn vào góc, phải tìm ra; và biết bỏ bài sai, như Einstein không biết bỏ lý thuyết thống nhất suốt nửa sau đời. Brainstorm theo lịch thì ông thấy ít hiệu quả; tung hứng ý với một hai người bạn thì có."
+         ]
+        },
+        {
+         "label": "Ví dụ then chốt",
+         "blocks": [
+          "Hamming từng áp phương pháp bình phương tối thiểu vào một bài từ học, và định không ký bài báo vì \"chỉ là áp một phương pháp ai cũng biết\". Một nhà vật lý bạn ông nói bài được xin bản in nhiều nhất của anh ta là bài áp phân tích mạch điện chuẩn vào vật lý chất rắn. Bài của Hamming mới với lĩnh vực ấy, vậy nên ký."
+         ]
+        },
+        {
+         "label": "Dùng vào đâu",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "**Khi lo đề tài \"chỉ là áp dụng\":** Áp một phương pháp có sẵn vào nơi chưa ai áp vẫn là đóng góp thật. Đem hiểu biết sâu của nghề khác sang dữ liệu là một khoảng cách xa mà ít người có.",
+            "**Sau mỗi buổi học:** Viết hai dòng: kỹ thuật này còn dùng được ở đâu ngoài ví dụ của giảng viên."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Giới hạn",
+         "blocks": [
+          "Nhịp chuẩn bị, ủ, loé sáng, kiểm lại gần trùng mô hình bốn giai đoạn của Graham Wallas (1926); Hamming không đưa thêm bằng chứng. Bằng chứng sau này ủng hộ một phần: phân tích gộp của Sio và Ormerod (2009) thấy tạm bỏ bài toán giúp giải tốt hơn, nhất là bài cần nhiều ý; Diehl và Stroebe (1987) thấy nhóm brainstorm ra ít ý hơn cùng số người nghĩ riêng rồi gộp lại."
+         ]
+        }
+       ]
+      },
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/the-art-of-doing-science-and-engineering.html"}}
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "part-kiem", "title": "Kiểm điều mình tin",
+   "blocks": [
+    {
+     "type": "section", "id": "m6", "title": "Chuyên gia: tin khi họ bảo làm được, hỏi thêm khi họ bảo không thể", "toc": "Chuyên gia",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "Mục 6 · Chương 26"},
+      {"type": "p", "class": "k-lead", "text": "Mọi chứng minh \"bất khả\" đều dựa trên giả định; cái mới hay đến từ ngoài ngành."},
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "Ý chính", "key": true,
+         "blocks": [
+          "Chuyên gia cần thiết nhưng hay chặn cái mới, vì họ nhìn mọi thứ qua khung đã giúp họ thành công. Khi họ nói \"không thể\", hỏi lời ấy dựa trên giả định nào và giả định đó còn đúng không."
+         ]
+        },
+        {
+         "label": "Lập luận",
+         "blocks": [
+          {
+           "type": "quote", "lang": "en", "text": "All impossibility proofs must rest on a number of assumptions which may or may not apply in the particular situation.",
+           "where": "Chương 26"
+          },
+          "Hamming dựa vào Thomas Kuhn: một ngành phần lớn thời gian chạy theo một **hệ hình** (paradigm), bộ giả định và phương pháp được dạy như lẽ tự nhiên; mâu thuẫn bị lờ đi cho tới khi dồn đủ để hệ hình đổi. Thuyết lục địa trôi là mẫu: Wegener bị giới địa chất chế giễu nhiều thập kỷ (xem [trang Bryson](a-short-history-of-nearly-everything.html#c12)), tới sau Thế chiến II mới được nhận, và khi ấy nhiều người nói mình vẫn luôn tin.",
+          "Cái mới thường đến từ ngoài: định tuổi bằng carbon đến với khảo cổ từ vật lý; Einstein viết các bài báo năm 1905 khi đang làm ở cục sáng chế.",
+          "Các sếp đầu tiên của ông thành công bằng giải tích và coi máy tính là thứ thấp kém. Từ đó ông rút ra: điều giúp mình thành công rất có thể phản tác dụng về sau. Lên cao, ông tự cấm mình tham gia quyết định chọn máy tính cho công ty. Khi tranh luận, ông khuyên hỏi cả đối phương lẫn mình: bằng chứng nào sẽ khiến bạn thấy mình sai?",
+          {
+           "type": "quote", "lang": "en",
+           "text": "If an expert says something can be done he is probably correct, but if he says it is impossible then consider getting another opinion.",
+           "where": "Chương 26, Hamming dẫn một câu nói cũ"
+          }
+         ]
+        },
+        {
+         "label": "Ví dụ then chốt",
+         "blocks": [
+          "Sách giáo khoa nói không thể hút nước lên quá 33 feet (khoảng 10 m), và cục sáng chế bác một đơn xin cấp bằng tuyên bố làm được. Người nộp đơn đem máy tới bơm nước lên mái toà nhà của cục. Máy dùng sóng dừng trong cột nước: khi áp suất thấp của sóng tới đáy thì van đáy mở cho nước vào, khi áp suất cao tới đỉnh thì van trên mở cho nước ra.",
+          "Giới hạn ấy là thật, nhưng chỉ cho bơm hút: áp suất khí quyển (khoảng 101 kPa) chỉ đỡ được cột nước cao chừng 10.3 m. Máy kia đẩy chứ không hút, nên giả định của chứng minh không áp vào. Các chuyên gia nhớ kết luận, không nhớ nó dựa trên gì."
+         ]
+        },
+        {
+         "label": "Dùng vào đâu",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "**Khi ai đó nói \"hướng này không làm được\":** Hỏi lời ấy dựa trên dữ liệu, phần cứng hay giả định nào. Nhiều cái \"không thể\" của học máy mười năm trước là giả định về lượng dữ liệu và sức tính.",
+            "**Với chính mình:** Thói quen giúp giỏi một nghề có thể sai khi sang phân tích dữ liệu. Và khi là người rành nhất trong nhóm, đừng thành người chặn ý người khác."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Giới hạn",
+         "blocks": [
+          "Ngoài ngành có vô số ý gàn dở, như Hamming thừa nhận; người nói \"chuyên gia sai rồi\" phần lớn là chính họ sai. Chuyện máy bơm chỉ có lời ông kể, không tên, không năm. Tetlock (2005) thấy chuyên gia dự báo chính trị không hơn, có khi thua, mô hình thống kê đơn giản ([tóm tắt](books-in-brief.html#tetlock)), nhưng đó là dự báo; trong đo đạc, sửa máy hay chẩn đoán, chuyên gia vẫn hơn hẳn người ngoài."
+         ]
+        }
+       ]
+      },
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/the-art-of-doing-science-and-engineering.html"}}
+     ]
+    },
+    {
+     "type": "section", "id": "m7", "title": "Dữ liệu kém chính xác hơn lời quảng cáo nhiều", "toc": "Dữ liệu không tin được",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "Mục 7 · Chương 27"},
+      {"type": "p", "class": "k-lead", "text": "Không xử lý dữ liệu nào trước khi tự kiểm lỗi, dù nó quý và gấp đến đâu."},
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "Ý chính", "key": true,
+         "blocks": [
+          "Dữ liệu thường kém chính xác hơn người cung cấp nói, có khi tới năm lần. Sai số đến từ dụng cụ, người đo, định nghĩa đổi dần theo thời gian, và từ chính mô hình dùng để đọc nó."
+         ]
+        },
+        {
+         "label": "Lập luận",
+         "blocks": [
+          "Hamming không có lý thuyết chung về sai số, nên ông xếp ví dụ thành loại. Phần lấy mẫu lệch đã có ở [trang Huff](how-to-lie-with-statistics.html#c1); đây là sai từ nguồn.",
+          {
+           "type": "ul",
+           "items": [
+            "**Dụng cụ kiểm kém tin hơn thứ bị kiểm.** Xem thiết bị thử tuổi thọ đèn điện tử cho tuyến cáp thoại ngầm đầu tiên, ông hỏi: sao tin thiết bị thử đáng tin hơn thứ đang bị thử?",
+            "**Máy tự ghi về chính nó vẫn sai.** Dữ liệu cuộc gọi do chính tổng đài ghi chứa một tỉ lệ lớn cuộc gọi tới những tổng đài không tồn tại.",
+            "**Chỉnh máy cho ít dao động rồi đo dao động.** Phòng thí nghiệm chỉnh thiết bị tới khi các lần chạy khớp nhau, rồi đưa chính dữ liệu ấy cho nhà thống kê ước lượng độ biến thiên.",
+            "**Định nghĩa đổi mà không ai ghi.** Luật thuế đổi cách báo cáo tồn kho, trong khi tồn kho là một chỉ báo kinh tế. Mọi chuỗi thời gian đều có rủi ro này."
+           ]
+          },
+          "So hai bảng hằng số vật lý cơ bản cách nhau 24 năm, ông thấy giá trị mới lệch khỏi giá trị cũ trung bình khoảng năm lần sai số bảng cũ công bố. Ông đúc thành một luật, và tự nói là phóng đại cho dễ nhớ:",
+          {
+           "type": "quote", "lang": "en", "text": "90% of the time the next independent measurement will fall outside the previous 90% confidence limits!",
+           "where": "Chương 27, \"luật Hamming\""
+          },
+          "Đo càng chính xác thì phần sai do mô hình càng chiếm tỉ trọng lớn, chẳng hạn giả định phân phối chuẩn trong khi đuôi thật dày hơn.",
+          "Về thu thập, câu ông nhắc nhiều nhất: mẫu nhỏ làm kỹ tốt hơn mẫu lớn làm ẩu.",
+          {
+           "type": "callout", "kind": "tip", "title": "Mô hình tư duy · Năm câu trước khi chạy mô hình",
+           "blocks": [
+            "Dùng mỗi lần nhận một bộ dữ liệu, kể cả bộ \"đã làm sạch\".",
+            {
+             "type": "ol",
+             "items": [
+              "Ai ghi, bằng máy gì, để làm gì?",
+              "Định nghĩa các cột có đổi trong khoảng thời gian của dữ liệu không?",
+              "Có bản ghi nào không thể xảy ra không: rút kho khi kho trống, thời điểm trong tương lai?",
+              "Ngoại lai là hiện tượng thật hay lỗi ghi?",
+              "Nới rộng khoảng tin cậy công bố, và giả định đuôi dày hơn phân phối chuẩn."
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Ví dụ then chốt",
+         "blocks": [
+          "Làm nghiên cứu tồn kho cho Western Electric trên 18 tháng sổ sách của khoảng 100 mặt hàng, Hamming hỏi: dữ liệu có nhất quán không, có lần rút hàng khi kho trống không? Họ đáp đã thêm vài giao dịch giả để chuyện ấy không xảy ra. Ông tin. Gần cuối dự án mới thấy dữ liệu vẫn mâu thuẫn, phải sửa rồi chạy lại từ đầu. Từ đó ông không xử lý dữ liệu nào trước khi tự kiểm lỗi, và gần như lần nào cũng tìm thấy lỗi.",
+          "Một nhà thống kê bạn ông nghi số đo sai, nhưng trưởng phòng không cho đo lại vì máy có nhãn ghi độ chính xác. Anh báo đã bỏ quên cặp trên tàu, mất hết số liệu. Phòng buộc phải đo lại; khi số mới về, anh lấy bản gốc ra cho thấy số cũ lệch bao xa."
+         ]
+        },
+        {
+         "label": "Dùng vào đâu",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "**Trong môn Dữ liệu lớn:** Nhiều dữ liệu không cứu được dữ liệu lệch. Meng (2018) tính rằng chỉ cần việc có mặt trong dữ liệu tương quan −0.005 với điều cần đo, một mẫu tự khai 2.3 triệu người có sai số bình phương trung bình như một mẫu ngẫu nhiên thật khoảng 400 người.",
+            "**Với log sự kiện từ app:** App tự ghi về chính nó vẫn sai: sự kiện gửi trùng khi mất mạng, đồng hồ máy lệch, bản cũ đặt tên sự kiện khác. Kiểm trước khi tính chỉ số.",
+            "**Trong môn Quản trị dữ liệu:** Ghi nguồn gốc và định nghĩa từng cột, kèm ngày định nghĩa đổi."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Giới hạn",
+         "blocks": [
+          "Con số 90% là phóng đại có chủ ý. Bằng chứng độc lập ủng hộ hướng chứ không ủng hộ con số: Henrion và Fischhoff (1986) thấy sai số công bố của hằng số vật lý bị đánh giá thấp có hệ thống; Bailey (2017) phân tích 41,000 phép đo của 3,200 đại lượng, thấy độ lệch 5σ phổ biến hơn kỳ vọng tới năm bậc độ lớn, phân phối gần Cauchy hơn phân phối chuẩn. Ông chê dữ liệu kinh tế và xã hội nặng hơn nhưng tự nhận chỉ có kinh nghiệm ít ỏi."
+         ]
+        }
+       ]
+      },
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/the-art-of-doing-science-and-engineering.html"}}
+     ]
+    },
+    {
+     "type": "section", "id": "m8", "title": "Mô phỏng: trước khi viết code, trả lời vì sao nên tin nó", "toc": "Mô phỏng",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "Mục 8 · Chương 18–20"},
+      {"type": "p", "class": "k-lead", "text": "Hỏi độ tin cậy mà nhận về số người làm và cỡ máy là nhận một câu trả lời lạc đề."},
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "Ý chính", "key": true,
+         "blocks": [
+          "Trước khi bắt đầu một mô phỏng phải trả lời: *{en|Why should anyone believe the simulation is relevant?}* Vì sao ai đó nên tin nó liên quan tới thực tế? Câu hỏi phủ cả độ đúng của mô hình lẫn của phép tính."
+         ]
+        },
+        {
+         "label": "Lập luận",
+         "blocks": [
+          "Hamming dùng máy tính làm thí nghiệm từ thời dự án bom nguyên tử, nơi không có thí nghiệm nhỏ. Ông tin mô phỏng là tương lai, và vì thế đòi nó tự chứng minh. Hỏi độ tin cậy của một mô phỏng, ông thường được nghe bao nhiêu người đã làm, máy lớn thế nào, bài toán quan trọng ra sao; không câu nào trả lời câu được hỏi. Bộ câu kiểm của ông:",
+          {
+           "type": "ul",
+           "items": [
+            "Ngành nền có ủng hộ các định luật được giả định không? Có hiệu ứng nhỏ mà sống còn nào bị bỏ sót không?",
+            "Dữ liệu đầu vào có tin được không (mục 7)?",
+            "Hệ ổn định hay bất ổn?",
+            "Có so được với kinh nghiệm đã biết, hay có phép kiểm bên trong như bảo toàn năng lượng không? Không có dư thừa thì không có cách kiểm, đúng như bài học của mã sửa lỗi."
+           ]
+          },
+          "Chương 20 lật câu \"rác vào, rác ra\": nó sai theo cả hai chiều. Nếu các đường nghiệm hội tụ, sai lệch ban đầu tự co lại và đầu vào thô vẫn cho kết quả tốt. Nếu chúng phân kỳ, sai lệch nhỏ phình to và đầu vào chính xác vẫn ra rác.",
+          {
+           "type": "viz", "id": "viz-converge", "label": "Figure", "title": "Hệ hội tụ và hệ phân kỳ", "layout": ["stage"],
+           "texts": {
+            "label": "Hai khung. Bên trái, hệ hội tụ: năm đường xuất phát cách xa nhau rồi chụm lại, đầu vào thô vẫn ra kết quả tốt. Bên phải, hệ phân kỳ: năm đường xuất phát gần như trùng nhau rồi toả rộng, đầu vào chính xác vẫn ra kết quả tồi."
+           },
+           "caption": ["Muốn biết đầu vào cần chính xác tới đâu, xem hệ hội tụ hay phân kỳ trước. Phân tích độ nhạy là cách đo điều đó."],
+           "alt": "Hai khung. Bên trái, hệ hội tụ: năm đường xuất phát cách xa nhau rồi chụm lại, đầu vào thô vẫn ra kết quả tốt. Bên phải, hệ phân kỳ: năm đường xuất phát gần như trùng nhau rồi toả rộng, đầu vào chính xác vẫn ra kết quả tồi."
+          }
+         ]
+        },
+        {
+         "label": "Ví dụ then chốt",
+         "blocks": [
+          "Sau một hội thảo ở Pasadena, Hamming ngồi ăn tối cạnh người phụ trách độ tin cậy mô phỏng cho các chuyến bay vũ trụ đầu tiên. Người ấy nói không phóng khi độ tin cậy chưa vượt 99 phẩy mấy phần trăm. Hamming đáp: mới khoảng tám lần phóng, một lần diễn tập đã làm chết các phi hành gia trên mặt đất, một lần thất bại rõ ràng, sao cao thế được? Bị dồn, ông ta nhận đó là độ tin cậy của mô phỏng, không phải của chuyến bay, và bảo ai cũng hiểu. \"Kể cả vị giám đốc ký duyệt chuyến bay?\" Ông ta không trả lời.",
+          "Chiều ngược lại: hai trong sáu lần bắn thử tên lửa Nike vỡ giữa đường, và số liệu đo từ xa trước lúc vỡ không rõ. Hamming cứ đoán cả bảy điều kiện ban đầu rồi cho tính tay, vì hệ dẫn đường tự kéo tên lửa về quỹ đạo, tức hệ hội tụ. Đồ thị cho thấy dao động dọc và ngang chuyền năng lượng qua lại và lớn dần; các kỹ sư nhận ra ngay tương tác họ đã quên."
+         ]
+        },
+        {
+         "label": "Dùng vào đâu",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "**Khi luận văn dùng dữ liệu giả lập:** Viết trước một đoạn: vì sao kết quả trên dữ liệu giả nói được gì về dữ liệu thật, và sẽ kiểm chéo bằng gì.",
+            "**Khi báo cáo chỉ số offline:** Độ chính xác trên tập kiểm tra là độ tin cậy của mô phỏng, chưa phải độ tin cậy khi chạy thật.",
+            "**Trước khi tốn công làm sạch một đầu vào:** Đổi nó ±10% và xem đầu ra đổi bao nhiêu. Đầu ra gần như đứng yên thì không cần chính xác hơn."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Giới hạn",
+         "blocks": [
+          "Hai chuyện kể chỉ có lời Hamming. Các câu kiểm của ông nay thành một lĩnh vực có quy trình riêng, kiểm định và thẩm định mô hình (verification and validation)."
+         ]
+        }
+       ]
+      },
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/the-art-of-doing-science-and-engineering.html"}}
+     ]
+    },
+    {
+     "type": "section", "id": "m9", "title": "Đo gì được nấy", "toc": "Đo gì được nấy",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "Mục 9 · Chương 29, 13"},
+      {"type": "p", "class": "k-lead", "text": "Cách chọn thước đo quyết định phần lớn chuyện xảy ra, không chỉ độ chính xác của con số."},
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "Ý chính", "key": true,
+         "blocks": [
+          "Thước đo không chỉ ghi lại hệ thống mà còn đổi nó: người bị đo đổi hành vi, cách đo quyết định hình dạng kết quả, và định nghĩa dần quyết định nghĩa của khái niệm."
+         ]
+        },
+        {
+         "label": "Lập luận",
+         "blocks": [
+          "Eddington kể chuyện ngư dân đánh cá bằng lưới, xem cỡ cá bắt được rồi kết luận biển có một cỡ cá nhỏ nhất. Dụng cụ quyết định điều ta thấy.",
+          {
+           "type": "ul",
+           "items": [
+            "**Người bị đo đổi hành vi.** Lợi nhuận từng quý làm ra công ty chỉ nghĩ ngắn hạn. Đo năng suất lập trình bằng số dòng code làm phần mềm phình ra.",
+            "**Thang khởi điểm cao chọn ra người an toàn.** Ai cũng bắt đầu ở 95% thì gần như chỉ còn đường giảm; người tránh rủi ro lên tới đỉnh, và cấp cao hết người dám liều để chọn.",
+            "**Chính xác khác liên quan.** Ta hay chộp phép đo cứng, dễ lặp lại, dù nó ít liên quan tới mục tiêu.",
+            "**Cách đo tạo ra hình dạng.** Điểm IQ có phân phối chuẩn vì đề được hiệu chỉnh cho ra như thế. Người ra đề biết lớp thì tạo được gần như mọi phân phối điểm."
+           ]
+          },
+          "Định nghĩa cũng là thước đo. Shannon đo \"thông tin\" bằng độ bất ngờ, −log p, nên dãy số sinh từ một công thức đã biết không mang thông tin nào. Hamming cho rằng lẽ ra nên gọi nó là lý thuyết truyền tin, vì tên \"thông tin\" khiến người ta tưởng nó đo ý nghĩa. Về lâu dài, định nghĩa quyết định nghĩa của khái niệm. Với câu \"máy có nghĩ được không\", ông kết luận nghĩ có lẽ là chuyện mức độ, không phải có hay không.",
+          "Luật Goodhart nói cùng điều theo cách khác: khi thước đo thành mục tiêu, nó thôi là thước đo tốt ([trang thí nghiệm](https://vudat081299.github.io/pages/experimentation-causal-inference.html#s-oec) có cách chọn chỉ số bảo vệ)."
+         ]
+        },
+        {
+         "label": "Ví dụ then chốt",
+         "blocks": [
+          "Thang 1 tới 10, 5 là trung bình, và phần đông chỉ cho 4, 5, 6. Bạn thích một đề án và cho 6; tôi không thích và dùng hết dải, cho 2.",
+          {
+           "type": "viz", "id": "viz-scale", "label": "Figure", "title": "Hai người chấm trên thang 1–10", "layout": ["stage"],
+           "texts": {
+            "label": "Thang điểm từ 1 tới 10, mốc trung bình 5. Người chấm hẹp cho 6, lệch 1 điểm trên trung bình. Người chấm rộng cho 2, lệch 3 điểm dưới trung bình. Điểm trung bình của hai người là 4, nằm dưới mốc 5: ý người dùng hết dải lấn ý người kia."
+           },
+           "caption": ["Hai người lệch về hai phía, nhưng tôi lệch xa gấp ba nên trung bình nghiêng hẳn về tôi. Khi điểm được cộng mù, người chấm hẹp tự làm mất tiếng của mình."],
+           "alt": "Thang điểm từ 1 tới 10, mốc trung bình 5. Người chấm hẹp cho 6, lệch 1 điểm trên trung bình. Người chấm rộng cho 2, lệch 3 điểm dưới trung bình. Điểm trung bình của hai người là 4, nằm dưới mốc 5: ý người dùng hết dải lấn ý người kia."
+          },
+          "Một điểm số mang nhiều thông tin nhất khi mọi mức được dùng đều nhau. Dùng đều mười mức thì mỗi điểm mang log₂10 ≈ 3.32 bit; chỉ dùng 4, 5, 6 thì tối đa log₂3 ≈ 1.58 bit; chỉ cho A và B thì tối đa 1 bit."
+         ]
+        },
+        {
+         "label": "Dùng vào đâu",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "**Khi chấm bảng đề tài hay chấm bạn cùng nhóm:** Dùng hết dải thang. Trên [bảng đề tài](../masters-degree/thesis-topic-selector/thesis-topic-selector.html), thang độ khó 1–5 gần như chỉ dùng hai mức, nên chỉ còn khoảng 1 bit.",
+            "**Khi chọn chỉ số cho một sản phẩm số:** Trước khi gắn thưởng cho một chỉ số, viết ra người làm sẽ đổi hành vi ra sao để đẩy nó lên. Cách dễ nhất mà hại người dùng thì đổi chỉ số.",
+            "**Khi trực quan hoá:** Thang log và thang tuyến tính kể hai chuyện khác nhau từ cùng dữ liệu; Hamming lấy thang Richter làm ví dụ. Chọn thang theo câu hỏi và ghi rõ trên trục."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Giới hạn",
+         "blocks": [
+          "Chương này có vài nhận xét định kiến không kèm dữ liệu, như cho rằng người vào ngành tâm lý học \"rối trí hơn trung bình\"; trang không dựa vào chúng. Chương 22 kể hiệu ứng Hawthorne (người được thử làm tốt hơn chỉ vì biết mình được chú ý) như sự thật; Levitt và List (2011) đọc lại dữ liệu gốc và thấy bằng chứng yếu hơn nhiều so với huyền thoại."
+         ]
+        }
+       ]
+      },
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/the-art-of-doing-science-and-engineering.html"}}
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "part-ca-he", "title": "Nhìn cả hệ",
+   "blocks": [
+    {
+     "type": "section", "id": "m10", "title": "Tối ưu từng phần làm hỏng cả hệ", "toc": "Kỹ thuật hệ thống",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "Mục 10 · Chương 28, 2"},
+      {"type": "p", "class": "k-lead", "text": "Giữ mục tiêu lớn trong đầu; điều khách hàng kể là triệu chứng, chưa phải nguyên nhân."},
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "Ý chính", "key": true,
+         "blocks": [
+          "Kỹ thuật hệ thống là luôn giữ mục tiêu lớn trong đầu. Luật thứ nhất của nó nghe ngược đời: *{en|If you optimize the components you will probably ruin the system performance.}* Tối ưu từng bộ phận thì rất có thể làm hỏng cả hệ."
+         ]
+        },
+        {
+         "label": "Lập luận",
+         "blocks": [
+          "Một người đi xem xây nhà thờ lớn. Thợ đẽo đá nói \"tôi đang đẽo đá\", thợ chạm nói \"tôi đang chạm tượng\"; một bà lão quét sân nói \"tôi đang góp phần xây nhà thờ\". Phần đông chúng ta là người thợ, chìm trong phần việc của mình.",
+          "Nhưng không có một bức tranh lớn duy nhất. Mới nắm máy tính, Hamming nghĩ mục tiêu là chạy nhiều phép tính nhất mỗi ngày; rồi hiểu đó phải là phép tính *quan trọng*; rồi là phép tính cho cả phòng nghiên cứu, rồi để các nhà khoa học tự dùng máy, rồi cả Bell Labs, AT&T. Biên của bài toán nở ra sau mỗi vòng giải.",
+          "Luật 2: thiết kế phải chuẩn bị cho thay đổi, để sửa một phần không làm hỏng phần khác. Luật 3: thiết kế càng sát thông số, quá tải càng sụp nhanh; thiết kế tốt suy giảm từ từ.",
+          "Lời giải cũng đổi hệ. Phòng máy của ông dành mỗi buổi một giờ cho bài dưới 3 phút; người có bài 10 phút bèn cắt thành ba mảnh, nhờ ba người chạy. Tối ưu của từng người ngược tối ưu của cả phòng, và việc của người làm hệ thống là chặn bớt tối ưu cục bộ.",
+          "Khách hàng biết triệu chứng, hiếm khi biết nguyên nhân; Hamming đã thấy rất nhiều lời giải giải đúng một bài sai."
+         ]
+        },
+        {
+         "label": "Ví dụ then chốt",
+         "blocks": [
+          "Máy giải phương trình vi phân của Hamming được đặt thêm một máy thứ hai nối với máy cũ, và nhà sản xuất cải tiến luôn bộ khuếch đại. Ngày nghiệm thu, ông chạy bài thử y″ = −y, nghiệm cos t: vẽ y theo y′ phải ra đường tròn khép lại vòng này qua vòng khác. Nó không khép. Thủ phạm: bộ khuếch đại tốt hơn đẩy dòng lớn hơn qua dây tiếp đất quá mảnh, gây rò ngược. Thay dây đồng to hơn là xong.",
+          "Hamming áp luật này cả vào việc học: học dồn để qua từng môn là tối ưu bộ phận, trong khi thứ cần là cái còn lại sau nhiều năm."
+         ]
+        },
+        {
+         "label": "Dùng vào đâu",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "**Khi chỉnh một mô hình học máy:** Thêm vài điểm độ chính xác offline có thể làm hỏng mục tiêu sản phẩm: chậm hơn, tốn pin trên điện thoại. Đo cả hệ bằng chỉ số cuối cùng của người dùng.",
+            "**Khi học ba môn cùng lúc:** Dữ liệu lớn, quản trị dữ liệu và khởi nghiệp số là ba mảnh của một hệ: thu, giữ, và biến dữ liệu thành giá trị. Học để nối chúng cho luận văn, không chỉ để qua từng môn."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Giới hạn",
+         "blocks": [
+          "Ba luật là quan sát nghề, không phải định lý: đôi khi tối ưu đúng khâu nghẽn là cách nhanh nhất cải thiện cả hệ. Hamming dựa nhiều vào bộ tiểu luận chưa xuất bản của H. R. Westerman (1975), nên không kiểm được."
+         ]
+        }
+       ]
+      },
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/the-art-of-doing-science-and-engineering.html"}}
+     ]
+    },
+    {
+     "type": "section", "id": "m11", "title": "Trực giác ba chiều hỏng trong không gian nhiều chiều", "toc": "Không gian n chiều",
+     "blocks": [
+      {"type": "p", "class": "k-eyebrow", "text": "Mục 11 · Chương 9"},
+      {"type": "p", "class": "k-lead", "text": "Khi số chiều lớn, gần hết thể tích quả cầu nằm sát vỏ, và hai hướng ngẫu nhiên gần như vuông góc."},
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "Ý chính", "key": true,
+         "blocks": [
+          "Ta xây vật ba chiều nhưng thiết kế chúng trong không gian n chiều, mỗi chiều là một tham số. Trực giác học từ ba chiều sai ở đó, và điểm tối ưu thường nằm ở biên chứ không ở giữa."
+         ]
+        },
+        {
+         "label": "Lập luận",
+         "blocks": [
+          "Bốn kết quả, mỗi cái chỉ cần định lý Pythagoras và tích vô hướng ([ôn lại ở đây](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-dot)):",
+          {
+           "type": "ul",
+           "items": [
+            "**Quả cầu teo lại.** Thể tích quả cầu bán kính 1 đạt cực đại khoảng 5.26 ở năm chiều, rồi giảm: 2.55 ở mười chiều, 0.026 ở hai mươi chiều, tiến về 0.",
+            "**Thể tích dồn ra vỏ.** Phần thể tích trong lớp vỏ dày ε lần bán kính là 1 − (1 − ε){sup|n}. Với vỏ 10%: 27% ở ba chiều, 65% ở mười chiều, 99.997% ở một trăm chiều.",
+            "**Đường chéo gần vuông góc với mọi trục.** Góc giữa đường chéo hình lập phương và một trục có cos bằng 1/√n: 54.7° ở ba chiều, 84.3° ở một trăm chiều. Hai vector ngẫu nhiên toạ độ ±1 có cos dao động quanh 0 với độ lệch chuẩn 1/√n, nên gần như vuông góc.",
+            "**Nghịch lý bốn hình tròn** (hình dưới)."
+           ]
+          },
+          {
+           "type": "viz", "id": "viz-shell", "label": "Interactive", "title": "Phần thể tích nằm trong lớp vỏ ngoài", "layout": ["stage", "ui"],
+           "texts": {
+            "label": "Đồ thị phần thể tích quả cầu nằm trong lớp vỏ ngoài, theo số chiều từ 1 tới 1000 trên trục log. Với vỏ dày 10 phần trăm bán kính: 27 phần trăm ở 3 chiều, 65 phần trăm ở 10 chiều, gần 100 phần trăm từ 100 chiều. Với vỏ dày 1 phần trăm: 63 phần trăm ở 100 chiều, gần 100 phần trăm ở 1000 chiều.",
+            "cos": "Độ lệch chuẩn cos của hai vector ±1 ngẫu nhiên", "mid": "Bán kính quả cầu giữa (nửa cạnh hộp là 2)"
+           },
+           "caption": [
+            "Vỏ chỉ dày 1% bán kính mà ở một trăm chiều đã chứa gần hai phần ba thể tích. Trong không gian nhiều chiều, \"ở giữa\" gần như trống.",
+            "Kéo để đổi số chiều và độ dày vỏ."
+           ],
+           "alt": "Đồ thị phần thể tích quả cầu nằm trong lớp vỏ ngoài, theo số chiều từ 1 tới 1000 trên trục log. Với vỏ dày 10 phần trăm bán kính: 27 phần trăm ở 3 chiều, 65 phần trăm ở 10 chiều, gần 100 phần trăm từ 100 chiều. Với vỏ dày 1 phần trăm: 63 phần trăm ở 100 chiều, gần 100 phần trăm ở 1000 chiều."
+          }
+         ]
+        },
+        {
+         "label": "Ví dụ then chốt",
+         "blocks": [
+          "Hình vuông cạnh 4, bốn hình tròn bán kính 1 ở bốn góc, và một hình tròn ở tâm vừa chạm cả bốn: bán kính của nó là √2 − 1 ≈ 0.41. Ở n chiều có 2{sup|n} quả cầu ở các góc, và quả cầu giữa có bán kính √n − 1.",
+          {
+           "type": "viz", "id": "viz-spheres", "label": "Figure", "title": "Quả cầu nằm giữa các quả cầu ở góc hộp", "layout": ["stage", "body"],
+           "texts": {
+            "label": "Hình vuông cạnh 4 với bốn hình tròn bán kính 1 ở bốn góc và một hình tròn nhỏ ở tâm, bán kính căn 2 trừ 1, khoảng 0.41. Bên phải là bảng bán kính quả cầu giữa theo số chiều: 2 chiều 0.41; 3 chiều 0.73; 4 chiều 1; 9 chiều 2, chạm mặt hộp; 10 chiều 2.16, lòi ra ngoài hộp có nửa cạnh 2."
+           },
+           "caption": ["Hộp có nửa cạnh 2. Từ mười chiều, quả cầu nằm \"giữa\" 1,024 quả cầu nhỏ lại thò ra ngoài hộp, dù nó lồi và chạm từng quả từ bên trong."],
+           "alt": "Hình vuông cạnh 4 với bốn hình tròn bán kính 1 ở bốn góc và một hình tròn nhỏ ở tâm, bán kính căn 2 trừ 1, khoảng 0.41. Bên phải là bảng bán kính quả cầu giữa theo số chiều: 2 chiều 0.41; 3 chiều 0.73; 4 chiều 1; 9 chiều 2, chạm mặt hộp; 10 chiều 2.16, lòi ra ngoài hộp có nửa cạnh 2.",
+           "body": [
+            {
+             "type": "table", "sheet": "flow", "variants": ["compact"], "num": [0, 1], "head": ["n", "bán kính giữa"],
+             "rows": [["2", "0.41"], ["3", "0.73"], ["4", "1.00"], ["9", "2.00 chạm hộp"], {"hl": true, "cells": ["10", "2.16 lòi ra"]}]
+            }
+           ]
+          },
+          "Lý do: khoảng cách từ tâm hộp tới tâm một quả cầu góc là √n, tăng theo số chiều, trong khi nửa cạnh hộp đứng yên ở 2. Hamming gợi ý đo bằng khoảng cách L1, tổng các chênh lệch toạ độ, thì \"quả cầu\" là hình vuông dựng trên một đỉnh và nghịch lý dễ hình dung hơn. L1 trên chuỗi bit chính là khoảng cách Hamming của mục 4."
+         ]
+        },
+        {
+         "label": "Dùng vào đâu",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "**Khi dùng kNN hay phân cụm trên nhiều đặc trưng:** Beyer và cộng sự (1999) chứng minh rằng với một lớp rộng phân phối, khi số chiều tăng thì khoảng cách tới điểm gần nhất và xa nhất gần bằng nhau. Chọn đặc trưng hay giảm chiều trước khi tin vào khoảng cách.",
+            "**Khi đọc độ tương đồng cosine:** Hai vector ngẫu nhiên 768 chiều có cos quanh 0 với độ lệch chuẩn cỡ 1/√768 ≈ 0.036, nên so với mốc ấy, cos 0.3 là rất xa ngẫu nhiên. Embedding thật không ngẫu nhiên đều, nên mốc thật phải đo trên dữ liệu.",
+            "**Khi dò siêu tham số:** Tối ưu hay nằm ở biên. Giá trị tốt nhất chạm cận của dải thì mở rộng dải rồi dò lại."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Giới hạn",
+         "blocks": [
+          "Đây là hình học của không gian trống. Dữ liệu thật thường nằm gần một mặt ít chiều hơn nhiều so với số cột, nên \"lời nguyền số chiều\" thực tế nhẹ hơn tính toán thô. Đặc trưng thật tương quan với nhau thì góc không gần 90° như với vector ±1 độc lập."
+         ]
+        }
+       ]
+      },
+      {"type": "mount", "name": "read-mark", "attrs": {"data-store": "bk-done:/pages/the-art-of-doing-science-and-engineering.html"}}
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part", "id": "part-cuoi", "title": "Cuối trang",
+   "blocks": [
+    {
+     "type": "section", "id": "bo-qua", "title": "Chương đã bỏ, và vì sao", "toc": "Chương đã bỏ",
+     "blocks": [
+      {
+       "type": "p", "class": "k-lead",
+       "text": "Hamming nói rõ phần kỹ thuật chỉ là vật minh hoạ cho phong cách nghĩ. Trang giữ phong cách, bỏ phần minh hoạ đã cũ hoặc thuần toán."
+      },
+      {
+       "type": "table", "sheet": "flow", "variants": ["stack"], "head": ["Chương", "Nội dung", "Vì sao bỏ", "Còn giữ"],
+       "rows": [
+        ["**2 (nửa sau)**", "Robot, xã hội thông tin, chi phí đi dây", "Số liệu năm 1992–1993, đã cũ", "Không"],
+        [
+         "**3–5**",
+         "Lịch sử phần cứng, phần mềm, ứng dụng máy tính",
+         "Chi tiết máy thập niên 1940–1990",
+         "Lập trình viên chống ngôn ngữ bậc cao rồi rơi khỏi nghề (mục 6)"
+        ],
+        ["**6–8**", "Giới hạn của trí tuệ nhân tạo", "Quan điểm năm 1995, trước học sâu", "\"Nghĩ\" là chuyện mức độ (mục 9)"],
+        ["**10–11**", "Lý thuyết mã: mã Huffman, bất đẳng thức Kraft", "Toán kỹ thuật, không mang ý về phong cách", "Không"],
+        ["**12 (phần toán)**", "Mã sửa lỗi tổng quát", "Chỉ cần mã (7,4) để thấy cơ chế", "Chuyện phát minh và mã (7,4) (mục 4)"],
+        ["**13 (phần toán)**", "Entropy, bất đẳng thức Gibbs, dung lượng kênh", "Toán kỹ thuật", "Định nghĩa \"thông tin\" đo bất ngờ (mục 9)"],
+        ["**14–17**", "Lọc số", "Toán xử lý tín hiệu", "Không"],
+        ["**18–20 (phần kỹ thuật)**", "Tích phân số, ví dụ thời tiết và quần vợt", "Phương pháp đã cũ", "Câu hỏi về độ tin cậy, hội tụ và phân kỳ (mục 8)"],
+        ["**21**", "Cáp quang", "Xa người đọc, đã cũ", "Không"],
+        ["**22**", "Dạy học bằng máy tính", "Bàn công nghệ giáo dục thập niên 1990", "Hiệu ứng Hawthorne, kèm phản biện (mục 9)"],
+        ["**23**", "Toán học: Plato, trường phái hình thức, trực giác", "Triết học toán, dài và ít dùng được", "Không"],
+        ["**24**", "Cơ học lượng tử", "Xa người đọc", "Không"]
+       ],
+       "caption": "Chương bỏ toàn bộ hoặc phần lớn"
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "cong-cu", "title": "Công cụ tư duy rút ra", "toc": "Công cụ tư duy",
+     "blocks": [
+      {"type": "p", "class": "k-lead", "text": "Mỗi công cụ là một câu hỏi mang theo được."},
+      {
+       "type": "defs",
+       "items": [
+        ["Người say và người có đích", "Lựa chọn của mình đang cộng dồn về một hướng, hay triệt tiêu nhau? [Mục 1](#m1)"],
+        ["Quan trọng nhân lối vào", "Bài này có quan trọng không, và mình có cách tấn công nào người khác không có? [Mục 2](#m2)"],
+        ["Giờ ý lớn", "Một khối giờ cố định mỗi tuần chỉ để hỏi ngành và mình đang đi đâu. [Mục 2](#m2)"],
+        ["Lật khuyết điểm", "Nếu cái đang thiếu là đặc điểm của bài toán, thì bài nào trở nên hay? [Mục 4](#m4)"],
+        ["Giả định của chữ \"không thể\"", "Lời \"không làm được\" dựa trên giả định nào, và nó còn đúng không? [Mục 6](#m6)"],
+        ["Kiểm trước khi chạy", "Ai ghi, định nghĩa có đổi không, có bản ghi nào không thể xảy ra không? [Mục 7](#m7)"],
+        ["Vì sao nên tin mô phỏng", "Trả lời trước khi viết code; xem hệ hội tụ hay phân kỳ. [Mục 8](#m8)"],
+        ["Đo gì được nấy", "Người bị đo sẽ đổi hành vi thế nào để đẩy con số lên? Và chấm thì dùng hết dải. [Mục 9](#m9)"],
+        ["Mục tiêu của cả hệ", "Cải tiến bộ phận này có làm xấu chỉ số cuối cùng không? [Mục 10](#m10)"],
+        ["Nghi trực giác n chiều", "Khoảng cách và \"ở giữa\" còn nghĩa gì khi có hàng trăm đặc trưng? [Mục 11](#m11)"]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "tu-kiem", "title": "Tự kiểm", "toc": "Tự kiểm",
+     "blocks": [
+      {"type": "p", "class": "k-lead", "text": "Trả lời trong đầu trước, rồi mở đáp án."},
+      {
+       "type": "details", "summary": "1. Vì sao Hamming nói du hành thời gian không phải bài toán quan trọng, dù ai giải được sẽ có giải Nobel?",
+       "blocks": ["Vì chưa ai có cách tấn công hợp lý. Một bài toán quan trọng khi có lối vào, không phải khi hậu quả của nó to lớn.", "Xem lại: [Mục 2](#m2)"]
+      },
+      {
+       "type": "details", "summary": "2. Trong mã (7,4), từ mã 0011001 bị lật bit thứ 5. Ba phép kiểm cho ra gì?",
+       "blocks": [
+        "Nhận 0011101. Kiểm 1 (vị trí 1, 3, 5, 7) có ba số 1, sai, ra 1. Kiểm 2 (2, 3, 6, 7) có hai số 1, đúng, ra 0. Kiểm 4 (4, 5, 6, 7) có ba số 1, sai, ra 1. Đọc 101 = 5: lật bit 5.",
+        "Xem lại: [Mục 4](#m4)"
+       ]
+      },
+      {
+       "type": "details", "summary": "3. Một nhóm báo mô hình đạt \"độ tin cậy 99%\" trên dữ liệu giả lập. Hamming sẽ hỏi gì trước tiên?",
+       "blocks": [
+        "Vì sao ai đó nên tin giả lập này liên quan tới thực tế. 99% là độ tin cậy của mô phỏng, chưa phải của hệ thật; cần kiểm chéo với dữ liệu thật và xem hệ hội tụ hay phân kỳ.",
+        "Xem lại: [Mục 8](#m8)"
+       ]
+      },
+      {
+       "type": "details", "summary": "4. Hai người chấm một đề án trên thang 1–10. Một người cho 6, một người cho 2. Vì sao kết quả nghiêng về người cho 2?",
+       "blocks": [
+        "Trung bình là 4. Người cho 6 chỉ lệch 1 điểm trên mốc 5, người cho 2 lệch 3 điểm dưới mốc. Khi điểm được cộng mù, ai dùng hết dải thì tiếng nói lớn hơn.",
+        "Xem lại: [Mục 9](#m9)"
+       ]
+      },
+      {
+       "type": "details", "summary": "5. Một bộ dữ liệu tự khai có 2.3 triệu người. Vì sao nó có thể kém một mẫu ngẫu nhiên vài trăm người?",
+       "blocks": [
+        "Nếu việc có mặt trong dữ liệu tương quan dù rất nhẹ với điều cần đo, sai số không giảm theo cỡ mẫu mà lớn dần theo cỡ quần thể. Meng (2018) tính tương quan −0.005 đủ làm 2.3 triệu người chỉ đáng bằng khoảng 400 người chọn ngẫu nhiên.",
+        "Xem lại: [Mục 7](#m7)"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section", "id": "doc-tiep", "title": "Đọc tiếp và nguồn", "toc": "Đọc tiếp và nguồn",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Bản gốc: The Art of Doing Science and Engineering: Learning to Learn — Richard W. Hamming, Gordon and Breach 1997; Stripe Press 2020, 432 trang\n{small|Đọc bản đầy đủ khi cần phần toán mã hoá, lọc số và mô phỏng mà trang đã bỏ.}",
+        "[You and Your Research — bản ghi bài nói ngày 7/3/1986](https://www.cs.virginia.edu/~robins/YouAndYourResearch.html)\n{small|Có phần hỏi đáp mà chương 30 không chép.}",
+        "[Bài giảng gốc tại Naval Postgraduate School, 1995](https://savage.nps.edu/hamming/HammingLearningToLearnRecovered/)\n{small|Video của khoá học mà cuốn sách viết lại.}",
+        "Henrion M, Fischhoff B. Assessing uncertainty in physical constants. American Journal of Physics, 1986\n{small|Mục 7. doi:10.1119/1.14447}",
+        "Bailey DC. Not Normal: the uncertainties of scientific measurements. Royal Society Open Science, 2017\n{small|Bản định lượng của luật Hamming (mục 7). doi:10.1098/rsos.160600}",
+        "Meng XL. Statistical paradises and paradoxes in big data (I). Annals of Applied Statistics, 2018\n{small|Chất lượng dữ liệu thắng cỡ dữ liệu, có công thức (mục 7). doi:10.1214/18-AOAS1161SF}",
+        "Sinatra R và cộng sự. Quantifying the evolution of individual scientific impact. Science, 2016\n{small|Mục 2, 3. doi:10.1126/science.aaf5239}",
+        "Beyer K và cộng sự. When is \"nearest neighbor\" meaningful? ICDT 1999\n{small|Mục 11. doi:10.1007/3-540-49257-7_15}",
+        "Levitt SD, List JA. Was there really a Hawthorne effect at the Hawthorne plant? AEJ: Applied Economics, 2011\n{small|Mục 9. doi:10.1257/app.3.1.224}",
+        "Thomas Kuhn — The Structure of Scientific Revolutions, 1962\n{small|Nguồn của khái niệm hệ hình (mục 6).}",
+        "Oskar Morgenstern — On the Accuracy of Economic Observations, 1950; bản 2, 1963\n{small|Cuốn Hamming dựa vào khi viết về dữ liệu kinh tế (mục 7).}"
+       ]
+      },
+      "Trích dẫn tiếng Anh đã đối chiếu với văn bản sách bản 1997 và bản ghi bài nói 1986."
+     ]
+    }
+   ]
+  }
+ ]
+}
