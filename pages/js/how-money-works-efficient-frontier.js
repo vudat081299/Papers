@@ -16,7 +16,7 @@
     V.text(svg, x(9.4), y(g(9.4)) - 14, S('curve'), { 'text-anchor': 'end', class: 'k-t-strong' });
     V.vector(svg, x(B[0]), y(B[1]), x(B[0]), y(g(B[0])), { from: 16, to: 4, color: 'c2', width: 2 });
     V.vector(svg, x(B[0]), y(B[1]), x(A[0]), y(A[1]), { from: 16, to: 16, color: 'c2', width: 2 });
-    V.text(svg, x(B[0]) + (narrow ? 8 : 12), y((B[1] + g(B[0])) / 2) + 14, S('up'), { class: 'k-t-muted' });
+    (narrow ? S('up').split(/(?<=,) /) : [S('up')]).forEach(function (t, i) { V.text(svg, x(B[0]) + (narrow ? 18 : 12), y((B[1] + g(B[0])) / 2) + 14 + i * 16, t, { class: 'k-t-muted' }); });
     V.text(svg, narrow ? f.x1 : x(B[0]), y(B[1]) + 36, S('left'), { 'text-anchor': narrow ? 'end' : 'middle', class: 'k-t-muted' });
     [['A', A, 'c1'], ['B', B, 'c2'], ['C', C, 'c1']].forEach(function (p) { V.chip(svg, x(p[1][0]), y(p[1][1]), p[0], { color: p[2], solid: true, h: 24 }); });
   });

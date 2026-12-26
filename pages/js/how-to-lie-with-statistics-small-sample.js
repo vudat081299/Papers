@@ -32,7 +32,7 @@
       V.axes(s, { x: x, y: null, frame: f, xTicks: [-1, -0.5, 0, 0.5, 1], fmtX: function (v) { return (v > 0 ? '+' : '') + F(v * 100) + '%'; } });
       V.el('line', { x1: x(0), x2: x(0), y1: f.y1, y2: f.y0, stroke: V.css('viz-axis'), 'stroke-width': 1.25 }, s);
       V.el('line', { x1: x(AD), x2: x(AD), y1: 8, y2: f.y0, stroke: V.css('c2'), 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, s);
-      V.text(s, x(AD) + 6, 17, 'ngưỡng quảng cáo 23%', { class: 'k-t-muted' });
+      var tight = f.x1 - x(AD) < 140; V.text(s, x(AD) + (tight ? -6 : 6), 17, 'ngưỡng quảng cáo 23%', { class: 'k-t-muted', 'text-anchor': tight ? 'end' : 'start' });
       V.text(s, f.x0, s.H - 6, '← nhiều sâu răng', { class: 'k-t-muted' });
       V.text(s, f.x1, s.H - 6, 'ít sâu răng →', { class: 'k-t-muted', 'text-anchor': 'end' });
       res.forEach(function (v, t) {

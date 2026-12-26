@@ -54,7 +54,7 @@
      ]
     },
     "Hai trục này **không đi cùng nhau**. Chính vì thế mới có một ô nguy hiểm: **nghe rất xuôi tai nhưng không chứng minh được gì**. Toàn bộ 79 lối trong sách đều nằm gọn trong ô đó.",
-    {"type": "viz", "id": "viz-two-axes", "label": "Diagram", "title": "Two separate axes",
+    {"type": "viz", "id": "viz-two-axes", "label": "Diagram", "title": "Bản đồ hai trục",
      "texts": {"xLo": "← ít thuyết phục", "xHi": "rất thuyết phục →", "xAxis": "TRỤC NGANG · “nghe có xuôi tai không?”", "yAxis": "TRỤC DỌC · “có thật sự chứng minh không?”",
       "tl1": "Đúng nhưng vụng", "tl2": "(chắc mà trình bày chán,", "tl3": "dễ bị phớt lờ)", "tr1": "Lập luận tốt", "tr2": "vừa chặt vừa thuyết phục", "bl1": "Vừa dở vừa sai",
       "bl2": "(không ai bận tâm)", "br1": "NGỤY BIỆN", "br2": "nghe rất xuôi tai", "br3": "nhưng KHÔNG chứng minh gì", "br4": "← cả cuốn sách nằm ở ô này"},
@@ -80,7 +80,7 @@
       "**Đòi đúng người phải chứng minh.** Ai đưa ra tuyên bố mới thì người đó gánh việc chứng minh, không phải người nghi ngờ."
      ]
     },
-    {"type": "callout", "kind": "note", "title": "Note",
+    {"type": "callout", "kind": "note", "title": "Vì sao Pirie dạy cả cách tấn công",
      "blocks": [
       "Pirie viết cuốn này như một chỉ dẫn thực hành để **giành chiến thắng** trong tranh luận — kể cả cách dựng ngụy biện một cách tinh vi. Ông nói thẳng: rơi vào tay người xấu, đây là vũ khí.",
       "Nhưng lập luận của ông là: chính vì học cách **dựng** chúng mà bạn mới thật sự biết cách **nhận ra và miễn nhiễm** khi bị dùng chiêu. Trang này giữ đủ mục “cách lạm dụng” đúng tinh thần đó — để phòng thủ là mục đích chính."

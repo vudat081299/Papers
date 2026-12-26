@@ -20,75 +20,75 @@
   },
   "Mỗi mẹo: cơ chế · trong sách · hôm nay · hỏi lại. Viết lại bằng lời của trang này — không chép nguyên văn sách.",
   {"type": "mount", "name": "index", "label": "Sections by part"},
-  {
-   "type": "part", "id": "start", "title": "Cách đọc trang này, và vì sao một cuốn sách lại dạy nói dối",
-   "desc": "Cách đọc trang, bảng đối chiếu chương sách với mục trên trang, và lời giới thiệu của sách.\nHai mục ngắn: trang được xếp thế nào so với sách, và lời giới thiệu của Huff — nơi ông nói mình viết cho ai, để làm gì.",
+  {"type": "section", "id": "start", "title": "Cách đọc trang này, và vì sao một cuốn sách lại dạy nói dối", "toc": "0 Start here",
    "blocks": [
+    "Cách đọc trang, bảng đối chiếu chương sách với mục trên trang, và lời giới thiệu của sách.",
+    "Hai mục ngắn: trang được xếp thế nào so với sách, và lời giới thiệu của Huff — nơi ông nói mình viết cho ai, để làm gì."
+   ]
+  },
+  {
+   "type": "section", "id": "s-read", "title": "Mỗi mẹo đi qua bốn câu hỏi, và các chương xếp theo đường đi của một con số", "toc": "0.1 How to read this page",
+   "blocks": [
+    {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "0.1 — How to read this page"},
+    {"type": "p", "class": "k-lead", "text": "Trước mẹo đầu tiên, cần gỡ một hiểu nhầm: **lừa bằng số không có nghĩa là bịa số**."},
+    "Hiểu nhầm ấy nghe hợp lý: số sai mới lừa được. Nhưng gần như mọi mẹo trong sách dùng số thật; cái bị chỉnh là ai được hỏi, số nào được chọn, vẽ ra sao, gắn vào kết luận nào. Nên phải hỏi thêm: **con số đã đi qua những tay nào?**",
+    "Mỗi mẹo có bốn phần: **Cơ chế**; **Trong sách** — ví dụ của Huff, phần lớn từ nước Mỹ thập niên 1930–1950; **Hôm nay** — ví dụ gần người Việt, đa số là tình huống dựng với **số minh hoạ** (số liệu thật thì có nguồn); và **Hỏi lại**.",
+    "Trang dời chương 3 và 4 lên cạnh chương 1 (cùng hỏi mẫu nói được bao nhiêu), chương 9 lên cạnh chương 2 (cùng là chọn con số để kể), thành năm phần theo đường đi của một con số:",
     {
-     "type": "section", "id": "s-read", "title": "Mỗi mẹo đi qua bốn câu hỏi, và các chương xếp theo đường đi của một con số", "toc": "0.1 How to read this page",
-     "blocks": [
-      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "0.1 — How to read this page"},
-      {"type": "p", "class": "k-lead", "text": "Trước mẹo đầu tiên, cần gỡ một hiểu nhầm: **lừa bằng số không có nghĩa là bịa số**."},
-      "Hiểu nhầm ấy nghe hợp lý: số sai mới lừa được. Nhưng gần như mọi mẹo trong sách dùng số thật; cái bị chỉnh là ai được hỏi, số nào được chọn, vẽ ra sao, gắn vào kết luận nào. Nên phải hỏi thêm: **con số đã đi qua những tay nào?**",
-      "Mỗi mẹo có bốn phần: **Cơ chế**; **Trong sách** — ví dụ của Huff, phần lớn từ nước Mỹ thập niên 1930–1950; **Hôm nay** — ví dụ gần người Việt, đa số là tình huống dựng với **số minh hoạ** (số liệu thật thì có nguồn); và **Hỏi lại**.",
-      "Trang dời chương 3 và 4 lên cạnh chương 1 (cùng hỏi mẫu nói được bao nhiêu), chương 9 lên cạnh chương 2 (cùng là chọn con số để kể), thành năm phần theo đường đi của một con số:",
-      {
-       "type": "flow", "class": "k-flow--rows", "arrows": true, "numbered": false,
-       "attrs": {"aria-label": "Năm chặng một con số đi qua trước khi tới tay bạn"},
-       "items": [
-        {"title": "Phần 1 · sinh ra", "text": "**Mẫu**\nai được hỏi, bao nhiêu người, dao động bao nhiêu · ch. 1, 3, 4"},
-        {"title": "Phần 2 · tóm lại", "text": "**Một con số**\ntrung bình kiểu nào, phần trăm trên gốc nào · ch. 2, 9"},
-        {"title": "Phần 3 · vẽ ra", "text": "**Một hình**\ntrục dọc, tỉ lệ khung, hình phóng to · ch. 5, 6"},
-        {"title": "Phần 4 · gắn vào", "text": "**Một kết luận**\nsố về chuyện này, kết luận về chuyện khác · ch. 7, 8"},
-        {"title": "Phần 5 · tới tay bạn", "text": "**Cãi lại**\nnăm câu hỏi của chương cuối · ch. 10"}
-       ]
-      },
-      {
-       "type": "table", "sheet": true, "variants": ["compact"], "head": ["Chương", "Tên gốc", "Mục"],
-       "rows": [
-        ["Giới thiệu", "{en|Introduction}", "[0.2](#s-intro)"],
-        ["1", "{en|The Sample with the Built-in Bias}", "[1.1](#c1)"],
-        ["2", "{en|The Well-Chosen Average}", "[2.1](#c2)\n{small|dời xuống}"],
-        ["3", "{en|The Little Figures That Are Not There}", "[1.2](#c3)\n{small|dời lên}"],
-        ["4", "{en|Much Ado about Practically Nothing}", "[1.3](#c4)\n{small|dời lên}"],
-        ["5", "{en|The Gee-Whiz Graph}", "[3.1](#c5)"],
-        ["6", "{en|The One-Dimensional Picture}", "[3.2](#c6)"],
-        ["7", "{en|The Semiattached Figure}", "[4.1](#c7)"],
-        ["8", "{en|Post Hoc Rides Again}", "[4.2](#c8)"],
-        ["9", "{en|How to Statisticulate}", "[2.2](#c9)\n{small|dời lên}"],
-        ["10", "{en|How to Talk Back to a Statistic}", "[5.1](#c10)"]
-       ],
-       "caption": "Tên và số chương đối chiếu với bản ghi mục lục trên Open Library (ấn bản Victor Gollancz, 1960) và bài của J. Michael Steele (2005). Xem mục [Nguồn](#s-src)."
-      }
+     "type": "flow", "class": "k-flow--rows", "arrows": true, "numbered": false,
+     "attrs": {"aria-label": "Năm chặng một con số đi qua trước khi tới tay bạn"},
+     "items": [
+      {"title": "Phần 1 · sinh ra", "text": "**Mẫu**\nai được hỏi, bao nhiêu người, dao động bao nhiêu · ch. 1, 3, 4"},
+      {"title": "Phần 2 · tóm lại", "text": "**Một con số**\ntrung bình kiểu nào, phần trăm trên gốc nào · ch. 2, 9"},
+      {"title": "Phần 3 · vẽ ra", "text": "**Một hình**\ntrục dọc, tỉ lệ khung, hình phóng to · ch. 5, 6"},
+      {"title": "Phần 4 · gắn vào", "text": "**Một kết luận**\nsố về chuyện này, kết luận về chuyện khác · ch. 7, 8"},
+      {"title": "Phần 5 · tới tay bạn", "text": "**Cãi lại**\nnăm câu hỏi của chương cuối · ch. 10"}
      ]
     },
     {
-     "type": "section", "id": "s-intro", "title": "Lời giới thiệu: một cuốn “dạy nói dối” viết cho người bị nói dối", "toc": "0.2 The book's introduction",
+     "type": "table", "sheet": true, "variants": ["compact"], "head": ["Chương", "Tên gốc", "Mục"],
+     "rows": [
+      ["Giới thiệu", "{en|Introduction}", "[0.2](#s-intro)"],
+      ["1", "{en|The Sample with the Built-in Bias}", "[1.1](#c1)"],
+      ["2", "{en|The Well-Chosen Average}", "[2.1](#c2)\n{small|dời xuống}"],
+      ["3", "{en|The Little Figures That Are Not There}", "[1.2](#c3)\n{small|dời lên}"],
+      ["4", "{en|Much Ado about Practically Nothing}", "[1.3](#c4)\n{small|dời lên}"],
+      ["5", "{en|The Gee-Whiz Graph}", "[3.1](#c5)"],
+      ["6", "{en|The One-Dimensional Picture}", "[3.2](#c6)"],
+      ["7", "{en|The Semiattached Figure}", "[4.1](#c7)"],
+      ["8", "{en|Post Hoc Rides Again}", "[4.2](#c8)"],
+      ["9", "{en|How to Statisticulate}", "[2.2](#c9)\n{small|dời lên}"],
+      ["10", "{en|How to Talk Back to a Statistic}", "[5.1](#c10)"]
+     ],
+     "caption": "Tên và số chương đối chiếu với bản ghi mục lục trên Open Library (ấn bản Victor Gollancz, 1960) và bài của J. Michael Steele (2005). Xem mục [Nguồn](#s-src)."
+    }
+   ]
+  },
+  {
+   "type": "section", "id": "s-intro", "title": "Lời giới thiệu: một cuốn “dạy nói dối” viết cho người bị nói dối", "toc": "0.2 The book's introduction",
+   "blocks": [
+    {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "0.2 — Introduction · the book's opening"},
+    "Huff biết tên sách nghe như cẩm nang lừa đảo và trả lời ngay trang đầu: **“kẻ gian đã thạo những mẹo này; người ngay phải học để tự vệ”** {small|(Huff, lời giới thiệu)}. Sách viết cho người đọc báo, xem quảng cáo, gần như không có công thức.",
+    "Theo ông, thứ ngôn ngữ nghe rất khoa học của thống kê hấp dẫn một xã hội chuộng \"sự thật bằng số\", nên hay bị dùng để làm to chuyện, làm rối, làm quá đơn giản — và một con số gói khéo dẫn người đọc đi sai mà không ai bắt lỗi được người nói.",
+    "Ví dụ đầu tiên: lấy **số trang báo dành cho tin tội phạm** làm thước đo **mức độ tội phạm**. Báo đăng nhiều tin cướp giật có khi chỉ vì tin ấy dễ bán. Đó là khuôn của hầu hết mẹo phía sau: một con số thật, về một thứ *gần giống* thứ bạn quan tâm.",
+    {
+     "type": "callout", "kind": "analogy", "title": "Analogy",
      "blocks": [
-      {"type": "p", "class": "k-eyebrow", "attrs": {"lang": "en"}, "text": "0.2 — Introduction · the book's opening"},
-      "Huff biết tên sách nghe như cẩm nang lừa đảo và trả lời ngay trang đầu: **“kẻ gian đã thạo những mẹo này; người ngay phải học để tự vệ”** {small|(Huff, lời giới thiệu)}. Sách viết cho người đọc báo, xem quảng cáo, gần như không có công thức.",
-      "Theo ông, thứ ngôn ngữ nghe rất khoa học của thống kê hấp dẫn một xã hội chuộng \"sự thật bằng số\", nên hay bị dùng để làm to chuyện, làm rối, làm quá đơn giản — và một con số gói khéo dẫn người đọc đi sai mà không ai bắt lỗi được người nói.",
-      "Ví dụ đầu tiên: lấy **số trang báo dành cho tin tội phạm** làm thước đo **mức độ tội phạm**. Báo đăng nhiều tin cướp giật có khi chỉ vì tin ấy dễ bán. Đó là khuôn của hầu hết mẹo phía sau: một con số thật, về một thứ *gần giống* thứ bạn quan tâm.",
-      {
-       "type": "callout", "kind": "analogy", "title": "Analogy",
-       "blocks": [
-        "Một con số giống một bức ảnh chụp người thật: không ai sửa ảnh, người chụp chỉ chọn góc và cắt khung.",
-        "**Chỗ ví von này hỏng:** ảnh bị cắt còn để lộ mép cắt. Con số tóm tắt thì không — không tự hỏi, bạn không biết phần nào đã bị bỏ ra."
-       ]
-      },
-      {
-       "type": "slots",
-       "items": [
-        ["Bạn vừa có", "Cách nhìn mọi con số như một thứ đã đi qua nhiều tay, và năm chặng trang này đi theo."],
-        ["Nó dẫn đi đâu", "Phần lớn con số ra đời ở chặng đầu — một nhóm nhỏ được hỏi thay cho cả nhóm lớn. Nhóm nhỏ ấy được chọn thế nào, và ai đã vắng mặt?"]
-       ]
-      }
+      "Một con số giống một bức ảnh chụp người thật: không ai sửa ảnh, người chụp chỉ chọn góc và cắt khung.",
+      "**Chỗ ví von này hỏng:** ảnh bị cắt còn để lộ mép cắt. Con số tóm tắt thì không — không tự hỏi, bạn không biết phần nào đã bị bỏ ra."
+     ]
+    },
+    {
+     "type": "slots",
+     "items": [
+      ["Bạn vừa có", "Cách nhìn mọi con số như một thứ đã đi qua nhiều tay, và năm chặng trang này đi theo."],
+      ["Nó dẫn đi đâu", "Phần lớn con số ra đời ở chặng đầu — một nhóm nhỏ được hỏi thay cho cả nhóm lớn. Nhóm nhỏ ấy được chọn thế nào, và ai đã vắng mặt?"]
      ]
     }
    ]
   },
   {
-   "type": "part", "id": "p1", "title": "Mẫu và độ tin: con số sinh ra từ đâu",
+   "type": "part", "id": "p1", "toc": "Samples", "title": "Mẫu và độ tin: con số sinh ra từ đâu",
    "desc": "Con số sinh ra từ đâu: hỏi ai, bao nhiêu người, dao động bao nhiêu chỉ vì may rủi. Chương 1, 3, 4.\nGần như mọi con số về \"người Việt\", \"khách hàng\", \"người dùng\" đến từ việc hỏi một nhóm nhỏ rồi suy ra nhóm lớn. Ba chương hỏi ba câu: nhóm nhỏ có giống nhóm lớn không (chương 1), nó lớn cỡ nào và so với ai (chương 3), và kết quả dao động bao nhiêu chỉ vì may rủi (chương 4).",
    "blocks": [
     {
@@ -298,7 +298,7 @@
    ]
   },
   {
-   "type": "part", "id": "p2", "title": "Chọn con số để kể: cùng dữ liệu, nhiều câu chuyện",
+   "type": "part", "id": "p2", "toc": "Framing", "title": "Chọn con số để kể: cùng dữ liệu, nhiều câu chuyện",
    "desc": "Trung bình kiểu nào, phần trăm tính trên gốc nào. Cùng dữ liệu, nhiều câu chuyện. Chương 2, 9.\nHai chương, một mẹo ở hai dạng: chọn kiểu trung bình (chương 2) và chọn cách tính phần trăm (chương 9). Dữ liệu không đổi; chỉ cái được kể ra là đổi.",
    "blocks": [
     {
@@ -455,7 +455,7 @@
    ]
   },
   {
-   "type": "part", "id": "p3", "title": "Hình vẽ: cùng số liệu, cảm giác khác hẳn",
+   "type": "part", "id": "p3", "toc": "Charts", "title": "Hình vẽ: cùng số liệu, cảm giác khác hẳn",
    "desc": "Cắt đáy trục, bóp khung, phóng hình theo chiều cao để mắt đọc theo diện tích. Chương 5, 6.\nMắt đọc hình trước khi đọc số. Hai chương là hai cách lợi dụng điều ấy: kéo dốc một đường (chương 5) và phóng to một hình (chương 6).",
    "blocks": [
     {
@@ -572,7 +572,7 @@
    ]
   },
   {
-   "type": "part", "id": "p4", "title": "Từ số tới kết luận: chứng minh một chuyện, kết luận chuyện khác",
+   "type": "part", "id": "p4", "toc": "Claims", "title": "Từ số tới kết luận: chứng minh một chuyện, kết luận chuyện khác",
    "desc": "Chứng minh một chuyện rồi kết luận chuyện khác; hai thứ đi cùng nhau bị kể thành nhân quả. Chương 7, 8.\nChỗ khó thấy nhất, vì con số không sai. Chương 7 gom những lần con số nói về một thứ **gần giống** điều được kết luận; chương 8 gom những lần hai thứ đi cùng nhau bị kể thành **thứ này gây ra thứ kia**.",
    "blocks": [
     {
@@ -755,7 +755,7 @@
    ]
   },
   {
-   "type": "part", "id": "p5", "title": "Cãi lại một con số: năm câu hỏi",
+   "type": "part", "id": "p5", "toc": "Talk back", "title": "Cãi lại một con số: năm câu hỏi",
    "desc": "Năm câu hỏi của chương cuối, mỗi câu nối về những mẹo nó bắt được. Chương 10.\nChương cuối không thêm mẹo mới. Huff thừa nhận người đọc hiếm khi kiểm được một con số tới nơi tới chốn, nhưng năm câu hỏi sau đủ để gạt đi phần lớn những điều không đáng tin. Mỗi câu kèm ví dụ của sách và chỉ về những mẹo nó bắt được.",
    "blocks": [
     {
@@ -838,7 +838,7 @@
    ]
   },
   {
-   "type": "part", "id": "robust", "title": "Độ vững: điều đã thay đổi từ khi sách ra năm 1954",
+   "type": "part", "id": "robust", "toc": "Robustness", "title": "Độ vững: điều đã thay đổi từ khi sách ra năm 1954",
    "desc": "Mục này gom những gì mạch chính cố ý để riêng: điều sách nói, điều nghiên cứu sau này xác nhận hoặc chỉnh lại, và điều đã sai. Nhãn cho biết mức chắc chắn: {.k-chip.k-chip--ok|đã xác nhận} {.k-chip.k-chip--warn|cần chỉnh} {.k-chip.k-chip--danger|sai}",
    "blocks": [
     {
@@ -913,7 +913,7 @@
    ]
   },
   {
-   "type": "part", "id": "ket", "title": "Mang theo: mười câu hỏi cho một con số",
+   "type": "part", "id": "ket", "toc": "Take away", "title": "Mang theo: mười câu hỏi cho một con số",
    "desc": "Quên hết tên các mẹo thì mười câu dưới đây — mỗi câu ứng với một mục — vẫn đủ dùng. Năm câu của Huff nằm trong đó, tách nhỏ cho dễ nhớ.",
    "blocks": [
     {

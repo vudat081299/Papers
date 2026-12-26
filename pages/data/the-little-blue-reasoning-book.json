@@ -22,69 +22,69 @@
   "**Bắt đầu từ đây.** Kẻ thù chung là “thấy quá ít”, hai chế độ mở–khép, và công thức Bằng chứng + Giả định = Kết luận. Đọc [Mở đầu](#mo-dau) trước.",
   {"type": "mount", "name": "index", "label": "Sections by part"},
   {
-   "type": "part", "id": "mo-dau", "title": "Mở đầu", "desc": "Ba ý này là bộ khung cho cả cuốn sách",
+   "type": "section", "id": "mo-dau", "title": "Ba ý này là bộ khung cho cả cuốn sách", "toc": "Mở đầu",
    "blocks": [
     "{small|Mở đầu · cách đọc trang này}",
     {
      "type": "p", "class": "k-lead",
      "text": "Nếu nắm ba điều dưới đây, 50 nguyên tắc phía sau chỉ còn là các biến thể cụ thể của cùng một tinh thần: **cố tình nhìn ra phần mình đang bỏ sót**."
-    },
-    {
-     "type": "section", "id": "s-see", "title": "Vấn đề gốc không phải “nghĩ sai”, mà là *thấy quá ít*", "toc": "Kẻ thù chung: thấy quá ít",
-     "blocks": [
-      "{small|Mở đầu · ý xuyên suốt & hiểu nhầm phổ biến}",
-      "Nhiều người nghĩ tư duy tốt nghĩa là **thông minh hơn** hay **biết nhiều hơn**. Nghe hợp lý, nhưng đó là hiểu nhầm cần gỡ trước. Cuốn sách này đặt vấn đề ở chỗ khác: **trí óc ta liên tục thu hẹp tầm nhìn mà ta không hay biết** — nó chỉ giữ lại cái hợp với mục tiêu, kỳ vọng, cảm xúc của ta ngay lúc đó, rồi trình bày phần bị cắt xén ấy như thể là toàn bộ sự thật.",
-      {
-       "type": "quote",
-       "text": "Sách mở đầu bằng lời một người vừa hồi phục thị lực sau 30 năm mù: **“Tôi cố nhìn tất cả cùng lúc, nên rốt cuộc gần như chẳng thấy gì.”** Người bình thường thì ngược lại — ta lọc bỏ quá nhiều, quen đến mức không nhận ra mình đang lọc.",
-       "where": "Chỗ ví von này có giới hạn: người mù kia khổ vì *thấy quá nhiều*; còn cả cuốn sách nói về cái khổ ngược lại — *thấy quá ít* mà cứ tưởng đã thấy đủ."
-      },
-      "Vì lỗi nằm ở chỗ “thấy thiếu” chứ không ở “nghĩ dở”, cách chữa cũng đơn giản mà khó làm: **chủ động đi tìm phía còn lại** — góc nhìn khác, lựa chọn khác, nguyên nhân khác, cách đọc khác. Brandon Royal gọi đó là **tư duy toàn diện** (all-around thinking), và nói thẳng: đây là tài sản lớn nhất mà việc rèn tư duy phản biện mang lại. Toàn bộ trang này là 50 cách rất cụ thể để làm đúng một việc đó."
-     ]
-    },
-    {
-     "type": "section", "id": "s-modes", "title": "Hai chế độ đối nghịch: mở trí óc ra, rồi khép lại", "toc": "Hai chế độ: mở ra rồi khép lại",
-     "blocks": [
-      "{small|Mở đầu · mô hình cốt lõi}",
-      "Nếu chỉ mang theo một hình ảnh từ cả cuốn sách, hãy mang hình này. Ở bất kỳ khoảnh khắc nào khi đang giải một vấn đề, trí óc bạn chỉ ở một trong **hai chế độ**:",
-      {
-       "type": "ul",
-       "items": [
-        "**Phân kỳ (mở ra).** Bày thêm bằng chứng, thêm phương án, thêm cách nhìn. Đây là lúc *sáng tạo* — càng nhiều càng tốt, và **cấm phán xét**.",
-        "**Hội tụ (khép lại).** Loại dần phương án yếu, gom về *một* quyết định. Đây là lúc *phân tích* và chốt."
-       ]
-      },
-      "Cần cả hai: thiếu phân kỳ thì không nghĩ ra gì mới; thiếu hội tụ thì phân tích mãi không xong. Vấn đề là **đa số người bẩm sinh giỏi khép hơn mở** — ta khép quá sớm, chốt phương án đầu tiên nghe được. Cả chặng “Mở ý ra” tồn tại để cưỡng lại thói quen đó.",
-      {
-       "type": "viz", "id": "viz-two-modes", "label": "Diagram", "title": "Phân kỳ rồi hội tụ",
-       "caption": [
-        "Mô hình do trang này dựng để diễn giải cặp khái niệm “phân kỳ / hội tụ” (Tip 4) làm xương sống cho cả cuốn. Ví von của tác giả: như ống kính máy ảnh mở rộng khung hình (phân kỳ) rồi zoom hẹp lại (hội tụ)."
-       ],
-       "alt": "Hai chế độ tư duy: bên trái phân kỳ (một điểm toả ra nhiều lựa chọn), bên phải hội tụ (nhiều lựa chọn gom về một quyết định), và một vòng lặp lại giữa hai chế độ.",
-       "texts": {
-        "open": "PHÂN KỲ · mở ra", "close": "HỘI TỤ · khép lại", "open-note": "bày ra nhiều: lựa chọn · góc nhìn · nguyên nhân", "close-note": "loại dần → chốt về một quyết định", "loop": "lặp lại chu trình này mỗi khi vấn đề còn ngổn ngang"
-       }
-      }
-     ]
-    },
-    {
-     "type": "section", "id": "s-glue", "title": "Mọi lập luận đều là: Bằng chứng + Giả định = Kết luận", "toc": "Công thức của mọi lập luận",
-     "blocks": [
-      "{small|Mở đầu · công cụ dùng được ngay}",
-      "Đây là ý thực dụng nhất của cả cuốn (và là xương sống của chặng 4). Bất kỳ lập luận nào cũng gồm ba mảnh. Hai mảnh **hiện** ra: **bằng chứng** và **kết luận**. Mảnh thứ ba luôn **ẩn**: **giả định** — cái keo lặng lẽ gắn bằng chứng vào kết luận.",
-      {
-       "type": "compare",
-       "items": [
-        {"blocks": [{"type": "h4", "text": "Bằng chứng · hiện"}, "Dorothy đạt điểm cao kỳ thi đầu vào."]},
-        {"blocks": [{"type": "h4", "text": "+ Giả định · ẩn"}, "Kỹ năng thi tốt = kỹ năng học đại học tốt."]},
-        {"blocks": [{"type": "h4", "text": "= Kết luận · hiện"}, "**Dorothy sẽ thành công ở đại học.**"]}
-       ]
-      },
-      "Vì giả định không được nói ra, nó là chỗ dễ nứt nhất — và cũng là chỗ ta hay bỏ sót. Muốn tìm nó, lấy **Kết luận trừ đi Bằng chứng**: phần còn thiếu để hai đầu nối được với nhau chính là giả định. Ở ví dụ trên, giữa “điểm thi cao” và “thành công ở đại học” có một cây cầu ngầm: *rằng hai việc đó cần cùng một bộ kỹ năng* — mà thực ra học đại học còn cần động lực, sự độc lập, làm việc nhóm.",
-      "**Từ đó có đúng hai cách (và chỉ hai) để công một lập luận: đánh vào bằng chứng, hoặc đánh vào giả định. Gần như toàn bộ chặng 4 chỉ là học cách nhận ra những kiểu giả định ẩn hay gặp nhất.**",
-      "*Mẹo nhỏ:* có những “từ chỉ đường” luôn báo hiệu. “Vì / bởi / do / xét rằng” đứng trước **bằng chứng**; “nên / vậy / do đó / rõ ràng” đứng trước **kết luận**."
-     ]
     }
+   ]
+  },
+  {
+   "type": "section", "id": "s-see", "title": "Vấn đề gốc không phải “nghĩ sai”, mà là *thấy quá ít*", "toc": "Kẻ thù chung: thấy quá ít",
+   "blocks": [
+    "{small|Mở đầu · ý xuyên suốt & hiểu nhầm phổ biến}",
+    "Nhiều người nghĩ tư duy tốt nghĩa là **thông minh hơn** hay **biết nhiều hơn**. Nghe hợp lý, nhưng đó là hiểu nhầm cần gỡ trước. Cuốn sách này đặt vấn đề ở chỗ khác: **trí óc ta liên tục thu hẹp tầm nhìn mà ta không hay biết** — nó chỉ giữ lại cái hợp với mục tiêu, kỳ vọng, cảm xúc của ta ngay lúc đó, rồi trình bày phần bị cắt xén ấy như thể là toàn bộ sự thật.",
+    {
+     "type": "quote",
+     "text": "Sách mở đầu bằng lời một người vừa hồi phục thị lực sau 30 năm mù: **“Tôi cố nhìn tất cả cùng lúc, nên rốt cuộc gần như chẳng thấy gì.”** Người bình thường thì ngược lại — ta lọc bỏ quá nhiều, quen đến mức không nhận ra mình đang lọc.",
+     "where": "Chỗ ví von này có giới hạn: người mù kia khổ vì *thấy quá nhiều*; còn cả cuốn sách nói về cái khổ ngược lại — *thấy quá ít* mà cứ tưởng đã thấy đủ."
+    },
+    "Vì lỗi nằm ở chỗ “thấy thiếu” chứ không ở “nghĩ dở”, cách chữa cũng đơn giản mà khó làm: **chủ động đi tìm phía còn lại** — góc nhìn khác, lựa chọn khác, nguyên nhân khác, cách đọc khác. Brandon Royal gọi đó là **tư duy toàn diện** (all-around thinking), và nói thẳng: đây là tài sản lớn nhất mà việc rèn tư duy phản biện mang lại. Toàn bộ trang này là 50 cách rất cụ thể để làm đúng một việc đó."
+   ]
+  },
+  {
+   "type": "section", "id": "s-modes", "title": "Hai chế độ đối nghịch: mở trí óc ra, rồi khép lại", "toc": "Hai chế độ: mở ra rồi khép lại",
+   "blocks": [
+    "{small|Mở đầu · mô hình cốt lõi}",
+    "Nếu chỉ mang theo một hình ảnh từ cả cuốn sách, hãy mang hình này. Ở bất kỳ khoảnh khắc nào khi đang giải một vấn đề, trí óc bạn chỉ ở một trong **hai chế độ**:",
+    {
+     "type": "ul",
+     "items": [
+      "**Phân kỳ (mở ra).** Bày thêm bằng chứng, thêm phương án, thêm cách nhìn. Đây là lúc *sáng tạo* — càng nhiều càng tốt, và **cấm phán xét**.",
+      "**Hội tụ (khép lại).** Loại dần phương án yếu, gom về *một* quyết định. Đây là lúc *phân tích* và chốt."
+     ]
+    },
+    "Cần cả hai: thiếu phân kỳ thì không nghĩ ra gì mới; thiếu hội tụ thì phân tích mãi không xong. Vấn đề là **đa số người bẩm sinh giỏi khép hơn mở** — ta khép quá sớm, chốt phương án đầu tiên nghe được. Cả chặng “Mở ý ra” tồn tại để cưỡng lại thói quen đó.",
+    {
+     "type": "viz", "id": "viz-two-modes", "label": "Diagram", "title": "Phân kỳ rồi hội tụ",
+     "caption": [
+      "Mô hình do trang này dựng để diễn giải cặp khái niệm “phân kỳ / hội tụ” (Tip 4) làm xương sống cho cả cuốn. Ví von của tác giả: như ống kính máy ảnh mở rộng khung hình (phân kỳ) rồi zoom hẹp lại (hội tụ)."
+     ],
+     "alt": "Hai chế độ tư duy: bên trái phân kỳ (một điểm toả ra nhiều lựa chọn), bên phải hội tụ (nhiều lựa chọn gom về một quyết định), và một vòng lặp lại giữa hai chế độ.",
+     "texts": {
+      "open": "PHÂN KỲ · mở ra", "close": "HỘI TỤ · khép lại", "open-note": "bày ra nhiều: lựa chọn · góc nhìn · nguyên nhân", "close-note": "loại dần → chốt về một quyết định", "loop": "lặp lại chu trình này mỗi khi vấn đề còn ngổn ngang"
+     }
+    }
+   ]
+  },
+  {
+   "type": "section", "id": "s-glue", "title": "Mọi lập luận đều là: Bằng chứng + Giả định = Kết luận", "toc": "Công thức của mọi lập luận",
+   "blocks": [
+    "{small|Mở đầu · công cụ dùng được ngay}",
+    "Đây là ý thực dụng nhất của cả cuốn (và là xương sống của chặng 4). Bất kỳ lập luận nào cũng gồm ba mảnh. Hai mảnh **hiện** ra: **bằng chứng** và **kết luận**. Mảnh thứ ba luôn **ẩn**: **giả định** — cái keo lặng lẽ gắn bằng chứng vào kết luận.",
+    {
+     "type": "compare",
+     "items": [
+      {"blocks": [{"type": "h4", "text": "Bằng chứng · hiện"}, "Dorothy đạt điểm cao kỳ thi đầu vào."]},
+      {"blocks": [{"type": "h4", "text": "+ Giả định · ẩn"}, "Kỹ năng thi tốt = kỹ năng học đại học tốt."]},
+      {"blocks": [{"type": "h4", "text": "= Kết luận · hiện"}, "**Dorothy sẽ thành công ở đại học.**"]}
+     ]
+    },
+    "Vì giả định không được nói ra, nó là chỗ dễ nứt nhất — và cũng là chỗ ta hay bỏ sót. Muốn tìm nó, lấy **Kết luận trừ đi Bằng chứng**: phần còn thiếu để hai đầu nối được với nhau chính là giả định. Ở ví dụ trên, giữa “điểm thi cao” và “thành công ở đại học” có một cây cầu ngầm: *rằng hai việc đó cần cùng một bộ kỹ năng* — mà thực ra học đại học còn cần động lực, sự độc lập, làm việc nhóm.",
+    "**Từ đó có đúng hai cách (và chỉ hai) để công một lập luận: đánh vào bằng chứng, hoặc đánh vào giả định. Gần như toàn bộ chặng 4 chỉ là học cách nhận ra những kiểu giả định ẩn hay gặp nhất.**",
+    "*Mẹo nhỏ:* có những “từ chỉ đường” luôn báo hiệu. “Vì / bởi / do / xét rằng” đứng trước **bằng chứng**; “nên / vậy / do đó / rõ ràng” đứng trước **kết luận**."
    ]
   },
   {

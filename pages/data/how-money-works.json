@@ -189,21 +189,21 @@
      ]
     },
     {
-     "type": "section", "id": "s1-4", "title": "Mọi tranh luận chính sách tiền tệ hôm nay đều là biến thể của sáu câu trả lời cho cùng một câu hỏi", "toc": "1.4 · Năm trường phái",
+     "type": "section", "id": "s1-4", "title": "Mọi tranh luận chính sách tiền tệ hôm nay đều là biến thể của sáu câu trả lời cho cùng một câu hỏi", "toc": "1.4 · Sáu trường phái",
      "blocks": [
       "{small|1.4 · Các trường phái}",
       {"type": "p", "class": "k-lead", "text": "Câu hỏi đó là: **lượng tiền trong nền kinh tế ảnh hưởng thế nào tới giá cả và hành vi của người dân, doanh nghiệp?**"},
       {"type": "h3", "id": "s1-4-1", "text": "Adam Smith và “bàn tay vô hình” (1776)"},
       "Trong *{en|The Wealth of Nations}*, Smith cho rằng tổng các quyết định vị kỷ của từng cá nhân — ai cũng muốn khá hơn — lại làm cả xã hội thịnh vượng, dù chẳng ai chủ ý điều đó.",
       {
-       "type": "ul",
+       "type": "ol",
        "items": [
-        "**1 · Người bán A độc quyền, bán \\$4**\nVẫn bán được vì không có đối thủ, nhưng người mua giảm mua vì giá quá cao.",
-        "**2 · Người bán B thấy cơ hội, mở sạp bán \\$2**\nCắt giá để giành khách của A.",
-        "**3 · A hạ xuống \\$3; B thấy có thể nâng lên \\$3 mà vẫn bán được**\nHai bên hội tụ về cùng một mức.",
-        "**= · Thị trường về điểm cân bằng**\nLượng cầu khớp lượng cung, mọi bên chấp nhận mức giá. “Bàn tay vô hình” đã làm việc của nó.\n`$4 → $2 → $3 = $3`"
+        "**Người bán A độc quyền, bán \\$4**\nVẫn bán được vì không có đối thủ, nhưng người mua giảm mua vì giá quá cao.",
+        "**Người bán B thấy cơ hội, mở sạp bán \\$2**\nCắt giá để giành khách của A.",
+        "**A hạ xuống \\$3; B thấy có thể nâng lên \\$3 mà vẫn bán được**\nHai bên hội tụ về cùng một mức."
        ]
       },
+      "**Thị trường về điểm cân bằng:** `$4 → $2 → $3 = $3`. Lượng cầu khớp lượng cung, mọi bên chấp nhận mức giá. “Bàn tay vô hình” đã làm việc của nó.",
       {
        "type": "defs",
        "items": [
@@ -275,7 +275,7 @@
       {
        "type": "callout", "kind": "note", "title": "Chỗ bất đồng thật sự nằm ở đâu",
        "blocks": [
-        "Cả năm trường phái — Fisher, Marx, Keynes, Hayek, Friedman — đều mô tả cùng một nền kinh tế. **Bất đồng về dữ kiện** là “số nhân tài khoá thực tế bằng bao nhiêu” — một câu hỏi thực nghiệm còn tranh cãi tới hôm nay. **Bất đồng về giá trị** là “chấp nhận lạm phát cao hơn để đổi lấy việc làm nhiều hơn tới mức nào” — dữ liệu không giải quyết được, vì nó phụ thuộc bạn đứng ở phía người có việc hay người giữ tiết kiệm."
+        "Cả sáu trường phái — Smith, Fisher, Marx, Keynes, Hayek, Friedman — đều mô tả cùng một nền kinh tế. **Bất đồng về dữ kiện** là “số nhân tài khoá thực tế bằng bao nhiêu” — một câu hỏi thực nghiệm còn tranh cãi tới hôm nay. **Bất đồng về giá trị** là “chấp nhận lạm phát cao hơn để đổi lấy việc làm nhiều hơn tới mức nào” — dữ liệu không giải quyết được, vì nó phụ thuộc bạn đứng ở phía người có việc hay người giữ tiết kiệm."
        ]
       }
      ]
@@ -677,12 +677,12 @@
         ["Doanh thu chưa thực hiện", "17.2"]
        ],
        "caption": [
-        "Thanh dài nhất = khoản lớn nhất. Dòng cuối là phần của cổ đông — **người “sở hữu” công ty lại đứng cuối hàng và nắm phần nhỏ nhất trong ba nhóm lớn**.",
+        "Thanh dài nhất = khoản lớn nhất. Thanh màu cam là phần của cổ đông — **người “sở hữu” công ty chỉ nắm 8.0%, còn chủ nợ (ngắn và dài hạn) nắm 83.0%**.",
         "Tỷ trọng: Chủ nợ — sau 1 năm 75.1% · Cổ đông — tài sản thuần 8.0% · Chủ nợ — trong 1 năm 7.9% · Dự phòng nợ phải trả và chi phí 4.6% · Nghĩa vụ trợ cấp hưu trí 3.7% · Doanh thu chưa thực hiện 0.7%.",
         "Nguồn: bảng cân đối tr.44–45, cột 2013 (triệu \\$). Sáu khoản cộng lại = 2,517.7 = tổng tài sản; tỷ lệ tính trên tổng đó."
        ]
       },
-      "Con số 8.0% này giải thích luôn **vì sao đòn bẩy của chính công ty đó là 64%** ở mục trước: một doanh nghiệp tiện ích được xây gần như toàn bộ bằng tiền người khác. Nó chịu được vì doanh thu gần như chắc chắn — nhưng nó cũng có nghĩa **một cú giảm nhỏ trong giá trị tài sản là ăn thẳng vào phần vốn mỏng của cổ đông**.",
+      "Con số 8.0% này cho thấy **một doanh nghiệp tiện ích được xây gần như toàn bộ bằng tiền người khác**. Mức 64% ở mục trước chỉ tính 360 triệu nợ; lấy cả 1,891.5 triệu “chủ nợ — sau 1 năm” thì tỷ lệ là 90.3%. Nó chịu được vì doanh thu gần như chắc chắn — nhưng nó cũng có nghĩa **một cú giảm nhỏ trong giá trị tài sản là ăn thẳng vào phần vốn mỏng của cổ đông**.",
       {
        "type": "callout", "kind": "warn", "title": "Bảng cân đối là chỉ dẫn, không phải bằng chứng",
        "blocks": ["Báo cáo bị “chỉnh” từng được dùng để giấu nợ lớn khỏi kiểm toán viên. Đọc báo cáo tài chính **không phải lúc nào cũng cho bức tranh đầy đủ**."]
@@ -881,13 +881,18 @@
       {"type": "h3", "id": "s2-3-3", "text": "Ngoại hối (forex)"},
       "Forex là mua bán tiền tệ — vừa phục vụ nhu cầu thật (du lịch, nhập khẩu, đầu tư nước ngoài, đổi tiền xuất khẩu), vừa là **sòng đầu cơ trên những chênh lệch rất nhỏ**. Đặc điểm khác biệt: thị trường forex mở **24 giờ, 5 ngày/tuần**, trong khi thị trường cổ phiếu có giờ giao dịch cố định và đóng cửa ban đêm.",
       {
+       "type": "ol",
+       "items": [
+        "**Giá thị trường: EUR/GBP £0.79 để mua, £0.77 để bán**\nNhà đầu tư A tin bảng Anh sẽ giảm so với euro.",
+        "**A vay £79,000 để giao dịch**\nTiền vay này gọi là **margin**.",
+        "**A mua €100,000 với £79,000 từ nhà đầu tư B**\nQua một sàn môi giới — **cả hai đều bị thu hoa hồng**."
+       ]
+      },
+      {
        "type": "ul",
        "items": [
-        "**1 · Giá thị trường: EUR/GBP £0.79 để mua, £0.77 để bán**\nNhà đầu tư A tin bảng Anh sẽ giảm so với euro.",
-        "**2 · A vay £79,000 để giao dịch**\nTiền vay này gọi là **margin**.",
-        "**3 · A mua €100,000 với £79,000 từ nhà đầu tư B**\nQua một sàn môi giới — **cả hai đều bị thu hoa hồng**.",
-        "**4a · Kết cục đúng — bảng giảm, giá bán mới £0.81/€1**\nA bán cho nhà đầu tư C được **£81,000** → **lãi £2,000**, sau khi trả hoa hồng.",
-        "**4b · Kết cục sai — bảng tăng, giá bán mới £0.76/€1**\nA bán được **£76,000** → **lỗ £3,000** — và **vẫn phải trả hoa hồng cho môi giới dù đã lỗ**."
+        "**Kết cục đúng — bảng giảm, giá bán mới £0.81/€1**\nA bán cho nhà đầu tư C được **£81,000** → **lãi £2,000**, sau khi trả hoa hồng.",
+        "**Kết cục sai — bảng tăng, giá bán mới £0.76/€1**\nA bán được **£76,000** → **lỗ £3,000** — và **vẫn phải trả hoa hồng cho môi giới dù đã lỗ**."
        ]
       },
       {

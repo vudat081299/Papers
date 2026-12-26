@@ -36,7 +36,7 @@
     "Trước hết cần gỡ một hiểu nhầm: khoa học là một kho đáp án có sẵn để học thuộc. Nghe hợp lý, vì sách giáo khoa trình bày nó như vậy. Nhưng cuốn sách này kể điều ngược lại. Gần như mọi con số trong đó do một người cụ thể đo ra, bằng một mẹo cụ thể, có khi sai rồi mới được sửa. Nhiều con số đã đổi chỉ vài năm sau khi sách in (mục [7.2](#s-changed)). Cái bền là cách đo, không phải kết quả.",
     "Vì vậy mỗi chương có cùng một khuôn: **Câu hỏi lớn**; **Điều ta biết bây giờ**, với số liệu hiện tại chứ không phải số của năm 2003; **Ta biết bằng cách nào**, tức câu chuyện của phép đo; và **Người và con số** đáng nhớ. Chỗ nào sách đã cũ có thêm khung **Sách 2003 → nay**, kèm nguồn.",
     "Trang giữ đúng thứ tự của sách, sáu phần và ba mươi chương, vì thứ tự ấy đã là một đường đi dễ theo: từ vũ trụ xuống Trái Đất, xuống nguyên tử, qua những hiểm hoạ, tới sự sống và loài người. Ba mô hình để tự kéo nằm ở mục [1.2](#c2) (thu nhỏ Hệ Mặt Trời), [3.3](#c10) (đồng hồ phóng xạ) và [5.7](#c22) (lịch sử Trái Đất trong 24 giờ).",
-    {"type": "table", "sheet": true, "sheetStyle": "--k-sheet-max: none", "variants": ["compact"], "head": ["Ch.", "Tên gốc", "Chủ đề", "Mục"],
+    {"type": "table", "sheet": true, "sheetStyle": "--k-sheet-max: none", "variants": ["compact", "stack"], "head": ["Ch.", "Tên gốc", "Chủ đề", "Mục"],
      "rows": [
       ["—", "{en|Introduction}", "Vì sao Bryson viết cuốn này", "[0.2](#s-intro)"],
       [{"th": true, "colspan": 4, "text": "Phần I · {en|Lost in the Cosmos}"}],
@@ -882,7 +882,7 @@
    ]
   },
   {"type": "part", "id": "robust", "title": "Robustness",
-   "desc": "**Độ vững: điều đã thay đổi từ khi sách ra năm 2003.** Bản sửa năm 2025 của tác giả, những con số đã đổi từ 2003, và những chỗ sách sai.\nMục này gom những gì mạch chính để riêng: bản sửa của chính tác giả, những con số đã đổi, và những chỗ sách sai ngay từ đầu. Nhãn cho biết mức chắc chắn: {.k-chip.k-chip--sm.k-chip--ok|đã xác nhận} {.k-chip.k-chip--sm.k-chip--warn|còn mở} {.k-chip.k-chip--sm.k-chip--danger|đã bị bác}",
+   "desc": "**Độ vững: điều đã thay đổi từ khi sách ra năm 2003.** Bản sửa năm 2025 của tác giả, những con số đã đổi từ 2003, và những chỗ sách sai.\nMục này gom những gì mạch chính để riêng: bản sửa của chính tác giả, những con số đã đổi, và những chỗ sách sai ngay từ đầu. Nhãn {.k-chip.k-chip--sm.k-chip--ok|đã xác nhận} và {.k-chip.k-chip--sm.k-chip--warn|còn mở} nói về điều ghi ở cột “Nay”; nhãn {.k-chip.k-chip--sm.k-chip--danger|đã bị bác} nghĩa là điều sách viết không còn đứng.",
    "blocks": [
     {"type": "section", "id": "s-rev", "title": "Chính tác giả đã viết lại cuốn sách", "toc": "7.1 Bryson's own 2025 revision",
      "blocks": [
@@ -934,7 +934,7 @@
          "[5.7](#c22)"
         ],
         ["Số tế bào trong người", "mười triệu tỉ", "{.k-chip.k-chip--sm.k-chip--danger|bị bác} khoảng 30 nghìn tỉ", "[5.9](#c24)"],
-        ["Số gen người", "35,000–40,000", "{.k-chip.k-chip--sm.k-chip--ok|xác nhận} 19,000–20,000; trình tự đầy đủ năm 2022", "[5.11](#c26)"],
+        ["Số gen người", "35,000–40,000", "{.k-chip.k-chip--sm.k-chip--danger|bị bác} 19,000–20,000; trình tự đầy đủ năm 2022", "[5.11](#c26)"],
         [
          "Loài người cổ",
          "chưa biết người Denisova, người Flores",
@@ -944,7 +944,7 @@
         ["Người Mungo", "62,000 năm, ADN khác thường", "{.k-chip.k-chip--sm.k-chip--danger|bị bác} khoảng 40,000 năm; ADN có thể bị nhiễm bẩn", "[6.3](#c29)"]
        ]
       },
-      "Đọc bảng theo chiều dọc sẽ thấy một điều: gần như không mục nào đổi vì phương pháp sai. Chúng đổi vì có dụng cụ đo tốt hơn (vệ tinh Planck, máy dò LIGO, máy giải trình tự gen), có thêm mẫu vật, hoặc vì ai đó chịu tính lại. Đó chính là điều cuốn sách dạy: kết luận thì tạm, cách đi tới kết luận mới là thứ bền."
+      "Đọc bảng theo chiều dọc sẽ thấy phần lớn mục đổi vì có dụng cụ đo tốt hơn (vệ tinh Planck, máy dò LIGO, máy giải trình tự gen), có thêm mẫu vật, hoặc vì chính thế giới đã đổi (CO₂, xăng pha chì). Vài mục đổi vì con số cũ sai từ cách tính hay từ mẫu, và chỉ lộ ra khi có người chịu tính lại. Đó chính là điều cuốn sách dạy: kết luận thì tạm, cách đi tới kết luận mới là thứ bền."
      ]
     },
     {"type": "section", "id": "s-wrong", "title": "Chỗ sách sai: thay số vào là thấy", "toc": "7.3 What the book got wrong",

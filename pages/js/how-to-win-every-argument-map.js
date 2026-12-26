@@ -1,4 +1,4 @@
-/* Hình "Two separate axes": mặt phẳng nghe thuyết phục (ngang) × có chứng minh được (dọc); ngụy biện là ô dưới bên phải. Chữ: texts của khối viz-two-axes. */
+/* Hình "Bản đồ hai trục": mặt phẳng nghe thuyết phục (ngang) × có chứng minh được (dọc); ngụy biện là ô dưới bên phải. Chữ: texts của khối viz-two-axes. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, fig = document.getElementById('viz-two-axes');
