@@ -1,6 +1,6 @@
 # common/ui — bảng chọn component
 
-Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node common/ui/tools/kit-catalog.cjs` sinh từ `kit.html`; đừng sửa tay.
+Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node common/ui/tools/kit-catalog.cjs` sinh từ `kit.html` và `kits/`; đừng sửa tay.
 
 - Xem HTML mẫu của một ô: `grep -n 'template id="<id>"' -A40 common/ui/kit.html`. Đọc mục README: `grep -n '#<neo>' common/ui/README.md` rồi đọc từ dòng ấy.
 - Cột Khối JSON: `type` dùng trong file nội dung, cú pháp ở `CONTENT-SCHEMA.md`.
@@ -129,3 +129,21 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 | Prompt card `#demo-prompt` | Chỉ dẫn, ví dụ, chỗ model viết tiếp | `viz` | `.k-prompt` | `demo/snippets/prompt.html` |
 | Ranking list `#demo-rank` | Đổi thứ tự, sinh ra các cặp để so | `viz` | `V.rank` | `demo/snippets/rank.html` |
 <!-- catalog:end -->
+
+## Bộ ngành
+
+Component chỉ một ngành cần; trang phải gắn thêm bộ của ngành: README `#field-kits`.
+
+<!-- fields:start -->
+| Ngành | Tiền tố | Component (`kits/<ngành>.html#…`) |
+|---|---|---|
+| `biology` | `bio` | Cell diagram `#cell` · Punnett square `#punnett` · Pedigree chart `#pedigree` · Sequence viewer `#sequence` · Codon table `#codons` · Phylogenetic tree `#phylo` · Life cycle `#cycle` · Food web `#foodweb` · Species card `#taxa` |
+| `chemistry` | `chem` | Periodic table `#periodic` · Molecule `#molecule` · Reaction equation `#equation` · Electron configuration `#electrons` · Energy profile `#energy` · Titration curve `#titration` · Hazard label `#hazard` · Phase diagram `#phase` |
+| `physics` | `phys` | Free-body diagram `#forces` · Motion graphs `#motion` · Projectile motion `#projectile` · Energy bars `#energy` · Circuit diagram `#circuit` · Field lines `#field` · Ray diagram `#rays` · Wave `#wave` |
+| `calculus` | `calc` | Limit `#limit` · Linked graphs `#graphs` · Variation table `#variation` · Riemann sums `#riemann` · Taylor polynomial `#taylor` · Solid of revolution `#revolve` · Slope field `#slope` · Contour map `#contour` · Worked steps `#steps` |
+| `statistics` | `stat` | Probability tree `#tree` · Natural frequencies `#frequency` · Venn diagram `#venn` · Distribution tables `#distribution` · Sampling distribution `#sampling` · Confidence intervals `#intervals` · Power and errors `#power` · Hypothesis test `#test` · Bayesian updating `#bayes` · Resampling `#resample` |
+| `cryptography` | `crypto` | XOR rows `#xor` · Block cipher modes `#modes` · AES state `#aes` · Hash function `#hash` · Modular arithmetic `#modular` · Public-key arithmetic `#pubkey` · Protocol `#protocol` · Elliptic curve `#curve` · Secret sharing `#shamir` |
+| `history` | `hist` | Timeline `#timeline` · Eras side by side `#eras` · Historical map `#map` · Primary source `#source` · Sources compared `#versions` · Cause and effect `#causes` · Family tree `#lineage` · Figure card `#person` |
+| `economics` | `econ` | Supply and demand `#market` · Production possibilities `#ppf` · Cost curves `#costs` · Payoff matrix `#payoff` · Lorenz curve `#lorenz` · Financial statement `#statement` · Cash-flow timeline `#cashflow` · Circular flow `#circular` |
+| `languages` | `lang` | Vocabulary entry `#vocab` · Parallel text and dialogue `#parallel` · Annotated text `#annotated` · Verse scansion `#verse` · Interlinear gloss `#gloss` · Syntax tree `#tree` · Paradigm table `#paradigm` · Tone contours `#tones` |
+<!-- fields:end -->

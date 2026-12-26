@@ -1,6 +1,6 @@
 # Dựng một trang bằng UI Kit
 
-Luật: `CLAUDE.md` cùng thư mục. File này là các bước. Lệnh chạy từ gốc repo.
+Các bước làm. Luật: `CLAUDE.md`. Lệnh chạy từ gốc repo.
 
 ## Các file của một trang
 
@@ -50,6 +50,20 @@ Mục có ở nhiều trang dùng đúng một tên: `How it works, step by step
   readout (`README.md`, mục Visualization), rồi mới `fig.querySelector(...)`. Chỉ dùng `Kit.viz`, màu từ token.
   Số mặc định phải khớp số tính tay. Stepper trong hình đồng bộ bằng `Kit.on('step', …)`.
 
+| Cần | Dùng (tra tên hàm trong `README.md`) |
+|---|---|
+| Nhãn tự tránh nhau | `V.labels`, mọi nhãn trong một lần gọi. Tự đặt thì thử ở giá trị nhỏ nhất: cạnh ngắn hơn nhãn thì đưa nhãn ra ngoài hoặc ẩn |
+| Dấu, chấm, mũi tên cạnh chữ | cách chữ gần nhất ít nhất 4px, kể cả số trên trục |
+| Nền màu trong khung bo góc | lùi vào 4px, góc trong = góc khung trừ 4px |
+| Ô, vạch lặp đều | bước và khe là số nguyên điểm ảnh thật, khe ≥ 2px: `Kit.px`; svg: `Kit.snap`; CSS: `round(down, …, var(--px))` |
+| Hình đi theo chuột | listener `pointermove`, `pointerenter` hỏi `Kit.follow(e)` trước (`#follow`) |
+| Dòng chảy | class `k-dash-flow`; quãng trôi chia hết cho chu kỳ nét |
+| Điểm đang nói tới | class `k-halo` |
+| Đổi trạng thái | `transition` cho `transform`, `opacity`, `d`, `width`; thời lượng, nhịp lấy ở `css/tokens/motion.css` |
+| Mô phỏng, số tính lại từng khung | `V.tween`, `V.loop` |
+| `transform` trên phần tử SVG | kèm `transform-box: fill-box` và `transform-origin` |
+| Điện thoại | chữ: `V.minFont`; `.k-controls` tự dính đáy màn, khối cao thì bọc `div.k-viz__dock` |
+
 ## Đưa một trang HTML cũ vào kit
 
 1. Server ở gốc repo. `node common/ui/tools/snapshot-text.cjs <tmp>/before <trang>.html`.
@@ -62,6 +76,7 @@ Mục có ở nhiều trang dùng đúng một tên: `How it works, step by step
 ## Xong khi
 
 - [ ] `node common/ui/tools/lint.cjs` sạch: cú pháp, content tách khỏi code, chữ của khuôn còn sót.
-- [ ] `node tools/check.cjs <trang>.html` sạch: lỗi console, tràn ngang ở 320 / 390 / 1280, sáng và tối, UI ngoài kit, chữ đè nhau.
+- [ ] `node tools/check.cjs <trang>.html` sạch: lỗi console, tràn ngang ở 320 / 390 / 1280, sáng và tối, UI ngoài kit.
+- [ ] Có hình: `node common/ui/tools/check-ui.cjs text <trang>.html` không báo chữ đè nhau. Nó không thấy hình quá nhỏ, chữ đè nét: xem bằng mắt.
 - [ ] Chụp 1280 và 390, sáng và tối (`check-ui.cjs shot`), mở ảnh ra xem. Bấm mọi nút, kéo mọi thanh trượt, so số với số tính tay.
 - [ ] Công thức hiện hết, không còn `$` thô; tooltip thuật ngữ hiện khi rê và chạm.

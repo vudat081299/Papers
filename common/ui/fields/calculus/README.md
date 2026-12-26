@@ -11,6 +11,7 @@ Component đặc thù cho trang dạy giải tích. Trang gắn kit như thườ
 - Trong file nội dung JSON: khối `{"type": "data-figure", "name": "calc-limit", …}`.
 - Đổi màu: [Recolouring figures](../../README.md#recolour).
 - Hàm viết bằng chữ, như gõ trên máy tính bỏ túi. Người xem sửa được ngay trên hình; `"editable": false` thì ẩn ô nhập.
+- Code: phần dùng chung (`Kit.calc`: ô nhập, trục, đường cong, khung 3D) ở `js/base.js`; phần tính ở `js/expr.js`, `js/analysis.js`.
 - Đạo hàm, giới hạn, cực trị được tính trên cây biểu thức nên ra dạng đúng (phân số, căn, π, e, ln). Không có dạng đúng thì ghi `≈`.
 - Sửa `js/expr.js`, `js/analysis.js`, `js/steps.js` thì chạy `node common/ui/fields/calculus/tools/check.cjs` (so với sympy, scipy, mpmath). Sinh lại đáp án: `python3 common/ui/fields/calculus/tools/oracle.py`.
 
@@ -267,9 +268,3 @@ Lời giải tự viết, có tự kiểm đáp số:
 | `lines[]` | `{tex, rule, why}`: công thức TeX, tên quy tắc, một câu giải thích |
 | `check` | `{integrand, answer}` hoặc `{f, derivative}`: hình đạo hàm lại rồi so ở nhiều điểm; không khớp thì báo |
 | `open` | số bước hiện sẵn; mặc định 1 |
-
-## Adding a component <!-- #adding -->
-
-- `js/<tên>.js`, `css/<tên>.css`, tên trong danh sách của `kit.js`, một dòng `@import` ở `kit.css`.
-- Hình thu nhỏ trong `js/thumbs.js`, một ô ở `kits/calculus.html`, một mục trong file này.
-- Phần dùng chung (`Kit.calc`: ô nhập, trục, đường cong, khung 3D) ở `js/base.js`; phần tính ở `js/expr.js`, `js/analysis.js`.

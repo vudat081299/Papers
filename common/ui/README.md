@@ -1,5 +1,7 @@
 # `common/ui/` — UI kit dùng chung
 
+Bản tra cứu: cách gắn kit, rồi HTML, thuộc tính, hàm JS của từng component.
+
 Mọi page của repo, ở bất kỳ độ sâu nào, dùng chung bộ này. Không build. Thư viện, font ngoài chỉ nạp qua `Kit.lib` / `Kit.font` (mục External libraries).
 
 - Đọc file này thành trang: [`kit-reference.html`](kit-reference.html) (tìm theo tên component, hàm, class).
@@ -132,7 +134,7 @@ Trang dựng markup bằng JS sau khi tải (nên bộ quét không thấy) thì
 hoặc `Kit.use('tabs')` (trả Promise).
 
 Thêm module: viết `js/components/<tên>.js` gọi `Kit.define('<tên>', Kit => ({ init() {…}, …api }))`, thêm một dòng vào `MANIFEST`.
-Các file khác phải sửa kèm: [`CLAUDE.md`](CLAUDE.md), mục Thêm hoặc sửa component chung.
+Các file khác phải sửa kèm: [`COMPONENT-GUIDE.md`](COMPONENT-GUIDE.md), mục Thêm component chung.
 
 Component của một ngành không khai ở đây: xem [Field kits](#field-kits).
 
@@ -155,7 +157,7 @@ Bộ theo ngành: `common/ui/fields/<ngành>/`, chỉ chứa component đặc th
 | `fields/<ngành>/README.md` | tài liệu; đọc ở `kit-reference.html?field=<ngành>` |
 | `kits/<ngành>.html`, `kits/data/<ngành>.json` | trang mẫu và chữ của bài mẫu |
 
-Thêm một ngành, thêm component ngành: [`fields/CLAUDE.md`](fields/CLAUDE.md).
+Thêm một ngành, thêm component ngành: [`COMPONENT-GUIDE.md`](COMPONENT-GUIDE.md), mục Bộ ngành.
 
 - `<nav data-k-fields></nav>`: nút chuyển ngành, con đầu của `.k-article`. `data-k-fields="reference"`: link sang tài liệu của ngành.
 

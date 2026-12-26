@@ -1,0 +1,103 @@
+# Thêm, sửa component của kit
+
+Các bước làm. Luật: `CLAUDE.md`, `fields/CLAUDE.md`. Lệnh chạy từ gốc repo; đường dẫn file tính từ `common/ui/`.
+
+## Sửa component có sẵn
+
+1. Mở `css/components/<tên>.css` + `js/components/<tên>.js` (cột File của `CATALOG.md`), đọc mục README của nó.
+2. Đổi HTML hay API thì sửa cả README và ô trong `kit.html`.
+3. Kiểm theo mục Xong khi.
+
+## Thêm component chung
+
+1. `css/components/<tên>.css` + một dòng `@import` ở `kit.css`.
+2. Có hành vi: `js/components/<tên>.js` gọi `Kit.define`, một dòng `MANIFEST` ở `js/core/loader.js` (tên, file, selector, `deps`), một dòng ở bảng README `#loader`.
+   Chữ kit tự viết ra: `Kit.t` (README `#strings`). Hình nhận dữ liệu: `Kit.dataFigure` (README `#data-figure`).
+3. Dùng được trong JSON: trong `js/components/content.js` thêm hàm vào bảng `R`, trường bắt buộc vào `NEED`; một mục ở `CONTENT-SCHEMA.md`; một khối mẫu ở `demo/content-demo.json`.
+4. `kit.html`: một `<template id data-title data-thumb data-keywords>` trong nhóm hợp (nhóm trong `CATALOG.md`; hình ở Visualization). Câu đầu nói dùng khi nào; `.k-specimen[data-files]`; link `kit-reference.html#<neo>`.
+5. Hình mini cùng tên `data-thumb`: `js/components/ui-thumbs.js` (giao diện) hoặc `gallery-thumbs.js` (hình vẽ).
+6. README: mục `### Tên — css, js <!-- #neo -->` có câu dùng khi nào, HTML, bảng thuộc tính.
+7. Trạng thái chỉ phân biệt bằng màu nền: thêm vào `css/utilities/forced-colors.css`. Có phần ẩn, cuộn, nút bấm: thêm vào `print.css` cùng chỗ.
+8. `node common/ui/tools/kit-catalog.cjs` ghi lại `CATALOG.md` và báo bước nào còn thiếu.
+
+## Bộ ngành
+
+### Thêm một ngành
+
+1. `cp common/ui/templates/field.html common/ui/kits/<ngành>.html`; làm theo ghi chú đầu file.
+2. `fields/<ngành>/kit.js`: chép của `biology/`, đổi `field`, `prefix`, `modules`. Chỉ liệt kê file đã có.
+   Module cần thêm file: `{ name: 'codons', files: ['js/genetic-code.js', 'js/codons.js'] }`; cần module khác của kit: thêm `deps: ['math']`.
+3. `kit.css`: chỉ `@import url("css/<tên>.css");`.
+4. Từng component (mục dưới), rồi `js/thumbs.js`, `README.md`, `kits/data/<ngành>.json`.
+5. `js/components/field-switch.js`: thêm một dòng `{ id, title, icon }` vào `FIELDS`. Trang chưa xong thì thêm `soon: true` (mờ, không bấm được); xong thì bỏ.
+6. `node common/ui/tools/kit-catalog.cjs` rồi `node tools/check.cjs common/ui/kits/<ngành>.html`.
+
+### Thêm một component ngành
+
+Khuôn chạy được, thay phần vẽ:
+
+```js
+/* fields/<ngành>/js/<tên>.js — một câu: vẽ gì, nhận dữ liệu gì. */
+Kit.define('<p>-<tên>', function (Kit) {
+  'use strict';
+  var V = Kit.viz;
+  return Kit.dataFigure.module('k-<p>-<tên>', function (f) {
+    var d = f.data, pick = null, svg, nodes = [];                   // lựa chọn giữ ở ngoài f.draw
+    f.need(Array.isArray(d.items) && d.items.length, '"items" cần một danh sách.');
+    var info = f.info(d.items.map(function (x) { return { title: x.name, text: x.text }; }), 'Bấm một mục để xem.');
+    V.ui(f.fig, { ui: [info] });
+    function choose(i) {
+      pick = pick === i ? null : i;
+      info.show(pick);
+      nodes.forEach(function (g, k) { g.setAttribute('aria-pressed', String(k === pick)); g.style.setProperty('--c', V.css(k === pick ? 'c2' : 'c1')); });
+    }
+    f.draw(function (w) {                                           // chạy ngay, và mỗi khi bề rộng đổi; w: px thật
+      if (svg) svg.remove();
+      svg = V.svg(f.stage, { w: w, h: 220, label: 'Mô tả hình bằng lời', minFont: true });
+      var step = w / d.items.length;
+      nodes = d.items.map(function (x, i) {
+        var g = V.el('g', {}, svg), cx = step * (i + .5);
+        V.el('circle', { cx: cx, cy: 110, r: 18, fill: 'var(--c)' }, g);
+        V.text(g, cx, 152, x.name, { 'text-anchor': 'middle' });
+        g.style.setProperty('--c', V.css(pick === i ? 'c2' : 'c1'));
+        return f.hot(g, { label: x.name, pressed: pick === i, x: cx, y: 110, w: 48, h: 48, on: function () { choose(i); } });
+      });
+    });
+  });
+});
+```
+
+```html
+<figure class="k-viz k-<p>-<tên>">
+  <header class="k-viz__head"><h3 class="k-viz__title"><span class="k-label">Component name</span>Title</h3></header>
+  <script type="application/json">{ "items": [{ "name": "A", "text": "…" }] }</script>
+  <figcaption class="k-viz__caption">Đọc hình thế nào.</figcaption>
+</figure>
+```
+
+- CSS: `.k-<p>-<tên> { --k-reserve: 460px; }`, bằng chiều cao thật của cả figure, đặt riêng cho ≤ 640px. Thiếu thì trang nhảy lúc tải.
+- Bảng, lưới chữ: dựng HTML bằng `Kit.h` thay cho SVG (mẫu: `fields/biology/js/punnett.js`).
+- Điều khiển: `V.ui.controls`, `V.ui.range` + `V.bind`, `f.choice`, `f.toggle`, `<select class="k-select">`. Nhãn tuỳ chọn có mặc định tiếng Anh.
+- Phần tính ra file riêng (mẫu: `fields/physics/js/calc.js`), `tools/check.cjs` của ngành thoát mã 1 khi sai.
+- Chữ có màu: class `k-t-c` + `--c`.
+
+Ô trong `kits/<ngành>.html`: theo mẫu trong ghi chú của khuôn. Hai, ba `.k-specimen` với dữ liệu khác hẳn nhau; `data-label` đặt tên từng mẫu.
+
+Hình mini, `js/thumbs.js`: bản thu nhỏ của hình thật, khung 200 × 128, vẽ trong 14…186 × 12…116. Hàm vẽ và tên màu: đầu file `js/components/gallery-thumbs.js`.
+
+```js
+Kit.thumbs.add(function (d) {
+  return { '<p>-<tên>': function () { return d.card(20, 24, 160, 80, 8) + d.dot(60, 64, 9) + d.halo(110, 64, 7) + d.tb(130, 64, 30); } };
+});
+```
+
+README của ngành: mở đầu như `fields/biology/README.md`; mỗi component một mục `### Tên — css, js <!-- #<tên> -->` có dòng `Demo:`, câu dùng khi nào, HTML, bảng `Field | Effect`.
+`kits/data/<ngành>.json`: một đoạn bài ngắn, thật, ghép vài component của ngành (`{"type": "data-figure", "name": "<p>-<tên>", "label": …, "title": …, "data": {…}, "caption": …}`) với khối chung. Tiêu đề trong đoạn dùng khối `h3`.
+
+## Xong khi
+
+- [ ] `node tools/check.cjs --since HEAD` sạch.
+- [ ] `node common/ui/tools/ui-audit.cjs <trang>` sạch. Khác có chủ ý thì khai báo trong `OK` ở đầu file, kèm lý do.
+- [ ] Mở `kit.html` (hoặc `kits/<ngành>.html`) và vài trang đại diện: sáng và tối, máy tính và điện thoại.
+
+Đang sửa dở thì đo riêng một ô: `node common/ui/tools/check-ui.cjs sheet common/ui/kit.html --only <id>`; chụp: `node common/ui/tools/check-ui.cjs shot 'common/ui/kit.html#<id>' x.png --sheet`.

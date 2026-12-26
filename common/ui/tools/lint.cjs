@@ -287,7 +287,7 @@ function placed(page, html, js) {
 }
 function newFolder(top) {
   const need = ['README.md', 'CLAUDE.md', 'HANDOFF.md'].filter(f => !has(`${top}/${f}`));
-  if (need.length) err(top + '/' + need[0], 1, `thư mục page mới ${top}/ thiếu ${need.join(', ')}`, 'viết đủ ba file', 'CLAUDE.md, mục Page mới và Bộ tài liệu của một thư mục', true);
+  if (need.length) err(top + '/' + need[0], 1, `thư mục page mới ${top}/ thiếu ${need.join(', ')}`, 'viết đủ ba file', 'CLAUDE.md, mục Page mới và Mỗi file md để làm gì', true);
   if (has('CLAUDE.md') && !new RegExp('^\\|[^|]*`' + top.replace(/[^\w-]/g, '\\$&') + '/', 'm').test(read('CLAUDE.md'))) err('CLAUDE.md', lineWith(read('CLAUDE.md'), '## Bản đồ'), `bản đồ chưa có thư mục mới ${top}/`, `thêm một dòng | \`${top}/\` | loại | là gì |`, 'CLAUDE.md, mục Bản đồ', true);
 }
 
@@ -326,7 +326,7 @@ for (const p of conf.standalone) {
 
 /* ---- Bảng component ---- */
 const cat = CHANGED && ![...changed].some(f => f.startsWith(UI)) ? {} : spawnSync(process.execPath, [path.join(KIT, 'tools/kit-catalog.cjs'), '--check'], { encoding: 'utf8' });
-if (cat.status) errors.push(`${UI}CATALOG.md:1: bảng component lệch với kit. Sửa: node ${UI}tools/kit-catalog.cjs, rồi làm theo các dòng dưới. Đọc: ${UI}CLAUDE.md, mục Thêm hoặc sửa component chung`, ...(cat.stdout + cat.stderr).trim().split('\n').slice(0, 20).map(s => '  ' + s));
+if (cat.status) errors.push(`${UI}CATALOG.md:1: bảng component lệch với kit. Sửa: node ${UI}tools/kit-catalog.cjs, rồi làm theo các dòng dưới. Đọc: ${UI}COMPONENT-GUIDE.md`, ...(cat.stdout + cat.stderr).trim().split('\n').slice(0, 20).map(s => '  ' + s));
 errors.forEach(e => console.log('✗ ' + e));
 const scope = CHANGED ? `${changed.size} file đổi so với ${baseName}, ${fresh} trang mới` : `${files.length} file, ${n} trang gắn kit, ${termCount} thuật ngữ`;
 if (errors.length || !QUIET) console.log(errors.length ? `lint: ${errors.length} dòng lỗi (${scope})` : `lint sạch: ${scope}`);

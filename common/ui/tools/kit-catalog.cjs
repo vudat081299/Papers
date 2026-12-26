@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* common/ui/tools/kit-catalog.cjs — sinh bảng chọn component trong CATALOG.md và fields/CLAUDE.md (phần giữa hai dấu catalog).
+/* common/ui/tools/kit-catalog.cjs — sinh bảng chọn component trong CATALOG.md (component chung giữa hai dấu catalog, bộ ngành giữa hai dấu fields).
    Nguồn: các <template id> trong kit.html và kits/<ngành>.html (tên, câu "dùng khi nào", data-files), số neo của README.md, CONTENT-SCHEMA.md.
    Chạy:  node common/ui/tools/kit-catalog.cjs           # ghi lại bảng
           node common/ui/tools/kit-catalog.cjs --check   # chỉ kiểm: bảng cũ, file, hình mini hay số neo không có,
@@ -102,9 +102,9 @@ function fields() {
 }
 
 const check = process.argv.includes('--check');
-for (const [file, make] of [['CATALOG.md', general], ['fields/CLAUDE.md', fields]]) {
-  const old = read(file), re = /(<!-- catalog:start[^>]*-->\n)[\s\S]*?(\n<!-- catalog:end -->)/;
-  if (!re.test(old)) { problems.push(file + ': thiếu dấu catalog:start / catalog:end'); continue; }
+for (const [mark, make] of [['catalog', general], ['fields', fields]]) {
+  const file = 'CATALOG.md', old = read(file), re = new RegExp(`(<!-- ${mark}:start[^>]*-->\\n)[\\s\\S]*?(\\n<!-- ${mark}:end -->)`);
+  if (!re.test(old)) { problems.push(`${file}: thiếu dấu ${mark}:start / ${mark}:end`); continue; }
   const body = make(), now = old.replace(re, (_, a, b) => a + body + b);
   if (now === old) continue;
   if (check) problems.push(`${file}: bảng đã cũ, chạy: node common/ui/tools/kit-catalog.cjs`);
