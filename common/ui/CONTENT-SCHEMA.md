@@ -94,6 +94,7 @@ Gom vài `section` của trang dài (từ 8 section trở lên) thành một ph�
 {"type": "part", "id": "part-look", "title": "Look at the data", "desc": "Một dòng là gì, file có gì.", "blocks": [ …section… ]}
 ```
 → `div.k-part#id[data-title] > div.k-part__head (span.k-part__n "Part 1 of 5" + span.k-segs + p.k-part__title + p.k-part__desc)`, rồi các section.
+`toc` (tuỳ chọn): tên ngắn cho mục lục khi `title` là một câu dài. `desc` xuống dòng bằng `\n` thành đoạn mới.
 Số thứ tự kit tự điền. Tên phần không phải tiêu đề: h2 của section giữ nguyên cấp. Mục lục bên hiện tên phần giữa các mục.
 Mục lục trong trang, đặt ngay sau TL;DR: khối [`mount`](#mount), `"name": "index"`.
 

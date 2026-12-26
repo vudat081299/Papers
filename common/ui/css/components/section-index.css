@@ -7,9 +7,9 @@
 .k-index__list { display: flex; flex-wrap: wrap; gap: 0 var(--s4); margin: 0; padding: 0; list-style: none; font-size: var(--fs-md); line-height: 1.6; }
 .k-index__list li { margin: 0; }
 @media (hover: hover) { .k-index a:hover { color: var(--ink); text-decoration: underline 1px var(--link-line); text-underline-offset: .2em; } }
-@media (max-width: 640px) { .k-index__row { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .k-index__row { grid-template-columns: minmax(0, 1fr); } .k-index__list { display: none; } }   /* điện thoại: chỉ tên nhóm, các mục có ở nút mục lục */
 @media (pointer: coarse) { .k-index a { display: inline-flex; align-items: center; min-height: var(--h-touch); } .k-index__row { gap: 0; padding: var(--s1) 0; } }
-@media (pointer: coarse) and (max-width: 640px) { .k-index__row { padding: 0; } .k-index__list { margin-top: calc(-1 * var(--s2)); } }
+@media (pointer: coarse) and (max-width: 640px) { .k-index__row { padding: 0; } }
 
 /* data-k-index="tiles": mỗi nhóm một ô có hình thu nhỏ, tên, số mục, tên các mục (tối đa hai dòng). */
 .k-index--tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); margin-top: var(--s5); border: 0; }

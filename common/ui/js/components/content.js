@@ -481,11 +481,11 @@ Kit.define('content', function (Kit) {
     },
     /* Phần: gom vài section của trang dài. Số thứ tự điền ở parts(), sau khi dựng cả bài. */
     part: function (b) {
-      var d = common(el('div', { class: 'k-part', 'data-title': b.title }), b), h = d.appendChild(el('div', { class: 'k-part__head' }));
+      var d = common(el('div', { class: 'k-part', 'data-title': b.toc || b.title }), b), h = d.appendChild(el('div', { class: 'k-part__head' }));
       h.appendChild(el('span', { class: 'k-part__n' }));
       h.appendChild(el('span', { class: 'k-segs k-part__segs', 'aria-hidden': 'true' }));
       h.appendChild(autoLang(fill(el('p', { class: 'k-part__title' }), b.title), b.title));
-      if (b.desc != null) h.appendChild(fill(el('p', { class: 'k-part__desc' }), b.desc));
+      if (b.desc != null) String(b.desc).split('\n').forEach(function (t) { h.appendChild(fill(el('p', { class: 'k-part__desc' }), t)); });
       return body(b.blocks, d);
     },
     math: function (b) {

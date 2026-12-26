@@ -1,5 +1,5 @@
 /* ĐÁNH DẤU ĐÃ ĐỌC — div[data-k-read-mark] ở cuối một section: nút bật / tắt và số mục đã đọc; mục đã đọc có dấu ✓ trong mục lục. JS: js/components/read-mark.js */
-[data-k-read-mark] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-height: var(--h); margin: var(--s5) 0 0; }
+[data-k-read-mark] { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-height: var(--h); margin: var(--s5) 0; }
 .k-readmark__btn[aria-pressed="true"] { border-color: var(--accent-strong); background: var(--accent-soft); color: var(--accent-strong); }
 .k-readmark__btn svg { width: 14px; height: 14px; opacity: .35; }
 .k-readmark__btn[aria-pressed="true"] svg { opacity: 1; }

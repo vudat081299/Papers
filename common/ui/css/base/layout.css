@@ -31,6 +31,7 @@ body > * { flex-shrink: 0; }
 .k-part__segs { flex: 0 0 120px; }
 .k-part__title { flex-basis: 100%; margin: 0; color: var(--ink); font: 650 var(--fs-h3)/1.35 var(--display); }
 .k-part__desc { flex-basis: 100%; margin: 0; color: var(--ink-3); font-size: var(--fs-md); line-height: 1.5; }
+.k-part__desc + .k-part__desc { margin-top: var(--s2); }
 .k-part > .k-part__head + .k-section > .k-section__head { margin-top: var(--s6); }
 .k-specimen .k-part:first-child, .k-specimen .k-part:first-child > .k-part__head { margin-top: 0; }
 /* Mục: section.k-section bọc mỗi h2; đầu mục có nhãn độ sâu (badge.css) */

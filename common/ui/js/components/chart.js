@@ -355,6 +355,7 @@ Kit.define('chart', function (Kit) {
       ends = Y.map(function (l, j) { for (var i = n - 1; i >= 0; i--) if (isFinite(S[j].values[i])) return { i: i, y: stacked ? (y(l[i][0]) + y(l[i][1])) / 2 : y(l[i][1]) }; return { i: 0, y: 0 }; });
     }
     lay();
+    if (nameEnds && ends.some(function (e) { return e.i !== ends[0].i; })) { nameEnds = false; lay(); }   // các đường dừng ở x khác nhau: tên ở mép phải không còn chỉ đúng đường
     if (nameEnds) { var srt = ends.map(function (e) { return e.y; }).sort(function (a, b) { return a - b; }); if (srt.some(function (v, i) { return i && v - srt[i - 1] < 15; })) { nameEnds = false; lay(); } }
     var pos, ticks, lx = /x/.test(o.log || '') && m.number && m.xs[0] > 0;
     if (m.number) { x = (lx ? V.log : V.linear)([m.xs[0], m.xs[n - 1]], [f.x0, f.x1]); pos = m.xs.map(x); for (var q = Math.max(2, Math.floor(f.w / 90)); !ticks || (ticks.length < 3 && q < f.w / 46); q++) ticks = lx ? x.ticks() : x.ticks(q); if (m.xs.every(function (v) { return v % 1 === 0; })) ticks = ticks.filter(function (v) { return v % 1 === 0; }); }
