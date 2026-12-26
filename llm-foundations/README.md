@@ -26,7 +26,7 @@ Luật riêng: [CLAUDE.md](CLAUDE.md). Việc dở: [HANDOFF.md](HANDOFF.md). Lu
 ```bash
 cd ..   # gốc repo
 python3 -m http.server 8000      # mở http://localhost:8000/llm-foundations/
-node common/ui/tools/smoke.cjs llm-foundations/index.html llm-foundations/chapters/06-transformer.html
+node tools/check.cjs llm-foundations/chapters/06-transformer.html
 node llm-foundations/tools/build-glossary.cjs   # sau khi sửa content/glossary.md
 python3 llm-foundations/tools/verify-numbers.py 06   # sau khi sửa số của chương 06; bỏ số chương: cả khoá
 node common/ui/tools/lint.cjs                   # mọi data-term có trong glossary, content tách khỏi code

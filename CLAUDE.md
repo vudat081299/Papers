@@ -62,7 +62,7 @@ Cách viết:
 - Mỗi dòng một ý, câu ngắn, nói thẳng việc phải làm hoặc không được làm.
 - Chỉ ghi điều đang đúng: không nhật ký, không ngày tháng, không kể việc đã xong. "Vì sao" tối đa một câu.
 - `CLAUDE.md` chỉ ghi luật, tối đa 200 dòng. Các bước làm và bảng tra để ở file khác.
-- `HANDOFF.md` chỉ có bốn mục `ĐANG LÀM`, `CHƯA LÀM`, `NỢ`, `CHỜ CHỦ TRANG`. Hết việc thì để trống mục.
+- `HANDOFF.md`: đọc khi tiếp việc dở, ghi khi dừng giữa chừng. Chỉ có bốn mục `ĐANG LÀM`, `CHƯA LÀM`, `NỢ`, `CHỜ CHỦ TRANG`. Hết việc thì để trống mục.
 - Lựa chọn có đánh đổi thì ghi vào `DECISIONS.md` ở gốc, không tạo file này ở thư mục khác.
 
 ## Bắt đầu một việc
@@ -72,32 +72,26 @@ Lệnh chạy từ gốc repo. `check <trang>` là `node tools/check.cjs <trang>
 | Việc | Mở | Xong thì kiểm |
 |---|---|---|
 | Thêm page một file | mục Page mới; các bước: `common/ui/PAGE-GUIDE.md` | `check <trang>` |
-| Thêm page nhiều file | mục Page mới; mẫu: `llm-foundations/` | `check <trang>` |
+| Thêm page nhiều file | mục Page mới; mẫu: `llm-foundations/` | `check` từng chương, ghi rõ tên |
 | Sửa chữ một trang | `grep -rn '<đoạn chữ>' pages/data llm-foundations/data`, rồi đọc quanh dòng ấy; file JSON dài, đừng đọc cả file | `lint` |
 | Thêm, sửa hình tương tác | `common/ui/PAGE-GUIDE.md`, mục Một hình; JS ở `pages/js/`, `llm-foundations/js/` | `check <trang>` |
 | Sửa khung, thanh trên | file `.html` của trang; `grep -n '#shell' common/ui/README.md` | `check <trang>` |
-| Tìm component theo nhu cầu | `grep -in '<từ khoá>' common/ui/CATALOG.md` | |
-| HTML mẫu, API của component | `grep -n 'template id="<id>"' -A40 common/ui/kit.html`; `grep -n '#<neo>' common/ui/README.md` | |
-| Cú pháp khối JSON | `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md` | `lint` |
+| Tìm component, HTML mẫu, cú pháp khối JSON | bảng đầu `common/ui/CLAUDE.md` | `lint` |
 | Thêm, sửa component, bộ ngành | `common/ui/COMPONENT-GUIDE.md` | mục Xong khi của file ấy |
 | Thêm chương khoá LLM | `llm-foundations/CLAUDE.md`, mục Khung một chương | `check <chương>` |
 | Thêm thuật ngữ | chung: `common/ui/glossary/common-terms.js`; một page: `pages/js/<tên>-glossary.js`; khoá LLM: `llm-foundations/CLAUDE.md`, mục File dữ liệu | `lint` |
 | Đổi màu, cỡ, token | `common/ui/css/tokens/`; `grep -n '#brand' common/ui/README.md` | `node tools/check.cjs --full` (chạy nền) |
 | Thêm thư viện, font ngoài | `common/ui/js/core/libs.js`; `grep -n '#libs' common/ui/README.md` | `check <trang>` |
 | Thêm, giấu, đổi mục ở trang chủ | ghi chú đầu file `data/collection.js` | `check index.html` |
-| Sửa một bài Probability & Statistics | chữ: `grep -n '"id": "<id bài>"' -A120 pages/data/probability-statistics.json`; mô phỏng: `pages/js/probability-statistics-labs.js`; dựng bài: `pages/js/probability-statistics.js` | `python3 pages/tools/verify-probability-statistics.py` |
-| Sửa số, công thức một trang | phép tính của page một file: `pages/tools/verify-<tên>.py`; khoá LLM: `llm-foundations/tools/numbers/chNN.py`. Sửa cả hai bên cho khớp | `check --quick <trang>` (tự chạy script ấy) |
-| Sửa app, trang độc lập | mục Phần độc lập; `CLAUDE.md` của thư mục | mục Phần độc lập |
-| Hook báo lỗi | mỗi dòng báo ghi chỗ sai, cách sửa, mục phải đọc: mở đúng mục ấy | `node common/ui/tools/lint.cjs --changed` |
+| Sửa số, công thức một trang | page một file: sửa cả trang và phép tính ở `pages/tools/verify-<tên>.py`; khoá LLM: `llm-foundations/CLAUDE.md`, mục Thứ tự và nội dung | `check --quick <trang>` (tự chạy script ấy) |
 | Chụp, đo giao diện | `python3 -m http.server 8000`, rồi `node common/ui/tools/check-ui.cjs shot <trang> <out.png>`; phép đo khác: đầu file ấy | mở ảnh ra xem |
 
 ## Page mới
 
 - Một file: `pages/<tên>.html` + nội dung ở `pages/data/<tên>.json`. JS của hình và glossary riêng (nếu có): `pages/js/<tên>-….js`.
-- Nhiều file (chương, data, tools): thư mục riêng ở gốc, đủ ba file tài liệu, một dòng ở Bản đồ.
+- Nhiều file (chương, data, tools): thư mục riêng ở gốc, một dòng ở Bản đồ.
 - Tên file, thư mục: tiếng Anh, chữ thường, nối bằng `-`.
 - Mọi page có một mục trong `data/collection.js`: trong `pages`, có `section`; hoặc trong `hold` khi muốn giấu (bấm `?` mới hiện).
-- `key` (phím tắt) không trùng, không đổi phím cũ. Số đếm tự tính, đừng ghi tay.
 - Các bước, khuôn: `common/ui/PAGE-GUIDE.md`.
 
 ## Phần độc lập (step-planner, md-annotate, masters-degree, web-builder)
@@ -109,21 +103,14 @@ Lệnh chạy từ gốc repo. `check <trang>` là `node tools/check.cjs <trang>
 - Mỗi app, mỗi trang có mục trong `data/collection.js` và link về trang chủ này.
 - `web-builder/web-builder.css` dùng chung cho ba trang của `masters-degree/`: sửa thì xem cả ba.
 - `LEARNING-LOG.md` của `masters-degree/data-science-roadmap/` là nhật ký riêng: đừng đưa vào repo.
-- Kiểm: `tools/check.sh` của thư mục (nếu có), rồi `node common/ui/tools/smoke.cjs <trang>`.
+- Kiểm: `node tools/check.cjs <trang>`; lệnh này tự chạy `tools/check.sh` của thư mục.
 
 ## Kiểm
 
-Tự động, mỗi khi agent `git commit`, `git push`: hook chạy `lint.cjs --changed`, khoảng một giây.
-
-- Xét code mới hoặc vừa đổi so với `origin/main`: cú pháp, link, content tách khỏi code, glossary, `data/collection.js`, page mới đúng chỗ.
-- Có lỗi thì chặn. Mỗi dòng báo ghi chỗ sai, cách sửa, mục phải đọc. Sửa rồi commit lại, đừng đi vòng.
-- File nháp chưa `git add` không chặn, trừ khi cùng lệnh còn làm việc khác ngoài `git`.
-
-Tự chạy, khi đổi giao diện, hình, JS:
-
-- `node tools/check.cjs --quick`: lỗi console, tràn ngang, nhảy trang ở các trang bị ảnh hưởng. Bỏ `--quick`: đo thêm dáng. `--list`: xem sẽ chạy gì.
-- Đụng `common/ui/`: mất vài phút, chạy nền. Đổi thứ mọi hình đều dùng (`js/viz/`, token): thêm `--full`.
-- Trước khi báo xong: làm đủ mục Xong khi của `common/ui/PAGE-GUIDE.md`.
+- Tự động: hook chạy lint mỗi khi agent `git commit`, `git push`, và chặn nếu code mới có lỗi. Mỗi dòng báo ghi chỗ sai, cách sửa, mục phải đọc. Sửa rồi commit lại, đừng đi vòng.
+- Đổi giao diện, hình, JS: chạy lệnh ở cột phải của bảng Bắt đầu một việc, rồi làm đủ mục Xong khi của `common/ui/PAGE-GUIDE.md`.
+- Đang sửa dở: thêm `--quick` cho nhanh; nó không đo nhảy trang, chữ đè nhau.
+- Đụng `common/ui/`: mất vài phút, chạy nền. Đổi `js/viz/` hoặc token: thêm `--full`.
 
 ## Git
 

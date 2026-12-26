@@ -448,5 +448,5 @@ Markup bất kỳ (lối thoát).
 
 ## Adding a block type <!-- #new-block -->
 
-Thêm hàm vào bảng `R` trong `js/components/content.js` (chỉ `el()` + `fill()`, không `innerHTML`), thêm mục ở file này và một dòng
-trong `demo/content-demo.json`. Nếu `common/ui/tools/html-to-content.cjs` nên nhận ra nó, thêm bộ khớp vào hàm `sugar()`.
+Các bước: [`COMPONENT-GUIDE.md`](COMPONENT-GUIDE.md), mục Thêm component chung, bước 3. Hàm chỉ dùng `el()` + `fill()`, không `innerHTML`.
+Nếu `common/ui/tools/html-to-content.cjs` nên nhận ra khối ấy, thêm bộ khớp vào hàm `sugar()`.
