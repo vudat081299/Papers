@@ -1,0 +1,23 @@
+/* pages/js/thesis-decision-glossary.js — thuật ngữ riêng của page Thesis Decision Report. Khuôn: common/ui/README.md, mục Glossary. */
+window.GLOSSARY = Object.assign(window.GLOSSARY || {}, {
+  'imputation': {"en": "Imputation", "vi": "Lấp dữ liệu", "short": "Thay con số của ngày hết hàng bằng một ước lượng, ví dụ trung bình các ngày còn hàng.", "more": "Lấp cao hay thấp đều kéo dự báo theo, nên cách lấp là một lựa chọn phải thử, không phải bước dọn dữ liệu."},
+  'smape': {"en": "sMAPE", "vi": "Sai số phần trăm đối xứng", "short": "Độ lệch chia cho trung bình của số bán thật và số dự báo, rồi lấy trung bình qua các ngày.", "more": "Ngày bán 0 mà cũng dự báo 0 thì thành 0/0: mỗi thư viện xử lý một kiểu."},
+  'mape': {"en": "MAPE", "vi": "Sai số phần trăm tuyệt đối trung bình", "short": "Độ lệch chia cho số bán thật, rồi lấy trung bình qua các ngày.", "more": "Ngày bán 0 thì mẫu số bằng 0: có thư viện bỏ ngày ấy, có thư viện chia cho một số rất nhỏ."},
+  'wape': {"en": "WAPE", "vi": "Sai số phần trăm có trọng số", "short": "Tổng độ lệch chia cho tổng số bán thật.", "more": "Gộp mọi mặt hàng rồi mới chia, hay chia từng mặt hàng rồi lấy trung bình, cho hai kết quả khác nhau.", "aliases": ["wMAPE"]},
+  'rmsse': {"en": "RMSSE", "vi": "Căn sai số bình phương có chuẩn hoá", "short": "Trung bình của bình phương độ lệch, chia cho con số ấy của cách đoán lặp lại kỳ trước, rồi lấy căn.", "more": "Thưởng cho cách đoán gần số bán trung bình. Thước đo lấy trị tuyệt đối thì thưởng cho số nằm giữa, mà hàng bán thưa có số nằm giữa là 0. Cuộc thi M5 dùng bản có trọng số, WRMSSE."},
+  'mase': {"en": "MASE", "vi": "Sai số tuyệt đối có chuẩn hoá", "short": "Độ lệch chia cho độ lệch của cách đoán lặp lại ngày trước hoặc tuần trước.", "more": "Không chia cho số bán của từng ngày nên không vướng ngày bán 0."},
+  'arima': {"en": "ARIMA", "vi": "Mô hình tự hồi quy, trung bình trượt", "short": "Mô hình thống kê dự báo một mặt hàng từ các giá trị và sai số cũ của chính nó.", "more": "AutoARIMA tự chọn bậc cho từng mặt hàng.", "aliases": ["AutoARIMA"]},
+  'prophet': {"en": "Prophet", "vi": "Mô hình Prophet", "short": "Mô hình của Meta: đường xu hướng cộng chu kỳ tuần, năm và ngày lễ."},
+  'lstm': {"en": "LSTM", "vi": "Mạng nhớ dài và ngắn", "short": "Mạng neuron đọc dữ liệu theo thứ tự thời gian và giữ được thông tin từ xa.", "more": "Trong đề tài này, một LSTM học chung từ mọi mặt hàng và trả ra cả phân phối, theo kiểu DeepAR."},
+  'lightgbm': {"en": "LightGBM", "vi": "Cây quyết định tăng cường", "short": "Nhiều cây quyết định nhỏ, cây sau sửa lỗi cây trước.", "more": "Học chung từ mọi mặt hàng; là lựa chọn quen dùng từ cuộc thi M5.", "aliases": ["gradient boosting"]},
+  'seasonal-naive': {"en": "Seasonal Naive", "vi": "Lặp lại tuần trước", "short": "Đoán thứ Hai tới bán đúng bằng thứ Hai vừa rồi.", "more": "Là mức sàn: mô hình nào không hơn nó thì không đáng dùng."},
+  'ses': {"en": "SES", "vi": "San bằng hàm mũ đơn", "short": "Trung bình có trọng số, ngày càng gần càng nặng.", "more": "ETS là bản đủ hơn, có thêm xu hướng và mùa vụ.", "aliases": ["ETS", "exponential smoothing"]},
+  'chronos-2': {"en": "Chronos-2", "vi": "Mô hình dự báo huấn luyện sẵn", "short": "Mô hình lớn đã học từ rất nhiều chuỗi khác, dùng thẳng mà không cần huấn luyện lại.", "aliases": ["foundation model"]},
+  'global-model': {"en": "Global model", "vi": "Mô hình học chung", "short": "Một mô hình học từ mọi mặt hàng cùng lúc, thay vì mỗi mặt hàng một mô hình."},
+  'baseline': {"en": "Baseline", "vi": "Mốc so sánh", "short": "Cách đoán đơn giản để biết mô hình phức tạp có thật sự hơn không."},
+  'tau': {"en": "Service level τ", "vi": "Mức đủ hàng", "short": "Tỉ lệ số ngày muốn đủ hàng để bán. τ = 0.9 nghĩa là thiếu một món đắt gấp chín lần thừa một món.", "more": "Mức nhập tốt nhất là phân vị τ của nhu cầu; chi phí tính bằng pinball loss ở mức ấy.", "aliases": ["service level"]},
+  'm5': {"en": "M5", "vi": "Bộ dữ liệu M5", "short": "Doanh số theo ngày của Walmart, dùng trong cuộc thi dự báo M5.", "more": "Không ghi ngày hết hàng."},
+  'vn1': {"en": "VN1", "vi": "Bộ dữ liệu cuộc thi VN1", "short": "Doanh số theo tuần của 15,053 chuỗi, kèm dự báo của năm bài thắng cuộc."},
+  'freshretailnet': {"en": "FreshRetailNet-50K", "vi": "Bộ dữ liệu hàng tươi có cờ hết hàng", "short": "Doanh số theo giờ của 50,000 chuỗi hàng tươi, có ghi giờ nào hết hàng.", "aliases": ["FreshRetailNet"]},
+  'confidence-interval': {"en": "Confidence interval", "vi": "Khoảng tin cậy", "short": "Khoảng tính theo cách mà nếu làm lại nhiều lần thì 95% số khoảng chứa con số thật.", "more": "Khoảng chứa số 0 thì chưa nói được bên nào hơn."}
+});

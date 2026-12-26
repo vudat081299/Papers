@@ -1,0 +1,1234 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": [
+    "Master's thesis",
+    "Decision report"
+   ],
+   "title": "Thesis Decision Report",
+   "vi": "Chọn đề tài nào, vì sao, dùng mô hình gì, làm ra sao trong 12 tháng."
+  },
+  {
+   "type": "tldr",
+   "big": "Nên làm: **So sánh ARIMA, Prophet và LSTM trong dự báo nhu cầu tiêu dùng ngành bán lẻ: ảnh hưởng của cách xử lý ngày bán 0 và ngày hết hàng.**",
+   "items": [
+    "**Đề tài hỏi:** kết luận “mô hình nào tốt hơn” đổi bao nhiêu khi đổi cách tính những ngày không ai mua, hoặc khi bỏ những ngày kệ trống khỏi dữ liệu học?",
+    "**Vì sao chọn:** giữ nguyên tên đã đăng ký, chỉ thêm một vế. Dữ liệu tải miễn phí, một người làm xong trong một năm. Tách được thành hai bài báo đứng riêng; bài này trượt thì bài kia vẫn còn.",
+    "**Mô hình:** chỉ ARIMA, Prophet, LSTM thì chưa đủ. Thêm LightGBM (cây quyết định) và Chronos-2 (mô hình huấn luyện sẵn); Prophet vẫn chạy nhưng chỉ để so ([bảng so sánh](#models)).",
+    "**Được mấy bài:** khả năng có ít nhất một bài được nhận trước khi bảo vệ khoảng 65–75%, có hai bài khoảng 15–23%, ba bài thì không. Đây là ước lượng ([cách tính](#odds)).",
+    "**Việc đầu tiên:** hỏi người hướng dẫn và khoa, rồi tải ba bộ dữ liệu ([năm tuần đầu](#first-weeks))."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "topic",
+   "title": "The topic in one minute",
+   "toc": "Topic",
+   "blocks": [
+    "Dự báo bán lẻ học từ sổ bán hàng. Trong sổ ấy, số 0 có hai nghĩa: **không ai muốn mua**, hoặc **kệ đã hết hàng**. Mô hình học từ sổ này, rồi lại bị chấm điểm bằng chính sổ này.",
+    "Đề tài hỏi: **cách xử lý hai loại ngày ấy làm kết quả dự báo, và kết luận “mô hình nào tốt hơn”, thay đổi bao nhiêu?** Mỗi loại ngày thành một bài báo.",
+    {
+     "type": "compare",
+     "items": [
+      {
+       "blocks": [
+        {
+         "type": "h4",
+         "text": "Paper A: zero-sales days"
+        },
+        "Không ai mua, sổ ghi 0. Nhiều thước đo phải chia cho số bán; gặp số 0 thì các thư viện xử lý không giống nhau.",
+        "**Hỏi:** cùng một dự báo, chỉ đổi thư viện chấm, thì ARIMA, Prophet, LSTM còn hơn cách đoán đơn giản nhất không? Kết luận ấy lật khi nào?",
+        "**Dữ liệu:** [[M5]][^m5], [[VN1]][^vn1] và hai bộ bán thưa. Làm trước, vì dữ liệu có sẵn và chạy thử đã ra kết quả rõ."
+       ]
+      },
+      {
+       "blocks": [
+        {
+         "type": "h4",
+         "text": "Paper B: stockout days"
+        },
+        "Khách muốn mua nhưng kệ trống, sổ ghi thấp hơn nhu cầu. Có người bỏ hẳn những ngày này khỏi dữ liệu học.",
+        "**Hỏi:** nhập hàng theo mô hình học kiểu ấy thì tốn thêm bao nhiêu vì thừa hàng, thiếu hàng? Tốn vì còn ít ngày để học, hay vì bỏ trúng ngày bán chạy?",
+        "**Dữ liệu:** [[freshretailnet|FreshRetailNet-50K]][^frn], có ghi giờ hết hàng. Làm sau."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "why",
+   "title": "Why this topic",
+   "toc": "Why",
+   "blocks": [
+    "Năm hướng được chấm theo bốn tiêu chí, xếp theo thứ tự ưu tiên: ra được bài báo, dữ liệu dễ lấy, một mình làm xong trong một năm, rồi mới tới đóng góp khoa học.",
+    {
+     "type": "table",
+     "sheet": true,
+     "variants": [
+      "compact"
+     ],
+     "num": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "head": [
+      "Topic",
+      "Papers",
+      "Data",
+      "Solo, one year",
+      "Novelty"
+     ],
+     "rows": [
+      {
+       "hl": true,
+       "cells": [
+        "**Ngày bán 0 và ngày hết hàng (chọn)**",
+        {
+         "text": "6.7",
+         "value": "6.7"
+        },
+        {
+         "text": "7.7",
+         "value": "7.7"
+        },
+        {
+         "text": "7.0",
+         "value": "7.0"
+        },
+        {
+         "text": "5.8",
+         "value": "5.8"
+        }
+       ]
+      },
+      [
+       "Chỉ so cách tính của các thư viện",
+       {
+        "text": "5.2",
+        "value": "5.2"
+       },
+       {
+        "text": "9.0",
+        "value": "9.0"
+       },
+       {
+        "text": "8.0",
+        "value": "8.0"
+       },
+       {
+        "text": "4.3",
+        "value": "4.3"
+       }
+      ],
+      [
+       "Chỉ xử lý ngày hết hàng",
+       {
+        "text": "5.3",
+        "value": "5.3"
+       },
+       {
+        "text": "6.7",
+        "value": "6.7"
+       },
+       {
+        "text": "6.3",
+        "value": "6.3"
+       },
+       {
+        "text": "5.3",
+        "value": "5.3"
+       }
+      ],
+      [
+       "Kiểm lại thuật toán tìm nhóm hàng đem nhiều tiền (HUIM)",
+       {
+        "text": "4.3",
+        "value": "4.3"
+       },
+       {
+        "text": "6.7",
+        "value": "6.7"
+       },
+       {
+        "text": "6.5",
+        "value": "6.5"
+       },
+       {
+        "text": "5.3",
+        "value": "5.3"
+       }
+      ],
+      [
+       "Giữ nguyên đề tài đã đăng ký",
+       {
+        "text": "1.7",
+        "value": "1.7"
+       },
+       {
+        "text": "9.0",
+        "value": "9.0"
+       },
+       {
+        "text": "9.2",
+        "value": "9.2"
+       },
+       {
+        "text": "1.0",
+        "value": "1.0"
+       }
+      ]
+     ],
+     "caption": "Thang 0–10, trung bình ba lượt chấm riêng, cả ba đều do AI chấm; cột xếp theo thứ tự ưu tiên. Điểm là phán đoán, không phải số đo."
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**Ra bài:** hai câu hỏi đứng trên hai bộ dữ liệu khác nhau. Bài này trượt, bài kia vẫn nộp được.",
+      "**Dữ liệu:** bộ nào cũng tải miễn phí, không phải xin công ty nào.",
+      "**Một mình:** không phải dựng mô hình mới. Cả năm cần khoảng 470 giờ (ước đoán, từ 345 tới 645); làm 12–15 giờ mỗi tuần thì có khoảng 600 giờ, chưa trừ ôn thi, đồ án và môn kỳ sau.",
+      "**Đóng góp:** đề tài cũ chỉ so ba mô hình, việc này [đã có người làm](#others). Phần thêm trả lời câu chưa thấy ai đo: kết luận so sánh ấy phụ thuộc bao nhiêu vào cách xử lý số 0 và ngày hết hàng."
+     ]
+    },
+    {
+     "type": "details",
+     "id": "others",
+     "summary": "Why the others lost",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Topic",
+        "What stopped it"
+       ],
+       "rows": [
+        [
+         "Chỉ so cách tính của các thư viện",
+         "Dữ liệu dễ ngang đề tài cũ, nhưng chỉ chắc một bài. Hai bài nối tiếp đã có người công bố một phần trong năm 2026[^islam][^pyconformal]. Bài chắc ấy nay là bài A."
+        ],
+        [
+         "Chỉ xử lý ngày hết hàng",
+         "Cả hai bài đứng trên cùng một chương trình mô phỏng. Chỉnh mô phỏng cho khớp dữ liệu thật thì cái hại của việc bỏ ngày hết hàng tụt từ 16–36% còn 4–8%. Phần còn đứng được nay là bài B."
+        ],
+        [
+         "Kiểm lại thuật toán tìm nhóm hàng đem nhiều tiền",
+         "Phải bỏ hẳn tên đã đăng ký. Cách tìm mới chỉ thắng theo thước đo do chính nó đặt ra."
+        ],
+        [
+         "Giữ nguyên đề tài đã đăng ký",
+         "Dễ nhất, nhưng đã có bài so ARIMA với LSTM[^marik] và ARIMA với Prophet[^hasan] trên cùng dữ liệu M5."
+        ],
+        [
+         "[Kế hoạch 26 tuần cũ](thesis-compass.html): kết luận có lặp lại không",
+         "Chạy thử trên 1,000 chuỗi M5, so 24 cặp mô hình ở 3 giai đoạn, tức 72 phép so. Đổi giai đoạn kiểm tra thì không phép nào đổi người thắng một cách rõ ràng; đổi cách tính sMAPE thì 9 phép đổi (dự báo âm tính là 0)."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "paper-a",
+   "title": "Paper A: same forecasts, opposite verdicts",
+   "toc": "Paper A",
+   "blocks": [
+    "Hai người chấm cùng một dự báo, cùng ghi thước đo là [[sMAPE]], vẫn có thể chọn hai mô hình khác nhau. Chỗ lệch là ngày bán 0 mà cũng đoán 0: phép chia thành 0/0. Có thư viện tính ngày ấy là đoán đúng hoàn toàn (sai số 0%), có thư viện bỏ hẳn ngày ấy.",
+    {
+     "type": "viz",
+     "id": "viz-zero-day",
+     "label": "Interactive · illustrative numbers",
+     "title": "One zero-sales rule picks the winner",
+     "goal": "Đổi cách tính ngày “bán 0, đoán 0” rồi xem cách đoán nào thắng.",
+     "caption": "**Đoán lặp** lấy đúng số tuần trước, **Đoán 1** thì ngày nào cũng đoán 1. Sai số một ngày là độ lệch chia cho trung bình của số bán và số đoán. **Để ý:** từ 5 ngày bán 0 trở lên, chỉ đổi cách tính là đổi người thắng, dù hai dự báo giữ nguyên.",
+     "texts": {
+      "label": "Một tuần bán hàng, hai cách đoán, sai số từng ngày.",
+      "flip": "Cùng hai dự báo này, đổi cách tính là **đổi người thắng**.",
+      "same": "Ở tuần này, hai cách tính chọn cùng một người thắng."
+     },
+     "alt": "Tuần mẫu có 5 ngày bán 0: bán 0, 0, 3, 0, 0, 1, 0; Đoán lặp ra 0, 2, 0, 0, 0, 0, 1; Đoán 1 luôn ra 1. Nếu 0/0 tính là 0% thì sMAPE của Đoán lặp là 114.3%, của Đoán 1 là 157.1%: Đoán lặp thắng. Nếu bỏ ngày 0/0 thì Đoán lặp là 200.0%, Đoán 1 vẫn 157.1%: Đoán 1 thắng."
+    },
+    {
+     "type": "h3",
+     "id": "real-data",
+     "text": "On real data"
+    },
+    "Chín bản dự báo gồm bốn cách dựng ARIMA, một Prophet và bốn cách dựng LSTM, chạy trên 1,000 chuỗi M5; một chuỗi là số bán mỗi ngày của một mặt hàng ở một cửa hàng. Cả chín được so với [[Seasonal Naive]], cách đoán đơn giản nhất: lặp lại tuần trước. Dự báo giữ nguyên, chỉ đổi thư viện chấm.",
+    {
+     "type": "table",
+     "sheet": true,
+     "variants": [
+      "compact"
+     ],
+     "num": [
+      1,
+      2
+     ],
+     "head": [
+      "Library",
+      "sMAPE",
+      "MAPE"
+     ],
+     "rows": [
+      [
+       "gluonts",
+       "**9 / 9**",
+       "**9 / 9**"
+      ],
+      [
+       "utilsforecast",
+       "0 / 9",
+       "**9 / 9**"
+      ],
+      [
+       "neuralforecast",
+       "0 / 9",
+       "**9 / 9**"
+      ],
+      [
+       "darts",
+       "0 / 9",
+       "0 / 9"
+      ],
+      [
+       "sktime",
+       "0 / 9",
+       "0 / 9"
+      ],
+      [
+       "torchmetrics",
+       "0 / 9",
+       "0 / 9"
+      ],
+      [
+       "skforecast",
+       "0 / 9",
+       "—"
+      ],
+      [
+       "scikit-learn",
+       "—",
+       "0 / 9"
+      ]
+     ],
+     "caption": "Số bản dự báo **hơn** Seasonal Naive, trên tổng số 9; ô nào cũng có ý nghĩa thống kê, tính theo chuỗi, trên 3 giai đoạn 28 ngày. MAPE của sktime, torchmetrics, scikit-learn ra số khổng lồ vì chia cho một số gần 0. “—”: chưa thử hoặc không có hàm ấy. Phiên bản: gluonts 0.17.0, utilsforecast 0.2.17, neuralforecast 3.4.1, darts 0.48.1, sktime 1.3.0, torchmetrics 1.9.0, skforecast 0.28.0, scikit-learn 1.10.0."
+    },
+    "Cùng dự báo, cùng tên sMAPE: sáu thư viện nói cả chín bản **thua** cách đoán lặp, gluonts nói cả chín bản đều **hơn**. Bài báo chỉ ghi “sMAPE” thì người đọc không biết mình đang tin bên nào.",
+    {
+     "type": "h3",
+     "id": "when-flips",
+     "text": "When the verdict flips"
+    },
+    "Chín cách dựng ấy chạy trên ba bộ, so với hai cách đoán đơn giản: lặp lại kỳ vừa rồi và lặp lại cùng kỳ năm trước. Kiểu 0% nói mô hình thua trong **cả 54 lượt**. Vì nó lúc nào cũng nói thua, kết luận lật mỗi khi kiểu kia nói mô hình hơn: 27 trong 54 lượt.",
+    {
+     "type": "table",
+     "sheet": true,
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Dataset",
+      "Simple guess",
+      "WAPE, pooled",
+      "sMAPE, 0/0 as 0%",
+      "sMAPE, 0/0 dropped"
+     ],
+     "rows": [
+      [
+       "**M5**, 50% số 0",
+       "tuần trước",
+       "hơn 9",
+       "**thua 9**",
+       "hơn 9"
+      ],
+      [
+       "**M5**",
+       "cùng kỳ năm trước",
+       "hơn 9",
+       "**thua 9**",
+       "hơn 9"
+      ],
+      [
+       "**Car Parts**[^carparts], 80% số 0",
+       "tháng trước",
+       "thua 2, chưa rõ 7",
+       "**thua 9**",
+       "hơn 4, chưa rõ 5"
+      ],
+      [
+       "**Car Parts**",
+       "cùng tháng năm trước",
+       "hơn 2, thua 3, chưa rõ 4",
+       "**thua 9**",
+       "thua 6, chưa rõ 3"
+      ],
+      [
+       "**VN1**, 62% số 0",
+       "tuần trước",
+       "thua 5, chưa rõ 4",
+       "**thua 9**",
+       "thua 9"
+      ],
+      [
+       "**VN1**",
+       "cùng tuần năm trước",
+       "hơn 4, chưa rõ 5",
+       "**thua 9**",
+       "hơn 5, chưa rõ 4"
+      ]
+     ],
+     "caption": "Trong chín bản dự báo, bao nhiêu bản hơn hay thua cách đoán đơn giản một cách rõ ràng (khoảng tin cậy 95%, đã chỉnh cho chín phép so). Mỗi bộ 1,000 chuỗi, dự báo để nguyên; M5 theo ngày, Car Parts theo tháng, VN1 theo tuần. “Số 0” là tỉ lệ kỳ bán 0. [[WAPE]] gộp không vướng 0/0 nên dùng để đối chiếu."
+    },
+    "**Vì sao:** cách đoán đơn giản đoán trúng số 0 ở 33–64% số kỳ, nên kiểu 0% cho nó chừng ấy kỳ “đúng hoàn toàn”. Ba mô hình hiếm khi ra đúng số 0 nên không được hưởng.",
+    "**Phép thử dễ thấy nhất:** kỳ nào cũng đoán **bán 0**, một dự báo vô dụng. Kiểu 0% vẫn xếp nó trên cả chín bản, ở cả ba bộ. Trên M5, WAPE gộp nói ngược lại: chín bản hơn nó 22–25%. Vậy với hàng bán thưa, đừng dùng kiểu 0% để chọn mô hình.",
+    {
+     "type": "h3",
+     "id": "wape",
+     "text": "WAPE does not always settle it"
+    },
+    "Đổi sang WAPE thì phải hỏi hai câu. **Một:** gộp mọi mặt hàng rồi mới chia, hay chia từng mặt hàng rồi lấy trung bình? **Hai:** mặt hàng không bán được gì trong cả kỳ chấm (35.5% số chuỗi của VN1) thì bỏ hay tính? Ba thư viện dưới đây trả lời mỗi cái một kiểu, và xếp cùng bảy dự báo thành ba bảng khác nhau.",
+    {
+     "type": "viz",
+     "id": "viz-libraries",
+     "label": "Interactive · real forecasts",
+     "title": "One metric name, three league tables",
+     "goal": "Theo một đường từ trái sang phải để xem cùng một dự báo đổi hạng ra sao.",
+     "layout": [
+      "stage",
+      "ui",
+      "body"
+     ],
+     "body": [
+      {
+       "type": "defs",
+       "items": [
+        [
+         "torchmetrics",
+         "gộp mọi mặt hàng rồi mới chia: tổng độ lệch trên tổng số bán."
+        ],
+        [
+         "utilsforecast",
+         "chia riêng từng mặt hàng rồi lấy trung bình; mặt hàng không bán được gì trong kỳ thì bỏ."
+        ],
+        [
+         "darts",
+         "cũng chia riêng từng mặt hàng; mặt hàng không bán gì mà đoán đúng 0 thì tính là lỗi 0%, đoán khác 0 thì bỏ."
+        ]
+       ]
+      }
+     ],
+     "caption": "Đội 1–5 là năm đội thắng cuộc thi VN1[^vn1], chấm trên 15,053 chuỗi, 13 tuần; khi lấy trung bình, mặt hàng nào cũng nặng như nhau. **Để ý:** ở utilsforecast và darts, cả năm đội đều đứng sau cách đoán lặp lại tuần cuối. Đổi mốc sang lặp cùng tuần năm trước, một mốc yếu hơn, thì không đội nào còn thua.",
+     "alt": "Thứ hạng ở torchmetrics, utilsforecast, darts: Đội 1 là 2, 3, 4; Đội 2 là 4, 5, 6; Đội 3 là 3, 4, 5; Đội 4 là 5, 6, 3; Đội 5 là 1, 2, 2; đoán lặp tuần cuối là 6, 1, 1; trung bình 12 tuần là 7, 7, 7.",
+     "texts": {
+      "label": "Thứ hạng của bảy dự báo VN1 ở ba thư viện.",
+      "naive": "**Đoán lặp** là cách đơn giản nhất: tuần nào cũng đoán bằng tuần cuối đã biết. Nó đứng thứ 6 ở torchmetrics, đứng nhất ở hai thư viện kia.",
+      "four": "**Đội 4** đứng dưới các đội 1, 2, 3 ở utilsforecast, nhưng đứng trên cả ba ở darts."
+     }
+    },
+    {
+     "type": "h3",
+     "id": "a-delivers",
+     "text": "What paper A delivers"
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**Bảng đối chiếu** cách tám thư viện xử lý số 0: [[MAPE]] có 5 kiểu ở 7 thư viện, sMAPE có 2 kiểu. Kèm bộ test công khai để ai cũng chạy lại được.",
+      "**Lật khi nào, an toàn khi nào.** Với sMAPE, nhóm mặt hàng có dưới 20% ngày bán 0 chưa thấy cặp mô hình nào đảo rõ. Với MAPE thì vẫn đảo.",
+      "**Bao nhiêu bài giấu lựa chọn này.** Trong 57 bài dự báo bán lẻ đã soát, 26 bài chấm bằng sai số phần trăm. 12 trong 26 bài ấy không nói rõ cách tính, và chưa thấy bài nào ghi thư viện.",
+      "**Lời khuyên dùng được ngay:** ghi tên thư viện, phiên bản và cách tính ngày bán 0. Hàng bán thưa thì báo thêm WAPE gộp và [[RMSSE]], họ thước đo của cuộc thi M5[^hewamalage]. [[MASE]] chưa đủ: trên M5 nó không tách được chín bản khỏi cách đoán toàn số 0."
+     ]
+    },
+    "**Dữ liệu:** ba bộ đã thử, cộng một bộ bán lẻ chưa thử là [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii): hai năm giao dịch của một cửa hàng quà tặng trực tuyến (theo kết quả tìm kiếm). FreshRetailNet-50K làm đối chứng: bộ này rất ít ngày bán 0, nên đổi cách tính sMAPE thì kết luận phải đứng yên.",
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": "Pitfall · Two claims the paper cannot make",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**“ARIMA, Prophet, LSTM đổi ngôi cho nhau.”** Để nguyên dự báo, đổi cách tính sMAPE chưa đảo cặp nào trong 24 cặp giữa ba mô hình. Sửa số âm thành 0 thì đảo rõ 4 cặp, làm tròn thì 9 cặp.",
+        "**“Dữ liệu nào cũng lật.”** VN1 so với tuần trước không lật bản nào, dù luật viết trước chờ ít nhất 6 trong 9. Làm tròn dự báo về số nguyên cũng đổi câu trả lời: so với kỳ trước, M5 hết lật, Car Parts lật 8 trong 9. Bài phải báo cả hai mốc, cả bản để nguyên lẫn bản làm tròn."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "id": "a-prior",
+     "summary": "Closest published work, and what is left",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Work",
+        "What it already shows",
+        "What is left"
+       ],
+       "rows": [
+        [
+         "Kohyarnejadfard và Reavie, 12/2026[^kohyar]",
+         "Trên 59 chuỗi bán thưa, đổi từ MASE sang sMAPE thì 14 trong 17 mô hình đổi hạng. Có ghi rõ sMAPE bỏ các điểm 0/0",
+         "Đổi thước đo, chưa đổi cách tính của cùng một thước đo"
+        ],
+        [
+         "Islam và Mohammed, 2026[^islam]",
+         "Đổi cấp chấm từ tổng thị trường xuống từng khách thì một mô hình tụt từ hạng 2 trong 19 xuống 23 trong 25",
+         "Chưa so các thư viện"
+        ],
+        [
+         "Pohle và cộng sự, 12/2026[^pohle]",
+         "Chia lỗi của mô hình cho lỗi của mốc ở từng lần đoán rồi mới lấy trung bình thì mốc được lợi oan",
+         "Chưa so các thư viện"
+        ],
+        [
+         "Sreedhara và Vanschoren, 2024[^sreedhara]",
+         "Thấy hai công cụ AutoGluon và sktime tính RMSE khác nhau, nên không so thẳng hai bên",
+         "Chỉ nêu ra, chưa đo kết luận đổi bao nhiêu"
+        ],
+        [
+         "Salmanpour và cộng sự, 2024[^salman]",
+         "So 88 thành phần tính thước đo của Python, R, Matlab; kết luận MAPE khớp nhau",
+         "Dùng dữ liệu y khoa, không nói gì tới trường hợp số thật bằng 0"
+        ],
+        [
+         "Prestwich và cộng sự, 2013[^prestwich]",
+         "Hàng bán thưa làm hầu hết thước đo xếp hạng sai",
+         "Chưa đo trên thư viện thật"
+        ],
+        [
+         "Post, 2018[^post]; Tamm và cộng sự, 2022[^tamm]; Podobnik và Vrtovec, 2024[^podobnik]",
+         "Cùng tên thước đo, khác công cụ, khác kết quả: dịch máy, hệ gợi ý, phân đoạn ảnh",
+         "Chưa thấy ai làm cho dự báo bán lẻ"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "paper-b",
+   "title": "Paper B: what dropping stockout days costs",
+   "toc": "Paper B",
+   "blocks": [
+    "Ngày hết hàng, sổ ghi bán ít hơn số khách muốn mua. Có người bỏ hẳn những ngày ấy khỏi dữ liệu học; bài thắng cuộc thi VN2[^vn2] bỏ cả tuần có hết hàng. Chạy thử trên dữ liệu có ghi giờ hết hàng thật, chấm trên mọi ngày, thì lượt nào bỏ cũng **tốn hơn** để nguyên. Có hai lý do khả dĩ, và cách sửa khác hẳn nhau:",
+    {
+     "type": "compare",
+     "items": [
+      {
+       "blocks": [
+        {
+         "type": "h4",
+         "text": "Fewer days"
+        },
+        "Mô hình còn ít ngày để học. Nếu đúng vậy, chỉ cần lịch sử dài hơn là bỏ được."
+       ]
+      },
+      {
+       "blocks": [
+        {
+         "type": "h4",
+         "text": "The wrong days"
+        },
+        "Hàng hết vì đông khách, nên bỏ ngày ấy là bỏ trúng ngày bán chạy. Nếu đúng vậy, phải giữ lại hoặc [[imputation|lấp số]]."
+       ]
+      }
+     ]
+    },
+    "Bài B tách hai lý do bằng một phép đối chứng: bỏ **ngẫu nhiên** đúng bằng ấy ngày. Phần tốn thêm của phép bỏ ngẫu nhiên là do ít ngày; phần còn lại là do bỏ trúng ngày.",
+    {
+     "type": "viz",
+     "id": "viz-stockout",
+     "label": "Interactive · trial run on real stockout flags",
+     "title": "Where the extra cost comes from",
+     "goal": "Đổi cách chấm và mức đủ hàng rồi xem phần nào lúc nào cũng dương, phần nào đổi dấu.",
+     "caption": "Chi phí thừa, thiếu hàng tăng thêm khi bỏ ngày hết hàng, so với để nguyên; vạch mảnh là [[confidence-interval|khoảng tin cậy]] 95%, [[tau|mức đủ hàng]] là tỷ lệ số ngày muốn đủ hàng để bán. Khoảng 2,400 chuỗi FreshRetailNet[^frn-sample], học 60 ngày, chấm 30 ngày. Hai bản mã viết độc lập. **Để ý:** thanh “ít ngày để học” lúc nào cũng dương; thanh kia đổi dấu theo mô hình, theo bản mã và theo cách chấm.",
+     "texts": {
+      "label": "Chi phí tăng thêm khi bỏ ngày hết hàng, tách làm hai phần, sáu lượt chạy."
+     },
+     "alt": "Chấm trên mọi ngày, mức đủ hàng 0.9, phần do ít ngày và phần do bỏ trúng ngày: SES bản 1 +11.0% và +4.1%; ARIMA bản 2 +5.4% và +1.9%; LightGBM bản 1 +9.0% và +4.9%, bản 2 +5.6% và −1.5%; LSTM bản 1 +6.1% và +10.9%, bản 2 +5.9% và −3.6%. Chấm riêng ngày còn hàng: phần do ít ngày vẫn từ +4.4% đến +10.6%, phần do bỏ trúng ngày từ −7.3% đến +8.0%."
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**Phần “ít ngày” là thật:** dương ở cả 48 phép đo, gồm 24 phép trong hình và 24 phép chấm bằng nhu cầu ước lượng.",
+      "**Lịch sử dài có thể xoá phần này, tuỳ mô hình.** Thử trên 307 chuỗi M5, bỏ ngẫu nhiên 43% số ngày. Nhập đủ bán cho 9 trên 10 ngày đã qua: lịch sử 28 ngày thì tốn thêm 4.6%, lịch sử 365 ngày thì gần như hết (0.3%). Nhưng dùng [[SES]] thì lịch sử 365 ngày vẫn tốn thêm 3.5%.",
+      "**Phần “bỏ trúng ngày” chưa rõ:** cùng là LSTM mà bản này +10.9%, bản kia −3.6%. Chấm riêng ngày còn hàng thì hai bản mã còn nói ngược nhau: một bên bảo bỏ tốn hơn, bên kia bảo ngang hoặc rẻ hơn. Đây là chỗ bài B phải trả lời cho chắc."
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "warn",
+     "title": "Pitfall · “Less data is worse” is obvious",
+     "blocks": [
+      "Người phản biện sẽ nói vậy. Vì thế bài phải mở đầu bằng thứ chưa ai có: mất **bao nhiêu**, cần lịch sử **dài bao nhiêu** thì hết, và nhìn sổ bán hàng thế nào để biết trước mặt hàng nào mất nhiều."
+     ]
+    },
+    {
+     "type": "details",
+     "id": "b-prior",
+     "summary": "Closest published work, and what is left",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Work",
+        "What it already shows",
+        "What is left"
+       ],
+       "rows": [
+        [
+         "Bui, 11/2026[^bui]",
+         "So sáu luật nhập hàng, có luật bỏ ngày hết hàng. Chạy thêm LightGBM [[global-model|học chung]]: chỉ học ngày còn hàng thì tốn hơn để nguyên khoảng 3%, chấm trên mọi ngày",
+         "Không bỏ ngẫu nhiên cùng số ngày để đối chứng, nên chưa tách được hai lý do"
+        ],
+        [
+         "Ye và cộng sự, 10/2026[^ye]",
+         "Nêu cả hai cái hại: để nguyên thì học nhãn lệch, bỏ thì mất thông tin",
+         "Không đo từng phần"
+        ],
+        [
+         "Zhang và cộng sự, 10/2026[^zhang]",
+         "Bỏ ngày hết hàng khỏi dữ liệu học: chấm trên ngày còn hàng thì tốt hơn, chấm trên mọi ngày thì xấu hơn",
+         "Không đo chi phí nhập hàng, không có đối chứng bỏ ngẫu nhiên"
+        ],
+        [
+         "Ahn, 10/2026[^ahn]",
+         "Che ngày hết hàng trước khi đưa vào mô hình huấn luyện sẵn",
+         "Không có đối chứng bỏ ngẫu nhiên"
+        ],
+        [
+         "Pedregal và Trapero, 2024[^pedregal]",
+         "Hết hàng làm dự báo thấp dần khi mô hình học lại trên doanh số của chính nó",
+         "Không thử việc bỏ ngày hết hàng"
+        ],
+        [
+         "Chen và cộng sự, 2/2026[^chen]",
+         "Ở việc cấp máy chủ cho AI: chứng minh bỏ qua những lần thiếu thì ước lượng nhu cầu bị thấp",
+         "Không phải bán lẻ, không đo phần do ít dữ liệu"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "models",
+   "title": "Which models to run",
+   "toc": "Models",
+   "blocks": [
+    "ARIMA, Prophet và LSTM **chưa phải bộ phù hợp nhất**. Bộ này thiếu loại mô hình mà bài bán lẻ gần đây dùng nhiều nhất; còn Prophet thua cả một phép trung bình đơn giản là [[SES]]. Nên giữ ARIMA và LSTM, thêm LightGBM và Chronos-2, và chỉ để Prophet làm [[baseline|mốc]]. Ở cột Cost vs SES, số âm là rẻ hơn SES, số dương là tốn hơn.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "compact",
+      "stack"
+     ],
+     "head": [
+      "Model",
+      "Role",
+      "Cost vs SES",
+      "CPU, 1,000 series"
+     ],
+     "rows": [
+      [
+       "**[[LightGBM]]**, học chung",
+       "**Thêm.** Loại mô hình mà bài bán lẻ gần đây hay có nhất",
+       "−3.6% [−5.5; −2.0]",
+       "1.8 s"
+      ],
+      [
+       "**[[LSTM]]**, học chung",
+       "**Giữ.** Đại diện học sâu, một mô hình học từ mọi mặt hàng",
+       "−2.7% [−3.9; −1.5]",
+       "2.4 s"
+      ],
+      [
+       "**[[ARIMA]]**",
+       "**Giữ.** Đại diện thống kê",
+       "−0.6% [−1.9; +0.6]",
+       "203 s"
+      ],
+      {
+       "hl": true,
+       "cells": [
+        "**[[SES]]**",
+        "Mốc đơn giản mà mô hình nào cũng phải thắng",
+        "0%",
+        "0.01 s"
+       ]
+      },
+      [
+       "**[[Prophet]]**",
+       "**Chỉ làm mốc**, vì đã có trong tên đề tài",
+       "+5.2% [+2.2; +8.7]",
+       "46 s"
+      ],
+      [
+       "**[[Seasonal Naive]]**",
+       "Mức sàn",
+       "+11.1% [+8.8; +13.4]",
+       "—"
+      ],
+      [
+       "**[[Chronos-2]]**",
+       "**Thêm.** Đại diện mô hình huấn luyện sẵn",
+       "chưa đo",
+       "12–13 s/ngày"
+      ]
+     ],
+     "caption": "Chi phí thừa, thiếu hàng so với SES ở mức đủ hàng 0.9; ngoặc vuông là khoảng tin cậy 95%. Chạy thử trên 100 chuỗi bán đều của M5, hết hàng giả lập, mô hình nào cũng lấp ngày hết hàng. CPU là số giây cho một lần học 1,000 chuỗi trên một nhân, tính từ mẫu nhỏ: ARIMA, Prophet đo trên 60 chuỗi rồi nhân lên, LSTM học 200 bước. Chronos-2 không phải học, tính theo mỗi ngày phải dự báo."
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**LightGBM và LSTM rẻ hơn SES rõ rệt.** ARIMA chỉ ngang SES. Prophet tốn hơn SES.",
+      "**Bài nào chạy gì:** bài A chạy ARIMA, Prophet, LSTM và Chronos-2; bài B chạy ARIMA, LightGBM, LSTM và Chronos-2. SES và Seasonal Naive làm mốc ở cả hai.",
+      "**Vẫn giữ Prophet** ở bài A vì tên đề tài đã có nó, và người đọc cần biết kết luận quen thuộc về nó có đứng được không.",
+      "**Máy cá nhân chạy được.** Một thí nghiệm mẫu 1,000 chuỗi, bảy mô hình tốn khoảng 19–40 giờ CPU. Mỗi lần học thì ARIMA lâu nhất, vì phải dò bậc cho từng mặt hàng."
+     ]
+    },
+    {
+     "type": "chart",
+     "chart": "bar",
+     "horizontal": true,
+     "title": "Models in 12 recent retail forecasting papers",
+     "highlight": "ARIMA, Prophet, LSTM only",
+     "columns": [
+      "Model family",
+      "Papers"
+     ],
+     "rows": [
+      [
+       "LightGBM, XGBoost",
+       10
+      ],
+      [
+       "Pre-trained models",
+       6
+      ],
+      [
+       "ARIMA family",
+       5
+      ],
+      [
+       "LSTM, DeepAR",
+       5
+      ],
+      [
+       "Prophet",
+       3
+      ],
+      [
+       "ARIMA, Prophet, LSTM only",
+       0
+      ]
+     ],
+     "caption": "Mười hai bài năm 2025–2026 đã mở ra đọc, về bán lẻ hoặc bán thưa, chọn theo tiện chứ không phải tổng quan. Một bài có thể dùng nhiều loại. Không bài nào chỉ dùng đúng bộ ba đã đăng ký."
+    },
+    {
+     "type": "details",
+     "id": "test-rules",
+     "summary": "Rules to fix before running",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**Viết luật chấm trước, lưu trên Git, rồi mới xem kết quả.** Luật gồm: thước đo nào, thế nào là lật, so những cặp nào, ngưỡng dừng.",
+        "**Chấm trên nhiều giai đoạn không chồng nhau.** M5: ít nhất 12 giai đoạn, mỗi giai đoạn 28 ngày, khoảng tin cậy tính trên các giai đoạn. Bộ ngắn hơn thì ghi rõ chấm được mấy giai đoạn; FreshRetailNet-50K chỉ có 90 ngày.",
+        "**Hai cách dựng LSTM, mỗi cách ít nhất ba seed.** Chạy thử cho thấy đổi cách dựng LSTM là đổi luôn bên thắng giữa nó và ARIMA.",
+        "**Chừa một phần dữ liệu cho lần chạy cuối.** Vừa tải FreshRetailNet-50K về là chia ngay: 5,000 chuỗi cho cổng B, một phần khác khoá lại tới lần chạy cuối.",
+        "**Kiểm rò rỉ:** sửa số bán của tương lai rồi chạy lại; dự báo mà đổi theo là mô hình đã nhìn trộm."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "plan",
+   "title": "Twelve-month plan",
+   "toc": "Plan",
+   "blocks": [
+    "Bài A làm trước, nhắm hội nghị SMC ở TP.HCM. Bài B làm sau, nhắm hội nghị KSE. Cả hai viết bằng tiếng Anh, thường 6 trang (xem lại trên trang hội nghị). Luận văn viết từ tháng 7. Lịch tính cho một người, 12–15 giờ mỗi tuần.",
+    {
+     "type": "viz",
+     "id": "viz-plan",
+     "label": "Interactive",
+     "title": "One year on one page",
+     "goal": "Đổi câu trả lời của hai hội nghị để xem lịch đổi ra sao khi một bài bị từ chối.",
+     "layout": [
+      "ui",
+      "stage"
+     ],
+     "caption": "Khối có nền là việc phải làm, khung đứt là lúc chờ phản biện, hàng chữ đậm là hạn nộp hoặc lúc xét có làm tiếp không. Ngày của SMC là của kỳ 2027 đã công bố, ngày của KSE lấy theo kỳ 2026. **Để ý:** bài bị từ chối thì sửa trong hai tuần rồi nộp ngay nơi khác, vì sau tháng 9 không còn hội nghị nào kịp báo kết quả trước khi bảo vệ.",
+     "alt": [
+      {
+       "type": "ul",
+       "items": [
+        "**Bài A:** 28/12–24/1 viết bộ test cho số 0, chấm lại M5, thử bộ bán lẻ mới; 31/1 xét cổng A; 1–14/2 nghỉ Tết; 15/2–4/4 chạy mẫu lớn, soát 50 bài, viết nháp, sửa theo góp ý; 8/4 nộp SMC; 30/5 có kết quả. Đậu thì gửi bản cuối trước 15/7 và đi họp 6–10/10. Trượt thì sửa trong hai tuần rồi nộp FDSE hoặc MIWAI.",
+        "**Bài B:** nửa đầu tháng 1 tải và mở thử dữ liệu có cờ hết hàng; 12–25/4 thử và xét cổng B; tới 11/7 chạy thí nghiệm chính và viết; 15/7 nộp KSE; đầu tháng 9 có kết quả. Trượt thì sửa, nhưng chỉ còn RIVF, SOICT, và chỉ kịp nếu họ lùi hạn như năm 2026.",
+        "**Luận văn:** tuần đầu hỏi người hướng dẫn và khoa; tháng 7–8 viết chương 1–4; tháng 9–10 viết chương 5 và hoàn chỉnh; tháng 11 nộp quyển; tháng 12 bảo vệ."
+       ]
+      }
+     ],
+     "texts": {
+      "colA": "Bài A",
+      "colB": "Bài B",
+      "colT": "Luận văn",
+      "tet": "Nghỉ Tết",
+      "a1": "Bộ test số 0, chấm lại M5, thử bộ mới",
+      "gateA": "Cổng A · 31/1",
+      "a2": "Chạy mẫu lớn, soát bài, viết nháp",
+      "a3": "Sửa theo góp ý",
+      "sendA": "Nộp SMC · 8/4",
+      "waitA": "Chờ kết quả, báo ngày 30/5",
+      "aYes": "Bản cuối",
+      "aFinal": "Gửi · 15/7",
+      "aMeet": "Họp · 6–10/10",
+      "aNo": "Sửa bài",
+      "aNext": "Nộp FDSE hoặc MIWAI, chờ kết quả",
+      "aLast": "Sửa, nộp lại",
+      "waitLast": "Chờ kết quả",
+      "b1": "Tải dữ liệu",
+      "b2": "Chạy thử",
+      "gateB": "Cổng B · 25/4",
+      "b3": "Thí nghiệm chính, viết nháp, sửa theo góp ý",
+      "sendB": "Nộp KSE · 15/7",
+      "waitB": "Chờ kết quả, báo đầu tháng 9",
+      "bYes": "Bản cuối",
+      "bNo": "Sửa bài",
+      "bWait": "Nộp RIVF, SOICT nếu lùi hạn",
+      "ask": "Hỏi thầy cô",
+      "t1": "Viết chương 1–4",
+      "t2": "Viết chương 5, hoàn chỉnh cả quyển",
+      "t3": "Sửa lần cuối, nộp quyển",
+      "defend": "Bảo vệ"
+     }
+    },
+    {
+     "type": "h3",
+     "id": "first-weeks",
+     "text": "The first five weeks"
+    },
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "stack"
+     ],
+     "head": [
+      "Week",
+      "Do",
+      "Done when"
+     ],
+     "rows": [
+      [
+       "28/12–3/1",
+       "Hỏi các câu dưới đây. Tải [M5](https://zenodo.org/records/12636070), [VN1](https://zenodo.org/records/23265413) và [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K)",
+       "Email đã gửi. In ra được số dòng, tên cột, tỷ lệ giờ hết hàng"
+      ],
+      [
+       "4–10/1",
+       "Ghim phiên bản tám thư viện. Viết các tình huống có số 0, chạy qua từng thư viện",
+       "Một lệnh in ra bảng: thư viện nào trả về số nào"
+      ],
+      [
+       "11–17/1",
+       "Viết sẵn [luật chấm](#test-rules), lưu trên Git. Chạy lại chín bản dự báo trên 1,000 chuỗi M5 rồi mới chấm",
+       "Ra lại đúng 0/9 và 9/9 như [bảng thư viện](#real-data)"
+      ],
+      [
+       "18–24/1",
+       "Chạy đúng chín cách dựng ấy và cách đoán lặp trên 1,000 mặt hàng của UCI Online Retail II, số bán theo ngày",
+       "Bảng ghi bản nào đổi kết luận, kèm khoảng tin cậy"
+      ],
+      [
+       "25–31/1",
+       "Đọc trọn hai bài của Kolassa ([2023](https://ideas.repec.org/a/for/ijafaa/y2023i69p13-16.html), [2026](https://doi.org/10.3390/forecast8020024)), viết dàn ý một trang, xét [cổng A](#stop)",
+       "Dàn ý đã gửi người hướng dẫn"
+      ]
+     ]
+    },
+    "**Hỏi người hướng dẫn trước:** có đồng ý thêm vế vào tên và làm hai bài này không, có đọc được bản nháp trong tháng 3 không? Rồi hỏi khoa, **câu đầu quan trọng nhất**:",
+    {
+     "type": "ol",
+     "items": [
+      "Bài báo được tính từ lúc **được nhận**, hay phải **đã xuất bản**? Có bắt buộc danh mục nào không?",
+      "Tới hạn mà chưa có bài nào được nhận thì có được bảo vệ không?",
+      "Thêm một vế vào tên đề tài có phải làm thủ tục không?",
+      "Hạn nộp quyển, lịch thi và lịch học kỳ sau?",
+      "Khoa có hỗ trợ phí hội nghị không?",
+      "Ai giới thiệu được để đăng bản thảo lên arXiv? Người chưa có bài phải có một tác giả trong ngành bảo lãnh[^arxiv-rule]."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "odds",
+     "text": "How many papers to expect"
+    },
+    "Trông vào **một** bài. Hai bài là có thể. Từ ba bài trở lên thì không, vì kế hoạch chỉ đủ giờ cho hai.",
+    {
+     "type": "table",
+     "sheet": true,
+     "variants": [
+      "compact"
+     ],
+     "num": [
+      1,
+      2
+     ],
+     "head": [
+      "Scenario",
+      "At least one",
+      "At least two"
+     ],
+     "rows": [
+      [
+       "Viết chậm, bài còn yếu",
+       "37%",
+       "2%"
+      ],
+      {
+       "hl": true,
+       "cells": [
+        "**Vừa sức**",
+        "**75%**",
+        "**23%**"
+       ]
+      },
+      [
+       "Vừa sức, không hội nghị nào lùi hạn",
+       "65%",
+       "15%"
+      ],
+      [
+       "Viết nhanh, bài chắc",
+       "90%",
+       "43%"
+      ]
+     ],
+     "caption": "Khả năng được nhận trước 1/11/2027, mô phỏng từ tỷ lệ nhận gần nhất của từng hội nghị. Chất lượng bài, tốc độ viết, khả năng lùi hạn và tỷ lệ nhận của RIVF là số tự ước, không phải số đo. Đổi ngẫu nhiên các số ấy quanh mức vừa sức: 80% lượt chạy cho ít nhất một bài 59–82%, từ hai bài 11–31%."
+    },
+    {
+     "type": "ul",
+     "items": [
+      "**Trượt thì sửa trong hai tuần rồi nộp ngay.** Nộp mỗi bài một lần rồi thôi thì khả năng tụt từ 75% xuống 47%.",
+      "**Khoa đòi bài đã xuất bản** thì khó, chỉ còn khoảng 26%. Bài SMC họp tháng 10 nhưng kỳ 2023 tới [29/1 năm sau](https://ieeexplore.ieee.org/document/10394500/) mới lên IEEE Xplore (theo kết quả tìm kiếm), nên gần như chỉ FDSE ở Huế kịp tháng 12.",
+      "**Bài A yếu hơn dự kiến**, chỉ ngang bài B, thì còn 67%.",
+      "**Bỏ SMC để đỡ tốn** thì còn 67%. Phí SMC năm 2026 là 950–1,275 USD, chưa gồm đi lại.",
+      "**Bài B chỉ có một lượt nộp chắc chắn** là KSE."
+     ]
+    },
+    {
+     "type": "h3",
+     "id": "stop",
+     "text": "When to stop or switch"
+    },
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "stack"
+     ],
+     "head": [
+      "When",
+      "Must be true",
+      "If not"
+     ],
+     "rows": [
+      [
+       "**31/1** · Cổng A",
+       "Chấm lại M5 ra đúng như bảng ở mục Paper A. Trên UCI Online Retail II, so với cách lặp tuần trước, hai cách tính sMAPE nói ngược nhau ở ít nhất 3 trong 9 bản dự báo (M5 là 9, Car Parts là 4, VN1 là 0)",
+       "Không bỏ bài A, chỉ thu hẹp: bảng đối chiếu thư viện và ba bộ đã thử. Nộp FDSE thay cho SMC"
+      ],
+      [
+       "**15/2**",
+       "Biết chắc trả được phí SMC",
+       "Bỏ SMC, nhắm hội nghị FDSE ở Huế, hạn 25/6"
+      ],
+      [
+       "**14/3**",
+       "Bài A đã viết đủ các mục. Từ 15/2 làm được ít nhất 10 giờ mỗi tuần",
+       "Bỏ hạn SMC 8/4, nhắm FDSE. Thiếu giờ thì bỏ luôn bài B"
+      ],
+      [
+       "**25/4** · Cổng B",
+       "Trên 5,000 chuỗi của bản gốc, mức đủ hàng 0.9, ở cả hai cách chấm: bỏ ngẫu nhiên tốn hơn để nguyên, cận dưới của khoảng tin cậy từ 2 điểm phần trăm trở lên, ở hai trong ba mô hình ARIMA, LightGBM, LSTM",
+       "Dừng bài B, làm bài dự phòng"
+      ],
+      [
+       "**20/6**",
+       "SMC đã báo kết quả",
+       "Giữ bài A lại, không nộp nơi khác. SMC từ chối sau 25/6 thì còn MIWAI và vòng hai của FDSE"
+      ],
+      [
+       "**1/8**",
+       "Xong chương 1–2 của luận văn",
+       "Ngừng mọi bài mới"
+      ],
+      [
+       "**Mỗi tháng**",
+       "Chưa có bài nào so từ hai thư viện trên cùng dự báo và báo kết luận lật vì ngày bán 0; chưa có bài nào bỏ ngẫu nhiên để đối chứng",
+       "Dồn sang bài còn lại"
+      ]
+     ],
+     "caption": "Ngưỡng của hai cổng phải viết ra và lưu trên Git trước khi chạy. Ở cổng A chỉ thu hẹp, vì bỏ hẳn bài A thì khả năng có bài tụt từ 75% còn khoảng 40%. Mẫu thử đã đạt cổng B; cổng này chỉ kiểm xem bản gốc có giống mẫu không. **Bài dự phòng:** nhiều thư viện dự báo cho sẵn mức nhập hàng để đủ bán trong 95% số ngày; bài này đo xem mức ấy ở các thư viện lệch nhau bao nhiêu, và lệch thì tốn thêm bao nhiêu."
+    },
+    {
+     "type": "details",
+     "summary": "Where to submit, and what it costs",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Venue",
+        "Deadline",
+        "Decision",
+        "Acceptance",
+        "Fee"
+       ],
+       "rows": [
+        [
+         "**[IEEE SMC 2027](https://ieee-smc2027.org/)**, TP.HCM",
+         "8/4",
+         "30/5",
+         "49% (2026)",
+         "950–1,275 USD (2026)"
+        ],
+        [
+         "**[FDSE 2027](https://www.thefdse.org/)**, Huế",
+         "25/6; vòng hai 1/8",
+         "25/8; vòng hai 15/9",
+         "26% (2026)",
+         "400 USD (2023)"
+        ],
+        [
+         "**[KSE](https://kse2026.kse-conferences.org/)**",
+         "15/7, lùi tới 3/8 (2026)",
+         "5/9 (2026)",
+         "47% (2025)",
+         "Sinh viên 210–290 USD (2025)"
+        ],
+        [
+         "**[MIWAI](https://miwai26.miwai.org/)**, trực tuyến",
+         "8/7 (2026)",
+         "1/8 (2026)",
+         "37.5% (2026)",
+         "350 USD (2026)"
+        ],
+        [
+         "**[ISDS](https://isds.ctu.edu.vn/2026/author/submissions)**, ĐH Cần Thơ",
+         "30/7, lùi tới 14/8 (2026)",
+         "7/9 (2026)",
+         "38% (2025)",
+         "250 USD nếu vào Springer, 100 USD nếu vào tạp chí của trường (2026)"
+        ],
+        [
+         "**[RIVF](https://rivf2026.org/call-for-papers.html)**",
+         "31/8, lùi tới 15/9 (2026)",
+         "18–20/10 (2026)",
+         "không công bố",
+         "Sinh viên 150 USD (2026)"
+        ],
+        [
+         "**[SOICT](https://soict.org/call-for-papers/)**",
+         "9/9, lùi tới 20/9 (2026)",
+         "12/10 (2026)",
+         "48%, bỏ poster còn 32% (2026)",
+         "550 USD (2026)"
+        ]
+       ],
+       "caption": "Ngày, tỷ lệ nhận và phí mới thấy qua tìm kiếm, chưa mở được trang chính thức: xem lại trước khi nộp. Ngày ghi (2026) là của kỳ trước; kỳ 2027 chưa công bố."
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Đừng nộp trùng.** SMC mà lùi hạn thì cũng lùi ngày báo: hai kỳ gần nhất tới 28–29/6, sau hạn 25/6 của FDSE. Chưa có kết quả SMC thì không nộp bài A nơi khác; lúc ấy còn MIWAI và vòng hai của FDSE.",
+        "**Hai hạn đè nhau** vào 15/7: bản cuối của SMC và hạn KSE.",
+        "**Ngoài bảng:** tạp chí ECTI-CIT không thu phí, hợp để dự phòng; phản biện khoảng 15 tuần theo một trang thống kê bên ngoài."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "limits",
+   "title": "What is still uncertain",
+   "toc": "Uncertain",
+   "blocks": [
+    {
+     "type": "ul",
+     "items": [
+      "**Mọi con số ở đây là chạy thử.** Phải chạy lại trên mẫu lớn hơn, với luật chấm viết sẵn, rồi mới đưa vào bài báo.",
+      "**Câu hỏi của bài A đã đổi sau khi xem VN1.** Ban đầu bài hỏi kết luận “có lật không”; VN1 so với tuần trước không lật bản nào, nên câu hỏi thành “lật khi nào”. Câu hỏi sửa sau khi xem số thì phải thử lại trên bộ chưa đụng tới, vì vậy cổng A dùng UCI Online Retail II.",
+      "**Tính mới chưa chắc tuyệt đối.** Đã tìm trên arXiv, Zenodo và web, chưa tìm ở Scopus, IEEE Xplore, Google Scholar. Theo kết quả tìm kiếm, hai dự án mã nguồn mở đã bàn chuyện các thư viện tính 0/0 khác nhau ([một](https://github.com/databricks-industry-solutions/many-model-forecasting/pull/237), [hai](https://github.com/xarray-contrib/xskillscore/pull/492)). Vì vậy làm bài A trước, và mỗi tháng tìm lại một lần.",
+      "**Ba bài phải đọc trọn trước khi viết**, vì mới thấy qua tìm kiếm, chưa mở được bản gốc. Trước bài A: hai bài của Kolassa về số 0 trong MAPE ([2023](https://ideas.repec.org/a/for/ijafaa/y2023i69p13-16.html)) và sMAPE ([2026](https://doi.org/10.3390/forecast8020024)). Trước bài B: {en|Demand Hidden by Stockouts} (Sustainability, 7/2026), dùng cùng bộ dữ liệu.",
+      "**Chưa hỏi khoa** hai câu: thêm vế có phải làm thủ tục không, và bài báo tính từ lúc nào. Không cho thêm vế thì giữ tên cũ, hai bài vẫn làm như trên.",
+      "**Bản gốc FreshRetailNet-50K chưa mở thử**, nên tải về là phải mở ngay. Số của bài B lấy từ mẫu 2,500 chuỗi do người khác trích lại[^frn-sample].",
+      "**12–15 giờ mỗi tuần là giả định.** Căng nhất là 15/2–14/3. Kịp hạn SMC 8/4 khoảng 60%; vướng ôn thi thì còn khoảng 40%. Thiếu giờ thì soát ít bài hơn; dưới 10 giờ mỗi tuần thì bỏ bài B."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "How the decision was made",
+     "blocks": [
+      "Nhiều lượt AI thay nhau bảo vệ, phản biện chéo và chấm. Ba lượt làm giám khảo, chấm riêng, và cùng chọn phương án này. Sau đó bốn lượt nữa chỉ tìm cách phá bản đã chọn, rồi năm lượt soát lại trang này. Ý nào cũng phải kèm bài báo đã mở hoặc phép thử đã chạy.",
+      "Đây không phải hội đồng khoa học. Điểm số, phần soát 57 bài bán lẻ và các ước lượng giờ làm cần người trong ngành xem lại."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "sources",
+   "title": "Sources",
+   "toc": "Sources",
+   "blocks": [
+    {
+     "type": "refs",
+     "items": [
+      [
+       "m5",
+       "Makridakis, S., Spiliotis, E., Assimakopoulos, V. (2022). {en|[M5 accuracy competition: Results, findings, and conclusions](https://doi.org/10.1016/j.ijforecast.2021.11.013)}."
+      ],
+      [
+       "vn1",
+       "Vandeput, N. (2026). {en|[VN1 Forecasting – Accuracy Challenge](https://zenodo.org/records/23265413)}. Dữ liệu và dự báo của năm bài thắng cuộc, CC BY 4.0."
+      ],
+      [
+       "frn",
+       "Wang, Y., et al. (2025). {en|[FreshRetailNet-50K: A Stockout-Annotated Censored Demand Dataset for Latent Demand Recovery and Forecasting in Fresh Retail](https://arxiv.org/abs/2505.16319)}. Dữ liệu: [Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K), CC BY 4.0."
+      ],
+      [
+       "islam",
+       "Islam, M. R., Mohammed, W. (2026). {en|[Evaluation Choices Decide the Forecasting Leaderboard: Evidence from a Production Marketplace Panel](https://arxiv.org/abs/2609.27867)}."
+      ],
+      [
+       "pyconformal",
+       "Manokhin, V. (2026). {en|[pyconformal: Exact and Fast Conformal Prediction for Tabular Data and Time Series](https://arxiv.org/abs/2611.36063)}."
+      ],
+      [
+       "marik",
+       "Marik, S., Saha, S., Chatterjee, G. (2026). {en|[Beyond Accuracy: Evaluating Forecasting Models by Multi-Echelon Inventory Cost](https://arxiv.org/abs/2603.16815)}."
+      ],
+      [
+       "hasan",
+       "Hasan, M. R., Kabir, M. A., Shuvro, R. A., Das, P. (2022). {en|[A Comparative Study on Forecasting of Retail Sales](https://arxiv.org/abs/2203.06848)}."
+      ],
+      [
+       "carparts",
+       "Godahewa, R., Bergmeir, C., Webb, G., Hyndman, R., Montero-Manso, P. (2020). {en|[Car Parts Dataset (without Missing Values)](https://zenodo.org/records/4656021)}. Doanh số theo tháng của 2,674 phụ tùng ô tô, CC BY 4.0."
+      ],
+      [
+       "hewamalage",
+       "Hewamalage, H., Montero-Manso, P., Bergmeir, C., Hyndman, R. J. (2021). {en|[A Look at the Evaluation Setup of the M5 Forecasting Competition](https://arxiv.org/abs/2108.03588)}."
+      ],
+      [
+       "kohyar",
+       "Kohyarnejadfard, I., Reavie, V. (2026). {en|[Cost-Aware Benchmarking of Local, Global, and Foundation Models for Time Series Forecasting](https://arxiv.org/abs/2612.08361)}."
+      ],
+      [
+       "pohle",
+       "Pohle, M.-O., Resin, J., Lerch, S., Bracher, J. (2026). {en|[Average first, then normalise: Pitfalls of relative scores in forecast evaluation](https://arxiv.org/abs/2612.07524)}."
+      ],
+      [
+       "sreedhara",
+       "Sreedhara, A. T., Vanschoren, J. (2024). {en|[Can time series forecasting be automated? A benchmark and analysis](https://arxiv.org/abs/2407.16445)}."
+      ],
+      [
+       "salman",
+       "Salmanpour, M. R., et al. (2024). {en|[Machine Learning Evaluation Metric Discrepancies across Programming Languages and Their Components: Need for Standardization](https://arxiv.org/abs/2411.12032)}."
+      ],
+      [
+       "prestwich",
+       "Prestwich, S. D., Rossi, R., Tarim, S. A., Hnich, B. (2013). {en|[Mean-Based Error Measures for Intermittent Demand Forecasting](https://arxiv.org/abs/1310.5663)}."
+      ],
+      [
+       "post",
+       "Post, M. (2018). {en|[A Call for Clarity in Reporting BLEU Scores](https://arxiv.org/abs/1804.08771)}."
+      ],
+      [
+       "tamm",
+       "Tamm, Y.-M., Damdinov, R., Vasilev, A. (2022). {en|[Quality Metrics in Recommender Systems: Do We Calculate Metrics Consistently?](https://arxiv.org/abs/2206.12858)}."
+      ],
+      [
+       "podobnik",
+       "Podobnik, G., Vrtovec, T. (2024). {en|[Understanding implementation pitfalls of distance-based metrics for image segmentation](https://arxiv.org/abs/2410.02630)}."
+      ],
+      [
+       "vn2",
+       "Szabłowski, B. (2026). {en|[One Global Model, Many Behaviors: Stockout-Aware Feature Engineering and Dynamic Scaling… (VN2 Winner Report)](https://arxiv.org/abs/2601.18919)}."
+      ],
+      [
+       "frn-sample",
+       "Ramdhani, M. T., Halim, E. (2026). {en|[FreshRetailNet-50K sample and simulation notebook for daily fresh-produce ordering](https://zenodo.org/records/23680069)}. Mẫu 2,500 chuỗi có cờ hết hàng theo giờ."
+      ],
+      [
+       "bui",
+       "Bui, T. H. (2026). {en|[Choosing a perishable ordering rule when sales are censored](https://zenodo.org/records/24454669)}. Gói mã của bản thảo, chưa đăng chính thức."
+      ],
+      [
+       "ye",
+       "Ye, Z., Wei, J., Song, T., Chen, C., Ma, G. (2026). {en|[A Deep Learning Framework for Quantile Demand Forecasting in E-commerce with Doubly Censored Data](https://arxiv.org/abs/2610.40138)}."
+      ],
+      [
+       "zhang",
+       "Zhang, J., et al. (2026). {en|[Stockout history and training label selection in probabilistic retail sales forecasting](https://zenodo.org/records/23643540)}. Gói mã của bản thảo, chưa đăng chính thức."
+      ],
+      [
+       "ahn",
+       "Ahn, S. (2026). {en|[Forecasting for perishable replenishment under demand censoring: an evaluation of time series foundation models](https://zenodo.org/records/23754720)}. Gói mã của bản thảo, chưa đăng chính thức."
+      ],
+      [
+       "pedregal",
+       "Pedregal, D. J., Trapero, J. R. (2024). {en|[Censored Data Forecasting: Applying Tobit Exponential Smoothing with Time Aggregation](https://arxiv.org/abs/2409.05412)}."
+      ],
+      [
+       "chen",
+       "Chen, Y., Huang, R., Liu, C. (2026). {en|[Decision Support under Prediction-Induced Censoring](https://arxiv.org/abs/2602.18031)}."
+      ],
+      [
+       "arxiv-rule",
+       "Wang, W. (2026). {en|[The Hidden Costs of Gatekeeping in Open Science: Quasi-Experimental Evidence from arXiv's Endorsement Policy Tightening](https://arxiv.org/abs/2610.33980)}."
+      ]
+     ]
+    },
+    "Đọc thêm trên trang này: [Thesis Topic Selector](../masters-degree/thesis-topic-selector/thesis-topic-selector.html), [Thesis Compass](thesis-compass.html)."
+   ]
+  }
+ ]
+}

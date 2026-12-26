@@ -223,6 +223,18 @@ window.HUB = {
       keywords: 'la bàn kế hoạch luận văn lộ trình chuỗi thời gian dự báo bán lẻ M5 seed pilot hội đồng rủi ro'
     },
     {
+      section: 'master-thesis',
+      href: 'pages/thesis-decision.html',
+      key: 'n',
+      kind: 'Report',
+      title: 'Thesis Decision Report',
+      short: 'Decision Report',
+      hint: 'Đề tài và kế hoạch',
+      desc: 'Báo cáo chốt đề tài luận văn: chọn đề tài nào và vì sao, bộ mô hình nên dùng, kế hoạch 12 tháng, khi nào thì dừng, kèm số liệu chạy thử.',
+      tags: ['Forecasting', 'Research design', 'Thesis plan'],
+      keywords: 'báo cáo quyết định chốt đề tài luận văn bán lẻ ngày bán 0 ngày hết hàng stockout sMAPE WAPE ARIMA Prophet LSTM LightGBM M5 VN1 FreshRetailNet kế hoạch 12 tháng bài báo hội nghị'
+    },
+    {
       section: 'tools',
       href: 'step-planner/',
       key: '4',
