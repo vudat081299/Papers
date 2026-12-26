@@ -42,6 +42,7 @@
     <link rel="stylesheet" href="css/focus.css" />
     <link rel="stylesheet" href="css/review.css" />
     <link rel="stylesheet" href="css/reading.css" />
+    <link rel="stylesheet" href="css/compare.css" />
   </head>
 
   <body>
@@ -169,6 +170,7 @@
               <button class="ma-tab" role="tab" type="button" data-view="src">Source</button>
               <button class="ma-tab" role="tab" type="button" data-view="view" id="tab-view">Preview</button>
               <button class="ma-tab" role="tab" type="button" data-view="split" id="tab-split">Split</button>
+              <button class="ma-tab" role="tab" type="button" data-view="cmp" id="tab-cmp" hidden>Compare</button>
             </div>
             <span class="ma-doc__meta" id="doc-meta"></span>
           </div>
@@ -223,6 +225,47 @@
             <div class="ma-view" id="wrap-md">
               <div class="ma-view__lbl ma-label">Preview</div>
               <article class="ma-md" id="v-md"></article>
+            </div>
+          </div>
+
+          <!-- Tab Compare (ui/compare.js, MDAN-099): bản đang dùng cạnh bản mới chưa lưu. Không nhận xét, không đánh dấu ở đây. -->
+          <div class="ma-cmp" id="pane-cmp" hidden>
+            <div class="ma-cmp__bar">
+              <span class="ma-cmp__sum" id="cmp-sum" role="status"></span>
+              <span class="ma-cmp__nav" id="cmp-nav">
+                <button class="ma-icbtn ma-icbtn--bare ma-icbtn--sm" type="button" id="cmp-prev" aria-label="Previous change" title="Previous change (K)">
+                  <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+                </button>
+                <span class="ma-cmp__at" id="cmp-at"></span>
+                <button class="ma-icbtn ma-icbtn--bare ma-icbtn--sm" type="button" id="cmp-next" aria-label="Next change" title="Next change (J)">
+                  <svg class="ma-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+                </button>
+              </span>
+              <span class="ma-cmp__acts">
+                <button class="ma-btn ma-btn--quiet ma-btn--danger" type="button" id="cmp-drop" title="Drop the new version and keep the current text">Discard</button>
+                <button class="ma-btn" type="button" id="cmp-all" title="Accept the new text for every change you have not decided">Accept all</button>
+                <button class="ma-btn ma-btn--go" type="button" id="cmp-save" title="Replace the current text with this result. The old version is not kept">Save new version</button>
+              </span>
+              <p class="ma-sub ma-cmp__note" id="cmp-note"></p>
+            </div>
+            <div class="ma-cmp__body" id="cmp-body" tabindex="-1">
+              <div class="ma-cmp__heads">
+                <span class="ma-label">Current</span>
+                <span class="ma-label ma-cmp__new">New · not saved</span>
+                <button class="ma-link" type="button" id="cmp-again" title="Replace the new version with the clipboard">Paste again</button>
+              </div>
+              <div class="ma-cmp__rows" id="cmp-rows"></div>
+              <div class="ma-start ma-cmp__start" id="cmp-start">
+                <div>
+                  <h2>Paste the new version</h2>
+                  <p>Copy the revised text from your AI, then <span class="ma-only-mouse">press <kbd class="ma-kbd js-paste-kbd"></kbd> here or drop the file.</span><span class="ma-only-touch">paste it here.</span> You see what changed; nothing is replaced until you save.</p>
+                </div>
+                <div class="ma-start__acts">
+                  <button class="ma-btn ma-btn--go" type="button" id="cmp-paste">Paste new version</button>
+                  <button class="ma-btn js-open" type="button">Open .md file</button>
+                </div>
+                <textarea class="ma-ta" id="cmp-in" rows="3" hidden aria-label="Paste the new version here" placeholder="Touch and hold here, then Paste"></textarea>
+              </div>
             </div>
           </div>
 

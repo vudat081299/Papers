@@ -67,6 +67,7 @@
 - MDAN-096 · Giữ Shift khi bôi đen bằng chuột: hộp nhận xét mở khi thả Shift · `md-annotate/js/ui/selection.js`
 - MDAN-097 · Mod + D lưu nhận xét "bỏ đoạn này" · thay cho MDAN-085 · `md-annotate/js/ui/popup.js`, `md-annotate/js/core/hint-keys.js`, `md-annotate/data/hints.json`
 - MDAN-098 · Mod + P dán lại nhận xét vừa lưu · `md-annotate/js/ui/popup.js`, `md-annotate/js/core/hint-keys.js`
+- MDAN-099 · Tab Compare: so bản mới với bản đang dùng rồi mới thay · `md-annotate/`
 <!-- index:end -->
 
 ## MDAN-001 · Tab Source tô màu cú pháp markdown kiểu VS Code
@@ -562,3 +563,16 @@ Khi hộp nhận xét mở (cùng điều kiện như MDAN-084, cả hộp sửa
 ở chỗ con trỏ, thay chữ đang chọn trong ô; chưa lưu, hộp vẫn mở để sửa tiếp. Nhận xét lưu gần nhất là lần lưu cuối kể từ khi mở trang (gõ tay, chọn gợi ý, hay Mod + D); chưa lưu lần nào thì lấy nhận xét
 tạo gần nhất của file đang mở; không có thì báo. Phím luôn bị chặn khi hộp mở (không mở hộp in của trình duyệt). Hộp
 không hiện thì Mod + P làm việc thường của trình duyệt.
+
+## MDAN-099 · Tab Compare: so bản mới với bản đang dùng rồi mới thay
+26/12/2026 · `md-annotate/js/core/compare.js`, `md-annotate/js/ui/compare.js`, `md-annotate/css/compare.css`
+
+Agent sửa văn bản xong, người dùng chỉ muốn xem lại phần đã sửa. Tab *Compare* đặt bản mới (dán, mở, thả file) cạnh bản
+đang dùng; bản mới là bản tạm tới khi *Save* hoặc *Discard*. *Save* thì bản kết quả thay bản cũ, bản cũ mất hẳn (Undo 12
+giây). Đã cân nhắc giữ lịch sử version ngay trên Preview; chủ trang chọn tab riêng, không lịch sử.
+
+Bản mới sửa từ bản cũ nên mặc định lấy bản mới, không bắt quyết từng chỗ như resolve của git. Bản cũ mất thì không còn chỗ
+nào nhớ phần nào đã đổi, nên *Save* ghi nó vào dấu đã đọc: phần không đổi và chỗ đã quyết thành ✓ (kể cả khối chưa đánh dấu
+ở bản cũ), chỗ chưa quyết để chưa đọc; J / K, *Dim reviewed*, tiến độ dẫn người dùng qua đúng phần ấy. Giữ bản cũ ở một chỗ
+thì thêm nhận xét báo agent, vì file của agent vẫn là bản mới. Nhận xét ở đoạn đã đổi bị bỏ (agent đã xử lý); ở đoạn chưa
+đổi thì giữ cho vòng sau. Trong tab không nhận xét, không đánh dấu đã đọc.

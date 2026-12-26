@@ -5,9 +5,11 @@
    Phiên: { id, name, named, created, updated, header, footer, fmt, includeDoc, lineNums, path, rvPrompt, promptAll,
      nodes: [{ id, parent, kind, name }] (core/tree.js), docs: { fileId: doc }, open: fileId, collapsed: [dirId],
      hints: số đếm gợi ý của riêng phiên (core/hints.js, MDAN-088) }.
-   doc: { text, comments, reviews, rvPct?, real, legacy? } — comments / reviews như trước (core/comments.js, core/review.js);
+   doc: { text, comments, reviews, rvPct?, next?, real, legacy? } — comments / reviews như trước (core/comments.js, core/review.js);
      real: tên file là thật (mở / nạp từ đĩa, người dùng đổi tên), file dán chữ tên tự đặt untitled.md thì false;
      legacy: file nâng từ phiên cũ mà path cũ không tách được thành tên file (VD 'docs/', '.'): nhãn là path nguyên văn.
+     nhận xét có auto (chữ gốc) là nhận xét tự thêm khi giữ bản cũ ở tab Compare.
+     next: { text, picks } bản mới đang so ở tab Compare, chưa lưu (core/compare.js, MDAN-099); không có thì không có trường.
    path: tiền tố thư mục trên đĩa (VD 'docs/'), ghép trước đường dẫn trong cây ở nhãn prompt (fileLabel).
    Bất biến (normSession giữ): ≥ 1 file; open là một file trong nodes; mỗi file đúng một docs[id], không doc thừa.
    Hàm đổi cây (addFile, addDir, addPaths, importPaths, openFromDisk, removeNodes, renameIn, moveIn, openFile, reveal,
@@ -152,6 +154,12 @@ function normDoc(d) {
         q: typeof m.q === 'string' ? m.q : '', r: Number.isFinite(m.r) ? Math.max(0, Math.min(1, m.r)) : 0 };
     }) : [];
   if (!Number.isFinite(d.rvPct)) delete d.rvPct;
+  /* next: bản mới đang chờ ở tab Compare; hỏng thì bỏ. */
+  if (d.next && typeof d.next === 'object' && typeof d.next.text === 'string') {
+    var pk = {}, was = d.next.picks && typeof d.next.picks === 'object' ? d.next.picks : {};
+    Object.keys(was).forEach(function (k) { if (was[k] === 'old' || was[k] === 'new') pk[k] = was[k]; });
+    d.next = { text: d.next.text, picks: pk };
+  } else delete d.next;
   d.real = d.real === true;
   if (d.legacy !== true || d.real) delete d.legacy;
   return d;
@@ -211,10 +219,10 @@ export function autoName(s) {
 }
 /* Tên phiên đang dùng: tên người dùng đặt, không thì tên tự đặt; phiên trống thì ''. */
 export function sessionTitle(s) { return s.named ? s.name : isEmpty(s) ? '' : autoName(s); }
-/* Phiên trống: một file, không folder, chữ rỗng, không nhận xét. */
+/* Phiên trống: một file, không folder, chữ rỗng, không nhận xét, không bản mới đang chờ. */
 export function isEmpty(s) {
   var d = docOf(s);
-  return s.nodes.length === 1 && !d.text.trim() && !d.comments.length;
+  return s.nodes.length === 1 && !d.text.trim() && !d.comments.length && !d.next;
 }
 /* Folder chứa nút id (null = gốc, hay id không có). */
 export function dirOf(s, id) {
@@ -299,7 +307,7 @@ export function importPaths(s, parentId, items) {
 export function openFromDisk(s, name, text) {
   name = String(name).trim();
   var d = docOf(s), parent = dirOf(s, s.open), ok = !nameError([], null, name, null);
-  if (d.text.trim() || d.comments.length || d.real) {
+  if (d.text.trim() || d.comments.length || d.next || d.real) {
     var a = addFile(s, parent, ok ? name : UNTITLED, text, true);
     return { s: openFile(a.s, a.id), id: a.id, added: true };
   }

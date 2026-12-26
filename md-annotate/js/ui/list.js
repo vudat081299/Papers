@@ -11,7 +11,7 @@ import { refreshTree } from './files.js';
 import { hoverMarks, marksOf } from './marks.js';
 import { anchors, numbers, ordered, orphans, renderAll } from './render.js';
 import { locText } from './prompt.js';
-import { lastRead, setView, view } from './views.js';
+import { lastRead, reading, setView } from './views.js';
 import { setPane } from './panel.js';
 import { closePop, openEdit, pending, pop, popDirty } from './popup.js';
 
@@ -72,7 +72,7 @@ export function flashItem(id) {
 }
 function jumpTo(id, instant) {
   if (orphans[id]) { toast('This quote is no longer in the text.'); return []; }
-  if (view === 'edit') setView(lastRead);
+  if (!reading()) setView(lastRead);
   var ms = marksOf(id);
   if (!ms.length) return ms;
   ms[0].scrollIntoView({ block: 'center', behavior: instant || reduceMotion.matches ? 'auto' : 'smooth' });

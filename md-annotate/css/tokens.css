@@ -22,6 +22,11 @@
   --hl-2:        color-mix(in srgb, var(--accent) 28%, transparent);
   --hl-pend:     color-mix(in srgb, var(--accent) 36%, transparent);
   --hl-mirror:   color-mix(in srgb, var(--accent) 38%, transparent);
+  /* Tab Compare: nền dòng cũ / mới của chỗ đổi, nền đậm hơn cho từ đổi (css/compare.css). */
+  --df-old:   color-mix(in srgb, var(--danger) 7%, transparent);
+  --df-old-w: color-mix(in srgb, var(--danger) 20%, transparent);
+  --df-new:   color-mix(in srgb, var(--accent) 12%, transparent);
+  --df-new-w: color-mix(in srgb, var(--accent) 36%, transparent);
   /* Chỉ báo trạng thái không phải chữ cần ≥ 3:1: nền sáng dùng mực, nền tối dùng --accent. */
   --ring:      var(--ink);           /* vòng focus, viền ô nhập đang gõ */
   --edge-on:   var(--ink-4);         /* viền của thẻ / hàng đang chọn */
@@ -145,6 +150,10 @@ html.dark {
   --hl-2:        color-mix(in srgb, var(--accent) 15%, transparent);
   --hl-pend:     color-mix(in srgb, var(--accent) 22%, transparent);
   --hl-mirror:   color-mix(in srgb, var(--accent) 38%, transparent);
+  --df-old:   color-mix(in srgb, var(--danger) 9%, transparent);
+  --df-old-w: color-mix(in srgb, var(--danger) 26%, transparent);
+  --df-new:   color-mix(in srgb, var(--accent) 9%, transparent);
+  --df-new-w: color-mix(in srgb, var(--accent) 28%, transparent);
   --ring:      var(--accent);
   --edge-on:   var(--accent);
   --done-edge: var(--accent);

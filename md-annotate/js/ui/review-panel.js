@@ -10,7 +10,7 @@ import { $, h } from './dom.js';
 import { setLayout } from './layout.js';
 import { D } from './state.js';
 import { anchors, ordered, orphans } from './render.js';
-import { lastRead, setView, view } from './views.js';
+import { lastRead, reading, setView } from './views.js';
 import { setPane } from './panel.js';
 import { jumpUnit, rvState, setReviews, setRvTouched, stepOpen, toggleSection } from './review.js';
 
@@ -29,7 +29,7 @@ function commentLines() {
 function toText(fn) {
   return function () {
     if ($('dlg-panel').open) $('dlg-panel').close();
-    if (view === 'edit') setView(lastRead);
+    if (!reading()) setView(lastRead);
     fn();
   };
 }

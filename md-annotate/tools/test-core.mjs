@@ -1233,5 +1233,108 @@ import * as hk from '../js/core/hint-keys.js';
 }
 // ── end phím chọn gợi ý ──
 
+// ── so bản mới với bản cũ (tab Compare) ──
+{
+  const cp = await import('../js/core/compare.js'), rv = await import('../js/core/review.js');
+  const A = ['# Plan', '', 'Goal: ship login by May.', '', '## Scope', '', '- Email login', '- Google login', '- Remember me for 30 days', '',
+    '## Risks', '', 'The token may leak if we store it in localStorage.', '', 'We will test on staging first.', ''].join('\n');
+  const B = ['# Plan', '', 'Goal: ship login by the end of June.', '', '## Scope', '', '- Email login', '- Google login', '- Apple login', '- Remember me for 30 days', '',
+    '## Risks', '', 'The token may leak if we log it.', ''].join('\n');
+  const c = cp.compareTexts(A, B, true), ch = c.changes;
+  const txt = (s) => [c.a.slice(...s.a), c.b.slice(...s.b)];
+  check('compare: sửa, thêm, xoá là các chỗ riêng', eq(ch.map((s) => s.kind), ['edit', 'add', 'edit', 'del']), JSON.stringify(ch.map(txt)));
+  check('compare: chỗ thêm là đúng mục mới', eq(txt(ch[1]), [[], ['- Apple login']]));
+  check('compare: segs phủ hết hai bản theo thứ tự', (() => {
+    const ia = [], ib = [];
+    c.segs.forEach((s) => { if (s.same) s.rows.forEach((r) => { if (r[0] >= 0) ia.push(r[0]); if (r[1] >= 0) ib.push(r[1]); });
+      else { for (let i = s.a[0]; i < s.a[1]; i++) ia.push(i); for (let j = s.b[0]; j < s.b[1]; j++) ib.push(j); } });
+    return eq(ia, c.a.map((_, i) => i)) && eq(ib, c.b.map((_, i) => i));
+  })());
+  const all = (v) => Object.fromEntries(ch.map((s) => [s.key, v]));
+  check('merge: không chọn gì là đúng bản mới', cp.mergeTexts(c, {}).text === B);
+  check('merge: chọn bản mới hết là đúng bản mới', cp.mergeTexts(c, all('new')).text === B);
+  check('merge: chọn bản cũ hết là đúng bản cũ', cp.mergeTexts(c, all('old')).text === A);
+  const one = cp.mergeTexts(c, { [ch[0].key]: 'old' });
+  check('merge: giữ cũ một chỗ, còn lại mới', one.text === B.replace('the end of June', 'May') && eq(one.at[0], [2, 3]));
+  check('merge: hai bản giống nhau thì không có chỗ đổi', cp.compareTexts(A, A, true).changes.length === 0);
+  check('compare: dòng trống, khoảng trắng cuối dòng không là chỗ đổi, kết quả lấy bản mới', (() => {
+    const b = A.replace('login\n', 'login  \n').replace('## Risks\n', '\n## Risks\n'), k = cp.compareTexts(A, b, true);
+    return k.changes.length === 0 && cp.mergeTexts(k, {}).text === b;
+  })());
+  check('compare: danh sách đánh số lại chỉ tính mục thêm (markdown)', (() => {
+    const k = cp.compareTexts('1. a one\n2. b two\n3. c three', '1. a one\n2. x new\n3. b two\n4. c three', true);
+    return k.changes.length === 1 && k.changes[0].kind === 'add';
+  })());
+  check('compare: file code thì đổi số là chỗ đổi', cp.compareTexts('1. a', '2. a', false).changes.length === 1);
+  check('compare: ba mục sửa liền nhau là ba chỗ', cp.compareTexts('- red apple one\n- green pear two\n- blue plum six', '- red apple 1\n- green pear 2\n- blue plum 6', true).changes.length === 3);
+  check('compare: đoạn xuống hàng cứng là một chỗ', cp.compareTexts('the quick brown fox\njumps over the dog', 'the quick red fox\njumps over the cat', true).changes.length === 1);
+  check('compare: key không đổi khi sửa chỗ khác', cp.compareTexts('Intro\n\n' + A, 'Intro\n\n' + B, true).changes[1].key === ch[1].key);
+  check('compare: hai chỗ đổi giống hệt nhau có key riêng', (() => {
+    const k = cp.compareTexts('a a a\n\nmid one\n\na a a', 'b b b\n\nmid one\n\nb b b', true).changes;
+    return k.length === 2 && k[0].key !== k[1].key;
+  })());
+  check('compare: alike', c.alike > 0.6 && cp.compareTexts('one two', 'three four', true).alike === 0);
+  // Ngẫu nhiên: ghép lại luôn đúng từng bản, dù bản mới bị xáo thế nào.
+  let seed = 7; const rnd = (n) => (seed = (seed * 1103515245 + 12345) % 2147483648) % n;
+  let bad = 0;
+  for (let t = 0; t < 400; t++) {
+    const mk = () => ['', '', 'a', 'b c d', 'b c e', '- x', '1. x', '2. x', '| t |', '# h', 'f g h i'][rnd(11)];
+    const a = Array.from({ length: rnd(14) }, mk), b = a.flatMap((x) => [[x], [], [x, mk()], [mk()], [x], [x]][rnd(6)]);
+    const ta = a.join('\n'), tb = b.join('\n'), k = cp.compareTexts(ta, tb, rnd(2) === 1), old = Object.fromEntries(k.changes.map((s) => [s.key, 'old']));
+    const strip = (s) => s.split('\n').filter((x) => x).map((x) => x.replace(/^\d+/, '#')).join('\n');
+    if (cp.mergeTexts(k, {}).text !== tb || strip(cp.mergeTexts(k, old).text) !== strip(ta)) bad++;
+  }
+  check('merge: 400 cặp ngẫu nhiên ghép đúng hai bản', bad === 0, String(bad));
+  check('compare: 10.000 dòng viết lại một phần < 1,5 s', (() => {
+    const a = Array.from({ length: 10000 }, (_, i) => (i % 2 ? '' : 'line number ' + i + ' of the text')), b = a.map((s, i) => (i % 40 === 0 ? s.replace('text', 'document') : s));
+    const t0 = Date.now(), k = cp.compareTexts(a.join('\n'), b.join('\n'), true);
+    return k.changes.length === 250 && Date.now() - t0 < 1500;
+  })());
+
+  const w = cp.wordDiff('Goal: ship by May.', 'Goal: ship by the end of June.');
+  check('wordDiff: chỉ từ đổi, một dải liền', eq(w, { a: [{ t: 'Goal: ship by ', ch: false }, { t: 'May', ch: true }, { t: '.', ch: false }],
+    b: [{ t: 'Goal: ship by ', ch: false }, { t: 'the end of June', ch: true }, { t: '.', ch: false }] }), JSON.stringify(w));
+  check('wordDiff: viết lại hẳn thì không tô từ', cp.wordDiff('one two three', 'four five six') === null);
+
+  // Sau khi lưu: dấu đã đọc và nhận xét.
+  const units = (t) => rv.reviewUnits(t, t.split('\n').map((s, i) => ({ a: i, b: i, heading: /^#/.test(s), tag: /^#/.test(s) ? 'H2' : 'P' })).filter((sp) => t.split('\n')[sp.a].trim()));
+  const cm = (id, quote) => { const i = A.indexOf(quote); return { id, quote, comment: 'n-' + id, origin: 'src', prefix: A.slice(Math.max(0, i - 48), i), suffix: A.slice(i + quote.length, i + quote.length + 48), rel: i / A.length }; };
+  const doc = { text: A, reviews: [], comments: [cm('hit', 'by May'), cm('stay', 'Email login'), { id: 'lost', quote: 'zzz', comment: 'l', origin: 'src', prefix: '', suffix: '', rel: 0 }] };
+  check('commentsOn: nhận xét ở chỗ đổi', eq(cp.commentsOn(c, A, doc.comments), { hit: [0] }));
+  const keep = JSON.stringify(doc), r0 = cp.afterSave(doc, c, {}, units);
+  const st = rv.resolveMarks(units(r0.text), r0.reviews).state, open = units(r0.text).filter((u, i) => st[i] !== 'done').map((u) => u.q);
+  check('afterSave: chỉ chỗ đổi còn chưa đọc', eq(open, ['Goal: ship login by the end of June.', 'Apple login', 'The token may leak if we log it.']) && r0.left === 3, JSON.stringify(open));
+  check('afterSave: bỏ nhận xét ở chỗ đổi, giữ nhận xét còn lại', eq(r0.comments.map((x) => x.id), ['stay', 'lost']));
+  check('afterSave: không sửa doc cũ', JSON.stringify(doc) === keep);
+  const r1 = cp.afterSave(doc, c, all('new'), units);
+  check('afterSave: nhận hết thì đọc hết, không thêm nhận xét', r1.left === 0 && r1.comments.length === 2 && r1.reviews.length === units(B).length);
+  const r2 = cp.afterSave(doc, c, all('old'), units), auto = r2.comments.slice(2);
+  check('afterSave: giữ bản cũ thêm nhận xét báo agent', r2.text === A && r2.left === 0 && auto.length === 4 && /Giữ đoạn này như bản cũ/.test(auto[0].comment) &&
+    /end of June/.test(auto[0].comment) && auto[0].quote === 'Goal: ship login by May.' && /thêm ngay sau/.test(auto[1].comment) && auto[1].quote === '- Google login' &&
+    /Thêm lại/.test(auto[3].comment) && auto[3].quote === 'We will test on staging first.', JSON.stringify(auto.map((x) => [x.quote, x.comment])));
+  const top = cp.compareTexts('Body text', 'New intro\n\nBody text', true), r3 = cp.afterSave({ text: 'Body text', comments: [], reviews: [] }, top, { [top.changes[0].key]: 'old' }, units);
+  check('afterSave: bỏ đoạn thêm ở đầu thì neo vào dòng ngay sau', r3.comments.length === 1 && r3.comments[0].quote === 'Body text' && /ngay trước/.test(r3.comments[0].comment));
+  const nomd = cp.afterSave({ text: 'a b', comments: [], reviews: [{ h: 'x' }] }, cp.compareTexts('a b', 'a c', false), {}, () => []);
+  check('afterSave: không có đơn vị thì giữ dấu cũ', eq(nomd.reviews, [{ h: 'x' }]) && nomd.left === 1);
+
+  // Từ đợt rà soát.
+  const D1 = 'dup x one\n\nmid\n\ndup x one', D2 = 'dup x two\n\nmid\n\ndup x two', kd = cp.compareTexts(D1, D2, true).changes, kd2 = cp.compareTexts(D1.replace('one', 'two'), D2, true).changes;
+  check('compare: bớt một chỗ trong các chỗ giống hệt thì không nhận nhầm lựa chọn', kd2.length === 1 && kd.every((s) => s.key !== kd2[0].key));
+  check('compare: trong khối rào thì đổi số là chỗ đổi', cp.compareTexts('```\n1. a\n```\n\n1. b', '```\n2. a\n```\n\n2. b', true).changes.length === 1);
+  const again = cp.afterSave({ text: A, comments: r2.comments, reviews: [] }, cp.compareTexts(A, A + 'More.\n', true), {}, units);
+  check('afterSave: nhận xét tự thêm được bỏ ở lần lưu sau', eq(again.comments.map((x) => x.id), ['stay', 'lost']));
+  const edited = r2.comments.map((x) => (x.auto ? { ...x, comment: x.comment + ' nhé' } : x));
+  check('afterSave: nhận xét tự thêm mà người dùng đã sửa thì giữ', cp.afterSave({ text: A, comments: edited, reviews: [] }, cp.compareTexts(A, A + 'More.\n', true), {}, units).comments.length === 6);
+  const sec = '## Same\n\nRepeat me.\n\n', S6 = sec.repeat(6), an = await import('../js/core/anchor.js');
+  check('afterSave: đoạn lặp lại vẫn neo đúng bản của nó', [0, 1, 2, 3, 4, 5].every((n) => ['src', 'md'].every((origin) => {
+    const i = S6.split('Repeat me.').slice(0, n + 1).join('Repeat me.').length;
+    const one = { id: 'x', quote: 'Repeat me.', comment: 'c', origin, prefix: S6.slice(Math.max(0, i - 48), i), suffix: S6.slice(i + 10, i + 58), rel: i / S6.length };
+    if (an.locate(one, S6, true)[0] !== i) return true;   // bản cũ đã neo chỗ khác thì không có gì để giữ
+    const nb = 'Intro one.\n\nIntro two here.\n\nIntro three with more words.\n\n' + S6, r = cp.afterSave({ text: S6, comments: [one], reviews: [] }, cp.compareTexts(S6, nb, true), {}, units);
+    return an.locate(r.comments[0], r.text, true)[0] === i + nb.length - S6.length;
+  })));
+}
+// ── end so bản mới ──
+
 console.log(fails ? `md-annotate core: ${fails} LỖI` : 'md-annotate core: OK');
 process.exit(fails ? 1 : 0);

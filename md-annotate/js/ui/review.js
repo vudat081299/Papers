@@ -27,7 +27,7 @@ import { D, docKey, openType, S, saveClosed, scheduleSave, sessionFor } from './
 import { mdLex } from './markdown.js';
 import { refreshTree } from './files.js';
 import { blockPairs, setByPage } from './sync-scroll.js';
-import { isSplit, paneRoot, paneWrap, view } from './views.js';
+import { isSplit, paneRoot, paneWrap, reading, view } from './views.js';
 import { layoutVal } from './layout.js';
 import { closePop, pending, pop, popDirty, renderPopHints } from './popup.js';
 import { clearPicks } from './picks.js';
@@ -438,7 +438,7 @@ function pillSug(r) { return mqTouch.matches ? sugIdx(r).length : 0; }
 function syncPill(r, p) {
   r = r || rvState(); p = p || progress(r.units, r.res.state);
   var ns = pillSug(r), b = $('rv-pill');
-  var want = (!mqSide.matches || mqSheet.matches) && view !== 'edit' && !!D.text && r.units.length > 0 && (D.reviews.length > 0 || touched || ns > 0);
+  var want = (!mqSide.matches || mqSheet.matches) && reading() && !!D.text && r.units.length > 0 && (D.reviews.length > 0 || touched || ns > 0);
   b.hidden = !want;
   if (!want) return;
   PILL_TIP = PILL_TIP || b.title;
@@ -489,7 +489,7 @@ export function initReview() {
     if ((k !== 'x' && k !== 'j' && k !== 'k') || (e.shiftKey && k !== 'x')) return;
     if (typing(e.target)) return;
     if (document.querySelector('dialog[open]') || !$('pop').hidden) return;
-    if (view === 'edit' || !D.text) return;
+    if (!reading() || !D.text) return;
     e.preventDefault();
     if (k === 'x') markCurrent(e.shiftKey); else stepOpen(k === 'j' ? 1 : -1);
   });

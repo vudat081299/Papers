@@ -14,7 +14,7 @@ import { plural } from '../core/text.js';
 import { $ } from './dom.js';
 import { prefs, savePrefs } from './store.js';
 import { D, docKey } from './state.js';
-import { view } from './views.js';
+import { reading } from './views.js';
 import { laneGeo, readingBand, repaintLanes, rvState, setReviews } from './review.js';
 
 var TICK = 500, USER_MS = 400, FLING_MS = 1500, IDLE_MS = 60000, QUIET_MS = 220;
@@ -49,7 +49,7 @@ function sample() {
   var t = now(), dt = Math.min(1000, Math.max(0, t - last));
   last = t;
   sameSession();
-  if (!enabled() || view === 'edit' || !D.text) { tr = {}; rebase = true; return; }
+  if (!enabled() || !reading() || !D.text) { tr = {}; rebase = true; return; }
   var b = readingBand();
   if (!b) { tr = {}; rebase = true; return; }
   var r = rvState(), g = laneGeo()[b.w];

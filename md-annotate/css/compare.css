@@ -1,0 +1,114 @@
+/* Tab Compare (MDAN-099; ui/compare.js): thanh (đếm, đi tới, Save), một vùng cuộn chứa cả hai bản. Nền dòng cũ / mới và từ
+   đổi ở token --df-*; dấu − / + cạnh số dòng nên không chỉ dựa vào màu. .is-two: đủ chỗ hai cột (như Split); không thì một cột,
+   cũ trên mới dưới. .is-ready: đã có bản mới. */
+
+/* KHUNG: cao phần còn lại của khung nhìn (--pane-h, ui/views.js sizePanes); chỉ .ma-cmp__body cuộn, đáy chừa góc bo của thẻ. */
+.ma-cmp { display: flex; flex-direction: column; height: var(--pane-h, 70vh); }
+.ma-cmp[hidden] { display: none; }
+.ma-cmp__body { position: relative; flex: 1 1 auto; min-height: 0; margin-bottom: var(--r-lg); overflow: auto; overscroll-behavior: contain; }
+.ma-cmp__body:focus { outline: none; }
+
+/* THANH trên: chỉ khi đã có bản mới. */
+.ma-cmp__bar { display: none; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line-2); }
+.ma-cmp.is-ready .ma-cmp__bar { display: flex; }
+.ma-cmp__sum { font-weight: 600; font-size: var(--fs-md); }
+.ma-cmp__nav { display: inline-flex; align-items: center; gap: var(--s1); }
+.ma-cmp__nav[hidden] { display: none; }
+.ma-cmp__at { min-width: 5ch; text-align: center; font: 500 var(--fs-xs)/1 var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ma-cmp__acts { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); }
+.ma-cmp__note { flex-basis: 100%; }
+
+/* ĐẦU CỘT dính ở đỉnh vùng cuộn. */
+.ma-cmp__heads {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--s2); min-height: var(--h-sm);
+  padding: 0 var(--s4); background: var(--surface); border-bottom: 1px solid var(--line-2);
+}
+.ma-cmp__heads .ma-link { margin-left: auto; }
+.ma-cmp:not(.is-ready) :is(.ma-cmp__new, .ma-cmp__heads .ma-link) { display: none; }
+.ma-cmp:not(.is-two).is-ready .ma-cmp__heads .ma-label:first-child { display: none; }
+.ma-cmp.is-two.is-ready .ma-cmp__new { position: absolute; left: calc(50% + var(--s4)); }
+
+/* CHƯA CÓ BẢN MỚI: bản đang dùng bên trái, thẻ dán bên phải đứng yên khi cuộn; một cột thì thẻ dán ở trên. */
+.ma-cmp.is-ready .ma-cmp__start { display: none; }
+.ma-cmp__start { margin: var(--s4); }
+.ma-cmp__start .ma-kbd { vertical-align: baseline; }
+.ma-cmp:not(.is-ready):not(.is-two) .ma-cmp__body { display: flex; flex-direction: column; }
+.ma-cmp:not(.is-ready):not(.is-two) .ma-cmp__start { order: -1; }
+.ma-cmp.is-two:not(.is-ready) .ma-cmp__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+.ma-cmp.is-two:not(.is-ready) .ma-cmp__heads { grid-column: 1; }
+.ma-cmp.is-two:not(.is-ready) .ma-cmp__rows { grid-column: 1; grid-row: 2; border-right: 1px solid var(--line-2); }
+.ma-cmp.is-two:not(.is-ready) .ma-cmp__start { grid-column: 2; grid-row: 1 / 3; align-self: start; position: sticky; top: var(--s4); }
+@media (max-height: 500px) { .ma-cmp__note { display: none; } }   /* điện thoại nằm ngang: nhường chỗ cho chữ */
+.ma-cmp__start .ma-start__acts { flex-direction: row; }
+
+/* DÒNG: số (không bôi đen được), chữ markdown gốc; dòng dài xuống hàng thẳng dưới chữ. */
+.ma-cmp__rows { --cl-n: 56px; padding: var(--s2) 0 var(--s5); font: 400 var(--fs-sm)/var(--lh-code) var(--mono); }
+.ma-cl { display: flex; min-width: 0; padding: 0 var(--s4) 0 var(--s2); }
+.ma-cl__n {
+  flex: none; width: var(--cl-n); padding-right: var(--s2); text-align: right; font-size: var(--fs-xs); line-height: inherit; color: var(--ink-3);
+  font-variant-numeric: tabular-nums; -webkit-user-select: none; user-select: none;
+}
+.ma-cl__t { flex: 1 1 auto; min-width: 0; min-height: calc(var(--fs-sm) * var(--lh-code)); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+.ma-cr .ma-cl { color: var(--ink-3); }
+.ma-cmp.is-two .ma-cr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ma-cmp:not(.is-two) .ma-cr > .ma-cl:first-child, .ma-cmp:not(.is-two) .ma-cr.is-gone { display: none; }
+/* Phần giống nhau đã gập. */
+.ma-fold {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--h-sm); margin: var(--s1) 0; padding: 0 var(--s4);
+  border: 0; background: var(--bg); color: var(--ink-3); font: 500 var(--fs-xs)/1 var(--mono); cursor: pointer;
+}
+@media (hover: hover) { .ma-fold:hover { color: var(--ink); background: var(--surface-2); } }
+@media (max-width: 720px), (pointer: coarse) { .ma-fold { min-height: var(--h-touch); } }
+
+/* CHỖ ĐỔI: hai bên, mỗi bên dòng rồi nút chọn của bên ấy (nút thẳng hàng ở đáy). Chỗ hiện tại: vạch ở mép trái. Đã chọn một bên
+   thì chữ bên kia mờ. */
+.ma-chg { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); margin: var(--s2) 0; border-block: 1px solid var(--line-2); }
+.ma-cmp.is-two .ma-chg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.ma-chg.is-cur::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: var(--drag-bar); background: var(--edge-on); }
+.ma-chg__s { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); padding-bottom: var(--s2); }
+.ma-cmp.is-two .ma-chg__s.is-b { border-left: 1px solid var(--line-2); }
+.ma-chg__l { align-self: stretch; padding: var(--s1) 0; transition: opacity var(--dur) var(--ease); }
+.is-a > .ma-chg__l { background: var(--df-old); }
+.is-b > .ma-chg__l { background: var(--df-new); }
+.is-a .ma-cl__n::after { content: ' −'; }
+.is-b .ma-cl__n::after { content: ' +'; }
+.ma-chg.is-add .is-a > .ma-chg__l, .ma-chg.is-del .is-b > .ma-chg__l { background: none; }
+.ma-chg__none { margin: 0; padding: 0 var(--s4) 0 calc(var(--cl-n) + var(--s2)); font: 400 var(--fs-sm)/var(--lh-code) var(--sans); color: var(--ink-3); }
+.ma-cw { color: inherit; background: var(--df-old-w); border-radius: var(--r-xs); }
+.is-b .ma-cw { background: var(--df-new-w); }
+.ma-chg.is-new .is-a > .ma-chg__l, .ma-chg.is-old .is-b > .ma-chg__l { opacity: .55; }
+.ma-chg__cm { margin: 0; padding: 0 var(--s4) 0 calc(var(--cl-n) + var(--s2)); font: 400 var(--fs-sm)/var(--lh) var(--sans); color: var(--ink-2); overflow-wrap: anywhere; white-space: pre-wrap; }
+.ma-chg__cm b { font-weight: 600; color: var(--ink); }
+.ma-cpick { margin: auto 0 0 calc(var(--cl-n) + var(--s2)); min-height: var(--h-sm); padding: 0 var(--s3); font-size: var(--fs-sm); }
+.ma-cpick svg { display: none; width: var(--icon); height: var(--icon); }
+.ma-cpick[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--edge-on); box-shadow: none; }
+.ma-cpick[aria-pressed="true"] svg { display: block; }
+@media (max-width: 720px), (pointer: coarse) { .ma-cpick { min-height: var(--h-touch); } }
+
+/* Một cột (điện thoại, thẻ hẹp): xem liền một mạch như diff inline — dòng cũ, nhận xét cũ, dòng mới, rồi hai nút chung một hàng.
+   Bên trống ("Not in the current version", "Removed") không cần: dấu − / + đã nói. */
+.ma-cmp:not(.is-two) .ma-chg { grid-template-columns: auto auto minmax(0, 1fr); column-gap: var(--s2); }
+.ma-cmp:not(.is-two) .ma-chg__s { display: contents; }
+.ma-cmp:not(.is-two) :is(.ma-chg__l, .ma-chg__cm) { grid-column: 1 / -1; }
+.ma-cmp:not(.is-two) .ma-chg__cm { padding-block: var(--s1); }
+.ma-cmp:not(.is-two) .ma-chg__l:has(> .ma-chg__none) { display: none; }
+.ma-cmp:not(.is-two) .is-b > .ma-chg__l { order: 1; }
+.ma-cmp:not(.is-two) .ma-cpick { order: 2; margin-block: var(--s2); }
+.ma-cmp:not(.is-two) .is-b > .ma-cpick { margin-left: 0; }
+
+/* TAB: chấm báo có bản mới chưa lưu. */
+#tab-cmp.has-next::before {
+  content: ''; position: absolute; top: calc(50% - var(--s3)); right: var(--s1); width: 6px; height: 6px; border-radius: var(--r-pill);
+  background: var(--accent); box-shadow: 0 0 0 1px var(--done-edge);
+}
+
+@media (max-width: 720px) {
+  .ma-cmp__bar { padding: var(--s2) var(--s3); }
+  .ma-cmp__acts { flex: 1 1 100%; }
+  .ma-cmp__acts .ma-btn { flex: 1 1 auto; padding: 0 var(--s2); }
+  .ma-cmp__nav { margin-left: auto; }
+  .ma-cmp__rows { --cl-n: 44px; }
+  .ma-cl { padding: 0 var(--s3) 0 0; }
+  .ma-chg__none, .ma-chg__cm { padding-left: var(--cl-n); }
+  .ma-cpick { margin-left: var(--cl-n); }
+}

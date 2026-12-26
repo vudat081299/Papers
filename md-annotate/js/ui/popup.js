@@ -28,7 +28,7 @@ import { hintSpan, hintStats, markOver, recordUse, removeHint, seedState } from 
 import { markActive } from './marks.js';
 import { anchors, mdText, numbers, ordered, orphans, renderAll } from './render.js';
 import { flashItem, removeComment } from './list.js';
-import { isSplit, paneRoot, view } from './views.js';
+import { isSplit, paneRoot, reading } from './views.js';
 import { onSelChange } from './selection.js';
 import { cancelPicks, clearPicks, gutterLine, picking } from './picks.js';
 import { noteJump } from './dwell.js';
@@ -60,7 +60,7 @@ export function paintPending() {
 }
 /* rect: chỗ đặt hộp (dòng vừa bấm ở lề số); không có thì dưới đoạn đang chọn. */
 export function openNew(info, rect) {
-  if (view === 'edit') return;
+  if (!reading()) return;
   if (pop.mode === 'edit') closePop(true);
   pending = info; pop.mode = 'new'; pop.id = null; pop.orig = '';
   var rs = paintPending();

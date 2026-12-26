@@ -54,6 +54,16 @@
       ]
     },
     {
+      "title": "Compare",
+      "note": "Paste a revised text beside the current one, decide each change, then save. Nothing is replaced until you save, and the old version is not kept after that.",
+      "rows": [
+        { "keys": [["Ctrl", "V"], ["⌘", "V"]], "action": "Paste the new version (or drop its file on the card)" },
+        { "keys": [["J"], ["K"]], "action": "Next / previous change" },
+        { "keys": [["X"]], "action": "Accept the new text of this change, then go to the next undecided one. After saving it counts as reviewed" },
+        { "keys": [["U"]], "action": "Use the old text of this change, then go to the next undecided one. Saving adds a comment that tells the AI to keep it" }
+      ]
+    },
+    {
       "title": "Files",
       "note": "The file list on the left. Keys work when a row has focus.",
       "rows": [

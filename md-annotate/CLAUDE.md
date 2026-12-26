@@ -10,7 +10,7 @@
 | File | Việc |
 |---|---|
 | `index.html`, `js/main.js` | markup, script theme (trước lần vẽ đầu), báo `file://`, hai thư viện CDN (marked, DOMPurify); gọi `init…` theo thứ tự, khởi động, phím tắt chép, đóng hộp thoại, nút theme, bàn phím ảo |
-| `css/*.css` | `tokens` → `base` → `views` → `panel` → `tree` → `popup` → `dialogs` → `focus` → `review` → `reading`; thứ tự link là cascade |
+| `css/*.css` | `tokens` → `base` → `views` → `panel` → `tree` → `popup` → `dialogs` → `focus` → `review` → `reading` → `compare`; thứ tự link là cascade |
 | `js/core/anchor.js`, `js/core/comments.js` | neo đoạn trích (`locate`, `quoteFrom`); thêm / sửa / xoá, neo, xếp, đánh số nhận xét, `partsOf` |
 | `js/core/session.js`, `js/core/tree.js`, `js/core/tree-find.js`, `js/core/zip.js`, `js/core/prompt.js` | phiên là cây file (thêm, xoá, nạp, mở file từ đĩa, Undo), index, tên tự đặt; cây phẳng (thứ tự, tên, chuyển); lọc file theo mẫu (`findFiles`); ghi `.zip`; prompt một / mọi file, nhãn L12 |
 | `js/core/hints.js`, `js/core/hint-keys.js`, `js/core/place.js`, `js/core/tokens.js`, `js/core/runs.js`, `js/core/color.js` | đếm, xếp hạng gợi ý, chip; phím chọn gợi ý (MDAN-084); chỗ đặt hộp nổi (`popPlace`), tấm đáy cuộn bao nhiêu (`sheetReveal`), nút nổi (`fabSide`), cây cuộn ngang tới tên (`nameReveal`); token của *Source*; cắt chữ theo token / highlight / dòng, `lineCount`; trộn lớp mờ lên nền (`barColor`) |
@@ -21,6 +21,7 @@
 | `js/ui/anchor-dom.js`, `js/ui/marks.js`, `js/ui/markdown.js`, `js/ui/source-view.js` | vùng chọn ↔ vị trí chữ; `<mark class="ma-hl">`, tô active / hover; `marked` + DOMPurify, `unlink()`, `ghExtras()`, `mdLex()`; vẽ `#v-src` |
 | `js/ui/list.js`, `js/ui/prompt.js`, `js/ui/popup.js`, `js/ui/selection.js`, `js/ui/picks.js` | danh sách nhận xét; panel *Prompt*, chép, tải, *Options*; hộp nhận xét; bôi đen → hộp, kéo từ vùng nền, nút nổi, `ma-mirror`; chọn nhiều dòng ở lề số, nút kéo hộp |
 | `js/ui/views.js`, `js/ui/sync-scroll.js`, `js/ui/focus.js`, `js/ui/layout.js`, `js/ui/help.js`, `js/ui/bar.js` | chế độ xem, `splitOK()`, `sizePanes()`, vách giữa, `paneWrap` / `paneRoot` (khung theo 'src' / 'md'); cuộn theo nhau; *Focus mode*, dải đọc; hộp *Settings* (`#dlg-layout`), `layoutVal()`; hộp *Help*; menu *More*, thanh trên tự ẩn |
+| `js/{core,ui}/compare.js` | tab *Compare*: chỗ đổi, từ đổi, ghép, dấu và nhận xét sau khi lưu; vẽ, dán, chọn, Save, Undo (MDAN-099) |
 | `js/ui/panel.js`, `js/ui/hints.js`, `js/ui/history.js`, `js/ui/editor.js`, `js/ui/edit-lines.js`, `js/ui/tree.js`, `js/ui/tree-find.js`, `js/ui/files.js` | panel, mép kéo, thanh dọc, tấm trượt; số đếm gợi ý, hộp *Hints*; hộp *History*; khung *Edit*, dán, mở / thả file, văn bản mẫu, tên phiên; lề số dòng của *Edit* (mọi loại file, lớp chồng, chỉ dựng lại dòng đổi: `lineDiff`); cây (cột ở mép trái màn hình hay tấm trượt trái, `layoutTree()`), chỉ vẽ và nghe (`renderTree(model, actions)`); ô lọc file; việc của cây, `setTree()`, nạp folder, tải |
 
 - Code đơn giản nhất mà dễ đọc (MDAN-070): giao diện (`js/ui/`, `css/`), logic (`js/core/`: dữ liệu vào, dữ liệu ra; không DOM, `window`, `localStorage`, lớp CSS; chỉ import `js/core/`, `tools/lint.py` kiểm), luật / cấu hình (`data/*.json`, `css/tokens.css`, hằng đầu module) tách nhau; tính năng riêng thì module riêng trong lớp của nó.
@@ -47,7 +48,7 @@
 - Bề rộng (MDAN-005): `.ma-wrap` theo `--wrap-f`, `--wrap-min` của khung nhìn trừ cây docked, không quá chỗ ấy, căn giữa trong nó, lề `--pad`. Panel rộng `--side` (kéo `#panel-grip`,
   `prefs.side`), thu gọn thành `.ma-rail` (`html.ma-railed`, `prefs.rail`); thanh dọc giữ nút chép.
 - *Split* khi `#doc` đủ cho hai khung ≥ 420px (`splitFits()`), không theo media query; chưa đủ thì hiện *Preview*, `prefs.view` vẫn nhớ `split`. Hai khung cao `--pane-h` (`paneHeight`), cuộn riêng; trang không cuộn. Vách `#divider` lưu `prefs.split`. Văn bản > 1.500 dòng (`longText()`): kéo vách, mép cây, mép panel chỉ dời vạch `.ma-ghost` (dừng ở giới hạn, cùng hàm chặn khi thả), thả ra mới dàn lại (`dragBar`); kéo kết thúc thế nào (thả, mất pointer capture, cửa sổ mất focus, chuột về không giữ nút) cũng áp chỗ cuối, dọn vạch.
-  Phần của markdown (*Preview*, *Split*, *Focus mode*, đã đọc) chỉ ở file markdown: một cờ `fileType(tên).md` (MDAN-067, MDAN-073); file khác không chạy `marked` (`renderAll`, `blockPairs`, `anchorsOf` / `reviewDocOf` nhận cờ). File khác có hai tab *Edit* / *Source* (MDAN-089); ở đó không ghi chế độ đọc đã nhớ (`lastRead`, lưu riêng `prefs.read`).
+  Phần của markdown (*Preview*, *Split*, *Focus mode*, đã đọc) chỉ ở file markdown: một cờ `fileType(tên).md` (MDAN-067, MDAN-073); file khác không chạy `marked` (`renderAll`, `blockPairs`, `anchorsOf` / `reviewDocOf` nhận cờ). File khác có ba tab *Edit* / *Source* / *Compare* (MDAN-089, MDAN-099); ở đó không ghi chế độ đọc đã nhớ (`lastRead`, lưu riêng `prefs.read`).
 - Split vừa khung nhìn (khung ≥ 320px): `sizePanes()` gắn `html.ma-fit` (khoá cuộn trang), để thanh cuộn chính không
   chập chờn khi trang dư 1px. Rời Split thì bỏ. Đừng thêm `scrollbar-gutter` cho `html`: nó ăn bề rộng, mất Split ở 1280px.
 - Hộp *Settings* (`#dlg-layout`): `prefs.wrap` (bề rộng vùng làm việc, `auto` / 50–100%, sàn 720px; điện thoại ẩn), `prefs.measure` (khổ chữ
@@ -103,40 +104,36 @@
 
 ## Nhận xét nhiều dòng (MDAN-012)
 
-- Chỉ bằng lề số dòng (*Source*, khung Source của *Split*; `ui/picks.js`). Bấm đúp, nhấn giữ (chạm, MDAN-050) hoặc Shift + bấm lề: vào chế độ chọn dòng với
-  dòng ấy, mở hộp; không bôi đen chữ. Ngoài chế độ, bấm một lần giữ như cũ. Dòng chọn `.is-pick`; *Split* tô Preview (`ma-mirror`).
-- Trong chế độ, bấm lề thêm / bỏ một dòng (không cần liền; dòng trống không chọn được); hộp đang mở cập nhật tại chỗ. Shift + bấm thêm cả
-  dải từ dòng bấm gần nhất; kéo trên lề (chuột) thêm cả dải nếu bắt đầu ở dòng chưa chọn, bỏ nếu đã chọn, lùi thì co (MDAN-019).
-- Thoát: Esc, Save, *Done* (`#pop-done`), bỏ dòng cuối, sang Edit / Preview, mở phiên khác, văn bản đổi (`repaintPicks()`). Hộp của chế độ không đóng
-  khi bấm ra ngoài (MDAN-014); Cancel chỉ ẩn hộp, giữ các dòng (cảm ứng: thoát), bấm lề thì hộp hiện lại (dòng đã chọn không bị bỏ). Bôi đen chữ trong chế độ: không hộp, không nút nổi.
-- Hộp: `3 lines · L12, L15-16` và nút kéo `#pop-grip` (con trỏ, phím mũi tên; trọn khung nhìn; không nhớ chỗ). Mặc định
-  dưới dòng vừa bấm, lùi qua lề số để không che lề. Tấm trượt đáy và hộp bôi đen không có nút kéo.
-- `parts`: mỗi dải dòng liền một đoạn trích (`origin: 'src'`, quote là trọn các dòng); chỉ lưu khi ≥ 2 phần; `quote`…
-  ở ngoài bằng `parts[0]`. Đọc đoạn trích qua `partsOf(c)`, đừng đọc thẳng `c.quote`.
+- Chỉ bằng lề số dòng (*Source*, khung Source của *Split*; `ui/picks.js`). Bấm đúp, nhấn giữ (chạm, MDAN-050) hoặc Shift + bấm lề: vào chế độ chọn dòng với dòng ấy, mở hộp; không bôi đen chữ. Ngoài chế độ, bấm một lần giữ như cũ. Dòng chọn `.is-pick`; *Split* tô Preview (`ma-mirror`).
+- Trong chế độ, bấm lề thêm / bỏ một dòng (không cần liền; dòng trống không chọn được); hộp đang mở cập nhật tại chỗ. Shift + bấm thêm cả dải từ dòng bấm gần nhất; kéo trên lề (chuột) thêm cả dải nếu bắt đầu ở dòng chưa chọn, bỏ nếu đã chọn, lùi thì co (MDAN-019).
+- Thoát: Esc, Save, *Done* (`#pop-done`), bỏ dòng cuối, sang Edit / Preview, mở phiên khác, văn bản đổi (`repaintPicks()`). Hộp của chế độ không đóng khi bấm ra ngoài (MDAN-014); Cancel chỉ ẩn hộp, giữ các dòng (cảm ứng: thoát), bấm lề thì hộp hiện lại (dòng đã chọn không bị bỏ). Bôi đen chữ trong chế độ: không hộp, không nút nổi.
+- Hộp: `3 lines · L12, L15-16` và nút kéo `#pop-grip` (con trỏ, phím mũi tên; trọn khung nhìn; không nhớ chỗ). Mặc định dưới dòng vừa bấm, lùi qua lề số để không che lề. Tấm trượt đáy và hộp bôi đen không có nút kéo.
+- `parts`: mỗi dải dòng liền một đoạn trích (`origin: 'src'`, quote là trọn các dòng); chỉ lưu khi ≥ 2 phần; `quote`… ở ngoài bằng `parts[0]`. Đọc đoạn trích qua `partsOf(c)`, đừng đọc thẳng `c.quote`.
 - Mỗi phần neo riêng; phần mất neo bỏ khỏi highlight và prompt; mất hết mới mất neo. Xếp theo phần đầu tìm thấy; số ở phần đầu.
 - Thẻ: `L12, L15-16`, mỗi phần một trích dẫn (mất neo thì gạch). `overlapWarning`: trùng khi mọi trích dẫn giống nhau.
 
 ## Đánh dấu đã đọc (MDAN-013)
 
-- Chỉ file markdown (MDAN-073); file khác: không có tab *Review* (MDAN-081), dấu cũ giữ, không báo mất. Đơn vị: khối của `lexSpans`; danh sách ≥ 2 mục thì mỗi mục cấp cao một đơn vị (mục con thuộc mục cha); bảng, khối code là
-  một đơn vị; khối không chữ / số / emoji (kẻ ngang), khối chỉ có chú thích HTML không tính. Tiến độ theo số dòng, làm tròn xuống. Section (dàn ý, Shift+X, ô vuông) mở ở tiêu đề h1–h6 và ở nhãn (`labelDepth`, MDAN-093): đoạn một dòng toàn chữ đậm (cấp 7), dòng ngắn `…:` ngay trước danh sách (cấp 8); *Focus mode* vẫn chỉ theo tiêu đề.
-- Dấu ở `D.reviews` (`{ h, p, n, q, r }`, không số dòng): băm chữ chuẩn hoá (bỏ dấu mục), băm hai hàng xóm (mép văn bản: rỗng), 80 ký tự
-  đầu. Chuyển chỗ, chữ giữ nguyên: ✓. Chữ đổi: ○, tính là chưa đọc. Không tìm lại được: mất, báo toast lúc mất và ở tab *Review*.
-- Một chỗ hỏi: `rvState()`; một chỗ ghi: `setReviews()` (lưu, vẽ, Undo, cả khi đã đổi file / phiên). Luật ở `core/review.js` (`resolveMarks`,
-  `allDone`, `markWord`, `withSug`…); `ui/*` không tự quyết đơn vị nào đã đọc. Lớp và tooltip nút làn, kể cả `.is-sug`, chỉ dựng ở `ui/review.js`.
+- Chỉ file markdown (MDAN-073); file khác: không có tab *Review* (MDAN-081), dấu cũ giữ, không báo mất. Đơn vị: khối của `lexSpans`; danh sách ≥ 2 mục thì mỗi mục cấp cao một đơn vị (mục con thuộc mục cha); bảng, khối code là một đơn vị; khối không chữ / số / emoji (kẻ ngang), khối chỉ có chú thích HTML không tính. Tiến độ theo số dòng, làm tròn xuống. Section (dàn ý, Shift+X, ô vuông) mở ở tiêu đề h1–h6 và ở nhãn (`labelDepth`, MDAN-093): đoạn một dòng toàn chữ đậm (cấp 7), dòng ngắn `…:` ngay trước danh sách (cấp 8); *Focus mode* vẫn chỉ theo tiêu đề.
+- Dấu ở `D.reviews` (`{ h, p, n, q, r }`, không số dòng): băm chữ chuẩn hoá (bỏ dấu mục), băm hai hàng xóm (mép văn bản: rỗng), 80 ký tự đầu. Chuyển chỗ, chữ giữ nguyên: ✓. Chữ đổi: ○, tính là chưa đọc. Không tìm lại được: mất, báo toast lúc mất và ở tab *Review*.
+- Một chỗ hỏi: `rvState()`; một chỗ ghi: `setReviews()` (lưu, vẽ, Undo, cả khi đã đổi file / phiên). Luật ở `core/review.js` (`resolveMarks`, `allDone`, `markWord`, `withSug`…); `ui/*` không tự quyết đơn vị nào đã đọc. Lớp và tooltip nút làn, kể cả `.is-sug`, chỉ dựng ở `ui/review.js`.
 - Nhận xét không đánh dấu đã đọc. *Dim reviewed* (`prefs.rvDim`, cùng công tắc ở *Settings*; độ sáng `prefs.rvDimV` 10–80%, `--rv-dim`) chỉ làm mờ, không gập: gập làm lệch cuộn theo nhau và dải đọc. Dòng trống ở Source mờ theo dòng ngay trên (`rvLines`).
-- Làn: lớp phủ `.ma-lane` trong `#wrap-*`, ngoài `#v-src` / `#v-md`; nút là `<span>` trong dòng chảy của cột (không định vị), dùng lại qua các lần xếp, chỉ ghi lề trên / cao đã đổi, không biến CSS riêng mỗi nút. *Source*: giữa vạch nhận xét và chữ, không phải lề số;
-  *Preview*: lề trái. Bấm: bật / tắt; Shift + bấm: cả dải (mốc mất khi văn bản đổi); làn của tiêu đề (hình vuông) bật cả section.
-- Phím X / Shift+X / J / K: bỏ qua khi đang gõ chữ, khi hộp thoại hay hộp nhận xét mở, khi có phím bổ trợ khác Shift. Đơn vị hiện tại: chạm
-  dải đọc (dưới con trỏ khi Focus theo chuột; khung không cuộn được: đơn vị đầu), làn `.is-cur` (MDAN-079); vừa nhảy tới thì là nó (`pin`, người dùng tự cuộn thì bỏ).
+- Làn: lớp phủ `.ma-lane` trong `#wrap-*`, ngoài `#v-src` / `#v-md`; nút là `<span>` trong dòng chảy của cột (không định vị), dùng lại qua các lần xếp, chỉ ghi lề trên / cao đã đổi, không biến CSS riêng mỗi nút. *Source*: giữa vạch nhận xét và chữ, không phải lề số; *Preview*: lề trái. Bấm: bật / tắt; Shift + bấm: cả dải (mốc mất khi văn bản đổi); làn của tiêu đề (hình vuông) bật cả section.
+- Phím X / Shift+X / J / K: bỏ qua khi đang gõ chữ, khi hộp thoại hay hộp nhận xét mở, khi có phím bổ trợ khác Shift. Đơn vị hiện tại: chạm dải đọc (dưới con trỏ khi Focus theo chuột; khung không cuộn được: đơn vị đầu), làn `.is-cur` (MDAN-079); vừa nhảy tới thì là nó (`pin`, người dùng tự cuộn thì bỏ).
 - Nút ✓ Reviewed của hộp nhận xét (nới ra trọn khối, cả dòng chọn ở lề số): `ui/review.js` theo dõi hộp (MutationObserver). Prompt: *Say which lines I reviewed* (`rvPrompt`, mặc định tắt; ẩn khi tắt số dòng hay prompt không có file markdown: `reviewOffered`) thêm một dòng dưới câu số dòng, chỉ dải đã đọc, mỗi tệp ghi tên một lần: `Đã đọc kỹ: a.md L1-20, L30; b.md L5. …` (MDAN-082); tắt thì y hệt từng byte.
 - Bộ dấu: khối, section, gợi ý khai một lần ở `css/review.css`; ô đánh dấu của form dùng cùng bộ. Máy hẹp / cảm ứng: `#rv-pill` chỉ đánh dấu, không bỏ dấu (cảm ứng có gợi ý: *Accept N*); chưa có dấu thì tắt làn.
-- Dải tiến độ (MDAN-016): `.ma-mm` fixed, mép phải khung; mỗi đơn vị một đoạn theo trạng thái (✓, ○, chưa đọc, gợi ý). Trái dải
-  là thanh cuộn tự vẽ (chấm nhận xét), ở *Split* thay thanh của khung; hai đầu tránh góc bo (`cornerLimits`). ≤ 720px ẩn; cảm ứng chỉ xem.
-- Gợi ý (`prefs.rvSuggest`, mặc định bật): đơn vị chạm dải đọc (luật của Focus band, cả khi Focus tắt) cộng thời gian; rời dải đi lên sau
-  `dwellNeed` (40% số từ ÷ 230 wpm, 4–60 s) thì `.is-sug` (thắng `.is-cur` khi trùng, MDAN-079) và nút *Accept N suggested* ở tab *Review*. Tiêu đề không được gợi ý. Không tự đánh dấu.
-- Chỉ đếm khi tab hiện, cửa sổ có focus, có thao tác trong 60 s; rời dải chỉ tính lúc người dùng tự cuộn; J / K / X, dải tiến độ gọi `noteJump()`.
-  Gợi ý chỉ ở bộ nhớ, theo file đang mở; khoá là băm chữ, chữ đổi thì rơi. Chấp nhận: X, bấm làn, nút (Undo trả cả gợi ý).
+- Dải tiến độ (MDAN-016): `.ma-mm` fixed, mép phải khung; mỗi đơn vị một đoạn theo trạng thái (✓, ○, chưa đọc, gợi ý). Trái dải là thanh cuộn tự vẽ (chấm nhận xét), ở *Split* thay thanh của khung; hai đầu tránh góc bo (`cornerLimits`). ≤ 720px ẩn; cảm ứng chỉ xem.
+- Gợi ý (`prefs.rvSuggest`, mặc định bật): đơn vị chạm dải đọc (luật của Focus band, cả khi Focus tắt) cộng thời gian; rời dải đi lên sau `dwellNeed` (40% số từ ÷ 230 wpm, 4–60 s) thì `.is-sug` (thắng `.is-cur` khi trùng, MDAN-079) và nút *Accept N suggested* ở tab *Review*. Tiêu đề không được gợi ý. Không tự đánh dấu.
+- Chỉ đếm khi tab hiện, cửa sổ có focus, có thao tác trong 60 s; rời dải chỉ tính lúc người dùng tự cuộn; J / K / X, dải tiến độ gọi `noteJump()`. Gợi ý chỉ ở bộ nhớ, theo file đang mở; khoá là băm chữ, chữ đổi thì rơi. Chấp nhận: X, bấm làn, nút (Undo trả cả gợi ý).
+
+## Tab Compare (MDAN-099)
+
+- Mọi loại file. Trái: bản đang dùng (`D.text`); phải: bản mới chưa lưu `D.next = { text, picks }`, lưu cùng phiên tới *Save* hoặc *Discard*, không có thì không có trường. Không giữ lịch sử version.
+- Không nhận xét, không đánh dấu đã đọc ở đây; chỗ hỏi "đang xem văn bản không" dùng `reading()` (`ui/views.js`), đừng so `view !== 'edit'`. Compare không ghi `prefs.view`, `lastRead`.
+- Luật ở `core/compare.js`: `compareTexts` (chỗ đổi; dòng trống, khoảng trắng cuối dòng, số thứ tự mục danh sách không tính), `mergeTexts`, `afterSave`. Khoá lựa chọn theo chữ hai bên; nhiều chỗ giống hệt nhau mà số lượng đổi thì bỏ lựa chọn.
+- Chưa quyết: lấy bản mới, để chưa đọc. *Accept new*: ✓. *Use old*: lấy bản cũ, ✓, thêm nhận xét báo agent (`NOTES`). Phần không đổi: ✓ hết. Nhận xét chạm chỗ đổi (theo dòng) bị bỏ, còn lại giữ, neo lại theo văn bản mới; nhận xét tự thêm (`c.auto`) chưa sửa chữ thì bỏ ở lần lưu sau (`goneComments`).
+- Save, Discard, dán đè đều có Undo trên toast (`undoable`), cả khi đã đổi file, phiên. Undo không được làm mất việc làm sau đó: của Discard, dán đè chỉ trả `D.next`; của Save giữ nhận xét ghi, sửa sau đó, và từ chối khi văn bản đã sửa hay hộp nhận xét có chữ chưa lưu.
+- Hai cột khi `splitFits` (`.is-two`), chung một vùng cuộn; không thì một cột. Đang ở Compare mà mở / thả một file: là bản mới (`openNext`), không thêm vào cây.
 
 ## Neo đoạn trích
 
@@ -164,7 +161,7 @@
 
 ## Cây file (MDAN-022…025)
 
-- Phiên là cây (`core/session.js`, `core/tree.js`): `nodes` phẳng trỏ cha, `docs[fileId]` (`text`, `comments`, `reviews`, `rvPct`, `real`), `open`, `collapsed`.
+- Phiên là cây (`core/session.js`, `core/tree.js`): `nodes` phẳng trỏ cha, `docs[fileId]` (`text`, `comments`, `reviews`, `rvPct`, `next`, `real`), `open`, `collapsed`.
   Bất biến và mọi luật (tên, trùng, file kế bên, `canMove`, tên tải về, tên phiên tự đặt `sessionTitle` không theo file mở MDAN-027) ở core.
 - `S` là phiên, `D` là doc của file mở (chữ, nhận xét, dấu đọc); tuỳ chọn prompt ở `S`; gắn với một văn bản (Undo, gợi ý, chọn dòng): `docKey()`. Một chỗ ghi
   cây: `setTree()` ở `ui/files.js`; actions của `renderTree` chỉ gọi core rồi `setTree`. Hộp nhận xét có chữ thì không rời file mở (`canLeave()`). Đổi file giữ chế độ xem, chỗ cuộn (bộ nhớ).
@@ -197,4 +194,4 @@
 ## Cổng: `sh md-annotate/tools/check.sh`
 
 - `tools/lint.py` (luật kiểm ghi ở đầu file) và `tools/test-core.mjs` (bài thử `js/core/`; logic thuần mới thêm bài ở đây).
-- Sửa sự kiện, neo, giao diện: chạy `tools/smoke.cjs` (cách chạy ở đầu file) sau khi push. Cổng `check.sh` xanh thì push `main` ngay; smoke đỏ thì sửa bằng commit mới rồi push tiếp (MDAN-076).
+- Sửa sự kiện, neo, giao diện: chạy `tools/smoke.cjs` và `tools/smoke-compare.cjs` (cách chạy ở đầu file) sau khi push. Cổng `check.sh` xanh thì push `main` ngay; smoke đỏ thì sửa bằng commit mới rồi push tiếp (MDAN-076).

@@ -16,7 +16,7 @@ import { mmDots, mmScroll, mmSegments, mmView } from '../core/minimap.js';
 import { withSug } from '../core/review.js';
 import { barBottom, dockTop, h, shown, mqPhone } from './dom.js';
 import { D } from './state.js';
-import { isSplit, paneRoot, paneWrap, view } from './views.js';
+import { isSplit, paneRoot, paneWrap, reading } from './views.js';
 import { laneGeo, rvState } from './review.js';
 import { noteJump, sugIdx } from './dwell.js';
 
@@ -82,7 +82,7 @@ export function drawMinimap() {
   sizeStrips();
   ['src', 'md'].forEach(function (w) {
     var el = strips[w], gw = g[w] || [], wrap = paneWrap(w);
-    var ok = view !== 'edit' && !!D.text && !mqPhone.matches && shown(paneRoot(w)) && gw.length > 0;
+    var ok = reading() && !!D.text && !mqPhone.matches && shown(paneRoot(w)) && gw.length > 0;
     el.hidden = !ok;
     var f = ok ? frameOf(w) : null;
     frames[w] = f;

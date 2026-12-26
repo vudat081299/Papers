@@ -34,6 +34,7 @@ export function h(tag, props) {
 var PATHS = {
   pencil: 'M4 20h4L19 9l-4-4L4 16v4z',
   x: 'M6 6l12 12M18 6 6 18',
+  check: 'M5 12l4 4 10-10',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   /* Cây file (ui/tree.js) */
   chev: 'M9 6l6 6-6 6',
@@ -162,7 +163,7 @@ export function toast(msg, action) {
     window.addEventListener('resize', placeToast);
   }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { t.hidden = true; }, action ? 6000 : 2800);
+  toastTimer = setTimeout(function () { t.hidden = true; }, action ? action.ms || 6000 : 2800);
 }
 /* Toast không che tấm nhận xét (ô chữ, Save), nút nổi, viên thuốc: nằm trên cái cao nhất trong số chúng đang hiện và
    chồng ngang với nó. Trong hộp thoại thì để CSS đặt. */

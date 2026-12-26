@@ -1,10 +1,10 @@
-/* Chế độ xem: Edit / Source / Preview / Split (setView); Preview và Split chỉ ở file markdown (viewFor, MDAN-067); file
-   khác có hai tab Edit / Source (MDAN-089). Split chỉ khi đủ chỗ (splitOK); chiều cao hai khung
+/* Chế độ xem: Edit / Source / Preview / Split / Compare (setView; Compare: ui/compare.js, mọi loại file, không nhớ là chế độ đọc); Preview và Split chỉ ở file markdown (viewFor, MDAN-067); file
+   khác có Edit / Source / Compare (MDAN-089). Split chỉ khi đủ chỗ (splitOK); chiều cao hai khung
    (sizePanes, html.ma-fit), vách giữa (prefs.split), nút Syntax colors.
    longText(): kéo vách / mép cây / mép panel có dàn lại ngay không (dragBar).
-   Xuất: initViews, isSplit, lastRead, longText, paneRoot, paneWrap, refreshSplit, setView, sizePanes, view.
+   Xuất: initViews, isSplit, lastRead, longText, paneRoot, paneWrap, reading, refreshSplit, setView, sizePanes, view.
    Dùng: core/panes.js, core/file-type.js, core/runs.js, ui/store.js, ui/dom.js, ui/state.js, ui/render.js, ui/popup.js, ui/picks.js,
-     ui/panel.js. */
+     ui/panel.js, ui/compare.js. */
 import { paneHeight, splitFits } from '../core/panes.js';
 import { viewFor } from '../core/file-type.js';
 import { lineCount } from '../core/runs.js';
@@ -15,6 +15,7 @@ import { renderAll, renderMeta } from './render.js';
 import { closePop, pop } from './popup.js';
 import { clearPicks, repaintPicks } from './picks.js';
 import { setPane } from './panel.js';
+import { paintCompare } from './compare.js';
 
 /* Split chỉ khi mỗi khung được ≥ 420px. Muốn Split mà chưa đủ chỗ (kể cả vì cột cây) thì hiện Preview, prefs.view vẫn nhớ
    'split'; ẩn cây hay kéo hẹp cây thì Split về. */
@@ -25,19 +26,24 @@ function splitShown() { return openType().md && splitOK(); }
    hiện: Split lùi về Preview vì thiếu chỗ, hay Edit / Source ở file code, vẫn nhớ Split. */
 export var view = prefs.view || 'view';
 export var lastRead = prefs.read || (view === 'edit' ? 'view' : view);
+/* Đang xem văn bản (Source, Preview, Split): chỗ có nhận xét, dấu đã đọc. Edit và Compare thì không. */
+export function reading() { return view !== 'edit' && view !== 'cmp'; }
 export function setView(v) {
   var want = v, t = openType();
   v = viewFor(t, v);
   if (v === 'split' && !splitOK()) v = 'view';
+  if (v === 'cmp' && !D.text && !D.next) v = 'edit';   // chưa có gì để so
   view = v;
   /* Chế độ đọc chỉ nhớ ở file có đủ chế độ: Source ở file code không ghi đè Preview / Split đã chọn cho markdown. */
-  if (want !== 'edit' && t.md) lastRead = want;
-  prefs.view = want === 'edit' ? want : lastRead; prefs.read = lastRead; savePrefs();
+  if (reading() && t.md) lastRead = want;
+  if (v !== 'cmp') { prefs.view = v === 'edit' ? v : lastRead; prefs.read = lastRead; savePrefs(); }
   document.querySelectorAll('.ma-tab').forEach(function (b) {
     b.setAttribute('aria-selected', String(b.dataset.view === v));
     b.tabIndex = b.dataset.view === v ? 0 : -1;
   });
   $('pane-edit').hidden = v !== 'edit';
+  $('pane-cmp').hidden = v !== 'cmp';
+  $('pane-cmp').classList.toggle('is-two', splitOK());
   $('views').dataset.mode = v;
   $('wrap-src').hidden = !(v === 'src' || v === 'split');
   $('syn').checked = prefs.syntax !== false;
@@ -47,9 +53,10 @@ export function setView(v) {
   $('divider').hidden = v !== 'split';
   setPane();   // tab Review của panel cũng chỉ ở file markdown
   renderMeta(); // gọi sizePanes(): bật / tắt khoá cuộn trang (ma-fit) theo chế độ
+  paintCompare();
   if (v !== 'edit' && pop.mode) closePop(true);
-  /* Chọn dòng chỉ có ở nơi có lề số dòng (Source, Split): sang Edit / Preview thì thoát. */
-  if (v === 'edit' || v === 'view') clearPicks(); else repaintPicks();
+  /* Chọn dòng chỉ có ở nơi có lề số dòng (Source, Split): sang chế độ khác thì thoát. */
+  if (!reading() || v === 'view') clearPicks(); else repaintPicks();
 }
 export function isSplit() { return $('views').dataset.mode === 'split'; }
 /* Hai khung, gọi bằng 'src' (Source) | 'md' (Preview): khung cuộn #wrap-* và chữ #v-*. */
@@ -59,13 +66,14 @@ export function paneRoot(w) { return $(w === 'md' ? 'v-md' : 'v-src'); }
    Muốn Split: hết chỗ thì lùi về Preview, đủ chỗ lại thì về Split (setView quyết). */
 export function refreshSplit() {
   $('tab-split').hidden = !splitShown();
-  if (view !== 'edit' && prefs.view === 'split' && (view === 'split') !== splitShown()) setView('split');
+  $('pane-cmp').classList.toggle('is-two', splitOK());
+  if (reading() && prefs.view === 'split' && (view === 'split') !== splitShown()) setView('split');
   else sizePanes();
 }
-/* Split: hai khung cao phần còn lại của khung nhìn (--pane-h). Edit có chữ: khung Edit cũng vậy (--edit-h), ô chữ giãn
+/* Split, Compare: khung cao phần còn lại của khung nhìn (--pane-h). Edit có chữ: khung Edit cũng vậy (--edit-h), ô chữ giãn
    trong nó. Vừa khung nhìn thì khoá cuộn trang (ma-fit). */
 export function sizePanes() {
-  var v = isSplit() ? $('views') : $('pane-edit'), de = document.documentElement;
+  var v = view === 'cmp' ? $('pane-cmp') : isSplit() ? $('views') : $('pane-edit'), de = document.documentElement;
   if (v.hidden || (v.id === 'pane-edit' && !v.classList.contains('has-ln'))) { de.classList.remove('ma-fit'); return; }
   var top = v.getBoundingClientRect().top + window.scrollY;
   var ph = paneHeight(window.innerHeight, top, window.innerHeight - dockTop());   // dưới đỉnh thanh đáy (≤ 1080px) là của nó

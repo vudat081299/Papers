@@ -2,13 +2,15 @@
    thả file / folder lên thẻ văn bản, tên phiên, phiên mới. syncInputs() đổ S và D vào mọi ô nhập. Mở file từ đĩa, nạp
    folder: ui/files.js (openDiskFile, importItems).
    Xuất: initEditor, syncInputs.
-   Dùng: core/text.js, core/session.js, ui/dom.js, ui/state.js, ui/render.js, ui/views.js, ui/prompt.js, ui/files.js, ui/edit-lines.js. */
+   Dùng: core/text.js, core/session.js, ui/dom.js, ui/state.js, ui/render.js, ui/views.js, ui/prompt.js, ui/files.js, ui/edit-lines.js,
+     ui/compare.js. */
 import { normNewlines, plural } from '../core/text.js';
 import { isEmpty } from '../core/session.js';
 import { $, droppedItems, toast } from './dom.js';
 import { D, flushSave, newSession, S, scheduleSave, switchTo } from './state.js';
 import { renderAll, renderMeta } from './render.js';
 import { lastRead, setView, view } from './views.js';
+import { openNext } from './compare.js';
 import { syncOptions } from './prompt.js';
 import { importItems, openDiskFile, refreshTree } from './files.js';
 import { paintEditLines } from './edit-lines.js';
@@ -33,6 +35,8 @@ function loadSample() {
   if (!isEmpty(S) && !switchTo(newSession(''))) return;
   setText(t); setView(lastRead);
 }
+/* Một file từ nút Open hay thả vào thẻ: ở Compare là bản mới để so, chỗ khác thì mở (MDAN-024). */
+function takeFile(f) { if (view === 'cmp') openNext(f); else openDiskFile(f); }
 /* Trang trống: dán từ clipboard bằng nút, hoặc Ctrl/⌘ + V ở bất cứ đâu ngoài ô nhập. */
 function pasteText(t) {
   if (!t || !t.trim()) { toast('The clipboard has no text.'); return; }
@@ -75,7 +79,7 @@ export function initEditor() {
     setText(''); ta.focus();
   });
   $('btn-goedit').addEventListener('click', function () { setView('edit'); ta.focus(); });
-  $('file-in').addEventListener('change', function (e) { if (e.target.files[0]) openDiskFile(e.target.files[0]); e.target.value = ''; });
+  $('file-in').addEventListener('change', function (e) { if (e.target.files[0]) takeFile(e.target.files[0]); e.target.value = ''; });
 
   var docEl = $('doc'), dragDepth = 0;
   docEl.addEventListener('dragenter', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0) { dragDepth++; docEl.classList.add('is-drop'); } });
@@ -85,9 +89,9 @@ export function initEditor() {
     dragDepth = 0; docEl.classList.remove('is-drop');
     if (!e.dataTransfer || !e.dataTransfer.files.length) return;
     e.preventDefault();
-    /* Một file: mở (MDAN-024). Folder hay nhiều file: nạp vào folder của file đang mở (MDAN-022). */
+    /* Một file: takeFile. Folder hay nhiều file: nạp vào folder của file đang mở (MDAN-022). */
     var items = droppedItems(e.dataTransfer);
-    if (items.length === 1 && !items[0].isDirectory) openDiskFile(e.dataTransfer.files[0]);
+    if (items.length === 1 && !items[0].isDirectory) takeFile(e.dataTransfer.files[0]);
     else importItems(items, 'beside');
   });
 

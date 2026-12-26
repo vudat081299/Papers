@@ -3,6 +3,7 @@
  * thanh trên ở điện thoại (menu More).
  * Chạy: python3 -m http.server 8347 (ở gốc repo), rồi
  *       node md-annotate/tools/smoke.cjs http://127.0.0.1:8347/md-annotate/
+ * Tab Compare thử riêng ở tools/smoke-compare.cjs (chạy cùng lúc được).
  * Thiếu playwright thì thoát mã 2 (BỎ QUA). */
 'use strict';
 const BASE = process.argv[2] || 'http://127.0.0.1:8347/md-annotate/';
@@ -4205,17 +4206,17 @@ const cornerClash = (page) => page.evaluate(() => {
     await pasteText(mp, DOC);
     await mp.click('.ma-tab[data-view="split"]'); await mp.waitForTimeout(150);
     const md = await state();
-    check('chế độ xem: file .md có Edit, Source, Preview, Split', md.tabs === 'edit,src,view,split' && md.mode === 'split' && md.pref === 'split', JSON.stringify(md));
+    check('chế độ xem: file .md có Edit, Source, Preview, Split, Compare', md.tabs === 'edit,src,view,split,cmp' && md.mode === 'split' && md.pref === 'split', JSON.stringify(md));
 
     await mp.setInputFiles('#file-in', { name: 'main.rs', mimeType: 'text/plain', buffer: Buffer.from('fn main() {\n    let n = 1;\n}\n') });
     await mp.waitForTimeout(200);
     const rs = await state();
-    check('chế độ xem: file .rs có hai tab Edit / Source, Split đã nhớ không bị ghi đè', rs.tabs === 'edit,src' && rs.mode === 'src' && rs.pref === 'split', JSON.stringify(rs));
-    await mp.focus('.ma-tab[data-view="src"]'); await mp.keyboard.press('ArrowRight'); await mp.waitForTimeout(100);
+    check('chế độ xem: file .rs có ba tab Edit / Source / Compare, Split đã nhớ không bị ghi đè', rs.tabs === 'edit,src,cmp' && rs.mode === 'src' && rs.pref === 'split', JSON.stringify(rs));
+    await mp.focus('.ma-tab[data-view="src"]'); await mp.keyboard.press('ArrowLeft'); await mp.waitForTimeout(100);
     const kEdit = await state();
     await mp.keyboard.press('ArrowRight'); await mp.waitForTimeout(100);
     const kSrc = await state();
-    check('chế độ xem: phím mũi tên ở tab Source của file .rs bật / tắt Edit', kEdit.mode === 'edit' && kSrc.mode === 'src', JSON.stringify([kEdit, kSrc]));
+    check('chế độ xem: phím mũi tên ở tab Source của file .rs sang trái là Edit, sang phải về Source', kEdit.mode === 'edit' && kSrc.mode === 'src', JSON.stringify([kEdit, kSrc]));
     await mp.click('.ma-tab[data-view="src"]'); await mp.waitForTimeout(100);
     check('chế độ xem: bấm Source ở file .rs không ghi đè Split đã nhớ', (await state()).pref === 'split', JSON.stringify(await state()));
 
@@ -4230,7 +4231,7 @@ const cornerClash = (page) => page.evaluate(() => {
 
     await mp.click(rowSel('untitled.md')); await mp.waitForTimeout(200);
     const back = await state();
-    check('chế độ xem: về file .md thì Split trở lại', back.tabs === 'edit,src,view,split' && back.mode === 'split', JSON.stringify(back));
+    check('chế độ xem: về file .md thì Split trở lại', back.tabs === 'edit,src,view,split,cmp' && back.mode === 'split', JSON.stringify(back));
 
     // Tải lại khi file .rs đang mở: Source; sang .md: Split.
     await mp.click(rowSel('main.rs')); await mp.waitForTimeout(200);
@@ -4238,7 +4239,7 @@ const cornerClash = (page) => page.evaluate(() => {
     const re = await state();
     await mp.click(rowSel('untitled.md')); await mp.waitForTimeout(200);
     const re2 = await state();
-    check('chế độ xem: tải lại với file .rs mở — Source; sang .md — Split', re.mode === 'src' && re.tabs === 'edit,src' && re2.mode === 'split', JSON.stringify([re, re2]));
+    check('chế độ xem: tải lại với file .rs mở — Source; sang .md — Split', re.mode === 'src' && re.tabs === 'edit,src,cmp' && re2.mode === 'split', JSON.stringify([re, re2]));
     // D2: file .rs — tab Edit / Source như file .md: tab đang chọn (vạch) theo chế độ đang hiện (MDAN-089).
     await mp.click(rowSel('main.rs')); await mp.waitForTimeout(200);
     const ed = () => mp.evaluate(() => ({ edit: !document.getElementById('pane-edit').hidden,
@@ -4255,7 +4256,7 @@ const cornerClash = (page) => page.evaluate(() => {
     await mp.click('.ma-tab[data-view="src"]'); await mp.waitForTimeout(100);
     await mp.click(rowSel('untitled.md')); await mp.waitForTimeout(200);
     const r2 = await state();
-    check('chế độ xem: .rs ở Edit, tải lại, về Source rồi sang .md — vẫn Split (prefs.read)', r1.edit && r1.sel === 'edit' && r2.mode === 'split' && r2.tabs === 'edit,src,view,split', JSON.stringify([r1, r2]));
+    check('chế độ xem: .rs ở Edit, tải lại, về Source rồi sang .md — vẫn Split (prefs.read)', r1.edit && r1.sel === 'edit' && r2.mode === 'split' && r2.tabs === 'edit,src,view,split,cmp', JSON.stringify([r1, r2]));
     await mc.close();
   }
   // ── end modes ──
