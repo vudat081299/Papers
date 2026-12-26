@@ -1,6 +1,6 @@
 /* LUỒNG BƯỚC (pipeline) — ngang trên máy tính, dọc trên điện thoại; .is-on tô bước đang nói tới.
    Tên bước là <b> đứng đầu li; <b> giữa câu là chữ đậm thường. Chữ của bước không có tên: bọc trong <span>.
-   Bốn bước chữ dài: .k-flow--pairs hai cột (không mũi tên), .k-flow--rows một cột (có mũi tên). .k-flow--plain: không đánh số 01, 02… (kit tự gắn cả ba khi dựng từ JSON). */
+   Bốn bước chữ dài (nhiều hơn thì tự gắn class): .k-flow--pairs hai cột (không mũi tên), .k-flow--rows một cột (có mũi tên). .k-flow--plain: không đánh số 01, 02… (kit tự gắn cả ba khi dựng từ JSON). */
 .k-flow {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s2);
   margin: var(--s5) 0; padding: 0 !important; list-style: none; counter-reset: k-flow;
@@ -36,8 +36,9 @@
 @container (min-width: 320px) {
   .k-flow--arrows > li:nth-child(-n+3):nth-last-child(n+2)::after { top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: 50%; height: var(--s5); transform: translateX(-50%) rotate(90deg); }
 }
-/* Một cột, tên bước bên trái, chữ bên phải: gọn hơn thẻ rộng chỉ có hai dòng chữ. */
-.k-flow--arrows.k-flow--rows { grid-template-columns: minmax(0, 1fr); }
+/* Một cột, tên bước bên trái, chữ bên phải: gọn hơn thẻ rộng chỉ có hai dòng chữ. Bao nhiêu bước cũng được, mũi tên luôn chỉ xuống. */
+.k-flow--arrows.k-flow--rows { grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
+.k-flow--arrows.k-flow--rows > li:not(:last-child)::after { top: auto; right: auto; bottom: calc(-1 * var(--s5) - 1px); left: 50%; height: var(--s5); transform: translateX(-50%) rotate(90deg); }
 @media (min-width: 641px) {
   .k-flow--rows > li { display: flow-root; padding-left: 176px; }
   .k-flow--rows > li > b:first-child { float: left; width: 144px; margin: 0 0 0 -160px; }

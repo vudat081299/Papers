@@ -3,6 +3,8 @@
 .k-compare > * { min-width: 0; padding: var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-1); }
 /* Đúng ba khối: 3 cột khi khung ≥ 620px, hẹp hơn thì một cột; không bao giờ 2 + 1. */
 .k-compare:has(> :nth-child(3):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(190px, (620px - 100%) * 999)), 1fr)); }
+/* Đúng bốn khối: 2 × 2, không 3 + 1. */
+.k-compare:has(> :nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, 34%)), 1fr)); }
 .k-compare h4 { margin: 0 0 var(--s1) !important; font-size: var(--fs-md) !important; }
 .k-compare p, .k-compare li { font-size: var(--fs-md); }
 .k-compare > * > :last-child { margin-bottom: 0; }

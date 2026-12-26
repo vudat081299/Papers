@@ -143,9 +143,9 @@ Demo: [kit.html#blocks](kit.html#blocks) · [kit.html#flow](kit.html#flow) · [k
 ```
 → `div.k-compare > div.k-compare__bad|good`; `ol.k-flow.k-flow--arrows > li(.is-on) > b + chữ` (hoặc `blocks`); `dl.k-defs > dt + dd`.
 
-- `compare`: hai hoặc ba khối. Không có bên đúng, bên sai thì bỏ `kind`.
+- `compare`: hai, ba, hoặc bốn khối (xếp 2 × 2). Không có bên đúng, bên sai thì bỏ `kind`.
 - `flow`, `numbered`: `true` đánh số 01, 02…; `false` không đánh. Bỏ trống: đánh số khi có `arrows` và tên bước không bắt đầu bằng số (năm, số thứ tự).
-- `flow` bốn bước, có bước dài hơn 120 ký tự: không mũi tên thì kit xếp 2 × 2 (`.k-flow--pairs`); có `arrows` thì một cột, mũi tên xuống (`.k-flow--rows`).
+- `flow` bốn bước, có bước dài hơn 120 ký tự: không mũi tên thì kit xếp 2 × 2 (`.k-flow--pairs`); có `arrows` thì một cột, mũi tên xuống (`.k-flow--rows`). Nhiều hơn bốn bước mà chữ dài: tự đặt `class` ấy.
 
 ### `think` <!-- #think -->
 
