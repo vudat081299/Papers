@@ -41,7 +41,7 @@
         },
         "Không ai mua, sổ ghi 0. Nhiều thước đo phải chia cho số bán; gặp số 0 thì các thư viện xử lý không giống nhau.",
         "**Hỏi:** cùng một dự báo, chỉ đổi thư viện chấm, thì ARIMA, Prophet, LSTM còn hơn cách đoán đơn giản nhất không? Kết luận ấy lật khi nào?",
-        "**Dữ liệu:** [[M5]][^m5], [[VN1]][^vn1] và hai bộ bán thưa. Làm trước, vì dữ liệu có sẵn. Chạy thử thì M5 lật hẳn, hai bộ khác lúc lật lúc không."
+        "**Dữ liệu:** [[M5]][^m5], [[VN1]][^vn1] và hai bộ nữa. Làm trước, vì dữ liệu có sẵn. Chạy thử thì M5 lật hẳn, hai bộ khác lúc lật lúc không."
        ]
       },
       {
