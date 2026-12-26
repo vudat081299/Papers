@@ -34,6 +34,8 @@ Các bước làm. Luật: `CLAUDE.md`, `fields/CLAUDE.md`. Lệnh chạy từ g
 
 ### Thêm một component ngành
 
+Khai tên trong `modules` của `fields/<ngành>/kit.js`, thêm `@import` vào `kit.css` cùng chỗ. Làm xong thì chạy `node common/ui/tools/kit-catalog.cjs`.
+
 Khuôn chạy được, thay phần vẽ:
 
 ```js
@@ -96,8 +98,7 @@ README của ngành: mở đầu như `fields/biology/README.md`; mỗi componen
 
 ## Xong khi
 
-- [ ] `node tools/check.cjs --since HEAD` sạch.
-- [ ] `node common/ui/tools/ui-audit.cjs <trang>` sạch. Khác có chủ ý thì khai báo trong `OK` ở đầu file, kèm lý do.
+- [ ] `node tools/check.cjs --since HEAD` sạch. UI khác kit có chủ ý thì khai báo trong `OK` ở đầu `tools/ui-audit.cjs`, kèm lý do.
 - [ ] Mở `kit.html` (hoặc `kits/<ngành>.html`) và vài trang đại diện: sáng và tối, máy tính và điện thoại.
 
 Đang sửa dở thì đo riêng một ô: `node common/ui/tools/check-ui.cjs sheet common/ui/kit.html --only <id>`; chụp: `node common/ui/tools/check-ui.cjs shot 'common/ui/kit.html#<id>' x.png --sheet`.

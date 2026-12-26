@@ -251,7 +251,6 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 ## Shared rules <!-- #shared-rules -->
 
 - Class có tiền tố `k-`. Ngoại lệ: `.term`.
-- Chữ trên nút, nhãn, tiêu đề popup: tiếng Anh.
 
 ### Follow the mouse — `js/core/follow.js` <!-- #follow -->
 
@@ -1508,7 +1507,7 @@ Dùng cho danh sách bài báo gốc: năm, tên, tác giả, đóng góp một 
 
 Hình tương tác, sơ đồ, và helper vẽ `Kit.viz`.
 
-### Visualization — `figure-viz.css`, `controls.css`
+### Visualization — `figure-viz.css`, `controls.css` <!-- #visualization -->
 
 ```html
 <figure class="k-viz" id="viz-x">

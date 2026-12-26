@@ -34,7 +34,7 @@
     },
     {
       "type": "section",
-      "id": "how-it-works",
+      "id": "mechanism",
       "level": 2,
       "toc": "How it works",
       "title": "How it works, step by step",
@@ -70,7 +70,7 @@
     },
     {
       "type": "section",
-      "id": "self-check",
+      "id": "quiz",
       "title": "Self-check",
       "blocks": [
         {

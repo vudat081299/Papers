@@ -4,10 +4,10 @@ Kit đứng riêng được: chép cả thư mục sang repo khác là dùng (`R
 
 | Cần | Đọc |
 |---|---|
-| Chọn component | `CATALOG.md` |
+| Chọn component | `CATALOG.md`: `grep -in '<từ khoá>' common/ui/CATALOG.md` |
 | Dựng một trang, vẽ một hình | `PAGE-GUIDE.md` |
 | Thêm, sửa component của kit, thêm bộ ngành | `COMPONENT-GUIDE.md` |
-| Cú pháp khối của file nội dung | `CONTENT-SCHEMA.md` |
+| Cú pháp khối của file nội dung | `CONTENT-SCHEMA.md`: `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md` |
 | HTML, thuộc tính, hàm JS của một component | `README.md`: `grep -n '#<neo>' common/ui/README.md` rồi đọc từ dòng ấy, đừng đọc cả file |
 | Luật riêng của bộ ngành | `fields/CLAUDE.md` |
 
