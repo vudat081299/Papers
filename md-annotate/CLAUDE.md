@@ -131,8 +131,8 @@
 - Mọi loại file. Trái: bản đang dùng (`D.text`); phải: bản mới chưa lưu `D.next = { text, picks }`, lưu cùng phiên tới *Save* hoặc *Discard*, không có thì không có trường. Không giữ lịch sử version.
 - Không nhận xét, không đánh dấu đã đọc ở đây; chỗ hỏi "đang xem văn bản không" dùng `reading()` (`ui/views.js`), đừng so `view !== 'edit'`. Compare không ghi `prefs.view`, `lastRead`.
 - Luật ở `core/compare.js`: `compareTexts` (chỗ đổi; dòng trống, khoảng trắng cuối dòng, số thứ tự mục danh sách không tính), `mergeTexts`, `afterSave`. Khoá lựa chọn theo chữ hai bên; nhiều chỗ giống hệt nhau mà số lượng đổi thì bỏ lựa chọn.
-- Chưa quyết: lấy bản mới, để chưa đọc. *Accept new*: ✓. *Use old*: lấy bản cũ, ✓, thêm nhận xét báo agent (`NOTES`). Phần không đổi: ✓ hết. Nhận xét chạm chỗ đổi (theo dòng) bị bỏ, còn lại giữ, neo lại theo văn bản mới; nhận xét tự thêm (`c.auto`) chưa sửa chữ thì bỏ ở lần lưu sau (`goneComments`).
-- Save, Discard, dán đè đều có Undo trên toast (`undoable`), cả khi đã đổi file, phiên. Undo không được làm mất việc làm sau đó: của Discard, dán đè chỉ trả `D.next`; của Save giữ nhận xét ghi, sửa sau đó, và từ chối khi văn bản đã sửa hay hộp nhận xét có chữ chưa lưu.
+- Chưa quyết: lấy bản mới, để chưa đọc; chỗ không có khối của nó (đoạn bị xoá, định nghĩa link) thì để khối cạnh nó chưa đọc. *Accept new*: ✓. *Use old*: lấy bản cũ, ✓, thêm nhận xét báo agent (`NOTES`). Phần không đổi: ✓ hết. Nhận xét chạm chỗ đổi (theo dòng) bị bỏ, còn lại giữ, neo lại theo văn bản mới; nhận xét tự thêm (`c.auto`) chưa sửa chữ thì bỏ ở lần lưu sau (`goneComments`).
+- Save, Discard, dán đè đều có Undo trên toast (`undoable`), cả khi đã đổi file, phiên. Undo không được làm mất việc làm sau đó: của Discard, dán đè chỉ trả `D.next`; của Save giữ nhận xét, dấu đã ghi, sửa, xoá sau đó (`undoSave`), từ chối khi văn bản đã sửa; hộp nhận xét có chữ chưa lưu thì chờ, nút vẫn còn. Nút ấy (`keep` của `toast`) không bị thông báo khác đè.
 - Hai cột khi `splitFits` (`.is-two`), chung một vùng cuộn; không thì một cột. Đang ở Compare mà mở / thả một file: là bản mới (`openNext`), không thêm vào cây.
 
 ## Neo đoạn trích
