@@ -97,6 +97,8 @@ Sự kiện nghe bằng `Kit.on(name, fn)`:
 | nav | `.k-nav` | `js/components/nav.js` |
 | scroll-progress | `.k-progress`, `.k-fab`, `[data-k-toc]` | `js/components/scroll-progress.js` |
 | toc | `[data-k-toc]` | `js/components/toc.js` |
+| cover | `[data-k-cover]`; `[data-k-hub]` nạp kèm | `js/components/cover.js` |
+| read-mark | `[data-k-read-mark]` | `js/components/read-mark.js` |
 | sidebar | `.k-sidebar`, `.k-sidenav`; trang có cột trái thì chạy ngay khi DOM sẵn sàng, trước nội dung JSON | `js/components/sidebar.js` |
 | tree | `.k-tree` | `js/components/tree.js` |
 | tooltip | `.term`, `[data-term]`, `[data-tip]` | `js/components/tooltip.js` |
@@ -1004,6 +1006,26 @@ Dùng khi hai ảnh cùng góc nhìn: bản đồ hai thời, tranh trước và
 
 - Kéo, chạm, hoặc phím ← → (thanh trượt thật, `aria-label` là hai nhãn).
 
+### Entry with slots — `entry.css` (CSS only) <!-- #entry -->
+
+Demo: [kit.html#entry](kit.html#entry)
+
+Dùng khi có một loạt nhiều mục cùng khuôn: nguyên tắc, lối nguỵ biện, chương sách. `k-slots` đứng riêng được trong một section.
+
+```html
+<article class="k-entry">
+  <header class="k-entry__head"><span class="k-entry__no">01</span><h3 id="t01">Tên mục</h3><span class="k-entry__alt" lang="en">original name</span></header>
+  <p>Định nghĩa.</p>
+  <dl class="k-slots"><div><dt>Ví dụ</dt><dd><p>…</p></dd></div></dl>
+</article>
+```
+
+| Markup | Effect |
+|---|---|
+| `.k-entry__no`, `.k-entry__alt` | số thứ tự; tên gốc, tên khác; bỏ được |
+| `dl.k-slots > div > dt + dd` | nhãn bên trái, nội dung bên phải; khung hẹp hơn 560px thì nhãn nằm trên |
+| `div.is-key` | ô ý chính: chữ to hơn |
+
 ### Train of thought — `think.css` (CSS only) <!-- #think -->
 
 Demo: [kit.html#think](kit.html#think)
@@ -1366,6 +1388,27 @@ Dùng cho lộ trình chương, danh sách page dựng từ dữ liệu.
 - `thumb` ở chương hoặc page (tên trong `gallery-thumbs.js`): hình thu nhỏ trên đầu thẻ; trên điện thoại hình đứng bên trái.
 - Dữ liệu: mục Course data, Hub data.
 
+### Book cover — `cover.css`, `cover.js` <!-- #cover -->
+
+Demo: [kit.html#cover](kit.html#cover)
+
+Dùng cho danh sách sách: tên sách, tác giả, một hoạ tiết nói đúng ý của cuốn sách. Trang chủ tự dựng từ `cover` của page.
+
+```html
+<ul class="k-shelf"><li><span class="k-shelf__stand">
+  <span data-k-cover data-title="How to Lie with Statistics" data-by="Darrell Huff" data-tone="paper" data-art="bars"></span>
+</span></li></ul>
+```
+
+| Attribute | Effect |
+|---|---|
+| `data-title`, `data-by` | tên sách, tác giả; bìa hẹp hơn 104px thì ẩn tác giả |
+| `data-tone` | `paper` (mặc định), `ink`, `sky`, `coral`, `forest`, `sun`, `iris`, `mint`; màu ở `--cover-*` trong `css/tokens/colors.css`, giống nhau ở hai theme |
+| `data-art` | `bars` cột cắt chân · `walk` đường đi có hướng · `window` ô cửa trên lưới chấm · `talk` hai lời đối nhau · `coins` chồng xu · `trees` rừng trồng thẳng hàng · `orbit` quỹ đạo · `books` chồng sách. Thêm: `ART` trong `cover.js` |
+| `ul.k-shelf > li > .k-shelf__stand` | hàng bìa trên thanh kệ; `--k-shelf-gap` đổi khe |
+
+JS: `Kit.cover.el({ title, by, tone, art })` trả về phần tử.
+
 ### Home index — `hub.css`, `hub.js` <!-- #hub -->
 
 Demo: [kit.html#hub](kit.html#hub)
@@ -1386,6 +1429,7 @@ Dùng cho trang chủ: danh mục mọi page, tìm kiếm, phím tắt.
   Đổi chế độ giữa trang: hàng đang đọc đứng yên. Thiếu chỗ cho tên + hint trên một dòng thì hint xuống dưới, đổi cả trang cùng lúc (mốc ở `hub.css`).
 - Hình của page (`art`) nằm dưới hàng, bấm cũng mở page; rê vào hàng hoặc hình thì cung vẽ lại từ token đang hỏi. Cung hiện dần qua mask (`.k-hub__pen`):
   đừng đặt dash thẳng lên `.k-hub__arc`, vì `non-scaling-stroke` làm dash lặp lại khi svg phóng to.
+- Mục có `shelf: true`: mỗi page một bìa sách trên kệ ([Book cover](#cover)), chạy hết bề ngang khu; Simple là bìa và `hint`, Detailed là bìa nhỏ cạnh tên, tác giả, mô tả.
 - Tìm: không phân biệt hoa thường và dấu (đ = d), mọi từ phải khớp, trên title, desc, tags, kind, khu, section, subject, `keywords`.
   Từ dưới 3 chữ cái phải khớp nguyên một từ; không có kết quả thì nới thành đầu từ. Xếp hạng: title, rồi tags / kind / môn / tên và `keywords` của mục, rồi `keywords` của page, rồi desc.
   Chương của khoá (`course`) chỉ có trong kết quả tìm.
@@ -1883,6 +1927,21 @@ Quy ước trong file `.md` (GitHub vẫn đọc được):
 - Nạp xong phát `markdown-ready {mount}`, dựng lại mục lục.
 - API: `Kit.markdown.render(mount)` → Promise; `Kit.markdown.reveal(id)` mở tab chứa neo rồi cuộn tới; `Kit.markdown.find(text)`.
 
+### Read mark — `read-mark.css`, `read-mark.js` <!-- #read-mark -->
+
+Demo: [kit.html#read-mark](kit.html#read-mark)
+
+Dùng ở trang dài, đọc nhiều lần mới hết: nút ở cuối mỗi section nhớ mục nào đã đọc, mục lục hiện dấu ✓.
+
+```html
+<section class="k-section" id="ch-1">… <div data-k-read-mark></div></section>
+```
+
+| Attribute | Effect |
+|---|---|
+| `data-k-read-mark` | chỗ kit dựng nút và số mục đã đọc; phải nằm trong `section.k-section` có `id` |
+| `data-store` | khoá localStorage, mặc định `k-read:<đường dẫn trang>`; giá trị là mảng id dạng JSON. Các nút cùng khoá đếm chung |
+
 ### Docs components — `specimen`, `preview`, `token-sheet`, `section-index` <!-- #section-index #specimen #preview -->
 
 Demo: [kit.html#section-index](kit.html#section-index) · [kit.html#shell](kit.html#shell) · [kit.html#tokens](kit.html#tokens)
@@ -1975,5 +2034,6 @@ window.HUB = {
 - `keywords` (page, section), `tags`: từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương. `ready: false`: không bấm được, không có phím.
 - `hold`: danh sách ẩn, `{ title: 'Reserved', pages: [{ href, title, hint, thumb }] }` (`hint` một câu, `thumb` tên hình trong `ui-thumbs.js` hoặc `gallery-thumbs.js`). Không vào danh mục, tìm kiếm, số đếm. Hiện ở đầu bảng phím tắt khi mở bằng phím `?`,
   hoặc gõ đúng `?` vào ô tìm (điện thoại); mở bằng nút bàn phím thì không. Chỉ là giấu link: ai có URL vẫn mở được.
+- `shelf: true` (section) bày thành kệ sách; page trong mục ấy có `cover: { by: 'Darrell Huff', tone: 'paper', art: 'bars' }`, giá trị như mục [Book cover](#cover).
 - `art`: hình dưới hàng, mỗi mục nhiều nhất một page có. `{ kind: 'attention', tokens: […], from: <chỉ số token đang hỏi>, weights: […], caption: '…' }`
   (`caption` hiện ở chế độ Detailed); loại khác thì thêm hàm vào `ART` của `hub.js`.

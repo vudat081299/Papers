@@ -4,6 +4,7 @@
    <div data-k-hub data-k-hub-keys="off"></div> → như trên, không bắt phím (bản mẫu ở kit.html).
    Hai chế độ xem, nhớ ở localStorage['papers-view']: simple (phím + tên + hint một dòng, mô tả hiện khi rê / focus) và detailed (mô tả nằm dưới tên).
    Mục có `subject`: hai cột, chia theo môn. Page có `art`: hình nằm dưới hàng của nó.
+   Mục có `shelf`: mỗi page một bìa sách đứng trên kệ (`cover`), chạy hết bề ngang khu.
    Page có `course`: nạp file course.js đó; chương chỉ hiện trong kết quả tìm.
    Section lạ hoặc thiếu: page vào mục "Other" ở cuối và báo ở console. Phím trùng / sai: bỏ phím, báo ở console.
    Danh sách ẩn (`hold`): không vào danh mục, tìm kiếm, ô đếm; chỉ hiện ở đầu bảng phím tắt khi mở bằng phím ? hoặc gõ đúng ? vào ô tìm.
@@ -125,6 +126,19 @@ Kit.define('hub', function (Kit) {
     e.descId = descId;
     return e.el;
   }
+  /** Kệ sách (mục có shelf): mỗi page một bìa (page.cover), dưới bìa là hint, hoặc tên và mô tả ở chế độ Detailed. */
+  function book(e) {
+    var p = e.page, c = p.cover || {}, descId = Kit.uid('k-hub-desc');
+    var at = { class: 'k-hub__book' + (e.href ? '' : ' is-soon'), 'aria-describedby': descId };
+    if (e.href) { at.href = e.href; at['aria-label'] = p.title; at['aria-keyshortcuts'] = e.key || null; } else at['aria-disabled'] = 'true';
+    e.descId = descId;
+    return e.el = Kit.h(e.href ? 'a' : 'div', at, [
+      Kit.h('span', { class: 'k-shelf__stand', 'aria-hidden': 'true' }, Kit.cover.el({ title: p.short || p.title, by: c.by, tone: c.tone, art: c.art })),
+      Kit.h('span', { class: 'k-hub__label' }, [
+        Kit.h('b', { class: 'k-hub__title', lang: 'en' }, p.short || p.title), c.by ? Kit.h('span', { class: 'k-hub__by', lang: 'en' }, c.by) : null, p.hint ? Kit.h('span', { class: 'k-hub__hint' }, p.hint) : null,
+        Kit.h('span', { class: 'k-hub__desc', id: descId }, p.desc || '')])]);
+  }
+  function shelf(list) { return Kit.h('ul', { class: 'k-shelf k-hub__shelf' }, list.map(function (e) { return Kit.h('li', null, book(e)); })); }
   function rows(list) { return Kit.h('ul', { class: 'k-hub__list' }, list.map(function (e) { return Kit.h('li', null, row(e)); })); }
   /** Hình của một page: bấm cũng mở page ấy. Bàn phím và trình đọc màn hình chỉ gặp hàng, không gặp link lặp. */
   function figure(e) {
@@ -142,10 +156,10 @@ Kit.define('hub', function (Kit) {
     });
     s.panel = groups.some(function (g) { return g.name; });
     var titleId = m.id + '-title';
-    return s.el = Kit.h('section', { class: 'k-hub__sec' + (s.panel ? ' k-hub__sec--panel' : '') + (arts.length ? ' k-hub__sec--art' : ''), id: m.id, 'aria-labelledby': titleId }, [
+    return s.el = Kit.h('section', { class: 'k-hub__sec' + (s.panel ? ' k-hub__sec--panel' : '') + (arts.length ? ' k-hub__sec--art' : '') + (m.shelf ? ' k-hub__sec--shelf' : ''), id: m.id, 'aria-labelledby': titleId }, [
       Kit.h('div', { class: 'k-hub__head' }, [Kit.h('span', { class: 'k-hub__num', 'aria-hidden': 'true' }, s.num), Kit.h('h' + level, { class: 'k-hub__h', id: titleId, lang: 'en' }, m.title), count(s.pages.length)]),
       m.desc ? Kit.h('p', { class: 'k-hub__lead' }, m.desc) : null,
-      s.panel ? Kit.h('div', { class: 'k-hub__groups' }, groups.map(function (g) {
+      m.shelf ? shelf(s.pages) : s.panel ? Kit.h('div', { class: 'k-hub__groups' }, groups.map(function (g) {
         return Kit.h('div', { class: 'k-hub__group' }, [g.name ? Kit.h('h' + (level + 1), { class: 'k-hub__subject', lang: 'en' }, g.name) : null, rows(g.list)]);
       })) : rows(s.pages)
     ].concat(arts.map(figure)));
@@ -338,11 +352,11 @@ Kit.define('hub', function (Kit) {
       link(e, true);
     }
     function link(e, on) { e.el.setAttribute('aria-describedby', on ? tip.id : e.descId); }
-    /* Chỗ che ít nhất trong bốn phía còn đủ chỗ. Ưu tiên bên cạnh hàng (phạt trên / dưới 2 điểm): đặt trên, dưới thì chặn đường rê sang hàng kế. */
+    /* Chỗ che ít nhất trong bốn phía còn đủ chỗ. Ưu tiên bên cạnh hàng (phạt trên / dưới 2 điểm): đặt trên, dưới thì chặn đường rê sang hàng kế. Kệ sách thì ngược lại: bìa kế nằm bên cạnh. */
     function place() {
       var r = cur.el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 14, m = 12, W = document.documentElement.clientWidth;
       var x = Kit.clamp(r.left, m, W - w - m), y = Kit.clamp(r.top - 8, m, innerHeight - h - m);
-      var spots = [[r.right + gap, y, 0], [r.left - gap - w, y, 0], [x, r.bottom + gap, 2], [x, r.top - gap - h, 2]].filter(function (p) {
+      var spots = (cur.sec.meta.shelf ? [[x, r.bottom + 6, 0], [x, r.top - gap - h, 0], [r.right + gap, y, 2], [r.left - gap - w, y, 2]] : [[r.right + gap, y, 0], [r.left - gap - w, y, 0], [x, r.bottom + gap, 2], [x, r.top - gap - h, 2]]).filter(function (p) {
         return p[0] >= m && p[0] + w <= W - m && p[1] >= m && p[1] + h <= innerHeight - m;
       }).map(function (p) { return { x: p[0], y: p[1], cost: p[2] + hides(p[0], p[1], w, h) }; }).sort(function (a, b) { return a.cost - b.cost; });
       var best = spots[0] || { x: x, y: r.bottom + gap };

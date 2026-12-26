@@ -6,6 +6,7 @@
     {"type": "table", "sheet": true, "variants": ["compact"], "num": [1], "head": ["Model", "Params"], "rows": [["base", {"text": "65M", "value": "65"}], {"hl": true, "cells": ["**big**", {"text": "213M", "value": "213"}]}, {"bad": true, "cells": ["base, no attention ✗", "—"]}]},
     {"type": "flow", "arrows": true, "numbered": true, "items": [{"title": "Tokenize", "text": "cắt chữ"}, {"title": "Embed", "on": true, "text": "đổi thành vector"}, {"title": "Attend", "text": "nhìn nhau"}]},
     {"type": "think", "items": [{"kind": "ask", "text": "Cắt theo chữ hay theo từ?"}, {"kind": "think", "text": "Theo từ thì gặp từ lạ là chịu."}, {"kind": "decide", "text": "Cắt theo mẩu từ."}]},
+    {"type": "entry", "no": "01", "title": "Subword", "alt": "mẩu từ", "level": 4, "blocks": ["Cắt từ thành mẩu hay gặp."], "slots": [["Ví dụ", "unhappy → un + happy"], ["Giới hạn", ["Mẩu từ không luôn trùng với âm tiết."]]]},
     {"type": "units", "cols": 10, "label": "20 token", "runs": [["ok", 14], ["mute", 6]], "groups": [{"tone": "ok", "label": "Chữ thường"}, {"tone": "mute", "label": "Dấu câu"}], "caption": "Số minh hoạ."},
     {"type": "tokens", "label": "Tokens and IDs", "items": [["Hello", 9906], [",", 11], ["␣world", 1917], ["!", 0]]},
     {"type": "compare", "items": [{"blocks": [{"type": "h4", "text": "Word"}, "Ít token."]}, {"blocks": [{"type": "h4", "text": "Character"}, "Chuỗi dài."]}, {"blocks": [{"type": "h4", "text": "Subword"}, "Ở giữa."]}]},

@@ -106,6 +106,21 @@ Kit.define('ui-thumbs', function () {
       each([31.4, 35, 38.6], function (x) { return C(x, 63, 1.1, { f: 'g4' }); }) + C(35, 96, 12, { f: 'g3', fo: .35, k: 'k-th-halo' }) + C(35, 96, 8, { f: 'g4' }) + check(35, 96, 'card') +
       tb(54, 25, 18, 'g4', 2.4) + tb(54, 34, 104, 'ink', 6) + tb(54, 57, 14, 'g4', 2.4) + lines(54, 65, [112, 72], 7) + tb(54, 91, 18, 'g4', 2.4) + tb(54, 100, 88, 'ink', 5);
   };
+  T.entry = function () {   // thẻ: số, tên, một dòng định nghĩa, rồi hai ô nhãn trái, chữ phải
+    return card(14, 13, 172, 102, 9) + tb(25, 28, 11, 'g4', 4.5) + tb(41, 28, 62, 'ink', 6) + tb(109, 28, 30) + lines(25, 41, [148, 112], 7) +
+      each([60, 87], function (y, i) { return P('M25 ' + (y - 3) + 'H175', { s: 'grid', w: 1.2 }) + tb(25, y + 5, i ? 24 : 18, 'g4', 4) + lines(62, y + 5, i ? [104, 70] : [112, 92], 8); });
+  };
+  T['read-mark'] = function () {   // bài bên trái có nút tích, mục lục bên phải có dấu tích
+    return card(14, 14, 104, 100, 7) + tb(24, 28, 48, 'ink', 6) + lines(24, 41, [82, 74, 84, 52], 8) + card(24, 80, 58, 22, 7, 'g1', 'g4') + check(35, 91, 'g4', 1.2) + tb(44, 91, 28, 'g4', 4) +
+      each([0, 1, 2, 3], function (i) { var y = 30 + i * 22, on = i < 2; return tb(130, y, [34, 26, 38, 30][i], on ? 'ink' : 'mute', 4) + (on ? check(178, y, 'g4', 1.2) : ''); });
+  };
+  T.cover = function () {   // ba bìa đứng trên kệ, bìa giữa nhô lên
+    return R(14, 104, 172, 5, 1.5, { f: 'edge' }) + each([[20, 24, 'g5', 'g3'], [76, 16, 'a', 'card'], [132, 24, 'g2', 'g5']], function (c, i) {
+      var x = c[0], y = c[1], ink = i === 2 ? 'ink' : 'card';
+      return R(x, y + 2, 48, 78, 3, { f: 'shadow' }) + R(x, y, 48, 78, 3, { f: c[2] }) + P('M' + (x + 4) + ' ' + y + 'v78', { s: ink, w: 1, o: .4 }) + tb(x + 10, y + 13, 28, ink, 5) + tb(x + 10, y + 22, 20, ink, 5) + tb(x + 10, y + 32, 16, ink, 2.4)
+        + each([12, 20, 30], function (h, k) { return R(x + 11 + k * 11, y + 74 - h, 8, h, 1, { f: c[3], fo: k === 2 ? 1 : .55 }); });
+    });
+  };
   T.units = function () {   // 60 ô: phần đầu dùng được, vài ô hỏng, phần sau tách riêng
     var bad = [4, 6, 15, 29], i, s = '';
     for (i = 0; i < 60; i++) {

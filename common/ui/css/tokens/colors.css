@@ -108,6 +108,11 @@ html.dark {
   --c1: var(--bd-c1, #50d9a8); --c2: var(--bd-c2, #f58464); --c3: var(--bd-c3, #a3a0ff); --c4: #f2ca62; --c5: var(--bd-c5, #3fa9c8); --c6: #f4bce2;
   --dim: .66; --bd-lo: .74; --bd-hi: .88; --bd-text: .88; --bd-mid: .6;
 }
+/* BÌA SÁCH (.k-cover): màu của một đồ vật, giống nhau ở hai theme. Chữ --cover-dark hoặc --cover-light trên nền ≥ 4.5:1. */
+:root {
+  --cover-light: #fbf8ef; --cover-dark: #16201b; --cover-paper: #efe9da; --cover-coral: #ee8a6d; --cover-forest: #0d6148;
+  --cover-sun: #edbd5c; --cover-sky: #1c6488; --cover-iris: #5450c4; --cover-mint: #aedcc4;
+}
 /* --th-*: tên cũ của --viz-*. */
 :root {
   --th-bg: var(--viz-bg); --th-bg-2: var(--viz-bg-2); --th-card: var(--viz-card); --th-edge: var(--viz-edge); --th-grid: var(--viz-grid); --th-axis: var(--viz-axis); --th-ink: var(--viz-ink); --th-mute: var(--viz-mute); --th-shadow: var(--viz-shadow);

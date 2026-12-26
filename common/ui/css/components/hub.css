@@ -137,6 +137,28 @@ a.k-hub__row:focus-visible .k-hub__key { border-color: var(--accent-strong); bac
   .k-hub__sec--art:has(.k-hub__row--art:hover, .k-hub__art a:hover) .k-hub__pen:not(.is-main) { animation-delay: .12s; }
 }
 
+/* ---- mục dạng kệ sách: hết bề ngang khu; Simple: bìa + một dòng chữ; Detailed: bìa nhỏ bên trái, tên và mô tả bên phải ---- */
+.k-hub__sec--shelf { grid-column: 1 / -1; }
+.k-hub__shelf { padding: var(--s3) 0 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.k-hub__book { display: block; border-radius: var(--r-xs); color: var(--ink); text-decoration: none; }
+.k-hub__label { display: block; padding: var(--s3) 2px 0; }
+.k-hub__label .k-hub__desc { display: block; margin-top: 3px; }
+.k-hub__label .k-hub__by { display: block; color: var(--ink-3); font-size: 12.5px; line-height: 1.45; }
+.k-hub__label .k-hub__hint { display: block; text-align: left; white-space: normal; text-wrap: balance; }
+[data-view=simple] .k-hub__label :is(.k-hub__title, .k-hub__by) { display: none; }
+[data-view=simple] .k-hub__shelf .k-hub__desc { display: none; }
+[data-view=detailed] .k-hub__shelf { grid-template-columns: minmax(0, 1fr); gap: var(--s5) var(--s6); }
+[data-view=detailed] .k-hub__book { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--s4); }
+[data-view=detailed] .k-hub__book .k-hub__label { padding: 2px 0 0; }
+[data-view=detailed] .k-hub__shelf .k-shelf__stand { align-self: start; }
+[data-view=detailed] .k-hub__shelf .k-shelf__stand::after { left: -6px; right: -6px; }
+@container k-hub (min-width: 480px) { [data-view=simple] .k-hub__shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@container k-hub (min-width: 640px) { [data-view=detailed] .k-hub__shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container k-hub (min-width: 1000px) {
+  [data-view=simple] .k-hub__shelf { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  [data-view=detailed] .k-hub__shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 /* ---- hai chế độ xem ---- */
 [data-view=simple] :is(.k-hub__zdesc, .k-hub__lead, .k-hub__row .k-hub__desc, .k-hub__cap) { display: none; }
 [data-view=detailed] .k-hub__hint { display: none; }

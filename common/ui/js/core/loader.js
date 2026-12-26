@@ -31,6 +31,7 @@
     { name: 'toc', files: ['js/components/toc.js'], sel: '[data-k-toc]', deps: ['modal'] },
     { name: 'sidebar', files: ['js/components/sidebar.js'], sel: '.k-sidebar, .k-sidenav', deps: ['modal'] },   // trước tree: nút trong đầu cột có sẵn khi cây chạy
     { name: 'tree', files: ['js/components/tree.js'], sel: '.k-tree' },
+    { name: 'read-mark', files: ['js/components/read-mark.js'], sel: '[data-k-read-mark]', deps: ['toc', 'section-index'] },
     { name: 'tooltip', files: ['js/components/tooltip.js'], sel: '.term, [data-term], [data-tip]', deps: ['glossary'] },
     { name: 'footnotes', files: ['js/components/footnotes.js'], sel: '.k-cite', deps: ['tooltip'] },
     { name: 'figure', files: ['js/components/figure.js'], sel: '.k-figure', deps: ['modal'] },
@@ -59,7 +60,8 @@
     { name: 'flashcards', files: ['js/components/flashcards.js'], sel: '.k-flash', deps: ['exercise'] },
     { name: 'badge', files: ['js/components/badge.js'], sel: '.k-stars, [data-k-readtime]' },
     { name: 'card-grid', files: ['js/components/gallery-thumbs.js', 'js/components/card-grid.js'], sel: '[data-k-roadmap], [data-k-collection]', deps: ['badge'] },
-    { name: 'hub', files: ['js/components/hub.js'], sel: '[data-k-hub]', deps: ['modal'] },
+    { name: 'cover', files: ['js/components/cover.js'], sel: '[data-k-cover]' },
+    { name: 'hub', files: ['js/components/hub.js'], sel: '[data-k-hub]', deps: ['modal', 'cover'] },
     { name: 'pager', files: ['js/components/pager.js'], sel: '[data-k-pager]' },
     { name: 'viz', files: VIZ, sel: '.k-viz, [data-k-viz]' },
     { name: 'chart', files: ['js/components/chart.js'], sel: '[data-k-chart]', deps: ['viz'] },

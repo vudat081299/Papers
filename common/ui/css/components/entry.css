@@ -1,0 +1,23 @@
+/* MỤC CÓ NHÃN — article.k-entry: một mục trong loạt nhiều mục cùng khuôn (số, tên, tên gốc, định nghĩa, các ô có nhãn).
+   dl.k-slots > div > dt + dd: nhãn bên trái, nội dung bên phải; dùng riêng được. Khung hẹp: nhãn nằm trên nội dung. Chỉ có CSS. */
+.k-entry { margin: var(--s4) 0; padding: var(--s4) var(--s5) var(--s5); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow-1); }
+.k-entry__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--s3); margin: 0 0 var(--s2); }
+.k-entry__head > :is(h3, h4) { min-width: 0; margin: 0; font: 650 var(--fs-lg)/1.35 var(--display); letter-spacing: -.01em; }
+.k-entry__no { flex: none; color: var(--accent-strong); font: 600 var(--fs-xs)/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+.k-entry__alt { color: var(--ink-3); font-size: var(--fs-sm); font-style: italic; line-height: 1.4; }
+.k-entry > :last-child { margin-bottom: 0; }
+
+.k-slots { container: k-slots / inline-size; margin: var(--s5) 0; }
+.k-slots > div { padding: var(--s3) 0; border-top: 1px solid var(--line-2); }
+.k-slots > div:last-child { padding-bottom: 0; }
+.k-slots > div > dt { margin: 0 0 2px; color: var(--accent-strong); font: 600 var(--fs-sm)/1.5 var(--sans); }
+.k-slots > div > dd { min-width: 0; margin: 0; }
+.k-slots > div > dd > :first-child { margin-top: 0; }
+.k-slots > div > dd > :last-child { margin-bottom: 0; }
+.k-slots > .is-key > dd { color: var(--ink); font-size: var(--fs-lg); line-height: 1.6; }
+.k-entry > .k-slots { margin: var(--s4) 0 0; font-size: var(--fs-md); line-height: 1.65; }
+@container k-slots (min-width: 560px) {
+  .k-slots > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: var(--s4); }
+  .k-slots > div > dt { margin: 0; padding-top: .16em; }
+}
+@media (max-width: 560px) { .k-entry { padding: var(--s3) var(--s4) var(--s4); } }

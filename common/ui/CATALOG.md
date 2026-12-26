@@ -26,9 +26,11 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 | File tree `#tree` | Viết danh sách lồng nhau; mục có ul bên trong là folder | `tree` | `#tree` | `tree.css` |
 | Part `#part` | Gom vài section của trang dài thành một phần có tên, có số thứ tự | `part` | `#part` | `css/base/layout.css` |
 | Section index `#section-index` | Đứng đầu trang dài, cho thấy cả trang có những nhóm nào |  | `#section-index` | `section-index.css` |
+| Read mark `#read-mark` | Cuối mỗi mục của một trang dài, đọc nhiều lần mới hết: bấm để nhớ mục nào đã đọc |  | `#read-mark` | `read-mark.css` |
 | Pager `#pager` | Cuối trang chương: sang chương trước, chương sau |  | `#pager` | `pager.css` |
 | Footer `#footer` | Trang ngắn thì chân trang vẫn nằm sát đáy màn |  | `#footer` | `footer.css` |
 | Cards `#cards` | Lộ trình chương dựng từ window.COURSE; thẻ page dựng từ window.HUB. Mục chưa xong có viền đứt |  | `#cards` | `card-grid.css` |
+| Book cover `#cover` | Bìa sách vẽ bằng chữ và một hoạ tiết, cho danh sách sách |  | `#cover` | `cover.css` |
 | Hub index `#hub` | Danh mục của trang chủ: khu, mục, môn, ô tìm bỏ dấu, phím tắt, hai kiểu xem |  | `#hub` | `hub.css` |
 
 **Text blocks**
@@ -39,6 +41,7 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 | TL;DR `#tldr` | Đọc xong khối này là đủ ý chính: một câu lớn, tối đa ba gạch | `tldr` | `#callouts` | `callout.css` |
 | Callouts `#callouts` | Sáu loại, mỗi loại một màu và một dấu | `callout` | `#callouts` | `callout.css` |
 | Definitions `#definitions` | Danh sách thuật ngữ và nghĩa, cho vài mục ngắn | `defs` | `#text` | `css/base/elements.css` |
+| Entry with slots `#entry` | Loạt nhiều mục cùng khuôn: số, tên, tên gốc, định nghĩa, rồi các ô có nhãn (Ví dụ, Áp dụng…). Bảng nhãn dùng riêng được | `entry` | `#entry` | `entry.css` |
 | Train of thought `#think` | Kể các bước suy nghĩ dẫn tới một quyết định, có đường nối: tự hỏi, nghĩ hoặc thấy, rồi quyết | `think` | `#think` | `think.css` |
 | Term tooltip `#terms` | Rê chuột, Tab tới hoặc chạm để xem nghĩa tiếng Việt |  | `#terms` | `term-tooltip.css` |
 | Expand `#expand` | Đặt ngay sau ý nó mở rộng | `details` | `#expand` | `expand.css` |

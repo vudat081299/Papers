@@ -525,6 +525,14 @@
                 </div>
                 <p><a href="kit-reference.html#section-index" lang="en">Full API reference</a></p>
               </template>
+              <template id="read-mark" data-title="Read mark" data-thumb="read-mark" data-keywords="danh dau da doc tien do hoan thanh progress done tick">
+                <p>Cuối mỗi mục của một trang dài, đọc nhiều lần mới hết: bấm để nhớ mục nào đã đọc. Mục lục có dấu ✓ cạnh mục ấy; lựa chọn lưu trên máy người đọc.</p>
+                <div class="k-specimen" data-files="css/components/read-mark.css · js/components/read-mark.js">
+                  <section class="k-section" id="demo-read-1"><p>Mục thứ nhất.</p><div data-k-read-mark data-store="k-read:demo"></div></section>
+                  <section class="k-section" id="demo-read-2"><p>Mục thứ hai.</p><div data-k-read-mark data-store="k-read:demo"></div></section>
+                </div>
+                <p><a href="kit-reference.html#read-mark" lang="en">Full API reference</a></p>
+              </template>
               <template id="pager" data-title="Pager" data-thumb="pager" data-keywords="previous next chuyen chuong truoc sau phan trang">
                 <p>Cuối trang chương: sang chương trước, chương sau. Để trống <code>data-k-pager</code> thì kit tự điền; viết tay thì như mẫu.</p>
                 <div class="k-specimen" data-files="css/components/pager.css · js/components/pager.js">
@@ -564,6 +572,22 @@
                   </div>
                 </div>
                 <p><a href="kit-reference.html#cards" lang="en">Full API reference</a></p>
+              </template>
+              <template id="cover" data-title="Book cover" data-thumb="cover" data-keywords="bia sach ke sach shelf book tac gia cover library">
+                <p>Bìa sách vẽ bằng chữ và một hoạ tiết, cho danh sách sách. Bìa giữ nguyên màu ở hai theme; đặt trong <code>k-shelf</code> thì đứng trên thanh kệ.</p>
+                <div class="k-specimen" data-files="css/components/cover.css · js/components/cover.js">
+                  <ul class="k-shelf">
+                    <li><span class="k-shelf__stand"><span data-k-cover data-title="How to Lie with Statistics" data-by="Darrell Huff" data-tone="paper" data-art="bars"></span></span></li>
+                    <li><span class="k-shelf__stand"><span data-k-cover data-title="The Art of Doing Science and Engineering" data-by="Richard Hamming" data-tone="ink" data-art="walk"></span></span></li>
+                    <li><span class="k-shelf__stand"><span data-k-cover data-title="The Little Blue Reasoning Book" data-by="Brandon Royal" data-tone="sky" data-art="window"></span></span></li>
+                    <li><span class="k-shelf__stand"><span data-k-cover data-title="How to Win Every Argument" data-by="Madsen Pirie" data-tone="coral" data-art="talk"></span></span></li>
+                    <li><span class="k-shelf__stand"><span data-k-cover data-title="How Money Works" data-by="DK" data-tone="forest" data-art="coins"></span></span></li>
+                    <li><span class="k-shelf__stand"><span data-k-cover data-title="Seeing Like a State" data-by="James C. Scott" data-tone="sun" data-art="trees"></span></span></li>
+                    <li><span class="k-shelf__stand"><span data-k-cover data-title="A Short History of Nearly Everything" data-by="Bill Bryson" data-tone="iris" data-art="orbit"></span></span></li>
+                    <li><span class="k-shelf__stand"><span data-k-cover data-title="Books in Brief" data-by="12 authors" data-tone="mint" data-art="books"></span></span></li>
+                  </ul>
+                </div>
+                <p><a href="kit-reference.html#cover" lang="en">Full API reference</a></p>
               </template>
               <template id="hub" data-title="Hub index" data-thumb="hub" data-keywords="trang chu danh muc home search phim tat">
                 <p>Danh mục của trang chủ: khu, mục, môn, ô tìm bỏ dấu, phím tắt, hai kiểu xem.</p>
@@ -630,6 +654,29 @@
                   <dl class="k-defs"><dt lang="en">Policy</dt><dd>Quy tắc chọn hành động (ở đây: chính LLM).</dd><dt lang="en">Reward</dt><dd>Điểm thưởng cho một câu trả lời.</dd></dl>
                 </div>
                 <p><a href="kit-reference.html#text" lang="en">Full API reference</a></p>
+              </template>
+              <template id="entry" data-title="Entry with slots" data-thumb="entry" data-keywords="muc danh so the nhan vi du ap dung y chinh lap luan sach nguy bien nguyen tac slots card list">
+                <p>Loạt nhiều mục cùng khuôn: số, tên, tên gốc, định nghĩa, rồi các ô có nhãn (Ví dụ, Áp dụng…). Bảng nhãn dùng riêng được. Chỉ vài thuật ngữ và nghĩa thì dùng Definitions.</p>
+                <div class="k-specimen" data-files="css/components/entry.css">
+                  <div class="k-variant k-variant--stack" data-label="Entry">
+                    <article class="k-entry">
+                      <header class="k-entry__head"><span class="k-entry__no">01</span><h3>Tri giác chọn lọc</h3><span class="k-entry__alt" lang="en">selective perception</span></header>
+                      <p>Ta thấy thế giới như mình muốn nó là, không như nó đang là.</p>
+                      <dl class="k-slots">
+                        <div><dt>Ví dụ</dt><dd><p>Hai tờ báo kể về cùng một người: một bên viết "tên trộm ngựa", một bên viết "doanh nhân".</p></dd></div>
+                        <div><dt>Áp dụng</dt><dd><p>Tìm bằng chứng phản bác trước khi tin.</p></dd></div>
+                      </dl>
+                    </article>
+                  </div>
+                  <div class="k-variant k-variant--stack" data-label="Slots">
+                    <dl class="k-slots">
+                      <div class="is-key"><dt>Ý chính</dt><dd><p>Đo gì thì thấy nấy.</p></dd></div>
+                      <div><dt>Lập luận</dt><dd><p>Bản đồ chỉ giữ thứ người vẽ cần; phần bị cắt không biến mất.</p></dd></div>
+                      <div><dt>Giới hạn</dt><dd><p>Không đo thì cũng không quản được.</p></dd></div>
+                    </dl>
+                  </div>
+                </div>
+                <p><a href="kit-reference.html#entry" lang="en">Full API reference</a></p>
               </template>
               <template id="think" data-title="Train of thought" data-thumb="think" data-keywords="dong suy nghi tu hoi nghi thay quyet dinh reasoning decision question vi sao quyet dinh ke chuyen">
                 <p>Kể các bước suy nghĩ dẫn tới một quyết định, có đường nối: tự hỏi, nghĩ hoặc thấy, rồi quyết. Việc phải làm theo thứ tự thì dùng Flow hoặc Stepper.</p>

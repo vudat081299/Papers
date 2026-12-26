@@ -156,6 +156,18 @@ Demo: [kit.html#think](kit.html#think)
 ```
 → `ol.k-think > li.k-think__ask|think|see|decide > span.k-think__label + p`. Nhãn theo `<html lang>` (Tự hỏi, Nghĩ, Thấy, Quyết); `label` đổi nhãn của một bước.
 
+### `entry`, `slots` <!-- #entry #slots -->
+
+Demo: [kit.html#entry](kit.html#entry)
+
+```json
+{"type": "entry", "id": "t30", "no": "30", "title": "Tri giác chọn lọc", "alt": "selective perception",
+ "blocks": ["Định nghĩa."], "slots": [["Ví dụ", "…"], ["Áp dụng", ["đoạn", {"type": "ul", "items": ["…"]}]]]}
+{"type": "slots", "items": [{"label": "Ý chính", "key": true, "blocks": ["…"]}, ["Lập luận", ["đoạn 1", "đoạn 2"]], ["Giới hạn", "…"]]}
+```
+→ `article.k-entry > header.k-entry__head (span.k-entry__no + h3#id + span.k-entry__alt) + khối… + dl.k-slots`; `dl.k-slots > div(.is-key) > dt + dd`.
+`entry` là một mục trong loạt cùng khuôn; `level: 4` → h4; `toc`, `tocSkip` như `h3`. Ô của `slots`: chuỗi (một đoạn) hoặc mảng khối.
+
 ### `units` <!-- #units -->
 
 Demo: [kit.html#units](kit.html#units)
@@ -192,6 +204,7 @@ Chỗ gắn component kit tự dựng từ dữ liệu của trang.
 |---|---|---|
 | `roadmap` | thẻ chương từ `window.COURSE` | [`README.md`](README.md#cards) |
 | `glossary-list` | bảng thuật ngữ từ `window.GLOSSARY` | [`README.md`](README.md#glossary) |
+| `read-mark` | nút đánh dấu đã đọc, đặt cuối một `section`; `attrs: {"data-store": "…"}` đổi khoá lưu | [`README.md`](README.md#read-mark) |
 | `index` | mục lục trong trang, đặt ngay sau TL;DR; `style`: hai chiều cao giữ chỗ (máy tính, ≤ 640px) | [`README.md`](README.md#section-index) |
 
 ### `math`, `formula` <!-- #formula #math -->

@@ -333,7 +333,7 @@ Kit.define('content', function (Kit) {
   }
 
   /* Chỗ gắn component tự dựng từ dữ liệu: tên → thẻ. */
-  var MOUNT = { 'glossary-list': 'div', roadmap: 'div', index: 'nav' };
+  var MOUNT = { 'glossary-list': 'div', roadmap: 'div', index: 'nav', 'read-mark': 'div' };
   var THINK = { ask: 'I ask', think: 'I think', see: 'I see', decide: 'I decide' };
   var R = {
     p: function (b) { return fill(common(el('p'), b), b.text); },
@@ -412,6 +412,26 @@ Kit.define('content', function (Kit) {
       var d = common(el('dl', { class: b.plain ? null : 'k-defs' }), b);
       (b.items || []).forEach(function (p) { d.appendChild(fill(el('dt'), p[0])); d.appendChild(fill(el('dd'), p[1])); });
       return d;
+    },
+    /* Các ô có nhãn: mỗi mục [nhãn, chữ | khối], hoặc {label, blocks, key: true} (ô ý chính, chữ to). */
+    slots: function (b) {
+      var d = common(el('dl', { class: 'k-slots' }), b);
+      (b.items || []).forEach(function (it) {
+        var o = Array.isArray(it) ? { label: it[0], blocks: it[1] } : it, row = d.appendChild(common(el('div', { class: o.key ? 'is-key' : null }), o));
+        row.appendChild(fill(el('dt'), o.label));
+        body(o.blocks, row.appendChild(el('dd')));
+      });
+      return d;
+    },
+    /* Một mục trong loạt cùng khuôn: số, tên (h3; level: 4 thì h4), tên gốc, thân, các ô có nhãn. id nằm ở tiêu đề: link tới là tới đúng tên. */
+    entry: function (b) {
+      var e = common(el('article', { class: 'k-entry' }), { class: b.class, attrs: b.attrs }), h = e.appendChild(el('header', { class: 'k-entry__head' }));
+      if (b.no != null) h.appendChild(fill(el('span', { class: 'k-entry__no' }), b.no));
+      h.appendChild(heading(b.level === 4 ? 'h4' : 'h3', { id: b.id, text: b.title, toc: b.toc, tocSkip: b.tocSkip }));
+      if (b.alt != null) h.appendChild(autoLang(fill(el('span', { class: 'k-entry__alt' }), b.alt), b.alt));
+      body(b.blocks, e);
+      if (b.slots) e.appendChild(R.slots({ items: b.slots }));
+      return e;
     },
     /* Dòng suy nghĩ: mỗi bước {kind, text}; nhãn theo tiếng của trang, đổi bằng label. */
     think: function (b) {
@@ -678,7 +698,7 @@ Kit.define('content', function (Kit) {
   /* Trường bắt buộc của từng loại khối; chỉ core/lint.js đọc (lúc mở ở máy). 'a|b': có một trong hai. */
   var NEED = {
     p: ['text'], h2: ['text'], h3: ['text'], h4: ['text'], ul: ['items'], ol: ['items'], section: ['id', 'title', 'blocks'], hero: ['title'], tldr: ['big|items|blocks'],
-    callout: ['blocks'], compare: ['items'], flow: ['items'], defs: ['items'], think: ['items'], units: ['runs', 'groups'], tokens: ['items'], mount: ['name'], part: ['id', 'title', 'blocks'], math: ['tex'], formula: ['tex'], table: ['rows'], tree: ['items'], tabs: ['tabs'], stepper: ['steps'],
+    callout: ['blocks'], compare: ['items'], flow: ['items'], defs: ['items'], think: ['items'], slots: ['items'], entry: ['title'], units: ['runs', 'groups'], tokens: ['items'], mount: ['name'], part: ['id', 'title', 'blocks'], math: ['tex'], formula: ['tex'], table: ['rows'], tree: ['items'], tabs: ['tabs'], stepper: ['steps'],
     details: ['summary', 'blocks'], code: ['text'], papers: ['items'], modal: ['id', 'title', 'blocks'], quiz: ['q', 'options', 'correct'], figure: ['src|images'], quote: ['text'],
     refs: ['items'], media: ['src|embed'], 'before-after': ['before', 'after'], numeric: ['q', 'answer'], match: ['pairs'], order: ['items'], cloze: ['text'], flashcards: ['cards'],
     exercise: ['blocks'], viz: ['id', 'title'], 'data-figure': ['name', 'title', 'data'], chart: ['rows|src|series|values']
