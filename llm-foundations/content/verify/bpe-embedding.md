@@ -1,6 +1,4 @@
-# Verify ch.05 — BPE (Sennrich 2016) & Embedding
-
-Script: scratchpad `v/bpe.py` (paper's Algorithm 1 verbatim, max() tie = first inserted).
+# Đối chiếu: BPE (Sennrich et al. 2016) và embedding ↔ chương 05
 
 | Claim | Verdict | Evidence |
 |---|---|---|
@@ -17,9 +15,3 @@ Script: scratchpad `v/bpe.py` (paper's Algorithm 1 verbatim, max() tie = first i
 | Tied embeddings | OK | Transformer §3.4; GPT-1 formula |
 | Gradient to rows | fixed | hedge: when not tied |
 | Tokenization quirks / Vietnamese cost | fixed | hedged ("thường được cho là", "tuỳ tokenizer") |
-
-Counts: 14 claims — 5 OK, 9 fixed, 0 flagged.
-
-## Proposed sources.md updates
-- Ch.5 row for the toy example: note "Algorithm 1 code corpus; Fig.1 uses {low,lowest,newer,wider}; 'low er·' is from Fig.1".
-- Add rows: BPE abstract (+1.1/+1.3 BLEU); BPE fn.3 (unknown chars); word2vec analogy, WordPiece/SentencePiece = kiến thức chung (Mikolov 2013; Schuster & Nakajima 2012; Kudo & Richardson 2018); GPT-2 byte-level BPE composition = kiến thức chung (GPT-2 paper §2.2).

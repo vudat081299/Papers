@@ -1,4 +1,4 @@
-# Fact-check: Kaplan et al. 2020 (arXiv 2001.08361v1) ↔ chương 08
+# Đối chiếu: Kaplan et al. 2020 (arXiv 2001.08361v1) ↔ chương 08
 
 | # | Claim trong chương | Verdict | Evidence |
 |---|---|---|---|
@@ -24,11 +24,3 @@
 | 20 | "là cơ sở cho quyết định train GPT-3" | fixed | Bài không nói; làm mềm thành "khớp với cách GPT-3 được train" |
 | 21 | α_C (không ghi min) trong mục Bài báo gốc | fixed | Đổi thành α_C^min |
 | 22 | Nguyên nhân khác Chinchilla (LR schedule) | flagged (ngoài phạm vi) | Chinchilla-specific; lưu ý Kaplan §2.2/App.D.6: 2,5e5 bước, cosine→0, nói kết quả "largely independent" của schedule khi hội tụ |
-
-Edits chỉ trong 08-scaling-laws.md: TL;DR, ghi chú ngoại suy dưới bảng L(N), chú thích ×5/×2, 2 gạch đầu dòng deep-dive (fit chung, giới hạn §6.3), mục Bài báo gốc.
-
-## Đề xuất sửa sources.md
-- Dòng 137: "Xu hướng kéo dài >7 bậc (abstract) / 6 bậc cho N, 8 bậc cho C" → thêm "chỉ ~2 bậc cho D (§1.2)".
-- Dòng 134: ghi thêm "khớp chung L(N,D): α_D=0,103, D_c=1,8e13 (§4.2 Table 2)".
-- Thêm dòng: "N đo 768→1,5B, D 22M→23B token (§3); luật dự đoán chững lại ~N*1e12, L*≈1,7 (§6.3, Eq.6.8)"; "~5× N và ~2× D cho mỗi 10× compute (Fig.14)".
-- Dòng 139: Kaplan Eq.(1.7)-(1.8), (6.1)-(6.2).

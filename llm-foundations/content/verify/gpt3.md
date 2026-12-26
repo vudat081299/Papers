@@ -1,4 +1,4 @@
-# Fact-check: GPT-3 (Brown et al. 2020, arXiv 2005.14165v4) — ch.07
+# Đối chiếu: GPT-3 (Brown et al. 2020, arXiv 2005.14165v4) ↔ chương 07
 
 | Claim | Verdict | Evidence |
 |---|---|---|
@@ -22,12 +22,3 @@
 | Limitations (weak tasks) | OK / flagged | §5: WiC, ANLI ≈ chance few-shot; repetition, incoherence. Chapter mentions only briefly — consider expanding |
 | Vocab 50,257 | fixed (labelled) | Number not in GPT-3 paper (GPT-2 §2.3); §3.3 does say it reuses "the byte-level BPE tokenizer of GPT-2" |
 | Softmax/temperature table | fixed | python: T=0.5 (0.979,0.018,0.002,0.001), T=1 (0.823,0.111,0.041,0.025), T=2 (0.567,**0.208**,0.126,**0.098**); chapter had 0.209/0.099 (summed to 1.001). Table + viz spec corrected. loss −ln0.823=0.195 OK; ln50257=10.82 OK |
-
-## Proposed sources.md updates
-- Line 87 already labels 50,257 as common knowledge — keep.
-- Line 125: cite "GPT-3 §3.1.2 Table 3.3 (also abstract/§1)" instead of §1.
-- Line 127: "Table 3.11 (~200-word articles)".
-- Add: "Lỗi lọc làm sót overlap, không retrain | GPT-3 §2.2, §4".
-- Add: "Table 2.1 ghi d_model 13B = 5140 (40×128=5120, nghi lỗi in)".
-- Add: "Khoảng cách 0S/1S/FS thường tăng theo kích thước | GPT-3 §1, Fig 1.2".
-- Add: "WiC, ANLI ≈ ngẫu nhiên few-shot | GPT-3 §5".

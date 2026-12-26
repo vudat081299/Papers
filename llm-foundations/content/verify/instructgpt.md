@@ -1,4 +1,4 @@
-# Fact-check: InstructGPT (arXiv 2203.02155) vs chương 09
+# Đối chiếu: InstructGPT (Ouyang et al. 2022, arXiv 2203.02155) ↔ chương 09
 
 | Claim | Verdict | Evidence |
 |---|---|---|
@@ -21,8 +21,3 @@
 | Bảng toy β=1, D = 0,014 | fixed → 0,013 (tính lại bằng Python; các hàng khác khớp) | tính toán |
 | Quiz 5 "so sánh nhất quán hơn" | fixed — gắn nhãn là nhận định chung (Stiennon 2020) | — |
 | PPO clip, 4 mô hình, LoRA, GPT-1 | flagged — ngoài bài này; để checker bài tương ứng | — |
-
-## Đề xuất cập nhật sources.md
-- InstructGPT: thêm "FLAN/T0 73,4/26,8/29,8% = win rate vs SFT baseline (§1); head-to-head 78/79% (§4.2)".
-- InstructGPT: thêm "PPO-ptx vẫn tụt DROP/SQuAD v2/translation (§4.2)".
-- Đánh dấu π* ∝ π_ref·e^{r/β} là "derivation chuẩn, không thuộc bài".

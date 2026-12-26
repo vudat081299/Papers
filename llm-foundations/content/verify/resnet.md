@@ -1,6 +1,6 @@
-# Fact-check: ResNet (He, Zhang, Ren, Sun, arXiv 1512.03385v1)
+# Đối chiếu: ResNet (He et al. 2015, arXiv 1512.03385v1) ↔ chương 03
 
-| Claim (03-cnn-resnet.md) | Verdict | Evidence |
+| Claim | Verdict | Evidence |
 |---|---|---|
 | Plain 56-layer có training error cao hơn 20-layer (CIFAR-10), không phải overfitting | OK | §1, Fig.1 |
 | Degradation do khó tối ưu; **không** nêu rằng tác giả cho là khó có thể do vanishing gradient | fixed | §4.1: "unlikely to be caused by vanishing gradients" (BN, gradient norm khỏe); nguyên nhân thật "sẽ nghiên cứu sau", phỏng đoán hội tụ rất chậm. Đã thêm |
@@ -23,11 +23,3 @@
 | "Mỗi layer Transformer có 2 residual; không có chúng LLM sẽ rất khó train" | fixed | 2 residual đúng cho decoder-only (decoder encoder-decoder gốc có 3). Vế "khó train" là suy luận, không phải kết quả của bài ResNet → đã gắn nhãn |
 | GPT-3 96 layer | OK | GPT-3 Table 2.1 |
 | Quiz 4 "dễ hơn nhiều" | fixed | đổi thành giả thuyết của tác giả |
-
-## Đề xuất cập nhật sources.md (Ch.3 — ResNet) — chưa sửa
-- Thêm: "BN đảm bảo plain net có forward/backward signal khỏe; tác giả cho degradation khó có thể do vanishing gradient" — §4.1.
-- Thêm: Table 3 (34-layer: plain 28,54; A 25,03; B 24,52; C 24,19; ResNet-50/101/152: 22,85/21,75/21,43 top-1) — Table 3.
-- Thêm: FLOPs 50-layer 3,8 tỉ; 152-layer 11,3 tỉ vs VGG-16/19 15,3/19,6 tỉ — §4.1.
-- Sửa dòng CIFAR: 6,43% = best of 5 (mean 6,61±0,16); 1202-layer train error <0,1%.
-- Thêm dòng nguồn ngoài: gradient/Jacobian analysis = He et al. 2016 (arXiv:1603.05027), không thuộc bài 2015.
-- data/home.json ("cho phép train mạng 152 layer"): OK, không cần sửa.

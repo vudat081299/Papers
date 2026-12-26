@@ -1,6 +1,4 @@
-# Verify — Transformer (Vaswani et al. 2017, arXiv 1706.03762v7) ↔ chapters/06-transformer.md
-
-Verdict: OK / fixed / flagged. Số liệu tính lại bằng python (numpy).
+# Đối chiếu: Transformer (Vaswani et al. 2017, arXiv 1706.03762v7) ↔ chương 06
 
 | # | Khẳng định | Verdict | Bằng chứng |
 |---|---|---|---|
@@ -29,13 +27,4 @@ Verdict: OK / fixed / flagged. Số liệu tính lại bằng python (numpy).
 | 23 | Quiz 16/√64=2 | OK | |
 | 24 | Embedding ×√d_model, chia sẻ weight | OK | §3.4 |
 
-Flagged (không sửa, cần biết): chương gom "2/3 param ở FFN" chỉ đúng khi d_ff=4·d_model (đúng cho bản gốc 2048=4·512). Heatmap "nó→mèo" là số đặt tay, đã gắn nhãn.
-
-## Đề xuất cập nhật sources.md (Ch.6)
-- `| Base: 100K bước ≈ 12 giờ (0,4 s/bước); big: 300K bước ≈ 3,5 ngày (1,0 s/bước), 8 P100 | §5.2 | PDF |`
-- `| EN-FR big: 41,8 (abstract, Table 2) vs 41,0 (§6.1) — mâu thuẫn nội bộ; big EN-FR dùng P_drop=0,1 | §6.1 | PDF |`
-- `| Residual dropout lên output sub-layer và tổng embedding+PE; label smoothing 0,1; warmup 4000; Adam β2=0,98 | §5.3–5.4 | PDF |`
-- `| Post-LN: LayerNorm(x+Sublayer(x)); decoder mask −∞; output embedding lệch 1 vị trí | §3.1, §3.2.3 | PDF |`
-- `| Self-attention nhanh hơn recurrent khi n<d; O(log_k n) cho dilated conv | §4, Table 1 | PDF |`
-- `| Pre-LN (GPT-2/3), decoder-only, learned positions (GPT) | không thuộc bài 2017 | Kiến thức chung |`
-- `| Lý do √d_k "gradient rất nhỏ" là phỏng đoán của tác giả | §3.2.1 | PDF |`
+Cần biết: chương gom "2/3 param ở FFN" chỉ đúng khi d_ff=4·d_model (đúng cho bản gốc 2048=4·512). Heatmap "nó→mèo" là số đặt tay, đã gắn nhãn.

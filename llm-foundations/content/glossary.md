@@ -1,5 +1,7 @@
 # Glossary
 
+Nguồn sinh `../glossary.js`: sửa ở đây rồi chạy `node llm-foundations/tools/build-glossary.cjs`.
+
 Định nghĩa ngắn (≤ 25 từ, mức THPT) dùng cho tooltip. Cột *term* là tên hiển thị (tiếng Anh, khớp với `[[Term]]` trong nội dung); *slug* là id ổn định; *chapter* là chương giới thiệu thuật ngữ.
 
 | term | slug | short_vi | note | chapter |

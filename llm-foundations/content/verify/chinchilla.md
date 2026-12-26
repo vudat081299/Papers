@@ -1,4 +1,4 @@
-# Fact-check: Hoffmann et al. 2022 (Chinchilla) vs 08-scaling-laws.md
+# Đối chiếu: Chinchilla (Hoffmann et al. 2022) ↔ chương 08
 
 | # | Claim | Verdict | Evidence |
 |---|---|---|---|
@@ -21,15 +21,9 @@ Eq.10 minimised exactly: C=5.76e23 → **N=32.2B, D=2.98T, L=1.931**; closed for
 - C=1e21: N_opt 1.8B (D/N 50); 20 tok/param 2.9B (Approach 1 §D.4: 2.86B).
 So the chapter's viz numbers are correct computations of Eq.10.
 
-## Why 32B vs paper ~40B (honest answer)
+## Why 32B vs paper ~40B
 Paper: Fig 4 caption "project the optimal model size given the Gopher FLOP budget to be 40B"; §4 "between 40 and 70B". Table A3 Approach 3 (67B ↔ 1.71e24 FLOPs, 10B ↔ 2.46e22) implies ~40B at 5.76e23, while my closed form from printed coefficients at those same FLOPs gives 52.6B (67B row), 7.7B (10B row) — a consistent ~25% shortfall. So the published (rounded) Eq.10 coefficients do **not** reproduce the paper's own Approach-3 frontier. Cause: rounding. A comment in the paper's TeX source (arXiv v1) gives the unrounded fit (alpha=0.33917, beta=0.28491, E=1.6934, A=406.40, B=410.72); with those values N_opt = 40.4B and a = 0.4565, matching Fig 4 and Table 2. Loss is flat near the minimum (30–70B within ~0.007), so the practical conclusion is unaffected. Besiroglu et al. 2024 (arXiv 2404.10102) also report the rounding issue, and that the Approach 3 fit stopped before converging.
 
-## Other flags (not edited)
+## Other flags
 - Paper text §3.4 says 175B model ↔ 4.41e24 FLOPs, >4.2T tokens; Table 3 says 3.85e24, 3.7T; 280B: text 6.8T vs Table 3 5.9T. Chapter uses Table 3 — fine.
 - Gopher 6ND = 5.04e23 vs reported 5.76e23 (more exact FLOP accounting, App. F); chapter says so.
-
-## Proposed sources.md updates
-- Line 150 Eq.10 row: add "Note: exact minimisation of printed Eq.10 at 5.76e23 gives N=32B, whereas paper reports 40B (Fig 4) — not reproducible from printed coefficients; closed-form a=0.452 vs Table 2 0.46".
-- Add row: "Approach 1/2/3 optimal N at Gopher budget: 67B / ~63B / 40B | Table 3, A3, Fig 4 | PDF".
-- Add row: "Kaplan critique: fixed token count & LR schedule; Kaplan models mostly <100M params | §2 | PDF".
-- Add row: "~20 tokens/param derived from Table 3 (not in paper)".

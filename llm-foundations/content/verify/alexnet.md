@@ -1,6 +1,6 @@
-# Fact-check: AlexNet (Krizhevsky, Sutskever, Hinton, NIPS 2012)
+# Đối chiếu: AlexNet (Krizhevsky, Sutskever, Hinton, NIPS 2012) ↔ chương 03
 
-| Claim (03-cnn-resnet.md) | Verdict | Evidence |
+| Claim | Verdict | Evidence |
 |---|---|---|
 | Tên, tác giả, NIPS 2012 | OK | trang đầu |
 | 1,2 triệu ảnh train, 1000 lớp | OK | §2 |
@@ -24,5 +24,3 @@
 | Bảng ILSVRC: 28,2 / 25,7 / 26,2 / 15,3 | OK | Table 1, §6 |
 | "AlexNet là CNN lớn đầu tiên thắng trên ImageNet nhờ GPU…" | flagged (nhẹ) | Cireşan et al. đã train CNN trên GPU trước (ref [5]); câu đã giới hạn "trên ImageNet", chấp nhận được |
 | "~26%" cho phương pháp thủ công | OK (xấp xỉ) | 28,2/25,7/26,2 |
-
-Đề xuất sources.md: ghi rõ 15,3% = ensemble 7 CNN (2 pre-train), 1 CNN = 18,2% val; thêm dòng 47,1%/28,2% (Table 1) cho "thắng cuộc thi 2010" và 45,7%/25,7% = "tốt nhất đã công bố".

@@ -1,4 +1,4 @@
-# Fact-check GPT-1 (Radford et al. 2018) vs 07-pretraining.md
+# Đối chiếu: GPT-1 (Radford et al. 2018) ↔ chương 07
 
 | Claim | Verdict | Evidence |
 |---|---|---|
@@ -15,10 +15,4 @@
 | Input transformations | **fixed (added)** | §3.3: start/end tokens, entailment delimiter, similarity both orders added element-wise, QA [z;q;$;a_k]. Added to deep dive |
 | Zero-shot analysis | **fixed (added)** | §5: CoLA/SST-2/RACE/DPRD heuristics (average token log-prob); LSTM higher variance. Added; also PPL 18.4 |
 
-Counts: OK 9 groups, fixed 3 (1 error, 2 additions), flagged 0.
 Note: Table 5 shows "w/o aux LM" avg 75.0 > full 74.7; chapter wording ("benefit for large sets only") is consistent.
-
-## sources.md proposed updates
-- Line 117: change to "Bỏ pre-training → giảm 14,8 **điểm** trung bình (74,7→59,9; bài ghi '14.8%')".
-- Add rows: §3.3 input transformations; §5 zero-shot heuristics; §4.1 perplexity 18.4.
-- Line 118 fine as is (≈116,4M, tính lại).

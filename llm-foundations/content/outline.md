@@ -1,4 +1,6 @@
-# Outline — LLM Foundations (khoá học "Hiểu LLM từ con số 0")
+# Dàn ý khoá LLM Foundations
+
+Mục tiêu, thứ tự chương, ký hiệu chung. Đổi thứ tự, slug, tên chương thì sửa cả `course.js`.
 
 ## 1. Người học & năng lực đầu ra
 
@@ -19,6 +21,7 @@
 **Ngoài phạm vi:** RNN/LSTM chi tiết, diffusion model, chi tiết hệ thống phân tán, chứng minh hội tụ của SGD/PPO, đánh giá an toàn AI nói chung.
 
 ## 2. Ghi chú về xếp hạng sao
+
 Sao (★) là **mức ưu tiên học nếu mục tiêu là hiểu LLM**, không phải xếp hạng tầm quan trọng với toàn ngành AI (ví dụ CNN và GAN cực kỳ quan trọng với thị giác máy tính và sinh ảnh, nhưng chỉ ★3/★2 ở đây).
 
 | Khái niệm | ★ | Chương |
@@ -58,6 +61,7 @@ Sao (★) là **mức ưu tiên học nếu mục tiêu là hiểu LLM**, không
 | 10 | `inference-efficiency` | KV Cache, Quantization & MoE | Chạy LLM nhanh hơn, rẻ hơn | KV Cache, Quantization, MoE | đọc thêm: MQA/GQA, LLM.int8(), GPTQ, Sparsely-gated MoE, Switch, Mixtral |
 
 ### Lý do sắp xếp và gộp
+
 - **01 → 02:** phải có "máy" (mạng) trước khi nói "máy học thế nào".
 - **Gộp Gradient Descent + Backpropagation (02):** GD là *luật cập nhật*, backprop là *cách tính gradient* mà luật đó cần. Tách ra thì backprop không có mục đích, GD thì không có cách áp dụng cho mạng nhiều lớp. Dạy GD trước (trực quan hơn), backprop sau trong cùng chương.
 - **03 CNN/AlexNet + ResNet:** cùng bối cảnh (phân loại ảnh ImageNet) và cùng câu hỏi "làm sao mạng to/sâu mà vẫn train được". ResNet được đưa vào vì **residual connection là một mảnh bắt buộc của Transformer** (ch.06). AlexNet cũng là ví dụ sớm của "pre-train trên dữ liệu lớn rồi fine-tune" (Table 2 của bài báo) → gieo hạt cho ch.07/09.
@@ -97,9 +101,11 @@ Sao (★) là **mức ưu tiên học nếu mục tiêu là hiểu LLM**, không
 | 10 | 06 (K, V, attention), 07 (sinh từng token), 08 (số parameter, FLOPs), 01 (FFN) |
 
 ## 5. Running example xuyên suốt
+
 Câu tiếng Việt ngắn **"Hà Nội là thủ đô"** (và các biến thể như "con mèo ngủ") được dùng ở 05 (tách token), 06 (attention), 07 (dự đoán token tiếp theo "đô"), 10 (KV cache khi sinh từng token). Ở 01–02 dùng một neuron nhỏ với số thật.
 
 ## 6. Ký hiệu thống nhất (mọi chương dùng chung)
+
 | Ký hiệu | Nghĩa |
 |---|---|
 | $x$ | input (vector khi in đậm hoặc khi nói rõ) |
@@ -115,9 +121,11 @@ Câu tiếng Việt ngắn **"Hà Nội là thủ đô"** (và các biến thể
 | $Q,K,V$ | query, key, value |
 | $T$ (temperature), $n$ (độ dài chuỗi) | |
 | $\beta$ | hệ số phạt KL trong RLHF |
+
 Quy ước shape: **hàng = token/mẫu**, cột = chiều đặc trưng (giống bài Transformer: $QK^\top$).
 
 ## 7. Mục tiêu học theo chương
+
 - **01** — tính output neuron; giải thích weight, bias, activation; biết vì sao mạng nhiều lớp + phi tuyến giải được XOR còn một neuron thì không.
 - **02** — định nghĩa loss; dự đoán hành vi GD theo $\eta$; tính tay gradient một neuron qua chain rule; biết backprop = chain rule + tái sử dụng kết quả trung gian; phân biệt GD/SGD/mini-batch.
 - **03** — tính tay convolution; giải thích weight sharing và vì sao ít parameter hơn fully-connected; nêu 4 điểm mới của AlexNet (GPU, ReLU, dropout, data lớn); giải thích degradation problem và $y=F(x)+x$.
@@ -128,18 +136,3 @@ Quy ước shape: **hàng = token/mẫu**, cột = chiều đặc trưng (giốn
 - **08** — đọc đồ thị log-log và power law; công thức Kaplan; $C\approx6ND$; Chinchilla: N và D tăng cùng tỉ lệ, ~20 token/param; tính được mô hình tối ưu cho một ngân sách.
 - **09** — fine-tuning (full, LoRA); RL tối thiểu (agent, policy, reward); 3 bước RLHF; RM loss; KL penalty và $\pi^*\propto\pi_{ref}e^{r/\beta}$; alignment tax.
 - **10** — giải thích vì sao sinh văn bản là tuần tự; KV cache tiết kiệm gì, tốn gì (bộ nhớ); công thức bộ nhớ KV; MQA/GQA; quantization absmax, sai số theo số bit, outlier; MoE: router top-k, active vs total parameter, load balancing.
-
-## 8. Quy ước định dạng nội dung (cho agent dựng trang)
-- Mỗi file chương có front-matter YAML: `id, slug, nav_title (EN), subtitle (VI), stars, concepts, papers, prev, next`.
-- Mỗi section có id ổn định ở cuối heading dạng `{#id}`. Thứ tự bắt buộc: `tldr` → `intuition` → `mechanism` → `deep-dive` (thu gọn được, đánh dấu `{#deep-dive .collapsible}`) → `pitfalls` → `papers` → `tables` → `quiz` → `connections`.
-  - Phần hiển thị mặc định (TL;DR, Trực giác, Cách hoạt động, Lưu ý, Tự kiểm tra) phải tự đứng được; **Lưu ý/hiểu lầm và Tự kiểm tra không được chỉ nằm trong phần thu gọn**.
-- `[[Term]]` = thuật ngữ cần tooltip; `[[Term|chữ hiển thị]]` khi chữ hiển thị khác tên thuật ngữ (ví dụ `[[Learning Rate|learning rate]]`, `[[Derivative|đạo hàm]]`). `Term` khớp cột *term* của `glossary.md` (không phân biệt hoa thường; cột *slug* là id ổn định). Nội dung đã đánh dấu tường minh lần xuất hiện đầu tiên quan trọng trong mỗi chương; **renderer nên tự gắn tooltip cho lần xuất hiện đầu tiên của mọi term trong glossary ở mỗi section** (khớp nguyên từ, phân biệt hoa thường với từ viết tắt), để không phụ thuộc hoàn toàn vào đánh dấu tay. Không gắn tooltip bên trong khối code, công thức và khối `viz`/`steps`.
-- Công thức: `$...$` inline, `$$...$$` display (KaTeX). Sau mỗi công thức display có dòng "Đọc là:" giải nghĩa từng ký hiệu.
-- Khối ```` ```viz ```` = đặc tả hình tương tác (không hiển thị cho người đọc); có `id`, `goal`, `draw`, `controls`, `compute`, `notice`, `constraints`, `alt` (mô tả bằng chữ tương đương — bắt buộc).
-- Khối ```` ```steps ```` (khi có) = gợi ý cho component stepper: mỗi dòng `- step: ...`.
-- Bảng markdown dưới `## Bảng dữ liệu {#tables}` nên render dạng spreadsheet (sort/filter được).
-- Quiz: câu hỏi, các lựa chọn (nếu trắc nghiệm), `Đáp án:` và `Giải thích:` (kể cả vì sao phương án sai là sai) — đáp án nên ẩn sau nút "Xem đáp án".
-- Paper card: dùng cấu trúc cố định (Năm · Tên · Tác giả · Link · Vấn đề · Ý tưởng chính · Kết quả · Vì sao quan trọng với LLM).
-
-## 9. Trạng thái
-Tất cả 10 chương + home + glossary + sources đã viết (2026-12-20). Không có chương dở dang.

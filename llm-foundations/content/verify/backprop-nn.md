@@ -1,4 +1,5 @@
-# Verify: RHW86 + ch.01 Neural Network + ch.02 Learning
+# Đối chiếu: RHW86 (Rumelhart, Hinton, Williams 1986) và neural network ↔ chương 01, 02
+
 Phương pháp: đối chiếu bản quét của bài 1986 (cs.toronto.edu/~hinton/absps/naturebp.pdf); mọi số tính lại bằng `tools/numbers/ch01.py`, `ch02.py`.
 
 ## A. Claims gắn với bài 1986 (RHW86)
@@ -31,9 +32,4 @@ Phương pháp: đối chiếu bản quét của bài 1986 (cs.toronto.edu/~hint
 ## C. Lịch sử
 McCulloch–Pitts 1943, Rosenblatt 1958: OK. Minsky–Papert 1969: OK, diễn đạt lại "perceptron một layer, XOR là ví dụ" (không quy hết cho XOR). Linnainmaa/Werbos: OK với nhãn thận trọng.
 
-## D. Đề xuất cho sources.md (không sửa theo luật)
-- Ch.2: thêm "công thức chi tiết (logistic, E=½ΣΣ, momentum α), symmetry/family trees: kiến thức chuẩn, chưa đối chiếu PDF; số unit cụ thể chưa khẳng định".
-- Thêm nguồn "kiến thức chung": Minsky–Papert 1969, McCulloch–Pitts 1943, Rosenblatt 1958, Linnainmaa 1970, Werbos 1974/1982.
-- Ghi script verify cho ch.01–02.
-
-Quiz 3 ch.02: phương án "gấp đôi" ghi 0.162 (2 × 0.08107 = 0.1621; bản cũ 0.1622 là nhân số đã làm tròn).
+Quiz 3 ch.02: phương án "gấp đôi" ghi 0.162 (2 × 0.08107 = 0.1621).

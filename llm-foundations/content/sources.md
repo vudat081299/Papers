@@ -1,31 +1,34 @@
-# Sources & verification trail
+# Nguồn của từng con số
 
-Mọi con số xuất hiện trong nội dung phải truy được về một dòng trong file này. Cột "Trạng thái":
-- **PDF** — đã đọc trực tiếp trong bản PDF tải từ nguồn chính thức (arXiv / papers.nips.cc / cdn.openai.com) trong phiên soạn nội dung (2026-12-20).
-- **Mã nguồn** — đếm hoặc đọc trong mã nguồn, cấu hình do chính nhóm tác giả công bố.
-- **Tính lại** — số do chúng tôi tự tính (Python) từ công thức/số của bài báo; script ở phần cuối.
-- **Kiến thức chung** — không lấy được bản gốc; ghi theo kiến thức chuẩn, cần đọc lại khi có bản gốc.
+Mọi con số trong khoá phải truy được về một dòng ở đây. Bằng chứng chi tiết: `verify/`.
 
-## Trạng thái kiểm chứng
+Nhãn ở cột Trạng thái:
 
-Mỗi bài báo có một báo cáo fact-check riêng trong `content/verify/` (đối chiếu chương với PDF, số liệu tính lại bằng Python). Đếm = số nhóm khẳng định theo từng báo cáo (OK / fixed / flagged); báo cáo khác nhau gom nhóm khác nhau nên chỉ so sánh trong từng dòng.
+- **PDF**: đã đọc trong bản PDF từ nguồn chính thức. *(đọc thêm)*: bài ngoài mười bài chính của khoá.
+- **Mã nguồn**: đếm hoặc đọc trong mã nguồn, cấu hình do nhóm tác giả công bố.
+- **Tính lại**: tự tính từ công thức, số của bài báo. Số của chương chạy lại bằng `python3 llm-foundations/tools/verify-numbers.py [NN …]`; phép tính ở `tools/numbers/chNN.py`.
+- **Nguồn thứ cấp**, **Wikipedia**: không lấy được bản gốc, đọc qua bài khác.
+- **Ngoài bài báo**: không thuộc bài đang trích (lịch sử, bài báo sau, suy luận).
+- **Kiến thức chung**: ghi theo kiến thức chuẩn, chưa đối chiếu bản gốc.
 
-| Bài báo | Đối chiếu PDF? | OK / fixed / flagged | Báo cáo |
-|---|---|---|---|
-| RHW86 + Ch.01–02 (Backprop, NN) | Có (bản quét ở cs.toronto.edu/~hinton/absps/naturebp.pdf) | phần toán: 1 fixed (ngưỡng η); phần RHW86: phương trình 1–9, hai ví dụ, local minima khớp bản in | [verify/backprop-nn.md](verify/backprop-nn.md) |
-| AlexNet | Có | 17 OK / 4 fixed / 1 flagged (nhẹ) | [verify/alexnet.md](verify/alexnet.md) |
-| GAN | Có (v1) | 15 OK / 5 fixed / 2 flagged | [verify/gan.md](verify/gan.md) |
-| ResNet | Có (v1) | 12 OK / 6 fixed / 1 flagged→labeled (+1 added) | [verify/resnet.md](verify/resnet.md) |
-| Transformer | Có (v7) | 17 OK / 7 fixed / 0 flagged (+ 2 lưu ý) | [verify/transformer.md](verify/transformer.md) |
-| GPT-1 | Có | 9 OK / 3 fixed (1 lỗi, 2 bổ sung) / 0 flagged | [verify/gpt1.md](verify/gpt1.md) |
-| GPT-3 | Có (v4) | 12 OK / 6 fixed / 1 flagged | [verify/gpt3.md](verify/gpt3.md) |
-| Kaplan | Có (v1) | 15 OK / 6 fixed / 1 flagged (ngoài phạm vi) | [verify/kaplan.md](verify/kaplan.md) |
-| Chinchilla | Có (v1) | 8 OK / 2 fixed / 1 flagged (+ 2 lưu ý) | [verify/chinchilla.md](verify/chinchilla.md) |
-| InstructGPT | Có (v1) | 11 OK / 5 fixed / 1 flagged (ngoài bài) | [verify/instructgpt.md](verify/instructgpt.md) |
-| BPE + Embedding | BPE: PDF (đọc thêm); Embedding/word2vec/WordPiece: kiến thức chung | 5 OK / 9 fixed / 0 flagged | [verify/bpe-embedding.md](verify/bpe-embedding.md) |
-| Ch.10 (MoE, GQA, LLM.int8, GPTQ, KV cache) + LoRA/PPO-clip | PDF (đọc thêm), gồm MQA, PPO; AWQ/SmoothQuant: chỉ abstract | hầu hết OK; ~9 fixed, 1 flagged (phân loại weight-only/AWQ/SmoothQuant ngoài bộ nguồn) | [verify/efficiency-refs.md](verify/efficiency-refs.md) |
+## Bài báo đã đối chiếu
 
-Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng định không thuộc bài đang trích (lịch sử, bài báo sau, suy luận); **Kiến thức chung (chưa đối chiếu PDF)** = ghi theo kiến thức chuẩn.
+| Bài báo | Bản đã đọc | Bằng chứng |
+|---|---|---|
+| RHW86 + Ch.01–02 (Backprop, NN) | PDF (bản quét ở cs.toronto.edu/~hinton/absps/naturebp.pdf) | [verify/backprop-nn.md](verify/backprop-nn.md) |
+| AlexNet | PDF | [verify/alexnet.md](verify/alexnet.md) |
+| GAN | PDF (v1) | [verify/gan.md](verify/gan.md) |
+| ResNet | PDF (v1) | [verify/resnet.md](verify/resnet.md) |
+| Transformer | PDF (v7) | [verify/transformer.md](verify/transformer.md) |
+| GPT-1 | PDF | [verify/gpt1.md](verify/gpt1.md) |
+| GPT-3 | PDF (v4) | [verify/gpt3.md](verify/gpt3.md) |
+| Kaplan | PDF (v1) | [verify/kaplan.md](verify/kaplan.md) |
+| Chinchilla | PDF (v1) | [verify/chinchilla.md](verify/chinchilla.md) |
+| InstructGPT | PDF (v1) | [verify/instructgpt.md](verify/instructgpt.md) |
+| BPE + Embedding | PDF (đọc thêm): BPE, word2vec; WordPiece: đọc qua GNMT | [verify/bpe-embedding.md](verify/bpe-embedding.md) |
+| Ch.10 (MoE, GQA, LLM.int8, GPTQ, KV cache) + LoRA/PPO-clip | PDF (đọc thêm), gồm MQA, PPO; AWQ/SmoothQuant: chỉ abstract | [verify/efficiency-refs.md](verify/efficiency-refs.md) |
+
+Trong các file bằng chứng: **OK** là khớp bài báo, **fixed** là chương đã sửa cho khớp, **flagged** là giữ nguyên kèm lưu ý.
 
 ## Danh sách nguồn
 
@@ -342,10 +345,3 @@ Nhãn dùng thêm trong các bảng bên dưới: **Ngoài bài báo** = khẳng
 | Sparsely-gated MoE (LSTM): noisy top-k gating, đến 137B param, >1000× capacity; loss importance $w_{imp}\cdot CV(\text{Importance})^2$ **và** loss load $w_{load}\cdot CV(\text{Load})^2$; EN-DE 26,03 BLEU | SG-MoE abstract, §2.1, §4 | PDF |
 | Switch: top-1 routing; capacity = token/expert × factor, token tràn đi qua residual; aux loss $\alpha N\sum_i f_iP_i$ (bằng α khi đều; không phải mức sàn: f và P lệch ngược chiều thì có thể nhỏ hơn α), α=1e-2; **tới** 7× nhanh hơn **T5-Base/Large** với cùng tài nguyên tính toán; đến 1,6T param | Switch §2.1–2.2, abstract | PDF |
 | Mixtral 8x7B: 8 expert SwiGLU/lớp, router top-2 (softmax trên 2 logit); 47B param tổng, 13B active / token; expert chọn theo cú pháp hơn chủ đề (§5, Fig 7–8) | Mixtral abstract, §2, §5 | PDF |
-
-## Script tính lại
-Chạy được trong repo: `python3 llm-foundations/tools/verify-numbers.py [NN …]` (mỗi chương một file `tools/numbers/chNN.py`): tính lại từ đầu và đối chiếu với chữ trong `data/`.
-
-Script verify bổ sung trong phiên fact-check (scratchpad): `v/bpe.py` (Algorithm 1 nguyên bản), `chk.py` (ch.10), và script cho ch.01–02, 08 (Eq.10 minimisation).
-
-Các ví dụ số (neuron, gradient descent, backprop, convolution, BPE, attention, temperature, scaling laws, RM loss, KL-optimum, KV cache, quantization, router MoE) được tính bằng các script Python trong scratchpad của phiên soạn (verify.py, verify2.py, verify3.py, verify4.py, gan2.py). Kết quả đã chép vào từng chương; mỗi khối `viz` ghi lại công thức để có thể tính lại trong trình duyệt.

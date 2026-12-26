@@ -1,6 +1,4 @@
-# Verify: ch.10 (KV cache, Quantization, MoE) + ch.09 LoRA/PPO-clip
-
-Số liệu tính lại bằng Python (script: scratchpad chk.py). Verdict: OK / fixed / flagged.
+# Đối chiếu: KV cache, Quantization, MoE, LoRA, PPO ↔ chương 10, 09
 
 ## Shazeer 2017 (1701.06538)
 - 137B param, >1000× capacity, LSTM, noisy top-k: OK. Loss importance CV²: OK nhưng thiếu loss load (w_load·CV(Load)²) → fixed.
@@ -36,7 +34,3 @@ Số liệu tính lại bằng Python (script: scratchpad chk.py). Verdict: OK /
 - LoRA: W0+BA, B=0, A Gauss, r≪min(d,k), 10.000× (checkpoint 350GB→35MB), 3× GPU mem: OK; "tới 10.000×", thêm α/r → fixed. Ví dụ 12288², r=8: 196.608 vs 150.994.944 = 768×: OK.
 - PPO-clip: gắn nhãn "theo kiến thức", thêm ρ và ε≈0,2 → fixed.
 - Popup LoRA (2106.09685v2: Table 4, 6, §4.1–4.2) và PPO (1707.06347v2: Eq. 7, Table 1, 2): mọi số đối chiếu PDF: OK. Phần kẹp nằm trong hàm mục tiêu, không chặn cứng tỉ lệ → fixed chữ ở Deep dive.
-
-## Đề xuất cập nhật sources.md
-- Thêm dòng: Shazeer 2019 MQA (arXiv 1911.02150) — chưa đọc, nguồn gián tiếp qua GQA §2; Schulman 2017 PPO (arXiv 1707.06347) — theo kiến thức; AWQ/SmoothQuant — theo kiến thức.
-- Switch 7× = vs T5-Base/Large; GPTQ 3,25×/4,5×; LLM.int8 ≈0,1%, 6,7B; Mixtral 47B/13B; GQA 5% uptrain; LoRA 10.000×/3×/350GB→35MB.

@@ -1,6 +1,6 @@
 # `llm-foundations/` — luật riêng của khoá
 
-Luật chung (ngôn ngữ, lớp đọc, giao diện, glossary, kiểm): `../common/ui/CLAUDE.md`; git, tài liệu: `../CLAUDE.md`. File này chỉ ghi thứ riêng của khoá.
+Luật giao diện, ngôn ngữ, nội dung: `../common/ui/CLAUDE.md`. Git, tài liệu: `../CLAUDE.md`. File này chỉ ghi thứ riêng của khoá.
 
 ## Người đọc
 
@@ -15,7 +15,7 @@ Luật chung (ngôn ngữ, lớp đọc, giao diện, glossary, kiểm): `../com
 - Sao (★) là mức ưu tiên học để hiểu LLM, không phải độ quan trọng với cả ngành AI; trang khoá ghi rõ câu này.
 - Mỗi con số trong chương truy được về một dòng của `content/sources.md`.
 - Thêm, đổi số trong chương thì thêm phép tính hoặc mục `GIVEN` ở `tools/numbers/chNN.py`, rồi chạy `python3 llm-foundations/tools/verify-numbers.py NN`.
-- Chữ của trang chỉ ở `data/*.json`; `content/` là tư liệu (`content/README.md`), không chứa chữ của trang.
+- Chữ của trang chỉ ở `data/*.json`; `content/` là tư liệu, không chứa chữ của trang.
 
 ## Khung một chương
 
