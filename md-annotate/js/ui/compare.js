@@ -7,7 +7,7 @@
    Xuất: initCompare, openNext, paintCompare.
    Dùng: core/compare.js, core/blocks.js, core/review.js, core/session.js, core/text.js, ui/dom.js, ui/state.js, ui/markdown.js,
      ui/render.js, ui/editor.js, ui/views.js, ui/review.js, ui/files.js. */
-import { afterSave, commentsOn, compareTexts, goneComments, wordDiff } from '../core/compare.js';
+import { afterSave, commentsOn, compareTexts, goneComments, undoSave, wordDiff } from '../core/compare.js';
 import { lexSpans } from '../core/blocks.js';
 import { reviewUnits } from '../core/review.js';
 import { docOf } from '../core/session.js';
@@ -108,7 +108,7 @@ export function paintCompare() {
   if (view !== 'cmp') return;
   var body = $('cmp-body'), top = body.scrollTop, k = docKey() + (next ? '\u0000' + next.text : '');
   $('pane-cmp').classList.toggle('is-ready', !!next);
-  if (next) $('cmp-in').hidden = true;
+  if (next) { $('cmp-hand').hidden = true; $('cmp-in').value = ''; }
   if (k !== key) { key = k; cur = 0; top = 0; opened = new Set(); }
   if (!next) { cmp = null; paintCurrent(); }
   else {
@@ -144,7 +144,8 @@ function note(old) {
   if (gone) out.push(plural(gone, 'old comment') + ' will be removed');
   if (stay) out.push(plural(stay, 'comment') + (stay === 1 ? ' stays' : ' stay') + ' for the next round');
   if (old) out.push(plural(old, 'comment') + ' will tell the AI to keep your old text');
-  return (out.length ? 'On save: ' + out.join(' · ') + '. ' : '') + 'Undecided changes are saved as new and left to review.';
+  return (out.length ? 'On save: ' + out.join(' · ') + '. ' : '') + 'Undecided changes are saved as new and left to review.' +
+    (openType().md && cmp.changes.some(function (s) { return s.kind === 'del' && !pickOf(s); }) ? ' For a removal, that is the block next to it.' : '');
 }
 
 /* ── CHỌN, ĐI TỚI ── */
@@ -187,18 +188,20 @@ function acceptAll() {
 
 /* ── GHI ── */
 
-/* Toast có Undo cho lần ghi vừa rồi: back(d) trả doc d về như trước, hay trả câu báo khi không trả được. Đã sang file hay
-   phiên khác thì ghi vào doc của nó; phiên đã xoá thì thôi. */
-function undoable(msg, back) {
+/* Toast có nút label (Undo) cho lần ghi vừa rồi, thông báo khác không đè mất nút: back(d) trả doc d về như trước, hay trả câu
+   báo khi không trả được. Đã sang file hay phiên khác thì ghi vào doc của nó; phiên đã xoá thì thôi. */
+function undoable(label, msg, back) {
   var doc = docKey(), sid = S.id, fid = S.open;
-  toast(msg, { label: 'Undo', ms: UNDO_MS, fn: function () {
+  var act = { label: label, ms: UNDO_MS, keep: true, fn: function () {
     var here = docKey() === doc, s = here ? S : sessionFor(sid), d = here ? D : s && docOf(s, fid);
-    if (!d || (here && !canLeave())) return;   // hộp nhận xét có chữ chưa lưu: giữ nó
+    if (!d) return;
+    if (here && !canLeave()) { toast('Save or cancel the comment first, then undo.', act); return; }   // giữ cả chữ đang gõ lẫn nút
     var no = back(d);
     if (no) toast(no);
     else if (here) { redraw('cmp'); saveNow(); }
     else if (s === S) { scheduleSave(); refreshTree(); } else saveClosed(s);
-  } });
+  } };
+  toast(msg, act);
 }
 function redraw(v) { syncInputs(); renderAll(); setView(v); }
 /* Đặt bản mới (chữ) hay bỏ nó (null). Thay hay bỏ một bản đang chờ thì có Undo. */
@@ -208,8 +211,9 @@ function setNext(text) {
   if (text == null) delete D.next; else D.next = { text: text, picks: {} };
   var ok = saveNow(true);
   if (view === 'cmp' && !D.text && !D.next) setView('edit'); else paintCompare();   // không còn gì để so
-  if (!ok) toast('Browser storage is full: the new version is kept only until you close this page.');
-  else if (before) undoable(text == null ? 'Discarded the new version.' : 'Replaced the new version.', function (d) { d.next = before; });
+  var full = ok ? '' : text == null ? ' Browser storage is full: it may come back when you reload.' : ' Browser storage is full: the new version is kept only until you close this page.';
+  if (before) undoable(text == null ? 'Undo discard' : 'Undo paste', (text == null ? 'Discarded the new version.' : 'Replaced the new version.') + full, function (d) { d.next = before; });
+  else if (full) toast(full.trim());
 }
 function receive(t) {
   if (!t || !t.trim()) { toast('The clipboard has no text.'); return; }
@@ -229,34 +233,31 @@ export function openNext(file) {
 }
 function paste() {
   var doc = docKey();
-  /* Trình duyệt không cho đọc clipboard: màn cảm ứng không có Ctrl + V nên hiện ô để nhấn giữ rồi dán. */
+  /* Trình duyệt không cho đọc clipboard: màn cảm ứng không có Ctrl + V nên hiện ô để dán; nút cạnh ô vì bàn phím chèn từ gợi ý
+     clipboard không phát sự kiện paste. */
   var ask = function () {
     if (mqTouch.matches && D.next) { toast('Discard this version first, then paste the new one.'); return; }
-    if (mqTouch.matches) { $('cmp-in').hidden = false; $('cmp-in').focus(); return; }
+    if (mqTouch.matches) { $('cmp-hand').hidden = false; $('cmp-in').focus({ preventScroll: true }); $('cmp-hand').scrollIntoView({ block: 'nearest' }); return; }
     $('cmp-body').focus(); toast('Press ' + shortcut(['mod', 'V']) + ' to paste.');
   };
   if (!navigator.clipboard || !navigator.clipboard.readText) { ask(); return; }
   navigator.clipboard.readText().then(function (t) { if (docKey() === doc && view === 'cmp') receive(t); }, ask);
 }
 /* Đơn vị đọc của bản kết quả; file không phải markdown hay chưa có marked: không có. */
-function unitsOf(text) {
-  try { return openType().md ? reviewUnits(text, lexSpans(text, mdLex)) : []; } catch (e) { return []; }
-}
+function unitsOf(text) { return openType().md ? unitsMd(text) : []; }
+function unitsMd(text) { try { return reviewUnits(text, lexSpans(text, mdLex)); } catch (e) { return []; } }
 function save() {
+  if (!canLeave()) return;   // nhận xét đang sửa dở (mở từ danh sách ngay trong tab này)
   var before = Object.assign({}, D), r = afterSave(D, cmp, picks(), unitsOf), md = openType().md;
-  var mine = r.comments.map(function (c) { return c.id; });   // nhận xét ngay sau khi lưu; ghi thêm sau đó thì Undo giữ
-  var added = mine.length - (D.comments.length - Object.keys(goneComments(D.comments, hits)).length);
+  var added = r.comments.length - (D.comments.length - Object.keys(goneComments(D.comments, hits)).length);
   D.text = r.text; D.comments = r.comments; D.reviews = r.reviews; delete D.next;
   redraw(lastRead);
   var ok = saveNow(true);
-  undoable((ok ? 'Saved. ' : 'Browser storage is full: this version is kept only until you close the page. ') + (r.left ? plural(r.left, md ? 'block' : 'change') + ' left to review.' : 'Nothing left to review.') +
+  undoable('Undo save', (ok ? 'Saved. ' : 'Browser storage is full: this version is kept only until you close the page. ') + (r.left ? plural(r.left, md ? 'block' : 'change') + ' left to review.' : 'Nothing left to review.') +
+    (r.near ? ' ' + plural(r.near, 'removed or hidden passage') + ': check the block next to it.' : '') +
     (added ? ' Added ' + plural(added, 'comment') + ' for the AI.' : ''), function (d) {
     if (d.text !== r.text) return 'The text was edited after saving, so it cannot be undone.';
-    var now = {};
-    d.comments.forEach(function (c) { now[c.id] = c; });
-    d.comments = before.comments.map(function (c) { return now[c.id] ? Object.assign({}, c, { comment: now[c.id].comment }) : c; })
-      .concat(d.comments.filter(function (c) { return mine.indexOf(c.id) < 0; }));
-    d.text = before.text; d.reviews = before.reviews; d.next = before.next;
+    Object.assign(d, undoSave(d, before, r, md ? unitsMd : function () { return []; }));
     if (before.rvPct === undefined) delete d.rvPct; else d.rvPct = before.rvPct;
   });
   if (md && r.left) requestAnimationFrame(function () { stepOpen(1, -1); });
@@ -266,6 +267,7 @@ export function initCompare() {
   $('cmp-paste').addEventListener('click', paste);
   $('cmp-again').addEventListener('click', paste);
   $('cmp-in').addEventListener('paste', function (e) { e.preventDefault(); receive(e.clipboardData && e.clipboardData.getData('text/plain')); });
+  $('cmp-use').addEventListener('click', function () { if ($('cmp-in').value.trim()) receive($('cmp-in').value); else $('cmp-in').focus(); });
   document.querySelectorAll('.js-paste-kbd').forEach(function (k) { k.textContent = shortcut(['mod', 'V']); });
   $('cmp-prev').addEventListener('click', function () { go(cur - 1); });
   $('cmp-next').addEventListener('click', function () { go(cur + 1); });

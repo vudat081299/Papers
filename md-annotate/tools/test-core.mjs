@@ -1333,6 +1333,23 @@ import * as hk from '../js/core/hint-keys.js';
     const nb = 'Intro one.\n\nIntro two here.\n\nIntro three with more words.\n\n' + S6, r = cp.afterSave({ text: S6, comments: [one], reviews: [] }, cp.compareTexts(S6, nb, true), {}, units);
     return an.locate(r.comments[0], r.text, true)[0] === i + nb.length - S6.length;
   })));
+
+  // Đợt rà soát hai.
+  const f0 = 'x\n\n```\n1. a\n```js\n2. b\n```\n\nz', diffs = (a, b) => cp.compareTexts(a, b, true).changes.length;
+  check('compare: ```js trong khối rào không đóng khối', diffs(f0, f0.replace('2. b', '3. b')) === 1);
+  check('compare: khối code thụt lề thì đổi số là chỗ đổi, mục con của danh sách thì không', diffs('p\n\n    1. foo', 'p\n\n    9. foo') === 1 && diffs('- a\n\n    1. foo', '- a\n\n    9. foo') === 0);
+  const P0 = 'keep\n\nimportant para\n\nend', P1 = 'keep\n\nend', rd = cp.afterSave({ text: P0, comments: [], reviews: [] }, cp.compareTexts(P0, P1, true), {}, units);
+  check('afterSave: đoạn bị xoá chưa quyết thì khối cạnh nó chưa đọc', rd.left === 1 && rd.near === 1 && eq(rd.reviews.map((x) => x.q), ['end']), JSON.stringify(rd));
+  const L0 = 'See [x][r].\n\n[r]: https://a.example/\n\nEnd.', rl = cp.afterSave({ text: L0, comments: [], reviews: [] }, cp.compareTexts(L0, L0.replace('a.ex', 'b.ex'), true), {}, units);
+  check('afterSave: sửa định nghĩa link chưa quyết không bị coi là đã đọc', rl.left === 1, JSON.stringify(rl));
+  const S0 = { text: 'one a\n\ntwo b\n\nthree c', comments: [{ id: 'k', quote: 'one a', comment: 'c1', origin: 'src' }, { id: 'd', quote: 'one a', comment: 'c2', origin: 'src' }], reviews: [], next: { text: 'one a\n\ntwo X\n\nthree c', picks: {} } };
+  const sc = cp.compareTexts(S0.text, S0.next.text, true), sv = cp.afterSave(S0, sc, {}, units), su = units(sv.text);
+  const later = { text: sv.text, comments: [{ ...sv.comments[0], comment: 'c1 sửa' }, { id: 'n', quote: 'x', comment: 'mới' }], reviews: su.map((x, i) => rv.makeMark(su, i)).slice(1) };
+  const un = cp.undoSave(later, S0, sv, units);
+  check('undoSave: giữ nhận xét sửa, xoá, thêm sau khi lưu', eq(un.comments.map((x) => x.comment), ['c1 sửa', 'mới']) && un.text === S0.text, JSON.stringify(un.comments));
+  check('undoSave: đọc xong chỗ đổi thì chỗ ấy là đã nhận', eq(un.next.picks, { [sc.changes[0].key]: 'new' }));
+  const same = cp.undoSave({ text: sv.text, comments: sv.comments, reviews: sv.reviews }, S0, sv, units);
+  check('undoSave: chưa làm gì thêm thì đúng như trước khi lưu', eq(same, { text: S0.text, comments: S0.comments, reviews: [], next: S0.next }), JSON.stringify(same));
 }
 // ── end so bản mới ──
 

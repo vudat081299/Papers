@@ -8,7 +8,7 @@
    sửa bản đang dùng ở chỗ khác thì lựa chọn không mất; các chỗ đổi giống hệt nhau thì đổi số lượng là bỏ lựa chọn của chúng.
    Khác nhau chỉ ở khoảng trắng cuối dòng, dòng trống, hay số thứ tự của mục danh sách (md, ngoài khối rào) không là chỗ đổi; bản kết quả lấy
    chữ của bản mới.
-   Xuất: afterSave, commentsOn, compareTexts, goneComments, mergeTexts, wordDiff.
+   Xuất: afterSave, commentsOn, compareTexts, goneComments, mergeTexts, undoSave, wordDiff.
    Dùng: core/anchor.js, core/comments.js, core/review.js, core/text.js. */
 import { locate, quoteFrom } from './anchor.js';
 import { addComment, partsOf } from './comments.js';
@@ -28,15 +28,19 @@ var NOTES = {
 /* ── ghép dòng hai bản ── */
 
 function blank(s) { return !/\S/.test(s); }
-/* Chữ để so từng dòng: bỏ khoảng trắng cuối; markdown thì số thứ tự của mục danh sách không tính, trừ trong khối rào. */
+/* Chữ để so từng dòng: bỏ khoảng trắng cuối; markdown thì số thứ tự của mục danh sách không tính, trừ trong khối rào và khối code
+   thụt lề (thụt ≥ 4 cột mà không ở trong danh sách). Rào đóng: cùng ký tự, không ngắn hơn, không có chữ phía sau. */
 function lineKeys(lines, md) {
-  var fence = '';
+  var fence = '', list = false;
   return lines.map(function (s) {
     s = s.replace(/\s+$/, '');
     if (!md) return s;
-    var f = /^\s*(`{3,}|~{3,})/.exec(s);
-    if (f && !fence) fence = f[1]; else if (f && f[1][0] === fence[0] && f[1].length >= fence.length) fence = '';
-    return fence || f ? s : s.replace(/^(\s*)\d{1,9}([.)])(?=\s)/, '$1#$2');
+    var f = /^\s*(`{3,}|~{3,})(.*)$/.exec(s);
+    if (fence) { if (f && !f[2] && f[1][0] === fence[0] && f[1].length >= fence.length) fence = ''; return s; }
+    if (/^ {0,3}(?:[-*+]|\d{1,9}[.)])(?:\s|$)/.test(s)) list = true; else if (/^\S/.test(s)) list = false;
+    if (!list && /^(?: {4}| {0,3}\t)/.test(s)) return s;
+    if (f && !(f[1][0] === '`' && f[2].indexOf('`') >= 0)) { fence = f[1]; return s; }
+    return s.replace(/^(\s*)\d{1,9}([.)])(?=\s)/, '$1#$2');
   });
 }
 function words(s) { return s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []; }
@@ -260,23 +264,64 @@ function moved(c, text, m) {
   return Object.assign(c, { prefix: c.parts[0].prefix, suffix: c.parts[0].suffix, rel: c.parts[0].rel });
 }
 
-/* Doc sau khi lưu bản mới: { text, comments, reviews, left } (left: số đơn vị còn phải đọc; doc không bị sửa).
+/* Doc sau khi lưu bản mới: { text, comments, reviews, left, near, open }; doc không bị sửa. left: số đơn vị còn phải đọc;
+   near: số chỗ chưa quyết không có đơn vị của nó; open: { key chỗ đổi: [markKey đơn vị để chưa đọc] } (undoSave dùng).
    units(text): đơn vị đọc của một văn bản (core/review.js reviewUnits), [] khi không có (file không phải markdown, thiếu
-   mạng): dấu cũ giữ nguyên, left là số chỗ chưa quyết còn chữ.
-   - Dấu đã đọc: mọi đơn vị đã đọc, trừ đơn vị chạm một chỗ đổi chưa quyết.
+   mạng): dấu cũ giữ nguyên, left là số chỗ chưa quyết.
+   - Dấu đã đọc: mọi đơn vị đã đọc, trừ đơn vị chạm một chỗ đổi chưa quyết. Chỗ ấy không có đơn vị nào (đoạn bị xoá, định nghĩa
+     link, chú thích HTML) thì đơn vị ngay trước, không có thì ngay sau: không chỗ chưa quyết nào bị coi là đã đọc.
    - Nhận xét: bỏ theo goneComments, còn lại giữ; mỗi chỗ lấy lại bản cũ thêm một nhận xét báo agent. */
 export function afterSave(doc, cmp, picks, units) {
   var m = mergeTexts(cmp, picks), us = units(m.text), gone = goneComments(doc.comments, commentsOn(cmp, doc.text, doc.comments));
   var next = { comments: doc.comments.filter(function (c) { return !gone[c.id]; }).map(function (c) { return moved(c, doc.text, m); }) };
-  var open = {}, left = 0;
+  var open = {}, left = 0, near = 0, wait = {};
   cmp.changes.forEach(function (s) {
     var r = m.at[s.id];
-    if (!picks[s.key] && r[1] > r[0]) { left++; unitsIn(us, r[0], r[1] - 1).forEach(function (i) { open[i] = true; }); }
+    if (!picks[s.key]) {
+      var is = r[1] > r[0] ? unitsIn(us, r[0], r[1] - 1) : [];
+      left++;
+      if (!is.length && us.length) { is = [nearUnit(us, r[0])]; near++; }
+      is.forEach(function (i) { open[i] = true; });
+      wait[s.key] = is.map(function (i) { return markKey(makeMark(us, i)); });
+    }
     if (picks[s.key] === 'old') addKeepNote(next, m, cmp, s);
   });
   var reviews = us.length ? us.map(function (u, i) { return i; }).filter(function (i) { return !open[i]; }).map(function (i) { return makeMark(us, i); })
     : doc.reviews;
-  return { text: m.text, comments: next.comments, reviews: reviews, left: us.length ? Object.keys(open).length : left };
+  return { text: m.text, comments: next.comments, reviews: reviews, left: us.length ? Object.keys(open).length : left, near: near, open: wait };
+}
+/* Đơn vị ngay trước dòng l; không có thì đơn vị đầu. */
+function nearUnit(us, l) {
+  var k = 0;
+  us.forEach(function (u, i) { if (u.b < l) k = i; });
+  return k;
+}
+function markKey(m) { return [m.h, m.p, m.n].join('|'); }
+/* Undo một lần lưu: { text, comments, reviews, next } của doc trước khi lưu, cộng việc người dùng làm sau đó. now: doc lúc bấm
+   Undo; before: doc trước khi lưu; saved: kết quả afterSave; units như afterSave.
+   - Nhận xét: đã sửa thì lấy chữ mới, đã xoá thì vẫn xoá; nhận xét mới, nhận xét tự thêm đã sửa chữ thì giữ.
+   - Dấu: khối vừa đánh dấu mà bản cũ cũng có thì đánh dấu; vừa bỏ dấu thì bỏ. Mọi khối của một chỗ đổi vừa đọc xong thì chỗ
+     ấy thành đã nhận bản mới. */
+export function undoSave(now, before, saved, units) {
+  var cur = {}, was = {}, stay = {};
+  now.comments.forEach(function (c) { cur[c.id] = c; });
+  before.comments.forEach(function (c) { was[c.id] = true; });
+  saved.comments.forEach(function (c) { stay[c.id] = true; });
+  var comments = before.comments.filter(function (c) { return !stay[c.id] || cur[c.id]; }).map(function (c) {
+    return cur[c.id] ? Object.assign({}, c, { comment: cur[c.id].comment }) : c;
+  }).concat(now.comments.filter(function (c) { return !was[c.id] && !(c.auto && c.auto === c.comment); }));
+  var nowK = new Set(now.reviews.map(markKey)), savedK = new Set(saved.reviews.map(markKey)), hs = {}, n = {};
+  now.reviews.forEach(function (m) { if (!savedK.has(markKey(m))) hs[m.h] = true; });
+  var reviews = before.reviews.filter(function (m) { return !savedK.has(markKey(m)) || nowK.has(markKey(m)); });
+  var had = new Set(reviews.map(function (m) { return m.h; })), us = Object.keys(hs).length ? units(before.text) : [];
+  us.forEach(function (u) { n[u.h] = (n[u.h] || 0) + 1; });
+  us.forEach(function (u, i) { if (hs[u.h] && n[u.h] === 1 && !had.has(u.h)) reviews.push(makeMark(us, i)); });   // chữ lặp lại: không đoán
+  var picks = Object.assign({}, before.next.picks);
+  Object.keys(saved.open).forEach(function (k) {
+    var ks = saved.open[k];
+    if (ks.length && ks.every(function (x) { return nowK.has(x); })) picks[k] = 'new';
+  });
+  return { text: before.text, comments: comments, reviews: reviews, next: { text: before.next.text, picks: picks } };
 }
 /* Nhận xét báo agent ở chỗ s giữ bản cũ. Đoạn cũ còn trong kết quả thì neo vào nó; bỏ đoạn agent thêm thì neo vào dòng có
    chữ ngay trước, không có thì ngay sau. */

@@ -147,14 +147,22 @@ export function dragBar(el, onMove, onDone, ghostly, edge) {
   });
 }
 
-/* Toast: một thông báo ngắn, tuỳ chọn một nút (VD Undo). Có hộp thoại mở thì nằm trong hộp thoại. */
-var toastTimer = null, toastWatch = null;
+/* Toast: một thông báo ngắn, tuỳ chọn một nút (VD Undo). Có hộp thoại mở thì nằm trong hộp thoại. action.keep: nút phải còn
+   đủ action.ms (Undo của việc không lấy lại được bằng cách khác): thông báo sau đó chỉ thay chữ, nút ấy vẫn ở lại. */
+var toastTimer = null, toastWatch = null, kept = null;   // kept: { msg, action, until }
 export function toast(msg, action) {
   var t = $('toast');
   var host = document.querySelector('dialog[open]') || document.body;
   if (t.parentNode !== host) host.append(t);
+  var ms = action ? action.ms || 6000 : 2800, k = kept && !t.hidden && kept.until > Date.now() ? kept : null;
+  if (action && action.keep) k = { msg: msg, action: action, until: Date.now() + ms };
+  kept = k;
   t.replaceChildren(h('span', null, msg));
-  if (action) t.append(h('button', { class: 'ma-toast__btn', type: 'button', onclick: function () { t.hidden = true; action.fn(); } }, action.label));
+  if (action && !action.keep) t.append(h('button', { class: 'ma-toast__btn', type: 'button', onclick: function () {
+    if (k && kept === k && k.until > Date.now()) toast(k.msg); else t.hidden = true;
+    action.fn();
+  } }, action.label));
+  if (k) t.append(h('button', { class: 'ma-toast__btn', type: 'button', onclick: function () { t.hidden = true; kept = null; k.action.fn(); } }, k.action.label));
   t.hidden = false;
   placeToast();
   if (!toastWatch) {   // tấm nhận xét, nút nổi, viên thuốc hiện / ẩn khi toast còn: xếp lại
@@ -163,7 +171,7 @@ export function toast(msg, action) {
     window.addEventListener('resize', placeToast);
   }
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { t.hidden = true; }, action ? action.ms || 6000 : 2800);
+  toastTimer = setTimeout(function () { t.hidden = true; }, Math.max(ms, k ? k.until - Date.now() : 0));
 }
 /* Toast không che tấm nhận xét (ô chữ, Save), nút nổi, viên thuốc: nằm trên cái cao nhất trong số chúng đang hiện và
    chồng ngang với nó. Trong hộp thoại thì để CSS đặt. */

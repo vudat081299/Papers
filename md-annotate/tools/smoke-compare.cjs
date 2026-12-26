@@ -134,9 +134,11 @@ const B = A.replace('by May', 'by the end of June').replace('- Google login\n', 
       if (await p.isVisible('#pop')) {
         await p.fill('#pop-text', 'Đang gõ dở'); await undo();
         check('Undo của Save: hộp nhận xét đang gõ thì giữ', await p.inputValue('#pop-text') === 'Đang gõ dở' && !('next' in await doc(p)));
-        await p.click('#pop-cancel');
+        check('Undo của Save: hộp đang gõ thì nút Undo vẫn còn', /Undo save/.test(await p.textContent('#toast')));
+        await p.click('#pop-cancel'); await undo();
+        check('Undo của Save: huỷ nhận xét rồi thì Undo được', (await doc(p)).next.text === B);
       } else check('mở được hộp sửa nhận xét', false);
-      await start(); await p.click('#cmp-save'); await p.waitForTimeout(200);
+      await p.click('#cmp-drop'); await start(); await p.click('#cmp-save'); await p.waitForTimeout(200);
       const saved = (await doc(p)).text; await text(p, saved + 'After save.\n'); await undo(); d = await doc(p);
       check('Undo của Save: văn bản đã sửa thì từ chối, không mất chữ', d.text === saved + 'After save.\n' && /cannot be undone/.test(await p.textContent('#toast')));
       await start();
@@ -148,6 +150,39 @@ const B = A.replace('by May', 'by the end of June').replace('- Google login\n', 
       check('dán xong khi đã sang phiên khác: không ghi nhầm file', await p.isHidden('#tab-cmp'));
       await p.context().close();
     })(),
+    (async () => {   // nút Undo của Save không bị thông báo khác đè; chỗ xoá chưa quyết; Save khi đang sửa nhận xét; bộ nhớ đầy
+      const p = await open(), one = A.replace('by May', 'by June'), msg = () => p.textContent('#toast');
+      const start = async (t) => {   // sự kiện dán riêng: clipboard dùng chung với các trang chạy song song
+        await p.click('#tab-cmp');
+        await p.evaluate((x) => { const d = new DataTransfer(); d.setData('text/plain', x); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, t);
+        await p.waitForSelector('.ma-chg');
+      };
+      await text(p, A); await start(one); await p.click('#cmp-save'); await p.waitForTimeout(300);
+      await p.keyboard.press('x'); await p.waitForTimeout(100);
+      check('Save rồi X ở khối cuối: thông báo mới, nút Undo còn', /Every block is reviewed/.test(await msg()) && /Undo save/.test(await msg()), await msg());
+      await comment(p, 'Filler paragraph number 7.', 'Ghi rồi xoá'); await p.click('#list [aria-label="Delete comment"]');
+      check('xoá nhận xét sau Save: có cả hai nút Undo', await p.$$eval('.ma-toast__btn', (e) => e.map((x) => x.textContent).join()) === 'Undo,Undo save', await msg());
+      await p.click('.ma-toast__btn >> nth=0');
+      check('bấm Undo của nhận xét: nút Undo của Save còn', await p.$$eval('.ma-toast__btn', (e) => e.map((x) => x.textContent).join()) === 'Undo save', await msg());
+      await p.click('.ma-toast__btn'); let d = await doc(p);
+      check('Undo của Save: chỗ vừa đọc xong là đã nhận, nhận xét sau đó còn', d.text === A && Object.values(d.next.picks).join() === 'new' && d.comments.length === 1, JSON.stringify(d.next.picks));
+      await p.click('#cmp-drop'); await start(A.replace('We will test on staging first.\n', ''));
+      check('chỗ xoá chưa quyết: có báo trước', /block next to it/.test(await p.textContent('#cmp-note')));
+      await p.click('#cmp-save'); await p.waitForTimeout(300);
+      check('chỗ xoá chưa quyết: khối cạnh nó chưa đọc', /1 block left to review\. 1 removed or hidden passage/.test(await msg()), await msg());
+      await text(p, one.replace('Filler paragraph number 7.', 'Gone.')); await start(A);   // nhận xét mất neo: hộp sửa mở ngay trong Compare
+      await p.click('#list [aria-label="Edit comment"]');
+      check('nhận xét mất neo: hộp sửa mở ở Compare', await p.isVisible('#pop') && await p.isVisible('#pane-cmp'));
+      await p.fill('#pop-text', 'Đang sửa'); await p.evaluate(() => document.getElementById('cmp-save').click());
+      check('Save khi đang sửa nhận xét: chờ, chữ còn', await p.isVisible('#pop') && await p.inputValue('#pop-text') === 'Đang sửa' && !!(await doc(p)).next);
+      await p.click('#pop-cancel');
+      await p.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+      await p.click('#cmp-drop');
+      check('Discard khi bộ nhớ đầy: báo đúng, có Undo', /Discarded/.test(await msg()) && !/is kept/.test(await msg()) && /Undo discard/.test(await msg()), await msg());
+      await p.click('.ma-toast__btn');
+      check('Discard khi bộ nhớ đầy: Undo trả bản mới', await p.isVisible('.ma-chg'));
+      await p.context().close();
+    })(),
     (async () => {   // hết chữ và hết bản mới; màn cảm ứng không đọc được clipboard
       const p = await open();
       await text(p, A); await p.click('#tab-cmp'); await clip(p, B); await p.click('#cmp-paste'); await p.waitForSelector('.ma-chg');
@@ -157,8 +192,13 @@ const B = A.replace('by May', 'by the end of June').replace('- Google login\n', 
       const t = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
       await text(t, A); await clip(t, B); await t.click('#tab-cmp');
       await t.evaluate(() => { navigator.clipboard.readText = () => Promise.reject(new Error('denied')); });
-      await t.click('#cmp-paste'); await t.waitForSelector('#cmp-in:not([hidden])'); await t.focus('#cmp-in'); await t.keyboard.press('Control+V'); await t.waitForTimeout(200);
+      await t.click('#cmp-paste'); await t.waitForSelector('#cmp-hand:not([hidden])'); await t.focus('#cmp-in');
+      await t.evaluate((x) => { const d = new DataTransfer(); d.setData('text/plain', x); document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })); }, B); await t.waitForTimeout(200);
       check('cảm ứng, không đọc được clipboard: dán vào ô', await sum(t) === '4 changes · 0 decided');
+      await t.click('#cmp-drop'); await t.click('#cmp-paste'); await t.waitForSelector('#cmp-hand:not([hidden])'); await t.fill('#cmp-in', B);
+      check('cảm ứng: ô và nút không tràn', await t.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.getElementById('cmp-use').getBoundingClientRect().height >= 40));
+      await t.click('#cmp-use');
+      check('cảm ứng: chữ vào ô không qua sự kiện paste thì bấm nút', await sum(t) === '4 changes · 0 decided');
       await t.context().close();
     })(),
     (async () => {   // điện thoại; màu chữ ở cả hai theme

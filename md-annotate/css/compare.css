@@ -40,6 +40,8 @@
 .ma-cmp.is-two:not(.is-ready) .ma-cmp__start { grid-column: 2; grid-row: 1 / 3; align-self: start; position: sticky; top: var(--s4); }
 @media (max-height: 500px) { .ma-cmp__note { display: none; } }   /* điện thoại nằm ngang: nhường chỗ cho chữ */
 .ma-cmp__start .ma-start__acts { flex-direction: row; }
+.ma-cmp__hand { display: flex; flex-direction: column; gap: var(--s2); align-self: stretch; }
+.ma-cmp__hand[hidden] { display: none; }
 
 /* DÒNG: số (không bôi đen được), chữ markdown gốc; dòng dài xuống hàng thẳng dưới chữ. */
 .ma-cmp__rows { --cl-n: 56px; padding: var(--s2) 0 var(--s5); font: 400 var(--fs-sm)/var(--lh-code) var(--mono); }
