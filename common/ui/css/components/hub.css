@@ -133,8 +133,8 @@ a.k-hub__row:focus-visible .k-hub__key { border-color: var(--accent-strong); bac
 /* rê vào hàng hoặc hình: các cung được vẽ lại từ token đang hỏi */
 @keyframes k-hub-arc { from { stroke-dasharray: 0 2; } to { stroke-dasharray: 1 2; } }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .k-hub__sec--art:has(.k-hub__row--art:hover, .k-hub__art a:hover) .k-hub__pen { animation: k-hub-arc .7s var(--ease) backwards; }
-  .k-hub__sec--art:has(.k-hub__row--art:hover, .k-hub__art a:hover) .k-hub__pen:not(.is-main) { animation-delay: .12s; }
+  .k-hub__sec--art:has(.k-hub__row--art:hover, .k-hub__art a:hover) .k-hub__pen { animation: k-hub-arc 1.3s var(--ease) backwards; }
+  .k-hub__sec--art:has(.k-hub__row--art:hover, .k-hub__art a:hover) .k-hub__pen:not(.is-main) { animation-delay: .22s; }
 }
 
 /* ---- hai chế độ xem ---- */
