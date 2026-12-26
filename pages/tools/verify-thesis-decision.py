@@ -131,10 +131,14 @@ for r in sets:
         ok(sum(int(v) for v in re.findall(r'(?:hơn|thua|chưa rõ) (\d+)', cell)) == 9, f'{r[0]}: ô {cell!r} không đủ 9 bản')
     ok(r[3].strip('*') == 'thua 9', f'{r[0]}: kiểu 0% phải là thua cả 9')
 has(ALL, f'cả {9 * len(sets)} lượt')
+flips = sum(int(v) for r in sets for v in re.findall(r'hơn (\d+)', r[4]))   # kiểu 0% luôn nói thua, nên lật = kiểu bỏ nói hơn
+has(ALL, f'{flips} trong {9 * len(sets)} lượt')
 odds = {r[0].strip('*'): [int(v.strip('*%')) for v in r[1:]] for r in table('Scenario')}
 main, slow = odds['Vừa sức'], odds['Vừa sức, không hội nghị nào lùi hạn']
 ok(all(0 < two < one < 100 for one, two in odds.values()), f'bảng khả năng: {odds}')
-has(text_of(DOC['blocks'][1]), f'khoảng {slow[0]}–{main[0]}%, có hai bài khoảng {slow[1]}–{main[1]}%')
+tl = re.search(r'khoảng (\d+)–(\d+)%; viết chậm thì chỉ khoảng (\d+)%', text_of(DOC['blocks'][1]))
+ok(tl and int(tl[1]) <= slow[0] <= main[0] <= int(tl[2]), f'khung tóm tắt: khoảng khả năng không chứa {slow[0]}% và {main[0]}%')
+ok(tl and int(tl[3]) == odds['Viết chậm, bài còn yếu'][0], 'khung tóm tắt: con số viết chậm khác bảng khả năng')
 
 # ---------------------------------------------------------------- C. lịch
 blocks = re.findall(r"\[([123]), '([\d-]+)', '([\d-]+)', '(\w+)', '(\w+)'\]", JS['plan'])
