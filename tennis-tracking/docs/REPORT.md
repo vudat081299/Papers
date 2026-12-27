@@ -55,8 +55,9 @@ Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán
 | Test app iPhone, thư viện Apple là bản giả | `check.sh` trên Linux có Swift | đạt; không có nghĩa là chạy đúng trên máy thật |
 | Sinh project, build hai app bằng Xcode, test app iPhone trên máy giả lập | workflow | đạt |
 | Code phân tích của app chạy thẳng trên macOS với buổi dựng sẵn có video: 24 cú trong khoảng hai phút, một nhân vật 3D | workflow (`tools/demo-video/analyse.sh`) | tìm đủ 24 / 24 cú, giờ hai máy khớp; thấy người ở 97% số khung; chỗ đứng lệch trung vị 0.27 m; tốc độ chạy lệch 0.03 m/s |
-| Mở app trên máy giả lập, phân tích một buổi dựng sẵn có video, chụp từng màn hình | workflow | xem lần chạy mới nhất |
-| App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `tools/check-recording.py` kiểm đủ mẫu, đúng CRC, không có khoảng trống | workflow | xem lần chạy mới nhất |
+| Chính app trên iPhone giả lập phân tích buổi ấy, mất 21 phút | workflow, khi chạy bằng tay | tìm đủ 24 / 24 cú; thấy người ở 95% số khung; chỗ đứng lệch trung vị 0.28 m |
+| Bấm qua từng màn hình của app iPhone trên máy giả lập, chụp 23 ảnh; màn hình quay chỉ tới chỗ báo không có camera | workflow | đạt |
+| App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `tools/check-recording.py` kiểm đủ mẫu, đúng CRC, không có khoảng trống | workflow | đạt: 7016 mẫu trong 70 giây, không mất mẫu nào |
 | Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy tay | chạy hết |
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |

@@ -41,7 +41,7 @@ Trong Xcode:
 3. Cắm iPhone, chọn scheme TennisTracking, bấm Run. App Watch cài kèm; nếu chưa thấy, mở app Watch trên iPhone và bấm Install.
 4. iPhone báo chưa tin nhà phát triển: Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.
 
-App đã build bằng Xcode và đạt test trên iPhone giả lập; **chưa ai chạy nó trên iPhone, Watch thật**. Buổi đầu hãy coi là buổi thử, theo mục CHỜ CHỦ TRANG trong `HANDOFF.md`.
+App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích được trọn một buổi dựng sẵn có video, app Watch ghi được một buổi ngắn; **chưa ai chạy nó trên iPhone, Watch thật**. Buổi đầu hãy coi là buổi thử, theo mục CHỜ CHỦ TRANG trong `HANDOFF.md`.
 
 ## Một buổi tập
 
