@@ -551,7 +551,7 @@
                 [
                   "**Myelin**",
                   "Lớp cách điện; xung nhảy qua các khe.",
-                  "Nhanh tới khoảng 100 m/s. Mất myelin gây bệnh đa xơ cứng."
+                  "Nhanh tới khoảng 100 m/s. Trong bệnh đa xơ cứng, hệ miễn dịch phá lớp này."
                 ],
                 [
                   "**[[Synapse]]**",
@@ -957,7 +957,7 @@
           "toc": "Sensation and perception",
           "blocks": [
             "**Cảm giác** đổi ánh sáng, âm thanh thành xung thần kinh. **Tri giác** dựng một thế giới có nghĩa từ các xung ấy. Dữ liệu vào luôn thiếu: ảnh trên võng mạc phẳng, lộn ngược, có một điểm mù, và rung liên tục.",
-            "Một cách giải thích có ảnh hưởng lớn: não **đoán trước rồi sửa** phần lệch. Ảo giác thị giác là chỗ lời đoán lộ ra. Hai ô cùng độ sáng trông khác nhau vì não đã trừ đi phần bóng đổ mà nó suy ra.",
+            "Một cách giải thích có ảnh hưởng lớn: não **đoán trước rồi sửa** phần lệch. Ảo ảnh thị giác ({en|illusion}) là chỗ lời đoán lộ ra. Hai ô cùng độ sáng trông khác nhau vì não đã trừ đi phần bóng đổ mà nó suy ra.",
             {
               "type": "table",
               "sheet": true,
@@ -999,7 +999,7 @@
                 [
                   "**Constancy**",
                   "Vật vẫn “cùng màu, cùng cỡ” khi ánh sáng, khoảng cách đổi.",
-                  "Hệ này gặp đầu vào lạ thì sinh ảo giác."
+                  "Hệ này gặp đầu vào lạ thì sinh ảo ảnh."
                 ]
               ]
             },
@@ -2358,7 +2358,7 @@
               ],
               "caption": "Mỗi ô là 1% số mẫu. Nguồn: Henrich, Heine và Norenzayan, 2010, dẫn khảo sát của Arnett, 2008."
             },
-            "Ở nhiều phép đo, nhóm này lại nằm ở **rìa** chứ không ở giữa: mức mắc ảo giác đường thẳng, ý niệm công bằng, cách lập luận, mức hùa theo đám đông. Lấy rìa làm chuẩn rồi gọi là “bản chất con người” là lỗi lấy mẫu.",
+            "Ở nhiều phép đo, nhóm này lại nằm ở **rìa** chứ không ở giữa: mức mắc ảo ảnh về độ dài đường thẳng, ý niệm công bằng, cách lập luận, mức hùa theo đám đông. Lấy rìa làm chuẩn rồi gọi là “bản chất con người” là lỗi lấy mẫu.",
             {
               "type": "table",
               "sheet": true,
@@ -2705,7 +2705,7 @@
               "kind": "danger",
               "title": "Safety",
               "blocks": [
-                "Nếu bạn có ý nghĩ làm hại mình, hãy nói ngay với một người bạn tin và liên hệ cơ sở y tế gần nhất. Đang nguy hiểm thì gọi **115**.",
+                "Nếu bạn có ý nghĩ làm hại mình, hãy nói ngay với một người bạn tin và liên hệ cơ sở y tế gần nhất. Đang nguy hiểm thì gọi **115**. Cần người lắng nghe thì gọi đường dây Ngày Mai, **096 306 1414**, miễn phí, thường trực 13:00–20:30 từ thứ Tư tới Chủ nhật; giờ trực có thể đổi.",
                 "Nếu lo cho người khác, cứ **hỏi thẳng**: nghiên cứu không thấy việc hỏi về ý định tự tử làm tăng nguy cơ[^dazzi2014]. Ở lại cùng họ trong lúc tìm giúp đỡ."
               ]
             },

@@ -43,7 +43,7 @@
    "title": "Note · One motion runs through the page",
    "blocks": [
     "Mọi ví dụ dùng chung một kiến nghị: **“Nhà này sẽ cấm xe máy chạy xăng trong nội đô.”** Các câu trong ví dụ là **lời của người tranh biện**, để thấy lập luận chạy ra sao. Đừng lấy chúng làm số liệu.",
-    "Đề này gần với chuyện đang diễn ra: từ ngày 1/7/2026, Hà Nội thí điểm vùng phát thải thấp ở một phần phường Hoàn Kiếm, hạn chế xe chạy xăng theo khung giờ[^hanoi-lez][^hanoi-plan]. Kiến nghị trên trang rộng hơn thế nhiều. Định đem đề này ra đấu thì đọc văn bản mới nhất."
+    "Đề này gần với chuyện đang diễn ra: từ ngày 1/7/2026, Hà Nội thí điểm vùng phát thải thấp ở một phần phường Hoàn Kiếm, hạn chế xe theo khung giờ chứ chưa cấm mọi xe chạy xăng[^hanoi-lez][^hanoi-plan]; từ 1/1/2027 vùng này mở sang phường Cửa Nam và cấm xe ôm công nghệ chạy xăng[^hanoi-2027]. Kiến nghị trên trang rộng hơn thế nhiều. Định đem đề này ra đấu thì đọc văn bản mới nhất."
    ]
   },
   {
@@ -3324,6 +3324,10 @@
         [
          "hanoi-plan",
          "Báo Đầu tư (2026). [Đề án vùng phát thải thấp trong vành đai 1](https://baodautu.vn/ha-noi-cong-bo-de-an-vung-phat-thai-thap-trong-vanh-dai-1-d631965.html)."
+        ],
+        [
+         "hanoi-2027",
+         "VnExpress (2026). [Hà Nội cấm xe ôm công nghệ chạy xăng vào vùng phát thải thấp](https://vnexpress.net/ha-noi-cam-xe-om-cong-nghe-chay-xang-vao-vung-phat-thai-thap-5158880.html)."
         ]
        ]
       }

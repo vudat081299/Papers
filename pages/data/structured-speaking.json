@@ -445,7 +445,7 @@
                 "**Vấn đề – Giải pháp – Lợi ích** và **Start / Stop / Continue** để Neo ngầm.",
                 "**PAS** dùng một câu làm cả Neo lẫn Căng.",
                 "**BAB** để Căng nằm trong khoảng cách giữa Before và After.",
-                "**BLUF** nói Lối ra ngay câu đầu, nên cuối bài không còn gì phải nói."
+                "**BLUF** nói Lối ra ngay câu đầu, nên câu cuối chỉ còn việc cần người nghe làm và hạn chót."
               ]
             }
           ]
@@ -568,7 +568,7 @@
             {
               "type": "p",
               "class": "k-lead",
-              "text": "**Kết luận** → lý do 1 · lý do 2 · lý do 3"
+              "text": "**Kết luận** → lý do 1 · lý do 2 · lý do 3 → việc cần làm, có hạn"
             }
           ],
           "slots": [
@@ -578,7 +578,7 @@
             ],
             [
               "Nói thử",
-              "“**Đề xuất: hoãn release một tuần.** Ba lý do: một, luồng thanh toán đang hỏng; hai, còn một lỗi lag chưa rõ nguyên nhân; ba, tuần này thiếu hai người. Chi tiết từng mục ở dưới.”"
+              "“**Đề xuất: hoãn release một tuần.** Ba lý do: một, luồng thanh toán đang hỏng; hai, còn một lỗi lag chưa rõ nguyên nhân; ba, tuần này thiếu hai người. Anh duyệt giúp em trước thứ Sáu; chi tiết từng mục ở dưới.”"
             ],
             [
               "Chọn khung",
