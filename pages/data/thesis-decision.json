@@ -229,7 +229,7 @@
          "Dễ nhất, nhưng đã có bài so ARIMA với LSTM[^marik] và ARIMA với Prophet[^hasan] trên cùng dữ liệu M5."
         ],
         [
-         "[Kế hoạch 26 tuần cũ](thesis-compass.html): kết luận có lặp lại không",
+         "Kế hoạch 26 tuần cũ: kết luận có lặp lại không",
          "Chạy thử trên 1,000 chuỗi M5, so 24 cặp mô hình ở 3 giai đoạn, tức 72 phép so. Đổi giai đoạn kiểm tra thì không phép nào đổi người thắng một cách rõ ràng; đổi cách tính sMAPE thì 9 phép đổi (dự báo âm tính là 0)."
         ]
        ]
@@ -789,7 +789,7 @@
         "**Kiểm rò rỉ:** sửa số bán của tương lai rồi chạy lại; dự báo mà đổi theo là mô hình đã nhìn trộm. Rồi thử ngược: cố ý cho nhìn tương lai, sai số phải giảm hẳn; không giảm là phép kiểm hỏng."
        ]
       },
-      "**Lỗi dễ mắc khi chạy thí nghiệm.** Các con số dưới đây lấy từ lượt chạy thử trên M5 của [kế hoạch cũ](thesis-compass.html#traps).",
+      "**Lỗi dễ mắc khi chạy thí nghiệm.** Các con số dưới đây lấy từ lượt chạy thử trên M5 của kế hoạch 26 tuần cũ.",
       {
        "type": "ul",
        "items": [

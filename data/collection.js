@@ -30,9 +30,7 @@ window.HUB = {
     title: 'Reserved',
     pages: [
       { href: 'pages/epl-data-thinking.html', title: 'Inside a Data Scientist\'s Head', thumb: 'units',
-        hint: 'Mở file 85 cột, bôi đỏ cột sai, sửa, rồi mới tính' },
-      { href: 'pages/thesis-compass.html', title: 'Thesis Compass', thumb: 'stepper',
-        hint: 'Kế hoạch luận văn 26 tuần cũ, đã thay bằng Decision Report' }
+        hint: 'Mở file 85 cột, bôi đỏ cột sai, sửa, rồi mới tính' }
     ]
   },
   pages: [
