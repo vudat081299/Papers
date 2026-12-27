@@ -42,7 +42,7 @@ Máy 4 core, 15 GB RAM. Chi tiết ở `results/pipeline/steps.csv`.
 | Silver events | 256 | 13.911.986 dòng, 576 dòng sửa giờ, 626 MB |
 | Silver three-sixty | 78 | 21.193.648 dòng, 368.297 dòng cách ly |
 | Silver tracking | 39 | 19.334.986 dòng |
-| Kiểm chất lượng | 48 | 12 luật đạt |
+| Kiểm chất lượng | 48 | 12 phép kiểm đạt |
 | MapReduce | 102 | 10.555 khoá |
 | Gold tới đổi con trỏ | 535–579 | 12 bảng, 2,2 triệu dòng, 46 MB; nạp khoảng 1 triệu dòng vào Cassandra trong 187–208 giây |
 

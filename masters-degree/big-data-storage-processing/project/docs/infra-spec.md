@@ -360,7 +360,7 @@ Lệnh che lỗi như `2>/dev/null` từng giấu một lần nạp hỏng. Tron
 1. `infra/.env`, `make -C infra download`, `build`, nghiệm thu image.
 2. `make -C infra up P=batch`, rồi `check`.
 3. Chạy thử với bản nhỏ (`download.py --sample 50`, thư mục riêng) trước, rồi mới chạy đủ.
-4. `make -C infra batch`: Silver đủ 13.911.986 dòng, 12 luật đạt, 30 trên 30 mã khớp EDA. `make -C infra test`.
+4. `make -C infra batch`: Silver đủ 13.911.986 dòng, 12 phép kiểm chất lượng đạt, 30 trên 30 mã khớp EDA. `make -C infra test`.
 5. `up P=publish`, `trino_sync.sh silver`, `check`.
 6. `make -C infra gold`, `test-gate`; so với EDA: `RUN_ID=<mã> infra/run_batch.sh check_gold`.
 7. `up P=stream`, làm theo `stream/README.md`: 164 dòng BQ3 chấm được trên 180, D13 khớp 82 trên 82.
