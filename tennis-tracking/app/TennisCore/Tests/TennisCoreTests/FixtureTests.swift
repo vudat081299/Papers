@@ -166,7 +166,7 @@ final class FixtureTests: XCTestCase {
 
     func testMiss() throws {
         struct Expected: Decodable {
-            let verdict: MissVerdict; let n, available, without_position: Int; let next_look: Int?
+            let verdict: MissVerdict; let n, available, without_position, unfinished: Int; let next_look: Int?
             let coefficient, ci_low, ci_high, running_rate, standing_rate, saved: Double?
         }
         struct Fatigue: Decodable { let verdict: MissVerdict; let n, sessions: Int; let coefficient, ci_low, ci_high: Double? }
@@ -179,6 +179,7 @@ final class FixtureTests: XCTestCase {
             XCTAssertEqual(report.verdict, item.expected.verdict, item.name)
             XCTAssertEqual(report.n, item.expected.n, item.name)
             XCTAssertEqual(report.available, item.expected.available, item.name)
+            XCTAssertEqual(report.unfinished, item.expected.unfinished, item.name)
             XCTAssertEqual(report.nextLook, item.expected.next_look, item.name)
             XCTAssertEqual(report.withoutPosition, item.expected.without_position, item.name)
             assertClose(report.coefficient, item.expected.coefficient, 1e-5, item.name + " coefficient")

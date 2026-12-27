@@ -18,6 +18,8 @@ public enum TennisConfig {
 
     /// A stroke this close to one of an earlier analysis is the same stroke and keeps its `event_id`.
     public static let eventMatchSeconds = 0.25
+    /// After the strokes were found in another way.
+    public static let eventRematchSeconds = 0.8
 
     // Model window
     public static let windowSamples = 90
@@ -88,6 +90,8 @@ public enum TennisConfig {
     public static let missMinTotal = 240
     public static let missMinGroup = 30
     public static let missMaxUnsure = 0.10
+    /// Of the usable forehands of a session, before it counts.
+    public static let missMinRecorded = 0.8
     public static let missMaxIter = 50
     public static let missTolerance = 1e-9
     public static let missRidge = 1e-6

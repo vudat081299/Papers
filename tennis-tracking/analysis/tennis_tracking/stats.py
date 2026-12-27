@@ -111,22 +111,39 @@ def profile_interval(x: np.ndarray, y: np.ndarray, beta: np.ndarray, top: float,
     return {"coefficient": best, "ci_low": end(-limit), "ci_high": end(limit)}
 
 
+def _usable(r: ShotRow) -> bool:
+    return (r.kind == "forehand" and r.depth_m is not None and r.swing_dps is not None and r.run_mps is not None
+            and movement(r.run_mps) != "between")
+
+
+def _finished(rows: list[ShotRow]) -> list[str]:
+    """Sessions in which most usable forehands have a result, in the order the results were entered. A session half
+    recorded would change the answer with every tap, and it holds the strokes that are easiest to remember."""
+    usable, times = defaultdict(list), defaultdict(list)
+    for r in filter(_usable, rows):
+        usable[r.session_id].append(r.outcome is not None)
+        if r.outcome is not None:
+            times[r.session_id].append(r.recorded_at or 0.0)
+    done = [s for s, known in usable.items() if any(known) and sum(known) >= config.MISS_MIN_RECORDED * len(known)]
+    return sorted(done, key=lambda s: sorted(times[s])[(len(times[s]) - 1) // 2])
+
+
 def _miss_rows(rows: list[ShotRow]) -> list[ShotRow]:
-    """Usable forehands, without sessions that have only one of the two groups: there
+    """Usable forehands with a clear result, without sessions that have only one of the two groups: there
     "because of running" cannot be told from "because of that day"."""
-    used = [r for r in rows if r.kind == "forehand" and r.outcome in CLEAR and r.depth_m is not None
-            and r.swing_dps is not None and r.run_mps is not None and movement(r.run_mps) != "between"]
+    used = [r for r in rows if _usable(r) and r.outcome in CLEAR]
     groups = defaultdict(set)
     for r in used:
         groups[r.session_id].add(movement(r.run_mps))
     return [r for r in used if len(groups[r.session_id]) == 2]
 
 
-def _last_look(used: list[ShotRow], min_sessions: int) -> tuple[list[ShotRow] | None, int]:
+def _last_look(used: list[ShotRow], order: list[str], min_sessions: int) -> tuple[list[ShotRow] | None, int]:
     """Rows of the sessions up to the last milestone reached (240, 480, 960... strokes), and the next one.
     Looking again after every session would find something by chance for one player in five."""
     taken, look, goal, running = [], None, config.MISS_MIN_TOTAL, 0
-    for count, session in enumerate(dict.fromkeys(r.session_id for r in used), 1):
+    here = {r.session_id for r in used}
+    for count, session in enumerate((s for s in order if s in here), 1):
         part = [r for r in used if r.session_id == session]
         taken += part
         running += sum(movement(r.run_mps) == "running" for r in part)
@@ -159,12 +176,13 @@ def interval_verdict(interval: dict) -> str:
 
 
 def miss_analysis(rows: list[ShotRow], min_sessions: int = 1) -> dict:
-    """BQ4 (and the parts of BQ5 and BQ8 that come from the same fit). Rows come oldest session first."""
+    """BQ4 (and the parts of BQ5 and BQ8 that come from the same fit)."""
     recorded = [r for r in rows if r.kind == "forehand" and r.outcome is not None]
     unsure = sum(r.outcome == "unsure" for r in recorded)
-    used = _miss_rows(rows)
+    known, order = _miss_rows(rows), _finished(rows)
+    used = [r for r in known if r.session_id in order]
     available = len(used)
-    look, goal = _last_look(used, min_sessions)
+    look, goal = _last_look(used, order, min_sessions)
     used = look or used
     running = sum(movement(r.run_mps) == "running" for r in used)
     misses = sum(r.outcome != "in" for r in used)
@@ -174,6 +192,7 @@ def miss_analysis(rows: list[ShotRow], min_sessions: int = 1) -> dict:
         "n_unsure": unsure, "n_recorded": len(recorded), "sessions": len({r.session_id for r in used}),
         "coefficient": None, "ci_low": None, "ci_high": None, "running_rate": None, "standing_rate": None,
         "saved": None, "depth": None, "minute": None, "available": available, "next_look": goal if goal > available else None,
+        "unfinished": len(known) - available,
         "without_position": sum(r.outcome in CLEAR and (r.run_mps is None or r.depth_m is None) for r in recorded),
     }
     if recorded and unsure > config.MISS_MAX_UNSURE * len(recorded):
@@ -203,7 +222,7 @@ def fatigue(rows: list[ShotRow]) -> dict:
     """BQ5: the time coefficient of the BQ4 fit. Pass rows of one drill only."""
     report = miss_analysis(rows, config.FATIGUE_MIN_SESSIONS)
     out = {"verdict": "not_enough", "n": report["n"], "sessions": report["sessions"], "coefficient": None, "ci_low": None, "ci_high": None,
-           "available": report["available"], "next_look": report["next_look"]}
+           "available": report["available"], "next_look": report["next_look"], "unfinished": report["unfinished"]}
     if report["sessions"] < config.FATIGUE_MIN_SESSIONS:
         return out
     if report["minute"] is None:
@@ -217,7 +236,7 @@ def fatigue_drill(rows_by_drill: dict[str, list[ShotRow]]) -> str | None:
 
     def rank(drill):
         rows = named[drill]
-        return len({r.session_id for r in _miss_rows(rows)}), sum(r.kind == "forehand" for r in rows)
+        return len({r.session_id for r in _miss_rows(rows)} & set(_finished(rows))), sum(r.kind == "forehand" for r in rows)
 
     return max(sorted(named), key=rank, default=None)
 

@@ -14,30 +14,41 @@
 
 ## Model loại cú tốt tới đâu
 
-Dạy từ Silent Impact: 5,860 cú cắt sẵn của 20 người, và 368 phút đánh thật của 10 người trong số đó. Mọi điểm dưới đây chấm trên người model chưa gặp.
+Dạy từ Silent Impact: 20 người, 5,860 cú cắt sẵn, và 368 phút đánh thật của 10 người trong số đó. Mọi điểm dưới đây chấm trên người model chưa gặp, trong buổi đánh thật: tự tìm cú rồi gọi tên.
 
-**Trong buổi đánh thật**, tìm cú rồi gọi tên. Đây là con số nên tin:
+**Watch ở tay cầm vợt** (`StrokeClassifier`):
 
-| Loại cú | Số cú | Nhận ra được | Gọi tên này thì đúng | F1 |
+| Loại cú | Số cú | Nhận ra được | Gọi tên này thì đúng | F1 | Khoảng 95% của F1 |
+|---|---|---|---|---|---|
+| Thuận tay | 880 | 96% | 95% | 0.96 | 0.93–0.98 |
+| Trái tay | 344 | 95% | 95% | 0.95 | 0.92–0.97 |
+| Giao bóng, đập | 453 | 99% | 96% | 0.97 | 0.91–0.99 |
+| Vô-lê thuận | 82 | 67% | 82% | 0.74 | 0.55–0.88 |
+| Vô-lê trái | 67 | 57% | 84% | 0.68 | 0.40–0.78 |
+
+Tìm ra 99.6% số cú có nhãn; 91% thứ app báo là cú thật.
+
+**Watch ở tay kia** (`StrokeClassifierOtherWrist`). Trong khảo sát 40 người chơi của bài báo gốc, ai có đồng hồ cũng đeo ở tay không cầm vợt, nên trường hợp này quan trọng:
+
+| Loại cú | Nhận ra được | Gọi tên này thì đúng | F1 | Khoảng 95% của F1 |
 |---|---|---|---|---|
-| Thuận tay | 880 | 96% | 95% | 0.96 |
-| Trái tay | 344 | 95% | 95% | 0.95 |
-| Giao bóng, đập | 453 | 99% | 96% | 0.97 |
-| Vô lê thuận | 82 | 78% | 75% | 0.77 |
-| Vô lê trái | 67 | 70% | 73% | 0.72 |
+| Thuận tay | 81% | 92% | 0.86 | 0.77–0.90 |
+| Trái tay | 94% | 94% | 0.94 | 0.91–0.96 |
+| Giao bóng, đập | 85% | 91% | 0.88 | 0.82–0.91 |
+| Vô-lê | không gọi tên | | | |
 
-- Tìm ra 99.6% số cú tác giả đã đánh dấu. Trong những gì app báo là cú, 91% là cú thật.
-- Trên cú cắt sẵn, F1 là 0.989. Đẹp hơn nhiều vì bóng được mớm và mỗi đoạn chắc chắn có một cú. Đừng dùng số này để đoán ngoài sân.
-- Xoay cảm biến ngẫu nhiên khi chấm: F1 trên mọi đoạn là 0.961, không xoay là 0.962. Đeo lệch không làm hỏng model. Bản thử đầu, không xoay khi dạy, rớt từ 0.99 xuống 0.26.
-- Tách riêng giao bóng và đập thành 6 loại: đúng 92.4%, bài báo gốc 90.1%. Cách chia người khác nhau nên chỉ để thấy cùng tầm.
+Tìm ra 88% số cú (khoảng 80–93%); 90% thứ app báo là cú thật. Không có tốc độ vung. Vài người rất khó: hai trong 20 người chỉ đúng 55% và 63% trên cú cắt sẵn, người khác 83–99%.
 
-**Còn yếu:**
+Đọc các số này thế nào:
 
-- **Vô lê và cú cắt hay lẫn nhau.** 433 cú khác (cắt, bỏ nhỏ, bóng bổng) không có nhãn rõ nên không nằm trong bảng. Xấu nhất, tính mọi cú ấy là gọi sai, thì “gọi tên này thì đúng” còn 83% thuận tay, 69% trái tay, 55% vô lê thuận, 44% vô lê trái.
-- Cảm biến của họ là Xsens DOT, không phải Apple Watch. Định dạng, dấu và đơn vị đã đổi cho khớp theo tài liệu của Apple, chưa đối chiếu trên máy.
-- Mười người trong buổi đánh thật đều thuận phải. Người thuận trái mới chấm trên cú cắt sẵn: ba người, F1 từ 0.97 đến 1.00.
-- Hai cách dạy cú cắt đã được so trên chính những điểm này rồi mới chọn, nên điểm có thể nhỉnh hơn thực tế một chút.
-- Đồng hồ phải ở tay cầm vợt. Đeo tay kia thì app ghi “chưa rõ loại”.
+- Khoảng 95% lấy bằng cách bốc lại theo người. Chỉ có 10 người, một người chiếm một phần ba số cú, nên khoảng rộng.
+- “Tìm ra 99.6%” là so với những cú tác giả đã đánh dấu. Họ tìm cú bằng một bộ dò rồi mới gán nhãn, nên cú mà bộ dò ấy sót thì không ai biết.
+- **Vô-lê và cú cắt hay lẫn nhau.** 433 cú khác (cắt, bỏ nhỏ, bóng bổng) không có nhãn rõ nên không nằm trong bảng. Xấu nhất, tính mọi cú ấy là gọi sai, thì “gọi tên này thì đúng” ở tay cầm vợt còn 83% thuận tay, 69% trái tay, 65% vô-lê thuận, 56% vô-lê trái.
+- App chỉ gọi vô-lê khi chắc từ 85%; loại khác từ 60%. Để 60% cho vô-lê thì app đếm gần gấp đôi số vô-lê thật.
+- Mức 85%, bước quét và ngưỡng 0.5 của tay kia được chọn trên chính những buổi này, nên điểm có thể nhỉnh hơn thực tế một chút.
+- Trên cú cắt sẵn, model tay cầm vợt đạt F1 0.989; model tay kia đúng 88.5%, bài báo gốc 88.2%. Cú cắt sẵn dễ hơn nhiều, đừng dùng để đoán ngoài sân.
+- Cảm biến của họ là Xsens DOT, không phải Apple Watch. Trên trang, một model cũ hơn thử với bản ghi Apple Watch của 4 người chỉ đạt F1 0.80 thuận tay, 0.88 trái tay, 0.36 giao bóng (đều là giao tay thấp). Model này **chưa thử trên Apple Watch**; hãy coi khoảng cách ấy là rủi ro lớn nhất.
+- Mười người trong buổi đánh thật đều thuận phải. Người thuận trái mới chấm trên cú cắt sẵn.
 
 Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán. Những nhãn ấy dạy thêm được cho model.
 

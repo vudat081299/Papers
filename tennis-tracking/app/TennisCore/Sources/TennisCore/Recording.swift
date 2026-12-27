@@ -69,8 +69,13 @@ public struct RecordingState: Codable, Equatable, Sendable {
     /// `true` until somebody pressed Stop or a reason to stop was shown on the Watch.
     public var isOpen: Bool
     public var clock: ClockAnchor
+    /// The player pressed Stop on the wrist. `nil` when not, and in files of older versions.
+    public var stoppedByPlayer: Bool?
 
     public init(isOpen: Bool, clock: ClockAnchor) { self.isOpen = isOpen; self.clock = clock }
+
+    /// The iPhone asks on its own when it loses sight of the Watch. That must not undo the player's Stop.
+    public func mayGoOn(byPlayer: Bool) -> Bool { byPlayer || stoppedByPlayer != true }
 
     /// `lastT`: session time of the last sample on disk, `nil` when there is none.
     public func shouldResume(lastT: Double?, unix: Double) -> Bool {

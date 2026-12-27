@@ -147,9 +147,9 @@ struct WearerPickView: View {
             return
         }
         let position = map.toCourt(foot)
-        // The first answer closes the question even when the player moved on to a later frame.
         var answers = [SessionWork.WearerAnswer(tVideo: max(askedAt, still.time), position: position)]
-        if still.time > askedAt { answers.insert(SessionWork.WearerAnswer(tVideo: askedAt, position: nil), at: 0) }
+        // Moved on to a later frame, so not in the picture before it. The nearest key frame alone can be 0.25 s late.
+        if still.time > askedAt + 0.3 { answers.insert(SessionWork.WearerAnswer(tVideo: askedAt, position: nil), at: 0) }
         answer(answers)
     }
 

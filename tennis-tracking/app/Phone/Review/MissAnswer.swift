@@ -43,6 +43,7 @@ struct MissAnswer: Equatable, Sendable {
             detail += " \(report.withoutPosition) trên \(clear) cú thuận tay rõ kết quả (\(Format.percent(Double(report.withoutPosition) / Double(clear)))) không dùng được vì không thấy bạn trong hình."
         }
         detail += SessionRows.nextLookNote(report.nextLook, available: report.available)
+        detail += SessionRows.unfinishedNote(report.unfinished)
         detail += SessionRows.unverifiedNote(unverified)
     }
 }
@@ -100,6 +101,7 @@ struct FatigueAnswer: Equatable, Sendable {
             detail = "Mới có \(size) dùng được. Cần ít nhất \(TennisConfig.fatigueMinSessions) buổi cùng bài, có cả lúc chạy lẫn lúc đứng."
         }
         detail += SessionRows.nextLookNote(report.nextLook, available: report.available)
+        detail += SessionRows.unfinishedNote(report.unfinished)
         detail += SessionRows.unverifiedNote(unverified)
     }
 }

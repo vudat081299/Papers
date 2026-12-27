@@ -60,6 +60,8 @@ enum CaptureSafety {
         case stop(String)
     }
 
+    /// Longer than the camera needs to deliver its first picture.
+    static let maxSecondsWithoutFrames = 3.0
     static let videoBitsPerSecond = 12_000_000.0
     static let audioBitsPerSecond = 96_000.0
     /// Closing the file and receiving the Watch recording both need room.

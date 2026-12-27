@@ -279,6 +279,18 @@ final class RecordingTests: XCTestCase {
         XCTAssertFalse(RecordingState(isOpen: false, clock: anchor).shouldResume(lastT: 600, unix: 1_000_110))
     }
 
+    func testAStopOnTheWristHoldsUntilThePlayerAsks() throws {
+        var state = RecordingState(isOpen: false, clock: ClockAnchor(unix: 10, uptime: 5))
+        XCTAssertTrue(state.mayGoOn(byPlayer: false))
+        state.stoppedByPlayer = true
+        let back = try TennisJSON.decode(RecordingState.self, from: TennisJSON.encode(state))
+        XCTAssertEqual(back, state)
+        XCTAssertFalse(back.mayGoOn(byPlayer: false))
+        XCTAssertTrue(back.mayGoOn(byPlayer: true))
+        let old = try TennisJSON.decode(RecordingState.self, from: Data(#"{"isOpen":false,"clock":{"offset":5}}"#.utf8))
+        XCTAssertTrue(old.mayGoOn(byPlayer: false))
+    }
+
     // MARK: Watch and iPhone
 
     func testCameraWarnings() {

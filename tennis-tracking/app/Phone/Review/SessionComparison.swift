@@ -8,7 +8,7 @@ struct SessionComparison: Identifiable, Sendable {
 
         var title: String {
             switch self {
-            case .inRate: return "Tỷ lệ vào sân"
+            case .inRate: return "Tỷ lệ vào sân, thuận tay"
             case .forehandSwing: return "Tốc độ vung thuận tay"
             case .backhandSwing: return "Tốc độ vung trái tay"
             }
@@ -60,7 +60,7 @@ struct SessionComparison: Identifiable, Sendable {
 
     private static func rate(_ now: SessionRows, _ before: [SessionRows]) -> SessionComparison {
         func share(_ session: SessionRows) -> (value: Double, n: Int)? {
-            let known = session.rows.compactMap { $0.outcome?.isMiss }
+            let known = session.rows.filter { $0.kind == .forehand }.compactMap { $0.outcome?.isMiss }
             guard known.count >= TennisConfig.unusualMinStrokes else { return nil }
             return (Double(known.filter { !$0 }.count) / Double(known.count), known.count)
         }

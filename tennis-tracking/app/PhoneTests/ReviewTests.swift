@@ -38,6 +38,19 @@ final class ReviewTests: XCTestCase {
         XCTAssertTrue(answer.detail.contains("chưa biết cái nào gây ra"))
         XCTAssertTrue(answer.detail.contains("Lần tính tiếp theo khi có \(report.nextLook!) cú"))
         XCTAssertTrue(answer.detail.contains("1 buổi chưa kiểm được giờ"))
+        XCTAssertFalse(answer.detail.contains("chưa ghi đủ"))
+        // Half of a further session changes nothing yet, whatever its place in the calendar.
+        var half = SessionRows(info: info(0), rows: rows("s0"), isUnverified: true)
+        for index in half.rows.indices where index % 4 < 2 { half.rows[index].outcome = nil }
+        let waiting = MissAnswer([half] + clear)
+        XCTAssertEqual(waiting.headline, answer.headline)
+        XCTAssertTrue(waiting.detail.contains("50 cú nằm trong buổi chưa ghi đủ"))
+        XCTAssertTrue(waiting.detail.contains("1 buổi chưa kiểm được giờ"))
+        // The answer rests on the first three sessions entered, not on the first three played.
+        var late = SessionRows(info: info(0), rows: rows("s0"), isUnverified: true)
+        for index in late.rows.indices { late.rows[index].recordedAt = 9 }
+        XCTAssertEqual(SessionRows.unverified([late] + clear, used: 3), 1)
+        XCTAssertEqual(SessionRows.unverified([late] + clear, used: 4), 2)
         let practice = try XCTUnwrap(PracticeSuggestion(report))
         XCTAssertTrue(practice.detail.contains("Không phải đứng yên"))
         XCTAssertFalse(practice.detail.contains("bớt"), "the app has tried nothing, so it promises nothing")
@@ -83,6 +96,15 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(made.map(\.verdict), [.low, .high, .notEnough])
         XCTAssertTrue(made[0].sentence.contains(Format.percent(made[0].usual!.upperBound)))
         XCTAssertNil(made[2].current)
+        // Backhands have no part in the share of balls in.
+        var more = now
+        more.rows += rows("s20", missRunning: 0, missStanding: 0).map { row in
+            var row = row
+            row.kind = .backhand
+            row.eventID += "b"
+            return row
+        }
+        XCTAssertEqual(SessionComparison.make(current: "s20", sessions: before + [more])[0].current?.value, made[0].current?.value)
 
         // Another drill, or none, has nothing to do with this session.
         let other = SessionRows(info: info(9, drill: "giao bóng"), rows: rows("s9"))

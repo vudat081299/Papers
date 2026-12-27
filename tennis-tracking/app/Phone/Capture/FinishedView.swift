@@ -6,6 +6,7 @@ import TennisCore
 struct FinishedView: View {
     let app: AppModel
     let sessionID: String
+    let hasFilmed: Bool
     let onOpen: (String) -> Void
     let onNext: () -> Void
     let onStopWatch: () async -> Void
@@ -14,8 +15,9 @@ struct FinishedView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: 64)).foregroundStyle(.green).accessibilityHidden(true)
-                Text("Đã lưu buổi chơi").font(.title.bold())
+                Image(systemName: hasFilmed ? "checkmark.circle.fill" : "video.slash.fill").font(.system(size: 64))
+                    .foregroundStyle(hasFilmed ? .green : .red).accessibilityHidden(true)
+                Text(hasFilmed ? "Đã lưu buổi chơi" : "Không quay được video").font(.title.bold())
                 if let reason = work?.stopReason { Notice(level: .warning, text: reason) }
                 // Ticks, because a Watch that falls silent must not be shown as recording.
                 TimelineView(.periodic(from: .now, by: 3)) { _ in

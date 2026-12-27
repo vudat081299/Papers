@@ -3,6 +3,8 @@ import TennisCore
 
 struct RecordingResult: Sendable {
     var dropped: Int
+    /// Written since Start.
+    var frames: Int
     /// Files the session consists of now; more than one when the system closed the encoder in between.
     var parts: Int
     /// The last file was closed the normal way.

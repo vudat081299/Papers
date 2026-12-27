@@ -28,9 +28,22 @@ struct SessionRows: Sendable {
     /// Whether the miss analysis can use this session at all: it holds forehands of both groups.
     var countsForMisses: Bool { MissAnalysis.run(rows).sessions > 0 }
 
-    /// An answer rests on the oldest sessions up to its last milestone. `sessions` holds the ones it could use, oldest first.
+    /// The middle of the times at which the usable results were entered: `MissAnalysis` takes the sessions in this order.
+    private var enteredAt: Double {
+        let times = rows.filter { $0.outcome != nil && OutcomeQueue.countsForMisses($0) }.map { $0.recordedAt ?? 0 }.sorted()
+        return times.isEmpty ? 0 : times[(times.count - 1) / 2]
+    }
+
+    /// An answer rests on the first sessions up to its last milestone. `sessions` holds the ones it could use.
     static func unverified(_ sessions: [SessionRows], used: Int) -> Int {
-        sessions.filter(\.countsForMisses).prefix(used).filter(\.isUnverified).count
+        sessions.filter(\.countsForMisses).enumerated().map { (time: $1.enteredAt, position: $0, isUnverified: $1.isUnverified) }
+            .sorted { ($0.time, $0.position) < ($1.time, $1.position) }
+            .prefix(used).filter(\.isUnverified).count
+    }
+
+    /// Empty when no session is half recorded.
+    static func unfinishedNote(_ count: Int) -> String {
+        count == 0 ? "" : " \(count) cú nằm trong buổi chưa ghi đủ: app chỉ tính buổi đã ghi từ \(Format.percent(TennisConfig.missMinRecorded)) số cú thuận tay dùng được."
     }
 
     static func nextLookNote(_ next: Int?, available: Int) -> String {

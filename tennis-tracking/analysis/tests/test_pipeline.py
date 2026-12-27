@@ -133,6 +133,19 @@ def test_analyse_without_a_model_keeps_the_phones_kinds(small, tmp_path):
     assert [(k["kind"], k["confidence"]) for k in again["strokes"]] == [("unknown", 0.0)] + [("backhand", 0.93)] * len(found["strokes"])
 
 
+def test_ids_survive_strokes_found_in_another_way(small, tmp_path):
+    s, _ = _copy(small, tmp_path)
+    found = s.strokes()
+    ids = [k["event_id"] for k in found["strokes"]]
+    moved = [k | {"t_watch": k["t_watch"] + 0.6} for k in found["strokes"]]
+    for version, kept in (("other", True), (found["model_version"], False)):
+        s.write("strokes", found | {"model_version": version, "strokes": moved})
+        s.write("labels", [])
+        s.write("outcomes", [])
+        again = pipeline.find_strokes(s, s.motion(), s.sync(), predict=lambda w: np.full((len(w), 7), 1 / 7), model_version=found["model_version"])
+        assert ([k["event_id"] for k in again["strokes"]] == ids) == kept
+
+
 def test_outcomes_survive_new_ids_and_lost_ones_are_reported(small, tmp_path, capsys):
     s, truth = _copy(small, tmp_path)
     outcomes = [r | {"event_id": f"phone-{i}"} for i, r in enumerate(s.records("outcomes"))]

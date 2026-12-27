@@ -92,6 +92,8 @@ targets:
         WKRunsIndependentlyOfCompanionApp: false
         WKBackgroundModes:
           - workout-processing
+          # Apple asks for it when an app gives haptics during a workout.
+          - audio
         NSMotionUsageDescription: Đọc chuyển động cổ tay để tìm từng cú đánh.
         NSHealthUpdateUsageDescription: Mở một buổi tập tennis để tiếp tục ghi khi bạn hạ tay và màn hình tắt.
         NSHealthShareUsageDescription: App không đọc dữ liệu sức khoẻ của bạn. Quyền này đi kèm với việc mở buổi tập.

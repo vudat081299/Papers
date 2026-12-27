@@ -53,7 +53,7 @@ final class WatchLink {
         }
     }
 
-    func start(_ info: SessionInfo) async -> LinkReply { await ask(.start(info)) }
+    func start(_ info: SessionInfo, byPlayer: Bool) async -> LinkReply { await ask(.start(info, byPlayer: byPlayer)) }
     func stop(_ sessionID: String) async -> LinkReply { await ask(.stop(sessionID: sessionID)) }
 
     /// `stored`: also leave it with the system, which hands it over when the Watch app opens or comes back in reach.

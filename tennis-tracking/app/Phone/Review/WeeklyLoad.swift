@@ -8,25 +8,31 @@ struct WeeklyLoad: Equatable, Sendable {
     static let weeks = 4
 
     var counts: [Int]
-    /// Average of the earlier weeks since the first session; `nil` with fewer than two of them.
+    /// Average of the earlier weeks that lie wholly after the first session; `nil` with fewer than two of them.
     var usual: Double?
+    /// Average session of those weeks. Even a steady rhythm puts one session more in some weeks than in others.
+    private var oneSession = 0.0
 
     /// Counting back from now, not by calendar week: half a week would look like rest.
     init(_ sessions: [(date: Date, strokes: Int)], now: Date) {
         let week = 7 * 86_400.0
-        counts = (0..<Self.weeks).map { index in
+        let byWeek = (0..<Self.weeks).map { index in
             sessions.filter { session in
                 let age = now.timeIntervalSince(session.date) / week
-                return age >= Double(index) && age < Double(index + 1)
-            }.reduce(0) { $0 + $1.strokes }
+                return session.strokes > 0 && age >= Double(index) && age < Double(index + 1)
+            }.map(\.strokes)
         }
+        counts = byWeek.map { $0.reduce(0, +) }
         let first = sessions.filter { $0.strokes > 0 }.map(\.date).min() ?? now
-        let known = min(Self.weeks, Int((now.timeIntervalSince(first) / week).rounded(.up)))
+        // A week the player started in the middle of would make the habit look smaller than it is.
+        let known = min(Self.weeks, Int(now.timeIntervalSince(first) / week))
         guard known >= 3 else { return }
-        usual = Double(counts[1..<known].reduce(0, +)) / Double(known - 1)
+        let earlier = byWeek[1..<known].flatMap { $0 }
+        usual = Double(earlier.reduce(0, +)) / Double(known - 1)
+        oneSession = Double(earlier.reduce(0, +)) / Double(max(1, earlier.count))
     }
 
-    var isJump: Bool { usual.map { $0 > 0 && Double(counts[0]) > Self.jump * $0 } ?? false }
+    var isJump: Bool { usual.map { $0 > 0 && Double(counts[0]) - oneSession > Self.jump * $0 } ?? false }
 
     init(_ sessions: [SessionRows], now: Date = Date()) {
         self.init(sessions.compactMap { session in session.info.startedDate.map { ($0, session.rows.count) } }, now: now)

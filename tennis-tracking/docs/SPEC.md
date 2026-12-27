@@ -30,7 +30,7 @@ Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`
 | `video.mov`, `frames.tfrm` | iPhone | video H.265 1080p60 có tiếng; giờ từng khung hình |
 | `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m}` |
 | `sync.json` | iPhone | `a, b, status: "ok"/"unverified"/"failed", holdout_error_s, anchors: [{t_watch, t_video, use: "fit"/"check"}], stroke_offset_s` |
-| `strokes.json` | model | `model_version, config, strokes: [{event_id, t_watch, t_video, peak_dps, kind, confidence}]`; xoá làm lại được |
+| `strokes.json` | model | `model_version, config` (hằng số đã dùng; đổi thì app gọi tên lại)`, strokes: [{event_id, t_watch, t_video, peak_dps, kind, confidence}]`; xoá làm lại được |
 | `labels.json` | người | mảng `{event_id, t_watch, kind, deleted, author, updated_at}`; model không bao giờ ghi vào |
 | `outcomes.json` | người | mảng `{event_id, t_watch, outcome: "in"/"net"/"out"/"unsure", updated_at}`; `t_watch` để gắn lại khi `strokes.json` làm lại |
 | `positions.json` | iPhone | mảng `{t_video, x, y, seen}`; `seen: false` thì `x`, `y` là `null` |
@@ -76,7 +76,7 @@ Mỗi mẫu 64 byte: `t` f64; `seq` u32; `flags` u32 (bit 0: có khoảng trốn
 | Chiều | Cách gửi | Nội dung |
 |---|---|---|
 | iPhone → Watch | HealthKit `startWatchApp` | mở app trên Watch; phiên đi theo hai dòng dưới |
-| iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>}`, `{type: "stop", session_id}`; trả lời `{ok, reason}` |
+| iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>, by_player}`, `{type: "stop", session_id}`; trả lời `{ok, reason}` |
 | iPhone → Watch | `sendMessage` 3 giây một lần; mỗi lần đổi thì thêm `updateApplicationContext` | `{type: "phone", session, recording, camera: "filming"/"paused"/"stopped", reason, block?, sent_at}`; `block`: `{block_id, number, total, title, way, strokes, running}` |
 | iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}`; `{type: "resend", session_id}` |
 | Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued, watch_wrist, problem}` |
@@ -87,21 +87,25 @@ Bắt đầu và dừng:
 
 - `recording: false` và `stop` chỉ có khi người chơi bấm Stop trên iPhone. iPhone ngừng quay vì lý do khác thì `camera` đổi, Watch vẫn ghi và báo người chơi.
 - iPhone chỉ được nói Watch đang ghi khi có `status` với `state: "recording"` nhận sau lúc bấm Start. Quá 10 giây không có `status` thì là không biết.
-- `start` với `session_id` đã có trên Watch là ghi tiếp phiên ấy.
-- `watch_wrist` lấy theo Watch: qua `status` khi đang quay, qua `session` của file khi nhận.
+- `start` với `session_id` đã có trên Watch là ghi tiếp phiên ấy. Người chơi đã bấm Stop trên Watch thì Watch từ chối, trừ khi `by_player: true` (người chơi vừa bấm "Thử lại").
+- Watch ghi phiên riêng vì bắt đầu trước: Stop trên iPhone gửi `stop` cho cả `session_id` trong `status` mới nhất.
+- `stop` hoặc `recording: false` tới khi Watch đang bắt đầu thì Watch dừng ngay sau khi bắt đầu xong.
+- `watch_wrist` lấy theo Watch: qua `status` khi đang quay, qua `session` của file khi nhận; trừ khi người chơi đã sửa tay trên iPhone.
 - `block` nào iPhone đã qua thì bỏ qua. Chỉ có `end` tới nơi vẫn đủ, vì nó mang cả `begin`.
 
 Ghi tiếp sau khi app Watch bị tắt:
 
-- `recording.json` trong thư mục phiên trên Watch: `{isOpen, clock: {offset}}`; `offset` là giờ Unix trừ đồng hồ cảm biến lúc bắt đầu phiên.
+- `recording.json` trong thư mục phiên trên Watch: `{isOpen, clock: {offset}, stoppedByPlayer?}`; `offset` là giờ Unix trừ đồng hồ cảm biến lúc bắt đầu phiên.
 - Mở lại app trong 15 phút kể từ mẫu cuối thì tự ghi tiếp, lấy lại phiên tập HealthKit còn chạy nếu có.
 - Chunk mới và `seq` mới đi tiếp từ số lớn nhất đã có; đoạn ngắt nằm trong `gaps`.
-- Đồng hồ cảm biến đứng khi máy ngủ và về 0 khi khởi động lại. Phần thiếu (trên 0,5 giây, so với giờ Unix) được cộng vào `t` của mẫu mới, để cả phiên có một trục giờ. iPhone làm như vậy với giờ khung hình sau khi bị ngắt.
+- Đồng hồ cảm biến đứng khi máy ngủ và về 0 khi khởi động lại. Phần thiếu (trên 0,5 giây, so với giờ Unix) được cộng vào `t` của mẫu mới, để cả phiên có một trục giờ. iPhone làm như vậy với giờ khung hình sau khi bị ngắt và khi quay tiếp phiên cũ, luôn so với lần Start đầu tiên của phiên.
+- Phiên đã đóng, đã gửi rồi ghi tiếp thì có manifest mới. iPhone nhận manifest khác bản đang có thì tìm lại cú và vị trí; mã cú cũ giữ nguyên.
 
 Video bị ngắt:
 
 - Ngắt mà bộ nén còn sống (cuộc gọi, máy nóng): quay tiếp vào cùng `video.mov`; đoạn trống nằm trong giờ khung hình.
 - App bị rời khỏi màn hình thì iOS đóng bộ nén: phần sau nằm ở `video-2.mov`, `frames-2.tfrm`, rồi 3, 4… Khi dừng, phần nhiều khung hình nhất được đổi tên thành `video.mov`; phân tích chỉ đọc file này.
+- Quá 3 giây không ghi được khung hình nào mà hệ thống không báo gì: coi là camera lỗi, mở lại tối đa 3 lần rồi dừng quay.
 - `log.txt` trong thư mục phiên: nhật ký lỗi của iPhone; `watch-log.txt`: của Watch. Không có dữ liệu cá nhân.
 
 Gửi file:
@@ -143,12 +147,12 @@ Chi tiết để hai bên ra cùng số:
 - Cụm để dành là cụm thứ `n / 2` (đếm từ 0) trong các cặp đã ghép, không dùng khi khớp lần cuối; sai số là độ lệch lớn nhất của ba cái vỗ.
 - Khớp bằng chuỗi cú: cần ≥ 20 cặp trùng, không phải ≥ 20 cú; số cặp bằng nhau thì chọn tổng lệch nhỏ nhất.
 - Kalman: tốc độ đầu là 0, độ lệch chuẩn 3 m/s; nhiễu là gia tốc không đổi trong mỗi bước. Đứt quãng trên 1 s thì bắt đầu đường mới, và không có tốc độ ở trong quãng đứt.
-- Mất dấu người: bộ bám đứng yên ở trạng thái mất dấu tới khi được gọi `reset`; app quyết định khi nào bám lại (cùng nửa sân, đủ gần, dưới 60 s) hoặc hỏi người dùng. Chỉ câu hỏi đầu tiên của buổi làm phân tích dừng lại; các chỗ sau app bám theo người nó đoán nhưng chưa ghi vào `positions.json`, rồi hỏi gộp một lượt khi xong. Đoán đúng thì đoạn ấy được ghi; sai thì xem lại video từ chỗ sai. Không tự bám người duy nhất trong khung: có thể là đối thủ.
+- Mất dấu người: bộ bám đứng yên ở trạng thái mất dấu tới khi được gọi `reset`; app quyết định khi nào bám lại (cùng nửa sân, đủ gần, dưới 60 s) hoặc hỏi người dùng. Chỉ câu hỏi đầu tiên của buổi làm phân tích dừng lại; các chỗ sau app bám theo người nó đoán nhưng chưa ghi vào `positions.json`, rồi hỏi gộp một lượt khi xong. Đoán đúng thì đoạn ấy được ghi; sai thì xem lại video từ chỗ sai; “Tôi không có trong hình” thì bỏ cả đoạn app đã đoán. Không tự bám người duy nhất trong khung: có thể là đối thủ.
 - Bộ bám trả về đúng vị trí đo được đã chọn, không phải vị trí đã lọc; `positions.json` giữ vị trí đo, làm mượt ở bước sau.
 - BQ4: `swing_z` dùng độ lệch chuẩn của cả tập (chia n). BQ7: mỗi lần xáo tiếp từ thứ tự của lần trước; lượt không có cú rõ kết quả thì bỏ.
 - `minute` tính theo giờ Watch; giờ trong `blocks.json` là giờ video.
 - Cú người chơi tự thêm mà máy không thấy vẫn vào bảng cú; tốc độ vung đo lại từ mẫu gốc.
-- Khi chạy phân tích lại, cú gần cú cũ dưới 0.25 s giữ nguyên `event_id`.
+- Khi chạy phân tích lại, cú gần cú cũ dưới 0.25 s giữ nguyên `event_id`, gần nhất trước; dưới 0.8 s khi `model_version` khác lần trước, vì hai cách tìm cú đặt giờ khác nhau. So với `strokes`, `labels` và `outcomes` cũ.
 - Trường trống trong JSON: bỏ hẳn khoá hay ghi `null` đều được.
 
 Toạ độ sân: gốc ở góc sân đôi, `x` dọc sân 0–23.77 m, `y` ngang sân 0–10.97 m. Độ sâu = khoảng cách ra sau vạch cuối gần hơn: `max(−x, x − 23.77)`; số âm là đứng trong sân.
@@ -157,9 +161,9 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 
 ### Thống kê
 
-- Bảng cú (`ShotRow`): `event_id, session_id, kind, swing_dps, run_mps` (hoặc trống)`, depth_m` (hoặc trống)`, minute, outcome`. Nhãn của người thắng nhãn của model. `kind` là `none` hoặc đã xoá thì không vào bảng.
+- Bảng cú (`ShotRow`): `event_id, session_id, kind, swing_dps, run_mps` (hoặc trống)`, depth_m` (hoặc trống)`, minute, outcome, recorded_at` (giây Unix). Nhãn của người thắng nhãn của model. `kind` là `none` hoặc đã xoá thì không vào bảng.
 - BQ4: lấy cú thuận tay có kết quả `in`/`net`/`out`, `run_mps` thuộc `standing` hoặc `running`, có `depth_m`. Bỏ phiên chỉ có một trong hai nhóm: ở đó không tách được “do chạy” khỏi “do hôm ấy”. `y = 1` khi hỏng. Yếu tố: `running` 0/1, `depth_m`, `swing_z` và `minute_z` (chuẩn hoá trên tập đang xét), và biến giả cho từng phiên trừ phiên đầu (sắp theo id). Khớp bằng Newton có chia đôi bước, tối đa 50 vòng, dừng khi bước < 1e-9, ridge 1e-6 trên mọi hệ số trừ hệ số chặn; `ℓ` ở dưới gồm cả phần ridge.
-- Lúc tính BQ4, BQ5: chỉ ở các mốc 240, 480, 960… cú dùng được. Lấy nguyên từng buổi, buổi cũ trước, tới buổi đầu tiên làm tổng đạt mốc và mỗi nhóm có ≥ 30 cú (BQ5: thêm điều kiện ≥ 3 buổi); buổi sau đó chờ mốc kế. Xem lại sau từng buổi thì khoảng 20% người chơi sẽ thấy một kết luận sai. Bảng cú đưa vào phải xếp theo `started_at`. `available` là số cú dùng được tới nay, `next_look` là mốc kế (trống khi đã đủ cú mà thiếu nhóm hoặc thiếu buổi), `without_position` là số cú thuận tay có kết quả rõ mà không thấy vị trí.
+- Lúc tính BQ4, BQ5: chỉ ở các mốc 240, 480, 960… cú dùng được. Chỉ tính buổi đã có kết quả ở ≥ 80% số cú thuận tay dùng được (`unsure` cũng là kết quả), xếp theo lúc ghi kết quả (trung vị `recorded_at` của buổi): xếp theo ngày chơi, hay tính cả buổi đang ghi dở, thì kết luận đổi sau từng lần bấm và mô phỏng cho 9% sai thay vì 2.4%. Lấy nguyên từng buổi theo thứ tự ấy tới buổi đầu tiên làm tổng đạt mốc và mỗi nhóm có ≥ 30 cú (BQ5: thêm điều kiện ≥ 3 buổi); buổi sau đó chờ mốc kế. Xem lại sau từng buổi thì khoảng 20% người chơi sẽ thấy một kết luận sai. `available` là số cú dùng được tới nay, `next_look` là mốc kế (trống khi đã đủ cú mà thiếu nhóm hoặc thiếu buổi), `unfinished` là số cú đang chờ trong các buổi chưa ghi đủ, `without_position` là số cú thuận tay có kết quả rõ mà không thấy vị trí.
 - Khoảng tin cậy của một hệ số: profile likelihood, ở mức 98.2% để bốn mốc cộng lại sai khoảng 5.6%. Hai đầu là chỗ `2·(ℓ_max − ℓ(β cố định)) = 5.574321`, tìm bằng chia đôi trong [−10, 10] tới 1e-9; không cắt trong khoảng ấy thì đầu đó trống (vô hạn). Không dùng Wald: khi một nhóm hỏng 0% hay 100%, khoảng Wald rộng vô lý và che mất khác biệt rõ nhất.
 - Tỷ lệ hỏng khi chạy, khi đứng: trung bình xác suất dự đoán trên mọi cú của tập, lần lượt đặt `running` = 1 và 0. Chỉ hiện khi kết luận là `more_misses` hoặc `fewer_misses`.
 - Kết luận, xét lần lượt: `too_many_unsure` (cú thuận tay ghi `unsure` > 10% số cú thuận tay đã ghi kết quả); `not_enough` (chưa tới mốc đầu, hoặc hai kết quả hỏng / vào không cùng xuất hiện); `more_misses` (cận dưới có và > 0); `fewer_misses` (cận trên có và < 0); `no_difference_seen`.
@@ -167,7 +171,8 @@ Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=
 - BQ7: gom lượt theo `trial_id`, mỗi `block_id` lấy bản ghi sau cùng; cú của lượt lấy từ bảng cú, gồm cả cú người chơi tự thêm. Một lượt xong khi mọi cú trong lượt đã có kết quả và có ít nhất một cú rõ. Các bản ghi ghi `planned_blocks` khác nhau thì lấy số lớn nhất; không ghi thì không bao giờ kết luận. Chưa xong đủ `planned_blocks` lượt: `not_enough`, chỉ hiện số lượt; xem sớm rồi dừng lúc đẹp sẽ thấy tác dụng không có thật.
 - BQ7, thứ tự lượt trước khi xáo: theo lúc chơi, tức phiên xếp theo `started_at`, trong phiên theo vị trí trong `blocks.json`; lượt đánh lại nằm ở chỗ bản ghi sau cùng.
 - BQ7, phép tính: thống kê là hiệu trung bình tỷ lệ vào sân theo lượt (`new − old`). Xáo nhãn giữa các lượt 10,000 lần, `p = (số lần |hiệu| ≥ |hiệu thật| − 1e-12, cộng 1) / 10,001`. Số ngẫu nhiên: SplitMix64, xáo Fisher–Yates từ cuối về đầu, `j = next() % (i + 1)`. Chưa đủ 13 lượt mỗi cách: `not_enough`, không hiện hiệu số. `p` < 0.05: `works` hoặc `worse`; còn lại `unclear`.
-- BQ6: chỉ so các buổi cùng một bài tập (tên bài cắt khoảng trắng); buổi không ghi bài thì không so. So tỷ lệ vào sân và tốc độ vung trung vị của cú thuận tay (app iPhone thêm trái tay). Mỗi buổi, kể cả buổi đang xét, cần ≥ 30 cú cho con số ấy; dưới 10 buổi trước: `not_enough`. Khác thường khi lệch khỏi trung vị các buổi trước quá `max(3 × 1.4826 × MAD, 2 × noise)`. `noise` của một tỷ lệ: `√(p(1−p)·(1/n + 1/N))`, `p` là trung vị cũ kẹp trong [0.01, 0.99], `n` cú buổi này, `N` tổng số cú các buổi trước. `noise` của tốc độ vung: `1.2533 × (q3 − q1)/1.349 × √(1/n + 1/N)` với q1, q3 của buổi này. Mô phỏng 10 buổi trước: phong độ không đổi thì báo nhầm 2–4% số buổi; phong độ từng ngày dao động 5–10 điểm % thì 4–5%.
+- Khối lượng tuần: nhắc khi số cú 7 ngày qua, bớt đi một buổi trung bình, vượt 1.5 × trung bình các tuần trọn trước đó.
+- BQ6: chỉ so các buổi cùng một bài tập (tên bài cắt khoảng trắng); buổi không ghi bài thì không so. So tỷ lệ vào sân của cú thuận tay và tốc độ vung trung vị của cú thuận tay (app iPhone thêm trái tay). Mỗi buổi, kể cả buổi đang xét, cần ≥ 30 cú cho con số ấy; dưới 10 buổi trước: `not_enough`. Khác thường khi lệch khỏi trung vị các buổi trước quá `max(3 × 1.4826 × MAD, 2 × noise)`. `noise` của một tỷ lệ: `√(p(1−p)·(1/n + 1/N))`, `p` là trung vị cũ kẹp trong [0.01, 0.99], `n` cú buổi này, `N` tổng số cú các buổi trước. `noise` của tốc độ vung: `1.2533 × (q3 − q1)/1.349 × √(1/n + 1/N)` với q1, q3 của buổi này. Mô phỏng 10 buổi trước: phong độ không đổi thì báo nhầm 2–4% số buổi; phong độ từng ngày dao động 5–10 điểm % thì 4–5%.
 - BQ8: chỉ khi BQ4 ra `more_misses`: `saved` = tổng của `p(running = 1) − p(running = 0)` trên các cú đang chạy.
 - BQ2, BQ3: dưới 30 cú cùng loại thì ghi “chưa rõ”. Watch không đeo ở tay cầm vợt thì không hiện tốc độ vung và không so buổi bằng tốc độ vung; BQ4 vẫn dùng nó làm yếu tố điều chỉnh.
 - Phiên có `sync` là `unverified` vẫn được tính vị trí, nhưng câu trả lời dùng tới nó phải ghi ngay trong câu: bao nhiêu buổi chưa kiểm được giờ. `failed`: không có vị trí, không có giờ video.
@@ -222,7 +227,7 @@ public struct ShotRow { … }
 public enum ShotTable { static func build(session: SessionInfo, strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord],
   positions: [PositionRecord], startT: Double) -> [ShotRow] }
 public enum MissAnalysis { static func run(_: [ShotRow]) -> MissReport }          // BQ4, BQ8
-  // cũng trong MissAnalysis: static func fatigue(_: [ShotRow]) -> FatigueReport { verdict, n, sessions, coefficient?, ciLow?, ciHigh?, available, nextLook? }   // BQ5
+  // cũng trong MissAnalysis: static func fatigue(_: [ShotRow]) -> FatigueReport { verdict, n, sessions, coefficient?, ciLow?, ciHigh?, available, nextLook?, unfinished }   // BQ5
 public enum TrialAnalysis { static func run(_: [TrialBlock], seed: UInt64) -> TrialReport }   // BQ7
 public enum SessionSummary { static func counts(_: [ShotRow]) -> [StrokeKind: Int]; static func swing(_: [ShotRow]) -> SwingSpread?;
   static func unusual(value: Double, noise: Double, history: [Double]) -> UnusualVerdict }       // BQ1, BQ3, BQ6
@@ -242,7 +247,7 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 | `sync.json` | `cases: [{watch, video, expected: {a, b, status, holdout_error_s}}]`, `strokes: {watch, video, max_shift, expected: {offset, matches}}` |
 | `homography.json` | `image, court, expected_m` (chuẩn hoá cho số cuối bằng 1)`, probes: [{image, court}]` |
 | `track.json` | `t, points, smoothed, speeds: [{at, expected}]` |
-| `miss.json` | `cases: [{rows, expected: {verdict, n, available, next_look, without_position, coefficient, ci_low, ci_high, running_rate, standing_rate, saved}, fatigue}]`; phải có ca một nhóm hỏng 100%, ca phiên chỉ có một nhóm; số trống khi không khớp hoặc cận vô hạn |
+| `miss.json` | `cases: [{rows, expected: {verdict, n, available, next_look, without_position, unfinished, coefficient, ci_low, ci_high, running_rate, standing_rate, saved}, fatigue}]`; phải có ca một nhóm hỏng 100%, ca phiên chỉ có một nhóm; số trống khi không khớp hoặc cận vô hạn |
 | `unusual.json` | `cases: [{value, noise, history, expected}]` |
 | `scan.json` | `first, last, times, probabilities` (trống khi không có cửa sổ), `expected: [{t, kind, confidence}]` |
 | `model.json` | `windows` (540 số mỗi cửa sổ), `models: {<tên gói>: {version, probabilities}}`; sinh lại bằng lệnh `reference` mỗi khi đổi model trong app |

@@ -88,6 +88,64 @@ final class PipelineTests: XCTestCase {
         XCTAssertNotNil(work.manualPeaks["mine"])
     }
 
+    func testStrokesOfAResumedRecordingAreFound() async throws {
+        var fixture = try await prepared()
+        let (repository, id) = (fixture.repository, fixture.id)
+        let pipeline = AnalysisPipeline(repository: repository)
+        _ = try await pipeline.run(id) { _, _ in }
+        let first = try await repository.bundle(id)
+        XCTAssertTrue(first.work.positionsDone)
+
+        try fixture.goOn(strokes: [180, 190])
+        try await fixture.send()
+        var state = try await pipeline.state(id)
+        XCTAssertEqual(state, .queued)
+        state = try await pipeline.run(id) { _, _ in }
+        let second = try await repository.bundle(id)
+        XCTAssertEqual(second.strokes?.strokes.count, SessionFixture.strokeTimes.count + 2)
+        XCTAssertEqual(second.events.prefix(first.events.count).map(\.eventID), first.events.map(\.eventID))
+        XCTAssertFalse(second.work.namesStale)
+        XCTAssertTrue(second.work.positionsDone)
+
+        // The same files once more change nothing.
+        try await fixture.send()
+        let after = await repository.work(id)
+        XCTAssertEqual(after, second.work)
+    }
+
+    func testARecordingThatGrowsDuringTheAnalysisStaysStale() async throws {
+        var fixture = try await prepared()
+        let (repository, id) = (fixture.repository, fixture.id)
+        let before = try await repository.bundle(id)
+        try fixture.goOn(strokes: [180])
+        try await fixture.send()
+        // What a run that began before the second manifest writes at its end.
+        try await repository.saveStrokes(StrokeFile(modelVersion: "m", strokes: []), from: before)
+        let work = await repository.work(id)
+        XCTAssertTrue(work.namesStale)
+    }
+
+    @MainActor
+    func testARunningAnalysisStartsOverWhenTheRecordingGrows() async throws {
+        var fixture = try await prepared()
+        let (repository, id) = (fixture.repository, fixture.id)
+        let center = AnalysisCenter(repository: repository)
+        await center.refresh(id)
+        XCTAssertEqual(center.current, id)
+        try fixture.goOn(strokes: [180, 190])
+        try await fixture.send()
+        await center.refresh(id)
+        for _ in 0..<600 {
+            let work = await repository.work(id)
+            if center.current == nil, work.positionsDone, !work.namesStale { break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        let bundle = try await repository.bundle(id)
+        XCTAssertEqual(bundle.strokes?.strokes.count, SessionFixture.strokeTimes.count + 2)
+        XCTAssertTrue(bundle.work.positionsDone)
+        XCTAssertNil(center.current)
+    }
+
     func testFailedSyncKeepsStrokesWithoutVideo() async throws {
         let fixture = try SessionFixture(claps: false)
         try await fixture.send()
@@ -231,6 +289,65 @@ final class PipelineTests: XCTestCase {
         bundle = try await repository.bundle(id)
         XCTAssertEqual(bundle.sync, right)
         XCTAssertTrue(bundle.rows.first { $0.eventID == "mine" }?.runMPS != nil)
+    }
+
+    func testStrokesFoundInAnotherWayKeepTheirIds() async throws {
+        let fixture = try await prepared()
+        let (repository, id) = (fixture.repository, fixture.id)
+        let pipeline = AnalysisPipeline(repository: repository)
+        _ = try await pipeline.run(id) { _, _ in }
+        let real = try await repository.bundle(id)
+        // What a model of the other wrist might have left: everything 0.6 s late, and one stroke that is not there.
+        var file = try XCTUnwrap(real.strokes)
+        file.modelVersion = "other"
+        for index in file.strokes.indices { file.strokes[index].tWatch += 0.6 }
+        var ghost = file.strokes[0]
+        (ghost.eventID, ghost.tWatch) = ("ghost", 5003)
+        file.strokes.insert(ghost, at: 0)
+        try await repository.write(file, SessionStore.File.strokes, session: id)
+        let (first, second) = (file.strokes[1], file.strokes[2])
+        _ = try await repository.saveLabel(StrokeLabel(eventID: "ghost", tWatch: 5003, kind: .backhand, author: "player"), session: id)
+        _ = try await repository.saveLabel(StrokeLabel(eventID: first.eventID, tWatch: first.tWatch, kind: .none, deleted: true, author: "player"), session: id)
+        _ = try await repository.saveOutcome(.net, eventID: second.eventID, tWatch: second.tWatch, session: id)
+
+        let state = try await pipeline.run(id) { _, _ in }
+        XCTAssertEqual(state, .done)
+        let after = try await repository.bundle(id)
+        XCTAssertEqual(after.strokes?.strokes.map(\.eventID), real.strokes?.strokes.map(\.eventID))
+        XCTAssertEqual(after.rows.count, real.rows.count, "one rejected, one kept because of its label")
+        XCTAssertEqual(after.rows.first { $0.eventID == second.eventID }?.outcome, .net)
+        XCTAssertEqual(after.work.orphans, ["ghost"])
+        XCTAssertGreaterThan(after.positions.count, real.positions.count, "looked at again, now with frames around the ghost too")
+
+        // Moving the clock leaves the labelled stroke where the Watch felt it.
+        let sync = try XCTUnwrap(after.sync)
+        try await repository.setClock(ManualClock.record(.init(tWatch: 5010, tVideo: sync.toVideo(5010) + 2)), session: id)
+        let moved = try await repository.bundle(id)
+        XCTAssertEqual(moved.labels.first { $0.eventID == "ghost" }?.tWatch, 5003)
+    }
+
+    func testAPartnerIsNotAskedAboutAgainAndAgain() async throws {
+        let fixture = try await prepared()
+        let (repository, id, start) = (fixture.repository, fixture.id, SessionFixture.videoStart)
+        // The wearer goes home after 30 s; the partner hits serves until the end.
+        let partner = Point2(x: 1, y: 4)
+        FakeMedia.people = { t in t < 30 ? [self.box(Self.wearer(t))] : t < 60 ? [] : [self.box(partner)] }
+        let pipeline = AnalysisPipeline(repository: repository)
+        var state = try await pipeline.run(id) { _, _ in }
+        var rounds = 0
+        while case .needsWearer(let places) = state, rounds < 5 {
+            rounds += 1
+            try await repository.answerWearer(places.map { WearerReply(askedAt: $0, answers: [.init(tVideo: $0, position: nil)]) }, session: id)
+            state = try await pipeline.run(id) { _, _ in }
+        }
+        XCTAssertEqual(state, .done)
+        XCTAssertEqual(rounds, 1)
+        // Worked out from the start again, the answer still covers all of it.
+        try await repository.updateWork(id) { $0.restartPositions() }
+        state = try await pipeline.run(id) { _, _ in }
+        XCTAssertEqual(state, .done)
+        let bundle = try await repository.bundle(id)
+        XCTAssertFalse(bundle.positions.contains { $0.seen && $0.tVideo > start + 31 })
     }
 
     func testHandsAreCorrectedAndLabelsStay() async throws {

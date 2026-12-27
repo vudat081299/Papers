@@ -52,7 +52,8 @@ struct WearerReply: Equatable, Sendable {
     /// The same person on the same frame lands on the same spot; this only allows for a finger instead of a box.
     static let sameSpot = 1.0
 
-    /// Where the guess was right, its track counts at once. From the first wrong one the video is looked at again.
+    /// Where the guess was right, its track counts at once. "Not in the picture" drops the whole track; whoever came after it
+    /// has a question of their own. From the first other person shown the video is looked at again.
     static func apply(_ replies: [WearerReply], to work: inout SessionWork, positions: inout [PositionRecord]) {
         var again = Double.infinity
         for reply in replies {
@@ -63,7 +64,15 @@ struct WearerReply: Equatable, Sendable {
                 continue
             }
             let place = work.unsure.remove(at: index)
-            if reply.answers.count == 1, let own = reply.answers[0].position, let guess = place.track.first?.point, own.distance(to: guess) <= sameSpot {
+            guard reply.answers.count == 1, let own = reply.answers[0].position else {
+                let last = work.wearer.lastIndex { $0.tVideo == reply.askedAt && $0.position == nil }
+                if let last { work.wearer[last].absentUntil = reply.answers.dropFirst().first?.tVideo ?? place.track.last?.tVideo }
+                if reply.answers.count > 1 { again = min(again, reply.askedAt) }
+                continue
+            }
+            let shown = reply.answers[0].tVideo
+            let guess = place.track.min { abs($0.tVideo - shown) < abs($1.tVideo - shown) }?.point
+            if let guess, own.distance(to: guess) <= sameSpot {
                 let times = Set(place.track.map(\.tVideo))
                 positions.removeAll { times.contains($0.tVideo) }
                 positions += place.track

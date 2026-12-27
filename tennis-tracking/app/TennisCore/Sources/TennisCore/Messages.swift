@@ -2,7 +2,8 @@ import Foundation
 
 /// WatchConnectivity payloads of SPEC section 3. `dictionary` holds property-list types only.
 public enum LinkMessage: Equatable, Sendable {
-    case start(SessionInfo)
+    /// `byPlayer`: the player asked for it just now, so it may go on with a session that was stopped on the wrist.
+    case start(SessionInfo, byPlayer: Bool)
     /// Carries the id, so a late one cannot end another session.
     case stop(sessionID: String)
     case status(WatchStatus)
@@ -18,7 +19,7 @@ public enum LinkMessage: Equatable, Sendable {
             guard let session = (dictionary["session"] as? [String: Any]).flatMap(SessionInfo.init(dictionary:)) else {
                 return nil
             }
-            self = .start(session)
+            self = .start(session, byPlayer: dictionary["by_player"] as? Bool ?? false)
         case "stop":
             guard let id = dictionary["session_id"] as? String else { return nil }
             self = .stop(sessionID: id)
@@ -43,7 +44,7 @@ public enum LinkMessage: Equatable, Sendable {
 
     public var dictionary: [String: Any] {
         switch self {
-        case .start(let session): return ["type": "start", "session": session.dictionary]
+        case .start(let session, let byPlayer): return ["type": "start", "session": session.dictionary, "by_player": byPlayer]
         case .stop(let id): return ["type": "stop", "session_id": id]
         case .status(let status): return status.dictionary
         case .ack(let ack): return ack.dictionary

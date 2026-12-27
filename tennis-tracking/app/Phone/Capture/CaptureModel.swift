@@ -27,6 +27,8 @@ final class CaptureModel {
     private(set) var info: SessionInfo?
     private(set) var startedAt: Date?
     private(set) var dropped = 0
+    /// The last recording holds at least one picture.
+    private(set) var hasFilmed = true
     private(set) var isLandscape = false
     private(set) var isLocked = false
     private(set) var calibration: CalibrationRecord?
@@ -53,11 +55,14 @@ final class CaptureModel {
     @ObservationIgnored private var rotationWatch: [NSKeyValueObservation] = []
     @ObservationIgnored private weak var layer: AVCaptureVideoPreviewLayer?
     @ObservationIgnored private var watchLoop: Task<Void, Never>?
+    @ObservationIgnored private var cameraLoop: Task<Void, Never>?
     @ObservationIgnored private let launcher = WatchLauncher()
     /// Why the last request to the Watch failed.
     @ObservationIgnored private var watchProblem: String?
     /// Keep asking until it records. Not after the player stopped it on the Watch.
     @ObservationIgnored private var wantsWatch = false
+    /// The player pressed "Thử lại", which also undoes an earlier Stop on the Watch.
+    @ObservationIgnored private var playerAsked = false
     @ObservationIgnored private var hasAlerted = false
     @ObservationIgnored private var cooling: Date?
     @ObservationIgnored private var restarts = 0
@@ -232,6 +237,10 @@ final class CaptureModel {
         guard canStart else { return }
         phase = .starting
         dropped = 0
+        hasFilmed = false
+        pause = nil
+        cooling = nil
+        restarts = 0
         if let wrist = app.link.status?.wrist { app.settings.watchWrist = wrist }
         // The Watch is still recording a session this phone knows: the app was closed or stopped in between.
         var known: SessionInfo?
@@ -249,12 +258,19 @@ final class CaptureModel {
                 for part in VideoParts.existing(in: folder) { await MovieRecorder.trimFrames(part, in: folder) }
             }
             Log.file.follow(app.repository.folder(info.sessionID))
+            let (unix, uptime) = (Date().timeIntervalSince1970, CaptureEngine.hostTime())
+            let clock = await app.repository.work(info.sessionID).clock ?? ClockAnchor(unix: unix, uptime: uptime)
+            let shift = clock.shift(unix: unix, uptime: uptime)
+            // Drawn before Start, so its time does not know yet what the clock has missed.
+            var calibration = calibration
+            calibration?.validFrom += shift
             if let calibration { try await app.repository.appendCalibration(calibration, session: info.sessionID) }
             try await app.repository.updateWork(info.sessionID) {
                 $0.recordingOpen = true
                 $0.stopReason = nil
+                $0.clock = clock
             }
-            try await engine.startRecording(in: app.repository.folder(info.sessionID))
+            try await engine.startRecording(in: app.repository.folder(info.sessionID), clock: clock, shift: shift)
         } catch {
             Log.fail(.capture, "start filming", error)
             if known == nil {
@@ -269,9 +285,6 @@ final class CaptureModel {
         Log.note(.session, (known == nil ? "filming" : "filming again") + ", \(usesWideLens ? "ultra wide" : "wide") lens")
         self.info = info
         startedAt = Date()
-        pause = nil
-        cooling = nil
-        restarts = 0
         phase = .recording
         do {
             // Without this the system mutes every tap and alarm while the microphone is in use.
@@ -282,6 +295,7 @@ final class CaptureModel {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         app.link.onBlock = { [weak self] press in Task { await self?.take(press) } }
         followWatch()
+        watchCamera()
     }
 
     /// `reason`: filming ends by itself. Only the player's own Stop also stops the Watch.
@@ -293,6 +307,7 @@ final class CaptureModel {
         defer { UIApplication.shared.endBackgroundTask(closing) }
         Log.note(.session, "filming ends: \(reason ?? "Stop pressed")")
         watchLoop?.cancel()
+        cameraLoop?.cancel()
         app.link.onBlock = nil
         if trialling?.startedAt != nil { await finishBlock() }
         trialling = nil
@@ -301,6 +316,11 @@ final class CaptureModel {
         do {
             let result = try await engine.stopRecording()
             dropped = result.dropped
+            hasFilmed = result.frames > 0
+            if !hasFilmed {
+                note = (note.map { $0 + " " } ?? "") + "Lần quay này không có hình nào. Số đo của Watch vẫn còn nếu Watch đã ghi."
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+            }
             if !result.isWhole { note = (note.map { $0 + " " } ?? "") + "Video bị ngắt nên có thể thiếu vài giây cuối." }
             if result.parts > 1 {
                 note = (note.map { $0 + " " } ?? "")
@@ -331,7 +351,11 @@ final class CaptureModel {
     func stopWatch() async {
         guard let info else { return }
         push(wantsRecording: false, camera: .stopped, stored: true)
-        if app.link.availability == .reachable { _ = await app.link.stop(info.sessionID) }
+        guard app.link.availability == .reachable else { return }
+        for id in WatchVerdict.idsToStop(status: app.link.status, isFresh: app.link.isFresh(), sessionID: info.sessionID) {
+            let reply = await app.link.stop(id)
+            if !reply.ok { Log.note(.watch, "did not stop: \(reply.reason)") }
+        }
     }
 
     // MARK: The camera stops by itself
@@ -340,20 +364,20 @@ final class CaptureModel {
         switch event {
         case .dropped(let count): dropped = count
         case .interrupted(let reason):
-            guard isRecording else { return }
+            guard isRecording || phase == .starting else { return }
             // Leaving the app during a call reports twice; the first reason is the real one.
             if pause == nil { pause = reason }
             push(stored: true)
         case .resumed:
-            guard isRecording else { return }
+            guard isRecording || phase == .starting else { return }
             Log.note(.capture, "filming again")
             pause = nil
             restarts = 0
             push(stored: true)
         case .cameraFailed(let text):
             engine.cancelSnapshots()
-            if isRecording {
-                restartCamera(text)
+            if isRecording || phase == .starting {
+                Task { await restartCamera(text) }
             } else if phase == .ready {
                 phase = .failed("Camera gặp lỗi: \(text)")
             }
@@ -362,17 +386,33 @@ final class CaptureModel {
         }
     }
 
-    private func restartCamera(_ text: String) {
+    private func restartCamera(_ text: String) async {
         pause = pause ?? .unknown
         push(stored: true)
         restarts += 1
         guard restarts <= 3 else {
+            // Its own task, because `stop` cancels the one this may run in.
             Task { await stop(reason: "Camera gặp lỗi nên đã dừng quay: \(text)") }
             return
         }
-        Task {
-            try? await Task.sleep(for: .seconds(2))
-            if isRecording { await engine.start() }
+        try? await Task.sleep(for: .seconds(2))
+        if isRecording { await engine.start() }
+    }
+
+    /// A camera can fail without a word; then the screen would claim to film.
+    private func watchCamera() {
+        cameraLoop = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, self.isRecording else { return }
+                // Any other pause ends by itself and may last.
+                guard self.pause == nil || (self.pause == .unknown && self.restarts > 0),
+                      self.engine.silence() > CaptureSafety.maxSecondsWithoutFrames else { continue }
+                Log.note(.capture, "no frames")
+                self.engine.halt()
+                self.engine.pause(.unknown)
+                await self.restartCamera("không nhận được hình")
+            }
         }
     }
 
@@ -424,6 +464,7 @@ final class CaptureModel {
         watchSince = nil
         watchProblem = nil
         wantsWatch = true
+        playerAsked = false
         hasAlerted = false
         watchLoop = Task { [weak self] in
             var round = 0
@@ -446,6 +487,7 @@ final class CaptureModel {
     /// The player's button.
     func retryWatch() async {
         wantsWatch = true
+        playerAsked = true
         await callWatch(opening: true)
     }
 
@@ -455,9 +497,15 @@ final class CaptureModel {
         isCallingWatch = true
         defer { isCallingWatch = false }
         push(stored: true)
-        if opening { watchProblem = await launcher.launch() }
+        if opening {
+            let problem = await launcher.launch()
+            // Stop may have been pressed meanwhile; asking now would leave the Watch recording alone.
+            guard isRecording, self.info?.sessionID == info.sessionID else { return }
+            watchProblem = problem
+        }
         if app.link.availability == .reachable {
-            let reply = await app.link.start(info)
+            let reply = await app.link.start(info, byPlayer: playerAsked)
+            if reply.ok { playerAsked = false }
             if !reply.ok { Log.note(.watch, "did not start: \(reply.reason)") }
             watchProblem = reply.ok ? nil : reply.reason
         }
@@ -482,6 +530,7 @@ final class CaptureModel {
             watchHasRecorded = true
             if !old.hasRecording { watchSince = Date() }
             wantsWatch = false
+            playerAsked = false
             hasAlerted = false
             await keepWrist(status?.wrist)
         } else if case .notRecording = watch, !hasAlerted, watchHasRecorded || Date().timeIntervalSince(startedAt) > 10 {

@@ -127,11 +127,12 @@ actor TransferInbox {
             return
         }
         if var info = try await repository.info(id) {
-            // The Watch knows which wrist it was on; the phone only knew what was once chosen.
-            if let watch = envelope.session, info.watchWrist != watch.watchWrist || info.watchModel != watch.watchModel {
-                info.watchWrist = watch.watchWrist
+            if let watch = envelope.session {
+                let old = info
+                // The Watch knows which wrist it was on; the phone only knew what was once chosen. The player knows best.
+                if await !repository.work(id).handsCorrected { info.watchWrist = watch.watchWrist }
                 info.watchModel = watch.watchModel
-                try await repository.create(info)
+                if info != old { try await repository.create(info) }
             }
         } else {
             var info = envelope.session ?? fallback(id)
@@ -145,8 +146,7 @@ actor TransferInbox {
             let manifest = try TennisJSON.decode(MotionManifest.self, from: data)
             guard manifest.sessionID == id else { throw CocoaError(.fileReadCorruptFile) }
             ledger.receiveManifest(manifest)
-            // Raw bytes, not re-encoded: the ack carries their checksum.
-            try write(data, to: folder.appendingPathComponent(SessionStore.File.manifest))
+            try await repository.saveManifest(data, session: id)
         } else if try ledger.receiveChunk(index: envelope.index, data: data) {
             try write(data, to: folder.appendingPathComponent(SessionStore.File.chunk(envelope.index)))
         }

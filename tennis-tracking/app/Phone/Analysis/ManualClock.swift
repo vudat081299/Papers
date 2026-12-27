@@ -38,10 +38,11 @@ enum ManualClock {
     }
 
     /// Strokes added by hand were found on the video, so they keep their place there and move on the Watch clock. One that
-    /// lands on a stroke the app had found becomes the label of that stroke.
-    static func moveAdded(labels: [StrokeLabel], outcomes: [OutcomeRecord], strokes: [StrokeEvent], from old: SyncRecord, to new: SyncRecord)
+    /// lands on a stroke the app had found becomes the label of that stroke. `orphans`: found by the app once, from the motion.
+    static func moveAdded(labels: [StrokeLabel], outcomes: [OutcomeRecord], strokes: [StrokeEvent], orphans: Set<String> = [],
+                          from old: SyncRecord, to new: SyncRecord)
         -> (labels: [StrokeLabel], outcomes: [OutcomeRecord]) {
-        let found = Set(strokes.map(\.eventID))
+        let found = orphans.union(strokes.map(\.eventID))
         var taken = Set(labels.map(\.eventID))
         var target: [String: (id: String, t: Double)] = [:]
         for label in labels where !found.contains(label.eventID) && !label.deleted {

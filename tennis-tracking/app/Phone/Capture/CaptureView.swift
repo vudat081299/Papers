@@ -224,7 +224,7 @@ struct CaptureView: View {
     }
 
     private func finished(_ id: String) -> some View {
-        FinishedView(app: model.app, sessionID: id) {
+        FinishedView(app: model.app, sessionID: id, hasFilmed: model.hasFilmed) {
             onFinished($0)
             dismiss()
         } onNext: {

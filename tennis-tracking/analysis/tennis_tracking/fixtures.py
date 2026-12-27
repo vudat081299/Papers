@@ -247,7 +247,7 @@ def miss_rows(rng, n, *, sessions=1, run_share=0.35, base=-1.2, run_effect=0.0, 
     return rows
 
 
-MISS_KEYS = ("verdict", "n", "coefficient", "ci_low", "ci_high", "running_rate", "standing_rate", "saved", "available", "next_look", "without_position")
+MISS_KEYS = ("verdict", "n", "coefficient", "ci_low", "ci_high", "running_rate", "standing_rate", "saved", "available", "next_look", "without_position", "unfinished")
 
 
 def misses(rng) -> dict:
@@ -256,7 +256,7 @@ def misses(rng) -> dict:
     def add(name, wanted, rows):
         report = stats.miss_analysis(rows)
         assert report["verdict"] == wanted, (name, report)
-        cases.append({"name": name, "rows": [{k: v for k, v in r.to_dict().items() if k != "t_video"} for r in rows],
+        cases.append({"name": name, "rows": [{k: v for k, v in r.to_dict().items() if k != "t_video" and (k, v) != ("recorded_at", None)} for r in rows],
                       "expected": {k: report[k] for k in MISS_KEYS}, "fatigue": stats.fatigue(rows)})
 
     add("run effect, three sessions", "more_misses", miss_rows(rng, 420, sessions=3, run_effect=1.6))
@@ -297,6 +297,16 @@ def misses(rng) -> dict:
     long = miss_rows(rng, 1500, sessions=12, run_effect=0.4, prefix=13)
     add("only the sessions up to the last milestone count", stats.miss_analysis(long)["verdict"], long)
     assert stats.miss_analysis(long)["n"] < stats.miss_analysis(long)["available"]
+    # Entered newest session first, and one session only half entered.
+    order = miss_rows(rng, 900, sessions=5, run_effect=0.5, prefix=14)
+    ids = list(dict.fromkeys(r.session_id for r in order))
+    for i, r in enumerate(order):
+        k = ids.index(r.session_id)
+        r.recorded_at = float(1000 * (5 - k) + i % 50)
+        if k == 3 and i % 2:
+            r.outcome = r.recorded_at = None
+    add("results entered out of order, one session unfinished", stats.miss_analysis(order)["verdict"], order)
+    assert stats.miss_analysis(order)["unfinished"] > 20 and stats.miss_analysis(order)["coefficient"] is not None
     return {"note": "The likelihood in the interval includes the ridge term of every coefficient but the intercept, the fixed one too. "
                     "An empty ci_low or ci_high with a coefficient means there is no crossing inside [-10, 10].", "cases": cases}
 

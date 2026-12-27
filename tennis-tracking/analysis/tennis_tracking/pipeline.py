@@ -19,15 +19,18 @@ def warn(text: str) -> None:
     print(f"WARNING: {text}", file=sys.stderr)
 
 
-def _event_ids(session: Session, times: np.ndarray) -> list[str]:
-    """Keep the id of a stroke across runs, so labels and outcomes still point at it."""
-    known = {s["event_id"]: s["t_watch"] for s in (session.strokes() or {}).get("strokes", [])}
+def _event_ids(session: Session, times: np.ndarray, model_version: str | None) -> list[str]:
+    """Keep the id of a stroke across runs, so labels and outcomes still point at it.
+    Another model, or the other wrist, puts the same stroke at another instant."""
+    stored = session.strokes() or {}
+    within = config.EVENT_MATCH_SECONDS if stored.get("model_version") == (model_version or "none") else config.EVENT_REMATCH_SECONDS
+    known = {s["event_id"]: s["t_watch"] for s in stored.get("strokes", [])}
     for name in ("labels", "outcomes"):
         for e, r in shots.latest(session.records(name)).items():
             if r.get("t_watch") is not None:
                 known.setdefault(e, r["t_watch"])
     ids = list(known)
-    pairs = shots.nearest_pairs(times, known.values(), config.EVENT_MATCH_SECONDS)
+    pairs = shots.nearest_pairs(times, known.values(), within)
     space = uuid.UUID(session.id)
     return [ids[pairs[i]] if i in pairs else str(uuid.uuid5(space, str(round(t * 1000)))) for i, t in enumerate(times)]
 
@@ -69,7 +72,7 @@ def find_strokes(session: Session, motion: np.ndarray, clock: dict | None, predi
         times = np.array([s["t_watch"] for s in session.strokes()["strokes"]])
     else:
         times = t[detect.stroke_peaks(t, dps)]
-    ids = _event_ids(session, times)
+    ids = _event_ids(session, times, model_version)
     kinds = [("unknown", 0.0)] * len(times)
     if predict is None:
         stored = session.strokes() or {}
@@ -88,7 +91,8 @@ def find_strokes(session: Session, motion: np.ndarray, clock: dict | None, predi
         {"event_id": e, "t_watch": float(c), "t_video": to_video(clock, float(c)), "peak_dps": detect.swing_dps(t, dps, c), "kind": k, "confidence": q}
         for e, c, (k, q) in zip(ids, times, kinds)
     ]
-    used = {"threshold_dps": config.STROKE_THRESHOLD_DPS, "min_distance_s": config.STROKE_MIN_DISTANCE, "min_confidence": config.MIN_CONFIDENCE}
+    used = {"threshold_dps": config.STROKE_THRESHOLD_DPS, "min_distance_s": config.STROKE_MIN_DISTANCE, "min_confidence": config.MIN_CONFIDENCE,
+            "min_confidence_volley": config.MIN_CONFIDENCE_VOLLEY, "scan_threshold": config.SCAN_THRESHOLD}
     return {"model_version": model_version or "none", "config": used, "strokes": strokes}
 
 

@@ -65,6 +65,7 @@ final class ReviewModel {
         await edit { repository, id in
             if item.isAdded {
                 _ = try await repository.removeLabel(item.id, session: id)
+                _ = try await repository.saveOutcome(nil, eventID: item.id, tWatch: item.tWatch, session: id)
             } else {
                 let label = StrokeLabel(eventID: item.id, tWatch: item.tWatch, kind: .none, deleted: true, author: "player")
                 _ = try await repository.saveLabel(label, session: id)
@@ -83,7 +84,10 @@ final class ReviewModel {
         do {
             bundle?.outcomes = try await app.repository.saveOutcome(outcome, eventID: item.id, tWatch: item.tWatch, session: sessionID)
             if let index = items.firstIndex(where: { $0.id == item.id }) { items[index].outcome = outcome }
-            if let index = rows.firstIndex(where: { $0.eventID == item.id }) { rows[index].outcome = outcome }
+            if let index = rows.firstIndex(where: { $0.eventID == item.id }) {
+                rows[index].outcome = outcome
+                rows[index].recordedAt = bundle?.outcomes.first { $0.eventID == item.id }?.updatedAt
+            }
         } catch {
             self.error = Self.notSaved
         }
