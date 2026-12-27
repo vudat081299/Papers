@@ -107,7 +107,6 @@ Video bị ngắt:
 - Ngắt mà bộ nén còn sống (cuộc gọi, máy nóng): quay tiếp vào cùng `video.mov`; đoạn trống nằm trong giờ khung hình.
 - App bị rời khỏi màn hình thì iOS đóng bộ nén: phần sau nằm ở `video-2.mov`, `frames-2.tfrm`, rồi 3, 4… Khi dừng, phần nhiều khung hình nhất được đổi tên thành `video.mov`; phân tích chỉ đọc file này.
 - Quá 3 giây không ghi được khung hình nào mà hệ thống không báo gì: coi là camera lỗi, mở lại tối đa 3 lần rồi dừng quay.
-- `log.txt` trong thư mục phiên: nhật ký lỗi của iPhone; `watch-log.txt`: của Watch. Không có dữ liệu cá nhân.
 
 Gửi file:
 
