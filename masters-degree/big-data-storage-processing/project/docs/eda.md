@@ -250,10 +250,11 @@ python3 -I eda/14_players.py     --pq $PQ --out $OUT
 python3 -I eda/16_present.py     --pq $PQ --out $OUT
 python3 -I eda/15_evidence.py    --pq $PQ --data $SB --out $OUT
 python3 -I eda/17_figures.py     --pq $PQ --data $SB --out $OUT
+python3 -I eda/18_goals.py       --data $SB
 ```
 
 - `05_quality.py` ghi `silver.parquet` (đã sửa Q01). Các bước sau đọc file ấy.
 - `16_present.py` đọc kết quả của `06`, `07`, `08`, `13`, `14`; `15_evidence.py` đọc kết quả của `14` và `16`.
-- `17_figures.py` chạy sau cùng: ghi `viz_*` và `dashboard/fixtures.csv` cho dashboard.
+- `17_figures.py` ghi `viz_*` và `dashboard/fixtures.csv`; `18_goals.py` đọc `fixtures.csv`, ghi `dashboard/goals.csv`. Hai file CSV trong `dashboard/` là cho dashboard.
 - `12_side_checks.py` ghi `side_checks.csv`: các số phụ được trích ở đây và ở `bq.md` mà script khác không tính.
 - Vài số của BQ1, BQ2, BQ3 và phần tracking chỉ in ra màn hình khi chạy `06`–`09`, không có trong file CSV.

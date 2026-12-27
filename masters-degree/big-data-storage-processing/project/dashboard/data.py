@@ -11,8 +11,10 @@ Hai nguồn trả về cùng một dạng:
   plays(mid, opp, bq, part|người)    từng pha TRƯỚC ngày đấu: match_id date opponent period clock player event_type x y end_x end_y result
   grid(mid, opp, người)              (lưới số lần nhận bóng, lưới người cùng vị trí hoặc None): bảng x0 y0 n
   live()                             [{match_id, replay_id, label}] trận xem được theo phút
-  minutes(phiên)                     phút 1..90 đã xong: minute r5 r15 signal, dương là ĐỐI THỦ của đội nhà lấn sân; own_goals, opp_goals nếu biết
-  score(phiên), live_plays(phiên, phút)
+  minutes(phiên)                     phút 1..90 đã xong: minute r5 r15 signal, dương là ĐỐI THỦ của đội nhà lấn sân
+  goals(phiên)                       bàn thắng: minute home; trận đã đá lấy ở goals.csv (eda/18_goals.py ghi), trận đang phát trả None vì luồng chỉ cộng tổng bàn
+  score(phiên, phút)                 (nhà, khách) TỚI phút ấy; trận đang phát: tỷ số hiện tại
+  live_plays(phiên, phút)
   health()                           [{title, ok, value, note}], bảng luật, bảng bước, độ trễ theo thời gian
 
 Quy ước của bản nạp Cassandra mà file này dựa vào (schema.cql; đổi thì sửa ở đây):
@@ -77,6 +79,18 @@ class Base:
     def fixture(self, mid):
         r = self._fx[self._fx.match_id == mid]
         return None if r.empty else r.iloc[0]
+
+    @cached_property
+    def _goals(self):
+        return pd.read_csv(f"{HERE}/goals.csv")
+
+    def goals(self, s):
+        return None if s["replay_id"] else self._goals[self._goals.match_id == s["match_id"]][["minute", "home"]].reset_index(drop=True)
+
+    def score(self, s, minute):
+        g = self.goals(s)
+        g = g[g.minute <= minute]
+        return int(g.home.sum()), int((1 - g.home).sum())
 
 
 class Csv(Base):
@@ -156,13 +170,8 @@ class Csv(Base):
     def minutes(self, s):
         d = self._csv("eda/bq3_focus_timeline")
         d = d[d.team == "Manchester City"].rename(columns={"minute_end": "minute", "excess_5min": "r5", "excess_15min": "r15"})
-        for k in ("own_goals", "opp_goals"):
-            d[k] = d[k].fillna(0).astype(int)
         d["signal"] = d.signal.fillna("").map(SIGNAL)
-        return d[["period", "minute", "r5", "r15", "signal", "own_goals", "opp_goals"]].reset_index(drop=True)
-
-    def score(self, s):
-        return None
+        return d[["period", "minute", "r5", "r15", "signal"]].reset_index(drop=True)
 
     def live_plays(self, s, minute):
         d = self._csv("eda/evidence_events")
@@ -317,11 +326,10 @@ class Cluster(Base):
     def _totals(self, s):
         return self.q("SELECT team_id, goals, shots, xg, last_event_time FROM match_totals WHERE replay_id=? AND match_id=?", s["replay_id"], s["match_id"])
 
-    def score(self, s):
-        f = self.fixture(s["match_id"])
+    def score(self, s, minute):
         if not s["replay_id"]:
-            return int(f.home_score), int(f.away_score)
-        g = self._totals(s)
+            return super().score(s, minute)
+        f, g = self.fixture(s["match_id"]), self._totals(s)
         g = {} if g.empty else g.set_index("team_id").goals.to_dict()
         return int(g.get(f.home_id, 0)), int(g.get(f.away_id, 0))
 

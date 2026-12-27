@@ -45,7 +45,7 @@ Máy 4 core, 15 GB RAM. Chi tiết ở `results/pipeline/steps.csv`.
 | Silver tracking | 39 | 19.334.986 dòng |
 | Kiểm chất lượng | 48 | 12 phép kiểm đạt |
 | MapReduce | 102 | 10.555 khoá |
-| Gold tới đổi con trỏ | 535–579 | 12 bảng, 2,2 triệu dòng, 46 MB; nạp khoảng 1 triệu dòng vào Cassandra trong 187–208 giây |
+| Gold tới đổi con trỏ | 534–579 | 12 bảng, 2,2 triệu dòng, 46 MB; nạp khoảng 1 triệu dòng vào Cassandra trong 187–208 giây |
 
 - Silver chạy hai lần: số dòng và dấu băm của cả tám bảng bằng nhau (`silver_repeat.csv`).
 - 30 trên 30 số đếm lỗi khớp EDA, vốn tính bằng DuckDB từ JSON gốc (`compare_eda.csv`).

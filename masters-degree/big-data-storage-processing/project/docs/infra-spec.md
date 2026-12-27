@@ -198,7 +198,7 @@ Trước lần kiểm Trino đầu tiên phải tạo bảng ngoài: `infra/trin
 
 Số giây của job Spark chưa gồm khoảng 15–20 giây khởi động. Cả chuỗi, tính cả khởi động: khoảng 18 phút.
 
-`make -C infra gold` chạy trong profile `publish`; `AS_OF=<ngày>` là mốc của `bq3_minute_batch`. Trọn chuỗi 535–579 giây.
+`make -C infra gold` chạy trong profile `publish`; `AS_OF=<ngày>` là mốc của `bq3_minute_batch`. Trọn chuỗi 534–579 giây.
 
 | Bước | Việc | Giây ghi và tính |
 |---|---|---|
