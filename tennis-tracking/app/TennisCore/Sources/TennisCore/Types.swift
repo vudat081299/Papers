@@ -341,7 +341,7 @@ public struct StrokeEvent: Codable, Equatable, Sendable, Identifiable {
 
 public struct StrokeFile: Codable, Equatable, Sendable {
     public var modelVersion: String
-    /// Constants the run used, by name.
+    /// Constants the run used, by name; when they change the app names the strokes again.
     public var config: [String: Double]
     public var strokes: [StrokeEvent]
 
@@ -352,7 +352,9 @@ public struct StrokeFile: Codable, Equatable, Sendable {
     public static let currentConfig: [String: Double] = [
         "stroke_min_dps": TennisConfig.strokeThresholdDPS,
         "stroke_min_separation": TennisConfig.strokeMinDistance,
-        "min_confidence": TennisConfig.minConfidence
+        "min_confidence": TennisConfig.minConfidence,
+        "min_confidence_volley": TennisConfig.minConfidenceVolley,
+        "scan_threshold": TennisConfig.scanThreshold
     ]
 
     enum CodingKeys: String, CodingKey { case modelVersion = "model_version", config, strokes }
@@ -478,18 +480,21 @@ public struct ShotRow: Codable, Equatable, Sendable, Identifiable {
     public var minute: Double
     /// `nil` when nobody has recorded a result.
     public var outcome: ShotOutcome?
+    /// When the result was entered, Unix seconds.
+    public var recordedAt: Double?
 
     public var id: String { sessionID + "/" + eventID }
 
     public init(eventID: String, sessionID: String, kind: StrokeKind, swingDPS: Double, runMPS: Double?, depthM: Double?,
-                minute: Double, outcome: ShotOutcome?) {
+                minute: Double, outcome: ShotOutcome?, recordedAt: Double? = nil) {
+        self.recordedAt = recordedAt
         self.eventID = eventID; self.sessionID = sessionID; self.kind = kind; self.swingDPS = swingDPS
         self.runMPS = runMPS; self.depthM = depthM; self.minute = minute; self.outcome = outcome
     }
 
     enum CodingKeys: String, CodingKey {
         case eventID = "event_id", sessionID = "session_id", kind, swingDPS = "swing_dps"
-        case runMPS = "run_mps", depthM = "depth_m", minute, outcome
+        case runMPS = "run_mps", depthM = "depth_m", minute, outcome, recordedAt = "recorded_at"
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -502,6 +507,7 @@ public struct ShotRow: Codable, Equatable, Sendable, Identifiable {
         try box.encode(depthM, forKey: .depthM)
         try box.encode(minute, forKey: .minute)
         try box.encode(outcome, forKey: .outcome)
+        try box.encode(recordedAt, forKey: .recordedAt)
     }
 }
 
@@ -541,11 +547,14 @@ public struct MissReport: Codable, Equatable, Sendable {
     public var nextLook: Int?
     /// Forehands with a clear result that had no position in the video.
     public var withoutPosition: Int
+    /// Forehands that wait because fewer than 80% of the usable ones in their session have a result.
+    public var unfinished: Int
 
     public init(verdict: MissVerdict, n: Int, runningCount: Int, standingCount: Int, sessions: Int, droppedSessions: Int,
                 unsureCount: Int, recordedCount: Int, coefficient: Double? = nil, ciLow: Double? = nil, ciHigh: Double? = nil,
                 runningRate: Double? = nil, standingRate: Double? = nil, saved: Double? = nil,
-                available: Int = 0, nextLook: Int? = nil, withoutPosition: Int = 0) {
+                available: Int = 0, nextLook: Int? = nil, withoutPosition: Int = 0, unfinished: Int = 0) {
+        self.unfinished = unfinished
         self.available = available; self.nextLook = nextLook; self.withoutPosition = withoutPosition
         self.verdict = verdict; self.n = n; self.runningCount = runningCount; self.standingCount = standingCount
         self.sessions = sessions; self.droppedSessions = droppedSessions
@@ -560,7 +569,7 @@ public struct MissReport: Codable, Equatable, Sendable {
         case unsureCount = "unsure_count", recordedCount = "recorded_count"
         case coefficient, ciLow = "ci_low", ciHigh = "ci_high"
         case runningRate = "running_rate", standingRate = "standing_rate", saved
-        case available, nextLook = "next_look", withoutPosition = "without_position"
+        case available, nextLook = "next_look", withoutPosition = "without_position", unfinished
     }
 }
 
@@ -581,15 +590,18 @@ public struct FatigueReport: Codable, Equatable, Sendable {
     /// As in `MissReport`.
     public var available: Int
     public var nextLook: Int?
+    public var unfinished: Int
 
     public init(verdict: MissVerdict, drill: String? = nil, n: Int, sessions: Int, coefficient: Double? = nil,
-                ciLow: Double? = nil, ciHigh: Double? = nil, available: Int = 0, nextLook: Int? = nil) {
+                ciLow: Double? = nil, ciHigh: Double? = nil, available: Int = 0, nextLook: Int? = nil,
+                unfinished: Int = 0) {
+        self.unfinished = unfinished
         self.available = available; self.nextLook = nextLook
         self.verdict = verdict; self.drill = drill; self.n = n; self.sessions = sessions
         self.coefficient = coefficient; self.ciLow = ciLow; self.ciHigh = ciHigh
     }
 
-    enum CodingKeys: String, CodingKey { case verdict, drill, n, sessions, coefficient, ciLow = "ci_low", ciHigh = "ci_high", available, nextLook = "next_look" }
+    enum CodingKeys: String, CodingKey { case verdict, drill, n, sessions, coefficient, ciLow = "ci_low", ciHigh = "ci_high", available, nextLook = "next_look", unfinished }
 }
 
 /// What the trial helper needs of one session.

@@ -36,6 +36,8 @@ final class WatchModel {
     @ObservationIgnored private var transfers: TransferQueue!
     @ObservationIgnored private var pipeline: RecordingPipeline?
     @ObservationIgnored private var phoneHeardAt = Date.distantPast
+    /// The iPhone's Stop came while the recording was still starting.
+    @ObservationIgnored private var stopAsked = false
     /// A write that failed before the recording was announced as started.
     @ObservationIgnored private var earlyFailure: RecorderProblem?
     @ObservationIgnored private var hasWarnedBattery = false
@@ -105,7 +107,7 @@ final class WatchModel {
         while phase == .ready || phase == .launching, Date() < deadline {
             if phase == .ready, let phone, phone.wantsRecording,
                Date().timeIntervalSince1970 - phone.sentAt < RecorderLimits.phoneRequestMaxAge, !exists(phone.session.sessionID) {
-                _ = await start(from: phone.session)
+                _ = await start(from: phone.session, byPlayer: false)
                 return
             }
             try? await Task.sleep(for: .milliseconds(250))
@@ -156,7 +158,7 @@ final class WatchModel {
     func start() async {
         // While the iPhone films, the button joins its session instead of making a second one.
         if let phone, phone.wantsRecording, Date().timeIntervalSince(phoneHeardAt) < PhoneState.silentAfterSeconds {
-            _ = await start(from: phone.session)
+            _ = await start(from: phone.session, byPlayer: true)
             return
         }
         guard phase == .ready else { return }
@@ -164,12 +166,16 @@ final class WatchModel {
                          resuming: false, canAsk: true)
     }
 
-    private func start(from remote: SessionInfo) async -> LinkReply {
+    private func start(from remote: SessionInfo, byPlayer: Bool) async -> LinkReply {
         if remote.sessionID == session?.sessionID {
             if phase == .recording { return LinkReply(ok: true) }
             if phase == .starting { return LinkReply(ok: false, reason: "Watch đang bắt đầu…") }
         }
         guard phase == .ready else { return LinkReply(ok: false, reason: "Watch đang bận với một phiên khác.") }
+        if let state = (try? store.read(RecordingState.self, RecordingState.fileName, session: remote.sessionID)) ?? nil,
+           !state.mayGoOn(byPlayer: byPlayer) {
+            return LinkReply(ok: false, reason: "Bạn đã bấm Stop trên Watch. Muốn ghi tiếp buổi này thì bấm Thử lại.")
+        }
         let reply = await record(remote, resuming: exists(remote.sessionID), canAsk: false)
         if reply.ok { updateProfile(PlayerProfile(playerID: remote.playerID, racketHand: remote.racketHand)) }
         return reply
@@ -177,6 +183,7 @@ final class WatchModel {
 
     private func record(_ given: SessionInfo, resuming: Bool, canAsk: Bool) async -> LinkReply {
         phase = .starting
+        stopAsked = false
         let before = problem
         problem = nil
         notice = nil
@@ -211,6 +218,10 @@ final class WatchModel {
         Log.note(.session, (resuming ? "recording again" : "recording") + ", wrist \(info.watchWrist.rawValue), racket \(info.racketHand.rawValue)")
         play(isOnWrongWrist ? .failure : .start)
         updateCamera()
+        if stopAsked || (phone?.session.sessionID == info.sessionID && phone?.wantsRecording == false) {
+            await stopForPhone()
+            return LinkReply(ok: false, reason: "Đã dừng vì bạn bấm Stop trên iPhone.")
+        }
         sendStatus()
         return LinkReply(ok: true)
     }
@@ -390,7 +401,7 @@ final class WatchModel {
     }
 
     private func stopForPhone() async {
-        await stop()
+        await stop(because: nil)
         if problem == nil { notice = "Đã dừng vì bạn bấm Stop trên iPhone." }
     }
 
@@ -427,13 +438,23 @@ final class WatchModel {
 
     // MARK: - Stop
 
-    func stop() async { await stop(because: nil) }
+    func stop() async { await stop(because: nil, byPlayer: true) }
 
-    private func stop(because reason: RecorderProblem?) async {
+    private func stop(because reason: RecorderProblem?, byPlayer: Bool = false) async {
         guard phase == .recording, let pipeline, let id = session?.sessionID else { return }
         phase = .saving
         problem = reason
         Log.note(.session, "stop: \(reason.map { "\($0)" } ?? "Stop pressed")")
+        // First, so that an app killed while it closes the files does not go on recording afterwards.
+        do {
+            if var state = try store.read(RecordingState.self, RecordingState.fileName, session: id) {
+                state.isOpen = false
+                if byPlayer { state.stoppedByPlayer = true }
+                try store.write(state, RecordingState.fileName, session: id)
+            }
+        } catch {
+            Log.fail(.writer, "note that the session is over", error)
+        }
         await sensor.stop()
         do {
             _ = try await pipeline.finish()
@@ -442,14 +463,6 @@ final class WatchModel {
             problem = .saveFailed
         }
         self.pipeline = nil
-        do {
-            if var state = try store.read(RecordingState.self, RecordingState.fileName, session: id) {
-                state.isOpen = false
-                try store.write(state, RecordingState.fileName, session: id)
-            }
-        } catch {
-            Log.fail(.writer, "note that the session is over", error)
-        }
         play(problem == nil ? .stop : .failure)
         // Last, because the app may be suspended as soon as the workout is over.
         await transfers.setRecording(nil)
@@ -497,9 +510,16 @@ final class WatchModel {
         case .activated, .reachabilityChanged:
             isPhoneReachable = link.isReachable
             await pumpTransfers()
-        case .start(let info, let answer):
-            answer(await start(from: info))
+        case .start(let info, let byPlayer, let answer):
+            // Sent after whatever is known here, so an older Stop for this session no longer counts.
+            if phone?.session.sessionID == info.sessionID, phone?.wantsRecording == false { phone = nil }
+            answer(await start(from: info, byPlayer: byPlayer))
         case .stop(let id, let answer):
+            if phase == .starting, session?.sessionID == id {
+                stopAsked = true
+                answer(LinkReply(ok: true))
+                return
+            }
             guard phase == .recording, session?.sessionID == id else {
                 answer(LinkReply(ok: false, reason: "Watch không đang ghi buổi này."))
                 return

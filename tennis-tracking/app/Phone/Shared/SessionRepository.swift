@@ -8,6 +8,8 @@ struct SessionWork: Codable, Equatable, Sendable {
         var tVideo: Double
         /// Court position of the wearer; `nil` when the wearer is not in the picture.
         var position: Point2?
+        /// Out of the picture up to here: somebody else was followed until then.
+        var absentUntil: Double?
     }
 
     /// A place where the app guessed who the wearer is. Until the player answers, `track` is not in `positions.json`.
@@ -37,14 +39,20 @@ struct SessionWork: Codable, Equatable, Sendable {
     /// Frames looked at, and frames the phone could not decode.
     var readFrames = 0
     var unreadableFrames = 0
-    /// The hands were corrected, so the strokes have to be named again.
+    /// The hands were corrected or the recording got longer, so the strokes have to be worked out again.
     var namesStale = false
+    /// The player said which hand wore the Watch; files that still arrive must not undo it.
+    var handsCorrected = false
+    /// Strokes of an earlier analysis that the last one did not find. Those with a label are still shown.
+    var orphans: Set<String> = []
+    /// The phone's clock at the first Start; every later part of the film is put on the same time axis.
+    var clock: ClockAnchor?
     /// The Watch was recording under its own id while this phone session ran.
     var watchSessionID: String?
     /// Swing speed of strokes added by hand, so the whole recording is not read again on every visit.
     var manualPeaks: [String: Double] = [:]
 
-    /// The strokes moved in the video, so other frames matter now. The player's answers stay.
+    /// The strokes are at other places in the video, so other frames matter now. The player's answers stay.
     mutating func restartPositions() {
         positionsDone = false
         askingAt = nil
@@ -236,6 +244,35 @@ actor SessionRepository {
         try store.write(value, name, session: session)
     }
 
+    /// `data`: as received, because the ack carries its checksum. A session that went on after it was closed sends
+    /// a second manifest, and then its strokes have to be found again.
+    func saveManifest(_ data: Data, session id: String) throws {
+        let url = store.url(SessionStore.File.manifest, session: id)
+        if let old = try? Data(contentsOf: url), old != data {
+            try updateWork(id) {
+                $0.namesStale = true
+                $0.manualPeaks = [:]
+            }
+        }
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: url, options: .atomic)
+        releaseMotion()
+    }
+
+    /// `bundle`: what the strokes were worked out from. When the recording or the hands changed meanwhile, they stay stale.
+    func saveStrokes(_ file: StrokeFile, from bundle: SessionBundle) throws {
+        let id = bundle.info.sessionID
+        try store.write(file, SessionStore.File.strokes, session: id)
+        let isCurrent = try info(id) == bundle.info && read(MotionManifest.self, SessionStore.File.manifest, id) == bundle.manifest
+        let hasMoved = bundle.strokes.map { $0.strokes.map(\.tWatch) != file.strokes.map(\.tWatch) } ?? false
+        let old = Set(bundle.strokes?.strokes.map(\.eventID) ?? []), new = Set(file.strokes.map(\.eventID))
+        try updateWork(id) {
+            $0.orphans = $0.orphans.union(old).subtracting(new)
+            if isCurrent { $0.namesStale = false }
+            if hasMoved { $0.restartPositions() }
+        }
+    }
+
     func appendCalibration(_ record: CalibrationRecord, session: String) throws {
         var records = try read([CalibrationRecord].self, SessionStore.File.calibration, session) ?? []
         records.append(record)
@@ -277,7 +314,8 @@ actor SessionRepository {
         let old = bundle.sync.flatMap { $0.status == .failed ? nil : $0 }
         var found = bundle.strokes
         if let old {
-            let moved = ManualClock.moveAdded(labels: bundle.labels, outcomes: bundle.outcomes, strokes: found?.strokes ?? [], from: old, to: sync)
+            let moved = ManualClock.moveAdded(labels: bundle.labels, outcomes: bundle.outcomes, strokes: found?.strokes ?? [],
+                                              orphans: bundle.work.orphans, from: old, to: sync)
             if moved.labels != bundle.labels { try store.write(moved.labels, SessionStore.File.labels, session: id) }
             if moved.outcomes != bundle.outcomes { try store.write(moved.outcomes, SessionStore.File.outcomes, session: id) }
         }
@@ -305,7 +343,10 @@ actor SessionRepository {
         info.racketHand = racket
         info.watchWrist = watch
         try store.write(info, SessionStore.File.session, session: id)
-        try updateWork(id) { $0.namesStale = true }
+        try updateWork(id) {
+            $0.namesStale = true
+            $0.handsCorrected = true
+        }
     }
 
     func answerWearer(_ replies: [WearerReply], session id: String) throws {
@@ -346,7 +387,12 @@ actor SessionRepository {
             try FileManager.default.moveItem(at: source, to: target)
         }
         var merged = work(phoneID)
+        let watch = work(watchID)
         merged.watchSessionID = nil
+        merged.handsCorrected = watch.handsCorrected
+        merged.namesStale = watch.namesStale
+        merged.orphans = watch.orphans
+        merged.manualPeaks = watch.manualPeaks
         try saveWork(merged, watchID)
         try delete(phoneID)
     }

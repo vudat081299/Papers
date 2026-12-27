@@ -28,6 +28,11 @@ struct CoreMLClassifier: StrokeClassifying {
     }
 
     func probabilities(window: [Float]) throws -> [Double]? {
+        // Core ML leaves autoreleased objects behind, and a two-hour session asks tens of thousands of times in one go.
+        try autoreleasepool { try answer(window) }
+    }
+
+    private func answer(_ window: [Float]) throws -> [Double]? {
         let shape = [1, TennisConfig.windowChannels, TennisConfig.windowSamples]
         guard window.count == shape.reduce(1, *) else { return nil }
         let input = try MLMultiArray(shape: shape.map { NSNumber(value: $0) }, dataType: .float32)

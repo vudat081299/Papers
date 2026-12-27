@@ -18,6 +18,9 @@ final class AnalysisCenter {
     /// Stopped by the player; starts again only when the player asks.
     @ObservationIgnored private var stopped: Set<String> = []
 
+    /// Something new arrived for the running session; looked at when the run is over.
+    @ObservationIgnored private var changed: Set<String> = []
+
     init(repository: SessionRepository) { pipeline = AnalysisPipeline(repository: repository) }
 
     func progress(received: Int, total: Int?, for id: String) {
@@ -27,7 +30,10 @@ final class AnalysisCenter {
 
     /// Reads where a session stands and continues it when nothing is asked of the player.
     func refresh(_ id: String) async {
-        guard current != id else { return }
+        guard current != id else {
+            changed.insert(id)
+            return
+        }
         do {
             let state = try await pipeline.state(id)
             guard current != id else { return }
@@ -60,6 +66,7 @@ final class AnalysisCenter {
             await task?.value
         }
         stopped.remove(id)
+        changed.remove(id)
         states[id] = nil
     }
 
@@ -116,6 +123,7 @@ final class AnalysisCenter {
             states[id] = .queued
             queue.insert(id, at: 0)
         }
+        if changed.remove(id) != nil { Task { await refresh(id) } }
         next()
     }
 }

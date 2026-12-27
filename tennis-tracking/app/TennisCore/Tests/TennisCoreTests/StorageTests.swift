@@ -253,7 +253,7 @@ final class StorageTests: XCTestCase {
     func testMessagesRoundTrip() throws {
         let info = SessionInfo(sessionID: id, playerID: "p1", racketHand: .right, watchWrist: .left, watchModel: "Watch7,5")
         let messages: [LinkMessage] = [
-            .start(info), .stop(sessionID: id), .resend(sessionID: id),
+            .start(info, byPlayer: true), .start(info, byPlayer: false), .stop(sessionID: id), .resend(sessionID: id),
             .status(WatchStatus(sessionID: id, state: .recording, sampleCount: 5, rateHz: 99.5, battery: 0.5, queued: 2)),
             .status(WatchStatus(sessionID: "", state: .failed, sampleCount: 0, rateHz: 0, battery: -1, queued: 0, wrist: .left, problem: "p")),
             .ack(SyncAck(sessionID: id, sampleCount: 5, manifestCRC32: .max)),
@@ -272,6 +272,7 @@ final class StorageTests: XCTestCase {
             let back = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
             XCTAssertEqual(LinkMessage(dictionary: back), message)
         }
+        XCTAssertEqual(LinkMessage(dictionary: ["type": "start", "session": info.dictionary]), .start(info, byPlayer: false))
         XCTAssertNil(LinkMessage(dictionary: ["type": "stop"]), "a Stop without a session could end the wrong one")
         let metadata = TransferMetadata(kind: .chunk, sessionID: id, index: 3, crc32: .max, count: 6000, session: info)
         XCTAssertEqual(TransferMetadata(dictionary: metadata.dictionary), metadata)

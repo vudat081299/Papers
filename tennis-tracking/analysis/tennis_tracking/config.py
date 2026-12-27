@@ -19,6 +19,7 @@ STROKE_MIN_DISTANCE = 0.8
 SWING_HALF_WINDOW = 0.25
 LABEL_MATCH_SECONDS = 0.5
 EVENT_MATCH_SECONDS = 0.25
+EVENT_REMATCH_SECONDS = 0.8  # after the strokes were found in another way
 
 # Model window
 WINDOW_RATE = 60.0
@@ -81,6 +82,7 @@ FRAMES_LOST_SECONDS = 1.0
 MISS_MIN_TOTAL = 240
 MISS_MIN_GROUP = 30
 MISS_MAX_UNSURE = 0.10
+MISS_MIN_RECORDED = 0.8  # of the usable forehands of a session, before it counts
 MISS_RIDGE = 1e-6
 MISS_MAX_ITER = 50
 MISS_TOLERANCE = 1e-9

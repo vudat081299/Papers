@@ -56,6 +56,9 @@ final class RepairTests: XCTestCase {
         XCTAssertEqual(moved.labels.map(\.tWatch), [50, 77])
         XCTAssertEqual(moved.outcomes.map(\.eventID), ["found"])
         let both = outcomes + [OutcomeRecord(eventID: "found", tWatch: 50, outcome: .in)]
+        let kept = ManualClock.moveAdded(labels: labels, outcomes: outcomes, strokes: [found], orphans: ["mine", "alone"], from: old, to: new)
+        XCTAssertEqual(kept.labels, labels, "found in the motion once, so they stay on the Watch clock")
+        XCTAssertEqual(kept.outcomes, outcomes)
         XCTAssertEqual(ManualClock.moveAdded(labels: labels, outcomes: both, strokes: [found], from: old, to: new).outcomes.map(\.outcome), [.in])
     }
 
@@ -91,6 +94,78 @@ final class RepairTests: XCTestCase {
         XCTAssertEqual(needed(300, running: 100, next: 480, .noDifferenceSeen), 180)
     }
 
+    func testBegunSessionsComeFirst() {
+        func session(_ id: String, open: Int, done: Int, hasClips: Bool = true) -> SessionRows {
+            let rows = (0..<open + done).map { row("\(id)\($0)", minute: Double($0), outcome: $0 < done ? .in : nil) }
+            return SessionRows(info: SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right), rows: rows, hasClips: hasClips)
+        }
+        let all = [session("full", open: 0, done: 5), session("small", open: 3, done: 0), session("big", open: 90, done: 0),
+                   session("nearly", open: 10, done: 90), session("begun", open: 20, done: 10), session("noVideo", open: 50, done: 10, hasClips: false)]
+        let order = OutcomeQueue.sessions(all)
+        XCTAssertEqual(order.map(\.session.info.sessionID), ["begun", "big", "nearly", "small"])
+        XCTAssertEqual(order.map(\.open), [20, 90, 10, 3])
+    }
+
+    func testNoteOfTheWalk() {
+        func report(_ verdict: MissVerdict, n: Int, next: Int?, unfinished: Int = 0) -> MissReport {
+            MissReport(verdict: verdict, n: n, runningCount: n / 2, standingCount: n - n / 2, sessions: 2, droppedSessions: 0,
+                       unsureCount: 40, recordedCount: 300, available: n, nextLook: next, unfinished: unfinished)
+        }
+        let start = report(.notEnough, n: 100, next: 240, unfinished: 30)
+        let note = OutcomeQueue.note(start, before: start)
+        XCTAssertTrue(note.contains("ít nhất 110 cú"))
+        XCTAssertTrue(note.contains("30 cú nằm trong buổi chưa ghi đủ"))
+        XCTAssertFalse(OutcomeQueue.note(report(.notEnough, n: 100, next: 240), before: start).contains("chưa ghi đủ"))
+        XCTAssertTrue(OutcomeQueue.note(report(.notEnough, n: 100, next: 240, unfinished: 200), before: start).contains("ít nhất 1 cú"))
+        let reached = report(.noDifferenceSeen, n: 250, next: 480)
+        XCTAssertTrue(OutcomeQueue.note(reached, before: start).contains("Đã đủ cú"))
+        XCTAssertTrue(OutcomeQueue.note(reached, before: reached).contains("ít nhất 230 cú"))
+        let unclear = OutcomeQueue.note(report(.tooManyUnsure, n: 250, next: nil), before: start)
+        XCTAssertTrue(unclear.contains("40 trên 300 cú"))
+        XCTAssertFalse(unclear.contains("Đã đủ cú"))
+    }
+
+    func testNotInThePictureEndsTheQuestion() {
+        func point(_ t: Double, _ x: Double) -> PositionRecord { PositionRecord(tVideo: t, point: Point2(x: x, y: 4)) }
+        var work = SessionWork()
+        work.positionsDone = true
+        work.locatedUntil = 1000
+        work.unsure = [.init(tVideo: 100, track: [point(100, 1), point(100.2, 3), point(400, 5)]), .init(tVideo: 500, track: [point(500, 2)])]
+        var positions = [PositionRecord(tVideo: 100, point: nil), PositionRecord(tVideo: 400, point: nil)]
+        var answered = work
+        WearerReply.apply([WearerReply(askedAt: 100, answers: [.init(tVideo: 100, position: nil)])], to: &answered, positions: &positions)
+        XCTAssertTrue(answered.positionsDone)
+        XCTAssertEqual(answered.unsure.map(\.tVideo), [500])
+        XCTAssertEqual(answered.wearer, [.init(tVideo: 100, position: nil, absentUntil: 400)])
+        XCTAssertFalse(positions.contains(where: \.seen))
+
+        // The still shown was a key frame a moment later, where the same person had moved on.
+        answered = work
+        WearerReply.apply([WearerReply(askedAt: 100, answers: [.init(tVideo: 100.2, position: Point2(x: 3, y: 4))])], to: &answered, positions: &positions)
+        XCTAssertTrue(answered.positionsDone)
+        XCTAssertEqual(positions.filter(\.seen).count, 3)
+
+        // Not there at first, then shown on a later frame: looked at again from the question on.
+        answered = work
+        WearerReply.apply([WearerReply(askedAt: 100, answers: [.init(tVideo: 100, position: nil), .init(tVideo: 220, position: Point2(x: 9, y: 4))])],
+                          to: &answered, positions: &positions)
+        XCTAssertFalse(answered.positionsDone)
+        XCTAssertEqual(answered.locatedUntil, 100)
+        XCTAssertEqual(answered.wearer.map(\.absentUntil), [220, nil])
+        XCTAssertTrue(answered.unsure.isEmpty)
+    }
+
+    func testCorrectedWristSurvivesFilesThatStillArrive() async throws {
+        let fixture = try SessionFixture(claps: false)
+        let (repository, id) = (fixture.repository, fixture.id)
+        let fromWatch = SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right)
+        try await fixture.send(chunks: [0], manifest: false, session: fromWatch)
+        try await repository.setHands(racket: .right, watch: .left, session: id)
+        try await fixture.send(session: fromWatch)
+        let info = try await repository.info(id)
+        XCTAssertEqual(info?.watchWrist, .left)
+    }
+
     func testSwappedNamesAreNoticed() {
         func item(_ model: StrokeKind, _ kind: StrokeKind, corrected: Bool = true) -> StrokeItem {
             StrokeItem(id: UUID().uuidString, tWatch: 0, kind: kind, modelKind: model, confidence: 1, minute: 0, isCorrected: corrected)
@@ -111,8 +186,16 @@ final class RepairTests: XCTestCase {
         XCTAssertTrue(jump.isJump)
         XCTAssertTrue(jump.note!.contains("600 cú"))
         XCTAssertNil(load([(1, 300), (9, 200), (15, 200), (25, 200)]).note)
-        XCTAssertNil(load([(1, 900), (9, 100)]).note, "one earlier week is no habit")
-        XCTAssertTrue(load([(1, 900), (9, 100), (15, 100)]).isJump, "weeks before the first session do not count")
+        XCTAssertNil(load([(1, 900), (9, 100), (15, 100)]).note, "the week of the first session is not whole")
+        XCTAssertTrue(load([(1, 900), (9, 100), (15, 100), (22, 100)]).isJump, "weeks before the first session do not count")
+        XCTAssertEqual(load([(1, 100), (9, 100), (15, 100), (22, 100)]).usual, 100)
+        for every in stride(from: 1.0, through: 7, by: 0.25) {
+            for since in stride(from: 0.0, to: every, by: 0.25) {
+                for sessions in 1...30 {
+                    XCTAssertFalse(load((0..<sessions).map { (since + Double($0) * every, 200) }).isJump, "steady: every \(every) days, \(sessions) sessions")
+                }
+            }
+        }
         XCTAssertEqual(load([]).counts, [0, 0, 0, 0])
     }
 

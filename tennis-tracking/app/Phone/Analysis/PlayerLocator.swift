@@ -64,7 +64,7 @@ final class PlayerLocator {
             lastSeen = bundle.positions.filter { $0.seen && $0.tVideo <= resume }.max { $0.tVideo < $1.tVideo }
                 .flatMap { record in record.point.map { (record.tVideo, $0) } }
             absentSince = bundle.work.wearer.filter { $0.tVideo < resume }.max { $0.tVideo < $1.tVideo }
-                .flatMap { $0.position == nil ? $0.tVideo : nil }
+                .flatMap { $0.position == nil ? $0.absentUntil ?? $0.tVideo : nil }
             if let place = unsure.last, lastSeen.map({ $0.t < place.tVideo }) ?? true,
                !bundle.work.wearer.contains(where: { $0.tVideo > place.tVideo && $0.tVideo < resume }) {
                 isGuessing = true
@@ -232,7 +232,7 @@ final class PlayerLocator {
                 absentSince = nil
             } else {
                 tracker = PlayerTracker()
-                absentSince = answer.tVideo
+                absentSince = answer.absentUntil ?? answer.tVideo
             }
         }
     }

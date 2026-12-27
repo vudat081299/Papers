@@ -24,7 +24,7 @@ struct AnswersView: View {
         var recorded: Int
         var sessions: Int
         var latest: Latest?
-        /// Sessions that still have forehands without a result, the ones that help the miss analysis most first.
+        /// Sessions that still have forehands without a result, in the order of `OutcomeQueue.sessions`.
         var open: [(id: String, date: Date, count: Int)]
         var load: WeeklyLoad
         var report: MissReport
@@ -189,13 +189,8 @@ struct AnswersView: View {
                    hasClips: session.hasClips,
                    marked: OutcomeQueue.open(session.rows, among: session.marked).count)
         }
-        let open = sessions.filter(\.hasClips).map { session -> (session: SessionRows, usable: Int, all: Int) in
-            let ids = Set(OutcomeQueue.forehands(session.rows))
-            return (session, session.rows.filter { ids.contains($0.eventID) && OutcomeQueue.countsForMisses($0) }.count, ids.count)
-        }
-        .filter { $0.all > 0 }
-        .sorted { ($0.usable, $0.all) > ($1.usable, $1.all) }
-        .map { (id: $0.session.info.sessionID, date: $0.session.info.startedDate ?? .distantPast, count: $0.all) }
+        let open = OutcomeQueue.sessions(sessions)
+            .map { (id: $0.session.info.sessionID, date: $0.session.info.startedDate ?? .distantPast, count: $0.open) }
         return Results(strokes: rows.count, recorded: rows.filter { $0.outcome != nil }.count, sessions: sessions.count, latest: latest, open: open,
                        load: WeeklyLoad(sessions), report: MissAnalysis.run(rows), miss: MissAnswer(sessions), fatigue: FatigueAnswer(sessions))
     }

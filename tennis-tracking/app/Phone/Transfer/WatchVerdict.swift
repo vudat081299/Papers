@@ -35,6 +35,12 @@ enum WatchVerdict: Equatable, Sendable {
         return .notRecording(problem ?? "Chưa liên lạc được với Watch. Hãy mở app Tennis Tracking trên Watch.")
     }
 
+    /// The Watch only obeys a Stop for the session it records, which is its own when it was started first.
+    static func idsToStop(status: WatchStatus?, isFresh: Bool, sessionID: String) -> [String] {
+        guard isFresh, let status, status.state == .recording, !status.sessionID.isEmpty, status.sessionID != sessionID else { return [sessionID] }
+        return [sessionID, status.sessionID]
+    }
+
     var hasRecording: Bool {
         switch self {
         case .recording, .separate: return true

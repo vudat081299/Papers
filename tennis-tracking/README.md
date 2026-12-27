@@ -15,7 +15,7 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 
 ## Cài app
 
-Cần Mac có Xcode 16 trở lên, iPhone iOS 17, Apple Watch watchOS 10.
+Cần Mac có Xcode 16 trở lên, iPhone iOS 17, Apple Watch watchOS 10. Tài khoản Apple miễn phí cũng cài được; app dùng được 7 ngày rồi phải Run lại.
 
 ```bash
 brew install xcodegen
@@ -34,20 +34,24 @@ xcodegen && open TennisTracking.xcodeproj
 Trong Xcode:
 
 1. Chọn từng target, mục Signing & Capabilities, chọn Team của bạn. Để khỏi chọn lại sau mỗi lần `xcodegen`, điền mã Team vào `DEVELOPMENT_TEAM` trong `project.yml`.
-2. Bấm Cmd-U để chạy test.
+2. Bật Developer Mode trên **cả hai máy**: Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển, rồi khởi động lại. Mục này chỉ hiện sau khi máy đã nối với Xcode một lần.
 3. Cắm iPhone, chọn scheme TennisTracking, bấm Run. App Watch cài kèm; nếu chưa thấy, mở app Watch trên iPhone và bấm Install.
+4. iPhone báo chưa tin nhà phát triển: Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.
+
+App đã build bằng Xcode và chạy trên máy giả lập; **chưa ai chạy nó trên iPhone, Watch thật**. Buổi đầu hãy coi là buổi thử, theo mục Việc của bạn trong `docs/REPORT.md`.
 
 ## Một buổi tập
 
-1. Đặt iPhone cao, thấy cả sân; app chỉ chỗ đặt.
-2. Bấm Start trên iPhone, Watch tự ghi theo. Vỗ tay ba lần trước ống kính: nhịp ngắn, rồi nhịp dài.
-3. Chơi. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối rồi Stop.
-4. Mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
-5. Trên iPhone: chạm giao điểm vạch sân, chạy phân tích, rồi xem lại và ghi kết quả từng cú.
+1. Đeo Watch ở tay cầm vợt là tốt nhất. Đeo tay kia vẫn dùng được, nhưng sót nhiều cú hơn, không có tốc độ vung, không phân biệt được vô-lê.
+2. Đặt iPhone cao, sau góc sân bên thuận tay; app chỉ chỗ đặt. Chạm các giao điểm vạch sân.
+3. Bấm Start trên iPhone, Watch tự ghi theo. iPhone báo đỏ “WATCH CHƯA GHI” thì mở app trên Watch và bấm Start ở đó. Vỗ tay ba lần trước ống kính: nhịp ngắn, rồi nhịp dài.
+4. Chơi. Cú nào muốn xem lại thì bấm Mark trên Watch. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối rồi Stop.
+5. Mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
+6. Trên iPhone: chỉ ra mình trong hình, rồi ghi kết quả từng cú thuận tay, mỗi cú một chạm.
 
 ## Phân tích trên máy tính
 
-Xem `analysis/README.md`. Model loại cú có sẵn ở `app/Phone/Resources/StrokeClassifier.mlpackage`; điểm và giới hạn của nó ở `docs/REPORT.md`. Muốn dạy lại, hoặc dạy thêm bằng cú của bạn: thay file ấy rồi chạy lại `xcodegen`. Bỏ file ấy đi, app vẫn tìm ra từng cú nhưng ghi “chưa rõ loại”.
+Xem `analysis/README.md`. Hai model loại cú có sẵn ở `app/Phone/Resources/`: `StrokeClassifier` cho tay cầm vợt, `StrokeClassifierOtherWrist` cho tay kia; điểm và giới hạn ở `docs/REPORT.md`. Muốn dạy lại, hoặc dạy thêm bằng cú của bạn: thay file ấy, chạy lệnh `reference`, rồi `xcodegen`. Bỏ file ấy đi, app vẫn tìm ra từng cú nhưng ghi “chưa rõ loại”.
 
 Model dạy từ [Silent Impact](https://github.com/jyp0802/Silent-Impact) (Park và cộng sự, UIST 2024), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tín hiệu đã được cắt đoạn, đổi đơn vị và lấy mẫu lại.
 
@@ -56,3 +60,5 @@ Model dạy từ [Silent Impact](https://github.com/jyp0802/Silent-Impact) (Park
 ```bash
 bash tennis-tracking/tools/check.sh
 ```
+
+Mỗi lần đẩy lên `main`, máy Mac của GitHub build hai app bằng Xcode, chạy test, cho app phân tích một buổi dựng sẵn có video, mở từng màn hình rồi chụp lại (`.github/workflows/tennis-tracking.yml`).

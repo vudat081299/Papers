@@ -26,12 +26,14 @@ final class WorkoutKeeper: NSObject {
         hasFailed = false
         if resuming, let orphan = await orphan() {
             adopt(orphan)
-            if orphan.state == .running {
+            // The documentation does not say that it is running at once.
+            if orphan.state != .ended, await reached(.running, within: 3) {
                 Log.note(.workout, "took over the running workout")
                 return
             }
             cancel()
             isStopping = false
+            hasFailed = false
         }
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = .tennis

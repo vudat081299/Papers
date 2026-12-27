@@ -19,6 +19,7 @@ class ShotRow:
     depth_m: float | None
     minute: float
     outcome: str | None
+    recorded_at: float | None = None  # when the outcome was entered, unix seconds
     t_video: float | None = None  # not part of the shared table; places the stroke in blocks and on court
 
     def to_dict(self) -> dict:
@@ -54,17 +55,17 @@ def nearest_pairs(first, second, within: float) -> dict[int, int]:
     return found
 
 
-def attach_outcomes(events: list[dict], outcomes: list[dict]) -> tuple[dict[str, str], int]:
-    """Outcome of each event, by id, then by time for ids that no longer exist.
+def attach_outcomes(events: list[dict], outcomes: list[dict]) -> tuple[dict[str, dict], int]:
+    """Outcome record of each event, by id, then by time for ids that no longer exist.
     Also how many outcomes belong to no event."""
     newest = latest(outcomes)
     known = {e["event_id"] for e in events}
-    found = {e: r["outcome"] for e, r in newest.items() if e in known}
+    found = {e: r for e, r in newest.items() if e in known}
     lost = [r for e, r in newest.items() if e not in known]
     timed = [r for r in lost if r.get("t_watch") is not None]
     free = [e for e in events if e["event_id"] not in found]
     pairs = nearest_pairs([e["t_watch"] for e in free], [r["t_watch"] for r in timed], config.EVENT_MATCH_SECONDS)
-    found |= {free[i]["event_id"]: timed[j]["outcome"] for i, j in pairs.items()}
+    found |= {free[i]["event_id"]: timed[j] for i, j in pairs.items()}
     return found, len(lost) - len(pairs)
 
 
@@ -94,6 +95,7 @@ def build(session: dict, strokes: list[dict], labels: list[dict], outcomes: list
     t, points = seen_track(positions)
     rows = []
     for s in events:
+        result = outcome_of.get(s["event_id"]) or {}
         label = label_of.get(s["event_id"])
         kind = label["kind"] if label else s["kind"]
         if kind == "none" or (label and label.get("deleted")):
@@ -104,6 +106,7 @@ def build(session: dict, strokes: list[dict], labels: list[dict], outcomes: list
             event_id=s["event_id"], session_id=session["session_id"], kind=kind, swing_dps=s.get("peak_dps"),
             run_mps=track.run_speed(at, t, points) if at is not None else None,
             depth_m=float(court.depth(here[0])) if here is not None else None,
-            minute=(s["t_watch"] - start_t) / 60.0, outcome=outcome_of.get(s["event_id"]), t_video=at,
+            minute=(s["t_watch"] - start_t) / 60.0, outcome=result.get("outcome"),
+            recorded_at=result.get("updated_at"), t_video=at,
         ))
     return rows

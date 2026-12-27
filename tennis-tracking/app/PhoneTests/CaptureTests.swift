@@ -32,6 +32,24 @@ final class CaptureTests: XCTestCase {
         }
     }
 
+    func testStopReachesAWatchThatStartedFirst() {
+        XCTAssertEqual(WatchVerdict.idsToStop(status: status(.recording, "b"), isFresh: true, sessionID: "a"), ["a", "b"])
+        XCTAssertEqual(WatchVerdict.idsToStop(status: status(.recording, "a"), isFresh: true, sessionID: "a"), ["a"])
+        XCTAssertEqual(WatchVerdict.idsToStop(status: status(.recording, "b"), isFresh: false, sessionID: "a"), ["a"], "old news")
+        XCTAssertEqual(WatchVerdict.idsToStop(status: status(.ready), isFresh: true, sessionID: "a"), ["a"])
+        XCTAssertEqual(WatchVerdict.idsToStop(status: nil, isFresh: false, sessionID: "a"), ["a"])
+    }
+
+    func testTheFirstClockOfASessionIsKept() async throws {
+        let fixture = try SessionFixture()
+        var work = await fixture.repository.work(fixture.id)
+        XCTAssertNil(work.clock)
+        let clock = ClockAnchor(unix: 1_000_000, uptime: 500)
+        try await fixture.repository.updateWork(fixture.id) { $0.clock = clock }
+        work = await fixture.repository.work(fixture.id)
+        XCTAssertEqual(work.clock, clock)
+    }
+
     func testHeatPausesAndNeedsTimeToCool() {
         XCTAssertEqual(CaptureSafety.evaluate(CaptureConditions(heat: .critical)), .pause(.heat))
         XCTAssertFalse(CameraPause.canResumeAfterHeat(CaptureConditions(heat: .critical), pausedFor: 600))

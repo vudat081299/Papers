@@ -46,7 +46,7 @@ struct AnalysisPipeline: Sendable {
         let bundle = try await repository.bundle(id)
         guard let strokes = bundle.strokes else { return .queued }
         let models = await versions.value
-        if let version = bundle.info.measuresSwing ? models.racket : models.other, version != strokes.modelVersion { return .queued }
+        if let version = bundle.info.measuresSwing ? models.racket : models.other, version != strokes.modelVersion || strokes.config != StrokeFile.currentConfig { return .queued }
         if bundle.work.namesStale { return .queued }
         if !bundle.hasVideo { return .noVideo }
         guard let sync = bundle.sync else { return .queued }
@@ -76,12 +76,11 @@ struct AnalysisPipeline: Sendable {
         }
 
         let classifier = try await CoreMLClassifier.bundled(bundle.info.measuresSwing ? Wrist.racket : Wrist.other)
-        if clockChanged || bundle.work.namesStale || bundle.strokes?.modelVersion != classifier.version {
+        if clockChanged || bundle.work.namesStale || bundle.strokes?.modelVersion != classifier.version
+            || bundle.strokes?.config != StrokeFile.currentConfig {
             progress(.detect, 0)
             let events = try strokes(peaks: peaks, samples: samples, dps: dps, bundle: bundle, classifier: classifier) { progress(.detect, $0) }
-            let file = StrokeFile(modelVersion: classifier.version, strokes: events)
-            try await repository.write(file, SessionStore.File.strokes, session: id)
-            try await repository.updateWork(id) { $0.namesStale = false }
+            try await repository.saveStrokes(StrokeFile(modelVersion: classifier.version, strokes: events), from: bundle)
         }
         await repository.releaseMotion()
         guard bundle.hasVideo else { return .noVideo }
@@ -124,7 +123,10 @@ struct AnalysisPipeline: Sendable {
                 return (time, result.kind, result.confidence)
             }
         }
-        let ids = StrokeIdentity.ids(for: all.map(\.t), known: known(bundle), within: TennisConfig.eventMatchSeconds)
+        // Another model, or the other wrist, puts the same stroke at another instant.
+        let isSameWay = bundle.strokes?.modelVersion == classifier.version
+        let ids = StrokeIdentity.ids(for: all.map(\.t), known: known(bundle),
+                                     within: isSameWay ? TennisConfig.eventMatchSeconds : TennisConfig.eventRematchSeconds)
         return zip(all, ids).map { stroke, id in
             let from = samples.partitioningIndex { $0.t >= stroke.t - TennisConfig.swingHalfWindow }
             let to = samples.partitioningIndex { $0.t > stroke.t + TennisConfig.swingHalfWindow }
@@ -134,9 +136,11 @@ struct AnalysisPipeline: Sendable {
     }
 
     private func known(_ bundle: SessionBundle) -> [(id: String, t: Double)] {
-        let old = (bundle.strokes?.strokes ?? []).map { (id: $0.eventID, t: $0.tWatch) }
-        let ids = Set(old.map(\.id))
-        return old + bundle.labels.filter { !ids.contains($0.eventID) }.map { (id: $0.eventID, t: $0.tWatch) }
+        var all: [(id: String, t: Double)] = (bundle.strokes?.strokes ?? []).map { ($0.eventID, $0.tWatch) }
+        all += bundle.labels.map { ($0.eventID, $0.tWatch) }
+        all += bundle.outcomes.compactMap { outcome in outcome.tWatch.map { (outcome.eventID, $0) } }
+        var ids: Set<String> = []
+        return all.filter { ids.insert($0.id).inserted }
     }
 
     private func locate(_ bundle: SessionBundle, progress: @Sendable (Double) -> Void) async throws -> AnalysisState {
@@ -146,6 +150,8 @@ struct AnalysisPipeline: Sendable {
         let reader = try await VideoFrameReader(url: repository.videoURL(id))
         guard let locator = PlayerLocator(bundle: bundle, reader: reader) else { return .done }
         let ask = try await locator.run(progress: progress) { point in
+            // More of the recording arrived: the strokes come first, then the places are worked out from the start.
+            if await repository.work(id).namesStale { throw CancellationError() }
             try await repository.write(point.records, SessionStore.File.positions, session: id)
             try await repository.updateWork(id) {
                 $0.locatedUntil = point.until

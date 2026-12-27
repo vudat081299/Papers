@@ -17,7 +17,7 @@ struct SessionFixture {
     let inbox: TransferInbox
     let events = EventLog()
     let id = SessionInfo.newID()
-    let manifest: MotionManifest
+    private(set) var manifest: MotionManifest
     private let watchFolder: URL
 
     final class EventLog: @unchecked Sendable {
@@ -44,16 +44,26 @@ struct SessionFixture {
 
         let clapTimes = [3.0, 3.5, 4.7, 70, 70.5, 71.7, 150, 150.5, 151.7]
         let samples = (0..<16_000).map { index -> MotionSample in
-            let t = Double(index) / 100
-            var acc = Vec3.zero
-            if claps, clapTimes.contains(where: { abs($0 - t) < 0.004 }) { acc.x = 5 }
-            let swing = Self.strokeTimes.map { exp(-pow((t - $0) / 0.05, 2)) }.max() ?? 0
-            return MotionSample(t: 5000 + t, seq: UInt32(index), acc: acc, gyro: Vec3(x: Float(swing * 15), y: 0, z: 0),
-                                gravity: .zero, quat: .zero)
+            Self.sample(UInt32(index), at: Double(index) / 100, claps: claps ? clapTimes : [], strokes: Self.strokeTimes)
         }
         watchFolder = Self.temporary()
         let writer = try MotionChunkWriter(directory: watchFolder, sessionID: id, sampleRate: 100)
         try writer.append(samples)
+        manifest = try writer.finish()
+    }
+
+    private static func sample(_ seq: UInt32, at t: Double, claps: [Double], strokes: [Double]) -> MotionSample {
+        var acc = Vec3.zero
+        if claps.contains(where: { abs($0 - t) < 0.004 }) { acc.x = 5 }
+        let swing = strokes.map { exp(-pow((t - $0) / 0.05, 2)) }.max() ?? 0
+        return MotionSample(t: 5000 + t, seq: seq, acc: acc, gyro: Vec3(x: Float(swing * 15), y: 0, z: 0), gravity: .zero, quat: .zero)
+    }
+
+    /// The Watch goes on with the closed session: 30 s more from 170 s on. Nothing is sent yet.
+    mutating func goOn(strokes: [Double]) throws {
+        let writer = try MotionChunkWriter(resuming: watchFolder, sessionID: id, sampleRate: 100)
+        let first = writer.nextSeq
+        try writer.append((0..<3000).map { Self.sample(first + UInt32($0), at: 170 + Double($0) / 100, claps: [], strokes: strokes) })
         manifest = try writer.finish()
     }
 

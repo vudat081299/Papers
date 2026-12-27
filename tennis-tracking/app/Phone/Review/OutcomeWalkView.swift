@@ -22,9 +22,11 @@ struct OutcomeWalkView: View {
     @State private var ids: [String]?
     @State private var index = 0
     @State private var clip: ClipPlayer?
-    /// The answer over all sessions as it stood when the walk started.
+    /// All sessions as they were when the walk started, and the answer then and now.
+    @State private var sessions: [SessionRows] = []
+    @State private var before: MissReport?
     @State private var report: MissReport?
-    @State private var usableAtStart: Set<String> = []
+    @State private var hasUsable = false
     @Environment(\.dismiss) private var dismiss
 
     init(model: ReviewModel, purpose: Purpose) {
@@ -52,6 +54,7 @@ struct OutcomeWalkView: View {
         }
         .task { await begin() }
         .onChange(of: index) { show() }
+        .task(id: model.rows) { await count() }
         .onDisappear {
             clip?.close()
             clip = nil
@@ -119,15 +122,12 @@ struct OutcomeWalkView: View {
     }
 
     private var needText: String {
-        guard let report else { return " " }
+        guard let report, let before else { return " " }
         guard purpose == .forehands else { return "Kết quả lưu ngay khi bấm." }
-        guard !usableAtStart.isEmpty else {
+        guard hasUsable else {
             return "Các cú này chưa có vị trí trên sân, nên chỉ dùng cho tỷ lệ vào sân, chưa giúp trả lời “hỏng khi nào”."
         }
-        let done = model.rows.filter { usableAtStart.contains($0.eventID) && $0.outcome?.isMiss != nil }.count
-        let needed = max(0, OutcomeQueue.needed(report) - done)
-        if needed == 0 { return "Đã đủ cú để app tính câu trả lời “hỏng khi nào”. Xem ở mục Trả lời." }
-        return "Cần thêm ít nhất \(needed) cú thuận tay rõ kết quả thì app mới tính “hỏng khi nào”" + (report.verdict == .notEnough ? "." : " lần tiếp theo.")
+        return OutcomeQueue.note(report, before: before)
     }
 
     private func begin() async {
@@ -135,8 +135,18 @@ struct OutcomeWalkView: View {
         guard model.bundle != nil, ids == nil else { return }
         if clip == nil, let url = model.videoURL { clip = ClipPlayer(url: url) }
         start(purpose)
-        let sessions = await model.app.allRows()
-        report = await Self.compute(sessions)
+        let all = await model.app.allRows()
+        before = await Self.compute(all)
+        sessions = all
+        await count()
+    }
+
+    /// Again after every result, because each one can finish a session or tip the share of unclear ones.
+    private func count() async {
+        guard let place = sessions.firstIndex(where: { $0.info.sessionID == model.sessionID }) else { return }
+        sessions[place].rows = model.rows
+        let result = await Self.compute(sessions)
+        if !Task.isCancelled { report = result }
     }
 
     nonisolated private static func compute(_ sessions: [SessionRows]) async -> MissReport { MissAnalysis.run(sessions.flatMap(\.rows)) }
@@ -149,7 +159,7 @@ struct OutcomeWalkView: View {
         case .marked: queue = OutcomeQueue.open(model.rows, among: Set(model.items.filter(\.isMarked).map(\.id)))
         case .others: queue = OutcomeQueue.open(model.rows, among: Set(model.rows.map(\.eventID)))
         }
-        usableAtStart = Set(model.rows.filter { $0.outcome == nil && OutcomeQueue.countsForMisses($0) }.map(\.eventID))
+        hasUsable = model.rows.contains { $0.outcome == nil && OutcomeQueue.countsForMisses($0) }
         ids = queue
         index = 0
         show()
@@ -160,8 +170,15 @@ struct OutcomeWalkView: View {
     private func change(_ item: StrokeItem, to kind: StrokeKind?) {
         Task {
             if let kind { await model.setKind(kind, for: [item]) } else { await model.reject(item) }
+            guard model.error == nil else { return }
+            // Nothing is left of a stroke added by hand, so there is nothing to come back to.
+            if kind == nil, item.isAdded, let place = ids?.firstIndex(of: item.id) {
+                ids?.remove(at: place)
+                if place < index { index -= 1 } else { show() }
+                return
+            }
             // A volley renamed here still belongs to the marked strokes; a forehand walk has no more use for it.
-            if model.error == nil, purpose == .forehands || kind == nil { next() }
+            if purpose == .forehands || kind == nil { next() }
         }
     }
 

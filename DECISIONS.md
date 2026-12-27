@@ -43,6 +43,7 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Mất**: lỗi chỉ thấy khi chạy (tràn ngang, lỗi console) phụ thuộc vào việc có nhớ chạy `check.cjs`; commit ngoài Claude Code không qua hook;
   lỗi đã nằm trên `origin/main` không ai nhắc cho tới khi chạy lint không cờ.
 - **Xem lại khi**: lỗi hiển thị lọt lên trang nhiều lần.
+- Ngoại lệ: app của `tennis-tracking/` build và thử trên máy Mac của GitHub, vì không có cách nào khác.
 
 ## 6. Hidden Curriculum dạy tư duy, không dạy luật
 
@@ -67,3 +68,19 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: dữ liệu ghi bằng cảm biến khác dùng được cho Apple Watch mà không phải đoán hướng đeo; đeo lệch, đeo ngược vẫn nhận ra.
 - **Mất**: bỏ đi thông tin về hướng cổ tay; phải dạy lâu hơn.
 - **Xem lại khi**: có đủ cú ghi bằng chính Apple Watch để dạy riêng.
+
+## 9. Watch ở tay không cầm vợt có model riêng, hỏi mỗi 0.1 giây
+
+- **Chọn**: tay cầm vợt thì tìm đỉnh xoay rồi gọi tên; tay kia thì quét một model khác mỗi 0.1 giây và lấy chỗ chắc nhất. Tay kia không gọi vô-lê, không báo tốc độ vung.
+- **Phương án khác**: chỉ nhận đồng hồ ở tay cầm vợt; dạy một model chung cho hai tay.
+- **Được**: người quen đeo tay kia không phải đổi tay; tìm ra 88% số cú thay vì ghi “chưa rõ” hết.
+- **Mất**: hai cách tìm cú phải giữ khớp ở Swift và Python; điểm tay kia thấp hơn rõ.
+- **Xem lại khi**: có bản ghi hai tay bằng Apple Watch.
+
+## 10. “Tôi hỏng khi nào” chỉ tính ở các mốc 240, 480, 960 cú
+
+- **Chọn**: tính lại ở mốc, khoảng tin cậy chặt hơn 95%, chỉ gồm những buổi đã ghi kết quả gần đủ.
+- **Phương án khác**: tính lại sau mỗi buổi; một lần duy nhất rồi thôi.
+- **Được**: chừng 5–6% người chơi thấy một kết luận sai qua bốn mốc, thay vì khoảng 20% nếu xem lại sau từng buổi (mô phỏng).
+- **Mất**: phải chờ lâu hơn giữa hai lần trả lời; khác biệt nhỏ cần nhiều cú hơn mới thấy.
+- **Xem lại khi**: có vài chục người dùng thật để đo hiệu ứng thường lớn chừng nào.
