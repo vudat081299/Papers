@@ -79,6 +79,15 @@ for page in PAGES:
         poultry = [g['n'] for g in r['ing'] if re.match(r'(Gà|Đùi gà|Ức gà|Cánh|Ngan|Vịt)', g['n']) and g['u'] == 'g']
         if poultry and not any('74 °C' in s for _, s in texts(r)) and not any(s['m'] >= 40 for s in r['steps']):
             err(page, i, f'món gia cầm chưa ghi 74 °C: {poultry[0]}')
+        ground = [g['n'] for g in r['ing'] if re.search(r'xay|[Gg]iò sống', g['n']) and re.search(r'[Tt]hịt|[Gg]iò', g['n']) and g['u'] == 'g']
+        if ground and any(re.search(r'nặn|cuốn|cuộn|[Nn]hồi|hấp|Đổ hỗn hợp|dàn phẳng', s['d']) for s in r['steps']) and r['cat'] not in ('canh', 'jjigae', 'pasta', 'bap') and not any('71 °C' in s for _, s in texts(r)):
+            err(page, i, f'thịt xay vo viên, nhồi, cuốn mà chưa ghi 71 °C: {ground[0]}')
+        if r.get('dips') and re.search('[Kk]hông cần chấm', r.get('with', '')): err(page, i, 'có dips mà with ghi không cần chấm')
+        # đồng hồ của một bước lấy r trước m: bước vừa nấu lâu vừa chờ thì phải tách đôi
+        for n, s in enumerate(r['steps'], 1):
+            if 0 < s.get('r', 0) <= 180 and s['m'] >= 20 and re.search('Lò [0-9]|Liu riu', s.get('heat', '')): err(page, i, f'bước {n}: nấu {s["m"]} phút và chờ {s["r"]} phút trong một bước, đồng hồ sẽ chỉ hẹn phần chờ')
+        lon = [s for _, s in texts(r) if re.search('[Ll]uộc nguyên lon', s) and 'Đừng' not in s]
+        if lon: err(page, i, 'luộc lon chưa mở')
         raw = [s for _, s in texts(r) if re.search('trứng sống|chưa chín hẳn|lòng đỏ (còn|vẫn) (lỏng|chảy|rung)', s)]
         if raw and not any('thai phụ' in s.lower() for _, s in texts(r)): err(page, i, 'có trứng chưa chín mà chưa có lời dặn người cần tránh')
     for c in d['combos']:

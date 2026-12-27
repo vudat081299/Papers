@@ -1,0 +1,5791 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "id": "top",
+   "eyebrow": [
+    "Music",
+    "Self-study guide"
+   ],
+   "title": "Jazz Piano Theory",
+   "vi": "Nhạc lý, đệm hát, cảm âm, cổ điển và jazz, nghe được ngay trong trang",
+   "lead": "Đi từ 12 nốt tới chỗ biến một bài pop thành jazz. **Đọc một ý, bấm nghe, rồi chơi lại trên đàn.**",
+   "meta": {
+    "readtime": true,
+    "items": [
+     "6 phần, có luyện tai và phòng tập"
+    ]
+   }
+  },
+  {
+   "type": "tldr",
+   "big": "Âm nhạc phần lớn là **căng rồi nhả**. Hợp âm, nhịp và câu solo đều là cách tạo ra và giải quyết sức căng ấy.",
+   "items": [
+    "**Bốn hợp âm I, IV, V, vi** đủ đệm rất nhiều bài. Học theo số La Mã thì chuyển giọng nào cũng được.",
+    "**Bậc 3 và bậc 7** cho biết hợp âm là gì. Jazz giữ hai nốt này, thêm màu, và thường bỏ gốc.",
+    "**Nối mượt:** mỗi ngón đi quãng ngắn nhất tới hợp âm sau.",
+    "**Ngẫu hứng:** nhịp trước, nốt sau. Vốn câu cộng nốt đích, không phải chơi bừa."
+   ]
+  },
+  {
+   "type": "mount",
+   "name": "index",
+   "label": "Sections by part",
+   "attrs": {
+    "style": "--k-index-reserve: 870px; --k-index-reserve-narrow: 285px"
+   }
+  },
+  {
+   "type": "part",
+   "id": "part-basics",
+   "title": "Music theory basics",
+   "desc": "Nốt, nhịp, quãng, gam, hợp âm, cách nối và cách kết câu. Mọi phần sau đều dùng lại phần này. Mục sau dựa vào mục trước, nên hãy đi theo thứ tự.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-basics",
+     "title": "Notes, keys and staff",
+     "blocks": [
+      "**Chỉ có 12 nốt.** Sau nốt thứ 12, mọi thứ lặp lại, cao hơn hoặc thấp hơn một [[octave|quãng tám]]. Bảy phím trắng là C D E F G A B, tức Đô Rê Mi Fa Sol La Si. Năm phím đen là các nốt thăng (♯) và giáng (♭).",
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note",
+       "blocks": [
+        "Giữa **E–F** và **B–C** không có phím đen: hai cặp này cách nhau đúng nửa cung. Nhìn cụm 2 và cụm 3 phím đen là biết mình đang ở đâu."
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-piano",
+       "title": "Playable piano",
+       "goal": "Nối ba thứ với nhau: phím, tên nốt, vị trí trên khuông.",
+       "texts": {},
+       "caption": "Bấm phím bằng chuột, ngón tay, hoặc gõ A S D F G H J K (phím trắng) và W E T Y U (phím đen). **Để ý:** C4, tức Đô giữa, nằm trên một dòng kẻ phụ giữa hai khuông.",
+       "alt": "Bàn phím từ C4. Mỗi phím bấm hiện tên nốt, tên Đô Rê Mi, tần số và vị trí trên khuông kép."
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Treble clef, bass clef and ledger lines",
+       "blocks": [
+        "Khuông có 5 dòng và 4 khe, đếm từ dưới lên. Khoá cho biết một nốt mốc:",
+        {
+         "type": "ul",
+         "items": [
+          "**Khoá Sol** cuộn quanh dòng 2: dòng đó là **G4**. Thường cho tay phải.",
+          "**Khoá Fa** có hai chấm kẹp dòng 4: dòng đó là **F3**. Thường cho tay trái."
+         ]
+        },
+        "Nốt nằm ngoài 5 dòng viết trên **dòng kẻ phụ**. Đô giữa cách cả hai khuông đúng một dòng kẻ phụ."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-groove",
+     "title": "Pulse, meter and backbeat",
+     "blocks": [
+      "Gõ tay theo nhạc mà thấy rối thường vì chưa bám được ba thứ, theo thứ tự này: [[pulse]], [[subdivision]], [[backbeat]].",
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Pulse",
+         "nhịp đều bạn gật đầu theo được. Tìm và bám nó trước."
+        ],
+        [
+         "Meter",
+         "các phách gom thành ô nhịp; phách đầu ô mạnh nhất."
+        ],
+        [
+         "Subdivision",
+         "lưới nhỏ giữa hai phách: chia đôi (1 và 2 và) hoặc chia tư (1 e và a)."
+        ],
+        [
+         "Backbeat",
+         "tiếng snare ở phách 2 và 4, tạo lực đẩy của pop và rock."
+        ]
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "meter",
+       "text": "Meter: where is beat one?"
+      },
+      {
+       "type": "viz",
+       "id": "viz-meter",
+       "title": "Three meters",
+       "goal": "Nghe ra phách 1 của từng loại nhịp.",
+       "texts": {
+        "44": "Bốn phách một ô. Phần lớn pop, rock, jazz.",
+        "34": "Ba phách một ô: mạnh, nhẹ, nhẹ. Nhịp valse.",
+        "68": "Sáu móc đơn, nghe thành hai phách lớn, mỗi phách chia ba. Tempo ở đây đếm theo phách lớn."
+       },
+       "caption": "Bấm một nhịp để nghe; thanh trượt đổi tốc độ. **Để ý:** 4/4 và 3/4 có một cú nặng mỗi ô, 6/8 có hai cú nặng, mỗi cú kéo theo ba nốt nhỏ.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**4/4:** Bốn phách một ô. Phần lớn pop, rock, jazz.",
+          "**3/4:** Ba phách một ô: mạnh, nhẹ, nhẹ. Nhịp valse.",
+          "**6/8:** Sáu móc đơn, nghe thành hai phách lớn, mỗi phách chia ba. Tempo ở đây đếm theo phách lớn."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Copying the whole drum pattern",
+       "blocks": [
+        "Nghe trống rồi cố gõ lại cả cụm thì dễ quá tải. Bỏ hết, chỉ gõ phách 1. Vững rồi mới thêm phách 2, 3, 4, rồi mới thêm mốc “và”."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "backbeat",
+       "text": "Backbeat: clap on two and four"
+      },
+      {
+       "type": "viz",
+       "id": "viz-clap",
+       "title": "Same beat, two clap placements",
+       "goal": "Thấy một cú vỗ đổi chỗ làm cả bài đổi cảm giác.",
+       "texts": {
+        "one": "Vỗ trùng phách mạnh: vuông, nặng.",
+        "two": "Vỗ đúng chỗ của snare: đây là backbeat."
+       },
+       "caption": "Kick và hi-hat giữ nguyên, chỉ đổi chỗ vỗ tay. **Để ý:** vỗ 2 và 4 làm bài nhún, vỗ 1 và 3 nghe vuông như hành khúc.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Clap on 1 and 3:** Vỗ trùng phách mạnh: vuông, nặng.",
+          "**Clap on 2 and 4:** Vỗ đúng chỗ của snare: đây là backbeat."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "tap-test",
+       "text": "Tap along and measure yourself"
+      },
+      {
+       "type": "viz",
+       "id": "viz-tap",
+       "title": "Tap trainer",
+       "goal": "Biết mình gõ sớm hay trễ bao nhiêu mili giây.",
+       "texts": {
+        "read": "Trung bình gần 0 và độ rộng nhỏ là gõ chắc. Trung bình lệch đều một phía thì dễ sửa hơn là gõ lúc sớm lúc trễ."
+       },
+       "caption": "Bật tiếng máy rồi chạm ô lớn hoặc nhấn phím cách. **Để ý:** số Average cho biết bạn thường sớm hay trễ; Spread cho biết bạn gõ đều tới đâu. Loa Bluetooth có độ trễ riêng, nên đo bằng loa máy hoặc tai nghe dây.",
+       "alt": "Mỗi cú gõ hiện thành một chấm trên trục −200 đến +200 ms. Vùng tô nhạt là sai số trong 45 ms."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-notation",
+     "title": "Reading rhythm",
+     "blocks": [
+      "Hình nốt không nói cao độ. Nó nói **nốt kéo dài mấy phách**, và mỗi hình dài gấp đôi hình kế tiếp.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Value",
+        "Looks like",
+        "Beats in 4/4"
+       ],
+       "rows": [
+        [
+         "**Whole** (nốt tròn)",
+         "vòng rỗng, không đuôi",
+         "4"
+        ],
+        [
+         "**Half** (nốt trắng)",
+         "vòng rỗng, có đuôi",
+         "2"
+        ],
+        [
+         "**Quarter** (nốt đen)",
+         "đầu đặc, có đuôi",
+         "1"
+        ],
+        [
+         "**Eighth** (móc đơn)",
+         "đầu đặc, đuôi, 1 móc",
+         "0.5"
+        ],
+        [
+         "**Sixteenth** (móc kép)",
+         "đầu đặc, đuôi, 2 móc",
+         "0.25"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ],
+       "num": [
+        2
+       ]
+      },
+      "Mỗi hình nốt có một **dấu lặng** cùng độ dài. Im lặng cũng được đếm phách; bỏ qua dấu lặng thì đúng nốt vẫn sai nhịp.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Symbol",
+        "Looks like",
+        "What it does",
+        "In 4/4"
+       ],
+       "rows": [
+        [
+         "**Dot** (chấm dôi)",
+         "một chấm sau đầu nốt",
+         "cộng thêm một nửa giá trị của nốt",
+         "đen chấm = 1 + 0.5 = 1.5 phách"
+        ],
+        [
+         "**Tie** (dấu nối)",
+         "vòng cung nối hai nốt cùng cao độ",
+         "gộp thành một tiếng dài, không bấm lại",
+         "đen nối đen = 2 phách"
+        ],
+        [
+         "**Triplet** (chùm ba)",
+         "số 3 trên nhóm nốt",
+         "xếp 3 nốt vào chỗ của 2",
+         "ba móc đơn chùm ba = 1 phách"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Tie or slur?",
+       "blocks": [
+        "Cùng là một vòng cung. **Dấu nối** nối hai nốt cùng cao độ và cộng độ dài. **Dấu luyến** trùm các nốt khác cao độ và chỉ bảo bạn chơi liền tiếng. Nhìn cao độ ở hai đầu cung là phân biệt được."
+       ]
+      },
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Syncopation",
+         "**đảo phách**: đặt nốt vào chỗ yếu rồi ngân qua phách mạnh. Tai chờ một cú mà không có, nên thấy bị đẩy tới."
+        ],
+        [
+         "Pickup",
+         "**nhịp lấy đà**: bài bắt đầu ở cuối ô trước phách 1, nên ô đầu thiếu phách."
+        ]
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-rhythm",
+       "title": "Rhythm reader",
+       "goal": "Thấy nốt rơi vào đâu so với tiếng máy.",
+       "texts": {
+        "q": "Bốn nốt đen, mỗi nốt đúng một tiếng máy.",
+        "h": "Mỗi nốt trắng giữ qua hai tiếng máy.",
+        "w": "Bấm một lần, đếm bốn phách.",
+        "e": "Đếm “1 và 2 và 3 và 4 và”.",
+        "s": "Hai phách đầu là móc kép: “1 e và a, 2 e và a”. Sau đó thưa dần.",
+        "d": "Đen chấm rồi móc đơn: nốt ngắn rơi vào mốc “và”.",
+        "r": "Nốt, lặng, nốt, lặng. Tiếng máy vẫn chạy trong lúc im.",
+        "t": "Nốt giữa là hai nốt đen nối lại: bấm một lần, ngân 2 phách.",
+        "3": "Mỗi phách chia ba: “1 la li 2 la li”.",
+        "y": "Nốt thứ hai vào ở “và” của phách 1 rồi ngân qua phách 2.",
+        "p": "Một nốt vào ở phách 4, trước phách 1 của ô đầy."
+       },
+       "caption": "Mỗi mục có tiếng máy đếm vào rồi tới mẫu. Khối màu là nốt, khung nét đứt là lặng. **Để ý:** nốt nằm giữa hai vạch là nốt rơi vào mốc “và”.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Quarters:** Bốn nốt đen, mỗi nốt đúng một tiếng máy.",
+          "**Halves:** Mỗi nốt trắng giữ qua hai tiếng máy.",
+          "**Whole:** Bấm một lần, đếm bốn phách.",
+          "**Eighths:** Đếm “1 và 2 và 3 và 4 và”.",
+          "**Sixteenths:** Hai phách đầu là móc kép: “1 e và a, 2 e và a”. Sau đó thưa dần.",
+          "**Dotted:** Đen chấm rồi móc đơn: nốt ngắn rơi vào mốc “và”.",
+          "**Rests:** Nốt, lặng, nốt, lặng. Tiếng máy vẫn chạy trong lúc im.",
+          "**Tie:** Nốt giữa là hai nốt đen nối lại: bấm một lần, ngân 2 phách.",
+          "**Triplets:** Mỗi phách chia ba: “1 la li 2 la li”.",
+          "**Syncopation:** Nốt thứ hai vào ở “và” của phách 1 rồi ngân qua phách 2.",
+          "**Pickup:** Một nốt vào ở phách 4, trước phách 1 của ô đầy."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Count out loud first",
+       "blocks": [
+        "Vấp một ô nhịp thì đừng dò lại từng nốt. Đọc lưới ra miệng, vỗ tay theo, rồi mới đặt tay lên đàn."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-interval",
+     "title": "Intervals",
+     "blocks": [
+      "Khoảng cách giữa hai nốt là [[interval|quãng]]. Đơn vị đo là [[semitone|nửa cung]]: hai phím sát nhau, trắng hay đen. Quãng vừa xây nên hợp âm, vừa là thứ tai bạn nhận ra khi nghe.",
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Number",
+         "đếm **tên nốt**, tính cả hai đầu: C→E qua C, D, E là quãng 3."
+        ],
+        [
+         "Quality",
+         "đếm **nửa cung**: C→E là 4 nửa cung nên là 3 trưởng, C→E♭ là 3 nửa cung nên là 3 thứ."
+        ]
+       ]
+      },
+      "Vì vậy cùng 6 nửa cung có hai tên: C→F♯ là 4 tăng (qua 4 tên nốt), C→G♭ là 5 giảm (qua 5 tên).",
+      {
+       "type": "viz",
+       "id": "viz-intervals",
+       "title": "Interval explorer",
+       "goal": "Gắn mỗi quãng với một cảm giác và một khoảng cách trên phím.",
+       "texts": {
+        "m2": "1 nửa cung. Chói, cọ xát: nhạc phim kinh dị hay dùng.",
+        "M2": "2 nửa cung. Một bước liền, sáng.",
+        "m3": "3 nửa cung. Tối và buồn; làm nên hợp âm thứ.",
+        "M3": "4 nửa cung. Mở và vui; làm nên hợp âm trưởng.",
+        "P4": "5 nửa cung. Trang trọng, hơi treo.",
+        "TT": "6 nửa cung. Viết C–F♯ là 4 tăng, viết C–G♭ là 5 giảm; cùng một phím. Căng và chông chênh.",
+        "P5": "7 nửa cung. Rỗng, vững.",
+        "m6": "8 nửa cung. U sầu. Đảo của 3 trưởng.",
+        "M6": "9 nửa cung. Ấm, hoài niệm. Đảo của 3 thứ.",
+        "m7": "10 nửa cung. Chất blues, chất hợp âm át.",
+        "M7": "11 nửa cung. Gần chạm quãng tám mà hụt nửa cung.",
+        "P8": "12 nửa cung. Cùng tên nốt, cao gấp đôi tần số."
+       },
+       "caption": "Chọn quãng; đổi giữa lần lượt và cùng lúc. **Để ý:** chơi cùng lúc, quãng 2, tritone và quãng 7 nghe căng; quãng 3, 5, 6, 8 nghe yên.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Minor 2nd:** 1 nửa cung. Chói, cọ xát: nhạc phim kinh dị hay dùng.",
+          "**Major 2nd:** 2 nửa cung. Một bước liền, sáng.",
+          "**Minor 3rd:** 3 nửa cung. Tối và buồn; làm nên hợp âm thứ.",
+          "**Major 3rd:** 4 nửa cung. Mở và vui; làm nên hợp âm trưởng.",
+          "**Perfect 4th:** 5 nửa cung. Trang trọng, hơi treo.",
+          "**Tritone:** 6 nửa cung. Viết C–F♯ là 4 tăng, viết C–G♭ là 5 giảm; cùng một phím. Căng và chông chênh.",
+          "**Perfect 5th:** 7 nửa cung. Rỗng, vững.",
+          "**Minor 6th:** 8 nửa cung. U sầu. Đảo của 3 trưởng.",
+          "**Major 6th:** 9 nửa cung. Ấm, hoài niệm. Đảo của 3 thứ.",
+          "**Minor 7th:** 10 nửa cung. Chất blues, chất hợp âm át.",
+          "**Major 7th:** 11 nửa cung. Gần chạm quãng tám mà hụt nửa cung.",
+          "**Octave:** 12 nửa cung. Cùng tên nốt, cao gấp đôi tần số."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Interval",
+        "Semitones",
+        "Sound",
+        "Tune to remember it"
+       ],
+       "rows": [
+        [
+         "**Unison** (1 đúng)",
+         "0",
+         "thuận tuyệt đối",
+         "cùng một nốt"
+        ],
+        [
+         "**Minor 2nd** (2 thứ)",
+         "1",
+         "nghịch mạnh",
+         "“Jaws”"
+        ],
+        [
+         "**Major 2nd** (2 trưởng)",
+         "2",
+         "nghịch nhẹ",
+         "“Happy Birthday”, nốt 2→3"
+        ],
+        [
+         "**Minor 3rd** (3 thứ)",
+         "3",
+         "thuận mềm",
+         "“Greensleeves”"
+        ],
+        [
+         "**Major 3rd** (3 trưởng)",
+         "4",
+         "thuận mềm",
+         "“Oh When the Saints”"
+        ],
+        [
+         "**Perfect 4th** (4 đúng)",
+         "5",
+         "tuỳ ngữ cảnh",
+         "“Here Comes the Bride”"
+        ],
+        [
+         "**Tritone** (4 tăng, 5 giảm)",
+         "6",
+         "nghịch mạnh",
+         "“The Simpsons”, 2 nốt đầu"
+        ],
+        [
+         "**Perfect 5th** (5 đúng)",
+         "7",
+         "thuận cứng",
+         "“Twinkle Twinkle”, nốt 2→3"
+        ],
+        [
+         "**Minor 6th** (6 thứ)",
+         "8",
+         "thuận mềm",
+         "“The Entertainer”, nốt 3→4"
+        ],
+        [
+         "**Major 6th** (6 trưởng)",
+         "9",
+         "thuận mềm",
+         "“My Bonnie”, 2 nốt đầu"
+        ],
+        [
+         "**Minor 7th** (7 thứ)",
+         "10",
+         "nghịch nhẹ",
+         "“Somewhere” (*West Side Story*)"
+        ],
+        [
+         "**Major 7th** (7 trưởng)",
+         "11",
+         "nghịch",
+         "hụt quãng tám nửa cung"
+        ],
+        [
+         "**Octave** (8 đúng)",
+         "12",
+         "thuận tuyệt đối",
+         "“Over the Rainbow”, 2 nốt đầu"
+        ]
+       ],
+       "variants": [
+        "compact"
+       ],
+       "num": [
+        1
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Consonant is not “good”",
+       "blocks": [
+        "**Thuận** nghe yên, tự đứng được. **Nghịch** nghe căng, muốn đi tiếp. Nhạc cần cả hai: nghịch tạo lực, thuận là chỗ nghỉ. Jazz dùng nhiều nghịch hơn và để nó treo lâu hơn."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "interval-inversion",
+       "text": "Turn an interval upside down"
+      },
+      "Đưa nốt dưới lên một quãng tám, quãng mới tuân theo một luật gọn:",
+      {
+       "type": "formula",
+       "label": "Interval inversion",
+       "tex": [
+        "n+n^{\\prime}=9",
+        "s+s^{\\prime}=12"
+       ],
+       "legend": [
+        [
+         "$n,\\ n^{\\prime}$",
+         "số quãng trước và sau khi đảo"
+        ],
+        [
+         "$s,\\ s^{\\prime}$",
+         "số nửa cung trước và sau khi đảo"
+        ]
+       ],
+       "say": "Trưởng đổi thành thứ, tăng đổi thành giảm, đúng vẫn là đúng."
+      },
+      "Ví dụ: 3 trưởng (4 nửa cung) đảo thành 6 thứ (8 nửa cung), vì 3 + 6 = 9 và 4 + 8 = 12. Thuộc sáu quãng nhỏ là suy ra phần còn lại. Tritone đảo ra chính nó (6 + 6 = 12); [tritone substitution](#s-reharm) dựa vào điều này."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-scale",
+     "title": "Scales, keys and the circle of fifths",
+     "blocks": [
+      "Một **gam** là bộ nốt xếp theo một công thức khoảng cách. Một **giọng** là khi bài nhạc dùng bộ nốt đó và coi một nốt là nhà ([[tonic|chủ âm]]).",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Scale",
+        "Steps",
+        "From C"
+       ],
+       "rows": [
+        [
+         "**Major** (trưởng)",
+         "1 – 1 – ½ – 1 – 1 – 1 – ½",
+         "C D E F G A B C"
+        ],
+        [
+         "**Natural minor** (thứ tự nhiên)",
+         "1 – ½ – 1 – 1 – ½ – 1 – 1",
+         "C D E♭ F G A♭ B♭ C"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ],
+       "caption": "1 là nguyên cung (2 nửa cung), ½ là nửa cung."
+      },
+      "Vòng bậc 5 xếp 12 giọng theo họ hàng: hai giọng cạnh nhau chỉ khác một nốt.",
+      {
+       "type": "viz",
+       "id": "viz-fifths",
+       "title": "Circle of fifths",
+       "goal": "Thấy vì sao giọng cạnh nhau nghe gần nhau.",
+       "texts": {},
+       "caption": "Bấm một ô để nghe gam. Vòng ngoài là giọng trưởng, vòng trong là giọng thứ song song. **Để ý:** đi một bước theo chiều kim đồng hồ là lên quãng 5 và thêm một dấu thăng, hoặc bớt một dấu giáng. Vòng ii–V–I đi ngược chiều.",
+       "alt": "Theo chiều kim đồng hồ từ đỉnh: C, G, D, A, E, B, F♯, D♭, A♭, E♭, B♭, F. Số dấu hoá: 0; 1 đến 6 thăng; rồi 5, 4, 3, 2, 1 giáng."
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Where do key signatures come from?",
+       "blocks": [
+        "Bắt đầu từ G mà chỉ dùng phím trắng thì nửa cung rơi sai chỗ. Nâng F thành **F♯** thì công thức gam trưởng khớp lại: G A B C D E F♯ G. Vì vậy Sol trưởng có một dấu thăng. Mỗi bước quãng 5 tiếp theo thêm đúng một dấu."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-minor",
+     "title": "Three minor scales",
+     "blocks": [
+      "Gam thứ có ba dạng. Chúng là **một bài toán và hai lời giải**.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Scale",
+        "Degrees",
+        "Semitones",
+        "From A"
+       ],
+       "rows": [
+        [
+         "**Natural** (tự nhiên)",
+         "1 2 ♭3 4 5 ♭6 ♭7",
+         "0 2 3 5 7 8 10",
+         "A B C D E F G"
+        ],
+        [
+         "**Harmonic** (hoà thanh)",
+         "1 2 ♭3 4 5 ♭6 7",
+         "0 2 3 5 7 8 11",
+         "A B C D E F G♯"
+        ],
+        [
+         "**Melodic** (giai điệu)",
+         "1 2 ♭3 4 5 6 7",
+         "0 2 3 5 7 9 11",
+         "A B C D E F♯ G♯"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "**Bài toán.** Ở gam trưởng, bậc 7 nằm ngay dưới chủ âm nửa cung. Nốt này gọi là [[leading-tone|nốt dẫn]], nó kéo tai về nhà. Gam La thứ tự nhiên có bậc 7 là G, cách A nguyên cung, nên lực kéo yếu đi. Hợp âm bậc V thành Em, một hợp âm thứ.",
+      "**Lời giải 1, hoà thanh.** Nâng G thành G♯. Hợp âm bậc V thành E hoặc **E7**. Vì thế nhạc giọng La thứ thường kết bằng E7 → Am. Cái giá là khoảng nhảy 3 nửa cung giữa F và G♯, có màu riêng nhưng khó hát.",
+      "**Lời giải 2, giai điệu.** Nâng cả F lẫn G khi đi lên để lấp khoảng nhảy. Nhạc cổ điển thường hạ lại khi đi xuống; jazz giữ nguyên cả hai chiều.",
+      {
+       "type": "viz",
+       "id": "viz-minor",
+       "title": "Three minors and two endings",
+       "goal": "Nghe một nốt G♯ làm câu nhạc đóng lại.",
+       "texts": {
+        "nat": "A B C D E F G. Bậc 7 cách chủ âm nguyên cung.",
+        "har": "A B C D E F G♯. Có nốt dẫn; bước F → G♯ là 3 nửa cung.",
+        "mel": "A B C D E F♯ G♯. Khoảng nhảy đã được lấp.",
+        "em": "G tự nhiên: kết mềm, như chưa hết câu.",
+        "e7": "G♯ nhích nửa cung lên A: câu đóng lại dứt khoát."
+       },
+       "caption": "Ba mục đầu chạy gam từ A. Hai mục cuối là cùng một câu, chỉ khác G và G♯. **Để ý:** hợp âm thứ ba, nốt trên cùng.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Natural:** A B C D E F G. Bậc 7 cách chủ âm nguyên cung.",
+          "**Harmonic:** A B C D E F G♯. Có nốt dẫn; bước F → G♯ là 3 nửa cung.",
+          "**Melodic:** A B C D E F♯ G♯. Khoảng nhảy đã được lấp.",
+          "**Em7 → Am:** G tự nhiên: kết mềm, như chưa hết câu.",
+          "**E7 → Am:** G♯ nhích nửa cung lên A: câu đóng lại dứt khoát."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip",
+       "blocks": [
+        "Dò một bài buồn mà gặp hợp âm trưởng hoặc 7 ở bậc V (E7 trong Am, A7 trong Dm, B7 trong Em) thì đừng nghĩ mình nghe nhầm. Nó đến từ gam thứ hoà thanh và rất phổ biến."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-pent",
+     "title": "Pentatonic and blues scales",
+     "blocks": [
+      "Lấy Đô trưởng, bỏ F và B. Còn lại **C D E G A**: gam [[pentatonic|ngũ cung]] trưởng. Năm nốt này không có cặp nào cách nhau nửa cung, mà nửa cung là nguồn của phần lớn cú chỏi. Vì thế gõ nốt nào trên hợp âm C cũng khó sai.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Scale",
+        "Semitones",
+        "From C"
+       ],
+       "rows": [
+        [
+         "**Major pentatonic**",
+         "0 2 4 7 9",
+         "C D E G A"
+        ],
+        [
+         "**Minor pentatonic**",
+         "0 3 5 7 10",
+         "C E♭ F G B♭"
+        ],
+        [
+         "**Blues**",
+         "0 3 5 6 7 10",
+         "C E♭ F G♭ G B♭"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      "La ngũ cung thứ (A C D E G) và Đô ngũ cung trưởng (C D E G A) là cùng năm nốt, chỉ khác nốt làm nhà. Học một thế tay là dùng được cho cả hai.",
+      "**Blue note** là nốt ♭5 thêm vào, cùng với ♭3 và ♭7 khi đứng trên hợp âm trưởng. Nó chỏi có chủ ý. Lướt qua nó để tới nốt kế, đừng dừng lâu.",
+      {
+       "type": "viz",
+       "id": "viz-pentatonic",
+       "title": "Scales over a C7 chord",
+       "goal": "So độ yên và độ gợn của từng gam trên cùng một nền.",
+       "texts": {
+        "maj": "Trong gam không có hai nốt nào cách nửa cung, nên khó nghe chỏi.",
+        "min": "Màu tối, chất rock và blues: E♭ cọ với E của hợp âm.",
+        "blu": "Thêm ♭5 làm nốt lướt giữa F và G.",
+        "mix": "Đủ bảy nốt, nhiều màu hơn, nhưng F cách E nửa cung nên hơi gợn."
+       },
+       "caption": "Phím nhạt là nền C7 đang ngân, phím đậm là gam. **Để ý:** nốt F của mixolydian gợn trên E, còn ngũ cung trưởng đã bỏ F.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Major pentatonic:** Trong gam không có hai nốt nào cách nửa cung, nên khó nghe chỏi.",
+          "**Minor pentatonic:** Màu tối, chất rock và blues: E♭ cọ với E của hợp âm.",
+          "**Blues:** Thêm ♭5 làm nốt lướt giữa F và G.",
+          "**Mixolydian:** Đủ bảy nốt, nhiều màu hơn, nhưng F cách E nửa cung nên hơi gợn."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Safe but vague",
+       "blocks": [
+        "Chạy ngũ cung suốt vòng ii–V–I thì câu nào nghe cũng như nhau, vì nó không chỉ ra hợp âm nào đang chạy. Bước tiếp theo là nhắm vào bậc 3 và bậc 7: xem [Guide tones](#s-guide)."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-chord",
+     "title": "Chords, from triads to jazz",
+     "blocks": [
+      "Hợp âm chuẩn được chồng bằng quãng 3: lấy một nốt, bỏ một nốt. Hai tầng quãng 3 cho [[triad]] (bậc 1, 3, 5). Thêm một tầng ra bậc **7**, và đây là bước làm hợp âm bắt đầu nghe ra jazz. Bậc 9, 11, 13 là bậc 2, 4, 6 ở quãng tám trên.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Triad",
+        "Semitones",
+        "From C"
+       ],
+       "rows": [
+        [
+         "**Major** (trưởng)",
+         "0 4 7",
+         "C E G"
+        ],
+        [
+         "**Minor** (thứ)",
+         "0 3 7",
+         "C E♭ G"
+        ],
+        [
+         "**Diminished** (giảm)",
+         "0 3 6",
+         "C E♭ G♭"
+        ],
+        [
+         "**Augmented** (tăng)",
+         "0 4 8",
+         "C E G♯"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-chords",
+       "title": "Chord types from C",
+       "goal": "Nghe từng nốt thêm vào đổi màu hợp âm ra sao.",
+       "texts": {
+        "C": "Trưởng: sáng, ổn định.",
+        "Cm": "Thứ: hạ bậc 3 nửa cung.",
+        "Cdim": "Giảm: hai quãng 3 thứ chồng nhau, chật và căng.",
+        "Caug": "Tăng: hai quãng 3 trưởng chồng nhau, lơ lửng.",
+        "Csus4": "Treo: bậc 4 thay bậc 3, nên không trưởng cũng không thứ.",
+        "Cmaj7": "Trưởng thêm bậc 7 trưởng: êm, mơ màng.",
+        "C7": "Hợp âm át: bậc 7 thứ tạo tritone với bậc 3, muốn giải quyết.",
+        "Cm7": "Thứ 7: tối nhưng mềm.",
+        "Cm7b5": "Nửa giảm: ii của giọng thứ.",
+        "Cmaj9": "Thêm bậc 9: màu dày hơn, vẫn êm.",
+        "C13": "Át có bậc 9 và 13. Người chơi thường bỏ bậc 5 cho đỡ dày."
+       },
+       "caption": "Chọn hợp âm, đổi giữa chặn và rải. **Để ý:** nghe lần lượt C, Cmaj7, Cmaj9 để thấy màu dày dần.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**C:** Trưởng: sáng, ổn định.",
+          "**Cm:** Thứ: hạ bậc 3 nửa cung.",
+          "**Cdim:** Giảm: hai quãng 3 thứ chồng nhau, chật và căng.",
+          "**Caug:** Tăng: hai quãng 3 trưởng chồng nhau, lơ lửng.",
+          "**Csus4:** Treo: bậc 4 thay bậc 3, nên không trưởng cũng không thứ.",
+          "**Cmaj7:** Trưởng thêm bậc 7 trưởng: êm, mơ màng.",
+          "**C7:** Hợp âm át: bậc 7 thứ tạo tritone với bậc 3, muốn giải quyết.",
+          "**Cm7:** Thứ 7: tối nhưng mềm.",
+          "**Cm7♭5:** Nửa giảm: ii của giọng thứ.",
+          "**Cmaj9:** Thêm bậc 9: màu dày hơn, vẫn êm.",
+          "**C13:** Át có bậc 9 và 13. Người chơi thường bỏ bậc 5 cho đỡ dày."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Cmaj7 or C7?",
+       "blocks": [
+        "Khác nhau đúng một nốt. Cmaj7 có B (7 trưởng), nghe êm. C7 có B♭ (7 thứ), nghe căng và muốn về F. Chính loại C7 là [[dominant|hợp âm át]]."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-progression",
+     "title": "Chord function",
+     "blocks": [
+      "Mỗi bậc của gam sinh một hợp âm, đánh số La Mã: chữ hoa là trưởng, chữ thường là thứ. Nghĩ bằng số bậc thì thấy khung chung của các bài, dù ở giọng nào.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Degree",
+        "I",
+        "ii",
+        "iii",
+        "IV",
+        "V",
+        "vi",
+        "vii°"
+       ],
+       "rows": [
+        [
+         "**In C**",
+         "C",
+         "Dm",
+         "Em",
+         "F",
+         "G",
+         "Am",
+         "Bdim"
+        ]
+       ],
+       "variants": [
+        "compact"
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Function",
+        "Degrees",
+        "Feeling"
+       ],
+       "rows": [
+        [
+         "**Tonic** (chủ)",
+         "I, vi",
+         "ở nhà, ổn định"
+        ],
+        [
+         "**Subdominant** (hạ át)",
+         "ii, IV",
+         "rời nhà, đang đi"
+        ],
+        [
+         "**Dominant** (át)",
+         "V, vii°",
+         "căng, kéo về I"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      "Phần lớn vòng hoà thanh quen tai là một chuyến đi: nhà, đường đi, căng, về nhà. **ii–V–I** (Dm7 – G7 – Cmaj7) là câu cơ bản nhất của jazz.",
+      {
+       "type": "viz",
+       "id": "viz-progressions",
+       "title": "Four common progressions",
+       "goal": "Nghe ra lúc rời nhà và lúc về nhà.",
+       "texts": {
+        "pop": "C – G – Am – F: vòng bốn hợp âm của rất nhiều bài pop.",
+        "turn": "C – Am – Dm – G: vòng quay đầu, cũng là khung của [rhythm changes](#s-forms).",
+        "251": "Dm7 – G7 – Cmaj7: căng ở G7 rồi về nhà.",
+        "blues": "Đủ 12 ô: bốn ô C7, hai ô F7, hai ô C7, rồi G7 – F7 – C7 – G7."
+       },
+       "caption": "Hàng trên là tên hợp âm. **Để ý:** ii–V–I về tới nhà; hai vòng bốn hợp âm và blues dừng khi chưa về, để quay lại từ đầu.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**I–V–vi–IV:** C – G – Am – F: vòng bốn hợp âm của rất nhiều bài pop.",
+          "**I–vi–ii–V:** C – Am – Dm – G: vòng quay đầu, cũng là khung của [rhythm changes](#s-forms).",
+          "**ii–V–I:** Dm7 – G7 – Cmaj7: căng ở G7 rồi về nhà.",
+          "**12-bar blues:** Đủ 12 ô: bốn ô C7, hai ô F7, hai ô C7, rồi G7 – F7 – C7 – G7."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-cadence",
+     "title": "Cadences: how a phrase ends",
+     "blocks": [
+      "Hai hợp âm cuối của một câu gọi là [[cadence]]. Chúng quyết định người nghe thấy hết câu hay còn chờ.",
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Cadence giống dấu câu: kết trọn là dấu chấm, kết nửa là dấu phẩy, kết lừa là dấu ba chấm.",
+        "**Chỗ ví von không khớp:** dấu câu phải học mới biết, còn người quen nghe nhạc phương Tây cảm được cadence dù chưa học luật."
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Cadence",
+        "Move",
+        "Feeling",
+        "Where"
+       ],
+       "rows": [
+        [
+         "**Authentic** (kết trọn)",
+         "V → I",
+         "đóng cửa",
+         "cuối bài, cuối điệp khúc"
+        ],
+        [
+         "**Half** (kết nửa)",
+         "… → V",
+         "lửng, như câu hỏi",
+         "giữa đoạn, cuối 4 ô đầu"
+        ],
+        [
+         "**Plagal** (kết Amen)",
+         "IV → I",
+         "dịu, ấm",
+         "đuôi bài, thánh ca"
+        ],
+        [
+         "**Deceptive** (kết lừa)",
+         "V → vi",
+         "tưởng về nhà mà rẽ",
+         "kéo dài đoạn, trước điệp khúc cuối"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-cadences",
+       "title": "Four endings",
+       "goal": "Nghe câu nhạc đóng, treo, dịu, hoặc rẽ.",
+       "texts": {
+        "au": "G → C. Nốt dẫn B lên C, câu đóng hẳn.",
+        "ha": "Dừng ở G, câu còn treo.",
+        "pl": "F → C. Không có nốt dẫn nên hạ cánh êm.",
+        "de": "G → Am. Am chung C và E với hợp âm C nên nghe hợp lý, nhưng gốc là A nên chưa phải nhà."
+       },
+       "caption": "Hai hợp âm cuối là cadence. **Để ý:** sau khi dứt tiếng, tự hỏi mình có muốn nghe tiếp không.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Authentic:** G → C. Nốt dẫn B lên C, câu đóng hẳn.",
+          "**Half:** Dừng ở G, câu còn treo.",
+          "**Plagal:** F → C. Không có nốt dẫn nên hạ cánh êm.",
+          "**Deceptive:** G → Am. Am chung C và E với hợp âm C nên nghe hợp lý, nhưng gốc là A nên chưa phải nhà."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · A quick use",
+       "blocks": [
+        "Bốn ô đầu kết ở V, bốn ô sau kết về I: bạn có một cặp hỏi – đáp 8 ô. Muốn kéo dài điệp khúc, đổi lần kết I đầu tiên thành vi rồi chơi lại."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-inversion",
+     "title": "Inversions and voice leading",
+     "blocks": [
+      "Cùng một hợp âm xếp được nhiều kiểu, tuỳ nốt nào nằm dưới đáy. Đó là [[inversion|thể đảo]]. Chọn thể đảo khéo thì đổi hợp âm mà tay gần như không nhảy.",
+      {
+       "type": "viz",
+       "id": "viz-inversions",
+       "title": "Three positions of C",
+       "goal": "Thấy ba thế tay của cùng ba nốt.",
+       "texts": {
+        "root": "Gốc C ở đáy.",
+        "1": "Bậc 3 (E) ở đáy.",
+        "2": "Bậc 5 (G) ở đáy."
+       },
+       "caption": "**Để ý:** vẫn là C, E, G; chỉ nốt thấp nhất đổi.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Root position:** Gốc C ở đáy.",
+          "**1st inversion:** Bậc 3 (E) ở đáy.",
+          "**2nd inversion:** Bậc 5 (G) ở đáy."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "least-motion",
+       "text": "Move as little as possible"
+      },
+      "Khi nối hai hợp âm, giữ nốt chung và chỉ nhích những nốt buộc phải nhích. Đó là [[voice-leading|voice leading]].",
+      {
+       "type": "viz",
+       "id": "viz-voice-leading",
+       "title": "C – F – G – C, two ways",
+       "goal": "So quãng đường tay phải đi.",
+       "texts": {
+        "jump": "Cả bàn tay nhảy: tổng quãng đường ba ngón là 42 nửa cung.",
+        "near": "Mỗi ngón chỉ nhích: tổng quãng đường là 12 nửa cung."
+       },
+       "caption": "Đường nối cho thấy mỗi ngón đi bao xa. **Để ý:** cùng bốn hợp âm mà hai đường đi khác hẳn.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**All root position:** Cả bàn tay nhảy: tổng quãng đường ba ngón là 42 nửa cung.",
+          "**Nearest inversion:** Mỗi ngón chỉ nhích: tổng quãng đường là 12 nửa cung."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Three habits",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Nốt trên cùng là giai điệu thứ hai.** Giữ nó mượt để không cãi với giọng hát.",
+          "**Vùng dễ nghe** là quanh Đô giữa: thấp quá thì đục, cao quá thì chói.",
+          "**Có ca sĩ thì tránh chơi trùng nốt họ đang hát** suốt bài."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-modulation",
+     "title": "Modulation is not transposition",
+     "blocks": [
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Transpose"
+          },
+          "Đẩy **cả bài** lên hoặc xuống cùng một quãng, một lần, trước khi chơi. Người nghe thường không nhận ra."
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Modulate"
+          },
+          "Đổi nhà **giữa bài**, có chủ ý, và ở lại nhà mới. Người nghe cảm được một sự kiện."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Way",
+        "How",
+        "From C to G",
+        "Feeling"
+       ],
+       "rows": [
+        [
+         "**Pivot chord** (hợp âm cầu)",
+         "dùng một hợp âm có trong cả hai giọng",
+         "C – Am – D7 – G",
+         "mượt, khó thấy đường nối"
+        ],
+        [
+         "**Through the dominant**",
+         "chèn thẳng V7 của giọng đích",
+         "C – D7 – G",
+         "rõ ràng"
+        ],
+        [
+         "**Direct** (đẩy trực tiếp)",
+         "nhảy nguyên khối",
+         "C – D♭ (lên nửa cung)",
+         "thô, nhiều năng lượng"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Find a pivot fast",
+       "blocks": [
+        "Viết bảy hợp âm của giọng cũ và bảy hợp âm của giọng mới. Hợp âm nào có ở cả hai danh sách đều dùng làm cầu được. Cái nào là ii hoặc IV của giọng mới thì mượt nhất, vì sau nó là V rồi I."
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-modulation",
+       "title": "Four key changes",
+       "goal": "Phân biệt cách chuyển êm với cách đẩy thẳng.",
+       "texts": {
+        "piv": "Am là vi của C và là ii của G. Qua D7 thì tai đã ở nhà mới.",
+        "dom": "D7 là V7 của G. Không giấu gì, nhưng rõ và hiệu quả.",
+        "half": "Bốn hợp âm ở C, rồi y hệt ở D♭. Hay gặp ở điệp khúc cuối của nhạc pop.",
+        "whole": "Cùng cách, nhảy sang D: rõ hơn và cũng dễ lộ hơn."
+       },
+       "caption": "Hai mục đầu đi từ C sang G, hai mục sau đẩy cả câu lên. **Để ý:** hợp âm tô màu là chỗ đổi nhà.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Pivot chord:** Am là vi của C và là ii của G. Qua D7 thì tai đã ở nhà mới.",
+          "**Through D7:** D7 là V7 của G. Không giấu gì, nhưng rõ và hiệu quả.",
+          "**Up a half step:** Bốn hợp âm ở C, rồi y hệt ở D♭. Hay gặp ở điệp khúc cuối của nhạc pop.",
+          "**Up a whole step:** Cùng cách, nhảy sang D: rõ hơn và cũng dễ lộ hơn."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Borrowed or moved?",
+       "blocks": [
+        "Một hợp âm lạ đến rồi đi là **mượn**. Đổi giọng thật cần hai dấu hiệu: có cadence vào chủ âm mới, và bài ở lại giọng mới vài ô nhịp."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-form",
+     "title": "Phrase and form",
+     "blocks": [
+      "Nhạc chia thành **câu**, thường dài 4 ô. Hai câu ghép thành một **đoạn** 8 ô, hay ở quan hệ hỏi – đáp: câu 1 kết nửa ở V, câu 2 kết trọn về I. Hai câu thường mở đầu giống nhau, khác ở đuôi.",
+      {
+       "type": "viz",
+       "id": "viz-form",
+       "title": "An 8-bar period",
+       "goal": "Nghe câu hỏi rồi câu trả lời.",
+       "texts": {
+        "all": "Hai câu 4 ô, mở đầu giống nhau.",
+        "q": "Dừng ở G nên còn treo.",
+        "a": "Về C nên trọn vẹn."
+       },
+       "caption": "Mỗi ô là một hợp âm, giai điệu ở trên. **Để ý:** ô 5 và 6 giống ô 1 và 2; chỉ hai ô cuối đổi.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Whole period:** Hai câu 4 ô, mở đầu giống nhau.",
+          "**Question only:** Dừng ở G nên còn treo.",
+          "**Answer only:** Về C nên trọn vẹn."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Form",
+        "Layout",
+        "Where"
+       ],
+       "rows": [
+        [
+         "**Verse – chorus**",
+         "intro, phiên khúc, điệp khúc, phiên khúc, điệp khúc, bridge, điệp khúc, outro",
+         "phần lớn pop và ballad hiện đại"
+        ],
+        [
+         "**AABA**, 32 ô",
+         "bốn đoạn 8 ô; B là đoạn đổi màu",
+         "jazz standard, nhạc Broadway"
+        ],
+        [
+         "**Blues**, 12 ô",
+         "ba câu 4 ô: I · IV–I · V–I",
+         "blues, rock and roll, jam jazz"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Form in classical music",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Binary, AB:** hai nửa tương phản, hay gặp ở điệu nhảy Baroque như gigue.",
+          "**Ternary, ABA:** đi ra rồi quay về, như nhiều nocturne.",
+          "**Rondo, ABACA:** chủ đề A quay lại nhiều lần, xen các đoạn mới."
+         ]
+        },
+        "AABA của jazz và ABA của cổ điển cùng một ý: nêu, rời, về."
+       ]
+      },
+      "Biết form thì khi đệm bạn biết chỗ nào thưa, chỗ nào dày, chỗ nào đặt fill. Khi solo, bạn biết còn mấy ô nữa thì hết vòng."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-tuning",
+     "title": "Overtones and equal temperament",
+     "blocks": [
+      "Mục này không bắt buộc để chơi đàn. Nó trả lời vì sao có quãng nghe thuận, và vì sao piano luôn hơi sai một cách cố ý.",
+      "Dây đàn rung cả sợi, đồng thời rung theo nửa sợi, một phần ba sợi… Các tần số cộng lại thành [[overtone|chuỗi bồi âm]]: $f, 2f, 3f, 4f, 5f, 6f$…",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Ratio",
+        "Interval",
+        "Starting at C3 = 130.8 Hz"
+       ],
+       "rows": [
+        [
+         "**2 : 1**",
+         "quãng 8",
+         "130.8 → 261.6 Hz (C)"
+        ],
+        [
+         "**3 : 2**",
+         "quãng 5 đúng",
+         "261.6 → 392.4 Hz (G)"
+        ],
+        [
+         "**4 : 3**",
+         "quãng 4 đúng",
+         "392.4 → 523.3 Hz (C)"
+        ],
+        [
+         "**5 : 4**",
+         "quãng 3 trưởng",
+         "523.3 → 654.1 Hz (E)"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      "Tỉ số càng đơn giản thì bồi âm của hai nốt càng trùng nhau, nghe càng êm. Đây là nền vật lý, không phải toàn bộ câu trả lời: người Tsimane’ ở Bolivia, ít nghe nhạc phương Tây, thấy hợp âm thuận và nghịch dễ chịu ngang nhau[^mcdermott]. Việc **thích** âm thuận có phần do văn hoá.",
+      {
+       "type": "h3",
+       "id": "comma",
+       "text": "Twelve fifths do not close the circle"
+      },
+      "Nếu mỗi bước của vòng bậc 5 đúng tỉ số 3 : 2 thì sau 12 bước, ta không về đúng chỗ cũ:",
+      {
+       "type": "formula",
+       "label": "Pythagorean comma",
+       "tex": "\\left(\\tfrac{3}{2}\\right)^{12}\\approx 129.746\\ \\neq\\ 2^{7}=128",
+       "legend": [
+        [
+         "$(3/2)^{12}$",
+         "12 quãng 5 đúng"
+        ],
+        [
+         "$2^7$",
+         "7 quãng tám"
+        ]
+       ],
+       "say": "Lệch 1.36%, tức 23.46 cent, gần một phần tư nửa cung."
+      },
+      "**Điều hoà đều** rải sai số ấy ra: chia quãng tám thành 12 nửa cung bằng nhau, mỗi nửa cung 100 cent, tỉ số $2^{1/12}$. Nhờ vậy giọng nào chơi cũng nghe như nhau, và [chuyển giọng](#s-modulation) tự do được.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Interval",
+        "Pure ratio",
+        "Piano",
+        "Error"
+       ],
+       "rows": [
+        [
+         "Octave",
+         "1200.00 cent",
+         "1200 cent",
+         "0"
+        ],
+        [
+         "Perfect fifth",
+         "701.96 cent",
+         "700 cent",
+         "−1.96, rất khó nghe ra"
+        ],
+        [
+         "Major third",
+         "386.31 cent",
+         "400 cent",
+         "+13.69, nghe được"
+        ]
+       ],
+       "variants": [
+        "compact"
+       ],
+       "num": [
+        1,
+        2
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-tuning",
+       "title": "Hear the difference",
+       "goal": "Nghe nhịp rung bên trong quãng 3 trưởng của piano.",
+       "texts": {
+        "series": "Sáu bồi âm đầu của C3, lần lượt rồi cùng lúc. Khi vang chung, tai gộp chúng thành một nốt C.",
+        "p5": "Bồi âm 3 của C trùng bồi âm 2 của G. Nghe đứng yên.",
+        "t5": "Lệch chưa tới 1 Hz: khoảng một nhịp rung mỗi giây, rất khó nhận ra.",
+        "p3": "Bồi âm 5 của C trùng bồi âm 4 của E. Nghe đứng yên.",
+        "t3": "1308.1 Hz đập với 1318.5 Hz: rung nhanh và nhẹ. Mọi hợp âm trưởng trên piano đều có tiếng rung này."
+       },
+       "caption": "Vạch là bồi âm; vạch màu cam là cặp gần nhau nhất. **Để ý:** quãng 5 : 4 đứng yên, còn quãng 3 trên piano rung khoảng 10 lần mỗi giây, vì hai bồi âm lệch 10.4 Hz.",
+       "alt": "C4 = 261.63 Hz. Quãng 5: 392.44 Hz (thuần) và 392.00 Hz (piano). Quãng 3 trưởng: 327.03 Hz (thuần) và 329.63 Hz (piano)."
+      },
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Giống lịch: một năm không chia chẵn cho số ngày, nên phải sửa ở đâu đó.",
+        "**Chỗ ví von không khớp:** lịch dồn sai số rồi sửa bằng một ngày nhuận. Điều hoà đều rải sai số ra mọi quãng và để nguyên như vậy."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-next",
+     "title": "Check the basics",
+     "blocks": [
+      {
+       "type": "exercise",
+       "title": "Music theory basics",
+       "blocks": [
+        {
+         "type": "quiz",
+         "q": "Từ E lên C phía trên là quãng gì?",
+         "options": [
+          "3 trưởng",
+          "6 thứ",
+          "6 trưởng",
+          "5 đúng"
+         ],
+         "correct": 1,
+         "explain": "E F G A B C là 6 tên nốt và 8 nửa cung, nên là 6 thứ. Nó là đảo của C–E, 3 trưởng: 3 + 6 = 9, 4 + 8 = 12."
+        },
+        {
+         "type": "quiz",
+         "q": "Vì sao bài giọng La thứ thường kết bằng E7 → Am?",
+         "options": [
+          "E7 vui hơn Em",
+          "E7 có G♯, nốt dẫn cách A nửa cung",
+          "E7 không có trong giọng khác",
+          "Em khó bấm"
+         ],
+         "correct": 1,
+         "explain": "G♯ kéo lên A. Em có G, cách A nguyên cung nên lực kéo yếu."
+        },
+        {
+         "type": "match",
+         "q": "Ghép cadence với cảm giác",
+         "pairs": [
+          [
+           "V → I",
+           "đóng cửa"
+          ],
+          [
+           "… → V",
+           "còn treo"
+          ],
+          [
+           "IV → I",
+           "dịu, ấm"
+          ],
+          [
+           "V → vi",
+           "rẽ hướng"
+          ]
+         ],
+         "explain": "Tự nghe lại ở hình Four endings."
+        },
+        {
+         "type": "quiz",
+         "q": "Bài đang ở C, thoáng qua một hợp âm D7 rồi về G7 – C. Đã chuyển giọng chưa?",
+         "options": [
+          "Rồi, vì D7 không thuộc C",
+          "Chưa, vì không có cadence ở lại giọng mới"
+         ],
+         "correct": 1,
+         "explain": "D7 ở đây chỉ là hợp âm mượn dẫn tới G7. Muốn gọi là chuyển giọng thì phải kết và ở lại nhà mới."
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "next-paths",
+       "text": "Choose where to go next"
+      },
+      {
+       "type": "flow",
+       "arrows": false,
+       "items": [
+        {
+         "title": "Ear training",
+         "text": "[Luyện tai](#s-ear) mỗi ngày, song song với mọi phần khác."
+        },
+        {
+         "title": "Accompany a singer",
+         "text": "[Đệm hát](#s-dem-read) khi đã nắm hợp âm và thể đảo."
+        },
+        {
+         "title": "Classical foundations",
+         "text": "[Đọc bản nhạc và kỹ thuật](#s-cl-why) khi có đàn thật."
+        },
+        {
+         "title": "Jazz",
+         "text": "[Hoà thanh và ứng tác](#s-guide) khi ba phần trên đã vững."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-accompany",
+   "title": "Accompanying a singer",
+   "desc": "Đệm hát là đỡ giọng hát bằng hợp âm và tiết tấu. Phân vân giữa thêm và bớt thì chọn bớt. Các mục đầu giúp bạn đệm được; từ sáu lớp đệm trở đi là đệm hay.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-dem-read",
+     "title": "Reading chord symbols",
+     "blocks": [
+      "Đệm hát thường không có bản nhạc đầy đủ. Bạn có [[lead-sheet|lead sheet]] (giai điệu và ký hiệu hợp âm) hoặc chỉ một bảng hợp âm, rồi tự dựng phần đệm. Ba luật giải mã được hầu hết ký hiệu:",
+      {
+       "type": "ol",
+       "items": [
+        "Chữ hoa đứng một mình là **trưởng**; có **m** hoặc **−** là thứ.",
+        "Số phía sau cho biết **chồng tới bậc nào**. Số 7 không kèm gì là bậc 7 thứ; muốn 7 trưởng phải ghi **maj7**.",
+        "Phần trong ngoặc hoặc sau ♯, ♭ **sửa đúng một nốt**: C7♭9 là C7 với bậc 9 hạ nửa cung."
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Symbol",
+        "Meaning",
+        "Notes",
+        "Degrees"
+       ],
+       "rows": [
+        [
+         "**C**",
+         "trưởng",
+         "C E G",
+         "1 3 5"
+        ],
+        [
+         "**Cm**, Cmin, C−",
+         "thứ",
+         "C E♭ G",
+         "1 ♭3 5"
+        ],
+        [
+         "**Cdim**, C°",
+         "giảm",
+         "C E♭ G♭",
+         "1 ♭3 ♭5"
+        ],
+        [
+         "**Caug**, C+",
+         "tăng",
+         "C E G♯",
+         "1 3 ♯5"
+        ],
+        [
+         "**Csus4**",
+         "bậc 4 thay bậc 3",
+         "C F G",
+         "1 4 5"
+        ],
+        [
+         "**Csus2**",
+         "bậc 2 thay bậc 3",
+         "C D G",
+         "1 2 5"
+        ],
+        [
+         "**C6**",
+         "trưởng thêm bậc 6",
+         "C E G A",
+         "1 3 5 6"
+        ],
+        [
+         "**Cm6**",
+         "thứ thêm bậc 6 trưởng",
+         "C E♭ G A",
+         "1 ♭3 5 6"
+        ],
+        [
+         "**Cadd9**",
+         "thêm bậc 9, không có bậc 7",
+         "C E G D",
+         "1 3 5 9"
+        ],
+        [
+         "**C7**",
+         "bảy át",
+         "C E G B♭",
+         "1 3 5 ♭7"
+        ],
+        [
+         "**Cmaj7**, CM7, C△",
+         "bảy trưởng",
+         "C E G B",
+         "1 3 5 7"
+        ],
+        [
+         "**Cm7**",
+         "thứ bảy",
+         "C E♭ G B♭",
+         "1 ♭3 5 ♭7"
+        ],
+        [
+         "**Cm(maj7)**",
+         "thứ, bậc 7 trưởng",
+         "C E♭ G B",
+         "1 ♭3 5 7"
+        ],
+        [
+         "**Cm7♭5**, Cø7",
+         "nửa giảm",
+         "C E♭ G♭ B♭",
+         "1 ♭3 ♭5 ♭7"
+        ],
+        [
+         "**C°7**, Cdim7",
+         "giảm bảy",
+         "C E♭ G♭ B♭♭",
+         "1 ♭3 ♭5 ♭♭7"
+        ],
+        [
+         "**C9**",
+         "C7 thêm bậc 9",
+         "C E G B♭ D",
+         "1 3 5 ♭7 9"
+        ],
+        [
+         "**C13**",
+         "C7 thêm bậc 9 và 13",
+         "C E G B♭ D A",
+         "1 3 5 ♭7 9 13"
+        ],
+        [
+         "**C6/9**",
+         "bậc 6 và 9, không có bậc 7",
+         "C E G A D",
+         "1 3 5 6 9"
+        ],
+        [
+         "**C7alt**",
+         "bậc 5 và 9 đều biến âm",
+         "xem [altered](#s-tension)",
+         "1 3 ♭7 + biến âm"
+        ],
+        [
+         "**C/E**",
+         "C với E ở bass",
+         "E G C",
+         "bậc 3 ở đáy"
+        ]
+       ],
+       "variants": [
+        "compact"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Two easy mix-ups",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Cm7♭5 và C°7** khác đúng một nốt: B♭ hay B♭♭ (phím A). Cái đầu là ii của giọng thứ, cái sau thường là hợp âm lướt.",
+          "**Csus4 và Cadd4:** sus thay bậc 3, add giữ bậc 3 và thêm nốt."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-symbols",
+       "title": "Hear every symbol",
+       "goal": "Gắn ký hiệu với âm thanh và phím bấm.",
+       "texts": {
+        "s0": "Trưởng.",
+        "s1": "Thứ: bậc 3 hạ nửa cung.",
+        "s2": "Giảm: cả bậc 3 và bậc 5 đều hạ.",
+        "s3": "Tăng: bậc 5 nâng, nghe lơ lửng.",
+        "s4": "Bậc 4 thay bậc 3.",
+        "s5": "Bậc 2 thay bậc 3; mở và sáng hơn sus4.",
+        "s6": "Thêm bậc 6: êm, hay dùng để kết.",
+        "s7": "Thứ, nhưng bậc 6 là trưởng.",
+        "s8": "Thêm bậc 9, không có bậc 7: chất pop.",
+        "s9": "Át: bậc 7 thứ, muốn giải quyết.",
+        "s10": "Bậc 7 trưởng: đứng yên được.",
+        "s11": "Thứ 7: hợp âm ii quen nhất của jazz.",
+        "s12": "Thứ với bậc 7 trưởng: chất phim gián điệp.",
+        "s13": "Nửa giảm: ii của giọng thứ.",
+        "s14": "Giảm 7: khác Cm7♭5 đúng một nốt (B♭♭, phím A).",
+        "s15": "C7 thêm bậc 9.",
+        "s16": "C7 thêm bậc 9 và 13; ở đây bỏ bậc 5.",
+        "s17": "Bậc 6 và 9, không có bậc 7: hợp âm kết quen của jazz.",
+        "s18": "Vẫn là C, với E ở bass."
+       },
+       "caption": "Tất cả dựng trên C. **Để ý:** nghe theo cụm: C, C6, C6/9, Cmaj7; rồi Cm7♭5 và C°7.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**C:** Trưởng.",
+          "**Cm:** Thứ: bậc 3 hạ nửa cung.",
+          "**Cdim:** Giảm: cả bậc 3 và bậc 5 đều hạ.",
+          "**Caug:** Tăng: bậc 5 nâng, nghe lơ lửng.",
+          "**Csus4:** Bậc 4 thay bậc 3.",
+          "**Csus2:** Bậc 2 thay bậc 3; mở và sáng hơn sus4.",
+          "**C6:** Thêm bậc 6: êm, hay dùng để kết.",
+          "**Cm6:** Thứ, nhưng bậc 6 là trưởng.",
+          "**Cadd9:** Thêm bậc 9, không có bậc 7: chất pop.",
+          "**C7:** Át: bậc 7 thứ, muốn giải quyết.",
+          "**Cmaj7:** Bậc 7 trưởng: đứng yên được.",
+          "**Cm7:** Thứ 7: hợp âm ii quen nhất của jazz.",
+          "**Cm(maj7):** Thứ với bậc 7 trưởng: chất phim gián điệp.",
+          "**Cm7♭5:** Nửa giảm: ii của giọng thứ.",
+          "**C°7:** Giảm 7: khác Cm7♭5 đúng một nốt (B♭♭, phím A).",
+          "**C9:** C7 thêm bậc 9.",
+          "**C13:** C7 thêm bậc 9 và 13; ở đây bỏ bậc 5.",
+          "**C6/9:** Bậc 6 và 9, không có bậc 7: hợp âm kết quen của jazz.",
+          "**C/E:** Vẫn là C, với E ở bass."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Slash chords draw a bass line",
+       "blocks": [
+        "C/E là hợp âm C với E ở bass, tức [thể đảo 1](#s-inversion). Người viết dùng gạch chéo để bass đi từng bước: C – C/E – F cho bass C, E, F."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Piano–vocal sheets",
+       "blocks": [
+        "Bản nhạc pop in sẵn thường cho tay phải chơi lại giai điệu hát. Bản đó dành cho người đàn một mình. Khi đệm cho người khác, chỉ cần đọc ký hiệu hợp âm và nốt bass."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-dem-voicing",
+     "title": "Split the hands, use fewer notes",
+     "blocks": [
+      "Tay trái lo **bass**. Tay phải lo **hợp âm**, chỉ khoảng ba nốt quanh Đô giữa: bỏ bậc 5, giữ bậc 3 và 7, thêm 9 hoặc 13 khi muốn có màu.",
+      {
+       "type": "viz",
+       "id": "viz-comp-voicing",
+       "title": "From muddy to open",
+       "goal": "Nghe việc bớt nốt làm hợp âm rõ hơn.",
+       "texts": {
+        "mud": "Năm nốt sát nhau ở quãng thấp: đục.",
+        "split": "Bass ở tay trái, ba nốt quanh Đô giữa: sạch.",
+        "col": "Bỏ bậc 5, thêm 7 và 9: gọn mà có màu."
+       },
+       "caption": "**Để ý:** khoảng cách giữa hai nốt thấp nhất.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Stacked low:** Năm nốt sát nhau ở quãng thấp: đục.",
+          "**Bass + three notes:** Bass ở tay trái, ba nốt quanh Đô giữa: sạch.",
+          "**3, 7 and 9:** Bỏ bậc 5, thêm 7 và 9: gọn mà có màu."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Mud",
+       "blocks": [
+        "Bốn, năm nốt sát nhau dưới Đô giữa nghe đục. Càng xuống thấp càng phải thưa: một nốt bass, hoặc gốc và bậc 5."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-dem-lh",
+     "title": "Four left-hand patterns",
+     "blocks": [
+      "Tay trái là khung nhịp. Cùng vòng hợp âm, đổi kiểu tay trái là đổi cảm giác.",
+      {
+       "type": "viz",
+       "id": "viz-left-hand",
+       "title": "Four patterns, one progression",
+       "goal": "So bốn cách chia một ô nhịp.",
+       "texts": {
+        "b": "Bass và hợp âm cùng lúc, giữ cả ô: chắc, đơn giản.",
+        "a": "Bass rồi rải hợp âm lên: chảy, hợp ballad.",
+        "al": "Thấp, cao, giữa, cao: kiểu cổ điển, đều.",
+        "o": "Bass ở phách 1 và 3, hợp âm ở phách 2 và 4: đung đưa."
+       },
+       "caption": "Vòng C – Am – F – G. **Để ý:** hợp âm giống hệt nhau, chỉ khác lúc bấm.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Block:** Bass và hợp âm cùng lúc, giữ cả ô: chắc, đơn giản.",
+          "**Arpeggio:** Bass rồi rải hợp âm lên: chảy, hợp ballad.",
+          "**Alberti:** Thấp, cao, giữa, cao: kiểu cổ điển, đều.",
+          "**Oom-pah:** Bass ở phách 1 và 3, hợp âm ở phách 2 và 4: đung đưa."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip",
+       "blocks": [
+        "Tay trái đều thì cả bài chắc. Tập riêng tay trái với máy đếm tới khi nó tự chạy, rồi mới thêm tay phải."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-dem-walk",
+     "title": "Walking bass and stride",
+     "blocks": [
+      "Hai kiểu này giúp tay trái thay cả bass, hợp với lúc bạn chơi một mình.",
+      {
+       "type": "h3",
+       "id": "walking",
+       "text": "Walking bass"
+      },
+      "Mỗi phách một nốt, đều như bước chân. Công thức một ô:",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "Beat 1",
+         "text": "nốt gốc"
+        },
+        {
+         "title": "Beat 2",
+         "text": "nốt của hợp âm (3 hoặc 5)"
+        },
+        {
+         "title": "Beat 3",
+         "text": "nốt của hợp âm hoặc của gam"
+        },
+        {
+         "title": "Beat 4",
+         "text": "[[approach-note|nốt tiếp cận]] gốc của ô sau"
+        }
+       ]
+      },
+      "**Phách 4 quyết định đường bass.** Nốt này cách gốc ô sau nửa cung, trên hoặc dưới, hoặc là quãng 5 trên gốc ấy. Ví dụ Dm7 sang G7: phách 4 có thể là A♭, F♯ hoặc D. Chọn F♯ thì ô thành **D – F – A – F♯**, rơi vào **G**.",
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Three walking mistakes",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Nhảy quãng xa liên tục. Đi bước liền và quãng 3 là chính.",
+          "Quên nốt gốc ở phách 1, người nghe mất mốc.",
+          "Không đều. Đơn giản mà đều hơn là hay mà lệch."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "stride",
+       "text": "Stride"
+      },
+      "Tay trái nhảy giữa hai vùng: **bass** thấp ở phách 1 và 3, **hợp âm** giữa đàn ở phách 2 và 4. Một tay lo cả bass lẫn backbeat. Stride là oom-pah với khoảng nhảy rộng và nhanh hơn.",
+      {
+       "type": "viz",
+       "id": "viz-walking",
+       "title": "Left hand on ii–V–I",
+       "goal": "Nghe đường bass bắt đầu biết mình đi đâu.",
+       "texts": {
+        "h": "Một nốt gốc ngân cả ô: đúng, nhưng đứng yên.",
+        "o": "Gốc ở phách 1, bậc 5 ở phách 3, hợp âm ở phách 2 và 4.",
+        "w": "F♯ → G, D♭ → C, G → C: hai cặp trượt nửa cung, một cặp rơi quãng 5.",
+        "s": "Hợp âm xuống giữa đàn, tay trái lo hết cả hai."
+       },
+       "caption": "Vòng Dm7 – G7 – Cmaj7. **Để ý:** ở Walking bass, nốt tô màu là nốt tiếp cận ở phách 4.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Held bass:** Một nốt gốc ngân cả ô: đúng, nhưng đứng yên.",
+          "**Oom-pah:** Gốc ở phách 1, bậc 5 ở phách 3, hợp âm ở phách 2 và 4.",
+          "**Walking bass:** F♯ → G, D♭ → C, G → C: hai cặp trượt nửa cung, một cặp rơi quãng 5.",
+          "**Stride:** Hợp âm xuống giữa đàn, tay trái lo hết cả hai."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-styles",
+     "title": "Five accompaniment styles",
+     "blocks": [
+      "Một điệu là khuôn cho biết hai tay đặt nốt vào đâu trong ô nhịp. Muốn phân biệt điệu, nghe hai thứ: **mấy phách một ô**, và phách chia **thẳng** hay **chia ba**.",
+      {
+       "type": "viz",
+       "id": "viz-styles",
+       "title": "Groove sequencer",
+       "goal": "Thấy mỗi điệu là một cách xếp cú gõ trên lưới.",
+       "texts": {
+        "ballad": "4/4, chậm và êm. Kick ở phách 1, snare nhẹ ở phách 3 (half-time), hợp âm rải.",
+        "waltz": "3/4: bass ở phách 1, hợp âm ở phách 2 và 3.",
+        "slow": "12/8: mỗi phách chia ba. Kick ở phách 1 và 3, snare ở phách 2 và 4.",
+        "bossa": "Móc đơn thẳng, không swing. Bass gốc và bậc 5 ở phách 1 và 3, có nốt lấy đà trước phách. Hợp âm đảo phách.",
+        "swing": "Ride: phách 1, 2, “và”, 3, 4, “và”, với “và” rơi ở 2/3 phách. Bass đi từng phách, hợp âm theo khuôn Charleston."
+       },
+       "caption": "Hai tay chơi hàng Bass và Chords; ba hàng trên là trống. Vòng hợp âm: C – Am – F – G. **Để ý:** ở bossa và swing, có cú hợp âm rơi lệch khỏi phách.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Ballad:** 4/4, chậm và êm. Kick ở phách 1, snare nhẹ ở phách 3 (half-time), hợp âm rải.",
+          "**Waltz:** 3/4: bass ở phách 1, hợp âm ở phách 2 và 3.",
+          "**Slow rock:** 12/8: mỗi phách chia ba. Kick ở phách 1 và 3, snare ở phách 2 và 4.",
+          "**Bossa nova:** Móc đơn thẳng, không swing. Bass gốc và bậc 5 ở phách 1 và 3, có nốt lấy đà trước phách. Hợp âm đảo phách.",
+          "**Swing:** Ride: phách 1, 2, “và”, 3, 4, “và”, với “và” rơi ở 2/3 phách. Bass đi từng phách, hợp âm theo khuôn Charleston."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Style",
+        "Meter",
+        "Tempo",
+        "Left hand"
+       ],
+       "rows": [
+        [
+         "**Ballad**",
+         "4/4",
+         "60–80",
+         "bass và hợp âm rải nhẹ"
+        ],
+        [
+         "**Waltz** (valse)",
+         "3/4",
+         "90–140",
+         "bass ở 1, hợp âm ở 2 và 3"
+        ],
+        [
+         "**Slow rock**",
+         "12/8",
+         "60–76",
+         "rải chùm ba liên tục"
+        ],
+        [
+         "**Bossa nova**",
+         "4/4",
+         "100–140",
+         "gốc và bậc 5, có đảo phách"
+        ],
+        [
+         "**Swing**",
+         "4/4",
+         "từ vừa tới nhanh",
+         "walking bass"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ],
+       "caption": "Tempo là khoảng thường gặp, không phải quy định."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-dem-layers",
+     "title": "Six layers from correct to good",
+     "blocks": [
+      "Hai người bấm đúng cùng một bảng hợp âm vẫn nghe rất khác. Khác biệt ít khi nằm ở hợp âm khó. Nó nằm ở sáu lớp chồng lên cùng bảng hợp âm ấy.",
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · “Good means more notes”",
+       "blocks": [
+        "Cái “nhiều” bạn nghe ở người chơi giỏi phần lớn là **chuyển động** (bass và nốt trên cùng đi thành đường) và **khoảng trống**. Nhồi nốt, nhất là ở quãng thấp, thường chỉ làm đục."
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-layers",
+       "title": "One phrase, seven versions",
+       "goal": "Nghe từng lớp thêm được gì.",
+       "texts": {
+        "l0": "**Đúng nhưng cứng.** Mỗi phách một cú, thế gốc. Tay phải nhảy khắp nơi; Em và Dm rơi xuống quãng thấp nên đục.",
+        "l1": "**Nối mượt.** Chỉ đổi thể đảo. Nốt trên cùng thành một đường G–G–A–G–F–E–F–G–G, không bước nào quá một nguyên cung.",
+        "l2": "**Bass đi.** Chỉ đổi nốt thấp nhất: C–B–A–G–F–E–D, rồi G–C. Ba hợp âm thành gạch chéo.",
+        "l3": "**Tiết tấu.** Tay phải rải móc đơn, bass ở phách 1, một nốt hợp âm ở phách 3. Nhịp nằm trong chuyển động, không nằm ở cú dập.",
+        "l4": "**Màu và nối.** Thêm bậc 7, 9; G7sus4 nhả về G7; E♭°7 chen vào ô 6 để bass đi E–E♭–D.",
+        "l5": "**Fill.** Đàn trả lời ở cuối ô 2, 4 và 8, rồi im trước khi giọng hát vào. Ô 6 cố ý để trống.",
+        "l6": "**Sắc thái.** Nhỏ ở đầu, lớn dần tới ô 7, chậm lại ở ô 8, hợp âm cuối rải và ngân. Hoà thanh chính vẫn như mức 0."
+       },
+       "caption": "Một câu 8 ô và một ô kết, viết riêng cho trang này. Mỗi mức thêm đúng một lớp. Khối cam là fill; tên hợp âm tô màu là hợp âm khác bảng gốc. **Để ý:** nghe lần lượt, rồi nhảy thẳng từ 0 lên 6.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**0 · Block chords:** **Đúng nhưng cứng.** Mỗi phách một cú, thế gốc. Tay phải nhảy khắp nơi; Em và Dm rơi xuống quãng thấp nên đục.",
+          "**1 · Smooth:** **Nối mượt.** Chỉ đổi thể đảo. Nốt trên cùng thành một đường G–G–A–G–F–E–F–G–G, không bước nào quá một nguyên cung.",
+          "**2 · Moving bass:** **Bass đi.** Chỉ đổi nốt thấp nhất: C–B–A–G–F–E–D, rồi G–C. Ba hợp âm thành gạch chéo.",
+          "**3 · Rhythm:** **Tiết tấu.** Tay phải rải móc đơn, bass ở phách 1, một nốt hợp âm ở phách 3. Nhịp nằm trong chuyển động, không nằm ở cú dập.",
+          "**4 · Colour:** **Màu và nối.** Thêm bậc 7, 9; G7sus4 nhả về G7; E♭°7 chen vào ô 6 để bass đi E–E♭–D.",
+          "**5 · Fills:** **Fill.** Đàn trả lời ở cuối ô 2, 4 và 8, rồi im trước khi giọng hát vào. Ô 6 cố ý để trống.",
+          "**6 · Dynamics:** **Sắc thái.** Nhỏ ở đầu, lớn dần tới ô 7, chậm lại ở ô 8, hợp âm cuối rải và ngân. Hoà thanh chính vẫn như mức 0."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Layer",
+        "Ask yourself",
+        "What to do"
+       ],
+       "rows": [
+        [
+         "**1 · Smooth**",
+         "tay phải có phải nhảy không?",
+         "chọn thể đảo gần nhất, nốt trên cùng đi từng bước ([Inversions](#s-inversion))"
+        ],
+        [
+         "**2 · Moving bass**",
+         "nốt thấp nhất có thành đường không?",
+         "đổi vài hợp âm thành gạch chéo: G/B, C/E"
+        ],
+        [
+         "**3 · Rhythm**",
+         "nhịp ở cú dập hay ở chuyển động?",
+         "rải móc đơn, đổi pedal đúng lúc đổi hợp âm"
+        ],
+        [
+         "**4 · Colour**",
+         "chỗ nào đứng yên quá lâu?",
+         "add9, 7, sus4, một hợp âm nối ([Passing chords](#s-dem-passing))"
+        ],
+        [
+         "**5 · Fills**",
+         "ca sĩ nghỉ ở đâu?",
+         "đáp ngắn, im trước khi họ vào ([Fills](#s-dem-fill))"
+        ],
+        [
+         "**6 · Dynamics**",
+         "cả câu có hình không?",
+         "nhỏ, lớn, nhỏ; chậm lại ở cuối ([Song shape](#s-dem-arc))"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Start with layers 1 and 2",
+       "blocks": [
+        "Hai lớp này không tốn thêm nốt nào mà đổi nhiều nhất. Thêm màu lên một phần đệm còn nhảy lung tung thì chỉ được một mớ lung tung có màu."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-dem-passing",
+     "title": "Passing chords and bass lines",
+     "blocks": [
+      "Bảng hợp âm trên mạng thường chỉ ghi hợp âm chính. Người đệm chèn thêm **hợp âm nối**, chỉ sống một hai phách, để một đường nào đó đi từng bước thay vì nhảy.",
+      {
+       "type": "viz",
+       "id": "viz-passing",
+       "title": "Eight moves, before and after",
+       "goal": "Nghe đường nào vừa bắt đầu đi.",
+       "texts": {
+        "down": "G/B nối C xuống Am: bass đi C–B–A.",
+        "up": "Bass leo C–E–F–F♯–G. Hợp với vài ô trước điệp khúc.",
+        "sus": "Gsus4 giữ C ở chỗ của B rồi nhả nửa cung.",
+        "soft": "F trên bass G, tức G9sus4: không có nốt dẫn B nên kéo về C êm hơn G7.",
+        "sec": "E7 là V7 của Am. G♯ trên cùng nhích lên A. Hay gặp trong nhạc Việt.",
+        "iv": "F đổi thành Fm: A–A♭–G đi từng nửa cung.",
+        "cli": "Hợp âm thứ đứng yên thì cho một nốt tự đi: A–G♯–G–F♯.",
+        "dim": "C♯°7 nối C lên Dm7: bass C–C♯–D."
+       },
+       "caption": "Mỗi mục phát bản gốc, nghỉ hai phách, rồi bản có nước đi. Tên tô màu là hợp âm thêm vào. **Để ý:** đường nối giữa các nốt cho thấy bước đi nhỏ.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Bass down:** G/B nối C xuống Am: bass đi C–B–A.",
+          "**Bass up:** Bass leo C–E–F–F♯–G. Hợp với vài ô trước điệp khúc.",
+          "**Sus and release:** Gsus4 giữ C ở chỗ của B rồi nhả nửa cung.",
+          "**Soft dominant:** F trên bass G, tức G9sus4: không có nốt dẫn B nên kéo về C êm hơn G7.",
+          "**Secondary dominant:** E7 là V7 của Am. G♯ trên cùng nhích lên A. Hay gặp trong nhạc Việt.",
+          "**Borrowed iv:** F đổi thành Fm: A–A♭–G đi từng nửa cung.",
+          "**Line cliché:** Hợp âm thứ đứng yên thì cho một nốt tự đi: A–G♯–G–F♯.",
+          "**Passing °7:** C♯°7 nối C lên Dm7: bass C–C♯–D."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Move",
+        "Before",
+        "After",
+        "Use it when"
+       ],
+       "rows": [
+        [
+         "**Bass down**",
+         "C – Am",
+         "C – G/B – Am",
+         "hai gốc cách quãng 3, đi xuống"
+        ],
+        [
+         "**Bass up**",
+         "C – F – C",
+         "C – C/E – F – F♯°7 – C/G",
+         "dẫn vào điệp khúc"
+        ],
+        [
+         "**Sus and release**",
+         "G – C",
+         "Gsus4 – G – C",
+         "ngay trước khi về chủ"
+        ],
+        [
+         "**Soft dominant**",
+         "G7 – C",
+         "F/G – C",
+         "ballad, pop, gospel"
+        ],
+        [
+         "**Secondary dominant**",
+         "C – Am",
+         "C – E7 – Am",
+         "trước Am"
+        ],
+        [
+         "**Borrowed iv**",
+         "F – C",
+         "F – Fm – C",
+         "câu kết"
+        ],
+        [
+         "**Line cliché**",
+         "Am (2 ô)",
+         "Am – Am(maj7) – Am7 – Am6",
+         "hợp âm thứ đứng lâu"
+        ],
+        [
+         "**Passing °7**",
+         "C – Dm7",
+         "C – C♯°7 – Dm7",
+         "hai gốc cách nguyên cung"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · One question for all eight",
+       "blocks": [
+        "Trước chỗ đổi hợp âm, hỏi: **có nốt nào đang phải nhảy xa không?** Nếu có, tìm một hợp âm nằm giữa để nốt đó đi từng bước."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Dose",
+       "blocks": [
+        "Khoảng một nước cho mỗi câu 4 ô là đủ, thường ở ô cuối. Đừng đổi hợp âm dưới một nốt ca sĩ đang ngân nếu nốt đó không thuộc hợp âm mới."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-dem-fill",
+     "title": "Fills: answer the singer",
+     "blocks": [
+      "[[Fill]] là câu đàn ngắn chen vào lúc ca sĩ ngừng.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Rule",
+        "In practice"
+       ],
+       "rows": [
+        [
+         "**When**",
+         "ca sĩ nghỉ hoặc ngân từ 2 phách, thường ở cuối câu 2 ô hoặc 4 ô"
+        ],
+        [
+         "**Where**",
+         "khác quãng với giọng hát: cao hơn phần đệm, hoặc xuống hẳn tay trái"
+        ],
+        [
+         "**How long**",
+         "xong **trước** khi ca sĩ vào lại; nốt cuối dẫn vào nốt đầu câu kế"
+        ],
+        [
+         "**How loud**",
+         "nhỏ hơn giọng hát"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-fills",
+       "title": "Five ways to fill, one way to overdo it",
+       "goal": "So cách lấp cùng hai chỗ trống.",
+       "texts": {
+        "none": "Hai chỗ trống dài hai phách không sai, chỉ trống. Với bài chậm, đôi khi đây là lựa chọn đúng.",
+        "roll": "Nốt của chính hợp âm đang vang, đi lên. An toàn nhất, nên tập trước.",
+        "pent": "Bốn móc kép đi xuống, hai móc đơn đi lên, dừng ở B, sát nốt đầu câu kế.",
+        "echo": "Nhắc lại ba nốt cuối của ca sĩ, thấp hơn quãng tám.",
+        "bass": "Tay trái đi nửa cung: B–B♭–A, rồi G–G♭–F.",
+        "over": "Chạy dài hơn chỗ trống, lấn vào lúc ca sĩ hát lại, và to ngang giọng hát."
+       },
+       "caption": "Chỗ trống ở cuối ô 2 và ô 4. Khối cam là phần đàn thêm. **Để ý:** ở mục cuối, khối cam chồng lên giọng hát ở đầu ô 3 và ô 5.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**No fill:** Hai chỗ trống dài hai phách không sai, chỉ trống. Với bài chậm, đôi khi đây là lựa chọn đúng.",
+          "**Broken chord:** Nốt của chính hợp âm đang vang, đi lên. An toàn nhất, nên tập trước.",
+          "**Pentatonic run:** Bốn móc kép đi xuống, hai móc đơn đi lên, dừng ở B, sát nốt đầu câu kế.",
+          "**Echo the singer:** Nhắc lại ba nốt cuối của ca sĩ, thấp hơn quãng tám.",
+          "**Bass walk:** Tay trái đi nửa cung: B–B♭–A, rồi G–G♭–F.",
+          "**Too much ✗:** Chạy dài hơn chỗ trống, lấn vào lúc ca sĩ hát lại, và to ngang giọng hát."
+         ]
+        }
+       ]
+      },
+      "Ở ballad soul, R&B và blues còn hay dùng **nốt blue lướt**: ♭3 trượt lên 3, hoặc câu 6–5–♭3–3–2–1. Có mẫu ở [Lick library](#s-jz-licks).",
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Three fill mistakes",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Lấn vào câu hát.",
+          "Chơi cùng quãng với giọng hát.",
+          "Lấp mọi chỗ trống. Chọn chỗ quan trọng nhất, thường là cuối câu 4 ô."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-dem-tail",
+     "title": "Intros and endings",
+     "blocks": [
+      "Suốt bài ca sĩ dẫn. Chỉ có đoạn dạo và đoạn kết là bạn dẫn.",
+      {
+       "type": "h3",
+       "id": "intros",
+       "text": "Intros"
+      },
+      "Đoạn dạo cần cho ca sĩ ba thứ: tempo và điệu, **nốt vào**, và lúc vào. Dừng ở V là tín hiệu mời vào. Đặt nốt đầu của câu hát lên trên cùng hợp âm V thì ca sĩ dễ vào đúng giọng.",
+      {
+       "type": "viz",
+       "id": "viz-intros",
+       "title": "Four intros",
+       "goal": "Nghe cách mỗi đoạn dạo mời ca sĩ vào.",
+       "texts": {
+        "tail": "Chơi lại ô 5–8 có giai điệu, dừng ở G, rồi cho nốt E. Người nghe nhận ra bài ngay.",
+        "vamp": "C và F/C trên bass C đứng yên, lặp tới khi ca sĩ sẵn sàng, rồi treo ở G7sus4.",
+        "turn": "C–Am–Dm–G hai lần rồi ngân ở G. Vui, báo nhịp rõ.",
+        "one": "G13 rải chậm và ngân, cho hát tự do hoặc khi ca sĩ cần lấy hơi."
+       },
+       "caption": "Dùng cho câu hát ở [sáu lớp đệm](#s-dem-layers), vào bằng nốt E. **Để ý:** nốt E tô màu ở cuối mỗi đoạn.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Last four bars:** Chơi lại ô 5–8 có giai điệu, dừng ở G, rồi cho nốt E. Người nghe nhận ra bài ngay.",
+          "**Vamp on C:** C và F/C trên bass C đứng yên, lặp tới khi ca sĩ sẵn sàng, rồi treo ở G7sus4.",
+          "**Turnaround × 2:** C–Am–Dm–G hai lần rồi ngân ở G. Vui, báo nhịp rõ.",
+          "**One held V:** G13 rải chậm và ngân, cho hát tự do hoặc khi ca sĩ cần lấy hơi."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "endings",
+       "text": "Endings"
+      },
+      "Muốn người nghe biết bài đã hết, hợp âm cuối phải khác những hợp âm trước: chậm lại, ngân dài, đổi màu, hoặc lặp câu cuối.",
+      {
+       "type": "viz",
+       "id": "viz-endings",
+       "title": "Six endings and a key lift",
+       "goal": "Phân biệt kết đóng, kết kéo dài và kết nổ.",
+       "texts": {
+        "251": "Chuẩn mực, đóng cửa êm.",
+        "iv": "A–A♭–G đi nửa cung: nao lòng, hay gặp ở ballad.",
+        "dec": "Tưởng hết mà rẽ sang Am, thêm một vòng Dm7–G7 rồi mới về C.",
+        "tag": "Chỗ của C là Em7, rồi A7–Dm7–G7 thêm hai lần. Ca sĩ hát lại câu cuối trên mỗi vòng.",
+        "rock": "A♭–B♭–C, mượn từ Đô thứ. Không có nốt dẫn mà vẫn về mạnh.",
+        "rit": "Dm7–G7sus4–G7–C6/9: mỗi hợp âm dài hơn, hợp âm cuối rải từ dưới lên.",
+        "up": "A♭7 là V7 của D♭: nó báo trước cú nâng tông."
+       },
+       "caption": "**Để ý:** Tag và Deceptive kéo dài câu cuối; ♭VI–♭VII–I nghe to và rộng.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**ii–V–I, held:** Chuẩn mực, đóng cửa êm.",
+          "**IV–iv–I:** A–A♭–G đi nửa cung: nao lòng, hay gặp ở ballad.",
+          "**Deceptive, then home:** Tưởng hết mà rẽ sang Am, thêm một vòng Dm7–G7 rồi mới về C.",
+          "**Tag:** Chỗ của C là Em7, rồi A7–Dm7–G7 thêm hai lần. Ca sĩ hát lại câu cuối trên mỗi vòng.",
+          "**♭VI–♭VII–I:** A♭–B♭–C, mượn từ Đô thứ. Không có nốt dẫn mà vẫn về mạnh.",
+          "**Slow down, add colour:** Dm7–G7sus4–G7–C6/9: mỗi hợp âm dài hơn, hợp âm cuối rải từ dưới lên.",
+          "**Last chorus up a half step:** A♭7 là V7 của D♭: nó báo trước cú nâng tông."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Watch the singer",
+       "blocks": [
+        "Ở hợp âm cuối, đừng thả trước ca sĩ và đừng thêm gì sau khi họ dứt. Câu cuối hát tự do thì người hát dẫn: bấm hợp âm kế ngay khi họ vào âm tiết mới."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-dem-arc",
+     "title": "The shape of a whole song",
+     "blocks": [
+      "Cả bài cần hình dạng: phiên khúc thưa, điệp khúc dày, điệp khúc cuối cao nhất, rồi hạ xuống.",
+      {
+       "type": "chart",
+       "chart": "bar",
+       "title": "How full the accompaniment is",
+       "yLabel": "Fullness (0–10)",
+       "highlight": "Last chorus",
+       "columns": [
+        "Section",
+        "Fullness"
+       ],
+       "rows": [
+        [
+         "Intro",
+         2
+        ],
+        [
+         "Verse 1",
+         3
+        ],
+        [
+         "Pre 1",
+         4.5
+        ],
+        [
+         "Chorus 1",
+         6.5
+        ],
+        [
+         "Verse 2",
+         4
+        ],
+        [
+         "Pre 2",
+         5.5
+        ],
+        [
+         "Chorus 2",
+         7.5
+        ],
+        [
+         "Bridge",
+         5
+        ],
+        [
+         "Last chorus",
+         10
+        ],
+        [
+         "Outro",
+         2
+        ]
+       ],
+       "caption": "Số minh hoạ, không phải số đo. Cột là độ dày phần đệm, không phải độ to của ca sĩ."
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Knob",
+        "Low (verse)",
+        "High (last chorus)"
+       ],
+       "rows": [
+        [
+         "**Note density**",
+         "nốt trắng, nốt đen",
+         "móc đơn, đảo phách"
+        ],
+        [
+         "**Register**",
+         "quanh Đô giữa, tay trái một nốt",
+         "tay phải lên quãng tám, tay trái bấm quãng tám"
+        ],
+        [
+         "**Loudness**",
+         "*p* tới *mp*",
+         "*f*"
+        ],
+        [
+         "**Chord thickness**",
+         "2–3 nốt",
+         "4 nốt, nhân đôi nốt trên cùng"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-arc",
+       "title": "Same four chords, four heights",
+       "goal": "Nhận ra núm nào đang được vặn.",
+       "texts": {
+        "verse": "Bass ngân cả ô, tay phải hai cú nhẹ: chừa chỗ cho lời.",
+        "pre": "Móc đơn đều và to dần.",
+        "chorus": "Bass có nhịp riêng, tay phải bốn nốt, đảo phách 3 + 3 + 2.",
+        "final": "Tay trái quãng tám, tay phải lên cao hơn, to nhất."
+       },
+       "caption": "Vòng C – G – Am – F không đổi. Khối đậm là to, khối nhạt là nhỏ. **Để ý:** quãng của tay phải chỉ lên ở mục cuối.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Verse:** Bass ngân cả ô, tay phải hai cú nhẹ: chừa chỗ cho lời.",
+          "**Pre-chorus:** Móc đơn đều và to dần.",
+          "**Chorus:** Bass có nhịp riêng, tay phải bốn nốt, đảo phách 3 + 3 + 2.",
+          "**Last chorus:** Tay trái quãng tám, tay phải lên cao hơn, to nhất."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Joining sections",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Turnaround:** cuối đoạn, trước khi lặp, chèn I–vi–ii–V.",
+          "**Khoảng lặng:** im một phách ngay trước điệp khúc; cú vào nghe to hơn mà không cần đánh mạnh hơn."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Peaking too early",
+       "blocks": [
+        "Điệp khúc 1 đã hết cỡ thì điệp khúc cuối không còn chỗ lên. Giữ lại ít nhất một núm, thường là quãng."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-dem-transpose",
+     "title": "Working with a real singer",
+     "blocks": [
+      {
+       "type": "h3",
+       "id": "pick-key",
+       "text": "Pick the key"
+      },
+      "Nhờ ca sĩ hát **câu cao nhất** của bài. Phải gào thì hạ 2–4 nửa cung; chìm thì nâng lên. Chốt giọng trước khi tập. Nhớ bài theo bậc (I–V–vi–IV) thì giọng nào cũng là một hình.",
+      {
+       "type": "viz",
+       "id": "viz-transpose",
+       "title": "Chord chart transposer",
+       "goal": "Đổi cả bảng hợp âm sang giọng của ca sĩ.",
+       "texts": {
+        "bad": "Không đọc được:"
+       },
+       "caption": "Gõ hợp âm cách nhau bằng dấu cách; vạch | giữ nguyên. Mỗi hợp âm phát hai phách. **Để ý:** nghe bản gốc rồi bản mới: hình giống hệt, chỉ khác độ cao.",
+       "alt": "Ví dụ: C G/B Am Em/G | F C/E Dm7 G7sus4 G7 | C, chuyển sang B♭ thành B♭ F/A Gm Dm/F | E♭ B♭/D Cm7 F7sus4 F7 | B♭."
+      },
+      {
+       "type": "h3",
+       "id": "follow",
+       "text": "Follow, do not pull"
+      },
+      "Ca sĩ dẫn tempo, kể cả khi họ nhanh dần. Kéo ngược lại chỉ tạo ra hai tempo cùng lúc. Ở chỗ hát tự do, nhìn hơi thở: họ hít vào thì bạn chuẩn bị, họ vào âm tiết mới thì bạn bấm.",
+      {
+       "type": "h3",
+       "id": "melody-or-not",
+       "text": "Play the melody or not?"
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Confident singer"
+          },
+          "**Không chơi giai điệu.** Đàn và giọng cùng một nốt dễ lệch nhau từng chút. Giữ tay phải dưới dải giọng, chỉ lên trên khi fill."
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Beginner"
+          },
+          "**Chơi kèm giai điệu, nhỏ, thấp hơn quãng tám**, ít nhất ở câu đầu mỗi đoạn. Khi họ vững thì rút dần."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "rescue",
+       "text": "When something goes wrong"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Problem",
+        "What to do"
+       ],
+       "rows": [
+        [
+         "Ca sĩ vào sớm hoặc nhảy câu",
+         "nhảy theo họ: giữ hợp âm đang có tới đầu câu kế rồi bắt lại"
+        ],
+        [
+         "Ca sĩ quên lời",
+         "đi tiếp vòng hợp âm, chơi giai điệu lên để nhắc"
+        ],
+        [
+         "Bạn bấm sai",
+         "đừng dừng, đừng bấm lại; bỏ tay phải, giữ bass đúng, vào lại ở phách 1 kế"
+        ],
+        [
+         "Ca sĩ hát lệch giọng",
+         "chơi nhẹ đi, rõ nốt bass, để họ tự nghe ra"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      "**Nhịp quan trọng hơn nốt.** Một hợp âm sai trôi qua rất nhanh; một cú dừng giữa câu thì ai cũng nhận ra."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-dem-harmonize",
+     "title": "No chord chart? Harmonise the melody",
+     "blocks": [
+      "Rất nhiều bài giọng trưởng chỉ cần I, ii, IV, V, vi. Và chỉ cần một luật: ở mỗi chỗ đổi hợp âm, lấy **nốt giai điệu ở phách mạnh** và chọn một hợp âm **có chứa nốt đó**.",
+      "Mỗi nốt của gam nằm trong đúng ba hợp âm ba của giọng: làm gốc, làm bậc 3, hoặc làm bậc 5.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Melody note",
+        "As root",
+        "As 3rd",
+        "As 5th"
+       ],
+       "rows": [
+        [
+         "**C**",
+         "C",
+         "Am",
+         "F"
+        ],
+        [
+         "**D**",
+         "Dm",
+         "B°",
+         "G"
+        ],
+        [
+         "**E**",
+         "Em",
+         "C",
+         "Am"
+        ],
+        [
+         "**F**",
+         "F",
+         "Dm",
+         "B°"
+        ],
+        [
+         "**G**",
+         "G",
+         "Em",
+         "C"
+        ],
+        [
+         "**A**",
+         "Am",
+         "F",
+         "Dm"
+        ],
+        [
+         "**B**",
+         "B°",
+         "G",
+         "Em"
+        ]
+       ],
+       "variants": [
+        "compact"
+       ],
+       "caption": "Giọng Đô trưởng. Thay B° bằng G7: G7 chứa cả B, D, F."
+      },
+      {
+       "type": "ol",
+       "items": [
+        "Ô đầu và ô cuối gần như luôn là I.",
+        "Ngay trước ô cuối thường là V.",
+        "Hợp âm đang có vẫn chứa nốt mới thì giữ nguyên."
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-harmonize",
+       "title": "Harmonise “Twinkle Twinkle”",
+       "goal": "Dùng luật để tự đặt tám hợp âm.",
+       "texts": {
+        "start": "Chọn hợp âm cho từng ô rồi bấm Play hoặc Check.",
+        "ok": "Hợp lệ chưa chắc là hay nhất: nghe lại và thử đổi vài ô.",
+        "fix": "Ô nào có dấu ✗ thì nốt đậm không nằm trong hợp âm bạn chọn.",
+        "common": "Cách phổ biến: C – C – F – C – F – C – G – C. Ô đầu và ô cuối là I, trước ô cuối là V."
+       },
+       "caption": "Mỗi ô là hai phách; nốt đậm rơi vào phách mạnh. Chọn hợp âm, nghe, rồi kiểm tra. **Để ý:** nhiều ô có hơn một đáp án đúng.",
+       "alt": "Nốt ở phách mạnh của tám ô: C, G, A, G, F, E, D, C. Cách phổ biến: C, C, F, C, F, C, G, C."
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Where the rule stops",
+       "blocks": [
+        "Giọng thứ dùng i, iv, V7: trong La thứ là Am, Dm, **E7**, không phải Em ([Minor scales](#s-minor)). Bài jazz, hoặc bài đổi hợp âm dưới một nốt ngân dài, thì luật chỉ cho cái khung."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-dem-workflow",
+     "title": "Eight steps for any song",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Step",
+        "Do",
+        "Section"
+       ],
+       "rows": [
+        [
+         "1",
+         "Lấy bảng hợp âm: tra, dò bằng tai, hoặc tự đặt",
+         "[Symbols](#s-dem-read), [Harmonise](#s-dem-harmonize)"
+        ],
+        [
+         "2",
+         "Chọn giọng vừa tầm ca sĩ",
+         "[Singer](#s-dem-transpose)"
+        ],
+        [
+         "3",
+         "Chọn một điệu",
+         "[Styles](#s-styles)"
+        ],
+        [
+         "4",
+         "Tay trái giữ nhịp, tay phải bấm gọn",
+         "[Hands](#s-dem-voicing), [Left hand](#s-dem-lh)"
+        ],
+        [
+         "5",
+         "Nối mượt, cho bass đi",
+         "[Six layers](#s-dem-layers)"
+        ],
+        [
+         "6",
+         "Thêm hợp âm nối ở chỗ bass nhảy xa",
+         "[Passing chords](#s-dem-passing)"
+        ],
+        [
+         "7",
+         "Dạo đầu có nốt vào, fill ở chỗ nghỉ, kết cho khác",
+         "[Fills](#s-dem-fill), [Intros and endings](#s-dem-tail)"
+        ],
+        [
+         "8",
+         "Vẽ hình cả bài, giữ một núm cho điệp khúc cuối",
+         "[Song shape](#s-dem-arc)"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      "Bốn bước đầu cho bạn **đệm được**, bốn bước sau cho bạn **đệm hay**.",
+      {
+       "type": "exercise",
+       "title": "Accompaniment check",
+       "blocks": [
+        {
+         "type": "quiz",
+         "q": "Nốt giai điệu ở phách mạnh là A, bài ở giọng Đô. Hợp âm nào không hợp?",
+         "options": [
+          "F",
+          "Am",
+          "Dm",
+          "G"
+         ],
+         "correct": 3,
+         "explain": "F, Am và Dm đều chứa A. G gồm G, B, D."
+        },
+        {
+         "type": "quiz",
+         "q": "Bạn còn một ô để đi từ C sang Dm7. Hợp âm nào cho bass đi C – C♯ – D?",
+         "options": [
+          "G/B",
+          "C♯°7",
+          "Fm",
+          "F/G"
+         ],
+         "correct": 1,
+         "explain": "C♯°7 có gốc C♯, nằm giữa C và D."
+        },
+        {
+         "type": "quiz",
+         "q": "Ca sĩ nghỉ hai phách ở cuối câu. Fill nên kết thúc lúc nào?",
+         "options": [
+          "Đúng lúc ca sĩ vào",
+          "Trước khi ca sĩ vào",
+          "Sau khi ca sĩ vào một phách"
+         ],
+         "correct": 1,
+         "explain": "Fill xong trước, nốt cuối dẫn vào nốt đầu của câu hát."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-ear",
+   "title": "Ear training",
+   "desc": "Chơi lại giai điệu trong đầu và tự dò hợp âm đều cần tai. Tập ngắn, mỗi ngày, song song với các phần khác. Luôn đoán trước rồi mới xem đáp án.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-ear",
+     "title": "Relative pitch",
+     "blocks": [
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Absolute pitch"
+          },
+          "Nghe một nốt lẻ và gọi tên ngay, không cần mốc. Hiếm, và thường gắn với việc học nhạc từ nhỏ. **Bạn không cần nó.**"
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Relative pitch"
+          },
+          "Có một nốt mốc, nhận ra nốt khác qua **quãng**. Luyện được ở mọi tuổi. **Đây là mục tiêu.**"
+         ]
+        }
+       ]
+      },
+      "Lâu không nghe có chủ đích thì tai kém đi, giống ngoại ngữ lâu không nói. Mỗi ngày một ít, và luôn gắn âm thanh với tên gọi. Đi theo thứ tự này:",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "Intervals",
+         "text": "thuộc quãng bằng [bài hát mồi](#s-interval)"
+        },
+        {
+         "title": "Major or minor",
+         "text": "nghe ra bậc 3"
+        },
+        {
+         "title": "Chord types",
+         "text": "trưởng, thứ, 7, trưởng 7"
+        },
+        {
+         "title": "Progressions",
+         "text": "nghe cú V → I, rồi ii–V–I"
+        }
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-ear",
+       "title": "Ear trainer",
+       "goal": "Nghe, đoán, rồi mới xem đáp án.",
+       "texts": {
+        "q-note": "Nốt đầu là C. Nốt thứ hai là gì?",
+        "q-interval": "Hai nốt cách nhau quãng gì? Có câu đi lên, có câu đi xuống.",
+        "q-quality": "Hợp âm này trưởng hay thứ?",
+        "q-chord": "Đây là loại hợp âm nào?"
+       },
+       "caption": "Chọn bài tập, bấm New question. Viền liền là đáp án đúng, viền nét đứt là lựa chọn sai của bạn. **Để ý:** ở bài Notes, nốt đầu luôn là C; hãy nghe khoảng cách, đừng cố nhớ cao độ tuyệt đối.",
+       "alt": "Bốn bài tập: đoán nốt so với C, đoán quãng (đi lên hoặc đi xuống), phân biệt trưởng và thứ, nhận ra sáu loại hợp âm."
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall",
+       "blocks": [
+        "Đừng bắt đầu bằng việc đoán tên nốt tuyệt đối. Luôn quy về quãng so với một mốc. Năm tới mười phút mỗi ngày tốt hơn một buổi dài rồi bỏ."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-ear-prog",
+     "title": "Hear whole progressions",
+     "blocks": [
+      "Bước tiếp theo là nghe ra cả chuỗi hợp âm. Đây là kỹ năng giúp dò hợp âm một bài rất nhanh.",
+      {
+       "type": "viz",
+       "id": "viz-ear-progressions",
+       "title": "Progression trainer",
+       "goal": "Nhận ra hình của cả vòng.",
+       "texts": {
+        "q-prog": "Vòng nào vừa phát?",
+        "w-151": "V → I là cái kết mạnh nhất.",
+        "w-251": "ii dẫn vào V rồi về I.",
+        "w-1645": "Kết ở V nên còn chờ quay lại.",
+        "w-1451": "Ba hợp âm chính, về tới nhà.",
+        "w-167": "Vòng thứ: ♭VI rồi ♭VII, bass đi lên từng bước để trở về i."
+       },
+       "caption": "Bấm New question, nghe hết vòng rồi chọn. **Để ý:** hợp âm cuối đã về nhà chưa, và nốt bass đi đâu.",
+       "alt": "Năm vòng: I–V–I, ii–V–I, I–vi–IV–V, I–IV–V–I ở giọng Đô trưởng; i–♭VI–♭VII ở giọng La thứ."
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Learn two endings first",
+       "blocks": [
+        "**V → I** về nhà dứt khoát. **IV → I** về êm, như Amen. Nghe ra hai cú này là bạn tìm được chủ âm của bài."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-ear-transcription",
+     "title": "Transcribe by ear",
+     "blocks": [
+      "Chép bài là tìm nốt và hợp âm **chỉ bằng tai**. Nó luyện cùng lúc cao độ, nhịp, hoà thanh và trí nhớ. Mọi bài tập nhỏ ở trên đều phục vụ việc này.",
+      {
+       "type": "stepper",
+       "id": "steps-transcribe",
+       "label": "How to transcribe",
+       "steps": [
+        {
+         "title": "1 · Find home",
+         "text": "Ngân nga tới nốt nghe yên nhất, dò nốt đó trên đàn. Đó là chủ âm."
+        },
+        {
+         "title": "2 · Find the bass",
+         "text": "Nghe nốt thấp nhất. Nó thường dễ nghe nhất và cho biết vòng hợp âm."
+        },
+        {
+         "title": "3 · Name degrees",
+         "text": "Tìm giai điệu theo **bậc** so với chủ âm: nốt này là đô, rê hay mi?"
+        },
+        {
+         "title": "4 · Name chord types",
+         "text": "Trưởng, thứ hay 7? Dùng [Ear trainer](#s-ear) để luyện."
+        },
+        {
+         "title": "5 · Loop short bits",
+         "text": "Lặp từng mẩu vài giây, chậm lại. Đừng ôm cả bài."
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Slow it down",
+       "blocks": [
+        "Dùng phần mềm chậm hoá, hoặc tốc độ 0.5× trên YouTube: chậm lại mà không đổi cao độ."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "try-transcribe",
+       "text": "Try it now"
+      },
+      {
+       "type": "viz",
+       "id": "viz-transcribe",
+       "title": "Transcribe a familiar tune",
+       "goal": "Gọi tên bậc của từng nốt trước khi xem đáp án.",
+       "texts": {
+        "all": "Mười bốn nốt, bốn ô. Bắt đầu và kết thúc ở chủ âm.",
+        "a": "Bảy nốt đầu: có một bước nhảy lớn.",
+        "b": "Bảy nốt sau: chỉ đi xuống từng bước."
+       },
+       "caption": "Hình chỉ cho nhịp, không cho cao độ. Đáp án nằm ngay dưới. **Để ý:** nốt đầu là bậc 1.",
+       "alt": [
+        "Câu đầu của một bài dân gian quen thuộc, 14 nốt, ô 4/4."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Show the degrees",
+       "blocks": [
+        "Giọng Đô: **1 1 5 5 6 6 5 · 4 4 3 3 2 2 1**, tức C C G G A A G · F F E E D D C. Bước nhảy ở đầu là quãng 5 đúng."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-ear-routine",
+     "title": "A 15-minute daily routine",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Minutes",
+        "Exercise",
+        "Use"
+       ],
+       "rows": [
+        [
+         "2",
+         "Đoán bậc của nốt",
+         "[Ear trainer](#s-ear), Notes"
+        ],
+        [
+         "3",
+         "Quãng, cả lên và xuống",
+         "[Ear trainer](#s-ear), Intervals"
+        ],
+        [
+         "3",
+         "Loại hợp âm",
+         "[Ear trainer](#s-ear), Chord types"
+        ],
+        [
+         "2",
+         "Vòng hoà thanh",
+         "[Progression trainer](#s-ear-prog)"
+        ],
+        [
+         "5",
+         "Chép một câu ngắn của bài bạn thích",
+         "[Transcribe](#s-ear-transcription)"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ],
+       "num": [
+        0
+       ]
+      },
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "Weeks 1–2",
+         "text": "các quãng cơ bản; phân biệt chắc trưởng và thứ"
+        },
+        {
+         "title": "Weeks 3–4",
+         "text": "4–5 loại hợp âm; nghe ra V → I"
+        },
+        {
+         "title": "Month 2",
+         "text": "ii–V–I và I–vi–IV–V; chép giai điệu đơn giản"
+        },
+        {
+         "title": "Month 3+",
+         "text": "chép đường bass, rồi cả bài"
+        }
+       ]
+      },
+      "Các mốc này chỉ để tham khảo; mỗi người một tốc độ. Âm thanh ở đây là âm tổng hợp, nên hãy sớm chuyển sang chép nhạc thật."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-classical",
+   "title": "Classical foundations",
+   "desc": "Nhạc cổ điển rèn ba thứ dùng được cho mọi phong cách: đọc bản nhạc, kỹ thuật ngón, và tai cho sắc thái.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-cl-why",
+     "title": "What classical training gives you",
+     "blocks": [
+      "Pop và jazz làm việc với ký hiệu hợp âm và ứng tác. Cổ điển làm việc với bản nhạc viết chi tiết. Chính sự chi tiết đó rèn các kỹ năng nền.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Skill",
+        "Why you need it elsewhere"
+       ],
+       "rows": [
+        [
+         "**Reading** hai khoá",
+         "đọc lead sheet, câu nhạc, ghi lại ý tưởng"
+        ],
+        [
+         "**Independent fingers**",
+         "bấm voicing khó, chạy câu solo, hai tay hai việc"
+        ],
+        [
+         "**Touch and dynamics**",
+         "làm nổi giai điệu, đệm to nhỏ đúng chỗ"
+        ],
+        [
+         "**Structure and patience**",
+         "học bài có phương pháp, hiểu form"
+        ],
+        [
+         "**Pedal and legato**",
+         "nối âm mượt, tạo không gian cho ballad"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Technique needs a teacher",
+       "blocks": [
+        "Tư thế tay nên có thầy chỉnh vài buổi đầu. Cổ tay căng hay ngón bẹt lặp lâu ngày có thể gây đau hoặc chấn thương. Đau thì dừng. Trang này chỉ dạy được khái niệm và tai."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-cl-reading",
+     "title": "Read the score",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Sign",
+        "Meaning"
+       ],
+       "rows": [
+        [
+         "**Clefs** (khoá Sol, khoá Fa)",
+         "vùng cao, thường tay phải; vùng thấp, thường tay trái"
+        ],
+        [
+         "**Key signature** (hoá biểu)",
+         "những nốt thăng hoặc giáng suốt bài"
+        ],
+        [
+         "**Time signature** (số nhịp)",
+         "mỗi ô mấy phách, phách là nốt gì"
+        ],
+        [
+         "**Dynamics**",
+         "*p* nhẹ, *f* mạnh, *cresc.* to dần"
+        ],
+        [
+         "**Articulation**",
+         "slur: liền; staccato: nảy; accent: nhấn"
+        ],
+        [
+         "**Ornaments**",
+         "trill, mordent: nốt tô điểm nhanh"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-touch",
+       "title": "One phrase, four touches",
+       "goal": "Nghe cách chơi đổi cùng năm nốt.",
+       "texts": {
+        "p": "Nhẹ.",
+        "f": "Mạnh.",
+        "l": "Nối liền.",
+        "s": "Ngắn, tách rời."
+       },
+       "caption": "Độ đậm là độ to, độ dài khối là độ ngân. **Để ý:** legato lấp kín khoảng giữa hai nốt, staccato để hở.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Piano (p):** Nhẹ.",
+          "**Forte (f):** Mạnh.",
+          "**Legato:** Nối liền.",
+          "**Staccato:** Ngắn, tách rời."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "road-signs",
+       "text": "Signs that make you jump"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Sign",
+        "Meaning"
+       ],
+       "rows": [
+        [
+         "**‖: … :‖**",
+         "chơi đoạn giữa hai lần; không có vạch mở thì quay về đầu bài"
+        ],
+        [
+         "**1. / 2.** (volta)",
+         "lần đầu chơi ô “1.”; lần sau bỏ nó, vào ô “2.”"
+        ],
+        [
+         "**D.C.**",
+         "về đầu bài"
+        ],
+        [
+         "**D.S.**",
+         "về dấu segno"
+        ],
+        [
+         "**al Fine**",
+         "quay lại rồi chơi tới chữ Fine là hết"
+        ],
+        [
+         "**al Coda**",
+         "quay lại, tới “To Coda” thì nhảy xuống đoạn Coda"
+        ],
+        [
+         "**Fermata**",
+         "ngân lâu hơn giá trị ghi"
+        ],
+        [
+         "**8va / 8vb**",
+         "chơi cao hơn, thấp hơn một quãng tám"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-roadmap",
+       "title": "Ten bars, which order?",
+       "goal": "Tự vạch đường đi trước khi chạm đàn.",
+       "texts": {},
+       "caption": "Đoán thứ tự bằng mắt rồi bấm Walk the route. **Để ý:** sau D.S. hay D.C., quy ước quen dùng là không nhắc lại nữa, nên đi thẳng vào ô kết 2.",
+       "alt": "Ô 2 có segno; ô 3 mở nhắc lại; ô 5 là kết 1; ô 6 là kết 2 và To Coda; ô 8 là D.S. al Coda; ô 9 là Coda; ô 10 là hết. Thứ tự: 1 2 3 4 5 3 4 6 7 8 2 3 4 6 9 10, tổng 16 ô."
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip",
+       "blocks": [
+        "Với mọi bản mới, lấy bút chì vẽ mũi tên đường đi. Mất nửa phút, đỡ lạc giữa bài."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-cl-landmark",
+     "title": "Read notes faster with landmarks",
+     "blocks": [
+      "Người đọc nhanh không gọi tên từng nốt. Họ thuộc vài **nốt mốc**, còn lại đọc bằng khoảng cách và hình dạng. Giai điệu phần lớn đi bước liền hoặc nhảy quãng 3, nên biết nốt đầu là suy ra các nốt sau.",
+      {
+       "type": "viz",
+       "id": "viz-landmarks",
+       "title": "Seven landmark notes",
+       "goal": "Nhớ bảy chỗ trên khuông kép.",
+       "texts": {},
+       "caption": "Bấm tên nốt để nghe và thấy vị trí. **Để ý:** các mốc đối xứng qua C4: G4 với F3, C5 với C3, C6 với C2.",
+       "alt": "C6: 2 dòng kẻ phụ trên khoá Sol. C5: khe 3. G4: dòng 2. C4: 1 dòng kẻ phụ giữa hai khuông. F3: dòng 4 khoá Fa. C3: khe 2. C2: 2 dòng kẻ phụ dưới."
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Landmark",
+        "Where",
+        "Memory hook"
+       ],
+       "rows": [
+        [
+         "**C6**",
+         "2 dòng kẻ phụ trên khoá Sol",
+         "soi gương của C2"
+        ],
+        [
+         "**C5**",
+         "khe 3 khoá Sol",
+         "soi gương của C3"
+        ],
+        [
+         "**G4**",
+         "dòng 2 khoá Sol",
+         "khoá Sol cuộn quanh dòng này"
+        ],
+        [
+         "**C4**",
+         "dòng kẻ phụ giữa hai khuông",
+         "Đô giữa"
+        ],
+        [
+         "**F3**",
+         "dòng 4 khoá Fa",
+         "hai chấm kẹp dòng này"
+        ],
+        [
+         "**C3**",
+         "khe 2 khoá Fa",
+         "soi gương của C5"
+        ],
+        [
+         "**C2**",
+         "2 dòng kẻ phụ dưới khoá Fa",
+         "soi gương của C6"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ],
+       "caption": "Từ C2 tới C6, không nốt nào cách mốc gần nhất quá 3 bậc."
+      },
+      {
+       "type": "h3",
+       "id": "interval-shapes",
+       "text": "See intervals as shapes"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Two notes",
+        "Interval",
+        "Pattern"
+       ],
+       "rows": [
+        [
+         "dòng và khe sát bên",
+         "2",
+         "khác loại"
+        ],
+        [
+         "dòng và dòng kế",
+         "3",
+         "cùng loại"
+        ],
+        [
+         "dòng và khe, bỏ qua một dòng",
+         "4",
+         "khác loại"
+        ],
+        [
+         "dòng và dòng, bỏ qua một dòng",
+         "5",
+         "cùng loại"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      "Quãng lẻ (3, 5, 7) là cùng loại: dòng với dòng, khe với khe. Quãng chẵn (2, 4, 6, 8) là khác loại. Hợp âm ba thế gốc nằm cả trên dòng hoặc cả trong khe, trông như người tuyết. Thể đảo có một chỗ hở rộng hơn, là quãng 4, và **nốt ngay trên chỗ hở là nốt gốc**.",
+      {
+       "type": "viz",
+       "id": "viz-reading",
+       "title": "Note-reading trainer",
+       "goal": "Gọi tên nốt từ mốc gần nhất.",
+       "texts": {
+        "start": "Bắt đầu với Landmarks tới khi không cần nghĩ, rồi sang từng khoá.",
+        "ask": "Nốt này là nốt gì?",
+        "ask-iv": "Hai nốt cách nhau quãng mấy? Nhìn dòng và khe, đừng đếm tên."
+       },
+       "caption": "Bấm New note rồi chọn tên, hoặc gõ phím C D E F G A B. **Để ý:** đáp án chỉ đường từ mốc gần nhất; tập đúng trước, thời gian sẽ tự giảm.",
+       "alt": "Năm bài: chỉ nốt mốc, khoá Sol, khoá Fa, cả hai khoá, và nhận quãng theo hình."
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Six sight-reading rules",
+       "blocks": [
+        {
+         "type": "ol",
+         "items": [
+          "Quét nửa phút trước: giọng, số nhịp, đường đi, chỗ đổi khoá.",
+          "Không dừng. Sai thì đi tiếp, giữ phách.",
+          "Mắt đi trước tay một ô.",
+          "Khó quá thì bỏ nốt giữa, giữ bass và giai điệu.",
+          "Đừng cúi nhìn tay; định vị bằng cụm phím đen.",
+          "Chọn bản dễ hơn trình mình, mỗi ngày một bản mới."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-cl-technique",
+     "title": "Technique basics",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Building block",
+        "Core idea"
+       ],
+       "rows": [
+        [
+         "**Posture**",
+         "vai thả lỏng, cổ tay ngang, ngón cong tự nhiên; lực từ cánh tay"
+        ],
+        [
+         "**Finger independence**",
+         "mỗi ngón nhấn riêng, đều lực; Hanon và Czerny là bài tập quen"
+        ],
+        [
+         "**Scales and arpeggios**",
+         "chạy ở mọi giọng; cũng là vốn cho solo"
+        ],
+        [
+         "**Legato, staccato, pedal**",
+         "đạp pedal ngay **sau** khi bấm hợp âm mới để nối mà không nhoè"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-technique",
+       "title": "Three daily drills",
+       "goal": "Biết bài tập nghe ra sao khi đều.",
+       "texts": {
+        "s": "Lên và xuống, đều lực.",
+        "a": "Hợp âm rải hai quãng tám.",
+        "h": "Khuôn C E F G A G F E, mỗi lần lên một bậc của gam."
+       },
+       "caption": "**Để ý:** mọi khối dài bằng nhau; đó là mục tiêu khi tập.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**C major scale:** Lên và xuống, đều lực.",
+          "**C arpeggio:** Hợp âm rải hai quãng tám.",
+          "**Hanon-style pattern:** Khuôn C E F G A G F E, mỗi lần lên một bậc của gam."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall",
+       "blocks": [
+        "Hanon không được mọi thầy ủng hộ, và tập nó sai tư thế dễ đau tay[^hanon]. Chậm, thả lỏng, ít mà đúng."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-cl-interpretation",
+     "title": "Shape a phrase",
+     "blocks": [
+      "Đúng nốt mới là một nửa. Nửa còn lại là nhóm nốt thành **câu**, nắn to nhỏ theo câu, và co giãn nhịp ([[rubato]]) đúng chỗ.",
+      {
+       "type": "viz",
+       "id": "viz-phrase",
+       "title": "Flat or shaped?",
+       "goal": "Nghe cùng tám nốt có và không có hình.",
+       "texts": {
+        "f": "Đều lực, đều nhịp: đúng mà nghe máy.",
+        "s": "To dần tới C cao, rồi nhỏ lại và chậm lại."
+       },
+       "caption": "Khối đậm là to; vị trí ngang là lúc bấm. **Để ý:** bản có hình to nhất và hơi ngân ở nốt cao nhất.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Flat:** Đều lực, đều nhịp: đúng mà nghe máy.",
+          "**Shaped:** To dần tới C cao, rồi nhỏ lại và chậm lại."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Period",
+        "How it is usually played"
+       ],
+       "rows": [
+        [
+         "**Baroque** (Bach)",
+         "đều, rõ, ít pedal; các bè độc lập"
+        ],
+        [
+         "**Classical** (Mozart, Haydn)",
+         "cân đối, sạch, câu rõ"
+        ],
+        [
+         "**Romantic** (Chopin, Schumann)",
+         "nhiều rubato và pedal, tương phản mạnh"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Make the melody sing",
+       "blocks": [
+        "Khi một tay bấm nhiều nốt, nhấn mạnh hơn vào nốt trên cùng và giữ các nốt khác nhẹ. Kỹ thuật này dùng ngay được cho đệm hát và solo jazz."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-cl-harmony",
+     "title": "Four-part voice leading",
+     "blocks": [
+      "Hãy nghĩ một chuỗi hợp âm như **bốn ca sĩ** hát cùng lúc: soprano, alto, tenor, bass. Mọi luật dưới đây nhằm giữ cho bốn người nghe như bốn người.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Rule",
+        "What",
+        "Why"
+       ],
+       "rows": [
+        [
+         "**1 · No parallel 5ths or 8ves**",
+         "hai bè cách nhau quãng 5 hoặc 8 thì đừng cùng đi một hướng mà vẫn giữ quãng ấy",
+         "hai quãng này hoà vào nhau mạnh nhất, tai nghe thành một bè"
+        ],
+        [
+         "**2 · Leading tone goes up**",
+         "bậc 7 của giọng lên chủ âm: B → C",
+         "nó cách nhà nửa cung"
+        ],
+        [
+         "**3 · Chordal 7th goes down**",
+         "bậc 7 của hợp âm xuống liền bậc: F trong G7 → E",
+         "nó là nốt căng nhất của hợp âm"
+        ],
+        [
+         "**4 · Keep common tones**",
+         "nốt chung giữ nguyên trong cùng một bè; bè khác đi bước nhỏ. Bass được nhảy",
+         "mỗi bè thành một đường hát được"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Parallel fifths"
+          },
+          "Bass C → D, soprano G → A. Hai bè dính thành một."
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Contrary motion"
+          },
+          "Bass C → D, soprano G → F♯. Đi ngược nhau nên tai tách được."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-four-voices",
+       "title": "Hear the rules",
+       "goal": "So bè dính nhau với bè độc lập.",
+       "texts": {
+        "bad": "Cả bốn bè cùng xuống quãng 4: nghe mỏng và phẳng.",
+        "good": "Soprano giữ G, alto E → D, tenor G → B đi lên, bass đi xuống.",
+        "res": "B lên C ở soprano, F xuống E ở alto: hai nốt giữ đúng hướng."
+       },
+       "caption": "Mỗi đường nối là một bè. **Để ý:** ở mục đầu, bốn đường song song.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**C → G, parallel ✗:** Cả bốn bè cùng xuống quãng 4: nghe mỏng và phẳng.",
+          "**C → G, independent:** Soprano giữ G, alto E → D, tenor G → B đi lên, bass đi xuống.",
+          "**G7 → C:** B lên C ở soprano, F xuống E ở alto: hai nốt giữ đúng hướng."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Figured bass for seventh chords",
+       "blocks": [
+        "Con số là quãng từ nốt bass lên các nốt còn lại.",
+        {
+         "type": "table",
+         "sheet": true,
+         "head": [
+          "Figure",
+          "Position",
+          "G7"
+         ],
+         "rows": [
+          [
+           "**7**",
+           "thế gốc",
+           "G B D F"
+          ],
+          [
+           "**6/5**",
+           "đảo 1, bậc 3 ở bass",
+           "B D F G"
+          ],
+          [
+           "**4/3**",
+           "đảo 2, bậc 5 ở bass",
+           "D F G B"
+          ],
+          [
+           "**4/2**",
+           "đảo 3, bậc 7 ở bass",
+           "F G B D"
+          ]
+         ],
+         "variants": [
+          "roomy"
+         ]
+        },
+        "Thấy số **2** là bậc 7 nằm ở bass, và nó phải đi xuống. Vì thế V4/2 thường giải quyết về I ở thể đảo 1; trong ký hiệu jazz là **G7/F → C/E**."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Two classical colours that jazz knows too",
+       "blocks": [
+        "**Neapolitan (♭II).** Hợp âm trưởng trên bậc 2 hạ. Trong C là D♭ F A♭, thường ở thể đảo 1 rồi đi về V. Thêm C♭ (phím B) thì thành D♭7, [tritone sub](#s-reharm) của G7. Khác việc: Neapolitan dẫn tới V, D♭7 đứng thay V.",
+        "**Augmented sixth.** Bản Đức trong C là A♭ C E♭ F♯. A♭ và F♯ bung ra hai phía tới G. Bốn phím này trùng với **A♭7** (A♭ C E♭ G♭), chính là tritone sub của D7. Hai truyền thống gọi tên khác nhau cho cùng một âm thanh."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Where the rules apply",
+       "blocks": [
+        "Đây là chuẩn của nhạc châu Âu khoảng 1650–1900. Rock, blues, Debussy và jazz hiện đại dùng quãng 5 song song có chủ ý. Học luật để biết mình đang phá gì."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-cl-repertoire",
+     "title": "What to play, by level",
+     "blocks": [
+      "Các tác phẩm dưới đây thuộc miền công khai ở phần lớn các nước; bản nhạc có ở [IMSLP](https://imslp.org). Riêng ấn bản và bản thu mới có thể còn bản quyền.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Level",
+        "Pieces"
+       ],
+       "rows": [
+        [
+         "**Elementary**",
+         "Minuet BWV Anh. 114 (Sổ tay Anna Magdalena Bach); Burgmüller Op. 100, *Arabesque*; Schumann Op. 68, *Melody*, *Soldiers’ March*; Clementi Op. 36 No. 1"
+        ],
+        [
+         "**Intermediate**",
+         "Beethoven *Für Elise*; Bach *Two-Part Inventions*; Mozart K. 545; Chopin Prelude Op. 28 No. 7, No. 20; Grieg *Lyric Pieces*"
+        ],
+        [
+         "**Advanced**",
+         "Bach *The Well-Tempered Clavier*; Beethoven “Pathétique”, “Moonlight”; Chopin nocturnes, waltzes; Debussy *Clair de lune*"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip",
+       "blocks": [
+        "Chọn bản bạn thật sự thích và chỉ hơi khó hơn trình hiện tại. Thích thì mới tập lại nhiều lần."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-cl-workflow",
+     "title": "Learn a new piece in nine steps",
+     "blocks": [
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · “Play the whole thing many times”",
+       "blocks": [
+        "Chơi từ đầu ba mươi lần thì đoạn mở đầu, vốn đã biết, được tập ba mươi lần. Đoạn khó được tập kèm lỗi. Đoạn cuối ít được tập nhất, vì hễ vấp là quay lại đầu."
+       ]
+      },
+      {
+       "type": "stepper",
+       "id": "steps-learn-piece",
+       "label": "Nine steps to learn a piece",
+       "steps": [
+        {
+         "title": "0 · Scan",
+         "text": "Năm phút, chưa chạm đàn: giọng, số nhịp, [đường đi](#road-signs), đoạn lặp, chỗ khó. Ghi tên hợp âm lên bản."
+        },
+        {
+         "title": "1 · Fingering",
+         "text": "Chọn ngón cho chỗ khó và **viết lên bản**. Đổi ngón mỗi lần tập là học lại từ đầu."
+        },
+        {
+         "title": "2 · Cut by phrase",
+         "text": "Mẩu 2–4 ô, cắt ở chỗ câu thở. Tập mỗi mẩu **kèm nốt đầu của mẩu sau** để khỏi vấp ở chỗ nối."
+        },
+        {
+         "title": "3 · Hard parts first",
+         "text": "Mở buổi tập ở chỗ đã khoanh. Học đoạn kết sớm."
+        },
+        {
+         "title": "4 · Slow and right",
+         "text": "Chậm tới mức không sai, rồi tăng từng bậc nhỏ bằng máy đếm dưới đây."
+        },
+        {
+         "title": "5 · Hands apart, then together",
+         "text": "Ghép hai tay ở tempo chậm hơn lúc tập riêng. Ghép là một kỹ năng khác."
+        },
+        {
+         "title": "6 · Change the rhythm",
+         "text": "Đoạn chạy đều: tập dài–ngắn, rồi ngắn–dài, rồi đều."
+        },
+        {
+         "title": "7 · Remember four ways",
+         "text": "Tai (hát được), mắt (hình trên bản), tay (cảm giác phím), hiểu (hợp âm, form)."
+        },
+        {
+         "title": "8 · Space it out",
+         "text": "Hai mươi phút mỗi ngày trong năm ngày thường hơn 100 phút trong một ngày."
+        }
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-ladder",
+       "title": "Tempo ladder",
+       "goal": "Chỉ tăng tốc khi đã sạch.",
+       "texts": {},
+       "caption": "Bật tiếng máy, chơi đoạn đang tập, rồi báo kết quả. Ba lượt sạch liền thì lên một bậc; vấp thì lùi hai bậc. **Để ý:** đường đi lên có bậc lùi là bình thường.",
+       "alt": "Tempo bắt đầu ở 60 BPM. Mỗi ba lượt sạch cộng một bậc, mỗi lần vấp trừ hai bậc, dừng ở tempo đích."
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "30 minutes a day",
+        ""
+       ],
+       "rows": [
+        [
+         "5",
+         "khởi động: gam, hợp âm rải"
+        ],
+        [
+         "5",
+         "kỹ thuật, đúng tư thế"
+        ],
+        [
+         "15",
+         "bản đang học, theo các bước trên"
+        ],
+        [
+         "5",
+         "đọc một bản mới"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "exercise",
+       "title": "Classical check",
+       "blocks": [
+        {
+         "type": "quiz",
+         "q": "Hai nốt cùng nằm trên hai dòng liền nhau. Quãng mấy?",
+         "options": [
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         "correct": 1,
+         "explain": "Dòng tới dòng kế, bỏ qua một khe: quãng 3. Cùng loại nên là quãng lẻ."
+        },
+        {
+         "type": "quiz",
+         "q": "Trong G7 → C, nốt F nên đi đâu?",
+         "options": [
+          "Lên G",
+          "Giữ nguyên",
+          "Xuống E"
+         ],
+         "correct": 2,
+         "explain": "F là bậc 7 của hợp âm, xuống liền bậc tới E."
+        },
+        {
+         "type": "order",
+         "q": "Xếp các việc khi học một bản mới.",
+         "from": "Đầu tiên",
+         "to": "Cuối cùng",
+         "items": [
+          [
+           "Quét bản, vẽ đường đi",
+           "chưa chạm đàn"
+          ],
+          [
+           "Viết ngón cho chỗ khó",
+           "trước khi tập"
+          ],
+          [
+           "Tập chậm từng mẩu, chỗ khó trước",
+           ""
+          ],
+          [
+           "Ghép hai tay",
+           ""
+          ],
+          [
+           "Tập lại vào những ngày sau",
+           ""
+          ]
+         ],
+         "explain": "Đường đi và ngón bấm phải có trước, để mỗi lần tập đều lặp đúng một thứ."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-jazz-harmony",
+   "title": "Jazz harmony",
+   "desc": "Một câu để nhớ: **bậc 3 và bậc 7 cho biết hợp âm là gì; gốc và bậc 5 thường bỏ được.** Phần này đi từ hai nốt ấy ra gam, voicing, màu, rồi cách thay hợp âm.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-guide",
+     "title": "Guide tones",
+     "blocks": [
+      "**Bậc 3** cho biết trưởng hay thứ. **Bậc 7** cho biết loại hợp âm 7. Hai nốt này gọi là [[guide-tones|guide tones]]. Gốc thường do người chơi bass lo; bậc 5 đúng ít mang màu. Bỏ hai nốt đó, tay rảnh để thêm màu.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Chord",
+        "3rd",
+        "7th"
+       ],
+       "rows": [
+        [
+         "Dm7",
+         "F",
+         "C"
+        ],
+        [
+         "G7",
+         "B",
+         "F"
+        ],
+        [
+         "Cmaj7",
+         "E",
+         "B"
+        ]
+       ],
+       "variants": [
+        "compact"
+       ],
+       "caption": "Hai đường: C → B → B và F → F → E. Không bước nào quá nửa cung."
+      },
+      {
+       "type": "viz",
+       "id": "viz-guide-tones",
+       "title": "Take ii–V–I apart",
+       "goal": "Nghe hai nốt đủ nói lên cả hợp âm.",
+       "texts": {
+        "full": "Dm7 – G7 – Cmaj7 đủ nốt.",
+        "g": "Hai nốt mỗi hợp âm mà vẫn nghe ra vòng ii–V–I.",
+        "r": "Rỗng: không biết trưởng hay thứ."
+       },
+       "caption": "**Để ý:** ở mục Guide tones, hai đường gần như nằm ngang.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Full chords:** Dm7 – G7 – Cmaj7 đủ nốt.",
+          "**Guide tones only:** Hai nốt mỗi hợp âm mà vẫn nghe ra vòng ii–V–I.",
+          "**Roots and fifths only:** Rỗng: không biết trưởng hay thứ."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · A better question",
+       "blocks": [
+        "Khi thay hợp âm, đừng hỏi “hợp âm nào lạ hơn”. Hỏi: **cặp 3–7 nào dẫn mượt tới hợp âm kế?**"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-cs",
+     "title": "Chord scales",
+     "blocks": [
+      "Mỗi hợp âm gợi ý một gam hợp với nó. Phần lớn là các [mode](#s-modes) của gam trưởng.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Chord",
+        "Scale",
+        "Semitones",
+        "Note to notice"
+       ],
+       "rows": [
+        [
+         "**maj7** (I)",
+         "Ionian",
+         "0 2 4 5 7 9 11",
+         "bậc 7 trưởng"
+        ],
+        [
+         "**maj7** (IV)",
+         "Lydian",
+         "0 2 4 6 7 9 11",
+         "♯11"
+        ],
+        [
+         "**m7** (ii)",
+         "Dorian",
+         "0 2 3 5 7 9 10",
+         "bậc 6 trưởng"
+        ],
+        [
+         "**7** (V)",
+         "Mixolydian",
+         "0 2 4 5 7 9 10",
+         "♭7"
+        ],
+        [
+         "**m7** (vi)",
+         "Aeolian",
+         "0 2 3 5 7 8 10",
+         "♭6"
+        ],
+        [
+         "**m7♭5** (vii)",
+         "Locrian",
+         "0 1 3 5 6 8 10",
+         "♭2, ♭5"
+        ],
+        [
+         "**7alt**",
+         "Altered",
+         "0 1 3 4 6 8 10",
+         "♭9 ♯9 ♯11 ♭13"
+        ]
+       ],
+       "variants": [
+        "compact"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · What it is for",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Solo: gặp Dm7 thì Dorian là lựa chọn an toàn.",
+          "Muốn hợp âm IV sáng hơn: nghĩ Lydian.",
+          "Muốn V7 căng nhất trước khi về I: nghĩ [altered](#s-mm)."
+         ]
+        },
+        "Gam chỉ là danh sách nốt hợp, chưa phải câu nhạc."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-modes",
+     "title": "Seven modes, seven colours",
+     "blocks": [
+      "Giữ nguyên bảy nốt của một gam trưởng, lấy mỗi nốt làm chủ âm, ta có bảy [[mode]]. C Ionian, D Dorian, E Phrygian đều là phím trắng. Để so màu, hình dưới chơi tất cả **từ cùng nốt C**.",
+      {
+       "type": "viz",
+       "id": "viz-modes",
+       "title": "Mode explorer",
+       "goal": "Nghe một nốt đổi làm cả gam đổi màu.",
+       "texts": {
+        "ly": "♯11: trưởng mà mơ, bay.",
+        "io": "Trưởng chuẩn: ở nhà.",
+        "mi": "♭7: trưởng mà bụi, blues, rock.",
+        "do": "Bậc 6 trưởng: thứ mà thoáng, jazz, funk.",
+        "ae": "♭6: thứ tự nhiên, buồn.",
+        "ph": "♭2: tối, gợi nhạc Tây Ban Nha.",
+        "lo": "♭5: chông chênh."
+       },
+       "caption": "Phím nhạt là hợp âm nền, phím đậm là gam, phím đậm nhất là nốt đặc trưng. **Để ý:** nghe theo thứ tự nút: mỗi bước hạ đúng một nốt, từ sáng tới tối.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Lydian:** ♯11: trưởng mà mơ, bay.",
+          "**Ionian:** Trưởng chuẩn: ở nhà.",
+          "**Mixolydian:** ♭7: trưởng mà bụi, blues, rock.",
+          "**Dorian:** Bậc 6 trưởng: thứ mà thoáng, jazz, funk.",
+          "**Aeolian:** ♭6: thứ tự nhiên, buồn.",
+          "**Phrygian:** ♭2: tối, gợi nhạc Tây Ban Nha.",
+          "**Locrian:** ♭5: chông chênh."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-mm",
+     "title": "Melodic minor: altered and Lydian dominant",
+     "blocks": [
+      "Melodic minor là gam trưởng hạ bậc 3: 0 2 3 5 7 9 11. Hai mode của nó cho hai màu dominant hay dùng.",
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Altered",
+         "mode 7. Chứa ♭9, ♯9, ♯11, ♭13. Dùng trên **V7 sắp về I**: C D♭ D♯ E F♯ A♭ B♭."
+        ],
+        [
+         "Lydian dominant",
+         "mode 4. Mixolydian nâng bậc 4. Dùng cho **hợp âm 7 không giải quyết** về I, và cho tritone sub: C D E F♯ G A B♭."
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · One sound, two names",
+       "blocks": [
+        "**G altered** và **D♭ Lydian dominant** là cùng bảy phím, đều là mode của A♭ melodic minor. Vì thế altered trên G7 và [tritone sub](#s-reharm) D♭7♯11 nghe rất gần nhau."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-sym",
+     "title": "Symmetric scales and choosing a V7 colour",
+     "blocks": [
+      "Hai gam dưới đây chia quãng tám **đều nhau**, nên không có nốt nào nghe như nhà.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Scale",
+        "Steps",
+        "Semitones",
+        "Use on"
+       ],
+       "rows": [
+        [
+         "**Whole tone** (toàn cung)",
+         "1 1 1 1 1 1",
+         "0 2 4 6 8 10",
+         "7♯5"
+        ],
+        [
+         "**Half–whole** (giảm nửa–nguyên)",
+         "½ 1 ½ 1 ½ 1 ½ 1",
+         "0 1 3 4 6 7 9 10",
+         "7♭9"
+        ],
+        [
+         "**Whole–half** (giảm nguyên–nửa)",
+         "1 ½ 1 ½ 1 ½ 1 ½",
+         "0 2 3 5 6 8 9 11",
+         "°7"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "Vì đối xứng nên chỉ có **2** gam toàn cung và **3** gam giảm khác nhau. Một gam nửa–nguyên dùng chung cho C7♭9, E♭7♭9, F♯7♭9 và A7♭9.",
+      {
+       "type": "viz",
+       "id": "viz-dominant-colours",
+       "title": "Five colours over one C7",
+       "goal": "Chọn màu cho V7 theo mức căng.",
+       "texts": {
+        "mx": "9 và 13 tự nhiên: hiền. Pop, blues, gospel.",
+        "ld": "Thêm ♯11: sáng. V7 không giải quyết, tritone sub.",
+        "hw": "♭9, ♯9, ♯11 và 13: căng mà vẫn sáng.",
+        "wt": "9, ♯11, ♯5: trôi, mất trọng lực. Dùng cho 7♯5.",
+        "al": "♭9, ♯9, ♯11, ♭13: căng và tối nhất, ngay trước I."
+       },
+       "caption": "Nền C7 giữ nguyên. **Để ý:** phím đậm nhất là các nốt đổi so với Mixolydian.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Mixolydian:** 9 và 13 tự nhiên: hiền. Pop, blues, gospel.",
+          "**Lydian dominant:** Thêm ♯11: sáng. V7 không giải quyết, tritone sub.",
+          "**Half–whole diminished:** ♭9, ♯9, ♯11 và 13: căng mà vẫn sáng.",
+          "**Whole tone:** 9, ♯11, ♯5: trôi, mất trọng lực. Dùng cho 7♯5.",
+          "**Altered:** ♭9, ♯9, ♯11, ♭13: căng và tối nhất, ngay trước I."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Altered or diminished?",
+       "blocks": [
+        "Khác nhau rõ nhất ở bậc 13. Altered có **♭13** và không có bậc 5 đúng. Nửa–nguyên có **13** và bậc 5 đúng. Muốn tối thì altered, muốn căng mà sáng thì diminished."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Finger exercise",
+       "blocks": [
+        "Gam đối xứng chạy rất dễ nên dễ thành bài tập ngón. Lấy một mẩu 3–4 nốt, rồi **giải quyết vào bậc 3 hoặc 7** của hợp âm kế."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-voicing",
+     "title": "Voicings",
+     "blocks": [
+      "[[Voicing]] là cách chọn nốt và xếp nốt của một hợp âm. Nguyên tắc hay dùng: giữ 3 và 7, thêm màu, bỏ gốc và bậc 5 khi có người chơi bass.",
+      {
+       "type": "viz",
+       "id": "viz-voicings",
+       "title": "Cmaj7, six ways",
+       "goal": "So độ dày và độ thoáng.",
+       "texts": {
+        "ro": "1 3 5 7 xếp thẳng: đủ nhưng cứng.",
+        "sh": "1 3 7: khung gọn, chắc.",
+        "ra": "3 5 7 9: mềm. Gắn với tên tuổi Bill Evans.",
+        "rb": "7 9 3 5: như A, đổi vị trí tay để nối mượt.",
+        "d2": "Lấy nốt cao thứ hai của voicing khép, hạ một quãng tám: rộng và đẹp.",
+        "qu": "Chồng quãng 4: E A D G. Không có bậc 7 nên màu là C6/9. Chất McCoy Tyner."
+       },
+       "caption": "**Để ý:** hai kiểu rootless không có nốt C.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Root position:** 1 3 5 7 xếp thẳng: đủ nhưng cứng.",
+          "**Shell:** 1 3 7: khung gọn, chắc.",
+          "**Rootless A:** 3 5 7 9: mềm. Gắn với tên tuổi Bill Evans.",
+          "**Rootless B:** 7 9 3 5: như A, đổi vị trí tay để nối mượt.",
+          "**Drop 2:** Lấy nốt cao thứ hai của voicing khép, hạ một quãng tám: rộng và đẹp.",
+          "**Quartal:** Chồng quãng 4: E A D G. Không có bậc 7 nên màu là C6/9. Chất McCoy Tyner."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-rootless",
+       "title": "ii–V–I, thick or rootless",
+       "goal": "Nghe tay phải gần như đứng yên.",
+       "texts": {
+        "t": "Tay phải nhảy theo gốc.",
+        "r": "Dm7 (F A C E) sang G7 (F A B D) sang Cmaj7 (E G B D): mỗi ngón đi nhiều nhất hai nửa cung."
+       },
+       "caption": "**Để ý:** các đường nối của bản rootless ngắn hơn nhiều.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Root positions:** Tay phải nhảy theo gốc.",
+          "**Rootless:** Dm7 (F A C E) sang G7 (F A B D) sang Cmaj7 (E G B D): mỗi ngón đi nhiều nhất hai nửa cung."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-block",
+     "title": "Block chords",
+     "blocks": [
+      "Voicing trả lời cách bấm một hợp âm. Block chords trả lời câu khác: **hoà âm cho từng nốt** của giai điệu.",
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Locked hands",
+         "tay phải chơi giai điệu ở nốt trên cùng, nhồi hợp âm ngay dưới; tay trái nhân đôi giai điệu thấp hơn quãng tám. Milt Buckner thường được ghi công tạo ra kiểu này; George Shearing làm nó nổi tiếng[^block]."
+        ],
+        [
+         "Sixth-diminished scale",
+         "cách chọn hợp âm của Barry Harris: thêm G♯ vào gam Đô trưởng rồi luân phiên hai hợp âm."
+        ]
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Melody",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "G♯",
+        "A",
+        "B"
+       ],
+       "rows": [
+        [
+         "**Chord**",
+         "C6",
+         "B°7",
+         "C6",
+         "B°7",
+         "C6",
+         "B°7",
+         "C6",
+         "B°7"
+        ]
+       ],
+       "variants": [
+        "compact"
+       ]
+      },
+      "Gam có **8** nốt, số chẵn, nên C6 và B°7 luân phiên mãi mà không lệch. [Gam bebop](#s-jz-bebop) dùng cùng nguyên lý.",
+      {
+       "type": "viz",
+       "id": "viz-block-chords",
+       "title": "One melody, three thicknesses",
+       "goal": "Nghe một dòng thành một khối.",
+       "texts": {
+        "m": "Gam C D E F G G♯ A B C, một bè.",
+        "b": "C, E, G, A nhận C6; D, F, G♯, B nhận B°7.",
+        "l": "Thêm tay trái nhân đôi giai điệu ở quãng tám dưới."
+       },
+       "caption": "**Để ý:** nốt trên cùng luôn là giai điệu.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Melody:** Gam C D E F G G♯ A B C, một bè.",
+          "**Block chords:** C, E, G, A nhận C6; D, F, G♯, B nhận B°7.",
+          "**Locked hands:** Thêm tay trái nhân đôi giai điệu ở quãng tám dưới."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Breaking a rule on purpose",
+       "blocks": [
+        "[Hoà thanh bốn bè](#s-cl-harmony) cấm quãng 8 song song để giữ bốn bè độc lập. Block chords toàn quãng 8 song song, vì mục tiêu ngược lại: một bè thật dày."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall",
+       "blocks": [
+        "Block chords lấp hết khoảng trống. Dùng cho một câu cao trào, đừng dùng cả bài."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-tension",
+     "title": "Tensions and upper structures",
+     "blocks": [
+      "Bậc 9, 11, 13 là các nốt màu ([[tension]]). Không phải màu nào cũng hợp: trên Cmaj7, bậc 11 (F) cách bậc 3 (E) nửa cung nên chỏi. Người ta gọi nó là [[avoid-note|avoid note]], và thường nâng thành ♯11.",
+      {
+       "type": "viz",
+       "id": "viz-tensions",
+       "title": "Add one note to Cmaj7",
+       "goal": "Nghe nốt nào hoà, nốt nào chỏi.",
+       "texts": {
+        "0": "Chưa thêm màu.",
+        "9": "D: sáng, mượt.",
+        "13": "A: dày, ấm.",
+        "11": "F đè lên E nửa cung: chỏi.",
+        "s11": "F♯: hết chỏi, ra màu Lydian."
+       },
+       "caption": "**Để ý:** so F với F♯.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Cmaj7:** Chưa thêm màu.",
+          "**+ 9:** D: sáng, mượt.",
+          "**+ 13:** A: dày, ấm.",
+          "**+ 11:** F đè lên E nửa cung: chỏi.",
+          "**+ ♯11:** F♯: hết chỏi, ra màu Lydian."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "altered-dominant",
+       "text": "Altered notes on V7"
+      },
+      "V7 sắp giải quyết nên chịu được nhiều căng nhất. Bốn nốt biến âm là ♭9, ♯9, ♯11, ♭13. Ký hiệu **7alt** nghĩa là dùng các biến âm ấy.",
+      {
+       "type": "viz",
+       "id": "viz-altered",
+       "title": "G7 with one spice, then home",
+       "goal": "Nghe căng rồi nhả.",
+       "texts": {
+        "b9": "A♭: tối, rất phổ biến.",
+        "s9": "A♯: gắt. Hợp âm 7♯9 hay được gọi là “Hendrix chord”.",
+        "s11": "C♯: sáng, lơ lửng.",
+        "b13": "E♭: nặng.",
+        "alt": "♭9 và ♭13 cùng lúc."
+       },
+       "caption": "**Để ý:** nốt biến âm đi về đâu trong Cmaj7.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**G7♭9:** A♭: tối, rất phổ biến.",
+          "**G7♯9:** A♯: gắt. Hợp âm 7♯9 hay được gọi là “Hendrix chord”.",
+          "**G7♯11:** C♯: sáng, lơ lửng.",
+          "**G7♭13:** E♭: nặng.",
+          "**G7alt:** ♭9 và ♭13 cùng lúc."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "upper-structures",
+       "text": "Upper structures: a triad on top"
+      },
+      "Tay trái giữ khung C7 (C, E, B♭). Tay phải bấm **một hợp âm ba trưởng quen thuộc**. Tổng lại thành màu phức tạp.",
+      {
+       "type": "viz",
+       "id": "viz-upper-structures",
+       "title": "Five triads over C7",
+       "goal": "Có âm thanh cao cấp từ hình tay cũ.",
+       "texts": {
+        "D": "9, ♯11, 13: C13♯11. Sáng, mở, chất phim.",
+        "Eb": "♯9, 5, ♭7: C7♯9. Gắt kiểu rock, blues.",
+        "Gb": "♯11, ♭7, ♭9: căng, mờ ảo.",
+        "Ab": "♭13, 1, ♯9: tối và nặng, chất altered.",
+        "A": "13, ♭9, 3: C13♭9. Lấp lánh mà vẫn căng."
+       },
+       "caption": "Phím nhạt là khung C7, phím đậm là triad. **Để ý:** chỉ tay phải đổi.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**D over C7:** 9, ♯11, 13: C13♯11. Sáng, mở, chất phim.",
+          "**E♭ over C7:** ♯9, 5, ♭7: C7♯9. Gắt kiểu rock, blues.",
+          "**F♯ over C7:** ♯11, ♭7, ♭9: căng, mờ ảo.",
+          "**A♭ over C7:** ♭13, 1, ♯9: tối và nặng, chất altered.",
+          "**A over C7:** 13, ♭9, 3: C13♭9. Lấp lánh mà vẫn căng."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Triad",
+        "Notes",
+        "Becomes",
+        "Scale"
+       ],
+       "rows": [
+        [
+         "**D** (II)",
+         "D F♯ A",
+         "9 ♯11 13",
+         "Lydian dominant"
+        ],
+        [
+         "**E♭** (♭III)",
+         "E♭ G B♭",
+         "♯9 5 ♭7",
+         "half–whole"
+        ],
+        [
+         "**F♯** (♯IV)",
+         "F♯ A♯ C♯",
+         "♯11 ♭7 ♭9",
+         "altered, half–whole"
+        ],
+        [
+         "**A♭** (♭VI)",
+         "A♭ C E♭",
+         "♭13 1 ♯9",
+         "altered"
+        ],
+        [
+         "**A** (VI)",
+         "A C♯ E",
+         "13 ♭9 3",
+         "half–whole"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall",
+       "blocks": [
+        "Chọn một hoặc hai màu cho mỗi hợp âm. Nhồi tất cả thì thành đục."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-reharm",
+     "title": "Reharmonisation moves",
+     "blocks": [
+      "Mỗi nước dưới đây thay hoặc chèn hợp âm mà vẫn giữ hướng đi của bài.",
+      {
+       "type": "viz",
+       "id": "viz-reharm",
+       "title": "Before and after",
+       "goal": "Nghe từng nước trước khi đọc lý do.",
+       "texts": {
+        "tri": "D♭7 thay G7: cùng cặp F–B (C♭), bass trượt D–D♭–C.",
+        "sec": "Am7 thành A7, V7 của Dm. C♯ trượt nửa cung xuống C, bậc 7 của Dm7.",
+        "ins": "Chỗ Cmaj7 đứng yên được lấp bằng Dm7–G7 dẫn về chính nó.",
+        "mod": "Fmaj7 thành Fm7, mượn từ Đô thứ: chùng xuống.",
+        "back": "Fm7–B♭7 là iv–♭VII7 mượn từ Đô thứ (nhìn từ E♭ là ii–V). A♭ → G thay cho nốt dẫn B → C.",
+        "dim": "C♯°7 nối C lên Dm7: bass C–C♯–D.",
+        "chr": "E♭m7 đứng nửa cung trên Dm7 rồi trượt xuống cả khối.",
+        "ped": "Cùng hợp âm, bass giữ C. Hợp để mở hoặc kết bài.",
+        "col": "Ba chủ âm cách nhau quãng 3 trưởng, C → A♭ → E → C, mỗi bước có dominant riêng. Để dành khi đã vững."
+       },
+       "caption": "Bản gốc, nghỉ, rồi bản đã đổi. Tên tô màu là hợp âm mới. **Để ý:** bass trong bản After thường đi từng bước.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Tritone sub:** D♭7 thay G7: cùng cặp F–B (C♭), bass trượt D–D♭–C.",
+          "**Secondary dominant:** Am7 thành A7, V7 của Dm. C♯ trượt nửa cung xuống C, bậc 7 của Dm7.",
+          "**Insert ii–V:** Chỗ Cmaj7 đứng yên được lấp bằng Dm7–G7 dẫn về chính nó.",
+          "**Modal interchange:** Fmaj7 thành Fm7, mượn từ Đô thứ: chùng xuống.",
+          "**Backdoor:** Fm7–B♭7 là iv–♭VII7 mượn từ Đô thứ (nhìn từ E♭ là ii–V). A♭ → G thay cho nốt dẫn B → C.",
+          "**Diminished passing:** C♯°7 nối C lên Dm7: bass C–C♯–D.",
+          "**Chromatic approach:** E♭m7 đứng nửa cung trên Dm7 rồi trượt xuống cả khối.",
+          "**Pedal point:** Cùng hợp âm, bass giữ C. Hợp để mở hoặc kết bài.",
+          "**Coltrane changes:** Ba chủ âm cách nhau quãng 3 trưởng, C → A♭ → E → C, mỗi bước có dominant riêng. Để dành khi đã vững."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Move",
+        "What changes",
+        "Use it when"
+       ],
+       "rows": [
+        [
+         "**Tritone sub**",
+         "V7 → ♭II7 (G7 → D♭7)",
+         "muốn bass trượt nửa cung về I"
+        ],
+        [
+         "**Secondary dominant**",
+         "thêm V7 của hợp âm sắp tới",
+         "muốn thêm lực đẩy"
+        ],
+        [
+         "**Insert ii–V**",
+         "chỗ đứng yên thành ii–V",
+         "một ô không đi đâu"
+        ],
+        [
+         "**Modal interchange**",
+         "mượn từ giọng thứ cùng tên: IV → iv",
+         "muốn chùng xuống"
+        ],
+        [
+         "**Backdoor**",
+         "iv–♭VII7 → I",
+         "về I êm hơn V7"
+        ],
+        [
+         "**Diminished passing**",
+         "°7 nối nửa cung",
+         "hai gốc cách nguyên cung"
+        ],
+        [
+         "**Chromatic approach**",
+         "trượt cả khối từ nửa cung",
+         "tiếp cận hợp âm đích"
+        ],
+        [
+         "**Pedal point**",
+         "giữ một nốt bass",
+         "mở hoặc kết bài"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Three tests for any move",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Cặp [guide tones](#s-guide) có dẫn mượt sang hợp âm kế không?",
+          "Bass có đi thành đường không: từng bước, vòng quãng 5, hoặc nửa cung?",
+          "Nốt giai điệu đang hát có hợp với hợp âm mới không?"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-forms",
+     "title": "Two forms to know by heart",
+     "blocks": [
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Jazz blues",
+         "blues 12 ô, thêm ii–V, hợp âm giảm nối và secondary dominant."
+        ],
+        [
+         "Rhythm changes",
+         "khung AABA 32 ô, lấy từ bài *I Got Rhythm* của Gershwin. A dựa trên I–VI–ii–V, B là chuỗi dominant theo vòng quãng 5."
+        ]
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-forms",
+       "title": "Hear the two forms",
+       "goal": "Theo dõi mình đang ở ô nào.",
+       "texts": {
+        "blues": "So với blues cơ bản: ô 4 có Gm7–C7 dẫn vào F7, ô 9 và 10 là ii–V.",
+        "rcA": "Đoạn A, 8 ô, phần lớn hai hợp âm mỗi ô. Cả bài là A A B A.",
+        "rcB": "Đoạn B: mỗi hợp âm hai ô. Cái nào cũng là V7 của cái sau, và G7 đổ về đoạn A cuối."
+       },
+       "caption": "Ô sáng là ô đang phát, sau bốn tiếng đếm vào. **Để ý:** ở blues, ô 6 là hợp âm giảm nối và ô 8 là dominant dẫn tới Dm7.",
+       "alt": "Jazz blues: C7 | F7 | C7 | Gm7 C7 | F7 | F♯°7 | C7 | A7 | Dm7 | G7 | C7 A7 | Dm7 G7. Rhythm changes A: C6 A7 | Dm7 G7 | Em7 A7 | Dm7 G7 | C7 | Fmaj7 Fm7 | Cmaj7 A7 | Dm7 G7. Bridge: E7, A7, D7, G7, mỗi hợp âm hai ô."
+      },
+      "Solo là ứng tác trên một khung biết trước. Thuộc form thì tai luôn biết sắp về đâu."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-workflow",
+     "title": "Reharmonise a song, step by step",
+     "blocks": [
+      {
+       "type": "stepper",
+       "id": "steps-reharm",
+       "label": "Turn a pop song into jazz",
+       "steps": [
+        {
+         "title": "1 · Roman numerals",
+         "text": "Dò bài ra bậc La Mã ([Chord function](#s-progression))."
+        },
+        {
+         "title": "2 · Add sevenths",
+         "text": "Thêm bậc 7 cho mọi hợp âm, chọn [chord scale](#s-cs)."
+        },
+        {
+         "title": "3 · Rootless voicings",
+         "text": "Đổi [voicing](#s-voicing), kiểm tra đường guide tones."
+        },
+        {
+         "title": "4 · Look at every V → I",
+         "text": "Thử tritone sub, chèn ii–V, secondary dominant ([Moves](#s-reharm))."
+        },
+        {
+         "title": "5 · Add colour",
+         "text": "9, 13, biến âm hoặc upper structure; mỗi hợp âm một, hai màu ([Tensions](#s-tension))."
+        },
+        {
+         "title": "6 · One or two surprises",
+         "text": "Modal interchange, hợp âm giảm nối, chromatic approach."
+        },
+        {
+         "title": "7 · Listen and sing",
+         "text": "Hát giai điệu trên hợp âm mới sau **mỗi** bước. Tai quyết định."
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Practice away from the piano",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Mỗi ngày dò một bài pop ra bậc La Mã.",
+          "Tìm mọi cú V → I và viết ra một nước đổi."
+         ]
+        },
+        "Khi có đàn: ii–V–I bằng voicing rootless qua 12 giọng theo vòng quãng 5."
+       ]
+      },
+      {
+       "type": "exercise",
+       "title": "Jazz harmony check",
+       "blocks": [
+        {
+         "type": "match",
+         "q": "Ghép hợp âm với gam",
+         "pairs": [
+          [
+           "Dm7 (ii)",
+           "Dorian"
+          ],
+          [
+           "Fmaj7 (IV)",
+           "Lydian"
+          ],
+          [
+           "G7alt",
+           "Altered"
+          ],
+          [
+           "G7♯5",
+           "Whole tone"
+          ]
+         ],
+         "explain": "Trong giọng C. G7♯5 có D♯, và gam toàn cung từ G có G A B C♯ D♯ F."
+        },
+        {
+         "type": "quiz",
+         "q": "Vì sao D♭7 thay được G7?",
+         "options": [
+          "Cùng gốc",
+          "Chung cặp F và B",
+          "Cùng gam trưởng"
+         ],
+         "correct": 1,
+         "explain": "Bậc 3 và 7 của G7 là B và F. Bậc 3 và 7 của D♭7 là F và C♭ (phím B)."
+        },
+        {
+         "type": "quiz",
+         "q": "Voicing E G B D ở tay trái, bass chơi C. Đó là hợp âm gì?",
+         "options": [
+          "Em7, vì gốc là E",
+          "Cmaj9 không gốc",
+          "G6"
+         ],
+         "correct": 1,
+         "explain": "So với C: E là 3, G là 5, B là 7, D là 9. Người chơi bass lo gốc."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-improvise",
+   "title": "Improvising and playing jazz",
+   "desc": "Từ hiểu sang chơi: bắt đầu bằng một nốt, nạp vốn câu, rồi tập trên nhạc nền ngay trong trang.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-jz-improv-lang",
+     "title": "Improvising is speaking a language",
+     "blocks": [
+      "Ngẫu hứng không phải chơi nốt bừa theo cảm hứng. Người chơi **ghép lại những mảnh đã có trong tay và tai**, ngay lúc chơi, giống như nói một ngoại ngữ. Một câu solo tốt trả lời được hai câu hỏi:",
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Does it outline the chords?",
+         "bậc 3 hoặc 7 rơi vào phách mạnh, nên nghe ra hợp âm đang đổi."
+        ],
+        [
+         "Is it a phrase?",
+         "có mở, có đỉnh, có kết, có chỗ nghỉ."
+        ]
+       ]
+      },
+      "Khung đơn giản nhất của mọi câu solo là đường [guide tones](#s-guide)."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-ladder",
+     "title": "A six-step ladder",
+     "blocks": [
+      "Ngày đầu chơi gì? **Nhịp trước, nốt sau. Ít nốt trước, nhiều nốt sau.**",
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · “Improvising means knowing many scales”",
+       "blocks": [
+        "Gam chỉ là danh sách nốt hợp. Thứ biến nốt thành câu là **nhịp**, **nốt đích** và **khoảng lặng**. Vì vậy bậc 1 không dùng gam nào."
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Step",
+        "What",
+        "5-minute exercise",
+        "Move on when"
+       ],
+       "rows": [
+        [
+         "**1 · Rhythm**",
+         "1–2 nốt, chỉ đổi nhịp",
+         "một nốt trên blues: câu 2 ô, nghỉ 2 ô",
+         "một nốt mà vẫn ra câu"
+        ],
+        [
+         "**2 · Pentatonic, blues**",
+         "5–6 nốt",
+         "hỏi 2 ô, đáp 2 ô",
+         "hát lại được câu vừa chơi"
+        ],
+        [
+         "**3 · Embellish**",
+         "giữ giai điệu, đổi nhịp, thêm nốt lướt",
+         "một bài quen, mỗi lần đổi một thứ",
+         "người nghe vẫn nhận ra bài"
+        ],
+        [
+         "**4 · Target notes**",
+         "bậc 3 hoặc 7 ở phách 1",
+         "ii–V–I chỉ với nốt đích, rồi nối bằng bước",
+         "nghe ra hợp âm khi không có đệm"
+        ],
+        [
+         "**5 · Approach**",
+         "nửa cung, bao vây",
+         "F → D♯ → E trước nốt đích",
+         "câu dính vào hợp âm"
+        ],
+        [
+         "**6 · Vocabulary**",
+         "học lick rồi phá",
+         "một lick qua 12 giọng",
+         "lick lẫn vào câu của bạn"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "one-note",
+       "text": "Step 1: one note, four ways to say it"
+      },
+      {
+       "type": "viz",
+       "id": "viz-one-note",
+       "title": "One note over C7",
+       "goal": "Thấy nhịp làm nên câu.",
+       "texts": {
+        "1": "Tám nốt đều: đúng, và chẳng nói gì.",
+        "2": "Ngắn, ngắn, dài, nghỉ, rồi lặp lại: bắt đầu thành câu.",
+        "3": "Mọi nốt vào ở mốc “và”, có nốt ngân qua vạch nhịp.",
+        "4": "Ô 2 lặp nhịp của ô 1 nhưng kết ở C."
+       },
+       "caption": "Chỉ dùng nốt G, mục cuối thêm C. Nhạc nền giống nhau. **Để ý:** chỗ trống giữa các khối.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Steady:** Tám nốt đều: đúng, và chẳng nói gì.",
+          "**With a rhythm:** Ngắn, ngắn, dài, nghỉ, rồi lặp lại: bắt đầu thành câu.",
+          "**Syncopated:** Mọi nốt vào ở mốc “và”, có nốt ngân qua vạch nhịp.",
+          "**Question, answer:** Ô 2 lặp nhịp của ô 1 nhưng kết ở C."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "embellish",
+       "text": "Step 3: embellish a tune"
+      },
+      {
+       "type": "viz",
+       "id": "viz-embellish",
+       "title": "“Twinkle”, plain and embellished",
+       "goal": "Jazz hoá một bài mà ai cũng còn nhận ra.",
+       "texts": {
+        "o": "Mười bốn nốt, nhịp đều.",
+        "p": "Ô 1: nốt thứ hai và nốt thứ tư vào trễ nửa phách. Ô 2: A–B♭–A. Ô 3: E♭ lướt vào E. Ô 4: D và B bao vây C."
+       },
+       "caption": "Khối tô màu là chỗ đã đổi. **Để ý:** các nốt khung của bài vẫn còn đủ.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Original:** Mười bốn nốt, nhịp đều.",
+          "**Embellished:** Ô 1: nốt thứ hai và nốt thứ tư vào trễ nửa phách. Ô 2: A–B♭–A. Ô 3: E♭ lướt vào E. Ô 4: D và B bao vây C."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · What does the left hand do?",
+       "blocks": [
+        "Bắt đầu bằng shell (gốc và bậc 7) ở phách 1 mỗi ô rồi giữ yên. Vững rồi mới chuyển sang [Charleston](#s-jz-comp)."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-vocab",
+     "title": "Vocabulary: what lines are made of",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Material",
+        "What it is"
+       ],
+       "rows": [
+        [
+         "**Chord tones**",
+         "rải nốt của chính hợp âm: chắc nhất"
+        ],
+        [
+         "**Guide-tone line**",
+         "đường 3–7 nối các hợp âm"
+        ],
+        [
+         "**Scale fragment**",
+         "mẩu [chord scale](#s-cs) quanh nốt hợp âm"
+        ],
+        [
+         "**Approach, enclosure**",
+         "nốt ngoài dẫn vào nốt đích"
+        ],
+        [
+         "**Bebop scale**",
+         "gam 8 nốt, giữ nốt hợp âm ở phách mạnh"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-vocabulary",
+       "title": "Four lines over ii–V–I",
+       "goal": "Nghe cùng một vòng qua bốn loại nguyên liệu.",
+       "texts": {
+        "g": "F C, B F, E B: chỉ bậc 3 và 7.",
+        "t": "Bậc 3 ở phách 1, bậc 7 ở phách 3, nốt khác nối giữa.",
+        "b": "G A B C D E F F♯ rồi G: bốn phách là G B D F.",
+        "l": "Trên G7, B♭ (♯9) và A♭ (♭9) tạo căng rồi về E G B."
+       },
+       "caption": "**Để ý:** nốt ở phách 1 của mỗi ô.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Guide-tone line:** F C, B F, E B: chỉ bậc 3 và 7.",
+          "**Target 3 and 7:** Bậc 3 ở phách 1, bậc 7 ở phách 3, nốt khác nối giữa.",
+          "**Bebop scale on G7:** G A B C D E F F♯ rồi G: bốn phách là G B D F.",
+          "**Altered lick:** Trên G7, B♭ (♯9) và A♭ (♭9) tạo căng rồi về E G B."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip",
+       "blocks": [
+        "Nhắm bậc 3 hoặc 7 vào phách 1 của mỗi hợp âm. Các nốt còn lại đơn giản tới đâu, câu vẫn bám vòng hợp âm."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-bebop",
+     "title": "Bebop scales and enclosures",
+     "blocks": [
+      "Một ô 4/4 có **8** móc đơn, gam thường có **7** nốt. Chạy đều thì sang ô thứ hai nốt hợp âm bị lệch khỏi phách:",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Beat",
+        "1",
+        "2",
+        "3",
+        "4"
+       ],
+       "rows": [
+        [
+         "**Bar 1** (C Mixolydian)",
+         "C ✓",
+         "E ✓",
+         "G ✓",
+         "B♭ ✓"
+        ],
+        [
+         "**Bar 2**",
+         "D ✗",
+         "F ✗",
+         "A ✗",
+         "C ✓"
+        ]
+       ],
+       "variants": [
+        "compact"
+       ],
+       "caption": "Nốt rơi đúng phách khi chạy C D E F G A B♭ lên liên tục; ✓ là nốt của C7."
+      },
+      "**Lời giải:** thêm một nốt lướt để có 8 nốt. Câu bắt đầu bằng một nốt hợp âm ở đúng phách thì các nốt hợp âm sau cũng rơi đúng phách, chạy bao nhiêu quãng tám cũng vậy.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Bebop scale",
+        "Added note",
+        "Semitones",
+        "Spells out"
+       ],
+       "rows": [
+        [
+         "**Dominant**",
+         "bậc 7 trưởng",
+         "0 2 4 5 7 9 10 11",
+         "1 3 5 ♭7"
+        ],
+        [
+         "**Major**",
+         "♯5",
+         "0 2 4 5 7 8 9 11",
+         "1 3 5 6"
+        ],
+        [
+         "**Melodic minor**",
+         "♯5",
+         "0 2 3 5 7 8 9 11",
+         "1 ♭3 5 6"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "What about “bebop Dorian”?",
+       "blocks": [
+        "Dorian thêm bậc 3 trưởng: 0 2 3 4 5 7 9 10. C bebop Dorian trùng các nốt của F bebop dominant, hợp lý vì Cm7 là ii của F."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "enclosure",
+       "text": "Enclosure: surround the target"
+      },
+      "[[Enclosure]] là chạm nốt trên và nốt dưới trước khi vào nốt đích: **F → D♯ → E**. D♯ ngoài giọng, nhưng ở phách yếu và giải quyết ngay nên tai chấp nhận.",
+      {
+       "type": "viz",
+       "id": "viz-bebop",
+       "title": "Same line, one extra note",
+       "goal": "Nghe câu bám hơn khi nốt hợp âm rơi đúng phách.",
+       "texts": {
+        "p": "Phách của ô G7 rơi vào G E C A: chỉ một nốt thuộc G7.",
+        "b": "Thêm F♯: phách rơi vào G F D B, đủ G7.",
+        "e": "G–E → F, C–A♯ → B, F–D♯ → E: ba lần bao vây bậc 3."
+       },
+       "caption": "Ô 2 là G7. Khối tô màu là nốt thêm hoặc nốt bao vây. **Để ý:** nốt nào nằm đúng vạch phách ở ô 2.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Seven-note scale:** Phách của ô G7 rơi vào G E C A: chỉ một nốt thuộc G7.",
+          "**Bebop scale:** Thêm F♯: phách rơi vào G F D B, đủ G7.",
+          "**With enclosures:** G–E → F, C–A♯ → B, F–D♯ → E: ba lần bao vây bậc 3."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-licks",
+     "title": "Lick library",
+     "blocks": [
+      "[[Lick]] là câu ngắn học thuộc để mang vào nhiều bài. Mỗi câu ở đây dạy một cơ chế. Tất cả viết riêng cho trang này, trừ “The lick” là câu truyền miệng.",
+      {
+       "type": "viz",
+       "id": "viz-licks",
+       "title": "Fifteen licks in twelve keys",
+       "goal": "Nghe, hiểu cơ chế, rồi tự chơi trên nền.",
+       "texts": {
+        "d-a1": "Mỗi hợp âm rải **3–5–7–9** rồi vòng xuống. Nốt cuối mỗi ô là bậc 7, trượt nửa cung vào bậc 3 của hợp âm sau: C → B, rồi F → E. Đó là đường [guide tones](#s-guide) giấu trong câu chạy.",
+        "t-a1": "Thuộc ô Dm7 trước, rồi đổi giọng theo vòng quãng 5. Vào tay rồi thì thử bắt đầu ở phách 2.",
+        "d-a2": "Khuôn **1–2–3–5** của từng hợp âm: D E F A, G A B D, C D E G. Nghe như bài tập, và đúng là bài tập: tay sẽ biết mọi hợp âm ở mọi giọng. John Coltrane dùng khuôn này rất nhiều.",
+        "t-a2": "Đảo thành 5–3–2–1, hoặc xen một khuôn lên, một khuôn xuống.",
+        "d-a3": "Đi xuống theo Dorian từ bậc 7, bốn phách rơi vào C A F D. C♯ nối vào D. Trên G7♭9, rải D F A♭ B, là B°7. Cuối câu, F và D♯ **bao vây** E.",
+        "t-a3": "Tập riêng ba mảnh. Mảnh F–D♯–E gắn được vào trước nhiều nốt đích.",
+        "d-a4": "Trên G7♭9 đi xuống F D B A♭, lại là B°7. A♭ là **♭9**, nhích nửa cung thành G, bậc 5 của Cmaj7.",
+        "t-a4": "So với câu Dorian ở trên: cùng hợp âm giảm, ngược chiều. Tập xen kẽ.",
+        "d-b1": "Ở giọng thứ, ii là hợp âm nửa giảm và V thường có ♭9. Câu này rải cả hai đi lên; hai chỗ nối đều là nửa cung: C → B, A♭ → G.",
+        "t-b1": "Hát tên nốt trước khi đặt tay, rồi thử trên vòng ii–V–i thứ ở [Practice room](#s-jz-jam).",
+        "d-b2": "Gam Đô thứ hoà thanh chạy xuống từ F. Bốn phách rơi đúng F D B G, bốn nốt của G7. Bước B → A♭ là quãng 2 tăng ([Minor scales](#s-minor)).",
+        "t-b2": "Tập riêng B A♭ G F cho quen bước rộng ấy.",
+        "d-b3": "Câu truyền miệng quen tới mức thành chuyện đùa của dân jazz: C D E♭ F D B♭ C. Đi lên liền bậc, quay về bậc 9, qua ♭7 rồi về gốc.",
+        "t-b3": "Dời sang phách khác: cùng bảy nốt mà nghe khác hẳn.",
+        "d-c1": "E♭ chỉ lướt qua rồi vào E. Piano không uốn nốt được, nên người chơi blues bấm hai phím sát nhau gần như cùng lúc.",
+        "t-c1": "Cú này theo **hợp âm đang vang**: trên F7 là A♭ → A, trên G7 là B♭ → B.",
+        "d-c2": "Cùng một câu trên hai hợp âm. Ba nốt đầu là 5–13–1 trên C7, thành 9–3–5 trên F7. Nghĩa của câu đổi theo hợp âm.",
+        "t-c2": "Chơi suốt vòng blues ở [Practice room](#s-jz-jam). Tới G7, đổi C thành B hoặc D.",
+        "d-c3": "Gam blues chạy xuống từ C. G♭ (♭5) chỉ lướt qua. Ô sau lặp cú crush E♭ → E rồi về C.",
+        "t-c3": "Đảo chiều: chạy lên, kết bằng cú crush ở trên.",
+        "d-c4": "Đường C–B♭–A–A♭ đi xuống rồi đậu vào G của G7. Mỗi nốt là một màu khác trên C7: 1, ♭7, 13, ♭13.",
+        "t-c4": "Giữ thêm một nốt C cao ở trên.",
+        "d-d1": "Hợp âm đổi mỗi hai phách. Mỗi hợp âm một khuôn bốn nốt, và giữa hai hợp âm tay chỉ đi một bước: A → G, E → D, F → G, F → E.",
+        "t-d1": "Tập thêm ở F, B♭ và E♭, ba giọng rất hay gặp trong standard.",
+        "d-e1": "Ngũ cung C D E G A chạy xuống bằng móc kép trong hai phách cuối, đáp vào C ở phách 1. Dùng làm [fill](#s-dem-fill).",
+        "t-e1": "Chia tám nốt thành hai nhóm bốn: G E D C, A G E D.",
+        "d-e2": "Câu chốt quen của gospel và R&B. ♭3 lướt lên 3, đặt trên một hợp âm trưởng.",
+        "t-e2": "Chơi ba tốc độ: nhanh làm fill, vừa để kết bài, thật chậm để dạo đầu.",
+        "d-e3": "Rải hợp âm G lên hơn hai quãng tám rồi đáp xuống C đúng phách 1 của điệp khúc.",
+        "t-e3": "Dùng hai tay: trái G B D G, phải B D G B rồi với lên C. Một lần mỗi bài là đủ."
+       },
+       "caption": "Dưới mỗi nốt là tên và bậc **so với hợp âm đang vang**. Dùng Backing only để tự chơi, Loop để lặp. **Để ý:** đổi giọng thì tên nốt đổi, số bậc giữ nguyên. Lời giải thích viết theo giọng C.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**3 to 9, half-step joins** (ii–V–I major): Mỗi hợp âm rải **3–5–7–9** rồi vòng xuống. Nốt cuối mỗi ô là bậc 7, trượt nửa cung vào bậc 3 của hợp âm sau: C → B, rồi F → E. Đó là đường [guide tones](#s-guide) giấu trong câu chạy.",
+          "**The 1–2–3–5 cell** (ii–V–I major): Khuôn **1–2–3–5** của từng hợp âm: D E F A, G A B D, C D E G. Nghe như bài tập, và đúng là bài tập: tay sẽ biết mọi hợp âm ở mọi giọng. John Coltrane dùng khuôn này rất nhiều.",
+          "**Dorian down, diminished up** (ii–V–I major): Đi xuống theo Dorian từ bậc 7, bốn phách rơi vào C A F D. C♯ nối vào D. Trên G7♭9, rải D F A♭ B, là B°7. Cuối câu, F và D♯ **bao vây** E.",
+          "**Diminished down, ♭9 to 5** (ii–V–I major): Trên G7♭9 đi xuống F D B A♭, lại là B°7. A♭ là **♭9**, nhích nửa cung thành G, bậc 5 của Cmaj7.",
+          "**Minor ii–V in one bar** (ii–V–i minor): Ở giọng thứ, ii là hợp âm nửa giảm và V thường có ♭9. Câu này rải cả hai đi lên; hai chỗ nối đều là nửa cung: C → B, A♭ → G.",
+          "**Harmonic minor run** (ii–V–i minor): Gam Đô thứ hoà thanh chạy xuống từ F. Bốn phách rơi đúng F D B G, bốn nốt của G7. Bước B → A♭ là quãng 2 tăng ([Minor scales](#s-minor)).",
+          "**“The lick”** (ii–V–i minor): Câu truyền miệng quen tới mức thành chuyện đùa của dân jazz: C D E♭ F D B♭ C. Đi lên liền bậc, quay về bậc 9, qua ♭7 rồi về gốc.",
+          "**Crush ♭3 to 3** (Blues): E♭ chỉ lướt qua rồi vào E. Piano không uốn nốt được, nên người chơi blues bấm hai phím sát nhau gần như cùng lúc.",
+          "**One riff for I7 and IV7** (Blues): Cùng một câu trên hai hợp âm. Ba nốt đầu là 5–13–1 trên C7, thành 9–3–5 trên F7. Nghĩa của câu đổi theo hợp âm.",
+          "**Blues scale home** (Blues): Gam blues chạy xuống từ C. G♭ (♭5) chỉ lướt qua. Ô sau lặp cú crush E♭ → E rồi về C.",
+          "**Descending turnaround** (Blues): Đường C–B♭–A–A♭ đi xuống rồi đậu vào G của G7. Mỗi nốt là một màu khác trên C7: 1, ♭7, 13, ♭13.",
+          "**I–VI7–ii–V by step** (Turnaround): Hợp âm đổi mỗi hai phách. Mỗi hợp âm một khuôn bốn nốt, và giữa hai hợp âm tay chỉ đi một bước: A → G, E → D, F → G, F → E.",
+          "**Pentatonic run down** (Pop, ballad fill): Ngũ cung C D E G A chạy xuống bằng móc kép trong hai phách cuối, đáp vào C ở phách 1. Dùng làm [fill](#s-dem-fill).",
+          "**Gospel 6–5–♭3–3–2–1** (Pop, ballad fill): Câu chốt quen của gospel và R&B. ♭3 lướt lên 3, đặt trên một hợp âm trưởng.",
+          "**Sweep up to the chorus** (Pop, ballad fill): Rải hợp âm G lên hơn hai quãng tám rồi đáp xuống C đúng phách 1 của điệp khúc."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "stepper",
+       "id": "steps-lick",
+       "label": "Make a lick yours",
+       "steps": [
+        {
+         "title": "1 · Listen and sing",
+         "text": "Nghe vài lần, hát theo tới khi không cần máy."
+        },
+        {
+         "title": "2 · Understand",
+         "text": "Nốt nào là đích, nốt nào dẫn vào?"
+        },
+        {
+         "title": "3 · Slow and right",
+         "text": "Tempo 60, có nền, năm lần liền không sai."
+        },
+        {
+         "title": "4 · Twelve keys",
+         "text": "Theo vòng quãng 5, mỗi ngày vài giọng."
+        },
+        {
+         "title": "5 · Put it in a tune",
+         "text": "Tìm các cú ii–V–I trong một bài rồi cắm vào."
+        },
+        {
+         "title": "6 · Break it",
+         "text": "Đổi phách bắt đầu, bỏ nửa đầu, đổi nốt cuối."
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip",
+       "blocks": [
+        "Mười lick dùng được ở 12 giọng hơn một trăm lick chỉ biết ở C. Mỗi tuần một câu là vừa."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-drill",
+     "title": "What to drill",
+     "blocks": [
+      "Lặp tới mức phản xạ thì đầu óc rảnh để chọn và ghép. Những thứ đáng lặp:",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Drill",
+        "Why"
+       ],
+       "rows": [
+        [
+         "Gam và hợp âm rải, 12 giọng",
+         "bảng chữ cái"
+        ],
+        [
+         "Câu ii–V–I, 12 giọng",
+         "câu nói phổ biến nhất"
+        ],
+        [
+         "Đường guide tones qua cả bài",
+         "khung của câu"
+        ],
+        [
+         "Chép câu của người chơi hay",
+         "học câu hay từ bản thu"
+        ],
+        [
+         "Chơi với nhạc nền",
+         "áp vốn vào bài thật"
+        ],
+        [
+         "Phát triển motif",
+         "tập nói thành câu, không xổ nốt"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-motif",
+       "title": "Develop a motif",
+       "goal": "Một ý ba nốt, bốn cách nói.",
+       "texts": {
+        "o": "E G C đi lên.",
+        "r": "Cùng nốt, nhanh, nhanh, chậm.",
+        "d": "C G E đi xuống.",
+        "s": "D F B: dời hình xuống một bậc của gam."
+       },
+       "caption": "**Để ý:** đổi mỗi lần đúng một thứ mà vẫn nhận ra ý gốc.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Original:** E G C đi lên.",
+          "**New rhythm:** Cùng nốt, nhanh, nhanh, chậm.",
+          "**Backwards:** C G E đi xuống.",
+          "**One step down:** D F B: dời hình xuống một bậc của gam."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Two habits",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Hát được câu trước khi chơi.**",
+          "Đặt máy đếm gõ ở phách 2 và 4, rồi thu âm lại để nghe."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-jam",
+     "title": "Practice room",
+     "blocks": [
+      "Bass, trống và hợp âm chạy mãi; bạn chơi đè lên. Bàn phím sáng các nốt hợp với **hợp âm đang vang**.",
+      {
+       "type": "viz",
+       "id": "viz-jam",
+       "title": "Play along",
+       "goal": "Có chỗ thử mọi bậc của thang ngẫu hứng.",
+       "texts": {
+        "blues": "Bậc 1 và 2. Bật One scale (gam blues): câu 2 ô, nghỉ 2 ô, câu đáp về chủ âm.",
+        "251": "Bậc 4 tới 6. Chỉ chơi bậc 3 hoặc 7 ở phách 1. F đứng yên từ Dm7 sang G7, rồi xuống E.",
+        "251m": "Bậc 4 và 6. Nghe A♭ (♭9) trên G7♭9 muốn về G. Thử hai lick ii–V–i thứ.",
+        "1625": "Bậc 4 và 5. A7 có C♯ ngoài giọng nên không có một gam dùng cho cả vòng.",
+        "pop": "Bậc 2 và 3. Nhịp thẳng. Dùng ngũ cung trưởng, tập fill hai phách.",
+        "modal": "Bậc 1 và 3. Một hợp âm tám ô: chỉ còn nhịp và motif. Thử dừng ở bậc 6 (A)."
+       },
+       "caption": "Chơi bằng đàn thật, bấm phím trên màn hình, hoặc gõ A W S E D F T G… Màu đậm nhất là bậc 3 và 7. Tắt hợp âm của máy bằng I comp. **Để ý:** nốt sáng đổi ngay khi hợp âm đổi.",
+       "alt": "Sáu vòng: blues 12 ô, ii–V–I trưởng, ii–V–i thứ, I–VI7–ii–V, pop I–V–vi–IV, Dorian một hợp âm."
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Two overlooked uses",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Chọn I comp rồi tự bấm shell ở phách 1 trong lúc tay phải solo.",
+          "Bốn ô đầu không chơi gì: nghe, hát thầm một câu, rồi chơi đúng câu đó."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall",
+       "blocks": [
+        "Phím sáng là cái nạng. Quen một vòng rồi thì thôi nhìn: sai, nghe ra, sửa."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-feel",
+     "title": "Swing feel",
+     "blocks": [
+      "Móc đơn swing chơi dài – ngắn. Cách dạy thường gặp là tỉ lệ **2 : 1**, như chùm ba bỏ nốt giữa. Đó là điểm bắt đầu: khi đo tay trống thật, tỉ lệ khoảng 3.5 : 1 ở tempo chậm và về gần 1 : 1 ở tempo nhanh[^swing].",
+      {
+       "type": "viz",
+       "id": "viz-feel",
+       "title": "Straight, swung, comped",
+       "goal": "Nghe chỗ mốc “và” bị đẩy ra sau.",
+       "texts": {
+        "st": "Hai móc đơn bằng nhau: chất pop, cổ điển.",
+        "sw": "Cặp nốt dài – ngắn.",
+        "c": "Walking bass, hợp âm ở phách 1 và “và” của 2."
+       },
+       "caption": "**Để ý:** ở Swing, nốt thứ hai của mỗi cặp bắt đầu ở 2/3 phách.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Straight:** Hai móc đơn bằng nhau: chất pop, cổ điển.",
+          "**Swing 2 : 1:** Cặp nốt dài – ngắn.",
+          "**Charleston comping:** Walking bass, hợp âm ở phách 1 và “và” của 2."
+         ]
+        }
+       ]
+      },
+      "Chơi hơi ra sau phách một chút có thể nghe thư giãn hơn, nhưng nhịp phải chắc trước đã."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-comp",
+     "title": "Comping",
+     "blocks": [
+      "[[Comping]] là đệm cho người solo: thưa, đổi liên tục, và **phản ứng** với họ. Đệm hát pop thì ngược lại, cần khuôn đều để ca sĩ bám.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Pattern",
+        "Hits",
+        "Use it when"
+       ],
+       "rows": [
+        [
+         "**Charleston**",
+         "phách 1 và “và” của 2",
+         "mặc định"
+        ],
+        [
+         "**Reverse Charleston**",
+         "“và” của 1 và phách 3",
+         "muốn hơi nhún, lệch phách"
+        ],
+        [
+         "**Anticipation**",
+         "“và” của 4: hợp âm ô sau vào sớm nửa phách",
+         "chỗ đổi hợp âm"
+        ],
+        [
+         "**Sparse**",
+         "một cú mỗi hai ô",
+         "người solo đang chơi dày"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-comping",
+       "title": "Four comping patterns",
+       "goal": "Nghe cùng voicing đổi chỗ trong ô.",
+       "texts": {
+        "c": "Hai cú, chừa nửa sau của ô.",
+        "r": "Cú đầu sau phách 1, cú sau đúng phách 3.",
+        "a": "Hợp âm vào ở “và” của 4 ô trước, rồi nhắc lại ở phách 2.",
+        "s": "Một cú mỗi hai ô: khoảng trống là đóng góp của bạn."
+       },
+       "caption": "Voicing rootless, có tiếng máy gõ. **Để ý:** ở Anticipation, khối hợp âm nằm trước vạch nhịp.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Charleston:** Hai cú, chừa nửa sau của ô.",
+          "**Reverse Charleston:** Cú đầu sau phách 1, cú sau đúng phách 3.",
+          "**Anticipation:** Hợp âm vào ở “và” của 4 ô trước, rồi nhắc lại ở phách 2.",
+          "**Sparse:** Một cú mỗi hai ô: khoảng trống là đóng góp của bạn."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Three comping mistakes",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Đánh mọi phách.",
+          "Đánh trùng lúc người solo chơi; hãy đánh vào chỗ họ nghỉ.",
+          "Chơi nốt gốc ở quãng thấp khi đã có người chơi bass."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip",
+       "blocks": [
+        "Bật một bản thu jazz và comp theo. Bạn không điều khiển được người solo, nên buộc phải nghe."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-solo",
+     "title": "Solo piano: be the whole band",
+     "blocks": [
+      "Voicing rootless cần người chơi bass. Ngồi một mình, bạn phải lo cả ba tầng:",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Layer",
+        "Where",
+        "Rule"
+       ],
+       "rows": [
+        [
+         "**Bass**",
+         "thấp hơn Đô giữa 1–2 quãng tám",
+         "thưa: một nốt, hoặc gốc và bậc 5"
+        ],
+        [
+         "**Harmony**",
+         "quanh Đô giữa",
+         "bậc 3, 7 và một màu"
+        ],
+        [
+         "**Melody**",
+         "nốt trên cùng, tay phải",
+         "nổi rõ nhất"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Left-hand shells",
+       "blocks": [
+        "Bấm **gốc và bậc 7**: Cmaj7 là C2 và B2. Muốn rộng hơn thì **gốc và bậc 3** ở quãng 10: C2 và E3. Tay không với tới thì bấm C2 trước rồi E3 sau, giữ pedal; đừng cố căng tay. Hai nốt đủ cho bass và một nửa hoà thanh."
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-solo-piano",
+       "title": "Build three layers",
+       "goal": "Nghe từng tầng vào.",
+       "texts": {
+        "c": "Đúng, nhưng không có đáy và không có ai hát.",
+        "b": "Gốc và bậc 7, cách nhau quãng 7.",
+        "f": "Hoà thanh nhẹ, giai điệu to."
+       },
+       "caption": "**Để ý:** ở bản đủ ba tầng, hoà thanh nhạt đi để giai điệu nổi lên.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Chords only:** Đúng, nhưng không có đáy và không có ai hát.",
+          "**+ Left-hand shells:** Gốc và bậc 7, cách nhau quãng 7.",
+          "**All three layers:** Hoà thanh nhẹ, giai điệu to."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Rubato intro",
+         "không tempo: bắt đầu bằng hợp âm mơ hồ hoặc pedal point, dần lộ chủ âm, rồi ngân V7 để báo vào nhịp."
+        ],
+        [
+         "Tag ending",
+         "lặp bốn ô cuối thêm hai, ba lần, thường là iii–VI–ii–V, rồi kết bằng maj7♯11 hoặc 6/9."
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Drifting tempo",
+       "blocks": [
+        "Không có trống thì tempo dễ trôi: nhanh ở chỗ dễ, chậm ở chỗ khó. Tập với máy đếm ở phách 2 và 4, và thu âm lại."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-standards",
+     "title": "Learn a standard",
+     "blocks": [
+      "Standard là những bài phần lớn người chơi jazz đều biết. Vài bài dễ vào: *Autumn Leaves*, *Blue Bossa*, *Take the “A” Train*, *All of Me*, *Fly Me to the Moon*, *Summertime*, *So What*, *Blue Monk*, *Satin Doll*, *There Will Never Be Another You*, *Days of Wine and Roses*.",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "Melody",
+         "text": "hát và chơi được bằng tai"
+        },
+        {
+         "title": "Changes",
+         "text": "ra bậc La Mã, tìm các ii–V; học thuộc"
+        },
+        {
+         "title": "Comp",
+         "text": "đệm bằng [voicing](#s-voicing) và [khuôn nhịp](#s-jz-comp)"
+        },
+        {
+         "title": "Solo",
+         "text": "ứng tác bằng [vốn câu](#s-jz-vocab)"
+        }
+       ]
+      },
+      "Ứng dụng iReal Pro có vòng hợp âm và nhạc nền của rất nhiều standard."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-eras",
+     "title": "Jazz styles by era",
+     "blocks": [
+      "Mỗi thế hệ thường phản ứng với thế hệ trước: đẩy tốc độ, bớt hợp âm, bỏ form, đổi nhịp. Mốc thời gian chỉ gần đúng, các phong cách chồng lên nhau.",
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Style",
+        "About",
+        "What it pushes",
+        "How to hear it",
+        "Pianists"
+       ],
+       "rows": [
+        [
+         "**Swing**",
+         "1930s",
+         "dàn nhạc lớn, khiêu vũ",
+         "đông nhạc cụ, nhịp nhún đều",
+         "Count Basie, Teddy Wilson"
+        ],
+        [
+         "**Bebop**",
+         "1940s",
+         "tốc độ, mật độ hợp âm",
+         "nhóm nhỏ, nhanh, câu dài đặc nốt",
+         "Bud Powell"
+        ],
+        [
+         "**Cool**",
+         "cuối 1940s – 1950s",
+         "sự tiết chế",
+         "nhẹ, thưa, âm mềm",
+         "Lennie Tristano, Dave Brubeck"
+        ],
+        [
+         "**Hard bop**",
+         "1950s",
+         "gốc blues, gospel",
+         "bebop đậm blues, groove chắc",
+         "Horace Silver, Wynton Kelly"
+        ],
+        [
+         "**Modal**",
+         "từ cuối 1950s",
+         "bớt hợp âm",
+         "một hợp âm kéo nhiều ô, voicing quartal",
+         "Bill Evans, McCoy Tyner"
+        ],
+        [
+         "**Free**",
+         "1960s",
+         "bỏ vòng hợp âm",
+         "có khi không có tempo hay giọng",
+         "Cecil Taylor"
+        ],
+        [
+         "**Fusion**",
+         "1970s",
+         "nhạc cụ điện, nhịp thẳng",
+         "synth, groove funk, rock",
+         "Herbie Hancock, Chick Corea"
+        ],
+        [
+         "**Contemporary**",
+         "từ 1980s",
+         "trộn nhiều nguồn, nhịp lẻ",
+         "5/4, 7/8, hoà thanh từ cổ điển và pop",
+         "Brad Mehldau, Robert Glasper"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Two questions for any recording",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Nhịp thẳng hay swing?** Thẳng gợi ý fusion, Latin, bossa nova, nhiều bản đương đại.",
+          "**Hợp âm đổi nhanh hay chậm?** Mỗi 1–2 phách gợi ý bebop, hard bop. Mỗi 8–16 ô gợi ý modal."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-eras",
+       "title": "Four styles in three bars",
+       "goal": "Nghe khác biệt về mật độ và nhịp.",
+       "texts": {
+        "sw": "Walking bass, hợp âm điểm nhẹ, tempo vừa.",
+        "be": "Nhanh, câu solo đặc nốt.",
+        "mo": "Voicing quartal trên bass D, không có V kéo về đâu.",
+        "fu": "Móc đơn thẳng, có kick và snare."
+       },
+       "caption": "Bản phác bằng tiếng tổng hợp, không thay được bản thu thật. **Để ý:** Swing, Bebop và Fusion cùng vòng ii–V–I; Modal không có vòng nào cả.",
+       "alt": [
+        {
+         "type": "ul",
+         "items": [
+          "**Swing:** Walking bass, hợp âm điểm nhẹ, tempo vừa.",
+          "**Bebop:** Nhanh, câu solo đặc nốt.",
+          "**Modal:** Voicing quartal trên bass D, không có V kéo về đâu.",
+          "**Fusion:** Móc đơn thẳng, có kick và snare."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-listen",
+     "title": "Listen actively",
+     "blocks": [
+      "Jazz truyền qua tai. Nghe một bài **nhiều lần, mỗi lần bám một thứ**:",
+      {
+       "type": "ol",
+       "items": [
+        "**Form:** đang ở A hay bridge? Sắp về đâu?",
+        "**Solo:** rơi vào nốt nào khi hợp âm đổi?",
+        "**Comping:** người đệm chừa chỗ nào, đáp ra sao?",
+        "**Hát theo** một câu bạn thích, rồi [chép lại](#s-ear-transcription)."
+       ]
+      },
+      "Thứ tự dễ vào: modal, hard bop, cool, swing, bebop, fusion. Bắt đầu với *Kind of Blue* (Miles Davis), rồi *Waltz for Debby* và *Sunday at the Village Vanguard* (Bill Evans). Nên nghe thêm Oscar Peterson, Thelonious Monk, Wynton Kelly, Red Garland, Herbie Hancock, Keith Jarrett."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-jz-routine",
+     "title": "A 35-minute jazz routine",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "head": [
+        "Minutes",
+        "Do",
+        "Use"
+       ],
+       "rows": [
+        [
+         "5",
+         "Gam, hợp âm rải, guide tones qua 12 giọng",
+         "[Technique](#s-cl-technique), [Guide tones](#s-guide)"
+        ],
+        [
+         "5",
+         "Nhận vòng và loại hợp âm",
+         "[Ear training](#s-ear)"
+        ],
+        [
+         "10",
+         "Một lick qua vài giọng, rồi phá nó",
+         "[Lick library](#s-jz-licks)"
+        ],
+        [
+         "10",
+         "Comp và solo trên nhạc nền",
+         "[Practice room](#s-jz-jam)"
+        ],
+        [
+         "5",
+         "Nghe một bản, hát hoặc chép một câu",
+         "[Active listening](#s-jz-listen)"
+        ]
+       ],
+       "variants": [
+        "roomy"
+       ],
+       "num": [
+        0
+       ]
+      },
+      "Đọc giúp bạn biết mình đang tập gì và vì sao. Chơi được thì cần giờ ngồi đàn và nghe.",
+      {
+       "type": "exercise",
+       "title": "Improvising check",
+       "blocks": [
+        {
+         "type": "quiz",
+         "q": "Ô G7, câu chạy xuống G F♯ F E D C B A bằng móc đơn. Bốn nốt nào rơi vào phách?",
+         "options": [
+          "G E C A",
+          "G F D B",
+          "F♯ E C A"
+         ],
+         "correct": 1,
+         "explain": "Vị trí 1, 3, 5, 7 là G, F, D, B: đủ bốn nốt của G7. F♯ rơi vào “và”."
+        },
+        {
+         "type": "quiz",
+         "q": "Bao vây nốt B, bậc 3 của G7, theo kiểu trên rồi dưới nửa cung.",
+         "options": [
+          "C → A♯ → B",
+          "D → A → B",
+          "B♭ → C → B"
+         ],
+         "correct": 0,
+         "explain": "C ở ngay trên, A♯ ở ngay dưới, rồi vào B."
+        },
+        {
+         "type": "quiz",
+         "q": "Người solo đang chơi rất dày. Bạn nên comp thế nào?",
+         "options": [
+          "Đánh mọi phách để giữ nhịp",
+          "Thưa, đánh vào chỗ họ nghỉ",
+          "Chơi nốt gốc thật to"
+         ],
+         "correct": 1,
+         "explain": "Chừa chỗ cho họ; bass và trống đã giữ nhịp."
+        },
+        {
+         "type": "flashcards",
+         "q": "Jazz terms",
+         "cards": [
+          [
+           "Guide tones",
+           "bậc 3 và bậc 7"
+          ],
+          [
+           "Shell",
+           "gốc cùng bậc 7 hoặc bậc 3"
+          ],
+          [
+           "Rootless voicing",
+           "voicing bỏ nốt gốc"
+          ],
+          [
+           "Tritone sub",
+           "thay V7 bằng ♭II7"
+          ],
+          [
+           "Enclosure",
+           "chạm nốt trên, nốt dưới rồi vào nốt đích"
+          ],
+          [
+           "Comping",
+           "đệm thưa, phản ứng với người solo"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "s-sources",
+   "title": "Sources",
+   "blocks": [
+    {
+     "type": "refs",
+     "items": [
+      [
+       "mcdermott",
+       "McDermott, J. H., Schultz, A. F., Undurraga, E. A., Godoy, R. A. (2016). [Indifference to dissonance in native Amazonians reveals cultural variation in music perception](https://doi.org/10.1038/nature18635). *Nature*, 535, 547–550."
+      ],
+      [
+       "hanon",
+       "Wikipedia. [Charles-Louis Hanon](https://en.wikipedia.org/wiki/Charles-Louis_Hanon)."
+      ],
+      [
+       "block",
+       "Wikipedia. [Locked hands style](https://en.wikipedia.org/wiki/Locked_hands_style); [George Shearing](https://en.wikipedia.org/wiki/George_Shearing)."
+      ],
+      [
+       "swing",
+       "Friberg, A., Sundström, A. (2002). [Swing ratios and ensemble timing in jazz performance](https://doi.org/10.1525/mp.2002.19.3.333). *Music Perception*, 19(3), 333–349."
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

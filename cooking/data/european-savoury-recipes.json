@@ -74,7 +74,7 @@
       ],
       "steps": [
         {"t": "Rán guanciale", "m": 8, "heat": "Lửa vừa – nhỏ", "d": "Chảo nguội, lửa vừa-nhỏ, rán đến khi mỡ chảy ra và thịt vàng rìa. Vớt thịt ra để riêng.", "cue": "Mỡ trong chảo trong và nhiều, thịt vàng rìa mà giữa còn mềm."},
-        {"t": "Cho ớt và rượu", "m": 3, "heat": "Lửa vừa", "d": "Cho ớt khô vào mỡ, đổ rượu vang, đun cho bay hơi cồn.", "cue": "Không còn mùi cồn gắt, chỉ còn mùi vang chín."},
+        {"t": "Cho ớt và rượu", "m": 3, "heat": "Lửa vừa", "d": "Cho ớt khô vào mỡ, đổ rượu vang, đun cho cạn bớt.", "cue": "Không còn mùi cồn gắt, chỉ còn mùi vang chín."},
         {"t": "Rim cà chua", "m": 15, "heat": "Lửa nhỏ", "d": "Cho cà chua bóp nát, rim lửa nhỏ.", "cue": "Sốt sẫm màu lại, dầu tách ra nổi vệt cam quanh mép chảo. Đó là dấu hiệu sốt đã \"chín\" chứ không còn là cà chua đun."},
         {"t": "Luộc mì và ráp", "m": 10, "heat": "Lửa vừa", "d": "Luộc mì al dente, trút vào chảo sốt cùng nửa cốc nước mì, đảo mạnh 1 phút.", "cue": "Sốt bám vào sợi, đáy chảo còn hơi ướt chứ không khô."},
         {"t": "Trả thịt và phô mai", "m": 2, "heat": "Tắt bếp", "d": "Tắt bếp, cho guanciale và pecorino bào, đảo đều.", "cue": "Phô mai tan vào sốt, không vón, vì bếp đã tắt."}
@@ -94,7 +94,7 @@
       ],
       "steps": [
         {"t": "Ngâm ngao nhả cát", "m": 2, "r": 30, "d": "Ngâm ngao trong nước muối loãng (30 g muối / lít) 30 phút ở chỗ tối.", "cue": "Đáy chậu lắng một lớp cát mịn và ngao thò vòi. Bỏ con nào há sẵn mà gõ không khép."},
-        {"t": "Mở ngao bằng rượu", "m": 5, "heat": "Lửa to", "d": "Phi 2 tép tỏi với dầu, cho ngao và rượu vào, đậy vung, lửa to.", "cue": "Ngao há miệng hết trong 3–4 phút. Vớt ra ngay khi há, để thêm 2 phút là thịt dai."},
+        {"t": "Mở ngao bằng rượu", "m": 5, "heat": "Lửa to", "d": "Phi 2 tép tỏi với dầu, cho ngao và rượu vào, đậy vung, lửa to.", "cue": "Ngao há miệng hết trong 3–4 phút. Vớt ra ngay khi há, để thêm 2 phút là thịt dai. Con nào không há thì bỏ."},
         {"t": "Lọc nước ngao", "m": 4, "d": "Lọc nước trong nồi qua rây lót giấy hoặc khăn xô, bỏ phần cặn dưới đáy.", "cue": "Nước ngao trong, không lợn cợn. Đây là toàn bộ nước sốt của món, bỏ qua bước lọc là ăn cát."},
         {"t": "Làm nền sốt", "m": 6, "heat": "Lửa vừa", "d": "Chảo sạch, phi số tỏi còn lại với dầu từ chảo nguội, cho ớt, rồi đổ nước ngao đã lọc, đun rút bớt một nửa.", "cue": "Nước rút còn một nửa và hơi sánh."},
         {"t": "Luộc mì và ráp", "m": 8, "heat": "Lửa vừa", "d": "Luộc mì non hơn 2 phút, trút thẳng vào chảo nước ngao, đảo cho mì hút nước.", "cue": "Mì hút gần hết nước, sợi bóng và đáy chảo chỉ còn một lớp sốt mỏng sánh."},
@@ -244,7 +244,7 @@
         {"t": "Nung chảo gang / đá nướng", "m": 0, "r": 45, "heat": "Lò tối đa (250–300 °C)", "d": "Đặt chảo gang hoặc đá nướng vào lò, bật nhiệt tối đa, nung ít nhất 45 phút.", "cue": "Chảo/đá nóng đều. Vẩy giọt nước lên thấy bốc hơi tức thì. Đây là thứ thay cho lò củi."},
         {"t": "Kéo bột bằng tay", "m": 6, "d": "Rắc bột áo (semolina), dùng tay ấn từ giữa ra, chừa 2 cm viền, không dùng cán bột.", "cue": "Đế mỏng ở giữa, viền dày và còn nguyên bọt khí. Cán bột ép hết khí ra và viền sẽ không phồng."},
         {"t": "Phủ nhân: mỏng tay", "m": 3, "d": "Phết sốt cà chua sống thành lớp mỏng, rải mozzarella thưa, rưới chút dầu ô liu.", "cue": "Nhìn thấy đế qua các khoảng trống giữa các mẩu phô mai. Phủ dày là đế không chín và pizza ướt."},
-        {"t": "Nướng thật nóng", "m": 8, "heat": "Lò tối đa", "d": "Trượt pizza lên chảo/đá đã nung, nướng ở rãnh trên, bật thanh nhiệt trên nếu có.", "cue": "Viền phồng cao, có đốm cháy đen loang lổ và phô mai sủi. Đốm cháy là dấu hiệu đúng, không phải lỗi."},
+        {"t": "Nướng thật nóng", "m": 32, "heat": "Lò tối đa", "d": "Nướng từng cái, mỗi cái khoảng 8 phút. Trượt pizza lên chảo/đá đã nung, nướng ở rãnh trên, bật thanh nhiệt trên nếu có.", "cue": "Viền phồng cao, có đốm cháy đen loang lổ và phô mai sủi. Đốm cháy là dấu hiệu đúng, không phải lỗi."},
         {"t": "Húng quế và parmesan sau khi ra lò", "m": 1, "d": "Rắc húng quế tươi, parmesan bào và rưới dầu ô liu sống.", "cue": "Húng quế còn xanh. Cho vào lò trước là nó đen và đắng."}
       ],
       "tips": ["Nếu lò yếu: nướng đế trần 4 phút trước, rồi mới phủ nhân và nướng tiếp 5 phút. Đế sẽ giòn hơn hẳn.", "Sốt pizza không nấu. Cà chua hộp bóp tay với muối là xong. Nấu trước là nó chín hai lần và mất tươi."],
@@ -320,7 +320,7 @@
         {"n": "Đường", "q": 1, "u": "thìa cà phê", "g": "season", "note": "Chỉ để giúp hành lên màu, không phải để ngọt."}
       ],
       "steps": [
-        {"t": "Xào hành: 50 phút, không rút ngắn", "m": 50, "heat": "Lửa vừa – nhỏ", "d": "Đun chảy bơ, cho hết hành và một nhúm muối, đảo đều, để lửa vừa-nhỏ. Khuấy 5 phút một lần.", "cue": "Hành xẹp còn 1/4 thể tích, chuyển màu nâu hổ phách đậm và ngọt lịm khi nếm. Ở phút thứ 20 hành mới vàng nhạt. Đó chưa phải điểm đến."},
+        {"t": "Xào hành: 50 phút, không rút ngắn", "m": 50, "heat": "Lửa vừa – nhỏ", "d": "Đun chảy bơ, cho hết hành, đường và một nhúm muối, đảo đều, để lửa vừa-nhỏ. Khuấy 5 phút một lần.", "cue": "Hành xẹp còn 1/4 thể tích, chuyển màu nâu hổ phách đậm và ngọt lịm khi nếm. Ở phút thứ 20 hành mới vàng nhạt. Đó chưa phải điểm đến."},
         {"t": "Deglaze bằng rượu", "m": 5, "heat": "Lửa vừa", "d": "Đổ rượu vang, cạo hết mảng nâu dưới đáy nồi, đun cạn.", "cue": "Đáy nồi sạch mảng nâu, rượu rút gần hết."},
         {"t": "Ninh với nước dùng", "m": 30, "heat": "Liu riu", "d": "Đổ nước dùng, thả lá nguyệt quế và húng tây, ninh liu riu.", "cue": "Súp nâu trong, nếm thấy ngọt sâu chứ không chỉ mặn. Nêm lại muối tiêu."},
         {"t": "Nướng bánh mì", "m": 8, "heat": "Lò 200 °C", "d": "Nướng lát baguette hai mặt cho khô cứng hoàn toàn.", "cue": "Lát bánh khô cứng như bánh quy. Bánh mềm là chìm nghỉm trong súp."},
@@ -385,7 +385,7 @@
       "steps": [
         {"t": "Làm sạch vẹm", "m": 15, "d": "Chà vỏ dưới vòi nước, rứt phần râu, bỏ con vỡ vỏ hoặc há mà gõ không khép.", "cue": "Vỏ sạch, không còn hà bám. Một con chết làm hỏng cả nồi. Kiểm từng con là đáng."},
         {"t": "Xào hành tím", "m": 4, "heat": "Lửa vừa", "d": "Đun chảy bơ trong nồi to, xào hành tím và tỏi băm ở lửa vừa.", "cue": "Hành trong và mềm, chưa ngả vàng."},
-        {"t": "Đổ rượu và thả vẹm", "m": 5, "heat": "Lửa to", "d": "Đổ rượu, đun sôi 1 phút cho bay cồn, trút vẹm vào, đậy vung, lửa to.", "cue": "Sau 3–4 phút, gần hết vẹm há miệng. Lắc nồi một lần giữa chừng cho con dưới lên trên."},
+        {"t": "Đổ rượu và thả vẹm", "m": 5, "heat": "Lửa to", "d": "Đổ rượu, đun sôi 1 phút cho bớt gắt, trút vẹm vào, đậy vung, lửa to.", "cue": "Sau 3–4 phút, gần hết vẹm há miệng. Lắc nồi một lần giữa chừng cho con dưới lên trên."},
         {"t": "Vớt vẹm, làm sốt", "m": 3, "heat": "Lửa vừa", "d": "Vớt vẹm ra tô ngay khi há (bỏ con không há). Cho kem vào nước trong nồi, đun sôi lại 1 phút.", "cue": "Nước sánh nhẹ và trắng đục. Nếm, thường không cần thêm muối vì vẹm đã mặn."},
         {"t": "Chan lại và rắc mùi tây", "m": 2, "d": "Chan nước sốt lên vẹm, rắc mùi tây thái nhỏ.", "cue": "Bưng ra ngay cùng bánh mì và một tô rỗng để bỏ vỏ."}
       ],
@@ -454,7 +454,7 @@
       ],
       "steps": [
         {"t": "Ướp muối khô qua đêm", "m": 5, "r": 720, "heat": "Ngăn mát", "d": "Xát muối hạt khắp khối thịt, đặt trên rack trong ngăn mát, không đậy, 12–24 tiếng.", "cue": "Mặt thịt khô se lại và sẫm màu hơn. Mặt khô là điều kiện để lớp vỏ xém đẹp ở bước cuối."},
-        {"t": "Ra nhiệt độ phòng", "m": 5, "r": 60, "d": "Lấy ra ngoài tối đa 1 tiếng. Thấm khô, phết mù tạt, rắc tiêu và thảo mộc băm.", "cue": "Lõi thịt không còn lạnh buốt khi chạm. Lò thấp nên không cần để lâu hơn."},
+        {"t": "Ra nhiệt độ phòng", "m": 5, "r": 60, "d": "Lấy ra ngoài tối đa 1 tiếng. Thấm khô, xoa dầu, phết mù tạt, rắc tiêu, tỏi và thảo mộc băm.", "cue": "Lõi thịt không còn lạnh buốt khi chạm. Lò thấp nên không cần để lâu hơn."},
         {"t": "Nướng nhiệt thấp", "m": 90, "heat": "Lò 120 °C", "d": "Lót hành tây cà rốt xuống khay, đặt thịt lên rack, nướng ở lò thấp cho tới khi lõi đạt 48 °C.", "cue": "Nhiệt kế cắm giữa khối báo 48 °C cho medium rare. Thời gian chỉ để ước lượng. Con số trên nhiệt kế mới là điều kiện dừng."},
         {"t": "Nghỉ 20 phút", "m": 0, "r": 20, "d": "Lấy ra, phủ hờ giấy bạc, nghỉ 20 phút. Bật lò lên nhiệt tối đa trong lúc đó.", "cue": "Nhiệt lõi lên thêm 3–4 °C rồi bắt đầu hạ."},
         {"t": "Xém mặt bằng nhiệt cao", "m": 8, "heat": "Lò 250 °C", "d": "Cho lại vào lò 250 °C (hoặc áp chảo gang) đúng 8 phút cho vỏ nâu giòn.", "cue": "Vỏ ngoài nâu sẫm, khô và giòn. Lõi hầu như không tăng thêm nhiệt vì thời gian rất ngắn."},
@@ -478,10 +478,11 @@
       ],
       "steps": [
         {"t": "Áp chảo khối thịt", "m": 8, "heat": "Lửa to", "d": "Thấm khô, nêm muối, áp chảo thật nóng đủ bốn mặt, mỗi mặt 60 giây. Để nguội rồi phết mù tạt.", "cue": "Toàn bộ mặt ngoài nâu sẫm đều, lõi vẫn sống nguyên. Bước này chỉ tạo vị và màu, không phải để nấu chín."},
-        {"t": "Làm duxelles và sấy kiệt nước", "m": 30, "heat": "Lửa vừa – to", "d": "Băm nhuyễn nấm và hành tím, xào chảo rộng ở lửa vừa-to, đổ rượu, xào tiếp đến khi khô hoàn toàn.", "cue": "Duxelles khô đến mức kéo thìa qua đáy chảo để lại rãnh không khép và không thấy một giọt nước. Đây là bước quyết định đáy bánh có ướt hay không, còn ẩm là hỏng."},
+        {"t": "Làm duxelles và sấy kiệt nước", "m": 30, "heat": "Lửa vừa – to", "d": "Băm nhuyễn nấm và hành tím, xào chảo rộng ở lửa vừa-to, đổ rượu, cho lá húng tây, xào tiếp đến khi khô hoàn toàn. Trải ra đĩa cho nguội hẳn rồi mới cuốn.", "cue": "Duxelles khô đến mức kéo thìa qua đáy chảo để lại rãnh không khép và không thấy một giọt nước. Đây là bước quyết định đáy bánh có ướt hay không, còn ẩm là hỏng."},
         {"t": "Cuốn lớp chống ẩm", "m": 10, "r": 30, "heat": "Ngăn mát", "d": "Trải màng bọc, xếp prosciutto (và crêpe nếu dùng) thành tấm, phết duxelles đều lên, đặt thịt vào, cuốn thật chặt thành khối trụ. Để ngăn mát 30 phút.", "cue": "Khối cuốn chặt, tròn đều, không có túi khí. Xoắn hai đầu màng bọc như gói kẹo để ép chặt."},
         {"t": "Bọc bột và nghỉ lạnh", "m": 10, "r": 30, "heat": "Ngăn mát", "d": "Cán puff pastry dày 4 mm, gỡ màng bọc, đặt khối thịt vào, cuốn kín, miết mép, cắt bớt bột thừa. Bọc lại và để lạnh 30 phút.", "cue": "Bột ôm khít, mép dán kín và khối lạnh cứng. Bột ấm là lúc nướng sẽ tuột và bung."},
-        {"t": "Quét trứng, khía và nướng", "m": 40, "r": 10, "heat": "Lò 200 °C", "d": "Quét lòng đỏ hai lượt (cách nhau 10 phút trong ngăn mát), khía vân bằng dao, rắc muối hạt. Nướng ở rãnh giữa lò nóng sẵn.", "cue": "Vỏ vàng nâu bóng và phồng; nhiệt kế cắm vào lõi thịt báo 50–52 °C cho medium rare. Đây là con số duy nhất đáng tin."},
+        {"t": "Quét trứng hai lượt", "m": 5, "r": 10, "heat": "Ngăn mát", "d": "Quét lòng đỏ, để ngăn mát 10 phút rồi quét lượt hai. Khía vân bằng dao, rắc muối hạt.", "cue": "Lớp trứng đầu đã se, lượt hai không kéo lớp dưới lên. Khía nông, không đứt bột."},
+        {"t": "Nướng", "m": 35, "heat": "Lò 200 °C", "d": "Nướng ở rãnh giữa lò nóng sẵn, khoảng 35 phút.", "cue": "Vỏ vàng nâu bóng và phồng; nhiệt kế cắm vào lõi thịt báo 50–52 °C cho medium rare. Đây là con số duy nhất đáng tin."},
         {"t": "Nghỉ 15 phút", "m": 0, "r": 15, "d": "Để nguyên trên rack 15 phút rồi mới cắt bằng dao răng cưa sắc.", "cue": "Cắt ra lõi hồng đều, lớp duxelles đen viền quanh, đáy bột khô ráo. Cắt sớm là nước thịt tràn ra làm ướt bột."}
       ],
       "tips": ["Duxelles phải khô kiệt. Đáy bánh ướt là lỗi hay gặp nhất của món này.", "Lớp crêpe mỏng giữa prosciutto và bột là mẹo của bếp nhà hàng. Tốn 10 phút, đổi lấy đáy bánh giòn chắc chắn.", "Thai phụ, trẻ nhỏ, người già, người suy giảm miễn dịch nên ăn thịt bò từ 63 °C trở lên."],
@@ -771,7 +772,7 @@
         {"t": "Deglaze", "m": 3, "heat": "Lửa to", "d": "Đổ rượu vào, dùng thìa gỗ cạo mạnh đáy chảo cho mảng nâu tan hết.", "cue": "Đáy chảo sạch bóng, chất lỏng chuyển màu nâu và rút còn khoảng một nửa."},
         {"t": "Rút nước dùng", "m": 5, "heat": "Lửa to", "d": "Đổ nước dùng và thảo mộc, đun ở lửa to cho rút bớt.", "cue": "Rút còn khoảng 1/3, sốt bắt đầu bám mặt thìa."},
         {"t": "Monter au beurre", "m": 2, "heat": "Tắt bếp", "d": "Tắt bếp, cho bơ lạnh từng miếng, lắc chảo liên tục cho bơ tan mà không sôi.", "cue": "Sốt bóng lên và đặc thêm một bậc. Nếu để sôi thì bơ tách thành váng dầu. Dấu hiệu là mặt sốt nổi vệt vàng."},
-        {"t": "Nêm và chan", "m": 1, "d": "Nếm, chỉnh muối, cho nước thịt đọng trên đĩa nghỉ vào, chan lên thịt.", "cue": "Nước thịt đọng trên đĩa nghỉ là phần đậm nhất. Đừng đổ đi."}
+        {"t": "Nêm và chan", "m": 1, "d": "Khuấy mù tạt vào (nếu dùng), nếm, chỉnh muối, cho nước thịt đọng trên đĩa nghỉ vào, chan lên thịt.", "cue": "Nước thịt đọng trên đĩa nghỉ là phần đậm nhất. Đừng đổ đi."}
       ],
       "tips": ["Bơ phải lạnh và chảo phải tắt lửa. Hai điều kiện này quyết định sốt bóng hay tách.", "Cấu trúc này dùng được với mọi thứ vừa áp chảo: gà, bò, lợn, cá, nấm."],
       "with": "Steak, ức gà áp chảo, sườn lợn, cá áp chảo."},

@@ -239,6 +239,17 @@ window.HUB = {
       course: 'llm-foundations/course.js'
     },
     {
+      section: 'data-science-ai',
+      href: 'pages/tennis-tracking.html',
+      key: '8',
+      kind: 'Build guide',
+      title: 'Tennis Tracking',
+      hint: 'App cho Watch, iPhone',
+      desc: 'Bản BA để làm app theo dõi tennis bằng Apple Watch và iPhone: câu hỏi cần trả lời, dữ liệu, thuật toán từng khâu, các bước làm.',
+      tags: ['Apple Watch', 'Computer Vision', 'Logistic Regression'],
+      keywords: 'quần vợt thể thao sport business analysis phân tích nghiệp vụ cảm biến IMU camera homography Kalman 1D CNN Core ML Vision EDA đồng bộ thời gian clock sync'
+    },
+    {
       section: 'science',
       href: 'pages/chemistry.html',
       key: 'c',
@@ -339,6 +350,18 @@ window.HUB = {
       desc: 'Lãi suất, tỷ giá, vàng, cổ phiếu, nhà đất nối với nhau ra sao và vào Việt Nam qua cửa nào. Có hình kéo thử và 82 quy tắc ghi rõ độ tin cậy.',
       tags: ['Economics', 'Finance', 'Vietnam'],
       keywords: 'kinh tế tài chính đầu tư lãi suất thực NHNN tỷ giá vàng SJC VN-Index P/E margin bất động sản lạm phát CPI Fed room tín dụng Kelly rulebook'
+    },
+    {
+      section: 'money-music',
+      href: 'pages/jazz-piano-theory.html',
+      key: '0',
+      kind: 'Course',
+      title: 'Jazz Piano Theory',
+      short: 'Jazz Piano',
+      hint: 'Nhạc lý tới jazz',
+      desc: 'Từ 12 nốt tới jazz: nhạc lý, đệm hát, cảm âm, hoà thanh và ngẫu hứng. Hơn 60 hình nghe được, có luyện tai và phòng tập với nhạc nền.',
+      tags: ['Harmony', 'Ear Training', 'Improvisation'],
+      keywords: 'âm nhạc nhạc lý hợp âm đệm hát cảm âm luyện tai voicing ii-V-I blues bebop lick swing comping reharmonisation đọc bản nhạc music piano jazz'
     },
     {
       section: 'tools',

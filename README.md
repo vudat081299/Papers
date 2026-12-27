@@ -1,6 +1,6 @@
 # Papers
 
-Trang tự học AI, data science, giải thích lại cho dễ hiểu: học sinh phổ thông đọc lớp đầu là hiểu, người đã biết kéo xuống,
+Trang tự học AI, data science, khoa học, tư duy, ngôn ngữ, bếp, giải thích lại cho dễ hiểu: học sinh phổ thông đọc lớp đầu là hiểu, người đã biết kéo xuống,
 mở khối gập, mở popup để đọc chi tiết. Có hình tương tác, công thức, bảng tra.
 
 Live: <https://vudat081299.github.io/Papers/>
@@ -8,7 +8,7 @@ Live: <https://vudat081299.github.io/Papers/>
 ## Cấu trúc
 
 - `index.html`, `data/collection.js`: trang chủ và danh mục page.
-- `llm-foundations/`, `pages/`: các page học. `step-planner/`, `md-annotate/`, `masters-degree/`: app và trang độc lập.
+- `llm-foundations/`, `english/`, `cooking/`, `pages/`: các page học và công cụ. `step-planner/`, `md-annotate/`, `masters-degree/`: app và trang độc lập.
 - `common/ui/`: UI Kit dùng chung, chép riêng ra dùng được ([README](common/ui/README.md), [trang mẫu](https://vudat081299.github.io/Papers/common/ui/kit.html)).
 
 Bản đồ, luật, cách thêm và sửa page, mỗi file md dùng để làm gì: [CLAUDE.md](CLAUDE.md).

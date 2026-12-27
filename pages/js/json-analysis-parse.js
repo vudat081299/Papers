@@ -9,6 +9,7 @@
   var JSON_NUM = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
   var CLOSERS = { '"': '"', "'": "'", '`': '`', '“': '“”"', '”': '“”"', '„': '“”"', '‘': '‘’\'', '’': '‘’\'' };
   var ESC = { b: '\b', f: '\f', n: '\n', r: '\r', t: '\t' };
+  var CLOCK = /^(?:\d{4}-\d\d-\d\d[T ])?\d{1,2}:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)?(?![\w:])/;
   var LITS = { undefined: 1, nan: 1, none: 1, infinity: 1, '+infinity': 1, '-infinity': 1 };
 
   function isWs(c) { return c === ' ' || c === '\n' || c === '\r' || c === '\t' || c === '\f' || c === '\v' || c === '\u00a0' || c === '\ufeff' || c === '\u200b' || c === '\u2028' || c === '\u2029'; }
@@ -44,18 +45,22 @@
       }
     }
 
-    /* Xuống dòng giữa chuỗi: chuỗi còn tiếp ở dòng sau, hay thiếu dấu đóng? Còn tiếp khi dấu đóng gần nhất đứng trước , } ] : hoặc hết bài. */
-    function goesOn(at, close) {
-      var j = at;
+    /* Xuống dòng giữa chuỗi: chuỗi còn tiếp ở dòng sau, hay thiếu dấu đóng? Còn tiếp khi dấu đóng gần nhất đứng trước , } ] : hoặc hết bài.
+       word, ends: chỗ đã dò của chuỗi đang đọc (chữ kế tiếp, dấu đóng), để chuỗi nghìn dòng không phải dò lại từ mỗi dòng. */
+    function goesOn(at, close, seen) {
+      var j = Math.max(at, seen.word);
       while (j < n && isWs(src[j])) j++;
+      seen.word = j;
       if (j >= n || CLOSERS[src[j]] || src[j] === '}' || src[j] === ']') return false;
+      if (j < seen.ends) return true;
       while (j < n && close.indexOf(src[j]) < 0) j += src[j] === '\\' ? 2 : 1;
       if (j >= n) return false;
+      seen.ends = j;
       for (j++; j < n && isWs(src[j]); j++) { /* bỏ khoảng trắng */ }
       return j >= n || src[j] === ',' || src[j] === '}' || src[j] === ']' || src[j] === ':';
     }
     function string() {
-      var open = src[i], close = CLOSERS[open], from = i, out = '', closed = false, raw = 0, wrong = 0, run;
+      var open = src[i], close = CLOSERS[open], from = i, out = '', closed = false, raw = 0, wrong = 0, run, seen = { word: 0, ends: 0 };
       i++;
       while (i < n) {
         run = i;
@@ -67,12 +72,12 @@
           e = src[i + 1];
           if (e == null) { i++; break; }
           if (e === 'u') {
-            if (/^[0-9a-fA-F]{4}$/.test(src.substr(i + 2, 4))) { out += String.fromCharCode(parseInt(src.substr(i + 2, 4), 16)); i += 6; } else { out += 'u'; i += 2; wrong++; }
+            if (/^[0-9a-fA-F]{4}$/.test(src.substr(i + 2, 4))) { out += String.fromCharCode(parseInt(src.substr(i + 2, 4), 16)); i += 6; } else { out += '\\u'; i += 2; wrong++; }
           } else {
-            if (!(e in ESC) && e !== '"' && e !== '\\' && e !== '/') wrong++;
+            if (!(e in ESC) && e !== '"' && e !== '\\' && e !== '/') { wrong++; if (/[A-Za-z0-9]/.test(e)) out += '\\'; }      // "\d+", "C:\Program": người viết muốn có dấu \
             out += e in ESC ? ESC[e] : e; i += 2;
           }
-        } else if (close.indexOf(c) >= 0) { i++; closed = true; break; } else if ((c === '\n' || c === '\r') && !goesOn(i, close)) break;
+        } else if (close.indexOf(c) >= 0) { i++; closed = true; break; } else if ((c === '\n' || c === '\r') && !goesOn(i, close, seen)) break;
         else { out += c; i++; raw++; }                               // ký tự điều khiển viết thẳng: giữ, viết lại thành \n, \t…
       }
       if (!closed) ins(i < n ? 'openStringLine' : 'openString', i, '"');
@@ -82,9 +87,10 @@
       return { t: 'str', v: out };
     }
 
-    /* Một từ không có nháy, từ chỗ đang đứng. Địa chỉ web giữ nguyên cả dấu : và // */
+    /* Một từ không có nháy, từ chỗ đang đứng. Địa chỉ web giữ nguyên cả dấu : và //, giờ giữ nguyên dấu : (2026-01-31T10:20:30Z). */
     function wordAt(at) {
-      var j = at, url = /^[a-z][a-z0-9+.-]*:\/\//i.exec(src.slice(at, at + 24));
+      var j = at, url = /^[a-z][a-z0-9+.-]*:\/\//i.exec(src.slice(at, at + 24)), clock = CLOCK.exec(src.slice(at, at + 40));
+      if (clock) return at + clock[0].length;
       if (url) { for (j += url[0].length; j < n && !isWs(src[j]) && ',"\'`{}[]'.indexOf(src[j]) < 0; j++) { /* tiếp */ } return j; }
       while (j < n && !wordEnd(src[j], j)) j++;
       return j;
@@ -213,7 +219,9 @@
 
     /* Chữ mở đầu có dạng  tên: …  hoặc  "tên" = …  : object viết thiếu { } ngoài cùng. */
     function bareObject() { return /^(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|[^\s:=,{}[\]"'`'"]+)\s*[:=](?!\/\/)/.test(src.slice(i, i + 2000)); }
-    function nextOpen() { var a = src.indexOf('{', i), b = src.indexOf('[', i); return a < 0 ? b : b < 0 ? a : Math.min(a, b); }
+    var opens = { '{': -1, '[': -1 };                                   // chỗ đã dò: log vài chục nghìn dòng không dò lại tới cuối bài ở mỗi dòng
+    function next(c) { if (opens[c] < i) { opens[c] = src.indexOf(c, i); if (opens[c] < 0) opens[c] = Infinity; } return opens[c]; }
+    function nextOpen() { var a = Math.min(next('{'), next('[')); return a === Infinity ? -1 : a; }
 
     var node, m, to;
     skipWs();

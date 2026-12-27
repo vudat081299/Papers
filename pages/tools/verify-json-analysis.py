@@ -16,7 +16,12 @@ const fix = s => { const r = JA.parse(s); return r.node && JA.stringify(r.node);
  ['2026-01-01 10:00:00 INFO {"a":1}', '{"a":1}'], ['const x = {a:1};', '{"a":1}'], ['{d: 2026-01-31, h: 0x1F, p: +5, q: .5, s: 007, m: 1_000}', '{"d":"2026-01-31","h":31,"p":5,"q":0.5,"s":7,"m":1000}'],
  ['{u: http://x.com/a?b=1, n: 3}', '{"u":"http://x.com/a?b=1","n":3}'], ['{name: Minh Anh, age: 3}', '{"name":"Minh Anh","age":3}'], ['[{"a":1],{"b":2}]', '[[{"a":1}],{"b":2}]'],
  ['{"a":NaN,"b":True}', '{"a":null,"b":true}'], ['{"a":9007199254740993,"b":1e400,"c":1.0}', '{"a":9007199254740993,"b":1e400,"c":1.0}'], ['{"k":1,"k":2}', '{"k":1,"k":2}'], ['{"__proto__":1,"constructor":2}', '{"__proto__":1,"constructor":2}'],
+ ['{t: 2026-01-31T10:20:30Z, h: 10:30, n: 1}', '{"t":"2026-01-31T10:20:30Z","h":"10:30","n":1}'], ['{"p":"C:\\Program \\d+","q":"it\\\'s"}', '{"p":"C:\\\\Program \\\\d+","q":"it\'s"}'],
  ['hello world', null], ['', null]].forEach(([s, want]) => is(s, fix(s), want));
+const quick = (name, s) => { const t = Date.now(); JA.parse(s); is(name + ': dưới 3 giây', Date.now() - t < 3000, true); };
+quick('log 100 nghìn dòng', 'INFO request {"id":1,"msg":"hello world padding"}\n'.repeat(1e5));
+quick('chuỗi 100 nghìn dòng', '{"a":"' + 'line of text\n'.repeat(1e5) + '"}');
+quick('chuỗi có 100 nghìn dòng trống', '{"a":"x' + '\n'.repeat(1e5) + 'y"}');
 is('lồng quá sâu', JA.parse('['.repeat(5000)).tooDeep, true);
 
 /* Bài đúng giữ nguyên; bài bị phá ngẫu nhiên: không treo, ra JSON đọc được, và luôn nói vì sao */
@@ -45,6 +50,8 @@ is('ví dụ của trang', diff('{"user":{"id":1,"name":"An","roles":["admin","e
 
 /* CSV, HTML */
 is('csv', ET.parseCsv('mã;tên\r\n007;"a;""b""\nc"\r\n'), [['mã', 'tên'], ['007', 'a;"b"\nc']]);
+is('csv phẩy thập phân', ET.sheet('x', 'a;b\n1.234,5;2,5\n-10,25;7').table().rows.slice(1).map(r => r.c.map(x => x.v)), [[1234.5, 2.5], [-10.25, 7]]);
+is('csv phẩy trong tiêu đề', ET.sheet('x', 'Báo cáo, 2026\na;b\n007;1,234').table().rows[2].c.map(x => x.v), ['007', 1.234 * 1000]);
 const c = s => ({ t: 's', v: s, w: s, raw: s });
 is('viết csv', ET.csv({ head: ['a', 'b'], rows: [[c('x,"y"'), null]] }, true), 'a,b\r\n"x,""y""",\r\n');
 is('html thoát ký tự', ET.html({ head: ['a'], rows: [[c('<b>&')]] }, true).includes('<td>&lt;b&gt;&amp;</td>'), true);

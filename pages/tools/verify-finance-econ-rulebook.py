@@ -90,16 +90,27 @@ ok(round(108 / 1.06) == 102, '108 / 1.06')
 has('a4-vietnam', num(475 / 514 * 100) + '% GDP')
 
 
-def lag(L, k):
+def lag_path(L, k):
     x = [1.0]
     for t in range(48):
         x.append(max(-6, min(6, x[t] - k * (x[t - L] if t >= L else 0))))
-    return max(abs(v) for v in x[37:])
+    return x
+
+
+def lag(L, k):
+    return max(abs(v) for v in lag_path(L, k)[37:])
 
 
 ok(lag(0, .25) < .05, 'độ trễ 0 phải tắt hẳn')
 ok(.05 <= lag(4, .25) < .5, 'độ trễ 4, 0.25 phải lặng dần')
 ok(lag(7, .6) >= 2, 'độ trễ 7, 0.6 phải mất kiểm soát')
+# Nhãn "không có chu kỳ" chỉ dành cho đường không xuống dưới 0; ngưỡng −.02 phải trùng JS.
+ok('Math.min.apply(null, X) > -.02' in JS['policy-lag'], 'ngưỡng chu kỳ của viz-lag')
+ok(min(lag_path(0, .05)) > 0 and lag(0, .05) > .05, 'trễ 0, 0.05: về chậm, không chu kỳ')
+ok(min(lag_path(1, .6)) < -.02, 'trễ 1, 0.6 đã có chu kỳ')
+# Trần vốn ngắn hạn cho vay dài hạn: 40% từ 1/7/2026 (Thông tư 25/2026), bảng công cụ và khối chi tiết phải cùng số.
+WHOLE = '\n'.join(strings(DOC))
+ok('cho vay dài hạn tối đa 40%' in WHOLE and 'cho vay trung và dài hạn tối đa 40%' in WHOLE, 'trần vốn ngắn hạn 40%')
 
 # ---------- 3. Tỷ giá, vàng ----------
 hi, lo = CENTRAL * 1.05, CENTRAL * .95

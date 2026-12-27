@@ -425,6 +425,7 @@
        "texts": {
         "label": "Đường mức lệch của nền kinh tế trong 12 năm sau một cú đẩy.",
         "calm": "Về mức vừa đủ rồi nằm im. Không có chu kỳ.",
+        "slow": "Về dần một chiều, vì người lái chỉnh rất nhẹ. Không có chu kỳ.",
         "damped": "Dao động rồi lặng dần: có chu kỳ, nhưng tự tắt.",
         "lasting": "Dao động dai dẳng: tới năm thứ 12 vẫn còn lắc đáng kể.",
         "wild": "Mất kiểm soát: mỗi lần sửa lại làm lệch thêm."
@@ -578,7 +579,7 @@
         [
          "Nhà ở, điện, nước, vật liệu xây dựng",
          "khoảng 23%",
-         "khoảng 33–35% (riêng chỗ ở)",
+         "khoảng 35–36% (riêng chỗ ở)",
          "Ở Mỹ, tiền thuê nhà chi phối lạm phát cơ bản. Ở Việt Nam nhóm này nhẹ hơn và có nhiều giá điều hành"
         ],
         [
@@ -719,7 +720,7 @@
         ],
         [
          "**Tỷ lệ an toàn**",
-         "Dư nợ trên tiền gửi tối đa 85%; vốn ngắn hạn cho vay dài hạn tối đa 30%",
+         "Dư nợ trên tiền gửi tối đa 85%; vốn ngắn hạn cho vay dài hạn tối đa 40%",
          "Lãi huy động kỳ hạn dài",
          "Báo cáo tài chính quý"
         ],
@@ -772,7 +773,7 @@
        "type": "details",
        "summary": "Where the safety ratios bite",
        "blocks": [
-        "[[LDR]] tối đa 85%: muốn cho vay thêm 85 đồng phải huy động thêm 100 đồng. Vốn ngắn hạn cho vay trung và dài hạn tối đa 30%. Chạm một trong hai, ngân hàng phải nâng lãi huy động kỳ hạn dài, dù NHNN không đổi gì ([R‑F06](#R-F06)).",
+        "[[LDR]] tối đa 85%: muốn cho vay thêm 85 đồng phải huy động thêm 100 đồng. Vốn ngắn hạn cho vay trung và dài hạn tối đa 40% (từ 1/7/2026, trước đó 30%). Chạm một trong hai, ngân hàng phải nâng lãi huy động kỳ hạn dài, dù NHNN không đổi gì ([R‑F06](#R-F06)).",
         "Thông tư 50/2026 (hiệu lực 1/12/2026) đưa vào hai chuẩn Basel III là [[LCR]] và NSFR. Trần 85% giữ tới 1/10/2028; từ 1/1/2027 ngân hàng đăng ký sớm và đạt mức tối thiểu thì được nâng lên 95%; đạt cả hai chuẩn ở mức 100% thì không còn bị trần này.",
         "Cho vay kinh doanh nhà đất chịu hệ số rủi ro cao hơn khi tính [[CAR]], nên mỗi đồng cho vay \"ăn\" nhiều vốn tự có hơn cho vay sản xuất.",
         "Nợ xấu có thể bị che một thời gian: Thông tư 02/2023 cho cơ cấu nợ mà giữ nguyên nhóm tới 31/12/2024 ([R‑F07](#R-F07)). Tỷ lệ nợ xấu gộp của 28 ngân hàng niêm yết là 2.12% cuối tháng 9/2026, cuối năm 2025 là 1.88%."
@@ -975,7 +976,7 @@
         "**Fed** tăng 0.25 điểm ngày 16/9 và 9/12/2026. Nó tới Việt Nam qua USD/VND và vốn ngoại, xem [ví dụ bảy bước](#chuoi-fed).",
         "**Trung Quốc**: CNY yếu làm hàng nhập rẻ đi nhưng hàng xuất khẩu của Việt Nam kém cạnh tranh. Kênh này chạy riêng, không qua Fed.",
         "**OPEC+ và Hormuz**: dầu tăng vì thiếu cung là cú sốc chi phí đẩy, loại Việt Nam chịu thiệt nhất ([R‑REG01](#R-REG01)).",
-        "**Thuế quan Mỹ**: ngày 20/2/2026 Toà án Tối cao Mỹ bác thuế đối ứng dựa trên luật IEEPA. Từ 24/7/2026 hàng Việt Nam chịu thêm 12.5% theo Mục 301. Hai cuộc điều tra Mục 301 nữa đang chạy, về dư thừa công suất và sở hữu trí tuệ (hạn 28/2/2027). Tuyên bố chung về hiệp định thương mại đối ứng ký ngày 14/12/2026, chưa có hiệu lực. Thuế quan đổi theo phán quyết và đàm phán, nên mô hình học từ quá khứ không đoán được ([R‑G04](#R-G04))."
+        "**Thuế quan Mỹ**: ngày 20/2/2026 Toà án Tối cao Mỹ bác thuế đối ứng dựa trên luật IEEPA. Từ 24/7/2026 hàng Việt Nam chịu thêm 12.5% theo Mục 301. Cuộc điều tra Mục 301 về dư thừa công suất đã có đề xuất: tổng thuế Mục 301 tới 35%, hạ còn 20% nếu có hiệp định thương mại đối ứng; mức này chưa áp dụng, điều trần từ 25/1/2027. Cuộc điều tra về sở hữu trí tuệ còn chạy (hạn 28/2/2027). Ngày 14/12/2026 hai nước ký tuyên bố chung kết thúc đàm phán hiệp định ấy; hiệp định chưa ký. Thuế quan đổi theo phán quyết và đàm phán, nên mô hình học từ quá khứ không đoán được ([R‑G04](#R-G04))."
        ]
       }
      ]
@@ -1252,6 +1253,7 @@
         "both": "Cả hai cùng vượt giá thế giới: cầu trong nước lớn hơn lượng vàng nhập được, và cửa nhập đang hẹp.",
         "sjc": "Chỉ SJC vượt: chuyện thương hiệu và độc quyền, đừng đọc thành tín hiệu kinh tế.",
         "ring": "Chỉ nhẫn vượt: hiếm gặp, hãy kiểm lại số nhập vào.",
+        "low": "Giá trong nước thấp hơn thế giới quá 3%: hiếm gặp, hãy kiểm lại số nhập vào.",
         "none": "Cả hai sát giá thế giới: cửa nhập đang thông."
        }
       },
@@ -1522,13 +1524,13 @@
         ],
         [
          "**Nhà, đất**",
-         "Người bán: thuế 2%, miễn nếu là nhà, đất duy nhất. Người mua: trước bạ 0.5%. Thêm công chứng, môi giới",
+         "Người bán: thuế 2%, miễn nếu là nhà, đất duy nhất, đã đứng tên từ 183 ngày và bán toàn bộ. Người mua: trước bạ 0.5%. Thêm công chứng, môi giới",
          "Giá chuyển nhượng",
-         "Luật 109/2025; Nghị định 10/2022"
+         "Luật 109/2025; Nghị định 253/2026 và 10/2022"
         ],
         [
          "**Cho thuê nhà**",
-         "Doanh thu từ 1 tỷ đồng/năm trở xuống không phải nộp thuế (từ 1/1/2026), vẫn phải thông báo doanh thu",
+         "Doanh thu từ 1 tỷ đồng/năm trở xuống không phải nộp thuế (từ 1/1/2026), vẫn phải thông báo doanh thu. Trên 1 tỷ: thuế giá trị gia tăng 5% trên cả doanh thu, thuế thu nhập 5% trên phần vượt 1 tỷ",
          "Doanh thu năm",
          "Nghị định 68/2026, sửa bởi 141/2026"
         ],
@@ -3449,6 +3451,11 @@
            "10/2026"
           ],
           [
+           "Vốn ngắn hạn cho vay trung và dài hạn 40%",
+           "Thông tư 25/2026, [Thị trường Tài chính Tiền tệ](https://thitruongtaichinhtiente.vn/chinh-thuc-noi-ty-le-von-ngan-han-cho-vay-trung-dai-han-len-40-tu-ngay-1-7-2026-83765.html)",
+           "từ 1/7/2026"
+          ],
+          [
            "Lãi tiết kiệm 12 tháng",
            "[Thời báo Tài chính](https://thoibaotaichinhvietnam.vn/top-ngan-hang-tra-lai-suat-tiet-kiem-cao-nhat-thang-12-2026-208527.html)",
            "12/2026"
@@ -3567,6 +3574,16 @@
            "Thuế Mục 301 12.5%",
            "[USTR](https://www.ustr.gov/about/policy-offices/press-office/press-releases/2026/july/ustr-takes-action-forced-labor-section-301-investigations)",
            "7/2026"
+          ],
+          [
+           "Đề xuất thuế 35% / 20% về dư thừa công suất",
+           "[Federal Register 2026-24545](https://www.govinfo.gov/content/pkg/FR-2026-12-03/html/2026-24545.htm)",
+           "3/12/2026"
+          ],
+          [
+           "Tuyên bố chung kết thúc đàm phán hiệp định đối ứng",
+           "[VietnamPlus](https://www.vietnamplus.vn/viet-nam-hoa-ky-ky-tuyen-bo-chung-ket-thuc-dam-phan-hiep-dinh-thuong-mai-doi-ung-cong-bang-va-can-bang-post1154350.vnp)",
+           "14/12/2026"
           ],
           [
            "Trái phiếu chính phủ 10 năm",
