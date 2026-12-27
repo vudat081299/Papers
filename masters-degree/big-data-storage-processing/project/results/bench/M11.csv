@@ -1,0 +1,87 @@
+test,variant,rep,metric,value,unit,started_at
+M11,–,0,hypothesis,"độ trễ giữ đều tới một ngưỡng, rồi tin tồn tăng dần",text,2026-12-27T16:19:14Z
+M11,2000 khung/giây,1,in_per_s,1513,khung/giây,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,in_mb_per_s,2.55,MB/giây,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,replay_seconds,90.0,giây,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,out_per_s,1532.616,khung/giây,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,busy_per_s,4095.755,khung/giây khi đang tính,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,batch_p50,1.682,giây,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,batch_p95,2.26,giây,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,max_lag,0,"tin tồn, partition nhiều nhất",2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,drain_seconds,12.131,giây,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,ram_workers,3066.18,MiB,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,ram_total,7556.74,MiB,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,frames_in,136147,khung,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,frames_processed,136147,khung,2026-12-27T16:20:10Z
+M11,2000 khung/giây,1,correct,1,0/1,2026-12-27T16:20:10Z
+M11,5000 khung/giây,1,in_per_s,3770,khung/giây,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,in_mb_per_s,6.36,MB/giây,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,replay_seconds,90.0,giây,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,out_per_s,3915.309,khung/giây,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,busy_per_s,8438.23,khung/giây khi đang tính,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,batch_p50,2.121,giây,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,batch_p95,3.064,giây,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,max_lag,0,"tin tồn, partition nhiều nhất",2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,drain_seconds,8.372,giây,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,ram_workers,3105.668,MiB,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,ram_total,7776.198,MiB,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,frames_in,339335,khung,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,frames_processed,339335,khung,2026-12-27T16:21:56Z
+M11,5000 khung/giây,1,correct,1,0/1,2026-12-27T16:21:56Z
+M11,10000 khung/giây,1,in_per_s,7093,khung/giây,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,in_mb_per_s,11.97,MB/giây,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,replay_seconds,90.0,giây,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,out_per_s,7347.781,khung/giây,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,busy_per_s,11569.814,khung/giây khi đang tính,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,batch_p50,3.041,giây,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,batch_p95,4.327,giây,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,max_lag,0,"tin tồn, partition nhiều nhất",2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,drain_seconds,15.185,giây,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,ram_workers,3196.408,MiB,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,ram_total,7938.138,MiB,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,frames_in,638619,khung,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,frames_processed,638619,khung,2026-12-27T16:23:39Z
+M11,10000 khung/giây,1,correct,1,0/1,2026-12-27T16:23:39Z
+M11,2000 khung/giây,2,in_per_s,1513,khung/giây,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,in_mb_per_s,2.55,MB/giây,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,replay_seconds,90.0,giây,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,out_per_s,1634.721,khung/giây,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,busy_per_s,4901.606,khung/giây khi đang tính,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,batch_p50,1.332,giây,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,batch_p95,2.079,giây,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,max_lag,0,"tin tồn, partition nhiều nhất",2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,drain_seconds,17.833,giây,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,ram_workers,3212.62,MiB,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,ram_total,7969.05,MiB,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,frames_in,136147,khung,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,frames_processed,136147,khung,2026-12-27T16:25:30Z
+M11,2000 khung/giây,2,correct,1,0/1,2026-12-27T16:25:30Z
+M11,5000 khung/giây,2,in_per_s,3770,khung/giây,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,in_mb_per_s,6.36,MB/giây,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,replay_seconds,90.0,giây,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,out_per_s,3756.029,khung/giây,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,busy_per_s,8805.205,khung/giây khi đang tính,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,batch_p50,1.919,giây,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,batch_p95,2.618,giây,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,max_lag,0,"tin tồn, partition nhiều nhất",2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,drain_seconds,10.739,giây,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,ram_workers,3269.464,MiB,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,ram_total,8290.554,MiB,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,frames_in,339335,khung,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,frames_processed,339335,khung,2026-12-27T16:27:23Z
+M11,5000 khung/giây,2,correct,1,0/1,2026-12-27T16:27:23Z
+M11,10000 khung/giây,2,in_per_s,7096,khung/giây,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,in_mb_per_s,11.98,MB/giây,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,replay_seconds,90.0,giây,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,out_per_s,7033.175,khung/giây,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,busy_per_s,11175.413,khung/giây khi đang tính,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,batch_p50,2.979,giây,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,batch_p95,3.91,giây,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,max_lag,0,"tin tồn, partition nhiều nhất",2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,drain_seconds,11.76,giây,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,ram_workers,3272.064,MiB,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,ram_total,8152.994,MiB,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,frames_in,638619,khung,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,frames_processed,638619,khung,2026-12-27T16:29:09Z
+M11,10000 khung/giây,2,correct,1,0/1,2026-12-27T16:29:09Z
+M11,–,0,verdict,ĐẠT,đủ khung; quãng đường của hai trận khớp phép tính lô,2026-12-27T16:29:09Z

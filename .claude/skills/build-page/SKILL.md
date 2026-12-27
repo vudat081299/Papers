@@ -23,7 +23,7 @@ Lệnh chạy và đường dẫn tính từ gốc repo.
 | Thêm, sửa công thức nấu ăn | `cooking/CLAUDE.md` | `node tools/check.cjs cooking/<trang>.html` |
 | Thêm thuật ngữ | cách viết một mục: `grep -n '#glossary' common/ui/README.md`; đặt ở đâu: mục Thuật ngữ | `node common/ui/tools/lint.cjs` |
 | Thêm, sửa hình tương tác | `common/ui/CLAUDE.md`, `common/ui/FIGURE-GUIDE.md` | mục Xong khi |
-| Sửa khung: thanh trên, mục lục, chân trang | `common/ui/CLAUDE.md`; `grep -n '#shell' common/ui/README.md` | mục Xong khi |
+| Sửa khung: thanh trên, mục lục, chân trang | `common/ui/CLAUDE.md`; `grep -n '#shell' common/ui/README.md`; đổi ở mọi trang thì đổi cả `common/ui/templates/` | mục Xong khi |
 | Thêm page, thêm chương | `common/ui/CLAUDE.md`, `chapter-outline.md` cạnh file này; khối và hình: như các dòng trên | mục Xong khi |
 
 ## Content tách khỏi code
@@ -43,7 +43,7 @@ Lệnh chạy và đường dẫn tính từ gốc repo.
 
 - Tiếng Anh: `<title>`, thanh trên, mục lục, nút, nhãn, tiêu đề mọi cấp, tiêu đề cột bảng, tiêu đề popup.
 - Tiêu đề tiếng Anh viết sentence case: chỉ hoa chữ đầu và tên riêng.
-- Trang tóm tắt sách: tiêu đề trong bài viết tiếng Việt, vì mỗi tiêu đề là một luận điểm; tên sách giữ nguyên gốc.
+- Trang tóm tắt sách: tiêu đề trong bài và mục lục viết tiếng Việt, vì mỗi tiêu đề là một luận điểm; tên sách giữ nguyên gốc.
 - Tiếng Việt: thân trang.
 - Nhãn của thanh trượt, ô chọn và số đọc ra (readout) được viết tiếng Việt khi nói về tình huống trong bài. Mẫu: `pages/probability-statistics.html`.
 - `toc` (chữ trong mục lục) giống tiêu đề, hoặc là bản ngắn của tiêu đề.
@@ -87,10 +87,10 @@ Page một file:
 
 Cho page mới, chương mới:
 
-1. Chép khuôn từ `common/ui/templates/`, làm theo ghi chú đầu file: `page.html` cho page, `chapter.html` cho chương, `chapter.json` cho nội dung. Khoá đã có chương thì chép khung HTML của một chương trong khoá ấy, không dùng `chapter.html`.
+1. Chép khuôn từ `common/ui/templates/`, làm theo ghi chú đầu file: `page.html` cho page, `chapter.html` cho chương của `llm-foundations/`, `chapter.json` cho nội dung. Chương của khoá khác: chép khung HTML của một chương trong khoá ấy, đổi `title`, `description`, các `<script>`.
 2. Viết nội dung vào JSON theo `chapter-outline.md`; `chapter.json` chỉ là ví dụ rút gọn.
 3. Vẽ hình theo `common/ui/FIGURE-GUIDE.md`.
-4. Page mới: thêm mục vào `data/collection.js`. Chương mới: thêm vào `course.js` của khoá (`grep -n '#course-data' common/ui/README.md`).
+4. Page mới: thêm mục vào `data/collection.js`. Chương mới: thêm vào `course.js` của khoá (`grep -n '#course-data' common/ui/README.md`), sửa Next ở khối `connections` của chương trước.
 5. Kiểm theo mục Xong khi.
 
 ## Xong khi

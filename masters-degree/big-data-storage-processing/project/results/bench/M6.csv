@@ -1,0 +1,47 @@
+test,variant,rep,metric,value,unit,started_at
+M6,–,0,hypothesis,ô 5 giây giảm số cặp phải xét hàng trăm lần (khoảng 400 triệu còn 1–2 triệu) nên nhanh hơn rõ; hai cách cùng kết quả,text,2026-12-27T14:22:35Z
+M6,khoang,1,pairs,399999440,cặp phải xét,2026-12-27T14:22:35Z
+M6,o_5_giay,1,pairs,2154873,cặp phải xét,2026-12-27T14:22:35Z
+M6,khoang,1,seconds,7.01,giây,2026-12-27T14:22:35Z
+M6,khoang,1,passes,2423227,,2026-12-27T14:22:35Z
+M6,khoang,1,pressed_low,45335,,2026-12-27T14:22:35Z
+M6,khoang,1,free_low,113490,,2026-12-27T14:22:35Z
+M6,o_5_giay,1,seconds,5.3,giây,2026-12-27T14:22:35Z
+M6,o_5_giay,1,passes,2423227,,2026-12-27T14:22:35Z
+M6,o_5_giay,1,pressed_low,45335,,2026-12-27T14:22:35Z
+M6,o_5_giay,1,free_low,113490,,2026-12-27T14:22:35Z
+M6,khoang,2,seconds,5.15,giây,2026-12-27T14:22:35Z
+M6,khoang,2,passes,2423227,,2026-12-27T14:22:35Z
+M6,khoang,2,pressed_low,45335,,2026-12-27T14:22:35Z
+M6,khoang,2,free_low,113490,,2026-12-27T14:22:35Z
+M6,o_5_giay,2,seconds,4.19,giây,2026-12-27T14:22:35Z
+M6,o_5_giay,2,passes,2423227,,2026-12-27T14:22:35Z
+M6,o_5_giay,2,pressed_low,45335,,2026-12-27T14:22:35Z
+M6,o_5_giay,2,free_low,113490,,2026-12-27T14:22:35Z
+M6,khoang,3,seconds,4.44,giây,2026-12-27T14:22:35Z
+M6,khoang,3,passes,2423227,,2026-12-27T14:22:35Z
+M6,khoang,3,pressed_low,45335,,2026-12-27T14:22:35Z
+M6,khoang,3,free_low,113490,,2026-12-27T14:22:35Z
+M6,o_5_giay,3,seconds,3.97,giây,2026-12-27T14:22:35Z
+M6,o_5_giay,3,passes,2423227,,2026-12-27T14:22:35Z
+M6,o_5_giay,3,pressed_low,45335,,2026-12-27T14:22:35Z
+M6,o_5_giay,3,free_low,113490,,2026-12-27T14:22:35Z
+M6,khoang,1,shuffle_remote_mb,27.39,MB,2026-12-27T14:22:35Z
+M6,khoang,1,shuffle_local_mb,13.25,MB,2026-12-27T14:22:35Z
+M6,khoang,2,shuffle_remote_mb,27.3,MB,2026-12-27T14:22:35Z
+M6,khoang,2,shuffle_local_mb,13.35,MB,2026-12-27T14:22:35Z
+M6,khoang,3,shuffle_remote_mb,27.29,MB,2026-12-27T14:22:35Z
+M6,khoang,3,shuffle_local_mb,13.38,MB,2026-12-27T14:22:35Z
+M6,o_5_giay,1,shuffle_remote_mb,52.95,MB,2026-12-27T14:22:35Z
+M6,o_5_giay,1,shuffle_local_mb,26.41,MB,2026-12-27T14:22:35Z
+M6,o_5_giay,2,shuffle_remote_mb,52.88,MB,2026-12-27T14:22:35Z
+M6,o_5_giay,2,shuffle_local_mb,26.48,MB,2026-12-27T14:22:35Z
+M6,o_5_giay,3,shuffle_remote_mb,52.92,MB,2026-12-27T14:22:35Z
+M6,o_5_giay,3,shuffle_local_mb,26.45,MB,2026-12-27T14:22:35Z
+M6,khoang,1,join_stage_run_s,8.17,giây executor,2026-12-27T14:22:35Z
+M6,khoang,2,join_stage_run_s,6.45,giây executor,2026-12-27T14:22:35Z
+M6,khoang,3,join_stage_run_s,5.63,giây executor,2026-12-27T14:22:35Z
+M6,o_5_giay,1,join_stage_run_s,5.22,giây executor,2026-12-27T14:22:35Z
+M6,o_5_giay,2,join_stage_run_s,4.61,giây executor,2026-12-27T14:22:35Z
+M6,o_5_giay,3,join_stage_run_s,4.42,giây executor,2026-12-27T14:22:35Z
+M6,–,0,verdict,ĐẠT,cùng dấu băm; 45.335 và 113.490,2026-12-27T14:22:35Z

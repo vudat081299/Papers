@@ -120,8 +120,6 @@ Mọi dòng "đạt" là đã chạy thật trong container trên máy 4 core, 1
 | K11 | BQ3 bằng luồng có đúng không | **Khớp 164 trên 164** dòng chấm được của `bq3_focus_timeline.csv` | vàng phút 20, 73–75, 80; đỏ phút 81; 45 dòng bằng chứng |
 | K12 | Tracking bằng luồng có đúng không | **Khớp** phép tính lô, lệch tối đa 3·10⁻¹⁴ m | 2.114 dòng cầu thủ-phút của một trận |
 
-`infra-spec.md` đã được thử lại từ đầu: trích mọi file ra thư mục trống, dựng image, bật ba profile, nạp, chạy Silver, MapReduce, BQ3, Trino. Tất cả đạt.
-
 Cả chuỗi đã chạy trên đủ dữ liệu: Gold năm BQ khớp EDA (`results/pipeline/gold_check.csv`), công bố trong profile `publish`, một vòng Lambda với trận 3754290, dashboard nối cụm (`results/pipeline/check_dashboard.txt`).
 
 **Chưa kiểm:** Spark History Server; chạy lại toàn bộ trên máy của người khác.
@@ -387,7 +385,7 @@ Còn trống 22 GB, đo sau khi đã có dữ liệu gốc và mọi image.
 | Khoản | Ba bản |
 |---|---|
 | Bronze | 4,9 GB (events 3,1; three-sixty 1,3; tracking 0,5) |
-| Silver | 3,3 GB (events 1,9; freeze_frame 0,8; tracking, bảng phụ khoảng 0,6, ước lượng) |
+| Silver | 2,9 GB, kể cả khu cách ly (events 1,9; freeze_frame 0,4; tracking 0,5) |
 | Gold, 3 bản gần nhất | 0,42 GB |
 | Checkpoint, log, thư mục tạm | 0,3 GB |
 | Kafka | trần 3,8 GB; dùng thật khoảng 0,6 GB |
@@ -419,7 +417,7 @@ Hai view phủ hai phần rời nhau: trận đã đá lấy từ lô, trận đ
 Nói thẳng: BQ3 chạy được bằng Kappa, vì một mùa chỉ 5,3 triệu sự kiện. Lambda hợp hơn vì bốn BQ kia vốn là việc của lô, và lịch sử đến dưới dạng file, không phải dòng.
 
 **Vì sao Kafka ở giữa, không đọc thẳng file?**
-Không phải vì tốc độ của event. Vì khi job luồng chết, dữ liệu vẫn ở đó. Đã thử: tắt máy chạy job giữa trận, khoảng 2 phút 20 giây sau job tự chạy ở máy khác và đủ số. Và vì có hai bên đọc thật: `speed-events` tính BQ3, `archive-events` ghi master dataset. Mỗi app có offset riêng; tắt app lưu trữ thì BQ3 vẫn chạy, bật lại thì nó đọc tiếp từ chỗ dừng. Đọc thẳng file thì mỗi bên phải tự nhớ đã đọc tới đâu, và nguồn phải chờ bên chậm nhất. (Bài 5)
+Không phải vì tốc độ của event. Vì khi job luồng chết, dữ liệu vẫn ở đó. Đã thử: tắt máy chạy job giữa trận, job tự chạy lại ở máy khác và đủ số sau 95 và 108 giây (phép F7). Và vì có hai bên đọc thật: `speed-events` tính BQ3, `archive-events` ghi master dataset. Mỗi app có offset riêng; tắt app lưu trữ thì BQ3 vẫn chạy, bật lại thì nó đọc tiếp từ chỗ dừng. Đọc thẳng file thì mỗi bên phải tự nhớ đã đọc tới đâu, và nguồn phải chờ bên chậm nhất. (Bài 5)
 
 **Vì sao Cassandra, PostgreSQL không đủ à?**
 Đủ, ở cỡ này. Cassandra có mặt vì đọc theo khoá, còn phục vụ khi mất một node, và cho thấy R + W > N. Không phải vì ghi nhiều. (Bài 4.1–4.3)
@@ -437,12 +435,12 @@ Dữ liệu thô là file JSON lồng nhau, ghi một lần, đọc quét cả b
 
 | Thành phần | Hỏng thì | Đã thử | Chạy thật thì |
 |---|---|---|---|
-| NameNode | mọi việc đọc ghi HDFS dừng, kể cả checkpoint | tắt rồi bật: 40 giây mới ra khỏi safe mode, dữ liệu đủ | hai NameNode, 3 JournalNode, ZooKeeper. Secondary NameNode không phải dự phòng |
+| NameNode | mọi việc đọc ghi HDFS dừng, kể cả checkpoint | tắt rồi bật: 38 giây mới ra khỏi safe mode, dữ liệu đủ | hai NameNode, 3 JournalNode, ZooKeeper. Secondary NameNode không phải dự phòng |
 | ResourceManager | job mới không chạy được | chưa thử | hai ResourceManager, bật lưu trạng thái |
 | Trino coordinator | mất câu hỏi tự do, dashboard chính vẫn chạy | chưa thử | hai cụm sau một gateway |
 | Bộ phát lại | mất nguồn | chưa thử | nguồn thật có hai đường gửi |
-| Một worker | job chậm lại | Silver từ 154 lên 239 giây, đủ dòng | – |
-| Một broker, một node Cassandra | không ai thấy | 0 lệch; đọc ghi `QUORUM` vẫn chạy | – |
+| Một worker | job chậm lại | Silver một nửa dữ liệu từ 122 lên 184 giây, lâu nhất 247; đủ dòng | – |
+| Một broker, một node Cassandra | tin Kafka chờ thêm vài giây, không mất | 0 lệch, tin chờ lâu nhất khoảng 9 giây; đọc ghi `QUORUM` vẫn chạy | – |
 | Hai node Cassandra | đọc `QUORUM` bị từ chối | đúng như vậy; `ONE` vẫn đọc được | thêm node, thêm rack |
 | **Máy chủ thật** | **mất tất cả** | – | ít nhất 3 máy, xem `infra-spec.md` |
 

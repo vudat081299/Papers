@@ -2,7 +2,7 @@
 
 Các bước làm. Luật: `CLAUDE.md`, mục Hình. Lệnh chạy từ gốc repo; đường dẫn file tính từ `common/ui/`.
 
-Sửa hình đang có: file JS của nó là `grep -rln '<id của khối viz>' --include='*.js' .`
+Sửa hình đang có: file JS của nó là `grep -rln '<id của khối viz>' --include='*.js' .` Không ra thì xem các `<script src>` cuối trang.
 
 ## Các bước
 

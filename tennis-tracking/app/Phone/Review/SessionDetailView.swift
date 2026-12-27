@@ -239,7 +239,7 @@ struct MergeView: View {
                 Button { chosen = card } label: {
                     VStack(alignment: .leading) {
                         Text("Watch bắt đầu lúc \(Format.time(card.date))").foregroundStyle(Color.primary)
-                        Text(card.strokeCount.map { "\($0) cú" } ?? "Chưa phân tích").font(.footnote).foregroundStyle(.secondary)
+                        Text(card.strokeCount.map { "\($0) cú" } ?? "Chưa phân tích").font(.footnote).foregroundStyle(Color.secondary)
                     }
                     .frame(minHeight: Theme.minTouch)
                 }

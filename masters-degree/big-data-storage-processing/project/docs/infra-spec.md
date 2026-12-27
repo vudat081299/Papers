@@ -198,7 +198,7 @@ Trước lần kiểm Trino đầu tiên phải tạo bảng ngoài: `infra/trin
 
 Số giây của job Spark chưa gồm khoảng 15–20 giây khởi động. Cả chuỗi, tính cả khởi động: khoảng 18 phút.
 
-`make -C infra gold` chạy trong profile `publish`; `AS_OF=<ngày>` là mốc của `bq3_minute_batch`. Trọn chuỗi 535–579 giây.
+`make -C infra gold` chạy trong profile `publish`; `AS_OF=<ngày>` là mốc của `bq3_minute_batch`. Trọn chuỗi 534–579 giây.
 
 | Bước | Việc | Giây ghi và tính |
 |---|---|---|
@@ -242,7 +242,7 @@ Số giây của job Spark chưa gồm khoảng 15–20 giây khởi động. C�
 - Mọi bảng số trước trận có cột `match_date` (ngày trận sắp đấu) và `max_input_date` (ngày trận mới nhất đã dùng). D10 so hai cột này.
 - Bảng `bq_evidence` có cột `bq`, `part`, `late`; `part` của BQ1 là làn. D11 đếm từ đây.
 
-**BQ2.** Đừng viết join theo khoảng thời gian trần: Spark sẽ nhân chéo trong từng trận. Đổi thành join bằng: khoá `(match_id, period, floor(t/5000))`, cho mỗi Pressure thêm bản ở ô kế tiếp, rồi mới lọc đúng khoảng 5 giây và bỏ trùng theo `event_id`.
+**BQ2.** Join theo khoảng thời gian trần bắt Spark xét mọi cặp trong từng hiệp: 400 triệu cặp thay vì 2,2 triệu. Ở cỡ này chỉ chậm hơn 1,2 lần (`results.md`, M6); hiệp càng nhiều sự kiện thì càng cách xa. Đổi thành join bằng: khoá `(match_id, period, floor(t/5000))`, cho mỗi Pressure thêm bản ở ô kế tiếp, rồi mới lọc đúng khoảng 5 giây và bỏ trùng theo `event_id`.
 
 **Công bố.** `jobs/publish.py`:
 
@@ -277,7 +277,7 @@ Lệnh chạy cả lớp luồng (9.4 tới 9.6) theo thứ tự: `stream/README
 - Mỗi tin là JSON: `replay_id`, `match_id`, `event_time`, rồi `e` (sự kiện gốc, nguyên vẹn) hoặc `frame`, `period`, `ball`, `players`.
 - `replay_id` = `r<N>`. Giờ bóng lăn giả lập = `2030-01-01 15:00 UTC` + N ngày. N phải lớn hơn mọi phiên trước.
 - Mốc hiệp, giây: 1 → 0; 2 → 3.900; 3 → 7.200; 4 → 8.400; 5 → 9.600.
-- Sửa Q01: đi theo `index`, giữ `timestamp` lớn nhất của từng hiệp; Ball Receipt* lùi quá 10 giây thì lấy số lớn nhất ấy. `--raw-ts` tắt phép sửa, để cho thấy tin bị watermark bỏ.
+- Sửa Q01: đi theo `index`, giữ `timestamp` lớn nhất của từng hiệp; Ball Receipt* lùi quá 10 giây thì lấy số lớn nhất ấy. `--raw-ts` tắt phép sửa: tin vẫn được gửi đúng lúc nó xảy ra nhưng mang `event_time` sai, nên bị watermark bỏ. `--until <giây>` dừng sớm.
 - Cố ý làm bẩn, `random.Random(7)`: 1% gửi trễ 40 giây, 1% gửi trùng sau 5 giây, 0,1% thêm một bản cắt cụt.
 - Producer (`confluent-kafka`): `enable.idempotence=true`, `acks=all`, `compression.type=zstd`, `linger.ms=20`, `delivery.timeout.ms=120000`, key = `str(match_id)`.
 - Cuối phiên in: số tin gửi, số được xác nhận, số lỗi. Số lỗi phải là 0.
@@ -351,6 +351,9 @@ Sink Cassandra: `foreachBatch` → `df.foreachPartition(ghi)`. Trong `ghi`: mở
 | Event log một job lên tới 450 MB, driver phình theo | AQE ghi lại chuỗi kế hoạch dài mỗi lần đổi | `spark.sql.maxPlanStringLength=30000` trong `submit.sh` |
 | Bấm giờ thấy Silver chậm hơn nguyên mẫu (256 so với 154 giây) | thêm hai window (khử trùng, sửa Q01), nhiều cột hơn, một lần shuffle 2 GB | chấp nhận |
 | Thiếu lệnh trong container khi viết script | mọi lệnh HDFS chạy trong `client`, bằng người dùng `hadoop` | `./c.sh exec -T client …` |
+| File đọc bằng `hdfs dfs -cat` có dòng WARN lẫn vào khi một DataNode chết | `log4j.properties` của image gốc ghi log ra stdout | `conf/log4j.properties` ghi ra stderr |
+| Bảng `stream_progress` thiếu batch đầu tiên sau một quãng nghỉ | lúc rảnh Spark báo tiến độ rỗng mang số của batch sắp chạy | `progress.py` bỏ báo cáo không có `addBatch` |
+| Hai lần chạy Gold lệch nhau ở chữ số thứ 16 | cộng số thực theo thứ tự dòng tới sau shuffle | làm tròn tổng xG 10 chữ số ngay ở phép cộng (nguồn không quá 10 chữ số lẻ) |
 | Lỗi chứng chỉ khi tải, máy sau proxy | công cụ chưa tin CA của proxy | tải ở máy chủ, không tải trong container; đặt CA cho pip và curl |
 
 Lệnh che lỗi như `2>/dev/null` từng giấu một lần nạp hỏng. Trong script, kiểm mã thoát và `hdfs dfs -test -e`.
@@ -360,7 +363,7 @@ Lệnh che lỗi như `2>/dev/null` từng giấu một lần nạp hỏng. Tron
 1. `infra/.env`, `make -C infra download`, `build`, nghiệm thu image.
 2. `make -C infra up P=batch`, rồi `check`.
 3. Chạy thử với bản nhỏ (`download.py --sample 50`, thư mục riêng) trước, rồi mới chạy đủ.
-4. `make -C infra batch`: Silver đủ 13.911.986 dòng, 12 luật đạt, 30 trên 30 mã khớp EDA. `make -C infra test`.
+4. `make -C infra batch`: Silver đủ 13.911.986 dòng, 12 phép kiểm chất lượng đạt, 30 trên 30 mã khớp EDA. `make -C infra test`.
 5. `up P=publish`, `trino_sync.sh silver`, `check`.
 6. `make -C infra gold`, `test-gate`; so với EDA: `RUN_ID=<mã> infra/run_batch.sh check_gold`.
 7. `up P=stream`, làm theo `stream/README.md`: 164 dòng BQ3 chấm được trên 180, D13 khớp 82 trên 82.

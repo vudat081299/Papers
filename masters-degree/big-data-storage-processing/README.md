@@ -10,6 +10,8 @@ Mọi thứ của môn Lưu trữ và xử lý dữ liệu lớn (IT4043E): ghi 
 
 Nền tảng dữ liệu trả lời năm câu hỏi của ban huấn luyện bóng đá, từ 13,9 triệu sự kiện trận đấu.
 
+**Đọc trước:** [trang kể cả đồ án](https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/football-data-platform.html), từ chọn câu hỏi tới dựng cụm, lỗi dữ liệu, kết quả, thử làm hỏng và dashboard.
+
 | Bạn cần | Mở |
 |---|---|
 | Hiểu cả đồ án, ai làm gì, lịch từng tuần | [`project/PLAN.md`](project/PLAN.md) |
@@ -20,7 +22,8 @@ Nền tảng dữ liệu trả lời năm câu hỏi của ban huấn luyện b�
 | Dữ liệu có gì, lỗi gì, xử lý thế nào | [`project/docs/eda.md`](project/docs/eda.md) |
 | Vì sao chọn kiến trúc và công cụ này | [`project/docs/architecture.md`](project/docs/architecture.md) |
 | Dựng cụm từng bước | [`project/docs/infra-spec.md`](project/docs/infra-spec.md) |
-| Các phép thử hiệu năng và chịu lỗi | [`project/docs/test-matrix.md`](project/docs/test-matrix.md) |
+| Các phép thử hiệu năng và chịu lỗi: thiết kế, giả thuyết | [`project/docs/test-matrix.md`](project/docs/test-matrix.md) |
+| Kết quả 27 phép thử, giả thuyết nào sai | [`project/docs/results.md`](project/docs/results.md) |
 | Chạy hệ thống, số đã đo, ảnh dashboard | [`project/README.md`](project/README.md) |
 | Code | [`project/`](project/): `infra/`, `jobs/`, `stream/`, `dashboard/`, `eda/` |
 

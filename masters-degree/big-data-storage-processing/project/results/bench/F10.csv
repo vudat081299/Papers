@@ -1,0 +1,60 @@
+test,variant,rep,metric,value,unit,started_at
+F10,–,0,hypothesis,cùng đầu vào cho Gold giống hệt; luật chặn trượt thì con trỏ đứng yên,text,2026-12-27T15:48:42Z
+F10,tính lại,1,seconds,332.697,"giây, cả khởi động",2026-12-27T15:49:14Z
+F10,tính lại,2,seconds,329.127,"giây, cả khởi động",2026-12-27T15:55:14Z
+F10,bq2_match,1,rows,125608,dòng,2026-12-27T15:55:14Z
+F10,bq2_match,1,same_run1_run2,0,0/1,2026-12-27T15:55:14Z
+F10,bq2_match,1,same_as_published,0,0/1,2026-12-27T15:55:14Z
+F10,bq2_zone,1,rows,22,dòng,2026-12-27T15:55:14Z
+F10,bq2_zone,1,same_run1_run2,0,0/1,2026-12-27T15:55:14Z
+F10,bq2_zone,1,same_as_published,0,0/1,2026-12-27T15:55:14Z
+F10,bq3_minute_batch,1,rows,61418,dòng,2026-12-27T15:55:14Z
+F10,bq3_minute_batch,1,same_run1_run2,1,0/1,2026-12-27T15:55:14Z
+F10,bq3_minute_batch,1,same_as_published,1,0/1,2026-12-27T15:55:14Z
+F10,bq3_normal,1,rows,1317,dòng,2026-12-27T15:55:14Z
+F10,bq3_normal,1,same_run1_run2,1,0/1,2026-12-27T15:55:14Z
+F10,bq3_normal,1,same_as_published,1,0/1,2026-12-27T15:55:14Z
+F10,bq5_player_form,1,rows,37340,dòng,2026-12-27T15:55:14Z
+F10,bq5_player_form,1,same_run1_run2,0,0/1,2026-12-27T15:55:14Z
+F10,bq5_player_form,1,same_as_published,0,0/1,2026-12-27T15:55:14Z
+F10,bq5_player_zone,1,rows,402450,dòng,2026-12-27T15:55:14Z
+F10,bq5_player_zone,1,same_run1_run2,1,0/1,2026-12-27T15:55:14Z
+F10,bq5_player_zone,1,same_as_published,1,0/1,2026-12-27T15:55:14Z
+F10,bq_evidence,1,rows,665977,dòng,2026-12-27T15:55:14Z
+F10,bq_evidence,1,same_run1_run2,1,0/1,2026-12-27T15:55:14Z
+F10,bq_evidence,1,same_as_published,1,0/1,2026-12-27T15:55:14Z
+F10,evidence_match,1,rows,132137,dòng,2026-12-27T15:55:14Z
+F10,evidence_match,1,same_run1_run2,1,0/1,2026-12-27T15:55:14Z
+F10,evidence_match,1,same_as_published,1,0/1,2026-12-27T15:55:14Z
+F10,player_grid,1,rows,91748,dòng,2026-12-27T15:55:14Z
+F10,player_grid,1,same_run1_run2,1,0/1,2026-12-27T15:55:14Z
+F10,player_grid,1,same_as_published,1,0/1,2026-12-27T15:55:14Z
+F10,player_grid_ref,1,rows,613674,dòng,2026-12-27T15:55:14Z
+F10,player_grid_ref,1,same_run1_run2,1,0/1,2026-12-27T15:55:14Z
+F10,player_grid_ref,1,same_as_published,1,0/1,2026-12-27T15:55:14Z
+F10,pre_match_answer,1,rows,41280,dòng,2026-12-27T15:55:14Z
+F10,pre_match_answer,1,same_run1_run2,1,0/1,2026-12-27T15:55:14Z
+F10,pre_match_answer,1,same_as_published,1,0/1,2026-12-27T15:55:14Z
+F10,tính lại,1,pointer_unchanged,1,0/1,2026-12-27T15:55:14Z
+F10,"D10, D11 trượt",1,gate_checks_passed,3,trên 3,2026-12-27T16:01:11Z
+F10,"D10, D11 trượt",1,pointer_unchanged,1,0/1,2026-12-27T16:01:11Z
+F10,D4 trượt,1,publish_exit_code,2,mã,2026-12-27T16:01:11Z
+F10,D4 trượt,1,message,TỪ CHỐI: stage=silver: D4 TRƯỢT (0) | con trỏ vẫn là 20261227T133237Z-4b73468f,text,2026-12-27T16:01:11Z
+F10,D4 trượt,1,pointer_unchanged,1,0/1,2026-12-27T16:01:11Z
+F10,–,0,verdict,TRƯỢT,mọi bảng cùng dấu băm; con trỏ đứng yên,2026-12-27T16:01:11Z
+F10,trước khi sửa,1,bq2_match_max_abs_diff,1.8e-15,lệch lớn nhất,2026-12-27T17:16:56Z
+F10,trước khi sửa,1,bq2_match_rows_differ,6642,dòng,2026-12-27T17:16:56Z
+F10,trước khi sửa,1,bq2_zone_max_abs_diff,3.5e-16,lệch lớn nhất,2026-12-27T17:16:56Z
+F10,trước khi sửa,1,bq2_zone_rows_differ,7,dòng,2026-12-27T17:16:56Z
+F10,trước khi sửa,1,bq5_player_form_max_abs_diff,4.4e-16,lệch lớn nhất,2026-12-27T17:16:56Z
+F10,trước khi sửa,1,bq5_player_form_rows_differ,4017,dòng,2026-12-27T17:16:56Z
+F10,sau khi sửa,1,bq2_match_same_run1_run2,1,0/1,2026-12-27T17:16:56Z
+F10,sau khi sửa,1,bq2_zone_same_run1_run2,1,0/1,2026-12-27T17:16:56Z
+F10,sau khi sửa,1,bq5_player_form_same_run1_run2,0,0/1,2026-12-27T17:16:56Z
+F10,sau khi sửa,1,bq2_match_max_abs_diff_to_published,1.3e-15,lệch lớn nhất,2026-12-27T17:16:56Z
+F10,sau khi sửa,1,bq2_zone_max_abs_diff_to_published,5.0e-11,lệch lớn nhất,2026-12-27T17:16:56Z
+F10,sau khi sửa,1,bq5_player_form_max_abs_diff_to_published,5.0e-11,lệch lớn nhất,2026-12-27T17:16:56Z
+F10,sau khi sửa,1,verdict,TRƯỢT,"bq2, bq5 chạy hai lần cùng dấu băm",2026-12-27T17:16:56Z
+F10,sau khi sửa lần hai,1,bq5_player_form_same_run1_run2,1,0/1,2026-12-27T17:35:50Z
+F10,sau khi sửa lần hai,1,bq5_player_form_max_abs_diff_to_published,6.7e-16,lệch lớn nhất,2026-12-27T17:35:50Z
+F10,sau khi sửa lần hai,1,verdict,ĐẠT,mọi bảng của bq5 chạy hai lần cùng dấu băm,2026-12-27T17:35:50Z

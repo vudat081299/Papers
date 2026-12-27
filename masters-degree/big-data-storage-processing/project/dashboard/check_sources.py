@@ -59,6 +59,11 @@ check("BQ5: hai bản đồ nhiệt", n["grids"], grids)
 check("từng pha", n["plays"], plays)
 p, q = (s.press().sort_values(["scope", "zone"]).reset_index(drop=True) for s in (A, B))
 check("BQ2: tám vùng, hai tập", len(p), [] if len(p) == len(q) and np.allclose(p[["net", "lo", "hi"]].astype(float), q[["net", "lo", "hi"]].astype(float), atol=6e-5) else ["press"])
+off = []
+for s in [x for x in B.live() if not x["replay_id"]]:
+    f, g = B.fixture(s["match_id"]), B.score(s, 90)
+    off += [(s["match_id"], g)] if g != (f.home_score, f.away_score) else []
+check("tỷ số tới phút 90 bằng tỷ số trận", len([x for x in B.live() if not x["replay_id"]]), off)
 a = A.minutes(None)
 for s in [x for x in B.live() if x["match_id"] == 3754290]:
     b = B.minutes(s)

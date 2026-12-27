@@ -1,0 +1,27 @@
+test,variant,rep,metric,value,unit,started_at
+F8,–,0,hypothesis,"tin hỏng vào DLQ, tin trùng bị bỏ, tin trễ 40 giây vẫn được tính",text,2026-12-27T16:32:05Z
+F8,1 trận,1,bad_sent,6,tin,2026-12-27T16:32:05Z
+F8,1 trận,1,dlq,6,tin,2026-12-27T16:32:05Z
+F8,1 trận,1,dup_sent,39,tin,2026-12-27T16:32:05Z
+F8,1 trận,1,dup_dropped,39,tin,2026-12-27T16:32:05Z
+F8,1 trận,1,late_sent,37,tin,2026-12-27T16:32:05Z
+F8,1 trận,1,late_dropped,0,tin,2026-12-27T16:32:05Z
+F8,12 trận,1,bad_sent,37,tin,2026-12-27T16:32:05Z
+F8,12 trận,1,dlq,37,tin,2026-12-27T16:32:05Z
+F8,12 trận,1,dup_sent,386,tin,2026-12-27T16:32:05Z
+F8,12 trận,1,dup_dropped,386,tin,2026-12-27T16:32:05Z
+F8,12 trận,1,late_sent,404,tin,2026-12-27T16:32:05Z
+F8,12 trận,1,late_dropped,0,tin,2026-12-27T16:32:05Z
+F8,1 trận,2,bad_sent,6,tin,2026-12-27T16:32:05Z
+F8,1 trận,2,dlq,6,tin,2026-12-27T16:32:05Z
+F8,1 trận,2,dup_sent,39,tin,2026-12-27T16:32:05Z
+F8,1 trận,2,dup_dropped,39,tin,2026-12-27T16:32:05Z
+F8,1 trận,2,late_sent,37,tin,2026-12-27T16:32:05Z
+F8,1 trận,2,late_dropped,0,tin,2026-12-27T16:32:05Z
+F8,12 trận,2,bad_sent,37,tin,2026-12-27T16:32:05Z
+F8,12 trận,2,dlq,37,tin,2026-12-27T16:32:05Z
+F8,12 trận,2,dup_sent,386,tin,2026-12-27T16:32:05Z
+F8,12 trận,2,dup_dropped,386,tin,2026-12-27T16:32:05Z
+F8,12 trận,2,late_sent,404,tin,2026-12-27T16:32:05Z
+F8,12 trận,2,late_dropped,0,tin,2026-12-27T16:32:05Z
+F8,–,0,verdict,ĐẠT,DLQ bằng số tin hỏng; tin trùng bị bỏ đúng số; bỏ vì trễ = 0,2026-12-27T16:32:05Z

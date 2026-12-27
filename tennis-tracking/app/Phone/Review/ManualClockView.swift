@@ -79,12 +79,13 @@ struct ManualClockView: View {
                 Text("Giao bóng, hoặc cú đầu tiên sau một lúc nghỉ, là dễ tìm nhất trên video.").font(.subheadline).foregroundStyle(.secondary)
                 let shown = candidates
                 if shown.isEmpty { Text("Buổi này không có cú nào khác cách đủ xa để kiểm lại.").font(.subheadline) }
-                LazyVStack(spacing: 4) {
+                LazyVStack(spacing: 10) {
                     ForEach(shown) { item in
+                        Divider()
                         Button { pick(item) } label: {
-                            VStack(alignment: .leading, spacing: 0) {
+                            VStack(alignment: .leading, spacing: 4) {
                                 StrokeRow(item: item)
-                                Text(hint(item)).font(.footnote).foregroundStyle(.secondary)
+                                Text(hint(item)).font(.footnote).foregroundStyle(Color.secondary)
                             }
                         }
                         .buttonStyle(.plain)

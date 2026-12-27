@@ -117,6 +117,19 @@ window.HUB = {
     },
     {
       section: 'master-courses',
+      subject: 'Big Data Storage and Processing',
+      href: 'masters-degree/big-data-storage-processing/football-data-platform.html',
+      key: 'k',
+      kind: 'Project',
+      title: 'Football Data Platform Project',
+      short: 'Football Data',
+      hint: 'Đồ án: cụm bóng đá',
+      desc: 'Kể lại cả đồ án: dựng cụm Hadoop, Spark, Kafka, Cassandra trên 13.9 triệu sự kiện bóng đá để trả lời năm câu hỏi của ban huấn luyện. Có số đo, lỗi thật và câu hỏi bảo vệ.',
+      tags: ['Spark', 'Kafka', 'Lambda'],
+      keywords: 'đồ án dữ liệu lớn bóng đá HDFS YARN MapReduce Cassandra Trino Structured Streaming watermark StatsBomb EDA dashboard Leicester pressing phạt góc football big data project'
+    },
+    {
+      section: 'master-courses',
       subject: 'Business Data Analytics',
       href: 'masters-degree/business-analytics/business-analytics.html',
       key: 'a',

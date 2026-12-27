@@ -12,7 +12,7 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 | `fixtures/` | đáp án chung; Swift và Python phải ra cùng số |
 | `docs/SPEC.md` | định dạng file, hằng số, thuật toán, API |
 | `docs/REPORT.md` | điểm của model, đã kiểm gì, chưa kiểm gì |
-| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn |
+| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn, và chạy code phân tích của app trên máy Mac |
 
 Luật riêng: `CLAUDE.md`. Việc dở: `HANDOFF.md`. Luật chung của repo: `../CLAUDE.md`.
 
@@ -41,7 +41,7 @@ Trong Xcode:
 3. Cắm iPhone, chọn scheme TennisTracking, bấm Run. App Watch cài kèm; nếu chưa thấy, mở app Watch trên iPhone và bấm Install.
 4. iPhone báo chưa tin nhà phát triển: Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.
 
-App đã build bằng Xcode và đạt test trên iPhone giả lập; **chưa ai chạy nó trên iPhone, Watch thật**. Buổi đầu hãy coi là buổi thử, theo mục CHỜ CHỦ TRANG trong `HANDOFF.md`.
+App đã build bằng Xcode; trên máy giả lập, app iPhone phân tích được trọn một buổi dựng sẵn có video, app Watch ghi được một buổi ngắn; **chưa ai chạy nó trên iPhone, Watch thật**. Buổi đầu hãy coi là buổi thử, theo mục CHỜ CHỦ TRANG trong `HANDOFF.md`.
 
 ## Một buổi tập
 
@@ -73,7 +73,8 @@ bash tennis-tracking/tools/check.sh
 Mỗi lần thư mục này đổi trên `main`, GitHub tự chạy `.github/workflows/tennis-tracking.yml`:
 
 - Build hai app bằng Xcode, chạy test.
-- App iPhone trên máy giả lập phân tích một buổi dựng sẵn có video; mở và chụp từng màn hình.
+- Code phân tích của app iPhone chạy trên một buổi dựng sẵn có video, rồi app mở buổi ấy trên máy giả lập và chụp từng màn hình.
+- Khi chạy workflow bằng tay: chính app trên iPhone giả lập phân tích cả buổi ấy, mất chừng nửa giờ.
 - App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `check-recording.py` kiểm file ghi ra.
 
 Kết quả từng phép kiểm: `docs/REPORT.md`, mục Đã kiểm.

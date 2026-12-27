@@ -5,7 +5,7 @@ Site tĩnh trên GitHub Pages (`https://vudat081299.github.io/Papers/`): một t
 Bốn luật gốc (luật 1–3 không áp cho trang cũ ở mục Phần độc lập):
 
 1. **Dựng hoặc sửa một trang: dùng skill `build-page` trước**, hoặc đọc thẳng `.claude/skills/build-page/SKILL.md`.
-2. Trang mới luôn gắn UI Kit, mọi UI lấy từ kit. Đọc `common/ui/CLAUDE.md` trước khi dựng hoặc sửa giao diện.
+2. Trang mới luôn gắn UI Kit (`common/ui/`), mọi UI lấy từ kit.
 3. Content tách khỏi code: chữ ở JSON, khung ở HTML, hành vi ở JS.
 4. Làm thẳng trên `main`; mỗi commit là một bản site chạy được.
 

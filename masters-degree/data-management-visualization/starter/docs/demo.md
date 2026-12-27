@@ -5,8 +5,9 @@ length is in `docs/scope.md` (TBD until confirmed): cut steps marked "optional" 
 
 ## Before the session (not on the clock)
 
-- The day before: `make clean && make up && make smoke && make run ZENODO=<csv>`; check the numbers against section `#so-phai-ra` of the build page (link in `README.md`).
-- Network is not needed after that: the Zenodo CSV sits in `data/landing/`, the Wikipedia pages in `data/cache/`, the DuckDB extensions in the images.
+- The day before: `make up && make smoke`; check the numbers of the frozen run against section `#so-phai-ra` of the build page (link in `README.md`).
+  Before the submission, no `make clean` and no new run: both lose the frozen ids (`docs/data-freeze.md`).
+- Network is not needed once `make run` has succeeded: the Zenodo CSV sits in `data/landing/`, the Wikipedia pages in `data/cache/`, the DuckDB extensions in the images.
 - One hour before: `make up` (about 1 minute), `make smoke`; open three tabs: Dagster http://127.0.0.1:3000,
   Superset http://127.0.0.1:8088 (logged in as admin), a terminal in `starter/`.
 - Keep the fallback video and `results/fig/` (from `make run-lite` or `run_local`) on the desktop.
@@ -18,7 +19,7 @@ length is in `docs/scope.md` (TBD until confirmed): cut steps marked "optional" 
 | 0–1 | Question | slide 1 | 26 seasons, 9,880 matches; an audit of what happened, four questions, four methods. |
 | 1–2 | Data | slide 2 | Two sources, pinned by SHA-256 and revision id; three defects found (xG, Attendance, column names). |
 | 2–4 | Stack | terminal: `make smoke` | Five services healthy; each principal can do its job and nothing else: `svc_bi` reading bronze gets 403. |
-| 4–6 | Pipeline | Dagster: launch `epl_batch` (or show the last run) | 13 assets in order; dbt `PASS=47 WARN=8 ERROR=0`; DQ gate: 0 blocking violations, xG quarantined. |
+| 4–6 | Pipeline | Dagster: show the last run (launch `epl_batch` only after the submission) | 13 assets in order; dbt `PASS=47 WARN=8 ERROR=0`; DQ gate: 0 blocking violations, xG quarantined. |
 | 6–7 | WAP gate (optional) | terminal: the planted fault in section `#mo-hinh-du-lieu` of the build page | Drop one staged table: `gold_audit` fails, `promote_gold` does not run, the gold snapshot id is unchanged. |
 | 7–11 | Answers | Superset: "EPL product: four questions" | One row per BQ; read each title as the answer, then the uncertainty line (slides 6–9 have the same figures). |
 | 11–12 | Data health | Superset: "EPL data health" | DQ violations, xG check per season, ingest counts, pipeline runs. |

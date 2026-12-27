@@ -1,0 +1,2242 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": ["Project walkthrough", "Big data"],
+   "title": "Football Data Platform",
+   "vi": "Từ file trận đấu tới quyết định của ban huấn luyện",
+   "lead": "Kể lại cả đồ án theo đúng thứ tự suy nghĩ: chọn câu hỏi, dựng cụm, bắt lỗi dữ liệu, trả lời, rồi tự thử làm hỏng.",
+   "meta": {"readtime": true, "items": ["{en|13.9M events}", "{en|3,961 matches}", "{en|5 questions}"]}
+  },
+  {
+   "type": "tldr",
+   "big": "Hệ thống đọc 3,961 trận bóng đá để giúp ban huấn luyện quyết năm chuyện. Với cỡ dữ liệu này một máy là đủ; cụm nhiều máy có mặt để học cách chia việc và chịu lỗi.",
+   "items": [
+    "**Bài toán:** bốn câu hỏi trước trận, một câu trong trận. Mỗi câu phải gắn với một quyết định, và nói rõ đúng được mấy lần trên mười.",
+    "**Hệ thống:** hai đường. Đường lô đọc cả mùa để tính trước. Đường luồng tính từng phút khi trận đang đá, rồi đường lô tính lại sau trận.",
+    "**Phần khó nhất:** những lỗi không báo gì. Có lần 17,809 sự kiện biến mất mà không chương trình nào kêu.",
+    "**Đã thử:** 27 phép đo, 13 phép trong đó là cố ý làm hỏng. Sáu lời đoán viết trước hoá ra sai, hoặc sai một phần. Trang kể cả sáu.",
+    "Sắp thuyết trình thì đọc [The story in two minutes](#two-minute-story) và [Questions they may ask](#questions-they-may-ask)."
+   ]
+  },
+  {"type": "mount", "name": "index", "label": "Sections by part", "attrs": {"style": "--k-index-reserve: 514px; --k-index-reserve-narrow: 406px"}},
+  {
+   "type": "part",
+   "id": "part-problem",
+   "title": "The problem",
+   "desc": "Ai dùng, họ quyết gì, và dữ liệu này có lớn thật không.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "who-decides",
+     "title": "Start from a decision, not from data",
+     "toc": "Who decides",
+     "blocks": [
+      "Nhóm có 13,911,986 dòng. Mỗi dòng là một hành động của một cầu thủ: một đường chuyền, một cú sút, một lần lao vào tranh bóng. Nhiều dòng thế này thì vẽ gì cũng ra hình đẹp.",
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Vẽ gì trước?"},
+        {"kind": "think", "text": "Hình đẹp mà xem xong không ai làm khác đi thì vẽ cũng như không. Phải có **một người** xem, và **một lúc** họ buộc phải chọn."},
+        {"kind": "decide", "text": "Người dùng duy nhất là **phòng phân tích trận đấu của một câu lạc bộ**. Họ tư vấn cho huấn luyện viên trước trận và trong trận."}
+       ]
+      },
+      "Từ người ấy mới suy ra câu hỏi. Câu nào không điền được cột “quyết gì” thì bỏ. Còn lại năm câu, gọi tắt là BQ ({en|business question}):",
+      {
+       "type": "table",
+       "variants": ["compact", "stack"],
+       "head": ["Code", "Question", "They decide", "When"],
+       "rows": [
+        ["**BQ1**", "Đối thủ hay đưa bóng vào vòng cấm qua làn nào?", "Dồn người bít làn ấy, hay giữ đội hình cân", "trước trận"],
+        ["**BQ2**", "Lao lên ép khi bóng ở đâu thì lợi hơn hại?", "Đẩy đội hình lên cao tới đâu", "trước trận"],
+        ["**BQ3**", "Đối thủ đang lấn sân: một lúc thôi, hay đã thành thế trận?", "Can thiệp ngay, hay chờ thêm", "trong trận"],
+        ["**BQ4**", "Đối thủ hay đưa phạt góc vào đâu?", "Xếp người kèm ở đâu", "trước trận"],
+        ["**BQ5**", "Ai là đầu mối tấn công, và nhận bóng ở đâu?", "Kèm riêng ai, chặn khu nào", "trước trận"]
+       ]
+      },
+      {"type": "h3", "id": "football-words", "text": "Five football words you need", "toc": "Football words"},
+      {
+       "type": "defs",
+       "items": [
+        ["Vòng cấm", "khu chữ nhật trước khung thành. Đưa được bóng vào đây thì mới dễ thành bàn."],
+        ["Làn", "sân cắt dọc thành năm dải: hai cánh, trung lộ, và hai dải ở giữa."],
+        ["Ép (pressing)", "lao vào người đang có bóng để giành lại, thay vì lùi về chờ."],
+        ["Phạt góc", "quả đá từ góc sân, đưa bóng vào trước khung thành."],
+        ["xG", "khả năng một cú sút thành bàn, từ 0 tới 1. Mười cú sút 0.1 xG thì trung bình được một bàn."]
+       ]
+      },
+      {"type": "h3", "id": "the-match", "text": "The match we follow", "toc": "The match"},
+      "Cả trang đi theo một trận thật: **Manchester City 1–3 Leicester City**, ngày 06/02/2016. “Ta” là City. Trận này được chọn bằng một luật đặt trước khi xem kết quả: giải Ngoại hạng Anh, sau vòng 19, đội nhất gặp đội nhì.",
+      "Leicester khá cân, nên công cụ ít có gì để báo. Vì vậy có thêm trận City – Manchester United, ngày 20/03/2016, để thấy lúc nó lên tiếng. Trận này chọn **sau** khi biết kết quả: chỉ để minh hoạ, không phải bằng chứng.",
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Viết được câu “ai, lúc nào, chọn giữa những gì” rồi hãy mở dữ liệu."]}
+     ]
+    },
+    {
+     "type": "section",
+     "id": "three-mistakes",
+     "title": "Three mistakes in the first design",
+     "toc": "Three mistakes",
+     "blocks": [
+      "Bản thiết kế đầu trông ổn. Đọc lại như một người chuyên bắt lỗi thì thấy ba chỗ hỏng. Đồ án dữ liệu nào cũng dễ mắc, nên kể ra trước.",
+      {"type": "h3", "id": "mistake-no-user", "text": "1 · A question nobody acts on", "toc": "Question without a user"},
+      {
+       "type": "think",
+       "items": [
+        {"kind": "see", "text": "Bản đầu có câu “cầu thủ nào của ta đang tụt sức?”. Tính được, vẽ được, nghe rất hợp lý."},
+        {"kind": "think", "text": "Đem thử: 61% số lần báo tự hết trong 15 phút sau. Người bị báo cũng không được thay ra nhiều hơn người khác, 21.8% so với 22.2%."},
+        {"kind": "decide", "text": "Bỏ. Nghe hay chưa đủ, phải có người làm khác đi nhờ nó."}
+       ]
+      },
+      {"type": "h3", "id": "mistake-no-baseline", "text": "2 · An answer with nothing next to it", "toc": "Answer without a baseline"},
+      {
+       "type": "think",
+       "items": [
+        {"kind": "see", "text": "BQ1 từng chỉ có một mức báo: 29% số lần xem trước trận là có báo, và báo thì đúng 59.7%. Nghe cũng được."},
+        {"kind": "think", "text": "Xáo trộn các trận, tức là xoá hết quy luật, mà vẫn còn khoảng 14–15% bị báo. Khoảng một nửa số báo có thể chỉ là may rủi."},
+        {"kind": "decide", "text": "Số nào cũng phải đứng cạnh một mốc: may rủi thì ra bao nhiêu? Một mức báo tách thành ba: dồn người, nghiêng nhẹ, giữ cân."}
+       ]
+      },
+      {
+       "type": "chart",
+       "chart": "bar",
+       "title": "How many flags could be luck? (BQ1)",
+       "unit": "%",
+       "columns": ["Level", "Flags we see", "Flags by luck alone"],
+       "rows": [["Overload", 9.0, 2.0], ["Lean", 20.2, 11.7]],
+       "caption": "Tỉ lệ trên 2,633 lượt đội-trận của bốn giải 2015/16. Mức dồn người vượt xa may rủi. Mức nghiêng nhẹ thì hơn một nửa có thể là may rủi, nên lời khuyên cũng chỉ là nghiêng."
+      },
+      {"type": "h3", "id": "mistake-no-job", "text": "3 · A tool with no job", "toc": "Tool without a job"},
+      {
+       "type": "think",
+       "items": [
+        {"kind": "see", "text": "Sơ đồ đầu ghi “kiến trúc Lambda”, mà sau trận không có bảng nào được tính lại. Lý do chọn Cassandra ghi là “ghi nhiều”, mà một trận chỉ ghi vài trăm dòng."},
+        {"kind": "think", "text": "Bỏ một ô khỏi sơ đồ mà không ai thấy thiếu, thì ô ấy là đồ trang trí."},
+        {"kind": "decide", "text": "Hoặc giao việc thật, hoặc sửa lại lý do. Đường lô nay tính lại mỗi trận sau khi đá xong, còn Cassandra có mặt vì lý do khác: mất một máy vẫn trả lời."}
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Take away",
+       "blocks": [{"type": "ul", "items": ["**Ai dùng?** Không có thì bỏ câu hỏi.", "**So với gì?** Không có mốc thì chưa được gọi là kết quả.", "**Bỏ đi thì thiếu gì?** Không thiếu gì thì bỏ công cụ."]}]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "really-big-data",
+     "title": "Is this really big data?",
+     "toc": "Is it big data?",
+     "blocks": [
+      "Câu này ai cũng sẽ hỏi, nên đo trước khi nói.",
+      {
+       "type": "table",
+       "variants": ["compact"],
+       "head": ["What", "Measured", "Picture it"],
+       "rows": [
+        ["Dữ liệu sự kiện, file gốc", "12.0 GB, 3,961 file", "vừa một chiếc USB"],
+        ["Vẫn chừng ấy, đã làm sạch và nén", "626 MB", "nhẹ hơn một bộ phim"],
+        ["Nhịp của một trận đang đá", "khoảng 0.7 sự kiện mỗi giây", "chậm hơn nhịp tim"]
+       ]
+      },
+      "Rồi lấy một phép đếm, số đường chuyền theo đội và theo ô sân, chạy bằng nhiều cách trên đủ 13.9 triệu dòng:",
+      {
+       "type": "chart",
+       "chart": "bar",
+       "horizontal": true,
+       "title": "Same count, five ways",
+       "unit": "s",
+       "highlight": "DuckDB, Parquet",
+       "values": "on",
+       "columns": ["Way", "Seconds"],
+       "rows": [["DuckDB, Parquet", "0.19"], ["Spark, Parquet", "1.75"], ["DuckDB, JSON", "9.25"], ["Spark, JSON", "23.4"], ["MapReduce, JSON", "110"]],
+       "caption": "[[DuckDB]] chạy trên một máy, 4 luồng. [[Spark]] chạy trên cụm, 3 [[executor]], chưa tính khởi động. [[MapReduce]] tính cả khởi động. Số đứng giữa của ba lần chạy: hãy đọc bậc độ lớn, đừng đọc như một cuộc đua công bằng."
+      },
+      {
+       "type": "think",
+       "items": [
+        {"kind": "see", "text": "Một máy: 0.19 giây. Cụm: 1.75 giây."},
+        {"kind": "think", "text": "Cụm phải chia việc, gửi đi, chờ máy chậm nhất, rồi gom lại. Việc nhỏ thì phần tổ chức tốn hơn phần làm. Giống thuê ba xe tải để chở một cái ghế."},
+        {"kind": "decide", "text": "Nói thẳng: **ở cỡ này không cần cụm.** Rồi nói vì sao vẫn dựng."}
+       ]
+      },
+      {"type": "h3", "id": "why-a-cluster", "text": "So why build a cluster?"},
+      {
+       "type": "ol",
+       "items": [
+        "**Để học đúng thứ của môn:** chia dữ liệu, chia việc, nhân bản. Những thứ này chỉ hiểu khi tự tắt một máy và nhìn chuyện gì xảy ra.",
+        "**Để việc dài sống sót khi mất máy.** Một máy chết giữa chừng thì phải chạy lại từ đầu. Cụm thì không.",
+        "**Để dùng một cách viết cho cả lô lẫn luồng.** Spark làm được cả hai."
+       ]
+      },
+      "Còn thiếu lý do nặng ký nhất: dữ liệu không vừa một máy. Đồ án chưa có lý do ấy, và không giả vờ là có.",
+      {
+       "type": "details",
+       "summary": "What breaks first if the data were 100 times bigger",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["Order", "What", "From", "To"],
+         "rows": [
+          ["1", "**Đĩa.** Bronze và Silver, mỗi thứ ba bản", "khoảng 8 GB", "khoảng 800 GB"],
+          ["2", "**Thời gian làm sạch** trên cùng 3 executor", "256 giây ở lượt chạy chính thức", "khoảng 7 giờ, nếu tăng đều"],
+          ["3", "**Nạp vào Cassandra**, khoảng 5,000 dòng mỗi giây", "1 triệu dòng, hơn 3 phút", "100 triệu dòng, hơn 5 giờ"],
+          ["4", "**Một khoá nặng hơn hẳn.** Barcelona chiếm 8.9% số sự kiện, gấp 5.4 lần đội thứ hai", "chưa thấy", "một task chạy mãi trong khi các task khác đã xong"]
+         ]
+        },
+        "Cột cuối là phép nhân, không phải số đo. Chỗ dựa của nó là một phép đo riêng, mỗi cỡ ba lần: làm sạch 25%, 50% rồi 100% dữ liệu mất 75, 122 và 216 giây, tức là tăng đều, cộng khoảng 27 giây cố định. Đường luồng không nằm trong bảng: nó tăng theo số trận đá cùng lúc, không theo tổng dữ liệu.",
+        "Mốc dễ nhớ: dưới vài trăm GB và một người dùng thì một máy là đủ."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "The five Vs, answered honestly",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["V", "Here", "Verdict"],
+         "rows": [
+          ["**Volume**", "12.0 GB sự kiện, thêm 5.0 GB dữ liệu thử tải", "nhỏ"],
+          ["**Velocity**", "0.7 sự kiện mỗi giây; dữ liệu vị trí thử tải thì 230 vị trí mỗi giây mỗi trận", "chậm"],
+          ["**Variety**", "35 loại sự kiện, mỗi loại một bộ trường lồng nhau; ba nguồn khác khuôn", "có thật"],
+          ["**Veracity**", "30 phép đếm lỗi, có cả file hỏng từ nguồn", "có thật, xem [phần dữ liệu](#part-data)"],
+          ["**Value**", "năm câu, năm quyết định", "nhỏ mà đo được"]
+         ]
+        },
+        "Năm chữ V: [bài 1 của môn](big-data-storage-processing.html#b1)."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · Three things this cluster is not",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Không phải ba máy thật.** Mỗi “máy” là một [[container]] trên cùng một máy 4 core. Thấy được cơ chế, không thấy được tốc độ của cụm thật.",
+          "**Không phải trực tiếp.** “Trong trận” là phát lại một trận cũ theo nhịp của nó.",
+          "**Không phải mọi dữ liệu đều để trả lời.** Dữ liệu vị trí cầu thủ (`three-sixty`, `tracking`) chỉ để thử tải. Bỏ đi thì năm câu trả lời không đổi."
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-architecture",
+   "title": "Architecture and tools",
+   "desc": "Dữ liệu đi đường nào, vì sao chọn công cụ này mà loại công cụ kia.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "two-roads",
+     "title": "Two clocks, two roads",
+     "toc": "Two roads",
+     "blocks": [
+      "Năm câu hỏi chạy theo hai chiếc đồng hồ. Trước trận có cả tuần: đọc hết mùa giải, tính kỹ, sai thì chạy lại. Trong trận chỉ có vài phút: sự kiện tới là phải tính.",
+      "Hai nhịp khác nhau thì đi hai đường. Gom lại rồi tính một lượt gọi là xử lý theo lô ([[batch]]). Tới đâu tính tới đó gọi là xử lý luồng ([[streaming]]).",
+      {
+       "type": "viz",
+       "id": "viz-architecture",
+       "label": "Interactive",
+       "title": "One road before the match, another during it",
+       "goal": "Biết dữ liệu đi đường nào ở mỗi lúc, và hỏng chỗ nào thì mất gì.",
+       "caption": "Chọn trước, trong hay sau trận để xem đường nào chạy. Bấm vào một khối để xem nó làm gì và hỏng thì sao. **Để ý:** hai đường gặp nhau ở Cassandra, nên màn hình chỉ cần đọc một chỗ. “Trong trận” ở đây là phát lại một trận cũ, và ba máy là ba container trên cùng một máy thật.",
+       "texts": {
+        "before": "**Trước trận:** máy đọc cả mùa, tính sẵn đáp án, cất vào Cassandra. Không vội, nên làm theo lô.",
+        "during": "**Trong trận:** từng sự kiện đi qua Kafka và được tính ngay, so với mức thường đã tính sẵn. Cùng lúc, Kafka chép nguyên văn về kho gốc.",
+        "after": "**Sau trận:** Spark tính lại trận vừa đá từ bản nguyên văn. Dashboard đổi sang số tính lại, nên lỗi của đường nhanh không ở lại.",
+        "files-role": "**Làm gì:** nguồn của mọi thứ, mỗi trận một file JSON.",
+        "files-fail": "**Hỏng thì sao:** file nào không đọc được thì vào vùng cách ly và được đếm. Đã vào HDFS rồi thì không cần tới nguồn nữa.",
+        "hdfs-role": "**Làm gì:** giữ bản gốc không ai sửa, và các bảng đã tính. Mỗi file có ba bản ở ba máy.",
+        "hdfs-fail": "**Hỏng thì sao:** mất một máy chứa thì đọc từ bản khác. Mất máy điều phối thì cả kho dừng. Đã thử tắt rồi bật: 38 giây sau dùng lại được, đủ 683 file.",
+        "batch-role": "**Làm gì:** đọc cả mùa, tính sẵn bốn câu hỏi trước trận và mức thường cho câu hỏi trong trận.",
+        "batch-fail": "**Hỏng thì sao:** mất một máy thì việc của nó chia cho máy khác. Đã thử ba lần: bước làm sạch từ 122 lên 184 giây, lâu nhất 247, vẫn đủ dòng.",
+        "trino-role": "**Làm gì:** trả lời câu hỏi chưa ai chuẩn bị trước, bằng SQL, đọc được cả HDFS lẫn Cassandra.",
+        "trino-fail": "**Hỏng thì sao:** chỉ mất phần hỏi tự do, màn hình chính vẫn chạy. Chỗ này chưa thử tắt thật.",
+        "replay-role": "**Làm gì:** đóng vai trận đang đá, gửi lại từng sự kiện của một trận cũ theo nhịp trận.",
+        "replay-fail": "**Hỏng thì sao:** không còn sự kiện mới, màn hình trong trận đứng yên. Chỗ này chưa thử tắt thật.",
+        "kafka-role": "**Làm gì:** giữ sự kiện theo thứ tự để hai bên cùng đọc: một bên tính, một bên lưu.",
+        "kafka-fail": "**Hỏng thì sao:** mất một trong ba máy thì tin chờ thêm vài giây, không mất tin nào. Bên đọc chết thì sau đó đọc tiếp từ chỗ dừng.",
+        "stream-role": "**Làm gì:** cứ 10 giây lại tính xem đối thủ có đang lấn sân không.",
+        "stream-fail": "**Hỏng thì sao:** đã thử tắt máy giữa trận, hai lần. Nó tự chạy lại ở máy khác, và đủ số sau 95 và 108 giây.",
+        "cassandra-role": "**Làm gì:** cất đáp án đã tính sẵn để màn hình mở ra là có. Ba bản ở ba máy.",
+        "cassandra-fail": "**Hỏng thì sao:** đã thử: mất một máy thì vẫn đọc, ghi được. Mất hai máy thì nó từ chối trả lời, thay vì đưa ra số có thể đã cũ.",
+        "dash-role": "**Làm gì:** ba màn hình cho ban huấn luyện: trước trận, trong trận, sức khoẻ hệ thống.",
+        "dash-fail": "**Hỏng thì sao:** mất màn hình chứ không mất số. Mở lại là đọc tiếp từ Cassandra."
+       },
+       "alt": "Trước trận: file trận cũ vào HDFS, Spark tính cả mùa, đáp án sang Cassandra rồi lên dashboard; Trino đọc HDFS cho câu hỏi tự do. Trong trận: bộ phát lại gửi sự kiện vào Kafka, Spark tính từng phút, kết quả sang Cassandra rồi lên dashboard; Kafka cũng chép nguyên văn về HDFS. Sau trận: Spark tính lại trận ấy từ bản chép."
+      },
+      "Kho ở giữa chia ba tầng, kiểu [[medallion]]. Tầng sau chỉ được làm từ tầng trước:",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {"title": "Bronze", "text": "**Nguyên văn.** Chỉ gộp file cho gọn, không sửa một chữ. Biết mình sửa sai thì quay lại đây."},
+        {"title": "Silver", "text": "**Đã rửa.** Mỗi sự kiện một dòng, đã khử trùng, sửa giờ, kẹp toạ độ vào sân."},
+        {"title": "Gold", "text": "**Đã nấu.** Bảng trả lời sẵn năm câu. Mỗi lần chạy là một bản riêng, có mã."}
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Where each question is computed, and where the screen reads it",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["Question", "Road", "Computed by", "Screen reads"],
+         "rows": [
+          ["BQ1, BQ4", "lô", "Spark, Silver → Gold", "Cassandra `pre_match_answer`"],
+          ["BQ2", "lô, phép ghép lớn nhất", "Spark, ghép đường chuyền với lần ép và cú sút", "Cassandra `bq2_zone`"],
+          ["BQ3", "**cả hai**", "trận đang đá: luồng; trận đã đá: lô; mức thường: lô", "`bq3_minute_batch`, chưa có thì `bq3_minute`"],
+          ["BQ5", "lô", "Spark", "`pre_match_answer`, `player_grid`"],
+          ["Từng pha làm bằng chứng", "lô; trận đang đá thì luồng", "Spark", "`evidence_match` → `bq_evidence`, `live_evidence`"]
+         ]
+        },
+        "Mỗi con số trên màn hình bấm ra được trận nào, phút nào. Vì vậy bằng chứng cũng là một bảng, không phải thứ tính thêm lúc xem."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "lambda",
+     "title": "After the match, the batch takes over",
+     "toc": "Batch takes over",
+     "blocks": [
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Đường nhanh có thể sai: tin tới muộn, app chết, công thức có lỗi. Trận xong rồi thì tin số nào?"},
+        {"kind": "think", "text": "Nếu cất nguyên văn mọi tin đã nhận, thì lúc nào cũng tính lại được, kể cả sau khi sửa công thức."},
+        {"kind": "decide", "text": "Hai app cùng đọc một dòng tin. Một app tính ngay. App kia chỉ chép nguyên văn về kho. Trận xong, đường lô tính lại từ bản chép, và màn hình đổi sang số của đường lô."}
+       ]
+      },
+      "Cách tổ chức ấy tên là [[lambda-architecture|kiến trúc Lambda]] ([bài 9](big-data-storage-processing.html#b9)). Nó chỉ đúng tên khi có đủ bốn phần: kho gốc, bảng của đường lô, bảng của đường luồng, và chỗ ghép hai bảng.",
+      {
+       "type": "details",
+       "summary": "The four parts, and where each one lives here",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Lambda part", "Here"],
+         "rows": [
+          ["Kho gốc, chỉ ghi thêm ([[master dataset]])", "lịch sử 3,961 trận, cộng mọi tin mà app lưu trữ chép về, kể cả tin hỏng và tin trùng"],
+          ["Bảng của đường lô", "`bq3_minute_batch`: mọi trận **đã đá**, theo phút"],
+          ["Bảng của đường luồng", "`bq3_minute`: trận **đang đá**"],
+          ["Chỗ ghép", "màn hình tìm ở bảng lô trước, không có mới tìm ở bảng luồng"]
+         ]
+        }
+       ]
+      },
+      "Màn hình tìm ở bảng lô trước, không có mới tìm ở bảng luồng. Mỗi trận chỉ lấy từ một bảng, nên không bao giờ đếm đôi.",
+      {"type": "h3", "id": "dead-end-trap", "text": "The trap: a replayed match is already in the past", "toc": "The replay trap"},
+      "Trận đem phát lại là trận cũ, nên nó đã nằm sẵn trong file lịch sử. Cứ để vậy thì bảng lô luôn có trận ấy, và bảng luồng không bao giờ được đọc tới. Sơ đồ đúng, mà một đường là đường cụt.",
+      "Cách gỡ: đường lô nhận một mốc ngày, tham số `as-of`, và chỉ được thấy các trận **trước** ngày ấy.",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {"title": "--as-of 2016-02-06", "text": "Đường lô chưa biết trận City – Leicester."},
+        {"title": "Phát trận", "text": "Đường luồng tính từng phút. Màn hình đọc bảng luồng. App lưu trữ chép lại mọi tin."},
+        {"title": "--as-of 2016-02-07", "text": "Đường lô tính lại trận ấy từ bản chép, không lấy từ file lịch sử. Màn hình tự đổi sang bảng lô."}
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Why not one road for everything? (Kappa)",
+       "blocks": [
+        "Kiểu [[Kappa]] chỉ giữ đường luồng: muốn tính lại thì phát lại toàn bộ tin từ đầu.",
+        {
+         "type": "ul",
+         "items": [
+          "BQ3 làm bằng Kappa **được**: một mùa của bốn giải chỉ 5.3 triệu sự kiện.",
+          "Nhưng bốn câu kia vốn là việc của lô, và lịch sử đến dưới dạng file, không phải dòng tin. Theo Kappa thì phải nạp 13.9 triệu sự kiện vào Kafka, rồi phát lại mỗi lần sửa công thức.",
+          "Cái giá của Lambda là một phép tính phải viết hai lần. Nhóm giới hạn nó ở BQ3 và bảng tổng, rồi so hai bên sau mỗi trận: [Make the two roads agree](#two-roads-agree)."
+         ]
+        }
+       ]
+      },
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Vẽ được sơ đồ chưa đủ. Đi theo **một trận cụ thể** từ đầu tới cuối mới thấy đường nào là đường cụt."]}
+     ]
+    },
+    {
+     "type": "section",
+     "id": "choose-tools",
+     "title": "Pick a tool by what it beats",
+     "toc": "Choose tools",
+     "blocks": [
+      "Với mỗi ô trong sơ đồ, nhóm bắt mình trả lời: đã loại cái gì, vì sao. Không loại được phương án nào thì chưa phải là chọn.",
+      {
+       "type": "table",
+       "variants": ["compact", "stack"],
+       "head": ["Job", "Chosen", "Rejected", "Why", "Lecture"],
+       "rows": [
+        ["Chứa file", "**HDFS**, 3 máy chứa", "thư mục chung; MinIO", "Ghi một lần, đọc quét cả bảng. Thấy được khối, bản sao, và cách nó tự vá", "[3.3](big-data-storage-processing.html#b3-3)"],
+        ["Định dạng bảng", "**Parquet**", "JSON, CSV, Avro, ORC", "Mỗi câu chỉ đọc vài cột trong hàng chục cột. Đếm trên nó nhanh hơn trên JSON 13 lần", "[3.3](big-data-storage-processing.html#b3-3)"],
+        ["Tính theo lô", "**Spark** trên YARN", "pandas; Spark Standalone", "Chia việc cho ba máy, có bộ tối ưu. YARN chia máy cho cả Spark lẫn MapReduce", "[7](big-data-storage-processing.html#b7)"],
+        ["Đáp án thứ hai", "**MapReduce**, một phép đếm", "viết cả hệ bằng nó", "Đủ để đối chiếu với Spark. Viết hết bằng nó thì dài mà không thêm gì", "[6](big-data-storage-processing.html#b6)"],
+        ["Giữ dòng tin", "**Kafka**, 3 máy", "đọc thẳng file; 1 máy", "Sự cố thì đọc lại được. Hai app đọc độc lập. **Không** phải vì tốc độ", "[5](big-data-storage-processing.html#b5)"],
+        ["Tính theo luồng", "**Structured Streaming**", "DStream; Flink", "Viết giống phần lô. Kết luận theo phút, nên 10 giây tính một lần là thừa nhanh", "[8](big-data-storage-processing.html#b8)"],
+        ["Trả lời màn hình", "**Cassandra**, 3 máy", "PostgreSQL; Redis; MongoDB; HBase", "Biết trước màn hình hỏi gì. Mất một máy vẫn trả lời", "[4.3](big-data-storage-processing.html#b4-3)"],
+        ["Hỏi tự do", "**Trino**", "Spark SQL; Presto", "Hỏi bằng SQL ngay. Một câu đọc được cả HDFS lẫn Cassandra", "[4.6](big-data-storage-processing.html#b4-6)"],
+        ["Màn hình", "**Streamlit**", "Superset; Grafana", "Phải vẽ sân bóng, và bấm từ một ô ra từng pha", "–"]
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Where a simpler tool is enough",
+       "blocks": ["**PostgreSQL đủ ở cỡ này.** Bằng chứng chỉ khoảng 0.7 triệu dòng. Câu lạc bộ thật có một máy chủ thì nên dùng nó. Cassandra ở đây để hệ còn chạy khi mất máy, và để học bài Dynamo."]
+      },
+      {
+       "type": "details",
+       "summary": "The same key, three places, three answers",
+       "blocks": [
+        "Có nên chia dữ liệu theo mã trận (`match_id`) không? Câu trả lời đổi theo chỗ, vì mỗi chỗ được đọc một kiểu.",
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Place", "Split by match?", "Why"],
+         "rows": [
+          ["HDFS", {"text": "Không", "mark": "bad"}, "Ra 3,961 thư mục, mỗi file khoảng 160 KB: quay lại bệnh file nhỏ. Chia theo giải đấu thì mỗi file khoảng 21 MB"],
+          ["Kafka", {"text": "Có", "mark": "ok"}, "Trong một trận phải giữ đúng thứ tự, mà Kafka chỉ giữ thứ tự trong một [[partition]]"],
+          ["Cassandra", {"text": "Có", "mark": "ok"}, "Màn hình mỗi lần chỉ mở một trận"]
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Kafka: the settings and why",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["Setting", "Value", "Why"],
+         "rows": [
+          ["Số máy, số bản", "3 và 3", "ít nhất ba máy thì mất một vẫn bầu được máy điều khiển"],
+          ["`acks`, `min.insync.replicas`", "`all`, 2", "một tin chỉ tính là đã nhận khi có ở ít nhất hai máy; mất một máy vẫn ghi tiếp được"],
+          ["Producer [[idempotent]]", "bật", "mạng lỗi, gửi lại, mà không sinh tin trùng, không đảo thứ tự"],
+          ["Khoá, số partition", "`match_id`, 6", "giữ thứ tự trong trận. Cái giá: ít trận thì có partition nhận hai trận, có partition trống"],
+          ["Topic cho tin hỏng", "`match.dlq`", "job đi tiếp, tin hỏng còn nguyên để xem lại"]
+         ]
+        },
+        "Khái niệm: [bài 5](big-data-storage-processing.html#b5)."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Cassandra: how two copies out of three stay consistent",
+       "blocks": [
+        "Mỗi dòng có $N=3$ bản. Ghi phải chờ $W=2$ bản xác nhận, đọc phải hỏi $R=2$ bản. Vì $R+W=4>3$, hai bản được hỏi luôn có ít nhất một bản vừa được ghi. Đó là [[quorum]] ([bài 4.3](big-data-storage-processing.html#b4-3)).",
+        {
+         "type": "ul",
+         "items": [
+          "Mất một máy: còn hai bản, vẫn đọc và ghi được.",
+          "Mất hai máy: hệ **từ chối** trả lời, thay vì đưa ra số có thể đã cũ. Với huấn luyện viên, không có số còn hơn số sai.",
+          "Bảng thiết kế theo câu hỏi, không theo dữ liệu. Mở một trận là đọc đúng một chỗ, không phải ghép bảng."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Trino: three questions the ready-made tables cannot answer",
+       "blocks": [
+        {
+         "type": "ol",
+         "items": [
+          "Trận đang đá có bất thường với chính đối thủ này không? Ghép bảng đang chạy ở Cassandra với lịch sử trên HDFS.",
+          "Ai vừa là đầu mối vừa đá phạt góc? Kèm riêng người ấy thì có phải đổi cả cách chống phạt góc.",
+          "Mỗi giải ép ở đâu? Xem luật chung của BQ2 có đứng ở từng giải."
+         ]
+        },
+        "Ở đây chỉ có một máy Trino làm cả hai vai điều phối và tính, nên nó minh hoạ phần nối kho và phần SQL, **không** minh hoạ việc chia một câu hỏi cho nhiều máy."
+       ]
+      },
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Lý do chọn phải là thứ kiểm được. “Kafka vì nhanh” thì sai ngay ở 0.7 sự kiện mỗi giây."]}
+     ]
+    },
+    {
+     "type": "section",
+     "id": "where-distributed",
+     "title": "So where is it actually distributed?",
+     "toc": "Where is it distributed?",
+     "blocks": [
+      "Kho có ba máy chứa, mỗi file ba bản. Nghe rất phân tán. Nhưng ba bản đặt trên ba máy nghĩa là **máy nào cũng giữ đủ mọi thứ**.",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {"type": "h4", "text": "Three copies (RF 3)"},
+          {"type": "table", "variants": ["compact"], "head": ["Machine", "Holds"], "rows": [["worker1", "A · B · C"], ["worker2", "A · B · C"], ["worker3", "A · B · C"]]},
+          "**Nhân bản.** Mất một máy không mất gì. Nhưng ba máy không chứa được nhiều hơn một máy."
+         ]
+        },
+        {
+         "blocks": [
+          {"type": "h4", "text": "One copy (RF 1)"},
+          {"type": "table", "variants": ["compact"], "head": ["Machine", "Holds"], "rows": [["worker1", "A"], ["worker2", "B"], ["worker3", "C"]]},
+          "**Chia nhỏ.** Ba máy chứa được gấp ba. Nhưng mất một máy là mất phần của nó."
+         ]
+        }
+       ]
+      },
+      "RF là [[replication-factor|số bản sao]]. Cụm thật có nhiều máy hơn số bản, nên được cả hai. Ở đây chỉ ba máy, nên phải nói rõ: phần chứa chỉ **chép**, phần tính mới **chia**.",
+      {
+       "type": "details",
+       "summary": "Part by part: what is copied, what is split",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Part", "Copied?", "Split?"],
+         "rows": [
+          ["HDFS, Cassandra", "có, máy nào cũng đủ", "có chia khối, nhưng **không nhìn thấy** vì máy nào cũng có hết"],
+          ["Kafka", "có", "máy phụ trách từng partition thì chia đều"],
+          ["Spark, MapReduce", "không", "**có**: việc nằm rải trên ba máy"]
+         ]
+        }
+       ]
+      },
+      "Phần tính toán chia thật, và đo được. Ba lần làm sạch toàn bộ sự kiện có 375 việc nhỏ ([[task]]), ba máy nhận 124, 130 và 121. Việc đọc nào cũng được đưa tới máy có sẵn dữ liệu, nhưng điều này chưa chứng minh gì: ba bản trên ba máy thì máy nào cũng có sẵn.",
+      "Tới lúc phải gom các dòng cùng trận về một chỗ, dữ liệu đi qua bước [[shuffle]], và **66%** số byte phải đọc từ máy khác. Con số ấy hợp lý: dữ liệu mình cần nằm rải đều ba máy, thì hai phần ba nằm ở hai máy kia.",
+      "Phần lưu trữ thì phải hạ xuống một bản mới thấy chia. Ba phép đo riêng cho việc này: [Prove that storage is split](#prove-the-split).",
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Nhân bản để **không mất**. Chia nhỏ để **chứa thêm và làm nhanh hơn**. Hai việc khác nhau, đừng gọi chung là “phân tán”."]}
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-build",
+   "title": "Build it",
+   "desc": "Nhét cụm vào một máy, gói file nhỏ, rửa dữ liệu, và những lần hỏng thật.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "four-profiles",
+     "title": "Four shifts on one machine",
+     "toc": "Four shifts",
+     "blocks": [
+      "Cả cụm phải sống trên một máy 4 core, 15.7 GiB RAM, không có swap: vượt RAM là chương trình bị tắt ngay. Bật hết mọi dịch vụ một lúc thì không đủ chỗ.",
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Cắt bớt dịch vụ, hay chia ca?"},
+        {"kind": "think", "text": "Lúc đọc cả mùa để tính, không ai cần Kafka. Lúc xem màn hình, không ai cần YARN."},
+        {"kind": "decide", "text": "Chia bốn ca, mỗi lúc bật một ca. Dữ liệu nằm ở ổ đĩa riêng nên đổi ca không mất gì."}
+       ]
+      },
+      "Ca nặng nhất, lúc phát trận, đo được đỉnh 9.6 GiB.",
+      {
+       "type": "details",
+       "summary": "The four shifts: what is on, and how much memory",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Shift", "Turned on", "For", "Containers", "Peak RAM"],
+         "rows": [
+          ["`batch`", "HDFS, YARN", "nạp file, làm sạch, tính lô", "6", "8.5 GiB"],
+          ["`publish`", "HDFS, YARN, Cassandra, Trino", "tính Gold, kiểm, nạp, đổi bản, trong một lượt", "10", "9.4 GiB"],
+          ["`stream`", "HDFS, YARN, Kafka, Cassandra, dashboard", "phát trận, tính từng phút", "13", "9.6 GiB"],
+          ["`serve`", "HDFS, Cassandra, Trino, dashboard", "xem màn hình, hỏi tự do", "10", "3.8 GiB"]
+         ],
+         "caption": "RAM đo lúc đang chạy việc thật; riêng `serve` đo lúc không tải."
+        }
+       ]
+      },
+      "Mỗi máy trong cụm là **một** container chạy cả phần chứa ([[DataNode]]) lẫn phần tính (NodeManager), giống một máy Hadoop thật. Nhờ vậy việc được đưa tới đúng máy có dữ liệu, và tắt một container đúng nghĩa là mất một máy.",
+      {
+       "type": "details",
+       "summary": "Versions that were tested together",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["Part", "Version"],
+         "rows": [["Hadoop", "3.4.1"], ["Spark", "4.0.1, Java 17, Python 3.10"], ["Kafka", "4.1.0, không cần ZooKeeper"], ["Cassandra", "5.0.9"], ["Trino", "477"], ["Dashboard", "Streamlit 1.69, Plotly 7.3"]]
+        },
+        "Mỗi chỗ nối đều chạy thử trước khi chốt. Một chỗ không như ý: bộ nối Spark với Cassandra có sẵn mới công bố tới Spark 3.5. Nó chạy được trên 4.0.1, nhưng không được hỗ trợ, nên nhóm ghi Cassandra bằng driver Python."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "The disk budget",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["Item, three copies", "GB"],
+         "rows": [
+          ["Bronze", "4.9"],
+          ["Silver, cộng khu cách ly", "2.9"],
+          ["Gold, ba bản gần nhất", "0.4"],
+          ["Kafka", "trần 3.8, dùng thật khoảng 0.6"],
+          ["Cassandra", "0.3, thêm tới 1 cho nhật ký ghi"],
+          ["Sổ ghi vị trí, log", "0.3"],
+          ["Chỗ tạm khi gom dữ liệu và khi đo", "3"]
+         ],
+         "num": [1]
+        },
+        "Không gộp file thì riêng sự kiện đã tốn 36 GB, và mọi kế hoạch dừng ở đây."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "small-files",
+     "title": "12 GB is fine, 3,961 files are not",
+     "toc": "Small files",
+     "blocks": [
+      "HDFS sinh ra cho file lớn. Máy điều phối ([[NameNode]]) giữ danh sách mọi file **trong RAM**. File 3 MB hay 300 MB thì cũng tốn chừng ấy chỗ để nhớ. Và mặc định, mỗi file nhỏ thành một việc riêng cho MapReduce.",
+      {
+       "type": "viz",
+       "id": "viz-small-files",
+       "label": "Interactive · measured on the real files",
+       "title": "3,961 small files become 32",
+       "goal": "Thấy vì sao phải gói file nhỏ lại trước khi đưa vào HDFS.",
+       "caption": "Bấm để gộp, bấm lại để tách. **Để ý:** đĩa giảm nhờ nén, còn số mục phải nhớ giảm nhờ gộp. Hai việc khác nhau, làm cùng một lúc.",
+       "texts": {
+        "each-raw": "Mỗi ô vuông là một file, tức một trận",
+        "each-packed": "Mỗi khối là một file, gói khoảng {n} trận",
+        "raw": "HDFS chia đĩa thành những ngăn lớn, mà file lớn nhất ở đây chỉ {big} MB. Mỗi file bắt máy điều phối nhớ hai mục: tên file và ngăn chứa nó. Phần trống của ngăn không tốn đĩa; cái tốn là các mục phải nhớ.",
+        "packed": "Cùng những sự kiện ấy, không mất dòng nào. Số mục phải nhớ ít đi {times} lần, và mỗi file vừa đúng một việc cho một máy."
+       },
+       "alt": "Để nguyên: 3,961 file, mỗi file khoảng 3 MB, máy điều phối phải nhớ 7,922 mục, ba bản tốn 36.0 GB. Gộp và nén: 32 file, mỗi file khoảng 32 MB, 64 mục, ba bản tốn 3.1 GB. Vẫn đủ 13,911,986 sự kiện."
+      },
+      "Lời đoán: file nhỏ thì nạp chậm, đọc cũng chậm hơn. Đo trên 400 trận:",
+      {
+       "type": "table",
+       "variants": ["compact"],
+       "head": ["400 matches, 1.2 GB", "400 small files", "4 packed files"],
+       "rows": [["Nạp vào HDFS", "131 giây", "14.3 giây"], ["MapReduce đếm", "499 giây", "22 giây"], ["Spark đọc", "**3.6 giây**", "5.4 giây"]],
+       "num": [1, 2],
+       "caption": "Hai dòng đầu đo một lần. Dòng cuối là số đứng giữa của ba lần, cả hai bên đều nén gzip."
+      },
+      "Đoán đúng một nửa. Nạp thì file nhỏ chậm gấp 9 lần, và MapReduce chậm gấp 23 lần vì mở một tiến trình cho mỗi file.",
+      "Nhưng Spark đọc 400 file lại **nhanh hơn** 4 file. Spark tự gom file nhỏ vào một việc, còn file gzip thì không cắt ra được: 4 file chỉ cho 4 việc, có máy phải ngồi không. Vậy gộp cũng có mức. Nhóm gộp thành 32 file, vài lần số core.",
+      {
+       "type": "details",
+       "summary": "Why gzip, when bzip2 can be split?",
+       "blocks": [
+        "File gzip không cắt được, nên một file gzip lớn chỉ một việc đọc nổi. Sách nào cũng khuyên bzip2. Nhưng ở đây nhóm **tự quyết cỡ file** lúc gộp: mỗi file 32 MB vừa đúng một việc, cắt được hay không chẳng còn quan trọng.",
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["400 matches", "gzip", "bzip2"],
+         "rows": [["Spark đọc rồi ghi Silver", "14.1 giây", "37.9 giây"], ["Dung lượng", "101 MB", "80 MB"]],
+         "num": [1, 2],
+         "caption": "Đo thử một lần, lúc thiết kế."
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Why not SequenceFile or Avro?",
+       "blocks": [
+        "Đó là cách chuẩn trong [bài 3.3](big-data-storage-processing.html#b3-3): gói được, nén được, cắt được. Vẫn loại, vì:",
+        {
+         "type": "ul",
+         "items": [
+          "**SequenceFile** gần như chỉ Java đọc. MapReduce viết bằng Python phải giải mã thêm.",
+          "**Avro** cần khai khuôn ngay lúc nạp, mà 35 loại sự kiện có bộ trường khác nhau.",
+          "**NDJSON** (mỗi dòng một JSON) giữ nguyên bản gốc, mở ra đọc bằng mắt được.",
+          "Nếu nguồn hay đổi khuôn thì Avro mới là lựa chọn đúng."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "clean-and-count",
+     "title": "Clean once, count three ways",
+     "toc": "Clean and count",
+     "blocks": [
+      "Từ file thô tới bảng sạch là một chuỗi việc, chạy bằng một lệnh, hỏng bước nào dừng ở bước ấy. Cả chuỗi khoảng 18 phút, từ 8,468 file thô tới các bảng đã rửa và đã kiểm.",
+      {
+       "type": "details",
+       "summary": "Every step, timed",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["Step", "Seconds", "In → out"],
+         "rows": [
+          ["Gộp file (Bronze)", "340", "8,468 file → 68 file"],
+          ["Làm sạch sự kiện", "256", "13,911,986 → 13,911,986 dòng, 576 dòng được sửa giờ"],
+          ["Làm sạch dữ liệu 360 (thử tải)", "78", "21,561,945 → 21,193,648 dòng, 368,297 dòng cách ly"],
+          ["Làm sạch dữ liệu vị trí (thử tải)", "39", "1,244,814 khung → 19,334,986 dòng"],
+          ["Kiểm chất lượng", "48", "các luật D1–D9 và D12, in thành 12 dòng, đều đạt"],
+          ["MapReduce đếm lại", "102", "10,555 khoá"]
+         ],
+         "num": [1]
+        }
+       ]
+      },
+      "Ba thói quen giữ cho chuỗi này đáng tin:",
+      {
+       "type": "ul",
+       "items": [
+        "**Danh sách file phải có** lấy từ lịch thi đấu, không lấy từ những gì đang nằm trên đĩa. Thiếu một file là dừng.",
+        "**Vào bao nhiêu, ra bấy nhiêu.** Số dòng vào phải bằng số ra cộng số bị loại, và dòng bị loại nào cũng có một lý do.",
+        "**Chạy lại phải ra y hệt.** Chạy hai lần: cả tám bảng Silver bằng nhau từ số dòng tới dấu băm."
+       ]
+      },
+      {"type": "h3", "id": "three-counts", "text": "Three programs, one answer"},
+      "Một chương trình tự kiểm mình thì sai cũng tưởng đúng. Nên cùng những phép đếm ấy được tính bằng chương trình khác, viết riêng:",
+      {
+       "type": "flow",
+       "arrows": false,
+       "items": [
+        {"title": "DuckDB", "text": "Đếm lỗi thẳng từ file gốc, lúc khám dữ liệu."},
+        {"title": "Spark", "text": "Đếm lại trên cụm. **30 trên 30** số đếm lỗi khớp với DuckDB."},
+        {"title": "MapReduce", "text": "Đếm đường chuyền theo đội và ô sân. **10,555 trên 10,555** khoá khớp với Spark."}
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "How the Silver table is laid out, and why",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["Split by", "Folders", "Average file", "Verdict"],
+         "rows": [["Trận", "3,961", "khoảng 160 KB", "bệnh file nhỏ"], ["Giải và mùa", "80", "khoảng 8 MB", "vẫn nhỏ"], ["**Giải**", "24", "khoảng 21 MB", "chọn"]],
+         "num": [1]
+        },
+        {
+         "type": "ul",
+         "items": [
+          "Trong mỗi file, dòng xếp theo mùa, trận, rồi số thứ tự: đọc một mùa thì bỏ qua được phần lớn file.",
+          "Khử trùng, sửa giờ và ghi file dùng chung **một** lần gom dữ liệu, vì cả ba đều cần các dòng cùng trận nằm một chỗ.",
+          "Ghi ra thư mục tạm, xong mới đổi tên. Chết giữa chừng thì bản cũ còn nguyên."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "what-broke",
+     "title": "What broke, and how we found out",
+     "toc": "What broke",
+     "blocks": [
+      "Phần này không có trong sơ đồ nào. Ba vụ dưới đây là thật, kể theo thứ tự lúc gỡ: thấy gì, nghi gì, kiểm bằng gì, sửa ra sao.",
+      {
+       "type": "entry",
+       "id": "trap-disk",
+       "title": "All three workers drop dead at once",
+       "tocSkip": true,
+       "blocks": [],
+       "slots": [
+        ["Thấy", "Giữa bước làm sạch, cả ba máy cùng bị ghi là `UNHEALTHY`, mọi việc bị giết. Xem ổ đĩa thì mới dùng 82%."],
+        ["Nghi", "Ba máy chết cùng một giây thì khó là lỗi của máy nào. Phải là thứ chúng dùng chung: ổ đĩa."],
+        ["Kiểm", "YARN tính phần trăm trên cả phần mà hệ điều hành để dành. Ổ 252 GB còn 12.6 GB là nó đã coi là đầy 95%, chạm ngưỡng."],
+        {"label": "Sửa", "key": true, "blocks": ["Nâng ngưỡng lên 99%, thêm một luật tính bằng số tuyệt đối: luôn còn ít nhất 4 GB. Trên ổ lớn, phần trăm là thước đo tồi."]}
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "trap-offsets",
+       "title": "17,809 events vanish without an error",
+       "tocSkip": true,
+       "blocks": [],
+       "slots": [
+        ["Thấy", "Có 8 trận dồn lại chưa đọc. Để máy đỡ mệt, nhóm giới hạn mỗi lượt đọc 5,000 tin. Không lỗi nào hiện ra, nhưng 17,809 trên 30,000 sự kiện không được tính."],
+        ["Nghi", "Chúng bị coi là tới muộn. Vậy cho chờ lâu hơn: từ 2 phút lên 10 phút."],
+        ["Kiểm", "Vẫn mất 13,706. Bỏ hẳn giới hạn thì mất 0. Vậy thủ phạm là giới hạn: nó làm các partition tiến không đều, trận chạy trước kéo mốc chờ ([[watermark]]) đi theo, trận chạy sau thành muộn hết."],
+        {"label": "Sửa", "key": true, "blocks": ["Không giới hạn dòng sự kiện. Một trận chỉ khoảng 3,500 tin, đọc hết một lần cũng không sao."]}
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "trap-pointer",
+       "title": "The new version shows zero rows",
+       "tocSkip": true,
+       "blocks": [],
+       "slots": [
+        ["Thấy", "Công bố bản Gold mới xong, hỏi Trino thì ra 0 dòng. Không báo lỗi."],
+        ["Nghi", "Bản mới ghi hỏng?"],
+        ["Kiểm", "File trên HDFS còn đủ. Con trỏ đã chỉ sang bản mới, nhưng Trino chưa được báo là có thư mục mới."],
+        {"label": "Sửa", "key": true, "blocks": ["Đổi thứ tự: đăng ký với Trino **trước**, đổi con trỏ **sau**. Một dòng đổi chỗ, nhưng phải thử mới biết."]}
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Six more traps, one line each",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Seen", "Because", "Fix"],
+         "rows": [
+          ["Dùng image Hadoop chính thức, nộp việc Spark là hỏng", "image ấy có Java 8, Python 2.7; Spark 4 cần Java 17 và Python 3 **ngay trên máy chạy việc**", "lấy image Spark làm nền, chép Hadoop vào"],
+          ["App luồng đứng mãi ở `ACCEPTED`", "YARN mặc định chỉ dành 10% RAM cho tiến trình điều khiển, cụm nhỏ thì không đủ một cái", "nâng lên 50%"],
+          ["Bật cụm lên là treo", "máy chứa chờ máy điều phối, máy điều phối chờ máy chứa báo danh sách", "không đưa safe mode vào phép kiểm sức khoẻ; chờ riêng bằng một lệnh"],
+          ["Phát trận lần hai ra 0 dòng", "giờ giả lập trùng lần trước, nên rơi vào quá khứ", "mỗi lần phát cộng thêm một ngày"],
+          ["Quãng đường chỉ có 3 phút cuối", "app cắt bộ nhớ trước khi phát kết quả", "phát trước, cắt sau"],
+          ["Nạp hỏng mà script vẫn báo xong", "`2>/dev/null` giấu mất lỗi", "kiểm mã thoát, rồi kiểm file có thật không"]
+         ]
+        }
+       ]
+      },
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Trong ba vụ, hai vụ sau **không in ra lỗi nào**. Chỉ phép đếm đối chiếu bắt được chúng. Chạy xong mà không đỏ chưa có nghĩa là đúng."]}
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-data",
+   "title": "Look at the data",
+   "desc": "Một dòng là gì, lỗi nào giấu trong đó, và cái cửa chặn số sai.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "one-row",
+     "title": "What is one row?",
+     "toc": "One row",
+     "blocks": [
+      "Trang này kể theo đường đi của dữ liệu. Ngoài đời thì ngược một chút: lượt khám đầu tiên làm bằng DuckDB trên file gốc, **trước** khi dựng cụm. Nhờ vậy lúc viết việc cho Spark, nhóm đã biết đáp số phải là bao nhiêu.",
+      "Câu hỏi đầu tiên với bất kỳ file nào: **một dòng là một cái gì?** ([[grain]])",
+      {
+       "type": "table",
+       "variants": ["compact", "stack"],
+       "head": ["Source", "One row is", "Rows", "Used for"],
+       "rows": [
+        ["**events**, StatsBomb", "một hành động của một cầu thủ", "13,911,986", "cả năm câu hỏi"],
+        ["**three-sixty**, StatsBomb", "một cầu thủ thấy được trong một khung hình", "21,561,945", "chỉ thử tải"],
+        ["**tracking**, SkillCorner", "một cầu thủ trong một phần mười giây", "19,334,986", "chỉ thử tải"]
+       ]
+      },
+      "Hai nguồn là các trận khác nhau, giải khác nhau. Ghép chúng lại sẽ ra một bảng trông rất đầy đủ mà vô nghĩa, nên không ghép.",
+      {"type": "h3", "id": "dense-actions", "text": "Count what happens often"},
+      {
+       "type": "chart",
+       "chart": "bar",
+       "horizontal": true,
+       "title": "What the rows are made of",
+       "unit": "%",
+       "highlight": "Shot",
+       "columns": ["Event type", "Share of rows"],
+       "rows": [["Pass", "27.6"], ["Ball Receipt", "25.8"], ["Carry", "21.6"], ["Pressure", "9.4"], ["Ball Recovery", "3.1"], ["Shot", "0.73"]],
+       "caption": "Sáu loại trong 35 loại sự kiện. Nguồn: StatsBomb Open Data, đếm trên toàn bộ 3,961 trận."
+      },
+      {
+       "type": "think",
+       "items": [
+        {"kind": "see", "text": "Cú sút chỉ chiếm 0.73% số dòng."},
+        {"kind": "think", "text": "Đo thói quen của **một đội** bằng thứ hiếm thế này thì mỗi đội chỉ còn một nhúm. Nửa mùa đầu nói một đằng, nửa mùa sau nói một nẻo."},
+        {"kind": "decide", "text": "Đếm hành động dày hơn. Làn mà đội hay **đưa bóng vào vòng cấm** ổn định giữa hai nửa mùa hơn hẳn làn của các đường kiến tạo: độ giống nhau ([[correlation]]) là 0.47 so với khoảng 0.31."}
+       ]
+      },
+      {"type": "h3", "id": "biased-sample", "text": "A season that is really one team", "toc": "One-team seasons"},
+      "Kho dữ liệu có 80 mùa giải, nghe rất nhiều. Đếm kỹ thì 23 mùa trong đó, trận nào cũng có mặt **cùng một đội**. Mọi mùa La Liga từ 2004/05 tới 2020/21, trừ 2015/16, thật ra là mùa của Barcelona. Lấy “trung bình La Liga” ở đó là lấy trung bình các trận có Barcelona.",
+      "Vì vậy muốn so đội với nhau thì chỉ dùng bốn giải nam 2015/16: 1,517 trận, 5.3 triệu sự kiện, gần như đủ mùa. Các trận còn lại để kiểm xem kết quả có lặp lại không, và để thử tải.",
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Hỏi “một dòng là gì” trước, rồi hỏi “mẫu này đại diện cho ai”. Câu thứ hai hay bị quên hơn."]}
+     ]
+    },
+    {
+     "type": "section",
+     "id": "find-the-mistakes",
+     "title": "Find the mistakes yourself",
+     "toc": "Find the mistakes",
+     "blocks": [
+      "File tải về mở được, đọc được, đủ dòng. Bốn lỗi dưới đây đều là dòng thật. Thử tự tìm trước khi đọc tiếp.",
+      {
+       "type": "viz",
+       "id": "viz-mess",
+       "label": "Interactive · real rows",
+       "title": "Four real mistakes hide in these rows",
+       "goal": "Tự tìm chỗ sai trong dữ liệu thật trước khi đọc lời giải.",
+       "caption": "Chọn một trong bốn nhóm dòng, bấm vào dòng bạn nghi. Chưa thấy thì bấm “Chỉ cho tôi”. **Để ý:** không lỗi nào làm chương trình dừng lại. Chúng chỉ làm con số sai trong im lặng. Dữ liệu: StatsBomb Open Data, 3,961 trận.",
+       "texts": {
+        "jump-ask": "Năm dòng liền nhau ở cuối một trận. Dòng nào vô lý?",
+        "jump-hint": "Đọc cột timestamp từ trên xuống, rồi bấm vào dòng bạn nghi.",
+        "jump-no": "Dòng này ổn. So giờ của nó với dòng ngay trên.",
+        "jump-yes": "Cú nhận bóng ngay sau đường chuyền ở phút 53 lại ghi giờ của đầu hiệp. Xếp theo giờ thì nó nhảy lên đầu hiệp; trong luồng, nó thành tin trễ hơn 53 phút và bị bỏ. **Cách sửa:** gán giờ lớn nhất đã thấy trước nó, giữ giá trị gốc, gắn cờ.",
+        "ties-ask": "Sáu dòng ở đầu trận. Hai dòng nào không phân được trước sau bằng giờ?",
+        "ties-hint": "Tìm hai dòng cùng giờ tới từng phần nghìn giây.",
+        "ties-no": "Giờ của dòng này là duy nhất. Tìm hai dòng giống hệt nhau.",
+        "ties-yes": "Nhận bóng rồi dẫn bóng, cùng một phần nghìn giây. {pct}% số dòng trùng giờ với dòng ngay trước như vậy. Xếp theo giờ thì mỗi lần chạy có thể ra một thứ tự khác. **Cách sửa:** xếp bằng cột index.",
+        "goal-ask": "Đếm bàn bằng các cú sút thành bàn. Có khớp tỷ số không?",
+        "goal-hint": "So hai cột số, rồi bấm vào một trận.",
+        "goal-no": "So lại hai cột số của trận này.",
+        "goal-yes": "Bàn phản lưới không phải là một cú sút, nên đếm cú sút thì thiếu bàn. {n} trên {all} trận sai tỷ số vì thế. **Cách sửa:** cộng thêm bàn phản lưới; khi ấy không còn trận nào lệch.",
+        "file-ask": "Một file đang đọc dở. Nó đứt ở dòng nào?",
+        "file-hint": "Đọc từ trên xuống, rồi bấm vào dòng không giống các dòng khác.",
+        "file-no": "Dòng này đọc được bình thường. Tìm dòng không phải là chữ.",
+        "file-yes": "Từ dòng {line}, {nul} byte rỗng đè lên nội dung, ngay ở nguồn. Spark đọc mặc định thì cả file thành một dòng rỗng và không báo gì. **Cách sửa:** chuyển file vào vùng cách ly, đếm nó, và nói rõ chỉ đọc được 425 trên 426 file."
+       },
+       "alt": "Bốn lỗi thật. 576 dòng nhận bóng ghi giờ nhảy về đầu hiệp. 4,390,349 dòng, gần một phần ba, trùng giờ với dòng ngay trước. 375 trận sai tỷ số nếu chỉ đếm cú sút mà quên bàn phản lưới. Một trong 426 file 360 bị mất một đoạn 16,384 byte ngay từ nguồn."
+      },
+      {"type": "h3", "id": "one-trap-in-detail", "text": "How one trap was caught", "toc": "One trap in detail"},
+      "Lấy lỗi đầu tiên làm mẫu cho cách nghĩ. Đồng hồ trong file bắt đầu lại từ 0 ở mỗi hiệp, đúng như tài liệu ghi. Phần lớn mọi người dừng ở đó.",
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Vậy **trong** một hiệp, giờ có luôn tăng không?"},
+        {"kind": "see", "text": "Có 576 cú nhận bóng nhảy lùi từ 15 tới 54 phút, ở 572 trận. Chúng đều nằm trong 7 dòng cuối hiệp."},
+        {"kind": "think", "text": "Trong đường lô, xếp theo giờ thì chúng nhảy lên đầu hiệp. Trong đường luồng thì tệ hơn: chúng thành tin trễ cả hiệp, và bị bỏ."},
+        {"kind": "decide", "text": "Gán lại bằng giờ lớn nhất đã thấy trước đó. Giữ số gốc ở cột bên cạnh, gắn cờ. Cả hai đường phải sửa **giống nhau**, không thì không bao giờ khớp."}
+       ]
+      },
+      "Về sau nhóm thử lại bằng cách phát trận mà **không** sửa giờ. Đường luồng thiếu đúng 1 sự kiện: đúng cái dòng bị nhảy giờ của trận ấy.",
+      {
+       "type": "details",
+       "summary": "Five more traps, same habit",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Looks like", "Really is", "If you miss it"],
+         "rows": [
+          ["Kết quả đường chuyền bị trống", "trống nghĩa là **thành công**", "xoá dòng trống là xoá 77.5% số đường chuyền, đúng những đường tốt"],
+          ["Hai đội chung một sân", "mỗi đội một hệ toạ độ, đội nào cũng tấn công về phía x lớn", "mọi bản đồ vẽ hai đội đều sai"],
+          ["Chuyền và nhận là hai sự kiện", "một hành động ghi hai lần", "cộng cả hai là đếm đôi"],
+          ["Loạt sút luân lưu cũng là bàn thắng", "không tính vào tỷ số", "sai tỷ số 36 trận"],
+          ["Khung hình 360 đủ 426 file", "7 trận không khớp sự kiện nào, 1 file hỏng", "ghép bảng xong mất bảy trận mà không báo"]
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Null is not missing: how we knew",
+       "blocks": [
+        "Nguồn chỉ ghi kết quả khi đường chuyền **hỏng**: ra biên, bị cắt, việt vị. Không ghi gì nghĩa là tới đích. Kiểm lại: 2,973,962 đường chuyền trống kết quả, và điểm nhận bóng trùng với điểm cuối ở 99.99% số cặp.",
+        "Ở Silver, ô trống được đổi thành chữ `Complete`, để người sau không phải biết chuyện này."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Which side is left? How we checked the pitch",
+       "blocks": [
+        "Lấy những lần ép và ghép với hành động của đối thủ mà nó nhắm tới. Hai bên phải ở cùng một chỗ trên sân. Để nguyên toạ độ thì chỉ 1–3% khớp. Lật sân lại, $(120-x,\\ 80-y)$, thì 93–99% khớp.",
+        "Còn trái, phải: hậu vệ trái đứng trung bình ở y = 9.7, hậu vệ phải ở y = 70.6. Vậy y nhỏ là cánh trái."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "How each look changed the plan",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["We saw", "We asked", "We checked", "So"],
+         "rows": [
+          ["Ép cao đi cùng nhiều cú sút", "do đội mạnh hay ép nhiều?", "so trong cùng trận, cùng đội, cùng khu", "hiệu ứng nhỏ đi, nhưng còn"],
+          ["Kết quả BQ2 đẹp", "may rủi?", "chạy lại trên 2,444 trận khác", "khu gần khung thành lặp lại; khu xa thì hai tập trái nhau, nên không kết luận"],
+          ["Báo động 5 phút đi trước nhiều cú sút", "nó thêm gì so với nhìn cả trận?", "so với độ lấn sân từ đầu trận", "gần như không: phải có thêm 15 phút"],
+          ["Khung 360 có vị trí nhiều người", "đếm được ai ở lại phía sau không?", "bao nhiêu khung nhìn thấy khu ấy", "0.03%: không đo được, bỏ"]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "quality-gate",
+     "title": "A gate, not a report",
+     "toc": "The gate",
+     "blocks": [
+      "Biết lỗi rồi thì mỗi lỗi để lại một luật, máy tự kiểm mỗi lần chạy. Câu khó hơn: trượt luật thì làm gì?",
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Trượt luật nào cũng dừng cả hệ?"},
+        {"kind": "think", "text": "Tỷ số lệch một trận nghĩa là chính phép tính sai, để số ấy lên màn hình thì hại. Còn một file hỏng từ nguồn thì biết trước rồi, dừng cả hệ vì nó cũng vô ích."},
+        {"kind": "decide", "text": "Hai loại. **Chặn:** không công bố, màn hình giữ bản cũ. **Báo:** đếm, ghi lại, cho hiện ở màn hình sức khoẻ."}
+       ]
+      },
+      "Có mười ba luật. Hay nhất là luật tỷ số: cộng bàn thắng trong dữ liệu phải ra đúng tỷ số trận đấu. Nó so dữ liệu với một thứ ngoài đời ai cũng biết. Tính đúng thì 3,961 trên 3,961 trận khớp.",
+      "Cửa có chặn thật không? Nhóm cố ý thêm 7 dòng bẩn vào hai trận: JSON gãy, trận lạ, loại lạ, ngoài sân, thiếu khoá, trùng lặp. Bị loại đủ 7, đúng lý do, và 7,890 dòng sạch còn nguyên. Rồi làm hỏng một bản kết quả thật: cài một dòng lấy số của tương lai, bớt một pha bằng chứng. Hai luật trượt, công bố bị từ chối.",
+      {
+       "type": "details",
+       "summary": "All thirteen rules",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Code", "Rule", "Expected", "Fails →"],
+         "rows": [
+          ["D1", "Mỗi file gốc vào kho hoặc khu cách ly", "3,961 trên 3,961; dữ liệu 360: 425, cách ly 1", "chặn"],
+          ["D2", "Số dòng Bronze bằng Silver cộng cách ly", "13,911,986 cả hai bên", "chặn"],
+          ["D3", "Mã sự kiện không rỗng, không trùng", "0 dòng", "chặn"],
+          ["D4", "Tổng bàn bằng tỷ số", "0 trận lệch", "chặn"],
+          ["D5", "Số thứ tự liên tục từ 1 trong mỗi trận", "0 trận", "chặn"],
+          ["D6", "Đúng 576 dòng sửa giờ", "576 dòng", "báo"],
+          ["D7", "Toạ độ trong sân, lệch quá 1 đơn vị thì cách ly", "0 dòng", "báo"],
+          ["D8", "Không có trận lạ, loại lạ", "0 dòng", "chặn"],
+          ["D9", "Khung 360 có sự kiện khớp", "23,840 khung, 7 trận bị cách ly", "báo"],
+          ["D10", "Không dùng số của tương lai", "0 dòng", "chặn"],
+          ["D11", "Số của năm câu hỏi khớp bản tính độc lập", "khớp", "chặn"],
+          ["D12", "Dữ liệu vị trí đủ khung", "1,244,814 khung", "báo"],
+          ["D13", "Đường luồng bằng đường lô, sau mỗi trận", "0 chỗ lệch; 82 trên 82 phút", "báo"]
+         ]
+        }
+       ]
+      },
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Làm sạch mà không để lại luật thì tháng sau phải làm sạch lại."]}
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-questions",
+   "title": "Five questions, five answers",
+   "desc": "Mỗi câu: đếm cái gì, trả lời ra sao, tin được tới đâu, đáng giá bao nhiêu.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "read-an-answer",
+     "title": "How to read an answer",
+     "toc": "How to read them",
+     "blocks": [
+      "Trước khi xem đáp án, ba luật chung cho cả năm câu:",
+      {
+       "type": "ol",
+       "items": [
+        "**Không nhìn trước tương lai.** Câu trả lời cho trận ngày 06/02 chỉ dùng các trận đá trước ngày ấy. Dùng cả mùa thì đẹp hơn, nhưng lúc cần quyết thì chưa ai có số đó.",
+        "**Luôn có mốc để so.** Đem cùng lời khuyên ấy chấm trên trận của đội khác. Đúng ngang nhau thì lời khuyên chẳng nói gì về đối thủ này ([[control group|nhóm đối chứng]]).",
+        "**“Không làm gì” cũng là đáp án.** Phần lớn đội khá cân. Công cụ lúc nào cũng chỉ tay vào một chỗ là công cụ nói dối."
+       ]
+      },
+      "Với BQ1 và BQ4, đáp án có ba mức. Mức nào tuỳ thói quen của đối thủ lệch khỏi mức chung bao nhiêu, đo bằng [[z-score|z]]: độ lệch chia cho sai số. z càng lớn càng khó là may rủi.",
+      {
+       "type": "table",
+       "variants": ["compact"],
+       "head": ["Level", "When", "Say to the coach"],
+       "rows": [["**Dồn người**", "z từ 3 trở lên", "“Đặt thêm người ở đây.”"], ["**Nghiêng nhẹ**", "z từ 2 tới 3", "“Để ý chỗ này, đừng đổi đội hình.”"], ["**Giữ cân**", "còn lại", "“Không có gì lạ. Đừng dồn.”"]]
+      },
+      "Nói rõ một điều: ba mức này đặt **sau** khi đã xem kết quả, để cách nói khớp với độ chắc. Phép tính bên dưới không đổi."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "bq1-lanes",
+     "title": "BQ1: which lane do they come through?",
+     "toc": "BQ1 · Lanes",
+     "blocks": [
+      "**Quyết định:** dồn người bít một làn, hay giữ đội hình cân.",
+      "**Đếm gì:** mỗi lần đối thủ đưa bóng từ ngoài vào trong vòng cấm, bằng đường chuyền tới đích hoặc bằng chân dẫn bóng, thì ghi lại họ đi từ làn nào. Mỗi đội có khoảng 12 lần như thế một trận. Rồi so phần của từng làn với mức chung của các đội khác trong giải.",
+      {
+       "type": "viz",
+       "id": "viz-bq1",
+       "label": "Interactive · real match data",
+       "title": "Leicester favour no lane, so stay balanced",
+       "goal": "Biết nên dồn người bít một làn, hay giữ khối cân.",
+       "caption": "Đối thủ tấn công từ dưới lên. Mũi tên càng cao, càng nhiều lượt vào vòng cấm qua làn ấy; vạch đứt là mức chung của giải. Đổi đối thủ bên phải; bấm một làn để xem từng trận, từng pha. Chấm xanh là gợi ý xếp người, vẽ minh hoạ. **Để ý:** mũi tên cao nhất chưa chắc là tín hiệu. Phải cao hơn hẳn mức chung. Manchester United là ví dụ chọn sau khi đã thấy kết quả. Dữ liệu: StatsBomb Open Data, bốn giải nam 2015/16.",
+       "texts": {
+        "drill": "{n} pha trong {games} trận, đều trước ngày {date}. Màu cam: có cú sút trong 15 giây sau đó.",
+        "drill-game": "Gặp {opp}, ngày {date}: {n} pha. Bấm một pha để tìm nó trên sân.",
+        "say-0": "Giữ cân, đừng dồn",
+        "say-1": "Nghiêng nhẹ về {part}",
+        "say-2": "Dồn người bít {part}",
+        "why-0": "Làn cao nhất là {part}: {share}, giải {league}. Chưa đủ khác để đổi đội hình; vẫn dồn theo nó thì chỉ đúng 5 trên 10 lần. Trong trận: {played} trên {all} lượt qua làn ấy.",
+        "why-1": "{share} số lượt, giải {league}. Báo mức này thì gần 6 trên 10 lần đúng, nên chỉ nghiêng. Trong trận: {played} trên {all} lượt qua làn ấy.",
+        "why-2": "{share} số lượt, giải {league}. Báo mức này thì khoảng 6 trên 10 lần đúng; đem cùng lời khuyên ấy cho đội khác thì chỉ 5. Trong trận: {played} trên {all} lượt qua làn ấy."
+       },
+       "alt": "Trước trận gặp Manchester City, Leicester vào vòng cấm qua cánh trái 30% số lượt, mức chung của giải 28%: giữ cân. Manchester United vào qua cánh trái 39%, mức chung 27%: dồn người; trong trận, 6 trên 9 lượt đi qua làn ấy."
+      },
+      "**Tin được tới đâu:** kiểm trên cả mùa, 2,633 lượt đội-trận. Đúng nghĩa là trong trận ấy, họ đi qua làn được chỉ nhiều hơn mức chung.",
+      {
+       "type": "chart",
+       "chart": "bar",
+       "title": "BQ1: how often is the call right?",
+       "unit": "%",
+       "columns": ["Level", "This opponent", "Same advice, other teams"],
+       "rows": [["Overload", 64.0, 47.1], ["Lean", 57.7, 46.8], ["Stay balanced", 50.5, 46.6]],
+       "caption": "Hàng cuối là chuyện sẽ xảy ra nếu vẫn dồn theo làn cao nhất dù công cụ bảo giữ cân: gần như tung đồng xu."
+      },
+      "**Đáng giá bao nhiêu:** khi có báo, trận ấy có thêm khoảng 0.57 lần vào vòng cấm qua làn bị báo, ứng với 0.04 bàn mong đợi. Nhỏ. Nó dịch cán cân một chút, không quyết định trận đấu.",
+      "**Giới hạn:** không thấy phạt góc và đá phạt, vốn chiếm 37% số cú sút; BQ4 lấp một phần. Bít làn này thì đối thủ có thể sang làn khác, dữ liệu quá khứ không nói được chuyện ấy.",
+      {
+       "type": "details",
+       "summary": "The exact definition and formula",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Dòng được đếm: đội đang cầm bóng; đường chuyền bóng sống thành công, hoặc dẫn bóng; điểm cuối trong vòng cấm ($x\\ge102$, $18\\le y\\le62$); điểm đầu ở ngoài.",
+          "Làn lấy theo $y$ của điểm đầu, cắt ở 18, 30, 50, 62.",
+          "Cần ít nhất 5 trận trước ngày đấu."
+         ]
+        },
+        {
+         "type": "formula",
+         "label": "How far from the league",
+         "tex": ["S_k=\\frac{\\sum_i c_{ik}}{\\sum_i T_i},\\qquad E_k=S_k-L_k", "SE_k=\\frac{\\sqrt{\\frac{n}{n-1}\\sum_i (c_{ik}-S_kT_i)^2}}{\\sum_i T_i},\\qquad z_k=\\frac{E_k}{SE_k}"],
+         "legend": [["$c_{ik}$", "số lần ở trận $i$ qua làn $k$"], ["$T_i$", "tổng số lần ở trận $i$"], ["$L_k$", "phần của làn $k$ ở mọi đội khác trong giải"], ["$n$", "số trận đã đá"]],
+         "say": "Đọc thành lời: lấy phần của làn này, trừ mức chung, rồi chia cho độ dao động từ trận này sang trận khác."
+        },
+        "Thói quen có thật không? Lệch ở nửa đầu mùa và nửa sau mùa giống nhau $r=0.47$; xáo trộn trận thì $r=-0.04$."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "bq2-press",
+     "title": "BQ2: how high should we press?",
+     "toc": "BQ2 · Pressing",
+     "blocks": [
+      "**Quyết định:** đẩy đội hình lên ép cao tới đâu, và xa tới đâu thì số liệu không còn nói được gì.",
+      "**Đếm gì:** lấy từng đường chuyền của đối thủ. Trong 5 giây trước đó, có ai của ta lao vào ép không? Rồi nhìn 30 giây sau: ta có sút không, họ có sút không. Phần ta được thêm, trừ phần họ được thêm, là **lợi ròng**.",
+      {
+       "type": "viz",
+       "id": "viz-bq2",
+       "label": "Interactive · real match data",
+       "title": "The closer to their goal, the more pressing pays",
+       "goal": "Biết nên đẩy đội hình lên ép tới đâu.",
+       "caption": "Mỗi cột là một dải sân khoảng 9 m, tính từ khung thành đối thủ. Cột vượt vạch 0 thì ép có lợi; vạch mảnh là khoảng mà con số thật có thể nằm trong đó. Bấm một dải để xem bốn con số tạo ra nó. **Để ý:** đổi sang “Cơ hội thành bàn” thì chỉ còn 18 m đầu là chắc. Bấm nút cuối thì ép xa cũng thấy lợi, ngược với hai nút kia: vì vậy xa hơn 26 m nhóm không kết luận. Đây là luật chung, không riêng cho đối thủ nào, và chưa tính cái giá về thể lực. Dữ liệu: StatsBomb Open Data; hai nút đầu là bốn giải nam 2015/16, nút cuối là các trận còn lại.",
+       "texts": {
+        "zone": "Bóng cách khung thành họ {from}–{to} m, tính trên 100 đường chuyền, trong 30 giây sau. **Ta sút:** {up} lần nếu ép, {uf} lần nếu không. **Họ sút:** {op} lần nếu ta ép, {of} lần nếu không.",
+        "zone-xg": "Bóng cách khung thành họ {from}–{to} m, tính trên 100 đường chuyền, trong 30 giây sau. **Bàn ta mong đợi:** {up} nếu ép, {uf} nếu không. **Bàn họ mong đợi:** {op} nếu ta ép, {of} nếu không."
+       },
+       "alt": "Lợi trừ rủi ro, tính trên 100 đường chuyền bị ép. Cách khung thành đối thủ 0–18 m: thêm 2.0 cú sút, chắc. 18–26 m: thêm 1.0 cú sút, chưa rõ thêm cơ hội tốt. 26–61 m: thêm 0.1, nhưng 2,444 trận khác lại cho thêm 0.9, nên chưa kết luận."
+      },
+      "**Tin được tới đâu:** khu 26 m gần khung thành họ cho thêm 1.49 cú sút trên 100 đường chuyền bị ép. Chạy lại trên 2,444 trận khác: 1.64. Lặp lại được.",
+      "Khu xa thì không. Từ 26 tới 61 m, bốn giải cho +0.1 [−0.1; 0.4], gần như không có gì. Nhưng 2,444 trận kia cho +0.9 [0.7; 1.1]: ép xa lại **có lợi**. Hai tập trái nhau, nên nhóm **không kết luận** gì về khu ấy, kể cả câu “ép xa là vô ích”.",
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Hay chỉ là đội mạnh thì vừa ép nhiều vừa sút nhiều?"},
+        {"kind": "think", "text": "So trong **cùng một trận, cùng một đội**, cùng khu sân: đường chuyền bị ép với đường chuyền không bị ép. Đội mạnh hay yếu lúc này như nhau."},
+        {"kind": "see", "text": "Lợi thêm 0.75, hại gần như không đổi (−0.03). Hiệu ứng nhỏ đi, nhưng còn."}
+       ]
+      },
+      "**Đáng giá bao nhiêu:** một đội ép khoảng 15 đường chuyền mỗi trận ở khu ấy, được thêm khoảng 0.22 cú sút.",
+      "**Giới hạn:**",
+      {
+       "type": "ul",
+       "items": [
+        "Đây là luật chung, **không** riêng cho đối thủ nào. Tính riêng từng đội thì nửa mùa đầu và nửa mùa sau không giống nhau chút nào ($r=-0.05$).",
+        "Đi cùng nhau chưa phải là nguyên nhân: đội chọn ép lúc thuận lợi. Cũng không đo được cái giá thể lực."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "The numbers band by band, with ranges",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["Distance from their goal", "Net shots per 100 passes", "Net expected goals per 100 passes", "Read as"],
+         "rows": [
+          ["0–18 m", "+2.0 [1.5; 2.5]", "+0.27 [0.18; 0.36]", "chắc"],
+          ["18–26 m", "+1.0 [0.4; 1.5]", "+0.03 [−0.06; 0.13]", "thêm cú sút, chưa rõ thêm cơ hội tốt"],
+          ["26–61 m", "+0.1 [−0.1; 0.4]", "−0.02 [−0.06; 0.02]", "chưa kết luận: tập kia lại thấy lợi"]
+         ]
+        },
+        "Trong ngoặc vuông là [[confidence interval|khoảng 95%]], gom theo trận: các đường chuyền trong một trận dính nhau, tính như chúng độc lập thì khoảng sẽ hẹp giả.",
+        "Bỏ 8 giây đầu sau khi đổi bóng, lúc đối thủ còn lộn xộn, khu 26 m đầu vẫn còn +1.07 [0.41; 1.73].",
+        "Dải 61–70 m cũng dương (+0.7), nhưng ở đó là phòng ngự sân nhà, không còn là ép cao."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "bq3-momentum",
+     "title": "BQ3: a spell, or the way the match is going?",
+     "toc": "BQ3 · Momentum",
+     "blocks": [
+      "**Quyết định:** can thiệp ngay, hay chờ thêm.",
+      "**Đếm gì:** số đường chuyền của mỗi đội ở 35 m cuối sân, lấy hiệu, rồi so với **mức thường của chính cặp đấu này**. Đội mạnh gặp đội yếu thì lấn sân là chuyện thường ngày, không đáng báo.",
+      {"type": "defs", "items": [["Vàng", "5 phút qua lệch hẳn. Theo dõi, chưa đổi gì."], ["Đỏ", "15 phút qua **cũng** lệch hẳn. Báo huấn luyện viên."]]},
+      {
+       "type": "viz",
+       "id": "viz-bq3",
+       "label": "Interactive · real match data",
+       "title": "One red light at 81 minutes, and three goals it never saw",
+       "goal": "Thấy công cụ nói gì ở từng phút của một trận thật, và nó im lặng lúc nào.",
+       "caption": "Bấm Play để xem lại Manchester City 1–3 Leicester, ngày 06/02/2016, hoặc kéo tới một phút. Phía trên vạch giữa là Leicester lấn sân hơn mức thường của hai đội này, phía dưới là City. Vàng: 5 phút qua lệch hẳn. Đỏ: 15 phút qua cũng lệch hẳn. **Để ý:** ba bàn thua đều đến khi không có báo động. Dữ liệu: StatsBomb Open Data, bốn giải nam 2015/16.",
+       "texts": {
+        "drill": "{them} đường chuyền của Leicester (cam) và {us} của City (xám) ở 35 m cuối sân của mỗi bên. Leicester tấn công lên trên.",
+        "g3": "**Phút 3: thua 0–1**, từ một quả đá phạt. Trận mới bắt đầu, công cụ chưa có gì để nói.",
+        "g48": "**Phút 48: 0–2.** Hiệp hai mới được ba phút, công cụ chưa có gì để nói.",
+        "g60": "**Phút 60: 0–3**, từ một quả phạt góc. 15 phút qua City vẫn là bên lấn sân, nên không có báo động.",
+        "g87": "**Phút 87: City gỡ 1–3**, từ một quả phạt góc.",
+        "red": "**Phút {m}: đỏ.** Leicester lấn sân cả 5 phút lẫn 15 phút qua. Cứ 10 phút đỏ thì 7 tới 8 lần, mười phút sau vẫn còn lệch.",
+        "yellow": "**Phút {m}: vàng.** 5 phút qua Leicester lấn sân hẳn, nhưng tính cả 15 phút thì chưa tới ngưỡng. Theo dõi, chưa đổi gì.",
+        "blind": "Phút {m}: mới vào hiệp, chưa đủ 15 phút để kết luận.",
+        "mild": "Phút {m}: Leicester nhỉnh hơn mức thường một chút, chưa tới ngưỡng. Giữ nguyên.",
+        "city": "Phút {m}: City đang là bên lấn sân. Giữ nguyên.",
+        "end": "Cả trận chỉ có **một phút đỏ, phút 81**, khi đã thua 0–3. Công cụ báo thế trận, không báo bàn thua: cứ 10 phút đỏ thì 8 lần không có bàn thua trong mười phút sau."
+       },
+       "alt": "Nhìn từ phía Manchester City. Vàng ở phút 20, 73 tới 75 và 80. Đỏ ở phút 81, khi tỷ số đã là 0–3. Ba bàn thua ở phút 3, 48 và 60 đều không có cảnh báo. City gỡ một bàn ở phút 87."
+      },
+      "**Tin được tới đâu:** trên 110,628 phút của 2,634 lượt đội-trận:",
+      {
+       "type": "table",
+       "variants": ["compact"],
+       "head": ["Signal", "Minutes", "Still tilted 10 min later", "Concede in 10 min"],
+       "rows": [["Không báo", "90.4%", "48.2%", "13.0%"], ["Vàng", "5.1%", "58.7%", "14.5%"], {"hl": true, "cells": ["**Đỏ**", "4.5%", "**75.5%**", "**18.7%**"]}, ["Đỏ, đem gán sang trận khác", "–", "52.5%", "14.2%"]],
+       "num": [1, 2, 3]
+      },
+      "Đỏ nói đúng về **thế trận**: 3 trên 4 lần, mười phút sau vẫn còn lệch. Nó **không** đoán được bàn thua: 81% số phút đỏ không có bàn thua nào theo sau.",
+      "**Giới hạn:** mù 14 phút đầu mỗi hiệp, không thấy phản công và bóng chết. Lấn sân cũng chưa phải là nguy hiểm: ở trận này, City chuyền 248 lần ở 35 m cuối, Leicester 83 lần, mà Leicester có nhiều cơ hội hơn (1.64 xG so với 1.09) và thắng.",
+      {
+       "type": "details",
+       "summary": "The exact rule",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "$D_m$ là số đường chuyền ở 35 m cuối của đối thủ, trừ của ta, trong phút $m$. $e$ là mức thường mỗi phút, tính từ ít nhất 5 trận trước của mỗi đội.",
+          "$R_5=\\sum D-5e$ trên 5 phút qua, $R_{15}=\\sum D-15e$ trên 15 phút qua.",
+          "Vàng khi $R_5\\ge10$. Đỏ khi thêm $R_{15}\\ge20$."
+         ]
+        },
+        "Ngưỡng 10 và 20 chọn trên chính mùa này, nên phải thử lại: mỗi ngày chỉ dùng các ngày trước để đặt ngưỡng thì còn 75.2% và 18.9%. Kết luận không đổi.",
+        "Phút 81 của trận tâm điểm: trong 15 phút qua, Leicester chuyền 30 lần ở 35 m cuối, City 15."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "bq4-corners",
+     "title": "BQ4: where do their corners go?",
+     "toc": "BQ4 · Corners",
+     "blocks": [
+      "**Quyết định:** đặt thêm người kèm ở đâu, có cử người chống phạt góc ngắn không.",
+      "**Đếm gì:** chỗ bóng tới của mỗi quả phạt góc: ngắn, cột gần, trước gôn, cột xa, hoặc chỗ khác (ít nên không vẽ). Quả đá từ góc phải được lật sang trái để cùng một hình.",
+      {
+       "type": "viz",
+       "id": "viz-bq4",
+       "label": "Interactive · real match data",
+       "title": "Leicester favour no corner zone, so stay balanced",
+       "goal": "Biết nên đặt thêm người kèm ở đâu khi đối thủ đá phạt góc.",
+       "caption": "Mọi quả được lật về cùng một phía: cờ góc ở trên bên trái. Mũi tên càng cao, càng nhiều quả đưa tới vùng ấy; vạch đứt là mức chung của giải. Bấm một vùng để xem từng quả. **Để ý:** đây là câu trả lời yếu nhất trong năm câu. Ở nửa số trận dùng để kiểm, nó đúng 53% số lần, dưới mức 55% tự đặt ra. Phạt góc ngắn cũng ít nguy hiểm nhất, nên chỉ cử một người ra. Dữ liệu: StatsBomb Open Data, bốn giải nam 2015/16.",
+       "texts": {
+        "drill": "{n} pha trong {games} trận, đều trước ngày {date}. Màu cam: có cú sút trong 15 giây sau đó.",
+        "drill-game": "Gặp {opp}, ngày {date}: {n} pha. Bấm một pha để tìm nó trên sân.",
+        "say-0": "Giữ cân, đừng dồn",
+        "say-1": "Nghiêng nhẹ về {part}",
+        "say-2": "Đặt thêm người: {part}",
+        "why-0": "Vùng lệch nhất là {part}: {share}, giải {league}, từ {total} quả. Chưa đủ khác để đổi cách kèm. Trong trận: {played} trên {all} quả tới vùng ấy.",
+        "why-1": "{share} số quả, giải {league}. Báo mức này thì hơn 5 trên 10 lần đúng; đem cùng lời khuyên ấy cho đội khác thì chỉ 4. Trong trận: {played} trên {all} quả tới vùng ấy.",
+        "why-2": "{share} số quả, giải {league}. Báo mức này thì gần 6 trên 10 lần đúng; đem cùng lời khuyên ấy cho đội khác thì chỉ 4. Trong trận: {played} trên {all} quả tới vùng ấy."
+       },
+       "alt": "Leicester: phạt góc ngắn 19%, mức chung 12%, chưa đủ khác để đổi: giữ cân. Manchester United: phạt góc ngắn 25%, mức chung 12%: cử người chống; trong trận chỉ 1 trên 5 quả là ngắn."
+      },
+      "**Tin được tới đâu:** đây là câu yếu nhất, và nhóm biết điều đó vì đã đặt tiêu chuẩn **trước** khi chấm. Chọn cách tính trên nửa số trận, chấm trên nửa còn lại. Nó đạt ba trên bốn tiêu chuẩn, và trượt một: đúng 53.0%, dưới mức 55%.",
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Trượt rồi thì bỏ, hay giữ?"},
+        {"kind": "think", "text": "Vẫn hơn đối chứng rõ (40.6%), và lấp đúng chỗ BQ1 không nhìn thấy. Hạ tiêu chuẩn xuống 50% cho đạt thì dễ, nhưng thế là tự lừa mình."},
+        {"kind": "decide", "text": "Giữ câu hỏi, giữ nguyên tiêu chuẩn, và nói thẳng đây là câu yếu nhất."}
+       ]
+      },
+      "**Đáng giá bao nhiêu:** khi có báo, thêm khoảng 0.39 quả tới vùng bị báo, ứng với 0.012 bàn mong đợi. Mỗi đội chỉ có chừng 5 quả mỗi trận.",
+      "**Giới hạn:** chỉ biết chỗ bóng **tới**, không biết ý định, không biết ai kèm ai.",
+      {
+       "type": "details",
+       "summary": "Reliability by level, and what else was tried",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["Level", "Team-matches", "By luck alone", "Right", "Same advice, other teams"],
+         "rows": [["Dồn người", "12.0%", "1.5%", "57.0%", "40.9%"], ["Nghiêng nhẹ", "22.8%", "9.3%", "54.1%", "40.3%"], ["Giữ cân", "65.2%", "89.2%", "48.8%", "43.3%"]],
+         "num": [1, 2, 3, 4],
+         "caption": "Cả mùa, 2,553 lượt đội-trận có phạt góc."
+        },
+        {
+         "type": "ul",
+         "items": ["Hai cách chia vùng khác đạt cả bốn tiêu chuẩn (58.8% và 61.5%). Luật chọn đặt trước không chọn chúng, nên không quay lại đổi cho đẹp.", "Chắc ở phạt góc ngắn và cột xa, yếu ở cột gần và trước khung thành."]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "bq5-hubs",
+     "title": "BQ5: who should we worry about?",
+     "toc": "BQ5 · Key players",
+     "blocks": [
+      "**Quyết định:** kèm riêng ai, và có khu nào nên chặn không.",
+      "**Đếm gì:** lấy mỗi đợt tấn công có cú sút của đối thủ, nhìn 15 giây cuối. Ai chạm bóng trong khúc ấy thì tính là **có mặt**. Đây là vai trò trong lối đá, không phải xếp hạng hay dở. Riêng lúc **chấm** xem đoán đúng không thì tính chạm bóng ở **cả đợt**, vì thước chấm ấy đã đặt từ trước.",
+      {
+       "type": "viz",
+       "id": "viz-bq5",
+       "label": "Interactive · real match data",
+       "title": "Three names to watch, and where they get the ball",
+       "goal": "Biết nên kèm riêng ai, và có khu nào nên chặn không.",
+       "caption": "Thanh cho biết mỗi người có mặt trong bao nhiêu phần số đợt tấn công có cú sút của đội; vạch mảnh là khoảng mà con số thật có thể nằm trong đó. Bấm một tên để xem người ấy nhận bóng ở đâu, bấm một ô để xem trận nào, phút nào. **Để ý:** so bản đồ bên trái với bản đồ người cùng vị trí. Giống nhau thì không có khu nào để chặn riêng. Người chạm bóng ở nhiều đợt nhất trận, tính cả đợt, nằm trong ba tên này ở hơn một nửa số trận; chọn bừa ba người thì khoảng 3 trên 10. Báo khu thì đúng khoảng 4 trên 10 trận. Dữ liệu: StatsBomb Open Data, bốn giải nam 2015/16.",
+       "texts": {
+        "drill": "{n} lần trong {games} trận, đều trước ngày {date}. Mọi pha đều thuộc một đợt có cú sút; màu cam là đợt thành bàn.",
+        "drill-game": "Gặp {opp}, ngày {date}: {n} pha. Bấm một pha để tìm nó trên sân.",
+        "names": "Ba người nên để mắt ở {team}",
+        "zone": "**Có khu để chặn:** {zone}. {name} nhận {share} số bóng ở đó, người cùng vị trí {base}. Báo khu thì đúng khoảng 4 trên 10 trận; người khác cùng vị trí là 3. Trong trận: có mặt {played} trên {all} đợt.",
+        "no-zone": "**Không có khu nào để chặn riêng:** {name} nhận bóng ở nơi người cùng vị trí hay nhận. Kèm người, đừng canh khu. Trong trận: có mặt {played} trên {all} đợt."
+       },
+       "alt": "Leicester: Riyad Mahrez có mặt trong 53% số đợt tấn công có cú sút, Jamie Vardy 50%, Danny Drinkwater 40%. Mahrez và Vardy nhận bóng ở nơi người cùng vị trí hay nhận, nên không có khu nào để chặn riêng. Manchester United: Anthony Martial nhận 34% số bóng ở cánh trái, 35 m cuối; người cùng vị trí 17%."
+      },
+      "**Tin được tới đâu:** đưa ba tên thì 55.7% số trận có đúng người chạm bóng ở nhiều đợt nhất của đội trận ấy, tính cả đợt; chọn bừa ba người thì 30.9%.",
+      "Còn khu để chặn thì yếu hơn: chỉ báo ở 32% số trận, và báo thì đúng 41.5%. Người khác cùng vị trí là 30.3%. Tức là khoảng 4 trên 10 so với 3.",
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Có hơn cách đơn giản, là đếm cú sút và đường kiến tạo không?"},
+        {"kind": "see", "text": "Cách đơn giản cũng được 55.1%. Chênh lệch nằm trong may rủi."},
+        {"kind": "decide", "text": "Không khoe chính xác hơn. Lý do giữ BQ5 là chuyện khác: mỗi con số **mở ra được** từng pha, và chỉ ra khu người ấy hay nhận bóng."}
+       ]
+      },
+      "**Đáng giá bao nhiêu:** người đứng đầu danh sách chạm bóng trong 61% số đợt của đội, người bất kỳ 48%, tính cả đợt chứ không chỉ 15 giây cuối. Với khoảng 7 đợt mỗi trận, đó là thêm 0.9 đợt.",
+      "**Giới hạn:** cần đội hình ra sân, có khoảng một giờ trước trận; chưa có thì chỉ còn 38.4%. Có mặt không có nghĩa là có công. Và không ai biết kèm riêng người ấy có làm đội kia yếu đi không.",
+      {
+       "type": "details",
+       "summary": "Compared with every simpler way",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["Way to choose", "Top name leads the team", "Three names include the leader"],
+         "rows": [
+          {"hl": true, "cells": ["**BQ5**", "23.5%", "55.7%"]},
+          ["Cú sút + kiến tạo sút mỗi 90 phút", "22.4%", "55.1%"],
+          ["Chỉ nhìn vị trí thi đấu", "19.0%", "49.7%"],
+          ["BQ5, chưa có đội hình", "15.9%", "38.4%"],
+          ["Số bàn thắng", "15.1%", "47.3%"],
+          ["Số đường chuyền", "13.9%", "34.6%"],
+          ["Chọn bừa", "10.3%", "30.9%"]
+         ],
+         "num": [1, 2],
+         "caption": "Nửa số trận để kiểm, 1,172 lượt đội-trận. Người đứng đầu là người chạm bóng ở nhiều đợt nhất, tính cả đợt."
+        },
+        "Khu nhận bóng so với người **cùng vị trí** ở đội khác, không so với cả đội: hậu vệ và tiền đạo vốn đứng khác chỗ nhau."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "changed-our-minds",
+     "title": "Results we had to rewrite",
+     "toc": "What we rewrote",
+     "blocks": [
+      "Kết quả bản đầu nào cũng nghe hay hơn bản cuối. Rõ nhất là BQ3. Bản đầu nói nó đúng **nhờ** nhìn cả 5 phút lẫn 15 phút. Có người hỏi: chỉ dùng 15 phút thì sao? Ngang nhau. Cộng dồn từ đầu hiệp thì sao? Còn đúng hơn, 79.6% so với 75.5%. Nhóm vẫn giữ cách cũ, vì huấn luyện viên cần biết “bây giờ”, nhưng phải nói thẳng là có cách đúng hơn.",
+      {
+       "type": "details",
+       "summary": "All six rewrites, before and after",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["First version said", "Then someone asked", "Now it says"],
+         "rows": [
+          ["BQ1 có 29% số lần báo", "May rủi thì ra bao nhiêu? Khoảng 14–15%", "Ba mức, ghi rõ mức nào còn nhiều may rủi"],
+          ["BQ2: ép có lợi trong 26 m đầu", "Thêm cú sút, hay thêm cơ hội tốt?", "Chỉ 18 m đầu là chắc cả hai. Từ 18 tới 26 m mới chắc phần cú sút"],
+          ["BQ3 đúng **nhờ** có hai khoảng 5 và 15 phút", "Chỉ dùng 15 phút thì sao? 75.6%, ngang nhau", "Khoảng 5 phút không làm đúng hơn. Nó cho biết chuyện ấy còn đang diễn ra **lúc này**"],
+          ["BQ3 chưa được so với cách nào đơn giản hơn", "Cộng dồn từ đầu hiệp? 79.6%, đúng hơn", "Giữ cách cũ vì huấn luyện viên cần “bây giờ”, và nói thẳng là có cách đúng hơn"],
+          ["BQ5 chỉ đúng gấp đôi chọn bừa", "So với đếm cú sút và kiến tạo? Ngang nhau", "Lợi ở chỗ mở ra được từng pha, không ở độ chính xác"],
+          ["BQ4 có báo thì vùng ấy thêm 25% số quả", "Không báo thì sao? Vùng cao nhất cũng đã thêm 13%", "Phần thêm thật chỉ khoảng một nửa"]
+         ]
+        }
+       ]
+      },
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Câu phản biện tốt nhất luôn cùng một dạng: “cách đơn giản hơn thì ra bao nhiêu?”. Tự hỏi trước, đừng đợi người khác hỏi."]}
+     ]
+    },
+    {
+     "type": "section",
+     "id": "thrown-away",
+     "title": "What we threw away",
+     "toc": "What we threw away",
+     "blocks": [
+      "Sáu hướng đã làm xong rồi mới bỏ. Bỏ được vì tiêu chuẩn đặt trước khi chạy: dưới mức ấy thì loại, dù đã tốn công.",
+      {
+       "type": "details",
+       "summary": "The six ideas, and what killed each one",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Idea", "What came out", "Why it went"],
+         "rows": [
+          ["Cầu thủ nào của ta đang tụt sức?", "61% số lần báo tự hết", "người bị báo cũng không được thay nhiều hơn"],
+          ["Đối thủ đang dồn sang làn khác kế hoạch?", "15 phút sau còn lệch 56.0%; không báo cũng 50.0%", "dưới mức 65% đặt trước"],
+          ["Ta ép còn ăn không?", "còn lệch 64.6%", "trượt sát mức 65%; một biến thể đạt 66.8% nhưng không cho thấy là nên thôi ép"],
+          ["Nên ép vào ai?", "người được chỉ chuyền hỏng nhiều hơn 13 điểm so với đồng đội, khoảng [−0.4; 25.5]", "khoảng ấy chứa số 0, và mỗi trận chỉ thêm chừng 0.1 đường hỏng"],
+          ["Dùng khung hình 360 để đếm người ở lại phía sau", "0.03% khung nhìn thấy khu ấy", "“không thấy” khác “không có”"],
+          ["Dùng dữ liệu vị trí để đo xuống sức", "15 phút cuối chạy nhanh chỉ còn 75%", "khác giải, khác mùa với năm câu kia"]
+         ]
+        }
+       ]
+      },
+      "Khó bỏ nhất là câu “ta ép còn ăn không?”: đặt vạch 65%, ra 64.6%. Khác gì nhau đâu? Nhưng dời vạch một lần thì mọi vạch khác cũng hết nghĩa."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-cluster",
+   "title": "Compute it on the cluster",
+   "desc": "Cùng những câu hỏi ấy, nhưng ba máy làm chung: chia việc, gom dữ liệu, tính theo dòng tin.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "bq2-on-spark",
+     "title": "BQ2 on Spark: one join, two ways",
+     "toc": "BQ2 on Spark",
+     "blocks": [
+      "BQ2 có phép ghép lớn nhất của đường lô: 2,423,227 đường chuyền, mỗi đường phải tìm xem 5 giây trước đó có lần ép nào không. Đây là chuyện **ghép bảng**.",
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Cứ viết đúng như câu hỏi: ghép khi cùng trận, cùng hiệp, và cách nhau không quá 5 giây?"},
+        {"kind": "think", "text": "Spark chia việc theo khoá **bằng nhau**. “Không quá 5 giây” không phải là bằng nhau. Nó sẽ ghép mỗi đường chuyền với **mọi** lần ép của hiệp ấy, rồi mới lọc. Ước chừng 400 triệu cặp."},
+        {"kind": "decide", "text": "Đổi “gần nhau” thành “bằng nhau”: cắt thời gian thành từng ngăn 5 giây. Đoán: số cặp giảm hàng trăm lần, nên sẽ nhanh hơn rõ."}
+       ]
+      },
+      "Số minh hoạ. Đường chuyền ở giây 63.2 nằm trong ngăn 12 (từ giây 60 tới 65). Cần các lần ép từ giây 58.2 tới 63.2. Mỗi lần ép được chép ra hai bản: ngăn của nó, và ngăn kế tiếp.",
+      {
+       "type": "table",
+       "variants": ["compact", "stack"],
+       "head": ["Press at", "Copied to boxes", "Meets box 12?", "Within 5 s?", "Result"],
+       "rows": [
+        ["giây 59.0", "11, **12**", "có", "có", {"text": "giữ", "mark": "ok"}],
+        ["giây 61.0", "**12**, 13", "có", "có", {"text": "giữ", "mark": "ok"}],
+        ["giây 56.0", "11, **12**", "có", "không, cách 7.2 giây", "lọc bỏ"],
+        ["giây 40.0", "8, 9", "không", "–", "không bao giờ gặp"]
+       ]
+      },
+      "Một đường chuyền có thể gặp nhiều lần ép, nên cuối cùng bỏ trùng theo mã sự kiện.",
+      {"type": "h3", "id": "stages", "text": "What the three machines do", "toc": "Stage by stage"},
+      {
+       "type": "stepper",
+       "id": "bq2-steps",
+       "label": "BQ2, stage by stage",
+       "steps": [
+        {"title": "1 · Read", "text": "Mỗi máy đọc phần file nằm sẵn trên đĩa của nó. Parquet cho đọc đúng vài cột cần, bỏ qua cả chục cột kia. Chưa ai phải nói chuyện với ai."},
+        {"title": "2 · Label", "text": "Gắn số ngăn cho từng dòng, chép thêm bản cho các lần ép. Vẫn tại chỗ. Các bước tại chỗ nối liền nhau trong một [[stage]]."},
+        {"title": "3 · Shuffle", "text": "Muốn ghép thì các dòng cùng (trận, hiệp, ngăn) phải về cùng một máy. Ai cũng gửi cho ai, qua mạng và qua đĩa. Đây là vạch chia hai stage."},
+        {"title": "4 · Join", "text": "Mỗi máy ghép phần của mình, lọc đúng 5 giây, bỏ trùng. Máy này không cần biết máy kia đang làm gì."},
+        {"title": "5 · Count", "text": "Ghép tiếp với cú sút trong 30 giây sau, rồi đếm theo trận và theo dải sân. Mỗi máy đếm phần mình trước, chỉ gửi đi con số tổng."}
+       ]
+      },
+      "Hai cách ghép ra cùng một kết quả, và trùng con số DuckDB đã tính từ trước: 45,335 đường chuyền bị ép và 113,490 không bị ép, trong 26 m gần khung thành, ở bốn giải.",
+      {"type": "h3", "id": "the-bet-was-wrong", "text": "We counted right and guessed wrong", "toc": "The wrong guess"},
+      {
+       "type": "table",
+       "variants": ["compact"],
+       "head": ["Way to join", "Pairs checked", "Data moved", "Seconds"],
+       "rows": [["Mọi cặp trong hiệp", "399,999,440", "41 MB", "5.15"], ["Theo ngăn 5 giây", "2,154,873", "79 MB", "4.19"]],
+       "num": [1, 2, 3],
+       "caption": "Số đứng giữa của ba lần chạy, mỗi cách."
+      },
+      {
+       "type": "think",
+       "items": [
+        {"kind": "see", "text": "Số cặp giảm **186 lần**. Thời gian chỉ giảm **1.2 lần**."},
+        {"kind": "think", "text": "Xét một cặp là vài phép so sánh trong RAM, rẻ hơn mình tưởng. Còn chép mỗi lần ép ra hai bản thì dữ liệu phải gửi đi tăng gần gấp đôi. Bớt chỗ rẻ, thêm chỗ đắt."},
+        {"kind": "decide", "text": "Vẫn giữ cách theo ngăn, vì lý do khác: số cặp tăng theo **bình phương** số sự kiện trong một hiệp. Dữ liệu dày hơn thì khoảng cách sẽ rộng ra. Đây là lập luận, chưa đo."}
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "All five questions on the cluster, timed and checked",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact"],
+         "head": ["Step", "Seconds"],
+         "rows": [
+          ["BQ1", "42"],
+          ["BQ2", "50"],
+          ["BQ3", "46"],
+          ["BQ4", "34"],
+          ["BQ5, kèm bản đồ nhiệt", "111"],
+          ["Danh sách trận làm bằng chứng", "25"],
+          ["Kiểm chất lượng", "27"],
+          ["Nạp Cassandra, đăng ký Trino, đổi con trỏ", "244"],
+          ["**Cộng**", "**579**"]
+         ],
+         "num": [1],
+         "caption": "Một lượt, tính cả khởi động từng việc."
+        },
+        "Rồi đem so với bản tính độc lập bằng DuckDB: **35 trên 35** phép so khớp. Có phép so từng trận, có phép so từng pha."
+       ]
+      },
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Đếm đúng mà vẫn đoán sai. Muốn nói “nhanh hơn” thì phải bấm giờ, không suy ra từ số cặp."]}
+     ]
+    },
+    {
+     "type": "section",
+     "id": "bq3-on-kafka",
+     "title": "BQ3 on Kafka: a match as a stream",
+     "toc": "BQ3 on Kafka",
+     "blocks": [
+      "Trong trận, dữ liệu không nằm yên chờ đọc. Nó tới từng dòng: có dòng muộn, có dòng gửi hai lần, có dòng gãy. Bộ phát lại **cố ý** làm bẩn như vậy: 1% gửi muộn 40 giây, 1% gửi trùng, 0.1% cắt cụt.",
+      {
+       "type": "stepper",
+       "id": "bq3-steps",
+       "label": "BQ3, from one pass to one light",
+       "steps": [
+        {"title": "1 · Queue", "text": "Mỗi sự kiện thành một tin trong Kafka, khoá là mã trận. Cùng trận thì vào cùng [[partition]], nên giữ đúng thứ tự. Ba bản ở ba máy."},
+        {"title": "2 · Check", "text": "Tin nào không đọc được thì chuyển sang hàng riêng ([[dead-letter-queue|match.dlq]]), còn nguyên để xem lại. Việc chính đi tiếp."},
+        {"title": "3 · Date", "text": "Lấy giờ **xảy ra trên sân** ([[event-time]]), không lấy giờ tin tới. Mạng chậm 40 giây thì phút 81 vẫn là phút 81."},
+        {"title": "4 · Deduplicate", "text": "Nhớ mã các tin đã thấy. Tin gửi hai lần thì chỉ tính một."},
+        {"title": "5 · Window", "text": "Cứ mỗi phút lại nhìn 15 phút vừa qua. Số của 5 phút tính ngay trong đó, nên hai số luôn cùng một thời điểm."},
+        {"title": "6 · Compare", "text": "Trừ đi mức thường của cặp đấu, đã được đường lô tính sẵn. Bảng này nhỏ, chép cho mọi máy, và giữ nguyên suốt trận để không đổi thước đo giữa chừng."},
+        {"title": "7 · Write", "text": "Ghi vào Cassandra theo khoá (trận, phút). Ghi lại lần nữa thì đè đúng dòng ấy, không cộng thêm."}
+       ]
+      },
+      {"type": "h3", "id": "how-long-to-wait", "text": "How long do we wait for a late event?", "toc": "How long to wait"},
+      "Chờ mãi thì không bao giờ kết luận được, và bộ nhớ đầy dần. Không chờ thì mất tin. Mốc chờ ấy gọi là [[watermark]]: *tin nào cũ hơn tin mới nhất quá 2 phút thì thôi*.",
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Vì sao 2 phút?"},
+        {"kind": "see", "text": "Dữ liệu tự nhiên chỉ lùi tối đa 3.5 giây. Bộ phát lại gửi muộn 40 giây."},
+        {"kind": "decide", "text": "2 phút: rộng gấp ba lần cái muộn nhất đã biết, mà vẫn thừa nhanh cho một kết luận theo phút."}
+       ]
+      },
+      {"type": "h3", "id": "one-real-run", "text": "One real run"},
+      "Phát trận City – Leicester nhanh gấp 90 lần. Trong 3,528 tin, 39 tin trùng bị bỏ, 37 tin muộn vẫn được tính, 6 tin gãy nằm đủ ở hàng tin hỏng.",
+      "Kết quả từng phút khớp **164 trên 164** dòng với bản tính bằng DuckDB: vàng ở phút 20, 73 tới 75 và 80, đỏ ở phút 81. Mỗi lượt tính mất từ 1.8 tới 3.6 giây, riêng lượt đầu 10.6 giây; lịch là 10 giây một lượt.",
+      "Phát 12 trận cùng lúc thì mỗi lượt tính lâu gấp 2.5, từ khoảng 3 lên 7.4 giây. Người xem gần như không thấy: từ Kafka tới Cassandra chỉ thêm 0.7 giây, vì phần lớn thời gian là chờ tới nhịp 10 giây. Cả 984 phút vẫn khớp.",
+      {
+       "type": "details",
+       "summary": "What happens when the streaming app dies",
+       "blocks": [
+        "App ghi sổ trên HDFS sau mỗi lượt: đã đọc tới tin nào, bộ nhớ đang giữ gì ([[checkpoint]]). App chết thì YARN mở lại ở máy khác, đọc sổ, đi tiếp. Đã thử hai lần: 95 và 108 giây sau khi mất máy thì đủ số.",
+        "Lượt cuối có thể chạy hai lần. Vì mỗi lần ghi là ghi **giá trị**, không phải cộng thêm, nên chạy hai lần vẫn ra cùng kết quả. Dùng kiểu cộng dồn của Cassandra thì sẽ sai."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Three details that are easy to get wrong",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Đừng lọc trước khi gom.** Phút không có đường chuyền nào vẫn cần một dòng để kết luận. Lọc sớm thì phút ấy biến mất.",
+          "**Hiệp phải nằm trong khoá.** Không thì cửa sổ đầu hiệp hai dính cả cuối hiệp một.",
+          "**Đừng dùng ngày thật của trận cũ.** Mốc chờ là chung cho cả app: phát cùng lúc một trận 2015 và một trận 2022 thì mọi tin 2015 đều bị coi là muộn. Bộ phát lại gán giờ bóng lăn giả lập."
+         ]
+        }
+       ]
+      },
+      "Khái niệm nền: [Kafka, bài 5](big-data-storage-processing.html#b5) và [Structured Streaming, bài 8](big-data-storage-processing.html#b8)."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "publish-atomically",
+     "title": "Publish without showing half a table",
+     "toc": "Publish safely",
+     "blocks": [
+      "Gold có nhiều bảng, nạp vào hai nơi. Tính và công bố một bản mất 534 tới 579 giây, gần mười phút; riêng nạp khoảng 1 triệu dòng vào Cassandra đã hơn 3 phút. Nếu ai đó mở màn hình đúng lúc ấy thì sao? Họ sẽ thấy câu 1 của bản mới cạnh câu 4 của bản cũ.",
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Ghi đè lên bảng cũ, làm thật nhanh?"},
+        {"kind": "think", "text": "Nhanh mấy cũng có một lúc dở dang. Mà hỏng giữa chừng thì mất cả bản cũ."},
+        {"kind": "decide", "text": "Không ghi đè. Mỗi lần chạy ghi ra chỗ mới, có mã riêng (`run_id`). Một file nhỏ gọi là **con trỏ** cho biết bản nào đang dùng. Công bố nghĩa là đổi con trỏ, trong một thao tác."}
+       ]
+      },
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {"title": "Write", "text": "Mọi bảng vào thư mục mang mã lần chạy. Bản cũ còn nguyên."},
+        {"title": "Check", "text": "Chạy các luật ở [cửa kiểm](#quality-gate). Trượt luật chặn thì dừng ở đây."},
+        {"title": "Load", "text": "Nạp Cassandra, đếm lại số dòng. Đăng ký với Trino."},
+        {"title": "Flip", "text": "Đổi con trỏ bằng một lần đổi tên file trên HDFS: hoặc xong hẳn, hoặc chưa có gì.", "on": true}
+       ]
+      },
+      "Nhóm thử phá từng chỗ trước khi tin nó. Con trỏ đứng yên khi: chưa kiểm chất lượng, trượt luật chặn, thiếu bảng, hoặc bước nạp lỗi. Quay về bản cũ được bằng một lệnh, và luôn giữ ba bản gần nhất.",
+      {
+       "type": "details",
+       "summary": "Why not Apache Iceberg?",
+       "blocks": [
+        "Iceberg làm đúng việc này, và làm tốt hơn. Nhóm tự viết con trỏ vì chỉ cần đúng một tính chất, và viết ra thì giải thích được. Hệ thật thì nên dùng Iceberg; nó nằm ở đầu danh sách mở rộng.",
+        "Một bẫy nhỏ: lệnh `hdfs dfs -put -f` xoá file cũ rồi mới đổi tên file mới. Giữa hai việc ấy có một lúc không có con trỏ nào. Phải gọi hàm đổi tên có ghi đè, một thao tác duy nhất của máy điều phối.",
+        "HDFS và Cassandra là hai con trỏ riêng, nên có thể lệch nhau vài giây. Màn hình đọc mã bản đúng một lần mỗi lần mở trang."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "two-roads-agree",
+     "title": "Make the two roads agree",
+     "toc": "Two roads agree",
+     "blocks": [
+      "Hai đường cùng tính BQ3, bằng hai đoạn mã khác nhau. Đó là cái giá của Lambda, và cũng là cơ hội: hai bên khớp thì khó mà cùng sai một kiểu.",
+      "Muốn phép so có nghĩa thì đường lô không được dựa vào kết quả của đường luồng. Nó đọc lại tin **nguyên văn**, tự bỏ tin hỏng, tự khử trùng, tự sửa giờ, và dùng đồng hồ của hiệp chứ không dùng giờ giả lập.",
+      "Đi trọn một vòng với trận City – Leicester. Bên phát gửi 3,528 tin, app lưu trữ giữ đủ 3,528, kể cả tin trùng và tin gãy. Đường lô tính lại từ bản lưu ấy, và BQ3 khớp **82 trên 82** phút, dù dòng tin đã bị làm bẩn. Sau đó màn hình tự đổi sang bảng lô.",
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Hai cách tính độc lập mà khớp thì đáng tin hơn một cách tính được đọc lại mười lần."]}
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-test",
+   "title": "Break it, measure it",
+   "desc": "Tắt máy giữa chừng, đo từng lựa chọn, và chấp nhận khi đoán sai.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "break-it",
+     "title": "Break it on purpose",
+     "toc": "Break it",
+     "blocks": [
+      "Nói “hệ chịu được lỗi” thì ai cũng nói được. Nhóm tắt thật, kiểu rút điện, rồi đếm xem còn đủ số không. Lời đoán viết ra trước, để sau không tự thuyết phục mình là đã đoán đúng.",
+      {
+       "type": "viz",
+       "id": "viz-faults",
+       "label": "Interactive · measured, one run drawn",
+       "title": "Results came late, never wrong",
+       "goal": "Thấy khi một máy chết thì hệ thống đứng bao lâu, và số cuối cùng có sai không.",
+       "caption": "Chọn thứ bị tắt rồi xem theo giây, tính từ lúc tắt. **Để ý:** khi mất cả một máy, phần lớn thời gian là chờ. Máy chết không báo ai, nên hệ thống đợi khoảng một phút im lặng mới coi là nó đã chết.",
+       "texts": {
+        "F7-say": "Sau {done} giây thì số đủ trở lại",
+        "F7-1": "Tắt máy {dead}, nơi app đang chạy",
+        "F7-2": "Máy {new} mở app mới, đọc tiếp từ chỗ dừng",
+        "F7-3": "Tính bù xong, 0 chỗ lệch",
+        "F7-note": "Trận vẫn phát trong lúc app chết, tới giây {end} mới hết; Kafka giữ hết tin. Thử hai lần: app mới sau {app} và {app2} giây, đủ số sau {done1} và {done2} giây.",
+        "F4-say": "Tin phải chờ vài giây, không mất tin nào",
+        "F4-1": "Tắt một trong ba máy",
+        "F4-2": "Hai máy còn lại nhận việc của nó",
+        "F4-3": "Bật lại {full} giây, đủ ba bản như cũ",
+        "F4-note": "Thử ba lần, mỗi lần {sent} tin: 0 tin lỗi, 0 chỗ lệch. Tin chờ lâu nhất {wait} giây. Hai trong ba lần, có một lượt tính bị kéo dài tới khoảng {slow} giây rồi tự đuổi kịp.",
+        "F6-say": "Tắt app này, app kia vẫn chạy đều",
+        "F6-1": "Tắt app lưu; số mới vẫn ra",
+        "F6-2": "App lưu về rồi, tắt tới app tính",
+        "F6-3": "Cả hai đủ số, không lặp",
+        "F6-note": "Hai app đọc cùng một hàng đợi, mỗi app tự nhớ mình đọc tới đâu. Bật lại thì đọc tiếp từ chỗ ấy. Thử một lần: lưu đủ {kept} tin, câu trả lời của cả 82 phút khớp bản tính lại.",
+        "F2-say": "Xong muộn hơn {more} giây, không thiếu dòng nào",
+        "F2-1": "Tắt đột ngột máy 2, giữa lúc làm",
+        "F2-2": "Kho dữ liệu nhận ra thiếu một máy",
+        "F2-3": "Xong, đủ {rows} dòng, không trùng",
+        "F2-note": "Làm sạch một nửa dữ liệu mất {to} giây thay vì {from}. Vài việc đã xong cũng phải làm lại, vì kết quả nằm trên đĩa của máy chết. Thử ba lần: {lo}, {to} và {hi} giây; lần nào cũng đủ dòng."
+       },
+       "alt": "Bốn lần thử, tính từ lúc tắt. Tắt máy đang chạy app: 68 giây có app mới ở máy khác, 95 giây đủ số, 0 chỗ lệch. Tắt một máy Kafka: 9 giây sau hai máy còn lại nhận việc, 0 tin lỗi. Tắt lần lượt hai app: app còn lại vẫn chạy, cuối cùng cả hai đủ số. Tắt đột ngột một máy giữa lúc làm sạch dữ liệu: 184 giây thay vì 122, vẫn đủ 6,996,202 dòng."
+      },
+      "Hình vẽ bốn trong mười ba phép phá. Một phép khác đáng nhớ: mất hai trong ba máy Cassandra thì hệ **từ chối** trả lời, đúng như đã chọn. Thà không có số còn hơn đưa số có thể đã cũ.",
+      {
+       "type": "details",
+       "summary": "All thirteen failures, and what happened",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Code", "We broke", "We got"],
+         "rows": [
+          ["F1", "một máy chứa, khi đang ghi 1 GiB", "file đọc lại nguyên vẹn; 65 giây để máy điều phối nhận ra; bật lại 2.7 giây thì đủ bản"],
+          ["F2", "cả một máy, khi Spark đang ghi", "184 giây (183–247) so với 122; đủ dòng, không trùng"],
+          ["F3", "phần tính của một máy, khi MapReduce chạy", "ba lần: 104, 162 và 317 giây so với 110; 0, 7 và 8 việc chạy lại; lần nào cũng đủ 10,555 khoá"],
+          ["F4", "một máy Kafka", "0 lỗi, 0 chỗ lệch, ba lần; tin chờ lâu nhất 7.9–9.4 giây"],
+          ["F5", "hai máy Kafka, 20 giây", "tin chờ lâu nhất 36.5 giây, rồi gửi tiếp; 0 lỗi, 0 chỗ lệch"],
+          ["F6", "lần lượt từng app luồng", "BQ3 khớp 82 trên 82; lưu trữ đủ 3,528 tin, không lặp"],
+          ["F7", "máy giữ app luồng", "app mới sau 68 và 83 giây; đủ số sau 95 và 108 giây"],
+          ["F8", "tin hỏng, trùng, trễ, 12 trận", "37 trên 37 tin hỏng vào hàng riêng; 0 tin bị bỏ vì trễ"],
+          ["F9", "không sửa giờ sai", "thiếu đúng 1 sự kiện; BQ3 vẫn khớp"],
+          ["F10", "luật chặn trượt; chạy lại hai lần", "con trỏ đứng yên; 3 trên 11 bảng lệch ở chữ số cuối, đã sửa"],
+          ["F11", "máy điều phối HDFS", "cả kho dừng; bật lại 38 giây thì dùng được, đủ 683 file"],
+          ["F12", "một, rồi hai máy Cassandra", "mất một: đọc đủ 80 trên 80 khoá. Mất hai: từ chối cả 80; hạ yêu cầu xuống một bản thì đọc đủ"],
+          ["F13", "file gốc hỏng", "425 file tốt, 1 file cách ly, việc vẫn xong"]
+         ],
+         "caption": "F2, F4 chạy ba lần; F3 ba lần theo hai cách; F7, F8 hai lần; còn lại một lần. F3 lần 104 giây xong trước khi hệ nhận ra máy đã chết. F1, F9, F10 trượt ở lần đầu, sửa rồi chạy lại."
+        },
+        "F2 lần ba lâu tới 247 giây. Máy bị tắt khi ấy giữ luôn tiến trình điều phối của việc, nên hệ phải mở lại tiến trình ấy ở máy khác và chạy lại 14 việc đã xong; hai lần kia chỉ 4 việc. Cùng là mất một máy, cái giá khác nhau."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "What still stops everything?",
+       "blocks": [
+        "Chịu được mất một máy không có nghĩa là không có chỗ chết. Có ba chỗ:",
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Part", "If it dies", "In a real system"],
+         "rows": [
+          ["Máy điều phối HDFS", "mọi việc đọc ghi kho dừng, app luồng cũng hết chỗ ghi sổ", "hai máy điều phối, tự thay nhau"],
+          ["Máy chia việc của YARN", "không mở được việc mới", "hai máy, có lưu trạng thái"],
+          ["**Cái máy thật duy nhất**", "mất tất cả", "ít nhất ba máy thật"]
+         ]
+        },
+        "Dòng cuối là lý do phải gọi đúng tên: đây là cụm mô phỏng."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "what-tests-found",
+     "title": "What the tests caught",
+     "toc": "What tests caught",
+     "blocks": [
+      "Phép thử nào cũng đạt ngay thì chưa chắc hệ tốt; có khi phép thử dễ quá. Ba chuyện dưới đây chỉ lộ ra khi cố ý phá.",
+      {
+       "type": "entry",
+       "id": "catch-last-digit",
+       "title": "Same input, different sixteenth digit",
+       "tocSkip": true,
+       "blocks": [],
+       "slots": [
+        ["Thấy", "Tính lại toàn bộ kết quả hai lần, cùng dữ liệu, cùng mã. Ba trên mười một bảng không giống hệt nhau. Lệch lớn nhất: 0.0000000000000018."],
+        ["Nghi", "Có chỗ nào chọn ngẫu nhiên?"],
+        ["Kiểm", "Không. Máy tính cộng số lẻ thì thứ tự cộng làm đổi chữ số cuối, mà sau [[shuffle]] dòng nào tới trước là tuỳ lúc."],
+        {"label": "Sửa", "key": true, "blocks": ["Làm tròn ngay ở phép **cộng**. Lần đầu nhóm làm tròn ở kết quả cuối: vẫn lệch, vì có số nằm đúng giữa hai mức tròn."]}
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "catch-log-in-data",
+       "title": "A warning inside the data",
+       "tocSkip": true,
+       "blocks": [],
+       "slots": [
+        ["Thấy", "Tắt một máy chứa, đọc lại file vừa ghi: mã băm sai."],
+        ["Nghi", "HDFS làm hỏng dữ liệu?"],
+        ["Kiểm", "Dữ liệu còn nguyên. Công cụ đọc file in cảnh báo “mất một máy” vào chung luồng với nội dung file, nên file tải về lẫn dòng cảnh báo. Script khởi động app luồng cũng đọc con trỏ bằng đúng lệnh ấy."],
+        {"label": "Sửa", "key": true, "blocks": ["Cho cảnh báo đi luồng riêng. Ngày thường không ai thấy lỗi này; nó chỉ cắn đúng lúc hệ đang có sự cố."]}
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "catch-kafka-says-fine",
+       "title": "Kafka says it is fine",
+       "tocSkip": true,
+       "blocks": [],
+       "slots": [
+        ["Thấy", "Tắt hai trên ba máy Kafka. Bảng trạng thái vẫn ghi đủ ba bản, suốt 20 giây."],
+        ["Nghi", "Lệnh tắt chưa ăn?"],
+        ["Kiểm", "Máy đã tắt thật, tin nào cũng phải chờ. Nhưng muốn sửa bảng trạng thái thì cần đa số máy đồng ý, mà đa số đã chết. Bảng đứng ở số cũ."],
+        {"label": "Sửa", "key": true, "blocks": ["Không sửa được Kafka; sửa cách nhìn. Muốn biết hệ sống hay chết thì đo **tin có đi qua không**, đừng chỉ đọc bảng trạng thái."]}
+       ]
+      },
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Chạy lại mà không ra y hệt, trạng thái “ổn” mà không có gì chạy: cả hai đều không báo lỗi. Phải có người đếm."]}
+     ]
+    },
+    {
+     "type": "section",
+     "id": "measure-it",
+     "title": "Measure every claim",
+     "toc": "Measure it",
+     "blocks": [
+      "Mỗi lựa chọn ở phần kiến trúc là một câu khẳng định, nên mỗi câu có một phép đo. Lời đoán viết trước, sai thì giữ nguyên và giải thích. Đo thời gian thì chạy ba lần, lấy số đứng giữa. Kết quả phải **đúng** rồi mới bàn tới nhanh.",
+      "Tính cả các phép phá: 27 phép, đoán đúng 20, một phép chưa đẩy tải tới ngưỡng, sáu phép sai hoặc sai một phần. Vài phép phá chỉ đạt ở lần chạy lại. Riêng mười một phép đo tốc độ ở hình dưới thì sai bốn.",
+      {
+       "type": "viz",
+       "id": "viz-perf",
+       "label": "Interactive · measured, middle run",
+       "title": "Four of our eleven bets were wrong",
+       "goal": "Thấy vì sao phải đo: điều nghe rất hợp lý vẫn có thể sai.",
+       "caption": "Bấm một phép đo để xem số và lý do. Vạch đứt là chỗ nhóm đã đoán, viết ra trước khi chạy. **Để ý** phép ghép: bớt được 186 lần việc mà chỉ nhanh 1.2 lần, vì đã bớt đúng chỗ vốn không tốn thời gian.",
+       "texts": {
+        "right": "Bảy phép còn lại: sáu lần đoán đúng, một lần chưa đo tới ngưỡng (Dữ liệu vị trí)",
+        "M4-q": "Gộp 400 file nhỏ thành 4",
+        "M4-bet": "đọc 4 file gộp nhanh hơn",
+        "M4-got": "đọc 4 file gộp chậm hơn {x4} lần",
+        "M4-why": "File nén kiểu này không cắt nhỏ được, nên 4 file chỉ chia cho 4 phần việc, có máy ngồi không. Gộp vẫn đáng: nạp vào kho mất {l4} giây thay vì {l400}. Nhưng đừng gộp quá tay; bảng thật của nhóm có 32 file.",
+        "M6-q": "Ghép đường chuyền với lần ép",
+        "M6-bet": "bớt hàng trăm lần số cặp thì nhanh hơn rõ",
+        "M6-got": "bớt {pairs} lần số cặp, chỉ nhanh {x6} lần",
+        "M6-why": "So một cặp trong RAM gần như không tốn gì. Thời gian nằm ở chỗ chuyển dữ liệu giữa các máy, mà cách chia ngăn phải chuyển gấp đôi.",
+        "M12-q": "12 trận đá cùng lúc",
+        "M12-bet": "không chậm hơn 1 trận",
+        "M12-got": "mỗi lượt tính chậm {x12} lần",
+        "M12-why": "Đo ở lượt gần chậm nhất, trung bình hai lần thử. Người xem gần như không thấy: từ lúc có tin tới lúc ra số chỉ từ {late} lên {late12} giây, vì phần lớn là chờ nhịp 10 giây.",
+        "M2-q": "Từ một máy lên ba máy",
+        "M2-bet": "nhanh gần 3 lần",
+        "M2-got": "nhanh {x2} lần, tức {eff}% mức lý tưởng",
+        "M2-why": "16 file không chia đều được cho ba máy. Ba “máy” ở đây lại dùng chung bốn nhân của một máy thật, nên mỗi việc cũng chậm đi.",
+        "M3-q": "Parquet và JSON",
+        "M3-bet": "Parquet nhanh từ 5 lần trở lên",
+        "M3-got": "nhanh {x3} lần",
+        "M3-why": "Parquet xếp theo cột, nên chỉ đọc vài cột cần dùng: 49 MB thay vì 1,034 MB.",
+        "M10-q": "Một máy và cả cụm",
+        "M10-bet": "cỡ dữ liệu này, một máy thắng",
+        "M10-got": "một máy nhanh hơn {x10} lần",
+        "M10-why": "12 GB vẫn vừa một máy, nên chia việc ra chỉ thêm chi phí. Cụm có ích khi dữ liệu vượt một máy, hoặc khi phải sống qua lúc mất máy.",
+        "M9-q": "MapReduce và Spark",
+        "M9-bet": "Spark nhanh hơn, nhưng không cách xa",
+        "M9-got": "Spark nhanh {x9} lần",
+        "M9-why": "Cùng một phép đếm. MapReduce mở một tiến trình mới cho mỗi phần việc, Spark dùng lại tiến trình đang có.",
+        "M14-q": "Giữ dữ liệu trong RAM",
+        "M14-bet": "vòng lặp nhanh hơn rõ",
+        "M14-got": "nhanh {x14} lần",
+        "M14-why": "Thuật toán đọc cùng một bảng mười vòng. Giữ bảng ấy trong RAM thì từ vòng hai gần như không phải đọc đĩa nữa.",
+        "M1-q": "Thêm dữ liệu",
+        "M1-bet": "thời gian tăng gần đều theo dữ liệu",
+        "M1-got": "dữ liệu gấp 4, thời gian gấp {x1}",
+        "M1-why": "Khoảng 27 giây là phần cố định, dữ liệu ít hay nhiều cũng tốn. Phần còn lại tăng đều theo dữ liệu.",
+        "M13-q": "Màn hình chờ bao lâu",
+        "M13-bet": "Cassandra trả lời dưới 100 ms",
+        "M13-got": "lâu nhất trong ba câu: {max13} ms",
+        "M13-why": "Đáp án đã tính sẵn, chỉ việc lấy ra. Mỗi câu hỏi 200 lần; số ở đây là mức mà 95% số lần nhanh hơn.",
+        "M11-q": "Dữ liệu vị trí",
+        "M11-bet": "êm tới một ngưỡng, rồi tin dồn lại",
+        "M11-got": "tới {top} khung mỗi giây vẫn chưa dồn",
+        "M11-why": "Bộ phát không gửi được nhanh hơn thế, nên chưa biết ngưỡng ở đâu. Nhóm ghi là chưa đo tới, không ghi là đúng."
+       },
+       "alt": "Bốn lần đoán sai. Gộp 400 file thành 4: đoán đọc nhanh hơn, đo được chậm hơn 1.5 lần. Ghép theo ngăn 5 giây: số cặp giảm 186 lần nhưng chỉ nhanh 1.2 lần. 12 trận cùng lúc: đoán không chậm hơn, đo được mỗi lượt chậm 2.5 lần. Ba máy: đoán gần 3 lần, đo được 2.4 lần, 81% mức lý tưởng. Bảy phép còn lại: sáu đúng, một chưa đo tới ngưỡng."
+      },
+      "Ba trong bốn lần sai ấy có chuyện kể riêng: [Small files](#small-files), [BQ2 on Spark](#bq2-on-spark), [BQ3 on Kafka](#bq3-on-kafka).",
+      {
+       "type": "details",
+       "summary": "The other eight, in seconds",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Question", "Result", "Why"],
+         "rows": [
+          ["Dữ liệu gấp 4 thì lâu gấp mấy?", "2.9 lần: 75, 122, 216 giây", "khoảng 27 giây là cố định, phần còn lại tăng đều"],
+          ["Từ 1 lên 3 executor?", "2.4 lần: 31.6 còn 13.0 giây", "file gzip không cắt được nên chia không đều; bốn tiến trình tranh nhau 4 core"],
+          ["Parquet hơn JSON bao nhiêu?", "13 lần: 23.4 và 1.75 giây", "đọc 49 MB thay vì 1,034 MB"],
+          ["MapReduce so với Spark?", "110 và 54 giây, cả khởi động", "MapReduce mở tiến trình mới cho mỗi việc, Spark dùng lại"],
+          ["Spark so với một máy?", "một máy thắng: 9.25 so với 23.4 giây trên JSON", "12 GB vẫn vừa một máy"],
+          ["Dồn dữ liệu vị trí tới đâu thì nghẽn?", "chưa nghẽn ở 7,100 khung mỗi giây", "bộ phát không gửi nhanh hơn được; ngưỡng thật chưa biết"],
+          ["Màn hình chờ bao lâu?", "Cassandra 5 tới 17 ms; Trino 225 tới 441 ms", "Cassandra tra theo khoá, Trino quét file: hai việc khác nhau"],
+          ["Giữ dữ liệu trong RAM cho vòng lặp?", "11.2 còn 6.1 giây", "từ vòng hai không phải đọc lại từ đĩa"]
+         ],
+         "caption": "Số đứng giữa của ba lần. Dữ liệu vị trí: hai lần. Cassandra: 95% trong 200 lần đọc nhanh hơn mức ấy; Trino: số đứng giữa của 20 lần."
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Four measurements we dropped, and why",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**gzip với bzip2:** đã chốt, đo lại không đổi quyết định nào.",
+          "**Hai kiểu ghép trên dữ liệu 360:** không câu hỏi nào cần tới.",
+          "**Ghép lớn với lớn trên dữ liệu 360:** cũng vậy; phép ghép của BQ2 mới là phép có ích.",
+          "**Lệch khoá vì Barcelona:** Spark chỉ can thiệp khi một partition từ 256 MB, mà cả bảng Silver mới 626 MB. Ở cỡ này không thấy gì, nên để nó là lập luận, không giả làm số đo."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "A trap inside the K-means test",
+       "blocks": [
+        "Nhóm muốn đo xem giữ dữ liệu trong RAM (`cache`) lợi bao nhiêu với thuật toán lặp. Đọc mã nguồn thì thấy: K-means có sẵn của Spark **tự** giữ dữ liệu khi người dùng quên. Đo có và không `cache` bằng nó thì gần như bằng nhau, rồi dễ kết luận sai là `cache` vô ích.",
+        "Vì vậy viết thêm một vòng lặp bằng tay để so. Vòng viết tay: 11.2 giây không `cache`, 6.1 giây có. K-means có sẵn: 5.6 và 6.0, không khác gì. Phép này chỉ phục vụ bài học ([bài 7](big-data-storage-processing.html#b7), [bài 10](big-data-storage-processing.html#b10)), không đi vào câu trả lời nào."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "prove-the-split",
+     "title": "Prove that storage is split",
+     "toc": "Prove the split",
+     "blocks": [
+      "Với ba bản trên ba máy, máy nào cũng có đủ, nên không thể chỉ vào đâu mà nói “dữ liệu được chia”. Ba phép đo dưới đây hạ xuống **một bản** để thấy phần chia, đo xong thì xoá.",
+      {
+       "type": "viz",
+       "id": "viz-placement",
+       "label": "Interactive · measured",
+       "title": "One copy loses data, three copies do not",
+       "goal": "Thấy dữ liệu được chia ra các máy thật, và vì sao vẫn phải giữ ba bản.",
+       "caption": "Bấm một máy để tắt, bấm lại để bật. Hai bên là cùng một dữ liệu. **Để ý:** bên một bản, mỗi mẩu chỉ nằm ở một máy: đó là chia. Bên ba bản, máy nào cũng có đủ: đó là chép.",
+       "texts": {
+        "rf1": "Giữ một bản",
+        "rf3": "Giữ ba bản",
+        "blocks-all": "Đọc được cả file",
+        "blocks-lost": "Mất {lost} trên {n} khối, file hỏng",
+        "blocks-safe": "Không mất gì, đọc từ hai máy kia",
+        "keys-all": "Hỏi khoá nào cũng có",
+        "keys-lost": "Mất {lost} trên {n} khoá",
+        "keys-safe": "Không mất khoá nào",
+        "blocks-real": "Nhóm đã tắt thật máy 2: file một bản đọc tới khối số 2 thì báo lỗi, bật máy lại thì file nguyên vẹn. Mỗi khối 128 MB. Bên ba bản dựa theo phép đo trên bảng sự kiện: máy nào cũng đủ khối.",
+        "keys-real": "Nhóm đã tắt thật máy 3 ở cả hai bên: một bản còn đọc được 51 trên 80 khoá, ba bản đọc được cả 80. Khoá là thứ dùng để tìm một dòng, ví dụ một trận.",
+        "note-calc": "Lần đo thật tắt máy khác; số ở đây suy ra từ chỗ nằm đã đo.",
+        "note-all": "Cả ba máy đang chạy. Bấm một máy để tắt."
+       },
+       "alt": "Một file 8 khối: giữ một bản thì ba máy giữ 2, 4 và 2 khối, tắt máy 2 mất 4 khối; giữ ba bản thì máy nào cũng đủ 8 khối, không mất gì. 80 khoá Cassandra: một bản chia 18, 33 và 29 khoá, tắt máy 3 mất 29 khoá; ba bản không mất khoá nào."
+      },
+      {
+       "type": "table",
+       "variants": ["compact", "stack"],
+       "head": ["Test", "What we did", "What we saw"],
+       "rows": [
+        ["**S1**", "chép bảng sự kiện thành bản một bản sao", "30 khối chia ba máy: 10, 11 và 9. Bản ba bản sao thì máy nào cũng đủ 30"],
+        ["**S2**", "ghi một file 1 GiB, rồi tắt một máy chứa", "8 khối nằm 2, 4 và 2. Tắt máy giữ 4 khối thì mất đúng 4 khối; bật lại, file nguyên vẹn"],
+        ["**S3**", "hỏi Cassandra từng khoá, tắt một máy", "một bản sao: còn đọc được 51 trên 80 khoá. Ba bản sao: đủ 80 trên 80"]
+       ],
+       "caption": "Mỗi phép một lần."
+      },
+      "Nhóm còn đoán bản một bản sao sẽ có việc phải đọc qua mạng. Không có việc nào: ba phần gần bằng nhau, máy nào cũng đủ việc với phần của mình. Thời gian cũng không khác, vì mạng ở đây là RAM của cùng một máy. Thứ đáng nhìn là **vị trí** của khối, không phải số giây."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-dashboard",
+   "title": "The dashboard",
+   "desc": "Ba màn hình, và vì sao mỗi hình được vẽ như thế.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "three-screens",
+     "title": "Three screens for three moments",
+     "toc": "Three screens",
+     "blocks": [
+      {
+       "type": "think",
+       "items": [
+        {"kind": "ask", "text": "Đưa cả năm câu lên một màn hình cho đủ?"},
+        {"kind": "think", "text": "Người xem trước trận có hai mươi phút. Người xem trong trận có vài giây. Người trông hệ thống thì không cần biết bóng đá."},
+        {"kind": "decide", "text": "Ba màn hình, mỗi màn cho một lúc. Câu trả lời đứng trước, biểu đồ đứng sau."}
+       ]
+      },
+      "Với trận gặp Leicester, bốn thẻ ghi: *Giữ cân, đừng dồn* · *18 m gần khung thành họ* · *Giữ cân, đừng dồn* · *Mahrez, Vardy, Drinkwater*. Huấn luyện viên đọc xong bốn dòng ấy rồi đóng máy cũng đã đủ việc.",
+      "Ai không tin thì bấm. Con số mở ra danh sách trận, trận mở ra từng pha, pha hiện lên sân kèm phút. Phòng phân tích cầm số phút ấy đi mở băng.",
+      {
+       "type": "tabs",
+       "tabs": [
+        {
+         "label": "During the match",
+         "blocks": [
+          {
+           "type": "figure",
+           "id": "shot-live",
+           "src": "project/results/shots/trong-tran.png",
+           "width": 2560,
+           "height": 2267,
+           "alt": "Màn hình trong trận, dừng ở phút 81: tỷ số, một dòng báo đỏ, biểu đồ 5 phút và 15 phút",
+           "caption": "Cho trợ lý ngồi cạnh sân. Trận City – Leicester, dừng ở phút 81: tỷ số, rồi **một** câu phải làm gì, rồi mới tới hình."
+          }
+         ]
+        },
+        {
+         "label": "Before the match",
+         "blocks": [
+          {
+           "type": "figure",
+           "id": "shot-before",
+           "src": "project/results/shots/truoc-tran.png",
+           "width": 2560,
+           "height": 4760,
+           "alt": "Màn hình trước trận: bốn thẻ trả lời ở trên, sân bóng và bản đồ nhiệt ở dưới",
+           "caption": "Cho ban huấn luyện, trong cuộc họp. Bốn thẻ trả lời nằm trên cùng, chỗ bấm ra bằng chứng nằm dưới."
+          }
+         ]
+        },
+        {
+         "label": "System health",
+         "blocks": [
+          {
+           "type": "figure",
+           "id": "shot-health",
+           "src": "project/results/shots/suc-khoe.png",
+           "width": 2560,
+           "height": 1920,
+           "alt": "Màn hình sức khoẻ: một câu kết luận, các thẻ số, đường độ trễ của phần luồng",
+           "caption": "Cho người vận hành: hệ có ổn không, chỗ nào cần xem. Mục nào không đọc được thì ghi là không đọc được, không ghi 0."
+          }
+         ]
+        }
+       ]
+      },
+      "Các số trên màn hình đọc từ cụm. Nhóm so chúng với bản tính độc lập, từ bốn thẻ trả lời tới 11,302 pha bóng: 0 chỗ lệch. Mỗi lần bấm, Cassandra trả lời trong chưa tới 0.02 giây (95% số lần)."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "chart-choices",
+     "title": "Why this chart, not that one",
+     "toc": "Chart choices",
+     "blocks": [
+      "Mỗi câu hỏi đều vẽ thử vài kiểu. Kiểu nào người xem không đọc ra được **việc phải làm** thì bỏ. Ví dụ BQ2: bản đầu ghi trục theo đơn vị của dữ liệu, 0 tới 120. Không ai biết 30 đơn vị là bao xa, nên đổi sang mét và vẽ sân ngay bên dưới.",
+      {
+       "type": "details",
+       "summary": "For each question: what we drew, what we rejected",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Question", "We drew", "Because", "Rejected"],
+         "rows": [
+          [
+           "BQ1",
+           "sân thật, mỗi làn một mũi tên; vạch đứt là mức chung",
+           "hỏi về chỗ trên sân thì trả lời bằng cái sân; vạch cho biết cao hơn **so với gì**",
+           "bản đồ nhiệt: đội nào cũng đậm ở hai cánh; biểu đồ mạng nhện; vẽ từng đường bóng"
+          ],
+          ["BQ2", "cột theo từng dải 9 m, kèm vạch sai số và mốc 0", "qua mốc 0 mới là có lợi; vạch sai số cho thấy cột nào chưa chắc", "trục ghi 0–120 đơn vị sân: không ai biết 30 đơn vị là bao xa, nên đổi sang mét"],
+          ["BQ3", "cột là 5 phút qua, đường là 15 phút qua, một trục thời gian", "thấy cả lúc này lẫn xu thế; phần chưa đủ dữ liệu thì để trống", "xG cộng dồn; đồng hồ kim; hai đường riêng cho hai đội"],
+          ["BQ4", "như BQ1, mọi quả lật về một phía", "đọc quen một hình là đọc được hai; gộp hai góc mới đủ quả", "–"],
+          [
+           "BQ5",
+           "ba thanh có vạch sai số, bấm tên mới ra bản đồ nhiệt, đặt cạnh người cùng vị trí",
+           "hỏi “ai” trước, “ở đâu” sau; đứng cạnh nhau mới thấy có gì lạ không",
+           "tô chênh lệch từng ô nhỏ: khoảng 100 lần nhận trên 96 ô, toàn nhiễu; mạng lưới đường chuyền"
+          ]
+         ]
+        }
+       ]
+      },
+      "Bốn luật dùng chung cho mọi hình:",
+      {
+       "type": "ul",
+       "items": [
+        "**Tiêu đề là kết luận,** không phải tên biến. “Leicester không lệch về làn nào”, không phải “Phân bố lượt vào vòng cấm theo làn”.",
+        "**Cam chỉ dành cho việc cần làm.** Không có gì phải làm thì cả màn hình không có màu cam.",
+        "**Có mốc để so ngay trong hình:** mức chung, số 0, hoặc người cùng vị trí.",
+        "**Chưa chắc thì vẽ ra là chưa chắc:** vạch sai số, chỗ trống, dòng chữ nói rõ mẫu nhỏ."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Two ways the picture could have lied",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Hai đội trên một sân.** Mỗi đội có hệ toạ độ riêng, không lật một bên thì hai đội cùng tấn công về một khung thành.",
+          "**Hai bản đồ, hai thang màu.** Để mỗi bản đồ tự chọn thang thì người nhận bóng ít cũng đậm như người nhận nhiều. Hai bản đồ của BQ5 dùng chung một thang."
+         ]
+        }
+       ]
+      },
+      {"type": "callout", "kind": "tip", "title": "Take away", "blocks": ["Che tiêu đề đi, người ngoài nghề vẫn phải kể được hình nói gì. Không kể được thì vẽ lại."]}
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-defence",
+   "title": "Limits and defence",
+   "desc": "Chỗ nào chưa chắc, làm gì tiếp, và những câu sẽ bị hỏi.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "limits",
+     "title": "What this project cannot say",
+     "toc": "Limits",
+     "blocks": [
+      "Nói trước chỗ yếu thì người nghe tin phần còn lại hơn.",
+      {
+       "type": "table",
+       "variants": ["compact", "stack"],
+       "head": ["Limit", "What it means"],
+       "rows": [
+        ["Một máy thật", "thấy cơ chế chia việc và chịu lỗi, **không** thấy tốc độ của cụm thật"],
+        ["Trận phát lại", "chưa gặp cảnh nguồn đứt thật, mạng thật"],
+        ["Dữ liệu 2015/16", "thói quen của mùa ấy, không phải của mùa này"],
+        ["Chỉ có quan sát", "biết hai việc hay đi cùng nhau, không biết việc nào gây ra việc nào"],
+        ["Ba điểm mù trên sân", "đá phạt biên, phản công, đầu mỗi hiệp. Bàn phút 3 của Leicester trúng hai điểm: đá phạt, và đầu hiệp"],
+        ["Lợi ích nhỏ", "mỗi câu dịch cán cân vài phần trăm; chưa ai thử làm theo rồi đo lại"]
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "What we would do next",
+       "blocks": [
+        {
+         "type": "ol",
+         "items": [
+          "**Ba máy thật.** Chỉ khi ấy câu “thêm máy thì nhanh lên bao nhiêu” mới có câu trả lời đáng tin.",
+          "**Thay con trỏ tự viết bằng Iceberg,** và cho một bộ lập lịch chạy chuỗi việc thay cho script.",
+          "**Hiện thêm số cộng dồn từ đầu hiệp** cạnh đèn của BQ3, vì nó đúng hơn.",
+          "**Dữ liệu của mùa đang đá.** Không có thì công cụ chỉ kể chuyện cũ.",
+          "**Hiệu chỉnh theo đối thủ.** Vào vòng cấm 12 lần trước đội đầu bảng khác với trước đội cuối bảng."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "two-minute-story",
+     "title": "The story in two minutes",
+     "toc": "Two-minute story",
+     "blocks": [
+      "Kể theo thứ tự này, mỗi dòng một hơi. Tên mục có link để quay lại chỗ giải thích.",
+      {
+       "type": "ol",
+       "items": [
+        "Người dùng là phòng phân tích của một đội bóng. Họ phải [chọn năm việc](#who-decides), bốn việc trước trận, một việc trong trận.",
+        "Dữ liệu 13.9 triệu sự kiện, 12 GB. [Một máy là đủ](#really-big-data); dựng cụm để học cách chia việc và chịu lỗi.",
+        "Hai nhịp nên [hai đường](#two-roads): lô tính cả mùa, luồng tính từng phút. Trận xong thì [lô tính lại](#lambda) từ bản chép nguyên văn.",
+        "Ba bản trên ba máy là nhân bản. [Phần chia](#where-distributed) nằm ở tính toán: việc rải gần đều ba máy, 66% dữ liệu gom phải lấy từ máy khác.",
+        "Gộp [3,961 file nhỏ thành 32](#small-files), rửa, rồi [đếm bằng ba chương trình](#three-counts): khớp hết.",
+        "Lỗi đáng sợ là [lỗi im lặng](#what-broke): một giới hạn đọc làm mất 17,809 sự kiện mà không ai báo.",
+        "Mỗi lỗi dữ liệu thành [một luật](#quality-gate). Trượt luật chặn thì màn hình giữ bản cũ.",
+        "Với Leicester: [giữ cân](#bq1-lanes), ép trong [18 m đầu](#bq2-press), để mắt tới [Mahrez và Vardy](#bq5-hubs). Trong trận, [đèn đỏ ở phút 81](#bq3-momentum).",
+        "Ba bàn thua đều không có báo động. Công cụ báo thế trận, không báo bàn thua, và [mỗi câu chỉ giúp một chút](#limits).",
+        "Nhóm [tắt máy giữa chừng](#break-it) rồi đếm lại: vẫn đủ. Trong 27 phép, [sáu lời đoán sai](#measure-it), và nhóm kể cả sáu."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "questions-they-may-ask",
+     "title": "Questions they may ask",
+     "toc": "Questions they may ask",
+     "blocks": [
+      "Thử ba câu này trước. Đáp án sai lấy từ những câu trả lời hay gặp.",
+      {
+       "type": "quiz",
+       "q": "1. Kho có ba máy chứa, mỗi file ba bản. Tắt một máy thì mất gì, và ba máy chứa được bao nhiêu so với một máy?",
+       "options": ["Không mất gì, chứa gấp ba", "Không mất gì, chứa bằng một máy", "Mất một phần ba, chứa gấp ba"],
+       "correct": 1,
+       "explain": "Máy nào cũng giữ đủ mọi thứ, nên mất một máy không sao, nhưng tổng chỗ chứa chỉ bằng một máy. “Mất một phần ba, chứa gấp ba” là chuyện của **một** bản. “Không mất gì mà chứa gấp ba” thì cần nhiều máy hơn số bản."
+      },
+      {
+       "type": "quiz",
+       "q": "2. Một trận chỉ có 0.7 sự kiện mỗi giây. Vì sao vẫn đặt Kafka ở giữa?",
+       "options": ["Vì Kafka nhanh, chịu được hàng triệu tin mỗi giây", "Vì đọc lại được sau sự cố, và hai app đọc độc lập với nhau", "Vì Spark chỉ đọc được luồng từ Kafka"],
+       "correct": 1,
+       "explain": "Tốc độ không phải lý do ở nhịp này. App tính chết thì tin vẫn nằm trong Kafka, bật lại là đọc tiếp. App lưu trữ có sổ đọc riêng, tắt nó thì app tính không hề hay biết. Spark thì đọc được luồng từ nhiều nguồn khác, kể cả từ file."
+      },
+      {
+       "type": "quiz",
+       "q": "3. App luồng bị thiếu hàng nghìn sự kiện, không báo lỗi. Tăng thời gian chờ từ 2 lên 10 phút vẫn thiếu. Nên nghi gì?",
+       "options": ["Kafka làm mất tin", "Giới hạn số tin mỗi lượt đọc làm các partition tiến lệch nhau", "Cassandra ghi đè mất dòng"],
+       "correct": 1,
+       "explain": "Partition đọc nhanh kéo mốc chờ đi trước, tin của partition đọc chậm thành tin muộn. Tin vẫn còn nguyên trong Kafka, chỉ là app bỏ qua. Cassandra ghi theo khoá nên chỉ đè đúng dòng của nó."
+      },
+      {
+       "type": "details",
+       "summary": "Storage and batch · for the batch owner",
+       "blocks": [
+        {
+         "type": "defs",
+         "items": [
+          ["1 GB dữ liệu thì cần gì cụm?", "Không cần để chạy nhanh: DuckDB 0.19 giây, Spark 1.75 giây. Cụm để chứng minh chia việc và chịu lỗi. 1 GB là cỡ đã nén; file gốc 12 GB, và cũng vẫn nhỏ."],
+          ["Một máy thì phân tán ở đâu?", "Tiến trình, ổ đĩa ảo, mạng đều tách riêng. Bằng chứng: tắt một máy giữa việc vẫn đủ dòng, và số việc chia theo từng máy đo được."],
+          ["Vì sao HDFS mà không phải một database?", "File thô là JSON lồng nhau, ghi một lần, đọc quét cả bảng, và nhiều công cụ cùng đọc. Phần cần đọc theo khoá thì đã có Cassandra."],
+          ["Ghép theo ngăn 5 giây nhanh hơn bao nhiêu?", "Chỉ 1.2 lần, dù số cặp giảm 186 lần. Xét cặp trong RAM thì rẻ, còn dữ liệu phải gửi đi tăng gấp đôi. Giữ lại vì số cặp tăng theo bình phương khi dữ liệu dày lên."],
+          ["Gộp file nhỏ thì cái gì cũng nhanh hơn?", "Không. Nạp nhanh hơn 9 lần, MapReduce 23 lần. Nhưng gộp quá tay, còn 4 file, thì Spark đọc chậm hơn 1.5 lần. Vì vậy là 32 file."],
+          ["Dữ liệu gấp 100 thì nghẽn đâu trước?", "Đĩa, rồi thời gian làm sạch (khoảng 7 giờ), rồi nạp Cassandra, rồi khoá lệch vì Barcelona. Máy điều phối HDFS chưa nghẽn, vì file đã gộp."],
+          ["Máy điều phối HDFS chết thì sao?", "Cả kho dừng. Đã thử: bật lại, 38 giây sau dùng được, dữ liệu đủ. Hệ thật thì cần hai máy điều phối."]
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Streaming and serving · for the streaming owner",
+       "blocks": [
+        {
+         "type": "defs",
+         "items": [
+          ["Lambda của nhóm có thật là Lambda không?", "Có kho gốc, có bảng lô, có bảng luồng, và bảng lô thay bảng luồng sau trận. Hai bảng không bao giờ chứa cùng một trận."],
+          ["Sao không dùng Kappa?", "BQ3 dùng được. Bốn câu kia là việc của lô, và lịch sử đến dưới dạng file."],
+          ["Sao không dùng PostgreSQL?", "Ở cỡ này thì đủ. Cassandra để mất một máy vẫn trả lời, và để thấy quorum chạy thật."],
+          ["Có đúng một lần (exactly-once) không?", "Tin có thể được **đọc** lại, nhưng **kết quả** chỉ tính một lần: có sổ ghi vị trí, có khử trùng, và ghi theo khoá thay vì cộng dồn."],
+          ["Ba bàn thua không có báo động, công cụ để làm gì?", "Nó báo thế trận kéo dài, không báo bàn thua. Sau một phút đỏ, khả năng thủng lưới trong 10 phút là 18.7%, so với 13.0% khi không báo."]
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Analysis and charts · for the lead",
+       "blocks": [
+        {
+         "type": "defs",
+         "items": [
+          ["Bao nhiêu báo động là may rủi?", "BQ1, dồn người: 9.0% số lần xem có báo, may rủi chỉ cho 2.0%. Nghiêng nhẹ: 20.2% so với 11.7%, hơn một nửa, nên lời khuyên cũng nhẹ. BQ3: 24.5% số phút đỏ là báo giả."],
+          ["Ép thì có lợi, hay đội mạnh mới ép?", "So trong cùng trận, cùng đội, cùng khu: lợi thêm 0.75 cú sút trên 100 đường chuyền, hại gần như không đổi. Vẫn là đi cùng nhau, chưa phải nguyên nhân. Xa hơn 26 m thì chưa kết luận, vì hai tập dữ liệu trái nhau."],
+          ["BQ5 hơn gì đếm cú sút?", "Không hơn về độ đúng: 55.7% so với 55.1%, chấm trên cả đợt. Hơn ở chỗ mở ra được từng pha và khu nhận bóng."],
+          ["Trận ví dụ có phải chọn cho đẹp?", "Trận Leicester chọn bằng luật đặt trước. Trận Manchester United chọn sau khi biết kết quả, và trang này ghi rõ như thế."],
+          ["Sao không dùng học máy?", "Người dùng cần biết **vì sao**, và phải mở ra được từng pha. Đếm rồi so với mức chung thì giải thích được trong một câu. Mẫu của từng đội cũng nhỏ."]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "run-it-again",
+     "title": "Run it again yourself",
+     "toc": "Run it again",
+     "blocks": [
+      "Cần Linux, Docker, 4 core, 15 GB RAM, 60 GB đĩa trống. Thử với 50 trận trước: 434 MB, tải trong 12 giây.",
+      {
+       "type": "details",
+       "summary": "The nine commands, from an empty machine to the screens",
+       "blocks": [
+        {
+         "type": "code",
+         "lang": "bash",
+         "text": "cp infra/.env.example infra/.env   # khai hai thư mục dữ liệu, đặt ngoài repo\nmake -C infra download             # đủ bộ, 17 GB; thử nhanh: sample\nmake -C infra build                # dựng hai image\nmake -C infra up P=batch\nmake -C infra check                # nghiệm thu từng dịch vụ\nmake -C infra batch                # gộp file, làm sạch, kiểm, MapReduce\nmake -C infra up P=publish && infra/trino_sync.sh silver\nmake -C infra gold                 # năm câu hỏi, kiểm, công bố\nmake -C infra up P=serve           # mở màn hình ở cổng 8501"
+        }
+       ]
+      },
+      "Đúng thì phải thấy: 13,911,986 dòng, 12 dòng kiểm đều đạt (các luật D1–D9 và D12), 10,555 khoá MapReduce khớp Spark, 35 phép so với DuckDB đều khớp. Phần phát trận nằm trong `stream/README.md`. Ra số khác thì đừng đi tiếp.",
+      "Mã nguồn và tài liệu: [thư mục đồ án](https://github.com/vudat081299/Papers/tree/main/masters-degree/big-data-storage-processing/project). Đọc theo thứ tự [câu hỏi](https://github.com/vudat081299/Papers/blob/main/masters-degree/big-data-storage-processing/project/docs/bq.md), [dữ liệu](https://github.com/vudat081299/Papers/blob/main/masters-degree/big-data-storage-processing/project/docs/eda.md), [kiến trúc](https://github.com/vudat081299/Papers/blob/main/masters-degree/big-data-storage-processing/project/docs/architecture.md), [cách dựng](https://github.com/vudat081299/Papers/blob/main/masters-degree/big-data-storage-processing/project/docs/infra-spec.md), [phép thử](https://github.com/vudat081299/Papers/blob/main/masters-degree/big-data-storage-processing/project/docs/test-matrix.md), [kết quả đo](https://github.com/vudat081299/Papers/blob/main/masters-degree/big-data-storage-processing/project/docs/results.md).",
+      {
+       "type": "details",
+       "summary": "Who does what in the team",
+       "blocks": [
+        {
+         "type": "table",
+         "variants": ["compact", "stack"],
+         "head": ["Role", "Builds", "Owns", "Checked by"],
+         "rows": [
+          ["**Batch owner**", "HDFS, YARN, Spark, MapReduce, Bronze, Silver, công bố Gold", "BQ4 từ đầu tới cuối", "streaming owner"],
+          ["**Streaming owner**", "Kafka, bộ phát lại, Structured Streaming, Cassandra, Trino", "BQ3 từ đầu tới cuối", "batch owner"],
+          ["**Lead**", "khám dữ liệu, luật làm sạch, dashboard, báo cáo", "BQ1, BQ2, BQ5", "cả hai: một người kiểm số, một người kiểm màn hình"]
+         ]
+        },
+        "Hai luật giữ cho nhóm không thành ba đồ án rời: hai người dựng hệ phải **dựng lại được phần của nhau** từ máy sạch, và không ai nộp một dòng mà mình không giải thích được."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "sources",
+     "title": "Sources and licences",
+     "toc": "Sources",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**StatsBomb Open Data**: sự kiện, đội hình, trận, khung hình 360. [github.com/statsbomb/open-data](https://github.com/statsbomb/open-data). Dùng theo điều khoản của StatsBomb, phải ghi nguồn khi công bố. xG là số StatsBomb tính sẵn.",
+        "**SkillCorner Open Data**: dữ liệu vị trí 20 trận A-League 2024/25, giấy phép MIT. [github.com/SkillCorner/opendata](https://github.com/SkillCorner/opendata). Chỉ dùng để thử tải.",
+        "Repo không chứa dữ liệu gốc. Phiên bản dữ liệu được ghim, có mã băm để kiểm.",
+        "Khái niệm nền: [ghi chép cả môn](big-data-storage-processing.html).",
+        "Số trong các hình được tính lại từ kết quả của đồ án mỗi lần kiểm trang. Lời ở các ô “Tự hỏi”, “Nghĩ”, “Nghi” là dựng lại cho dễ theo."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

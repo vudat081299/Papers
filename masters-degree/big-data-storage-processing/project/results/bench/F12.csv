@@ -1,0 +1,12 @@
+test,variant,rep,metric,value,unit,started_at
+F12,–,0,hypothesis,"mất một: QUORUM chạy; mất hai: QUORUM lỗi, ONE vẫn trả lời; bật lại thì ba node UN",text,2026-12-27T17:27:49Z
+F12,mất 1 node,1,read_quorum,80,khoá trên 80,2026-12-27T17:29:47Z
+F12,mất 1 node,1,write_quorum_ok,1,,2026-12-27T17:29:47Z
+F12,mất 2 node,1,read_quorum,0,khoá trên 80,2026-12-27T17:29:47Z
+F12,mất 2 node,1,read_quorum_error,Unavailable,,2026-12-27T17:29:47Z
+F12,mất 2 node,1,read_one,80,khoá trên 80,2026-12-27T17:29:47Z
+F12,mất 2 node,1,write_quorum_ok,0,,2026-12-27T17:29:47Z
+F12,mất 2 node,1,write_quorum_error,Unavailable,,2026-12-27T17:29:47Z
+F12,mất 2 node,1,write_one_ok,1,,2026-12-27T17:29:47Z
+F12,bật lại,1,seconds_to_3_UN,10.8,giây,2026-12-27T17:29:47Z
+F12,–,0,verdict,ĐẠT,đúng như giả thuyết; ba node UN,2026-12-27T17:29:47Z

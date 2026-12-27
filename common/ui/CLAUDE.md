@@ -38,6 +38,7 @@ Lệnh trong tài liệu của kit chạy từ gốc repo.
 ## Hình
 
 - Mỗi hình chỉ một màu điểm (màu nhấn), dành cho thứ đang nói tới. Phần còn lại dùng thang xanh ngọc và xám.
+- Màu luôn đi kèm chữ, dấu hoặc nét; không phân biệt chỉ bằng màu.
 - Chuẩn về màu, nét, độ chi tiết: các hình thu nhỏ trong `kit.html`. Hình thật phải giống hình thu nhỏ của nó.
 - Mọi con số trong hình tính thật, và hình làm đúng điều lời văn hứa.
 - Hình ở giá trị mặc định chiếm ít nhất nửa khung, và vẫn vừa khung ở giá trị lớn nhất của thanh trượt.

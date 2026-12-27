@@ -1,0 +1,12 @@
+test,variant,rep,metric,value,unit,started_at
+F5,–,0,hypothesis,"ghi bị từ chối: producer chờ hoặc báo lỗi; broker về thì gửi tiếp, 0 lệch",text,2026-12-27T16:48:51Z
+F5,"mất kafka2, kafka3",1,producer_errors,0,tin,2026-12-27T16:48:51Z
+F5,"mất kafka2, kafka3",1,max_ack_wait,36.55,"giây, tin chờ xác nhận lâu nhất",2026-12-27T16:48:51Z
+F5,"mất kafka2, kafka3",1,teams_off,0,đội-trận,2026-12-27T16:48:51Z
+F5,"mất kafka2, kafka3",1,bq3_same,82,trên 82 phút,2026-12-27T16:48:51Z
+F5,"mất kafka2, kafka3",1,missing_events,0,sự kiện,2026-12-27T16:48:51Z
+F5,"mất kafka2, kafka3",1,batch_max,33.089,giây,2026-12-27T16:48:51Z
+F5,"mất kafka2, kafka3",1,isr_back_to_3,16.9,giây sau khi bật lại,2026-12-27T16:48:51Z
+F5,"mất kafka2, kafka3",1,speed_app_alive,1,0/1,2026-12-27T16:48:51Z
+F5,"mất kafka2, kafka3",1,speed_app_attempts,1,lần,2026-12-27T16:48:51Z
+F5,–,0,verdict,ĐẠT,producer phải chờ; sau đó 0 lệch,2026-12-27T16:48:51Z

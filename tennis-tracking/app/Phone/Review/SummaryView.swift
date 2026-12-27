@@ -85,7 +85,7 @@ struct SummaryView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(kind.title) · \(tally[kind] ?? 0) cú").font(.subheadline.weight(.semibold)).foregroundStyle(Color.primary)
-                            Text(swingText(kind)).font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.leading)
+                            Text(swingText(kind)).font(.subheadline).foregroundStyle(Color.secondary).multilineTextAlignment(.leading)
                         }
                         .frame(maxWidth: .infinity, minHeight: Theme.minTouch, alignment: .leading)
                         .contentShape(Rectangle())

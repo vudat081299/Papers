@@ -1,7 +1,7 @@
 import Foundation
 
 enum Format {
-    private static let vietnamese = Locale(identifier: "vi_VN")
+    static let vietnamese = Locale(identifier: "vi_VN")
 
     static func day(_ date: Date) -> String {
         let formatter = DateFormatter()

@@ -1,13 +1,13 @@
-"""Hình của dashboard, cùng ngôn ngữ với pages/football-data-platform.html: sân dọc, đối thủ tấn công lên trên, cánh trái ở bên trái;
+"""Hình của dashboard, cùng ngôn ngữ với masters-degree/big-data-storage-processing/football-data-platform.html: sân dọc, đối thủ tấn công lên trên, cánh trái ở bên trái;
 xanh ngọc là dữ liệu, cam chỉ cho thứ cần hành động, vạch đứt là mức chung. Hàm nào cũng nhận bảng của data.py và trả về một figure."""
 import plotly.graph_objects as go
 
 M = 0.875  # một đơn vị dọc sân của StatsBomb, tính bằng mét
 EDGE = {"BQ1": [0, 18, 30, 50, 62, 80], "BQ4": [0, 18, 36, 44, 80]}  # BQ4: mọi quả lật về cờ góc trái; ô thứ năm "ngoài vòng cấm" không vẽ
 MID = {"BQ1": [9, 24, 40, 56, 71], "BQ4": [9, 27, 40, 55]}
-LIGHT = dict(ink="#0b0f0c", ink3="#5a655f", data="#a4dfc2", strong="#10936a", hot="#f08066", hotline="#dd5535", soft="#fdece6", mute="#c3cec8", axis="#a3b0a9", grid="#e7eeea", card="#ffffff", yellow="#edbd5c",
+LIGHT = dict(ink="#0b0f0c", ink3="#5a655f", data="#a4dfc2", strong="#10936a", hot="#f08066", hotline="#dd5535", soft="#fdece6", maybe="#f9cdbf", mute="#c3cec8", axis="#a3b0a9", grid="#e7eeea", card="#ffffff", yellow="#edbd5c",
              scale=["#ffffff", "#e0f4e9", "#a4dfc2", "#4dbd8c", "#10936a", "#0a5a44"])
-DARK = dict(ink="#eef2ed", ink3="#8d9891", data="#22614a", strong="#50d9a8", hot="#ff9576", hotline="#f58464", soft="#3b241d", mute="#45534c", axis="#55655d", grid="#202a25", card="#1b2420", yellow="#edbd5c",
+DARK = dict(ink="#eef2ed", ink3="#8d9891", data="#22614a", strong="#50d9a8", hot="#ff9576", hotline="#f58464", soft="#3b241d", maybe="#7d4a3b", mute="#45534c", axis="#55655d", grid="#202a25", card="#1b2420", yellow="#edbd5c",
             scale=["#1b2420", "#153025", "#22614a", "#30a078", "#50d9a8", "#bcf7de"])
 
 
@@ -73,7 +73,7 @@ def press(c, d):
     """BQ2: mỗi cột một dải khoảng 9 m, tính từ khung thành đối thủ."""
     f = base(c, 330, [-.5, 7.5], [-.6, 3.4])
     f.add_shape(type="rect", x0=-.5, x1=1.5, y0=-.6, y1=3.4, fillcolor=c["soft"], line_width=0, layer="below")
-    f.add_trace(go.Bar(x=d.zone, y=d.net, width=.62, marker_color=[c["hot"] if z < 3 else c["mute"] for z in d.zone], error_y=dict(type="data", array=d.hi - d.net, arrayminus=d.net - d.lo, color=c["ink"], thickness=1.5, width=5),
+    f.add_trace(go.Bar(x=d.zone, y=d.net, width=.62, marker=dict(color=[c["hot"] if z < 2 else c["maybe"] if z == 2 else c["mute"] for z in d.zone], line_width=0), error_y=dict(type="data", array=d.hi - d.net, arrayminus=d.net - d.lo, color=c["ink"], thickness=1.5, width=5),
                        hovertemplate="thêm %{y:.1f} cú sút<extra></extra>"))
     f.add_shape(type="line", x0=-.5, x1=7.5, y0=0, y1=0, line=dict(color=c["ink"], width=1.75))
     for x, t, w in ((.5, "<b>lợi rõ</b>", c["ink"]), (2, "chưa chắc", c["ink3"]), (4.5, "chưa thấy lợi", c["ink3"]), (7, "sát gôn ta", c["ink3"])):
@@ -131,8 +131,8 @@ def plays(c, d, sel=None, live=False):
     return f
 
 
-def tilt(c, d, now, us, them):
-    """BQ3: cột là 5 phút qua, đường là 15 phút qua; trên vạch giữa là đối thủ lấn sân."""
+def tilt(c, d, now, us, them, goals=None):
+    """BQ3: cột là 5 phút qua, đường là 15 phút qua; trên vạch giữa là đối thủ lấn sân. goals: bảng minute home (data.goals), chỉ vẽ bàn tới phút now."""
     d = d[d.minute <= now]
     f = base(c, 420, [.2, 91], [-52, 52], bargap=.15)
     f.update_layout(margin=dict(l=4, r=4, t=4, b=28))
@@ -149,14 +149,14 @@ def tilt(c, d, now, us, them):
         f.add_annotation(x=24, y=y + 2.6, xanchor="left", text=t, showarrow=False, font=dict(size=12, color=c["ink3"]))
     f.add_annotation(x=1, y=49, xanchor="left", text=f"<b>↑ {them} lấn sân</b>", showarrow=False)
     f.add_annotation(x=1, y=-49, xanchor="left", text=f"<b>↓ {us} lấn sân</b>", showarrow=False)
-    if "own_goals" in d:
-        n = [0, 0]
-        for r in d.itertuples():
-            step = (r.own_goals, r.opp_goals)
-            if sum(step):
-                n = [n[0] + r.own_goals, n[1] + r.opp_goals]
-                f.add_shape(type="line", x0=r.minute, x1=r.minute, y0=0, y1=36, line=dict(color=c["ink"] if r.opp_goals else c["axis"], width=1.5, dash="2px,3px"))
-                f.add_annotation(x=r.minute, y=40, text=f"<b>{n[0]}–{n[1]}</b>", showarrow=False, font=dict(color=c["ink"] if r.opp_goals else c["ink3"]))
+    n, at = [0, 0], -9
+    for r in ([] if goals is None else goals[goals.minute <= now].itertuples()):
+        n[1 - r.home] += 1
+        col = c["ink3"] if r.home else c["ink"]
+        up = 5 if r.minute - at < 4 else 0  # hai bàn sát nhau: nhãn sau nhích lên
+        f.add_shape(type="line", x0=r.minute, x1=r.minute, y0=0, y1=36, line=dict(color=col, width=1.75, dash="2px,3px"))
+        f.add_annotation(x=r.minute, y=40 + up, text=f"<b>{n[0]}–{n[1]}</b>", showarrow=False, font=dict(color=col))
+        at = r.minute if not up else -9
     f.update_xaxes(visible=True, tickvals=[1, 15, 30, 45, 60, 75, 90], ticktext=[f"{m}'" for m in (1, 15, 30, 45, 60, 75, 90)], showgrid=False, zeroline=False)
     return f
 

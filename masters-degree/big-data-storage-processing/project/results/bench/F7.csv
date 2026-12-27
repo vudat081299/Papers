@@ -1,0 +1,23 @@
+test,variant,rep,metric,value,unit,started_at
+F7,–,0,hypothesis,"YARN tự mở driver mới ở máy khác, 0 lệch",text,2026-12-27T16:54:41Z
+F7,mất máy có driver,1,driver_host,worker2,máy,2026-12-27T16:54:47Z
+F7,mất máy có driver,1,new_driver_host,worker3,máy,2026-12-27T16:54:47Z
+F7,mất máy có driver,1,seconds_to_attempt_2,68.407,giây,2026-12-27T16:54:47Z
+F7,mất máy có driver,1,seconds_to_first_batch,96.499,giây,2026-12-27T16:54:47Z
+F7,mất máy có driver,1,seconds_to_correct,95.455,giây,2026-12-27T16:54:47Z
+F7,mất máy có driver,1,replay_end_after_kill,84.459,giây,2026-12-27T16:54:47Z
+F7,mất máy có driver,1,producer_errors,0,tin,2026-12-27T16:54:47Z
+F7,mất máy có driver,1,teams_off,0,đội-trận,2026-12-27T16:54:47Z
+F7,mất máy có driver,1,bq3_same,82,trên 82 phút,2026-12-27T16:54:47Z
+F7,mất máy có driver,1,correct,1,0/1,2026-12-27T16:54:47Z
+F7,mất máy có driver,2,driver_host,worker3,máy,2026-12-27T16:58:29Z
+F7,mất máy có driver,2,new_driver_host,worker1,máy,2026-12-27T16:58:29Z
+F7,mất máy có driver,2,seconds_to_attempt_2,83.472,giây,2026-12-27T16:58:29Z
+F7,mất máy có driver,2,seconds_to_first_batch,108.367,giây,2026-12-27T16:58:29Z
+F7,mất máy có driver,2,seconds_to_correct,108.445,giây,2026-12-27T16:58:29Z
+F7,mất máy có driver,2,replay_end_after_kill,84.436,giây,2026-12-27T16:58:29Z
+F7,mất máy có driver,2,producer_errors,0,tin,2026-12-27T16:58:29Z
+F7,mất máy có driver,2,teams_off,0,đội-trận,2026-12-27T16:58:29Z
+F7,mất máy có driver,2,bq3_same,82,trên 82 phút,2026-12-27T16:58:29Z
+F7,mất máy có driver,2,correct,1,0/1,2026-12-27T16:58:29Z
+F7,–,0,verdict,ĐẠT,"driver mới ở máy khác, 0 lệch",2026-12-27T16:58:29Z

@@ -197,7 +197,7 @@ def during():
         top = st.container()
         now = last if s["replay_id"] else st.slider("Xem tới phút", 5, last, 81 if last >= 81 else last)
         r = d[d.minute <= now].iloc[-1]
-        n = S.score(s) if "own_goals" not in d else (int(d.own_goals[d.minute <= now].sum()), int(d.opp_goals[d.minute <= now].sum()))
+        n, g = S.score(s, now), S.goals(s)
         with top:
             st.title(f"{f.home} {n[0]}–{n[1]} {f.away}", anchor=False)
             them, sig = (f.away, int(r.signal)) if (r.r5 or 0) > 0 else (f.home, int(r.signal))
@@ -209,9 +209,9 @@ def during():
                 st.info(f"**Phút {now}: chưa đủ 15 phút để kết luận.** Đầu mỗi hiệp công cụ chưa nói được gì, kể cả khi có bàn thua.", icon=":material/hourglass_empty:")
             else:
                 st.success(f"**Phút {now}: giữ nguyên.** Không bên nào lấn sân hơn hẳn mức thường của hai đội này.", icon=":material/check_circle:")
-            st.plotly_chart(ch.tilt(C, d, now, f.home, f.away), width="stretch", config=PLOT, theme=None, key="tilt")
+            st.plotly_chart(ch.tilt(C, d, now, f.home, f.away, g), width="stretch", config=PLOT, theme=None, key="tilt")
             st.caption("Cột: 5 phút qua. Đường liền: 15 phút qua. Cao hay thấp là số đường chuyền ở 35 m cuối sân, so với mức thường của chính hai đội này."
-                       + (" Vạch chấm: bàn thắng." if "own_goals" in d else ""))
+                       + (" Vạch chấm: bàn thắng, tỷ số nhà–khách; đậm là bàn của " + f.away + "." if g is not None and len(g) else ""))
         e = S.live_plays(s, now)
         if e is None:
             st.caption("Bản lưu chỉ giữ từng đường chuyền của lúc báo đỏ: kéo tới phút 81." if S.name == "csv" else "Trận đã đá không giữ từng đường chuyền theo phút.")
