@@ -24,8 +24,11 @@ Demo: [kit.html#setup](kit.html#setup)
 - Đặt `kit.js` trong `<head>`, không `defer`: file nhỏ, chỉ áp theme đã lưu rồi chờ DOM. Có `defer` vẫn chạy, chỉ có thể chớp màu
   khi người dùng đã chọn theme khác hệ điều hành.
 - Đưa kit sang repo khác: chép nguyên thư mục này, đặt ở đâu cũng được. `kit.html`, `kits/` và công cụ trong `tools/` (cần Node, Playwright) chạy ngay. Phải sửa:
-  link về trang chủ (`../../index.html`, `../../../index.html`) trong các trang mẫu, tên site và đường dẫn trong `templates/`, `data-k-md-source` trong `kit-reference.html`, đường `common/ui/` trong tài liệu nếu đặt chỗ khác,
-  tên file luật trong dòng "Đọc:" của `tools/lint.cjs` (luật nội dung và cách dựng trang do repo chứa kit tự viết).
+  - link về trang chủ (`../../index.html`, `../../../index.html`) trong các trang mẫu
+  - tên site và đường dẫn trong `templates/`
+  - `data-k-md-source` trong `kit-reference.html`
+  - tên file luật trong dòng "Đọc:" của `tools/lint.cjs`: luật nội dung và cách dựng trang do repo chứa kit tự viết
+  - đường `common/ui/` trong tài liệu, nếu đặt chỗ khác
 - Không dùng đường dẫn tuyệt đối `/…`: site có thể nằm trong một thư mục con (GitHub Pages: `/<tên repo>/`).
 - Chạy ở máy: `python3 -m http.server` ở gốc repo, mở `http://localhost:8000/`. Trang có `data-k-content` (nội dung ở JSON) cần HTTP;
   trang không có thì `file://` cũng chạy (module là script thường).

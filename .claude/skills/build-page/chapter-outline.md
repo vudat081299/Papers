@@ -1,6 +1,7 @@
 # Khuôn một chương
 
-Các phần của một chương theo thứ tự, và khối JSON của từng phần. Page lẻ chỉ lấy phần cần.
+Các phần của một chương dạy khái niệm theo thứ tự, và khối JSON của từng phần. Mẫu: `llm-foundations/data/06-transformer.json`.
+Page lẻ chỉ lấy phần cần. Khoá chia mục theo cách riêng thì theo khoá ấy.
 Cách viết một khối: `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md`.
 
 | Phần | Khối | Viết gì |
@@ -25,9 +26,8 @@ Dùng ở phần nào cũng được:
   - `caption`: cách dùng, `**Để ý:**` điều cần nhận ra, giới hạn của hình.
   - `alt`: hình nói gì, viết thành chữ.
 - Tính tay nhiều bước: `tabs`, mỗi tab một bước. Bảng tĩnh đi kèm: `table`, `sheet: true`, `variants: ["compact"]`.
-- Thuật ngữ: `[[Term]]` ở lần đầu trong hero, TL;DR, mỗi section, mỗi `details`, mỗi caption của hình. Không đặt trong code, công thức, nút, tiêu đề.
 
-Tên chuẩn của các mục, giống nhau ở mọi trang trừ trang tóm tắt sách (trong ngoặc là `toc`):
+Trang có các mục này thì đặt tên như sau (trong ngoặc là `toc`):
 
 - `Intuition: …` (`Intuition`)
 - `How it works, step by step` (`How it works`)

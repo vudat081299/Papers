@@ -4,9 +4,9 @@ Các bước làm. Luật: `CLAUDE.md`, `fields/CLAUDE.md`. Lệnh chạy từ g
 
 ## Sửa component có sẵn
 
-1. Tìm file của nó: cột File của `CATALOG.md`. Đọc mục README của nó.
-2. Đổi HTML hay API thì sửa cả README và ô mẫu trong `kit.html`.
-3. Kiểm theo mục Xong khi.
+1. Đọc mục README của nó; tiêu đề mục ghi đủ file css, js: `grep -n '#<neo>' common/ui/README.md`, neo ở cột README của `CATALOG.md`. File của hàm `V.…`: `grep -n '#viz-helpers' common/ui/README.md`.
+2. Đổi HTML hay API thì sửa cả README và ô mẫu trong `kit.html`. Component có khối JSON thì sửa cả `js/components/content.js` và `CONTENT-SCHEMA.md`.
+3. Chạy `node common/ui/tools/kit-catalog.cjs`, rồi kiểm theo mục Xong khi.
 
 ## Thêm component chung
 

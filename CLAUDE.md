@@ -13,7 +13,7 @@ Bốn luật gốc (luật 1–3 không áp cho trang cũ ở mục Phần độ
 
 | Đường dẫn | Loại | Là gì |
 |---|---|---|
-| `index.html` + `data/collection.js` | trang chủ | danh mục page theo mục, tìm kiếm, phím tắt |
+| `index.html` + `data/` | trang chủ | `collection.js`: danh mục page; `hub.json`: chữ đầu trang |
 | `common/ui/` | UI Kit | thư viện giao diện dùng chung, chép sang repo khác được: component, khuôn trang, trang mẫu, công cụ |
 | `llm-foundations/` | page nhiều file | khoá LLM Foundations |
 | `english/` | page nhiều file | khoá tiếng Anh học thuật và Sentence bank |

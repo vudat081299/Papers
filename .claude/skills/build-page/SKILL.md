@@ -11,7 +11,7 @@ description: >-
 
 # Dựng, sửa một trang
 
-Lệnh chạy và đường dẫn tính từ gốc repo. Trang nằm trong thư mục có `CLAUDE.md` riêng thì đọc cả file ấy.
+Lệnh chạy và đường dẫn tính từ gốc repo.
 
 ## Việc nào đọc gì
 
@@ -24,8 +24,6 @@ Lệnh chạy và đường dẫn tính từ gốc repo. Trang nằm trong thư 
 | Thêm, sửa hình tương tác | `common/ui/CLAUDE.md`, `common/ui/FIGURE-GUIDE.md` | mục Xong khi |
 | Sửa khung: thanh trên, mục lục, chân trang | `common/ui/CLAUDE.md`; `grep -n '#shell' common/ui/README.md` | mục Xong khi |
 | Thêm page, thêm chương | `common/ui/CLAUDE.md`, `chapter-outline.md` cạnh file này; khối và hình: như các dòng trên | mục Xong khi |
-
-`grep` ra số dòng; đọc từ dòng ấy tới hết mục.
 
 ## Content tách khỏi code
 
@@ -49,7 +47,7 @@ Lệnh chạy và đường dẫn tính từ gốc repo. Trang nằm trong thư 
 - Nhãn của thanh trượt, ô chọn và số đọc ra (readout) được viết tiếng Việt khi nói về tình huống trong bài. Mẫu: `pages/probability-statistics.html`.
 - `toc` (chữ trong mục lục) giống tiêu đề, hoặc là bản ngắn của tiêu đề.
 - Tên khái niệm giữ tiếng Anh ở mọi chỗ: neuron, vector, token, weight… (không "nơ-ron", "véc-tơ").
-- Lần đầu một khái niệm xuất hiện trong mục thì bọc `[[Term]]` để có tooltip tiếng Việt.
+- Bọc `[[Term]]` để có tooltip tiếng Việt: ở lần đầu trong hero, TL;DR, mỗi section, mỗi `details`, mỗi caption của hình. Không bọc trong code, công thức, nút, tiêu đề.
 - Cụm tiếng Anh dài trong thân tiếng Việt: bọc `{en|…}`.
 - Số: dấu chấm thập phân, dấu phẩy ngăn hàng nghìn (0.823, 617,558,016).
 
@@ -75,8 +73,9 @@ Page một file:
 | Đường dẫn | Là gì |
 |---|---|
 | `pages/<tên>.html` | khung |
-| `pages/data/<tên>.json` | nội dung |
+| `pages/data/<tên>.json` | nội dung; dài quá thì tách thêm `<tên>-<phần>.json` |
 | `pages/js/<tên>-<hình>.js` | một hình một file, nếu có hình |
+| `pages/tools/verify-<tên>.py` | tính lại các số trên trang, khi trang có số tính ra được; `tools/check.cjs` tự chạy nó |
 | `pages/css/<tên>.css` | hiếm: kiểu chỉ trang này cần, kit không có |
 
 - Page nhiều file (có chương, công cụ riêng): một thư mục ở gốc, mẫu là `llm-foundations/`. Phải có `README.md`, `CLAUDE.md`, `HANDOFF.md`, và một dòng ở mục Bản đồ của `CLAUDE.md` gốc.
@@ -87,10 +86,10 @@ Page một file:
 
 Cho page mới, chương mới:
 
-1. Chép khuôn từ `common/ui/templates/`, làm theo ghi chú đầu file: `page.html` cho page, `chapter.html` cho chương, `chapter.json` cho nội dung.
-2. Viết nội dung vào JSON theo `chapter-outline.md`.
+1. Chép khuôn từ `common/ui/templates/`, làm theo ghi chú đầu file: `page.html` cho page, `chapter.html` cho chương, `chapter.json` cho nội dung. Khoá đã có chương thì chép khung HTML của một chương trong khoá ấy, không dùng `chapter.html`.
+2. Viết nội dung vào JSON theo `chapter-outline.md`; `chapter.json` chỉ là ví dụ rút gọn.
 3. Vẽ hình theo `common/ui/FIGURE-GUIDE.md`.
-4. Page mới: thêm mục vào `data/collection.js`. Chương mới: thêm vào `course.js` của khoá.
+4. Page mới: thêm mục vào `data/collection.js`. Chương mới: thêm vào `course.js` của khoá (`grep -n '#course-data' common/ui/README.md`).
 5. Kiểm theo mục Xong khi.
 
 ## Xong khi
