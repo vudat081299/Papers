@@ -78,7 +78,7 @@
           {"title": "[Súng, vi trùng và thép](#diamond)", "text": "Hàng nghìn năm: cây, thú hoang, hình dáng lục địa; nguyên nhân gần và nguyên nhân sâu."},
           {"title": "[Tại sao các quốc gia thất bại](#acemoglu)", "text": "Vài thế kỷ: luật chơi và ai được đặt luật; cãi thẳng với Diamond."},
           {
-           "title": "[Experimentation & Causal Inference, chặng 5](https://vudat081299.github.io/pages/experimentation-causal-inference.html#act5)",
+           "title": "[Confounding, Randomization](probability-statistics.html#confounding)",
            "text": "Khi nào một phép so không ai tung đồng xu chọn, như hai nửa Nogales, đáng tin."
           }
          ]
@@ -1559,7 +1559,7 @@
               "**Khi cân nhắc học gì, học tới đâu ở bậc thạc sĩ:** Hỏi việc mình nhắm có ngưỡng bằng cứng không (giảng dạy đại học, một số vị trí nhà nước). Có thì tấm bằng là vé vào cửa: lấy cho xong, đừng tối ưu điểm. Không (khoa học dữ liệu ở công ty), nhà tuyển dụng sớm thấy năng lực thật, nên dồn công vào thứ kiểm được: luận văn có code, dữ liệu và kết quả chạy lại được, để công khai.",
               "**Khi thiết kế khảo sát cho luận văn:** Câu “vì sao bạn dùng X” thu được lời của người phát ngôn. Ghép mỗi câu hỏi động cơ với một biến hành vi (log, giao dịch, thời gian dùng) và báo cáo chỗ hai bên lệch nhau: chỗ lệch là kết quả, không phải nhiễu.",
               "**Khi làm sản phẩm ở môn Khởi nghiệp số:** Người dùng nói muốn “học”, “khoẻ”, “tiết kiệm”; xem họ quay lại vì gì (chuỗi ngày, bảng xếp hạng, chia sẻ). Đặt lý do chính thức trên bề mặt, động cơ thật trong vòng lặp giữ chân. Đừng dùng phỏng vấn để đo ý định trả tiền.",
-              "**Khi đọc một kết quả “không có ý nghĩa thống kê”:** Đọc như RAND và Oregon ở dưới: khoảng tin cậy đã loại được một hiệu ứng đáng kể chưa, và hiệu ứng có dồn vào một nhóm con không. Cỡ mẫu và power: [Thử nghiệm và suy luận nhân quả, mục 2.3](https://vudat081299.github.io/pages/experimentation-causal-inference.html#s-power).",
+              "**Khi đọc một kết quả “không có ý nghĩa thống kê”:** Đọc như RAND và Oregon ở dưới: khoảng tin cậy đã loại được một hiệu ứng đáng kể chưa, và hiệu ứng có dồn vào một nhóm con không. Cỡ mẫu và power: [Statistical Power](probability-statistics.html#statistical-power).",
               "**Khi giải thích lựa chọn của chính mình:** Viết lý do chọn đề tài hay chỗ làm ra giấy, rồi liệt kê việc mình đã làm mà lý do ấy không giải thích, chẳng hạn nói chọn vì thích mà lại chọn đề tài nghe hay nhất khi kể với bạn. Không cần dẹp động cơ ẩn; chỉ cần đừng để nó quyết thay."
              ]
             }
@@ -1899,7 +1899,7 @@
           "rows": [["Nói 70%, chuyện xảy ra", "0.09", "0.18"], ["Nói 70%, chuyện không xảy ra", "0.49", "0.98"], ["Nói 50% mọi lần", "0.25", "0.5"], ["Nói chắc 100%, và trượt", "1", "2"]],
           "caption": "Cùng một thước, hai thang"
          },
-         "Bản 0–1 chính là sai số bình phương trung bình (MSE) giữa xác suất và nhãn 0/1, khác log-loss ở chỗ có trần ([hai đường phạt cạnh nhau](https://vudat081299.github.io/pages/machine-learning.html#s-logistic)). Điểm Brier gộp hai phẩm chất: **hiệu chỉnh** (những lần nói 70% có xảy ra chừng 70% không; [bài tập ở mục Galef](#galef-lab)) và **độ phân giải** (tức dám nói số xa 50% khi có lý do, để tách chuyện sắp xảy ra khỏi chuyện không)."
+         "Bản 0–1 chính là sai số bình phương trung bình (MSE) giữa xác suất và nhãn 0/1, khác log-loss ở chỗ có trần (log-loss ở mục [Logistic Regression](probability-statistics.html#logistic-regression)). Điểm Brier gộp hai phẩm chất: **hiệu chỉnh** (những lần nói 70% có xảy ra chừng 70% không; [bài tập ở mục Galef](#galef-lab)) và **độ phân giải** (tức dám nói số xa 50% khi có lý do, để tách chuyện sắp xảy ra khỏi chuyện không)."
         ],
         "slots": [
          [
@@ -2334,7 +2334,7 @@
              "type": "ul",
              "items": [
               "**Viết phần thảo luận luận văn, diễn giải giá trị SHAP:** “Biến X quan trọng vì khách trẻ nhạy giá”: nếu X ngược dấu, bạn có viết được câu chuyện khác trơn tru như thế không? Có thì ghi nó là giả thuyết kèm một phép thử riêng.",
-              "**Chọn hướng đề tài:** Đề tài chỉ cần dự đoán tốt trong điều kiện cũ thì quy tắc học từ dữ liệu là đủ. Đề tài phải trả lời “vì sao” hoặc phải đúng khi điều kiện đổi thì cần cơ chế: xem [DAG và cơ chế](https://vudat081299.github.io/pages/experimentation-causal-inference.html#s-dag).",
+              "**Chọn hướng đề tài:** Đề tài chỉ cần dự đoán tốt trong điều kiện cũ thì quy tắc học từ dữ liệu là đủ. Đề tài phải trả lời “vì sao” hoặc phải đúng khi điều kiện đổi thì cần cơ chế. Bước đầu là nhận ra [biến gây nhiễu](probability-statistics.html#confounding).",
               "**Nghe lời đoán “AI sẽ thay hết data scientist trong năm năm”:** Đó là dự đoán từ một giải thích, hay tiên tri bỏ qua tri thức và công việc mới sẽ ra đời? Chọn học gì theo điều bạn giải thích được.",
               "**Nhóm giằng co giữa hai phương án:** Đừng trộn mỗi bên một nửa. Chọn một, ghi trước dấu hiệu nào nghĩa là nó thất bại, chạy thử, rồi học từ kết quả."
              ]
@@ -2831,7 +2831,7 @@
              "items": [
               "Cái gì trực tiếp gây ra kết cục?",
               "Hỏi tiếp một bậc: vì sao cái đó có ở phía này mà không có ở phía kia? “Phố ngập vì mưa to” là tầng gần; cùng lượng mưa ấy, vì sao mười năm trước không ngập? Ao hồ bị lấp, cống không theo kịp, hay mưa lớn dày hơn: mỗi giả thuyết đòi một loại bằng chứng khác.",
-              "Thử đổi chỗ: đặt cùng những người ấy vào hoàn cảnh kia, kết cục có đổi không? Diamond gọi đó là thí nghiệm tự nhiên của lịch sử; trang [{en|Experimentation & Causal Inference}](https://vudat081299.github.io/pages/experimentation-causal-inference.html#act5) dạy khi nào phép so ấy đáng tin.",
+              "Thử đổi chỗ: đặt cùng những người ấy vào hoàn cảnh kia, kết cục có đổi không? Diamond gọi đó là thí nghiệm tự nhiên của lịch sử; phép so ấy chỉ đáng tin khi hai bên không khác nhau sẵn ở [một biến gây nhiễu](probability-statistics.html#confounding).",
               "Coi chừng tầng quá sâu: “vì địa lý” giải thích được chuyện ở thang lục địa và hàng vạn năm, nhưng gần như im lặng trước hai nước sát vách hôm nay một giàu một nghèo."
              ]
             }

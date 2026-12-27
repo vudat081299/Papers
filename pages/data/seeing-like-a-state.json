@@ -165,7 +165,7 @@
            [
             "Làng Novoselok, Nga, trước cải cách ruộng đất Stolypin đầu thế kỷ 20. Mỗi hộ có tới 10–15 mảnh ruộng rải khắp mọi vùng sinh thái của làng; Scott gọi đó là “một mẫu đại diện” các vùng đất và vi khí hậu. Cách chia ấy rải rủi ro của từng hộ. Đất được chia lại khi hộ đông lên hay ít đi. Người đo địa chính nhìn vào thì chóng mặt; giấc mơ của quan chức là gom thành trang trại liền khối, mỗi hộ một chủ, một sổ.",
             "Thuế cửa ra vào và cửa sổ ở Pháp, đặt thời Đốc chính (1795–1799), tới 1917 mới bỏ. Người đặt thuế đoán số cửa tỉ lệ với cỡ nhà, nên nhân viên thuế chỉ cần đứng ngoài đường mà đếm. Dân xây và sửa nhà cho ít lỗ cửa nhất. Theo Scott, hậu quả với sức khoẻ nông dân kéo dài hơn một thế kỷ.",
-            "Scott gọi đây là “nguyên lý Heisenberg của thuế” (đo một vật là làm nó đổi, như trong vật lý lượng tử). Đây là cùng một hiện tượng với luật Goodhart, đã giảng ở [trang thực nghiệm và suy luận nhân quả](https://vudat081299.github.io/pages/experimentation-causal-inference.html#s-oec)."
+            "Scott gọi đây là “nguyên lý Heisenberg của thuế” (đo một vật là làm nó đổi, như trong vật lý lượng tử). Đây là cùng một hiện tượng với luật Goodhart: khi một thước đo thành mục tiêu, nó thôi là thước đo tốt."
            ]
           ],
           [
@@ -775,7 +775,7 @@
         "**Bản gốc: Seeing Like a State — James C. Scott, Yale University Press, 1998, 445 trang**\nĐọc bản đầy đủ khi cần chi tiết lịch sử của tập thể hoá và Tanzania, hoặc phần Lenin và Luxemburg. Thân sách hết ở tr. 357; phần còn lại là chú thích.",
         "**The Modernist City: An Anthropological Critique of Brasília — James Holston, 1989**\nNguồn chính của chương Brasília, có ảnh và phỏng vấn cư dân.",
         "**{en|The Death and Life of Great American Cities} — Jane Jacobs, 1961**\nPhản đề đầy đủ của quy hoạch hiện đại cao: phố dùng lẫn, mắt trên phố.",
-        "**Trên site: [luật Goodhart](https://vudat081299.github.io/pages/experimentation-causal-inference.html#s-oec) · [Acemoglu và Robinson](books-in-brief.html#acemoglu) · [Tetlock: nhím và cáo](books-in-brief.html#tetlock)**\nGoodhart là mục 2 nói theo ngôn ngữ chỉ số. Acemoglu nói thể chế bòn rút làm nước nghèo; Scott thêm rằng thể chế tốt vẫn hỏng vì tầm nhìn đơn giản hoá. Con nhím một ý lớn của Tetlock là tư duy hiện đại cao."
+        "**Trên site: [luật Goodhart](the-art-of-doing-science-and-engineering.html#viz-scale) · [Acemoglu và Robinson](books-in-brief.html#acemoglu) · [Tetlock: nhím và cáo](books-in-brief.html#tetlock)**\nGoodhart là mục 2 nói theo ngôn ngữ chỉ số. Acemoglu nói thể chế bòn rút làm nước nghèo; Scott thêm rằng thể chế tốt vẫn hỏng vì tầm nhìn đơn giản hoá. Con nhím một ý lớn của Tetlock là tư duy hiện đại cao."
        ]},
       {"type": "details", "summary": "Ba hướng phản biện và sách đọc thêm",
        "blocks": [

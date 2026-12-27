@@ -840,7 +840,7 @@
           "**Cách đo tạo ra hình dạng.** Điểm IQ có phân phối chuẩn vì đề được hiệu chỉnh cho ra như thế. Người ra đề biết lớp thì tạo được gần như mọi phân phối điểm."
          ]
         },
-        "Luật Goodhart nói cùng điều theo cách khác: khi thước đo thành mục tiêu, nó thôi là thước đo tốt ([trang thí nghiệm](https://vudat081299.github.io/pages/experimentation-causal-inference.html#s-oec) có cách chọn chỉ số bảo vệ)."
+        "Luật Goodhart nói cùng điều theo cách khác: khi thước đo thành mục tiêu, nó thôi là thước đo tốt."
        ]
       },
       {
@@ -1000,7 +1000,7 @@
       {
        "type": "details", "summary": "Bốn kết quả, kèm phép tính",
        "blocks": [
-        "Bốn kết quả, mỗi cái chỉ cần định lý Pythagoras và tích vô hướng ([ôn lại ở đây](https://vudat081299.github.io/pages/mathematics-for-machine-learning.html#s-dot)):",
+        "Bốn kết quả, mỗi cái chỉ cần định lý Pythagoras và tích vô hướng:",
         {
          "type": "ul",
          "items": [
