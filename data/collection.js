@@ -31,8 +31,6 @@ window.HUB = {
     pages: [
       { href: 'pages/epl-data-thinking.html', title: 'Inside a Data Scientist\'s Head', thumb: 'units',
         hint: 'Mở file 85 cột, bôi đỏ cột sai, sửa, rồi mới tính' },
-      { href: 'pages/rubik-playground.html', title: 'Rubik Greedy Lab', thumb: 'heatmap',
-        hint: 'Thử thuật toán giải Rubik: mỗi bước nhìn trước 3 nước, đi đường tăng điểm nhiều nhất' },
       { href: 'pages/thesis-compass.html', title: 'Thesis Compass', thumb: 'stepper',
         hint: 'Kế hoạch luận văn 26 tuần cũ, đã thay bằng Decision Report' }
     ]
