@@ -47,7 +47,9 @@ Trong Xcode:
 
 ## Phân tích trên máy tính
 
-Xem `analysis/README.md`. Dạy xong model thì chép `StrokeClassifier.mlpackage` vào `app/Phone/Resources/` rồi chạy lại `xcodegen`. Chưa có model, app vẫn tìm ra từng cú nhưng ghi “chưa rõ loại”.
+Xem `analysis/README.md`. Model loại cú có sẵn ở `app/Phone/Resources/StrokeClassifier.mlpackage`; điểm và giới hạn của nó ở `docs/REPORT.md`. Muốn dạy lại, hoặc dạy thêm bằng cú của bạn: thay file ấy rồi chạy lại `xcodegen`. Bỏ file ấy đi, app vẫn tìm ra từng cú nhưng ghi “chưa rõ loại”.
+
+Model dạy từ [Silent Impact](https://github.com/jyp0802/Silent-Impact) (Park và cộng sự, UIST 2024), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tín hiệu đã được cắt đoạn, đổi đơn vị và lấy mẫu lại.
 
 ## Kiểm
 
