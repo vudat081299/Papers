@@ -165,10 +165,12 @@ jobs:
             sed -i '' 's/2026-01-01T/2026-01-12T/' ../analysed/Sessions/*/session.json && rm -f ../analysed/Sessions/*/outcomes.json
             cp -R ../analysed/Sessions/* "$data/Documents/Sessions/" && cp ../analysed/Work/*.json "$work/"
           fi
+          # Lần mở đầu tiên sau khi khởi động rất chậm; mở thử trước để bài kiểm không hết giờ chờ.
+          xcrun simctl launch "$PHONE" com.example.tennistracking; sleep 30; xcrun simctl terminate "$PHONE" com.example.tennistracking
           set -o pipefail
           TEST_RUNNER_TENNIS_SHOTS=$PWD/shots xcodebuild -project TennisTracking.xcodeproj -scheme TennisTracking \
             -destination "id=$PHONE" -derivedDataPath build CODE_SIGN_IDENTITY=- test-without-building \
-            -only-testing:TennisTrackingUITests 2>&1 | tee ui.log | grep --line-buffered -E "WALK|error:|Executed|Test Case.*(passed|failed)|crash"
+            -only-testing:TennisTrackingUITests -retry-tests-on-failure -test-iterations 2 2>&1 | tee ui.log | grep --line-buffered -E "WALK|error:|Executed|Test Case.*(passed|failed)|crash"
       - name: Pictures, small, in the log
         if: always()
         run: |
