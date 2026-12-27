@@ -55,6 +55,7 @@ Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán
 | Test app iPhone, thư viện Apple là bản giả | `check.sh` trên Linux có Swift | đạt; không có nghĩa là chạy đúng trên máy thật |
 | Sinh project, build hai app bằng Xcode, test app iPhone trên máy giả lập | workflow | đạt |
 | Mở app trên máy giả lập, phân tích một buổi dựng sẵn có video, chụp từng màn hình | workflow | xem lần chạy mới nhất |
+| App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `tools/check-recording.py` kiểm đủ mẫu, đúng CRC, không có khoảng trống | workflow | xem lần chạy mới nhất |
 | Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy tay | chạy hết |
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |
@@ -63,7 +64,7 @@ Hai dòng cuối kiểm đường ống, không phải điểm của model: ngư
 
 ## Chưa kiểm được
 
-- **Chưa ai chạy app trên iPhone và Watch thật.** Máy giả lập không có camera, không có cảm biến, không nối Watch với iPhone được như ngoài sân.
+- **Chưa ai chạy app trên iPhone và Watch thật.** Máy giả lập không có camera, không có cảm biến thật, không nối Watch với iPhone được như ngoài sân.
 - Watch ghi 15 phút liền khi tắt màn hình có đủ 99% số mẫu không; pin tụt bao nhiêu.
 - iPhone quay hai giờ: nhiệt, dung lượng, tiếng và hình có lệch dần không; cuộc gọi đến giữa lúc quay.
 - Stop trên iPhone có tới Watch khi màn hình Watch tắt không; file có về đủ khi app iPhone đang đóng không.

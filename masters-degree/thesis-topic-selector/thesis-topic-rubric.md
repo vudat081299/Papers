@@ -11,7 +11,7 @@ Nó trả lời bốn câu, theo đúng thứ tự này:
 
 Tài liệu này chỉ định nghĩa tiêu chí. Nó không chứa kết quả chấm đề tài nào.
 
-> **Số liệu trong tài liệu này được sinh bằng script, không chép tay.** Chạy `node calibrate.js` trong cùng thư mục để tính lại mục 1b và 1c. Bản đầu của rubric chép tay các con số của bản 7 (90 đề tài, 16 lĩnh vực); page đi tiếp lên bản 9 rồi bản 10 và mọi con số đó sai — trong khi rubric lại dùng chính chúng làm mốc tự-kiểm. Đó là lý do có script.
+> **Số liệu trong tài liệu này được sinh bằng script, không chép tay.** Chạy `node calibrate.js` trong cùng thư mục để tính lại mục 1b và 1c.
 
 ---
 
@@ -88,7 +88,7 @@ Hai hệ quả bắt buộc nhớ:
 | `data` có nguồn tra được nhưng **chưa dẫn đường truy cập hoặc chưa nêu license** | **KHÔNG phải `THIEU_THONG_TIN`.** Đây là `B2 = CHUA_THU`, đi vào `viec_cua_spike` ngày 1 |
 | Thiếu `d.why` | chấm được, ghi là thiếu, `V2` không được xếp `TOT` |
 
-Hàng thứ năm là chỗ bản trước sai, và sai nặng. Nó từng ghi *"nêu tên nguồn nhưng không có đường truy cập hoặc không nói license → `THIEU_THONG_TIN`"*, và tự gọi đó là "ca hay bật nhất". Đo thật: chỉ khoảng một phần mười `data` của page có link/registry, và cách viết phổ biến là `"M5 với đầy đủ 12 cấp phân cấp. Mở hoàn toàn."` — có nguồn tra được, không có link, "mở hoàn toàn" không phải tên license. Đọc theo bản cũ thì gần **cả danh sách** ra `THIEU_THONG_TIN`, tức rubric từ chối chấm chính thứ nó sinh ra để chấm. Nó cũng mâu thuẫn thẳng với mục 3a, nơi `B2` mặc định là `CHUA_THU` trong lượt chấm hồ sơ. Cùng một dữ kiện không được cho hai verdict trái ngược.
+Vì sao có hàng thứ năm: chỉ khoảng một phần mười `data` của page có link/registry; cách viết phổ biến là `"M5 với đầy đủ 12 cấp phân cấp. Mở hoàn toàn."` — có nguồn tra được, nhưng không có link và không nêu tên license. Coi đó là thiếu thông tin thì gần cả danh sách ra `THIEU_THONG_TIN`.
 
 Trong mọi ca `THIEU_THONG_TIN`: liệt kê đúng trường thiếu, **không tự bổ sung giả định để chấm cho đủ**.
 
@@ -111,16 +111,16 @@ n_range: 1–207   # 14 lỗ: 26 28 51 53 57 63 69 74 77 78 84 86 89 98
 | `impact.s` | 1–5 | `2` 1 · `3` 32 · `4` 107 · `5` 53 | Thực chất **4 bậc**, bậc 5 chiếm 27% |
 | `risk` | 3 bậc | `thap` 125 · `tb` 67 · `cao` 1 | Bậc `cao` gần như đã bị các lượt loại lấy hết |
 | `compute` | 3 bậc | `thap` 55 · `tb` 131 · `cao` 7 | Các ca `cao` còn lại đều có đường thu hẹp ghi trong `d.risk` |
-| `know` | 3 bậc | `thap` 40 · `tb` 124 · `cao` 29 | `cao` chiếm 15% — **đã tăng gấp ba** so với bản 7 (7/90). Đây là trục sinh `CHẶN` nhiều nhất |
+| `know` | 3 bậc | `thap` 40 · `tb` 124 · `cao` 29 | `cao` chiếm 15%. Đây là trục sinh `CHẶN` nhiều nhất |
 | `mobile` | bool | `true` 19 | 10% — dùng để xếp hạng (`V3`), không dùng để sàng |
 | `vn` | bool | `true` 72 | 37% — hơn một phần ba danh sách, nên một mình nó không phân biệt được gì |
-| `src` | chuỗi | `ai:` 103 · `ext:` 88 · `mix:` 2 · chưa rõ 0 | **Đã điền ở bản 11** (trước đó 105 đề tài ở `?`). Xuất xứ truy bằng commit đầu tiên chứa từng đề tài rồi đọc trailer `Co-Authored-By` — cả 105 đều do `claude-opus-5` sinh. `F33` giờ không còn ca nào; đổi lại, luật „`src: ai:*` → mọi phát biểu trong `d.why` mặc định `CHƯA KIỂM`” (mục 1d, 2 quy tắc 4) **giờ áp cho 105 đề tài**, và `F37` là cờ cần soi nhiều nhất |
+| `src` | chuỗi | `ai:` 103 · `ext:` 88 · `mix:` 2 · chưa rõ 0 | `F33` không có ca nào. Với `ai:*`, mọi phát biểu trong `d.why` mặc định `CHƯA KIỂM` (mục 1d, mục 2 quy tắc 4), nên `F37` là cờ cần soi nhiều nhất |
 
 Ba điều phải rút ra:
 
 1. **Đừng đọc `diff: 3` là "dễ".** Trong thang thực dùng nó là sàn. Muốn so độ khó giữa hai đề tài thì `diff` một mình không phân giải được — phải đọc kèm `know` và `compute`.
 2. **Bậc `impact.s: 5` vẫn bị dồn.** Khi chấm `V1`, xu hướng đúng là **hạ**, không phải giữ: yêu cầu `pay` chịu được phép thử cuộc gọi 30 phút (`B7`), và hạ xuống 4 nếu không.
-3. **`know: cao` đang là nguồn `CHẶN` chính** và tỉ lệ của nó đang tăng theo từng bản mở rộng. Nếu bản sau tiếp tục tăng, cân nhắc siết ở khâu thêm đề tài chứ không phải ở khâu chấm.
+3. **`know: cao` đang là nguồn `CHẶN` chính**. Nếu tỉ lệ này tăng khi thêm đề tài, cân nhắc siết ở khâu thêm đề tài chứ không phải ở khâu chấm.
 
 Đây chính là lý do bộ tiêu chí này không cộng dồn các trường của page thành một điểm: **các thang gốc chưa được hiệu chuẩn**, nên cộng chúng lại chỉ nhân thêm sai số.
 
@@ -138,8 +138,6 @@ Chấm máy móc ba trục `R1` (từ `risk`), `R2` (từ `know`), `R3` (từ `c
 | Đúng một trục `CĂNG` | 87 |
 | **Hai trục `CĂNG`** | **43** |
 | Có ít nhất một trục `CHẶN` | 35 |
-
-Bản trước của bảng này có **ba** hàng, và hàng giữa dán nhãn "đúng một trục `CĂNG`" cho một con số thực ra là "có `CĂNG` nhưng không có `CHẶN`" — gộp mất nhóm hai-`CĂNG`. Nhóm đó chính là nhóm làm nổ ngân sách ở mục 6, nên nó phải hiện ra thành hàng riêng.
 
 Dùng bốn con số này làm mốc kiểm chính mình. Nếu lượt chấm của bạn cho ra 170 đề tài `CHAN`, bạn đang đọc "chưa kiểm" thành "đã fail" — xem mục 3. Nếu cho ra 170 đề tài `DI_DUOC`, bạn đang bỏ qua `R5`/`R6`.
 
@@ -196,9 +194,7 @@ Không phải "gate" trừu tượng. Mỗi blocker có **một phép thử, m�
 
 ### 3a. Ba trạng thái, không phải hai — đọc trước khi chấm bất cứ thứ gì
 
-Bản đầu của bộ này chỉ có `vượt` / `fail`, và "không có hiện vật thì chưa vượt". Ghép với luật "fail bất kỳ blocker → `CHAN`", nó biến **cả danh sách thành `CHAN`** khi chấm trên giấy — vì page không chứa hiện vật nào của `B1`, `B2`, `B4`, `B6`, `B7` (không ai tải dữ liệu, không ai đọc license, không ai chạy baseline, không ai có tên thầy hướng dẫn hay tên người trong nghề trong một object JSON). Như vậy rubric mất đúng chức năng nó tự nhận ở mục 11: **bộ lọc trước spike**.
-
-Vì vậy mỗi blocker có **ba** trạng thái:
+Page không chứa hiện vật nào của `B1`, `B2`, `B4`, `B6`, `B7`: không ai tải dữ liệu, đọc license, chạy baseline hay ghi tên người thật vào một object JSON. Nếu coi "chưa có hiện vật" là trượt thì chấm trên giấy, cả danh sách ra `CHAN`. Vì vậy mỗi blocker có **ba** trạng thái:
 
 | Trạng thái | Nghĩa | Ảnh hưởng verdict |
 |---|---|---|
@@ -228,8 +224,6 @@ Với lượt chấm hồ sơ (không chạy spike), trạng thái mặc định
 **Blocker nào ở `THAT_BAI` → `CHAN`.** `CHUA_THU` thì không. Trong cả hai ca vẫn phải xuất phần đề xuất sửa: blocker nào chặn hoặc chưa thử, cần gì để mở, và có phiên bản thu hẹp nào không cần mở nó.
 
 Lưu ý về `B1` và `B2`: với các đề tài `risk: cao`, spike ngày 1 thường **không phải viết code** mà là đọc điều khoản hoặc xác nhận đường dữ liệu. Đó là thiết kế đúng, không phải thiếu sót.
-
-`B7` và `B8` là hai blocker mới so với bản đầu, và chúng lấp đúng hai câu hỏi mà bản đầu không có trục nào trả lời: *đây có phải vấn đề thật không* và *có đóng góp không*. Bản đầu chỉ đo được *làm được không*.
 
 ---
 
@@ -278,7 +272,7 @@ Câu hỏi kiểm: *Ai đang giữ? Bao nhiêu mẫu mỗi lớp? Nhãn từ đ�
 | `CĂNG` | Một trong hai chỗ chật nhưng có đường xoay đã ghi rõ trong `d.risk` (giảm dữ liệu, mô hình nhỏ hơn, checkpoint có sẵn); hoặc lịch có một khoản chờ duyệt dữ liệu chưa biết dài bao lâu |
 | `CHẶN` | `compute: cao` mà không có GPU; hoặc ước lượng vượt ~2× thời lượng; hoặc cần nhiều người |
 
-**Lưu ý về `diff`:** bản trước có mệnh đề `CHẶN` là "`diff: 5` cộng `know: cao` cộng `compute: cao`". Trên dữ liệu thật chỉ còn **một** đề tài `diff: 5`, nên mệnh đề đó gần như là code chết — đừng dựa vào nó. `diff` giờ chỉ dùng làm claim đối chiếu, không tự sinh mức.
+**Lưu ý về `diff`:** chỉ dùng làm claim đối chiếu, không tự sinh mức.
 
 **Quy tắc riêng cho phương sai:** nếu phương pháp thuộc họ có phương sai lớn giữa các seed (RL, mô hình sinh, few-shot LLM) thì ngân sách phải đủ **≥5 seed mỗi cấu hình**. Không đủ → `CHẶN`, vì kết luận sẽ không đứng được bất kể mô hình tốt đến đâu.
 
@@ -332,7 +326,7 @@ Trục này chấm *cách đo*, không chấm *mô hình dùng gì*. Đề tài 
 
 Hai trục đầu **không được bù cho tầng 4**. Đề tài tác động 5 mà `R1 = CHẶN` vẫn là `CHAN`. Thứ tự đọc là bắt buộc: ràng buộc trước, giá trị sau.
 
-Nhưng khác bản đầu: **`V1` và `V2` giờ có hệ quả verdict.** Ở bản đầu, chỉ verdict `DI_DUOC` nhắc tới chúng, bằng cụm không định nghĩa "V1 và V2 khớp nội dung"; bốn verdict còn lại thuần blocker + ràng buộc. Hệ quả là một đề tài `V2 = YẾU` — tái hiện tutorial, đổi dataset của bài đã có — vẫn ra `DI_DUOC_CO_DIEU_KIEN` bình thường. Trục trả lời câu "có đóng góp không" vừa không được vận hành, vừa không ảnh hưởng kết quả. Mục 6 sửa cả hai.
+Nhưng `V2` có hệ quả verdict: `V2 = YEU` thì trần là `PHAI_SIET_LAI`, còn `DI_DUOC` và `DI_DUOC_CO_DIEU_KIEN` đòi `V2` ≥ `DUOC` (mục 6b).
 
 ### V1 — Tác động (ánh xạ `impact.s` + `who`/`pay`/`out`)
 
@@ -370,11 +364,11 @@ Và ngược lại: **điểm tác động thấp không phải điểm xấu.**
 | `DUOC` | Có nét mới nhưng `B8 = CHUA_THU`, hoặc đã tra mà chưa nói rõ khác biệt |
 | `YEU` | `B8 = THAT_BAI` (đã có người làm đúng cái này) · hoặc về cơ bản lặp lại · hoặc chỉ đổi dataset của một bài đã có mà không đổi câu hỏi |
 
-**`V2 = YEU` có hệ quả:** trần verdict là `PHAI_SIET_LAI` — xem mục 6. Đây là chỗ bản đầu để trống.
+**`V2 = YEU` có hệ quả:** trần verdict là `PHAI_SIET_LAI` — xem mục 6.
 
 ### 5b. Thủ tục tra công trình gần nhất (`B8`) — có trần thời gian, không phải "đi đọc literature"
 
-Bản đầu nói `V2` không kiểm được nếu không tra cứu, rồi dừng ở đó. Kết quả là trục đóng góp không bao giờ được chấm. Thủ tục dưới đây bó nó vào **một ngày**:
+Không tra cứu thì không chấm được `V2`. Thủ tục dưới đây bó nó vào **một ngày**:
 
 1. **Ba truy vấn, không hơn.** Một theo *phương pháp* ("conformal prediction retrieval augmented generation"), một theo *hiện tượng* ("point-adjust protocol anomaly detection inflation"), một theo *dữ liệu/miền* ("M5 newsvendor inventory cost forecasting"). Chạy trên Google Scholar hoặc Semantic Scholar hoặc arXiv — ghi lại đúng chuỗi truy vấn đã dùng.
 2. **Đọc 10 abstract.** Không đọc full text ở bước này.
@@ -391,7 +385,7 @@ Bản đầu nói `V2` không kiểm được nếu không tra cứu, rồi dừ
 
 ### V3 — Đòn bẩy nền sẵn có (đọc `mobile` + `vn`, đối chiếu "Nền học viên")
 
-Page có hai trường `mobile` và `vn` mà **không trục nào ở trên tiêu thụ**, và mục 9 có slot "Nền học viên" cũng cần được dùng vào đâu đó. Một đề tài khai thác đúng nền kỹ sư mobile/backend của học viên đi nhanh hơn hẳn một đề tài buộc học viên bắt đầu từ số không, dù hai cái cùng mức `know`.
+Trục này dùng hai trường `mobile`, `vn` và ô "Nền học viên" ở mục 9. Một đề tài khai thác đúng nền kỹ sư mobile/backend của học viên đi nhanh hơn hẳn một đề tài buộc học viên bắt đầu từ số không, dù hai cái cùng mức `know`.
 
 | Mức | Điều kiện |
 |---|---|
@@ -402,14 +396,12 @@ Page có hai trường `mobile` và `vn` mà **không trục nào ở trên tiê
 Ba quy tắc dùng `V3`:
 
 1. **`V3` chỉ để xếp hạng, không để sàng.** `V3 = Thấp` không bao giờ là lý do loại — rất nhiều luận văn tốt không dùng lại gì từ nghề cũ.
-2. **`vn: true` một mình không phải đòn bẩy.** Gần nửa danh sách có nó; nó chỉ thành đòn bẩy khi *việc* tiếng Việt là việc học viên tự làm được.
+2. **`vn: true` một mình không phải đòn bẩy.** Hơn một phần ba danh sách có nó; nó chỉ thành đòn bẩy khi *việc* tiếng Việt là việc học viên tự làm được.
 3. **Đừng để `V3` nâng `V1`.** "Tôi làm mobile nên tôi thấy nó có ích" không phải `impact.pay`.
 
 ### 5d. Sàn tầm cỡ — phép thử "đủ một luận văn chưa"
 
-Bản đầu có trần ở khắp nơi (khó quá → `CHẶN`) nhưng **không có sàn**. Một đề tài quá nhỏ sẽ xanh mọi trục: dữ liệu mở, không cần học gì, chạy trên laptop, đo tử tế, có nhánh kết quả âm. Rubric càng chấm càng khen.
-
-Lượt chấm ngày 28/07 vấp đúng chỗ này với **#89** (*"tiếng Việt tốn thêm bao nhiêu token"*): chính `d.risk` của nó ghi *"rủi ro thật là đề tài quá nhỏ"* và `d.spike` nói kết quả chính ra trong một buổi sáng. Lượt đó phải xử lý ad-hoc vì rubric không có nhãn nào cho "đúng nhưng không đủ tầm". Giờ có.
+Các trục khác chỉ có trần (khó quá → `CHẶN`), không có sàn. Một đề tài quá nhỏ sẽ xanh mọi trục: dữ liệu mở, không cần học gì, chạy trên laptop, đo tử tế, có nhánh kết quả âm. Phép thử này là cái sàn đó.
 
 **Phép thử — bật `QUA_NHO` khi có ít nhất hai trong bốn dấu hiệu:**
 
@@ -430,7 +422,7 @@ Không có tổng điểm. Verdict suy ra bằng luật, đọc được ngượ
 
 ### 6a. Ngân sách `CĂNG` — đọc trước bảng verdict
 
-Bản đầu đặt ngưỡng `DI_DUOC_CO_DIEU_KIEN` ở "nhiều nhất hai trục `CĂNG`" và đồng thời nói `R4` là `CĂNG` với mọi đề tài. Cộng thêm `R6 = CĂNG` gần như phổ quát vì `d.spike` viết theo lối kế hoạch, ngân sách hai slot bị tiêu hết **trước khi ai đọc một chữ nào về dữ liệu hay phương pháp**. Đo trên dữ liệu hiện tại: 43 đề tài đã có hai `CĂNG` chỉ từ `R1`/`R2`, cộng `R4` là ba → `PHAI_SIET_LAI`, và mục 10 loại `PHAI_SIET_LAI` khỏi bảng chọn. Kết quả: phần lớn danh sách rơi ra bằng số học khai báo. Đó là đúng failure mode mà mục 3a đã chữa, chỉ dịch xuống một nấc.
+Trong lượt chấm hồ sơ, `R4` là `CĂNG` với mọi đề tài chưa hỏi bộ môn, và `R6` gần như luôn `CĂNG` vì cách viết `d.spike`. Nếu đếm cả hai, ngân sách hai trục `CĂNG` bị tiêu hết trước khi đọc tới dữ liệu hay phương pháp, và phần lớn danh sách ra `PHAI_SIET_LAI`.
 
 **Quy tắc:** ngân sách `CĂNG` chỉ đếm các trục **`CĂNG` có căn cứ** — tức trục mà bạn đã đọc văn xuôi và kết luận là chật thật.
 
@@ -457,11 +449,11 @@ Sáu quy tắc bắt buộc:
 - **`CHUA_THU` không phải `CHAN`.** Blocker chưa thử là việc của spike, không phải bản án — xem 3a. Đây là quy tắc hay bị vi phạm nhất, và vi phạm nó thì cả danh sách ra `CHAN`.
 - **`CĂNG` chưa xác minh không tiêu ngân sách.** Xem 6a. Đây là quy tắc hay bị vi phạm thứ hai, và vi phạm nó thì cả danh sách ra `PHAI_SIET_LAI`.
 - **`R5 = CHẶN` không tự động là `CHAN`.** Đo sai thường sửa được bằng cách viết lại `d.method`; dữ liệu không tồn tại thì không sửa được. Phân biệt hai loại này là điểm khác biệt chính so với rubric chung.
-- **`V2 = YEU` chặn shortlist.** Một đề tài khả thi mà không có đóng góp là một bài tập lớn, không phải luận văn. Đây là chỗ bản đầu để trống hoàn toàn.
+- **`V2 = YEU` chặn shortlist.** Một đề tài khả thi mà không có đóng góp là một bài tập lớn, không phải luận văn.
 - **Yêu cầu của trường được tiêu thụ, không chỉ được hỏi.** Nếu trường bắt buộc "có đóng góp mới" thì `V2 = DUOC` chưa đủ và trần là `PHAI_SIET_LAI`. Nếu trường cho phép applied thesis thì `V2` dạng 5/6/7 (dữ liệu mới, ràng buộc thực tế mới, hạ tầng đánh giá) là đủ. Bỏ trống ô này trong prompt thì phải ghi trong output là **chưa áp được**, không được im lặng bỏ qua.
 - **Không có "verdict biên".** Nếu bạn thấy đề tài nằm giữa hai nhãn, xuất nhãn xấu hơn kèm câu *"nằm giữa X và Y, nghiêng về X vì [trục nào]"*. Đừng làm mịn bằng cách bịa thêm bậc.
 
-Trong lượt chấm hồ sơ, `DI_DUOC` vẫn thường rỗng vì `B7`/`B8` chưa chạy — nhưng khác bản đầu, giờ **`DI_DUOC_CO_DIEU_KIEN` là ô đông**, không phải ô hiếm. Đó là hình dạng đúng của một bộ lọc trước spike.
+Trong lượt chấm hồ sơ, `DI_DUOC` vẫn thường rỗng vì `B7`/`B8` chưa chạy, còn **`DI_DUOC_CO_DIEU_KIEN` là ô đông**, không phải ô hiếm. Đó là hình dạng đúng của một bộ lọc trước spike.
 
 ---
 
@@ -469,7 +461,7 @@ Trong lượt chấm hồ sơ, `DI_DUOC` vẫn thường rỗng vì `B7`/`B8` ch
 
 Nhóm theo trường của page để soi có hệ thống.
 
-**Cách dùng danh sách này.** Red flag **không tự sinh verdict**. Mỗi cái hoặc (a) ánh xạ vào một trục / blocker — cột "→" chỉ chỗ, và verdict đến từ trục đó; hoặc (b) là **chẩn đoán**, ghi vào `red_flags[]` để người đọc biết soi chỗ nào, không đổi kết quả. Bản đầu để cả 32 cờ trôi nổi không nối vào đâu, khiến một nửa số cờ không có hệ quả nào.
+**Cách dùng danh sách này.** Red flag **không tự sinh verdict**. Mỗi cái hoặc (a) ánh xạ vào một trục / blocker — cột "→" chỉ chỗ, và verdict đến từ trục đó; hoặc (b) là **chẩn đoán**, ghi vào `red_flags[]` để người đọc biết soi chỗ nào, không đổi kết quả.
 
 **Ở `t` và `q` (phạm vi)**
 
@@ -758,9 +750,9 @@ Ghi ra để không ai dùng nó quá tay:
 
 - **Nó chấm hồ sơ, không chấm thực tế.** Một đề tài đạt `DI_DUOC` trên giấy vẫn có thể chết ở ngày 3 của spike. Spike là trọng tài, rubric chỉ là bộ lọc trước spike.
 - **Năm blocker không thể vượt bằng cách đọc page.** `B1` (tải và đếm), `B2` (đọc license), `B4` (chạy baseline), `B6` (tên một người thật), `B7` (một cuộc gọi 30 phút) đòi hiện vật mà một object JSON không chứa. Lượt chấm hồ sơ chỉ trả lời được: *có bằng chứng dương nào cho thấy nó sẽ fail không*. Không có → `CHUA_THU`, và đó là kết quả đúng, không phải kết quả thiếu.
-- **`B8` là ngoại lệ, và nên chạy.** Nó là blocker duy nhất trong năm cái "chưa thử" mà một lượt chấm có quyền tra web làm được ngay, và nó là thứ duy nhất mở khoá `V2 = TOT`. Bỏ qua nó là bỏ trục đóng góp — đúng lỗi của bản đầu.
+- **`B8` là ngoại lệ, và nên chạy.** Nó là blocker duy nhất trong năm cái "chưa thử" mà một lượt chấm có quyền tra web làm được ngay, và nó là thứ duy nhất mở khoá `V2 = TOT`. Bỏ qua nó là bỏ trục đóng góp.
 - **Trục `R4` (người đỡ) không có trong dữ liệu page** — bắt buộc hỏi thêm; `src: ext:` chỉ là bằng chứng gián tiếp. Bỏ trống `R4` rồi chấm là bỏ mất đúng trục mà page gọi là quyết định nhất.
 - **Phép thử sàn (5d) là phép thử yếu nhất trong bộ này.** Bốn dấu hiệu đều đọc từ văn xuôi và đều chủ quan. Nó bắt được ca rõ ràng (kết quả ra trong một buổi sáng) và bỏ sót ca biên. Nếu bạn lưỡng lự thì đề tài đó không quá nhỏ — `QUA_NHO` chỉ dành cho ca hiển nhiên.
 - **Ba mức mỗi trục là có chủ ý.** Chia mịn hơn (5 hay 7 bậc) sẽ tạo cảm giác chính xác mà hai người chấm không tái lập được. Nếu bạn thấy cần bậc thứ tư, cái bạn cần là thêm hiện vật, không phải thêm bậc.
-- **Các con số hiệu chuẩn ở 1b/1c là ảnh chụp, không phải hằng số.** Chúng sinh bằng `node calibrate.js` và hết hạn khi page đổi. Bản đầu chép tay chúng và sai trong vòng ba ngày. Đừng chép tay lại.
+- **Các con số hiệu chuẩn ở 1b/1c là ảnh chụp, không phải hằng số.** Chúng sinh bằng `node calibrate.js` và hết hạn khi page đổi. Đừng chép tay.
 - **Bộ này chưa được thử trên đủ số đề tài để biết nó sai chỗ nào.** Chấm 5 đề tài mà bạn đã hiểu rõ trước, so kết quả rubric với trực giác của bạn, và sửa chỗ lệch — sửa rubric, không sửa trực giác cho khớp rubric.
