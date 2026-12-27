@@ -179,7 +179,7 @@ async function start() {
     if (rs.behind > 0) {
       console.log(RED(`⚠ nền local ĐÃ CŨ ${rs.behind} commit so với ${rs.up}`)
         + (rs.ahead > 0 ? RED(` (và bạn đang hơn ${rs.ahead})`) : ''));
-      console.log('  Lấy về trước khi sửa: ' + B(`git pull --rebase ${rs.up.replace('/', ' ')}`));
+      console.log('  Lấy về trước khi sửa: ' + B(`git pull --no-rebase ${rs.up.replace('/', ' ')}`));
       console.log(DIM('  Và ĐỪNG `--amend` / `reset --hard`: HEAD của bạn không còn là commit bạn tưởng.'));
     } else if (rs.ahead > 0) {
       console.log(GRN(`✓ nền ngang ${rs.up}`) + DIM(` — bạn đang hơn ${rs.ahead} commit chưa push.`));

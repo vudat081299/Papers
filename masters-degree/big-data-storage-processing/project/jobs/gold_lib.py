@@ -41,7 +41,10 @@ class Job:
     def path(self, table):
         return gold_path(table, self.a.run_id)
 
-    def write(self, df, table, bq=None, files=1):
+    def write(self, df, table, bq=None, files=1, digits=None):
+        """digits: làm tròn mọi cột double. Tổng số thực phụ thuộc thứ tự dòng tới sau shuffle, nên hai lần chạy lệch nhau ở chữ số thứ 16 (phép F10)."""
+        if digits:
+            df = df.withColumns({f.name: F.round(f.name, digits) for f in df.schema if f.dataType.simpleString() == "double"})
         p = write_gold(self.s, df.coalesce(files), table, self.a.run_id, bq)
         n, (k, b) = self.s.read.parquet(p).count(), Hdfs(self.s).size(p)
         metric(f"gold_{table}" + (f"_{bq}" if bq else ""), seconds=self.t.lap(), rows_out=n, files_out=k, out_mb=round(b / 1e6, 2))

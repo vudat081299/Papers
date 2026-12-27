@@ -9,7 +9,7 @@ Limits, thresholds and verdicts are computed in gold; a chart only selects and d
 - C-01 · Title states the answer, not the variable: "Only 2020-21 had fewer home wins than away wins", not "SPRT result".
 - C-02 · The answer says only what the method can say: an SPRT H0 is "fits 0.5 better than p1", never "no home advantage".
 - C-03 · Numbers in a title come from the frozen run (`docs/data-freeze.md`); a new run that changes them changes the title.
-- C-04 · Source line under each panel: dataset, licence, run_id. Product: "Zenodo 22055597 v1.1.0 (CC BY-NC 4.0)"; BQ-3 adds "Wikipedia (CC BY-SA 4.0), revisions in manifest_wiki.csv".
+- C-04 · Source line under each panel: dataset, licence, run_id. Product: "Zenodo 22055597 v1.1.0 (CC BY-NC 4.0)"; BQ-3 adds "Wikipedia (CC BY-SA 4.0), revisions in manifest_wiki.csv". The dashboard footer carries the full citation (`docs/licences.md`, How to cite).
 - C-05 · Uncertainty line under each panel: what the limits, band or p-value mean and their error rate, plus the L-xx it rests on.
 - C-06 · Labels, not colour alone: every series and every verdict is named in text (direct label, value label or a verdict column). A legend alone does not count.
 - C-07 · Centre line, limits and thresholds are drawn and labelled (O/E = 1, 0.5 and p1, h).

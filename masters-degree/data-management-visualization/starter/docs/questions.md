@@ -117,7 +117,7 @@ Product wording:
 
 - Method: Wald SPRT on y = 1 home win, 0 away win, decisive matches only; H0 p = 0.5, H1 p = p1 (share of home
   wins among decisive matches 2000-01..2018-19); alpha 0.05, beta 0.10; boundaries checked after each match date;
-  runs per season, for the closed-doors period, and for the whole restricted window. Module
+  runs per season, for the closed-doors period, for the whole restricted window, and for each season's part of it. Module
   `pipelines/analytics/sprt.py`.
 - Grain: input one decisive match; outputs one run (`bq4_sprt_runs`), one season (`bq4_home_table`), one value of p
   (`bq4_oc_asn`), one row of constants (`bq4_summary`).

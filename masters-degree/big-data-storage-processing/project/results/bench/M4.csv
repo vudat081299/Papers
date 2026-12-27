@@ -1,0 +1,50 @@
+test,variant,rep,metric,value,unit,started_at
+M4,–,0,hypothesis,nạp 400 file chậm hơn nhiều; NameNode giữ nhiều mục hơn; Spark đọc chậm hơn ít,text,2026-12-27T14:06:30Z
+M4,raw400,1,load_seconds,131.0,giây,2026-12-27T14:06:30Z
+M4,raw400,1,files,400,file,2026-12-27T14:06:30Z
+M4,raw400,1,mb,1222.5,MB,2026-12-27T14:06:30Z
+M4,raw400,1,namenode_objects,800,file + block,2026-12-27T14:06:30Z
+M4,raw40_tung_lenh,1,load_seconds,54.0,giây,2026-12-27T14:06:30Z
+M4,raw40_tung_lenh,1,files,40,file,2026-12-27T14:06:30Z
+M4,raw40_tung_lenh,1,mb,133.4,MB,2026-12-27T14:06:30Z
+M4,raw40_tung_lenh,1,namenode_objects,80,file + block,2026-12-27T14:06:30Z
+M4,gz4,1,load_seconds,14.3,giây,2026-12-27T14:06:30Z
+M4,gz4,1,files,4,file,2026-12-27T14:06:30Z
+M4,gz4,1,mb,104.3,MB,2026-12-27T14:06:30Z
+M4,gz4,1,namenode_objects,8,file + block,2026-12-27T14:06:30Z
+M4,gz400,1,load_seconds,125.6,giây,2026-12-27T14:06:30Z
+M4,gz400,1,files,400,file,2026-12-27T14:06:30Z
+M4,gz400,1,mb,104.5,MB,2026-12-27T14:06:30Z
+M4,gz400,1,namenode_objects,800,file + block,2026-12-27T14:06:30Z
+M4,raw400,1,seconds,4.23,giây,2026-12-27T14:06:30Z
+M4,raw400,1,partitions,84,,2026-12-27T14:06:30Z
+M4,raw400,1,total,302647,,2026-12-27T14:06:30Z
+M4,gz400,1,seconds,3.88,giây,2026-12-27T14:06:30Z
+M4,gz400,1,partitions,50,,2026-12-27T14:06:30Z
+M4,gz400,1,total,302647,,2026-12-27T14:06:30Z
+M4,gz4,1,seconds,5.39,giây,2026-12-27T14:06:30Z
+M4,gz4,1,partitions,4,,2026-12-27T14:06:30Z
+M4,gz4,1,total,302647,,2026-12-27T14:06:30Z
+M4,raw400,2,seconds,3.68,giây,2026-12-27T14:06:30Z
+M4,raw400,2,partitions,84,,2026-12-27T14:06:30Z
+M4,raw400,2,total,302647,,2026-12-27T14:06:30Z
+M4,gz400,2,seconds,3.6,giây,2026-12-27T14:06:30Z
+M4,gz400,2,partitions,50,,2026-12-27T14:06:30Z
+M4,gz400,2,total,302647,,2026-12-27T14:06:30Z
+M4,gz4,2,seconds,5.21,giây,2026-12-27T14:06:30Z
+M4,gz4,2,partitions,4,,2026-12-27T14:06:30Z
+M4,gz4,2,total,302647,,2026-12-27T14:06:30Z
+M4,raw400,3,seconds,3.28,giây,2026-12-27T14:06:30Z
+M4,raw400,3,partitions,84,,2026-12-27T14:06:30Z
+M4,raw400,3,total,302647,,2026-12-27T14:06:30Z
+M4,gz400,3,seconds,3.4,giây,2026-12-27T14:06:30Z
+M4,gz400,3,partitions,50,,2026-12-27T14:06:30Z
+M4,gz400,3,total,302647,,2026-12-27T14:06:30Z
+M4,gz4,3,seconds,5.46,giây,2026-12-27T14:06:30Z
+M4,gz4,3,partitions,4,,2026-12-27T14:06:30Z
+M4,gz4,3,total,302647,,2026-12-27T14:06:30Z
+M4,gz4,1,mapreduce_seconds,22,giây,2026-12-27T14:13:46Z
+M4,gz4,1,mapreduce_maps,4,map,2026-12-27T14:13:46Z
+M4,gz400,1,mapreduce_seconds,499,giây,2026-12-27T14:14:11Z
+M4,gz400,1,mapreduce_maps,400,map,2026-12-27T14:14:11Z
+M4,–,0,verdict,ĐẠT,mọi cách cùng tổng {302647},2026-12-27T14:14:11Z

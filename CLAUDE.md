@@ -2,10 +2,10 @@
 
 Site tĩnh trên GitHub Pages (`https://vudat081299.github.io/Papers/`): một trang chủ trỏ tới các page tự học và vài app nhỏ.
 
-Bốn luật gốc:
+Bốn luật gốc (luật 1–3 không áp cho trang cũ ở mục Phần độc lập):
 
 1. **Dựng hoặc sửa một trang: dùng skill `build-page` trước**, hoặc đọc thẳng `.claude/skills/build-page/SKILL.md`.
-2. Trang mới luôn gắn UI Kit, mọi UI lấy từ kit. Đọc `common/ui/CLAUDE.md` trước khi dựng hoặc sửa giao diện.
+2. Trang mới luôn gắn UI Kit (`common/ui/`), mọi UI lấy từ kit.
 3. Content tách khỏi code: chữ ở JSON, khung ở HTML, hành vi ở JS.
 4. Làm thẳng trên `main`; mỗi commit là một bản site chạy được.
 
@@ -13,11 +13,11 @@ Bốn luật gốc:
 
 | Đường dẫn | Loại | Là gì |
 |---|---|---|
-| `index.html` + `data/collection.js` | trang chủ | danh mục page theo mục, tìm kiếm, phím tắt |
+| `index.html` + `data/` | trang chủ | `collection.js`: danh mục page; `hub.json`: chữ đầu trang |
 | `common/ui/` | UI Kit | thư viện giao diện dùng chung, chép sang repo khác được: component, khuôn trang, trang mẫu, công cụ |
 | `llm-foundations/` | page nhiều file | khoá LLM Foundations |
 | `english/` | page nhiều file | khoá tiếng Anh học thuật và Sentence bank |
-| `cooking/` | page nhiều file | 205 công thức món Việt, Hàn, Âu, bánh và một trang kiến thức bếp |
+| `cooking/` | page nhiều file | công thức món Việt, Hàn, Âu, bánh và một trang kiến thức bếp |
 | `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), JS ở `pages/js/` |
 | `step-planner/` | app độc lập | Data Science Step Planner |
 | `md-annotate/` | app độc lập | nhận xét lên văn bản markdown, gom thành prompt |

@@ -71,9 +71,10 @@ function affect(f) {
   }
   if (f === 'tools/check.cjs') return SAMPLE.forEach(page);
   if (/\.md$/.test(f) || !f.includes('/')) { if (f.endsWith('.html')) page(f); return; }
+  if ((m = f.match(/^([\w-]+)\/(?:chapters\/|data\/|js\/ch)(\d+)\b/)) && has(m[1] + '/chapters')) return htmlIn(m[1] + '/chapters').filter(p => p.includes(`/${m[2]}-`)).forEach(page);
   for (let d = path.dirname(f); d !== '.'; d = path.dirname(d)) {        // phần độc lập: check.sh và trang ở thư mục gần nhất
     if (has(d + '/tools/check.sh')) script(d + '/tools/check.sh', 'bash', d + '/tools/check.sh');
-    if (has(d) && htmlIn(d).length) { htmlIn(d).forEach(page); break; }
+    if (has(d) && htmlIn(d).length) { htmlIn(d).forEach(page); if (has(d + '/chapters')) htmlIn(d + '/chapters').forEach(near); break; }
   }
 }
 

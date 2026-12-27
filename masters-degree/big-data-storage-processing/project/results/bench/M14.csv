@@ -1,0 +1,112 @@
+test,variant,rep,metric,value,unit,started_at
+M14,–,0,hypothesis,MLlib có hay không cache như nhau vì tự persist; vòng lặp viết tay thì cache nhanh hơn rõ từ vòng 2,text,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,iter_01_seconds,2.48,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,iter_02_seconds,2.05,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,iter_03_seconds,2.1,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,iter_04_seconds,1.92,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,iter_05_seconds,1.65,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,iter_06_seconds,1.71,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,iter_07_seconds,1.67,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,iter_08_seconds,1.77,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,iter_09_seconds,1.58,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,iter_10_seconds,1.64,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,seconds,18.58,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,sse,190468875.301,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,1,seconds,14.5,giây,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,1,sse,190908175.587,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,tay_cache,1,iter_01_seconds,1.87,giây,2026-12-27T14:32:59Z
+M14,tay_cache,1,iter_02_seconds,0.85,giây,2026-12-27T14:32:59Z
+M14,tay_cache,1,iter_03_seconds,1.01,giây,2026-12-27T14:32:59Z
+M14,tay_cache,1,iter_04_seconds,1.09,giây,2026-12-27T14:32:59Z
+M14,tay_cache,1,iter_05_seconds,0.84,giây,2026-12-27T14:32:59Z
+M14,tay_cache,1,iter_06_seconds,0.76,giây,2026-12-27T14:32:59Z
+M14,tay_cache,1,iter_07_seconds,0.79,giây,2026-12-27T14:32:59Z
+M14,tay_cache,1,iter_08_seconds,0.73,giây,2026-12-27T14:32:59Z
+M14,tay_cache,1,iter_09_seconds,0.74,giây,2026-12-27T14:32:59Z
+M14,tay_cache,1,iter_10_seconds,0.81,giây,2026-12-27T14:32:59Z
+M14,tay_cache,1,seconds,9.54,giây,2026-12-27T14:32:59Z
+M14,tay_cache,1,sse,190468875.301,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,mllib_cache,1,seconds,7.99,giây,2026-12-27T14:32:59Z
+M14,mllib_cache,1,sse,190908175.587,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,iter_01_seconds,0.6,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,iter_02_seconds,1.14,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,iter_03_seconds,1.2,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,iter_04_seconds,1.21,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,iter_05_seconds,1.19,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,iter_06_seconds,1.09,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,iter_07_seconds,1.21,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,iter_08_seconds,1.16,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,iter_09_seconds,1.21,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,iter_10_seconds,1.19,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,seconds,11.22,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,sse,190468875.301,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,2,seconds,5.6,giây,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,2,sse,190908175.587,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,tay_cache,2,iter_01_seconds,0.79,giây,2026-12-27T14:32:59Z
+M14,tay_cache,2,iter_02_seconds,0.64,giây,2026-12-27T14:32:59Z
+M14,tay_cache,2,iter_03_seconds,0.66,giây,2026-12-27T14:32:59Z
+M14,tay_cache,2,iter_04_seconds,0.6,giây,2026-12-27T14:32:59Z
+M14,tay_cache,2,iter_05_seconds,0.61,giây,2026-12-27T14:32:59Z
+M14,tay_cache,2,iter_06_seconds,0.58,giây,2026-12-27T14:32:59Z
+M14,tay_cache,2,iter_07_seconds,0.56,giây,2026-12-27T14:32:59Z
+M14,tay_cache,2,iter_08_seconds,0.52,giây,2026-12-27T14:32:59Z
+M14,tay_cache,2,iter_09_seconds,0.55,giây,2026-12-27T14:32:59Z
+M14,tay_cache,2,iter_10_seconds,0.59,giây,2026-12-27T14:32:59Z
+M14,tay_cache,2,seconds,6.13,giây,2026-12-27T14:32:59Z
+M14,tay_cache,2,sse,190468875.301,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,mllib_cache,2,seconds,5.98,giây,2026-12-27T14:32:59Z
+M14,mllib_cache,2,sse,190908175.587,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,iter_01_seconds,0.49,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,iter_02_seconds,1.0,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,iter_03_seconds,1.13,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,iter_04_seconds,1.06,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,iter_05_seconds,1.01,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,iter_06_seconds,1.27,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,iter_07_seconds,1.05,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,iter_08_seconds,1.15,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,iter_09_seconds,1.06,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,iter_10_seconds,1.07,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,seconds,10.28,giây,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,sse,190468875.301,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,3,seconds,4.89,giây,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,3,sse,190908175.587,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,tay_cache,3,iter_01_seconds,0.54,giây,2026-12-27T14:32:59Z
+M14,tay_cache,3,iter_02_seconds,0.56,giây,2026-12-27T14:32:59Z
+M14,tay_cache,3,iter_03_seconds,0.58,giây,2026-12-27T14:32:59Z
+M14,tay_cache,3,iter_04_seconds,0.55,giây,2026-12-27T14:32:59Z
+M14,tay_cache,3,iter_05_seconds,0.59,giây,2026-12-27T14:32:59Z
+M14,tay_cache,3,iter_06_seconds,0.57,giây,2026-12-27T14:32:59Z
+M14,tay_cache,3,iter_07_seconds,0.59,giây,2026-12-27T14:32:59Z
+M14,tay_cache,3,iter_08_seconds,0.48,giây,2026-12-27T14:32:59Z
+M14,tay_cache,3,iter_09_seconds,0.55,giây,2026-12-27T14:32:59Z
+M14,tay_cache,3,iter_10_seconds,0.6,giây,2026-12-27T14:32:59Z
+M14,tay_cache,3,seconds,5.61,giây,2026-12-27T14:32:59Z
+M14,tay_cache,3,sse,190468875.301,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,mllib_cache,3,seconds,5.76,giây,2026-12-27T14:32:59Z
+M14,mllib_cache,3,sse,190908175.587,tổng bình phương sai lệch,2026-12-27T14:32:59Z
+M14,mllib_cache,1,input_hdfs_mb,18.43,MB,2026-12-27T14:32:59Z
+M14,mllib_cache,1,input_ram_mb,1995.26,MB,2026-12-27T14:32:59Z
+M14,mllib_cache,2,input_hdfs_mb,18.43,MB,2026-12-27T14:32:59Z
+M14,mllib_cache,2,input_ram_mb,1995.27,MB,2026-12-27T14:32:59Z
+M14,mllib_cache,3,input_hdfs_mb,18.43,MB,2026-12-27T14:32:59Z
+M14,mllib_cache,3,input_ram_mb,1995.27,MB,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,1,input_hdfs_mb,73.72,MB,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,1,input_ram_mb,1648.8,MB,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,2,input_hdfs_mb,73.73,MB,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,2,input_ram_mb,1648.8,MB,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,3,input_hdfs_mb,73.73,MB,2026-12-27T14:32:59Z
+M14,mllib_khong_cache,3,input_ram_mb,1648.81,MB,2026-12-27T14:32:59Z
+M14,tay_cache,1,input_hdfs_mb,18.43,MB,2026-12-27T14:32:59Z
+M14,tay_cache,1,input_ram_mb,182.2,MB,2026-12-27T14:32:59Z
+M14,tay_cache,2,input_hdfs_mb,18.42,MB,2026-12-27T14:32:59Z
+M14,tay_cache,2,input_ram_mb,182.2,MB,2026-12-27T14:32:59Z
+M14,tay_cache,3,input_hdfs_mb,18.43,MB,2026-12-27T14:32:59Z
+M14,tay_cache,3,input_ram_mb,182.2,MB,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,input_hdfs_mb,184.32,MB,2026-12-27T14:32:59Z
+M14,tay_khong_cache,1,input_ram_mb,0.0,MB,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,input_hdfs_mb,184.33,MB,2026-12-27T14:32:59Z
+M14,tay_khong_cache,2,input_ram_mb,0.0,MB,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,input_hdfs_mb,184.33,MB,2026-12-27T14:32:59Z
+M14,tay_khong_cache,3,input_ram_mb,0.0,MB,2026-12-27T14:32:59Z
+M14,–,0,points,1136004,điểm,2026-12-27T14:32:59Z
+M14,–,0,verdict,ĐẠT,có và không cache cho cùng tổng sai lệch,2026-12-27T14:32:59Z

@@ -25,7 +25,7 @@ Component đặc thù cho trang dạy giải tích. Trang gắn kit như thườ
 | `x^2`, `x²`, `e^(-x)`, `e^-x` | luỹ thừa. `-x^2` là −(x²), `x^2^3` là x^(2³). `^` chỉ lấy một số, một chữ hoặc một ngoặc: `e^2x` là e²·x; muốn cả 2x ở mũ thì viết `e^(2x)` |
 | `1.5` hoặc `1,5` | số thập phân. Trong hàm hai tham số, ngăn bằng `;` |
 | `sqrt(x)`, `√x`, `cbrt(x)`, `root(3; x)` | căn |
-| `abs(x)`, `|x|` | trị tuyệt đối |
+| `abs(x)`, `\|x\|` | trị tuyệt đối |
 | `ln(x)`, `log(x)`, `log_2(x)` | cơ số e, 10, 2 |
 | `sin 2x`, `sin x/2`, `sqrt 2x` | không có ngoặc: sin nhận cả tích liền sau, sin(2x), và dừng ở dấu /, (sin x)/2; căn chỉ nhận một số hoặc một chữ, (√2)·x |
 | `sin x`, `sin^2(x)`, `tan`, `cot`, `arcsin`, `arccos`, `arctan`, `sinh`, `cosh`, `tanh` | lượng giác tính bằng radian |

@@ -1122,7 +1122,7 @@
         "Mỗi giới hạn ghi: ảnh hưởng tới BQ nào, cách giảm, còn lại bao nhiêu.",
         "Trong chương mỗi BQ, nhắc giới hạn của BQ ấy ngay cạnh kết luận."
       ],
-      "done_html": "<code>report/limitations.md</code> có đủ các giới hạn ở bảng trên và giới hạn của chính hệ bạn dựng (với starter: S-01…S-06 trong <code>report/limitations.md</code>, như bronze không bao giờ được gộp file, luồng chỉ là phát lại, quyền ghi của Polaris không tách thêm với sửa); chương mỗi BQ dẫn tới chúng.",
+      "done_html": "<code>report/limitations.md</code> có đủ các giới hạn ở bảng trên và giới hạn của chính hệ bạn dựng (với starter: các dòng S-… trong <code>report/limitations.md</code>, như bronze không bao giờ được gộp file, luồng chỉ là phát lại, quyền ghi của Polaris không tách thêm với sửa); chương mỗi BQ dẫn tới chúng.",
       "traps": [
         {
           "trap_html": "Viết giới hạn chung chung (“dữ liệu có thể có lỗi”).",

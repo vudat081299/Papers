@@ -4,9 +4,9 @@ Các bước làm. Luật: `CLAUDE.md`, `fields/CLAUDE.md`. Lệnh chạy từ g
 
 ## Sửa component có sẵn
 
-1. Tìm file của nó: cột File của `CATALOG.md`. Đọc mục README của nó.
-2. Đổi HTML hay API thì sửa cả README và ô mẫu trong `kit.html`.
-3. Kiểm theo mục Xong khi.
+1. Đọc mục README của nó; tiêu đề mục ghi đủ file css, js: `grep -n '#<neo>' common/ui/README.md`, neo ở cột README của `CATALOG.md`. File của hàm `V.…` (tên không kèm `V.`): `grep -nE '\b<tên>\(' common/ui/README.md`.
+2. Đổi HTML hay API thì sửa cả README và ô mẫu trong `kit.html`. Component có khối JSON thì sửa cả `js/components/content.js` và `CONTENT-SCHEMA.md`.
+3. Chạy `node common/ui/tools/kit-catalog.cjs`, rồi kiểm theo mục Xong khi.
 
 ## Thêm component chung
 
@@ -92,7 +92,7 @@ Kit.define('<p>-<tên>', function (Kit) {
 - Phần tính ra file riêng (mẫu: `fields/physics/js/calc.js`), `fields/<ngành>/tools/check.cjs` thoát mã 1 khi sai.
 - Chữ có màu: class `k-t-c` + `--c`.
 
-Ô trong `kits/<ngành>.html`: theo mẫu trong ghi chú của khuôn. Hai, ba `.k-specimen` với dữ liệu khác hẳn nhau; `data-label` đặt tên từng mẫu.
+Ô trong `kits/<ngành>.html`: theo mẫu trong ghi chú của `templates/field.html`. Hai, ba `.k-specimen` với dữ liệu khác hẳn nhau; `data-label` đặt tên từng mẫu.
 
 Hình thu nhỏ, `js/thumbs.js`: bản thu nhỏ của hình thật, khung 200 × 128, vẽ trong 14…186 × 12…116. Hàm vẽ và tên màu: đầu file `js/components/gallery-thumbs.js`.
 

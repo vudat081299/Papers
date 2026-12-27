@@ -120,8 +120,6 @@ Mọi dòng "đạt" là đã chạy thật trong container trên máy 4 core, 1
 | K11 | BQ3 bằng luồng có đúng không | **Khớp 164 trên 164** dòng chấm được của `bq3_focus_timeline.csv` | vàng phút 20, 73–75, 80; đỏ phút 81; 45 dòng bằng chứng |
 | K12 | Tracking bằng luồng có đúng không | **Khớp** phép tính lô, lệch tối đa 3·10⁻¹⁴ m | 2.114 dòng cầu thủ-phút của một trận |
 
-`infra-spec.md` đã được thử lại từ đầu: trích mọi file ra thư mục trống, dựng image, bật ba profile, nạp, chạy Silver, MapReduce, BQ3, Trino. Tất cả đạt.
-
 Cả chuỗi đã chạy trên đủ dữ liệu: Gold năm BQ khớp EDA (`results/pipeline/gold_check.csv`), công bố trong profile `publish`, một vòng Lambda với trận 3754290, dashboard nối cụm (`results/pipeline/check_dashboard.txt`).
 
 **Chưa kiểm:** Spark History Server; chạy lại toàn bộ trên máy của người khác.

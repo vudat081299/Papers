@@ -1,0 +1,19 @@
+test,variant,rep,metric,value,unit,started_at
+F1,–,0,hypothesis,"ghi, đọc vẫn xong; block thiếu bản sao rồi tự đủ khi node về",text,2026-12-27T15:33:45Z
+F1,lần trượt: log lẫn vào stdout,1,write_seconds,5.149,giây,2026-12-27T15:17:52Z
+F1,lần trượt: log lẫn vào stdout,1,write_exit_code,0,mã,2026-12-27T15:17:52Z
+F1,lần trượt: log lẫn vào stdout,1,sha256_match,0,0/1,2026-12-27T15:17:52Z
+F1,lần trượt: log lẫn vào stdout,1,verdict,TRƯỢT,"sha256 khớp, 0 block thiếu",2026-12-27T15:17:52Z
+F1,mất worker2,1,write_still_running_at_kill,1,0/1,2026-12-27T15:33:45Z
+F1,mất worker2,1,write_seconds,5.523,giây,2026-12-27T15:33:45Z
+F1,mất worker2,1,write_exit_code,0,mã,2026-12-27T15:33:45Z
+F1,mất worker2,1,file_bytes,1073741824,byte,2026-12-27T15:33:45Z
+F1,mất worker2,1,read_seconds,6.959,giây,2026-12-27T15:33:45Z
+F1,mất worker2,1,sha256_match,1,0/1,2026-12-27T15:33:45Z
+F1,mất worker2,1,live_datanodes,2,node,2026-12-27T15:33:45Z
+F1,mất worker2,1,under_replicated_peak,1172,block,2026-12-27T15:33:45Z
+F1,mất worker2,1,missing_blocks,0,block,2026-12-27T15:33:45Z
+F1,mất worker2,1,detect_dead_seconds,65.1,giây,2026-12-27T15:33:45Z
+F1,bật lại,1,seconds_to_zero_under_replicated,2.748,giây,2026-12-27T15:33:45Z
+F1,bật lại,1,under_replicated,0,block,2026-12-27T15:33:45Z
+F1,–,0,verdict,ĐẠT,"sha256 khớp, 0 block thiếu",2026-12-27T15:33:45Z

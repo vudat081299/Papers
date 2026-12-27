@@ -8,9 +8,9 @@
 
 | Cột | Kiểu | Ý nghĩa | Có ở |
 |---|---|---|---|
-| `_source_id` | string | ID nguồn trong DL-01 (`DS-01`) | `bronze.zenodo_matches_raw`, `silver.fact_match` |
+| `_source_id` | string | ID nguồn trong DL-01 (`DS-01`) | `bronze.zenodo_matches_raw`, `silver.fact_match`, `quarantine.zenodo_matches_rejected` |
 | `_ingested_at` | timestamp UTC (ISO string) | lúc nạp | mọi bảng bronze, `silver.fact_match` |
-| `_run_id` | string | Dagster `run_id` của lượt tạo dòng (`run_local`: id 12 ký tự) | mọi bảng bronze, `silver.fact_match`, mọi bảng `ops.*` |
+| `_run_id` | string | Dagster `run_id` của lượt tạo dòng (`run_local`: id 12 ký tự) | mọi bảng bronze, `silver.fact_match`, `quarantine.zenodo_matches_rejected`; ở `ops.*` cột tên là `run_id` |
 | `_schema_version` | string | bản contract DL-02 dùng để kiểm, hiện `zenodo-22055597-v1.1.0` | `bronze.zenodo_matches_raw`, `silver.fact_match` |
 | `_row_in_file` | int | số dòng trong file gốc, để lần ngược một dòng silver về đúng dòng CSV | `bronze.zenodo_matches_raw`, `silver.fact_match`, `quarantine.zenodo_matches_rejected` |
 | `_event_ts` | timestamp UTC | giờ bóng lăn; ở batch là cột `kickoff_ts` của silver | `silver.fact_match` (`kickoff_ts`); luồng Phase 2 mang `_event_ts` |

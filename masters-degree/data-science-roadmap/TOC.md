@@ -3,7 +3,7 @@
 <!-- toc-signature: 865be663-84b11c -->
 
 > **SINH TỰ ĐỘNG — đừng sửa tay.** Nguồn sự thật là `data-science-roadmap.html`.
-> Sinh lại: `node tools/gate.mjs --write`. Gate chặn commit nếu file này lệch HTML.
+> Sinh lại: `node tools/gate.mjs --write`. `tools/check.sh` báo lỗi nếu file này lệch HTML.
 
 File này tồn tại để **đọc thay cho việc mở cả file HTML**. Muốn xem một bài:
 `node tools/gate.mjs --show <id>` (hoặc `--where <id>` để lấy dải dòng rồi đọc đúng đoạn).

@@ -24,8 +24,11 @@ Demo: [kit.html#setup](kit.html#setup)
 - Đặt `kit.js` trong `<head>`, không `defer`: file nhỏ, chỉ áp theme đã lưu rồi chờ DOM. Có `defer` vẫn chạy, chỉ có thể chớp màu
   khi người dùng đã chọn theme khác hệ điều hành.
 - Đưa kit sang repo khác: chép nguyên thư mục này, đặt ở đâu cũng được. `kit.html`, `kits/` và công cụ trong `tools/` (cần Node, Playwright) chạy ngay. Phải sửa:
-  link về trang chủ (`../../index.html`, `../../../index.html`) trong các trang mẫu, tên site và đường dẫn trong `templates/`, `data-k-md-source` trong `kit-reference.html`, đường `common/ui/` trong tài liệu nếu đặt chỗ khác,
-  tên file luật trong dòng "Đọc:" của `tools/lint.cjs` (luật nội dung và cách dựng trang do repo chứa kit tự viết).
+  - link về trang chủ (`../../index.html`, `../../../index.html`) trong các trang mẫu
+  - tên site và đường dẫn trong `templates/`
+  - `data-k-md-source` trong `kit-reference.html`
+  - tên file luật trong dòng "Đọc:" của `tools/lint.cjs`: luật nội dung và cách dựng trang do repo chứa kit tự viết
+  - đường `common/ui/` trong tài liệu, nếu đặt chỗ khác
 - Không dùng đường dẫn tuyệt đối `/…`: site có thể nằm trong một thư mục con (GitHub Pages: `/<tên repo>/`).
 - Chạy ở máy: `python3 -m http.server` ở gốc repo, mở `http://localhost:8000/`. Trang có `data-k-content` (nội dung ở JSON) cần HTTP;
   trang không có thì `file://` cũng chạy (module là script thường).
@@ -1734,7 +1737,7 @@ V.graph(svg, [{ id: 'a', x: 40, y: 40, text: '1', on: true, color: '#b04a86' }],
 | File | Functions |
 |---|---|
 | `theme-colors.js` | `colors(el)`, `css(c)` (tên token → `var()`), `textColor(c)`, `resolve(c, el)`, `series(i, el)`, `rgb(css)`, `mix(a, b, t)`, `seq(t, el)`, `div(t, el)`, `inkOn(bg)`, `palette(el, p)`, `palettes`, `onTheme(fn)` |
-| `paint.js` | `grad`, `fade`, `tone`, `tint(c, %)`, `halo`, `card`, `dashFrame`, `meter`, `chip`, `bracket`, `bez`, `hop`, `ribbon` — xem Shared drawing marks |
+| `paint.js` | `grad(parent, stops, dir)`, `fade(parent, c, a, b)`, `tone`, `tint(c, %)`, `halo`, `card`, `dashFrame`, `meter`, `chip`, `bracket(parent, x, y, w, h)`, `bez`, `hop`, `ribbon` — xem Shared drawing marks |
 | `svg.js` | `svg(box, {w, h, label, palette})`, `el(tag, attrs, parent)`, `text(p, x, y, s, attrs)`, `clear(n)`, `defs(svg)`, `canvas(box, {h})`, `tip(stage)`, `point(svg, e)` (toạ độ chuột → viewBox) |
 | `scale.js` | `linear(domain, range)` (`.invert`, `.ticks`), `band(n \| ['A', 'B'], range, pad)` (`.x(i)`, `.center(i)`, `.bw`; đưa thẳng vào `axes` làm trục phân loại), `ticks(a, b, n)` |
 | `scale-log.js` | `log(domain, range)` thang log10 (`.invert`, `.ticks()` các bậc 10, `.minor()` 2…9 × 10^k) |
@@ -1824,7 +1827,7 @@ V.el('rect', { x, y, width, height, rx: 4, fill: V.tone(g, 'c1', 'y') }, g);   /
 | `V.stride(box, {n, k, p, s})` | dải ô stride, padding; các vị trí của kernel xếp bậc thang, vị trí cuối mang màu chọn | `stride.js` |
 | `V.logBars(parent, values, {x0, x1, y, layers, skip})`, `V.pow10(n)`, `V.put(el, text)` | cột theo layer trên trục log; `dir: 'down'` / `'up'`: chỉ một phía của mốc 1, kèm `ticks`; `pow10`: chữ "10⁻⁸" cho SVG; `put`: ghi readout, số mũ thành `<sup>` cho dễ đọc | `log-bars.js` |
 | `V.numberLine(parent, {x, y, ticks})`, `V.mapArrows(parent, values, f, o)` | trục số, ánh xạ z → x | `map-axis.js` |
-| `V.arch.box / arrow / add / res / group / col / build / mark / link` | sơ đồ khối `.k-arch` theo stepper; `box(…, {hot: true})`: khối mang màu điểm; `build(…, {slim: true})`: một cột hẹp ở giữa | `arch.js` |
+| `V.arch.box(…) / arrow / add / res / group / col / build / mark / link` | sơ đồ khối `.k-arch` theo stepper; `box(…, {hot: true})`: khối mang màu điểm; `build(…, {slim: true})`: một cột hẹp ở giữa | `arch.js` |
 | `V.rank(parent, items, {onChange, perCol, hot})` | danh sách xếp hạng: kéo hàng, hoặc ↑ ↓; mục có `score: 0…1` thì có thanh điểm; `hot(id, ids)`: hàng cần chú ý; `perCol: 5`: quá 5 mục thì sang cột mới ở màn rộng, chỉ còn nút | `rank.js` |
 | `table.k-viz-table` | bảng số bên cạnh hình; `--k-name` bề rộng cột tên, `--k-row` chiều cao hàng, `--k-on` màu hàng đang chọn | `viz-marks.css` |
 | `ul.k-legend.k-legend--center` | chú giải canh giữa | `viz-marks.css` |

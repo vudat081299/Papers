@@ -9,10 +9,11 @@ Dựng, sửa trang: skill `build-page` (`../.claude/skills/build-page/SKILL.md`
 
 ## Khuôn một mục
 
+- Chương chia mục theo ý của bài; cuối chương là `quiz`, `connections`.
 - Một câu ý chính, một hình hoặc bảng nhỏ, ví dụ đúng / sai, một việc luyện ngay (`callout` "Try it"), rồi khối gập.
 - Phần thấy ngay: mỗi mục tối đa khoảng 250 từ, mỗi bảng tối đa 7 hàng.
 - Câu sai có dấu ✗, câu đúng có ✓; không chỉ dùng màu.
-- Câu tiếng Anh trong thân bài bọc `{en|…}`. Chính tả kiểu Mỹ. Phiên âm giọng Mỹ, có ː và ˈ.
+- Chính tả kiểu Mỹ. Phiên âm giọng Mỹ, có ː và ˈ.
 
 ## Bài báo mẫu
 

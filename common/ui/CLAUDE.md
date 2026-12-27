@@ -5,7 +5,7 @@ Luật ở đây áp cho code của kit và giao diện của trang gắn kit. C
 
 | Cần | Đọc |
 |---|---|
-| Chọn component | `CATALOG.md`: `grep -in '<từ khoá>' common/ui/CATALOG.md` |
+| Chọn component | `CATALOG.md`: `grep -in '<từ khoá tiếng Anh>' common/ui/CATALOG.md` |
 | Vẽ một hình tương tác | `FIGURE-GUIDE.md` |
 | Thêm, sửa component của kit, thêm bộ ngành | `COMPONENT-GUIDE.md` |
 | Cú pháp khối của file nội dung | `CONTENT-SCHEMA.md`: `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md` |
@@ -17,8 +17,9 @@ Lệnh trong tài liệu của kit chạy từ gốc repo.
 
 ## Nguyên tắc
 
-- Tìm ở `CATALOG.md` trước khi viết UI. Có thì dùng. Gần đúng thì thêm tuỳ chọn cho component ấy. Không có thì thêm component mới vào kit.
-- Đừng viết component riêng trong một page.
+- Tìm ở `CATALOG.md` trước khi viết UI. Có thì dùng. Gần đúng thì thêm tuỳ chọn cho component ấy.
+- Không có, mà trang khác cũng dùng được: thêm component mới vào kit, đừng viết riêng trong trang.
+- Không có, và chỉ một trang cần: ghép từ class, token của kit; thiếu nữa mới viết CSS riêng của trang.
 
 ## Giao diện
 
@@ -37,6 +38,7 @@ Lệnh trong tài liệu của kit chạy từ gốc repo.
 ## Hình
 
 - Mỗi hình chỉ một màu điểm (màu nhấn), dành cho thứ đang nói tới. Phần còn lại dùng thang xanh ngọc và xám.
+- Màu luôn đi kèm chữ, dấu hoặc nét; không phân biệt chỉ bằng màu.
 - Chuẩn về màu, nét, độ chi tiết: các hình thu nhỏ trong `kit.html`. Hình thật phải giống hình thu nhỏ của nó.
 - Mọi con số trong hình tính thật, và hình làm đúng điều lời văn hứa.
 - Hình ở giá trị mặc định chiếm ít nhất nửa khung, và vẫn vừa khung ở giá trị lớn nhất của thanh trượt.

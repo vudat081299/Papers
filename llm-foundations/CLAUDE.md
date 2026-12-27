@@ -15,7 +15,7 @@ Dựng, sửa trang: skill `build-page` (`../.claude/skills/build-page/SKILL.md`
 - Nghĩa và mức của sao (★): `content/outline.md`, mục 2. Trang khoá phải ghi rõ nghĩa ấy.
 - Mỗi con số trong chương phải có một dòng nguồn ở `content/sources.md`.
 - Thêm, đổi một số: sửa phép tính hoặc mục `GIVEN` ở `tools/numbers/chNN.py` và dòng ở `sources.md`, rồi chạy `python3 llm-foundations/tools/verify-numbers.py NN`.
-- Script ấy chỉ đọc `data/`, nên phải tự grep số cũ trong `js/`, `content/`. `sources.md` viết dấu phẩy thập phân (`0{,}076`, `1,4T`).
+- Script ấy chỉ đọc `data/`, nên phải tự grep số cũ trong `js/`, `content/`. `sources.md` viết lẫn dấu chấm và dấu phẩy thập phân (`0.2`, `0{,}076`, `1,4T`): grep cả các dạng.
 
 ## Khung một chương
 

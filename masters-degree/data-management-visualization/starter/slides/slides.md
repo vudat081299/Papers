@@ -4,8 +4,8 @@ paginate: true
 title: Premier League 2000-26 — four questions on a lakehouse
 ---
 
-<!-- Marp deck: `npx @marp-team/marp-cli slides/slides.md --html --allow-local-files` after `make run`
-     (figures come from results/fig/, which only exists after a run). One BQ = one question, one figure, one conclusion.
+<!-- Marp deck: `npx @marp-team/marp-cli slides/slides.md --html --allow-local-files` after `make run-lite`
+     or `python -m pipelines.run_local`, then `python -m pipelines.reporting.eda` for the act 1 figure (`make run` draws no PNG). One BQ = one question, one figure, one conclusion.
      Speaker notes are the HTML comments under each slide; timings in docs/demo.md. -->
 
 # Which anomalies, breaks and biases shaped the Premier League, 2000-01..2025-26?
@@ -37,7 +37,7 @@ title: Premier League 2000-26 — four questions on a lakehouse
 MinIO + Iceberg + Polaris (PostgreSQL) → dbt-duckdb → Dagster → Superset, Docker Compose, one laptop
 
 - Versioned tables (snapshots), lineage, least privilege, a quality gate: what the course assesses
-- Three principals: `svc_ingest` appends bronze · `svc_transform` writes silver/gold · `svc_bi` reads gold only
+- Three principals: `svc_ingest` appends bronze · `svc_transform` writes silver/gold · `svc_bi` reads gold and ops only
 - Same graph without the stack: `make up-lite`, `python -m pipelines.run_local`
 
 <!-- make smoke proves every principal is refused everything else (svc_bi reading bronze → 403). -->

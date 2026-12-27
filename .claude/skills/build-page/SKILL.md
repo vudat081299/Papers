@@ -11,21 +11,20 @@ description: >-
 
 # Dựng, sửa một trang
 
-Lệnh chạy và đường dẫn tính từ gốc repo. Trang nằm trong thư mục có `CLAUDE.md` riêng thì đọc cả file ấy.
+Lệnh chạy và đường dẫn tính từ gốc repo.
 
 ## Việc nào đọc gì
 
 | Việc | Đọc thêm | Xong thì kiểm |
 |---|---|---|
-| Sửa chữ | chỗ cần sửa: `grep -rn '<đoạn chữ>' */data --include='*.json'` | `node common/ui/tools/lint.cjs` |
-| Thêm một khối: bảng, quiz, callout… | chọn khối: `grep -in '<từ khoá>' common/ui/CATALOG.md`; cách viết: `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md` | `node tools/check.cjs <trang>` |
+| Sửa chữ | chỗ cần sửa: `grep -rn '<vài chữ liền nhau>' */data --include='*.json'`, tránh chữ đậm, thuật ngữ, công thức vì JSON có ký hiệu chen vào | `node common/ui/tools/lint.cjs` |
+| Thêm một khối: bảng, quiz, callout… | chọn khối: `grep -in '<từ khoá tiếng Anh>' common/ui/CATALOG.md`; cách viết: `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md` | `node tools/check.cjs <trang>` |
 | Sửa số, công thức | page một file: sửa trang, sửa cả `pages/tools/verify-<tên>.py` nếu có | `node tools/check.cjs --quick <trang>` |
+| Thêm, sửa công thức nấu ăn | `cooking/CLAUDE.md` | `node tools/check.cjs cooking/<trang>.html` |
 | Thêm thuật ngữ | cách viết một mục: `grep -n '#glossary' common/ui/README.md`; đặt ở đâu: mục Thuật ngữ | `node common/ui/tools/lint.cjs` |
 | Thêm, sửa hình tương tác | `common/ui/CLAUDE.md`, `common/ui/FIGURE-GUIDE.md` | mục Xong khi |
-| Sửa khung: thanh trên, mục lục, chân trang | `common/ui/CLAUDE.md`; `grep -n '#shell' common/ui/README.md` | mục Xong khi |
+| Sửa khung: thanh trên, mục lục, chân trang | `common/ui/CLAUDE.md`; `grep -n '#shell' common/ui/README.md`; đổi ở mọi trang thì đổi cả `common/ui/templates/` | mục Xong khi |
 | Thêm page, thêm chương | `common/ui/CLAUDE.md`, `chapter-outline.md` cạnh file này; khối và hình: như các dòng trên | mục Xong khi |
-
-`grep` ra số dòng; đọc từ dòng ấy tới hết mục.
 
 ## Content tách khỏi code
 
@@ -38,18 +37,18 @@ Lệnh chạy và đường dẫn tính từ gốc repo. Trang nằm trong thư 
 | JS | hành vi: vẽ hình, tính số, nhãn của nút và thanh trượt, số đọc ra | lời giải thích |
 
 - Lời đổi theo trạng thái của hình: viết ở trường `texts` của khối `viz`, JS lấy bằng `Kit.viz.ui.text(fig, key)`.
-- Không có khối nào hợp thì dùng khối `el`. Cùng một mẫu lặp lại nhiều lần thì thêm loại khối vào kit.
+- Không có khối nào hợp, và chỉ trang này cần: dùng khối `el` với class của kit. Trang khác cũng dùng được thì thêm loại khối vào kit.
 
 ## Ngôn ngữ trên trang
 
 - Tiếng Anh: `<title>`, thanh trên, mục lục, nút, nhãn, tiêu đề mọi cấp, tiêu đề cột bảng, tiêu đề popup.
 - Tiêu đề tiếng Anh viết sentence case: chỉ hoa chữ đầu và tên riêng.
-- Trang tóm tắt sách: tiêu đề trong bài viết tiếng Việt, vì mỗi tiêu đề là một luận điểm; tên sách giữ nguyên gốc.
+- Trang tóm tắt sách: tiêu đề trong bài và mục lục viết tiếng Việt, vì mỗi tiêu đề là một luận điểm; tên sách giữ nguyên gốc.
 - Tiếng Việt: thân trang.
 - Nhãn của thanh trượt, ô chọn và số đọc ra (readout) được viết tiếng Việt khi nói về tình huống trong bài. Mẫu: `pages/probability-statistics.html`.
 - `toc` (chữ trong mục lục) giống tiêu đề, hoặc là bản ngắn của tiêu đề.
 - Tên khái niệm giữ tiếng Anh ở mọi chỗ: neuron, vector, token, weight… (không "nơ-ron", "véc-tơ").
-- Lần đầu một khái niệm xuất hiện trong mục thì bọc `[[Term]]` để có tooltip tiếng Việt.
+- Bọc `[[Term]]` để có tooltip tiếng Việt: ở lần đầu trong hero, TL;DR, mỗi section, mỗi `details`, mỗi caption của hình. Không bọc trong code, công thức, nút, tiêu đề.
 - Cụm tiếng Anh dài trong thân tiếng Việt: bọc `{en|…}`.
 - Số: dấu chấm thập phân, dấu phẩy ngăn hàng nghìn (0.823, 617,558,016).
 
@@ -75,9 +74,10 @@ Page một file:
 | Đường dẫn | Là gì |
 |---|---|
 | `pages/<tên>.html` | khung |
-| `pages/data/<tên>.json` | nội dung |
+| `pages/data/<tên>.json` | nội dung; dài quá thì tách thêm `<tên>-<phần>.json` |
 | `pages/js/<tên>-<hình>.js` | một hình một file, nếu có hình |
-| `pages/css/<tên>.css` | hiếm: chỉ khi kit không có |
+| `pages/tools/verify-<tên>.py` | tính lại các số trên trang, khi trang có số tính ra được; `tools/check.cjs` tự chạy nó |
+| `pages/css/<tên>.css` | hiếm: kiểu chỉ trang này cần, kit không có |
 
 - Page nhiều file (có chương, công cụ riêng): một thư mục ở gốc, mẫu là `llm-foundations/`. Phải có `README.md`, `CLAUDE.md`, `HANDOFF.md`, và một dòng ở mục Bản đồ của `CLAUDE.md` gốc.
 - Tên file, thư mục: tiếng Anh, chữ thường, nối bằng `-`.
@@ -87,10 +87,10 @@ Page một file:
 
 Cho page mới, chương mới:
 
-1. Chép khuôn từ `common/ui/templates/`, làm theo ghi chú đầu file: `page.html` cho page, `chapter.html` cho chương, `chapter.json` cho nội dung.
-2. Viết nội dung vào JSON theo `chapter-outline.md`.
+1. Chép khuôn từ `common/ui/templates/`, làm theo ghi chú đầu file: `page.html` cho page, `chapter.html` cho chương của `llm-foundations/`, `chapter.json` cho nội dung. Chương của khoá khác: chép khung HTML của một chương trong khoá ấy, đổi `title`, `description`, các `<script>`.
+2. Viết nội dung vào JSON theo `chapter-outline.md`; `chapter.json` chỉ là ví dụ rút gọn.
 3. Vẽ hình theo `common/ui/FIGURE-GUIDE.md`.
-4. Page mới: thêm mục vào `data/collection.js`. Chương mới: thêm vào `course.js` của khoá.
+4. Page mới: thêm mục vào `data/collection.js`. Chương mới: thêm vào `course.js` của khoá (`grep -n '#course-data' common/ui/README.md`), sửa Next ở khối `connections` của chương trước.
 5. Kiểm theo mục Xong khi.
 
 ## Xong khi

@@ -40,7 +40,7 @@ Luật: tự dựng trước. Bí quá 2 giờ mới xem code, cụm trong repo 
 - [ ] Luật chất lượng D1–D12 trong job. Xong khi: cài lỗi cho D4 trượt thì con trỏ không đổi.
 - [ ] `publish.py`: đăng ký partition **trước**, đổi con trỏ **sau**. Xong khi: view Trino đổi sang bản mới ngay, không ra 0 dòng.
 - [ ] `bq3_minute_batch` (bản mẫu: `jobs/gold_bq3.py`): BQ3 theo phút bằng lô, đọc cả lịch sử lẫn `stream_events` của B, nhận `--as-of <ngày>`; tự bỏ tin hỏng, khử trùng theo `event_id`, sửa Q01, dùng `period` và `timestamp`. Xong khi: trận 3754290 ra 82 dòng nhìn từ đội nhà, khớp 164 dòng chấm được của CSV.
-- [ ] Phép F1, F2, F3, F10, F11, F13 và S1, S2. Xong khi: đạt đúng `test-matrix` mục 2, 3 (chỉ F2 chạy 3 lần, còn lại 1; F13 đo kèm bước nạp).
+- [ ] Phép F1, F2, F3, F10, F11, F13 và S1, S2. Xong khi: đạt đúng `test-matrix` mục 2, 3 (F2 chạy 3 lần, S1 đo giờ 3 lần, còn lại 1; F13 đo kèm bước nạp).
 - [ ] Đổi vai: dựng phần của B từ máy sạch. Xong khi: phát được một trận, ghi lại chỗ tài liệu thiếu.
 
 ## Tuần 4: đo và trình bày

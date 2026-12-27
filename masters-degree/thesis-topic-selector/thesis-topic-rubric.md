@@ -94,9 +94,9 @@ Trong mọi ca `THIEU_THONG_TIN`: liệt kê đúng trường thiếu, **không 
 
 ### 1b. Thang khai báo vs thang thực dùng — đọc trước khi tin vào con số
 
-Khối dưới đây **sinh bằng `node calibrate.js`**. Nếu số đề tài trong page lệch quá **10%** so với `calibrated_topics`, chạy lại script và thay khối này **trước khi chấm** — bảng cũ không còn là mốc. `node calibrate.js --check` trả về mã thoát `2` khi vượt ngưỡng.
+Khối dưới đây **sinh bằng `node calibrate.js`**. Nếu số đề tài trong page lệch quá **10%** so với `calibrated_topics`, chạy lại script và cập nhật các con số ở đây **trước khi chấm**, giữ nguyên cột "Hệ quả" vì cột ấy viết tay — bảng cũ không còn là mốc. `node calibrate.js --check` trả về mã thoát `2` khi vượt ngưỡng.
 
-<!-- sinh bởi `node calibrate.js` ngày 2026-07-31 — ĐỪNG sửa tay -->
+<!-- sinh bởi `node calibrate.js` ngày 2026-07-31 — số lấy từ script; cột "Hệ quả" viết tay -->
 
 ```yaml
 calibrated_as_of: 2026-07-31
@@ -130,7 +130,7 @@ Ba điều phải rút ra:
 
 Chấm máy móc ba trục `R1` (từ `risk`), `R2` (từ `know`), `R3` (từ `compute`). Lưu ý ánh xạ của `R3`: mục 4 xếp **cả `thap` lẫn `tb`** vào `ĐI ĐƯỢC` và chỉ `cao` mới là `CHẶN`, nên `R3` **không bao giờ sinh ra `CĂNG`** trong lượt máy móc.
 
-<!-- sinh bởi `node calibrate.js` ngày 2026-07-31 — ĐỪNG sửa tay -->
+<!-- sinh bởi `node calibrate.js` ngày 2026-07-31 — số lấy từ script; cột "Hệ quả" viết tay -->
 
 | Kết quả | Số đề tài |
 |---|---|

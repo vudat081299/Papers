@@ -35,7 +35,7 @@ q = q.persist(StorageLevel.MEMORY_AND_DISK)  # dùng hai lần: bảng theo vùn
 m = (q.groupBy("big4", "match_id", "us", F.col("team_id").alias("opponent_id"), "zone", "pressed")
      .agg(F.count("*").alias("n"), *[F.sum(c).cast(t).alias(c) for c, t in (("shot_us", "bigint"), ("shot_opp", "bigint"), ("xg_us", "double"), ("xg_opp", "double"))]))
 md = s.read.parquet(f"{SILVER}/matches").select("match_id", "match_date", "competition_id")
-j.write(m.join(F.broadcast(md), "match_id"), "bq2_match")
+j.write(m.join(F.broadcast(md), "match_id"), "bq2_match", digits=10)
 print("PLAN BEGIN")
 q.explain("formatted")
 print("PLAN END", flush=True)
@@ -60,7 +60,7 @@ z = (z.withColumns({"benefit": F.expr(gap("shot_us")), "risk": F.expr(gap("shot_
       .selectExpr("scope", "zone", "case zone when 10 then 'x 0–30, 0–26 m' when 11 then 'x 30–70, 26–61 m' when 12 then 'x 0–20, 0–18 m' else concat('x ',zone*10,'–',zone*10+10) end label",
                   "Tn1 n_pressed", "Tn0 n_not", "benefit", "risk", "benefit-risk net", "benefit-risk-c1 ci_lo", "benefit-risk+c1 ci_hi",
                   "benefit_xg", "risk_xg", "benefit_xg-risk_xg net_xg", "benefit_xg-risk_xg-c2 xg_ci_lo", "benefit_xg-risk_xg+c2 xg_ci_hi"))
-j.write(z.orderBy("scope", "zone"), "bq2_zone")
+j.write(z.orderBy("scope", "zone"), "bq2_zone", digits=10)
 
 # bằng chứng: đường chuyền bị ép ở x < 30 của bốn giải. broadcast 45 nghìn khoá để lấy lại đủ cột từ Silver
 hit = q.where("big4 and pressed=1 and zone<=2").select("match_id", "event_index")

@@ -28,6 +28,7 @@ def main():
     ap.add_argument("--session", type=int, required=True)
     ap.add_argument("--kind", choices=["events", "tracking"], default="events")
     ap.add_argument("--speed", type=float, default=60)
+    ap.add_argument("--until", type=float, help="dừng ở giây thứ này của trận, tính từ tin đầu tiên")
     ap.add_argument("--raw-ts", action="store_true", help="không sửa Q01, để thấy tin bị watermark bỏ")
     ap.add_argument("ids", nargs="+")
     a = ap.parse_args()
@@ -44,12 +45,15 @@ def main():
             for e in json.load(f):
                 ts, p = seconds(e["timestamp"]), e["period"]
                 m = top.get(p, 0)
-                if e["type"]["name"] == "Ball Receipt*" and ts < m - 10 and not a.raw_ts:  # Q01, cùng luật với Silver
+                q01 = e["type"]["name"] == "Ball Receipt*" and ts < m - 10  # cùng luật với Silver
+                if q01 and not a.raw_ts:
                     ts = m
                     stat["fixed"] += 1
                 top[p] = max(m, ts)
                 t = PERIOD[p] + ts
                 b, r = msg(i, t, {"e": e}), rnd.random()
+                if q01:  # --raw-ts: event_time vẫn sai, nhưng tin tới đúng lúc nó xảy ra, không phải ở đầu hiệp
+                    t = PERIOD[p] + m
                 stat["unique"] += 1
                 stat["late"] += r < .01
                 out.append((t + 40 * (r < .01), i, b))
@@ -72,19 +76,22 @@ def main():
 
     p = Producer({"bootstrap.servers": "kafka1:9092,kafka2:9092,kafka3:9092", "enable.idempotence": True, "acks": "all", "compression.type": "zstd",
                   "linger.ms": 20, "delivery.timeout.ms": 120000, "queue.buffering.max.messages": 200000})
-    done = {"ok": 0, "err": 0}
+    done, wait_s = {"ok": 0, "err": 0}, []
 
-    def ack(err, _):
+    def ack(err, m):
         done["err" if err else "ok"] += 1
+        wait_s[:] = [max([m.latency() or 0, *wait_s])]  # tin phải chờ xác nhận lâu nhất, tính từ lúc gọi produce
 
     n, size, start, first = 0, 0, None, 0
     for t, i, m in heapq.merge(*[(events if a.kind == "events" else tracking)(i) for i in a.ids], key=lambda x: x[0]):
         if start is None:
             start, first = time.time(), t
+        if a.until and t - first > a.until:
+            break
         wait = (t - first) / a.speed - (time.time() - start)
-        if wait > .01:
-            p.poll(0)
-            time.sleep(wait)
+        while wait > .01:  # chờ bằng poll: xác nhận được đọc ngay, không dồn tới lúc nghỉ giữa hiệp xong
+            p.poll(wait)
+            wait = (t - first) / a.speed - (time.time() - start)
         while True:
             try:
                 p.produce(f"match.{a.kind}", m.encode(), key=str(i), callback=ack)
@@ -95,7 +102,7 @@ def main():
         p.poll(0)
     p.flush()
     sec = time.time() - start
-    print(json.dumps({"replay_id": rid, "kind": a.kind, "sent": n, **done, **stat, "seconds": round(sec, 1), "msg_per_s": round(n / sec), "mb_per_s": round(size / sec / 1e6, 2)}))
+    print(json.dumps({"replay_id": rid, "kind": a.kind, "sent": n, **done, **stat, "max_ack_wait_s": round(max(wait_s, default=0), 2), "seconds": round(sec, 1), "msg_per_s": round(n / sec), "mb_per_s": round(size / sec / 1e6, 2)}))
     raise SystemExit(1 if done["err"] else 0)
 
 

@@ -1,0 +1,13 @@
+test,variant,rep,metric,value,unit,started_at
+F6,–,0,hypothesis,"hai app đọc độc lập; app bật lại đọc tiếp từ checkpoint, không mất, không nhân đôi",text,2026-12-27T17:03:34Z
+F6,tắt lần lượt hai app,1,producer_errors,0,tin,2026-12-27T17:03:34Z
+F6,tắt lần lượt hai app,1,sent,3528,tin,2026-12-27T17:03:34Z
+F6,tắt lần lượt hai app,1,unique_sent,3483,sự kiện,2026-12-27T17:03:34Z
+F6,tắt lần lượt hai app,1,archive_rows_readable,3528,tin,2026-12-27T17:03:34Z
+F6,tắt lần lượt hai app,1,archive_event_ids,3483,sự kiện,2026-12-27T17:03:34Z
+F6,tắt lần lượt hai app,1,archive_duplicate_offsets,0,tin,2026-12-27T17:03:34Z
+F6,tắt lần lượt hai app,1,speed_batch_p50_archive_off,2.2,giây,2026-12-27T17:03:34Z
+F6,tắt lần lượt hai app,1,speed_batch_p50_all,2.294,giây,2026-12-27T17:03:34Z
+F6,tắt lần lượt hai app,1,speed_batch_max,11.109,giây,2026-12-27T17:03:34Z
+F6,tắt lần lượt hai app,1,bq3_same,82,trên 82 phút,2026-12-27T17:03:34Z
+F6,–,0,verdict,ĐẠT,"BQ3 khớp; stream_events đủ event_id, không lặp offset",2026-12-27T17:03:34Z

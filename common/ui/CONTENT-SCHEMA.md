@@ -61,7 +61,7 @@ Lồng được: `**[[Token]]**`, `{en|*Attention Is All You Need*}`, `[**chươ
 
 Mỗi mục: JSON → markup dựng ra (rút gọn).
 
-### Text blocks <!-- #text -->
+### Text blocks <!-- #text #p #h2 #h3 #h4 #ul #ol -->
 
 ```json
 "Một đoạn văn."

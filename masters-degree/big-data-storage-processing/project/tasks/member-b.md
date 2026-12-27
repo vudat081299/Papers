@@ -22,7 +22,7 @@ Luật: tự dựng trước. Bí quá 2 giờ mới xem code, cụm trong repo 
 - [ ] Tải bản 50 trận (`download.py --sample 50`). Xong khi: có trận 3754290 và file tracking.
 - [ ] Dựng image, bật `stream`. Xong khi: mọi container `healthy` (`client` chỉ cần `Up`).
 - [ ] Tạo topic (`topics.sh`). Xong khi: 6, 6, 1 partition; `Isr` đủ ba.
-- [ ] Cùng A chốt schema Cassandra và tin Kafka (**ngày 3**). Xong khi: `schema.cql` vào repo; `describe football` ra đủ bảng ở `PLAN.md` mục 6.
+- [ ] Cùng A chốt schema Cassandra và tin Kafka (**ngày 3**). Xong khi: `schema.cql` vào repo; `describe football` ra đủ bảng ở `PLAN.md` mục 6, trừ ba bảng thêm ở tuần 3.
 - [ ] Bộ phát lại đọc **thẳng từ file gốc** (không chờ Silver). Xong khi: phát 3754290, số lỗi producer = 0, sửa được Q01.
 
 ## Tuần 2: BQ3 chạy đúng

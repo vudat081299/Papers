@@ -41,6 +41,6 @@ lịch tháng / tuần / danh sách, panel chi tiết môn và buổi.
 
 - `node tools/verify.mjs`: dữ liệu khớp lịch gốc từng buổi, giờ Việt Nam, trạng thái, tiến độ, tìm kiếm.
 - `tsc -p tsconfig.json`: kiểm kiểu JSDoc (dùng `tsc` toàn cục, thiếu thì bỏ qua).
-- Lệnh trên không bấm nút. Chạy tay thêm `node tools/smoke.cjs <url>`: bấm thật điều hướng, chip lọc, panel, tìm
+- Lệnh trên không bấm nút. Chạy tay thêm `node masters-degree/class-schedule/tools/smoke.cjs <url ở trên>`: bấm thật điều hướng, chip lọc, panel, tìm
   kiếm, giảng viên theo ngày, dòng môn, chọn ngày trên điện thoại, tràn ngang. Sửa sự kiện hay view thì chạy nó
   trước khi commit.
