@@ -44,25 +44,6 @@ Lệnh trong tài liệu của kit chạy từ gốc repo.
 - Trang trí chỉ chạy khi rê chuột; mô phỏng dài chỉ chạy khi bấm Play. Tôn trọng `prefers-reduced-motion`: tắt chuyển động thì hình vẫn đủ nghĩa.
 - Cách làm từng điều: `PAGE-GUIDE.md`, mục Một hình.
 
-## Ngôn ngữ trên trang
-
-- Tiếng Anh: `<title>`, thanh trên, mục lục, nút, nhãn, tiêu đề mọi cấp, tiêu đề cột bảng, tiêu đề popup. Tiêu đề viết sentence case.
-- Trang tóm tắt sách: tiêu đề trong bài viết tiếng Việt, vì mỗi tiêu đề là một luận điểm; tên sách giữ nguyên gốc.
-- Tiếng Việt: thân trang. Nhãn điều khiển, readout nói về tình huống của bài thì được viết tiếng Việt (mẫu: `pages/probability-statistics.html`).
-- `toc` giống tiêu đề, hoặc là bản ngắn của tiêu đề.
-- Tên khái niệm giữ tiếng Anh ở mọi chỗ: neuron, vector, token, weight… (không "nơ-ron", "véc-tơ").
-- Lần đầu một khái niệm xuất hiện trong mục thì bọc `[[Term]]` để có tooltip tiếng Việt.
-- Cụm tiếng Anh dài trong thân tiếng Việt mang `lang="en"`.
-- Số: dấu chấm thập phân, dấu phẩy ngăn hàng nghìn (0.823, 617,558,016).
-
-## Nội dung
-
-- Hero một câu; đọc xong TL;DR là nắm ý chính. Phần mở đầu mỗi mục: học sinh phổ thông đọc được.
-- Công thức, chứng minh, số liệu bài báo để ở lớp sâu, ngay sau ý nó mở rộng: `details.k-details`, `.k-modal`, `.k-table`.
-- Ý nào vẽ được thì vẽ.
-- Kiến thức, số liệu, công thức: tra bài báo gốc, ghi nguồn. Không bịa số.
-- Không câu độn, không tự khen trang, không nói với người đặt trang, không để lọt ghi chú quy trình ("chưa kiểm PDF"…).
-
 ## Glossary
 
 - Thuật ngữ chung: `glossary/common-terms.js`. Thuật ngữ riêng ở glossary của page, thắng khi trùng.

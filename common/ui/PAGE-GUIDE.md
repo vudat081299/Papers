@@ -40,7 +40,7 @@ File nào chứa gì: `CLAUDE.md` ở gốc repo, mục Content tách khỏi cod
 | kết nối | `section` `id: "connections"`: `flow` `arrows: true`: Previous · This chapter (`on: true`) · Next · Later, link sang chương |
 | thuật ngữ | `[[Term]]` / `[[key\|chữ]]` lần đầu mỗi mục (hero, TL;DR, mỗi section, caption viz, mỗi details); không trong code, công thức, nút, tiêu đề |
 
-Ngôn ngữ của tiêu đề, `toc`, nhãn: `CLAUDE.md`, mục Ngôn ngữ trên trang. Trong khối, chỉ `vi` của hero, thân bài, câu quiz và câu hiểu lầm trong ngoặc kép là tiếng Việt.
+Ngôn ngữ của tiêu đề, `toc`, nhãn: `CLAUDE.md` ở gốc repo, mục Ngôn ngữ trên trang. Trong khối, chỉ `vi` của hero, thân bài, câu quiz và câu hiểu lầm trong ngoặc kép là tiếng Việt.
 Mục có ở nhiều trang dùng đúng một tên: `How it works, step by step` (toc `How it works`), `Deep dive`, `Common misconceptions` (toc `Misconceptions`),
 `Paper` / `Papers`, `Data tables`, `Self-check`, `Connections`. Mục có `toc` `Intuition` thì tiêu đề là `Intuition: …`.
 

@@ -37,12 +37,12 @@ Mỗi file một việc. Điều file khác đã ghi thì trỏ tới, đừng c
 | File | Để làm gì |
 |---|---|
 | **Gốc repo** | |
-| `CLAUDE.md` | bản đồ, luật chung, việc nào mở file nào |
+| `CLAUDE.md` | bản đồ, luật chung, cách viết một trang, việc nào mở file nào |
 | `README.md` | giới thiệu cho người mới: là gì, chạy ở máy, deploy |
 | `DECISIONS.md` | quyết định có đánh đổi, và khi nào xem lại |
 | `HANDOFF.md` | việc dở của cả repo |
 | **UI Kit, `common/ui/`** | |
-| `CLAUDE.md` | luật giao diện, hình, ngôn ngữ, nội dung |
+| `CLAUDE.md` | luật giao diện, hình |
 | `CATALOG.md` | chọn component; bảng sinh tự động |
 | `PAGE-GUIDE.md` | các bước dựng một trang, một hình |
 | `COMPONENT-GUIDE.md` | các bước thêm, sửa component và bộ ngành |
@@ -114,6 +114,25 @@ Lệnh chạy từ gốc repo. `check <trang>` là `node tools/check.cjs <trang>
 - Lời đổi theo trạng thái của hình: đặt ở trường `texts` của khối `viz`, JS lấy bằng `Kit.viz.ui.text(fig, key)`.
 - Khối không khớp component nào thì dùng khối `el`; mẫu lặp lại thì thêm loại khối vào kit.
 - `node common/ui/tools/lint.cjs` kiểm các luật này.
+
+## Ngôn ngữ trên trang
+
+- Tiếng Anh: `<title>`, thanh trên, mục lục, nút, nhãn, tiêu đề mọi cấp, tiêu đề cột bảng, tiêu đề popup. Tiêu đề viết sentence case.
+- Trang tóm tắt sách: tiêu đề trong bài viết tiếng Việt, vì mỗi tiêu đề là một luận điểm; tên sách giữ nguyên gốc.
+- Tiếng Việt: thân trang. Nhãn điều khiển, readout nói về tình huống của bài thì được viết tiếng Việt (mẫu: `pages/probability-statistics.html`).
+- `toc` giống tiêu đề, hoặc là bản ngắn của tiêu đề.
+- Tên khái niệm giữ tiếng Anh ở mọi chỗ: neuron, vector, token, weight… (không "nơ-ron", "véc-tơ").
+- Lần đầu một khái niệm xuất hiện trong mục thì bọc `[[Term]]` để có tooltip tiếng Việt.
+- Cụm tiếng Anh dài trong thân tiếng Việt mang `lang="en"`.
+- Số: dấu chấm thập phân, dấu phẩy ngăn hàng nghìn (0.823, 617,558,016).
+
+## Nội dung
+
+- Hero một câu; đọc xong TL;DR là nắm ý chính. Phần mở đầu mỗi mục: học sinh phổ thông đọc được.
+- Công thức, chứng minh, số liệu bài báo để ở lớp sâu, ngay sau ý nó mở rộng: `details.k-details`, `.k-modal`, `.k-table`.
+- Ý nào vẽ được thì vẽ.
+- Kiến thức, số liệu, công thức: tra bài báo gốc, ghi nguồn. Không bịa số.
+- Không câu độn, không tự khen trang, không nói với người đặt trang, không để lọt ghi chú quy trình ("chưa kiểm PDF"…).
 
 ## Page mới
 
