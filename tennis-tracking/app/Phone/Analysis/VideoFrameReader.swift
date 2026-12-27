@@ -11,6 +11,8 @@ struct VideoFrameReader {
         var time: Double
     }
 
+    /// How long the video track really is, which can be less than the list of frame times says.
+    let duration: Double
     private let asset: AVURLAsset
     private let track: AVAssetTrack
     private let generator: AVAssetImageGenerator
@@ -19,6 +21,8 @@ struct VideoFrameReader {
         asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
         guard let track = try await asset.loadTracks(withMediaType: .video).first else { throw Failure.noVideo }
         self.track = track
+        let end = try await track.load(.timeRange).end.seconds
+        duration = end.isFinite ? end : .infinity
         generator = AVAssetImageGenerator(asset: asset)
         // Key frames are 0.5 s apart, so this tolerance always allows one, which decodes on its own.
         generator.requestedTimeToleranceBefore = CMTime(value: 1, timescale: 4)

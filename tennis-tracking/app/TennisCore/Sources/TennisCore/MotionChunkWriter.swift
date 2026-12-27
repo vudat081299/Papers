@@ -42,6 +42,31 @@ public final class MotionChunkWriter {
         guard try Self.chunkFiles(in: folder).isEmpty else { throw MotionWriterError.alreadyRecorded }
     }
 
+    /// Goes on with a session that already has chunks, after a crash or a Stop: closes what is on disk, then writes new chunks.
+    /// The break shows up as a gap when the first new sample arrives.
+    public init(resuming directory: URL, sessionID: String, sampleRate: Double) throws {
+        self.sessionID = sessionID
+        self.sampleRate = sampleRate
+        folder = Self.folder(in: directory)
+        let manifest = try Self.recover(directory: directory, sessionID: sessionID, sampleRate: sampleRate)
+        chunks = manifest.chunks
+        gaps = manifest.gaps
+        marks = manifest.marks
+        sampleCount = manifest.sampleCount
+        if let chunk = manifest.chunks.last {
+            firstT = manifest.firstT
+            lastT = manifest.lastT
+            let data = try Data(contentsOf: folder.appendingPathComponent(MotionFile.fileName(chunk.index)))
+            lastSeq = try MotionFile.decode(data).last?.seq ?? 0
+        }
+        // The manifest says "finished", so it goes; the marks it held must be on disk before that.
+        try TennisJSON.write(marks, to: Self.marksFile(in: folder))
+        try FileManager.default.removeItem(at: Self.manifestFile(in: folder))
+    }
+
+    /// First free number for a new sample.
+    public var nextSeq: UInt32 { sampleCount == 0 ? 0 : lastSeq &+ 1 }
+
     deinit { try? open?.handle.close() }
 
     /// Writes the samples and waits for the disk, so after it returns they survive a crash.
@@ -201,6 +226,17 @@ public final class MotionChunkWriter {
         try TennisJSON.write(manifest, to: manifestFile(in: folder))
         try? FileManager.default.removeItem(at: marksFile(in: folder))
         return manifest
+    }
+
+    /// Time of the newest sample on disk, without changing anything.
+    public static func lastTime(directory: URL) -> Double? {
+        let folder = folder(in: directory)
+        for file in ((try? chunkFiles(in: folder)) ?? []).reversed() {
+            guard let data = try? Data(contentsOf: folder.appendingPathComponent(file.name)),
+                  let last = (try? MotionFile.decode(data))?.last else { continue }
+            return last.t
+        }
+        return nil
     }
 
     private static func matches(_ manifest: MotionManifest, files: [(name: String, index: Int)], folder: URL) -> Bool {

@@ -25,6 +25,13 @@ public enum TennisConfig {
     public static let windowBefore = 1.0
     public static let windowChannels = 6
     public static let minConfidence = 0.6
+    /// Slices look like volleys; at 0.6 volleys are counted almost twice.
+    public static let minConfidenceVolley = 0.85
+
+    // The other wrist: score a window every step, smooth, take the peaks
+    public static let scanStep = 0.1
+    public static let scanSmooth = 5
+    public static let scanThreshold = 0.5
     public static let modelClasses: [StrokeKind] = [.forehand, .backhand, .forehandVolley, .backhandVolley, .overhead, .none]
 
     // Claps
@@ -84,8 +91,8 @@ public enum TennisConfig {
     public static let missMaxIter = 50
     public static let missTolerance = 1e-9
     public static let missRidge = 1e-6
-    /// 95% point of chi-squared with one degree of freedom, for profile-likelihood intervals.
-    public static let missLRCutoff = 3.841459
+    /// 2.361 squared: the profile-likelihood level of one look, so that four looks together are wrong 5.6% of the time.
+    public static let missLRCutoff = 5.574321
     public static let missBetaLimit = 10.0
     public static let trialMinBlocks = 13
     public static let trialPermutations = 10_000
@@ -94,7 +101,7 @@ public enum TennisConfig {
     public static let fatigueMinSessions = 3
     public static let positionMinStrokes = 30
     public static let swingMinStrokes = 30
-    public static let unusualMinHistory = 5
+    public static let unusualMinHistory = 10
     public static let unusualMADs = 3.0
     public static let unusualNoise = 2.0
     public static let unusualMinStrokes = 30

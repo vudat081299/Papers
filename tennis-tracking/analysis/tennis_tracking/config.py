@@ -26,8 +26,14 @@ WINDOW_SAMPLES = 90
 WINDOW_BEFORE = 1.0
 WINDOW_CHANNELS = 6
 MIN_CONFIDENCE = 0.6
+MIN_CONFIDENCE_VOLLEY = 0.85  # slices look like volleys; at 0.6 volleys are counted almost twice
 STROKE_KINDS = ("forehand", "backhand", "forehand_volley", "backhand_volley", "overhead")
 MODEL_CLASSES = STROKE_KINDS + ("none",)
+
+# The other wrist: score a window every step, smooth, take the peaks
+SCAN_STEP = 0.1
+SCAN_SMOOTH = 5
+SCAN_THRESHOLD = 0.5
 
 # Claps
 CLAP_WATCH_G = 2.5
@@ -78,13 +84,13 @@ MISS_MAX_UNSURE = 0.10
 MISS_RIDGE = 1e-6
 MISS_MAX_ITER = 50
 MISS_TOLERANCE = 1e-9
-MISS_LR_CUTOFF = 3.841459
+MISS_LR_CUTOFF = 5.574321  # 2.361 squared: four looks, 5.6% in all
 MISS_BETA_LIMIT = 10.0
 TRIAL_PERMUTATIONS = 10_000
 TRIAL_MIN_BLOCKS = 13
 TRIAL_ALPHA = 0.05
 TRIAL_BLOCK_STROKES = 10
-UNUSUAL_MIN_HISTORY = 5
+UNUSUAL_MIN_HISTORY = 10
 UNUSUAL_MADS = 3.0
 UNUSUAL_NOISE = 2.0
 UNUSUAL_MIN_STROKES = 30

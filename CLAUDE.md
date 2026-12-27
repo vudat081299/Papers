@@ -5,7 +5,7 @@ Site tĩnh trên GitHub Pages (`https://vudat081299.github.io/Papers/`): một t
 Ba luật gốc:
 
 1. Mọi UI lấy từ UI Kit `common/ui/`. **Đọc `common/ui/CLAUDE.md` trước khi dựng hoặc sửa giao diện.**
-2. Content tách khỏi code: chữ ở JSON, khung ở HTML, hành vi ở JS.
+2. Content tách khỏi code: chữ ở JSON, khung ở HTML, hành vi ở JS. Chi tiết: mục Content tách khỏi code.
 3. Làm thẳng trên `main`; mỗi commit là một bản site chạy được.
 
 ## Bản đồ
@@ -37,12 +37,12 @@ Mỗi file một việc. Điều file khác đã ghi thì trỏ tới, đừng c
 | File | Để làm gì |
 |---|---|
 | **Gốc repo** | |
-| `CLAUDE.md` | bản đồ, luật chung, việc nào mở file nào |
+| `CLAUDE.md` | bản đồ, luật chung, cách viết một trang, việc nào mở file nào |
 | `README.md` | giới thiệu cho người mới: là gì, chạy ở máy, deploy |
 | `DECISIONS.md` | quyết định có đánh đổi, và khi nào xem lại |
 | `HANDOFF.md` | việc dở của cả repo |
 | **UI Kit, `common/ui/`** | |
-| `CLAUDE.md` | luật giao diện, hình, ngôn ngữ, nội dung |
+| `CLAUDE.md` | luật giao diện, hình |
 | `CATALOG.md` | chọn component; bảng sinh tự động |
 | `PAGE-GUIDE.md` | các bước dựng một trang, một hình |
 | `COMPONENT-GUIDE.md` | các bước thêm, sửa component và bộ ngành |
@@ -100,6 +100,39 @@ Lệnh chạy từ gốc repo. `check <trang>` là `node tools/check.cjs <trang>
 | Sửa số, công thức một trang | page một file: sửa cả trang và phép tính ở `pages/tools/verify-<tên>.py`; khoá LLM: `llm-foundations/CLAUDE.md`, mục Thứ tự và nội dung | `check --quick <trang>` (tự chạy script ấy) |
 | Sửa code app tennis | `tennis-tracking/CLAUDE.md`, `tennis-tracking/docs/SPEC.md` | `bash tennis-tracking/tools/check.sh` |
 | Chụp, đo giao diện | `python3 -m http.server 8000`, rồi `node common/ui/tools/check-ui.cjs shot <trang> <out.png>`; phép đo khác: đầu file ấy | mở ảnh ra xem |
+
+## Content tách khỏi code
+
+Áp cho mọi trang mới, không có ngoại lệ. Cú pháp khối JSON: `common/ui/CONTENT-SCHEMA.md`.
+
+| File | Chứa | Không chứa |
+|---|---|---|
+| JSON trong `data/` của page | mọi chữ: đoạn văn, tiêu đề, bảng, quiz, lời của hình | HTML |
+| HTML | khung: `<head>`, thanh trên, chỗ gắn `data-k-content`, mục lục, chân trang, `<script>` | chữ nội dung, `<style>` |
+| JS | hành vi: vẽ hình, tính số, nhãn của nút, thanh trượt, readout | lời giải thích |
+
+- Lời đổi theo trạng thái của hình: đặt ở trường `texts` của khối `viz`, JS lấy bằng `Kit.viz.ui.text(fig, key)`.
+- Khối không khớp component nào thì dùng khối `el`; mẫu lặp lại thì thêm loại khối vào kit.
+- `node common/ui/tools/lint.cjs` kiểm các luật này.
+
+## Ngôn ngữ trên trang
+
+- Tiếng Anh: `<title>`, thanh trên, mục lục, nút, nhãn, tiêu đề mọi cấp, tiêu đề cột bảng, tiêu đề popup. Tiêu đề viết sentence case.
+- Trang tóm tắt sách: tiêu đề trong bài viết tiếng Việt, vì mỗi tiêu đề là một luận điểm; tên sách giữ nguyên gốc.
+- Tiếng Việt: thân trang. Nhãn điều khiển, readout nói về tình huống của bài thì được viết tiếng Việt (mẫu: `pages/probability-statistics.html`).
+- `toc` giống tiêu đề, hoặc là bản ngắn của tiêu đề.
+- Tên khái niệm giữ tiếng Anh ở mọi chỗ: neuron, vector, token, weight… (không "nơ-ron", "véc-tơ").
+- Lần đầu một khái niệm xuất hiện trong mục thì bọc `[[Term]]` để có tooltip tiếng Việt.
+- Cụm tiếng Anh dài trong thân tiếng Việt mang `lang="en"`.
+- Số: dấu chấm thập phân, dấu phẩy ngăn hàng nghìn (0.823, 617,558,016).
+
+## Nội dung
+
+- Hero một câu; đọc xong TL;DR là nắm ý chính. Phần mở đầu mỗi mục: học sinh phổ thông đọc được.
+- Công thức, chứng minh, số liệu bài báo để ở lớp sâu, ngay sau ý nó mở rộng: `details.k-details`, `.k-modal`, `.k-table`.
+- Ý nào vẽ được thì vẽ.
+- Kiến thức, số liệu, công thức: tra bài báo gốc, ghi nguồn. Không bịa số.
+- Không câu độn, không tự khen trang, không nói với người đặt trang, không để lọt ghi chú quy trình ("chưa kiểm PDF"…).
 
 ## Page mới
 

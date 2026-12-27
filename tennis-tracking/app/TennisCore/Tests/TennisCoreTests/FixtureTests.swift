@@ -73,6 +73,23 @@ final class FixtureTests: XCTestCase {
         }
     }
 
+    func testScan() throws {
+        struct Stroke: Decodable { let t: Double; let kind: StrokeKind; let confidence: Double }
+        struct Fixture: Decodable { let first, last: Double; let times: [Double]; let probabilities: [[Double]?]; let expected: [Stroke] }
+        let fixture = try load(Fixture.self, "scan.json")
+        let times = StrokeScanner.times(first: fixture.first, last: fixture.last)
+        XCTAssertEqual(times.count, fixture.times.count)
+        for (mine, theirs) in zip(times, fixture.times) { XCTAssertEqual(mine, theirs, accuracy: 1e-9) }
+        let found = StrokeScanner.pick(times: times, probabilities: fixture.probabilities)
+        XCTAssertEqual(found.map(\.kind), fixture.expected.map(\.kind))
+        for (mine, theirs) in zip(found, fixture.expected) {
+            XCTAssertEqual(mine.t, theirs.t, accuracy: 1e-9)
+            XCTAssertEqual(mine.confidence, theirs.confidence, accuracy: 1e-9)
+        }
+        XCTAssertTrue(StrokeScanner.times(first: 0, last: 1.4).isEmpty)
+        XCTAssertTrue(StrokeScanner.pick(times: [], probabilities: []).isEmpty)
+    }
+
     func testClaps() throws {
         struct Sample: Decodable { let t: Double; let acc: Vec3 }
         struct Watch: Decodable { let samples: [Sample]; let expected: [[Double]] }
@@ -149,7 +166,7 @@ final class FixtureTests: XCTestCase {
 
     func testMiss() throws {
         struct Expected: Decodable {
-            let verdict: MissVerdict; let n: Int
+            let verdict: MissVerdict; let n, available, without_position: Int; let next_look: Int?
             let coefficient, ci_low, ci_high, running_rate, standing_rate, saved: Double?
         }
         struct Fatigue: Decodable { let verdict: MissVerdict; let n, sessions: Int; let coefficient, ci_low, ci_high: Double? }
@@ -161,6 +178,9 @@ final class FixtureTests: XCTestCase {
             let report = MissAnalysis.run(item.rows)
             XCTAssertEqual(report.verdict, item.expected.verdict, item.name)
             XCTAssertEqual(report.n, item.expected.n, item.name)
+            XCTAssertEqual(report.available, item.expected.available, item.name)
+            XCTAssertEqual(report.nextLook, item.expected.next_look, item.name)
+            XCTAssertEqual(report.withoutPosition, item.expected.without_position, item.name)
             assertClose(report.coefficient, item.expected.coefficient, 1e-5, item.name + " coefficient")
             assertClose(report.ciLow, item.expected.ci_low, 1e-5, item.name + " ci_low")
             assertClose(report.ciHigh, item.expected.ci_high, 1e-5, item.name + " ci_high")

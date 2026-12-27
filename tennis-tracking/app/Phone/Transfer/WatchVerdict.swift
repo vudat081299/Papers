@@ -1,0 +1,44 @@
+import Foundation
+import TennisCore
+
+/// What the phone may claim about the Watch while it films. Anything not confirmed by the Watch itself is not a recording.
+enum WatchVerdict: Equatable, Sendable {
+    case recording
+    /// It records under its own id; the two are joined afterwards.
+    case separate(String)
+    /// It was recording when it was last heard. Nobody knows about now.
+    case lost
+    /// The text says why, or what to do.
+    case notRecording(String)
+
+    /// `status`: the last one received since this recording started, `nil` when there was none.
+    static func judge(status: WatchStatus?, isFresh: Bool, availability: WatchLink.Availability, sessionID: String,
+                      problem: String?) -> WatchVerdict {
+        if let status, status.state == .recording, !status.sessionID.isEmpty {
+            guard isFresh else { return .lost }
+            return status.sessionID == sessionID ? .recording : .separate(status.sessionID)
+        }
+        switch availability {
+        case .unsupported: return .notRecording("Máy này không dùng được với Apple Watch.")
+        case .notPaired: return .notRecording("Chưa ghép đôi Apple Watch với iPhone này.")
+        case .appMissing: return .notRecording("Watch chưa cài app Tennis Tracking. Cài trong app Watch trên iPhone.")
+        case .unreachable, .reachable: break
+        }
+        if isFresh, let status {
+            if !status.problem.isEmpty { return .notRecording(status.problem) }
+            switch status.state {
+            case .starting: return .notRecording("Watch đang bắt đầu…")
+            case .saving: return .notRecording("Watch đang đóng bản ghi.")
+            case .ready, .failed, .recording: return .notRecording(problem ?? "App trên Watch đang mở nhưng không ghi.")
+            }
+        }
+        return .notRecording(problem ?? "Chưa liên lạc được với Watch. Hãy mở app Tennis Tracking trên Watch.")
+    }
+
+    var hasRecording: Bool {
+        switch self {
+        case .recording, .separate: return true
+        case .lost, .notRecording: return false
+        }
+    }
+}

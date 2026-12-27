@@ -1,4 +1,5 @@
 import Foundation
+import HealthKit
 import WatchConnectivity
 import WatchKit
 
@@ -10,9 +11,14 @@ final class AppDelegate: NSObject, WKApplicationDelegate {
         Task { await model.launch() }
     }
 
+    /// The iPhone called `startWatchApp`. Opens or wakes the app and allows it to start a workout with the wrist down.
+    func handle(_ workoutConfiguration: HKWorkoutConfiguration) {
+        Task { await model.phoneAsked() }
+    }
+
     /// The system starts the app again after a crash during a workout and calls this.
     func handleActiveWorkoutRecovery() {
-        Task { await model.recoverWorkout() }
+        Task { await model.launch() }
     }
 
     func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {

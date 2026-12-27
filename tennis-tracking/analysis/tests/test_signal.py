@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.signal import find_peaks
 
-from tennis_tracking import config, detect, formats, frames, sync, window
+from tennis_tracking import config, detect, scan, formats, frames, sync, window
 
 
 @pytest.mark.parametrize("seed", range(5))
@@ -59,6 +59,7 @@ def test_classification_threshold():
     assert window.classify([0.6, 0.4, 0, 0, 0, 0]) == ("forehand", 0.6)
     assert window.classify([0.59, 0.41, 0, 0, 0, 0]) == ("unknown", 0.59)
     assert window.classify([0, 0, 0, 0, 0, 1.0])[0] == "none"
+    assert window.classify([0, 0.16, 0.84, 0, 0, 0])[0] == "unknown" and window.classify([0, 0.15, 0.85, 0, 0, 0])[0] == "forehand_volley"
 
 
 def test_rhythm_uses_each_peak_once():
@@ -174,3 +175,24 @@ def test_frame_plan():
 
 def test_config_kinds_match_the_model_order():
     assert config.MODEL_CLASSES == ("forehand", "backhand", "forehand_volley", "backhand_volley", "overhead", "none")
+
+
+def test_scan_finds_strokes_on_the_other_wrist():
+    """`predict` here answers from the window alone: a stroke is centred when the turn peaks at the middle."""
+    t = np.arange(0, 40, 0.01)
+    hits = [10.0, 14.0, 30.0]
+    gyro = np.zeros((len(t), 3))
+    gyro[:, 0] = sum(20 * np.exp(-(((t - h) / 0.1) ** 2)) for h in hits)
+
+    def predict(x):
+        middle = np.abs(x[:, 3, 50:71]).max(axis=1) / 20
+        p = np.zeros((len(x), 6))
+        p[:, 1], p[:, 5] = middle, 1 - middle
+        return p
+
+    found = scan.scan(t, np.zeros((len(t), 3)), gyro, predict)
+    assert [k for _, k, _ in found] == ["backhand"] * 3
+    assert np.abs(np.array([x for x, _, _ in found]) - hits).max() <= 0.2
+    assert scan.scan(t[:50], np.zeros((50, 3)), np.zeros((50, 3)), predict) == []
+    keep = (t < 12) | (t > 18)  # a gap: no window there, no stroke there
+    assert len(scan.scan(t[keep], np.zeros((keep.sum(), 3)), gyro[keep], predict)) == 2

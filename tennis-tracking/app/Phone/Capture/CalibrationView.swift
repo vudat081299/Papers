@@ -80,7 +80,7 @@ struct CalibrationView: View {
             HStack {
                 Button("Huỷ") { dismiss() }.frame(minHeight: Theme.minTouch)
                 Spacer()
-                Text("Hiệu chuẩn").font(.headline)
+                Text("Đánh dấu vạch sân").font(.headline)
                 Spacer()
                 Menu("Thêm", systemImage: "ellipsis.circle") {
                     Button("Xoá mọi điểm", systemImage: "trash", role: .destructive) { model.removeAll() }

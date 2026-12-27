@@ -51,7 +51,7 @@ struct TrialDetailView: View {
 
     @ViewBuilder private func result(_ trial: Trial, _ progress: TrialProgress) -> some View {
         if let report = progress.report {
-            let answer = TrialAnswer(report, unverified: progress.unverifiedSessions)
+            let answer = TrialAnswer(report, unverified: progress.unverifiedSessions, change: trial.change)
             Card("Kết quả") {
                 Label(answer.headline, systemImage: report.verdict == .works ? "checkmark.seal.fill" : "questionmark.circle")
                     .font(.title3.weight(.semibold))
@@ -65,7 +65,10 @@ struct TrialDetailView: View {
                     Text("\(progress.ready) trên \(progress.planned) lượt đã đủ kết quả").font(.subheadline)
                 }
                 if trial.nextIndex != nil {
-                    Text("Chơi tiếp: khi quay buổi mới, chọn phiên này ở mục Phiên thử nghiệm.").font(.subheadline)
+                    Text("Chơi tiếp: khi quay buổi mới, chọn phiên này ở mục Phiên thử nghiệm. Khởi động khoảng 10 phút trước lượt đầu; những cú ấy không tính.").font(.subheadline)
+                    if trial.change == .technique, trial.runs.isEmpty {
+                        Text("Đây là kỹ thuật mới: hãy tập 3–4 tuần cho quen rồi mới chơi lượt đầu.").font(.subheadline)
+                    }
                 }
                 ForEach(progress.unrecorded.sorted { $0.key < $1.key }, id: \.key) { id, count in
                     NavigationLink {

@@ -1,6 +1,6 @@
 # `llm-foundations/` — luật riêng của khoá
 
-Luật giao diện, ngôn ngữ, nội dung: `../common/ui/CLAUDE.md`. Git, tài liệu: `../CLAUDE.md`. File này chỉ ghi thứ riêng của khoá.
+Luật giao diện: `../common/ui/CLAUDE.md`. Ngôn ngữ, nội dung, content tách khỏi code, git, tài liệu: `../CLAUDE.md`. File này chỉ ghi thứ riêng của khoá.
 
 ## Người đọc
 

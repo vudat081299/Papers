@@ -45,4 +45,5 @@ def classify(probabilities, classes=config.MODEL_CLASSES) -> tuple[str, float]:
     p = np.asarray(probabilities, dtype=np.float64)
     best = int(np.argmax(p))
     confidence = float(p[best])
-    return (classes[best] if confidence >= config.MIN_CONFIDENCE else "unknown"), confidence
+    needed = config.MIN_CONFIDENCE_VOLLEY if classes[best].endswith("_volley") else config.MIN_CONFIDENCE
+    return (classes[best] if confidence >= needed else "unknown"), confidence

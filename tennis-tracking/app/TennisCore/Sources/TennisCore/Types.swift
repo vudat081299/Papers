@@ -528,7 +528,7 @@ public struct MissReport: Codable, Equatable, Sendable {
     public var recordedCount: Int
     /// Log odds ratio of a miss, running against standing.
     public var coefficient: Double?
-    /// 95% profile-likelihood interval. With a `coefficient`, a `nil` end means unbounded on that side.
+    /// Profile-likelihood interval at the level of one look. With a `coefficient`, a `nil` end means unbounded on that side.
     public var ciLow: Double?
     public var ciHigh: Double?
     /// Only with `moreMisses` and `fewerMisses`.
@@ -536,10 +536,17 @@ public struct MissReport: Codable, Equatable, Sendable {
     public var standingRate: Double?
     /// BQ8: misses that would not have happened standing. Only with `moreMisses`.
     public var saved: Double?
+    /// Usable forehands so far; `n` counts those of the last milestone only. `nextLook`: when the answer is computed again.
+    public var available: Int
+    public var nextLook: Int?
+    /// Forehands with a clear result that had no position in the video.
+    public var withoutPosition: Int
 
     public init(verdict: MissVerdict, n: Int, runningCount: Int, standingCount: Int, sessions: Int, droppedSessions: Int,
                 unsureCount: Int, recordedCount: Int, coefficient: Double? = nil, ciLow: Double? = nil, ciHigh: Double? = nil,
-                runningRate: Double? = nil, standingRate: Double? = nil, saved: Double? = nil) {
+                runningRate: Double? = nil, standingRate: Double? = nil, saved: Double? = nil,
+                available: Int = 0, nextLook: Int? = nil, withoutPosition: Int = 0) {
+        self.available = available; self.nextLook = nextLook; self.withoutPosition = withoutPosition
         self.verdict = verdict; self.n = n; self.runningCount = runningCount; self.standingCount = standingCount
         self.sessions = sessions; self.droppedSessions = droppedSessions
         self.unsureCount = unsureCount; self.recordedCount = recordedCount
@@ -553,6 +560,7 @@ public struct MissReport: Codable, Equatable, Sendable {
         case unsureCount = "unsure_count", recordedCount = "recorded_count"
         case coefficient, ciLow = "ci_low", ciHigh = "ci_high"
         case runningRate = "running_rate", standingRate = "standing_rate", saved
+        case available, nextLook = "next_look", withoutPosition = "without_position"
     }
 }
 
@@ -570,14 +578,18 @@ public struct FatigueReport: Codable, Equatable, Sendable {
     /// As in `MissReport`: with a `coefficient`, a `nil` end means unbounded on that side.
     public var ciLow: Double?
     public var ciHigh: Double?
+    /// As in `MissReport`.
+    public var available: Int
+    public var nextLook: Int?
 
     public init(verdict: MissVerdict, drill: String? = nil, n: Int, sessions: Int, coefficient: Double? = nil,
-                ciLow: Double? = nil, ciHigh: Double? = nil) {
+                ciLow: Double? = nil, ciHigh: Double? = nil, available: Int = 0, nextLook: Int? = nil) {
+        self.available = available; self.nextLook = nextLook
         self.verdict = verdict; self.drill = drill; self.n = n; self.sessions = sessions
         self.coefficient = coefficient; self.ciLow = ciLow; self.ciHigh = ciHigh
     }
 
-    enum CodingKeys: String, CodingKey { case verdict, drill, n, sessions, coefficient, ciLow = "ci_low", ciHigh = "ci_high" }
+    enum CodingKeys: String, CodingKey { case verdict, drill, n, sessions, coefficient, ciLow = "ci_low", ciHigh = "ci_high", available, nextLook = "next_look" }
 }
 
 /// What the trial helper needs of one session.

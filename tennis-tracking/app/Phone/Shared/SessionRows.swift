@@ -7,17 +7,35 @@ struct SessionRows: Sendable {
     var rows: [ShotRow]
     /// The two clocks were matched, but nothing confirmed it.
     var isUnverified: Bool
+    /// Strokes the player marked on the Watch.
+    var marked: Set<String>
+    /// Strokes can be shown: there is a video and a clock match.
+    var hasClips: Bool
 
-    init(info: SessionInfo, rows: [ShotRow], isUnverified: Bool = false) {
-        self.info = info; self.rows = rows; self.isUnverified = isUnverified
+    init(info: SessionInfo, rows: [ShotRow], isUnverified: Bool = false, marked: Set<String> = [], hasClips: Bool = true) {
+        self.info = info; self.rows = rows; self.isUnverified = isUnverified; self.marked = marked; self.hasClips = hasClips
     }
 
     init(_ bundle: SessionBundle) {
-        self.init(info: bundle.info, rows: bundle.rows, isUnverified: bundle.sync?.status == .unverified)
+        let rows = bundle.rows
+        self.init(info: bundle.info, rows: rows, isUnverified: bundle.sync?.status == .unverified, marked: Marks.strokes(bundle, rows: rows),
+                  hasClips: bundle.hasClips)
     }
+
+    /// Without spaces around it; `nil` when the player named none.
+    var drill: String? { info.drill.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.flatMap { $0.isEmpty ? nil : $0 } }
 
     /// Whether the miss analysis can use this session at all: it holds forehands of both groups.
     var countsForMisses: Bool { MissAnalysis.run(rows).sessions > 0 }
+
+    /// An answer rests on the oldest sessions up to its last milestone. `sessions` holds the ones it could use, oldest first.
+    static func unverified(_ sessions: [SessionRows], used: Int) -> Int {
+        sessions.filter(\.countsForMisses).prefix(used).filter(\.isUnverified).count
+    }
+
+    static func nextLookNote(_ next: Int?, available: Int) -> String {
+        next.map { " Lần tính tiếp theo khi có \($0) cú, hiện có \(available)." } ?? ""
+    }
 
     /// Added to every answer that rests on video times. Empty when all sessions were checked.
     static func unverifiedNote(_ count: Int) -> String {

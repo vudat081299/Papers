@@ -10,7 +10,17 @@ final class PlayerLocator {
         /// Host time up to which the video has been seen.
         var until: Double
         var reducedDetail: Bool
+        var unsure: [SessionWork.UnsurePlace]
+        var readFrames: Int
+        var unreadableFrames: Int
     }
+
+    struct Unreadable: LocalizedError {
+        var errorDescription: String? { "iPhone không đọc được gần hết khung hình của video này." }
+    }
+
+    /// Below this share of readable frames the result would be a guess.
+    static let minimumReadable = 0.1
 
     private struct AskForWearer: Error { var time: Double }
 
@@ -22,6 +32,12 @@ final class PlayerLocator {
     private var tracker = PlayerTracker()
     private var records: [Double: PositionRecord] = [:]
     private var answers: [SessionWork.WearerAnswer]
+    private var unsure: [SessionWork.UnsurePlace]
+    /// Following someone the player has not confirmed: seen in the video, but written as unknown.
+    private var isGuessing = false
+    private var readFrames: Int
+    private var unreadableFrames: Int
+    private var failuresInARow = 0
     private var lastBox: CGRect?
     private var lastSeen: (t: Double, point: Point2)?
     private var absentSince: Double?
@@ -39,6 +55,9 @@ final class PlayerLocator {
         let resume = bundle.work.locatedUntil
         until = resume ?? -Double.infinity
         reducedDetail = bundle.work.reducedDetail
+        unsure = bundle.work.unsure
+        readFrames = resume == nil ? 0 : bundle.work.readFrames
+        unreadableFrames = resume == nil ? 0 : bundle.work.unreadableFrames
         answers = bundle.work.wearer.filter { $0.tVideo >= resume ?? -Double.infinity }.sorted { $0.tVideo < $1.tVideo }
         if let resume {
             for record in bundle.positions where record.tVideo <= resume { records[record.tVideo] = record }
@@ -46,18 +65,26 @@ final class PlayerLocator {
                 .flatMap { record in record.point.map { (record.tVideo, $0) } }
             absentSince = bundle.work.wearer.filter { $0.tVideo < resume }.max { $0.tVideo < $1.tVideo }
                 .flatMap { $0.position == nil ? $0.tVideo : nil }
+            if let place = unsure.last, lastSeen.map({ $0.t < place.tVideo }) ?? true,
+               !bundle.work.wearer.contains(where: { $0.tVideo > place.tVideo && $0.tVideo < resume }) {
+                isGuessing = true
+                lastSeen = place.track.last.flatMap { record in record.point.map { (record.tVideo, $0) } } ?? lastSeen
+            }
             // A short pause of the analysis is not a loss of the player.
             if let lastSeen, resume - lastSeen.t < TennisConfig.trackLostSeconds { tracker.reset(to: lastSeen.point, t: lastSeen.t) }
         }
     }
 
     var checkpoint: Checkpoint {
-        Checkpoint(records: records.values.sorted { $0.tVideo < $1.tVideo }, until: until, reducedDetail: reducedDetail)
+        Checkpoint(records: records.values.sorted { $0.tVideo < $1.tVideo }, until: until, reducedDetail: reducedDetail,
+                   unsure: unsure, readFrames: readFrames, unreadableFrames: unreadableFrames)
     }
 
     /// Returns the host time at which the player has to say who the wearer is, or `nil` when the video is finished.
+    /// Only the first question of a session stops the work; later ones are collected in the checkpoint.
     func run(progress: (Double) -> Void, save: (Checkpoint) async throws -> Void) async throws -> Double? {
-        let duration = bundle.videoDuration
+        // The list of frames can be longer than the video when the recording was cut off.
+        let duration = min(bundle.videoDuration, reader.duration)
         let strokes = bundle.events.compactMap { $0.tVideo.map { $0 - start } }
         let plan = FrameSampler.plan(duration: duration, strokes: strokes)
         let from = until.isFinite ? until - start : 0
@@ -81,9 +108,29 @@ final class PlayerLocator {
             try await save(checkpoint)
             throw CancellationError()
         }
-        until = start + duration
+        guard unreadableFrames == 0 || Double(readFrames) >= Self.minimumReadable * Double(readFrames + unreadableFrames) else {
+            try await save(checkpoint)
+            throw Unreadable()
+        }
+        until = max(until, start + duration)
         try await save(checkpoint)
         return nil
+    }
+
+    /// One frame or one stretch that cannot be decoded is left out; everything else still counts.
+    private func skipping(_ times: [Double], _ read: () async throws -> Void) async throws {
+        do {
+            try await read()
+            failuresInARow = 0
+        } catch let question as AskForWearer {
+            throw question
+        } catch {
+            // A stopped analysis and the background also show up as decoding errors; the pause lets the stop arrive first.
+            failuresInARow += 1
+            if failuresInARow <= 10 { try await Task.sleep(nanoseconds: 50_000_000) } else { try Task.checkCancellation() }
+            unreadableFrames += times.filter { $0 + start > until }.count
+            until = max(until, start + (times.last ?? 0))
+        }
     }
 
     private func look(at batch: FrameBatch, duration: Double) async throws {
@@ -93,18 +140,23 @@ final class PlayerLocator {
                 times = FrameSchedule.thinned(times)
                 reducedDetail = true
             }
-            try reader.frames(at: times) { try self.look(at: $0) }
+            try await skipping(times) { try self.reader.frames(at: times) { try self.look(at: $0) } }
             return
         }
         guard let time = batch.times.first, time + start >= until else { return }
-        let frame = try await reader.keyFrame(near: time)
-        guard host(frame) >= until else { return }
-        try look(at: frame)
+        var shown: VideoFrameReader.Frame?
+        try await skipping([time]) {
+            let frame = try await self.reader.keyFrame(near: time)
+            guard self.host(frame) >= self.until else { return }
+            try self.look(at: frame)
+            shown = frame
+        }
+        guard let frame = shown else { return }
         // Level 3: just out of sight, so look harder for one second before giving up.
-        if let seen = lastSeen, !tracker.isLost, records[host(frame)]?.seen == false, retriedAfter != seen.t {
+        if let seen = lastSeen, !tracker.isLost, seen.t < host(frame), retriedAfter != seen.t {
             retriedAfter = seen.t
             let retry = FrameSampler.retry(after: seen.t - start, duration: duration).map(\.time)
-            try reader.frames(at: retry) { try self.look(at: $0) }
+            try await skipping(retry) { try self.reader.frames(at: retry) { try self.look(at: $0) } }
         }
     }
 
@@ -116,6 +168,7 @@ final class PlayerLocator {
         let now = host(frame)
         applyAnswers(until: now)
         defer { until = max(until, now) }
+        readFrames += 1
         // While nobody is followed a full scan is needed, which is too heavy for every dense frame.
         if tracker.isLost, now - lastFullScan < 0.2, now >= lastFullScan { return }
         let size = frame.image.extent.size
@@ -145,7 +198,15 @@ final class PlayerLocator {
         guard tracker.isLost else { return }
         switch WearerPolicy.decide(lastSeen: lastSeen, absentSince: absentSince, now: now, people: everyone.map(\.point)) {
         case .keepLooking: break
-        case .ask: throw AskForWearer(time: now)
+        case .ask:
+            // An answer about the next few seconds is already there.
+            if let next = answers.first, next.tVideo - now < WearerPolicy.resumeWithinSeconds { break }
+            guard !bundle.work.wearer.isEmpty else { throw AskForWearer(time: now) }
+            guard let guess = WearerPolicy.guess(lastSeen: lastSeen?.point, people: everyone.map(\.point)) else { break }
+            unsure.append(SessionWork.UnsurePlace(tVideo: now, track: []))
+            isGuessing = true
+            tracker.reset(to: guess, t: now)
+            follow(everyone, guess, now)
         case .resume(let point):
             tracker.reset(to: point, t: now)
             follow(everyone, point, now)
@@ -156,13 +217,15 @@ final class PlayerLocator {
         lastBox = people.first { $0.point == point }?.box
         lastSeen = (now, point)
         absentSince = nil
-        records[now] = PositionRecord(tVideo: now, point: point)
+        records[now] = PositionRecord(tVideo: now, point: isGuessing ? nil : point)
+        if isGuessing { unsure[unsure.count - 1].track.append(PositionRecord(tVideo: now, point: point)) }
     }
 
     private func applyAnswers(until now: Double) {
         while let answer = answers.first, answer.tVideo <= now {
             answers.removeFirst()
             lastBox = nil
+            isGuessing = false
             if let position = answer.position {
                 tracker.reset(to: position, t: answer.tVideo)
                 lastSeen = (answer.tVideo, position)

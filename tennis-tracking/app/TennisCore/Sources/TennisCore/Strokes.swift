@@ -45,6 +45,43 @@ enum Peaks {
     }
 }
 
+/// Strokes from a watch on the wrist without the racket: that wrist has no clear peak of rotation at the hit,
+/// so the model is asked every 0.1 s whether a stroke is centred there, and the best moments are kept.
+public enum StrokeScanner {
+    public static func times(first: Double, last: Double) -> [Double] {
+        let start = first + TennisConfig.windowBefore
+        let end = last - (Double(TennisConfig.windowSamples - 1) / TennisConfig.windowRate - TennisConfig.windowBefore)
+        guard end >= start else { return [] }
+        return (0...Int((end - start) / TennisConfig.scanStep)).map { start + Double($0) * TennisConfig.scanStep }
+    }
+
+    /// `probabilities[i]` follows `TennisConfig.modelClasses`; `nil` where there was no window.
+    public static func pick(times: [Double], probabilities: [[Double]?]) -> [(t: Double, kind: StrokeKind, confidence: Double)] {
+        precondition(times.count == probabilities.count, "one row per time")
+        guard times.count >= 3 else { return [] }
+        let kinds = TennisConfig.modelClasses.count - 1
+        let half = TennisConfig.scanSmooth / 2
+        let smooth: [[Double]] = times.indices.map { i in
+            var sum = [Double](repeating: 0, count: kinds)
+            for j in max(0, i - half)...min(times.count - 1, i + half) {
+                guard let row = probabilities[j] else { continue }
+                for k in 0..<kinds { sum[k] += row[k] }
+            }
+            return sum.map { $0 / Double(TennisConfig.scanSmooth) }
+        }
+        let score = smooth.map { $0.reduce(0, +) }
+        return Peaks.find(t: times, values: score, minHeight: TennisConfig.scanThreshold, minSeparation: TennisConfig.strokeMinDistance).map { i in
+            var best = 0
+            for k in 1..<kinds where smooth[i][k] > smooth[i][best] { best = k }
+            let kind = TennisConfig.modelClasses[best]
+            let share = smooth[i][best] / score[i]
+            // Volleys cannot be told apart from this wrist.
+            let isNamed = share >= TennisConfig.minConfidence && kind != .forehandVolley && kind != .backhandVolley
+            return (times[i], isNamed ? kind : .unknown, share)
+        }
+    }
+}
+
 public enum MotionWindow {
     /// 6 × 90 values, channel first (specific force `x y z` in g, `gyro x y z` in rad/s), or `nil` when the data has a hole.
     ///
@@ -100,7 +137,9 @@ public enum Classification {
             return (.unknown, 0)
         }
         let confidence = probabilities[best]
-        return (confidence < TennisConfig.minConfidence ? .unknown : TennisConfig.modelClasses[best], confidence)
+        let kind = TennisConfig.modelClasses[best]
+        let isVolley = kind == .forehandVolley || kind == .backhandVolley
+        return (confidence < (isVolley ? TennisConfig.minConfidenceVolley : TennisConfig.minConfidence) ? .unknown : kind, confidence)
     }
 }
 

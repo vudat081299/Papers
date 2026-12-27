@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -85,3 +86,28 @@ def coreml_parity(net: model.StrokeNet, path, x: np.ndarray) -> float:
     if error > PARITY_TOLERANCE:
         raise ParityError(f"Core ML differs from PyTorch by {error:g}")
     return error
+
+
+def _told_apart(net: model.StrokeNet) -> np.ndarray:
+    """One made-up window per class that the network is fairly, not fully, sure of: noise pushed towards the class."""
+    x = torch.from_numpy(example_windows(net.head.out_features, seed=1)) / 4
+    x.requires_grad_(True)
+    target = torch.arange(len(x))
+    optimiser = torch.optim.Adam([x], lr=0.05)
+    for _ in range(500):
+        p = torch.softmax(net.eval()(x), dim=1)[target, target]
+        if bool((p > 0.7).all()):
+            break
+        optimiser.zero_grad()
+        (-torch.log(p) * (p < 0.7)).sum().backward()
+        optimiser.step()
+    return x.detach().numpy()
+
+
+def reference(models: dict[str, tuple[model.StrokeNet, dict]], path) -> None:
+    """What the shipped models must answer, for the test inside the app: name of the package -> its probabilities."""
+    x = np.concatenate([_told_apart(net) for net, _ in models.values()])
+    x = np.round(x, 3).astype(np.float32)
+    answers = {name: {"version": info["version"], "probabilities": np.round(model.predict(net, x).astype(float), 6).tolist()} for name, (net, info) in models.items()}
+    value = {"windows": [[round(float(v), 3) for v in w.ravel()] for w in x], "models": answers}
+    Path(path).write_text(json.dumps(value, separators=(",", ":")) + "\n", encoding="utf-8")

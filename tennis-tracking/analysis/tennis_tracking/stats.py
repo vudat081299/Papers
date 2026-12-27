@@ -93,7 +93,7 @@ def logistic(x: np.ndarray, y: np.ndarray, fixed: tuple[int, float] | None = Non
 
 
 def profile_interval(x: np.ndarray, y: np.ndarray, beta: np.ndarray, top: float, i: int) -> dict:
-    """95% profile-likelihood interval; an end is None when it is not inside [-10, 10]."""
+    """Profile-likelihood interval at the level of one look; an end is None when it is not inside [-10, 10]."""
 
     def excess(value: float) -> float:
         fitted = logistic(x, y, (i, value), beta)
@@ -122,6 +122,21 @@ def _miss_rows(rows: list[ShotRow]) -> list[ShotRow]:
     return [r for r in used if len(groups[r.session_id]) == 2]
 
 
+def _last_look(used: list[ShotRow], min_sessions: int) -> tuple[list[ShotRow] | None, int]:
+    """Rows of the sessions up to the last milestone reached (240, 480, 960... strokes), and the next one.
+    Looking again after every session would find something by chance for one player in five."""
+    taken, look, goal, running = [], None, config.MISS_MIN_TOTAL, 0
+    for count, session in enumerate(dict.fromkeys(r.session_id for r in used), 1):
+        part = [r for r in used if r.session_id == session]
+        taken += part
+        running += sum(movement(r.run_mps) == "running" for r in part)
+        if len(taken) >= goal and min(running, len(taken) - running) >= config.MISS_MIN_GROUP and count >= min_sessions:
+            look = list(taken)
+            while goal <= len(taken):
+                goal *= 2
+    return look, goal
+
+
 def _design(used: list[ShotRow]) -> tuple[np.ndarray, np.ndarray]:
     sessions = sorted({r.session_id for r in used})
     columns = [
@@ -143,11 +158,14 @@ def interval_verdict(interval: dict) -> str:
     return "no_difference_seen"
 
 
-def miss_analysis(rows: list[ShotRow]) -> dict:
-    """BQ4 (and the parts of BQ5 and BQ8 that come from the same fit)."""
+def miss_analysis(rows: list[ShotRow], min_sessions: int = 1) -> dict:
+    """BQ4 (and the parts of BQ5 and BQ8 that come from the same fit). Rows come oldest session first."""
     recorded = [r for r in rows if r.kind == "forehand" and r.outcome is not None]
     unsure = sum(r.outcome == "unsure" for r in recorded)
     used = _miss_rows(rows)
+    available = len(used)
+    look, goal = _last_look(used, min_sessions)
+    used = look or used
     running = sum(movement(r.run_mps) == "running" for r in used)
     misses = sum(r.outcome != "in" for r in used)
     n = len(used)
@@ -155,11 +173,12 @@ def miss_analysis(rows: list[ShotRow]) -> dict:
         "verdict": "not_enough", "n": n, "n_running": running, "n_standing": n - running, "n_miss": misses,
         "n_unsure": unsure, "n_recorded": len(recorded), "sessions": len({r.session_id for r in used}),
         "coefficient": None, "ci_low": None, "ci_high": None, "running_rate": None, "standing_rate": None,
-        "saved": None, "depth": None, "minute": None,
+        "saved": None, "depth": None, "minute": None, "available": available, "next_look": goal if goal > available else None,
+        "without_position": sum(r.outcome in CLEAR and (r.run_mps is None or r.depth_m is None) for r in recorded),
     }
     if recorded and unsure > config.MISS_MAX_UNSURE * len(recorded):
         return report | {"verdict": "too_many_unsure"}
-    if n < config.MISS_MIN_TOTAL or min(running, n - running) < config.MISS_MIN_GROUP or misses in (0, n):
+    if look is None or misses in (0, n):
         return report
     x, y = _design(used)
     fitted = logistic(x, y)
@@ -182,8 +201,9 @@ def miss_analysis(rows: list[ShotRow]) -> dict:
 
 def fatigue(rows: list[ShotRow]) -> dict:
     """BQ5: the time coefficient of the BQ4 fit. Pass rows of one drill only."""
-    report = miss_analysis(rows)
-    out = {"verdict": "not_enough", "n": report["n"], "sessions": report["sessions"], "coefficient": None, "ci_low": None, "ci_high": None}
+    report = miss_analysis(rows, config.FATIGUE_MIN_SESSIONS)
+    out = {"verdict": "not_enough", "n": report["n"], "sessions": report["sessions"], "coefficient": None, "ci_low": None, "ci_high": None,
+           "available": report["available"], "next_look": report["next_look"]}
     if report["sessions"] < config.FATIGUE_MIN_SESSIONS:
         return out
     if report["minute"] is None:

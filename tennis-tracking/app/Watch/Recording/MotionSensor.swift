@@ -27,7 +27,11 @@ final class MotionSensor: @unchecked Sendable {
         manager.deviceMotionUpdateInterval = 1 / TennisConfig.sampleRate
         manager.startDeviceMotionUpdates(to: queue) { [weak self] motion, error in
             guard let motion else {
-                if let error, let self { self.lock.withLock { self.failure = error } }
+                // The same error can come a hundred times a second.
+                if let error, let self, self.lock.withLock({ () -> Bool in
+                    defer { self.failure = error }
+                    return self.failure == nil
+                }) { Log.fail(.sensor, "device motion", error) }
                 return
             }
             let a = motion.userAcceleration
