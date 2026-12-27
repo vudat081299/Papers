@@ -2,7 +2,7 @@
 
 Retrospective audit of 9,880 Premier League matches with four statistical methods, on a lakehouse built for it.
 Every number below comes from one frozen run (`docs/data-freeze.md`); rerun with `make run` and compare with
-`results/` (or `gold.*`). Figures are drawn by the pipeline into `results/fig/` (not committed: derived from
+`gold.*`, or with `python -m pipelines.run_local` and compare with `results/`. The second also draws the figures into `results/fig/` (not committed: derived from
 CC BY-NC data); the Superset dashboards show the same tables.
 
 Chapter map (page outline): 1 problem · 2 sources · 3 architecture · 4 data model · 5 data quality ·

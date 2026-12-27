@@ -144,7 +144,7 @@ flowchart LR
 
 | Điểm bàn giao | Ai giao → ai nhận | Hạn | Trong lúc chờ |
 |---|---|---|---|
-| Topic và schema Cassandra chốt | A + B | ngày 3 tuần 1 | làm theo `docs/infra-spec.md` mục 6 |
+| Topic và schema Cassandra chốt | A + B | ngày 3 tuần 1 | làm theo `infra/topics.sh`, `infra/cassandra/schema.cql` |
 | Silver 50 trận (đường dẫn HDFS + danh sách cột) | A → trưởng nhóm, B | cuối tuần 1 | trưởng nhóm thử định nghĩa bằng DuckDB (`eda/`); B phát lại thẳng từ file gốc |
 | Mức thường BQ3 (`match_id, home_id, away_id, e_home`) | A → B | giữa tuần 2 | B đọc số của trận tâm điểm từ `results/eda/bq3_baseline_pl.csv` |
 | Bảng Gold BQ1, 2, 5 | trưởng nhóm → B, A | cuối tuần 2 | B làm dashboard bằng file CSV trong `results/eda/` |
@@ -196,7 +196,7 @@ Ma trận thử chạy khoảng 2 giờ máy (ước lượng), chưa tính th�
 | Đường dẫn HDFS | `/data/bronze/` (tin thô: `/data/bronze/stream_events/`), `/data/silver/events/competition_id=NN/`, `/data/gold/<bảng>/run_id=<mã>/`, `/data/gold/_pointer/current.json`, `/data/quarantine/`, `/data/checkpoint/` | `docs/architecture.md` mục 5 |
 | Profile và RAM | `publish`: worker 2048m, `NM_MEM_MB` 1536; `stream` thêm `archive-events` cần `NM_MEM_MB` 2560 | `docs/architecture.md` mục 7 |
 | Cột chính | `match_id`, `event_id` (không trùng), `event_index` (thứ tự trong trận), `period`, `timestamp`, `team`, `x`, `y`, `end_x`, `end_y` | nghĩa: `docs/eda.md` mục 2; tên cột của bản đối chiếu: `infra/trino/silver.sql`; tên cột thật do A công bố cùng Silver |
-| Topic | `match.events` (6 partition), `match.tracking` (6), `match.dlq` (1); key là `match_id` | `docs/infra-spec.md` mục 6, `topics.sh` |
+| Topic | `match.events` (6 partition), `match.tracking` (6), `match.dlq` (1); key là `match_id` | `infra/topics.sh`; vì sao: `docs/architecture.md` mục 4.4 |
 | Tin trong Kafka | `replay_id`, `match_id`, `event_time`, `e` (sự kiện gốc) hoặc khung tracking | `docs/infra-spec.md` mục 9.4 |
 | Bảng Cassandra | `current_run`, `pre_match_answer`, `evidence_match`, `bq_evidence`, `player_grid`, `player_grid_ref`, `bq3_minute`, `live_evidence`, `match_totals`, `player_load`, `stream_progress`, `bq2_zone`, `bq3_minute_batch` (13 bảng) | `infra/cassandra/schema.cql` |
 | Bằng chứng | một dòng một sự kiện góp vào BQ: `bq, team, match_id, match_date, …, part, shot_xg`; BQ5 thêm `late` (màn hình lọc true) | `docs/bq.md` mục "Dẫn ngược về trận" |

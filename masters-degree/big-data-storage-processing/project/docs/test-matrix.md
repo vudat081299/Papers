@@ -134,7 +134,7 @@ Ghi chú từng phép:
 
 Thứ tự, để mỗi profile chỉ bật một lần:
 
-1. **`batch`, khoảng 55 phút:** M1 → M3 → S1 → M2 → M4 → M6 → M9 → M10 → M14, rồi F2, S2, F1, F3, F11.
+1. **`batch`, khoảng 65 phút:** M1 → M3 → S1 → M2 → M4 → M6 → M9 → M10 → M14, rồi F2, S2, F1, F3, F11.
 2. **`publish`, khoảng 5 phút:** F10.
 3. **`stream`, khoảng 42 phút:** M12 (kèm F8) → M11 → F4, F5 → F6 (kèm F9) → F7.
 4. **`serve`, khoảng 5 phút:** M13 → S3 → F12.

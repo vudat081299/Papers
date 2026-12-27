@@ -20,7 +20,7 @@ Dựng, sửa trang: skill `build-page` (`../.claude/skills/build-page/SKILL.md`
 ## Khung một chương
 
 - File: `chapters/NN-slug.html`, `data/NN-slug.json`, `js/chNN-<viz-id>.js`.
-- Mẫu nội dung: `data/06-transformer.json`. Giữ nguyên thanh trên, mục lục, pager, chân trang của chương được chép.
+- Mẫu nội dung: `data/06-transformer.json`. Giữ nguyên thanh trên, mục lục, pager, chân trang của khuôn.
 - Mỗi chương có ít nhất một hình tương tác `.k-viz` cho ý trung tâm.
 - JS của chương không dùng thư viện ngoài.
 

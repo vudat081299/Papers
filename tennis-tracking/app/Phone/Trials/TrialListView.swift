@@ -16,6 +16,7 @@ struct TrialListView: View {
                     } actions: {
                         NavigationLink("Tạo phiên thử nghiệm") { TrialEditor() }.buttonStyle(.borderedProminent)
                     }
+                    .background(Color(.systemGroupedBackground))
                 } else {
                     List(app.trials) { trial in
                         NavigationLink {
