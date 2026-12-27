@@ -1,0 +1,96 @@
+/* cooking/css/recipes.css — danh sách thẻ, popup công thức và thanh hẹn giờ của bốn trang công thức. Nút, ô, thẻ, chip, popup: UI Kit. */
+#ck-find { min-height: 1500px; }
+.ck-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(150px, 190px); align-items: end; gap: var(--s2); }
+.ck-bar .k-search { max-width: none; }
+.ck-bar > .k-btn { min-height: var(--h-touch); }
+.ck-bar .k-dd__btn { min-height: var(--h-touch); }
+.ck-filters { --k-control-min: 150px; margin-top: var(--s3); }
+.ck-meta { display: flex; align-items: center; justify-content: space-between; min-height: var(--h-touch); margin-top: var(--s2); }
+.ck-found { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.ck-grid { margin-top: 0; }
+.ck-grid[hidden], .ck-filters[hidden] { display: none; }
+.ck-card__lv { color: var(--ink-3); font-size: var(--fs-xs); }
+.ck-card .k-card__vi { color: var(--ink-3); font-size: var(--fs-xs); }
+.ck-card__why { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.5; }
+.ck-card .k-chip { max-width: 100%; height: auto; min-height: var(--h-xs); padding-block: 3px; line-height: 1.35; white-space: normal; }
+.ck-link { display: inline-flex; align-items: center; color: var(--accent-strong); font-weight: 600; }
+@media (pointer: coarse) { .ck-link { min-height: var(--h-touch); } }
+.ck-uses { margin: 0; padding: 0; list-style: none; counter-reset: ck; }
+.ck-uses > li { display: grid; grid-template-columns: minmax(130px, 34%) minmax(0, 1fr); align-items: baseline; gap: 0 var(--s4); padding: var(--s2) 0; border-top: 1px solid var(--line-2); }
+.ck-uses > li:first-child { border-top: 0; }
+ol.ck-uses .ck-link::before { counter-increment: ck; content: counter(ck); flex: none; width: 22px; color: var(--ink-3); font: 500 var(--fs-xs)/1 var(--mono); }
+
+/* POPUP */
+.ck-modal .k-modal__body { padding-top: var(--s4); scroll-padding-top: var(--s3); }
+.ck-top > p { margin: 0 0 var(--s2); }
+.ck-alt { color: var(--ink-3); font-size: var(--fs-sm); }
+.ck-why { max-width: 70ch; color: var(--ink-2); font-size: var(--fs-body); }
+.ck-top .k-chips { margin: var(--s3) 0 var(--s4); }
+.ck-cols { display: grid; grid-template-columns: minmax(280px, 5fr) 8fr; align-items: start; gap: var(--s6); }
+.ck-h { margin: 0 0 var(--s3) !important; font: 700 var(--fs-lg)/1.3 var(--display) !important; }
+.ck-steps > .ck-h:not(:first-child) { margin-top: var(--s5) !important; }
+.ck-note { margin: var(--s2) 0; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.5; }
+.ck-group { margin-top: var(--s3); }
+.ck-group .k-label, .ck-pairs .k-label { margin: 0 0 var(--s1); }
+.ck-items, .ck-list, .ck-pairs ul { margin: 0; padding: 0; list-style: none; }
+.ck-items > li { margin: 0; border-top: 1px solid var(--line-2); }
+.ck-item { display: grid; width: 100%; padding: 9px 0; font-size: var(--fs-md); line-height: 1.45; }
+.ck-item__top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
+.ck-q { flex: none; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ck-item small { font-size: var(--fs-sm); }
+.ck-item:has(:checked) .ck-item__top { color: var(--ink-3); text-decoration: line-through; }
+.ck-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s3); }
+.ck-count { margin-right: auto; color: var(--ink-2); font: 600 var(--fs-sm)/1 var(--mono); }
+.ck-pairs { margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--line); }
+.ck-pairs li { display: flex; flex-direction: column; align-items: flex-start; margin: 0 0 var(--s3); font-size: var(--fs-md); line-height: 1.5; }
+.ck-switch { display: none; }
+.ck-step { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--s2); margin: 0; padding: var(--s3) 0 var(--s4); border-top: 1px solid var(--line-2); scroll-margin-top: 0; }
+.ck-step:first-child { border-top: 0; padding-top: 0; }
+.ck-step__n { width: 44px; height: 44px; margin: -6px 0 0 -6px; padding: 0; border: 6px solid transparent; border-radius: 50%; background: var(--chip) padding-box; color: var(--ink-2); font: 650 var(--fs-sm)/1 var(--mono); cursor: pointer; }
+.ck-step[data-state=now] .ck-step__n { background-color: var(--accent); color: var(--on-accent); }
+.ck-step[data-state=done] :is(.ck-step__t, .ck-step__d, .ck-cue, .ck-step__meta) { color: var(--ink-3); }
+.ck-step__t { margin: 3px 0 var(--s1); color: var(--ink); font: 650 var(--fs-body)/1.4 var(--display); }
+.ck-step__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) 6px; margin: 0 0 var(--s2) !important; color: var(--ink-3); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.ck-step__meta .k-chip { margin-left: var(--s1); }
+.ck-step__d { margin: 0 0 var(--s2) !important; color: var(--ink) !important; font-size: var(--fs-body); line-height: 1.65; }
+.ck-step[data-state=done] .ck-step__d { color: var(--ink-3) !important; }
+.ck-cue { margin: 0 0 var(--s3) !important; padding-left: var(--s3); border-left: 2px solid var(--accent-2); font-size: var(--fs-md); line-height: 1.6; }
+.ck-cue b { color: var(--accent-strong); }
+.ck-timer { min-width: 112px; }
+.ck-tips { margin: 0; padding-left: var(--s4); font-size: var(--fs-md); }
+.ck-tips li { margin-bottom: var(--s2); }
+.ck-with { font-size: var(--fs-md); }
+.ck-modal .k-modal__foot { position: relative; }
+.ck-foot__bar { position: absolute; inset: -1px 0 auto; height: 2px; background: var(--accent); transform: scaleX(var(--at, 0)); transform-origin: 0 50%; transition: transform var(--dur) var(--ease); }
+.ck-foot__say { flex: 1; min-width: 0; margin: 0; overflow: hidden; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1.35; }
+.ck-foot__say b { display: block; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ck-foot__say span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ck-next { min-width: 104px; }
+
+/* HẸN GIỜ */
+.ck-dock { position: fixed; z-index: 40; right: var(--s4); bottom: calc(var(--s4) + var(--sa-b)); width: min(420px, calc(100vw - 2 * var(--s4))); border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); box-shadow: var(--shadow); }
+.k-modal__panel > .ck-dock { position: static; flex: none; width: auto; border-width: 1px 0 0; border-radius: 0; box-shadow: none; }
+.ck-dock__list { max-height: 34dvh; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.ck-dock__row { display: flex; align-items: center; gap: var(--s1); margin: 0; padding: var(--s1) var(--s2) var(--s1) var(--s4); }
+.ck-dock__row + .ck-dock__row { border-top: 1px solid var(--line-2); }
+.ck-dock__name { flex: 1; min-width: 0; overflow: hidden; color: var(--ink-2); font-size: var(--fs-sm); text-overflow: ellipsis; white-space: nowrap; }
+.ck-dock__time { min-width: 64px; margin-right: var(--s2); color: var(--ink); font: 650 var(--fs-body)/1 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.ck-dock__row[data-done] { background: var(--warn-soft); }
+.ck-dock__row[data-done] .ck-dock__time { color: var(--warn); font-size: var(--fs-sm); }
+
+@media (max-width: 860px) {
+  .ck-cols { display: block; }
+  .ck-switch { position: sticky; z-index: 3; top: calc(-1 * var(--s4)); display: block; margin: 0 calc(-1 * var(--s4)) var(--s3); padding: var(--s2) var(--s4); background: var(--surface); }
+  .ck-switch .k-btn-group { display: flex; }
+  .ck-switch .k-btn { flex: 1; min-height: var(--h-touch); }
+  .k-modal__body[data-show=ing] [data-pane=steps], .k-modal__body[data-show=steps] [data-pane=ing] { display: none; }
+  .ck-cols .ck-h:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ck-step { scroll-margin-top: 64px; }
+  .ck-item { font-size: var(--fs-body); }
+}
+@media (max-width: 720px) {
+  .ck-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ck-bar .k-search { grid-column: 1 / -1; }
+  .ck-uses > li { display: block; }
+  .ck-foot__say span { display: none; }
+}

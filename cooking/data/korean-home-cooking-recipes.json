@@ -1,0 +1,665 @@
+{
+  "labels": {"all": "Tất cả", "wait": "chờ", "minute": "phút", "hour": "giờ", "day": "ngày", "sorts": {"level": "Dễ trước", "home": "Món cơm nhà trước", "time": "Nhanh trước", "few": "Ít nguyên liệu trước", "az": "Tên A → Z"}, "sort": "Sắp xếp", "tag": "Nguyên liệu", "level": "Độ khó", "time": "Thời gian làm", "empty": "Không có món nào khớp. Bỏ bớt một bộ lọc, hoặc tìm bằng tên nguyên liệu chính.", "usesNone": "Chưa ghép với món nào ở trang này; dùng cho món ngoài danh sách.", "uses": "Đi được với", "ticks": "Tích vào thứ đã có. Đổi khẩu phần không mất dấu tích.", "scaled": "Số trong các bước vẫn tính cho {n} {unit}; nhân theo khẩu phần mới.", "timerDone": "Hết giờ", "sauce": "jang", "unit": "người", "servings": [2, 4, 6], "region": "Kiểu bữa", "cat": "Loại món", "role": "Vai trong bữa", "item": "món", "dip": "Ăn kèm nước chấm", "noDip": "Không cần chấm: vị đã nằm trong nồi hoặc trong chảo.", "home": "giadinh"},
+  "groups": [["main", "Nguyên liệu chính"], ["veg", "Rau củ"], ["herb", "Rau thơm"], ["season", "Gia vị"]],
+  "cats": [["jjigae", "Canh hầm & lẩu cay"], ["guk", "Canh & súp thanh"], ["bap", "Cơm & cơm trộn"], ["myeon", "Mì"], ["gui", "Nướng & áp chảo"], ["bokkeum", "Xào"], ["jorim", "Kho & hấp"], ["jeon", "Bánh áp chảo & chiên"], ["banchan", "Panchan & kim chi"], ["bunsik", "Đồ ăn đường phố"], ["jang", "Nước chấm & tương"]],
+  "roles": [["main", "Món chính"], ["guk", "Canh"], ["banchan", "Món phụ & kim chi"], ["hangret", "Một-món (한그릇)"], ["jang", "Nước chấm"]],
+  "regions": [["giadinh", "Cơm nhà"], ["chung", "Phổ biến chung"], ["bunsik", "Đường phố & trường học"], ["anju", "Món nhậu & quán"], ["hanjung", "Hàn–Hoa"]],
+  "levels": [[1, "Dễ"], [2, "Vừa"], [3, "Khó"]],
+  "times": [["≤ 20 phút", 20], ["20–45 phút", 45], ["> 45 phút", 99999]],
+  "recipes": [
+    {"id": "kimchi-jjigae", "name": "Kimchi-jjigae", "alt": "canh kim chi 김치찌개", "cat": "jjigae", "region": "giadinh", "role": "guk", "level": 1, "serves": 4, "tags": ["kim chi", "thịt lợn", "đậu phụ"], "why": "Món canh quốc dân. Bí quyết nằm ở kim chi: càng chua càng ngon, kim chi mới muối thì canh nhạt.",
+      "ing": [
+        {"n": "Kim chi cải thảo đã chua", "q": 300, "u": "g", "g": "main", "per": [100, "nắm tay đầy"], "note": "Chọn kim chi chua kỹ, cắt khúc 3–4 cm. Giữ lại nước kim chi."},
+        {"n": "Ba chỉ lợn (hoặc nạc vai)", "q": 250, "u": "g", "g": "main", "per": [110, "miếng bằng lòng bàn tay"], "note": "Thái miếng mỏng 1 cm."},
+        {"n": "Đậu phụ non (hoặc thường)", "q": 300, "u": "g", "g": "main", "per": [300, "bìa đậu (한 모)"], "note": "Thái miếng dày 1.5 cm."},
+        {"n": "Hành tây", "q": 0.5, "u": "củ", "g": "veg"},
+        {"n": "Nước kim chi + nước lọc", "q": 600, "u": "ml", "g": "main", "per": [250, "bát con"]},
+        {"n": "Gochugaru (ớt bột Hàn)", "q": 1, "u": "thìa canh", "g": "season", "note": "Điều chỉnh theo độ cay muốn."},
+        {"n": "Tương ớt gochujang", "q": 0.5, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Hành lá", "q": 2, "u": "nhánh", "g": "herb"}
+      ],
+      "steps": [
+        {"t": "Xào thịt và kim chi", "m": 6, "heat": "Lửa vừa", "d": "Cho ba chỉ vào nồi xào tới khi ra mỡ, thêm kim chi + gochugaru + gochujang, xào chung.", "cue": "Kim chi chuyển màu đỏ sậm, mềm và thấm mỡ, dậy mùi thơm chua. Xào bước này càng kỹ nước canh càng sâu vị."},
+        {"t": "Đổ nước, đun sôi", "m": 10, "heat": "Lửa to → vừa", "d": "Đổ nước kim chi + nước lọc cho ngập, cho tỏi băm, đun sôi rồi hạ lửa.", "cue": "Nước sôi và ngả màu đỏ cam đậm, nếm đã thấy chua-cay-đậm."},
+        {"t": "Cho đậu phụ và hành tây", "m": 7, "heat": "Lửa vừa", "d": "Xếp đậu phụ và hành tây vào, đun thêm cho ngấm, không khuấy mạnh kẻo nát đậu.", "cue": "Đậu phụ phồng nhẹ và ngậm màu đỏ ở rìa, hành tây trong."},
+        {"t": "Rắc hành lá", "m": 1, "heat": "Tắt bếp", "d": "Nêm lại (thiếu mặn thì thêm chút nước mắm hoặc muối), rắc hành lá, tắt bếp.", "cue": "Vị chua dẫn đầu, cay và đậm theo sau. Nhạt là do kim chi chưa đủ chua, thêm ½ thìa gochujang."}
+      ],
+      "tips": ["Kim chi chua là điều kiện số một. Kim chi mới muối thì cho thêm 1 thìa giấm gạo.", "Không có ba chỉ thì thay bằng cá ngừ hộp (참치, chan cả dầu). Đó là bản 참치김치찌개 rất phổ biến."],
+      "with": "Ăn với cơm trắng nóng và vài món panchan. Tự nó đã đậm, không cần chấm."},
+    {"id": "doenjang-jjigae", "name": "Doenjang-jjigae", "alt": "canh tương đậu 된장찌개", "cat": "jjigae", "region": "giadinh", "role": "guk", "level": 1, "serves": 4, "tags": ["tương đậu", "đậu phụ", "bí ngòi"], "why": "Canh tương lên men. Món ăn hằng ngày của người Hàn. Nêm bằng doenjang, gần như không cần muối.",
+      "ing": [
+        {"n": "Tương đậu doenjang", "q": 2, "u": "thìa canh", "g": "season", "note": "Hoà tan vào nước cho khỏi vón."},
+        {"n": "Đậu phụ", "q": 300, "u": "g", "g": "main", "per": [300, "bìa đậu (한 모)"], "note": "Thái quân cờ 2 cm."},
+        {"n": "Bí ngòi (aehobak hoặc bí xanh)", "q": 0.5, "u": "quả", "g": "veg", "note": "Thái bán nguyệt dày 1 cm."},
+        {"n": "Khoai tây", "q": 1, "u": "củ", "g": "veg", "note": "Thái quân cờ nhỏ."},
+        {"n": "Hành tây", "q": 0.5, "u": "củ", "g": "veg"},
+        {"n": "Nấm kim châm hoặc nấm sò", "q": 80, "u": "g", "g": "veg", "per": [45, "nắm tay"]},
+        {"n": "Ớt xanh Hàn", "q": 1, "u": "quả", "g": "veg", "note": "Thái lát chéo."},
+        {"n": "Nước vo gạo (hoặc nước lọc)", "q": 700, "u": "ml", "g": "main", "per": [250, "bát con"], "note": "Nước vo gạo lần 2 làm canh sánh và ngọt hơn."},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Gochugaru", "q": 0.5, "u": "thìa canh", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Hoà tương, đun nước", "m": 5, "heat": "Lửa to", "d": "Đổ nước vo gạo vào nồi, hoà tan doenjang qua rây cho mịn, đun sôi.", "cue": "Nước đục màu nâu vàng, không còn cục tương lợn cợn."},
+        {"t": "Cho củ cứng trước", "m": 7, "heat": "Lửa vừa", "d": "Thả khoai tây và hành tây vào, đun cho gần mềm.", "cue": "Khoai xiên đũa vào hơi ngập nhưng còn nguyên miếng."},
+        {"t": "Cho bí ngòi, nấm, đậu", "m": 6, "heat": "Lửa vừa", "d": "Thêm bí ngòi, nấm, đậu phụ, tỏi băm và gochugaru.", "cue": "Bí ngòi trong và mềm, canh sôi đều, dậy mùi tương lên men."},
+        {"t": "Cho ớt, nêm cuối", "m": 1, "heat": "Lửa nhỏ", "d": "Thả ớt xanh, đun 1 phút, nếm lại. Thiếu đậm thì thêm ½ thìa doenjang.", "cue": "Vị mặn-ngọt-bùi của tương rõ, hậu ngọt tự nhiên từ rau củ."}
+      ],
+      "tips": ["Đun doenjang quá lâu và sôi bùng làm bay mùi thơm lên men. Sôi liu riu là đủ.", "Muốn ngọt nước hơn: cho vài con tôm khô hoặc một miếng tảo bẹ (dashima) lúc đun nước, vớt ra trước khi cho rau."],
+      "with": "Trung tâm của một mâm cơm nhà. Ăn với cơm và kim chi. Không cần chấm."},
+    {"id": "sundubu-jjigae", "name": "Sundubu-jjigae", "alt": "canh đậu phụ non cay 순두부찌개", "cat": "jjigae", "region": "chung", "role": "guk", "level": 2, "serves": 4, "tags": ["đậu phụ", "hải sản", "trứng"], "why": "Đậu phụ non mềm như tào phớ trong nước dùng cay đỏ. Khó ở khâu làm dầu ớt (gochu-gireum) cho đẹp mà không khét.",
+      "ing": [
+        {"n": "Đậu phụ non sundubu", "q": 700, "u": "g", "g": "main", "per": [350, "túi ống (한 봉)"], "note": "Loại bán trong túi ống mềm, không cắt, đổ thẳng vào nồi."},
+        {"n": "Hải sản (nghêu, tôm, mực)", "q": 200, "u": "g", "g": "main", "per": [100, "nắm tay"]},
+        {"n": "Thịt lợn xay (tuỳ chọn)", "q": 80, "u": "g", "g": "main", "per": [50, "nắm bằng quả trứng"]},
+        {"n": "Gochugaru", "q": 2, "u": "thìa canh", "g": "season", "note": "Loại mịn cho màu đẹp."},
+        {"n": "Dầu ăn", "q": 2, "u": "thìa canh", "g": "season", "note": "Để làm dầu ớt."},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Hành tây", "q": 0.5, "u": "củ", "g": "veg", "note": "Băm nhỏ."},
+        {"n": "Nước dùng (dashi cá cơm hoặc nước lọc)", "q": 500, "u": "ml", "g": "main", "per": [250, "bát con"]},
+        {"n": "Nước mắm hoặc nước tương", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Trứng gà", "q": 1, "u": "quả", "g": "main"},
+        {"n": "Hành lá", "q": 2, "u": "nhánh", "g": "herb"}
+      ],
+      "steps": [
+        {"t": "Làm dầu ớt (gochu-gireum)", "m": 4, "heat": "Lửa nhỏ", "d": "Đun dầu với hành tây băm và thịt xay, khi thịt săn thì tắt/hạ lửa thật nhỏ, cho gochugaru + tỏi vào đảo nhanh.", "cue": "Dầu chuyển đỏ tươi óng, dậy mùi thơm. Phải hạ lửa trước khi cho ớt bột, cao lửa là ớt khét đắng ngay."},
+        {"t": "Đổ nước, cho hải sản", "m": 6, "heat": "Lửa to", "d": "Đổ nước dùng vào, đun sôi, cho hải sản và nước mắm.", "cue": "Nước đỏ cam và nghêu bắt đầu mở miệng."},
+        {"t": "Cho đậu non", "m": 5, "heat": "Lửa vừa", "d": "Đổ đậu phụ non vào, dùng thìa xắn thành tảng lớn, không khuấy nát. Đun sôi lại.", "cue": "Đậu nổi thành tảng trắng trong nước đỏ, canh sôi lăn tăn quanh mép."},
+        {"t": "Đập trứng, rắc hành", "m": 1, "heat": "Lửa nhỏ", "d": "Đập một quả trứng vào giữa nồi đang sôi, rắc hành lá, bưng ra ngay khi lòng trắng vừa se.", "cue": "Lòng trắng vừa đục lại, lòng đỏ còn lỏng nổi giữa nồi. Đó là hình ảnh chuẩn của món."}
+      ],
+      "tips": ["Cả bí quyết nằm ở bước dầu ớt: gochugaru gặp dầu nóng vừa mới cho màu đỏ đẹp; gặp dầu quá nóng thì khét, gặp nước luôn thì màu nhạt.", "Ăn trong nồi đất (뚝배기) thì giữ sôi lâu. Đập trứng ngay tại bàn.", "Nghêu không há sau khi nấu thì bỏ. Thai phụ, trẻ nhỏ, người già, người suy giảm miễn dịch nên đun thêm 2 phút cho lòng đỏ chín hẳn."],
+      "with": "Ăn với cơm; trộn cơm vào nước canh cũng ngon. Không cần chấm."},
+    {"id": "budae-jjigae", "name": "Budae-jjigae", "alt": "lẩu quân đội 부대찌개", "cat": "jjigae", "region": "anju", "role": "guk", "level": 2, "serves": 4, "tags": ["xúc xích", "ham/spam", "kim chi", "mì gói"], "why": "Món lai ra đời sau chiến tranh: spam, xúc xích, đậu, phô mai gặp kim chi và ớt Hàn. Vui nhất khi ăn lẩu tại bàn.",
+      "ing": [
+        {"n": "Thịt hộp spam", "q": 200, "u": "g", "g": "main", "per": [200, "nửa hộp"], "note": "Thái lát mỏng."},
+        {"n": "Xúc xích (loại luộc)", "q": 150, "u": "g", "g": "main", "per": [30, "cây nhỏ"], "note": "Thái lát chéo."},
+        {"n": "Kim chi chua", "q": 200, "u": "g", "g": "main", "per": [100, "nắm tay đầy"]},
+        {"n": "Đậu phụ", "q": 200, "u": "g", "g": "main", "per": [300, "bìa đậu (한 모)"]},
+        {"n": "Đậu hộp baked beans (tuỳ chọn)", "q": 3, "u": "thìa canh", "g": "main"},
+        {"n": "Phô mai lát", "q": 1, "u": "lát", "g": "main"},
+        {"n": "Mì gói (ramyeon)", "q": 1, "u": "vắt", "g": "main", "note": "Cho vào lúc gần ăn."},
+        {"n": "Hành tây + hành lá", "q": 1, "u": "phần", "g": "veg"},
+        {"n": "Nước dùng", "q": 800, "u": "ml", "g": "main", "per": [250, "bát con"]},
+        {"n": "Gochugaru", "q": 2, "u": "thìa canh", "g": "season", "note": "Cả năm thứ dưới đây là chén sốt cay ở bước 1."},
+        {"n": "Gochujang", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Nước tương", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Đường", "q": 0.5, "u": "thìa canh", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Pha sốt cay", "m": 4, "d": "Trộn 2 thìa canh gochugaru + 1 thìa gochujang + 1 thìa tỏi băm + 1 thìa nước tương + ½ thìa đường thành một chén sốt.", "cue": "Sốt sánh đỏ, quyện đều. Đây là phần nêm chính của nồi lẩu."},
+        {"t": "Xếp nồi", "m": 5, "d": "Xếp spam, xúc xích, kim chi, đậu phụ, hành tây theo múi quanh nồi, đổ đậu hộp vào một góc, đặt chén sốt vào giữa.", "cue": "Các nguyên liệu xếp thành hình quạt gọn gàng, mỗi thứ một múi để lúc ăn ai cũng gắp được đúng thứ mình muốn."},
+        {"t": "Chan nước, đun sôi", "m": 8, "heat": "Lửa to", "d": "Chan nước dùng ngập 2/3, đun sôi cho sốt tan ra khắp nồi.", "cue": "Nước sôi bùng và chuyển đỏ đều, spam và xúc xích nổi mỡ thơm."},
+        {"t": "Cho mì và phô mai", "m": 3, "heat": "Lửa vừa", "d": "Khi mọi người sắp ăn mới thả vắt mì và đặt lát phô mai lên trên, đun 3 phút.", "cue": "Mì vừa mềm còn dai và phô mai chảy loang trên mặt. Ăn ngay, để lâu mì nở bở."}
+      ],
+      "tips": ["Cho mì sát giờ ăn, không cho sớm. Mì nở làm cả nồi bở và mặn.", "Nước dùng ngon nhất là dashi nấu từ cá cơm khô + tảo bẹ, nhưng nước lọc + 1 thìa hạt nêm cũng ổn."],
+      "with": "Ăn lẩu chung nồi, chan lên cơm. Không cần chấm."},
+    {"id": "miyeok-guk", "name": "Miyeok-guk", "alt": "canh rong biển 미역국", "cat": "guk", "region": "giadinh", "role": "guk", "level": 1, "serves": 4, "tags": ["rong biển", "thịt bò"], "why": "Canh sinh nhật của người Hàn. Rất dễ, chỉ cần xào rong biển với dầu mè cho thật thơm trước khi đổ nước.",
+      "ing": [
+        {"n": "Rong biển khô miyeok", "q": 20, "u": "g", "g": "main", "per": [20, "nắm nhỏ khô"], "note": "Ngâm nước 20 phút cho nở, vắt ráo, cắt khúc."},
+        {"n": "Thịt bò (nạm hoặc thăn)", "q": 150, "u": "g", "g": "main", "per": [110, "miếng bằng lòng bàn tay"], "note": "Thái miếng mỏng nhỏ."},
+        {"n": "Dầu mè", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Nước tương (guk-ganjang)", "q": 1.5, "u": "thìa canh", "g": "season", "note": "Nước tương canh loại nhạt màu, nêm mà không làm đen nước."},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Nước", "q": 1200, "u": "ml", "g": "main", "per": [250, "bát con"]}
+      ],
+      "steps": [
+        {"t": "Ngâm rong biển", "m": 3, "r": 20, "d": "Ngâm miyeok khô trong nước lạnh 20 phút, nở gấp nhiều lần thì vắt ráo, cắt khúc vừa gắp.", "cue": "Rong biển nở mềm, xanh sẫm, trơn. Nở rất nhiều nên đừng ngâm quá tay."},
+        {"t": "Xào bò và rong biển", "m": 5, "heat": "Lửa vừa", "d": "Xào thịt bò với dầu mè cho săn, cho rong biển vào xào chung 2–3 phút.", "cue": "Rong biển ngấm dầu bóng và dậy mùi thơm béo. Đây là bước quyết định độ ngon."},
+        {"t": "Đổ nước, ninh", "m": 20, "heat": "Liu riu", "d": "Đổ nước, cho nước tương và tỏi, đun sôi rồi hạ nhỏ ninh cho nước ngọt.", "cue": "Nước ngả màu vàng nhạt, đậm vị bò và rong biển. Ninh càng lâu càng ngọt."},
+        {"t": "Nêm cuối", "m": 1, "heat": "Tắt bếp", "d": "Nếm và chỉnh: thiếu mặn thêm nước tương, không thêm muối để giữ hậu ngọt.", "cue": "Vị thanh, mặn dịu, không cay. Đây là món canh dịu nhất ở đây."}
+      ],
+      "tips": ["Không có bò thì nấu với nghêu hoặc cá. Bản ven biển; hoặc chỉ rong biển + dầu mè cho bản chay.", "Rong biển khô nở rất mạnh: 20 g khô ra gần một tô. Đừng ngâm cả nắm to."],
+      "with": "Ăn với cơm và một món mặn như trứng cuộn hay cá kho. Không cần chấm."},
+    {"id": "kongnamul-guk", "name": "Kongnamul-guk", "alt": "canh giá đậu tương 콩나물국", "cat": "guk", "region": "giadinh", "role": "guk", "level": 1, "serves": 4, "tags": ["giá đậu", "thanh mát"], "why": "Canh giá thanh mát, dân dã, hay ăn để giải rượu. Quy tắc duy nhất: đậy hay mở vung phải nhất quán từ đầu.",
+      "ing": [
+        {"n": "Giá đậu tương (kongnamul)", "q": 300, "u": "g", "g": "main", "per": [300, "túi bán sẵn"], "note": "Loại giá đầu to; nhặt rễ, rửa sạch."},
+        {"n": "Nước", "q": 1200, "u": "ml", "g": "main", "per": [250, "bát con"]},
+        {"n": "Cá cơm khô (myeolchi)", "q": 15, "u": "g", "g": "season", "per": [15, "nắm nhỏ"], "note": "Để nấu nước dùng, vớt bỏ sau."},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Muối biển", "q": 1, "u": "thìa cà phê", "g": "season"},
+        {"n": "Hành lá", "q": 2, "u": "nhánh", "g": "herb"},
+        {"n": "Gochugaru (tuỳ chọn)", "q": 0.5, "u": "thìa cà phê", "g": "season", "note": "Cho bản canh cay giải rượu."}
+      ],
+      "steps": [
+        {"t": "Nấu nước dùng cá cơm", "m": 10, "heat": "Lửa vừa", "d": "Đun nước với cá cơm khô 10 phút, vớt bỏ cá.", "cue": "Nước thơm ngọt, ngả vàng nhạt."},
+        {"t": "Nấu giá: không mở vung", "m": 8, "heat": "Lửa to", "d": "Cho giá, tỏi, muối vào, đậy vung và không mở cho tới khi chín.", "cue": "Giá trong, mềm cọng nhưng đầu còn giòn. Cấm mở vung giữa chừng. Mở ra rồi đậy lại sẽ tanh mùi giá sống."},
+        {"t": "Nêm và rắc hành", "m": 1, "heat": "Tắt bếp", "d": "Nếm chỉnh muối, rắc hành lá (và gochugaru nếu muốn cay), tắt bếp.", "cue": "Nước ngọt thanh, mùi giá thơm dịu, không nồng."}
+      ],
+      "tips": ["Quy tắc vàng: đậy vung suốt hoặc mở vung suốt. Nửa chừng mới mở là canh có mùi hăng của giá sống.", "Chan canh nóng lên bát cơm rồi rắc hành, gochugaru là món 콩나물국밥 giải rượu."],
+      "with": "Canh nền cho mọi mâm. Không cần chấm."},
+    {"id": "yukgaejang", "name": "Yukgaejang", "alt": "canh bò xé cay 육개장", "cat": "guk", "region": "chung", "role": "guk", "level": 3, "serves": 6, "tags": ["thịt bò", "giá đậu", "cay"], "why": "Canh bò cay đỏ, thịt xé sợi cùng nhiều rau. Khó vì phải ninh bò mềm rồi xé, và làm dầu ớt cho nước đỏ đẹp.",
+      "ing": [
+        {"n": "Bắp bò (hoặc nạm)", "q": 500, "u": "g", "g": "main", "per": [250, "khối bằng nắm tay"], "note": "Để ninh nguyên khối rồi xé sợi."},
+        {"n": "Giá đậu tương", "q": 200, "u": "g", "g": "veg", "per": [300, "túi bán sẵn"]},
+        {"n": "Dương xỉ gosari (đã ngâm nở)", "q": 100, "u": "g", "g": "veg", "per": [100, "nắm to đã ngâm"], "note": "Gosari khô phải ngâm rồi luộc kỹ, đổ bỏ nước luộc; không ăn sống. Có thể bỏ qua."},
+        {"n": "Hành boa-rô (đại hành)", "q": 2, "u": "cây", "g": "veg", "note": "Cắt khúc dài 5 cm rồi chẻ."},
+        {"n": "Gochugaru", "q": 3, "u": "thìa canh", "g": "season"},
+        {"n": "Dầu mè + dầu ăn", "q": 3, "u": "thìa canh", "g": "season", "note": "Để làm dầu ớt."},
+        {"n": "Nước tương guk-ganjang", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Nước luộc bò", "q": 1800, "u": "ml", "g": "main", "per": [250, "bát con"]}
+      ],
+      "steps": [
+        {"t": "Ninh bò", "m": 80, "heat": "Liu riu", "d": "Ninh khối bò với vài lát hành, gừng trong nước ngập 80 phút cho mềm. Giữ lại nước luộc.", "cue": "Xiên đũa qua miếng bò ngập dễ, thịt tơi thành sợi khi kéo. Vớt ra để nguội."},
+        {"t": "Xé bò, ướp", "m": 8, "d": "Xé bò thành sợi theo thớ, trộn với 1 thìa dầu mè + 1 thìa gochugaru + tỏi.", "cue": "Sợi bò ngấm màu đỏ và bóng dầu."},
+        {"t": "Làm dầu ớt", "m": 3, "heat": "Lửa nhỏ", "d": "Đun dầu ăn + dầu mè, hạ lửa nhỏ rồi cho gochugaru còn lại vào đảo nhanh thành dầu ớt.", "cue": "Dầu đỏ tươi, thơm, không khét. Nhấc khỏi bếp ngay khi đủ màu."},
+        {"t": "Nấu canh", "m": 25, "heat": "Lửa vừa → liu riu", "d": "Đổ dầu ớt vào nồi nước luộc bò, cho bò xé + giá + gosari + hành boa-rô + nước tương, ninh cho rau mềm và nước đậm.", "cue": "Nước đỏ trong, giá và hành mềm ngấm vị, dậy mùi bò và ớt. Nếm mặn-cay-ngọt cân bằng."},
+        {"t": "Nêm cuối", "m": 1, "heat": "Tắt bếp", "d": "Chỉnh mặn bằng nước tương hoặc muối, tắt bếp.", "cue": "Vị cay ấm, hậu ngọt sâu từ nước luộc bò."}
+      ],
+      "tips": ["Nước đỏ đẹp là nhờ dầu ớt, không phải đổ thẳng ớt bột vào nước. Đổ thẳng thì màu đục và nhạt.", "Để ngăn mát qua đêm rồi đun sôi lại thì vị ngấm sâu hơn."],
+      "with": "Ăn với cơm, có thể chan cơm vào canh. Không cần chấm."},
+    {"id": "bibimbap", "name": "Bibimbap", "alt": "cơm trộn 비빔밥", "cat": "bap", "region": "chung", "role": "hangret", "level": 2, "serves": 4, "tags": ["cơm", "rau", "trứng", "thịt bò"], "why": "Cơm trộn với nhiều loại rau xào nêm riêng, thịt và sốt gochujang. Không khó nhưng nhiều việc lặt vặt song song.",
+      "ing": [
+        {"n": "Cơm trắng nóng", "q": 4, "u": "bát", "g": "main", "note": "1 bát đầy ≈ 200 g cơm chín."},
+        {"n": "Rau chân vịt (cải bó xôi)", "q": 150, "u": "g", "g": "veg", "per": [300, "mớ"], "note": "Chần, vắt, trộn dầu mè + muối."},
+        {"n": "Giá đậu", "q": 150, "u": "g", "g": "veg", "per": [45, "nắm tay"], "note": "Chần, trộn muối + dầu mè."},
+        {"n": "Cà rốt", "q": 1, "u": "củ", "g": "veg", "note": "Thái sợi, xào nhanh với chút muối."},
+        {"n": "Bí ngòi", "q": 0.5, "u": "quả", "g": "veg", "note": "Thái sợi, xào nhanh."},
+        {"n": "Nấm hương tươi", "q": 80, "u": "g", "g": "veg", "per": [45, "nắm tay"], "note": "Thái lát, xào nước tương."},
+        {"n": "Thịt bò xay", "q": 200, "u": "g", "g": "main", "per": [50, "nắm bằng quả trứng"], "note": "Ướp nước tương + đường + tỏi + dầu mè, xào."},
+        {"n": "Trứng gà", "q": 4, "u": "quả", "g": "main", "note": "Ốp la lòng đào, mỗi bát một quả."},
+        {"n": "Dầu mè + vừng rang", "q": 1, "u": "phần", "g": "herb"}
+      ],
+      "steps": [
+        {"t": "Sơ chế từng loại rau (namul)", "m": 18, "heat": "Lửa vừa", "d": "Chần rau chân vịt và giá riêng, vắt ráo, mỗi thứ trộn riêng với chút muối và dầu mè. Xào cà rốt, bí ngòi, nấm riêng từng loại.", "cue": "Mỗi loại rau giữ màu riêng và được nêm riêng. Đây là linh hồn của bibimbap: không xào chung một mẻ."},
+        {"t": "Xào thịt bò", "m": 5, "heat": "Lửa vừa", "d": "Xào thịt bò đã ướp cho săn và thấm.", "cue": "Thịt bóng nước sốt màu nâu, dậy mùi tỏi và dầu mè."},
+        {"t": "Chiên trứng", "m": 4, "heat": "Lửa vừa", "d": "Ốp la mỗi bát một quả, để lòng đỏ còn lỏng.", "cue": "Lòng trắng chín, lòng đỏ còn chảy để trộn cùng cơm."},
+        {"t": "Bày bát", "m": 3, "d": "Cho cơm vào bát, xếp từng loại rau và thịt thành múi quanh mặt, đặt trứng vào giữa, rưới dầu mè, rắc vừng.", "cue": "Mặt bát nhiều màu xếp thành hình quạt, trứng ở tâm. Bày đẹp rồi mới trộn."}
+      ],
+      "tips": ["Bí quyết là nêm từng loại rau riêng rồi mới xếp chung. Trộn tất cả rồi mới nêm thì nhạt và lẫn vị.", "Bản đá nóng (돌솥비빔밥): cho cơm vào nồi đá nóng quét dầu mè, cơm cháy giòn dưới đáy.", "Quả trứng ở đây lòng đỏ chưa chín. Muốn chắc thì dùng trứng tiệt trùng, hoặc rán chín hẳn lòng đỏ. Bát cơm vẫn đúng vị. Thai phụ, trẻ nhỏ, người già và người suy giảm miễn dịch thì nên rán chín hẳn."],
+      "with": "Chan sốt trộn gochujang (bibim-yangnyeom) rồi trộn đều trước khi ăn.",
+      "dips": [["bibim-yangnyeom", "Sốt trộn chính. Chan rồi trộn đều trước khi ăn"]]},
+    {"id": "kimchi-bokkeumbap", "name": "Kimchi-bokkeumbap", "alt": "cơm rang kim chi 김치볶음밥", "cat": "bap", "region": "giadinh", "role": "hangret", "level": 1, "serves": 2, "tags": ["cơm", "kim chi", "trứng"], "why": "Món cứu đói kinh điển: cơm nguội + kim chi chua + một quả trứng. hơn 10 phút là xong.",
+      "ing": [
+        {"n": "Cơm nguội", "q": 2, "u": "bát", "g": "main", "note": "1 bát đầy ≈ 200 g. Cơm nguội rời hạt rang mới ngon."},
+        {"n": "Kim chi chua", "q": 150, "u": "g", "g": "main", "per": [100, "nắm tay đầy"], "note": "Cắt nhỏ. Giữ chút nước kim chi."},
+        {"n": "Thịt lợn hoặc spam", "q": 80, "u": "g", "g": "main", "per": [80, "miếng nhỏ"], "note": "Thái hạt lựu."},
+        {"n": "Gochujang", "q": 0.5, "u": "thìa canh", "g": "season"},
+        {"n": "Dầu mè", "q": 1, "u": "thìa cà phê", "g": "season", "note": "Rưới lúc cuối."},
+        {"n": "Trứng gà", "q": 2, "u": "quả", "g": "main", "note": "Ốp la."},
+        {"n": "Hành lá + rong biển vụn (gim)", "q": 1, "u": "phần", "g": "herb"}
+      ],
+      "steps": [
+        {"t": "Xào thịt và kim chi", "m": 5, "heat": "Lửa vừa", "d": "Xào thịt/spam cho ra mỡ, cho kim chi + gochujang + chút nước kim chi, xào tới khi kim chi mềm sậm.", "cue": "Kim chi sậm màu, thấm mỡ, dậy mùi thơm, đáy chảo hơi xém."},
+        {"t": "Cho cơm, đảo tơi", "m": 4, "heat": "Lửa to", "d": "Trút cơm nguội vào, đảo tơi và ép nhẹ cho cơm áo đều màu đỏ.", "cue": "Hạt cơm rời, áo đỏ đều, có mùi cơm rang xém nhẹ."},
+        {"t": "Hoàn thiện", "m": 3, "heat": "Lửa vừa", "d": "Rưới dầu mè, rắc hành lá, tắt bếp. Chiên hai quả trứng ốp la đặt lên trên, rắc rong biển vụn.", "cue": "Trứng lòng đào phủ trên cơm đỏ, rong biển thơm. Trộn trứng vào lúc ăn."}
+      ],
+      "tips": ["Dùng cơm nguội, không dùng cơm mới. Cơm nóng rang bị nhão bết.", "Kim chi càng chua càng ngon; kim chi ngọt mới muối thì thêm ½ thìa gochujang.", "Cơm nguội phải là cơm đã cất tủ lạnh, không phải cơm để ngoài bàn qua đêm. Gạo mang bào tử Bacillus cereus chịu được nhiệt nấu; để cơm nguội dần ở nhiệt độ phòng là nó sinh độc tố, và rang lại không phá được độc tố đó. Nấu xong thì dàn mỏng cho nguội nhanh, cất tủ trong 1 giờ, dùng trong 1 ngày, và rang tới khi cơm nóng bốc hơi đều."],
+      "with": "Ăn ngay khi nóng. Không cần chấm."},
+    {"id": "janchi-guksu", "name": "Janchi-guksu", "alt": "mì nước thanh 잔치국수", "cat": "myeon", "region": "giadinh", "role": "hangret", "level": 1, "serves": 4, "tags": ["mì", "trứng", "thanh"], "why": "\"Mì tiệc\", mì sợi nhỏ trong nước dùng cá cơm thanh, phủ trứng thái sợi và rau. Nhẹ và nhanh.",
+      "ing": [
+        {"n": "Mì lúa mì sợi nhỏ (somyeon)", "q": 320, "u": "g", "g": "main", "per": [80, "nắm bằng đồng xu"]},
+        {"n": "Cá cơm khô + tảo bẹ (dashima)", "q": 30, "u": "g", "g": "season", "per": [30, "nắm nhỏ + 1 miếng"], "note": "Nấu nước dùng, vớt bỏ."},
+        {"n": "Nước", "q": 1600, "u": "ml", "g": "main", "per": [250, "bát con"]},
+        {"n": "Nước tương guk-ganjang", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Trứng gà", "q": 2, "u": "quả", "g": "main", "note": "Tráng mỏng, thái sợi (jidan)."},
+        {"n": "Bí ngòi", "q": 0.5, "u": "quả", "g": "veg", "note": "Thái sợi, xào nhanh."},
+        {"n": "Rong biển gim + hành lá", "q": 1, "u": "phần", "g": "herb"}
+      ],
+      "steps": [
+        {"t": "Nấu nước dùng", "m": 15, "heat": "Lửa vừa", "d": "Đun nước với cá cơm và tảo bẹ 15 phút (tảo bẹ vớt sau 5 phút), lọc bỏ xác, nêm nước tương.", "cue": "Nước trong, ngọt thanh, mùi biển nhẹ."},
+        {"t": "Chuẩn bị đồ phủ", "m": 8, "heat": "Lửa vừa", "d": "Tráng trứng mỏng thái sợi, xào sợi bí ngòi với chút muối.", "cue": "Trứng sợi vàng mềm, bí ngòi xanh còn giòn."},
+        {"t": "Luộc mì", "m": 4, "heat": "Lửa to", "d": "Luộc somyeon trong nước sôi 3 phút, cho một chén nước lạnh khi trào, vớt ra xả nước lạnh cho se sợi.", "cue": "Sợi mì chín tới, xả lạnh xong săn và trơn, không bết."},
+        {"t": "Bày tô", "m": 2, "d": "Cho mì vào tô, chan nước dùng nóng, xếp trứng sợi, bí ngòi, rong biển và hành lá lên trên.", "cue": "Tô mì trong, đồ phủ xếp gọn nhiều màu."}
+      ],
+      "tips": ["Xả mì bằng nước lạnh và vò nhẹ cho hết nhớt bột. Sợi mới trong và dai.", "Thêm một thìa nước chấm yangnyeom-ganjang khi ăn nếu muốn đậm và cay hơn."],
+      "with": "Kèm chén nước tương trộn hành ớt (yangnyeom-ganjang) để mỗi người tự nêm.",
+      "dips": [["yangnyeom-ganjang", "Chén nước tương trộn hành để mỗi người tự nêm đậm"]]},
+    {"id": "bibim-guksu", "name": "Bibim-guksu", "alt": "mì trộn cay 비빔국수", "cat": "myeon", "region": "giadinh", "role": "hangret", "level": 1, "serves": 2, "tags": ["mì", "kim chi", "cay chua ngọt"], "why": "Mì trộn sốt gochujang chua-cay-ngọt, mát lạnh. Món mùa hè.",
+      "ing": [
+        {"n": "Mì somyeon", "q": 160, "u": "g", "g": "main", "per": [80, "nắm bằng đồng xu"]},
+        {"n": "Kim chi chua", "q": 100, "u": "g", "g": "veg", "per": [100, "nắm tay đầy"], "note": "Thái nhỏ."},
+        {"n": "Dưa leo", "q": 0.5, "u": "quả", "g": "veg", "note": "Thái sợi."},
+        {"n": "Gochujang", "q": 1.5, "u": "thìa canh", "g": "season"},
+        {"n": "Gochugaru", "q": 0.5, "u": "thìa canh", "g": "season"},
+        {"n": "Giấm gạo", "q": 1.5, "u": "thìa canh", "g": "season"},
+        {"n": "Đường", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Dầu mè + vừng", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Trứng luộc", "q": 1, "u": "quả", "g": "main", "note": "Bổ đôi, để trang trí."},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa cà phê", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Pha sốt trộn", "m": 3, "d": "Trộn gochujang + gochugaru + giấm + đường + tỏi băm + dầu mè thành sốt sánh.", "cue": "Sốt đỏ bóng, nếm thấy chua-cay-ngọt cân bằng, hơi loãng để bám sợi mì."},
+        {"t": "Luộc và xả mì", "m": 5, "heat": "Lửa to", "d": "Luộc somyeon 3 phút, xả nước lạnh nhiều lần và vò cho hết nhớt, vắt thật ráo.", "cue": "Sợi mì lạnh, săn, ráo nước, còn nước là sốt bị loãng."},
+        {"t": "Trộn", "m": 3, "d": "Cho mì vào tô, thêm sốt, kim chi, dưa leo, trộn đều bằng đũa và tay.", "cue": "Mỗi sợi mì áo đỏ đều, rau giòn xen kẽ."},
+        {"t": "Hoàn thiện", "m": 1, "d": "Rắc vừng, đặt nửa quả trứng luộc lên, rưới thêm chút dầu mè.", "cue": "Tô mì đỏ óng, thơm dầu mè. Ăn ngay khi còn lạnh."}
+      ],
+      "tips": ["Mì phải thật lạnh và ráo; ăn ngay sau trộn, để lâu mì hút sốt bị khô.", "Thêm ½ quả lê xay vào sốt cho vị ngọt tự nhiên và dịu cay."],
+      "with": "Món tự nó đã có sốt. Không chấm thêm."},
+    {"id": "jjajangmyeon", "name": "Jjajangmyeon", "alt": "mì tương đen 짜장면", "cat": "myeon", "region": "hanjung", "role": "hangret", "level": 2, "serves": 4, "tags": ["mì", "thịt lợn", "tương đen"], "why": "Mì tương đen Hàn–Hoa, món giao tận nhà quốc dân. Bí quyết là rán tương đen (chunjang) cho hết vị đắng.",
+      "ing": [
+        {"n": "Mì tươi jjajang (hoặc mì udon)", "q": 600, "u": "g", "g": "main", "per": [150, "vắt/phần"]},
+        {"n": "Tương đen chunjang", "q": 4, "u": "thìa canh", "g": "season", "note": "Bắt buộc rán trước khi dùng."},
+        {"n": "Thịt ba chỉ hoặc nạc vai", "q": 250, "u": "g", "g": "main", "per": [110, "miếng bằng lòng bàn tay"], "note": "Thái hạt lựu."},
+        {"n": "Hành tây", "q": 1.5, "u": "củ", "g": "veg", "note": "Thái hạt lựu to. Đây là rau chính, cho nhiều."},
+        {"n": "Bắp cải + bí ngòi", "q": 200, "u": "g", "g": "veg", "per": [200, "2 nắm"], "note": "Thái hạt lựu."},
+        {"n": "Đường", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Dầu ăn", "q": 4, "u": "thìa canh", "g": "season"},
+        {"n": "Bột năng (pha nước)", "q": 2, "u": "thìa canh", "g": "season", "note": "Để làm sánh sốt."},
+        {"n": "Dưa leo thái sợi", "q": 0.5, "u": "quả", "g": "herb", "note": "Phủ lên trên."}
+      ],
+      "steps": [
+        {"t": "Rán tương đen", "m": 5, "heat": "Lửa nhỏ", "d": "Cho chunjang + 3 thìa dầu vào chảo, rán lửa nhỏ cho tương sủi và bớt đắng, đổ ra bát.", "cue": "Tương sủi lăn tăn, loãng ra và thơm hơn, hết mùi đắng gắt, bỏ bước này thì mì đắng."},
+        {"t": "Xào thịt và rau", "m": 8, "heat": "Lửa to", "d": "Xào thịt cho săn, cho hành tây và các rau vào xào tới khi hành tây trong và ngọt.", "cue": "Hành tây mềm trong, tiết nước ngọt, rau xẹp xuống."},
+        {"t": "Cho tương, đảo đều", "m": 6, "heat": "Lửa vừa", "d": "Trút tương đã rán vào, thêm đường và một chén nước, đun sôi cho quyện.", "cue": "Cả chảo đen bóng, sốt sôi đều bao quanh rau thịt."},
+        {"t": "Làm sánh", "m": 2, "heat": "Lửa vừa", "d": "Rưới từ từ nước bột năng, khuấy tới độ sánh mong muốn.", "cue": "Sốt sánh mượt, bám thìa, chảy chậm. Không quá đặc."},
+        {"t": "Chan mì", "m": 4, "heat": "Lửa to", "d": "Luộc mì, xả nóng, cho ra tô, chan sốt lên, phủ dưa leo sợi.", "cue": "Sốt đen phủ kín mì, dưa leo xanh nổi bật. Trộn đều rồi ăn."}
+      ],
+      "tips": ["Rán chunjang là bước không được bỏ. Tương đen sống rất đắng.", "Cho thật nhiều hành tây. Vị ngọt của món đến từ hành tây xào chứ không phải đường."],
+      "with": "Ăn kèm củ cải vàng muối (danmuji) và hành tây sống chấm tương đen. Tự nó đã có sốt."},
+    {"id": "ramyeon", "name": "Ramyeon nâng cấp", "alt": "mì gói kiểu Hàn 라면", "cat": "myeon", "region": "bunsik", "role": "hangret", "level": 1, "serves": 1, "tags": ["mì gói", "trứng", "nhanh"], "why": "Mì gói Hàn nhưng nấu đúng cách: đúng lượng nước, đúng lúc cho trứng, thêm vài thứ là khác hẳn.",
+      "ing": [
+        {"n": "Mì gói Hàn (ramyeon)", "q": 1, "u": "gói", "g": "main", "note": "Gói khoảng 120 g."},
+        {"n": "Nước", "q": 550, "u": "ml", "g": "main", "per": [250, "bát con"], "note": "Đong đúng ~550 ml, không ước lượng."},
+        {"n": "Trứng gà", "q": 1, "u": "quả", "g": "main"},
+        {"n": "Hành lá", "q": 1, "u": "nhánh", "g": "herb", "note": "Thái nhỏ."},
+        {"n": "Phô mai lát (tuỳ chọn)", "q": 1, "u": "lát", "g": "main"},
+        {"n": "Kim chi ăn kèm", "q": 50, "u": "g", "g": "veg", "per": [100, "nắm tay đầy"]}
+      ],
+      "steps": [
+        {"t": "Đun nước, cho gói bột", "m": 3, "heat": "Lửa to", "d": "Đun 550 ml nước sôi, cho gói súp và gói dầu, khuấy tan.", "cue": "Nước sôi bùng, đỏ và dậy mùi, cho mì vào lúc nước đang sôi mạnh."},
+        {"t": "Cho mì và hành", "m": 4, "heat": "Lửa to", "d": "Thả vắt mì và hành lá, đảo cho sợi ngập nước, nấu theo đúng thời gian trên gói (thường 4 phút).", "cue": "Sợi mì tơi ra, vàng và còn dai, để đúng giờ, quá là nở bở."},
+        {"t": "Cho trứng", "m": 1, "heat": "Lửa vừa", "d": "Đập trứng vào cạnh nồi. Thích lòng đào thì để nguyên 30 giây rồi tắt; thích tan thì khuấy nhẹ.", "cue": "Lòng trắng vừa đục. Đặt lát phô mai lên nếu dùng, bắc ra ngay."}
+      ],
+      "tips": ["Đong đúng lượng nước ghi trên gói. Thừa nước là nhạt, thiếu là mặn gắt.", "Cọng mì dai hơn nếu gắp lên gắp xuống vài lần lúc nấu cho tiếp xúc không khí."],
+      "with": "Bắt buộc có kim chi ăn kèm. Không cần chấm."},
+    {"id": "samgyeopsal", "name": "Samgyeopsal", "alt": "ba chỉ nướng 삼겹살", "cat": "gui", "region": "anju", "role": "main", "level": 1, "serves": 4, "tags": ["thịt lợn", "nướng", "cuốn lá"], "why": "Ba chỉ nướng cuốn rau. Bữa tiệc tại bàn phổ biến nhất. Không ướp gì, cái ngon nằm ở cách nướng và bộ đồ cuốn.",
+      "ing": [
+        {"n": "Ba chỉ lợn", "q": 800, "u": "g", "g": "main", "per": [200, "phần cho 1 người"], "note": "Thái miếng dày 1–1.5 cm."},
+        {"n": "Rau xà lách + lá tía tô (kkaennip)", "q": 200, "u": "g", "g": "veg", "per": [200, "2 bó"], "note": "Rửa, để ráo. Làm lá cuốn."},
+        {"n": "Tỏi tươi", "q": 1, "u": "củ", "g": "veg", "note": "Thái lát, nướng cùng thịt."},
+        {"n": "Ớt xanh Hàn", "q": 3, "u": "quả", "g": "veg"},
+        {"n": "Kim chi", "q": 150, "u": "g", "g": "veg", "per": [100, "nắm tay đầy"], "note": "Nướng cùng cũng rất ngon."},
+        {"n": "Nấm + hành tây", "q": 150, "u": "g", "g": "veg", "per": [150, "phần nhỏ"], "note": "Nướng kèm."}
+      ],
+      "steps": [
+        {"t": "Làm nóng vỉ", "m": 3, "heat": "Lửa to", "d": "Đun nóng vỉ/chảo gang thật già trước khi cho thịt.", "cue": "Vỉ nóng tới mức thịt vừa chạm là xèo mạnh. Vỉ nguội thì thịt ra nước, không xém."},
+        {"t": "Nướng ba chỉ", "m": 8, "heat": "Lửa vừa", "d": "Xếp thịt lên, không lật vội. Nướng cùng tỏi, kim chi, nấm ở mép vỉ.", "cue": "Mặt dưới vàng xém và mỡ trong lại mới lật; lật một lần, mặt kia cũng vàng giòn."},
+        {"t": "Cắt miếng", "m": 2, "heat": "Lửa vừa", "d": "Khi cả hai mặt vàng, dùng kéo cắt miếng vừa cuốn ngay trên vỉ.", "cue": "Miếng thịt rìa giòn, trong chín đều mà còn mọng, mỡ trong."},
+        {"t": "Cuốn ăn", "m": 1, "d": "Đặt miếng thịt lên lá xà lách/tía tô, thêm lát tỏi nướng, chút ssamjang, ớt, cuốn lại ăn một miếng.", "cue": "Cuốn gọn trong một miếng cắn, đủ béo-cay-thơm-mát."}
+      ],
+      "tips": ["Vỉ phải nóng già và đừng lật nhiều. Lật liên tục thì thịt dai và không xém.", "Chấm miếng thịt vào dầu mè + muối tiêu (gireumjang) trước khi cuốn là cách ăn kiểu quán.", "Dùng kẹp riêng cho thịt sống. Miếng thịt phải hết hồng ở giữa mới cuốn."],
+      "with": "Bắt buộc có ssamjang để phết vào lá cuốn, và gireumjang để chấm.",
+      "dips": [["ssamjang", "Phết vào lá cuốn, bắt buộc"], ["gireumjang", "Chấm miếng thịt vào dầu mè muối tiêu trước khi cuốn"]]},
+    {"id": "bulgogi", "name": "Bulgogi", "alt": "bò nướng tương ngọt 불고기", "cat": "gui", "region": "giadinh", "role": "main", "level": 2, "serves": 4, "tags": ["thịt bò", "nướng", "tương ngọt"], "why": "Bò thái mỏng ướp nước tương ngọt, xào hoặc nướng. Dễ ăn với mọi người, kể cả trẻ con. Cả bí quyết nằm ở nước ướp và lê.",
+      "ing": [
+        {"n": "Thịt bò thái mỏng (thăn/vai)", "q": 600, "u": "g", "g": "main", "per": [110, "miếng bằng lòng bàn tay"], "note": "Thái lát thật mỏng, thấm khô."},
+        {"n": "Lê Hàn (hoặc táo)", "q": 0.25, "u": "quả", "g": "season", "note": "Xay nhuyễn, làm mềm thịt và cho vị ngọt."},
+        {"n": "Nước tương", "q": 4, "u": "thìa canh", "g": "season"},
+        {"n": "Đường (hoặc siro mơ)", "q": 1.5, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Dầu mè + vừng", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Hành tây", "q": 1, "u": "củ", "g": "veg", "note": "Thái múi cau."},
+        {"n": "Cà rốt + hành boa-rô", "q": 150, "u": "g", "g": "veg", "per": [150, "phần nhỏ"]},
+        {"n": "Tiêu đen", "q": 1, "u": "nhúm", "g": "season", "fix": true}
+      ],
+      "steps": [
+        {"t": "Pha nước ướp", "m": 5, "d": "Trộn nước tương + đường + lê xay + tỏi + dầu mè + tiêu thành nước ướp.", "cue": "Nước ướp ngọt mặn hài hoà, sánh nhẹ nhờ lê."},
+        {"t": "Ướp thịt", "m": 4, "r": 30, "d": "Bóp thịt với nước ướp và hành tây, để ngăn mát ít nhất 30 phút (qua đêm càng ngon).", "cue": "Thịt ngấm màu nâu bóng, mềm hơn khi kéo."},
+        {"t": "Xào lửa lớn", "m": 8, "heat": "Lửa to", "d": "Chảo thật nóng, cho thịt và rau vào xào nhanh, không đảo quá nhiều.", "cue": "Thịt chín tới, cạnh hơi xém caramel, nước ướp keo lại bám thịt. Xào lâu thì dai và ra nước."},
+        {"t": "Hoàn thiện", "m": 1, "heat": "Lửa to", "d": "Rắc vừng và hành boa-rô, đảo nhanh, tắt bếp.", "cue": "Cả chảo bóng nâu, thơm ngọt, còn chút nước sốt để chan cơm."}
+      ],
+      "tips": ["Lê xay vừa làm mềm thịt vừa cho vị ngọt tự nhiên. Không có lê thì dùng táo hoặc kiwi (kiwi rất mạnh, chỉ chút xíu).", "Chảo phải nóng già và xào nhanh. Bò thái mỏng chín trong 2 phút, xào lâu là dai."],
+      "with": "Ăn với cơm; cuốn lá xà lách với ssamjang cũng rất hợp. Tự nó đã đậm.",
+      "dips": [["ssamjang", "Khi cuốn lá xà lách với cơm"]]},
+    {"id": "jeyuk-bokkeum", "name": "Jeyuk-bokkeum", "alt": "thịt lợn xào cay 제육볶음", "cat": "bokkeum", "region": "anju", "role": "main", "level": 2, "serves": 4, "tags": ["thịt lợn", "cay", "gochujang"], "why": "Thịt lợn xào sốt gochujang cay ngọt. Món cơm hộp và quán ăn quốc dân. Ăn rất tốn cơm.",
+      "ing": [
+        {"n": "Thịt lợn ba chỉ hoặc nạc vai", "q": 600, "u": "g", "g": "main", "per": [110, "miếng bằng lòng bàn tay"], "note": "Thái miếng mỏng vừa."},
+        {"n": "Gochujang", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Gochugaru", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Nước tương", "q": 1.5, "u": "thìa canh", "g": "season"},
+        {"n": "Đường + siro mơ", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm + gừng băm", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Hành tây", "q": 1, "u": "củ", "g": "veg", "note": "Thái múi."},
+        {"n": "Hành boa-rô + ớt", "q": 150, "u": "g", "g": "veg", "per": [150, "phần nhỏ"]},
+        {"n": "Dầu mè + vừng", "q": 1, "u": "thìa canh", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Pha sốt và ướp", "m": 5, "r": 20, "d": "Trộn gochujang + gochugaru + nước tương + đường + tỏi gừng thành sốt, bóp vào thịt, ướp 20 phút.", "cue": "Thịt áo đỏ đều, ngấm sốt."},
+        {"t": "Xào thịt lửa lớn", "m": 8, "heat": "Lửa to", "d": "Chảo nóng già, cho thịt vào xào tãi ra cho chín xém, không xào bết đống.", "cue": "Thịt cạnh xém caramel, sốt keo lại chứ không ra nhiều nước. Cao lửa là chìa khoá."},
+        {"t": "Cho rau", "m": 4, "heat": "Lửa to", "d": "Thêm hành tây và hành boa-rô, đảo nhanh cho rau vừa chín tới.", "cue": "Hành tây trong mà còn giòn, cả chảo bóng đỏ."},
+        {"t": "Hoàn thiện", "m": 1, "heat": "Lửa to", "d": "Rưới dầu mè, rắc vừng, tắt bếp.", "cue": "Thơm nức mùi dầu mè, đỏ óng, ăn nóng."}
+      ],
+      "tips": ["Xào lửa thật to và tãi mỏng. Chất đống thì thịt luộc trong nước của nó, không xém và bị dai.", "Muốn ít cay hơn: giảm gochugaru, tăng gochujang và một thìa tương cà."],
+      "with": "Cuốn lá xà lách với ssamjang, hoặc ăn thẳng với cơm. Tự nó đã đậm.",
+      "dips": [["ssamjang", "Khi cuốn lá xà lách. Cắt vị cay"]]},
+    {"id": "dakgalbi", "name": "Dak-galbi", "alt": "gà xào cay Chuncheon 닭갈비", "cat": "bokkeum", "region": "anju", "role": "main", "level": 2, "serves": 4, "tags": ["thịt gà", "cay", "bắp cải", "tteok"], "why": "Gà xào sốt cay cùng bắp cải, khoai lang, bánh gạo trên chảo lớn giữa bàn. Nấu và ăn ngay tại bàn.",
+      "ing": [
+        {"n": "Đùi gà lọc xương", "q": 600, "u": "g", "g": "main", "per": [150, "phần/người"], "note": "Thái miếng vừa ăn."},
+        {"n": "Bắp cải", "q": 300, "u": "g", "g": "veg", "per": [300, "¼ bắp"], "note": "Thái miếng to."},
+        {"n": "Khoai lang", "q": 1, "u": "củ", "g": "veg", "note": "Thái lát mỏng."},
+        {"n": "Bánh gạo tteok (thanh)", "q": 150, "u": "g", "g": "main", "per": [150, "nắm to"]},
+        {"n": "Lá tía tô (kkaennip)", "q": 10, "u": "lá", "g": "veg"},
+        {"n": "Gochujang", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Gochugaru", "q": 1.5, "u": "thìa canh", "g": "season"},
+        {"n": "Nước tương + siro mơ + tỏi gừng", "q": 3, "u": "thìa canh", "g": "season", "note": "Mỗi thứ khoảng 1 thìa canh."},
+        {"n": "Dầu ăn", "q": 2, "u": "thìa canh", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Ướp gà", "m": 5, "r": 30, "d": "Trộn gochujang + gochugaru + nước tương + siro + tỏi gừng, bóp vào gà, ướp 30 phút.", "cue": "Gà áo đỏ đều, ngấm sốt."},
+        {"t": "Xào gà và củ cứng", "m": 8, "heat": "Lửa to", "d": "Chảo lớn nóng dầu, cho gà và khoai lang, xào tới khi gà se mặt.", "cue": "Gà đổi màu, cạnh xém, khoai bắt đầu mềm."},
+        {"t": "Cho bắp cải và tteok", "m": 8, "heat": "Lửa vừa", "d": "Thêm bắp cải, bánh gạo và chút nước, đậy vung nấu cho gà chín hẳn (74 °C) và ngấm sốt.", "cue": "Bắp cải mềm ngọt, bánh gạo dẻo, sốt sánh bám đều."},
+        {"t": "Cho lá tía tô", "m": 1, "heat": "Lửa to", "d": "Rắc lá tía tô thái sợi, đảo nhanh, tắt bếp.", "cue": "Dậy mùi tía tô thơm nồng, cả chảo đỏ óng."}
+      ],
+      "tips": ["Ăn gần hết thì cho cơm vào chảo rang với phần sốt còn lại (볶음밥). Đó là màn hai kinh điển.", "Bánh gạo ngâm nước ấm trước nếu cứng, cho vào lúc gần cuối kẻo nở bở."],
+      "with": "Cuốn lá tía tô hoặc ăn với cơm. Tự nó đã đậm."},
+    {"id": "japchae", "name": "Japchae", "alt": "miến trộn 잡채", "cat": "bokkeum", "region": "giadinh", "role": "main", "level": 2, "serves": 4, "tags": ["miến", "rau", "thịt bò"], "why": "Miến khoai lang dai trộn nhiều rau xào và thịt. Món cỗ, tiệc. Nhiều việc nhưng không khó, mấu chốt là xào riêng từng thứ.",
+      "ing": [
+        {"n": "Miến khoai lang (dangmyeon)", "q": 200, "u": "g", "g": "main", "per": [100, "nắm khô"], "note": "Ngâm/luộc theo gói."},
+        {"n": "Thịt bò thái sợi", "q": 150, "u": "g", "g": "main", "per": [110, "miếng bằng lòng bàn tay"]},
+        {"n": "Rau chân vịt", "q": 100, "u": "g", "g": "veg", "per": [300, "mớ"], "note": "Chần, vắt."},
+        {"n": "Cà rốt + hành tây + ớt chuông", "q": 250, "u": "g", "g": "veg", "per": [250, "phần"], "note": "Thái sợi."},
+        {"n": "Nấm hương", "q": 80, "u": "g", "g": "veg", "per": [45, "nắm tay"], "note": "Thái lát."},
+        {"n": "Nước tương", "q": 4, "u": "thìa canh", "g": "season"},
+        {"n": "Đường", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Dầu mè + vừng", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa canh", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Luộc miến", "m": 8, "heat": "Lửa to", "d": "Luộc miến 6–7 phút cho dai, xả nước, trộn ngay với 1 thìa nước tương + 1 thìa dầu mè cho khỏi dính.", "cue": "Sợi miến trong, dai, không bết, đã áo chút màu và dầu."},
+        {"t": "Xào riêng từng loại", "m": 15, "heat": "Lửa vừa", "d": "Xào lần lượt: hành tây, cà rốt, ớt chuông, nấm. Mỗi thứ nêm chút muối, để riêng. Xào thịt bò với nước tương + đường + tỏi băm.", "cue": "Mỗi loại giữ màu và độ giòn riêng. Xào chung một mẻ thì rau ra nước và nhũn."},
+        {"t": "Trộn tất cả", "m": 5, "heat": "Lửa nhỏ", "d": "Cho miến và tất cả rau thịt vào chảo lớn/âu to, thêm nước tương + đường + dầu mè còn lại, trộn đều bằng tay.", "cue": "Tất cả áo đều màu nâu bóng, nếm mặn-ngọt hài hoà."},
+        {"t": "Hoàn thiện", "m": 1, "heat": "Tắt bếp", "d": "Rắc vừng và rau chân vịt, trộn nhẹ, nêm lại.", "cue": "Đĩa miến nhiều màu, bóng dầu mè. Ngon cả khi nguội."}
+      ],
+      "tips": ["Xào riêng từng loại rau rồi mới trộn. Đây là toàn bộ độ khó và cũng là lý do món ngon.", "Trộn miến với chút nước tương + dầu mè ngay khi vừa luộc để sợi không dính vón."],
+      "with": "Món phụ/cỗ, ăn nguội cũng ngon. Tự nó đã nêm đủ."},
+    {"id": "dubu-jorim", "name": "Dubu-jorim", "alt": "đậu phụ kho cay 두부조림", "cat": "jorim", "region": "giadinh", "role": "banchan", "level": 1, "serves": 4, "tags": ["đậu phụ", "cay", "chay được"], "why": "Đậu phụ áp chảo rồi rim sốt cay mặn ngọt. Món panchan dễ, đưa cơm, làm sẵn để tủ ăn dần.",
+      "ing": [
+        {"n": "Đậu phụ (loại cứng)", "q": 600, "u": "g", "g": "main", "per": [300, "bìa đậu (한 모)"], "note": "Thái miếng dày 1.5 cm, thấm khô."},
+        {"n": "Dầu ăn", "q": 2, "u": "thìa canh", "g": "season", "note": "Để áp chảo đậu."},
+        {"n": "Nước tương", "q": 3, "u": "thìa canh", "g": "season"},
+        {"n": "Gochugaru", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Đường", "q": 0.5, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Hành tây", "q": 0.5, "u": "củ", "g": "veg", "note": "Thái lát, lót đáy nồi."},
+        {"n": "Nước", "q": 150, "u": "ml", "g": "main", "per": [250, "bát con"]},
+        {"n": "Hành lá + vừng + dầu mè", "q": 1, "u": "phần", "g": "herb"}
+      ],
+      "steps": [
+        {"t": "Áp chảo đậu", "m": 8, "heat": "Lửa vừa", "d": "Rán đậu phụ hai mặt cho vàng se.", "cue": "Mặt đậu vàng và có lớp vỏ se. Rán trước thì đậu không nát khi rim."},
+        {"t": "Pha sốt", "m": 2, "d": "Trộn nước tương + gochugaru + đường + tỏi + nước thành sốt rim.", "cue": "Sốt đỏ, mặn ngọt."},
+        {"t": "Rim", "m": 8, "heat": "Liu riu", "d": "Lót hành tây xuống nồi, xếp đậu lên, rưới sốt, đun liu riu rưới sốt lên mặt cho ngấm.", "cue": "Sốt cạn còn xâm xấp và bám bóng lên đậu, hành tây mềm ngọt."},
+        {"t": "Hoàn thiện", "m": 1, "heat": "Tắt bếp", "d": "Rắc hành lá, vừng, rưới dầu mè, tắt bếp.", "cue": "Đậu đỏ bóng, thơm dầu mè."}
+      ],
+      "tips": ["Rưới sốt lên mặt đậu liên tục thay vì lật nhiều. Đậu ngấm đều mà không vỡ.", "Làm nhiều để tủ lạnh 3–4 ngày, đây là món 밑반찬 (panchan để sẵn)."],
+      "with": "Món phụ đưa cơm. Tự nó đã đậm."},
+    {"id": "gyeranjjim", "name": "Gyeran-jjim", "alt": "trứng hấp 계란찜", "cat": "jorim", "region": "giadinh", "role": "banchan", "level": 1, "serves": 4, "tags": ["trứng", "mềm", "nhanh"], "why": "Trứng hấp phồng mềm như bông. Bí quyết là lọc trứng và khuấy khi đun để không bị rỗ.",
+      "ing": [
+        {"n": "Trứng gà", "q": 4, "u": "quả", "g": "main", "note": "Quả cỡ vừa ≈ 55 g."},
+        {"n": "Nước (hoặc nước dùng cá cơm)", "q": 300, "u": "ml", "g": "main", "per": [250, "bát con"], "note": "Tỉ lệ ~1 trứng : 75 ml nước."},
+        {"n": "Mắm tép Hàn (saeu-jeot) hoặc muối", "q": 0.5, "u": "thìa cà phê", "g": "season", "note": "Saeu-jeot là tép muối nguyên con trong nước mặn. Dịu hơn mắm tôm Việt, dùng thay muối để nêm."},
+        {"n": "Hành lá", "q": 1, "u": "nhánh", "g": "herb", "note": "Thái nhỏ."},
+        {"n": "Dầu mè + vừng", "q": 1, "u": "thìa cà phê", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Đánh và lọc trứng", "m": 3, "d": "Đánh tan trứng với nước và muối, lọc qua rây cho mịn.", "cue": "Hỗn hợp mịn, không lợn cợn lòng trắng. Lọc là bí quyết cho mặt mịn."},
+        {"t": "Đun và khuấy", "m": 4, "heat": "Lửa vừa", "d": "Đổ vào nồi đất/nồi nhỏ, đun lửa vừa và khuấy đều tay đến khi bắt đầu sệt.", "cue": "Trứng bắt đầu đặc lại thành cháo sệt, khuấy để không đóng đáy."},
+        {"t": "Đậy vung cho phồng", "m": 4, "heat": "Lửa nhỏ", "d": "Ngừng khuấy, rắc hành lá, đậy vung đun nhỏ lửa cho trứng phồng lên khỏi miệng nồi.", "cue": "Trứng phồng cao, mặt mịn và rung nhẹ khi lắc. Bắc ra ngay, rưới dầu mè và vừng."}
+      ],
+      "tips": ["Giai đoạn đầu khuấy cho mịn, giai đoạn cuối đậy vung để yên cho phồng. Làm ngược là rỗ mặt.", "Nồi đất giữ nhiệt tốt nên tiếp tục phồng cả sau khi tắt bếp."],
+      "with": "Món phụ ăn kèm cơm và món nướng. Không cần chấm."},
+    {"id": "jangjorim", "name": "Jangjorim", "alt": "bò kho nước tương 장조림", "cat": "jorim", "region": "giadinh", "role": "banchan", "level": 2, "serves": 6, "tags": ["thịt bò", "trứng", "panchan để sẵn"], "why": "Bò kho nước tương xé sợi, ăn dần vài ngày. Mặn dịu, ngọt nhẹ, kèm trứng cút. Món panchan để tủ kinh điển.",
+      "ing": [
+        {"n": "Bắp bò (hoặc thăn)", "q": 500, "u": "g", "g": "main", "per": [250, "khối bằng nắm tay"], "note": "Luộc rồi xé sợi."},
+        {"n": "Trứng cút luộc", "q": 12, "u": "quả", "g": "main", "note": "Bóc vỏ. Mỗi quả ≈ 10 g."},
+        {"n": "Ớt xanh Hàn", "q": 3, "u": "quả", "g": "veg", "note": "Cắt khúc."},
+        {"n": "Tỏi", "q": 6, "u": "tép", "g": "season"},
+        {"n": "Nước tương", "q": 6, "u": "thìa canh", "g": "season"},
+        {"n": "Đường + siro mơ", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Nước luộc bò", "q": 500, "u": "ml", "g": "main", "per": [250, "bát con"]}
+      ],
+      "steps": [
+        {"t": "Luộc bò", "m": 60, "heat": "Liu riu", "d": "Luộc bò với hành, tỏi, tiêu trong nước ngập 60 phút cho mềm. Giữ nước luộc.", "cue": "Bò xiên đũa ngập dễ, xé được thành sợi. Vớt ra, xé sợi to."},
+        {"t": "Kho lần một", "m": 12, "heat": "Lửa vừa", "d": "Đun nước luộc bò với nước tương, đường, tỏi; cho bò xé vào kho.", "cue": "Nước ngả nâu sậm, sôi đều, bò bắt đầu ngấm màu."},
+        {"t": "Cho trứng và ớt", "m": 8, "heat": "Liu riu", "d": "Thêm trứng cút và ớt xanh, kho tiếp cho ngấm.", "cue": "Trứng ngả màu nâu, nước rút còn xâm xấp và hơi sánh."},
+        {"t": "Hoàn thiện", "m": 1, "heat": "Tắt bếp", "d": "Nêm lại cho mặn dịu ngọt nhẹ, để nguội rồi cất hũ.", "cue": "Sợi bò mềm mặn, trứng thấm, càng để ngấm càng ngon."}
+      ],
+      "tips": ["Xé sợi to, không thái. Sợi xé ngấm nước tương và mềm hơn.", "Để ngăn mát ăn trong 3–4 ngày; nước kho chan cơm cũng ngon."],
+      "with": "Panchan để sẵn, ăn kèm cơm. Tự nó đã đậm."},
+    {"id": "haemul-pajeon", "name": "Haemul-pajeon", "alt": "bánh xèo hải sản hành 해물파전", "cat": "jeon", "region": "anju", "role": "banchan", "level": 2, "serves": 4, "tags": ["hải sản", "hành lá", "bánh áp chảo"], "why": "Bánh áp chảo giòn rìa với hành lá và hải sản. Món nhậu ngày mưa. Cả bí quyết là nhiều dầu và ép mỏng cho giòn.",
+      "ing": [
+        {"n": "Hành lá to (jjokpa)", "q": 200, "u": "g", "g": "veg", "per": [200, "1 bó"], "note": "Cắt khúc bằng chảo, xếp song song."},
+        {"n": "Hải sản (mực, tôm, nghêu bóc)", "q": 200, "u": "g", "g": "main", "per": [100, "nắm tay"], "note": "Thái nhỏ."},
+        {"n": "Bột chiên giòn (buchim-garu)", "q": 150, "u": "g", "g": "main", "per": [150, "1 chén đầy"]},
+        {"n": "Nước lạnh", "q": 200, "u": "ml", "g": "main", "per": [250, "bát con"], "note": "Nước lạnh làm bột giòn hơn."},
+        {"n": "Trứng gà", "q": 1, "u": "quả", "g": "main", "note": "Đánh tan, rưới lên mặt."},
+        {"n": "Dầu ăn", "q": 5, "u": "thìa canh", "g": "season", "note": "Nhiều dầu mới giòn rìa."}
+      ],
+      "steps": [
+        {"t": "Pha bột", "m": 3, "d": "Trộn bột chiên giòn với nước lạnh thành bột loãng vừa (chảy thành dòng).", "cue": "Bột loãng mượt, chảy ruy-băng. Đặc quá thì bánh dày và bở."},
+        {"t": "Xếp hành, đổ bột", "m": 5, "heat": "Lửa vừa", "d": "Chảo nhiều dầu nóng, xếp hành lá song song kín chảo, múc bột rưới đều, rải hải sản lên.", "cue": "Bột bám quanh hành và bắt đầu se mép, dầu sôi lăn tăn quanh rìa."},
+        {"t": "Rưới trứng, áp giòn", "m": 5, "heat": "Lửa vừa", "d": "Rưới trứng đánh lên mặt, ép nhẹ bằng xẻng cho mỏng, rán tới khi đáy vàng giòn.", "cue": "Đáy bánh vàng ruộm, rìa giòn cong lên mới lật."},
+        {"t": "Lật, rán mặt kia", "m": 4, "heat": "Lửa vừa", "d": "Lật bánh, thêm chút dầu quanh rìa, rán mặt còn lại cho vàng.", "cue": "Cả hai mặt vàng giòn, hải sản chín. Cắt miếng ăn nóng."}
+      ],
+      "tips": ["Nhiều dầu và nước lạnh là hai chìa khoá của độ giòn. Bủn xỉn dầu thì bánh mềm oặt.", "Ép bánh mỏng và đừng lật nhiều lần; một lần lật là đủ."],
+      "with": "Bắt buộc chấm nước tương giấm (cho-ganjang). Ăn nóng.",
+      "dips": [["cho-ganjang", "Nước tương giấm. Cặp bắt buộc của mọi loại bánh jeon"]]},
+    {"id": "kimchi-jeon", "name": "Kimchi-jeon", "alt": "bánh kim chi áp chảo 김치전", "cat": "jeon", "region": "giadinh", "role": "banchan", "level": 1, "serves": 4, "tags": ["kim chi", "bánh áp chảo", "nhanh"], "why": "Bánh áp chảo từ kim chi chua. Nhanh, rẻ, chua cay giòn. Món dọn tủ khi kim chi đã chua kỹ.",
+      "ing": [
+        {"n": "Kim chi chua", "q": 200, "u": "g", "g": "main", "per": [100, "nắm tay đầy"], "note": "Thái nhỏ."},
+        {"n": "Bột chiên giòn (buchim-garu)", "q": 120, "u": "g", "g": "main", "per": [120, "1 chén"]},
+        {"n": "Nước kim chi + nước lạnh", "q": 160, "u": "ml", "g": "main", "per": [250, "bát con"]},
+        {"n": "Gochugaru (tuỳ chọn)", "q": 0.5, "u": "thìa canh", "g": "season", "note": "Cho đỏ và cay hơn."},
+        {"n": "Hành lá", "q": 2, "u": "nhánh", "g": "herb"},
+        {"n": "Dầu ăn", "q": 4, "u": "thìa canh", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Trộn bột", "m": 3, "d": "Trộn kim chi, bột, nước kim chi + nước lạnh, gochugaru, hành lá thành bột đặc vừa.", "cue": "Bột đỏ, sánh, kim chi phân bố đều."},
+        {"t": "Áp chảo", "m": 5, "heat": "Lửa vừa", "d": "Chảo nhiều dầu nóng, múc bột dàn mỏng.", "cue": "Mép bánh se và sủi dầu, đáy bắt đầu vàng."},
+        {"t": "Lật giòn", "m": 4, "heat": "Lửa vừa", "d": "Khi đáy vàng giòn thì lật, thêm dầu quanh rìa, rán mặt kia.", "cue": "Hai mặt vàng giòn, rìa ròn. Cắt miếng ăn nóng."}
+      ],
+      "tips": ["Kim chi chua mới ngon; dùng cả nước kim chi thay nước lọc cho đậm màu và vị.", "Dàn bột mỏng để bánh giòn đều thay vì dày và mềm ruột."],
+      "with": "Chấm nước tương giấm (cho-ganjang), hoặc ăn không cũng đủ vị.",
+      "dips": [["cho-ganjang", "Chấm nhẹ; bánh đã đậm nên chấm ít"]]},
+    {"id": "yangnyeom-chicken", "name": "Yangnyeom-chicken", "alt": "gà rán sốt cay ngọt 양념치킨", "cat": "jeon", "region": "anju", "role": "main", "level": 3, "serves": 4, "tags": ["thịt gà", "chiên", "cay ngọt"], "why": "Gà rán hai lần cho giòn lâu rồi áo sốt gochujang cay ngọt bóng. Món gà rán kiểu Hàn trứ danh (với bia, chimaek).",
+      "ing": [
+        {"n": "Cánh/đùi gà", "q": 800, "u": "g", "g": "main", "per": [100, "miếng/cánh"], "note": "Ướp muối tiêu, để ráo."},
+        {"n": "Bột chiên giòn + bột năng", "q": 150, "u": "g", "g": "main", "per": [150, "1 chén đầy"], "note": "Áo khô rồi nhúng bột ướt."},
+        {"n": "Dầu chiên", "q": 1000, "u": "ml", "g": "season", "per": [250, "bát con"]},
+        {"n": "Gochujang", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Tương cà ketchup", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Siro ngô/mạch nha (mullyeot)", "q": 3, "u": "thìa canh", "g": "season", "note": "Cho sốt bóng và bám."},
+        {"n": "Tỏi băm + nước tương", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Vừng rang", "q": 1, "u": "thìa canh", "g": "herb"}
+      ],
+      "steps": [
+        {"t": "Áo bột", "m": 8, "d": "Thấm khô gà, áo một lớp bột khô rồi nhúng bột ướt (bột + nước lạnh loãng).", "cue": "Miếng gà áo bột đều, không vón cục."},
+        {"t": "Chiên lần một", "m": 12, "r": 5, "heat": "Lửa vừa", "d": "Chiên ngập dầu 165 °C khoảng 8 phút với cánh, 12 phút với đùi, vớt ra để ráo 5 phút.", "cue": "Gà vàng nhạt, nhiệt kế cắm chỗ dày nhất báo 74 °C; nghỉ cho hơi nước thoát ra."},
+        {"t": "Chiên lần hai", "m": 4, "heat": "Lửa to", "d": "Tăng dầu lên 180 °C, chiên lại 3 phút cho vỏ giòn cứng.", "cue": "Vỏ vàng sậm, cứng giòn, sủi tăm nhỏ. Chiên hai lần là bí quyết giòn lâu."},
+        {"t": "Làm sốt", "m": 4, "heat": "Lửa vừa", "d": "Đun gochujang + ketchup + siro + tỏi + nước tương tới khi sánh bóng.", "cue": "Sốt sôi lăn tăn, sánh keo, đỏ bóng."},
+        {"t": "Áo sốt", "m": 2, "heat": "Lửa nhỏ", "d": "Tắt bếp, cho gà vào chảo sốt đảo nhanh cho áo đều, rắc vừng.", "cue": "Mỗi miếng gà bóng đỏ, sốt bám kín. Ăn ngay khi còn giòn."}
+      ],
+      "tips": ["Chiên hai lần là chìa khoá độ giòn giữ lâu cả sau khi áo sốt.", "Áo sốt khi sắp ăn, không áo sớm, để lâu vỏ hút sốt sẽ mềm.", "Dầu chỉ đổ tới nửa nồi. Lỡ bốc cháy thì tắt bếp, đậy vung kim loại, không đổ nước."],
+      "with": "Ăn kèm củ cải muối và bia (chimaek). Tự nó đã có sốt."},
+    {"id": "gyeranmari", "name": "Gyeran-mari", "alt": "trứng cuộn 계란말이", "cat": "banchan", "region": "giadinh", "role": "banchan", "level": 1, "serves": 4, "tags": ["trứng", "rau củ", "cơm hộp"], "why": "Trứng cuộn nhiều lớp với rau củ băm. Món panchan và cơm hộp quen thuộc; khó nhất là cuộn cho đều tay.",
+      "ing": [
+        {"n": "Trứng gà", "q": 5, "u": "quả", "g": "main", "note": "Quả cỡ vừa ≈ 55 g."},
+        {"n": "Cà rốt + hành lá + ớt chuông", "q": 60, "u": "g", "g": "veg", "per": [60, "phần nhỏ"], "note": "Băm thật nhỏ."},
+        {"n": "Rong biển gim (tuỳ chọn)", "q": 1, "u": "lá", "g": "main", "note": "Đặt vào giữa để cuộn có lõi đen đẹp."},
+        {"n": "Muối", "q": 0.5, "u": "thìa cà phê", "g": "season"},
+        {"n": "Dầu ăn", "q": 1, "u": "thìa canh", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Đánh trứng", "m": 3, "d": "Đánh tan trứng với muối và rau củ băm, lọc qua rây nếu muốn mịn.", "cue": "Hỗn hợp đều màu, rau củ phân bố khắp."},
+        {"t": "Đổ lớp đầu", "m": 2, "heat": "Lửa nhỏ", "d": "Chảo phẳng láng dầu, lửa nhỏ, đổ một lớp trứng mỏng tráng đều.", "cue": "Mặt trứng vừa se, còn hơi ướt ở trên. Se quá là cuộn bị nứt."},
+        {"t": "Cuộn nhiều lớp", "m": 6, "heat": "Lửa nhỏ", "d": "Cuộn dồn về một phía, đổ tiếp lớp trứng mới vào chỗ trống, cuộn tiếp lên khối cũ. Lặp lại.", "cue": "Khối trứng lớn dần, các lớp dính liền nhau không tách."},
+        {"t": "Định hình, cắt", "m": 2, "heat": "Tắt bếp", "d": "Ép nhẹ khối trứng cho vuông, để nguội chút rồi cắt khoanh dày 2 cm.", "cue": "Mặt cắt thấy vòng cuộn nhiều lớp, điểm màu rau củ."}
+      ],
+      "tips": ["Giữ lửa nhỏ suốt và đổ lớp trứng mỏng. Lửa to thì mặt cháy mà cuộn không dính.", "Cuộn trên một tấm mành hoặc dùng giấy bạc ép định hình khi còn nóng cho khối vuông đẹp."],
+      "with": "Panchan/cơm hộp. Không cần chấm.",
+      "dips": [["cho-ganjang", "Chấm nhẹ nếu ăn không kèm cơm"]]},
+    {"id": "sigeumchi-namul", "name": "Sigeumchi-namul", "alt": "rau chân vịt trộn 시금치나물", "cat": "banchan", "region": "giadinh", "role": "banchan", "level": 1, "serves": 4, "tags": ["rau chân vịt", "namul", "chay"], "why": "Rau chân vịt chần trộn dầu mè. Namul cơ bản nhất, cũng là món rau cho bibimbap. 8 phút.",
+      "ing": [
+        {"n": "Rau chân vịt", "q": 300, "u": "g", "g": "main", "per": [300, "mớ"]},
+        {"n": "Nước tương (hoặc muối)", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm", "q": 0.5, "u": "thìa canh", "g": "season"},
+        {"n": "Dầu mè", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Vừng rang", "q": 1, "u": "thìa cà phê", "g": "herb"}
+      ],
+      "steps": [
+        {"t": "Chần rau", "m": 3, "heat": "Lửa to", "d": "Chần rau chân vịt trong nước sôi có chút muối 30–45 giây, vớt ra ngâm nước lạnh ngay.", "cue": "Rau xanh sẫm và mềm nhưng còn nguyên lá; ngâm lạnh để giữ màu và độ giòn."},
+        {"t": "Vắt ráo", "m": 2, "d": "Vắt thật kiệt nước, cắt khúc 4 cm.", "cue": "Rau ráo nước, bó lại thành nắm, còn nước là món bị nhạt và loãng."},
+        {"t": "Trộn", "m": 3, "d": "Trộn rau với nước tương, tỏi, dầu mè, vừng bằng tay cho ngấm.", "cue": "Rau áo bóng dầu mè, nếm mặn dịu thơm."}
+      ],
+      "tips": ["Chần nhanh rồi ngâm nước lạnh ngay, để lâu trong nước sôi thì rau nhũn và mất màu.", "Vắt kiệt nước là bước quan trọng nhất; bóp trộn bằng tay cho ngấm đều."],
+      "with": "Panchan hoặc topping cho bibimbap. Không cần chấm."},
+    {"id": "oi-muchim", "name": "Oi-muchim", "alt": "dưa leo trộn cay 오이무침", "cat": "banchan", "region": "giadinh", "role": "banchan", "level": 1, "serves": 4, "tags": ["dưa leo", "cay chua", "giòn"], "why": "Dưa leo trộn gochugaru chua cay giòn mát. Panchan mùa hè chỉ mất vài phút đứng làm, ăn giải ngán.",
+      "ing": [
+        {"n": "Dưa leo", "q": 2, "u": "quả", "g": "main", "note": "Quả vừa ≈ 180 g. Thái lát chéo mỏng."},
+        {"n": "Muối", "q": 1, "u": "thìa cà phê", "g": "season", "note": "Xát dưa cho ra nước."},
+        {"n": "Gochugaru", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Giấm gạo", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Đường", "q": 0.5, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm + hành lá", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Dầu mè + vừng", "q": 1, "u": "thìa cà phê", "g": "herb"}
+      ],
+      "steps": [
+        {"t": "Xát muối dưa", "m": 4, "r": 10, "d": "Trộn dưa với muối, để 10 phút cho ra bớt nước, vắt nhẹ.", "cue": "Dưa tiết nước, hơi mềm nhưng vẫn giòn. Bước này giúp dưa thấm vị mà không loãng."},
+        {"t": "Trộn gia vị", "m": 3, "d": "Trộn dưa với gochugaru, giấm, đường, tỏi, hành lá.", "cue": "Dưa áo đỏ đều, nếm chua-cay-ngọt."},
+        {"t": "Hoàn thiện", "m": 1, "d": "Rưới dầu mè, rắc vừng, trộn nhẹ.", "cue": "Thơm dầu mè, giòn mát. Ngon nhất khi ăn liền hoặc để lạnh."}
+      ],
+      "tips": ["Xát muối vắt nước giúp dưa giòn và ngấm; bỏ bước này thì trộn xong dưa ra nước loãng.", "Ăn ngay hoặc để lạnh trong ngày; để lâu dưa mềm."],
+      "with": "Panchan mát. Không cần chấm."},
+    {"id": "geotjeori", "name": "Geotjeori", "alt": "kim chi tươi ăn liền 겉절이", "cat": "banchan", "region": "giadinh", "role": "banchan", "level": 1, "serves": 4, "tags": ["cải thảo", "kim chi", "ăn liền"], "why": "Kim chi \"ăn liền\". Trộn xổi không cần ủ lên men. Giòn tươi, ngọt cay, làm nhanh khi thèm kim chi mà không có sẵn.",
+      "ing": [
+        {"n": "Cải thảo (hoặc xà lách cuộn)", "q": 400, "u": "g", "g": "main", "per": [400, "nửa cây nhỏ"], "note": "Thái miếng vừa."},
+        {"n": "Muối biển", "q": 1, "u": "thìa canh", "g": "season", "note": "Xát cho mềm lá."},
+        {"n": "Gochugaru", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Nước mắm", "q": 1.5, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm + gừng băm", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Đường hoặc siro mơ", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Hành lá + vừng + dầu mè", "q": 1, "u": "phần", "g": "herb"}
+      ],
+      "steps": [
+        {"t": "Xát muối", "m": 5, "r": 15, "d": "Trộn cải thảo với muối, để 15 phút cho mềm, rửa lại và vắt ráo.", "cue": "Lá cải mềm dẻo, bẻ không gãy giòn nhưng vẫn tươi."},
+        {"t": "Pha sốt kim chi", "m": 3, "d": "Trộn gochugaru + nước mắm + tỏi gừng + đường thành sốt sệt.", "cue": "Sốt đỏ sánh, thơm nồng."},
+        {"t": "Trộn", "m": 3, "d": "Cho cải vào trộn với sốt bằng tay (đeo găng), thêm hành lá, vừng, dầu mè.", "cue": "Lá cải áo đỏ đều, bóng. Nếm cay-mặn-ngọt tươi, ăn được ngay."}
+      ],
+      "tips": ["Đây là kim chi không ủ. Ăn trong 1–2 ngày, ngon nhất là ăn liền lúc còn tươi giòn.", "Ăn kèm ba chỉ nướng hoặc mì gói thì rất hợp."],
+      "with": "Kim chi tươi ăn kèm mọi món. Tự nó đã đậm."},
+    {"id": "gimbap", "name": "Gimbap", "alt": "cơm cuộn rong biển 김밥", "cat": "bunsik", "region": "bunsik", "role": "hangret", "level": 2, "serves": 4, "tags": ["cơm", "rong biển", "rau củ", "trứng"], "why": "Cơm cuộn rong biển với nhiều nhân. Món dã ngoại và cơm hộp. Không khó nhưng cần chuẩn bị nhiều nhân và cuộn chặt tay.",
+      "ing": [
+        {"n": "Cơm trắng", "q": 4, "u": "bát", "g": "main", "note": "1 bát đầy ≈ 200 g. Trộn nóng với dầu mè + muối + vừng."},
+        {"n": "Lá rong biển gim (khổ to)", "q": 4, "u": "lá", "g": "main"},
+        {"n": "Trứng gà", "q": 3, "u": "quả", "g": "main", "note": "Tráng dày, thái thanh dài."},
+        {"n": "Cà rốt", "q": 1, "u": "củ", "g": "veg", "note": "Thái sợi, xào chút muối."},
+        {"n": "Rau chân vịt (namul)", "q": 100, "u": "g", "g": "veg", "per": [300, "mớ"], "note": "Chần, trộn dầu mè."},
+        {"n": "Củ cải vàng muối (danmuji)", "q": 4, "u": "thanh", "g": "veg", "note": "Thanh dài, nhân bắt buộc."},
+        {"n": "Thanh cua hoặc giăm bông", "q": 4, "u": "thanh", "g": "main"},
+        {"n": "Dưa leo", "q": 1, "u": "quả", "g": "veg", "note": "Thái thanh dài."}
+      ],
+      "steps": [
+        {"t": "Chuẩn bị nhân", "m": 20, "heat": "Lửa vừa", "d": "Tráng trứng dày thái thanh, xào cà rốt, chần rau chân vịt trộn dầu mè, cắt danmuji và dưa leo thành thanh dài.", "cue": "Mỗi nhân thành thanh dài đều, đã nêm riêng và để ráo. Nhân ướt làm gimbap nhão."},
+        {"t": "Trộn cơm", "m": 3, "d": "Trộn cơm nóng với 1 thìa dầu mè, chút muối và vừng.", "cue": "Cơm bóng, thơm dầu mè, dẻo vừa. Không quá nhão."},
+        {"t": "Trải cơm lên gim", "m": 5, "d": "Đặt gim (mặt nhám lên) lên mành tre, dàn cơm mỏng đều, chừa 2 cm mép trên.", "cue": "Lớp cơm mỏng, phủ đều, thấy lờ mờ màu rong biển qua cơm. Dày quá thì cuộn không kín nhân."},
+        {"t": "Xếp nhân, cuộn", "m": 8, "d": "Xếp các thanh nhân thành hàng ngang gần mép dưới, dùng mành cuộn chặt tay từ dưới lên, ép định hình.", "cue": "Cuộn tròn chắc, nhân nằm giữa, mép dính lại nhờ hạt cơm."},
+        {"t": "Cắt", "m": 4, "d": "Quét chút dầu mè lên dao và mặt cuộn, cắt khoanh dày 1.5 cm.", "cue": "Mặt cắt tròn, thấy nhân nhiều màu xếp vòng. Dao có dầu mới cắt ngọt không nát."}
+      ],
+      "tips": ["Cuộn chặt tay và dàn cơm mỏng. Hai lỗi thường gặp là cơm dày và cuộn lỏng làm gimbap bung.", "Quét dầu mè lên dao trước mỗi lát cắt để miếng gọn, không dính.", "Đây là món mang đi, nên nhớ mốc thời gian: cơm, trứng và thanh cua để ở nhiệt độ phòng không quá 2 giờ tính cộng dồn (trời trên 32 °C thì 1 giờ). Đi xa thì xếp hộp vào túi giữ lạnh có đá gel; cuộn đã để ấm cả buổi thì bỏ, đừng cất tủ ăn tiếp."],
+      "with": "Ăn tay, chấm chút nước tương giấm nếu thích. Thường ăn không.",
+      "dips": [["cho-ganjang", "Chấm nhẹ nếu thích. Thường ăn không"]]},
+    {"id": "tteokbokki", "name": "Tteokbokki", "alt": "bánh gạo xào cay 떡볶이", "cat": "bunsik", "region": "bunsik", "role": "hangret", "level": 1, "serves": 4, "tags": ["bánh gạo", "cay ngọt", "chả cá"], "why": "Bánh gạo dẻo trong sốt gochujang cay ngọt. Món ăn vặt đường phố số một.",
+      "ing": [
+        {"n": "Bánh gạo thanh (tteok)", "q": 400, "u": "g", "g": "main", "per": [400, "túi"], "note": "Ngâm nước ấm 10 phút nếu cứng."},
+        {"n": "Chả cá Hàn (eomuk)", "q": 150, "u": "g", "g": "main", "per": [150, "3 lá"], "note": "Thái miếng tam giác."},
+        {"n": "Nước dùng cá cơm (hoặc nước)", "q": 500, "u": "ml", "g": "main", "per": [250, "bát con"]},
+        {"n": "Gochujang", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Gochugaru", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Đường + siro mơ", "q": 1.5, "u": "thìa canh", "g": "season"},
+        {"n": "Nước tương", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Hành boa-rô", "q": 1, "u": "cây", "g": "veg", "note": "Cắt khúc."},
+        {"n": "Trứng luộc + vừng", "q": 1, "u": "phần", "g": "herb", "note": "Cho vào cùng."}
+      ],
+      "steps": [
+        {"t": "Đun sốt", "m": 4, "heat": "Lửa to", "d": "Đun nước dùng với gochujang, gochugaru, đường, nước tương cho tan đều.", "cue": "Nước đỏ và sôi, dậy mùi cay ngọt."},
+        {"t": "Cho bánh gạo và chả cá", "m": 8, "heat": "Lửa vừa", "d": "Thả tteok và eomuk vào, đun và đảo cho bánh gạo mềm.", "cue": "Bánh gạo nở mềm dẻo, không còn lõi cứng, sốt bắt đầu sánh."},
+        {"t": "Rim sánh", "m": 4, "heat": "Lửa vừa", "d": "Cho hành boa-rô và trứng luộc, đun tới khi sốt sánh keo bám bánh.", "cue": "Sốt sánh bóng, bám áo quanh từng thanh bánh. Không để cạn khô."},
+        {"t": "Hoàn thiện", "m": 1, "heat": "Tắt bếp", "d": "Rắc vừng, tắt bếp.", "cue": "Đỏ óng, cay ngọt, dẻo. Ăn nóng ngay."}
+      ],
+      "tips": ["Bánh gạo cứng thì ngâm nước ấm trước; bánh mềm sẵn thì cho thẳng.", "Thêm mì gói (라볶이), há cảo, hoặc phô mai đều là biến tấu quốc dân."],
+      "with": "Ăn nóng, chấm chả cá vào sốt. Tự nó đã có sốt."},
+    {"id": "ssamjang", "name": "Ssamjang", "alt": "tương chấm cuốn 쌈장", "cat": "jang", "region": "chung", "role": "jang", "level": 1, "serves": 8, "tags": ["tương đậu", "chấm thịt nướng"], "why": "Tương phết vào lá cuốn thịt nướng. Trộn doenjang với gochujang cùng hành tỏi dầu mè. Bắt buộc có khi ăn samgyeopsal.",
+      "ing": [
+        {"n": "Tương đậu doenjang", "q": 3, "u": "thìa canh", "g": "main"},
+        {"n": "Tương ớt gochujang", "q": 1, "u": "thìa canh", "g": "main"},
+        {"n": "Hành tây hoặc hành boa-rô băm", "q": 2, "u": "thìa canh", "g": "veg"},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa cà phê", "g": "season"},
+        {"n": "Dầu mè + vừng", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Siro mơ hoặc đường", "q": 0.5, "u": "thìa cà phê", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Trộn", "m": 3, "d": "Trộn tất cả thành một chén tương sệt.", "cue": "Tương sệt, phết được lên lá mà không chảy, nếm mặn-bùi-ngọt-thơm."}
+      ],
+      "tips": ["Tỉ lệ nền là 3 doenjang : 1 gochujang. Điều chỉnh gochujang cho độ cay.", "Băm thêm hành tây tươi cho vị giòn ngọt; làm trước 10 phút cho ngấm."]},
+    {"id": "chogochujang", "name": "Chogochujang", "alt": "tương ớt chua ngọt 초고추장", "cat": "jang", "region": "chung", "role": "jang", "level": 1, "serves": 8, "tags": ["tương ớt", "chua ngọt", "hải sản"], "why": "Gochujang pha giấm đường. Sốt chua cay ngọt để trộn hoặc chấm hải sản, rau luộc, bún miến trộn.",
+      "ing": [
+        {"n": "Tương ớt gochujang", "q": 3, "u": "thìa canh", "g": "main"},
+        {"n": "Giấm gạo", "q": 2, "u": "thìa canh", "g": "season"},
+        {"n": "Đường hoặc siro mơ", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm", "q": 0.5, "u": "thìa cà phê", "g": "season"},
+        {"n": "Dầu mè + vừng", "q": 1, "u": "thìa cà phê", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Trộn", "m": 2, "r": 5, "d": "Khuấy tất cả cho tan đường, để 5 phút cho ngấm.", "cue": "Sốt đỏ bóng, chua-cay-ngọt cân bằng, hơi loãng để trộn."}
+      ],
+      "tips": ["Chỉnh giấm và đường theo khẩu vị: nhiều giấm cho món hải sản, nhiều đường cho món trộn.", "Để tủ lạnh được cả tuần."]},
+    {"id": "cho-ganjang", "name": "Cho-ganjang", "alt": "nước tương giấm 초간장", "cat": "jang", "region": "chung", "role": "jang", "level": 1, "serves": 8, "tags": ["nước tương", "chấm bánh áp chảo"], "why": "Nước tương pha giấm. Nước chấm cho mọi loại bánh áp chảo (jeon), há cảo (mandu). Đơn giản mà không thể thiếu.",
+      "ing": [
+        {"n": "Nước tương", "q": 3, "u": "thìa canh", "g": "main"},
+        {"n": "Giấm gạo", "q": 1.5, "u": "thìa canh", "g": "season"},
+        {"n": "Nước lọc", "q": 1, "u": "thìa canh", "g": "main"},
+        {"n": "Hành lá + ớt thái lát", "q": 1, "u": "thìa canh", "g": "herb"},
+        {"n": "Gochugaru + vừng", "q": 0.5, "u": "thìa cà phê", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Pha", "m": 2, "d": "Trộn nước tương, giấm, nước, thêm hành ớt và gochugaru.", "cue": "Nước chấm mặn dịu, chua nhẹ, nổi hành ớt."}
+      ],
+      "tips": ["Thêm chút nước lọc để bớt gắt. Nước tương nguyên rất mặn.", "Pha loãng hơn cho há cảo, đậm hơn cho bánh jeon."]},
+    {"id": "yangnyeom-ganjang", "name": "Yangnyeom-ganjang", "alt": "nước tương trộn hành 양념간장", "cat": "jang", "region": "chung", "role": "jang", "level": 1, "serves": 8, "tags": ["nước tương", "trộn cơm", "hành lá"], "why": "Nước tương trộn nhiều hành lá, tỏi, dầu mè, ớt. Rưới lên cơm trắng, trứng, đậu phụ hoặc mì nước là thành bữa.",
+      "ing": [
+        {"n": "Nước tương", "q": 4, "u": "thìa canh", "g": "main"},
+        {"n": "Hành lá thái nhỏ", "q": 3, "u": "thìa canh", "g": "veg"},
+        {"n": "Gochugaru", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm", "q": 1, "u": "thìa cà phê", "g": "season"},
+        {"n": "Đường", "q": 0.5, "u": "thìa cà phê", "g": "season"},
+        {"n": "Dầu mè + vừng", "q": 1, "u": "thìa canh", "g": "season"}
+      ],
+      "steps": [
+        {"t": "Trộn", "m": 3, "r": 5, "d": "Trộn tất cả, để 5 phút cho hành và ớt ngấm vào tương.", "cue": "Nước tương đặc hành ớt, thơm dầu mè."}
+      ],
+      "tips": ["Rưới lên cơm trắng nóng với một quả trứng ốp la là bữa ăn nhanh (간장계란밥).", "Dùng cho mì nước janchi-guksu để mỗi người tự nêm đậm nhạt."]},
+    {"id": "bibim-yangnyeom", "name": "Bibim-yangnyeom", "alt": "sốt trộn gochujang 비빔양념", "cat": "jang", "region": "chung", "role": "jang", "level": 1, "serves": 8, "tags": ["gochujang", "trộn cơm", "bibimbap"], "why": "Sốt gochujang để trộn bibimbap và mì trộn, thêm dầu mè, giấm, đường cho dịu và bóng. Sốt then chốt của mọi món trộn.",
+      "ing": [
+        {"n": "Tương ớt gochujang", "q": 3, "u": "thìa canh", "g": "main"},
+        {"n": "Dầu mè", "q": 1.5, "u": "thìa canh", "g": "season"},
+        {"n": "Giấm gạo", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Đường hoặc siro mơ", "q": 1, "u": "thìa canh", "g": "season"},
+        {"n": "Tỏi băm", "q": 0.5, "u": "thìa cà phê", "g": "season"},
+        {"n": "Vừng rang", "q": 1, "u": "thìa canh", "g": "herb"}
+      ],
+      "steps": [
+        {"t": "Trộn", "m": 3, "d": "Khuấy tất cả thành sốt sánh mượt.", "cue": "Sốt đỏ bóng, sánh, nếm cay-ngọt-thơm dầu mè, đủ loãng để trộn đều cơm."}
+      ],
+      "tips": ["Thêm chút nước ấm nếu sốt quá đặc để trộn cơm cho dễ.", "Làm nhiều để tủ lạnh; dùng cho bibimbap, bibim-guksu, rau trộn."]},
+    {"id": "gireumjang", "name": "Gireumjang", "alt": "dầu mè muối tiêu 기름장", "cat": "jang", "region": "chung", "role": "jang", "level": 1, "serves": 8, "tags": ["dầu mè", "chấm thịt nướng"], "why": "Chén dầu mè pha muối tiêu. Nước chấm thịt nướng đơn giản nhất mà quán nào cũng có. 2 phút.",
+      "ing": [
+        {"n": "Dầu mè", "q": 3, "u": "thìa canh", "g": "main"},
+        {"n": "Muối biển", "q": 0.5, "u": "thìa cà phê", "g": "season"},
+        {"n": "Tiêu đen xay", "q": 1, "u": "nhúm", "g": "season", "fix": true}
+      ],
+      "steps": [
+        {"t": "Pha", "m": 1, "d": "Cho dầu mè vào chén nhỏ, thêm muối và tiêu, khuấy nhẹ.", "cue": "Muối lắng dưới đáy dầu, tiêu nổi trên. Chấm tới đâu quệt tới đó."}
+      ],
+      "tips": ["Chấm miếng thịt nướng vào trước khi cuốn lá. Dầu mè làm dậy vị thịt.", "Thêm chút bột đậu nành rang (kongkaru) là bản quán nướng cao cấp."]}
+  ],
+  "combos": [
+    {"name": "Mâm cơm nhà cơ bản (백반)", "note": "Một canh, một món mặn, hai panchan. Bắc nồi canh trước vì nó lâu nhất, làm trứng cuộn trong lúc canh sôi.", "items": [["kimchi-jjigae", "Bắc lên đầu tiên, đun trong lúc làm món khác"], ["gyeranmari", "Cuộn trong lúc canh đang sôi"], ["sigeumchi-namul", "Chần và trộn nhanh"], ["geotjeori", "Trộn cuối cùng cho tươi"]]},
+    {"name": "Tiệc nướng tại bàn (고기구이)", "note": "Ba chỉ là món chính, mọi thứ khác chỉ để cuốn và ăn kèm. Chuẩn bị bộ đồ cuốn và chấm trước, nướng sau cùng.", "items": [["samgyeopsal", "Nướng tại bàn khi mọi người đã ngồi"], ["ssamjang", "Trộn trước, để sẵn"], ["gireumjang", "Pha sẵn từng chén nhỏ"], ["kongnamul-guk", "Nấu trước, giữ ấm"]]},
+    {"name": "Bữa một mình nhanh (혼밥)", "note": "Khoảng 20 phút. Nấu mì gói trong lúc rang cơm kim chi ở chảo bên cạnh.", "items": [["kimchi-bokkeumbap", "Rang ở một chảo"], ["ramyeon", "Nấu song song ở nồi bên cạnh"], ["oi-muchim", "Trộn nhanh làm món mát ăn kèm"]]},
+    {"name": "Mâm nhậu (안주상)", "note": "Đồ nhắm cho buổi tối. Ướp thịt trước, chiên/xào lúc bạn bè tới. Bánh xèo làm sau cùng cho nóng giòn.", "items": [["jeyuk-bokkeum", "Ướp trước, xào khi khách tới"], ["haemul-pajeon", "Áp chảo cuối cùng cho nóng giòn"], ["yangnyeom-chicken", "Chiên lần một trước, áo sốt sát giờ"], ["cho-ganjang", "Pha sẵn để chấm bánh xèo"]]},
+    {"name": "Bữa cuối tuần đãi khách", "note": "Bulgogi ướp từ hôm trước. Japchae xào riêng từng thứ nên làm trước, ăn nguội vẫn ngon.", "items": [["bulgogi", "Ướp từ hôm trước, xào lúc gần ăn"], ["japchae", "Làm trước 1–2 tiếng, để nguội"], ["gyeranjjim", "Hấp trong lúc xào bulgogi"], ["miyeok-guk", "Ninh sẵn, hâm lại"]]},
+    {"name": "Bữa đường phố (분식)", "note": "Kiểu quán ăn vặt. Đun sốt tteokbokki trước, cuộn gimbap trong lúc bánh gạo đang mềm.", "items": [["tteokbokki", "Đun sốt và rim bánh gạo"], ["gimbap", "Cuộn trong lúc tteokbokki đang rim"], ["kimchi-jeon", "Áp chảo nhanh khi còn chảo nóng"]]}
+  ]
+}

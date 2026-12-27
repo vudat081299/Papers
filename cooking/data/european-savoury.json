@@ -1,0 +1,494 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "id": "top",
+      "eyebrow": [
+        "Cooking",
+        "Recipes"
+      ],
+      "title": "European Savoury",
+      "vi": "Món Âu mặn: 40 công thức Ý, Pháp, Địa Trung Hải",
+      "lead": "Món ở quán khác món ở nhà chủ yếu ở **chảo nóng hơn, nước luộc mì có muối, và sốt làm sẵn**.",
+      "meta": {
+        "readtime": false,
+        "items": [
+          "40 công thức, 17 loại phô mai"
+        ]
+      }
+    },
+    {
+      "type": "tldr",
+      "big": "Chảo thật nóng, nước mì có muối, thịt được nghỉ: ba việc này đổi món nhiều hơn mọi nguyên liệu đắt tiền.",
+      "items": [
+        "**Nước luộc mì: 10 g muối mỗi lít.** Múc lại một cốc trước khi đổ; tinh bột trong đó giúp sốt bám sợi.",
+        "**Bò nguyên khối ăn tái được,** thịt xay và gia cầm thì không: 71 °C và 74 °C.",
+        "**Chọn phô mai theo việc:** kéo sợi, tan vào sốt, bào lên mặt, hay đứng nguyên miếng."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mon-an",
+      "title": "Recipes",
+      "toc": "Recipes",
+      "blocks": [
+        "Gõ tên món hoặc nguyên liệu: “parmesan”, “thịt bò”, “nấm”. Bấm một món để mở nguyên liệu, các bước và đồng hồ hẹn giờ.",
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-find"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "nuoc-cham",
+      "title": "Sauces and dressings",
+      "toc": "Sauces",
+      "blocks": [
+        "Học vài sốt gốc rồi biến tấu, thay vì học từng công thức. Mở một sốt để xem nó đi với món nào.",
+        {
+          "type": "table",
+          "head": [
+            "Base",
+            "Made of",
+            "Becomes"
+          ],
+          "rows": [
+            [
+              "[Béchamel](#bechamel)",
+              "Sữa + roux (bơ và bột đảo chín)",
+              "+ phô mai = sốt Mornay"
+            ],
+            [
+              "Velouté",
+              "Nước dùng trắng + roux",
+              "+ kem = sốt suprême"
+            ],
+            [
+              "Espagnole",
+              "Nước dùng nâu + roux",
+              "Cô đặc = demi-glace"
+            ],
+            [
+              "[Hollandaise](#hollandaise)",
+              "Bơ + lòng đỏ",
+              "+ giấm, ngải giấm = béarnaise"
+            ],
+            [
+              "[Sốt cà chua](#sot-pomodoro)",
+              "Cà chua + tỏi, hành",
+              "+ thịt xay = [ragù](#ragu-bolognese)"
+            ],
+            [
+              "[Pan sauce](#pan-sauce)",
+              "Lớp nâu đáy chảo + rượu hoặc nước dùng + bơ",
+              "Không thuộc năm sốt mẹ; làm trong vài phút sau khi áp thịt"
+            ]
+          ],
+          "caption": null,
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-sauces"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mam-goi-y",
+      "title": "Ready-made menus",
+      "toc": "Menus",
+      "blocks": [
+        "Món hầm bắt đầu trước, salad trộn sau cùng, thịt áp chảo để cuối vì nó không chờ được. Mỗi bữa ghi các món theo **thứ tự bắt tay vào nấu**.",
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-menus"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "cach-dung",
+      "title": "How to cook from this page",
+      "toc": "How to cook",
+      "blocks": [
+        {
+          "type": "h3",
+          "id": "thoi-quen",
+          "text": "Four restaurant habits",
+          "toc": "Four habits"
+        },
+        {
+          "type": "defs",
+          "items": [
+            [
+              "Chảo nóng",
+              "Vẩy một giọt nước: nó phải chạy lăn tăn rồi bốc hơi trong khoảng 1 giây. Chảo nguội thì thịt hấp trong nước của chính nó, không xém."
+            ],
+            [
+              "Nước mì",
+              "10 g muối mỗi lít, khoảng 2 thìa cà phê muối hạt. Giữ lại một cốc nước mì."
+            ],
+            [
+              "Nghỉ thịt",
+              "Steak nghỉ bằng nửa thời gian nấu, khối lớn 15–20 phút. Cắt ngay thì nước thịt chảy ra thớt."
+            ],
+            [
+              "Nêm từng lớp",
+              "Nêm khi luộc, khi xào hành, khi cho cà chua, khi tắt bếp. Nêm một lần ở cuối thì mặn ngoài nhạt trong."
+            ]
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "thu-tu-bua",
+          "text": "The order of a European meal",
+          "toc": "Order of a meal"
+        },
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Khai vị",
+              "text": "Salad, súp, antipasti: nhẹ, chua."
+            },
+            {
+              "title": "Món chính",
+              "text": "Một đĩa, tinh bột hoặc đạm làm trung tâm. Món phụ bày cùng đĩa."
+            },
+            {
+              "title": "Tráng miệng",
+              "text": "Xem [European Baking](european-baking.html)."
+            }
+          ]
+        },
+        "Bữa Ý đầy đủ còn tách {en|primo} (mì, risotto) khỏi {en|secondo} (thịt, cá): mì là một món riêng, không phải đồ ăn kèm thịt.",
+        {
+          "type": "h3",
+          "id": "do-chin-bo",
+          "text": "Beef doneness",
+          "toc": "Beef doneness"
+        },
+        "Đo ở giữa miếng, chỗ dày nhất. Lõi còn nóng thêm 2–4 °C lúc nghỉ, nên với các mốc ngon hãy rút ra sớm hơn đích khoảng 3 °C.",
+        {
+          "type": "table",
+          "head": [
+            "Level",
+            "Core",
+            "What you see"
+          ],
+          "rows": [
+            [
+              "Rare",
+              "50–52 °C",
+              "Lõi đỏ tươi, còn mát. Hợp thăn lưng, thăn nội"
+            ],
+            [
+              "Medium rare",
+              "54–57 °C",
+              "Lõi hồng đỏ, ấm, nước ứa khi cắt. Mốc thường gặp ở nhà hàng"
+            ],
+            [
+              "Medium",
+              "60–63 °C",
+              "Lõi hồng nhạt, săn mà còn mọng. Hợp miếng nhiều mỡ giắt"
+            ],
+            [
+              "Medium well",
+              "65–68 °C",
+              "Còn một vệt hồng mảnh, bắt đầu khô"
+            ],
+            [
+              "Well done",
+              "71 °C trở lên",
+              "Hết hồng. Muốn chín kỹ mà mềm thì hầm nạm, bắp"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "danger",
+          "title": "Taste marks are not safety marks",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Mốc tái chỉ dùng cho **miếng bò nguyên khối**: vi khuẩn chủ yếu ở mặt ngoài và bị lớp xém diệt.",
+                "Thịt xay, thịt đã xăm hoặc bơm nước: 71 °C. Gia cầm: 74 °C. Lợn: 63 °C rồi nghỉ 3 phút.",
+                "Cá ngon nhất ở 50–54 °C, nhưng mốc an toàn là 63 °C.",
+                "Thai phụ, trẻ nhỏ, người già, người suy giảm miễn dịch: bò nguyên khối và cá cũng nấu tới 63 °C."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "How to read a recipe",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Muối, tiêu, dầu ăn coi như có sẵn.** Chúng chỉ nằm trong danh sách khi cần một lượng cụ thể, hoặc khi phải mua thêm.",
+                "**Thời gian trên thẻ là thời gian bạn đứng làm.** Lúc ướp, ủ, ninh, để lạnh ghi riêng sau chữ “chờ”.",
+                "**Dòng Done when là điều kiện dừng.** Bếp mỗi nhà nóng khác nhau; giờ và dấu hiệu đá nhau thì tin dấu hiệu."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Food safety",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Gà, vịt, ngan: chỗ dày nhất 74 °C. Thịt xay: 71 °C. Lợn, cá: 63 °C. Đo bằng nhiệt kế đầu dò.",
+                "Đồ đã nấu không để ngoài quá 2 giờ, trời trên 32 °C thì 1 giờ. Chia hộp nông rồi cho vào ngăn mát.",
+                "Hâm lại thì hâm tới sôi, hoặc 74 °C ở giữa. Vì sao: [Food fundamentals](food-fundamentals.html#nhiet-do-loi)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "pho-mai",
+      "title": "Cheese by job",
+      "toc": "Cheese",
+      "blocks": [
+        "Hỏi phô mai phải làm **việc gì** trước khi hỏi loại nào ngon. Loại kéo sợi giỏi thường bào lên mì thì nhạt; loại bào giỏi thì không kéo sợi.",
+        {
+          "type": "table",
+          "head": [
+            "Job",
+            "Cheese"
+          ],
+          "rows": [
+            [
+              "Salad",
+              "Feta cho [salad Hy Lạp](#greek-salad); burrata, mozzarella tươi cho [cà chua](#caprese); phô mai dê với củ dền, mật ong; parmesan bào lát với rocket"
+            ],
+            [
+              "[Pizza](#pizza-margherita)",
+              "Mozzarella ít ẩm làm nền, thêm provolone cho đậm, rắc parmesan sau khi ra lò"
+            ],
+            [
+              "Mì Ý",
+              "Pecorino cho [carbonara](#carbonara), [cacio e pepe](#cacio-e-pepe); parmesan cho sốt cà chua và ragù; gorgonzola cho sốt kem đậm"
+            ],
+            [
+              "Bỏ lò",
+              "Gruyère cho gratin và [súp hành](#sup-hanh-tay); cheddar + gruyère cho [mac and cheese](#mac-and-cheese); mozzarella cho [lasagna](#lasagna)"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Three questions before you buy",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Có cần chảy không?** Chảy tốt: mozzarella, provolone, gruyère, cheddar non. Không chảy: feta, halloumi, ricotta. Parmesan tan vào sốt chứ không kéo sợi.",
+                "**Mặn cỡ nào?** Phô mai càng già càng mặn. Nêm muối sau khi cho phô mai.",
+                "**Ăn sống hay nấu?** Burrata, mozzarella tươi, ricotta để nguyên, cho vào lúc cuối."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "bang-pho-mai",
+          "text": "The 17 cheeses",
+          "toc": "All 17 cheeses"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Cheese",
+            "Used for",
+            "Melts?",
+            "Salt",
+            "Substitute",
+            "Buying notes"
+          ],
+          "rows": [
+            [
+              "Parmigiano Reggiano",
+              "Bào lên mì, risotto, salad; vỏ cứng bỏ vào nồi súp",
+              "Tan vào sốt nóng; trong lò nóng thì cháy",
+              "Rất mặn",
+              "Grana Padano",
+              "Mua khối rồi tự bào"
+            ],
+            [
+              "Grana Padano",
+              "Như parmesan, dịu hơn",
+              "Tan vào sốt",
+              "Vừa",
+              "Parmigiano",
+              "Thường rẻ hơn parmesan, nấu chín thì khó phân biệt"
+            ],
+            [
+              "Pecorino Romano",
+              "Carbonara, cacio e pepe, amatriciana",
+              "Tan vào sốt",
+              "Mặn gắt",
+              "Parmigiano, mất vị sữa cừu",
+              "Nếm trước khi thêm muối"
+            ],
+            [
+              "Mozzarella ít ẩm",
+              "Pizza, lasagna, mì bỏ lò",
+              "Rất tốt, kéo sợi",
+              "Nhạt",
+              "Provolone non",
+              "Loại khô ráo, hút chân không"
+            ],
+            [
+              "Mozzarella tươi",
+              "Caprese, salad",
+              "Chảy, ra nhiều nước",
+              "Nhạt",
+              "Burrata",
+              "Lên pizza thì xé nhỏ, thấm khô"
+            ],
+            [
+              "Burrata",
+              "Để nguyên viên lên salad, bánh mì",
+              "Không nấu",
+              "Nhạt, béo",
+              "Mozzarella tươi + 1 thìa kem",
+              "Ăn trong 1–2 ngày, để ngoài 20 phút trước khi ăn"
+            ],
+            [
+              "Ricotta",
+              "Nhân lasagna, ravioli, bánh ngọt",
+              "Chỉ mềm ra",
+              "Rất nhạt",
+              "Cottage cheese xay mịn",
+              "Làm nhân thì để ráo qua rây"
+            ],
+            [
+              "Mascarpone",
+              "Sốt kem, risotto, bánh ngọt",
+              "Tan thành kem",
+              "Nhạt",
+              "Cream cheese + kem tươi",
+              "Món mặn chỉ cần 1–2 thìa"
+            ],
+            [
+              "Gorgonzola",
+              "Sốt mì, salad lê và óc chó, phủ steak",
+              "Tan thành sốt mượt",
+              "Mặn, hăng",
+              "Roquefort, Danish blue",
+              "Dolce mềm dịu, piccante hăng. Mới ăn thì chọn dolce"
+            ],
+            [
+              "Feta",
+              "Salad Hy Lạp, rau nướng",
+              "Chỉ mềm và xém",
+              "Rất mặn",
+              "Phô mai dê tươi",
+              "Mua loại ngâm nước muối; mặn quá thì rửa qua"
+            ],
+            [
+              "Phô mai dê (chèvre)",
+              "Salad, tart rau, phết bánh mì",
+              "Mềm ra, xém mặt",
+              "Vừa, chua",
+              "Feta hoặc cream cheese",
+              "Hợp vị ngọt: mật ong, sung, củ dền"
+            ],
+            [
+              "Brie, Camembert",
+              "Bàn phô mai, nướng nguyên hộp",
+              "Chảy thành kem",
+              "Nhẹ",
+              "Thay được cho nhau",
+              "Lấy khỏi tủ lạnh trước tối đa 1 giờ"
+            ],
+            [
+              "Gruyère, Comté",
+              "Súp hành, quiche, gratin",
+              "Rất tốt, ít tách dầu",
+              "Vừa, vị hạt",
+              "Emmental, cheddar già",
+              "Đáng tiền nhất cho món bỏ lò"
+            ],
+            [
+              "Cheddar già",
+              "Mac and cheese, burger",
+              "Tốt; già quá thì tách dầu",
+              "Mặn",
+              "Gruyère",
+              "2 phần cheddar + 1 phần gruyère cho sốt đậm mà mượt"
+            ],
+            [
+              "Provolone",
+              "Pizza, bánh mì nóng",
+              "Tốt",
+              "Vừa",
+              "Mozzarella ít ẩm",
+              "Trộn 1 phần với 3 phần mozzarella"
+            ],
+            [
+              "Halloumi",
+              "Áp chảo nguyên lát, salad",
+              "**Không chảy,** giữ hình",
+              "Rất mặn",
+              "Paneer, nhạt hơn",
+              "Vắt chanh ngay khi rán xong"
+            ],
+            [
+              "Cream cheese",
+              "Sốt kem, phết bánh mì, bánh ngọt",
+              "Tan thành kem",
+              "Nhạt, chua nhẹ",
+              "Mascarpone, béo hơn",
+              "Dễ mua"
+            ]
+          ],
+          "sort": true,
+          "filter": true,
+          "variants": [
+            "sticky-col"
+          ]
+        },
+        {
+          "type": "quiz",
+          "q": "Bạn làm pizza và chỉ có mozzarella tươi ngâm nước. Nên làm gì?",
+          "options": [
+            "Bào parmesan phủ thay hết",
+            "Xé nhỏ, thấm khô rồi mới rải",
+            "Rải nguyên lát dày cho béo"
+          ],
+          "correct": 1,
+          "explain": "Mozzarella tươi vẫn chảy, chỉ thừa nước. Xé nhỏ và thấm khô thì đế không ướt. Parmesan không kéo sợi và cháy trong lò nóng. Lát dày ra nhiều nước nhất."
+        }
+      ]
+    }
+  ]
+}

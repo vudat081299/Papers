@@ -1,0 +1,484 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "id": "top",
+      "eyebrow": [
+        "Cooking",
+        "Recipes"
+      ],
+      "title": "European Baking",
+      "vi": "Bánh ngọt châu Âu: 43 công thức Pháp, Ý, Anh, Mỹ",
+      "lead": "Nấu cơm đo bằng tay được, làm bánh thì **phải cân**.",
+      "meta": {
+        "readtime": false,
+        "items": [
+          "43 công thức, 8 loại sốt và kem"
+        ]
+      }
+    },
+    {
+      "type": "tldr",
+      "big": "Bánh hỏng thường vì sai một trong ba con số: khối lượng, nhiệt độ lò, nhiệt độ nguyên liệu.",
+      "items": [
+        "**Cân bằng gam.** Một cốc bột xúc lỏng ≈ 125 g, xúc chặt ≈ 150 g.",
+        "**Treo nhiệt kế trong lò.** Lò gia đình lệch 15–25 °C so với núm vặn là chuyện thường.",
+        "**Để trứng, bơ về nhiệt độ phòng** khi công thức cần đánh bông: khoảng 30–40 phút."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mon-an",
+      "title": "Recipes",
+      "toc": "Recipes",
+      "blocks": [
+        "Gõ tên bánh hoặc nguyên liệu: “mascarpone”, “chocolate”, “chanh”. Bấm một bánh để mở nguyên liệu, các bước và đồng hồ hẹn giờ.",
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-find"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "nuoc-cham",
+      "title": "Sauces and creams",
+      "toc": "Sauces and creams",
+      "blocks": [
+        "Đĩa bánh ở quán thường có thêm một thứ lạnh, một thứ chua, một thứ giòn. Mở một loại để xem nó đi với bánh nào.",
+        {
+          "type": "table",
+          "head": [
+            "Cake",
+            "Serve with",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Khô: biscotti, brownie",
+              "[Crème anglaise](#creme-anglaise), [chantilly](#chantilly)",
+              "Sốt ướt làm mềm miếng bánh"
+            ],
+            [
+              "Béo: cheesecake, panna cotta",
+              "[Coulis](#coulis) quả mọng",
+              "Vị chua đỡ ngấy"
+            ],
+            [
+              "Nóng: [tarte Tatin](#tarte-tatin)",
+              "Kem lạnh",
+              "Nóng gặp lạnh"
+            ],
+            [
+              "Đã có kem: tiramisu, éclair",
+              "Không cần",
+              "Thêm sốt là thừa"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-sauces"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mam-goi-y",
+      "title": "Ready-made dessert tables",
+      "toc": "Menus",
+      "blocks": [
+        "Làm **thứ cần để lạnh trước**, vì thời gian chờ lạnh không rút ngắn được. Mỗi bàn ghi các món theo thứ tự làm.",
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-menus"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "cach-dung",
+      "title": "How to bake from this page",
+      "toc": "How to bake",
+      "blocks": [
+        {
+          "type": "h3",
+          "id": "bon-vai",
+          "text": "The four roles of a dessert table",
+          "toc": "Four roles"
+        },
+        "Ba bánh chocolate cạnh nhau thì ngán từ cái thứ hai. Một bàn cân bằng có bốn vai:",
+        {
+          "type": "defs",
+          "items": [
+            [
+              "Một cái nặng",
+              "gato, cheesecake, tart"
+            ],
+            [
+              "Một cái nhẹ",
+              "mousse, panna cotta"
+            ],
+            [
+              "Một cái giòn",
+              "biscotti, sablé"
+            ],
+            [
+              "Một thứ chua",
+              "coulis, tart chanh, quả tươi"
+            ]
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "lo-trinh",
+          "text": "Learning path"
+        },
+        {
+          "type": "flow",
+          "arrows": true,
+          "numbered": true,
+          "items": [
+            {
+              "title": "Trộn và nướng thẳng",
+              "text": "[Brownie](#brownie), [cookie](#cookie-choc), [madeleine](#madeleine), [scone](#scone)."
+            },
+            {
+              "title": "Đánh bông và fold",
+              "text": "[Chantilly](#chantilly), [mousse](#mousse-chocolat), [tiramisu](#tiramisu). Fold là trộn nhẹ từ đáy lên để giữ bọt khí."
+            },
+            {
+              "title": "Nhiệt và nhũ tương",
+              "text": "[Crème anglaise](#creme-anglaise), [caramel](#caramel-sauce), [ganache](#ganache), [choux](#choux-chantilly). Học canh từng độ."
+            },
+            {
+              "title": "Men và ngàn lớp",
+              "text": "[Brioche](#brioche), [baguette](#baguette), [croissant](#croissant). Nhiều giờ chờ, bơ và bột phải lạnh."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "How to read a recipe",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Muối, tiêu, dầu ăn coi như có sẵn.** Chúng chỉ nằm trong danh sách khi cần một lượng cụ thể, hoặc khi phải mua thêm.",
+                "**Thời gian trên thẻ là thời gian bạn đứng làm.** Lúc ướp, ủ, ninh, để lạnh ghi riêng sau chữ “chờ”.",
+                "**Dòng Done when là điều kiện dừng.** Bếp mỗi nhà nóng khác nhau; giờ và dấu hiệu đá nhau thì tin dấu hiệu."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Food safety",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Kem trứng, custard, bánh có kem: ngoài tủ lạnh tối đa 2 giờ, trời trên 32 °C thì 1 giờ.",
+                "Trứng sống trong mousse, tiramisu: dùng trứng tiệt trùng, hoặc cách đun 71 °C ghi trong công thức.",
+                "Không nếm bột sống: bột mì chưa chín và trứng đều có thể mang vi khuẩn."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "quy-doi",
+      "title": "Pans and conversions",
+      "toc": "Conversions",
+      "blocks": [
+        "Bốn bảng dùng chung cho mọi công thức trên trang.",
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "Weight",
+              "blocks": [
+                {
+                  "type": "table",
+                  "head": [
+                    "Measure",
+                    "Weight",
+                    "Notes"
+                  ],
+                  "rows": [
+                    [
+                      "1 cốc bột mì",
+                      "≈ 125 g",
+                      "Xúc lỏng, gạt bằng. Xúc chặt ≈ 150 g"
+                    ],
+                    [
+                      "1 cốc đường cát",
+                      "≈ 200 g",
+                      "Đường bột: ≈ 120 g"
+                    ],
+                    [
+                      "1 thìa canh",
+                      "15 ml",
+                      "Bột mì ≈ 8 g, đường ≈ 12 g, bơ ≈ 14 g, cacao ≈ 6 g"
+                    ],
+                    [
+                      "1 thìa cà phê",
+                      "5 ml",
+                      "Bột nở ≈ 4 g, muối tinh ≈ 6 g, vani ≈ 4 g. Bột nở phải cân hoặc gạt bằng"
+                    ],
+                    [
+                      "1 quả trứng",
+                      "≈ 50 g",
+                      "Bỏ vỏ: lòng trắng 30 g, lòng đỏ 20 g"
+                    ],
+                    [
+                      "1 gói bơ",
+                      "200 hoặc 227 g",
+                      "Đọc nhãn trước khi cắt đôi"
+                    ],
+                    [
+                      "1 cốc kem tươi",
+                      "≈ 250 ml",
+                      "Đánh bông nở gần gấp đôi"
+                    ]
+                  ],
+                  "variants": [
+                    "stack"
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Oven",
+              "blocks": [
+                {
+                  "type": "table",
+                  "head": [
+                    "Topic",
+                    "Rule"
+                  ],
+                  "rows": [
+                    [
+                      "**°C sang °F**",
+                      "°F = °C × 9/5 + 32, rồi làm tròn về vạch lò: 150 °C = 300 °F, 160 °C = 325 °F, 175 °C = 350 °F, 190 °C = 375 °F, 200 °C = 400 °F, 220 °C = 425 °F"
+                    ],
+                    [
+                      "**Có quạt**",
+                      "Hạ 20 °C, xem bánh sớm hơn khoảng 10% thời gian"
+                    ],
+                    [
+                      "**Làm nóng trước**",
+                      "Thêm 15 phút sau khi đèn tắt: đèn chỉ báo không khí đã nóng, thành lò và khay thì chưa"
+                    ],
+                    [
+                      "**Vị trí khay**",
+                      "Giữa lò. Cần đáy giòn thì xuống dưới, cần mặt vàng thì lên trên"
+                    ],
+                    [
+                      "**Lệch lò**",
+                      "Bánh nào cũng sống giữa hoặc cháy đáy thì chỉnh lò, không phải công thức"
+                    ],
+                    [
+                      "**Mở cửa lò**",
+                      "Nhiệt tụt khoảng 25 °C. Đừng mở trong 2/3 đầu thời gian nướng"
+                    ],
+                    [
+                      "**Nồi chiên không dầu**",
+                      "Lò quạt cỡ nhỏ: hạ 20 °C, giảm khoảng 20% thời gian, xoay khay giữa chừng"
+                    ]
+                  ],
+                  "variants": [
+                    "stack"
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Pans",
+              "blocks": [
+                {
+                  "type": "table",
+                  "head": [
+                    "Topic",
+                    "Rule"
+                  ],
+                  "rows": [
+                    [
+                      "**Đổi cỡ khuôn tròn**",
+                      "Nhân lượng theo diện tích đáy. 15 → 18 cm: × 1.44. 18 → 20 cm: × 1.23. 20 → 24 cm: × 1.44"
+                    ],
+                    [
+                      "**Đổ đầy**",
+                      "2/3 khuôn với bánh có bột nở"
+                    ]
+                  ],
+                  "variants": [
+                    "stack"
+                  ]
+                },
+                "Cách tính: chia hai đường kính rồi bình phương. Từ 18 sang 20 cm: (20 ÷ 18)² ≈ 1.23."
+              ]
+            },
+            {
+              "label": "Ingredients",
+              "blocks": [
+                {
+                  "type": "table",
+                  "head": [
+                    "Ingredient",
+                    "Rule"
+                  ],
+                  "rows": [
+                    [
+                      "**Bột mì**",
+                      "Số 8 (8–9% protein) cho bánh mềm, số 11 (11–12%) cho đa số, số 13 cho bánh mì vỏ dai"
+                    ],
+                    [
+                      "**Bơ**",
+                      "Mặc định là bơ lạt. Bơ kiểu Âu 82% béo giòn hơn loại 80%. Dùng bơ mặn thì bớt muối"
+                    ],
+                    [
+                      "**Bột nở, muối nở**",
+                      "Baking powder có sẵn axit. Baking soda cần thứ chua (sữa chua, chanh, cacao tự nhiên). Thừa soda thì bánh có vị xà phòng"
+                    ],
+                    [
+                      "**Chocolate**",
+                      "55–60% cacao cho bánh, 70% cho ganache đắng. Compound chocolate thay bơ cacao bằng dầu khác, nên không temper được"
+                    ],
+                    [
+                      "**Gelatin**",
+                      "1 lá ≈ 2 g ≈ 2/3 thìa cà phê bột. Ngâm nước lạnh 5 phút; nước ấm làm lá tan mất"
+                    ]
+                  ],
+                  "variants": [
+                    "stack"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "ti-le",
+          "text": "Four ratios worth memorizing",
+          "toc": "Four ratios"
+        },
+        {
+          "type": "defs",
+          "items": [
+            [
+              "Ganache",
+              "Chocolate : kem. **1 : 1** để phết, **2 : 1** để làm truffle, **1 : 2** để làm sốt chảy."
+            ],
+            [
+              "Sablé",
+              "**1 đường : 2 bơ : 3 bột** theo khối lượng."
+            ],
+            [
+              "Pound cake",
+              "**1 bơ : 1 đường : 1 trứng : 1 bột.** Tên bánh nghĩa là mỗi thứ một pound."
+            ],
+            [
+              "Crème anglaise",
+              "**4 lòng đỏ : 500 ml sữa : 80 g đường,** khuấy tới 82–84 °C. Quá 85 °C thì trứng vón."
+            ]
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "hong-o-dau",
+          "text": "What went wrong",
+          "toc": "Troubleshooting"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Symptom",
+            "Usual cause",
+            "Next time"
+          ],
+          "rows": [
+            [
+              "Bông lan xẹp giữa",
+              "Lấy ra sớm, hoặc mở cửa lò sớm",
+              "Cắm tăm khô mới lấy ra; đợi hết 2/3 thời gian"
+            ],
+            [
+              "Bánh khô, bã",
+              "Nướng quá 5–8 phút, hoặc trộn bột quá tay",
+              "Xem bánh sớm; cho bột vào thì trộn vừa hết bột khô"
+            ],
+            [
+              "Cookie chảy bẹt",
+              "Bột chưa lạnh, hoặc bơ đã chảy khi đánh",
+              "Ướp lạnh viên bột trước khi nướng"
+            ],
+            [
+              "Cheesecake nứt mặt",
+              "Lò quá nóng, nguội đột ngột",
+              "Nướng cách thuỷ 150 °C, hé cửa lò để nguội dần 1 giờ"
+            ],
+            [
+              "Kem tươi không bông",
+              "Kem hoặc âu chưa lạnh, kem dưới 30% béo",
+              "Để âu và que đánh vào ngăn đá 15 phút"
+            ],
+            [
+              "Meringue chảy nước",
+              "Âu dính dầu hoặc lòng đỏ, đường chưa tan",
+              "Lau âu bằng chanh; thêm đường từng thìa"
+            ],
+            [
+              "Ganache tách dầu",
+              "Kem quá nóng, khuấy sai lúc",
+              "Thêm 1 thìa sữa ấm, khuấy từ tâm ra"
+            ],
+            [
+              "Đế tart co lại",
+              "Bột bị kéo giãn, chưa nghỉ lạnh",
+              "Lót khuôn xong để lạnh 30 phút"
+            ],
+            [
+              "Croissant chảy bơ",
+              "Ủ trên 26 °C",
+              "Ủ ở 24–26 °C, lâu hơn"
+            ],
+            [
+              "Custard lợn cợn",
+              "Quá 85 °C",
+              "Lọc qua rây; lần sau dùng nhiệt kế"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "roomy"
+          ]
+        },
+        {
+          "type": "quiz",
+          "q": "Công thức viết cho khuôn 18 cm, dùng 200 g bột. Bạn có khuôn 20 cm. Cần bao nhiêu bột?",
+          "options": [
+            "≈ 222 g",
+            "≈ 247 g",
+            "≈ 288 g"
+          ],
+          "correct": 1,
+          "explain": "Diện tích tăng (20 ÷ 18)² ≈ 1.23 lần, nên 200 × 1.23 ≈ 247 g. Đáp án 222 g chỉ nhân theo đường kính. 288 g là hệ số 1.44 của khuôn 20 → 24 cm."
+        }
+      ]
+    }
+  ]
+}

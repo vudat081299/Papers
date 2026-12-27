@@ -1,0 +1,508 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "id": "top",
+      "eyebrow": [
+        "Cooking",
+        "Recipes"
+      ],
+      "title": "Korean Home Cooking",
+      "vi": "Bếp Hàn tại nhà: 36 công thức cơm nhà, đường phố, món nhậu",
+      "lead": "Phần lớn món Hàn hằng ngày dựng từ **bốn thứ**: ớt bột, tương ớt, tương đậu, nước tương.",
+      "meta": {
+        "readtime": false,
+        "items": [
+          "36 công thức, 6 mâm ráp sẵn"
+        ]
+      }
+    },
+    {
+      "type": "tldr",
+      "big": "Bếp Hàn nêm bằng tương trước, muối chỉ để chỉnh cuối.",
+      "items": [
+        "**Bốn nền:** gochugaru (ớt bột), gochujang (tương ớt), doenjang (tương đậu), ganjang (nước tương). Thêm tỏi, dầu mè, đường, giấm.",
+        "**Ớt bột gặp dầu ở lửa nhỏ,** lửa to thì khét đắng. **Dầu mè rưới lúc tắt bếp,** nấu lâu thì bay mùi.",
+        "**Món nướng, luộc, bánh áp chảo thì chấm;** món xào sốt, kho, canh thì không."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mon-an",
+      "title": "Recipes",
+      "toc": "Recipes",
+      "blocks": [
+        "Gõ tên món hoặc nguyên liệu: “kim chi”, “đậu phụ”, “bánh gạo”. Bấm một món để mở nguyên liệu, các bước và đồng hồ hẹn giờ.",
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-find"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "nuoc-cham",
+      "title": "Dipping sauces and pastes",
+      "toc": "Dipping sauces",
+      "blocks": [
+        "Mở một thứ chấm để xem nó đi với món nào.",
+        {
+          "type": "table",
+          "head": [
+            "Dish",
+            "Sauce",
+            "Why"
+          ],
+          "rows": [
+            [
+              "Nướng, luộc",
+              "[Ssamjang](#ssamjang), [gireumjang](#gireumjang)",
+              "Vị nằm ngoài miếng thịt"
+            ],
+            [
+              "Xào sốt, kho, canh",
+              "Không cần",
+              "Vị đã nằm trong nồi"
+            ],
+            [
+              "Bánh áp chảo (jeon)",
+              "[Cho-ganjang](#cho-ganjang)",
+              "Giấm trong nước tương đỡ ngấy"
+            ],
+            [
+              "Hải sản",
+              "[Chogochujang](#chogochujang)",
+              "Chua cay hợp vị ngọt của hải sản"
+            ],
+            [
+              "Cơm trộn, mì trộn",
+              "[Sốt trộn gochujang](#bibim-yangnyeom)",
+              "Sốt sệt bám đều hạt cơm, sợi mì"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "compact"
+          ]
+        },
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-sauces"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "mam-goi-y",
+      "title": "Ready-made menus",
+      "toc": "Menus",
+      "blocks": [
+        "Mâm Hàn bày hết cùng lúc như mâm cơm Việt. Mỗi mâm ghi các món theo **thứ tự bắt tay vào nấu**: canh và đồ ướp trước, panchan chen vào lúc chờ.",
+        {
+          "type": "el",
+          "tag": "div",
+          "id": "ck-menus"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "cach-dung",
+      "title": "How to cook from this page",
+      "toc": "How to cook",
+      "blocks": [
+        {
+          "type": "h3",
+          "id": "mam-han",
+          "text": "The Korean table"
+        },
+        "Cơm ở giữa, mọi thứ vây quanh và bày cùng lúc. Lọc theo “Vai trong bữa” để ráp đủ vai, thay vì nấu ba món cay một lượt.",
+        {
+          "type": "defs",
+          "items": [
+            [
+              "Cơm (밥)",
+              "trung tâm của bữa"
+            ],
+            [
+              "Canh (국, 찌개)",
+              "đặt bên phải bát cơm"
+            ],
+            [
+              "Món chính",
+              "thịt hoặc cá"
+            ],
+            [
+              "Panchan (반찬)",
+              "vài đĩa rau nhỏ"
+            ],
+            [
+              "Kim chi (김치)",
+              "luôn có mặt"
+            ]
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "lo-trinh",
+          "text": "Learning path"
+        },
+        {
+          "type": "flow",
+          "arrows": true,
+          "numbered": true,
+          "items": [
+            {
+              "title": "Panchan và namul",
+              "text": "Chần rau trộn dầu mè, trứng cuộn, dưa trộn. Học nêm, không gì cháy được."
+            },
+            {
+              "title": "Canh và cơm rang",
+              "text": "[Canh kim chi](#kimchi-jjigae), [canh tương](#doenjang-jjigae), [cơm rang kim chi](#kimchi-bokkeumbap). Học làm dầu ớt."
+            },
+            {
+              "title": "Xào và nướng",
+              "text": "[Thịt xào cay](#jeyuk-bokkeum), [bulgogi](#bulgogi), [ba chỉ nướng](#samgyeopsal). Học lửa lớn và nước ướp."
+            },
+            {
+              "title": "Món nhiều công đoạn",
+              "text": "[Gimbap](#gimbap), [japchae](#japchae), [gà rán sốt](#yangnyeom-chicken), [mì tương đen](#jjajangmyeon)."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "note",
+          "title": "How to read a recipe",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Muối, tiêu, dầu ăn coi như có sẵn.** Chúng chỉ nằm trong danh sách khi cần một lượng cụ thể, hoặc khi phải mua thêm.",
+                "**Thời gian trên thẻ là thời gian bạn đứng làm.** Lúc ướp, ủ, ninh, để lạnh ghi riêng sau chữ “chờ”.",
+                "**Dòng Done when là điều kiện dừng.** Bếp mỗi nhà nóng khác nhau; giờ và dấu hiệu đá nhau thì tin dấu hiệu."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Food safety",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "Gà, vịt, ngan: chỗ dày nhất 74 °C. Thịt xay: 71 °C. Lợn, cá: 63 °C. Đo bằng nhiệt kế đầu dò.",
+                "Đồ đã nấu không để ngoài quá 2 giờ, trời trên 32 °C thì 1 giờ. Chia hộp nông rồi cho vào ngăn mát.",
+                "Hâm lại thì hâm tới sôi, hoặc 74 °C ở giữa. Vì sao: [Food fundamentals](food-fundamentals.html#nhiet-do-loi)."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "nguyen-lieu",
+      "title": "Korean pantry",
+      "toc": "Pantry",
+      "blocks": [
+        "Mua bốn thứ đầu bảng cùng dầu mè và giấm gạo là nấu được phần lớn trang này. Các thứ còn lại mua khi cần tới món.",
+        {
+          "type": "table",
+          "head": [
+            "Item",
+            "Used for",
+            "Taste",
+            "Substitute",
+            "Buying notes"
+          ],
+          "rows": [
+            [
+              "**Gochugaru**, ớt bột (고춧가루)",
+              "Canh cay, dầu ớt, kim chi",
+              "Cay khô, thơm, ít gắt",
+              "Ớt bột Việt Nam, bớt lượng, thêm paprika cho màu",
+              "Loại mịn cho canh, loại thô cho kim chi. Để ngăn đá giữ màu"
+            ],
+            [
+              "**Gochujang**, tương ớt (고추장)",
+              "[Tteokbokki](#tteokbokki), thịt xào cay, sốt trộn, gà rán",
+              "Cay ngọt đậm, sệt",
+              "Miso + ớt bột + đường, gần đúng",
+              "Đã mặn và ngọt sẵn, cho từ từ"
+            ],
+            [
+              "**Doenjang**, tương đậu (된장)",
+              "Canh tương, [ssamjang](#ssamjang), ướp",
+              "Mặn, bùi, nồng",
+              "Miso Nhật, nhẹ hơn",
+              "Đặc và mặn hơn tương bần. Lọc qua rây cho tan"
+            ],
+            [
+              "**Ganjang**, nước tương (간장)",
+              "Nêm mọi món",
+              "Mặn, thơm đậu nành",
+              "Nước tương Nhật hoặc Việt Nam",
+              "Jin-ganjang để kho, xào, chấm; guk-ganjang nhạt màu, mặn hơn, để nêm canh"
+            ],
+            [
+              "**Dầu mè** (참기름)",
+              "Rưới cuối, trộn namul, nước chấm",
+              "Thơm béo",
+              "Dầu mè rang Việt Nam",
+              "Dùng làm hương, không chiên. Mua chai nhỏ, để tủ mát"
+            ],
+            [
+              "**Giấm gạo** (식초)",
+              "Nước chấm, mì trộn, dưa trộn",
+              "Chua dịu",
+              "Giấm táo",
+              "Cho lúc cuối để giữ mùi"
+            ],
+            [
+              "**Siro mơ**, maesilcheong (매실청)",
+              "Thay đường khi ướp, làm sốt",
+              "Ngọt thanh, chua nhẹ",
+              "Đường + chút mật ong",
+              "Không bắt buộc"
+            ],
+            [
+              "**Chunjang**, tương đen (춘장)",
+              "[Mì tương đen](#jjajangmyeon)",
+              "Mặn, đắng khi sống",
+              "Không có",
+              "Phải rán với dầu trước cho hết đắng"
+            ],
+            [
+              "**Cá cơm khô, tảo bẹ** (멸치, 다시마)",
+              "Nước dùng cho canh, mì, tteokbokki",
+              "Ngọt thanh",
+              "Hạt nêm",
+              "Đun 10–15 phút rồi vớt. Tảo bẹ vớt sớm kẻo nhớt"
+            ],
+            [
+              "**Rong biển gim** (김)",
+              "[Gimbap](#gimbap), rắc lên cơm",
+              "Mặn nhẹ, giòn",
+              "Nori Nhật",
+              "Khổ to để cuộn, khổ nhỏ tẩm dầu để ăn cơm"
+            ],
+            [
+              "**Bánh gạo tteok** (떡)",
+              "Tteokbokki, [dakgalbi](#dakgalbi)",
+              "Dẻo, nhạt",
+              "Không có",
+              "Mua loại thanh. Cứng thì ngâm nước ấm trước"
+            ],
+            [
+              "**Củ cải vàng**, danmuji (단무지)",
+              "Ăn kèm mì tương đen, nhân gimbap",
+              "Giòn, chua ngọt",
+              "Củ cải muối chua",
+              "Mua loại thanh dài để cuộn gimbap"
+            ]
+          ],
+          "sheet": true,
+          "variants": [
+            "sticky-col",
+            "roomy"
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Three questions before you buy chili",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Bột hay tương?** Gochugaru là bột khô, cho màu và vị cay. Gochujang là tương sệt lên men, cho vị đậm ngọt. Hai thứ không thay được cho nhau.",
+                "**Mịn hay thô?** Mịn cho nước canh đỏ đều, thô cho kim chi.",
+                "**Đã nêm tương chưa?** Doenjang và ganjang rất mặn. Cho tương trước, nếm rồi mới thêm muối."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "quy-doi",
+          "text": "Measures by hand and eye",
+          "toc": "Measures"
+        },
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "Tools",
+              "blocks": [
+                {
+                  "type": "table",
+                  "head": [
+                    "Measure",
+                    "Amount",
+                    "Notes"
+                  ],
+                  "rows": [
+                    [
+                      "1 thìa canh",
+                      "15 ml",
+                      "= 3 thìa cà phê. Gochujang, doenjang ≈ 18 g"
+                    ],
+                    [
+                      "1 thìa cà phê",
+                      "5 ml",
+                      "Muối tinh ≈ 6 g, gochugaru ≈ 2.5 g"
+                    ],
+                    [
+                      "1 bát con",
+                      "≈ 250 ml",
+                      "4 bát ≈ 1 lít nước dùng"
+                    ],
+                    [
+                      "1 bát cơm",
+                      "≈ 200 g",
+                      "Cơm chín, phần một người"
+                    ]
+                  ],
+                  "variants": [
+                    "stack"
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Fresh food",
+              "blocks": [
+                {
+                  "type": "table",
+                  "head": [
+                    "Food",
+                    "By hand",
+                    "Weight"
+                  ],
+                  "rows": [
+                    [
+                      "Thịt lát mỏng",
+                      "Một lát bằng lòng bàn tay",
+                      "≈ 110 g. Đồ nướng: 150–200 g một người"
+                    ],
+                    [
+                      "Đậu phụ Hàn",
+                      "1 bìa (한 모)",
+                      "≈ 300 g"
+                    ],
+                    [
+                      "Kim chi",
+                      "1 nắm tay đầy",
+                      "≈ 100 g"
+                    ],
+                    [
+                      "Rau chân vịt",
+                      "1 mớ",
+                      "≈ 300 g"
+                    ],
+                    [
+                      "Giá",
+                      "1 nắm",
+                      "≈ 45 g"
+                    ],
+                    [
+                      "Tỏi băm",
+                      "1 thìa canh",
+                      "≈ 3 tép"
+                    ]
+                  ],
+                  "variants": [
+                    "stack"
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Heat and broth",
+              "blocks": [
+                {
+                  "type": "table",
+                  "head": [
+                    "Level",
+                    "What you see",
+                    "Used for"
+                  ],
+                  "rows": [
+                    [
+                      "**Lửa to**",
+                      "Lửa trùm đáy nồi, nước sôi sùng sục",
+                      "Xào, luộc rau, làm sôi lại"
+                    ],
+                    [
+                      "**Lửa vừa**",
+                      "Lửa khoảng 2/3 đáy nồi, nước sôi đều",
+                      "Phi hành, rán, đun canh"
+                    ],
+                    [
+                      "**Lửa nhỏ**",
+                      "Lửa liu riu",
+                      "Phi gochugaru với dầu, ninh"
+                    ],
+                    [
+                      "**Dashi nhanh**",
+                      "1 nắm cá cơm khô, 1 miếng tảo bẹ, 1.2 lít nước, đun 10–15 phút rồi vớt",
+                      "Nước dùng cho canh, mì"
+                    ],
+                    [
+                      "**Nước vo gạo**",
+                      "Lấy nước vo lần hai",
+                      "Canh tương sánh và ngọt hơn"
+                    ]
+                  ],
+                  "variants": [
+                    "stack"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "ti-le",
+          "text": "Three ratios worth memorizing",
+          "toc": "Three ratios"
+        },
+        {
+          "type": "defs",
+          "items": [
+            [
+              "Sốt xào cay",
+              "**2 gochujang : 1 gochugaru : 1.5 nước tương : 1 đường** (thìa canh) cho 600 g thịt, thêm tỏi gừng."
+            ],
+            [
+              "Nước ướp bulgogi",
+              "**4 nước tương : 1.5 đường : ¼ quả lê xay** cho 600 g bò thái mỏng, thêm tỏi, dầu mè, tiêu."
+            ],
+            [
+              "Sốt trộn bibim",
+              "**3 gochujang : 1.5 dầu mè : 1 giấm : 1 đường,** thêm tỏi, vừng. Dùng cho cơm trộn và mì trộn."
+            ]
+          ]
+        },
+        {
+          "type": "quiz",
+          "q": "Nồi canh kim chi có váng đỏ nhưng vị đắng. Nguyên nhân hay gặp nhất?",
+          "options": [
+            "Cho gochugaru vào dầu lúc lửa to",
+            "Dùng quá nhiều gochujang",
+            "Rưới dầu mè lúc tắt bếp"
+          ],
+          "correct": 0,
+          "explain": "Ớt bột mịn khét trong vài giây ở lửa to, và mùi khét ở lại cả nồi. Quá nhiều gochujang làm canh ngọt và mặn, không đắng. Dầu mè lúc tắt bếp là đúng cách."
+        }
+      ]
+    }
+  ]
+}

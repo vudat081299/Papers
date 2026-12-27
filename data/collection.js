@@ -9,9 +9,9 @@
    Danh sách ẩn (hold): page không muốn bày trên trang chủ. Chỉ hiện khi bấm ? (Shift + /) hoặc gõ đúng ? vào ô tìm; ai có link vẫn mở được.
      Mục: href, title (tiếng Anh), hint (một câu tiếng Việt), thumb (tên hình nhỏ của kit); không có section, key.
      Tên thumb: giá trị data-thumb của các ô trong common/ui/kit.html, hình vẽ ở common/ui/js/components/ui-thumbs.js và gallery-thumbs.js.
-   Khu (zones): nhóm các mục; khu đầu nằm trong khung xanh. title tiếng Anh, desc tiếng Việt. Mục (sections): zone: id của khu chứa nó; shelf: true thì bày thành kệ sách.
+   Khu (zones): nhóm các mục; khu đầu nằm trong khung xanh. title tiếng Anh, desc tiếng Việt. Mục (sections): zone: id của khu chứa nó; shelf: true thì bày thành kệ sách; wide: true thì chạy hết bề ngang, page xếp ba cột.
    Page mới: chọn mục có sẵn hợp nhất. Chỉ thêm mục khi chủ đề không thuộc mục nào và sẽ còn page cùng loại; chưa chắc thì hỏi chủ trang.
-   Khu 'coursework' chỉ cho việc của chương trình cao học (môn, luận văn), khu 'beyond-class' cho phần tự học: ba mục đứng ba cột rồi tới kệ sách. Thêm mục là lệch hàng: xem lại trang chủ ở 1280px và 390px. Không thêm khu. */
+   Khu 'coursework' chỉ cho việc của chương trình cao học (môn, luận văn), khu 'beyond-class' cho phần tự học: hai hàng ba mục, rồi Cooking và kệ sách chạy hết bề ngang. Thêm mục là lệch hàng: xem lại trang chủ ở 1280px và 390px. Không thêm khu. */
 window.HUB = {
   root: new URL('../', document.currentScript.src).href,
   zones: [
@@ -26,6 +26,7 @@ window.HUB = {
     { id: 'thinking', zone: 'beyond-class', title: 'Thinking & Speaking', desc: 'Lập luận, trình bày và hiểu tâm trí mình.', keywords: 'tư duy lập luận giao tiếp tâm lý thuyết trình' },
     { id: 'english', zone: 'beyond-class', title: 'English', desc: 'Đọc, viết học thuật và luyện dịch câu.', keywords: 'tiếng Anh ngoại ngữ luyện câu' },
     { id: 'tools', zone: 'beyond-class', title: 'Tools', desc: 'Công cụ chạy ngay trong trình duyệt.', keywords: 'công cụ app' },
+    { id: 'cooking', zone: 'beyond-class', title: 'Cooking', wide: true, desc: 'Món Việt, Hàn, Âu và kiến thức bếp nằm dưới chúng.', keywords: 'nấu ăn công thức món ăn bếp recipes food' },
     { id: 'books', zone: 'beyond-class', title: 'Book Summaries', shelf: true, desc: 'Đọc một trang thay một cuốn: giữ lập luận, ví dụ và chỗ sách bị phản biện.', keywords: 'sách tóm tắt book summary đọc sách kệ sách' }
   ],
   hold: { title: 'Reserved', pages: [] },
@@ -88,6 +89,7 @@ window.HUB = {
       key: 'h',
       kind: 'Walkthrough',
       title: 'Inside a Data Scientist\'s Head',
+      short: 'Data Scientist\'s Head',
       hint: 'Từ file thô ra số',
       desc: 'Đi theo từng câu tự hỏi của người làm dữ liệu trên 26 mùa Ngoại hạng Anh: mở file 85 cột, bôi đỏ cột sai, sửa, rồi mới tính.',
       tags: ['Data Quality', 'EDA', 'Premier League'],
@@ -352,6 +354,58 @@ window.HUB = {
       desc: 'Mở file Excel hoặc CSV thành bảng ngay trong trình duyệt: chọn sheet, tìm, sắp xếp, chép, tải CSV, lấy mã HTML. File không rời khỏi máy.',
       tags: ['Excel', 'CSV', 'HTML table'],
       keywords: 'xlsx xls ods bảng tính spreadsheet viewer convert đọc file'
+    },
+    {
+      section: 'cooking',
+      href: 'cooking/vietnamese-home-cooking.html',
+      kind: 'Recipes',
+      title: 'Vietnamese Home Cooking',
+      short: 'Vietnamese',
+      hint: '86 món, 11 mâm',
+      desc: 'Nấu mâm cơm Việt theo dấu hiệu nhìn thấy được, không cần cân. Lọc món theo nguyên liệu, vùng miền, độ khó; từng bước có hẹn giờ.',
+      tags: ['Vietnamese', 'Recipes'],
+      keywords: 'nấu ăn công thức món việt mâm cơm nước chấm kho canh lẩu'
+    },
+    {
+      section: 'cooking',
+      href: 'cooking/korean-home-cooking.html',
+      kind: 'Recipes',
+      title: 'Korean Home Cooking',
+      short: 'Korean',
+      hint: '36 công thức',
+      desc: 'Nấu món Hàn từ bốn thứ nền: ớt bột, tương ớt, tương đậu, nước tương. Có bảng gia vị kèm thứ thay thế, nước chấm và mâm ráp sẵn.',
+      tags: ['Korean', 'Recipes'],
+      keywords: 'món hàn kimchi gochujang bulgogi tteokbokki gimbap'
+    },
+    {
+      section: 'cooking',
+      href: 'cooking/european-savoury.html',
+      kind: 'Recipes',
+      title: 'European Savoury',
+      hint: '40 món, 17 phô mai',
+      desc: 'Món Ý, Pháp, Địa Trung Hải nấu ở nhà, kèm các sốt gốc. Biết chọn phô mai theo việc và đọc độ chín của thịt bò.',
+      tags: ['European', 'Recipes'],
+      keywords: 'món âu mì ý pasta pizza steak bít tết phô mai cheese sốt salad'
+    },
+    {
+      section: 'cooking',
+      href: 'cooking/european-baking.html',
+      kind: 'Recipes',
+      title: 'European Baking',
+      hint: '43 công thức bánh',
+      desc: 'Làm bánh và kem kiểu Âu với cân, nhiệt kế và dấu hiệu chín. Có bảng đổi khuôn, đổi nhiệt độ và cách chữa bánh hỏng.',
+      tags: ['Baking', 'Recipes'],
+      keywords: 'làm bánh bánh ngọt croissant tiramisu cheesecake macaron khuôn lò nướng'
+    },
+    {
+      section: 'cooking',
+      href: 'cooking/food-fundamentals.html',
+      kind: 'Guide',
+      title: 'Food Fundamentals',
+      hint: 'Thịt, nhiệt độ, vị',
+      desc: 'Vì sao thăn áp chảo còn bắp phải hầm, mỗi khoảng nhiệt làm gì, và nấu tới bao nhiêu độ thì an toàn. Có bản đồ thịt lợn, thịt bò.',
+      tags: ['Food Science', 'Food Safety'],
+      keywords: 'kiến thức nấu ăn maillard an toàn thực phẩm nhiệt độ lõi phần thịt hải sản rượu cân bằng vị'
     },
     {
       section: 'books',
