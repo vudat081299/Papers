@@ -78,6 +78,7 @@
 .ja-at { flex: none; height: 58px; overflow: auto; padding: 6px var(--s3); border-top: 1px solid var(--line-2); color: var(--ink-2); font: 400 var(--fs-xs)/1.5 var(--mono); overflow-wrap: anywhere; white-space: pre-wrap; }
 .ja-at__path { display: block; padding: 0; border: 0; background: none; color: var(--ink-3); font: inherit; }
 .ja-out { margin: 0; padding: var(--s3); border: 0; border-top: 1px solid var(--line-2); border-radius: 0; background: none; font: 400 13px/1.6 var(--mono); tab-size: 2; }
+.ja-part { width: max-content; min-width: 100%; content-visibility: auto; contain-intrinsic-size: auto 300px auto calc(var(--n) * 1.6 * 13px); }
 
 /* INSPECT: chữ gốc, mỗi chỗ sửa một màu và một kiểu nét */
 .ja-inspect { padding: var(--s3); }
