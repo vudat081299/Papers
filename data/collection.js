@@ -260,6 +260,17 @@ window.HUB = {
       keywords: 'comment quote trích dẫn AI prompt gom nhận xét'
     },
     {
+      section: 'tools',
+      href: 'common/ui/kit.html',
+      key: 'u',
+      kind: 'Component library',
+      title: 'UI Kit',
+      hint: 'Mọi khối dựng trang',
+      desc: 'Thư viện component dùng chung của mọi trang ở đây: xem mẫu sống, chép HTML, tra cách dùng.',
+      tags: ['Components', 'HTML', 'CSS'],
+      keywords: 'design system thư viện giao diện component mẫu trang template token màu biểu đồ'
+    },
+    {
       section: 'books',
       href: 'pages/how-to-lie-with-statistics.html',
       kind: 'Book summary',
