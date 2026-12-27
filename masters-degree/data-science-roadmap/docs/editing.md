@@ -12,10 +12,10 @@ Cột cuối cho biết ai bắt; "mắt" là không cổng nào canh.
 
 | vừa đổi | phải đổi theo | ai bắt |
 |---|---|---|
-| thêm một bài | `TREE` · `<template>` đúng vị trí · `PAYOFF` của bài mới và của bài đứng ngay trước · `WEEKS[].ids` · `ACCEPT` nếu là bài bắt buộc | cổng, trừ `PAYOFF` bài trước (`G-NEXT` chỉ nhắc) |
-| xoá một bài | như trên, cộng `DAYS` · `SCOPE` · `DELIV_MIN` · `READONLY_OK` · `COMPS[].lessons` và `.key` · `PORTFOLIO[].id` · `tools/concepts.json` · mọi `data-goto="id"`, `href="#/id"` | cổng, phần tham chiếu |
+| thêm một bài | `TREE` · `<template>` đúng vị trí · `PAYOFF` của bài mới và của bài đứng ngay trước · `WEEKS[].ids` · `ACCEPT` nếu là bài bắt buộc · câu hỏi ở `data/quiz.json` · tóm tắt ở `tools/roadmap-summaries.json` | cổng, trừ `PAYOFF` bài trước (`G-NEXT` chỉ nhắc) |
+| xoá một bài | như trên, cộng `DAYS` · `SCOPE` · `DELIV_MIN` · `READONLY_OK` · `COMPS[].lessons` và `.key` · `PORTFOLIO[].id` · `tools/concepts.json` · mục của bài ở `data/quiz.json` và `tools/roadmap-summaries.json` · mọi `data-goto="id"`, `href="#/id"` | cổng, phần tham chiếu |
 | dời bài trong chặng | vị trí trong `TREE` và vị trí `<template>` (phải khớp nhau) · `PAYOFF` các bài kề · `WEEKS`/`DAYS` nếu tuần, ngày đổi | `G-ORDER`, `G-NEXT` |
-| dời bài sang chặng khác | như trên, cộng đổi tiền tố id theo chặng (bảng dưới) rồi sửa mọi chỗ nhắc id cũ | cổng bắt id hỏng; tiền tố là mắt |
+| dời bài sang chặng khác | như trên; giữ nguyên `id` của bài | như trên |
 | đổi tên, thời lượng, ưu tiên bài | chỉ `TREE`, rồi sinh lại `TOC.md`; ngày 6 fast track là ngày deliverable, cố ý nhẹ nhất: đừng cắt giờ của bài trong đó | `G-TOC-STRUCT`; `G-PLAN` nếu một ngày dưới 3,5 giờ |
 | dời một chặng | [việc 3](#việc-3--dời-thêm-hoặc-xoá-một-chặng) | một phần |
 | thêm nhánh phụ (popup, ngăn phải) | `<template>` của nó, cộng một chip mở nó | `G-ORPHAN` |
@@ -64,7 +64,9 @@ Tìm bằng `grep -n "^const TREE" data-science-roadmap.html`; đừng tin số 
 
 - `mile` (ở `WEEKS` và `DAYS`) phải đi kèm `proof`: `milestoneDone()` chỉ báo "đã đạt" khi mọi bài trong
   `proof` ở mức cao nhất, nên mốc thiếu `proof` đứng ở "chưa đạt checklist" mãi mà không cổng nào bắt.
-- Tiền tố id của bài theo `id` chặng (số hiển thị trong tiêu đề có thể khác, ví dụ `p3` hiện là "2 · Vòng đời dữ liệu"):
+- Tiến độ của người học lưu trong trình duyệt theo `id` bài: đổi `id` là họ mất tiến độ bài ấy.
+- Bài mới: đặt `id` theo tiền tố của chặng ở bảng dưới. Bài đã dời giữ `id` cũ, như `d-framing` ở `p0`.
+- `id` chặng có thể khác số trên tiêu đề: `p3` hiện là "2 · Vòng đời dữ liệu".
 
 | `id` chặng | `p0` | `p1` | `p2` | `p3` | `p4` | `p5` | `p6` | `p7` | `p8` | `p9` | `p10` |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -99,15 +101,18 @@ Trước khi gõ, trả lời bốn câu ở CLAUDE.md §6. Rồi:
      {k:'ask',    v:'Tự giải thích được vì sao …'},
    ],
    ```
-6. `node tools/gate.mjs` phải qua, rồi `node tools/gate.mjs --write`.
+6. `data/quiz.json`: thêm câu hỏi cho bài (việc 7).
+7. `tools/roadmap-summaries.json`: thêm tóm tắt vào `summaries`, cùng các trường với bài khác; bài `core` cần đủ
+   bốn vật (gates.md, mục *Roadmap*). Rồi `node tools/build-roadmap.mjs --stamp`.
+8. `node tools/gate.mjs --write`: sinh lại `TOC.md` và `roadmap.html`; mọi cổng chặn phải qua.
 
 ## Việc 2 · Dời hoặc xoá một bài
 
-Dùng bảng đầu file làm danh sách kiểm. Ba điều dễ quên nhất:
+Dùng bảng đầu file làm danh sách kiểm. Dời xong hay xoá xong thì `node tools/gate.mjs --write`. Ba điều dễ quên nhất:
 
 - vị trí trong `TREE` và vị trí `<template>` phải khớp nhau;
 - sửa `PAYOFF` của cả bài trước và bài sau, không chỉ bài vừa dời;
-- dời sang chặng khác thì đổi tiền tố id (một bài `pr-*` sang `p3` thành `d-*`) và sửa mọi chỗ nhắc id cũ.
+- giữ nguyên `id` của bài khi dời, kể cả sang chặng khác.
 
 Xoá bài thì ghi vào mục của phiên ở [HISTORY.md](../HISTORY.md) là mất gì.
 

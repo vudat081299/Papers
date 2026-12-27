@@ -18,7 +18,7 @@
 - DS-019 · Đường nối stepper dùng --wb-border-strong
 - DS-020 · Nút sao chép code chỉ là icon
 - DS-021 · Lớp vỏ điều hướng không cho bôi đen chữ, trừ ô tìm kiếm
-- DS-022 · Ngăn phụ và dock Notes kéo được, trong khoảng 1/4–1/2 cửa sổ
+- DS-022 · Ngăn phải và dock Notes kéo được, trong khoảng 1/4–1/2 cửa sổ
 - DS-023 · Notes là dock không phủ; ghi chú gom theo bài
 - DS-024 · Đạt một bài: pháo giấy, không tự nhảy bài
 - DS-026 · Roadmap dùng chung thanh cuộn và ngăn kéo được với trang chính
@@ -140,10 +140,10 @@ Nút sao chép trên mỗi khối code chỉ có icon, không có nhãn chữ (d
 
 Thanh trên, thanh bên và chân trang không cho bôi đen chữ; ô tìm kiếm vẫn chọn được chữ.
 
-## DS-022 · Ngăn phụ và dock Notes kéo được, trong khoảng 1/4–1/2 cửa sổ
+## DS-022 · Ngăn phải và dock Notes kéo được, trong khoảng 1/4–1/2 cửa sổ
 05/08/2026 · `data-science-roadmap.html`
 
-Ngăn phụ mặc định 1/3 cửa sổ, dock `Notes` mặc định 1/4; cả hai kéo được bằng cùng một cơ chế, trong
+Ngăn phải mặc định 1/3 cửa sổ, dock `Notes` mặc định 1/4; cả hai kéo được bằng cùng một cơ chế, trong
 khoảng 1/4 → 1/2 cửa sổ. Mở lớp phủ thì khoá thanh cuộn của trang chính (design.md §0.5, §1.2).
 
 ## DS-023 · Notes là dock không phủ; ghi chú gom theo bài
@@ -170,7 +170,7 @@ hiện ngay, hiệu ứng dài và thưa; đừng tăng `vy`/`g` để sửa đ�
 06/08/2026 · `tools/build-roadmap.mjs`, `roadmap.html`
 
 Ở `roadmap.html`, mở ngăn thì danh sách bài căn giữa trong phần còn thấy và không có lớp phủ
-bấm-để-đóng: ngăn đóng bằng ✕ hoặc Esc, trang phía sau vẫn cuộn được. Chỉ áp cho roadmap; ngăn phụ của
+bấm-để-đóng: ngăn đóng bằng ✕ hoặc Esc, trang phía sau vẫn cuộn được. Chỉ áp cho roadmap; ngăn phải của
 trang chính giữ lớp phủ (design.md §1.2).
 
 ## DS-028 · Đầu ngăn dùng chung kit, nền bằng nền trang, không dòng phụ thì cao bằng navbar

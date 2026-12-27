@@ -39,9 +39,9 @@ mkdirSync(DS, { recursive: true });
    với bản sinh lại). Thiếu nó thì chiều IM đỏ vì "chưa có roadmap.html".
    Ba file phiên (HANDOFF / HISTORY / DECISIONS) có mặt đủ để G-HANDOFF và session.mjs
    chạy trên đúng hình dạng thật của thư mục. */
-const COPIES = ['data-science-roadmap.html', 'roadmap.html', 'TOC.md', 'CLAUDE.md', 'HANDOFF.md',
+const COPIES = ['data-science-roadmap.html', 'roadmap.html', 'TOC.md', 'docs/gates.md', 'HANDOFF.md',
   'HISTORY.md', 'DECISIONS.md', 'LEARNING-LOG.md', 'data/quiz.json'];
-mkdirSync(join(DS, 'data'), { recursive: true });
+for (const d of ['data', 'docs']) mkdirSync(join(DS, d), { recursive: true });
 /* LEARNING-LOG.md là sổ riêng ở máy (.gitignore), thường không có: để learn.mjs dựng sổ trống trong sân tạm. */
 for (const f of COPIES) if (f !== 'LEARNING-LOG.md' || existsSync(join(REAL, f))) cpSync(join(REAL, f), join(DS, f));
 cpSync(join(REAL, 'tools'), join(DS, 'tools'), { recursive: true });
@@ -74,7 +74,7 @@ execFileSync(process.execPath, [join(DS, 'tools', 'gate.mjs'), '--write'],
 const ORIG = Object.fromEntries(COPIES.map(f => [f, readFileSync(join(DS, f), 'utf8')]));
 const HTML0 = ORIG['data-science-roadmap.html'];
 const TOC0  = ORIG['TOC.md'];
-const CL0   = ORIG['CLAUDE.md'];
+const GM0   = ORIG['docs/gates.md'];
 
 function reset() {
   for (const f of COPIES) writeFileSync(join(DS, f), ORIG[f]);
@@ -245,8 +245,8 @@ const OTHER_CASES = [
     // gõ số vào đây thì test tự hỏng mỗi lần trang dài ra vài dòng.
     writeFileSync(join(DS, 'TOC.md'), TOC0.replace(/\| \d+–\d+ \|/, '| 1–2 |'));
   }],
-  ['G-DOC', 'CLAUDE.md thiếu tên một cổng', () => {
-    writeFileSync(join(DS, 'CLAUDE.md'), CL0.replace(/G-ORPHAN/g, 'G-KHONG-CO-TEN-NAY'));
+  ['G-DOC', 'docs/gates.md thiếu tên một cổng', () => {
+    writeFileSync(join(DS, 'docs/gates.md'), GM0.replace(/G-ORPHAN/g, 'G-KHONG-CO-TEN-NAY'));
   }],
   ['G-LEARN', 'sổ học có dòng gõ sai khuôn', () => {
     writeFileSync(join(DS, 'LEARNING-LOG.md'),

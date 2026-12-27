@@ -7,16 +7,18 @@ Chỗ nào trang chỉ tạo nhận biết thì nói thẳng bằng nhãn `SCOPE
 ## 0a. Bắt đầu
 
 - Lệnh trong file này và `docs/` chạy từ thư mục này.
+- Cổng: một phép kiểm tự động trong `tools/gate.mjs`, tên bắt đầu bằng `G-`. Cổng chặn kêu thì phải sửa mới
+  được commit; cổng nhắc chỉ khuyên.
 - Mở phiên: `node tools/session.mjs` (phiên khác đang làm dở, nền local cũ, việc dở, cổng xanh hay đỏ).
 - `docs/editing.md`: đổi cái này phải đổi gì nữa, gõ ở đâu. `docs/writing.md`: viết cho người đọc hiểu.
-- `docs/design.md`: trông thế nào, nằm ở đâu. `docs/gates.md`: cổng canh gì, kêu thì sửa sao, thoát cửa.
+- `docs/design.md`: trông thế nào, nằm ở đâu. `docs/gates.md`: cổng canh gì, kêu thì sửa sao.
 - Tài liệu chỉ ghi luật và con số đang dùng (DS-033). Quyết định: `DECISIONS.md`; nhật ký: `HISTORY.md`; việc dở: `HANDOFF.md`.
 - Token, component hay hàm dùng chung mới hoặc dùng lại thì ghi vào design.md hoặc file này (DS-034).
 
 | định làm | đọc | xong khi |
 |---|---|---|
 | sửa chữ một bài | `gate.mjs --show <id>`, writing.md | cổng chặn qua, `--advice` không có nhắc mới |
-| thêm, xoá, dời bài hay chặng | §6, editing.md việc 1–3 | `gate.mjs --write`, đọc lại `G-NEXT`; giữ `id` chặng |
+| thêm, xoá, dời bài hay chặng | §6, editing.md việc 1–3 | `gate.mjs --write`, đọc lại `G-NEXT`; `id` của bài và chặng cũ không đổi |
 | thêm hình, bảng, code | §10, design.md | `node tools/viz-check.mjs` sạch; không cuộn ngang ở 1440, 1100, 375px |
 | đổi giao diện, lớp vỏ, cỡ chữ, cột | design.md, §7, §10, §11 (cột: hỏi chủ trang) | xem cả sáng lẫn tối; đếm lại bằng script trong design.md |
 | sửa lịch 8 tuần, 14 ngày | §8, editing.md (bảng khối dữ liệu) | `G-PLAN` qua |
@@ -33,7 +35,7 @@ Chỗ nào trang chỉ tạo nhận biết thì nói thẳng bằng nhãn `SCOPE
 
 ## 1. Mô hình
 
-- Một file HTML tự chứa, không build, không server; bài nằm trong `<template data-node="id">`, router theo hash.
+- Một file HTML, không cần build; bài nằm trong `<template data-node="id">`, router theo hash.
 - `TREE` là mục lục nguồn: id, tiêu đề, `r` đọc, `x` thực hành, `d` deliverable, `p` ưu tiên. Mọi con số giờ tính từ `r`, `x`, `d`.
 - `PAYOFF[id]` = `[bạn có gì, nó dẫn đi đâu]`, hiện ở dải mục tiêu đầu bài và hộp kết bài.
 - `ACCEPT[id]` là tiêu chí đạt, ranh giới giữa "đã đọc" và "làm được".
@@ -46,16 +48,18 @@ Chỗ nào trang chỉ tạo nhận biết thì nói thẳng bằng nhãn `SCOPE
 - `data/quiz.json` là nguồn câu hỏi; cả hai trang fetch nó lúc chạy.
 - `TOC.md` và `roadmap.html` là sản phẩm của `node tools/gate.mjs --write`. Lệch thì HTML đúng.
 - `tools/build-roadmap.mjs` dựng `roadmap.html` từ trang chính (trích cả CSS/JS) và `tools/roadmap-summaries.json`.
-- `tools/read-html.mjs` là luật đọc HTML duy nhất. `tools/concepts.json` cho `G-FWD`; `tools/waivers.json`: lỗi hoãn.
+- `tools/read-html.mjs`: mọi script đọc HTML và `data/` qua file này.
+- `tools/concepts.json`: khái niệm nào được dạy ở bài nào, cho cổng `G-FWD`.
+- `tools/waivers.json`: lỗi chặn đã biết mà tạm hoãn, kèm lý do và cách sửa.
 
-Bốn luật:
+Luật:
 
 1. HTML không phụ thuộc `tools/` hay `docs/`: xoá hai thư mục đó thì trang vẫn chạy.
-2. Đừng sửa tay `TOC.md` hay `roadmap.html`. Comment nhắc trang chính trong `roadmap.html` là ghi nguồn build, giữ lại.
-3. Mỗi mẩu nội dung đúng một nguồn; cần bản tra cứu thì sinh ra. HTML đang tiến tới chỉ còn design và layout
-   (DS-004): đừng tự tách bài học, nhưng nội dung mới đặt ngay ở `data/` — trang fetch tương đối, vẫn chạy khi
-   fetch hỏng, và `read-html.mjs` có hàm đọc file đó.
-4. `LEARNING-LOG.md` là dữ liệu riêng ở máy, không phải nội dung trang (§13).
+2. Đừng sửa tay `TOC.md` hay `roadmap.html`.
+3. Mỗi nội dung chỉ có một nguồn; cần bản tra cứu thì sinh ra.
+4. Bài học viết trong HTML; đừng tự tách ra file khác (DS-004).
+5. Loại nội dung mới, như quiz, đặt ở `data/`. File ấy tải hỏng thì trang vẫn phải chạy.
+6. `LEARNING-LOG.md` là dữ liệu riêng ở máy, không phải nội dung trang (§13).
 
 Định thêm một mục vào file này thì xem trước nó có thuộc một file trong `docs/` không.
 
@@ -76,29 +80,17 @@ sh tools/check.sh                   # chạy tay trước mỗi commit
 
 ## 4. Cổng tự động
 
-Phải khớp `GATES` trong `gate.mjs` (`G-DOC` đối chiếu). Chi tiết và cách sửa: `docs/gates.md`.
+Danh sách cổng và cách sửa: `docs/gates.md`.
 
-- Chặn: `G-SYNTAX` script chính phân tích được · `G-TOC-STRUCT` cấu trúc `TOC.md` khớp HTML · `G-ORDER` thứ tự
-  `<template>` khớp `TREE` · `G-NODE` mỗi bài một template · `G-REF` mọi `data-aside`/`data-math`/`data-goto`/`#/id`
-  giải được · `G-ORPHAN` nhánh phụ nào cũng có bài mở · `G-PAYOFF` bài nào cũng có `PAYOFF` · `G-NO-DETAILS` không
-  `<details>` · `G-FWD` tiêu chí đạt không đòi thứ chưa dạy · `G-PLAN` lịch nhất quán · `G-QUIZ` câu hỏi đủ trường,
-  `a` trỏ lựa chọn có thật · `G-QUIZ-ESC` chữ quiz không bị trình duyệt ăn mất.
-- Nhắc (hai cổng đầu chặn khi `--ci`): `G-TOC-STALE`, `G-ROADMAP` sản phẩm cũ · `G-ROADMAP-SUM` tóm tắt cũ hơn bài ·
-  `G-ROADMAP-4` bước core thiếu một trong bốn vật · `G-LAYER` mục tự khai là phụ, bài quá 200 dòng · `G-DUMP` đọc
-  lại bảng số · `G-ABS` ngưỡng `%` viết như quy luật · `G-VIZ` bài chưa có gì để nhìn · `G-MEASURE` `max-width`
-  cứng · `G-SPACING` `margin` dọc px trần · `G-FWD` ở thân bài · `G-NEXT` bài sau đổi · `G-DOC` cổng chưa có tên
-  ở đây · `G-HANDOFF` đổi trang mà không ghi `HISTORY.md`/`HANDOFF.md` · `G-LEARN` sổ học · `G-QUIZ-COV` ít câu
-  hơn số mục · `G-QUIZ-POS` gọi lựa chọn theo vị trí · `G-QUIZ-GUESS` đáp án lộ vì độ dài · `G-QUIZ-TIE` chênh dưới 3 ký tự.
 - Chú thích trong template literal của JS không dùng backtick: một backtick làm `SyntaxError` cả `<script>`.
   Gọi tên class bằng chữ trần, hoặc đưa chú thích ra comment JS phía trên hàm.
-- Phần nhắc phải gần 0; dài ra là nội dung trôi hoặc cổng bắt sai — sửa một trong hai.
-- Cổng bắt sai một chỗ cố ý: thoát cửa kèm lý do. Lỗi chặn thật chưa sửa được: `waivers.json` (gates.md).
+- Danh sách nhắc phải gần 0. Dài ra thì sửa nội dung, hoặc sửa cổng nếu nó bắt sai.
+- Cổng kêu ở một chỗ cố ý: đánh dấu để nó bỏ qua, kèm lý do (gates.md, mục Thoát cửa). Lỗi chặn thật mà chưa sửa
+  được: ghi vào `waivers.json`.
 
 ## 5. Cổng cần phán đoán
 
-Máy không kiểm được bài có làm người đọc hiểu không. Tự soi tám mục của `docs/writing.md`: đúng và đáng tin;
-cụ thể trước, trừu tượng sau (ADEPT); gỡ hiểu nhầm trước khi xây; ví von nói chỗ nó hỏng; một ý mới mỗi lúc;
-mỗi bài có kết quả kiểm được; mạch chính sạch (§7); không đọc lại bảng thành câu.
+Máy không kiểm được bài có làm người đọc hiểu không: tự soi tám mục của `docs/writing.md`.
 
 ## 6. Kỷ luật mục lục
 
@@ -143,7 +135,7 @@ mỗi bài có kết quả kiểm được; mạch chính sạch (§7); không �
 
 ## 10. Hình và khổ chữ
 
-- Visualize thứ visualize được, nhưng không thêm hình trang trí. `G-VIZ` chỉ liệt kê.
+- Ý nào vẽ được thì vẽ, nhưng không thêm hình trang trí.
 - Hình chỉ rõ cái gì ánh xạ sang cái gì, có `.ds-viz__alt` chứa mọi thông tin của SVG; kéo được thì tốt hơn tĩnh.
 - Cả trang một mép phải (DS-013): cột nội dung bằng khổ chữ; chỉ bảng được tràn tới `--ds-wide` (design.md §2).
 - Đổi khổ chữ, cỡ chữ (`--ds-measure`, `--ds-fs`): hỏi chủ trang trước (DS-014; design.md §0.3).
@@ -158,7 +150,7 @@ mỗi bài có kết quả kiểm được; mạch chính sạch (§7); không �
 - Không đổi cách gọi giữa chừng. Đổi một từ ở lớp vỏ thì đổi luôn trong bài.
 - Tiếng Anh: thanh trên, chân trang, hero của `roadmap.html` (DS-016, DS-017). Lớp vỏ còn lại và bài: tiếng Việt.
   Từng vùng gồm gì: design.md §0.1.
-- `khối lượng` nêu kèm tên tiếng Anh đúng một lần, ở trang chủ.
+- `khối lượng`: chỉ ghi kèm tiếng Anh một lần, ở trang chủ.
 - Viết tắt và khái niệm khó: giải thích tại chỗ, bằng `title=`, hoặc chip `data-math`; `r-glossary` không thay việc đó.
 
 ## 12. Đóng phiên
