@@ -1,0 +1,91 @@
+/* masters-degree/big-data-storage-processing/css/football-data-platform.css — phần kit chưa có: câu trả lời trên đầu hình, sân cạnh nhau, bảng trận → pha trong popup, tỷ số, dòng dữ liệu thô. */
+.fdp-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: var(--s5) var(--s5); align-items: start; }
+.fdp-duo > * { min-width: 0; }
+.fdp-team { margin: 0 !important; color: var(--ink-3); font-size: 13px; line-height: 1.4; }
+.fdp-say { margin: 2px 0 var(--s2) !important; color: var(--ink); font: 650 var(--fs-lg)/1.3 var(--display); }
+.fdp-say.is-hot { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); }
+.fdp-note { margin: var(--s2) 0 0 !important; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.55; }
+.fdp-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); margin-top: var(--s2); }
+.fdp-hit { cursor: pointer; }
+.fdp-hit .fdp-hit__bg { fill: transparent; transition: fill var(--dur) var(--ease); }
+@media (hover: hover) { .fdp-hit:hover .fdp-hit__bg { fill: color-mix(in srgb, var(--viz-ink) 9%, transparent); } }
+.fdp-hit:focus-visible { outline: none; }
+html:not(.k-pointer) .fdp-hit:focus-visible .fdp-hit__bg { stroke: var(--ring); stroke-width: 2.5; }
+.k-svg .fdp-big { fill: var(--ink); font-size: calc(17px * var(--k-fk, 1)); font-weight: 700; font-variant-numeric: tabular-nums; }
+.k-svg .fdp-big.is-hot { fill: color-mix(in oklab, var(--c2) 72%, var(--ink)); }
+.k-svg .fdp-line { fill: none; stroke: var(--viz-axis); stroke-width: 1.25; stroke-opacity: .75; }
+.k-svg .fdp-grass { fill: var(--viz-card); stroke: var(--viz-axis); stroke-width: 1.25; }
+.k-svg .fdp-yellow { fill: var(--cover-sun); stroke: var(--c4); stroke-width: 1.25; }
+/* Popup: trận bên trái, sân bên phải, các pha ở dưới */
+.fdp-drill { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s3) var(--s4); }
+.fdp-drill > p { grid-column: 1 / -1; margin: 0; }
+.fdp-list { max-height: 330px; margin: 0; padding: 3px; overflow: auto; overscroll-behavior: contain; }
+.fdp-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px var(--s2); width: 100%; padding: 6px var(--s2); border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); font: 500 13px/1.4 var(--sans); text-align: left; cursor: pointer; }
+.fdp-item b { font-variant-numeric: tabular-nums; }
+.fdp-item small { color: var(--ink-3); font-size: 12px; }
+.fdp-item[aria-pressed=true] { background: color-mix(in oklab, var(--accent-2) 18%, var(--surface)); }
+@media (hover: hover) { .fdp-item:not([aria-pressed=true]):hover { background: var(--chip); } }
+@media (pointer: coarse) { .fdp-item { min-height: var(--h-touch); align-content: center; } }
+.fdp-item.is-shot b::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--c2); }
+.fdp-list--tall { max-height: 560px; }
+@media (max-width: 640px) { .fdp-drill { grid-template-columns: minmax(0, 1fr); } .fdp-drill .fdp-list { max-height: 196px; } .fdp-drill > p:first-child, .fdp-first { order: -1; } }
+/* Tỷ số trận phát lại */
+.fdp-score { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-bottom: var(--s2); }
+.fdp-score__n { min-width: 11.5em; color: var(--ink); font: 700 20px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.fdp-light { display: inline-flex; align-items: center; gap: var(--s2); min-width: 15em; padding: 5px var(--s3); border: 1px solid var(--viz-edge); border-radius: var(--r-pill); background: var(--viz-card); color: var(--ink); font: 600 var(--fs-sm)/1.3 var(--sans); }
+.fdp-light::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--viz-mute); }
+.fdp-light[data-s="1"]::before { background: var(--cover-sun); box-shadow: 0 0 0 1px var(--c4); }
+.fdp-light[data-s="2"]::before { background: var(--c2); }
+.fdp-light[data-s="1"] { border-color: var(--c4); }
+.fdp-light[data-s="2"] { border-color: var(--c2); }
+/* Dòng dữ liệu thô: bấm vào dòng nghi sai */
+.fdp-raw { min-width: 460px; margin: 0 !important; }
+.fdp-raw td { color: var(--ink); font: 500 13px/1.45 var(--mono); }
+.fdp-raw tbody tr { cursor: pointer; }
+.fdp-pick { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+@media (pointer: coarse) { .fdp-raw td { height: var(--h-touch); vertical-align: middle; } }
+/* Tắt máy: ba mốc thời gian dưới trục */
+.k-svg .fdp-num { fill: var(--viz-bg); font-size: 11.5px; font-weight: 700; }
+.fdp-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2) var(--s4); margin: var(--s3) 0 0 !important; padding: 0 !important; list-style: none; counter-reset: step; }
+.fdp-steps > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 0 var(--s2); margin: 0 !important; padding: 0; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.45; counter-increment: step; }
+.fdp-steps > li::before { content: counter(step); grid-row: span 2; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; background: var(--ink); color: var(--viz-bg); font: 700 12px/20px var(--sans); text-align: center; }
+.fdp-steps b { color: var(--ink); font-variant-numeric: tabular-nums; }
+/* Đoán và đo: danh sách phép đo bên trái, hình bên phải */
+.fdp-perf { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s4); align-items: start; margin-bottom: var(--s4); }
+.fdp-bets { display: grid; gap: var(--s2); }
+.fdp-bet { display: grid; gap: 1px; width: 100%; padding: var(--s2) var(--s3); border: 1px solid var(--viz-edge); border-radius: var(--r); background: var(--viz-card); color: var(--ink); font: 500 13px/1.45 var(--sans); text-align: left; cursor: pointer; }
+.fdp-bet > b { font-size: var(--fs-sm); }
+.fdp-bet > span { display: grid; grid-template-columns: 3em minmax(0, 1fr); color: var(--ink-2); }
+.fdp-bet i { color: var(--ink-3); font-style: normal; }
+.fdp-bet small { font-size: inherit; }
+.fdp-bet .is-got small { color: color-mix(in oklab, var(--c2) 72%, var(--ink)); font-weight: 650; }
+.fdp-bet[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+@media (hover: hover) { .fdp-bet:not([aria-pressed=true]):hover { border-color: var(--viz-axis); background: var(--chip); } }
+.fdp-perf .fdp-say::first-letter { text-transform: uppercase; }
+.fdp-chips { margin-top: var(--s2); }
+@media (max-width: 640px) { .fdp-perf { grid-template-columns: minmax(0, 1fr); } .fdp-steps { gap: var(--s2); } .fdp-steps > li { grid-template-columns: minmax(0, 1fr); } .fdp-steps > li::before { grid-row: auto; } }
+/* Giữ chỗ cho hình trong lúc tải số, để trang không nhảy: chiều cao hẹp (≤ 640px) và rộng, đo bằng trình duyệt */
+#viz-mess [data-stage]:empty { min-height: 459px; }
+#viz-small-files [data-stage]:empty { min-height: 370px; }
+#viz-architecture [data-stage]:empty { min-height: 536px; }
+#viz-bq1 [data-stage]:empty { min-height: 666px; }
+#viz-bq2 [data-stage]:empty { min-height: 470px; }
+#viz-bq3 [data-stage]:empty { min-height: 622px; }
+#viz-bq4 [data-stage]:empty { min-height: 611px; }
+#viz-bq5 [data-stage]:empty { min-height: 838px; }
+#viz-faults [data-stage]:empty { min-height: 480px; }
+#viz-perf [data-stage]:empty { min-height: 496px; }
+#viz-placement [data-stage]:empty { min-height: 467px; }
+@media (max-width: 640px) {
+  #viz-mess [data-stage]:empty { min-height: 596px; }
+  #viz-small-files [data-stage]:empty { min-height: 592px; }
+  #viz-architecture [data-stage]:empty { min-height: 773px; }
+  #viz-bq1 [data-stage]:empty { min-height: 1197px; }
+  #viz-bq2 [data-stage]:empty { min-height: 541px; }
+  #viz-bq3 [data-stage]:empty { min-height: 793px; }
+  #viz-bq4 [data-stage]:empty { min-height: 1091px; }
+  #viz-bq5 [data-stage]:empty { min-height: 1312px; }
+  #viz-faults [data-stage]:empty { min-height: 707px; }
+  #viz-perf [data-stage]:empty { min-height: 1010px; }
+  #viz-placement [data-stage]:empty { min-height: 871px; }
+}

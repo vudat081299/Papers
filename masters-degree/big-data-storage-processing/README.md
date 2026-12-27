@@ -10,6 +10,8 @@ Mọi thứ của môn Lưu trữ và xử lý dữ liệu lớn (IT4043E): ghi 
 
 Nền tảng dữ liệu trả lời năm câu hỏi của ban huấn luyện bóng đá, từ 13,9 triệu sự kiện trận đấu.
 
+**Đọc trước:** [trang kể cả đồ án](https://vudat081299.github.io/Papers/masters-degree/big-data-storage-processing/football-data-platform.html), từ chọn câu hỏi tới dựng cụm, lỗi dữ liệu, kết quả, thử làm hỏng và dashboard.
+
 | Bạn cần | Mở |
 |---|---|
 | Hiểu cả đồ án, ai làm gì, lịch từng tuần | [`project/PLAN.md`](project/PLAN.md) |
