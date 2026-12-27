@@ -58,7 +58,9 @@ Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán
 2. iPhone quay video, ghi giờ của từng khung hình.
 3. Sau buổi: khớp giờ hai máy bằng tiếng vỗ tay, tìm đỉnh vung, gọi tên cú, tìm chỗ đứng trên sân.
 4. Bạn xem lại từng cú, bấm Vào, Lưới, Ngoài hoặc Không rõ.
-5. App trả lời câu hỏi, kèm số cú. Chưa đủ dữ liệu thì nói “chưa rõ”.
+5. App trả lời câu hỏi, kèm số cú. Chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú, để không kết luận sai do xem lại nhiều lần.
+
+Khi máy đoán sai thì sửa được: đặt giờ khớp bằng tay, đổi tay cầm vợt của một buổi, chỉ lại người chơi, sửa loại cú, thêm hoặc bỏ cú.
 
 Mọi việc chạy trên máy của bạn, không cần mạng, không gửi video đi đâu.
 
@@ -103,20 +105,21 @@ Ba lượt soi độc lập: thống kê, hai app, và phần dạy model. Nhữ
 
 ## Chưa kiểm được
 
-- **Build bằng Xcode và chạy trên iPhone, Watch thật.** Ở đây không có Mac. Có thể còn vài lỗi biên dịch hoặc chỗ bố cục phải chỉnh.
+- **Chưa ai chạy app trên iPhone và Watch thật.** Máy giả lập không có camera, không có cảm biến, không nối Watch với iPhone được như ngoài sân.
 - Watch ghi 15 phút liền khi tắt màn hình có đủ 99% số mẫu không; pin tụt bao nhiêu.
-- iPhone quay hai giờ: nhiệt, dung lượng, tiếng và hình có lệch dần không.
+- iPhone quay hai giờ: nhiệt, dung lượng, tiếng và hình có lệch dần không; cuộc gọi đến giữa lúc quay.
+- Stop trên iPhone có tới Watch khi màn hình Watch tắt không; file có về đủ khi app iPhone đang đóng không.
 - Độ đúng khi tìm người trên sân thật; độ đúng khi tìm cú, gọi tên cú bằng Apple Watch.
-- Core ML trên máy có ra cùng kết quả với PyTorch không.
+- Người chơi có chịu ghi kết quả từng cú không. Không ghi thì không có câu trả lời nào về cú hỏng.
 
 ## Việc của bạn, theo thứ tự
 
-1. Mở trên Mac theo mục Cài app của `README.md`. Bấm Cmd-U, rồi Run. Có lỗi thì chép nguyên dòng lỗi lại đây.
+1. Cài app theo mục Cài app của `README.md`.
 2. Ở nhà: Watch ghi 15 phút, tắt màn hình, gửi sang iPhone. Xem số mẫu và khoảng trống app báo.
-3. Trên sân: một buổi 20 phút, vỗ tay đầu, giữa, cuối. Xem chỗ đứng trên bản đồ có đúng không.
-4. Đánh 10 cú thuận rồi 10 cú trái, xem app gọi tên. Phần lớn bị đổi chỗ cho nhau: kiểm mục Tay cầm vợt trong Cài đặt trước; đúng tay rồi mà vẫn đổi chỗ thì báo tôi, đó là dấu của cảm biến.
-5. Sửa nhãn những cú app gọi sai, nhất là vô lê và cú cắt. Được vài buổi thì chép thư mục phiên sang Mac và dạy thêm theo `analysis/README.md`.
-6. Ghi kết quả từng cú. Đủ khoảng 240 cú thuận tay thì app mới trả lời “tôi hỏng khi nào”.
+3. Trên sân, phép thử quyết định: đeo ở tay cầm vợt, đánh 10 cú thuận rồi 10 cú trái. **Đúng từ 18 trên 20 thì đi tiếp.** Dưới mức ấy thì dừng, gửi thư mục phiên ra máy tính xem; model chưa hợp Apple Watch.
+4. Một buổi 20 phút có quay, vỗ tay đầu, giữa, cuối. Xem chỗ đứng trên bản đồ có đúng không.
+5. Đạt thì thử thêm khoảng 8 người, ít nhất 2 người thuận trái. Sửa nhãn cú gọi sai, nhất là vô-lê và cú cắt, rồi dạy thêm theo `analysis/README.md`.
+6. Ghi kết quả từng cú thuận tay. Câu “tôi hỏng khi nào” cần 240 cú dùng được. Trừ cú không rõ kết quả, không rõ chỗ đứng, thực tế phải ghi chừng 600 cú. Buổi nào ghi chưa tới 80% số cú thì không được tính.
 
 ## Nguồn dữ liệu
 

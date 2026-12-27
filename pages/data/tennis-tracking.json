@@ -44,9 +44,25 @@
     "**Bản đầu trả lời What**: đánh cú gì, lúc nào, đứng ở đâu. Thêm nút ghi *vào / lưới / ngoài* thì mới tới được Why và How.",
     "**Cách làm**: Watch tìm ra cú, video tìm ra người và chỗ đứng, người chơi bấm kết quả, thống kê trả lời câu hỏi.",
     "**Không cần máy chủ.** Hệ thống có ba máy: Watch ghi chuyển động, iPhone quay và xử lý, Mac dùng để dạy model.",
-    "**Chỉ phải tự dạy một model**: nhận loại cú từ cổ tay. Tìm người và dáng người đã có sẵn trong iPhone.",
+    "**Chỉ phải tự dạy phần nhận loại cú** từ cổ tay. Tìm người và dáng người đã có sẵn trong iPhone.",
     "**Chưa hứa** đường vợt 3D, tốc độ đầu vợt hay thời điểm chạm bóng chính xác từng khung hình.",
     "**Việc đầu tiên** chưa cần app: quay một buổi, ghi tay từng cú thuận tay để thử câu hỏi. Kế đó mới là app Watch."
+   ]
+  },
+  {
+   "type": "callout",
+   "kind": "tip",
+   "title": "What exists today",
+   "blocks": [
+    {
+     "type": "ul",
+     "items": [
+      "**Đã có**: app iPhone, app Watch, phần phân tích và hai model loại cú, một cho tay cầm vợt, một cho tay kia. Hai app build được bằng Xcode và chạy trên máy giả lập.",
+      "**Điểm của model trong app**, chấm trên người chưa gặp, trong 368 phút đánh thật của 10 người: thuận tay 0.96, trái tay 0.95, giao bóng và đập 0.97, vô-lê 0.68–0.74 ([[F1 Score]]). Đeo tay kia: 0.86, 0.94, 0.88, và không nhận được vô-lê.",
+      "**Chưa có**: chưa ai chạy app trên iPhone và Watch thật, chưa ra sân buổi nào. Model dạy bằng cảm biến khác, chưa thử trên Apple Watch.",
+      "Các mục dưới kể cách nghĩ và các phép thử **trước khi** làm app, nên số ở đó là của bản thử, không phải của model trong app."
+     ]
+    }
    ]
   },
   {

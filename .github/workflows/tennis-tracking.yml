@@ -101,17 +101,17 @@ jobs:
         with:
           name: demo
           path: code/tennis-tracking/demo
-      - name: Build for the simulators
+      - name: Build for the simulator
+        timeout-minutes: 12
         run: |
           brew install -q xcodegen && cd app && xcodegen -q
           id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone 1")][-1])')
-          watch=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print([x["udid"] for k in sorted(d) if "watchOS" in k for x in d[k] if "Ultra" not in x["name"]][-1])')
-          echo "PHONE=$id" >> "$GITHUB_ENV"; echo "WATCH=$watch" >> "$GITHUB_ENV"
-          (xcrun simctl boot "$id"; xcrun simctl boot "$watch") &
+          echo "PHONE=$id" >> "$GITHUB_ENV"
           xcodebuild -project TennisTracking.xcodeproj -scheme TennisTracking -destination "id=$id" -derivedDataPath build \
             CODE_SIGN_IDENTITY=- build-for-testing > sim.log 2>&1 || { grep error: sim.log; tail -40 sim.log; exit 1; }
           find build/Build/Products -maxdepth 2 -name "*.app"
       - name: Analyse a rendered session with the real app code
+        timeout-minutes: 15
         run: |
           cd app
           TEST_RUNNER_TENNIS_DEMO=$(ls -d "$PWD"/../demo/video/*) xcodebuild -project TennisTracking.xcodeproj -scheme TennisTracking \
@@ -121,6 +121,7 @@ jobs:
           [ $ok = 1 ]
       - name: Walk through the iPhone app
         if: always()
+        timeout-minutes: 15
         run: |
           cd app && mkdir -p shots
           xcrun simctl install "$PHONE" build/Build/Products/Debug-iphonesimulator/TennisTracking.app
@@ -131,16 +132,6 @@ jobs:
             -only-testing:TennisTrackingUITests > ui.log 2>&1 && ok=1 || ok=0
           grep -E "WALK|error:|Executed" ui.log | sort -u | head -40
           [ $ok = 1 ]
-      - name: Open the Watch app
-        if: always()
-        run: |
-          cd app && mkdir -p shots
-          xcrun simctl bootstatus "$WATCH" -b > /dev/null
-          xcrun simctl install "$WATCH" "$(find build/Build/Products -maxdepth 2 -path "*watchsimulator*" -name "*.app" | head -1)"
-          xcrun simctl launch "$WATCH" com.example.tennistracking.watchkitapp
-          sleep 25
-          xcrun simctl io "$WATCH" screenshot shots/watch.png
-          xcrun simctl spawn "$WATCH" launchctl list | grep tennistracking
       - name: Pictures, small, in the log
         if: always()
         run: |
@@ -152,7 +143,52 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: simulators
+          name: iphone-simulator
+          path: |
+            code/tennis-tracking/app/*.log
+            code/tennis-tracking/app/shots
+
+  watch-simulator:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
+      - name: Get the code
+        working-directory: .
+        run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
+          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+      - name: Build the Watch app
+        timeout-minutes: 12
+        run: |
+          brew install -q xcodegen && cd app && xcodegen -q
+          xcodebuild -project TennisTracking.xcodeproj -target TennisTrackingWatch -sdk watchsimulator -configuration Debug \
+            SYMROOT="$PWD/build" CODE_SIGN_IDENTITY=- ARCHS=arm64 build > watch.log 2>&1 || { grep error: watch.log; tail -40 watch.log; exit 1; }
+          find build -maxdepth 2 -name "*.app"
+      - name: Open the Watch app
+        timeout-minutes: 12
+        run: |
+          cd app && mkdir -p shots
+          watch=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print([x["udid"] for k in sorted(d) if "watchOS" in k for x in d[k] if "Ultra" not in x["name"]][-1])')
+          xcrun simctl boot "$watch"
+          xcrun simctl bootstatus "$watch" > /dev/null
+          xcrun simctl install "$watch" "$(find build -maxdepth 2 -name "*.app" | head -1)"
+          xcrun simctl launch "$watch" com.example.tennistracking.watchkitapp
+          sleep 25
+          xcrun simctl io "$watch" screenshot shots/watch.png
+          xcrun simctl spawn "$watch" launchctl list | grep tennistracking
+      - name: Pictures, small, in the log
+        if: always()
+        run: |
+          cd app/shots
+          for f in *.png; do
+            sips -Z 760 -s format jpeg -s formatOptions 40 "$f" --out "${f%.png}.jpg" > /dev/null
+            echo "SHOT ${f%.png} $(base64 -i "${f%.png}.jpg" | tr -d '\n')"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: watch-simulator
           path: |
             code/tennis-tracking/app/*.log
             code/tennis-tracking/app/shots
