@@ -1,0 +1,1157 @@
+{
+  "format": "kit-content/1",
+  "blocks": [
+    {
+      "type": "hero",
+      "id": "top",
+      "eyebrow": [
+        "Communication",
+        "Practical guide"
+      ],
+      "title": "Structured Speaking",
+      "vi": "Nói có cấu trúc: chọn khung theo việc bạn muốn người nghe làm",
+      "lead": "PREP, SCQA, STAR, SBI, NVC… cùng trả lời một câu hỏi: **người nghe cần biết gì trước, để phần còn lại có nghĩa?**",
+      "meta": {
+        "readtime": true,
+        "items": [
+          "21 khung, 7 nhóm tình huống"
+        ]
+      }
+    },
+    {
+      "type": "tldr",
+      "big": "Trước khi mở miệng, hỏi: **“Nói xong, tôi muốn người kia làm gì?”** Câu trả lời chọn nhóm, nhóm chọn khung.",
+      "items": [
+        "**Bảy mục tiêu:** hiểu ý tôi, chọn một cách làm, bỏ tiền hoặc công, hình dung chuyện đã qua, đổi hành vi, hạ căng thẳng, giúp một việc.",
+        "**Một bộ xương:** mọi khung đều gồm Neo → Căng → Lối ra, chỉ khác tên gọi và thứ tự.",
+        "**Khung là mục lục, không phải kịch bản:** nó định thứ tự thả thông tin, không định từ ngữ."
+      ]
+    },
+    {
+      "type": "section",
+      "id": "chon-khung",
+      "title": "Pick a frame in ten seconds",
+      "toc": "Pick a frame",
+      "blocks": [
+        "Chọn mục tiêu của bạn. Hình chỉ ra khung nên dùng, khung dự phòng, và cho bạn soạn nháp ngay ở dưới.",
+        {
+          "type": "viz",
+          "id": "viz-frame-picker",
+          "title": "Frame picker and draft",
+          "goal": "Từ mục tiêu ra khung, rồi điền từng phần để thấy mình đang bỏ trống chỗ nào.",
+          "texts": {
+            "empty": "Bản nháp hiện ở đây khi bạn điền ít nhất một ô.",
+            "error": "Không tải được dữ liệu của các khung. Tải lại trang để thử lần nữa.",
+            "missing": "Còn trống:",
+            "full": "Đủ mọi phần.",
+            "main": "Khung chính",
+            "backup": "Khung dự phòng"
+          },
+          "caption": "Chữ mờ trong ô là ví dụ, không vào bản nháp. **Để ý:** ô khó điền nhất thường là phần người nghe cần nhất. Nháp không được lưu; tải lại trang là mất.",
+          "alt": [
+            "Mục tiêu và khung tương ứng (khung chính đứng trước):",
+            {
+              "type": "ul",
+              "items": [
+                "Hiểu điều tôi nghĩ: PREP.",
+                "Chọn một cách làm: Vấn đề – Giải pháp – Lợi ích, SCQA, Situation – Options – Recommendation.",
+                "Bỏ tiền, thời gian, uy tín: BLUF / Kim tự tháp, BAB — Before / After / Bridge.",
+                "Hình dung chuyện đã qua: STAR.",
+                "Đổi hành vi, không tự ái: SBI, COIN.",
+                "Hạ căng thẳng: NVC — Giao tiếp phi bạo lực, DESC.",
+                "Giúp tôi một việc: Context – Ask – Rationale."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "vi-sao",
+      "title": "Why the order matters",
+      "toc": "Why order matters",
+      "blocks": [
+        {
+          "type": "callout",
+          "kind": "warn",
+          "title": "Pitfall · \"Nói có cấu trúc là nói cứng nhắc, như đọc công thức\"",
+          "blocks": [
+            "Khung chỉ quy định **thứ tự thả thông tin**, không quy định từ ngữ. Người nghe như robot là người đọc thuộc một bản mẫu, không phải người biết mình cần nói kết luận trước hay sau."
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "hook",
+          "toc": "The coat hook",
+          "text": "The coat hook"
+        },
+        "Người nghe cần **một cái móc** trước khi bạn đưa **áo**. Móc là câu cho biết thông tin sắp tới thuộc về chuyện gì: một kết luận, một bối cảnh, một đối tượng. Áo là chi tiết: số liệu, lý do, ví dụ.",
+        "Đưa áo trước khi có móc thì áo rơi xuống sàn: người ta nghe từng chi tiết mà không biết cất vào đâu.",
+        {
+          "type": "callout",
+          "kind": "analogy",
+          "title": "Analogy",
+          "blocks": [
+            "**Chỗ ví von không khớp:** cái móc đứng yên, còn người nghe vừa nghe vừa xếp. Bạn không đưa móc thì họ tự đoán ra một cái rồi treo mọi thứ vào đó. Vì vậy thứ tự sai không chỉ làm họ hiểu chậm, nó làm họ hiểu **lệch**."
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "four-chunks",
+          "toc": "About four chunks",
+          "text": "About four chunks"
+        },
+        "Khi không kịp nhẩm lại hay gộp nhóm, bộ nhớ làm việc của người lớn giữ được khoảng **ba tới năm mảnh** thông tin, trung bình bốn[^cowan]. Sáu ý rời nhau là quá tải: người nghe vừa phải giữ sáu mảnh, vừa phải đoán chúng ghép thành hình gì.",
+        "Khung giảm tải bằng cách **gộp mảnh thành cụm**. Nói trước “có ba lý do” là bạn đưa sẵn ba ngăn để họ xếp vào.",
+        {
+          "type": "h3",
+          "id": "two-orders",
+          "toc": "Two orders",
+          "text": "Same content, two orders"
+        },
+        "Sếp hỏi trong họp: “Có nên hoãn release không?”",
+        {
+          "type": "compare",
+          "items": [
+            {
+              "kind": "bad",
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Order of discovery"
+                },
+                "“Hôm qua em chạy lại bộ test thanh toán, thấy 3 ca hỏng. Em đào vào thì phát hiện cái refactor tuần trước đổi kiểu trả về. Bên QA cũng báo màn hình giỏ hàng lag. Với lại tuần này có 2 bạn nghỉ phép. Nên là… chắc mình nên hoãn ạ.”",
+                "Người nghe giữ bốn mảnh rời tới tận câu cuối mới biết chúng dùng để làm gì. Có người đã bắt đầu bàn chuyện lag."
+              ]
+            },
+            {
+              "kind": "good",
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Order the listener needs"
+                },
+                "“Em đề xuất **hoãn một tuần**. Ba lý do: **một**, luồng thanh toán đang hỏng 3 ca test do refactor tuần trước; **hai**, QA còn một lỗi lag chưa rõ nguyên nhân; **ba**, tuần này thiếu 2 người nên vá gấp sẽ rủi ro. Nếu anh muốn giữ lịch, em cần thêm một người vào luồng thanh toán từ mai.”",
+                "Móc ở câu đầu, ba mảnh rơi đúng ngăn. Câu cuối cho người nghe một lối ra khác."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "bo-xuong",
+      "title": "The shared skeleton: anchor, tension, way out",
+      "toc": "Shared skeleton",
+      "blocks": [
+        "Hai mươi mốt khung là hai mươi mốt cách gọi tên cùng ba mảnh.",
+        {
+          "type": "flow",
+          "arrows": true,
+          "items": [
+            {
+              "title": "Neo",
+              "text": "Điểm người nghe đứng cùng bạn: bối cảnh ai cũng công nhận, một quan sát không cãi được, hoặc chính kết luận của bạn."
+            },
+            {
+              "title": "Căng",
+              "text": "Cái làm phần Neo chưa đủ: vấn đề, biến cố, lý do, tác động, cảm xúc. Thiếu nó thì không ai thấy cần nghe tiếp."
+            },
+            {
+              "title": "Lối ra",
+              "text": "Thứ bạn muốn họ mang đi: giải pháp, đề xuất, yêu cầu, bài học. Thiếu nó thì họ hiểu xong rồi ngồi im."
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "two-differences",
+          "toc": "Two differences",
+          "text": "Frames differ in only two ways"
+        },
+        {
+          "type": "compare",
+          "items": [
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "Conclusion first or last"
+                },
+                "**Trước** (BLUF, PREP): người nghe đã muốn nghe, chỉ thiếu thời gian. Sếp bận, email, họp 15 phút.",
+                "**Sau** (SCQA, AIDA, Pixar, PAS): người nghe chưa muốn nghe, phải tạo chỗ ngứa trước rồi mới gãi.",
+                "Đặt nhầm thì email nội bộ nghe như quảng cáo, còn bài pitch thì rơi vào im lặng."
+              ]
+            },
+            {
+              "blocks": [
+                {
+                  "type": "h4",
+                  "text": "What drives the tension"
+                },
+                "**Lý lẽ** (PREP, SCQA, BLUF): bất đồng về dữ kiện.",
+                "**Sự việc quan sát được** (SBI, NVC, STAR): bất đồng về chuyện đã xảy ra, và bạn cần người kia không phòng thủ.",
+                "**Hậu quả, cảm xúc** (PAS, AIDA, DESC): người nghe biết sự thật nhưng chưa thấy nó quan trọng."
+              ]
+            }
+          ]
+        },
+        {
+          "type": "h3",
+          "id": "all-frames",
+          "toc": "All 21 frames",
+          "text": "All 21 frames in three columns"
+        },
+        {
+          "type": "table",
+          "sort": true,
+          "filter": "Filter frames…",
+          "num": [
+            4
+          ],
+          "variants": [
+            "stack"
+          ],
+          "head": [
+            "Frame",
+            "Neo",
+            "Căng",
+            "Lối ra",
+            "Group"
+          ],
+          "rows": [
+            [
+              "**Ai – Như thế nào – Rồi làm sao**",
+              "Ai / cái gì",
+              "Như thế nào",
+              "Rồi làm sao",
+              {
+                "text": "1",
+                "value": "1"
+              }
+            ],
+            [
+              "**PREP**",
+              "Point",
+              "Reason + Example",
+              "Point (chốt lại)",
+              {
+                "text": "1",
+                "value": "1"
+              }
+            ],
+            [
+              "**What – So What – Now What**",
+              "What",
+              "So What",
+              "Now What",
+              {
+                "text": "1",
+                "value": "1"
+              }
+            ],
+            [
+              "**Vấn đề – Giải pháp – Lợi ích**",
+              "hiện trạng (ngầm)",
+              "Vấn đề",
+              "Giải pháp + Lợi ích",
+              {
+                "text": "2",
+                "value": "2"
+              }
+            ],
+            [
+              "**SCQA**",
+              "Situation",
+              "Complication + Question",
+              "Answer",
+              {
+                "text": "2",
+                "value": "2"
+              }
+            ],
+            [
+              "**Situation – Options – Recommendation**",
+              "Situation",
+              "Options (đánh đổi)",
+              "Recommendation",
+              {
+                "text": "2",
+                "value": "2"
+              }
+            ],
+            [
+              "**PAS**",
+              "Problem (kiêm luôn Neo)",
+              "Agitate",
+              "Solve",
+              {
+                "text": "2",
+                "value": "2"
+              }
+            ],
+            [
+              "**BLUF / Kim tự tháp**",
+              "Kết luận",
+              "Các lý do gộp nhóm",
+              "nằm ở Neo",
+              {
+                "text": "3",
+                "value": "3"
+              }
+            ],
+            [
+              "**AIDA**",
+              "Attention",
+              "Interest + Desire",
+              "Action",
+              {
+                "text": "3",
+                "value": "3"
+              }
+            ],
+            [
+              "**BAB**",
+              "Before",
+              "khoảng cách Before→After",
+              "After + Bridge",
+              {
+                "text": "3",
+                "value": "3"
+              }
+            ],
+            [
+              "**Monroe**",
+              "Attention",
+              "Need",
+              "Satisfaction + Visualization + Action",
+              {
+                "text": "3",
+                "value": "3"
+              }
+            ],
+            [
+              "**STAR**",
+              "Situation",
+              "Task",
+              "Action + Result",
+              {
+                "text": "4",
+                "value": "4"
+              }
+            ],
+            [
+              "**Context – Conflict – Resolution**",
+              "Context",
+              "Conflict",
+              "Resolution",
+              {
+                "text": "4",
+                "value": "4"
+              }
+            ],
+            [
+              "**Pixar**",
+              "Ngày xưa… Mỗi ngày…",
+              "Cho đến một hôm… Vì thế mà… Vì thế mà…",
+              "Cuối cùng thì…",
+              {
+                "text": "4",
+                "value": "4"
+              }
+            ],
+            [
+              "**SBI**",
+              "Situation",
+              "Behavior",
+              "Impact",
+              {
+                "text": "5",
+                "value": "5"
+              }
+            ],
+            [
+              "**COIN**",
+              "Context",
+              "Observation + Impact",
+              "Next steps",
+              {
+                "text": "5",
+                "value": "5"
+              }
+            ],
+            [
+              "**Start / Stop / Continue**",
+              "kỳ vừa rồi (ngầm)",
+              "Stop",
+              "Start + Continue",
+              {
+                "text": "5",
+                "value": "5"
+              }
+            ],
+            [
+              "**I like / I wish / What if**",
+              "I like",
+              "I wish",
+              "What if",
+              {
+                "text": "5",
+                "value": "5"
+              }
+            ],
+            [
+              "**NVC**",
+              "Observation",
+              "Feeling + Need",
+              "Request",
+              {
+                "text": "6",
+                "value": "6"
+              }
+            ],
+            [
+              "**DESC**",
+              "Describe",
+              "Express",
+              "Specify + Consequences",
+              {
+                "text": "6",
+                "value": "6"
+              }
+            ],
+            [
+              "**Context – Ask – Rationale**",
+              "Context",
+              "Rationale (lý do gấp)",
+              "Ask",
+              {
+                "text": "7",
+                "value": "7"
+              }
+            ]
+          ],
+          "caption": "“Ngầm” là mảnh có mặt nhưng không thành một câu riêng, vì người nghe đã đứng sẵn ở đó."
+        },
+        {
+          "type": "details",
+          "summary": "Năm khung không nói ra đủ ba mảnh",
+          "blocks": [
+            {
+              "type": "ul",
+              "items": [
+                "**Vấn đề – Giải pháp – Lợi ích** và **Start / Stop / Continue** để Neo ngầm.",
+                "**PAS** dùng một câu làm cả Neo lẫn Căng.",
+                "**BAB** để Căng nằm trong khoảng cách giữa Before và After.",
+                "**BLUF** nói Lối ra ngay câu đầu, nên cuối bài không còn gì phải nói."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "bay-nhom",
+      "title": "Seven groups in detail",
+      "toc": "Seven groups",
+      "blocks": [
+        "Mở nhóm bạn đang cần, không cần đọc hết một lượt. Bốn lúc khung phản tác dụng nằm ở [mục cuối](#gioi-han).",
+        {
+          "type": "entry",
+          "id": "group-1",
+          "no": "1",
+          "title": "State an opinion",
+          "alt": "trình bày quan điểm: “bạn nghĩ sao?”",
+          "blocks": [
+            {
+              "type": "p",
+              "class": "k-lead",
+              "text": "**Point** → Reason → Example → **Point**"
+            }
+          ],
+          "slots": [
+            [
+              "Khi nào",
+              "Được hỏi ý kiến trong họp, đánh giá một lựa chọn, nhận xét một đề xuất. Người hỏi muốn biết *bạn nghiêng về đâu*, không muốn nghe toàn cảnh."
+            ],
+            [
+              "Nói thử",
+              "“Nên tách module thanh toán ra khỏi app chính **(Point)** vì mỗi lần sửa nó bắt cả team chờ build lại 12 phút **(Reason)**. Sprint trước có 3 hotfix, cả nhóm mất gần 4 tiếng công chỉ để chờ **(Example)**. Nên em đề xuất tách trước khi thêm tính năng mới **(Point)**.”"
+            ],
+            [
+              "Lỗi hay gặp",
+              "Kể hết lý do rồi mới kết luận. Suốt lúc đó người nghe không biết bạn đang bênh hay chống."
+            ]
+          ],
+          "more": {
+            "summary": "Biến thể, khi nào đừng dùng",
+            "slots": [
+              [
+                "Biến thể",
+                [
+                  {
+                    "type": "ul",
+                    "items": [
+                      "**Ai – Như thế nào – Rồi làm sao:** nói về một người hoặc một thứ cụ thể. “Bạn này có năng lực nhưng trình bày còn yếu, nên cần kèm phần thuyết trình.”",
+                      "**OREO** (Opinion – Reason – Example – Opinion): PREP đổi tên, khi cần nói rõ đây là quan điểm riêng.",
+                      "**What – So What – Now What:** rút bài học sau một sự việc."
+                    ]
+                  }
+                ]
+              ],
+              [
+                "Đừng dùng",
+                "Người hỏi chỉ cần có hoặc không. Trả lời rồi dừng; muốn lý do thì họ sẽ hỏi."
+              ]
+            ]
+          }
+        },
+        {
+          "type": "entry",
+          "id": "group-2",
+          "no": "2",
+          "title": "Solve a problem",
+          "alt": "đưa ra một cách làm",
+          "blocks": [
+            {
+              "type": "p",
+              "class": "k-lead",
+              "text": "Situation → **Complication** → Question → **Answer**"
+            }
+          ],
+          "slots": [
+            [
+              "Khi nào",
+              "Có gì đó hỏng, và người nghe đang chờ bạn xử, hoặc chưa biết là nó hỏng."
+            ],
+            [
+              "Nói thử",
+              "“Crash rate của mình giữ dưới 0.5% suốt sáu tháng **(S)**. Từ bản 3.2 nó vọt lên 2.1% **(C)**. Vì sao? **(Q)** Ba nguyên nhân, và cái lớn nhất chiếm 70% số crash là… **(A)**”"
+            ],
+            [
+              "Chọn khung",
+              [
+                "Hỏi: người nghe *đã* biết có vấn đề chưa?",
+                {
+                  "type": "ul",
+                  "items": [
+                    "**Đã biết, chờ cách xử:** Vấn đề – Giải pháp – Lợi ích.",
+                    "**Chưa biết:** SCQA. Neo vào bối cảnh ai cũng công nhận rồi mới phá nó.",
+                    "**Biết, và phải tự quyết:** Situation – Options – Recommendation, có ít nhất hai phương án kèm đánh đổi.",
+                    "**Biết, nhưng chưa thấy quan trọng:** PAS, nói rõ hậu quả nếu không xử."
+                  ]
+                }
+              ]
+            ],
+            [
+              "Lỗi hay gặp",
+              "Nhảy vào giải pháp khi người nghe chưa đồng ý là *có* vấn đề. Họ phản biện giải pháp, còn bạn tưởng họ bảo thủ."
+            ]
+          ],
+          "more": {
+            "summary": "PAS: ranh giới giữa thuyết phục và doạ",
+            "blocks": [
+              "Nói sâu vào hậu quả là hợp lệ khi hậu quả có thật và người nghe đang đánh giá thấp nó. Phép thử: bạn có sẵn sàng cho họ xem con số bạn dựa vào không."
+            ]
+          }
+        },
+        {
+          "type": "entry",
+          "id": "group-3",
+          "no": "3",
+          "title": "Persuade",
+          "alt": "thuyết phục người phải bỏ ra thứ gì đó",
+          "blocks": [
+            {
+              "type": "p",
+              "class": "k-lead",
+              "text": "**Kết luận** → lý do 1 · lý do 2 · lý do 3"
+            }
+          ],
+          "slots": [
+            [
+              "Khi nào",
+              "Kết quả của cuộc nói chuyện là người kia phải chi tiền, chi thời gian, hoặc đặt uy tín vào việc bạn đề xuất."
+            ],
+            [
+              "Nói thử",
+              "“**Đề xuất: hoãn release một tuần.** Ba lý do: một, luồng thanh toán đang hỏng; hai, còn một lỗi lag chưa rõ nguyên nhân; ba, tuần này thiếu hai người. Chi tiết từng mục ở dưới.”"
+            ],
+            [
+              "Chọn khung",
+              "**BLUF** khi người nghe *đã* muốn nghe và chỉ thiếu thời gian. **AIDA** khi họ *chưa* muốn nghe và bạn phải giành sự chú ý. Viết email xin duyệt kiểu AIDA thì sếp thấy như bị bán hàng."
+            ],
+            [
+              "Lỗi hay gặp",
+              "Kết thúc mà không có lời kêu gọi cụ thể. “Mong anh cân nhắc” không phải một hành động; “Anh duyệt giúp em trước thứ Sáu” mới là."
+            ]
+          ],
+          "more": {
+            "summary": "BAB và Monroe",
+            "slots": [
+              [
+                "BAB",
+                "Hiện trạng khó chịu rõ rệt và bạn có cách làm nó dễ chịu: tả Before đủ thật để người nghe gật đầu, vẽ After, rồi nói ý tưởng của bạn là cây cầu."
+              ],
+              [
+                "Monroe",
+                "Trình tự năm bước cho một bài nói dài: Attention → Need → Satisfaction → Visualization → Action[^monroe]."
+              ]
+            ]
+          }
+        },
+        {
+          "type": "entry",
+          "id": "group-4",
+          "no": "4",
+          "title": "Tell a story",
+          "alt": "kể lại một việc đã xảy ra",
+          "blocks": [
+            {
+              "type": "p",
+              "class": "k-lead",
+              "text": "Situation → Task → **Action** → **Result**"
+            }
+          ],
+          "slots": [
+            [
+              "Khi nào",
+              "Phỏng vấn (“kể một lần bạn…”), báo cáo thành tích, postmortem, kể lại sự cố cho người vắng mặt."
+            ],
+            [
+              "Nói thử",
+              "“Bản 3.2 crash 2.1%, hơn bốn lần bình thường **(S)**. Em nhận việc tìm nguyên nhân trong 24 tiếng **(T)**. Em lọc crash log theo phiên bản OS, khoanh được 70% rơi vào iOS 18, dựng lại ca lỗi ở luồng thanh toán, rồi đẩy bản vá kèm test hồi quy **(A)**. Crash rate về 0.4% sau hai ngày, và bộ test đó giờ nằm trong CI **(R)**.”"
+            ],
+            [
+              "Dồn vào Action",
+              "Người nghe muốn biết *bạn* đã làm gì. Một cách chia cho câu chuyện 90 giây: 15 giây S và T, 50 giây A, 25 giây R."
+            ],
+            [
+              "Lỗi hay gặp",
+              "Kể bằng “chúng em” trong buổi phỏng vấn. Người nghe đang đánh giá bạn, không đánh giá nhóm cũ của bạn."
+            ]
+          ],
+          "more": {
+            "summary": "And / But / Therefore, và Pixar",
+            "slots": [
+              [
+                "And / But / Therefore",
+                "Mẹo sửa nhịp, dùng được cho mọi khung trong nhóm: nối sự kiện bằng “**nhưng**… **cho nên**…” thay vì “và rồi… và rồi…”. Toàn “và rồi” thì câu chuyện phẳng vì không có mâu thuẫn."
+              ],
+              [
+                "Pixar",
+                "“Ngày xưa… Mỗi ngày… Cho đến một hôm… Vì thế mà… Vì thế mà… Cuối cùng thì…” Hợp mở đầu một bài nói, không hợp báo cáo sự cố."
+              ]
+            ]
+          }
+        },
+        {
+          "type": "entry",
+          "id": "group-5",
+          "no": "5",
+          "title": "Give feedback",
+          "alt": "góp ý mà người kia không phòng thủ",
+          "blocks": [
+            {
+              "type": "p",
+              "class": "k-lead",
+              "text": "Situation → **Behavior** → Impact"
+            }
+          ],
+          "slots": [
+            [
+              "Khi nào",
+              "Góp ý cho đồng nghiệp, nhận xét định kỳ, retro."
+            ],
+            [
+              "Nói thử",
+              "“Trong buổi họp với khách sáng nay **(S)**, mình thấy bạn ngắt lời anh ấy ba lần khi anh đang nêu yêu cầu **(B)**; sau đó anh ấy nói ngắn hẳn lại và mình mất một phần thông tin về phạm vi dự án **(I)**.”"
+            ],
+            [
+              "Cốt lõi",
+              "Tách **hành vi** khỏi **con người**. “Bạn ngắt lời khách ba lần” đếm được và sửa được. “Bạn thiếu tôn trọng” là kết luận về con người, và cuộc nói chuyện sẽ chuyển sang bàn chuyện ấy."
+            ],
+            [
+              "Lỗi hay gặp",
+              "Nói chung chung “dạo này bạn hay…”. Không có tình huống cụ thể thì người nghe không nhớ bạn nói lúc nào, và phản xạ đầu tiên là chối."
+            ]
+          ],
+          "more": {
+            "summary": "Khung khác, và chuyện “bánh mì kẹp”",
+            "slots": [
+              [
+                "Khung khác",
+                [
+                  {
+                    "type": "ul",
+                    "items": [
+                      "**COIN:** SBI cộng bước tiếp theo, khi bạn kèm hướng sửa.",
+                      "**Start / Stop / Continue:** gọn cho retro và đánh giá định kỳ.",
+                      "**I like / I wish / What if:** nhẹ nhất, cho bản thiết kế hoặc ý tưởng chưa chín."
+                    ]
+                  }
+                ]
+              ],
+              [
+                "Khen – chê – khen",
+                "Người phê phán cho rằng nghe quen thì mọi lời khen đều thành màn dạo đầu, và cả hai vế mất giá. Người ủng hộ cho rằng nó giữ thể diện. Bằng chứng thực nghiệm chưa ngã ngũ. SBI không cần kẹp, vì nó vốn không nhắm vào con người."
+              ]
+            ]
+          }
+        },
+        {
+          "type": "entry",
+          "id": "group-6",
+          "no": "6",
+          "title": "Hard conversations",
+          "alt": "xung đột, ranh giới",
+          "blocks": [
+            {
+              "type": "p",
+              "class": "k-lead",
+              "text": "Observation → Feeling → Need → **Request**"
+            }
+          ],
+          "slots": [
+            [
+              "Khi nào",
+              "Cuộc nói chuyện đang căng, hoặc bạn cần nói ra điều khó nói."
+            ],
+            [
+              "Nói thử",
+              "“Tuần này lịch bị dời hai lần **(quan sát)**, mình thấy lo **(cảm xúc)**, mình cần một mốc chắc chắn để sắp việc **(nhu cầu)**. Tụi mình chốt cứng ngày được không? **(yêu cầu)**”"
+            ],
+            [
+              "Chọn khung",
+              "**NVC** kết bằng một *yêu cầu* người kia được quyền từ chối[^nvc]. **DESC** kết bằng *hệ quả*, để đặt ranh giới. Dùng DESC quá sớm thành doạ; dùng NVC khi đã nhắc ba lần thì thành nhu nhược."
+            ],
+            [
+              "Lỗi hay gặp",
+              "Diễn giải thay cho quan sát. Quan sát phải là thứ **máy quay ghi được**: “hai tuần liên tiếp deadline bị dời sang chiều thứ Sáu”, không phải “bạn không tôn trọng deadline”."
+            ]
+          ],
+          "more": {
+            "summary": "Giọng nói, khi nào đừng dùng",
+            "slots": [
+              [
+                "Giọng",
+                "NVC nói theo mẫu nghe rất giả: “mình cảm thấy bị tổn thương khi bạn…”. Giữ bốn bước, dùng từ đời thường của chính bạn."
+              ],
+              [
+                "Đừng dùng",
+                "Người kia đang rất giận. Để họ nói hết, nhắc lại ý họ đủ đúng để họ công nhận, rồi mới tới NVC."
+              ]
+            ]
+          }
+        },
+        {
+          "type": "entry",
+          "id": "group-7",
+          "no": "7",
+          "title": "Ask for help",
+          "alt": "nhờ vả, nói thẳng điều mình cần",
+          "blocks": [
+            {
+              "type": "p",
+              "class": "k-lead",
+              "text": "Context → **Ask** → Rationale"
+            }
+          ],
+          "slots": [
+            [
+              "Khi nào",
+              "Xin review, xin dữ liệu, xin thời gian của người khác."
+            ],
+            [
+              "Nói thử",
+              "“Em đang kẹt ở phần deploy **(bối cảnh)**. Anh review giúp em PR này trước 5h chiều nay được không ạ **(lời nhờ)**, vì mai khách nghiệm thu rồi **(lý do)**.”"
+            ],
+            [
+              "Luôn có ba thứ",
+              "Việc cụ thể, hạn cụ thể, lý do. Thiếu hạn thì lời nhờ trôi mãi; thiếu lý do thì người kia không cân được nó gấp tới đâu."
+            ],
+            [
+              "Lỗi hay gặp",
+              "Kể ba phút bối cảnh rồi mới nói cần gì. Suốt ba phút người nghe chỉ lo “cuối cùng định nhờ gì đây”."
+            ]
+          ],
+          "more": {
+            "summary": "Khi bối cảnh dài quá hai câu",
+            "blocks": [
+              "Đảo thành **Ask – Context – Rationale**. Nói lời nhờ trước là tôn trọng thời gian của người kia, không phải thiếu lễ độ."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "luyen-tap",
+      "title": "Self-check",
+      "blocks": [
+        "Bảy tình huống, mỗi tình huống hợp nhất với một nhóm. Phần giải thích nói vì sao từng khung khác không hợp.",
+        {
+          "type": "exercise",
+          "title": "Which frame fits?",
+          "blocks": [
+            {
+              "type": "quiz",
+              "q": "1. Trong họp, sếp quay sang hỏi: “Theo em mình có nên đổi sang SwiftData không?”",
+              "options": [
+                "Nhóm 2 · SCQA",
+                "Nhóm 1 · PREP",
+                "Nhóm 3 · AIDA",
+                "Nhóm 4 · STAR"
+              ],
+              "correct": 1,
+              "explain": [
+                "**PREP.** Câu hỏi là xin quan điểm. Nêu lập trường trước, một lý do, một ví dụ có thật, rồi chốt. Nếu bạn mở bằng “SwiftData thì nó có mấy điểm thế này…” thì hết ba phút vẫn chưa ai biết bạn nghiêng về đâu.",
+                {
+                  "type": "ul",
+                  "items": [
+                    "**SCQA:** SCQA để dẫn người nghe vào một vấn đề họ chưa thấy. Ở đây sếp đã đặt sẵn câu hỏi rồi, dẫn nhập nữa là thừa.",
+                    "**AIDA:** AIDA để giành sự chú ý của người chưa muốn nghe. Sếp đang hỏi trực tiếp — sự chú ý đã có sẵn, dùng AIDA lúc này nghe như đang bán hàng.",
+                    "**STAR:** STAR để thuật lại chuyện đã xảy ra. Đây là câu hỏi về tương lai nên làm gì."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "quiz",
+              "q": "2. Bạn phát hiện crash rate tăng gấp bốn từ bản mới. Cả team chưa ai để ý, và bạn có 5 phút đầu buổi họp tuần.",
+              "options": [
+                "Nhóm 2 · Vấn đề–Giải pháp–Lợi ích",
+                "Nhóm 1 · PREP",
+                "Nhóm 2 · SCQA",
+                "Nhóm 7 · Context–Ask–Rationale"
+              ],
+              "correct": 2,
+              "explain": [
+                "**SCQA.** Người nghe chưa biết là có vấn đề. Phải neo vào cái họ đang tin (“crash rate mình vẫn ổn suốt sáu tháng”) rồi mới phá nó — nếu không, nửa phòng sẽ nghi ngờ con số của bạn trước khi nghe nguyên nhân.",
+                {
+                  "type": "ul",
+                  "items": [
+                    "**Vấn đề–Giải pháp–Lợi ích:** Khung này giả định người nghe đã công nhận có vấn đề. Ở đây họ chưa — nên bạn sẽ mất thời gian bảo vệ giải pháp trong khi tranh cãi thật nằm ở chỗ khác.",
+                    "**PREP:** PREP hợp khi được hỏi ý kiến. Ở đây không ai hỏi bạn cả; việc của bạn là làm họ thấy có chuyện.",
+                    "**Context–Ask–Rationale:** Bạn chưa nhờ ai làm gì. Lời nhờ có thể đến ở cuối, nhưng phần chính của 5 phút này là dựng vấn đề."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "quiz",
+              "q": "3. Bạn viết email cho giám đốc — người trả lời mail trên điện thoại giữa hai cuộc họp — để xin duyệt thêm một license 40 triệu/năm.",
+              "options": [
+                "Nhóm 3 · BLUF",
+                "Nhóm 3 · AIDA",
+                "Nhóm 2 · SCQA",
+                "Nhóm 1 · PREP"
+              ],
+              "correct": 0,
+              "explain": [
+                "**BLUF.** Người đọc bận, đã sẵn sàng nghe, chỉ thiếu thời gian. Dòng đầu là đề xuất và con số; ba lý do gộp nhóm bên dưới; câu cuối nói rõ cần họ làm gì trước khi nào.",
+                {
+                  "type": "ul",
+                  "items": [
+                    "**AIDA:** Đây là lỗi hay gặp nhất trong nhóm 3. AIDA dành cho người chưa muốn nghe; dùng nó với sếp thì hai dòng đầu nghe như quảng cáo, và bạn mất tin cậy trước khi tới phần số liệu.",
+                    "**SCQA:** Không sai về nội dung, nhưng SCQA để kết luận ở cuối. Trên điện thoại, giữa hai cuộc họp, người đọc sẽ không cuộn tới đó.",
+                    "**PREP:** Gần đúng — PREP cũng đặt kết luận trước. Nhưng đây là xin duyệt chi tiền, cần một lời kêu gọi hành động có hạn, thứ mà PREP không có chỗ dành riêng."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "quiz",
+              "q": "4. Phỏng vấn. Người phỏng vấn hỏi: “Kể cho tôi một lần bạn xử lý sự cố production.”",
+              "options": [
+                "Nhóm 2 · Vấn đề–Giải pháp–Lợi ích",
+                "Nhóm 1 · PREP",
+                "Nhóm 5 · SBI",
+                "Nhóm 4 · STAR"
+              ],
+              "correct": 3,
+              "explain": [
+                "**STAR.** Đúng chuẩn vàng cho câu hỏi hành vi. Nhớ dồn thời lượng vào Action: người nghe đang đánh giá *bạn* đã làm gì, không phải bối cảnh công ty cũ của bạn.",
+                {
+                  "type": "ul",
+                  "items": [
+                    "**Vấn đề–Giải pháp–Lợi ích:** Nghe rất giống, nhưng khung này nói về một vấn đề *đang tồn tại* và cách xử nó. Câu hỏi phỏng vấn hỏi về một chuyện *đã xong*, nên thiếu hẳn phần kết quả — chính là phần được chấm điểm.",
+                    "**PREP:** PREP là để nêu quan điểm. Ở đây không ai hỏi bạn nghĩ gì về sự cố production.",
+                    "**SBI:** SBI để góp ý cho người khác, không phải để kể lại việc mình làm."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "quiz",
+              "q": "5. Một bạn mới trong nhóm đã ba lần push thẳng lên nhánh main. Bạn là người review chính.",
+              "options": [
+                "Nhóm 6 · DESC",
+                "Nhóm 2 · Vấn đề–Giải pháp–Lợi ích",
+                "Nhóm 5 · COIN",
+                "Nhóm 1 · PREP"
+              ],
+              "correct": 2,
+              "explain": [
+                "**COIN.** Đây là góp ý về hành vi, và bạn có trách nhiệm đề nghị bước tiếp theo — nên SBI cộng thêm chữ N. Nêu tình huống cụ thể, hành vi đếm được (“ba lần push thẳng lên main”), tác động thật (những commit đó không ai review, và bạn phải dò lại khi có lỗi), rồi đề nghị: bật branch protection từ tuần sau.",
+                {
+                  "type": "ul",
+                  "items": [
+                    "**DESC:** DESC là để đặt ranh giới và nêu hệ quả, dùng khi đã nhắc mà không đổi. Với một bạn mới chưa được nhắc lần nào, mở bằng hệ quả là doạ.",
+                    "**Vấn đề–Giải pháp–Lợi ích:** Khung này biến người thành một “vấn đề” cần xử. Nó bỏ mất bước quan trọng nhất của nhóm 5: mô tả hành vi khách quan để người nghe không phòng thủ.",
+                    "**PREP:** PREP là để nêu quan điểm, không có chỗ nào dành cho tác động lên người khác — mà đó chính là phần làm người ta chịu thay đổi."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "quiz",
+              "q": "6. Một đồng nghiệp cùng cấp liên tục giao việc gấp sau 5h chiều với hạn sáng hôm sau. Bạn đã nhắc nhẹ một lần, không thay đổi.",
+              "options": [
+                "Nhóm 6 · NVC",
+                "Nhóm 6 · DESC",
+                "Nhóm 5 · SBI",
+                "Nhóm 7 · Context–Ask–Rationale"
+              ],
+              "correct": 1,
+              "explain": [
+                "**DESC.** Đã nhắc mà không đổi thì việc cần làm là đặt ranh giới, và ranh giới chỉ có thật khi kèm hệ quả: “việc gấp báo trước 10h thì mình nhận; sau 5h thì mình trả lời sáng hôm sau.” Đó là chữ C mà các khung khác không có.",
+                {
+                  "type": "ul",
+                  "items": [
+                    "**NVC:** Gần đúng, và là lựa chọn hợp lý cho *lần đầu*. Nhưng NVC kết bằng một yêu cầu người kia được quyền từ chối — bạn đã thử cách đó và nó không đổi được gì.",
+                    "**SBI:** SBI dừng ở tác động, không nêu điều bạn muốn thay đổi lẫn hệ quả. Nó hợp cho góp ý một lần cụ thể, không hợp để chấm dứt một mẫu hành vi lặp lại.",
+                    "**Context–Ask–Rationale:** Đây không phải nhờ vả. Bạn không xin một ân huệ mà đang thiết lập cách làm việc giữa hai người."
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "quiz",
+              "q": "7. Bạn cần anh senior review gấp một PR trước 5h chiều vì mai khách nghiệm thu.",
+              "options": [
+                "Nhóm 3 · BLUF",
+                "Nhóm 2 · Vấn đề–Giải pháp–Lợi ích",
+                "Nhóm 6 · NVC",
+                "Nhóm 7 · Context–Ask–Rationale"
+              ],
+              "correct": 3,
+              "explain": [
+                "**Context–Ask–Rationale.** Một câu bối cảnh, lời nhờ có hạn rõ ràng, rồi lý do. Nói “ask” sớm là tôn trọng thời gian người kia — họ biết ngay có nhận được không thay vì phải nghe hết rồi mới đoán.",
+                {
+                  "type": "ul",
+                  "items": [
+                    "**BLUF:** BLUF cũng đặt điều quan trọng lên đầu, nên không sai về thứ tự. Nhưng BLUF dựng cho việc thuyết phục bằng nhiều lý do gộp nhóm; một lời nhờ chỉ cần đúng ba mảnh và không nên dài hơn.",
+                    "**Vấn đề–Giải pháp–Lợi ích:** Biến lời nhờ thành một bài trình bày. Người nghe phải tự suy ra rằng “giải pháp” chính là họ bỏ 20 phút ra làm giúp bạn — đừng bắt họ suy.",
+                    "**NVC:** NVC dành cho lúc có căng thẳng. Ở đây không có xung đột nào, chỉ là một việc cần nhờ; đưa cảm xúc vào sẽ làm nó nặng nề quá mức."
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "gioi-han",
+      "title": "When a frame backfires",
+      "toc": "When it backfires",
+      "blocks": [
+        {
+          "type": "defs",
+          "items": [
+            [
+              "Bạn chưa biết mình nghĩ gì",
+              "Khung là công cụ *trình bày*, không phải công cụ *suy nghĩ*. Ép ý chưa chín vào PREP cho ra câu gọn nhưng rỗng."
+            ],
+            [
+              "Người kia cần được nghe",
+              "Ai đó kể chuyện bực mình mà bạn đáp bằng Vấn đề – Giải pháp – Lợi ích thì họ thấy bị gạt đi. Nghe trước, nhắc lại ý họ, rồi hỏi họ có muốn nghe hướng xử không."
+            ],
+            [
+              "Nói chuyện thân mật, brainstorm",
+              "Cấu trúc chặt làm chết mạch. Khung sinh ra cho cuộc nói chuyện *có mục tiêu*."
+            ],
+            [
+              "Khung thành bản mẫu đọc thuộc",
+              "Dấu hiệu: bạn nói “thứ nhất… thứ hai… thứ ba…” trong một câu chuyện chỉ có một ý. Người nghe nhận ra khung là khung đã lộ quá mức."
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "kind": "tip",
+          "title": "Tip",
+          "blocks": [
+            "Chỉ nhớ một thứ thì nhớ **Neo → Căng → Lối ra**. Mọi tên viết tắt đều suy ra được từ đó."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "tra-cuu",
+      "title": "Quick lookup",
+      "blocks": [
+        "Mở ra lúc sắp vào họp.",
+        {
+          "type": "table",
+          "head": [
+            "Situation",
+            "Frame",
+            "Group"
+          ],
+          "num": [
+            2
+          ],
+          "variants": [
+            "compact"
+          ],
+          "rows": [
+            [
+              "Được hỏi quan điểm",
+              "**PREP**",
+              {
+                "text": "[1](#group-1)",
+                "value": "1"
+              }
+            ],
+            [
+              "Được hỏi cách giải quyết",
+              "**Vấn đề – Giải pháp – Lợi ích**",
+              {
+                "text": "[2](#group-2)",
+                "value": "2"
+              }
+            ],
+            [
+              "Mở đầu một bài trình bày",
+              "**SCQA**",
+              {
+                "text": "[2](#group-2)",
+                "value": "2"
+              }
+            ],
+            [
+              "Sếp / khách phải ra quyết định",
+              "**Situation – Options – Recommendation**",
+              {
+                "text": "[2](#group-2)",
+                "value": "2"
+              }
+            ],
+            [
+              "Email cho người bận",
+              "**BLUF**",
+              {
+                "text": "[3](#group-3)",
+                "value": "3"
+              }
+            ],
+            [
+              "Người nghe chưa quan tâm",
+              "**AIDA · BAB**",
+              {
+                "text": "[3](#group-3)",
+                "value": "3"
+              }
+            ],
+            [
+              "Phỏng vấn “kể một lần bạn…”",
+              "**STAR**",
+              {
+                "text": "[4](#group-4)",
+                "value": "4"
+              }
+            ],
+            [
+              "Kể lại sự cố cho người vắng mặt",
+              "**Context – Conflict – Resolution**",
+              {
+                "text": "[4](#group-4)",
+                "value": "4"
+              }
+            ],
+            [
+              "Góp ý một lần cụ thể",
+              "**SBI**",
+              {
+                "text": "[5](#group-5)",
+                "value": "5"
+              }
+            ],
+            [
+              "Góp ý kèm hướng sửa",
+              "**COIN**",
+              {
+                "text": "[5](#group-5)",
+                "value": "5"
+              }
+            ],
+            [
+              "Retro / đánh giá định kỳ",
+              "**Start / Stop / Continue**",
+              {
+                "text": "[5](#group-5)",
+                "value": "5"
+              }
+            ],
+            [
+              "Đối thoại căng, muốn giữ quan hệ",
+              "**NVC**",
+              {
+                "text": "[6](#group-6)",
+                "value": "6"
+              }
+            ],
+            [
+              "Cần đặt ranh giới",
+              "**DESC**",
+              {
+                "text": "[6](#group-6)",
+                "value": "6"
+              }
+            ],
+            [
+              "Nhờ một việc",
+              "**Context – Ask – Rationale**",
+              {
+                "text": "[7](#group-7)",
+                "value": "7"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "id": "sources",
+      "title": "Sources",
+      "blocks": [
+        {
+          "type": "refs",
+          "items": [
+            [
+              "cowan",
+              "Cowan, N. (2001). {en|The magical number 4 in short-term memory: A reconsideration of mental storage capacity}. *Behavioral and Brain Sciences*, 24(1), 87–114. [doi:10.1017/S0140525X01003922](https://doi.org/10.1017/S0140525X01003922)"
+            ],
+            [
+              "monroe",
+              "Monroe, A. H. (1935). {en|Principles and Types of Speech}. Scott, Foresman."
+            ],
+            [
+              "nvc",
+              "Rosenberg, M. B. (2003). {en|Nonviolent Communication: A Language of Life} (2nd ed.). PuddleDancer Press."
+            ]
+          ]
+        },
+        "SCQA phổ biến qua Barbara Minto, {en|*The Pyramid Principle*}; SBI là mô hình của {en|Center for Creative Leadership}. Các câu nói mẫu và con số trong ví dụ là tình huống tự đặt."
+      ]
+    }
+  ]
+}
