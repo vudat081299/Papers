@@ -137,10 +137,8 @@ Profile `streaming` thêm: stream ~950 MB khi đang nhận một mùa (700 MB l�
 
 ## dbt ghi vào Iceberg thế nào (quyết định)
 
-- dbt không ghi Iceberg. dbt build trong DuckDB, rồi một Python asset chép kết quả vào Polaris.
-- Vì sao: thử với DuckDB 2.0.1 + Polaris 1.9.0, extension `iceberg` làm được `CREATE TABLE AS`, `INSERT`,
-  `DELETE`, `DROP`, `BEGIN/COMMIT`, nhưng báo `CREATE OR REPLACE not supported in DuckDB-Iceberg`, mà
-  materialization `table` của dbt-duckdb cần đúng lệnh đó (hoặc `ALTER … RENAME`).
+- dbt không ghi Iceberg. dbt build trong DuckDB, rồi một Python asset chép kết quả vào Polaris. Vì sao:
+  `docs/adr/0001-stack.md`, mục Decision.
 - Luồng của asset `silver_matches` (`orchestration/definitions.py`):
   1. `dbt build` target `dev`: `on-run-start` (`dbt/macros/attach_bronze.sql`) gắn Polaris với quyền
      `svc_transform` và đọc `bronze.zenodo_matches_raw` thẳng từ Iceberg.
@@ -331,12 +329,7 @@ lại các trận của một mùa theo ngày, đọc file Zenodo mà `make run`
   `match_live` trong gold: `RUN_SUCCESS`, dbt `PASS=47 WARN=8 ERROR=0`, `make parity` 21/21).
 - RAM: driver 512 MB heap, `-XX:+UseSerialGC`, giới hạn metaspace, code cache, direct memory; `MALLOC_ARENA_MAX=2`.
 
-| Phương án khác | Vì sao chưa | Khi nào chọn |
-|---|---|---|
-| Consumer Python ghi qua DuckDB bằng `svc_stream` | không cần JVM (~950 MB), nhưng tự lo offset, đúng-một-lần và MERGE | máy dưới 2 GB RAM trống cho Docker |
-| Bảng `ops.stream_metrics` | `svc_stream` phải có quyền trên bảng thứ ba | khi cần panel Superset về luồng: cấp thêm một bảng append |
-| Đọc `silver.fact_match` để phát lại | `svc_stream` phải đọc silver | khi phát lại dữ liệu đã làm sạch thay vì file thô |
-| Flink | thêm một hệ thống; sink Iceberg của Flink có sẵn đúng-một-lần | luồng thật, độ trễ dưới giây |
+Phương án khác và lúc nên chọn: `docs/adr/0001-stack.md`, mục Phase 2.
 
 ## Lỗi đã gặp khi dựng
 
