@@ -10,9 +10,9 @@ struct CoreMLClassifier: StrokeClassifying {
     private let model: MLModel
 
     /// The bundled model, compiled by Xcode or not; `NoClassifier` when there is none.
-    static func bundled(in bundle: Bundle = .main) async throws -> any StrokeClassifying {
-        if let url = bundle.url(forResource: "StrokeClassifier", withExtension: "mlmodelc") { return try CoreMLClassifier(compiled: url) }
-        if let url = bundle.url(forResource: "StrokeClassifier", withExtension: "mlpackage") {
+    static func bundled(_ name: String, in bundle: Bundle = .main) async throws -> any StrokeClassifying {
+        if let url = bundle.url(forResource: name, withExtension: "mlmodelc") { return try CoreMLClassifier(compiled: url) }
+        if let url = bundle.url(forResource: name, withExtension: "mlpackage") {
             return try CoreMLClassifier(compiled: try await MLModel.compileModel(at: url))
         }
         return NoClassifier()
@@ -28,10 +28,15 @@ struct CoreMLClassifier: StrokeClassifying {
     }
 
     func probabilities(window: [Float]) throws -> [Double]? {
+        // Core ML leaves autoreleased objects behind, and a two-hour session asks tens of thousands of times in one go.
+        try autoreleasepool { try answer(window) }
+    }
+
+    private func answer(_ window: [Float]) throws -> [Double]? {
         let shape = [1, TennisConfig.windowChannels, TennisConfig.windowSamples]
         guard window.count == shape.reduce(1, *) else { return nil }
         let input = try MLMultiArray(shape: shape.map { NSNumber(value: $0) }, dataType: .float32)
-        for (index, value) in window.enumerated() { input[index] = NSNumber(value: value) }
+        input.withUnsafeMutableBufferPointer(ofType: Float.self) { buffer, _ in _ = buffer.update(fromContentsOf: window) }
         let result = try model.prediction(from: MLDictionaryFeatureProvider(dictionary: ["window": input]))
         guard let output = result.featureValue(for: "probabilities")?.multiArrayValue else { return nil }
         return (0..<output.count).map { output[$0].doubleValue }

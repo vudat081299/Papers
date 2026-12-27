@@ -9,20 +9,20 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Người chơi") { HandPickers(settings: app.settings) }
+                Section("Người chơi") { HandPickers(racket: Bindable(app.settings).racketHand, watch: Bindable(app.settings).watchWrist) }
                 Section {
                     LabeledContent("Dữ liệu các buổi", value: Format.bytes((app.sessions ?? []).reduce(0) { $0 + $1.bytes }))
                     WatchStatusLabel(link: app.link)
                 } header: {
                     Text("Máy")
                 } footer: {
-                    Text("Mọi thứ nằm trên iPhone và Watch. App không dùng mạng. Xoá từng buổi trong danh sách buổi chơi.")
+                    Text("Mọi thứ nằm trên iPhone và Watch. App không dùng mạng. Bản sao lưu iPhone của bạn, nếu có bật, chứa nhãn, kết quả và dữ liệu cổ tay, không chứa video. Xoá từng buổi trong danh sách buổi chơi.")
                 }
                 if let model {
                     Section {
                         LabeledContent("Phiên bản", value: model.version)
                     } header: {
-                        Text("Model nhận loại cú")
+                        Text("Phần đoán loại cú")
                     } footer: {
                         if let credit = model.credit { Text("Dạy từ dữ liệu: \(credit). Tín hiệu đã được cắt, đổi đơn vị và lấy mẫu lại.") }
                     }
@@ -36,7 +36,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Cài đặt")
-            .task { model = (try? await CoreMLClassifier.bundled()) as? CoreMLClassifier }
+            .task { model = (try? await CoreMLClassifier.bundled(Wrist.racket)) as? CoreMLClassifier }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
         }

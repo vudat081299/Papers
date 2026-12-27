@@ -13,14 +13,29 @@ final class WorkoutKeeper: NSObject {
     /// The system ended the session although nobody pressed Stop.
     var onInterruption: (() -> Void)?
 
-    var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
-    var permission: HKAuthorizationStatus { healthStore.authorizationStatus(for: .workoutType()) }
+    var isAvailable: Bool { Rehearsal.isOn || HKHealthStore.isHealthDataAvailable() }
+    var permission: HKAuthorizationStatus { Rehearsal.isOn ? .sharingAuthorized : healthStore.authorizationStatus(for: .workoutType()) }
 
     func requestPermission() async throws {
         try await healthStore.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [])
     }
 
-    func start() async throws {
+    /// `resuming`: take over the session that outlived a crash, if there is one.
+    func start(resuming: Bool) async throws {
+        isStopping = false
+        hasFailed = false
+        if Rehearsal.isOn { return }
+        if resuming, let orphan = await orphan() {
+            adopt(orphan)
+            // The documentation does not say that it is running at once.
+            if orphan.state != .ended, await reached(.running, within: 3) {
+                Log.note(.workout, "took over the running workout")
+                return
+            }
+            cancel()
+            isStopping = false
+            hasFailed = false
+        }
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = .tennis
         configuration.locationType = .unknown
@@ -29,8 +44,6 @@ final class WorkoutKeeper: NSObject {
         session.delegate = self
         self.session = session
         self.builder = builder
-        isStopping = false
-        hasFailed = false
 
         let now = Date()
         session.startActivity(with: now)
@@ -48,8 +61,12 @@ final class WorkoutKeeper: NSObject {
             _ = await reached(.stopped, within: 3)
         }
         // The motion files are already safe; a workout missing from Health is not worth an error.
-        try? await builder.endCollection(at: now)
-        _ = try? await builder.finishWorkout()
+        do {
+            try await builder.endCollection(at: now)
+            _ = try await builder.finishWorkout()
+        } catch {
+            Log.fail(.workout, "save in Health", error)
+        }
         session.end()
         clear()
     }
@@ -62,13 +79,27 @@ final class WorkoutKeeper: NSObject {
         clear()
     }
 
-    /// Picks up the session that outlived a crash and closes it.
+    /// Closes a workout that outlived a crash when its recording is not going on.
     func closeOrphan() async {
-        guard session == nil, let orphan = try? await healthStore.recoverActiveWorkoutSession(), session == nil else { return }
+        guard session == nil, let orphan = await orphan(), session == nil else { return }
+        adopt(orphan)
+        await stop()
+    }
+
+    private func orphan() async -> HKWorkoutSession? {
+        do {
+            let found: HKWorkoutSession? = try await healthStore.recoverActiveWorkoutSession()
+            return found
+        } catch {
+            Log.fail(.workout, "recover the active workout", error)
+            return nil
+        }
+    }
+
+    private func adopt(_ orphan: HKWorkoutSession) {
         session = orphan
         builder = orphan.associatedWorkoutBuilder()
         orphan.delegate = self
-        await stop()
     }
 
     private func clear() {
@@ -97,12 +128,14 @@ final class WorkoutKeeper: NSObject {
 extension WorkoutKeeper: HKWorkoutSessionDelegate {
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didChangeTo toState: HKWorkoutSessionState,
                                     from fromState: HKWorkoutSessionState, date: Date) {
+        Log.note(.workout, "state \(fromState.rawValue) to \(toState.rawValue)")
         guard toState == .ended || toState == .stopped else { return }
         let id = ObjectIdentifier(workoutSession)
         Task { @MainActor in self.sessionEnded(id) }
     }
 
     nonisolated func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: Error) {
+        Log.fail(.workout, "session", error)
         let id = ObjectIdentifier(workoutSession)
         Task { @MainActor in self.sessionEnded(id) }
     }

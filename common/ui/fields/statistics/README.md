@@ -13,8 +13,6 @@ Component đặc thù cho trang dạy xác suất, thống kê. Trang gắn kit 
 - Phần tính ở `js/calc.js`, so với scipy.stats: `node common/ui/fields/statistics/tools/check.cjs` (`-v`: sai số từng phân phối). Sửa công thức thì chạy lại. Đổi bộ tham số kiểm: sửa rồi chạy `tools/reference.py` (cần scipy) để ghi lại `tools/reference.json`.
 - Số nhỏ hơn 0.0001 ở p-value viết `< 0.0001`. Ô gõ số nhận `0,05`, `0.05`, `3/8`, `5%`.
 - Mô phỏng dùng hạt giống cố định: tải lại trang ra đúng các mẫu cũ.
-- Lời quanh hình: p-value là xác suất gặp dữ liệu lệch ít nhất như đã thấy khi H₀ đúng, không phải xác suất H₀ đúng. Khoảng tin cậy đã tính xong thì hoặc chứa giá trị thật, hoặc không; muốn nói "xác suất 95%" về tham số thì dùng [Bayesian updating](#bayes).
-- Số tự đặt thì ghi "Số minh hoạ" ở `figcaption`; số thật thì ghi nguồn.
 - Đổi màu: [Recolouring figures](../../README.md#recolour).
 
 ## Components <!-- #components -->
@@ -191,7 +189,6 @@ Dùng để giải thích mức tin cậy: 100 nghiên cứu, khoảng nào trư
 | `seed` | hạt giống |
 
 - Đổi mức tin cậy thì mẫu giữ nguyên, chỉ các khoảng rộng hẹp lại.
-- Lời quanh hình: mức 95% là của cách làm, không phải xác suất của một khoảng đã tính xong.
 
 ### Power and errors — `css/power.css`, `js/power.js` <!-- #power -->
 
@@ -283,7 +280,7 @@ Dùng cho cập nhật niềm tin: prior, likelihood, posterior, khoảng khả 
 | `successes`, `trials` | dữ liệu của mô hình beta |
 | `data` | mô hình normal: `{"mean", "sd", "n"}`, `sd` là σ của một quan sát |
 | `credible` | mức của khoảng khả tín, mặc định 0.95 |
-| `compare` | vẽ một vạch và tính P(θ < giá trị ấy | data) |
+| `compare` | vẽ một vạch và tính P(θ < giá trị ấy \| data) |
 | `domain` | `[lo, hi]` của trục ngang |
 | `maxPrior` | đầu phải của hai thanh a, b |
 | `xLabel`, `unit` | tên trục, đơn vị |

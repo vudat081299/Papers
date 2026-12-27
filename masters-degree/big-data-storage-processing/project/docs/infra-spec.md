@@ -28,7 +28,7 @@ infra/
 jobs/          job lô, mount vào /app/jobs
 stream/        job luồng và bộ phát lại, mount vào /app/stream
 bench/         công cụ đo, mount vào /app/bench
-dashboard/     app.py, đang là trang giữ chỗ
+dashboard/     app.py: ba màn hình
 results/pipeline/*.csv, results/logs/
 ```
 
@@ -93,8 +93,8 @@ Mong đợi: `Hadoop 3.4.1`, Java `17`, `Python 3.10.12`, ba dòng `true`, `ok`.
 | `WORKER_MEM` | `3200m` | `2560m` | `2048m` | `640m` |
 | `NM_MEM_MB` | `2816` | `2560` | `1536` | `1024` |
 | `NM_VCORES` | `2` | `3` | `2` | `1` |
-| `CLIENT_MEM` | `1536m` | `768m` | `1024m` | `768m` |
-| `EXECUTORS`, `EXEC_MEM`, `DRIVER_MEM` | `3`, `1200m`, `900m` | `2`, `900m`, `512m` | `2`, `1024m`, `640m` | – |
+| `CLIENT_MEM` | `1536m` | `768m` | `1536m` | `768m` |
+| `EXECUTORS`, `EXEC_MEM`, `DRIVER_MEM` | `3`, `1200m`, `900m` | `2`, `900m`, `512m` | `2`, `1024m`, `768m` | – |
 | Container | 6 | 13 | 10 | 10 |
 
 - `publish` = HDFS, YARN, Cassandra, Trino: tính Gold, kiểm chất lượng, nạp Cassandra, đăng ký Trino, đổi con trỏ trong một lượt.
@@ -116,18 +116,18 @@ Mong đợi: `Hadoop 3.4.1`, Java `17`, `Python 3.10.12`, ba dòng `true`, `ok`.
 
 13 bảng, keyspace `football`, RF 3. `up.sh` tự nạp ở `stream`, `publish`, `serve`; chạy lại được.
 
-- Lô, khoá bắt đầu bằng `run_id`: `pre_match_answer`, `evidence_match`, `bq_evidence`, `player_grid`, `bq2_zone`, `bq3_minute_batch`. Thêm `current_run`.
+- Lô, khoá bắt đầu bằng `run_id`: `pre_match_answer`, `evidence_match`, `bq_evidence`, `player_grid`, `player_grid_ref`, `bq2_zone`, `bq3_minute_batch`. Thêm `current_run`.
 - Luồng, có TTL 7 ngày: `bq3_minute`, `live_evidence`, `match_totals`, `player_load`, `stream_progress`.
 - `part` của BQ3 là phút. Của BQ5 là `<player_id>:tham gia` hoặc `<player_id>:<ô>`, để đọc theo cầu thủ mà không phải quét cả đội. Khoá logic trong `bq.md` (`bq, event_id, part`) vẫn duy nhất trong bảng này.
 - `bq_evidence.late` chỉ có nghĩa với BQ5 (183.241 dòng true). Màn hình luôn lọc true.
-- `bq3_minute_batch`: cùng khoá với `bq3_minute` nhưng theo `run_id`, không TTL. Trận chỉ nằm ở một trong hai bảng.
+- `bq3_minute_batch`: cùng khoá với `bq3_minute` nhưng theo `run_id`, không TTL. Trận vừa phát xong có ở cả hai bảng; dashboard ưu tiên bảng lô.
 - Mọi lần ghi và đọc dùng `LOCAL_QUORUM`.
 - `cassandra/demo_rf1.cql`: keyspace RF 1 cho phép đo S3. Không tự nạp; đo xong thì `DROP KEYSPACE demo_rf1`.
 
 ### HDFS: chỗ của từng thứ
 
 - `/data/bronze/stream_events/`: master dataset của luồng, app `archive-events` ghi. Chưa phát trận nào thì chưa có thư mục; job lô tự bỏ qua.
-- `/data/tmp/silver_rf1`: bản sao RF 1 của `silver/events` cho phép đo S1, chỉ tạo khi đo: `hdfs dfs -D dfs.replication=1 -cp /data/silver/events /data/tmp/silver_rf1`. Tốn 0,6 GB. `make -C infra clean-tmp` xoá.
+- `/data/tmp/silver_rf1`: bản sao RF 1 của `silver/events` cho phép đo S1, chỉ tạo khi đo: `hdfs dfs -D dfs.replication=1 -cp /data/silver/events /data/tmp/silver_rf1`. Tốn 0,6 GB. Đo xong thì xoá riêng nó, trong `client`: `hdfs dfs -rm -r -skipTrash /data/tmp/silver_rf1`. `make -C infra clean-tmp` xoá cả log Spark, nên chỉ chạy khi đã trích số ra CSV.
 - `/data/spark-logs/`: event log của Spark. `/data/tmp/`: đồ tạm, lúc nào cũng xoá được.
 
 ## 7. Bật, tắt, đổi profile
@@ -144,18 +144,18 @@ infra/c.sh logs trino           # c.sh = docker compose với đúng profile đa
 - Đổi profile sẽ tạo lại container worker với mức RAM mới. Volume giữ nguyên, dữ liệu không mất.
 - `make nuke` xoá sạch, kể cả dữ liệu HDFS.
 
-| Profile | Giây để bật | RAM đỉnh đo được | Lúc đo |
-|---|---|---|---|
-| `batch` | 19 | 8,5 GiB | Silver events trên đủ dữ liệu |
-| `publish` | 241 (lần đầu tạo Cassandra) | 9,5 GiB | trọn chuỗi Gold, đỉnh ở job BQ5 |
-| `stream` | 155 | 9,6 GiB | hai app luồng, bộ phát lại, thêm một job lô nhỏ |
-| `serve` | 156 | 3,8 GiB | không tải |
+| Profile | Giây để bật |
+|---|---|
+| `batch` | 19 |
+| `publish` | 241 (lần đầu tạo Cassandra) |
+| `stream` | 155 |
+| `serve` | 156 |
 
-Phần lớn thời gian bật là chờ ba node Cassandra vào vòng lần lượt. Chi tiết RAM ở `results/pipeline/ram_peak.csv`.
+Phần lớn thời gian bật là chờ ba node Cassandra vào vòng lần lượt. RAM từng profile: `architecture.md` mục 7.
 
 ## 8. Nghiệm thu từng dịch vụ
 
-`infra/check.sh`: in ĐẠT hoặc TRƯỢT từng dòng, có dòng trượt thì thoát mã 1. Kết quả thật ở `results/pipeline/check_<profile>.csv`.
+`infra/check.sh`: in ĐẠT hoặc TRƯỢT từng dòng, có dòng trượt thì thoát mã 1. Kết quả thật ở `results/pipeline/check_<profile>.csv`. Các file ấy đo khi Cassandra mới có 12 bảng.
 
 | Dịch vụ | Kiểm gì | Mong đợi |
 |---|---|---|
@@ -268,9 +268,9 @@ publish(spark, rid, ["ten_bang", …], before_flip=ham)   # ham(run_id, số dò
 - `-files` phải đứng trước `-mapper`. Thư mục đích phải chưa có.
 - File bắt đầu bằng `_` (như `_manifest.jsonl`) được Hadoop và Spark tự bỏ qua.
 
-Lớp luồng: lệnh theo thứ tự ở `stream/README.md`.
-
 ### 9.4. Bộ phát lại: `stream/replay.py`
+
+Lệnh chạy cả lớp luồng (9.4 tới 9.6) theo thứ tự: `stream/README.md`.
 
 `replay.py --session N --kind events|tracking --speed S [--raw-ts] <match_id…>`, chạy trong `client`.
 

@@ -4,9 +4,18 @@ import Foundation
 public final class SampleBuffer: @unchecked Sendable {
     private let lock = NSLock()
     private var samples: [MotionSample] = []
-    private var nextSeq: UInt32 = 0
+    private let firstSeq: UInt32
+    private var nextSeq: UInt32
+    /// Added to every sensor time, see `ClockAnchor`.
+    public let timeShift: Double
 
-    public init() { samples.reserveCapacity(256) }
+    /// A recording that goes on after a crash starts above its last `seq`.
+    public init(firstSeq: UInt32 = 0, timeShift: Double = 0) {
+        self.firstSeq = firstSeq
+        nextSeq = firstSeq
+        self.timeShift = timeShift
+        samples.reserveCapacity(256)
+    }
 
     /// `quaternion` is (x, y, z, w) with any sign.
     public func append(t: Double, acc: Vec3, gyro: Vec3, gravity: Vec3, quaternion q: (Float, Float, Float, Float)) {
@@ -16,13 +25,13 @@ public final class SampleBuffer: @unchecked Sendable {
         let sign: Float = q.3 < 0 ? -1 : 1
         lock.lock()
         defer { lock.unlock() }
-        samples.append(MotionSample(t: t, seq: nextSeq, flags: saturated ? MotionSample.gyroLimitFlag : 0, acc: acc,
+        samples.append(MotionSample(t: t + timeShift, seq: nextSeq, flags: saturated ? MotionSample.gyroLimitFlag : 0, acc: acc,
                                     gyro: gyro, gravity: gravity, quat: Vec3(x: sign * q.0, y: sign * q.1, z: sign * q.2)))
         nextSeq &+= 1
     }
 
     /// Samples received since the start, whether or not they were taken out.
-    public var receivedCount: Int { lock.withLock { Int(nextSeq) } }
+    public var receivedCount: Int { lock.withLock { Int(nextSeq &- firstSeq) } }
 
     public func drain() -> [MotionSample] {
         lock.withLock {
@@ -30,6 +39,48 @@ public final class SampleBuffer: @unchecked Sendable {
             samples.removeAll(keepingCapacity: true)
             return result
         }
+    }
+}
+
+/// Uptime clocks stand still while a device sleeps and restart with it. Real time does not, so the difference tells how much
+/// a clock missed; adding it keeps one straight clock over the whole session, which the match between Watch and video needs.
+public struct ClockAnchor: Codable, Equatable, Sendable {
+    /// Unix time minus uptime at the start of the session.
+    public var offset: Double
+
+    /// Smaller changes are the system correcting its real-time clock.
+    static let tolerance = 0.5
+
+    public init(unix: Double, uptime: Double) { offset = unix - uptime }
+
+    /// Seconds to add to the uptime clock now.
+    public func shift(unix: Double, uptime: Double) -> Double {
+        let missed = unix - uptime - offset
+        return missed > Self.tolerance ? missed : 0
+    }
+}
+
+/// `recording.json` on the Watch: what is needed to go on with the same session after a crash.
+public struct RecordingState: Codable, Equatable, Sendable {
+    public static let fileName = "recording.json"
+    /// After a longer break the player has most likely left the court.
+    public static let resumeWithinSeconds = 900.0
+
+    /// `true` until somebody pressed Stop or a reason to stop was shown on the Watch.
+    public var isOpen: Bool
+    public var clock: ClockAnchor
+    /// The player pressed Stop on the wrist. `nil` when not, and in files of older versions.
+    public var stoppedByPlayer: Bool?
+
+    public init(isOpen: Bool, clock: ClockAnchor) { self.isOpen = isOpen; self.clock = clock }
+
+    /// The iPhone asks on its own when it loses sight of the Watch. That must not undo the player's Stop.
+    public func mayGoOn(byPlayer: Bool) -> Bool { byPlayer || stoppedByPlayer != true }
+
+    /// `lastT`: session time of the last sample on disk, `nil` when there is none.
+    public func shouldResume(lastT: Double?, unix: Double) -> Bool {
+        guard isOpen, let lastT else { return false }
+        return unix - (lastT + clock.offset) < Self.resumeWithinSeconds
     }
 }
 
@@ -49,7 +100,7 @@ public struct RecordingProgress: Equatable, Sendable {
 
 /// Owns the writer on one serial queue and flushes the buffer to disk once a second.
 public final class RecordingPipeline: @unchecked Sendable {
-    public let buffer = SampleBuffer()
+    public let buffer: SampleBuffer
 
     private let queue = DispatchQueue(label: "tennis.recording.writer", qos: .userInitiated)
     private let writer: MotionChunkWriter
@@ -65,9 +116,10 @@ public final class RecordingPipeline: @unchecked Sendable {
     private var hasFailed = false
 
     /// `onFailure` is called at most once; the caller should then stop the sensor and call `finish()`.
-    public init(writer: MotionChunkWriter, interval: Double = 1, onProgress: @escaping @Sendable (RecordingProgress) -> Void,
+    public init(writer: MotionChunkWriter, timeShift: Double = 0, interval: Double = 1, onProgress: @escaping @Sendable (RecordingProgress) -> Void,
                 onFailure: @escaping @Sendable (Error) -> Void) {
         self.writer = writer
+        buffer = SampleBuffer(firstSeq: writer.nextSeq, timeShift: timeShift)
         self.interval = interval
         self.onProgress = onProgress
         self.onFailure = onFailure
@@ -89,7 +141,8 @@ public final class RecordingPipeline: @unchecked Sendable {
         }
     }
 
-    public func mark(at t: Double) { queue.async { [self] in writer.addMark(t) } }
+    /// `t` is a time of the sensor, like the ones given to `buffer`.
+    public func mark(at t: Double) { queue.async { [self] in writer.addMark(t + buffer.timeShift) } }
 
     /// Writes what is left and closes the recording. Stop the sensor first. If the last samples do not fit on the disk,
     /// everything before them is still closed properly.

@@ -5,8 +5,6 @@ import TennisCore
 @MainActor
 struct WatchStatusLabel: View {
     let link: WatchLink
-    /// The session being recorded, if any.
-    var sessionID: String?
 
     var body: some View {
         // Ticks so an old status turns stale on screen by itself.
@@ -32,17 +30,14 @@ struct WatchStatusLabel: View {
             let battery = status.battery >= 0 ? " · pin \(Int((status.battery * 100).rounded()))%" : ""
             switch status.state {
             case .recording:
-                if let sessionID, status.sessionID != sessionID {
-                    return ("Watch đang ghi một phiên riêng, sẽ ghép sau" + battery, "applewatch.radiowaves.left.and.right", .orange)
-                }
                 return ("Watch đang ghi · \(Int(status.rateHz.rounded())) mẫu/giây" + battery, "applewatch.radiowaves.left.and.right", .green)
             case .starting: return ("Watch đang bắt đầu…", "applewatch.radiowaves.left.and.right", .accentColor)
             case .saving: return ("Watch đang lưu…", "applewatch.radiowaves.left.and.right", .accentColor)
-            case .failed: return ("Watch báo lỗi, xem trên Watch", "exclamationmark.applewatch", .red)
-            case .ready: return ("Watch sẵn sàng" + battery, "applewatch", .green)
+            case .failed: return (status.problem.isEmpty ? "Watch báo lỗi, xem trên Watch" : status.problem, "exclamationmark.applewatch", .red)
+            case .ready: return ("Watch sẵn sàng, chưa ghi" + battery, "applewatch", .green)
             }
         }
         if link.availability == .reachable { return ("Đã kết nối với Watch", "applewatch", .green) }
-        return (sessionID == nil ? "Mở app trên Watch để kết nối" : "Mất kết nối với Watch. Watch vẫn tự ghi nếu đã bắt đầu", "applewatch.slash", .orange)
+        return ("Chưa liên lạc được với Watch. Không biết Watch có đang ghi không", "applewatch.slash", .orange)
     }
 }

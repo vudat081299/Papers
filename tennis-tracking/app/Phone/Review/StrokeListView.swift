@@ -14,6 +14,7 @@ struct StrokeRow: View {
                     .font(.footnote).foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
+            if item.isMarked { Image(systemName: "flag.fill").font(.footnote).foregroundStyle(.orange) }
             if item.isCorrected { Image(systemName: "pencil").font(.footnote).foregroundStyle(.secondary) }
             if let outcome = item.outcome {
                 Label(outcome.title, systemImage: outcome.symbol)
@@ -43,6 +44,7 @@ struct StrokeRow: View {
         if item.depth != nil { parts.append(item.zone.title) }
         parts.append(item.outcome.map { "kết quả " + $0.title } ?? "chưa ghi kết quả")
         if item.isCorrected { parts.append("bạn đã sửa") }
+        if item.isMarked { parts.append("đã đánh dấu") }
         return parts.joined(separator: ", ")
     }
 }
@@ -52,6 +54,8 @@ struct StrokeRow: View {
 struct StrokeListSection: View {
     let model: ReviewModel
     @Binding var filter: StrokeFilter
+    /// Strokes chosen to be changed together; `nil` when not choosing.
+    @Binding var picked: Set<String>?
     @State private var showsFilter = false
 
     var body: some View {
@@ -68,13 +72,25 @@ struct StrokeListSection: View {
                 }
             }
             ForEach(shown) { item in
-                NavigationLink {
-                    StrokeDetailView(model: model, ids: ids, start: item.id)
-                } label: {
-                    StrokeRow(item: item)
-                }
-                .swipeActions(edge: .trailing) {
-                    Button("Không phải cú", systemImage: "nosign", role: .destructive) { Task { await model.reject(item) } }
+                if let chosen = picked {
+                    let isOn = chosen.contains(item.id)
+                    Button { picked?.formSymmetricDifference([item.id]) } label: {
+                        HStack {
+                            Image(systemName: isOn ? "checkmark.circle.fill" : "circle").foregroundStyle(isOn ? Color.accentColor : .secondary)
+                            StrokeRow(item: item)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                } else {
+                    NavigationLink {
+                        StrokeDetailView(model: model, ids: ids, start: item.id)
+                    } label: {
+                        StrokeRow(item: item)
+                    }
+                    .swipeActions(edge: .trailing) {
+                        Button("Không phải cú", systemImage: "nosign", role: .destructive) { Task { await model.reject(item) } }
+                    }
                 }
             }
         } header: {
@@ -83,6 +99,9 @@ struct StrokeListSection: View {
                 HStack {
                     Text(shown.count == model.items.count ? "\(shown.count) cú" : "\(shown.count) trên \(model.items.count) cú")
                     Spacer()
+                    Button(picked == nil ? "Chọn nhiều" : "Xong") { picked = picked == nil ? [] : nil }
+                        .frame(minHeight: Theme.minTouch)
+                        .disabled(shown.isEmpty && picked == nil)
                     Button { showsFilter = true } label: {
                         Label(filter.activeCount == 0 ? "Lọc" : "Lọc (\(filter.activeCount))", systemImage: "line.3.horizontal.decrease")
                             .frame(minHeight: Theme.minTouch)
@@ -101,7 +120,13 @@ struct StrokeListSection: View {
         let counts = SessionSummary.counts(model.rows)
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                chip("Tất cả", isOn: filter.kinds.isEmpty) { filter.kinds = [] }
+                chip("Tất cả", isOn: filter.kinds.isEmpty && !filter.onlyMarked) {
+                    filter.kinds = []
+                    filter.onlyMarked = false
+                }
+                if model.items.contains(where: \.isMarked) {
+                    chip("Cú đã đánh dấu \(model.items.filter(\.isMarked).count)", isOn: filter.onlyMarked) { filter.onlyMarked.toggle() }
+                }
                 ForEach((StrokeKind.playable + [.unknown]).filter { counts[$0] != nil }, id: \.self) { kind in
                     chip("\(kind.title) \(counts[kind] ?? 0)", isOn: filter.kinds == [kind]) { filter.kinds = filter.kinds == [kind] ? [] : [kind] }
                 }
@@ -123,12 +148,49 @@ struct StrokeListSection: View {
     }
 }
 
+/// Changes the kind of every chosen stroke at once.
+@MainActor
+struct StrokePickBar: View {
+    let model: ReviewModel
+    let shown: [StrokeItem]
+    @Binding var picked: Set<String>?
+
+    var body: some View {
+        if let chosen = picked {
+            // Only what is on screen: a filter may have hidden some of the chosen ones since.
+            let items = shown.filter { chosen.contains($0.id) }
+            HStack {
+                Button(items.count == shown.count ? "Bỏ chọn" : "Chọn hết") { picked = items.count == shown.count ? [] : Set(shown.map(\.id)) }
+                Spacer()
+                Menu {
+                    ForEach(StrokeKind.playable, id: \.self) { kind in
+                        Button(kind.title, systemImage: kind.symbol) {
+                            Task {
+                                await model.setKind(kind, for: items)
+                                if model.error == nil { picked = nil }
+                            }
+                        }
+                    }
+                } label: {
+                    Text("Đổi loại \(items.count) cú").fontWeight(.semibold)
+                }
+                .disabled(items.isEmpty)
+            }
+            .frame(minHeight: Theme.minTouch)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 6)
+            .background(.bar)
+        }
+    }
+}
+
 /// The strokes behind one number.
 @MainActor
 struct StrokeListView: View {
     let title: String
     let model: ReviewModel
     @State private var filter: StrokeFilter
+    @State private var picked: Set<String>?
 
     init(title: String, model: ReviewModel, filter: StrokeFilter) {
         self.title = title
@@ -137,7 +199,8 @@ struct StrokeListView: View {
     }
 
     var body: some View {
-        List { StrokeListSection(model: model, filter: $filter) }
+        List { StrokeListSection(model: model, filter: $filter, picked: $picked) }
+            .safeAreaInset(edge: .bottom) { StrokePickBar(model: model, shown: filter.apply(model.items), picked: $picked) }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ReelLink(model: model, items: filter.apply(model.items)) }

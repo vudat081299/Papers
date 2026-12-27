@@ -56,16 +56,16 @@ final class ReviewModel {
 
     // MARK: Labels
 
-    func setKind(_ kind: StrokeKind, for item: StrokeItem) async {
-        await edit { repository, id in
-            _ = try await repository.saveLabel(StrokeLabel(eventID: item.id, tWatch: item.tWatch, kind: kind, author: "player"), session: id)
-        }
+    func setKind(_ kind: StrokeKind, for items: [StrokeItem]) async {
+        let labels = items.map { StrokeLabel(eventID: $0.id, tWatch: $0.tWatch, kind: kind, author: "player") }
+        await edit { repository, id in try await repository.saveLabels(labels, session: id) }
     }
 
     func reject(_ item: StrokeItem) async {
         await edit { repository, id in
             if item.isAdded {
                 _ = try await repository.removeLabel(item.id, session: id)
+                _ = try await repository.saveOutcome(nil, eventID: item.id, tWatch: item.tWatch, session: id)
             } else {
                 let label = StrokeLabel(eventID: item.id, tWatch: item.tWatch, kind: .none, deleted: true, author: "player")
                 _ = try await repository.saveLabel(label, session: id)
@@ -79,16 +79,28 @@ final class ReviewModel {
         return await edit { repository, id in _ = try await repository.saveLabel(label, session: id) }
     }
 
+    /// Changes the screen at once: with hundreds of strokes to go through, reading the session again after each tap is too slow.
     func setOutcome(_ outcome: ShotOutcome?, for item: StrokeItem) async {
-        await edit { repository, id in _ = try await repository.saveOutcome(outcome, eventID: item.id, tWatch: item.tWatch, session: id) }
+        do {
+            bundle?.outcomes = try await app.repository.saveOutcome(outcome, eventID: item.id, tWatch: item.tWatch, session: sessionID)
+            if let index = items.firstIndex(where: { $0.id == item.id }) { items[index].outcome = outcome }
+            if let index = rows.firstIndex(where: { $0.eventID == item.id }) {
+                rows[index].outcome = outcome
+                rows[index].recordedAt = bundle?.outcomes.first { $0.eventID == item.id }?.updatedAt
+            }
+        } catch {
+            self.error = Self.notSaved
+        }
     }
+
+    private static let notSaved = "Chưa lưu được thay đổi. Kiểm tra bộ nhớ của máy rồi thử lại."
 
     @discardableResult
     private func edit(_ change: @Sendable (SessionRepository, String) async throws -> Void) async -> Bool {
         do {
             try await change(app.repository, sessionID)
         } catch {
-            self.error = "Chưa lưu được thay đổi. Kiểm tra bộ nhớ của máy rồi thử lại."
+            self.error = Self.notSaved
             return false
         }
         await load()
@@ -97,13 +109,9 @@ final class ReviewModel {
 
     // MARK: Position questions
 
-    func answerWearer(at ask: Double, _ answers: [SessionWork.WearerAnswer]) async {
-        await edit { repository, id in
-            try await repository.updateWork(id) { work in
-                work.wearer.removeAll { $0.tVideo >= ask }
-                work.wearer += answers
-            }
-        }
+    func answerWearer(_ replies: [WearerReply]) async {
+        await app.analysis.release(sessionID)
+        guard await edit({ repository, id in try await repository.answerWearer(replies, session: id) }) else { return }
         app.analysis.start(sessionID)
     }
 
@@ -123,11 +131,28 @@ final class ReviewModel {
                 work.positionsDone = false
                 work.positionsSkipped = false
                 work.askingAt = nil
+                work.unsure.removeAll { $0.tVideo >= from }
                 work.wearer.removeAll { $0.tVideo >= from }
                 work.locatedUntil = isFirst ? nil : work.locatedUntil.map { min($0, record.validFrom) }
             }
         }
         app.analysis.start(sessionID)
+    }
+
+    // MARK: Repairs
+
+    func setClock(_ sync: SyncRecord) async -> Bool {
+        await app.analysis.release(sessionID)
+        let saved = await edit { repository, id in try await repository.setClock(sync, session: id) }
+        app.analysis.start(sessionID)
+        return saved
+    }
+
+    func setHands(racket: Hand, watch: Hand) async -> Bool {
+        await app.analysis.release(sessionID)
+        let saved = await edit { repository, id in try await repository.setHands(racket: racket, watch: watch, session: id) }
+        app.analysis.start(sessionID)
+        return saved
     }
 
     // MARK: Curve

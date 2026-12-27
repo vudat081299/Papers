@@ -1,6 +1,6 @@
 # `cooking/` — luật riêng
 
-Giao diện, ngôn ngữ, nội dung: `../common/ui/CLAUDE.md`. Git, tài liệu: `../CLAUDE.md`.
+Dựng, sửa trang: skill `build-page` (`../.claude/skills/build-page/SKILL.md`). Git, tài liệu: `../CLAUDE.md`.
 
 ## Một công thức
 

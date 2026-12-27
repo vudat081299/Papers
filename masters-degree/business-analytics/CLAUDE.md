@@ -1,19 +1,14 @@
-# CLAUDE.md — business-analytics
+# `masters-degree/business-analytics/` — môn Business Data Analytics
 
-Tài liệu môn Business Data Analytics của chương trình cao học: hai trang HTML tự chứa, không build,
-không cổng riêng.
+Hai trang HTML tự chứa (CSS, JS nằm trong file), không build, mở thẳng là chạy.
 
-| file | là gì |
+| File | Là gì |
 |---|---|
 | `business-analytics.html` | trang học cả môn: bốn tầng phân tích, CRISP-DM, KPI tree, chất lượng dữ liệu và feature engineering, EDA, hồi quy, đánh giá phân loại, phân cụm, chuỗi thời gian, dự án môn học, bài tập kèm lời giải |
-| `fraud-detection-project.html` | trang giải thích đồ án môn — phát hiện gian lận trên PaySim cộng các đặc trưng tổng hợp, từ đề bài, EDA tới kết quả mô hình — để đọc trước khi thuyết trình |
+| `fraud-detection-project.html` | giải thích đồ án môn, đọc trước khi thuyết trình: phát hiện gian lận trên PaySim cộng các đặc trưng tổng hợp, từ đề bài, EDA tới kết quả mô hình |
 
-Cả hai trang tự mang CSS/JS trong file; chỉ nạp font Google và KaTeX từ jsDelivr. Mở trực tiếp
-là chạy. Theme và tiến độ đọc lưu ở `localStorage` của từng trang.
-
-Liên kết: hai trang được niêm yết ở trang chủ qua `data/collection.js` (mục Master's
-Courses); `fraud-detection-project.html` trỏ sang trang dạy Data Science
-(`../data-science-roadmap/`), còn `../system-analysis-design/` trỏ về `business-analytics.html`.
-Đổi tên hay dời một trang thì sửa cả những chỗ trỏ tới nó.
-
-Cổng: không có cổng riêng. Đo trang bằng `node common/ui/tools/smoke.cjs <trang>` ở gốc repo.
+- Chỉ nạp font Google; `business-analytics.html` nạp thêm KaTeX từ jsDelivr.
+- Theme và tiến độ đọc lưu ở `localStorage`, mỗi trang một bộ khoá.
+- `fraud-detection-project.html` link tới `../data-science-roadmap/data-science-roadmap.html#/d-data`.
+- Đổi tên hay dời một trang thì `grep -rn '<tên file>'` cả repo và sửa mọi chỗ trỏ tới nó.
+- Không có script kiểm riêng. Kiểm, từ gốc repo: `node tools/check.cjs masters-degree/business-analytics/<trang>`.

@@ -13,7 +13,7 @@
 
 ## GQA (2305.13245) / MQA
 - GQA nhóm trung gian, uptrain từ MHA (mean-pool KV head), ~5% compute pre-train, chất lượng≈MHA tốc độ≈MQA: OK; thêm con số 5% → fixed (bổ sung).
-- MQA (Shazeer 2019): không tải bản gốc; gắn nhãn "theo kiến thức / mô tả trong GQA" → fixed. Cache giảm H lần: OK (64→8 = 8×).
+- MQA (Shazeer 2019): bản gốc đã đối chiếu, xem dòng MQA ở `../sources.md`. Cache giảm H lần: OK (64→8 = 8×).
 
 ## LLM.int8() (2208.07339)
 - outlier xuất hiện hệ thống từ ~6,7B, vector-wise + mixed-precision decomposition, ≈0,1% chiều outlier, 175B không suy giảm, bộ nhớ giảm nửa: OK. "chưa tới 0,1%" → "khoảng 0,1%" fixed.
@@ -32,5 +32,5 @@
 
 ## ch09
 - LoRA: W0+BA, B=0, A Gauss, r≪min(d,k), 10.000× (checkpoint 350GB→35MB), 3× GPU mem: OK; "tới 10.000×", thêm α/r → fixed. Ví dụ 12288², r=8: 196.608 vs 150.994.944 = 768×: OK.
-- PPO-clip: gắn nhãn "theo kiến thức", thêm ρ và ε≈0,2 → fixed.
+- PPO-clip: thêm ρ và ε≈0,2 → fixed.
 - Popup LoRA (2106.09685v2: Table 4, 6, §4.1–4.2) và PPO (1707.06347v2: Eq. 7, Table 1, 2): mọi số đối chiếu PDF: OK. Phần kẹp nằm trong hàm mục tiêu, không chặn cứng tỉ lệ → fixed chữ ở Deep dive.

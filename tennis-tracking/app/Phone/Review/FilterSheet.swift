@@ -35,6 +35,9 @@ struct FilterSheet: View {
                     }
                     choice("Chưa ghi", isOn: filter.results.contains(.missing)) { filter.results.formSymmetricDifference([.missing]) }
                 }
+                Section("Đánh dấu trên Watch") {
+                    choice("Cú đã đánh dấu", isOn: filter.onlyMarked) { filter.onlyMarked.toggle() }
+                }
                 Section("Thời điểm trong buổi") {
                     slider("Từ phút", value: $from) { if to < $0 { to = $0 } }
                     slider("Đến phút", value: $to) { if from > $0 { from = $0 } }

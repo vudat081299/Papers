@@ -8,7 +8,7 @@ struct SessionComparison: Identifiable, Sendable {
 
         var title: String {
             switch self {
-            case .inRate: return "Tỷ lệ vào sân"
+            case .inRate: return "Tỷ lệ vào sân, thuận tay"
             case .forehandSwing: return "Tốc độ vung thuận tay"
             case .backhandSwing: return "Tốc độ vung trái tay"
             }
@@ -42,11 +42,12 @@ struct SessionComparison: Identifiable, Sendable {
     var usual: ClosedRange<Double>?
     var id: String { metric.rawValue }
 
-    /// No swing metrics when the Watch was not on the racket hand, and none taken from such earlier sessions.
+    /// Only sessions of the same drill: another drill changes the numbers by itself. A session without a name has nothing to
+    /// compare with, so the result is empty. No swing metrics when the Watch was not on the racket hand, and none taken from such earlier sessions.
     static func make(current id: String, sessions: [SessionRows]) -> [SessionComparison] {
-        guard let now = sessions.first(where: { $0.info.sessionID == id }), let start = now.info.startedDate else { return [] }
+        guard let now = sessions.first(where: { $0.info.sessionID == id }), let start = now.info.startedDate, let drill = now.drill else { return [] }
         let before = sessions
-            .filter { $0.info.sessionID != id && ($0.info.startedDate ?? .distantFuture) < start }
+            .filter { $0.info.sessionID != id && $0.drill == drill && ($0.info.startedDate ?? .distantFuture) < start }
             .sorted { $0.info.startedAt < $1.info.startedAt }
         return Metric.allCases.compactMap { metric in
             if let kind = metric.kind {
@@ -59,7 +60,7 @@ struct SessionComparison: Identifiable, Sendable {
 
     private static func rate(_ now: SessionRows, _ before: [SessionRows]) -> SessionComparison {
         func share(_ session: SessionRows) -> (value: Double, n: Int)? {
-            let known = session.rows.compactMap { $0.outcome?.isMiss }
+            let known = session.rows.filter { $0.kind == .forehand }.compactMap { $0.outcome?.isMiss }
             guard known.count >= TennisConfig.unusualMinStrokes else { return nil }
             return (Double(known.filter { !$0 }.count) / Double(known.count), known.count)
         }
@@ -91,13 +92,13 @@ struct SessionComparison: Identifiable, Sendable {
         guard let current else { return "Chưa rõ: buổi này chưa đủ \(TennisConfig.unusualMinStrokes) cú để tính." }
         let own = "\(metric.text(current.value)) trên \(current.count) cú"
         guard let usual, verdict != .notEnough else {
-            return "\(own). Chưa rõ có khác thường không: cần \(TennisConfig.unusualMinHistory) buổi trước đủ cú, hiện có \(earlier.count)."
+            return "\(own). Chưa rõ có khác thường không: cần \(TennisConfig.unusualMinHistory) buổi trước cùng bài và đủ cú, hiện có \(earlier.count)."
         }
         let band = "\(metric.text(usual.lowerBound)) đến \(metric.text(usual.upperBound))"
         switch verdict {
         case .high: return "\(own), cao hơn khoảng thường gặp của bạn (\(band))."
         case .low: return "\(own), thấp hơn khoảng thường gặp của bạn (\(band))."
-        default: return "\(own), chưa thấy khác các buổi trước của bạn (thường gặp \(band))."
+        default: return "\(own), chưa thấy khác các buổi trước cùng bài (thường gặp \(band))."
         }
     }
 }

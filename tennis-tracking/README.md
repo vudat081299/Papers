@@ -1,6 +1,6 @@
 # Tennis Tracking
 
-Apple Watch ghi cổ tay, iPhone quay video; sau buổi tập iPhone ghép hai nguồn, tìm từng cú, và trả lời câu hỏi như “tôi hỏng thuận tay khi nào?”.
+Apple Watch ghi cổ tay, iPhone quay video; sau buổi tập iPhone khớp giờ hai bên, tìm từng cú, và trả lời câu hỏi như “tôi hỏng thuận tay khi nào?”.
 Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Papers/pages/tennis-tracking.html). Thư mục này là code.
 
 | Thư mục | Là gì |
@@ -11,17 +11,20 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 | `analysis/` | đọc phiên, EDA, báo cáo, dạy model, xuất Core ML (Python) |
 | `fixtures/` | đáp án chung; Swift và Python phải ra cùng số |
 | `docs/SPEC.md` | định dạng file, hằng số, thuật toán, API |
-| `docs/REPORT.md` | đã làm gì, đã kiểm gì, chưa kiểm gì |
+| `docs/REPORT.md` | điểm của model, đã kiểm gì, chưa kiểm gì |
+| `tools/` | `check.sh`: chạy các phép kiểm làm được trên máy này; `check-contract.py`: so hằng số Swift và Python; `check-recording.py`: kiểm phiên do app Watch ghi trên máy giả lập; `demo-video/`: vẽ video cho phiên dựng sẵn |
+
+Luật riêng: `CLAUDE.md`. Việc dở: `HANDOFF.md`. Luật chung của repo: `../CLAUDE.md`.
 
 ## Cài app
 
-Cần Mac có Xcode 16 trở lên, iPhone iOS 17, Apple Watch watchOS 10.
+Cần Mac có Xcode 16 trở lên, iPhone iOS 17, Apple Watch watchOS 10. Tài khoản Apple miễn phí cũng cài được; app dùng được 7 ngày rồi phải Run lại.
 
 ```bash
 brew install xcodegen
 ```
 
-Đổi tên định danh app sang tên của bạn, chỉ làm một lần. Thay `ten-cua-ban` bằng chữ thường, không dấu:
+Đổi tên định danh app sang tên của bạn, chỉ làm một lần. Thay `ten-cua-ban` bằng chữ thường, không dấu. Đừng commit thay đổi ở `project.yml`: bản build trên GitHub dùng tên cũ.
 
 ```bash
 cd tennis-tracking/app && sed -i '' 's/com\.example\.tennistracking/com.ten-cua-ban.tennistracking/g' project.yml
@@ -34,25 +37,43 @@ xcodegen && open TennisTracking.xcodeproj
 Trong Xcode:
 
 1. Chọn từng target, mục Signing & Capabilities, chọn Team của bạn. Để khỏi chọn lại sau mỗi lần `xcodegen`, điền mã Team vào `DEVELOPMENT_TEAM` trong `project.yml`.
-2. Bấm Cmd-U để chạy test.
+2. Bật Developer Mode trên **cả hai máy**: Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển, rồi khởi động lại. Mục này chỉ hiện sau khi máy đã nối với Xcode một lần.
 3. Cắm iPhone, chọn scheme TennisTracking, bấm Run. App Watch cài kèm; nếu chưa thấy, mở app Watch trên iPhone và bấm Install.
+4. iPhone báo chưa tin nhà phát triển: Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.
+
+App đã build bằng Xcode và đạt test trên iPhone giả lập; **chưa ai chạy nó trên iPhone, Watch thật**. Buổi đầu hãy coi là buổi thử, theo mục CHỜ CHỦ TRANG trong `HANDOFF.md`.
 
 ## Một buổi tập
 
-1. Đặt iPhone cao, thấy cả sân; app chỉ chỗ đặt.
-2. Bấm Start trên iPhone, Watch tự ghi theo. Vỗ tay ba lần trước ống kính: nhịp ngắn, rồi nhịp dài.
-3. Chơi. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối rồi Stop.
-4. Mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
-5. Trên iPhone: chạm giao điểm vạch sân, chạy phân tích, rồi xem lại và ghi kết quả từng cú.
+1. Đeo Watch ở tay cầm vợt là tốt nhất. Đeo tay kia vẫn dùng được, nhưng sót nhiều cú hơn, không có tốc độ vung, không phân biệt được vô-lê.
+2. Đặt iPhone cao, sau góc sân bên thuận tay; app chỉ chỗ đặt. Chạm các giao điểm vạch sân.
+3. Bấm Start trên iPhone, Watch tự ghi theo. iPhone báo đỏ “WATCH CHƯA GHI” thì mở app trên Watch và bấm Start ở đó. Vỗ tay ba lần trước ống kính: nhịp ngắn, rồi nhịp dài.
+4. Chơi. Cú nào muốn xem lại thì bấm Mark trên Watch. Nghỉ hoặc đổi sân thì vỗ lại; cuối buổi vỗ lần cuối rồi Stop.
+5. Mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
+6. Trên iPhone: chỉ ra mình trong hình, rồi ghi kết quả từng cú thuận tay, mỗi cú một chạm.
 
-## Phân tích trên máy tính
+App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú, để không kết luận sai do xem lại nhiều lần.
 
-Xem `analysis/README.md`. Model loại cú có sẵn ở `app/Phone/Resources/StrokeClassifier.mlpackage`; điểm và giới hạn của nó ở `docs/REPORT.md`. Muốn dạy lại, hoặc dạy thêm bằng cú của bạn: thay file ấy rồi chạy lại `xcodegen`. Bỏ file ấy đi, app vẫn tìm ra từng cú nhưng ghi “chưa rõ loại”.
+Máy đoán sai thì sửa được: đặt giờ khớp bằng tay, đổi tay cầm vợt của một buổi, chỉ lại người chơi, sửa loại cú, thêm hoặc bỏ cú. Cú model không chắc được ghi “chưa rõ loại” để bạn tự gán; nhãn ấy dùng để dạy thêm được.
 
-Model dạy từ [Silent Impact](https://github.com/jyp0802/Silent-Impact) (Park và cộng sự, UIST 2024), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tín hiệu đã được cắt đoạn, đổi đơn vị và lấy mẫu lại.
+Mọi việc chạy trên máy của bạn, không cần mạng, không gửi video đi đâu.
+
+## Phân tích trên máy tính, model
+
+Chạy phân tích, dạy lại model: `analysis/README.md`. Hai model loại cú có sẵn ở `app/Phone/Resources/`: `StrokeClassifier` cho tay cầm vợt, `StrokeClassifierOtherWrist` cho tay kia; điểm và giới hạn ở `docs/REPORT.md`. Bỏ hai file ấy đi, app vẫn tìm ra từng cú nhưng ghi “chưa rõ loại”.
+
+Model dạy từ [Silent Impact](https://github.com/jyp0802/Silent-Impact) (Park và cộng sự, UIST 2024, [doi 10.1145/3654777.3676403](https://doi.org/10.1145/3654777.3676403)), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tín hiệu đã được cắt đoạn, đổi đơn vị và lấy mẫu lại; dữ liệu gốc không nằm trong repo.
 
 ## Kiểm
 
 ```bash
 bash tennis-tracking/tools/check.sh
 ```
+
+Mỗi lần thư mục này đổi trên `main`, GitHub tự chạy `.github/workflows/tennis-tracking.yml`:
+
+- Build hai app bằng Xcode, chạy test.
+- App iPhone trên máy giả lập phân tích một buổi dựng sẵn có video; mở và chụp từng màn hình.
+- App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `check-recording.py` kiểm file ghi ra.
+
+Kết quả từng phép kiểm: `docs/REPORT.md`, mục Đã kiểm.

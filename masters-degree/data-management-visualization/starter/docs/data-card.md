@@ -1,12 +1,10 @@
 # Data card
 
+What each source can and cannot be used for. Version, URL, checksum, revision ids: `docs/sources.md`; licences and
+citations: `docs/licences.md`; every column: `docs/data-dictionary.md`.
+
 ## DS-01 · Zenodo match CSV
 
-- Record: https://zenodo.org/records/22055597, "Comprehensive English Premier League Match Dataset (2000-2026)", v1.1.0.
-- Licence: CC BY-NC 4.0. Cite the record; non-commercial use only; do not commit the file.
-- File: `EPL_Match_Data_2000_2026.csv`, 4,514,376 bytes,
-  SHA-256 `ad2fd638047e4c7fe4a46ff19e9ac8d841096acbb6d7e412336fec30996b79b3` (pinned in `zenodo_matches.py`).
-- Shape: 9,880 rows x 85 columns (the record text says 65), 26 seasons x 380 matches, 2000-01..2025-26.
 - Read `Season` as text ('0001' .. '2526'); it becomes `season_id` 'YYYY-YY'.
 - Columns used: date parts, Time, Round, teams, goals (full and half time), Result, Attendance, Referee,
   shots, shots on target, fouls, corners, yellow and red cards, XGHome/XGAway, HomeManager/AwayManager,
@@ -20,11 +18,8 @@
 
 ## DS-02 · Wikipedia season articles, section "Managerial changes"
 
-- One article per season: "YYYY–YY FA Premier League" up to 2006-07, "YYYY–YY Premier League" after.
-- Licence: CC BY-SA 4.0. Cite the article and the revision id kept in `data/bronze/manifest_wiki.csv` and in the
-  `revision_id` column of `bronze.wiki_manager_coverage` (the page text each run parsed).
-  Raw HTML stays in `data/cache/` (not committed).
-- Fetched with `/wiki/` pages, one request every 2 s, User-Agent naming the project type.
+- Used for the dates of manager changes in BQ-3 and the cross-check DQ-201: DS-01 has no appointment date.
+- Edited by volunteers; older seasons may be incomplete (L-04).
 
 ## Crowd calendar (used instead of Attendance)
 

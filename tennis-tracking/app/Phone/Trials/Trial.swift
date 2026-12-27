@@ -9,6 +9,16 @@ struct Trial: Codable, Equatable, Identifiable, Sendable {
         var blockID: String
     }
 
+    /// A choice of shot works at once or not at all; a new movement usually gets worse before it gets better.
+    enum Change: String, Codable, CaseIterable, Sendable {
+        case tactic, technique
+
+        var title: String { self == .tactic ? "Chiến thuật" : "Kỹ thuật" }
+        var detail: String {
+            self == .tactic ? "Chọn hướng, độ cao, chỗ đứng: làm được ngay." : "Cách vung, cầm vợt, bước chân: cơ thể cần thời gian để quen."
+        }
+    }
+
     var id: String
     var name: String
     var oldWay: String
@@ -18,11 +28,14 @@ struct Trial: Codable, Equatable, Identifiable, Sendable {
     var order: [String]
     var createdAt: Date
     var runs: [Run] = []
+    /// `nil` in trials made before the app asked.
+    var change: Change?
 
-    static func draw(name: String, oldWay: String, newWay: String, blocksPerArm: Int, strokesPerBlock: Int,
+    static func draw(name: String, oldWay: String, newWay: String, blocksPerArm: Int, strokesPerBlock: Int, change: Change? = nil,
                      seed: UInt64 = .random(in: .min ... .max), now: Date = Date()) -> Trial {
         Trial(id: UUID().uuidString.lowercased(), name: name, oldWay: oldWay, newWay: newWay, strokesPerBlock: strokesPerBlock,
-              seed: seed, order: TrialPlan.make(blocksPerArm: max(blocksPerArm, TennisConfig.trialMinBlocks), seed: seed), createdAt: now)
+              seed: seed, order: TrialPlan.make(blocksPerArm: max(blocksPerArm, TennisConfig.trialMinBlocks), seed: seed), createdAt: now,
+              change: change)
     }
 
     /// First block not played yet; a block that was played over keeps its place in the order.
@@ -69,7 +82,10 @@ struct TrialAnswer: Equatable, Sendable {
     var headline: String
     var detail: String
 
-    init(_ report: TrialReport, unverified: Int) {
+    /// Pushing the ball in is the easiest way to win this count.
+    static let countsOnlyIn = "App chỉ đếm bóng vào sân, nên đánh nhẹ cho an toàn cũng được điểm cao."
+
+    init(_ report: TrialReport, unverified: Int, change: Trial.Change? = nil) {
         let size = "\(report.newBlocks) lượt cách mới, \(report.oldBlocks) lượt cách cũ, \(report.newStrokes + report.oldStrokes) cú."
             + SessionRows.unverifiedNote(unverified)
         guard let diff = report.diff, let p = report.p, report.verdict != .notEnough else {
@@ -81,12 +97,17 @@ struct TrialAnswer: Equatable, Sendable {
         let chance = p < 0.01 ? "dưới 1 trong 100 lần" : "khoảng \(Format.number(p * 100)) trong 100 lần"
         switch report.verdict {
         case .works: headline = "Cách mới có tác dụng"
-        case .worse: headline = "Cách mới làm hỏng nhiều hơn"
+        case .worse: headline = "Cách mới chưa tốt hơn lúc này"
         default: headline = "Chưa rõ"
         }
         let direction = diff >= 0 ? "cao hơn" : "thấp hơn"
         detail = report.verdict == .unclear
             ? "Tỷ lệ vào sân của cách mới \(direction) \(points) điểm phần trăm, nhưng xáo ngẫu nhiên cũng ra mức này \(chance). Tính trên \(size)"
             : "Tỷ lệ vào sân \(direction) \(points) điểm phần trăm. Xáo ngẫu nhiên chỉ ra mức này \(chance). Tính trên \(size)"
+        if report.verdict == .worse {
+            detail += change == .tactic ? " Kết quả này chỉ nói về lúc này, với những bóng này."
+                : " Kết quả này chỉ nói về lúc này: kỹ thuật mới thường kém đi trước khi tốt lên. Tập thêm vài tuần rồi thử lại được."
+        }
+        detail += " " + Self.countsOnlyIn
     }
 }

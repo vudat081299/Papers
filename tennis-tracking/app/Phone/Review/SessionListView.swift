@@ -96,7 +96,7 @@ struct SessionRow: View {
             return ("Đang chờ file từ Watch" + (total.map { " (\(received)/\($0))" } ?? ""), "applewatch", .orange)
         case .queued: return ("Chờ phân tích", "clock", .secondary)
         case .running(let step, let fraction): return ("\(step.title) · \(Format.percent(fraction))", "wand.and.stars", .accentColor)
-        case .needsCalibration: return ("Cần hiệu chuẩn sân", "viewfinder", .orange)
+        case .needsCalibration: return ("Chưa đánh dấu vạch sân", "viewfinder", .orange)
         case .needsWearer: return ("Cần bạn chỉ ra mình trong hình", "person.crop.circle.badge.questionmark", .orange)
         case .blocked: return ("Chưa khớp được giờ hai máy", "exclamationmark.triangle", .red)
         case .paused: return ("Đã tạm dừng phân tích", "pause.circle", .secondary)

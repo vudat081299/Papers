@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import config, court, detect, formats, stats, sync, track, window
+from . import config, court, detect, formats, scan, stats, sync, track, window
 from .shots import ShotRow
 
 
@@ -247,7 +247,7 @@ def miss_rows(rng, n, *, sessions=1, run_share=0.35, base=-1.2, run_effect=0.0, 
     return rows
 
 
-MISS_KEYS = ("verdict", "n", "coefficient", "ci_low", "ci_high", "running_rate", "standing_rate", "saved")
+MISS_KEYS = ("verdict", "n", "coefficient", "ci_low", "ci_high", "running_rate", "standing_rate", "saved", "available", "next_look", "without_position", "unfinished")
 
 
 def misses(rng) -> dict:
@@ -256,7 +256,7 @@ def misses(rng) -> dict:
     def add(name, wanted, rows):
         report = stats.miss_analysis(rows)
         assert report["verdict"] == wanted, (name, report)
-        cases.append({"name": name, "rows": [{k: v for k, v in r.to_dict().items() if k != "t_video"} for r in rows],
+        cases.append({"name": name, "rows": [{k: v for k, v in r.to_dict().items() if k != "t_video" and (k, v) != ("recorded_at", None)} for r in rows],
                       "expected": {k: report[k] for k in MISS_KEYS}, "fatigue": stats.fatigue(rows)})
 
     add("run effect, three sessions", "more_misses", miss_rows(rng, 420, sessions=3, run_effect=1.6))
@@ -294,21 +294,34 @@ def misses(rng) -> dict:
             r.outcome = "out" if rng.random() < 0.05 + 0.6 * r.minute / 35 else "in"
     add("misses rise with time", "no_difference_seen", late)
     assert cases[-1]["fatigue"]["verdict"] == "more_misses"
+    long = miss_rows(rng, 1500, sessions=12, run_effect=0.4, prefix=13)
+    add("only the sessions up to the last milestone count", stats.miss_analysis(long)["verdict"], long)
+    assert stats.miss_analysis(long)["n"] < stats.miss_analysis(long)["available"]
+    # Entered newest session first, and one session only half entered.
+    order = miss_rows(rng, 900, sessions=5, run_effect=0.5, prefix=14)
+    ids = list(dict.fromkeys(r.session_id for r in order))
+    for i, r in enumerate(order):
+        k = ids.index(r.session_id)
+        r.recorded_at = float(1000 * (5 - k) + i % 50)
+        if k == 3 and i % 2:
+            r.outcome = r.recorded_at = None
+    add("results entered out of order, one session unfinished", stats.miss_analysis(order)["verdict"], order)
+    assert stats.miss_analysis(order)["unfinished"] > 20 and stats.miss_analysis(order)["coefficient"] is not None
     return {"note": "The likelihood in the interval includes the ridge term of every coefficient but the intercept, the fixed one too. "
                     "An empty ci_low or ci_high with a coefficient means there is no crossing inside [-10, 10].", "cases": cases}
 
 
 def unusual_cases(rng) -> dict:
-    history = [0.62, 0.66, 0.70, 0.64, 0.68]
-    same = [0.70, 0.70, 0.70, 0.65, 0.75]
-    speeds = [1410.0, 1455.0, 1433.0, 1502.0, 1398.0, 1447.0]
+    history = [0.62, 0.66, 0.70, 0.64, 0.68] * 2
+    same = [0.70, 0.70, 0.70, 0.65, 0.75] * 2
+    speeds = [1410.0, 1455.0, 1433.0, 1502.0, 1398.0, 1447.0] * 2
     noise = stats.rate_noise(history, 40, 260)
     small = stats.rate_noise(same, 50, 250)
     swing = stats.swing_noise(1320.0, 1560.0, 45, 300)
     cases = [
         {"name": name, "value": value, "noise": n, "history": h, "expected": stats.unusual(value, n, h)["verdict"]}
         for name, value, n, h in (
-            ("four earlier sessions", 0.1, 0.05, history[:4]), ("same as before", 0.65, noise, history),
+            ("nine earlier sessions", 0.1, 0.05, history[:9]), ("same as before", 0.65, noise, history),
             ("inside the noise band", 0.55, noise, history), ("below", 0.30, noise, history), ("above", 0.95, noise, history),
             ("no spread in history: noise decides, inside", 0.72, small, same), ("no spread in history: noise decides, outside", 0.95, small, same),
             ("wide history: 3 MAD decides, inside", 0.75, 0.01, [0.5, 0.6, 0.65, 0.7, 0.8]),
@@ -347,8 +360,32 @@ def trials(rng) -> dict:
     }
 
 
+def scans(rng) -> dict:
+    """The other wrist: probabilities every 0.1 s and the strokes picked from them."""
+    n, none = 160, scan.NONE
+    p = rng.dirichlet([0.05] * 5 + [6.0], n)
+    # (row, kind, height): two clear strokes, a volley, one with two kinds nearly equal, one too weak, two too close.
+    for at, kind, height in [(12, 0, 0.98), (30, 1, 0.96), (48, 2, 0.95), (66, 4, 0.97), (84, 0, 0.45), (100, 0, 0.97), (105, 1, 0.99), (130, 0, 0.9)]:
+        for i in range(at - 3, at + 4):
+            row = np.full(len(config.MODEL_CLASSES), 0.0)
+            share = height * (1 - 0.04 * abs(i - at))
+            row[kind], row[none] = share, 1 - share
+            if at == 130:
+                row[0], row[1] = share * 0.55, share * 0.45
+            p[i] = row
+    missing = [0, 1, 70, 71, 150, n - 1]
+    p[missing] = np.eye(len(config.MODEL_CLASSES))[none]
+    times = scan.scan_times(np.array([5.0, 5.0 + (n - 1) * config.SCAN_STEP + 89 / 60 + 1e-6]))
+    assert len(times) == n
+    found = scan.pick(times, p)
+    assert [k for _, k, _ in found] == ["forehand", "backhand", "unknown", "overhead", "backhand", "unknown"]
+    rows = [None if i in missing else row.tolist() for i, row in enumerate(p)]
+    return {"first": 5.0, "last": 5.0 + (n - 1) * config.SCAN_STEP + 89 / 60 + 1e-6, "times": times.tolist(), "probabilities": rows,
+            "expected": [{"t": t, "kind": k, "confidence": c} for t, k, c in found]}
+
+
 BUILDERS = {"motion": motion, "peaks": peaks, "window": window_case, "claps": claps, "sync": clocks,
-            "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases}
+            "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases, "scan": scans}
 
 
 def write_all(directory: Path) -> list[Path]:

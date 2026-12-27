@@ -5,7 +5,7 @@ Lock: commit this file, then tag that commit `plan-locked` in your own project r
 This starter lives inside a larger repo that does not tag; the tag belongs to the student's repo.
 Data version: `docs/data-freeze.md` (freeze date, Zenodo SHA-256, Wikipedia revision ids, Bronze snapshot).
 Source of truth for every value below: the `Params` dataclass of each module, written to `results/run_meta.json` on each run.
-`README.md` "Locked analysis plan" and the build page's `plan` table say the same thing in prose (checked below).
+The build page's `plan` table shows the same values (checked below).
 
 ## Hypotheses
 
@@ -43,13 +43,13 @@ Source of truth for every value below: the `Params` dataclass of each module, wr
 | BQ-4 | data | decisive matches only (draws dropped), date order (one look per match date) | `sprt.py` |
 | BQ-4 | hypotheses | p0 = 0.5; p1 = share of home wins among decisive matches 2000-01..2018-19 | `p0`, `p1_from`, `p1_to` |
 | BQ-4 | errors | alpha = 0.05, beta = 0.10; boundaries checked after each match date | `alpha`, `beta` |
-| BQ-4 | runs | each season; closed doors 2020-06-17..2021-05-16 without capped windows; whole restricted window as sensitivity | `sprt.py` |
+| BQ-4 | runs | each season; closed doors 2020-06-17..2021-05-16 without capped windows; as sensitivity: whole restricted window, 2019-20 restart only, 2020-21 closed-doors matches only | `sprt.py` |
 | BQ-4 | per run | full-run p_hat, binomial test against 0.5, OC(p_hat) | `sprt.py` |
 | BQ-4 | OC, ASN | Wald formulas + 20,000 simulations per p, p = 0.40..0.70 step 0.025; seed 20260104 | `n_sim`, `seed`; grid in code |
 | all | xG gate | DQ-301: corr(xG, goals) and corr(xG, shots on target) >= 0.3 and xG on >= 95 % of team-matches | `quality.XG_MIN_R`, `XG_MIN_COVERAGE` |
 | all | crowd calendar | closed doors / capped windows by date (`docs/data-card.md`), never by Attendance | `calendar.crowd_regime` |
 
-Agreement check (Params, `results/run_meta.json`, README, build page `plan`): all values agree.
+Agreement check (Params, `results/run_meta.json`, build page `plan`): all values agree.
 Rows marked "code" or "grid in code" are fixed in the module, not in `Params`, so they do not appear in `run_meta.json`.
 
 ## What counts as a finding

@@ -4,6 +4,17 @@ Dùng cho môn làm theo nhóm (2 BQ → 2 data → 2 BE → 1 visualization). P
 của tài liệu nhóm (`../premier-league-tracker/docs/02-data-layer/AGENTS.md`): định nghĩa dữ liệu là gì và thế nào
 là đúng. Data không viết pipeline; BE viết. Mọi thứ dưới đây lấy từ `starter/`, nơi đã chạy thật từ đầu tới cuối.
 
+Trước khi giao, đối chiếu với repo nhóm. Bản chép ở `../premier-league-tracker/` (v0.7.0) đã có sẵn các file ở cột "File trong
+team repo", mã, tên và cách chia việc khác gói này; chép đè thì lệch với pipeline của nhóm:
+
+| | Gói này (theo `starter/`) | Repo nhóm |
+|---|---|---|
+| Wikipedia thay HLV | `DS-02` | `DS-08`; `DS-02` là tỉ lệ cược |
+| Bảng bronze trận | `bronze.zenodo_matches_raw` | `bronze.zenodo_epl_matches_raw` |
+| Số dòng trong file gốc | `_row_in_file` | `_source_row_num` |
+| Mã luật | `DQ-001`…`DQ-301` của starter | cùng dạng mã, luật khác |
+| Ai viết pipeline | BE | data |
+
 ## Giao gì, lấy từ đâu
 
 | Mã | Giao cho BE | File trong team repo | Lấy từ đâu | BE dùng để |
@@ -44,10 +55,9 @@ DL-07 (dashboard "EPL data health") là việc của data, làm sau khi BE giao 
     cat results/dq_report.csv                           # số vi phạm từng luật
     python -m pipelines.reporting.data_dictionary       # dựng lại docs/data-dictionary.md
 
-## Sửa trong tài liệu nhóm khi giao
+## Lưu ý khi giao
 
-- Tên cột: dùng tên thật của file (`HomeGoal`, `HomeOnTargetShot`, `HomeYellow`, `XGHome`, `Referee`…), không dùng
-  `FTHG`, `HY`, `xGH`, `ManagerStartDate`, `HomeAdvantageIndex`: file không có.
-- File có 85 cột, không phải 65.
-- Mẫu `dq-rules.yaml`, `sources.yaml`, `data-model.md` của nhóm còn viết cho đề tài cầu thủ FPL: thay bằng bản của gói.
+- Tên cột: dùng tên thật của file (`HomeGoal`, `HomeOnTargetShot`, `HomeYellow`, `XGHome`, `Referee`…). Tên trong Part 1
+  (`FTHG`, `HY`, `xGH`, `ManagerStartDate`, `HomeAdvantageIndex`) không có trong file.
+- File có 85 cột, không phải 65 như Part 1 ghi.
 - Không gửi `data/`, `results/` (giấy phép CC BY-NC); không ghi tên trọng tài, HLV vào tài liệu nhóm.

@@ -2,11 +2,12 @@
 
 Bản tra cứu: cách gắn kit, rồi HTML, thuộc tính, hàm JS của từng component.
 
-Mọi page của repo, ở bất kỳ độ sâu nào, dùng chung bộ này. Không build. Thư viện, font ngoài chỉ nạp qua `Kit.lib` / `Kit.font` (mục External libraries).
+Dùng được ở trang nằm sâu bao nhiêu cấp cũng được. Không build. Thư viện, font ngoài chỉ nạp qua `Kit.lib` / `Kit.font` (mục External libraries).
 
 - Đọc file này thành trang: [`kit-reference.html`](kit-reference.html) (tìm theo tên component, hàm, class).
 - Mẫu chạy thật của từng component: [`kit.html`](kit.html).
 - Định dạng file nội dung JSON: [`CONTENT-SCHEMA.md`](CONTENT-SCHEMA.md).
+- Lệnh kiểm: mục [Tools](#tools).
 - Khuôn trang: [`templates/page.html`](templates/page.html) (page một file), [`templates/chapter.html`](templates/chapter.html) (chương).
 
 ## Setup <!-- #setup -->
@@ -14,7 +15,7 @@ Mọi page của repo, ở bất kỳ độ sâu nào, dùng chung bộ này. Kh
 Demo: [kit.html#setup](kit.html#setup)
 
 ```html
-<!-- trong <head>; đường dẫn tương đối tới gốc repo (llm-foundations/chapters/ → ../../) -->
+<!-- trong <head>; đường dẫn tương đối tới kit, ví dụ cho trang nằm ở course/chapters/ -->
 <link rel="stylesheet" href="../../common/ui/kit.css">
 <script src="../../common/ui/kit.js"></script>
 ```
@@ -23,8 +24,12 @@ Demo: [kit.html#setup](kit.html#setup)
 - Đặt `kit.js` trong `<head>`, không `defer`: file nhỏ, chỉ áp theme đã lưu rồi chờ DOM. Có `defer` vẫn chạy, chỉ có thể chớp màu
   khi người dùng đã chọn theme khác hệ điều hành.
 - Đưa kit sang repo khác: chép nguyên thư mục này, đặt ở đâu cũng được. `kit.html`, `kits/` và công cụ trong `tools/` (cần Node, Playwright) chạy ngay. Phải sửa:
-  link về trang chủ (`../../index.html`, `../../../index.html`) trong các trang mẫu, `data-k-md-source` trong `kit-reference.html`, đường `common/ui/` trong tài liệu nếu đặt chỗ khác.
-- Không dùng đường dẫn tuyệt đối `/…`: site chạy dưới `/Papers/` trên GitHub Pages.
+  - link về trang chủ (`../../index.html`, `../../../index.html`) trong các trang mẫu
+  - tên site và đường dẫn trong `templates/`
+  - `data-k-md-source` trong `kit-reference.html`
+  - tên file luật trong dòng "Đọc:" của `tools/lint.cjs`: luật nội dung và cách dựng trang do repo chứa kit tự viết
+  - đường `common/ui/` trong tài liệu, nếu đặt chỗ khác
+- Không dùng đường dẫn tuyệt đối `/…`: site có thể nằm trong một thư mục con (GitHub Pages: `/<tên repo>/`).
 - Chạy ở máy: `python3 -m http.server` ở gốc repo, mở `http://localhost:8000/`. Trang có `data-k-content` (nội dung ở JSON) cần HTTP;
   trang không có thì `file://` cũng chạy (module là script thường).
 
@@ -202,8 +207,7 @@ Kit.dataFigure.set(fig, data);   // thay dữ liệu lúc chạy, dựng lại h
   - `LIBS`: thư viện CDN (version ghim, `css` / `js` kèm SRI `integrity`, `globals` phải có sau khi nạp).
   - `FONTS`: font ngoài (`provider: 'google'`, `family` theo tham số `css2`).
   - `EMBEDS`: trang nhúng video (YouTube, Vimeo), chỉ tải khi người đọc bấm ([Video and audio](#media)). Host của chúng không nằm trong danh sách smoke cho phép.
-- Page và component không ghi URL ngoài. Cần thư viện mới: thêm mục vào `LIBS`, tính SRI bằng
-  `curl -sL <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
+- Page và component không ghi URL ngoài. Cần thư viện mới: thêm mục vào `LIBS`, kèm SRI sha384.
 
 | Call | Effect |
 |---|---|
@@ -229,7 +233,7 @@ Kit.dataFigure.set(fig, data);   // thay dữ liệu lúc chạy, dựng lại h
 | `be-vietnam-pro`, `space-grotesk`, `jetbrains-mono` | font Google Fonts | `data-k-font` |
 
 Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk">`. Kit nạp ngay từ `<head>`, token `--sans`, `--display`,
-`--mono` đổi theo (`css/tokens/typography.css`). Hiện chỉ trang chủ dùng.
+`--mono` đổi theo (`css/tokens/typography.css`).
 
 ## Source layout <!-- #source-layout -->
 
@@ -243,13 +247,33 @@ Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk
 | `css/utilities/utilities.css` | lớp một việc |
 | `css/utilities/print.css`, `forced-colors.css` | luật in; chế độ tương phản cao |
 | `css/utilities/reserve.css` | giữ chỗ cho phần JS dựng muộn (mount `data-k-content`, `data-k-roadmap`, `data-k-hub` trống) để trang không nhảy (CLS); khung HTML không cần `<style>` |
-| `js/core/` | `dom.js`, `tex.js` (nhận biết `$…$`), `strings.js` (chữ của kit), `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `follow.js` (hình đi theo chuột khi lướt hay khi nhấn giữ), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `print.js` (in bằng theme sáng, mở khối gập), `lint.js` (báo lỗi viết, chỉ ở máy), `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `sidenav.js` (danh sách link của cột trái, dựng trước lần vẽ đầu), `loader.js` (bản đồ markup → module) |
+| `js/core/` | `dom.js`, `tex.js` (nhận biết `$…$`), `strings.js` (chữ của kit), `input-mode.js` (chuột / chạm hay bàn phím, cho vòng focus), `follow.js` (hình đi theo chuột khi lướt hay khi nhấn giữ), `base-url.js`, `libs.js` (thư viện, font ngoài: registry + `Kit.lib`), `events.js`, `storage.js`, `print.js` (in bằng theme sáng, mở khối gập), `sandbox.js` (trang mẫu trong khung xem thử, chỉ nạp khi có `data-k-sandbox`), `lint.js` (báo lỗi viết, chỉ ở máy), `anchor.js` (giữ đích `#neo` khi trang còn lớn thêm), `sidenav.js` (danh sách link của cột trái, dựng trước lần vẽ đầu), `loader.js` (bản đồ markup → module) |
 | `fields/<ngành>/` | bộ theo ngành, trang tự gắn (Field kits) |
 | `js/components/` | module giao diện, nạp khi trang có markup tương ứng |
 | `js/viz/` | `Kit.viz`: helper vẽ hình tương tác, nạp khi trang có `.k-viz` |
 | `glossary/` | `core.js` (cơ chế), `common-terms.js` (thuật ngữ chung) |
 | `CONTENT-SCHEMA.md` | định dạng file nội dung JSON (mọi loại khối, cú pháp chữ trong dòng) |
-| `demo/` | `content-demo.json` cho mục Content của `kit.html`; `viz-demo.js`, `viz-gallery.js` (JS của các hình mẫu trong `kit.html`); `snippets/`: mỗi hình một trang tối giản chạy được, chỗ chép về thay số liệu |
+| `kit.html`, `kits/`, `kit-reference.html` | trang mẫu của bộ chung, của từng ngành; trang đọc tài liệu này |
+| `templates/` | khuôn để chép: trang, chương, file nội dung, hình, trang ngành |
+| `tools/` | công cụ kiểm (mục [Tools](#tools)) |
+| `demo/` | `content-demo.json`, `markdown-demo.md` cho mục Content, Markdown của `kit.html`; `viz-demo.js`, `viz-gallery.js` (JS của các hình mẫu trong `kit.html`); `snippets/`: mỗi hình một trang tối giản chạy được, chỗ chép về thay số liệu |
+
+## Tools <!-- #tools -->
+
+Chạy từ gốc repo, cần Node. Trừ `lint.cjs`, `kit-catalog.cjs`: cần thêm Playwright (Chromium) và một server ở `http://127.0.0.1:8000/` (đổi bằng biến `BASE`).
+
+| Command | Checks |
+|---|---|
+| `node common/ui/tools/lint.cjs` | cú pháp, link, thuật ngữ, chữ nằm sai chỗ; vài giây |
+| `node common/ui/tools/kit-catalog.cjs --check` | `CATALOG.md` khớp `kit.html`, `kits/` và tài liệu; bỏ `--check` thì ghi lại bảng |
+| `node common/ui/tools/smoke.cjs <trang…>` | lỗi console, request hỏng, tràn ngang ở 320 / 390 / 1280, sáng và tối |
+| `node common/ui/tools/ui-audit.cjs <trang…>` | nút, ô nhập, bảng không lấy từ kit |
+| `node common/ui/tools/check-ui.cjs cls <trang…>` | trang nhảy lúc tải |
+| `node common/ui/tools/check-ui.cjs text <trang…>` | chữ trong SVG đè nhau, kể cả khi kéo thanh trượt |
+| `node common/ui/tools/check-ui.cjs sheet <trang…>`, `drag <trang…>` | trang có lưới gallery: tấm không đổi chiều cao khi bấm; tay cầm kéo được bằng ngón tay |
+| `node common/ui/tools/check-ui.cjs shot <trang> <out.png>` | chụp ảnh để xem bằng mắt |
+
+`cls`, `text`, `sheet`: chạy ở 1280 (mặc định) và thêm một lần `--w 390`. Tuỳ chọn khác: ghi chú đầu mỗi file.
 
 ## Shared rules <!-- #shared-rules -->
 
@@ -379,7 +403,7 @@ Khung của một trang: thanh trên, cột đọc, mục lục, mục, chuyển
 
 Demo: [kit.html#shell](kit.html#shell)
 
-Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên phải, chân trang. Cả file, lưu vào `pages/` là chạy
+Dùng cho mọi trang đọc: thanh trên dính, cột đọc, mục lục bên phải, chân trang. Cả file, lưu vào một thư mục cạnh `common/` là chạy
 (bản mẫu: `demo/shell.html`; có cột trái: `demo/shell-sidebar.html`):
 
 ```html
@@ -961,7 +985,7 @@ Dùng TL;DR cho ý chính đầu trang; callout cho ghi chú, cảnh báo, ví v
 <div class="k-callout k-callout--warn"><p class="k-callout__title">Pitfall</p><p>…</p></div>
 ```
 
-| Class | `p.k-callout__title` (English) |
+| Class | `p.k-callout__title` |
 |---|---|
 | `.k-callout--note` | Note |
 | `.k-callout--tip` | Tip |
@@ -1282,6 +1306,7 @@ Dùng cho nhiều hình, mẫu cùng loại: lưới ô nhỏ, bấm một ô m�
 - Thêm hình: `T['tên'] = function () { return …; }` trong `gallery-thumbs.js` hoặc `ui-thumbs.js`, ghép từ hàm có sẵn (`card`, `tb`, `axes`, `curve`, `cells`, `halo`…).
   Khung 200 × 128, vẽ trong 14…186 × 12…116; là bản thu nhỏ của diagram thật, không chữ (`tb` = vạch giả chữ); đường cong tính bằng công thức.
   Màu: chỉ token `--viz-*`, cùng bộ với hình thật (mục Recolouring figures); mỗi hình là ngọc `g1`…`g5` + một màu điểm `a` (san hô; tên có trong `IRIS` thì thành chàm). Lưới .75, trục 1, đường chính 2.2.
+  Hình của một ngành: thêm từ file riêng bằng `Kit.thumbs.add` ([Field kits](#field-kits)).
 - JS vẽ hình trong template: chạy ở `Kit.on('mount', ({root}) => …)`, không ở `KIT_READY` (lúc ấy hình chưa có trong trang).
 - API: `Kit.gallery.open(id)`, `close()`. Mở, đóng phát `gallery {open, id, view}`.
 
@@ -1359,7 +1384,6 @@ Dùng cho sao ưu tiên, nhãn độ sâu, chip khái niệm, phím, thời gian
 ```html
 <span class="k-stars" data-stars="4"></span>
 <span class="k-level k-level--2">Deeper</span>
-  Bộ theo ngành: thêm từ file riêng bằng `Kit.thumbs.add` (Field kits).
 <span class="k-chip k-chip--accent">Transformer</span> <kbd class="k-kbd">/</kbd>
 <span data-k-readtime></span>
 ```
@@ -1905,6 +1929,7 @@ Dùng để đọc file `.md` của repo thành trang, không chép nội dung s
 | Markup | Effect |
 |---|---|
 | `data-k-markdown="đường-dẫn.md"` | đường dẫn tính từ trang; cần HTTP |
+| `data-k-md-field="…/{field}/README.md"` | trang mở với `?field=biology` thì đọc file của ngành ấy thay cho `data-k-markdown` |
 | `data-k-md-prefix="json-"` | thêm trước mọi id, khi một trang đọc nhiều file |
 | `data-k-md-source="https://…/blob/main/"` | gốc repo trên web xem mã: link `.md` không được đọc trên trang trỏ tới đó |
 | `input[type=search][data-k-md-find="selector"]` | ô tìm, lọc mọi khối markdown trong `selector`; phím `/` vào ô, Esc xoá. Bọc trong `div.k-search[data-k-slash]` để có kính lúp, nút xoá, gợi ý phím |
@@ -1981,12 +2006,11 @@ Dùng cho trang mẫu của kit (`kit.html`).
 
 ## Page data <!-- #page-data -->
 
-| `data-k-md-field="…/{field}/README.md"` | trang mở với `?field=biology` thì đọc file của ngành ấy thay cho `data-k-markdown` |
 Dữ liệu JS mà một page khai để kit dùng.
 
 ### Glossary <!-- #glossary -->
 
-Hai tầng: base (`glossary/common-terms.js`, chung cả repo) và page (của từng page). Page thắng khi trùng khoá.
+Hai tầng: base (`glossary/common-terms.js`, chung mọi trang) và page (của từng page). Page thắng khi trùng khoá.
 
 ```js
 // <page>/glossary.js — nạp bằng <script src="…/glossary.js"></script>, trước hay sau kit.js đều được

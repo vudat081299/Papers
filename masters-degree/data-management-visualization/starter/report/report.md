@@ -87,7 +87,7 @@ Three tiers, in order; tier 3 (real data) only after tiers 1 and 2 pass.
 | 2 | simulation: known truth, the method recovers it at its stated error rates; anti-leakage (changing the future does not change the present) | `tests/analytics/` |
 | 3 | real data, compared with the reference numbers | `tests/test_real_data.py` |
 
-- `make test` runs pytest and `dbt build --target ci` on invented samples, offline; CI runs the same command.
+- `make test` runs pytest and `dbt build --target ci` on invented samples, offline.
 - Errors the tests caught are listed in `docs/analysis-plan.md` (deviations) when they changed a result.
 
 ## 8. BQ-1 · Matches anomalous on several dimensions at once
@@ -178,7 +178,7 @@ plus the limits of the system as built). Each BQ chapter above cites its own.
 
 - Machine: Docker with ≥ 4 GB RAM and 8 GB disk; Python 3.13 only for the path without Docker.
 - Clean machine: `make clean && make up && make smoke && make run ZENODO=<csv> && make parity && make test`; compare with the
-  expected numbers in the project page's table "Số phải ra" and with `docs/data-freeze.md`.
+  expected numbers in the build page (link in `README.md`), section `#so-phai-ra`, and with `docs/data-freeze.md`.
 - Frozen run: data SHA-256, Wikipedia revisions, bronze snapshot, gold snapshot ids and the Dagster `run_id`
   in `docs/data-freeze.md`; package versions in `results/run_meta.json`; image tags in `infra/README.md`.
 - Demo script: `docs/demo.md`. Slides: `slides/slides.md`.

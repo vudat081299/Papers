@@ -46,6 +46,7 @@ class Settings:
     unsure: float = 0.04
     claps: int = 3
     audio: bool = True
+    video_fps: int = 60
     gap_at: float | None = None  # seconds after the start; drops 0.4 s of samples
 
 
@@ -176,7 +177,7 @@ def make_session(root, seed: int, player: str = "synthetic-1", day: int = 0, set
     samples, peaks = _motion(rng, settings, _player(player), t0, times, kinds, twirls, claps, length)
     formats.write_motion(folder, session_id, samples, marks=[t0 + times[n // 2]])
     video_start = 1.5
-    frames = to_video(video_start) + np.arange(int((length - video_start) * 60)) / 60
+    frames = to_video(video_start) + np.arange(int((length - video_start) * settings.video_fps)) / settings.video_fps
     (folder / "frames.tfrm").write_bytes(formats.encode_frames(frames))
     if settings.audio:
         wavfile.write(folder / "audio.wav", AUDIO_RATE, _audio(rng, to_video(times), to_video(claps), frames[0], length - video_start))
@@ -237,6 +238,9 @@ def make_session(root, seed: int, player: str = "synthetic-1", day: int = 0, set
              "depth_m": float(d), "missed": bool(m)}
             for e, s, k, p, v, d, m in zip(ids, times, kinds, peaks, speed, depth, missed)
         ],
+        # For tools/demo-video: where the player really is, on the video clock.
+        "video_fps": settings.video_fps, "frame_count": len(frames), "frames_start": float(frames[0]),
+        "path": [[float(to_video(q)), round(float(p[0]), 3), round(float(p[1]), 3)] for q, p in zip(path_t, path)],
         "effects": {"run": settings.run_effect, "depth": settings.depth_effect, "trial": settings.trial_effect},
     }
     for name, value in (("session", info), ("calibration", [court.calibration(points, 1920, 1080, float(frames[0]))]),

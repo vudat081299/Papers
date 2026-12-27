@@ -9,13 +9,14 @@ struct SessionDetailView: View {
     }
 
     private enum Sheet: Identifiable {
-        case wearer(Double), calibrate, add, share, export, merge, drill
+        case wearer([Double]), calibrate, add, share, export, merge, drill, clock, hands, walk(OutcomeWalkView.Purpose)
         var id: String { String(describing: self) }
     }
 
     @State private var model: ReviewModel
     @State private var part = Part.strokes
     @State private var filter = StrokeFilter()
+    @State private var picked: Set<String>?
     @State private var sheet: Sheet?
     @State private var asksToDelete = false
     @State private var drill = ""
@@ -70,15 +71,17 @@ struct SessionDetailView: View {
             switch part {
             case .strokes:
                 List {
-                    Section { header }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                    StrokeListSection(model: model, filter: $filter)
+                    // Borderless: otherwise a tap anywhere in a list row presses every plain button in it.
+                    Section { header.buttonStyle(.borderless) }.listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                    StrokeListSection(model: model, filter: $filter, picked: $picked)
                     if !model.rejected.isEmpty { rejected }
                 }
+                .safeAreaInset(edge: .bottom) { StrokePickBar(model: model, shown: filter.apply(model.items), picked: $picked) }
             case .summary:
                 ScrollView {
                     VStack(spacing: 16) {
                         header
-                        SummaryView(model: model)
+                        SummaryView(model: model) { sheet = .hands }
                     }
                     .padding(16)
                 }
@@ -95,13 +98,31 @@ struct SessionDetailView: View {
             .pickerStyle(.segmented)
             banner
             if model.bundle?.sync?.status == .unverified {
-                Notice(level: .warning, text: "Giờ hai máy đã khớp nhưng chưa có cụm vỗ tay để kiểm lại. Nếu hình lệch với đường tốc độ, đừng tin vị trí của buổi này.")
+                Notice(level: .warning, text: "Giờ hai máy đã khớp nhưng chưa được kiểm. Hãy mở 3 cú, ở đầu, giữa và cuối buổi: lúc vung nhanh nhất trong hình phải trùng đỉnh của đường tốc độ. Nếu lệch, hãy khớp giờ bằng tay.")
+                Button("Khớp giờ bằng tay", systemImage: "clock.arrow.2.circlepath") { sheet = .clock }.frame(minHeight: Theme.minTouch)
             }
+            if HandCheck.looksSwapped(model.items) {
+                Notice(level: .warning, text: "Bạn đã đổi nhiều cú thuận tay thành trái tay hoặc ngược lại. Có thể buổi này khai nhầm tay cầm vợt.")
+                Button("Kiểm tra tay cầm vợt", systemImage: "hand.raised") { sheet = .hands }.frame(minHeight: Theme.minTouch)
+            }
+            walks
+        }
+    }
+
+    /// Recording results is most of the work, so the shortest ways through it come first.
+    @ViewBuilder private var walks: some View {
+        let forehands = OutcomeQueue.forehands(model.rows).count
+        let marked = model.items.filter { $0.isMarked && $0.outcome == nil }.count
+        if forehands > 0, model.bundle?.hasClips == true {
+            Button("Ghi kết quả \(forehands) cú thuận tay") { sheet = .walk(.forehands) }.buttonStyle(.primary)
+        }
+        if marked > 0 {
+            Button("Ghi kết quả \(marked) cú đã đánh dấu", systemImage: "flag.fill") { sheet = .walk(.marked) }.frame(minHeight: Theme.minTouch)
         }
     }
 
     private var banner: some View {
-        AnalysisBanner(model: model, onCalibrate: { sheet = .calibrate }, onPickWearer: { sheet = .wearer($0) },
+        AnalysisBanner(model: model, onCalibrate: { sheet = .calibrate }, onPickWearer: { sheet = .wearer($0) }, onMatchClock: { sheet = .clock },
                        onMerge: partners.isEmpty ? nil : { sheet = .merge })
     }
 
@@ -134,7 +155,10 @@ struct SessionDetailView: View {
             Menu("Thêm", systemImage: "ellipsis.circle") {
                 Button("Thêm cú bị sót", systemImage: "plus") { sheet = .add }
                     .disabled(model.videoURL == nil || model.bundle?.strokes == nil || (model.bundle?.sync?.status ?? .failed) == .failed)
-                Button("Hiệu chuẩn lại sân", systemImage: "viewfinder") { sheet = .calibrate }.disabled(model.videoURL == nil)
+                Button("Khớp giờ bằng tay", systemImage: "clock.arrow.2.circlepath") { sheet = .clock }
+                    .disabled(model.videoURL == nil || model.items.isEmpty)
+                Button("Tay cầm vợt, tay đeo Watch", systemImage: "hand.raised") { sheet = .hands }.disabled(model.bundle == nil)
+                Button("Đánh dấu lại vạch sân", systemImage: "viewfinder") { sheet = .calibrate }.disabled(model.videoURL == nil)
                 Button("Tên bài tập", systemImage: "tag") {
                     drill = model.bundle?.info.drill ?? ""
                     sheet = .drill
@@ -150,8 +174,12 @@ struct SessionDetailView: View {
 
     @ViewBuilder private func sheetContent(_ sheet: Sheet) -> some View {
         switch sheet {
-        case .wearer(let time):
-            if let url = model.videoURL { WearerPickView(model: model, url: url, askedAt: time) }
+        case .wearer(let times):
+            if let url = model.videoURL { WearerPickView(model: model, url: url, places: times) }
+        case .clock:
+            if let url = model.videoURL { ManualClockView(model: model, url: url) }
+        case .hands: HandsView(model: model)
+        case .walk(let purpose): OutcomeWalkView(model: model, purpose: purpose)
         case .calibrate:
             if let url = model.videoURL { CalibrateVideoView(model: model, url: url) }
         case .add:

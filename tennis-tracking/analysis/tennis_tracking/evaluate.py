@@ -40,6 +40,10 @@ def end_to_end(r: Recording, predict, classes) -> dict:
     if ready:
         for i, p in zip(ready, predict(np.stack([windows[i] for i in ready]))):
             kinds[i] = window.classify(p, classes)[0]
+    return score(r, times, kinds) | {"peaks": len(times)}
+
+
+def score(r: Recording, times: np.ndarray, kinds: list[str]) -> dict:
     truth = [(t, k) for t, k in zip(r.label_times, r.label_kinds) if k in config.STROKE_KINDS or k == OTHER]
     kept = [i for i, k in enumerate(kinds) if k != "none"]
     matched = label_peaks(times[kept], [t for t, _ in truth], [k for _, k in truth])
@@ -51,7 +55,7 @@ def end_to_end(r: Recording, predict, classes) -> dict:
         "named_wrong": sum(m is not None and k not in ("unknown", m) for k, m in named),
         "unknown": sum(k == "unknown" for k, _ in named),
         "other_labels": sum(k == OTHER for _, k in truth), "other_reported": len(pairs) - len(named),
-        "peaks": len(times), "seconds": float(r.t[-1] - r.t[0]),
+        "seconds": float(r.t[-1] - r.t[0]),
         "kinds": {kind: {"labels": sum(k == kind for _, k in truth), "named": sum(k == kind for k, _ in named),
                          "right": sum(k == m == kind for k, m in named), "named_other": sum(k == kind and m == OTHER for k, m in pairs)}
                   for kind in config.STROKE_KINDS},
@@ -72,7 +76,7 @@ def _kind_scores(parts: list[dict], kind: str) -> dict:
 def total(parts: list[dict]) -> dict:
     """Add counts over sessions, then rates; a rate without a denominator is None."""
     names = ("labels", "reported", "matched", "named_right", "named_wrong", "unknown", "other_labels", "other_reported", "peaks", "seconds")
-    out = {k: sum(p[k] for p in parts) for k in names}
+    out = {k: sum(p.get(k, 0) for p in parts) for k in names}
     kinds = {k: _kind_scores(parts, k) for k in config.STROKE_KINDS}
     scored = [v["f1"] for v in kinds.values() if v["labels"]]
     return out | {

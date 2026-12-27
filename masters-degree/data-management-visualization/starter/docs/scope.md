@@ -34,7 +34,7 @@ What the project answers, what it hands in, and what it does not do. Questions: 
 - xG analysis: the file's xG does not belong to its match from 2019-20 (DQ-301; open item O-02).
 - End-of-season columns (`Season*`, `Qualification*`, trophies): they leak the future.
 - Phase 2 streaming (Kafka, Spark): optional, only once Phase 1 is green.
-- Production concerns: multi-user Superset, Iceberg table maintenance, backups.
+- Production concerns: multi-user Superset, backups.
 
 ## To confirm with the lecturer
 
@@ -51,5 +51,5 @@ Only the lecturer can answer these. Write the answer and the date it was given.
 
 | Id | Question | Status |
 |---|---|---|
-| O-01 | The team documents (README, `architecture.md`, `contracts/`) still describe an FPL player part (UC-01 player form, UC-02 player anomalies). Is it still in the scope to hand in? If yes: which BQs, and by when? It would come in as a new source plus new BQs (`README.md`, adding a BQ). | open |
+| O-01 | Parts of the team documents (`docs/01-problem-framing/`; the FPL sources and tables in `contracts/`) still describe an FPL player part (UC-01 player form, UC-02 player anomalies); the rest is match level only. Is it still in the scope to hand in? If yes: which BQs, and by when? It would come in as a new source plus new BQs (`README.md`, adding a BQ). | open |
 | O-02 | xG in the Zenodo file does not belong to its match from 2019-20 (DQ-301, `docs/dq-rules.md`). BQ-1 variant B and the BQ-3 xG signal are dropped. Keep them dropped, or add a second xG source with a suitable licence? Report the defect to the dataset author? | open |

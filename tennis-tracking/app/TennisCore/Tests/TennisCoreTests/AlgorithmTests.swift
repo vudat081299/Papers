@@ -51,6 +51,8 @@ final class AlgorithmTests: XCTestCase {
 
     func testClassification() {
         XCTAssertEqual(Classification.kind(probabilities: [0.1, 0.7, 0.1, 0.05, 0.03, 0.02]).kind, .backhand)
+        XCTAssertEqual(Classification.kind(probabilities: [0, 0.16, 0.84, 0, 0, 0]).kind, .unknown)
+        XCTAssertEqual(Classification.kind(probabilities: [0, 0.15, 0.85, 0, 0, 0]).kind, .forehandVolley)
         XCTAssertEqual(Classification.kind(probabilities: [0.6, 0.4, 0, 0, 0, 0]).kind, .forehand)
         XCTAssertEqual(Classification.kind(probabilities: [0.59, 0.41, 0, 0, 0, 0]).kind, .unknown)
         XCTAssertEqual(Classification.kind(probabilities: [0, 0, 0, 0, 0, 1]).kind, StrokeKind.none)
@@ -226,19 +228,19 @@ final class AlgorithmTests: XCTestCase {
     }
 
     func testUsualRange() throws {
-        let history = [0.60, 0.62, 0.58, 0.61, 0.59]
-        XCTAssertNil(SessionSummary.usualRange(noise: 0, history: Array(history.prefix(4))))
+        let history = [0.60, 0.62, 0.58, 0.61, 0.59, 0.60, 0.62, 0.58, 0.61, 0.59]
+        XCTAssertNil(SessionSummary.usualRange(noise: 0, history: Array(history.prefix(9))))
         let narrow = try XCTUnwrap(SessionSummary.usualRange(noise: 0, history: history))
         XCTAssertEqual(narrow.low, 0.6 - 0.044478, accuracy: 1e-9)
         XCTAssertEqual(narrow.high, 0.6 + 0.044478, accuracy: 1e-9)
         let wide = try XCTUnwrap(SessionSummary.usualRange(noise: 0.05, history: history))
         XCTAssertEqual(wide.low, 0.5, accuracy: 1e-9)
-        let top = try XCTUnwrap(SessionSummary.usualRateRange(n: 30, earlier: (0..<5).map { _ in (0.95, 40) }))
+        let top = try XCTUnwrap(SessionSummary.usualRateRange(n: 30, earlier: (0..<10).map { _ in (0.95, 40) }))
         XCTAssertEqual(top.high, 1, "a share cannot pass 100%")
         XCTAssertGreaterThan(top.low, 0.8)
-        XCTAssertNil(SessionSummary.usualRateRange(n: 29, earlier: (0..<5).map { _ in (0.95, 40) }))
+        XCTAssertNil(SessionSummary.usualRateRange(n: 29, earlier: (0..<10).map { _ in (0.95, 40) }))
         let now = SwingSpread(n: 50, median: 1000, q1: 900, q3: 1100)
-        let swing = try XCTUnwrap(SessionSummary.usualSwingRange(now, earlier: (0..<5).map { _ in now }))
+        let swing = try XCTUnwrap(SessionSummary.usualSwingRange(now, earlier: (0..<10).map { _ in now }))
         XCTAssertEqual((swing.low + swing.high) / 2, 1000, accuracy: 1e-9)
         XCTAssertNil(SessionSummary.usualSwingRange(now, earlier: [now]))
     }
@@ -399,7 +401,7 @@ final class AlgorithmTests: XCTestCase {
         }
         let top = profile(interval.coefficient)
         for end in [interval.low, interval.high] {
-            XCTAssertEqual(2 * (top - profile(try XCTUnwrap(end))), 3.841459, accuracy: 1e-4)
+            XCTAssertEqual(2 * (top - profile(try XCTUnwrap(end))), TennisConfig.missLRCutoff, accuracy: 1e-4)
         }
         XCTAssertLessThan(try XCTUnwrap(interval.low), interval.coefficient)
         XCTAssertGreaterThan(try XCTUnwrap(interval.high), interval.coefficient)
@@ -460,9 +462,9 @@ final class AlgorithmTests: XCTestCase {
         XCTAssertEqual(tired.n, 420)
         XCTAssertEqual(tired.sessions, 3)
         XCTAssertGreaterThan(try XCTUnwrap(tired.ciLow), 0)
-        XCTAssertEqual(MissAnalysis.fatigue(tiring(2)), FatigueReport(verdict: .notEnough, n: 280, sessions: 2))
+        XCTAssertEqual(MissAnalysis.fatigue(tiring(2)), FatigueReport(verdict: .notEnough, n: 280, sessions: 2, available: 280))
         XCTAssertNotNil(MissAnalysis.run(tiring(2)).coefficient, "BQ4 itself has enough")
-        XCTAssertEqual(MissAnalysis.fatigue([]), FatigueReport(verdict: .notEnough, n: 0, sessions: 0))
+        XCTAssertEqual(MissAnalysis.fatigue([]), FatigueReport(verdict: .notEnough, n: 0, sessions: 0, nextLook: 240))
         var unsure = tiring(3)
         for i in 0..<20 { for session in 0..<3 { unsure[session * 140 + i].outcome = .unsure } }
         XCTAssertEqual(MissAnalysis.fatigue(unsure).verdict, .tooManyUnsure)
@@ -538,8 +540,8 @@ final class AlgorithmTests: XCTestCase {
     }
 
     func testUnusual() {
-        let history = [0.60, 0.62, 0.58, 0.61, 0.59]
-        XCTAssertEqual(SessionSummary.unusual(value: 0.9, noise: 0, history: Array(history.prefix(4))), .notEnough)
+        let history = [0.60, 0.62, 0.58, 0.61, 0.59, 0.60, 0.62, 0.58, 0.61, 0.59]
+        XCTAssertEqual(SessionSummary.unusual(value: 0.9, noise: 0, history: Array(history.prefix(9))), .notEnough)
         // MAD 0.01: allowed 0.0445 without noise, 0.10 with it.
         XCTAssertEqual(SessionSummary.unusual(value: 0.65, noise: 0, history: history), .high)
         XCTAssertEqual(SessionSummary.unusual(value: 0.55, noise: 0, history: history), .low)
@@ -554,13 +556,13 @@ final class AlgorithmTests: XCTestCase {
     }
 
     func testUnusualNeedsThirtyStrokesEverywhere() {
-        let earlier = (0..<5).map { _ in (value: 0.6, n: 100) }
+        let earlier = (0..<10).map { _ in (value: 0.6, n: 100) }
         XCTAssertEqual(SessionSummary.unusualRate((0.2, 30), earlier: earlier), .low)
         XCTAssertEqual(SessionSummary.unusualRate((0.2, 29), earlier: earlier), .notEnough)
-        XCTAssertEqual(SessionSummary.unusualRate((0.2, 100), earlier: Array(earlier.prefix(4)) + [(0.6, 29)]), .notEnough)
+        XCTAssertEqual(SessionSummary.unusualRate((0.2, 100), earlier: Array(earlier.prefix(9)) + [(0.6, 29)]), .notEnough)
         XCTAssertEqual(SessionSummary.unusualRate((0.5, 30), earlier: earlier), .usual, "one ball in ten is within chance here")
         func swing(_ median: Double, _ n: Int = 50) -> SwingSpread { SwingSpread(n: n, median: median, q1: median - 100, q3: median + 100) }
-        let swings = [1000, 1010, 990, 1005, 995].map { swing($0) }
+        let swings = [1000, 1010, 990, 1005, 995, 1000, 1010, 990, 1005, 995].map { swing($0) }
         XCTAssertEqual(SessionSummary.unusualSwing(swing(1200), earlier: swings), .high)
         XCTAssertEqual(SessionSummary.unusualSwing(swing(1030), earlier: swings), .usual)
         XCTAssertEqual(SessionSummary.unusualSwing(swing(1200, 20), earlier: swings), .notEnough)

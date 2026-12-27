@@ -36,6 +36,7 @@ Hỏi: bài mở đầu bằng cái gì? Thứ tự ADEPT, không đảo:
 - Trượt: mở bằng "X được định nghĩa là…".
 - Đạt: đoạn đầu nói vấn đề mà khái niệm sinh ra để giải. Mẫu: `dl-attn` mở bằng một câu tiếng Việt bình
   thường ("Con mèo không băng qua đường vì nó quá mệt") rồi mới tới attention.
+- Người đọc dừng sau đoạn đầu vẫn có điều cần biết.
 - Tầng trừu tượng cuối phải chỉ rõ nó ứng với cái gì ở ví dụ ban đầu.
 
 ## 3 · Gỡ hiểu nhầm trước khi xây
@@ -98,7 +99,7 @@ Luật chọn popup hay ngăn phải: CLAUDE.md §7. Phần cần mắt người
 
 ## 8 · Đừng đọc lại bảng thành câu
 
-Hỏi: đoạn này nói một ý, hay đọc lại một bảng số?
+Hỏi: đoạn này nói một ý, hay đọc lại một bảng số? (Số trong ví dụ là minh hoạ.)
 
 > ✗ "Số giờ mỗi ngày: ngày 1 5.8 giờ, ngày 2 5.3 giờ, ngày 3 5.9 giờ, … ngày 14 5.8 giờ. Tổng 75.8 giờ."
 >
@@ -108,30 +109,3 @@ Hỏi: đoạn này nói một ý, hay đọc lại một bảng số?
 - Mô tả hình nói hình dạng, hai đầu mút và kết luận; đọc mô tả mà không nhìn hình phải hiểu hình chứng minh gì.
 - Số thô, nếu cần cho trình đọc màn hình, để trong `<desc>` của SVG.
 - Một con số đã có trên hình và trong bảng thì đừng viết lần thứ ba thành câu.
-- Dữ liệu dùng `<table>`; câu văn chỉ để nói ý của dữ liệu.
-- `G-DUMP` bắt hai dấu vết (mô tả sinh bằng `map(...).join(...)`, đoạn văn dày cụm số); đoạn lan man không có số là việc của mắt.
-
-## Tự kiểm trước khi nói xong
-
-- [ ] Đoạn đầu là câu trả lời hoặc vấn đề, chưa phải lời dẫn nhập; dừng sau đoạn đầu vẫn có điều cần biết.
-- [ ] Mọi thuật ngữ được giới thiệu trước khi dùng (CLAUDE.md §11).
-- [ ] Có ít nhất một thứ cụ thể: con số, ví dụ, tình huống.
-- [ ] Ví von nào cũng nêu chỗ nó hỏng; đã nói vấn đề nó giải quyết, không chỉ nó là gì.
-- [ ] Không câu nào chứa hai ý mới cùng lúc; cắt được 20% chữ mà không mất ý thì cắt.
-- [ ] Đã gỡ hiểu nhầm phổ biến trước khi xây.
-- [ ] Đơn giản nhưng không rỗng: mỗi đoạn có một câu kiểm chứng được.
-- [ ] Người đọc tự suy được sang tình huống mới mà bài chưa nói.
-- [ ] `PAYOFF[id][0]` là kết quả cầm được, không phải chủ đề.
-
-## Lỗi hay gặp
-
-| lỗi | biểu hiện | sửa |
-|---|---|---|
-| định nghĩa đi trước | mở bằng "X là…" | đảo lại: vấn đề hoặc ví von trước |
-| giải thích vòng tròn | giải thích A bằng B, mà hiểu B lại cần A | tìm điểm neo ngoài chủ đề |
-| kể hết mọi thứ mình biết | bài dài, không có trọng tâm | chọn 3 ý trụ, phần còn lại vào popup |
-| ví von thả trôi | ví von hay, không nói giới hạn | thêm câu "chỗ này khác ở…" |
-| đúng nhưng vô dụng | chính xác tuyệt đối, đầy ngoại lệ | nói cái đúng-95% trước |
-| dễ đọc nhưng rỗng | đọc dễ chịu, xong không nắm được gì | ép mỗi đoạn có một câu kiểm được |
-| đắp lên mô hình sai | người đọc gật đầu nhưng hiểu lệch | gỡ hiểu nhầm trước (mục 3) |
-| hứa quá | "master sau 2 tuần" | dùng nhãn `SCOPE`, nói thẳng phạm vi |

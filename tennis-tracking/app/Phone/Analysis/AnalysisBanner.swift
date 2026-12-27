@@ -6,7 +6,8 @@ import TennisCore
 struct AnalysisBanner: View {
     let model: ReviewModel
     let onCalibrate: () -> Void
-    let onPickWearer: (Double) -> Void
+    let onPickWearer: ([Double]) -> Void
+    let onMatchClock: () -> Void
     let onMerge: (() -> Void)?
     @State private var asksToSkip = false
 
@@ -52,24 +53,33 @@ struct AnalysisBanner: View {
             title("Đã tạm dừng phân tích", "pause.circle")
             Button("Làm tiếp") { model.app.analysis.start(model.sessionID) }.buttonStyle(.primary)
         case .needsCalibration:
-            title("Cần hiệu chuẩn sân", "viewfinder")
+            title("Chưa đánh dấu vạch sân", "viewfinder")
             Text("Chạm vào các giao điểm vạch trên hình để app tính được chỗ đứng của bạn.").font(.subheadline).foregroundStyle(.secondary)
-            Button("Hiệu chuẩn trên video", action: onCalibrate).buttonStyle(.primary)
+            Button("Đánh dấu vạch sân", action: onCalibrate).buttonStyle(.primary)
             skip
-        case .needsWearer(let time):
+        case .needsWearer(let times):
             title("Đâu là bạn?", "person.crop.circle.badge.questionmark")
-            Text("App cần bạn chạm vào người đeo Watch ở phút \(Format.clock(time - model.videoStart)).").font(.subheadline).foregroundStyle(.secondary)
-            Button("Chỉ ra tôi") { onPickWearer(time) }.buttonStyle(.primary)
+            if model.bundle?.work.positionsDone == true {
+                Text("App đã xem hết video. Còn \(times.count) chỗ chưa chắc ai là bạn; tới khi bạn trả lời, vị trí ở các đoạn ấy để trống.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                Button("Trả lời \(times.count) chỗ") { onPickWearer(times) }.buttonStyle(.primary)
+            } else {
+                Text("Chạm vào người đeo Watch ở phút \(Format.clock((times.first ?? 0) - model.videoStart)). App chỉ dừng hỏi một lần này; chỗ nào chưa chắc sau đó sẽ hỏi gộp ở cuối.")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                Button("Chỉ ra tôi") { onPickWearer(times) }.buttonStyle(.primary)
+            }
             skip
         case .blocked(let text):
             title("Chưa khớp được giờ hai máy", "exclamationmark.triangle")
             Text(text).font(.subheadline).foregroundStyle(.secondary)
-            Text("Lần sau: đứng cách iPhone dưới 2 m, vỗ ba cái ở đầu và cuối buổi.").font(.subheadline).foregroundStyle(.secondary)
-            Button("Thử khớp lại") { model.app.analysis.start(model.sessionID) }.buttonStyle(.primary)
+            Text("Trong lúc chờ, bạn vẫn xem và sửa được từng cú; chỉ chưa có hình và vị trí trên sân.").font(.subheadline).foregroundStyle(.secondary)
+            Button("Khớp giờ bằng tay", action: onMatchClock).buttonStyle(.primary)
+            Button("Để app thử lại") { model.app.analysis.start(model.sessionID) }.frame(maxWidth: .infinity, minHeight: Theme.minTouch)
         case .failed(let text):
             title("Phân tích gặp lỗi", "xmark.octagon")
             Text(text).font(.subheadline).foregroundStyle(.secondary)
             Button("Thử lại") { model.app.analysis.start(model.sessionID) }.buttonStyle(.primary)
+            if model.bundle?.strokes != nil, model.bundle?.hasVideo == true { skip }
         case .done:
             EmptyView()
         }

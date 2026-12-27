@@ -18,16 +18,17 @@ public enum ShotTable {
             return ShotRow(eventID: stroke.eventID, sessionID: session.sessionID, kind: kind, swingDPS: stroke.peakDPS,
                            runMPS: stroke.tVideo.flatMap { TrackSmoother.runSpeed(at: $0, t: t, points: track) },
                            depthM: place.map { Court.depth(x: $0.x) },
-                           minute: (stroke.tWatch - startT) / 60, outcome: outcome[stroke.eventID])
+                           minute: (stroke.tWatch - startT) / 60, outcome: outcome[stroke.eventID]?.outcome,
+                           recordedAt: outcome[stroke.eventID]?.updatedAt)
         }
     }
 
     /// The newest result of each stroke. A result whose stroke has another id since `strokes.json` was made anew goes to
     /// the nearest stroke without one, by `t_watch`.
-    private static func attach(_ outcomes: [OutcomeRecord], to strokes: [StrokeEvent]) -> [String: ShotOutcome] {
+    private static func attach(_ outcomes: [OutcomeRecord], to strokes: [StrokeEvent]) -> [String: OutcomeRecord] {
         let newest = Dictionary(outcomes.map { ($0.eventID, $0) }, uniquingKeysWith: { $1.updatedAt >= $0.updatedAt ? $1 : $0 })
         let known = Set(strokes.map(\.eventID))
-        var result = newest.filter { known.contains($0.key) }.mapValues(\.outcome)
+        var result = newest.filter { known.contains($0.key) }
         let free = strokes.filter { result[$0.eventID] == nil }
         let lost = newest.values.filter { !known.contains($0.eventID) }
         var pairs: [(gap: Double, stroke: StrokeEvent, record: OutcomeRecord)] = []
@@ -40,7 +41,7 @@ public enum ShotTable {
         var used: Set<String> = []
         for pair in pairs.sorted(by: { ($0.gap, $0.stroke.tWatch, $0.record.eventID) < ($1.gap, $1.stroke.tWatch, $1.record.eventID) })
         where result[pair.stroke.eventID] == nil && !used.contains(pair.record.eventID) {
-            result[pair.stroke.eventID] = pair.record.outcome
+            result[pair.stroke.eventID] = pair.record
             used.insert(pair.record.eventID)
         }
         return result
@@ -48,14 +49,15 @@ public enum ShotTable {
 }
 
 public enum MissAnalysis {
-    /// BQ4 and BQ8, on the rows of any number of sessions.
+    /// BQ4 and BQ8, on the rows of any number of sessions, in any order.
     public static func run(_ rows: [ShotRow]) -> MissReport {
-        let selection = Selection(rows)
+        let selection = Selection(rows, minSessions: 1)
         let shots = selection.shots
         var report = MissReport(verdict: .notEnough, n: shots.count, runningCount: selection.running,
                                 standingCount: shots.count - selection.running, sessions: selection.sessions.count,
                                 droppedSessions: selection.dropped, unsureCount: selection.unsure,
-                                recordedCount: selection.recorded)
+                                recordedCount: selection.recorded, available: selection.available, nextLook: selection.nextLook,
+                                withoutPosition: selection.withoutPosition, unfinished: selection.unfinished)
         if let reason = selection.refusal {
             report.verdict = reason
             return report
@@ -79,8 +81,9 @@ public enum MissAnalysis {
     /// BQ5 on rows of one drill only: another drill late in the session would look like fatigue.
     /// Use `fatigue(sessions:)` to have the drill chosen.
     public static func fatigue(_ rows: [ShotRow]) -> FatigueReport {
-        let selection = Selection(rows)
-        var report = FatigueReport(verdict: .notEnough, n: selection.shots.count, sessions: selection.sessions.count)
+        let selection = Selection(rows, minSessions: TennisConfig.fatigueMinSessions)
+        var report = FatigueReport(verdict: .notEnough, n: selection.shots.count, sessions: selection.sessions.count,
+                                   available: selection.available, nextLook: selection.nextLook, unfinished: selection.unfinished)
         guard selection.sessions.count >= TennisConfig.fatigueMinSessions else { return report }
         if let reason = selection.refusal {
             report.verdict = reason
@@ -102,7 +105,7 @@ public enum MissAnalysis {
             drills[drill, default: []] += session.rows
         }
         let ranked = drills.map { name, rows in
-            (name: name, usable: Selection(rows).sessions.count, forehands: rows.filter { $0.kind == .forehand }.count)
+            (name: name, usable: Selection(rows, minSessions: .max).sessions.count, forehands: rows.filter { $0.kind == .forehand }.count)
         }
         // The name only settles a full tie, so that the answer does not depend on dictionary order.
         let best = ranked.max { ($0.usable, $0.forehands, $1.name) < ($1.usable, $1.forehands, $0.name) }
@@ -118,7 +121,8 @@ public enum MissAnalysis {
         return .noDifferenceSeen
     }
 
-    /// The forehands both questions are asked of.
+    /// The forehands both questions are asked of: those of the sessions up to the last milestone reached (240, 480, 960... strokes).
+    /// Looking again after every session would find something by chance for one player in five.
     private struct Selection {
         struct Shot { let running: Bool; let miss: Bool; let depth, swing, minute: Double; let session: String }
 
@@ -131,10 +135,35 @@ public enum MissAnalysis {
         let dropped: Int
         let unsure: Int
         let recorded: Int
+        let available: Int
+        let nextLook: Int?
+        let withoutPosition: Int
+        let unfinished: Int
+        private let hasLook: Bool
 
         var running: Int { shots.filter(\.running).count }
 
-        init(_ rows: [ShotRow]) {
+        /// Sessions in which most usable forehands have a result, in the order the results were entered. A session half
+        /// recorded would change the answer with every tap, and it holds the strokes that are easiest to remember.
+        private static func finished(_ rows: [ShotRow]) -> [String] {
+            var order: [String] = []
+            var usable: [String: Int] = [:]
+            var times: [String: [Double]] = [:]
+            for row in rows where row.kind == .forehand && row.depthM != nil {
+                guard let run = row.runMPS, TrackSmoother.movement(run) != .between else { continue }
+                if usable[row.sessionID] == nil { order.append(row.sessionID) }
+                usable[row.sessionID, default: 0] += 1
+                if row.outcome != nil { times[row.sessionID, default: []].append(row.recordedAt ?? 0) }
+            }
+            let done = order.enumerated().compactMap { position, id -> (time: Double, position: Int, id: String)? in
+                guard let known = times[id]?.sorted(), Double(known.count) >= TennisConfig.missMinRecorded * Double(usable[id] ?? 0) else { return nil }
+                return (known[(known.count - 1) / 2], position, id)
+            }
+            return done.sorted { ($0.time, $0.position) < ($1.time, $1.position) }.map(\.id)
+        }
+
+        /// Before the first milestone everything usable is kept, to be counted.
+        init(_ rows: [ShotRow], minSessions: Int) {
             let recorded = rows.filter { $0.kind == .forehand && $0.outcome != nil }
             let known = recorded.compactMap { row -> Shot? in
                 guard let miss = row.outcome?.isMiss, let run = row.runMPS, let depth = row.depthM else { return nil }
@@ -147,20 +176,35 @@ public enum MissAnalysis {
             let withRunning = Set(known.filter(\.running).map(\.session))
             let withStanding = Set(known.filter { !$0.running }.map(\.session))
             let usable = withRunning.intersection(withStanding)
-            shots = known.filter { usable.contains($0.session) }
-            sessions = usable.sorted()
+            let order = Self.finished(rows).filter(usable.contains)
+            let all = known.filter { order.contains($0.session) }
+            unfinished = known.filter { usable.contains($0.session) }.count - all.count
+            var goal = TennisConfig.missMinTotal
+            var look: [Shot]?
+            var taken: [Shot] = []
+            for (index, session) in order.enumerated() {
+                taken += all.filter { $0.session == session }
+                let running = taken.filter(\.running).count
+                guard taken.count >= goal, min(running, taken.count - running) >= TennisConfig.missMinGroup, index + 1 >= minSessions else { continue }
+                look = taken
+                while goal <= taken.count { goal *= 2 }
+            }
+            shots = look ?? all
+            hasLook = look != nil
+            available = all.count
+            nextLook = goal > all.count ? goal : nil
+            sessions = Set(shots.map(\.session)).sorted()
             dropped = withRunning.union(withStanding).count - usable.count
             unsure = recorded.filter { $0.outcome == .unsure }.count
             self.recorded = recorded.count
+            withoutPosition = recorded.filter { $0.outcome?.isMiss != nil && ($0.runMPS == nil || $0.depthM == nil) }.count
         }
 
         /// Why there can be no fit, if so.
         var refusal: MissVerdict? {
             if Double(unsure) > TennisConfig.missMaxUnsure * Double(recorded) { return .tooManyUnsure }
             let misses = shots.filter(\.miss).count
-            let isEnough = shots.count >= TennisConfig.missMinTotal
-                && min(running, shots.count - running) >= TennisConfig.missMinGroup && misses > 0 && misses < shots.count
-            return isEnough ? nil : .notEnough
+            return hasLook && misses > 0 && misses < shots.count ? nil : .notEnough
         }
 
         func fit() -> LogisticModel? {
@@ -211,7 +255,7 @@ struct LogisticModel {
         }
     }
 
-    /// 95% profile-likelihood interval: where fixing the coefficient costs more than chance would, with all others refitted.
+    /// Profile-likelihood interval at the level of one look: where fixing the coefficient costs more than chance would, with all others refitted.
     /// An end is `nil` when the search range ends first. `nil` as a whole when a refit breaks down.
     func interval(_ column: Int) -> Interval? {
         let limit = TennisConfig.missBetaLimit

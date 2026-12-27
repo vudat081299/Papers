@@ -29,15 +29,36 @@ final class ReviewTests: XCTestCase {
         XCTAssertEqual(clips[1].end, 21)
     }
 
-    func testMissAnswer() {
+    func testMissAnswer() throws {
         let clear = (1...3).map { SessionRows(info: info($0), rows: rows("s\($0)"), isUnverified: $0 == 2) }
         let answer = MissAnswer(clear)
+        let report = MissAnalysis.run(clear.flatMap(\.rows))
         XCTAssertTrue(answer.isConclusive)
         XCTAssertTrue(answer.detail.contains("300 cú trong 3 buổi"))
+        XCTAssertTrue(answer.detail.contains("chưa biết cái nào gây ra"))
+        XCTAssertTrue(answer.detail.contains("Lần tính tiếp theo khi có \(report.nextLook!) cú"))
         XCTAssertTrue(answer.detail.contains("1 buổi chưa kiểm được giờ"))
-        let report = MissAnalysis.run(clear.flatMap(\.rows))
-        let practice = PracticeSuggestion(report)
-        XCTAssertTrue(practice!.detail.contains(Format.number(report.saved!)))
+        XCTAssertFalse(answer.detail.contains("chưa ghi đủ"))
+        // Half of a further session changes nothing yet, whatever its place in the calendar.
+        var half = SessionRows(info: info(0), rows: rows("s0"), isUnverified: true)
+        for index in half.rows.indices where index % 4 < 2 { half.rows[index].outcome = nil }
+        let waiting = MissAnswer([half] + clear)
+        XCTAssertEqual(waiting.headline, answer.headline)
+        XCTAssertTrue(waiting.detail.contains("50 cú nằm trong buổi chưa ghi đủ"))
+        XCTAssertTrue(waiting.detail.contains("1 buổi chưa kiểm được giờ"))
+        // The answer rests on the first three sessions entered, not on the first three played.
+        var late = SessionRows(info: info(0), rows: rows("s0"), isUnverified: true)
+        for index in late.rows.indices { late.rows[index].recordedAt = 9 }
+        XCTAssertEqual(SessionRows.unverified([late] + clear, used: 3), 1)
+        XCTAssertEqual(SessionRows.unverified([late] + clear, used: 4), 2)
+        let practice = try XCTUnwrap(PracticeSuggestion(report))
+        XCTAssertTrue(practice.detail.contains("Không phải đứng yên"))
+        XCTAssertFalse(practice.detail.contains("bớt"), "the app has tried nothing, so it promises nothing")
+
+        // Forehands without a position are lost to the answer, and the player is told.
+        var lost = clear
+        for index in 0..<50 { lost[2].rows[index].depthM = nil }
+        XCTAssertTrue(MissAnswer(lost).detail.contains("50 trên 300 cú"))
 
         let same = MissAnswer((1...3).map { SessionRows(info: info($0), rows: rows("s\($0)", missRunning: 6, missStanding: 6)) })
         XCTAssertEqual(same.headline, "Chưa thấy khác biệt")
@@ -67,22 +88,36 @@ final class ReviewTests: XCTestCase {
     }
 
     func testComparison() {
-        let before = (1...6).map { SessionRows(info: info($0), rows: rows("s\($0)", swing: 1400 + Double($0))) }
-        let now = SessionRows(info: info(20), rows: rows("s20", missRunning: 20, missStanding: 18, swing: 2400))
+        let needed = TennisConfig.unusualMinHistory
+        let before = (1...needed).map { SessionRows(info: info($0, drill: "chéo sân "), rows: rows("s\($0)", swing: 1400 + Double($0))) }
+        let now = SessionRows(info: info(20, drill: "chéo sân"), rows: rows("s20", missRunning: 20, missStanding: 18, swing: 2400))
         let made = SessionComparison.make(current: "s20", sessions: before + [now])
         XCTAssertEqual(made.map(\.metric), [.inRate, .forehandSwing, .backhandSwing])
         XCTAssertEqual(made.map(\.verdict), [.low, .high, .notEnough])
         XCTAssertTrue(made[0].sentence.contains(Format.percent(made[0].usual!.upperBound)))
         XCTAssertNil(made[2].current)
+        // Backhands have no part in the share of balls in.
+        var more = now
+        more.rows += rows("s20", missRunning: 0, missStanding: 0).map { row in
+            var row = row
+            row.kind = .backhand
+            row.eventID += "b"
+            return row
+        }
+        XCTAssertEqual(SessionComparison.make(current: "s20", sessions: before + [more])[0].current?.value, made[0].current?.value)
 
-        let few = SessionComparison.make(current: "s20", sessions: Array(before.prefix(4)) + [now])
+        // Another drill, or none, has nothing to do with this session.
+        let other = SessionRows(info: info(9, drill: "giao bóng"), rows: rows("s9"))
+        let few = SessionComparison.make(current: "s20", sessions: Array(before.prefix(4)) + [other, SessionRows(info: info(8), rows: rows("s8")), now])
         XCTAssertNil(few[0].usual)
         XCTAssertTrue(few[0].sentence.contains("hiện có 4"))
+        XCTAssertTrue(few[0].sentence.contains("cần \(needed) buổi"))
+        XCTAssertEqual(SessionComparison.make(current: "s20", sessions: before + [SessionRows(info: info(20), rows: now.rows)]).count, 0)
 
         // Watch on the other hand: no swing numbers now, and none taken from such sessions later.
-        let otherHand = SessionRows(info: info(20, wrist: .left), rows: now.rows)
+        let otherHand = SessionRows(info: info(20, drill: "chéo sân", wrist: .left), rows: now.rows)
         XCTAssertEqual(SessionComparison.make(current: "s20", sessions: before + [otherHand]).map(\.metric), [.inRate])
-        let mixed = before.map { SessionRows(info: info($0.info.sessionID == "s1" ? 1 : 2, wrist: .left), rows: $0.rows) }
+        let mixed = before.map { SessionRows(info: info($0.info.sessionID == "s1" ? 1 : 2, drill: "chéo sân", wrist: .left), rows: $0.rows) }
         XCTAssertEqual(SessionComparison.make(current: "s20", sessions: mixed + [now])[1].earlier.count, 0)
     }
 
@@ -134,7 +169,7 @@ final class ReviewTests: XCTestCase {
         XCTAssertTrue(stops(CaptureConditions(battery: 0.04)))
         XCTAssertFalse(stops(CaptureConditions(battery: 0.04, isCharging: true)))
         XCTAssertTrue(stops(CaptureConditions(freeBytes: 500_000_000)))
-        XCTAssertTrue(stops(CaptureConditions(heat: .critical)))
+        XCTAssertEqual(CaptureSafety.evaluate(CaptureConditions(heat: .critical)), .pause(.heat))
     }
 
     func testWearerPolicy() {

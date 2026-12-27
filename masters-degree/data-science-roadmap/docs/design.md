@@ -3,7 +3,7 @@
 File này trả lời: một khối nội dung hay một nút trông thế nào, nằm ở đâu. Chỉ ghi trạng thái hiện tại (DS-033).
 
 - Đổi cái này thì phải đổi gì nữa: [editing.md](editing.md). Giải thích cho người đọc hiểu: [writing.md](writing.md).
-- Luật bắt buộc: [../CLAUDE.md](../CLAUDE.md). File này không lặp lại §7 (ba tầng trình bày) và §10 (một mép phải).
+- Luật bắt buộc: [../CLAUDE.md](../CLAUDE.md), nhất là §7 (mạch chính, mạch phụ) và §10 (hình và khổ chữ).
 - Chủ trang chốt gì: mã `DS-…` ở [../DECISIONS.md](../DECISIONS.md).
 
 ## 0. Luật áp cho cả trang
@@ -20,12 +20,10 @@ Mọi con số nằm ở một khối `:root` duy nhất đầu `<style>`; mọi
 | `--ds-t-*` | 9 bậc × `--ds-fs` | thang chữ `hero h1 h2 h3 body sub code cap label` (§0.2) |
 | `--ds-sp-*` | 7 bậc, 4→44px | thang khoảng cách (§0.6) |
 | `--ds-ctl*` | 30 / 26 / 24px | cỡ nút vuông-tròn (§0.7) |
-| `--ds-aside-w` | 1/3 cửa sổ | bề rộng ngăn phụ, kéo được (§1.2) |
+| `--ds-aside-w` | 1/3 cửa sổ | bề rộng ngăn phải (`data-aside`), kéo được (§1.2) |
 | `--ds-dock-w` | 1/4 cửa sổ | bề rộng dock `Notes`, kéo được (§0.5) |
 | `--ds-zoom` | 1 | không zoom; token giữ cho luật đơn vị viewport (§0.4) |
 | `--ds-vh` / `--ds-vw` | `1dvh` / `1dvw` ÷ zoom | 1% cửa sổ thật (§0.4) |
-
-Muốn nới trang thì sửa `--ds-measure` và `--ds-fs` cùng lúc, và hỏi chủ trang trước (DS-014).
 
 ### 0.1 Lớp vỏ trang: nói tiếng gì, cao bao nhiêu
 
@@ -36,15 +34,13 @@ Thuật ngữ trong bài giữ tên gốc theo `CLAUDE.md` §11. Lớp vỏ chia
 | thanh trên | Anh | nhãn nút, phụ đề thương hiệu, `title=`, `aria-label`, chữ do JS sinh (`syncNotesCount`) |
 | chân trang | Anh | dòng credit và link "← Back to home" (DS-016) |
 | hero của `roadmap.html` | Anh | `.rm-hero__h`, `__sub`, `__stats`, `__note` (DS-017) |
-| lớp vỏ còn lại | Việt | thanh bên, `<title>`, `<meta description>`, nhãn ô tìm kiếm, tiêu đề popup và ngăn phụ, mọi `aria-label` ngoài thanh trên |
+| lớp vỏ còn lại | Việt | thanh bên, `<title>`, `<meta description>`, nhãn ô tìm kiếm, tiêu đề popup và ngăn phải, mọi `aria-label` ngoài thanh trên |
 
-- Vùng tiếng Anh của `roadmap.html` là thanh trên, hero và chân trang (`.rm-foot`). Đừng dịch hero sang tiếng Việt.
-- Sửa hero ở `tools/build-roadmap.mjs` rồi chạy lại nó; `roadmap.html` là file sinh.
+- Đừng dịch hero của `roadmap.html` sang tiếng Việt. Sửa nó ở `tools/build-roadmap.mjs` rồi chạy lại.
 - Số trong `__stats` dùng dấu thập phân kiểu Anh (dấu chấm).
 - Ngoại lệ duy nhất ngoài thanh trên: panel ghi chú tên là `Notes`, cả ở nút thanh trên lẫn tiêu đề dock.
 - Mọi câu nói về panel đó là tiếng Việt và dùng từ "ghi chú", không dùng "sổ" ("Tải ghi chú về máy").
 - Tên cơ chế (`LEARNING-LOG.md`, `## Sổ`, `learn.mjs --sync`) giữ nguyên: đó là đường dẫn và cú pháp file.
-- Đổi một từ ở lớp vỏ thì đổi luôn trong bài (`CLAUDE.md` §11). `khối lượng` kèm tên tiếng Anh đúng một lần ở trang chủ.
 - Tên ligature của icon (`search`, `edit_note`) được phép ở vùng tiếng Việt: đó là nội dung của font icon.
 - Tự kiểm trong console: `document.querySelector('.wb-navbar').innerText` không còn tiếng Việt,
   `document.querySelector('.ds-rail').innerText` không còn tiếng Anh.
@@ -59,7 +55,7 @@ Thuật ngữ trong bài giữ tên gốc theo `CLAUDE.md` §11. Lớp vỏ chia
 Mọi cỡ chữ trong cột bài trỏ vào một bậc có tên. Thang có ba tầng:
 
 ```
-tầng 1  :root ⑧      9 bậc theo loại nội dung, tất cả = calc(--ds-fs × k)
+tầng 1  :root        9 bậc `--ds-t-*` theo loại nội dung, tất cả = calc(--ds-fs × k)
                      hero 1,72 · h1 1,5 · h2 1,28 · h3 1,12 · body 1
                      sub ,92 · code ,88 · cap ,84 · label ,78
 tầng 2  #main        cả 8 token chữ của kit nối vào tầng 1
@@ -74,7 +70,7 @@ tầng 3  #main .wb-*  component nào kit ghi px cứng thì kéo về tầng 1,
   (`CLAUDE.md` §9), cùng `--ds-t-h3`.
 - Trong cột bài không viết px cứng, `em` hay `ch`. Px cứng chỉ đúng ngoài `#main` (lớp vỏ).
 - `ch` co theo `font-size`, nên `h2` và `<p>` cùng `74ch` ra hai mép lệch nhau.
-- Thêm một loại nội dung → thêm một bậc ở ⑧ rồi trỏ vào. Thêm một component kit vào bài → thêm một dòng ở tầng 3.
+- Thêm một loại nội dung → thêm một bậc `--ds-t-*` ở `:root` rồi trỏ vào. Thêm một component kit vào bài → thêm một dòng ở tầng 3.
 - Một bậc, một tên: rule chỉ trong cột bài dùng `--ds-t-*`; rule chỉ ở lớp vỏ dùng `--wb-text-*` (px của kit);
   rule trải cả hai lớp dùng `--wb-text-*` để tầng 2 tự đổi theo ngữ cảnh. Rule duy nhất thuộc loại thứ ba:
   `.ds-keyhint kbd, .ds-prose kbd, .ds-notes kbd`.
@@ -106,7 +102,8 @@ mọi cỡ.
 - Cấu hình đang dùng ưu tiên, theo thứ tự: cột rộng hết chỗ (cột hẹp thì bảng tràn lệch hẳn sang trái), rồi chữ
   nhỏ (15px thân bài).
 - Hệ quả: 152 ký tự/dòng ở cửa sổ 1440px, vượt trần 90. Đó là lựa chọn có chủ ý (DS-014).
-- Đừng hẹp cột lại hay phóng chữ to để "sửa" con số đó. Muốn đổi thì hỏi chủ trang.
+- Đừng hẹp cột lại hay phóng chữ to để "sửa" con số đó. Muốn đổi thì hỏi chủ trang, và sửa `--ds-measure` cùng
+  `--ds-fs` một lúc.
 - Thứ duy nhất được nới để bù dòng dài: `line-height` của `p`/`li` = 1,8.
 - Ở 375px trang tự về trong khoảng 45–90; không cần luật riêng cho điện thoại.
 - Suy ra từ `--ds-measure` và `--ds-fs`: `--wb-container-max`; alias `--wb-measure` và `--wb-measure-tight`
@@ -151,12 +148,12 @@ console.log(lines.map(s => s.length), lines);   // đọc chuỗi, đừng chỉ
 ```
 
 - Gốc là `dvh`/`dvw`: trên điện thoại cửa sổ thật co giãn theo thanh địa chỉ, còn `vh` đứng yên theo cửa sổ lớn
-  nhất (thanh bên dạng drawer dưới 900px sẽ hở mép dưới).
-- `--wb-shell-h` của kit được ghi đè bằng token này; `.wb-drawer` sửa ở lớp, nên ngăn phụ lẫn dock cùng đúng.
+  nhất (thanh bên trượt ra dưới 900px sẽ hở mép dưới).
+- `--wb-shell-h` của kit được ghi đè bằng token này; `.wb-drawer` sửa ở lớp, nên ngăn phải lẫn dock cùng đúng.
 - Media query cũng so với viewport ÷ zoom. `gate.test.mjs` in danh sách ngưỡng mỗi lần chạy; thêm ngưỡng thì
   kiểm lại con số.
 - Đừng bật lại `zoom`: nó nhân mọi px cứng của kit xuống (nhãn 11px ra 9,9px), không điều chỉnh đơn vị viewport
-  (thanh bên, ngăn phụ, dock cụt đáy), và đẻ ra hai hệ toạ độ px (`getBoundingClientRect()`/`clientX` sau zoom,
+  (thanh bên, ngăn phải, dock cụt đáy), và đẻ ra hai hệ toạ độ px (`getBoundingClientRect()`/`clientX` sau zoom,
   `getComputedStyle().width` cục bộ) làm tay kéo nhảy.
 - Giữ token vì luật trên bám vào nó; với `--ds-zoom: 1` thì `--ds-vh` = `1dvh`.
 - Từ chuột vào CSS thì chia zoom, từ CSS ra chuột thì nhân (`dsZoom()` trong `makeEdgeResizer()`). Với zoom = 1
@@ -164,8 +161,8 @@ console.log(lines.map(s => s.length), lines);   // đọc chuỗi, đừng chỉ
 
 ### 0.5 `Notes` là tầng thứ tư: dock, không phải lớp phủ
 
-Ba tầng ở `CLAUDE.md` §7 là chỗ đọc, nên là lớp phủ. `Notes` là chỗ viết về cái đang đọc: mở ra thì trang vẫn
-cuộn, bấm, chọn chữ được (DS-023). Ba việc giữ nó là dock, thiếu một là nó thành lớp phủ:
+Popup và ngăn phải là chỗ đọc, nên là lớp phủ (`CLAUDE.md` §7). `Notes` là chỗ viết về cái đang đọc: mở ra thì
+trang vẫn cuộn, bấm, chọn chữ được (DS-023). Ba việc giữ nó là dock, thiếu một là nó thành lớp phủ:
 
 1. `wb-overlay--pass`: không làm tối nền, không nhận chuột (con của nó nhận lại).
 2. Không `inert` nền, không nhốt tiêu điểm, không `aria-modal`: ba thứ đó là định nghĩa của modal.
@@ -175,7 +172,7 @@ cuộn, bấm, chọn chữ được (DS-023). Ba việc giữ nó là dock, thi
 - `Notes` không nằm trong `LAYER_IDS`: Esc chỉ đóng nó khi không còn popup nào mở, bấm ra ngoài không đóng nó,
   mở popup toán không làm mất nó.
 - Bề rộng mặc định 1/4 cửa sổ, do CSS tính: `clamp(300px, calc(25 * var(--ds-vw)), 640px)`.
-- Mọi ngăn kéo được (dock `Notes`, ngăn phụ) kéo trong khoảng 1/4 → 1/2 cửa sổ (DS-022): `makeEdgeResizer({minRatio:
+- Mọi ngăn kéo được (dock `Notes`, ngăn phải) kéo trong khoảng 1/4 → 1/2 cửa sổ (DS-022): `makeEdgeResizer({minRatio:
   .25, maxRatio: .5})`, kèm sàn px cứng (280 / 340) cho cửa sổ hẹp.
 - Kéo thì JS ghi `--ds-dock-w` bằng px cục bộ và lưu `localStorage['ds.dockW']`.
 - Reset (nhấn đúp tay kéo, hoặc Enter/Space khi nó có tiêu điểm) = xoá khoá đó, không ghi lại 25%.
@@ -202,12 +199,12 @@ Panel hẹp (300–640px), nên mọi thứ giành nhau bề rộng:
 
 - Chữ hướng dẫn: một câu ở phụ đề dock, một câu gợi ý mỗi khối, và chỉ nói thứ bố cục không tự nói.
 - Khối "Đưa vào repo" là hai bước; hai nút xếp theo thứ tự đã nói ra điều đó, đừng đánh số vào nhãn.
-- Số ghi chú trên nút thanh trên không phải badge: một con số sau nhãn, ngăn bằng vạch mảnh (`Notes · 3`).
+- Số ghi chú trên nút thanh trên không phải badge: một con số sau nhãn, ngăn bằng vạch mảnh (`Notes │ 3`).
 - Đừng tô màu con số theo "có chỗ tắc": nó là tổng ghi chú. Số chỗ tắc nói ở tiêu đề mục "Đã ghi" và tooltip.
 
 ### 0.6 Một thang khoảng cách, khai theo quan hệ
 
-Chỗ dùng hỏi "hai khối này liên quan thế nào", không hỏi "mấy px". Bảy bậc ở `:root` ⑨:
+Chỗ dùng hỏi "hai khối này liên quan thế nào", không hỏi "mấy px". Bảy bậc `--ds-sp-*` ở `:root`:
 
 | token | px | dùng cho quan hệ |
 |---|---|---|
@@ -259,15 +256,15 @@ hiện đầy đủ trên trang, không gập, không click. Nội dung phụ ch
 | vật chứa | dùng khi | vì sao |
 |---|---|---|
 | popup `data-math` (mặc định) | đọc xong là xong | ở giữa màn hình; đóng lại là về đúng chỗ đang đọc |
-| drawer `data-aside` (ngoại lệ, có lý do) | phải đọc song song với mạch chính | bảng so sánh công cụ đang phải chọn (`cmp-*`); bộ câu hội đồng đọc cạnh dàn ý slide (`qbank`) |
+| ngăn phải `data-aside` (ngoại lệ, có lý do) | phải đọc song song với mạch chính | bảng so sánh công cụ đang phải chọn (`cmp-*`); bộ câu hội đồng đọc cạnh dàn ý slide (`qbank`) |
 | dock (tầng thứ tư) | viết về cái đang đọc | hiện chỉ có `Notes`; không chặn trang (§0.5) |
 | `<details>` / gập tại chỗ | không bao giờ | đẩy nội dung phía dưới nhảy xuống; `G-NO-DETAILS` chặn |
 
-- Chọn drawer chỉ khi trả lời được: vì sao người đọc cần thấy mạch chính phía sau trong lúc đọc cái này?
+- Chọn ngăn phải chỉ khi trả lời được: vì sao người đọc cần thấy mạch chính phía sau trong lúc đọc cái này?
 
 Dấu hiệu một khối là nội dung phụ:
 
-1. So sánh ≥2 sản phẩm cụ thể (LightGBM vs XGBoost, chọn bộ dữ liệu nào) → drawer.
+1. So sánh ≥2 sản phẩm cụ thể (LightGBM vs XGBoost, chọn bộ dữ liệu nào) → ngăn phải.
 2. Danh mục lỗi, bảng thông báo lỗi → popup, trừ khi chính danh mục đó là sản phẩm của bài (`PAYOFF[id][0]` gọi
    tên nó): bảng chẩn đoán đường cong loss của `dl-train` ở lại mạch chính.
 3. "Ba cách, chỉ dùng cách 1" → mạch chính giữ cách dùng thật, hai cách kia vào popup.
@@ -275,9 +272,7 @@ Dấu hiệu một khối là nội dung phụ:
 5. Paper, lịch sử, tên riêng để biết → popup.
 6. Code đầy đủ của một file mà mạch chính chỉ cần 5 dòng cốt lõi → popup.
 
-- Rút quá nhiều vào popup thì mạch chính rỗng. Ngoại lệ: hai bài tra cứu `s-lookup`, `r-stack` là index, có chủ ý.
-- Phép thử cuối: đọc hết mạch chính mà không mở popup nào. Đoạn nào chỉ hiểu được sau khi mở popup thì phần thiếu
-  thuộc mạch chính — kéo nó lên.
+- Chọn xong thì đọc lại mạch chính mà không mở popup nào: [writing.md](writing.md) mục 7.
 
 ### 1.1 Hình dạng của chip mở nhánh phụ
 
@@ -286,15 +281,15 @@ Hai loại chip cùng hình (viên nét đứt: bấm được, không bắt bu�
 | chip | dấu | nói gì |
 |---|---|---|
 | `.ds-math` → popup | `∑` | trong này là công thức |
-| `.ds-aside` → drawer | `chevron_right` | đi tới một ngăn trượt ra bên phải |
+| `.ds-aside` → ngăn phải | `chevron_right` | mở ngăn trượt ra bên phải |
 
 - Không dùng `+`: nó đọc ra là "thêm một cái nữa", mà chip không thêm gì.
 - Nét đứt giữ nguyên lúc hover: nó là nghĩa của chip. Hover chỉ đổi nền và màu viền; rule `:hover` của chip không
   chứa `border-style`.
 
-### 1.2 Bề rộng của drawer: 1/3 cửa sổ, kéo được, và khoá cuộn trang (trang chính) / nhường chỗ (roadmap)
+### 1.2 Ngăn phải của trang chính và ngăn của `roadmap.html`
 
-- Bề rộng mặc định là tỉ lệ cửa sổ, không px cứng: `--ds-aside-w` = 1/3 (token ⑪). Kéo trong khoảng 1/4 → 1/2,
+- Bề rộng mặc định là tỉ lệ cửa sổ, không px cứng: `--ds-aside-w` = 1/3. Kéo trong khoảng 1/4 → 1/2,
   cùng luật với dock (§0.5, DS-022).
 - Kéo ở mép trái bằng đúng `.ds-grip` và `makeEdgeResizer()` của dock: hai ngăn, một cơ chế. Không dùng
   `setPointerCapture`.
@@ -306,8 +301,8 @@ Hai loại chip cùng hình (viên nét đứt: bấm được, không bắt bu�
 - Thân `roadmap.html` nhường đúng bề rộng ngăn: `html.rm-open body { padding-right: var(--rm-drawer-w) }`, và
   `.rm-main` (`margin: 0 auto`) tự căn giữa trong phần còn thấy. Đặt trên `<body>` để navbar sticky cũng ngắn lại.
 - Ở ≤680px ngăn roadmap rộng `100vw`, nên rule nhường chỗ phải huỷ (`padding-right: 0`).
-- `--rm-drawer-w` đang là 47% cửa sổ, còn DS-026 ghi 1/3: đang chờ chủ trang chọn (`HANDOFF.md`).
-- Trang chính giữ lớp phủ và khoá cuộn cho ngăn phụ: ở đó nhánh phụ đọc song song với một bài; ở roadmap, danh
+- `--rm-drawer-w` đang là 47% cửa sổ, lệch DS-026 (1/3): `HANDOFF.md`.
+- Trang chính giữ lớp phủ và khoá cuộn cho ngăn phải: ở đó nhánh phụ đọc song song với một bài; ở roadmap, danh
   sách phía sau chính là thứ đang được duyệt.
 - Cả hai ngăn dùng đúng `wb-drawer` của kit (§33), kể cả đầu ngăn: `wb-drawer__head`, `wb-drawer__title`,
   `wb-drawer__sub`, `wb-close`. Class riêng (`.ds-drawer`, `.rm-drawer`) chỉ để ghi đè; đừng tự vẽ thanh đầu
@@ -315,16 +310,7 @@ Hai loại chip cùng hình (viên nét đứt: bấm được, không bắt bu�
 - `wb-close` lấy dấu ✕ từ icon font của kit (`\e5cd`), không phải ký tự văn bản.
 - Nền ngăn là `--wb-canvas` (nền trang), không phải `--wb-surface` (DS-028). Khai ở `.ds-drawer` và `.rm-drawer`;
   đổi một bên thì đổi cả bên kia.
-- Đầu ngăn có dòng phụ thì cao theo nội dung; không có dòng phụ thì cao đúng `--wb-navbar-h` (DS-028). Dòng phụ
-  đang có ở đâu thì giữ ở đó.
-  - Neo vào `--wb-navbar-h`, đừng viết 56px.
-  - Kể cả hai dạng "không có": thiếu hẳn thẻ (`:not(:has(…__sub))`) và thẻ rỗng (`:has(…__sub:empty)`, vì
-    `#asideSub` luôn có trong markup).
-  - Ghi đè `align-self` của `.wb-close` để dấu ✕ nằm giữa thanh.
-  - Rule khai một bản ở `data-science-roadmap.html`; `build-roadmap.mjs` trích sang (`headCss()`), `pickCss` ném
-    lỗi nếu không trích được gì.
-  - Hiện cả ba đầu ngăn đều có dòng phụ; luật này dành cho ngăn sau.
-  - Popup toán (`.wb-modal__head`) không thuộc luật này: yêu cầu chỉ nói "nav trong drawer".
+- Đầu ngăn có dòng phụ thì cao theo nội dung; không có thì cao đúng `--wb-navbar-h` (DS-028).
 - `[hidden]` trên một `.wb-drawer` đứng một mình không ẩn nó: kit khai `.wb-drawer { display: flex }`, thắng
   `[hidden]` của trình duyệt. Ngăn nào đứng ngoài `.wb-overlay` thì tự khai `[hidden] { display: none }`.
 
@@ -337,7 +323,6 @@ Luật ở `CLAUDE.md` §10 (DS-013). Token ở đầu §0, thang chữ §0.2, c
   dừng ở mép chữ.
 - Chỉ bảng, vì bảng rộng tự nhiên (trung vị ~844px) còn code hẹp (~587px): cho code tràn thì mất mép chung mà
   được rất ít.
-- Muốn nới trang: §0.3. Cỡ chữ trong `#main`: §0.2.
 
 Ba cái bẫy khi sửa phần tràn của bảng:
 
@@ -345,7 +330,7 @@ Ba cái bẫy khi sửa phần tràn của bảng:
    khối lệch).
 2. Rule tràn phải là con trực tiếp `>` và đứng sau `.ds-prose .wb-table-scroll { margin: 0 0 16px }`: shorthand
    `margin` đặt sau xoá `margin-inline` đặt trước.
-3. Drawer và popup phải `--ds-bleed: 0px`: không có chỗ trống hai bên để tràn.
+3. Ngăn phải và popup phải `--ds-bleed: 0px`: không có chỗ trống hai bên để tràn.
 
 ## 3. Dùng component nào
 
@@ -357,11 +342,12 @@ Trang dựng trên `../../web-builder/web-builder.css`. Tra kit trước khi t�
 | nút | `wb-btn` (+ `--sm` / `--ghost` / `--outline` / `--danger`) |
 | nút bật/tắt trong một nhóm | `wb-btn wb-btn--sm ds-lvlbtn`, bật thì thêm `is-active` (§4) |
 | hộp thông tin có màu trạng thái | `wb-alert wb-alert--info` / `--warning` / `--danger` |
-| thẻ | `wb-card`; `wb-card--flat` khi muốn nó đọc như chỗ nghỉ, không phải cảnh báo |
+| thẻ | `wb-card` bọc `wb-card__body`; `wb-card--flat` khi muốn nó đọc như chỗ nghỉ, không phải cảnh báo |
 | bảng | `wb-table-scroll` bọc `<table>` (khối duy nhất được tràn) |
 | icon | `wb-ico`, chữ bên trong là tên ligature Material Symbols (`content_copy`, `edit_note`, `download`) |
 | xếp ngang có khoảng cách | `wb-cluster` |
-| popup / drawer | `wb-modal` / `wb-drawer` trong một `wb-overlay` |
+| chú thích nhạt | `<p class="wb-help">` |
+| popup / ngăn phải | `wb-modal` / `wb-drawer` trong một `wb-overlay` |
 | một chuỗi bước có thứ tự | `wb-steps` — luôn luôn |
 
 - Mọi chuỗi bước có thứ tự dùng `wb-steps` (kết quả ở trang chủ, các chặng, lịch 14 ngày). Đừng tự vẽ số trong
@@ -432,24 +418,21 @@ chưa chọn  →  .ds-lvlbtn            (nền trong suốt, có viền)
 
 - Số xếp thành cột hoặc số đổi tại chỗ: `font-variant-numeric: tabular-nums`.
 
-## 8. Kiểm bằng mắt — và cái bẫy của pane preview
+## 8. Kiểm bằng mắt
 
-Cổng không thấy layout. Sửa giao diện thì mở trang; sửa chữ hay lịch học thì không cần (`G-PLAN` đã gồm
-`auditPlan()`).
+Cổng không thấy layout. Sửa giao diện thì mở trang; sửa chữ hay lịch học thì không cần.
 
-- Cách mở: serve thẳng từ gốc repo (`python3 -m http.server`), rồi vào
-  `http://localhost:<cổng>/masters-degree/data-science-roadmap/data-science-roadmap.html`.
-- Server chạy mà 404 mọi đường dẫn thì kiểm `ps` xem tiến trình có bị sandbox bọc trước khi đi sửa config.
-- Screenshot khi cuộn sâu, khi có lớp phủ mở, hay khi có canvas z-index cực cao (`#dsConfetti`) ra khung đen: giới
-  hạn của pane. Đọc DOM/CSS thay vì tin ảnh (`querySelectorAll`; `getImageData(0,0,1,1)` của canvas). Muốn thấy
-  khối ở cuối bài thì xoá các khối đứng trước trong DOM rồi cuộn lên.
-- `getComputedStyle` đọc ngay trong lượt vừa đổi class hay theme có thể ra giá trị cũ: đổi ở một lệnh, đọc ở lệnh sau.
-- Lặp qua nhiều bài bằng `location.hash`: bỏ `await` nếu hash không đổi (`hashchange` không bắn). `location.hash`
-  không tải lại trang; thứ chỉ đọc `localStorage` lúc khởi động thì cần `location.reload()`.
-- Pane ẩn giữa hai lệnh tool thì trang đóng băng: `innerWidth` ra 0, `requestAnimationFrame` không tick, transition
-  không tiến, `getComputedStyle` lệch một nhịp. Chụp một ảnh cho pane tỉnh (kiểm `innerWidth` khác 0 trước khi đo);
-  đo trạng thái cuối thì tắt transition (`*,*::before,*::after{transition:none !important}`) rồi bỏ ra. Đo thời
-  gian của một animation: §9.
+- Cách mở: chạy `python3 -m http.server` ở gốc repo, rồi vào
+  `http://localhost:8000/masters-degree/data-science-roadmap/data-science-roadmap.html`.
+
+Chỉ khi xem bằng pane preview của Claude (công cụ `preview_start`):
+
+- Ảnh chụp ra khung đen khi cuộn sâu, khi có lớp phủ mở, hay khi có `#dsConfetti`. Đọc DOM/CSS thay vì tin ảnh. Muốn
+  thấy khối ở cuối bài thì xoá các khối đứng trước trong DOM rồi cuộn lên.
+- Pane ẩn giữa hai lệnh thì trang đóng băng: `innerWidth` ra 0, `requestAnimationFrame` và transition không chạy.
+  Chụp một ảnh để nó chạy lại, kiểm `innerWidth` khác 0 rồi mới đo.
+- `getComputedStyle` ra giá trị cũ ngay sau khi đổi class hay theme: đổi ở một lệnh, đọc ở lệnh sau. Đo trạng thái
+  cuối thì tạm tắt transition. Đo thời gian của một animation: §9.
 
 ## 9. Pháo giấy khi đạt một bài (`celebrate()`)
 
@@ -476,9 +459,9 @@ bắn pháo giấy.
 - `VMAX` = 7,6 px/khung × dpr là hệ quả của `BAND`: chặn mảnh sinh cao để tốc độ rơi nhìn thấy không đổi.
 - Mảnh rơi khỏi mép dưới là hết. `LIFE` (9000) chỉ là hạn mờ, phải lớn hơn quãng bay dài nhất.
 - Gọi lại khi đang chạy thì huỷ vòng cũ trước (một canvas một lúc). Vanilla, không thư viện.
-- Kiểm: screenshot ra khung đen (§8); đọc `getImageData` để xác nhận canvas trong suốt, và `localStorage` để xác
+- Kiểm: ảnh chụp trong pane preview ra khung đen (§8); đọc `getImageData` để xác nhận canvas trong suốt, và `localStorage` để xác
   nhận `hash` không đổi.
-- Đo thời gian khi pane đóng băng rAF: chặn `requestAnimationFrame` (giữ callback) và `performance.now` (đồng hồ giả
+- Đo thời gian khi pane preview đóng băng: chặn `requestAnimationFrame` (giữ callback) và `performance.now` (đồng hồ giả
   +1000/60 mỗi vòng), rồi tự bơm khung. Đếm mật độ bằng `drawImage` xuống canvas 160×90 rồi đọc alpha. Trả lại hai
   hàm gốc khi xong. So trước/sau: `git show HEAD:<file> > scratchpad/old.html`, đo hai bản cùng cỡ cửa sổ.
 

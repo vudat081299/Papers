@@ -1,31 +1,35 @@
 # `english/` — luật riêng của khoá
 
-Giao diện, ngôn ngữ, nội dung: `../common/ui/CLAUDE.md`. Git, tài liệu: `../CLAUDE.md`.
+Dựng, sửa trang: skill `build-page` (`../.claude/skills/build-page/SKILL.md`). Git, tài liệu: `../CLAUDE.md`.
 
 ## Người học
 
 - Người Việt học cao học, tự học. Mục tiêu số một: đọc bài báo và viết học thuật.
-- Phần hiện ra đọc được ở mức A2–B1; phần cho B2 trở lên nằm trong khối gập.
+- Phần thấy ngay (không phải bấm mở): người mức A2–B1 đọc được. Phần cho B2 trở lên nằm trong khối gập.
 
 ## Khuôn một mục
 
+- Chương chia mục theo ý của bài; cuối chương là `quiz`, `connections`.
 - Một câu ý chính, một hình hoặc bảng nhỏ, ví dụ đúng / sai, một việc luyện ngay (`callout` "Try it"), rồi khối gập.
-- Phần hiện ra tối đa khoảng 250 từ một mục; bảng hiện ra tối đa 7 hàng.
+- Phần thấy ngay: mỗi mục tối đa khoảng 250 từ, mỗi bảng tối đa 7 hàng.
 - Câu sai có dấu ✗, câu đúng có ✓; không chỉ dùng màu.
-- Câu tiếng Anh trong thân bài bọc `{en|…}`. Chính tả kiểu Mỹ. Phiên âm giọng Mỹ, có ː và ˈ.
+- Chính tả kiểu Mỹ. Phiên âm giọng Mỹ, có ː và ˈ.
 
 ## Bài báo mẫu
 
-- Ví dụ học thuật lấy từ một nghiên cứu giả về xe buýt trễ, bảng số ở `index.html#running-paper`. Đừng đổi số ở một trang riêng lẻ.
-- Lần đầu mỗi chương nhắc tới nó thì ghi số minh hoạ, nguồn giả.
+- Ví dụ học thuật lấy từ một nghiên cứu tự đặt ra về xe buýt trễ, bảng số ở `index.html#running-paper`. Đổi số thì đổi ở mọi trang dùng nó.
+- Lần đầu mỗi chương nhắc tới nghiên cứu này: ghi rõ số là số minh hoạ và nghiên cứu không có thật.
 - Câu ví dụ tự viết, không chép từ sách có bản quyền.
 
 ## Sentence bank
 
-- Đừng sửa chữ trong `content/sentences.md` khi không cần: tiến độ của người dùng băm theo chữ của câu.
+- Đừng sửa chữ trong `content/sentences.md` khi không cần: app nhận ra câu bằng chính chữ của nó, sửa một chữ là người học mất tiến độ của câu ấy.
 - Từ và ngữ pháp của câu ở `content/sentence-notes.txt`. Sửa xong chạy `tools/build-sentences.py`, không sửa tay `data/sentences.json`.
 - Không đổi khoá `localStorage`: `translation-drill`, `translation-drill:deck`, `english-sentences-learned`, `english-sprint-log`.
 
 ## Địa chỉ cũ
 
-- `vudat081299.github.io/pages/english-from-the-ground-up.html` và `/translation-drill/` chuyển hướng về đây theo `id`. Đổi hoặc bỏ `id` của một mục thì sửa bảng ở file ấy.
+Hai trang cũ nằm ở repo `vudat081299.github.io`, chỉ còn chuyển hướng về đây:
+
+- `pages/english-from-the-ground-up.html`: bảng `MAP` trong file nối `id` cũ với mục mới. Đổi hoặc bỏ `id` của một mục ở đây thì sửa bảng ấy.
+- `translation-drill/`: về `sentences.html?mode=test`. Đừng đổi tên file và tham số này.

@@ -8,6 +8,15 @@ struct SessionWork: Codable, Equatable, Sendable {
         var tVideo: Double
         /// Court position of the wearer; `nil` when the wearer is not in the picture.
         var position: Point2?
+        /// Out of the picture up to here: somebody else was followed until then.
+        var absentUntil: Double?
+    }
+
+    /// A place where the app guessed who the wearer is. Until the player answers, `track` is not in `positions.json`.
+    struct UnsurePlace: Codable, Equatable, Sendable {
+        var tVideo: Double
+        /// Where the guessed person went from there; the first point is the guess itself.
+        var track: [PositionRecord]
     }
 
     var stopReason: String?
@@ -19,16 +28,37 @@ struct SessionWork: Codable, Equatable, Sendable {
     var wearer: [WearerAnswer] = []
     /// Video time up to which positions have been worked out.
     var locatedUntil: Double?
-    /// Video time of the open question "which one is you?".
+    /// Video time of the question "which one is you?" the analysis waits for: the first one of a session.
     var askingAt: Double?
+    /// Later questions, collected while the analysis goes on and answered in one go.
+    var unsure: [UnsurePlace] = []
     var positionsDone = false
     var positionsSkipped = false
     /// The phone was warm, so fewer frames around each stroke were looked at.
     var reducedDetail = false
+    /// Frames looked at, and frames the phone could not decode.
+    var readFrames = 0
+    var unreadableFrames = 0
+    /// The hands were corrected or the recording got longer, so the strokes have to be worked out again.
+    var namesStale = false
+    /// The player said which hand wore the Watch; files that still arrive must not undo it.
+    var handsCorrected = false
+    /// Strokes of an earlier analysis that the last one did not find. Those with a label are still shown.
+    var orphans: Set<String> = []
+    /// The phone's clock at the first Start; every later part of the film is put on the same time axis.
+    var clock: ClockAnchor?
     /// The Watch was recording under its own id while this phone session ran.
     var watchSessionID: String?
     /// Swing speed of strokes added by hand, so the whole recording is not read again on every visit.
     var manualPeaks: [String: Double] = [:]
+
+    /// The strokes are at other places in the video, so other frames matter now. The player's answers stay.
+    mutating func restartPositions() {
+        positionsDone = false
+        askingAt = nil
+        unsure = []
+        locatedUntil = nil
+    }
 }
 
 /// Everything the review screens need from one session.
@@ -49,6 +79,7 @@ struct SessionBundle: Sendable {
     var work = SessionWork()
 
     var videoStart: Double? { frames.first }
+    var hasClips: Bool { hasVideo && (sync?.status ?? .failed) != .failed }
     var videoDuration: Double { (frames.last ?? 0) - (frames.first ?? 0) }
 
     /// Session start on the Watch clock, the one stroke times are counted from.
@@ -84,11 +115,27 @@ actor SessionRepository {
             .appendingPathComponent("SessionWork", isDirectory: true)
         try files.createDirectory(at: sessions, withIntermediateDirectories: true)
         try files.createDirectory(at: work, withIntermediateDirectories: true)
-        // Videos of other people must not leave the device through a cloud backup.
+        // Labels, results and wrist motion cannot be made again, so they belong in a backup.
         var values = URLResourceValues()
-        values.isExcludedFromBackup = true
+        values.isExcludedFromBackup = false
         try sessions.setResourceValues(values)
-        return SessionRepository(sessions: sessions, work: work)
+        let repository = SessionRepository(sessions: sessions, work: work)
+        for id in (try? files.contentsOfDirectory(atPath: sessions.path)) ?? [] { repository.excludeVideoFromBackup(id) }
+        return repository
+    }
+
+    /// Videos of other people must not leave the device through a cloud backup.
+    /// Everything else in the folder is kept in it.
+    nonisolated func excludeVideoFromBackup(_ id: String) {
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder(id), includingPropertiesForKeys: nil)) ?? []
+        for file in files where ["mov", "aside", "tmp"].contains(file.pathExtension) { Self.excludeFromBackup(file) }
+    }
+
+    nonisolated static func excludeFromBackup(_ url: URL) {
+        guard FileManager.default.fileExists(atPath: url.path) else { return }
+        var (url, values) = (url, URLResourceValues())
+        values.isExcludedFromBackup = true
+        try? url.setResourceValues(values)
     }
 
     nonisolated func videoURL(_ id: String) -> URL { store.url(SessionStore.File.video, session: id) }
@@ -197,16 +244,49 @@ actor SessionRepository {
         try store.write(value, name, session: session)
     }
 
+    /// `data`: as received, because the ack carries its checksum. A session that went on after it was closed sends
+    /// a second manifest, and then its strokes have to be found again.
+    func saveManifest(_ data: Data, session id: String) throws {
+        let url = store.url(SessionStore.File.manifest, session: id)
+        if let old = try? Data(contentsOf: url), old != data {
+            try updateWork(id) {
+                $0.namesStale = true
+                $0.manualPeaks = [:]
+            }
+        }
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try data.write(to: url, options: .atomic)
+        releaseMotion()
+    }
+
+    /// `bundle`: what the strokes were worked out from. When the recording or the hands changed meanwhile, they stay stale.
+    func saveStrokes(_ file: StrokeFile, from bundle: SessionBundle) throws {
+        let id = bundle.info.sessionID
+        try store.write(file, SessionStore.File.strokes, session: id)
+        let isCurrent = try info(id) == bundle.info && read(MotionManifest.self, SessionStore.File.manifest, id) == bundle.manifest
+        let hasMoved = bundle.strokes.map { $0.strokes.map(\.tWatch) != file.strokes.map(\.tWatch) } ?? false
+        let old = Set(bundle.strokes?.strokes.map(\.eventID) ?? []), new = Set(file.strokes.map(\.eventID))
+        try updateWork(id) {
+            $0.orphans = $0.orphans.union(old).subtracting(new)
+            if isCurrent { $0.namesStale = false }
+            if hasMoved { $0.restartPositions() }
+        }
+    }
+
     func appendCalibration(_ record: CalibrationRecord, session: String) throws {
         var records = try read([CalibrationRecord].self, SessionStore.File.calibration, session) ?? []
         records.append(record)
         try store.write(records, SessionStore.File.calibration, session: session)
     }
 
-    func saveLabel(_ label: StrokeLabel, session: String) throws -> [StrokeLabel] {
+    func saveLabel(_ label: StrokeLabel, session: String) throws -> [StrokeLabel] { try saveLabels([label], session: session) }
+
+    @discardableResult
+    func saveLabels(_ new: [StrokeLabel], session: String) throws -> [StrokeLabel] {
+        let ids = Set(new.map(\.eventID))
         var labels = try read([StrokeLabel].self, SessionStore.File.labels, session) ?? []
-        labels.removeAll { $0.eventID == label.eventID }
-        labels.append(label)
+        labels.removeAll { ids.contains($0.eventID) }
+        labels += new
         labels.sort { $0.tWatch < $1.tWatch }
         try store.write(labels, SessionStore.File.labels, session: session)
         return labels
@@ -226,6 +306,55 @@ actor SessionRepository {
         if let outcome { outcomes.append(OutcomeRecord(eventID: eventID, tWatch: tWatch, outcome: outcome)) }
         try store.write(outcomes, SessionStore.File.outcomes, session: session)
         return outcomes
+    }
+
+    /// A clock set by hand. `sync.json` is never recomputed while its status is not `failed`.
+    func setClock(_ sync: SyncRecord, session id: String) throws {
+        let bundle = try bundle(id)
+        let old = bundle.sync.flatMap { $0.status == .failed ? nil : $0 }
+        var found = bundle.strokes
+        if let old {
+            let moved = ManualClock.moveAdded(labels: bundle.labels, outcomes: bundle.outcomes, strokes: found?.strokes ?? [],
+                                              orphans: bundle.work.orphans, from: old, to: sync)
+            if moved.labels != bundle.labels { try store.write(moved.labels, SessionStore.File.labels, session: id) }
+            if moved.outcomes != bundle.outcomes { try store.write(moved.outcomes, SessionStore.File.outcomes, session: id) }
+        }
+        if let strokes = found?.strokes {
+            found?.strokes = strokes.map { stroke in
+                var stroke = stroke
+                stroke.tVideo = sync.toVideo(stroke.tWatch)
+                return stroke
+            }
+            try store.write(found, SessionStore.File.strokes, session: id)
+        }
+        try store.write(sync, SessionStore.File.sync, session: id)
+        // At both ends, because the old match may have had another rate.
+        let shift = old.flatMap { old in [bundle.startT, bundle.manifest?.lastT ?? bundle.startT].map { abs(old.toVideo($0) - sync.toVideo($0)) }.max() } ?? .infinity
+        try updateWork(id) { work in
+            work.syncFailure = nil
+            work.manualPeaks = [:]
+            if shift > TennisConfig.syncMaxHoldout { work.restartPositions() }
+        }
+    }
+
+    /// Corrects which hand held the racket and which wore the Watch. Names are worked out again; labels stay.
+    func setHands(racket: Hand, watch: Hand, session id: String) throws {
+        guard var info = try info(id) else { throw CocoaError(.fileNoSuchFile) }
+        info.racketHand = racket
+        info.watchWrist = watch
+        try store.write(info, SessionStore.File.session, session: id)
+        try updateWork(id) {
+            $0.namesStale = true
+            $0.handsCorrected = true
+        }
+    }
+
+    func answerWearer(_ replies: [WearerReply], session id: String) throws {
+        var positions = try read([PositionRecord].self, SessionStore.File.positions, id) ?? []
+        var work = work(id)
+        WearerReply.apply(replies, to: &work, positions: &positions)
+        try store.write(positions, SessionStore.File.positions, session: id)
+        try saveWork(work, id)
     }
 
     func appendBlock(_ block: BlockRecord, session: String) throws {
@@ -249,6 +378,7 @@ actor SessionRepository {
         info.drill = info.drill ?? phone.drill
         try store.write(info, SessionStore.File.session, session: watchID)
         let names = [SessionStore.File.frames, SessionStore.File.calibration, SessionStore.File.blocks, SessionStore.File.video]
+            + VideoParts.extraFiles(in: folder(phoneID))
         for name in names {
             let source = store.url(name, session: phoneID)
             guard FileManager.default.fileExists(atPath: source.path) else { continue }
@@ -257,7 +387,12 @@ actor SessionRepository {
             try FileManager.default.moveItem(at: source, to: target)
         }
         var merged = work(phoneID)
+        let watch = work(watchID)
         merged.watchSessionID = nil
+        merged.handsCorrected = watch.handsCorrected
+        merged.namesStale = watch.namesStale
+        merged.orphans = watch.orphans
+        merged.manualPeaks = watch.manualPeaks
         try saveWork(merged, watchID)
         try delete(phoneID)
     }
@@ -265,7 +400,12 @@ actor SessionRepository {
     // MARK: Private state
 
     func work(_ id: String) -> SessionWork {
-        (try? TennisJSON.read(SessionWork.self, from: workURL(id))) ?? SessionWork()
+        // Files written by an earlier version of the app lack the newer fields; those start at their defaults.
+        guard let data = try? Data(contentsOf: workURL(id)), let empty = try? TennisJSON.encode(SessionWork()),
+              let stored = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let defaults = try? JSONSerialization.jsonObject(with: empty) as? [String: Any],
+              let whole = try? JSONSerialization.data(withJSONObject: defaults.merging(stored) { $1 }) else { return SessionWork() }
+        return (try? TennisJSON.decode(SessionWork.self, from: whole)) ?? SessionWork()
     }
 
     func updateWork(_ id: String, _ change: @Sendable (inout SessionWork) -> Void) throws {

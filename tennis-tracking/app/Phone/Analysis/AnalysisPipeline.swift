@@ -7,7 +7,7 @@ enum AnalysisStep: Int, CaseIterable, Sendable {
     var title: String {
         switch self {
         case .sync: return "Khớp giờ Watch và video"
-        case .detect: return "Tìm và nhận loại cú"
+        case .detect: return "Tìm cú và đoán loại"
         case .locate: return "Tìm vị trí trên sân"
         }
     }
@@ -20,7 +20,8 @@ enum AnalysisState: Equatable, Sendable {
     case queued
     case running(AnalysisStep, Double)
     case needsCalibration
-    case needsWearer(Double)
+    /// The video times to show. One while the analysis waits for the first answer, any number once it is finished.
+    case needsWearer([Double])
     case blocked(String)
     case paused
     case failed(String)
@@ -31,8 +32,10 @@ enum AnalysisState: Equatable, Sendable {
 /// so a stopped run continues at the step whose file is missing.
 struct AnalysisPipeline: Sendable {
     let repository: SessionRepository
-    /// Version of the model in this build; a session analysed with another one is named again.
-    private let modelVersion = Task { try? await CoreMLClassifier.bundled().version }
+    /// Versions of the two models in this build; a session analysed with another one is named again.
+    private let versions = Task {
+        (racket: try? await CoreMLClassifier.bundled(Wrist.racket).version, other: try? await CoreMLClassifier.bundled(Wrist.other).version)
+    }
 
     /// What can be done next, without doing it.
     func state(_ id: String) async throws -> AnalysisState {
@@ -42,13 +45,15 @@ struct AnalysisPipeline: Sendable {
         }
         let bundle = try await repository.bundle(id)
         guard let strokes = bundle.strokes else { return .queued }
-        if let version = await modelVersion.value, version != strokes.modelVersion { return .queued }
+        let models = await versions.value
+        if let version = bundle.info.measuresSwing ? models.racket : models.other, version != strokes.modelVersion || strokes.config != StrokeFile.currentConfig { return .queued }
+        if bundle.work.namesStale { return .queued }
         if !bundle.hasVideo { return .noVideo }
         guard let sync = bundle.sync else { return .queued }
         if sync.status == .failed { return .blocked(Self.message(for: bundle.work.syncFailure ?? .clapsDisagree)) }
-        if bundle.work.positionsDone || bundle.work.positionsSkipped { return .done }
+        if bundle.work.positionsDone || bundle.work.positionsSkipped { return finished(bundle.work) }
         if bundle.calibrations.isEmpty { return .needsCalibration }
-        if let until = bundle.work.locatedUntil, let ask = pendingQuestion(bundle, at: until) { return .needsWearer(ask) }
+        if let until = bundle.work.locatedUntil, let ask = pendingQuestion(bundle, at: until) { return .needsWearer([ask]) }
         return .queued
     }
 
@@ -70,19 +75,19 @@ struct AnalysisPipeline: Sendable {
             clockChanged = true
         }
 
-        let classifier = try await CoreMLClassifier.bundled()
-        if clockChanged || bundle.strokes?.modelVersion != classifier.version {
+        let classifier = try await CoreMLClassifier.bundled(bundle.info.measuresSwing ? Wrist.racket : Wrist.other)
+        if clockChanged || bundle.work.namesStale || bundle.strokes?.modelVersion != classifier.version
+            || bundle.strokes?.config != StrokeFile.currentConfig {
             progress(.detect, 0)
-            let events = try name(peaks: peaks, samples: samples, dps: dps, bundle: bundle, classifier: classifier) { progress(.detect, $0) }
-            let file = StrokeFile(modelVersion: classifier.version, strokes: events)
-            try await repository.write(file, SessionStore.File.strokes, session: id)
+            let events = try strokes(peaks: peaks, samples: samples, dps: dps, bundle: bundle, classifier: classifier) { progress(.detect, $0) }
+            try await repository.saveStrokes(StrokeFile(modelVersion: classifier.version, strokes: events), from: bundle)
         }
         await repository.releaseMotion()
         guard bundle.hasVideo else { return .noVideo }
 
         bundle = try await repository.bundle(id)
         if bundle.sync?.status == .failed { return .blocked(Self.message(for: bundle.work.syncFailure ?? .clapsDisagree)) }
-        if bundle.work.positionsDone || bundle.work.positionsSkipped { return .done }
+        if bundle.work.positionsDone || bundle.work.positionsSkipped { return finished(bundle.work) }
         if bundle.calibrations.isEmpty { return .needsCalibration }
         return try await locate(bundle) { progress(.locate, $0) }
     }
@@ -99,47 +104,74 @@ struct AnalysisPipeline: Sendable {
                                     watchStart: watchStart, videoStart: videoStart)
     }
 
-    private func name(peaks: [Int], samples: [MotionSample], dps: [Double], bundle: SessionBundle, classifier: any StrokeClassifying,
-                      progress: (Double) -> Void) throws -> [StrokeEvent] {
-        let ids = StrokeIdentity.ids(for: peaks.map { samples[$0].t }, known: known(bundle), within: TennisConfig.eventMatchSeconds)
-        return try peaks.enumerated().map { position, index in
-            try Task.checkCancellation()
-            let time = samples[index].t
-            let reach = TennisConfig.windowBefore + 0.2
-            let from = samples.partitioningIndex { $0.t >= time - reach }
-            let to = samples.partitioningIndex { $0.t > time + reach }
-            let result = try classifier.classify(samples: Array(samples[from..<to]), center: time, info: bundle.info)
-            if position % 20 == 0 { progress(Double(position) / Double(peaks.count)) }
-            return StrokeEvent(eventID: ids[position], tWatch: time, tVideo: bundle.sync.flatMap { $0.status == .failed ? nil : $0.toVideo(time) }, peakDPS: dps[index],
-                               kind: result.kind, confidence: result.confidence)
+    /// Finds and names the strokes; how depends on the wrist the Watch was on.
+    private func strokes(peaks: [Int], samples: [MotionSample], dps: [Double], bundle: SessionBundle, classifier: any StrokeClassifying,
+                         progress: (Double) -> Void) throws -> [StrokeEvent] {
+        let found = try bundle.info.measuresSwing ? nil : classifier.scan(samples: samples, info: bundle.info, progress: progress)
+        let all: [(t: Double, kind: StrokeKind, confidence: Double)]
+        if let found {
+            all = found
+        } else {
+            all = try peaks.enumerated().map { position, index in
+                try Task.checkCancellation()
+                let time = samples[index].t
+                let reach = TennisConfig.windowBefore + 0.2
+                let from = samples.partitioningIndex { $0.t >= time - reach }
+                let to = samples.partitioningIndex { $0.t > time + reach }
+                let result = try classifier.classify(samples: Array(samples[from..<to]), center: time, info: bundle.info)
+                if position % 20 == 0 { progress(Double(position) / Double(peaks.count)) }
+                return (time, result.kind, result.confidence)
+            }
+        }
+        // Another model, or the other wrist, puts the same stroke at another instant.
+        let isSameWay = bundle.strokes?.modelVersion == classifier.version
+        let ids = StrokeIdentity.ids(for: all.map(\.t), known: known(bundle),
+                                     within: isSameWay ? TennisConfig.eventMatchSeconds : TennisConfig.eventRematchSeconds)
+        return zip(all, ids).map { stroke, id in
+            let from = samples.partitioningIndex { $0.t >= stroke.t - TennisConfig.swingHalfWindow }
+            let to = samples.partitioningIndex { $0.t > stroke.t + TennisConfig.swingHalfWindow }
+            return StrokeEvent(eventID: id, tWatch: stroke.t, tVideo: bundle.sync.flatMap { $0.status == .failed ? nil : $0.toVideo(stroke.t) },
+                               peakDPS: dps[from..<to].max() ?? 0, kind: stroke.kind, confidence: stroke.confidence)
         }
     }
 
     private func known(_ bundle: SessionBundle) -> [(id: String, t: Double)] {
-        let old = (bundle.strokes?.strokes ?? []).map { (id: $0.eventID, t: $0.tWatch) }
-        let ids = Set(old.map(\.id))
-        return old + bundle.labels.filter { !ids.contains($0.eventID) }.map { (id: $0.eventID, t: $0.tWatch) }
+        var all: [(id: String, t: Double)] = (bundle.strokes?.strokes ?? []).map { ($0.eventID, $0.tWatch) }
+        all += bundle.labels.map { ($0.eventID, $0.tWatch) }
+        all += bundle.outcomes.compactMap { outcome in outcome.tWatch.map { (outcome.eventID, $0) } }
+        var ids: Set<String> = []
+        return all.filter { ids.insert($0.id).inserted }
     }
 
     private func locate(_ bundle: SessionBundle, progress: @Sendable (Double) -> Void) async throws -> AnalysisState {
         let id = bundle.info.sessionID
-        if let until = bundle.work.locatedUntil, let ask = pendingQuestion(bundle, at: until) { return .needsWearer(ask) }
+        if let until = bundle.work.locatedUntil, let ask = pendingQuestion(bundle, at: until) { return .needsWearer([ask]) }
         progress(0)
         let reader = try await VideoFrameReader(url: repository.videoURL(id))
         guard let locator = PlayerLocator(bundle: bundle, reader: reader) else { return .done }
         let ask = try await locator.run(progress: progress) { point in
+            // More of the recording arrived: the strokes come first, then the places are worked out from the start.
+            if await repository.work(id).namesStale { throw CancellationError() }
             try await repository.write(point.records, SessionStore.File.positions, session: id)
             try await repository.updateWork(id) {
                 $0.locatedUntil = point.until
                 $0.reducedDetail = point.reducedDetail
+                $0.unsure = point.unsure
+                $0.readFrames = point.readFrames
+                $0.unreadableFrames = point.unreadableFrames
             }
         }
         if let ask {
             try await repository.updateWork(id) { $0.askingAt = ask }
-            return .needsWearer(ask)
+            return .needsWearer([ask])
         }
         try await repository.updateWork(id) { $0.positionsDone = true }
-        return .done
+        return finished(await repository.work(id))
+    }
+
+    /// Places the app was not sure about are asked for together, and only once everything else is worked out.
+    private func finished(_ work: SessionWork) -> AnalysisState {
+        work.positionsSkipped || work.unsure.isEmpty ? .done : .needsWearer(work.unsure.map(\.tVideo))
     }
 
     private func pendingQuestion(_ bundle: SessionBundle, at until: Double) -> Double? {
@@ -151,11 +183,11 @@ struct AnalysisPipeline: Sendable {
     static func message(for failure: SyncFailure) -> String {
         switch failure {
         case .noClaps:
-            return "Không tìm thấy ba tiếng vỗ tay khớp nhau ở Watch và video, và cũng không đủ cú đánh để khớp thay. Bạn vẫn xem và sửa được từng cú; chỉ thiếu video và vị trí trên sân."
+            return "App chưa nghe rõ ba tiếng vỗ ở cả hai máy. Gió, tiếng ồn hay khoảng cách đều có thể che mất. Bạn chỉ cho app một cú trên video là khớp được, mất khoảng một phút."
         case .clapsDisagree:
-            return "Các cụm vỗ tay ở Watch và trong video không khớp nhau, nên app không biết tin cụm nào. Bạn vẫn xem và sửa được từng cú; chỉ thiếu video và vị trí trên sân."
+            return "App nghe thấy vài cụm tiếng vỗ nhưng không chắc cụm nào ứng với cụm nào. Bạn chỉ cho app một cú trên video là khớp được, mất khoảng một phút."
         case .noVideoSound:
-            return "Video không có tiếng nên không khớp được giờ với Watch. Bạn vẫn xem và sửa được từng cú; chỉ thiếu video và vị trí trên sân. Hãy kiểm tra quyền micro cho lần quay sau."
+            return "Video này không có tiếng nên app không tự khớp được. Bạn chỉ cho app một cú trên video là khớp được, mất khoảng một phút. Để lần sau app tự khớp, hãy bật quyền micro."
         }
     }
 }

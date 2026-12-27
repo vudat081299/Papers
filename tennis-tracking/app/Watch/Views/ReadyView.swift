@@ -28,6 +28,8 @@ struct ReadyView: View {
                     Banner(text: notice, symbol: "info.circle.fill", tint: .blue) { model.dismissNotice() }
                 }
 
+                if model.isOnWrongWrist { WristWarning() }
+
                 NavigationLink {
                     ProfileView()
                 } label: {
@@ -58,6 +60,19 @@ struct ReadyView: View {
 
     private var storage: String {
         model.device.freeBytes.map { $0.formatted(.byteCount(style: .file)) } ?? "Chưa rõ"
+    }
+}
+
+/// Said before play, on this screen and while recording.
+struct WristWarning: View {
+    var body: some View {
+        Label {
+            Text("Không đeo ở tay cầm vợt: vẫn ghi được, nhưng dễ sót cú và không có tốc độ vung.")
+                .font(.footnote)
+        } icon: {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -98,7 +113,7 @@ private struct ProfileView: View {
                     Text("Tay trái").tag(Hand.left)
                 }
             } footer: {
-                Text("Dùng khi bắt đầu từ Watch. Bắt đầu từ iPhone thì lấy theo iPhone. Đang đeo ở tay \(handName(DeviceStatus.wrist)), theo cài đặt của đồng hồ.")
+                Text("Dùng khi bắt đầu từ Watch. Bắt đầu từ iPhone thì lấy theo iPhone. Đang đeo ở tay \(handName(DeviceStatus.wrist)), theo cài đặt của đồng hồ. Đổi tay thì đổi cả trong Cài đặt của Watch, mục Cài đặt chung, Hướng.")
             }
         }
         .navigationTitle("Người đeo")

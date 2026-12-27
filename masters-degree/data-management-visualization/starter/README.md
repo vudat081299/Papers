@@ -1,7 +1,7 @@
 # EPL monitoring starter: four business questions on the Zenodo match dataset
 
 Starter code for the IT5425 project "sport monitoring" on Premier League matches 2000-01..2025-26.
-It answers four business questions with four methods and runs on one laptop before the lakehouse exists.
+It answers four business questions with four methods. It runs on one laptop, with or without the Docker stack.
 How each step is built and why: the project's build page
 (https://vudat081299.github.io/Papers/masters-degree/data-management-visualization/sports-monitoring-build.html).
 
@@ -34,7 +34,8 @@ layer), `results/*.csv`, `results/fig/*.png`, `results/timings.csv`, `results/ru
                            landing.py: landing copy + checksum, row contract -> quarantine
     pipelines/transform/   silver.py, managers.py, quality.py (DQ rules, WAP gate)   -> silver, gold.dq_*
     pipelines/analytics/   outliers.py, anom.py, cusum.py, sprt.py                   -> gold.bq*
-    pipelines/reporting/   figures.py (PNG: loops over BQS; each BQ module draws its own), style.py
+    pipelines/reporting/   figures.py (PNG: loops over BQS; each BQ module draws its own), style.py;
+                           run by hand: eda.py (act 1 baseline), data_dictionary.py (writes docs/data-dictionary.md)
     pipelines/run_local.py the whole batch in asset order
     pipelines/streaming/   Phase 2, optional: events.py (message, contract check, running-table SQL), replay.py
                            (one season -> Kafka), job.py (Spark: Kafka -> bronze.match_events, gold.match_live), status.py
@@ -45,7 +46,7 @@ layer), `results/*.csv`, `results/fig/*.png`, `results/timings.csv`, `results/ru
     Makefile               up, build, smoke, run, parity, test, down, clean, up-lite, run-lite, export-bi, import-bi;
                            Phase 2: up-stream, replay, smoke-stream, down-stream
     bi/superset/           epl_dashboards.zip: the two Superset dashboards (make export-bi / make import-bi)
-    tests/                 ingestion/, transform/, analytics/ (hand-calculated, simulation, anti-leakage), infra/ (registry, dbt = silver.py, WAP store), streaming/ (messages, contract, running table, checkpoint), test_real_data.py
+    tests/                 ingestion/, transform/, analytics/ (hand-calculated, simulation, anti-leakage), infra/ (registry, dbt = silver.py, WAP store), streaming/ (messages, contract, running table, checkpoint), reporting/ (EDA, data dictionary), test_real_data.py
     samples/               self-made fixtures only (make_samples.py writes zenodo_mini.csv); never real rows
     contracts/schemas/     zenodo_matches.schema.json (one CSV row; broken rows go to quarantine),
                            match_event.schema.json (one Kafka message; broken ones go to epl.dlq.v1)
@@ -89,43 +90,16 @@ holds `BQS`, the registry `run_local.py`, `figures.py` and Dagster loop over: a 
 (`orchestration/definitions.py` finds it by name); its dashboard panels are lines in `CHARTS` of
 `infra/superset/register.py`. That holds while the question reads silver tables listed in `SILVER_INPUTS`; a new
 source also needs assets in `orchestration/definitions.py` (its docstring lists the places).
+`tests/infra/test_registry.py` checks these rules.
 
 ## Locked analysis plan
 
-All defaults sit in the `Params` dataclass of each analytics module and are written to
-`results/run_meta.json`. Change one only with a written reason, before rerunning.
-
-BQ-1 · per-match totals of both teams: goals, shots on target, fouls, cards (yellow + red); variant B adds
-total xG on the seasons whose xG passes DQ-301 (plausible and >= 95 % present): none in the Zenodo file, so
-variant B is empty (docs/limitations.md L-08). Robust z within each season
-(median, 1.4826 MAD). MCD location and scatter (support (n+p+1)/2, 200 starts, one reweighting step at the
-chi2 0.975 quantile), squared Mahalanobis d2, p from chi2(p), Benjamini-Hochberg q = 0.05 over all matches
-of the variant (approximate: d2 has a heavier tail than chi2, see L-01). An axis is extreme at abs(z) >= 2;
-"multi-axis" = flagged and extreme on >= 3 axes.
-
-BQ-2 · eras pre-VAR 2000-01..2018-19 and VAR 2019-20..2025-26; yellows and reds per match, separately.
-Expected count = sum of season league means over the referee's matches; ratio O/E against centre 1.
-Referees with >= 30 matches in the era. phi = Pearson chi2/df of a season x referee fit. Verdict on
-asymmetric limits: simulated quantiles of O/E under H0 (negative binomial, var = phi * mean), one tail
-probability per referee chosen for an overall alpha of 0.05. The symmetric form 1 +/- h sqrt(phi/E)
-sqrt(1 - E/E_total) (h simulated, Sidak value reported) is kept for comparison; for red cards it goes below 0.
-
-BQ-3 · signal = goal difference (all seasons) and xG difference (seasons passing DQ-301: none, so skipped).
-mu0 = the team's mean in the previous PL season (>= 30 values), otherwise the first 10 matches and monitoring
-from match 11; sigma0 = pooled within-team SD of the previous season (first 10 rounds only in the first
-season of the data, where every team starts monitoring at match 11). Two-sided tabular CUSUM, k = 0.5, h for ARL0 = 200 matches,
-reset after an alarm, change point = match after the last zero. Manager events = Wikipedia in-season
-departures of a permanent manager, first per team-season; event match = first match after the vacancy.
-"Coincides" = change point within +/- 3 matches; base rate by 5,000 permutations of the event position.
-
-BQ-4 · decisive matches only; H0 p = 0.5, H1 p = share of home wins among decisive matches 2000-01..2018-19;
-alpha 0.05, beta 0.10; boundaries checked after each match date (the file's Time is wrong from 2019-20, `docs/dq-issues.md`). Runs: each season; the closed-doors period
-2020-06-17..2021-05-16 without the capped windows; the whole restricted window as a sensitivity. OC/ASN by
-20,000 simulations next to Wald's formulas. Each run also reports its full-run p_hat, a binomial test against
-0.5 and OC(p_hat): an H0 stop is "fits 0.5 better than p1 so far", not "no home advantage".
+Methods, parameters and seeds per question: `docs/analysis-plan.md`. The defaults sit in the `Params` dataclass of
+each analytics module and are written to `results/run_meta.json`. Change one only with a written reason, before
+rerunning: one line in "Deviations from the plan" of that file.
 
 ## Data and licences
 
-- DS-01 Zenodo record 22055597 (CC BY-NC 4.0). DS-02 Wikipedia season articles (CC BY-SA 4.0).
-  Details, the crowd calendar and its sources: `docs/data-card.md`.
+- DS-01 Zenodo record 22055597 (CC BY-NC 4.0), DS-02 Wikipedia season articles (CC BY-SA 4.0): `docs/sources.md`,
+  `docs/licences.md`. What the columns can be used for, and the crowd calendar: `docs/data-card.md`.
 - Never commit `data/` or `results/`. `samples/` holds only invented rows.

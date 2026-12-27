@@ -208,4 +208,137 @@ final class RecordingTests: XCTestCase {
         let later = try await queue.refresh(active: nil)
         XCTAssertEqual(later, [running.sessionID])
     }
+
+    // MARK: Going on after a crash
+
+    func testRecordingGoesOnAfterACrashWithNewChunksHigherNumbersAndAGap() async throws {
+        let info = try session()
+        let folder = store.directory(info.sessionID)
+        let first = try MotionChunkWriter(directory: folder, sessionID: info.sessionID, sampleRate: 100)
+        try first.append((0..<7000).map { MotionSample(t: 50 + Double($0) / 100, seq: UInt32($0), acc: .zero, gyro: .zero, gravity: .zero, quat: .zero) })
+        first.addMark(60)
+        // The app dies here: nobody calls finish().
+        XCTAssertEqual(MotionChunkWriter.lastTime(directory: folder), 119.99)
+
+        let writer = try MotionChunkWriter(resuming: folder, sessionID: info.sessionID, sampleRate: 100)
+        XCTAssertEqual(writer.nextSeq, 7000)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.url(SessionStore.File.manifest, session: info.sessionID).path))
+        let pipeline = RecordingPipeline(writer: writer, timeShift: 30, interval: 0.05, onProgress: { _ in }, onFailure: { XCTFail("\($0)") })
+        pipeline.start()
+        // The sensor clock says 110 s, but it stood still for 30 s.
+        for i in 0..<100 {
+            pipeline.buffer.append(t: 110 + Double(i) / 100, acc: .zero, gyro: .zero, gravity: .zero, quaternion: (0, 0, 0, 1))
+        }
+        pipeline.mark(at: 110.5)
+        XCTAssertEqual(pipeline.buffer.receivedCount, 100)
+        let manifest = try await pipeline.finish()
+
+        XCTAssertEqual(manifest.chunks.map(\.index), [0, 1, 2])
+        XCTAssertEqual(manifest.sampleCount, 7100)
+        XCTAssertEqual(manifest.firstT, 50)
+        XCTAssertEqual(manifest.marks, [60, 140.5])
+        XCTAssertEqual(manifest.gaps.map(\.afterSeq), [6999])
+        XCTAssertEqual(try XCTUnwrap(manifest.gaps.first).seconds, 140 - 119.99, accuracy: 1e-9)
+        XCTAssertEqual(try store.motion(session: info.sessionID).map(\.seq), Array(0..<7100))
+        XCTAssertEqual(try MotionChunkWriter.recover(directory: folder, sessionID: info.sessionID, sampleRate: 100), manifest)
+    }
+
+    func testAStoppedSessionCanGoOnAndLeavesTheQueueMeanwhile() async throws {
+        let info = try session()
+        try record(info, seconds: 5)
+        let sender = FakeSender()
+        let queue = TransferQueue(store: store, sender: sender)
+        try await queue.refresh()
+        await queue.pump()
+        XCTAssertEqual(sender.queued().count, 2)
+        await queue.setRecording(info.sessionID)
+        XCTAssertTrue(sender.queued().isEmpty)
+        let writer = try MotionChunkWriter(resuming: store.directory(info.sessionID), sessionID: info.sessionID, sampleRate: 100)
+        try await queue.refresh()
+        let hidden = await queue.items()
+        XCTAssertEqual(hidden, [])
+        try writer.append([MotionSample(t: 60, seq: writer.nextSeq, acc: .zero, gyro: .zero, gravity: .zero, quat: .zero)])
+        _ = try writer.finish()
+        await queue.setRecording(nil)
+        try await queue.refresh()
+        let items = await queue.items()
+        XCTAssertEqual(items.map(\.sampleCount), [501])
+        XCTAssertEqual(items.map(\.gapCount), [1])
+    }
+
+    func testClockAnchorAndResumeWindow() {
+        let anchor = ClockAnchor(unix: 1_000_000, uptime: 500)
+        XCTAssertEqual(anchor.shift(unix: 1_000_100, uptime: 600), 0)
+        XCTAssertEqual(anchor.shift(unix: 1_000_100.2, uptime: 600), 0, "a small correction of the real-time clock")
+        XCTAssertEqual(anchor.shift(unix: 1_000_100, uptime: 580), 20, "slept for 20 s")
+        XCTAssertEqual(anchor.shift(unix: 1_000_100, uptime: 5), 595, "restarted")
+        let open = RecordingState(isOpen: true, clock: anchor)
+        XCTAssertTrue(open.shouldResume(lastT: 600, unix: 1_000_110))
+        XCTAssertFalse(open.shouldResume(lastT: 600, unix: 1_000_100 + 901))
+        XCTAssertFalse(open.shouldResume(lastT: nil, unix: 1_000_110))
+        XCTAssertFalse(RecordingState(isOpen: false, clock: anchor).shouldResume(lastT: 600, unix: 1_000_110))
+    }
+
+    func testAStopOnTheWristHoldsUntilThePlayerAsks() throws {
+        var state = RecordingState(isOpen: false, clock: ClockAnchor(unix: 10, uptime: 5))
+        XCTAssertTrue(state.mayGoOn(byPlayer: false))
+        state.stoppedByPlayer = true
+        let back = try TennisJSON.decode(RecordingState.self, from: TennisJSON.encode(state))
+        XCTAssertEqual(back, state)
+        XCTAssertFalse(back.mayGoOn(byPlayer: false))
+        XCTAssertTrue(back.mayGoOn(byPlayer: true))
+        let old = try TennisJSON.decode(RecordingState.self, from: Data(#"{"isOpen":false,"clock":{"offset":5}}"#.utf8))
+        XCTAssertTrue(old.mayGoOn(byPlayer: false))
+    }
+
+    // MARK: Watch and iPhone
+
+    func testCameraWarnings() {
+        let info = SessionInfo(playerID: "p", racketHand: .right, watchWrist: .right)
+        var state = PhoneState(session: info)
+        XCTAssertNil(state.warning(sessionID: info.sessionID, silence: 10))
+        XCTAssertEqual(state.warning(sessionID: info.sessionID, silence: 31), .silent)
+        state.camera = .paused
+        state.reason = "có cuộc gọi"
+        XCTAssertEqual(state.warning(sessionID: info.sessionID, silence: 100), .paused("có cuộc gọi"))
+        XCTAssertNil(state.warning(sessionID: SessionInfo.newID(), silence: 0))
+        state.wantsRecording = false
+        XCTAssertNil(state.warning(sessionID: info.sessionID, silence: 100))
+    }
+
+    func testBlockPressIsSentUntilThePhoneShowsIt() {
+        var block = BlockCue(id: "t-1", number: 1, total: 26, title: "", way: "", strokes: 10, isRunning: false)
+        var press = BlockPress(sessionID: "s", blockID: "t-1", begin: 5)
+        XCTAssertFalse(press.isSettled(by: block))
+        block.isRunning = true
+        XCTAssertTrue(press.isSettled(by: block))
+        press.end = 60
+        XCTAssertFalse(press.isSettled(by: block))
+        block.id = "t-2"
+        block.isRunning = false
+        XCTAssertTrue(press.isSettled(by: block))
+        XCTAssertTrue(press.isSettled(by: nil))
+    }
+
+    func testLogKeepsEveryLineAndNeverBringsBackAFolder() throws {
+        let info = try session()
+        let log = SessionLog()
+        log.write("before any session")
+        log.follow(store.directory(info.sessionID))
+        log.write("one", now: Date(timeIntervalSince1970: 0))
+        log.write("two " + SessionLog.describe(NSError(domain: "A", code: 1, userInfo: [NSUnderlyingErrorKey: NSError(domain: "B", code: 2)])),
+                  now: Date(timeIntervalSince1970: 1))
+        let text = try String(contentsOf: store.url(SessionLog.fileName, session: info.sessionID), encoding: .utf8)
+        XCTAssertEqual(text, "1970-01-01T00:00:00Z one\n1970-01-01T00:00:01Z two A 1 < B 2\n")
+        try store.delete(session: info.sessionID)
+        log.write("late")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.directory(info.sessionID).path))
+    }
+
+    func testDiskFullIsFoundInsideOtherErrors() {
+        let posix = NSError(domain: NSPOSIXErrorDomain, code: Int(ENOSPC))
+        XCTAssertTrue(isDiskFull(CocoaError(.fileWriteOutOfSpace)))
+        XCTAssertTrue(isDiskFull(NSError(domain: "x", code: 1, userInfo: [NSUnderlyingErrorKey: posix])))
+        XCTAssertFalse(isDiskFull(CocoaError(.fileWriteNoPermission)))
+    }
 }

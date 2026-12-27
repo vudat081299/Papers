@@ -7,7 +7,7 @@ Lịch chung và hợp đồng: `../PLAN.md`. Đường dẫn `docs/` tính từ
 ## Đọc trước (theo thứ tự, khoảng 4 giờ)
 
 1. `PLAN.md`: 20 phút.
-2. `docs/bq.md`: quy ước chung, BQ3, "Dẫn ngược về trận": 30 phút.
+2. `docs/bq.md`: "Cách đọc", BQ3, "Dẫn ngược về trận": 30 phút.
 3. `docs/eda.md` mục 2.1, 2.2, 4: 30 phút.
 4. `docs/architecture.md` mục 1, 2 (cả 2.1), 4.4–4.6, 5.1, 7, 8: 60 phút.
 5. `docs/infra-spec.md` mục 1–8, 9.4–9.6, 10: 75 phút.
@@ -22,7 +22,7 @@ Luật: tự dựng trước. Bí quá 2 giờ mới xem code, cụm trong repo 
 - [ ] Tải bản 50 trận (`download.py --sample 50`). Xong khi: có trận 3754290 và file tracking.
 - [ ] Dựng image, bật `stream`. Xong khi: mọi container `healthy` (`client` chỉ cần `Up`).
 - [ ] Tạo topic (`topics.sh`). Xong khi: 6, 6, 1 partition; `Isr` đủ ba.
-- [ ] Cùng A chốt schema Cassandra và tin Kafka (**ngày 3**). Xong khi: `schema.cql` vào repo; `describe football` ra đủ bảng ở `PLAN.md` mục 6.
+- [ ] Cùng A chốt schema Cassandra và tin Kafka (**ngày 3**). Xong khi: `schema.cql` vào repo; `describe football` ra đủ bảng ở `PLAN.md` mục 6, trừ ba bảng thêm ở tuần 3.
 - [ ] Bộ phát lại đọc **thẳng từ file gốc** (không chờ Silver). Xong khi: phát 3754290, số lỗi producer = 0, sửa được Q01.
 
 ## Tuần 2: BQ3 chạy đúng

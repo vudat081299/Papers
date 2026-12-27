@@ -13,8 +13,11 @@ final class PhoneLink: NSObject, @unchecked Sendable {
     enum Event: Sendable {
         case activated
         case reachabilityChanged
-        case start(SessionInfo, Answer)
-        case stop(Answer)
+        case start(SessionInfo, byPlayer: Bool, Answer)
+        case stop(sessionID: String, Answer)
+        /// `stored`: it waited in the system and may be old.
+        case phone(PhoneState, stored: Bool)
+        case resend(sessionID: String)
         case acknowledged(SyncAck)
         case fileFinished(TransferMetadata, delivered: Bool)
     }
@@ -36,20 +39,24 @@ final class PhoneLink: NSObject, @unchecked Sendable {
     var isReachable: Bool { session.activationState == .activated && session.isReachable }
     var hasContentPending: Bool { session.activationState != .activated || session.hasContentPending }
 
-    /// For display only, so a status that does not arrive is not repeated.
-    func send(_ status: WatchStatus) {
+    /// Repeated every few seconds by the caller, so a message that does not arrive is not worth an error.
+    func send(_ message: LinkMessage) {
         guard isReachable else { return }
-        session.sendMessage(LinkMessage.status(status).dictionary, replyHandler: nil, errorHandler: nil)
+        session.sendMessage(message.dictionary, replyHandler: nil, errorHandler: nil)
     }
 
     private func receive(_ message: [String: Any], _ answer: Answer) {
         switch LinkMessage(dictionary: message) {
-        case .start(let info): onEvent(.start(info, answer))
-        case .stop: onEvent(.stop(answer))
+        case .start(let info, let byPlayer): onEvent(.start(info, byPlayer: byPlayer, answer))
+        case .stop(let id): onEvent(.stop(sessionID: id, answer))
         case .ack(let ack):
             onEvent(.acknowledged(ack))
             answer(LinkReply(ok: true))
-        case .status, .none:
+        case .phone(let state):
+            onEvent(.phone(state, stored: false))
+            answer(LinkReply(ok: true))
+        case .resend(let id): onEvent(.resend(sessionID: id))
+        case .status, .block, .none:
             answer(LinkReply(ok: false, reason: "Watch không hiểu yêu cầu. Hãy cập nhật app trên cả hai máy."))
         }
     }
@@ -78,7 +85,18 @@ extension PhoneLink: FileSender {
 
 extension PhoneLink: WCSessionDelegate {
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
-        if activationState == .activated { onEvent(.activated) }
+        if let error { Log.fail(.transfer, "activate WatchConnectivity", error) }
+        guard activationState == .activated else { return }
+        onEvent(.activated)
+        readContext(session.receivedApplicationContext)
+    }
+
+    func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
+        readContext(applicationContext)
+    }
+
+    private func readContext(_ context: [String: Any]) {
+        if case .phone(let state) = LinkMessage(dictionary: context) { onEvent(.phone(state, stored: true)) }
     }
 
     func sessionReachabilityDidChange(_ session: WCSession) { onEvent(.reachabilityChanged) }
@@ -99,6 +117,7 @@ extension PhoneLink: WCSessionDelegate {
     }
 
     func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+        if let error { Log.fail(.transfer, "send a file", error) }
         guard let metadata = fileTransfer.file.metadata.flatMap(TransferMetadata.init(dictionary:)) else { return }
         onEvent(.fileFinished(metadata, delivered: error == nil))
     }

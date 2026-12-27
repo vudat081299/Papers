@@ -34,14 +34,14 @@ struct CalibrateVideoView: View {
                     Slider(value: $second, in: 0...duration) { Text("Thời điểm trong video") }
                         .accessibilityValue(Format.clock(second))
                     Text(Format.clock(second)).monospacedDigit()
-                    Text(isFirst ? "Chọn lúc không ai che vạch sân." : "Vạch xanh là lần hiệu chuẩn đang dùng. Nếu máy bị xê dịch, chọn ngay sau lúc đó. Lần hiệu chuẩn mới áp dụng từ thời điểm này trở đi.")
+                    Text(isFirst ? "Chọn lúc không ai che vạch sân." : "Vạch xanh là lần đánh dấu đang dùng. Nếu máy bị xê dịch, chọn ngay sau lúc đó. Lần đánh dấu mới áp dụng từ thời điểm này trở đi.")
                         .font(.subheadline).foregroundStyle(.secondary)
-                    Button("Hiệu chuẩn trên hình này") { isTapping = true }.buttonStyle(.primary).disabled(still == nil)
+                    Button("Đánh dấu trên hình này") { isTapping = true }.buttonStyle(.primary).disabled(still == nil)
                 }
                 .padding(.horizontal, 16)
                 Spacer()
             }
-            .navigationTitle("Hiệu chuẩn sân")
+            .navigationTitle("Đánh dấu vạch sân")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Đóng") { dismiss() } } }
         }

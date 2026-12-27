@@ -133,6 +133,19 @@ def test_analyse_without_a_model_keeps_the_phones_kinds(small, tmp_path):
     assert [(k["kind"], k["confidence"]) for k in again["strokes"]] == [("unknown", 0.0)] + [("backhand", 0.93)] * len(found["strokes"])
 
 
+def test_ids_survive_strokes_found_in_another_way(small, tmp_path):
+    s, _ = _copy(small, tmp_path)
+    found = s.strokes()
+    ids = [k["event_id"] for k in found["strokes"]]
+    moved = [k | {"t_watch": k["t_watch"] + 0.6} for k in found["strokes"]]
+    for version, kept in (("other", True), (found["model_version"], False)):
+        s.write("strokes", found | {"model_version": version, "strokes": moved})
+        s.write("labels", [])
+        s.write("outcomes", [])
+        again = pipeline.find_strokes(s, s.motion(), s.sync(), predict=lambda w: np.full((len(w), 7), 1 / 7), model_version=found["model_version"])
+        assert ([k["event_id"] for k in again["strokes"]] == ids) == kept
+
+
 def test_outcomes_survive_new_ids_and_lost_ones_are_reported(small, tmp_path, capsys):
     s, truth = _copy(small, tmp_path)
     outcomes = [r | {"event_id": f"phone-{i}"} for i, r in enumerate(s.records("outcomes"))]
@@ -181,7 +194,7 @@ def test_unchecked_clocks_are_named_in_every_answer_that_uses_them(small, tmp_pa
 
 
 def test_the_other_wrist_adjusts_bq4_but_gives_no_swing_speed(tmp_path):
-    truths = synth.make_many(tmp_path, 1, 6, 5, synth.Settings(strokes=70, forehand_share=0.9, audio=False))
+    truths = synth.make_many(tmp_path, 1, 11, 5, synth.Settings(strokes=70, forehand_share=0.9, audio=False))
     sessions = [formats.Session(t["folder"]) for t in truths]
     for s, t in zip(sessions, truths):
         s.write("sync", {"a": t["clock"]["a"], "b": t["clock"]["b"], "status": "ok", "holdout_error_s": 0.0, "anchors": [], "stroke_offset_s": None})
@@ -197,6 +210,29 @@ def test_the_other_wrist_adjusts_bq4_but_gives_no_swing_speed(tmp_path):
     assert "°/s" not in after["sentences"]["BQ3"] + after["sentences"]["BQ6"]
 
 
+def test_the_other_wrist_has_its_own_model(small, tmp_path):
+    s, truth = _copy(small, tmp_path, 0)
+    s.write("session", s.info | {"watch_wrist": "left"})
+    s = formats.Session(s.path)
+
+    def predict(x):  # a stroke is centred when the turn is strongest in the middle
+        middle = np.linalg.norm(x[:, 3:, 57:64], axis=1).max(axis=1).clip(0, 12) / 12
+        p = np.zeros((len(x), 6))
+        p[:, 1], p[:, 5] = middle, 1 - middle
+        return p
+
+    def racket_model(x):
+        raise AssertionError("the racket model must not be asked")
+
+    pipeline.analyse(s, racket_model, model_version="racket", other=(predict, "other"))
+    found = s.strokes()
+    assert found["model_version"] == "other" and {k["kind"] for k in found["strokes"]} == {"backhand"}
+    at = np.array([k["t_watch"] for k in found["strokes"]])
+    assert np.mean([np.abs(at - q["t_watch"]).min() < 0.3 for q in truth["strokes"]]) > 0.9
+    pipeline.analyse(s)  # without a model: what was found stays
+    assert s.strokes()["strokes"] == found["strokes"]
+
+
 def test_no_answer_calls_an_unseen_difference_normal():
     fit = {"ci_low": -1.0, "ci_high": 1.0}
     r = {"verdict": "no_difference_seen", "n": 300, "n_running": 100, "n_standing": 200, "sessions": 4, "depth": fit}
@@ -204,6 +240,30 @@ def test_no_answer_calls_an_unseen_difference_normal():
     b6 = {"verdict": "usual", "value": 0.6, "median": 0.62, "strokes": 40, "n": 5, "history_strokes": 200}
     for text in (report.bq4(r), report.bq5("cross", r, r), report.bq6("Tỷ lệ", b6, report._pct), report.bq7("cross", b7)):
         assert "hưa thấy" in text and "bình thường" not in text
+
+
+def test_advice_promises_nothing_and_a_lost_trial_is_no_reason_to_stop():
+    r = {"verdict": "more_misses", "n": 300, "n_running": 100, "n_standing": 200, "running_rate": 0.4, "standing_rate": 0.2, "depth": {"ci_low": -1.0, "ci_high": 1.0},
+         "n_recorded": 360, "n_unsure": 10, "without_position": 50, "available": 310, "next_look": 480}
+    text = report.bq4(r)
+    assert "chưa biết cái nào gây ra" in text and "50 trên 350" in text and "480 cú, hiện có 310" in text
+    advice = report.bq8({"factor": "running", "n_running": 100, "saved": 20.0}, r)
+    assert "không phải đứng yên" in advice and "bớt" not in advice and "20" not in advice
+    lost = report.bq7("x", {"done": 26, "planned": 26, "verdict": "worse", "p": 0.01, "blocks_old": 13, "blocks_new": 13, "strokes": 260, "new_rate": 0.5, "old_rate": 0.7})
+    assert "chưa tốt hơn lúc này" in lost and "Chỉ đếm bóng vào sân" in lost
+
+
+def test_sessions_are_compared_within_one_drill(tmp_path):
+    truths = synth.make_many(tmp_path, 1, 3, 5, synth.Settings(strokes=50, forehand_share=0.9, audio=False))
+    sessions = [formats.Session(t["folder"]) for t in truths]
+    for s in sessions:
+        pipeline.analyse(s)
+    history = lambda: report.answer_player([formats.Session(s.path) for s in sessions])["numbers"]["BQ6"]["in_rate"]["n"]
+    assert history() == 2
+    sessions[0].write("session", sessions[0].info | {"drill": "other"})
+    assert history() == 1
+    sessions[2].write("session", sessions[2].info | {"drill": None})
+    assert history() == 0
 
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg is not installed")
@@ -297,7 +357,7 @@ def test_eda_on_a_windows_file_says_what_it_cannot_know(small, tmp_path):
 
 def test_committed_fixtures_are_current(tmp_path):
     names = [p.name for p in fixtures.write_all(tmp_path)]
-    assert names == [f"{k}.json" for k in ("motion", "peaks", "window", "claps", "sync", "homography", "track", "miss", "trial", "unusual")]
+    assert names == [f"{k}.json" for k in ("motion", "peaks", "window", "claps", "sync", "homography", "track", "miss", "trial", "unusual", "scan")]
     for name in names:
         fresh, stored = (json.loads((folder / name).read_text(encoding="utf-8")) for folder in (tmp_path, FIXTURES))
         _same(fresh, stored, name)

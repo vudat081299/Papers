@@ -106,7 +106,7 @@ function buildToc() {
   L.push(`<!-- toc-signature: ${SIG} -->`);
   L.push('');
   L.push('> **SINH TỰ ĐỘNG — đừng sửa tay.** Nguồn sự thật là `data-science-roadmap.html`.');
-  L.push('> Sinh lại: `node tools/gate.mjs --write`. Gate chặn commit nếu file này lệch HTML.');
+  L.push('> Sinh lại: `node tools/gate.mjs --write`. `tools/check.sh` báo lỗi nếu file này lệch HTML.');
   L.push('');
   L.push('File này tồn tại để **đọc thay cho việc mở cả file HTML**. Muốn xem một bài:');
   L.push('`node tools/gate.mjs --show <id>` (hoặc `--where <id>` để lấy dải dòng rồi đọc đúng đoạn).');
@@ -198,9 +198,9 @@ const F = m => fail.push(m);
 const W = m => warn.push(m);
 
 /* Danh sách cổng — NGUỒN SỰ THẬT về "trang này có những cổng nào".
-   Cổng G-DOC ở dưới đối chiếu danh sách này với CLAUDE.md, nên thêm một cổng mà
+   Cổng G-DOC ở dưới đối chiếu danh sách này với docs/gates.md, nên thêm một cổng mà
    quên ghi vào tài liệu thì máy nhắc. Trước khi có nó, G-DUMP đã tồn tại trong
-   code hơn một phiên mà bảng cổng trong CLAUDE.md không có tên nó. */
+   code hơn một phiên mà bảng cổng trong tài liệu không có tên nó. */
 const GATES = [
   ['G-TOC-STRUCT', 'chặn', 'cấu trúc mục lục trong TOC.md còn khớp HTML'],
   ['G-TOC-STALE',  'nhắc', 'số dòng trong TOC.md đã cũ (chặn khi commit)'],
@@ -220,7 +220,7 @@ const GATES = [
   ['G-MEASURE',    'nhắc', 'có max-width cứng làm trôi khổ chữ'],
   ['G-SPACING',    'nhắc', 'margin dọc còn viết px trần, chưa trỏ vào thang --ds-sp-*'],
   ['G-NEXT',       'nhắc', 'bài sau đã đổi → đọc lại câu "bài sau…" trong PAYOFF'],
-  ['G-DOC',        'nhắc', 'mọi cổng trong code đều có tên trong CLAUDE.md'],
+  ['G-DOC',        'nhắc', 'mọi cổng trong code đều có tên trong docs/gates.md'],
   ['G-HANDOFF',    'nhắc', 'đổi trang / bộ cổng mà cả HISTORY.md lẫn HANDOFF.md đều không đổi'],
   ['G-LEARN',      'nhắc', 'sổ học đọc được, và chỗ tắc trùng nhau = dạy quá muộn'],
   ['G-ROADMAP',    'nhắc', 'roadmap.html còn khớp bản sinh lại từ nguồn (chặn khi commit)'],
@@ -968,7 +968,7 @@ if (tocOnDisk) {
    HANDOFF.md đổi là đủ — một phiên để lại việc dở mà chưa viết nhật ký (hoặc viết nhật
    ký mà không còn việc dở) đều là trạng thái bình thường. DECISIONS.md thì không tính:
    quyết định của chủ trang không thay cho việc kể phiên đã làm gì.
-   Tên cổng giữ là G-HANDOFF — tên là thứ bảng §4 của CLAUDE.md và G-DOC bám vào. */
+   Tên cổng giữ là G-HANDOFF — tên là thứ bảng trong docs/gates.md và G-DOC bám vào. */
 function gitLines(...args) {
   try {
     return execFileSync('git', ['-C', ROOT, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
@@ -1002,12 +1002,12 @@ function gitLines(...args) {
 for (const m of checkLearn(P)) W(m);
 
 /* --- G-DOC (khuyến nghị): cổng nào có trong code thì phải có trong tài liệu */
-const CLAUDEMD = join(ROOT, 'CLAUDE.md');
-if (existsSync(CLAUDEMD)) {
-  const doc = readFileSync(CLAUDEMD, 'utf8');
+const GATESMD = join(ROOT, 'docs', 'gates.md');
+if (existsSync(GATESMD)) {
+  const doc = readFileSync(GATESMD, 'utf8');
   const missing = GATES.map(g => g[0]).filter(n => !doc.includes(n));
   if (missing.length) {
-    W(`G-DOC: ${missing.length} cổng có trong code nhưng CLAUDE.md không nhắc tên: ${missing.join(', ')}\n`
+    W(`G-DOC: ${missing.length} cổng có trong code nhưng docs/gates.md không nhắc tên: ${missing.join(', ')}\n`
     + '    Bảng cổng trong tài liệu là thứ người ta đọc để biết máy đang canh gì. Bảng thiếu\n'
     + '    thì người ta canh lại bằng tay những thứ máy đã canh, hoặc tưởng máy canh thứ nó không canh.\n'
     + '    Xem danh sách đầy đủ: node tools/gate.mjs --gates');

@@ -61,8 +61,10 @@ Máy 4 core, 15 GB RAM. Chi tiết ở `results/pipeline/steps.csv`.
 
 ## Bố cục
 
-| Thư mục | Có gì |
+| Đường dẫn | Có gì |
 |---|---|
+| `PLAN.md` | kế hoạch nhóm: phân công, lịch, hợp đồng giữa các phần, nghiệm thu |
+| `tasks/` | việc của từng thành viên, tin nhắn giao việc |
 | `docs/` | `bq.md` câu hỏi, `eda.md` lỗi dữ liệu, `architecture.md` vì sao, `infra-spec.md` cách dựng, `test-matrix.md` phép thử, `results.md` kết quả đo |
 | `infra/` | compose, cấu hình, script bật tắt, tải dữ liệu, nghiệm thu |
 | `jobs/` | job lô: `bronze.py`, `silver_*.py`, `gold_*.py`, `dq.py`, `load_cassandra.py`, `publish.py`, `check_gold.py`, MapReduce, `tests/` |

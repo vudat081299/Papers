@@ -12,10 +12,10 @@ Cột cuối cho biết ai bắt; "mắt" là không cổng nào canh.
 
 | vừa đổi | phải đổi theo | ai bắt |
 |---|---|---|
-| thêm một bài | `TREE` · `<template>` đúng vị trí · `PAYOFF` của bài mới và của bài đứng ngay trước · `WEEKS[].ids` · `ACCEPT` nếu là bài bắt buộc | cổng, trừ `PAYOFF` bài trước (`G-NEXT` chỉ nhắc) |
-| xoá một bài | như trên, cộng `DAYS` · `SCOPE` · `DELIV_MIN` · `READONLY_OK` · `COMPS[].lessons` và `.key` · `PORTFOLIO[].id` · `tools/concepts.json` · mọi `data-goto="id"`, `href="#/id"` | cổng, phần tham chiếu |
+| thêm một bài | `TREE` · `<template>` đúng vị trí · `PAYOFF` của bài mới và của bài đứng ngay trước · `WEEKS[].ids` · `ACCEPT` khi cần (việc 1, bước 5) · câu hỏi ở `data/quiz.json` · tóm tắt ở `tools/roadmap-summaries.json` | cổng, trừ `PAYOFF` bài trước (`G-NEXT` chỉ nhắc) |
+| xoá một bài | như trên, cộng `DAYS` · `SCOPE` · `DELIV_MIN` · `READONLY_OK` · `COMPS[].lessons` và `.key` · `PORTFOLIO[].id` · `tools/concepts.json` · mục của bài ở `data/quiz.json` và `tools/roadmap-summaries.json` · mọi `data-goto="id"`, `href="#/id"` | cổng, phần tham chiếu |
 | dời bài trong chặng | vị trí trong `TREE` và vị trí `<template>` (phải khớp nhau) · `PAYOFF` các bài kề · `WEEKS`/`DAYS` nếu tuần, ngày đổi | `G-ORDER`, `G-NEXT` |
-| dời bài sang chặng khác | như trên, cộng đổi tiền tố id theo chặng (bảng dưới) rồi sửa mọi chỗ nhắc id cũ | cổng bắt id hỏng; tiền tố là mắt |
+| dời bài sang chặng khác | như trên; giữ nguyên `id` của bài | như trên |
 | đổi tên, thời lượng, ưu tiên bài | chỉ `TREE`, rồi sinh lại `TOC.md`; ngày 6 fast track là ngày deliverable, cố ý nhẹ nhất: đừng cắt giờ của bài trong đó | `G-TOC-STRUCT`; `G-PLAN` nếu một ngày dưới 3,5 giờ |
 | dời một chặng | [việc 3](#việc-3--dời-thêm-hoặc-xoá-một-chặng) | một phần |
 | thêm nhánh phụ (popup, ngăn phải) | `<template>` của nó, cộng một chip mở nó | `G-ORPHAN` |
@@ -52,19 +52,21 @@ Tìm bằng `grep -n "^const TREE" data-science-roadmap.html`; đừng tin số 
 | `PAYOFF` | `[kết quả, dẫn đi đâu]`, hiện ở đầu và cuối bài | bài | có |
 | `WEEKS` | lịch 8 tuần: `ids`, `out`, `needs`, `proof`, `next`, `mile` | bài | có, phải phủ hết bài |
 | `DAYS` | lịch 14 ngày: `ids`, `out`, `proof`, `note`, `mile` | bài | không, chỉ bài vào fast track |
-| `ACCEPT` | tiêu chí đạt | bài | không; bài bắt buộc gần như luôn cần |
+| `ACCEPT` | tiêu chí đạt | bài | không; khi nào cần: việc 1, bước 5 |
 | `QUIZ` | câu hỏi, nằm ở `data/quiz.json` (việc 7) | bài | nên có (`G-QUIZ-COV`) |
 | `SCOPE` | nhãn phạm vi (`aware`/`skeleton`/`weeks`) | bài | không |
 | `DELIV_MIN` | sàn phút cho cột deliverable | bài | không |
 | `READONLY_OK` | bài bắt buộc được phép chỉ đọc (bài tra cứu) | bài | không |
-| `COMPS` | 9 nhóm năng lực: `lessons`, `key`, `cap`, `evid` | bài | có, mọi bài thuộc ≥1 nhóm |
+| `COMPS` | 9 nhóm năng lực: `lessons`, `key`, `cap`, `evid` | bài | không, chỉ bài tiêu biểu; bài thuộc nhóm nào lấy theo chặng, ở `COMP_PHASE` |
 | `PORTFOLIO` | sản phẩm hiện trên trang chủ | bài | không |
 | `PHASE_OUTCOME` | một câu "xong chặng này làm được gì" | chặng | theo chặng |
 | `COMP_PHASE` | chặng → số hiệu nhóm năng lực | chặng | theo chặng |
 
-- `mile` (ở `WEEKS` và `DAYS`) phải đi kèm `proof`: `milestoneDone()` chỉ báo "đã đạt" khi mọi bài trong
-  `proof` ở mức cao nhất, nên mốc thiếu `proof` đứng ở "chưa đạt checklist" mãi mà không cổng nào bắt.
-- Tiền tố id của bài theo `id` chặng (số hiển thị trong tiêu đề có thể khác, ví dụ `p3` hiện là "2 · Vòng đời dữ liệu"):
+- `mile` (ở `WEEKS` và `DAYS`) phải đi kèm `proof`, và mọi bài trong `proof` phải có `ACCEPT`; thiếu
+  thì mốc không bao giờ báo "đã đạt". `G-PLAN` chặn cả hai, trừ một chỗ phải tự soi: bài trong `proof` của `DAYS` thiếu `ACCEPT`.
+- Tiến độ của người học lưu trong trình duyệt theo `id` bài: đổi `id` là họ mất tiến độ bài ấy.
+- Bài mới: đặt `id` theo tiền tố của chặng ở bảng dưới. Bài đã dời giữ `id` cũ, như `d-framing` ở `p0`.
+- `id` chặng có thể khác số trên tiêu đề: `p3` hiện là "2 · Vòng đời dữ liệu".
 
 | `id` chặng | `p0` | `p1` | `p2` | `p3` | `p4` | `p5` | `p6` | `p7` | `p8` | `p9` | `p10` |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -88,8 +90,8 @@ Trước khi gõ, trả lời bốn câu ở CLAUDE.md §6. Rồi:
    ```
 4. `WEEKS`: thêm id vào `ids` của một tuần (`G-PLAN` chặn nếu bài không ở tuần nào); deliverable tuần nào
    cần bài này thì thêm vào `needs` của tuần đó.
-5. `ACCEPT` nếu là bài bắt buộc có deliverable. Bài `core` không có `x`, `d` lẫn `ACCEPT` thì `G-PLAN` báo
-   lỗi, trừ khi nằm trong `READONLY_OK` — chỗ đó chỉ cho bài tra cứu thật.
+5. `ACCEPT`: phải có khi bài nằm trong `proof` của một mốc, hoặc bài `core` không có cả `x` lẫn `d` (trừ bài tra cứu
+   thật, khai ở `READONLY_OK`). Bài khác: thêm khi nó ra một sản phẩm kiểm được.
    ```js
    'f-newthing':[
      {k:'file',   v:'<code>src/x.py</code> tồn tại'},
@@ -99,15 +101,18 @@ Trước khi gõ, trả lời bốn câu ở CLAUDE.md §6. Rồi:
      {k:'ask',    v:'Tự giải thích được vì sao …'},
    ],
    ```
-6. `node tools/gate.mjs` phải qua, rồi `node tools/gate.mjs --write`.
+6. `data/quiz.json`: thêm câu hỏi cho bài (việc 7).
+7. `tools/roadmap-summaries.json`: thêm tóm tắt vào `summaries`, cùng các trường với bài khác; bài `core` cần đủ
+   bốn vật (gates.md, mục *Roadmap*). Rồi `node tools/build-roadmap.mjs --stamp`.
+8. `node tools/gate.mjs --write`: sinh lại `TOC.md` và `roadmap.html`; mọi cổng chặn phải qua.
 
 ## Việc 2 · Dời hoặc xoá một bài
 
-Dùng bảng đầu file làm danh sách kiểm. Ba điều dễ quên nhất:
+Dùng bảng đầu file làm danh sách kiểm. Dời xong hay xoá xong thì `node tools/gate.mjs --write`. Ba điều dễ quên nhất:
 
 - vị trí trong `TREE` và vị trí `<template>` phải khớp nhau;
 - sửa `PAYOFF` của cả bài trước và bài sau, không chỉ bài vừa dời;
-- dời sang chặng khác thì đổi tiền tố id (một bài `pr-*` sang `p3` thành `d-*`) và sửa mọi chỗ nhắc id cũ.
+- giữ nguyên `id` của bài khi dời, kể cả sang chặng khác.
 
 Xoá bài thì ghi vào mục của phiên ở [HISTORY.md](../HISTORY.md) là mất gì.
 
@@ -200,20 +205,13 @@ Carousel trông và hành xử thế nào: [design.md §10](design.md).
 
 ## Class CSS hay dùng
 
-Token và component `wb-*` đến từ [web-builder](../../../web-builder/); `ds-*` là của riêng trang này.
+Class riêng của trang (`ds-*`). Component `wb-*` của kit: [design.md §3](design.md).
 
 | việc | class |
 |---|---|
 | khối code | `<div class="ds-code">` (nút sao chép tự thêm) |
-| nhãn trên khối code | `<p class="ds-codecap">` |
+| nhãn ngay dưới khối code | `<p class="ds-codecap">` |
 | chip mở popup, mở ngăn phải | `<button class="ds-math" data-math="…">`, `<button class="ds-aside" data-aside="…">` |
 | hình tương tác, mô tả bằng chữ | `<div class="ds-viz" data-viz="…">`, `<p class="ds-viz__alt">` |
-| chú thích nhạt | `<p class="wb-help">` |
-| cảnh báo | `<div class="wb-alert wb-alert--danger\|warning">` |
-| thẻ | `<div class="wb-card"><div class="wb-card__body">` |
-| bảng | bọc `<div class="wb-table-scroll">` |
 | loại phát biểu | `<span class="ds-claim ds-claim--fact\|quota\|judgment">` |
 | nguồn | `<ul class="ds-srclist">`, `<p class="ds-srcline">` |
-
-- Không đặt `max-width` mới (`G-MEASURE`); mép phải do `--ds-measure` quyết định.
-- Sửa phần bảng tràn ra hai bên: đọc ba cái bẫy ở design.md §2 trước.

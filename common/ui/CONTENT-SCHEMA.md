@@ -3,8 +3,7 @@
 Chữ của một trang nằm ở file JSON; trang HTML chỉ là khung. Module `js/components/content.js` tải file, dựng markup của kit,
 rồi kit mới chạy các component khác (glossary, KaTeX, mục lục, bảng, stepper, quiz, viz) và hàng đợi `KIT_READY`.
 
-- Luật dùng: `CLAUDE.md`, mục "Content tách khỏi code".
-- Mẫu chạy: [`kit.html#content`](kit.html#content). Mẫu đủ: `llm-foundations/data/06-transformer.json`.
+- Mẫu chạy: [`kit.html#content`](kit.html#content), file `demo/content-demo.json`. Khuôn cả một trang: `templates/chapter.json`.
 - API của từng component: [`README.md`](README.md). Cả hai file đọc được thành trang ở [`kit-reference.html`](kit-reference.html).
 
 ## Setup <!-- #setup -->
@@ -18,7 +17,7 @@ rồi kit mới chạy các component khác (glossary, KaTeX, mục lục, bản
 - Đường dẫn tính từ trang (như `fetch`). Khối dựng ra được chèn vào đầu phần tử mang `data-k-content`.
 - Cần HTTP: `python3 -m http.server` ở gốc repo, hoặc GitHub Pages. Mở bằng `file://` thì trang hiện hướng dẫn, không có nội dung.
 - Dữ liệu có cấu trúc riêng (danh sách bài, mỗi lúc hiện một bài): `data-k-content-shape="tên"` và `window.KIT_SHAPES = {tên: data => […khối]}`.
-  Đổi bài: `Kit.content.blocks(khối)`, `Kit.mount(root)`, `Kit.toc.rebuild()`. JS dựng thêm phần ở đầu bài thì gắn `.k-wait` cho mount tới khi xong. Mẫu: `pages/probability-statistics.html`.
+  Đổi bài: `Kit.content.blocks(khối)`, `Kit.mount(root)`, `Kit.toc.rebuild()`. JS dựng thêm phần ở đầu bài thì gắn `.k-wait` cho mount tới khi xong.
 - Tải lỗi (thiếu file, JSON hỏng): trang hiện khung đỏ "Content not loaded", console có lỗi.
 - Xong phát `k:content-ready {mount, data}`. Mở bằng `#neo`: kit canh lại đích sau khi dựng.
 - `<title>`, `<meta name="description">` vẫn ở `<head>` của HTML (cần có trước khi JS chạy).
@@ -62,7 +61,7 @@ Lồng được: `**[[Token]]**`, `{en|*Attention Is All You Need*}`, `[**chươ
 
 Mỗi mục: JSON → markup dựng ra (rút gọn).
 
-### Text blocks <!-- #text -->
+### Text blocks <!-- #text #p #h2 #h3 #h4 #ul #ol -->
 
 ```json
 "Một đoạn văn."
@@ -131,7 +130,7 @@ Dùng cho mọi callout, cả ví von (`kind: "analogy"`).
 {"type": "callout", "kind": "analogy", "title": "Analogy", "blocks": ["…", "**Chỗ ví von không khớp:** …"]}
 ```
 → `div.k-callout.k-callout--analogy > p.k-callout__title + …`. `kind`: `note`, `tip`, `warn`, `danger`, `analogy`, `deep`.
-`title` bằng tiếng Anh: `Note`, `Tip`, `Pitfall`, `Mistake`, `Analogy`, `Deep dive`; nói rõ thêm thì nối bằng ` · ` (`Pitfall · …`).
+`title` thường dùng: `Note`, `Tip`, `Pitfall`, `Mistake`, `Analogy`, `Deep dive`; nói rõ thêm thì nối bằng ` · ` (`Pitfall · …`).
 
 ### `compare`, `flow`, `defs` <!-- #compare #flow #defs -->
 
@@ -420,7 +419,6 @@ Biểu đồ từ số liệu. Demo: [kit.html#demo-chart-bar](kit.html#demo-cha
 - Số liệu ở file: `"src": "data/ten.csv"` (tính từ trang HTML) thay cho `columns`, `rows`.
 - Trường khác là thuộc tính của component viết camelCase: `xLabel`, `yLabel`, `horizontal`, `stacked`, `ref`, `log`, `trend`, `bins`…
   ([`README.md`](README.md#chart), mục Chart from data).
-- Ghi nguồn số liệu ở `caption`; số tự đặt thì ghi "Số minh hoạ".
 
 ### `data-figure` <!-- #data-figure -->
 

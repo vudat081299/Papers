@@ -20,8 +20,8 @@ Mỗi thư mục là một bộ component cho một ngành. Luật chung: `../CL
 - Component nhận dữ liệu của người dạy (JSON trong `figure`): sửa JSON là đổi hình. Hằng số của ngành (bảng tuần hoàn, bảng mã) ở JS.
 - Số liệu thật, trích dẫn, hằng số: ghi nguồn. Số tự đặt: ghi "Số minh hoạ".
 - Dữ liệu sai hoặc ở biên (thiếu trường, số âm, 0, một mục, bốn mươi mục, nhãn dài) thì báo bằng `f.need`, không ngầm bỏ.
-- Chữ từ dữ liệu vào trang bằng `textContent` / `Kit.h`, không `innerHTML`.
-- Phần tính để ở file riêng không đụng DOM, có `tools/check.cjs` so với đáp án tính tay hoặc thư viện khác.
+- Đưa chữ từ dữ liệu vào trang bằng `Kit.h`.
+- Phần tính để ở file riêng không đụng DOM, có `tools/check.cjs` hoặc `<tên>.test.cjs` so với đáp án tính tay hoặc thư viện khác.
 
 ## Đặt tên
 
@@ -31,12 +31,12 @@ Mỗi thư mục là một bộ component cho một ngành. Luật chung: `../CL
 |---|---|
 | file | `js/<tên>.js`, `css/<tên>.css` |
 | class, phần con, `@keyframes` | `k-<p>-<tên>`, `k-<p>-<tên>__phần`, `k-<p>-<tên>-…` |
-| module, hình mini, khối JSON | `<p>-<tên>` |
+| module, hình thu nhỏ, khối JSON | `<p>-<tên>` |
 | `id` ô trong trang, neo README | `<tên>` |
 
 ## Dễ sai
 
-- Màu: `V.css('c1')`, `V.tint('c1', 16)`; không mã màu thô, không `V.colors()` cho màu tĩnh. Màu luôn đi kèm chữ, dấu hoặc nét.
+- Màu: `V.css('c1')`, `V.tint('c1', 16)`; không mã màu thô, không `V.colors()` cho màu tĩnh.
 - Phần tử SVG bấm được luôn qua `f.hot`. Vẽ lại mà nút đang có focus thì trả focus.
 - Vẽ SVG ở bề rộng thật `w`, đừng co một viewBox cố định. Dài hơn khung thì bọc `div[data-k-scroll-x]` có `overflow-x: auto`.
 - Hình đổi số phần tử thì khung giữ cỡ cố định; chữ đổi độ dài thì dùng `f.info` hoặc `V.hold`.

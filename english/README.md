@@ -17,8 +17,9 @@ Live: <https://vudat081299.github.io/Papers/english/>
 | `course.js`, `glossary.js` | danh sách chương; thuật ngữ riêng của khoá |
 | `data/*.json` | chữ của từng trang; `sentences.json` là file sinh |
 | `js/` | một hình một file (`chNN-<viz>.js`, `plan-…`); `sentences-*.js` là app của Sentence bank |
+| `css/sentences.css` | CSS riêng của Sentence bank |
 | `content/` | `sentences.md` (bộ câu), `sentence-notes.txt` (từ và khuôn ngữ pháp của từng câu) |
-| `tools/` | `build-sentences.py` (sinh `sentences.json`), `grammar_groups.py` (xếp khuôn vào nhóm ngữ pháp), `test-score.cjs` (thử thuật toán chấm) |
+| `tools/` | `build-sentences.py` (sinh `sentences.json`), `grammar_groups.py` (xếp khuôn câu vào nhóm ngữ pháp), `test-score.cjs` (thử thuật toán chấm) |
 
 Luật riêng: [CLAUDE.md](CLAUDE.md). Việc dở: [HANDOFF.md](HANDOFF.md). Luật chung: [`../CLAUDE.md`](../CLAUDE.md).
 

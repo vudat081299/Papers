@@ -1,6 +1,6 @@
 # Phân tích tennis bằng Python
 
-Đọc thư mục phiên do app ghi, trả lời BQ1–BQ8, làm EDA, dạy model loại cú và xuất Core ML.
+Đọc thư mục phiên do app ghi, trả lời BQ1–BQ8 (tám câu hỏi của người chơi, danh sách ở mục [Answers của trang](https://vudat081299.github.io/Papers/pages/tennis-tracking.html#answers)), làm EDA, dạy model loại cú và xuất Core ML.
 Định dạng file, hằng số, thuật toán: `../docs/SPEC.md`. Hằng số ở `tennis_tracking/config.py`.
 
 ## Cài
@@ -41,14 +41,16 @@ python -m tennis_tracking export --model out/run/model.pt --out out/StrokeClassi
 | `fixtures` | sinh đáp án chung cho test Swift | `../fixtures/*.json` |
 | `synth --out <thư mục>` | dựng phiên giả, cùng `--seed` thì ra cùng dữ liệu | thư mục phiên, thêm `audio.wav`, `truth.json` |
 | `recover <phiên>` | đóng các chunk dở sau khi app bị tắt đột ngột | `motion/` |
-| `analyse <phiên> [--model model.pt]` | tìm cú, khớp giờ, gọi tên cú, lập bảng cú | `strokes.json`, `sync.json`, `shots.csv` |
+| `analyse <phiên> [--model model.pt] [--other-wrist-model model.pt]` | tìm cú, khớp giờ, gọi tên cú, lập bảng cú | `strokes.json`, `sync.json`, `shots.csv` |
 | `report <phiên>` | trả lời BQ1–BQ8, mỗi người chơi một phần | in ra màn hình; `--out` ghi `report.md`, `answers.json` |
 | `eda <phiên> --out <thư mục>` | trả lời tám câu EDA | PNG, `numbers.json`, `numbers.csv`, `report.md` có sẵn hình |
 | `eda --windows <file.npz> --out …` | như trên, cho file đoạn đã cắt | như trên |
 | `dataset <phiên> --out <file.npz>` | cắt cửa sổ, gắn nhãn | một file `.npz` |
 | `train --data <file.npz> --out <thư mục>` | chấm theo người, rồi dạy bản cuối | `model.pt`, `metrics.json` |
+| `train-other-wrist --silent-impact <clips> <sessions> --out <thư mục>` | dạy và chấm model cho tay không cầm vợt | `model.pt`, `metrics.json` |
 | `evaluate --model <model.pt> <phiên>` | chấm trên bản ghi liên tục | in ra màn hình |
 | `export --model <model.pt> --out <tên>.mlpackage` | đổi sang Core ML | `.mlpackage` |
+| `reference --model <model.pt> --other-wrist-model <model.pt>` | ghi đáp án của hai model trong app, để test trong app so | `../fixtures/model.json` |
 
 - `analyse` không sửa mẫu gốc, `labels.json`, `outcomes.json`. Chạy lại thì mỗi cú giữ nguyên `event_id`.
 - `sync.json` có sẵn thì giữ, trừ khi nó là `failed`: lúc đó thử khớp lại. Muốn khớp lại từ tiếng vỗ tay: `--redo-sync`. Kết quả kém hơn không bao giờ thay kết quả tốt hơn.
@@ -67,6 +69,15 @@ python -m tennis_tracking dataset --silent-impact Classification_Dominant.pkl De
 python -m tennis_tracking train --data out/silent.npz --silent-impact-sessions Detection_Dominant.pkl --out out/silent
 python -m tennis_tracking export --model out/silent/model.pt --out ../app/Phone/Resources/StrokeClassifier.mlpackage
 ```
+
+Model cho tay kia, từ hai file `Passive` của họ:
+
+```bash
+python -m tennis_tracking train-other-wrist --silent-impact Classification_Passive.pkl Detection_Passive.pkl --out out/other
+python -m tennis_tracking export --model out/other/model.pt --out ../app/Phone/Resources/StrokeClassifierOtherWrist.mlpackage
+```
+
+Xong thì chạy `reference` với cả hai `model.pt`, để test trong app biết đáp án mới, rồi chạy `xcodegen` trong `../app/`.
 
 - Bước dạy mất khoảng 5 phút trên máy 4 nhân, không cần card đồ hoạ.
 - File `.pkl` có thể chứa code. Bộ đọc ở đây chỉ dựng mảng số, gặp thứ khác thì từ chối.
@@ -119,4 +130,4 @@ python -m tennis_tracking dataset --csv data/*.csv --mapping my-mapping.json --o
 python -m pytest
 ```
 
-Đổi thuật toán: chạy `fixtures`, rồi chạy test cả Python lẫn Swift.
+Kiểm cả hằng số và test Swift: `bash tennis-tracking/tools/check.sh` từ gốc repo.

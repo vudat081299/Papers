@@ -6,11 +6,11 @@ struct CaptureView: View {
     @State private var model: CaptureModel
     @State private var snapshot: Snapshot?
     @State private var showsGuide = true
-    @State private var isDimmed = false
     @State private var asksToStop = false
     @State private var asksWithoutCalibration = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     private let onFinished: (String) -> Void
 
     init(app: AppModel, onFinished: @escaping (String) -> Void) {
@@ -37,6 +37,14 @@ struct CaptureView: View {
                 Task { await model.useCalibration(record) }
             }
         }
+        .onChange(of: scenePhase) { _, phase in
+            switch phase {
+            case .background: model.leftApp()
+            case .active: model.cameBack()
+            // Brightness belongs to the whole phone, so give it back as soon as something covers the app.
+            default: model.setDimmed(false)
+            }
+        }
         .errorAlert("Có lỗi", message: $model.error)
         .interactiveDismissDisabled(model.isBusy)
         .persistentSystemOverlays(model.isRecording ? .hidden : .automatic)
@@ -50,6 +58,7 @@ struct CaptureView: View {
             let layout = isWide ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
             layout {
                 picture
+                    .overlay(alignment: .top) { if model.isRecording { RecordingAlerts(model: model).padding(8) } }
                     .frame(maxWidth: .infinity)
                     .frame(maxHeight: isWide ? .infinity : proxy.size.width * 9 / 16)
                 panel
@@ -60,7 +69,7 @@ struct CaptureView: View {
         }
         .background(.black)
         .overlay {
-            if isDimmed { dimmed }
+            if model.isDimmed { dimmed }
         }
         .confirmationDialog("Dừng quay?", isPresented: $asksToStop, titleVisibility: .visible) {
             Button("Stop", role: .destructive) { Task { await model.stop() } }
@@ -68,11 +77,11 @@ struct CaptureView: View {
         } message: {
             Text("Nhớ vỗ tay ba cái trước máy một lần nữa rồi hãy dừng. Hai cụm vỗ tay giúp khớp giờ chắc hơn.")
         }
-        .confirmationDialog("Chưa hiệu chuẩn sân", isPresented: $asksWithoutCalibration, titleVisibility: .visible) {
+        .confirmationDialog("Chưa đánh dấu vạch sân", isPresented: $asksWithoutCalibration, titleVisibility: .visible) {
             Button("Cứ bắt đầu") { Task { await model.start() } }
-            Button("Để tôi hiệu chuẩn", role: .cancel) {}
+            Button("Để tôi đánh dấu", role: .cancel) {}
         } message: {
-            Text("Bạn vẫn quay được và hiệu chuẩn sau trên video. Chưa hiệu chuẩn thì app chưa tính được chỗ đứng.")
+            Text("Bạn vẫn quay được và đánh dấu vạch sân sau, trên video. Chưa đánh dấu thì app chưa tính được chỗ đứng.")
         }
     }
 
@@ -83,7 +92,7 @@ struct CaptureView: View {
                 if let calibration = model.calibration {
                     CourtLines(lines: CourtLines.projected(calibration), color: .green)
                 } else if showsGuide, !model.isBusy {
-                    CourtLines(lines: CourtGuide.lines(corner: corner, zoom: model.app.settings.wideLens ? 0.53 : 1), dashed: true)
+                    CourtLines(lines: CourtGuide.lines(corner: corner, zoom: model.usesWideLens ? 0.53 : 1), dashed: true)
                 }
             }
             if model.phase == .preparing { ProgressView().tint(.white).controlSize(.large) }
@@ -91,7 +100,7 @@ struct CaptureView: View {
         }
         .aspectRatio(16 / 9, contentMode: .fit)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(model.calibration == nil ? "Hình từ camera, có khung sân mẫu để canh" : "Hình từ camera, có vạch sân đã hiệu chuẩn")
+        .accessibilityLabel(model.calibration == nil ? "Hình từ camera, có khung sân mẫu để canh" : "Hình từ camera, có vạch sân đã đánh dấu")
     }
 
     private var corner: CourtGuide.Corner { CourtGuide.Corner(rawValue: model.app.settings.guideCorner) ?? .left }
@@ -110,16 +119,23 @@ struct CaptureView: View {
         Color.black
             .ignoresSafeArea()
             .overlay {
-                VStack(spacing: 6) {
-                    Label("Vẫn đang quay", systemImage: "record.circle").foregroundStyle(.red)
+                VStack(spacing: 12) {
+                    if model.pause == nil {
+                        Label("Vẫn đang quay", systemImage: "record.circle").foregroundStyle(.red)
+                    }
+                    if case .warn(let text) = model.monitor.verdict {
+                        Label(text, systemImage: "exclamationmark.triangle.fill").font(.title2.bold()).foregroundStyle(.orange)
+                    }
+                    RecordingAlerts(model: model)
                     Text("Chạm để sáng lại").foregroundStyle(.white.opacity(0.7))
                 }
                 .font(.subheadline)
+                .padding(24)
             }
-            .onTapGesture { isDimmed = false }
+            .onTapGesture { model.setDimmed(false) }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction { isDimmed = false }
+            .accessibilityAction { model.setDimmed(false) }
     }
 
     private var panel: some View {
@@ -131,14 +147,14 @@ struct CaptureView: View {
                         .font(.headline)
                         .frame(width: Theme.minTouch, height: Theme.minTouch)
                 }
-                Text(model.isBusy ? "Đang quay" : "Chuẩn bị quay").font(.headline)
+                Text(!model.isBusy ? "Chuẩn bị quay" : model.pause == nil ? "Đang quay" : "Camera đang dừng").font(.headline)
                 Spacer()
             }
             .padding(.horizontal, 8)
             .frame(minHeight: Theme.minTouch)
             ScrollView {
                 if model.isBusy {
-                    RecordingPanel(model: model, onCalibrate: calibrate, onDim: { isDimmed = true })
+                    RecordingPanel(model: model, onCalibrate: calibrate, onDim: { model.setDimmed(true) })
                 } else {
                     SetupPanel(model: model, showsGuide: $showsGuide, onCalibrate: calibrate)
                 }
@@ -164,6 +180,7 @@ struct CaptureView: View {
                 }
                 .buttonStyle(.primary)
                 .disabled(!model.canStart)
+                Text("Báo cho mọi người trên sân biết họ đang bị quay, có cả tiếng.").font(.footnote).multilineTextAlignment(.center)
                 if let hint { Text(hint).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center) }
             }
         }
@@ -185,7 +202,7 @@ struct CaptureView: View {
             Label(camera ? "Chưa được dùng camera" : "Chưa được dùng micro", systemImage: camera ? "video.slash" : "mic.slash")
         } description: {
             Text(camera ? "App cần camera để quay buổi chơi. Video chỉ nằm trên iPhone này."
-                 : "App cần tiếng vỗ tay trong video để khớp giờ với Watch. Tiếng chỉ nằm trên iPhone này.")
+                 : "App cần tiếng vỗ tay để khớp giờ với Watch. Video có tiếng của cả buổi, kể cả giọng người khác, và chỉ nằm trên iPhone này.")
         } actions: {
             Button("Mở Cài đặt") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
                 .buttonStyle(.borderedProminent)
@@ -207,11 +224,13 @@ struct CaptureView: View {
     }
 
     private func finished(_ id: String) -> some View {
-        FinishedView(app: model.app, sessionID: id) {
+        FinishedView(app: model.app, sessionID: id, hasFilmed: model.hasFilmed) {
             onFinished($0)
             dismiss()
         } onNext: {
             Task { await model.prepareNext() }
+        } onStopWatch: {
+            await model.stopWatch()
         }
     }
 }

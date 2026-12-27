@@ -1,4 +1,5 @@
 import Foundation
+import TennisCore
 
 /// Everything that can stop a recording, with the sentence shown to the player.
 enum RecorderProblem: Error, Equatable, Sendable {
@@ -31,18 +32,10 @@ enum RecorderProblem: Error, Equatable, Sendable {
         case .storageFull: return "Đã dừng vì gần hết bộ nhớ. Phần đã ghi vẫn còn."
         case .writeFailed: return "Đã dừng vì không ghi được file. Phần đã ghi vẫn còn."
         case .batteryLow: return "Pin dưới 10%. Sạc thêm rồi hãy bắt đầu."
-        case .alreadyRecorded: return "Phiên này đã được ghi rồi. Tạo phiên mới trên iPhone."
+        case .alreadyRecorded: return "Không ghi tiếp được phiên này. Tạo phiên mới trên iPhone."
         case .saveFailed: return "Chưa đóng được phiên vừa ghi. App sẽ thử lại khi mở lần sau."
         }
     }
 
-    /// Problems of the disk reach us as Cocoa or POSIX errors.
-    static func writing(_ error: Error) -> RecorderProblem {
-        let error = error as NSError
-        let isFull = (error.domain == NSCocoaErrorDomain && error.code == CocoaError.fileWriteOutOfSpace.rawValue)
-            || (error.domain == NSPOSIXErrorDomain && error.code == Int(ENOSPC))
-        if isFull { return .storageFull }
-        if let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError { return writing(underlying) }
-        return .writeFailed
-    }
+    static func writing(_ error: Error) -> RecorderProblem { isDiskFull(error) ? .storageFull : .writeFailed }
 }

@@ -25,7 +25,7 @@ Scope and what is not answered: `docs/scope.md`.
 | BQ-3 | two-sided tabular CUSUM + permutation base rate | team-season x match x signal | `bq3_cusum_path`, `bq3_alarms`, `bq3_manager_vs_change`, `bq3_summary` |
 | BQ-4 | Wald SPRT on home wins among decisive matches | one SPRT run (a season or a window) | `bq4_sprt_runs`, `bq4_home_table`, `bq4_oc_asn`, `bq4_summary` |
 
-Parameters: `README.md`, "Locked analysis plan", and `results/run_meta.json`. Grain and keys of every table:
+Parameters: `docs/analysis-plan.md` and `results/run_meta.json`. Grain and keys of every table:
 `docs/data-model.md`.
 
 ## BQ-1 · Matches unusual on several dimensions at once
@@ -117,7 +117,7 @@ Product wording:
 
 - Method: Wald SPRT on y = 1 home win, 0 away win, decisive matches only; H0 p = 0.5, H1 p = p1 (share of home
   wins among decisive matches 2000-01..2018-19); alpha 0.05, beta 0.10; boundaries checked after each match date;
-  runs per season, for the closed-doors period, and for the whole restricted window. Module
+  runs per season, for the closed-doors period, for the whole restricted window, and for each season's part of it. Module
   `pipelines/analytics/sprt.py`.
 - Grain: input one decisive match; outputs one run (`bq4_sprt_runs`), one season (`bq4_home_table`), one value of p
   (`bq4_oc_asn`), one row of constants (`bq4_summary`).

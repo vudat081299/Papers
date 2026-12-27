@@ -62,7 +62,7 @@ function err(file, line, msg, fix, doc, caused) {
   if (CHANGED && !changed.has(file) && !caused) return;
   errors.push(`${file}:${line || 1}: ${msg}` + (fix ? `. Sửa: ${fix}` : '') + (doc ? `. Đọc: ${doc}` : '') + (loose.has(file) ? '. (File chưa được theo dõi: là nháp thì xoá hoặc thêm vào .gitignore)' : ''));
 }
-const D = { split: UI + 'CLAUDE.md, mục Content tách khỏi code', look: UI + 'CLAUDE.md, mục Giao diện', terms: UI + 'README.md, mục Glossary', page: 'CLAUDE.md, mục Page mới', alone: 'CLAUDE.md, mục Phần độc lập' };
+const D = { split: '.claude/skills/build-page/SKILL.md, mục Content tách khỏi code', look: UI + 'CLAUDE.md, mục Giao diện', terms: UI + 'README.md, mục Glossary', page: '.claude/skills/build-page/SKILL.md, mục Page mới', alone: 'CLAUDE.md, mục Phần độc lập' };
 
 const parse = (s, d) => { try { return Object.assign({ standalone: [] }, JSON.parse(s)); } catch (e) { return d; } };
 const conf0 = parse(baseRead('tools/lint.json'), null), conf = parse(has('tools/lint.json') ? read('tools/lint.json') : '{}', conf0 || { standalone: [] });
@@ -176,14 +176,14 @@ function terms(page, html, js) {
     })(data);
   }
 }
-function leftovers(f) { read(f).split('\n').forEach((l, i) => { const m = l.match(LEFT); if (m) err(f, i + 1, 'chữ của khuôn còn sót: ' + m[0].trim(), 'thay bằng chữ thật, xoá ghi chú của khuôn', UI + 'PAGE-GUIDE.md, mục Các bước'); }); }
+function leftovers(f) { read(f).split('\n').forEach((l, i) => { const m = l.match(LEFT); if (m) err(f, i + 1, 'chữ của khuôn còn sót: ' + m[0].trim(), 'thay bằng chữ thật, xoá ghi chú của khuôn', '.claude/skills/build-page/SKILL.md, mục Các bước'); }); }
 const seen = new Set();
 const count = s => s.replace(/<[^>]*>|\$\{[^}]*\}/g, ' ').split(/\s+/).filter(w => /\p{L}/u.test(w)).length;
 const TOKEN = /\/\*[\s\S]*?\*\/|(?<![:'"\w\\])\/\/[^\n]*|'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\[\s\S])*)`|[[\]{}();]|=>/g;
 function pageJs(f) {
   if (seen.has(f)) return; seen.add(f);
   const src = read(f), move = 'đưa vào trường texts của khối viz trong JSON, lấy bằng Kit.viz.ui.text(fig, key)';
-  src.split('\n').forEach((l, i) => { const m = l.match(/\bTODO\b|KHUÔN |NN-slug|chNN/); if (m) err(f, i + 1, 'chữ của khuôn còn sót: ' + m[0].trim(), 'thay bằng chữ thật, xoá ghi chú của khuôn', UI + 'PAGE-GUIDE.md, mục Các bước'); });
+  src.split('\n').forEach((l, i) => { const m = l.match(/\bTODO\b|KHUÔN |NN-slug|chNN/); if (m) err(f, i + 1, 'chữ của khuôn còn sót: ' + m[0].trim(), 'thay bằng chữ thật, xoá ghi chú của khuôn', '.claude/skills/build-page/SKILL.md, mục Các bước'); });
   if (/^\s*window\.(COURSE|GLOSSARY|HUB)\s*=/m.test(src)) return;
   /* open: ngoặc đang mở, kèm số từ tiếng Việt bên trong; pure: chỉ có dữ liệu, không lời gọi hàm. run: câu đang ghép bằng +. */
   const open = [];
@@ -223,7 +223,7 @@ function separated(page, html) {
 }
 
 /* ---- Kiến trúc của trang mới ----
-   Chỉ báo điều chắc chắn sai theo CLAUDE.md ở gốc, mục Page mới. Trang của kit, trang có sẵn ở mốc: không xét. */
+   Chỉ báo điều chắc chắn sai theo .claude/skills/build-page/SKILL.md, mục Page mới. Trang của kit, trang có sẵn ở mốc: không xét. */
 const HUB = 'data/collection.js', NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const oldAlone = p => !conf0 || conf0.standalone.includes(p) || (moved.has(p) && conf0.standalone.includes(moved.get(p)));    // đổi tên trang độc lập cũ thì vẫn là trang cũ
 const alone = p => conf.standalone.includes(p) && oldAlone(p);
@@ -287,7 +287,7 @@ function placed(page, html, js) {
 }
 function newFolder(top) {
   const need = ['README.md', 'CLAUDE.md', 'HANDOFF.md'].filter(f => !has(`${top}/${f}`));
-  if (need.length) err(top + '/' + need[0], 1, `thư mục page mới ${top}/ thiếu ${need.join(', ')}`, 'viết đủ ba file', 'CLAUDE.md, mục Page mới và Mỗi file md để làm gì', true);
+  if (need.length) err(top + '/' + need[0], 1, `thư mục page mới ${top}/ thiếu ${need.join(', ')}`, 'viết đủ ba file', 'CLAUDE.md, mục Mỗi file md để làm gì', true);
   if (has('CLAUDE.md') && !new RegExp('^\\|[^|]*`' + top.replace(/[^\w-]/g, '\\$&') + '/', 'm').test(read('CLAUDE.md'))) err('CLAUDE.md', lineWith(read('CLAUDE.md'), '## Bản đồ'), `bản đồ chưa có thư mục mới ${top}/`, `thêm một dòng | \`${top}/\` | loại | là gì |`, 'CLAUDE.md, mục Bản đồ', true);
 }
 
@@ -309,7 +309,7 @@ for (const page of pages()) {
     const top = placed(page, clean, js);
     if (top && ![...inBase].some(f => f.startsWith(top + '/'))) folders.add(top);
   }
-  if (!usesKit(page)) { err(page, lineWith(html, '<head'), `không gắn ${UI}kit.js: mọi trang mới dùng kit`, `dựng lại từ khuôn ${UI}templates/page.html`, UI + 'PAGE-GUIDE.md', !!conf0 && conf0.standalone.includes(page)); continue; }
+  if (!usesKit(page)) { err(page, lineWith(html, '<head'), `không gắn ${UI}kit.js: mọi trang mới dùng kit`, `dựng lại từ khuôn ${UI}templates/page.html`, '.claude/skills/build-page/SKILL.md', !!conf0 && conf0.standalone.includes(page)); continue; }
   const ids = new Set(), late = clean.search(/<script[^>]*\bkit\.js"[^>]*\b(defer|async)\b/);
   if (late >= 0) err(page, lineOf(clean, late), 'kit.js không được defer hay async', 'bỏ defer, async', D.look);
   for (const m of clean.matchAll(/\sid="([^"]+)"/g)) { if (ids.has(m[1])) err(page, lineOf(clean, m.index + 1), 'id trùng: ' + m[1], 'đổi một trong hai id'); ids.add(m[1]); }

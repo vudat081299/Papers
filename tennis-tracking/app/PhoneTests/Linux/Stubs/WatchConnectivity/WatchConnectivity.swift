@@ -23,5 +23,6 @@ public class WCSession {
     public var isReachable: Bool { false }
     public func activate() {}
     public func sendMessage(_ message: [String: Any], replyHandler: (([String: Any]) -> Void)?, errorHandler: ((Error) -> Void)? = nil) {}
+    public func updateApplicationContext(_ applicationContext: [String: Any]) throws {}
     public func transferUserInfo(_ info: [String: Any]) {}
 }

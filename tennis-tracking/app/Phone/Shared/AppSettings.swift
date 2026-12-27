@@ -22,8 +22,9 @@ final class AppSettings {
         racketHand = store.string(forKey: "racketHand").flatMap(Hand.init(rawValue:)) ?? .right
         watchWrist = store.string(forKey: "watchWrist").flatMap(Hand.init(rawValue:)) ?? .right
         introSeen = store.bool(forKey: "introSeen")
-        guideCorner = store.string(forKey: "guideCorner") ?? "left"
-        wideLens = store.bool(forKey: "wideLens")
+        guideCorner = store.string(forKey: "guideCorner") ?? (store.string(forKey: "racketHand") == Hand.left.rawValue ? "left" : "right")
+        // The wide lens sees the whole baseline from 6 m; at 1x only about 7 of 11 m.
+        wideLens = store.object(forKey: "wideLens") as? Bool ?? true
         lastDrill = store.string(forKey: "lastDrill") ?? ""
         if let known = store.string(forKey: "playerID") {
             playerID = known

@@ -352,18 +352,19 @@ Bốn profile, mỗi lúc một profile. Cột "đo" là tổng `docker stats` c
 |---|---|---|---|---|---|
 | NameNode | 640 MB | 0,2 GiB | 0,2 GiB | 0,2 GiB | 0,2 GiB |
 | ResourceManager | 640 MB | 0,3 | 0,3 | 0,3 | – |
-| 3 worker | 3.200 / 2.048 / 2.560 / 640 MB mỗi máy | phần còn lại | 4,3 | 1,8 + 1,4 + 1,3 | 0,6 |
-| client (driver hoặc bộ phát lại) | 1.536 / 1.536 / 768 / 768 MB | dưới 1,5 | 0,5 | 0,4 | 0 |
-| 3 Kafka | 640 MB mỗi máy | – | – | 1,3 | – |
-| 3 Cassandra | 1.200 MB mỗi máy | – | 2,5 | 2,4 | 2,4 |
-| Trino | 2.560 MB | – | 1,7 | – | 1,0 |
+| 3 worker | 3.200 / 2.048 / 2.560 / 640 MB mỗi máy | phần còn lại | 4,3 | 5,0 | 0,5 |
+| client (driver hoặc bộ phát lại) | 1.536 / 1.536 / 768 / 768 MB | dưới 1,5 | 0,5 | 0,5 | 0 |
+| 3 Kafka | 640 MB mỗi máy | – | – | 1,1 | – |
+| 3 Cassandra | 1.200 MB mỗi máy | – | 2,5 | 2,4 | 2,3 |
+| Trino | 2.560 MB | – | 1,7 | – | 0,7 |
 | Dashboard | 384 MB | – | – | 0,1 | 0,1 |
-| **Tổng đo** | | **8,7 GiB** | **9,4 GiB** | **8,9 GiB** | **4,1 GiB** |
+| **Tổng đo** | | **8,5 GiB** | **9,4 GiB** | **9,6 GiB** | **3,8 GiB** |
 | Tổng giới hạn | | 12,1 GiB | 14,8 GiB | 15,3 GiB | 9,6 GiB |
 
 - Đích là tổng đo không quá 13 GB: cả bốn profile đều đạt.
 - `publish`: 9,4 GiB lúc nạp Cassandra cùng một câu Trino lớn; chạy trọn chuỗi Gold thì đỉnh 9,5 GiB, ở job BQ5.
-- `stream`: số trong bảng là `speed-events` và `speed-tracking`. Hai app `speed-events` và `archive-events` thì đỉnh 7,7 GiB.
+- `batch`: đo lúc Silver events trên đủ dữ liệu. `serve`: đo lúc không tải.
+- `stream`: số trong bảng là một trận events, một trận tracking, thêm một job lô nhỏ. Hai app `speed-events` và `archive-events` thì đỉnh 7,7 GiB.
 - Tổng giới hạn của `publish` và `stream` vượt 13 GB nhưng vẫn dưới RAM của máy (15,7 GiB). Giới hạn là lưới an toàn, không phải mức dùng.
 - Không có swap: vượt giới hạn là container bị tắt. Đừng chạy EDA nặng cùng lúc với `batch`, `publish` hoặc `stream`.
 
@@ -447,7 +448,7 @@ Dữ liệu thô là file JSON lồng nhau, ghi một lần, đọc quét cả b
 
 **Dữ liệu gấp 100 thì nghẽn đâu trước?**
 1. **Đĩa.** Bronze và Silver ba bản thành khoảng 800 GB.
-2. **Thời gian lô.** Silver 1,5 phút thành khoảng 2,5 giờ trên cùng 3 executor. Thêm máy thì giảm gần tỉ lệ, vì bước đọc JSON không phụ thuộc nhau.
+2. **Thời gian lô.** Silver events 256 giây thành khoảng 7 giờ trên cùng 3 executor. Thêm máy thì giảm gần tỉ lệ, vì bước đọc JSON không phụ thuộc nhau.
 3. **Nạp Cassandra.** 67 triệu dòng bằng chứng với 4.800 dòng mỗi giây là gần 4 giờ. Phải nạp thẳng SSTable hoặc bỏ bớt bằng chứng cũ.
 4. **Shuffle và lệch khoá.** Barcelona chiếm 8,9% sự kiện, gấp 5,4 lần đội thứ hai. Gom theo đội thì một task làm lâu hơn hẳn: cần AQE skew join hoặc salting. Ở cỡ hiện tại AQE không can thiệp, vì ngưỡng mặc định là một partition từ 256 MB, mà cả Silver chỉ 623 MB. Nên đây là lập luận, không phải số đo.
 5. NameNode chưa phải chỗ nghẽn nếu đã gộp file: 100 lần nhiều hơn vẫn chỉ vài nghìn file.

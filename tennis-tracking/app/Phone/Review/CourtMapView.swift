@@ -14,7 +14,7 @@ struct CourtMapView: View {
         VStack(alignment: .leading, spacing: 10) {
             if map.counts.isEmpty {
                 ContentUnavailableView("Chưa có vị trí nào", systemImage: "mappin.slash",
-                                       description: Text("Cần hiệu chuẩn sân và phân tích xong video."))
+                                       description: Text("Cần đánh dấu vạch sân và phân tích xong video."))
             } else if located < TennisConfig.positionMinStrokes {
                 Text("Chưa rõ: mới có \(located) cú thấy được chỗ đứng, cần \(TennisConfig.positionMinStrokes) cú.")
                     .font(.subheadline).foregroundStyle(.secondary)
