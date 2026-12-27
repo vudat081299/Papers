@@ -205,7 +205,7 @@ Chỗ gắn component kit tự dựng từ dữ liệu của trang.
 | `name` | Dựng ra | API |
 |---|---|---|
 | `roadmap` | thẻ chương từ `window.COURSE` | [`README.md`](README.md#cards) |
-| `glossary-list` | bảng thuật ngữ từ `window.GLOSSARY` | [`README.md`](README.md#glossary) |
+| `glossary-list` | bảng thuật ngữ chung của kit và của `window.GLOSSARY`; `"variant": "page"`: chỉ của `window.GLOSSARY` | [`README.md`](README.md#glossary) |
 | `read-mark` | nút đánh dấu đã đọc, đặt cuối một `section`; `attrs: {"data-store": "…"}` đổi khoá lưu | [`README.md`](README.md#read-mark) |
 | `index` | mục lục trong trang, đặt ngay sau TL;DR; `style`: hai chiều cao giữ chỗ (máy tính, ≤ 640px) | [`README.md`](README.md#section-index) |
 

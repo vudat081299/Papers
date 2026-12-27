@@ -1370,7 +1370,7 @@ Dùng cho sao ưu tiên, nhãn độ sâu, chip khái niệm, phím, thời gian
 | `.k-chip--accent`, `--outline`, `--ok`, `--warn`, `--danger`, `--point` | tông của chip |
 | `.k-chip--out` | đã loại: chữ gạch ngang |
 | `.k-chip--sm`, `--float` | 18px chữ mono (số đếm, huy hiệu cuối hàng); chip nằm trên ảnh |
-| `span[data-k-readtime]` | "~12 min read" tính từ chữ trong `.k-article`; giá trị là selector thì đếm khối tổ tiên gần nhất khớp nó |
+| `span[data-k-readtime]` | "~12 min read" tính từ chữ hiện ra trong `.k-article` (không tính khối đang gập); giá trị là selector thì đếm khối tổ tiên gần nhất khớp nó |
 
 API: `Kit.badge.stars(el, n)`, `Kit.badge.readTime(root)`.
 

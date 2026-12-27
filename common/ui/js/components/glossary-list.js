@@ -1,4 +1,4 @@
-/* components/glossary-list.js — trang Glossary: <div data-k-glossary-list></div> dựng bảng mọi thuật ngữ (chung + của page),
+/* components/glossary-list.js — trang Glossary: <div data-k-glossary-list></div> dựng bảng mọi thuật ngữ (chung + của page; ="page": chỉ của page),
    lọc và sắp xếp được. Cột: Term · Vietnamese · Meaning. Dùng table-sheet: bảng cao theo trang (.k-sheet--flow, không khung cuộn lồng),
    ≤ 640px mỗi thuật ngữ thành một thẻ (.k-table--stack). */
 Kit.define('glossary-list', function (Kit) {
@@ -8,7 +8,7 @@ Kit.define('glossary-list', function (Kit) {
     mount: function (root) {
       Kit.$$('[data-k-glossary-list]', root).forEach(function (box) {
         if (Kit.$('table', box)) return;
-        var rows = Kit.glossary.all().map(function (e) {
+        var rows = Kit.glossary.all(box.getAttribute('data-k-glossary-list')).map(function (e) {
           var href = Kit.glossary.href(e);
           return Kit.h('tr', { id: 'term-' + e.key }, [
             Kit.h('td', null, href ? Kit.h('a', { href: href, lang: 'en' }, Kit.h('b', null, e.en || e.key)) : Kit.h('b', { lang: 'en' }, e.en || e.key)),

@@ -75,7 +75,7 @@
   /** Bộ theo ngành tự khai: (window.KIT_FIELDS = window.KIT_FIELDS || []).push({ field: 'biology', prefix: 'bio', src: document.currentScript.src,
       modules: ['punnett', …], thumbs: true }) — đặt trước hay sau kit.js đều được.
       Mỗi tên → js/<tên>.js cạnh file kit.js của ngành, module 'bio-punnett', nạp khi trang có .k-bio-punnett, sau module viz và data-figure.
-      Phần tử của modules cũng nhận object {name, files, sel, deps}. thumbs: js/thumbs.js, chỉ nạp khi trang có lưới gallery. */
+      Phần tử của modules cũng nhận object {name, files, sel, deps}. thumbs: js/thumbs.js, chỉ nạp khi trang có lưới gallery hoặc thẻ chương. */
   Kit.fields = {};
   Kit.field = function (f) {
     if (Kit.fields[f.field]) return;
@@ -88,7 +88,7 @@
       MANIFEST.push(byName[name]);
       if (booted && document.querySelector(byName[name].sel)) Kit.use(name);
     });
-    if (f.thumbs) ['ui-thumbs', 'gallery'].forEach(function (n) { byName[n].files.push(at('js/thumbs.js')); });
+    if (f.thumbs) ['ui-thumbs', 'gallery', 'card-grid'].forEach(function (n) { byName[n].files.push(at('js/thumbs.js')); });
   };
 
   function hasMath(doc) {

@@ -169,7 +169,7 @@ function terms(page, html, js) {
     (function files(v) {                                                 // ảnh, link, [chữ](url) trong JSON: đường dẫn tính từ trang
       if (typeof v === 'string') { inline(v).forEach(x => link(x, '](' + JSON.stringify(x).slice(1, -1))); return; }
       if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) {
-        if (/^(tex|raw|code)$/.test(k) || (k === 'text' && v.type === 'code')) continue;
+        if (/^(tex|raw|code)$/.test(k) || (k === 'text' && v.type === 'code') || (k === 'data' && v.type === 'data-figure')) continue;   // data-figure: [chữ](1) là nhãn của hình, không phải link
         if (/^(src|image|poster|href)$/.test(k) && typeof x === 'string') link(x, JSON.stringify(x));
         else files(x);
       }

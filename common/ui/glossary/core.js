@@ -3,7 +3,7 @@
    Trang thêm thuật ngữ bằng MỘT trong hai cách, đặt trước hay sau kit.js đều được (tra cứu đọc lại lúc rê chuột):
      window.GLOSSARY = Object.assign(window.GLOSSARY || {}, { "kv-cache": { en: "KV Cache", vi: "…", short: "…" } });
      Kit.glossary.add({ … })      // chỉ khi Kit đã sẵn sàng (trong KIT_READY)
-   Khuôn một mục: README.md, mục Glossary. Xuất: Kit.glossary.get(key|text), add(obj), addBase(obj), all(), href(entry). */
+   Khuôn một mục: README.md, mục Glossary. Xuất: Kit.glossary.get(key|text), add(obj), addBase(obj), all("page" = chỉ tầng page), href(entry). */
 Kit.define('glossary', function (Kit) {
   'use strict';
   var base = {}, page = {}, alias = {}, seen = null, seenCount = -1;
@@ -30,10 +30,10 @@ Kit.define('glossary', function (Kit) {
     var id = key(k), a = alias[id];
     return page[id] || base[id] || (a && (page[a] || base[a])) || null;
   }
-  function all() {
+  function all(only) {
     absorb();
     var out = {};
-    Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+    if (only !== 'page') Object.keys(base).forEach(function (k) { out[k] = base[k]; });
     Object.keys(page).forEach(function (k) { out[k] = page[k]; });
     return Object.keys(out).map(function (k) { return out[k]; })
       .sort(function (x, y) { return (x.en || x.key).localeCompare(y.en || y.key); });
