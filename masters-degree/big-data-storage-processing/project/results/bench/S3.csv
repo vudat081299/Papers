@@ -1,0 +1,17 @@
+test,variant,rep,metric,value,unit,started_at
+S3,–,0,hypothesis,"RF 1: mỗi khoá đúng một node, mất một node mất một phần khoá; RF 3: mỗi khoá cả ba, không mất khoá nào",text,2026-12-27T17:27:49Z
+S3,rf1,1,rows_loaded,12600,dòng,2026-12-27T17:27:49Z
+S3,rf1,1,keys_cassandra1,18,khoá trên 80,2026-12-27T17:27:49Z
+S3,rf1,1,keys_cassandra2,33,khoá trên 80,2026-12-27T17:27:49Z
+S3,rf1,1,keys_cassandra3,29,khoá trên 80,2026-12-27T17:27:49Z
+S3,rf1,1,nodes_per_key,1.0,node,2026-12-27T17:27:49Z
+S3,rf3,1,keys_cassandra1,80,khoá trên 80,2026-12-27T17:27:49Z
+S3,rf3,1,keys_cassandra2,80,khoá trên 80,2026-12-27T17:27:49Z
+S3,rf3,1,keys_cassandra3,80,khoá trên 80,2026-12-27T17:27:49Z
+S3,rf3,1,nodes_per_key,3.0,node,2026-12-27T17:27:49Z
+S3,rf1,1,keys_readable_all_up,80,khoá trên 80,2026-12-27T17:27:49Z
+S3,rf1,1,keys_readable_lost_cassandra3,51,khoá trên 80,2026-12-27T17:27:49Z
+S3,rf3,1,keys_readable_all_up,80,khoá trên 80,2026-12-27T17:27:49Z
+S3,rf3,1,keys_readable_lost_cassandra3,80,khoá trên 80,2026-12-27T17:27:49Z
+S3,rf1,1,lost_keys_are_cassandra3_keys,1,0/1,2026-12-27T17:27:49Z
+S3,–,0,verdict,ĐẠT,RF 1 mất đúng khoá của node chết; RF 3 không mất,2026-12-27T17:27:49Z

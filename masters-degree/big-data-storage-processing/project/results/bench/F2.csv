@@ -1,0 +1,48 @@
+test,variant,rep,metric,value,unit,started_at
+F2,–,0,hypothesis,"executor mất, task chạy lại ở máy khác, chậm hơn, vẫn đủ dòng",text,2026-12-27T15:03:28Z
+F2,mất worker2,1,am_host,worker3,máy,2026-12-27T15:03:29Z
+F2,mất worker2,1,exit_code,0,mã,2026-12-27T15:03:29Z
+F2,mất worker2,1,seconds,183.0,giây,2026-12-27T15:03:29Z
+F2,mất worker2,1,rows,6996202,dòng,2026-12-27T15:03:29Z
+F2,mất worker2,1,duplicates,0,dòng,2026-12-27T15:03:29Z
+F2,mất worker2,1,hash,17933257043013494541143,dấu băm,2026-12-27T15:03:29Z
+F2,mất worker2,1,correct,1,0/1,2026-12-27T15:03:29Z
+F2,mất worker2,1,heal_seconds,32.1,giây sau khi bật lại,2026-12-27T15:03:29Z
+F2,mất worker2,1,tasks_worker1,41,task,2026-12-27T15:03:29Z
+F2,mất worker2,1,failed_worker1,0,task,2026-12-27T15:03:29Z
+F2,mất worker2,1,tasks_worker2,11,task,2026-12-27T15:03:29Z
+F2,mất worker2,1,failed_worker2,1,task,2026-12-27T15:03:29Z
+F2,mất worker2,1,tasks_worker3,40,task,2026-12-27T15:03:29Z
+F2,mất worker2,1,failed_worker3,0,task,2026-12-27T15:03:29Z
+F2,mất worker2,1,tasks_redone,4,task chạy lại dù đã từng xong,2026-12-27T15:03:29Z
+F2,mất worker2,2,am_host,worker1,máy,2026-12-27T15:07:48Z
+F2,mất worker2,2,exit_code,0,mã,2026-12-27T15:07:48Z
+F2,mất worker2,2,seconds,184.2,giây,2026-12-27T15:07:48Z
+F2,mất worker2,2,rows,6996202,dòng,2026-12-27T15:07:48Z
+F2,mất worker2,2,duplicates,0,dòng,2026-12-27T15:07:48Z
+F2,mất worker2,2,hash,17933257043013494541143,dấu băm,2026-12-27T15:07:48Z
+F2,mất worker2,2,correct,1,0/1,2026-12-27T15:07:48Z
+F2,mất worker2,2,heal_seconds,30.1,giây sau khi bật lại,2026-12-27T15:07:48Z
+F2,mất worker2,2,tasks_worker1,39,task,2026-12-27T15:07:48Z
+F2,mất worker2,2,failed_worker1,0,task,2026-12-27T15:07:48Z
+F2,mất worker2,2,tasks_worker2,16,task,2026-12-27T15:07:48Z
+F2,mất worker2,2,failed_worker2,1,task,2026-12-27T15:07:48Z
+F2,mất worker2,2,tasks_worker3,37,task,2026-12-27T15:07:48Z
+F2,mất worker2,2,failed_worker3,0,task,2026-12-27T15:07:48Z
+F2,mất worker2,2,tasks_redone,4,task chạy lại dù đã từng xong,2026-12-27T15:07:48Z
+F2,mất worker2,3,am_host,worker2,máy,2026-12-27T15:12:08Z
+F2,mất worker2,3,exit_code,0,mã,2026-12-27T15:12:08Z
+F2,mất worker2,3,seconds,247.4,giây,2026-12-27T15:12:08Z
+F2,mất worker2,3,rows,6996202,dòng,2026-12-27T15:12:08Z
+F2,mất worker2,3,duplicates,0,dòng,2026-12-27T15:12:08Z
+F2,mất worker2,3,hash,17933257043013494541143,dấu băm,2026-12-27T15:12:08Z
+F2,mất worker2,3,correct,1,0/1,2026-12-27T15:12:08Z
+F2,mất worker2,3,heal_seconds,37.1,giây sau khi bật lại,2026-12-27T15:12:08Z
+F2,mất worker2,3,tasks_worker1,53,task,2026-12-27T15:12:08Z
+F2,mất worker2,3,failed_worker1,3,task,2026-12-27T15:12:08Z
+F2,mất worker2,3,tasks_worker2,11,task,2026-12-27T15:12:08Z
+F2,mất worker2,3,failed_worker2,1,task,2026-12-27T15:12:08Z
+F2,mất worker2,3,tasks_worker3,48,task,2026-12-27T15:12:08Z
+F2,mất worker2,3,failed_worker3,1,task,2026-12-27T15:12:08Z
+F2,mất worker2,3,tasks_redone,14,task chạy lại dù đã từng xong,2026-12-27T15:12:08Z
+F2,–,0,verdict,ĐẠT,"đủ dòng theo manifest, không trùng event_id",2026-12-27T15:12:08Z

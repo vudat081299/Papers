@@ -1,0 +1,39 @@
+test,variant,rep,metric,value,unit,started_at
+F3,–,0,hypothesis,map đã xong ở máy chết phải chạy lại; kết quả không đổi,text,2026-12-27T15:38:00Z
+F3,"reduce kéo sớm, lần đầu",1,map_percent_at_kill,53,%,2026-12-27T15:20:05Z
+F3,"reduce kéo sớm, lần đầu",1,am_host,worker3,máy,2026-12-27T15:20:05Z
+F3,"reduce kéo sớm, lần đầu",1,kill_at_seconds,67.052,giây,2026-12-27T15:20:05Z
+F3,"reduce kéo sớm, lần đầu",1,seconds,104,giây,2026-12-27T15:20:05Z
+F3,"reduce kéo sớm, lần đầu",1,maps_launched,32,task,2026-12-27T15:20:05Z
+F3,"reduce kéo sớm, lần đầu",1,maps_killed,0,task,2026-12-27T15:20:05Z
+F3,"reduce kéo sớm, lần đầu",1,maps_failed,0,task,2026-12-27T15:20:05Z
+F3,"reduce kéo sớm, lần đầu",1,reduces_launched,2,task,2026-12-27T15:20:05Z
+F3,"reduce kéo sớm, lần đầu",1,maps_rerun,0,map chạy thêm ngoài 32,2026-12-27T15:20:05Z
+F3,"reduce kéo sớm, lần đầu",1,keys,10555,khoá,2026-12-27T15:20:05Z
+F3,"reduce kéo sớm, lần đầu",1,total,2973962,đường chuyền,2026-12-27T15:20:05Z
+F3,"reduce kéo sớm, lần đầu",1,verdict,ĐẠT,"10.555 khoá, tổng 2.973.962",2026-12-27T15:20:05Z
+F3,reduce kéo sớm (mặc định),1,fetch_failures,1,lần,2026-12-27T15:38:00Z
+F3,reduce kéo sớm (mặc định),1,map_percent_at_kill,50,%,2026-12-27T15:38:00Z
+F3,reduce kéo sớm (mặc định),1,am_host,worker1,máy,2026-12-27T15:38:00Z
+F3,reduce kéo sớm (mặc định),1,kill_at_seconds,67.485,giây,2026-12-27T15:38:00Z
+F3,reduce kéo sớm (mặc định),1,seconds,317,giây,2026-12-27T15:38:00Z
+F3,reduce kéo sớm (mặc định),1,maps_launched,40,task,2026-12-27T15:38:00Z
+F3,reduce kéo sớm (mặc định),1,maps_killed,8,task,2026-12-27T15:38:00Z
+F3,reduce kéo sớm (mặc định),1,maps_failed,0,task,2026-12-27T15:38:00Z
+F3,reduce kéo sớm (mặc định),1,reduces_launched,2,task,2026-12-27T15:38:00Z
+F3,reduce kéo sớm (mặc định),1,maps_rerun,8,map chạy thêm ngoài 32,2026-12-27T15:38:00Z
+F3,reduce kéo sớm (mặc định),1,keys,10555,khoá,2026-12-27T15:38:00Z
+F3,reduce kéo sớm (mặc định),1,total,2973962,đường chuyền,2026-12-27T15:38:00Z
+F3,reduce đợi hết map,1,fetch_failures,1,lần,2026-12-27T15:43:32Z
+F3,reduce đợi hết map,1,map_percent_at_kill,53,%,2026-12-27T15:43:32Z
+F3,reduce đợi hết map,1,am_host,worker1,máy,2026-12-27T15:43:32Z
+F3,reduce đợi hết map,1,kill_at_seconds,63.875,giây,2026-12-27T15:43:32Z
+F3,reduce đợi hết map,1,seconds,162,giây,2026-12-27T15:43:32Z
+F3,reduce đợi hết map,1,maps_launched,39,task,2026-12-27T15:43:32Z
+F3,reduce đợi hết map,1,maps_killed,8,task,2026-12-27T15:43:32Z
+F3,reduce đợi hết map,1,maps_failed,0,task,2026-12-27T15:43:32Z
+F3,reduce đợi hết map,1,reduces_launched,2,task,2026-12-27T15:43:32Z
+F3,reduce đợi hết map,1,maps_rerun,7,map chạy thêm ngoài 32,2026-12-27T15:43:32Z
+F3,reduce đợi hết map,1,keys,10555,khoá,2026-12-27T15:43:32Z
+F3,reduce đợi hết map,1,total,2973962,đường chuyền,2026-12-27T15:43:32Z
+F3,–,0,verdict,ĐẠT,"10.555 khoá, tổng 2.973.962 ở cả hai cách",2026-12-27T15:43:32Z

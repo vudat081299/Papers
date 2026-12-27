@@ -1,0 +1,15 @@
+test,variant,rep,metric,value,unit,started_at
+M10,–,0,hypothesis,"ở 12 GB dữ liệu, DuckDB trên một máy thắng rõ",text,2026-12-27T14:32:14Z
+M10,duckdb_json,1,seconds,10.087,giây,2026-12-27T14:32:14Z
+M10,duckdb_json,1,total,2973962,,2026-12-27T14:32:14Z
+M10,duckdb_parquet,1,seconds,0.187,giây,2026-12-27T14:32:14Z
+M10,duckdb_parquet,1,total,2973962,,2026-12-27T14:32:14Z
+M10,duckdb_json,2,seconds,9.253,giây,2026-12-27T14:32:14Z
+M10,duckdb_json,2,total,2973962,,2026-12-27T14:32:14Z
+M10,duckdb_parquet,2,seconds,0.212,giây,2026-12-27T14:32:14Z
+M10,duckdb_parquet,2,total,2973962,,2026-12-27T14:32:14Z
+M10,duckdb_json,3,seconds,7.784,giây,2026-12-27T14:32:14Z
+M10,duckdb_json,3,total,2973962,,2026-12-27T14:32:14Z
+M10,duckdb_parquet,3,seconds,0.181,giây,2026-12-27T14:32:14Z
+M10,duckdb_parquet,3,total,2973962,,2026-12-27T14:32:14Z
+M10,–,0,verdict,ĐẠT,từng khoá bằng kết quả MapReduce,2026-12-27T14:32:14Z

@@ -5,7 +5,8 @@ Lớp lô: HDFS, YARN, Spark, MapReduce. Lớp luồng: Kafka, Structured Stream
 Cả cụm chạy bằng Docker trên một máy: đây là cụm mô phỏng, xem `docs/architecture.md` mục 1.
 
 **Đã chạy trên đủ dữ liệu:** Bronze, Silver, Gold của năm BQ, kiểm chất lượng, công bố, luồng BQ3, app lưu trữ, một vòng Lambda, dashboard nối cụm, MapReduce.
-**Chưa làm:** các phép đo ở `docs/test-matrix.md`; chạy lại trên máy của người khác.
+**Đã đo:** 27 phép chịu lỗi, phân mảnh, hiệu năng: `docs/results.md`.
+**Chưa làm:** chạy lại trên máy của người khác.
 
 ## Cần gì
 
@@ -62,14 +63,14 @@ Máy 4 core, 15 GB RAM. Chi tiết ở `results/pipeline/steps.csv`.
 
 | Thư mục | Có gì |
 |---|---|
-| `docs/` | `bq.md` câu hỏi, `eda.md` lỗi dữ liệu, `architecture.md` vì sao, `infra-spec.md` cách dựng, `test-matrix.md` phép thử |
+| `docs/` | `bq.md` câu hỏi, `eda.md` lỗi dữ liệu, `architecture.md` vì sao, `infra-spec.md` cách dựng, `test-matrix.md` phép thử, `results.md` kết quả đo |
 | `infra/` | compose, cấu hình, script bật tắt, tải dữ liệu, nghiệm thu |
 | `jobs/` | job lô: `bronze.py`, `silver_*.py`, `gold_*.py`, `dq.py`, `load_cassandra.py`, `publish.py`, `check_gold.py`, MapReduce, `tests/` |
 | `stream/` | bộ phát lại và job luồng |
 | `dashboard/` | ba màn hình; `data.py` lấy số từ cụm hoặc từ CSV |
-| `bench/` | đọc Spark event log ra CSV |
+| `bench/` | `run_perf.sh`, `run_faults.sh` chạy ma trận thử; đọc Spark event log ra CSV |
 | `eda/` | phân tích khám phá bằng DuckDB |
-| `results/` | `eda/` kết quả EDA, `pipeline/` số đo, `shots/` ảnh dashboard, `logs/` trích log |
+| `results/` | `eda/` kết quả EDA, `pipeline/` số đo pipeline, `bench/` số đo của ma trận thử, `shots/` ảnh dashboard, `logs/` trích log |
 
 ## Dữ liệu và giấy phép
 

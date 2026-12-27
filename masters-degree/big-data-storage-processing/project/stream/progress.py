@@ -34,7 +34,8 @@ def watch(queries, seconds=None):
                     sys.exit(1)
                 # recentProgress giữ các batch gần nhất: đọc hết phần chưa ghi, lastProgress sẽ bỏ sót batch ngắn
                 for p in list(q.recentProgress):
-                    if p["batchId"] <= seen.get(q.name, -1):
+                    # lúc rảnh Spark báo tiến độ rỗng mang số của batch SẮP chạy: ghi nó thì batch thật cùng số bị coi là đã ghi
+                    if p["batchId"] <= seen.get(q.name, -1) or "addBatch" not in p["durationMs"]:
                         continue
                     seen[q.name] = p["batchId"]
                     k.execute(st, row(q.name, p))

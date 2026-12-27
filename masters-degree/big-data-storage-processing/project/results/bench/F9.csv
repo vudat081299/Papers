@@ -1,0 +1,10 @@
+test,variant,rep,metric,value,unit,started_at
+F9,–,0,hypothesis,luồng thiếu đúng số dòng Q01 của trận (1); BQ3 vẫn khớp,text,2026-12-27T17:03:34Z
+F9,lần trượt: bộ phát gửi theo event_time,1,missing_events,0,sự kiện,2026-12-27T16:51:14Z
+F9,lần trượt: bộ phát gửi theo event_time,1,late_dropped,0,tin,2026-12-27T16:51:14Z
+F9,lần trượt: bộ phát gửi theo event_time,1,verdict,TRƯỢT,"thiếu đúng 1 dòng Q01, BQ3 vẫn khớp",2026-12-27T16:51:14Z
+F9,--raw-ts,1,missing_events,1,sự kiện,2026-12-27T17:03:34Z
+F9,--raw-ts,1,late_dropped,1,tin,2026-12-27T17:03:34Z
+F9,--raw-ts,1,bq3_same,82,trên 82 phút,2026-12-27T17:03:34Z
+F9,--raw-ts,1,teams_off,1,đội-trận,2026-12-27T17:03:34Z
+F9,–,0,verdict,ĐẠT,"thiếu đúng 1 dòng Q01, BQ3 vẫn khớp",2026-12-27T17:03:34Z

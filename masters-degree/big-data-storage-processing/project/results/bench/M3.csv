@@ -1,0 +1,21 @@
+test,variant,rep,metric,value,unit,started_at
+M3,–,0,hypothesis,Parquet nhanh hơn từ 5 lần trở lên vì chỉ đọc vài cột,text,2026-12-27T13:58:58Z
+M3,json,1,seconds,25.21,giây,2026-12-27T13:58:58Z
+M3,json,1,total,2973962,,2026-12-27T13:58:58Z
+M3,parquet,1,seconds,2.6,giây,2026-12-27T13:58:58Z
+M3,parquet,1,total,2973962,,2026-12-27T13:58:58Z
+M3,json,2,seconds,23.38,giây,2026-12-27T13:58:58Z
+M3,json,2,total,2973962,,2026-12-27T13:58:58Z
+M3,parquet,2,seconds,1.75,giây,2026-12-27T13:58:58Z
+M3,parquet,2,total,2973962,,2026-12-27T13:58:58Z
+M3,json,3,seconds,23.03,giây,2026-12-27T13:58:58Z
+M3,json,3,total,2973962,,2026-12-27T13:58:58Z
+M3,parquet,3,seconds,1.61,giây,2026-12-27T13:58:58Z
+M3,parquet,3,total,2973962,,2026-12-27T13:58:58Z
+M3,json,1,input_mb,1034.31,MB,2026-12-27T13:58:58Z
+M3,json,2,input_mb,1034.31,MB,2026-12-27T13:58:58Z
+M3,json,3,input_mb,1034.31,MB,2026-12-27T13:58:58Z
+M3,parquet,1,input_mb,48.94,MB,2026-12-27T13:58:58Z
+M3,parquet,2,input_mb,48.94,MB,2026-12-27T13:58:58Z
+M3,parquet,3,input_mb,48.94,MB,2026-12-27T13:58:58Z
+M3,–,0,verdict,ĐẠT,"10.555 khoá, tổng 2.973.962, cùng dấu băm",2026-12-27T13:58:58Z

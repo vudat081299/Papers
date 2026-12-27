@@ -10,6 +10,7 @@ if [ "$job" = speed_events.py ] && [[ " $* " != *" --baseline"* ]]; then
   rid=$(hdfs dfs -cat /data/gold/_pointer/current.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["run_id"])')
   set -- "$@" --baseline-run-id "$rid"; echo "mức thường: $rid" >&2
 fi
+log=(); [ -z "${EVENTLOG:-}" ] || log=(--conf spark.eventLog.enabled=true --conf spark.eventLog.dir=hdfs:///data/spark-logs --conf spark.eventLog.compress=false --conf spark.eventLog.rolling.enabled=false)  # EVENTLOG=1 khi đo
 read -r dm do_ <<<"$drv"; read -r em eo <<<"$exe"
 spark-submit --master yarn --deploy-mode cluster --name "$name" \
   --driver-memory "$dm" --conf spark.driver.memoryOverhead="$do_" \
@@ -17,4 +18,4 @@ spark-submit --master yarn --deploy-mode cluster --name "$name" \
   --conf spark.sql.shuffle.partitions=3 \
   --conf spark.yarn.jars='local:/opt/spark/jars/*' \
   --conf spark.yarn.maxAppAttempts=4 --conf spark.yarn.submit.waitAppCompletion=false \
-  --py-files sink.py,progress.py "$job" "$@" 2>&1 | grep -oE 'application_[0-9_]+' | tail -1
+  "${log[@]}" --py-files sink.py,progress.py "$job" "$@" 2>&1 | grep -oE 'application_[0-9_]+' | tail -1
