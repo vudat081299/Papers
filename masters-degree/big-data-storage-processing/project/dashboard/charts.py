@@ -86,14 +86,14 @@ def press(c, d):
 def hubs(c, h, on):
     """BQ5: ba thanh, thanh dài là mọi đợt có cú sút của đội."""
     n = [x["name"] for x in h]
-    f = base(c, 190, [0, 1.12], [2.6, -.6], bargap=.4)
+    f = base(c, 25 + 55 * len(h), [0, 1.12], [len(h) - .4, -.6], bargap=.4)
     f.update_layout(barmode="overlay", margin=dict(l=4, r=4, t=4, b=24))
-    f.add_trace(go.Bar(y=list(range(3)), x=[1] * 3, orientation="h", marker_color=c["grid"], customdata=[x["id"] for x in h], hoverinfo="skip"))
-    f.add_trace(go.Bar(y=list(range(3)), x=[x["share"] for x in h], orientation="h", marker_color=[c["hot"] if x["id"] == on else c["data"] for x in h], customdata=[x["id"] for x in h],
+    f.add_trace(go.Bar(y=list(range(len(h))), x=[1] * len(h), orientation="h", marker_color=c["grid"], customdata=[x["id"] for x in h], hoverinfo="skip"))
+    f.add_trace(go.Bar(y=list(range(len(h))), x=[x["share"] for x in h], orientation="h", marker_color=[c["hot"] if x["id"] == on else c["data"] for x in h], customdata=[x["id"] for x in h],
                        error_x=dict(type="data", array=[x["ci"] for x in h], color=c["ink"], thickness=2, width=0), hoverinfo="skip"))
     for i, x in enumerate(h):
         f.add_annotation(x=1.06, y=i, text=f"<b>{pct(x['share'])}</b>", showarrow=False, font_size=17)
-    f.update_yaxes(visible=True, tickvals=list(range(3)), ticktext=[f"<b>{t}</b>" if h[i]["id"] == on else t for i, t in enumerate(n)], showgrid=False)
+    f.update_yaxes(visible=True, tickvals=list(range(len(h))), ticktext=[f"<b>{t}</b>" if h[i]["id"] == on else t for i, t in enumerate(n)], showgrid=False)
     f.update_xaxes(visible=True, tickvals=[0, .5, 1], ticktext=["0", "một nửa số đợt", "mọi đợt"], showgrid=False, zeroline=False, tickfont=dict(size=12, color=c["ink3"]))
     return f
 

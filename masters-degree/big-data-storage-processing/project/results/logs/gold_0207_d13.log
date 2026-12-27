@@ -1,0 +1,3 @@
+D13  ĐẠT     báo   Đội-trận có tổng luồng khác lô (stream_events), phiên r1 | có 0 | mong đợi 0 2 đội-trận
+D13  ĐẠT     báo   BQ3 từng phút, luồng = lô, trận 3754290, phiên r1 | có 82/82 | mong đợi 82/82 lô lấy từ stream_archive
+METRIC {"step": "dq_stream", "seconds": 8.7, "rows_out": 2, "rejected": 0, "reason": ""}

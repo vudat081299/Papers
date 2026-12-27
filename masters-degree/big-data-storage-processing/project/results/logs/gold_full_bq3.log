@@ -1,0 +1,5 @@
+APP application_1798376195843_0003
+METRIC {"step": "gold_bq3_normal", "seconds": 17.3, "rows_out": 1317, "files_out": 1, "out_mb": 0.04}
+METRIC {"step": "gold_bq3_minute_batch", "seconds": 6.4, "rows_out": 107994, "files_out": 1, "out_mb": 0.79}
+as_of 9999-12-31; trận lấy từ stream_events: []
+METRIC {"step": "gold_bq_evidence_BQ3", "seconds": 5.1, "rows_out": 316412, "files_out": 2, "out_mb": 10.45}

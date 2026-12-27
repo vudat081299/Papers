@@ -53,7 +53,7 @@ fi
 if has "stream publish serve"; then
   t "Cassandra: node UN" "$($X cassandra1 nodetool status 2>/dev/null | grep -c '^UN')" 3
   t "Cassandra: số rack" "$($X cassandra1 nodetool status 2>/dev/null | grep '^UN' | awk '{print $NF}' | sort -u | wc -l)" 3
-  t "Cassandra: số bảng" "$($X cassandra1 cqlsh -e 'describe keyspace football' 2>/dev/null | grep -c 'CREATE TABLE')" 12
+  t "Cassandra: số bảng" "$($X cassandra1 cqlsh -e 'describe keyspace football' 2>/dev/null | grep -c 'CREATE TABLE')" 13
   t "Cassandra: ghi, đọc QUORUM" "$($X cassandra1 cqlsh -e "consistency local_quorum; insert into football.current_run(kind,run_id) values('check','hi'); select run_id from football.current_run where kind='check'; delete from football.current_run where kind='check'" 2>/dev/null | grep -oE '\bhi\b')" hi
 fi
 if has "publish serve"; then

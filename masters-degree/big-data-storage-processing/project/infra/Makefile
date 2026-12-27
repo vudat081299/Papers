@@ -1,6 +1,6 @@
 # Lệnh ngắn. Gọi từ project/: make -C infra <lệnh>. Đổi profile: make -C infra up P=stream
 P ?= batch
-.PHONY: help download sample verify fetch build up down ps check batch test logs clean clean-tmp nuke
+.PHONY: help download sample verify fetch build up down ps check batch gold test-gate test logs clean clean-tmp nuke
 help:            ## danh sách lệnh
 	@grep -E '^[a-z-]+:.*##' Makefile | sed -E 's/:.*## /\t/' | expand -t 14
 download:        ## tải đủ dữ liệu vào STATSBOMB_DIR, SKILLCORNER_DIR (17 GB)
@@ -24,6 +24,10 @@ check:           ## nghiệm thu profile đang bật
 	./check.sh
 batch:           ## Bronze, Silver, kiểm chất lượng, MapReduce (cần P=batch)
 	./run_batch.sh
+gold:            ## Gold → D10, D11 → Cassandra → Trino → đếm lại → đổi con trỏ (cần P=publish); AS_OF=2016-02-06 là mốc của BQ3
+	./run_batch.sh gold
+test-gate:       ## làm hỏng một bản Gold thật: luật chặn trượt thì con trỏ đứng yên (cần P=publish, đã có bản công bố)
+	./c.sh exec -T client /app/jobs/tests/run_bad_gold.sh
 test:            ## phép thử với dữ liệu bẩn và công bố (cần P=batch, đã có Bronze)
 	./c.sh exec -T client /app/jobs/tests/run_tests.sh
 clean-tmp:       ## xoá /data/tmp, log Spark, log YARN trên HDFS

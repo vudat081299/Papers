@@ -1,0 +1,7 @@
+ĐẠT   trận có đáp án trước trận: 14 so, 0 lệch 
+ĐẠT   BQ1, BQ4: từng ô: 140 so, 0 lệch 
+ĐẠT   BQ5: ba tên, phần trăm, khoảng, khu chặn: 42 so, 0 lệch 
+ĐẠT   BQ5: hai bản đồ nhiệt: 84 so, 0 lệch 
+ĐẠT   từng pha: 11302 so, 0 lệch 
+ĐẠT   BQ2: tám vùng, hai tập: 16 so, 0 lệch 
+ĐẠT   BQ3: Manchester City gặp Leicester City, 06/02/2016 (đã đá): 82 so, 0 lệch 

@@ -1,0 +1,11 @@
+METRIC {"step": "cassandra_pre_match_answer", "seconds": 12.2, "rows_in": 41280, "rows_out": 41280, "note": "đếm lại 3.7 giây; 0 partition lệch"}
+METRIC {"step": "cassandra_evidence_match", "seconds": 25.0, "rows_in": 132137, "rows_out": 132137, "note": "đếm lại 1.1 giây; 0 partition lệch"}
+METRIC {"step": "cassandra_bq_evidence", "seconds": 109.0, "rows_in": 665977, "rows_out": 665977, "note": "đếm lại 4.2 giây; 0 partition lệch"}
+METRIC {"step": "cassandra_player_grid", "seconds": 14.0, "rows_in": 91748, "rows_out": 91748, "note": "đếm lại 1.7 giây; 0 partition lệch"}
+METRIC {"step": "cassandra_player_grid_ref", "seconds": 7.0, "rows_in": 7786, "rows_out": 7786, "note": "đếm lại 2.1 giây; 0 partition lệch"}
+METRIC {"step": "cassandra_bq2_zone", "seconds": 0.7, "rows_in": 22, "rows_out": 22, "note": "đếm lại 0.4 giây; 0 partition lệch"}
+METRIC {"step": "cassandra_bq3_minute_batch", "seconds": 16.4, "rows_in": 107994, "rows_out": 107994, "note": "đếm lại 1.5 giây; 0 partition lệch"}
+METRIC {"step": "load_cassandra", "seconds": 199.3}
+METRIC {"step": "register_trino", "seconds": 17.8, "rows_out": 2219563, "note": "12 bảng, 0 lệch"}
+đã công bố: {"run_id": "20261227T125849Z-4b73468f", "previous": null, "rows": {"pre_match_answer": 41280, "bq_evidence": 665977, "evidence_match": 132137, "bq2_zone": 22, "bq2_match": 125608, "bq3_normal": 1317, "bq3_minute_batch": 107994, "bq5_player_form": 37340, "bq5_player_zone": 402450, "player_grid": 91748, "player_grid_ref": 613674}, "pruned": []}
+METRIC {"step": "publish", "seconds": 226.4, "rows_out": 2219547, "note": "bản trước None"}

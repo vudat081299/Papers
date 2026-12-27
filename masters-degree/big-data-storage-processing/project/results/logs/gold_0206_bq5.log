@@ -1,0 +1,8 @@
+APP application_1798376195843_0018
+số đợt tấn công có cú sút: 21587
+METRIC {"step": "gold_bq5_player_form", "seconds": 31.1, "rows_out": 37340, "files_out": 1, "out_mb": 2.44}
+METRIC {"step": "gold_bq5_player_zone", "seconds": 38.2, "rows_out": 402450, "files_out": 1, "out_mb": 11.39}
+METRIC {"step": "gold_pre_match_answer_BQ5", "seconds": 0.7, "rows_out": 14940, "files_out": 1, "out_mb": 0.47}
+METRIC {"step": "gold_player_grid", "seconds": 1.6, "rows_out": 91748, "files_out": 1, "out_mb": 0.25}
+METRIC {"step": "gold_player_grid_ref", "seconds": 22.5, "rows_out": 613674, "files_out": 1, "out_mb": 4.64}
+METRIC {"step": "gold_bq_evidence_BQ5", "seconds": 4.6, "rows_out": 252860, "files_out": 2, "out_mb": 10.15}

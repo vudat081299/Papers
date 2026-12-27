@@ -1,0 +1,71 @@
+ĐẠT     –    sự kiện; trận | 2 dòng, 0 lệch | profile_total.csv 13911986; 3961
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "–", "check": "sự kiện; trận", "reference": "profile_total.csv", "rows": 2, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": "13911986; 3961"}
+ĐẠT     –    trận lệch tỷ số; dòng sửa timestamp | 2 dòng, 0 lệch | quality.csv 0; 576
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "–", "check": "trận lệch tỷ số; dòng sửa timestamp", "reference": "quality.csv", "rows": 2, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": "0; 576"}
+ĐẠT     mọi  số dòng bằng chứng, dòng có sút, dòng late | 5 dòng, 0 lệch | evidence_counts.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "mọi", "check": "số dòng bằng chứng, dòng có sút, dòng late", "reference": "evidence_counts.csv", "rows": 5, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ1  lượt vào vòng cấm, năm làn | 5 dòng, 0 lệch | bq1_lane_value.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ1", "check": "lượt vào vòng cấm, năm làn", "reference": "bq1_lane_value.csv", "rows": 5, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ4  phạt góc theo năm vùng | 5 dòng, 0 lệch | bq_setpiece_zone_value.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ4", "check": "phạt góc theo năm vùng", "reference": "bq_setpiece_zone_value.csv", "rows": 5, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ1  Premier League, từng đội-trận từng làn | 3800 dòng, 0 lệch | bq1_entries_pl.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ1", "check": "Premier League, từng đội-trận từng làn", "reference": "bq1_entries_pl.csv", "rows": 3800, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ1,4 14 đối thủ của City, từng ô: số, tỉ trọng, mức chung, z, mức | 140 dòng, 0 lệch, chênh lớn nhất 5.0e-05 | viz_shares.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ1,4", "check": "14 đối thủ của City, từng ô: số, tỉ trọng, mức chung, z, mức", "reference": "viz_shares.csv", "rows": 140, "mismatch": 0, "max_diff": "5.0e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ1,4 hai trận ví dụ, kèm sai số | 20 dòng, 0 lệch, chênh lớn nhất 5.0e-05 | bq_examples.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ1,4", "check": "hai trận ví dụ, kèm sai số", "reference": "bq_examples.csv", "rows": 20, "mismatch": 0, "max_diff": "5.0e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ1  14 đối thủ của City, câu trả lời | 14 dòng, 0 lệch, chênh lớn nhất 5.0e-04 | bq_opponents.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ1", "check": "14 đối thủ của City, câu trả lời", "reference": "bq_opponents.csv", "rows": 14, "mismatch": 0, "max_diff": "5.0e-04", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ4  14 đối thủ của City, câu trả lời | 14 dòng, 0 lệch, chênh lớn nhất 4.8e-04 | bq_opponents.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ4", "check": "14 đối thủ của City, câu trả lời", "reference": "bq_opponents.csv", "rows": 14, "mismatch": 0, "max_diff": "4.8e-04", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ1  đội Premier League đá đúng ngày tâm điểm, từng ô | 80 dòng, 0 lệch, chênh lớn nhất 5.0e-05 | bq1_pre_match.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ1", "check": "đội Premier League đá đúng ngày tâm điểm, từng ô", "reference": "bq1_pre_match.csv", "rows": 80, "mismatch": 0, "max_diff": "5.0e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ4  đội Premier League đá đúng ngày tâm điểm, từng ô | 80 dòng, 0 lệch, chênh lớn nhất 5.0e-05 | bq_setpiece_pre_match.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ4", "check": "đội Premier League đá đúng ngày tâm điểm, từng ô", "reference": "bq_setpiece_pre_match.csv", "rows": 80, "mismatch": 0, "max_diff": "5.0e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ1,4 cả mùa: số đội-trận mỗi mức, tỉ lệ đúng, so với kỳ vọng | 6 dòng, 0 lệch, chênh lớn nhất 4.9e-05 | bq_levels.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ1,4", "check": "cả mùa: số đội-trận mỗi mức, tỉ lệ đúng, so với kỳ vọng", "reference": "bq_levels.csv", "rows": 6, "mismatch": 0, "max_diff": "4.9e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ2  tám vùng: cú sút, bốn giải | 8 dòng, 0 lệch, chênh lớn nhất 5.0e-05 | bq2_zone.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ2", "check": "tám vùng: cú sút, bốn giải", "reference": "bq2_zone.csv", "rows": 8, "mismatch": 0, "max_diff": "5.0e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ2  tám vùng: cú sút, trận khác | 8 dòng, 0 lệch, chênh lớn nhất 4.9e-05 | bq2_zone.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ2", "check": "tám vùng: cú sút, trận khác", "reference": "bq2_zone.csv", "rows": 8, "mismatch": 0, "max_diff": "4.9e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ2  tám vùng: xG, bốn giải | 8 dòng, 0 lệch, chênh lớn nhất 4.9e-05 | bq2_zone.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ2", "check": "tám vùng: xG, bốn giải", "reference": "bq2_zone.csv", "rows": 8, "mismatch": 0, "max_diff": "4.9e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ2  dải 0–30, 30–70, 70–80, hai tập | 6 dòng, 0 lệch, chênh lớn nhất 4.9e-04 | bq2_band.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ2", "check": "dải 0–30, 30–70, 70–80, hai tập", "reference": "bq2_band.csv", "rows": 6, "mismatch": 0, "max_diff": "4.9e-04", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ2  dải theo mét, cú sút và xG | 8 dòng, 0 lệch, chênh lớn nhất 5.0e-05 | bq2_metres.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ2", "check": "dải theo mét, cú sút và xG", "reference": "bq2_metres.csv", "rows": 8, "mismatch": 0, "max_diff": "5.0e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ2  trận tâm điểm | 8 dòng, 0 lệch | bq2_focus_actual.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ2", "check": "trận tâm điểm", "reference": "bq2_focus_actual.csv", "rows": 8, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ2  20 đội Premier League trước trận tâm điểm | 20 dòng, 0 lệch, chênh lớn nhất 5.0e-04 | bq2_pre_match.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ2", "check": "20 đội Premier League trước trận tâm điểm", "reference": "bq2_pre_match.csv", "rows": 20, "mismatch": 0, "max_diff": "5.0e-04", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ3  mức thường, Premier League từng trận | 330 dòng, 0 lệch, chênh lớn nhất 5.0e-06 | bq3_baseline_pl.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ3", "check": "mức thường, Premier League từng trận", "reference": "bq3_baseline_pl.csv", "rows": 330, "mismatch": 0, "max_diff": "5.0e-06", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ3  e của City ở trận tâm điểm | 1 dòng, 0 lệch | bq.md: −0,61296 -0.61296
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ3", "check": "e của City ở trận tâm điểm", "reference": "bq.md: −0,61296", "rows": 1, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": "-0.61296"}
+ĐẠT     BQ3  từng phút: 180 dòng, 164 chấm được (3754290: history) | 164 dòng, 0 lệch, chênh lớn nhất 4.8e-03 | bq3_focus_timeline.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ3", "check": "từng phút: 180 dòng, 164 chấm được (3754290: history)", "reference": "bq3_focus_timeline.csv", "rows": 164, "mismatch": 0, "max_diff": "4.8e-03", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ3  từng phút: 360 dòng, 328 chấm được (3754124: history; 3754290: history) | 328 dòng, 0 lệch, chênh lớn nhất 4.8e-03 | bq3_examples.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ3", "check": "từng phút: 360 dòng, 328 chấm được (3754124: history; 3754290: history)", "reference": "bq3_examples.csv", "rows": 328, "mismatch": 0, "max_diff": "4.8e-03", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ3  cả mùa: số phút mỗi tín hiệu | 4 dòng, 0 lệch | bq3_validation.csv mọi phút 110628; không báo 100030; vàng nhưng chưa đỏ 5623; đỏ 4975
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ3", "check": "cả mùa: số phút mỗi tín hiệu", "reference": "bq3_validation.csv", "rows": 4, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": "mọi phút 110628; không báo 100030; vàng nhưng chưa đỏ 5623; đỏ 4975"}
+ĐẠT     BQ5  đợt tấn công có cú sút | 1 dòng, 0 lệch | bq.md: 21.587 21587
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ5", "check": "đợt tấn công có cú sút", "reference": "bq.md: 21.587", "rows": 1, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": "21587"}
+ĐẠT     BQ5  hai trận ví dụ: mọi cầu thủ đủ điều kiện | 66 dòng, 0 lệch, chênh lớn nhất 5.0e-05 | bq5_pre_match.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ5", "check": "hai trận ví dụ: mọi cầu thủ đủ điều kiện", "reference": "bq5_pre_match.csv", "rows": 66, "mismatch": 0, "max_diff": "5.0e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ5  ba đầu mối trước 14 trận của City | 42 dòng, 0 lệch, chênh lớn nhất 5.0e-05 | bq5_city_fixtures.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ5", "check": "ba đầu mối trước 14 trận của City", "reference": "bq5_city_fixtures.csv", "rows": 42, "mismatch": 0, "max_diff": "5.0e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ5  ba tên trong pre_match_answer | 42 dòng, 0 lệch, chênh lớn nhất 4.8e-05 | bq5_city_fixtures.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ5", "check": "ba tên trong pre_match_answer", "reference": "bq5_city_fixtures.csv", "rows": 42, "mismatch": 0, "max_diff": "4.8e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ5  hai trận ví dụ: 15 khu nhận bóng mỗi người | 375 dòng, 0 lệch, chênh lớn nhất 5.0e-05 | bq5_pre_match_zones.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ5", "check": "hai trận ví dụ: 15 khu nhận bóng mỗi người", "reference": "bq5_pre_match_zones.csv", "rows": 375, "mismatch": 0, "max_diff": "5.0e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ5  khu lệch nhất của ba đầu mối, 14 trận | 42 dòng, 0 lệch, chênh lớn nhất 5.0e-05 | viz_zones.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ5", "check": "khu lệch nhất của ba đầu mối, 14 trận", "reference": "viz_zones.csv", "rows": 42, "mismatch": 0, "max_diff": "5.0e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ5  lưới nhận bóng và lưới người cùng vị trí, 14 trận | 3578 dòng, 0 lệch, chênh lớn nhất 5.0e-05 | viz_grid.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ5", "check": "lưới nhận bóng và lưới người cùng vị trí, 14 trận", "reference": "viz_grid.csv", "rows": 3578, "mismatch": 0, "max_diff": "5.0e-05", "status": "ĐẠT", "note": ""}
+ĐẠT     mọi  từng pha của hai đối thủ: id, giờ, toạ độ, ô, ghi chú, cú sút | 2763 dòng, 0 lệch, chênh lớn nhất 5.0e-04 | evidence_events.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "mọi", "check": "từng pha của hai đối thủ: id, giờ, toạ độ, ô, ghi chú, cú sút", "reference": "evidence_events.csv", "rows": 2763, "mismatch": 0, "max_diff": "5.0e-04", "status": "ĐẠT", "note": ""}
+ĐẠT     mọi  từ câu trả lời ra trận | 411 dòng, 0 lệch | evidence_matches.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "mọi", "check": "từ câu trả lời ra trận", "reference": "evidence_matches.csv", "rows": 411, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": ""}
+ĐẠT     BQ1,4,5 số pha mỗi trận mỗi ô, 14 đối thủ | 5880 dòng, 0 lệch | viz_evidence.csv 
+CHECK {"run_id": "20261227T125849Z-4b73468f", "bq": "BQ1,4,5", "check": "số pha mỗi trận mỗi ô, 14 đối thủ", "reference": "viz_evidence.csv", "rows": 5880, "mismatch": 0, "max_diff": "", "status": "ĐẠT", "note": ""}
+20261227T125849Z-4b73468f: 35 đạt, 0 trượt, 0 bỏ qua

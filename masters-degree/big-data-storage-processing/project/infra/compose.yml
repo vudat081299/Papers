@@ -87,6 +87,7 @@ services:
       - ../jobs:/app/jobs:ro
       - ../stream:/app/stream:ro
       - ../bench:/app/bench:ro
+      - ../results:/app/results:ro
       - ${STATSBOMB_DIR:?}:/raw/statsbomb:ro
       - ${SKILLCORNER_DIR:?}:/raw/skillcorner:ro
   kafka1: {<<: *kafka, hostname: kafka1, volumes: [k1:/var/lib/kafka/data], environment: {<<: *kenv, KAFKA_NODE_ID: 1, KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka1:9092"}}
@@ -109,7 +110,7 @@ services:
     profiles: [stream, serve]
     mem_limit: 384m
     ports: ["127.0.0.1:8501:8501"]
-    volumes: ["../dashboard:/app:ro"]
+    volumes: ["../dashboard:/app:ro", "../results:/results:ro"]
     command: streamlit run /app/app.py --server.headless true --browser.gatherUsageStats false
     healthcheck: {test: ["CMD-SHELL","python -c \"import urllib.request as u;u.urlopen('http://localhost:8501/_stcore/health')\""], interval: 10s, retries: 12}
 networks: {bd: {}}

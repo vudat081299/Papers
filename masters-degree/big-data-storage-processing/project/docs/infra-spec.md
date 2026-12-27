@@ -114,7 +114,7 @@ Mong đợi: `Hadoop 3.4.1`, Java `17`, `Python 3.10.12`, ba dòng `true`, `ok`.
 
 ### `cassandra/schema.cql`
 
-12 bảng, keyspace `football`, RF 3. `up.sh` tự nạp ở `stream`, `publish`, `serve`; chạy lại được.
+13 bảng, keyspace `football`, RF 3. `up.sh` tự nạp ở `stream`, `publish`, `serve`; chạy lại được.
 
 - Lô, khoá bắt đầu bằng `run_id`: `pre_match_answer`, `evidence_match`, `bq_evidence`, `player_grid`, `bq2_zone`, `bq3_minute_batch`. Thêm `current_run`.
 - Luồng, có TTL 7 ngày: `bq3_minute`, `live_evidence`, `match_totals`, `player_load`, `stream_progress`.
@@ -126,7 +126,7 @@ Mong đợi: `Hadoop 3.4.1`, Java `17`, `Python 3.10.12`, ba dòng `true`, `ok`.
 
 ### HDFS: chỗ của từng thứ
 
-- `/data/bronze/stream_events/`: master dataset của luồng, app `archive-events` ghi. Chưa có app thì chưa có thư mục.
+- `/data/bronze/stream_events/`: master dataset của luồng, app `archive-events` ghi. Chưa phát trận nào thì chưa có thư mục; job lô tự bỏ qua.
 - `/data/tmp/silver_rf1`: bản sao RF 1 của `silver/events` cho phép đo S1, chỉ tạo khi đo: `hdfs dfs -D dfs.replication=1 -cp /data/silver/events /data/tmp/silver_rf1`. Tốn 0,6 GB. `make -C infra clean-tmp` xoá.
 - `/data/spark-logs/`: event log của Spark. `/data/tmp/`: đồ tạm, lúc nào cũng xoá được.
 
@@ -147,7 +147,7 @@ infra/c.sh logs trino           # c.sh = docker compose với đúng profile đa
 | Profile | Giây để bật | RAM đỉnh đo được | Lúc đo |
 |---|---|---|---|
 | `batch` | 19 | 8,5 GiB | Silver events trên đủ dữ liệu |
-| `publish` | 241 (lần đầu tạo Cassandra) | 9,4 GiB | nạp 573.091 dòng vào Cassandra, cùng lúc một câu Trino lớn |
+| `publish` | 241 (lần đầu tạo Cassandra) | 9,5 GiB | trọn chuỗi Gold, đỉnh ở job BQ5 |
 | `stream` | 155 | 9,6 GiB | hai app luồng, bộ phát lại, thêm một job lô nhỏ |
 | `serve` | 156 | 3,8 GiB | không tải |
 
@@ -164,7 +164,7 @@ Phần lớn thời gian bật là chờ ba node Cassandra vào vòng lần lư�
 | YARN | `yarn node -list` | 3 `RUNNING`, tên `worker1` tới `worker3` |
 | Spark trên YARN | job Python trả tên máy và phiên bản | có worker, Python 3.10.12 |
 | Kafka | partition; ISR; ghi ở broker 2, đọc ở broker 3 | 6, 6, 1; đủ ba; `hi` |
-| Cassandra | `nodetool status`; số bảng; ghi, đọc `LOCAL_QUORUM` | 3 `UN`, ba rack; 12; `hi` |
+| Cassandra | `nodetool status`; số bảng; ghi, đọc `LOCAL_QUORUM` | 3 `UN`, ba rack; 13; `hi` |
 | Trino | catalog; đếm `lake.silver.events`; đọc Cassandra | `cassandra`, `lake`; 13.911.986 |
 | Dashboard | `/_stcore/health` | `ok` |
 
@@ -174,9 +174,9 @@ Trước lần kiểm Trino đầu tiên phải tạo bảng ngoài: `infra/trin
 
 ### 9.1. Tham số Spark
 
-- Lô: `jobs/submit.sh <job.py>`, client mode, `shuffle.partitions` 12, `memoryOverhead` 512 MB. Số executor, RAM executor, RAM driver lấy từ file `.env` của profile: `batch` 3 × 1.200 MB, 900 MB; `publish` 2 × 1.024 MB, 640 MB; `stream` 2 × 900 MB, 512 MB.
+- Lô: `jobs/submit.sh <job.py>`, client mode, `shuffle.partitions` 12, `memoryOverhead` 512 MB. Số executor, RAM executor, RAM driver lấy từ file `.env` của profile: `batch` 3 × 1.200 MB, 900 MB; `publish` 2 × 1.024 MB, 768 MB; `stream` 2 × 900 MB, 512 MB.
 - `serve` không có YARN. Việc lặt vặt thì `spark-submit --master 'local[1]' --driver-memory 512m`; dưới 450 MB Spark không chịu chạy.
-- Luồng: `stream/submit_stream.sh`, cluster mode, mỗi app một executor hai core 900 + 600 MB, `shuffle.partitions` 3, `maxAppAttempts` 4.
+- Luồng: `stream/submit_stream.sh`, cluster mode, mỗi app một executor hai core 900 + 600 MB (`archive-events`: một core 512 + 256 MB), `shuffle.partitions` 3, `maxAppAttempts` 4.
 - `spark.yarn.jars=local:…` nghĩa là jar có sẵn trong image của mọi worker. Khỏi chép 405 MB lên HDFS (1,2 GB ba bản).
 - `shuffle.partitions` mặc định 200 làm micro-batch chậm rõ trên máy 4 core.
 - Container `client` có `/app`, worker thì không. Job cluster mode phải gửi file phụ bằng `--py-files`; dữ liệu tĩnh để trên HDFS.
@@ -198,12 +198,20 @@ Trước lần kiểm Trino đầu tiên phải tạo bảng ngoài: `infra/trin
 
 Số giây của job Spark chưa gồm khoảng 15–20 giây khởi động. Cả chuỗi, tính cả khởi động: khoảng 18 phút.
 
-| Bước sau (chưa viết) | Việc |
-|---|---|
-| `gold_*.py` | BQ1, 2, 4, 5, mức thường và lịch sử BQ3, bằng chứng; ghi bằng `write_gold` |
-| `dq.py --stage gold` | đã có: D10, D11 |
-| `load_cassandra.py` | nạp bản mới, đếm lại; 4.800 dòng mỗi giây ở phép thử |
-| `publish.py` | đã có: cửa kiểm, con trỏ, dọn bản cũ, quay về |
+`make -C infra gold` chạy trong profile `publish`; `AS_OF=<ngày>` là mốc của `bq3_minute_batch`. Trọn chuỗi 535–579 giây.
+
+| Bước | Việc | Giây ghi và tính |
+|---|---|---|
+| `bq1`, `bq4` | câu trả lời trước trận cho 1.317 trận × hai đội × năm ô; bằng chứng | 20; 20 |
+| `bq2` | ghép Pass với Pressure bằng ô 5 giây, Shot bằng broadcast; `bq2_match`, `bq2_zone` | 34 |
+| `bq3` | mức thường `bq3_normal`, `bq3_minute_batch` | 29 |
+| `bq5` | phong độ, khu nhận bóng, ba tên, `player_grid`, `player_grid_ref` | 99 |
+| `evidence` | `evidence_match`: số pha mỗi trận mỗi ô | 10 |
+| `dq_gold` | D10, D11; chép kết quả kiểm Silver nếu Silver chưa đổi từ lần kiểm | 12 |
+| `publish` | cửa kiểm → nạp Cassandra, đếm lại (187) → partition Trino, đếm lại (7) → đổi con trỏ | 203 |
+| `check_gold` (chạy riêng) | so với mọi số ở `bq.md` và `results/eda` | 46 |
+| `d13` (chạy riêng, cần `REPLAY`, `MATCH`, `RUN_ID`) | luồng = lô | 9 |
+| `bq2_log` (chạy riêng) | event log của BQ2 → `bq2_stages.csv` | – |
 
 **Bước 1, Bronze.** Danh sách file phải có suy ra từ `matches/`, không từ những gì có trên đĩa: thiếu một file là dừng. Mỗi file: đọc byte, tính sha256, `json.loads`. Lỗi thì chép **nguyên byte** vào `/data/quarantine/<loại>/<file>`, ghi `error` vào `_manifest.jsonl`, đi tiếp. Mỗi tiến trình nén và đẩy thẳng qua ống vào `hdfs dfs -put`, không tốn đĩa tạm. Chạy lại mà nội dung không đổi thì bỏ qua.
 
@@ -241,7 +249,7 @@ Số giây của job Spark chưa gồm khoảng 15–20 giây khởi động. C�
 ```python
 from publish import new_run_id, write_gold, publish
 write_gold(spark, df, "ten_bang", rid)
-publish(spark, rid, ["ten_bang", …], before_flip=ham_nap_cassandra_va_dang_ky_trino)
+publish(spark, rid, ["ten_bang", …], before_flip=ham)   # ham(run_id, số dòng từng bảng): nạp, đăng ký, đếm; publish.py --serve đã có sẵn
 ```
 
 - Từ chối khi thiếu kết quả kiểm của `silver` hoặc `gold`, khi luật chặn TRƯỢT hoặc BỎ QUA, khi bảng thiếu hay rỗng.
@@ -260,7 +268,7 @@ publish(spark, rid, ["ten_bang", …], before_flip=ham_nap_cassandra_va_dang_ky_
 - `-files` phải đứng trước `-mapper`. Thư mục đích phải chưa có.
 - File bắt đầu bằng `_` (như `_manifest.jsonl`) được Hadoop và Spark tự bỏ qua.
 
-Nguyên mẫu đã chạy ở `stream/`; lệnh theo thứ tự ở `stream/README.md`.
+Lớp luồng: lệnh theo thứ tự ở `stream/README.md`.
 
 ### 9.4. Bộ phát lại: `stream/replay.py`
 
@@ -312,7 +320,7 @@ Sink Cassandra: `foreachBatch` → `df.foreachPartition(ghi)`. Trong `ghi`: mở
 
 `stream_progress` (`stream/progress.py`): driver đọc `query.recentProgress` mỗi 3 giây và ghi mọi batch chưa ghi. `lastProgress` bỏ sót batch ngắn. Lấy `numRowsDroppedByWatermark`, `numDroppedDuplicateRows` từ `stateOperators`.
 
-Còn thiếu so với `architecture.md`: app `archive-events` ghi `/data/bronze/stream_events`, và đọc mức thường theo con trỏ Gold.
+**App lưu trữ, `stream/archive_events.py`.** App riêng, checkpoint riêng, không có Python ở executor. Mỗi 60 giây ghi một file Parquet: `key`, `value` nguyên văn, `topic`, `partition`, `offset`, `kafka_time`. Không lọc, không khử trùng: việc ấy để job lô.
 
 ### 9.6. Job luồng tracking: `stream/speed_tracking.py`
 
@@ -339,6 +347,8 @@ Còn thiếu so với `architecture.md`: app `archive-events` ghi `/data/bronze/
 | `tail: cannot open …log` | log chưa kịp tạo | `entrypoint.sh` đã chờ |
 | Cả ba worker `UNHEALTHY` cùng lúc, mọi executor bị giết (mã 143, -100) giữa job, dù `df` báo mới dùng 82% | YARN tính phần trăm trên dung lượng ổ, gồm cả phần hệ điều hành để dành: ổ 252 GB còn 12,6 GB là đã "95%" | ngưỡng đặt 99%, thêm `min-free-space-per-disk-mb=4096`. Silver chạy lại tốn thêm hơn 4 GB tạm |
 | Job Spark lỗi ngay lúc khởi động ở profile `publish` | profile `publish` có NodeManager nhỏ | `submit.sh` lấy cỡ executor theo profile; đừng ghi cứng trong job |
+| Job BQ5 bị tắt giữa chừng, mã 137, ở profile `publish` | container `client` 1.024 MB không đủ cho driver | `CLIENT_MEM=1536m`, `DRIVER_MEM=768m` |
+| Event log một job lên tới 450 MB, driver phình theo | AQE ghi lại chuỗi kế hoạch dài mỗi lần đổi | `spark.sql.maxPlanStringLength=30000` trong `submit.sh` |
 | Bấm giờ thấy Silver chậm hơn nguyên mẫu (256 so với 154 giây) | thêm hai window (khử trùng, sửa Q01), nhiều cột hơn, một lần shuffle 2 GB | chấp nhận |
 | Thiếu lệnh trong container khi viết script | mọi lệnh HDFS chạy trong `client`, bằng người dùng `hadoop` | `./c.sh exec -T client …` |
 | Lỗi chứng chỉ khi tải, máy sau proxy | công cụ chưa tin CA của proxy | tải ở máy chủ, không tải trong container; đặt CA cho pip và curl |
@@ -352,8 +362,8 @@ Lệnh che lỗi như `2>/dev/null` từng giấu một lần nạp hỏng. Tron
 3. Chạy thử với bản nhỏ (`download.py --sample 50`, thư mục riêng) trước, rồi mới chạy đủ.
 4. `make -C infra batch`: Silver đủ 13.911.986 dòng, 12 luật đạt, 30 trên 30 mã khớp EDA. `make -C infra test`.
 5. `up P=publish`, `trino_sync.sh silver`, `check`.
-6. Viết Gold, chạy trọn chuỗi công bố.
-7. `up P=stream`, làm theo `stream/README.md`: 164 dòng BQ3 chấm được trên 180.
+6. `make -C infra gold`, `test-gate`; so với EDA: `RUN_ID=<mã> infra/run_batch.sh check_gold`.
+7. `up P=stream`, làm theo `stream/README.md`: 164 dòng BQ3 chấm được trên 180, D13 khớp 82 trên 82.
 8. `up P=serve`, dashboard. Rồi `test-matrix.md`.
 
 ## 12. Nếu có từ 3 máy thật

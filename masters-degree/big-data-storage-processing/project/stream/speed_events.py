@@ -1,6 +1,7 @@
 """Lớp luồng cho events: BQ3 theo phút, bằng chứng, tổng đối chiếu với lô, tin hỏng.
 
---baseline: CSV hoặc Parquet trên HDFS có match_id, home_id, away_id, e_home (đường chuyền mỗi phút, dương là đội khách lấn).
+Mức thường đọc một lần lúc khởi động từ gold/bq3_normal của bản --baseline-run-id (submit_stream.sh điền bản con trỏ đang chỉ).
+Suốt trận không đổi thước đo, kể cả khi lô công bố bản mới. --baseline: dùng CSV hoặc Parquet khác có match_id, home_id, away_id, e_home.
 """
 import argparse
 
@@ -23,15 +24,17 @@ def clock(col):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--baseline", required=True)
-    ap.add_argument("--baseline-run-id", default="eda")
+    ap.add_argument("--baseline")
+    ap.add_argument("--baseline-run-id", required=True)
     ap.add_argument("--checkpoint", required=True)
     ap.add_argument("--seconds", type=int, help="tự dừng sau số giây này; bỏ trống thì chạy mãi")
     a = ap.parse_args()
     s = SparkSession.builder.appName("speed-events").config("spark.sql.session.timeZone", "UTC").getOrCreate()
     s.sparkContext.setLogLevel("ERROR")
-    base = s.read.csv(a.baseline, header=True, inferSchema=True) if a.baseline.endswith(".csv") else s.read.parquet(a.baseline)
-    base = base.selectExpr("cast(match_id as long) match_id", "cast(home_id as int) home_id", "cast(away_id as int) away_id", "cast(e_home as double) e_home")
+    src = a.baseline or f"/data/gold/bq3_normal/run_id={a.baseline_run_id}"
+    base = s.read.csv(src, header=True, inferSchema=True) if src.endswith(".csv") else s.read.parquet(src)
+    base = base.selectExpr("cast(match_id as long) match_id", "cast(home_id as int) home_id", "cast(away_id as int) away_id", "cast(e_home as double) e_home").cache()  # 1.317 dòng: giữ trong RAM, khỏi đọc lại HDFS mỗi micro-batch
+    print("mức thường:", src, base.count(), "trận", flush=True)
 
     # không đặt maxOffsetsPerTrigger: partition tiến lệch nhau sẽ kéo watermark đi trước và làm mất tin
     raw = s.readStream.format("kafka").option("kafka.bootstrap.servers", KAFKA).option("subscribe", "match.events").option("startingOffsets", "earliest").load()

@@ -31,11 +31,18 @@ CREATE TABLE IF NOT EXISTS football.player_grid (
   PRIMARY KEY ((run_id, team_id, player_id), match_date, match_id, gx, gy))
   WITH CLUSTERING ORDER BY (match_date DESC, match_id DESC, gx ASC, gy ASC);
 
--- LÔ. Vùng ép BQ2, luật chung. zone 0..7; 10 = dải 0–30, 11 = dải 30–70. scope: 'bon_giai' | 'giai_khac'
+-- LÔ. BQ5, để so với player_grid: người CÙNG VỊ TRÍ ở đội khác nhận bóng ở đâu, trước ngày đấu. Một dòng mỗi (trận sắp đấu, đầu mối);
+-- cells là 96 tỉ trọng, ô [gx*8 + gy]. Để thành một list thay vì 96 dòng: luôn đọc cả lưới, không bao giờ đọc một ô
+CREATE TABLE IF NOT EXISTS football.player_grid_ref (
+  run_id text, match_id bigint, opponent_id int, player_id int, cells frozen<list<double>>,
+  PRIMARY KEY ((run_id, match_id, opponent_id), player_id));
+
+-- LÔ. Vùng ép BQ2, luật chung, trên 100 đường chuyền. zone 0..7; dải theo x: 10 = 0–30, 11 = 30–70, 12 = 0–20 (18 m đầu). scope: 'bon_giai' | 'giai_khac'
 CREATE TABLE IF NOT EXISTS football.bq2_zone (
   run_id text, scope text, zone int, n_pressed bigint, n_not bigint, benefit double, risk double,
   net double, ci_lo double, ci_hi double,
   PRIMARY KEY ((run_id), scope, zone));
+ALTER TABLE football.bq2_zone ADD IF NOT EXISTS (label text, benefit_xg double, risk_xg double, net_xg double, xg_ci_lo double, xg_ci_hi double);
 
 -- LÔ. BQ3 của các trận đã đá, cùng khoá với bq3_minute, không TTL. source: 'history' | 'stream_archive'
 CREATE TABLE IF NOT EXISTS football.bq3_minute_batch (

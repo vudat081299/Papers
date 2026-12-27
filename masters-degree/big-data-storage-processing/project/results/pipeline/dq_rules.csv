@@ -11,3 +11,17 @@ full,20261227T113000Z-4b73468f,D7,báo,ĐẠT,Dòng lệch sân quá 1 đơn v�
 full,20261227T113000Z-4b73468f,D8,chặn,ĐẠT,Dòng có trận lạ hoặc loại lạ,0,0 35 loại sự kiện
 full,20261227T113000Z-4b73468f,D9,báo,ĐẠT,Khung 360 không có sự kiện khớp (đã cách ly theo trận),"23840 khung, 7 trận","23840 khung, 7 trận 368297 dòng ở quarantine"
 full,20261227T113000Z-4b73468f,D12,báo,ĐẠT,Tracking đủ khung; khung rỗng được đếm,"1244814 khung, 303381 rỗng","1244814 khung, 303381 rỗng"
+gold_full,20261227T125849Z-4b73468f,D10,chặn,ĐẠT,Dòng trước trận dùng dữ liệu của tương lai,0,0 bq3_normal bq5_player_form bq5_player_zone player_grid_ref pre_match_answer
+gold_full,20261227T125849Z-4b73468f,D11,chặn,ĐẠT,Số dòng bằng chứng từng BQ,"{'BQ1': 35895, 'BQ2': 45335, 'BQ3': 316412, 'BQ4': 15475, 'BQ5': 252860}","{'BQ1': 35895, 'BQ2': 45335, 'BQ3': 316412, 'BQ4': 15475, 'BQ5': 252860}"
+gold_full,20261227T125849Z-4b73468f,D11,chặn,ĐẠT,BQ1: lượt vào vòng cấm theo năm làn,"[5163, 5184, 5307, 10068, 10173]","[5163, 5184, 5307, 10068, 10173]"
+gold_full,20261227T125849Z-4b73468f,D11,chặn,ĐẠT,BQ5: dòng có late = true,183241,183241
+gold_0206,20261227T131242Z-4b73468f,D10,chặn,ĐẠT,Dòng trước trận dùng dữ liệu của tương lai,0,0 bq3_normal bq5_player_form bq5_player_zone player_grid_ref pre_match_answer
+gold_0206,20261227T131242Z-4b73468f,D11,chặn,ĐẠT,Số dòng bằng chứng từng BQ,"{'BQ1': 35895, 'BQ2': 45335, 'BQ3': 316412, 'BQ4': 15475, 'BQ5': 252860}","{'BQ1': 35895, 'BQ2': 45335, 'BQ3': 316412, 'BQ4': 15475, 'BQ5': 252860}"
+gold_0206,20261227T131242Z-4b73468f,D11,chặn,ĐẠT,BQ1: lượt vào vòng cấm theo năm làn,"[5163, 5184, 5307, 10068, 10173]","[5163, 5184, 5307, 10068, 10173]"
+gold_0206,20261227T131242Z-4b73468f,D11,chặn,ĐẠT,BQ5: dòng có late = true,183241,183241
+gold_0207,20261227T133237Z-4b73468f,D10,chặn,ĐẠT,Dòng trước trận dùng dữ liệu của tương lai,0,0 bq3_normal bq5_player_form bq5_player_zone player_grid_ref pre_match_answer
+gold_0207,20261227T133237Z-4b73468f,D11,chặn,ĐẠT,Số dòng bằng chứng từng BQ,"{'BQ1': 35895, 'BQ2': 45335, 'BQ3': 316412, 'BQ4': 15475, 'BQ5': 252860}","{'BQ1': 35895, 'BQ2': 45335, 'BQ3': 316412, 'BQ4': 15475, 'BQ5': 252860}"
+gold_0207,20261227T133237Z-4b73468f,D11,chặn,ĐẠT,BQ1: lượt vào vòng cấm theo năm làn,"[5163, 5184, 5307, 10068, 10173]","[5163, 5184, 5307, 10068, 10173]"
+gold_0207,20261227T133237Z-4b73468f,D11,chặn,ĐẠT,BQ5: dòng có late = true,183241,183241
+gold_0207,20261227T133237Z-4b73468f,D13,báo,ĐẠT,"Đội-trận có tổng luồng khác lô (stream_events), phiên r1",0,0 2 đội-trận
+gold_0207,20261227T133237Z-4b73468f,D13,báo,ĐẠT,"BQ3 từng phút, luồng = lô, trận 3754290, phiên r1",82/82,82/82 lô lấy từ stream_archive

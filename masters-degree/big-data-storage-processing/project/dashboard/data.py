@@ -18,7 +18,9 @@ Hai nguồn trả về cùng một dạng:
 Quy ước của bản nạp Cassandra mà file này dựa vào (schema.cql; đổi thì sửa ở đây):
   pre_match_answer   BQ1, BQ4: một dòng mỗi ô, part là tên ô như trong results/eda. BQ5: ba dòng part = '<player_id>', label = tên người, share, se, n = số đợt;
                      khu nhận bóng của người ấy: part = '<player_id>:<khu>', is_answer = nên chặn khu ấy
-  bq_evidence        BQ5: part = '<player_id>:tham gia…' hoặc '<player_id>:nhận bóng: <khu>', chỉ lấy late = true
+                     label của BQ1, BQ4 nằm ở dòng rank 1: ba mức, hoặc 'Chưa đủ dữ liệu' (z rỗng, dưới 20 quả phạt góc) thì coi như không lệch
+  bq_evidence        BQ5: part = '<player_id>:tham gia…' hoặc '<player_id>:nhận bóng: <khu>', chỉ lấy late = true. BQ3: part = 'phút <n>', n từ 1 tới 90
+  player_grid_ref    một dòng mỗi (trận, đầu mối): cells là 96 tỉ trọng của người cùng vị trí ở đội khác, ô [gx*8 + gy]
   bq3_minute*.minute phút bắt đầu trong hiệp, 4..44; màn hình hiện minute + 1 (+45 ở hiệp hai)
 """
 import datetime as dt
@@ -248,7 +250,7 @@ class Cluster(Base):
                        "matches": int(((fx.date < day) & ((fx.home_id == opp) | (fx.away_id == opp))).sum()), "played": None}
         five = d[d.bq == "BQ5"]
         hubs = []
-        for h in five[~five.part.str.contains(":")].sort_values("rank").itertuples():
+        for h in five[~five.part.str.contains(":")].sort_values("share", ascending=False).itertuples():  # chọn ba người theo số đợt mỗi 90 phút; vẽ theo thanh dài
             z = five[five.part.str.startswith(f"{h.part}:") & five.is_answer]
             hubs.append({"id": int(h.player_id), "name": h.label, "share": h.share, "ci": 1.96 * (h.se or 0), "attacks": int(h.n), "matches": None,
                          "zone": zone_of(z.part.iloc[0].split(":", 1)[1].strip(), z.share.iloc[0], z.league_share.iloc[0]) if len(z) else None})
@@ -278,9 +280,13 @@ class Cluster(Base):
         if d.empty:
             return pd.DataFrame(columns=["x0", "y0", "n"]), None
         d = d.groupby(["gx", "gy"], as_index=False).n.sum()
-        return pd.DataFrame({"x0": d.gx * 10, "y0": d.gy * 10, "n": d.n}), None
+        r = self.q("SELECT cells FROM player_grid_ref WHERE run_id=? AND match_id=? AND opponent_id=? AND player_id=?", self.rid, mid, opp, pid)
+        # tỉ trọng của người cùng vị trí, quy về cùng số lần nhận để hai bản đồ chung thang màu
+        ref = None if r.empty else pd.DataFrame([(i // 8 * 10, i % 8 * 10, v * int(d.n.sum())) for i, v in enumerate(r.cells.iloc[0])], columns=["x0", "y0", "n"])
+        return pd.DataFrame({"x0": d.gx * 10, "y0": d.gy * 10, "n": d.n}), ref
 
     def live(self):
+        """Mỗi trận chỉ lấy từ một view: có ở bảng lô thì bỏ bảng luồng (docs/architecture.md mục 2.1)."""
         out = []
         try:
             for r in self.q("SELECT DISTINCT run_id, match_id FROM bq3_minute_batch").itertuples():
@@ -289,8 +295,8 @@ class Cluster(Base):
         except LookupError:  # luồng chạy được trước khi có Gold
             pass
         now = [{"match_id": int(r.match_id), "replay_id": r.replay_id, "label": self._title(r.match_id) + f" (đang phát, {r.replay_id})"}
-               for r in self.q("SELECT DISTINCT replay_id, match_id FROM bq3_minute").itertuples()]
-        return sorted(now, key=lambda x: x["replay_id"], reverse=True) + sorted(out, key=lambda x: x["label"])
+               for r in self.q("SELECT DISTINCT replay_id, match_id FROM bq3_minute").itertuples() if r.match_id not in {x["match_id"] for x in out}]
+        return sorted(now, key=lambda x: x["replay_id"], reverse=True) + sorted(out, key=lambda x: (x["match_id"] != 3754290, x["label"]))  # trận tâm điểm lên đầu
 
     def _title(self, mid):
         f = self.fixture(mid)
@@ -320,15 +326,22 @@ class Cluster(Base):
         return int(g.get(f.home_id, 0)), int(g.get(f.away_id, 0))
 
     def live_plays(self, s, minute):
-        if not s["replay_id"]:
-            return None
         per, end = (2, minute - 45) if minute > 45 else (1, minute)
-        d = self.q("SELECT minute, event_index, team_id, player, x, y, end_x, end_y FROM live_evidence WHERE replay_id=? AND match_id=? AND period=? AND minute>=? AND minute<?",
-                   s["replay_id"], s["match_id"], per, max(0, end - 15), end)
+        f = self.fixture(s["match_id"])
+        if s["replay_id"]:
+            d = self.q("SELECT minute, event_index, team_id, player, x, y, end_x, end_y FROM live_evidence WHERE replay_id=? AND match_id=? AND period=? AND minute>=? AND minute<?",
+                       s["replay_id"], s["match_id"], per, max(0, end - 15), end)
+            if len(d):
+                d["clock"] = [f"{absolute(per, m)}:00" for m in d.minute]
+        else:  # trận đã đá: bằng chứng BQ3 của lô, đọc đúng 15 phút × 2 đội
+            day = dt.date.fromisoformat(f.date)
+            parts = [f"phút {m}" for m in range(minute - min(end, 15) + 1, minute + 1)]
+            d = pd.concat([self.q("SELECT team_id, period, event_index, clock, player, x, y, end_x, end_y FROM bq_evidence WHERE run_id=? AND bq='BQ3' AND team_id=? AND part=? AND match_date=? AND match_id=?",
+                                  self.rid, int(o), p, day, s["match_id"]) for o in (f.home_id, f.away_id) for p in parts])
+            d = d.sort_values(["period", "event_index"]) if len(d) else d
         if d.empty:
             return None
-        d["clock"] = [f"{absolute(per, m)}:00" for m in d.minute]
-        d["ours"] = d.team_id == self.fixture(s["match_id"]).home_id
+        d["ours"] = d.team_id == f.home_id
         return d[["clock", "player", "ours", "x", "y", "end_x", "end_y"]]
 
     def health(self):

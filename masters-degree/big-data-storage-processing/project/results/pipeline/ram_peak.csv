@@ -3,3 +3,5 @@ batch,Silver events trên đủ dữ liệu,8.5,,,,,,,,
 publish,"nạp 573.091 dòng vào Cassandra bằng Spark (4.268 dòng/giây), cùng lúc một câu Trino ghép trên 13,9 triệu dòng",9.4,198,260,4359,502,,2578,1745,
 stream,"một trận events tốc độ 90, một trận tracking tốc độ 60, thêm một job lô nhỏ",9.6,213,262,5165,539,1152,2432,,77
 serve,không tải,3.8,177,,540,1,,2384,754,64
+publish,"trọn chuỗi Gold tới đổi con trỏ, đỉnh lúc job BQ5",9.5,,,,,,,,
+stream,"một trận events tốc độ 90, hai app speed-events và archive-events",7.7,,,,,,,,

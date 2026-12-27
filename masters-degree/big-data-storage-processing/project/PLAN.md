@@ -33,7 +33,6 @@ Mỗi câu chỉ dịch cán cân một chút, không câu nào tự quyết đ�
 ## 1. Kiến trúc
 
 Vì sao từng lựa chọn, và đã loại gì: `docs/architecture.md` mục 4. Cách dựng: `docs/infra-spec.md`.
-`infra-spec.md` chưa có profile `publish`, app `archive-events`, hai bảng mới và `NM_MEM_MB` 2560. Chỗ nào lệch thì theo `architecture.md`.
 
 ```mermaid
 flowchart LR
@@ -72,7 +71,7 @@ Lớp lô cộng lớp luồng gọi là kiến trúc Lambda (`docs/architecture
 - Sau trận, job lô tính lại từ tin thô ra `bq3_minute_batch`. Dashboard đọc bảng lô; chưa có thì đọc `bq3_minute` của luồng.
 - Job lô nhận `--as-of <ngày>`: chỉ ghi các trận trước ngày ấy. Diễn một vòng: `--as-of 2016-02-06` → phát trận 3754290 → `--as-of 2016-02-07`.
 
-**Trạng thái:** `archive-events`, `bq3_minute_batch`, profile `publish` mới là **thiết kế, chưa chạy lần nào**. Dashboard thật và job Gold BQ1, 2, 4, 5 cũng chưa kiểm (`docs/architecture.md` mục 3). Phải dựng và đo, đừng coi là đã đạt.
+**Trạng thái:** cả chuỗi Bronze → Silver → Gold → công bố → luồng → dashboard đã chạy trên đủ dữ liệu, số đo ở `README.md`. Còn lại: các phép đo ở `docs/test-matrix.md`.
 
 ## 2. Dữ liệu và giấy phép
 
@@ -199,7 +198,7 @@ Ma trận thử chạy khoảng 2 giờ máy (ước lượng; `docs/test-matrix
 | Cột chính | `match_id`, `event_id` (không trùng), `event_index` (thứ tự trong trận), `period`, `timestamp`, `team`, `x`, `y`, `end_x`, `end_y` | `docs/bq.md` mục "Quy ước chung"; tên cột thật do A công bố cùng Silver |
 | Topic | `match.events` (6 partition), `match.tracking` (6), `match.dlq` (1); key là `match_id` | `docs/infra-spec.md` mục 6, `topics.sh` |
 | Tin trong Kafka | `replay_id`, `match_id`, `event_time`, `e` (sự kiện gốc) hoặc khung tracking | `docs/infra-spec.md` mục 9.4 |
-| Bảng Cassandra | `current_run`, `pre_match_answer`, `evidence_match`, `bq_evidence`, `player_grid`, `bq3_minute`, `live_evidence`, `match_totals`, `player_load`, `stream_progress`, `bq2_zone`, `bq3_minute_batch` (12 bảng) | `docs/infra-spec.md` mục 6; DDL hai bảng cuối ở `docs/architecture.md` mục 4.6 |
+| Bảng Cassandra | `current_run`, `pre_match_answer`, `evidence_match`, `bq_evidence`, `player_grid`, `player_grid_ref`, `bq3_minute`, `live_evidence`, `match_totals`, `player_load`, `stream_progress`, `bq2_zone`, `bq3_minute_batch` (13 bảng) | `infra/cassandra/schema.cql` |
 | Bằng chứng | một dòng một sự kiện góp vào BQ: `bq, team, match_id, match_date, …, part, shot_xg`; BQ5 thêm `late` (màn hình lọc true) | `docs/bq.md` mục "Dẫn ngược về trận" |
 | Luật chất lượng | D1 tới D13; luật chặn trượt thì không đổi con trỏ | `docs/architecture.md` mục 6 |
 
@@ -211,7 +210,7 @@ Lệnh chạy từ `project/infra/`. `X` = `./c.sh exec -T`. Bảng đầy đủ
 |---|---|---|---|
 | Tải | `python3 -I infra/download.py` (từ `project/`) | events 3.961; lineups 3.961; matches 80; three-sixty 426 (1 hỏng); tracking 20 | cả nhóm |
 | Image | lệnh nghiệm thu ở mục 5 | Hadoop 3.4.1, Java 17, Python 3.10.12, `ok` | A |
-| Lô theo mốc | job lô với `--as-of <ngày>` | chỉ có trận trước ngày ấy trong `bq3_minute_batch` (chưa chạy) | A |
+| Lô theo mốc | job lô với `--as-of <ngày>` | chỉ có trận trước ngày ấy trong `bq3_minute_batch`. Đã đạt | A |
 | HDFS | `X client hdfs dfsadmin -report` | `Live datanodes (3)` | A |
 | HDFS sức khoẻ | `X client hdfs fsck /data` | `HEALTHY`, 0 block thiếu bản sao | A |
 | YARN | `X client yarn node -list` | 3 dòng `RUNNING` | A |
@@ -221,8 +220,8 @@ Lệnh chạy từ `project/infra/`. `X` = `./c.sh exec -T`. Bảng đầy đủ
 | Kafka | `kafka-topics.sh --describe` | 6, 6, 1 partition; `Isr` đủ ba | B |
 | Cassandra | `X cassandra1 nodetool status` | 3 dòng `UN`, ba rack | B |
 | Luồng BQ3 | phát `3754290`, so `results/eda/bq3_focus_timeline.csv` (180 dòng, 164 chấm được) | khớp 164/164; DLQ = số tin hỏng đã gửi | B |
-| Lưu trữ | đếm `event_id` trong `/data/bronze/stream_events` | bằng số đã gửi (chưa chạy) | B |
-| Luồng = lô (D13) | so hai bảng sau trận | `match_totals` 0 lệch; `bq3_minute` = `bq3_minute_batch`, 82/82 dòng nhìn từ đội nhà (chưa chạy) | B |
+| Lưu trữ | đếm dòng trong `/data/bronze/stream_events` | bằng số đã gửi. Đã đạt: 3.528 | B |
+| Luồng = lô (D13) | so hai bảng sau trận | `match_totals` 0 lệch; `bq3_minute` = `bq3_minute_batch`, 82/82 dòng nhìn từ đội nhà. Đã đạt | B |
 | Trino | `X trino trino --execute 'select count(*) from lake.silver.events'` | `13911986` | B |
 | Dashboard | `curl -s localhost:8501/_stcore/health` | `ok` | B |
 | BQ1 | lượt vào vòng cấm, năm làn | 10.068; 5.307; 5.184; 5.163; 10.173 | trưởng nhóm |

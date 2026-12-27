@@ -1,0 +1,3 @@
+APP application_1798376195843_0004
+METRIC {"step": "gold_pre_match_answer_BQ4", "seconds": 12.6, "rows_out": 13170, "files_out": 1, "out_mb": 0.46}
+METRIC {"step": "gold_bq_evidence_BQ4", "seconds": 8.0, "rows_out": 15475, "files_out": 1, "out_mb": 0.66}

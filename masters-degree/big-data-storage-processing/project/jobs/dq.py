@@ -1,7 +1,8 @@
 """Kiểm chất lượng D1–D13 (docs/architecture.md mục 6). Ghi gold/dq_result, thoát mã 2 nếu luật chặn trượt.
 
 submit.sh dq.py --run-id <mã> --stage silver                 D1–D9, D12: sau Silver
-submit.sh dq.py --run-id <mã> --stage gold                   D10, D11: sau khi ghi Gold, trước khi công bố
+submit.sh dq.py --run-id <mã> --stage gold                   D10, D11: sau khi ghi Gold, trước khi công bố. Chưa có kết quả silver của mã này
+                                                             thì chép từ lần kiểm mới nhất, với điều kiện Silver chưa đổi từ lúc ấy
 submit.sh dq.py --run-id <mã> --stage stream --replay r1 --match 3754290     D13: sau một phiên phát (profile stream)
 Thêm --counts để in lại các số Q01–Q30 của docs/eda.md từ Silver (dòng COUNT).
 
@@ -104,6 +105,22 @@ def silver_rules(s, h, r):
           f"{t.n} khung, {t.k} rỗng", f"{pin('tracking_frames', src)} khung, {pin('tracking_empty', '–')} rỗng")
 
 
+def inherit_silver(s, h, run_id):
+    """Nhiều bản Gold dùng chung một Silver đã kiểm. Chép kết quả D1–D9, D12 sang bản mới; Silver đổi sau lần kiểm ấy thì từ chối."""
+    dst = f"{GOLD}/dq_result/run_id={run_id}/stage=silver"
+    if h.exists(f"{dst}/_SUCCESS"):
+        return
+    runs = [(h.mtime(f"{GOLD}/dq_result/{d}/stage=silver/_SUCCESS"), d) for d in h.ls(f"{GOLD}/dq_result") if h.exists(f"{GOLD}/dq_result/{d}/stage=silver/_SUCCESS")]
+    if not runs:
+        sys.exit("chưa kiểm Silver lần nào: chạy dq.py --stage silver trước")
+    d = s.read.parquet(f"{GOLD}/dq_result/{max(runs)[1]}/stage=silver")
+    checked = d.selectExpr("unix_millis(min(checked_at))").first()[0]  # giờ kiểm thật, giữ nguyên qua các lần chép
+    if h.newest(SILVER) > checked:
+        sys.exit("Silver đã đổi sau lần kiểm gần nhất: chạy lại dq.py --stage silver")
+    d.coalesce(1).write.mode("overwrite").parquet(dst)
+    print(f"dùng lại kết quả kiểm Silver của {max(runs)[1]}", flush=True)
+
+
 def gold_rules(s, h, r, run_id):
     X, full, n, seen = expected(), is_full(s), 0, []
     for t in h.ls(GOLD):
@@ -113,7 +130,7 @@ def gold_rules(s, h, r, run_id):
         d = s.read.parquet(p)
         if "max_input_date" in d.columns:
             seen.append(t)
-            n += d.where("max_input_date>=match_date").count()
+            n += d.where("max_input_date is null or max_input_date>=match_date").count()
     r.add("D10", "Dòng trước trận dùng dữ liệu của tương lai", BLOCK, n == 0 if seen else None, n if seen else "chưa có bảng nào có max_input_date", 0, " ".join(seen))
     p = f"{GOLD}/bq_evidence/run_id={run_id}"
     if not h.exists(p):
@@ -131,28 +148,46 @@ def gold_rules(s, h, r, run_id):
         r.add("D11", "Số neo BQ khớp bq.md", BLOCK, bool(got), got, "bản nhỏ: chỉ kiểm có dòng")
 
 
-def stream_rules(s, r, replay, ids):
+def stream_rules(s, h, r, run_id, replay, ids):
+    """D13. Hai đường tính độc lập từ cùng một dòng tin: luồng (event_time, watermark, state) và lô (tin nguyên văn ở stream_events)."""
     from cassandra import ConsistencyLevel
     from cassandra.cluster import Cluster
     from cassandra.query import SimpleStatement
-    e = s.read.parquet(f"{SILVER}/events").where(F.col("match_id").isin(ids))
+
+    from gold_lib import archive
+    a = archive(s)
+    src = "Silver" if a is None else "stream_events"
+    e = (s.read.parquet(f"{SILVER}/events") if a is None else a).where(F.col("match_id").isin(ids))
     want = e.groupBy("match_id", "team_id").agg(
         F.count("*").alias("events"), F.count(F.expr("case when type_name='Pass' then 1 end")).alias("passes"),
         F.count(F.expr("case when type_name='Shot' then 1 end")).alias("shots"),
         F.count(F.expr("case when period<5 and ((type_name='Shot' and outcome='Goal') or type_name='Own Goal For') then 1 end")).alias("goals"),
         F.coalesce(F.sum("xg"), F.lit(0.0)).alias("xg")).collect()
     c = Cluster(["cassandra1", "cassandra2", "cassandra3"])
-    k, got, off = c.connect("football"), {}, []
-    q = SimpleStatement("select * from match_totals where replay_id=%s and match_id=%s", consistency_level=ConsistencyLevel.LOCAL_QUORUM)
+    k = c.connect("football")
+
+    def ask(q, *v):
+        return list(k.execute(SimpleStatement(q, consistency_level=ConsistencyLevel.LOCAL_QUORUM), v))
+    got, off = {}, []
     for i in ids:
-        got.update({(i, x.team_id): x for x in k.execute(q, (replay, i))})
-    c.shutdown()
+        got.update({(i, x.team_id): x for x in ask("select * from match_totals where replay_id=%s and match_id=%s", replay, i)})
     F4 = ("events", "passes", "shots", "goals")
     for w in want:
         g = got.get((w.match_id, w.team_id))
         if not (g and all(getattr(g, f) == w[f] for f in F4) and abs(g.xg - w.xg) <= 1e-9 * max(1.0, w.xg)):
             off.append(f"{w.match_id}/{w.team_id}: luồng {g and [getattr(g, f) for f in F4]} lô {[w[f] for f in F4]}")
-    r.add("D13", f"Đội-trận có tổng luồng khác lô, phiên {replay}", WARN, not off and len(want) == 2 * len(ids), len(off), 0, "; ".join(off[:3]) or f"{len(want)} đội-trận")
+    r.add("D13", f"Đội-trận có tổng luồng khác lô ({src}), phiên {replay}", WARN, not off and len(want) == 2 * len(ids), len(off), 0, "; ".join(off[:3]) or f"{len(want)} đội-trận")
+    for i in ids:
+        q = "select * from {} where {}=%s and match_id=%s"
+        x, y = ({(v.period, v.minute): v for v in ask(q.format(t, key), val, i)} for t, key, val in (("bq3_minute", "replay_id", replay), ("bq3_minute_batch", "run_id", run_id)))
+        if not y:
+            r.add("D13", f"BQ3 từng phút, luồng = lô, trận {i}", WARN, None, "bản lô chưa có trận này", len(x))
+            continue
+        near = lambda a, b: a is None and b is None or None not in (a, b) and abs(a - b) <= 1e-9 * max(1, abs(a))
+        same = [m for m in x if m in y and all(getattr(x[m], f) == getattr(y[m], f) for f in ("d5", "d15", "signal", "signal_side")) and all(near(getattr(x[m], f), getattr(y[m], f)) for f in ("e_home", "r5", "r15"))]
+        via = "/".join(sorted({v.source for v in y.values()}))
+        r.add("D13", f"BQ3 từng phút, luồng = lô, trận {i}, phiên {replay}", WARN, len(same) == len(x) == len(y) == 82, f"{len(same)}/{len(y)}", "82/82", f"lô lấy từ {via}")
+    c.shutdown()
 
 
 def eda_counts(s):
@@ -240,9 +275,10 @@ def main():
     if a.stage == "silver":
         silver_rules(s, h, r)
     elif a.stage == "gold":
+        inherit_silver(s, h, a.run_id)
         gold_rules(s, h, r, a.run_id)
     else:
-        stream_rules(s, r, a.replay, a.match)
+        stream_rules(s, h, r, a.run_id, a.replay, a.match)
     d = s.createDataFrame(r.rows, SCHEMA).withColumn("checked_at", F.current_timestamp())
     d.coalesce(1).write.mode("overwrite").parquet(f"{GOLD}/dq_result/run_id={a.run_id}/stage={a.stage}")
     fail = [x for x in r.rows if x[2] == BLOCK and x[3] == "TRƯỢT"]

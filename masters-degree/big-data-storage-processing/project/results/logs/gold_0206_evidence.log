@@ -1,0 +1,2 @@
+APP application_1798376195843_0019
+METRIC {"step": "gold_evidence_match", "seconds": 10.4, "rows_out": 132137, "files_out": 1, "out_mb": 1.31}

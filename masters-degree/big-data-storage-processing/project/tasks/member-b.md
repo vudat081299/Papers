@@ -31,13 +31,13 @@ Luật: tự dựng trước. Bí quá 2 giờ mới xem code, cụm trong repo 
 - [ ] Trước khi A giao mức thường: lấy `e` của trận tâm điểm từ `results/eda/bq3_baseline_pl.csv` (City −0,61296). Xong khi: đổi sang bảng của A vẫn khớp.
 - [ ] `live_evidence` và `match_totals`. Xong khi: tổng khớp số đếm của trận, 0 lệch.
 - [ ] Tin hỏng vào DLQ, bỏ tin trùng, chịu tin trễ 40 giây. Xong khi: DLQ = số tin hỏng đã gửi; bị bỏ vì trễ = 0.
-- [ ] App `archive-events` (**mới thiết kế, chưa chạy**): ghi nguyên văn mọi tin, kể cả hỏng và trùng, vào `/data/bronze/stream_events` (Parquet, trigger 60 giây), checkpoint riêng. Xong khi: số `event_id` trên HDFS = số đã gửi; A đọc được.
+- [ ] App `archive-events` (bản mẫu đã chạy: `stream/archive_events.py`): ghi nguyên văn mọi tin, kể cả hỏng và trùng, vào `/data/bronze/stream_events` (Parquet, trigger 60 giây), checkpoint riêng. Xong khi: số dòng trên HDFS = số tin đã gửi; A đọc được.
 - [ ] Xếp chỗ cho hai app trên YARN. Xong khi: `stream.env` đặt `NM_MEM_MB=2560` (`architecture` mục 7), cả hai app `RUNNING`.
 
 ## Tuần 3: phục vụ và chịu lỗi
 
 - [ ] `load_cassandra.py` nạp Gold, đếm lại. Xong khi: số dòng Cassandra = Gold; chạy lại không nhân đôi.
-- [ ] Thêm hai bảng `bq2_zone`, `bq3_minute_batch` vào `schema.cql`. Xong khi: `describe football` ra 12 bảng.
+- [ ] Các bảng `bq2_zone`, `bq3_minute_batch`, `player_grid_ref` trong `schema.cql`. Xong khi: `describe football` ra 13 bảng.
 - [ ] Sau trận, so D13 với A. Xong khi: `match_totals` 0 lệch; `bq3_minute` = `bq3_minute_batch`, 82/82 dòng.
 - [ ] Trino đọc HDFS và Cassandra. Xong khi: `count(*)` Silver = 13911986 và một câu ghép hai kho chạy được.
 - [ ] Nơi chạy dashboard (profile `serve`, khung của trưởng nhóm). Xong khi: `/_stcore/health` ra `ok`, màn hình BQ3 cập nhật theo phút.

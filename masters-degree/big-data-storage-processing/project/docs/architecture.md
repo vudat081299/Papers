@@ -67,7 +67,7 @@ Một BQ đi qua hệ thống:
 | BQ2 vùng ép | lô, shuffle lớn nhất | Spark, ghép Pass với Pressure và Shot | Cassandra `bq2_zone` (luật chung, không theo đối thủ) |
 | BQ3 thế trận | **cả hai lớp** | trận đang đá: Structured Streaming; trận đã đá: Spark; mức thường: Spark | Cassandra `bq3_minute_batch` nếu có trận ấy, không thì `bq3_minute` |
 | BQ4 phạt góc | lô | Spark | Cassandra `pre_match_answer` |
-| BQ5 đầu mối, bản đồ nhiệt | lô | Spark | Cassandra `pre_match_answer`, `player_grid` |
+| BQ5 đầu mối, bản đồ nhiệt | lô | Spark | Cassandra `pre_match_answer`, `player_grid`, `player_grid_ref` |
 | Bằng chứng, bấm ra trận và pha | lô; trận đang đá thì luồng | Spark | Cassandra `evidence_match` → `bq_evidence`, `live_evidence` |
 | Tải thử: tracking | luồng | Structured Streaming | Cassandra `player_load`; chỉ hiện tốc độ xử lý ở màn hình sức khoẻ |
 
@@ -87,7 +87,10 @@ Ba màn hình: **trước trận** (BQ1, 2, 4, 5), **trong trận** (BQ3, tỷ s
 - Diễn đủ một vòng: chạy lô với `--as-of 2016-02-06` → phát trận 3754290 → chạy lô với `--as-of 2016-02-07`. Lần thứ hai lấy trận ấy từ `stream_events`, không lấy từ file lịch sử. Dashboard tự chuyển sang bảng lô.
 - Đường lô tính lại từ tin nguyên văn: tự bỏ tin hỏng, tự khử trùng theo `event_id`, tự sửa Q01, dùng `period` và `timestamp` chứ không dùng `event_time`. Nhờ thế D13 so hai cách tính thật sự khác nhau.
 - Hai app có checkpoint và offset riêng. Tắt app này không đụng tới app kia.
-- App lưu trữ dùng sink file Parquet của Spark, trigger 60 giây, một file mỗi lần. Sau trận, job lô gộp lại, để không sinh bệnh file nhỏ.
+- App lưu trữ dùng sink file Parquet của Spark, trigger 60 giây, một file mỗi lần có tin. Trận tâm điểm ở tốc độ 90 ra 3 file. Đá thật thì khoảng 100 file mỗi trận: khi ấy phải thêm bước gộp, nay chưa có.
+- Lô chỉ lấy một trận từ `stream_events` khi đã thấy tin hết hiệp 2. Trận lưu dở thì vẫn lấy từ file lịch sử.
+- `bq3_minute_batch` chỉ có trận mà cả hai đội đã đá đủ 5 trận (1.317 trên 1.517), vì trước đó chưa có mức thường.
+- Mốc `as_of` chỉ cắt `bq3_minute_batch`. Các bảng trước trận không cần: mỗi dòng đã chỉ dùng trận có ngày nhỏ hơn ngày đấu.
 
 ## 3. Phiên bản và bằng chứng
 
@@ -119,7 +122,9 @@ Mọi dòng "đạt" là đã chạy thật trong container trên máy 4 core, 1
 
 `infra-spec.md` đã được thử lại từ đầu: trích mọi file ra thư mục trống, dựng image, bật ba profile, nạp, chạy Silver, MapReduce, BQ3, Trino. Tất cả đạt.
 
-**Chưa kiểm:** app `archive-events`, `bq3_minute_batch`, profile `publish`; dashboard thật (mới kiểm image, cổng sức khoẻ, kết nối Cassandra); Spark History Server; các job Gold cho BQ1, 2, 4, 5; chạy lại toàn bộ trên máy của người khác.
+Cả chuỗi đã chạy trên đủ dữ liệu: Gold năm BQ khớp EDA (`results/pipeline/gold_check.csv`), công bố trong profile `publish`, một vòng Lambda với trận 3754290, dashboard nối cụm (`results/pipeline/check_dashboard.txt`).
+
+**Chưa kiểm:** Spark History Server; chạy lại toàn bộ trên máy của người khác.
 
 ## 4. Quyết định
 
@@ -157,14 +162,15 @@ Bài là số bài trong trang bài giảng của môn.
 ### 4.3. Công bố Gold nguyên tử mà không cần Iceberg
 
 1. Ghi mọi bảng vào `gold/<bảng>/run_id=<mã>/`. Bản cũ còn nguyên.
-2. Đăng ký partition mới với Trino.
-3. Chạy các luật chất lượng. Trượt luật chặn thì dừng: con trỏ không đổi, người dùng vẫn thấy bản cũ.
-4. Nạp bản mới vào Cassandra (khoá có `run_id`), rồi kiểm số dòng.
+2. Chạy các luật chất lượng. Trượt luật chặn thì dừng: con trỏ không đổi, người dùng vẫn thấy bản cũ.
+3. Nạp bản mới vào Cassandra (khoá có `run_id`), rồi đọc lại và đếm từng partition.
+4. Đăng ký partition mới với Trino, rồi so số dòng Trino đếm với số dòng Gold.
 5. Ghi file con trỏ tạm, rồi `FileContext.rename(..., OVERWRITE)` đè lên `gold/_pointer/current.json`. Đây là một thao tác nguyên tử của NameNode, đổi cùng lúc mọi bảng.
 6. Đổi dòng `current_run` ở Cassandra.
 
 - Trino đọc qua view ghép với con trỏ. Đã kiểm: đổi con trỏ là view trả bản mới ngay.
-- **Bẫy đã gặp:** đổi con trỏ trước khi đăng ký partition thì view trả 0 dòng. Vì vậy bước 2 phải đứng trước bước 5.
+- **Bẫy đã gặp:** đổi con trỏ trước khi đăng ký partition thì view trả 0 dòng. Vì vậy bước 4 phải đứng trước bước 5.
+- Đã thử: làm hỏng một bản Gold thật (một dòng dùng dữ liệu tương lai, thiếu một pha bằng chứng). D10, D11 trượt, `publish.py` từ chối, con trỏ đứng yên (`make -C infra test-gate`).
 - `hdfs dfs -put -f` không nguyên tử: nó xoá rồi mới đổi tên. Đừng dùng cho con trỏ.
 - HDFS và Cassandra là hai con trỏ, nên có thể lệch nhau vài giây. Dashboard đọc `run_id` một lần cho mỗi lần mở trang.
 - Giữ 3 bản gần nhất.
@@ -239,7 +245,7 @@ Lý do: giới hạn làm các partition tiến không đều theo giờ trận,
 - Câu 1 chạy khi trận đang phát thì phải bật thêm Trino trong profile `stream` (khoảng 1 GiB) và tắt tải thử tracking. Chưa kiểm.
 - **Một node Trino không minh hoạ MPP.** Bài 4.6 dạy coordinator chia stage, task cho nhiều worker; ở đây một tiến trình làm cả hai vai. Đồ án chỉ dùng phần connector và phần SQL. Vẫn xem được cách cắt stage bằng `EXPLAIN (TYPE DISTRIBUTED)`.
 
-**Bảng Cassandra theo truy vấn** (DDL ở `infra-spec.md`; hai bảng mới ở dưới):
+**Bảng Cassandra theo truy vấn** (DDL đủ 13 bảng: `infra/cassandra/schema.cql`):
 
 | Người dùng bấm | Bảng | Partition key | Clustering |
 |---|---|---|---|
@@ -247,22 +253,14 @@ Lý do: giới hạn làm các partition tiến không đều theo giờ trận,
 | Bấm một ô → các trận góp nhiều nhất | `evidence_match` | `run_id, bq, team_id` | `part, match_date ↓, match_id` |
 | Bấm một trận → từng pha | `bq_evidence` | `run_id, bq, team_id` | `part, match_date ↓, match_id, period, event_index, event_id` |
 | Bản đồ nhiệt một cầu thủ | `player_grid` | `run_id, team_id, player_id` | `match_date ↓, match_id, gx, gy` |
+| Lưới của người cùng vị trí, cạnh bản đồ nhiệt | `player_grid_ref` | `run_id, match_id, opponent_id` | `player_id`; một dòng là 96 ô |
 | Vùng ép (BQ2), luật chung | `bq2_zone` | `run_id` | `scope, zone` |
 | Một trận đã đá, theo phút | `bq3_minute_batch` | `run_id, match_id` | `period ↓, minute ↓` |
 | Trận đang đá, theo phút | `bq3_minute` | `replay_id, match_id` | `period ↓, minute ↓` |
 | Bằng chứng của phút đang báo | `live_evidence` | `replay_id, match_id` | `period, minute, event_index, event_id` |
 
-```sql
-CREATE TABLE IF NOT EXISTS football.bq2_zone (
-  run_id text, scope text, zone int, n_pressed bigint, n_not bigint, benefit double, risk double,
-  net double, ci_lo double, ci_hi double,
-  PRIMARY KEY ((run_id), scope, zone));          -- scope: 'bon_giai' | 'giai_khac'; zone 0..7, thêm 10 = dải 0–30, 11 = dải 30–70
-CREATE TABLE IF NOT EXISTS football.bq3_minute_batch (
-  run_id text, match_id bigint, period int, minute int, home_id int, away_id int,
-  d5 int, d15 int, e_home double, r5 double, r15 double, signal text, signal_side text, source text,
-  PRIMARY KEY ((run_id, match_id), period, minute))
-  WITH CLUSTERING ORDER BY (period DESC, minute DESC); -- source: 'history' | 'stream_archive'
-```
+`bq2_zone.zone`: 0–7 là tám vùng; 10 = dải 0–30, 11 = 30–70, 12 = 0–20 (18 m gần khung thành). Có cả cột cú sút lẫn cột xG.
+`bq3_minute_batch.source`: `history` hoặc `stream_archive`.
 
 - `match_date` là cột clustering nên "chỉ các trận trước ngày D" là một lát cắt liền, không phải quét lọc.
 - Partition lớn nhất đo được ở phép thử nạp là 4,9 MB (mức nên tránh là 100 MB).
@@ -280,7 +278,7 @@ CREATE TABLE IF NOT EXISTS football.bq3_minute_batch (
 /data/bronze/stream_events/                      Parquet; key, value nguyên văn, partition, offset, giờ Kafka
 /data/bronze/<loại>/_manifest.jsonl             file gốc, sha256, số dòng, lỗi
 /data/quarantine/<loại>/<file gốc>              nguyên bản, chưa vá
-/data/silver/events/competition_id=NN/          Parquet zstd, 0,62 GB, 25 file
+/data/silver/events/competition_id=NN/          Parquet zstd, 0,63 GB, 30 file
 /data/silver/{freeze_frame,tracking,matches,players}/
 /data/gold/<bảng>/run_id=<mã>/
 /data/gold/_pointer/current.json                con trỏ, một dòng JSON
@@ -341,7 +339,7 @@ Cộng số thực song song cho kết quả lệch ở chữ số cuối. So xG
 
 ### RAM
 
-Bốn profile, mỗi lúc một profile. Cột "đo" là tổng `docker stats` cao nhất khi đang chạy việc thật. Profile `publish` và app lưu trữ **mới tính trên giấy**.
+Bốn profile, mỗi lúc một profile. Cột "đo" là tổng `docker stats` cao nhất khi đang chạy việc thật. Chi tiết: `results/pipeline/ram_peak.csv`.
 
 | Profile | Dùng khi |
 |---|---|
@@ -350,25 +348,26 @@ Bốn profile, mỗi lúc một profile. Cột "đo" là tổng `docker stats` c
 | `stream` | phát trận, BQ3, lưu trữ |
 | `serve` | xem dashboard trước trận, hỏi Trino |
 
-| Dịch vụ | Giới hạn | batch | publish (ước lượng) | stream | serve |
+| Dịch vụ | Giới hạn | batch | publish | stream | serve |
 |---|---|---|---|---|---|
 | NameNode | 640 MB | 0,2 GiB | 0,2 GiB | 0,2 GiB | 0,2 GiB |
 | ResourceManager | 640 MB | 0,3 | 0,3 | 0,3 | – |
-| 3 worker | 3.200 / 2.048 / 2.560 / 640 MB mỗi máy | phần còn lại | khoảng 4,5 | 1,8 + 1,4 + 1,3 | 0,6 |
-| client (driver hoặc bộ phát lại) | 1.536 / 1.024 / 768 / 768 MB | dưới 1,5 | khoảng 0,8 | 0,4 | 0 |
+| 3 worker | 3.200 / 2.048 / 2.560 / 640 MB mỗi máy | phần còn lại | 4,3 | 1,8 + 1,4 + 1,3 | 0,6 |
+| client (driver hoặc bộ phát lại) | 1.536 / 1.536 / 768 / 768 MB | dưới 1,5 | 0,5 | 0,4 | 0 |
 | 3 Kafka | 640 MB mỗi máy | – | – | 1,3 | – |
-| 3 Cassandra | 1.200 MB mỗi máy | – | 2,4 | 2,4 | 2,4 |
-| Trino | 2.560 MB | – | 1,0 | – | 1,0 |
+| 3 Cassandra | 1.200 MB mỗi máy | – | 2,5 | 2,4 | 2,4 |
+| Trino | 2.560 MB | – | 1,7 | – | 1,0 |
 | Dashboard | 384 MB | – | – | 0,1 | 0,1 |
-| **Tổng đo** | | **8,7 GiB** | **khoảng 9,5 GiB** | **8,9 GiB** | **4,1 GiB** |
-| Tổng giới hạn | | 12,1 GiB | 14,3 GiB | 15,3 GiB | 9,6 GiB |
+| **Tổng đo** | | **8,7 GiB** | **9,4 GiB** | **8,9 GiB** | **4,1 GiB** |
+| Tổng giới hạn | | 12,1 GiB | 14,8 GiB | 15,3 GiB | 9,6 GiB |
 
-- Đích là tổng đo không quá 13 GB: ba profile đã đo đều đạt. `publish` phải đo khi dựng.
-- Số đo của `stream` là hai app `speed-events` và `speed-tracking`, chưa có `archive-events`.
+- Đích là tổng đo không quá 13 GB: cả bốn profile đều đạt.
+- `publish`: 9,4 GiB lúc nạp Cassandra cùng một câu Trino lớn; chạy trọn chuỗi Gold thì đỉnh 9,5 GiB, ở job BQ5.
+- `stream`: số trong bảng là `speed-events` và `speed-tracking`. Hai app `speed-events` và `archive-events` thì đỉnh 7,7 GiB.
 - Tổng giới hạn của `publish` và `stream` vượt 13 GB nhưng vẫn dưới RAM của máy (15,7 GiB). Giới hạn là lưới an toàn, không phải mức dùng.
 - Không có swap: vượt giới hạn là container bị tắt. Đừng chạy EDA nặng cùng lúc với `batch`, `publish` hoặc `stream`.
 
-**`publish`, một worker:** `WORKER_MEM=2048m`, `NM_MEM_MB=1536`, `NM_VCORES=2`, client `1024m`. Spark client mode, driver 640 MB, 2 executor một core, mỗi executor 1.024 + 512 MB; worker còn lại chứa Application Master. Nếu BQ2 chật RAM thì tính Gold ở `batch`, rồi vào `publish` chỉ còn kiểm, nạp, đăng ký, đổi con trỏ.
+**`publish`, một worker:** `WORKER_MEM=2048m`, `NM_MEM_MB=1536`, `NM_VCORES=2`, client `1536m`. Spark client mode, driver 768 MB (640 MB trong container 1.024 MB thì job BQ5 bị tắt giữa chừng, mã 137), 2 executor một core, mỗi executor 1.024 + 512 MB; worker còn lại chứa Application Master.
 
 **`stream`, chỗ cho ba app:** nâng `NM_MEM_MB` từ 2.048 lên 2.560, giữ `WORKER_MEM`.
 
@@ -388,7 +387,7 @@ Còn trống 22 GB, đo sau khi đã có dữ liệu gốc và mọi image.
 |---|---|
 | Bronze | 4,9 GB (events 3,1; three-sixty 1,3; tracking 0,5) |
 | Silver | 3,3 GB (events 1,9; freeze_frame 0,8; tracking, bảng phụ khoảng 0,6, ước lượng) |
-| Gold, 3 bản gần nhất | khoảng 0,5 GB, ước lượng |
+| Gold, 3 bản gần nhất | 0,42 GB |
 | Checkpoint, log, thư mục tạm | 0,3 GB |
 | Kafka | trần 3,8 GB; dùng thật khoảng 0,6 GB |
 | Cassandra | 0,3 GB dữ liệu, thêm tới khoảng 1 GB commit log |
@@ -396,7 +395,7 @@ Còn trống 22 GB, đo sau khi đã có dữ liệu gốc và mọi image.
 | **Cộng, tính trần Kafka** | **khoảng 17 GB**, còn 5 GB |
 
 - Dựng xong image thì có thể xoá `apache/hadoop:3.4.1` để lấy lại chỗ.
-- YARN tự ngừng dùng ổ đĩa đầy trên 90%. Máy này đã gần mức ấy nên đặt 95%.
+- YARN tự ngừng dùng ổ đĩa đầy trên 90%, tính cả phần hệ điều hành để dành. Ngưỡng đặt 99%, kèm điều kiện còn trống ít nhất 4 GB.
 
 ### Cổng (chỉ mở ở 127.0.0.1)
 

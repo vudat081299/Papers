@@ -57,6 +57,18 @@ class Hdfs:
                 n, b = n + 1, b + f.getLen()
         return n, b
 
+    def mtime(self, p):
+        return self.fs.getFileStatus(self.path(p)).getModificationTime()
+
+    def newest(self, p):
+        """Giờ ghi (mili giây) của file dữ liệu mới nhất dưới p."""
+        it, t = self.fs.listFiles(self.path(p), True), 0
+        while it.hasNext():
+            f = it.next()
+            if "_tmp" not in str(f.getPath()):
+                t = max(t, f.getModificationTime())
+        return t
+
     def read_text(self, p):
         i = self.fs.open(self.path(p))
         try:

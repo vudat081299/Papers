@@ -1,0 +1,6 @@
+dùng lại kết quả kiểm Silver của run_id=20261227T131242Z-4b73468f
+D10  ĐẠT     chặn  Dòng trước trận dùng dữ liệu của tương lai | có 0 | mong đợi 0 bq3_normal bq5_player_form bq5_player_zone player_grid_ref pre_match_answer
+D11  ĐẠT     chặn  Số dòng bằng chứng từng BQ | có {'BQ1': 35895, 'BQ2': 45335, 'BQ3': 316412, 'BQ4': 15475, 'BQ5': 252860} | mong đợi {'BQ1': 35895, 'BQ2': 45335, 'BQ3': 316412, 'BQ4': 15475, 'BQ5': 252860} 
+D11  ĐẠT     chặn  BQ1: lượt vào vòng cấm theo năm làn | có [5163, 5184, 5307, 10068, 10173] | mong đợi [5163, 5184, 5307, 10068, 10173] 
+D11  ĐẠT     chặn  BQ5: dòng có late = true | có 183241 | mong đợi 183241 
+METRIC {"step": "dq_gold", "seconds": 12.6, "rows_out": 4, "rejected": 0, "reason": ""}

@@ -9,5 +9,6 @@ exec spark-submit --master yarn --deploy-mode client \
   --conf spark.sql.shuffle.partitions=12 \
   --conf spark.sql.files.maxPartitionBytes=33554432 \
   --conf spark.eventLog.enabled=true --conf spark.eventLog.dir=hdfs:///data/spark-logs --conf spark.eventLog.compress=false --conf spark.eventLog.rolling.enabled=false \
+  --conf spark.sql.maxPlanStringLength=30000 \
   --conf spark.yarn.jars='local:/opt/spark/jars/*' \
   "$@"

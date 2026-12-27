@@ -119,7 +119,7 @@ def before():
     card(cols[1], "Ép từ đâu?", "18 m gần khung thành họ", "Luật chung cho mọi đối thủ, không riêng đội này.", False)
     card(cols[2], "Đặt thêm người ở đâu khi chống phạt góc?", *decision(K, "BQ4", "quả", f"Đã xem {K['total']} quả: không vùng nào lệch đủ để đổi cách kèm."))
     zone = [h for h in H if h["zone"]]
-    card(cols[3], "Để mắt tới ai?", ", ".join(h["name"] for h in H), "Có khu nên chặn: " + ", ".join(h["name"] for h in zone) + "." if zone else "Không ai có khu riêng để chặn: kèm người, đừng canh khu.", bool(zone))
+    card(cols[3], "Để mắt tới ai?", ", ".join(h["name"] for h in H) or "Chưa đủ dữ liệu", "Có khu nên chặn: " + ", ".join(h["name"] for h in zone) + "." if zone else "Không ai có khu riêng để chặn: kèm người, đừng canh khu." if H else "Chưa ai đủ 5 trận và 450 phút.", bool(zone))
 
     st.divider()
     left, right = st.columns(2, gap="large")
@@ -139,31 +139,32 @@ def before():
                     st.write(f"{int(r.played)} trên {x['played']} {unit} đi qua {part_name(bq, x['top'])}.")
     st.caption("Đối thủ tấn công từ dưới lên. Mũi tên: phần của ô ấy. Vạch đứt: mức chung của giải. Chấm xanh: gợi ý xếp người của ta. Bấm một mũi tên để xem từng pha.")
 
-    st.divider()
-    left, right = st.columns(2, gap="large")
-    with left:
-        st.subheader("Ai có mặt trong các đợt tấn công của họ?", anchor=False)
-        ids = [h["id"] for h in H]
-        if st.session_state.get("who") not in ids:
-            st.session_state.who = ids[0]
-        who = st.segmented_control("Xem bản đồ của", ids, format_func=lambda i: next(h["name"] for h in H if h["id"] == i), key="who") or ids[0]
-        h = next(x for x in H if x["id"] == who)
-        st.plotly_chart(ch.hubs(C, H, who), width="stretch", config=PLOT, theme=None, key="hubs")
-        st.write(f"**Chặn {h['zone']['text']}:** {h['name']} nhận {ch.pct(h['zone']['share'])} số bóng ở đó, người cùng vị trí {ch.pct(h['zone']['base'])}." if h["zone"]
-                 else f"**Không có khu nào để chặn riêng:** {h['name']} nhận bóng ở nơi người cùng vị trí hay nhận.")
-        st.button(f"Xem {h['attacks']} đợt có {h['name']}", key="b-BQ5", on_click=lambda: ask(mid=mid, opp=opp, bq="BQ5", part=who, title=f"{name}: {h['name']}"))
-        st.caption("Thanh đầy là mọi đợt có cú sút của họ. Vạch mảnh là khoảng mà con số thật có thể nằm trong đó." + (" Khung cam: khu nên chặn." if h["zone"] else ""))
-    with right:
-        g, ref = S.grid(mid, opp, who)
-        top = max([g.n[g.x0 >= 40].max() if len(g) else 1] + ([ref.n.max()] if ref is not None else []))
-        maps = st.columns(2 if ref is not None else 1)
-        with maps[0]:
-            st.markdown(f"**{h['name']}** nhận bóng ở đâu")
-            st.plotly_chart(ch.heat(C, g, top, h["zone"] and h["zone"]["box"]), width="stretch", config=PLOT, theme=None, key="heat")
-        if ref is not None:
-            with maps[1]:
-                st.markdown("Người cùng vị trí ở đội khác")
-                st.plotly_chart(ch.heat(C, ref, top), width="stretch", config=PLOT, theme=None, key="heat2")
+    if H:  # đầu mùa có đội chưa ai đủ 5 trận và 450 phút
+        st.divider()
+        left, right = st.columns(2, gap="large")
+        with left:
+            st.subheader("Ai có mặt trong các đợt tấn công của họ?", anchor=False)
+            ids = [h["id"] for h in H]
+            if st.session_state.get("who") not in ids:
+                st.session_state.who = ids[0]
+            who = st.segmented_control("Xem bản đồ của", ids, format_func=lambda i: next(h["name"] for h in H if h["id"] == i), key="who") or ids[0]
+            h = next(x for x in H if x["id"] == who)
+            st.plotly_chart(ch.hubs(C, H, who), width="stretch", config=PLOT, theme=None, key="hubs")
+            st.write(f"**Chặn {h['zone']['text']}:** {h['name']} nhận {ch.pct(h['zone']['share'])} số bóng ở đó, người cùng vị trí {ch.pct(h['zone']['base'])}." if h["zone"]
+                     else f"**Không có khu nào để chặn riêng:** {h['name']} nhận bóng ở nơi người cùng vị trí hay nhận.")
+            st.button(f"Xem {h['attacks']} đợt có {h['name']}", key="b-BQ5", on_click=lambda: ask(mid=mid, opp=opp, bq="BQ5", part=who, title=f"{name}: {h['name']}"))
+            st.caption("Thanh đầy là mọi đợt có cú sút của họ. Vạch mảnh là khoảng mà con số thật có thể nằm trong đó." + (" Khung cam: khu nên chặn." if h["zone"] else ""))
+        with right:
+            g, ref = S.grid(mid, opp, who)
+            top = max([g.n[g.x0 >= 40].max() if len(g) else 1] + ([ref.n.max()] if ref is not None else []))
+            maps = st.columns(2 if ref is not None else 1)
+            with maps[0]:
+                st.markdown(f"**{h['name']}** nhận bóng ở đâu")
+                st.plotly_chart(ch.heat(C, g, top, h["zone"] and h["zone"]["box"]), width="stretch", config=PLOT, theme=None, key="heat")
+            if ref is not None:
+                with maps[1]:
+                    st.markdown("Người cùng vị trí ở đội khác")
+                    st.plotly_chart(ch.heat(C, ref, top), width="stretch", config=PLOT, theme=None, key="heat2")
 
     st.divider()
     left, right = st.columns([3, 2], gap="large")

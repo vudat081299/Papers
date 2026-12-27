@@ -47,7 +47,7 @@ dq("r2", "BỎ QUA")
 check("luật chặn bị bỏ qua", (attempt("r2"), current_run(s)), ("từ chối", "r1"))
 dq("r2", "ĐẠT")
 check("bảng thiếu", (attempt("r2", ["t", "khong_co"]), current_run(s)), ("từ chối", "r1"))
-check("bước nạp trước khi đổi con trỏ bị lỗi", (attempt("r2", hook=lambda r: 1 / 0), current_run(s)), ("hook lỗi", "r1"))
+check("bước nạp trước khi đổi con trỏ bị lỗi", (attempt("r2", hook=lambda r, n: 1 / 0), current_run(s)), ("hook lỗi", "r1"))
 for r in ("r2", "r3", "r4"):
     write_gold(s, t, "t", r)
     dq(r, "ĐẠT")
