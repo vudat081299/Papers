@@ -59,7 +59,7 @@ private struct SyncRow: View {
     }
 
     private var title: String {
-        item.session.startedDate?.formatted(date: .abbreviated, time: .shortened) ?? item.session.startedAt
+        item.session.startedDate?.formatted(.dateTime.day().month(.defaultDigits).hour().minute()) ?? item.session.startedAt
     }
 
     private var details: String {
@@ -73,7 +73,7 @@ private struct SyncRow: View {
         switch item.state {
         case .sending:
             ProgressView(value: Double(item.sentFiles), total: Double(max(1, item.totalFiles))) {
-                Text("Đang chờ gửi: đã xong \(item.sentFiles)/\(item.totalFiles) file")
+                Text("Đã gửi \(item.sentFiles)/\(item.totalFiles) file").fixedSize(horizontal: false, vertical: true)
             }
         case .waitingForAck:
             Label("Đã gửi, chờ iPhone xác nhận", systemImage: "clock")
