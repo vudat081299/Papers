@@ -5,11 +5,11 @@
 | Đầu ra | Ở đâu | Trạng thái |
 |---|---|---|
 | Trang web: tư duy, 14 hình tương tác, EDA | [Tennis Tracking](https://vudat081299.github.io/Papers/pages/tennis-tracking.html) | chạy, đã kiểm trên trình duyệt |
-| App iPhone (P1–P19) | `app/Phone/` | viết xong, **chưa build bằng Xcode, chưa chạy trên máy thật** |
-| App Watch (W1–W6) | `app/Watch/` | như trên |
-| Lõi tính toán Swift | `app/TennisCore/` | chạy, test đạt trên Linux |
+| App iPhone (P1–P19) | `app/Phone/` | build được bằng Xcode, test đạt trên iPhone giả lập, chưa mở từng màn hình; **chưa chạy trên iPhone thật** |
+| App Watch (W1–W6) | `app/Watch/` | build được bằng Xcode, chưa mở trên Watch giả lập; **chưa chạy trên Watch thật** |
+| Lõi tính toán Swift | `app/TennisCore/` | test đạt trên Linux và macOS |
 | Phân tích, EDA, báo cáo BQ1–BQ8, dạy model, xuất Core ML | `analysis/` | chạy từ đầu tới cuối |
-| Model loại cú | `app/Phone/Resources/StrokeClassifier.mlpackage`, 208 KB | dạy trên cú thật của 20 người; **chưa thử trên Apple Watch** |
+| Hai model loại cú: tay cầm vợt, tay kia | `app/Phone/Resources/`, mỗi file 208 KB | dạy trên cú thật của 20 người; **chưa thử trên Apple Watch** |
 | Spec, đáp án chung | `docs/SPEC.md`, `fixtures/` | xong |
 
 ## Model loại cú tốt tới đâu
@@ -68,13 +68,14 @@ Mọi việc chạy trên máy của bạn, không cần mạng, không gửi vi
 
 | Kiểm gì | Kết quả |
 |---|---|
-| Python: test tự động | 157 đạt, 1 bỏ qua (so Core ML với PyTorch, cần macOS) |
-| Lõi Swift: test trên Linux | 76 đạt |
-| Phần không có giao diện của app iPhone: test trên Linux, phần camera và WatchConnectivity là bản giả | 27 đạt |
-| Swift và Python viết riêng theo cùng spec, cùng ra đáp án trong `fixtures/` | khớp cả 10 file |
-| Hằng số hai bên | 68 cái khớp |
-| Hai app: kiểm kiểu toàn bộ file, thư viện Apple thay bằng bản khai báo giả | không còn lỗi |
-| Sinh project Xcode từ `project.yml` | được, đủ 99 file Swift và model, app Watch nằm trong app iPhone |
+| Python: test tự động | 163 đạt, 1 bỏ qua ở mỗi máy (Linux không chạy được Core ML, máy Mac thử không có ffmpeg) |
+| Lõi Swift, trên Linux và macOS | 85 đạt |
+| Phần không có giao diện của app iPhone, trên Linux, camera và WatchConnectivity là bản giả | 63 đạt |
+| Hai app build bằng Xcode 16.4 cho máy thật, không ký | được, không lỗi |
+| Test của app iPhone trên iPhone giả lập | 46 đạt, 1 bỏ qua; đo trước đợt sửa cuối |
+| Hai model Core ML trong app so với PyTorch | cùng đáp án trên 12 đoạn, mỗi model |
+| Swift và Python viết riêng theo cùng spec, cùng ra đáp án trong `fixtures/` | khớp cả 12 file |
+| Hằng số hai bên | 74 cái khớp |
 | Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy hết |
 | Trang web: 1280 và 390, sáng và tối, bấm mọi nút; số trong hình tính lại bằng `pages/tools/verify-tennis-tracking.py` | sạch |
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
@@ -84,7 +85,7 @@ Hai dòng cuối của bảng kiểm đường ống, không phải điểm củ
 
 ## Lỗi tìm ra khi soi lại, đã sửa
 
-Ba lượt soi độc lập: thống kê, hai app, và phần dạy model. Những lỗi đáng kể nhất:
+Soi từ nhiều góc: thống kê, dạy model, app iOS và Watch, sản phẩm, đầu tư. Những lỗi đáng kể nhất:
 
 | Lỗi | Hậu quả nếu để vậy |
 |---|---|
@@ -102,6 +103,13 @@ Ba lượt soi độc lập: thống kê, hai app, và phần dạy model. Nhữ
 | Cách chấm đầu tiên gộp cú cắt sẵn với cú thật | giấu mất chỗ yếu ở vô lê |
 | File model trùng tên với file Swift Xcode tự sinh | app không build được khi có model |
 | Khớp giờ hỏng thì giấu luôn mọi cú | không xem được buổi ấy |
+| Đeo Watch ở tay không cầm vợt thì mọi cú đều “chưa rõ” | app vô dụng với phần đông người có đồng hồ |
+| Tính lại “tôi hỏng khi nào” sau mỗi buổi | khoảng 20% người chơi thấy một kết luận sai |
+| Buổi chỉ ghi kết quả vài cú vẫn được tính | cú hỏng dễ nhớ hơn nên kết quả lệch |
+| Vô-lê gọi tên quá dễ | đếm gần gấp đôi số vô-lê thật |
+| Stop sớm, hoặc Stop trên tay rồi iPhone lại gọi Watch chạy tiếp | Watch ghi mãi, hoặc ghi ngoài ý người chơi |
+| Watch gửi thêm dữ liệu sau khi đã phân tích xong | phần cú sau bị bỏ qua mà không báo |
+| Phân tích lại bằng model khác thì cú đổi mã | mất nhãn và kết quả đã ghi |
 
 ## Chưa kiểm được
 
