@@ -280,7 +280,7 @@
        "deep": true,
        "summary": "Michelson and Morley (1887): the shift that was not there",
        "blocks": [
-        "Nếu ánh sáng truyền trong ether, Trái Đất bay qua ether sẽ làm tốc độ ánh sáng khứ hồi khác nhau theo hướng. Michelson và Morley cho giao thoa kế có cánh tay hiệu dụng 11 m nổi trên bể thuỷ ngân rồi xoay nó. Với tốc độ quỹ đạo của Trái Đất, vân giao thoa phải dịch khoảng **0.4 vân**. Họ đo được nhiều nhất cỡ **0.01 vân**.",
+        "Nếu ánh sáng truyền trong ether, Trái Đất bay qua ether sẽ làm tốc độ ánh sáng khứ hồi khác nhau theo hướng. Michelson và Morley cho giao thoa kế có cánh tay hiệu dụng 11 m nổi trên bể thuỷ ngân rồi xoay nó. Với tốc độ quỹ đạo của Trái Đất, vân giao thoa phải dịch khoảng **0.4 vân**. Họ đo được nhiều nhất **0.02 vân**, trung bình dưới 0.01.",
         "Thí nghiệm được lặp lại ngày càng chính xác. Tới năm 2015, hốc cộng hưởng vi sóng không thấy tốc độ ánh sáng lệch theo hướng ở mức một phần $10^{18}$."
        ]
       },
@@ -1188,7 +1188,7 @@
        "deep": true,
        "summary": "The equivalence principle",
        "blocks": [
-        "Trong một phòng nhỏ rơi tự do, các định luật vật lý y như khi không có hấp dẫn. Đó là [[equivalence-principle|nguyên lý tương đương]]. Nói cách khác, khối lượng quán tính và khối lượng hấp dẫn là một. Cân xoắn kiểm điều này tới một phần $10^{13}$, vệ tinh MICROSCOPE (2022) tới một phần $10^{15}$.",
+        "Trong một phòng nhỏ rơi tự do, các định luật vật lý y như khi không có hấp dẫn. Đó là [[equivalence-principle|nguyên lý tương đương]]. Muốn vậy, mọi vật phải rơi như nhau, tức khối lượng quán tính bằng khối lượng hấp dẫn. Cân xoắn kiểm điều này tới một phần $10^{13}$, vệ tinh MICROSCOPE (2022) tới một phần $10^{15}$.",
         "Chữ \"nhỏ\" rất quan trọng. Hai quả bóng thả cạnh nhau trong một thang máy lớn đang rơi sẽ trôi lại gần nhau, vì cả hai đều hướng về tâm Trái Đất. Phần còn lại không xoá được ấy là hiệu ứng thuỷ triều, và nó chính là độ cong."
        ]
       },
@@ -1369,7 +1369,7 @@
         2
        ]
       },
-      "Bỏ qua phần chênh này thì khoảng cách tới mỗi vệ tinh tính sai thêm chừng **11 km mỗi ngày**. Vì vậy đồng hồ vệ tinh được chỉnh chậm đi một chút từ dưới đất, để lên quỹ đạo nó chạy đúng nhịp.",
+      "Bỏ qua phần chênh này thì khoảng cách tới mỗi vệ tinh tính sai thêm khoảng **11.6 km mỗi ngày**. Vì vậy đồng hồ vệ tinh được chỉnh chậm đi một chút từ dưới đất, để lên quỹ đạo nó chạy đúng nhịp.",
       "Ở gần một [[black-hole|lỗ đen]], hiệu ứng không còn nhỏ. Lơ lửng cách bờ của nó một phần vạn bán kính, bạn sống một năm thì bên ngoài trôi qua một trăm năm.",
       {
        "type": "viz",

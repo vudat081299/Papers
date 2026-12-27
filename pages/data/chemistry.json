@@ -14,7 +14,7 @@
    "big": "Số proton quyết định electron, electron quyết định liên kết, liên kết quyết định hình dạng, và hình dạng quyết định tính chất.",
    "items": [
     "**Cấu trúc**: lớp electron ngoài cùng cho biết một nguyên tử liên kết với ai và kiểu gì.",
-    "**Biến đổi**: $\\Delta G$ nói phản ứng có được phép không, $E_a$ nói nhanh hay chậm, $K$ nói dừng ở đâu. Ba câu trả lời độc lập nhau.",
+    "**Biến đổi**: $\\Delta G$ nói phản ứng có được phép không, $E_a$ nói nhanh hay chậm, $K$ nói dừng ở đâu. $\\Delta G^\\circ$ và $K$ là cùng một thông tin; $E_a$ thì độc lập với cả hai.",
     "**Đếm**: mol nối số phân tử với số gam, nên mọi bài toán định lượng đều đi qua mol."
    ]
   },
@@ -790,7 +790,7 @@
      "title": "Forces between molecules",
      "toc": "Intermolecular forces",
      "blocks": [
-      "Đun sôi nước **không phá liên kết O–H**. Hơi nước vẫn là H₂O. Thứ bị phá là lực hút giữa các phân tử, yếu hơn khoảng một bậc.",
+      "Đun sôi nước **không phá liên kết O–H**. Hơi nước vẫn là H₂O. Thứ bị phá là lực hút giữa các phân tử, yếu hơn hơn hai mươi lần.",
       {
        "type": "table",
        "head": ["What you break in water", "Energy (kJ/mol)"],
@@ -1203,7 +1203,7 @@
        "legend": [["$b$", "nồng độ molan, mol/kg"], ["$K_b$, $K_f$", "với nước: 0.512 và 1.86 °C·kg/mol"], ["$i$", "số hạt mỗi đơn vị khi tan: đường 1, NaCl 2, CaCl₂ 3"]],
        "say": "Áp suất hơi giảm, điểm sôi tăng, điểm đông giảm, áp suất thẩm thấu tăng."
       },
-      "Cùng số mol, muối hạ điểm đông gần gấp đôi đường, vì mỗi NaCl cho hai hạt. Đó là một lý do người ta rắc muối lên đường băng.",
+      "Cùng số mol, muối hạ điểm đông gần gấp đôi đường, vì mỗi NaCl cho hai hạt. Đó là một lý do người ta rắc muối lên mặt đường đóng băng.",
       "Áp suất thẩm thấu: nước muối sinh lý 0.9% có 9 g NaCl mỗi lít, tức 0.154 M. Ở 37 °C, áp suất là 2 × 0.154 × 0.08206 × 310 ≈ 7.8 atm, gần bằng máu. Truyền nước cất vào tĩnh mạch thì hồng cầu hút nước tới vỡ. Rau ướp muối héo đi cũng vì nước bị kéo ra."
      ]
     },
@@ -1646,6 +1646,14 @@
         "**Mạnh** là phân ly hoàn toàn, do bản chất chất. **Đặc** là nhiều mol trên lít, do ta pha. Acid acetic băng (17.4 M) yếu mà rất đặc. HCl 0.0001 M mạnh mà rất loãng."
        ]
       },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Warning · Household acids and bleach",
+       "blocks": [
+        "Đừng trộn nước tẩy chlorine (NaOCl) với chất tẩy có acid: phản ứng sinh khí Cl₂. Trộn với ammonia thì sinh chloramine. Cả hai đều độc khi hít. Pha loãng acid thì **đổ acid vào nước**, từ từ; làm ngược lại, nhiệt toả ra có thể làm dung dịch sôi và bắn lên."
+       ]
+      },
       {"type": "h3", "tocSkip": true, "text": "Ka, pKa and buffers"},
       {
        "type": "formula",
@@ -1791,7 +1799,7 @@
        "title": "Build a galvanic cell",
        "goal": "Tính hiệu điện thế từ hai nửa phản ứng bất kỳ.",
        "caption": [
-        "Chọn hai điện cực. **Để ý:** nửa có E° cao hơn luôn bị khử (cathode), nên E° của pin không bao giờ âm. Cầu muối cho ion đi qua để hai cốc giữ trung hoà điện. Giá trị ở 25 °C, nồng độ 1 M."
+        "Chọn hai điện cực. **Để ý:** nửa có E° cao hơn luôn bị khử (cathode), nên E° của pin không bao giờ âm. Cầu muối cho ion đi qua để hai cốc giữ trung hoà điện. Giá trị ở 25 °C, nồng độ 1 M. Li, K, Ca, Na phản ứng ngay với nước, nên pin có các cực ấy chỉ tính được trên giấy, không dựng được trong nước."
        ],
        "alt": "Pin Daniell, Zn và Cu: E° = 0.34 − (−0.76) = 1.10 V, n = 2, ΔG° = −212 kJ/mol. Electron chạy qua dây từ Zn sang Cu.",
        "texts": {"flow": "Electron đi theo dây từ cực {a} sang cực {c}.", "same": "Hai điện cực giống nhau nên E° của pin bằng 0, không có dòng điện."}
@@ -2011,7 +2019,7 @@
         ["Ether", "C–O–C", "ether", "Khá trơ, dung môi tốt", "Diethyl ether, một trong những thuốc mê đầu tiên"],
         ["Aldehyde", "–CHO", "-al", "Dễ bị oxi hoá thành acid", "Formaldehyde, mùi quế"],
         ["Ketone", "C–CO–C", "-one", "Khó oxi hoá hơn aldehyde", "Acetone, fructose, testosterone"],
-        ["Carboxylic acid", "–COOH", "-oic acid", "Acid yếu, pKₐ 4–5", "Giấm, acid citric, acid lactic trong sữa chua"],
+        ["Carboxylic acid", "–COOH", "-oic acid", "Acid yếu, pKₐ khoảng 3–5", "Giấm, acid citric, acid lactic trong sữa chua"],
         ["Ester", "–COO–", "-oate", "Hay có mùi trái cây, thuỷ phân được", "Ethyl acetate, chất béo, sáp"],
         ["Amine", "–NH₂, –NHR, –NR₂", "-amine", "**Base yếu**, hay có mùi tanh", "Adrenaline, nicotine"],
         ["Amide", "–CONH–", "-amide", "Rất bền, phẳng", "**Liên kết peptide**, nylon"],
@@ -2780,7 +2788,7 @@
         ["Li⁺, Na⁺, K⁺…, NH₄⁺", "**Tan**", "Vài muối lithium tan ít: Li₂CO₃, Li₃PO₄, LiF"],
         ["NO₃⁻, CH₃COO⁻, ClO₃⁻", "**Tan**", "Mọi nitrate đều tan"],
         ["Cl⁻, Br⁻, I⁻", "Tan", "Trừ Ag⁺, Pb²⁺, Hg₂²⁺. Đây là cơ sở của phép thử AgNO₃."],
-        ["SO₄²⁻", "Tan", "Trừ Ba²⁺, Pb²⁺, Sr²⁺; CaSO₄ tan ít. BaSO₄ không tan nên uống được để chụp X-quang."],
+        ["SO₄²⁻", "Tan", "Trừ Ba²⁺, Pb²⁺, Sr²⁺; CaSO₄ tan ít. BaSO₄ không tan nên uống được để chụp X-quang, dù ion Ba²⁺ rất độc."],
         ["OH⁻", "**Không tan**", "Trừ dòng 1, Ba(OH)₂, Sr(OH)₂. Ca(OH)₂ tan ít (nước vôi trong)."],
         ["CO₃²⁻, PO₄³⁻, S²⁻, SO₃²⁻", "**Không tan**", "Trừ dòng 1. CaCO₃ tạo đá vôi, san hô, vỏ sò vì vậy."]
        ],

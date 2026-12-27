@@ -64,6 +64,7 @@ says('321 lần', round(math.sqrt(math.pi / 2 * 2**16)) == 321)
 says('$2^{48}$ khối, khoảng 4 PB', 2**48 * 16 == 4 * 2**50 and 2 * 48 - 128 == -32)
 says('$2^{16}$ khối, 512 KB', 2**16 * 8 == 512 * 2**10 and 2 * 16 - 64 == -32)
 says('quanh $2^{32}$ khối, 32 GB', 2**32 * 8 == 32 * 2**30)
+says('tối đa khoảng 64 GB', round((2**32 - 2) * 16 / 2**30) == 64)
 says('256 \\times 16 = 4096', 256 * 16 == 4096)
 
 # Padding oracle: dựng lại số câu hỏi không cần, chỉ kiểm cỡ

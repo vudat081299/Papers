@@ -28,6 +28,8 @@ has('ΔG° pin Daniell', -2 * F * 1.10 / 1000, '.0f', '−212')
 has('Áp suất thẩm thấu', 2 * .154 * .08206 * 310, '.1f', '7.8')
 has('Hiệu suất ATP', 32 * 30.5 / 2870 * 100, '.0f', '34')
 has('H₂ từ HCl', .02 * 22.4, '.3f', '0.448')
+if 463 / (40.7 / 2) < 20 or 'yếu hơn hơn hai mươi lần' not in TEXT:
+    bad.append('Liên kết O–H so với một liên kết hydro không còn hơn 20 lần')
 has('Tuổi C-14', 2 * 5730, ',.0f', '11,460')
 
 ka = 1.8e-5
