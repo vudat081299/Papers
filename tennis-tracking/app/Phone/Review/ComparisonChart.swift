@@ -19,6 +19,8 @@ struct ComparisonChart: View {
             }
         }
         .chartYScale(domain: .automatic(includesZero: false))
+        // Room for the first and the last date.
+        .chartXScale(range: .plotDimension(padding: 16))
         .chartXAxis { 
             AxisMarks(values: .automatic(desiredCount: 4)) { value in
                 AxisValueLabel { if let date = value.as(Date.self) { Text(Format.shortDay(date)) } }
