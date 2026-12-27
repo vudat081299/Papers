@@ -352,18 +352,19 @@ Bốn profile, mỗi lúc một profile. Cột "đo" là tổng `docker stats` c
 |---|---|---|---|---|---|
 | NameNode | 640 MB | 0,2 GiB | 0,2 GiB | 0,2 GiB | 0,2 GiB |
 | ResourceManager | 640 MB | 0,3 | 0,3 | 0,3 | – |
-| 3 worker | 3.200 / 2.048 / 2.560 / 640 MB mỗi máy | phần còn lại | 4,3 | 1,8 + 1,4 + 1,3 | 0,6 |
-| client (driver hoặc bộ phát lại) | 1.536 / 1.536 / 768 / 768 MB | dưới 1,5 | 0,5 | 0,4 | 0 |
-| 3 Kafka | 640 MB mỗi máy | – | – | 1,3 | – |
-| 3 Cassandra | 1.200 MB mỗi máy | – | 2,5 | 2,4 | 2,4 |
-| Trino | 2.560 MB | – | 1,7 | – | 1,0 |
+| 3 worker | 3.200 / 2.048 / 2.560 / 640 MB mỗi máy | phần còn lại | 4,3 | 5,0 | 0,5 |
+| client (driver hoặc bộ phát lại) | 1.536 / 1.536 / 768 / 768 MB | dưới 1,5 | 0,5 | 0,5 | 0 |
+| 3 Kafka | 640 MB mỗi máy | – | – | 1,1 | – |
+| 3 Cassandra | 1.200 MB mỗi máy | – | 2,5 | 2,4 | 2,3 |
+| Trino | 2.560 MB | – | 1,7 | – | 0,7 |
 | Dashboard | 384 MB | – | – | 0,1 | 0,1 |
-| **Tổng đo** | | **8,7 GiB** | **9,4 GiB** | **8,9 GiB** | **4,1 GiB** |
+| **Tổng đo** | | **8,5 GiB** | **9,4 GiB** | **9,6 GiB** | **3,8 GiB** |
 | Tổng giới hạn | | 12,1 GiB | 14,8 GiB | 15,3 GiB | 9,6 GiB |
 
 - Đích là tổng đo không quá 13 GB: cả bốn profile đều đạt.
 - `publish`: 9,4 GiB lúc nạp Cassandra cùng một câu Trino lớn; chạy trọn chuỗi Gold thì đỉnh 9,5 GiB, ở job BQ5.
-- `stream`: số trong bảng là `speed-events` và `speed-tracking`. Hai app `speed-events` và `archive-events` thì đỉnh 7,7 GiB.
+- `batch`: đo lúc Silver events trên đủ dữ liệu. `serve`: đo lúc không tải.
+- `stream`: số trong bảng là một trận events, một trận tracking, thêm một job lô nhỏ. Hai app `speed-events` và `archive-events` thì đỉnh 7,7 GiB.
 - Tổng giới hạn của `publish` và `stream` vượt 13 GB nhưng vẫn dưới RAM của máy (15,7 GiB). Giới hạn là lưới an toàn, không phải mức dùng.
 - Không có swap: vượt giới hạn là container bị tắt. Đừng chạy EDA nặng cùng lúc với `batch`, `publish` hoặc `stream`.
 

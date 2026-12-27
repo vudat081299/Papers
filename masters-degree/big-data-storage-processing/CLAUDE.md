@@ -1,8 +1,8 @@
 # `masters-degree/big-data-storage-processing/` — môn IT4043E
 
-- Mọi thứ của môn nằm trong thư mục này; mục lục ở `README.md`. Thêm tài liệu thì thêm một dòng ở đó.
-- `big-data-storage-processing.html`: ghi chép bài học. Các luật dưới đây là của trang này.
-- `project/`: đồ án nhóm (tài liệu, code, kết quả).
+- Mục lục ở `README.md`: thêm tài liệu thì thêm một dòng ở đó.
+- `project/`: đồ án nhóm. Bắt đầu ở `project/README.md`; phân công và hợp đồng giữa các phần ở `project/PLAN.md`.
+- Mọi mục dưới đây là luật của trang ghi chép, không áp cho `project/`.
 
 ## Trang ghi chép
 
@@ -14,8 +14,8 @@
 - Nút `#readBtn` "Đọc liền" (`aria-pressed`) mở mọi khối Chi tiết `details.deep`; đáp án `.quiz` vẫn gập để người đọc tự trả lời trước.
 - Trạng thái Đọc liền lưu ở `localStorage['bd-read-all']` (`'1'` = bật). Bật/tắt giữ nguyên chỗ đang đọc.
 - Máy ≤ 640px nút chỉ còn biểu tượng; thanh trên ở 320px không được tràn ngang.
-- Không có cổng riêng. Đo trang (server đang chạy ở gốc repo):
-  `node common/ui/tools/smoke.cjs masters-degree/big-data-storage-processing/big-data-storage-processing.html`.
+- Không có cổng riêng. Kiểm, từ gốc repo:
+  `node tools/check.cjs masters-degree/big-data-storage-processing/big-data-storage-processing.html`.
 
 ## Cấu trúc trang
 

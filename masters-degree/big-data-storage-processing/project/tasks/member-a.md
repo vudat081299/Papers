@@ -7,7 +7,7 @@ Lịch chung và hợp đồng: `../PLAN.md`. Đường dẫn `docs/` tính từ
 ## Đọc trước (theo thứ tự, khoảng 4 giờ)
 
 1. `PLAN.md`: 20 phút.
-2. `docs/bq.md`: quy ước chung, BQ4, BQ3 phần "Mức thường", mục cuối: 40 phút.
+2. `docs/bq.md`: "Cách đọc", BQ4, BQ3 phần "Mức thường", mục cuối: 40 phút.
 3. `docs/eda.md` mục 1, 2: 40 phút.
 4. `docs/architecture.md` mục 1–7: 60 phút.
 5. `docs/infra-spec.md` mục 1–8, 9.1–9.3, 10: 60 phút.

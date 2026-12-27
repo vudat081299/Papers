@@ -1,6 +1,6 @@
 # `llm-foundations/` — LLM Foundations
 
-Khoá *Hiểu LLM từ con số 0*: 10 chương đi từ dễ tới khó, từ một nơ-ron tới Transformer, Pre-training, Scaling Laws, RLHF,
+Khoá *Hiểu LLM từ con số 0*: 10 chương đi từ dễ tới khó, từ một neuron tới Transformer, Pre-training, Scaling Laws, RLHF,
 KV Cache, Quantization, MoE — dựa trên 10 bài báo nền tảng (1986 → 2022).
 
 Live: <https://vudat081299.github.io/Papers/llm-foundations/>
@@ -16,7 +16,7 @@ Live: <https://vudat081299.github.io/Papers/llm-foundations/>
 | `course.js` | danh sách chương (`window.COURSE`): một nguồn cho lộ trình, menu Chapters, Previous / Next |
 | `glossary.js` | thuật ngữ riêng của khoá (`window.GLOSSARY`), **sinh** từ `content/glossary.md` bằng `tools/build-glossary.cjs` |
 | `js/chNN-<viz>.js` | JS của một hình tương tác trong chương NN, một hình một file: logic + nhãn điều khiển |
-| `content/` | tư liệu, không phải chữ của trang: `outline.md` (dàn ý, thứ tự chương), `sources.md` (nguồn từng con số), `glossary.md` (thuật ngữ), `verify/` (bằng chứng đối chiếu) |
+| `content/` | tư liệu để viết và kiểm chương: `outline.md` (dàn ý, thứ tự chương), `sources.md` (nguồn từng con số), `glossary.md` (thuật ngữ, nguồn sinh `glossary.js`), `verify/` (bằng chứng đối chiếu) |
 | `tools/` | `build-glossary.cjs` (sinh `glossary.js`); `verify-numbers.py` (tính lại số của từng chương, phép tính ở `numbers/chNN.py`) |
 
 Luật riêng: [CLAUDE.md](CLAUDE.md). Việc dở: [HANDOFF.md](HANDOFF.md). Luật chung của repo: [`../CLAUDE.md`](../CLAUDE.md).

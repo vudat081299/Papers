@@ -28,4 +28,7 @@ Giao diện: `../common/ui/CLAUDE.md`. Ngôn ngữ, nội dung, content tách kh
 
 ## Địa chỉ cũ
 
-- `vudat081299.github.io/pages/english-from-the-ground-up.html` và `/translation-drill/` chuyển hướng về đây theo `id`. Đổi hoặc bỏ `id` của một mục thì sửa bảng ở file ấy.
+Hai trang cũ nằm ở repo `vudat081299.github.io`, chỉ còn chuyển hướng về đây:
+
+- `pages/english-from-the-ground-up.html`: theo bảng `MAP` từ `id` cũ sang mục mới. Đổi hoặc bỏ `id` của một mục thì sửa bảng ấy.
+- `translation-drill/`: về `sentences.html?mode=test`. Đừng đổi tên file và tham số này.

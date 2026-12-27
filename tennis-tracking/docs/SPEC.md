@@ -11,6 +11,7 @@ tennis-tracking/
   app/TennisCore/              Swift package thuần Foundation; chạy và test được trên Linux
   app/Watch/  app/Phone/       SwiftUI của từng app
   app/PhoneTests/              test của app iPhone: Cmd-U trong Xcode, Linux/run.sh trên Linux
+  app/PhoneUITests/            mở từng màn hình trên máy giả lập
   analysis/tennis_tracking/    package Python: đọc phiên, phân tích, EDA, dạy model, xuất Core ML
   analysis/tests/
   fixtures/*.json              đáp án chung do Python sinh; Swift phải ra cùng kết quả

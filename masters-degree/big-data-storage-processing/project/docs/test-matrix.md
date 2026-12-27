@@ -11,7 +11,7 @@ Ba bảng: chịu lỗi (F), phân mảnh (S), hiệu năng (M). Dựng cụm th
 - Viết giả thuyết trước khi chạy. Sai giả thuyết thì giữ nguyên và giải thích.
 - Đo thời gian của đúng phép tính, tách riêng khoảng 15–25 giây khởi động Spark.
 - Kết quả phải đúng rồi mới nói nhanh: mỗi phép đều có số đối chiếu.
-- Đầu ra: `results/bench/<mã>.csv` với cột `test, variant, rep, metric, value, unit, started_at`. Script: `bench/run_faults.sh`, `bench/run_perf.sh`.
+- Đầu ra: `results/bench/<mã>.csv` với cột `test, variant, rep, metric, value, unit, started_at`. Script `bench/run_faults.sh`, `bench/run_perf.sh`: chưa có, viết trước khi đo.
 - Cột "Đo thăm dò" là số chạy khi thiết kế, phần lớn **một lần**. Không dùng thay cho kết quả chính thức.
 
 Mọi số ở đây là của cụm mô phỏng trên 4 core. Chúng cho thấy xu hướng, không cho thấy tốc độ của cụm thật.

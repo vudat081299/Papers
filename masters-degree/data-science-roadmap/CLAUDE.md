@@ -6,6 +6,7 @@ Chỗ nào trang chỉ tạo nhận biết thì nói thẳng bằng nhãn `SCOPE
 
 ## 0a. Bắt đầu
 
+- Lệnh trong file này và `docs/` chạy từ thư mục này.
 - Mở phiên: `node tools/session.mjs` (phiên khác đang làm dở, nền local cũ, việc dở, cổng xanh hay đỏ).
 - `docs/editing.md`: đổi cái này phải đổi gì nữa, gõ ở đâu. `docs/writing.md`: viết cho người đọc hiểu.
 - `docs/design.md`: trông thế nào, nằm ở đâu. `docs/gates.md`: cổng canh gì, kêu thì sửa sao, thoát cửa.
@@ -66,12 +67,11 @@ node tools/gate.test.mjs            # test của bộ cổng
 node tools/audit.mjs                # riêng lịch học
 node tools/build-roadmap.mjs        # riêng roadmap.html; --stamp đóng dấu lại tóm tắt
 node tools/learn.mjs                # sổ học; --add, --sync, --write, --check
-node tools/viz-check.mjs            # hình có đọc được không; cần Chrome
+node tools/viz-check.mjs            # hình có đọc được không; cần Chrome, không nằm trong check.sh
 sh tools/check.sh                   # chạy tay trước mỗi commit
 ```
 
-- Commit có file của thư mục này thì chạy `tools/check.sh` trước, sau khi `git add`; không có gì tự chạy nó.
-- `viz-check.mjs` không nằm trong `check.sh` vì cần Chrome: chạy nó khi thêm hoặc sửa hình.
+- Commit có file của thư mục này thì chạy `tools/check.sh` trước, sau khi `git add`; lệnh commit không tự chạy nó.
 - Cổng không thấy layout: sửa giao diện thì mở trang bằng mắt (design.md §8).
 
 ## 4. Cổng tự động
@@ -109,7 +109,7 @@ mỗi bài có kết quả kiểm được; mạch chính sạch (§7); không �
   2. Đặt ở đâu trong chặng để thứ tự vẫn là bao quát → chi tiết, dễ → khó?
   3. Nó có làm bài nào phía trước thành dư không? Có thì gộp, hoặc hạ bài kia xuống `skim`.
   4. Nó có dùng khái niệm chưa được dạy ở vị trí đó không (§8)?
-- Xoá một bài: nói rõ mất gì; sửa mọi chỗ trỏ tới nó (`PAYOFF` "bài sau…", `WEEKS`, `DAYS`, `COMPS`, `PORTFOLIO`).
+- Xoá một bài: nói rõ mất gì, sửa mọi chỗ trỏ tới nó (danh sách: bảng đầu editing.md).
 - Xong: `node tools/gate.mjs --write`, commit `TOC.md` cùng HTML.
 
 ## 7. Mạch chính và mạch phụ
@@ -118,7 +118,8 @@ mỗi bài có kết quả kiểm được; mạch chính sạch (§7); không �
 - Phụ là thứ bỏ qua vẫn học được bài: popup `data-mathdef` là mặc định; ngăn phải `data-aside` chỉ khi phải đọc
   song song với mạch chính, như bảng so sánh công cụ `cmp-*`.
 - Cách thử: xoá khối khỏi mạch chính, người học vẫn làm được `ACCEPT` thì khối là phụ.
-- Ba tầng đọc là lớp phủ; `Notes` là tầng thứ tư, dock không phủ (design.md §0.5). Thêm tầng thứ năm thì ghi lý do.
+- Ba tầng đọc: mạch chính, popup, ngăn phải; hai tầng sau là lớp phủ. `Notes` là tầng thứ tư, dock không phủ
+  (design.md §0.5). Thêm tầng thứ năm thì ghi lý do.
 - Không `<details>` hay gập tại chỗ cho kiến thức (`G-NO-DETAILS`).
 - Mục thuộc mạch chính mà tiêu đề trông như nhánh phụ: `<!-- gate:main -->` ngay trước tiêu đề, kèm lý do.
 - Rút quá nhiều vào popup thì mạch chính rỗng, cũng là lỗi; trừ bài tra cứu `s-lookup`, `r-stack`.
@@ -137,23 +138,17 @@ mỗi bài có kết quả kiểm được; mạch chính sạch (§7); không �
 
 - Nói về gì: `<h1>` và đoạn đầu. Xong có gì: dải `.ds-obj` từ `PAYOFF[id][0]`. Ưu tiên: chip `Bắt buộc`,
   `Nên biết`, `Định vị là đủ` (`TREE.p`). Cần đến đâu: chip `14 ngày`, thời lượng, nhãn `SCOPE`.
-- `PAYOFF[id][0]` là kết quả cầm được, không phải chủ đề: "Mã hoá sin/cos, gõ được ở cả bốn mức từ notebook tới
-  Pipeline", không phải "Hiểu về feature engineering".
+- `PAYOFF[id][0]` là kết quả cầm được, không phải chủ đề (ví dụ: writing.md mục 6).
 - Câu đó lặp lại ở hộp kết bài là chủ ý: đầu bài là lời hứa, cuối bài là biên nhận.
 
 ## 10. Hình và khổ chữ
 
 - Visualize thứ visualize được, nhưng không thêm hình trang trí. `G-VIZ` chỉ liệt kê.
 - Hình chỉ rõ cái gì ánh xạ sang cái gì, có `.ds-viz__alt` chứa mọi thông tin của SVG; kéo được thì tốt hơn tĩnh.
-- Cả trang một mép phải (DS-013): cột nội dung bằng khổ chữ; chỉ bảng được tràn tới `--ds-wide`.
-- Mọi con số ở một khối `:root`. Nới trang là sửa `--ds-measure` và `--ds-fs` cùng lúc, và hỏi chủ trang trước
-  (DS-014). Token và số đo: design.md §0.3.
-- Cỡ chữ trong `#main` trỏ vào một bậc `--ds-t-*`, không px, `em`, `ch` rời; `em` chỉ cho thứ phụ thuộc ngữ cảnh
-  như code inline (design.md §0.2).
-- Không `vh`, `vw`, `dvh` trần; dùng `--ds-vh`, `--ds-vw` (design.md §0.4; `gate.test.mjs` canh).
-- Không `max-width` cứng (`G-MEASURE`). Chỉ được nới `line-height` của `p`, `li` (= 1,8) để bù dòng dài.
-- Px cứng chỉ ở lớp vỏ, ngoài `#main`; mọi ô trên thanh trên cao `--ds-navctl` (design.md §0.1).
-- Sửa phần tràn của bảng: đọc ba cái bẫy ở design.md §2 trước.
+- Cả trang một mép phải (DS-013): cột nội dung bằng khổ chữ; chỉ bảng được tràn tới `--ds-wide` (design.md §2).
+- Đổi khổ chữ, cỡ chữ (`--ds-measure`, `--ds-fs`): hỏi chủ trang trước (DS-014; design.md §0.3).
+- Không gõ cỡ chữ, `max-width`, `margin` dọc, `vh`/`vw` rời: trỏ vào token. Bậc nào dùng khi nào, chỗ nào được
+  ngoại lệ: design.md §0.1–0.7.
 
 ## 11. Thuật ngữ và ngôn ngữ
 
@@ -161,9 +156,8 @@ mỗi bài có kết quả kiểm được; mạch chính sạch (§7); không �
   (`s-intro` giữ bộ từ vựng tối thiểu).
 - Thuật ngữ không bắt buộc: bỏ; người học sẽ gặp lại thì nêu tên chính thức một lần để tra được.
 - Không đổi cách gọi giữa chừng. Đổi một từ ở lớp vỏ thì đổi luôn trong bài.
-- Thanh trên và chân trang nói tiếng Anh; thanh bên, panel, `<title>`, ô tìm kiếm nói tiếng Việt (DS-016).
-  Tên panel ghi chú là `Notes`, câu nói về nó dùng từ "ghi chú" (design.md §0.1).
-- `roadmap.html`: vùng tiếng Anh là thanh trên, hero, chân trang (DS-017); sửa ở `tools/build-roadmap.mjs`.
+- Tiếng Anh: thanh trên, chân trang, hero của `roadmap.html` (DS-016, DS-017). Lớp vỏ còn lại và bài: tiếng Việt.
+  Từng vùng gồm gì: design.md §0.1.
 - `khối lượng` nêu kèm tên tiếng Anh đúng một lần, ở trang chủ.
 - Viết tắt và khái niệm khó: giải thích tại chỗ, bằng `title=`, hoặc chip `data-math`; `r-glossary` không thay việc đó.
 
@@ -192,7 +186,4 @@ mỗi bài có kết quả kiểm được; mạch chính sạch (§7); không �
   chủ trang về hình của bài chưa học (DS-035).
 - Mục `## Sổ` là nguồn, chỉ thêm vào cuối, kể cả khi hạ mức. Khối `learn:summary` do `learn.mjs --write` sinh.
 - Nút `Notes` (phím `n`) ghi vào bộ nhớ trình duyệt và xuất đúng khuôn `## Sổ`; trang không tự ghi vào repo.
-- `--sync` lấy bản xuất mới nhất ở `~/Downloads`, Desktop, thư mục trang, gốc repo; chạy lại không sinh dòng
-  thừa. `session.mjs` báo khi còn bản xuất chưa nạp.
-- Tên file `learning-log-YYYY-MM-DD.md` là hợp đồng giữa `a.download` trong HTML và `PAT_EXPORT` của `learn.mjs`
-  (`gate.test.mjs` canh).
+- `session.mjs` báo khi còn bản xuất chưa nạp.
