@@ -1,0 +1,3156 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "id": "top",
+   "eyebrow": [
+    "Computer science",
+    "Explainer"
+   ],
+   "title": "Cryptography",
+   "vi": "Mật mã học: bốn loại kẻ địch, và công cụ chặn từng loại",
+   "lead": "Làm sao gửi một lệnh chuyển tiền qua đường dây mà kẻ địch đọc được, sửa được, và giả danh được cả hai đầu?",
+   "meta": {
+    "readtime": true,
+    "items": [
+     "{en|Based on Dan Boneh, Cryptography I, and Boneh & Shoup}"
+    ]
+   }
+  },
+  {
+   "type": "tldr",
+   "big": "Mật mã đổi câu hỏi “tin ai?” thành câu hỏi “bài toán nào còn khó?”. Phá được hệ thì cũng giải được một bài toán mà cả thế giới chưa giải nổi.",
+   "items": [
+    "**Bốn chặng theo sức kẻ địch:** nghe lén → sửa gói tin → nghe từ lúc hai bên chưa có khoá → đóng giả một trong hai bên.",
+    "**Mỗi công cụ trả lời ba câu:** gồm những thuật toán nào, thế nào là an toàn, dựa trên giả định nào.",
+    "**Hệ thật hiếm khi hỏng vì toán.** Nó hỏng vì lặp nonce, quên kiểm toàn vẹn, số ngẫu nhiên kém, hay một thông báo lỗi nói quá nhiều."
+   ]
+  },
+  {
+   "type": "mount",
+   "name": "index",
+   "label": "Sections by part",
+   "attrs": {
+    "style": "--k-index-reserve: 420px; --k-index-reserve-narrow: 900px"
+   }
+  },
+  {
+   "type": "part",
+   "id": "mo-dau",
+   "title": "The frame",
+   "desc": "Mật mã giải bài toán gì, mọi công cụ được dựng theo trình tự nào, và câu chuyện đi hết cả trang.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-why",
+     "title": "What cryptography is for",
+     "toc": "What it is for",
+     "blocks": [
+      "Bạn bấm “chuyển tiền”. Gói tin đi qua router nhà bạn, nhà mạng, vài chục thiết bị lạ rồi mới tới ngân hàng. Câu trả lời cũ cho “tin ai?” là tin nhà mạng, tin quản trị viên. Mật mã trả lời: **không cần tin ai trên đường đi**, miễn là một bài toán cụ thể còn khó.",
+      "Bốn niềm tin phổ biến dưới đây nghe hợp lý nhưng sai. Gỡ chúng trước thì phần sau dễ hơn nhiều.",
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Mã hoá rồi là an toàn\"",
+       "blocks": [
+        "Kẻ địch thật không chỉ muốn đọc, hắn còn muốn **sửa**. Với nhiều kiểu mã hoá, lật một bit của bản mã là lật đúng bit ấy của bản rõ: `CHUYEN 100000` thành `CHUYEN 900000` mà không cần đọc được gì. Bí mật và toàn vẹn là hai tính chất riêng, cần hai công cụ. Bạn sẽ tự làm việc này ở [Flipping bits](#s-flip)."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Giấu thuật toán thì khó phá hơn\"",
+       "blocks": [
+        "Thuật toán bí mật thì không ai soi hộ, nên lỗi nằm im tới khi kẻ địch tìm ra trước. **Nguyên tắc Kerckhoffs**: hệ phải an toàn cả khi kẻ địch biết toàn bộ thiết kế, chỉ khoá là bí mật. CSS của đĩa DVD, A5/1 của mạng GSM, MIFARE Classic của thẻ từ đều gãy sau khi bị dịch ngược."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Chưa ai phá được nghĩa là an toàn\"",
+       "blocks": [
+        "Câu ấy chỉ nói về những người đã thử và cách họ nghĩ ra. Mật mã hiện đại đòi hơn: viết ra **định nghĩa an toàn** (kẻ địch được làm gì, thế nào là thắng), rồi chứng minh rằng thắng được thì giải được một bài toán đã đứng vững hàng chục năm."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Khoá dài hơn thì an toàn hơn\"",
+       "blocks": [
+        "Đúng với tấn công thử từng khoá, nhưng hệ thống thật hầu như không hỏng ở đó. AES-256 lặp [[Nonce]] còn tệ hơn AES-128 dùng đúng. Độ dài khoá dễ đo nên hay được khoe; nó hiếm khi là mắt xích yếu nhất."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "limits-of-crypto",
+       "toc": "What cryptography cannot do",
+       "text": "What cryptography cannot do"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Không chữa mọi vấn đề bảo mật.** Nó bảo vệ dữ liệu trên đường truyền và lúc nằm yên. Nó không giúp khi máy chủ bị chiếm, khi có SQL injection, hay khi nhân viên bị lừa đưa mật khẩu.",
+        "**Không đáng tin khi cài sai.** Chứng minh nói về mô hình. Máy thật còn lộ qua thời gian chạy, điện năng, thông báo lỗi, cỡ gói tin.",
+        "**Không phải thứ nên tự phát minh.** Chỉ có nhiều năm phân tích công khai mới lọc được lỗi. Trang này giúp bạn chọn đúng và dùng đúng, không phải để tự viết."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-method",
+     "title": "Three questions for every tool",
+     "toc": "Three questions",
+     "blocks": [
+      "Với bất kỳ công cụ nào (mã hoá, MAC, chữ ký, trao khoá, bằng chứng không tiết lộ), người ta luôn làm ba bước theo đúng thứ tự.",
+      {
+       "type": "table",
+       "head": [
+        "Step",
+        "It answers",
+        "Example: symmetric encryption"
+       ],
+       "rows": [
+        [
+         "**1 · Syntax**",
+         "Gồm những thuật toán nào, mỗi cái nhận gì, trả gì? Điều kiện đúng đắn nào luôn phải giữ? Chưa nói gì tới an toàn.",
+         "Bộ ba sinh khoá $G$, mã hoá $E$, giải mã $D$. Đúng đắn: $D(k, E(k,m)) = m$."
+        ],
+        [
+         "**2 · Security definition**",
+         "Một trò chơi: kẻ địch được hỏi gì, thấy gì, thế nào là thắng? An toàn nghĩa là mọi kẻ địch chạy trong thời gian hợp lý chỉ hơn đoán mò một chút không đáng kể.",
+         "Kẻ địch chọn hai bản rõ dài bằng nhau, nhận bản mã của một trong hai, đoán là cái nào. Đoán bừa đã đúng 50%."
+        ],
+        [
+         "**3 · Reduction**",
+         "Nếu có kẻ địch thắng trò chơi, ta dùng hắn để giải một bài toán khó. Bài toán còn khó thì kẻ địch ấy không tồn tại.",
+         "Phá được chế độ CTR thì phân biệt được AES với một hoán vị ngẫu nhiên, việc chưa ai làm được sau 25 năm."
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "Bước 3 hay bị hiểu ngược. [[Reduction]] **không** chứng minh hệ là an toàn. Nó chỉ nói: hệ mới không yếu hơn bài toán cũ. Rủi ro được chuyển từ chỗ chưa ai soi (thiết kế của tôi) sang chỗ cả thế giới đã soi hàng chục năm (phân tích một số 2048 bit).",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "A hard problem",
+         "text": "Ta nhận một đề của bài toán khó, ví dụ một số $N$ cần phân tích."
+        },
+        {
+         "title": "Wrap it",
+         "text": "Gói đề ấy thành một lượt chơi mà kẻ địch không nhận ra."
+        },
+        {
+         "title": "The assumed attacker",
+         "text": "Hắn nói mình thắng được. Ta dùng hắn như một hộp đen."
+        },
+        {
+         "title": "Unwrap it",
+         "text": "Dịch câu trả lời của hắn thành lời giải cho đề ban đầu."
+        }
+       ],
+       "class": "k-flow--rows"
+      },
+      "Cả cỗ máy này giải được bài toán khó. Ta tin không ai làm được việc đó, nên ô “kẻ địch” cũng không tồn tại.",
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Ai mở được cái két này bằng tay không thì cũng mở được khoá của mọi ngân hàng. Chưa ai mở được ngân hàng, nên chưa ai mở được két.",
+        "**Chỗ ví von không khớp:** (1) “khó” chỉ là điều được tin, chưa ai chứng minh; (2) chứng minh chỉ đúng trong mô hình, còn máy thật có những cửa mà mô hình không vẽ; (3) quy dẫn có lỏng có chặt, quy dẫn lỏng thì phải dùng khoá dài hơn. Xem [What a proof promises](#s-limits)."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-thread",
+     "title": "One message, four attackers",
+     "toc": "One message",
+     "blocks": [
+      "Từ đây tới cuối, Alice gửi cho ngân hàng đúng một câu, 21 ký tự, mỗi ký tự một byte:",
+      {
+       "type": "code",
+       "lang": "text",
+       "text": "m = \"CHUYEN 100000 CHO BOB\""
+      },
+      "Mỗi chặng hỏi: lúc này kẻ địch làm được gì với $m$? Chặng nào cũng để lại một đòn chưa chặn được, và đòn ấy là lý do có chặng sau.",
+      {
+       "type": "table",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Part",
+        "The attacker can",
+        "Tools",
+        "Still open"
+       ],
+       "rows": [
+        [
+         "[**Secrecy**](#act1)",
+         "chỉ nghe lén",
+         "one-time pad, stream cipher, AES, chế độ CBC và CTR",
+         "hắn **sửa** được bản mã"
+        ],
+        [
+         "[**Integrity**](#act2)",
+         "sửa gói tin, gửi thử rồi nhìn phản ứng của máy chủ",
+         "MAC, hàm băm, HMAC, mã hoá có xác thực, KDF",
+         "khoá chung **ở đâu ra**?"
+        ],
+        [
+         "[**Strangers**](#act3)",
+         "nghe từ gói tin đầu tiên, cả lúc đang lập khoá",
+         "Diffie–Hellman, RSA, ElGamal, mã hoá lai",
+         "hắn **đóng giả** được cả hai bên"
+        ],
+        [
+         "[**Distrust**](#act4)",
+         "đóng giả; hai bên cũng không tin nhau",
+         "chữ ký, chứng chỉ, TLS 1.3, zero-knowledge, chia sẻ bí mật, hậu lượng tử",
+         "giả định có thể sai, cài đặt có thể lệch: [What a proof promises](#s-limits)"
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "act1",
+   "title": "Secrecy",
+   "desc": "Kẻ địch chỉ nghe lén. Mục tiêu: bản mã không cho hắn biết thêm điều gì.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-otp",
+     "title": "The one-time pad: perfect and impractical",
+     "toc": "One-time pad",
+     "blocks": [
+      "Có một cách mã hoá không thể phá, kể cả bằng máy tính nhanh vô hạn. Lấy một chuỗi bit **ngẫu nhiên thật, dài bằng thông điệp, chỉ dùng một lần**, rồi [[XOR]] nó với thông điệp.",
+      {
+       "type": "formula",
+       "label": "One-time pad",
+       "tex": [
+        "c = m \\oplus k",
+        "m = c \\oplus k"
+       ],
+       "legend": [
+        [
+         "$m$",
+         "bản rõ"
+        ],
+        [
+         "$k$",
+         "khoá, dài bằng $m$"
+        ],
+        [
+         "$c$",
+         "bản mã"
+        ]
+       ],
+       "say": "Đọc thành lời: XOR hai lần với cùng một khoá thì về chỗ cũ, vì $k \\oplus k = 0$."
+      },
+      {
+       "type": "data-figure",
+       "name": "crypto-xor",
+       "id": "lab-otp",
+       "label": "XOR rows",
+       "title": "A pad used once",
+       "data": {
+        "rows": [
+         {
+          "id": "m",
+          "label": "Message",
+          "text": "CHUYEN 100000 CHO BOB",
+          "editable": true
+         },
+         {
+          "id": "k",
+          "label": "Key",
+          "random": true
+         },
+         {
+          "id": "c",
+          "label": "Ciphertext",
+          "xor": [
+           "m",
+           "k"
+          ]
+         },
+         {
+          "id": "b",
+          "label": "Decrypted",
+          "xor": [
+           "c",
+           "k"
+          ]
+         }
+        ],
+        "hot": "c",
+        "at": 0
+       },
+       "caption": "Bấm **New key**: thông điệp không đổi mà bản mã khác hẳn. Bấm một cột để xem từng bit. **Để ý:** với bản mã này, *bất kỳ* câu 21 byte nào cũng khớp với đúng một khoá, là câu ấy XOR bản mã."
+      },
+      "Vì sao hoàn hảo: nếu $k$ ngẫu nhiên đều và độc lập với $m$ thì $m \\oplus k$ cũng ngẫu nhiên đều, dù $m$ là gì. Bản mã của “CHUYEN” và của “ZZZZZZ” có cùng phân bố. Kẻ địch không thiếu sức tính, hắn thiếu **thông tin**.",
+      {
+       "type": "h3",
+       "id": "two-time-pad",
+       "toc": "Pad used twice",
+       "text": "Use the pad twice and it collapses"
+      },
+      "Giờ dùng cùng một khoá cho hai thông điệp. XOR hai bản mã với nhau thì khoá triệt tiêu, còn lại hiệu của hai bản rõ: $c_1 \\oplus c_2 = m_1 \\oplus m_2$.",
+      {
+       "type": "data-figure",
+       "name": "crypto-xor",
+       "id": "lab-two-time",
+       "label": "XOR rows",
+       "title": "Two messages, one key",
+       "data": {
+        "rows": [
+         {
+          "id": "m1",
+          "label": "Message 1 (hidden)",
+          "text": "CHUYEN 100000 CHO BOB"
+         },
+         {
+          "id": "m2",
+          "label": "Message 2 (hidden)",
+          "text": "CHUYEN 250000 CHO EVE"
+         },
+         {
+          "id": "k",
+          "label": "Same key",
+          "random": true
+         },
+         {
+          "id": "c1",
+          "label": "Ciphertext 1",
+          "xor": [
+           "m1",
+           "k"
+          ]
+         },
+         {
+          "id": "c2",
+          "label": "Ciphertext 2",
+          "xor": [
+           "m2",
+           "k"
+          ]
+         },
+         {
+          "id": "d",
+          "label": "Key cancelled",
+          "xor": [
+           "c1",
+           "c2"
+          ]
+         },
+         {
+          "id": "g",
+          "label": "Guess of message 1",
+          "text": "CHUYEN 1",
+          "editable": true
+         },
+         {
+          "id": "r",
+          "label": "Then message 2 is",
+          "xor": [
+           "d",
+           "g"
+          ],
+          "overlap": true
+         }
+        ],
+        "hot": "r",
+        "show": "text",
+        "at": 7
+       },
+       "caption": "Kẻ địch chỉ có hai bản mã. Gõ tiếp phần đoán: `CHUYEN 100000 CHO BOB`. Đoán đúng câu này tới đâu thì đọc được câu kia tới đó. **Để ý:** bấm **New key** cũng không thay đổi gì, vì khoá đã biến mất khỏi phép tính."
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · It really happened",
+       "blocks": [
+        "Năm 1942 Liên Xô in trùng một số trang pad. Từ 1946, dự án **Venona** của Mỹ đọc được một phần điện tín nhờ các trang ấy. Hàng chục năm sau, **WEP** của Wi-Fi lặp lại lỗi này với IV chỉ 24 bit, và **MS-PPTP** dùng chung một dòng khoá cho cả chiều gửi lẫn chiều nhận."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Shannon's theorem: perfect secrecy needs a long key",
+       "blocks": [
+        "[[Perfect secrecy]]: với mọi cặp bản rõ $m_0, m_1$ cùng độ dài và mọi bản mã $c$, xác suất ra $c$ là như nhau, dù mã hoá $m_0$ hay $m_1$.",
+        "Shannon chứng minh điều đó bắt buộc $|K| \\ge |M|$: số khoá phải ít nhất bằng số thông điệp. Nếu ít hơn, sẽ có một bản rõ mà không khoá nào biến thành bản mã đang cầm. Kẻ địch loại được bản rõ ấy, tức là đã biết thêm một điều.",
+        "Muốn gửi 1 GB kiểu này thì phải trao tay trước 1 GB khoá. Đã trao tay an toàn được 1 GB thì gửi luôn dữ liệu. Phần còn lại của chặng này trả lời câu hỏi: bỏ chữ *hoàn hảo* để có khoá ngắn, được không?"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-prg",
+     "title": "Stream ciphers: stretch a short key",
+     "toc": "Stream ciphers",
+     "blocks": [
+      "Giữ công thức $c = m \\oplus k$, nhưng thay khoá dài bằng một **hạt giống ngắn được nong ra**: 128 hoặc 256 bit thành dòng khoá dài tuỳ ý. Hàm nong gọi là [[PRG]]. Đổi lại, hệ chỉ còn an toàn trước kẻ địch có sức tính hữu hạn.",
+      "Dòng khoá không ngẫu nhiên thật: hạt giống $s$ bit chỉ cho $2^s$ dòng. Yêu cầu được hạ xuống: **không thuật toán hiệu quả nào phân biệt được nó với ngẫu nhiên thật**.",
+      {
+       "type": "callout",
+       "kind": "danger",
+       "title": "Rule · One key and nonce, one message",
+       "blocks": [
+        "Cùng hạt giống luôn cho cùng dòng khoá, nên dùng lại là sập như hình trên. Các thiết kế mới nhận thêm một [[Nonce]]: dòng khoá là $G(k, \\text{nonce})$. Nonce không cần bí mật, gửi kèm bản mã, nhưng **không được lặp với cùng một khoá**."
+       ]
+      },
+      {
+       "type": "table",
+       "head": [
+        "Cipher",
+        "Seen in",
+        "Status"
+       ],
+       "rows": [
+        [
+         "**RC4**",
+         "SSL/TLS đời đầu, WEP",
+         "**Bỏ.** Byte thứ hai của dòng khoá bằng 0 với xác suất gấp đôi mức đáng có. Gom đủ bản mã của cùng một cookie thì khôi phục được nội dung. TLS cấm từ 2015."
+        ],
+        [
+         "**CSS**",
+         "đĩa DVD",
+         "**Vỡ.** Khoá 40 bit, hai thanh ghi LFSR; phá trong khoảng $2^{17}$ phép thử."
+        ],
+        [
+         "**A5/1, A5/2**",
+         "thoại GSM 2G",
+         "**Vỡ.** Thiết kế giữ kín, bị dịch ngược rồi phá bằng bảng tính sẵn."
+        ],
+        [
+         "**ChaCha20**",
+         "TLS, WireGuard, SSH",
+         "**Đang dùng.** Nhận khoá, nonce, số thứ tự khối, nên tính song song được. Nhanh hơn AES trên máy không có lệnh AES phần cứng."
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "How “indistinguishable” is defined",
+       "blocks": [
+        "Một **phép thử** $A$ là chương trình bất kỳ nhận chuỗi $n$ bit và in ra 0 hoặc 1. Ví dụ: đếm số bit 1 rồi báo 1 nếu xấp xỉ $n/2$.",
+        {
+         "type": "formula",
+         "label": "Advantage of a test",
+         "tex": "\\mathrm{Adv}(A) = \\bigl|\\Pr[A(G(k)) = 1] - \\Pr[A(r) = 1]\\bigr|",
+         "legend": [
+          [
+           "$k$",
+           "hạt giống ngẫu nhiên"
+          ],
+          [
+           "$r$",
+           "chuỗi $n$ bit ngẫu nhiên thật"
+          ]
+         ],
+         "say": "Đọc thành lời: phép thử trả lời khác nhau bao nhiêu giữa dòng khoá và ngẫu nhiên thật."
+        },
+        "$G$ an toàn nếu **mọi** phép thử hiệu quả đều có lợi thế không đáng kể, cỡ $2^{-80}$ trở xuống. Đây là điểm khác với “đã qua bộ kiểm ngẫu nhiên”: bộ kiểm chỉ là vài phép thử, định nghĩa này nói về tất cả.",
+        "Cách nói tương đương (Yao): xem $i$ bit đầu cũng không đoán được bit thứ $i+1$ tốt hơn tung đồng xu. Vì vậy thanh ghi dịch tuyến tính (LFSR) đứng một mình không dùng được: vài chục bit đầu là đủ để giải hệ phương trình tuyến tính ra trạng thái."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "[[PRG]] như một máy xúc xắc cơ khí: nhìn thì loạn, thật ra chỉ có một cần khởi động.",
+        "**Chỗ ví von không khớp:** biết cơ cấu máy xúc xắc là tính ra kết quả; còn với PRG tốt, đọc hết mã nguồn vẫn không tính ra, vì cái thiếu là hạt giống. Khi hạt giống đoán được, ví như thiết bị vừa khởi động chưa đủ [[Entropy]], mọi thứ dựng trên nó hỏng theo."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-sem",
+     "title": "What “reveals nothing” means",
+     "toc": "Semantic security",
+     "blocks": [
+      "Liệt kê những thứ kẻ địch không được biết thì không bao giờ đủ. Mật mã hiện đại gói tất cả vào một trò chơi.",
+      {
+       "type": "stepper",
+       "id": "game-steps",
+       "label": "The semantic security game",
+       "steps": [
+        {
+         "title": "1 · The attacker chooses",
+         "text": "Hắn tự chọn hai bản rõ $m_0$ và $m_1$ **dài bằng nhau**, kể cả hai câu chỉ khác một ký tự."
+        },
+        {
+         "title": "2 · A coin is tossed",
+         "text": "Người thách đấu tung đồng xu $b \\in \\{0, 1\\}$, sinh khoá mới, gửi lại $c = E(k, m_b)$."
+        },
+        {
+         "title": "3 · The attacker guesses",
+         "text": "Hắn đoán $b$. Đoán bừa đã đúng 50%, nên điều cần đo là hắn hơn 50% bao nhiêu. An toàn nghĩa là phần hơn ấy không đáng kể."
+        }
+       ]
+      },
+      "Định nghĩa này gọi là [[Semantic security]]. Nó bao trùm mọi mục tiêu nhỏ hơn. Giả sử kẻ địch chỉ biết đoán *số tiền chẵn hay lẻ*: hắn chọn $m_0$ có số chẵn, $m_1$ có số lẻ, và thắng. Vậy không thắng được trò chơi thì không suy ra được **bất cứ điều gì** về bản rõ, trừ độ dài.",
+      {
+       "type": "h3",
+       "id": "sem-consequences",
+       "toc": "Two consequences",
+       "text": "Two consequences"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Độ dài không được giấu.** Nghe lén HTTPS vẫn đoán được bạn xem trang nào nhờ cỡ và nhịp các gói tin. Muốn giấu thì phải chèn dữ liệu độn.",
+        "**Mã hoá tất định không an toàn khi khoá dùng nhiều lần.** Kẻ địch xin mã hoá “A”, rồi thử thách với “A” và “B”, rồi so. Vì vậy phải có [[IV]] ngẫu nhiên hoặc nonce. Hệ quả này quay lại ở [ECB](#s-modes) và ở [RSA trần](#s-tdf)."
+       ]
+      },
+      "Khi kẻ địch được nhờ mã hoá những bản rõ hắn chọn, bao nhiêu lần tuỳ ý, ta có mức [[CPA]]. Chuyện này rất thật: hắn gửi bạn một email, hệ thống mã hoá rồi lưu lại. Mọi chế độ mã hoá ngày nay phải đạt ít nhất mức này."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-block",
+     "title": "Block ciphers: DES and AES",
+     "toc": "Block ciphers",
+     "blocks": [
+      "Một [[Block cipher]] không mã hoá thông điệp. Nó xáo trộn **đúng một khối** cỡ cố định, đảo ngược được, theo cách phụ thuộc khoá. AES có khối 128 bit: khoá cố định thì hoán vị cố định.",
+      "Không ai thiết kế thẳng một hoán vị như thế. Công thức chung: từ khoá sinh ra nhiều khoá vòng, rồi **lặp một vòng đơn giản nhiều lần**. Một vòng thì yếu, đủ nhiều vòng thì mọi tương quan bị nghiền nát.",
+      {
+       "type": "h3",
+       "id": "aes",
+       "toc": "AES",
+       "text": "AES: substitute, shift, mix, add key"
+      },
+      "Mỗi vòng AES làm bốn việc trên cả khối: thay từng byte qua một bảng (S-box), dịch hàng, trộn cột, XOR khoá vòng. Khoá 128, 192, 256 bit chạy 10, 12, 14 vòng.",
+      {
+       "type": "data-figure",
+       "name": "crypto-aes",
+       "id": "viz-aes",
+       "label": "AES state",
+       "title": "AES-128 on Alice's first block",
+       "data": {
+        "key": "2b7e151628aed2a6abf7158809cf4f3c",
+        "text": "CHUYEN 100000 CH",
+        "round": 1,
+        "op": "SubBytes",
+        "cell": [
+         0,
+         0
+        ]
+       },
+       "caption": "Đây là AES thật, chạy trên 16 ký tự đầu của câu Alice gửi. Bấm **Next** để đi từng bước, bấm một ô để xem nó được tính từ đâu. **Để ý:** sau hai vòng, mỗi byte ra đã phụ thuộc vào cả 16 byte vào."
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Tốc độ.** CPU hiện đại có lệnh chạy thẳng một vòng AES. Vừa nhanh, vừa có thời gian chạy cố định, nên tránh được kiểu đo bộ nhớ đệm mà cài đặt bằng bảng tra hay mắc.",
+        "**Tình trạng.** Tấn công tốt nhất lên AES-128 đủ vòng tốn khoảng $2^{126}$, nhanh hơn thử từng khoá chừng bốn lần: không có ý nghĩa thực tế. AES-192 và AES-256 có tấn công *khoá liên quan* trên giấy; khoá sinh ngẫu nhiên thì không gặp tình huống đó.",
+        "**Máy lượng tử** chỉ làm yếu mật mã đối xứng, không làm sập nó: xem [After quantum computers](#s-pq)."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "des",
+       "toc": "DES",
+       "text": "DES and the price of a short key"
+      },
+      "DES có 16 vòng, khối 64 bit, khoá **56 bit**. Nó không gãy vì toán mà vì tiền: $2^{56}$ khoá là quá ít. Năm 1998, máy Deep Crack giá khoảng 250,000 đô tìm ra khoá sau 56 giờ. Năm 2006, COPACOBANA giá khoảng 10,000 đô làm việc đó trong chưa tới 6.4 ngày.",
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Why double DES gains almost nothing",
+       "blocks": [
+        "Mã hoá hai lần với hai khoá, hy vọng được $2^{112}$. Nhưng từ $c = E(k_2, E(k_1, m))$ suy ra $D(k_2, c) = E(k_1, m)$: kẻ địch **gặp nhau ở giữa**.",
+        {
+         "type": "ol",
+         "items": [
+          "Lập bảng $E(k_1, m)$ cho cả $2^{56}$ khoá $k_1$.",
+          "Thử $2^{56}$ khoá $k_2$, mỗi lần xem $D(k_2, c)$ có trong bảng không.",
+          "Tổng cộng khoảng $2^{57}$ phép, đổi lấy bảng $2^{56}$ mục."
+         ]
+        },
+        "Bài học vượt xa DES: **chồng hai lớp mã hoá không cộng độ dài khoá**. 3DES dùng ba khoá, 168 bit, nhưng cách tấn công này hạ nó xuống khoảng 112 bit. Khối vẫn 64 bit nên có thêm lỗi Sweet32 ở mục sau. NIST cấm dùng 3DES để mã hoá từ sau năm 2023."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "feistel",
+       "toc": "Feistel network",
+       "text": "The Feistel trick: reversible from anything"
+      },
+      "DES cần một hoán vị nhưng chỉ có hàm $F$ bất kỳ, không đảo được. Mẹo: chia khối làm hai nửa $L$, $R$. Mỗi vòng đặt $L' = R$ và $R' = L \\oplus F(k, R)$. Khi giải mã, $R$ có sẵn trong $L'$, nên chỉ cần tính lại $F(k, R)$ rồi XOR ra $L$.",
+      {
+       "type": "viz",
+       "id": "viz-feistel",
+       "label": "Interactive",
+       "title": "One Feistel round, there and back",
+       "goal": "Thấy vòng Feistel luôn đảo được, dù $F$ làm mất thông tin.",
+       "caption": "Kéo $L$, $R$, $k$. Ở đây $F(k,R) = \\lfloor (R \\oplus k)^2 / 16 \\rfloor \\bmod 256$, một hàm không đảo được. **Để ý:** bên phải chỉ chạy $F$ theo chiều xuôi mà vẫn ra đúng $L$ và $R$ ban đầu.",
+       "alt": "Mã hoá: L′ = R, R′ = L ⊕ F(k, R). Giải mã: R = L′, L = R′ ⊕ F(k, L′). Hàm F chỉ chạy xuôi ở cả hai bên."
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The S-boxes of DES were not random",
+       "blocks": [
+        "Tám bảng thay thế của DES được chọn để chống *thám mã vi sai*, kỹ thuật mà giới nghiên cứu công khai chỉ mô tả vào khoảng 1990, hơn mười năm sau khi chuẩn ra đời (1977). Đổi ngẫu nhiên vài mục trong bảng là DES yếu đi rõ."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "PRF and PRP: the two ideal objects",
+       "blocks": [
+        {
+         "type": "table",
+         "head": [
+          "Object",
+          "Signature",
+          "Meaning"
+         ],
+         "rows": [
+          [
+           "[[PRF]]",
+           "$F: K \\times X \\to Y$",
+           "Hàm giả ngẫu nhiên: không phân biệt được với một hàm ngẫu nhiên. Không cần đảo được. Là nền của MAC."
+          ],
+          [
+           "[[PRP]]",
+           "$E: K \\times X \\to X$",
+           "Hoán vị giả ngẫu nhiên: vào ra cùng miền, một đối một, đảo được nhanh. Block cipher là một PRP."
+          ]
+         ]
+        },
+        "Miền đủ lớn thì PRP dùng thay PRF được. Sau $q$ lần gọi, hai thứ lệch nhau tối đa khoảng $q^2 / 2|X|$. Nhờ vậy AES được dùng ở chỗ lý thuyết đòi một PRF."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-modes",
+     "title": "Modes: ECB, CBC, CTR",
+     "toc": "Modes",
+     "blocks": [
+      "AES chỉ xử lý 16 byte, còn câu của Alice dài 21 byte và file của bạn dài vài GB. **Chế độ** là quy tắc ghép nhiều lần gọi AES. Cùng một AES, chọn sai chế độ là lộ nội dung.",
+      {
+       "type": "h3",
+       "id": "ecb",
+       "toc": "ECB",
+       "text": "ECB: never"
+      },
+      "Cách hiển nhiên: cắt thành khối 16 byte rồi mã hoá từng khối riêng. Nhưng hai khối giống nhau cho hai bản mã giống nhau, nên mọi chỗ lặp lại của dữ liệu hiện ra trên bản mã.",
+      {
+       "type": "data-figure",
+       "name": "crypto-modes",
+       "id": "lab-ecb",
+       "label": "Block cipher modes",
+       "title": "Same cipher, same key, two modes",
+       "data": {
+        "image": "../common/ui/fields/cryptography/demo/boat.svg",
+        "width": 160,
+        "key": "2b7e151628aed2a6abf7158809cf4f3c",
+        "iv": "000102030405060708090a0b0c0d0e0f",
+        "modes": [
+         "ECB",
+         "CBC"
+        ]
+       },
+       "caption": "Bốn điểm ảnh liền nhau là một khối 16 byte, mã hoá bằng AES thật. **Để ý:** đổi khoá không cứu được ECB. Kẻ địch không cần giải mã, hắn chỉ cần biết khối nào trùng khối nào."
+      },
+      "Ngoài ảnh, chuyện này xảy ra với mọi dữ liệu có cấu trúc: cột trong cơ sở dữ liệu, cookie phiên. Các khối độc lập nên kẻ địch còn **cắt dán** được khối từ chỗ này sang chỗ khác.",
+      {
+       "type": "h3",
+       "id": "cbc",
+       "toc": "CBC",
+       "text": "CBC: chain the blocks"
+      },
+      {
+       "type": "formula",
+       "label": "CBC",
+       "tex": [
+        "c_0 = \\mathrm{IV}, \\quad c_i = E(k,\\; m_i \\oplus c_{i-1})",
+        "m_i = D(k, c_i) \\oplus c_{i-1}"
+       ],
+       "say": "Đọc thành lời: trước khi mã hoá mỗi khối, XOR nó với bản mã của khối ngay trước."
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**IV phải ngẫu nhiên và mới mỗi lần.** IV đoán trước được cũng đủ hỏng: tấn công BEAST lên TLS 1.0 dựa vào việc IV của bản ghi sau là khối cuối của bản ghi trước.",
+        "**Cần đệm** cho tròn khối, theo quy tắc PKCS#7. Chi tiết nhỏ này mở ra [padding oracle](#s-oracle).",
+        "**Mã hoá phải tuần tự, giải mã thì song song được.**"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "ctr",
+       "toc": "CTR",
+       "text": "CTR: turn the block cipher into a stream cipher"
+      },
+      {
+       "type": "formula",
+       "label": "CTR",
+       "tex": "c_i = m_i \\oplus E(k,\\; \\mathrm{nonce} \\,\\|\\, i)",
+       "legend": [
+        [
+         "$i$",
+         "số thứ tự khối"
+        ]
+       ],
+       "say": "Đọc thành lời: mã hoá bộ đếm, rồi XOR kết quả vào dữ liệu."
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Song song hai chiều, truy cập ngẫu nhiên:** muốn đọc khối 900 thì tính thẳng khối ấy. CTR là phần mã hoá của AES-GCM.",
+        "**Không cần đệm**, và chỉ cần $E$, không cần $D$.",
+        "**Lặp nonce là sập ngay**, đúng như pad dùng hai lần."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "How much data one key can protect",
+       "blocks": [
+        "Không chế độ nào an toàn vô hạn với một khoá. Với tổng cộng $\\sigma$ khối, mỗi khối $n$ bit, lợi thế của kẻ địch bị chặn ở cỡ $\\sigma^2 / 2^n$: đây là giới hạn sinh nhật, sẽ giải thích ở [Hash functions](#s-hash).",
+        {
+         "type": "table",
+         "head": [
+          "Block size",
+          "Keep the advantage below $2^{-32}$",
+          "A collision becomes likely"
+         ],
+         "rows": [
+          [
+           "128 bit (AES)",
+           "$2^{48}$ khối, khoảng 4 PB",
+           "quanh $2^{64}$ khối"
+          ],
+          [
+           "64 bit (3DES)",
+           "$2^{16}$ khối, 512 KB",
+           "quanh $2^{32}$ khối, 32 GB"
+          ]
+         ],
+         "variants": [
+          "stack"
+         ]
+        },
+        "Mốc này áp dụng cho cả CBC lẫn CTR chạy bằng AES. Với CBC, hai khối bản mã trùng nhau làm lộ $m_i \\oplus m_j$. Với CTR, các khối dòng khoá *không bao giờ* trùng, và chính điều đó phân biệt nó với ngẫu nhiên; thông tin lộ ra ít hơn, nhưng giới hạn chứng minh được vẫn cùng cỡ.",
+        "Tấn công **Sweet32** (2016) dùng đúng giới hạn 64 bit để lấy cookie từ TLS chạy 3DES, sau khi thu 785 GB dữ liệu. Thư viện tử tế nào cũng có quy tắc xoay khoá."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Secrecy is done, integrity is not",
+       "blocks": [
+        "Với AES-CTR và nonce quản lý đúng, kẻ nghe lén không rút được gì về số tiền của Alice. Nhưng chưa có dòng nào ngăn hắn **sửa** gói tin. Với CTR, sửa dễ tới mức khó tin."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "act1-quiz",
+       "text": "Self-check",
+       "tocSkip": true
+      },
+      {
+       "type": "quiz",
+       "q": "1. Hai file được mã hoá bằng AES-CTR với cùng khoá và cùng nonce. Kẻ địch có cả hai bản mã thì biết được gì?",
+       "options": [
+        "Không gì cả, vì AES chưa bị phá",
+        "Khoá AES",
+        "XOR của hai bản rõ",
+        "Chỉ biết độ dài"
+       ],
+       "correct": 2,
+       "explain": "Cùng khoá, cùng nonce cho cùng dòng khoá, nên $c_1 \\oplus c_2 = m_1 \\oplus m_2$. AES vẫn nguyên, khoá không lộ, nhưng nội dung thì lộ dần theo từng mẩu đoán đúng."
+      },
+      {
+       "type": "quiz",
+       "q": "2. Một hệ mã hoá không có yếu tố ngẫu nhiên nào, khoá dùng nhiều lần. Kết luận nào đúng?",
+       "options": [
+        "An toàn nếu khoá đủ dài",
+        "Không thể đạt mức CPA",
+        "An toàn nếu thông điệp ngắn",
+        "An toàn nếu giấu thuật toán"
+       ],
+       "correct": 1,
+       "explain": "Cùng bản rõ luôn ra cùng bản mã, nên kẻ địch xin mã hoá $m_0$ rồi so là thắng. Khoá dài hay thông điệp ngắn không đổi được điều đó."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "act2",
+   "title": "Integrity",
+   "desc": "Kẻ địch sửa gói tin, gửi thử, và học từ phản ứng của máy chủ.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-flip",
+     "title": "Flipping bits you cannot read",
+     "toc": "Flipping bits",
+     "blocks": [
+      "Kẻ địch không cần khoá, không cần đọc được gì, vẫn đổi được số tiền chính xác tới từng chữ số. XOR cho mọi thay đổi trên $c$ đi thẳng qua phép giải mã và hiện trên $m$:",
+      {
+       "type": "math",
+       "tex": "c' = c \\oplus \\Delta \\;\\Longrightarrow\\; m' = m \\oplus \\Delta"
+      },
+      {
+       "type": "data-figure",
+       "name": "crypto-xor",
+       "id": "lab-flip",
+       "label": "XOR rows",
+       "title": "Change the amount without the key",
+       "data": {
+        "rows": [
+         {
+          "id": "m",
+          "label": "Alice sends",
+          "text": "CHUYEN 100000 CHO BOB"
+         },
+         {
+          "id": "k",
+          "label": "Keystream (hidden)",
+          "random": true
+         },
+         {
+          "id": "c",
+          "label": "On the wire",
+          "xor": [
+           "m",
+           "k"
+          ]
+         },
+         {
+          "id": "o",
+          "label": "Attacker's guess",
+          "text": "CHUYEN 100000 CHO BOB"
+         },
+         {
+          "id": "w",
+          "label": "Attacker wants",
+          "text": "CHUYEN 900000 CHO BOB",
+          "editable": true
+         },
+         {
+          "id": "c2",
+          "label": "Changed packet",
+          "xor": [
+           "c",
+           "o",
+           "w"
+          ]
+         },
+         {
+          "id": "m2",
+          "label": "The bank reads",
+          "xor": [
+           "c2",
+           "k"
+          ]
+         }
+        ],
+        "hot": "m2",
+        "show": "text",
+        "at": 7
+       },
+       "caption": "Sửa ô *Attacker wants*. Mặt nạ $\\Delta$ là chữ đoán XOR chữ muốn có. **Để ý:** hắn chỉ cần đoán đúng nội dung **ở chỗ muốn sửa**. Với lệnh chuyển khoản hay JSON có `\"role\":\"user\"`, việc đoán gần như miễn phí."
+      },
+      "**CBC cũng không thoát.** Sửa một bit trong khối $c_{i-1}$ làm khối $m_{i-1}$ thành rác, nhưng lật đúng bit ấy trong $m_i$. Nếu rác rơi vào chỗ không ai kiểm thì đòn vẫn ăn.",
+      {
+       "type": "data-figure",
+       "name": "crypto-modes",
+       "id": "viz-cbc-flip",
+       "label": "Block cipher modes",
+       "title": "The same attack on other modes",
+       "data": {
+        "text": "CHUYEN 100000 CHO BOB. NOI DUNG: TIEN NHA",
+        "key": "2b7e151628aed2a6abf7158809cf4f3c",
+        "iv": "000102030405060708090a0b0c0d0e0f",
+        "mode": "CBC",
+        "direction": "decrypt",
+        "flip": 1
+       },
+       "caption": "Bấm một khối để lật một bit của bản mã, rồi đổi chế độ. **Để ý:** CTR chỉ hỏng đúng một bit. Chỉ GCM có thẻ xác thực nên phát hiện được chỗ sửa."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-mac",
+     "title": "MAC: a tag only key holders can make",
+     "toc": "MAC",
+     "blocks": [
+      "[[MAC]] là một thẻ ngắn $t = S(k, m)$ gửi kèm thông điệp. Bên nhận tính lại và so. Không có $k$ thì không làm ra được thẻ hợp lệ cho thông điệp nào mới, dù chỉ khác một bit.",
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Gửi kèm mã băm là chống được sửa\"",
+       "blocks": [
+        "Ai cũng tính được hàm băm, nên kẻ địch sửa $m$ rồi băm lại là xong. Checksum chống *lỗi đường truyền*, không chống *kẻ địch*. Cái làm nên MAC là **khoá bí mật**."
+       ]
+      },
+      "Thế nào là an toàn? Kẻ địch được xin thẻ cho bao nhiêu thông điệp tuỳ ý. Hắn thắng nếu đưa ra một cặp $(m, t)$ hợp lệ mà chưa từng được trả. Định nghĩa cấm cả thẻ *khác* cho một thông điệp *cũ*, vì có hệ thống coi hai thẻ khác nhau là hai giao dịch.",
+      {
+       "type": "table",
+       "head": [
+        "Construction",
+        "Built from",
+        "Remember"
+       ],
+       "rows": [
+        [
+         "**PRF as a MAC**",
+         "một [[PRF]]",
+         "$t = F(k, m)$ cho thông điệp ngắn. Cắt thẻ còn 80–96 bit vẫn ổn, vì kẻ địch phải đoán trúng cả thẻ."
+        ],
+        [
+         "**CBC-MAC, CMAC**",
+         "block cipher",
+         "Chạy CBC, giữ khối cuối, rồi biến đổi thêm bằng một khoá khác. Thiếu bước ấy thì giả mạo được bằng cách nối thông điệp."
+        ],
+        [
+         "**[[HMAC]]**",
+         "hàm băm",
+         "MAC phổ biến nhất, xem [HMAC](#hmac)."
+        ],
+        [
+         "**PMAC**",
+         "block cipher",
+         "Song song được; đổi một khối thì chỉ tính lại vài lần gọi."
+        ],
+        [
+         "**Carter–Wegman**",
+         "hàm băm phổ quát và PRF",
+         "Nén thông điệp bằng phép nhân trên trường hữu hạn, rồi chỉ gọi PRF một lần kèm nonce. Rất nhanh, là phần xác thực của GCM và Poly1305. Lặp nonce thì lộ khoá băm."
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "timing",
+       "toc": "Constant-time compare",
+       "text": "Comparing tags in constant time"
+      },
+      "Mọi điều trên vẫn đúng mà hệ vẫn thủng, chỉ vì cách so hai chuỗi. So từng byte và thoát ngay khi khác thì thời gian chạy cho biết bao nhiêu byte đầu đã đúng.",
+      {
+       "type": "code",
+       "lang": "c",
+       "text": "// Hỏng: thoát sớm, thời gian chạy tiết lộ số byte đã đúng\nfor (i = 0; i < n; i++) if (tag[i] != good[i]) return FAIL;\n\n// Đúng: luôn duyệt hết\ndiff = 0;\nfor (i = 0; i < n; i++) diff |= tag[i] ^ good[i];\nreturn diff == 0;"
+      },
+      "Với bản đầu, kẻ địch dò từng byte một: tối đa $256 \\times 16 = 4096$ giá trị thay vì $2^{128}$, mỗi giá trị đo nhiều lần để lọc nhiễu. Thư viện Keyczar từng mắc đúng lỗi này. Hãy dùng hàm so sánh hằng thời gian của thư viện thay cho `==`."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-hash",
+     "title": "Hash functions and the birthday bound",
+     "toc": "Hash functions",
+     "blocks": [
+      "[[Hash function]] nén dữ liệu dài tuỳ ý xuống, ví dụ, 256 bit. Đổi một chữ của đầu vào thì khoảng một nửa số bit đầu ra đổi theo.",
+      {
+       "type": "data-figure",
+       "name": "crypto-hash",
+       "id": "viz-avalanche",
+       "label": "Hash function",
+       "title": "One digit apart",
+       "data": {
+        "a": "CHUYEN 100000 CHO BOB",
+        "b": "CHUYEN 900000 CHO BOB"
+       },
+       "caption": "SHA-256 tính thật. Sửa hai ô nhập. **Để ý:** hai câu gần giống nhau cho hai mã băm không có gì giống nhau."
+      },
+      "Muốn niêm phong file 4 GB thì băm trước rồi mới gắn MAC hay ký lên mã băm. Cách này chỉ an toàn khi hàm băm có [[Collision resistance]]: không ai **tìm được** hai đầu vào khác nhau cho cùng một mã băm. Va chạm chắc chắn tồn tại, vì đầu vào nhiều hơn đầu ra. Yêu cầu là không ai tìm ra.",
+      {
+       "type": "h3",
+       "id": "birthday",
+       "toc": "The birthday bound",
+       "text": "Why 256 bits give 128 bits of security"
+      },
+      "Muốn tìm va chạm trên $n$ bit, trực giác nói phải thử cỡ $2^n$ lần. Thật ra chỉ cỡ $2^{n/2}$. Bạn không cần trùng với một giá trị cho trước, chỉ cần **một cặp bất kỳ** trùng nhau, mà $q$ mẫu có tới $q(q-1)/2$ cặp. Trong phòng 23 người, khả năng có hai người trùng ngày sinh đã là 50.7%.",
+      {
+       "type": "viz",
+       "id": "lab-bday",
+       "label": "Interactive",
+       "title": "How soon do two hashes collide?",
+       "goal": "Đo số lần thử tới va chạm đầu tiên, rồi so với $2^n$ và $2^{n/2}$.",
+       "caption": "Chọn số bit rồi bấm **Run 20 trials**: hình sinh giá trị ngẫu nhiên tới khi trùng, lặp lại 20 lượt, lấy trung bình. **Để ý:** các chấm đo được bám theo đường thoải, không theo đường dốc. Trục dọc là thang log.",
+       "alt": "Trung bình cần khoảng 1.25 · 2^(n/2) lần thử để có va chạm đầu tiên; xác suất đạt 50% ở khoảng 1.18 · 2^(n/2). Với n = 16 là khoảng 321 lần, trong khi 2^16 = 65,536."
+      },
+      "Vì vậy SHA-256 chỉ cho **128 bit** an toàn trước va chạm. MD5 (128 bit) có va chạm tìm được trong vài giây. SHA-1 (160 bit) gãy thật năm 2017, khi người ta làm ra hai file PDF khác nhau có cùng mã băm. Hai hàm này hỏng còn vì có điểm yếu bên trong, không chỉ vì ngắn."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-md",
+     "title": "Inside a hash, and why HMAC exists",
+     "toc": "Inside a hash",
+     "blocks": [
+      "Không ai thiết kế thẳng một hàm băm cho đầu vào dài tuỳ ý. **Merkle–Damgård** lấy một *hàm nén* cỡ cố định rồi xích lại: mỗi bước trộn một khối mới vào giá trị xích cũ. Hàm nén chống va chạm thì cả hàm băm chống va chạm, với điều kiện khối cuối có ghi **độ dài** thông điệp.",
+      {
+       "type": "h3",
+       "id": "length-extension",
+       "toc": "Length extension",
+       "text": "Length extension"
+      },
+      "Mã băm công bố ra **chính là** giá trị xích sau khối cuối. Ai cầm nó đều chạy tiếp được, không cần biết phần đầu. Vậy $t = H(k \\,\\|\\, m)$ **không phải** là một MAC an toàn.",
+      {
+       "type": "data-figure",
+       "name": "crypto-hash",
+       "id": "viz-extension",
+       "label": "Hash function",
+       "title": "Forging a tag without the secret",
+       "data": {
+        "secret": "correct horse battery",
+        "message": "user=alice&role=reader",
+        "extend": "&role=admin",
+        "view": "extend"
+       },
+       "caption": "SHA-256 thật. Kẻ địch chỉ biết mã băm đã công bố và độ dài của secret, vẫn tính đúng mã băm của câu dài hơn. **Để ý:** nhiều bộ đọc tham số lấy giá trị *cuối cùng* khi trùng tên, nên `role=admin` thắng."
+      },
+      {
+       "type": "h3",
+       "id": "hmac",
+       "toc": "HMAC",
+       "text": "HMAC wraps the hash twice"
+      },
+      {
+       "type": "formula",
+       "label": "HMAC",
+       "tex": "\\mathrm{HMAC}(k, m) = H\\bigl((k \\oplus \\mathrm{opad}) \\,\\|\\, H((k \\oplus \\mathrm{ipad}) \\,\\|\\, m)\\bigr)",
+       "legend": [
+        [
+         "$\\mathrm{ipad}$",
+         "byte `36` lặp lại"
+        ],
+        [
+         "$\\mathrm{opad}$",
+         "byte `5c` lặp lại"
+        ]
+       ],
+       "say": "Đọc thành lời: băm một lần với khoá, rồi băm kết quả thêm một lần với khoá."
+      },
+      "Lần băm ngoài che giá trị xích bên trong, nên hết đường chạy tiếp. Chứng minh của HMAC chỉ cần hàm nén là một PRF, không cần chống va chạm. Vì thế HMAC-SHA1 vẫn chưa bị phá dù SHA-1 đã gãy, nhưng các chuẩn khuyên bỏ SHA-1 hẳn.",
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Davies–Meyer, and what SHA-3 does differently",
+       "blocks": [
+        "Hàm nén thường dựng từ một block cipher: $h(H, m) = E(m, H) \\oplus H$, dùng khối thông điệp làm khoá. Bỏ phép XOR cuối thì tìm va chạm rất dễ, vì $E$ đảo ngược được. SHA-256 theo lối này, với phép cộng mod $2^{32}$ thay cho XOR.",
+        "SHA-3 dùng cấu trúc *miếng bọt biển*: một phần trạng thái không bao giờ lộ ra. Nhờ vậy nó không mắc length extension, và $H(k \\,\\|\\, m)$ với nó là một MAC hợp lệ; bản chuẩn tên là KMAC."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-ae",
+     "title": "Authenticated encryption",
+     "toc": "Authenticated encryption",
+     "blocks": [
+      "Đã có mã hoá để chống đọc và MAC để chống sửa. Ghép hai thứ có ba cách, và **chỉ một cách luôn an toàn**.",
+      {
+       "type": "table",
+       "head": [
+        "Order",
+        "Formula",
+        "Verdict"
+       ],
+       "rows": [
+        {
+         "hl": true,
+         "cells": [
+          "**Encrypt-then-MAC**",
+          {
+           "blocks": [
+            "$c = E(k_1, m)$",
+            "$t = S(k_2, c)$"
+           ]
+          },
+          "**Luôn an toàn** khi hai khoá độc lập. Kiểm thẻ trước, sai thì bỏ, không chạm tới hàm giải mã. IPsec dùng cách này."
+         ]
+        },
+        [
+         "**MAC-then-encrypt**",
+         {
+          "blocks": [
+           "$t = S(k_2, m)$",
+           "$c = E(k_1, m \\,\\|\\, t)$"
+          ]
+         },
+         "**Tuỳ chế độ.** Muốn kiểm thẻ phải giải mã trước, nên lỗi đệm và thời gian chạy thành chỗ rò. TLS tới 1.2 làm thế với CBC; gốc của padding oracle và Lucky 13."
+        ],
+        [
+         "**Encrypt-and-MAC**",
+         {
+          "blocks": [
+           "$c = E(k_1, m)$",
+           "$t = S(k_2, m)$"
+          ]
+         },
+         "**Không an toàn nói chung.** MAC không hứa giấu nội dung; MAC tất định cho cùng một thẻ khi $m$ lặp lại. SSH đời đầu dùng cách này nhưng đưa số thứ tự gói vào MAC nên tránh được chuyện trùng thẻ."
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "danger",
+       "title": "Rule · Verify before you touch",
+       "blocks": [
+        "**Làm bất cứ việc gì với bản mã trước khi kiểm tính xác thực thì sớm muộn việc ấy bị dùng để chống lại bạn.** Khi đọc code, tìm xem giữa lúc nhận gói tin và lúc kiểm thẻ có lệnh nào đụng vào dữ liệu không: bỏ đệm, đọc cú pháp, giải nén, ghi log."
+       ]
+      },
+      "Kẻ địch chủ động được mô hình hoá bằng mức [[CCA]]: ngoài quyền xin mã hoá, hắn còn được xin **giải mã** bản mã tuỳ ý, trừ đúng bản mã thử thách. Có một định lý gọn: mã hoá đạt CPA cộng với *toàn vẹn bản mã* (không ai chế nổi bản mã mới mà máy chịu nhận) thì đạt CCA. Encrypt-then-MAC cho đủ hai vế ấy.",
+      {
+       "type": "h3",
+       "id": "aead-standards",
+       "toc": "AEAD",
+       "text": "AEAD: the default today"
+      },
+      "Thư viện ngày nay gộp cả hai thành [[AEAD]]. Chữ AD là **dữ liệu kèm theo**: phần được xác thực nhưng không mã hoá, ví dụ địa chỉ hay số thứ tự gói, vì router cần đọc mà không ai được sửa.",
+      {
+       "type": "table",
+       "head": [
+        "Scheme",
+        "Inside",
+        "Notes"
+       ],
+       "rows": [
+        [
+         "**AES-GCM**",
+         "CTR + GHASH",
+         "Nhanh nhất khi có lệnh AES phần cứng; bộ mã bắt buộc của TLS 1.3. **Lặp nonce một lần là lộ khoá xác thực.** Nonce 96 bit: dùng bộ đếm; nếu bốc ngẫu nhiên thì NIST giới hạn $2^{32}$ lần mã hoá cho mỗi khoá."
+        ],
+        [
+         "**ChaCha20-Poly1305**",
+         "ChaCha20 + Poly1305",
+         "Nhanh và hằng thời gian mà không cần lệnh đặc biệt. TLS 1.3, WireGuard."
+        ],
+        [
+         "**AES-CCM**",
+         "CTR + CBC-MAC",
+         "Duyệt dữ liệu hai lần nên chậm hơn GCM, nhưng gọn: chỉ cần $E$. Có trong WPA2 và thiết bị nhỏ."
+        ],
+        [
+         "**AES-SIV**",
+         "CTR + PRF tất định",
+         "**Chịu được lặp nonce**: chỉ lộ hai thông điệp có giống nhau hay không. Hợp khi nhiều máy cùng mã hoá mà khó quản nonce."
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-oracle",
+     "title": "The padding oracle: one yes-or-no answer is enough",
+     "toc": "Padding oracle",
+     "blocks": [
+      "Kẻ địch không cần khoá. Hắn cần **một câu trả lời có/không lặp lại được**. CBC đệm theo PKCS#7: thiếu $p$ byte thì thêm $p$ byte, mỗi byte mang giá trị $p$. Máy chủ giải mã, thấy đệm sai thì báo lỗi. Thông báo lỗi ấy chính là *oracle*.",
+      "Kẻ địch giữ nguyên khối $c_i$ và **tự đặt** khối trước nó. Vì $m_i = D(k, c_i) \\oplus c_{i-1}$, hắn điều khiển được thứ máy chủ thấy:",
+      {
+       "type": "ol",
+       "items": [
+        "Đặt byte cuối của khối trước lần lượt là 0…255, mỗi lần hỏi: đệm hợp lệ không?",
+        "Giá trị được trả lời “hợp lệ” làm byte cuối thành `01`. XOR ngược ra byte cuối của $D(k, c_i)$, rồi ra byte cuối của bản rõ thật.",
+        "Ép byte cuối thành `02`, dò byte áp cuối. Cứ thế lùi dần."
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "lab-oracle",
+       "label": "Interactive",
+       "title": "Reading a message through error messages",
+       "goal": "Lấy trọn bản rõ mà không biết khoá, chỉ bằng câu hỏi “đệm có hợp lệ không?”.",
+       "texts": {
+        "idle": "Chưa hỏi máy chủ câu nào.",
+        "byte": "Dò xong byte",
+        "asked": "câu hỏi cho byte này:",
+        "done": "Xong: đọc được cả câu, kể cả phần đệm.",
+        "unknown": "chưa biết"
+       },
+       "caption": "Máy chủ giữ khoá AES-128 và chỉ trả lời có hoặc không. Bấm **Next byte** để dò một byte, **Play** để dò hết. **Để ý:** mỗi byte tốn nhiều nhất 256 câu hỏi, trung bình khoảng 128. Cả khối 16 byte tốn khoảng 2,000 câu, không phải $2^{128}$.",
+       "alt": "Bốn hàng 16 byte: khối trước do kẻ địch đặt; D(k, c) hắn suy ra; khối trước thật; bản rõ bằng hai hàng giữa XOR nhau. Câu Alice gửi dài 21 byte, đệm thành 32 byte, tốn khoảng 4,000 câu hỏi."
+      },
+      "Máy chủ không lộ khoá, không lộ bản rõ, AES vẫn nguyên. Cách chặn: trả **một loại lỗi duy nhất trong cùng một thời gian**, và tốt hơn hẳn là dùng AEAD, để gói tin bị sửa bị vứt trước khi ai nhìn tới lớp đệm.",
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The same idea, twenty years of incidents",
+       "blocks": [
+        "Vaudenay công bố năm 2002. Sau đó là **Lucky 13** (2013), oracle là *thời gian* chứ không phải thông báo, nên đổi thông báo là vô ích; **POODLE** (2014), ép kết nối lùi về SSL 3.0 rồi khai thác lớp đệm lỏng của nó; và Bleichenbacher trên RSA, xem [RSA padding](#s-pad)."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-odds",
+     "title": "Four jobs the standard definitions miss",
+     "toc": "Keys, disks, formats",
+     "blocks": [
+      "Thực tế có những ràng buộc không vừa khung “mã hoá một thông điệp”. Mỗi trường hợp dưới đây hạ yêu cầu an toàn xuống một cách có ý thức.",
+      {
+       "type": "h3",
+       "id": "kdf",
+       "toc": "KDF",
+       "text": "KDF: one raw secret into many good keys"
+      },
+      "Sau khi trao khoá, thứ ta có là một số có cấu trúc, không phải chuỗi bit đều. Ta lại cần nhiều khoá. [[KDF]] như **HKDF** làm hai nhịp: *extract*, ép bí mật thô thành một khoá đều; rồi *expand*, nong ra nhiều khoá, mỗi khoá kèm một chuỗi **ngữ cảnh** để hai mục đích không bao giờ dùng chung khoá.",
+      "**Mật khẩu thì khác.** [[Entropy]] của nó thấp và không hàm nào tạo thêm được. Cách duy nhất là làm mỗi lần thử đắt lên: PBKDF2 lặp hàng trăm nghìn lần; scrypt và **Argon2id** còn tốn bộ nhớ, thứ mà GPU và chip chuyên dụng khó nhân lên rẻ. Luôn thêm [[Salt]] riêng cho từng người, để bảng tính sẵn không dùng lại được.",
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Deterministic encryption: no room for an IV",
+       "blocks": [
+        "Muốn tra cứu theo một trường đã mã hoá thì cùng đầu vào phải ra cùng đầu ra. Như thế không thể đạt CPA. Yêu cầu hạ xuống: chỉ lộ đúng một điều, là hai bản rõ có bằng nhau hay không.",
+        "Cách chuẩn là **SIV**: lấy thẻ xác thực của bản rõ làm IV. Dùng nhiều nhất để **bọc khoá** (key wrapping), tức mã hoá một khoá bằng khoá khác để cất đi."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Disk encryption: no spare byte",
+       "blocks": [
+        "Sector 4096 byte mã hoá xong vẫn phải đúng 4096 byte, không có chỗ cho IV hay thẻ. Toàn vẹn phải hy sinh: mã hoá đĩa chống kẻ trộm cầm ổ cứng, **không** chống kẻ sửa được nội dung đĩa.",
+        "Để không rơi về ECB, mỗi vị trí dùng một hoán vị khác nhau, chọn bởi số hiệu sector. Chuẩn là **XTS-AES**. Nó vẫn lộ khi một sector quay lại đúng nội dung cũ."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Format-preserving encryption: 16 digits in, 16 digits out",
+       "blocks": [
+        "Cột số thẻ trong hệ thống cũ chỉ nhận 16 chữ số. **FPE** là một hoán vị trên tập số 16 chữ số, thường dựng bằng Feistel. Nó tất định, không giấu độ dài, không có toàn vẹn, và yếu khi miền nhỏ. Bản nháp năm 2025 của NIST bỏ hẳn FF3, chỉ giữ FF1.",
+        "Nó tồn tại vì thay một hệ thống đang chạy mất nhiều năm. Một lớp bảo vệ có giới hạn ghi rõ vẫn hơn không có gì."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · One condition nobody has met yet",
+       "blocks": [
+        "Alice và ngân hàng giờ có bí mật và toàn vẹn. Nhưng mọi thứ tới đây đều bắt đầu bằng “hai bên **đã có** khoá chung”. Bạn mở một trang web lần đầu, vẫn phải có khoá chung với nó sau vài chục mili giây, trong khi kẻ địch nghe từ gói tin đầu tiên."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "act2-quiz",
+       "text": "Self-check",
+       "tocSkip": true
+      },
+      {
+       "type": "numeric",
+       "q": "1. Một hàm băm cho đầu ra 160 bit và không có điểm yếu nào khác. Tìm va chạm tốn khoảng $2^x$ phép thử. $x$ bằng bao nhiêu?",
+       "answer": 80,
+       "tol": 0,
+       "explain": "Giới hạn sinh nhật: $2^{n/2} = 2^{80}$. SHA-1 có đúng 160 bit, nhưng tấn công thật năm 2017 chỉ tốn cỡ $2^{63}$ vì nó còn có điểm yếu bên trong."
+      },
+      {
+       "type": "quiz",
+       "q": "2. API xác thực bằng `t = SHA256(secret + params)`. Cách sửa đúng?",
+       "options": [
+        "Dùng secret dài hơn",
+        "Giấu công thức tính `t`",
+        "Dùng `HMAC-SHA256(secret, params)`",
+        "Băm hai lần `params` trước khi ghép"
+       ],
+       "correct": 2,
+       "explain": "Length extension không quan tâm secret dài bao nhiêu và không cần công thức bí mật. HMAC che giá trị xích nên hết đường nối thêm. Băm trước `params` là tự chế, không có chứng minh nào đi kèm."
+      },
+      {
+       "type": "quiz",
+       "q": "3. Vì sao Encrypt-then-MAC chặn được padding oracle?",
+       "options": [
+        "Vì nó không dùng đệm",
+        "Vì gói tin bị sửa bị loại ở bước kiểm thẻ, trước khi giải mã",
+        "Vì thẻ làm bản mã dài hơn",
+        "Vì nó đổi khoá sau mỗi gói tin"
+       ],
+       "correct": 1,
+       "explain": "Máy chủ kiểm thẻ trên bản mã trước. Bản mã do kẻ địch chế không qua được bước này, nên hàm kiểm đệm không bao giờ chạy trên dữ liệu của hắn. CBC vẫn có đệm như cũ."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "act3",
+   "title": "Strangers",
+   "desc": "Hai người chưa từng gặp nhau lập bí mật chung, trong khi kẻ địch nghe từ gói tin đầu tiên.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-kex",
+     "title": "Agreeing on a key in public",
+     "toc": "Key exchange",
+     "blocks": [
+      "Trước 1976, ai cũng tin muốn có bí mật chung thì phải gặp nhau trước, hoặc nhờ một **bên thứ ba tin cậy**. Máy chủ trung tâm như Kerberos chạy tốt trong một tổ chức. Trên Internet thì không: máy chủ ấy đọc được mọi thứ, và nó sập là cả hệ sập.",
+      {
+       "type": "h3",
+       "id": "diffie-hellman",
+       "toc": "Diffie–Hellman",
+       "text": "Diffie–Hellman"
+      },
+      "Chọn công khai một số nguyên tố $p$ và một số $g$. Mỗi bên giữ một số mũ bí mật, gửi đi kết quả luỹ thừa.",
+      {
+       "type": "formula",
+       "label": "Diffie–Hellman",
+       "tex": [
+        "A = g^a \\bmod p, \\qquad B = g^b \\bmod p",
+        "B^a = g^{ab} = A^b \\pmod p"
+       ],
+       "legend": [
+        [
+         "$a, b$",
+         "bí mật của Alice, của Bob; không gửi cho ai"
+        ],
+        [
+         "$A, B$",
+         "gửi công khai"
+        ]
+       ],
+       "say": "Đọc thành lời: mỗi người lấy thứ nhận được, nâng lên số mũ bí mật của mình, hai người ra cùng một số."
+      },
+      {
+       "type": "data-figure",
+       "name": "crypto-pubkey",
+       "id": "lab-dh",
+       "label": "Public-key arithmetic",
+       "title": "A shared secret that never crosses the wire",
+       "data": {
+        "scheme": "dh",
+        "p": 1019,
+        "g": 2,
+        "a": 347,
+        "b": 613,
+        "step": 1
+       },
+       "caption": "Sửa các số, bấm một dòng để mở bảng tính. **Để ý:** số mũ 347 chỉ cần 9 hàng bình phương và nhân, không phải 347 phép nhân."
+      },
+      "Eve thấy $p, g, A, B$. Để có $g^{ab}$, cách duy nhất người ta biết là tìm $a$ từ $A$: bài toán [[Discrete logarithm]].",
+      {
+       "type": "viz",
+       "id": "viz-dlog",
+       "label": "Interactive",
+       "title": "Eve searches for Alice's secret",
+       "goal": "Thấy tìm ngược tốn bao nhiêu, và vì sao phải dùng số lớn.",
+       "caption": "Chọn $p$, bấm **New secret**. Hình tìm $a$ thật bằng hai cách: thử lần lượt, và *baby-step giant-step*, một cách tốn cỡ $\\sqrt p$ bước. **Để ý:** thanh vẽ trên thang log. Thêm một chữ số cho $p$, Alice hầu như không tốn thêm gì, còn Eve tốn thêm nhiều lần.",
+       "alt": "Với p = 15,485,863, thử lần lượt tốn trung bình khoảng 7.7 triệu bước, baby-step giant-step tối đa khoảng 7,900 bước, còn Alice chỉ cần tối đa 48 phép nhân."
+      },
+      "Với $p$ cỡ 2048 bit, thử lần lượt là $2^{2047}$ bước; cả vũ trụ quan sát được có khoảng $2^{266}$ nguyên tử. Nhưng thử lần lượt không phải cách tốt nhất. Trên số nguyên mod $p$ có họ thuật toán *index calculus*, nhanh hơn nhiều, nên 2048 bit chỉ đạt **mức 112 bit**. Trên [elliptic curve](#s-ecc) không ai áp dụng được cách ấy, nên 256 bit đã ngang AES-128.",
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Trộn sơn: hai người bắt đầu từ cùng một màu công khai, mỗi người trộn thêm màu bí mật của mình rồi gửi đi. Nhận hỗn hợp của nhau, trộn tiếp màu của mình, cả hai ra cùng một màu.",
+        "**Chỗ ví von không khớp:** tách sơn khó vì vật lý, còn tìm $a$ khó vì *chưa ai tìm ra cách nhanh*, và máy lượng tử đủ lớn thì làm được. Ví von cũng giấu một lỗ hổng lớn hơn, ngay dưới đây."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "mitm",
+       "toc": "The man in the middle",
+       "text": "It does not say who you are talking to"
+      },
+      {
+       "type": "data-figure",
+       "name": "crypto-protocol",
+       "id": "viz-mitm",
+       "label": "Protocol",
+       "title": "Someone in the middle",
+       "data": {
+        "parties": [
+         {
+          "id": "A",
+          "name": "Alice"
+         },
+         {
+          "id": "M",
+          "name": "Mallory"
+         },
+         {
+          "id": "B",
+          "name": "Bob"
+         }
+        ],
+        "public": [
+         "p = 23",
+         "g = 5"
+        ],
+        "step": 0,
+        "steps": [
+         {
+          "at": "M",
+          "learn": [
+           "m = 13"
+          ],
+          "title": "Mallory picks her own secret",
+          "text": "Mallory không chỉ nghe mà chặn và thay thông điệp."
+         },
+         {
+          "from": "A",
+          "to": "M",
+          "send": [
+           "A = 8"
+          ],
+          "title": "Alice sends her half",
+          "text": "Alice tưởng đang nói với Bob."
+         },
+         {
+          "from": "M",
+          "to": "B",
+          "send": [
+           "A′ = g^m = 21"
+          ],
+          "title": "Mallory swaps it",
+          "text": "Bob nhận 21 và tin đó là số của Alice. Dấu ′ là số bị thay."
+         },
+         {
+          "from": "B",
+          "to": "M",
+          "send": [
+           "B = 19"
+          ],
+          "title": "Bob answers",
+          "text": "Câu trả lời cũng bị chặn."
+         },
+         {
+          "from": "M",
+          "to": "A",
+          "send": [
+           "B′ = g^m = 21"
+          ],
+          "title": "Swapped again",
+          "text": "Alice nhận 21 và tin đó là số của Bob."
+         },
+         {
+          "at": "A",
+          "learn": [
+           "s_1 = B′^a = 18"
+          ],
+          "title": "Alice’s key",
+          "text": "21^6 mod 23 = 18. Mallory cũng tính được: 8^13 mod 23 = 18."
+         },
+         {
+          "at": "B",
+          "learn": [
+           "s_2 = A′^b = 7"
+          ],
+          "title": "Bob’s key",
+          "text": "21^15 mod 23 = 7. Mallory cũng tính được: 19^13 mod 23 = 7."
+         },
+         {
+          "at": "M",
+          "learn": [
+           "s_1 = 18",
+           "s_2 = 7"
+          ],
+          "title": "Mallory holds both keys",
+          "text": "Mallory giải mã bằng một khoá, đọc, rồi mã hoá lại bằng khoá kia. Chữ ký và chứng chỉ sinh ra để chặn chuyện này."
+         }
+        ]
+       },
+       "caption": "Bấm qua từng bước. Mallory chạy Diffie–Hellman riêng với mỗi bên, rồi giải mã và mã hoá lại từng gói. **Để ý:** cả hai bên đều thấy “kết nối được mã hoá”. Chữ ký và chứng chỉ ở [chặng 4](#act4) sinh ra để chặn chuyện này."
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Merkle puzzles: the first proof that it can be done",
+       "blocks": [
+        {
+         "type": "ol",
+         "items": [
+          "Alice gửi công khai **một triệu câu đố**. Mỗi câu là một gói mã hoá bằng khoá ngắn, phá mất khoảng một giây, bên trong có một số hiệu và một khoá.",
+          "Bob chọn bừa **một** câu, phá nó, báo lại số hiệu. Hai người có chung khoá.",
+          "Eve không biết câu nào ứng với số hiệu ấy, trung bình phải phá **nửa triệu** câu."
+         ]
+        },
+        "Người trong cuộc làm $n$ việc thì kẻ địch làm cỡ $n^2$. Đủ để chứng minh là *có thể*, chưa đủ để dùng: gửi một triệu gói tin chỉ để lập một khoá. Người ta cũng chứng minh được: nếu chỉ dùng hàm băm như hộp đen thì khoảng cách bậc hai là tốt nhất. Muốn hơn phải mượn cấu trúc toán học."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-nt",
+     "title": "Just enough number theory",
+     "toc": "Number theory",
+     "blocks": [
+      "Mật mã khoá công khai sống nhờ một sự bất đối xứng: có những phép **làm xuôi thì nhanh, làm ngược thì chậm**.",
+      {
+       "type": "data-figure",
+       "name": "crypto-modular",
+       "id": "viz-powers",
+       "label": "Modular arithmetic",
+       "title": "Powers jump around the clock",
+       "data": {
+        "n": [
+         17,
+         23,
+         31
+        ],
+        "a": 3,
+        "k": 6,
+        "op": "power",
+        "ops": [
+         "multiply",
+         "power"
+        ]
+       },
+       "caption": "Kéo $a$ và $k$. **Để ý:** phép nhân đi đều, còn luỹ thừa nhảy lung tung. Biết $k$ thì tính $a^k$ dễ; biết $a^k$ mà tìm $k$ thì phải mò."
+      },
+      {
+       "type": "h3",
+       "id": "fast-operations",
+       "toc": "What is fast",
+       "text": "What is fast"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Operation",
+        "Method",
+        "Why it matters"
+       ],
+       "rows": [
+        [
+         "$x^e \\bmod N$",
+         "bình phương và nhân",
+         "Chỉ cỡ $\\log_2 e$ bước. $x^{25} = (((x^2 \\cdot x)^2)^2)^2 \\cdot x$: 6 phép nhân thay vì 24."
+        ],
+        [
+         "$\\gcd(a, b)$",
+         "Euclid",
+         "Nhanh tới mức phá được RSA khi hai khoá lỡ dùng chung một thừa số."
+        ],
+        [
+         "$x^{-1} \\bmod N$",
+         "Euclid mở rộng",
+         "Có nghiệm khi và chỉ khi $\\gcd(x, N) = 1$. Dùng để tính khoá riêng RSA."
+        ],
+        [
+         "Test for a prime",
+         "Miller–Rabin",
+         "Số lẻ 1024 bit bốc ngẫu nhiên là nguyên tố với khả năng khoảng 1 / 355, nên thử vài trăm lần là có."
+        ],
+        [
+         "Combine $\\bmod p$ and $\\bmod q$",
+         "định lý phần dư Trung Hoa",
+         "Tăng tốc giải mã RSA khoảng 4 lần, và mở ra [tấn công gây lỗi](#s-pad)."
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "slow-problems",
+       "toc": "What is slow",
+       "text": "What is slow"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Problem",
+        "Statement",
+        "Best known attack"
+       ],
+       "rows": [
+        [
+         "**[[Discrete logarithm]]**",
+         "Biết $g$ và $g^a$, tìm $a$.",
+         "Trong nhóm bất kỳ có bậc $q$: cỡ $\\sqrt q$. Mod $p$: *index calculus*, dưới mũ. Trên elliptic curve chọn tốt: chỉ có $\\sqrt q$."
+        ],
+        [
+         "**CDH**",
+         "Biết $g^a$, $g^b$, tính $g^{ab}$.",
+         "Không khó hơn logarit rời rạc. Có khó *bằng* hay không, nói chung, chưa biết."
+        ],
+        [
+         "**DDH**",
+         "Phân biệt $g^{ab}$ với $g^c$ ngẫu nhiên.",
+         "Sai trong cả nhóm $\\mathbb Z_p^*$, vì dễ kiểm một số có là bình phương hay không. Được tin là đúng trong nhóm con bậc nguyên tố."
+        ],
+        [
+         "**Factoring**",
+         "Cho $N = pq$, tìm $p$.",
+         "Sàng trường số (GNFS), dưới mũ. Kỷ lục cho số RSA: **896 bit**, tháng 9 năm 2026; kỷ lục trước đó đứng từ 2020 là 829 bit."
+        ],
+        [
+         "**RSA problem**",
+         "Cho $N, e, c$, tìm $m$ để $m^e = c$.",
+         "Không khó hơn phân tích thừa số. Có khó *bằng* hay không: chưa biết."
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "key-sizes",
+       "toc": "Key sizes",
+       "text": "Key sizes compared"
+      },
+      {
+       "type": "table",
+       "variants": [
+        "stack"
+       ],
+       "num": [
+        2,
+        3
+       ],
+       "head": [
+        "Security level",
+        "Symmetric",
+        "RSA or DH mod p",
+        "Elliptic curve",
+        "Status"
+       ],
+       "rows": [
+        [
+         "80 bit",
+         "—",
+         "1,024",
+         "160",
+         "Đã loại bỏ"
+        ],
+        [
+         "112 bit",
+         "3DES",
+         "2,048",
+         "224",
+         "Mức tối thiểu hiện hành"
+        ],
+        [
+         "128 bit",
+         "AES-128",
+         "3,072",
+         "256",
+         "Mặc định tốt"
+        ],
+        [
+         "192 bit",
+         "AES-192",
+         "7,680",
+         "384",
+         ""
+        ],
+        [
+         "256 bit",
+         "AES-256",
+         "15,360",
+         "512",
+         "Biên dài hạn"
+        ]
+       ],
+       "caption": "Quy đổi theo NIST SP 800-57. Đơn vị của hai cột số là bit."
+      },
+      "Từ mức 128 lên 256, khoá đối xứng và khoá elliptic dài gấp đôi, khoá RSA dài gấp **năm**. Đó là lý do thực dụng khiến ngành chuyển sang elliptic curve.",
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Three theorems worth knowing",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Fermat nhỏ.** $p$ nguyên tố, $x$ không chia hết cho $p$ thì $x^{p-1} = 1 \\pmod p$. Phép kiểm số nguyên tố dựa vào đây.",
+          "**Euler.** $x^{\\varphi(N)} = 1 \\pmod N$ khi $\\gcd(x, N) = 1$. Với $N = pq$ thì $\\varphi(N) = (p-1)(q-1)$. RSA chạy nhờ điều này.",
+          "**Lagrange.** Bậc của một phần tử là ước của số phần tử trong nhóm. Chọn $p = 2q + 1$ với $q$ nguyên tố thì chỉ có các bậc 1, 2, $q$, $2q$: dễ kiểm, và tránh được kiểu tấn công đẩy vào nhóm con nhỏ."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-tdf",
+     "title": "RSA: a trapdoor function",
+     "toc": "RSA",
+     "blocks": [
+      "Diffie–Hellman cần hai bên trao đổi qua lại. Muốn gửi email cho người đang ngủ, cần thứ khác: hàm ai cũng tính xuôi được, nhưng chỉ người giữ [[Trapdoor]] mới tính ngược được.",
+      {
+       "type": "formula",
+       "label": "RSA",
+       "tex": [
+        "N = pq, \\quad \\varphi(N) = (p-1)(q-1), \\quad d = e^{-1} \\bmod \\varphi(N)",
+        "c = m^e \\bmod N, \\qquad m = c^d \\bmod N"
+       ],
+       "legend": [
+        [
+         "$(N, e)$",
+         "khoá công khai; $e$ gần như luôn là 65,537"
+        ],
+        [
+         "$d$",
+         "khoá riêng; tính được khi biết $p, q$"
+        ]
+       ],
+       "say": "Đọc thành lời: $c^d = m^{ed} = m^{1 + k\\varphi(N)} = m$, theo định lý Euler."
+      },
+      {
+       "type": "data-figure",
+       "name": "crypto-pubkey",
+       "id": "lab-rsa",
+       "label": "Public-key arithmetic",
+       "title": "RSA with two small primes",
+       "data": {
+        "scheme": "rsa",
+        "p": 61,
+        "q": 53,
+        "e": 17,
+        "m": 65,
+        "step": 3
+       },
+       "caption": "Sửa số, bấm từng dòng để xem phép tính. **Để ý:** ai biết $p, q$ thì tính được $d$; ai chỉ có $N$ thì phải phân tích thừa số. RSA thật dùng $N$ từ 2048 bit."
+      },
+      "Chiều ngược cũng đúng: biết $d$ thì phân tích được $N$ nhanh. Lộ khoá riêng là mất luôn cặp nguyên tố.",
+      {
+       "type": "h3",
+       "id": "textbook-rsa",
+       "toc": "Raw RSA fails",
+       "text": "Why raw RSA is not encryption"
+      },
+      "Hai tính chất dưới đây **không mất đi khi phóng to số**: RSA trần tất định, và nó giữ phép nhân.",
+      {
+       "type": "viz",
+       "id": "viz-rsa-holes",
+       "label": "Interactive",
+       "title": "Two holes in raw RSA",
+       "goal": "Đọc và sửa được thông điệp mà không cần khoá riêng.",
+       "caption": "Alice gửi một mã PIN hai chữ số $m$. Eve tự mã hoá cả 100 khả năng rồi tìm cái trùng với $c$. Kéo *Multiply by*: Eve nhân $c$ với $t^e$, Bob giải mã ra $t \\cdot m$. **Để ý:** Eve không phá gì cả; hai việc này chỉ cần khoá công khai. Số nhỏ, chỉ để học: $N = 3{,}233$, $e = 17$.",
+       "alt": "100 chấm là bản mã của mọi PIN từ 0 tới 99. Đường ngang ở c chạm đúng một chấm, và hoành độ của chấm ấy là m."
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Tất định.** Tập thông điệp nhỏ (có/không, mã OTP, một tên trong danh sách) thì thử hết là ra.",
+        "**Giữ phép nhân.** $(m_1 m_2)^e = m_1^e m_2^e$, nên biến đổi được nội dung bên trong bản mã. Với chữ ký RSA trần còn tệ hơn: có chữ ký của $m_1$ và $m_2$ là chế ra được chữ ký của $m_1 m_2$."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "hybrid",
+       "toc": "Hybrid encryption",
+       "text": "The right way: hybrid encryption"
+      },
+      "Hàm cửa sập là một linh kiện, không phải hệ mã hoá. Dùng nó để chuyển một **khoá**, rồi để mã hoá đối xứng làm phần nặng.",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "Pick x",
+         "text": "Bốc $x$ ngẫu nhiên, không liên quan tới thông điệp."
+        },
+        {
+         "title": "Wrap it",
+         "text": "$y = F(pk, x)$: chỉ phần này dùng khoá công khai."
+        },
+        {
+         "title": "Derive a key",
+         "text": "$k = H(x)$."
+        },
+        {
+         "title": "Encrypt",
+         "text": "$c = \\mathrm{AEAD}(k, m)$. Gửi $(y, c)$."
+        }
+       ],
+       "class": "k-flow--rows"
+      },
+      "Bên nhận dùng cửa sập để lấy lại $x$, băm ra $k$, rồi giải mã. Cách này nhanh vì phép khoá công khai chậm hơn AES cỡ nghìn lần; nó nhận thông điệp dài tuỳ ý; và $x$ ngẫu nhiên đem lại tính ngẫu nhiên mà RSA trần thiếu. Khuôn “chuyển khoá” này gọi là [[KEM]]."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-pad",
+     "title": "RSA padding, and how RSA really breaks",
+     "toc": "RSA padding",
+     "blocks": [
+      "Muốn mã hoá thẳng bằng RSA thì phải **đệm ngẫu nhiên** trước khi luỹ thừa. Lịch sử của lớp đệm cho thấy “trông ổn” khác “chứng minh được” ra sao.",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "kind": "bad",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "PKCS#1 v1.5"
+          },
+          "Dạng `00 02 ‖ byte ngẫu nhiên ‖ 00 ‖ m`. Trông hợp lý, không có chứng minh.",
+          "Năm 1998, Bleichenbacher chỉ ra: máy chủ chỉ cần trả lời khác nhau tuỳ bản mã có mở ra `00 02` hay không là đủ. Kẻ địch dùng tính nhân của RSA để dịch bản mã, mỗi câu trả lời thu hẹp khoảng chứa $m$. Khoảng một triệu câu hỏi là ra khoá phiên.",
+          "Năm 2017, **ROBOT** tìm lại đúng lỗi ấy ở sản phẩm của nhiều hãng lớn."
+         ]
+        },
+        {
+         "kind": "good",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "OAEP"
+          },
+          "Trộn thông điệp với chuỗi ngẫu nhiên qua hai vòng kiểu Feistel dùng hàm băm, rồi mới luỹ thừa. Đổi một bit của bản mã là bên nhận thấy một mớ ngẫu nhiên và từ chối.",
+          "Có chứng minh đạt CCA nếu bài toán RSA khó, trong mô hình [[Random oracle]]. Cài đặt vẫn phải trả lời mọi lỗi như nhau."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "rsa-attacks",
+       "toc": "Attacks on RSA",
+       "text": "Attacks that never touch factoring"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Attack",
+        "When",
+        "How, and the defence"
+       ],
+       "rows": [
+        [
+         "**Small e**",
+         "$e = 3$, cùng $m$ gửi cho ba người",
+         "Ghép ba bản mã bằng định lý phần dư Trung Hoa được $m^3$ không bị mod, lấy căn bậc ba là xong. **Phòng:** đệm ngẫu nhiên."
+        ],
+        [
+         "**Small d**",
+         "$d < \\frac13 N^{1/4}$",
+         "Tấn công Wiener tìm $d$ bằng liên phân số. **Phòng:** đừng chọn $d$ nhỏ để chạy nhanh, dùng CRT."
+        ],
+        [
+         "**Shared modulus**",
+         "nhiều người chung $N$, khác $e$",
+         "Mỗi người phân tích được $N$ từ cặp $(e, d)$ của mình, rồi đọc của tất cả. **Phòng:** mỗi người một $N$."
+        ],
+        [
+         "**Poor randomness**",
+         "sinh khoá lúc thiết bị vừa bật",
+         "Khảo sát năm 2012 tính được khoá riêng của **0.50%** máy chủ TLS, vì chúng chung thừa số với máy khác: một phép $\\gcd$ là ra. **Phòng:** chờ đủ entropy."
+        ],
+        [
+         "**Timing, power**",
+         "đo được máy đang giải mã",
+         "Thời gian chạy phụ thuộc các bit của $d$. **Phòng:** làm mù: nhân $c$ với $r^e$ rồi chia kết quả cho $r$."
+        ],
+        [
+         "**Fault with CRT**",
+         "gây một lỗi tính duy nhất",
+         "Một nhánh sai thì $\\gcd(s_{\\text{sai}} - s_{\\text{đúng}}, N)$ ra thẳng một thừa số. **Phòng:** kiểm chữ ký trước khi gửi ra."
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "Không dòng nào nói “phân tích thừa số nhanh hơn dự kiến”. Cái gãy là lớp đệm, tham số, số ngẫu nhiên và phần cứng.",
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "The random oracle debate",
+       "blocks": [
+        "Chứng minh của OAEP giả định hàm băm cư xử như một hàm ngẫu nhiên thật. Không hàm cụ thể nào như thế. Phe ủng hộ: chưa có hệ thực dụng nào sập vì lý do này. Phe phản đối: đã dựng được các hệ an toàn trong mô hình mà hỏng với *mọi* hàm băm thật. Tranh luận này bắt đầu từ cuối thập niên 1990 và chưa ngã ngũ; xem thêm [What a proof promises](#s-limits)."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-elgamal",
+     "title": "ElGamal: Diffie–Hellman as encryption",
+     "toc": "ElGamal",
+     "blocks": [
+      "Bob công bố $h = g^b$ rồi đi ngủ. Alice chọn $a$ mới, coi như vừa chạy xong một phiên Diffie–Hellman với Bob, và gửi kèm nửa của mình.",
+      {
+       "type": "formula",
+       "label": "Hashed ElGamal",
+       "tex": [
+        "u = g^a, \\quad k = H(u, h^a), \\quad c = \\mathrm{AEAD}(k, m)",
+        "k = H(u, u^b)"
+       ],
+       "legend": [
+        [
+         "$(u, c)$",
+         "thứ Alice gửi"
+        ],
+        [
+         "$b$",
+         "khoá riêng của Bob"
+        ]
+       ],
+       "say": "Đọc thành lời: Bob nâng $u$ lên $b$ thì ra đúng số Alice có, vì $u^b = g^{ab} = h^a$."
+      },
+      {
+       "type": "data-figure",
+       "name": "crypto-pubkey",
+       "id": "viz-elgamal",
+       "label": "Public-key arithmetic",
+       "title": "ElGamal with small numbers",
+       "data": {
+        "scheme": "elgamal",
+        "p": 467,
+        "g": 2,
+        "x": 153,
+        "r": 197,
+        "m": 331,
+        "step": 3
+       },
+       "caption": "Bản sách giáo khoa: bí mật chung được **nhân** thẳng vào thông điệp thay vì băm thành khoá. Ở đây $x$ là khoá riêng, $r$ là số dùng một lần. **Để ý:** đổi $r$ là bản mã đổi. Bản này không chống sửa: nhân đôi $c_2$ thì người nhận mở ra $2m$."
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Ngẫu nhiên có sẵn trong thiết kế:** mỗi lần gửi một $a$ mới, không cần thêm lớp đệm.",
+        "**Bản mã dài thêm một phần tử nhóm.** Trên elliptic curve chỉ là 32 byte.",
+        "**Bản dùng thật** tên là ECIES, và chuẩn mới là **HPKE** (RFC 9180, 2022), có trong nhắn tin nhóm MLS và trong phần che tên miền của TLS (Encrypted Client Hello)."
+       ]
+      },
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "What the proof needs",
+       "blocks": [
+        "Để giấu nội dung (CPA), giả định DDH cộng một hàm băm tốt là đủ. Để chống bản mã chọn trước (CCA), chứng minh của bản lai cần giả định mạnh hơn, một dạng *CDH có oracle*, trong mô hình random oracle."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Whose key is it?",
+       "blocks": [
+        "Alice mã hoá được cho máy chủ chưa từng gặp. Nhưng cô tải khoá công khai của nó về từ chính đường dây Eve đang kiểm soát. Eve tráo khoá của mình vào thì mọi phép toán vẫn chạy đúng, và Alice mã hoá *cho Eve*. Bài toán còn lại là **danh tính**."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "act3-quiz",
+       "text": "Self-check",
+       "tocSkip": true
+      },
+      {
+       "type": "numeric",
+       "q": "1. Diffie–Hellman với $p = 23$, $g = 5$. Alice chọn $a = 6$, nhận $B = 19$ từ Bob. Bí mật chung là số nào?",
+       "answer": 2,
+       "tol": 0,
+       "explain": "$19^6 \\bmod 23 = 2$. Bob có $b = 15$ và $A = 5^6 \\bmod 23 = 8$, tính $8^{15} \\bmod 23 = 2$: cùng một số."
+      },
+      {
+       "type": "quiz",
+       "q": "2. Dịch vụ gửi câu trả lời “YES” hoặc “NO” mã hoá bằng RSA 4096 bit, không đệm. Kẻ nghe lén làm gì?",
+       "options": [
+        "Phải phân tích số 4096 bit",
+        "Mã hoá cả hai chữ bằng khoá công khai rồi so",
+        "Chờ máy lượng tử",
+        "Không làm được gì"
+       ],
+       "correct": 1,
+       "explain": "RSA trần tất định và khoá công khai ai cũng có, nên chỉ cần thử hai khả năng. Khoá dài bao nhiêu cũng không giúp."
+      },
+      {
+       "type": "quiz",
+       "q": "3. Diffie–Hellman trần **không** chống được gì?",
+       "options": [
+        "Kẻ chỉ nghe lén",
+        "Kẻ đứng giữa, thay thông điệp của hai bên",
+        "Kẻ biết $p$ và $g$",
+        "Kẻ biết $A$ và $B$"
+       ],
+       "correct": 1,
+       "explain": "$p, g, A, B$ vốn công khai. Nhưng không có gì trong giao thức cho biết nửa khoá nhận được là của ai, nên kẻ đứng giữa lập hai khoá riêng với hai bên."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "act4",
+   "title": "Distrust",
+   "desc": "Hai câu hỏi cuối: “anh là ai?”, và “chứng minh thế nào mà không lộ bí mật?”.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-sig",
+     "title": "Digital signatures",
+     "toc": "Signatures",
+     "blocks": [
+      "Chữ ký giống MAC ở cú pháp: ký ra một thẻ, kiểm thẻ để tin. Khác một điểm: **khoá để kiểm là công khai**.",
+      {
+       "type": "table",
+       "head": [
+        "",
+        "MAC",
+        "Digital signature"
+       ],
+       "rows": [
+        [
+         "**Who can verify**",
+         "chỉ người có khoá bí mật, tức là người cũng ký được",
+         "**bất kỳ ai** có khoá công khai: một chữ ký, hàng tỉ người kiểm"
+        ],
+        [
+         "**Can the signer deny it**",
+         "được, vì bên nhận cũng làm ra được thẻ y hệt",
+         "**không**, miễn khoá riêng không bị lộ"
+        ],
+        [
+         "**Cost**",
+         "rất nhanh",
+         "chậm hơn nhiều; trong TLS chỉ ký lúc bắt tay, dữ liệu sau đó dùng AEAD"
+        ]
+       ]
+      },
+      "Người ta không ký thẳng thông điệp mà **băm rồi ký**: $\\sigma = \\mathrm{Sign}(sk, H(m))$. Kéo theo: hàm băm gãy về va chạm thì chữ ký gãy theo. Mã độc **Flame** (2012) dùng một va chạm MD5 để chế ra chứng chỉ giả trông như của Microsoft, rồi phát tán qua kênh cập nhật Windows.",
+      {
+       "type": "tabs",
+       "tabs": [
+        {
+         "label": "RSA-PSS",
+         "blocks": [
+          "Ký là phép ngược của RSA: $\\sigma = H(m)^d \\bmod N$, kiểm $\\sigma^e = H(m)$. Phải băm trước, nếu không tính nhân cho phép ghép chữ ký.",
+          "Chuẩn nên dùng là **RSA-PSS**, có muối ngẫu nhiên và chứng minh tốt hơn. **PKCS#1 v1.5** vẫn còn nhiều nơi; bản thân nó chưa gãy nhưng hay bị kiểm sai cách. Lỗi kinh điển: bộ kiểm không xét toàn bộ định dạng, và với $e = 3$ người ta giả được chữ ký chỉ bằng phép căn bậc ba."
+         ]
+        },
+        {
+         "label": "Schnorr, ECDSA, Ed25519",
+         "blocks": [
+          "Từ họ logarit rời rạc. Chữ ký 64 byte, so với 256 byte của RSA-2048. Cơ chế là một [sigma protocol](#sigma) biến thành chữ ký.",
+          "**Chỗ chết người:** mỗi lần ký cần một số bí mật dùng đúng một lần. Lặp lại nó cho hai thông điệp thì giải hai phương trình là **ra khoá riêng**. Sony dùng một hằng số ở chỗ này nên lộ khoá ký của PlayStation 3 (2010). Năm 2013, nhiều ví Bitcoin trên Android bị rút sạch vì số ngẫu nhiên kém.",
+          "**Cách chữa:** tính số ấy từ khoá riêng và thông điệp. **Ed25519** làm sẵn như vậy, và là lựa chọn mặc định hợp lý trong nhóm chữ ký chưa kháng lượng tử."
+         ]
+        },
+        {
+         "label": "BLS",
+         "blocks": [
+          "Dựa trên [pairing](#pairing). Tính chất riêng: **gộp được**. Một nghìn chữ ký trên cùng một thông điệp gộp thành một chữ ký, kiểm một lần. Vì vậy nó được dùng trong đồng thuận blockchain.",
+          "Chữ ký 48 byte và khoá 96 byte, hoặc đảo lại. Cái giá: kiểm chậm hơn, giả định pairing ít được soi hơn, và mỗi người phải chứng minh mình thật có khoá riêng, nếu không sẽ bị chế khoá để ký thay cả nhóm."
+         ]
+        },
+        {
+         "label": "Hash-based",
+         "blocks": [
+          "**Lamport:** khoá riêng là 256 cặp số ngẫu nhiên, khoá công khai là mã băm của chúng. Ký bit 0 thì công bố số thứ nhất của cặp, bit 1 thì số thứ hai. Chỉ ký được **một lần**: ký lần hai là để lộ thêm nửa khoá.",
+          "**Cây Merkle** gom $2^n$ khoá một lần dưới một gốc; gốc là khoá công khai. Mỗi chữ ký kèm đường đi từ lá lên gốc.",
+          "Giả định duy nhất là hàm băm còn tốt, nên chúng **chịu được máy lượng tử**: XMSS, LMS, SLH-DSA. Cái giá: chữ ký vài KB tới vài chục KB; XMSS và LMS còn phải nhớ đã dùng lá nào."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-pki",
+     "title": "Certificates: whose key is this?",
+     "toc": "Certificates",
+     "blocks": [
+      "Chữ ký nói: ai giữ khoá riêng này đã ký. Nó không nói khoá ấy **thuộc về ai**. [[Certificate]] là một thông điệp được ký: “tôi, tổ chức C, xác nhận khoá công khai này thuộc về tên miền `bank.example`, có hiệu lực tới ngày…”. Trình duyệt tin C vì khoá của C **được cài sẵn**. Chuỗi tin cậy phải kết thúc ở đâu đó, và nó kết thúc ở danh sách cài sẵn này.",
+      {
+       "type": "ul",
+       "items": [
+        "**Bất kỳ tổ chức nào trong danh sách cũng ký được cho mọi tên miền.** Cả hệ chỉ an toàn bằng mắt xích yếu nhất. Năm 2011, **DigiNotar** của Hà Lan bị xâm nhập, cấp chứng chỉ giả cho tên miền Google, và chúng được dùng để nghe lén người dùng ở Iran.",
+        "**Thu hồi hoạt động kém.** Truy vấn thu hồi trực tuyến chậm, lộ hành vi duyệt web, và hay bị bỏ qua khi không kết nối được. Hướng chữa là **rút ngắn hạn chứng chỉ**: tối đa 200 ngày từ tháng 3 năm 2026, 100 ngày từ 2027, 47 ngày từ 2029.",
+        "**Chỉ xác minh tên miền.** Ổ khoá trên trình duyệt nói bạn đang nối tới đúng tên miền, không nói doanh nghiệp đứng sau là thật."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "certificate-transparency",
+       "toc": "Certificate Transparency",
+       "text": "Certificate Transparency: make misuse visible"
+      },
+      "Không ngăn nổi việc cấp bậy, người ta bắt mọi chứng chỉ phải ghi vào một **sổ công khai chỉ thêm, không sửa**, dựng trên cây Merkle. Trình duyệt từ chối chứng chỉ không có bằng chứng đã vào sổ. Chủ tên miền theo dõi sổ là thấy ngay chứng chỉ lạ. Đây là cách nghĩ đáng nhớ: không chặn được thì làm cho nó không thể xảy ra *trong im lặng*.",
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Other ways to trust a key",
+       "blocks": [
+        "**Web of trust** của PGP: người dùng ký chéo khoá cho nhau. Không lan rộng được vì đòi người thường tự đánh giá độ tin cậy.",
+        "**Tin lần đầu rồi ghim**, kiểu SSH: đơn giản, tốt cho máy chủ bạn tự quản, nhưng để hở đúng lần kết nối đầu tiên."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-id",
+     "title": "Proving who you are",
+     "toc": "Identification",
+     "blocks": [
+      "Cách đăng nhập phổ biến nhất cũng là cách yếu nhất: gửi mật khẩu cho máy chủ. Mật khẩu đi qua bộ nhớ, có thể lọt vào log, và dùng lại ở nơi khác thì lộ một chỗ là mất nhiều chỗ.",
+      {
+       "type": "table",
+       "head": [
+        "Method",
+        "How it works",
+        "Limit"
+       ],
+       "rows": [
+        [
+         "**Slow, salted hash**",
+         "Máy chủ lưu `Argon2id(mật khẩu, salt)`.",
+         "Mật khẩu “123456” vẫn bị đoán ra. Mật khẩu vẫn phải gửi đi khi đăng nhập."
+        ],
+        [
+         "**One-time code** (TOTP)",
+         "Mã 6 chữ số từ bí mật chung và thời gian.",
+         "Không chống được lừa đảo: gõ vào trang giả thì kẻ địch dùng ngay trong 30 giây."
+        ],
+        {
+         "hl": true,
+         "cells": [
+          "**Passkey** (WebAuthn, FIDO2)",
+          "Máy chủ gửi một số ngẫu nhiên, thiết bị **ký** bằng khoá riêng.",
+          "Chữ ký gắn với tên miền thật đang mở, nên lấy ở trang giả cũng không dùng được ở trang thật."
+         ]
+        }
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "sigma",
+       "toc": "Sigma protocols",
+       "text": "Sigma protocols: commit, challenge, respond"
+      },
+      "Làm sao chứng minh mình biết $x$ mà không đưa $x$ ra? Khuôn chuẩn có ba nhịp.",
+      {
+       "type": "data-figure",
+       "name": "crypto-protocol",
+       "id": "viz-sigma",
+       "label": "Protocol",
+       "title": "Proving you know x",
+       "data": {
+        "parties": [
+         {
+          "id": "P",
+          "name": "Prover",
+          "knows": [
+           "x = 7"
+          ]
+         },
+         {
+          "id": "V",
+          "name": "Verifier"
+         }
+        ],
+        "public": [
+         "p = 23",
+         "g = 2",
+         "y = g^x = 13"
+        ],
+        "step": 1,
+        "steps": [
+         {
+          "at": "P",
+          "learn": [
+           "r = 4"
+          ],
+          "title": "A fresh random number",
+          "text": "r che cho x ở bước cuối. Mỗi lần chứng minh phải chọn r mới: dùng lại r với hai câu hỏi khác nhau là lộ x."
+         },
+         {
+          "from": "P",
+          "to": "V",
+          "name": "Commit",
+          "send": [
+           "t = g^r = 16"
+          ],
+          "text": "Gửi t trước, nên không đổi được r sau khi thấy câu hỏi."
+         },
+         {
+          "from": "V",
+          "to": "P",
+          "name": "Challenge",
+          "send": [
+           "c = 5"
+          ],
+          "text": "Người kiểm chọn c ngẫu nhiên. Đoán trước được c thì gian lận được."
+         },
+         {
+          "from": "P",
+          "to": "V",
+          "name": "Respond",
+          "send": [
+           "s = r + cx = 6"
+          ],
+          "text": "4 + 5 · 7 = 39, lấy theo mod 11 là 6. 11 là số phần tử của nhóm do g sinh ra."
+         },
+         {
+          "at": "V",
+          "learn": [
+           "g^s = 18",
+           "t · y^c = 18"
+          ],
+          "title": "Verifier checks",
+          "text": "Hai vế bằng nhau: g^s = g^{r + cx} = t · y^c. Người kiểm tin là có x mà không biết x."
+         }
+        ]
+       },
+       "caption": "Số nhỏ, chỉ để học: ở đây $c$ có 11 giá trị nên đoán bừa trúng 1 / 11; dùng thật thì $c$ dài từ 128 bit. **Để ý:** cam kết gửi đi **trước** khi biết câu hỏi, nên người không biết $x$ chỉ kịp chuẩn bị cho một câu hỏi."
+      },
+      "Chiều ngược lại cũng chặt. Ai trả lời đúng **hai** câu hỏi khác nhau trên cùng một cam kết thì từ $s_1 = r + c_1 x$ và $s_2 = r + c_2 x$ ta giải ra $x$. Vậy người trả lời được là người thật sự biết. Cũng vì thế mà lặp $r$ khi ký là lộ khoá.",
+      {
+       "type": "h3",
+       "id": "fiat-shamir",
+       "toc": "Fiat–Shamir",
+       "text": "Fiat–Shamir: remove the verifier"
+      },
+      "Nhịp hai chỉ cần một số mà người chứng minh không điều khiển được. Thay nó bằng mã băm: $c = H(t, m)$. Giao thức ba nhịp thành **một tin nhắn**, và đó chính là **chữ ký Schnorr** trên $m$. Chứng minh cần mô hình [[Random oracle]], giống OAEP."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-ake",
+     "title": "TLS 1.3: everything in one handshake",
+     "toc": "TLS 1.3",
+     "blocks": [
+      "Cách chặn kẻ đứng giữa: chạy Diffie–Hellman, **và** bắt máy chủ ký lên toàn bộ cuộc bắt tay bằng khoá ứng với chứng chỉ của nó.",
+      {
+       "type": "data-figure",
+       "name": "crypto-protocol",
+       "id": "viz-tls",
+       "label": "Protocol",
+       "title": "TLS 1.3 full handshake",
+       "data": {
+        "parties": [
+         {
+          "id": "C",
+          "name": "Client",
+          "knows": [
+           "trusted CAs"
+          ]
+         },
+         {
+          "id": "E",
+          "name": "Eve",
+          "listens": true
+         },
+         {
+          "id": "S",
+          "name": "Server",
+          "knows": [
+           "signing key"
+          ]
+         }
+        ],
+        "step": 5,
+        "steps": [
+         {
+          "at": "C",
+          "learn": [
+           "x"
+          ],
+          "title": "Client makes a one-time key",
+          "text": "Khoá Diffie–Hellman dùng một lần cho phiên này."
+         },
+         {
+          "from": "C",
+          "to": "S",
+          "name": "ClientHello",
+          "send": [
+           "g^x",
+           "random_c"
+          ],
+          "text": "Kèm danh sách cipher suite, phiên bản, và key_share g^x gửi luôn từ lượt đầu."
+         },
+         {
+          "at": "S",
+          "learn": [
+           "y"
+          ],
+          "title": "Server makes a one-time key",
+          "text": "Cũng chỉ dùng cho phiên này. Lộ khoá ký về sau không mở được phiên cũ."
+         },
+         {
+          "from": "S",
+          "to": "C",
+          "name": "ServerHello",
+          "send": [
+           "g^y",
+           "random_s"
+          ],
+          "text": "Server chọn cipher suite và gửi key_share của mình. Đây là thông điệp cuối còn để ngỏ."
+         },
+         {
+          "at": [
+           "C",
+           "S"
+          ],
+          "learn": [
+           "handshake keys"
+          ],
+          "title": "Both sides derive the handshake keys",
+          "text": "Từ g^{xy} và nội dung hai Hello, qua HKDF. Từ đây mọi thông điệp bắt tay đều mã hoá, mỗi chiều một khoá."
+         },
+         {
+          "from": "S",
+          "to": "C",
+          "name": "EncryptedExtensions",
+          "sealed": "handshake keys",
+          "text": "Các tham số còn lại của kết nối, không cần để lộ."
+         },
+         {
+          "from": "S",
+          "to": "C",
+          "name": "Certificate",
+          "send": [
+           "server’s public key"
+          ],
+          "sealed": "handshake keys",
+          "text": "Chuỗi chứng chỉ: tên miền này đi với khoá công khai này."
+         },
+         {
+          "from": "S",
+          "to": "C",
+          "name": "CertificateVerify",
+          "send": [
+           "signature on the handshake"
+          ],
+          "sealed": "handshake keys",
+          "text": "Chữ ký trên toàn bộ nội dung bắt tay tới lúc này. Chứng minh server giữ khoá ký của chứng chỉ, và chặn kẻ đứng giữa."
+         },
+         {
+          "from": "S",
+          "to": "C",
+          "name": "Finished",
+          "sealed": "handshake keys",
+          "text": "HMAC trên toàn bộ nội dung bắt tay: không thông điệp nào bị sửa dọc đường."
+         },
+         {
+          "at": [
+           "C",
+           "S"
+          ],
+          "learn": [
+           "application keys"
+          ],
+          "title": "Both sides derive the application keys",
+          "text": "Cũng từ g^{xy}, nhưng gắn với nội dung bắt tay tới hết Finished của server."
+         },
+         {
+          "from": "C",
+          "to": "S",
+          "name": "Finished",
+          "sealed": "handshake keys",
+          "text": "Client kiểm chứng chỉ, chữ ký và Finished của server xong mới gửi. Vẫn dùng khoá bắt tay."
+         },
+         {
+          "from": "C",
+          "to": "S",
+          "name": "Application Data",
+          "send": [
+           "HTTP request"
+          ],
+          "sealed": "application keys",
+          "text": "Khoá riêng cho dữ liệu. Một vòng đi về là đủ để gửi yêu cầu đầu tiên."
+         },
+         {
+          "from": "S",
+          "to": "C",
+          "name": "Application Data",
+          "send": [
+           "HTTP response"
+          ],
+          "sealed": "application keys",
+          "text": "Chiều về dùng khoá khác chiều đi."
+         }
+        ]
+       },
+       "caption": "Thứ tự theo RFC 8446; ổ khoá là thông điệp đã mã hoá. **Để ý bước CertificateVerify:** Eve tráo $g^y$ thì nội dung bắt tay khác đi, mà Eve không có khoá của máy chủ để ký lại. Eve vẫn thấy địa chỉ, cỡ gói tin, và thường cả tên miền."
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**HKDF** tạo khoá từ điểm chung và mã băm của cuộc bắt tay. Ai sửa danh sách bộ mã để ép hạ cấp thì hai bên ra khoá khác nhau và kết nối chết.",
+        "**AEAD** bảo vệ dữ liệu, nonce lấy từ bộ đếm bản ghi nên không lặp."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "forward-secrecy",
+       "toc": "Forward secrecy",
+       "text": "Forward secrecy: throw the keys away"
+      },
+      "$x$ và $y$ được bốc mới cho từng phiên rồi xoá. Kẻ địch ghi lại lưu lượng hôm nay, năm năm sau lấy được khoá riêng của máy chủ, **vẫn không mở được phiên cũ**: khoá ấy chỉ dùng để *ký*. Tính chất này là [[Forward secrecy]].",
+      "TLS cũ có kiểu mã hoá thẳng khoá phiên bằng RSA. Lộ khoá máy chủ là mở được mọi phiên trong quá khứ. TLS 1.3 **bỏ hẳn** kiểu ấy: đôi khi gỡ một tuỳ chọn làm hệ an toàn hơn là thêm tính năng.",
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "0-RTT and PAKE",
+       "blocks": [
+        "**Dữ liệu sớm (0-RTT)** gửi ngay từ tin nhắn đầu, dùng khoá của phiên trước. Nhanh hơn, nhưng kẻ địch phát lại được gói ấy. Chỉ dùng cho thao tác đọc, không dùng cho lệnh ghi như chuyển tiền.",
+        "**PAKE** lập khoá khi hai bên chỉ chung một mật khẩu yếu. Kẻ nghe lén hay đứng giữa không dò từ điển ngoại tuyến được: mỗi lần đoán là một lần phải tương tác. Với OPAQUE và SRP, máy chủ không bao giờ thấy mật khẩu."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-zk",
+     "title": "Zero-knowledge proofs",
+     "toc": "Zero-knowledge",
+     "blocks": [
+      "[[Zero-knowledge proof]] thuyết phục người khác rằng một điều là đúng mà không cho biết thêm gì ngoài việc nó đúng. Ba tính chất:",
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Complete",
+         "điều đúng thì người chứng minh trung thực luôn được chấp nhận"
+        ],
+        [
+         "Sound",
+         "điều sai thì kẻ gian bị bắt, trừ một xác suất nhỏ tuỳ ý"
+        ],
+        [
+         "Zero-knowledge",
+         "người kiểm không học thêm gì"
+        ]
+       ]
+      },
+      "Ví dụ: tôi biết cách tô các đỉnh bằng ba màu sao cho không cạnh nào nối hai đỉnh cùng màu. Mỗi vòng tôi đổi chỗ ngẫu nhiên ba màu rồi úp hết. Bạn chọn **một cạnh**, tôi mở đúng hai đỉnh của nó.",
+      {
+       "type": "viz",
+       "id": "lab-zk",
+       "label": "Interactive",
+       "title": "Three colours, one edge at a time",
+       "goal": "Thấy niềm tin tăng dần dù mỗi vòng chỉ xem được hai đỉnh.",
+       "texts": {
+        "start": "Bấm một cạnh để mở hai đỉnh của nó.",
+        "ok": "khác màu, vòng này qua.",
+        "bad": "cùng màu: bắt được người gian.",
+        "edge": "Cạnh",
+        "many": "Đã chạy thêm 30 vòng.",
+        "seen": "Số lần bắt được:"
+       },
+       "caption": "Bấm một cạnh để mở hai đỉnh; bấm cạnh khác là sang vòng mới, màu đã đổi chỗ. Bật **Cheating prover** rồi **Run 30 rounds**. **Để ý:** hai màu bạn thấy chỉ là hai màu ngẫu nhiên khác nhau, thứ bạn tự bịa ra được ở nhà. Vì vậy bạn không học được gì về cách tô.",
+       "alt": "Đồ thị 6 đỉnh, 9 cạnh. Người gian có ít nhất một cạnh hỏng nên mỗi vòng lọt với xác suất tối đa 8/9. Sau 40 vòng còn 0.9%."
+      },
+      "Đồ thị này có 9 cạnh. Người gian phải có ít nhất một cạnh hỏng, nên lọt $k$ vòng với xác suất tối đa $(8/9)^k$: dưới 1% từ 40 vòng.",
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "How “learns nothing” is proved",
+       "blocks": [
+        "Dựng một **bộ mô phỏng**: chương trình *không biết* bí mật nhưng tạo ra được bản ghi cuộc đối thoại không phân biệt được với bản thật. Tự viết ra được bản ghi ấy mà không cần bí mật thì nó không chứa bí mật. Bộ mô phỏng được phép “tua lại” cuộc đối thoại, một quyền mà người kiểm ngoài đời không có.",
+        "Tính đúng đắn thì chứng minh bằng **bộ trích xuất**: kẻ nào trả lời được hai câu hỏi trên cùng cam kết thì ta lấy được bí mật từ hắn, như ở [sigma protocol](#sigma)."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "snarks",
+       "toc": "SNARKs and STARKs",
+       "text": "From a table-top game to products"
+      },
+      "Có commitment an toàn thì mọi điều kiểm chứng được nhanh (lớp NP) đều có bằng chứng zero-knowledge. Fiat–Shamir bỏ được tương tác. **SNARK** nén bằng chứng còn vài trăm byte, kiểm trong vài mili giây dù phép tính lớn. Ứng dụng: chứng minh một loạt giao dịch hợp lệ, hoặc chứng minh trên 18 tuổi mà không đưa ngày sinh.",
+      {
+       "type": "ul",
+       "items": [
+        "**Nhiều SNARK cần thiết lập tin cậy.** Lúc sinh tham số có một mảnh dữ liệu mà ai giữ lại thì làm được bằng chứng giả. Người ta làm nghi thức nhiều bên: chỉ cần một người trung thực là đủ.",
+        "**Tạo bằng chứng rất đắt**, thường chậm hơn chạy thẳng phép tính hàng nghìn lần trở lên.",
+        "**STARK** không cần thiết lập tin cậy, chỉ dựa vào hàm băm nên cũng được tin là chịu được máy lượng tử, đổi lại bằng chứng lớn hơn."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-privacy",
+     "title": "Separate permission from identity",
+     "toc": "Privacy tools",
+     "blocks": [
+      "Hệ thống thường chỉ cần biết bạn **được phép**, không cần biết bạn **là ai**. Cửa soát vé cần vé hợp lệ, không cần tên.",
+      {
+       "type": "slots",
+       "items": [
+        [
+         "Blind signature",
+         [
+          "Bạn làm mù thông điệp bằng một số ngẫu nhiên, người ký ký mà không đọc được, bạn gỡ số ấy ra. Người ký về sau không nhận ra mình đã ký cái nào, vì thứ họ thấy hoàn toàn độc lập với thông điệp. Nền của tiền điện tử ẩn danh thập niên 1980, và của **Privacy Pass**: chứng minh mình là người một lần, nhận một xấp thẻ dùng dần mà không ai nối được các lần dùng."
+         ]
+        ],
+        [
+         "Group and ring signatures",
+         [
+          "Kiểm được là “một người trong nhóm đã ký”, không biết ai. **Chữ ký nhóm** có quản trị viên gỡ được mặt nạ. **Chữ ký vòng** thì không ai gỡ được, và người ký tự lập nhóm: người tố giác có thể ghép mình với mười lãnh đạo."
+         ]
+        ],
+        [
+         "Anonymous credentials",
+         [
+          "Tổ chức cấp chứng chỉ chứa nhiều thuộc tính. Bạn chứng minh một điều về chúng, “trên 18 tuổi”, mà không lộ phần còn lại, và hai lần dùng không nối được với nhau. Bên dưới là zero-knowledge trên các thuộc tính đã ký."
+         ]
+        ],
+        [
+         "Private lookup (PIR)",
+         [
+          "Lấy bản ghi thứ $i$ mà máy chủ không biết $i$. Tải cả cơ sở dữ liệu thì luôn đúng nhưng vô ích; phần hay là làm điều đó với ít dữ liệu hơn nhiều, thường nhờ mã hoá đồng cấu."
+         ]
+        ],
+        [
+         "Oblivious transfer (OT)",
+         [
+          "Người gửi có hai thông điệp, người nhận lấy đúng một. Người gửi không biết đã đưa cái nào, người nhận không biết gì về cái kia. Có OT là dựng được mọi phép [tính nhiều bên](#s-mpc)."
+         ]
+        ],
+        [
+         "Private set intersection (PSI)",
+         [
+          "Hai bên tìm phần chung của hai danh sách mà không lộ phần riêng. Apple dùng nó để báo mật khẩu của bạn có nằm trong danh sách đã rò rỉ hay không. Dò danh bạ của ứng dụng nhắn tin là bài toán cùng loại, nhưng PSI ở quy mô ấy còn nặng: Signal dùng vùng xử lý cách ly trong phần cứng."
+         ]
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-ecc",
+     "title": "Elliptic curves: the same idea, shorter keys",
+     "toc": "Elliptic curves",
+     "blocks": [
+      "Diffie–Hellman và ElGamal chỉ cần một nhóm mà [[Discrete logarithm]] khó. [[Elliptic curve]] cho một nhóm như thế: các điểm trên $y^2 = x^3 + ax + b$, thêm một “điểm ở vô cực” làm số không. Muốn cộng hai điểm: kẻ đường thẳng qua chúng, lấy giao điểm thứ ba, rồi lấy đối xứng qua trục hoành.",
+      {
+       "type": "data-figure",
+       "name": "crypto-curve",
+       "id": "lab-ec",
+       "label": "Elliptic curve",
+       "title": "Adding points",
+       "data": {
+        "a": -2,
+        "b": 2,
+        "p": 97,
+        "P": [
+         6,
+         20
+        ],
+        "Q": [
+         17,
+         82
+        ],
+        "k": 7,
+        "real": {
+         "P": -1.6,
+         "Q": 0.6
+        },
+        "view": "real"
+       },
+       "caption": "Kéo $P$ và $Q$, rồi chuyển sang trường hữu hạn. **Để ý:** máy tính dùng bản thứ hai. Ở đó không còn đường cong trơn, chỉ còn một đám điểm rải rác; công thức cộng thì vẫn vậy. Hình trơn để nhớ quy tắc, đừng dùng nó để đoán độ khó."
+      },
+      "$kP$ là $P$ cộng với chính nó $k$ lần, tính nhanh bằng nhân đôi liên tiếp. Biết $P$ và $kP$ mà tìm $k$ là bài toán khó. Diffie–Hellman trên đường cong chỉ thay $g^a$ bằng $aP$. Tấn công tốt nhất vẫn tốn cỡ $\\sqrt q$, nên 256 bit cho mức 128 bit.",
+      {
+       "type": "h3",
+       "id": "choosing-curves",
+       "toc": "Choosing a curve",
+       "text": "Where do the constants come from?"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Không chọn bừa.** Có những họ đường cong mà bài toán này dễ. Đường cong dùng thật đều có bằng chứng đã tránh chúng.",
+        "**X25519 và Ed25519** được thiết kế để khó cài sai: X25519 nhận chuỗi 32 byte bất kỳ làm khoá công khai, công thức không cần rẽ nhánh, và tham số sinh từ quy tắc công khai.",
+        "**Dual_EC_DRBG** là lý do phải hỏi. Bộ sinh số ngẫu nhiên này từng là chuẩn, với hai hằng số không rõ nguồn gốc. Năm 2007 người ta chỉ ra: ai chọn hằng số có thể giữ một cửa hậu. Tài liệu lộ năm 2013 làm nghi ngờ ấy nặng hơn, và NIST loại nó khỏi chuẩn."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "pairing",
+       "toc": "Pairings",
+       "text": "Pairings: multiply two hidden numbers"
+      },
+      "Một số đường cong có thêm hàm $e$ thoả $e(aP, bQ) = e(P, Q)^{ab}$. Nó cho phép nhân hai số đang bị giấu, và mở ra vài công cụ mới.",
+      {
+       "type": "ul",
+       "items": [
+        "**Mã hoá theo danh tính (IBE):** khoá công khai *chính là* chuỗi `alice@example.com`. Cái giá: máy chủ sinh khoá riêng cho mọi người nên đọc được mọi thứ. Hợp trong một tổ chức, không hợp với Internet mở.",
+        "**Mã hoá theo thuộc tính:** chỉ người thoả điều kiện mới mở được, ví dụ “bác sĩ VÀ khoa tim mạch”.",
+        "**Chữ ký BLS** gộp được, xem [Digital signatures](#s-sig)."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-mpc",
+     "title": "Computing on data nobody sees",
+     "toc": "Secret sharing and MPC",
+     "blocks": [
+      "Nhiều bệnh viện muốn tính chung một thống kê mà không đưa hồ sơ cho nhau. Kẻ phải đề phòng bây giờ là **chính những người tham gia**. Tin tốt: làm được, cho hầu như mọi phép tính.",
+      {
+       "type": "h3",
+       "id": "shamir",
+       "toc": "Secret sharing",
+       "text": "Shamir secret sharing"
+      },
+      "Chia bí mật thành $n$ mảnh, đủ $t$ mảnh thì mở được, $t - 1$ mảnh thì **không biết gì**. Ý tưởng: hai điểm xác định một đường thẳng, một điểm thì có vô số đường đi qua. Nói chung, $t$ điểm xác định đúng một đa thức bậc dưới $t$.",
+      {
+       "type": "formula",
+       "label": "Shamir",
+       "tex": "f(x) = S + a_1 x + \\dots + a_{t-1} x^{t-1} \\pmod p",
+       "legend": [
+        [
+         "$S = f(0)$",
+         "bí mật"
+        ],
+        [
+         "$a_i$",
+         "chọn ngẫu nhiên"
+        ],
+        [
+         "$(i, f(i))$",
+         "mảnh thứ $i$"
+        ]
+       ],
+       "say": "Đọc thành lời: giấu bí mật ở chỗ đường cong cắt trục tung, phát cho mỗi người một điểm trên đường cong."
+      },
+      {
+       "type": "data-figure",
+       "name": "crypto-shamir",
+       "id": "lab-shamir",
+       "label": "Secret sharing",
+       "title": "Any 3 of 5",
+       "data": {
+        "secret": 142,
+        "k": 3,
+        "n": 5,
+        "p": 251,
+        "use": [
+         1,
+         3
+        ]
+       },
+       "caption": "Đánh dấu các mảnh đang có. **Để ý:** hai mảnh không phải là “gần đủ”. Mọi giá trị từ 0 tới 250 đều còn khớp, mỗi giá trị ứng với đúng một đa thức. Đây là an toàn hoàn hảo, giống one-time pad."
+      },
+      "Dùng để chia khoá gốc của một tổ chức cho năm người, cần ba người mới mở được, hoặc để sao lưu khoá khôi phục.",
+      {
+       "type": "h3",
+       "id": "mpc",
+       "toc": "Multi-party computation",
+       "text": "From sharing to computing"
+      },
+      "**Các mảnh cộng được với nhau.** Mỗi bên cộng mảnh của $x$ với mảnh của $y$ thì được một mảnh của $x + y$, không ai thấy $x$ hay $y$. Phép nhân cần thêm một vòng trao đổi. Có cộng và nhân là có mọi mạch logic, tức là mọi chương trình.",
+      {
+       "type": "table",
+       "head": [
+        "Tool",
+        "How it works"
+       ],
+       "rows": [
+        [
+         "**Threshold signature**",
+         "Khoá riêng không bao giờ nằm nguyên vẹn ở đâu. Mỗi bên ký một phần, ghép lại thành một chữ ký bình thường. Hay dùng để giữ khoá ví và khoá gốc."
+        ],
+        [
+         "**Garbled circuit** (Yao)",
+         "Cho hai bên. Một bên mã hoá từng cổng của mạch, bên kia lấy khoá cho đầu vào của mình qua [oblivious transfer](#s-privacy) rồi chạy. Bài toán gốc: hai triệu phú muốn biết ai giàu hơn mà không nói số tiền."
+        ],
+        [
+         "**Homomorphic encryption**",
+         "Tính thẳng trên bản mã. Loại một phần (chỉ cộng như Paillier, chỉ nhân như ElGamal) đã dùng để cộng phiếu bầu. Loại đầy đủ (FHE) có từ 2009, vẫn chậm hơn tính trực tiếp nhiều bậc."
+        ]
+       ]
+      },
+      "Chuyện thật: năm 2008, nông dân trồng củ cải đường ở Đan Mạch đấu giá quyền sản xuất bằng MPC, không ai thấy giá đặt của từng người.",
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"MPC giấu được mọi thứ\"",
+       "blocks": [
+        "Nó không giấu **kết quả**. “Có 3 người trùng” đã là một thông tin, hỏi khéo nhiều lần thì rò rỉ dồn lại. Chống chuyện đó cần một công cụ khác: *differential privacy*, tức là cố ý thêm nhiễu."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-pq",
+     "title": "After quantum computers",
+     "toc": "Post-quantum",
+     "blocks": [
+      "Máy lượng tử đủ lớn không phá mật mã nói chung. Nó phá đúng một nhóm giả định, và đó là nhóm mà khoá công khai cổ điển đứng lên.",
+      {
+       "type": "table",
+       "head": [
+        "Algorithm",
+        "Hits",
+        "Effect"
+       ],
+       "rows": [
+        {
+         "bad": true,
+         "cells": [
+          "**Shor**",
+          "phân tích thừa số, logarit rời rạc: RSA, Diffie–Hellman, ECDSA, Ed25519, BLS",
+          "**Sụp hoàn toàn ✗.** Khoá dài gấp đôi chỉ làm máy tốn thêm ít nhiều. Phần lớn [chặng 3](#act3) và [chặng 4](#act4) nằm ở đây."
+         ]
+        },
+        [
+         "**Grover**",
+         "thử từng khoá: AES, SHA-2, HMAC",
+         "**Chỉ lấy căn bậc hai.** Trên giấy AES-128 còn $2^{64}$ bước, nhưng phải chạy nối tiếp, chia cho nhiều máy thì lợi rất ít. AES-128 vẫn được coi là đủ; muốn dư thì dùng AES-256."
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Harvest now, decrypt later",
+       "blocks": [
+        "Lưu lượng bị ghi lại hôm nay, giải mã khi có máy. Dữ liệu cần kín 20–30 năm thì rủi ro là **hiện tại**. Chữ ký ít gấp hơn: chế được chữ ký năm 2045 không làm sai chữ ký đã kiểm năm 2026. Nhưng khoá ký gắn cứng vào thiết bị sống lâu thì phải đổi sớm."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "pq-replacements",
+       "toc": "Replacements",
+       "text": "What replaces it"
+      },
+      {
+       "type": "table",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Standard",
+        "Job",
+        "Built on",
+        "Status, end of 2026"
+       ],
+       "rows": [
+        [
+         "**ML-KEM** (FIPS 203)",
+         "trao khoá",
+         "[[Lattice]], từ Kyber",
+         "Chuẩn từ 8/2024, đã dùng rộng"
+        ],
+        [
+         "**ML-DSA** (FIPS 204)",
+         "chữ ký",
+         "lattice, từ Dilithium",
+         "Chuẩn từ 8/2024"
+        ],
+        [
+         "**SLH-DSA** (FIPS 205)",
+         "chữ ký",
+         "chỉ hàm băm, từ SPHINCS+",
+         "Chuẩn từ 8/2024"
+        ],
+        [
+         "**FN-DSA** (FIPS 206)",
+         "chữ ký ngắn",
+         "lattice, từ Falcon",
+         "Đang soạn"
+        ],
+        [
+         "**HQC**",
+         "trao khoá dự phòng",
+         "mã sửa lỗi",
+         "Được chọn 3/2025, đang soạn"
+        ]
+       ]
+      },
+      "Bài toán nền của lattice: giải một hệ phương trình tuyến tính đã bị **thêm nhiễu nhỏ**. Không nhiễu thì khử Gauss là xong; có nhiễu thì chưa ai biết cách giải nhanh, kể cả trên máy lượng tử.",
+      "Cách triển khai hay dùng là **lai**: chạy X25519 cùng ML-KEM-768, khoá phiên lấy từ cả hai, nên chỉ cần một trong hai còn đứng là an toàn. Các trình duyệt lớn đã bật kiểu này. Cloudflare báo cáo năm 2026 khoảng 73% kết nối từ trình duyệt tới mạng của họ dùng trao khoá hậu lượng tử.",
+      {
+       "type": "h3",
+       "id": "pq-timeline",
+       "toc": "How soon?",
+       "text": "How soon?"
+      },
+      "Không ai biết chắc ngày nào. Nhưng ước tính tài nguyên giảm nhanh:",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "2019",
+         "text": "Khoảng 20 triệu qubit vật lý để phân tích RSA-2048 trong 8 giờ (Gidney, Ekerå)."
+        },
+        {
+         "title": "2025",
+         "text": "Dưới 1 triệu qubit, trong chưa tới một tuần (Gidney)."
+        },
+        {
+         "title": "2026",
+         "text": "Nhóm Google: dưới 500,000 qubit cho elliptic curve 256 bit. Các ước tính khác thấp hơn nữa, nhưng dựa trên phần cứng chưa có."
+        }
+       ],
+       "class": "k-flow--rows"
+      },
+      "Các con số trên đều là tính trên giấy; máy hiện có còn cách rất xa. Bản cuối của **NIST IR 8547** (tháng 10 năm 2026) đặt lịch: RSA, Diffie–Hellman và elliptic curve bị coi là lỗi thời sau 2030, bị cấm trong chuẩn của NIST sau 2035.",
+      {
+       "type": "details",
+       "deep": true,
+       "summary": "Why hybrid, and not a clean switch",
+       "blocks": [
+        "Giả định hậu lượng tử trẻ hơn phân tích thừa số nhiều. **SIKE**, một ứng viên ở vòng bốn của NIST, bị phá bằng máy tính thường tháng 8 năm 2022. Năm 2026, **HAWK**, một ứng viên chữ ký dựa trên lattice, bị rút sau khi có tấn công mới. Tới cuối 2026 chưa có tấn công nào làm ML-KEM hay ML-DSA mất an toàn ở tham số chuẩn.",
+        "Hai phía đều có điều chưa chắc, nên chạy song song là cách phòng hợp lý. Tên chuẩn và lịch trình ở mục này sẽ còn đổi; ranh giới Shor / Grover ở bảng đầu thì ổn định hơn nhiều."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "act4-quiz",
+       "text": "Self-check",
+       "tocSkip": true
+      },
+      {
+       "type": "quiz",
+       "q": "1. Khoá riêng của máy chủ TLS 1.3 bị lộ hôm nay. Kẻ địch đã ghi lại lưu lượng năm ngoái. Hắn đọc được gì?",
+       "options": [
+        "Mọi phiên năm ngoái",
+        "Không phiên bắt tay đầy đủ nào, vì khoá Diffie–Hellman dùng một lần đã bị xoá",
+        "Chỉ phiên dùng AES-128",
+        "Chỉ chứng chỉ"
+       ],
+       "correct": 1,
+       "explain": "Khoá riêng của máy chủ chỉ dùng để ký. Khoá phiên đến từ $x$, $y$ tạm thời đã xoá. Từ hôm nay hắn có thể *giả danh* máy chủ, nhưng quá khứ vẫn kín."
+      },
+      {
+       "type": "quiz",
+       "q": "2. Shamir 3 trên 5. Bạn có 2 mảnh. Bạn biết gì về bí mật?",
+       "options": [
+        "Hai phần ba bí mật",
+        "Bí mật nằm trong một nửa số khả năng",
+        "Không biết gì: mọi giá trị còn khả năng như nhau",
+        "Biết nếu có máy đủ mạnh"
+       ],
+       "correct": 2,
+       "explain": "Với mỗi giá trị giả định của bí mật có đúng một đa thức bậc tối đa 2 đi qua hai mảnh ấy. Máy mạnh không giúp, vì thứ thiếu là thông tin."
+      },
+      {
+       "type": "quiz",
+       "q": "3. Có máy lượng tử lớn, thứ nào cần **thay hẳn** chứ không chỉ chỉnh tham số?",
+       "options": [
+        "AES-256-GCM",
+        "HMAC-SHA-256",
+        "X25519",
+        "Argon2id"
+       ],
+       "correct": 2,
+       "explain": "X25519 dựa trên logarit rời rạc, Shor giải được. Ba thứ còn lại chỉ bị Grover, nhiều nhất là lấy căn bậc hai số bước."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "ket",
+   "title": "Reference",
+   "desc": "Các chứng minh bảo đảm được gì, hệ thật hỏng ở đâu, và bảng tra.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-limits",
+     "title": "What a proof promises",
+     "toc": "What a proof promises",
+     "blocks": [
+      "“Đã chứng minh an toàn” luôn có dạng: **nếu** giả định X đúng **và** mô hình Y khớp thực tế, thì kẻ địch chạy trong thời gian Z thắng với xác suất tối đa W. Bốn chỗ đều có thể sai.",
+      {
+       "type": "slots",
+       "items": [
+        {
+         "label": "The assumption",
+         "blocks": [
+          "Chưa ai chứng minh phân tích thừa số là khó, hay hàm một chiều tồn tại. Điều sau còn kéo theo P ≠ NP. Vì vậy nên có vài họ giả định độc lập (thừa số, lattice, hàm băm), để một họ sập không kéo theo tất cả."
+         ]
+        },
+        {
+         "label": "The random oracle",
+         "blocks": [
+          "OAEP, Fiat–Shamir và nhiều chữ ký thực dụng giả định hàm băm là hàm ngẫu nhiên thật. SHA-256 thì không phải. Nên coi chứng minh kiểu này là mức bảo đảm thấp hơn chứng minh trong mô hình chuẩn, nhưng vẫn hơn hẳn không có gì."
+         ]
+        },
+        {
+         "label": "The tightness",
+         "blocks": [
+          "Quy dẫn hay có dạng: thắng với xác suất $\\varepsilon$ thì giải bài toán khó với xác suất $\\varepsilon / q$, $q$ là số lần hỏi. Máy chủ xử lý hàng tỉ yêu cầu thì $q$ lớn và bảo đảm loãng đi. Hai hệ cùng “có chứng minh” có thể cần khoá dài khác nhau."
+         ]
+        },
+        {
+         "label": "The model",
+         "blocks": [
+          "Mô hình không có thời gian, điện năng, tiếng ồn, bộ nhớ đệm. Trang này đã gặp nhiều [[Side channel]]: [so thẻ MAC](#timing), [padding oracle](#s-oracle), [đo thời gian và gây lỗi trên RSA](#rsa-attacks). Trong mọi ca đó toán vẫn đúng."
+         ]
+        }
+       ]
+      },
+      "Vậy chứng minh không phải bảo hiểm. Nó cho biết **chính xác bạn đang đặt cược vào cái gì**."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-mistakes",
+     "title": "Twelve mistakes that break real systems",
+     "toc": "Twelve mistakes",
+     "blocks": [
+      "Không dòng nào ở đây là “thuật toán bị phá”.",
+      {
+       "type": "table",
+       "head": [
+        "#",
+        "Mistake",
+        "Do this instead"
+       ],
+       "rows": [
+        [
+         "1",
+         "**Tự viết thuật toán**",
+         "Dùng thư viện đã kiểm định, ở mức cao nhất có thể: một hàm “mã hoá cái này”, không tự ghép AES với HMAC."
+        ],
+        [
+         "2",
+         "**Mã hoá mà không xác thực**",
+         "Luôn dùng AEAD. Xem [Flipping bits](#s-flip)."
+        ],
+        [
+         "3",
+         "**Lặp nonce hoặc IV**",
+         "Dùng bộ đếm, hoặc chế độ chịu được lặp nonce như SIV."
+        ],
+        [
+         "4",
+         "**Dùng ECB**",
+         "Với dữ liệu thật, không có lý do nào để chọn nó."
+        ],
+        [
+         "5",
+         "**So thẻ bằng `==`**",
+         "Hàm so sánh hằng thời gian của thư viện."
+        ],
+        [
+         "6",
+         "**Báo lỗi giải mã khác nhau**",
+         "Một loại lỗi, một thời gian phản hồi. Xem [Padding oracle](#s-oracle)."
+        ],
+        [
+         "7",
+         "**Số ngẫu nhiên kém**",
+         "Chỉ dùng bộ sinh của hệ điều hành. Không sinh khoá dài hạn khi thiết bị vừa bật."
+        ],
+        [
+         "8",
+         "**Lưu mật khẩu bằng hàm băm nhanh**",
+         "Argon2id hoặc scrypt, salt riêng từng người. MD5 hay SHA-256 trần bị thử hàng tỉ lần mỗi giây trên GPU."
+        ],
+        [
+         "9",
+         "**Một khoá cho nhiều việc**",
+         "Mỗi mục đích một khoá, lấy từ HKDF kèm chuỗi ngữ cảnh."
+        ],
+        [
+         "10",
+         "**Tắt kiểm chứng chỉ**",
+         "Đừng tắt “cho chạy được”: TLS không xác thực thì không chống được kẻ đứng giữa."
+        ],
+        [
+         "11",
+         "**Không chống phát lại**",
+         "Số thứ tự, dấu thời gian, hoặc nonce phía máy chủ. Mã hoá và MAC không tự lo việc này."
+        ],
+        [
+         "12",
+         "**Xoay khoá quá muộn**",
+         "Đặt lịch theo số khối và thời gian, dựa vào giới hạn sinh nhật."
+        ]
+       ],
+       "filter": "Filter mistakes…"
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-cheat",
+     "title": "Cheat sheet: what to use",
+     "toc": "Cheat sheet",
+     "blocks": [
+      "Đọc theo hàng là ôn lại [ba câu hỏi](#s-method): an toàn nghĩa là gì, dựa vào đâu, dùng gì.",
+      {
+       "type": "table",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Job",
+        "Security goal",
+        "Assumption",
+        "Use"
+       ],
+       "rows": [
+        [
+         "**Encrypt data**",
+         "CPA, CCA",
+         "AES là PRP tốt",
+         "AES-256-GCM, hoặc ChaCha20-Poly1305 khi không có lệnh AES"
+        ],
+        [
+         "**Authenticate**",
+         "không giả mạo được thẻ",
+         "hàm nén là PRF",
+         "HMAC-SHA-256, hoặc để AEAD lo"
+        ],
+        [
+         "**Hash**",
+         "chống va chạm, chống tìm ngược",
+         "chỉ có phân tích, không có quy dẫn",
+         "SHA-256, SHA-3, BLAKE3; không MD5, SHA-1"
+        ],
+        [
+         "**Agree on a key**",
+         "khoá phiên trông như ngẫu nhiên",
+         "DDH, LWE",
+         "X25519 lai với ML-KEM-768"
+        ],
+        [
+         "**Encrypt to a public key**",
+         "CCA",
+         "CDH, RSA, LWE",
+         "HPKE; buộc dùng RSA thì OAEP"
+        ],
+        [
+         "**Sign**",
+         "không giả mạo được chữ ký",
+         "logarit rời rạc, RSA, lattice, hàm băm",
+         "Ed25519, hoặc RSA-PSS; hậu lượng tử: ML-DSA"
+        ],
+        [
+         "**Derive keys**",
+         "đầu ra trông như ngẫu nhiên",
+         "HMAC là PRF",
+         "HKDF; với mật khẩu: Argon2id"
+        ],
+        [
+         "**Log in**",
+         "không mạo danh được",
+         "chữ ký tốt",
+         "Passkey (WebAuthn)"
+        ],
+        [
+         "**Split a secret**",
+         "hoàn hảo",
+         "không cần",
+         "Shamir $t$ trên $n$"
+        ],
+        [
+         "**Prove without revealing**",
+         "đủ, đúng, không lộ",
+         "tuỳ hệ; hay cần random oracle",
+         "sigma + Fiat–Shamir; việc lớn: SNARK, STARK"
+        ]
+       ],
+       "filter": "Filter jobs…"
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-learn",
+     "title": "Five questions to carry away",
+     "toc": "Five questions",
+     "blocks": [
+      "Tên thuật toán sẽ mờ đi. Năm câu này dùng được với cả những thứ chưa ra đời.",
+      {
+       "type": "slots",
+       "items": [
+        [
+         "1 · What can the attacker do?",
+         "Nghe, sửa, gửi thử, hay chính là một bên tham gia?"
+        ],
+        [
+         "2 · What does “secure” mean here?",
+         "Trò chơi nào, thế nào là thắng? Không nói được thì chưa có gì để kiểm."
+        ],
+        [
+         "3 · Which assumption is the bet?",
+         "Thừa số, logarit rời rạc, lattice, hay chỉ hàm băm? Nó sập thì mất gì?"
+        ],
+        [
+         "4 · Is integrity covered?",
+         "Có AEAD không, hay chỉ mã hoá? Chống phát lại bằng gì?"
+        ],
+        [
+         "5 · What leaks outside the model?",
+         "Thời gian, thông báo lỗi, cỡ gói tin, nguồn ngẫu nhiên."
+        ]
+       ]
+      },
+      "Gộp lại một câu: mật mã không tạo ra an toàn từ con số không, nó **chuyển sự an toàn từ chỗ ta không kiểm được sang chỗ ta kiểm được**.",
+      {
+       "type": "h3",
+       "id": "further-reading",
+       "toc": "Further reading",
+       "text": "Further reading"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "[{en|A Graduate Course in Applied Cryptography}](https://toc.cryptobook.us/), Boneh và Shoup: sách miễn phí, là nguồn chính của trang này.",
+        "[{en|Cryptography I}](https://crypto.stanford.edu/~dabo/courses/OnlineCrypto/), Dan Boneh, Stanford: bài giảng và bài tập lập trình cho chặng 1 tới 3.",
+        "[Cryptopals](https://cryptopals.com/): tự tay viết padding oracle, khai thác nonce lặp, phá RSA có $e$ nhỏ.",
+        "[{en|How to factor 2048 bit RSA integers with less than a million noisy qubits}](https://arxiv.org/abs/2505.15917), Craig Gidney, 2025.",
+        "NIST [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final), [204](https://csrc.nist.gov/pubs/fips/204/final), [205](https://csrc.nist.gov/pubs/fips/205/final): chuẩn hậu lượng tử; [IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf): lịch chuyển đổi.",
+        "[{en|Integer factorization records}](https://en.wikipedia.org/wiki/Integer_factorization_records): các kỷ lục phân tích thừa số."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · The figures are for learning",
+       "blocks": [
+        "AES và SHA-256 trong hình là thật, nhưng viết để dễ xem từng bước, không chống tấn công kênh kề. RSA, Diffie–Hellman và đường cong dùng số nhỏ. Đừng dùng chúng cho việc thật. Mọi phép tính chạy trong trình duyệt của bạn."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

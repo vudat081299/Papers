@@ -241,6 +241,17 @@ window.HUB = {
       keywords: 'thuyết tương đối einstein giãn thời gian time dilation tốc độ ánh sáng lorentz muon e=mc2 nghịch lý sinh đôi twin paradox doppler dịch chuyển đỏ redshift hấp dẫn gravity không-thời gian lỗ đen gps vật lý'
     },
     {
+      section: 'science',
+      href: 'pages/cryptography.html',
+      key: 'x',
+      kind: 'Guide',
+      title: 'Cryptography',
+      hint: 'AES, RSA, TLS',
+      desc: 'Mật mã học kể theo bốn loại kẻ địch: nghe lén, sửa gói tin, nghe từ lúc chưa có khoá, đóng giả. Từ one-time pad tới TLS và hậu lượng tử.',
+      tags: ['AES', 'RSA', 'Zero-Knowledge'],
+      keywords: 'mật mã mã hoá bảo mật security cbc ctr gcm one-time pad xor hash sha-256 hmac mac padding oracle diffie-hellman elgamal chữ ký số chứng chỉ tls elliptic curve shamir mpc hậu lượng tử post-quantum ml-kem'
+    },
+    {
       section: 'thinking',
       href: 'pages/structured-speaking.html',
       key: '9',
