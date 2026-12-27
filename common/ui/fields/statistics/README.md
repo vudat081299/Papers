@@ -280,7 +280,7 @@ Dùng cho cập nhật niềm tin: prior, likelihood, posterior, khoảng khả 
 | `successes`, `trials` | dữ liệu của mô hình beta |
 | `data` | mô hình normal: `{"mean", "sd", "n"}`, `sd` là σ của một quan sát |
 | `credible` | mức của khoảng khả tín, mặc định 0.95 |
-| `compare` | vẽ một vạch và tính P(θ < giá trị ấy | data) |
+| `compare` | vẽ một vạch và tính P(θ < giá trị ấy \| data) |
 | `domain` | `[lo, hi]` của trục ngang |
 | `maxPrior` | đầu phải của hai thanh a, b |
 | `xLabel`, `unit` | tên trục, đơn vị |

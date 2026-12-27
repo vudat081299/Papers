@@ -4,7 +4,7 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 
 - Xem HTML mẫu của một ô: `grep -n 'template id="<id>"' -A40 common/ui/kit.html`. Đọc mục README: `grep -n '#<neo>' common/ui/README.md` rồi đọc từ dòng ấy.
 - Cột Khối JSON: `type` dùng trong file nội dung, cú pháp ở `CONTENT-SCHEMA.md`.
-- Khối `viz`: JSON chỉ giữ lời; phần vẽ là JS. Chép từ file `demo/snippets/…` ở cột cuối, hàm ở README `#viz-helpers`.
+- Khối `viz`: JSON chỉ giữ lời; phần vẽ là JS. Chép từ file `demo/snippets/…` ở cột cuối, tra hàm (tên không kèm `V.`): `grep -nE '\b<tên>\(' common/ui/README.md`.
 
 <!-- catalog:start -->
 **Foundations**
@@ -57,7 +57,7 @@ Tìm ở bảng này trước khi vẽ thêm bất cứ gì. Bảng do `node com
 | Component (`kit.html#…`) | Là gì, dùng khi nào | Khối JSON | README, hàm | File |
 |---|---|---|---|---|
 | Table `#sheet` | Tiêu đề dính, cột số canh phải | `table` | `#sheet` | `table-sheet.css` |
-| Data check `#data-check` | Bảng dữ liệu có chỗ sai được bôi đỏ | `data-check` | `#data-check` | `js/components/data-check.js` |
+| Data check `#data-check` | Bảng dữ liệu có chỗ sai được bôi đỏ | `data-figure` | `#data-check` | `js/components/data-check.js` |
 | Unit strip `#units` | Cho thấy bao nhiêu trên tổng số khi đếm được từng thứ một (cột, người, ngày), tối đa khoảng 200 ô | `units` | `#units` | `units.css` |
 | Compare `#blocks` | Hai hoặc ba khối cạnh nhau | `compare` | `#blocks` | `compare.css` |
 | Before / after `#before-after` | Hai ảnh cùng góc nhìn chồng lên nhau | `before-after` | `#before-after` | `before-after.css` |

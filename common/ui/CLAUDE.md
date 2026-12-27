@@ -5,7 +5,7 @@ Luật ở đây áp cho code của kit và giao diện của trang gắn kit. C
 
 | Cần | Đọc |
 |---|---|
-| Chọn component | `CATALOG.md`: `grep -in '<từ khoá>' common/ui/CATALOG.md` |
+| Chọn component | `CATALOG.md`: `grep -in '<từ khoá tiếng Anh>' common/ui/CATALOG.md` |
 | Vẽ một hình tương tác | `FIGURE-GUIDE.md` |
 | Thêm, sửa component của kit, thêm bộ ngành | `COMPONENT-GUIDE.md` |
 | Cú pháp khối của file nội dung | `CONTENT-SCHEMA.md`: `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md` |

@@ -6,7 +6,7 @@ Sửa hình đang có: file JS của nó là `grep -rln '<id của khối viz>' 
 
 ## Các bước
 
-1. Tìm hình gần giống: `grep -in '<từ khoá>' common/ui/CATALOG.md`. Mở file `demo/snippets/…` ghi ở cột cuối, chỉ lấy phần JS trong `<script>`; lời của nó chuyển sang JSON (bước 2), nút và thanh trượt chuyển sang `V.ui` (bước 3). Không có hình gần giống thì chép `templates/viz.js`.
+1. Tìm hình gần giống: `grep -in '<từ khoá tiếng Anh>' common/ui/CATALOG.md`. Mở file `demo/snippets/…` ghi ở cột cuối, chỉ lấy phần JS trong `<script>`; lời của nó chuyển sang JSON (bước 2), nút và thanh trượt chuyển sang `V.ui` (bước 3). Không có hình gần giống thì chép `templates/viz.js`.
 2. Trong file JSON, thêm một khối `viz` có `id: "viz-<tên>"`, chứa mọi lời của hình. Các trường: `grep -n '#viz' common/ui/CONTENT-SCHEMA.md`.
 3. Viết JS trong `KIT_READY.push(function (Kit) {…})`:
    - Tìm figure theo `id`.

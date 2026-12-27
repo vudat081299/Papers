@@ -17,7 +17,7 @@ Bốn luật gốc (luật 1–3 không áp cho trang cũ ở mục Phần độ
 | `common/ui/` | UI Kit | thư viện giao diện dùng chung, chép sang repo khác được: component, khuôn trang, trang mẫu, công cụ |
 | `llm-foundations/` | page nhiều file | khoá LLM Foundations |
 | `english/` | page nhiều file | khoá tiếng Anh học thuật và Sentence bank |
-| `cooking/` | page nhiều file | 205 công thức món Việt, Hàn, Âu, bánh và một trang kiến thức bếp |
+| `cooking/` | page nhiều file | công thức món Việt, Hàn, Âu, bánh và một trang kiến thức bếp |
 | `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), JS ở `pages/js/` |
 | `step-planner/` | app độc lập | Data Science Step Planner |
 | `md-annotate/` | app độc lập | nhận xét lên văn bản markdown, gom thành prompt |
