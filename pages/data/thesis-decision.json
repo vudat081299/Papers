@@ -778,6 +778,17 @@
         "**Chừa một phần dữ liệu cho lần chạy cuối.** Vừa tải FreshRetailNet-50K về là chia ngay: 5,000 chuỗi cho cổng B, một phần khác khoá lại tới lần chạy cuối.",
         "**Kiểm rò rỉ:** sửa số bán của tương lai rồi chạy lại; dự báo mà đổi theo là mô hình đã nhìn trộm."
        ]
+      },
+      "**Lỗi dễ mắc khi chạy thí nghiệm.** Các con số dưới đây lấy từ lượt chạy thử trên M5 của [kế hoạch cũ](thesis-compass.html#traps).",
+      {
+       "type": "ul",
+       "items": [
+        "**Chọn mặt hàng bằng số của tương lai.** Lấy hàng “bán chạy nhất” theo dữ liệu sát kỳ chấm thì được những chuỗi bán tăng 6–10% trong kỳ chấm. Chỉ chọn bằng dữ liệu trước kỳ ấy, rồi rút ngẫu nhiên.",
+        "**Chọn seed theo điểm chấm.** Chỉ lấy seed tốt hơn trong hai seed của cùng một LSTM, tỉ lệ thắng đã tăng từ 38.4% lên 43.8%. Chốt seed từ đầu, seed nào cũng báo.",
+        "**Dò tham số trên kỳ chấm.** Dò trên giai đoạn khác, và cho mô hình nào cũng được thử số cấu hình như nhau.",
+        "**Đổi cách xử lý sau khi thấy số.** Chỉ sửa dự báo âm, chênh lệch giữa ARIMA và Prophet đã đổi từ −9.7% thành −5.1%. Ghi cách xử lý vào luật chấm trước.",
+        "**Tin kết quả của một giai đoạn.** Hai seed của cùng một LSTM vẫn bị báo “khác có ý nghĩa” ở 9 trên 16 giai đoạn."
+       ]
       }
      ]
     }
@@ -1246,7 +1257,7 @@
       ]
      ]
     },
-    "Đọc thêm trên trang này: [Thesis Topic Selector](../masters-degree/thesis-topic-selector/thesis-topic-selector.html), [Thesis Compass](thesis-compass.html)."
+    "Đọc thêm trên trang này: [Thesis Topic Selector](../masters-degree/thesis-topic-selector/thesis-topic-selector.html)."
    ]
   }
  ]
