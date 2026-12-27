@@ -1,421 +1,376 @@
-team,player,player_id,zone,receipts,share,position_share,excess,z,answer,in_focus_match
-Leicester City,Danny Simpson,3270,"x<60, cánh trái",0.0000,0.0000,0.0010,-0.0010,0.0000,false,0.0000
-Leicester City,Danny Simpson,3270,"x<60, nách trái",0.0000,0.0000,0.0010,-0.0010,0.0000,false,0.0000
-Leicester City,Danny Simpson,3270,"x<60, trung lộ",1.0000,0.0455,0.0076,0.0379,0.8698,false,0.0000
-Leicester City,Danny Simpson,3270,"x<60, nách phải",3.0000,0.1364,0.0490,0.0874,0.9101,false,0.0000
-Leicester City,Danny Simpson,3270,"x<60, cánh phải",8.0000,0.3636,0.2110,0.1526,1.5385,false,0.0000
-Leicester City,Danny Simpson,3270,"60-80, cánh trái",0.0000,0.0000,0.0020,-0.0020,0.0000,false,0.0000
-Leicester City,Danny Simpson,3270,"60-80, nách trái",0.0000,0.0000,0.0005,-0.0005,0.0000,false,0.0000
-Leicester City,Danny Simpson,3270,"60-80, trung lộ",0.0000,0.0000,0.0030,-0.0030,0.0000,false,0.0000
-Leicester City,Danny Simpson,3270,"60-80, nách phải",0.0000,0.0000,0.0348,-0.0348,0.0000,false,0.0000
-Leicester City,Danny Simpson,3270,"60-80, cánh phải",2.0000,0.0909,0.2418,-0.1509,-2.3057,false,0.0000
-Leicester City,Danny Simpson,3270,"x>=80, cánh trái",0.0000,0.0000,0.0025,-0.0025,0.0000,false,0.0000
-Leicester City,Danny Simpson,3270,"x>=80, nách trái",0.0000,0.0000,0.0005,-0.0005,0.0000,false,0.0000
-Leicester City,Danny Simpson,3270,"x>=80, trung lộ",0.0000,0.0000,0.0192,-0.0192,0.0000,false,0.0000
-Leicester City,Danny Simpson,3270,"x>=80, nách phải",5.0000,0.2273,0.0757,0.1516,1.7441,false,0.0000
-Leicester City,Danny Simpson,3270,"x>=80, cánh phải",3.0000,0.1364,0.3503,-0.2140,-2.7817,false,0.0000
-Leicester City,Marc Albrighton,3307,"x<60, cánh trái",15.0000,0.1546,0.0444,0.1103,3.3970,true,0.0000
-Leicester City,Marc Albrighton,3307,"x<60, nách trái",5.0000,0.0515,0.0226,0.0290,1.4341,false,0.0000
-Leicester City,Marc Albrighton,3307,"x<60, trung lộ",1.0000,0.0103,0.0217,-0.0114,-1.1338,false,0.0000
-Leicester City,Marc Albrighton,3307,"x<60, nách phải",0.0000,0.0000,0.0151,-0.0151,0.0000,false,1.0000
-Leicester City,Marc Albrighton,3307,"x<60, cánh phải",3.0000,0.0309,0.0285,0.0025,0.1146,false,0.0000
-Leicester City,Marc Albrighton,3307,"60-80, cánh trái",17.0000,0.1753,0.0815,0.0938,2.0326,false,0.0000
-Leicester City,Marc Albrighton,3307,"60-80, nách trái",1.0000,0.0103,0.0394,-0.0291,-2.7202,false,1.0000
-Leicester City,Marc Albrighton,3307,"60-80, trung lộ",2.0000,0.0206,0.0396,-0.0189,-1.4152,false,0.0000
-Leicester City,Marc Albrighton,3307,"60-80, nách phải",1.0000,0.0103,0.0269,-0.0166,-1.6333,false,0.0000
-Leicester City,Marc Albrighton,3307,"60-80, cánh phải",6.0000,0.0619,0.0442,0.0176,0.5840,false,0.0000
-Leicester City,Marc Albrighton,3307,"x>=80, cánh trái",22.0000,0.2268,0.1895,0.0374,0.7838,false,1.0000
-Leicester City,Marc Albrighton,3307,"x>=80, nách trái",6.0000,0.0619,0.1202,-0.0583,-2.2242,false,0.0000
-Leicester City,Marc Albrighton,3307,"x>=80, trung lộ",7.0000,0.0722,0.1304,-0.0582,-3.2644,false,0.0000
-Leicester City,Marc Albrighton,3307,"x>=80, nách phải",4.0000,0.0412,0.0800,-0.0388,-2.0668,false,0.0000
-Leicester City,Marc Albrighton,3307,"x>=80, cánh phải",7.0000,0.0722,0.1162,-0.0440,-1.4229,false,1.0000
-Leicester City,Jeffrey Schlupp,3520,"x<60, cánh trái",9.0000,0.2195,0.1737,0.0458,0.7172,false,
-Leicester City,Jeffrey Schlupp,3520,"x<60, nách trái",3.0000,0.0732,0.0473,0.0259,0.7950,false,
-Leicester City,Jeffrey Schlupp,3520,"x<60, trung lộ",0.0000,0.0000,0.0132,-0.0132,0.0000,false,
-Leicester City,Jeffrey Schlupp,3520,"x<60, nách phải",0.0000,0.0000,0.0047,-0.0047,0.0000,false,
-Leicester City,Jeffrey Schlupp,3520,"x<60, cánh phải",0.0000,0.0000,0.0079,-0.0079,0.0000,false,
-Leicester City,Jeffrey Schlupp,3520,"60-80, cánh trái",7.0000,0.1707,0.1856,-0.0148,-0.2310,false,
-Leicester City,Jeffrey Schlupp,3520,"60-80, nách trái",2.0000,0.0488,0.0323,0.0165,0.5154,false,
-Leicester City,Jeffrey Schlupp,3520,"60-80, trung lộ",0.0000,0.0000,0.0169,-0.0169,0.0000,false,
-Leicester City,Jeffrey Schlupp,3520,"60-80, nách phải",0.0000,0.0000,0.0071,-0.0071,0.0000,false,
-Leicester City,Jeffrey Schlupp,3520,"60-80, cánh phải",0.0000,0.0000,0.0088,-0.0088,0.0000,false,
-Leicester City,Jeffrey Schlupp,3520,"x>=80, cánh trái",6.0000,0.1463,0.2998,-0.1535,-3.2277,false,
-Leicester City,Jeffrey Schlupp,3520,"x>=80, nách trái",8.0000,0.1951,0.1003,0.0949,1.7981,false,
-Leicester City,Jeffrey Schlupp,3520,"x>=80, trung lộ",6.0000,0.1463,0.0559,0.0904,1.1730,false,
-Leicester City,Jeffrey Schlupp,3520,"x>=80, nách phải",0.0000,0.0000,0.0231,-0.0231,0.0000,false,
-Leicester City,Jeffrey Schlupp,3520,"x>=80, cánh phải",0.0000,0.0000,0.0234,-0.0234,0.0000,false,
-Leicester City,Danny Drinkwater,3662,"x<60, cánh trái",3.0000,0.0288,0.0430,-0.0141,-0.6987,false,0.0000
-Leicester City,Danny Drinkwater,3662,"x<60, nách trái",8.0000,0.0769,0.0730,0.0039,0.1625,false,0.0000
-Leicester City,Danny Drinkwater,3662,"x<60, trung lộ",13.0000,0.1250,0.1205,0.0045,0.1539,false,0.0000
-Leicester City,Danny Drinkwater,3662,"x<60, nách phải",7.0000,0.0673,0.0657,0.0016,0.0763,false,1.0000
-Leicester City,Danny Drinkwater,3662,"x<60, cánh phải",3.0000,0.0288,0.0417,-0.0129,-0.6117,false,1.0000
-Leicester City,Danny Drinkwater,3662,"60-80, cánh trái",8.0000,0.0769,0.0522,0.0247,1.0464,false,0.0000
-Leicester City,Danny Drinkwater,3662,"60-80, nách trái",9.0000,0.0865,0.0705,0.0160,0.5935,false,0.0000
-Leicester City,Danny Drinkwater,3662,"60-80, trung lộ",6.0000,0.0577,0.1091,-0.0514,-2.2326,false,0.0000
-Leicester City,Danny Drinkwater,3662,"60-80, nách phải",4.0000,0.0385,0.0637,-0.0252,-1.5033,false,1.0000
-Leicester City,Danny Drinkwater,3662,"60-80, cánh phải",6.0000,0.0577,0.0563,0.0014,0.0549,false,0.0000
-Leicester City,Danny Drinkwater,3662,"x>=80, cánh trái",5.0000,0.0481,0.0438,0.0043,0.1825,false,0.0000
-Leicester City,Danny Drinkwater,3662,"x>=80, nách trái",6.0000,0.0577,0.0544,0.0033,0.1670,false,1.0000
-Leicester City,Danny Drinkwater,3662,"x>=80, trung lộ",12.0000,0.1154,0.1044,0.0110,0.2257,false,0.0000
-Leicester City,Danny Drinkwater,3662,"x>=80, nách phải",6.0000,0.0577,0.0523,0.0054,0.2199,false,0.0000
-Leicester City,Danny Drinkwater,3662,"x>=80, cánh phải",8.0000,0.0769,0.0495,0.0274,1.0642,false,0.0000
-Leicester City,Andrew Philip King,3665,"x<60, cánh trái",0.0000,0.0000,0.0312,-0.0312,0.0000,false,
-Leicester City,Andrew Philip King,3665,"x<60, nách trái",2.0000,0.0909,0.0467,0.0442,0.7876,false,
-Leicester City,Andrew Philip King,3665,"x<60, trung lộ",0.0000,0.0000,0.0729,-0.0729,0.0000,false,
-Leicester City,Andrew Philip King,3665,"x<60, nách phải",1.0000,0.0455,0.0532,-0.0078,-0.1718,false,
-Leicester City,Andrew Philip King,3665,"x<60, cánh phải",0.0000,0.0000,0.0348,-0.0348,0.0000,false,
-Leicester City,Andrew Philip King,3665,"60-80, cánh trái",0.0000,0.0000,0.0364,-0.0364,0.0000,false,
-Leicester City,Andrew Philip King,3665,"60-80, nách trái",1.0000,0.0455,0.0478,-0.0023,-0.0488,false,
-Leicester City,Andrew Philip King,3665,"60-80, trung lộ",2.0000,0.0909,0.0877,0.0032,0.0465,false,
-Leicester City,Andrew Philip King,3665,"60-80, nách phải",2.0000,0.0909,0.0616,0.0293,0.4207,false,
-Leicester City,Andrew Philip King,3665,"60-80, cánh phải",0.0000,0.0000,0.0515,-0.0515,0.0000,false,
-Leicester City,Andrew Philip King,3665,"x>=80, cánh trái",4.0000,0.1818,0.0546,0.1273,1.8822,false,
-Leicester City,Andrew Philip King,3665,"x>=80, nách trái",3.0000,0.1364,0.0864,0.0500,0.4418,false,
-Leicester City,Andrew Philip King,3665,"x>=80, trung lộ",4.0000,0.1818,0.2055,-0.0237,-0.2805,false,
-Leicester City,Andrew Philip King,3665,"x>=80, nách phải",1.0000,0.0455,0.0787,-0.0333,-0.7339,false,
-Leicester City,Andrew Philip King,3665,"x>=80, cánh phải",2.0000,0.0909,0.0511,0.0398,0.4185,false,
-Leicester City,José Leonardo Ulloa,3671,"x<60, cánh trái",0.0000,0.0000,0.0310,-0.0310,0.0000,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"x<60, nách trái",0.0000,0.0000,0.0195,-0.0195,0.0000,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"x<60, trung lộ",2.0000,0.0541,0.0148,0.0392,1.3021,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"x<60, nách phải",0.0000,0.0000,0.0193,-0.0193,0.0000,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"x<60, cánh phải",5.0000,0.1351,0.0155,0.1196,1.9017,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"60-80, cánh trái",1.0000,0.0270,0.0417,-0.0146,-0.5183,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"60-80, nách trái",1.0000,0.0270,0.0328,-0.0057,-0.2215,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"60-80, trung lộ",2.0000,0.0541,0.0582,-0.0041,-0.1123,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"60-80, nách phải",2.0000,0.0541,0.0469,0.0071,0.2016,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"60-80, cánh phải",3.0000,0.0811,0.0332,0.0478,0.9212,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"x>=80, cánh trái",2.0000,0.0541,0.0875,-0.0335,-0.9806,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"x>=80, nách trái",1.0000,0.0270,0.1189,-0.0918,-3.5532,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"x>=80, trung lộ",13.0000,0.3514,0.3258,0.0255,0.2985,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"x>=80, nách phải",2.0000,0.0541,0.1109,-0.0568,-1.5062,false,0.0000
-Leicester City,José Leonardo Ulloa,3671,"x>=80, cánh phải",3.0000,0.0811,0.0441,0.0370,0.8849,false,0.0000
-Leicester City,Shinji Okazaki,3810,"x<60, cánh trái",1.0000,0.0244,0.0321,-0.0077,-0.3217,false,0.0000
-Leicester City,Shinji Okazaki,3810,"x<60, nách trái",0.0000,0.0000,0.0200,-0.0200,0.0000,false,0.0000
-Leicester City,Shinji Okazaki,3810,"x<60, trung lộ",0.0000,0.0000,0.0160,-0.0160,0.0000,false,0.0000
-Leicester City,Shinji Okazaki,3810,"x<60, nách phải",0.0000,0.0000,0.0175,-0.0175,0.0000,false,0.0000
-Leicester City,Shinji Okazaki,3810,"x<60, cánh phải",0.0000,0.0000,0.0150,-0.0150,0.0000,false,0.0000
-Leicester City,Shinji Okazaki,3810,"60-80, cánh trái",1.0000,0.0244,0.0449,-0.0205,-0.9698,false,0.0000
-Leicester City,Shinji Okazaki,3810,"60-80, nách trái",1.0000,0.0244,0.0332,-0.0088,-0.3569,false,0.0000
-Leicester City,Shinji Okazaki,3810,"60-80, trung lộ",3.0000,0.0732,0.0574,0.0158,0.4688,false,0.0000
-Leicester City,Shinji Okazaki,3810,"60-80, nách phải",1.0000,0.0244,0.0436,-0.0192,-0.7816,false,0.0000
-Leicester City,Shinji Okazaki,3810,"60-80, cánh phải",2.0000,0.0488,0.0319,0.0169,0.3446,false,0.0000
-Leicester City,Shinji Okazaki,3810,"x>=80, cánh trái",3.0000,0.0732,0.0974,-0.0242,-0.6663,false,0.0000
-Leicester City,Shinji Okazaki,3810,"x>=80, nách trái",7.0000,0.1707,0.1258,0.0449,0.8527,false,0.0000
-Leicester City,Shinji Okazaki,3810,"x>=80, trung lộ",12.0000,0.2927,0.3133,-0.0206,-0.3077,false,1.0000
-Leicester City,Shinji Okazaki,3810,"x>=80, nách phải",6.0000,0.1463,0.1071,0.0392,0.6477,false,0.0000
-Leicester City,Shinji Okazaki,3810,"x>=80, cánh phải",4.0000,0.0976,0.0449,0.0526,0.8370,false,0.0000
-Leicester City,Christian Fuchs,3812,"x<60, cánh trái",13.0000,0.2889,0.2347,0.0542,0.7115,false,0.0000
-Leicester City,Christian Fuchs,3812,"x<60, nách trái",5.0000,0.1111,0.0580,0.0531,1.1728,false,0.0000
-Leicester City,Christian Fuchs,3812,"x<60, trung lộ",1.0000,0.0222,0.0097,0.0125,0.6092,false,0.0000
-Leicester City,Christian Fuchs,3812,"x<60, nách phải",1.0000,0.0222,0.0020,0.0202,0.9067,false,0.0000
-Leicester City,Christian Fuchs,3812,"x<60, cánh phải",0.0000,0.0000,0.0041,-0.0041,0.0000,false,0.0000
-Leicester City,Christian Fuchs,3812,"60-80, cánh trái",8.0000,0.1778,0.2296,-0.0519,-0.6794,false,0.0000
-Leicester City,Christian Fuchs,3812,"60-80, nách trái",2.0000,0.0444,0.0244,0.0200,0.6302,false,0.0000
-Leicester City,Christian Fuchs,3812,"60-80, trung lộ",1.0000,0.0222,0.0066,0.0156,0.7009,false,0.0000
-Leicester City,Christian Fuchs,3812,"60-80, nách phải",0.0000,0.0000,0.0015,-0.0015,0.0000,false,0.0000
-Leicester City,Christian Fuchs,3812,"60-80, cánh phải",0.0000,0.0000,0.0020,-0.0020,0.0000,false,0.0000
-Leicester City,Christian Fuchs,3812,"x>=80, cánh trái",12.0000,0.2667,0.3310,-0.0643,-0.8045,false,1.0000
-Leicester City,Christian Fuchs,3812,"x>=80, nách trái",1.0000,0.0222,0.0779,-0.0557,-2.5633,false,0.0000
-Leicester City,Christian Fuchs,3812,"x>=80, trung lộ",0.0000,0.0000,0.0148,-0.0148,0.0000,false,0.0000
-Leicester City,Christian Fuchs,3812,"x>=80, nách phải",0.0000,0.0000,0.0020,-0.0020,0.0000,false,0.0000
-Leicester City,Christian Fuchs,3812,"x>=80, cánh phải",1.0000,0.0222,0.0015,0.0207,1.0047,false,0.0000
-Leicester City,Wes Morgan,3813,"x<60, cánh trái",1.0000,0.0500,0.1245,-0.0745,-1.4856,false,0.0000
-Leicester City,Wes Morgan,3813,"x<60, nách trái",4.0000,0.2000,0.2025,-0.0025,-0.0288,false,0.0000
-Leicester City,Wes Morgan,3813,"x<60, trung lộ",8.0000,0.4000,0.2179,0.1821,1.4465,false,0.0000
-Leicester City,Wes Morgan,3813,"x<60, nách phải",4.0000,0.2000,0.1798,0.0202,0.1870,false,0.0000
-Leicester City,Wes Morgan,3813,"x<60, cánh phải",3.0000,0.1500,0.0939,0.0561,0.6715,false,0.0000
-Leicester City,Wes Morgan,3813,"60-80, cánh trái",0.0000,0.0000,0.0253,-0.0253,0.0000,false,0.0000
-Leicester City,Wes Morgan,3813,"60-80, nách trái",0.0000,0.0000,0.0341,-0.0341,0.0000,false,0.0000
-Leicester City,Wes Morgan,3813,"60-80, trung lộ",0.0000,0.0000,0.0413,-0.0413,0.0000,false,0.0000
-Leicester City,Wes Morgan,3813,"60-80, nách phải",0.0000,0.0000,0.0249,-0.0249,0.0000,false,0.0000
-Leicester City,Wes Morgan,3813,"60-80, cánh phải",0.0000,0.0000,0.0235,-0.0235,0.0000,false,0.0000
-Leicester City,Wes Morgan,3813,"x>=80, cánh trái",0.0000,0.0000,0.0055,-0.0055,0.0000,false,0.0000
-Leicester City,Wes Morgan,3813,"x>=80, nách trái",0.0000,0.0000,0.0051,-0.0051,0.0000,false,0.0000
-Leicester City,Wes Morgan,3813,"x>=80, trung lộ",0.0000,0.0000,0.0090,-0.0090,0.0000,false,0.0000
-Leicester City,Wes Morgan,3813,"x>=80, nách phải",0.0000,0.0000,0.0044,-0.0044,0.0000,false,0.0000
-Leicester City,Wes Morgan,3813,"x>=80, cánh phải",0.0000,0.0000,0.0083,-0.0083,0.0000,false,0.0000
-Leicester City,Riyad Mahrez,3814,"x<60, cánh trái",2.0000,0.0174,0.0185,-0.0011,-0.0894,false,0.0000
-Leicester City,Riyad Mahrez,3814,"x<60, nách trái",2.0000,0.0174,0.0150,0.0024,0.1871,false,0.0000
-Leicester City,Riyad Mahrez,3814,"x<60, trung lộ",2.0000,0.0174,0.0265,-0.0092,-0.8047,false,1.0000
-Leicester City,Riyad Mahrez,3814,"x<60, nách phải",3.0000,0.0261,0.0269,-0.0008,-0.0631,false,0.0000
-Leicester City,Riyad Mahrez,3814,"x<60, cánh phải",7.0000,0.0609,0.0552,0.0057,0.2785,false,0.0000
-Leicester City,Riyad Mahrez,3814,"60-80, cánh trái",2.0000,0.0174,0.0383,-0.0209,-1.7981,false,0.0000
-Leicester City,Riyad Mahrez,3814,"60-80, nách trái",3.0000,0.0261,0.0236,0.0024,0.1861,false,0.0000
-Leicester City,Riyad Mahrez,3814,"60-80, trung lộ",3.0000,0.0261,0.0481,-0.0221,-1.6612,false,0.0000
-Leicester City,Riyad Mahrez,3814,"60-80, nách phải",1.0000,0.0087,0.0479,-0.0392,-4.8069,false,1.0000
-Leicester City,Riyad Mahrez,3814,"60-80, cánh phải",15.0000,0.1304,0.0905,0.0400,1.7196,false,0.0000
-Leicester City,Riyad Mahrez,3814,"x>=80, cánh trái",6.0000,0.0522,0.0749,-0.0227,-0.9244,false,0.0000
-Leicester City,Riyad Mahrez,3814,"x>=80, nách trái",8.0000,0.0696,0.0699,-0.0004,-0.0126,false,1.0000
-Leicester City,Riyad Mahrez,3814,"x>=80, trung lộ",18.0000,0.1565,0.1310,0.0255,0.7122,false,0.0000
-Leicester City,Riyad Mahrez,3814,"x>=80, nách phải",16.0000,0.1391,0.1158,0.0234,0.7805,false,0.0000
-Leicester City,Riyad Mahrez,3814,"x>=80, cánh phải",27.0000,0.2348,0.2177,0.0171,0.3494,false,0.0000
-Leicester City,N''Golo Kanté,3961,"x<60, cánh trái",9.0000,0.1200,0.0507,0.0693,1.5692,false,0.0000
-Leicester City,N''Golo Kanté,3961,"x<60, nách trái",3.0000,0.0400,0.0785,-0.0385,-1.6670,false,0.0000
-Leicester City,N''Golo Kanté,3961,"x<60, trung lộ",8.0000,0.1067,0.1201,-0.0135,-0.3123,false,0.0000
-Leicester City,N''Golo Kanté,3961,"x<60, nách phải",3.0000,0.0400,0.0564,-0.0164,-0.8403,false,1.0000
-Leicester City,N''Golo Kanté,3961,"x<60, cánh phải",3.0000,0.0400,0.0349,0.0051,0.2456,false,0.0000
-Leicester City,N''Golo Kanté,3961,"60-80, cánh trái",7.0000,0.0933,0.0636,0.0298,0.9663,false,1.0000
-Leicester City,N''Golo Kanté,3961,"60-80, nách trái",4.0000,0.0533,0.0797,-0.0263,-0.9956,false,0.0000
-Leicester City,N''Golo Kanté,3961,"60-80, trung lộ",5.0000,0.0667,0.1119,-0.0452,-1.6532,false,0.0000
-Leicester City,N''Golo Kanté,3961,"60-80, nách phải",3.0000,0.0400,0.0583,-0.0183,-0.7912,false,0.0000
-Leicester City,N''Golo Kanté,3961,"60-80, cánh phải",3.0000,0.0400,0.0463,-0.0063,-0.2865,false,0.0000
-Leicester City,N''Golo Kanté,3961,"x>=80, cánh trái",12.0000,0.1600,0.0518,0.1082,1.9844,false,0.0000
-Leicester City,N''Golo Kanté,3961,"x>=80, nách trái",5.0000,0.0667,0.0563,0.0104,0.2740,false,0.0000
-Leicester City,N''Golo Kanté,3961,"x>=80, trung lộ",3.0000,0.0400,0.1031,-0.0631,-3.1037,false,0.0000
-Leicester City,N''Golo Kanté,3961,"x>=80, nách phải",2.0000,0.0267,0.0493,-0.0226,-1.1631,false,0.0000
-Leicester City,N''Golo Kanté,3961,"x>=80, cánh phải",5.0000,0.0667,0.0393,0.0273,0.8443,false,0.0000
-Leicester City,Jamie Vardy,10960,"x<60, cánh trái",0.0000,0.0000,0.0260,-0.0260,0.0000,false,0.0000
-Leicester City,Jamie Vardy,10960,"x<60, nách trái",1.0000,0.0099,0.0193,-0.0094,-0.9071,false,0.0000
-Leicester City,Jamie Vardy,10960,"x<60, trung lộ",3.0000,0.0297,0.0244,0.0053,0.2628,false,0.0000
-Leicester City,Jamie Vardy,10960,"x<60, nách phải",1.0000,0.0099,0.0060,0.0039,0.3785,false,0.0000
-Leicester City,Jamie Vardy,10960,"x<60, cánh phải",2.0000,0.0198,0.0122,0.0076,0.5853,false,0.0000
-Leicester City,Jamie Vardy,10960,"60-80, cánh trái",5.0000,0.0495,0.0407,0.0088,0.4771,false,0.0000
-Leicester City,Jamie Vardy,10960,"60-80, nách trái",4.0000,0.0396,0.0287,0.0109,0.6737,false,0.0000
-Leicester City,Jamie Vardy,10960,"60-80, trung lộ",4.0000,0.0396,0.0607,-0.0211,-0.9749,false,0.0000
-Leicester City,Jamie Vardy,10960,"60-80, nách phải",2.0000,0.0198,0.0289,-0.0091,-0.6944,false,0.0000
-Leicester City,Jamie Vardy,10960,"60-80, cánh phải",1.0000,0.0099,0.0279,-0.0180,-1.8533,false,0.0000
-Leicester City,Jamie Vardy,10960,"x>=80, cánh trái",15.0000,0.1485,0.1005,0.0480,1.1167,false,0.0000
-Leicester City,Jamie Vardy,10960,"x>=80, nách trái",19.0000,0.1881,0.1748,0.0133,0.2508,false,2.0000
-Leicester City,Jamie Vardy,10960,"x>=80, trung lộ",29.0000,0.2871,0.2973,-0.0101,-0.1910,false,1.0000
-Leicester City,Jamie Vardy,10960,"x>=80, nách phải",13.0000,0.1287,0.0998,0.0289,0.8756,false,2.0000
-Leicester City,Jamie Vardy,10960,"x>=80, cánh phải",2.0000,0.0198,0.0528,-0.0330,-2.3089,false,0.0000
-Manchester City,Fernando Luiz Rosa,3054,"x<60, cánh trái",2.0000,0.0116,0.0556,-0.0440,-5.7812,false,0.0000
-Manchester City,Fernando Luiz Rosa,3054,"x<60, nách trái",13.0000,0.0751,0.0796,-0.0045,-0.2059,false,0.0000
-Manchester City,Fernando Luiz Rosa,3054,"x<60, trung lộ",26.0000,0.1503,0.1202,0.0301,0.9130,false,0.0000
-Manchester City,Fernando Luiz Rosa,3054,"x<60, nách phải",13.0000,0.0751,0.0540,0.0212,1.0528,false,0.0000
-Manchester City,Fernando Luiz Rosa,3054,"x<60, cánh phải",6.0000,0.0347,0.0323,0.0024,0.1228,false,0.0000
-Manchester City,Fernando Luiz Rosa,3054,"60-80, cánh trái",5.0000,0.0289,0.0731,-0.0442,-3.8707,false,1.0000
-Manchester City,Fernando Luiz Rosa,3054,"60-80, nách trái",19.0000,0.1098,0.0791,0.0308,1.1718,false,0.0000
-Manchester City,Fernando Luiz Rosa,3054,"60-80, trung lộ",29.0000,0.1676,0.1044,0.0632,1.6625,false,1.0000
-Manchester City,Fernando Luiz Rosa,3054,"60-80, nách phải",10.0000,0.0578,0.0530,0.0048,0.2634,false,0.0000
-Manchester City,Fernando Luiz Rosa,3054,"60-80, cánh phải",17.0000,0.0983,0.0413,0.0569,1.2700,false,0.0000
-Manchester City,Fernando Luiz Rosa,3054,"x>=80, cánh trái",6.0000,0.0347,0.0611,-0.0264,-1.8227,false,0.0000
-Manchester City,Fernando Luiz Rosa,3054,"x>=80, nách trái",5.0000,0.0289,0.0557,-0.0268,-1.7340,false,1.0000
-Manchester City,Fernando Luiz Rosa,3054,"x>=80, trung lộ",11.0000,0.0636,0.1062,-0.0426,-2.2188,false,1.0000
-Manchester City,Fernando Luiz Rosa,3054,"x>=80, nách phải",4.0000,0.0231,0.0485,-0.0254,-1.9900,false,0.0000
-Manchester City,Fernando Luiz Rosa,3054,"x>=80, cánh phải",7.0000,0.0405,0.0360,0.0045,0.2847,false,0.0000
-Manchester City,David Josué Jiménez Silva,3064,"x<60, cánh trái",5.0000,0.0327,0.0349,-0.0022,-0.1793,false,0.0000
-Manchester City,David Josué Jiménez Silva,3064,"x<60, nách trái",7.0000,0.0458,0.0346,0.0111,0.7041,false,0.0000
-Manchester City,David Josué Jiménez Silva,3064,"x<60, trung lộ",9.0000,0.0588,0.0418,0.0170,0.8914,false,0.0000
-Manchester City,David Josué Jiménez Silva,3064,"x<60, nách phải",4.0000,0.0261,0.0234,0.0028,0.1349,false,1.0000
-Manchester City,David Josué Jiménez Silva,3064,"x<60, cánh phải",3.0000,0.0196,0.0232,-0.0036,-0.2570,false,0.0000
-Manchester City,David Josué Jiménez Silva,3064,"60-80, cánh trái",8.0000,0.0523,0.0631,-0.0108,-0.5599,false,0.0000
-Manchester City,David Josué Jiménez Silva,3064,"60-80, nách trái",11.0000,0.0719,0.0539,0.0180,0.7659,false,0.0000
-Manchester City,David Josué Jiménez Silva,3064,"60-80, trung lộ",9.0000,0.0588,0.0691,-0.0102,-0.4740,false,1.0000
-Manchester City,David Josué Jiménez Silva,3064,"60-80, nách phải",10.0000,0.0654,0.0400,0.0254,1.3304,false,1.0000
-Manchester City,David Josué Jiménez Silva,3064,"60-80, cánh phải",9.0000,0.0588,0.0465,0.0124,0.6685,false,1.0000
-Manchester City,David Josué Jiménez Silva,3064,"x>=80, cánh trái",9.0000,0.0588,0.1271,-0.0683,-3.8766,false,0.0000
-Manchester City,David Josué Jiménez Silva,3064,"x>=80, nách trái",22.0000,0.1438,0.0991,0.0447,1.6368,false,1.0000
-Manchester City,David Josué Jiménez Silva,3064,"x>=80, trung lộ",19.0000,0.1242,0.1577,-0.0335,-1.5427,false,1.0000
-Manchester City,David Josué Jiménez Silva,3064,"x>=80, nách phải",12.0000,0.0784,0.0831,-0.0047,-0.1850,false,0.0000
-Manchester City,David Josué Jiménez Silva,3064,"x>=80, cánh phải",16.0000,0.1046,0.1025,0.0021,0.0869,false,1.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"x<60, cánh trái",12.0000,0.0524,0.0333,0.0191,0.9503,false,0.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"x<60, nách trái",15.0000,0.0655,0.0655,0.0000,0.0008,false,0.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"x<60, trung lộ",21.0000,0.0917,0.1106,-0.0189,-0.9098,false,1.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"x<60, nách phải",11.0000,0.0480,0.0719,-0.0239,-1.6982,false,0.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"x<60, cánh phải",5.0000,0.0218,0.0467,-0.0249,-3.4360,false,0.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"60-80, cánh trái",8.0000,0.0349,0.0384,-0.0035,-0.2558,false,0.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"60-80, nách trái",12.0000,0.0524,0.0621,-0.0097,-0.6005,false,2.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"60-80, trung lộ",24.0000,0.1048,0.1047,0.0001,0.0034,false,0.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"60-80, nách phải",16.0000,0.0699,0.0681,0.0018,0.0917,false,0.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"60-80, cánh phải",8.0000,0.0349,0.0632,-0.0283,-2.2502,false,0.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"x>=80, cánh trái",4.0000,0.0175,0.0461,-0.0287,-3.8986,false,0.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"x>=80, nách trái",13.0000,0.0568,0.0615,-0.0047,-0.2894,false,1.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"x>=80, trung lộ",35.0000,0.1528,0.1103,0.0425,2.2192,false,1.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"x>=80, nách phải",30.0000,0.1310,0.0525,0.0785,2.7371,true,0.0000
-Manchester City,Gnégnéri Yaya Touré,3087,"x>=80, cánh phải",15.0000,0.0655,0.0650,0.0005,0.0298,false,0.0000
-Manchester City,Kevin De Bruyne,3089,"x<60, cánh trái",2.0000,0.0105,0.0323,-0.0218,-3.0142,false,
-Manchester City,Kevin De Bruyne,3089,"x<60, nách trái",4.0000,0.0209,0.0222,-0.0013,-0.1320,false,
-Manchester City,Kevin De Bruyne,3089,"x<60, trung lộ",3.0000,0.0157,0.0303,-0.0146,-1.7061,false,
-Manchester City,Kevin De Bruyne,3089,"x<60, nách phải",3.0000,0.0157,0.0232,-0.0075,-0.6388,false,
-Manchester City,Kevin De Bruyne,3089,"x<60, cánh phải",11.0000,0.0576,0.0390,0.0186,0.7785,false,
-Manchester City,Kevin De Bruyne,3089,"60-80, cánh trái",5.0000,0.0262,0.0612,-0.0350,-2.3036,false,
-Manchester City,Kevin De Bruyne,3089,"60-80, nách trái",8.0000,0.0419,0.0352,0.0067,0.5485,false,
-Manchester City,Kevin De Bruyne,3089,"60-80, trung lộ",4.0000,0.0209,0.0514,-0.0305,-3.3624,false,
-Manchester City,Kevin De Bruyne,3089,"60-80, nách phải",7.0000,0.0366,0.0395,-0.0029,-0.2136,false,
-Manchester City,Kevin De Bruyne,3089,"60-80, cánh phải",14.0000,0.0733,0.0676,0.0057,0.2929,false,
-Manchester City,Kevin De Bruyne,3089,"x>=80, cánh trái",28.0000,0.1466,0.1244,0.0222,0.5605,false,
-Manchester City,Kevin De Bruyne,3089,"x>=80, nách trái",14.0000,0.0733,0.0910,-0.0177,-0.8997,false,
-Manchester City,Kevin De Bruyne,3089,"x>=80, trung lộ",18.0000,0.0942,0.1383,-0.0441,-2.3959,false,
-Manchester City,Kevin De Bruyne,3089,"x>=80, nách phải",28.0000,0.1466,0.0969,0.0497,2.0885,false,
-Manchester City,Kevin De Bruyne,3089,"x>=80, cánh phải",42.0000,0.2199,0.1475,0.0724,2.3703,true,
-Manchester City,Nicolás Hernán Otamendi,3090,"x<60, cánh trái",7.0000,0.0864,0.0638,0.0226,0.5277,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"x<60, nách trái",8.0000,0.0988,0.1129,-0.0141,-0.3521,false,1.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"x<60, trung lộ",11.0000,0.1358,0.2207,-0.0849,-2.3101,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"x<60, nách phải",20.0000,0.2469,0.2769,-0.0300,-0.3774,false,2.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"x<60, cánh phải",5.0000,0.0617,0.1517,-0.0899,-4.2424,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"60-80, cánh trái",1.0000,0.0123,0.0141,-0.0018,-0.1399,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"60-80, nách trái",5.0000,0.0617,0.0167,0.0450,1.5987,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"60-80, trung lộ",11.0000,0.1358,0.0380,0.0978,1.8992,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"60-80, nách phải",6.0000,0.0741,0.0332,0.0409,1.2904,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"60-80, cánh phải",5.0000,0.0617,0.0369,0.0248,0.9011,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"x>=80, cánh trái",0.0000,0.0000,0.0036,-0.0036,0.0000,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"x>=80, nách trái",1.0000,0.0123,0.0034,0.0089,0.6933,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"x>=80, trung lộ",1.0000,0.0123,0.0078,0.0045,0.3601,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"x>=80, nách phải",0.0000,0.0000,0.0067,-0.0067,0.0000,false,0.0000
-Manchester City,Nicolás Hernán Otamendi,3090,"x>=80, cánh phải",0.0000,0.0000,0.0135,-0.0135,0.0000,false,0.0000
-Manchester City,Vincent Kompany,3101,"x<60, cánh trái",0.0000,0.0000,0.0055,-0.0055,0.0000,false,
-Manchester City,Vincent Kompany,3101,"x<60, nách trái",2.0000,0.0690,0.0250,0.0440,1.2969,false,
-Manchester City,Vincent Kompany,3101,"x<60, trung lộ",6.0000,0.2069,0.2192,-0.0123,-0.0801,false,
-Manchester City,Vincent Kompany,3101,"x<60, nách phải",6.0000,0.2069,0.3690,-0.1621,-2.6768,false,
-Manchester City,Vincent Kompany,3101,"x<60, cánh phải",9.0000,0.3103,0.2059,0.1044,0.8508,false,
-Manchester City,Vincent Kompany,3101,"60-80, cánh trái",0.0000,0.0000,0.0016,-0.0016,0.0000,false,
-Manchester City,Vincent Kompany,3101,"60-80, nách trái",0.0000,0.0000,0.0031,-0.0031,0.0000,false,
-Manchester City,Vincent Kompany,3101,"60-80, trung lộ",3.0000,0.1034,0.0390,0.0644,1.2721,false,
-Manchester City,Vincent Kompany,3101,"60-80, nách phải",2.0000,0.0690,0.0445,0.0245,0.3507,false,
-Manchester City,Vincent Kompany,3101,"60-80, cánh phải",1.0000,0.0345,0.0507,-0.0162,-0.4642,false,
-Manchester City,Vincent Kompany,3101,"x>=80, cánh trái",0.0000,0.0000,0.0016,-0.0016,0.0000,false,
-Manchester City,Vincent Kompany,3101,"x>=80, nách trái",0.0000,0.0000,0.0016,-0.0016,0.0000,false,
-Manchester City,Vincent Kompany,3101,"x>=80, trung lộ",0.0000,0.0000,0.0070,-0.0070,0.0000,false,
-Manchester City,Vincent Kompany,3101,"x>=80, nách phải",0.0000,0.0000,0.0086,-0.0086,0.0000,false,
-Manchester City,Vincent Kompany,3101,"x>=80, cánh phải",0.0000,0.0000,0.0179,-0.0179,0.0000,false,
-Manchester City,Raheem Sterling,3233,"x<60, cánh trái",9.0000,0.0600,0.0591,0.0009,0.0422,false,1.0000
-Manchester City,Raheem Sterling,3233,"x<60, nách trái",6.0000,0.0400,0.0286,0.0114,0.6220,false,0.0000
-Manchester City,Raheem Sterling,3233,"x<60, trung lộ",1.0000,0.0067,0.0221,-0.0154,-2.3055,false,0.0000
-Manchester City,Raheem Sterling,3233,"x<60, nách phải",0.0000,0.0000,0.0103,-0.0103,0.0000,false,0.0000
-Manchester City,Raheem Sterling,3233,"x<60, cánh phải",1.0000,0.0067,0.0120,-0.0054,-0.7990,false,0.0000
-Manchester City,Raheem Sterling,3233,"60-80, cánh trái",11.0000,0.0733,0.1088,-0.0354,-1.3746,false,1.0000
-Manchester City,Raheem Sterling,3233,"60-80, nách trái",14.0000,0.0933,0.0462,0.0471,1.3131,false,1.0000
-Manchester City,Raheem Sterling,3233,"60-80, trung lộ",4.0000,0.0267,0.0397,-0.0131,-1.1534,false,0.0000
-Manchester City,Raheem Sterling,3233,"60-80, nách phải",0.0000,0.0000,0.0170,-0.0170,0.0000,false,0.0000
-Manchester City,Raheem Sterling,3233,"60-80, cánh phải",1.0000,0.0067,0.0196,-0.0129,-1.9306,false,0.0000
-Manchester City,Raheem Sterling,3233,"x>=80, cánh trái",42.0000,0.2800,0.2425,0.0375,1.1049,false,5.0000
-Manchester City,Raheem Sterling,3233,"x>=80, nách trái",29.0000,0.1933,0.1424,0.0509,1.3784,false,3.0000
-Manchester City,Raheem Sterling,3233,"x>=80, trung lộ",20.0000,0.1333,0.1424,-0.0090,-0.1993,false,0.0000
-Manchester City,Raheem Sterling,3233,"x>=80, nách phải",8.0000,0.0533,0.0570,-0.0036,-0.2055,false,0.0000
-Manchester City,Raheem Sterling,3233,"x>=80, cánh phải",4.0000,0.0267,0.0523,-0.0257,-1.6940,false,0.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"x<60, cánh trái",1.0000,0.0099,0.0202,-0.0103,-1.0363,false,0.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"x<60, nách trái",1.0000,0.0099,0.0134,-0.0035,-0.3595,false,0.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"x<60, trung lộ",3.0000,0.0297,0.0200,0.0097,0.4845,false,0.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"x<60, nách phải",2.0000,0.0198,0.0106,0.0092,0.6681,false,0.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"x<60, cánh phải",0.0000,0.0000,0.0118,-0.0118,0.0000,false,0.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"60-80, cánh trái",1.0000,0.0099,0.0402,-0.0303,-3.2360,false,0.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"60-80, nách trái",0.0000,0.0000,0.0372,-0.0372,0.0000,false,0.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"60-80, trung lộ",5.0000,0.0495,0.0550,-0.0055,-0.2686,false,0.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"60-80, nách phải",1.0000,0.0099,0.0384,-0.0285,-2.8185,false,0.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"60-80, cánh phải",3.0000,0.0297,0.0281,0.0016,0.0969,false,0.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"x>=80, cánh trái",7.0000,0.0693,0.0896,-0.0203,-0.9217,false,1.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"x>=80, nách trái",18.0000,0.1782,0.1436,0.0346,0.8305,false,2.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"x>=80, trung lộ",41.0000,0.4059,0.3156,0.0904,2.7760,true,3.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"x>=80, nách phải",15.0000,0.1485,0.1093,0.0393,1.1204,false,2.0000
-Manchester City,Sergio Leonel Agüero del Castillo,3237,"x>=80, cánh phải",3.0000,0.0297,0.0670,-0.0373,-2.2510,false,0.0000
-Manchester City,Eliaquim Mangala,3389,"x<60, cánh trái",10.0000,0.1961,0.2202,-0.0241,-0.4233,false,
-Manchester City,Eliaquim Mangala,3389,"x<60, nách trái",17.0000,0.3333,0.3487,-0.0154,-0.2499,false,
-Manchester City,Eliaquim Mangala,3389,"x<60, trung lộ",13.0000,0.2549,0.2248,0.0301,0.8558,false,
-Manchester City,Eliaquim Mangala,3389,"x<60, nách phải",4.0000,0.0784,0.0300,0.0484,0.9192,false,
-Manchester City,Eliaquim Mangala,3389,"x<60, cánh phải",0.0000,0.0000,0.0062,-0.0062,0.0000,false,
-Manchester City,Eliaquim Mangala,3389,"60-80, cánh trái",1.0000,0.0196,0.0477,-0.0281,-1.3425,false,
-Manchester City,Eliaquim Mangala,3389,"60-80, nách trái",5.0000,0.0980,0.0531,0.0449,1.7036,false,
-Manchester City,Eliaquim Mangala,3389,"60-80, trung lộ",1.0000,0.0196,0.0354,-0.0158,-0.7689,false,
-Manchester City,Eliaquim Mangala,3389,"60-80, nách phải",0.0000,0.0000,0.0031,-0.0031,0.0000,false,
-Manchester City,Eliaquim Mangala,3389,"60-80, cánh phải",0.0000,0.0000,0.0000,0.0000,0.0000,false,
-Manchester City,Eliaquim Mangala,3389,"x>=80, cánh trái",0.0000,0.0000,0.0092,-0.0092,0.0000,false,
-Manchester City,Eliaquim Mangala,3389,"x>=80, nách trái",0.0000,0.0000,0.0085,-0.0085,0.0000,false,
-Manchester City,Eliaquim Mangala,3389,"x>=80, trung lộ",0.0000,0.0000,0.0100,-0.0100,0.0000,false,
-Manchester City,Eliaquim Mangala,3389,"x>=80, nách phải",0.0000,0.0000,0.0015,-0.0015,0.0000,false,
-Manchester City,Eliaquim Mangala,3389,"x>=80, cánh phải",0.0000,0.0000,0.0015,-0.0015,0.0000,false,
-Manchester City,Wilfried Guemiand Bony,3598,"x<60, cánh trái",3.0000,0.0484,0.0233,0.0251,0.9252,false,
-Manchester City,Wilfried Guemiand Bony,3598,"x<60, nách trái",0.0000,0.0000,0.0140,-0.0140,0.0000,false,
-Manchester City,Wilfried Guemiand Bony,3598,"x<60, trung lộ",1.0000,0.0161,0.0187,-0.0026,-0.1635,false,
-Manchester City,Wilfried Guemiand Bony,3598,"x<60, nách phải",0.0000,0.0000,0.0120,-0.0120,0.0000,false,
-Manchester City,Wilfried Guemiand Bony,3598,"x<60, cánh phải",1.0000,0.0161,0.0134,0.0027,0.1593,false,
-Manchester City,Wilfried Guemiand Bony,3598,"60-80, cánh trái",3.0000,0.0484,0.0440,0.0044,0.1752,false,
-Manchester City,Wilfried Guemiand Bony,3598,"60-80, nách trái",0.0000,0.0000,0.0379,-0.0379,0.0000,false,
-Manchester City,Wilfried Guemiand Bony,3598,"60-80, trung lộ",1.0000,0.0161,0.0528,-0.0367,-2.1205,false,
-Manchester City,Wilfried Guemiand Bony,3598,"60-80, nách phải",3.0000,0.0484,0.0400,0.0084,0.2829,false,
-Manchester City,Wilfried Guemiand Bony,3598,"60-80, cánh phải",1.0000,0.0161,0.0290,-0.0128,-0.9294,false,
-Manchester City,Wilfried Guemiand Bony,3598,"x>=80, cánh trái",2.0000,0.0323,0.0969,-0.0646,-2.7609,false,
-Manchester City,Wilfried Guemiand Bony,3598,"x>=80, nách trái",6.0000,0.0968,0.1371,-0.0403,-0.8057,false,
-Manchester City,Wilfried Guemiand Bony,3598,"x>=80, trung lộ",30.0000,0.4839,0.3078,0.1761,3.0473,true,
-Manchester City,Wilfried Guemiand Bony,3598,"x>=80, nách phải",8.0000,0.1290,0.1073,0.0218,0.4382,false,
-Manchester City,Wilfried Guemiand Bony,3598,"x>=80, cánh phải",3.0000,0.0484,0.0659,-0.0175,-0.7791,false,
-Manchester City,Fabian Delph,4597,"x<60, cánh trái",5.0000,0.1042,0.0533,0.0508,1.1880,false,0.0000
-Manchester City,Fabian Delph,4597,"x<60, nách trái",6.0000,0.1250,0.0737,0.0513,0.8098,false,0.0000
-Manchester City,Fabian Delph,4597,"x<60, trung lộ",5.0000,0.1042,0.1010,0.0031,0.0799,false,0.0000
-Manchester City,Fabian Delph,4597,"x<60, nách phải",2.0000,0.0417,0.0447,-0.0030,-0.1225,false,0.0000
-Manchester City,Fabian Delph,4597,"x<60, cánh phải",0.0000,0.0000,0.0328,-0.0328,0.0000,false,0.0000
-Manchester City,Fabian Delph,4597,"60-80, cánh trái",3.0000,0.0625,0.0708,-0.0083,-0.2609,false,1.0000
-Manchester City,Fabian Delph,4597,"60-80, nách trái",4.0000,0.0833,0.0798,0.0035,0.0950,false,0.0000
-Manchester City,Fabian Delph,4597,"60-80, trung lộ",3.0000,0.0625,0.1056,-0.0431,-1.0526,false,0.0000
-Manchester City,Fabian Delph,4597,"60-80, nách phải",5.0000,0.1042,0.0524,0.0518,1.3927,false,0.0000
-Manchester City,Fabian Delph,4597,"60-80, cánh phải",4.0000,0.0833,0.0346,0.0487,1.1541,false,0.0000
-Manchester City,Fabian Delph,4597,"x>=80, cánh trái",3.0000,0.0625,0.0840,-0.0215,-0.4438,false,3.0000
-Manchester City,Fabian Delph,4597,"x>=80, nách trái",2.0000,0.0417,0.0775,-0.0358,-1.2561,false,1.0000
-Manchester City,Fabian Delph,4597,"x>=80, trung lộ",2.0000,0.0417,0.1034,-0.0617,-2.9238,false,0.0000
-Manchester City,Fabian Delph,4597,"x>=80, nách phải",2.0000,0.0417,0.0471,-0.0055,-0.2296,false,0.0000
-Manchester City,Fabian Delph,4597,"x>=80, cánh phải",2.0000,0.0417,0.0393,0.0024,0.0521,false,0.0000
-Manchester City,Aleksandar Kolarov,5596,"x<60, cánh trái",16.0000,0.1221,0.2436,-0.1215,-4.9926,false,2.0000
-Manchester City,Aleksandar Kolarov,5596,"x<60, nách trái",5.0000,0.0382,0.0606,-0.0225,-1.6057,false,0.0000
-Manchester City,Aleksandar Kolarov,5596,"x<60, trung lộ",0.0000,0.0000,0.0106,-0.0106,0.0000,false,1.0000
-Manchester City,Aleksandar Kolarov,5596,"x<60, nách phải",0.0000,0.0000,0.0027,-0.0027,0.0000,false,0.0000
-Manchester City,Aleksandar Kolarov,5596,"x<60, cánh phải",0.0000,0.0000,0.0043,-0.0043,0.0000,false,0.0000
-Manchester City,Aleksandar Kolarov,5596,"60-80, cánh trái",32.0000,0.2443,0.2245,0.0198,0.5343,false,2.0000
-Manchester City,Aleksandar Kolarov,5596,"60-80, nách trái",2.0000,0.0153,0.0261,-0.0108,-1.2235,false,0.0000
-Manchester City,Aleksandar Kolarov,5596,"60-80, trung lộ",1.0000,0.0076,0.0069,0.0007,0.0990,false,0.0000
-Manchester City,Aleksandar Kolarov,5596,"60-80, nách phải",0.0000,0.0000,0.0016,-0.0016,0.0000,false,0.0000
-Manchester City,Aleksandar Kolarov,5596,"60-80, cánh phải",0.0000,0.0000,0.0021,-0.0021,0.0000,false,0.0000
-Manchester City,Aleksandar Kolarov,5596,"x>=80, cánh trái",58.0000,0.4427,0.3207,0.1220,3.1255,true,4.0000
-Manchester City,Aleksandar Kolarov,5596,"x>=80, nách trái",16.0000,0.1221,0.0766,0.0455,1.3503,false,2.0000
-Manchester City,Aleksandar Kolarov,5596,"x>=80, trung lộ",1.0000,0.0076,0.0154,-0.0078,-0.9814,false,0.0000
-Manchester City,Aleksandar Kolarov,5596,"x>=80, nách phải",0.0000,0.0000,0.0021,-0.0021,0.0000,false,0.0000
-Manchester City,Aleksandar Kolarov,5596,"x>=80, cánh phải",0.0000,0.0000,0.0021,-0.0021,0.0000,false,0.0000
-Manchester City,Jesús Navas González,6821,"x<60, cánh trái",0.0000,0.0000,0.0181,-0.0181,0.0000,false,
-Manchester City,Jesús Navas González,6821,"x<60, nách trái",0.0000,0.0000,0.0127,-0.0127,0.0000,false,
-Manchester City,Jesús Navas González,6821,"x<60, trung lộ",0.0000,0.0000,0.0281,-0.0281,0.0000,false,
-Manchester City,Jesús Navas González,6821,"x<60, nách phải",1.0000,0.0072,0.0292,-0.0220,-3.0761,false,
-Manchester City,Jesús Navas González,6821,"x<60, cánh phải",9.0000,0.0647,0.0602,0.0045,0.2173,false,
-Manchester City,Jesús Navas González,6821,"60-80, cánh trái",1.0000,0.0072,0.0374,-0.0302,-4.1557,false,
-Manchester City,Jesús Navas González,6821,"60-80, nách trái",0.0000,0.0000,0.0200,-0.0200,0.0000,false,
-Manchester City,Jesús Navas González,6821,"60-80, trung lộ",1.0000,0.0072,0.0478,-0.0406,-5.6629,false,
-Manchester City,Jesús Navas González,6821,"60-80, nách phải",2.0000,0.0144,0.0501,-0.0358,-4.1952,false,
-Manchester City,Jesús Navas González,6821,"60-80, cánh phải",15.0000,0.1079,0.1016,0.0063,0.2673,false,
-Manchester City,Jesús Navas González,6821,"x>=80, cánh trái",0.0000,0.0000,0.0664,-0.0664,0.0000,false,
-Manchester City,Jesús Navas González,6821,"x>=80, nách trái",3.0000,0.0216,0.0620,-0.0404,-3.5469,false,
-Manchester City,Jesús Navas González,6821,"x>=80, trung lộ",4.0000,0.0288,0.1262,-0.0974,-7.0372,false,
-Manchester City,Jesús Navas González,6821,"x>=80, nách phải",8.0000,0.0576,0.1233,-0.0658,-3.5232,false,
-Manchester City,Jesús Navas González,6821,"x>=80, cánh phải",95.0000,0.6835,0.2168,0.4666,14.9310,true,
-Manchester City,Bacary Sagna,7110,"x<60, cánh trái",0.0000,0.0000,0.0117,-0.0117,0.0000,false,
-Manchester City,Bacary Sagna,7110,"x<60, nách trái",2.0000,0.0125,0.0032,0.0093,1.0365,false,
-Manchester City,Bacary Sagna,7110,"x<60, trung lộ",0.0000,0.0000,0.0087,-0.0087,0.0000,false,
-Manchester City,Bacary Sagna,7110,"x<60, nách phải",1.0000,0.0063,0.0518,-0.0456,-7.1126,false,
-Manchester City,Bacary Sagna,7110,"x<60, cánh phải",30.0000,0.1875,0.2034,-0.0159,-0.3910,false,
-Manchester City,Bacary Sagna,7110,"60-80, cánh trái",3.0000,0.0187,0.0119,0.0069,0.3591,false,
-Manchester City,Bacary Sagna,7110,"60-80, nách trái",0.0000,0.0000,0.0017,-0.0017,0.0000,false,
-Manchester City,Bacary Sagna,7110,"60-80, trung lộ",0.0000,0.0000,0.0034,-0.0034,0.0000,false,
-Manchester City,Bacary Sagna,7110,"60-80, nách phải",3.0000,0.0187,0.0342,-0.0155,-1.6669,false,
-Manchester City,Bacary Sagna,7110,"60-80, cánh phải",41.0000,0.2562,0.2282,0.0281,0.5826,false,
-Manchester City,Bacary Sagna,7110,"x>=80, cánh trái",3.0000,0.0187,0.0166,0.0021,0.1116,false,
-Manchester City,Bacary Sagna,7110,"x>=80, nách trái",0.0000,0.0000,0.0039,-0.0039,0.0000,false,
-Manchester City,Bacary Sagna,7110,"x>=80, trung lộ",0.0000,0.0000,0.0203,-0.0203,0.0000,false,
-Manchester City,Bacary Sagna,7110,"x>=80, nách phải",4.0000,0.0250,0.0792,-0.0542,-3.6965,false,
-Manchester City,Bacary Sagna,7110,"x>=80, cánh phải",73.0000,0.4562,0.3218,0.1345,3.0165,true,
-Manchester City,Fernando Francisco Reges,16003,"x<60, cánh trái",6.0000,0.1176,0.0380,0.0797,1.0934,false,0.0000
-Manchester City,Fernando Francisco Reges,16003,"x<60, nách trái",0.0000,0.0000,0.0742,-0.0742,0.0000,false,0.0000
-Manchester City,Fernando Francisco Reges,16003,"x<60, trung lộ",6.0000,0.1176,0.1194,-0.0018,-0.0251,false,0.0000
-Manchester City,Fernando Francisco Reges,16003,"x<60, nách phải",2.0000,0.0392,0.0737,-0.0345,-1.2017,false,0.0000
-Manchester City,Fernando Francisco Reges,16003,"x<60, cánh phải",0.0000,0.0000,0.0466,-0.0466,0.0000,false,0.0000
-Manchester City,Fernando Francisco Reges,16003,"60-80, cánh trái",9.0000,0.1765,0.0424,0.1341,3.1603,true,0.0000
-Manchester City,Fernando Francisco Reges,16003,"60-80, nách trái",10.0000,0.1961,0.0699,0.1262,2.0750,false,0.0000
-Manchester City,Fernando Francisco Reges,16003,"60-80, trung lộ",9.0000,0.1765,0.1123,0.0642,1.0533,false,0.0000
-Manchester City,Fernando Francisco Reges,16003,"60-80, nách phải",3.0000,0.0588,0.0695,-0.0106,-0.3021,false,0.0000
-Manchester City,Fernando Francisco Reges,16003,"60-80, cánh phải",1.0000,0.0196,0.0568,-0.0372,-1.7633,false,0.0000
-Manchester City,Fernando Francisco Reges,16003,"x>=80, cánh trái",0.0000,0.0000,0.0422,-0.0422,0.0000,false,0.0000
-Manchester City,Fernando Francisco Reges,16003,"x>=80, nách trái",0.0000,0.0000,0.0593,-0.0593,0.0000,false,0.0000
-Manchester City,Fernando Francisco Reges,16003,"x>=80, trung lộ",2.0000,0.0392,0.0995,-0.0603,-2.6367,false,2.0000
-Manchester City,Fernando Francisco Reges,16003,"x>=80, nách phải",3.0000,0.0588,0.0451,0.0137,0.4373,false,1.0000
-Manchester City,Fernando Francisco Reges,16003,"x>=80, cánh phải",0.0000,0.0000,0.0512,-0.0512,0.0000,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"x<60, cánh trái",2.0000,0.0476,0.1026,-0.0550,-1.6366,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"x<60, nách trái",6.0000,0.1429,0.1714,-0.0286,-0.3843,false,2.0000
-Manchester City,Martín Gastón Demichelis,19288,"x<60, trung lộ",9.0000,0.2143,0.2217,-0.0074,-0.2597,false,3.0000
-Manchester City,Martín Gastón Demichelis,19288,"x<60, nách phải",6.0000,0.1429,0.2156,-0.0728,-1.0321,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"x<60, cánh phải",3.0000,0.0714,0.1156,-0.0441,-1.0987,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"60-80, cánh trái",0.0000,0.0000,0.0224,-0.0224,0.0000,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"60-80, nách trái",3.0000,0.0714,0.0257,0.0457,0.6623,false,2.0000
-Manchester City,Martín Gastón Demichelis,19288,"60-80, trung lộ",4.0000,0.0952,0.0374,0.0579,1.2606,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"60-80, nách phải",6.0000,0.1429,0.0257,0.1171,1.3809,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"60-80, cánh phải",2.0000,0.0476,0.0278,0.0199,0.7211,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"x>=80, cánh trái",0.0000,0.0000,0.0050,-0.0050,0.0000,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"x>=80, nách trái",0.0000,0.0000,0.0047,-0.0047,0.0000,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"x>=80, trung lộ",1.0000,0.0238,0.0084,0.0154,0.6525,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"x>=80, nách phải",0.0000,0.0000,0.0054,-0.0054,0.0000,false,0.0000
-Manchester City,Martín Gastón Demichelis,19288,"x>=80, cánh phải",0.0000,0.0000,0.0105,-0.0105,0.0000,false,0.0000
+as_of_match,team,player,player_id,zone,receipts,share,position_share,excess,z,answer,in_match
+3754290,Leicester City,Marc Albrighton,3307,"x<60, cánh trái",12.0000,0.1446,0.0357,0.1089,3.2602,true,0.0000
+3754290,Leicester City,Marc Albrighton,3307,"x<60, nách trái",4.0000,0.0482,0.0216,0.0266,1.1880,false,0.0000
+3754290,Leicester City,Marc Albrighton,3307,"x<60, trung lộ",0.0000,0.0000,0.0204,-0.0204,0.0000,false,0.0000
+3754290,Leicester City,Marc Albrighton,3307,"x<60, nách phải",0.0000,0.0000,0.0134,-0.0134,0.0000,false,1.0000
+3754290,Leicester City,Marc Albrighton,3307,"x<60, cánh phải",3.0000,0.0361,0.0273,0.0089,0.3595,false,0.0000
+3754290,Leicester City,Marc Albrighton,3307,"60-80, cánh trái",14.0000,0.1687,0.0738,0.0949,1.9794,false,0.0000
+3754290,Leicester City,Marc Albrighton,3307,"60-80, nách trái",1.0000,0.0120,0.0366,-0.0245,-1.9642,false,1.0000
+3754290,Leicester City,Marc Albrighton,3307,"60-80, trung lộ",2.0000,0.0241,0.0402,-0.0161,-1.0463,false,0.0000
+3754290,Leicester City,Marc Albrighton,3307,"60-80, nách phải",1.0000,0.0120,0.0257,-0.0136,-1.1471,false,0.0000
+3754290,Leicester City,Marc Albrighton,3307,"60-80, cánh phải",4.0000,0.0482,0.0419,0.0063,0.2321,false,0.0000
+3754290,Leicester City,Marc Albrighton,3307,"x>=80, cánh trái",19.0000,0.2289,0.1794,0.0495,0.9229,false,1.0000
+3754290,Leicester City,Marc Albrighton,3307,"x>=80, nách trái",6.0000,0.0723,0.1276,-0.0553,-1.8420,false,0.0000
+3754290,Leicester City,Marc Albrighton,3307,"x>=80, trung lộ",7.0000,0.0843,0.1446,-0.0603,-2.8897,false,0.0000
+3754290,Leicester City,Marc Albrighton,3307,"x>=80, nách phải",4.0000,0.0482,0.0873,-0.0391,-1.7685,false,0.0000
+3754290,Leicester City,Marc Albrighton,3307,"x>=80, cánh phải",6.0000,0.0723,0.1246,-0.0523,-1.5076,false,1.0000
+3754290,Leicester City,Jeffrey Schlupp,3520,"x<60, cánh trái",5.0000,0.1613,0.1235,0.0378,0.5620,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"x<60, nách trái",1.0000,0.0323,0.0366,-0.0044,-0.1418,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"x<60, trung lộ",0.0000,0.0000,0.0122,-0.0122,0.0000,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"x<60, nách phải",0.0000,0.0000,0.0054,-0.0054,0.0000,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"x<60, cánh phải",0.0000,0.0000,0.0088,-0.0088,0.0000,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"60-80, cánh trái",7.0000,0.2258,0.1614,0.0644,0.8330,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"60-80, nách trái",2.0000,0.0645,0.0368,0.0277,0.6467,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"60-80, trung lộ",0.0000,0.0000,0.0201,-0.0201,0.0000,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"60-80, nách phải",0.0000,0.0000,0.0075,-0.0075,0.0000,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"60-80, cánh phải",0.0000,0.0000,0.0099,-0.0099,0.0000,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"x>=80, cánh trái",4.0000,0.1290,0.3164,-0.1874,-3.2107,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"x>=80, nách trái",7.0000,0.2258,0.1262,0.0996,1.4949,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"x>=80, trung lộ",5.0000,0.1613,0.0751,0.0862,0.9056,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"x>=80, nách phải",0.0000,0.0000,0.0302,-0.0302,0.0000,false,
+3754290,Leicester City,Jeffrey Schlupp,3520,"x>=80, cánh phải",0.0000,0.0000,0.0299,-0.0299,0.0000,false,
+3754290,Leicester City,Danny Drinkwater,3662,"x<60, cánh trái",2.0000,0.0244,0.0348,-0.0104,-0.4477,false,0.0000
+3754290,Leicester City,Danny Drinkwater,3662,"x<60, nách trái",7.0000,0.0854,0.0626,0.0228,0.8042,false,0.0000
+3754290,Leicester City,Danny Drinkwater,3662,"x<60, trung lộ",11.0000,0.1341,0.1032,0.0310,0.8361,false,0.0000
+3754290,Leicester City,Danny Drinkwater,3662,"x<60, nách phải",4.0000,0.0488,0.0610,-0.0122,-0.5180,false,1.0000
+3754290,Leicester City,Danny Drinkwater,3662,"x<60, cánh phải",3.0000,0.0366,0.0334,0.0032,0.1183,false,1.0000
+3754290,Leicester City,Danny Drinkwater,3662,"60-80, cánh trái",5.0000,0.0610,0.0479,0.0131,0.4744,false,0.0000
+3754290,Leicester City,Danny Drinkwater,3662,"60-80, nách trái",5.0000,0.0610,0.0707,-0.0097,-0.3667,false,0.0000
+3754290,Leicester City,Danny Drinkwater,3662,"60-80, trung lộ",4.0000,0.0488,0.1146,-0.0659,-2.3819,false,0.0000
+3754290,Leicester City,Danny Drinkwater,3662,"60-80, nách phải",4.0000,0.0488,0.0676,-0.0188,-0.8579,false,1.0000
+3754290,Leicester City,Danny Drinkwater,3662,"60-80, cánh phải",3.0000,0.0366,0.0570,-0.0205,-0.9687,false,0.0000
+3754290,Leicester City,Danny Drinkwater,3662,"x>=80, cánh trái",3.0000,0.0366,0.0453,-0.0087,-0.3340,false,0.0000
+3754290,Leicester City,Danny Drinkwater,3662,"x>=80, nách trái",5.0000,0.0610,0.0627,-0.0017,-0.0692,false,1.0000
+3754290,Leicester City,Danny Drinkwater,3662,"x>=80, trung lộ",12.0000,0.1463,0.1234,0.0229,0.3855,false,0.0000
+3754290,Leicester City,Danny Drinkwater,3662,"x>=80, nách phải",6.0000,0.0732,0.0641,0.0091,0.2920,false,0.0000
+3754290,Leicester City,Danny Drinkwater,3662,"x>=80, cánh phải",8.0000,0.0976,0.0517,0.0459,1.3381,false,0.0000
+3754290,Leicester City,Andrew Philip King,3665,"x<60, cánh trái",0.0000,0.0000,0.0241,-0.0241,0.0000,false,
+3754290,Leicester City,Andrew Philip King,3665,"x<60, nách trái",2.0000,0.1000,0.0366,0.0634,1.0487,false,
+3754290,Leicester City,Andrew Philip King,3665,"x<60, trung lộ",0.0000,0.0000,0.0611,-0.0611,0.0000,false,
+3754290,Leicester City,Andrew Philip King,3665,"x<60, nách phải",1.0000,0.0500,0.0501,-0.0001,-0.0024,false,
+3754290,Leicester City,Andrew Philip King,3665,"x<60, cánh phải",0.0000,0.0000,0.0263,-0.0263,0.0000,false,
+3754290,Leicester City,Andrew Philip King,3665,"60-80, cánh trái",0.0000,0.0000,0.0315,-0.0315,0.0000,false,
+3754290,Leicester City,Andrew Philip King,3665,"60-80, nách trái",0.0000,0.0000,0.0448,-0.0448,0.0000,false,
+3754290,Leicester City,Andrew Philip King,3665,"60-80, trung lộ",1.0000,0.0500,0.0890,-0.0390,-0.7101,false,
+3754290,Leicester City,Andrew Philip King,3665,"60-80, nách phải",2.0000,0.1000,0.0647,0.0353,0.4390,false,
+3754290,Leicester City,Andrew Philip King,3665,"60-80, cánh phải",0.0000,0.0000,0.0477,-0.0477,0.0000,false,
+3754290,Leicester City,Andrew Philip King,3665,"x>=80, cánh trái",4.0000,0.2000,0.0594,0.1406,1.8752,false,
+3754290,Leicester City,Andrew Philip King,3665,"x>=80, nách trái",3.0000,0.1500,0.0919,0.0581,0.4820,false,
+3754290,Leicester City,Andrew Philip King,3665,"x>=80, trung lộ",4.0000,0.2000,0.2325,-0.0325,-0.3661,false,
+3754290,Leicester City,Andrew Philip King,3665,"x>=80, nách phải",1.0000,0.0500,0.0875,-0.0375,-0.7557,false,
+3754290,Leicester City,Andrew Philip King,3665,"x>=80, cánh phải",2.0000,0.1000,0.0529,0.0471,0.4502,false,
+3754290,Leicester City,José Leonardo Ulloa,3671,"x<60, cánh trái",0.0000,0.0000,0.0203,-0.0203,0.0000,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"x<60, nách trái",0.0000,0.0000,0.0100,-0.0100,0.0000,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"x<60, trung lộ",2.0000,0.0645,0.0106,0.0539,1.5158,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"x<60, nách phải",0.0000,0.0000,0.0234,-0.0234,0.0000,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"x<60, cánh phải",5.0000,0.1613,0.0090,0.1523,2.0486,true,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"60-80, cánh trái",0.0000,0.0000,0.0267,-0.0267,0.0000,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"60-80, nách trái",1.0000,0.0323,0.0254,0.0069,0.2248,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"60-80, trung lộ",2.0000,0.0645,0.0557,0.0089,0.2053,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"60-80, nách phải",2.0000,0.0645,0.0485,0.0160,0.3876,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"60-80, cánh phải",1.0000,0.0323,0.0251,0.0072,0.2457,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"x>=80, cánh trái",2.0000,0.0645,0.0849,-0.0204,-0.4937,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"x>=80, nách trái",1.0000,0.0323,0.1169,-0.0847,-2.7750,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"x>=80, trung lộ",10.0000,0.3226,0.3786,-0.0560,-0.7015,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"x>=80, nách phải",2.0000,0.0645,0.1196,-0.0550,-1.2281,false,0.0000
+3754290,Leicester City,José Leonardo Ulloa,3671,"x>=80, cánh phải",3.0000,0.0968,0.0454,0.0514,1.0632,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"x<60, cánh trái",1.0000,0.0250,0.0239,0.0011,0.0466,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"x<60, nách trái",0.0000,0.0000,0.0120,-0.0120,0.0000,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"x<60, trung lộ",0.0000,0.0000,0.0120,-0.0120,0.0000,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"x<60, nách phải",0.0000,0.0000,0.0204,-0.0204,0.0000,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"x<60, cánh phải",0.0000,0.0000,0.0088,-0.0088,0.0000,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"60-80, cánh trái",1.0000,0.0250,0.0346,-0.0096,-0.4472,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"60-80, nách trái",1.0000,0.0250,0.0275,-0.0025,-0.0984,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"60-80, trung lộ",3.0000,0.0750,0.0546,0.0204,0.5958,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"60-80, nách phải",1.0000,0.0250,0.0434,-0.0184,-0.7301,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"60-80, cánh phải",2.0000,0.0500,0.0237,0.0263,0.5236,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"x>=80, cánh trái",3.0000,0.0750,0.1022,-0.0272,-0.7356,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"x>=80, nách trái",6.0000,0.1500,0.1269,0.0231,0.4472,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"x>=80, trung lộ",12.0000,0.3000,0.3507,-0.0507,-0.7570,false,1.0000
+3754290,Leicester City,Shinji Okazaki,3810,"x>=80, nách phải",6.0000,0.1500,0.1126,0.0374,0.5908,false,0.0000
+3754290,Leicester City,Shinji Okazaki,3810,"x>=80, cánh phải",4.0000,0.1000,0.0466,0.0534,0.8356,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"x<60, cánh trái",5.0000,0.1724,0.1795,-0.0071,-0.0721,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"x<60, nách trái",3.0000,0.1034,0.0443,0.0591,1.0834,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"x<60, trung lộ",1.0000,0.0345,0.0076,0.0268,0.7576,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"x<60, nách phải",1.0000,0.0345,0.0031,0.0314,0.9578,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"x<60, cánh phải",0.0000,0.0000,0.0046,-0.0046,0.0000,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"60-80, cánh trái",4.0000,0.1379,0.2108,-0.0729,-0.7650,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"60-80, nách trái",1.0000,0.0345,0.0306,0.0039,0.1108,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"60-80, trung lộ",1.0000,0.0345,0.0076,0.0268,0.8181,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"60-80, nách phải",0.0000,0.0000,0.0008,-0.0008,0.0000,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"60-80, cánh phải",0.0000,0.0000,0.0023,-0.0023,0.0000,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"x>=80, cánh trái",12.0000,0.4138,0.3782,0.0356,0.3627,false,1.0000
+3754290,Leicester City,Christian Fuchs,3812,"x>=80, nách trái",1.0000,0.0345,0.1054,-0.0709,-2.1621,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"x>=80, trung lộ",0.0000,0.0000,0.0206,-0.0206,0.0000,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"x>=80, nách phải",0.0000,0.0000,0.0031,-0.0031,0.0000,false,0.0000
+3754290,Leicester City,Christian Fuchs,3812,"x>=80, cánh phải",0.0000,0.0000,0.0015,-0.0015,0.0000,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"x<60, cánh trái",2.0000,0.0192,0.0164,0.0029,0.2092,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"x<60, nách trái",2.0000,0.0192,0.0134,0.0058,0.4138,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"x<60, trung lộ",2.0000,0.0192,0.0243,-0.0051,-0.4026,false,1.0000
+3754290,Leicester City,Riyad Mahrez,3814,"x<60, nách phải",3.0000,0.0288,0.0231,0.0057,0.3887,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"x<60, cánh phải",7.0000,0.0673,0.0485,0.0188,0.8319,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"60-80, cánh trái",1.0000,0.0096,0.0362,-0.0266,-2.6891,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"60-80, nách trái",3.0000,0.0288,0.0211,0.0078,0.5187,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"60-80, trung lộ",3.0000,0.0288,0.0472,-0.0183,-1.2590,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"60-80, nách phải",0.0000,0.0000,0.0434,-0.0434,0.0000,false,1.0000
+3754290,Leicester City,Riyad Mahrez,3814,"60-80, cánh phải",10.0000,0.0962,0.0798,0.0163,0.7082,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"x>=80, cánh trái",6.0000,0.0577,0.0798,-0.0221,-0.7973,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"x>=80, nách trái",8.0000,0.0769,0.0764,0.0005,0.0156,false,1.0000
+3754290,Leicester City,Riyad Mahrez,3814,"x>=80, trung lộ",18.0000,0.1731,0.1471,0.0259,0.6639,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"x>=80, nách phải",15.0000,0.1442,0.1241,0.0201,0.5784,false,0.0000
+3754290,Leicester City,Riyad Mahrez,3814,"x>=80, cánh phải",24.0000,0.2308,0.2190,0.0117,0.2305,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"x<60, cánh trái",6.0000,0.0984,0.0421,0.0562,1.1139,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"x<60, nách trái",2.0000,0.0328,0.0698,-0.0370,-1.5620,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"x<60, trung lộ",6.0000,0.0984,0.0998,-0.0015,-0.0297,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"x<60, nách phải",3.0000,0.0492,0.0503,-0.0011,-0.0456,false,1.0000
+3754290,Leicester City,N''Golo Kanté,3961,"x<60, cánh phải",2.0000,0.0328,0.0275,0.0053,0.2547,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"60-80, cánh trái",5.0000,0.0820,0.0608,0.0212,0.6140,false,1.0000
+3754290,Leicester City,N''Golo Kanté,3961,"60-80, nách trái",3.0000,0.0492,0.0806,-0.0315,-1.4947,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"60-80, trung lộ",3.0000,0.0492,0.1170,-0.0678,-2.4301,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"60-80, nách phải",3.0000,0.0492,0.0588,-0.0096,-0.3393,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"60-80, cánh phải",3.0000,0.0492,0.0458,0.0034,0.1214,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"x>=80, cánh trái",11.0000,0.1803,0.0564,0.1239,2.0372,true,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"x>=80, nách trái",5.0000,0.0820,0.0649,0.0170,0.3801,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"x>=80, trung lộ",3.0000,0.0492,0.1250,-0.0758,-2.9352,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"x>=80, nách phải",2.0000,0.0328,0.0609,-0.0281,-1.1673,false,0.0000
+3754290,Leicester City,N''Golo Kanté,3961,"x>=80, cánh phải",4.0000,0.0656,0.0402,0.0254,0.7059,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"x<60, cánh trái",0.0000,0.0000,0.0279,-0.0279,0.0000,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"x<60, nách trái",1.0000,0.0109,0.0128,-0.0020,-0.1747,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"x<60, trung lộ",3.0000,0.0326,0.0188,0.0138,0.5975,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"x<60, nách phải",1.0000,0.0109,0.0064,0.0045,0.3981,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"x<60, cánh phải",1.0000,0.0109,0.0049,0.0060,0.5550,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"60-80, cánh trái",5.0000,0.0543,0.0363,0.0181,0.8972,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"60-80, nách trái",4.0000,0.0435,0.0253,0.0182,0.9898,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"60-80, trung lộ",2.0000,0.0217,0.0643,-0.0426,-2.9676,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"60-80, nách phải",2.0000,0.0217,0.0285,-0.0067,-0.4627,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"60-80, cánh phải",0.0000,0.0000,0.0216,-0.0216,0.0000,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"x>=80, cánh trái",14.0000,0.1522,0.0971,0.0550,1.1729,false,0.0000
+3754290,Leicester City,Jamie Vardy,10960,"x>=80, nách trái",17.0000,0.1848,0.1785,0.0063,0.1132,false,2.0000
+3754290,Leicester City,Jamie Vardy,10960,"x>=80, trung lộ",29.0000,0.3152,0.3183,-0.0031,-0.0546,false,1.0000
+3754290,Leicester City,Jamie Vardy,10960,"x>=80, nách phải",11.0000,0.1196,0.1066,0.0130,0.4060,false,2.0000
+3754290,Leicester City,Jamie Vardy,10960,"x>=80, cánh phải",2.0000,0.0217,0.0528,-0.0311,-1.9720,false,0.0000
+3754124,Manchester United,Memphis Depay,2988,"x<60, cánh trái",4.0000,0.0606,0.0472,0.0134,0.5397,false,
+3754124,Manchester United,Memphis Depay,2988,"x<60, nách trái",1.0000,0.0152,0.0253,-0.0101,-0.6654,false,
+3754124,Manchester United,Memphis Depay,2988,"x<60, trung lộ",1.0000,0.0152,0.0203,-0.0052,-0.3446,false,
+3754124,Manchester United,Memphis Depay,2988,"x<60, nách phải",0.0000,0.0000,0.0076,-0.0076,0.0000,false,
+3754124,Manchester United,Memphis Depay,2988,"x<60, cánh phải",0.0000,0.0000,0.0092,-0.0092,0.0000,false,
+3754124,Manchester United,Memphis Depay,2988,"60-80, cánh trái",7.0000,0.1061,0.0901,0.0160,0.4184,false,
+3754124,Manchester United,Memphis Depay,2988,"60-80, nách trái",2.0000,0.0303,0.0479,-0.0176,-0.5978,false,
+3754124,Manchester United,Memphis Depay,2988,"60-80, trung lộ",0.0000,0.0000,0.0420,-0.0420,0.0000,false,
+3754124,Manchester United,Memphis Depay,2988,"60-80, nách phải",0.0000,0.0000,0.0179,-0.0179,0.0000,false,
+3754124,Manchester United,Memphis Depay,2988,"60-80, cánh phải",0.0000,0.0000,0.0175,-0.0175,0.0000,false,
+3754124,Manchester United,Memphis Depay,2988,"x>=80, cánh trái",23.0000,0.3485,0.2198,0.1287,1.8859,false,
+3754124,Manchester United,Memphis Depay,2988,"x>=80, nách trái",16.0000,0.2424,0.1608,0.0816,1.6018,false,
+3754124,Manchester United,Memphis Depay,2988,"x>=80, trung lộ",12.0000,0.1818,0.1659,0.0159,0.3269,false,
+3754124,Manchester United,Memphis Depay,2988,"x>=80, nách phải",0.0000,0.0000,0.0695,-0.0695,0.0000,false,
+3754124,Manchester United,Memphis Depay,2988,"x>=80, cánh phải",0.0000,0.0000,0.0592,-0.0592,0.0000,false,
+3754124,Manchester United,Jesse Lingard,3293,"x<60, cánh trái",0.0000,0.0000,0.0282,-0.0282,0.0000,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"x<60, nách trái",1.0000,0.0204,0.0162,0.0042,0.2006,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"x<60, trung lộ",0.0000,0.0000,0.0216,-0.0216,0.0000,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"x<60, nách phải",0.0000,0.0000,0.0180,-0.0180,0.0000,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"x<60, cánh phải",1.0000,0.0204,0.0381,-0.0177,-0.8215,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"60-80, cánh trái",3.0000,0.0612,0.0513,0.0100,0.2517,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"60-80, nách trái",2.0000,0.0408,0.0295,0.0113,0.4339,false,1.0000
+3754124,Manchester United,Jesse Lingard,3293,"60-80, trung lộ",0.0000,0.0000,0.0426,-0.0426,0.0000,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"60-80, nách phải",1.0000,0.0204,0.0329,-0.0125,-0.7283,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"60-80, cánh phải",1.0000,0.0204,0.0618,-0.0413,-2.4010,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"x>=80, cánh trái",9.0000,0.1837,0.1257,0.0579,0.6335,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"x>=80, nách trái",6.0000,0.1224,0.1005,0.0219,0.6605,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"x>=80, trung lộ",9.0000,0.1837,0.1584,0.0253,0.4373,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"x>=80, nách phải",6.0000,0.1224,0.1053,0.0171,0.2959,false,0.0000
+3754124,Manchester United,Jesse Lingard,3293,"x>=80, cánh phải",10.0000,0.2041,0.1698,0.0343,0.4349,false,1.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"x<60, cánh trái",0.0000,0.0000,0.0230,-0.0230,0.0000,false,0.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"x<60, nách trái",0.0000,0.0000,0.0224,-0.0224,0.0000,false,0.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"x<60, trung lộ",3.0000,0.0199,0.0347,-0.0149,-1.4538,false,1.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"x<60, nách phải",6.0000,0.0397,0.0234,0.0164,1.1293,false,1.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"x<60, cánh phải",10.0000,0.0662,0.0385,0.0277,1.2365,false,0.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"60-80, cánh trái",2.0000,0.0132,0.0394,-0.0261,-3.0538,false,0.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"60-80, nách trái",3.0000,0.0199,0.0347,-0.0148,-1.4045,false,0.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"60-80, trung lộ",12.0000,0.0795,0.0606,0.0189,0.9849,false,1.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"60-80, nách phải",11.0000,0.0728,0.0427,0.0302,1.3938,false,0.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"60-80, cánh phải",14.0000,0.0927,0.0696,0.0231,0.9642,false,0.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"x>=80, cánh trái",11.0000,0.0728,0.0832,-0.0104,-0.5567,false,0.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"x>=80, nách trái",8.0000,0.0530,0.0861,-0.0331,-2.2715,false,0.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"x>=80, trung lộ",34.0000,0.2252,0.1499,0.0753,2.2512,true,0.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"x>=80, nách phải",20.0000,0.1325,0.1104,0.0221,0.8526,false,0.0000
+3754124,Manchester United,Juan Manuel Mata García,3294,"x>=80, cánh phải",17.0000,0.1126,0.1815,-0.0689,-2.0127,false,0.0000
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"x<60, cánh trái",1.0000,0.0294,0.0351,-0.0057,-0.1854,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"x<60, nách trái",1.0000,0.0294,0.0495,-0.0200,-0.6557,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"x<60, trung lộ",0.0000,0.0000,0.0715,-0.0715,0.0000,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"x<60, nách phải",2.0000,0.0588,0.0340,0.0248,0.6463,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"x<60, cánh phải",0.0000,0.0000,0.0215,-0.0215,0.0000,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"60-80, cánh trái",2.0000,0.0588,0.0559,0.0029,0.0636,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"60-80, nách trái",6.0000,0.1765,0.0649,0.1116,1.8396,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"60-80, trung lộ",2.0000,0.0588,0.0911,-0.0323,-1.1417,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"60-80, nách phải",2.0000,0.0588,0.0483,0.0105,0.2544,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"60-80, cánh phải",1.0000,0.0294,0.0439,-0.0145,-0.4751,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"x>=80, cánh trái",1.0000,0.0294,0.0833,-0.0539,-2.2089,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"x>=80, nách trái",2.0000,0.0588,0.0886,-0.0297,-0.6980,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"x>=80, trung lộ",8.0000,0.2353,0.1684,0.0669,1.1701,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"x>=80, nách phải",6.0000,0.1765,0.0766,0.0998,1.3620,false,
+3754124,Manchester United,Marouane Fellaini-Bakkioui,3296,"x>=80, cánh phải",0.0000,0.0000,0.0674,-0.0674,0.0000,false,
+3754124,Manchester United,Daley Blind,3311,"x<60, cánh trái",21.0000,0.2658,0.1814,0.0845,1.4707,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"x<60, nách trái",20.0000,0.2532,0.2708,-0.0176,-0.3890,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"x<60, trung lộ",12.0000,0.1519,0.1601,-0.0082,-0.1782,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"x<60, nách phải",1.0000,0.0127,0.0281,-0.0155,-1.1585,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"x<60, cánh phải",0.0000,0.0000,0.0060,-0.0060,0.0000,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"60-80, cánh trái",12.0000,0.1519,0.0924,0.0595,1.1029,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"60-80, nách trái",5.0000,0.0633,0.0661,-0.0028,-0.0971,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"60-80, trung lộ",2.0000,0.0253,0.0535,-0.0282,-1.5821,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"60-80, nách phải",0.0000,0.0000,0.0039,-0.0039,0.0000,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"60-80, cánh phải",0.0000,0.0000,0.0003,-0.0003,0.0000,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"x>=80, cánh trái",6.0000,0.0759,0.0726,0.0033,0.0882,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"x>=80, nách trái",0.0000,0.0000,0.0311,-0.0311,0.0000,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"x>=80, trung lộ",0.0000,0.0000,0.0269,-0.0269,0.0000,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"x>=80, nách phải",0.0000,0.0000,0.0042,-0.0042,0.0000,false,0.0000
+3754124,Manchester United,Daley Blind,3311,"x>=80, cánh phải",0.0000,0.0000,0.0027,-0.0027,0.0000,false,0.0000
+3754124,Manchester United,Wayne Mark Rooney,3538,"x<60, cánh trái",4.0000,0.0276,0.0198,0.0078,0.6079,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"x<60, nách trái",1.0000,0.0069,0.0154,-0.0085,-1.1966,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"x<60, trung lộ",2.0000,0.0138,0.0204,-0.0066,-0.7195,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"x<60, nách phải",5.0000,0.0345,0.0114,0.0230,1.6622,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"x<60, cánh phải",1.0000,0.0069,0.0130,-0.0061,-0.9404,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"60-80, cánh trái",6.0000,0.0414,0.0402,0.0012,0.0788,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"60-80, nách trái",10.0000,0.0690,0.0353,0.0337,1.6158,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"60-80, trung lộ",16.0000,0.1103,0.0475,0.0628,1.9358,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"60-80, nách phải",5.0000,0.0345,0.0403,-0.0058,-0.3715,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"60-80, cánh phải",4.0000,0.0276,0.0293,-0.0017,-0.0923,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"x>=80, cánh trái",13.0000,0.0897,0.0888,0.0009,0.0330,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"x>=80, nách trái",17.0000,0.1172,0.1343,-0.0171,-0.4904,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"x>=80, trung lộ",41.0000,0.2828,0.3178,-0.0350,-0.6652,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"x>=80, nách phải",14.0000,0.0966,0.1143,-0.0177,-0.8554,false,
+3754124,Manchester United,Wayne Mark Rooney,3538,"x>=80, cánh phải",6.0000,0.0414,0.0723,-0.0309,-1.8900,false,
+3754124,Manchester United,Morgan Schneiderlin,3600,"x<60, cánh trái",0.0000,0.0000,0.0304,-0.0304,0.0000,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"x<60, nách trái",0.0000,0.0000,0.0589,-0.0589,0.0000,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"x<60, trung lộ",5.0000,0.1042,0.1025,0.0016,0.0296,false,1.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"x<60, nách phải",6.0000,0.1250,0.0663,0.0587,1.3585,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"x<60, cánh phải",6.0000,0.1250,0.0386,0.0864,1.5617,false,1.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"60-80, cánh trái",2.0000,0.0417,0.0404,0.0013,0.0437,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"60-80, nách trái",1.0000,0.0208,0.0628,-0.0419,-2.0552,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"60-80, trung lộ",8.0000,0.1667,0.1111,0.0555,0.8107,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"60-80, nách phải",3.0000,0.0625,0.0752,-0.0127,-0.4605,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"60-80, cánh phải",5.0000,0.1042,0.0643,0.0399,1.4416,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"x>=80, cánh trái",0.0000,0.0000,0.0435,-0.0435,0.0000,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"x>=80, nách trái",2.0000,0.0417,0.0603,-0.0187,-0.6482,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"x>=80, trung lộ",4.0000,0.0833,0.1277,-0.0444,-1.0214,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"x>=80, nách phải",4.0000,0.0833,0.0619,0.0214,0.5265,false,0.0000
+3754124,Manchester United,Morgan Schneiderlin,3600,"x>=80, cánh phải",2.0000,0.0417,0.0558,-0.0142,-0.5468,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"x<60, cánh trái",3.0000,0.1304,0.1755,-0.0451,-1.0190,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"x<60, nách trái",0.0000,0.0000,0.0450,-0.0450,0.0000,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"x<60, trung lộ",0.0000,0.0000,0.0080,-0.0080,0.0000,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"x<60, nách phải",0.0000,0.0000,0.0025,-0.0025,0.0000,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"x<60, cánh phải",0.0000,0.0000,0.0055,-0.0055,0.0000,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"60-80, cánh trái",9.0000,0.3913,0.2094,0.1819,1.9265,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"60-80, nách trái",0.0000,0.0000,0.0339,-0.0339,0.0000,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"60-80, trung lộ",0.0000,0.0000,0.0111,-0.0111,0.0000,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"60-80, nách phải",0.0000,0.0000,0.0006,-0.0006,0.0000,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"60-80, cánh phải",0.0000,0.0000,0.0018,-0.0018,0.0000,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"x>=80, cánh trái",9.0000,0.3913,0.3725,0.0188,0.2162,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"x>=80, nách trái",2.0000,0.0870,0.1047,-0.0177,-0.2915,false,1.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"x>=80, trung lộ",0.0000,0.0000,0.0259,-0.0259,0.0000,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"x>=80, nách phải",0.0000,0.0000,0.0025,-0.0025,0.0000,false,0.0000
+3754124,Manchester United,Faustino Marcos Alberto Rojo,3602,"x>=80, cánh phải",0.0000,0.0000,0.0012,-0.0012,0.0000,false,0.0000
+3754124,Manchester United,Ander Herrera Agüera,3606,"x<60, cánh trái",2.0000,0.0256,0.0314,-0.0058,-0.3613,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"x<60, nách trái",1.0000,0.0128,0.0402,-0.0274,-2.0168,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"x<60, trung lộ",4.0000,0.0513,0.0568,-0.0055,-0.1957,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"x<60, nách phải",3.0000,0.0385,0.0310,0.0074,0.3857,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"x<60, cánh phải",1.0000,0.0128,0.0234,-0.0106,-0.8985,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"60-80, cánh trái",2.0000,0.0256,0.0490,-0.0234,-1.3056,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"60-80, nách trái",4.0000,0.0513,0.0544,-0.0032,-0.1077,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"60-80, trung lộ",4.0000,0.0513,0.0836,-0.0323,-1.1391,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"60-80, nách phải",3.0000,0.0385,0.0518,-0.0133,-0.7355,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"60-80, cánh phải",9.0000,0.1154,0.0503,0.0650,1.5112,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"x>=80, cánh trái",5.0000,0.0641,0.0952,-0.0310,-0.9846,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"x>=80, nách trái",3.0000,0.0385,0.1007,-0.0622,-2.7312,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"x>=80, trung lộ",18.0000,0.2308,0.1609,0.0699,2.0115,true,
+3754124,Manchester United,Ander Herrera Agüera,3606,"x>=80, nách phải",11.0000,0.1410,0.0819,0.0591,1.5328,false,
+3754124,Manchester United,Ander Herrera Agüera,3606,"x>=80, cánh phải",8.0000,0.1026,0.0893,0.0133,0.3257,false,
+3754124,Manchester United,Ashley Young,3612,"x<60, cánh trái",1.0000,0.0227,0.0415,-0.0188,-0.7748,false,
+3754124,Manchester United,Ashley Young,3612,"x<60, nách trái",0.0000,0.0000,0.0135,-0.0135,0.0000,false,
+3754124,Manchester United,Ashley Young,3612,"x<60, trung lộ",0.0000,0.0000,0.0103,-0.0103,0.0000,false,
+3754124,Manchester United,Ashley Young,3612,"x<60, nách phải",1.0000,0.0227,0.0289,-0.0062,-0.2655,false,
+3754124,Manchester United,Ashley Young,3612,"x<60, cánh phải",2.0000,0.0455,0.1021,-0.0566,-1.9070,false,
+3754124,Manchester United,Ashley Young,3612,"60-80, cánh trái",3.0000,0.0682,0.0557,0.0125,0.2315,false,
+3754124,Manchester United,Ashley Young,3612,"60-80, nách trái",1.0000,0.0227,0.0148,0.0079,0.3268,false,
+3754124,Manchester United,Ashley Young,3612,"60-80, trung lộ",0.0000,0.0000,0.0121,-0.0121,0.0000,false,
+3754124,Manchester United,Ashley Young,3612,"60-80, nách phải",1.0000,0.0227,0.0238,-0.0010,-0.0439,false,
+3754124,Manchester United,Ashley Young,3612,"60-80, cánh phải",2.0000,0.0455,0.1552,-0.1097,-3.8126,false,
+3754124,Manchester United,Ashley Young,3612,"x>=80, cánh trái",8.0000,0.1818,0.1090,0.0728,0.5815,false,
+3754124,Manchester United,Ashley Young,3612,"x>=80, nách trái",2.0000,0.0455,0.0464,-0.0009,-0.0191,false,
+3754124,Manchester United,Ashley Young,3612,"x>=80, trung lộ",0.0000,0.0000,0.0505,-0.0505,0.0000,false,
+3754124,Manchester United,Ashley Young,3612,"x>=80, nách phải",0.0000,0.0000,0.0826,-0.0826,0.0000,false,
+3754124,Manchester United,Ashley Young,3612,"x>=80, cánh phải",23.0000,0.5227,0.2537,0.2690,1.6601,false,
+3754124,Manchester United,Matteo Darmian,4587,"x<60, cánh trái",1.0000,0.0222,0.0559,-0.0337,-1.4610,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"x<60, nách trái",0.0000,0.0000,0.0148,-0.0148,0.0000,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"x<60, trung lộ",1.0000,0.0222,0.0080,0.0142,0.6309,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"x<60, nách phải",2.0000,0.0444,0.0297,0.0148,0.4439,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"x<60, cánh phải",4.0000,0.0889,0.1080,-0.0191,-0.3753,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"60-80, cánh trái",4.0000,0.0889,0.0668,0.0221,0.3740,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"60-80, nách trái",1.0000,0.0222,0.0110,0.0113,0.5123,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"60-80, trung lộ",0.0000,0.0000,0.0064,-0.0064,0.0000,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"60-80, nách phải",1.0000,0.0222,0.0219,0.0003,0.0164,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"60-80, cánh phải",10.0000,0.2222,0.1630,0.0592,0.9799,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"x>=80, cánh trái",5.0000,0.1111,0.1185,-0.0073,-0.1372,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"x>=80, nách trái",1.0000,0.0222,0.0334,-0.0112,-0.4973,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"x>=80, trung lộ",0.0000,0.0000,0.0289,-0.0289,0.0000,false,0.0000
+3754124,Manchester United,Matteo Darmian,4587,"x>=80, nách phải",3.0000,0.0667,0.0756,-0.0089,-0.3024,false,1.0000
+3754124,Manchester United,Matteo Darmian,4587,"x>=80, cánh phải",12.0000,0.2667,0.2581,0.0086,0.1225,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"x<60, cánh trái",1.0000,0.0120,0.0333,-0.0213,-1.6297,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"x<60, nách trái",6.0000,0.0723,0.0650,0.0073,0.2246,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"x<60, trung lộ",12.0000,0.1446,0.1017,0.0429,1.1550,false,1.0000
+3754124,Manchester United,Michael Carrick,4751,"x<60, nách phải",3.0000,0.0361,0.0612,-0.0251,-0.9681,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"x<60, cánh phải",3.0000,0.0361,0.0332,0.0029,0.0826,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"60-80, cánh trái",3.0000,0.0361,0.0448,-0.0087,-0.5308,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"60-80, nách trái",10.0000,0.1205,0.0690,0.0514,1.5360,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"60-80, trung lộ",14.0000,0.1687,0.1153,0.0534,1.5303,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"60-80, nách phải",9.0000,0.1084,0.0702,0.0383,0.7734,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"60-80, cánh phải",6.0000,0.0723,0.0584,0.0139,0.3698,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"x>=80, cánh trái",0.0000,0.0000,0.0459,-0.0459,0.0000,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"x>=80, nách trái",4.0000,0.0482,0.0627,-0.0145,-0.6798,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"x>=80, trung lộ",6.0000,0.0723,0.1251,-0.0528,-1.3288,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"x>=80, nách phải",4.0000,0.0482,0.0615,-0.0133,-0.5275,false,0.0000
+3754124,Manchester United,Michael Carrick,4751,"x>=80, cánh phải",2.0000,0.0241,0.0526,-0.0285,-1.6437,false,1.0000
+3754124,Manchester United,Chris Smalling,10958,"x<60, cánh trái",0.0000,0.0000,0.0251,-0.0251,0.0000,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"x<60, nách trái",1.0000,0.0345,0.0481,-0.0136,-0.3838,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"x<60, trung lộ",11.0000,0.3793,0.2559,0.1234,2.4172,true,0.0000
+3754124,Manchester United,Chris Smalling,10958,"x<60, nách phải",7.0000,0.2414,0.2701,-0.0287,-0.4475,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"x<60, cánh phải",3.0000,0.1034,0.1313,-0.0279,-0.5966,false,2.0000
+3754124,Manchester United,Chris Smalling,10958,"60-80, cánh trái",0.0000,0.0000,0.0230,-0.0230,0.0000,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"60-80, nách trái",1.0000,0.0345,0.0401,-0.0057,-0.1545,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"60-80, trung lộ",1.0000,0.0345,0.0517,-0.0172,-0.4867,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"60-80, nách phải",2.0000,0.0690,0.0416,0.0273,0.6009,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"60-80, cánh phải",1.0000,0.0345,0.0504,-0.0160,-0.5088,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"x>=80, cánh trái",0.0000,0.0000,0.0035,-0.0035,0.0000,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"x>=80, nách trái",0.0000,0.0000,0.0186,-0.0186,0.0000,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"x>=80, trung lộ",1.0000,0.0345,0.0131,0.0214,0.5844,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"x>=80, nách phải",1.0000,0.0345,0.0087,0.0258,0.7566,false,0.0000
+3754124,Manchester United,Chris Smalling,10958,"x>=80, cánh phải",0.0000,0.0000,0.0188,-0.0188,0.0000,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"x<60, cánh trái",12.0000,0.1446,0.0406,0.1040,2.1071,true,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"x<60, nách trái",4.0000,0.0482,0.0743,-0.0261,-1.1173,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"x<60, trung lộ",7.0000,0.0843,0.0937,-0.0094,-0.2874,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"x<60, nách phải",0.0000,0.0000,0.0464,-0.0464,0.0000,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"x<60, cánh phải",3.0000,0.0361,0.0238,0.0123,0.3392,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"60-80, cánh trái",12.0000,0.1446,0.0580,0.0866,2.0285,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"60-80, nách trái",5.0000,0.0602,0.0799,-0.0197,-0.7581,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"60-80, trung lộ",4.0000,0.0482,0.1213,-0.0731,-3.0405,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"60-80, nách phải",3.0000,0.0361,0.0598,-0.0236,-1.2510,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"60-80, cánh phải",0.0000,0.0000,0.0434,-0.0434,0.0000,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"x>=80, cánh trái",5.0000,0.0602,0.0617,-0.0015,-0.0577,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"x>=80, nách trái",12.0000,0.1446,0.0729,0.0717,1.6715,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"x>=80, trung lộ",7.0000,0.0843,0.1263,-0.0420,-1.2133,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"x>=80, nách phải",3.0000,0.0361,0.0570,-0.0208,-1.1775,false,0.0000
+3754124,Manchester United,Bastian Schweinsteiger,18414,"x>=80, cánh phải",6.0000,0.0723,0.0409,0.0314,0.6883,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"x<60, cánh trái",3.0000,0.0250,0.0371,-0.0121,-0.6628,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"x<60, nách trái",1.0000,0.0083,0.0204,-0.0121,-1.4058,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"x<60, trung lộ",0.0000,0.0000,0.0191,-0.0191,0.0000,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"x<60, nách phải",0.0000,0.0000,0.0100,-0.0100,0.0000,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"x<60, cánh phải",1.0000,0.0083,0.0148,-0.0065,-0.7627,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"60-80, cánh trái",9.0000,0.0750,0.0707,0.0043,0.2041,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"60-80, nách trái",3.0000,0.0250,0.0404,-0.0154,-0.8960,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"60-80, trung lộ",5.0000,0.0417,0.0402,0.0014,0.0648,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"60-80, nách phải",1.0000,0.0083,0.0270,-0.0187,-2.1956,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"60-80, cánh phải",3.0000,0.0250,0.0264,-0.0014,-0.0924,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"x>=80, cánh trái",41.0000,0.3417,0.1717,0.1700,2.4416,true,2.0000
+3754124,Manchester United,Anthony Martial,20039,"x>=80, nách trái",20.0000,0.1667,0.1413,0.0253,0.7471,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"x>=80, trung lộ",17.0000,0.1417,0.2159,-0.0743,-2.1124,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"x>=80, nách phải",7.0000,0.0583,0.0876,-0.0292,-1.1656,false,0.0000
+3754124,Manchester United,Anthony Martial,20039,"x>=80, cánh phải",9.0000,0.0750,0.0774,-0.0024,-0.0702,false,0.0000

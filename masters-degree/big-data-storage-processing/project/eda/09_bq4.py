@@ -75,7 +75,7 @@ def events_part(c, a):
         o, e, z = z_at(t, WIN)
         fr += [(teams[st["team"][j]], names[player[j]], st["position"][j], int(off[j]), t, o[j], e[j], o[j] / e[j], z[j], bool(z[j] <= Z and e[j] >= MIN_EXP)) for j in i.tolist() if off[j] >= t and not np.isnan(base[j])]
     f = pl.DataFrame(fr, orient="row", schema=["team", "player", "position", "minute_off", "minute", "passes_30min", "expected_30min", "ratio", "z", "flag"])
-    f.write_csv(f"{a.out}/bq4_focus_timeline.csv", float_precision=3)
+    f.filter(pl.col("minute").is_in([60, 75])).write_csv(f"{a.out}/bq4_focus_timeline.csv", float_precision=3)  # câu đã loại: chỉ giữ hai mốc được chấm
     print(f.filter(pl.col("minute") == 60).sort("team", "z"), f.filter("flag").group_by("team", "player", "minute_off").agg(pl.col("minute").min().alias("first"), pl.col("minute").max().alias("last"), pl.len()))
 
 

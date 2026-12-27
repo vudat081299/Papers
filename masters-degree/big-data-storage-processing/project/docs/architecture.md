@@ -8,9 +8,11 @@ Cách dựng ở `infra-spec.md`, phép thử ở `test-matrix.md`.
 - **"Realtime" ở đây là phát lại trận cũ.** Bộ phát lại đọc file, gửi vào Kafka theo nhịp của trận, có thể nhanh gấp nhiều lần.
 - **Cụm này là cụm mô phỏng.** Mỗi "máy" là một container; tất cả dùng chung 4 core và một ổ đĩa. Nó cho thấy cơ chế chia việc, nhân bản, chịu lỗi. Nó không cho thấy tốc độ của cụm thật.
 - **Dữ liệu này một máy vẫn làm được.** Cùng một phép đếm: DuckDB đọc Parquet 0,1 giây, Spark trên YARN 3,7 giây (mục 8). Ta dựng cụm để học và để chứng minh thiết kế chịu được khi dữ liệu lớn lên.
-- **Event data không cần Kafka vì tốc độ.** Một trận chỉ khoảng 0,6–0,7 sự kiện mỗi giây. Kafka có mặt vì ba lý do khác: tách nguồn khỏi bên đọc, đọc lại được sau sự cố, và nhiều bên đọc cùng một dòng.
+- **Event data không cần Kafka vì tốc độ.** Một trận chỉ khoảng 0,6–0,7 sự kiện mỗi giây. Kafka có mặt vì ba lý do khác: tách nguồn khỏi bên đọc, đọc lại được sau sự cố, và hai app độc lập cùng đọc một dòng (tính BQ3; lưu trữ xuống HDFS).
 - **Tracking 10 Hz mới có tốc độ.** Một trận là 10 khung mỗi giây, mỗi khung có bóng và 22 cầu thủ: 230 vị trí mỗi giây, khoảng 15 KB/giây. 20 trận cùng lúc ở tốc độ thật vẫn chỉ 0,3 MB/giây; muốn ép tải thì phải phát nhanh lên.
 - **Hai bộ dữ liệu là các trận khác nhau.** Tracking là A-League 2024/25; các BQ dùng bốn giải châu Âu 2015/16. Không ghép hai bộ. three-sixty cũng không có mùa 2015/16.
+- **three-sixty và tracking là tải thử, không trả lời BQ nào.** Trong sơ đồ chúng vẽ nét đứt. Bỏ cả hai thì năm câu trả lời không đổi.
+- **RF 3 trên 3 node là nhân bản, không phải chia nhỏ.** Node nào cũng giữ đủ mọi thứ. Phần "chia" được chứng minh riêng ở mục 5.1.
 
 ## 2. Sơ đồ
 
@@ -18,54 +20,74 @@ Cách dựng ở `infra-spec.md`, phép thử ở `test-matrix.md`.
 flowchart LR
   subgraph N[Nguồn, file ở máy chủ]
     E[events 3.961 file<br/>12,0 GB JSON]
-    T[three-sixty 426 file<br/>3,2 GB]
-    K[tracking 20 trận<br/>1,8 GB JSONL]
+    T[Tải thử: three-sixty<br/>426 file, 3,2 GB]
+    K[Tải thử: tracking<br/>20 trận, 1,8 GB]
   end
-  subgraph B[Lớp lô: YARN]
-    P[Gộp file nhỏ<br/>NDJSON.gz] --> BR[(HDFS Bronze)]
-    BR --> S1[Spark: Silver<br/>+ kiểm chất lượng]
+  subgraph B[Lớp lô: Spark trên YARN]
+    P[Gộp file nhỏ<br/>NDJSON.gz] --> BR[(HDFS Bronze<br/>master dataset)]
+    BR --> S1[Silver<br/>+ kiểm chất lượng]
     S1 --> SV[(HDFS Silver<br/>Parquet)]
-    SV --> S2[Spark: BQ1, 2, 4, 5<br/>mức thường BQ3]
+    SV --> S2[BQ1, 2, 4, 5<br/>BQ3 theo phút, trận đã đá<br/>mức thường BQ3]
     S2 --> G[(HDFS Gold<br/>run_id + con trỏ)]
     BR --> MR[MapReduce<br/>phép đối chiếu]
   end
-  subgraph L[Lớp luồng]
+  subgraph L[Lớp luồng: hai app độc lập]
     R[Bộ phát lại] --> KE[[Kafka match.events]]
-    R --> KT[[Kafka match.tracking]]
-    KE --> SS[Structured Streaming<br/>BQ3]
-    KT --> ST[Structured Streaming<br/>quãng đường, tốc độ]
+    KE --> SS[App speed-events<br/>BQ3 theo phút]
+    KE --> AR[App archive-events<br/>ghi nguyên văn]
     SS -->|tin hỏng| DL[[Kafka match.dlq]]
+    KT[[Kafka match.tracking]] -.-> ST[App speed-tracking<br/>tải thử]
   end
   E --> P
-  T --> P
-  K --> P
-  P -->|file hỏng| Q[(HDFS quarantine)]
   E --> R
-  K --> R
+  T -.-> P
+  K -.-> P
+  K -.-> R
+  R -.-> KT
+  P -->|file hỏng| Q[(HDFS quarantine)]
+  AR -->|trận vừa đá| BR
   G -->|mức thường, stream-static join| SS
-  G -->|nạp câu trả lời, bằng chứng| C[(Cassandra 3 node)]
-  SS --> C
-  ST --> C
+  G -->|view lô, bằng chứng| C[(Cassandra 3 node)]
+  SS -->|view luồng| C
+  ST -.-> C
   G --> TR[Trino]
   SV --> TR
   C --> TR
   C --> D[Dashboard<br/>trước trận, trong trận, sức khoẻ]
-  TR --> D
+  TR -->|câu hỏi tự do| D
 ```
+
+Nét đứt là tải thử.
 
 Một BQ đi qua hệ thống:
 
 | | Lớp | Tính ở đâu | Dashboard đọc ở đâu |
 |---|---|---|---|
 | BQ1 làn vào vòng cấm | lô | Spark, Silver → Gold | Cassandra `pre_match_answer` |
-| BQ2 vùng ép | lô, shuffle lớn nhất | Spark, ghép Pass với Pressure và Shot | Trino trên Gold (luật chung, không theo đối thủ) |
-| BQ3 thế trận | **luồng + mức thường từ lô** | Structured Streaming | Cassandra `bq3_minute` |
+| BQ2 vùng ép | lô, shuffle lớn nhất | Spark, ghép Pass với Pressure và Shot | Cassandra `bq2_zone` (luật chung, không theo đối thủ) |
+| BQ3 thế trận | **cả hai lớp** | trận đang đá: Structured Streaming; trận đã đá: Spark; mức thường: Spark | Cassandra `bq3_minute_batch` nếu có trận ấy, không thì `bq3_minute` |
 | BQ4 phạt góc | lô | Spark | Cassandra `pre_match_answer` |
 | BQ5 đầu mối, bản đồ nhiệt | lô | Spark | Cassandra `pre_match_answer`, `player_grid` |
 | Bằng chứng, bấm ra trận và pha | lô; trận đang đá thì luồng | Spark | Cassandra `evidence_match` → `bq_evidence`, `live_evidence` |
-| Quãng đường, tốc độ | luồng | Structured Streaming | Cassandra `player_load`. Không phải BQ: đây là tải tốc độ cao và số bổ trợ |
+| Tải thử: tracking | luồng | Structured Streaming | Cassandra `player_load`; chỉ hiện tốc độ xử lý ở màn hình sức khoẻ |
 
-Ba màn hình: **trước trận** (BQ1, 2, 4, 5), **trong trận** (BQ3, tỷ số), **sức khoẻ hệ thống** (độ trễ, tin hỏng, tin trễ bị bỏ, block thiếu bản sao, số chất lượng).
+Ba màn hình: **trước trận** (BQ1, 2, 4, 5), **trong trận** (BQ3, tỷ số), **sức khoẻ hệ thống** (độ trễ, tin hỏng, tin trễ bị bỏ, block thiếu bản sao, số chất lượng, tải thử tracking).
+
+### 2.1. Lambda ở đây gồm những gì
+
+| Phần của Lambda | Ở đây |
+|---|---|
+| Master dataset, chỉ ghi thêm | `/data/bronze/events` (lịch sử) và `/data/bronze/stream_events` (app `archive-events` ghi mọi tin, nguyên văn, kể cả tin hỏng và trùng) |
+| Batch view | `bq3_minute_batch`: BQ3 theo phút cho mọi trận đã đá, tính lại từ đầu mỗi lần chạy lô |
+| Real-time view | `bq3_minute`: trận đang đá |
+| Truy vấn gộp | dashboard đọc bảng lô; không có trận ấy thì đọc bảng luồng |
+
+- **Hai view không chồng nhau.** Mỗi trận chỉ lấy từ một view, nên không đếm đôi.
+- **Mốc cắt `as_of`.** Trận đem phát lại đã có sẵn trong file lịch sử. Nếu không chặn thì bảng lô luôn có trận ấy và bảng luồng không bao giờ được dùng. Vì vậy job lô nhận `--as-of <ngày>` và chỉ ghi vào `bq3_minute_batch` các trận có `match_date` nhỏ hơn ngày ấy.
+- Diễn đủ một vòng: chạy lô với `--as-of 2016-02-06` → phát trận 3754290 → chạy lô với `--as-of 2016-02-07`. Lần thứ hai lấy trận ấy từ `stream_events`, không lấy từ file lịch sử. Dashboard tự chuyển sang bảng lô.
+- Đường lô tính lại từ tin nguyên văn: tự bỏ tin hỏng, tự khử trùng theo `event_id`, tự sửa Q01, dùng `period` và `timestamp` chứ không dùng `event_time`. Nhờ thế D13 so hai cách tính thật sự khác nhau.
+- Hai app có checkpoint và offset riêng. Tắt app này không đụng tới app kia.
+- App lưu trữ dùng sink file Parquet của Spark, trigger 60 giây, một file mỗi lần. Sau trận, job lô gộp lại, để không sinh bệnh file nhỏ.
 
 ## 3. Phiên bản và bằng chứng
 
@@ -97,7 +119,7 @@ Mọi dòng "đạt" là đã chạy thật trong container trên máy 4 core, 1
 
 `infra-spec.md` đã được thử lại từ đầu: trích mọi file ra thư mục trống, dựng image, bật ba profile, nạp, chạy Silver, MapReduce, BQ3, Trino. Tất cả đạt.
 
-**Chưa kiểm:** dashboard thật (mới kiểm image, cổng sức khoẻ, kết nối Cassandra); Spark History Server; các job Gold cho BQ1, 2, 4, 5; chạy lại toàn bộ trên máy của người khác.
+**Chưa kiểm:** app `archive-events`, `bq3_minute_batch`, profile `publish`; dashboard thật (mới kiểm image, cổng sức khoẻ, kết nối Cassandra); Spark History Server; các job Gold cho BQ1, 2, 4, 5; chạy lại toàn bộ trên máy của người khác.
 
 ## 4. Quyết định
 
@@ -107,10 +129,10 @@ Bài là số bài trong trang bài giảng của môn.
 
 | Chọn | Đã loại | Vì sao | Bài |
 |---|---|---|---|
-| HDFS 1 NameNode + 3 DataNode, RF 3 | thư mục chung; MinIO | bám môn học; thấy được block, bản sao, tự vá. RF 3 trên 3 node: mất hai node vẫn đọc được | 3.1, 3.3 |
+| HDFS 1 NameNode + 3 DataNode, RF 3 | thư mục chung; MinIO | bám môn học; thấy được block, bản sao, tự vá. RF 3 trên 3 node chỉ là nhân bản: mất hai node vẫn đọc được, nhưng không tiết kiệm chỗ và không cho thấy data locality (mục 5.1) | 3.1, 3.3 |
 | Mỗi worker là **một** container chạy cả DataNode và NodeManager | tách hai container | giống máy Hadoop thật; tắt container là mất một máy. Tên máy trùng nhau nên YARN đưa việc tới chỗ có dữ liệu | 2, 6 |
-| Gộp file nhỏ thành NDJSON.gz, 32 file khoảng 32 MB | giữ 3.961 file; bzip2; Parquet thẳng | xem 4.2 | 3.3 |
-| Silver là Parquet, zstd | JSON; CSV; ORC | 1,03 GB NDJSON.gz còn 0,62 GB, và đọc nhanh hơn 9 lần. Trino, Spark, DuckDB đều đọc tốt | 3.3 |
+| Gộp file nhỏ thành NDJSON.gz, 32 file khoảng 32 MB | giữ 3.961 file; bzip2; SequenceFile; Avro; Parquet thẳng | xem 4.2 | 3.3 |
+| Silver là Parquet, zstd | JSON; CSV; SequenceFile; Avro; ORC | BQ chỉ đọc vài cột trong hàng chục cột: cần định dạng theo cột, nên loại SequenceFile và Avro. ORC cũng theo cột; Parquet là mặc định của Spark. Còn 0,62 GB, đọc nhanh hơn JSON 9 lần | 3.3 |
 | Silver chia theo `competition_id` | theo `match_id`; theo giải và mùa | theo trận: 3.961 thư mục, mỗi file khoảng 160 KB. Theo giải-mùa: 80 thư mục, trung bình 8 MB. Theo giải: 25 file, trung bình 25 MB | 3.3, 7 |
 | Spark (DataFrame) trên YARN | Spark Standalone; pandas | YARN chia tài nguyên cho cả Spark và MapReduce; DataFrame có bộ tối ưu | 2, 7 |
 | MapReduce cho đúng một phép đối chiếu | viết cả pipeline bằng MapReduce | đủ để so hai mô hình trên cùng câu hỏi | 6 |
@@ -129,6 +151,7 @@ Bài là số bài trong trang bài giảng của môn.
 
 - Đọc ít bị phạt hơn dự đoán, vì Spark tự gom nhiều file nhỏ vào một partition. Giá đắt nằm ở lúc ghi và ở NameNode.
 - **gzip hay bzip2?** bzip2 cắt được, gzip không. Nhưng Spark đọc bzip2 chậm hơn 2,7 lần (37,9 so với 14,1 giây ở bước ghi Silver), mà chỉ nhỏ hơn 21%. Vì ta tự quyết cỡ file lúc gộp, mỗi file gzip 32 MB là một task: lợi thế "cắt được" không còn cần.
+- **SequenceFile, Avro** cũng gói được file nhỏ, nén và cắt được: đó là cách chuẩn của bài giảng. Loại vì: SequenceFile gần như chỉ Java đọc, MapReduce bằng Python phải giải mã thêm. Avro cần khai lược đồ ngay lúc nạp, mà 35 loại sự kiện có trường lồng khác nhau. NDJSON giữ nguyên bản gốc, mở bằng mắt được. Nếu nguồn đổi lược đồ thường xuyên thì Avro là lựa chọn đúng.
 - Gộp không làm mất gì: mỗi dòng vẫn là một sự kiện đủ trường, chỉ thêm `match_id`. `_manifest.jsonl` ghi sha256, số dòng của từng file gốc.
 
 ### 4.3. Công bố Gold nguyên tử mà không cần Iceberg
@@ -145,6 +168,8 @@ Bài là số bài trong trang bài giảng của môn.
 - `hdfs dfs -put -f` không nguyên tử: nó xoá rồi mới đổi tên. Đừng dùng cho con trỏ.
 - HDFS và Cassandra là hai con trỏ, nên có thể lệch nhau vài giây. Dashboard đọc `run_id` một lần cho mỗi lần mở trang.
 - Giữ 3 bản gần nhất.
+
+Chuỗi này cần HDFS, YARN, Cassandra và Trino cùng sống, nên có profile riêng tên `publish` (mục 7).
 
 ### 4.4. Kafka
 
@@ -169,6 +194,7 @@ Bài là số bài trong trang bài giảng của môn.
 | Mức thường ghép bằng stream-static join, ghim theo `run_id` | đọc Cassandra mỗi batch | bảng tĩnh nhỏ, broadcast được; suốt trận không đổi thước đo | 8, 9 |
 | Tracking dùng `applyInPandasWithState` | cửa sổ thường | quãng đường cần vị trí ngay trước đó: phải tự giữ state | 8 |
 | Sink ghi đè theo khoá chính, ghi giá trị tuyệt đối | `counter` của Cassandra; cộng dồn | chạy lại batch vẫn ra cùng kết quả | 8 |
+| App lưu trữ tách khỏi app tính BQ3 | thêm một truy vấn trong cùng app | hai bên đọc độc lập thật: hỏng, sửa, chạy lại từng bên. Đây cũng là lý do có Kafka ở giữa | 5, 9 |
 | Checkpoint trên HDFS | đĩa trong container | job chuyển sang máy khác vẫn đọc được | 3.3, 8 |
 
 **Event time.** `event_time` = giờ bóng lăn giả lập + mốc của hiệp + `timestamp`. Mốc hiệp 1 là 0 phút, hiệp 2 là 65 phút, nên hai hiệp không đè nhau.
@@ -189,20 +215,31 @@ Bài là số bài trong trang bài giảng của môn.
 
 Lý do: giới hạn làm các partition tiến không đều theo giờ trận, partition nhanh kéo watermark đi trước. Một trận chỉ khoảng 3.500 sự kiện nên đọc hết một lần không sao. Tracking thì vẫn giới hạn, vì phép tính ấy không bỏ dòng theo watermark.
 
-**Đối chiếu với lô.** Luồng ghi `match_totals` (sự kiện, đường chuyền, cú sút, xG, bàn) cho từng đội. Hết trận thì so với Gold: phải bằng nhau. Đã chạy: 0 lệch, kể cả khi có 1% tin trùng, 1% tin trễ, 0,1% tin hỏng, tắt broker, tắt máy chạy job.
+**Đối chiếu với lô.** Luồng ghi `match_totals` (sự kiện, đường chuyền, cú sút, xG, bàn) cho từng đội. Hết trận thì so với số lô tính từ `stream_events`: phải bằng nhau. Khi thiết kế, tôi so với số đếm từ JSON gốc: 0 lệch, kể cả khi có 1% tin trùng, 1% tin trễ, 0,1% tin hỏng, tắt broker, tắt máy chạy job.
 
 ### 4.6. Phục vụ
 
 | Chọn | Đã loại | Vì sao | Bài |
 |---|---|---|---|
-| Cassandra 3 node, RF 3 | Redis; MongoDB; HBase; PostgreSQL | dòng Dynamo của bài giảng; ghi nhiều, đọc theo khoá biết trước; mất một node vẫn phục vụ | 4.1–4.3 |
+| Cassandra 3 node, RF 3 | PostgreSQL; Redis; MongoDB; HBase | ba lý do: mọi màn hình đọc theo khoá biết trước; mất một node vẫn phục vụ giữa trận; thấy được quorum của bài Dynamo. **Không** phải vì ghi nhiều: một trận chỉ vài trăm dòng | 4.1–4.3 |
 | Ghi và đọc `LOCAL_QUORUM` (W = 2, R = 2, N = 3) | `ONE`; `ALL` | R + W = 4 > 3: tập đọc chạm tập ghi. Mất một node vẫn chạy; mất hai node thì từ chối, không trả số có thể cũ | 4.2, 4.3 |
 | Bảng thiết kế theo câu hỏi, chấp nhận chép | chuẩn hoá rồi join | Cassandra không join; mỗi màn hình đọc một partition | 4.1 |
-| Trino cho câu hỏi tự do | Spark SQL cho dashboard; Presto | không phải mở job; ghép Gold trên HDFS với số đang chạy ở Cassandra. Trino là nhánh do nhóm tác giả Presto tiếp tục | 4.6 |
+| Trino, một node, cho câu hỏi tự do | Spark SQL; Presto | hỏi SQL ngay, không phải mở job; một câu đọc được cả HDFS lẫn Cassandra. Trino là nhánh do nhóm tác giả Presto tiếp tục | 4.6 |
 | Metastore bằng file trên HDFS | Hive Metastore | đỡ hai container (metastore và CSDL), khoảng 1 GB RAM. Chỉ hợp khi một Trino dùng | 4.6 |
 | Streamlit | Superset, Grafana | phải vẽ sân bóng và bấm từ ô bản đồ nhiệt ra danh sách pha | – |
 
-**Bảng Cassandra theo truy vấn** (DDL ở `infra-spec.md`):
+**PostgreSQL đủ ở cỡ này.** Khoảng 0,7 triệu dòng bằng chứng, một máy PostgreSQL trả lời thừa nhanh, lại join được. Cassandra được chọn để hệ còn chạy khi mất node và để học đúng bài 4.3. Một CLB thật chỉ có một máy chủ thì nên dùng PostgreSQL.
+
+**Trino trả lời ba câu mà bảng Cassandra không phục vụ:**
+
+1. *Trận đang đá có bất thường với chính đối thủ này không?* Đỏ của phút này cao hơn bao nhiêu phần trăm số phút trong các trận trước của họ. Ghép `cassandra.football.bq3_minute` (đang chạy) với `lake.gold.bq3_minute_batch` (lịch sử trên HDFS).
+2. *Ai vừa là đầu mối vừa đá phạt góc?* Ghép bằng chứng BQ5 với BQ4 theo `player_id`: nếu kèm riêng người ấy thì có phải đổi cả cách chống phạt góc.
+3. *Mỗi giải ép ở đâu?* Đếm Pressure theo vùng và theo giải trên Silver, để xem luật chung của BQ2 có đứng ở từng giải.
+
+- Câu 1 chạy khi trận đang phát thì phải bật thêm Trino trong profile `stream` (khoảng 1 GiB) và tắt tải thử tracking. Chưa kiểm.
+- **Một node Trino không minh hoạ MPP.** Bài 4.6 dạy coordinator chia stage, task cho nhiều worker; ở đây một tiến trình làm cả hai vai. Đồ án chỉ dùng phần connector và phần SQL. Vẫn xem được cách cắt stage bằng `EXPLAIN (TYPE DISTRIBUTED)`.
+
+**Bảng Cassandra theo truy vấn** (DDL ở `infra-spec.md`; hai bảng mới ở dưới):
 
 | Người dùng bấm | Bảng | Partition key | Clustering |
 |---|---|---|---|
@@ -210,8 +247,22 @@ Lý do: giới hạn làm các partition tiến không đều theo giờ trận,
 | Bấm một ô → các trận góp nhiều nhất | `evidence_match` | `run_id, bq, team_id` | `part, match_date ↓, match_id` |
 | Bấm một trận → từng pha | `bq_evidence` | `run_id, bq, team_id` | `part, match_date ↓, match_id, period, event_index, event_id` |
 | Bản đồ nhiệt một cầu thủ | `player_grid` | `run_id, team_id, player_id` | `match_date ↓, match_id, gx, gy` |
-| Trong trận, theo phút | `bq3_minute` | `replay_id, match_id` | `period ↓, minute ↓` |
+| Vùng ép (BQ2), luật chung | `bq2_zone` | `run_id` | `scope, zone` |
+| Một trận đã đá, theo phút | `bq3_minute_batch` | `run_id, match_id` | `period ↓, minute ↓` |
+| Trận đang đá, theo phút | `bq3_minute` | `replay_id, match_id` | `period ↓, minute ↓` |
 | Bằng chứng của phút đang báo | `live_evidence` | `replay_id, match_id` | `period, minute, event_index, event_id` |
+
+```sql
+CREATE TABLE IF NOT EXISTS football.bq2_zone (
+  run_id text, scope text, zone int, n_pressed bigint, n_not bigint, benefit double, risk double,
+  net double, ci_lo double, ci_hi double,
+  PRIMARY KEY ((run_id), scope, zone));          -- scope: 'bon_giai' | 'giai_khac'; zone 0..7, thêm 10 = dải 0–30, 11 = dải 30–70
+CREATE TABLE IF NOT EXISTS football.bq3_minute_batch (
+  run_id text, match_id bigint, period int, minute int, home_id int, away_id int,
+  d5 int, d15 int, e_home double, r5 double, r15 double, signal text, signal_side text, source text,
+  PRIMARY KEY ((run_id, match_id), period, minute))
+  WITH CLUSTERING ORDER BY (period DESC, minute DESC); -- source: 'history' | 'stream_archive'
+```
 
 - `match_date` là cột clustering nên "chỉ các trận trước ngày D" là một lát cắt liền, không phải quét lọc.
 - Partition lớn nhất đo được ở phép thử nạp là 4,9 MB (mức nên tránh là 100 MB).
@@ -226,6 +277,7 @@ Lý do: giới hạn làm các partition tiến không đều theo giờ trận,
 /data/bronze/three_sixty/part-000NN.ndjson.gz   12 file, 0,42 GB
 /data/bronze/tracking/<match_id>.jsonl.gz       20 file, 0,18 GB (ước lượng từ 3 trận)
 /data/bronze/{matches,lineups}/
+/data/bronze/stream_events/                      Parquet; key, value nguyên văn, partition, offset, giờ Kafka
 /data/bronze/<loại>/_manifest.jsonl             file gốc, sha256, số dòng, lỗi
 /data/quarantine/<loại>/<file gốc>              nguyên bản, chưa vá
 /data/silver/events/competition_id=NN/          Parquet zstd, 0,62 GB, 25 file
@@ -239,7 +291,27 @@ Lý do: giới hạn làm các partition tiến không đều theo giờ trận,
 - Trong mỗi file Silver, xếp theo `season_id, match_id, event_index`: đọc một mùa bỏ qua được phần lớn row group, và thứ tự trong trận còn nguyên.
 - `run_id` = ngày giờ UTC + 8 ký tự đầu của commit dữ liệu.
 - Bronze không sửa, không xoá. Sửa luật thì tính lại Silver từ Bronze.
-- three-sixty: không BQ nào dùng (lý do ở `bq.md`). Giữ nó cho phép đo join lớn với lớn (21.561.945 dòng ghép 13.911.986 dòng) và cho hai ca lỗi thật.
+- three-sixty: không BQ nào dùng (lý do ở `bq.md`). Giữ nó làm tải thử và cho hai ca lỗi thật (D1, D9).
+
+### 5.1. Phân tán ở đâu?
+
+Hai việc khác nhau, hay bị gộp làm một:
+
+| | Nhân bản | Chia nhỏ (phân mảnh) |
+|---|---|---|
+| Để làm gì | chịu lỗi | chứa được nhiều hơn một máy, làm song song |
+| HDFS RF 3, 3 DataNode | có: mỗi node giữ **đủ** mọi block | block có chia, nhưng node nào cũng có hết: không thấy |
+| Cassandra RF 3, 3 node | có: mỗi node giữ **đủ** mọi dòng | vòng băm có chia, nhưng không thấy |
+| Kafka RF 3, 3 broker | có: mỗi broker giữ đủ mọi partition | leader chia đều cho ba broker: thấy được |
+| Spark, MapReduce | không | có: task và partition nằm rải trên ba worker |
+
+Phần lưu trữ vì vậy phải chứng minh riêng, bằng RF 1 (chỉ dùng để đo, xoá sau đó):
+
+- **S1.** Chép Silver sang RF 1. Đếm block mỗi DataNode: ba phần rời nhau, cộng lại đủ. Chạy cùng một job trên hai bản: bản RF 3 mọi task đều data-local; bản RF 1 phải chọn máy, hoặc đọc qua mạng.
+- **S2.** Một file 1 GiB RF 1 thành 8 block rải trên các DataNode. Tắt một node thì mất đúng các block của nó.
+- **S3.** Keyspace RF 1 ở Cassandra: `nodetool getendpoints` cho mỗi khoá đúng một node; ở RF 3 thì cả ba. Tắt một node thì chỉ mất một phần khoá.
+
+Mọi phép đo Spark ghi thêm số task theo máy và số byte shuffle đọc từ máy khác, lấy từ event log. Cách làm ở `test-matrix.md`.
 
 ## 6. Kiểm chất lượng
 
@@ -259,7 +331,9 @@ Chặn = không đổi con trỏ. Báo = ghi vào `dq_result`, hiện ở màn h
 | D10 | Không rò tương lai: mọi số trước trận chỉ dùng trận có ngày nhỏ hơn | 0 dòng vi phạm | chặn |
 | D11 | Số neo BQ khớp mục cuối `bq.md` | BQ1 10.068; 5.307; 5.184; 5.163; 10.173. Bằng chứng 35.895; 45.335; 316.412; 15.475; 252.860 | chặn |
 | D12 | Tracking: đủ khung; khung rỗng không vào mẫu số | 1.244.814 khung; 303.381 rỗng | báo |
-| D13 | Luồng = lô cho trận vừa phát | `match_totals` 0 lệch; BQ3 180 dòng | báo |
+| D13 | Luồng = lô cho trận vừa phát, cả hai từ cùng một dòng tin | `match_totals` 0 lệch; `bq3_minute` = `bq3_minute_batch`, 82 trên 82 dòng | báo |
+
+Đếm dòng BQ3 của trận tâm điểm: `bq3_focus_timeline.csv` có **180 dòng** (2 đội × 90 phút), trong đó **164 chấm được** (bỏ 4 phút đầu mỗi hiệp). Bảng Cassandra nhìn từ đội nhà nên có 82 dòng; đổi dấu thì ra 164.
 
 Cộng số thực song song cho kết quả lệch ở chữ số cuối. So xG phải cho dung sai 1e-9 tương đối.
 
@@ -267,24 +341,44 @@ Cộng số thực song song cho kết quả lệch ở chữ số cuối. So xG
 
 ### RAM
 
-Ba profile, mỗi lúc một profile. Cột "đo" là tổng `docker stats` cao nhất khi đang chạy việc thật.
+Bốn profile, mỗi lúc một profile. Cột "đo" là tổng `docker stats` cao nhất khi đang chạy việc thật. Profile `publish` và app lưu trữ **mới tính trên giấy**.
 
-| Dịch vụ | Giới hạn | batch | stream | serve |
-|---|---|---|---|---|
-| NameNode | 640 MB | 0,2 GiB | 0,2 GiB | 0,2 GiB |
-| ResourceManager | 640 MB | 0,3 | 0,3 | – |
-| 3 worker | 3.200 / 2.560 / 640 MB mỗi máy | phần còn lại | 1,8 + 1,4 + 1,3 | 0,6 |
-| client (driver hoặc bộ phát lại) | 1.536 / 768 / 768 MB | dưới 1,5 | 0,4 | 0 |
-| 3 Kafka | 640 MB mỗi máy | – | 1,3 | – |
-| 3 Cassandra | 1.200 MB mỗi máy | – | 2,4 | 2,4 |
-| Trino | 2.560 MB | – | – | 1,0 |
-| Dashboard | 384 MB | – | 0,1 | 0,1 |
-| **Tổng đo** | | **8,7 GiB** | **8,9 GiB** | **4,1 GiB** |
-| Tổng giới hạn | | 12,1 GiB | 15,3 GiB | 9,6 GiB |
+| Profile | Dùng khi |
+|---|---|
+| `batch` | nạp Bronze, tính Silver, các phép đo M |
+| `publish` | tính Gold → kiểm chất lượng → nạp Cassandra → đăng ký Trino → đổi con trỏ, trong một lần, không đổi profile giữa chừng |
+| `stream` | phát trận, BQ3, lưu trữ |
+| `serve` | xem dashboard trước trận, hỏi Trino |
 
-- Đích là tổng đo không quá 13 GB: đạt cả ba.
-- Tổng giới hạn của `stream` vượt 13 GB nhưng vẫn dưới RAM của máy (15,7 GiB). Giới hạn là lưới an toàn, không phải mức dùng.
-- Không có swap: vượt giới hạn là container bị tắt. Đừng chạy EDA nặng cùng lúc với `batch` hoặc `stream`.
+| Dịch vụ | Giới hạn | batch | publish (ước lượng) | stream | serve |
+|---|---|---|---|---|---|
+| NameNode | 640 MB | 0,2 GiB | 0,2 GiB | 0,2 GiB | 0,2 GiB |
+| ResourceManager | 640 MB | 0,3 | 0,3 | 0,3 | – |
+| 3 worker | 3.200 / 2.048 / 2.560 / 640 MB mỗi máy | phần còn lại | khoảng 4,5 | 1,8 + 1,4 + 1,3 | 0,6 |
+| client (driver hoặc bộ phát lại) | 1.536 / 1.024 / 768 / 768 MB | dưới 1,5 | khoảng 0,8 | 0,4 | 0 |
+| 3 Kafka | 640 MB mỗi máy | – | – | 1,3 | – |
+| 3 Cassandra | 1.200 MB mỗi máy | – | 2,4 | 2,4 | 2,4 |
+| Trino | 2.560 MB | – | 1,0 | – | 1,0 |
+| Dashboard | 384 MB | – | – | 0,1 | 0,1 |
+| **Tổng đo** | | **8,7 GiB** | **khoảng 9,5 GiB** | **8,9 GiB** | **4,1 GiB** |
+| Tổng giới hạn | | 12,1 GiB | 14,3 GiB | 15,3 GiB | 9,6 GiB |
+
+- Đích là tổng đo không quá 13 GB: ba profile đã đo đều đạt. `publish` phải đo khi dựng.
+- Số đo của `stream` là hai app `speed-events` và `speed-tracking`, chưa có `archive-events`.
+- Tổng giới hạn của `publish` và `stream` vượt 13 GB nhưng vẫn dưới RAM của máy (15,7 GiB). Giới hạn là lưới an toàn, không phải mức dùng.
+- Không có swap: vượt giới hạn là container bị tắt. Đừng chạy EDA nặng cùng lúc với `batch`, `publish` hoặc `stream`.
+
+**`publish`, một worker:** `WORKER_MEM=2048m`, `NM_MEM_MB=1536`, `NM_VCORES=2`, client `1024m`. Spark client mode, driver 640 MB, 2 executor một core, mỗi executor 1.024 + 512 MB; worker còn lại chứa Application Master. Nếu BQ2 chật RAM thì tính Gold ở `batch`, rồi vào `publish` chỉ còn kiểm, nạp, đăng ký, đổi con trỏ.
+
+**`stream`, chỗ cho ba app:** nâng `NM_MEM_MB` từ 2.048 lên 2.560, giữ `WORKER_MEM`.
+
+| App | Application Master | Executor |
+|---|---|---|
+| `speed-events` | 1.024 MB | 1 × 1.536 MB |
+| `archive-events` (chỉ JVM, không có Python) | 768 MB (512 + 256) | 1 × 768 MB (512 + 256) |
+| `speed-tracking`, chỉ bật khi thử tải | 1.024 MB | 1 × 1.536 MB |
+
+Lý do nâng: mất một worker thì hai app đầu vẫn xếp vừa hai máy còn lại, xếp kiểu nào cũng vừa. Ở mức 2.048 thì có cách xếp làm executor của BQ3 hết chỗ.
 
 ### Đĩa
 
@@ -298,7 +392,7 @@ Còn trống 22 GB, đo sau khi đã có dữ liệu gốc và mọi image.
 | Checkpoint, log, thư mục tạm | 0,3 GB |
 | Kafka | trần 3,8 GB; dùng thật khoảng 0,6 GB |
 | Cassandra | 0,3 GB dữ liệu, thêm tới khoảng 1 GB commit log |
-| Shuffle, spill, dữ liệu tạm của phép đo | 3 GB |
+| Shuffle, spill, dữ liệu tạm của phép đo (kể cả bản RF 1, file 1 GiB) | 3 GB |
 | **Cộng, tính trần Kafka** | **khoảng 17 GB**, còn 5 GB |
 
 - Dựng xong image thì có thể xoá `apache/hadoop:3.4.1` để lấy lại chỗ.
@@ -319,10 +413,19 @@ Kafka 9092, Cassandra 9042, HDFS 8020 chỉ dùng trong mạng Docker. Không d�
 
 **Vì sao Lambda, không Kappa?**
 Mức thường của BQ3 cần cả mùa, tính từ file có sẵn trên HDFS. Kappa buộc nạp 13,9 triệu sự kiện vào Kafka và phát lại mỗi lần sửa công thức. Ở đây lô chạy lại từ Bronze trong vài phút.
-Cái giá của Lambda là một logic viết hai lần. Ta giảm nó: chỉ BQ3 và tổng đối chiếu có ở cả hai lớp, và D13 so hai kết quả. Khác bài giảng một điểm: ta không cộng hai view, mà dùng view lô làm thước đo cho view luồng. Hai phần vẫn phủ hai khoảng thời gian rời nhau: trước trận và trong trận. (Bài 9)
+Lớp lô còn sửa được sai của lớp luồng: công thức BQ3 sai thì sửa rồi chạy lại từ master dataset, `bq3_minute_batch` đúng lại cho mọi trận.
+Cái giá là một logic viết hai lần. Ta giới hạn nó ở BQ3 và bảng tổng, và D13 so hai bên sau mỗi trận.
+Hai view phủ hai phần rời nhau: trận đã đá lấy từ lô, trận đang đá lấy từ luồng. Lô còn thêm một vai: cho mức thường để luồng so. (Bài 9)
+Nói thẳng: BQ3 chạy được bằng Kappa, vì một mùa chỉ 5,3 triệu sự kiện. Lambda hợp hơn vì bốn BQ kia vốn là việc của lô, và lịch sử đến dưới dạng file, không phải dòng.
 
 **Vì sao Kafka ở giữa, không đọc thẳng file?**
-Không phải vì tốc độ của event. Vì khi job luồng chết, dữ liệu vẫn ở đó. Đã thử: tắt máy chạy job giữa trận, khoảng 2 phút 20 giây sau job tự chạy ở máy khác và đủ số. Ngoài ra BQ3, bảng tổng và DLQ cùng đọc một topic mà không biết nhau. (Bài 5)
+Không phải vì tốc độ của event. Vì khi job luồng chết, dữ liệu vẫn ở đó. Đã thử: tắt máy chạy job giữa trận, khoảng 2 phút 20 giây sau job tự chạy ở máy khác và đủ số. Và vì có hai bên đọc thật: `speed-events` tính BQ3, `archive-events` ghi master dataset. Mỗi app có offset riêng; tắt app lưu trữ thì BQ3 vẫn chạy, bật lại thì nó đọc tiếp từ chỗ dừng. Đọc thẳng file thì mỗi bên phải tự nhớ đã đọc tới đâu, và nguồn phải chờ bên chậm nhất. (Bài 5)
+
+**Vì sao Cassandra, PostgreSQL không đủ à?**
+Đủ, ở cỡ này. Cassandra có mặt vì đọc theo khoá, còn phục vụ khi mất một node, và cho thấy R + W > N. Không phải vì ghi nhiều. (Bài 4.1–4.3)
+
+**Ba bản trên ba node thì phân tán chỗ nào?**
+Lưu trữ thì chỉ là nhân bản. Tính toán mới chia thật: task chạy trên ba worker. Phần chia của lưu trữ được chứng minh bằng RF 1, xem mục 5.1.
 
 **Vì sao HDFS, không phải một database?**
 Dữ liệu thô là file JSON lồng nhau, ghi một lần, đọc quét cả bảng. HDFS rẻ, chia được, nhiều engine cùng đọc. Database cần lược đồ trước và giữ dữ liệu trong định dạng riêng. Phần cần đọc theo khoá thì ta đưa sang Cassandra. (Bài 3.3, 4.1)
@@ -347,7 +450,7 @@ Dữ liệu thô là file JSON lồng nhau, ghi một lần, đọc quét cả b
 1. **Đĩa.** Bronze và Silver ba bản thành khoảng 800 GB.
 2. **Thời gian lô.** Silver 1,5 phút thành khoảng 2,5 giờ trên cùng 3 executor. Thêm máy thì giảm gần tỉ lệ, vì bước đọc JSON không phụ thuộc nhau.
 3. **Nạp Cassandra.** 67 triệu dòng bằng chứng với 4.800 dòng mỗi giây là gần 4 giờ. Phải nạp thẳng SSTable hoặc bỏ bớt bằng chứng cũ.
-4. **Shuffle và lệch khoá.** Barcelona chiếm 8,9% sự kiện, gấp 5,4 lần đội thứ hai. Gom theo đội thì một task làm lâu hơn hẳn: cần AQE skew join hoặc salting.
+4. **Shuffle và lệch khoá.** Barcelona chiếm 8,9% sự kiện, gấp 5,4 lần đội thứ hai. Gom theo đội thì một task làm lâu hơn hẳn: cần AQE skew join hoặc salting. Ở cỡ hiện tại AQE không can thiệp, vì ngưỡng mặc định là một partition từ 256 MB, mà cả Silver chỉ 623 MB. Nên đây là lập luận, không phải số đo.
 5. NameNode chưa phải chỗ nghẽn nếu đã gộp file: 100 lần nhiều hơn vẫn chỉ vài nghìn file.
 
 Luồng không tăng theo tổng dữ liệu, mà theo số trận đá cùng lúc.
@@ -372,8 +475,10 @@ Luồng không tăng theo tổng dữ liệu, mà theo số trận đá cùng l�
 |---|---|---|
 | Mỗi dịch vụ một container | DataNode và NodeManager chung một container | giữ được data locality; "tắt một máy" đúng nghĩa |
 | Image Hadoop chính thức | image chung dựng từ image Spark | image chính thức có Python 2.7, Java 8 (K1) |
-| BQ4 luồng "cầu thủ tụt" | bỏ; lớp luồng chỉ còn BQ3 | 61% lần báo là giả, xem `bq.md` |
-| – | thêm three-sixty, SkillCorner | tải join lớn và tải luồng nhanh |
+| 4 BQ, hai câu dùng luồng | 5 BQ, lớp luồng chỉ còn BQ3 | theo bản chốt trong `bq.md` |
+| Hai view lô và luồng ghép ở truy vấn | có thêm app lưu trữ, bảng BQ3 của lô, mốc `as_of` | để đúng là Lambda: có master dataset của luồng, hai view cùng một câu hỏi |
+| 3 profile | 4 profile, thêm `publish` | bước công bố cần Spark, Cassandra và Trino cùng lúc |
+| – | thêm three-sixty, SkillCorner | tải thử, không phục vụ BQ |
 | Trino, Cassandra | giữ nguyên | đều đạt K7–K10 |
 
-**Phần mở rộng, không phải lõi:** Iceberg (thay con trỏ tự viết), Airflow (thay script chạy tuần tự), Superset, Flink, Kubernetes, MLlib K-means để gom kiểu nhận bóng (bài 10), Wyscout.
+**Phần mở rộng, không phải lõi:** Iceberg (thay con trỏ tự viết), Airflow (thay script chạy tuần tự), Superset, Flink, Kubernetes, Wyscout. K-means bằng MLlib (bài 10) chỉ là phép đo M14, không phải một câu trả lời.
