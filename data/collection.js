@@ -11,18 +11,18 @@
      Tên thumb: giá trị data-thumb của các ô trong common/ui/kit.html, hình vẽ ở common/ui/js/components/ui-thumbs.js và gallery-thumbs.js.
    Khu (zones): nhóm các mục; khu đầu nằm trong khung xanh. title tiếng Anh, desc tiếng Việt. Mục (sections): zone: id của khu chứa nó; shelf: true thì bày thành kệ sách.
    Page mới: chọn mục có sẵn hợp nhất. Chỉ thêm mục khi chủ đề không thuộc mục nào và sẽ còn page cùng loại; chưa chắc thì hỏi chủ trang.
-   Mục mới đặt ở khu 'beyond-class' (các mục chia cột đều nhau). Khu 'coursework' xếp theo lưới riêng: thêm vào đó phải xem lại trang chủ ở 1280px và 390px. Không thêm khu. */
+   Khu 'coursework' chỉ cho việc của chương trình cao học (môn, luận văn), khu 'beyond-class' cho phần tự học: ba mục đứng ba cột rồi tới kệ sách. Thêm mục là lệch hàng: xem lại trang chủ ở 1280px và 390px. Không thêm khu. */
 window.HUB = {
   root: new URL('../', document.currentScript.src).href,
   zones: [
-    { id: 'coursework', title: 'Coursework', desc: 'Các môn cao học và khoá nền tảng về LLM' },
-    { id: 'beyond-class', title: 'Beyond class', desc: 'Tự học, làm luận văn và công cụ hỗ trợ' }
+    { id: 'coursework', title: 'Master\'s Program', desc: 'Môn học và luận văn cao học' },
+    { id: 'beyond-class', title: 'Beyond class', desc: 'Khoá tự học, công cụ và sách' }
   ],
   sections: [
-    { id: 'master-courses', zone: 'coursework', title: 'Master\'s Courses', desc: 'Lịch học, ghi chép, thi thử và đồ án, xếp theo môn.', keywords: 'cao học thạc sĩ master degree môn học' },
-    { id: 'ai-foundations', zone: 'coursework', title: 'AI Foundations', desc: 'Ý tưởng nền của AI, giải thích từ bài báo gốc.', keywords: 'trí tuệ nhân tạo artificial intelligence' },
-    { id: 'data-science-path', zone: 'beyond-class', title: 'Data Science Path', desc: 'Tự học từ đầu: khoá đầy đủ và bản tóm tắt.', keywords: 'cao học thạc sĩ master degree khoa học dữ liệu' },
-    { id: 'master-thesis', zone: 'beyond-class', title: 'Master\'s Thesis', desc: 'Chọn đề tài, nghiên cứu, viết luận văn.', keywords: 'cao học thạc sĩ master degree luận văn' },
+    { id: 'master-courses', zone: 'coursework', title: 'Courses', desc: 'Lịch học, ghi chép, thi thử và đồ án, xếp theo môn.', keywords: 'cao học thạc sĩ master degree môn học coursework' },
+    { id: 'master-thesis', zone: 'coursework', title: 'Thesis', desc: 'Chọn đề tài, nghiên cứu, viết luận văn.', keywords: 'cao học thạc sĩ master degree luận văn' },
+    { id: 'data-science-ai', zone: 'beyond-class', title: 'Data Science & AI', desc: 'Khoá tự học từ con số 0.', keywords: 'khoa học dữ liệu trí tuệ nhân tạo artificial intelligence cao học' },
+    { id: 'english', zone: 'beyond-class', title: 'English', desc: 'Đọc, viết học thuật và luyện dịch câu.', keywords: 'tiếng Anh ngoại ngữ luyện câu' },
     { id: 'tools', zone: 'beyond-class', title: 'Tools', desc: 'Công cụ chạy ngay trong trình duyệt.', keywords: 'công cụ app' },
     { id: 'books', zone: 'beyond-class', title: 'Book Summaries', shelf: true, desc: 'Đọc một trang thay một cuốn: giữ lập luận, ví dụ và chỗ sách bị phản biện.', keywords: 'sách tóm tắt book summary đọc sách kệ sách' }
   ],
@@ -142,68 +142,6 @@ window.HUB = {
       keywords: 'phân tích thiết kế hệ thống rule-based scoring khoản vay loan test case tư vấn nhà ở xã hội cổng DLP chấm điểm theo luật'
     },
     {
-      section: 'ai-foundations',
-      href: 'llm-foundations/',
-      key: 'l',
-      kind: 'Course · 10 chapters',
-      title: 'LLM Foundations',
-      hint: 'Học LLM từ con số 0',
-      desc: 'Khoá học 10 chương về mô hình ngôn ngữ lớn (LLM), từ một neuron tới Transformer và RLHF. Dựa trên bài báo gốc, có hình tương tác.',
-      tags: ['Neural Network', 'Transformer', 'RLHF'],
-      keywords: 'large language model mô hình ngôn ngữ lớn GPT ChatGPT attention deep learning học sâu mạng nơ-ron bài báo paper pre-training con số 0 nền tảng hiểu LLM',
-      course: 'llm-foundations/course.js',
-      art: { kind: 'attention', tokens: ['Con', 'mèo', 'ngồi', 'trên', 'thảm', 'vì', 'nó', 'mệt'], from: 6, weights: [0.06, 0.6, 0.1, 0.03, 0.08, 0.04, 0, 0.12],
-        caption: 'Attention: chữ “nó” chú ý nhiều nhất vào “mèo”.' }
-    },
-    {
-      section: 'data-science-path',
-      href: 'masters-degree/data-science-roadmap/data-science-roadmap.html',
-      key: 'd',
-      kind: 'Course',
-      title: 'Data Science Course: Zero to Master\'s',
-      short: 'Zero to Master\'s',
-      hint: 'Khoá tự học đầy đủ',
-      desc: 'Khoá tự học 84 bài, từ pandas, SQL tới machine learning, deep learning và luận văn, xoay quanh một dự án phát hiện gian lận.',
-      tags: ['pandas', 'SQL', 'Transformer'],
-      keywords: 'roadmap Colab Python thesis defense Data Science — Zero to Master\'s lộ trình feature engineering transformer sản phẩm thật'
-    },
-    {
-      section: 'data-science-path',
-      href: 'masters-degree/data-science-roadmap/roadmap.html',
-      key: 'q',
-      kind: 'Roadmap',
-      title: 'Data Science Quick Roadmap',
-      short: 'Quick Roadmap',
-      hint: 'Bản tóm tắt học nhanh',
-      desc: 'Bản tóm tắt khoá Zero to Master\'s: 65 bước chính, mở được đủ 84. Mỗi bước có ý chính, tiêu chí đạt, hầu hết kèm hình hoặc ví dụ.',
-      tags: ['Data Science', 'Summary'],
-      keywords: 'ôn nhanh xem trước tóm tắt từng bài cheat sheet lộ trình thứ tự học'
-    },
-    {
-      section: 'data-science-path',
-      href: 'pages/probability-statistics.html',
-      key: 'p',
-      kind: 'Visual lab',
-      title: 'Probability & Statistics Visual Lab',
-      short: 'Probability & Statistics',
-      hint: 'Học bằng biểu đồ',
-      desc: 'Xác suất thống kê qua 73 bài, mỗi bài một biểu đồ kéo thử: từ xác suất cơ bản, phân phối, EDA tới kiểm định và đánh giá mô hình.',
-      tags: ['Bayes', 'Hypothesis Testing', 'ROC'],
-      keywords: 'xác suất thống kê toán math PMF PDF CDF histogram KDE box plot lag plot ACF Q-Q plot contour CLT bootstrap confidence interval khoảng tin cậy t-test ANOVA Chi-square A/B test p-value kiểm định giả thuyết confusion matrix TP FP TN FN precision recall calibration mô phỏng simulation'
-    },
-    {
-      section: 'master-thesis',
-      href: 'masters-degree/research-proposal-project/research-proposal-project.html',
-      key: 'r',
-      kind: 'Guide',
-      title: 'Research & Thesis Guide',
-      short: 'Thesis Guide',
-      hint: 'Cách làm luận văn',
-      desc: 'Biến một project thành luận văn, từ câu hỏi nghiên cứu tới phản biện, qua ví dụ dự báo nhu cầu bán lẻ (M5). Hợp khi đã có đề tài.',
-      tags: ['Research', 'Thesis'],
-      keywords: 'research question literature review model comparison proposal đề cương viva phản biện dự báo nhu cầu bán lẻ M5 forecasting tổng quan tài liệu so sánh mô hình kiểm định viết sáu chương luận văn'
-    },
-    {
       section: 'master-thesis',
       href: 'masters-degree/thesis-topic-selector/thesis-topic-selector.html',
       key: 't',
@@ -229,16 +167,87 @@ window.HUB = {
     },
     {
       section: 'master-thesis',
+      href: 'masters-degree/research-proposal-project/research-proposal-project.html',
+      key: 'r',
+      kind: 'Guide',
+      title: 'Research & Thesis Guide',
+      short: 'Thesis Guide',
+      hint: 'Cách làm luận văn',
+      desc: 'Biến một project thành luận văn, từ câu hỏi nghiên cứu tới phản biện, qua ví dụ dự báo nhu cầu bán lẻ (M5). Hợp khi đã có đề tài.',
+      tags: ['Research', 'Thesis'],
+      keywords: 'research question literature review model comparison proposal đề cương viva phản biện dự báo nhu cầu bán lẻ M5 forecasting tổng quan tài liệu so sánh mô hình kiểm định viết sáu chương luận văn'
+    },
+    {
+      section: 'data-science-ai',
+      href: 'masters-degree/data-science-roadmap/data-science-roadmap.html',
+      key: 'd',
+      kind: 'Course',
+      title: 'Data Science Course: Zero to Master\'s',
+      short: 'Zero to Master\'s',
+      hint: 'Khoá tự học đầy đủ',
+      desc: 'Khoá tự học 84 bài, từ pandas, SQL tới machine learning, deep learning và luận văn, xoay quanh một dự án phát hiện gian lận.',
+      tags: ['pandas', 'SQL', 'Transformer'],
+      keywords: 'roadmap Colab Python thesis defense Data Science — Zero to Master\'s lộ trình feature engineering transformer sản phẩm thật'
+    },
+    {
+      section: 'data-science-ai',
+      href: 'masters-degree/data-science-roadmap/roadmap.html',
+      key: 'q',
+      kind: 'Roadmap',
+      title: 'Data Science Quick Roadmap',
+      short: 'Quick Roadmap',
+      hint: 'Bản tóm tắt học nhanh',
+      desc: 'Bản tóm tắt khoá Zero to Master\'s: 65 bước chính, mở được đủ 84. Mỗi bước có ý chính, tiêu chí đạt, hầu hết kèm hình hoặc ví dụ.',
+      tags: ['Data Science', 'Summary'],
+      keywords: 'ôn nhanh xem trước tóm tắt từng bài cheat sheet lộ trình thứ tự học'
+    },
+    {
+      section: 'data-science-ai',
+      href: 'pages/probability-statistics.html',
+      key: 'p',
+      kind: 'Visual lab',
+      title: 'Probability & Statistics Visual Lab',
+      short: 'Probability & Statistics',
+      hint: 'Học bằng biểu đồ',
+      desc: 'Xác suất thống kê qua 73 bài, mỗi bài một biểu đồ kéo thử: từ xác suất cơ bản, phân phối, EDA tới kiểm định và đánh giá mô hình.',
+      tags: ['Bayes', 'Hypothesis Testing', 'ROC'],
+      keywords: 'xác suất thống kê toán math PMF PDF CDF histogram KDE box plot lag plot ACF Q-Q plot contour CLT bootstrap confidence interval khoảng tin cậy t-test ANOVA Chi-square A/B test p-value kiểm định giả thuyết confusion matrix TP FP TN FN precision recall calibration mô phỏng simulation'
+    },
+    {
+      section: 'data-science-ai',
+      href: 'llm-foundations/',
+      key: 'l',
+      kind: 'Course · 10 chapters',
+      title: 'LLM Foundations',
+      hint: 'Học LLM từ con số 0',
+      desc: 'Khoá học 10 chương về mô hình ngôn ngữ lớn (LLM), từ một neuron tới Transformer và RLHF. Dựa trên bài báo gốc, có hình tương tác.',
+      tags: ['Neural Network', 'Transformer', 'RLHF'],
+      keywords: 'large language model mô hình ngôn ngữ lớn GPT ChatGPT attention deep learning học sâu mạng nơ-ron bài báo paper pre-training con số 0 nền tảng hiểu LLM',
+      course: 'llm-foundations/course.js'
+    },
+    {
+      section: 'english',
       href: 'english/',
       key: 'g',
       kind: 'Course · 8 chapters',
       title: 'English From the Ground Up',
-      short: 'English',
-      hint: 'Đọc và viết học thuật',
+      short: 'From the Ground Up',
+      hint: 'Đọc, viết học thuật',
       desc: 'Khoá tiếng Anh cho người học cao học: từ vựng, câu, động từ, rồi đọc bài báo, viết luận văn, email và trình bày.',
       tags: ['Academic English', 'Reading', 'Writing'],
       keywords: 'tiếng Anh học thuật academic english từ vựng ngữ pháp phát âm paraphrase abstract hedging lịch học 30 ngày destination',
       course: 'english/course.js'
+    },
+    {
+      section: 'english',
+      href: 'english/sentences.html',
+      key: 'i',
+      kind: 'Sentence practice',
+      title: 'Sentence Bank',
+      hint: 'Học, dịch 2,415 câu',
+      desc: 'Bảng 2,415 câu Việt – Anh kèm từ vựng và ngữ pháp của từng câu. Học trước, rồi gõ lại câu tiếng Anh, máy chấm độ sát.',
+      tags: ['Vietnamese to English', 'Vocabulary', 'Grammar'],
+      keywords: 'translation drill luyện dịch câu tiếng Anh từ vựng ngữ pháp kiểm tra test học câu spreadsheet'
     },
     {
       section: 'tools',
@@ -262,17 +271,6 @@ window.HUB = {
       desc: 'Dán văn bản markdown, bôi đen từng đoạn để ghi nhận xét, rồi chép tất cả thành một prompt gửi cho AI.',
       tags: ['Markdown', 'Prompt', 'Review'],
       keywords: 'comment quote trích dẫn AI prompt gom nhận xét'
-    },
-    {
-      section: 'tools',
-      href: 'english/sentences.html',
-      key: 'i',
-      kind: 'Sentence practice',
-      title: 'Sentence Bank',
-      hint: 'Học, dịch 2,415 câu',
-      desc: 'Bảng 2,415 câu Việt – Anh kèm từ vựng và ngữ pháp của từng câu. Học trước, rồi gõ lại câu tiếng Anh, máy chấm độ sát.',
-      tags: ['Vietnamese to English', 'Vocabulary', 'Grammar'],
-      keywords: 'translation drill luyện dịch câu tiếng Anh từ vựng ngữ pháp kiểm tra test học câu spreadsheet'
     },
     {
       section: 'tools',
