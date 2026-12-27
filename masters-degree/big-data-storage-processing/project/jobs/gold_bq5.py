@@ -29,7 +29,7 @@ f = lambda x: F.sum(F.expr(f"case when {x} then 1 else 0 end"))
 
 # 1. đợt tấn công có cú sút, và ai có mặt trong từng đợt
 ch = (e.where(f"{SHOT} and team_id=possession_team_id and play_pattern not in ('From Corner','From Free Kick')").groupBy("match_id", "possession")
-      .agg(F.first("team_id").alias("team_id"), F.max("ts_ms").alias("last_ms"), F.max_by("event_id", "event_index").alias("shot_event_id"), F.sum("xg").alias("shot_xg"), F.max(F.expr("outcome='Goal'")).alias("goal"))
+      .agg(F.first("team_id").alias("team_id"), F.max("ts_ms").alias("last_ms"), F.max_by("event_id", "event_index").alias("shot_event_id"), F.round(F.sum("xg"), 10).alias("shot_xg"), F.max(F.expr("outcome='Goal'")).alias("goal"))
       .withColumn("note", F.expr("case when goal then 'chuỗi thành bàn' else 'chuỗi có sút' end"))).cache()
 print("số đợt tấn công có cú sút:", ch.count(), flush=True)
 pe = e.where("player_id is not null")
@@ -44,7 +44,8 @@ rec = (pe.where("type_name='Ball Receipt*' and outcome='Complete'").join(F.broad
 out = e.where("type_name='Substitution' or card in ('Red Card','Second Yellow')").groupBy("match_id", "player_id").agg(F.min(F.expr(CLOCK)).alias("t1"))
 on = (s.read.parquet(f"{SILVER}/starters").join(F.broadcast(tm.select(*MID)), MID).selectExpr(*PLAYER, "cast(0 as double) t0", "true starter")
       .unionByName(e.where("type_name='Substitution'").groupBy("match_id", "team_id", F.col("replacement_id").alias("player_id")).agg(F.min(F.expr(CLOCK)).cast("double").alias("t0")).withColumn("starter", F.lit(False))))
-a1 = inv.groupBy(*PLAYER).agg(F.count("*").alias("chains"), F.sum("xg").alias("chain_xg"), F.sum(F.expr("cast(late as int)")).alias("late_chains"))
+# làm tròn ngay ở tổng: cộng số thực theo thứ tự dòng tới sau shuffle, hai lần chạy lệch nhau ở chữ số thứ 16 (phép F10); xG gốc có không quá 10 chữ số lẻ
+a1 = inv.groupBy(*PLAYER).agg(F.count("*").alias("chains"), F.round(F.sum("xg"), 10).alias("chain_xg"), F.sum(F.expr("cast(late as int)")).alias("late_chains"))
 a2 = pe.groupBy(*PLAYER).agg(f("type_name='Pass'").alias("passes"), f(f"{SHOT} and outcome='Goal'").alias("goals"), f(f"({SHOT}) or (type_name='Pass' and (shot_assist or goal_assist))").alias("shot_kp"))
 g = (pe.groupBy(*PLAYER, F.expr(GROUP).alias("g")).agg(F.count("*").alias("k")).withColumn("i", F.row_number().over(Window.partitionBy(*PLAYER).orderBy(F.desc("k"), "g"))).where("i=1").drop("i", "k"))
 tc = ch.groupBy(*MID).agg(F.count("*").alias("team_chains"))

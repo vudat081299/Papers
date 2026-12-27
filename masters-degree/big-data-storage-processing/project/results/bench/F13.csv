@@ -1,0 +1,9 @@
+test,variant,rep,metric,value,unit,started_at
+F13,–,0,hypothesis,"job đi tiếp, file nằm ở quarantine kèm lý do, mã thoát 0",text,2026-12-27T15:23:05Z
+F13,file hỏng,1,exit_code,0,mã,2026-12-27T15:23:05Z
+F13,file hỏng,1,good_files,425,file,2026-12-27T15:23:05Z
+F13,file hỏng,1,quarantined_files,1,file,2026-12-27T15:23:05Z
+F13,file hỏng,1,reason,"JSONDecodeError: Expecting ',' delimiter: line 92794 column 3 (char 2637824)",text,2026-12-27T15:23:05Z
+F13,file hỏng,1,sha256_match,1,0/1,2026-12-27T15:23:05Z
+F13,file hỏng,1,seconds,56.5,giây,2026-12-27T15:23:05Z
+F13,–,0,verdict,ĐẠT,"425 tốt, 1 cách ly nguyên byte",2026-12-27T15:23:05Z

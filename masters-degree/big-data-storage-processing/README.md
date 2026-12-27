@@ -20,7 +20,8 @@ Nền tảng dữ liệu trả lời năm câu hỏi của ban huấn luyện b�
 | Dữ liệu có gì, lỗi gì, xử lý thế nào | [`project/docs/eda.md`](project/docs/eda.md) |
 | Vì sao chọn kiến trúc và công cụ này | [`project/docs/architecture.md`](project/docs/architecture.md) |
 | Dựng cụm từng bước | [`project/docs/infra-spec.md`](project/docs/infra-spec.md) |
-| Các phép thử hiệu năng và chịu lỗi | [`project/docs/test-matrix.md`](project/docs/test-matrix.md) |
+| Các phép thử hiệu năng và chịu lỗi: thiết kế, giả thuyết | [`project/docs/test-matrix.md`](project/docs/test-matrix.md) |
+| Kết quả 27 phép thử, giả thuyết nào sai | [`project/docs/results.md`](project/docs/results.md) |
 | Chạy hệ thống, số đã đo, ảnh dashboard | [`project/README.md`](project/README.md) |
 | Code | [`project/`](project/): `infra/`, `jobs/`, `stream/`, `dashboard/`, `eda/` |
 

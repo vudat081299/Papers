@@ -1,0 +1,24 @@
+test,variant,rep,metric,value,unit,started_at
+S2,–,0,hypothesis,1 GiB = 8 block 128 MB rải trên ba node; mất một node thì mất đúng các block của nó,text,2026-12-27T15:35:56Z
+S2,rf1,1,blocks_worker1,2,block,2026-12-27T15:35:56Z
+S2,rf1,1,mb_worker1,268.435,MB,2026-12-27T15:35:56Z
+S2,rf1,1,blocks_worker2,4,block,2026-12-27T15:35:56Z
+S2,rf1,1,mb_worker2,536.871,MB,2026-12-27T15:35:56Z
+S2,rf1,1,blocks_worker3,2,block,2026-12-27T15:35:56Z
+S2,rf1,1,mb_worker3,268.435,MB,2026-12-27T15:35:56Z
+S2,rf1,1,blocks_total,8,block,2026-12-27T15:35:56Z
+S2,rf1,1,nodes_per_block,1.0,node,2026-12-27T15:35:56Z
+S2,rf1,1,block_0_host,worker3,máy,2026-12-27T15:35:56Z
+S2,rf1,1,block_1_host,worker2,máy,2026-12-27T15:35:56Z
+S2,rf1,1,block_2_host,worker2,máy,2026-12-27T15:35:56Z
+S2,rf1,1,block_3_host,worker1,máy,2026-12-27T15:35:56Z
+S2,rf1,1,block_4_host,worker1,máy,2026-12-27T15:35:56Z
+S2,rf1,1,block_5_host,worker2,máy,2026-12-27T15:35:56Z
+S2,rf1,1,block_6_host,worker2,máy,2026-12-27T15:35:56Z
+S2,rf1,1,block_7_host,worker3,máy,2026-12-27T15:35:56Z
+S2,mất worker2,1,bytes_read,134217728,byte trên 1073741824,2026-12-27T15:35:56Z
+S2,mất worker2,1,read_error,BlockMissingException Could not obtain block: BP-1409811995-172.18.0.4-1798370153746:blk_1073745607_4788,text,2026-12-27T15:35:56Z
+S2,mất worker2,1,missing_blocks,4,block,2026-12-27T15:35:56Z
+S2,mất worker2,1,blocks_on_worker2,4,block,2026-12-27T15:35:56Z
+S2,bật lại,1,sha256_match,1,0/1,2026-12-27T15:35:56Z
+S2,–,0,verdict,ĐẠT,mất đúng số block của node; bật lại thì khớp,2026-12-27T15:35:56Z

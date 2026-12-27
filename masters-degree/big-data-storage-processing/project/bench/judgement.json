@@ -1,0 +1,110 @@
+{
+"M1": [
+"đúng",
+"dữ liệu gấp 4 thì thời gian gấp 2,9; từ 50% lên 100% tăng đúng gấp đôi phần tăng từ 25% lên 50%; có khoảng 27 giây không phụ thuộc dữ liệu; khởi động Spark 16–18 giây ở mọi cỡ"
+],
+"M2": [
+"sai một phần",
+"nhanh 2,4 lần, hiệu suất 81%: 16 file gzip không cắt được nên chia không đều, và mỗi task chậm đi khi driver cùng ba executor chung 4 core"
+],
+"M3": [
+"đúng",
+"nhanh 13 lần; đọc 49 MB thay vì 1.034 MB"
+],
+"M4": [
+"sai một phần",
+"nạp chậm 9 lần, NameNode giữ 800 mục thay vì 8: đúng. Nhưng Spark đọc 400 file lại NHANH hơn 4 file gzip, vì gzip không cắt được: 4 file chỉ cho 4 task"
+],
+"M6": [
+"sai một phần",
+"số cặp giảm 186 lần, kết quả bằng nhau; nhưng cả phép chỉ nhanh 1,2 lần, vì xét một cặp trong RAM chỉ vài nano giây và cách ô shuffle gấp đôi"
+],
+"M9": [
+"đúng",
+"Spark nhanh 2 lần, tính cả khởi động"
+],
+"M10": [
+"đúng",
+"DuckDB nhanh hơn Spark 2,5 lần trên JSON và 9 lần trên Parquet"
+],
+"M11": [
+"chưa chạm ngưỡng",
+"độ trễ giữ đều, 0 tin tồn tới 7.100 khung mỗi giây; bộ phát không đi cao hơn mức này trong ma trận nên chưa thấy tồn đọng"
+],
+"M12": [
+"sai",
+"12 trận làm batch p95 từ khoảng 3 lên 7,4 giây; trễ đầu cuối p95 chỉ thêm khoảng 0,7 giây vì phần lớn là chờ nhịp 10 giây"
+],
+"M13": [
+"đúng",
+"Cassandra p95 5–17 ms; Trino p50 225–441 ms, p95 (lần chậm nhất trong 20) 349–748 ms"
+],
+"M14": [
+"đúng",
+"viết tay: từ vòng 2 mỗi vòng 0,6 giây thay vì 1,2; MLlib có hay không cache gần như nhau vì tự persist"
+],
+"S1": [
+"sai một phần",
+"RF 1 chia 10, 11, 9 block, rời nhau. Nhưng không task nào đọc qua mạng: mỗi node có một executor và phần gần bằng nhau nên lịch vẫn giữ được NODE_LOCAL"
+],
+"S2": [
+"đúng",
+"8 block chia 2, 4, 2; tắt worker2 mất đúng 4 block, đọc báo BlockMissingException; bật lại thì sha256 khớp"
+],
+"S3": [
+"đúng",
+"RF 1: 18, 33, 29 khoá; tắt cassandra3 mất đúng 29 khoá của nó. RF 3: không mất khoá nào"
+],
+"F1": [
+"đúng",
+"ghi và đọc xong, sha256 khớp. Lần đầu trượt vì log của client HDFS lẫn vào stdout, không phải vì hỏng dữ liệu"
+],
+"F2": [
+"đúng",
+"chậm hơn 51% so với không mất máy; đủ dòng, cùng dấu băm với bản không mất máy. Lần 3 chậm nhất vì máy chết cũng giữ Application Master"
+],
+"F3": [
+"đúng ở lần hai",
+"8 map chạy lại, job từ 110 lên 317 giây. Lần đầu 0 map chạy lại: job xong 37 giây sau khi mất máy, trước khi YARN nhận ra (60 giây)"
+],
+"F4": [
+"đúng",
+"0 lỗi, 0 lệch; khoảng 9 giây để bầu leader; hai trên ba lần có một batch chờ 24–26 giây"
+],
+"F5": [
+"đúng",
+"tin chờ xác nhận lâu nhất 36,5 giây, không tin nào lỗi, sau đó 0 lệch"
+],
+"F6": [
+"đúng",
+"BQ3 khớp 82 trên 82; stream_events đủ 3.528 tin, 3.483 event_id, không lặp offset"
+],
+"F7": [
+"đúng",
+"attempt 2 ở máy khác sau 68 và 84 giây; đủ số sau 95 và 108 giây"
+],
+"F8": [
+"đúng",
+"DLQ, tin trùng khớp đúng số đã gửi; bỏ vì trễ 0"
+],
+"F9": [
+"đúng ở lần hai",
+"thiếu đúng 1 sự kiện. Lần đầu thiếu 0 vì bộ phát gửi theo event_time nên tin sai giờ không hề đến trễ; đã sửa bộ phát"
+],
+"F10": [
+"sai một phần",
+"con trỏ đứng yên khi D4, D10, D11 trượt: đúng. Ba trên mười một bảng không giống hệt: lệch tới 1,8e-15 do cộng số thực; đã sửa"
+],
+"F11": [
+"đúng",
+"lệnh HDFS lỗi; bật lại 38 giây thì hết safe mode, HEALTHY, đủ 683 file"
+],
+"F12": [
+"đúng",
+"mất một: QUORUM đủ 80 khoá; mất hai: QUORUM báo Unavailable, ONE đủ 80 khoá"
+],
+"F13": [
+"đúng",
+"425 tốt, 1 cách ly nguyên byte, mã thoát 0"
+]
+}

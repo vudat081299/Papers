@@ -1,0 +1,9 @@
+test,variant,rep,metric,value,unit,started_at
+F11,–,0,hypothesis,mọi lệnh HDFS lỗi; bật lại thì qua safe mode rồi đủ dữ liệu,text,2026-12-27T15:27:55Z
+F11,mất NameNode,1,ls_exit_code,255,mã,2026-12-27T15:27:55Z
+F11,mất NameNode,1,ls_error,-ls: java.net.UnknownHostException: namenode,text,2026-12-27T15:27:55Z
+F11,bật lại,1,seconds_to_safemode_off,38.116,giây,2026-12-27T15:27:55Z
+F11,bật lại,1,fsck,HEALTHY,text,2026-12-27T15:27:55Z
+F11,bật lại,1,files_before,683,file,2026-12-27T15:27:55Z
+F11,bật lại,1,files_after,683,file,2026-12-27T15:27:55Z
+F11,–,0,verdict,ĐẠT,"HEALTHY, số file không đổi",2026-12-27T15:27:55Z

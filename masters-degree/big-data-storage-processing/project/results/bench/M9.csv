@@ -1,0 +1,27 @@
+test,variant,rep,metric,value,unit,started_at
+M9,–,0,hypothesis,Spark nhanh hơn; việc một bước thì không cách xa,text,2026-12-27T14:23:53Z
+M9,mapreduce,1,wall_seconds,110,giây,2026-12-27T14:23:53Z
+M9,mapreduce,1,maps,32,map,2026-12-27T14:23:53Z
+M9,mapreduce,1,data_local_maps,32,map,2026-12-27T14:23:53Z
+M9,mapreduce,1,disk_written_mb,14.107,MB,2026-12-27T14:23:53Z
+M9,mapreduce,1,shuffle_mb,1.723,MB,2026-12-27T14:23:53Z
+M9,spark_rdd,1,wall_seconds,53.988,giây,2026-12-27T14:25:45Z
+M9,spark_rdd,1,seconds,33.34,giây,2026-12-27T14:25:45Z
+M9,spark_rdd,1,shuffle_mb,1.06,MB,2026-12-27T14:25:45Z
+M9,mapreduce,2,wall_seconds,111,giây,2026-12-27T14:26:41Z
+M9,mapreduce,2,maps,32,map,2026-12-27T14:26:41Z
+M9,mapreduce,2,data_local_maps,32,map,2026-12-27T14:26:41Z
+M9,mapreduce,2,disk_written_mb,14.107,MB,2026-12-27T14:26:41Z
+M9,mapreduce,2,shuffle_mb,1.723,MB,2026-12-27T14:26:41Z
+M9,spark_rdd,2,wall_seconds,53.996,giây,2026-12-27T14:28:35Z
+M9,spark_rdd,2,seconds,33.08,giây,2026-12-27T14:28:35Z
+M9,spark_rdd,2,shuffle_mb,1.05,MB,2026-12-27T14:28:35Z
+M9,mapreduce,3,wall_seconds,108,giây,2026-12-27T14:29:30Z
+M9,mapreduce,3,maps,32,map,2026-12-27T14:29:30Z
+M9,mapreduce,3,data_local_maps,32,map,2026-12-27T14:29:30Z
+M9,mapreduce,3,disk_written_mb,14.107,MB,2026-12-27T14:29:30Z
+M9,mapreduce,3,shuffle_mb,1.723,MB,2026-12-27T14:29:30Z
+M9,spark_rdd,3,wall_seconds,51.052,giây,2026-12-27T14:31:22Z
+M9,spark_rdd,3,seconds,31.34,giây,2026-12-27T14:31:22Z
+M9,spark_rdd,3,shuffle_mb,1.06,MB,2026-12-27T14:31:22Z
+M9,–,0,verdict,ĐẠT,"10.555 khoá, tổng 2.973.962 ở mọi lần",2026-12-27T14:31:22Z

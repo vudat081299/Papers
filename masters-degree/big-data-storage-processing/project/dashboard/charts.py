@@ -1,4 +1,4 @@
-"""Hình của dashboard, cùng ngôn ngữ với pages/football-data-platform.html: sân dọc, đối thủ tấn công lên trên, cánh trái ở bên trái;
+"""Hình của dashboard, cùng ngôn ngữ với masters-degree/big-data-storage-processing/football-data-platform.html: sân dọc, đối thủ tấn công lên trên, cánh trái ở bên trái;
 xanh ngọc là dữ liệu, cam chỉ cho thứ cần hành động, vạch đứt là mức chung. Hàm nào cũng nhận bảng của data.py và trả về một figure."""
 import plotly.graph_objects as go
 

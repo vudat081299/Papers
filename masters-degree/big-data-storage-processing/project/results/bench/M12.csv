@@ -1,0 +1,39 @@
+test,variant,rep,metric,value,unit,started_at
+M12,–,0,hypothesis,12 trận cùng lúc không làm BQ3 chậm hơn 1 trận,text,2026-12-27T16:32:05Z
+M12,1 trận,1,in_per_s,31,tin/giây,2026-12-27T16:32:05Z
+M12,1 trận,1,batch_p50,1.828,giây,2026-12-27T16:32:05Z
+M12,1 trận,1,batch_p95,3.1,giây,2026-12-27T16:32:05Z
+M12,1 trận,1,latency_p50,6.09,giây,2026-12-27T16:32:05Z
+M12,1 trận,1,latency_p95,10.76,giây,2026-12-27T16:32:05Z
+M12,1 trận,1,latency_n,331,đường chuyền,2026-12-27T16:32:05Z
+M12,1 trận,1,max_lag,0,tin,2026-12-27T16:32:05Z
+M12,1 trận,1,teams_off,0,đội-trận,2026-12-27T16:32:05Z
+M12,1 trận,1,bq3_same,82,trên 82 phút,2026-12-27T16:32:05Z
+M12,12 trận,1,in_per_s,351,tin/giây,2026-12-27T16:34:32Z
+M12,12 trận,1,batch_p50,3.001,giây,2026-12-27T16:34:32Z
+M12,12 trận,1,batch_p95,7.361,giây,2026-12-27T16:34:32Z
+M12,12 trận,1,latency_p50,6.84,giây,2026-12-27T16:34:32Z
+M12,12 trận,1,latency_p95,11.66,giây,2026-12-27T16:34:32Z
+M12,12 trận,1,latency_n,2788,đường chuyền,2026-12-27T16:34:32Z
+M12,12 trận,1,max_lag,0,tin,2026-12-27T16:34:32Z
+M12,12 trận,1,teams_off,0,đội-trận,2026-12-27T16:34:32Z
+M12,12 trận,1,bq3_same,984,trên 984 phút,2026-12-27T16:34:32Z
+M12,1 trận,2,in_per_s,31,tin/giây,2026-12-27T16:37:02Z
+M12,1 trận,2,batch_p50,1.638,giây,2026-12-27T16:37:02Z
+M12,1 trận,2,batch_p95,2.776,giây,2026-12-27T16:37:02Z
+M12,1 trận,2,latency_p50,5.7,giây,2026-12-27T16:37:02Z
+M12,1 trận,2,latency_p95,10.57,giây,2026-12-27T16:37:02Z
+M12,1 trận,2,latency_n,331,đường chuyền,2026-12-27T16:37:02Z
+M12,1 trận,2,max_lag,0,tin,2026-12-27T16:37:02Z
+M12,1 trận,2,teams_off,0,đội-trận,2026-12-27T16:37:02Z
+M12,1 trận,2,bq3_same,82,trên 82 phút,2026-12-27T16:37:02Z
+M12,12 trận,2,in_per_s,351,tin/giây,2026-12-27T16:39:22Z
+M12,12 trận,2,batch_p50,2.939,giây,2026-12-27T16:39:22Z
+M12,12 trận,2,batch_p95,7.417,giây,2026-12-27T16:39:22Z
+M12,12 trận,2,latency_p50,6.68,giây,2026-12-27T16:39:22Z
+M12,12 trận,2,latency_p95,11.14,giây,2026-12-27T16:39:22Z
+M12,12 trận,2,latency_n,2788,đường chuyền,2026-12-27T16:39:22Z
+M12,12 trận,2,max_lag,0,tin,2026-12-27T16:39:22Z
+M12,12 trận,2,teams_off,0,đội-trận,2026-12-27T16:39:22Z
+M12,12 trận,2,bq3_same,984,trên 984 phút,2026-12-27T16:39:22Z
+M12,–,0,verdict,ĐẠT,"0 đội-trận lệch, BQ3 khớp mọi phút",2026-12-27T16:39:22Z

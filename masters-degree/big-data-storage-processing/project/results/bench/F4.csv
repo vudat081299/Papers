@@ -1,0 +1,48 @@
+test,variant,rep,metric,value,unit,started_at
+F4,–,0,hypothesis,"ISR còn 2, leader mới được bầu, producer không lỗi, luồng không mất tin",text,2026-12-27T16:41:51Z
+F4,mất kafka2,1,producer_errors,0,tin,2026-12-27T16:41:51Z
+F4,mất kafka2,1,sent,3528,tin,2026-12-27T16:41:51Z
+F4,mất kafka2,1,max_ack_wait,7.93,giây,2026-12-27T16:41:51Z
+F4,mất kafka2,1,teams_off,0,đội-trận,2026-12-27T16:41:51Z
+F4,mất kafka2,1,bq3_same,82,trên 82 phút,2026-12-27T16:41:51Z
+F4,mất kafka2,1,batch_max,25.769,giây,2026-12-27T16:41:51Z
+F4,mất kafka2,1,batch_p50,1.886,giây,2026-12-27T16:41:51Z
+F4,mất kafka2,1,isr_back_to_3,6.0,giây sau khi bật lại,2026-12-27T16:41:51Z
+F4,mất kafka2,1,correct,1,0/1,2026-12-27T16:41:51Z
+F4,mất kafka2,1,bad_sent,6,tin,2026-12-27T16:41:51Z
+F4,mất kafka2,1,dlq,6,tin,2026-12-27T16:41:51Z
+F4,mất kafka2,1,dup_sent,39,tin,2026-12-27T16:41:51Z
+F4,mất kafka2,1,dup_dropped,36,tin,2026-12-27T16:41:51Z
+F4,mất kafka2,1,late_sent,37,tin,2026-12-27T16:41:51Z
+F4,mất kafka2,1,late_dropped,0,tin,2026-12-27T16:41:51Z
+F4,mất kafka2,2,producer_errors,0,tin,2026-12-27T16:44:10Z
+F4,mất kafka2,2,sent,3528,tin,2026-12-27T16:44:10Z
+F4,mất kafka2,2,max_ack_wait,8.65,giây,2026-12-27T16:44:10Z
+F4,mất kafka2,2,teams_off,0,đội-trận,2026-12-27T16:44:10Z
+F4,mất kafka2,2,bq3_same,82,trên 82 phút,2026-12-27T16:44:10Z
+F4,mất kafka2,2,batch_max,24.178,giây,2026-12-27T16:44:10Z
+F4,mất kafka2,2,batch_p50,1.506,giây,2026-12-27T16:44:10Z
+F4,mất kafka2,2,isr_back_to_3,5.1,giây sau khi bật lại,2026-12-27T16:44:10Z
+F4,mất kafka2,2,correct,1,0/1,2026-12-27T16:44:10Z
+F4,mất kafka2,2,bad_sent,6,tin,2026-12-27T16:44:10Z
+F4,mất kafka2,2,dlq,6,tin,2026-12-27T16:44:10Z
+F4,mất kafka2,2,dup_sent,39,tin,2026-12-27T16:44:10Z
+F4,mất kafka2,2,dup_dropped,42,tin,2026-12-27T16:44:10Z
+F4,mất kafka2,2,late_sent,37,tin,2026-12-27T16:44:10Z
+F4,mất kafka2,2,late_dropped,0,tin,2026-12-27T16:44:10Z
+F4,mất kafka2,3,producer_errors,0,tin,2026-12-27T16:46:30Z
+F4,mất kafka2,3,sent,3528,tin,2026-12-27T16:46:30Z
+F4,mất kafka2,3,max_ack_wait,9.39,giây,2026-12-27T16:46:30Z
+F4,mất kafka2,3,teams_off,0,đội-trận,2026-12-27T16:46:30Z
+F4,mất kafka2,3,bq3_same,82,trên 82 phút,2026-12-27T16:46:30Z
+F4,mất kafka2,3,batch_max,2.626,giây,2026-12-27T16:46:30Z
+F4,mất kafka2,3,batch_p50,2.147,giây,2026-12-27T16:46:30Z
+F4,mất kafka2,3,isr_back_to_3,5.0,giây sau khi bật lại,2026-12-27T16:46:30Z
+F4,mất kafka2,3,correct,1,0/1,2026-12-27T16:46:30Z
+F4,mất kafka2,3,bad_sent,6,tin,2026-12-27T16:46:30Z
+F4,mất kafka2,3,dlq,6,tin,2026-12-27T16:46:30Z
+F4,mất kafka2,3,dup_sent,39,tin,2026-12-27T16:46:30Z
+F4,mất kafka2,3,dup_dropped,36,tin,2026-12-27T16:46:30Z
+F4,mất kafka2,3,late_sent,37,tin,2026-12-27T16:46:30Z
+F4,mất kafka2,3,late_dropped,0,tin,2026-12-27T16:46:30Z
+F4,–,0,verdict,ĐẠT,"producer 0 lỗi, 0 lệch, ISR về 3",2026-12-27T16:46:30Z

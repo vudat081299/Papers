@@ -1,0 +1,33 @@
+test,variant,rep,metric,value,unit,started_at
+M13,–,0,hypothesis,Cassandra p95 dưới 100 ms; Trino vài trăm ms trở lên,text,2026-12-27T17:33:01Z
+M13,cassandra_truoc_tran,1,p50,4.2,ms,2026-12-27T17:33:01Z
+M13,cassandra_truoc_tran,1,p95,14.8,ms,2026-12-27T17:33:01Z
+M13,cassandra_truoc_tran,1,max,25.6,ms,2026-12-27T17:33:01Z
+M13,cassandra_truoc_tran,1,rows,16,dòng,2026-12-27T17:33:01Z
+M13,cassandra_truoc_tran,1,n,200,lần,2026-12-27T17:33:01Z
+M13,cassandra_bang_chung,1,p50,8.7,ms,2026-12-27T17:33:01Z
+M13,cassandra_bang_chung,1,p95,17.2,ms,2026-12-27T17:33:01Z
+M13,cassandra_bang_chung,1,max,27.0,ms,2026-12-27T17:33:01Z
+M13,cassandra_bang_chung,1,rows,450,dòng,2026-12-27T17:33:01Z
+M13,cassandra_bang_chung,1,n,200,lần,2026-12-27T17:33:01Z
+M13,cassandra_phut_bq3,1,p50,2.8,ms,2026-12-27T17:33:01Z
+M13,cassandra_phut_bq3,1,p95,5.1,ms,2026-12-27T17:33:01Z
+M13,cassandra_phut_bq3,1,max,14.9,ms,2026-12-27T17:33:01Z
+M13,cassandra_phut_bq3,1,rows,82,dòng,2026-12-27T17:33:01Z
+M13,cassandra_phut_bq3,1,n,200,lần,2026-12-27T17:33:01Z
+M13,trino_dem_su_kien,1,p50,288.4,ms,2026-12-27T17:33:01Z
+M13,trino_dem_su_kien,1,p95,514.0,ms,2026-12-27T17:33:01Z
+M13,trino_dem_su_kien,1,max,514.0,ms,2026-12-27T17:33:01Z
+M13,trino_dem_su_kien,1,rows,1,dòng,2026-12-27T17:33:01Z
+M13,trino_dem_su_kien,1,n,20,lần,2026-12-27T17:33:01Z
+M13,trino_ghep_gold,1,p50,224.5,ms,2026-12-27T17:33:01Z
+M13,trino_ghep_gold,1,p95,348.8,ms,2026-12-27T17:33:01Z
+M13,trino_ghep_gold,1,max,348.8,ms,2026-12-27T17:33:01Z
+M13,trino_ghep_gold,1,rows,3,dòng,2026-12-27T17:33:01Z
+M13,trino_ghep_gold,1,n,20,lần,2026-12-27T17:33:01Z
+M13,trino_quet_silver,1,p50,441.1,ms,2026-12-27T17:33:01Z
+M13,trino_quet_silver,1,p95,747.5,ms,2026-12-27T17:33:01Z
+M13,trino_quet_silver,1,max,747.5,ms,2026-12-27T17:33:01Z
+M13,trino_quet_silver,1,rows,10,dòng,2026-12-27T17:33:01Z
+M13,trino_quet_silver,1,n,20,lần,2026-12-27T17:33:01Z
+M13,–,0,verdict,ĐẠT,sáu câu đều trả lời,2026-12-27T17:33:01Z

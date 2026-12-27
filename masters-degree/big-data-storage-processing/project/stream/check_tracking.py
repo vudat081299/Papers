@@ -1,4 +1,4 @@
-"""So player_load của một phiên phát với phép tính lô trên cùng file. python3 check_tracking.py r1 <match_id>"""
+"""So player_load của một phiên phát với phép tính lô trên cùng file. python3 check_tracking.py r1 <match_id> [giây cuối đã phát]"""
 import glob
 import json
 import sys
@@ -9,11 +9,12 @@ import pandas as pd
 from sink import connect
 
 rid, mid = sys.argv[1], int(sys.argv[2])
+until = float(sys.argv[3]) if len(sys.argv) > 3 else 1e9
 rows = []
 with open(glob.glob(f"/raw/skillcorner/matches/{mid}/*.jsonl")[0], encoding="utf-8") as f:
     for line in f:
         d = json.loads(line)
-        if d["period"] and d["frame"] % 5 == 0:
+        if d["period"] and d["frame"] % 5 == 0 and d["frame"] / 10 <= until:
             rows += [(d["frame"], p["player_id"], p["x"], p["y"]) for p in d["player_data"]]
 d = pd.DataFrame(rows, columns=["frame", "pid", "x", "y"]).sort_values(["pid", "frame"])
 g = d.groupby("pid")

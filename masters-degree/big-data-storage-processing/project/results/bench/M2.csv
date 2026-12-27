@@ -1,0 +1,21 @@
+test,variant,rep,metric,value,unit,started_at
+M2,–,0,hypothesis,từ 1 lên 3 executor nhanh lên gần 3 lần,text,2026-12-27T14:02:18Z
+M2,1_executor,1,seconds,31.85,giây,2026-12-27T14:02:18Z
+M2,1_executor,1,total,1498705,,2026-12-27T14:02:18Z
+M2,1_executor,2,seconds,31.64,giây,2026-12-27T14:02:18Z
+M2,1_executor,2,total,1498705,,2026-12-27T14:02:18Z
+M2,1_executor,3,seconds,31.54,giây,2026-12-27T14:02:18Z
+M2,1_executor,3,total,1498705,,2026-12-27T14:02:18Z
+M2,2_executor,1,seconds,19.26,giây,2026-12-27T14:04:12Z
+M2,2_executor,1,total,1498705,,2026-12-27T14:04:12Z
+M2,2_executor,2,seconds,17.16,giây,2026-12-27T14:04:12Z
+M2,2_executor,2,total,1498705,,2026-12-27T14:04:12Z
+M2,2_executor,3,seconds,16.7,giây,2026-12-27T14:04:12Z
+M2,2_executor,3,total,1498705,,2026-12-27T14:04:12Z
+M2,3_executor,1,seconds,15.16,giây,2026-12-27T14:05:27Z
+M2,3_executor,1,total,1498705,,2026-12-27T14:05:27Z
+M2,3_executor,2,seconds,12.96,giây,2026-12-27T14:05:27Z
+M2,3_executor,2,total,1498705,,2026-12-27T14:05:27Z
+M2,3_executor,3,seconds,12.71,giây,2026-12-27T14:05:27Z
+M2,3_executor,3,total,1498705,,2026-12-27T14:05:27Z
+M2,–,0,verdict,ĐẠT,mọi lần cùng kết quả,2026-12-27T14:05:27Z

@@ -1,5 +1,7 @@
 # Ma trận thử
 
+**Đã chạy hết. Kết quả: `results.md`; một dòng mỗi phép: `../results/bench/summary.csv`.** File này là thiết kế viết trước khi chạy: giả thuyết giữ nguyên, kể cả giả thuyết sai.
+
 Ba bảng: chịu lỗi (F), phân mảnh (S), hiệu năng (M). Dựng cụm theo `infra-spec.md` trước.
 
 ## 1. Luật chung
@@ -11,7 +13,7 @@ Ba bảng: chịu lỗi (F), phân mảnh (S), hiệu năng (M). Dựng cụm th
 - Viết giả thuyết trước khi chạy. Sai giả thuyết thì giữ nguyên và giải thích.
 - Đo thời gian của đúng phép tính, tách riêng khoảng 15–25 giây khởi động Spark.
 - Kết quả phải đúng rồi mới nói nhanh: mỗi phép đều có số đối chiếu.
-- Đầu ra: `results/bench/<mã>.csv` với cột `test, variant, rep, metric, value, unit, started_at`. Script `bench/run_faults.sh`, `bench/run_perf.sh`: chưa có, viết trước khi đo.
+- Đầu ra: `results/bench/<mã>.csv` với cột `test, variant, rep, metric, value, unit, started_at`. Script: `bench/run_faults.sh`, `bench/run_perf.sh`.
 - Cột "Đo thăm dò" là số chạy khi thiết kế, phần lớn **một lần**. Không dùng thay cho kết quả chính thức.
 
 Mọi số ở đây là của cụm mô phỏng trên 4 core. Chúng cho thấy xu hướng, không cho thấy tốc độ của cụm thật.
@@ -110,6 +112,15 @@ Ghi chú từng phép:
 | M6 cũ, broadcast với sort-merge trên three-sixty | không gắn với BQ nào | số thăm dò: 8,4 và 16,8 giây |
 | M7 join lớn với lớn trên three-sixty | không gắn với BQ nào; M6 mới là join lớn có ích | số thăm dò: 22–24 giây cho 21,6 triệu dòng ghép 13,9 triệu |
 | M8 lệch khoá | AQE không kích hoạt: ngưỡng mặc định 256 MB mỗi partition, cả Silver chỉ 623 MB | lập luận trong `architecture.md` mục 8: Barcelona chiếm 8,9% sự kiện |
+
+### Khác với thiết kế khi chạy thật
+
+- F4, F5: tắt broker ở giây 12, không phải giữa trận. Ở tốc độ 60, giây 47–65 là nghỉ giữa hiệp, không có tin nào để thử.
+- F3: thêm cách "reduce đợi hết map".
+- F10: tính lại trọn Gold vào `run_id` nháp rồi so dấu băm với bản đang công bố; không công bố bản nháp.
+- S3, F12: 80 khoá, không phải 98: BQ1 có 80 đội.
+- M4: thêm 400 file `.gz` cùng nội dung với 4 file gộp, để chỉ đổi đúng một biến là số file.
+- M11: tốc độ thật là 1.513; 3.770; 7.100 khung mỗi giây, vì khoảng một phần tư khung là rỗng và không được phát.
 
 ## 5. Lịch chạy
 
