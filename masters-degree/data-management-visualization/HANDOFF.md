@@ -7,7 +7,7 @@ Chỉ việc còn dở. Xong việc nào thì xoá nó khỏi đây.
 - Hình và panel chưa đạt luật biểu đồ của chính starter (`starter/docs/chart-rules.md`, bảng ở mục
   Check of the current CHARTS): 6 PNG ở `starter/results/fig/` và panel ở `starter/infra/superset/register.py` thiếu tiêu đề
   là câu trả lời, dòng nguồn, dòng nói độ bất định, nhãn số thật. Làm sau khi chủ trang chốt phạm vi.
-- `starter/docs/data-freeze.md` chưa chốt xong: còn một lượt `make run` (cần Docker) cho thay đổi của BQ-4, rồi ghi id mới.
+- `starter/docs/data-freeze.md` chưa chốt xong: còn một lượt `make run` (cần Docker) cho thay đổi của BQ-4, rồi ghi id mới, cả ở `sources.md` và `data-model.md` cạnh nó.
 
 ## NỢ
 

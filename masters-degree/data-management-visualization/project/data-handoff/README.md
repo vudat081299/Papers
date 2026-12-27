@@ -5,7 +5,7 @@ của tài liệu nhóm (`../premier-league-tracker/docs/02-data-layer/AGENTS.md
 là đúng. Data không viết pipeline; BE viết. Mọi thứ dưới đây lấy từ `starter/`, nơi đã chạy thật từ đầu tới cuối.
 
 Trước khi giao, đối chiếu với repo nhóm. Bản chép ở `../premier-league-tracker/` (v0.7.0) đã có sẵn các file ở cột "File trong
-team repo", mã và tên khác gói này; chép đè thì lệch với pipeline của nhóm:
+team repo", mã, tên và cách chia việc khác gói này; chép đè thì lệch với pipeline của nhóm:
 
 | | Gói này (theo `starter/`) | Repo nhóm |
 |---|---|---|
@@ -13,6 +13,7 @@ team repo", mã và tên khác gói này; chép đè thì lệch với pipeline 
 | Bảng bronze trận | `bronze.zenodo_matches_raw` | `bronze.zenodo_epl_matches_raw` |
 | Số dòng trong file gốc | `_row_in_file` | `_source_row_num` |
 | Mã luật | `DQ-001`…`DQ-301` của starter | cùng dạng mã, luật khác |
+| Ai viết pipeline | BE | data |
 
 ## Giao gì, lấy từ đâu
 

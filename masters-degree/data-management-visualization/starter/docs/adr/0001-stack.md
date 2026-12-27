@@ -23,7 +23,7 @@ Lakehouse on Docker Compose, as in the team architecture:
 | Table format | Apache Iceberg | tables, snapshots, transactions on files |
 | Catalog | Apache Polaris | REST catalog `epl_lakehouse`, six namespaces, RBAC, credential vending |
 | Metadata DB | PostgreSQL | Polaris (`relational-jdbc`); Dagster runs and Superset metadata in the full stack |
-| Orchestration | Dagster | one asset per table, job `epl_batch`, schedule 04:00 UTC |
+| Orchestration | Dagster | 13 assets, one per step, job `epl_batch`, schedule 04:00 UTC |
 | Transform | dbt | silver models, per-BQ SQL inputs, DQ tests |
 | Engine | DuckDB | SQL in process; reads and writes Iceberg through Polaris |
 | Methods | Python | pure functions in `pipelines/analytics/` |
