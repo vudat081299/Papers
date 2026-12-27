@@ -492,85 +492,112 @@
    "blocks": [
     "Cách dễ hiểu nhất: đi theo **một cú thuận tay** từ lúc vung tới lúc thành câu trả lời. Mỗi bước ghi rõ nhận gì, dùng thuật toán nào, cho ra gì.",
     {
-     "type": "stepper",
-     "id": "one-stroke",
-     "label": "One stroke through the system",
-     "steps": [
+     "type": "viz",
+     "id": "viz-pipeline",
+     "label": "Interactive · one stroke",
+     "title": "One stroke, nine steps",
+     "goal": "Thấy một cú vung biến thành một câu trả lời như thế nào.",
+     "body": [
       {
-       "title": "1 · Record",
-       "blocks": [
-        "**Vào:** Người chơi vung vợt.",
-        "**Thuật toán:** chưa có. Watch ghi 100 mẫu/giây, iPhone quay 60 hình/giây.",
-        "**Ra:** hai file riêng, mỗi file theo đồng hồ của máy mình."
-       ]
-      },
-      {
-       "title": "2 · Detect the stroke",
-       "blocks": [
-        "**Vào:** Tốc độ xoay cổ tay theo thời gian.",
-        "**Thuật toán:** **tìm đỉnh**: đỉnh trên 400 °/s, hai đỉnh cách nhau ít nhất 0.8 giây.",
-        "**Ra:** “có thể có cú lúc 812.40 s theo giờ Watch, đỉnh 1,480 °/s”."
-       ]
-      },
-      {
-       "title": "3 · Name the stroke",
-       "blocks": [
-        "**Vào:** Đoạn 1.5 giây quanh đỉnh: 6 đường tín hiệu.",
-        "**Thuật toán:** **mạng [[1D CNN]]** tự dạy.",
-        "**Ra:** “thuận tay, chắc chắn 97%”. Nếu là lúc xoay vợt thì ra “không phải cú” và dừng ở đây."
-       ]
-      },
-      {
-       "title": "4 · Find it in the video",
-       "blocks": [
-        "**Vào:** Giờ Watch 812.40 s và các mốc vỗ tay.",
-        "**Thuật toán:** **đường thẳng khớp nhất** qua các mốc: giờ video = a × giờ Watch + b.",
-        "**Ra:** cú nằm ở 815.61 s của video. Chỉ mở các khung quanh đây."
-       ]
-      },
-      {
-       "title": "5 · Find the player",
-       "blocks": [
-        "**Vào:** Khung hình tại 815.61 s và 0.5 giây trước đó.",
-        "**Thuật toán:** **model tìm người của Apple** (Vision), rồi chọn khung gần vị trí cũ nhất.",
-        "**Ra:** điểm giữa cạnh dưới khung người: từ điểm ảnh (778, 561) tới (469, 554)."
-       ]
-      },
-      {
-       "title": "6 · Pixels to metres",
-       "blocks": [
-        "**Vào:** Hai điểm ảnh ở trên và các vạch sân đã chạm.",
-        "**Thuật toán:** **[[Homography]]**: phép đổi ảnh sang mặt sân.",
-        "**Ra:** từ (25.06, 10.56) tới (25.49, 9.45) mét. Người chơi đứng sau vạch cuối 1.7 m."
-       ]
-      },
-      {
-       "title": "7 · Running speed",
-       "blocks": [
-        "**Vào:** Chuỗi vị trí trước cú.",
-        "**Thuật toán:** **[[Kalman Filter]]** làm mượt, rồi lấy quãng đường chia thời gian.",
-        "**Ra:** 1.19 m trong 0.5 giây = 2.4 m/s, xếp nhóm “đang chạy”."
-       ]
-      },
-      {
-       "title": "8 · Outcome",
-       "blocks": [
-        "**Vào:** Clip của cú.",
-        "**Thuật toán:** chưa dùng model. **Người chơi bấm** Vào / Lưới / Ngoài / Không rõ.",
-        "**Ra:** “lưới”, tức là hỏng."
-       ]
-      },
-      {
-       "title": "9 · Answer",
-       "blocks": [
-        "**Vào:** Bảng gồm mọi cú, mỗi cú một dòng như trên.",
-        "**Thuật toán:** **[[Logistic Regression]]**: chạy có làm tăng khả năng hỏng không, khi đã xét cả chỗ đứng?",
-        "**Ra:** một câu trả lời kèm mức chắc chắn, hoặc “chưa rõ”."
+       "type": "stepper",
+       "id": "one-stroke",
+       "label": "One stroke through the system",
+       "steps": [
+        {
+         "title": "1 · Record",
+         "blocks": [
+          "**Vào:** Người chơi vung vợt.",
+          "**Thuật toán:** chưa có. Watch ghi 100 mẫu/giây, iPhone quay 60 hình/giây.",
+          "**Ra:** hai file riêng, mỗi file theo đồng hồ của máy mình."
+         ]
+        },
+        {
+         "title": "2 · Detect the stroke",
+         "blocks": [
+          "**Vào:** Tốc độ xoay cổ tay theo thời gian.",
+          "**Thuật toán:** **tìm đỉnh**: đỉnh trên 400 °/s, hai đỉnh cách nhau ít nhất 0.8 giây.",
+          "**Ra:** “có thể có cú lúc 812.40 s theo giờ Watch, đỉnh 1,480 °/s”."
+         ]
+        },
+        {
+         "title": "3 · Name the stroke",
+         "blocks": [
+          "**Vào:** Đoạn 1.5 giây quanh đỉnh: 6 đường tín hiệu.",
+          "**Thuật toán:** **mạng [[1D CNN]]** tự dạy.",
+          "**Ra:** “thuận tay, chắc chắn 97%”. Nếu là lúc xoay vợt thì ra “không phải cú” và dừng ở đây."
+         ]
+        },
+        {
+         "title": "4 · Find it in the video",
+         "blocks": [
+          "**Vào:** Giờ Watch 812.40 s và các mốc vỗ tay.",
+          "**Thuật toán:** **đường thẳng khớp nhất** qua các mốc: giờ video = a × giờ Watch + b.",
+          "**Ra:** cú nằm ở 815.61 s của video. Chỉ mở các khung quanh đây."
+         ]
+        },
+        {
+         "title": "5 · Find the player",
+         "blocks": [
+          "**Vào:** Khung hình tại 815.61 s và 0.5 giây trước đó.",
+          "**Thuật toán:** **model tìm người của Apple** (Vision), rồi chọn khung gần vị trí cũ nhất.",
+          "**Ra:** điểm giữa cạnh dưới khung người: từ điểm ảnh (778, 561) tới (469, 554)."
+         ]
+        },
+        {
+         "title": "6 · Pixels to metres",
+         "blocks": [
+          "**Vào:** Hai điểm ảnh ở trên và các vạch sân đã chạm.",
+          "**Thuật toán:** **[[Homography]]**: phép đổi ảnh sang mặt sân.",
+          "**Ra:** từ (25.06, 10.56) tới (25.49, 9.45) mét. Người chơi đứng sau vạch cuối 1.7 m."
+         ]
+        },
+        {
+         "title": "7 · Running speed",
+         "blocks": [
+          "**Vào:** Chuỗi vị trí trước cú.",
+          "**Thuật toán:** **[[Kalman Filter]]** làm mượt, rồi lấy quãng đường chia thời gian.",
+          "**Ra:** 1.19 m trong 0.5 giây = 2.4 m/s, xếp nhóm “đang chạy”."
+         ]
+        },
+        {
+         "title": "8 · Outcome",
+         "blocks": [
+          "**Vào:** Clip của cú.",
+          "**Thuật toán:** chưa dùng model. **Người chơi bấm** Vào / Lưới / Ngoài / Không rõ.",
+          "**Ra:** “lưới”, tức là hỏng."
+         ]
+        },
+        {
+         "title": "9 · Answer",
+         "blocks": [
+          "**Vào:** Bảng gồm mọi cú, mỗi cú một dòng như trên.",
+          "**Thuật toán:** **[[Logistic Regression]]**: chạy có làm tăng khả năng hỏng không, khi đã xét cả chỗ đứng?",
+          "**Ra:** một câu trả lời kèm mức chắc chắn, hoặc “chưa rõ”."
+         ]
+        }
        ]
       }
-     ]
+     ],
+     "layout": [
+      "body",
+      "stage"
+     ],
+     "caption": "Bấm Next để đi qua từng bước; hình bên dưới vẽ đúng việc của bước đó. **Để ý:** từ bước 6, máy không còn làm việc với ảnh nữa, chỉ còn vài con số.",
+     "texts": {
+      "label": "What the system does with one forehand at the current step",
+      "s1": "Hai máy ghi riêng, mỗi máy theo đồng hồ của mình. Chưa máy nào biết đây là một cú.",
+      "s2": "Hai đỉnh vượt 400 °/s. Bước này chỉ nói “có thể có cú”, chưa biết là cú gì.",
+      "s3": "Đỉnh thứ nhất là thuận tay. Đỉnh thứ hai là lúc xoay vợt, bị loại ở đây.",
+      "s4": "Dời giờ của Watch 3.21 giây thì đỉnh rơi đúng vào khung hình có cú vung.",
+      "s5": "Chỉ mở vài khung quanh cú đó để tìm người. Hai khung cách nhau 0.5 giây.",
+      "s6": "Vạch sân có kích thước chuẩn, nên điểm ảnh ở chân đổi được ra mét.",
+      "s7": "Vòng nhỏ là vị trí đo được, hơi rung. Đường liền là sau khi làm mượt.",
+      "s8": "Máy chưa biết cú này tốt hay hỏng. Người chơi xem lại và bấm một nút.",
+      "s9": "Cú này thành một dòng. Đủ khoảng 240 dòng mới trả lời được. Hai tỷ lệ ở đây là ví dụ."
+     },
+     "alt": "Watch ghi tốc độ xoay cổ tay. Đỉnh 1,480 °/s lúc 812.40 s được gọi tên là thuận tay, nằm ở 815.61 s trên video. Chân người chơi đi từ điểm ảnh (778, 561) tới (469, 554), tức từ (25.06, 10.56) tới (25.49, 9.45) mét: 1.19 m trong 0.5 giây, 2.4 m/s. Người chơi bấm Lưới. Cú này thành một dòng trong bảng để so tỷ lệ hỏng khi chạy và khi đứng."
     },
-    "Vị trí ở bước 5–7 lấy từ video CalTennis thật; các số của Watch là ví dụ.",
+    "Vị trí ở bước 5–7 lấy từ video CalTennis thật, vạch sân vẽ theo đúng góc máy của video ấy. Hình dạng cú vung là mức giữa của 1,000 cú thuận tay thật, phóng to tới đỉnh ví dụ. Các số khác của Watch, xác suất và kết quả cú là ví dụ.",
     {
      "type": "h3",
      "text": "Five kinds",
@@ -1412,6 +1439,22 @@
      ]
     },
     {
+     "type": "viz",
+     "id": "viz-permutation",
+     "label": "Interactive · example numbers",
+     "title": "Did the new way really help?",
+     "goal": "Thấy “may rủi” tạo ra chênh lệch lớn tới đâu, rồi so với chênh lệch thật.",
+     "caption": "Mỗi cột là một lượt 10 cú. Bấm Shuffle để xáo nhãn cũ, mới giữa các lượt rồi tính lại chênh lệch. **Để ý:** kéo xuống còn 6 lượt mỗi cách: chênh lệch thật vẫn quanh 17 điểm, nhưng may rủi cũng dễ tạo ra mức ấy.",
+     "texts": {
+      "label": "Strokes in per round, and the distribution of the difference after shuffling the labels",
+      "start": "Nếu hai cách như nhau thì đổi nhãn không làm khác gì. Hãy xáo vài lần để xem.",
+      "few": "Chưa đủ 13 lượt mỗi cách, nên app không kết luận, dù chênh lệch trông lớn.",
+      "works": "May rủi hiếm khi tạo ra chênh lệch lớn như thật: cách mới có tác dụng.",
+      "unclear": "May rủi vẫn hay tạo ra chênh lệch lớn như thật: ghi “chưa rõ”."
+     },
+     "alt": "Ví dụ cho BQ7: 13 lượt mỗi cách, cách cũ vào 61%, cách mới 78%, chênh 16.9 điểm phần trăm. Xáo nhãn ngẫu nhiên chỉ ra chênh lệch lớn bằng thế khoảng 2 trong 100 lần. Với 6 lượt mỗi cách, tỷ lệ ấy là khoảng 16 trong 100."
+    },
+    {
      "type": "h3",
      "text": "Why not a bigger model",
      "id": "why-simple",
@@ -1456,6 +1499,21 @@
      "caption": "3,000 lần mô phỏng mỗi dòng. Giả định: đang chạy chiếm khoảng 30% số cú, và người đang chạy thường cũng đang đứng sâu."
     },
     "Dòng giữa là lý do chọn logistic regression. Người đang chạy thường cũng đứng sâu, nên so thẳng hai tỷ lệ dễ **đổ oan cho việc chạy**.",
+    {
+     "type": "viz",
+     "id": "viz-confound",
+     "label": "Interactive · simulated strokes",
+     "title": "When running gets the blame",
+     "goal": "Thấy vì sao so thẳng hai tỷ lệ có thể kết luận sai, dù tính không sai chỗ nào.",
+     "caption": "Mỗi chấm là một cú, đặt theo độ sâu; chấm đặc là cú hỏng. Kéo để người đang chạy đứng sâu hơn, rồi đổi sự thật bằng ba nút. **Để ý:** ở “Only depth matters”, chạy hoàn toàn vô tội, nhưng càng đứng sâu hơn thì cách so thẳng càng hay đổ lỗi cho nó.",
+     "texts": {
+      "label": "Two hundred simulated strokes by depth, running and standing, and how often each method blames running",
+      "t0": "Sự thật ở đây: chỉ đứng sâu làm hỏng cú. Người đang chạy hỏng nhiều hơn vì họ thường đứng sâu.",
+      "t1": "Sự thật ở đây: không gì ảnh hưởng cả. Hai cách đều hiếm khi báo oan.",
+      "t2": "Sự thật ở đây: chạy làm tỷ lệ hỏng tăng từ 20% lên 40%. Thanh càng dài càng tốt: tìm ra đúng nguyên nhân."
+     },
+     "alt": "Mô phỏng 1,000 buổi, mỗi buổi 200 cú, 30% lúc đang chạy, tính lại ngay trong trang nên khác bảng trên một chút. Khi chỉ độ sâu làm hỏng cú và người đang chạy đứng sâu hơn 1 m: so thẳng đổ oan cho chạy ở 26.5% số buổi, logistic regression 3.3%. Sâu hơn 1.6 m: 60.8% và 2.5%. Khi không gì ảnh hưởng: 1.5% và 2.5%. Khi chạy làm hỏng thật: tìm ra ở 79.0% và 72.3% số buổi."
+    },
     {
      "type": "details",
      "deep": true,
@@ -2090,6 +2148,21 @@
      ]
     },
     {
+     "type": "viz",
+     "id": "viz-watch-app",
+     "label": "Interactive · app preview",
+     "title": "Try the Watch app",
+     "goal": "Đi qua đủ ba màn hình của app Watch như khi ra sân.",
+     "caption": "Bấm Start, đợi vài giây rồi bấm Stop; đồng hồ ở đây chạy nhanh gấp 60 lần. **Để ý:** nút xoá chỉ mở khi iPhone báo đã nhận đủ.",
+     "texts": {
+      "ready": "Kiểm tra pin và bộ nhớ trước, để không phải dừng giữa buổi.",
+      "recording": "Số mẫu tăng đều là đang ghi tốt. Mark đánh dấu cú muốn xem lại.",
+      "sync": "Gửi từng đoạn. Đứt kết nối thì lần sau gửi tiếp.",
+      "acked": "iPhone đã đếm đủ mẫu và kiểm tra file, nên mới được xoá."
+     },
+     "alt": "Ba màn hình. Sẵn sàng: người đeo, tay cầm vợt, pin, bộ nhớ, nút Start. Đang ghi: thời gian, số mẫu, khoảng trống, nút Mark và Stop. Gửi sang iPhone: tiến độ gửi, nút xoá khoá tới khi nhận đủ."
+    },
+    {
      "type": "table",
      "sheet": "flow",
      "variants": [
@@ -2348,6 +2421,21 @@
        ]
       }
      ]
+    },
+    {
+     "type": "viz",
+     "id": "viz-phone-app",
+     "label": "Interactive · app preview, example data",
+     "title": "Try the review screens",
+     "goal": "Xem lại một buổi: tìm cú, ghi kết quả, đọc câu trả lời.",
+     "caption": "Bấm một cú trong danh sách, chọn Vào, Lưới, Ngoài hoặc Không rõ; app tự sang cú kế. Rồi mở Tổng kết và Trả lời. **Để ý:** mới có một buổi thì app nói “chưa rõ” kèm số cú còn thiếu, không đoán.",
+     "texts": {
+      "list": "Lọc theo loại, bấm vào một cú để xem.",
+      "stroke": "Bấm kết quả là sang cú kế. Loại cú sai thì sửa ngay bên dưới.",
+      "summary": "Bấm vào một con số để xem các cú tạo nên nó.",
+      "answer": "Dưới 240 cú thì chưa kết luận."
+     },
+     "alt": "Bốn màn hình: danh sách cú có bộ lọc; một cú với vị trí trên sân, đường tốc độ xoay và bốn nút kết quả; tổng kết số cú từng loại và bản đồ vị trí; câu trả lời kèm số cú đã có trên 240 cú cần thiết."
     },
     {
      "type": "h3",
@@ -2883,6 +2971,23 @@
     },
     "Sân tennis có kích thước chuẩn: dài 23.77 m, rộng 10.97 m tính cả sân đôi. Chạm vào các giao điểm vạch trên hình, máy tính được phép đổi ([[Homography]]) từ điểm ảnh ra vị trí trên mặt sân. Về toán chỉ cần bốn điểm, nhưng **hãy chạm mọi giao điểm nhìn thấy**, và phóng to khi chạm.",
     {
+     "type": "viz",
+     "id": "viz-homography",
+     "label": "Interactive · real camera angle",
+     "title": "Tap the lines, get the court",
+     "goal": "Thấy vài điểm ảnh chạm lệch làm cả mặt sân méo đi thế nào.",
+     "attrs": {
+      "data-k-dock": "off"
+     },
+     "caption": "Kéo từng chấm, hoặc tăng số điểm chạm. Đường màu là vạch sân tính ra từ các điểm đã chạm; vòng tròn là chỗ người chơi thật sự đứng. **Để ý:** chỗ chạm quan trọng hơn số điểm. Tám điểm dồn về phía xa vẫn lệch hàng mét; bấm Spread the taps để trải chúng ra thì lệch dưới 10 cm.",
+     "texts": {
+      "label": "Camera image with tapped line intersections, and the court seen from above",
+      "bad": "Có lần thử lệch trên nửa mét: chưa dùng được. Thêm điểm, hoặc chọn các điểm cách xa nhau.",
+      "good": "Trong 100 lần thử, 95 lần lệch dưới nửa mét: đủ để biết người đứng ở đâu."
+     },
+     "alt": "Tay lệch khoảng 2 điểm ảnh, thử 300 lần. Bốn điểm dồn về phía xa: vị trí người chơi thường lệch 3.48 m, p95 11.14 m. Tám điểm vẫn dồn về phía xa: 1.90 và 6.34 m. Bốn điểm trải đều: 0.20 và 0.67 m. Tám điểm trải đều: 0.07 và 0.21 m. Đủ 12 điểm: 0.05 và 0.12 m."
+    },
+    {
      "type": "table",
      "sheet": "flow",
      "variants": [
@@ -2954,6 +3059,26 @@
      "goal": "Thấy mỗi loại cú để lại một hình dạng khác nhau trên cảm biến.",
      "caption": "Bật tắt từng loại cú. Đường là mức giữa của 1,000 cú; bật đúng một loại thì hiện thêm vùng chứa nửa số cú ở giữa. **Để ý:** vô-lê thấp hẳn; giao bóng và đập bóng có hình dạng gần giống nhau, nên model hay nhầm hai loại này.",
      "alt": "Đỉnh tốc độ xoay ở mức giữa: thuận tay 1,519 °/s, trái tay 1,538, vô-lê thuận 912, vô-lê trái 1,133, đập 1,676, giao 1,872."
+    },
+    {
+     "type": "h3",
+     "text": "How a player moves",
+     "id": "eda-movement",
+     "toc": "How a player moves"
+    },
+    "Trước khi đặt mốc “đang chạy” ở 2 m/s, phải biết người chơi thật di chuyển nhanh chậm ra sao. Đây là một người trong 45 giây, đo bằng hai camera.",
+    {
+     "type": "viz",
+     "id": "viz-movement",
+     "label": "EDA · 45 real seconds",
+     "title": "Where they stand, how fast they go",
+     "goal": "Xem mốc 1 và 2 m/s chia dữ liệu thật ra thành mấy phần.",
+     "caption": "Trái: mỗi cột là số lần đo ở một mức tốc độ. Phải: ô càng đậm thì người chơi ở đó càng lâu. **Để ý:** lúc chạy rất hiếm, nên muốn so “đang chạy” với “đã đứng lại” phải gom nhiều buổi.",
+     "texts": {
+      "speed": "Histogram of running speed",
+      "place": "Time spent in each square metre of the court"
+     },
+     "alt": "183 lần đo tốc độ, mỗi lần tính trên 0.6 giây, của một người. 52% dưới 1 m/s, 34% ở giữa, 14% từ 2 m/s trở lên; nhanh nhất 4.1 m/s. Người chơi đứng quanh vạch cuối sân là chính, có lúc tiến vào giữa sân."
     },
     {
      "type": "h3",
@@ -3159,6 +3284,18 @@
       2
      ],
      "caption": "214 lần đo của một người, xem ở 10 khung/giây. Ở 2 khung/giây thì chưa thử tốc độ, nên hãy lấy tốc độ từ các khung mức 2 quanh mỗi cú."
+    },
+    {
+     "type": "viz",
+     "id": "viz-kalman",
+     "label": "Interactive · 21.6 real seconds",
+     "title": "From shaky dots to a speed",
+     "goal": "Thấy vị trí rung vài chục cm làm tốc độ sai ra sao, và làm mượt sửa được bao nhiêu.",
+     "caption": "Kéo thời gian, rồi đổi cách làm mượt. Hình trên là đường chạy, hình dưới là tốc độ; nền phía trên 2 m/s là đang chạy, dưới 1 m/s là đã đứng lại. **Để ý:** ở giây 5.4, chưa làm mượt thì máy tưởng người chơi đang chạy (2.1 m/s), trong khi thật ra chỉ 1.1. Bật Kalman filter thì chỗ nhầm ấy biến mất.",
+     "texts": {
+      "label": "Path on court and running speed over time, before and after smoothing"
+     },
+     "alt": "Sai số tốc độ so với hai camera làm chuẩn, xem 5 lần mỗi giây. Không làm mượt: 0.18 m/s ở mức giữa, 0.71 m/s ở p95. Trung bình ba lần xem: 0.13 và 0.44. Kalman Filter chạy xuôi rồi ngược: 0.10 và 0.36. Bảng trên đo ở 10 khung/giây nên số hơi khác."
     },
     {
      "type": "h3",

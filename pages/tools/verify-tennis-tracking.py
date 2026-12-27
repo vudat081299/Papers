@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Kiểm số liệu của pages/tennis-tracking.html, tính lại bằng cách khác với JS của trang.
+
+  A. MỘT CÚ: hai điểm ảnh → mét → 1.19 m, 2.4 m/s (viz-pipeline), qua ma trận góc máy trong tennis-tracking-core.js.
+  B. HOMOGRAPHY: 12 giao điểm thấy được; dồn điểm về phía xa thì hỏng, trải ra thì vững (viz-homography).
+  C. TỐC ĐỘ: sai số trước và sau khi làm mượt (viz-kalman), tỷ lệ đứng / chạy (viz-movement), từ tennis-tracking-measured.js.
+  D. THỐNG KÊ: báo oan của so thẳng và logistic regression (viz-confound); xác suất hoán vị tính đúng (viz-permutation).
+
+Phần mô phỏng dùng hạt giống khác JS nên so trong khoảng cho phép. Chạy: python3 pages/tools/verify-tennis-tracking.py. Mã thoát 1 nếu sai.
+"""
+import json
+import math
+import random
+import re
+import sys
+from pathlib import Path
+
+PAGES = Path(__file__).resolve().parents[1]
+RAW = (PAGES / 'data' / 'tennis-tracking.json').read_text(encoding='utf-8')
+JS = {n: (PAGES / 'js' / f'tennis-tracking-{n}.js').read_text(encoding='utf-8') for n in ('core', 'measured', 'confound', 'permutation')}
+fails, checks = [], 0
+
+
+def ok(cond, msg):
+    global checks
+    checks += 1
+    if not cond:
+        fails.append(msg)
+
+
+def near(got, want, tol, what):
+    ok(abs(got - want) <= tol, f'{what}: tính ra {got:.4g}, trang ghi {want:g}')
+
+
+def has(s):
+    ok(s in RAW, f'thiếu chuỗi trong trang: {s!r}')
+
+
+def quantile(a, q):
+    a = sorted(a)
+    i = (len(a) - 1) * q
+    j = int(i)
+    return a[j] + (a[min(j + 1, len(a) - 1)] - a[j]) * (i - j)
+
+
+def solve(a, b):
+    n = len(a)
+    m = [list(r) + [v] for r, v in zip(a, b)]
+    for i in range(n):
+        k = max(range(i, n), key=lambda r: abs(m[r][i]))
+        if abs(m[k][i]) < 1e-14:
+            return None
+        m[i], m[k] = m[k], m[i]
+        for j in range(i + 1, n):
+            f = m[j][i] / m[i][i]
+            m[j] = [x - f * y for x, y in zip(m[j], m[i])]
+    x = [0.0] * n
+    for i in reversed(range(n)):
+        x[i] = (m[i][n] - sum(m[i][j] * x[j] for j in range(i + 1, n))) / m[i][i]
+    return x
+
+
+def project(h, x, y):
+    w = h[2][0] * x + h[2][1] * y + h[2][2]
+    return (h[0][0] * x + h[0][1] * y + h[0][2]) / w, (h[1][0] * x + h[1][1] * y + h[1][2]) / w
+
+
+def unproject(h, u, v):
+    a = [[h[0][0] - u * h[2][0], h[0][1] - u * h[2][1]], [h[1][0] - v * h[2][0], h[1][1] - v * h[2][1]]]
+    return solve(a, [u * h[2][2] - h[0][2], v * h[2][2] - h[1][2]])
+
+
+# ---------------------------------------------------------------- A. một cú
+CAM = json.loads(re.search(r'T\.CAMERA = (\[\[.*?\]\]);', JS['core']).group(1))
+a, b = unproject(CAM, 778, 561), unproject(CAM, 469, 554)
+for got, want in zip(a + b, (25.06, 10.56, 25.49, 9.45)):
+    near(got, want, 0.006, 'vị trí chân')
+dist = math.dist(a, b)
+near(dist, 1.19, 0.01, 'quãng đường')
+near(dist / 0.5, 2.4, 0.05, 'tốc độ chạy')
+near(b[0] - 23.77, 1.7, 0.05, 'độ sâu')
+near(812.40 + 3.21, 815.61, 1e-6, 'giờ trên video')
+
+# ---------------------------------------------------------------- B. homography
+L, W, S = 23.77, 10.97, 1.372
+pts = [(x, y) for x in (0, L) for y in (0, S, W - S, W)] + [(L / 2 + d, y) for d in (-6.4, 6.4) for y in (S, W / 2, W - S)]
+seen = [p for p in pts if CAM[2][0] * p[0] + CAM[2][1] * p[1] + CAM[2][2] > 0
+        and 0 < project(CAM, *p)[0] < 1920 and 0 < project(CAM, *p)[1] < 1080]
+ok(len(seen) == 12, f'cần 12 giao điểm thấy được, có {len(seen)}')
+
+
+def fit(img, court):
+    """Bình phương nhỏ nhất; toạ độ đổi về cỡ ~1 trước để ổn định."""
+    a, y = [], []
+    for (u, v), (x, z) in zip(img, court):
+        u, v, x, z = (u - 960) / 960, (v - 540) / 960, x / 12 - 1, z / 5.5 - 1
+        a += [[u, v, 1, 0, 0, 0, -x * u, -x * v], [0, 0, 0, u, v, 1, -z * u, -z * v]]
+        y += [x, z]
+    n = range(8)
+    h = solve([[sum(r[i] * r[j] for r in a) for j in n] for i in n], [sum(r[i] * t for r, t in zip(a, y)) for i in n])
+
+    def to(u, v):
+        u, v = (u - 960) / 960, (v - 540) / 960
+        w = h[6] * u + h[7] * v + 1
+        return ((h[0] * u + h[1] * v + h[2]) / w + 1) * 12, ((h[3] * u + h[4] * v + h[5]) / w + 1) * 5.5
+    return h and to
+
+
+rnd = random.Random(1)
+player = (25.49, 9.45)
+far = sorted(seen, key=lambda p: (p[0], p[1]))
+
+
+def tap_error(ids, tries=400):
+    out = []
+    for _ in range(tries):
+        to = fit([[c + rnd.gauss(0, 2) for c in project(CAM, *p)] for p in ids], ids)
+        out.append(min(1e6, math.dist(to(*project(CAM, *player)), player)) if to else 1e6)
+    return quantile(out, 0.5), quantile(out, 0.95)
+
+
+m12, p12 = tap_error(seen)
+near(m12, 0.05, 0.02, '12 điểm, mức giữa')
+near(p12, 0.12, 0.04, '12 điểm, p95')
+m8, p8 = tap_error(far[:8])
+ok(m8 > 1, f'8 điểm dồn về phía xa phải lệch hàng mét, ra {m8:.2f}')
+near_side = [p for p in seen if p[0] == L]
+ok(len(near_side) >= 2, 'phải thấy ít nhất hai giao điểm trên vạch cuối gần máy')
+m8s, p8s = tap_error([p for p in seen if p[0] == L or p[0] == 0] + [(L / 2 + 6.4, S), (L / 2 + 6.4, W - S)][:max(0, 8 - len(near_side) - 4)])
+ok(m8s < 0.15, f'điểm trải đều phải lệch dưới 15 cm, ra {m8s:.2f}')
+has('mức giữa / p95')
+
+# ---------------------------------------------------------------- C. tốc độ
+rows = json.loads(re.search(r'"?rows"?:\s*(\[\[.*?\]\])', JS['measured'], re.S).group(1))
+R = [r for r in rows if r[0] <= 21.6 and len(r) == 5]
+t = [r[0] for r in R]
+
+
+def smooth(z, sr=0.15, sa=3.0):
+    """Cùng bài toán với Kalman + RTS nhưng giải một lần: cực tiểu tổng bình phương trên mọi vị trí và vận tốc."""
+    n = len(z)
+    size = 2 * n
+    A = [[0.0] * size for _ in range(size)]
+    B = [0.0] * size
+
+    def add(coef, y, w):
+        for i, ci in coef:
+            B[i] += w * ci * y
+            for j, cj in coef:
+                A[i][j] += w * ci * cj
+    add([(0, 1)], z[0], 1 / sr ** 2)
+    add([(1, 1)], 0, 1 / 4)
+    for i in range(n):
+        add([(2 * i, 1)], z[i], 1 / sr ** 2)
+        if i:
+            d = t[i] - t[i - 1]
+            q = sa * sa
+            # nhiễu quá trình hạng một: g = (d²/2, d); thêm phần tử nhỏ để nghịch đảo được
+            q11, q12, q22 = q * d ** 4 / 4 + 1e-7, q * d ** 3 / 2, q * d * d + 1e-7
+            det = q11 * q22 - q12 * q12
+            e1 = [(2 * i, 1), (2 * i - 2, -1), (2 * i - 1, -d)]
+            e2 = [(2 * i + 1, 1), (2 * i - 1, -1)]
+            for ea, eb, w in ((e1, e1, q22 / det), (e1, e2, -q12 / det), (e2, e1, -q12 / det), (e2, e2, q11 / det)):
+                for i1, c1 in ea:
+                    for i2, c2 in eb:
+                        A[i1][i2] += w * c1 * c2
+    # khử theo dải (nửa bề rộng 3)
+    for i in range(size):
+        for j in range(i + 1, min(size, i + 4)):
+            f = A[j][i] / A[i][i]
+            for k in range(i, min(size, i + 4)):
+                A[j][k] -= f * A[i][k]
+            B[j] -= f * B[i]
+    x = [0.0] * size
+    for i in reversed(range(size)):
+        x[i] = (B[i] - sum(A[i][j] * x[j] for j in range(i + 1, min(size, i + 4)))) / A[i][i]
+    return x[::2]
+
+
+def speed(X, Y):
+    out = []
+    for i, v in enumerate(t):
+        g = v - 0.5
+        if g < t[0]:
+            continue
+        j = max(k for k in range(len(t)) if t[k] <= g + 1e-9)
+        k = (g - t[j]) / (t[j + 1] - t[j])
+        out.append(math.hypot(X[i] - X[j] - (X[j + 1] - X[j]) * k, Y[i] - Y[j] - (Y[j + 1] - Y[j]) * k) / 0.5)
+    return out
+
+
+col = [[r[i] for r in R] for i in range(5)]
+ref = speed(col[1], col[2])
+
+
+def mean3(z):
+    return [sum(w) / len(w) for w in (z[max(0, i - 1):i + 2] for i in range(len(z)))]
+
+
+for name, f, med, p95 in (('không làm mượt', list, 0.18, 0.71), ('trung bình ba', mean3, 0.13, 0.44), ('Kalman', smooth, 0.10, 0.36)):
+    e = [abs(x - y) for x, y in zip(speed(f(col[3]), f(col[4])), ref)]
+    near(quantile(e, 0.5), med, 0.007, f'{name}, sai số mức giữa')
+    near(quantile(e, 0.95), p95, 0.012, f'{name}, sai số p95')
+has('0.18 m/s ở mức giữa, 0.71 m/s ở p95')
+has('0.13 và 0.44')
+has('0.10 và 0.36')
+
+mv = [math.dist(rows[i][1:3], rows[i - 3][1:3]) / 0.6 for i in range(3, len(rows)) if len(rows[i]) > 1 and len(rows[i - 3]) > 1]
+share = [round(100 * sum(lo <= v < hi for v in mv) / len(mv)) for lo, hi in ((0, 1), (1, 2), (2, 99))]
+has(f'{len(mv)} lần đo tốc độ')
+has(f'{share[0]}% dưới 1 m/s, {share[1]}% ở giữa, {share[2]}% từ 2 m/s trở lên; nhanh nhất {max(mv):.1f} m/s')
+
+# ---------------------------------------------------------------- D. thống kê
+DEPTH = float(re.search(r'DEPTH = ([\d.]+)', JS['confound']).group(1))
+BASE = math.log(0.2 / 0.8)
+
+
+def logit_run(rows3):
+    """Newton cho 1 + chạy + sâu; trả về hệ số của chạy và sai số chuẩn."""
+    b = [0.0, 0.0, 0.0]
+    for _ in range(12):
+        h = [[1e-6 * (i == j) for j in range(3)] for i in range(3)]
+        g = [0.0] * 3
+        for run, d, y in rows3:
+            p = 1 / (1 + math.exp(-(b[0] + b[1] * run + b[2] * d)))
+            w, x = p * (1 - p), (1.0, run, d)
+            for i in range(3):
+                g[i] += x[i] * (y - p)
+                for j in range(3):
+                    h[i][j] += w * x[i] * x[j]
+        s = solve(h, g)
+        b = [u + v for u, v in zip(b, s)]
+        if max(map(abs, s)) < 1e-7:
+            break
+    return b[1], math.sqrt(solve(h, [0.0, 1.0, 0.0])[1])
+
+
+def blamed(depth, run_effect, gap, tries=500):
+    raw = adj = 0
+    for _ in range(tries):
+        data = []
+        for _ in range(200):
+            r = float(rnd.random() < 0.3)
+            d = rnd.gauss(0, 1) + gap * r
+            data.append((r, d, float(rnd.random() < 1 / (1 + math.exp(-(BASE + depth * d + run_effect * r))))))
+        n1 = sum(q[0] for q in data)
+        p1 = sum(q[2] for q in data if q[0]) / n1
+        p0 = sum(q[2] for q in data if not q[0]) / (200 - n1)
+        raw += p1 - p0 > 1.96 * math.sqrt(p1 * (1 - p1) / n1 + p0 * (1 - p0) / (200 - n1))
+        c, se = logit_run(data)
+        adj += c > 1.96 * se
+    return 100 * raw / tries, 100 * adj / tries
+
+
+for what, args, want in (('chỉ độ sâu', (DEPTH, 0, 1.0), (26.5, 3.3)), ('không gì ảnh hưởng', (0, 0, 1.0), (1.5, 2.5)),
+                         ('chạy làm hỏng thật', (0, math.log(0.4 / 0.6) - BASE, 1.0), (79.0, 72.3)), ('chỉ độ sâu, 1.6 m', (DEPTH, 0, 1.6), (60.8, 2.5))):
+    got = blamed(*args)
+    for g, w, m in zip(got, want, ('so thẳng', 'logistic')):
+        near(g, w, 4 * math.sqrt(w * (100 - w) * (1 / 500 + 1 / 1000)) + 0.5, f'{what}, {m}')
+for s in ('26.5% số buổi, logistic regression 3.3%', '60.8% và 2.5%', '1.5% và 2.5%', '79.0% và 72.3%'):
+    has(s)
+
+new, old = (json.loads(re.search(n + r' = (\[[\d, ]+\])', JS['permutation']).group(1)) for n in ('NEW', 'OLD'))
+
+
+def exact_p(n):
+    """Đếm đúng mọi cách chia 2n lượt thành hai nhóm n."""
+    v = old[:n] + new[:n]
+    ways = [{0: 1}] + [{} for _ in range(n)]
+    for x in v:
+        for k in reversed(range(n)):
+            for s, c in ways[k].items():
+                ways[k + 1][s + x] = ways[k + 1].get(s + x, 0) + c
+    real = abs(sum(new[:n]) - sum(old[:n]))
+    return sum(c for s, c in ways[n].items() if abs(2 * s - sum(v)) >= real) / math.comb(2 * n, n)
+
+
+ok(len(new) == len(old) == 13, 'cần 13 lượt mỗi cách')
+near(sum(old) / 1.3, 61, 0.5, 'tỷ lệ cách cũ')
+near(sum(new) / 1.3, 78, 0.5, 'tỷ lệ cách mới')
+near((sum(new) - sum(old)) / 1.3, 16.9, 0.05, 'chênh lệch')
+near(100 * exact_p(13), 2, 0.5, 'hoán vị, 13 lượt')
+near(100 * exact_p(6), 16, 0.5, 'hoán vị, 6 lượt')
+has('khoảng 2 trong 100 lần')
+has('khoảng 16 trong 100')
+
+print(f'{checks} phép kiểm, {len(fails)} sai')
+for f in fails:
+    print(' ✗', f)
+sys.exit(bool(fails))
