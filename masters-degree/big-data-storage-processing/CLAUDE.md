@@ -1,5 +1,11 @@
 # `masters-degree/big-data-storage-processing/` — môn IT4043E
 
+- Mọi thứ của môn nằm trong thư mục này; mục lục ở `README.md`. Thêm tài liệu thì thêm một dòng ở đó.
+- `big-data-storage-processing.html`: ghi chép bài học. Các luật dưới đây là của trang này.
+- `project/`: đồ án nhóm (tài liệu, code, kết quả).
+
+## Trang ghi chép
+
 - Một trang tự chứa, `big-data-storage-processing.html`: dạy lại môn Lưu trữ và xử lý dữ liệu lớn theo đúng
   thứ tự các file slide (1, 2, 3.1, 3.3, 4.1, 4.2, 4.3, 4.6, 5 … 10).
 - Chỉ nạp font Google. Không build, mở thẳng là chạy. Có mục trên trang chủ (mục Master's Courses).

@@ -1,0 +1,76 @@
+# Build và test tennis-tracking/ trên máy Mac của GitHub: Xcode thật, máy giả lập, Core ML thật.
+name: Tennis Tracking
+on:
+  push:
+    branches: [main]
+    paths: ["tennis-tracking/**", ".github/workflows/tennis-tracking.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tennis-tracking
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: code/tennis-tracking
+
+jobs:
+  apps:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
+      - name: Get the code
+        working-directory: .
+        run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
+          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+      - name: Tools
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcrun simctl list devices available | grep -E "^--|iPhone 1|Apple Watch" | head -40
+      - name: TennisCore
+        run: cd app/TennisCore && swift test 2>&1 | grep -E "error|failed|Executed" | tail -40; exit ${PIPESTATUS[0]}
+      - name: Generate project
+        run: cd app && xcodegen
+      - name: Build both apps for a real device, unsigned
+        run: |
+          cd app
+          xcodebuild -project TennisTracking.xcodeproj -scheme TennisTracking -destination generic/platform=iOS \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build > device.log 2>&1 && ok=1 || ok=0
+          grep -E "error:|warning: .*(TennisTracking|Phone/|Watch/)|BUILD" device.log | sort -u | head -80
+          find build/Build/Products -maxdepth 4 \( -name "*.app" -o -name "*.mlmodelc" \)
+          [ $ok = 1 ] || { tail -40 device.log; exit 1; }
+      - name: Test on the iPhone simulator
+        run: |
+          cd app
+          id=$(xcrun simctl list devices available -j | python3 -c 'import json,sys;d=json.load(sys.stdin)["devices"];print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone 1")][-1])')
+          xcodebuild -project TennisTracking.xcodeproj -scheme TennisTracking -destination "id=$id" \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO -resultBundlePath tests.xcresult test > test.log 2>&1 && ok=1 || ok=0
+          grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" test.log | tail -80
+          [ $ok = 1 ] || { tail -40 test.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xcode
+          path: |
+            code/tennis-tracking/app/*.log
+            code/tennis-tracking/app/tests.xcresult
+
+  model:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
+      - name: Get the code
+        working-directory: .
+        run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
+          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -e './analysis[train,test]'
+      - name: Python tests, Core ML against PyTorch included
+        run: cd analysis && python -m pytest -q -rs

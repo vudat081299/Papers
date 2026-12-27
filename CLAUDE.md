@@ -24,6 +24,7 @@ Ba luật gốc:
 | `masters-degree/` | trang độc lập | 8 project cao học (môn học, đồ án, luận văn, lịch học); luật riêng ở `CLAUDE.md` trong từng thư mục con |
 | `web-builder/` | CSS độc lập | chỉ `web-builder.css`, ba trang của `masters-degree/` link vào |
 | `tools/` | công cụ của repo | `check.cjs` kiểm trên trình duyệt mọi trang vừa đổi; `lint.json` cấu hình `common/ui/tools/lint.cjs` |
+| `.github/workflows/` | máy Mac của GitHub | `tennis-tracking.yml`: build hai app bằng Xcode, chạy test, so Core ML mỗi khi `tennis-tracking/` đổi |
 | `.claude/` | hook | `hooks/guard-git.cjs`: xem mục Kiểm |
 | `404.html` | chuyển hướng | đưa địa chỉ cũ của kit (`kit.html`, `kits/…`) sang `common/ui/` |
 
