@@ -1,0 +1,1239 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": [
+    "Master's thesis",
+    "Paper topic"
+   ],
+   "title": "The ViCTSD leak, explained",
+   "vi": "Điểm cao vì hiểu bình luận, hay vì đã gặp bài báo?",
+   "lead": "Trọn một đề tài paper, kể từ đầu: bộ dữ liệu là gì, sai ở đâu, bằng chứng nào, làm tiếp ra sao và có nên chọn không.",
+   "meta": {
+    "readtime": true
+   }
+  },
+  {
+   "type": "tldr",
+   "big": "Bộ [[ViCTSD]] để bình luận của cùng một bài báo ở cả phần học lẫn phần chấm. Với hai loại mô hình đã thử, chấm kiểu ấy cho điểm cao hơn chấm trên bài báo mới.",
+   "items": [
+    "**Sai ở đâu:** 97.4% bình luận dùng để chấm nằm dưới một bài báo mô hình đã gặp lúc học.",
+    "**Bằng chứng mạnh nhất:** cho mô hình đọc thêm tiêu đề bài. Chia như cũ thì [[F1]] của lớp toxic tăng 0.087 (mô hình đếm từ). Thay tiêu đề bằng một mã vô nghĩa cho mỗi bài báo, điểm vẫn tăng 0.085. Chấm trên bài mới thì cả hai đều hết giúp.",
+    "**Phần yếu:** nếu mô hình chỉ đọc bình luận, điểm bị đẩy lên không nhiều: F1 lớp toxic 0.463 so với 0.407.",
+    "**Có nên chọn không:** nên, nếu cần một paper ngắn, chắc. Không nên, nếu cần ý tưởng mới hẳn."
+   ]
+  },
+  {
+   "type": "callout",
+   "kind": "analogy",
+   "title": "Analogy · The mock exam",
+   "blocks": [
+    "Một đề đọc hiểu có vài đoạn văn, mỗi đoạn mười câu hỏi. Cô giáo xáo mọi câu hỏi, đưa phần lớn cho học sinh ôn, giữ vài câu để thi thử.",
+    "Điểm thi thử rất cao. Nhưng đoạn văn nào trong bài thi cũng đã gặp lúc ôn. Muốn biết học sinh có đọc hiểu thật không, phải thi bằng **đoạn văn mới**.",
+    "Ở đây, đoạn văn là bài báo, câu hỏi là bình luận. **Chỗ ví von không khớp:** mô hình không hiểu bài báo như học sinh; nó chỉ cần nhớ bài nào có nhiều bình luận độc hại."
+   ]
+  },
+  {
+   "type": "mount",
+   "name": "index",
+   "label": "Sections by part",
+   "attrs": {
+    "style": "--k-index-reserve: 230px; --k-index-reserve-narrow: 460px"
+   }
+  },
+  {
+   "type": "part",
+   "id": "part-problem",
+   "title": "The problem",
+   "desc": "Bộ dữ liệu có gì, và nó được chia sai ở đâu.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "dataset",
+     "title": "What ViCTSD contains",
+     "toc": "Dataset",
+     "blocks": [
+      "[[ViCTSD]] có **10,000 bình luận** của người đọc trên báo VnExpress, công bố năm 2021[^victsd]. Có mười lĩnh vực như pháp luật, giải trí, sức khoẻ; mỗi lĩnh vực đúng 1,000 bình luận.",
+      "Người ta dùng nó để dạy máy hai việc: nhận ra bình luận độc hại, và nhận ra bình luận có đóng góp. Mỗi dòng có năm thông tin:",
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Comment",
+         "lời bình luận"
+        ],
+        [
+         "Toxicity",
+         "1 là độc hại: 1,101 bình luận, tức 11.0%"
+        ],
+        [
+         "Constructiveness",
+         "1 là có đóng góp: 3,596 bình luận, tức 36.0%"
+        ],
+        [
+         "Title",
+         "tiêu đề bài báo ở trên bình luận ấy"
+        ],
+        [
+         "Topic",
+         "lĩnh vực của bài báo"
+        ]
+       ]
+      },
+      "**Cột Title là chỗ đáng chú ý.** Bộ dữ liệu không có mã bài báo, nhưng gộp theo tiêu đề thì ra **825 bài**. Bài đông nhất có 144 bình luận; một nửa số bài có từ 5 bình luận trở xuống.",
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · “Toxic nghĩa là chửi bới”",
+       "blocks": [
+        "Ở bộ này, “toxic” rộng hơn thế. Lúc đầu có bốn mức, từ không độc hại tới rất độc hại. Tác giả gộp ba mức có độc hại thành một, nên lời mỉa mai hay chê gay gắt cũng mang nhãn 1. File công khai chỉ còn 0 và 1."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "labels",
+       "text": "How sure are the labels?",
+       "toc": "Label quality"
+      },
+      "Ba người cùng gán nhãn mỗi bình luận, và họ không phải lúc nào cũng đồng ý. Đo bằng [[Kappa|kappa]], mức đồng thuận là **0.587** cho toxic và **0.595** cho constructive. Số 0 là như may rủi, 1 là luôn đồng ý.",
+      "Đó là mức vừa. Chính con người còn lưỡng lự, nên đừng đợi mô hình nào đạt điểm gần 1.",
+      {
+       "type": "details",
+       "summary": "How the labels were made",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Tập huấn năm vòng, mỗi vòng 200 bình luận. Vòng đầu, kappa của toxic chỉ 0.304.",
+          "Nhãn constructive lấy theo ít nhất hai trong ba người. Nhãn toxic lấy trung bình của ba người.",
+          "Paper gốc không nói người gán có nhìn thấy tiêu đề bài báo hay không. Nếu có, chính nhãn cũng có thể nghiêng theo bài."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "split",
+     "title": "The flaw: one article on both sides",
+     "toc": "The flaw",
+     "blocks": [
+      "Muốn biết mô hình giỏi tới đâu, ta giữ lại một phần dữ liệu không cho nó học. Phần để học gọi là [[train]], phần để chấm gọi là [[test]].",
+      "Paper gốc xáo mọi bình luận rồi cắt: 70% để học, 20% để chỉnh mô hình, 10% để chấm. Phép xáo này không biết những bình luận nào chung một bài báo.",
+      "**Kết quả: 974 trong 1,000 bình luận test (97.4%) nằm dưới một bài báo đã có trong train.** Khi phần chấm dính với phần học như vậy, ta gọi là [[data-leakage|rò rỉ dữ liệu]].",
+      {
+       "type": "viz",
+       "id": "viz-split",
+       "label": "Interactive · illustrative numbers",
+       "title": "Two ways to split the same comments",
+       "goal": "Thấy vì sao chia theo bình luận làm lộ bài báo, còn chia theo bài thì không.",
+       "texts": {
+        "label": "Tám bài báo, mỗi hàng một bài, mỗi chấm một bình luận. Màu cho biết bình luận nằm ở train hay test.",
+        "comment": "Gần như bài nào có mặt ở test cũng có mặt ở train. Chỉ cần nhớ bài B và bài F nhiều toxic là thường đoán trúng, không cần đọc bình luận.",
+        "article": "Mỗi bài nằm trọn một phía. Tên bài trong test chưa từng gặp, nên nhớ bài không giúp được gì."
+       },
+       "caption": [
+        "Mỗi hàng là một bài báo, mỗi dấu là một bình luận. Bấm **Comment** và **Article** để đổi cách chia, **New split** để xáo lại. “Chỉ nhờ tên bài” nghĩa là: thấy bài ấy quá nửa toxic lúc học thì đoán toxic.",
+        "**Để ý:** hàng nào có cả hai màu là một bài bị lộ. Tám bài này là ví dụ tự đặt; chia ngẫu nhiên thì phần test khoảng 20%."
+       ],
+       "alt": "Tám bài báo tự đặt, 56 bình luận, 13 toxic; bài B có 8 trong 10 và bài F có 4 trong 5 bình luận toxic. Chia theo bình luận: hầu hết bình luận test thuộc bài đã gặp. Chia theo bài: không bình luận test nào thuộc bài đã gặp, và đoán theo tên bài không trúng câu toxic nào."
+      },
+      {
+       "type": "h3",
+       "id": "random-ok",
+       "text": "Is a random split always wrong?",
+       "toc": "When random is fine"
+      },
+      "Không. Nó đúng nếu mô hình chỉ phải lọc bình luận mới dưới **những bài báo cũ**. Nó sai khi ta nói mô hình dùng được cho **bài báo ngày mai**[^kapoor]. Báo ra bài mới mỗi ngày, nên câu hỏi thứ hai mới là câu hay gặp.",
+      {
+       "type": "details",
+       "summary": "Is this just duplicate comments?",
+       "blocks": [
+        "Không phải. Chỉ 15 trong 1,000 bình luận test trùng nguyên văn với một bình luận trong train, không tính khác biệt hoa thường và dấu câu. Chỉ xét 944 bình luận test từ 20 ký tự trở lên, số câu trùng hoặc gần giống cũng chỉ là 14.",
+        "Xoá hết các câu trùng thì chuyện chung bài báo vẫn còn nguyên."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Why not just score the 26 clean comments?",
+       "blocks": [
+        "Phần test gốc có 26 bình luận thuộc bài chưa gặp, và **không câu nào toxic**. Không có câu toxic nào thì không tính được F1 của lớp toxic. Vì vậy phải chia lại cả 10,000 bình luận."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-evidence",
+   "title": "The evidence",
+   "desc": "Vì sao chỉ cần biết bài báo đã đoán được nhãn, đo bằng gì, và kết quả ra sao.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "clusters",
+     "title": "Why knowing the article is enough to guess",
+     "toc": "Toxic clusters",
+     "blocks": [
+      "Bình luận toxic không rải đều. **591 trong 825 bài không có bình luận toxic nào. Chỉ 23 bài đã giữ một nửa số bình luận toxic.**",
+      {
+       "type": "chart",
+       "chart": "bar",
+       "title": "Articles by share of toxic comments",
+       "highlight": "0%",
+       "columns": [
+        "Toxic share",
+        "Articles"
+       ],
+       "rows": [
+        [
+         "0%",
+         137
+        ],
+        [
+         "0–5%",
+         20
+        ],
+        [
+         "5–10%",
+         27
+        ],
+        [
+         "10–20%",
+         38
+        ],
+        [
+         "20–30%",
+         15
+        ],
+        [
+         "30–50%",
+         25
+        ],
+        [
+         "50%+",
+         12
+        ]
+       ],
+       "caption": "274 bài có từ 10 bình luận trở lên. Một nửa trong số ấy không có câu toxic nào; 12 bài thì từ một nửa trở lên là toxic. Số đo trên cả 10,000 bình luận."
+      },
+      "Vậy chỉ cần nhớ “bài này nhiều toxic, bài kia không” là đoán đã khá trúng. Lĩnh vực cũng lệch như thế: pháp luật 36.6% toxic, thời sự 1.3%.",
+      {
+       "type": "h3",
+       "id": "effective-size",
+       "text": "10,000 comments, but far fewer clues",
+       "toc": "Effective sample size"
+      },
+      "Bình luận dưới cùng một bài hay giống nhãn nhau. Đọc xong vài câu, câu tiếp theo không cho biết thêm nhiều. Khi ước lượng tỉ lệ toxic, 10,000 bình luận này chỉ đáng giá khoảng **552 bình luận độc lập**.",
+      "Hệ quả: mọi [[confidence-interval|khoảng tin cậy]] trên trang này được tính bằng cách bốc lại **cả bài báo**, không bốc từng bình luận. Bốc từng bình luận thì khoảng sẽ hẹp hơn sự thật.",
+      {
+       "type": "details",
+       "summary": "ICC and design effect, with the formula",
+       "blocks": [
+        "Mức “giống nhau vì chung bài” có tên là [[ICC]]. Ở nhãn toxic nó bằng **0.279**. Xáo nhãn lung tung giữa các bài thì nó về 0.000, nên con số này không phải may rủi.",
+        "Từ ICC suy ra phương sai bị phình lên bao nhiêu lần. Hệ số ấy gọi là [[design-effect|design effect]]:",
+        {
+         "type": "formula",
+         "label": "Design effect",
+         "tex": "D = 1 + (\\bar m - 1)\\,\\rho = 1 + (37.31 - 1)\\times 0.2788 \\approx 11.1",
+         "legend": [
+          [
+           "$\\rho$",
+           "ICC"
+          ],
+          [
+           "$\\bar m$",
+           "số bình luận trung bình trong bài của một bình luận bất kỳ: 37.31, lớn hơn trung bình thường 12.1 vì bài đông được đếm nhiều lần"
+          ]
+         ],
+         "say": "Đọc thành lời: bài càng đông và bình luận cùng bài càng giống nhau thì dữ liệu càng ít thông tin."
+        },
+        "Đo thẳng trên dữ liệu thì hệ số là **18.1**, lớn hơn công thức, vì bài đông lại lệch nhiều hơn bài vắng. Trang này dùng số đo thẳng: $10{,}000 / 18.1 \\approx 552$.",
+        "Ảnh hưởng thấy ngay ở tỉ lệ toxic 11.0%. Coi bình luận là độc lập: khoảng 95% là [10.4%; 11.6%]. Tính theo bài báo: [8.4%; 13.6%]."
+       ],
+       "deep": true
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "metrics",
+     "title": "The yardstick: two scores named F1",
+     "toc": "Two F1 scores",
+     "blocks": [
+      "Chỉ 11% bình luận là toxic. Một mô hình đoán mọi câu là “không toxic” vẫn đúng 89%, dù không bắt được câu nào. Vì vậy **đừng nhìn accuracy**.",
+      "[[F1]] sửa chỗ ấy bằng hai câu hỏi. Trong các câu bị đánh dấu, bao nhiêu câu toxic thật ([[precision]])? Trong các câu toxic thật, bắt được bao nhiêu ([[recall]])? F1 chỉ cao khi cả hai cùng cao.",
+      "Nhưng có hai số cùng mang tên F1:",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "F1 of the toxic class"
+          },
+          "Chỉ tính cho câu toxic. Trả lời thẳng câu “mô hình bắt câu độc hại giỏi tới đâu”. **Trang này lấy nó làm số chính.**"
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Macro F1"
+          },
+          "Trung bình của F1 lớp toxic và F1 lớp không toxic. Các paper về ViCTSD thường báo số này. Lớp không toxic dễ đoán nên số này luôn trông đẹp hơn."
+         ]
+        }
+       ]
+      },
+      "Cùng một mô hình, cùng một lần chấm: F1 lớp toxic là **0.463**, còn macro F1 là **0.694**.",
+      {
+       "type": "viz",
+       "id": "viz-f1",
+       "label": "Interactive · illustrative numbers",
+       "title": "Same guesses, three scores",
+       "goal": "Thấy accuracy khen cả mô hình không làm gì, và macro F1 cao hơn F1 lớp toxic.",
+       "texts": {
+        "label": "100 bình luận, 11 toxic. Hình thoi là toxic thật; màu cam là bị đánh dấu toxic.",
+        "none": "Không đánh dấu câu nào: accuracy vẫn 89%, F1 lớp toxic bằng 0. Macro F1 vẫn được 0.471 nhờ lớp không toxic.",
+        "all": "Đánh dấu tất cả: bắt đủ 11 câu nhưng báo nhầm 89 câu. F1 lớp toxic được 0.198. Mô hình nào không hơn mức này thì coi như chưa học được gì.",
+        "below": "Accuracy đang thấp hơn 89% của cách không làm gì, dù mô hình có bắt được câu toxic. Đó là lý do bỏ accuracy.",
+        "above": "Accuracy vượt 89%: số câu bắt được nhiều hơn số câu báo nhầm.",
+        "same": "Accuracy bằng đúng cách không làm gì, nhưng F1 thì khác. Accuracy không phân biệt được hai mô hình ấy."
+       },
+       "caption": [
+        "Có 100 bình luận, 11 câu toxic thật, đúng tỉ lệ của ViCTSD. Kéo số câu bắt được và số câu báo nhầm. **Để ý:** hình thoi cam là bắt đúng, hình thoi xanh là bỏ sót, chấm tròn cam là báo nhầm."
+       ],
+       "alt": "Mặc định bắt được 5 trong 11 câu toxic và báo nhầm 6 câu: accuracy 88%, F1 lớp toxic 0.455, macro F1 0.694. Không đánh dấu gì: 89%, 0 và 0.471. Đánh dấu tất cả: 11%, 0.198 và 0.099."
+      },
+      {
+       "type": "details",
+       "summary": "The default setting, by hand",
+       "blocks": [
+        {
+         "type": "tabs",
+         "tabs": [
+          {
+           "label": "1 · Count",
+           "blocks": [
+            "Mô hình đánh dấu 11 câu. Trong đó 5 câu đúng, 6 câu báo nhầm. Có 11 câu toxic thật, nên bỏ sót $11 - 5 = 6$ câu.",
+            "Precision $= 5/11 = 0.455$. Recall $= 5/11 = 0.455$."
+           ]
+          },
+          {
+           "label": "2 · Toxic F1",
+           "blocks": [
+            {
+             "type": "math",
+             "tex": "F_1^{\\text{toxic}} = \\frac{2\\times 5}{2\\times 5 + 6 + 6} = \\frac{10}{22} = 0.455"
+            },
+            "Tử số đếm câu đúng hai lần. Mẫu số cộng thêm báo nhầm và bỏ sót."
+           ]
+          },
+          {
+           "label": "3 · Macro F1",
+           "blocks": [
+            {
+             "type": "math",
+             "tex": "F_1^{\\text{non-toxic}} = \\frac{2\\times 83}{2\\times 83 + 6 + 6} = 0.933,\\qquad \\text{macro} = \\frac{0.455 + 0.933}{2} = 0.694"
+            },
+            "Có 89 câu không toxic, báo nhầm 6 nên còn 83 câu đúng."
+           ]
+          },
+          {
+           "label": "4 · Accuracy",
+           "blocks": [
+            "Đúng $5 + 83 = 88$ câu trên 100. Vậy là 88%, thấp hơn 89% của cách không làm gì."
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · “Paper gốc đạt F1 59.40% cho lớp toxic”",
+       "blocks": [
+        "Tóm tắt của paper gốc dễ làm hiểu như vậy. Phần thân ghi rõ đó là **macro F1**. Để so: đoán toàn “không toxic” trên phần test ấy đã có macro F1 47.1%.",
+        "Đừng đặt 59.40% cạnh các số tự đo ở trang này: mô hình, cách huấn luyện và cách chấm đều khác. Một paper sau chạy lại chính mô hình ấy, [[PhoBERT]], trên cùng phần test và đạt 71.31%[^vihatet5]: riêng cách huấn luyện đã đổi điểm rất nhiều."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "results",
+     "title": "The result: the title helps, until the article is new",
+     "toc": "Main result",
+     "blocks": [
+      "Thí nghiệm chấm lại cả 10,000 bình luận theo hai cách, mọi thứ khác giữ như nhau:",
+      {
+       "type": "ul",
+       "items": [
+        "**Chia ngẫu nhiên:** xáo từng bình luận, như paper gốc.",
+        "**Chia theo bài:** mọi bình luận của một bài nằm trọn một phía, nên bài lúc chấm luôn là bài mới."
+       ]
+      },
+      "Mỗi cách thử ba loại đầu vào: chỉ tiêu đề, chỉ bình luận, và cả hai. Có hai loại mô hình: [[TF-IDF]] đếm từ, và [[E5]] là mô hình ngôn ngữ có sẵn, dùng nguyên, không huấn luyện thêm. Mỗi phép đo lặp lại với nhiều cách xáo: 20 cho nhãn toxic, 10 cho nhãn constructive.",
+      {
+       "type": "viz",
+       "id": "viz-results",
+       "label": "Interactive · measured data",
+       "title": "What the title adds, under each split",
+       "goal": "Thấy tiêu đề chỉ giúp khi bài báo đã gặp.",
+       "texts": {
+        "label": "Điểm của ba loại đầu vào ở hai cách chia, kèm khoảng tin cậy 95%.",
+        "toxic-f1": "Chia ngẫu nhiên thì ghép tiêu đề làm điểm tăng rõ. Chia theo bài thì hết tăng, F1 lớp toxic còn thấp hơn một chút.",
+        "toxic-macro": "Macro F1 cao hơn vì tính cả lớp không toxic, nhưng kể cùng một chuyện: tiêu đề chỉ giúp khi chia ngẫu nhiên.",
+        "toxic-auc": "Đo bằng AUC thì trên bài mới, tiêu đề gần như không đổi gì: khoảng 95% của mức thay đổi có chứa 0.",
+        "constructive-tfidf": "Với nhãn constructive, tiêu đề vẫn giúp chút ít trên bài mới, nhưng kém xa mức thấy khi chia ngẫu nhiên.",
+        "constructive-e5": "Với nhãn constructive và E5, phần giúp trên bài mới nhỏ tới mức khoảng 95% chạm 0.",
+        "error": "Không tải được số liệu của hình. Bảng trong khối gập ngay dưới có các số chính."
+       },
+       "caption": [
+        "Chấm là điểm, vạch ngang là khoảng 95%, số ở mép phải là giá trị của chấm. Nét đứt là điểm có được khi không cần mô hình. **Class F1** là F1 của lớp toxic, hoặc của lớp constructive khi đổi nhãn. [[AUC]] là xác suất mô hình xếp một câu toxic cao hơn một câu không toxic. Trục ngang đổi theo thước đo.",
+        "**Để ý:** ở hàng Title only, mô hình không nhìn một chữ nào của bình luận. Nhìn khoảng cách giữa hai chấm."
+       ],
+       "alt": "F1 lớp toxic, TF-IDF. Chỉ tiêu đề: ngẫu nhiên 0.494, theo bài 0.241. Chỉ bình luận: 0.463 và 0.407. Bình luận và tiêu đề: 0.551 và 0.381. Tiêu đề thêm được +0.087 khi chia ngẫu nhiên và −0.025 khi chia theo bài."
+      },
+      {
+       "type": "details",
+       "summary": "All six rows, with 95% intervals",
+       "blocks": [
+        {
+         "type": "table",
+         "sheet": "flow",
+         "variants": [
+          "stack"
+         ],
+         "head": [
+          "F1 of the toxic class",
+          "Random split",
+          "Split by article",
+          "Drop"
+         ],
+         "rows": [
+          [
+           "Đoán tất cả là toxic",
+           {
+            "text": "**0.198** {small|[0.160; 0.240]}",
+            "value": "0.198"
+           },
+           {
+            "text": "**0.198** {small|[0.160; 0.240]}",
+            "value": "0.198"
+           },
+           {
+            "text": "**0.000** {small|[0.000; 0.000]}",
+            "value": "0.000"
+           }
+          ],
+          {
+           "hl": true,
+           "cells": [
+            "Chỉ tiêu đề, TF-IDF",
+            {
+             "text": "**0.494** {small|[0.411; 0.565]}",
+             "value": "0.494"
+            },
+            {
+             "text": "**0.241** {small|[0.195; 0.284]}",
+             "value": "0.241"
+            },
+            {
+             "text": "**0.253** {small|[0.189; 0.315]}",
+             "value": "0.253"
+            }
+           ]
+          },
+          [
+           "Chỉ bình luận, TF-IDF",
+           {
+            "text": "**0.463** {small|[0.378; 0.536]}",
+            "value": "0.463"
+           },
+           {
+            "text": "**0.407** {small|[0.323; 0.482]}",
+            "value": "0.407"
+           },
+           {
+            "text": "**0.057** {small|[0.042; 0.070]}",
+            "value": "0.057"
+           }
+          ],
+          {
+           "hl": true,
+           "cells": [
+            "Bình luận + tiêu đề, TF-IDF",
+            {
+             "text": "**0.551** {small|[0.475; 0.613]}",
+             "value": "0.551"
+            },
+            {
+             "text": "**0.381** {small|[0.309; 0.448]}",
+             "value": "0.381"
+            },
+            {
+             "text": "**0.169** {small|[0.138; 0.202]}",
+             "value": "0.169"
+            }
+           ]
+          },
+          [
+           "Chỉ bình luận, E5",
+           {
+            "text": "**0.479** {small|[0.411; 0.541]}",
+            "value": "0.479"
+           },
+           {
+            "text": "**0.445** {small|[0.380; 0.507]}",
+            "value": "0.445"
+           },
+           {
+            "text": "**0.034** {small|[0.023; 0.045]}",
+            "value": "0.034"
+           }
+          ],
+          {
+           "hl": true,
+           "cells": [
+            "Bình luận + tiêu đề, E5",
+            {
+             "text": "**0.558** {small|[0.486; 0.618]}",
+             "value": "0.558"
+            },
+            {
+             "text": "**0.417** {small|[0.347; 0.482]}",
+             "value": "0.417"
+            },
+            {
+             "text": "**0.141** {small|[0.108; 0.174]}",
+             "value": "0.141"
+            }
+           ]
+          }
+         ],
+         "caption": "Trong ngoặc vuông là khoảng tin cậy 95%, bốc lại theo bài báo. Cột Drop tính trước khi làm tròn."
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "three-readings",
+       "text": "Three things to read from it",
+       "toc": "What it says"
+      },
+      {
+       "type": "ol",
+       "items": [
+        "**Chỉ đọc tiêu đề cũng ngang đọc bình luận.** Chia ngẫu nhiên: 0.494 và 0.463; chênh lệch chưa đủ rõ để nói bên nào hơn. Sang bài mới, chỉ đọc tiêu đề còn 0.241, gần mức 0.198 của cách đoán tất cả là toxic. Đo bằng AUC thì nó vẫn hơn đoán mò (0.660), có lẽ vì tiêu đề cho biết lĩnh vực.",
+        "**Chỉ đọc bình luận thì điểm giảm ít nhưng rõ:** giảm 0.057, khoảng 95% là [0.042; 0.070].",
+        "**Ghép cả hai: hết lợi thế.** Chia ngẫu nhiên, ghép tiêu đề đạt 0.551, cao nhất. Trên bài mới còn 0.381, không hơn 0.407 của mô hình không đọc tiêu đề."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Key finding · Why this matters",
+       "blocks": [
+        "Ai chỉ nhìn cách chia cũ sẽ kết luận “nên ghép tiêu đề vào mô hình”. Với bài báo mới, lời khuyên ấy không còn đúng. **Cách chia không chỉ làm điểm đẹp lên; nó đổi cả quyết định chọn mô hình.**"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · “Tiêu đề làm hại mô hình”",
+       "blocks": [
+        "Trên bài mới, ghép tiêu đề làm F1 lớp toxic đổi −0.025 với TF-IDF, khoảng 95% là [−0.047; −0.0003], và −0.028 với E5, khoảng [−0.049; −0.005]. Macro F1 cũng thấp hơn 0.021.",
+        "Nhưng AUC chỉ đổi −0.005, khoảng [−0.016; +0.010] có chứa 0. Một phần cái hại còn do cách ghép: nếu để mô hình tự chọn mức tin vào tiêu đề, 66 trong 100 lần học trên cách chia theo bài nó chọn bỏ hẳn tiêu đề. F1 lớp toxic khi ấy chỉ thấp hơn 0.006, gần như bằng không đọc tiêu đề. Câu nói đúng mức: **tiêu đề hết giúp**."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "dose",
+       "text": "A fairer test: change only what was seen",
+       "toc": "Dose test"
+      },
+      "Có thể cãi rằng chia theo bài khó hơn vì đề tài lạ, không phải vì hết nhớ được bài. Phép thử này giữ nguyên phần chấm và cỡ phần học, chỉ đổi một thứ: **phần học có bao nhiêu bình luận của chính bài đang chấm**.",
+      {
+       "type": "chart",
+       "chart": "line",
+       "title": "AUC as the model sees more of the same article",
+       "colors": "viz-axis c1 c2",
+       "xLabel": "Comments of the same article in train",
+       "yLabel": "AUC",
+       "columns": [
+        "Comments seen",
+        "Title only",
+        "Comment only",
+        "Comment + title"
+       ],
+       "rows": [
+        [
+         0,
+         "0.686",
+         "0.810",
+         "0.803"
+        ],
+        [
+         1,
+         "0.737",
+         "0.812",
+         "0.825"
+        ],
+        [
+         2,
+         "0.767",
+         "0.814",
+         "0.837"
+        ],
+        [
+         4,
+         "0.808",
+         "0.818",
+         "0.859"
+        ],
+        [
+         8,
+         "0.834",
+         "0.825",
+         "0.878"
+        ]
+       ],
+       "caption": "Nhãn toxic, TF-IDF, 187 bài có từ 16 bình luận. AUC 0.5 là đoán mò. Không dùng F1 vì ở đây nó phụ thuộc ngưỡng, tức mức điểm mà từ đó một câu bị đánh dấu toxic."
+      },
+      "Gặp trước 8 bình luận cùng bài, mô hình có tiêu đề tăng **0.075** AUC. Mô hình chỉ đọc bình luận tăng **0.015**. Mọi thứ khác đứng yên, nên phần tăng đến từ việc đã gặp bài. Với mô hình chỉ đọc bình luận, một phần mức giảm khi chia theo bài có thể do đề tài lạ.",
+      {
+       "type": "details",
+       "summary": "The other label: constructive",
+       "blocks": [
+        "Hướng giống nhưng nhẹ hơn. F1 của lớp constructive, TF-IDF: chỉ bình luận giảm từ 0.746 xuống 0.728; ghép tiêu đề giảm từ 0.809 xuống 0.738.",
+        "Khác một điểm: trên bài mới, tiêu đề vẫn giúp chút ít, +0.011 với khoảng [0.002; 0.020]. Vậy tiêu đề không phải lúc nào cũng vô ích."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Why repeat the split 20 times?",
+       "blocks": [
+        "Vì một lần chia rất may rủi. Với mô hình chỉ đọc bình luận, chia theo bài cho F1 lớp toxic từ 0.272 tới 0.564 tuỳ lần. Chỉ chia một lần thì có khoảng 18% khả năng kết luận ngược."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "learns",
+     "title": "Does the model learn toxicity or the article?",
+     "toc": "Toxicity or article?",
+     "blocks": [
+      "**Cả hai.** Mỗi vế có một bằng chứng riêng.",
+      "**Nó nhớ bài báo.** Thử một “mô hình” không đọc chữ nào: chỉ có một bảng ghi tỉ lệ toxic của từng bài trong phần học. Chia ngẫu nhiên, bảng ấy đạt F1 lớp toxic **0.494**, bằng đúng mô hình đọc tiêu đề. Vậy khi bài đã gặp, tiêu đề chủ yếu đóng vai **tên bài**, không phải nội dung.",
+      "**Thử thẳng: bỏ hết chữ của tiêu đề.** Thay mỗi tiêu đề bằng một mã riêng vô nghĩa rồi ghép với bình luận. Chia ngẫu nhiên, mã vô nghĩa đạt F1 lớp toxic **0.549**; tiêu đề thật đạt **0.551**. Phần lợi của tiêu đề gần như trọn vẹn đến từ việc nhận ra bài. Trên bài mới, mã vô nghĩa cũng hết giúp như tiêu đề: 0.384 so với 0.381.",
+      "**Nó cũng nhận ra lời lẽ độc hại.** Chỉ so hai bình luận **dưới cùng một bài**. Biết tên bài lúc này vô dụng, vì cả hai chung bài. Muốn xếp đúng thì phải đọc chữ.",
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "AUC inside one article",
+        "Random split",
+        "Split by article"
+       ],
+       "rows": [
+        [
+         "Không đọc bình luận",
+         {
+          "text": "0.500",
+          "value": "0.500"
+         },
+         {
+          "text": "0.500",
+          "value": "0.500"
+         }
+        ],
+        [
+         "Chỉ bình luận, TF-IDF",
+         {
+          "text": "**0.734** {small|[0.701; 0.765]}",
+          "value": "0.734"
+         },
+         {
+          "text": "**0.706** {small|[0.677; 0.734]}",
+          "value": "0.706"
+         }
+        ],
+        [
+         "Bình luận + tiêu đề, TF-IDF",
+         {
+          "text": "**0.734** {small|[0.700; 0.766]}",
+          "value": "0.734"
+         },
+         {
+          "text": "**0.709** {small|[0.680; 0.736]}",
+          "value": "0.709"
+         }
+        ],
+        [
+         "Chỉ bình luận, E5",
+         {
+          "text": "**0.749** {small|[0.720; 0.775]}",
+          "value": "0.749"
+         },
+         {
+          "text": "**0.741** {small|[0.717; 0.766]}",
+          "value": "0.741"
+         }
+        ],
+        [
+         "Bình luận + tiêu đề, E5",
+         {
+          "text": "**0.758** {small|[0.728; 0.783]}",
+          "value": "0.758"
+         },
+         {
+          "text": "**0.752** {small|[0.727; 0.777]}",
+          "value": "0.752"
+         }
+        ]
+       ],
+       "caption": "Nhãn toxic. Trong ngoặc vuông là khoảng tin cậy 95%. 0.5 là đoán mò."
+      },
+      "Trên bài mới, mô hình đếm từ đạt **0.706**: lấy một câu toxic và một câu không toxic của cùng một bài, khoảng 7 trong 10 lần nó xếp đúng. Đoán mò thì đúng 5 trong 10 lần.",
+      "Vậy điểm của cách chia cũ gồm hai phần. Phần nhờ đọc bình luận vẫn còn khi gặp bài mới; phần nhờ nhớ bài thì mất.",
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Still tangled together",
+       "blocks": [
+        "“Nhớ bài” gộp nhiều thứ: tỉ lệ toxic riêng của bài, đề tài, tên riêng trong bài, và thói quen của người gán nhãn khi gặp bài ấy. Các phép đo này chưa tách được chúng. Tách được là phần đáng giá nhất của paper."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-paper",
+   "title": "The paper",
+   "desc": "Người khác đã làm gì, phản biện sẽ hỏi gì, và còn phải làm gì.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "prior-work",
+     "title": "What others did, and what is still open",
+     "toc": "Prior work",
+     "blocks": [
+      "Rò rỉ theo nhóm là ý đã cũ. Cái chưa thấy là số đo cho trường hợp này.",
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Work",
+        "What it showed",
+        "Why it is not this paper"
+       ],
+       "rows": [
+        [
+         "**Rò rỉ trong nghiên cứu dùng máy học**, 2023[^kapoor]",
+         "Khảo sát 17 lĩnh vực, 294 paper bị ảnh hưởng. Mẫu cùng nhóm ở train và test là một loại rò rỉ được gọi tên",
+         "Khung chung, không đo bộ này"
+        ],
+        [
+         "**Chia theo người viết**, 2019[^geva]",
+         "Tách người viết ở train và test: một bộ giảm tới 23 điểm accuracy; khoảng nửa số trường hợp không giảm",
+         "Nhóm là người viết, không phải bài báo"
+        ],
+        [
+         "**Phát hiện tin đồn**, 2023[^rumor]",
+         "Chia ngẫu nhiên làm trùng chủ đề và đẩy điểm lên",
+         "Nhiệm vụ khác"
+        ],
+        [
+         "**Fifty Tokens of Signal**, 2026[^fifty]",
+         "Năm bộ tiếng Anh: câu gần trùng tới 9.8% mà macro F1 hầu như không đổi. Đây là **bằng chứng ngược**, phải trích",
+         "Đo câu trùng, không đo trùng bài"
+        ],
+        [
+         "**VTSB**, 2026[^vtsb]",
+         "Đã kiểm câu trùng nguyên văn trên chính ViCTSD: chỉ 10 trong 1,000 câu test",
+         "Bỏ cột tiêu đề, không xét bài báo"
+        ],
+        [
+         "**Label-Focused Tuning**, 2026[^lft]",
+         "Ghép tiêu đề vào bình luận và đạt điểm toxic thuộc nhóm cao nhất trên cách chia gốc",
+         "Chưa chấm trên bài mới. Điểm ấy **có thể** hưởng lợi từ trùng bài; chưa thấy ai đo"
+        ]
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "claims",
+       "text": "What the paper may and may not say",
+       "toc": "Claims"
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "kind": "good",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Safe to say"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "“Chúng tôi **chưa tìm thấy** paper nào chấm ViCTSD theo cách chia theo bài báo.” Đã tìm trên OpenAlex, Semantic Scholar và arXiv; vài paper trả phí chưa đọc được toàn văn[^plos][^rift].",
+            "“Với các mô hình đã thử, ghép tiêu đề giúp ở cách chia cũ và hết giúp ở bài mới.”",
+            "“Chúng tôi công bố cách chia mới để người sau dùng.”"
+           ]
+          }
+         ]
+        },
+        {
+         "kind": "bad",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Do not say"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "“Lần đầu kiểm rò rỉ ViCTSD.” VTSB đã kiểm câu trùng.",
+            "“Lần đầu nghiên cứu [[shortcut-learning|học tắt]] ở bình luận độc hại tiếng Việt.” Đã có một paper năm 2026[^plos].",
+            "“Điểm của paper gốc bị thổi phồng chừng này.” Chưa thấy ai chạy lại đúng mô hình ấy trên bài mới.",
+            "“[[PhoBERT]] cũng bị.” Chưa đo."
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "objections",
+     "title": "What reviewers will ask",
+     "toc": "Objections",
+     "blocks": [
+      "Bốn câu dễ gặp nhất.",
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Question",
+        "Answer"
+       ],
+       "rows": [
+        [
+         "**Rò rỉ theo nhóm ai cũng biết. Mới ở đâu?**",
+         "Đồng ý là ý cũ. Phần mới là số đo trên một bộ đang được dùng, một cái bẫy cụ thể (ghép tiêu đề), và một cách chia dùng lại được."
+        ],
+        [
+         "**Giảm có 0.057, đáng gì?**",
+         "Với mô hình chỉ đọc bình luận thì đúng là ít, và paper nói thẳng như vậy. Khi ghép tiêu đề, F1 lớp toxic giảm 0.169, và lợi thế của việc ghép tiêu đề mất hẳn."
+        ],
+        [
+         "**Chia theo bài khó hơn vì đề tài lạ, đâu phải rò rỉ?**",
+         "Ở [phép thử liều lượng](#dose), chỉ thêm bình luận cùng bài mà điểm vẫn tăng: rõ khi có tiêu đề (+0.075 AUC), ít khi chỉ có bình luận (+0.015). Vậy với mô hình chỉ đọc bình luận, đề tài lạ có thể góp một phần."
+        ],
+        [
+         "**Tiêu đề là ngữ cảnh hợp lệ, sao gọi là học tắt?**",
+         "Hợp lệ. Nếu nó giúp nhờ nội dung thì phải còn giúp trên bài mới. Ở nhãn toxic, nó không còn giúp."
+        ]
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "limits",
+       "text": "Real limits",
+       "toc": "Limits"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Một bộ dữ liệu, một tờ báo.** Báo khác có thể cho số khác.",
+        "**Bài lạ, chưa phải bài tương lai.** Dữ liệu không có ngày đăng nên không chia theo thời gian được. Bài báo của năm sau có thể còn khó hơn.",
+        "**Chỉ thử mô hình đơn giản, chưa đo [[PhoBERT]].** Hai bản chính thức trên Hugging Face bắt đăng nhập và đồng ý điều kiện trước khi tải; máy chạy thí nghiệm này không có tài khoản. E5 không thay được: nó là mô hình khác và không được huấn luyện thêm.",
+        "**Khoảng tin cậy có thể hơi hẹp.** Nó bốc lại bài báo lúc chấm, không huấn luyện lại mô hình.",
+        "**Bài báo nhận ra qua tiêu đề.** Hai bài khác nhau mà trùng tiêu đề thì không tách được."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "paper",
+     "title": "Turning it into a paper",
+     "toc": "The paper",
+     "blocks": [
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Research question",
+       "blocks": [
+        "Khi chấm trên bài báo chưa gặp, điểm nhận ra bình luận độc hại của ViCTSD giảm bao nhiêu, và ghép tiêu đề còn giúp không?"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "missing",
+       "text": "Experiments still missing",
+       "toc": "Missing experiments"
+      },
+      {
+       "type": "ol",
+       "items": [
+        "**[[fine-tuning|Tinh chỉnh]] PhoBERT.** Hai cách chia, có và không có tiêu đề, năm phần, ít nhất ba [[seed]]: 60 lần huấn luyện. Thiếu phần này thì phản biện gần như chắc chắn hỏi. Thử thêm một bản thay tiêu đề bằng mã vô nghĩa, để biết PhoBERT dùng nội dung hay chỉ dùng tên bài.",
+        "**Chấm lại cách ghép tiêu đề** của Label-Focused Tuning trên bài mới. Đây là phép thử thẳng nhất cho “điểm cao nhờ gặp bài”.",
+        "**Bộ thứ hai,** để biết chuyện này có riêng ViCTSD không. Chưa có bộ nào chắc dùng được."
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Second dataset",
+        "What it has",
+        "Problem"
+       ],
+       "rows": [
+        [
+         "**One Million Posts**, tiếng Đức[^omp]",
+         "Bình luận báo, có mã bài báo. Nhãn gần “toxic” nhất: 3,599 câu, 303 câu dương",
+         "Chỉ 10 bài có từ 10 câu có nhãn. Đủ để thử hướng, quá ít để kết luận"
+        ],
+        [
+         "**Civil Comments**, tiếng Anh[^civil]",
+         "Khoảng 1.8 triệu bình luận báo, có mã bài báo, có điểm toxic",
+         "Phải tải tay từ Kaggle. Chưa đếm có bao nhiêu bài đủ đông"
+        ]
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "plan",
+       "text": "A six-week plan",
+       "toc": "Plan"
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Week",
+        "Work",
+        "Go on when"
+       ],
+       "rows": [
+        [
+         "**1**",
+         "Khoá cách chia theo bài, ghi ra file. Đăng nhập, tải PhoBERT, chạy thử một phần",
+         "PhoBERT chạy được và, ở chia ngẫu nhiên, F1 lớp toxic ít nhất ngang mô hình đếm từ (khoảng 0.46)"
+        ],
+        [
+         "**2**",
+         "Chạy đủ 60 lần PhoBERT",
+         "Có hiệu của tiêu đề ở cả hai cách chia, kèm khoảng 95%"
+        ],
+        [
+         "**3**",
+         "Chấm lại cách ghép tiêu đề; thử PhoBERT với mã vô nghĩa thay tiêu đề",
+         "Biết phần tăng là do tên bài hay nội dung"
+        ],
+        [
+         "**4**",
+         "Viết paper ngắn, chỉ ViCTSD",
+         "Có bản nháp đủ để nộp trong nước"
+        ],
+        [
+         "**5**",
+         "Đếm số bài có từ 10 câu có nhãn ở Civil Comments; đủ thì lặp lại thí nghiệm",
+         "Khoảng 95% đủ hẹp để nói chuyện này có lặp lại hay không"
+        ],
+        [
+         "**6**",
+         "Thêm bộ thứ hai nếu có, viết lại, dọn mã và file chia để công bố",
+         "Người khác chạy lại ra cùng số"
+        ]
+       ],
+       "caption": "Ước lượng cho một người làm bán thời gian, có một GPU để thuê hoặc mượn."
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · If PhoBERT disagrees",
+       "blocks": [
+        "Nếu với PhoBERT tiêu đề vẫn giúp trên bài mới, đừng giấu. Paper đổi thành: mô hình yếu nhớ tên bài, mô hình mạnh dùng được nội dung. Vẫn viết được, nhưng yếu hơn hẳn."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "venues",
+       "text": "Where to submit",
+       "toc": "Venues"
+      },
+      {
+       "type": "table",
+       "sheet": "flow",
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Venue",
+        "Why it fits"
+       ],
+       "rows": [
+        [
+         "**WOAH**, workshop quốc tế về ngôn ngữ độc hại",
+         "Hợp đề tài nhất; năm 2026 đã nhận một paper kiểm lại bộ dữ liệu cùng loại[^fifty]"
+        ],
+        [
+         "**PACLIC**, hội nghị quốc tế về ngôn ngữ và tính toán",
+         "Từng nhận một paper so mô hình trên các bộ tiếng Việt, có dùng ViCTSD[^smtce]"
+        ],
+        [
+         "**FAIR**, hội nghị trong nước",
+         "Năm 2026 đăng một paper chạy PhoBERT trên chính ViCTSD[^rift]"
+        ],
+        [
+         "**MAPR**, **SoICT**, hội nghị tổ chức ở Việt Nam",
+         "Từng đăng paper về bình luận thù ghét, lời lăng mạ tiếng Việt[^mapr][^soict]"
+        ]
+       ],
+       "caption": "Chưa tra được hạn nộp 2027 của các nơi này. Xem trang chính thức trước khi chốt lịch."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-decision",
+   "title": "The decision",
+   "desc": "Có nên chọn không, và tự kiểm lại.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "verdict",
+     "title": "Should you pick it?",
+     "toc": "Verdict",
+     "blocks": [
+      "**Nên, nếu mục tiêu là một paper ngắn, chắc, nộp trong nước hoặc workshop. Không nên, nếu cần phần toán mới hoặc nhắm hội nghị lớn.**",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "kind": "good",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Strong points"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Lỗi có thật, kiểm lại được trong vài phút từ file công khai.",
+            "Câu chuyện tiêu đề rõ, dễ kể, đổi được một quyết định thực tế.",
+            "Dữ liệu nhỏ, tải thẳng; mô hình đếm từ chạy trên laptop."
+           ]
+          }
+         ]
+        },
+        {
+         "kind": "bad",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Weak points"
+          },
+          {
+           "type": "ul",
+           "items": [
+            "Ý cũ, đóng góp chính là phép đo; chưa có PhoBERT và chưa chắc có bộ thứ hai.",
+            "Ai đọc cột Title cũng thấy lỗi này, nên có thể bị làm trước."
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "**Để tuần đầu quyết định.** Hết tuần một mà PhoBERT vẫn chưa bằng mô hình đếm từ thì paper chỉ còn mô hình đơn giản, khó thuyết phục. Khi ấy nên đổi sang [đề tài khác](paper-topics.html#picks).",
+      {
+       "type": "h3",
+       "id": "retell",
+       "text": "Tell it in one minute",
+       "toc": "One-minute version"
+      },
+      {
+       "type": "ol",
+       "items": [
+        "ViCTSD là 10,000 bình luận báo tiếng Việt, dùng để dạy máy nhận ra câu độc hại.",
+        "Các bình luận ấy chỉ đến từ 825 bài báo, và câu độc hại dồn vào một số ít bài.",
+        "Bộ dữ liệu được chia ngẫu nhiên theo bình luận, nên 97.4% bình luận test thuộc bài đã gặp lúc học.",
+        "Chia như thế thì ghép tiêu đề làm F1 lớp toxic tăng 0.087; một mã vô nghĩa thay tiêu đề cũng tăng gần y hệt. Chấm trên bài mới, cả hai hết giúp.",
+        "Mô hình vẫn đọc được lời độc hại, nhưng một phần điểm là nhờ nhớ bài.",
+        "Paper đề nghị chấm theo bài báo, công bố cách chia mới, và kiểm lại với PhoBERT."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "quiz",
+     "title": "Self-check",
+     "toc": "Self-check",
+     "blocks": [
+      {
+       "type": "quiz",
+       "q": "1. Vì sao 97.4% là vấn đề, dù gần như không có bình luận nào trùng nguyên văn?",
+       "options": [
+        "Vì mô hình đã thuộc lòng các câu trong test",
+        "Vì chỉ cần biết bài báo là đoán đã khá trúng",
+        "Vì phần test quá nhỏ",
+        "Vì nhãn toxic bị gán sai"
+       ],
+       "correct": 1,
+       "explain": "Câu toxic dồn vào ít bài, nên nhớ bài nào nhiều toxic là đoán khá trúng. Thuộc lòng câu thì cần câu trùng, mà chỉ có 15 câu trùng trong 1,000. Cỡ test và chất lượng nhãn là chuyện khác."
+      },
+      {
+       "type": "quiz",
+       "q": "2. Một paper ghi “F1 0.70” cho nhãn toxic của ViCTSD. Nên hỏi gì trước tiên?",
+       "options": [
+        "Mô hình có bao nhiêu tham số?",
+        "Accuracy là bao nhiêu?",
+        "Đó là F1 của lớp toxic hay macro F1?",
+        "Paper đăng ở đâu?"
+       ],
+       "correct": 2,
+       "explain": "Hai số ấy chênh nhau rất xa: cùng một mô hình ở trang này có F1 lớp toxic 0.463 và macro F1 0.694. Accuracy không giúp, vì không làm gì cũng được 89%."
+      },
+      {
+       "type": "quiz",
+       "q": "3. Câu nào được phép viết trong paper?",
+       "options": [
+        "“Lần đầu phát hiện rò rỉ trong ViCTSD”",
+        "“Điểm PhoBERT của paper gốc bị thổi phồng 0.057”",
+        "“Tiêu đề làm hại mô hình trên bài mới”",
+        "“Với mô hình đã thử, tiêu đề hết giúp trên bài mới”"
+       ],
+       "correct": 3,
+       "explain": "VTSB đã kiểm câu trùng trên bộ này. PhoBERT chưa đo, và 0.057 là của mô hình đếm từ. “Làm hại” thì quá mức: F1 có thấp hơn, nhưng AUC gần như không đổi."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "sources",
+     "title": "Sources",
+     "toc": "Sources",
+     "blocks": [
+      {
+       "type": "details",
+       "summary": "How the numbers on this page were made",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "Dữ liệu: file công khai của [ViCTSD trên Hugging Face](https://huggingface.co/datasets/tarudesu/ViCTSD), gộp ba phần thành 10,000 dòng.",
+          "[[cross-validation|Chấm chéo]] năm phần, 20 cách xáo cho nhãn toxic, 10 cho constructive. Hai cách chia có cùng cỡ từng phần và cùng số câu toxic từng phần.",
+          "Mô hình: TF-IDF hoặc vector của `multilingual-e5-base` để nguyên, rồi hồi quy logistic. Tham số và ngưỡng chỉ chọn trong phần học.",
+          "Khoảng 95%: [[bootstrap]] 1,000 lần, mỗi lần bốc lại 825 bài báo."
+         ]
+        }
+       ]
+      },
+      "Nguồn ghi “đọc qua tóm tắt” thì cần đọc toàn văn trước khi trích vào paper.",
+      {
+       "type": "refs",
+       "items": [
+        [
+         "victsd",
+         "{en|[Constructive and Toxic Speech Detection for Open-domain Social Media Comments in Vietnamese](https://arxiv.org/abs/2103.10069)} (2021). Paper gốc của bộ dữ liệu."
+        ],
+        [
+         "kapoor",
+         "{en|[Leakage and the reproducibility crisis in machine-learning-based science](https://doi.org/10.1016/j.patter.2023.100804)} (2023). {en|Patterns}."
+        ],
+        [
+         "geva",
+         "{en|[Are We Modeling the Task or the Annotator?](https://arxiv.org/abs/1908.07898)} (2019)."
+        ],
+        [
+         "rumor",
+         "{en|[It’s about Time: Rethinking Evaluation on Rumor Detection Benchmarks using Chronological Splits](https://doi.org/10.18653/v1/2023.findings-eacl.55)} (2023). {en|Findings of EACL}. Đọc qua tóm tắt."
+        ],
+        [
+         "fifty",
+         "{en|[Fifty Tokens of Signal: A Cross-Dataset Audit of Overlap, Shortcuts, and Label Divergence in Online-Abuse Benchmarks](https://doi.org/10.18653/2026.woah-1.27)} (2026). WOAH. Đọc qua tóm tắt."
+        ],
+        [
+         "vihatet5",
+         "{en|[ViHateT5: Enhancing Hate Speech Detection in Vietnamese With A Unified Text-to-Text Transformer Model](https://arxiv.org/abs/2405.14141)} (2024)."
+        ],
+        [
+         "civil",
+         "{en|[Jigsaw Unintended Bias in Toxicity Classification](https://huggingface.co/datasets/google/jigsaw_unintended_bias)}. Trang mô tả dữ liệu."
+        ],
+        [
+         "vtsb",
+         "{en|[VTSB: A benchmark-ready Vietnamese toxic speech dataset](https://doi.org/10.5281/zenodo.21876685)} (2026). Số 10 trong 1,000 đếm từ file đi kèm."
+        ],
+        [
+         "lft",
+         "{en|[Label-Focused Tuning Pipeline](https://doi.org/10.5281/zenodo.21348517)} (2026). Việc ghép tiêu đề thấy ở file dự đoán đi kèm."
+        ],
+        [
+         "plos",
+         "{en|[Mitigating regional bias in Vietnamese hate speech detection via contrastive learning with adversarial fairness](https://doi.org/10.1371/journal.pone.0363138)} (2026). {en|PLOS One}. Đọc qua tóm tắt."
+        ],
+        [
+         "omp",
+         "{en|[One Million Posts: A Data Set of German Online Discussions](https://doi.org/10.1145/3077136.3080711)} (2017). Đọc qua tóm tắt; số câu, số bài đếm từ dữ liệu: [Hugging Face](https://huggingface.co/datasets/OFAI/omp), CC BY-NC-SA 4.0."
+        ],
+        [
+         "smtce",
+         "{en|[SMTCE: A Social Media Text Classification Evaluation Benchmark and BERTology Models for Vietnamese](https://arxiv.org/abs/2209.10482)} (2022). PACLIC."
+        ],
+        [
+         "rift",
+         "{en|[RIFT-PhoBERT: A Controlled Study of Imbalance-Aware and Adversarial Fine-Tuning for Vietnamese Toxic Text Detection](https://doi.org/10.1109/fair71071.2026.11826155)} (2026). FAIR. Đọc qua tóm tắt."
+        ],
+        [
+         "mapr",
+         "{en|[ViCorpReviews: A Benchmark Dataset for Multi-Dimensional Sentiment and Hate Speech Detection in Vietnamese Workplace Context](https://doi.org/10.1109/mapr72750.2026.11685810)} (2026). MAPR. Đọc qua tóm tắt."
+        ],
+        [
+         "soict",
+         "{en|[Abusive Span Detection for Vietnamese Narrative Texts](https://doi.org/10.1145/3628797.3628921)} (2023). SoICT. Đọc qua tóm tắt."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -191,6 +191,17 @@ window.HUB = {
     },
     {
       section: 'master-thesis',
+      href: 'pages/victsd-leakage.html',
+      key: 'k',
+      kind: 'Report',
+      title: 'ViCTSD Leakage',
+      hint: 'Đề tài kể từ đầu',
+      desc: 'Giải thích trọn một đề tài paper: bộ bình luận tiếng Việt ViCTSD để cùng một bài báo ở cả phần học lẫn phần chấm. Có số đo, hình kéo thử, kế hoạch và có nên chọn không.',
+      tags: ['Papers', 'Data leakage', 'NLP'],
+      keywords: 'đề tài bài báo paper ViCTSD VnExpress bình luận độc hại toxic constructive rò rỉ dữ liệu chia theo bài báo group split tiêu đề macro F1 AUC ICC PhoBERT E5 TF-IDF phản biện kế hoạch One Million Posts'
+    },
+    {
+      section: 'master-thesis',
       href: 'masters-degree/research-proposal-project/research-proposal-project.html',
       key: 'r',
       kind: 'Guide',

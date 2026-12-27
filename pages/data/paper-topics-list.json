@@ -1186,11 +1186,11 @@
    "skills": [
     "ml"
    ],
-   "question": "So chia ngẫu nhiên hiện tại với chia theo bài báo (bài test chưa từng gặp). Đo F1 của baseline và PhoBERT, và của mô hình chỉ nhìn tiêu đề.",
-   "why": "Bình luận dưới cùng một bài báo thường giống nhau về giọng. Bộ ViCTSD chia ngẫu nhiên theo bình luận, nên gần như bài báo nào ở phần kiểm tra cũng đã gặp lúc học. Điểm in ra vì thế cao hơn điểm trên bài báo mới.",
+   "question": "So chia ngẫu nhiên hiện tại với chia theo bài báo (bài test chưa từng gặp). Đo macro F1 của baseline và PhoBERT, và của mô hình chỉ nhìn tiêu đề.",
+   "why": "Bình luận dưới cùng một bài báo thường giống nhau về giọng. Bộ ViCTSD chia ngẫu nhiên theo bình luận, nên gần như bài báo nào ở phần kiểm tra cũng đã gặp lúc học. Với hai loại mô hình đã thử, chấm kiểu ấy cho điểm cao hơn chấm trên bài báo mới.",
    "gap": "Chưa thấy bài nào chấm ViCTSD theo cách chia theo bài báo. Đây là rò rỉ theo nhóm, chưa phải trùng câu.",
-   "risk": "Mức giảm chỉ 0.03 nên phải kèm khoảng tin cậy tính theo bài báo. Chỉ một bộ dữ liệu, và chuyện rò rỉ theo nhóm đã biết từ lâu. Đo bằng AUC thì tiêu đề không hại rõ, phải báo cả hai thước đo. Mạnh hơn nếu thêm 2–3 bộ bình luận báo tiếng khác.",
-   "ev": "97.4% bình luận kiểm tra thuộc bài báo đã có trong phần học. 10,000 bình luận chỉ đến từ 825 bài. Với mô hình đếm từ đơn giản, F1 giảm từ 0.694 xuống 0.663 khi chia theo bài. Thêm tiêu đề vào: chia ngẫu nhiên thì tăng lên 0.735, chia theo bài thì tụt còn 0.646.",
+   "risk": "Macro F1 chỉ giảm 0.036 nên phải kèm khoảng tin cậy tính theo bài báo. Chỉ một bộ dữ liệu, và chuyện rò rỉ theo nhóm đã biết từ lâu. Đo bằng AUC thì tiêu đề không hại rõ, phải báo cả hai thước đo. Mạnh hơn nếu thêm 2–3 bộ bình luận báo tiếng khác.",
+   "ev": "97.4% bình luận kiểm tra thuộc bài báo đã có trong phần học. 10,000 bình luận chỉ đến từ 825 bài. Với mô hình đếm từ đơn giản, macro F1 giảm từ 0.694 xuống 0.658 khi chia theo bài. Thêm tiêu đề vào: chia ngẫu nhiên thì tăng lên 0.742, chia theo bài thì chỉ còn 0.637.",
    "reviews": {
     "critic": {
      "s": 3,
