@@ -10,6 +10,7 @@ import os
 import random
 import subprocess
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -79,6 +80,24 @@ def score(state):
     return total
 
 
+def full_faces(state):
+    """Số mặt có 8 ô ngoài cùng một số. Ô giữa bỏ ra ngoài."""
+    return sum(len(set(state[f * 9:f * 9 + 4] + state[f * 9 + 5:f * 9 + 9])) == 1 for f in range(6))
+
+
+def best_end(state, last, left):
+    """(điểm cuối cao nhất, −số nước) khi còn `left` nước nữa; không xoay ngược nước ngay trước; full thì dừng."""
+    if left == 0 or full_faces(state) == 6:
+        return score(state), 0
+    ends = (best_end(move(state, MOVES[m]), m, left - 1) for m in ORDER if m != undo(last))
+    points, used = max(ends)
+    return points, used - 1
+
+
+def undo(m):
+    return None if m is None else m if m.endswith('2') else m[0] if m.endswith("'") else m + "'"
+
+
 def node(code, data=None):
     files = ''.join(f"require({json.dumps(str(HERE.parent / 'js' / ('rubik-playground-' + n + '.js')))});" for n in ('engine', 'scoring', 'decision', 'experiment'))
     out = subprocess.run(['node', '-e', files + 'const L=globalThis.RubikLab,E=L.engine,I=JSON.parse(require("fs").readFileSync(0));' + code], input=json.dumps(data), capture_output=True, text=True)
@@ -97,31 +116,42 @@ for name in ORDER:
 rnd = random.Random(20)
 SOLVED = [i // 9 + 1 for i in range(54)]
 seqs = [[rnd.choice(ORDER) for _ in range(rnd.randint(1, 40))] for _ in range(500)]
-got = node('const s=L.scoring.create({});console.log(JSON.stringify(I.map(q=>{const x=E.applyAll(E.solved(),q);return [Array.from(x),s.total(x),E.solvedFaces(x)]})))', seqs)
+got = node('const s=L.scoring.create({});console.log(JSON.stringify(I.map(q=>{const x=E.applyAll(E.solved(),q);return [Array.from(x),s.total(x),E.fullFaces(x)]})))', seqs)
 for q, (state, points, faces) in zip(seqs, got):
     mine = SOLVED
     for m in q:
         mine = move(mine, MOVES[m])
     check(state == mine, 'trạng thái sau ' + ' '.join(q))
     check(points == score(mine), 'điểm sau ' + ' '.join(q))
-    check(faces == sum(len(set(mine[f * 9:f * 9 + 9])) == 1 for f in range(6)), 'số mặt xong sau ' + ' '.join(q))
+    check(faces == full_faces(mine), 'số mặt full sau ' + ' '.join(q))
 
-# 1c. Đường đi của thuật toán, phá hoà theo thứ tự cố định
-runs = node('''console.log(JSON.stringify(I.map(seed=>{const x=new L.Experiment({tie:"first"});x.shuffle(seed,25);for(let i=0;i<150&&x.step();i++);
-return {shuffle:x.last.moves,moves:x.entries.slice(1).map(e=>e.move),scores:x.entries.map(e=>e.score)}})))''', list(range(25)))
-for i, run in enumerate(runs):
-    state = SOLVED
-    for m in run['shuffle']:
+# 1c. Đường đi của thuật toán, phá hoà theo thứ tự cố định. Nhìn trước 3 nước chậm ở bản Python thẳng này nên chỉ đi ít bước; chạy song song theo seed.
+def trajectory(job):
+    depth, steps, shuffle = job
+    state, last, moves, scores = SOLVED, None, [], []
+    for m in shuffle:
         state = move(state, MOVES[m])
-    moves, scores = [], [score(state)]
-    while len(moves) < 150 and state != SOLVED:
-        after = [(score(move(state, MOVES[m])), m) for m in ORDER]
-        top = max(s for s, _ in after)
-        pick = next(m for s, m in after if s == top)
-        state = move(state, MOVES[pick])
+    scores.append(score(state))
+    while len(moves) < steps and full_faces(state) < 6:
+        pick, top = None, None
+        for m in ORDER:
+            if m == undo(last):
+                continue
+            end = best_end(move(state, MOVES[m]), m, depth - 1)
+            if top is None or end > top:
+                pick, top = m, end
+        state, last = move(state, MOVES[pick]), pick
         moves.append(pick)
-        scores.append(top)
-    check(run['moves'] == moves and run['scores'] == scores, f'đường đi của seed {i}')
+        scores.append(score(state))
+    return moves, scores
+
+
+jobs = [(1, 100, 25, s) for s in range(20)] + [(2, 12, 25, s) for s in range(8)] + [(3, 3, 25, s) for s in range(4)] + [(3, 6, 4, s) for s in range(4)]
+runs = node('''console.log(JSON.stringify(I.map(([depth,steps,n,seed])=>{const x=new L.Experiment({tie:"first",depth});x.shuffle(seed,n);for(let i=0;i<steps&&x.step();i++);
+return {shuffle:x.last.moves,moves:x.entries.slice(1).map(e=>e.move),scores:x.entries.map(e=>e.score)}})))''', jobs)
+with ProcessPoolExecutor() as pool:
+    for job, run, mine in zip(jobs, runs, pool.map(trajectory, [(d, n, r['shuffle']) for (d, n, _, _), r in zip(jobs, runs)])):
+        check((run['moves'], run['scores']) == mine, f'đường đi (nhìn trước, số bước, bước xáo, seed) = {job}')
 
 print(f'đối chiếu độc lập: {count - len(errors)}/{count} mục khớp')
 for e in errors[:20]:

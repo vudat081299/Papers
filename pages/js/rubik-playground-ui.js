@@ -21,7 +21,7 @@
   E.FACES.forEach(function (f, i) {
     var box = h('div', { class: 'rk-face__grid', role: 'img' });
     for (var k = 0; k < 9; k++) { var c = h('span', { class: 'rk-cell' + (k === 4 ? ' rk-cell--center' : '') }); cells.push(c); box.appendChild(c); }
-    var score = h('output'), state = h('span'), face = h('div', { class: 'rk-face', 'data-face': f.id }, [box, h('div', { class: 'rk-face__info', lang: 'en' }, [h('span', null, [h('b', null, f.id), ' ' + f.name]), score, state])]);
+    var score = h('output'), state = h('span'), face = h('div', { class: 'rk-face', 'data-face': f.id }, [box, h('div', { class: 'rk-face__info', lang: 'en' }, [h('span', null, [h('b', null, String(i + 1)), ' ' + f.id + ' · ' + f.name]), score, state])]);
     faces.push({ el: face, box: box, score: score, state: state }); grid.appendChild(face);
   });
   var status = h('div', { class: 'rk-status', lang: 'en' }), note = h('div', { class: 'rk-note', lang: 'en', tabindex: '0', 'aria-label': 'Loop report' }), scramble = h('div', { class: 'rk-note is-quiet', lang: 'en', tabindex: '0', 'aria-label': 'Shuffle sequence' });
@@ -36,12 +36,12 @@
     button('undo', 'Undo'), button('redo', 'Redo'), gap(), button('restart', 'Restart'), button('reset', 'Reset'), gap(), dd(speed)
   ]);
   $('[data-stage]', cube).appendChild(grid);
-  V.ui(cube, { head: status, ui: [note, controls, scramble] });
+  V.ui(cube, { head: h('div', { class: 'rk-head' }, [status, h('button', { class: 'k-btn k-btn--sm', type: 'button', lang: 'en', 'data-k-open': 'turns' }, 'Moves in 3D')]), ui: [note, controls, scramble] });
   var act = {}; $$('[data-act]', controls).forEach(function (b) { act[b.dataset.act] = b; });
 
   var candFig = $('#candidates'), cands = {}, candBody = h('tbody'), candTitle = candFig.querySelector('.k-viz__title').lastChild;
   E.FACES.forEach(function (f, i) {
-    candBody.appendChild(h('tr', null, [h('th', { scope: 'row' }, f.id)].concat(E.MOVES.slice(i * 3, i * 3 + 3).map(function (m) {
+    candBody.appendChild(h('tr', null, [h('th', { scope: 'row' }, [h('small', null, i + 1), ' ' + f.id])].concat(E.MOVES.slice(i * 3, i * 3 + 3).map(function (m) {
       var b = h('button', { class: 'k-btn k-btn--sm rk-cand', type: 'button', 'data-move': m.name }, [h('span', null, m.name), h('span'), h('span')]);
       cands[m.name] = b; return h('td', null, b);
     }))));
@@ -53,10 +53,10 @@
   var spans = h('div', { class: 'k-btn-group', role: 'group', 'aria-label': 'Steps shown' }, [[0, 'All'], [200, 'Last 200'], [50, 'Last 50']].map(function (o) { return h('button', { class: 'k-btn k-btn--sm', type: 'button', 'aria-pressed': String(o[0] === 0), 'data-span': o[0] }, o[1]); }));
   chartStage.appendChild(plotBox);
   V.legend(chartStage, [{ label: 'Score', kind: 'line', color: 'c1' }, { label: 'Best so far', kind: 'dash', color: 'c3' }, { label: 'Maximum', kind: 'dash', color: 'c2' }]);
-  V.ui(chartFig, { head: spans, ui: V.ui.readouts([['step', 'Step'], ['move', 'Move'], ['score', 'Score'], ['delta', 'Delta'], ['faces', 'Solved faces']]) });
+  V.ui(chartFig, { head: spans, ui: V.ui.readouts([['step', 'Step'], ['move', 'Move'], ['score', 'Score'], ['delta', 'Delta'], ['faces', 'Full faces']]) });
 
   var histFig = $('#history'), ROWS = 50, histBody = h('tbody'), histBox = h('div', { class: 'rk-history', tabindex: '0', role: 'region', 'aria-label': 'Move history' }, [
-    h('table', { class: 'k-table k-table--compact', lang: 'en' }, [h('thead', null, h('tr', null, ['Step', 'Move', 'Before', 'After', 'Delta', 'Best', 'Solved faces', 'Repeated'].map(function (t, i) { return h('th', { scope: 'col', class: i > 1 && i < 7 ? 'num' : null }, t); }))), histBody])]);
+    h('table', { class: 'k-table k-table--compact', lang: 'en' }, [h('thead', null, h('tr', null, ['Step', 'Move', 'Before', 'After', 'Delta', 'Best', 'Full faces', 'Repeated', 'Path chosen'].map(function (t, i) { return h('th', { scope: 'col', class: i > 1 && i < 7 ? 'num' : null }, t); }))), histBody])]);
   var histEmpty = h('p', { class: 'rk-history__empty' }, V.ui.text(histFig, 'empty')), range = h('span', { class: 'rk-status__text' });
   histBox.appendChild(histEmpty);
   $('[data-stage]', histFig).appendChild(histBox);
@@ -64,37 +64,37 @@
   var newer = $('[data-act=newer]', histFig), older = $('[data-act=older]', histFig);
 
   /* ---- Cài đặt ---- */
-  var RULES = [['center', 'include-center'], ['diagonal', 'include-diagonal'], ['allowReverse', 'allow-reverse'], ['allowRepeat', 'allow-repeat'], ['allowDecrease', 'allow-decrease']];
+  var RULES = [['diagonal', 'include-diagonal'], ['allowSameFace', 'allow-same-face'], ['allowRepeat', 'allow-repeat'], ['allowDecrease', 'allow-decrease']];
   function field(key, input) { return h('label', { class: 'k-control' }, [h('span', { class: 'k-control__label', lang: 'en' }, Kit.glossary.get(key).en), input, h('span', { class: 'k-control__hint' }, hint(key))]); }
   function toggle(key, input) { return h('label', { class: 'k-choice' }, [input, h('span', null, [h('span', { lang: 'en' }, Kit.glossary.get(key).en), h('small', null, hint(key))])]); }
   function sw(checked) { return h('input', { type: 'checkbox', role: 'switch', checked: checked }); }
   function options(list) { return list.map(function (o) { return h('option', { value: o[0] }, o[1]); }); }
   var set = {
     steps: h('input', { class: 'k-input', type: 'number', min: 1, max: 1000, value: 25 }), seed: h('input', { class: 'k-input', type: 'text', value: newSeed(), autocomplete: 'off', spellcheck: 'false' }), keep: sw(false), ties: sw(false),
-    tie: h('select', { class: 'k-select' }, options([['random', 'Random'], ['first', 'First in fixed order']])), stop: h('select', { class: 'k-select' }, options([['solved', 'All 6 faces solved'], ['any-face', 'Any 1 face solved'], ['max-score', 'Maximum score reached']])),
-    depth: h('input', { class: 'k-input', type: 'number', value: 1, disabled: true })
+    tie: h('select', { class: 'k-select' }, options([['random', 'Random'], ['first', 'First in fixed order']])), stop: h('select', { class: 'k-select' }, options([['all-faces', 'All 6 faces full'], ['any-face', 'Any 1 face full']])),
+    depth: h('select', { class: 'k-select' }, options([['3', '3 moves: A0 → A3'], ['2', '2 moves: A0 → A2'], ['1', '1 move: A0 → A1']])), commit: h('select', { class: 'k-select' }, options([['first', '1 move, then look again'], ['path', 'The whole path']]))
   };
   RULES.forEach(function (r) { set[r[0]] = sw(exp.rules[r[0]]); });
   var mode = $('#settings > summary .k-chip'), restore = button('defaults', 'Restore defaults');
   $('[data-lab=settings]').append(
-    h('div', { class: 'rk-settings' }, [field('shuffle-steps', set.steps), field('seed', set.seed), field('tie-breaking', set.tie), field('stop-condition', set.stop), field('lookahead-depth', set.depth), toggle('keep-seed', set.keep), toggle('new-ties', set.ties)]),
+    h('div', { class: 'rk-settings' }, [field('shuffle-steps', set.steps), field('seed', set.seed), field('tie-breaking', set.tie), field('stop-condition', set.stop), field('lookahead-depth', set.depth), field('moves-per-look', set.commit), toggle('keep-seed', set.keep), toggle('new-ties', set.ties)]),
     h('div', { class: 'rk-settings' }, RULES.map(function (r) { return toggle(r[1], set[r[0]]); })), h('div', { class: 'k-btns' }, restore));
   function newSeed() { return String(100000 + Math.floor(Math.random() * 900000)); }
   function number(input) { var n = Math.round(Number(input.value)); n = Kit.clamp(n || 1, +input.min, +input.max); input.value = n; return n; }
   function applyRules() {
-    var r = { tie: set.tie.value, stop: set.stop.value };
+    var r = { tie: set.tie.value, stop: set.stop.value, depth: +set.depth.value, commit: set.commit.value };
     RULES.forEach(function (x) { r[x[0]] = set[x[0]].checked; });
     halt();
     if (exp.setRules(r)) { live(); flash = []; }
     render();
   }
   RULES.forEach(function (r) { set[r[0]].addEventListener('change', applyRules); });
-  set.tie.addEventListener('change', applyRules); set.stop.addEventListener('change', applyRules);
+  ['tie', 'stop', 'depth', 'commit'].forEach(function (k) { set[k].addEventListener('change', applyRules); });
   set.seed.addEventListener('input', function () { set.keep.checked = true; });
   set.steps.addEventListener('change', function () { number(set.steps); });
   restore.addEventListener('click', function () {
     var d = Lab.decision.DEFAULT_RULES;
-    set.tie.value = d.tie; set.stop.value = d.stop; set.steps.value = 25; set.keep.checked = set.ties.checked = false;
+    ['tie', 'stop', 'depth', 'commit'].forEach(function (k) { set[k].value = d[k]; }); set.steps.value = 25; set.keep.checked = set.ties.checked = false;
     RULES.forEach(function (r) { set[r[0]].checked = d[r[0]]; });
     applyRules();
   });
@@ -166,30 +166,37 @@
     s.changed.forEach(function (i) { mark[i] = 1; });
     cells.forEach(function (c, i) { put(c, s.state[i]); c.classList.toggle('is-changed', !!mark[i]); });
     faces.forEach(function (f, i) {
-      var done = E.isFaceSolved(s.state, i), row = function (r) { return Array.from(s.state.slice(i * 9 + r * 3, i * 9 + r * 3 + 3)).join(' '); };
-      put(f.score, exp.scorer.face(s.state, i) + '/' + max); put(f.state, done ? '✓ solved' : 'not solved'); f.el.classList.toggle('is-solved', done);
+      var done = E.isFaceFull(s.state, i), row = function (r) { return Array.from(s.state.slice(i * 9 + r * 3, i * 9 + r * 3 + 3)).join(' '); };
+      put(f.score, exp.scorer.face(s.state, i) + '/' + max); put(f.state, done ? '✓ full' : 'not full'); f.el.classList.toggle('is-full', done);
       f.box.setAttribute('aria-label', E.FACES[i].name + ' face: ' + [0, 1, 2].map(row).join(' / '));
     });
     cube.classList.toggle('is-preview', !!(s.cand || s.past));
   }
+  /** "R2 U F' · scores 22 → 20 → 24 → 31 (+9)": điểm thật ở từng chặng của một đường đi từ mục đang xem. */
+  function route(s, path) {
+    var state = exp.entries[s.from].state, a = exp.entries[s.from].score, all = [a];
+    path.forEach(function (m) { state = E.applyMove(state, m); all.push(exp.scorer.total(state)); });
+    return path.join(' ') + ' · scores ' + all.join(' → ') + ' (' + signed(all[all.length - 1] - a) + ')';
+  }
   function drawStatus(s) {
     var e = s.entry, stop = exp.stop(), out = [], text, g = exp.diagnose(s.i);
-    if (s.cand) text = 'Preview ' + s.cand.move + ' from step ' + s.from + ' · ' + s.cand.score + ' (' + signed(s.cand.delta) + ') · not applied';
+    if (s.cand) text = 'Preview ' + s.cand.move + ' · after this move ' + s.cand.score + ' (' + signed(s.cand.delta) + ')';
     else text = (s.past ? 'Viewing step ' : 'Step ') + s.i + (e.move ? ' · last move ' + e.move : '');
     if (!s.cand) {
-      if (g.terrain) out.push(g.terrain === 'peak' ? chip('Strict local maximum', 'strict-local-maximum', 'warn') : chip('Plateau', 'plateau', 'warn'));
+      if (g.terrain && g.terrain.near) out.push(g.terrain.near === 'peak' ? chip('Strict local maximum', 'strict-local-maximum', 'warn') : chip('Plateau', 'plateau', 'warn'));
+      if (g.terrain && g.terrain.noGain && exp.rules.depth > 1) out.push(chip('No gain ahead', 'no-gain-ahead', 'warn'));
       if (g.cycle) out.push(chip('Confirmed cycle', 'confirmed-cycle', 'danger')); else if (g.repeat) out.push(chip('Repeated state', 'repeated-state', 'warn'));
     }
     if (!s.past && !s.cand) {
       if (run) out.push(h('span', { class: 'k-chip k-chip--accent' }, (run.paused ? 'Paused' : 'Running') + ' · ' + (run.total - run.left) + ' / ' + run.total));
-      else if (stop) out.push(h('span', { class: 'k-chip k-chip--ok' }, stop === 'solved' ? 'Solved · ' + exp.cursor + (exp.cursor === 1 ? ' step' : ' steps') : 'Stopped · ' + (stop === 'any-face' ? 'one face solved' : 'maximum score') + ' · step ' + exp.cursor));
+      else if (stop) out.push(h('span', { class: 'k-chip k-chip--ok' }, stop === 'all-faces' ? 'All 6 faces full · ' + exp.cursor + (exp.cursor === 1 ? ' step' : ' steps') : 'Stopped · ' + 'one face full · step ' + exp.cursor));
       else if (!exp.next()) out.push(h('span', { class: 'k-chip k-chip--danger' }, 'Stopped · no allowed move'));
     }
     var back = view.pin || s.past ? button('live', 'Back to live', null, 'k-btn--ghost') : null;
     status.replaceChildren.apply(status, [h('span', { class: 'rk-status__text' }, text)].concat(out, back || []));
     var r = !s.cand && (g.cycle || g.repeat);
     note.classList.toggle('is-quiet', !r);
-    if (!r) { put(note, s.cand ? 'Preview only. The experiment stays at step ' + exp.cursor + '.' : 'No repeated state at this step.'); return; }
+    if (!r) { put(note, s.cand ? 'Not applied. Best path ' + route(s, s.cand.path) : s.past || !s.chosen ? 'No repeated state at this step.' : (s.d.following ? 'Rest of the chosen path ' : 'Chosen path ') + route(s, s.d.following ? [s.chosen].concat(s.d.plan) : s.d.chosen.path)); return; }
     var from = g.cycle ? g.cycle.from : g.repeat.step, moves = g.cycle ? g.cycle.moves : g.repeat.moves;
     note.replaceChildren(h('b', null, g.cycle ? 'Period ' + g.cycle.period : 'Gap ' + g.repeat.gap), ' · seen at step ' + from + (g.repeat.first !== from ? ', first at step ' + g.repeat.first : '') + ' · visit ' + g.repeat.count + ' · moves between: ' + moves.slice(0, 40).join(' ') + (moves.length > 40 ? ' … +' + (moves.length - 40) : ''));
   }
@@ -197,22 +204,22 @@
   function over(node, v, max) { node.replaceChildren(String(v), h('small', null, '/' + max)); }
   function drawStats() {
     var e = exp.current(), z = exp.entries[0], max = exp.scorer.max;
-    put(stat['current-step'], e.step.toLocaleString('en-US')); over(stat['current-score'], e.score, max); over(stat['initial-score'], z.score, max); over(stat['best-score'], e.best, max); put(stat['score-delta'], e.step ? signed(e.delta) : '—'); over(stat['solved-faces'], e.solvedFaces, 6);
+    put(stat['current-step'], e.step.toLocaleString('en-US')); over(stat['current-score'], e.score, max); over(stat['initial-score'], z.score, max); over(stat['best-score'], e.best, max); put(stat['score-delta'], e.step ? signed(e.delta) : '—'); over(stat['full-faces'], e.fullFaces, 6);
     [['unique-states', 'unique'], ['repeated-states', 'repeated'], ['improving-moves', 'up'], ['neutral-moves', 'same'], ['worsening-moves', 'down']].forEach(function (k) { put(stat[k[0]], e[k[1]].toLocaleString('en-US')); });
   }
   function drawCandidates(s) {
     candTitle.textContent = s.past && s.i ? 'Candidates at step ' + s.from + ', before move ' + s.i : 'Candidates at step ' + s.from;
     s.d.candidates.forEach(function (c) {
-      var b = cands[c.move], k = b.children, best = s.d.best.indexOf(c) >= 0, on = c.move === s.chosen, dir = c.delta > 0 ? 'up' : c.delta < 0 ? 'down' : 'same';
-      put(k[1], c.score); put(k[2], '(' + signed(c.delta) + ')');
+      var b = cands[c.move], k = b.children, best = s.d.best.indexOf(c) >= 0, on = c.move === s.chosen, dir = c.gain > 0 ? 'up' : c.gain < 0 ? 'down' : 'same';
+      put(k[1], c.reach); put(k[2], '(' + signed(c.gain) + ')');
       b.className = 'k-btn k-btn--sm rk-cand is-' + dir + (best ? ' is-best' : '') + (on ? ' is-chosen' : '') + (c.blocked ? ' is-blocked' : '');
       b.setAttribute('aria-pressed', String(view.pin === c.move));
-      b.setAttribute('aria-label', c.move + ', score ' + c.score + ', ' + signed(c.delta) + (on ? ', chosen' : best ? ', tied for best' : '') + (c.blocked ? ', not allowed: ' + c.blocked : ''));
+      b.setAttribute('aria-label', c.move + ', best score in ' + c.path.length + ' moves ' + c.reach + ', ' + signed(c.gain) + (on ? ', chosen' : best ? ', tied for best' : '') + (c.blocked ? ', not allowed: ' + c.blocked : ''));
     });
   }
   function drawReadout() {
     var i = hoverStep != null && hoverStep <= exp.cursor ? hoverStep : view.step != null ? view.step : exp.cursor, e = exp.entries[i], p = exp.entries[i - 1], q = function (k) { return $('[data-k=' + k + ']', chartFig); };
-    put(q('step'), i); put(q('move'), e.move || '—'); put(q('score'), p ? p.score + ' → ' + e.score : e.score); put(q('delta'), p ? signed(e.delta) : '—'); put(q('faces'), e.solvedFaces + '/6');
+    put(q('step'), i); put(q('move'), e.move || '—'); put(q('score'), p ? p.score + ' → ' + e.score : e.score); put(q('delta'), p ? signed(e.delta) : '—'); put(q('faces'), e.fullFaces + '/6');
   }
   function drawChart() {
     var to = exp.cursor;
@@ -228,7 +235,7 @@
       var e = exp.entries[i], p = exp.entries[i - 1], seen = null;
       if (e.isRepeat) { var v = exp.visits.get(e.key); seen = v[v.indexOf(i) - 1]; }
       rows.push(h('tr', { 'data-step': i, class: (view.step != null ? view.step : n) === i ? 'is-hl' : null }, [h('td', null, h('button', { class: 'k-btn k-btn--sm k-btn--ghost', type: 'button', 'aria-label': 'View step ' + i }, String(i))), h('td', null, h('b', null, e.move)),
-        h('td', { class: 'num' }, p.score), h('td', { class: 'num' }, e.score), h('td', { class: 'num' }, signed(e.delta)), h('td', { class: 'num' }, e.best), h('td', { class: 'num' }, e.solvedFaces + '/6'), h('td', null, seen == null ? '' : 'step ' + seen + ', ' + (i - seen) + ' back')]));
+        h('td', { class: 'num' }, p.score), h('td', { class: 'num' }, e.score), h('td', { class: 'num' }, signed(e.delta)), h('td', { class: 'num' }, e.best), h('td', { class: 'num' }, e.fullFaces + '/6'), h('td', null, seen == null ? '' : 'step ' + seen + ', ' + (i - seen) + ' back'), h('td', null, (e.following ? '↳ ' : '') + e.path.join(' ') + ' → ' + e.reach)]));
     }
     histBody.replaceChildren.apply(histBody, rows);
     histEmpty.hidden = n > 0;
@@ -238,11 +245,12 @@
   function drawControls() {
     var on = busy(), can = !!exp.next();
     act.next.disabled = on || !can; act.run20.disabled = act.run.disabled = !!run || !can;
+    set.commit.disabled = exp.rules.depth === 1;
     act.shuffle.disabled = act.reset.disabled = !!run; act.restart.disabled = !!run || !exp.last; act.undo.disabled = !!run || !exp.canUndo(); act.redo.disabled = !!run || !exp.canRedo();
     act.pause.disabled = act.stop.disabled = !run; put(act.pause, run && run.paused ? 'Resume' : 'Pause');
     var fresh = !can && !run; act.shuffle.classList.toggle('k-btn--primary', fresh); act.next.classList.toggle('k-btn--primary', !fresh);
     status.setAttribute('role', on ? 'presentation' : 'status');
-    var L = exp.last; put(scramble, exp.origin === 'shuffle' ? 'Shuffle · seed ' + L.seed + (exp.tieRun ? ' · tie draw ' + (exp.tieRun + 1) : '') + ' · ' + L.moves.length + ' moves: ' + L.moves.join(' ') : 'Not shuffled. The cube is in its solved state.');
+    var L = exp.last; put(scramble, exp.origin === 'shuffle' ? 'Shuffle · seed ' + L.seed + (exp.tieRun ? ' · tie draw ' + (exp.tieRun + 1) : '') + ' · ' + L.moves.length + ' moves: ' + L.moves.join(' ') : 'Not shuffled. All 6 faces are full.');
     var d = Lab.decision.DEFAULT_RULES, same = Object.keys(d).every(function (k) { return k === 'stop' || exp.rules[k] === d[k]; });
     put(mode, same ? 'Default algorithm' : 'Modified algorithm'); mode.classList.toggle('k-chip--warn', !same);
   }

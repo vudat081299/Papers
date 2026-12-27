@@ -1,4 +1,4 @@
-/* rubik-playground-engine.js — khối Rubik 3×3×3: trạng thái, phép xoay, xáo, kiểm tra đã giải. Không biết gì về điểm số hay giao diện.
+/* rubik-playground-engine.js — khối Rubik 3×3×3: trạng thái, phép xoay, xáo, kiểm tra mặt full. Không biết gì về điểm số hay giao diện.
    Chạy được ở trang, Web Worker và Node. Xuất: RubikLab.engine, RubikLab.random.
 
    TRẠNG THÁI: mảng phẳng 54 số. Ô (mặt f, hàng r, cột c) nằm ở f * 9 + r * 3 + c; mặt theo thứ tự U R F D L B, giá trị 1…6.
@@ -56,7 +56,7 @@
     TURNS.forEach(function (t) {
       var source = q;
       for (var k = 1; k < t.quarter; k++) source = Array.from(permute(source, q));
-      var m = { name: f.id + t.suffix, face: face, quarter: t.quarter, source: source };
+      var m = { id: MOVES.length, name: f.id + t.suffix, face: face, quarter: t.quarter, source: source };
       MOVES.push(m); byName[m.name] = m;
     });
   });
@@ -71,14 +71,20 @@
   }
   function inverse(names) { return names.slice().reverse().map(function (s) { return byName[s].inverse; }); }
   function key(state) { return state.join(''); }
-  function isFaceSolved(state, f) {
-    for (var i = f * 9 + 1; i < f * 9 + 9; i++) if (state[i] !== state[f * 9]) return false;
+  /* ĐỊNH NGHĨA FULL — chỗ duy nhất. Mặt full: 8 ô ngoài cùng một số. Khối full: cả 6 mặt full. Ô giữa (số 4 trong mặt) không bao giờ được đọc. */
+  var OUTER = [0, 1, 2, 3, 5, 6, 7, 8];
+  function isFaceFull(state, f) {
+    for (var i = 1; i < 8; i++) if (state[f * 9 + OUTER[i]] !== state[f * 9]) return false;
     return true;
   }
-  function solvedFaces(state) {
+  function fullFaces(state) {
     var n = 0;
-    for (var f = 0; f < 6; f++) if (isFaceSolved(state, f)) n++;
+    for (var f = 0; f < 6; f++) if (isFaceFull(state, f)) n++;
     return n;
+  }
+  function isFull(state) {
+    for (var f = 0; f < 6; f++) if (!isFaceFull(state, f)) return false;
+    return true;
   }
   /** Chuỗi xoay ngẫu nhiên, không xoay hai lần liền cùng một mặt. Trả { moves, rng }: rng là trạng thái bộ sinh số sau khi xáo. */
   function shuffle(steps, rng) {
@@ -112,8 +118,8 @@
 
   Lab.random = random;
   Lab.engine = {
-    FACES: FACES, MOVES: MOVES, move: function (name) { return byName[name]; },
+    FACES: FACES, STICKERS: STICKERS, MOVES: MOVES, move: function (name) { return byName[name]; },
     solved: solved, applyMove: applyMove, applyAll: applyAll, parse: parse, inverse: inverse, key: key,
-    isFaceSolved: isFaceSolved, solvedFaces: solvedFaces, isSolved: function (s) { return solvedFaces(s) === 6; }, shuffle: shuffle
+    isFaceFull: isFaceFull, fullFaces: fullFaces, isFull: isFull, shuffle: shuffle
   };
 })(typeof self !== 'undefined' ? self : globalThis);

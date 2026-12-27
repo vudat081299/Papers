@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- Rubik Greedy Lab. File này chỉ là khung. Chữ: data/rubik-playground.json, lời của tooltip và mục cài đặt: js/rubik-playground-glossary.js.
-     Thuật toán: js/rubik-playground-scoring.js (tính điểm), -decision.js (chọn nước); khối: -engine.js; lịch sử, batch: -experiment.js. Giao diện: -ui.js, -batch.js, -charts.js. -->
+     Thuật toán: js/rubik-playground-scoring.js (tính điểm), -decision.js (chọn nước); khối: -engine.js; lịch sử, batch: -experiment.js. Giao diện: -ui.js, -turns.js (popup 3D), -batch.js, -charts.js. -->
 <html lang="vi">
 <head>
   <meta charset="utf-8">
@@ -8,7 +8,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f5f6f3">
   <title>Rubik Greedy Lab — Papers</title>
-  <meta name="description" content="Phòng thí nghiệm cho một thuật toán giải Rubik tham lam: mỗi bước chấm điểm cả 18 phép xoay rồi đi nước điểm cao nhất.">
+  <meta name="description" content="Phòng thí nghiệm cho một thuật toán giải Rubik tham lam: mỗi bước nhìn trước ba nước xoay rồi đi theo đường tăng điểm nhiều nhất.">
   <link rel="stylesheet" href="../common/ui/kit.css">
   <link rel="stylesheet" href="css/rubik-playground.css">
   <script src="../common/ui/kit.js"></script>
@@ -60,6 +60,7 @@
   <script src="js/rubik-playground-experiment.js"></script>
   <script src="js/rubik-playground-charts.js"></script>
   <script src="js/rubik-playground-ui.js"></script>
+  <script src="js/rubik-playground-turns.js"></script>
   <script src="js/rubik-playground-batch.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
   {
    "type": "hero",
    "title": "Rubik Greedy Lab",
-   "lead": "Mỗi bước, thuật toán xoay thử cả 18 cách, chấm điểm từng cách rồi đi cách điểm cao nhất. Trang này để xem nó đi tới đâu."
+   "lead": "Mỗi bước, thuật toán thử mọi đường đi 3 nước, so điểm ở cuối đường với điểm hiện tại, rồi đi theo đường có hiệu cao nhất."
   },
   {
    "type": "details",
@@ -130,13 +130,13 @@
       {
        "type": "el",
        "tag": "dt",
-       "text": "[[solved-faces|Solved faces]]"
+       "text": "[[full-faces|Full faces]]"
       },
       {
        "type": "el",
        "tag": "dd",
        "attrs": {
-        "data-stat": "solved-faces"
+        "data-stat": "full-faces"
        },
        "text": "0"
       }
@@ -247,7 +247,8 @@
     "data-k-dock": "off"
    },
    "label": "3 × 18 matrix",
-   "title": "Cube state"
+   "title": "Cube state",
+   "caption": "**Mặt full:** 8 ô ngoài cùng một số, không tính ô giữa. **Dừng:** khi cả 6 mặt full. Ô giữa in nhạt vì thuật toán không bao giờ đọc nó."
   },
   {
    "type": "el",
@@ -260,9 +261,9 @@
      "attrs": {
       "data-k-dock": "off"
      },
-     "label": "18 moves, one step ahead",
+     "label": "18 first moves",
      "title": "Candidate evaluation",
-     "caption": "Rê chuột để xem trước, bấm để giữ. Khối thật không đổi."
+     "caption": "Số to: điểm cao nhất ở cuối đường nếu đi nước ấy trước. Trong ngoặc: hiệu với điểm hiện tại. Rê chuột để xem khối sau nước ấy và cả đường đi, bấm để giữ. Nước gạch ngang bị cấm vì xoay ngược nước vừa đi."
     },
     {
      "type": "viz",
@@ -319,16 +320,56 @@
     },
     {
      "type": "details",
-     "summary": "Maximum score is not solved",
+     "summary": "Full faces and stop conditions",
      "blocks": [
-      "Điểm không đọc ô tâm, nên có trạng thái đạt 48/48 mà chưa giải: từ khối hoàn chỉnh, xoay `U D' R L' F B' U D'` thì mặt nào cũng có 8 ô ngoài giống nhau, chỉ ô tâm là khác. Vì vậy điều kiện dừng mặc định kiểm cả 9 ô của 6 mặt, không nhìn vào điểm."
+      "**Mặt full** là mặt có 8 ô ngoài cùng một số. Ô giữa không được đọc: không vào điểm, không vào điều kiện full, không vào điều kiện dừng.",
+      "**Khối full** là khối có cả 6 mặt full. Điều này đúng khi và chỉ khi điểm là 48/48, nên không còn chỗ nào khác nhau giữa “điểm tối đa” và “xong”.",
+      {
+       "type": "table",
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Stop when",
+        "Khi nào áp dụng"
+       ],
+       "rows": [
+        [
+         "All 6 faces full",
+         "luôn luôn, không tắt được"
+        ],
+        [
+         "Any 1 face full",
+         "chỉ khi chọn ở **Stop condition**"
+        ],
+        [
+         "Step limit",
+         "hết số bước của lượt chạy, hoặc **Max steps per run** của batch; khối chưa full"
+        ],
+        [
+         "No allowed move",
+         "mọi nước đều bị cấm; chỉ xảy ra khi tắt thêm **Allow repeated state** hoặc **Allow score decrease**"
+        ]
+       ]
+      },
+      "Vì ô giữa không tính, có khối full mà ô giữa lệch số với 8 ô quanh nó: từ khối hoàn chỉnh, xoay `U D' R L' F B' U D'`. Thuật toán dừng ở khối ấy như ở khối hoàn chỉnh."
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Looking three moves ahead",
+     "blocks": [
+      "Từ khối hiện tại A0, thuật toán thử mọi đường A0 → A1 → A2 → A3 và chấm **hiệu điểm A3 − A0**. Điểm ở A1, A2 không tính, nên nó chịu mất điểm ở nước đầu nếu ba nước sau cao hơn.",
+      "Mỗi nước đầu nhận điểm của đường tốt nhất bắt đầu từ nó. Nước đầu có hiệu cao nhất được chọn; bằng nhau thì theo **Tie breaking**. Đường nào full sớm hơn ba nước thì kết thúc ngay ở đó, và đường ngắn hơn được ưu tiên.",
+      "**Cấm xoay ngược:** sau R không được R', sau R2 không được R2. Luật này áp dụng cho nước thật và cho cả từng nước trong đường đang nhìn trước. Mỗi bước vì thế có 17 × 17 × 17 = 4,913 đường, riêng bước đầu là 18 × 17 × 17 = 5,202.",
+      "**Moves per look** quyết định đi bao nhiêu nước rồi nhìn lại. Mặc định đi một nước. Khi ấy thuật toán có thể luôn thấy điểm cao ở cuối đường mà không bao giờ tới, vì bước sau nó lại đổi sang đường khác. Chọn **The whole path** thì nó đi hết ba nước đã chọn."
      ]
     },
     {
      "type": "details",
      "summary": "When a loop is certain",
      "blocks": [
-      "Gặp lại trạng thái cũ chưa đủ để nói lặp mãi: khi phá hoà ngẫu nhiên, lần sau có thể rẽ hướng khác. Trang chỉ báo [[Confirmed cycle]] khi mọi thứ quyết định bước sau đều lặp lại: luật phá hoà là First, hoặc cả vòng không có bước nào phải chọn giữa hai phương án bằng điểm."
+      "Gặp lại trạng thái cũ chưa đủ để nói lặp mãi: nước vừa đi khác nhau thì nước bị cấm khác nhau, và khi phá hoà ngẫu nhiên, lần sau có thể rẽ hướng khác. Trang chỉ báo [[Confirmed cycle]] khi mọi thứ quyết định bước sau đều lặp lại: khối, nước vừa đi, phần đường còn đi dở; và luật phá hoà là First, hoặc cả vòng không có bước nào phải chọn giữa hai phương án bằng nhau."
      ]
     },
     {
@@ -347,24 +388,52 @@
        "rows": [
         [
          "`rubik-playground-scoring.js`",
-         "đổi cách tính điểm: `calculateFaceScore`, `maxFaceScore`"
+         "đổi cách tính điểm: `facePairs`"
         ],
         [
          "`rubik-playground-decision.js`",
-         "đổi cách chọn nước: `decide`; đổi cách phá hoà: `selectCandidate`"
+         "đổi cách nhìn trước: `lookAhead`; cách chọn nước: `decide`; cách phá hoà: `selectCandidate`"
         ],
         [
          "`rubik-playground-experiment.js`",
-         "đổi điều kiện dừng, thống kê, dò vòng lặp"
+         "đổi điều kiện dừng: `stopReason`; thống kê, dò vòng lặp"
         ],
         [
          "`rubik-playground-engine.js`",
-         "đổi khối, phép xoay, cách xáo"
+         "đổi định nghĩa mặt full: `isFaceFull`; phép xoay, cách xáo"
         ]
        ]
       },
       "Sửa xong thì chạy `python3 pages/tools/verify-rubik-playground.py` từ gốc repo."
      ]
+    }
+   ]
+  },
+  {
+   "type": "modal",
+   "id": "turns",
+   "title": "Moves in 3D",
+   "class": "k-modal--wide",
+   "blocks": [
+    {
+     "type": "viz",
+     "id": "turns-view",
+     "attrs": {
+      "data-k-dock": "off"
+     },
+     "label": "18 moves",
+     "title": "Where each move turns",
+     "layout": [
+      "ui",
+      "stage",
+      "say"
+     ],
+     "caption": "Số ở ô giữa là số của mặt; ô giữa không bao giờ rời chỗ. Hai hình là cùng một khối, nhìn từ hai góc đối nhau: hình sau nhìn từ phía sau và từ dưới lên. Lớp tô màu là lớp đang xoay.",
+     "texts": {
+      "clockwise": "**{move}**: nhìn thẳng vào mặt {n} ({name}) từ bên ngoài, xoay cả lớp ấy **90° theo chiều kim đồng hồ**. Bốn mặt kề chuyển cho nhau 3 ô: {ring}.",
+      "counter": "**{move}**: nhìn thẳng vào mặt {n} ({name}) từ bên ngoài, xoay cả lớp ấy **90° ngược chiều kim đồng hồ**. Bốn mặt kề chuyển cho nhau 3 ô: {ring}.",
+      "half": "**{move}**: xoay cả lớp của mặt {n} ({name}) **180°**, chiều nào cũng ra như nhau. Hai cặp mặt đối diện đổi cho nhau 3 ô: {ring}."
+     }
     }
    ]
   }
