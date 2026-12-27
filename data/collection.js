@@ -252,6 +252,17 @@ window.HUB = {
       keywords: 'nói có cấu trúc trình bày thuyết trình giao tiếp phỏng vấn góp ý phản hồi nhờ vả BLUF AIDA PAS BAB COIN NVC DESC Monroe Pixar'
     },
     {
+      section: 'thinking',
+      href: 'pages/debate-argumentation.html',
+      key: '7',
+      kind: 'Guide',
+      title: 'Debate & Argumentation',
+      hint: 'Dựng, phản bác, cân',
+      desc: 'Dựng một lập luận đủ bốn mảnh, phản bác bằng năm nước, rồi cân hai bên để biết ai thắng. Có bảy thể thức thi đấu và đồng hồ tập nói.',
+      tags: ['Toulmin', 'Rebuttal', 'Impact Calculus'],
+      keywords: 'tranh biện lập luận phản bác nguỵ biện hùng biện warrant steelman straw man burden of proof stasis framing POI British Parliamentary WSDC Lincoln-Douglas Public Forum debate'
+    },
+    {
       section: 'english',
       href: 'english/',
       key: 'g',

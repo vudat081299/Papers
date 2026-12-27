@@ -1,0 +1,3335 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "id": "top",
+   "eyebrow": [
+    "Communication",
+    "Self-study course"
+   ],
+   "title": "Debate & Argumentation",
+   "vi": "Tranh biện: dựng một lập luận, tháo lập luận của người khác, rồi cân hai bên",
+   "lead": "Hai bên đều có lý thì ai thắng? **Bên chỉ ra được phần nào còn đứng, và vì sao phần ấy nặng hơn.**",
+   "meta": {
+    "readtime": true,
+    "items": [
+     "36 kiến nghị để luyện",
+     "5 công cụ",
+     "kế hoạch 8 tuần"
+    ]
+   }
+  },
+  {
+   "type": "tldr",
+   "big": "Nghe một khẳng định thì hỏi **“mối nối đâu?”**. Nghe hai bên đều có lý thì hỏi **“cái nào chắc hơn, nặng hơn?”**.",
+   "items": [
+    "**Dựng:** một lập luận đủ có bốn mảnh: khẳng định, lý do, mối nối, hệ quả. Mảnh hay thiếu nhất là mối nối.",
+    "**Phản bác:** họ nói gì, nhưng sao, vì sao, nên là thế nào. Có năm nước đánh, mỗi nước nhắm một mảnh khác nhau.",
+    "**Cân:** vòng đấu quyết bằng so sánh, không bằng đếm số lập luận."
+   ]
+  },
+  {
+   "type": "mount",
+   "name": "index",
+   "label": "Sections by part",
+   "attrs": {
+    "style": "--k-index-reserve: 464px; --k-index-reserve-narrow: 344px"
+   }
+  },
+  {
+   "type": "callout",
+   "kind": "note",
+   "title": "Note · One motion runs through the page",
+   "blocks": [
+    "Mọi ví dụ dùng chung một kiến nghị: **“Nhà này sẽ cấm xe máy chạy xăng trong nội đô.”** Các câu trong ví dụ là **lời của người tranh biện**, để thấy lập luận chạy ra sao. Đừng lấy chúng làm số liệu.",
+    "Đề này gần với chuyện đang diễn ra: từ ngày 1/7/2026, Hà Nội thí điểm vùng phát thải thấp ở một phần phường Hoàn Kiếm, hạn chế xe chạy xăng theo khung giờ[^hanoi-lez][^hanoi-plan]. Kiến nghị trên trang rộng hơn thế nhiều. Định đem đề này ra đấu thì đọc văn bản mới nhất."
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p0",
+   "title": "Foundations",
+   "desc": "Một lập luận gồm những gì, và hai bên đang thật sự cãi nhau ở đâu.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-what",
+     "title": "What debate is, and is not",
+     "toc": "What debate is",
+     "blocks": [
+      "Tranh biện không phải cãi nhau có luật. Trong một trận cãi, đuối lý thì bạn **đổi chủ đề**, gặp câu khó thì **lờ đi**, và ai **nói dai hơn** thì thắng. Tranh biện là một thủ tục có bốn ràng buộc, chặn đúng những lối thoát ấy.",
+      {
+       "type": "table",
+       "head": [
+        "Rule",
+        "Escape it blocks",
+        "What it means for you"
+       ],
+       "rows": [
+        [
+         "**Một kiến nghị cố định** ([[motion]])",
+         "Đổi chủ đề khi bí",
+         "Câu nào không quy về được kiến nghị thì không giúp bạn thắng"
+        ],
+        [
+         "**Hai phía có nghĩa vụ định sẵn**",
+         "“Tôi chỉ hỏi thôi mà”",
+         "Bên ủng hộ phải cho thấy thay đổi là tốt hơn; bên phản đối phải trả lời"
+        ],
+        [
+         "**Nói luân phiên, bấm giờ**",
+         "Nói át, nói dai",
+         "Bạn có 2–8 phút tuỳ thể thức; nói quá giờ không được thêm điểm"
+        ],
+        [
+         "**Người thứ ba quyết định**",
+         "“Tôi thấy tôi thắng rồi”",
+         "Chỉ những gì giám khảo nghe được và hiểu được mới tính"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "Từ đó ra một điều người mới hay bỏ lỡ: **vòng đấu quyết bằng so sánh, không bằng tích luỹ.** Bạn có bảy lập luận, họ có ba: điều đó chưa nói gì. Giám khảo hỏi: *nghe cả hai bên xong, cái nào còn đứng, và cái nào quan trọng hơn?*",
+      "Tranh biện cũng không phải thi hùng biện. Một bài mượt mà không trả lời câu hỏi của đối phương thường thua một bài nói vấp nhưng gỡ đúng mấu chốt.",
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Tranh biện giống **một phiên toà tranh tụng**: một bên dựng lập luận, bên kia tìm mọi cách làm nó vỡ, và phần còn lại sau chất vấn mới được người thứ ba tính tới.",
+        "**Chỗ ví von không khớp:** toà có luật chứng cứ và nhiều tháng để xác minh một con số. Giám khảo tranh biện không được tra cứu, chỉ nghe trong vài chục phút. Vì vậy một cơ chế giải thích được tại chỗ nặng hơn một trích dẫn không ai kiểm được."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "own-side",
+       "toc": "Speaking against yourself",
+       "text": "Arguing a side you do not believe"
+      },
+      "Hầu hết thể thức cho **bốc thăm** phía. Bạn sẽ có lúc bảo vệ điều mình không đồng ý. Đó không phải nói dối: bạn không nói “tôi tin điều này” mà nói “đây là phiên bản mạnh nhất của lập trường này, xin đánh giá nó”, và cả phòng đều biết luật ấy.",
+      "Cái được lớn nhất là biết lập trường của **chính mình** mạnh tới đâu. Ranh giới: luật cho bạn bảo vệ một phía, không cho bạn **bịa số liệu hay bịa nguồn** ([Ethics](#s-ethics))."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-anatomy",
+     "title": "Four parts of an argument",
+     "toc": "Anatomy",
+     "blocks": [
+      "Lập luận không phải một ý kiến nói dài ra. Nó có bốn mảnh, và bạn tháo rời được từng mảnh.",
+      {
+       "type": "defs",
+       "items": [
+        [
+         "Claim · khẳng định",
+         "Điều tôi muốn bạn tin."
+        ],
+        [
+         "Reason · lý do",
+         "Sự việc tôi dựa vào."
+        ],
+        [
+         "Warrant · mối nối",
+         "Vì sao lý do ấy dẫn tới khẳng định ấy."
+        ],
+        [
+         "Impact · hệ quả",
+         "Nếu đúng thì ai được, ai mất, bao nhiêu."
+        ]
+       ]
+      },
+      "Bằng chứng (*evidence*) gắn vào lý do hoặc mối nối khi cần. **[[Warrant|Mối nối]] là mảnh quyết định**, và gần như không ai nói nó ra, vì với người nói thì nó hiển nhiên. Đối phương sẽ đánh đúng vào đó.",
+      {
+       "type": "viz",
+       "id": "viz-anatomy",
+       "title": "Pull one part out",
+       "goal": "Bỏ từng mảnh ra để thấy đối phương được lợi gì.",
+       "texts": {
+        "claim": "Khẳng định",
+        "reason": "Lý do",
+        "warrant": "Mối nối",
+        "impact": "Hệ quả",
+        "backing": "Bằng chứng",
+        "rebuttal": "Trừ khi…",
+        "say-claim": "Cấm xe máy xăng sẽ làm không khí nội đô sạch hơn.",
+        "say-reason": "Xe máy chiếm phần lớn số xe chạy trong nội đô.",
+        "say-warrant": "Bị cấm thì đa số vẫn phải đi, nên họ chuyển sang xe điện hoặc xe buýt; quãng đường gần như cũ mà khí thải mỗi km giảm.",
+        "say-impact": "Người bán rong, người giao hàng, trẻ em đi bộ tới trường hít ít bụi mịn hơn mỗi ngày.",
+        "say-backing": "Số liệu về người đã đổi xe ở nơi từng hạn chế xe xăng.",
+        "say-rebuttal": "Trừ khi đa số không đủ tiền đổi xe và xe buýt không đủ chỗ.",
+        "off-claim": "Không có **khẳng định**: người nghe biết vài sự việc nhưng không biết bạn muốn họ tin điều gì.",
+        "off-reason": "Không có **lý do**: đối phương chỉ cần nói “không đâu” là hoà.",
+        "off-warrant": "Không có **mối nối**: “Xe máy nhiều thật, nhưng cấm thì họ chuyển sang xe khác cũng bẩn, hoặc đi vòng.” Bạn chưa trả lời được.",
+        "off-impact": "Không có **hệ quả**: “Sạch hơn thì sao?” Giám khảo không có gì để cân.",
+        "off-backing": "Không có **bằng chứng đỡ**: lập luận vẫn đủ, nhưng mối nối dễ bị gọi là suy đoán.",
+        "off-rebuttal": "Không nói **điều kiện**: lập luận vẫn đủ, nhưng để đối phương nêu ra trước thì trông như bạn giấu.",
+        "all": "**Đủ mọi mảnh.** Đối phương phải chọn chỗ để đánh: “đa số sẽ chuyển” (mối nối), hay “nhóm này được lợi” (hệ quả). Cả hai đều cần lý lẽ thật.",
+        "many": "Thiếu nhiều mảnh cùng lúc: đây mới là một ý kiến, chưa phải lập luận."
+       },
+       "caption": "Bấm một nút để bỏ mảnh ấy ra, bấm lại để lắp vào. **Để ý:** bỏ bằng chứng hay điều kiện thì lập luận yếu đi; bỏ một trong bốn mảnh chính thì nó không còn là lập luận.",
+       "alt": [
+        "Lý do dẫn tới khẳng định, khẳng định dẫn tới hệ quả. Mối nối đỡ mũi tên từ lý do sang khẳng định; bằng chứng đỡ mối nối; điều kiện “trừ khi” giới hạn khẳng định."
+       ]
+      },
+      "Sơ đồ này dựa trên mô hình của Stephen Toulmin (1958)[^toulmin], gồm khẳng định, dữ kiện, mối nối, phần đỡ mối nối, mức chắc chắn (*qualifier*, như “gần như chắc”) và điều kiện ngoại lệ (*rebuttal*). **Hệ quả** là phần tranh biện thi đấu thêm vào, vì vòng đấu còn phải cân nặng nhẹ.",
+      {
+       "type": "h3",
+       "id": "three-levels",
+       "toc": "One idea at three levels",
+       "text": "One idea at three levels"
+      },
+      {
+       "type": "tabs",
+       "tabs": [
+        {
+         "label": "1 · Opinion",
+         "blocks": [
+          "“Cấm xe máy xăng sẽ làm không khí sạch hơn.”",
+          "Mới có **khẳng định**. Đối phương nói “không đâu” là hoà."
+         ]
+        },
+        {
+         "label": "2 · Rough",
+         "blocks": [
+          "“Cấm xe máy xăng sẽ làm không khí sạch hơn, **vì** xe máy là nguồn phát thải giao thông lớn trong nội đô.”",
+          "Có khẳng định và lý do, chưa có **mối nối**. Vì sao “nguồn lớn” dẫn tới “cấm thì sạch hơn”? Người ta có thể chuyển sang xe khác cũng bẩn, hoặc đi vòng qua vành đai."
+         ]
+        },
+        {
+         "label": "3 · Complete",
+         "blocks": [
+          "“… vì xe máy chiếm phần lớn số xe trong nội đô, **và** khi bị cấm, đa số sẽ chuyển sang xe điện hoặc xe buýt chứ không bỏ chuyến đi, nên quãng đường gần như cũ mà khí thải mỗi km giảm mạnh. **Hệ quả:** người bán rong, người giao hàng, trẻ em đi bộ tới trường hít ít bụi mịn hơn mỗi ngày, suốt cả năm.”",
+          "Đủ bốn mảnh. Muốn bác, đối phương phải làm việc thật."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Two questions",
+       "blocks": [
+        "Sau mỗi câu định nói, hỏi **“Sao lại thế?”** để ra mối nối và **“Rồi sao?”** để ra hệ quả. Hỏi tới khi không còn gì để hỏi.",
+        "Sách nền: [bằng chứng + giả định = kết luận](the-little-blue-reasoning-book.html#s-glue). Giả định ẩn trong công thức ấy chính là mối nối chưa nói ra."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-logic",
+     "title": "How sure can a conclusion be?",
+     "toc": "Kinds of reasoning",
+     "blocks": [
+      "Có ba kiểu suy luận. Chúng khác nhau ở mức bảo đảm: tiền đề đúng thì kết luận chắc tới đâu.",
+      {
+       "type": "table",
+       "head": [
+        "Kind",
+        "If the premises are true…",
+        "Example",
+        "Where it is attacked"
+       ],
+       "rows": [
+        [
+         "**Deduction** diễn dịch",
+         "kết luận **buộc phải** đúng",
+         "“Mọi lệnh cấm đều hạn chế tự do. Đây là một lệnh cấm. Vậy nó hạn chế tự do.”",
+         "Tiền đề; hoặc chỗ “hạn chế tự do” chưa đủ để ra “không nên làm”"
+        ],
+        [
+         "**Induction** quy nạp",
+         "kết luận **có khả năng** đúng",
+         "“Hai thành phố lớn giảm bụi mịn sau khi hạn chế xe cá nhân, vậy Hà Nội cũng sẽ giảm.”",
+         "Mẫu nhỏ; thành phố kia khác ta (mạng mét-rô, việc cắt than cùng lúc); ca ngược bị bỏ ra"
+        ],
+        [
+         "**Abduction** lời giải tốt nhất",
+         "kết luận là **lời giải hợp lý nhất** hiện có",
+         "“Không khí xấu nhất vào giờ cao điểm, vậy thủ phạm chính là giao thông.”",
+         "Lời giải khác chưa bị loại: đốt rơm rạ, công trường, nhiệt điện, nghịch nhiệt mùa đông"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "Gần như mọi lập luận trong vòng đấu là quy nạp hoặc abduction, nên “anh chưa chứng minh được” đúng với cả hai bên và không thắng được gì. Câu có sức nặng là: *“Cơ chế của họ chỉ chạy khi có điều kiện X, mà ta không có X.”*",
+      {
+       "type": "h3",
+       "id": "valid-sound",
+       "toc": "Valid vs sound",
+       "text": "Valid is not the same as true"
+      },
+      "**Hợp lệ** (*valid*) nói về hình thức: nếu tiền đề đúng thì kết luận buộc phải đúng. **Vững** (*sound*) là hợp lệ **và** mọi tiền đề đều đúng.",
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Valid but not sound",
+       "blocks": [
+        "“Mọi thành phố cấm xe xăng đều hết ô nhiễm. Hà Nội sẽ cấm xe xăng. Vậy Hà Nội sẽ hết ô nhiễm.” Hình thức không có lỗi. Tiền đề đầu sai, nên kết luận không được đỡ."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Four “if… then” patterns: two hold, two fail",
+       "blocks": [
+        "Cho câu “**Nếu** cấm hẳn xe xăng (P) **thì** đường vắng xe xăng (Q)”. Từ đó có bốn cách suy tiếp:",
+        {
+         "type": "table",
+         "head": [
+          "Pattern",
+          "Reasoning",
+          "Valid?",
+          "Why"
+         ],
+         "rows": [
+          [
+           "{en|Modus ponens}",
+           "Có P, vậy có Q",
+           {
+            "text": "Hợp lệ",
+            "mark": "ok"
+           },
+           "Đúng nghĩa của “nếu… thì”"
+          ],
+          [
+           "{en|Modus tollens}",
+           "Không Q, vậy không P",
+           {
+            "text": "Hợp lệ",
+            "mark": "ok"
+           },
+           "Có P thì đã phải có Q"
+          ],
+          [
+           "{en|Affirming the consequent}",
+           "Có Q, vậy có P",
+           {
+            "text": "Không",
+            "mark": "bad"
+           },
+           "Đường vắng xe xăng có thể vì xe điện rẻ hơn. [Khẳng định hậu thức](how-to-win-every-argument.html#f-khang-dinh-hau-thuc)"
+          ],
+          [
+           "{en|Denying the antecedent}",
+           "Không P, vậy không Q",
+           {
+            "text": "Không",
+            "mark": "bad"
+           },
+           "Không cấm thì người ta vẫn có thể tự đổi xe. [Phủ định tiền kiện](how-to-win-every-argument.html#f-phu-dinh-tien-kien)"
+          ]
+         ],
+         "variants": [
+          "stack"
+         ]
+        },
+        "Hai mẫu sai cùng một lỗi: đọc câu một chiều thành hai chiều. Vẽ vòng tròn ra là thấy: [hình ở trang sách logic](the-little-blue-reasoning-book.html#t42)."
+       ]
+      },
+      "Trong phòng đấu, lỗi hình thức trần trụi rất hiếm. **Gần như mọi đòn phản bác nhắm vào tiền đề.**"
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-burden",
+     "title": "Who has to prove what",
+     "toc": "Burden of proof",
+     "blocks": [
+      "Nguyên tắc gốc: **ai khẳng định thì người đó chứng minh** (*onus probandi*). Ai đòi đổi hiện trạng thì phải đưa lý do.",
+      {
+       "type": "table",
+       "head": [
+        "Term",
+        "Meaning",
+        "In a round"
+       ],
+       "rows": [
+        [
+         "[[burden-of-proof|Burden of proof]]",
+         "Phải dựng đủ lý do cho điều mình khẳng định",
+         "Bên ủng hộ phải cho thấy thế giới sau thay đổi **tốt hơn** hiện tại"
+        ],
+        [
+         "**Burden of rebuttal**",
+         "Phải trả lời điều bên kia đưa ra",
+         "**Cả hai bên** gánh. Chỉ nói bài của mình rồi lờ bài kia thì thua"
+        ],
+        [
+         "[[Presumption]]",
+         "Hoà thì nghiêng về hiện trạng",
+         "Mạnh yếu tuỳ thể thức, xem cảnh báo dưới đây"
+        ],
+        [
+         "[[dropped-argument|Dropped argument]]",
+         "Điểm không ai đáp lại",
+         "Coi như còn đứng. Ở BP và WSDC giám khảo vẫn cân xem nó vốn nặng hay nhẹ"
+        ],
+        [
+         "**Shifting the burden**",
+         "“Anh chứng minh nó **không** xảy ra đi”",
+         "Nguỵ biện ([dịch chuyển gánh nặng](how-to-win-every-argument.html#f-dich-chuyen-ganh-nang)). Nhưng bạn đã đưa ra một cơ chế cụ thể thì được quyền đòi họ trả lời cơ chế ấy"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Hoà thì bên phản đối thắng, ở đâu cũng vậy\"",
+       "blocks": [
+        "Trong Policy debate của Mỹ, presumption và *inherency* (vì sao hiện trạng không tự sửa) là phần chính thức của lý thuyết. Trong British Parliamentary, giám khảo chủ yếu so hai thế giới rồi chọn bên có lợi ích ròng lớn hơn. Hỏi thể thức trước khi dựa vào quy tắc này."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "only-poking",
+       "toc": "Poking holes",
+       "text": "Poking holes is not enough for the opposition"
+      },
+      "“Tôi chỉ cần chọc thủng bài của họ là xong.” Thực tế thường hỏng, vì hai lý do:",
+      {
+       "type": "ul",
+       "items": [
+        "**Chọc thủng chưa phải là so sánh.** Bạn cho thấy lợi ích của họ nhỏ hơn họ nói. Nhỏ hơn cái gì? Không dựng được thiệt hại phía mình thì giám khảo thấy một bên có lợi ích nhỏ, bên kia không có gì.",
+        "**Đưa phương án thay thế là nhận thêm nghĩa vụ.** Nói “thay vì cấm, hãy làm mét-rô và thu phí” là bạn phải chứng minh cho phương án ấy. Đó là một đánh đổi có ý thức ([Models](#s-model))."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-stasis",
+     "title": "Four levels of disagreement",
+     "toc": "Stasis",
+     "blocks": [
+      "Vòng đấu rối thường vì hai bên đang cãi hai câu hỏi khác nhau. Tu từ học Hy Lạp gọi chỗ hai bên thật sự đối đầu là **[[stasis]]**, thường gắn với Hermagoras (thế kỷ 2 TCN). Có bốn tầng.",
+      {
+       "type": "table",
+       "head": [
+        "Level",
+        "Question",
+        "What the clash sounds like",
+        "Sign you are here"
+       ],
+       "rows": [
+        [
+         "**1 · Fact**",
+         "Nó có thật không? Có xảy ra không?",
+         "“Xe máy góp bao nhiêu phần trăm bụi mịn PM2.5?”",
+         "Hai bên đưa số liệu và nguồn"
+        ],
+        [
+         "**2 · Definition**",
+         "Nó là cái gì, thuộc loại nào?",
+         "“‘Nội đô’ là trong vành đai 1 hay cả vành đai 3? ‘Cấm’ là cấm đăng ký mới hay cấm lưu thông?”",
+         "Hai bên cãi về phạm vi"
+        ],
+        [
+         "**3 · Quality**",
+         "Tốt hay xấu, nặng hay nhẹ?",
+         "“Sức khoẻ cộng đồng có đáng đổi bằng sinh kế của người giao hàng không?”",
+         "Dữ kiện đã xong, còn cãi cái gì quan trọng hơn"
+        ],
+        [
+         "**4 · Policy**",
+         "Nên làm gì, ai có quyền quyết?",
+         "“Cấm ngay hay lộ trình 5 năm? Thành phố hay quốc hội quyết?”",
+         "Đã đồng ý có vấn đề, còn cãi giải pháp"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "Ở bản cổ, tầng thứ tư chỉ hỏi vụ việc có đúng nơi, đúng quyền xét xử không. Sách dạy viết ngày nay mở rộng nó thành câu hỏi “nên làm gì”.",
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Name the level out loud",
+       "blocks": [
+        "Bên ủng hộ nói tầng 3 (“sức khoẻ quan trọng hơn”), bên phản đối nói tầng 4 (“mét-rô mới có vài tuyến”): không ai sai, và không ai chạm vào ai. Hãy gọi tên nó: *“Vòng này không cãi ô nhiễm có hại hay không, cả hai đã đồng ý. Vòng này cãi: với hạ tầng hiện có, lệnh cấm chuyển được người ta sang phương tiện khác, hay chỉ làm họ không đi được?”*"
+       ]
+      },
+      "Giữ một phân biệt suốt trang: câu hỏi tầng 1 giải được bằng dữ liệu, câu hỏi tầng 3 thì **không**. “Cấm có giảm PM2.5 không” là câu thực nghiệm. “Có nên đổi sinh kế nhóm này lấy sức khoẻ nhóm kia không” là câu giá trị; thêm dữ liệu không trả lời hộ được.",
+      {
+       "type": "match",
+       "q": "Mỗi câu đang cãi ở tầng nào?",
+       "pairs": [
+        [
+         "“Sau lệnh cấm, lượng xe buýt có tăng thật không?”",
+         "Fact"
+        ],
+        [
+         "“Xe hybrid có tính là xe chạy xăng không?”",
+         "Definition"
+        ],
+        [
+         "“Mất việc của một nhóm nhỏ có nặng hơn bụi mịn của cả thành phố không?”",
+         "Quality"
+        ],
+        [
+         "“Việc này do thành phố hay quốc hội quyết?”",
+         "Policy"
+        ]
+       ],
+       "explain": "Câu hỏi có số liệu để kiểm là tầng sự việc. Câu hỏi về ranh giới của một từ là tầng định nghĩa. Câu hỏi nặng nhẹ là tầng đánh giá. Câu hỏi ai làm, làm thế nào là tầng thủ tục."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-frame",
+     "title": "Definitions and framing",
+     "toc": "Framing",
+     "blocks": [
+      "Bên ủng hộ nói trước nên được **định nghĩa** kiến nghị. Lợi thế ấy có ba giới hạn:",
+      {
+       "type": "ol",
+       "items": [
+        "**Hợp lý:** người bình thường đọc kiến nghị cũng hiểu như bạn.",
+        "**Đúng tinh thần:** giữ lại cuộc tranh cãi mà người ra đề muốn có.",
+        "**Còn cãi được:** phía kia vẫn có một sân thật để đứng."
+       ]
+      },
+      {
+       "type": "table",
+       "head": [
+        "Move",
+        "What it is",
+        "On our motion"
+       ],
+       "rows": [
+        [
+         "[[Squirrelling]] ✗",
+         "Kéo kiến nghị sang chủ đề khác để dùng bài soạn sẵn",
+         "“Nội đô” nghĩa là khu bảo tồn quốc gia"
+        ],
+        [
+         "[[Truism]] ✗",
+         "Hẹp tới mức không ai phản đối được",
+         "“Cấm xe máy xăng **đã hỏng, rò rỉ dầu, không đạt kiểm định**”"
+        ],
+        [
+         "**Tautology** ✗",
+         "Kết luận đúng chỉ vì nghĩa của từ",
+         "“Cấm xe gây hại, mà gây hại nghĩa là thứ đáng bị cấm”"
+        ],
+        [
+         "**Time and place set** ✓",
+         "Chốt nơi và thời điểm áp dụng: hợp lệ và nên làm",
+         "“Hà Nội và TP.HCM, trong vành đai 2, hiệu lực sau 5 năm, cấm lưu thông”"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Challenging a definition is expensive",
+       "blocks": [
+        "Từ chối định nghĩa của họ thì vòng đấu thành cuộc cãi về luật chơi. Chỉ làm khi định nghĩa ấy khiến bạn **không thể** thắng. Còn lại, nhận định nghĩa của họ rồi thắng ngay trên sân đó."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "framing",
+       "toc": "What framing does",
+       "text": "Framing picks the question the round answers"
+      },
+      "Định nghĩa chốt **phạm vi**. [[Framing]] chốt **tiêu chí thắng**. Cùng kiến nghị, hai khung cho hai vòng đấu khác hẳn:",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Frame that helps the proposition"
+          },
+          "“Nhà nước có được ngăn một hành vi mà **cái giá do người khác trả** không? Người đi xe hưởng tiện lợi; đứa trẻ đi bộ tới trường hít bụi.”",
+          "Khung *ngoại tác và nguyên tắc*: không phụ thuộc hạ tầng đã sẵn sàng hay chưa."
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Frame that helps the opposition"
+          },
+          "“Với hạ tầng đang có, lệnh cấm này **rơi xuống đầu ai**? Người đủ tiền đổi xe điện thì không sao. Người chạy xe ôm, bán hàng rong mất phương tiện kiếm sống trước khi có thứ thay thế.”",
+          "Khung *khả thi và ai gánh*: buộc bên ủng hộ trả lời câu hỏi thực thi."
+         ]
+        }
+       ]
+      },
+      "Cả hai khung đều trung thực. Framing là **chọn trục để so sánh**, không phải nói dối. Đặt khung ở câu đầu bài đầu tiên, và nhắc lại nó ở câu cuối mỗi bài."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p1",
+   "title": "Build a case",
+   "desc": "Từ một dòng kiến nghị tới một bài đứng được: bóc đề, tìm cơ chế, chọn bằng chứng, ra mô hình, chia vai.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-motion",
+     "title": "Read the motion",
+     "toc": "Motion analysis",
+     "blocks": [
+      "Kiến nghị mở đầu bằng một cụm quy ước. Cụm đó cho biết **bạn phải chứng minh cái gì**; đọc sai là dựng nhầm cả bài.",
+      {
+       "type": "table",
+       "head": [
+        "Prefix",
+        "In full",
+        "What the proposition must show",
+        "Example"
+       ],
+       "rows": [
+        [
+         "**THW**",
+         "{en|This House Would}",
+         "Một **hành động** nên được làm: cần mô hình, cần so với hiện trạng",
+         "THW cấm xe máy chạy xăng trong nội đô"
+        ],
+        [
+         "**THBT**",
+         "{en|This House Believes That}",
+         "Một **nhận định** đúng. Nếu nhận định là “nên làm X” thì vẫn phải nói ai làm, làm gì",
+         "THBT xe cá nhân là nguyên nhân chính khiến đô thị Việt Nam ngột ngạt"
+        ],
+        [
+         "**THR**",
+         "{en|This House Regrets}",
+         "Một thứ **đã xảy ra** là đáng tiếc: so với thế giới không có nó",
+         "THR việc các đô thị Việt Nam phát triển quanh xe máy"
+        ],
+        [
+         "**THP**",
+         "{en|This House Prefers}",
+         "**A tốt hơn B**: phải so sánh, không chỉ khen A",
+         "THP thu phí vào nội đô hơn là cấm phương tiện"
+        ],
+        [
+         "**THS**",
+         "{en|This House Supports}",
+         "Ủng hộ một phong trào hay chủ thể, gồm cả cách họ làm",
+         "THS các nhóm dân sự chặn đường để đòi hành động khí hậu"
+        ],
+        [
+         "**TH, as X**",
+         "{en|This House, as X, would…}",
+         "Quyết định **theo lợi ích của X**, không theo lợi ích chung",
+         "TH, với tư cách một hãng xe máy, sẽ chuyển hoàn toàn sang xe điện"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "four-questions",
+       "toc": "Four questions",
+       "text": "Four questions for the first two minutes"
+      },
+      {
+       "type": "ol",
+       "items": [
+        "**Vấn đề hiện nay là gì, ai đang chịu?** Bụi mịn PM2.5 ở Hà Nội thường xuyên vượt khuyến nghị của WHO; chịu nặng nhất là người làm việc ngoài đường và trẻ em.",
+        "**Cụ thể cái gì đổi?** Ai ra lệnh, khi nào hiệu lực, áp cho ai, tiền ở đâu ([Models](#s-model)).",
+        "**Đường nhân quả từ “đổi” tới “tốt hơn” là gì?** Viết thành mũi tên. Mỗi mũi tên là một chỗ có thể bị chặn.",
+        "**Câu hỏi nào mà thua thì thua cả vòng?** Thường chỉ một hoặc hai. Dồn thời gian vào đó."
+       ]
+      },
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "Cấm",
+         "text": "Lệnh có hiệu lực."
+        },
+        {
+         "title": "Người đi chuyển phương tiện",
+         "text": "**Mắt xích yếu nhất.** Đối phương sẽ đánh vào đây trước.",
+         "on": true
+        },
+        {
+         "title": "Khí thải mỗi km giảm",
+         "text": "Xe điện, xe buýt thay xe xăng."
+        },
+        {
+         "title": "PM2.5 giảm",
+         "text": "Chỉ phần do xe máy gây ra."
+        },
+        {
+         "title": "Bệnh hô hấp giảm",
+         "text": "Hệ quả để đem đi cân."
+        }
+       ],
+       "class": "k-flow--rows"
+      },
+      "Mắt xích yếu nhất của bạn là đòn mạnh nhất của đối phương. Đừng giấu: nói trước, đỡ trước. Khi họ nêu lại, họ chỉ lặp điều giám khảo đã nghe bạn xử lý."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-evidence",
+     "title": "Evidence and how to test it",
+     "toc": "Evidence",
+     "blocks": [
+      "Bằng chứng không tự thắng vòng đấu; bằng chứng **được giải thích** mới thắng. Giám khảo không được tra cứu, nên họ chỉ tin được thứ bạn làm cho họ hiểu vì sao nó quan trọng.",
+      {
+       "type": "table",
+       "head": [
+        "Type",
+        "Strong when",
+        "Attacked with"
+       ],
+       "rows": [
+        [
+         "**Statistics**",
+         "Cho thấy quy mô: từ “có hại” thành “hại bao nhiêu người”",
+         "Mẫu, thời điểm, đơn vị đo, ai tài trợ; và: *tương quan hay nhân quả?*"
+        ],
+        [
+         "**Example**",
+         "Làm cơ chế hiện ra trong đầu người nghe",
+         "“Ca đó đặc thù ở chỗ nào?” và ca ngược lại"
+        ],
+        [
+         "**Expert opinion**",
+         "Rút ngắn chỗ kỹ thuật mà cả phòng không đủ nền để xử",
+         "Chuyên gia ngoài lĩnh vực, có xung đột lợi ích, hoặc giới chuyên môn đang chia rẽ"
+        ],
+        [
+         "**Analogy**",
+         "Chuyển trực giác từ ca quen sang ca lạ",
+         "Điểm khác then chốt. “Singapore thu phí vào trung tâm từ 1975, trước cả khi có mét-rô (1987). Nhưng họ là một đảo quốc chỉ có một cấp chính quyền, và thứ họ nhắm tới là ô tô, không phải xe máy.”"
+        ],
+        [
+         "**Principle**",
+         "Đứng được cả khi số liệu bị tranh cãi",
+         "Nguyên tắc đối trọng, hoặc ca mà nó cho kết quả rõ ràng vô lý"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "five-tests",
+       "toc": "Five quick tests",
+       "text": "Five quick tests"
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Nguồn:** ai đo, họ được gì nếu kết quả ngả về hướng này?",
+        "**Thời điểm:** số của năm nào? Giá xe điện năm 2015 nói rất ít về năm 2030.",
+        "**Đại diện:** đo ở đâu, cho ai? Một trạm cạnh đường vành đai không nói thay cả thành phố.",
+        "**Nhân quả:** có yếu tố thứ ba không? Thành phố hạn chế xe thường cũng giàu, có mét-rô, có cây xanh. Xem [năm khả năng khi A và B đi cùng nhau](the-little-blue-reasoning-book.html#viz-causes).",
+        "**Tỷ lệ nền:** “tăng gấp đôi rủi ro”, từ 1 lên 2 phần triệu, vẫn là rất nhỏ. Gấp đôi **của bao nhiêu**?"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Formats differ",
+       "blocks": [
+        "Policy và Public Forum (Mỹ) dùng trích dẫn thật có tác giả, có năm, và đối phương được đòi xem bản gốc. British Parliamentary và WSDC không có thủ tục ấy: giám khảo chấm **chất lượng phân tích**. Nhắm BP hay WSDC thì đầu tư vào cơ chế và những ví dụ bạn thật sự hiểu."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-warrant",
+     "title": "Eight engines for finding warrants",
+     "toc": "Warrant engines",
+     "blocks": [
+      "Người mới bí ý vì đi tìm **nội dung**. Người có kinh nghiệm chạy qua một danh sách **cơ chế** rồi hỏi cái nào áp được vào đề này.",
+      {
+       "type": "entry",
+       "id": "engine-1",
+       "no": "1",
+       "title": "Incentives",
+       "alt": "Động cơ",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Đổi giá của một hành vi thì đổi lượng hành vi đó. Dùng được cho hầu hết kiến nghị chính sách."
+       ],
+       "slots": [
+        [
+         "Câu mẫu",
+         "“Khi X đắt hơn hay rủi ro hơn, nhóm Y, vốn đang lưỡng lự, sẽ chuyển sang Z.”"
+        ],
+        [
+         "Ví dụ",
+         "Cấm lưu thông làm xe xăng gần như không dùng được, nên ai đang phân vân xe điện sẽ đổi ngay."
+        ],
+        [
+         "Đánh thế nào",
+         "Chỉ ra nhóm **không co giãn**: người không có tiền đổi xe chỉ mất chuyến đi."
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "engine-2",
+       "no": "2",
+       "title": "Capacity",
+       "alt": "Năng lực",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Muốn thôi chưa đủ, phải có tiền, người, hạ tầng, thông tin."
+       ],
+       "slots": [
+        [
+         "Câu mẫu",
+         "“Kể cả khi ai cũng muốn tuân thủ, họ không có phương tiện để tuân thủ, nên…”"
+        ],
+        [
+         "Ví dụ",
+         "Xe buýt mới đáp ứng một phần nhu cầu đi lại; ép chuyển mà không thêm xe thì tạo ra người kẹt, không tạo ra hành khách."
+        ],
+        [
+         "Đánh thế nào",
+         "Đưa lộ trình: năng lực không cố định, nó tăng khi chính sách đòi hỏi và có tiền."
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "engine-3",
+       "no": "3",
+       "title": "Information",
+       "alt": "Thông tin và niềm tin",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Người ta hành động theo điều họ **tin**, không theo điều đúng."
+       ],
+       "slots": [
+        [
+         "Câu mẫu",
+         "“Nhóm này không đổi vì họ không biết, không tin, hoặc không thấy lợi ích.”"
+        ],
+        [
+         "Ví dụ",
+         "Tiền bảo dưỡng xe xăng rải rác nên bị đánh giá thấp; giá xe điện trả một lần nên bị thấy là đắt."
+        ],
+        [
+         "Đánh thế nào",
+         "Nếu chỉ thiếu thông tin thì truyền thông rẻ hơn lệnh cấm."
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "engine-4",
+       "no": "4",
+       "title": "Precedent",
+       "alt": "Tiền lệ và tín hiệu",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Hành động hôm nay thành khuôn cho quyết định sau, và báo cho mọi người điều gì được chấp nhận."
+       ],
+       "slots": [
+        [
+         "Câu mẫu",
+         "“Một khi nhà nước được làm X vì lý do Y, lý do Y sẽ được dùng lại.”"
+        ],
+        [
+         "Ví dụ",
+         "Cấm xe vì ô nhiễm mở đường cho hạn chế nhập cư vì hạ tầng quá tải."
+        ],
+        [
+         "Đánh thế nào",
+         "Đòi **cơ chế** của trượt dốc: ai làm bước tiếp theo, và điều gì đang chặn họ mà lần này bị gỡ?"
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "engine-5",
+       "no": "5",
+       "title": "Comparative institutions",
+       "alt": "So sánh thiết chế",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Không hỏi “vấn đề có tệ không” mà hỏi **ai xử lý nó ít tệ nhất**: nhà nước, thị trường, cộng đồng hay toà án."
+       ],
+       "slots": [
+        [
+         "Câu mẫu",
+         "“Cả hai bên đều nhận có vấn đề. Câu hỏi là ai có thông tin và động cơ đúng để xử lý.”"
+        ],
+        [
+         "Ví dụ",
+         "Nhà nước cưỡng chế được nhưng không biết ai cần đi đâu; phí vào nội đô để người dùng tự lọc."
+        ],
+        [
+         "Đánh thế nào",
+         "Giá phân bổ theo **khả năng chi trả**, không theo mức cần: người nghèo bị đẩy ra trước."
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "engine-6",
+       "no": "6",
+       "title": "Rights and consent",
+       "alt": "Quyền và sự đồng ý",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Có những thứ không được làm với một người dù tổng kết quả tốt hơn. Hỏi: **ai gánh chi phí mà không được hỏi ý?**"
+       ],
+       "slots": [
+        [
+         "Câu mẫu",
+         "“Tự do của bạn dừng ở chỗ người khác phải trả giá cho nó mà không đồng ý.”"
+        ],
+        [
+         "Ví dụ",
+         "Người đi xe hưởng tiện lợi, người đi bộ hít khí thải. Đó là **ngoại tác**: cái giá bị đẩy sang người ngoài cuộc."
+        ],
+        [
+         "Đánh thế nào",
+         "Nêu nguyên tắc đối trọng: quyền mưu sinh cũng bị lấy đi mà không hỏi ý."
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "engine-7",
+       "no": "7",
+       "title": "Scale and distribution",
+       "alt": "Quy mô và phân phối",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Cùng một tổng thiệt hại, dàn đều khác hẳn dồn vào một nhóm."
+       ],
+       "slots": [
+        [
+         "Câu mẫu",
+         "“Lợi ích chia mỏng cho cả thành phố, thiệt hại dồn vào nhóm sống nhờ chiếc xe.”"
+        ],
+        [
+         "Ví dụ",
+         "Người mất phương tiện kiếm sống không có gì đỡ; người hít ít bụi hơn thì lợi trải suốt đời."
+        ],
+        [
+         "Đánh thế nào",
+         "Trợ giá đổi xe, miễn trừ, lộ trình: biến thiệt hại dồn cục thành thiệt hại có đền bù."
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "engine-8",
+       "no": "8",
+       "title": "Counterfactual",
+       "alt": "Phản thực",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Bộ lọc hơn là nguồn ý: nó loại những lợi ích đằng nào cũng đến."
+       ],
+       "slots": [
+        [
+         "Câu mẫu",
+         "“Nếu **không** làm, chuyện đó có xảy ra không? Có thì đó không phải công của phía bạn.”"
+        ],
+        [
+         "Ví dụ",
+         "Xe điện vẫn đang tăng dù không có lệnh cấm, nên phần tự chuyển không tính vào công của kiến nghị."
+        ],
+        [
+         "Đánh thế nào",
+         "Tranh về **tốc độ**: tự nhiên mất 20 năm, lệnh cấm rút còn 5; 15 năm chênh ấy là lợi ích ròng."
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Twenty seconds each",
+       "blocks": [
+        "Khi chuẩn bị, chạy tám cỗ máy qua kiến nghị, mỗi cái 20 giây, chưa tới 3 phút. Ghi mọi ý bật ra, rồi mới chọn 2–3 ý mạnh nhất để nuôi thành lập luận đủ bốn mảnh."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-case",
+     "title": "Two or three arguments, not seven",
+     "toc": "Case structure",
+     "blocks": [
+      "Bài 7 phút chứa được **hai tới ba lập luận đủ bốn mảnh**. Nhồi bảy ý thì cả bảy đều dừng ở mức ý kiến, và một câu là hạ được hết.",
+      {
+       "type": "table",
+       "head": [
+        "Step",
+        "Say",
+        "Time"
+       ],
+       "rows": [
+        [
+         "**0 · Framing**",
+         "Vòng này thật sự hỏi câu gì",
+         "30 giây"
+        ],
+        [
+         "**1 · Burden**",
+         "“Để thắng, chúng tôi phải cho thấy A và B”",
+         "vài câu"
+        ],
+        [
+         "**2 · Problem**",
+         "Hiện trạng hỏng ở đâu, ai đang chịu",
+         "1 phút"
+        ],
+        [
+         "**3 · Mechanism**",
+         "Kiến nghị làm gì, vì sao chạm được vào chỗ hỏng",
+         "1 phút"
+        ],
+        [
+         "**4 · Arguments**",
+         "2–3 lập luận, mỗi cái đủ bốn mảnh",
+         "phần lớn bài"
+        ],
+        [
+         "**5 · Pre-empt**",
+         "Nêu đòn mạnh nhất của họ và đỡ trước",
+         "1 phút"
+        ],
+        [
+         "**6 · Close**",
+         "Nhắc lại framing, một câu muốn giám khảo mang theo",
+         "30 giây"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Mạnh nhất trước.** Phần mở và phần chốt thường được nhớ rõ nhất; đừng để ý tốt nhất ở phút thứ 6.",
+        "**Nguyên tắc trước, thực tiễn sau**, nếu bạn dễ bị đánh về khả thi. Lập luận nguyên tắc còn đứng khi phần số liệu bị đánh sập.",
+        "**Mỗi lập luận một tiêu đề, nói thành lời:** “Lập luận thứ hai của tôi: ai gánh chi phí.” Giám khảo ghi theo cột; có tiêu đề thì bạn chọn được mình được ghi vào đâu."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Say the burden out loud",
+       "blocks": [
+        "*“Chúng tôi thắng nếu chứng minh được hai điều: một, lệnh cấm thật sự chuyển được người đi sang phương tiện khác; hai, cái giá của việc chuyển ấy nhỏ hơn cái giá của việc cứ như hiện nay.”* Giám khảo nào cũng cần một thước đo. Thước đo được nói rõ có lợi thế."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-model",
+     "title": "Models and counter-models",
+     "toc": "Models",
+     "blocks": [
+      "Kiến nghị hành động cần một **[[model|mô hình]]**: bản mô tả cụ thể thứ bạn đề xuất. Có nó, đối phương không đánh được vào một phiên bản cực đoan bạn chưa từng nói.",
+      {
+       "type": "table",
+       "head": [
+        "Part",
+        "Question",
+        "On our motion"
+       ],
+       "rows": [
+        [
+         "**Actor**",
+         "Ai quyết và thực thi?",
+         "UBND thành phố, cảnh sát giao thông, camera phạt nguội"
+        ],
+        [
+         "**Action**",
+         "Chính xác cái gì bị cấm?",
+         "Cấm **lưu thông** xe máy động cơ đốt trong, không cấm sở hữu"
+        ],
+        [
+         "**Scope**",
+         "Ở đâu, cho ai?",
+         "Trong vành đai 2 của Hà Nội và TP.HCM"
+        ],
+        [
+         "**Timeline**",
+         "Khi nào, mấy giai đoạn?",
+         "Công bố ngay, hiệu lực sau 5 năm, giờ cao điểm trước rồi cả ngày"
+        ],
+        [
+         "**Money**",
+         "Lấy ở đâu, tiêu vào đâu?",
+         "Trợ giá đổi xe cho hộ thu nhập thấp và người chạy dịch vụ, lấy từ phí đăng ký xe xăng mới"
+        ],
+        [
+         "**Exemptions**",
+         "Ai được miễn?",
+         "Xe cứu thương, cứu hoả, xe của người khuyết tật"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "Chi tiết chặn được câu “các anh chưa nói rõ gì cả”, nhưng cũng thêm chỗ để bị đánh. **Nói kỹ ở chỗ bạn đoán sẽ bị hỏi.** Bị hỏi tới chi tiết chưa nói thì được bổ sung, miễn không mâu thuẫn với điều đã nói.",
+      {
+       "type": "h3",
+       "id": "counter-model",
+       "toc": "Counter-models",
+       "text": "When the opposition should bring its own model"
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Defend the status quo"
+          },
+          "Khi hiện trạng chịu được, hoặc kiến nghị có một lỗi chí mạng.",
+          "Rẻ hơn: không phải chứng minh thêm một phương án."
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Offer a counter-model"
+          },
+          "Khi ai cũng thấy hiện trạng hỏng và bênh nó làm bạn mất uy tín. Ví dụ: thu phí vào nội đô và làm mét-rô thay vì cấm.",
+          "Giá phải trả: nhận thêm **nghĩa vụ chứng minh**."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Cứ đưa phương án hay hơn là được\"",
+       "blocks": [
+        "Phương án của bạn phải **loại trừ** kiến nghị. Làm được cả hai thì bên ủng hộ chỉ cần nói “vậy làm cả hai”. **Chi phí cơ hội** là lý do loại trừ hợp lệ: cùng một ngân sách, một vốn chính trị, tiêu vào lệnh cấm thì không còn cho mét-rô."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-stake",
+     "title": "Stakeholders, principle and practice",
+     "toc": "Stakeholders",
+     "blocks": [
+      "Vẽ nhanh bảng **ai được, ai mất**. Nghĩ về người cụ thể ra ý nhanh hơn nghĩ trừu tượng.",
+      {
+       "type": "table",
+       "head": [
+        "Group",
+        "Gains",
+        "Loses",
+        "Why they matter"
+       ],
+       "rows": [
+        [
+         "Người đi xe máy thu nhập trung bình",
+         "Không khí sạch hơn",
+         "Tiền đổi xe, bất tiện",
+         "Đông nhất, nhưng chịu được nhất"
+        ],
+        {
+         "cells": [
+          "**Người mưu sinh bằng xe** (giao hàng, xe ôm, bán rong)",
+          "Bớt hít khí thải nhiều nhất, vì ở ngoài đường cả ngày",
+          "Phương tiện kiếm sống, nếu không kịp đổi",
+          "**Vừa được nhiều nhất vừa mất nhiều nhất**: cả hai bên đều phải giành"
+         ],
+         "hl": true
+        },
+        [
+         "Trẻ em, người già, người bệnh hô hấp",
+         "Giảm phơi nhiễm lâu dài",
+         "Gần như không",
+         "Ít tiếng nói: trọng tâm của lập luận nguyên tắc"
+        ],
+        [
+         "Doanh nghiệp vận tải, hãng xe",
+         "Thị trường xe điện mở ra",
+         "Tồn kho xe xăng mất giá",
+         "Có sức vận động chính sách"
+        ],
+        [
+         "Chính quyền thành phố",
+         "Đạt chỉ tiêu môi trường",
+         "Rủi ro phản đối, chi phí thực thi",
+         "Năng lực của họ quyết định mô hình có chạy không"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "principle-practice",
+       "toc": "Principle and practice",
+       "text": "One of each kind"
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Principled"
+          },
+          "Nói về **quyền, công bằng, điều đúng**. “Không ai được đẩy chi phí sức khoẻ sang một đứa trẻ chưa từng đồng ý.”",
+          "**Hỏng khi** gặp nguyên tắc đối trọng mạnh ngang và bạn không biết xếp cái nào trước."
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Practical"
+          },
+          "Nói về **kết quả**: bao nhiêu người, bao nhiêu tiền, trong bao lâu. “Trợ giá phủ được bao nhiêu người chạy dịch vụ, phần còn lại sống bằng gì?”",
+          "**Hỏng khi** cơ chế đứt ở một mắt xích, hoặc số liệu bị lật."
+         ]
+        }
+       ]
+      },
+      "Hai loại hỏng theo hai kiểu khác nhau, nên bài tốt có **ít nhất một cái mỗi loại**. Ba lập luận hay được chia thành một nguyên tắc, hai thực tiễn."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-split",
+     "title": "Split the work in a team",
+     "toc": "Team roles",
+     "blocks": [
+      "Mỗi vị trí có việc bắt buộc. Đây là khung chung; chi tiết từng thể thức ở [Formats](#p4).",
+      {
+       "type": "table",
+       "head": [
+        "Role",
+        "Must do",
+        "Common mistake"
+       ],
+       "rows": [
+        [
+         "**Speaker 1** · opens",
+         "Định nghĩa, framing, nghĩa vụ, mô hình, 2 lập luận",
+         "Dùng hết ý của cả đội; hoặc quên mô hình"
+        ],
+        [
+         "**Speaker 2** · rebuilds",
+         "Bác bỏ, **dựng lại** bài của đội, thêm 1 lập luận",
+         "Chỉ bác bỏ, không ai đỡ bài của mình"
+        ],
+        [
+         "**Speaker 3 or [[whip]]** · summarises",
+         "Không thêm ý mới. Gom thành 2–3 chỗ tranh chấp rồi **cân**",
+         "Kể lại theo thời gian; lén đưa ý mới"
+        ],
+        [
+         "**Reply** · WSDC, Asian, Australs",
+         "Nhìn cả vòng từ trên cao: vì sao bên tôi thắng",
+         "Rút gọn bài 3 thay vì so sánh"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "**Chia ý theo góc nhìn, đừng theo thời gian.** Người 1 lấy nguyên tắc và cơ chế chính; người 2 lấy nhóm chưa được nói tới, hoặc một tầng phân tích khác. Chia “anh ngắn hạn, tôi dài hạn” thường khiến hai người nói cùng một cơ chế.",
+      {
+       "type": "h3",
+       "id": "lab-build",
+       "toc": "Lab · Argument builder",
+       "text": "Lab: build one argument"
+      },
+      "Điền bốn mảnh. Công cụ ráp chúng theo thứ tự nói và chỉ ra mảnh nào còn trống.",
+      {
+       "type": "viz",
+       "id": "s-lab-build",
+       "title": "Argument builder",
+       "goal": "Ép mình viết đủ bốn mảnh trước khi nói ra.",
+       "texts": {
+        "error": "Không tải được dữ liệu. Tải lại trang để thử lần nữa.",
+        "empty": "Điền ô Claim để thấy bản ráp.",
+        "mechanism": "Cơ chế:",
+        "seen": "Thấy được ở:",
+        "so": "Nên là:",
+        "because": "Vì",
+        "miss-claim": "**Claim trống.** Giám khảo chưa biết bạn muốn họ tin điều gì.",
+        "miss-reason": "**Reason trống.** Đối phương chỉ cần nói “không đâu”.",
+        "miss-warrant": "**Warrant trống.** Đây là mảnh hay thiếu nhất và là chỗ bị đánh đầu tiên.",
+        "miss-impact": "**Impact trống.** Không có hệ quả thì không có gì để cân.",
+        "miss-evidence": "**Evidence trống.** Không bắt buộc, nhưng mối nối không có ví dụ dễ bị gọi là suy đoán.",
+        "thin-claim": "**Claim rất ngắn.** Đã thành một câu khẳng định trọn vẹn chưa?",
+        "thin-reason": "**Reason rất ngắn.** Thử thêm: ai, bao nhiêu.",
+        "thin-warrant": "**Warrant ngắn.** Mối nối cần kể ai làm gì và phản ứng ra sao; một câu ngắn thường chỉ là khẳng định thứ hai.",
+        "thin-evidence": "**Evidence rất ngắn.** Thử nói rõ ở đâu, khi nào.",
+        "thin-impact": "**Impact ngắn.** Thử thêm: ai, bao nhiêu người, trong bao lâu.",
+        "full": "**Đủ bốn mảnh.** Giờ đọc to lên và hỏi: nếu ở phía kia, tôi đánh vào câu nào? Viết sẵn câu đỡ cho chỗ ấy."
+       },
+       "caption": "Bấm **Load example** để xem một lập luận đủ, rồi xoá từng ô. **Để ý:** công cụ chỉ biết ô nào trống hoặc quá ngắn. Mối nối có hợp lý hay không vẫn do bạn xét. Chữ bạn gõ không được lưu.",
+       "alt": [
+        "Thứ tự nói: khẳng định; vì lý do; cơ chế (mối nối); thấy được ở đâu (bằng chứng, tuỳ chọn); nên là hệ quả."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p2",
+   "title": "Take one apart",
+   "desc": "Nói lại cho đúng, đánh vào đúng mảnh, rồi nói ra hệ quả của cú đánh.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-steel",
+     "title": "Steelman first",
+     "toc": "Steelman",
+     "blocks": [
+      "Trước khi phản bác, tóm tắt lập luận của họ ở **phiên bản mạnh nhất**, hay hơn cả cách họ nói. Có ba lý do rất thực dụng:",
+      {
+       "type": "ol",
+       "items": [
+        "**Không đánh trúng được thứ mình chưa hiểu.** Nhiều đòn trượt vì đánh vào phiên bản mình tưởng tượng.",
+        "**Mô tả sai thì mất lòng tin.** Giám khảo thấy bạn bóp méo ý đối phương thì nghi cả những đòn đúng.",
+        "**Phiên bản yếu sẽ được vá.** Họ chỉ cần nói “chúng tôi không hề nói vậy”. Đánh vào phiên bản mạnh thì họ hết chỗ lùi."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · An opening line",
+       "blocks": [
+        "*“Lập luận mạnh nhất của họ, hiểu rộng lượng nhất, là thế này: … Tôi chấp nhận tới đây. Chỗ nó gãy là …”* Nghe như nhượng bộ, nhưng từ giờ giám khảo hiểu lập luận ấy theo cách bạn tóm tắt."
+       ]
+      },
+      "Triết gia Daniel Dennett ghi lại một quy tắc cùng ý, lấy từ Anatol Rapoport[^dennett]: nói lại lập trường của người kia rõ và công bằng tới mức họ muốn cảm ơn bạn, ước gì mình đã nói được như thế."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-4step",
+     "title": "Four-step rebuttal",
+     "toc": "Four steps",
+     "blocks": [
+      "Người mới hay dừng ở bước 2. Giám khảo nghe thấy sự phản đối, nhưng không biết nó **thay đổi gì** cho vòng đấu.",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "Họ nói",
+         "text": "Nêu lại ý họ: ngắn, đúng, có thiện chí."
+        },
+        {
+         "title": "Nhưng",
+         "text": "Nó sai, không dẫn tới, nhỏ, không do họ, hay lợi cho tôi."
+        },
+        {
+         "title": "Vì",
+         "text": "Cơ chế hoặc bằng chứng của đòn ấy. Thiếu bước này thì mới chỉ là phủ nhận."
+        },
+        {
+         "title": "Nên là",
+         "text": "Lập luận đó còn lại bao nhiêu, vòng đấu đổi ra sao."
+        }
+       ]
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "kind": "bad",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Two steps"
+          },
+          "“Họ bảo cấm xe thì dân sẽ chuyển sang xe điện. Tôi không đồng ý, nhiều người không có tiền mua đâu.”",
+          "Bao nhiêu người? Thì sao? Giám khảo ghi lại mà không biết cho nó nặng bao nhiêu."
+         ]
+        },
+        {
+         "kind": "good",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Four steps"
+          },
+          "“Họ nói cấm xe xăng sẽ đẩy người ta sang xe điện. **Nhưng** cơ chế đó chỉ chạy với người có khả năng chuyển. **Vì** xe điện chạy dịch vụ được đắt gấp nhiều lần chiếc xe cũ của người giao hàng, và họ khó vay trả góp: nhóm dùng xe nhiều nhất lại khó đổi nhất. **Nên là** lợi ích môi trường của họ đến từ nhóm khá giả, còn chi phí rơi vào nhóm nghèo, ngược với sự công bằng họ vừa nêu.”"
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Choose your hits",
+       "blocks": [
+        "Một đòn đủ bốn bước mất 30–45 giây. Bài 7 phút dành khoảng hai phút để bác bỏ, tức ba tới bốn đòn. Hãy chọn đòn chạm vào chỗ tranh chấp chính."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-matrix",
+     "title": "Five ways to refute",
+     "toc": "Five moves",
+     "blocks": [
+      "Có bốn chỗ đáng đánh, cộng một nước quay lập luận của họ về phía mình. **Khẳng định** không nằm trong đó: đánh thẳng vào khẳng định chỉ ra câu “không đúng đâu”.",
+      {
+       "type": "table",
+       "head": [
+        "Move",
+        "Aims at",
+        "Say",
+        "Fails when"
+       ],
+       "rows": [
+        [
+         "**1 · Deny** không đúng",
+         "Reason",
+         "“Sự việc họ dựa vào không như vậy: thực tế là …”",
+         "Bạn không có gì đỡ ngoài lời nói"
+        ],
+        {
+         "cells": [
+          "**2 · De-link** không dẫn tới",
+          "Warrant",
+          "“Cứ cho là đúng. Nhưng từ đó **không** ra kết luận, vì cần thêm điều kiện X mà ta không có.”",
+          "Bạn chưa hiểu cơ chế của họ. Đây thường là nước mạnh nhất"
+         ],
+         "hl": true
+        },
+        [
+         "**3 · Minimise** không đáng kể",
+         "Impact",
+         "“Có xảy ra, nhưng với bao nhiêu người, bao lâu? Nó nhỏ so với …”",
+         "Bạn nói “nhỏ” mà không đưa thước đo"
+        ],
+        [
+         "**4 · [[Non-unique]]** không do họ",
+         "Mối nối tới kiến nghị",
+         "“Chuyện đó vẫn xảy ra dù có kiến nghị hay không.”",
+         "Tốc độ khác nhau nhiều: “tự nhiên mất 20 năm, chúng tôi rút còn 5”"
+        ],
+        [
+         "**5 · [[Turn]]** lợi cho tôi",
+         "Cả lập luận",
+         "“Chính cơ chế ấy dẫn tới kết quả ngược, và đó là lý do chọn chúng tôi.”",
+         "Bạn vừa phủ nhận chính cơ chế ấy ở chỗ khác ([Turns](#s-turn))"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "**Ít thời gian thì theo thứ tự:** không dẫn tới, rồi lật, rồi không đáng kể. Phủ nhận sự việc để sau cùng, vì dễ thành cuộc đấu số liệu không ai phân xử được.",
+      "Chồng nhiều nước lên một lập luận được, nhưng phải nói rõ các tầng: *“Thứ nhất, chuyện đó khó xảy ra. **Kể cả** có, nó không dẫn tới kết luận của họ. **Kể cả** dẫn tới, nó nhỏ hơn …”* Sách logic gói hai nước đầu thành [hai cách để bác một lập luận](the-little-blue-reasoning-book.html#t21).",
+      {
+       "type": "h3",
+       "id": "lab-matrix",
+       "toc": "Lab · Refutation picker",
+       "text": "Lab: one argument, five replies"
+      },
+      {
+       "type": "viz",
+       "id": "s-lab-matrix",
+       "title": "Refutation picker",
+       "goal": "Thấy một lập luận luôn có nhiều hơn một cách đánh, và mỗi cách hỏng ở một chỗ khác nhau.",
+       "texts": {
+        "error": "Không tải được dữ liệu. Tải lại trang để thử lần nữa."
+       },
+       "caption": "Chọn một lập luận rồi bấm từng nước. Trước khi bấm, thử tự nói câu của mình. **Để ý:** nước mạnh nhất đổi theo lập luận. Đây là bài nhận dạng; trong vòng đấu thật, câu chữ phải bám vào điều đối phương vừa nói.",
+       "alt": [
+        "Ba lập luận, mỗi cái năm nước: phủ nhận, cắt mối nối, làm nhỏ, không do họ, lật. Với hai lập luận của bên ủng hộ, cắt mối nối là nước mạnh; với lập luận “mất sinh kế” của bên phản đối, đòn lật mạnh nhất."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-turn",
+     "title": "Turns: make their argument yours",
+     "toc": "Turns",
+     "blocks": [
+      "Phản bác thường chỉ **trừ điểm** của họ. Đòn lật vừa trừ của họ vừa **cộng cho bạn**. Có hai loại:",
+      {
+       "type": "table",
+       "head": [
+        "Type",
+        "It says",
+        "On our motion"
+       ],
+       "rows": [
+        [
+         "**Link turn** lật mối nối",
+         "Kiến nghị tạo ra kết quả **ngược** với điều họ hứa",
+         "“Họ nói cấm xe sẽ đẩy người ta lên xe buýt. Nhưng hàng trăm nghìn người dồn vào hệ thống đã quá tải thì trải nghiệm tệ đi, và ai đủ tiền sẽ mua **ô tô**, thứ chiếm nhiều mặt đường hơn trên mỗi hành khách.”"
+        ],
+        [
+         "**Impact turn** lật hệ quả",
+         "Kết quả đúng như họ nói, nhưng họ coi xấu thì thật ra **tốt**, hoặc ngược lại",
+         "“Họ coi việc nhiều người bỏ xe cá nhân là chi phí. Với chúng tôi đó là lợi ích: bớt xe thì xe buýt mới chạy nhanh và đáng đầu tư.”"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Lật được cả hai thì càng tốt\"",
+       "blocks": [
+        "Đó là **double turn**. Họ nói: kiến nghị tăng X, và X tốt. Link turn: kiến nghị làm X **giảm**. Impact turn: X **xấu**. Ghép lại: kiến nghị làm giảm một thứ xấu, tức là một lý do bỏ phiếu cho họ. Mỗi lập luận chỉ chọn một loại lật."
+       ]
+      },
+      "Lỗi họ hàng hay gặp hơn: vừa nói “cơ chế của họ không chạy” vừa nói “cơ chế của họ chạy và gây hại”. Muốn giữ cả hai, nói rõ điều kiện: *“Cơ chế ấy nhiều khả năng không chạy. Nhưng nếu giám khảo tin nó chạy, hãy để ý …”*"
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-evenif",
+     "title": "Concede, then “even if”",
+     "toc": "Even if",
+     "blocks": [
+      "Nhượng đúng chỗ là một nước tấn công. Cãi cả những điều hiển nhiên đúng làm bạn mất hai thứ: thời gian, và lòng tin cho chỗ thật sự cần cãi. Nên nhượng ngay:",
+      {
+       "type": "ul",
+       "items": [
+        "**Điều ai cũng biết là đúng.** “Vâng, ô nhiễm không khí có hại, không ai ở đây cãi điều đó.” Nó thành nền chung, không còn là điểm riêng của họ.",
+        "**Điều đúng nhưng chưa đủ để họ thắng.** “Đúng, một số người sẽ đổi xe. Câu hỏi là bao nhiêu, và ai không đổi được.”",
+        "**Điều bạn không có gì để chống.**"
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "even-if-layers",
+       "toc": "Layers",
+       "text": "The layers of “even if”"
+      },
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "Không chạy",
+         "text": "Cơ chế của họ không chạy, vì …"
+        },
+        {
+         "title": "Kể cả khi chạy",
+         "text": "Quy mô nhỏ hơn họ nói, vì …"
+        },
+        {
+         "title": "Kể cả ở quy mô họ nói",
+         "text": "Vẫn nhẹ hơn thiệt hại phía chúng tôi, vì …"
+        }
+       ]
+      },
+      "Thắng tầng 1 thì lập luận của họ đổ. Thắng tầng 3 thì nó đứng nhưng không đủ nặng. Tầng 2 không tự quyết định; nó làm tầng 3 dễ thắng hơn. Nhờ vậy bạn **không cần thắng mọi tầng**.",
+      {
+       "type": "quiz",
+       "q": "Bạn thua tầng 1 và tầng 2: giám khảo tin cơ chế của họ chạy đúng quy mô họ nói. Bạn còn thắng được không?",
+       "options": [
+        "Còn, nếu thắng tầng 3",
+        "Không, thua hai tầng là thua lập luận",
+        "Còn, vì tầng 1 đã làm họ mất điểm"
+       ],
+       "correct": 0,
+       "explain": "Tầng 3 so sánh ngay ở quy mô họ nói, nên không cần hai tầng trên. Đếm tầng thắng thua là sai: các tầng nối nhau bằng “kể cả khi”, không cộng điểm. Tầng 1 đã thua thì không trừ gì của họ."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-poi",
+     "title": "Points of information",
+     "toc": "POI",
+     "blocks": [
+      "**[[POI|Point of information]]** là quyền xen ngang khi đối phương đang nói. Bạn đứng dậy; họ nhận hoặc từ chối; được nhận thì bạn có **tối đa 15 giây**. BP, WSDC và Asian Parliamentary đều có; các thể thức Mỹ dùng *cross-examination*, một khoảng hỏi đáp riêng.",
+      {
+       "type": "table",
+       "head": [
+        "Rule of thumb",
+        "Detail"
+       ],
+       "rows": [
+        [
+         "**Protected time**",
+         "Phút đầu và phút cuối của bài chính không được xen ngang. Bài reply không có POI."
+        ],
+        [
+         "**Refusing**",
+         "Người nói được quyền từ chối. Từ chối tất cả thì bị coi là né tránh."
+        ],
+        [
+         "**How many to take**",
+         "1–2 cái trong bài 7 phút, thường quanh phút 2–5."
+        ],
+        [
+         "**How often to stand**",
+         "Khoảng 2–4 lần trong một bài. Đây là lời khuyên khi luyện, không phải điều lệ. Đứng liên tục bị coi là quấy nhiễu."
+        ]
+       ]
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "kind": "bad",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Wasted"
+          },
+          "“Anh có biết là ở Trung Quốc…”: kể một sự việc, không hỏi gì.",
+          "Bài phát biểu nhỏ 40 giây: bị cắt.",
+          "Câu họ trả lời được ngay và làm bài họ mạnh lên."
+         ]
+        },
+        {
+         "kind": "good",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "A question that forces a choice"
+          },
+          "**Lưỡng nan:** “Người giao hàng không đủ tiền đổi xe: theo mô hình của anh, họ được trợ giá toàn bộ, hay mất việc?”",
+          "**Ghim cam kết:** “Nếu dưới 30% người đi chuyển đổi thì kiến nghị này thất bại, đúng không?”",
+          "**Chỉ mâu thuẫn:** “Đồng đội anh nói thị trường tự xử lý được. Giờ anh nói cần lệnh cấm. Cái nào?”"
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · When you answer one",
+       "blocks": [
+        "Trả lời trong 15–20 giây rồi quay lại bài. Gặp câu khó có ba lối: trả lời thẳng phần trả lời được; hẹn sang lập luận sắp nói; hoặc nhượng nhỏ giữ lớn (“đúng, một số người không đổi được, nên mô hình của chúng tôi có trợ giá”). Đừng giả vờ không nghe thấy."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-fallacy",
+     "title": "Twelve fallacies you will actually hear",
+     "toc": "Fallacies",
+     "blocks": [
+      "**Đừng gọi tên nguỵ biện bằng tiếng Latin.** Nói “đó là ad hominem” thì giám khảo phải tự dịch. Nói “họ đang trả lời con người thay vì trả lời lập luận” thì đòn nằm ngay trên bàn.",
+      {
+       "type": "table",
+       "head": [
+        "Fallacy",
+        "Looks like",
+        "Say on the spot"
+       ],
+       "rows": [
+        [
+         "[**Người rơm**](how-to-win-every-argument.html#f-nguoi-rom) straw man",
+         "Đánh vào phiên bản cực đoan hơn điều bạn nói",
+         "“Chúng tôi không đề xuất cấm ngay. Mô hình có lộ trình 5 năm, xin phản bác cái đó.”"
+        ],
+        [
+         "[**Đánh người**](how-to-win-every-argument.html#f-cong-kich-ca-nhan) ad hominem",
+         "Công kích người nói",
+         "“Người nói là ai không làm lập luận đúng hay sai. Cơ chế vẫn chưa được trả lời.”"
+        ],
+        [
+         "[**Sai lưỡng phân**](how-to-win-every-argument.html#f-re-doi) false dilemma",
+         "“Hoặc cấm, hoặc ô nhiễm mãi mãi”",
+         "“Còn phí vào nội đô, vùng phát thải thấp, và lộ trình theo giai đoạn.”"
+        ],
+        [
+         "[**Trượt dốc**](how-to-win-every-argument.html#f-tuot-doc) slippery slope",
+         "A dẫn tới Z, không nêu bước giữa",
+         "“Xin cho biết bước thứ hai. Ai làm nó, và điều gì đang chặn họ mà lần này bị gỡ?”"
+        ],
+        [
+         "[**Tương quan hoá nhân quả**](how-to-win-every-argument.html#f-sai-nguyen-nhan)",
+         "Hai thứ đi cùng nhau nên cái này gây ra cái kia",
+         "“Các thành phố ấy cũng có mét-rô và nhiều cây xanh. Cái nào làm giảm bụi?”"
+        ],
+        [
+         "[**Khái quát vội**](how-to-win-every-argument.html#f-khai-quat-voi-va) hasty generalisation",
+         "Một ca thành quy luật",
+         "“Một thành phố chưa phải xu hướng. Ca ấy đặc thù ở chỗ nào?”"
+        ],
+        [
+         "[**Viện dẫn thẩm quyền**](how-to-win-every-argument.html#f-loi-dung-quyen-luc)",
+         "“Chuyên gia nói vậy”, hết",
+         "“Chuyên gia ấy đưa **lý do** gì? Ta bàn lý do, không bàn danh hiệu.”"
+        ],
+        [
+         "[**Viện dẫn truyền thống**](how-to-win-every-argument.html#f-loi-mon)",
+         "“Xe máy là văn hoá Việt Nam”",
+         "“Một thứ đang tồn tại không nói gì về việc nó nên tiếp tục. Ai được, ai mất?”"
+        ],
+        [
+         "[**Đánh tráo khái niệm**](how-to-win-every-argument.html#f-loi-noi-lap-lo) equivocation",
+         "Một từ dùng theo hai nghĩa",
+         "“‘Tự do’ ở đầu bài là tự do đi lại; giờ là tự do khỏi mọi quy định. Xin chọn một nghĩa.”"
+        ],
+        [
+         "[**Vòng tròn**](how-to-win-every-argument.html#f-luan-quan) begging the question",
+         "Kết luận nằm sẵn trong tiền đề",
+         "“Câu đó giả định đúng điều đang cần chứng minh.”"
+        ],
+        [
+         "[**Đẩy nghĩa vụ**](how-to-win-every-argument.html#f-dich-chuyen-ganh-nang)",
+         "“Anh chứng minh nó không xảy ra đi”",
+         "“Họ khẳng định, nên họ đưa cơ chế.”"
+        ],
+        [
+         "[**Cảm xúc thay lý lẽ**](how-to-win-every-argument.html#f-cam-tinh)",
+         "Kể một chuyện thương tâm rồi dừng",
+         "“Chuyện đó đáng quan tâm. Nó xảy ra với bao nhiêu người, và kiến nghị thay đổi được nó bằng cách nào?”"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "Nhiều thứ ở bảng này **không phải lúc nào cũng sai**. Dẫn chuyên gia là hợp lý khi vấn đề đòi chuyên môn. Trượt dốc là hợp lý khi nêu được cơ chế từng bước. Cảm xúc là hợp lý khi nó minh hoạ một tác động đã được chỉ ra. Chúng thành nguỵ biện khi **thiếu mối nối**.",
+      "Muốn tra đủ 79 lối, kèm cách gỡ: [How to Win Every Argument](how-to-win-every-argument.html)."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p3",
+   "title": "Weigh and win",
+   "desc": "Hai bên đều có lập luận còn đứng. Phần này nói cái nào nặng hơn, và vì sao.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-impact",
+     "title": "Weighing impacts",
+     "toc": "Weighing",
+     "blocks": [
+      "“Hàng triệu người” nghe nặng hơn “vài nghìn người”, nhưng giám khảo **chiết khấu theo xác suất**. Một thảm hoạ cần bảy bước suy diễn thường thua một tác động vừa phải mà gần như chắc chắn.",
+      {
+       "type": "table",
+       "head": [
+        "Axis",
+        "Question",
+        "Say",
+        "Trap"
+       ],
+       "rows": [
+        [
+         "**Magnitude**",
+         "Bao nhiêu người, mỗi người nặng tới đâu?",
+         "“Của họ chạm tới vài nghìn hộ; của chúng tôi chạm tới cả thành phố mỗi ngày.”",
+         "Số to mà thiếu cơ chế thì rỗng"
+        ],
+        [
+         "**Probability**",
+         "Chuỗi nhân quả có mấy mắt xích?",
+         "“Kịch bản của họ cần bốn điều cùng đúng. Của chúng tôi cần một.”",
+         "Trục mạnh mà ít người dùng"
+        ],
+        [
+         "**Timeframe**",
+         "Xảy ra khi nào, ai chịu trước?",
+         "“Thiệt hại này bắt đầu từ ngày đầu, trước khi có gì thay thế.”",
+         "Sớm hơn chưa chắc nặng hơn: phải nói vì sao sớm lại quan trọng"
+        ],
+        [
+         "**Reversibility**",
+         "Sai rồi có sửa được không?",
+         "“Lệnh cấm sai thì hai năm sau bỏ được. Phổi của một thế hệ trẻ em thì không.”",
+         "Dễ nói quá: nhiều chính sách đảo ngược được"
+        ],
+        [
+         "**Who bears it**",
+         "Nhóm ấy có gì đỡ không?",
+         "“Cùng mất 5 triệu đồng, một bên bớt chuyến du lịch, bên kia mất tháng ăn.”",
+         "Nhiều danh sách không tính riêng trục này, nhưng người nghe rất để ý"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · How a long chain leaks",
+       "blocks": [
+        "Mỗi bước đúng 80% thì bảy bước nối nhau chỉ còn khoảng 21% ($0.8^7 \\approx 0.21$), nếu các bước độc lập. Muốn tác động nặng hơn, thường nên **bớt mắt xích** thay vì tìm tính từ mạnh hơn."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "lab-weigh",
+       "toc": "Lab · Weighing scale",
+       "text": "Lab: tip the scale"
+      },
+      {
+       "type": "viz",
+       "id": "s-lab-weigh",
+       "label": "Interactive · illustrative score",
+       "title": "Weighing scale",
+       "goal": "Thấy trục nào thật sự lật cán cân.",
+       "texts": {
+        "tl": "Nghe kêu, chấm thấp",
+        "tr": "Chỗ thắng vòng đấu",
+        "bl": "Bỏ đi",
+        "br": "Nền chung",
+        "x": "Xác suất",
+        "y": "Số người (bậc 10)",
+        "svg": "Hai tác động đặt theo xác suất và số người",
+        "even": "**Gần như thăng bằng.** Tìm một trục ngoài năm trục này, như ai chịu và có gì đỡ không, rồi biến nó thành tiêu chí thắng.",
+        "s-a": "Câu của bên A",
+        "s-b": "Câu của bên B",
+        "say1": "“Kể cả khi giám khảo tin trọn vẹn tác động của họ, phía chúng tôi vẫn nặng hơn,",
+        "say2": "vì",
+        "say3": "nghiêng về phía chúng tôi:",
+        "versus": "so với"
+       },
+       "caption": [
+        "Thử: cho bên A **10 triệu người, xác suất 15%**, bên B **100 người, xác suất 90%**. Rồi kéo xác suất của bên B xuống 20% mà không đổi gì khác. **Để ý:** chấm to hơn là mức nặng cao hơn; cán cân lật mà số người không đổi.",
+        "Giám khảo **không** nhân số. Điểm ở đây chỉ để thấy độ nhạy."
+       ],
+       "alt": [
+        "Mặc định: bên A chạm 1 triệu người, mức nặng 5/10, xác suất 80%, vài năm nữa, khó đảo ngược: 15.3 điểm. Bên B chạm 100 nghìn người, mức nặng 8/10, xác suất 90%, ngay lập tức, đảo ngược được: 21.6 điểm. Bên B nặng gấp 1.4 lần; trục chênh nhiều nhất là mức nặng."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "How the score is computed",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Illustrative score",
+         "tex": "\\text{score} = \\log_{10}(\\text{people}) \\times \\text{severity} \\times \\text{probability} \\times t \\times r",
+         "legend": [
+          [
+           "$t$",
+           "ngay lập tức 1, vài năm nữa 0.75, hàng chục năm 0.5"
+          ],
+          [
+           "$r$",
+           "không thể đảo 1, khó đảo 0.85, đảo được 0.6"
+          ]
+         ],
+         "say": "Đọc thành lời: bậc của số người, nhân mức nặng, nhân xác suất, nhân hai hệ số thời điểm và đảo ngược."
+        },
+        "Các hệ số do trang này đặt ra. Số người tính theo **bậc 10**, vì tính theo đầu người thì quy mô sẽ đè bẹp mọi trục khác: từ 100 lên 10 triệu người là năm bậc. Cách ấy cũng có mặt trái: nó coi nhẹ chênh lệch số người nhiều hơn đa số chúng ta muốn."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-comparative",
+     "title": "Comparative sentences",
+     "toc": "Comparative language",
+     "blocks": [
+      "Cùng nội dung, hai cách nói cho hai kết quả khác nhau:",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "kind": "bad",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Side by side"
+          },
+          "“Chúng tôi bảo vệ sức khoẻ của hàng triệu người. Họ chỉ nói về vài trăm nghìn người giao hàng.”",
+          "Giám khảo **phải tự so sánh**, và có thể so theo hướng khác bạn."
+         ]
+        },
+        {
+         "kind": "good",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "An explicit comparison"
+          },
+          "“**Kể cả khi** giám khảo tin trọn con số của họ, phía chúng tôi vẫn nặng hơn, **vì** lợi ích của chúng tôi cần một điều kiện: khí thải giảm. Thiệt hại của họ cần ba điều cùng sai: không trợ giá, không lộ trình, không có phương tiện thay thế.”"
+         ]
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "four-moulds",
+       "toc": "Four sentence moulds",
+       "text": "Four sentence moulds"
+      },
+      {
+       "type": "table",
+       "head": [
+        "Mould",
+        "Sentence"
+       ],
+       "rows": [
+        [
+         "**Concede to take**",
+         "“Kể cả khi X của họ đúng hoàn toàn, chúng tôi vẫn thắng, vì …”"
+        ],
+        [
+         "**Change the axis**",
+         "“Câu hỏi không phải *có ai thiệt không*, mà là *ai thiệt và có đường lùi không*.”"
+        ],
+        [
+         "**Fix the tipping point**",
+         "“A chắc chắn còn B chỉ có thể xảy ra, nên ở điểm này hãy chọn A.”"
+        ],
+        [
+         "**Name the trade-off**",
+         "“Vòng này là đánh đổi giữa … và …. Phía chúng tôi có đền bù, phía họ thì không.”"
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · “More” needs “because”",
+       "blocks": [
+        "Mỗi lần dùng chữ **“hơn”**, câu sau phải bắt đầu bằng **“vì”**. Thiếu nó, bạn chỉ khẳng định bên mình quan trọng hơn, điều mà bên nào cũng nói."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-summary",
+     "title": "The summary speech",
+     "toc": "Summary and whip",
+     "blocks": [
+      "Bài cuối gom vòng đấu theo **vấn đề**, không kể lại theo thời gian, và không thêm lập luận mới. Việc của nó: rút vòng đấu còn hai hoặc ba câu hỏi, rồi trả lời từng câu bằng so sánh.",
+      {
+       "type": "table",
+       "head": [
+        "Time",
+        "A 4-minute reply"
+       ],
+       "rows": [
+        [
+         "0:00–0:30",
+         "“Vòng này còn ba câu hỏi: (1) … (2) … (3) …”"
+        ],
+        [
+         "0:30–1:40",
+         "Câu 1: họ nói gì, ta nói gì, **ai thắng và vì sao**"
+        ],
+        [
+         "1:40–2:50",
+         "Câu 2, như trên"
+        ],
+        [
+         "2:50–3:40",
+         "Câu 3, như trên"
+        ],
+        [
+         "3:40–4:00",
+         "“Kể cả khi giám khảo cho họ câu 1, câu 2 và 3 vẫn quyết định, vì …”"
+        ]
+       ]
+      },
+      "Bài whip 7 phút của BP và Asian Parliamentary dùng đúng khung này, mỗi câu hỏi khoảng hai phút. Bài summary 3 phút của Public Forum thường chỉ đủ hai câu.",
+      "**Chọn câu hỏi nào?** Chọn chỗ hai bên thật sự đụng nhau, không phải chỗ bạn nói hay nhất. Lập luận của bạn không ai đụng tới thì nói một câu (“điểm này không được trả lời, nên nó đứng”) rồi đi tiếp.",
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Hãy viết hộ giám khảo **lá phiếu**. Sau vòng đấu họ phải giải thích vì sao bên này thắng; bài tổng kết tốt là đoạn ấy, nói sẵn.",
+        "**Chỗ ví von không khớp:** giám khảo không phải dùng khung của bạn, và sẽ bỏ nó nếu nó lờ đi thứ quan trọng bên kia đã dựng."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-judge",
+     "title": "How judges decide",
+     "toc": "How judges decide",
+     "blocks": [
+      {
+       "type": "stepper",
+       "id": "judge-steps",
+       "label": "What a judge does after the last speech",
+       "steps": [
+        {
+         "title": "1 · Read the flow",
+         "text": "Nhìn lại bản ghi: mỗi bài một cột, mỗi lập luận một dòng. Điều không được ghi thì coi như không có. Vì vậy phải nói có tiêu đề, có đánh số."
+        },
+        {
+         "title": "2 · Find the clashes",
+         "text": "Gom cả vòng thành 2–4 câu hỏi. Bạn đã gom hộ ở bài tổng kết thì ảnh hưởng được bước này."
+        },
+        {
+         "title": "3 · Decide each clash",
+         "text": "Không hỏi “ai nói nhiều hơn” mà hỏi “lập luận nào còn đứng sau khi bị đánh, và nhờ đâu”."
+        },
+        {
+         "title": "4 · Weigh the clashes",
+         "text": "Thường mỗi bên thắng một chỗ. Bên chỉ ra được **chỗ nào quan trọng hơn, vì sao** thì thắng vòng."
+        },
+        {
+         "title": "5 · Give speaker points",
+         "text": "Chấm từng người. Ở nhiều giải, gồm WSDC, điểm phải khớp kết quả: đội thắng có tổng điểm cao hơn. Đội thua vẫn có thể có người nói điểm cao nhất phòng."
+        }
+       ]
+      },
+      {
+       "type": "table",
+       "head": [
+        "A judge should not…",
+        "Why"
+       ],
+       "rows": [
+        [
+         "Dùng kiến thức riêng để vá hộ một bên",
+         "Họ chấm vòng đấu **đã diễn ra**, không phải vòng đấu lẽ ra có thể có"
+        ],
+        [
+         "Bỏ phiếu theo quan điểm riêng về chủ đề",
+         "Phía do bốc thăm; chấm theo niềm tin thì lá thăm quyết định kết quả"
+        ],
+        [
+         "Thưởng giọng hay mà nội dung rỗng",
+         "Phong cách chở nội dung, không thay được nội dung"
+        ],
+        [
+         "Phạt trọng âm, giới tính, phong cách lạ",
+         "Quy tắc [[equity]] của nhiều giải cấm điều này"
+        ]
+       ]
+      },
+      "Giám khảo chỉ chấm thứ họ ghi được, nên **rõ ràng thắng thông minh**. Một lập luận trung bình được đánh số, nhắc lại và so sánh thường hơn một phân tích tinh tế trôi qua trong câu phụ."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-ethics",
+     "title": "Ethics and hard cases",
+     "toc": "Ethics",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**Không bịa bằng chứng.** Bịa số liệu, bịa nghiên cứu, gán lời cho người không nói là sai ở mọi thể thức. Không nhớ chắc thì nói “tôi nhớ khoảng…” rồi dựa vào cơ chế.",
+        "**Chủ đề nhạy cảm có luật riêng.** Đề chạm tới bạo lực, chấn thương hay bản dạng của người trong phòng: nói về vấn đề, đừng nhắm vào cá nhân, đừng dùng chi tiết gây sốc để lấy hiệu ứng.",
+        "**Bảo vệ phía mình không tin chỉ hợp lệ trong phòng đấu**, nơi ai cũng biết đã bốc thăm. Mang nó ra ngoài rồi trình bày như niềm tin thật thì là nói dối."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Lập luận hay hơn thì đúng hơn\"",
+       "blocks": [
+        "Bộ kỹ năng này quay được cả hai chiều. Nó giúp phát hiện lập luận thiếu mối nối, và cũng giúp dựng một lập luận **trông như** đủ. Cách tự kiểm: áp năm nước phản bác vào chính điều bạn tin nhất."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p4",
+   "title": "Formats",
+   "desc": "Bảy bộ luật chơi. Chọn thể thức trước khi luyện, vì mỗi thể thức thưởng cho một kỹ năng khác.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-formats",
+     "title": "Seven formats compared",
+     "toc": "Formats compared",
+     "blocks": [
+      "**Thể thức nghị viện** (BP, WSDC, Asian, Australs) thưởng cho phân tích ứng khẩu. **Thể thức Mỹ** (Policy, LD, PF) thưởng cho nghiên cứu và lập luận có chuẩn bị trước.",
+      {
+       "type": "table",
+       "head": [
+        "Format",
+        "Teams",
+        "Speeches",
+        "Prep",
+        "Interruptions",
+        "Judged mainly on"
+       ],
+       "rows": [
+        [
+         "**[[BP|British Parliamentary]]** · giải sinh viên thế giới",
+         "4 × 2 người",
+         "8 bài, 7 phút",
+         "15 phút",
+         "POI",
+         "Phân tích, phần mở rộng của nửa sau; xếp hạng 1–4"
+        ],
+        [
+         "**[[WSDC]]** · giải học sinh thế giới",
+         "2 × 3 người",
+         "6 bài 8 phút, reply 4 phút",
+         "1 giờ, hoặc đề biết trước",
+         "POI",
+         "Content 40 · Style 40 · Strategy 20"
+        ],
+        [
+         "**Asian Parliamentary**",
+         "2 × 3 người",
+         "6 bài 7 phút, reply 4 phút",
+         "30 phút",
+         "POI",
+         "Matter 40 · Manner 40 · Method 20"
+        ],
+        [
+         "**Australs** · đại học, Úc và châu Á",
+         "2 × 3 người",
+         "6 bài 8 phút, reply 4 phút",
+         "30 phút, gồm chọn đề",
+         "Tuỳ điều lệ",
+         "Matter 40 · Manner 40 · Method 20"
+        ],
+        [
+         "**Policy (CX)** · Mỹ, một đề cả năm",
+         "2 × 2 người",
+         "8 phút × 4, 5 phút × 4, hỏi đáp 3 phút",
+         "8 phút dự trữ",
+         "Cross-ex",
+         "Bằng chứng có trích dẫn, độ sâu kỹ thuật"
+        ],
+        [
+         "**Lincoln–Douglas** · Mỹ",
+         "1 đấu 1",
+         "6, 7, 4, 6, 3 phút, hỏi đáp 3 phút",
+         "4 phút dự trữ",
+         "Cross-ex",
+         "Xung đột giá trị, tiêu chí đạo đức"
+        ],
+        [
+         "**Public Forum** · Mỹ",
+         "2 × 2 người",
+         "4, 4, 3, 2 phút mỗi bên, crossfire 3 phút",
+         "3 phút dự trữ",
+         "Crossfire",
+         "Thuyết phục người ngoài ngành"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ],
+       "caption": "Thời lượng theo quy ước phổ biến; từng giải có thể chỉnh. Đọc điều lệ giải bạn dự thi."
+      },
+      {
+       "type": "callout",
+       "kind": "note",
+       "title": "Note · Learning on your own in Vietnam",
+       "blocks": [
+        "Giải học sinh thường dùng WSDC; câu lạc bộ và giải sinh viên thường dùng BP hoặc Asian Parliamentary. Cả ba chấm phân tích hơn trích dẫn, nên đầu tư vào **cơ chế và những ví dụ bạn thật sự hiểu**."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-bp",
+     "title": "British Parliamentary",
+     "toc": "British Parliamentary",
+     "blocks": [
+      "Bốn đội, chia hai nửa: mở màn (*opening*) và khép lại (*closing*). Giám khảo **xếp hạng 1 tới 4**, nên đội cùng phe cũng là đối thủ.",
+      {
+       "type": "table",
+       "head": [
+        "Order",
+        "Role",
+        "Job"
+       ],
+       "rows": [
+        [
+         "1",
+         "**Prime Minister** · Opening Gov",
+         "Định nghĩa, mô hình, framing, 2 lập luận"
+        ],
+        [
+         "2",
+         "**Leader of Opposition** · Opening Opp",
+         "Nhận hoặc thách định nghĩa, dựng phe phản đối, bác bỏ bài 1"
+        ],
+        [
+         "3",
+         "**Deputy Prime Minister** · Opening Gov",
+         "Bác bỏ, dựng lại, thêm 1 lập luận"
+        ],
+        [
+         "4",
+         "**Deputy Leader of Opposition** · Opening Opp",
+         "Bác bỏ, dựng lại, thêm 1 lập luận"
+        ],
+        {
+         "cells": [
+          "5",
+          "**Member of Government** · Closing Gov",
+          "[[Extension]]: đóng góp mới, vẫn cùng phe với nửa đầu"
+         ],
+         "hl": true
+        },
+        {
+         "cells": [
+          "6",
+          "**Member of Opposition** · Closing Opp",
+          "Extension của phe phản đối, và đánh vào extension bên kia"
+         ],
+         "hl": true
+        },
+        [
+         "7",
+         "**Government Whip** · Closing Gov",
+         "Gom, cân, cho thấy nửa của mình đóng góp gì hơn"
+        ],
+        [
+         "8",
+         "**Opposition Whip** · Closing Opp",
+         "Như trên; bài cuối cùng, không thêm lập luận mới"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "**Extension là chỗ người mới hay trượt nhất.** Nửa sau phải góp thứ mới: một nhóm chưa ai nói tới, một cơ chế khác, một tầng phân tích khác. Ví dụ nửa đầu nói về người dân, nửa sau nói về tính chính danh của nhà nước. Chỉ nhắc lại nửa đầu thì rất khó xếp trên đội mở màn cùng phe.",
+      "Ngồi ở *closing*, dùng bốn bài đầu để tìm chỗ trống. Ngồi ở *opening*, nói hết ý mạnh nhất ngay: giữ lại là tặng extension cho đội cùng phe."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-wsdc",
+     "title": "WSDC and Asian Parliamentary",
+     "toc": "WSDC and Asian",
+     "blocks": [
+      "Hai thể thức gần nhau. Khác chính ở độ dài bài và cách ra đề.",
+      {
+       "type": "table",
+       "head": [
+        "",
+        "WSDC",
+        "Asian Parliamentary"
+       ],
+       "rows": [
+        [
+         "**Main speeches**",
+         "8 phút × 3 mỗi bên",
+         "7 phút × 3 mỗi bên"
+        ],
+        [
+         "**Reply**",
+         "4 phút, do người nói 1 hoặc 2; **phe phản đối nói trước**",
+         "4 phút, cùng quy tắc"
+        ],
+        [
+         "**POI**",
+         "Trừ phút đầu, phút cuối và bài reply",
+         "Cùng quy ước"
+        ],
+        [
+         "**Marks**",
+         "Content 40 · Style 40 · Strategy 20",
+         "Matter 40 · Manner 40 · Method 20"
+        ],
+        [
+         "**Motions**",
+         "Trộn đề biết trước và đề ứng khẩu (1 giờ)",
+         "Chủ yếu ứng khẩu, khoảng 30 phút"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "Ở WSDC, *Style* chiếm 40%, ngang nội dung, nên luyện [giọng](#s-voice) không phải chuyện phụ. BP không có phần điểm riêng cho giọng.",
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Practise the reply",
+       "blocks": [
+        "Bài reply không cần ý mới, chỉ cần nhìn cả vòng từ trên cao: *“Vòng này có hai câu hỏi. Câu một họ hơn ở chỗ …, nhưng câu hai quyết định hơn, và ở đó chúng tôi thắng vì …”*"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-us",
+     "title": "Policy, Lincoln–Douglas, Public Forum",
+     "toc": "American formats",
+     "blocks": [
+      "Ba thể thức Mỹ có hỏi đáp trực tiếp, không có POI.",
+      {
+       "type": "entry",
+       "id": "policy",
+       "no": "CX",
+       "title": "Policy Debate",
+       "alt": "{en|cross-examination debate}",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Hai đấu hai, **một đề cho cả năm học**, nên nghiên cứu rất sâu. Bốn bài dựng 8 phút, bốn bài phản bác 5 phút, bốn lượt hỏi đáp 3 phút."
+       ],
+       "slots": [
+        [
+         "Đặc trưng",
+         "**[[Spreading]]**: nói cực nhanh để đưa được nhiều lập luận. Người bênh nói nó tăng lượng phân tích; người chống nói nó đuổi người mới."
+        ],
+        [
+         "Từ khoá",
+         "{en|stock issues (harm, inherency, solvency, topicality), disadvantage, counterplan, kritik}"
+        ],
+        [
+         "Hợp với",
+         "Người thích nghiên cứu dài hơi. Cần đồng đội, khó tự học một mình."
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "lincoln-douglas",
+       "no": "LD",
+       "title": "Lincoln–Douglas",
+       "alt": "{en|one against one}",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Một đấu một, xoay quanh **giá trị**. Đề đổi hai tháng một lần."
+       ],
+       "slots": [
+        [
+         "Đặc trưng",
+         "**{en|Value and criterion}**: nêu một giá trị nền (công lý, tự do, phúc lợi) và một tiêu chí để đo bên nào phục vụ nó tốt hơn."
+        ],
+        [
+         "Hợp với",
+         "Người tự học: thể thức duy nhất trong bảy thể thức này không cần đồng đội."
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "public-forum",
+       "no": "PF",
+       "title": "Public Forum",
+       "alt": "{en|for a general audience}",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Hai đấu hai, đề theo thời sự, đổi mỗi một hoặc hai tháng. Tung đồng xu để chọn phe hoặc thứ tự nói."
+       ],
+       "slots": [
+        [
+         "Đặc trưng",
+         "**Crossfire**: hai bên hỏi đáp lẫn nhau. Giám khảo có thể là người ngoài ngành, nên biệt ngữ làm bạn thua."
+        ],
+        [
+         "Hợp với",
+         "Người muốn mang kỹ năng sang họp hành, thuyết trình."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-real",
+     "title": "Beyond competition",
+     "toc": "Beyond competition",
+     "blocks": [
+      {
+       "type": "compare",
+       "items": [
+        {
+         "kind": "good",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Carries over"
+          },
+          "**Bốn mảnh lập luận:** dùng nguyên cho tờ trình, bản so sánh phương án, đề xuất ngân sách.",
+          "**Bốn bước phản bác:** biến lời phản đối mơ hồ thành góp ý làm được ngay.",
+          "**Cân tác động:** họp xếp ưu tiên chính là cân quy mô, xác suất, thời điểm."
+         ]
+        },
+        {
+         "kind": "bad",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Leave behind"
+          },
+          "**Mục tiêu thắng.** Ở chỗ làm, mục tiêu là quyết định đúng. Thắng bằng kỹ thuật dễ mất lòng người phải thi hành.",
+          "**Nhịp đối kháng.** Xen ngang liên tục chỉ làm người khác im lặng.",
+          "**Bảo vệ phía bốc thăm.** Ngoài đời, nói điều bạn thật sự tin, và nói rõ chắc tới đâu."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip · Hold a steelman meeting",
+       "blocks": [
+        "Trước khi chốt một quyết định lớn, cử một người dựng trong 5 phút phiên bản mạnh nhất của phương án **không** được chọn. Mục đích là biết mình đang trả giá gì, trước khi tốn tiền."
+       ]
+      },
+      "Chọn khung nói cho từng tình huống ngoài đời: [Structured Speaking](structured-speaking.html).",
+      {
+       "type": "h3",
+       "id": "lab-format",
+       "toc": "Lab · Roles and timer",
+       "text": "Lab: roles and timer"
+      },
+      {
+       "type": "viz",
+       "id": "s-lab-format",
+       "title": "Roles and timer",
+       "goal": "Tập nói đúng thời lượng của từng bài, và biết lúc nào được xen ngang.",
+       "texts": {
+        "error": "Không tải được dữ liệu. Tải lại trang để thử lần nữa.",
+        "poi-yes": "Được xen ngang",
+        "poi-no": "Được bảo vệ",
+        "poi-none": "Bài này không có POI",
+        "over": "Quá giờ",
+        "last": "Phút cuối",
+        "run": "Trong giờ",
+        "ready": "Sẵn sàng"
+       },
+       "caption": "Chọn thể thức, chọn bài, bấm **Start**. Hết giờ, đồng hồ đếm tiếp phần vượt rồi dừng sau 2 phút. **Để ý:** với bài có POI, phút đầu và phút cuối được bảo vệ. Đồng hồ theo quy ước phổ biến; giải thật theo điều lệ của giải.",
+       "alt": [
+        "Danh sách bài và thời lượng của bảy thể thức, như bảng ở đầu phần này."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "p5",
+   "title": "Practice alone",
+   "desc": "Kiến thức không tự thành kỹ năng. Những việc dưới đây làm được ở nhà, không cần đối thủ.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-speech",
+     "title": "Signpost your speech",
+     "toc": "Speech structure",
+     "blocks": [
+      "Giám khảo đang viết. Không biết bạn đang ở đâu trong bài thì họ ghi nhầm chỗ. Ba công cụ:",
+      {
+       "type": "ul",
+       "items": [
+        "**Roadmap**, 20 giây đầu: *“Tôi sẽ làm ba việc: trả lời hai đòn của họ, dựng lại cơ chế chuyển đổi, và đưa lập luận về công bằng.”*",
+        "**Signpost**, mỗi lần chuyển ý: *“Đó là điểm thứ nhất. Sang điểm thứ hai: ai gánh chi phí.”*",
+        "**Tagline**: đặt cho mỗi lập luận một tên 3–5 chữ, như *“ai trả giá”*, rồi nhắc lại y nguyên."
+       ]
+      },
+      {
+       "type": "table",
+       "head": [
+        "Time",
+        "A 7-minute speech"
+       ],
+       "rows": [
+        [
+         "0:00–0:20",
+         "Roadmap"
+        ],
+        [
+         "0:20–2:20",
+         "Bác bỏ: khoảng 3 đòn bốn bước, đòn mạnh nhất trước"
+        ],
+        [
+         "2:20–3:00",
+         "Dựng lại bài của đội ở chỗ vừa bị đánh"
+        ],
+        [
+         "3:00–5:30",
+         "Lập luận mới, đủ bốn mảnh"
+        ],
+        [
+         "5:30–6:30",
+         "Chặn trước đòn họ sắp dùng"
+        ],
+        [
+         "6:30–7:00",
+         "Chốt: nhắc framing, một câu duy nhất"
+        ]
+       ],
+       "caption": "Nhận 1–2 POI trong quãng 2:00–5:00."
+      },
+      "Viết sẵn câu chốt trước khi bước lên, và giữ nguyên nó dù bài có đi lệch."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-flow",
+     "title": "Take notes as a flow",
+     "toc": "Flowing",
+     "blocks": [
+      "**[[Flow]]** là cách ghi chép của tranh biện. Mỗi bài nói một cột; một lập luận đi qua cả vòng nằm trên **cùng một dòng**. Nhìn ngang là biết nó bị đánh chưa, đỡ chưa, ai bỏ rơi nó.",
+      {
+       "type": "table",
+       "head": [
+        "Argument",
+        "Speech 1 · for",
+        "Speech 2 · against",
+        "Speech 3 · for",
+        "Status"
+       ],
+       "rows": [
+        [
+         "**chuyển phương tiện**",
+         "cấm → đổi xe điện → PM2.5 ↓",
+         "✗ nghèo ko đổi được → mất việc",
+         "→ trợ giá + lộ trình 5n",
+         "★ tranh chấp chính"
+        ],
+        {
+         "cells": [
+          "**ai trả giá**",
+          "người đi hưởng, trẻ em trả",
+          "(không đụng)",
+          "nhắc lại",
+          "**bị bỏ rơi**: còn đứng, phải nêu ở bài tổng kết"
+         ],
+         "hl": true
+        },
+        [
+         "**quá tải xe buýt**",
+         "",
+         "hạ tầng ko chịu nổi",
+         "✗ số liệu công suất",
+         "đấu số liệu, khó phân thắng bại"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      {
+       "type": "ul",
+       "items": [
+        "**Ghi nhãn, không ghi câu.** *cấm → đổi xe điện → PM2.5 ↓* là đủ.",
+        "**Ký hiệu cố định:** → dẫn tới · ✗ phản bác · ↑↓ tăng giảm · ? chưa hiểu, cần hỏi · ★ quyết định vòng đấu.",
+        "**Chừa lề** để viết đòn của bạn cạnh lập luận của họ. Bài nói sau đó là đọc cột lề ấy theo thứ tự.",
+        "**Khoanh dòng bị bỏ rơi.** Nó chỉ có ích khi bạn nhớ nêu nó ở bài tổng kết."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-voice",
+     "title": "Voice and delivery",
+     "toc": "Voice",
+     "blocks": [
+      {
+       "type": "table",
+       "head": [
+        "Element",
+        "A usable target",
+        "Fix it at home"
+       ],
+       "rows": [
+        [
+         "**Pace**",
+         "Khoảng 200–280 âm tiết mỗi phút, đủ chậm để giám khảo ghi kịp. Con số 120–150 “từ mỗi phút” hay gặp là của tiếng Anh, đừng so thẳng",
+         "Ghi âm 2 phút, đếm âm tiết, chia 2"
+        ],
+        [
+         "**Pauses**",
+         "Lặng **một giây trọn** trước câu quan trọng nhất",
+         "Đánh dấu ba chỗ ngắt trong dàn ý"
+        ],
+        [
+         "**Fillers** “ờ”, “thì”, “kiểu như”",
+         "Dưới 3 lần mỗi phút; quanh 8 lần thì bắt đầu che nội dung",
+         "Ghi âm rồi **đếm**. Định nói “ờ” thì im"
+        ],
+        [
+         "**Volume and pitch**",
+         "Nghe rõ ở cuối phòng; hạ giọng ở cuối câu khẳng định",
+         "Nói ở đầu kia một phòng trống, hoặc nghe lại bản ghi ở âm lượng nhỏ"
+        ],
+        [
+         "**Hands and eyes**",
+         "Mỗi cử chỉ ứng với một ý; mắt nhìn giám khảo, không nhìn giấy",
+         "Quay một bài 3 phút, xem tắt tiếng: vẫn thấy cấu trúc là được"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ],
+       "caption": "Các mốc là kinh nghiệm luyện tập, không phải quy định."
+      },
+      "Luyện giọng bao nhiêu là đủ thì tuỳ thang điểm. WSDC dành 40% cho *Style*. BP chấm sức thuyết phục của lập luận, nên giọng chỉ giúp gián tiếp: người nghe hiểu và ghi kịp."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-prep",
+     "title": "Fifteen minutes of prep",
+     "toc": "Prep routine",
+     "blocks": [
+      "Người mới dùng 15 phút để **nghĩ ý**, rồi hết giờ với sáu ý rời. Người có kinh nghiệm chạy một quy trình cố định. Đây là bản cho BP; thể thức khác thì co giãn theo tỷ lệ.",
+      {
+       "type": "table",
+       "head": [
+        "Time",
+        "Do"
+       ],
+       "rows": [
+        [
+         "0:00–2:00",
+         "Bóc đề: vấn đề gì, ai chịu, cái gì đổi. Viết chuỗi nhân quả"
+        ],
+        [
+         "2:00–3:00",
+         "Viết câu nghĩa vụ: “để thắng, chúng tôi phải cho thấy … và …”"
+        ],
+        [
+         "3:00–6:00",
+         "Chạy [tám cỗ máy](#s-warrant), mỗi cái 20 giây; ghi hết, chưa lọc"
+        ],
+        [
+         "6:00–8:00",
+         "Vẽ bảng ai được, ai mất. Khoanh nhóm vừa được nhiều vừa mất nhiều"
+        ],
+        [
+         "8:00–11:00",
+         "Chọn 2–3 ý mạnh nhất, nuôi đủ bốn mảnh"
+        ],
+        {
+         "cells": [
+          "11:00–13:00",
+          "**Đổi ghế:** ở phía kia, mình đánh vào đâu? Đỡ trước hai đòn mạnh nhất"
+         ],
+         "hl": true
+        },
+        [
+         "13:00–15:00",
+         "Chia việc; viết **nguyên văn** câu mở và câu chốt"
+        ]
+       ]
+      },
+      "Đừng bỏ hai phút **đổi ghế**: chúng biến đòn mạnh nhất của đối phương thành thứ bạn đã trả lời sẵn."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-drill",
+     "title": "Seven solo drills",
+     "toc": "Solo drills",
+     "blocks": [
+      "Mỗi bài sửa một lỗi cụ thể.",
+      {
+       "type": "entry",
+       "id": "drill-d1",
+       "no": "D1",
+       "title": "A minute off the cuff",
+       "alt": "10 phút mỗi ngày",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Lấy một kiến nghị ngẫu nhiên ở [máy luyện](#s-lab-drill), chuẩn bị 60 giây, nói 60 giây. Không dừng, không nói lại từ đầu."
+       ],
+       "slots": [
+        [
+         "Sửa lỗi",
+         "Sợ khoảng trống, ê a khi mất ý"
+        ],
+        [
+         "Tiến bộ khi",
+         "60 giây có đủ khẳng định, mối nối, hệ quả"
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "drill-d2",
+       "no": "D2",
+       "title": "Why? So what?",
+       "alt": "5 phút",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Viết một khẳng định. Hỏi “vì sao?” ba lần, mỗi lần đáp một câu; rồi hỏi “rồi sao?” ba lần."
+       ],
+       "slots": [
+        [
+         "Sửa lỗi",
+         "Lập luận dừng ở khẳng định"
+        ],
+        [
+         "Tiến bộ khi",
+         "Mối nối hiện ra trong đầu trước khi kịp hỏi"
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "drill-d3",
+       "no": "D3",
+       "title": "Reverse steelman",
+       "alt": "10 phút",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Lấy một điều bạn **thật sự tin**. Viết phiên bản mạnh nhất của phía đối lập, tới mức người bên đó gật đầu. Rồi mới phản bác."
+       ],
+       "slots": [
+        [
+         "Sửa lỗi",
+         "Đánh vào người rơm; quá tin vào mình"
+        ],
+        [
+         "Tiến bộ khi",
+         "Bạn bớt chắc đi một chút, dù không đổi ý"
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "drill-d4",
+       "no": "D4",
+       "title": "Five replies",
+       "alt": "10 phút",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Lấy một lập luận bất kỳ. Viết đủ **năm nước** phản bác, rồi chọn nước mạnh nhất và nói vì sao."
+       ],
+       "slots": [
+        [
+         "Sửa lỗi",
+         "Chỉ biết một cách đánh"
+        ],
+        [
+         "Tiến bộ khi",
+         "“Không dẫn tới” thành phản xạ đầu tiên"
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "drill-d5",
+       "no": "D5",
+       "title": "Flow a recorded final",
+       "alt": "90 phút",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Xem một trận chung kết quay sẵn, ghi flow. **Dừng trước bài tổng kết**, tự viết bài của mình, rồi bật tiếp và so."
+       ],
+       "slots": [
+        [
+         "Sửa lỗi",
+         "Không biết chỗ nào quan trọng"
+        ],
+        [
+         "Tiến bộ khi",
+         "Các câu hỏi bạn chọn trùng với nhận xét của giám khảo"
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "drill-d6",
+       "no": "D6",
+       "title": "Count the fillers",
+       "alt": "5 phút",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Ghi âm bài 3 phút, nghe lại, **đếm** “ờ”, “thì”, “kiểu như”. Ghi con số lại, tuần sau đo tiếp."
+       ],
+       "slots": [
+        [
+         "Sửa lỗi",
+         "Từ đệm mà bạn không nghe thấy khi đang nói"
+        ],
+        [
+         "Tiến bộ khi",
+         "Con số giảm, và bạn im thay vì đệm"
+        ]
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "drill-d7",
+       "no": "D7",
+       "title": "Debate yourself",
+       "alt": "30 phút",
+       "level": 4,
+       "tocSkip": true,
+       "blocks": [
+        "Một kiến nghị, nói cả hai phía: 4 phút ủng hộ, 4 phút phản đối (bác lại chính mình), 2 phút tổng kết cho phía bạn thấy yếu hơn."
+       ],
+       "slots": [
+        [
+         "Sửa lỗi",
+         "Chỉ luyện phía mình thích"
+        ],
+        [
+         "Tiến bộ khi",
+         "Tới lúc cân, bạn không còn biết mình nghiêng về phía nào"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-plan",
+     "title": "An eight-week plan",
+     "toc": "Eight-week plan",
+     "blocks": [
+      "Khoảng 2–3 giờ mỗi tuần, tuần 6 lâu hơn vì có hai trận chung kết. Không cần câu lạc bộ.",
+      {
+       "type": "table",
+       "head": [
+        "Week",
+        "Focus",
+        "Do",
+        "Result"
+       ],
+       "rows": [
+        [
+         "**1**",
+         "Bốn mảnh",
+         "Đọc phần [Foundations](#p0). D2 mỗi ngày. Dùng [Argument builder](#s-lab-build)",
+         "10 lập luận viết đủ bốn mảnh"
+        ],
+        [
+         "**2**",
+         "Bóc đề, tìm mối nối",
+         "Đọc [Read the motion](#s-motion) tới [Warrant engines](#s-warrant). Mỗi ngày chạy 8 cỗ máy cho một kiến nghị",
+         "7 bảng, mỗi bảng ít nhất 4 ý"
+        ],
+        [
+         "**3**",
+         "Dựng bài",
+         "Đọc hết phần [Build a case](#p1). Ba bài đầy đủ, mỗi bài 30 phút chuẩn bị",
+         "3 bài viết ra giấy, đọc đúng 7 phút"
+        ],
+        [
+         "**4**",
+         "Phản bác",
+         "Đọc phần [Take one apart](#p2). D4 mỗi ngày, dùng [Refutation picker](#s-lab-matrix)",
+         "Nghe một lập luận, nói ngay hai nước khác nhau"
+        ],
+        [
+         "**5**",
+         "Cân, so sánh",
+         "Đọc phần [Weigh and win](#p3). Dùng [Weighing scale](#s-lab-weigh) và [bốn khuôn câu](#four-moulds)",
+         "20 câu “kể cả khi… vẫn… vì…” cho 5 kiến nghị"
+        ],
+        [
+         "**6**",
+         "Flow, tổng kết",
+         "D5 hai lần, mỗi lần khoảng 90 phút",
+         "2 bản flow, 2 bài tổng kết 4 phút"
+        ],
+        [
+         "**7**",
+         "Giọng, nhịp",
+         "Đọc [Voice](#s-voice). D1 và D6 mỗi ngày. Quay một bài 7 phút",
+         "Dưới 3 từ đệm mỗi phút; ít nhìn giấy"
+        ],
+        [
+         "**8**",
+         "Ráp lại",
+         "D7 hai lần. Một vòng mô phỏng: 15 phút chuẩn bị, nói cả 4 bài của một phe",
+         "Một bản ghi hình, tự chấm theo [checklist](#s-checklist)"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ]
+      },
+      "Thứ tự này đi theo phụ thuộc: chưa biết dựng thì khó phản bác, chưa biết cái gì còn đứng thì chưa cân được. Sau tuần 8, tìm **đối thủ thật và giám khảo thật**; đó là thứ trang này không thay được.",
+      {
+       "type": "h3",
+       "id": "lab-drill",
+       "toc": "Lab · Impromptu trainer",
+       "text": "Lab: impromptu trainer"
+      },
+      {
+       "type": "viz",
+       "id": "s-lab-drill",
+       "title": "Impromptu trainer",
+       "goal": "Tập lấp đủ bộ xương của bài nói trước khi hết giờ chuẩn bị.",
+       "texts": {
+        "error": "Không tải được dữ liệu. Tải lại trang để thử lần nữa.",
+        "idle": "Sẵn sàng",
+        "prep": "Đang chuẩn bị",
+        "speak": "Đang nói",
+        "over": "Quá giờ"
+       },
+       "caption": "Bấm **New motion**, chọn phía và thời gian, rồi **Start**. Hết giờ chuẩn bị, đồng hồ tự chuyển sang giờ nói. **Để ý:** ô nào còn trống khi hết giờ chính là chỗ bài nói sẽ hụt. Nói thành tiếng, đứng dậy, bật ghi âm: nghĩ trong đầu thì lúc nào cũng thấy mình trôi chảy.",
+       "alt": [
+        "36 kiến nghị ngẫu nhiên. Bộ xương phải lấp: vấn đề, chuỗi nhân quả, câu nghĩa vụ, mô hình, hai lập luận, đòn mạnh nhất phía kia, câu chốt."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "ref",
+   "title": "Reference",
+   "desc": "Tra từ, chạy checklist, tự kiểm, và chỗ đi tiếp.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s-glossary",
+     "title": "Glossary, English to Vietnamese",
+     "toc": "Glossary",
+     "blocks": [
+      "Giữ tên tiếng Anh, vì tài liệu và giám khảo đều dùng tên gốc.",
+      {
+       "type": "table",
+       "head": [
+        "Term",
+        "Vietnamese",
+        "Meaning"
+       ],
+       "rows": [
+        [
+         "**Motion** · resolution",
+         "Kiến nghị",
+         "Câu đề được tranh biện"
+        ],
+        [
+         "**Proposition** · Government · Affirmative",
+         "Bên ủng hộ",
+         "Bảo vệ kiến nghị; nói trước, được định nghĩa"
+        ],
+        [
+         "**Opposition** · Negative",
+         "Bên phản đối",
+         "Bảo vệ hiện trạng hoặc đưa phương án khác"
+        ],
+        [
+         "**Claim**",
+         "Khẳng định",
+         "Điều bạn muốn người nghe tin"
+        ],
+        [
+         "**Reason** · grounds",
+         "Lý do",
+         "Sự việc bạn dựa vào"
+        ],
+        [
+         "**Warrant** · link",
+         "Mối nối",
+         "Vì sao sự việc dẫn tới khẳng định"
+        ],
+        [
+         "**Impact**",
+         "Hệ quả",
+         "Ai được, ai mất, bao nhiêu"
+        ],
+        [
+         "**Burden of proof**",
+         "Nghĩa vụ chứng minh",
+         "Ai khẳng định thì phải dựng lý do"
+        ],
+        [
+         "**Presumption**",
+         "Suy đoán mặc định",
+         "Hoà thì nghiêng về hiện trạng; tuỳ thể thức"
+        ],
+        [
+         "**Model** · plan",
+         "Mô hình",
+         "Ai làm, làm gì, ở đâu, khi nào, tiền đâu, miễn ai"
+        ],
+        [
+         "**Counter-model** · counterplan",
+         "Mô hình đối trọng",
+         "Phương án của bên phản đối; phải loại trừ kiến nghị"
+        ],
+        [
+         "**Clash**",
+         "Chỗ tranh chấp",
+         "Nơi hai bên thật sự đối đầu"
+        ],
+        [
+         "**Rebuttal** · refutation",
+         "Phản bác",
+         "Họ nói, nhưng, vì, nên là"
+        ],
+        [
+         "**Turn**",
+         "Đòn lật",
+         "Biến lập luận của họ thành lý do chọn mình"
+        ],
+        [
+         "**Even if**",
+         "Kể cả khi",
+         "Nhiều tầng: thua tầng này vẫn thắng được ở tầng khác"
+        ],
+        [
+         "**Weighing** · impact calculus",
+         "Cân tác động",
+         "So quy mô, xác suất, thời điểm, khả năng đảo ngược"
+        ],
+        [
+         "**POI** · point of information",
+         "Xen ngang",
+         "Tối đa 15 giây, chen vào bài đối phương"
+        ],
+        [
+         "**Cross-examination** · crossfire",
+         "Hỏi đáp trực tiếp",
+         "Khoảng riêng ở các thể thức Mỹ"
+        ],
+        [
+         "**Protected time**",
+         "Thời gian được bảo vệ",
+         "Phút đầu, phút cuối: không xen ngang"
+        ],
+        [
+         "**Whip** · summary · reply",
+         "Bài tổng kết",
+         "Gom 2–3 vấn đề và cân. Ở Public Forum, sau summary còn final focus"
+        ],
+        [
+         "**Extension**",
+         "Phần mở rộng",
+         "Riêng BP: đóng góp mới của nửa sau"
+        ],
+        [
+         "**Flow**",
+         "Bản ghi vòng đấu",
+         "Mỗi bài một cột, mỗi lập luận một dòng"
+        ],
+        [
+         "**Dropped argument**",
+         "Luận điểm bị bỏ rơi",
+         "Không ai đáp lại nên còn đứng; vẫn bị cân nặng nhẹ"
+        ],
+        [
+         "**Straw man** · **steel man**",
+         "Người rơm · bản mạnh nhất",
+         "Bóp méo rồi đánh (lỗi) · dựng mạnh lên rồi đánh"
+        ],
+        [
+         "**Squirrelling**",
+         "Bẻ lái định nghĩa",
+         "Kéo kiến nghị sang chủ đề khác"
+        ],
+        [
+         "**Truism**",
+         "Định nghĩa hiển nhiên",
+         "Hẹp tới mức không ai phản đối được"
+        ],
+        [
+         "**Non-unique**",
+         "Không do kiến nghị",
+         "Đằng nào cũng xảy ra"
+        ],
+        [
+         "**Status quo**",
+         "Hiện trạng",
+         "Thế giới nếu không làm gì"
+        ],
+        [
+         "**Stakeholder**",
+         "Bên liên quan",
+         "Nhóm chịu ảnh hưởng"
+        ],
+        [
+         "**Framing**",
+         "Đóng khung",
+         "Chốt câu hỏi của vòng đấu và tiêu chí thắng"
+        ],
+        [
+         "**Stasis**",
+         "Tầng tranh cãi",
+         "Sự việc, định nghĩa, đánh giá, thủ tục"
+        ],
+        [
+         "**Speaker points**",
+         "Điểm cá nhân",
+         "Chấm từng người; cách khớp với kết quả đội tuỳ điều lệ"
+        ],
+        [
+         "**Equity**",
+         "Quy tắc công bằng",
+         "Chống công kích cá nhân và phân biệt đối xử"
+        ],
+        [
+         "**Spreading**",
+         "Nói dồn tốc độ",
+         "Chủ yếu ở Policy và một phần Lincoln–Douglas"
+        ]
+       ],
+       "variants": [
+        "stack"
+       ],
+       "sheet": true,
+       "filter": "Filter terms…",
+       "sheetStyle": "--k-sheet-max: 60vh"
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-checklist",
+     "title": "Round checklist",
+     "toc": "Checklist",
+     "blocks": [
+      {
+       "type": "tabs",
+       "tabs": [
+        {
+         "label": "Prep",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "Chuỗi nhân quả đã viết ra chưa? Mắt xích yếu nhất ở đâu?",
+            "Đã có câu nghĩa vụ “để thắng, chúng tôi phải cho thấy…” chưa?",
+            "Kiến nghị hành động: mô hình đủ sáu thành phần chưa?",
+            "Có ít nhất một lập luận nguyên tắc và một thực tiễn chưa?",
+            "Đã đổi ghế 2 phút và đỡ hai đòn mạnh nhất chưa?",
+            "Câu mở, câu chốt đã viết nguyên văn chưa?"
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Speaking",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "Roadmap trong 20 giây đầu.",
+            "Mỗi lập luận có **tên** và đủ bốn mảnh.",
+            "Mỗi đòn phản bác đủ bốn bước, nhất là “nên là”.",
+            "Đứng POI 2–4 lần, nhận 1–2 cái.",
+            "Ba mươi giây cuối là câu chốt đã viết sẵn."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "Summary",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "Đã gom về 2–3 câu hỏi, không kể lại theo thứ tự.",
+            "Mỗi câu hỏi nói rõ **ai thắng và vì sao**.",
+            "Đã nêu lập luận nào của mình **bị bỏ rơi**.",
+            "Có ít nhất một câu “kể cả khi… vẫn… vì…”.",
+            "Không đưa lập luận mới."
+           ]
+          }
+         ]
+        },
+        {
+         "label": "After",
+         "blocks": [
+          {
+           "type": "ul",
+           "items": [
+            "Ghi lại **ba câu** giám khảo dùng để giải thích kết quả.",
+            "Ba câu ấy có trùng với các vấn đề bạn chọn ở bài tổng kết không?",
+            "Đòn nào của đối phương bạn chưa có câu trả lời? Viết ngay tối đó.",
+            "Đấu lại vòng này, bạn sẽ bỏ lập luận nào?"
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-check",
+     "title": "Self-check",
+     "toc": "Self-check",
+     "blocks": [
+      {
+       "type": "exercise",
+       "title": "Five questions on the whole page",
+       "blocks": [
+        {
+         "type": "quiz",
+         "q": "“Cấm xe máy xăng sẽ giảm bụi mịn, vì xe máy là nguồn khí thải lớn.” Còn thiếu mảnh nào **trước tiên**?",
+         "options": [
+          "Khẳng định",
+          "Lý do",
+          "Mối nối",
+          "Số liệu chính xác hơn"
+         ],
+         "correct": 2,
+         "explain": "Khẳng định và lý do đã có. Chưa ai nói vì sao “nguồn lớn” dẫn tới “cấm thì giảm”: người ta sẽ chuyển sang gì? Thêm số liệu chỉ làm lý do chắc hơn, không nối được hai đầu. Hệ quả cũng thiếu, nhưng chưa có mối nối thì chưa tới lượt nó."
+        },
+        {
+         "type": "quiz",
+         "q": "“Nếu cấm xe xăng thì đường vắng xe xăng. Đường đang vắng xe xăng. Vậy đã có lệnh cấm.” Suy luận này…",
+         "options": [
+          "hợp lệ",
+          "không hợp lệ, vì có thể vắng do lý do khác",
+          "hợp lệ nhưng không vững"
+         ],
+         "correct": 1,
+         "explain": "Đây là khẳng định hậu thức: có Q rồi suy ngược ra P. Hình thức đã hỏng nên không thể gọi là hợp lệ, và cũng không tới bước xét “vững”."
+        },
+        {
+         "type": "quiz",
+         "q": "Họ nói: “Nhờ lệnh cấm, người ta sẽ dùng xe điện.” Bạn đáp: “Xe điện vẫn đang tăng nhanh dù không có lệnh nào.” Đó là nước nào?",
+         "options": [
+          "Deny",
+          "De-link",
+          "Non-unique",
+          "Turn"
+         ],
+         "correct": 2,
+         "explain": "Bạn không cãi sự việc, cũng không nói cơ chế hỏng. Bạn nói kết quả đằng nào cũng tới nên không phải công của kiến nghị. Turn thì phải cho thấy kết quả ngược lại."
+        },
+        {
+         "type": "quiz",
+         "q": "Họ nói kiến nghị làm tăng giao thông công cộng, và điều đó tốt. Cặp đòn nào **tự hại mình**?",
+         "options": [
+          "“Nó làm giảm giao thông công cộng” và “dù có tăng thì cũng ít”",
+          "“Nó làm giảm giao thông công cộng” và “giao thông công cộng là điều xấu”",
+          "“Nó chỉ tăng chút ít” và “chi phí lớn hơn lợi ích”"
+         ],
+         "correct": 1,
+         "explain": "Giảm một thứ xấu là điều tốt, nên hai đòn ghép lại thành lý do chọn họ: đó là double turn. Hai cặp còn lại xếp được thành các tầng “kể cả khi”."
+        },
+        {
+         "type": "order",
+         "q": "Xếp bốn bước phản bác.",
+         "from": "Đầu tiên",
+         "to": "Cuối cùng",
+         "items": [
+          [
+           "Nêu lại lập luận của họ cho đúng",
+           "họ nói"
+          ],
+          [
+           "Nêu đòn của mình",
+           "nhưng"
+          ],
+          [
+           "Đưa cơ chế hoặc bằng chứng",
+           "vì"
+          ],
+          [
+           "Nói vòng đấu thay đổi ra sao",
+           "nên là"
+          ]
+         ],
+         "explain": "Nêu lại cho đúng rồi mới đánh, để không đánh vào người rơm. Kết thúc bằng hệ quả, để giám khảo biết đòn ấy nặng bao nhiêu."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s-next",
+     "title": "Where to go next",
+     "toc": "Next steps",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**Điều lệ gốc.** Tìm “{en|WUDC Debating and Judging Manual}” cho British Parliamentary, “{en|WSDC rules}” cho giải học sinh thế giới. Giám khảo áp dụng điều lệ của giải, không phải bảng ở trang này.",
+        "**Vòng đấu quay sẵn.** Tìm trên YouTube “{en|WUDC grand final}”, “{en|WSDC grand final}”. Xem kèm bài [D5](#drill-d5), đừng chỉ ngồi xem.",
+        "**Tài liệu mở.** [NSDA](https://www.speechanddebate.org) cho các thể thức Mỹ; [IDEA](https://idebate.net) có kho kiến nghị và tài liệu huấn luyện.",
+        "**Sách.** {en|*Thank You for Arguing*} (Jay Heinrichs): hùng biện cổ điển, dễ đọc, nên đọc trước. {en|*Asking the Right Questions*} (Browne và Keeley): soi lập luận của người khác. {en|*The Uses of Argument*} (Toulmin): nguồn của sơ đồ ở [Anatomy](#s-anatomy), khô hơn.",
+        "**Hai trang sách ở đây.** [How to Win Every Argument](how-to-win-every-argument.html) để tra nguỵ biện, [The Little Blue Reasoning Book](the-little-blue-reasoning-book.html) để luyện logic.",
+        "**Một câu lạc bộ.** Đừng đợi tới khi thấy mình giỏi: đối thủ thật là thứ duy nhất không tự luyện được."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "sources",
+       "text": "Sources",
+       "tocSkip": true
+      },
+      {
+       "type": "refs",
+       "items": [
+        [
+         "toulmin",
+         "Toulmin, S. E. (1958). {en|*The Uses of Argument*}. Cambridge University Press."
+        ],
+        [
+         "dennett",
+         "Dennett, D. C. (2013). {en|*Intuition Pumps and Other Tools for Thinking*}. W. W. Norton, mục “{en|Rapoport's Rules}”."
+        ],
+        [
+         "hanoi-lez",
+         "VietnamPlus (2026). [Khu vực thí điểm vùng phát thải thấp ở Hà Nội](https://www.vietnamplus.vn/toan-canh-khu-vuc-thi-diem-vung-phat-thai-thap-ap-dung-tu-dau-thang-7-tai-ha-noi-post1122009.vnp)."
+        ],
+        [
+         "hanoi-plan",
+         "Báo Đầu tư (2026). [Đề án vùng phát thải thấp trong vành đai 1](https://baodautu.vn/ha-noi-cong-bo-de-an-vung-phat-thai-thap-trong-vanh-dai-1-d631965.html)."
+        ]
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
