@@ -59,7 +59,7 @@ private struct SyncRow: View {
     }
 
     private var title: String {
-        item.session.startedDate?.formatted(.dateTime.day().month(.defaultDigits).hour().minute()) ?? item.session.startedAt
+        item.session.startedDate?.formatted(.dateTime.day().month(.defaultDigits).hour().minute().locale(Locale(identifier: "vi_VN"))) ?? item.session.startedAt
     }
 
     private var details: String {

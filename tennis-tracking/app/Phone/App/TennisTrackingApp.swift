@@ -6,6 +6,12 @@ struct TennisTrackingApp: App {
     @State private var launch = Launch()
     @Environment(\.scenePhase) private var scenePhase
 
+    init() {
+        // The standard dots are white, which cannot be seen on the light background of the introduction.
+        UIPageControl.appearance().currentPageIndicatorTintColor = UIColor(Color.accentColor)
+        UIPageControl.appearance().pageIndicatorTintColor = .tertiaryLabel
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
@@ -21,6 +27,7 @@ struct TennisTrackingApp: App {
                     }
                 }
             }
+            .environment(\.locale, Format.vietnamese)
             .onChange(of: scenePhase) { _, phase in
                 // The system stops video decoding in the background; finished steps are already saved.
                 switch phase {

@@ -47,7 +47,12 @@ struct SpeedCurve: View {
                 AxisValueLabel { if let second = value.as(Double.self) { Text(second == 0 ? "cú" : "\(Int(second)) s") } }
             }
         }
-        .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
+                AxisGridLine()
+                AxisValueLabel { if let number = value.as(Double.self) { Text(Format.number(number)) } }
+            }
+        }
         .chartOverlay { proxy in
             GeometryReader { geometry in
                 Rectangle().fill(.clear).contentShape(Rectangle())

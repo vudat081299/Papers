@@ -24,7 +24,7 @@ struct IntroView: View {
                 hands.tag(3)
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
-            .indexViewStyle(.page(backgroundDisplayMode: .always))
+            .indexViewStyle(.page(backgroundDisplayMode: .never))
             Button(page == last ? "Bắt đầu dùng" : "Tiếp") {
                 if page == last { settings.introSeen = true } else { withAnimation { page += 1 } }
             }
