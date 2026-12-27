@@ -205,7 +205,6 @@ window.HUB = {
     {
       section: 'master-thesis',
       href: 'pages/victsd-leakage.html',
-      key: 'k',
       kind: 'Report',
       title: 'ViCTSD Leakage',
       hint: 'Đề tài kể từ đầu',
