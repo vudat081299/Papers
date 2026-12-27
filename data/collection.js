@@ -25,11 +25,18 @@ window.HUB = {
     { id: 'science', zone: 'beyond-class', title: 'Science', desc: 'Hoá học, vật lý, mật mã, dạy lại từ số không.', keywords: 'khoa học tự nhiên hoá học vật lý mật mã' },
     { id: 'thinking', zone: 'beyond-class', title: 'Thinking & Speaking', desc: 'Lập luận, trình bày và hiểu tâm trí mình.', keywords: 'tư duy lập luận giao tiếp tâm lý thuyết trình' },
     { id: 'english', zone: 'beyond-class', title: 'English', desc: 'Đọc, viết học thuật và luyện dịch câu.', keywords: 'tiếng Anh ngoại ngữ luyện câu' },
+    { id: 'money-music', zone: 'beyond-class', title: 'Money & Music', desc: 'Kinh tế, đầu tư và piano jazz.', keywords: 'kinh tế tài chính đầu tư âm nhạc jazz piano economics finance music' },
     { id: 'tools', zone: 'beyond-class', title: 'Tools', desc: 'Công cụ chạy ngay trong trình duyệt.', keywords: 'công cụ app' },
     { id: 'cooking', zone: 'beyond-class', title: 'Cooking', wide: true, desc: 'Món Việt, Hàn, Âu và kiến thức bếp nằm dưới chúng.', keywords: 'nấu ăn công thức món ăn bếp recipes food' },
     { id: 'books', zone: 'beyond-class', title: 'Book Summaries', shelf: true, desc: 'Đọc một trang thay một cuốn: giữ lập luận, ví dụ và chỗ sách bị phản biện.', keywords: 'sách tóm tắt book summary đọc sách kệ sách' }
   ],
-  hold: { title: 'Reserved', pages: [] },
+  hold: {
+    title: 'Reserved',
+    pages: [
+      { href: 'pages/hidden-curriculum.html', title: 'Hidden Curriculum', thumb: 'trade-off',
+        hint: 'Luật về tiền, nghề, lòng người, quyền lực, yêu đương; mỗi luật có nhãn độ tin' }
+    ]
+  },
   pages: [
     {
       section: 'master-courses',
@@ -320,6 +327,18 @@ window.HUB = {
       desc: 'Bảng 2,415 câu Việt – Anh kèm từ vựng và ngữ pháp của từng câu. Học trước, rồi gõ lại câu tiếng Anh, máy chấm độ sát.',
       tags: ['Vietnamese to English', 'Vocabulary', 'Grammar'],
       keywords: 'translation drill luyện dịch câu tiếng Anh từ vựng ngữ pháp kiểm tra test học câu spreadsheet'
+    },
+    {
+      section: 'money-music',
+      href: 'pages/finance-econ-rulebook.html',
+      key: '6',
+      kind: 'Guide',
+      title: 'Finance & Econ Rulebook',
+      short: 'Finance & Econ',
+      hint: 'Lãi suất, vàng, tỷ giá',
+      desc: 'Lãi suất, tỷ giá, vàng, cổ phiếu, nhà đất nối với nhau ra sao và vào Việt Nam qua cửa nào. Có hình kéo thử và 82 quy tắc ghi rõ độ tin cậy.',
+      tags: ['Economics', 'Finance', 'Vietnam'],
+      keywords: 'kinh tế tài chính đầu tư lãi suất thực NHNN tỷ giá vàng SJC VN-Index P/E margin bất động sản lạm phát CPI Fed room tín dụng Kelly rulebook'
     },
     {
       section: 'tools',

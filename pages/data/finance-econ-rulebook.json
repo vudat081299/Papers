@@ -1,0 +1,3616 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": [
+    "Economics",
+    "Vietnam focus"
+   ],
+   "title": "Finance & Econ Rulebook",
+   "titleLang": "en",
+   "vi": "Lãi suất, tỷ giá, vàng, cổ phiếu, nhà đất nối với nhau ra sao, và nối vào Việt Nam qua cửa nào.",
+   "lead": "Hiểu cơ chế trước, rồi tra 82 quy tắc \"nếu… thì…\", mỗi quy tắc ghi rõ nên tin tới đâu.",
+   "meta": {
+    "readtime": true,
+    "items": [
+     "Số liệu tới 25/12/2026",
+     "Để học, không phải lời khuyên đầu tư"
+    ]
+   }
+  },
+  {
+   "type": "tldr",
+   "big": "Gặp một tin kinh tế, hỏi: nó làm **lãi suất thực** đổi thế nào, và nó vào Việt Nam **qua cửa nào**?",
+   "items": [
+    "**Lãi suất thực** (lãi trừ lạm phát kỳ vọng) là giá của việc chờ. Nó đổi thì giá mọi tài sản đổi.",
+    "Thị trường phản ứng với **phần bất ngờ**, không phản ứng với con số.",
+    "Ảnh hưởng của thế giới vào Việt Nam chủ yếu qua **tỷ giá**; trong nước, hạn mức tín dụng mạnh hơn lãi suất.",
+    "Mọi lựa chọn phải thắng **lãi thực của tiền gửi**, và cỡ tiền đặt quan trọng hơn đoán đúng hướng."
+   ]
+  },
+  {
+   "type": "mount",
+   "name": "index",
+   "label": "Sections by part",
+   "attrs": {
+    "style": "--k-index-reserve: 250px; --k-index-reserve-narrow: 520px"
+   }
+  },
+  {
+   "type": "part",
+   "id": "part-economy",
+   "title": "How the economy moves",
+   "desc": "Tiền chảy vòng thế nào, vì sao lãi suất thực quan trọng nhất, và Việt Nam nhận cú sốc từ thế giới qua đường nào.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "a1-vong-tien",
+     "title": "The economy is a loop",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Chi tiêu của người này **là** thu nhập của người khác. Phần lớn kinh tế vĩ mô là hệ quả của câu đó."
+      },
+      {
+       "type": "data-figure",
+       "name": "econ-circular",
+       "id": "viz-loop",
+       "label": "Circular flow · illustrative numbers",
+       "title": "Where 100 units of income go",
+       "goal": "Đi theo một đồng thu nhập qua năm khu vực. Tiền vào khu vực nào cũng bằng tiền ra khỏi khu vực ấy.",
+       "data": {
+        "currency": "",
+        "sectors": [
+         {
+          "name": "Households",
+          "at": "left"
+         },
+         {
+          "name": "Firms",
+          "at": "right"
+         },
+         {
+          "name": "Government",
+          "at": "top"
+         },
+         {
+          "name": "Banks",
+          "at": "center"
+         },
+         {
+          "name": "Rest of world",
+          "at": "bottom"
+         }
+        ],
+        "flows": [
+         {
+          "from": "Firms",
+          "to": "Households",
+          "label": "Income",
+          "value": 100
+         },
+         {
+          "from": "Households",
+          "to": "Firms",
+          "label": "Spending",
+          "value": 62
+         },
+         {
+          "from": "Households",
+          "to": "Government",
+          "label": "Taxes",
+          "value": 18
+         },
+         {
+          "from": "Households",
+          "to": "Banks",
+          "label": "Saving",
+          "value": 20
+         },
+         {
+          "from": "Banks",
+          "to": "Firms",
+          "label": "Investment loans",
+          "value": 12
+         },
+         {
+          "from": "Banks",
+          "to": "Government",
+          "label": "Government borrowing",
+          "value": 5
+         },
+         {
+          "from": "Banks",
+          "to": "Rest of world",
+          "label": "Lending abroad",
+          "value": 3
+         },
+         {
+          "from": "Government",
+          "to": "Firms",
+          "label": "Public spending",
+          "value": 23
+         },
+         {
+          "from": "Rest of world",
+          "to": "Firms",
+          "label": "Net exports",
+          "value": 3
+         }
+        ]
+       },
+       "caption": "Số minh hoạ. **Để ý:** doanh nghiệp nhận 62 + 12 + 23 + 3 = 100, rồi trả hết 100 thành thu nhập. Vòng khép kín.",
+       "alt": "Sơ đồ năm khu vực: hộ gia đình, doanh nghiệp, nhà nước, ngân hàng, phần còn lại của thế giới. Thu nhập 100 chia thành chi tiêu 62, thuế 18, tiết kiệm 20 rồi quay về doanh nghiệp."
+      },
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Nền kinh tế giống nước chảy vòng trong ống của một toà nhà. [[GDP]] đo lưu lượng chảy qua trong một năm, không đo lượng nước trong bể. Nước chảy nhanh hơn thì kinh tế lớn hơn.",
+        "Chỗ ví von không khớp: nước không tự sinh ra, còn tiền thì có. Ngân hàng tạo thêm tiền mỗi khi cho vay."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "One payment, many rounds",
+       "toc": "Multiplier"
+      },
+      "Bạn chi 100 triệu sửa nhà. Nhóm thợ nhận 100 triệu, tiêu lại 70. Người bán vật liệu và quán ăn nhận 70, tiêu lại 49. Rồi 34.3, rồi 24… Cộng hết các vòng: 100 ÷ (1 − 0.7) ≈ **333 triệu**. Tỷ số 3.3 ấy là [[Spending multiplier|số nhân chi tiêu]].",
+      {
+       "type": "viz",
+       "id": "viz-mult",
+       "label": "Interactive",
+       "title": "How far 100 million travels",
+       "goal": "Kéo xem tổng đổi ra sao khi mọi người tiêu lại nhiều hay ít hơn 70% phần nhận thêm.",
+       "caption": "**Để ý:** từ 40% lên 90%, khoản chi đầu tiên vẫn là 100 triệu mà tổng đi từ 167 lên 1,000 triệu. Tiền không nhiều lên, chỉ qua tay nhiều người hơn. Số nhân ngoài đời nhỏ hơn nhiều, vì một phần tiền chảy vào thuế và hàng nhập khẩu.",
+       "texts": {
+        "label": "Biểu đồ cột: mỗi cột là tiền chi ở một vòng, vòng đầu 100 triệu, các vòng sau nhỏ dần."
+       }
+      },
+      "Chạy ngược chuỗi này: nếu ai cũng bớt chi vì lo xa, thu nhập của tất cả cùng giảm, kể cả của người đang lo. Đó là [[Paradox of thrift|nghịch lý tiết kiệm]]. Một cuộc [[Recession|suy thoái]] có thể bắt đầu chỉ vì đủ nhiều người cùng thắt chi. Cách nhà nước dùng số nhân: [Keynes trong How Money Works](how-money-works.html#s1-4-4).",
+      {
+       "type": "h3",
+       "text": "Where money comes from",
+       "toc": "Bank money"
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"Banks lend out other people's savings\"",
+       "blocks": [
+        "Nghe hợp lý nhưng ngược thứ tự. Khi duyệt khoản vay 1 tỷ, ngân hàng **ghi thêm 1 tỷ vào tài khoản của bạn**. Tiền gửi mới sinh ra cùng lúc với khoản nợ mới.",
+        "Cái giới hạn ngân hàng là vốn tự có, các tỷ lệ an toàn, và ở Việt Nam còn là [[Credit room|room tín dụng]] mà NHNN giao mỗi năm."
+       ]
+      },
+      "Vì thế [[Credit|tín dụng]] là nhiên liệu của vòng chảy. Muốn đoán 12 tháng tới kinh tế Việt Nam nóng hay nguội, hãy nhìn **tăng trưởng tín dụng** trước lãi suất điều hành. Tới 21/12/2026 tín dụng đã tăng 15.5% từ đầu năm, vượt định hướng 15%. Tín dụng nóng hôm nay thường thành nợ xấu sau 18–36 tháng ([R‑F01](#R-F01)). Cách ngân hàng tạo tiền từng bước: [How Money Works](how-money-works.html#s3-1-2).",
+      {
+       "type": "h3",
+       "text": "Three pockets that sum to zero",
+       "toc": "Three pockets"
+      },
+      "Chia mọi người thành ba nhóm: **tư nhân** trong nước, **nhà nước**, **nước ngoài**. Nhóm nào thu nhiều hơn chi thì dư, và phần dư ấy đúng bằng phần thiếu của nhóm khác. Ba con số luôn cộng lại bằng 0.",
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Pocket",
+        "A surplus means",
+        "In the figure above"
+       ],
+       "rows": [
+        [
+         "**Tư nhân**",
+         "Để dành nhiều hơn số đầu tư",
+         "20 − 12 = **+8**"
+        ],
+        [
+         "**Nhà nước**",
+         "Thu thuế nhiều hơn chi",
+         "18 − 23 = **−5**"
+        ],
+        [
+         "**Nước ngoài**",
+         "Họ bán cho ta nhiều hơn mua của ta. Ở đây ngược lại: ta xuất trội 3",
+         "**−3**"
+        ]
+       ],
+       "num": [
+        2
+       ],
+       "caption": "8 − 5 − 3 = 0. Đây là cách ba con số được định nghĩa, không phải một quy luật có thể sai."
+      },
+      "Công dụng: chặn lời hứa bất khả thi. Không thể vừa muốn dân để dành nhiều hơn, vừa giảm thâm hụt ngân sách, vừa giảm xuất siêu. Được hai thì hỏng cái thứ ba.",
+      {
+       "type": "details",
+       "summary": "The same thing in symbols, and Vietnam in 2026",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Sectoral balances",
+         "tex": "(S-I)+(T-G)+(M-X)=0",
+         "legend": [
+          [
+           "$S,\\ I$",
+           "tiết kiệm và đầu tư của tư nhân"
+          ],
+          [
+           "$T,\\ G$",
+           "thuế và chi ngân sách"
+          ],
+          [
+           "$M,\\ X$",
+           "nhập khẩu và xuất khẩu"
+          ]
+         ],
+         "say": "Dư của tư nhân cộng dư của nhà nước cộng dư của nước ngoài bằng không."
+        },
+        "Dạng khác: $(S-I)+(T-G)=(X-M)$. Nước xuất siêu thì tổng hai túi trong nước phải dương: nước ấy đang cho phần còn lại của thế giới vay ròng.",
+        "Việt Nam xuất siêu hàng hoá nhiều năm liền, nhưng 11 tháng 2026 **nhập siêu 7.81 tỷ USD** (xuất 564.68, nhập 572.49; Cục Thống kê). Chỉ tính hàng hoá thì túi nước ngoài năm nay đang dương. Danh sách các phép cộng cùng loại: [Identities](#s8-dangthuc)."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "a2-laisuat-thuc",
+     "title": "Real interest rates: the price of waiting",
+     "toc": "Real rates",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Cổ phiếu, nhà, trái phiếu đều là lời hứa về tiền trong tương lai. Lãi suất thực là giá của việc chờ số tiền ấy. Giá chờ đổi thì giá mọi lời hứa đổi theo."
+      },
+      "Bạn cho vay 100 triệu, một năm sau nhận 108 triệu. Trong năm đó giá cả tăng 6%, nên 108 triệu chỉ mua được bằng khoảng 102 triệu trước đây. Con số 8% là [[Nominal rate|lãi suất danh nghĩa]]. Phần thật sự kiếm thêm, khoảng 2%, là [[Real rate|lãi suất thực]].",
+      {
+       "type": "formula",
+       "label": "Real interest rate",
+       "tex": "r \\approx i-\\pi",
+       "legend": [
+        [
+         "$r$",
+         "lãi suất thực"
+        ],
+        [
+         "$i$",
+         "lãi suất danh nghĩa, ghi trên hợp đồng"
+        ],
+        [
+         "$\\pi$",
+         "[[Expected inflation|lạm phát kỳ vọng]] cho năm tới, không phải lạm phát năm qua"
+        ]
+       ],
+       "say": "Lãi ghi trên hợp đồng trừ đi mức giá cả bạn nghĩ sẽ tăng."
+      },
+      {
+       "type": "viz",
+       "id": "viz-real",
+       "label": "Interactive",
+       "title": "Did money get cheaper or dearer?",
+       "goal": "Kéo cả hai thanh lên cùng một mức và xem lãi suất thực có đổi không.",
+       "caption": "**Để ý:** hai thanh cùng tăng 2 điểm thì lãi thực đứng yên. Báo viết \"tăng lãi suất\", nhưng tiền chưa hề đắt lên ([R‑A01](#R-A01)).",
+       "texts": {
+        "label": "Ba thanh ngang: lãi ghi trên hợp đồng, mức tăng giá cả, và phần chênh giữa hai số.",
+        "good": "Gửi tiền có lãi thật. Chờ đợi được trả công.",
+        "thin": "Lãi thật mỏng. Chỉ cần lạm phát cao hơn dự kiến một chút là hết.",
+        "zero": "Hoà vốn: nhận về nhiều tiền hơn nhưng mua được chừng ấy hàng.",
+        "loss": "Lãi thực âm: giữ tiền là mất sức mua. Đây là lúc vàng và nhà đất dễ được săn đón."
+       }
+      },
+      {
+       "type": "h3",
+       "text": "Why it sets the price of everything",
+       "toc": "Rates and prices"
+      },
+      "Một căn nhà cho thuê được 100 triệu mỗi năm, tiền thuê tăng 4% mỗi năm. Bạn đòi lời 10% mỗi năm mới chịu mua. Tiền thuê tự tăng 4%, nên căn nhà chỉ cần trả thêm 6%. Giá vừa phải là 100 ÷ 0.06 = 1,667 triệu.",
+      "Tiền gửi có lãi thực cao hơn, bạn khó tính hơn và đòi 11%:",
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Case",
+        "Rent",
+        "Return you ask",
+        "Rent growth",
+        "Fair price",
+        "Change"
+       ],
+       "rows": [
+        [
+         "Ban đầu",
+         "100 triệu",
+         "10%",
+         "4%",
+         "100 ÷ 0.06 = **1,667 triệu**",
+         "—"
+        ],
+        [
+         "Đòi thêm 1 điểm %",
+         "100 triệu",
+         "11%",
+         "4%",
+         "100 ÷ 0.07 = **1,429 triệu**",
+         "−14%"
+        ]
+       ],
+       "num": [
+        1,
+        2,
+        3,
+        5
+       ],
+       "caption": "Khách thuê vẫn ở, tiền thuê không giảm một đồng. Toàn bộ 14% đến từ mẫu số."
+      },
+      {
+       "type": "formula",
+       "label": "Price of a growing cash flow",
+       "tex": "P=\\frac{D}{r-g}",
+       "legend": [
+        [
+         "$D$",
+         "dòng tiền năm tới"
+        ],
+        [
+         "$r$",
+         "mức lời mỗi năm người mua đòi"
+        ],
+        [
+         "$g$",
+         "mức dòng tiền tự tăng mỗi năm"
+        ]
+       ],
+       "say": "Giá bằng dòng tiền một năm chia cho phần lời mà dòng tiền không tự tăng ra được."
+      },
+      {
+       "type": "viz",
+       "id": "viz-disc",
+       "label": "Interactive",
+       "title": "Same rate move, different damage",
+       "goal": "Hai công ty cùng lãi 100 triệu. Lời của A tăng 4% mỗi năm, của B tăng 8%. Đổi mức lời người mua đòi và so hai đường.",
+       "caption": "**Để ý:** từ 10% lên 11%, A mất 14%, B mất 33%, dù không có tin gì mới về hai công ty. Tiền càng nằm xa trong tương lai, giá càng nhạy với lãi suất ([R‑E02](#R-E02)).",
+       "texts": {
+        "label": "Hai đường: phần trăm đổi giá của công ty A và B so với lúc người mua đòi 10%.",
+        "base": "Đây là mốc so sánh: người mua đòi 10%, A giá 1,667 triệu, B giá 5,000 triệu.",
+        "normal": "Lời của hai công ty không đổi. Chỉ mẫu số đổi, và mẫu số của B nhỏ hơn nên đổi mạnh hơn.",
+        "edge": "Mức đòi đã sát mức tăng của B, mẫu số gần 0 nên giá vọt lên. Mô hình ra khỏi vùng dùng được, chứ B không vô giá."
+       }
+      },
+      {
+       "type": "details",
+       "summary": "Where this formula breaks",
+       "blocks": [
+        "Nó giả định $r$ và $g$ đứng yên mãi mãi, điều không có thật. Dùng nó để biết **cỡ** của phản ứng (\"khoảng chục phần trăm\", \"B đau gấp đôi A\"), đừng dùng để đặt lệnh.",
+        "Năm 2022 là một ví dụ thật: lãi suất tăng nhanh, cổ phiếu Mỹ giảm 18% trong khi nhiều công ty vẫn lãi tốt."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "a3-chuky",
+     "title": "Central banks steer with a lag",
+     "toc": "Policy lags",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Ngân hàng trung ương phản ứng theo số liệu cũ vài tháng, bằng công cụ phải hơn một năm mới ngấm. Vì vậy nó dễ làm quá tay theo cả hai chiều."
+      },
+      {
+       "type": "callout",
+       "kind": "analogy",
+       "title": "Analogy",
+       "blocks": [
+        "Vòi nước nóng ăn chậm: thấy lạnh nên mở thêm, vẫn lạnh nên mở thêm nữa, rồi đột nhiên bỏng. Bạn vội vặn ngược, và mọi thứ lặp lại.",
+        "Lãi suất đổi hôm nay thường mất khoảng 12–18 tháng mới tác động rõ tới kinh tế ([R‑A05](#R-A05)).",
+        "Chỗ ví von không khớp: bạn chỉ muốn nước vừa ấm. Ngân hàng trung ương có hai mục tiêu hay cãi nhau là lạm phát và việc làm."
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-lag",
+       "label": "Interactive · toy model",
+       "title": "A business cycle from one push",
+       "goal": "Nền kinh tế bị đẩy lệch đúng một lần, sau đó chỉ có người lái phản ứng. Đổi độ trễ và sức tay.",
+       "caption": "**Để ý:** trễ 0 quý thì đường về mức vừa đủ rồi nằm im. Trễ 4–6 quý thì chu kỳ tự hiện ra, không cần ai hoảng loạn. Mô hình này bỏ qua các cú sốc mới, nên đường thật gồ ghề hơn.",
+       "texts": {
+        "label": "Đường mức lệch của nền kinh tế trong 12 năm sau một cú đẩy.",
+        "calm": "Về mức vừa đủ rồi nằm im. Không có chu kỳ.",
+        "damped": "Dao động rồi lặng dần: có chu kỳ, nhưng tự tắt.",
+        "lasting": "Dao động dai dẳng: tới năm thứ 12 vẫn còn lắc đáng kể.",
+        "wild": "Mất kiểm soát: mỗi lần sửa lại làm lệch thêm."
+       }
+      },
+      {
+       "type": "h3",
+       "text": "Two kinds of price shock",
+       "toc": "Two shocks"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Shock",
+        "What happens",
+        "Inflation",
+        "Output",
+        "Central bank"
+       ],
+       "rows": [
+        [
+         "[[Demand-pull|Cầu kéo]]",
+         "Mọi người muốn mua nhiều hơn mức làm ra được",
+         "↑",
+         "↑",
+         "Dễ: thắt chặt, cả hai mục tiêu cùng một hướng"
+        ],
+        [
+         "[[Cost-push|Chi phí đẩy]]",
+         "Đầu vào đắt lên: dầu, vận tải, đứt chuỗi cung ứng",
+         "↑",
+         "↓",
+         "Khó: thắt thì hại tăng trưởng, nới thì lạm phát bám rễ"
+        ]
+       ],
+       "caption": "Quy tắc: [R‑B08](#R-B08)."
+      },
+      "Nên câu \"dầu tăng thì chứng khoán thế nào?\" còn thiếu điều kiện. Dầu tăng vì kinh tế thế giới khoẻ (đồng cũng tăng giá) thì cổ phiếu thường tăng. Dầu tăng vì nguồn cung bị chặn thì cổ phiếu thường giảm ([R‑B06](#R-B06)).",
+      {
+       "type": "h3",
+       "text": "Markets react to surprises",
+       "toc": "Surprises"
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"The Fed hikes, so stocks fall\"",
+       "blocks": [
+        "Giá hôm nay đã chứa điều thị trường tin sẽ xảy ra. Mọi người chắc Fed tăng 0.25% và Fed tăng đúng 0.25% thì giá gần như không đổi. Fed giữ nguyên thì giá bật mạnh.",
+        "Thứ làm giá chạy là **khoảng lệch giữa thực tế và kỳ vọng** ([R‑A04](#R-A04)). Vì thế đọc tin rồi mới hành động thường đã muộn."
+       ]
+      },
+      "Tin xấu cũng có hai loại. Tin xấu về **tăng trưởng** có thể làm cổ phiếu tăng, vì thị trường đoán lãi suất sẽ giảm. Tin xấu về **lạm phát** thường làm cổ phiếu giảm ([R‑A03](#R-A03))."
+     ]
+    },
+    {
+     "type": "section",
+     "id": "a4-vietnam",
+     "title": "Vietnam: small, open, one main door",
+     "toc": "Vietnam",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Việt Nam nhận gần trọn cú sốc từ thế giới mà hầu như không đẩy lại được gì. Cửa vào chính là tỷ giá USD/VND."
+      },
+      "Năm 2025 Việt Nam xuất khẩu 475 tỷ USD hàng hoá, bằng khoảng **92% GDP** (GDP 514 tỷ USD). Tỷ lệ này ở Mỹ chỉ quanh 11% nếu tính cả dịch vụ. Cầu ở Mỹ, châu Âu hay Trung Quốc giảm thì đơn hàng của nhà máy ở Việt Nam giảm sau một hai quý. Việt Nam là [[Price-taker|người nhận giá]] ở hầu hết thị trường ([R‑H08](#R-H08)).",
+      {
+       "type": "h3",
+       "text": "The impossible trinity: pick two",
+       "toc": "Trilemma"
+      },
+      {
+       "type": "viz",
+       "id": "viz-trilemma",
+       "label": "Interactive",
+       "title": "Choose two goals",
+       "goal": "Bấm hai mục tiêu, xem mục tiêu thứ ba phải bỏ và nước nào đang chọn như vậy.",
+       "caption": "**Để ý:** cặp nào cũng phải trả giá. Vừa muốn hạ lãi suất, vừa muốn giữ tỷ giá, vừa để vốn tự do ra vào là một mong muốn tự mâu thuẫn.",
+       "texts": {
+        "label": "Tam giác ba mục tiêu: tỷ giá ổn định, vốn tự do ra vào, tự quyết lãi suất. Hai mục tiêu được chọn nối bằng nét đậm.",
+        "fx-flow": "**Kiểu Hồng Kông.** Đô la Hồng Kông neo vào USD và vốn tự do, nên lãi suất phải đi theo Fed.",
+        "fx-rate": "**Kiểu Việt Nam.** Giữ tỷ giá tương đối ổn định và tự đặt lãi suất, đổi lại vốn chưa được tự do ra vào.",
+        "flow-rate": "**Kiểu Mỹ, Nhật, khu vực euro.** Vốn tự do và lãi suất tự quyết, nên tỷ giá phải để thị trường định.",
+        "one": "Chọn thêm một mục tiêu nữa."
+       }
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "kind": "good",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "What Vietnam gains"
+          },
+          "Ngân hàng trong nước ít vay ngoại tệ và vốn còn bị quản, nên khủng hoảng ngân hàng ở nước ngoài khó lan thẳng vào ([R‑F04](#R-F04))."
+         ]
+        },
+        {
+         "kind": "bad",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "What it costs"
+          },
+          "Khi Fed giữ lãi cao lâu, muốn giữ tỷ giá thì phải giữ lãi suất VND cao hoặc bán [[FX reserves|dự trữ ngoại hối]] ([R‑C03](#R-C03))."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Analogy: a tank connected to the sea",
+       "blocks": [
+        "Bồn nước nối với biển bằng một cái ống. Ống mở thì biển quyết định mực nước. Muốn tự bơm thì mực nước phải đổi. Muốn giữ mực nước thì phải bơm đúng theo biển.",
+        "Chỗ ví von không khớp: nước chảy theo chênh lệch hiện tại, còn vốn chảy theo **kỳ vọng**. Vốn có thể ào ra trước khi có chênh lệch nào."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "Vietnam's price basket",
+       "toc": "CPI basket"
+      },
+      "[[CPI]] đo giá của một rổ hàng cố định. Rổ của Việt Nam khác rổ của Mỹ, nên lập luận chép từ báo Mỹ hay sai ở đây.",
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "CPI group",
+        "Vietnam",
+        "United States",
+        "What it means"
+       ],
+       "rows": [
+        [
+         "Hàng ăn và dịch vụ ăn uống",
+         "**khoảng 36%**",
+         "khoảng 13–14%",
+         "Giá thịt lợn và gạo quan trọng hơn giá dầu với lạm phát Việt Nam"
+        ],
+        [
+         "Nhà ở, điện, nước, vật liệu xây dựng",
+         "khoảng 23%",
+         "khoảng 33–35% (riêng chỗ ở)",
+         "Ở Mỹ, tiền thuê nhà chi phối lạm phát cơ bản. Ở Việt Nam nhóm này nhẹ hơn và có nhiều giá điều hành"
+        ],
+        [
+         "Giao thông",
+         "khoảng 10%, riêng xăng dầu 4%",
+         "khoảng 16–17%, riêng xăng 3%",
+         "Xăng dầu nặng gần như nhau. Giá xăng tăng 10% đẩy CPI Việt Nam thêm khoảng 0.4 điểm % ([R‑B03](#R-B03))"
+        ]
+       ],
+       "caption": "Việt Nam: rổ gốc 2024, suy ra từ mức đóng góp trong thông cáo CPI các tháng năm 2026, không phải bảng quyền số chính thức. Rổ kỳ trước (2020–2025): 33.6%, 18.8%, 9.7%, riêng xăng dầu 3.6%. Mỹ: quyền số BLS các năm gần đây."
+      },
+      "Điện, xăng, học phí, viện phí là [[Administered price|giá điều hành]]: nhà nước quyết lúc nào đổi. CPI Việt Nam vì thế **nhảy bậc** vào tháng có quyết định, thay vì trôi đều. Chi tiết: [công thức giá xăng](#s7-6)."
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-drivers",
+   "title": "Who is steering",
+   "desc": "Ngân hàng Nhà nước có những cần gạt nào, và cần gạt nào nằm trong tay người khác.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "a5-nhnn",
+     "title": "The State Bank's control panel",
+     "toc": "State Bank",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Lãi suất điều hành của Việt Nam đứng yên ở 4.5% từ tháng 6/2023. Tiền vẫn lúc căng lúc dư, vì NHNN chỉnh bằng những cần gạt khác."
+      },
+      {
+       "type": "viz",
+       "id": "viz-nhnn-map",
+       "label": "Interactive",
+       "title": "Which lever moves which asset",
+       "goal": "Chọn một cần gạt (hoặc bấm thẳng vào ô bên trái) rồi lần theo đường đậm sang phải.",
+       "caption": "**Để ý:** cột giữa là chỗ quan sát được, vì mỗi biến ở đó có số công bố hằng ngày hoặc hằng tháng. Đợi tin \"NHNN giảm lãi suất\" thì đã muộn.",
+       "texts": {
+        "label": "Sơ đồ ba cột: tám cần gạt của Ngân hàng Nhà nước, năm biến bị kéo, sáu loại tài sản. Đường đậm là đường đi của cần gạt đang chọn.",
+        "rate": "Giá NHNN cho ngân hàng vay: tái cấp vốn 4.5%, tái chiết khấu 3.0%, qua đêm 5.0%. Nó neo lãi liên ngân hàng, rồi tới lãi huy động và lãi vay.",
+        "rate-lag": "1–3 tháng",
+        "cap": "Tiền gửi VND dưới 6 tháng tối đa 4.75%/năm. Áp lực vốn vì thế dồn sang kỳ hạn từ 6 tháng.",
+        "cap-lag": "vài tuần",
+        "omo": "Cho ngân hàng vay vài ngày tới vài tuần là bơm tiền; phát hành tín phiếu là hút về. Đây là cần gạt dùng nhiều nhất.",
+        "omo-lag": "1–3 ngày",
+        "reserve": "Phần tiền gửi phải để lại ở NHNN: 3% cho kỳ hạn dưới 12 tháng, 1% từ 12 tháng. Hiếm khi đổi.",
+        "reserve-lag": "1–3 tháng",
+        "room": "Hạn mức cho vay của từng ngân hàng. Hết room thì lãi thấp mấy cũng không cho vay thêm.",
+        "room-lag": "1–2 quý",
+        "ratio": "Các trần an toàn như dư nợ trên tiền gửi 85%. Chạm trần thì ngân hàng phải nâng lãi huy động kỳ hạn dài.",
+        "ratio-lag": "1–2 quý",
+        "fx": "Bán 1 tỷ USD là hút về khoảng 26 nghìn tỷ đồng, nên giữ tỷ giá làm lãi liên ngân hàng tăng. Tỷ giá cũng đi thẳng vào giá vàng.",
+        "fx-lag": "trong ngày",
+        "gold": "Cấp hay không cấp phép nhập vàng quyết định khoảng chênh giữa vàng trong nước và thế giới.",
+        "gold-lag": "chưa có tiền lệ"
+       }
+      },
+      {
+       "type": "h3",
+       "text": "Three ways it differs from the Fed",
+       "toc": "Versus the Fed"
+      },
+      {
+       "type": "ol",
+       "items": [
+        "**Lượng mạnh hơn giá.** Mỗi năm NHNN giao chỉ tiêu tín dụng (2026: định hướng khoảng 15%) rồi chia cho từng ngân hàng ([R‑F05](#R-F05)).",
+        "**Lãi gửi ngắn hạn bị trần.** Hầu hết ngân hàng niêm yết đúng 4.75%, nên muốn biết giá vốn thật phải nhìn kỳ hạn 6 và 12 tháng.",
+        "**Tỷ giá có hàng rào.** Ngân hàng chỉ giao dịch USD trong khoảng ±5% quanh [[Central rate|tỷ giá trung tâm]] công bố mỗi sáng."
+       ]
+      },
+      "Muốn biết chính sách đang nghiêng về đâu, theo dõi ba số: lãi qua đêm liên ngân hàng, lãi tiết kiệm 12 tháng của các ngân hàng lớn, và giá bán USD so với trần.",
+      {
+       "type": "viz",
+       "id": "viz-fx",
+       "label": "Interactive",
+       "title": "How far is the dollar from its ceiling?",
+       "goal": "Số điền sẵn của sáng 25/12/2026: tỷ giá trung tâm 25,701 đ, Vietcombank bán ra 26,150 đ. Kéo giá tới sát trần xem còn lựa chọn nào.",
+       "caption": "**Để ý:** đừng hỏi \"tỷ giá bao nhiêu\", hãy hỏi **còn bao xa tới trần** và **NHNN đang mua hay bán USD**. Quy tắc: [R‑C08](#R-C08).",
+       "texts": {
+        "label": "Thanh ngang từ sàn tới trần tỷ giá, chấm là giá bán USD ở ngân hàng.",
+        "in": "Trong hàng rào, NHNN không buộc phải làm gì.",
+        "high": "Sát trần. NHNN phải bán USD, tức hút VND và đẩy lãi liên ngân hàng lên, hoặc nâng tỷ giá trung tâm.",
+        "low": "Sát sàn. NHNN thường mua USD vào dự trữ, tức bơm thêm VND ra.",
+        "out": "Ngoài hàng rào: ngân hàng không được giao dịch ở giá này. Tỷ giá trung tâm sẽ phải đổi trước."
+       }
+      },
+      {
+       "type": "h3",
+       "text": "The panel on 25 December 2026",
+       "toc": "Current settings"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Lever",
+        "Current setting",
+        "What it moves",
+        "Where to read it"
+       ],
+       "rows": [
+        [
+         "**Lãi điều hành**",
+         "4.5% · 3.0% · 5.0%/năm (tái cấp vốn, tái chiết khấu, qua đêm; Quyết định 1123, từ 19/6/2023)",
+         "Lãi liên ngân hàng, rồi lãi vay",
+         "sbv.gov.vn, mục Lãi suất"
+        ],
+        [
+         "**Trần lãi tiền gửi VND**",
+         "Dưới 1 tháng 0.5%; 1 tới dưới 6 tháng 4.75%; từ 6 tháng tự do (Quyết định 2411)",
+         "Giá vốn ngắn hạn",
+         "Biểu lãi suất từng ngân hàng"
+        ],
+        [
+         "**Thị trường mở, tín phiếu**",
+         "Tuần 14–18/12 hút ròng hơn 51 nghìn tỷ; tuần 21–25/12 bơm ròng khoảng 37 nghìn tỷ",
+         "Lãi qua đêm: khoảng 1.5% ngày 18/12, 2.2–2.6% ngày 21–23/12",
+         "sbv.gov.vn, kết quả thị trường mở"
+        ],
+        [
+         "**Dự trữ bắt buộc**",
+         "3% kỳ hạn dưới 12 tháng, 1% từ 12 tháng",
+         "Tiền ngân hàng được cho vay ra",
+         "Thông tư của NHNN"
+        ],
+        [
+         "**Room tín dụng**",
+         "Định hướng 2026 khoảng 15%; thực tế +15.5% tới 21/12/2026",
+         "Tín dụng mới, rồi nhà đất và cổ phiếu",
+         "Họp báo quý của NHNN"
+        ],
+        [
+         "**Tỷ lệ an toàn**",
+         "Dư nợ trên tiền gửi tối đa 85%; vốn ngắn hạn cho vay dài hạn tối đa 30%",
+         "Lãi huy động kỳ hạn dài",
+         "Báo cáo tài chính quý"
+        ],
+        [
+         "**Tỷ giá trung tâm ±5%**",
+         "25,701 đ; trần 26,986, sàn 24,416",
+         "USD ở ngân hàng; CPI sau 2–4 tháng",
+         "sbv.gov.vn, mỗi sáng"
+        ],
+        [
+         "**Mua bán, hoán đổi ngoại tệ**",
+         "Mua giao ngay 25,500 đ (từ 11/11); hoán đổi cả năm khoảng 20 tỷ USD",
+         "Lượng VND trong hệ thống, trong ngày",
+         "Thông cáo của NHNN"
+        ],
+        [
+         "**Thị trường vàng**",
+         "Nghị định 232/2025 bỏ độc quyền sản xuất vàng miếng; nhập vẫn cần giấy phép, tới 25/12/2026 chưa thấy công bố giấy phép nào",
+         "Chênh vàng trong nước và thế giới",
+         "Giá SJC so với giá quy đổi"
+        ],
+        [
+         "**Lời nói**",
+         "Công văn đề nghị giảm lãi suất, họp báo quý, cam kết giữ tỷ giá",
+         "Kỳ vọng, đổi trước khi số đổi",
+         "Phát biểu của NHNN"
+        ]
+       ],
+       "caption": "Số tới 25/12/2026, theo NHNN và báo tài chính. Các dòng về lãi qua đêm, bơm hút, tỷ giá đổi hằng ngày."
+      },
+      {
+       "type": "details",
+       "summary": "How the State Bank adjusts while the policy rate stands still",
+       "blocks": [
+        "Bằng [[OMO|thị trường mở]]. Cho ngân hàng vay ngắn hạn có cầm cố là bơm; phát hành tín phiếu là hút. Lãi qua đêm đổi trong một hai ngày.",
+        "Lãi cho vay qua đêm 5.0% của NHNN chỉ là trần mềm: ngân hàng thiếu giấy tờ có giá để cầm cố thì phải vay nhau đắt hơn. Ngày 1/6/2026 lãi qua đêm lên 10.66–11%. NHNN chào thầu lớn và hoán đổi 1 tỷ USD, hai phiên sau lãi về 5.4% ([R‑A10](#R-A10), [R‑BR01](#R-BR01)).",
+        "Cuối năm 2026 là chiều ngược lại: VND mạnh lên, NHNN mua USD vào dự trữ. Mỗi tỷ USD mua ở giá 25,500 đ là 25,500 tỷ đồng bơm ra. Tới 23/12, tỷ giá liên ngân hàng thấp hơn đầu năm khoảng 0.76%."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "How credit room is shared, and what replaces it",
+       "blocks": [
+        "Đầu năm NHNN công bố định hướng cả hệ thống, rồi giao hạn mức cho từng ngân hàng theo xếp hạng. Năm 2026 dư nợ tăng thêm cho nhà ở xã hội, khu công nghiệp, khu chế xuất không tính vào room.",
+        "Room chặn **lượng**, bất kể giá. Nên \"lãi suất thấp\" chưa chắc là \"dễ vay\": phải hỏi ngân hàng ấy còn room không.",
+        "Công điện 128 (8/2025) yêu cầu thí điểm bỏ room từ 2026. Tới 25/12/2026 việc này chưa thực hiện. Khi bỏ, giới hạn chuyển sang vốn tự có và thanh khoản, và tín dụng sẽ phản ứng với lãi suất nhiều hơn."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Where the safety ratios bite",
+       "blocks": [
+        "[[LDR]] tối đa 85%: muốn cho vay thêm 85 đồng phải huy động thêm 100 đồng. Vốn ngắn hạn cho vay trung và dài hạn tối đa 30%. Chạm một trong hai, ngân hàng phải nâng lãi huy động kỳ hạn dài, dù NHNN không đổi gì ([R‑F06](#R-F06)).",
+        "Thông tư 50/2026 (hiệu lực 1/12/2026) đưa vào hai chuẩn Basel III là [[LCR]] và NSFR. Trần 85% giữ tới 1/10/2028; từ 1/1/2027 ngân hàng đăng ký sớm và đạt mức tối thiểu thì được nâng lên 95%; đạt cả hai chuẩn ở mức 100% thì không còn bị trần này.",
+        "Cho vay kinh doanh nhà đất chịu hệ số rủi ro cao hơn khi tính [[CAR]], nên mỗi đồng cho vay \"ăn\" nhiều vốn tự có hơn cho vay sản xuất.",
+        "Nợ xấu có thể bị che một thời gian: Thông tư 02/2023 cho cơ cấu nợ mà giữ nguyên nhóm tới 31/12/2024 ([R‑F07](#R-F07)). Tỷ lệ nợ xấu gộp của 28 ngân hàng niêm yết là 2.12% cuối tháng 9/2026, cuối năm 2025 là 1.88%."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "What the deposit caps mean for savers",
+       "blocks": [
+        "Tín hiệu thật nằm ở kỳ hạn 6 và 12 tháng. Ngày 21/12/2026, lãi 12 tháng của 33 ngân hàng trải từ 4.5% tới 7%/năm; bốn ngân hàng lớn niêm yết 5.4% tại quầy, gửi trực tuyến tới 6.8%.",
+        "Tiền gửi USD của cá nhân bị trần **0%/năm** (có từ cuối 2015; nay theo Quyết định 2410 năm 2024). Giữ USD chỉ có lời khi VND mất giá nhanh hơn lãi tiền gửi VND ([R‑C09](#R-C09))."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Analogy: running a waterworks",
+       "blocks": [
+        "Nhà máy nước có van giá (lãi điều hành), van lượng (room), bơm tay (thị trường mở), cửa xả ra biển có hàng rào mực nước (tỷ giá) và khoá an toàn (các tỷ lệ). Người vận hành ít khi chạm van giá.",
+        "Chỗ ví von không khớp: nước không đoán trước người vận hành. Ngân hàng và người dân thì có, nên một lời hứa cũng đổi được hành vi."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "a6-thuc-the",
+     "title": "Who controls what",
+     "toc": "Who controls what",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Ngân sách, thuế, giá xăng, đất đai và luật chơi chứng khoán nằm ngoài tay NHNN. Biết tin thuộc về ai thì biết nó phải đi qua cửa nào."
+      },
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "Outside Vietnam",
+         "text": "Fed, Trung Quốc, OPEC+, chính sách thương mại Mỹ. Phần lớn quyết định của họ không tính tới Việt Nam."
+        },
+        {
+         "title": "Policy makers in Vietnam",
+         "text": "Quốc hội, Chính phủ, NHNN, Bộ Tài chính, Bộ Công Thương, tỉnh."
+        },
+        {
+         "title": "Market players",
+         "text": "Ngân hàng, doanh nghiệp nhà nước, khối ngoại, nhà đầu tư cá nhân."
+        },
+        {
+         "title": "Four variables you can watch",
+         "text": "Lãi suất, tín dụng, tỷ giá, CPI. Giá tài sản chỉ thấy bốn biến này.",
+         "on": true
+        }
+       ]
+      },
+      "**2026 là ví dụ về nhiều người lái cùng lúc.** Quốc hội giao GDP tăng từ 10% và CPI khoảng 4.5%. Từ cuối tháng 2, xung đột quanh eo Hormuz đẩy dầu Brent lên khoảng 120 USD/thùng vào tháng 4: một cú sốc chi phí đẩy, kéo hai mục tiêu về hai hướng.",
+      "GDP 9 tháng tăng 9.01%. CPI bình quân 10 tháng lên 4.57%, rồi xuống 4.44% sau 11 tháng nhờ giá xăng giảm. Fed tăng lãi suất hai lần, tới 4.00–4.25% ngày 9/12. NHNN không đổi lãi điều hành, mà dùng thanh khoản và tỷ giá. Quốc hội giảm thuế xăng dầu.",
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Who",
+        "What they control",
+        "Which assets feel it",
+        "Where to look"
+       ],
+       "rows": [
+        [
+         "**Quốc hội**",
+         "Mục tiêu GDP, CPI; ngân sách; thuế; luật",
+         "Mọi thứ, qua lạm phát và tín dụng",
+         "Nghị quyết kỳ họp giữa năm và cuối năm"
+        ],
+        [
+         "**Chính phủ**",
+         "Giải ngân đầu tư công; giá điện, y tế, giáo dục; công điện chỉ đạo",
+         "Cổ phiếu xây dựng, vật liệu; CPI",
+         "Số giải ngân tháng"
+        ],
+        [
+         "**Bộ Tài chính**",
+         "Thuế; trái phiếu chính phủ; quản lý Uỷ ban Chứng khoán và Cục Thống kê",
+         "Lợi suất dài hạn",
+         "Kết quả đấu thầu trái phiếu"
+        ],
+        [
+         "**Uỷ ban Chứng khoán**",
+         "Ký quỹ ban đầu tối thiểu 50%, mã được cho vay, điều kiện cho nhà đầu tư ngoại",
+         "Thanh khoản, đòn bẩy, vốn ngoại",
+         "Thông tư, quyết định"
+        ],
+        [
+         "**Bộ Công Thương và Bộ Tài chính**",
+         "Giá xăng dầu mỗi kỳ, quỹ bình ổn",
+         "CPI, chi phí vận tải",
+         "moit.gov.vn"
+        ],
+        [
+         "**Tỉnh, thành phố**",
+         "Bảng giá đất, giao đất, duyệt dự án",
+         "Giá vốn và nguồn cung nhà",
+         "Quyết định bảng giá đất"
+        ],
+        [
+         "**Ngân hàng**",
+         "Chia room cho ai, lãi huy động, chuẩn cho vay",
+         "Nhà đất, cổ phiếu ngân hàng",
+         "Biểu lãi suất, báo cáo quý"
+        ],
+        [
+         "**Doanh nghiệp nhà nước**",
+         "Thời điểm tăng giá điện; vốn hoá lớn trên sàn",
+         "CPI, VN-Index",
+         "Quyết định giá điện"
+        ],
+        [
+         "**Khối ngoại**",
+         "Mua bán cổ phiếu, xây nhà máy",
+         "Cổ phiếu lớn, nguồn cung USD",
+         "Giao dịch mỗi phiên, số FDI tháng"
+        ],
+        [
+         "**Nhà đầu tư cá nhân**",
+         "Khoảng 80–85% giá trị giao dịch",
+         "Biên độ dao động",
+         "Dư nợ margin quý"
+        ],
+        [
+         "**Fed**",
+         "Lãi suất 4.00–4.25% (từ 9/12/2026)",
+         "USD/VND, khối ngoại, vàng",
+         "federalreserve.gov"
+        ],
+        [
+         "**Trung Quốc**",
+         "Tỷ giá CNY, giá nguyên liệu, kích thích",
+         "Chi phí nhập khẩu, xuất khẩu nông sản",
+         "PMI Trung Quốc, CNY"
+        ],
+        [
+         "**OPEC+**",
+         "Hạn ngạch dầu",
+         "Dầu, xăng, CPI",
+         "Giá Brent, thông cáo OPEC"
+        ],
+        [
+         "**Chính sách thương mại Mỹ**",
+         "Thuế quan, quy tắc xuất xứ",
+         "Đơn hàng xuất khẩu, FDI",
+         "Quyết định của Nhà Trắng, phán quyết toà"
+        ]
+       ],
+       "caption": "Tình trạng tới 25/12/2026."
+      },
+      {
+       "type": "details",
+       "summary": "National Assembly and Government: targets, taxes, budget",
+       "blocks": [
+        "**Mục tiêu.** 2026: GDP từ 10%, CPI khoảng 4.5% (Nghị quyết 244/2025). 2027 giữ nguyên hai mức ấy. Mục tiêu tăng trưởng đẩy NHNN về phía nới; mục tiêu lạm phát kéo ngược lại ([R‑A11](#R-A11)).",
+        "**Thuế.** VAT 8% hết hạn 31/12/2026, từ 1/1/2027 về 10%. Thuế xăng dầu được giảm tới hết 31/12/2026 (Nghị quyết 19/2026); mức cho đầu năm 2027 chưa chốt tính tới 25/12. Giảm thuế kéo CPI xuống ngay tháng áp dụng và đẩy lên đúng tháng hết hạn.",
+        "**Ngân sách.** Dự toán 2026 bội chi 605,800 tỷ đồng (4.2% GDP), ước thực hiện 4.1%. Dự toán 2027: **739,597 tỷ, 4.5% GDP** (Nghị quyết 48/2026). Nợ công cuối 2026 khoảng 33–34% GDP, trần 60%. Đầu tư công đi vào GDP nhanh nhất qua [số nhân](#a1-vong-tien). Nợ công hoạt động ra sao: [How Money Works](how-money-works.html#s3-2-4)."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Securities regulator and the FTSE upgrade",
+       "blocks": [
+        "Uỷ ban Chứng khoán đặt mức [[Margin call|ký quỹ]] ban đầu tối thiểu 50% và danh sách mã được cho vay. Siết margin là một trong số ít cách hạ nhiệt thị trường mà không đụng tới lãi suất.",
+        "Ba thay đổi mở đường cho [[Market upgrade|nâng hạng]]: tổ chức nước ngoài mua không cần đủ tiền trước (Thông tư 68/2024), hệ thống giao dịch KRX (5/2025), quy trình xử lý giao dịch lỗi. FTSE Russell xếp Việt Nam vào **Mới nổi thứ cấp từ 21/9/2026**, đưa vào rổ theo bốn đợt: 10% (9/2026), 20% (22/3/2027), 35% (6/2027), 35% (9/2027).",
+        "MSCI thì chưa: kỳ rà soát tháng 6/2026 vẫn không đưa Việt Nam vào danh sách theo dõi nâng hạng, vướng nhất là giới hạn sở hữu nước ngoài."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Petrol: who sets the price, and what cushions it",
+       "blocks": [
+        "Liên bộ công bố giá trần bán lẻ mỗi kỳ (thường thứ Năm), tính từ giá thành phẩm bình quân giữa hai kỳ cộng thuế và chi phí. Hai cái đệm: Quỹ bình ổn và thuế.",
+        "Ngày 11/3/2026 quỹ chi 4,000 đ mỗi lít xăng và 5,000 đ mỗi lít dầu diesel. Khi quỹ cạn và thuế hết chỗ giảm, giá bắt kịp thế giới một lần ([R‑B10](#R-B10)). Ngày 24/12/2026: E5 RON 92 giá 17,903 đ/lít, dầu Brent quanh 90 USD/thùng."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Land: law, price tables, and why a province can move house prices",
+       "blocks": [
+        "Luật Đất đai 2024 (hiệu lực 1/8/2024) bỏ khung giá của trung ương. Từ 1/1/2026 các tỉnh áp dụng **bảng giá đất** mới, căn cứ để tính tiền sử dụng đất, thuế, bồi thường. Bảng giá càng gần thị trường thì dự án mới càng đắt vốn.",
+        "Luật sửa đổi thông qua ngày 21/11/2026, hiệu lực 1/7/2027; cách tính bằng bảng giá nhân hệ số điều chỉnh áp dụng từ 1/1/2028.",
+        "Nhà đất vì thế có ba người lái: NHNN (tiền vay), tỉnh (giá đất, tốc độ duyệt), Quốc hội (luật)."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Fed, China, OPEC+, US tariffs: which door each one uses",
+       "blocks": [
+        "**Fed** tăng 0.25 điểm ngày 16/9 và 9/12/2026. Nó tới Việt Nam qua USD/VND và vốn ngoại, xem [ví dụ bảy bước](#chuoi-fed).",
+        "**Trung Quốc**: CNY yếu làm hàng nhập rẻ đi nhưng hàng xuất khẩu của Việt Nam kém cạnh tranh. Kênh này chạy riêng, không qua Fed.",
+        "**OPEC+ và Hormuz**: dầu tăng vì thiếu cung là cú sốc chi phí đẩy, loại Việt Nam chịu thiệt nhất ([R‑REG01](#R-REG01)).",
+        "**Thuế quan Mỹ**: ngày 20/2/2026 Toà án Tối cao Mỹ bác thuế đối ứng dựa trên luật IEEPA. Từ 24/7/2026 hàng Việt Nam chịu thêm 12.5% theo Mục 301. Hai cuộc điều tra Mục 301 nữa đang chạy, về dư thừa công suất và sở hữu trí tuệ (hạn 28/2/2027). Tuyên bố chung về hiệp định thương mại đối ứng ký ngày 14/12/2026, chưa có hiệu lực. Thuế quan đổi theo phán quyết và đàm phán, nên mô hình học từ quá khứ không đoán được ([R‑G04](#R-G04))."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-assets",
+   "title": "What moves each asset",
+   "desc": "Cổ phiếu, vàng, nhà đất, đô la, tiền gửi: thứ gì đẩy giá, và chỗ Việt Nam khác thế giới.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "a7-chungkhoan",
+     "title": "Stock prices have two parts",
+     "toc": "Stocks",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Giá cổ phiếu bằng lợi nhuận mỗi cổ phiếu nhân với số tiền thị trường chịu trả cho mỗi đồng lợi nhuận. Giá đổi thì một trong hai phải đổi."
+      },
+      {
+       "type": "formula",
+       "label": "Price of a share",
+       "tex": "P=\\text{EPS}\\times\\frac{P}{E}",
+       "legend": [
+        [
+         "EPS",
+         "lợi nhuận một năm chia cho số cổ phiếu: doanh nghiệp làm ra bao nhiêu"
+        ],
+        [
+         "P/E",
+         "giá chia cho EPS: thị trường chịu trả bao nhiêu cho mỗi đồng lợi nhuận"
+        ]
+       ],
+       "say": "Đúng theo định nghĩa, giống tiền chợ bằng số cân nhân giá mỗi cân."
+      },
+      "[[EPS]] đổi thì chuyện nằm ở lợi nhuận hiện tại. [[P/E]] đổi thì chuyện nằm ở mức lời người mua đòi hoặc ở kỳ vọng về tương lai, tức mẫu số của [phép chia ở trên](#a2-laisuat-thuc).",
+      {
+       "type": "viz",
+       "id": "viz-pe",
+       "label": "Interactive",
+       "title": "Profits up, price down",
+       "goal": "Giá ban đầu 60,000 đ, bằng 5,000 đ lợi nhuận nhân P/E 12. Tìm vùng doanh nghiệp lãi hơn mà cổ đông vẫn lỗ.",
+       "caption": "**Để ý:** diện tích hình chữ nhật là giá. Lợi nhuận +20% mà P/E −25% thì giá −10%. Hiện tượng này gọi là [[De-rating|de-rating]] ([R‑E03](#R-E03)).",
+       "texts": {
+        "label": "Hình chữ nhật: chiều ngang là EPS, chiều cao là P/E, diện tích là giá cổ phiếu.",
+        "derate": "Lãi tăng, giá vẫn giảm. Cú giảm nằm ở P/E: người mua đòi lời cao hơn hoặc bớt tin vào tương lai.",
+        "rerate": "Lãi giảm mà giá vẫn tăng: thị trường trả đắt hơn cho mỗi đồng lợi nhuận.",
+        "both-up": "Hai phần cùng tăng nên giá tăng nhanh hơn từng phần.",
+        "both-down": "Hai phần cùng giảm nên giá rơi nhanh hơn từng phần.",
+        "eps-win": "P/E co lại nhưng lợi nhuận tăng đủ bù, giá không giảm.",
+        "pe-win": "P/E nở ra nhưng không đủ bù phần lợi nhuận mất đi.",
+        "flat": "Chưa đổi gì: 5,000 × 12 = 60,000 đ."
+       }
+      },
+      "VN-Index năm 2026 cho thấy điều ấy: chỉ số giảm khoảng 11.8% tính tới 25/12 (từ 1,784.49 xuống 1,573.14 điểm), trong khi P/E đi từ khoảng 16 cuối 2025 xuống khoảng 10 cuối tháng 11/2026. P/E tụt mạnh hơn giá nghĩa là lợi nhuận đã tăng. Hai số P/E lấy từ hai nguồn, nên chỉ đọc chiều đi.",
+      {
+       "type": "h3",
+       "text": "Four things that make this market different",
+       "toc": "Local features"
+      },
+      {
+       "type": "details",
+       "summary": "1. Price bands spread a shock over several sessions",
+       "blocks": [
+        "Mỗi phiên giá chỉ được đổi trong [[Price band|biên độ]]: HoSE ±7%, UPCoM ±15%. Cổ phiếu niêm yết ở HNX chuyển sang HoSE từ 28/12/2026, nên biên độ ±10% của HNX không còn áp cho chúng.",
+        "Tin xấu đáng −25% ở HoSE cần bốn phiên giảm sàn mới tới nơi. Trong bốn phiên ấy, người muốn bán thường không bán được vì không ai mua ở giá sàn ([R‑H01](#R-H01)).",
+        {
+         "type": "viz",
+         "id": "viz-band",
+         "label": "Interactive",
+         "title": "How many limit-down days?",
+         "goal": "Chọn sàn giao dịch, kéo mức độ của tin xấu.",
+         "caption": "**Để ý:** hai đường kết thúc ở cùng một mức giá. Biên độ không cứu được đồng nào, nó chỉ kéo dài thời gian không bán được.",
+         "texts": {
+          "label": "Hai đường giá từ 100: đường liền có biên độ, đường đứt không có biên độ. Cả hai về cùng một mức."
+         }
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "2. Margin has a cliff",
+       "blocks": [
+        "[[Margin call|Margin]] là vay tiền công ty chứng khoán để mua thêm, lấy chính cổ phiếu làm thế chấp. Khác với nhà, giá cổ phiếu được tính lại mỗi ngày.",
+        "Khi phần vốn của bạn xuống dưới mức tối thiểu (thường quanh 30%), công ty chứng khoán bán để thu nợ, bất kể đắt rẻ. Việc bán làm giá xuống thêm, kéo tài khoản khác chạm mức ([R‑H02](#R-H02)).",
+        {
+         "type": "viz",
+         "id": "viz-margin",
+         "label": "Interactive",
+         "title": "Distance to a forced sale",
+         "goal": "Bạn có 100 triệu tiền của mình. Đổi số tiền vay và mức giá giảm.",
+         "caption": "**Để ý:** vay 100 triệu thì giá giảm 28.6% là bị bán. Vay 150 triệu thì chỉ cần 14.3%.",
+         "texts": {
+          "label": "Đường phần vốn của bạn theo mức giảm giá, cắt mức tối thiểu 30%.",
+          "none": "Không vay thì không ai bán ép được bạn, dù giá giảm bao nhiêu.",
+          "safe": "Còn cách mức tối thiểu khá xa.",
+          "near": "Sắp chạm mức tối thiểu: chỉ vài phiên xấu nữa là phải nộp thêm tiền.",
+          "sold": "Dưới 30%: phải nộp thêm tiền ngay, không thì bị bán.",
+          "debt": "Bán hết vẫn không đủ trả nợ: bạn mất sạch vốn và còn nợ thêm."
+         }
+        },
+        {
+         "type": "callout",
+         "kind": "warn",
+         "title": "Pitfall · \"My stock is good, so it is safe\"",
+         "blocks": [
+          "Mã đang lỗ không ai mua thì công ty chứng khoán bán **mã khác còn bán được** trong cùng tài khoản. Một cổ phiếu tốt có thể giảm sàn chỉ vì nằm chung tài khoản với một mã đang mất thanh khoản ([R‑H03](#R-H03))."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "3. VN-Index mostly tracks the biggest names",
+       "blocks": [
+        "VN-Index tính trọng số theo toàn bộ vốn hoá, nên vài mã đầu bảng quyết định con số trên tin tức. Chỉ số có thể tăng trong khi phần lớn mã giảm.",
+        "Muốn biết sức khoẻ chung thì nhìn [[Market breadth|độ rộng]]: số mã tăng so với số mã giảm ([R‑H04](#R-H04))."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "4. Mostly retail money, settled at T+2",
+       "blocks": [
+        "Cá nhân chiếm khoảng 80–85% giá trị giao dịch. Nhiều người đọc cùng một tin và phản ứng cùng lúc, nên giá hay đi quá cỡ của tin ([R‑H07](#R-H07)).",
+        "Mua hôm nay phải chờ khoảng hai ngày làm việc mới bán được ([[T+2]]), nên ít người sẵn sàng mua đi bán lại liên tục, sổ lệnh mỏng hơn ([R‑H05](#R-H05))."
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "chuoi-fed",
+       "text": "Worked example: a hawkish surprise from the Fed",
+       "toc": "Fed to portfolio"
+      },
+      "Giả sử Fed bất ngờ báo sẽ giữ lãi cao lâu hơn thị trường nghĩ. Tin ấy đi tới danh mục của bạn qua bảy bước.",
+      {
+       "type": "stepper",
+       "steps": [
+        {
+         "title": "1 · Minutes",
+         "text": "Lợi suất trái phiếu Mỹ tăng vì đây là **bất ngờ**. Lãi thực Mỹ cao hơn, USD thường mạnh lên. [R‑A04](#R-A04), [R‑C01](#R-C01)"
+        },
+        {
+         "title": "2 · Same day",
+         "text": "Vàng thế giới và cổ phiếu mới nổi thường giảm: giữ vàng tốn hơn, tài sản ngoài Mỹ kém hấp dẫn hơn. [R‑D01](#R-D01), [R‑C02](#R-C02)"
+        },
+        {
+         "title": "3 · Days to weeks",
+         "text": "Áp lực dồn lên USD/VND. NHNN chọn một trong ba: để VND trượt, bán dự trữ, hoặc hút VND để nâng lãi trong nước. [R‑C03](#R-C03)"
+        },
+        {
+         "title": "4 · If VND is drained",
+         "text": "Lãi liên ngân hàng tăng, tiền vay để mua cổ phiếu đắt lên, lực mua yếu đi."
+        },
+        {
+         "title": "5 · In parallel",
+         "text": "Khối ngoại bán ròng. Kênh dòng vốn phình to đúng lúc căng thẳng. Xem [loại cầu nối C](#s5-caunoi)."
+        },
+        {
+         "title": "6 · Two to four months later",
+         "text": "Nếu VND trượt thật, CPI Việt Nam nhích lên vì hàng nhập đắt hơn. [R‑C05](#R-C05)"
+        },
+        {
+         "title": "7 · If prices fall far enough",
+         "text": "Margin chạm ngưỡng, cú giảm tự nuôi nó. Mức giảm không còn liên quan tới cỡ của tin ban đầu. [R‑H02](#R-H02), [R‑H03](#R-H03)"
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip",
+       "blocks": [
+        "Không bước nào là \"Fed → cổ phiếu Việt Nam\". Mỗi mắt xích có độ trễ riêng và có thể bị chính sách chặn lại. Vì thế có lúc tin Fed làm VN-Index sập, có lúc không."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "a8-vang",
+     "title": "Gold: three markets, not one price",
+     "toc": "Gold",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Vàng không sinh ra dòng tiền. Nên giá của nó phụ thuộc vào thứ bạn mất khi giữ nó: lãi suất thực."
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"High inflation, so buy gold\"",
+       "blocks": [
+        "Năm 2022 lạm phát Mỹ lên khoảng 9%, cao nhất 40 năm, mà vàng gần như đi ngang. Fed tăng lãi nhanh hơn, lãi thực vọt lên, giữ vàng thành ra tốn kém.",
+        "Vàng thường đi ngược **lãi suất thực**, không đi cùng lạm phát ([R‑D01](#R-D01)). Lạm phát cao mà lãi bị giữ thấp mới là môi trường của vàng."
+       ]
+      },
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Negative real rates"
+          },
+          "Giữ tiền là chắc chắn mất sức mua, nên giữ vàng không mất gì. Lực này chạy hằng ngày."
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Loss of trust"
+          },
+          "Chiến tranh, cấm vận, ngân hàng trung ương các nước gom vàng. Lực này chạy theo đợt."
+         ]
+        }
+       ]
+      },
+      "Hai lực có lúc ngược nhau. Năm 2023–2025 lãi thực Mỹ dương mà vàng vẫn tăng mạnh, vì ngân hàng trung ương nhiều nước mua dự trữ. Năm 2026 Fed tăng lãi và vàng thế giới giảm 16.4% trong 11 tháng (Hội đồng Vàng Thế giới). Trong khủng hoảng hệ thống, vàng và USD còn có thể cùng tăng ([R‑D03](#R-D03)).",
+      {
+       "type": "h3",
+       "text": "World gold, plain rings, SJC bars",
+       "toc": "Three golds"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Type",
+        "What it is",
+        "What drives it",
+        "Tracks world price?"
+       ],
+       "rows": [
+        [
+         "**[[XAU]]**",
+         "Vàng thế giới, USD một ounce",
+         "Lãi thực Mỹ, niềm tin vào hệ thống",
+         "Là mốc so sánh"
+        ],
+        [
+         "**Vàng nhẫn 9999**",
+         "Vàng trơn, nhiều nơi làm được",
+         "Giá thế giới × tỷ giá, phí gia công, vàng nguyên liệu nhập được tới đâu",
+         "Có, khi nhập được"
+        ],
+        [
+         "**Vàng miếng SJC**",
+         "Thương hiệu nhà nước độc quyền tới 10/2025; nay phải xin phép để sản xuất",
+         "Như trên, cộng [[Monopoly rent|địa tô độc quyền]]",
+         "Lệch lâu dài"
+        ]
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-gold",
+       "label": "Interactive",
+       "title": "What are you paying on top of the world price?",
+       "goal": "Một lượng là 37.5 g, bằng 1.20565 ounce. Số điền sẵn của sáng 25/12/2026: vàng thế giới 3,641 USD, USD bán ra 26,150 đ, SJC 135.5 triệu, nhẫn PNJ 130.5 triệu. Thay bằng số của ngày bạn đọc.",
+       "caption": "**Để ý:** chỉ SJC vượt thì là chuyện thương hiệu. Cả hai cùng vượt thì cầu trong nước lớn hơn lượng vàng nhập được ([R‑D06](#R-D06)).",
+       "texts": {
+        "label": "Ba thanh giá một lượng vàng: thế giới quy đổi, vàng nhẫn, vàng miếng SJC; phần vượt giá thế giới tô màu khác.",
+        "both": "Cả hai cùng vượt giá thế giới: cầu trong nước lớn hơn lượng vàng nhập được, và cửa nhập đang hẹp.",
+        "sjc": "Chỉ SJC vượt: chuyện thương hiệu và độc quyền, đừng đọc thành tín hiệu kinh tế.",
+        "ring": "Chỉ nhẫn vượt: hiếm gặp, hãy kiểm lại số nhập vào.",
+        "none": "Cả hai sát giá thế giới: cửa nhập đang thông."
+       }
+      },
+      "Người mua còn trả một khoản nữa: chênh giữa giá mua vào và bán ra của tiệm. Sáng 25/12/2026 SJC mua 131.5, bán 135.5 triệu: mua xong bán lại ngay mất 4 triệu một lượng, khoảng 3%.",
+      {
+       "type": "h3",
+       "text": "Why the gap survives",
+       "toc": "Why the gap"
+      },
+      "[[Arbitrage]] kéo hai giá về gần nhau, với điều kiện hàng **di chuyển được**. Nghị định 24/2012 cho nhà nước độc quyền vàng miếng và quản việc nhập vàng nguyên liệu, tức chặn đường di chuyển ấy. Nhẫn làm từ chính thứ nguyên liệu bị hạn chế, nên khi cầu dồn sang nhẫn thì nhẫn cũng chênh.",
+      {
+       "type": "details",
+       "summary": "Timeline since 2024, and a prediction you can test",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**4/2024 – 6/2024:** NHNN đấu thầu vàng miếng, rồi bán thẳng qua bốn ngân hàng nhà nước và SJC. Chênh co lại trong lúc còn bán, sau đó giãn ra: đỉnh 22 triệu một lượng ngày 4/11/2025.",
+          "**10/10/2025:** Nghị định 232/2025 bỏ độc quyền sản xuất vàng miếng và nhập nguyên liệu, chuyển sang cấp phép; doanh nghiệp cần vốn từ 1,000 tỷ đồng.",
+          "**16/10/2026:** Nghị định 390/2026 hạ ngưỡng phải thanh toán không dùng tiền mặt từ 20 triệu xuống 5 triệu đồng một ngày.",
+          "**25/12/2026:** chưa thấy công bố giấy phép sản xuất hay hạn mức nhập nào. SJC cao hơn thế giới 20.7 triệu, tức 18.0%."
+         ]
+        },
+        "**Dự đoán kiểm được:** nếu rào cản nhập thật sự nới, chênh lệch phải co về chi phí nhập cộng chi phí giao dịch ([R‑D07](#R-D07)). Lâu mà không co thì kết luận là rào cản chưa nới, đừng kết luận \"thị trường vô lý\".",
+        "Còn một lực trong nước: khi lãi tiết kiệm thấp hơn lạm phát, hộ gia đình chuyển tiền sang vàng dù giá thế giới đứng yên ([R‑D08](#R-D08))."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "a9-taisan",
+     "title": "Housing, dollars, oil and deposits",
+     "toc": "Other assets",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Mỗi tài sản trả bạn bằng hai thứ: tiền nhận trong lúc giữ và thay đổi giá lúc bán. Tiền nhận càng mỏng, bạn càng phải trông vào giá tăng."
+      },
+      {
+       "type": "h3",
+       "text": "Five shocks, six assets",
+       "toc": "Shock table"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "sticky-col"
+       ],
+       "head": [
+        "Shock",
+        "VND deposit",
+        "Bonds",
+        "VN stocks",
+        "Housing",
+        "Gold in VN",
+        "Holding USD"
+       ],
+       "rows": [
+        [
+         "**Lãi thực VN tăng**",
+         "↑",
+         "↓",
+         "↓ P/E co",
+         "↓ chậm 12–24 tháng",
+         "↓",
+         "↓"
+        ],
+        [
+         "**VND mất giá mạnh**",
+         "↓ tính bằng USD",
+         "~",
+         "↓ khối ngoại bán",
+         "~",
+         "↑",
+         "↑"
+        ],
+        [
+         "**Room tín dụng nới**",
+         "~",
+         "~",
+         "↑",
+         "↑↑",
+         "~",
+         "~"
+        ],
+        [
+         "**Dầu tăng vì thiếu cung**",
+         "↓ lãi thực mỏng đi",
+         "↓",
+         "↓ trừ nhóm dầu khí",
+         "~",
+         "↑ nếu lãi thực giảm",
+         "↑"
+        ],
+        [
+         "**Cửa nhập vàng mở**",
+         "~",
+         "~",
+         "~",
+         "~",
+         "↓↓ chênh co",
+         "~"
+        ]
+       ],
+       "caption": "Chiều hay gặp, không phải luật; dấu ~ là không rõ. Chắc hơn cả là dòng đầu (mẫu số của phép định giá) và dòng cuối (arbitrage)."
+      },
+      {
+       "type": "h3",
+       "text": "Housing: thin rent, so credit drives the price",
+       "toc": "Housing"
+      },
+      "Quý III/2026, lợi suất cho thuê căn hộ khoảng **3.4%** mỗi năm ở TP.HCM cũ, **2.4%** ở Hà Nội, 4.5% ở Đà Nẵng (Batdongsan.com.vn). Mỗi hãng đo một khác, nên hãy đọc như một vùng 2–4.5%. Tiết kiệm 12 tháng trả khoảng 6.5%, vay mua nhà 9–12% trong thời gian ưu đãi, 12–16% khi thả nổi.",
+      "Vậy mua nhà bằng tiền vay để cho thuê thì mỗi năm phải bù tiền, và cả khoản đầu tư trông vào giá nhà tăng.",
+      {
+       "type": "viz",
+       "id": "viz-house",
+       "label": "Interactive",
+       "title": "How fast must the price rise?",
+       "goal": "Căn 5 tỷ, thuê 12 triệu mỗi tháng, vay một nửa ở 11%, tiền gửi 6.5%. Kéo phần vay và sửa số theo căn nhà của bạn.",
+       "caption": "**Để ý:** vay càng nhiều, mức hoà vốn càng cao, vì lãi vay cao hơn lãi gửi. Chưa tính thuế, môi giới, sửa chữa, tháng trống khách, nên mức thật còn cao hơn ([R‑F08](#R-F08)).",
+       "texts": {
+        "label": "Ba thanh theo phần trăm giá nhà: chi phí vốn, tiền thuê trả được, phần giá nhà phải bù.",
+        "row-cost": "Chi phí vốn: lãi vay + lãi gửi bỏ lỡ",
+        "row-rent": "Tiền thuê trả được",
+        "row-gap": "Giá nhà phải bù",
+        "need": "Giá tăng chậm hơn mức này thì gửi tiết kiệm lời hơn.",
+        "free": "Tiền thuê đủ trả chi phí vốn: không cần giá tăng vẫn hoà."
+       }
+      },
+      {
+       "type": "details",
+       "summary": "The break-even formula, and why credit rules this market",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Break-even price growth",
+         "tex": "g^{*}=L\\,i+(1-L)\\,d-y",
+         "legend": [
+          [
+           "$L$",
+           "phần vay trên giá nhà"
+          ],
+          [
+           "$i$",
+           "lãi vay"
+          ],
+          [
+           "$d$",
+           "lãi tiền gửi bỏ lỡ"
+          ],
+          [
+           "$y$",
+           "lợi suất cho thuê"
+          ]
+         ],
+         "say": "Chi phí vốn bình quân trừ đi tiền thuê."
+        },
+        "Với số điền sẵn: 0.5 × 11 + 0.5 × 6.5 − 2.88 = 5.9% mỗi năm. Tiền thuê 144 triệu, lãi vay 275 triệu, mỗi năm bù 131 triệu.",
+        "Người mua bằng vay sống nhờ người mua sau, tức nhờ tiền vay mới chảy vào. Tín dụng nới thì giá tăng, tài sản thế chấp tăng, ngân hàng cho vay thêm; siết thì ngược lại ([R‑F03](#R-F03)). Nguồn cung thì chậm vì giấy tờ. Hai thứ ấy cộng với tiền thuê mỏng làm phần lớn giá là kỳ vọng ([R‑F09](#R-F09)).",
+        "Nhà để ở thì so khác: tiền thuê một căn tương tự với chi phí vốn của căn mua. Chu kỳ nhà đất từng bước: [How Money Works](how-money-works.html#s4-3-1)."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "Dollars, oil, deposits",
+       "toc": "The rest"
+      },
+      {
+       "type": "details",
+       "summary": "USD: it only wins if the dong falls faster than the deposit rate",
+       "blocks": [
+        "Gửi USD ở ngân hàng Việt Nam lãi 0%. Tiền gửi VND lãi 6.5% thì VND phải mất giá hơn 6.5% một năm, giữ USD mới có lời ([R‑C09](#R-C09)). Năm 2026 thì ngược lại: tới 23/12 USD rẻ hơn đầu năm khoảng 0.76%.",
+        "Mua USD ở ngân hàng cần mục đích hợp lệ như du học, chữa bệnh. Mua bán ở nơi không được phép là vi phạm hành chính.",
+        "Hai dấu hiệu VND chịu áp lực thật: giá ngân hàng sát trần, và giá tự do vượt xa giá ngân hàng ([R‑C07](#R-C07)). Ngày 25/12/2026 cả hai đều thoải: còn 3.2% tới trần, giá tự do 26,290 đ, chỉ cao hơn 0.5%."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Oil: three roads into a Vietnamese wallet",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Xăng.** Giá bán lẻ đi theo giá thế giới mỗi kỳ, bớt nhờ quỹ bình ổn và thuế. Tăng 10% thì CPI thêm khoảng 0.4 điểm % ([R‑B03](#R-B03)).",
+          "**Đầu vào.** Vận tải, phân bón, nhựa: vào giá hàng sau vài tháng.",
+          "**Tỷ giá.** Nhập xăng dầu đắt hơn thì cần nhiều USD hơn."
+         ]
+        },
+        "Tháng 11/2026 là chiều ngược lại: giá xăng giảm hơn 21% kéo CPI cả tháng xuống 1.41%."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Deposits and bonds: how safe, and what an extra-high yield means",
+       "blocks": [
+        "**Bảo hiểm tiền gửi** trả tối đa **350 triệu đồng** (gốc và lãi) cho một người tại một ngân hàng, từ 13/7/2026 (Thông tư 05/2026; trước đó 125 triệu). Nhiều tiền hơn thì chia ra vài ngân hàng.",
+        "**Trái phiếu** trả lãi cố định nên giá đi ngược lãi suất. Kiến thức nền: [How Money Works](how-money-works.html#s2-2-2).",
+        "Một khoản trả cao hơn mặt bằng vài điểm % là đang trả bạn để chịu rủi ro ([R‑F10](#R-F10)). Nhiều người mua trái phiếu doanh nghiệp nhà đất năm 2022 đã mất tiền vì bỏ qua điều này."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-decide",
+   "title": "Making a decision",
+   "desc": "Chi phí, cách chia tiền, và bốn câu hỏi khi đang cầm tiền mặt.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "a10-chiphi",
+     "title": "What a round trip costs",
+     "toc": "Costs and taxes",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Lời là chuyện có thể xảy ra, chi phí là chuyện chắc chắn. Giữ càng ngắn, chi phí ăn càng nhiều."
+      },
+      "Có ba loại: **chênh giá mua bán**, **phí** và **thuế**. Phần lớn trả một lần mỗi vòng, nên chia được cho số năm giữ. Phí quản lý quỹ thì trừ đều mỗi năm.",
+      {
+       "type": "viz",
+       "id": "viz-cost",
+       "label": "Interactive",
+       "title": "Cost per year, by holding time",
+       "goal": "Kéo thời gian giữ. Chênh mua bán của sáng 25/12/2026; phí môi giới giả định 0.15% mỗi chiều.",
+       "caption": "**Để ý:** phần trả một lần tụt nhanh khi giữ lâu. Phí quỹ không tụt, nên giữ càng lâu nó càng đáng kể ([R‑I07](#R-I07)). Quỹ mở lấy biểu phí của VESAF, một quỹ cổ phiếu lớn: phí bán 2% dưới 1 năm, 1.5% dưới 2 năm (biểu 9/2025), 0% từ 2 năm (tài liệu quỹ 7/2026). Nhà chưa tính công chứng, môi giới.",
+       "texts": {
+        "label": "Tám thanh chi phí mỗi năm của tám tài sản, tính theo thời gian giữ."
+       }
+      },
+      {
+       "type": "h3",
+       "text": "Taxes since 1 July 2026",
+       "toc": "Taxes"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Asset",
+        "Tax and fees",
+        "Charged on",
+        "Legal basis"
+       ],
+       "rows": [
+        [
+         "**Cổ phiếu, ETF**",
+         "Thuế 0.1% khi bán, kể cả khi lỗ; phí môi giới mỗi chiều; cổ tức tiền mặt 5%",
+         "Giá bán; tiền cổ tức",
+         "Luật 109/2025, Nghị định 253/2026"
+        ],
+        [
+         "**Quỹ mở**",
+         "Thuế 0.1% khi bán, **miễn** nếu giữ từ 2 năm; phí bán; phí quản lý trừ hằng ngày",
+         "Giá trị bán; tài sản quỹ",
+         "Luật 109/2025; bản cáo bạch"
+        ],
+        [
+         "**Nhà, đất**",
+         "Người bán: thuế 2%, miễn nếu là nhà, đất duy nhất. Người mua: trước bạ 0.5%. Thêm công chứng, môi giới",
+         "Giá chuyển nhượng",
+         "Luật 109/2025; Nghị định 10/2022"
+        ],
+        [
+         "**Cho thuê nhà**",
+         "Doanh thu từ 1 tỷ đồng/năm trở xuống không phải nộp thuế (từ 1/1/2026), vẫn phải thông báo doanh thu",
+         "Doanh thu năm",
+         "Nghị định 68/2026, sửa bởi 141/2026"
+        ],
+        [
+         "**Vàng**",
+         "Chênh mua bán của tiệm. Thuế 0.1% với vàng miếng có trong luật, tới 25/12/2026 chưa thu",
+         "Giá bán ra",
+         "Luật 109/2025"
+        ],
+        [
+         "**USD**",
+         "Chênh mua bán của ngân hàng",
+         "Giá bán ra",
+         "Biểu tỷ giá"
+        ],
+        [
+         "**Tiền gửi**",
+         "Lãi được miễn thuế; rút trước hạn chỉ được lãi không kỳ hạn",
+         "Phần rút",
+         "Luật 109/2025; Thông tư 04/2022"
+        ]
+       ],
+       "caption": "Theo văn bản có hiệu lực tới 25/12/2026. Trước khi giao dịch lớn, hãy đọc lại văn bản gốc."
+      },
+      "**Rút tiết kiệm trước hạn đắt cỡ nào?** Gửi 100 triệu kỳ 12 tháng lãi 6.5%, phải rút sau 6 tháng, chỉ được lãi không kỳ hạn 0.1%: nhận 0.05 triệu tiền lãi. Gửi ngay từ đầu kỳ dưới 6 tháng ở mức trần 4.75% thì nửa năm được khoảng 2.375 triệu. Nên gửi kỳ hạn khớp ngày cần và chia nhiều sổ ([R‑I08](#R-I08)).",
+      {
+       "type": "details",
+       "summary": "1.75% a year sounds small. After ten years it is not",
+       "blocks": [
+        "Phí $f$ trừ mỗi năm thì sau $n$ năm còn $(1-f)^n$. Với 1.75%: $0.9825^{10}\\approx 0.838$, mất **16.2%**. Với 0.8% của quỹ ETF VN30: mất 7.7% (tỷ lệ chi phí theo tờ thông tin 7/2024).",
+        "Quỹ chủ động phải thắng chỉ số ít nhất phần chênh ấy mỗi năm thì người giữ mới hoà."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "a11-chiatien",
+     "title": "Splitting money across assets",
+     "toc": "Asset mix",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Không có tỷ lệ đúng cho mọi người. Tỷ lệ đi theo ba điều của bạn: tiền để làm gì, khi nào cần, và một năm xấu chịu mất được bao nhiêu."
+      },
+      "Phần chung cho mọi người là một phép tính: hai tài sản không lên xuống cùng nhịp thì gộp lại dao động ít hơn trung bình của hai cái ([R‑I09](#R-I09)).",
+      {
+       "type": "viz",
+       "id": "viz-div",
+       "label": "Interactive",
+       "title": "Mixing two bumpy assets",
+       "goal": "Trộn cổ phiếu với vàng. Kéo phần vàng, rồi đổi tương quan từ −1 tới 1.",
+       "caption": "**Để ý:** ở 30% vàng và ρ = 0, phần rủi ro dao động 13.1% thay vì 16.8%. Kéo ρ lên 1 thì lợi ích biến mất. Khi khủng hoảng, ρ hay tăng đúng lúc bạn cần nó thấp. Dao động 17.6% là số đo của quỹ ETF VN30 giai đoạn 10/2014–7/2024; 15% của vàng và ρ = 0 là giả định.",
+       "texts": {
+        "label": "Đường dao động của danh mục theo phần vàng, so với đường thẳng nối hai tài sản."
+       }
+      },
+      {
+       "type": "details",
+       "summary": "The formula, and why more tickers stop helping",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Two-asset volatility",
+         "tex": "\\sigma_p=\\sqrt{(1-w)^2\\sigma_c^2+w^2\\sigma_v^2+2w(1-w)\\rho\\,\\sigma_c\\sigma_v}",
+         "legend": [
+          [
+           "$w$",
+           "phần vàng"
+          ],
+          [
+           "$\\sigma_c,\\ \\sigma_v$",
+           "độ dao động một năm của cổ phiếu, của vàng"
+          ],
+          [
+           "$\\rho$",
+           "tương quan, từ −1 tới 1"
+          ]
+         ]
+        },
+        "Chia đều cho $N$ mã, mỗi mã dao động 30%, tương quan bình quân 0.35:",
+        {
+         "type": "chart",
+         "chart": "bar",
+         "title": "Volatility by number of stocks",
+         "unit": "%",
+         "highlight": "Floor",
+         "columns": [
+          "Stocks",
+          "Volatility"
+         ],
+         "rows": [
+          [
+           "1",
+           "30.0"
+          ],
+          [
+           "5",
+           "20.8"
+          ],
+          [
+           "10",
+           "19.3"
+          ],
+          [
+           "30",
+           "18.3"
+          ],
+          [
+           "Floor",
+           "17.7"
+          ]
+         ],
+         "caption": "Số giả định: σ = 30%, ρ = 0.35. Từ 10 lên 30 mã chỉ bớt 1 điểm. Sàn 17.7% là phần cả thị trường cùng chịu ([R‑I10](#R-I10))."
+        },
+        "Bản nhiều tài sản của ý này: [đường biên hiệu quả](how-money-works.html#s4-4-4)."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "How much in stocks?",
+       "toc": "Stock limit"
+      },
+      "Bắt đầu từ mức lỗ chịu được, đừng bắt đầu từ mức lời mong muốn. Năm 2022 VN-Index giảm **32.8%**. Bạn có 500 triệu và chỉ chịu mất 40 triệu trong một năm xấu thì cổ phiếu tối đa là 40 ÷ 0.328 = **122 triệu** ([R‑I11](#R-I11)). Tiền cần trong hai năm tới thì không tính vào phần này.",
+      "Số 32.8% lấy từ quá khứ, năm xấu tiếp theo có thể sâu hơn. Người chịu mất 100 triệu trên 300 triệu thì giữ được toàn cổ phiếu; người chịu mất 30 triệu thì chỉ khoảng 91 triệu. Cả hai đều đúng với người của nó.",
+      {
+       "type": "h3",
+       "text": "Funds instead of picking stocks",
+       "toc": "Funds"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "sticky-col"
+       ],
+       "head": [
+        "",
+        "ETF",
+        "Open-ended fund"
+       ],
+       "rows": [
+        [
+         "**Mua ở đâu**",
+         "Trên sàn, trong phiên",
+         "Qua công ty quản lý quỹ, theo kỳ"
+        ],
+        [
+         "**Giá**",
+         "Giá khớp lệnh, có thể lệch giá trị tài sản",
+         "Đúng giá trị tài sản của kỳ"
+        ],
+        [
+         "**Danh mục**",
+         "Bám một chỉ số",
+         "Thường do người quản lý chọn"
+        ],
+        [
+         "**Phí ví dụ**",
+         "E1VFVN30: 0.65%/năm, tổng chi phí khoảng 0.8% (7/2024)",
+         "VESAF: 1.75%/năm cộng phí bán"
+        ],
+        [
+         "**Thuế khi bán**",
+         "0.1%",
+         "0.1%, miễn nếu giữ từ 2 năm"
+        ]
+       ],
+       "caption": "[[ETF]] bỏ được rủi ro của từng doanh nghiệp, không bỏ được một năm như 2022."
+      },
+      {
+       "type": "details",
+       "summary": "Is one VN30 fund diversified enough?",
+       "blocks": [
+        "Chưa. Cuối 2025, tài chính chiếm 37.9% và nhà đất 27.2% vốn hoá VN-Index, hai ngành cùng nhạy với tín dụng (báo cáo năm của quỹ ETF VN30 SSIAM). Mọi quỹ cổ phiếu trong nước còn chịu chung một tỷ giá, một NHNN, một dòng vốn ngoại.",
+        "Muốn bớt phần chung thì thêm **loại tài sản khác**, đừng thêm quỹ cổ phiếu thứ hai. Kiến thức chung về quỹ: [How Money Works](how-money-works.html#s2-4-5)."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "Rebalancing",
+       "toc": "Rebalancing"
+      },
+      "Đầu năm 60 triệu cổ phiếu, 40 triệu tiền gửi. Cổ phiếu tăng 30%, tiền gửi 6.5%: thành 78 và 42.6. Cổ phiếu chiếm **64.7%**, dù bạn không mua thêm gì. [[Rebalancing|Tái cân bằng]] là bán 5.6 triệu cổ phiếu để về lại 72.4 và 48.2 ([R‑I12](#R-I12)).",
+      {
+       "type": "chart",
+       "chart": "bar",
+       "title": "A 60/40 split drifts on its own",
+       "unit": "triệu",
+       "stacked": true,
+       "horizontal": true,
+       "columns": [
+        "Moment",
+        "Stocks",
+        "Deposit"
+       ],
+       "rows": [
+        [
+         "Start of year",
+         "60.0",
+         "40.0"
+        ],
+        [
+         "End of year",
+         "78.0",
+         "42.6"
+        ],
+        [
+         "After rebalancing",
+         "72.4",
+         "48.2"
+        ]
+       ],
+       "caption": "Tổng 100 triệu thành 120.6 triệu. Làm mỗi năm một lần, hoặc khi lệch quá 5 điểm; làm dày hơn thì tốn phí. Tiện nhất là dùng tiền mới nạp vào để kéo tỷ trọng về.",
+       "style": "--k-reserve: 330px"
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "a12-hanhdong",
+     "title": "Cash in hand: four questions",
+     "toc": "Decide",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Để tiền trong tiết kiệm cũng là một khoản đầu tư, có lãi thực của riêng nó. Mọi thứ khác phải thắng được nó thì mới đáng đổi."
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Note",
+       "blocks": [
+        "Phần này là khung suy nghĩ để tập tính, không phải lời khuyên đầu tư. Các ngưỡng do bạn đặt. Tín hiệu định giá đúng trung bình trên nhiều năm và sai thường xuyên trong từng năm."
+       ]
+      },
+      "Hỏi theo thứ tự. Chưa qua câu trên thì chưa sang câu dưới.",
+      {
+       "type": "stepper",
+       "steps": [
+        {
+         "title": "1 · When will I need it?",
+         "blocks": [
+          "Tiền cần trong hai năm (học phí, đặt cọc nhà, quỹ dự phòng) thì gửi tiết kiệm khớp ngày cần, dừng ở đây ([R‑I01](#R-I01)).",
+          "Đang nợ lãi cao thì trả nợ trước: lời chắc chắn, đúng bằng lãi của khoản nợ."
+         ]
+        },
+        {
+         "title": "2 · Where is the economy?",
+         "blocks": [
+          "So số liệu với **kỳ vọng**, theo [bốn ô](#s4-chedo).",
+          "Cuối 2026: GDP 9 tháng 9.01%, dưới mục tiêu 10%; CPI bình quân 4.44%, sát mục tiêu 4.5%; Fed đang tăng lãi. Không ô nào cho cổ phiếu lợi thế rõ."
+         ]
+        },
+        {
+         "title": "3 · What does each option pay versus a deposit?",
+         "blocks": [
+          "So từng thứ với lãi thực của tiền gửi ([R‑I02](#R-I02)). Dùng bảng ngay dưới."
+         ]
+        },
+        {
+         "title": "4 · How much can I lose and stay in?",
+         "blocks": [
+          "Lấy số tiền chịu mất chia cho 0.328 ra phần cổ phiếu tối đa ([R‑I11](#R-I11)). Khoản lớn thì chia đợt theo lịch.",
+          "Cỡ tiền thường quan trọng hơn đoán đúng hướng ([R‑M08](#R-M08))."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-sig",
+       "label": "Interactive",
+       "title": "Five comparisons with a deposit",
+       "goal": "Số điền sẵn lấy tới 25/12/2026. Sửa ô nào, bảng tính lại ngay.",
+       "caption": "**Để ý:** đổi P/E từ 10.3 thành 9.8 là dòng cổ phiếu đổi kết luận, mà các hãng công bố P/E từ 9.1 tới 11 cho cùng thời gian. Đừng tin một ngưỡng quá sát. Bảng cho biết đắt hay rẻ ở tầm vài năm, không cho biết tháng tới.",
+       "texts": {
+        "label": "Bảng năm phép so với tiền gửi",
+        "h-name": "Compare",
+        "h-num": "Now",
+        "gross": "; trước phí {x}",
+        "room": "; còn {x} tới trần",
+        "wait": "Chờ bằng tiền gửi",
+        "stock": "Phần bù cổ phiếu, sau phí",
+        "house": "Nhà cho thuê, vay toàn bộ",
+        "gold": "SJC so với thế giới",
+        "usd": "USD tự do so với ngân hàng",
+        "wait-paid": "Chờ được trả công",
+        "wait-lose": "Chờ là mất sức mua",
+        "wait-flat": "Chờ thì hoà",
+        "stock-cheap": "Rẻ so với mức đòi",
+        "stock-dear": "Đắt so với mức đòi",
+        "stock-fair": "Ngang mức đòi",
+        "house-need": "Giá phải tăng chừng này mới hoà",
+        "house-free": "Không cần giá tăng",
+        "gold-dear": "Trả thêm; mất nếu cửa nhập mở",
+        "gold-near": "Sát giá thế giới",
+        "usd-tight": "Áp lực tỷ giá lớn",
+        "usd-calm": "Áp lực tỷ giá thấp"
+       }
+      },
+      {
+       "type": "details",
+       "summary": "How each line is computed",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Chờ**: lãi gửi trừ lạm phát. 6.5 − 4.44 = +2.1%.",
+          "**Cổ phiếu**: 100 ÷ P/E trừ lãi thực. 100 ÷ 10.3 = 9.7%, trừ 2.1 còn +7.6%. Trừ phí (0.4% một vòng chia ba năm, cộng 0.8% mỗi năm) còn +6.7%, ngang mức đòi 6%.",
+          "**Nhà**: lãi vay trừ lợi suất thuê, cộng 2.5% thuế phí chia số năm giữ. 11 − 3.4 + 0.8 = 8.4% mỗi năm.",
+          "**Vàng**: 135.5 ÷ 114.8 − 1 = +18.0%.",
+          "**USD**: 26,290 ÷ 26,150 − 1 = +0.5%; trần 26,986 còn cách 3.2%."
+         ]
+        },
+        "Vì sao trừ lãi **thực** mà không trừ lãi danh nghĩa? Lợi nhuận doanh nghiệp lớn lên cùng giá cả, nên 1/(P/E) gần với một lợi suất thực. So nó với 6.5% thì hoá ra so hai loại số khác nhau.",
+        "Giới hạn: năm lợi nhuận đỉnh thì P/E trông rẻ giả ([R‑I03](#R-I03)), và vài mã rất lớn kéo lệch P/E chung."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "The weakest cell: expected inflation",
+       "blocks": [
+        "Lãi thực đổi theo con số lạm phát bạn chọn. Tiền gửi 6.5% cho ra:",
+        {
+         "type": "chart",
+         "chart": "bar",
+         "title": "Real return on the same 6.5% deposit",
+         "unit": "%",
+         "columns": [
+          "Inflation used",
+          "Real rate"
+         ],
+         "rows": [
+          [
+           "Target, 4.5%",
+           "2.0"
+          ],
+          [
+           "Jan–Nov, 4.44%",
+           "2.06"
+          ],
+          [
+           "Nov only, 3.14%",
+           "3.36"
+          ]
+         ],
+         "caption": "CPI bình quân 11 tháng và CPI tháng 11/2026 so cùng kỳ: Cục Thống kê. Cả ba là số đã qua hoặc mục tiêu, không phải kỳ vọng ([R‑I13](#R-I13))."
+        },
+        "Việt Nam chưa có trái phiếu gắn chỉ số lạm phát, nên không đọc được kỳ vọng từ giá như [[Breakeven|breakeven]] ở Mỹ. Lợi suất trái phiếu chính phủ 10 năm cũng không thay được: 4.33% (đấu thầu 16/12/2026), thấp hơn cả tiền gửi, vì ngân hàng và bảo hiểm mua nó để đủ tỷ lệ an toàn chứ không vì lãi.",
+        "Cách dùng: điền một số thấp rồi một số cao. Kết luận nào chỉ đúng ở một đầu thì chưa phải kết luận."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "When holding cash is right",
+       "toc": "Hold cash"
+      },
+      "Khi ba điều cùng đúng: lãi thực tiền gửi **dương**; mọi phép so đều nói **đắt**; và bạn **chưa giải thích được** vì sao tài sản kia sẽ tăng, ngoài tin đồn hay biểu đồ. Ngược lại, khi lãi thực âm thì mỗi tháng chờ là mất một phần sức mua.",
+      {
+       "type": "h3",
+       "text": "Buying in instalments",
+       "toc": "Instalments"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Four equal purchases at",
+        "Average cost",
+        "Final price",
+        "All in at 100",
+        "Instalments"
+       ],
+       "rows": [
+        [
+         "100 · 90 · 80 · 90 (xuống rồi lên)",
+         "89.4",
+         "100",
+         "0%",
+         "**+11.8%**"
+        ],
+        [
+         "100 · 105 · 110 · 115 (lên đều)",
+         "107.2",
+         "115",
+         "**+15.0%**",
+         "+7.3%"
+        ]
+       ],
+       "num": [
+        1,
+        2,
+        3,
+        4
+       ],
+       "caption": "Giá vốn là trung bình điều hoà ([R‑I05](#R-I05)). Giá lên đều thì mua một lần thắng: [[Dollar-cost averaging|chia đợt]] là trả một phần lời để khỏi mua trọn ở đỉnh."
+      },
+      {
+       "type": "h3",
+       "id": "vi-du-500",
+       "text": "Worked example: 500 million, 150 of it needed next year",
+       "toc": "Worked example"
+      },
+      "Người này đã có quỹ dự phòng, không nợ lãi cao, phần còn lại để ít nhất ba năm.",
+      {
+       "type": "stepper",
+       "steps": [
+        {
+         "title": "1 · Date",
+         "text": "150 triệu dùng đặt cọc nhà sau 12 tháng: gửi kỳ 12 tháng ở 6.5%, nhận 9.75 triệu tiền lãi. Còn 350 triệu dài hạn."
+        },
+        {
+         "title": "2 · Economy",
+         "text": "Không có gió thuận rõ. Câu ba quyết định."
+        },
+        {
+         "title": "3 · Comparisons",
+         "text": "Tiền gửi: được trả công +2.1%. Cổ phiếu: sau phí +6.7%, ngang mức đòi. Nhà: giá phải tăng 8.4% mỗi năm, và 350 triệu không đủ mua. SJC: đắt hơn thế giới 18%. USD: lãi 0%, áp lực thấp. Còn lại tiền gửi và cổ phiếu."
+        },
+        {
+         "title": "4 · Size",
+         "text": "Chịu mất tối đa 40 triệu một năm: cổ phiếu tối đa 40 ÷ 0.328 = 122 triệu. Chọn 120 triệu qua quỹ ETF, bốn đợt 30 triệu. Năm như 2022 mất 39.3 triệu. 230 triệu còn lại gửi ở ngân hàng khác, để mỗi nơi dưới 350 triệu."
+        }
+       ]
+      },
+      {
+       "type": "chart",
+       "chart": "donut",
+       "title": "The resulting plan",
+       "unit": "triệu",
+       "highlight": "Stock ETF",
+       "columns": [
+        "Part",
+        "Amount"
+       ],
+       "rows": [
+        [
+         "Deposit for next year",
+         150
+        ],
+        [
+         "Long-term deposit",
+         230
+        ],
+        [
+         "Stock ETF",
+         120
+        ]
+       ],
+       "caption": "Phí của phần cổ phiếu khoảng 1.1 triệu mỗi năm nếu giữ ba năm."
+      },
+      {
+       "type": "details",
+       "summary": "What would change this answer",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**P/E trên 12.5**: cổ phiếu thành đắt so với mức đòi, dừng các đợt chưa mua. **Dưới 10.0**: thành rẻ, nhưng trần 122 triệu vẫn giữ, vì nó do mức lỗ chịu được đặt ra.",
+          "**Lạm phát kỳ vọng trên 6.5%**: chờ thành lỗ, phải xem lại 230 triệu tiền gửi.",
+          "**Chênh vàng dưới 3%**: vàng lại là cách đa dạng hoá không phải trả thêm.",
+          "**USD tự do cao hơn ngân hàng 2%, hoặc còn dưới 1% tới trần**: áp lực tỷ giá thật."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Pitfall · \"I understand the mechanism, so I can act on it\"",
+       "blocks": [
+        "Ba lỗi hay gặp: hành động theo tin đã vào giá ([R‑A04](#R-A04)); mua vàng miếng khi chênh lớn ([R‑I04](#R-I04)); vay margin cho một luận điểm đúng. Đúng sau hai năm không cứu được tài khoản bị bán sau hai tuần."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-check",
+   "title": "Check your intuition",
+   "desc": "Bảy câu hay nghe, mười câu tự kiểm và bảng thuật ngữ.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "a13-baochi",
+     "title": "Common misconceptions",
+     "toc": "Misconceptions",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Bảy câu dưới đây đều nghe có lý, nên mới lan rộng. Mỗi câu hỏng ở một chỗ."
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "You often hear",
+        "Why it sounds right",
+        "Where it breaks"
+       ],
+       "rows": [
+        [
+         "\"Tiền đang rút khỏi thị trường\"",
+         "Giá giảm, khối ngoại bán ròng, trông như bể đang cạn.",
+         "Mỗi cổ phiếu bán ra đều có người mua. Khối ngoại bán ròng 13,000 tỷ thì người trong nước mua đúng 13,000 tỷ, ở giá thấp hơn. Thứ đổi là **giá** ([giải thích](#s7-5))."
+        ],
+        [
+         "\"Fed tăng lãi suất nên thị trường giảm\"",
+         "Nhiều lần đúng như thế.",
+         "Thị trường đã đoán trúng thì giá gần như không đổi. Chỉ phần **bất ngờ** làm giá chạy ([R‑A04](#R-A04))."
+        ],
+        [
+         "\"Lạm phát cao thì mua vàng\"",
+         "Tiền giấy in được, vàng thì không.",
+         "Vàng đi theo **lãi suất thực**. Năm 2022 lạm phát Mỹ khoảng 9% mà vàng gần như đi ngang ([R‑D01](#R-D01))."
+        ],
+        [
+         "\"In nhiều tiền thì tất yếu siêu lạm phát\"",
+         "Đẳng thức MV = PY là thật.",
+         "Tốc độ quay vòng V không đứng yên. Ở Mỹ 2009–2019, tiền cơ sở tăng mạnh, V giảm, lạm phát vẫn thấp ([Fisher](how-money-works.html#s1-4-2))."
+        ],
+        [
+         "\"Chiến tranh nổ ra, chứng khoán sẽ sập\"",
+         "Phiên đầu thường đỏ thật.",
+         "Lịch sử hay thấy giảm mạnh rồi hồi nhanh, **trừ khi** năng lượng hay chuỗi cung ứng bị chặn thật ([R‑G02](#R-G02))."
+        ],
+        [
+         "\"Lãi kỷ lục mà cổ phiếu giảm, vô lý\"",
+         "Giá phải theo kết quả kinh doanh.",
+         "P/E co mạnh hơn mức EPS tăng thì giá vẫn giảm ([R‑E03](#R-E03))."
+        ],
+        [
+         "\"Cổ phiếu của tôi không có tin xấu mà vẫn sàn\"",
+         "Giá phải phản ánh tin về chính nó.",
+         "Có thể là bán giải chấp chéo: nó bị bán vì còn **bán được**, không phải vì xấu ([R‑H03](#R-H03))."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "quiz",
+     "title": "Self-check",
+     "blocks": [
+      "Trả lời được phần lớn các câu này là đủ để dùng phần sổ tay phía dưới.",
+      {
+       "type": "quiz",
+       "q": "1. NHNN hạ lãi điều hành 0.5 điểm, lạm phát kỳ vọng cũng **tăng** 0.5 điểm. Lãi suất thực đổi thế nào?",
+       "options": [
+        "Không đổi",
+        "Giảm 0.5 điểm",
+        "Giảm 1 điểm",
+        "Tăng 1 điểm"
+       ],
+       "correct": 2,
+       "explain": "Lãi thực bằng lãi danh nghĩa trừ lạm phát kỳ vọng: (−0.5) − (+0.5) = −1 điểm. Hai thay đổi cùng làm tiền rẻ đi."
+      },
+      {
+       "type": "quiz",
+       "q": "2. Giá dầu tăng 15%. Số nào giúp đoán nhanh nhất cổ phiếu sẽ hưởng hay chịu thiệt?",
+       "options": [
+        "Giá vàng",
+        "Giá đồng",
+        "Lãi tiền gửi USD",
+        "Số mã tăng giảm hôm nay"
+       ],
+       "correct": 1,
+       "explain": "Đồng cũng tăng thì dầu tăng vì cầu khoẻ, cổ phiếu thường tăng. Đồng đứng yên thì nhiều khả năng dầu tăng vì thiếu cung."
+      },
+      {
+       "type": "quiz",
+       "q": "3. Vàng nhẫn bám sát giá thế giới quy đổi, SJC cao hơn 15 triệu một lượng. Đây là tín hiệu gì?",
+       "options": [
+        "Người dân đang trú ẩn",
+        "Sắp có lạm phát cao",
+        "Thương hiệu và quy định về vàng miếng",
+        "Tỷ giá sắp chạm trần"
+       ],
+       "correct": 2,
+       "explain": "Nếu là cầu trú ẩn thì nhẫn cũng bị mua mạnh và chênh theo. Chỉ SJC chênh thì nguyên nhân nằm ở vàng miếng."
+      },
+      {
+       "type": "quiz",
+       "q": "4. Giá USD ở ngân hàng còn cách trần 0.5%, NHNN bán USD dự trữ. Lãi qua đêm liên ngân hàng có xu hướng nào?",
+       "options": [
+        "Tăng, vì VND bị hút về",
+        "Giảm, vì có thêm USD",
+        "Không đổi, vì lãi điều hành không đổi"
+       ],
+       "correct": 0,
+       "explain": "Bán 1 tỷ USD là hút về khoảng 26 nghìn tỷ đồng. VND khan hơn nên lãi tăng. Nếu thay vào đó NHNN nâng tỷ giá trung tâm thì lãi không bị kéo theo cách này."
+      },
+      {
+       "type": "numeric",
+       "q": "5. Tiết kiệm 12 tháng trả 5%, lạm phát kỳ vọng 6%, P/E của VN-Index là 16. Phần bù cổ phiếu trước phí là bao nhiêu phần trăm?",
+       "answer": 7.25,
+       "tol": "2%",
+       "unit": "%",
+       "explain": "Lãi thực = 5 − 6 = −1%, tức chờ là mất sức mua. 100 ÷ 16 = 6.25%. Phần bù = 6.25 − (−1) = 7.25%."
+      },
+      {
+       "type": "numeric",
+       "q": "6. Một tài sản trả 100 triệu mỗi năm, tăng 5% mỗi năm. Người mua đòi 9%. Giá bao nhiêu triệu?",
+       "answer": 2500,
+       "tol": "1%",
+       "unit": "triệu",
+       "explain": "100 ÷ (0.09 − 0.05) = 2,500 triệu. Đòi 10% thì giá còn 2,000 triệu, giảm 20%."
+      },
+      {
+       "type": "numeric",
+       "q": "7. Bạn có 100 triệu, vay thêm 50 triệu mua cổ phiếu. Giá giảm bao nhiêu phần trăm thì phần vốn của bạn còn 30%?",
+       "answer": 52.4,
+       "tol": "1%",
+       "unit": "%",
+       "explain": "1 − 50 ÷ (0.7 × 150) = 52.4%. Vay 100 triệu thì chỉ cần 28.6%."
+      },
+      {
+       "type": "quiz",
+       "q": "8. Tin xấu đáng −20% ở một mã HoSE (biên độ 7%). Cần ít nhất mấy phiên giảm sàn?",
+       "options": [
+        "2",
+        "3",
+        "4",
+        "5"
+       ],
+       "correct": 2,
+       "explain": "0.93³ = 0.804, chưa tới 0.80. 0.93⁴ = 0.748. Cần bốn phiên."
+      },
+      {
+       "type": "quiz",
+       "q": "9. Một cược có trung bình lời 5% mỗi lần nhưng đặt toàn bộ tài sản nhiều lần thì gần như chắc chắn cháy. Vì sao?",
+       "options": [
+        "Vì trung bình tính sai",
+        "Vì các lần thắng thua nhân với nhau, và lỗ 40% cần lời 67% mới hoà",
+        "Vì may rủi không đều",
+        "Vì có phí giao dịch"
+       ],
+       "correct": 1,
+       "explain": "Một thắng một thua: 1.5 × 0.6 = 0.9, mất 10%. Xem [hình đặt cược](#viz-kelly)."
+      },
+      {
+       "type": "quiz",
+       "q": "10. Mức chênh giữa SJC và thế giới tồn tại nhiều năm. Điều đó nói gì?",
+       "options": [
+        "Thị trường vàng vô lý",
+        "Có ai đó đang bị chặn, không mua rẻ bán đắt được",
+        "Giá thế giới sai"
+       ],
+       "correct": 1,
+       "explain": "Chênh lệch dễ kiếm sẽ bị làm cho hết. Nó còn đó nghĩa là đường nhập vàng đang bị hạn chế."
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "a14-tudien",
+     "title": "Glossary",
+     "blocks": [
+      "Rê chuột (hoặc chạm) vào chữ gạch chân ở bất kỳ đâu trên trang để xem nghĩa và lý do nên quan tâm. Muốn tra cả danh sách thì mở bảng.",
+      {
+       "type": "details",
+       "summary": "All 83 terms",
+       "blocks": [
+        {
+         "type": "mount",
+         "name": "glossary-list",
+         "variant": "page"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-rulebook",
+   "title": "Rulebook",
+   "desc": "Cùng những cơ chế ở trên, viết thành từng dòng để tra. Mục nên đọc trước: cách tin một quy tắc.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s0-cach-doc",
+     "title": "How far to trust a rule",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Mỗi quy tắc mang một nhãn cho biết nên tin tới đâu. Nhiều người mất tiền vì tin một điều thường đúng như thể nó luôn đúng."
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Label",
+        "Means",
+        "Like a road sign",
+        "When it fails"
+       ],
+       "rows": [
+        [
+         "**T0** Identity",
+         "Đúng theo định nghĩa",
+         "\"Đường một chiều\"",
+         "Không bao giờ. Lập luận trái với nó là lập luận sai"
+        ],
+        [
+         "**T1** No free lunch",
+         "Lệch thì có người kiếm lời cho tới khi hết lệch",
+         "\"Lối tắt ấy gần hơn, nên giờ cao điểm cũng đông\"",
+         "Khi có ai đó bị cấm không cho làm"
+        ],
+        [
+         "**T2** Mechanism",
+         "Đúng chừng nào cơ chế sinh ra nó còn",
+         "\"Cầu này cấm xe tải\"",
+         "Khi đổi luật, hoặc sang nước khác"
+        ],
+        [
+         "**T3** Statistical",
+         "Thường đúng trong quá khứ",
+         "\"Giờ này đoạn đó hay tắc\"",
+         "Có thể đảo chiều hẳn khi hoàn cảnh đổi"
+        ],
+        [
+         "**T4** Meta",
+         "Khi nào đừng tin các nhãn trên",
+         "\"Hôm nay bão, quên mấy câu kia đi\"",
+         "Xem [tám cái bẫy](#s6-meta)"
+        ]
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "warn",
+       "title": "Note",
+       "blocks": [
+        "Đừng dùng một quy tắc T3 như thể nó là T1. Cụ thể: đừng đặt số tiền bạn không chịu nổi khi mất vào một quan sát thống kê."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s3-quytac",
+     "title": "82 if–then rules",
+     "toc": "Rules",
+     "blocks": [
+      "Đừng đọc từ trên xuống. Gõ từ khoá (\"vàng\", \"Fed\", \"tỷ giá\") hoặc bấm một nhãn. Bấm T3 để thấy những câu đáng nghi nhất: chúng có thể quay ngược hoàn toàn.",
+      {
+       "type": "el",
+       "tag": "div",
+       "id": "rule-catalog",
+       "class": "fer-catalog",
+       "attrs": {
+        "data-search": "Search rules",
+        "data-levels": "Trust level",
+        "data-all": "All",
+        "data-lag": "Độ trễ:",
+        "data-count": "{n} / {all} quy tắc",
+        "data-empty": "Không có quy tắc nào khớp. Thử từ khoá khác hoặc bấm All.",
+        "data-error": "Không tải được danh mục quy tắc. Hãy tải lại trang."
+       },
+       "blocks": [
+        "Đang tải…"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s4-chedo",
+     "title": "Two questions cover most of it",
+     "toc": "Four regimes",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Kinh tế khoẻ hơn hay yếu hơn mức mọi người đã nghĩ? Giá cả tăng nhanh hơn hay chậm hơn mức mọi người đã nghĩ? Hai câu, bốn ô."
+      },
+      "Điểm quan trọng là \"hơn mức đã nghĩ\". Lạm phát 4% là tin tốt nếu mọi người chờ 5%, và là tin xấu nếu mọi người chờ 3%.",
+      {
+       "type": "compare",
+       "items": [
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Overheating: growth up, inflation up"
+          },
+          "Cổ phiếu lẫn lộn, trái phiếu giảm mạnh, hàng hoá tăng mạnh, vàng tuỳ Fed.",
+          "Việt Nam: trung bình."
+         ]
+        },
+        {
+         "kind": "good",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Goldilocks: growth up, inflation down"
+          },
+          "Cổ phiếu tăng mạnh, trái phiếu tăng, hàng hoá và USD giảm.",
+          "Việt Nam: tốt nhất."
+         ]
+        },
+        {
+         "kind": "bad",
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Stagflation: growth down, inflation up"
+          },
+          "Cổ phiếu giảm mạnh, trái phiếu giảm, vàng, hàng hoá, USD thường tăng.",
+          "Việt Nam: xấu nhất."
+         ]
+        },
+        {
+         "blocks": [
+          {
+           "type": "h4",
+           "text": "Recession: growth down, inflation down"
+          },
+          "Cổ phiếu giảm, trái phiếu tăng mạnh, hàng hoá giảm mạnh, USD tăng.",
+          "Việt Nam: xuất khẩu yếu, nhưng chi phí dịu."
+         ]
+        }
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "R-REG01",
+       "no": "R-REG01",
+       "title": "Stagflation hits Vietnam through three doors",
+       "tocSkip": true,
+       "blocks": [
+        "{.k-chip|T3} **Nếu** thế giới rơi vào ô lạm phát cao, tăng trưởng thấp, **thì** Việt Nam chịu ba tác động cộng dồn: đơn hàng xuất khẩu giảm, chi phí nhập khẩu tăng, vốn rút ra."
+       ]
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip",
+       "blocks": [
+        "Đừng hỏi \"dầu tăng thì chứng khoán thế nào\". Hãy hỏi \"cú sốc này đẩy kinh tế về ô nào\"."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s5-caunoi",
+     "title": "Bridges between the world and Vietnam",
+     "toc": "Bridges",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Ảnh hưởng từ thế giới vào Việt Nam đi qua năm loại cầu nối. Biết loại nào thì biết nó sẽ cư xử ra sao khi hoàn cảnh đổi."
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Type",
+        "Nature",
+        "Strength (β)",
+        "Example"
+       ],
+       "rows": [
+        [
+         "**A**",
+         "[[Arbitrage]]",
+         "Gần 1 và nhanh, nếu hàng di chuyển được",
+         "Vàng thế giới → vàng nhẫn. Với SJC thì bị chặn"
+        ],
+        [
+         "**B**",
+         "Thương mại",
+         "Trọng số trong rổ × phần nhập khẩu × mức truyền giá",
+         "Giá hàng hoá → CPI"
+        ],
+        [
+         "**C**",
+         "Dòng vốn",
+         "Thất thường, **phình to khi căng thẳng**",
+         "USD mạnh → khối ngoại bán → VN-Index"
+        ],
+        [
+         "**D**",
+         "Chính sách",
+         "Là một quyết định, có thể bằng 0",
+         "Fed → NHNN"
+        ],
+        [
+         "**E**",
+         "Đứt",
+         "Gần 0",
+         "Nhà đất thế giới → nhà đất Việt Nam"
+        ]
+       ],
+       "caption": "[[Transmission beta|β]]: bên kia đổi 1% thì bên này đổi bao nhiêu %."
+      },
+      {
+       "type": "entry",
+       "id": "R-BR01",
+       "no": "R-BR01",
+       "title": "A type D bridge is a decision, not a machine",
+       "tocSkip": true,
+       "blocks": [
+        "{.k-chip|T2} **Nếu** cầu nối là loại D, **thì** đừng suy luận như máy. Lãi qua đêm lên 10.66–11% ngày 1/6/2026 rồi về 5.4% hai phiên sau. Nguyên nhân là thanh khoản trong nước, không phải Fed."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "Gaps are signals",
+       "toc": "Gaps"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Subtract",
+        "And you measure"
+       ],
+       "rows": [
+        [
+         "Vàng SJC − giá thế giới quy đổi",
+         "Cửa nhập vàng chặt tới đâu, và niềm tin vào VND"
+        ],
+        [
+         "Vàng SJC − vàng nhẫn",
+         "Phần do thương hiệu, tách khỏi cầu vàng thật"
+        ],
+        [
+         "USD tự do − USD ngân hàng",
+         "Áp lực thật lên VND"
+        ],
+        [
+         "Lợi suất trái phiếu Việt Nam − Mỹ",
+         "Phần bù rủi ro và kỳ vọng VND mất giá, bị nhiễu vì ngân hàng phải giữ trái phiếu trong nước"
+        ]
+       ],
+       "caption": "Mọi khoảng chênh này xem được miễn phí hằng ngày."
+      },
+      {
+       "type": "h3",
+       "id": "bang-canh",
+       "text": "The main links",
+       "toc": "Link table"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "sticky-col"
+       ],
+       "sort": true,
+       "filter": "Filter links…",
+       "head": [
+        "From",
+        "To",
+        "Sign",
+        "Delay",
+        "Type",
+        "Condition"
+       ],
+       "rows": [
+        [
+         "Điểm nghẽn hàng hải bị chặn",
+         "Giá dầu",
+         "+",
+         "Giờ tới ngày",
+         "B",
+         "Chỉ khi chặn thật"
+        ],
+        [
+         "Giá dầu",
+         "CPI Việt Nam",
+         "+",
+         "1–3 tháng",
+         "B",
+         ""
+        ],
+        [
+         "Giá dầu",
+         "Lạm phát cơ bản",
+         "+",
+         "6–12 tháng",
+         "B",
+         "Chỉ khi lan sang tiền lương"
+        ],
+        [
+         "Gạo, thịt lợn",
+         "CPI Việt Nam",
+         "+",
+         "Trong tháng",
+         "B",
+         "Hai mặt hàng nặng khoảng 6–7% rổ kỳ 2020–2025"
+        ],
+        [
+         "Lạm phát kỳ vọng",
+         "Fed",
+         "+",
+         "1–2 kỳ họp",
+         "D",
+         ""
+        ],
+        [
+         "Tăng trưởng",
+         "Fed",
+         "+",
+         "2–4 kỳ họp",
+         "D",
+         ""
+        ],
+        [
+         "Lãi suất Fed",
+         "Lãi suất thực",
+         "+",
+         "Ngay",
+         "In-country",
+         "Nếu vượt mức đã định giá"
+        ],
+        [
+         "Lãi suất thực",
+         "Vàng thế giới",
+         "−",
+         "Ngày",
+         "In-country",
+         "Đảo dấu khi mất niềm tin"
+        ],
+        [
+         "Vàng thế giới",
+         "Vàng nhẫn",
+         "+",
+         "Ngày",
+         "A",
+         "Bám khi nhập được"
+        ],
+        [
+         "Vàng thế giới",
+         "SJC",
+         "+",
+         "Ngày",
+         "A",
+         "Bám tới đâu do chính sách quyết"
+        ],
+        [
+         "Chênh lãi thực Mỹ",
+         "DXY",
+         "+",
+         "Ngày",
+         "C",
+         "Quan hệ thống kê"
+        ],
+        [
+         "DXY",
+         "Cổ phiếu mới nổi",
+         "−",
+         "Ngày",
+         "C",
+         ""
+        ],
+        [
+         "DXY",
+         "Giá hàng hoá",
+         "−",
+         "Ngày",
+         "C",
+         "Cú sốc cung lấn át được"
+        ],
+        [
+         "DXY",
+         "USD/VND",
+         "+",
+         "Ngày tới tuần",
+         "D",
+         "Qua can thiệp của NHNN"
+        ],
+        [
+         "Lãi suất thực",
+         "P/E",
+         "−",
+         "Ngay",
+         "In-country",
+         "Độ nhạy 1/(r−g)"
+        ],
+        [
+         "Chênh lãi trái phiếu rủi ro cao",
+         "Cổ phiếu",
+         "−",
+         "Dẫn trước",
+         "C",
+         "Cảnh báo sớm"
+        ],
+        [
+         "Lãi suất",
+         "Kinh tế",
+         "−",
+         "12–18 tháng",
+         "In-country",
+         ""
+        ],
+        [
+         "Lãi suất",
+         "Nhà đất",
+         "−",
+         "12–24 tháng",
+         "In-country",
+         ""
+        ],
+        [
+         "Tăng trưởng tín dụng",
+         "Nợ xấu",
+         "+",
+         "18–36 tháng",
+         "In-country",
+         ""
+        ],
+        [
+         "Tăng trưởng Trung Quốc",
+         "Xuất khẩu Việt Nam",
+         "+",
+         "1–2 quý",
+         "B",
+         ""
+        ],
+        [
+         "USD/VND",
+         "CPI Việt Nam",
+         "+",
+         "2–4 tháng",
+         "B",
+         ""
+        ],
+        [
+         "Giá cổ phiếu",
+         "Gọi ký quỹ",
+         "−",
+         "Có ngưỡng",
+         "In-country",
+         "Không tăng dần, bật đột ngột"
+        ],
+        [
+         "Nâng hạng thị trường",
+         "Vốn của quỹ chỉ số",
+         "+",
+         "Biết trước lịch",
+         "C",
+         ""
+        ],
+        [
+         "Fed",
+         "Lãi liên ngân hàng Việt Nam",
+         "~0",
+         "—",
+         "D",
+         "Gần như đứt trong ngắn hạn"
+        ],
+        [
+         "Nhà đất thế giới",
+         "Nhà đất Việt Nam",
+         "~0",
+         "—",
+         "E",
+         "Đứt"
+        ],
+        [
+         "Ngân hàng thế giới",
+         "Ngân hàng Việt Nam",
+         "~0",
+         "—",
+         "E",
+         "Gần như đứt"
+        ]
+       ],
+       "caption": "26 mối nối. Dấu + là cùng chiều, − là ngược chiều. Loại \"In-country\" là cơ chế bên trong một nền kinh tế, không phải cầu nối."
+      },
+      {
+       "type": "details",
+       "summary": "Two shapes worth drawing, one to avoid",
+       "blocks": [
+        "**Một nguồn, nhiều đích.** USD mạnh lên cùng lúc gây áp lực tỷ giá, đẩy khối ngoại bán ròng, làm hàng nhập đắt hơn và bào mòn dự trữ. Các nhánh cùng xấu nên cộng dồn.",
+        "**Nhiều nguồn, một đích.** CPI Việt Nam nhận tác động từ gạo, thịt lợn, xăng, tỷ giá, điện và các giá điều hành. Tỷ trọng trong rổ cho biết trước mỗi thứ nặng bao nhiêu.",
+        "**Mọi thứ nối mọi thứ** thì đừng vẽ. 60 biến có gần 1,800 cặp, trong khi dữ liệu lịch sử ngắn. Mô hình sẽ học thuộc các trùng hợp. Dùng [bốn ô](#s4-chedo) thay thế.",
+        "Khó đoán nhất là USD/VND: ba lực đẩy lên (USD mạnh, chênh lãi suất, tâm lý phòng thủ), ba lực kéo xuống (xuất siêu, vốn đầu tư nước ngoài, kiều hối), cộng thêm can thiệp của NHNN."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Four things that make Vietnam different",
+       "blocks": [
+        {
+         "type": "ul",
+         "items": [
+          "**Một chiều.** Thế giới đẩy Việt Nam, chiều ngược lại gần như không có.",
+          "**Có bộ khuếch đại.** Margin có ngưỡng, nhà đất dính với ngân hàng, giao dịch phần lớn là cá nhân.",
+          "**Rổ CPI nặng về ăn uống.** Khoảng 36% so với 13–14% ở Mỹ.",
+          "**Hai nguồn lực ngoài.** Trung Quốc và Mỹ tác động song song, có lúc ngược nhau."
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s6-meta",
+     "title": "Why a correct rule still loses money",
+     "toc": "Eight traps",
+     "blocks": [
+      {
+       "type": "p",
+       "class": "k-lead",
+       "text": "Đoán đúng hướng thường xuyên hơn vẫn chưa đủ. Tám cái bẫy dưới đây giải thích vì sao."
+      },
+      {
+       "type": "h3",
+       "text": "Traps you help create",
+       "toc": "Your own traps"
+      },
+      {
+       "type": "entry",
+       "id": "R-M01",
+       "no": "R-M01",
+       "title": "The map changes the road",
+       "tocSkip": true,
+       "blocks": [
+        "Dự báo thời tiết không tạo ra mưa. Dự báo về thị trường thì có: mọi người hành động theo nó. Một mô hình nói \"an toàn\", nhiều người vay tiền mua, rồi cùng chạm ngưỡng bán một ngày. Tên gọi: [[Reflexivity|tính phản thân]]."
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "R-M02",
+       "no": "R-M02",
+       "title": "A published secret stops being one",
+       "tocSkip": true,
+       "blocks": [
+        "Lợi thế công khai thì nhiều người làm theo, và phần lời mỏng đi. Phần lời của cổ phiếu giá trị yếu đi rõ trong những thập niên sau khi Fama và French công bố năm 1992. Quy luật tìm được bằng một lần tra mạng thì phần lời nhiều khả năng đã bị lấy trước."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "Traps set by the past",
+       "toc": "The past"
+      },
+      {
+       "type": "entry",
+       "id": "R-M03",
+       "no": "R-M03",
+       "title": "The game changes its rules",
+       "tocSkip": true,
+       "blocks": [
+        "Xúc xắc không đổi, nên tung nhiều thì ra 1/6. Thị trường đổi luật, đổi người chơi. Chiến lược khớp hoàn hảo với 2015–2019 có thể vỡ năm 2020. Vì vậy [[Backtest|backtest]] gần như luôn đẹp hơn thực tế. Tên gọi: [[Regime change|đổi chế độ]]."
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "R-M07",
+       "no": "R-M07",
+       "title": "Try a hundred ideas, five will \"win\"",
+       "tocSkip": true,
+       "blocks": [
+        "Thử 100 chiến lược vô dụng ở mức ý nghĩa 5% thì trung bình 5 cái trông có vẻ hiệu quả. Cách chống: giữ riêng một khúc dữ liệu chưa nhìn, thử đúng một lần ở cuối; và ưu tiên ý tưởng giải thích được **trước** khi xem dữ liệu. Phép siết ngưỡng: [[Bonferroni correction|Bonferroni]]."
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "Traps of the wrong ruler",
+       "toc": "Wrong ruler"
+      },
+      {
+       "type": "entry",
+       "id": "R-M04",
+       "no": "R-M04",
+       "title": "\"Once a century\" happens every few years",
+       "tocSkip": true,
+       "blocks": [
+        "Chiều cao người theo đường hình chuông: không ai cao 4 mét. Biến động giá thì có [[Fat tail|đuôi dày]]: phiên cực đoan xảy ra thường xuyên hơn đường hình chuông hàng chục tới hàng trăm lần."
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-tail",
+       "label": "Interactive · assumed volatility",
+       "title": "How rare is a crash day?",
+       "goal": "Hai cách tính có cùng mức dao động 1.2% mỗi phiên. Kéo mức rơi trong một phiên.",
+       "caption": "**Để ý:** rơi 2% thì hai cách gần như nhau. Rơi 5% thì 259 năm so với 1.9 năm, gấp 134 lần. Đây là so hai giả định, không phải đếm số liệu VN-Index.",
+       "texts": {
+        "label": "Hai đường số năm mới gặp một lần, theo mức rơi trong một phiên; trục dọc theo bội số."
+       }
+      },
+      {
+       "type": "entry",
+       "id": "R-M05",
+       "no": "R-M05",
+       "title": "Storms come in clusters",
+       "tocSkip": true,
+       "blocks": [
+        "Sau một phiên biến động mạnh, phiên sau cũng dễ biến động mạnh, theo **cả hai chiều**. Dự đoán được mức dao động, không dự đoán được hướng. Mô hình [[GARCH]] sinh ra để mô tả điều này."
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "R-M06",
+       "no": "R-M06",
+       "title": "Down is faster than up",
+       "tocSkip": true,
+       "blocks": [
+        "Thị trường lên chậm nhiều tháng rồi mất chỗ ấy trong vài phiên. Một phần do margin: giá giảm thì người vay buộc phải bán. Lúc xấu đi, bạn có ít thời gian phản ứng hơn."
+       ]
+      },
+      {
+       "type": "entry",
+       "id": "R-M08",
+       "no": "R-M08",
+       "title": "A winning bet can still ruin you",
+       "tocSkip": true,
+       "blocks": [
+        "Một cược trung bình có lời mà đặt quá lớn vẫn cháy túi. \"Trung bình\" là của rất nhiều người chơi, còn bạn chỉ đi một đường đời. Mất 40% rồi lãi 50% thì còn 90%. Tên gọi: thiếu [[Ergodicity|tính ergodic]]."
+       ]
+      },
+      {
+       "type": "viz",
+       "id": "viz-kelly",
+       "label": "Interactive",
+       "title": "Same good bet, different stake",
+       "goal": "Tung đồng xu: ngửa thêm 50% số tiền đặt, sấp mất 40%. Bạn có 100 triệu và chơi 100 lần. Đổi phần tài sản đặt mỗi lần, rồi bấm chơi thử.",
+       "caption": "**Để ý:** đặt hết thì trung bình cộng là 13.2 tỷ, nhưng đường đời điển hình chỉ còn 0.52 triệu. Đặt 25% thì điển hình lên 186 triệu. Con số 25% là đáp số của [[Kelly criterion|công thức Kelly]].",
+       "texts": {
+        "label": "Đường tài sản qua 100 lần chơi, trục dọc theo bội số.",
+        "zero": "Không đặt gì thì không mất gì, cũng không được gì.",
+        "grow": "Đường đời điển hình đi lên. Cỡ đặt này sống được với chuỗi xui.",
+        "shrink": "Đặt quá tay: cược có lời mà đường đời điển hình đi xuống.",
+        "burn": "Gần như chắc chắn cháy, dù mỗi lần chơi trung bình lời."
+       }
+      },
+      {
+       "type": "callout",
+       "kind": "tip",
+       "title": "Tip",
+       "blocks": [
+        "Điều nên tối đa là tốc độ tiền lớn lên trên đường đời duy nhất của bạn, không phải số tiền trung bình của mọi khả năng."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "part",
+   "id": "part-reference",
+   "title": "Reference",
+   "desc": "Bản đồ các biến, cơ chế phía sau các con số, các đẳng thức và cách tự kiểm. Bỏ qua được nếu bạn chỉ cần ý chính.",
+   "blocks": [
+    {
+     "type": "section",
+     "id": "s1-kien-truc",
+     "title": "How the pieces are layered",
+     "toc": "Layers",
+     "blocks": [
+      "Các biến xếp thành sáu tầng. Tác động chủ yếu đi từ trên xuống: chiến tranh làm giá dầu đổi, giá dầu không gây ra chiến tranh.",
+      {
+       "type": "flow",
+       "arrows": true,
+       "items": [
+        {
+         "title": "A · Outside events",
+         "text": "Chiến tranh, thời tiết, bầu cử, công nghệ."
+        },
+        {
+         "title": "B · Commodities",
+         "text": "Dầu, đồng, gạo, vận tải."
+        },
+        {
+         "title": "C · Inflation and expectations",
+         "text": "CPI, lạm phát kỳ vọng, tiền lương."
+        },
+        {
+         "title": "D · Policy",
+         "text": "Fed, NHNN, ngân sách. Tầng này **nhìn** C và E rồi phản ứng ngược lại.",
+         "on": true
+        },
+        {
+         "title": "E · Asset prices",
+         "text": "Lãi thực, tỷ giá, vàng, cổ phiếu, trái phiếu."
+        },
+        {
+         "title": "F · Inside Vietnam",
+         "text": "Tỷ giá, ngân hàng, nhà đất, margin."
+        }
+       ]
+      },
+      "Chỗ chảy ngược là tầng D. Muốn đoán Fed thì đoán thứ Fed đang nhìn, đừng đoán tính cách của chủ tịch Fed ([R‑A02](#R-A02)).",
+      {
+       "type": "h3",
+       "id": "s2-node",
+       "text": "List of variables",
+       "toc": "Variables"
+      },
+      "Nguyên tắc: **tách ra, đừng gộp lại**. \"Giá vàng\" là ba biến. \"Ngân hàng\" là bốn.",
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Layer",
+        "World",
+        "Vietnam"
+       ],
+       "rows": [
+        [
+         "**A · Outside events**",
+         "Điểm nghẽn hàng hải (Hormuz, khoảng một phần năm lượng dầu tiêu thụ toàn cầu; Suez; Malacca), thuế quan, El Niño, bầu cử",
+         "Thuỷ điện, bão lũ, thuế Mỹ với hàng Việt Nam"
+        ],
+        [
+         "**B · Commodities**",
+         "Brent, khí, than; đồng, sắt; lúa mì, phân bón; cước container; chip",
+         "Giá xăng, giá điện (điều hành); thép; gạo, thịt lợn; vàng miếng, vàng nhẫn"
+        ],
+        [
+         "**C · Inflation**",
+         "CPI và PCE, chung và cơ bản; [[Breakeven]], [[5y5y forward]]; tiền lương; [[Output gap]]",
+         "CPI với rổ nặng về ăn uống; lạm phát cơ bản"
+        ],
+        [
+         "**D · Policy**",
+         "Lãi suất Fed, [[QE]]; ngân hàng trung ương châu Âu, Nhật ([[Carry trade]]), Trung Quốc",
+         "Các cần gạt của [NHNN](#a5-nhnn); bội chi, đầu tư công"
+        ],
+        [
+         "**E · Asset prices**",
+         "Lợi suất Mỹ và [[Yield curve]]; lãi thực; [[Credit spread]]; [[DXY]]; S&P 500, cổ phiếu mới nổi; [[VIX]]",
+         "VN-Index, [[P/E]], [[Equity risk premium]], lợi suất trái phiếu chính phủ"
+        ],
+        [
+         "**F · Inside Vietnam**",
+         "",
+         "USD/VND, dự trữ; lãi liên ngân hàng; tín dụng, [[NIM]], [[NPL]], [[LDR]], [[CAR]]; nhà đất, trái phiếu doanh nghiệp, dư nợ margin; [[FDI]], [[Remittances|kiều hối]]"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s7-vimo",
+     "title": "Where the numbers come from",
+     "toc": "Micro foundations",
+     "blocks": [
+      "Tám cơ chế kinh tế vi mô đứng sau các quy tắc. Con số có cơ chế giải thích thì đáng tin hơn con số chỉ có tương quan.",
+      {
+       "type": "h3",
+       "id": "s7-1",
+       "text": "Small shortage, big price jump",
+       "toc": "Elasticity"
+      },
+      {
+       "type": "formula",
+       "label": "Price jump from a shortage",
+       "tex": "\\%\\Delta P=\\frac{\\%\\Delta Q}{\\varepsilon}",
+       "legend": [
+        [
+         "$\\varepsilon$",
+         "[[Elasticity|độ co giãn]] của cầu: giá tăng 1% thì lượng mua giảm bao nhiêu %"
+        ]
+       ],
+       "say": "Mẫu số càng nhỏ, giá nhảy càng mạnh."
+      },
+      {
+       "type": "chart",
+       "chart": "bar",
+       "title": "Price rise after losing 1% of supply",
+       "unit": "%",
+       "highlight": "0.05",
+       "columns": [
+        "Elasticity",
+        "Price rise"
+       ],
+       "rows": [
+        [
+         "0.05",
+         "20.0"
+        ],
+        [
+         "0.1",
+         "10.0"
+        ],
+        [
+         "0.3",
+         "3.3"
+        ],
+        [
+         "1",
+         "1.0"
+        ]
+       ],
+       "caption": "Cầu dầu ngắn hạn hay được ước lượng quanh 0.05–0.1. Vài năm sau mọi người đổi xe, đổi thói quen, độ co giãn lớn lên và giá hồi về ([R‑B01](#R-B01), [R‑B09](#R-B09))."
+      },
+      {
+       "type": "details",
+       "summary": "Who absorbs a cost shock",
+       "blocks": [
+        {
+         "type": "table",
+         "sheet": true,
+         "variants": [
+          "compact"
+         ],
+         "head": [
+          "Market",
+          "Pass-through",
+          "Who pays"
+         ],
+         "rows": [
+          [
+           "Thương hiệu mạnh, ít đối thủ",
+           "Thường cao",
+           "Người tiêu dùng"
+          ],
+          [
+           "Nhiều đối thủ, chỉ một mình doanh nghiệp bị tăng chi phí",
+           "Thấp",
+           "Biên lợi nhuận của doanh nghiệp ấy"
+          ],
+          [
+           "Nhiều đối thủ, cả ngành cùng tăng chi phí",
+           "Cao",
+           "Người tiêu dùng"
+          ],
+          [
+           "Giá điều hành",
+           "Nhà nước quyết",
+           "Ngân sách hoặc người dân"
+          ]
+         ],
+         "caption": "Mức truyền giá còn tuỳ độ co giãn của cung và cầu."
+        },
+        "Chịu thiệt nặng nhất là doanh nghiệp có cầu co giãn cao và không có quyền định giá, chưa chắc là doanh nghiệp dùng nhiều đầu vào nhất."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Monopoly creates a gap: SJC gold",
+       "blocks": [
+        "Mặt hàng có thể mua bán xuyên biên giới mà bị độc quyền và hạn chế nhập thì giá trong nước tách khỏi thế giới. Phần chênh là [[Monopoly rent|địa tô độc quyền]], cũng là [[Shadow price|giá mờ]] của cửa nhập khẩu. Xem [Gold](#a8-vang)."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "The cobweb: why pork prices cycle",
+       "blocks": [
+        {
+         "type": "formula",
+         "label": "Cobweb model",
+         "tex": "Q_t=f(P_{t-1}),\\quad P_t=g(Q_t)",
+         "say": "Sản lượng kỳ này theo giá kỳ trước; giá kỳ này theo sản lượng kỳ này."
+        },
+        "Người nuôi tăng đàn khi giá cao, nhưng lợn mất gần một năm mới bán được. Lúc ấy hàng thừa, giá rơi, mọi người giảm đàn, rồi lại thiếu. Nếu $|f'g'|>1$ thì dao động lớn dần, nhỏ hơn 1 thì tắt dần.",
+        "Thịt lợn chiếm khoảng 3–4% rổ CPI (kỳ 2020–2025), gần bằng xăng dầu, mà giá có thể tăng gấp đôi rồi về chỗ cũ. Vì vậy nó là một nguồn dao động lớn của lạm phát Việt Nam ([R‑B04](#R-B04))."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Money does not leave the market",
+       "id": "s7-5",
+       "blocks": [
+        "Mỗi lệnh bán khớp được là vì có người mua. Khối ngoại bán ròng 13,000 tỷ thì trong nước mua đúng 13,000 tỷ. Giá đổi vì người mua tiếp theo chỉ chịu trả ít hơn, không phải vì \"tiền rút ra\"."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Sticky prices, and why policy works at all",
+       "id": "s7-6",
+       "blocks": [
+        "Giá và lương đổi chậm, nên trong ngắn hạn bơm tiền làm sản lượng đổi thật, và lạm phát có quán tính. Nếu mọi giá đổi ngay lập tức thì lãi suất của Fed chẳng tác động gì tới việc làm.",
+        "Ở Việt Nam còn có giá điều hành. Giá xăng đổi theo kỳ, giá điện đổi theo quyết định, nên CPI nhảy bậc."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Hidden information makes credit cycles",
+       "id": "s7-7",
+       "blocks": [
+        "Lúc cho vay nóng, ngân hàng khó phân biệt người vay tốt với người vay liều, và tiền đã vay rồi thì người vay dễ mạo hiểm hơn. Chất lượng khoản vay giảm, nhưng nợ xấu chỉ lộ sau 18–36 tháng ([R‑F01](#R-F01))."
+       ]
+      },
+      {
+       "type": "details",
+       "summary": "Bank runs: when everyone watches everyone",
+       "blocks": [
+        {
+         "type": "data-figure",
+         "name": "econ-payoff",
+         "id": "viz-run",
+         "label": "Payoff matrix · illustrative numbers",
+         "title": "Two depositors, one bank",
+         "data": {
+          "players": [
+           "You",
+           "Other depositor"
+          ],
+          "strategies": [
+           [
+            "Stay",
+            "Run"
+           ],
+           [
+            "Stay",
+            "Run"
+           ]
+          ],
+          "payoffs": [
+           [
+            [
+             10,
+             10
+            ],
+            [
+             0,
+             6
+            ]
+           ],
+           [
+            [
+             6,
+             0
+            ],
+            [
+             4,
+             4
+            ]
+           ]
+          ]
+         },
+         "caption": "Số minh hoạ. **Để ý:** có hai điểm cân bằng. Cả hai cùng giữ thì tốt nhất, nhưng nếu tin người kia sẽ rút thì rút là đúng.",
+         "alt": "Ma trận hai người gửi tiền: cùng giữ được 10 và 10, cùng rút được 4 và 4, một người rút một người giữ thì người rút được 6, người giữ được 0."
+        },
+        "Khi quyết định của bạn phụ thuộc vào việc bạn đoán người khác làm gì, hệ có thể nhảy đột ngột từ điểm này sang điểm kia. Rút tiền ồ ạt, bán giải chấp dây chuyền, bán tháo đều như vậy. Bảo hiểm tiền gửi có mặt để giữ mọi người ở điểm tốt."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s8-dangthuc",
+     "title": "Identities you cannot argue with",
+     "toc": "Identities",
+     "blocks": [
+      "Dự báo nào trái với một dòng dưới đây thì sai, khỏi cần tranh luận thêm.",
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "Identity (T0)",
+        "What follows"
+       ],
+       "rows": [
+        [
+         "$P=\\text{EPS}\\times P/E$",
+         "Giá đổi vì lợi nhuận hoặc vì định giá, không có khả năng thứ ba"
+        ],
+        [
+         "Lời ≈ tỷ suất cổ tức + tăng lợi nhuận + thay đổi P/E",
+         "P/E không thể tăng mãi, nên về dài hạn lời chủ yếu đến từ hai phần đầu"
+        ],
+        [
+         "Cán cân vãng lai + vốn ròng vào = thay đổi dự trữ",
+         "Thâm hụt vãng lai, không hút được vốn mà vẫn giữ tỷ giá thì phải mất dự trữ"
+        ],
+        [
+         "$(S-I)+(T-G)+(M-X)=0$",
+         "Thâm hụt của khu vực này là thặng dư của khu vực kia"
+        ],
+        [
+         "$MV=PY$",
+         "Đúng, nhưng $V$ không đứng yên, nên một mình nó không dự báo được lạm phát"
+        ],
+        [
+         "Tổng mọi nhà đầu tư = cả thị trường",
+         "Sau phí, nhóm chủ động tính chung phải thua mức bình quân thị trường"
+        ]
+       ]
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact",
+        "stack"
+       ],
+       "head": [
+        "No-arbitrage (T1)",
+        "Formula",
+        "Meaning"
+       ],
+       "rows": [
+        [
+         "Chiết khấu",
+         "$P=\\sum CF_t/(1+r)^t$",
+         "Nền của mọi định giá"
+        ],
+        [
+         "Độ nhạy",
+         "$\\frac{1}{P}\\frac{dP}{dr}=-\\frac{1}{r-g}$",
+         "Với $r$ = 10%, $g$ = 4%: tăng 1 điểm thì giá giảm khoảng 16.7% theo đạo hàm, tính đúng là 14.3%"
+        ],
+        [
+         "Fisher",
+         "$i\\approx r+\\pi$",
+         "Lãi danh nghĩa gồm lãi thực và lạm phát kỳ vọng"
+        ],
+        [
+         "Ngang giá lãi suất",
+         "$F/S=(1+i_{VND})/(1+i_{USD})$",
+         "Lãi VND cao hơn thì tỷ giá kỳ hạn cao hơn. [R‑C03](#R-C03), [R‑C09](#R-C09)"
+        ],
+        [
+         "Put–call parity",
+         "$C-P=S-Ke^{-rT}$",
+         "Quyền chọn kiểu châu Âu, không cổ tức"
+        ],
+        [
+         "Hợp đồng tương lai chỉ số",
+         "$F\\approx S(1+r-d)^T$",
+         "Giá tương lai bị neo vào rổ cổ phiếu"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "s9-kiemchung",
+     "title": "Check it yourself",
+     "blocks": [
+      "Phần này cần Python và thống kê cơ bản. Mục đích: tự đo độ mạnh và độ trễ của từng mối nối.",
+      {
+       "type": "formula",
+       "label": "Distributed-lag regression",
+       "tex": "\\Delta \\text{VN}_t=\\alpha+\\sum_{k=0}^{K}\\beta_k\\,\\Delta \\text{World}_{t-k}+\\varepsilon_t",
+       "legend": [
+        [
+         "$\\beta_k$",
+         "tác động sau $k$ tháng"
+        ],
+        [
+         "$\\sum\\beta_k$",
+         "tác động cộng dồn"
+        ]
+       ],
+       "say": "Biến Việt Nam tháng này bằng tổng tác động của biến thế giới trong nhiều tháng trước. Xem [[Distributed lag|phân phối trễ]]."
+      },
+      {
+       "type": "stepper",
+       "steps": [
+        {
+         "title": "1 · Fat tails (start here)",
+         "text": "Lấy lợi nhuận ngày của VN-Index, tính [[Kurtosis|độ nhọn]], khớp [[Student-t]], rồi so [[Value at Risk|VaR]] 99% của phân phối chuẩn với số thực tế."
+        },
+        {
+         "title": "2 · A natural experiment in gold",
+         "blocks": [
+          "Lấy mốc 10/10/2025, ngày Nghị định 232 có hiệu lực. Nếu cửa nhập thật sự nới thì:",
+          {
+           "type": "ul",
+           "items": [
+            "hệ số vàng thế giới → SJC nhảy lên;",
+            "chênh SJC co lại và bớt dao động;",
+            "hệ số vàng thế giới → nhẫn ít đổi hơn."
+           ]
+          }
+         ]
+        },
+        {
+         "title": "3 · Are there two factors?",
+         "text": "Chạy [[PCA]] trên S&P 500, trái phiếu Mỹ 10 năm, DXY, vàng, đồng, dầu, VN-Index. Vẽ tương quan trượt giữa trái phiếu và cổ phiếu để thấy [R‑E04](#R-E04) đảo dấu."
+        },
+        {
+         "title": "4 · How shocks travel",
+         "text": "[[VAR model|Mô hình VAR]] với VN-Index, lãi Mỹ 10 năm, DXY, Brent, giao dịch khối ngoại; vẽ phản ứng theo thời gian."
+        },
+        {
+         "title": "5 · Volatility clusters",
+         "text": "Khớp GARCH(1,1) cho VN-Index, xem $\\alpha+\\beta$ gần 1 tới đâu, so dự báo với độ lệch chuẩn trượt."
+        }
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "Free data",
+       "toc": "Free data"
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Data",
+        "Source"
+       ],
+       "rows": [
+        [
+         "Lãi suất Mỹ, breakeven, DXY, dầu, đồng",
+         "FRED"
+        ],
+        [
+         "VN-Index, giá cổ phiếu, báo cáo tài chính",
+         "Thư viện `vnstock` cho Python"
+        ],
+        [
+         "Giao dịch khối ngoại, dư nợ margin",
+         "Vietstock, FireAnt, báo cáo quý của công ty chứng khoán"
+        ],
+        [
+         "Vàng SJC, vàng nhẫn, tỷ giá",
+         "Trang của doanh nghiệp vàng, ngân hàng, NHNN"
+        ],
+        [
+         "CPI, GDP, xuất nhập khẩu",
+         "Cục Thống kê (nso.gov.vn), thuộc Bộ Tài chính từ 3/2025"
+        ],
+        [
+         "Lãi liên ngân hàng, dự trữ ngoại hối",
+         "NHNN (sbv.gov.vn)"
+        ]
+       ]
+      },
+      {
+       "type": "h3",
+       "id": "nguon-so",
+       "text": "Sources of the current numbers",
+       "toc": "Sources"
+      },
+      "Số dưới đây lấy tới 25/12/2026, phần lớn qua báo chí dẫn lại cơ quan công bố. Số đổi thì mô hình vẫn dùng được: điền số mới vào ô.",
+      {
+       "type": "details",
+       "summary": "Table of sources",
+       "blocks": [
+        {
+         "type": "table",
+         "sheet": true,
+         "variants": [
+          "compact",
+          "stack"
+         ],
+         "head": [
+          "Number",
+          "Source",
+          "Date"
+         ],
+         "rows": [
+          [
+           "Lãi điều hành 4.5% · 3.0% · 5.0%",
+           "[NHNN](https://sbv.gov.vn/en/l%C3%A3i-su%E1%BA%A5t1), Quyết định 1123",
+           "từ 19/6/2023"
+          ],
+          [
+           "Trần lãi tiền gửi VND 4.75%, USD 0%",
+           "Quyết định 2411 và 2410 của NHNN",
+           "từ 20/11/2024"
+          ],
+          [
+           "Bơm hút, lãi qua đêm, hoán đổi ngoại tệ tuần 21–25/12",
+           "[Thời báo Tài chính](https://thoibaotaichinhvietnam.vn/thi-truong-tien-te-tuan-21-25-12-ty-gia-ha-nhiet-dao-chieu-bom-rong-gan-37-000-ty-dong-va-hoan-doi-ngoai-te-ngan-han-209084.html)",
+           "25/12/2026"
+          ],
+          [
+           "Tỷ giá trung tâm, giá USD ngân hàng và tự do",
+           "[Thời báo Tài chính](https://thoibaotaichinhvietnam.vn/ty-gia-usd-hom-nay-25-12-usd-dong-loat-giam-dxy-lui-ve-sat-106-diem-tao-luc-day-cho-gia-vang-209017.html)",
+           "25/12/2026"
+          ],
+          [
+           "Tín dụng +15.5%, 21.49 triệu tỷ đồng",
+           "[VCCI](https://vcci.com.vn/tin-tuc/tin-dung-tang-15-5-nhnn-giai-bai-toan-lai-suat-va-tang-truong)",
+           "21/12/2026"
+          ],
+          [
+           "Trần dư nợ trên tiền gửi, LCR, NSFR",
+           "Thông tư 50/2026, [VietnamPlus](https://www.vietnamplus.vn/ngan-hang-nha-nuoc-nang-tran-ty-le-cho-vay-tren-tien-gui-len-95-post1139453.vnp)",
+           "10/2026"
+          ],
+          [
+           "Lãi tiết kiệm 12 tháng",
+           "[Thời báo Tài chính](https://thoibaotaichinhvietnam.vn/top-ngan-hang-tra-lai-suat-tiet-kiem-cao-nhat-thang-12-2026-208527.html)",
+           "12/2026"
+          ],
+          [
+           "Dự trữ ngoại hối 87.6 tỷ USD",
+           "[Báo Đấu thầu](https://baodauthau.vn/den-186-du-tru-ngoai-hoi-dat-876-ty-usd-post201374.html)",
+           "18/6/2026"
+          ],
+          [
+           "Bảo hiểm tiền gửi 350 triệu",
+           "Thông tư 05/2026, [VietnamPlus](https://www.vietnamplus.vn/chi-tra-bao-hiem-tien-gui-duoc-nang-han-muc-len-toi-da-350-trieu-dong-post1125278.vnp)",
+           "từ 13/7/2026"
+          ],
+          [
+           "CPI 11 tháng 4.44%, lạm phát cơ bản 4.19%",
+           "Cục Thống kê, [Thị trường Tài chính Tiền tệ](https://thitruongtaichinhtiente.vn/11-thang-nam-2026-cpi-tang-4-44-lam-phat-co-ban-tang-4-19-87488.html)",
+           "12/2026"
+          ],
+          [
+           "Rổ CPI 2025–2030",
+           "[Cục Thống kê](https://www.nso.gov.vn/du-lieu-va-so-lieu-thong-ke/2026/01/thong-cao-bao-chi-mot-so-noi-dung-trong-phuong-an-dieu-tra-gia-tieu-dung-cpi-thoi-ky-2025-2030-nam-goc-2024/). Quyền số trên trang là suy ra",
+           "1/2026"
+          ],
+          [
+           "Xuất, nhập khẩu; nhập siêu 7.81 tỷ USD",
+           "[Báo Đấu thầu](https://baodauthau.vn/11-thang-can-can-thuong-mai-hang-hoa-nhap-sieu-781-ty-usd-post214463.html)",
+           "12/2026"
+          ],
+          [
+           "Dự toán ngân sách 2027, bội chi 739,597 tỷ",
+           "[VCCI](https://vcci.com.vn/tin-tuc/quoc-hoi-thong-qua-nghi-quyet-ve-du-toan-ngan-sach-nha-nuoc-nam-2027)",
+           "11/2026"
+          ],
+          [
+           "Dự toán 2026, bội chi 605,800 tỷ",
+           "[Tạp chí Kinh tế Tài chính](https://tapchikinhtetaichinh.vn/thong-qua-du-toan-ngan-sach-nha-nuoc-nam-2026-boi-chi-tuong-duong-42-gdp-102832.html)",
+           "11/2025"
+          ],
+          [
+           "VAT về 10% từ 1/1/2027",
+           "[VnExpress](https://vnexpress.net/thue-vat-voi-nhieu-hang-hoa-dich-vu-tro-lai-muc-10-tu-dau-2027-5160306.html)",
+           "12/2026"
+          ],
+          [
+           "Thuế xăng dầu đầu 2027, còn là đề xuất",
+           "[VietNamNet](https://vietnamnet.vn/xang-dau-co-the-chiu-thue-vat-10-tro-lai-tu-ngay-1-1-2027-2587903.html)",
+           "12/2026"
+          ],
+          [
+           "Giá xăng ngày 24/12; chi quỹ bình ổn ngày 11/3",
+           "[Bộ Công Thương](https://moit.gov.vn/tin-tuc/thong-tin-ve-viec-dieu-hanh-gia-xang-dau-ngay-24-12-2026.html), [kỳ 11/3](https://moit.gov.vn/tin-tuc/thong-tin-ve-viec-dieu-hanh-gia-xang-dau-ngay-11-3-2026.html)",
+           "2026"
+          ],
+          [
+           "Lãi suất Fed 4.00–4.25%",
+           "[Federal Reserve](https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm)",
+           "9/12/2026"
+          ],
+          [
+           "Vàng SJC 131.5–135.5 triệu",
+           "[Báo Lâm Đồng](https://baolamdong.vn/gia-vang-hom-nay-25122026-sjc-di-ngang-o-muc-1315-1355-trieu-dongluong-481194.html)",
+           "25/12/2026"
+          ],
+          [
+           "Nghị định 390/2026 về vàng",
+           "[Văn bản hợp nhất 117](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/117-vbhn-nhnn.signed.pdf)",
+           "10/2026"
+          ],
+          [
+           "Vàng miếng chưa bị thu thuế",
+           "[Thị trường Tài chính Tiền tệ](https://thitruongtaichinhtiente.vn/chua-thu-thue-thu-nhap-ca-nhan-doi-voi-hoat-dong-chuyen-nhuong-vang-mieng-tu-ngay-1-7-2026-83939.html)",
+           "6/2026"
+          ],
+          [
+           "P/E 10.3 lần",
+           "[Tạp chí Kinh tế Tài chính](https://tapchikinhtetaichinh.vn/p-e-vn-index-ve-10-3-lan-dinh-gia-hap-dan-sau-thang-dieu-chinh-174068.html)",
+           "30/11/2026"
+          ],
+          [
+           "Cổ phiếu HNX chuyển sang HoSE",
+           "[CafeF](https://cafef.vn/nong-toan-bo-co-phieu-niem-yet-tren-hnx-sap-chuyen-sang-hose-188260930192254094.chn)",
+           "từ 28/12/2026"
+          ],
+          [
+           "FTSE nâng hạng, bốn đợt",
+           "[FTSE Russell](https://www.lseg.com/en/media-centre/press-releases/ftse-russell/2026/ftse-russell-announces-results-march-2026-semi-annual-country-classification-review-equities-fixed-income)",
+           "4/2026"
+          ],
+          [
+           "MSCI chưa đưa vào danh sách theo dõi",
+           "[Nhà đầu tư](https://nhadautu.vn/viet-nam-tiep-tuc-lo-hen-nang-hang-voi-msci-d105829.html)",
+           "6/2026"
+          ],
+          [
+           "Thuế thu nhập cá nhân từ 1/7/2026",
+           "Luật 109/2025 ([bản Công báo](https://legalzone.vn/wp-content/uploads/legal-sources/pit/luat-thue-tncn-109-2025-qh15.pdf)); Nghị định 253/2026 ([VnEconomy](https://vneconomy.vn/quy-dinh-ve-mien-thue-thu-nhap-ca-nhan-khi-chuyen-nhuong-bat-dong-san-tu-thang-72026.htm))",
+           "2026"
+          ],
+          [
+           "Cho thuê nhà từ 1 tỷ đồng trở xuống",
+           "[Nhân Dân](https://nhandan.vn/doanh-thu-cho-thue-bat-dong-san-duoi-1-ty-dongnam-van-phai-ke-khai-post968810.html)",
+           "2026"
+          ],
+          [
+           "Luật Đất đai sửa đổi 2026",
+           "[VietnamPlus](https://vietnamplus.vn/tam-diem-moi-dang-chu-y-cua-luat-dat-dai-nam-2026-post1150448.vnp)",
+           "11/2026"
+          ],
+          [
+           "Lợi suất cho thuê quý III/2026",
+           "[Batdongsan.com.vn](https://wiki.batdongsan.com.vn/tin-tuc/thi-truong-bat-dong-san-quy-32026-gia-ha-nhiet-chung-cu-tiep-tuc-dan-dat-nhu-cau-857618)",
+           "quý III/2026"
+          ],
+          [
+           "Thuế Mục 301 12.5%",
+           "[USTR](https://www.ustr.gov/about/policy-offices/press-office/press-releases/2026/july/ustr-takes-action-forced-labor-section-301-investigations)",
+           "7/2026"
+          ],
+          [
+           "Trái phiếu chính phủ 10 năm",
+           "[Thời báo Tài chính](https://thoibaotaichinhvietnam.vn/thi-truong-trai-phieu-chinh-phu-duy-tri-suc-hut-o-ky-han-10-nam-208122.html)",
+           "12/2026"
+          ],
+          [
+           "Phí và dao động quỹ E1VFVN30",
+           "Tờ thông tin quỹ, Dragon Capital",
+           "7/2024"
+          ],
+          [
+           "Biểu phí VESAF",
+           "[VinaCapital](https://wm.vinacapital.com/wp-content/uploads/2026/06/20260615-VINACAPITAL-VESAF_Monthly-Factsheet_May-2026-VN.pdf)",
+           "2025–2026"
+          ],
+          [
+           "Cơ cấu vốn hoá VN-Index theo ngành",
+           "[SSIAM](https://ssiam.com.vn/upload/files/QuanLyQuy/Bao%20cao%20ket%20qua%20hoat%20dong%20quy%20ETF%202025%20va%20phuong%20huong%202026_VN30%20(ENG).pdf)",
+           "12/2025"
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "section",
+     "id": "connections",
+     "title": "Connections",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "[How Money Works](how-money-works.html): nền tảng về tiền, công ty, nhà nước và tài chính cá nhân. Nên đọc trước nếu thuật ngữ ở đây còn lạ.",
+        "[Ngân hàng tạo tiền](how-money-works.html#s3-1-2), [đường cong Laffer](how-money-works.html#s3-2-3), [siêu lạm phát](how-money-works.html#s3-4-1), [chu kỳ nhà đất](how-money-works.html#s4-3-1): bốn cơ chế trang này chỉ nhắc qua.",
+        "[Probability and Statistics](probability-statistics.html): phân phối, kiểm định, tương quan, dùng cho [Eight traps](#s6-meta) và [Check it yourself](#s9-kiemchung).",
+        "[How to Lie with Statistics](how-to-lie-with-statistics.html): cách đọc biểu đồ và con số trong tin tài chính."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
