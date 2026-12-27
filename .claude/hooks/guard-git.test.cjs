@@ -8,10 +8,10 @@ const id = ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit
 const git = (dir, ...a) => execFileSync('git', [...id, ...a], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 const at = f => path.join(R, f), read = f => fs.readFileSync(at(f), 'utf8');
 
-/* Bản sao: kit, khoá LLM, page một file, trang chủ. Trang độc lập không cần nên cấu hình để trống. */
+/* Bản sao: kit, các thư mục page, trang chủ. Trang độc lập không cần nên cấu hình để trống. */
 fs.mkdirSync(R);
 for (const f of git(SRC, '-c', 'core.quotePath=false', 'ls-files', '-co', '--exclude-standard').split('\n')) {
-  if (!/^(common|llm-foundations|pages|data|tools|\.claude)\/|^(index\.html|CLAUDE\.md)$/.test(f) || !fs.existsSync(path.join(SRC, f))) continue;
+  if (!/^(common|llm-foundations|english|cooking|pages|data|tools|\.claude)\/|^(index\.html|CLAUDE\.md)$/.test(f) || !fs.existsSync(path.join(SRC, f))) continue;
   fs.mkdirSync(path.dirname(at(f)), { recursive: true }); fs.copyFileSync(path.join(SRC, f), at(f));
 }
 /* Hai trang cũ có lỗi sẵn từ trước khi có hook: một trang gắn kit, một trang độc lập. */
