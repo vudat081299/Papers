@@ -40,6 +40,15 @@
         { url: JSD + 'dompurify@3.5.2/dist/purify.min.js', integrity: 'sha384-Zde7GXYEqivtf6MDEdlJYlSvFw8HvMuFNe97MxA/ZaALvsMNSB/+vUheqcIZyTlL' }
       ],
       globals: ['DOMPurify']
+    },
+    xlsx: {   /* SheetJS. Gói xlsx trên npm dừng ở 0.18.5, còn CVE-2023-30533 và CVE-2024-22363; @e965/xlsx đăng lại bản chính thức 0.20.3 đã vá. */
+      version: '0.20.3',
+      provider: 'jsdelivr',
+      license: 'Apache-2.0',
+      js: [
+        { url: JSD + '@e965/xlsx@0.20.3/dist/xlsx.full.min.js', integrity: 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT' }
+      ],
+      globals: ['XLSX']
     }
   };
   /* name: { provider: 'google', family: '<tham số family của css2>' }. Google Fonts trả CSS động nên không có SRI.

@@ -225,6 +225,7 @@ Kit.dataFigure.set(fig, data);   // thay dữ liệu lúc chạy, dựng lại h
 | `katex` | 0.19.1, jsDelivr (font KaTeX tự tải theo `katex.min.css`) | `math.js` |
 | `marked` | 18.4.4, jsDelivr | `markdown.js` |
 | `dompurify` | 3.5.2, jsDelivr | `markdown.js` |
+| `xlsx` | 0.20.3 (SheetJS, gói `@e965/xlsx`), jsDelivr | trang đọc file Excel |
 | `be-vietnam-pro`, `space-grotesk`, `jetbrains-mono` | font Google Fonts | `data-k-font` |
 
 Trang muốn dùng font ngoài: `<html data-k-font="be-vietnam-pro space-grotesk">`. Kit nạp ngay từ `<head>`, token `--sans`, `--display`,

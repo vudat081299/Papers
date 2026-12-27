@@ -1,0 +1,335 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "title": "JSON Analysis",
+   "lead": "Dán JSON vào, kể cả khi nó hỏng: trang sửa lỗi, dựng thành cây để tìm, và so được hai bản."
+  },
+  {
+   "type": "el",
+   "tag": "div",
+   "attrs": {
+    "id": "ja"
+   }
+  },
+  {
+   "type": "section",
+   "id": "samples",
+   "title": "Samples to try",
+   "toc": "Samples",
+   "blocks": [
+    "Mỗi nút nạp một kiểu lỗi hay gặp vào ô sửa. Bản đang viết dở được lưu vào History trước.",
+    {
+     "type": "el",
+     "tag": "div",
+     "attrs": {
+      "id": "ja-samples"
+     }
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "guide",
+   "title": "How to use it",
+   "toc": "Guide",
+   "blocks": [
+    {
+     "type": "details",
+     "summary": "Repair: what gets fixed",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "**Edit** là bài gốc. **Inspect** tô từng chỗ đã sửa trên chính bài ấy; rê chuột, chạm hoặc bấm Tab tới một chỗ để đọc lý do.",
+        "Sửa được: thiếu hoặc thừa ngoặc và dấu phẩy, khoá không nháy, nháy đơn, nháy cong, comment, `True`, `None`, `NaN`, số kiểu `1_000` hay `0x1F`, xuống dòng giữa chuỗi, chữ của log đứng trước, bài bị cắt giữa chừng.",
+        "Số giữ nguyên từng chữ số. `9007199254740993` lớn hơn $2^{53}$ nên JavaScript làm tròn thành `9007199254740992`; cây, Copy và Download ở đây thì không.",
+        "Khoá trùng được giữ đủ và gắn nhãn {en|duplicate key}. Phần mềm khác thường chỉ giữ lần cuối.",
+        "Sửa là đoán. Với bài hỏng nặng, xem **Inspect** trước khi dùng kết quả. **Beautify** và **Minify** cũng mở Inspect trước khi viết đè."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Search: contains, regex and path",
+     "blocks": [
+      "Cả ba kiểu không phân biệt hoa thường. Cây chỉ giữ lại nhánh có kết quả.",
+      {
+       "type": "h3",
+       "text": "Path",
+       "tocSkip": true
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Example",
+        "Meaning"
+       ],
+       "rows": [
+        [
+         "`user`",
+         "trường `user` ở gốc, kèm cả nhánh của nó"
+        ],
+        [
+         "`user.co`",
+         "đoạn cuối khớp theo chữ đầu: `user.code`, `user.country`"
+        ],
+        [
+         "`user.addr.city`",
+         "đi xuống từng tầng bằng dấu chấm"
+        ],
+        [
+         "`items[0]` · `items.0`",
+         "phần tử đầu của mảng `items`"
+        ],
+        [
+         "`items.*.sku`",
+         "`*` là một tầng bất kỳ: `sku` của mọi phần tử"
+        ],
+        [
+         "`**.price`",
+         "`**` là bao nhiêu tầng cũng được: mọi `price` trong bài"
+        ],
+        [
+         "`[\"a.b\"].id`",
+         "tên khoá có dấu chấm thì đặt trong ngoặc và nháy"
+        ]
+       ]
+      },
+      {
+       "type": "h3",
+       "text": "Regex",
+       "tocSkip": true
+      },
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Example",
+        "Meaning"
+       ],
+       "rows": [
+        [
+         "`price`",
+         "có chữ “price”"
+        ],
+        [
+         "`^user`",
+         "bắt đầu bằng “user”: `user`, `username`"
+        ],
+        [
+         "`id$`",
+         "kết thúc bằng “id”: `id`, `userId`"
+        ],
+        [
+         "`^total$`",
+         "đúng bằng “total”"
+        ],
+        [
+         "`name|email`",
+         "có “name” hoặc “email”"
+        ],
+        [
+         "`a.b`",
+         "`.` là một ký tự bất kỳ: `axb`"
+        ],
+        [
+         "`a.*b`",
+         "“a”, rồi gì cũng được hoặc không có gì, rồi “b”"
+        ],
+        [
+         "`a.+b`",
+         "như trên, nhưng ở giữa có ít nhất một ký tự"
+        ],
+        [
+         "`a.{2,3}b`",
+         "ở giữa có 2 tới 3 ký tự"
+        ],
+        [
+         "`\\d{4}`",
+         "bốn chữ số liền nhau: `2026`"
+        ],
+        [
+         "`-?\\d+`",
+         "số nguyên, có thể âm"
+        ],
+        [
+         "`[aeiou]`",
+         "một trong các ký tự trong ngoặc"
+        ],
+        [
+         "`[^0-9]`",
+         "một ký tự không phải chữ số"
+        ],
+        [
+         "`colou?r`",
+         "ký tự trước `?` có hay không cũng được: “color”, “colour”"
+        ],
+        [
+         "`(cat|dog)s?`",
+         "một nhóm, thêm “s” hoặc không"
+        ],
+        [
+         "`\\.vn\\b`",
+         "có “.vn”; `\\.` là dấu chấm thật"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Compare: how differences are found",
+     "blocks": [
+      {
+       "type": "ul",
+       "items": [
+        "Hai bên được sửa lỗi rồi xếp khoá theo bảng chữ cái, nên thứ tự khoá không tính là khác.",
+        "`1`, `1.0` và `1e0` là cùng một số. Chuỗi `\"1\"` và số `1` là khác nhau.",
+        "Mảng so theo vị trí. Chèn một phần tử vào đầu mảng thì mọi phần tử phía sau đều bị tính là đổi.",
+        "Dấu − là phần của A, dấu + là phần của B; đoạn chữ khác nhau được tô đậm. **Only differences** ẩn các dòng giống nhau."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Keyboard shortcuts",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "compact"
+       ],
+       "head": [
+        "Key",
+        "Action"
+       ],
+       "rows": [
+        [
+         "{kbd|Ctrl} / {kbd|⌘} + {kbd|S}",
+         "lưu vào History"
+        ],
+        [
+         "{kbd|/}",
+         "tới ô tìm"
+        ],
+        [
+         "{kbd|Esc}",
+         "xoá chữ trong ô tìm; thoát khung phóng to"
+        ],
+        [
+         "{kbd|↑} {kbd|↓} {kbd|PageUp} {kbd|PageDown} {kbd|Home} {kbd|End}",
+         "đi trong cây"
+        ],
+        [
+         "{kbd|→} {kbd|←}",
+         "mở, gập một nhánh; vào trong, ra ngoài"
+        ],
+        [
+         "{kbd|Enter}",
+         "gập, mở nhánh; với giá trị thì chép"
+        ],
+        [
+         "{kbd|C}",
+         "chép dòng đang chọn thành JSON"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "type": "details",
+     "summary": "Where your data goes",
+     "blocks": [
+      "Mọi việc chạy trong trình duyệt; JSON không gửi đi đâu. History nằm trong bộ nhớ của trình duyệt này (`localStorage`, thường khoảng 5 MB) và mất khi bạn xoá dữ liệu trang. Trên máy dùng chung, xoá các bản đã lưu sau khi xong.",
+      "Mở file tới 8 MB. Bài quá dài để lưu vẫn xem được, chỉ không có trong History."
+     ]
+    }
+   ]
+  }
+ ],
+ "texts": {
+  "placeholder": "Dán JSON vào đây, hoặc thả file vào.\nThiếu ngoặc, thiếu nháy, viết liền một dòng đều được.",
+  "private": "Chỉ lưu trong trình duyệt này.",
+  "historyEmpty": "Chưa có gì. JSON bạn nhập được tự lưu ở đây.",
+  "empty": "Chưa có JSON. Dán vào ô nhập, hoặc chọn một bài mẫu ở dưới.",
+  "unreadable": "Không thấy JSON nào đọc được trong đoạn chữ này.",
+  "tooDeep": "JSON lồng sâu hơn 800 tầng, trang không dựng cây.",
+  "noMatch": "Không có kết quả.",
+  "inspectEmpty": "Chưa có gì để xem.",
+  "inspectClean": "JSON đúng, không phải sửa chỗ nào.",
+  "capped": "Chỉ hiện 800 chỗ đầu.",
+  "nothing": "Chưa có JSON để xử lý.",
+  "saveEmpty": "Chưa có gì để lưu.",
+  "saved": "Đã lưu vào History.",
+  "storageFull": "Không lưu được: bộ nhớ của trình duyệt đã đầy. Xoá bớt bản cũ trong History.",
+  "deleted": "Đã xoá “{name}”.",
+  "restored": "Đã lấy lại.",
+  "opened": "Đã mở {name}.",
+  "tooBig": "File {size} MB, quá giới hạn 8 MB.",
+  "fileEmpty": "File trống.",
+  "fileFail": "Không đọc được file.",
+  "copyFail": "Không chép được. Bôi đen rồi chép tay.",
+  "copiedAll": "Đã chép JSON.",
+  "copiedBranch": "Đã chép nhánh thành JSON.",
+  "copiedValue": "Đã chép giá trị.",
+  "pasted": "Đã dán.",
+  "pasteEmpty": "Bộ nhớ tạm trống.",
+  "pasteBlocked": "Trình duyệt chặn đọc bộ nhớ tạm. Bấm vào ô rồi dán bằng Ctrl / ⌘ + V.",
+  "reviewFirst": "Có {n} chỗ sửa. Xem trước khi viết đè.",
+  "beautified": "Đã viết lại cho dễ đọc.",
+  "minified": "Đã viết gọn.",
+  "downloaded": "Đã tải {name}.",
+  "comparePlaceholder": "Dán JSON vào đây. Bài hỏng được tự sửa.",
+  "compareEmpty": "Dán JSON vào cả A và B, kết quả hiện ở đây.",
+  "compareUnreadable": "Bên {side} chưa có JSON đọc được.",
+  "identical": "Giống hệt nhau: cùng khoá, cùng giá trị (không tính thứ tự khoá).",
+  "tones": {
+   "ins": "Đã thêm",
+   "removed": "Đã bỏ qua",
+   "changed": "Đã viết lại"
+  },
+  "repairs": {
+   "comment": "JSON không có comment.",
+   "openStringLine": "Chuỗi chưa đóng ở cuối dòng, thêm dấu nháy.",
+   "openString": "Chuỗi chưa đóng, thêm dấu nháy.",
+   "quotes": "JSON chỉ dùng nháy kép thẳng (\"), không dùng {q}.",
+   "control": "Xuống dòng hoặc Tab viết thẳng trong chuỗi; JSON phải viết \\n, \\t.",
+   "escape": "Ký tự sau dấu \\ không hợp lệ, giữ lại chữ.",
+   "number": "JSON không viết số kiểu này: {from} → {to}.",
+   "bigNumber": "{n} số nguyên lớn hơn 2^53. Trang giữ đủ chữ số, nhưng JavaScript và nhiều công cụ sẽ làm tròn: {from} → {to}.",
+   "case": "JSON viết chữ thường: {from} → {to}.",
+   "literal": "{word} không có trong JSON. Cây hiện nguyên chữ, khi xuất thành null.",
+   "bare": "“{word}” thiếu nháy, coi là chuỗi.",
+   "bareKey": "Khoá “{word}” thiếu nháy.",
+   "noKey": "Giá trị không có khoá.",
+   "noValue": "Khoá “{word}” không có giá trị, điền null.",
+   "missingColon": "Thiếu dấu : sau khoá.",
+   "equals": "Dùng = thay cho dấu :.",
+   "missingComma": "Thiếu dấu phẩy.",
+   "extraComma": "Dấu phẩy thừa.",
+   "openArray": "Thiếu ] đóng mảng.",
+   "openObject": "Thiếu } đóng object.",
+   "stray": "Dấu {c} lạc chỗ.",
+   "strayQuote": "Dấu nháy lạc ở đầu bài.",
+   "junk": "Chữ đứng trước JSON.",
+   "junkAfter": "Chữ đứng sau JSON.",
+   "outerOpen": "Thiếu { ngoài cùng.",
+   "outerClose": "Thiếu } ngoài cùng.",
+   "duplicate": "Khoá “{word}” xuất hiện {n} lần. Cây giữ cả {n}; phần mềm khác thường chỉ lấy lần cuối.",
+   "merged": "{n} giá trị đứng liền nhau, gom thành một mảng.",
+   "other": "JSON sai chuẩn, nhưng không chỉ ra được đúng chỗ."
+  }
+ }
+}

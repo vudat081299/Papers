@@ -321,6 +321,28 @@ window.HUB = {
       keywords: 'design system thư viện giao diện component mẫu trang template token màu biểu đồ'
     },
     {
+      section: 'tools',
+      href: 'pages/json-analysis.html',
+      key: '5',
+      kind: 'JSON tool',
+      title: 'JSON Analysis',
+      hint: 'Xem, sửa, so JSON',
+      desc: 'Dán JSON, kể cả JSON hỏng, để xem thành cây, tìm, sửa và so hai bản. Chỉ rõ từng chỗ sai và giữ đủ chữ số của số lớn.',
+      tags: ['JSON', 'Diff', 'Formatter'],
+      keywords: 'json viewer beautify minify repair so sánh sửa lỗi cây regex path data'
+    },
+    {
+      section: 'tools',
+      href: 'pages/excel-to-table.html',
+      key: '2',
+      kind: 'Spreadsheet viewer',
+      title: 'Excel to Table',
+      hint: 'Mở Excel, CSV',
+      desc: 'Mở file Excel hoặc CSV thành bảng ngay trong trình duyệt: chọn sheet, tìm, sắp xếp, chép, tải CSV, lấy mã HTML. File không rời khỏi máy.',
+      tags: ['Excel', 'CSV', 'HTML table'],
+      keywords: 'xlsx xls ods bảng tính spreadsheet viewer convert đọc file'
+    },
+    {
       section: 'books',
       href: 'pages/how-to-lie-with-statistics.html',
       kind: 'Book summary',
