@@ -110,6 +110,9 @@ jobs:
           path: code/tennis-tracking/demo
       - name: Analyse the rendered session with the code of the app
         run: tools/demo-video/analyse.sh demo/video/* analysed
+      - name: Positions, small, in the log
+        if: always()
+        run: echo "DATA positions $(python3 -c 'import json,sys;print(json.dumps([[round(p["t_video"],2)]+([round(p["x"],2),round(p["y"],2)] if p["seen"] else []) for p in json.load(open(sys.argv[1]))]))' analysed/Sessions/*/positions.json | gzip -9 | base64 | tr -d '\n')"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
