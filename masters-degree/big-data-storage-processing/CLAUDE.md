@@ -1,6 +1,7 @@
 # `masters-degree/big-data-storage-processing/` — môn IT4043E
 
 - Mục lục ở `README.md`: thêm tài liệu thì thêm một dòng ở đó.
+- `football-data-platform.html`: trang kể đồ án, dùng UI Kit, làm theo skill `build-page`. Chữ ở `data/`, hình ở `js/`, số của hình sinh bằng `tools/build-football-data-platform-figures.py`; kiểm số bằng `tools/check.sh`.
 - `project/`: đồ án nhóm. Bắt đầu ở `project/README.md`; phân công và hợp đồng giữa các phần ở `project/PLAN.md`.
 - Mọi mục dưới đây là luật của trang ghi chép, không áp cho `project/`.
 
