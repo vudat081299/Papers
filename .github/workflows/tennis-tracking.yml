@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tennis-tracking-ci
+  group: tennis-tracking-ci-${{ github.event_name }}
   cancel-in-progress: false
 defaults:
   run:
@@ -182,8 +182,10 @@ jobs:
             code/tennis-tracking/app/*.log
             code/tennis-tracking/app/shots
 
+  # Hơn nửa giờ, vì máy giả lập không có chip tăng tốc; chỉ chạy khi bấm Run workflow.
   video-on-simulator:
     needs: demo-video
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-15
     timeout-minutes: 75
     steps:
