@@ -1,0 +1,131 @@
+name: TennisTracking
+options:
+  bundleIdPrefix: com.example.tennistracking
+  deploymentTarget:
+    iOS: "17.0"
+    watchOS: "10.0"
+  developmentLanguage: vi
+  createIntermediateGroups: true
+
+settings:
+  base:
+    # Choose your own team in Xcode, Signing & Capabilities.
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+packages:
+  TennisCore:
+    path: TennisCore
+
+targets:
+  TennisTracking:
+    type: application
+    platform: iOS
+    sources:
+      - path: Phone
+    dependencies:
+      - package: TennisCore
+      - target: TennisTrackingWatch
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tennistracking
+        TARGETED_DEVICE_FAMILY: "1"
+    info:
+      path: Phone/Info.plist
+      properties:
+        CFBundleDisplayName: Tennis Tracking
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSCameraUsageDescription: Quay buổi chơi để tìm từng cú đánh và vị trí của bạn trên sân. Video ở lại trên máy này.
+        NSMicrophoneUsageDescription: Ghi tiếng vỗ tay để khớp giờ giữa video và Apple Watch.
+        # Copy session folders to a Mac with a cable or the Files app.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: Phone/TennisTracking.entitlements
+      properties: {}
+
+  TennisTrackingWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: Watch
+    dependencies:
+      - package: TennisCore
+      - sdk: HealthKit.framework
+      - sdk: WatchConnectivity.framework
+      - sdk: CoreMotion.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tennistracking.watchkitapp
+        TARGETED_DEVICE_FAMILY: "4"
+        SKIP_INSTALL: YES
+    info:
+      path: Watch/Info.plist
+      properties:
+        CFBundleDisplayName: Tennis Tracking
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.example.tennistracking
+        # The Watch records without the iPhone, but it is installed with the iPhone app.
+        WKRunsIndependentlyOfCompanionApp: false
+        WKBackgroundModes:
+          - workout-processing
+        NSMotionUsageDescription: Đọc chuyển động cổ tay để tìm từng cú đánh.
+        NSHealthUpdateUsageDescription: Mở một buổi tập tennis để tiếp tục ghi khi bạn hạ tay và màn hình tắt.
+        NSHealthShareUsageDescription: App không đọc dữ liệu sức khoẻ của bạn. Quyền này đi kèm với việc mở buổi tập.
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: Watch/TennisTrackingWatch.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+
+  TennisTrackingTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: PhoneTests
+        excludes:
+          - Linux
+    dependencies:
+      # TennisCore comes with the app; linking it here again would give two copies of every type.
+      - target: TennisTracking
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tennistracking.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  TennisTracking:
+    build:
+      targets:
+        TennisTracking: all
+        TennisTrackingWatch: all
+        TennisTrackingTests: [test]
+    test:
+      config: Debug
+      targets:
+        - TennisTrackingTests
+    run:
+      config: Debug
+  TennisTrackingWatch:
+    build:
+      targets:
+        TennisTrackingWatch: all
+    run:
+      config: Debug

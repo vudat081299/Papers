@@ -1,0 +1,165 @@
+"""Detection, windows, clock matching and frame sampling."""
+
+import numpy as np
+import pytest
+from scipy.signal import find_peaks
+
+from tennis_tracking import config, detect, frames, sync, window
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_peaks_equal_scipy_on_a_regular_clock(seed):
+    rng = np.random.default_rng(seed)
+    x = np.convolve(rng.random(5000), np.ones(9) / 9, "same") * 1000
+    x = np.where(rng.random(5000) < 0.3, np.round(x, -1), x)  # makes flat tops
+    t = np.arange(5000) / 100
+    # scipy measures distance in samples: 80 samples apart is allowed, 79 is not.
+    expected, _ = find_peaks(x, height=400, distance=80)
+    np.testing.assert_array_equal(detect.find_peaks(t, x, 400, 0.7999), expected)
+
+
+def _signal(n=300, rate=100.0):
+    t = 10 + np.arange(n) / rate
+    values = np.stack([np.sin(t * (k + 1)) for k in range(6)], axis=1)
+    return t, values[:, :3], values[:, 3:]
+
+
+def test_window_interpolates_by_time():
+    t, acc, gyro = _signal()
+    w = window.make_window(t, acc, gyro, 11.5)
+    grid = 11.5 - 0.75 + np.arange(90) / 60
+    assert w.shape == (6, 90) and w.dtype == np.float32
+    np.testing.assert_allclose(w, [np.sin(grid * (k + 1)) for k in range(6)], atol=1e-3)
+
+
+def test_window_refuses_missing_data_and_gaps():
+    t, acc, gyro = _signal()
+    assert window.make_window(t, acc, gyro, 10.7) is None
+    assert window.make_window(t, acc, gyro, 12.6) is None
+    inside = np.r_[0:150, 156:300]
+    assert window.make_window(t[inside], acc[inside], gyro[inside], 11.5) is None
+    four = np.r_[0:150, 153:300]  # 40 ms is allowed
+    assert window.make_window(t[four], acc[four], gyro[four], 11.5) is not None
+    before = np.r_[0:50, 60:300]  # a gap that ends before the window starts
+    assert window.make_window(t[before], acc[before], gyro[before], 11.5) is not None
+
+
+def test_classification_threshold():
+    assert window.classify([0.6, 0.4, 0, 0, 0, 0]) == ("forehand", 0.6)
+    assert window.classify([0.59, 0.41, 0, 0, 0, 0]) == ("unknown", 0.59)
+    assert window.classify([0, 0, 0, 0, 0, 1.0])[0] == "none"
+
+
+def test_rhythm_uses_each_peak_once():
+    assert sync.rhythm_clusters([0, 0.5, 1.7]) == [[0, 0.5, 1.7]]
+    assert sync.rhythm_clusters([0, 1.2, 1.7]) == []
+    assert sync.rhythm_clusters([0, 0.5, 1.0, 2.2]) == [[0.5, 1.0, 2.2]]
+    assert sync.rhythm_clusters([]) == []
+
+
+def test_silent_audio_has_no_claps():
+    assert sync.audio_claps(np.zeros(8000, np.float32), 8000, 0) == []
+
+
+def _clusters(starts):
+    return [[s, s + 0.5, s + 1.7] for s in starts]
+
+
+def _moved(clusters, a, b):
+    return [[a * x + b for x in c] for c in clusters]
+
+
+def test_fit_recovers_the_clock():
+    w = _clusters([100, 1500, 4000])
+    r = sync.fit(w, _moved(w, 1 + 5e-5, 12.0))
+    assert r["status"] == "ok"
+    assert r["a"] == pytest.approx(1 + 5e-5, abs=1e-10) and r["b"] == pytest.approx(12.0, abs=1e-6)
+    assert [p["use"] for p in r["anchors"]] == ["fit"] * 3 + ["check"] * 3 + ["fit"] * 3
+
+
+@pytest.mark.parametrize("starts,a,status", [
+    ([], 1, "failed"), ([10], 1, "unverified"), ([10, 900], 1, "unverified"), ([10, 700], 1 + 3e-4, "failed"),
+    ([10, 300, 700], 1 - 3e-4, "failed"), ([10, 900, 2000], 1, "ok"),
+])
+def test_fit_status(starts, a, status):
+    w = _clusters(starts)
+    assert sync.fit(w, _moved(w, a, 5))["status"] == status
+
+
+def test_no_slope_from_claps_close_together():
+    """Three clusters in 145 s with a few ms of jitter used to be far off after 90 minutes."""
+    rng = np.random.default_rng(0)
+    for _ in range(50):
+        w = [[q + rng.normal(0, 0.005) for q in c] for c in _clusters([5, 35, 150])]
+        v = [[q + 2400 + rng.normal(0, 0.005) for q in c] for c in _clusters([5, 35, 150])]
+        r = sync.fit(w, v)
+        assert r["status"] == "ok" and r["a"] == 1 and r["b"] == pytest.approx(2400, abs=0.03)
+    w = _clusters([0, 599.9])
+    assert sync.fit(w, _moved(w, 1 + 1e-4, 0))["a"] == 1
+    w = _clusters([0, 600])
+    assert sync.fit(w, _moved(w, 1 + 1e-4, 0))["a"] == pytest.approx(1 + 1e-4, abs=1e-9)
+
+
+def test_clusters_heard_by_one_device_are_dropped():
+    w = _clusters([100, 700, 2000, 4000])
+    v = _moved([w[0], w[2], w[3]], 1 + 1e-5, 50)
+    r = sync.fit(w, v)
+    assert r["status"] == "ok" and len(r["anchors"]) == 9
+    assert r["b"] == pytest.approx(50, abs=1e-6)
+    # Equal counts, but a different one is missing on each side.
+    r = sync.fit(_clusters([400, 1900, 3700]), _moved(_clusters([1900, 3700, 5400]), 1, 50))
+    assert r["status"] == "unverified" and r["b"] == pytest.approx(50) and len(r["anchors"]) == 6
+
+
+@pytest.mark.parametrize("drift,status", [(5e-5, "ok"), (-1.9e-4, "ok"), (2.2e-4, "failed"), (6e-4, "failed")])
+def test_two_hours_of_drift(drift, status):
+    """The offset moves by 0.36 s at 5e-5, more than clap jitter alone would allow."""
+    w = _clusters([1000, 4600, 8200])
+    r = sync.fit(w, _moved(w, 1 + drift, 37.5))
+    assert r["status"] == status
+    if abs(drift) < 5e-4:
+        assert len(r["anchors"]) == 9 and r["a"] == pytest.approx(1 + drift, abs=1e-9)
+
+
+def test_drift_allowance_does_not_pair_a_cluster_twice():
+    w = _clusters([100, 3700])
+    v = _clusters([100, 3699.4, 3701.2])
+    pairs = sync.pair_clusters(w, v)
+    assert [p[0][0] for p in pairs] == [100, 3700] and pairs[1][1][0] == 3699.4
+
+
+def test_ambiguous_claps_fail_instead_of_guessing():
+    """One cluster against three used to land on the wrong one, minutes away."""
+    rng = np.random.default_rng(1)
+    failed = 0
+    for _ in range(100):
+        r = sync.fit([[100, 100.5, 101.7]], [[s + d + rng.normal(0, 0.005) for d in (0, 0.5, 1.7)] for s in (2500, 4300, 6100)])
+        failed += r["status"] == "failed"
+    assert failed == 100
+    r = sync.fit([[100, 100.36, 101.22]], [[2500, 2500.74, 2502.33]])
+    assert (r["status"], r["a"], r["b"], r["anchors"]) == ("failed", 1.0, 0.0, [])
+
+
+def test_align_strokes():
+    rng = np.random.default_rng(1)
+    w = np.cumsum(rng.uniform(1, 6, 60))
+    v = np.sort(np.r_[w[10:55] + 4.62 + rng.normal(0, 0.02, 45), rng.uniform(0, 200, 5)])
+    r = sync.align_strokes(w, v, 8)
+    assert r["offset"] == pytest.approx(4.62, abs=0.01) and r["matches"] >= 45
+    assert sync.align_strokes(w[:19], v, 8) is None
+
+
+def test_frame_plan():
+    plan = frames.plan(10.0, [3.0, 3.2, 9.9])
+    times = [t for t, _ in plan]
+    assert times == sorted(set(times)) and times[-1] < 10.0
+    assert sum(level == 1 for _, level in plan) == len([t for t in np.arange(0, 10, 0.5) if not (2.5 <= t <= 3.7 or t >= 9.4)])
+    near = [t for t, level in plan if level == 2 and t < 5]
+    assert near[0] == pytest.approx(2.5) and near[-1] == pytest.approx(3.7)
+    np.testing.assert_allclose(np.diff(near), 1 / 30)
+    assert frames.recovery(5.0, 5.45) == [(pytest.approx(5 + k / 10), 3) for k in (1, 2, 3, 4)]
+    assert len(frames.recovery(5.0, 60)) == 10
+
+
+def test_config_kinds_match_the_model_order():
+    assert config.MODEL_CLASSES == ("forehand", "backhand", "forehand_volley", "backhand_volley", "overhead", "none")

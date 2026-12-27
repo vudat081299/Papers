@@ -1,0 +1,91 @@
+import Foundation
+import TennisCore
+import XCTest
+#if canImport(PhoneLogic)
+@testable import PhoneLogic
+#else
+@testable import TennisTracking
+#endif
+
+/// A made-up session: Watch clock from 5000 s, video clock from 90000 s, 160 s long, a stroke every five seconds
+/// except where the players clap (3, 70 and 150 s).
+struct SessionFixture {
+    static let videoStart = 90_000.0
+    static let strokeTimes = stride(from: 10.0, to: 145, by: 5).filter { abs($0 - 70) > 3 }
+
+    let repository: SessionRepository
+    let inbox: TransferInbox
+    let events = EventLog()
+    let id = SessionInfo.newID()
+    let manifest: MotionManifest
+    private let watchFolder: URL
+
+    final class EventLog: @unchecked Sendable {
+        private let lock = NSLock()
+        private var stored: [TransferEvent] = []
+        func add(_ event: TransferEvent) { lock.withLock { stored.append(event) } }
+        var all: [TransferEvent] { lock.withLock { stored } }
+        var acks: [SyncAck] { all.compactMap { if case .complete(let ack) = $0 { return ack } else { return nil } } }
+    }
+
+    static func temporary() -> URL { FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString) }
+
+    init(claps: Bool = true) throws {
+        let repository = SessionRepository(sessions: Self.temporary(), work: Self.temporary())
+        let events = events
+        self.repository = repository
+        inbox = TransferInbox(folder: Self.temporary(), repository: repository) { id in
+            SessionInfo(sessionID: id, playerID: "p", racketHand: .right, watchWrist: .right)
+        } onEvent: { events.add($0) }
+
+        let clapTimes = [3.0, 3.5, 4.7, 70, 70.5, 71.7, 150, 150.5, 151.7]
+        let samples = (0..<16_000).map { index -> MotionSample in
+            let t = Double(index) / 100
+            var acc = Vec3.zero
+            if claps, clapTimes.contains(where: { abs($0 - t) < 0.004 }) { acc.x = 5 }
+            let swing = Self.strokeTimes.map { exp(-pow((t - $0) / 0.05, 2)) }.max() ?? 0
+            return MotionSample(t: 5000 + t, seq: UInt32(index), acc: acc, gyro: Vec3(x: Float(swing * 15), y: 0, z: 0),
+                                gravity: .zero, quat: .zero)
+        }
+        watchFolder = Self.temporary()
+        let writer = try MotionChunkWriter(directory: watchFolder, sessionID: id, sampleRate: 100)
+        try writer.append(samples)
+        manifest = try writer.finish()
+    }
+
+    func send(chunks: [Int]? = nil, manifest sendsManifest: Bool = true) async throws {
+        for chunk in manifest.chunks where chunks?.contains(chunk.index) ?? true {
+            try give(SessionStore.File.chunk(chunk.index), .chunk, index: chunk.index, crc32: chunk.crc32, count: chunk.count)
+        }
+        if sendsManifest {
+            let data = try Data(contentsOf: watchFolder.appendingPathComponent(SessionStore.File.manifest))
+            try give(SessionStore.File.manifest, .manifest, index: manifest.chunks.count, crc32: CRC32.checksum(data), count: manifest.sampleCount)
+        }
+        await inbox.drain()
+    }
+
+    private func give(_ name: String, _ kind: TransferMetadata.Kind, index: Int, crc32: UInt32, count: Int) throws {
+        let copy = Self.temporary()
+        try FileManager.default.copyItem(at: watchFolder.appendingPathComponent(name), to: copy)
+        try inbox.accept(file: copy, metadata: TransferMetadata(kind: kind, sessionID: id, index: index, crc32: crc32, count: count))
+    }
+
+    func addVideo(to session: String? = nil, calibrated: Bool = true) async throws {
+        let session = session ?? id
+        let frames = (0..<9600).map { Self.videoStart + Double($0) / 60 }
+        try FrameTimes.encode(frames).write(to: repository.folder(session).appendingPathComponent(SessionStore.File.frames))
+        try Data([0]).write(to: repository.videoURL(session))
+        if calibrated { try await repository.appendCalibration(Self.calibration(), session: session) }
+    }
+
+    /// The view from the recommended place behind the left corner.
+    static func camera() -> Homography {
+        let image = [(0.2345, 0.8593), (1.1403, 0.6783), (0.2289, 0.4953), (0.5012, 0.4842)].map { Point2(x: $0.0 * 1920, y: $0.1 * 1080) }
+        let court = [Point2(x: 0, y: 0), Point2(x: 0, y: Court.width), Point2(x: Court.length, y: 0), Point2(x: Court.length, y: Court.width)]
+        return Homography.fit(image: image, court: court)!
+    }
+
+    static func calibration() -> CalibrationRecord {
+        CalibrationRecord(validFrom: videoStart, imageWidth: 1920, imageHeight: 1080, points: [], homography: camera().m, rmsM: 0)
+    }
+}

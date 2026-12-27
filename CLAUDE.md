@@ -20,6 +20,7 @@ Ba luật gốc:
 | `pages/` | bộ sưu tập | page một file HTML (khung) + `pages/data/<tên>.json` (nội dung), JS ở `pages/js/` |
 | `step-planner/` | app độc lập | Data Science Step Planner; luật riêng ở `step-planner/CLAUDE.md` |
 | `md-annotate/` | app độc lập | nhận xét lên văn bản markdown, gom thành prompt; luật riêng ở `md-annotate/CLAUDE.md` |
+| `tennis-tracking/` | app Watch, iPhone và phân tích | code của `pages/tennis-tracking.html`: Swift, Python, đáp án chung; luật riêng ở `tennis-tracking/CLAUDE.md` |
 | `masters-degree/` | trang độc lập | 8 project cao học (môn học, đồ án, luận văn, lịch học); luật riêng ở `CLAUDE.md` trong từng thư mục con |
 | `web-builder/` | CSS độc lập | chỉ `web-builder.css`, ba trang của `masters-degree/` link vào |
 | `tools/` | công cụ của repo | `check.cjs` kiểm trên trình duyệt mọi trang vừa đổi; `lint.json` cấu hình `common/ui/tools/lint.cjs` |
@@ -60,6 +61,11 @@ Mỗi file một việc. Điều file khác đã ghi thì trỏ tới, đừng c
 | `content/sentences.md` | bộ câu Việt – Anh; nguồn sinh `data/sentences.json` |
 | **Trang bếp, `cooking/`** | |
 | `README.md`, `CLAUDE.md`, `HANDOFF.md` | cấu trúc và cách chạy; luật riêng; việc dở |
+| **Code Tennis Tracking, `tennis-tracking/`** | |
+| `README.md`, `CLAUDE.md`, `HANDOFF.md` | cấu trúc, cài app, một buổi tập; luật riêng; việc dở |
+| `docs/SPEC.md` | hợp đồng chung: định dạng file, hằng số, thuật toán, API |
+| `docs/REPORT.md` | đã làm gì, đã kiểm gì, chưa kiểm gì |
+| `analysis/README.md` | cách chạy phần phân tích, dạy model |
 | **Phần độc lập** | có bộ file md riêng, xem `CLAUDE.md` của từng thư mục |
 
 Thư mục page nhiều file bắt buộc có đủ ba file `README.md`, `CLAUDE.md`, `HANDOFF.md`. Page một file không cần file nào.
@@ -91,6 +97,7 @@ Lệnh chạy từ gốc repo. `check <trang>` là `node tools/check.cjs <trang>
 | Thêm thư viện, font ngoài | `common/ui/js/core/libs.js`; `grep -n '#libs' common/ui/README.md` | `check <trang>` |
 | Thêm, giấu, đổi mục ở trang chủ | ghi chú đầu file `data/collection.js` | `check index.html` |
 | Sửa số, công thức một trang | page một file: sửa cả trang và phép tính ở `pages/tools/verify-<tên>.py`; khoá LLM: `llm-foundations/CLAUDE.md`, mục Thứ tự và nội dung | `check --quick <trang>` (tự chạy script ấy) |
+| Sửa code app tennis | `tennis-tracking/CLAUDE.md`, `tennis-tracking/docs/SPEC.md` | `bash tennis-tracking/tools/check.sh` |
 | Chụp, đo giao diện | `python3 -m http.server 8000`, rồi `node common/ui/tools/check-ui.cjs shot <trang> <out.png>`; phép đo khác: đầu file ấy | mở ảnh ra xem |
 
 ## Page mới

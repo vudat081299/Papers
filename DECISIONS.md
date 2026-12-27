@@ -51,3 +51,11 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: dùng lại được ở nhiều tình huống; không cũ theo từng nghị định.
 - **Mất**: người cần thủ tục cụ thể phải tra chỗ khác; điều hiển nhiên không có trên trang.
 - **Xem lại khi**: một quy định trái trực giác mà làm sai thì mất lớn; khi ấy viết thành một câu việc cần làm.
+
+## 7. Phép tính của Tennis Tracking viết hai lần, Swift và Python
+
+- **Chọn**: `TennisCore` (Swift) chạy trong app, `analysis/` (Python) chạy trên máy tính; hai bên cùng phải ra đúng đáp án trong `fixtures/`.
+- **Phương án khác**: chỉ Swift; chỉ Python trên máy chủ; một lõi C++ dùng chung.
+- **Được**: app chạy không cần mạng, video không rời điện thoại; EDA và dạy model dùng công cụ quen của Python; một bên sai thì bên kia lộ ra ngay.
+- **Mất**: đổi thuật toán phải sửa hai chỗ và sinh lại đáp án.
+- **Xem lại khi**: có thêm nền tảng thứ ba (Android) cần cùng phép tính.

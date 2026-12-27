@@ -1,0 +1,211 @@
+# Tennis Tracking — spec kỹ thuật
+
+Hợp đồng chung của ba phần: app Watch, app iPhone, phần phân tích Python. Đổi định dạng, hằng số, tên hàm ở đây trước, rồi mới sửa code.
+Vì sao chọn cách này: trang `pages/tennis-tracking.html`. Mã chức năng W1–W6, P1–P19 và BQ1–BQ8 lấy từ trang ấy.
+
+## 1. Cấu trúc
+
+```text
+tennis-tracking/
+  app/project.yml              XcodeGen: app iOS "TennisTracking", app watchOS "TennisTrackingWatch"
+  app/TennisCore/              Swift package thuần Foundation; chạy và test được trên Linux
+  app/Watch/  app/Phone/       SwiftUI của từng app
+  app/PhoneTests/              test của app iPhone: Cmd-U trong Xcode, Linux/run.sh trên Linux
+  analysis/tennis_tracking/    package Python: đọc phiên, phân tích, EDA, dạy model, xuất Core ML
+  analysis/tests/
+  fixtures/*.json              đáp án chung do Python sinh; Swift phải ra cùng kết quả
+```
+
+Nền: iOS 17, watchOS 10, Swift 5.9 trở lên, Python 3.11 trở lên.
+
+## 2. Thư mục một phiên
+
+Tên thư mục là `session_id` (UUID chữ thường). JSON dùng `snake_case`, thời gian là giây dạng số thực. Ghi JSON theo cách thay nguyên file (atomic). `updated_at` là giây Unix.
+
+| File | Ai ghi | Nội dung |
+|---|---|---|
+| `session.json` | iPhone (Watch tự tạo khi mất kết nối) | `schema: 1, session_id, player_id, racket_hand: "right"/"left", watch_wrist: "right"/"left", started_at` (ISO 8601 UTC)`, watch_model, phone_model, drill` |
+| `motion/chunk-00000.tmot` … | Watch | mẫu cảm biến, mỗi file 60 giây |
+| `motion/manifest.json` | Watch | `session_id, sample_rate, sample_count, first_t, last_t, gaps: [{after_seq, seconds}], marks: [t], chunks: [{index, count, crc32, bytes}]` |
+| `video.mov`, `frames.tfrm` | iPhone | video H.265 1080p60 có tiếng; giờ từng khung hình |
+| `calibration.json` | iPhone | mảng `{valid_from, image_width, image_height, points: [{name, px, py}], homography: [9 số theo hàng], rms_m}` |
+| `sync.json` | iPhone | `a, b, status: "ok"/"unverified"/"failed", holdout_error_s, anchors: [{t_watch, t_video, use: "fit"/"check"}], stroke_offset_s` |
+| `strokes.json` | model | `model_version, config, strokes: [{event_id, t_watch, t_video, peak_dps, kind, confidence}]`; xoá làm lại được |
+| `labels.json` | người | mảng `{event_id, t_watch, kind, deleted, author, updated_at}`; model không bao giờ ghi vào |
+| `outcomes.json` | người | mảng `{event_id, t_watch, outcome: "in"/"net"/"out"/"unsure", updated_at}`; `t_watch` để gắn lại khi `strokes.json` làm lại |
+| `positions.json` | iPhone | mảng `{t_video, x, y, seen}`; `seen: false` thì `x`, `y` là `null` |
+| `blocks.json` | iPhone | mảng `{block_id, trial_id, start_t, end_t, drill, arm: "old"/"new"/null, planned_strokes, planned_blocks}`; `planned_blocks` là tổng số lượt đã bốc thăm của thử nghiệm |
+
+- Giờ gốc của Watch là đồng hồ của `CMDeviceMotion.timestamp`; của video là host time của khung hình. Hai giờ này chỉ nối với nhau qua `sync.json`.
+- Mẫu gốc không bao giờ bị sửa.
+- `kind`: `forehand`, `backhand`, `forehand_volley`, `backhand_volley`, `overhead` (giao bóng và đập, gộp ở bản đầu), `none` (không phải cú), `unknown` (chưa rõ).
+
+### `.tmot`
+
+Little-endian, đóng sát, không đệm. Header 32 byte:
+
+| Offset | Kiểu | Trường |
+|---|---|---|
+| 0 | 4 byte | `TMOT` |
+| 4 | u16 | version = 1 |
+| 6 | u16 | header_size = 32 |
+| 8 | u16 | sample_size = 64 |
+| 10 | u16 | 0 |
+| 12 | u32 | chunk_index |
+| 16 | u32 | count (0 khi file chưa đóng) |
+| 20 | f64 | first_t |
+| 28 | u32 | CRC-32 (IEEE, như zlib) của phần mẫu (0 khi file chưa đóng) |
+
+Mỗi mẫu 64 byte: `t` f64; `seq` u32; `flags` u32 (bit 0: có khoảng trống trước mẫu này; bit 1: con quay chạm trần); `acc` 3×f32 (gia tốc đã bỏ trọng lực, g); `gyro` 3×f32 (rad/s); `gravity` 3×f32 (g); `quat` 3×f32 (x, y, z sau khi đổi dấu cho w ≥ 0; w = √(1 − x² − y² − z²)).
+
+- File chưa đóng (app bị tắt đột ngột): số mẫu = phần nguyên của (độ dài − 32) / 64; bỏ phần lẻ ở cuối. File đã đóng mà `count` hoặc CRC sai thì báo lỗi.
+- Watch ghi xuống đĩa mỗi giây một lần, nên tắt đột ngột mất tối đa khoảng 1 giây.
+- Khoảng trống: hai mẫu liền nhau cách trên 0.050 s. Ghi vào manifest, không nội suy che đi.
+
+### `.tfrm`
+
+`TFRM`, u16 version = 1, u16 = 0, u64 count, rồi `count` số f64: host time của từng khung hình đã ghi vào video. `count` = 0 thì suy từ độ dài.
+
+## 3. Watch ↔ iPhone (WatchConnectivity)
+
+| Chiều | Cách gửi | Nội dung |
+|---|---|---|
+| iPhone → Watch | `sendMessage` | `{type: "start", session: <session.json>}`, trả lời `{ok, reason}`; `{type: "stop"}` |
+| Watch → iPhone | `sendMessage`, 3 giây một lần | `{type: "status", session_id, state, sample_count, rate_hz, battery, queued}` |
+| Watch → iPhone | `transferFile`, từng chunk, manifest sau cùng | metadata `{type: "chunk"/"manifest", session_id, index, crc32, count, session}` |
+| iPhone → Watch | `transferUserInfo` | `{type: "ack", session_id, sample_count, manifest_crc32}` |
+
+- iPhone nhận trùng thì bỏ qua theo `(session_id, index, crc32)`. Chỉ ack khi đủ mọi chunk trong manifest và CRC đều đúng.
+- Watch chỉ cho xoá phiên sau khi nhận ack khớp `sample_count` và CRC của manifest. Bấm "Send again" thì gửi lại những phần chưa ack.
+- `crc32` của chunk tính trên phần mẫu (như trong header); của manifest tính trên nguyên file, `index` của manifest là số chunk. `session` là `session.json`, để iPhone biết phiên do Watch tự bắt đầu.
+- Watch giữ thêm hai file chỉ nó dùng: `motion/marks.partial.json` (dấu Mark trước khi đóng phiên), `outbox.json` (đã gửi tới đâu).
+- Chunk đã đóng mà hỏng khi cứu phiên: đổi tên `.corrupt`, ghi chỗ trống vào `gaps`; phần còn lại vẫn dùng được.
+- Watch bắt đầu được khi không có iPhone; phiên ghép sau theo `session_id`.
+
+## 4. Thuật toán
+
+Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_tracking/config.py`, cùng tên, cùng giá trị.
+
+| Khâu | Cách làm | Hằng số |
+|---|---|---|
+| Tốc độ vung | `‖gyro‖ × 180/π` (°/s); đỉnh trong ±0.25 s quanh cú | |
+| Tìm cú | cực đại địa phương ≥ ngưỡng; đỉnh cao giữ trước, bỏ đỉnh gần hơn khoảng cách tối thiểu; cao nguyên phẳng lấy mẫu giữa (như `scipy.signal.find_peaks`, `distance` tính theo giờ) | 400 °/s; 0.8 s |
+| Cửa sổ cho model | 90 mẫu, 60 mẫu/giây, từ −0.75 s tới trước +0.75 s quanh đỉnh; nội suy tuyến tính theo giờ; 6 kênh `acc x y z` (g), `gyro x y z` (rad/s). Thiếu dữ liệu hoặc có khoảng trống > 0.05 s trong cửa sổ: `unknown` | 1.5 s |
+| Loại cú | 1D CNN: ba lớp `Conv1d(k=7, pad=3) → BatchNorm → ReLU → MaxPool(2)`, 6→32→64→64 kênh; trung bình theo thời gian; `Linear(64, 6)`. Đầu vào chuẩn hoá theo trung bình, độ lệch chuẩn của tập dạy, nằm trong model. Thứ tự lớp: 5 loại cú rồi `none` | xác suất cao nhất < 0.6: `unknown` |
+| Khi chưa có model | mọi đỉnh thành `unknown`, người dùng tự gán | |
+| Tìm vỗ tay | Watch: đỉnh của `‖acc‖`; video: đỉnh của năng lượng tiếng theo khung 5 ms. Ba đỉnh có khoảng cách khớp nhịp ngắn–dài (0.35–0.75 s rồi 0.85–1.6 s) thành một cụm | acc ≥ 2.5 g; tiếng ≥ 8 × trung vị |
+| Khớp giờ | `t_video = a·t_watch + b`. Ghép cụm trước, xem bên dưới. Các cụm trải dưới 600 s: `a = 1`, `b` là trung vị; từ 600 s: bình phương nhỏ nhất, `abs(a − 1)` ≤ 2e-4, quá thì `failed`. Từ ba cụm: cụm giữa để dành kiểm tra; lệch > 0.100 s: `failed`. Không có cụm để kiểm: `unverified` | |
+| Khớp bằng chuỗi cú | thử độ lệch mỗi 0.05 s, đếm cặp gần nhau < 0.15 s, lấy đỉnh cao nhất; rồi lấy trung vị độ lệch của các cặp. Cần ≥ 20 cú | |
+| Điểm ảnh → mét | DLT có chuẩn hoá Hartley, chỉ dùng cho điểm trên mặt sân; người chơi lấy điểm giữa cạnh dưới khung người | ≥ 4 điểm; giao diện đòi ≥ 8 điểm, trong đó ≥ 2 điểm trên vạch cuối gần máy (dồn hết về phía xa thì 8 điểm vẫn lệch hàng mét) |
+| Bám người | Kalman vận tốc không đổi (4 trạng thái); chọn khung gần dự đoán nhất trong bán kính `0.6 + 3.6·Δt` m; quá 1 s không thấy thì mất dấu | nhiễu đo 0.15 m, gia tốc 3 m/s² |
+| Làm mượt | cùng Kalman ấy, chạy xuôi rồi ngược (Rauch–Tung–Striebel) | như trên |
+| Tốc độ chạy | khoảng cách giữa vị trí đã mượt ở `t` và `t − 0.5 s`, chia 0.5 | dưới 1 m/s: `standing`; từ 2: `running`; còn lại: `between` |
+| Khung hình cần xem | mức 1: 2 khung/giây suốt buổi; mức 2: 30 khung/giây trong ±0.5 s quanh cú; mức 3: 10 khung/giây trong 1 s khi mất dấu | |
+
+Chi tiết để hai bên ra cùng số:
+
+- Tìm cú: hai đỉnh cao bằng nhau thì giữ đỉnh sau; đỉnh cách nhau đúng 0.8 s thì giữ cả hai.
+- Vỗ tay: đỉnh gần hơn 0.25 s là cùng một cái vỗ; chỉ xét ba đỉnh liền nhau; mỗi đỉnh dùng một lần. Năng lượng tiếng là trung bình bình phương của từng khung 5 ms, giờ lấy ở giữa khung.
+- Ghép cụm vỗ tay: hai cụm chỉ được ghép khi cả hai khoảng cách giữa ba cái vỗ lệch nhau ≤ 0.06 s; độ lệch giờ của một cặp là trung vị của ba hiệu. Hai cặp hợp nhau khi độ lệch của chúng khác nhau ≤ `0.25 + 2e-4 × |Δt|` s, `Δt` là thời gian giữa hai cặp theo Watch: đồng hồ được phép trôi, càng xa càng lệch. Lấy từng cặp làm mốc, gom các cặp hợp với mốc; mỗi cụm chỉ dùng một lần trong nhóm, trùng thì giữ cặp có độ lệch gần mốc nhất. Chọn nhóm nhiều cặp nhất; bằng nhau mà mốc hợp nhau thì chọn nhóm có tổng khác biệt so với mốc nhỏ nhất. Có hai nhóm cùng số cặp nhiều nhất mà mốc không hợp nhau: `failed`, không đoán. Không ghép được cặp nào: `a = 1, b = 0, failed`. Độ trải tính từ cái vỗ đầu của cụm đầu tới cái vỗ đầu của cụm cuối, theo Watch.
+- Cụm để dành là cụm thứ `n / 2` (đếm từ 0) trong các cặp đã ghép, không dùng khi khớp lần cuối; sai số là độ lệch lớn nhất của ba cái vỗ.
+- Khớp bằng chuỗi cú: cần ≥ 20 cặp trùng, không phải ≥ 20 cú; số cặp bằng nhau thì chọn tổng lệch nhỏ nhất.
+- Kalman: tốc độ đầu là 0, độ lệch chuẩn 3 m/s; nhiễu là gia tốc không đổi trong mỗi bước. Đứt quãng trên 1 s thì bắt đầu đường mới, và không có tốc độ ở trong quãng đứt.
+- Mất dấu người: bộ bám đứng yên ở trạng thái mất dấu tới khi được gọi `reset`; app quyết định khi nào bám lại (cùng nửa sân, đủ gần, dưới 60 s) hoặc hỏi người dùng. Không tự bám người duy nhất trong khung: có thể là đối thủ.
+- Bộ bám trả về đúng vị trí đo được đã chọn, không phải vị trí đã lọc; `positions.json` giữ vị trí đo, làm mượt ở bước sau.
+- BQ4: `swing_z` dùng độ lệch chuẩn của cả tập (chia n). BQ7: mỗi lần xáo tiếp từ thứ tự của lần trước; lượt không có cú rõ kết quả thì bỏ.
+- `minute` tính theo giờ Watch; giờ trong `blocks.json` là giờ video.
+- Cú người chơi tự thêm mà máy không thấy vẫn vào bảng cú; tốc độ vung đo lại từ mẫu gốc.
+- Khi chạy phân tích lại, cú gần cú cũ dưới 0.25 s giữ nguyên `event_id`.
+- Trường trống trong JSON: bỏ hẳn khoá hay ghi `null` đều được.
+
+Toạ độ sân: gốc ở góc sân đôi, `x` dọc sân 0–23.77 m, `y` ngang sân 0–10.97 m. Độ sâu = khoảng cách ra sau vạch cuối gần hơn: `max(−x, x − 23.77)`; số âm là đứng trong sân.
+
+Tên giao điểm: `<vạch ngang>_<vạch dọc>`. Vạch ngang: `near_base` x=0, `near_service` x=5.485, `net` x=11.885, `far_service` x=18.285, `far_base` x=23.77. Vạch dọc: `left_doubles` y=0, `left_singles` y=1.372, `center` y=5.485, `right_singles` y=9.598, `right_doubles` y=10.97. `center` chỉ có ở hai vạch giao bóng và lưới; `doubles` không có ở vạch giao bóng.
+
+### Thống kê
+
+- Bảng cú (`ShotRow`): `event_id, session_id, kind, swing_dps, run_mps` (hoặc trống)`, depth_m` (hoặc trống)`, minute, outcome`. Nhãn của người thắng nhãn của model. `kind` là `none` hoặc đã xoá thì không vào bảng.
+- BQ4: lấy cú thuận tay có kết quả `in`/`net`/`out`, `run_mps` thuộc `standing` hoặc `running`, có `depth_m`. Bỏ phiên chỉ có một trong hai nhóm: ở đó không tách được “do chạy” khỏi “do hôm ấy”. `y = 1` khi hỏng. Yếu tố: `running` 0/1, `depth_m`, `swing_z` và `minute_z` (chuẩn hoá trên tập đang xét), và biến giả cho từng phiên trừ phiên đầu (sắp theo id). Khớp bằng Newton có chia đôi bước, tối đa 50 vòng, dừng khi bước < 1e-9, ridge 1e-6 trên mọi hệ số trừ hệ số chặn; `ℓ` ở dưới gồm cả phần ridge.
+- Khoảng tin cậy 95% của một hệ số: profile likelihood. Hai đầu là chỗ `2·(ℓ_max − ℓ(β cố định)) = 3.841459`, tìm bằng chia đôi trong [−10, 10] tới 1e-9; không cắt trong khoảng ấy thì đầu đó trống (vô hạn). Không dùng Wald: khi một nhóm hỏng 0% hay 100%, khoảng Wald rộng vô lý và che mất khác biệt rõ nhất.
+- Tỷ lệ hỏng khi chạy, khi đứng: trung bình xác suất dự đoán trên mọi cú của tập, lần lượt đặt `running` = 1 và 0. Chỉ hiện khi kết luận là `more_misses` hoặc `fewer_misses`.
+- Kết luận, xét lần lượt: `too_many_unsure` (cú thuận tay ghi `unsure` > 10% số cú thuận tay đã ghi kết quả); `not_enough` (tổng hai nhóm < 240, hoặc một nhóm < 30, hoặc hai kết quả hỏng / vào không cùng xuất hiện); `more_misses` (cận dưới có và > 0); `fewer_misses` (cận trên có và < 0); `no_difference_seen`.
+- BQ5: hệ số của `minute_z` trong chính phép khớp của BQ4, trên các phiên cùng một bài tập. Bỏ phiên không ghi `drill`; so tên sau khi cắt khoảng trắng; chọn bài có nhiều phiên dùng được nhất (bằng nhau thì nhiều cú thuận tay hơn). Dưới 3 phiên dùng được: `not_enough`, kể cả khi nhiều cú “Không rõ”. BQ4 của tập ấy không khớp được thì BQ5 nhận nguyên lý do của BQ4 (`too_many_unsure` hoặc `not_enough`).
+- BQ7: gom lượt theo `trial_id`, mỗi `block_id` lấy bản ghi sau cùng; cú của lượt lấy từ bảng cú, gồm cả cú người chơi tự thêm. Một lượt xong khi mọi cú trong lượt đã có kết quả và có ít nhất một cú rõ. Các bản ghi ghi `planned_blocks` khác nhau thì lấy số lớn nhất; không ghi thì không bao giờ kết luận. Chưa xong đủ `planned_blocks` lượt: `not_enough`, chỉ hiện số lượt; xem sớm rồi dừng lúc đẹp sẽ thấy tác dụng không có thật.
+- BQ7, thứ tự lượt trước khi xáo: theo lúc chơi, tức phiên xếp theo `started_at`, trong phiên theo vị trí trong `blocks.json`; lượt đánh lại nằm ở chỗ bản ghi sau cùng.
+- BQ7, phép tính: thống kê là hiệu trung bình tỷ lệ vào sân theo lượt (`new − old`). Xáo nhãn giữa các lượt 10,000 lần, `p = (số lần |hiệu| ≥ |hiệu thật| − 1e-12, cộng 1) / 10,001`. Số ngẫu nhiên: SplitMix64, xáo Fisher–Yates từ cuối về đầu, `j = next() % (i + 1)`. Chưa đủ 13 lượt mỗi cách: `not_enough`, không hiện hiệu số. `p` < 0.05: `works` hoặc `worse`; còn lại `unclear`.
+- BQ6: so tỷ lệ vào sân và tốc độ vung trung vị của cú thuận tay (app iPhone thêm trái tay). Mỗi buổi, kể cả buổi đang xét, cần ≥ 30 cú cho con số ấy; dưới 5 buổi trước: `not_enough`. Khác thường khi lệch khỏi trung vị các buổi trước quá `max(3 × 1.4826 × MAD, 2 × noise)`. `noise` của một tỷ lệ: `√(p(1−p)·(1/n + 1/N))`, `p` là trung vị cũ kẹp trong [0.01, 0.99], `n` cú buổi này, `N` tổng số cú các buổi trước. `noise` của tốc độ vung: `1.2533 × (q3 − q1)/1.349 × √(1/n + 1/N)` với q1, q3 của buổi này. Mô phỏng tỷ lệ không đổi: luật cũ (2 × MAD, 5 buổi) báo nhầm khoảng 30% số buổi, luật này 2–4%.
+- BQ8: chỉ khi BQ4 ra `more_misses`: `saved` = tổng của `p(running = 1) − p(running = 0)` trên các cú đang chạy.
+- BQ2, BQ3: dưới 30 cú cùng loại thì ghi “chưa rõ”. Watch không đeo ở tay cầm vợt thì không hiện tốc độ vung và không so buổi bằng tốc độ vung; BQ4 vẫn dùng nó làm yếu tố điều chỉnh.
+- Phiên có `sync` là `unverified` vẫn được tính vị trí, nhưng câu trả lời dùng tới nó phải ghi ngay trong câu: bao nhiêu buổi chưa kiểm được giờ. `failed`: không có vị trí, không có giờ video.
+- Không thấy khác biệt không có nghĩa là không có: viết “chưa thấy”, không viết “bình thường” hay “không ảnh hưởng”.
+- Mọi con số hiện ra đều kèm số cú. Không đủ thì ghi "chưa rõ", không hiện số ước lượng.
+
+## 5. API của TennisCore
+
+Kiểu dữ liệu `Codable, Equatable, Sendable`, khoá JSON theo mục 2. Không import gì ngoài Foundation.
+
+```swift
+public enum TennisConfig { … }                                   // mọi hằng số của mục 4
+public enum StrokeKind: String { case forehand, backhand, forehandVolley, backhandVolley, overhead, none, unknown }
+public enum ShotOutcome: String { case `in`, net, out, unsure }
+public struct Vec3 { x, y, z: Float }     public struct Point2 { x, y: Double }
+public struct MotionSample { t: Double; seq: UInt32; flags: UInt32; acc, gyro, gravity, quat: Vec3; var gyroDPS: Double }
+public struct SessionInfo, MotionManifest, MotionChunkInfo, MotionGap, CalibrationRecord, SyncRecord, SyncAnchor,
+              StrokeFile, StrokeEvent, StrokeLabel, OutcomeRecord, PositionRecord, BlockRecord   // mục 2
+
+public enum MotionFile { static func encode(_: [MotionSample], chunkIndex: Int) -> Data          // file đã đóng
+                         static func decode(_: Data) throws -> [MotionSample] }
+public final class MotionChunkWriter { init(directory: URL, sessionID: String, sampleRate: Double) throws
+  func append(_: [MotionSample]) throws;  func addMark(_ t: Double);  func finish() throws -> MotionManifest
+  static func recover(directory: URL, sessionID: String, sampleRate: Double) throws -> MotionManifest }   // sau khi app bị tắt đột ngột
+public enum FrameTimes { static func encode(_: [Double]) -> Data;  static func decode(_: Data) throws -> [Double] }
+public enum CRC32 { static func checksum(_: Data) -> UInt32 }
+public struct SessionStore { init(root: URL);  func directory(_ id: String) -> URL;  func list() throws -> [SessionInfo]
+  func read<T: Decodable>(_: T.Type, _ name: String, session: String) throws -> T?
+  func write<T: Encodable>(_: T, _ name: String, session: String) throws
+  func motion(session: String) throws -> [MotionSample];  func delete(session: String) throws }
+public struct TransferLedger { mutating func receiveChunk(index: Int, data: Data) throws -> Bool   // false: trùng
+  mutating func receiveManifest(_: MotionManifest);  var isComplete: Bool;  var missing: [Int] }
+
+public enum StrokeDetector { static func peaks(t: [Double], dps: [Double]) -> [Int] }
+public enum MotionWindow { static func make(samples: [MotionSample], center: Double) -> [Float]? }   // 6 × 90, theo kênh trước
+public enum Classification { static func kind(probabilities: [Double]) -> (kind: StrokeKind, confidence: Double) }
+public enum ClapFinder { static func watch(samples: [MotionSample]) -> [[Double]]
+  static func audio(samples: [Float], sampleRate: Double, startTime: Double) -> [[Double]] }
+public enum ClockSync { static func fit(watch: [[Double]], video: [[Double]]) -> SyncRecord
+  static func alignStrokes(watch: [Double], video: [Double], maxShift: Double) -> (offset: Double, matches: Int)? }
+public struct Homography { static func fit(image: [Point2], court: [Point2]) -> Homography?
+  func toCourt(_: Point2) -> Point2;  func toImage(_: Point2) -> Point2;  let m: [Double] }
+public enum Court { static let points: [(name: String, position: Point2)];  static let lines: [(Point2, Point2)];  static func depth(x: Double) -> Double }
+public struct PlayerTracker { init();  mutating func update(t: Double, candidates: [Point2]) -> Point2?;  var isLost: Bool;  mutating func reset(to: Point2, t: Double) }
+public enum TrackSmoother { static func smooth(t: [Double], points: [Point2]) -> [Point2]
+  static func runSpeed(at: Double, t: [Double], points: [Point2]) -> Double?;  static func movement(_ mps: Double) -> Movement }
+public enum FrameSampler { static func plan(duration: Double, strokes: [Double]) -> [(time: Double, level: Int)] }
+
+public struct ShotRow { … }
+public enum ShotTable { static func build(session: SessionInfo, strokes: [StrokeEvent], labels: [StrokeLabel], outcomes: [OutcomeRecord],
+  positions: [PositionRecord], startT: Double) -> [ShotRow] }
+public enum MissAnalysis { static func run(_: [ShotRow]) -> MissReport }          // BQ4, BQ8
+  // cũng trong MissAnalysis: static func fatigue(_: [ShotRow]) -> FatigueReport { verdict, n, sessions, coefficient?, ciLow?, ciHigh? }   // BQ5
+public enum TrialAnalysis { static func run(_: [TrialBlock], seed: UInt64) -> TrialReport }   // BQ7
+public enum SessionSummary { static func counts(_: [ShotRow]) -> [StrokeKind: Int]; static func swing(_: [ShotRow]) -> SwingSpread?;
+  static func unusual(value: Double, noise: Double, history: [Double]) -> UnusualVerdict }       // BQ1, BQ3, BQ6
+public struct TrialPlan { static func make(blocksPerArm: Int, seed: UInt64) -> [String] }   // bốc thăm thứ tự "old" / "new"
+```
+
+## 6. Fixture chung
+
+Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (hồi quy 1e-5; float trong cửa sổ 1e-4).
+
+| File | Khoá |
+|---|---|
+| `motion.json` | `samples: [{t, seq, flags, acc, gyro, gravity, quat}]`, `file_base64`, `crc32` |
+| `peaks.json` | `cases: [{t, dps, expected}]` |
+| `window.json` | `samples` (như trên), `center`, `expected` (540 số) |
+| `claps.json` | `watch: {samples: [{t, acc}], expected}`, `audio: {sample_rate, start_time, samples, expected}` |
+| `sync.json` | `cases: [{watch, video, expected: {a, b, status, holdout_error_s}}]`, `strokes: {watch, video, max_shift, expected: {offset, matches}}` |
+| `homography.json` | `image, court, expected_m` (chuẩn hoá cho số cuối bằng 1)`, probes: [{image, court}]` |
+| `track.json` | `t, points, smoothed, speeds: [{at, expected}]` |
+| `miss.json` | `cases: [{rows, expected: {verdict, n, coefficient, ci_low, ci_high, running_rate, standing_rate, saved}, fatigue}]`; phải có ca một nhóm hỏng 100%, ca phiên chỉ có một nhóm; số trống khi không khớp hoặc cận vô hạn |
+| `unusual.json` | `cases: [{value, noise, history, expected}]` |
+| `trial.json` | `cases: [{blocks: [{arm, in, total}], seed, expected: {verdict, diff, p}}]` |

@@ -1,0 +1,240 @@
+"""BQ1-BQ8 as short Vietnamese sentences. Every sentence has its count; too little data reads "chưa rõ"."""
+
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+
+import numpy as np
+
+from . import config, pipeline, stats
+from .formats import Session
+from .shots import seen_track
+from .track import position_at
+
+NAMES = {"forehand": "thuận tay", "backhand": "trái tay", "forehand_volley": "vô-lê thuận", "backhand_volley": "vô-lê trái",
+         "overhead": "giao bóng và đập", "unknown": "chưa rõ loại", "none": "không phải cú"}
+SYNTHETIC = "DỮ LIỆU DỰNG SẴN: các con số dưới đây không đo từ người chơi thật."
+
+
+def _num(v: float, digits: int = 0) -> str:
+    return f"{v:,.{digits}f}"
+
+
+def _pct(v: float) -> str:
+    return f"{100 * v:.0f}%"
+
+
+def bq1(rows) -> str:
+    found = stats.counts(rows)
+    if not found:
+        return "Chưa rõ: 0 cú."
+    return f"{len(rows)} cú: " + ", ".join(f"{n} {NAMES[k]}" for k, n in found.items()) + "."
+
+
+def _caveat(sessions: list[Session]) -> str:
+    """Goes into every answer that places strokes on the video clock."""
+    unchecked = sum((s.sync() or {}).get("status") == "unverified" for s in sessions)
+    return f" {unchecked} trên {len(sessions)} buổi chưa kiểm được giờ, nên vị trí có thể lệch." if unchecked else ""
+
+
+def bq2(rows, spots) -> str:
+    s = stats.depth_summary(rows, "forehand")
+    missing = f"{s['without_position']} cú không có vị trí"
+    if s["median_m"] is None:
+        return f"Chưa rõ: mới có {s['n']} cú thuận tay có vị trí, cần {config.POSITION_MIN_STROKES}; {missing}."
+    m = s["median_m"]
+    place = f"sau vạch cuối hơn {m:.1f} m" if m >= 0 else f"sâu hơn mốc {-m:.1f} m bên trong vạch cuối"
+    text = f"Một nửa trong {s['n']} cú thuận tay đánh khi đứng {place}; {missing}."
+    (cx, cy), most = max(stats.position_grid(spots).items(), key=lambda kv: (kv[1], kv[0]))
+    return text + f" Ô 1 m đông nhất: x {cx}–{cx + 1} m, y {cy}–{cy + 1} m, {most} trên {len(spots)} cú mọi loại."
+
+
+def bq3(rows, wrong_wrist: int, sessions: int) -> str:
+    parts = []
+    for kind in config.STROKE_KINDS:
+        s = stats.swing(rows, kind)
+        if s["verdict"] == "ok":
+            parts.append(f"{NAMES[kind]}: trung vị {_num(s['median'])} °/s, một nửa số cú trong {_num(s['q25'])}–{_num(s['q75'])} ({s['n']} cú)")
+        elif s["n"]:
+            parts.append(f"{NAMES[kind]}: chưa rõ, mới có {s['n']} cú, cần {config.SWING_MIN_STROKES}")
+    text = "; ".join(parts) + "." if parts else "chưa rõ: 0 cú có loại và có tốc độ vung."
+    if wrong_wrist:
+        text += f" {wrong_wrist} trên {sessions} buổi không tính, vì Watch không đeo ở tay cầm vợt."
+    return text[0].upper() + text[1:]
+
+
+def bq4(r: dict) -> str:
+    size = f"{r['n']} cú thuận tay ({r['n_running']} đang chạy, {r['n_standing']} đã đứng lại)"
+    if r["verdict"] == "too_many_unsure":
+        return f"Chưa rõ: {r['n_unsure']} trên {r['n_recorded']} cú thuận tay ghi “Không rõ”, quá 10%."
+    if r["verdict"] == "not_enough":
+        return (f"Chưa rõ: mới có {size} ở những buổi có cả hai nhóm; cần {config.MISS_MIN_TOTAL} cú, "
+                f"mỗi nhóm {config.MISS_MIN_GROUP}, có cả cú vào lẫn cú hỏng.")
+    deep = {"more_misses": "đi cùng nhiều cú hỏng hơn", "fewer_misses": "đi cùng ít cú hỏng hơn",
+            "no_difference_seen": "chưa thấy ảnh hưởng rõ"}[stats.interval_verdict(r["depth"])]
+    tail = f"Tính trên {size}. Đứng sâu {deep} (gợi ý, không phải so sánh chính)."
+    if r["verdict"] == "no_difference_seen":
+        return f"Chưa thấy khác biệt giữa đang chạy và đã đứng lại. {tail}"
+    lead = "hỏng nhiều hơn" if r["verdict"] == "more_misses" else "hỏng ít hơn"
+    return f"Khi đang chạy, bạn {lead}: {_pct(r['running_rate'])} khi chạy, {_pct(r['standing_rate'])} khi đứng, ở cùng độ sâu. {tail}"
+
+
+def bq5(drill: str | None, r: dict, miss: dict) -> str:
+    if drill is None:
+        return "Chưa rõ: 0 buổi có ghi bài tập."
+    size = f"{r['n']} cú thuận tay, {r['sessions']} buổi cùng bài “{drill}”"
+    if r["verdict"] == "too_many_unsure":
+        return f"Chưa rõ: {miss['n_unsure']} trên {miss['n_recorded']} cú thuận tay ở bài “{drill}” ghi “Không rõ”, quá 10%."
+    if r["verdict"] == "not_enough":
+        return f"Chưa rõ: mới có {size}; cần {config.MISS_MIN_TOTAL} cú và {config.FATIGUE_MIN_SESSIONS} buổi có cả cú đang chạy lẫn đã đứng lại."
+    return {"more_misses": "Càng về cuối buổi, bạn hỏng nhiều hơn", "fewer_misses": "Càng về cuối buổi, bạn hỏng ít hơn",
+            "no_difference_seen": "Chưa thấy tỷ lệ hỏng đổi theo thời gian trong buổi"}[r["verdict"]] + f". Tính trên {size}."
+
+
+def bq6(name: str, r: dict, shown) -> str:
+    """`shown` formats one value; `r` comes from `_against_history`."""
+    if r["strokes"] < config.UNUSUAL_MIN_STROKES:
+        return f"{name}: chưa rõ, buổi mới nhất mới có {r['strokes']} cú thuận tay dùng được, cần {config.UNUSUAL_MIN_STROKES}."
+    if r["verdict"] == "not_enough":
+        return f"{name}: chưa rõ, mới có {r['n']} buổi trước đủ {config.UNUSUAL_MIN_STROKES} cú, cần {config.UNUSUAL_MIN_HISTORY}; buổi mới nhất có {r['strokes']} cú."
+    where = {"usual": "chưa thấy khác thường", "low": "thấp khác thường", "high": "cao khác thường"}[r["verdict"]]
+    return (f"{name}: buổi mới nhất {shown(r['value'])} ({r['strokes']} cú thuận tay), {where} so với mốc "
+            f"{shown(r['median'])} của {r['n']} buổi trước ({r['history_strokes']} cú).")
+
+
+def bq7(name: str, r: dict) -> str:
+    size = f"{r['blocks_old']} lượt cũ, {r['blocks_new']} lượt mới, {r['strokes']} cú rõ kết quả"
+    if r["done"] < r["planned"] or not r["planned"]:
+        plan = r["planned"] or "chưa ghi"
+        return f"{name}: chưa rõ, xong {r['done']} lượt, kế hoạch {plan} lượt; chưa xong thì chưa tính."
+    if r["verdict"] == "not_enough":
+        return f"{name}: chưa rõ, mới có {size}; cần {config.TRIAL_MIN_BLOCKS} lượt mỗi cách."
+    if r["verdict"] == "unclear":
+        return f"{name}: chưa thấy khác biệt giữa hai cách (p = {r['p']:.4f}; {size})."
+    lead = "nhiều hơn" if r["verdict"] == "works" else "ít hơn"
+    return f"{name}: cách mới vào sân {lead}; cách mới {_pct(r['new_rate'])}, cách cũ {_pct(r['old_rate'])} (p = {r['p']:.4f}; {size})."
+
+
+def bq8(practice: dict | None, r: dict) -> str:
+    if practice is None:
+        return f"Chưa rõ: cần kết luận “hỏng nhiều hơn khi chạy” ở BQ4 trước (đang có {r['n']} cú)."
+    return (f"Tập dừng lại trước khi đánh: nếu {practice['n_running']} cú thuận tay lúc chạy hỏng ít như lúc đứng, bớt được "
+            f"khoảng {practice['saved']:.0f} cú hỏng. Đây là ước lượng; kiểm lại bằng một thử nghiệm xen kẽ.")
+
+
+def _right_wrist(session: Session) -> bool:
+    return session.info["watch_wrist"] == session.info["racket_hand"]
+
+
+def _in_rate(rows) -> tuple[float | None, int]:
+    clear = [r.outcome for r in rows if r.kind == "forehand" and r.outcome in stats.CLEAR]
+    return (sum(o == "in" for o in clear) / len(clear) if clear else None), len(clear)
+
+
+def _against_history(values: list[tuple[float | None, int]], noise_of) -> dict:
+    """The last session against earlier ones; `noise_of(history, n, n_history)`.
+    Sessions under 30 strokes count on neither side."""
+    value, n = values[-1]
+    earlier = [(v, k) for v, k in values[:-1] if k >= config.UNUSUAL_MIN_STROKES]
+    history, total = [v for v, _ in earlier], sum(k for _, k in earlier)
+    ready = n >= config.UNUSUAL_MIN_STROKES and len(history) >= config.UNUSUAL_MIN_HISTORY
+    result = stats.unusual(value, noise_of(history, n, total), history) if ready else {"verdict": "not_enough", "n": len(history), "median": None, "low": None, "high": None}
+    return result | {"value": value, "strokes": n, "history_strokes": total}
+
+
+def _spots(session: Session, rows) -> list[tuple[float, float]]:
+    t, points = seen_track(session.records("positions"))
+    found = [position_at(r.t_video, t, points) for r in rows if r.t_video is not None]
+    return [tuple(map(float, p)) for p in found if p is not None]
+
+
+def _trial_names(trials: dict[str, dict]) -> dict[str, str]:
+    """The drill names a trial; several trials of one drill are numbered in time order."""
+    drills = Counter(t["drill"] for t in trials.values())
+    seen, names = Counter(), {}
+    for trial_id, t in trials.items():
+        seen[t["drill"]] += 1
+        base = t["drill"] or "Thử nghiệm"
+        names[trial_id] = f"{base}, thử nghiệm {seen[t['drill']]}" if drills[t["drill"]] > 1 else base
+    return names
+
+
+def answer_player(sessions: list[Session], seed: int = 1) -> dict:
+    """Numbers and sentences for one player; sessions are taken in time order."""
+    sessions = sorted(sessions, key=lambda s: s.info["started_at"])
+    tables = [pipeline.load_rows(s) for s in sessions]
+    rows = [r for part in tables for r in part]
+    spots = [p for s, part in zip(sessions, tables) for p in _spots(s, part)]
+    placed = [s for s, part in zip(sessions, tables) if any(r.depth_m is not None for r in part)]
+    miss = stats.miss_analysis(rows)
+
+    by_drill, drill_of = defaultdict(list), {}
+    for s, part in zip(sessions, tables):
+        drill_of[s.id] = (s.info.get("drill") or "").strip()
+        by_drill[drill_of[s.id]] += part
+    drill = stats.fatigue_drill(by_drill)
+    drill_rows = by_drill[drill] if drill else []
+    tired = stats.fatigue(drill_rows)
+
+    rates = _against_history([_in_rate(part) for part in tables], stats.rate_noise)
+    # On the other wrist the speed still adjusts BQ4 within its session, but it is not a swing speed to show.
+    measured = [part if _right_wrist(s) else [] for s, part in zip(sessions, tables)]
+    swing_rows = [r for part in measured for r in part]
+    swings = [stats.swing(part, "forehand") for part in measured]
+    speeds = _against_history([(w["median"], w["n"]) for w in swings], lambda _, n, total: stats.swing_noise(swings[-1]["q25"], swings[-1]["q75"], n, total))
+
+    trials = stats.trials([(s.records("blocks"), part) for s, part in zip(sessions, tables)])
+    names = _trial_names(trials)
+    results = {k: stats.trial_result(t, seed) for k, t in trials.items()}
+    in_trial = [s for s in sessions if any(b.get("trial_id") in trials for b in s.records("blocks"))]
+    unnamed = sum(b.get("arm") in ("old", "new") and not b.get("trial_id") for s in sessions for b in s.records("blocks"))
+    practice = stats.next_practice(miss)
+    unknown_place = _caveat(placed)
+    sentences = {
+        "BQ1": bq1(rows), "BQ2": bq2(rows, spots) + unknown_place,
+        "BQ3": bq3(swing_rows, sum(not _right_wrist(s) for s in sessions), len(sessions)),
+        "BQ4": bq4(miss) + unknown_place,
+        "BQ5": bq5(drill, tired, stats.miss_analysis(drill_rows)) + _caveat([s for s in placed if drill and drill_of[s.id] == drill]),
+        "BQ6": bq6("Tỷ lệ vào sân", rates, _pct) + " " + bq6("Tốc độ vung", speeds, lambda v: f"{_num(v)} °/s"),
+        "BQ7": (" ".join(bq7(names[k], r) for k, r in results.items()) or "Chưa rõ: 0 lượt thử.")
+        + (f" {unnamed} lượt không ghi thuộc thử nghiệm nào nên không tính." if unnamed else "") + _caveat(in_trial),
+        "BQ8": bq8(practice, miss) + unknown_place,
+    }
+    failed = [s for s in sessions if (s.sync() or {"status": "failed"})["status"] == "failed"]
+    if failed:
+        sentences["Khớp giờ"] = f"{len(failed)} trên {len(sessions)} buổi không khớp được giờ: các cú ở đó không có vị trí."
+    lost = sum(map(pipeline.lost_outcomes, sessions))
+    if lost:
+        sentences["Cảnh báo"] = f"{lost} kết quả đã ghi không khớp với cú nào nên không được tính."
+    return {
+        "synthetic": any(s.synthetic for s in sessions), "sessions": len(sessions), "shots": len(rows), "lost_outcomes": lost,
+        "numbers": {"BQ1": stats.counts(rows), "BQ2": stats.depth_summary(rows, "forehand"),
+                    "BQ3": {k: stats.swing(swing_rows, k) for k in config.STROKE_KINDS}, "BQ4": miss, "BQ5": tired | {"drill": drill},
+                    "BQ6": {"in_rate": rates, "swing": speeds}, "BQ7": results, "BQ8": practice},
+        "sentences": sentences,
+    }
+
+
+QUESTIONS = {
+    "BQ1": "Tôi đánh bao nhiêu cú mỗi loại?", "BQ2": "Tôi hay đứng ở đâu khi đánh?", "BQ3": "Tôi vung có đều tay không?",
+    "BQ4": "Tôi hỏng cú thuận tay trong tình huống nào?", "BQ5": "Cuối buổi tôi có hỏng nhiều hơn không?",
+    "BQ6": "Buổi này có khác thường không?", "BQ7": "Đổi cách đánh có đỡ hỏng không?", "BQ8": "Tuần tới nên tập gì?",
+}
+
+
+def render(player: str, answer: dict) -> str:
+    lines = [f"# {player}: {answer['sessions']} buổi, {answer['shots']} cú", ""]
+    if answer["synthetic"]:
+        lines += [f"> {SYNTHETIC}", ""]
+    for key, sentence in answer["sentences"].items():
+        title = f"{key} · {QUESTIONS[key]}" if key in QUESTIONS else key
+        lines += [f"**{title}** {sentence}", ""]
+    return "\n".join(lines)
+
+
+def answer_all(sessions: list[Session], seed: int = 1) -> dict[str, dict]:
+    """One answer per player; players are never compared with each other."""
+    by_player = defaultdict(list)
+    for s in sessions:
+        by_player[s.info["player_id"]].append(s)
+    return {p: answer_player(group, seed) for p, group in sorted(by_player.items())}

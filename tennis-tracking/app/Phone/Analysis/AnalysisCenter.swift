@@ -1,0 +1,121 @@
+import Foundation
+import Observation
+
+/// Runs one session at a time, away from the main actor, and tells the screens how far it is.
+@MainActor
+@Observable
+final class AnalysisCenter {
+    private(set) var states: [String: AnalysisState] = [:]
+    /// Grows whenever a session has new results to show.
+    private(set) var revision = 0
+    private(set) var current: String?
+
+    @ObservationIgnored private let pipeline: AnalysisPipeline
+    @ObservationIgnored private var queue: [String] = []
+    @ObservationIgnored private var task: Task<Void, Never>?
+    /// Recording or the background: nothing may run, but the queue is kept.
+    @ObservationIgnored private var holds: Set<String> = []
+    /// Stopped by the player; starts again only when the player asks.
+    @ObservationIgnored private var stopped: Set<String> = []
+
+    init(repository: SessionRepository) { pipeline = AnalysisPipeline(repository: repository) }
+
+    func progress(received: Int, total: Int?, for id: String) {
+        guard current != id else { return }
+        states[id] = .waitingForWatch(received: received, total: total)
+    }
+
+    /// Reads where a session stands and continues it when nothing is asked of the player.
+    func refresh(_ id: String) async {
+        guard current != id else { return }
+        do {
+            let state = try await pipeline.state(id)
+            guard current != id else { return }
+            states[id] = state == .queued && stopped.contains(id) ? .paused : state
+            if state == .queued { enqueue(id) }
+        } catch {
+            states[id] = .failed("Không đọc được dữ liệu của buổi này.")
+        }
+    }
+
+    /// The player's own request to start or go on.
+    func start(_ id: String) {
+        stopped.remove(id)
+        states[id] = .queued
+        enqueue(id)
+    }
+
+    func stop(_ id: String) {
+        stopped.insert(id)
+        queue.removeAll { $0 == id }
+        if current == id { task?.cancel() } else { states[id] = .paused }
+    }
+
+    /// Before a session is deleted or merged: returns once nothing writes to it any more.
+    func release(_ id: String) async {
+        queue.removeAll { $0 == id }
+        if current == id {
+            stopped.insert(id)
+            task?.cancel()
+            await task?.value
+        }
+        stopped.remove(id)
+        states[id] = nil
+    }
+
+    func hold(_ reason: String) {
+        holds.insert(reason)
+        task?.cancel()
+    }
+
+    func unhold(_ reason: String) {
+        holds.remove(reason)
+        next()
+    }
+
+    private func enqueue(_ id: String) {
+        guard !stopped.contains(id), current != id, !queue.contains(id) else { return }
+        queue.append(id)
+        next()
+    }
+
+    private func next() {
+        guard task == nil, holds.isEmpty, !queue.isEmpty else { return }
+        let id = queue.removeFirst()
+        current = id
+        ScreenAwake.set("analysis", true)
+        let pipeline = pipeline
+        task = Task { [weak self] in
+            let result: AnalysisState
+            do {
+                result = try await pipeline.run(id) { step, fraction in
+                    Task { @MainActor in self?.show(id, step, fraction) }
+                }
+            } catch is CancellationError {
+                result = .paused
+            } catch {
+                result = Task.isCancelled ? .paused : .failed("Phân tích bị dừng: \(error.localizedDescription)")
+            }
+            self?.finish(id, result)
+        }
+    }
+
+    private func show(_ id: String, _ step: AnalysisStep, _ fraction: Double) {
+        guard current == id else { return }
+        if case .running(let old, _) = states[id], old != step { revision += 1 }
+        states[id] = .running(step, fraction)
+    }
+
+    private func finish(_ id: String, _ result: AnalysisState) {
+        task = nil
+        current = nil
+        ScreenAwake.set("analysis", false)
+        states[id] = result
+        revision += 1
+        if result == .paused, !stopped.contains(id) {
+            states[id] = .queued
+            queue.insert(id, at: 0)
+        }
+        next()
+    }
+}
