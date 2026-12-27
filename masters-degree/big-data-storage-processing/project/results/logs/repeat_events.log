@@ -1,0 +1,1 @@
+METRIC {"step": "silver_events", "rows_in": 13911986, "rows_out": 13911986, "rejected": 0, "rejects": "{}", "ts_fixed": 576, "seconds": 215.4, "files_out": 30, "out_mb": 626.0}

@@ -1,0 +1,1518 @@
+match_id,date,comp,home_id,home,away_id,away,home_score,away_score
+3829413,2015-08-07,Ligue 1,143,Lille,131,Paris Saint-Germain,0,1
+3754078,2015-08-08,Premier League,33,Chelsea,26,Swansea City,2,2
+3754097,2015-08-08,Premier League,39,Manchester United,38,Tottenham Hotspur,1,0
+3754128,2015-08-08,Premier League,28,AFC Bournemouth,59,Aston Villa,0,1
+3754138,2015-08-08,Premier League,56,Norwich City,31,Crystal Palace,1,3
+3754237,2015-08-08,Premier League,22,Leicester City,41,Sunderland,4,2
+3754300,2015-08-08,Premier League,29,Everton,23,Watford,2,2
+3829414,2015-08-08,Ligue 1,147,Olympique de Marseille,140,Stade Malherbe Caen,0,1
+3829415,2015-08-08,Ligue 1,2736,Bastia,134,Rennes,2,1
+3829416,2015-08-08,Ligue 1,136,OGC Nice,129,AS Monaco,1,2
+3829417,2015-08-08,Ligue 1,133,Troyes,160,Gazélec Ajaccio,0,0
+3829418,2015-08-08,Ligue 1,144,Nantes,142,Guingamp,1,0
+3829419,2015-08-08,Ligue 1,139,Montpellier,145,Angers,0,2
+3753985,2015-08-09,Premier League,30,Stoke City,24,Liverpool,0,1
+3754112,2015-08-09,Premier League,37,Newcastle United,25,Southampton,2,2
+3754141,2015-08-09,Premier League,1,Arsenal,40,West Ham United,0,2
+3829420,2015-08-09,Ligue 1,146,Bordeaux,156,Stade de Reims,1,2
+3829421,2015-08-09,Ligue 1,130,Toulouse,135,Saint-Étienne,2,1
+3829422,2015-08-09,Ligue 1,137,Lyon,165,Lorient,0,0
+3754145,2015-08-10,Premier League,27,West Bromwich Albion,36,Manchester City,0,3
+3754107,2015-08-14,Premier League,59,Aston Villa,39,Manchester United,0,1
+3829423,2015-08-14,Ligue 1,129,AS Monaco,143,Lille,0,0
+3753993,2015-08-15,Premier League,41,Sunderland,56,Norwich City,1,3
+3754034,2015-08-15,Premier League,25,Southampton,29,Everton,0,3
+3754203,2015-08-15,Premier League,40,West Ham United,22,Leicester City,1,2
+3754267,2015-08-15,Premier League,23,Watford,27,West Bromwich Albion,0,0
+3754270,2015-08-15,Premier League,38,Tottenham Hotspur,30,Stoke City,2,2
+3754344,2015-08-15,Premier League,26,Swansea City,37,Newcastle United,2,0
+3829424,2015-08-15,Ligue 1,135,Saint-Étienne,146,Bordeaux,1,1
+3829425,2015-08-15,Ligue 1,145,Angers,144,Nantes,0,0
+3829426,2015-08-15,Ligue 1,142,Guingamp,137,Lyon,0,1
+3829427,2015-08-15,Ligue 1,133,Troyes,136,OGC Nice,3,3
+3829428,2015-08-15,Ligue 1,140,Stade Malherbe Caen,130,Toulouse,1,0
+3829429,2015-08-15,Ligue 1,134,Rennes,139,Montpellier,1,0
+3754066,2015-08-16,Premier League,36,Manchester City,33,Chelsea,3,0
+3754312,2015-08-16,Premier League,31,Crystal Palace,1,Arsenal,1,2
+3829430,2015-08-16,Ligue 1,156,Stade de Reims,147,Olympique de Marseille,1,0
+3829431,2015-08-16,Ligue 1,165,Lorient,2736,Bastia,1,1
+3829432,2015-08-16,Ligue 1,131,Paris Saint-Germain,160,Gazélec Ajaccio,2,0
+3754020,2015-08-17,Premier League,24,Liverpool,28,AFC Bournemouth,1,0
+3825562,2015-08-21,La Liga,223,Málaga,213,Sevilla,0,0
+3829433,2015-08-21,Ligue 1,139,Montpellier,131,Paris Saint-Germain,0,1
+3753987,2015-08-22,Premier League,22,Leicester City,38,Tottenham Hotspur,1,1
+3754104,2015-08-22,Premier League,56,Norwich City,30,Stoke City,1,1
+3754131,2015-08-22,Premier League,40,West Ham United,28,AFC Bournemouth,3,4
+3754180,2015-08-22,Premier League,41,Sunderland,26,Swansea City,1,1
+3754190,2015-08-22,Premier League,31,Crystal Palace,59,Aston Villa,2,1
+3754254,2015-08-22,Premier League,39,Manchester United,37,Newcastle United,0,0
+3825563,2015-08-22,La Liga,212,Atlético Madrid,208,Las Palmas,1,0
+3825564,2015-08-22,La Liga,219,RC Deportivo La Coruña,210,Real Sociedad,0,0
+3825565,2015-08-22,La Liga,214,Espanyol,216,Getafe,1,0
+3825566,2015-08-22,La Liga,360,Rayo Vallecano,207,Valencia,0,0
+3829434,2015-08-22,Ligue 1,2736,Bastia,142,Guingamp,3,0
+3829435,2015-08-22,Ligue 1,137,Lyon,134,Rennes,1,2
+3829436,2015-08-22,Ligue 1,144,Nantes,156,Stade de Reims,1,0
+3829437,2015-08-22,Ligue 1,160,Gazélec Ajaccio,145,Angers,0,2
+3829438,2015-08-22,Ligue 1,136,OGC Nice,140,Stade Malherbe Caen,2,1
+3829439,2015-08-22,Ligue 1,130,Toulouse,129,AS Monaco,1,1
+3878540,2015-08-22,Serie A,236,Lazio,240,Bologna,2,1
+3878541,2015-08-22,Serie A,226,Hellas Verona,229,AS Roma,1,1
+266236,2015-08-23,La Liga,215,Athletic Club,217,Barcelona,0,1
+3754059,2015-08-23,Premier League,27,West Bromwich Albion,33,Chelsea,2,3
+3754189,2015-08-23,Premier League,23,Watford,25,Southampton,0,0
+3754233,2015-08-23,Premier League,29,Everton,36,Manchester City,0,2
+3825567,2015-08-23,La Liga,1041,Sporting Gijón,220,Real Madrid,0,0
+3825568,2015-08-23,La Liga,218,Real Betis,222,Villarreal,1,1
+3825569,2015-08-23,La Liga,221,Levante UD,209,Celta Vigo,1,2
+3829440,2015-08-23,Ligue 1,165,Lorient,135,Saint-Étienne,0,1
+3829441,2015-08-23,Ligue 1,147,Olympique de Marseille,133,Troyes,6,0
+3829442,2015-08-23,Ligue 1,143,Lille,146,Bordeaux,0,0
+3878542,2015-08-23,Serie A,239,Fiorentina,243,AC Milan,2,0
+3878543,2015-08-23,Serie A,238,Inter Milan,228,Atalanta,1,0
+3878544,2015-08-23,Serie A,2256,Palermo,233,Genoa,1,0
+3878545,2015-08-23,Serie A,234,Sampdoria,1683,Carpi,5,2
+3878546,2015-08-23,Serie A,232,Sassuolo,227,Napoli,2,1
+3878547,2015-08-23,Serie A,291,Frosinone,241,Torino,1,2
+3878548,2015-08-23,Serie A,224,Juventus,230,Udinese,0,1
+3878549,2015-08-23,Serie A,290,Empoli,231,Chievo,1,3
+3754129,2015-08-24,Premier League,1,Arsenal,24,Liverpool,0,0
+3825570,2015-08-24,La Liga,1049,Granada,322,Eibar,1,3
+3825571,2015-08-28,La Liga,222,Villarreal,214,Espanyol,3,1
+3829443,2015-08-28,Ligue 1,142,Guingamp,147,Olympique de Marseille,2,0
+267422,2015-08-29,La Liga,217,Barcelona,223,Málaga,1,0
+3753984,2015-08-29,Premier League,24,Liverpool,40,West Ham United,0,3
+3754007,2015-08-29,Premier League,30,Stoke City,27,West Bromwich Albion,0,1
+3754023,2015-08-29,Premier League,28,AFC Bournemouth,22,Leicester City,1,1
+3754083,2015-08-29,Premier League,33,Chelsea,31,Crystal Palace,1,2
+3754204,2015-08-29,Premier League,59,Aston Villa,41,Sunderland,2,2
+3754205,2015-08-29,Premier League,37,Newcastle United,1,Arsenal,0,1
+3754246,2015-08-29,Premier League,36,Manchester City,23,Watford,2,0
+3754268,2015-08-29,Premier League,38,Tottenham Hotspur,29,Everton,0,0
+3825572,2015-08-29,La Liga,220,Real Madrid,218,Real Betis,5,0
+3825573,2015-08-29,La Liga,210,Real Sociedad,1041,Sporting Gijón,0,0
+3825574,2015-08-29,La Liga,209,Celta Vigo,360,Rayo Vallecano,3,0
+3829444,2015-08-29,Ligue 1,140,Stade Malherbe Caen,137,Lyon,0,4
+3829445,2015-08-29,Ligue 1,145,Angers,136,OGC Nice,1,1
+3829446,2015-08-29,Ligue 1,133,Troyes,139,Montpellier,0,0
+3829447,2015-08-29,Ligue 1,143,Lille,160,Gazélec Ajaccio,1,0
+3829448,2015-08-29,Ligue 1,156,Stade de Reims,165,Lorient,4,1
+3829449,2015-08-29,Ligue 1,134,Rennes,130,Toulouse,3,1
+3878550,2015-08-29,Serie A,240,Bologna,232,Sassuolo,0,1
+3878551,2015-08-29,Serie A,243,AC Milan,290,Empoli,2,1
+3754221,2015-08-30,Premier League,26,Swansea City,39,Manchester United,2,1
+3754337,2015-08-30,Premier League,25,Southampton,56,Norwich City,3,0
+3825575,2015-08-30,La Liga,208,Las Palmas,221,Levante UD,0,0
+3825576,2015-08-30,La Liga,207,Valencia,219,RC Deportivo La Coruña,1,1
+3825577,2015-08-30,La Liga,216,Getafe,1049,Granada,1,2
+3825578,2015-08-30,La Liga,322,Eibar,215,Athletic Club,2,0
+3825579,2015-08-30,La Liga,213,Sevilla,212,Atlético Madrid,0,3
+3829450,2015-08-30,Ligue 1,129,AS Monaco,131,Paris Saint-Germain,0,3
+3829451,2015-08-30,Ligue 1,135,Saint-Étienne,2736,Bastia,2,1
+3829452,2015-08-30,Ligue 1,146,Bordeaux,144,Nantes,2,0
+3878552,2015-08-30,Serie A,1683,Carpi,238,Inter Milan,1,2
+3878553,2015-08-30,Serie A,231,Chievo,236,Lazio,4,0
+3878554,2015-08-30,Serie A,233,Genoa,226,Hellas Verona,2,0
+3878555,2015-08-30,Serie A,229,AS Roma,224,Juventus,2,1
+3878556,2015-08-30,Serie A,241,Torino,239,Fiorentina,3,1
+3878557,2015-08-30,Serie A,230,Udinese,2256,Palermo,0,1
+3878558,2015-08-30,Serie A,227,Napoli,234,Sampdoria,2,2
+3878559,2015-08-30,Serie A,228,Atalanta,291,Frosinone,2,0
+3825580,2015-09-11,La Liga,221,Levante UD,213,Sevilla,1,1
+3829453,2015-09-11,Ligue 1,131,Paris Saint-Germain,146,Bordeaux,2,2
+266166,2015-09-12,La Liga,212,Atlético Madrid,217,Barcelona,1,2
+3754003,2015-09-12,Premier League,39,Manchester United,24,Liverpool,3,1
+3754213,2015-09-12,Premier League,23,Watford,26,Swansea City,1,0
+3754240,2015-09-12,Premier League,1,Arsenal,30,Stoke City,2,0
+3754257,2015-09-12,Premier League,31,Crystal Palace,36,Manchester City,0,1
+3754315,2015-09-12,Premier League,56,Norwich City,28,AFC Bournemouth,3,1
+3754325,2015-09-12,Premier League,27,West Bromwich Albion,25,Southampton,0,0
+3754336,2015-09-12,Premier League,29,Everton,33,Chelsea,3,1
+3825581,2015-09-12,La Liga,214,Espanyol,220,Real Madrid,0,6
+3825582,2015-09-12,La Liga,218,Real Betis,210,Real Sociedad,1,0
+3825583,2015-09-12,La Liga,1041,Sporting Gijón,207,Valencia,0,1
+3829454,2015-09-12,Ligue 1,137,Lyon,143,Lille,0,0
+3829455,2015-09-12,Ligue 1,133,Troyes,140,Stade Malherbe Caen,1,3
+3829456,2015-09-12,Ligue 1,165,Lorient,145,Angers,3,1
+3829457,2015-09-12,Ligue 1,139,Montpellier,135,Saint-Étienne,1,2
+3829458,2015-09-12,Ligue 1,130,Toulouse,156,Stade de Reims,2,2
+3829459,2015-09-12,Ligue 1,136,OGC Nice,142,Guingamp,0,1
+3878592,2015-09-12,Serie A,239,Fiorentina,233,Genoa,1,0
+3878593,2015-09-12,Serie A,291,Frosinone,229,AS Roma,0,2
+3878594,2015-09-12,Serie A,224,Juventus,231,Chievo,1,1
+3754106,2015-09-13,Premier League,22,Leicester City,59,Aston Villa,3,2
+3754148,2015-09-13,Premier League,41,Sunderland,38,Tottenham Hotspur,0,1
+3825584,2015-09-13,La Liga,1049,Granada,222,Villarreal,1,3
+3825585,2015-09-13,La Liga,209,Celta Vigo,208,Las Palmas,3,3
+3825586,2015-09-13,La Liga,223,Málaga,322,Eibar,0,0
+3825587,2015-09-13,La Liga,215,Athletic Club,216,Getafe,3,1
+3829460,2015-09-13,Ligue 1,144,Nantes,134,Rennes,0,2
+3829461,2015-09-13,Ligue 1,147,Olympique de Marseille,2736,Bastia,4,1
+3829462,2015-09-13,Ligue 1,160,Gazélec Ajaccio,129,AS Monaco,0,1
+3878595,2015-09-13,Serie A,236,Lazio,230,Udinese,2,0
+3878596,2015-09-13,Serie A,226,Hellas Verona,241,Torino,2,2
+3878597,2015-09-13,Serie A,290,Empoli,227,Napoli,2,2
+3878598,2015-09-13,Serie A,2256,Palermo,1683,Carpi,2,2
+3878599,2015-09-13,Serie A,232,Sassuolo,228,Atalanta,2,2
+3878600,2015-09-13,Serie A,238,Inter Milan,243,AC Milan,1,0
+3754329,2015-09-14,Premier League,40,West Ham United,37,Newcastle United,2,0
+3825588,2015-09-14,La Liga,360,Rayo Vallecano,219,RC Deportivo La Coruña,1,3
+3878601,2015-09-14,Serie A,234,Sampdoria,240,Bologna,2,0
+3825589,2015-09-18,La Liga,216,Getafe,223,Málaga,1,0
+3829463,2015-09-18,Ligue 1,134,Rennes,143,Lille,1,1
+3754010,2015-09-19,Premier League,37,Newcastle United,23,Watford,1,2
+3754068,2015-09-19,Premier League,59,Aston Villa,27,West Bromwich Albion,0,1
+3754077,2015-09-19,Premier League,36,Manchester City,40,West Ham United,1,2
+3754146,2015-09-19,Premier League,30,Stoke City,22,Leicester City,2,2
+3754169,2015-09-19,Premier League,28,AFC Bournemouth,41,Sunderland,2,0
+3754217,2015-09-19,Premier League,33,Chelsea,1,Arsenal,2,0
+3754298,2015-09-19,Premier League,26,Swansea City,29,Everton,0,0
+3825590,2015-09-19,La Liga,220,Real Madrid,1049,Granada,1,0
+3825591,2015-09-19,La Liga,207,Valencia,218,Real Betis,0,0
+3825592,2015-09-19,La Liga,210,Real Sociedad,214,Espanyol,2,3
+3825593,2015-09-19,La Liga,322,Eibar,212,Atlético Madrid,0,2
+3829464,2015-09-19,Ligue 1,2736,Bastia,136,OGC Nice,1,3
+3829465,2015-09-19,Ligue 1,156,Stade de Reims,131,Paris Saint-Germain,1,1
+3829466,2015-09-19,Ligue 1,145,Angers,133,Troyes,1,0
+3829467,2015-09-19,Ligue 1,140,Stade Malherbe Caen,139,Montpellier,2,1
+3829468,2015-09-19,Ligue 1,142,Guingamp,160,Gazélec Ajaccio,2,1
+3878602,2015-09-19,Serie A,243,AC Milan,2256,Palermo,3,2
+3878603,2015-09-19,Serie A,230,Udinese,290,Empoli,1,2
+266490,2015-09-20,La Liga,217,Barcelona,221,Levante UD,4,1
+3754011,2015-09-20,Premier League,25,Southampton,39,Manchester United,2,3
+3754040,2015-09-20,Premier League,24,Liverpool,56,Norwich City,1,1
+3754222,2015-09-20,Premier League,38,Tottenham Hotspur,31,Crystal Palace,1,0
+3825594,2015-09-20,La Liga,213,Sevilla,209,Celta Vigo,1,2
+3825595,2015-09-20,La Liga,222,Villarreal,215,Athletic Club,3,1
+3825596,2015-09-20,La Liga,219,RC Deportivo La Coruña,1041,Sporting Gijón,2,3
+3825597,2015-09-20,La Liga,208,Las Palmas,360,Rayo Vallecano,0,1
+3829469,2015-09-20,Ligue 1,129,AS Monaco,165,Lorient,2,3
+3829470,2015-09-20,Ligue 1,135,Saint-Étienne,144,Nantes,2,0
+3829471,2015-09-20,Ligue 1,146,Bordeaux,130,Toulouse,1,1
+3829472,2015-09-20,Ligue 1,147,Olympique de Marseille,137,Lyon,1,1
+3878604,2015-09-20,Serie A,227,Napoli,236,Lazio,5,0
+3878605,2015-09-20,Serie A,1683,Carpi,239,Fiorentina,0,1
+3878606,2015-09-20,Serie A,241,Torino,234,Sampdoria,2,0
+3878607,2015-09-20,Serie A,229,AS Roma,232,Sassuolo,2,2
+3878608,2015-09-20,Serie A,240,Bologna,291,Frosinone,1,0
+3878609,2015-09-20,Serie A,233,Genoa,224,Juventus,0,2
+3878610,2015-09-20,Serie A,228,Atalanta,226,Hellas Verona,1,1
+3878611,2015-09-20,Serie A,231,Chievo,238,Inter Milan,0,1
+3825598,2015-09-22,La Liga,212,Atlético Madrid,216,Getafe,2,0
+3825599,2015-09-22,La Liga,214,Espanyol,207,Valencia,1,0
+3825892,2015-09-22,La Liga,1049,Granada,210,Real Sociedad,0,3
+3829473,2015-09-22,Ligue 1,131,Paris Saint-Germain,142,Guingamp,3,0
+3829474,2015-09-22,Ligue 1,145,Angers,156,Stade de Reims,0,0
+3879537,2015-09-22,Serie A,230,Udinese,243,AC Milan,2,3
+266467,2015-09-23,La Liga,209,Celta Vigo,217,Barcelona,4,1
+3825600,2015-09-23,La Liga,223,Málaga,222,Villarreal,0,1
+3825601,2015-09-23,La Liga,360,Rayo Vallecano,1041,Sporting Gijón,2,1
+3825602,2015-09-23,La Liga,215,Athletic Club,220,Real Madrid,1,2
+3825848,2015-09-23,La Liga,221,Levante UD,322,Eibar,2,2
+3825895,2015-09-23,La Liga,208,Las Palmas,213,Sevilla,2,0
+3829475,2015-09-23,Ligue 1,136,OGC Nice,146,Bordeaux,6,1
+3829476,2015-09-23,Ligue 1,137,Lyon,2736,Bastia,2,0
+3829477,2015-09-23,Ligue 1,130,Toulouse,147,Olympique de Marseille,1,1
+3829478,2015-09-23,Ligue 1,160,Gazélec Ajaccio,134,Rennes,1,1
+3829479,2015-09-23,Ligue 1,165,Lorient,140,Stade Malherbe Caen,2,0
+3829480,2015-09-23,Ligue 1,133,Troyes,135,Saint-Étienne,0,1
+3879538,2015-09-23,Serie A,236,Lazio,233,Genoa,2,0
+3879539,2015-09-23,Serie A,1683,Carpi,227,Napoli,0,0
+3879540,2015-09-23,Serie A,231,Chievo,241,Torino,1,0
+3879541,2015-09-23,Serie A,239,Fiorentina,240,Bologna,2,0
+3879542,2015-09-23,Serie A,238,Inter Milan,226,Hellas Verona,1,0
+3879543,2015-09-23,Serie A,224,Juventus,291,Frosinone,1,1
+3879544,2015-09-23,Serie A,2256,Palermo,232,Sassuolo,0,1
+3879545,2015-09-23,Serie A,234,Sampdoria,229,AS Roma,2,1
+3825603,2015-09-24,La Liga,218,Real Betis,219,RC Deportivo La Coruña,1,2
+3829481,2015-09-24,Ligue 1,139,Montpellier,129,AS Monaco,2,3
+3879546,2015-09-24,Serie A,290,Empoli,228,Atalanta,0,1
+3825604,2015-09-25,La Liga,207,Valencia,1049,Granada,1,0
+3829482,2015-09-25,Ligue 1,156,Stade de Reims,143,Lille,1,0
+267611,2015-09-26,La Liga,217,Barcelona,208,Las Palmas,2,1
+3753978,2015-09-26,Premier League,25,Southampton,26,Swansea City,3,1
+3754001,2015-09-26,Premier League,37,Newcastle United,33,Chelsea,2,2
+3754008,2015-09-26,Premier League,39,Manchester United,41,Sunderland,3,0
+3754174,2015-09-26,Premier League,22,Leicester City,1,Arsenal,2,5
+3754197,2015-09-26,Premier League,38,Tottenham Hotspur,36,Manchester City,4,1
+3754212,2015-09-26,Premier League,24,Liverpool,59,Aston Villa,3,2
+3754323,2015-09-26,Premier League,40,West Ham United,56,Norwich City,2,2
+3754339,2015-09-26,Premier League,30,Stoke City,28,AFC Bournemouth,2,1
+3825605,2015-09-26,La Liga,213,Sevilla,360,Rayo Vallecano,3,2
+3825606,2015-09-26,La Liga,220,Real Madrid,223,Málaga,0,0
+3825607,2015-09-26,La Liga,222,Villarreal,212,Atlético Madrid,1,0
+3825608,2015-09-26,La Liga,322,Eibar,209,Celta Vigo,1,1
+3829483,2015-09-26,Ligue 1,144,Nantes,131,Paris Saint-Germain,1,4
+3829484,2015-09-26,Ligue 1,146,Bordeaux,137,Lyon,3,1
+3829485,2015-09-26,Ligue 1,134,Rennes,133,Troyes,1,1
+3829486,2015-09-26,Ligue 1,2736,Bastia,130,Toulouse,3,0
+3829487,2015-09-26,Ligue 1,140,Stade Malherbe Caen,160,Gazélec Ajaccio,2,0
+3879547,2015-09-26,Serie A,229,AS Roma,1683,Carpi,5,1
+3879548,2015-09-26,Serie A,227,Napoli,224,Juventus,2,1
+3754266,2015-09-27,Premier League,23,Watford,31,Crystal Palace,0,1
+3825609,2015-09-27,La Liga,210,Real Sociedad,215,Athletic Club,0,0
+3825610,2015-09-27,La Liga,1041,Sporting Gijón,218,Real Betis,1,2
+3825611,2015-09-27,La Liga,219,RC Deportivo La Coruña,214,Espanyol,3,0
+3825612,2015-09-27,La Liga,216,Getafe,221,Levante UD,3,0
+3829488,2015-09-27,Ligue 1,142,Guingamp,129,AS Monaco,3,3
+3829489,2015-09-27,Ligue 1,139,Montpellier,165,Lorient,2,1
+3829490,2015-09-27,Ligue 1,135,Saint-Étienne,136,OGC Nice,1,4
+3829491,2015-09-27,Ligue 1,147,Olympique de Marseille,145,Angers,1,2
+3879549,2015-09-27,Serie A,233,Genoa,243,AC Milan,1,0
+3879550,2015-09-27,Serie A,238,Inter Milan,239,Fiorentina,1,4
+3879551,2015-09-27,Serie A,226,Hellas Verona,236,Lazio,1,2
+3879552,2015-09-27,Serie A,240,Bologna,230,Udinese,1,2
+3879553,2015-09-27,Serie A,232,Sassuolo,231,Chievo,1,1
+3879554,2015-09-27,Serie A,241,Torino,2256,Palermo,2,1
+3754105,2015-09-28,Premier League,27,West Bromwich Albion,29,Everton,2,3
+3879555,2015-09-28,Serie A,228,Atalanta,234,Sampdoria,2,1
+3879556,2015-09-28,Serie A,291,Frosinone,290,Empoli,2,0
+3829492,2015-09-29,Ligue 1,143,Lille,144,Nantes,0,1
+3825613,2015-10-02,La Liga,209,Celta Vigo,216,Getafe,0,0
+3829493,2015-10-02,Ligue 1,143,Lille,139,Montpellier,2,0
+3753995,2015-10-03,Premier League,33,Chelsea,25,Southampton,1,3
+3754076,2015-10-03,Premier League,41,Sunderland,40,West Ham United,2,2
+3754079,2015-10-03,Premier League,36,Manchester City,37,Newcastle United,6,1
+3754099,2015-10-03,Premier League,31,Crystal Palace,27,West Bromwich Albion,2,0
+3754278,2015-10-03,Premier League,28,AFC Bournemouth,23,Watford,1,1
+3754330,2015-10-03,Premier League,59,Aston Villa,30,Stoke City,0,1
+3754335,2015-10-03,Premier League,56,Norwich City,22,Leicester City,1,2
+3825614,2015-10-03,La Liga,1049,Granada,219,RC Deportivo La Coruña,1,1
+3825615,2015-10-03,La Liga,214,Espanyol,1041,Sporting Gijón,1,2
+3825616,2015-10-03,La Liga,223,Málaga,210,Real Sociedad,3,1
+3825617,2015-10-03,La Liga,213,Sevilla,217,Barcelona,2,1
+3825618,2015-10-03,La Liga,208,Las Palmas,322,Eibar,0,2
+3829494,2015-10-03,Ligue 1,160,Gazélec Ajaccio,130,Toulouse,2,2
+3829495,2015-10-03,Ligue 1,137,Lyon,156,Stade de Reims,1,0
+3829496,2015-10-03,Ligue 1,145,Angers,2736,Bastia,1,0
+3829497,2015-10-03,Ligue 1,133,Troyes,142,Guingamp,0,1
+3879557,2015-10-03,Serie A,231,Chievo,226,Hellas Verona,1,1
+3879558,2015-10-03,Serie A,1683,Carpi,241,Torino,2,1
+3754060,2015-10-04,Premier League,29,Everton,24,Liverpool,1,1
+3754074,2015-10-04,Premier League,26,Swansea City,38,Tottenham Hotspur,2,2
+3754171,2015-10-04,Premier League,1,Arsenal,39,Manchester United,3,0
+3825619,2015-10-04,La Liga,221,Levante UD,222,Villarreal,1,0
+3825620,2015-10-04,La Liga,360,Rayo Vallecano,218,Real Betis,0,2
+3825621,2015-10-04,La Liga,212,Atlético Madrid,220,Real Madrid,1,1
+3825622,2015-10-04,La Liga,215,Athletic Club,207,Valencia,3,1
+3829498,2015-10-04,Ligue 1,165,Lorient,146,Bordeaux,3,2
+3829499,2015-10-04,Ligue 1,140,Stade Malherbe Caen,135,Saint-Étienne,1,0
+3829500,2015-10-04,Ligue 1,131,Paris Saint-Germain,147,Olympique de Marseille,2,1
+3829501,2015-10-04,Ligue 1,129,AS Monaco,134,Rennes,1,1
+3879559,2015-10-04,Serie A,224,Juventus,240,Bologna,3,1
+3879560,2015-10-04,Serie A,236,Lazio,291,Frosinone,2,0
+3879561,2015-10-04,Serie A,239,Fiorentina,228,Atalanta,3,0
+3879562,2015-10-04,Serie A,243,AC Milan,227,Napoli,0,4
+3879563,2015-10-04,Serie A,290,Empoli,232,Sassuolo,1,0
+3879564,2015-10-04,Serie A,2256,Palermo,229,AS Roma,2,4
+3879565,2015-10-04,Serie A,234,Sampdoria,238,Inter Milan,1,1
+3879566,2015-10-04,Serie A,230,Udinese,233,Genoa,1,1
+3829502,2015-10-16,Ligue 1,129,AS Monaco,137,Lyon,1,1
+3753999,2015-10-17,Premier League,23,Watford,1,Arsenal,0,3
+3754067,2015-10-17,Premier League,31,Crystal Palace,40,West Ham United,1,3
+3754115,2015-10-17,Premier League,33,Chelsea,59,Aston Villa,2,0
+3754193,2015-10-17,Premier League,36,Manchester City,28,AFC Bournemouth,5,1
+3754198,2015-10-17,Premier League,38,Tottenham Hotspur,24,Liverpool,0,0
+3754245,2015-10-17,Premier League,27,West Bromwich Albion,41,Sunderland,1,0
+3754256,2015-10-17,Premier League,29,Everton,39,Manchester United,0,3
+3754302,2015-10-17,Premier League,25,Southampton,22,Leicester City,2,2
+3825623,2015-10-17,La Liga,207,Valencia,223,Málaga,3,0
+3825624,2015-10-17,La Liga,322,Eibar,213,Sevilla,1,1
+3825625,2015-10-17,La Liga,220,Real Madrid,221,Levante UD,3,0
+3825626,2015-10-17,La Liga,218,Real Betis,214,Espanyol,1,3
+3825627,2015-10-17,La Liga,217,Barcelona,360,Rayo Vallecano,5,2
+3829503,2015-10-17,Ligue 1,144,Nantes,133,Troyes,3,0
+3829504,2015-10-17,Ligue 1,2736,Bastia,131,Paris Saint-Germain,0,2
+3829505,2015-10-17,Ligue 1,135,Saint-Étienne,160,Gazélec Ajaccio,2,0
+3829506,2015-10-17,Ligue 1,142,Guingamp,143,Lille,1,1
+3829507,2015-10-17,Ligue 1,130,Toulouse,145,Angers,1,2
+3829508,2015-10-17,Ligue 1,156,Stade de Reims,140,Stade Malherbe Caen,0,1
+3879567,2015-10-17,Serie A,229,AS Roma,290,Empoli,3,1
+3879568,2015-10-17,Serie A,241,Torino,243,AC Milan,1,1
+3754102,2015-10-18,Premier League,37,Newcastle United,56,Norwich City,6,2
+3825628,2015-10-18,La Liga,216,Getafe,208,Las Palmas,4,0
+3825629,2015-10-18,La Liga,222,Villarreal,209,Celta Vigo,1,2
+3825630,2015-10-18,La Liga,219,RC Deportivo La Coruña,215,Athletic Club,2,2
+3825631,2015-10-18,La Liga,210,Real Sociedad,212,Atlético Madrid,0,2
+3829509,2015-10-18,Ligue 1,147,Olympique de Marseille,165,Lorient,1,1
+3829510,2015-10-18,Ligue 1,134,Rennes,136,OGC Nice,1,4
+3829511,2015-10-18,Ligue 1,146,Bordeaux,139,Montpellier,0,0
+3879569,2015-10-18,Serie A,240,Bologna,2256,Palermo,0,1
+3879570,2015-10-18,Serie A,233,Genoa,231,Chievo,3,2
+3879571,2015-10-18,Serie A,228,Atalanta,1683,Carpi,3,0
+3879572,2015-10-18,Serie A,227,Napoli,239,Fiorentina,2,1
+3879573,2015-10-18,Serie A,232,Sassuolo,236,Lazio,2,1
+3879574,2015-10-18,Serie A,238,Inter Milan,224,Juventus,0,0
+3879575,2015-10-18,Serie A,226,Hellas Verona,230,Udinese,1,1
+3879576,2015-10-18,Serie A,291,Frosinone,234,Sampdoria,2,0
+3754269,2015-10-19,Premier League,26,Swansea City,30,Stoke City,0,1
+3825632,2015-10-19,La Liga,1041,Sporting Gijón,1049,Granada,3,3
+3825633,2015-10-23,La Liga,360,Rayo Vallecano,214,Espanyol,3,0
+3829512,2015-10-23,Ligue 1,137,Lyon,130,Toulouse,3,0
+3829513,2015-10-23,Ligue 1,140,Stade Malherbe Caen,144,Nantes,0,2
+3754017,2015-10-24,Premier League,59,Aston Villa,26,Swansea City,1,2
+3754091,2015-10-24,Premier League,30,Stoke City,23,Watford,0,2
+3754126,2015-10-24,Premier League,1,Arsenal,29,Everton,2,1
+3754133,2015-10-24,Premier League,56,Norwich City,27,West Bromwich Albion,0,1
+3754263,2015-10-24,Premier League,22,Leicester City,31,Crystal Palace,1,0
+3754288,2015-10-24,Premier League,40,West Ham United,33,Chelsea,2,1
+3825634,2015-10-24,La Liga,1049,Granada,218,Real Betis,1,1
+3825635,2015-10-24,La Liga,209,Celta Vigo,220,Real Madrid,1,3
+3825636,2015-10-24,La Liga,223,Málaga,219,RC Deportivo La Coruña,2,0
+3825874,2015-10-24,La Liga,213,Sevilla,216,Getafe,5,0
+3829514,2015-10-24,Ligue 1,145,Angers,142,Guingamp,0,0
+3829515,2015-10-24,Ligue 1,139,Montpellier,2736,Bastia,2,0
+3829516,2015-10-24,Ligue 1,165,Lorient,134,Rennes,1,1
+3829517,2015-10-24,Ligue 1,160,Gazélec Ajaccio,136,OGC Nice,3,1
+3879577,2015-10-24,Serie A,290,Empoli,233,Genoa,2,0
+3879578,2015-10-24,Serie A,1683,Carpi,240,Bologna,1,2
+3879579,2015-10-24,Serie A,2256,Palermo,238,Inter Milan,1,1
+3754015,2015-10-25,Premier League,39,Manchester United,36,Manchester City,0,0
+3754119,2015-10-25,Premier League,41,Sunderland,37,Newcastle United,3,0
+3754230,2015-10-25,Premier League,24,Liverpool,25,Southampton,1,1
+3754234,2015-10-25,Premier League,28,AFC Bournemouth,38,Tottenham Hotspur,1,5
+3825637,2015-10-25,La Liga,217,Barcelona,322,Eibar,3,1
+3825638,2015-10-25,La Liga,212,Atlético Madrid,207,Valencia,2,1
+3825639,2015-10-25,La Liga,208,Las Palmas,222,Villarreal,0,0
+3825640,2015-10-25,La Liga,221,Levante UD,210,Real Sociedad,0,4
+3829518,2015-10-25,Ligue 1,143,Lille,147,Olympique de Marseille,1,2
+3829519,2015-10-25,Ligue 1,131,Paris Saint-Germain,135,Saint-Étienne,4,1
+3829520,2015-10-25,Ligue 1,156,Stade de Reims,129,AS Monaco,0,1
+3829521,2015-10-25,Ligue 1,146,Bordeaux,133,Troyes,1,0
+3879580,2015-10-25,Serie A,224,Juventus,228,Atalanta,2,0
+3879581,2015-10-25,Serie A,231,Chievo,227,Napoli,0,1
+3879582,2015-10-25,Serie A,236,Lazio,241,Torino,3,0
+3879583,2015-10-25,Serie A,239,Fiorentina,229,AS Roma,1,2
+3879584,2015-10-25,Serie A,230,Udinese,291,Frosinone,1,0
+3879585,2015-10-25,Serie A,243,AC Milan,232,Sassuolo,2,1
+3879586,2015-10-25,Serie A,234,Sampdoria,226,Hellas Verona,4,1
+3825641,2015-10-26,La Liga,215,Athletic Club,1041,Sporting Gijón,3,0
+3879587,2015-10-27,Serie A,240,Bologna,238,Inter Milan,0,1
+3879588,2015-10-28,Serie A,228,Atalanta,236,Lazio,2,1
+3879589,2015-10-28,Serie A,291,Frosinone,1683,Carpi,2,1
+3879590,2015-10-28,Serie A,241,Torino,233,Genoa,3,3
+3879591,2015-10-28,Serie A,232,Sassuolo,224,Juventus,1,0
+3879592,2015-10-28,Serie A,229,AS Roma,230,Udinese,3,1
+3879593,2015-10-28,Serie A,227,Napoli,2256,Palermo,2,0
+3879594,2015-10-28,Serie A,243,AC Milan,231,Chievo,1,0
+3879595,2015-10-28,Serie A,226,Hellas Verona,239,Fiorentina,0,2
+3879596,2015-10-29,Serie A,234,Sampdoria,290,Empoli,1,1
+3825642,2015-10-30,La Liga,219,RC Deportivo La Coruña,212,Atlético Madrid,1,1
+3900490,2015-10-30,Ligue 1,134,Rennes,131,Paris Saint-Germain,0,1
+3753983,2015-10-31,Premier League,26,Swansea City,1,Arsenal,0,3
+3754006,2015-10-31,Premier League,27,West Bromwich Albion,22,Leicester City,2,3
+3754090,2015-10-31,Premier League,37,Newcastle United,30,Stoke City,0,0
+3754098,2015-10-31,Premier League,33,Chelsea,24,Liverpool,1,3
+3754167,2015-10-31,Premier League,36,Manchester City,56,Norwich City,2,1
+3754223,2015-10-31,Premier League,31,Crystal Palace,39,Manchester United,0,0
+3754273,2015-10-31,Premier League,23,Watford,40,West Ham United,2,0
+3825643,2015-10-31,La Liga,220,Real Madrid,208,Las Palmas,3,1
+3825644,2015-10-31,La Liga,210,Real Sociedad,209,Celta Vigo,2,3
+3825645,2015-10-31,La Liga,216,Getafe,217,Barcelona,0,2
+3825646,2015-10-31,La Liga,222,Villarreal,213,Sevilla,2,1
+3825647,2015-10-31,La Liga,207,Valencia,221,Levante UD,3,0
+3879597,2015-10-31,Serie A,224,Juventus,241,Torino,2,1
+3879598,2015-10-31,Serie A,238,Inter Milan,229,AS Roma,1,0
+3900491,2015-10-31,Ligue 1,135,Saint-Étienne,156,Stade de Reims,3,0
+3900492,2015-10-31,Ligue 1,142,Guingamp,165,Lorient,2,2
+3900493,2015-10-31,Ligue 1,133,Troyes,137,Lyon,0,1
+3900494,2015-10-31,Ligue 1,160,Gazélec Ajaccio,146,Bordeaux,2,0
+3900495,2015-10-31,Ligue 1,2736,Bastia,140,Stade Malherbe Caen,1,0
+3900496,2015-10-31,Ligue 1,130,Toulouse,139,Montpellier,1,1
+3754082,2015-11-01,Premier League,29,Everton,41,Sunderland,6,2
+3754191,2015-11-01,Premier League,25,Southampton,28,AFC Bournemouth,2,0
+3825648,2015-11-01,La Liga,322,Eibar,360,Rayo Vallecano,1,0
+3825649,2015-11-01,La Liga,1041,Sporting Gijón,223,Málaga,1,0
+3825650,2015-11-01,La Liga,218,Real Betis,215,Athletic Club,1,3
+3825651,2015-11-01,La Liga,214,Espanyol,1049,Granada,1,1
+3879599,2015-11-01,Serie A,236,Lazio,243,AC Milan,1,3
+3879600,2015-11-01,Serie A,1683,Carpi,226,Hellas Verona,0,0
+3879601,2015-11-01,Serie A,240,Bologna,228,Atalanta,3,0
+3879602,2015-11-01,Serie A,239,Fiorentina,291,Frosinone,4,1
+3879603,2015-11-01,Serie A,230,Udinese,232,Sassuolo,0,0
+3879604,2015-11-01,Serie A,233,Genoa,227,Napoli,0,0
+3900497,2015-11-01,Ligue 1,136,OGC Nice,143,Lille,0,0
+3900498,2015-11-01,Ligue 1,129,AS Monaco,145,Angers,1,0
+3900499,2015-11-01,Ligue 1,144,Nantes,147,Olympique de Marseille,0,1
+3754029,2015-11-02,Premier League,38,Tottenham Hotspur,59,Aston Villa,3,1
+3879605,2015-11-02,Serie A,2256,Palermo,290,Empoli,0,1
+3879606,2015-11-02,Serie A,231,Chievo,234,Sampdoria,1,1
+3829522,2015-11-04,Ligue 1,136,OGC Nice,144,Nantes,1,2
+3825652,2015-11-06,La Liga,208,Las Palmas,210,Real Sociedad,2,0
+3900500,2015-11-06,Ligue 1,145,Angers,134,Rennes,0,2
+3754000,2015-11-07,Premier League,41,Sunderland,25,Southampton,0,1
+3754156,2015-11-07,Premier League,22,Leicester City,23,Watford,2,1
+3754194,2015-11-07,Premier League,40,West Ham United,29,Everton,1,1
+3754238,2015-11-07,Premier League,28,AFC Bournemouth,37,Newcastle United,0,1
+3754293,2015-11-07,Premier League,30,Stoke City,33,Chelsea,1,0
+3754297,2015-11-07,Premier League,39,Manchester United,27,West Bromwich Albion,2,0
+3754311,2015-11-07,Premier League,56,Norwich City,26,Swansea City,1,0
+3825653,2015-11-07,La Liga,322,Eibar,216,Getafe,3,1
+3825654,2015-11-07,La Liga,209,Celta Vigo,207,Valencia,1,5
+3825655,2015-11-07,La Liga,360,Rayo Vallecano,1049,Granada,2,1
+3825656,2015-11-07,La Liga,221,Levante UD,219,RC Deportivo La Coruña,1,1
+3825657,2015-11-07,La Liga,223,Málaga,218,Real Betis,0,1
+3879607,2015-11-07,Serie A,243,AC Milan,228,Atalanta,0,0
+3879608,2015-11-07,Serie A,226,Hellas Verona,240,Bologna,0,2
+3900501,2015-11-07,Ligue 1,131,Paris Saint-Germain,130,Toulouse,5,0
+3900502,2015-11-07,Ligue 1,165,Lorient,133,Troyes,4,1
+3900503,2015-11-07,Ligue 1,143,Lille,2736,Bastia,1,1
+3900504,2015-11-07,Ligue 1,139,Montpellier,144,Nantes,2,1
+3900505,2015-11-07,Ligue 1,140,Stade Malherbe Caen,142,Guingamp,2,1
+3900506,2015-11-07,Ligue 1,156,Stade de Reims,160,Gazélec Ajaccio,1,2
+3754258,2015-11-08,Premier League,59,Aston Villa,36,Manchester City,0,0
+3754265,2015-11-08,Premier League,1,Arsenal,38,Tottenham Hotspur,1,1
+3754351,2015-11-08,Premier League,24,Liverpool,31,Crystal Palace,1,2
+3825658,2015-11-08,La Liga,212,Atlético Madrid,1041,Sporting Gijón,1,0
+3825659,2015-11-08,La Liga,215,Athletic Club,214,Espanyol,2,1
+3825660,2015-11-08,La Liga,217,Barcelona,222,Villarreal,3,0
+3825661,2015-11-08,La Liga,213,Sevilla,220,Real Madrid,3,2
+3879609,2015-11-08,Serie A,227,Napoli,230,Udinese,1,0
+3879610,2015-11-08,Serie A,229,AS Roma,236,Lazio,2,0
+3879611,2015-11-08,Serie A,2256,Palermo,231,Chievo,1,0
+3879612,2015-11-08,Serie A,291,Frosinone,233,Genoa,2,2
+3879613,2015-11-08,Serie A,290,Empoli,224,Juventus,1,3
+3879614,2015-11-08,Serie A,241,Torino,238,Inter Milan,0,1
+3879615,2015-11-08,Serie A,232,Sassuolo,1683,Carpi,1,0
+3879616,2015-11-08,Serie A,234,Sampdoria,239,Fiorentina,0,2
+3900507,2015-11-08,Ligue 1,147,Olympique de Marseille,136,OGC Nice,0,1
+3900508,2015-11-08,Ligue 1,146,Bordeaux,129,AS Monaco,3,1
+3900509,2015-11-08,Ligue 1,137,Lyon,135,Saint-Étienne,3,0
+3900510,2015-11-20,Ligue 1,136,OGC Nice,137,Lyon,3,0
+266424,2015-11-21,La Liga,220,Real Madrid,217,Barcelona,0,4
+3753972,2015-11-21,Premier League,26,Swansea City,28,AFC Bournemouth,2,2
+3753996,2015-11-21,Premier League,33,Chelsea,56,Norwich City,1,0
+3754185,2015-11-21,Premier League,23,Watford,39,Manchester United,1,2
+3754208,2015-11-21,Premier League,36,Manchester City,24,Liverpool,1,4
+3754211,2015-11-21,Premier League,37,Newcastle United,22,Leicester City,0,3
+3754247,2015-11-21,Premier League,25,Southampton,30,Stoke City,0,1
+3754283,2015-11-21,Premier League,29,Everton,59,Aston Villa,4,0
+3754301,2015-11-21,Premier League,27,West Bromwich Albion,1,Arsenal,2,1
+3825662,2015-11-21,La Liga,219,RC Deportivo La Coruña,209,Celta Vigo,2,0
+3825663,2015-11-21,La Liga,214,Espanyol,223,Málaga,2,0
+3825664,2015-11-21,La Liga,210,Real Sociedad,213,Sevilla,2,0
+3825888,2015-11-21,La Liga,207,Valencia,208,Las Palmas,1,1
+3879617,2015-11-21,Serie A,240,Bologna,229,AS Roma,2,2
+3879618,2015-11-21,Serie A,224,Juventus,243,AC Milan,1,0
+3900511,2015-11-21,Ligue 1,165,Lorient,131,Paris Saint-Germain,1,2
+3900512,2015-11-21,Ligue 1,139,Montpellier,156,Stade de Reims,3,1
+3900513,2015-11-21,Ligue 1,133,Troyes,143,Lille,1,1
+3900514,2015-11-21,Ligue 1,142,Guingamp,130,Toulouse,2,0
+3900515,2015-11-21,Ligue 1,129,AS Monaco,144,Nantes,1,0
+3754109,2015-11-22,Premier League,38,Tottenham Hotspur,40,West Ham United,4,1
+3825665,2015-11-22,La Liga,1049,Granada,215,Athletic Club,2,0
+3825666,2015-11-22,La Liga,218,Real Betis,212,Atlético Madrid,0,1
+3825667,2015-11-22,La Liga,222,Villarreal,322,Eibar,1,1
+3825668,2015-11-22,La Liga,1041,Sporting Gijón,221,Levante UD,0,3
+3879619,2015-11-22,Serie A,233,Genoa,232,Sassuolo,2,1
+3879620,2015-11-22,Serie A,226,Hellas Verona,227,Napoli,0,2
+3879621,2015-11-22,Serie A,228,Atalanta,241,Torino,0,1
+3879622,2015-11-22,Serie A,1683,Carpi,231,Chievo,1,2
+3879623,2015-11-22,Serie A,239,Fiorentina,290,Empoli,2,2
+3879624,2015-11-22,Serie A,236,Lazio,2256,Palermo,1,1
+3879625,2015-11-22,Serie A,230,Udinese,234,Sampdoria,1,0
+3879626,2015-11-22,Serie A,238,Inter Milan,291,Frosinone,4,0
+3900516,2015-11-22,Ligue 1,135,Saint-Étienne,147,Olympique de Marseille,0,2
+3900518,2015-11-22,Ligue 1,140,Stade Malherbe Caen,145,Angers,0,0
+3900519,2015-11-22,Ligue 1,134,Rennes,146,Bordeaux,2,2
+3753979,2015-11-23,Premier League,31,Crystal Palace,41,Sunderland,0,1
+3825669,2015-11-23,La Liga,216,Getafe,360,Rayo Vallecano,1,1
+3825670,2015-11-27,La Liga,221,Levante UD,218,Real Betis,0,1
+3900520,2015-11-27,Ligue 1,137,Lyon,139,Montpellier,2,4
+266885,2015-11-28,La Liga,217,Barcelona,210,Real Sociedad,4,0
+3754028,2015-11-28,Premier League,36,Manchester City,25,Southampton,3,1
+3754150,2015-11-28,Premier League,41,Sunderland,30,Stoke City,2,0
+3754157,2015-11-28,Premier League,28,AFC Bournemouth,29,Everton,3,3
+3754178,2015-11-28,Premier League,59,Aston Villa,23,Watford,2,3
+3754186,2015-11-28,Premier League,22,Leicester City,39,Manchester United,1,1
+3754304,2015-11-28,Premier League,31,Crystal Palace,37,Newcastle United,5,1
+3825671,2015-11-28,La Liga,209,Celta Vigo,1041,Sporting Gijón,2,1
+3825672,2015-11-28,La Liga,223,Málaga,1049,Granada,2,2
+3825673,2015-11-28,La Liga,208,Las Palmas,219,RC Deportivo La Coruña,0,2
+3825674,2015-11-28,La Liga,212,Atlético Madrid,214,Espanyol,1,0
+3879627,2015-11-28,Serie A,241,Torino,240,Bologna,2,0
+3879628,2015-11-28,Serie A,243,AC Milan,234,Sampdoria,4,1
+3900521,2015-11-28,Ligue 1,131,Paris Saint-Germain,133,Troyes,4,1
+3900522,2015-11-28,Ligue 1,130,Toulouse,136,OGC Nice,2,0
+3900523,2015-11-28,Ligue 1,156,Stade de Reims,134,Rennes,2,2
+3900524,2015-11-28,Ligue 1,160,Gazélec Ajaccio,165,Lorient,1,1
+3900525,2015-11-28,Ligue 1,144,Nantes,2736,Bastia,0,0
+3900526,2015-11-28,Ligue 1,145,Angers,143,Lille,2,0
+3754038,2015-11-29,Premier League,56,Norwich City,1,Arsenal,1,1
+3754047,2015-11-29,Premier League,24,Liverpool,26,Swansea City,1,0
+3754093,2015-11-29,Premier League,38,Tottenham Hotspur,33,Chelsea,0,0
+3754235,2015-11-29,Premier League,40,West Ham United,27,West Bromwich Albion,1,1
+3825675,2015-11-29,La Liga,360,Rayo Vallecano,215,Athletic Club,0,3
+3825676,2015-11-29,La Liga,216,Getafe,222,Villarreal,2,0
+3825677,2015-11-29,La Liga,213,Sevilla,207,Valencia,1,0
+3825678,2015-11-29,La Liga,322,Eibar,220,Real Madrid,0,2
+3879629,2015-11-29,Serie A,291,Frosinone,226,Hellas Verona,3,2
+3879630,2015-11-29,Serie A,2256,Palermo,224,Juventus,0,3
+3879631,2015-11-29,Serie A,231,Chievo,230,Udinese,2,3
+3879632,2015-11-29,Serie A,229,AS Roma,228,Atalanta,0,2
+3879633,2015-11-29,Serie A,290,Empoli,236,Lazio,1,0
+3879634,2015-11-29,Serie A,233,Genoa,1683,Carpi,1,2
+3900527,2015-11-29,Ligue 1,147,Olympique de Marseille,129,AS Monaco,3,3
+3900528,2015-11-29,Ligue 1,146,Bordeaux,140,Stade Malherbe Caen,1,4
+3900529,2015-11-29,Ligue 1,135,Saint-Étienne,142,Guingamp,3,0
+3879635,2015-11-30,Serie A,227,Napoli,238,Inter Milan,2,1
+3879636,2015-11-30,Serie A,232,Sassuolo,239,Fiorentina,1,1
+3900530,2015-12-01,Ligue 1,144,Nantes,137,Lyon,0,0
+3900531,2015-12-01,Ligue 1,165,Lorient,136,OGC Nice,0,0
+3900532,2015-12-01,Ligue 1,145,Angers,131,Paris Saint-Germain,0,0
+3900533,2015-12-02,Ligue 1,129,AS Monaco,140,Stade Malherbe Caen,1,1
+3900534,2015-12-02,Ligue 1,2736,Bastia,146,Bordeaux,1,0
+3900535,2015-12-02,Ligue 1,143,Lille,135,Saint-Étienne,1,0
+3900536,2015-12-02,Ligue 1,139,Montpellier,160,Gazélec Ajaccio,0,2
+3900537,2015-12-02,Ligue 1,133,Troyes,130,Toulouse,0,3
+3900538,2015-12-02,Ligue 1,142,Guingamp,156,Stade de Reims,1,2
+3900539,2015-12-03,Ligue 1,134,Rennes,147,Olympique de Marseille,0,1
+3879637,2015-12-04,Serie A,236,Lazio,224,Juventus,0,2
+3900540,2015-12-04,Ligue 1,136,OGC Nice,131,Paris Saint-Germain,0,3
+267274,2015-12-05,La Liga,207,Valencia,217,Barcelona,1,1
+3754073,2015-12-05,Premier League,33,Chelsea,28,AFC Bournemouth,0,1
+3754085,2015-12-05,Premier League,26,Swansea City,22,Leicester City,0,3
+3754113,2015-12-05,Premier League,25,Southampton,59,Aston Villa,1,1
+3754135,2015-12-05,Premier League,30,Stoke City,36,Manchester City,2,0
+3754160,2015-12-05,Premier League,1,Arsenal,41,Sunderland,3,1
+3754215,2015-12-05,Premier League,27,West Bromwich Albion,38,Tottenham Hotspur,1,1
+3754286,2015-12-05,Premier League,23,Watford,56,Norwich City,2,0
+3754347,2015-12-05,Premier League,39,Manchester United,40,West Ham United,0,0
+3825679,2015-12-05,La Liga,218,Real Betis,209,Celta Vigo,1,1
+3825680,2015-12-05,La Liga,219,RC Deportivo La Coruña,213,Sevilla,1,1
+3825681,2015-12-05,La Liga,220,Real Madrid,216,Getafe,4,1
+3825682,2015-12-05,La Liga,1049,Granada,212,Atlético Madrid,0,2
+3879638,2015-12-05,Serie A,238,Inter Milan,233,Genoa,1,0
+3879639,2015-12-05,Serie A,241,Torino,229,AS Roma,1,1
+3900541,2015-12-05,Ligue 1,2736,Bastia,129,AS Monaco,1,2
+3900542,2015-12-05,Ligue 1,140,Stade Malherbe Caen,143,Lille,1,2
+3900543,2015-12-05,Ligue 1,156,Stade de Reims,133,Troyes,1,1
+3900544,2015-12-05,Ligue 1,130,Toulouse,165,Lorient,2,3
+3900545,2015-12-05,Ligue 1,137,Lyon,145,Angers,0,2
+3900546,2015-12-05,Ligue 1,160,Gazélec Ajaccio,144,Nantes,1,1
+3754143,2015-12-06,Premier League,37,Newcastle United,24,Liverpool,2,0
+3825683,2015-12-06,La Liga,210,Real Sociedad,322,Eibar,2,1
+3825684,2015-12-06,La Liga,222,Villarreal,360,Rayo Vallecano,2,1
+3825685,2015-12-06,La Liga,1041,Sporting Gijón,208,Las Palmas,3,1
+3825686,2015-12-06,La Liga,215,Athletic Club,223,Málaga,0,0
+3879640,2015-12-06,Serie A,291,Frosinone,231,Chievo,0,2
+3879641,2015-12-06,Serie A,226,Hellas Verona,290,Empoli,0,1
+3879642,2015-12-06,Serie A,1683,Carpi,243,AC Milan,0,0
+3879643,2015-12-06,Serie A,234,Sampdoria,232,Sassuolo,1,3
+3879644,2015-12-06,Serie A,228,Atalanta,2256,Palermo,3,0
+3879645,2015-12-06,Serie A,240,Bologna,227,Napoli,3,2
+3879646,2015-12-06,Serie A,239,Fiorentina,230,Udinese,3,0
+3900547,2015-12-06,Ligue 1,147,Olympique de Marseille,139,Montpellier,2,2
+3900548,2015-12-06,Ligue 1,146,Bordeaux,142,Guingamp,1,0
+3900549,2015-12-06,Ligue 1,135,Saint-Étienne,134,Rennes,1,1
+3754046,2015-12-07,Premier League,29,Everton,31,Crystal Palace,1,1
+3825687,2015-12-07,La Liga,214,Espanyol,221,Levante UD,1,1
+3825688,2015-12-11,La Liga,216,Getafe,210,Real Sociedad,1,1
+3900550,2015-12-11,Ligue 1,134,Rennes,140,Stade Malherbe Caen,1,1
+266961,2015-12-12,La Liga,217,Barcelona,219,RC Deportivo La Coruña,2,2
+3754072,2015-12-12,Premier League,41,Sunderland,23,Watford,0,1
+3754096,2015-12-12,Premier League,40,West Ham United,30,Stoke City,0,0
+3754162,2015-12-12,Premier League,28,AFC Bournemouth,39,Manchester United,2,1
+3754182,2015-12-12,Premier League,56,Norwich City,29,Everton,1,1
+3754218,2015-12-12,Premier League,31,Crystal Palace,25,Southampton,1,0
+3754328,2015-12-12,Premier League,36,Manchester City,26,Swansea City,2,1
+3825689,2015-12-12,La Liga,209,Celta Vigo,214,Espanyol,1,0
+3825690,2015-12-12,La Liga,208,Las Palmas,218,Real Betis,1,0
+3825691,2015-12-12,La Liga,221,Levante UD,1049,Granada,1,2
+3825692,2015-12-12,La Liga,213,Sevilla,1041,Sporting Gijón,2,0
+3879647,2015-12-12,Serie A,233,Genoa,240,Bologna,0,1
+3879648,2015-12-12,Serie A,230,Udinese,238,Inter Milan,0,4
+3879649,2015-12-12,Serie A,2256,Palermo,291,Frosinone,4,1
+3900551,2015-12-12,Ligue 1,143,Lille,165,Lorient,3,0
+3900552,2015-12-12,Ligue 1,139,Montpellier,142,Guingamp,2,1
+3900553,2015-12-12,Ligue 1,156,Stade de Reims,136,OGC Nice,1,1
+3900554,2015-12-12,Ligue 1,133,Troyes,2736,Bastia,1,1
+3900555,2015-12-12,Ligue 1,144,Nantes,130,Toulouse,1,1
+3754117,2015-12-13,Premier League,59,Aston Villa,1,Arsenal,0,2
+3754255,2015-12-13,Premier League,24,Liverpool,27,West Bromwich Albion,2,2
+3754276,2015-12-13,Premier League,38,Tottenham Hotspur,37,Newcastle United,1,2
+3825693,2015-12-13,La Liga,212,Atlético Madrid,215,Athletic Club,2,1
+3825694,2015-12-13,La Liga,322,Eibar,207,Valencia,1,1
+3825695,2015-12-13,La Liga,222,Villarreal,220,Real Madrid,1,0
+3825696,2015-12-13,La Liga,360,Rayo Vallecano,223,Málaga,1,2
+3879650,2015-12-13,Serie A,290,Empoli,1683,Carpi,3,0
+3879651,2015-12-13,Serie A,227,Napoli,229,AS Roma,0,0
+3879652,2015-12-13,Serie A,243,AC Milan,226,Hellas Verona,1,1
+3879653,2015-12-13,Serie A,224,Juventus,239,Fiorentina,3,1
+3879654,2015-12-13,Serie A,231,Chievo,228,Atalanta,1,0
+3900556,2015-12-13,Ligue 1,145,Angers,146,Bordeaux,1,1
+3900557,2015-12-13,Ligue 1,131,Paris Saint-Germain,137,Lyon,5,1
+3900558,2015-12-13,Ligue 1,129,AS Monaco,135,Saint-Étienne,1,0
+3900559,2015-12-13,Ligue 1,147,Olympique de Marseille,160,Gazélec Ajaccio,1,1
+3754013,2015-12-14,Premier League,22,Leicester City,33,Chelsea,2,1
+3879655,2015-12-14,Serie A,236,Lazio,234,Sampdoria,1,1
+3900560,2015-12-18,Ligue 1,136,OGC Nice,139,Montpellier,1,0
+3754025,2015-12-19,Premier League,33,Chelsea,41,Sunderland,3,1
+3754044,2015-12-19,Premier League,39,Manchester United,56,Norwich City,1,2
+3754136,2015-12-19,Premier League,37,Newcastle United,59,Aston Villa,1,1
+3754153,2015-12-19,Premier League,30,Stoke City,31,Crystal Palace,1,2
+3754166,2015-12-19,Premier League,29,Everton,22,Leicester City,2,3
+3754188,2015-12-19,Premier League,25,Southampton,38,Tottenham Hotspur,0,2
+3754219,2015-12-19,Premier League,27,West Bromwich Albion,28,AFC Bournemouth,1,2
+3825697,2015-12-19,La Liga,207,Valencia,216,Getafe,2,2
+3825698,2015-12-19,La Liga,219,RC Deportivo La Coruña,322,Eibar,2,0
+3825699,2015-12-19,La Liga,218,Real Betis,213,Sevilla,0,0
+3825891,2015-12-19,La Liga,214,Espanyol,208,Las Palmas,1,0
+3879656,2015-12-19,Serie A,240,Bologna,290,Empoli,2,3
+3900561,2015-12-19,Ligue 1,130,Toulouse,143,Lille,1,1
+3900562,2015-12-19,Ligue 1,140,Stade Malherbe Caen,131,Paris Saint-Germain,0,3
+3900563,2015-12-19,Ligue 1,142,Guingamp,134,Rennes,0,2
+3900564,2015-12-19,Ligue 1,133,Troyes,129,AS Monaco,0,0
+3900565,2015-12-19,Ligue 1,165,Lorient,144,Nantes,0,0
+3900566,2015-12-19,Ligue 1,2736,Bastia,156,Stade de Reims,2,0
+3754051,2015-12-20,Premier League,23,Watford,24,Liverpool,3,0
+3754259,2015-12-20,Premier League,26,Swansea City,40,West Ham United,0,0
+3825700,2015-12-20,La Liga,220,Real Madrid,360,Rayo Vallecano,10,2
+3825701,2015-12-20,La Liga,223,Málaga,212,Atlético Madrid,1,0
+3825702,2015-12-20,La Liga,210,Real Sociedad,222,Villarreal,0,2
+3825703,2015-12-20,La Liga,215,Athletic Club,221,Levante UD,2,0
+3825704,2015-12-20,La Liga,1049,Granada,209,Celta Vigo,0,2
+3879657,2015-12-20,Serie A,229,AS Roma,233,Genoa,2,0
+3879658,2015-12-20,Serie A,241,Torino,230,Udinese,0,1
+3879659,2015-12-20,Serie A,238,Inter Milan,236,Lazio,1,2
+3879660,2015-12-20,Serie A,1683,Carpi,224,Juventus,2,3
+3879661,2015-12-20,Serie A,228,Atalanta,227,Napoli,1,3
+3879662,2015-12-20,Serie A,239,Fiorentina,231,Chievo,2,0
+3879663,2015-12-20,Serie A,226,Hellas Verona,232,Sassuolo,1,1
+3879664,2015-12-20,Serie A,234,Sampdoria,2256,Palermo,2,0
+3879665,2015-12-20,Serie A,291,Frosinone,243,AC Milan,2,4
+3900567,2015-12-20,Ligue 1,146,Bordeaux,147,Olympique de Marseille,1,1
+3900568,2015-12-20,Ligue 1,160,Gazélec Ajaccio,137,Lyon,2,1
+3900569,2015-12-20,Ligue 1,135,Saint-Étienne,145,Angers,1,0
+3754296,2015-12-21,Premier League,1,Arsenal,36,Manchester City,2,1
+3753974,2015-12-26,Premier League,37,Newcastle United,29,Everton,0,1
+3754014,2015-12-26,Premier League,30,Stoke City,39,Manchester United,2,0
+3754054,2015-12-26,Premier League,36,Manchester City,41,Sunderland,4,1
+3754057,2015-12-26,Premier League,38,Tottenham Hotspur,56,Norwich City,3,0
+3754248,2015-12-26,Premier League,28,AFC Bournemouth,31,Crystal Palace,0,0
+3754279,2015-12-26,Premier League,26,Swansea City,27,West Bromwich Albion,1,0
+3754285,2015-12-26,Premier League,59,Aston Villa,40,West Ham United,1,1
+3754287,2015-12-26,Premier League,33,Chelsea,23,Watford,2,2
+3754309,2015-12-26,Premier League,25,Southampton,1,Arsenal,4,0
+3754343,2015-12-26,Premier League,24,Liverpool,22,Leicester City,1,0
+3753998,2015-12-28,Premier League,40,West Ham United,25,Southampton,2,1
+3754019,2015-12-28,Premier League,39,Manchester United,33,Chelsea,0,0
+3754056,2015-12-28,Premier League,29,Everton,30,Stoke City,3,4
+3754130,2015-12-28,Premier League,56,Norwich City,59,Aston Villa,2,0
+3754173,2015-12-28,Premier League,1,Arsenal,28,AFC Bournemouth,2,0
+3754195,2015-12-28,Premier League,27,West Bromwich Albion,37,Newcastle United,1,0
+3754291,2015-12-28,Premier League,23,Watford,38,Tottenham Hotspur,1,2
+3754326,2015-12-28,Premier League,31,Crystal Palace,26,Swansea City,0,0
+3754045,2015-12-29,Premier League,22,Leicester City,36,Manchester City,0,0
+267327,2015-12-30,La Liga,217,Barcelona,218,Real Betis,4,0
+3754226,2015-12-30,Premier League,41,Sunderland,24,Liverpool,0,1
+3825705,2015-12-30,La Liga,322,Eibar,1041,Sporting Gijón,2,0
+3825706,2015-12-30,La Liga,209,Celta Vigo,215,Athletic Club,0,1
+3825707,2015-12-30,La Liga,208,Las Palmas,1049,Granada,4,1
+3825708,2015-12-30,La Liga,221,Levante UD,223,Málaga,0,1
+3825709,2015-12-30,La Liga,213,Sevilla,214,Espanyol,2,0
+3825710,2015-12-30,La Liga,220,Real Madrid,210,Real Sociedad,3,1
+3825711,2015-12-30,La Liga,360,Rayo Vallecano,212,Atlético Madrid,0,2
+3825712,2015-12-30,La Liga,216,Getafe,219,RC Deportivo La Coruña,0,0
+3825713,2015-12-31,La Liga,222,Villarreal,207,Valencia,1,0
+266670,2016-01-02,La Liga,214,Espanyol,217,Barcelona,0,0
+3754036,2016-01-02,Premier League,41,Sunderland,59,Aston Villa,3,1
+3754058,2016-01-02,Premier League,22,Leicester City,28,AFC Bournemouth,0,0
+3754069,2016-01-02,Premier League,1,Arsenal,37,Newcastle United,1,0
+3754101,2016-01-02,Premier League,56,Norwich City,25,Southampton,1,0
+3754122,2016-01-02,Premier League,27,West Bromwich Albion,30,Stoke City,2,1
+3754251,2016-01-02,Premier League,40,West Ham United,24,Liverpool,2,0
+3754319,2016-01-02,Premier League,39,Manchester United,26,Swansea City,2,1
+3754346,2016-01-02,Premier League,23,Watford,36,Manchester City,1,2
+3825714,2016-01-02,La Liga,212,Atlético Madrid,221,Levante UD,1,0
+3825715,2016-01-02,La Liga,223,Málaga,209,Celta Vigo,2,0
+3754114,2016-01-03,Premier League,31,Crystal Palace,33,Chelsea,0,3
+3754140,2016-01-03,Premier League,29,Everton,38,Tottenham Hotspur,1,1
+3825716,2016-01-03,La Liga,360,Rayo Vallecano,210,Real Sociedad,2,2
+3825717,2016-01-03,La Liga,1049,Granada,213,Sevilla,2,1
+3825718,2016-01-03,La Liga,207,Valencia,220,Real Madrid,2,2
+3825719,2016-01-03,La Liga,215,Athletic Club,208,Las Palmas,2,2
+3825720,2016-01-03,La Liga,218,Real Betis,322,Eibar,0,4
+3825721,2016-01-03,La Liga,219,RC Deportivo La Coruña,222,Villarreal,1,2
+3825722,2016-01-04,La Liga,1041,Sporting Gijón,216,Getafe,1,2
+3879666,2016-01-05,Serie A,233,Genoa,234,Sampdoria,2,3
+3879667,2016-01-06,Serie A,232,Sassuolo,291,Frosinone,2,2
+3879668,2016-01-06,Serie A,290,Empoli,238,Inter Milan,0,1
+3879669,2016-01-06,Serie A,227,Napoli,241,Torino,2,1
+3879670,2016-01-06,Serie A,224,Juventus,226,Hellas Verona,3,0
+3879671,2016-01-06,Serie A,2256,Palermo,239,Fiorentina,1,3
+3879672,2016-01-06,Serie A,231,Chievo,229,AS Roma,3,3
+3879673,2016-01-06,Serie A,230,Udinese,228,Atalanta,2,1
+3879674,2016-01-06,Serie A,243,AC Milan,240,Bologna,0,1
+3879675,2016-01-06,Serie A,236,Lazio,1683,Carpi,0,0
+3900570,2016-01-08,Ligue 1,131,Paris Saint-Germain,2736,Bastia,2,0
+266620,2016-01-09,La Liga,217,Barcelona,1049,Granada,4,0
+3825723,2016-01-09,La Liga,221,Levante UD,360,Rayo Vallecano,2,1
+3825724,2016-01-09,La Liga,220,Real Madrid,219,RC Deportivo La Coruña,5,0
+3825725,2016-01-09,La Liga,216,Getafe,218,Real Betis,1,0
+3825726,2016-01-09,La Liga,213,Sevilla,215,Athletic Club,2,0
+3879676,2016-01-09,Serie A,229,AS Roma,243,AC Milan,1,1
+3879677,2016-01-09,Serie A,239,Fiorentina,236,Lazio,1,3
+3879678,2016-01-09,Serie A,1683,Carpi,230,Udinese,2,1
+3900571,2016-01-09,Ligue 1,134,Rennes,165,Lorient,2,2
+3900572,2016-01-09,Ligue 1,129,AS Monaco,160,Gazélec Ajaccio,2,2
+3900573,2016-01-09,Ligue 1,145,Angers,140,Stade Malherbe Caen,2,0
+3900574,2016-01-09,Ligue 1,137,Lyon,133,Troyes,4,1
+3900575,2016-01-09,Ligue 1,156,Stade de Reims,130,Toulouse,1,3
+3900576,2016-01-09,Ligue 1,139,Montpellier,146,Bordeaux,0,1
+3825727,2016-01-10,La Liga,322,Eibar,214,Espanyol,2,1
+3825728,2016-01-10,La Liga,209,Celta Vigo,212,Atlético Madrid,0,2
+3825729,2016-01-10,La Liga,222,Villarreal,1041,Sporting Gijón,2,0
+3825730,2016-01-10,La Liga,210,Real Sociedad,207,Valencia,2,0
+3825731,2016-01-10,La Liga,208,Las Palmas,223,Málaga,1,1
+3879679,2016-01-10,Serie A,291,Frosinone,227,Napoli,1,5
+3879680,2016-01-10,Serie A,240,Bologna,231,Chievo,0,1
+3879681,2016-01-10,Serie A,238,Inter Milan,232,Sassuolo,0,1
+3879682,2016-01-10,Serie A,241,Torino,290,Empoli,0,1
+3879683,2016-01-10,Serie A,226,Hellas Verona,2256,Palermo,0,1
+3879684,2016-01-10,Serie A,234,Sampdoria,224,Juventus,1,2
+3879685,2016-01-10,Serie A,228,Atalanta,233,Genoa,0,2
+3900577,2016-01-10,Ligue 1,147,Olympique de Marseille,142,Guingamp,0,0
+3900578,2016-01-10,Ligue 1,143,Lille,136,OGC Nice,1,1
+3900579,2016-01-10,Ligue 1,144,Nantes,135,Saint-Étienne,2,1
+3753981,2016-01-12,Premier League,59,Aston Villa,31,Crystal Palace,1,0
+3754021,2016-01-12,Premier League,28,AFC Bournemouth,40,West Ham United,1,3
+3754088,2016-01-12,Premier League,37,Newcastle United,39,Manchester United,3,3
+3754032,2016-01-13,Premier League,30,Stoke City,56,Norwich City,3,1
+3754062,2016-01-13,Premier League,33,Chelsea,27,West Bromwich Albion,2,2
+3754065,2016-01-13,Premier League,38,Tottenham Hotspur,22,Leicester City,0,1
+3754071,2016-01-13,Premier League,26,Swansea City,41,Sunderland,2,4
+3754142,2016-01-13,Premier League,36,Manchester City,29,Everton,0,0
+3754183,2016-01-13,Premier League,25,Southampton,23,Watford,2,0
+3754305,2016-01-13,Premier League,24,Liverpool,1,Arsenal,3,3
+3900580,2016-01-15,Ligue 1,136,OGC Nice,145,Angers,2,1
+3754004,2016-01-16,Premier League,28,AFC Bournemouth,56,Norwich City,3,0
+3754027,2016-01-16,Premier League,38,Tottenham Hotspur,41,Sunderland,4,1
+3754125,2016-01-16,Premier League,33,Chelsea,29,Everton,3,3
+3754168,2016-01-16,Premier League,25,Southampton,27,West Bromwich Albion,3,0
+3754250,2016-01-16,Premier League,59,Aston Villa,22,Leicester City,1,1
+3754260,2016-01-16,Premier League,36,Manchester City,31,Crystal Palace,4,0
+3754338,2016-01-16,Premier League,37,Newcastle United,40,West Ham United,2,1
+3825732,2016-01-16,La Liga,209,Celta Vigo,221,Levante UD,4,3
+3825733,2016-01-16,La Liga,213,Sevilla,223,Málaga,2,1
+3825734,2016-01-16,La Liga,210,Real Sociedad,219,RC Deportivo La Coruña,1,1
+3825735,2016-01-16,La Liga,222,Villarreal,218,Real Betis,0,0
+3879686,2016-01-16,Serie A,227,Napoli,232,Sassuolo,3,1
+3879687,2016-01-16,Serie A,241,Torino,291,Frosinone,4,2
+3879688,2016-01-16,Serie A,228,Atalanta,238,Inter Milan,1,1
+3900581,2016-01-16,Ligue 1,146,Bordeaux,143,Lille,1,0
+3900582,2016-01-16,Ligue 1,160,Gazélec Ajaccio,156,Stade de Reims,2,2
+3900583,2016-01-16,Ligue 1,133,Troyes,134,Rennes,2,4
+3900584,2016-01-16,Ligue 1,2736,Bastia,139,Montpellier,1,0
+3900585,2016-01-16,Ligue 1,130,Toulouse,131,Paris Saint-Germain,0,1
+3900586,2016-01-16,Ligue 1,142,Guingamp,144,Nantes,2,2
+266149,2016-01-17,La Liga,217,Barcelona,215,Athletic Club,6,0
+3754202,2016-01-17,Premier League,30,Stoke City,1,Arsenal,0,0
+3754345,2016-01-17,Premier League,24,Liverpool,39,Manchester United,0,1
+3825736,2016-01-17,La Liga,207,Valencia,360,Rayo Vallecano,2,2
+3825737,2016-01-17,La Liga,216,Getafe,214,Espanyol,3,1
+3825738,2016-01-17,La Liga,208,Las Palmas,212,Atlético Madrid,0,3
+3825739,2016-01-17,La Liga,220,Real Madrid,1041,Sporting Gijón,5,1
+3879689,2016-01-17,Serie A,1683,Carpi,234,Sampdoria,2,1
+3879690,2016-01-17,Serie A,243,AC Milan,239,Fiorentina,2,0
+3879691,2016-01-17,Serie A,229,AS Roma,226,Hellas Verona,1,1
+3879692,2016-01-17,Serie A,231,Chievo,290,Empoli,1,1
+3879693,2016-01-17,Serie A,230,Udinese,224,Juventus,0,4
+3879694,2016-01-17,Serie A,240,Bologna,236,Lazio,2,2
+3879695,2016-01-17,Serie A,233,Genoa,2256,Palermo,4,0
+3900587,2016-01-17,Ligue 1,135,Saint-Étienne,137,Lyon,1,0
+3900588,2016-01-17,Ligue 1,165,Lorient,129,AS Monaco,0,2
+3900589,2016-01-17,Ligue 1,140,Stade Malherbe Caen,147,Olympique de Marseille,1,3
+3754161,2016-01-18,Premier League,26,Swansea City,23,Watford,1,0
+3825740,2016-01-18,La Liga,322,Eibar,1049,Granada,5,1
+3879696,2016-01-20,Serie A,232,Sassuolo,241,Torino,1,1
+3825741,2016-01-22,La Liga,1041,Sporting Gijón,210,Real Sociedad,5,1
+3900590,2016-01-22,Ligue 1,134,Rennes,160,Gazélec Ajaccio,1,0
+265894,2016-01-23,La Liga,223,Málaga,217,Barcelona,1,2
+3753975,2016-01-23,Premier League,41,Sunderland,28,AFC Bournemouth,1,1
+3754084,2016-01-23,Premier League,27,West Bromwich Albion,59,Aston Villa,0,0
+3754110,2016-01-23,Premier League,40,West Ham United,36,Manchester City,2,2
+3754179,2016-01-23,Premier League,31,Crystal Palace,38,Tottenham Hotspur,1,3
+3754200,2016-01-23,Premier League,39,Manchester United,25,Southampton,0,1
+3754271,2016-01-23,Premier League,23,Watford,37,Newcastle United,2,1
+3754341,2016-01-23,Premier League,22,Leicester City,30,Stoke City,3,0
+3754348,2016-01-23,Premier League,56,Norwich City,24,Liverpool,4,5
+3825742,2016-01-23,La Liga,1049,Granada,216,Getafe,3,2
+3825743,2016-01-23,La Liga,360,Rayo Vallecano,209,Celta Vigo,3,0
+3825744,2016-01-23,La Liga,214,Espanyol,222,Villarreal,2,2
+3879697,2016-01-23,Serie A,291,Frosinone,228,Atalanta,0,0
+3879698,2016-01-23,Serie A,290,Empoli,243,AC Milan,2,2
+3900591,2016-01-23,Ligue 1,131,Paris Saint-Germain,145,Angers,5,1
+3900592,2016-01-23,Ligue 1,139,Montpellier,140,Stade Malherbe Caen,1,2
+3900593,2016-01-23,Ligue 1,143,Lille,133,Troyes,1,3
+3900594,2016-01-23,Ligue 1,144,Nantes,146,Bordeaux,2,2
+3900595,2016-01-23,Ligue 1,136,OGC Nice,165,Lorient,2,1
+3900596,2016-01-23,Ligue 1,142,Guingamp,2736,Bastia,1,0
+3754111,2016-01-24,Premier League,1,Arsenal,33,Chelsea,0,1
+3754163,2016-01-24,Premier League,29,Everton,26,Swansea City,1,2
+3825745,2016-01-24,La Liga,219,RC Deportivo La Coruña,207,Valencia,1,1
+3825746,2016-01-24,La Liga,218,Real Betis,220,Real Madrid,1,1
+3825747,2016-01-24,La Liga,215,Athletic Club,322,Eibar,5,2
+3825748,2016-01-24,La Liga,212,Atlético Madrid,213,Sevilla,0,0
+3879699,2016-01-24,Serie A,234,Sampdoria,227,Napoli,2,4
+3879700,2016-01-24,Serie A,2256,Palermo,230,Udinese,4,1
+3879701,2016-01-24,Serie A,224,Juventus,229,AS Roma,1,0
+3879702,2016-01-24,Serie A,226,Hellas Verona,233,Genoa,1,1
+3879703,2016-01-24,Serie A,236,Lazio,231,Chievo,4,1
+3879704,2016-01-24,Serie A,238,Inter Milan,1683,Carpi,1,1
+3879705,2016-01-24,Serie A,232,Sassuolo,240,Bologna,0,2
+3879706,2016-01-24,Serie A,239,Fiorentina,241,Torino,2,0
+3900597,2016-01-24,Ligue 1,137,Lyon,147,Olympique de Marseille,1,1
+3900598,2016-01-24,Ligue 1,129,AS Monaco,130,Toulouse,4,0
+3900599,2016-01-24,Ligue 1,156,Stade de Reims,135,Saint-Étienne,1,1
+3825749,2016-01-25,La Liga,221,Levante UD,208,Las Palmas,3,2
+3900600,2016-01-29,Ligue 1,147,Olympique de Marseille,143,Lille,1,1
+267576,2016-01-30,La Liga,217,Barcelona,212,Atlético Madrid,2,1
+3825750,2016-01-30,La Liga,210,Real Sociedad,218,Real Betis,2,1
+3825751,2016-01-30,La Liga,216,Getafe,215,Athletic Club,0,1
+3825752,2016-01-30,La Liga,322,Eibar,223,Málaga,1,2
+3825753,2016-01-30,La Liga,222,Villarreal,1049,Granada,1,0
+3879707,2016-01-30,Serie A,229,AS Roma,291,Frosinone,3,1
+3879708,2016-01-30,Serie A,228,Atalanta,232,Sassuolo,1,1
+3879709,2016-01-30,Serie A,1683,Carpi,2256,Palermo,1,1
+3900601,2016-01-30,Ligue 1,160,Gazélec Ajaccio,139,Montpellier,0,4
+3900602,2016-01-30,Ligue 1,165,Lorient,156,Stade de Reims,2,0
+3900603,2016-01-30,Ligue 1,130,Toulouse,142,Guingamp,1,2
+3900604,2016-01-30,Ligue 1,145,Angers,129,AS Monaco,3,0
+3900605,2016-01-30,Ligue 1,2736,Bastia,137,Lyon,1,0
+3900606,2016-01-30,Ligue 1,133,Troyes,144,Nantes,0,1
+3825754,2016-01-31,La Liga,208,Las Palmas,209,Celta Vigo,2,1
+3825755,2016-01-31,La Liga,207,Valencia,1041,Sporting Gijón,0,1
+3825756,2016-01-31,La Liga,213,Sevilla,221,Levante UD,3,1
+3825757,2016-01-31,La Liga,220,Real Madrid,214,Espanyol,6,0
+3879710,2016-01-31,Serie A,240,Bologna,234,Sampdoria,3,2
+3879711,2016-01-31,Serie A,230,Udinese,236,Lazio,0,0
+3879712,2016-01-31,Serie A,243,AC Milan,238,Inter Milan,3,0
+3879713,2016-01-31,Serie A,231,Chievo,224,Juventus,0,4
+3879714,2016-01-31,Serie A,227,Napoli,290,Empoli,5,1
+3879715,2016-01-31,Serie A,241,Torino,226,Hellas Verona,0,0
+3879716,2016-01-31,Serie A,233,Genoa,239,Fiorentina,0,0
+3900608,2016-01-31,Ligue 1,140,Stade Malherbe Caen,136,OGC Nice,2,0
+3900609,2016-01-31,Ligue 1,146,Bordeaux,134,Rennes,4,0
+3825758,2016-02-01,La Liga,219,RC Deportivo La Coruña,360,Rayo Vallecano,2,2
+3753997,2016-02-02,Premier League,40,West Ham United,59,Aston Villa,2,0
+3754089,2016-02-02,Premier League,31,Crystal Palace,28,AFC Bournemouth,1,2
+3754094,2016-02-02,Premier League,39,Manchester United,30,Stoke City,3,0
+3754095,2016-02-02,Premier League,41,Sunderland,36,Manchester City,0,1
+3754201,2016-02-02,Premier League,1,Arsenal,25,Southampton,0,0
+3754275,2016-02-02,Premier League,22,Leicester City,24,Liverpool,2,0
+3754317,2016-02-02,Premier League,56,Norwich City,38,Tottenham Hotspur,0,3
+3754340,2016-02-02,Premier League,27,West Bromwich Albion,26,Swansea City,1,1
+3879717,2016-02-02,Serie A,232,Sassuolo,229,AS Roma,0,2
+3900610,2016-02-02,Ligue 1,139,Montpellier,147,Olympique de Marseille,0,1
+3900611,2016-02-02,Ligue 1,129,AS Monaco,2736,Bastia,2,0
+3754103,2016-02-03,Premier League,23,Watford,33,Chelsea,0,0
+3754252,2016-02-03,Premier League,29,Everton,37,Newcastle United,3,0
+3879718,2016-02-03,Serie A,290,Empoli,230,Udinese,1,1
+3879719,2016-02-03,Serie A,234,Sampdoria,241,Torino,2,2
+3879720,2016-02-03,Serie A,236,Lazio,227,Napoli,0,2
+3879721,2016-02-03,Serie A,2256,Palermo,243,AC Milan,0,2
+3879722,2016-02-03,Serie A,226,Hellas Verona,228,Atalanta,2,1
+3879723,2016-02-03,Serie A,238,Inter Milan,231,Chievo,1,0
+3879724,2016-02-03,Serie A,239,Fiorentina,1683,Carpi,2,1
+3879725,2016-02-03,Serie A,291,Frosinone,240,Bologna,1,0
+3879726,2016-02-03,Serie A,224,Juventus,233,Genoa,1,0
+3900612,2016-02-03,Ligue 1,142,Guingamp,133,Troyes,4,0
+3900613,2016-02-03,Ligue 1,136,OGC Nice,130,Toulouse,1,0
+3900614,2016-02-03,Ligue 1,143,Lille,140,Stade Malherbe Caen,1,0
+3900615,2016-02-03,Ligue 1,144,Nantes,160,Gazélec Ajaccio,3,1
+3900616,2016-02-03,Ligue 1,137,Lyon,146,Bordeaux,3,0
+3900617,2016-02-03,Ligue 1,156,Stade de Reims,145,Angers,2,1
+3900618,2016-02-03,Ligue 1,131,Paris Saint-Germain,165,Lorient,3,1
+3900619,2016-02-04,Ligue 1,134,Rennes,135,Saint-Étienne,0,1
+3825759,2016-02-05,La Liga,223,Málaga,216,Getafe,3,0
+3754080,2016-02-06,Premier League,38,Tottenham Hotspur,23,Watford,1,0
+3754120,2016-02-06,Premier League,25,Southampton,40,West Ham United,1,0
+3754127,2016-02-06,Premier League,30,Stoke City,29,Everton,0,3
+3754290,2016-02-06,Premier League,36,Manchester City,22,Leicester City,1,3
+3754292,2016-02-06,Premier League,37,Newcastle United,27,West Bromwich Albion,1,0
+3754303,2016-02-06,Premier League,26,Swansea City,31,Crystal Palace,1,1
+3754306,2016-02-06,Premier League,59,Aston Villa,56,Norwich City,2,0
+3754316,2016-02-06,Premier League,24,Liverpool,41,Sunderland,2,2
+3825760,2016-02-06,La Liga,212,Atlético Madrid,322,Eibar,3,1
+3825761,2016-02-06,La Liga,215,Athletic Club,222,Villarreal,0,0
+3825762,2016-02-06,La Liga,1041,Sporting Gijón,219,RC Deportivo La Coruña,1,1
+3825763,2016-02-06,La Liga,360,Rayo Vallecano,208,Las Palmas,2,0
+3879727,2016-02-06,Serie A,233,Genoa,236,Lazio,0,0
+3879728,2016-02-06,Serie A,240,Bologna,239,Fiorentina,1,1
+3900620,2016-02-06,Ligue 1,140,Stade Malherbe Caen,156,Stade de Reims,0,2
+3900621,2016-02-06,Ligue 1,130,Toulouse,144,Nantes,0,0
+3900622,2016-02-06,Ligue 1,2736,Bastia,133,Troyes,2,0
+3900623,2016-02-06,Ligue 1,165,Lorient,139,Montpellier,1,1
+3900624,2016-02-06,Ligue 1,145,Angers,137,Lyon,0,3
+3900625,2016-02-06,Ligue 1,129,AS Monaco,136,OGC Nice,1,0
+3900626,2016-02-06,Ligue 1,160,Gazélec Ajaccio,142,Guingamp,0,0
+266160,2016-02-07,La Liga,221,Levante UD,217,Barcelona,0,2
+3754253,2016-02-07,Premier League,28,AFC Bournemouth,1,Arsenal,0,2
+3754281,2016-02-07,Premier League,33,Chelsea,39,Manchester United,1,1
+3825764,2016-02-07,La Liga,1049,Granada,220,Real Madrid,1,2
+3825765,2016-02-07,La Liga,209,Celta Vigo,213,Sevilla,1,1
+3825766,2016-02-07,La Liga,218,Real Betis,207,Valencia,1,0
+3879729,2016-02-07,Serie A,232,Sassuolo,2256,Palermo,2,2
+3879730,2016-02-07,Serie A,226,Hellas Verona,238,Inter Milan,3,3
+3879731,2016-02-07,Serie A,227,Napoli,1683,Carpi,1,0
+3879732,2016-02-07,Serie A,241,Torino,231,Chievo,1,2
+3879733,2016-02-07,Serie A,291,Frosinone,224,Juventus,0,2
+3879734,2016-02-07,Serie A,243,AC Milan,230,Udinese,1,1
+3879735,2016-02-07,Serie A,228,Atalanta,290,Empoli,0,0
+3879736,2016-02-07,Serie A,229,AS Roma,234,Sampdoria,2,1
+3900627,2016-02-07,Ligue 1,146,Bordeaux,135,Saint-Étienne,1,4
+3900628,2016-02-07,Ligue 1,143,Lille,134,Rennes,1,1
+3900629,2016-02-07,Ligue 1,147,Olympique de Marseille,131,Paris Saint-Germain,1,2
+3825767,2016-02-08,La Liga,214,Espanyol,210,Real Sociedad,0,5
+3879737,2016-02-11,Serie A,236,Lazio,226,Hellas Verona,5,2
+3825768,2016-02-12,La Liga,1041,Sporting Gijón,360,Rayo Vallecano,2,2
+3879738,2016-02-12,Serie A,1683,Carpi,229,AS Roma,1,3
+3900630,2016-02-12,Ligue 1,134,Rennes,145,Angers,1,0
+3754031,2016-02-13,Premier League,41,Sunderland,39,Manchester United,2,1
+3754039,2016-02-13,Premier League,31,Crystal Palace,23,Watford,1,2
+3754139,2016-02-13,Premier League,26,Swansea City,25,Southampton,0,1
+3754244,2016-02-13,Premier League,56,Norwich City,40,West Ham United,2,2
+3754264,2016-02-13,Premier League,33,Chelsea,37,Newcastle United,5,1
+3754274,2016-02-13,Premier League,28,AFC Bournemouth,30,Stoke City,1,3
+3754350,2016-02-13,Premier League,29,Everton,27,West Bromwich Albion,0,1
+3825769,2016-02-13,La Liga,222,Villarreal,223,Málaga,1,0
+3825770,2016-02-13,La Liga,220,Real Madrid,215,Athletic Club,4,2
+3825771,2016-02-13,La Liga,219,RC Deportivo La Coruña,218,Real Betis,2,2
+3825772,2016-02-13,La Liga,207,Valencia,214,Espanyol,2,1
+3879739,2016-02-13,Serie A,224,Juventus,227,Napoli,1,0
+3879740,2016-02-13,Serie A,290,Empoli,291,Frosinone,1,2
+3879741,2016-02-13,Serie A,231,Chievo,232,Sassuolo,1,1
+3900631,2016-02-13,Ligue 1,139,Montpellier,130,Toulouse,2,0
+3900632,2016-02-13,Ligue 1,142,Guingamp,146,Bordeaux,2,4
+3900633,2016-02-13,Ligue 1,160,Gazélec Ajaccio,133,Troyes,2,3
+3900634,2016-02-13,Ligue 1,131,Paris Saint-Germain,143,Lille,0,0
+3900635,2016-02-13,Ligue 1,156,Stade de Reims,2736,Bastia,0,1
+3900636,2016-02-13,Ligue 1,144,Nantes,165,Lorient,2,1
+266254,2016-02-14,La Liga,217,Barcelona,209,Celta Vigo,6,1
+3754147,2016-02-14,Premier League,36,Manchester City,38,Tottenham Hotspur,1,2
+3754214,2016-02-14,Premier League,59,Aston Villa,24,Liverpool,0,6
+3754261,2016-02-14,Premier League,1,Arsenal,22,Leicester City,2,1
+3825773,2016-02-14,La Liga,322,Eibar,221,Levante UD,2,0
+3825774,2016-02-14,La Liga,216,Getafe,212,Atlético Madrid,0,1
+3825775,2016-02-14,La Liga,210,Real Sociedad,1049,Granada,3,0
+3825776,2016-02-14,La Liga,213,Sevilla,208,Las Palmas,2,0
+3879742,2016-02-14,Serie A,243,AC Milan,233,Genoa,2,1
+3879743,2016-02-14,Serie A,230,Udinese,240,Bologna,0,1
+3879744,2016-02-14,Serie A,234,Sampdoria,228,Atalanta,0,0
+3879745,2016-02-14,Serie A,2256,Palermo,241,Torino,1,3
+3879746,2016-02-14,Serie A,239,Fiorentina,238,Inter Milan,2,1
+3900637,2016-02-14,Ligue 1,136,OGC Nice,147,Olympique de Marseille,1,1
+3900638,2016-02-14,Ligue 1,137,Lyon,140,Stade Malherbe Caen,4,1
+3900639,2016-02-14,Ligue 1,135,Saint-Étienne,129,AS Monaco,1,1
+266815,2016-02-17,La Liga,1041,Sporting Gijón,217,Barcelona,1,3
+3825777,2016-02-19,La Liga,221,Levante UD,216,Getafe,3,0
+3879747,2016-02-19,Serie A,240,Bologna,224,Juventus,0,0
+3901144,2016-02-19,Ligue 1,146,Bordeaux,136,OGC Nice,0,0
+267273,2016-02-20,La Liga,208,Las Palmas,217,Barcelona,1,2
+3825778,2016-02-20,La Liga,218,Real Betis,1041,Sporting Gijón,1,1
+3825779,2016-02-20,La Liga,209,Celta Vigo,322,Eibar,3,2
+3825780,2016-02-20,La Liga,214,Espanyol,219,RC Deportivo La Coruña,1,0
+3879748,2016-02-20,Serie A,226,Hellas Verona,231,Chievo,3,1
+3879749,2016-02-20,Serie A,238,Inter Milan,234,Sampdoria,3,1
+3901145,2016-02-20,Ligue 1,145,Angers,139,Montpellier,2,3
+3901146,2016-02-20,Ligue 1,131,Paris Saint-Germain,156,Stade de Reims,4,1
+3901147,2016-02-20,Ligue 1,130,Toulouse,160,Gazélec Ajaccio,1,1
+3901148,2016-02-20,Ligue 1,165,Lorient,142,Guingamp,4,3
+3901149,2016-02-20,Ligue 1,129,AS Monaco,133,Troyes,3,1
+3825781,2016-02-21,La Liga,360,Rayo Vallecano,213,Sevilla,2,2
+3825782,2016-02-21,La Liga,1049,Granada,207,Valencia,1,2
+3825783,2016-02-21,La Liga,215,Athletic Club,210,Real Sociedad,0,1
+3825784,2016-02-21,La Liga,212,Atlético Madrid,222,Villarreal,0,0
+3825785,2016-02-21,La Liga,223,Málaga,220,Real Madrid,1,1
+3879750,2016-02-21,Serie A,228,Atalanta,239,Fiorentina,2,3
+3879751,2016-02-21,Serie A,229,AS Roma,2256,Palermo,5,0
+3879752,2016-02-21,Serie A,233,Genoa,230,Udinese,2,1
+3879753,2016-02-21,Serie A,232,Sassuolo,290,Empoli,3,2
+3879754,2016-02-21,Serie A,241,Torino,1683,Carpi,0,0
+3879755,2016-02-21,Serie A,291,Frosinone,236,Lazio,0,0
+3901150,2016-02-21,Ligue 1,147,Olympique de Marseille,135,Saint-Étienne,1,1
+3901151,2016-02-21,Ligue 1,143,Lille,137,Lyon,1,0
+3901152,2016-02-21,Ligue 1,140,Stade Malherbe Caen,134,Rennes,1,0
+3879756,2016-02-22,Serie A,227,Napoli,243,AC Milan,1,1
+3825786,2016-02-26,La Liga,322,Eibar,208,Las Palmas,0,1
+3901153,2016-02-26,Ligue 1,136,OGC Nice,2736,Bastia,0,2
+3754012,2016-02-27,Premier League,25,Southampton,33,Chelsea,1,2
+3754049,2016-02-27,Premier League,22,Leicester City,56,Norwich City,1,0
+3754121,2016-02-27,Premier League,23,Watford,28,AFC Bournemouth,0,0
+3754236,2016-02-27,Premier League,27,West Bromwich Albion,31,Crystal Palace,3,2
+3754321,2016-02-27,Premier League,30,Stoke City,59,Aston Villa,2,1
+3754331,2016-02-27,Premier League,40,West Ham United,41,Sunderland,1,0
+3825787,2016-02-27,La Liga,220,Real Madrid,212,Atlético Madrid,0,1
+3825788,2016-02-27,La Liga,216,Getafe,209,Celta Vigo,0,1
+3825789,2016-02-27,La Liga,210,Real Sociedad,223,Málaga,1,1
+3825790,2016-02-27,La Liga,1041,Sporting Gijón,214,Espanyol,2,4
+3825791,2016-02-27,La Liga,218,Real Betis,360,Rayo Vallecano,2,2
+3879757,2016-02-27,Serie A,290,Empoli,229,AS Roma,1,3
+3879758,2016-02-27,Serie A,243,AC Milan,241,Torino,1,0
+3901154,2016-02-27,Ligue 1,133,Troyes,165,Lorient,0,1
+3901155,2016-02-27,Ligue 1,139,Montpellier,143,Lille,3,0
+3901156,2016-02-27,Ligue 1,142,Guingamp,145,Angers,2,2
+3901157,2016-02-27,Ligue 1,156,Stade de Reims,146,Bordeaux,4,1
+3901158,2016-02-27,Ligue 1,130,Toulouse,134,Rennes,1,2
+265839,2016-02-28,La Liga,217,Barcelona,213,Sevilla,2,1
+3754239,2016-02-28,Premier League,39,Manchester United,1,Arsenal,3,2
+3754324,2016-02-28,Premier League,38,Tottenham Hotspur,26,Swansea City,2,1
+3825792,2016-02-28,La Liga,219,RC Deportivo La Coruña,1049,Granada,0,1
+3825793,2016-02-28,La Liga,207,Valencia,215,Athletic Club,0,3
+3825794,2016-02-28,La Liga,222,Villarreal,221,Levante UD,3,0
+3879759,2016-02-28,Serie A,224,Juventus,238,Inter Milan,2,0
+3879760,2016-02-28,Serie A,2256,Palermo,240,Bologna,0,0
+3879761,2016-02-28,Serie A,1683,Carpi,228,Atalanta,1,1
+3879762,2016-02-28,Serie A,230,Udinese,226,Hellas Verona,2,0
+3879763,2016-02-28,Serie A,234,Sampdoria,291,Frosinone,2,0
+3879764,2016-02-28,Serie A,231,Chievo,233,Genoa,1,0
+3901159,2016-02-28,Ligue 1,137,Lyon,131,Paris Saint-Germain,2,1
+3901160,2016-02-28,Ligue 1,144,Nantes,129,AS Monaco,0,0
+3901161,2016-02-28,Ligue 1,135,Saint-Étienne,140,Stade Malherbe Caen,1,2
+3879765,2016-02-29,Serie A,239,Fiorentina,227,Napoli,1,1
+3879766,2016-02-29,Serie A,236,Lazio,232,Sassuolo,0,2
+3754050,2016-03-01,Premier League,41,Sunderland,31,Crystal Palace,2,2
+3754231,2016-03-01,Premier League,22,Leicester City,27,West Bromwich Albion,2,2
+3754280,2016-03-01,Premier League,56,Norwich City,33,Chelsea,1,2
+3754327,2016-03-01,Premier League,59,Aston Villa,29,Everton,1,3
+3754334,2016-03-01,Premier League,28,AFC Bournemouth,25,Southampton,2,0
+3825795,2016-03-01,La Liga,212,Atlético Madrid,210,Real Sociedad,3,0
+3825796,2016-03-01,La Liga,208,Las Palmas,216,Getafe,4,0
+3753976,2016-03-02,Premier League,1,Arsenal,26,Swansea City,1,2
+3753991,2016-03-02,Premier League,24,Liverpool,36,Manchester City,3,0
+3754005,2016-03-02,Premier League,30,Stoke City,37,Newcastle United,1,0
+3754232,2016-03-02,Premier League,39,Manchester United,23,Watford,1,0
+3754349,2016-03-02,Premier League,40,West Ham United,38,Tottenham Hotspur,1,0
+3825797,2016-03-02,La Liga,215,Athletic Club,219,RC Deportivo La Coruña,4,1
+3825798,2016-03-02,La Liga,221,Levante UD,220,Real Madrid,1,3
+3825799,2016-03-02,La Liga,223,Málaga,207,Valencia,1,2
+3825800,2016-03-02,La Liga,209,Celta Vigo,222,Villarreal,0,0
+3825801,2016-03-02,La Liga,213,Sevilla,322,Eibar,1,0
+266653,2016-03-03,La Liga,360,Rayo Vallecano,217,Barcelona,1,5
+3825802,2016-03-03,La Liga,214,Espanyol,218,Real Betis,0,3
+3825803,2016-03-03,La Liga,1049,Granada,1041,Sporting Gijón,2,0
+3879767,2016-03-04,Serie A,229,AS Roma,239,Fiorentina,4,1
+3901162,2016-03-04,Ligue 1,140,Stade Malherbe Caen,129,AS Monaco,2,2
+3754061,2016-03-05,Premier League,33,Chelsea,30,Stoke City,1,1
+3754151,2016-03-05,Premier League,26,Swansea City,56,Norwich City,1,0
+3754164,2016-03-05,Premier League,25,Southampton,41,Sunderland,1,1
+3754177,2016-03-05,Premier League,37,Newcastle United,28,AFC Bournemouth,1,3
+3754249,2016-03-05,Premier League,36,Manchester City,59,Aston Villa,4,0
+3754277,2016-03-05,Premier League,29,Everton,40,West Ham United,2,3
+3754289,2016-03-05,Premier League,23,Watford,22,Leicester City,0,1
+3754318,2016-03-05,Premier League,38,Tottenham Hotspur,1,Arsenal,2,2
+3825804,2016-03-05,La Liga,219,RC Deportivo La Coruña,223,Málaga,3,3
+3825805,2016-03-05,La Liga,222,Villarreal,208,Las Palmas,0,1
+3825806,2016-03-05,La Liga,220,Real Madrid,209,Celta Vigo,7,1
+3825867,2016-03-05,La Liga,216,Getafe,213,Sevilla,1,1
+3879768,2016-03-05,Serie A,226,Hellas Verona,234,Sampdoria,0,3
+3879769,2016-03-05,Serie A,227,Napoli,231,Chievo,3,1
+3901163,2016-03-05,Ligue 1,136,OGC Nice,133,Troyes,2,1
+3901164,2016-03-05,Ligue 1,145,Angers,135,Saint-Étienne,0,0
+3901165,2016-03-05,Ligue 1,146,Bordeaux,160,Gazélec Ajaccio,1,1
+3901166,2016-03-05,Ligue 1,131,Paris Saint-Germain,139,Montpellier,0,0
+3901167,2016-03-05,Ligue 1,2736,Bastia,165,Lorient,0,0
+3901168,2016-03-05,Ligue 1,143,Lille,156,Stade de Reims,2,0
+266056,2016-03-06,La Liga,322,Eibar,217,Barcelona,0,4
+3754081,2016-03-06,Premier League,27,West Bromwich Albion,39,Manchester United,1,0
+3754220,2016-03-06,Premier League,31,Crystal Palace,24,Liverpool,1,2
+3825807,2016-03-06,La Liga,207,Valencia,212,Atlético Madrid,1,3
+3825808,2016-03-06,La Liga,1041,Sporting Gijón,215,Athletic Club,0,2
+3825809,2016-03-06,La Liga,218,Real Betis,1049,Granada,2,0
+3825810,2016-03-06,La Liga,210,Real Sociedad,221,Levante UD,1,1
+3879770,2016-03-06,Serie A,228,Atalanta,224,Juventus,0,2
+3879771,2016-03-06,Serie A,232,Sassuolo,243,AC Milan,2,0
+3879772,2016-03-06,Serie A,241,Torino,236,Lazio,1,1
+3879773,2016-03-06,Serie A,291,Frosinone,230,Udinese,2,0
+3879774,2016-03-06,Serie A,238,Inter Milan,2256,Palermo,3,1
+3879775,2016-03-06,Serie A,233,Genoa,290,Empoli,1,0
+3879776,2016-03-06,Serie A,240,Bologna,1683,Carpi,0,0
+3901169,2016-03-06,Ligue 1,147,Olympique de Marseille,130,Toulouse,1,1
+3901170,2016-03-06,Ligue 1,134,Rennes,144,Nantes,4,1
+3901171,2016-03-06,Ligue 1,137,Lyon,142,Guingamp,5,1
+3825811,2016-03-07,La Liga,214,Espanyol,360,Rayo Vallecano,2,1
+3901172,2016-03-09,Ligue 1,2736,Bastia,144,Nantes,0,0
+3901173,2016-03-09,Ligue 1,160,Gazélec Ajaccio,147,Olympique de Marseille,1,1
+3825812,2016-03-11,La Liga,223,Málaga,1041,Sporting Gijón,1,0
+3879777,2016-03-11,Serie A,224,Juventus,232,Sassuolo,1,0
+3901174,2016-03-11,Ligue 1,129,AS Monaco,156,Stade de Reims,2,2
+266498,2016-03-12,La Liga,217,Barcelona,216,Getafe,6,0
+3753988,2016-03-12,Premier League,28,AFC Bournemouth,26,Swansea City,3,2
+3754196,2016-03-12,Premier League,30,Stoke City,25,Southampton,1,2
+3754313,2016-03-12,Premier League,56,Norwich City,36,Manchester City,0,0
+3825813,2016-03-12,La Liga,212,Atlético Madrid,219,RC Deportivo La Coruña,3,0
+3825814,2016-03-12,La Liga,209,Celta Vigo,210,Real Sociedad,1,0
+3825858,2016-03-12,La Liga,360,Rayo Vallecano,322,Eibar,1,1
+3879778,2016-03-12,Serie A,290,Empoli,234,Sampdoria,1,1
+3879779,2016-03-12,Serie A,238,Inter Milan,240,Bologna,2,1
+3901175,2016-03-12,Ligue 1,139,Montpellier,136,OGC Nice,0,2
+3901176,2016-03-12,Ligue 1,130,Toulouse,146,Bordeaux,4,0
+3901177,2016-03-12,Ligue 1,2736,Bastia,143,Lille,1,2
+3901178,2016-03-12,Ligue 1,165,Lorient,147,Olympique de Marseille,1,1
+3901179,2016-03-12,Ligue 1,160,Gazélec Ajaccio,140,Stade Malherbe Caen,1,0
+3901180,2016-03-12,Ligue 1,142,Guingamp,135,Saint-Étienne,2,0
+3754053,2016-03-13,Premier League,59,Aston Villa,38,Tottenham Hotspur,0,2
+3825815,2016-03-13,La Liga,221,Levante UD,207,Valencia,1,0
+3825816,2016-03-13,La Liga,213,Sevilla,222,Villarreal,4,2
+3825844,2016-03-13,La Liga,215,Athletic Club,218,Real Betis,3,1
+3825879,2016-03-13,La Liga,208,Las Palmas,220,Real Madrid,1,2
+3879780,2016-03-13,Serie A,239,Fiorentina,226,Hellas Verona,1,1
+3879781,2016-03-13,Serie A,231,Chievo,243,AC Milan,0,0
+3879782,2016-03-13,Serie A,1683,Carpi,291,Frosinone,2,1
+3879783,2016-03-13,Serie A,230,Udinese,229,AS Roma,1,2
+3879784,2016-03-13,Serie A,233,Genoa,241,Torino,3,2
+3879785,2016-03-13,Serie A,236,Lazio,228,Atalanta,2,0
+3879786,2016-03-13,Serie A,2256,Palermo,227,Napoli,0,1
+3901181,2016-03-13,Ligue 1,134,Rennes,137,Lyon,2,2
+3901182,2016-03-13,Ligue 1,144,Nantes,145,Angers,2,0
+3901183,2016-03-13,Ligue 1,133,Troyes,131,Paris Saint-Germain,0,9
+3754002,2016-03-14,Premier League,22,Leicester City,37,Newcastle United,1,0
+3825881,2016-03-14,La Liga,1049,Granada,214,Espanyol,1,1
+3825817,2016-03-18,La Liga,216,Getafe,322,Eibar,1,1
+3901184,2016-03-18,Ligue 1,147,Olympique de Marseille,134,Rennes,2,5
+3753973,2016-03-19,Premier League,33,Chelsea,40,West Ham United,2,2
+3753977,2016-03-19,Premier League,23,Watford,30,Stoke City,1,2
+3753980,2016-03-19,Premier League,29,Everton,1,Arsenal,0,2
+3754052,2016-03-19,Premier League,27,West Bromwich Albion,56,Norwich City,0,1
+3754181,2016-03-19,Premier League,31,Crystal Palace,22,Leicester City,0,1
+3754224,2016-03-19,Premier League,26,Swansea City,59,Aston Villa,1,0
+3825818,2016-03-19,La Liga,210,Real Sociedad,208,Las Palmas,0,1
+3825880,2016-03-19,La Liga,219,RC Deportivo La Coruña,221,Levante UD,2,1
+3825887,2016-03-19,La Liga,1049,Granada,360,Rayo Vallecano,2,2
+3825903,2016-03-19,La Liga,218,Real Betis,223,Málaga,0,1
+3825907,2016-03-19,La Liga,1041,Sporting Gijón,212,Atlético Madrid,2,1
+3879787,2016-03-19,Serie A,229,AS Roma,238,Inter Milan,1,1
+3879788,2016-03-19,Serie A,290,Empoli,2256,Palermo,0,0
+3901185,2016-03-19,Ligue 1,156,Stade de Reims,142,Guingamp,0,1
+3901186,2016-03-19,Ligue 1,137,Lyon,144,Nantes,2,0
+3901187,2016-03-19,Ligue 1,145,Angers,165,Lorient,5,1
+3901188,2016-03-19,Ligue 1,135,Saint-Étienne,139,Montpellier,3,0
+3901189,2016-03-19,Ligue 1,143,Lille,130,Toulouse,1,0
+3901190,2016-03-19,Ligue 1,140,Stade Malherbe Caen,133,Troyes,2,1
+266106,2016-03-20,La Liga,222,Villarreal,217,Barcelona,2,2
+3754043,2016-03-20,Premier League,38,Tottenham Hotspur,28,AFC Bournemouth,3,0
+3754064,2016-03-20,Premier League,25,Southampton,24,Liverpool,3,2
+3754100,2016-03-20,Premier League,37,Newcastle United,41,Sunderland,1,1
+3754124,2016-03-20,Premier League,36,Manchester City,39,Manchester United,0,1
+3825819,2016-03-20,La Liga,207,Valencia,209,Celta Vigo,0,2
+3825820,2016-03-20,La Liga,220,Real Madrid,213,Sevilla,4,0
+3825821,2016-03-20,La Liga,214,Espanyol,215,Athletic Club,2,1
+3879789,2016-03-20,Serie A,291,Frosinone,239,Fiorentina,0,0
+3879790,2016-03-20,Serie A,241,Torino,224,Juventus,1,4
+3879791,2016-03-20,Serie A,243,AC Milan,236,Lazio,1,1
+3879792,2016-03-20,Serie A,234,Sampdoria,231,Chievo,0,1
+3879793,2016-03-20,Serie A,232,Sassuolo,230,Udinese,1,1
+3879794,2016-03-20,Serie A,228,Atalanta,240,Bologna,2,0
+3879795,2016-03-20,Serie A,226,Hellas Verona,1683,Carpi,1,2
+3879796,2016-03-20,Serie A,227,Napoli,233,Genoa,3,1
+3901191,2016-03-20,Ligue 1,136,OGC Nice,160,Gazélec Ajaccio,3,0
+3901192,2016-03-20,Ligue 1,146,Bordeaux,2736,Bastia,1,1
+3901193,2016-03-20,Ligue 1,131,Paris Saint-Germain,129,AS Monaco,0,2
+3825885,2016-04-01,La Liga,360,Rayo Vallecano,216,Getafe,2,0
+3901194,2016-04-01,Ligue 1,129,AS Monaco,146,Bordeaux,1,2
+267533,2016-04-02,La Liga,217,Barcelona,220,Real Madrid,1,2
+3754075,2016-04-02,Premier League,59,Aston Villa,33,Chelsea,0,4
+3754087,2016-04-02,Premier League,24,Liverpool,38,Tottenham Hotspur,1,1
+3754118,2016-04-02,Premier League,1,Arsenal,23,Watford,4,0
+3754144,2016-04-02,Premier League,28,AFC Bournemouth,36,Manchester City,0,4
+3754175,2016-04-02,Premier League,41,Sunderland,27,West Bromwich Albion,0,0
+3754176,2016-04-02,Premier League,40,West Ham United,31,Crystal Palace,2,2
+3754243,2016-04-02,Premier League,56,Norwich City,37,Newcastle United,3,2
+3754272,2016-04-02,Premier League,30,Stoke City,26,Swansea City,2,2
+3825822,2016-04-02,La Liga,208,Las Palmas,207,Valencia,2,1
+3825872,2016-04-02,La Liga,212,Atlético Madrid,218,Real Betis,5,1
+3825898,2016-04-02,La Liga,209,Celta Vigo,219,RC Deportivo La Coruña,1,1
+3879797,2016-04-02,Serie A,1683,Carpi,232,Sassuolo,1,3
+3879798,2016-04-02,Serie A,224,Juventus,290,Empoli,1,0
+3901195,2016-04-02,Ligue 1,160,Gazélec Ajaccio,135,Saint-Étienne,0,2
+3901196,2016-04-02,Ligue 1,131,Paris Saint-Germain,136,OGC Nice,4,1
+3901197,2016-04-02,Ligue 1,142,Guingamp,139,Montpellier,2,2
+3901198,2016-04-02,Ligue 1,133,Troyes,145,Angers,0,1
+3901199,2016-04-02,Ligue 1,134,Rennes,156,Stade de Reims,3,1
+3901200,2016-04-02,Ligue 1,130,Toulouse,140,Stade Malherbe Caen,2,0
+3753982,2016-04-03,Premier League,22,Leicester City,25,Southampton,1,0
+3754299,2016-04-03,Premier League,39,Manchester United,29,Everton,1,0
+3825823,2016-04-03,La Liga,213,Sevilla,210,Real Sociedad,1,2
+3825824,2016-04-03,La Liga,322,Eibar,222,Villarreal,1,2
+3825877,2016-04-03,La Liga,215,Athletic Club,1049,Granada,1,1
+3825905,2016-04-03,La Liga,223,Málaga,214,Espanyol,1,1
+3879799,2016-04-03,Serie A,236,Lazio,229,AS Roma,1,4
+3879800,2016-04-03,Serie A,239,Fiorentina,234,Sampdoria,1,1
+3879801,2016-04-03,Serie A,238,Inter Milan,241,Torino,1,2
+3879802,2016-04-03,Serie A,231,Chievo,2256,Palermo,3,1
+3879803,2016-04-03,Serie A,230,Udinese,227,Napoli,3,1
+3879804,2016-04-03,Serie A,233,Genoa,291,Frosinone,4,0
+3879805,2016-04-03,Serie A,228,Atalanta,243,AC Milan,2,1
+3901201,2016-04-03,Ligue 1,2736,Bastia,147,Olympique de Marseille,2,1
+3901202,2016-04-03,Ligue 1,165,Lorient,137,Lyon,1,3
+3901203,2016-04-03,Ligue 1,144,Nantes,143,Lille,0,3
+3825825,2016-04-04,La Liga,221,Levante UD,1041,Sporting Gijón,0,0
+3879806,2016-04-04,Serie A,240,Bologna,226,Hellas Verona,0,1
+3825826,2016-04-08,La Liga,1049,Granada,223,Málaga,0,0
+3901204,2016-04-08,Ligue 1,139,Montpellier,137,Lyon,0,2
+266664,2016-04-09,La Liga,210,Real Sociedad,217,Barcelona,1,0
+3754016,2016-04-09,Premier League,25,Southampton,37,Newcastle United,3,1
+3754022,2016-04-09,Premier League,31,Crystal Palace,56,Norwich City,1,0
+3754030,2016-04-09,Premier League,23,Watford,29,Everton,1,1
+3754035,2016-04-09,Premier League,36,Manchester City,27,West Bromwich Albion,2,1
+3754116,2016-04-09,Premier League,26,Swansea City,33,Chelsea,1,0
+3754241,2016-04-09,Premier League,40,West Ham United,1,Arsenal,3,3
+3754262,2016-04-09,Premier League,59,Aston Villa,28,AFC Bournemouth,1,2
+3825827,2016-04-09,La Liga,218,Real Betis,221,Levante UD,1,0
+3825828,2016-04-09,La Liga,214,Espanyol,212,Atlético Madrid,1,3
+3825856,2016-04-09,La Liga,220,Real Madrid,322,Eibar,4,0
+3879807,2016-04-09,Serie A,231,Chievo,1683,Carpi,1,0
+3879808,2016-04-09,Serie A,291,Frosinone,238,Inter Milan,0,1
+3879809,2016-04-09,Serie A,232,Sassuolo,233,Genoa,0,1
+3879810,2016-04-09,Serie A,243,AC Milan,224,Juventus,1,2
+3901205,2016-04-09,Ligue 1,140,Stade Malherbe Caen,165,Lorient,1,2
+3901206,2016-04-09,Ligue 1,130,Toulouse,2736,Bastia,4,0
+3901207,2016-04-09,Ligue 1,156,Stade de Reims,144,Nantes,2,1
+3901208,2016-04-09,Ligue 1,142,Guingamp,131,Paris Saint-Germain,0,2
+3901209,2016-04-09,Ligue 1,145,Angers,160,Gazélec Ajaccio,0,0
+3901210,2016-04-09,Ligue 1,135,Saint-Étienne,133,Troyes,1,0
+3753986,2016-04-10,Premier League,24,Liverpool,30,Stoke City,4,1
+3754152,2016-04-10,Premier League,41,Sunderland,22,Leicester City,0,2
+3754209,2016-04-10,Premier League,38,Tottenham Hotspur,39,Manchester United,3,0
+3825829,2016-04-10,La Liga,215,Athletic Club,360,Rayo Vallecano,1,0
+3825830,2016-04-10,La Liga,222,Villarreal,216,Getafe,2,0
+3825831,2016-04-10,La Liga,207,Valencia,213,Sevilla,2,1
+3825832,2016-04-10,La Liga,1041,Sporting Gijón,209,Celta Vigo,0,1
+3879811,2016-04-10,Serie A,227,Napoli,226,Hellas Verona,3,0
+3879812,2016-04-10,Serie A,2256,Palermo,236,Lazio,0,3
+3879813,2016-04-10,Serie A,234,Sampdoria,230,Udinese,2,0
+3879814,2016-04-10,Serie A,290,Empoli,239,Fiorentina,2,0
+3879815,2016-04-10,Serie A,241,Torino,228,Atalanta,2,1
+3901211,2016-04-10,Ligue 1,147,Olympique de Marseille,146,Bordeaux,0,0
+3901212,2016-04-10,Ligue 1,143,Lille,129,AS Monaco,4,1
+3901213,2016-04-10,Ligue 1,136,OGC Nice,134,Rennes,3,0
+3825863,2016-04-11,La Liga,219,RC Deportivo La Coruña,208,Las Palmas,1,3
+3879816,2016-04-11,Serie A,229,AS Roma,240,Bologna,1,1
+3754048,2016-04-13,Premier League,31,Crystal Palace,29,Everton,0,0
+3825857,2016-04-15,La Liga,221,Levante UD,214,Espanyol,2,1
+3901214,2016-04-15,Ligue 1,137,Lyon,136,OGC Nice,1,1
+3754024,2016-04-16,Premier League,37,Newcastle United,26,Swansea City,3,0
+3754137,2016-04-16,Premier League,29,Everton,25,Southampton,1,1
+3754155,2016-04-16,Premier League,27,West Bromwich Albion,23,Watford,0,1
+3754172,2016-04-16,Premier League,56,Norwich City,41,Sunderland,0,3
+3754295,2016-04-16,Premier League,39,Manchester United,59,Aston Villa,1,0
+3754322,2016-04-16,Premier League,33,Chelsea,36,Manchester City,0,3
+3825833,2016-04-16,La Liga,216,Getafe,220,Real Madrid,1,5
+3825852,2016-04-16,La Liga,208,Las Palmas,1041,Sporting Gijón,1,1
+3825889,2016-04-16,La Liga,209,Celta Vigo,218,Real Betis,1,1
+3825897,2016-04-16,La Liga,322,Eibar,210,Real Sociedad,2,1
+3879817,2016-04-16,Serie A,238,Inter Milan,227,Napoli,2,0
+3879818,2016-04-16,Serie A,240,Bologna,241,Torino,0,1
+3879819,2016-04-16,Serie A,1683,Carpi,233,Genoa,4,1
+3901215,2016-04-16,Ligue 1,160,Gazélec Ajaccio,143,Lille,2,4
+3901216,2016-04-16,Ligue 1,131,Paris Saint-Germain,140,Stade Malherbe Caen,6,0
+3901217,2016-04-16,Ligue 1,133,Troyes,156,Stade de Reims,2,1
+3901218,2016-04-16,Ligue 1,146,Bordeaux,145,Angers,1,3
+3901219,2016-04-16,Ligue 1,165,Lorient,130,Toulouse,1,1
+3901220,2016-04-16,Ligue 1,2736,Bastia,135,Saint-Étienne,0,1
+266557,2016-04-17,La Liga,217,Barcelona,207,Valencia,1,2
+3754009,2016-04-17,Premier League,1,Arsenal,31,Crystal Palace,1,1
+3754216,2016-04-17,Premier League,28,AFC Bournemouth,24,Liverpool,1,2
+3754227,2016-04-17,Premier League,22,Leicester City,40,West Ham United,2,2
+3825834,2016-04-17,La Liga,212,Atlético Madrid,1049,Granada,3,0
+3825835,2016-04-17,La Liga,223,Málaga,215,Athletic Club,0,1
+3825836,2016-04-17,La Liga,360,Rayo Vallecano,222,Villarreal,2,1
+3825906,2016-04-17,La Liga,213,Sevilla,219,RC Deportivo La Coruña,1,1
+3879820,2016-04-17,Serie A,224,Juventus,2256,Palermo,4,0
+3879821,2016-04-17,Serie A,239,Fiorentina,232,Sassuolo,3,1
+3879822,2016-04-17,Serie A,230,Udinese,231,Chievo,0,0
+3879823,2016-04-17,Serie A,228,Atalanta,229,AS Roma,3,3
+3879824,2016-04-17,Serie A,234,Sampdoria,243,AC Milan,0,1
+3879825,2016-04-17,Serie A,236,Lazio,290,Empoli,2,0
+3879826,2016-04-17,Serie A,226,Hellas Verona,291,Frosinone,1,2
+3901221,2016-04-17,Ligue 1,134,Rennes,142,Guingamp,0,3
+3901222,2016-04-17,Ligue 1,144,Nantes,139,Montpellier,0,2
+3901223,2016-04-17,Ligue 1,129,AS Monaco,147,Olympique de Marseille,2,1
+3754187,2016-04-18,Premier League,30,Stoke City,38,Tottenham Hotspur,0,4
+3754206,2016-04-19,Premier League,37,Newcastle United,36,Manchester City,1,1
+3825837,2016-04-19,La Liga,218,Real Betis,208,Las Palmas,1,0
+3825862,2016-04-19,La Liga,214,Espanyol,209,Celta Vigo,1,1
+3879827,2016-04-19,Serie A,227,Napoli,240,Bologna,6,0
+266310,2016-04-20,La Liga,219,RC Deportivo La Coruña,217,Barcelona,0,8
+3754086,2016-04-20,Premier League,40,West Ham United,23,Watford,3,1
+3754294,2016-04-20,Premier League,24,Liverpool,29,Everton,4,0
+3754310,2016-04-20,Premier League,39,Manchester United,31,Crystal Palace,2,0
+3825838,2016-04-20,La Liga,215,Athletic Club,212,Atlético Madrid,0,1
+3825839,2016-04-20,La Liga,1041,Sporting Gijón,213,Sevilla,2,1
+3825840,2016-04-20,La Liga,207,Valencia,322,Eibar,4,0
+3825843,2016-04-20,La Liga,223,Málaga,360,Rayo Vallecano,1,1
+3825893,2016-04-20,La Liga,220,Real Madrid,222,Villarreal,3,0
+3879828,2016-04-20,Serie A,229,AS Roma,241,Torino,3,2
+3879829,2016-04-20,Serie A,290,Empoli,226,Hellas Verona,1,0
+3879830,2016-04-20,Serie A,233,Genoa,238,Inter Milan,1,0
+3879831,2016-04-20,Serie A,232,Sassuolo,234,Sampdoria,0,0
+3879832,2016-04-20,Serie A,2256,Palermo,228,Atalanta,2,2
+3879833,2016-04-20,Serie A,224,Juventus,236,Lazio,3,0
+3879834,2016-04-20,Serie A,230,Udinese,239,Fiorentina,2,1
+3879835,2016-04-20,Serie A,231,Chievo,291,Frosinone,5,1
+3754284,2016-04-21,Premier League,1,Arsenal,27,West Bromwich Albion,2,0
+3825841,2016-04-21,La Liga,210,Real Sociedad,216,Getafe,1,2
+3825896,2016-04-21,La Liga,1049,Granada,221,Levante UD,5,1
+3879836,2016-04-21,Serie A,243,AC Milan,1683,Carpi,0,0
+3825871,2016-04-22,La Liga,208,Las Palmas,214,Espanyol,4,0
+3901224,2016-04-22,Ligue 1,136,OGC Nice,156,Stade de Reims,2,0
+265944,2016-04-23,La Liga,217,Barcelona,1041,Sporting Gijón,6,0
+3754154,2016-04-23,Premier League,24,Liverpool,37,Newcastle United,2,2
+3754242,2016-04-23,Premier League,28,AFC Bournemouth,33,Chelsea,1,4
+3754282,2016-04-23,Premier League,59,Aston Villa,25,Southampton,2,4
+3754307,2016-04-23,Premier League,36,Manchester City,30,Stoke City,4,0
+3825847,2016-04-23,La Liga,322,Eibar,219,RC Deportivo La Coruña,1,1
+3825886,2016-04-23,La Liga,360,Rayo Vallecano,220,Real Madrid,2,3
+3825890,2016-04-23,La Liga,212,Atlético Madrid,223,Málaga,1,0
+3879837,2016-04-23,Serie A,238,Inter Milan,230,Udinese,3,1
+3901225,2016-04-23,Ligue 1,130,Toulouse,137,Lyon,2,3
+3753990,2016-04-24,Premier League,41,Sunderland,1,Arsenal,0,0
+3754228,2016-04-24,Premier League,22,Leicester City,26,Swansea City,4,0
+3825842,2016-04-24,La Liga,221,Levante UD,215,Athletic Club,2,2
+3825875,2016-04-24,La Liga,222,Villarreal,210,Real Sociedad,0,0
+3825884,2016-04-24,La Liga,213,Sevilla,218,Real Betis,2,0
+3825899,2016-04-24,La Liga,216,Getafe,207,Valencia,2,2
+3879838,2016-04-24,Serie A,234,Sampdoria,236,Lazio,2,1
+3879839,2016-04-24,Serie A,239,Fiorentina,224,Juventus,1,2
+3879840,2016-04-24,Serie A,240,Bologna,233,Genoa,2,0
+3879841,2016-04-24,Serie A,291,Frosinone,2256,Palermo,0,2
+3879842,2016-04-24,Serie A,228,Atalanta,231,Chievo,1,0
+3879843,2016-04-24,Serie A,241,Torino,232,Sassuolo,1,3
+3901226,2016-04-24,Ligue 1,139,Montpellier,133,Troyes,4,1
+3901227,2016-04-24,Ligue 1,147,Olympique de Marseille,144,Nantes,1,1
+3901228,2016-04-24,Ligue 1,135,Saint-Étienne,165,Lorient,2,0
+3901229,2016-04-24,Ligue 1,142,Guingamp,140,Stade Malherbe Caen,1,1
+3901230,2016-04-24,Ligue 1,160,Gazélec Ajaccio,2736,Bastia,3,2
+3901231,2016-04-24,Ligue 1,134,Rennes,129,AS Monaco,1,1
+3754332,2016-04-25,Premier League,38,Tottenham Hotspur,27,West Bromwich Albion,1,1
+3825868,2016-04-25,La Liga,209,Celta Vigo,1049,Granada,2,1
+3879844,2016-04-25,Serie A,1683,Carpi,290,Empoli,1,0
+3879845,2016-04-25,Serie A,229,AS Roma,227,Napoli,1,0
+3879846,2016-04-25,Serie A,226,Hellas Verona,243,AC Milan,2,1
+3901232,2016-04-27,Ligue 1,143,Lille,145,Angers,0,0
+3825854,2016-04-29,La Liga,1041,Sporting Gijón,322,Eibar,2,0
+3901233,2016-04-29,Ligue 1,131,Paris Saint-Germain,134,Rennes,4,0
+266986,2016-04-30,La Liga,218,Real Betis,217,Barcelona,0,2
+3754037,2016-04-30,Premier League,29,Everton,28,AFC Bournemouth,2,1
+3754063,2016-04-30,Premier League,23,Watford,59,Aston Villa,3,2
+3754132,2016-04-30,Premier League,30,Stoke City,41,Sunderland,1,1
+3754170,2016-04-30,Premier League,37,Newcastle United,31,Crystal Palace,1,0
+3754184,2016-04-30,Premier League,1,Arsenal,56,Norwich City,1,0
+3754192,2016-04-30,Premier League,27,West Bromwich Albion,40,West Ham United,0,3
+3825859,2016-04-30,La Liga,1049,Granada,208,Las Palmas,3,2
+3825864,2016-04-30,La Liga,210,Real Sociedad,220,Real Madrid,0,1
+3825878,2016-04-30,La Liga,212,Atlético Madrid,360,Rayo Vallecano,1,0
+3879847,2016-04-30,Serie A,230,Udinese,241,Torino,1,5
+3879848,2016-04-30,Serie A,231,Chievo,239,Fiorentina,0,0
+3901234,2016-04-30,Ligue 1,156,Stade de Reims,139,Montpellier,2,3
+3901235,2016-04-30,Ligue 1,137,Lyon,160,Gazélec Ajaccio,2,1
+3901236,2016-04-30,Ligue 1,144,Nantes,136,OGC Nice,1,0
+3901237,2016-04-30,Ligue 1,135,Saint-Étienne,130,Toulouse,0,0
+3901238,2016-04-30,Ligue 1,129,AS Monaco,142,Guingamp,3,2
+3901240,2016-04-30,Ligue 1,165,Lorient,143,Lille,0,1
+3901241,2016-04-30,Ligue 1,140,Stade Malherbe Caen,2736,Bastia,0,0
+3754018,2016-05-01,Premier League,26,Swansea City,24,Liverpool,3,1
+3754165,2016-05-01,Premier League,39,Manchester United,22,Leicester City,1,1
+3754320,2016-05-01,Premier League,25,Southampton,36,Manchester City,4,2
+3825845,2016-05-01,La Liga,214,Espanyol,213,Sevilla,1,0
+3825870,2016-05-01,La Liga,215,Athletic Club,209,Celta Vigo,2,1
+3825873,2016-05-01,La Liga,207,Valencia,222,Villarreal,0,2
+3825894,2016-05-01,La Liga,219,RC Deportivo La Coruña,216,Getafe,0,2
+3879849,2016-05-01,Serie A,290,Empoli,240,Bologna,0,0
+3879850,2016-05-01,Serie A,224,Juventus,1683,Carpi,2,0
+3879851,2016-05-01,Serie A,243,AC Milan,291,Frosinone,3,3
+3879852,2016-05-01,Serie A,2256,Palermo,234,Sampdoria,2,0
+3879853,2016-05-01,Serie A,236,Lazio,238,Inter Milan,2,0
+3879854,2016-05-01,Serie A,232,Sassuolo,226,Hellas Verona,1,0
+3901242,2016-05-01,Ligue 1,145,Angers,147,Olympique de Marseille,0,1
+3754092,2016-05-02,Premier League,33,Chelsea,38,Tottenham Hotspur,2,2
+3825855,2016-05-02,La Liga,223,Málaga,221,Levante UD,3,1
+3879855,2016-05-02,Serie A,227,Napoli,228,Atalanta,2,1
+3879856,2016-05-02,Serie A,233,Genoa,229,AS Roma,2,3
+3754026,2016-05-07,Premier League,31,Crystal Palace,30,Stoke City,2,1
+3754033,2016-05-07,Premier League,22,Leicester City,29,Everton,3,1
+3754070,2016-05-07,Premier League,59,Aston Villa,37,Newcastle United,0,0
+3754108,2016-05-07,Premier League,41,Sunderland,33,Chelsea,3,2
+3754158,2016-05-07,Premier League,40,West Ham United,26,Swansea City,1,4
+3754210,2016-05-07,Premier League,56,Norwich City,39,Manchester United,0,1
+3754225,2016-05-07,Premier League,28,AFC Bournemouth,27,West Bromwich Albion,1,1
+3879857,2016-05-07,Serie A,238,Inter Milan,290,Empoli,2,1
+3879858,2016-05-07,Serie A,240,Bologna,243,AC Milan,0,1
+3901243,2016-05-07,Ligue 1,2736,Bastia,145,Angers,1,0
+3901244,2016-05-07,Ligue 1,130,Toulouse,133,Troyes,1,0
+3901245,2016-05-07,Ligue 1,146,Bordeaux,165,Lorient,3,0
+3901246,2016-05-07,Ligue 1,144,Nantes,140,Stade Malherbe Caen,1,2
+3901247,2016-05-07,Ligue 1,160,Gazélec Ajaccio,131,Paris Saint-Germain,0,4
+3901248,2016-05-07,Ligue 1,143,Lille,142,Guingamp,0,0
+3901249,2016-05-07,Ligue 1,139,Montpellier,134,Rennes,2,0
+3901250,2016-05-07,Ligue 1,136,OGC Nice,135,Saint-Étienne,2,0
+3901251,2016-05-07,Ligue 1,147,Olympique de Marseille,156,Stade de Reims,1,0
+3901252,2016-05-07,Ligue 1,137,Lyon,129,AS Monaco,6,1
+265958,2016-05-08,La Liga,217,Barcelona,214,Espanyol,5,0
+3753992,2016-05-08,Premier League,38,Tottenham Hotspur,25,Southampton,1,2
+3754314,2016-05-08,Premier League,36,Manchester City,1,Arsenal,2,2
+3754342,2016-05-08,Premier League,24,Liverpool,23,Watford,2,0
+3825850,2016-05-08,La Liga,209,Celta Vigo,223,Málaga,1,0
+3825851,2016-05-08,La Liga,222,Villarreal,219,RC Deportivo La Coruña,0,2
+3825853,2016-05-08,La Liga,213,Sevilla,1049,Granada,1,4
+3825860,2016-05-08,La Liga,221,Levante UD,212,Atlético Madrid,2,1
+3825861,2016-05-08,La Liga,210,Real Sociedad,360,Rayo Vallecano,2,1
+3825865,2016-05-08,La Liga,216,Getafe,1041,Sporting Gijón,1,1
+3825866,2016-05-08,La Liga,208,Las Palmas,215,Athletic Club,0,0
+3825901,2016-05-08,La Liga,220,Real Madrid,207,Valencia,3,2
+3825904,2016-05-08,La Liga,322,Eibar,218,Real Betis,1,1
+3879859,2016-05-08,Serie A,1683,Carpi,236,Lazio,1,3
+3879860,2016-05-08,Serie A,239,Fiorentina,2256,Palermo,0,0
+3879861,2016-05-08,Serie A,291,Frosinone,232,Sassuolo,0,1
+3879862,2016-05-08,Serie A,241,Torino,227,Napoli,1,2
+3879863,2016-05-08,Serie A,228,Atalanta,230,Udinese,1,1
+3879864,2016-05-08,Serie A,226,Hellas Verona,224,Juventus,2,1
+3879865,2016-05-08,Serie A,234,Sampdoria,233,Genoa,0,3
+3879866,2016-05-08,Serie A,229,AS Roma,231,Chievo,3,0
+3754134,2016-05-10,Premier League,40,West Ham United,39,Manchester United,3,2
+3753989,2016-05-11,Premier League,41,Sunderland,29,Everton,3,0
+3754055,2016-05-11,Premier League,24,Liverpool,33,Chelsea,1,1
+3754207,2016-05-11,Premier League,56,Norwich City,23,Watford,4,2
+3901253,2016-05-11,Ligue 1,146,Bordeaux,131,Paris Saint-Germain,1,1
+3825849,2016-05-13,La Liga,207,Valencia,210,Real Sociedad,0,1
+267506,2016-05-14,La Liga,1049,Granada,217,Barcelona,0,3
+3825846,2016-05-14,La Liga,219,RC Deportivo La Coruña,220,Real Madrid,0,2
+3825869,2016-05-14,La Liga,215,Athletic Club,213,Sevilla,3,1
+3825882,2016-05-14,La Liga,212,Atlético Madrid,209,Celta Vigo,2,0
+3879867,2016-05-14,Serie A,227,Napoli,291,Frosinone,4,0
+3879868,2016-05-14,Serie A,232,Sassuolo,238,Inter Milan,3,1
+3879869,2016-05-14,Serie A,243,AC Milan,229,AS Roma,1,3
+3879870,2016-05-14,Serie A,224,Juventus,234,Sampdoria,5,0
+3901254,2016-05-14,Ligue 1,156,Stade de Reims,137,Lyon,4,1
+3901255,2016-05-14,Ligue 1,145,Angers,130,Toulouse,2,3
+3901256,2016-05-14,Ligue 1,129,AS Monaco,139,Montpellier,2,0
+3901257,2016-05-14,Ligue 1,135,Saint-Étienne,143,Lille,0,1
+3901258,2016-05-14,Ligue 1,142,Guingamp,136,OGC Nice,2,3
+3901259,2016-05-14,Ligue 1,133,Troyes,147,Olympique de Marseille,1,1
+3901260,2016-05-14,Ligue 1,165,Lorient,160,Gazélec Ajaccio,1,0
+3901261,2016-05-14,Ligue 1,131,Paris Saint-Germain,144,Nantes,4,0
+3901262,2016-05-14,Ligue 1,140,Stade Malherbe Caen,146,Bordeaux,1,0
+3901263,2016-05-14,Ligue 1,134,Rennes,2736,Bastia,1,2
+3753994,2016-05-15,Premier League,25,Southampton,31,Crystal Palace,4,1
+3754041,2016-05-15,Premier League,1,Arsenal,59,Aston Villa,4,0
+3754042,2016-05-15,Premier League,27,West Bromwich Albion,24,Liverpool,1,1
+3754123,2016-05-15,Premier League,29,Everton,56,Norwich City,3,0
+3754149,2016-05-15,Premier League,26,Swansea City,36,Manchester City,1,1
+3754199,2016-05-15,Premier League,30,Stoke City,40,West Ham United,2,1
+3754229,2016-05-15,Premier League,33,Chelsea,22,Leicester City,1,1
+3754308,2016-05-15,Premier League,23,Watford,41,Sunderland,2,2
+3754333,2016-05-15,Premier League,37,Newcastle United,38,Tottenham Hotspur,5,1
+3825876,2016-05-15,La Liga,218,Real Betis,216,Getafe,2,1
+3825883,2016-05-15,La Liga,223,Málaga,208,Las Palmas,4,1
+3825900,2016-05-15,La Liga,1041,Sporting Gijón,222,Villarreal,2,0
+3825902,2016-05-15,La Liga,360,Rayo Vallecano,221,Levante UD,3,1
+3825908,2016-05-15,La Liga,214,Espanyol,322,Eibar,4,2
+3879871,2016-05-15,Serie A,230,Udinese,1683,Carpi,1,2
+3879872,2016-05-15,Serie A,231,Chievo,240,Bologna,0,0
+3879873,2016-05-15,Serie A,290,Empoli,241,Torino,2,1
+3879874,2016-05-15,Serie A,236,Lazio,239,Fiorentina,2,4
+3879875,2016-05-15,Serie A,2256,Palermo,226,Hellas Verona,3,2
+3879876,2016-05-15,Serie A,233,Genoa,228,Atalanta,1,2
+3754159,2016-05-17,Premier League,39,Manchester United,28,AFC Bournemouth,3,1

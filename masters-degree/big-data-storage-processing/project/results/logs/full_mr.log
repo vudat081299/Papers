@@ -1,0 +1,11 @@
+2026-12-27 11:37:39 INFO  Job:1765 - Job job_1798370155669_0007 completed successfully
+		Launched map tasks=32
+		Launched reduce tasks=2
+		Data-local map tasks=32
+		Map input records=13911986
+		Map output records=2973962
+		Reduce shuffle bytes=1723302
+		Reduce output records=10555
+		Spilled Records=267670
+METRIC {"step":"mapreduce","seconds":102,"files_in":32,"rows_in":13911986,"rows_out":10555,"files_out":2,"rejected":0}
+METRIC {"step": "mr_compare", "seconds": 12.4, "rows_in": 2973962, "rows_out": 10555, "rejected": 0, "reason": ""}

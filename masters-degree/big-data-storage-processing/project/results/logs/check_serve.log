@@ -1,0 +1,16 @@
+ĐẠT container không khoẻ            có: 0                            mong đợi: 0
+ĐẠT số container đang chạy        có: 10                           mong đợi: 10
+ĐẠT HDFS: DataNode sống              có: 3                            mong đợi: 3
+ĐẠT HDFS: safe mode                    có: OFF                          mong đợi: OFF
+ĐẠT HDFS: ghi, đọc, số bản sao  có: hi 3                         mong đợi: hi 3
+ĐẠT HDFS: fsck                         có: HEALTHY                      mong đợi: HEALTHY
+ĐẠT HDFS: block thiếu bản sao      có: 0                            mong đợi: 0
+ĐẠT Cassandra: node UN                 có: 3                            mong đợi: 3
+ĐẠT Cassandra: số rack               có: 3                            mong đợi: 3
+ĐẠT Cassandra: số bảng             có: 12                           mong đợi: 12
+ĐẠT Cassandra: ghi, đọc QUORUM      có: hi                           mong đợi: hi
+ĐẠT Trino: catalog                     có: cassandra lake               mong đợi: cassandra lake
+ĐẠT Trino: đếm lake.silver.events   có: 13911986                     mong đợi: 13911986
+ĐẠT Trino: đọc Cassandra            có: 0                            mong đợi: [0-9]+
+ĐẠT Dashboard: cổng sức khoẻ     có: ok                           mong đợi: ok
+serve: 15/15 đạt

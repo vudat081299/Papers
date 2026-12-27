@@ -1,0 +1,19 @@
+ĐẠT container không khoẻ            có: 0                            mong đợi: 0
+ĐẠT số container đang chạy        có: 13                           mong đợi: 13
+ĐẠT HDFS: DataNode sống              có: 3                            mong đợi: 3
+ĐẠT HDFS: safe mode                    có: OFF                          mong đợi: OFF
+ĐẠT HDFS: ghi, đọc, số bản sao  có: hi 3                         mong đợi: hi 3
+ĐẠT HDFS: fsck                         có: HEALTHY                      mong đợi: HEALTHY
+ĐẠT HDFS: block thiếu bản sao      có: 0                            mong đợi: 0
+ĐẠT YARN: NodeManager chạy           có: 3                            mong đợi: 3
+ĐẠT YARN: đúng tên máy             có: worker1 worker2 worker3      mong đợi: worker1 worker2 worker3
+ĐẠT Spark trên YARN: có worker, Python có: PROBE 2 3.10.12              mong đợi: PROBE [1-3] 3.10.12
+ĐẠT Kafka: partition events, tracking, dlq có: 6 6 1                        mong đợi: 6 6 1
+ĐẠT Kafka: partition thiếu ISR       có: 0                            mong đợi: 0
+ĐẠT Kafka: ghi rồi đọc            có: hi                           mong đợi: hi
+ĐẠT Cassandra: node UN                 có: 3                            mong đợi: 3
+ĐẠT Cassandra: số rack               có: 3                            mong đợi: 3
+ĐẠT Cassandra: số bảng             có: 12                           mong đợi: 12
+ĐẠT Cassandra: ghi, đọc QUORUM      có: hi                           mong đợi: hi
+ĐẠT Dashboard: cổng sức khoẻ     có: ok                           mong đợi: ok
+stream: 18/18 đạt

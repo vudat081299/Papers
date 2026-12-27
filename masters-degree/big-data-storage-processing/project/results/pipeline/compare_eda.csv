@@ -1,0 +1,31 @@
+label,code,check,eda_bad,spark_bad,eda_total,spark_total,diff_bad,diff_total
+full,Q01,Ball Receipt* có timestamp quay về đầu hiệp (lùi hơn 10 giây),576,576,3589099,3589099,0,0
+full,Q02,"Timestamp lùi dưới 10 giây so với dòng trước (Half End, Pressure...)",85,85,13911986,13911986,0,0
+full,Q03,Trùng timestamp với dòng ngay trước: timestamp không đủ để xếp thứ tự,4390349,4390349,13911986,13911986,0,0
+full,Q04,possession nhỏ hơn dòng trước,63,63,13911986,13911986,0,0
+full,Q05,Dòng của hiệp trước nằm sau dòng của hiệp sau,1,1,13911986,13911986,0,0
+full,Q06,Trùng id,0,0,13911986,13911986,0,0
+full,Q07,location ngoài sân 120x80,368,368,13802554,13802554,0,0
+full,Q08,end_location ngoài sân 120x80,1294,1294,7010733,7010733,0,0
+full,Q09,Trận sai tỷ số nếu bỏ Own Goal For,375,375,3961,3961,0,0
+full,Q10,Trận sai tỷ số nếu tính cả luân lưu (period 5),36,36,3961,3961,0,0
+full,Q11,"Trận sai tỷ số khi tính đúng: Goal + Own Goal For, period 1-4",0,0,3961,3961,0,0
+full,Q12,duration âm hoặc quá 60 giây,32,32,10290256,10290256,0,0
+full,Q13,Pass có outcome null (null nghĩa là chuyền thành công),2973962,2973962,3836550,3836550,0,0
+full,Q14,Trận thiếu trọng tài,202,202,3961,3961,0,0
+full,Q15,Trận thiếu sân,10,10,3961,3961,0,0
+full,Q16,Trận thiếu giờ bắt đầu,5,5,3961,3961,0,0
+full,Q17,Trận thiếu shot_fidelity_version hoặc xy_fidelity_version,243,243,3961,3961,0,0
+full,Q18,"Giải-mùa mà một đội có mặt ở mọi trận (mẫu theo đội, không phải theo mùa)",23,23,80,80,0,0
+full,Q19,Cầu thủ có tên trong đội hình nhưng không ra sân,38510,38510,152133,152133,0,0
+full,Q20,player_id có từ 2 cách viết tên,42,42,11794,11794,0,0
+full,Q21,Khung có event_uuid không tồn tại trong events,23840,23840,1381467,1381467,0,0
+full,Q22,Trận 360 mà toàn bộ khung không khớp events,7,7,425,425,0,0
+full,Q23,Vị trí cầu thủ ngoài sân,189128,189128,21561945,21561945,0,0
+full,Q24,Khung không thấy đủ 22 người,1381079,1381079,1381467,1381467,0,0
+full,Q25,"Duel, Dribble, Ball Receipt*: người giữ vai actor lệch vị trí sự kiện quá 1 đơn vị",57561,57561,406041,406041,0,0
+full,Q26,"File JSON hỏng, không đọc được",1,1,426,426,0,0
+full,Q27,Khung ngoài giờ thi đấu (period null),62570,62570,1244814,1244814,0,0
+full,Q28,Khung trong hiệp nhưng player_data rỗng,303381,303381,1244814,1244814,0,0
+full,Q29,"Bóng không thấy, vị trí là ngoại suy",174018,174018,1244814,1244814,0,0
+full,Q30,Khung không gán được đội cầm bóng,543196,543196,1244814,1244814,0,0

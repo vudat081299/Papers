@@ -1,0 +1,5 @@
+profile,load,total_gib,namenode_mib,resourcemanager_mib,workers_mib,client_mib,kafka_mib,cassandra_mib,trino_mib,dashboard_mib
+batch,Silver events trên đủ dữ liệu,8.5,,,,,,,,
+publish,"nạp 573.091 dòng vào Cassandra bằng Spark (4.268 dòng/giây), cùng lúc một câu Trino ghép trên 13,9 triệu dòng",9.4,198,260,4359,502,,2578,1745,
+stream,"một trận events tốc độ 90, một trận tracking tốc độ 60, thêm một job lô nhỏ",9.6,213,262,5165,539,1152,2432,,77
+serve,không tải,3.8,177,,540,1,,2384,754,64

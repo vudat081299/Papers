@@ -1,0 +1,69 @@
+# phát trận 3754290 ở tốc độ 90, một phiên
+BQ3 r1: file 180 dòng, chấm được 164, khớp 164, lệch 0; home phút 20 vàng; home phút 73 vàng; home phút 74 vàng; home phút 75 vàng; home phút 80 vàng; home phút 81 đỏ; away phút 9 vàng; away phút 10 vàng; away phút 11 vàng; away phút 12 vàng; away phút 13 vàng; away phút 14 vàng; away phút 16 đỏ; away phút 26 vàng; away phút 27 đỏ; away phút 28 đỏ; away phút 29 đỏ; away phút 30 vàng; away phút 31 vàng; away phút 41 đỏ; away phút 42 đỏ; away phút 43 vàng; away phút 44 vàng; away phút 57 vàng; away phút 84 vàng; away phút 85 vàng; away phút 86 vàng
+tracking r1/1874553: lô 2161 dòng, luồng 2161, thiếu 0, lệch quãng đường lớn nhất 2.8e-14 m, lệch số bước 0
+D13 ĐẠT báo Đội-trận có tổng luồng khác lô, phiên r1 | có 0 | mong đợi 0
+DLQ: 6 tin, bằng số tin hỏng đã gửi; tin trùng 39, tin trễ 37, producer 0 lỗi trên 3.528 tin
+
+ query         | batch_id | input_rows | trigger_ms | state_rows | late_dropped | dup_dropped
+---------------+----------+------------+------------+------------+--------------+-------------
+  match_totals |       10 |          0 |         27 |        127 |            0 |           0
+  match_totals |        9 |          0 |       3941 |        127 |            0 |           0
+  match_totals |        8 |         89 |       2087 |        218 |            0 |           1
+  match_totals |        7 |        580 |       1704 |        732 |            0 |           5
+  match_totals |        6 |        511 |       1996 |        564 |            0 |           4
+  match_totals |        5 |        434 |       2008 |        557 |            0 |           5
+  match_totals |        4 |        130 |       1821 |        256 |            0 |           2
+  match_totals |        3 |        235 |       2949 |        372 |            0 |           5
+  match_totals |        2 |        285 |       2205 |        434 |            0 |           3
+  match_totals |        1 |        369 |       5051 |        578 |            0 |           4
+  match_totals |        0 |        895 |       8168 |        887 |            0 |          10
+ live_evidence |       10 |          0 |         11 |        125 |            0 |           0
+ live_evidence |        9 |          0 |       2093 |        125 |            0 |           0
+ live_evidence |        8 |         89 |       1860 |        216 |            0 |           1
+ live_evidence |        7 |        580 |       1078 |        730 |            0 |           5
+ live_evidence |        6 |        511 |       1491 |        562 |            0 |           4
+ live_evidence |        5 |        434 |       1155 |        555 |            0 |           5
+ live_evidence |        4 |        130 |       1093 |        254 |            0 |           2
+ live_evidence |        3 |        319 |       1661 |        473 |            0 |           7
+ live_evidence |        2 |        324 |       2148 |        494 |            0 |           2
+ live_evidence |        0 |        895 |       6077 |        885 |            0 |          10
+    bq3_minute |       10 |          0 |         20 |        125 |            0 |           0
+    bq3_minute |        9 |          0 |       3605 |        125 |            0 |           0
+    bq3_minute |        8 |         89 |       2470 |        217 |            0 |           1
+    bq3_minute |        7 |        580 |       2271 |        745 |            0 |           5
+    bq3_minute |        6 |        511 |       2465 |        592 |            0 |           4
+    bq3_minute |        5 |        434 |       2749 |        583 |            0 |           5
+    bq3_minute |        4 |        130 |       2500 |        267 |            0 |           2
+    bq3_minute |        3 |        164 |       3538 |        300 |            0 |           4
+    bq3_minute |        2 |        204 |       1806 |        382 |            0 |           3
+    bq3_minute |        0 |        895 |      10609 |        916 |            0 |          10
+   player_load |       18 |          0 |         20 |          1 |            0 |           0
+   player_load |       17 |        148 |       1286 |          1 |            0 |           0
+   player_load |       16 |       2079 |       1038 |          1 |            0 |           0
+   player_load |       15 |       2084 |       1259 |          1 |            0 |           0
+   player_load |       14 |       2135 |        982 |          1 |            0 |           0
+   player_load |       13 |       2180 |        840 |          1 |            0 |           0
+   player_load |       12 |       2268 |       1182 |          1 |            0 |           0
+   player_load |       11 |       1633 |        891 |          1 |            0 |           0
+   player_load |       10 |       1843 |       1558 |          1 |            0 |           0
+   player_load |        9 |       2300 |       1300 |          1 |            0 |           0
+   player_load |        8 |       2388 |        864 |          1 |            0 |           0
+   player_load |        7 |       2673 |        905 |          1 |            0 |           0
+   player_load |        6 |       1916 |       1793 |          1 |            0 |           0
+   player_load |        5 |       1339 |       2860 |          1 |            0 |           0
+   player_load |        4 |       2551 |       1515 |          1 |            0 |           0
+   player_load |        3 |       1424 |       1187 |          1 |            0 |           0
+   player_load |        2 |        721 |       1858 |          1 |            0 |           0
+   player_load |        1 |       4603 |       1982 |          1 |            0 |           0
+           dlq |        9 |          0 |          9 |          0 |            0 |           0
+           dlq |        8 |         89 |        821 |          0 |            0 |           0
+           dlq |        7 |        580 |        288 |          0 |            0 |           0
+           dlq |        6 |        511 |        360 |          0 |            0 |           0
+           dlq |        5 |        434 |       1211 |          0 |            0 |           0
+           dlq |        4 |        130 |        379 |          0 |            0 |           0
+           dlq |        3 |        319 |        741 |          0 |            0 |           0
+           dlq |        2 |        432 |        856 |          0 |            0 |           0
+           dlq |        1 |        138 |       4258 |          0 |            0 |           0
+           dlq |        0 |        895 |       4066 |          0 |            0 |           0
+
+(59 rows)

@@ -1,0 +1,43 @@
+as_of_match,team,player,receipts,matches,zone,share,position_share,z,answer
+3754290,Leicester City,Riyad Mahrez,104,21,"x>=80, trung lộ",0.1731,0.1471,0.6639,false
+3754290,Leicester City,Jamie Vardy,92,23,"x>=80, cánh trái",0.1522,0.0971,1.1729,false
+3754290,Leicester City,Danny Drinkwater,82,21,"x>=80, cánh phải",0.0976,0.0517,1.3381,false
+3754147,Tottenham Hotspur,Christian Dannemann Eriksen,163,22,"x<60, cánh trái",0.0798,0.0390,1.4139,false
+3754147,Tottenham Hotspur,Harry Kane,141,25,"x>=80, nách phải",0.1489,0.1128,1.5310,false
+3754147,Tottenham Hotspur,Heung-Min Son,54,13,"x>=80, trung lộ",0.3889,0.1616,5.9799,true
+3753991,Liverpool,Roberto Firmino Barbosa de Oliveira,126,19,"x>=80, cánh trái",0.1508,0.1016,1.4377,false
+3753991,Liverpool,Adam David Lallana,100,18,"x>=80, nách phải",0.1600,0.0910,1.9356,false
+3753991,Liverpool,Jordan Brian Henderson,74,12,"60-80, nách phải",0.1351,0.0667,1.7954,false
+3754249,Aston Villa,Jordan Veretout,98,20,"60-80, cánh phải",0.1939,0.0538,2.7572,true
+3754249,Aston Villa,Idrissa Gana Gueye,93,24,"60-80, nách trái",0.1613,0.0818,2.3200,true
+3754249,Aston Villa,Jordan Ayew,63,16,"x>=80, nách phải",0.1905,0.0928,1.6378,false
+3754313,Norwich City,Wes Hoolahan,126,20,"x>=80, cánh phải",0.1825,0.0831,2.1865,true
+3754313,Norwich City,Nathan Redmond,107,22,"x>=80, nách phải",0.1589,0.1228,0.9033,false
+3754313,Norwich City,Jonathan Howson,86,25,"x<60, nách trái",0.0814,0.0355,1.2819,false
+3754124,Manchester United,Juan Manuel Mata García,151,26,"x>=80, trung lộ",0.2252,0.1499,2.2512,true
+3754124,Manchester United,Anthony Martial,120,23,"x>=80, cánh trái",0.3417,0.1717,2.4416,true
+3754124,Manchester United,Jesse Lingard,49,11,"x>=80, cánh trái",0.1837,0.1257,0.6335,false
+3754144,AFC Bournemouth,Joshua King,56,18,"x>=80, trung lộ",0.4107,0.3139,1.8296,false
+3754144,AFC Bournemouth,Matt Ritchie,131,28,"x>=80, trung lộ",0.1908,0.1302,2.0683,true
+3754144,AFC Bournemouth,Eunan O''Kane,37,11,"x>=80, trung lộ",0.2703,0.1382,1.3398,false
+3754035,West Bromwich Albion,Saido Berahino,62,21,"x>=80, trung lộ",0.3387,0.2031,1.6464,false
+3754035,West Bromwich Albion,José Salomón Rondón Giménez,77,23,"x>=80, trung lộ",0.4545,0.3389,1.6550,false
+3754035,West Bromwich Albion,Stéphane Sessègnon,60,15,"x>=80, cánh phải",0.3833,0.2473,1.5946,false
+3754322,Chelsea,Francesc Fàbregas i Soler,254,30,"x>=80, nách trái",0.1024,0.0657,1.5499,false
+3754322,Chelsea,Pedro Eliezer Rodríguez Ledesma,111,22,"x>=80, nách trái",0.2162,0.1248,2.4151,true
+3754322,Chelsea,Willian Borges da Silva,152,27,"x>=80, cánh phải",0.2697,0.2042,1.3774,false
+3754206,Newcastle United,Andros Townsend,47,8,"60-80, cánh phải",0.2128,0.0720,2.0727,true
+3754206,Newcastle United,Moussa Sissoko,170,30,"x>=80, cánh phải",0.3294,0.1974,2.6162,true
+3754206,Newcastle United,Ayoze Pérez Gutiérrez,113,24,"x<60, nách trái",0.0619,0.0193,1.4988,false
+3754307,Stoke City,Marko Arnautović,146,29,"60-80, cánh trái",0.1781,0.0910,3.4567,true
+3754307,Stoke City,Gilbert Gianelli Imbula Wanga,58,9,"x<60, nách trái",0.1379,0.0729,3.1328,true
+3754307,Stoke City,Mame Biram Diouf,36,15,"x>=80, trung lộ",0.5278,0.2957,2.5556,true
+3754320,Southampton,Dušan Tadić,146,29,"x>=80, cánh trái",0.3288,0.1954,2.9186,true
+3754320,Southampton,Sadio Mané,140,29,"x>=80, trung lộ",0.2214,0.1526,2.2674,true
+3754320,Southampton,Shane Long,89,23,"x>=80, nách phải",0.2022,0.1168,1.7855,false
+3754314,Arsenal,Alexis Alejandro Sánchez Sánchez,279,28,"x>=80, nách trái",0.1649,0.1234,1.4728,false
+3754314,Arsenal,Aaron Ramsey,295,28,"x>=80, nách trái",0.1390,0.0643,3.3983,true
+3754314,Arsenal,Alex Iwobi,56,9,"x<60, cánh trái",0.1250,0.0532,1.5516,false
+3754149,Swansea City,Jefferson Antonio Montero Vite,76,17,"x>=80, cánh trái",0.5263,0.2072,5.0282,true
+3754149,Swansea City,Wayne Routledge,83,24,"x>=80, cánh phải",0.3012,0.1624,2.3247,true
+3754149,Swansea City,Àngel Rangel Zaragoza,78,21,"x<60, cánh phải",0.2692,0.1482,2.4420,true

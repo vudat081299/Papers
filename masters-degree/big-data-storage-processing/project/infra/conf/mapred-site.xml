@@ -1,0 +1,11 @@
+<configuration>
+<property><name>mapreduce.framework.name</name><value>yarn</value></property>
+<property><name>yarn.app.mapreduce.am.resource.mb</name><value>768</value></property>
+<property><name>yarn.app.mapreduce.am.command-opts</name><value>-Xmx512m --add-opens=java.base/java.lang=ALL-UNNAMED</value></property>
+<property><name>mapreduce.map.memory.mb</name><value>768</value></property>
+<property><name>mapreduce.map.java.opts</name><value>-Xmx384m</value></property>
+<property><name>mapreduce.reduce.memory.mb</name><value>768</value></property>
+<property><name>mapreduce.reduce.java.opts</name><value>-Xmx384m</value></property>
+<property><name>mapreduce.task.io.sort.mb</name><value>100</value></property>
+<property><name>mapreduce.application.classpath</name><value>/opt/hadoop/share/hadoop/mapreduce/*:/opt/hadoop/share/hadoop/mapreduce/lib/*</value></property>
+</configuration>

@@ -1,0 +1,160 @@
+{
+ "jump": [
+  {
+   "index": 3435,
+   "period": 2,
+   "ts_ms": 3215867,
+   "type": "Ball Receipt*",
+   "player": "Lionel Andrés Messi Cuccittini"
+  },
+  {
+   "index": 3436,
+   "period": 2,
+   "ts_ms": 3215867,
+   "type": "Duel",
+   "player": "Lionel Andrés Messi Cuccittini"
+  },
+  {
+   "index": 3437,
+   "period": 2,
+   "ts_ms": 3215867,
+   "type": "Pass",
+   "player": "Aurélien Djani Tchouaméni"
+  },
+  {
+   "index": 3438,
+   "period": 2,
+   "ts_ms": 275,
+   "type": "Ball Receipt*",
+   "player": "Eduardo Camavinga"
+  },
+  {
+   "index": 3439,
+   "period": 2,
+   "ts_ms": 3217921,
+   "type": "Half End",
+   "player": null
+  }
+ ],
+ "jump_match": 3869685,
+ "ties": [
+  {
+   "index": 5,
+   "period": 1,
+   "ts_ms": 284,
+   "type": "Pass",
+   "player": "Shinji Okazaki"
+  },
+  {
+   "index": 6,
+   "period": 1,
+   "ts_ms": 885,
+   "type": "Ball Receipt*",
+   "player": "Marc Albrighton"
+  },
+  {
+   "index": 7,
+   "period": 1,
+   "ts_ms": 885,
+   "type": "Carry",
+   "player": "Marc Albrighton"
+  },
+  {
+   "index": 8,
+   "period": 1,
+   "ts_ms": 965,
+   "type": "Pass",
+   "player": "Marc Albrighton"
+  },
+  {
+   "index": 9,
+   "period": 1,
+   "ts_ms": 1266,
+   "type": "Pressure",
+   "player": "Sergio Leonel Agüero del Castillo"
+  },
+  {
+   "index": 10,
+   "period": 1,
+   "ts_ms": 1931,
+   "type": "Ball Receipt*",
+   "player": "Danny Drinkwater"
+  }
+ ],
+ "own_goals": [
+  {
+   "match_id": 7457,
+   "home": "Orlando Pride",
+   "away": "North Carolina Courage",
+   "score": [
+    3,
+    4
+   ],
+   "shots": [
+    3,
+    3
+   ],
+   "own_goals": [
+    0,
+    1
+   ]
+  },
+  {
+   "match_id": 7521,
+   "home": "NJ/NY Gotham FC",
+   "away": "Utah Royals",
+   "score": [
+    1,
+    2
+   ],
+   "shots": [
+    1,
+    1
+   ],
+   "own_goals": [
+    0,
+    1
+   ]
+  },
+  {
+   "match_id": 7529,
+   "home": "Croatia",
+   "away": "Nigeria",
+   "score": [
+    2,
+    0
+   ],
+   "shots": [
+    1,
+    0
+   ],
+   "own_goals": [
+    1,
+    0
+   ]
+  }
+ ],
+ "broken": {
+  "match_id": 3845506,
+  "bytes": 6260494,
+  "line": 92794,
+  "nul_bytes": 16384,
+  "before": [
+   "    \"location\" : [ 39.240060539146995, 70.0900248974842 ]",
+   "  }, {",
+   "    \"teammate\" : true,",
+   "    \"actor\" : false,",
+   "    \"keeper\" : false,",
+   "    \"location\" : [ 41.87153016483535, 56.85720825561715 ]",
+   "  "
+  ],
+  "after": [
+   "lse,",
+   "    \"keeper\" : false,",
+   "    \"location\" : [ 63.137613220537766, 9.270582211335118 ]",
+   "  }, {",
+   "    \"teammate\" : true,",
+   "    \"actor\" : true,"
+  ]
+ }
+}

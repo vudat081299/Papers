@@ -1,0 +1,3 @@
+METRIC {"step": "silver_matches", "seconds": 8.2, "rows_out": 3961, "out_mb": 0.08}
+METRIC {"step": "silver_players", "seconds": 5.7, "rows_out": 152133, "out_mb": 2.14}
+METRIC {"step": "silver_starters", "seconds": 14.1, "rows_out": 87142, "out_mb": 0.22}

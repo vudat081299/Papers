@@ -1,0 +1,10 @@
+{
+ "statsbomb_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+ "events": 13911986, "matches": 3961, "ts_fixed": 576, "event_types": 35,
+ "files_events": 3961, "files_lineups": 3961, "files_three_sixty": 426, "quarantine_three_sixty": 1,
+ "orphan_frames": 23840, "orphan_matches": 7, "tracking_frames": 1244814, "tracking_empty": 303381,
+ "bq_evidence": {"BQ1": 35895, "BQ2": 45335, "BQ3": 316412, "BQ4": 15475, "BQ5": 252860},
+ "bq5_late": 183241,
+ "bq1_lanes": [10068, 5307, 5184, 5163, 10173],
+ "mr_keys": 10555, "mr_total": 2973962
+}

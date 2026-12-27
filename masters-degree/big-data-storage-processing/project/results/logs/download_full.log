@@ -1,0 +1,13 @@
+tải mới 0, đã có 8470, tracking khớp sha256 LFS 20, lỗi 0, 2 giây
+  matches         81/81    file        7.3 MB  hỏng 0  3873018257affeb1
+  events        3961/3961  file    11992.4 MB  hỏng 0  bf8973aab6cdd8a0
+  lineups       3961/3961  file       78.0 MB  hỏng 0  4ef84cce3db04a16
+  three_sixty    426/426   file     3211.9 MB  hỏng 1  07d9956c779ceaa0
+  tracking_meta    21/21    file        0.6 MB  hỏng 0  b1e1cf050cd77708
+  tracking        20/20    file     1823.4 MB  hỏng 0  fc468e8b8f9f26c7
+manifest: data-manifest.json (52 giây)
+Ghi công: dữ liệu sự kiện của StatsBomb; dữ liệu tracking của SkillCorner (MIT).
+
+real	0m54.470s
+user	2m19.398s
+sys	0m12.320s

@@ -1,0 +1,43 @@
+D1   ĐẠT     chặn  events: mỗi file gốc vào Bronze hoặc quarantine | có 3961 tốt + 0 cách ly | mong đợi 3961 
+D1   ĐẠT     chặn  lineups: mỗi file gốc vào Bronze hoặc quarantine | có 3961 tốt + 0 cách ly | mong đợi 3961 
+D1   ĐẠT     chặn  three_sixty: mỗi file gốc vào Bronze hoặc quarantine | có 425 tốt + 1 cách ly | mong đợi 426 three-sixty/3845506.json
+D2   ĐẠT     chặn  Dòng Bronze = Silver + cách ly | có 13911986 = 13911986 + 0 | mong đợi 13911986 {}
+D3   ĐẠT     chặn  event_id rỗng hoặc trùng | có 0 | mong đợi 0 
+D4   ĐẠT     chặn  Trận có tổng bàn khác tỷ số | có 0 | mong đợi 0 
+D5   ĐẠT     chặn  Trận có event_index không liên tục từ 1 | có 0 | mong đợi 0 3961/3961 trận có sự kiện
+D6   ĐẠT     báo   Dòng sửa timestamp (Q01) | có 576 | mong đợi 576 
+D7   ĐẠT     báo   Dòng lệch sân quá 1 đơn vị (đã cách ly) | có 0 | mong đợi 0 kẹp 368 location, 1294 end_location; còn ngoài sân 0
+D8   ĐẠT     chặn  Dòng có trận lạ hoặc loại lạ | có 0 | mong đợi 0 35 loại sự kiện
+D9   ĐẠT     báo   Khung 360 không có sự kiện khớp (đã cách ly theo trận) | có 23840 khung, 7 trận | mong đợi 23840 khung, 7 trận 368297 dòng ở quarantine
+D12  ĐẠT     báo   Tracking đủ khung; khung rỗng được đếm | có 1244814 khung, 303381 rỗng | mong đợi 1244814 khung, 303381 rỗng 
+METRIC {"step": "dq_silver", "seconds": 48.4, "rows_out": 12, "rejected": 0, "reason": ""}
+COUNT {"code": "Q01", "bad": 576, "total": 3589099}
+COUNT {"code": "Q02", "bad": 85, "total": 13911986}
+COUNT {"code": "Q03", "bad": 4390349, "total": 13911986}
+COUNT {"code": "Q04", "bad": 63, "total": 13911986}
+COUNT {"code": "Q05", "bad": 1, "total": 13911986}
+COUNT {"code": "Q06", "bad": 0, "total": 13911986}
+COUNT {"code": "Q07", "bad": 368, "total": 13802554}
+COUNT {"code": "Q08", "bad": 1294, "total": 7010733}
+COUNT {"code": "Q09", "bad": 375, "total": 3961}
+COUNT {"code": "Q10", "bad": 36, "total": 3961}
+COUNT {"code": "Q11", "bad": 0, "total": 3961}
+COUNT {"code": "Q12", "bad": 32, "total": 10290256}
+COUNT {"code": "Q13", "bad": 2973962, "total": 3836550}
+COUNT {"code": "Q14", "bad": 202, "total": 3961}
+COUNT {"code": "Q15", "bad": 10, "total": 3961}
+COUNT {"code": "Q16", "bad": 5, "total": 3961}
+COUNT {"code": "Q17", "bad": 243, "total": 3961}
+COUNT {"code": "Q18", "bad": 23, "total": 80}
+COUNT {"code": "Q19", "bad": 38510, "total": 152133}
+COUNT {"code": "Q20", "bad": 42, "total": 11794}
+COUNT {"code": "Q21", "bad": 23840, "total": 1381467}
+COUNT {"code": "Q22", "bad": 7, "total": 425}
+COUNT {"code": "Q23", "bad": 189128, "total": 21561945}
+COUNT {"code": "Q24", "bad": 1381079, "total": 1381467}
+COUNT {"code": "Q25", "bad": 57561, "total": 406041}
+COUNT {"code": "Q26", "bad": 1, "total": 426}
+COUNT {"code": "Q27", "bad": 62570, "total": 1244814}
+COUNT {"code": "Q28", "bad": 303381, "total": 1244814}
+COUNT {"code": "Q29", "bad": 174018, "total": 1244814}
+COUNT {"code": "Q30", "bad": 543196, "total": 1244814}

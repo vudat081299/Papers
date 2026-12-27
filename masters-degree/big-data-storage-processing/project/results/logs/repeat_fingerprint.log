@@ -1,0 +1,8 @@
+METRIC {"step": "fingerprint_events", "rows_out": 13911986, "hash": "36645748532060892473863"}
+METRIC {"step": "fingerprint_freeze_frame", "rows_out": 21193648, "hash": "29239572689554849147256"}
+METRIC {"step": "fingerprint_matches", "rows_out": 3961, "hash": "-249934739510124483658"}
+METRIC {"step": "fingerprint_players", "rows_out": 152133, "hash": "-359395309662500591327"}
+METRIC {"step": "fingerprint_starters", "rows_out": 87142, "hash": "-3011775383207989484"}
+METRIC {"step": "fingerprint_tracking", "rows_out": 19334986, "hash": "-35326121826621012074080"}
+METRIC {"step": "fingerprint_tracking_frame", "rows_out": 1244814, "hash": "5664552977164352446701"}
+METRIC {"step": "fingerprint_tracking_player", "rows_out": 719, "hash": "-6128699265602138672"}

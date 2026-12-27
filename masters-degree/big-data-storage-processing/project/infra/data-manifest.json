@@ -1,0 +1,56 @@
+{
+ "scope": "full",
+ "statsbomb_commit": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+ "skillcorner_commit": "4340d274572876239c154c90bc507a9b3250a656",
+ "groups": {
+  "matches": {
+   "files": 81,
+   "expected": 81,
+   "bytes": 7278097,
+   "sha256": "3873018257affeb1708aca53812e57ce13bb4528c1a499197e614a3f14fce2d7",
+   "bad_json": []
+  },
+  "events": {
+   "files": 3961,
+   "expected": 3961,
+   "bytes": 11992414828,
+   "sha256": "bf8973aab6cdd8a000592f4018468875583cf419d30f1537274aec850b3e2a85",
+   "bad_json": []
+  },
+  "lineups": {
+   "files": 3961,
+   "expected": 3961,
+   "bytes": 77983332,
+   "sha256": "4ef84cce3db04a160f82ca718d4b798bd0eca4bd65fa1c24203259bbf9ee2d0f",
+   "bad_json": []
+  },
+  "three_sixty": {
+   "files": 426,
+   "expected": 426,
+   "bytes": 3211858288,
+   "sha256": "07d9956c779ceaa006dfb7ee5f607ccdce9dd957057db3371338d68ea7ad1435",
+   "bad_json": [
+    {
+     "file": "three-sixty/3845506.json",
+     "bytes": 6260494,
+     "sha256": "f7d66bcb4431fc152cfb25dffea08f10f4bff9f9c4df958c422aba6bc43cebef",
+     "error": "JSONDecodeError: Expecting ',' delimiter: line 92794 column 3 (char 2637824)"
+    }
+   ]
+  },
+  "tracking_meta": {
+   "files": 21,
+   "expected": 21,
+   "bytes": 620977,
+   "sha256": "b1e1cf050cd7770826287316f4ebb645035afd532bb5a9b23f86bda1b59c8f89",
+   "bad_json": []
+  },
+  "tracking": {
+   "files": 20,
+   "expected": 20,
+   "bytes": 1823448331,
+   "sha256": "fc468e8b8f9f26c7013b1a0b19139d29d4096aba6ce98e2d21fe8f5f2883ece9",
+   "bad_json": []
+  }
+ }
+}

@@ -1,0 +1,12 @@
+profile,check,status,observed,expected
+batch,"container không khoẻ",ĐẠT,"0","0"
+batch,"số container đang chạy",ĐẠT,"6","6"
+batch,"HDFS: DataNode sống",ĐẠT,"3","3"
+batch,"HDFS: safe mode",ĐẠT,"OFF","OFF"
+batch,"HDFS: ghi, đọc, số bản sao",ĐẠT,"hi 3","hi 3"
+batch,"HDFS: fsck",ĐẠT,"HEALTHY","HEALTHY"
+batch,"HDFS: block thiếu bản sao",ĐẠT,"0","0"
+batch,"YARN: NodeManager chạy",ĐẠT,"3","3"
+batch,"YARN: đúng tên máy",ĐẠT,"worker1 worker2 worker3","worker1 worker2 worker3"
+batch,"Spark trên YARN: có worker, Python",ĐẠT,"PROBE 3 3.10.12","PROBE [1-3] 3.10.12"
+batch,"MapReduce: số khoá đã ra",ĐẠT,"10555","[1-9][0-9]*"

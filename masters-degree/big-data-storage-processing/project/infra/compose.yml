@@ -1,0 +1,116 @@
+name: matchlab
+x-node: &node
+  image: matchlab/node:1.0
+  networks: [bd]
+x-worker: &worker
+  <<: *node
+  environment: &wenv
+    ROLES: "${WORKER_ROLES:-datanode nodemanager}"
+    NM_MEM_MB: "${NM_MEM_MB:-2560}"
+    NM_VCORES: "${NM_VCORES:-2}"
+  mem_limit: ${WORKER_MEM:-3g}
+  memswap_limit: ${WORKER_MEM:-3g}
+  depends_on: {namenode: {condition: service_healthy}}
+  healthcheck:
+    test: ["CMD-SHELL","curl -sf localhost:9864/ >/dev/null && { ! echo $$ROLES | grep -q nodemanager || curl -sf localhost:8042/node >/dev/null; }"]
+    interval: 5s
+    timeout: 5s
+    retries: 24
+x-kafka: &kafka
+  image: apache/kafka:4.1.0
+  networks: [bd]
+  mem_limit: 640m
+  profiles: [stream]
+  healthcheck:
+    test: ["CMD-SHELL","/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+    interval: 10s
+    timeout: 20s
+    retries: 12
+x-kenv: &kenv
+  CLUSTER_ID: "5L6g3nShT-eMCtK--X86sw"
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka1:9093,2@kafka2:9093,3@kafka3:9093
+  KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+  KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+  KAFKA_MIN_INSYNC_REPLICAS: 2
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+  KAFKA_HEAP_OPTS: "-Xms256m -Xmx256m"
+x-cass: &cass
+  image: cassandra:5.0.9
+  networks: [bd]
+  mem_limit: 1200m
+  environment: &cenv
+    CASSANDRA_CLUSTER_NAME: matchlab
+    CASSANDRA_SEEDS: cassandra1
+    CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+    CASSANDRA_DC: dc1
+    MAX_HEAP_SIZE: 512M
+    HEAP_NEWSIZE: 128M
+  healthcheck:
+    test: ["CMD-SHELL","cqlsh -e 'select now() from system.local' >/dev/null 2>&1"]
+    interval: 10s
+    timeout: 15s
+    retries: 30
+services:
+  namenode:
+    <<: *node
+    hostname: namenode
+    environment: {ROLES: namenode}
+    mem_limit: 640m
+    ports: ["127.0.0.1:9870:9870"]
+    volumes: [nn:/data]
+    healthcheck: {test: ["CMD-SHELL","curl -sf localhost:9870/ >/dev/null"], interval: 5s, retries: 24}
+  resourcemanager:
+    <<: *node
+    hostname: resourcemanager
+    environment: {ROLES: resourcemanager}
+    mem_limit: 640m
+    profiles: [batch,stream,publish]
+    ports: ["127.0.0.1:8088:8088"]
+    healthcheck: {test: ["CMD-SHELL","curl -sf localhost:8088/cluster >/dev/null"], interval: 5s, retries: 24}
+  worker1: {<<: *worker, hostname: worker1, volumes: [w1:/data]}
+  worker2: {<<: *worker, hostname: worker2, volumes: [w2:/data]}
+  worker3: {<<: *worker, hostname: worker3, volumes: [w3:/data]}
+  client:
+    <<: *node
+    hostname: client
+    environment: {ROLES: client, EXECUTORS: "${EXECUTORS:-3}", EXEC_MEM: "${EXEC_MEM:-1200m}", DRIVER_MEM: "${DRIVER_MEM:-900m}"}
+    mem_limit: ${CLIENT_MEM:-1536m}
+    volumes:
+      - ../jobs:/app/jobs:ro
+      - ../stream:/app/stream:ro
+      - ../bench:/app/bench:ro
+      - ${STATSBOMB_DIR:?}:/raw/statsbomb:ro
+      - ${SKILLCORNER_DIR:?}:/raw/skillcorner:ro
+  kafka1: {<<: *kafka, hostname: kafka1, volumes: [k1:/var/lib/kafka/data], environment: {<<: *kenv, KAFKA_NODE_ID: 1, KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka1:9092"}}
+  kafka2: {<<: *kafka, hostname: kafka2, volumes: [k2:/var/lib/kafka/data], environment: {<<: *kenv, KAFKA_NODE_ID: 2, KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka2:9092"}}
+  kafka3: {<<: *kafka, hostname: kafka3, volumes: [k3:/var/lib/kafka/data], environment: {<<: *kenv, KAFKA_NODE_ID: 3, KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka3:9092"}}
+  cassandra1: {<<: *cass, hostname: cassandra1, environment: {<<: *cenv, CASSANDRA_RACK: rack1}, profiles: [stream,serve,publish], volumes: [c1:/var/lib/cassandra]}
+  cassandra2: {<<: *cass, hostname: cassandra2, environment: {<<: *cenv, CASSANDRA_RACK: rack2}, profiles: [stream,serve,publish], volumes: [c2:/var/lib/cassandra], depends_on: {cassandra1: {condition: service_healthy}}}
+  cassandra3: {<<: *cass, hostname: cassandra3, environment: {<<: *cenv, CASSANDRA_RACK: rack3}, profiles: [stream,serve,publish], volumes: [c3:/var/lib/cassandra], depends_on: {cassandra2: {condition: service_healthy}}}
+  trino:
+    image: trinodb/trino:477
+    networks: [bd]
+    hostname: trino
+    profiles: [serve,publish]
+    mem_limit: 2560m
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["./trino/jvm.config:/etc/trino/jvm.config:ro","./trino/config.properties:/etc/trino/config.properties:ro","./trino/catalog:/etc/trino/catalog:ro"]
+  dashboard:
+    image: matchlab/dash:1.0
+    networks: [bd]
+    profiles: [stream, serve]
+    mem_limit: 384m
+    ports: ["127.0.0.1:8501:8501"]
+    volumes: ["../dashboard:/app:ro"]
+    command: streamlit run /app/app.py --server.headless true --browser.gatherUsageStats false
+    healthcheck: {test: ["CMD-SHELL","python -c \"import urllib.request as u;u.urlopen('http://localhost:8501/_stcore/health')\""], interval: 10s, retries: 12}
+networks: {bd: {}}
+volumes: {nn: , w1: , w2: , w3: , k1: , k2: , k3: , c1: , c2: , c3: }

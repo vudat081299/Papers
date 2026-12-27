@@ -1,0 +1,25 @@
+METRIC {"step": "silver_matches", "seconds": 9.0, "rows_out": 2, "out_mb": 0.01}
+METRIC {"step": "silver_players", "seconds": 1.8, "rows_out": 86, "out_mb": 0.01}
+METRIC {"step": "silver_starters", "seconds": 1.9, "rows_out": 44, "out_mb": 0.0}
+METRIC {"step": "silver_events", "rows_in": 7897, "rows_out": 7890, "rejected": 7, "rejects": "{\"corrupt_json\": 1, \"missing_key\": 1, \"unknown_match\": 1, \"unknown_type\": 1, \"outside_pitch\": 1, \"duplicate\": 2}", "ts_fixed": 3, "seconds": 20.6, "files_out": 2, "out_mb": 0.4}
+ĐẠT   dòng sạch còn đủ | 7890 | 7890
+ĐẠT   đếm theo lý do | {'corrupt_json': 1, 'missing_key': 1, 'unknown_match': 1, 'unknown_type': 1, 'outside_pitch': 1, 'duplicate': 2} | {'corrupt_json': 1, 'missing_key': 1, 'unknown_match': 1, 'unknown_type': 1, 'outside_pitch': 1, 'duplicate': 2}
+ĐẠT   quarantine giữ đủ dòng | {'duplicate': 2, 'outside_pitch': 1, 'missing_key': 1, 'unknown_type': 1, 'corrupt_json': 1, 'unknown_match': 1} | {'corrupt_json': 1, 'missing_key': 1, 'unknown_match': 1, 'unknown_type': 1, 'outside_pitch': 1, 'duplicate': 2}
+ĐẠT   event_id không trùng | 7890 | 7890
+ĐẠT   Q01 vẫn sửa | 3 | 3
+ĐẠT   lùi thời gian sau khi sửa | 3215867 | 3215867
+ĐẠT   chưa kiểm chất lượng | ('từ chối', None) | ('từ chối', None)
+ĐẠT   đủ điều kiện, luật báo trượt không chặn | ('công bố', 'r1') | ('công bố', 'r1')
+ĐẠT   luật chặn trượt | ('từ chối', 'r1') | ('từ chối', 'r1')
+ĐẠT   luật chặn bị bỏ qua | ('từ chối', 'r1') | ('từ chối', 'r1')
+ĐẠT   bảng thiếu | ('từ chối', 'r1') | ('từ chối', 'r1')
+ĐẠT   bước nạp trước khi đổi con trỏ bị lỗi | ('hook lỗi', 'r1') | ('hook lỗi', 'r1')
+ĐẠT   bản cũ nhất bị dọn, còn ba bản | ('r4', [False, True, True, True]) | ('r4', [False, True, True, True])
+ĐẠT   quay về bản cũ | r2 | r2
+D10  TRƯỢT   chặn  Dòng trước trận dùng dữ liệu của tương lai | có 1 | mong đợi 0 bq_evidence
+D11  ĐẠT     chặn  Số neo BQ khớp bq.md | có {'BQ1': 1} | mong đợi bản nhỏ: chỉ kiểm có dòng 
+METRIC {"step": "dq_gold", "seconds": 8.1, "rows_out": 2, "rejected": 1, "reason": "D10"}
+DỪNG: 1 luật chặn trượt, không được công bố leak
+ĐẠT   dq.py dừng khi rò tương lai | 2 | 2
+ĐẠT  tất cả phép thử
+real	3m14.085s

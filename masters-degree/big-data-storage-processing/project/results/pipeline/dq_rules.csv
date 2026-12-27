@@ -1,0 +1,13 @@
+label,run_id,rule,severity,status,check,observed,expected
+full,20261227T113000Z-4b73468f,D1,chặn,ĐẠT,events: mỗi file gốc vào Bronze hoặc quarantine,3961 tốt + 0 cách ly,3961
+full,20261227T113000Z-4b73468f,D1,chặn,ĐẠT,lineups: mỗi file gốc vào Bronze hoặc quarantine,3961 tốt + 0 cách ly,3961
+full,20261227T113000Z-4b73468f,D1,chặn,ĐẠT,three_sixty: mỗi file gốc vào Bronze hoặc quarantine,425 tốt + 1 cách ly,426 three-sixty/3845506.json
+full,20261227T113000Z-4b73468f,D2,chặn,ĐẠT,Dòng Bronze = Silver + cách ly,13911986 = 13911986 + 0,13911986 {}
+full,20261227T113000Z-4b73468f,D3,chặn,ĐẠT,event_id rỗng hoặc trùng,0,0
+full,20261227T113000Z-4b73468f,D4,chặn,ĐẠT,Trận có tổng bàn khác tỷ số,0,0
+full,20261227T113000Z-4b73468f,D5,chặn,ĐẠT,Trận có event_index không liên tục từ 1,0,0 3961/3961 trận có sự kiện
+full,20261227T113000Z-4b73468f,D6,báo,ĐẠT,Dòng sửa timestamp (Q01),576,576
+full,20261227T113000Z-4b73468f,D7,báo,ĐẠT,Dòng lệch sân quá 1 đơn vị (đã cách ly),0,"0 kẹp 368 location, 1294 end_location; còn ngoài sân 0"
+full,20261227T113000Z-4b73468f,D8,chặn,ĐẠT,Dòng có trận lạ hoặc loại lạ,0,0 35 loại sự kiện
+full,20261227T113000Z-4b73468f,D9,báo,ĐẠT,Khung 360 không có sự kiện khớp (đã cách ly theo trận),"23840 khung, 7 trận","23840 khung, 7 trận 368297 dòng ở quarantine"
+full,20261227T113000Z-4b73468f,D12,báo,ĐẠT,Tracking đủ khung; khung rỗng được đếm,"1244814 khung, 303381 rỗng","1244814 khung, 303381 rỗng"

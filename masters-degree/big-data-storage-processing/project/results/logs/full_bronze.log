@@ -1,0 +1,27 @@
+METRIC {"step": "bronze_matches", "seconds": 9.2, "files_in": 80, "rows_out": 3961, "rejected": 0, "reason": "", "files_out": 1, "raw_mb": 7.2, "out_mb": 0.3}
+METRIC {"step": "bronze_lineups", "seconds": 10.1, "files_in": 3961, "rows_out": 7922, "rejected": 0, "reason": "", "files_out": 2, "raw_mb": 78.0, "out_mb": 4.7}
+METRIC {"step": "bronze_events", "seconds": 189.3, "files_in": 3961, "rows_out": 13911986, "rejected": 0, "reason": "", "files_out": 32, "raw_mb": 11992.4, "out_mb": 1034.3}
+CÁCH LY three_sixty/three-sixty/3845506.json: JSONDecodeError: Expecting ',' delimiter: line 92794 column 3 (char 2637824)
+METRIC {"step": "bronze_three_sixty", "seconds": 50.1, "files_in": 426, "rows_out": 1381467, "rejected": 1, "reason": "JSONDecodeError: Expecting ',' delimiter: line 92794 column 3 (char 2637824)", "files_out": 12, "raw_mb": 3211.9, "out_mb": 422.6}
+METRIC {"step": "bronze_tracking_meta", "seconds": 8.4, "files_in": 20, "rows_out": 20, "rejected": 0, "reason": "", "files_out": 1, "raw_mb": 0.6, "out_mb": 0.1}
+METRIC {"step": "bronze_tracking", "seconds": 29.2, "files_in": 20, "rows_out": 1244814, "rejected": 0, "reason": "", "files_out": 20, "raw_mb": 1823.4, "out_mb": 175.6}
+
+real	4m57.543s
+user	0m0.108s
+sys	0m0.048s
+0        0        /data/bronze/_tmp
+987.0 M  2.9 G    /data/bronze/events
+5.1 M    15.2 M   /data/bronze/lineups
+278.4 K  835.1 K  /data/bronze/matches
+403.1 M  1.2 G    /data/bronze/three_sixty
+167.4 M  502.3 M  /data/bronze/tracking
+59.5 K   178.5 K  /data/bronze/tracking_meta
+0        0        /data/quarantine/events
+0        0        /data/quarantine/lineups
+0        0        /data/quarantine/matches
+6.0 M    17.9 M   /data/quarantine/three_sixty
+0        0        /data/quarantine/tracking
+0        0        /data/quarantine/tracking_meta
+/dev/vda        252G   52G   18G  75% /
+
+[exited with code 0]

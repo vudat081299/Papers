@@ -1,0 +1,141 @@
+match_id,date,opponent,bq,part,n,total,matches,share,league_share,z,top_part,level,in_match,total_in_match
+3754290,2016-02-06,Leicester City,BQ1,cánh trái,80,263,24,0.3042,0.2809,1.1638,true,"Giữ cân, đừng dồn",3,10
+3754290,2016-02-06,Leicester City,BQ1,giữa cánh trái và trung lộ,38,263,24,0.1445,0.1549,-0.4375,false,"Giữ cân, đừng dồn",3,10
+3754290,2016-02-06,Leicester City,BQ1,trung lộ,31,263,24,0.1179,0.1443,-1.2943,false,"Giữ cân, đừng dồn",1,10
+3754290,2016-02-06,Leicester City,BQ1,giữa cánh phải và trung lộ,43,263,24,0.1635,0.1476,0.8380,false,"Giữ cân, đừng dồn",0,10
+3754290,2016-02-06,Leicester City,BQ1,cánh phải,71,263,24,0.2700,0.2722,-0.0779,false,"Giữ cân, đừng dồn",3,10
+3754147,2016-02-14,Tottenham Hotspur,BQ1,cánh trái,95,351,25,0.2707,0.2825,-0.4567,false,"Giữ cân, đừng dồn",2,6
+3754147,2016-02-14,Tottenham Hotspur,BQ1,giữa cánh trái và trung lộ,64,351,25,0.1823,0.1520,1.2409,true,"Giữ cân, đừng dồn",1,6
+3754147,2016-02-14,Tottenham Hotspur,BQ1,trung lộ,48,351,25,0.1368,0.1435,-0.3364,false,"Giữ cân, đừng dồn",1,6
+3754147,2016-02-14,Tottenham Hotspur,BQ1,giữa cánh phải và trung lộ,56,351,25,0.1595,0.1469,0.6927,false,"Giữ cân, đừng dồn",0,6
+3754147,2016-02-14,Tottenham Hotspur,BQ1,cánh phải,88,351,25,0.2507,0.2751,-0.8949,false,"Giữ cân, đừng dồn",2,6
+3753991,2016-03-02,Liverpool,BQ1,cánh trái,119,464,26,0.2565,0.2839,-1.1003,false,Dồn người,1,10
+3753991,2016-03-02,Liverpool,BQ1,giữa cánh trái và trung lộ,71,464,26,0.1530,0.1527,0.0163,false,Dồn người,1,10
+3753991,2016-03-02,Liverpool,BQ1,trung lộ,70,464,26,0.1509,0.1428,0.5112,false,Dồn người,2,10
+3753991,2016-03-02,Liverpool,BQ1,giữa cánh phải và trung lộ,95,464,26,0.2047,0.1424,3.0491,true,Dồn người,5,10
+3753991,2016-03-02,Liverpool,BQ1,cánh phải,109,464,26,0.2349,0.2781,-2.2084,false,Dồn người,1,10
+3754249,2016-03-05,Aston Villa,BQ1,cánh trái,75,277,28,0.2708,0.2822,-0.3554,false,"Giữ cân, đừng dồn",0,5
+3754249,2016-03-05,Aston Villa,BQ1,giữa cánh trái và trung lộ,52,277,28,0.1877,0.1512,1.4578,true,"Giữ cân, đừng dồn",2,5
+3754249,2016-03-05,Aston Villa,BQ1,trung lộ,31,277,28,0.1119,0.1449,-1.9940,false,"Giữ cân, đừng dồn",2,5
+3754249,2016-03-05,Aston Villa,BQ1,giữa cánh phải và trung lộ,37,277,28,0.1336,0.1471,-0.7804,false,"Giữ cân, đừng dồn",1,5
+3754249,2016-03-05,Aston Villa,BQ1,cánh phải,82,277,28,0.2960,0.2747,0.5738,false,"Giữ cân, đừng dồn",0,5
+3754313,2016-03-12,Norwich City,BQ1,cánh trái,83,307,29,0.2704,0.2829,-0.3309,false,"Giữ cân, đừng dồn",1,5
+3754313,2016-03-12,Norwich City,BQ1,giữa cánh trái và trung lộ,33,307,29,0.1075,0.1544,-2.8465,false,"Giữ cân, đừng dồn",1,5
+3754313,2016-03-12,Norwich City,BQ1,trung lộ,41,307,29,0.1336,0.1443,-0.5002,false,"Giữ cân, đừng dồn",0,5
+3754313,2016-03-12,Norwich City,BQ1,giữa cánh phải và trung lộ,48,307,29,0.1564,0.1457,0.4177,false,"Giữ cân, đừng dồn",0,5
+3754313,2016-03-12,Norwich City,BQ1,cánh phải,102,307,29,0.3322,0.2727,1.8476,true,"Giữ cân, đừng dồn",3,5
+3754124,2016-03-20,Manchester United,BQ1,cánh trái,163,421,29,0.3872,0.2740,3.5668,true,Dồn người,6,9
+3754124,2016-03-20,Manchester United,BQ1,giữa cánh trái và trung lộ,63,421,29,0.1496,0.1534,-0.2196,false,Dồn người,2,9
+3754124,2016-03-20,Manchester United,BQ1,trung lộ,49,421,29,0.1164,0.1452,-1.6066,false,Dồn người,0,9
+3754124,2016-03-20,Manchester United,BQ1,giữa cánh phải và trung lộ,55,421,29,0.1306,0.1472,-1.0200,false,Dồn người,0,9
+3754124,2016-03-20,Manchester United,BQ1,cánh phải,91,421,29,0.2162,0.2801,-2.5644,false,Dồn người,1,9
+3754144,2016-04-02,AFC Bournemouth,BQ1,cánh trái,125,404,31,0.3094,0.2793,1.3252,true,"Giữ cân, đừng dồn",3,8
+3754144,2016-04-02,AFC Bournemouth,BQ1,giữa cánh trái và trung lộ,43,404,31,0.1064,0.1561,-3.2661,false,"Giữ cân, đừng dồn",0,8
+3754144,2016-04-02,AFC Bournemouth,BQ1,trung lộ,56,404,31,0.1386,0.1433,-0.2142,false,"Giữ cân, đừng dồn",1,8
+3754144,2016-04-02,AFC Bournemouth,BQ1,giữa cánh phải và trung lộ,64,404,31,0.1584,0.1456,0.6831,false,"Giữ cân, đừng dồn",0,8
+3754144,2016-04-02,AFC Bournemouth,BQ1,cánh phải,116,404,31,0.2871,0.2757,0.4706,false,"Giữ cân, đừng dồn",4,8
+3754035,2016-04-09,West Bromwich Albion,BQ1,cánh trái,88,287,31,0.3066,0.2797,0.9323,false,"Giữ cân, đừng dồn",2,11
+3754035,2016-04-09,West Bromwich Albion,BQ1,giữa cánh trái và trung lộ,44,287,31,0.1533,0.1530,0.0141,false,"Giữ cân, đừng dồn",2,11
+3754035,2016-04-09,West Bromwich Albion,BQ1,trung lộ,38,287,31,0.1324,0.1426,-0.4542,false,"Giữ cân, đừng dồn",2,11
+3754035,2016-04-09,West Bromwich Albion,BQ1,giữa cánh phải và trung lộ,26,287,31,0.0906,0.1479,-3.4610,false,"Giữ cân, đừng dồn",1,11
+3754035,2016-04-09,West Bromwich Albion,BQ1,cánh phải,91,287,31,0.3171,0.2769,1.5395,true,"Giữ cân, đừng dồn",4,11
+3754322,2016-04-16,Chelsea,BQ1,cánh trái,177,626,32,0.2827,0.2801,0.1213,false,"Giữ cân, đừng dồn",6,14
+3754322,2016-04-16,Chelsea,BQ1,giữa cánh trái và trung lộ,110,626,32,0.1757,0.1510,1.2537,true,"Giữ cân, đừng dồn",2,14
+3754322,2016-04-16,Chelsea,BQ1,trung lộ,89,626,32,0.1422,0.1427,-0.0339,false,"Giữ cân, đừng dồn",2,14
+3754322,2016-04-16,Chelsea,BQ1,giữa cánh phải và trung lộ,74,626,32,0.1182,0.1480,-2.0301,false,"Giữ cân, đừng dồn",0,14
+3754322,2016-04-16,Chelsea,BQ1,cánh phải,176,626,32,0.2812,0.2783,0.1247,false,"Giữ cân, đừng dồn",4,14
+3754206,2016-04-19,Newcastle United,BQ1,cánh trái,79,346,33,0.2283,0.2806,-2.7407,false,Dồn người,0,5
+3754206,2016-04-19,Newcastle United,BQ1,giữa cánh trái và trung lộ,30,346,33,0.0867,0.1553,-4.6285,false,Dồn người,1,5
+3754206,2016-04-19,Newcastle United,BQ1,trung lộ,42,346,33,0.1214,0.1449,-1.3566,false,Dồn người,0,5
+3754206,2016-04-19,Newcastle United,BQ1,giữa cánh phải và trung lộ,58,346,33,0.1676,0.1443,1.2696,false,Dồn người,1,5
+3754206,2016-04-19,Newcastle United,BQ1,cánh phải,137,346,33,0.3960,0.2749,5.2779,true,Dồn người,3,5
+3754307,2016-04-23,Stoke City,BQ1,cánh trái,96,344,34,0.2791,0.2777,0.0406,false,"Giữ cân, đừng dồn",5,8
+3754307,2016-04-23,Stoke City,BQ1,giữa cánh trái và trung lộ,49,344,34,0.1424,0.1520,-0.4996,false,"Giữ cân, đừng dồn",3,8
+3754307,2016-04-23,Stoke City,BQ1,trung lộ,51,344,34,0.1483,0.1433,0.2430,false,"Giữ cân, đừng dồn",0,8
+3754307,2016-04-23,Stoke City,BQ1,giữa cánh phải và trung lộ,58,344,34,0.1686,0.1452,1.0625,true,"Giữ cân, đừng dồn",0,8
+3754307,2016-04-23,Stoke City,BQ1,cánh phải,90,344,34,0.2616,0.2817,-0.7835,false,"Giữ cân, đừng dồn",0,8
+3754320,2016-05-01,Southampton,BQ1,cánh trái,137,472,35,0.2903,0.2763,0.5808,false,"Giữ cân, đừng dồn",3,13
+3754320,2016-05-01,Southampton,BQ1,giữa cánh trái và trung lộ,57,472,35,0.1208,0.1536,-2.4471,false,"Giữ cân, đừng dồn",0,13
+3754320,2016-05-01,Southampton,BQ1,trung lộ,70,472,35,0.1483,0.1435,0.3395,false,"Giữ cân, đừng dồn",2,13
+3754320,2016-05-01,Southampton,BQ1,giữa cánh phải và trung lộ,69,472,35,0.1462,0.1471,-0.0533,false,"Giữ cân, đừng dồn",2,13
+3754320,2016-05-01,Southampton,BQ1,cánh phải,139,472,35,0.2945,0.2794,0.6369,true,"Giữ cân, đừng dồn",6,13
+3754314,2016-05-08,Arsenal,BQ1,cánh trái,186,699,36,0.2661,0.2766,-0.4781,false,Dồn người,0,6
+3754314,2016-05-08,Arsenal,BQ1,giữa cánh trái và trung lộ,127,699,36,0.1817,0.1501,1.8388,false,Dồn người,1,6
+3754314,2016-05-08,Arsenal,BQ1,trung lộ,134,699,36,0.1917,0.1408,3.1171,true,Dồn người,2,6
+3754314,2016-05-08,Arsenal,BQ1,giữa cánh phải và trung lộ,93,699,36,0.1330,0.1485,-1.0465,false,Dồn người,1,6
+3754314,2016-05-08,Arsenal,BQ1,cánh phải,159,699,36,0.2275,0.2840,-3.1142,false,Dồn người,2,6
+3754149,2016-05-15,Swansea City,BQ1,cánh trái,107,391,37,0.2737,0.2750,-0.0635,false,"Giữ cân, đừng dồn",1,3
+3754149,2016-05-15,Swansea City,BQ1,giữa cánh trái và trung lộ,58,391,37,0.1483,0.1524,-0.2134,false,"Giữ cân, đừng dồn",0,3
+3754149,2016-05-15,Swansea City,BQ1,trung lộ,54,391,37,0.1381,0.1458,-0.4413,false,"Giữ cân, đừng dồn",0,3
+3754149,2016-05-15,Swansea City,BQ1,giữa cánh phải và trung lộ,48,391,37,0.1228,0.1480,-1.5934,false,"Giữ cân, đừng dồn",0,3
+3754149,2016-05-15,Swansea City,BQ1,cánh phải,124,391,37,0.3171,0.2787,1.1749,true,"Giữ cân, đừng dồn",2,3
+3754290,2016-02-06,Leicester City,BQ4,ngắn,22,114,24,0.1930,0.1210,1.4416,true,"Giữ cân, đừng dồn",0,3
+3754290,2016-02-06,Leicester City,BQ4,cột gần,34,114,24,0.2982,0.3351,-0.8374,false,"Giữ cân, đừng dồn",1,3
+3754290,2016-02-06,Leicester City,BQ4,trước khung thành,36,114,24,0.3158,0.3663,-1.1428,false,"Giữ cân, đừng dồn",2,3
+3754290,2016-02-06,Leicester City,BQ4,cột xa,21,114,24,0.1842,0.1522,0.7891,false,"Giữ cân, đừng dồn",0,3
+3754290,2016-02-06,Leicester City,BQ4,ngoài vòng cấm,1,114,24,0.0088,0.0254,-1.9464,false,"Giữ cân, đừng dồn",0,3
+3754147,2016-02-14,Tottenham Hotspur,BQ4,ngắn,37,173,25,0.2139,0.1180,2.9964,true,Nghiêng nhẹ,0,1
+3754147,2016-02-14,Tottenham Hotspur,BQ4,cột gần,60,173,25,0.3468,0.3358,0.2352,false,Nghiêng nhẹ,1,1
+3754147,2016-02-14,Tottenham Hotspur,BQ4,trước khung thành,57,173,25,0.3295,0.3621,-0.8101,false,Nghiêng nhẹ,0,1
+3754147,2016-02-14,Tottenham Hotspur,BQ4,cột xa,14,173,25,0.0809,0.1605,-3.2037,false,Nghiêng nhẹ,0,1
+3754147,2016-02-14,Tottenham Hotspur,BQ4,ngoài vòng cấm,5,173,25,0.0289,0.0236,0.4138,false,Nghiêng nhẹ,0,1
+3753991,2016-03-02,Liverpool,BQ4,ngắn,34,189,26,0.1799,0.1184,1.5155,true,"Giữ cân, đừng dồn",1,3
+3753991,2016-03-02,Liverpool,BQ4,cột gần,70,189,26,0.3704,0.3328,0.8877,false,"Giữ cân, đừng dồn",1,3
+3753991,2016-03-02,Liverpool,BQ4,trước khung thành,52,189,26,0.2751,0.3657,-2.7563,false,"Giữ cân, đừng dồn",0,3
+3753991,2016-03-02,Liverpool,BQ4,cột xa,24,189,26,0.1270,0.1600,-1.0864,false,"Giữ cân, đừng dồn",0,3
+3753991,2016-03-02,Liverpool,BQ4,ngoài vòng cấm,9,189,26,0.0476,0.0230,1.5762,false,"Giữ cân, đừng dồn",1,3
+3754249,2016-03-05,Aston Villa,BQ4,ngắn,6,127,28,0.0472,0.1275,-4.1707,false,"Giữ cân, đừng dồn",0,1
+3754249,2016-03-05,Aston Villa,BQ4,cột gần,48,127,28,0.3780,0.3327,1.2551,true,"Giữ cân, đừng dồn",0,1
+3754249,2016-03-05,Aston Villa,BQ4,trước khung thành,46,127,28,0.3622,0.3580,0.0865,false,"Giữ cân, đừng dồn",0,1
+3754249,2016-03-05,Aston Villa,BQ4,cột xa,23,127,28,0.1811,0.1560,0.5808,false,"Giữ cân, đừng dồn",1,1
+3754249,2016-03-05,Aston Villa,BQ4,ngoài vòng cấm,4,127,28,0.0315,0.0257,0.4343,false,"Giữ cân, đừng dồn",0,1
+3754313,2016-03-12,Norwich City,BQ4,ngắn,15,138,29,0.1087,0.1254,-0.5593,false,Dồn người,0,3
+3754313,2016-03-12,Norwich City,BQ4,cột gần,31,138,29,0.2246,0.3398,-4.2755,false,Dồn người,1,3
+3754313,2016-03-12,Norwich City,BQ4,trước khung thành,51,138,29,0.3696,0.3585,0.2312,false,Dồn người,0,3
+3754313,2016-03-12,Norwich City,BQ4,cột xa,40,138,29,0.2899,0.1498,3.2187,true,Dồn người,2,3
+3754313,2016-03-12,Norwich City,BQ4,ngoài vòng cấm,1,138,29,0.0072,0.0265,-2.6355,false,Dồn người,0,3
+3754124,2016-03-20,Manchester United,BQ4,ngắn,42,166,29,0.2530,0.1191,3.3454,true,Dồn người,1,5
+3754124,2016-03-20,Manchester United,BQ4,cột gần,43,166,29,0.2590,0.3418,-1.9661,false,Dồn người,2,5
+3754124,2016-03-20,Manchester United,BQ4,trước khung thành,50,166,29,0.3012,0.3595,-1.2100,false,Dồn người,1,5
+3754124,2016-03-20,Manchester United,BQ4,cột xa,24,166,29,0.1446,0.1556,-0.3352,false,Dồn người,0,5
+3754124,2016-03-20,Manchester United,BQ4,ngoài vòng cấm,7,166,29,0.0422,0.0240,1.1158,false,Dồn người,1,5
+3754144,2016-04-02,AFC Bournemouth,BQ4,ngắn,29,183,31,0.1585,0.1234,1.0898,true,"Giữ cân, đừng dồn",2,4
+3754144,2016-04-02,AFC Bournemouth,BQ4,cột gần,62,183,31,0.3388,0.3389,-0.0023,false,"Giữ cân, đừng dồn",2,4
+3754144,2016-04-02,AFC Bournemouth,BQ4,trước khung thành,65,183,31,0.3552,0.3568,-0.0451,false,"Giữ cân, đừng dồn",0,4
+3754144,2016-04-02,AFC Bournemouth,BQ4,cột xa,25,183,31,0.1366,0.1544,-0.5621,false,"Giữ cân, đừng dồn",0,4
+3754144,2016-04-02,AFC Bournemouth,BQ4,ngoài vòng cấm,2,183,31,0.0109,0.0264,-2.0646,false,"Giữ cân, đừng dồn",0,4
+3754035,2016-04-09,West Bromwich Albion,BQ4,ngắn,11,140,31,0.0786,0.1279,-2.2128,false,"Giữ cân, đừng dồn",0,8
+3754035,2016-04-09,West Bromwich Albion,BQ4,cột gần,45,140,31,0.3214,0.3392,-0.4551,false,"Giữ cân, đừng dồn",4,8
+3754035,2016-04-09,West Bromwich Albion,BQ4,trước khung thành,56,140,31,0.4000,0.3538,1.2178,true,"Giữ cân, đừng dồn",3,8
+3754035,2016-04-09,West Bromwich Albion,BQ4,cột xa,26,140,31,0.1857,0.1533,1.0480,false,"Giữ cân, đừng dồn",1,8
+3754035,2016-04-09,West Bromwich Albion,BQ4,ngoài vòng cấm,2,140,31,0.0143,0.0258,-1.1369,false,"Giữ cân, đừng dồn",0,8
+3754322,2016-04-16,Chelsea,BQ4,ngắn,23,201,32,0.1144,0.1254,-0.4971,false,"Giữ cân, đừng dồn",0,11
+3754322,2016-04-16,Chelsea,BQ4,cột gần,81,201,32,0.4030,0.3356,1.7989,true,"Giữ cân, đừng dồn",6,11
+3754322,2016-04-16,Chelsea,BQ4,trước khung thành,73,201,32,0.3632,0.3529,0.3691,false,"Giữ cân, đừng dồn",3,11
+3754322,2016-04-16,Chelsea,BQ4,cột xa,21,201,32,0.1045,0.1594,-2.7306,false,"Giữ cân, đừng dồn",1,11
+3754322,2016-04-16,Chelsea,BQ4,ngoài vòng cấm,3,201,32,0.0149,0.0267,-1.4320,false,"Giữ cân, đừng dồn",1,11
+3754206,2016-04-19,Newcastle United,BQ4,ngắn,21,141,33,0.1489,0.1245,0.7638,false,"Giữ cân, đừng dồn",0,5
+3754206,2016-04-19,Newcastle United,BQ4,cột gần,53,141,33,0.3759,0.3398,0.7978,true,"Giữ cân, đừng dồn",1,5
+3754206,2016-04-19,Newcastle United,BQ4,trước khung thành,50,141,33,0.3546,0.3533,0.0322,false,"Giữ cân, đừng dồn",2,5
+3754206,2016-04-19,Newcastle United,BQ4,cột xa,16,141,33,0.1135,0.1559,-1.8489,false,"Giữ cân, đừng dồn",2,5
+3754206,2016-04-19,Newcastle United,BQ4,ngoài vòng cấm,1,141,33,0.0071,0.0265,-2.7804,false,"Giữ cân, đừng dồn",0,5
+3754307,2016-04-23,Stoke City,BQ4,ngắn,18,141,34,0.1277,0.1269,0.0280,false,"Giữ cân, đừng dồn",0,4
+3754307,2016-04-23,Stoke City,BQ4,cột gần,46,141,34,0.3262,0.3404,-0.4044,false,"Giữ cân, đừng dồn",3,4
+3754307,2016-04-23,Stoke City,BQ4,trước khung thành,40,141,34,0.2837,0.3560,-1.7890,false,"Giữ cân, đừng dồn",0,4
+3754307,2016-04-23,Stoke City,BQ4,cột xa,28,141,34,0.1986,0.1525,1.5741,true,"Giữ cân, đừng dồn",1,4
+3754307,2016-04-23,Stoke City,BQ4,ngoài vòng cấm,9,141,34,0.0638,0.0242,1.9878,false,"Giữ cân, đừng dồn",0,4
+3754320,2016-05-01,Southampton,BQ4,ngắn,13,208,35,0.0625,0.1317,-4.0098,false,Nghiêng nhẹ,0,8
+3754320,2016-05-01,Southampton,BQ4,cột gần,69,208,35,0.3317,0.3417,-0.2477,false,Nghiêng nhẹ,4,8
+3754320,2016-05-01,Southampton,BQ4,trước khung thành,98,208,35,0.4712,0.3451,2.8245,true,Nghiêng nhẹ,2,8
+3754320,2016-05-01,Southampton,BQ4,cột xa,27,208,35,0.1298,0.1547,-0.8511,false,Nghiêng nhẹ,2,8
+3754320,2016-05-01,Southampton,BQ4,ngoài vòng cấm,1,208,35,0.0048,0.0269,-4.6245,false,Nghiêng nhẹ,0,8
+3754314,2016-05-08,Arsenal,BQ4,ngắn,23,220,36,0.1045,0.1273,-1.0697,false,"Giữ cân, đừng dồn",0,2
+3754314,2016-05-08,Arsenal,BQ4,cột gần,88,220,36,0.4000,0.3350,1.8402,true,"Giữ cân, đừng dồn",0,2
+3754314,2016-05-08,Arsenal,BQ4,trước khung thành,84,220,36,0.3818,0.3517,0.7778,false,"Giữ cân, đừng dồn",1,2
+3754314,2016-05-08,Arsenal,BQ4,cột xa,24,220,36,0.1091,0.1591,-2.0721,false,"Giữ cân, đừng dồn",1,2
+3754314,2016-05-08,Arsenal,BQ4,ngoài vòng cấm,1,220,36,0.0045,0.0270,-5.0345,false,"Giữ cân, đừng dồn",0,2
+3754149,2016-05-15,Swansea City,BQ4,ngắn,22,159,37,0.1384,0.1266,0.3378,false,"Giữ cân, đừng dồn",0,4
+3754149,2016-05-15,Swansea City,BQ4,cột gần,55,159,37,0.3459,0.3372,0.2636,false,"Giữ cân, đừng dồn",2,4
+3754149,2016-05-15,Swansea City,BQ4,trước khung thành,58,159,37,0.3648,0.3518,0.3420,true,"Giữ cân, đừng dồn",1,4
+3754149,2016-05-15,Swansea City,BQ4,cột xa,22,159,37,0.1384,0.1581,-0.7734,false,"Giữ cân, đừng dồn",1,4
+3754149,2016-05-15,Swansea City,BQ4,ngoài vòng cấm,2,159,37,0.0126,0.0263,-1.6336,false,"Giữ cân, đừng dồn",0,4
