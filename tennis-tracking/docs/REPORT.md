@@ -54,11 +54,14 @@ Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán
 | Test `TennisCore`; Swift và Python viết riêng theo cùng spec, cùng ra đáp án trong `fixtures/` | `check.sh` trên máy có Swift, workflow | đạt |
 | Test app iPhone, thư viện Apple là bản giả | `check.sh` trên Linux có Swift | đạt; không có nghĩa là chạy đúng trên máy thật |
 | Sinh project, build hai app bằng Xcode, test app iPhone trên máy giả lập | workflow | đạt |
+| Code phân tích của app chạy thẳng trên macOS với buổi dựng sẵn có video: 24 cú trong khoảng hai phút, một nhân vật 3D | workflow (`tools/demo-video/analyse.sh`) | tìm đủ 24 / 24 cú, giờ hai máy khớp; thấy người ở 97% số khung; chỗ đứng lệch trung vị 0.27 m; tốc độ chạy lệch 0.03 m/s |
 | Mở app trên máy giả lập, phân tích một buổi dựng sẵn có video, chụp từng màn hình | workflow | xem lần chạy mới nhất |
 | App Watch trên máy giả lập ghi một buổi ngắn, hơn một phút, bằng cảm biến giả; `tools/check-recording.py` kiểm đủ mẫu, đúng CRC, không có khoảng trống | workflow | xem lần chạy mới nhất |
 | Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy tay | chạy hết |
 | Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
 | Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |
+
+Buổi dựng sẵn chỉ có một người, nền sạch, máy đứng yên, cảm biến do máy tính sinh ra: nó cho biết các khâu nối đúng với nhau, không cho biết app đúng bao nhiêu trên sân thật.
 
 Hai dòng cuối kiểm đường ống, không phải điểm của model: người trong buổi ấy đã nằm trong tập dạy.
 
@@ -68,6 +71,7 @@ Hai dòng cuối kiểm đường ống, không phải điểm của model: ngư
 - Watch ghi 15 phút liền khi tắt màn hình có đủ 99% số mẫu không; pin tụt bao nhiêu.
 - iPhone quay hai giờ: nhiệt, dung lượng, tiếng và hình có lệch dần không; cuộc gọi đến giữa lúc quay.
 - Stop trên iPhone có tới Watch khi màn hình Watch tắt không; file có về đủ khi app iPhone đang đóng không.
+- Chỗ đứng có lệch đều không: trên video dựng, khung người của Apple kéo xuống dưới bàn chân, nên chỗ đứng lệch khoảng 0.2 m về phía máy quay. App không bù, vì chưa biết người thật có vậy không.
 - Độ đúng khi tìm người trên sân thật; độ đúng khi tìm cú, gọi tên cú bằng Apple Watch.
 - Người chơi có chịu ghi kết quả từng cú không. Không ghi thì không có câu trả lời nào về cú hỏng.
 - Mới kiểm kiểu, chưa chạy: Start khi camera đang bị chiếm, Stop khi đang khởi động, Stop khi app vừa bị đóng, nối lại buổi tập sau khi app Watch tắt.
