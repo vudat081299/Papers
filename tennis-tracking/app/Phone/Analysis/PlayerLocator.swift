@@ -184,8 +184,10 @@ final class PlayerLocator {
         }
 
         if !tracker.isLost, let lastBox {
-            let near = try people([PersonDetector.around(lastBox, in: size)])
-            if let point = tracker.update(t: now, candidates: near.map(\.point)) { return follow(near, point, now) }
+            for area in PersonDetector.around(lastBox, in: size) {
+                let near = try people([area])
+                if let point = tracker.update(t: now, candidates: near.map(\.point)) { return follow(near, point, now) }
+            }
         }
         if !tracker.isLost, lastBox != nil, now - lastFullScan < 0.1, now >= lastFullScan {
             records[now] = PositionRecord(tVideo: now, point: nil)

@@ -41,7 +41,7 @@ struct PersonDetector {
         FakeMedia.people(image.time).filter { box in regions.contains { $0.contains(CGPoint(x: box.midX, y: box.midY)) } }
     }
     static func everywhere(_ size: CGSize) -> [CGRect] { [CGRect(origin: .zero, size: size)] }
-    static func around(_ box: CGRect, in size: CGSize) -> CGRect { box.insetBy(dx: -200, dy: -200) }
+    static func around(_ box: CGRect, in size: CGSize) -> [CGRect] { [box.insetBy(dx: -200, dy: -200)] }
 }
 
 struct AudioTrackReader {

@@ -60,9 +60,15 @@ struct PersonDetector {
         return regions
     }
 
-    /// A small area around where the player was last seen; a smaller person needs a smaller area.
-    static func around(_ box: CGRect, in size: CGSize) -> CGRect {
-        let height = min(size.height, max(400, box.height * 2.2))
+    /// Two areas around where the player was last seen, to be tried in this order. Vision finds a person who fills about
+    /// a third of the picture best, and some poses only when they fill more of it.
+    static func around(_ box: CGRect, in size: CGSize) -> [CGRect] {
+        [3.2, 2.2].map { area(box, times: $0, in: size) }
+    }
+
+    /// A smaller person needs a smaller area.
+    private static func area(_ box: CGRect, times factor: CGFloat, in size: CGSize) -> CGRect {
+        let height = min(size.height, max(400, box.height * factor))
         let width = min(size.width, max(500, height * 1.25))
         let x = min(max(0, box.midX - width / 2), size.width - width)
         let y = min(max(0, box.midY - height / 2), size.height - height)
