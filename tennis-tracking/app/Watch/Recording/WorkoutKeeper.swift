@@ -13,8 +13,8 @@ final class WorkoutKeeper: NSObject {
     /// The system ended the session although nobody pressed Stop.
     var onInterruption: (() -> Void)?
 
-    var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
-    var permission: HKAuthorizationStatus { healthStore.authorizationStatus(for: .workoutType()) }
+    var isAvailable: Bool { Rehearsal.isOn || HKHealthStore.isHealthDataAvailable() }
+    var permission: HKAuthorizationStatus { Rehearsal.isOn ? .sharingAuthorized : healthStore.authorizationStatus(for: .workoutType()) }
 
     func requestPermission() async throws {
         try await healthStore.requestAuthorization(toShare: [HKObjectType.workoutType()], read: [])
@@ -24,6 +24,7 @@ final class WorkoutKeeper: NSObject {
     func start(resuming: Bool) async throws {
         isStopping = false
         hasFailed = false
+        if Rehearsal.isOn { return }
         if resuming, let orphan = await orphan() {
             adopt(orphan)
             // The documentation does not say that it is running at once.
