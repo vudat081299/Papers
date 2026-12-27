@@ -239,6 +239,17 @@ window.HUB = {
       course: 'llm-foundations/course.js'
     },
     {
+      section: 'data-science-ai',
+      href: 'pages/tennis-tracking.html',
+      key: '8',
+      kind: 'Build guide',
+      title: 'Tennis Tracking',
+      hint: 'App cho Watch, iPhone',
+      desc: 'Bản BA để làm app theo dõi tennis bằng Apple Watch và iPhone: câu hỏi cần trả lời, dữ liệu, thuật toán từng khâu, các bước làm.',
+      tags: ['Apple Watch', 'Computer Vision', 'Logistic Regression'],
+      keywords: 'quần vợt thể thao sport business analysis phân tích nghiệp vụ cảm biến IMU camera homography Kalman 1D CNN Core ML Vision EDA đồng bộ thời gian clock sync'
+    },
+    {
       section: 'science',
       href: 'pages/chemistry.html',
       key: 'c',
