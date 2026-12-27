@@ -450,7 +450,7 @@
         {
          "type": "callout", "kind": "note", "title": "Sách 2003 → nay",
          "blocks": [
-          "Bốn nguyên tố cuối (số 113, 115, 117, 118) được công nhận cuối năm 2015 và đặt tên năm 2016, lấp kín bảy hàng đầu của bảng tuần hoàn. Xem thêm về bảng tuần hoàn và liên kết hoá học ở trang [Chemistry](https://vudat081299.github.io/pages/chemistry.html)."
+          "Bốn nguyên tố cuối (số 113, 115, 117, 118) được công nhận cuối năm 2015 và đặt tên năm 2016, lấp kín bảy hàng đầu của bảng tuần hoàn. Xem thêm về bảng tuần hoàn và liên kết hoá học ở trang [Chemistry](chemistry.html)."
          ]
         },
         "Phải tới năm 1953 mới có người đọc ra tuổi thật của Trái Đất (mục [3.3](#c10)).",
@@ -1880,7 +1880,7 @@
         {
          "type": "ul",
          "items": [
-          "Nguyên tử và liên kết: trang [Chemistry](https://vudat081299.github.io/pages/chemistry.html)",
+          "Nguyên tử và liên kết: trang [Chemistry](chemistry.html)",
           "Không-thời gian: trang [Relativity](relativity.html)",
           "Cách đọc con số: trang [{en|How to Lie with Statistics}](how-to-lie-with-statistics.html)",
           "Vì sao khoa học tự sửa được: mục Carl Sagan của trang [{en|Books in Brief}](books-in-brief.html#sagan)"

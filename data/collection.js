@@ -233,6 +233,17 @@ window.HUB = {
     },
     {
       section: 'science',
+      href: 'pages/chemistry.html',
+      key: 'c',
+      kind: 'Course',
+      title: 'Chemistry',
+      hint: 'Nguyên tử tới hữu cơ',
+      desc: 'Hoá đại cương và nhập môn hữu cơ, xoay quanh hai câu hỏi: electron đang ở đâu, năng lượng đi về đâu. Có hình tương tác, bảng tra và lộ trình 12 tuần.',
+      tags: ['Bonding', 'Equilibrium', 'Organic'],
+      keywords: 'hoá học hoá đại cương hữu cơ nguyên tử orbital bảng tuần hoàn liên kết VSEPR mol cân bằng Haber enthalpy entropy Gibbs động học acid base pH chuẩn độ oxi hoá khử pin điện hoá SN1 SN2 polymer sinh hoá hạt nhân phổ'
+    },
+    {
+      section: 'science',
       href: 'pages/relativity.html',
       key: 'z',
       kind: 'Guide',
