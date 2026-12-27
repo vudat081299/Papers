@@ -16,7 +16,11 @@ final class MotionSensor: @unchecked Sendable {
     private let lock = NSLock()
     private var failure: Error?
 
-    var isAvailable: Bool { manager.isDeviceMotionAvailable }
+    #if targetEnvironment(simulator)
+    private var pretend: DispatchSourceTimer?
+    #endif
+
+    var isAvailable: Bool { Rehearsal.isOn || manager.isDeviceMotionAvailable }
     var lastError: Error? { lock.withLock { failure } }
 
     /// Time of the newest sample, on the clock of the samples.
@@ -24,6 +28,9 @@ final class MotionSensor: @unchecked Sendable {
 
     func start(into buffer: SampleBuffer) {
         lock.withLock { failure = nil }
+        #if targetEnvironment(simulator)
+        if Rehearsal.isOn { return pretendMotion(into: buffer) }
+        #endif
         manager.deviceMotionUpdateInterval = 1 / TennisConfig.sampleRate
         manager.startDeviceMotionUpdates(to: queue) { [weak self] motion, error in
             guard let motion else {
@@ -49,8 +56,34 @@ final class MotionSensor: @unchecked Sendable {
     /// Returns once every sample already delivered is in the buffer.
     func stop() async {
         manager.stopDeviceMotionUpdates()
+        #if targetEnvironment(simulator)
+        pretend?.cancel()
+        pretend = nil
+        #endif
         await withCheckedContinuation { continuation in
             queue.addBarrierBlock { continuation.resume() }
         }
     }
+
+    #if targetEnvironment(simulator)
+    /// A swing every four seconds. Each tick hands over every sample due by then, so a late tick leaves no gap.
+    private func pretendMotion(into buffer: SampleBuffer) {
+        let first = ProcessInfo.processInfo.systemUptime
+        var sent = 0
+        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "tennis.pretend"))
+        timer.schedule(deadline: .now(), repeating: .milliseconds(50))
+        timer.setEventHandler {
+            let due = Int((ProcessInfo.processInfo.systemUptime - first) * TennisConfig.sampleRate)
+            while sent <= due {
+                let t = Double(sent) / TennisConfig.sampleRate
+                let swing = Float(exp(-pow((t.truncatingRemainder(dividingBy: 4) - 2) / 0.12, 2)))
+                buffer.append(t: first + t, acc: Vec3(x: 3 * swing, y: 0, z: 0), gyro: Vec3(x: 0, y: 2 * swing, z: 18 * swing),
+                              gravity: Vec3(x: 0, y: 0, z: -1), quaternion: (0, 0, 0, 1))
+                sent += 1
+            }
+        }
+        pretend = timer
+        timer.resume()
+    }
+    #endif
 }
