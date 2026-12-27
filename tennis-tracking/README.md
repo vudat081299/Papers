@@ -11,7 +11,10 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 | `analysis/` | đọc phiên, EDA, báo cáo, dạy model, xuất Core ML (Python) |
 | `fixtures/` | đáp án chung; Swift và Python phải ra cùng số |
 | `docs/SPEC.md` | định dạng file, hằng số, thuật toán, API |
-| `docs/REPORT.md` | đã làm gì, đã kiểm gì, chưa kiểm gì |
+| `docs/REPORT.md` | điểm của model, đã kiểm gì, chưa kiểm gì |
+| `tools/` | `check.sh` chạy mọi phép kiểm; `check-contract.py` so hằng số Swift và Python |
+
+Luật riêng: `CLAUDE.md`. Việc dở: `HANDOFF.md`. Luật chung của repo: `../CLAUDE.md`.
 
 ## Cài app
 
@@ -38,7 +41,7 @@ Trong Xcode:
 3. Cắm iPhone, chọn scheme TennisTracking, bấm Run. App Watch cài kèm; nếu chưa thấy, mở app Watch trên iPhone và bấm Install.
 4. iPhone báo chưa tin nhà phát triển: Cài đặt → Cài đặt chung → Quản lý VPN & Thiết bị, chọn tên bạn rồi Tin cậy.
 
-App đã build bằng Xcode và chạy trên máy giả lập; **chưa ai chạy nó trên iPhone, Watch thật**. Buổi đầu hãy coi là buổi thử, theo mục Việc của bạn trong `docs/REPORT.md`.
+App đã build bằng Xcode và chạy trên máy giả lập; **chưa ai chạy nó trên iPhone, Watch thật**. Buổi đầu hãy coi là buổi thử, theo mục CHỜ CHỦ TRANG trong `HANDOFF.md`.
 
 ## Một buổi tập
 
@@ -49,11 +52,17 @@ App đã build bằng Xcode và chạy trên máy giả lập; **chưa ai chạy
 5. Mở app Watch cạnh iPhone tới khi báo “đã nhận đủ”.
 6. Trên iPhone: chỉ ra mình trong hình, rồi ghi kết quả từng cú thuận tay, mỗi cú một chạm.
 
-## Phân tích trên máy tính
+App trả lời câu hỏi, kèm số cú; chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú, để không kết luận sai do xem lại nhiều lần.
 
-Xem `analysis/README.md`. Hai model loại cú có sẵn ở `app/Phone/Resources/`: `StrokeClassifier` cho tay cầm vợt, `StrokeClassifierOtherWrist` cho tay kia; điểm và giới hạn ở `docs/REPORT.md`. Muốn dạy lại, hoặc dạy thêm bằng cú của bạn: thay file ấy, chạy lệnh `reference`, rồi `xcodegen`. Bỏ file ấy đi, app vẫn tìm ra từng cú nhưng ghi “chưa rõ loại”.
+Máy đoán sai thì sửa được: đặt giờ khớp bằng tay, đổi tay cầm vợt của một buổi, chỉ lại người chơi, sửa loại cú, thêm hoặc bỏ cú. Cú model không chắc được ghi “chưa rõ loại” để bạn tự gán; nhãn ấy dùng để dạy thêm được.
 
-Model dạy từ [Silent Impact](https://github.com/jyp0802/Silent-Impact) (Park và cộng sự, UIST 2024), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tín hiệu đã được cắt đoạn, đổi đơn vị và lấy mẫu lại.
+Mọi việc chạy trên máy của bạn, không cần mạng, không gửi video đi đâu.
+
+## Phân tích trên máy tính, model
+
+Chạy phân tích, dạy lại model: `analysis/README.md`. Hai model loại cú có sẵn ở `app/Phone/Resources/`: `StrokeClassifier` cho tay cầm vợt, `StrokeClassifierOtherWrist` cho tay kia; điểm và giới hạn ở `docs/REPORT.md`. Bỏ hai file ấy đi, app vẫn tìm ra từng cú nhưng ghi “chưa rõ loại”.
+
+Model dạy từ [Silent Impact](https://github.com/jyp0802/Silent-Impact) (Park và cộng sự, UIST 2024, [doi 10.1145/3654777.3676403](https://doi.org/10.1145/3654777.3676403)), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Tín hiệu đã được cắt đoạn, đổi đơn vị và lấy mẫu lại; dữ liệu gốc không nằm trong repo.
 
 ## Kiểm
 
@@ -61,4 +70,4 @@ Model dạy từ [Silent Impact](https://github.com/jyp0802/Silent-Impact) (Park
 bash tennis-tracking/tools/check.sh
 ```
 
-Mỗi lần đẩy lên `main`, máy Mac của GitHub build hai app bằng Xcode, chạy test, cho app phân tích một buổi dựng sẵn có video, mở từng màn hình rồi chụp lại (`.github/workflows/tennis-tracking.yml`).
+Mỗi lần thư mục này đổi trên `main`, máy Mac của GitHub build hai app bằng Xcode, chạy test, cho app phân tích một buổi dựng sẵn có video, mở từng màn hình rồi chụp lại (`.github/workflows/tennis-tracking.yml`).

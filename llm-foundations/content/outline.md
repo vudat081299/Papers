@@ -4,7 +4,7 @@ Mục tiêu, thứ tự chương, ký hiệu chung. Đổi thứ tự, slug, tê
 
 ## 1. Người học & năng lực đầu ra
 
-**Người học chính:** học sinh THCS/THPT (biết cộng trừ nhân chia, số âm, phần trăm, đồ thị hàm số đơn giản; chưa cần biết đạo hàm hay ma trận). **Người học phụ:** kỹ sư/chuyên gia muốn ôn lại và triển khai — đọc tầng L3.
+Người học chính: học sinh THCS/THPT. Người học phụ: kỹ sư muốn ôn lại và triển khai. Mỗi lớp của chương viết cho ai: `../CLAUDE.md`, mục Người đọc.
 
 **Sau khoá học, người học làm được (quan sát được):**
 1. Tính tay output của một neuron và giải thích vì sao cần activation phi tuyến (ví dụ XOR).

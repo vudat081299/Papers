@@ -1,16 +1,6 @@
-# Báo cáo: đã làm gì, tin được tới đâu
+# Báo cáo: tin được tới đâu
 
-## Kết quả
-
-| Đầu ra | Ở đâu | Trạng thái |
-|---|---|---|
-| Trang web: tư duy, 14 hình tương tác, EDA | [Tennis Tracking](https://vudat081299.github.io/Papers/pages/tennis-tracking.html) | chạy, đã kiểm trên trình duyệt |
-| App iPhone (P1–P19) | `app/Phone/` | viết xong, **chưa build bằng Xcode, chưa chạy trên máy thật** |
-| App Watch (W1–W6) | `app/Watch/` | như trên |
-| Lõi tính toán Swift | `app/TennisCore/` | chạy, test đạt trên Linux |
-| Phân tích, EDA, báo cáo BQ1–BQ8, dạy model, xuất Core ML | `analysis/` | chạy từ đầu tới cuối |
-| Model loại cú | `app/Phone/Resources/StrokeClassifier.mlpackage`, 208 KB | dạy trên cú thật của 20 người; **chưa thử trên Apple Watch** |
-| Spec, đáp án chung | `docs/SPEC.md`, `fixtures/` | xong |
+Điểm của hai model, đã kiểm gì, chưa kiểm gì. Việc còn phải làm: `../HANDOFF.md`.
 
 ## Model loại cú tốt tới đâu
 
@@ -52,56 +42,23 @@ Tìm ra 88% số cú (khoảng 80–93%); 90% thứ app báo là cú thật. Kh�
 
 Cú nào model không chắc, app ghi “chưa rõ loại” và bạn tự gán. Những nhãn ấy dạy thêm được cho model.
 
-## Hệ thống chạy thế nào
-
-1. Watch ghi chuyển động cổ tay 100 lần mỗi giây, lưu từng đoạn 60 giây, gửi sang iPhone. Chỉ cho xoá khi iPhone báo đã nhận đủ.
-2. iPhone quay video, ghi giờ của từng khung hình.
-3. Sau buổi: khớp giờ hai máy bằng tiếng vỗ tay, tìm đỉnh vung, gọi tên cú, tìm chỗ đứng trên sân.
-4. Bạn xem lại từng cú, bấm Vào, Lưới, Ngoài hoặc Không rõ.
-5. App trả lời câu hỏi, kèm số cú. Chưa đủ dữ liệu thì nói “chưa rõ”. Câu “tôi hỏng khi nào” chỉ tính ở mốc 240, 480, 960 cú, để không kết luận sai do xem lại nhiều lần.
-
-Khi máy đoán sai thì sửa được: đặt giờ khớp bằng tay, đổi tay cầm vợt của một buổi, chỉ lại người chơi, sửa loại cú, thêm hoặc bỏ cú.
-
-Mọi việc chạy trên máy của bạn, không cần mạng, không gửi video đi đâu.
-
 ## Đã kiểm
 
-| Kiểm gì | Kết quả |
-|---|---|
-| Python: test tự động | 157 đạt, 1 bỏ qua (so Core ML với PyTorch, cần macOS) |
-| Lõi Swift: test trên Linux | 76 đạt |
-| Phần không có giao diện của app iPhone: test trên Linux, phần camera và WatchConnectivity là bản giả | 27 đạt |
-| Swift và Python viết riêng theo cùng spec, cùng ra đáp án trong `fixtures/` | khớp cả 10 file |
-| Hằng số hai bên | 68 cái khớp |
-| Hai app: kiểm kiểu toàn bộ file, thư viện Apple thay bằng bản khai báo giả | không còn lỗi |
-| Sinh project Xcode từ `project.yml` | được, đủ 99 file Swift và model, app Watch nằm trong app iPhone |
-| Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy hết |
-| Trang web: 1280 và 390, sáng và tối, bấm mọi nút; số trong hình tính lại bằng `pages/tools/verify-tennis-tracking.py` | sạch |
-| Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
-| Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | còn 15 và 5 / 158, đúng như mong đợi |
+“Workflow” là `.github/workflows/tennis-tracking.yml`, chạy trên máy Mac của GitHub; `check.sh` là `tennis-tracking/tools/check.sh`.
 
-Hai dòng cuối của bảng kiểm đường ống, không phải điểm của model: người trong buổi ấy đã nằm trong tập dạy.
+| Kiểm gì | Chạy ở đâu | Kết quả |
+|---|---|---|
+| Hằng số Swift và Python cùng giá trị | `check.sh` | khớp |
+| Test Python | `check.sh`, workflow | đạt; so Core ML với PyTorch chỉ chạy trên macOS, tức ở workflow |
+| Test `TennisCore`; Swift và Python viết riêng theo cùng spec, cùng ra đáp án trong `fixtures/` | `check.sh` trên máy có Swift, workflow | đạt |
+| Test app iPhone, thư viện Apple là bản giả | `check.sh` trên Linux có Swift | đạt; không có nghĩa là chạy đúng trên máy thật |
+| Sinh project, build hai app bằng Xcode, test app iPhone trên máy giả lập | workflow | đạt |
+| Mở app trên máy giả lập, phân tích một buổi dựng sẵn có video, chụp từng màn hình | workflow | xem lần chạy mới nhất |
+| Cả chuỗi Python: dựng phiên → phân tích → báo cáo → EDA → dạy → xuất Core ML | chạy tay | chạy hết |
+| Một buổi thật của Silent Impact, đổi sang đúng định dạng file của Watch, đồng hồ xoay lệch, chạy qua `analyse` | chạy tay | gọi đúng 157 / 158 cú; bản lật sang tay trái 154 / 158 |
+| Như trên nhưng cố tình khai nhầm tay, hoặc sai dấu gia tốc | chạy tay | còn 15 và 5 / 158, đúng như mong đợi |
 
-## Lỗi tìm ra khi soi lại, đã sửa
-
-Ba lượt soi độc lập: thống kê, hai app, và phần dạy model. Những lỗi đáng kể nhất:
-
-| Lỗi | Hậu quả nếu để vậy |
-|---|---|
-| Thử nghiệm cũ / mới bỏ sót cú người chơi tự thêm | có thể đảo ngược kết luận |
-| Một nhóm hỏng 100% mà vẫn ghi “chưa thấy khác biệt” | bỏ lỡ khác biệt rõ nhất |
-| Luật “buổi khác thường” quá dễ | đánh đều vẫn bị báo khoảng 30% số buổi; luật mới 2–4% (mô phỏng) |
-| Ghép nhầm hai lần vỗ tay | giờ lệch hàng chục phút mà không báo |
-| Xem kết quả thử nghiệm khi chưa xong | dễ thấy “có tác dụng” do may rủi |
-| Chạm 8 điểm vạch sân dồn về phía xa | vị trí lệch hàng mét; app nay bắt buộc 2 điểm trên vạch gần máy |
-| Một dòng khiến app iPhone không build được | không cài được app |
-| Ghép video khi iPhone còn đang quay; dọn nhầm bản đang ghi trên Watch | mất bản ghi |
-| Dạy bằng gia tốc bỏ trọng lực, trong khi dữ liệu còn cả trọng lực | điểm vẫn đẹp, ra Apple Watch thì gọi sai |
-| Gia tốc của Apple Watch ngược dấu với bộ dữ liệu | cú thuận bị gọi thành cú trái |
-| Người thuận trái chưa được lật gương trong app | như trên |
-| Cách chấm đầu tiên gộp cú cắt sẵn với cú thật | giấu mất chỗ yếu ở vô lê |
-| File model trùng tên với file Swift Xcode tự sinh | app không build được khi có model |
-| Khớp giờ hỏng thì giấu luôn mọi cú | không xem được buổi ấy |
+Hai dòng cuối kiểm đường ống, không phải điểm của model: người trong buổi ấy đã nằm trong tập dạy.
 
 ## Chưa kiểm được
 
@@ -111,18 +68,9 @@ Ba lượt soi độc lập: thống kê, hai app, và phần dạy model. Nhữ
 - Stop trên iPhone có tới Watch khi màn hình Watch tắt không; file có về đủ khi app iPhone đang đóng không.
 - Độ đúng khi tìm người trên sân thật; độ đúng khi tìm cú, gọi tên cú bằng Apple Watch.
 - Người chơi có chịu ghi kết quả từng cú không. Không ghi thì không có câu trả lời nào về cú hỏng.
+- Mới kiểm kiểu, chưa chạy: Start khi camera đang bị chiếm, Stop khi đang khởi động, Stop khi app vừa bị đóng, nối lại buổi tập sau khi app Watch tắt.
 
-## Việc của bạn, theo thứ tự
+## Giới hạn đã biết
 
-1. Cài app theo mục Cài app của `README.md`.
-2. Ở nhà: Watch ghi 15 phút, tắt màn hình, gửi sang iPhone. Xem số mẫu và khoảng trống app báo.
-3. Trên sân, phép thử quyết định: đeo ở tay cầm vợt, đánh 10 cú thuận rồi 10 cú trái. **Đúng từ 18 trên 20 thì đi tiếp.** Dưới mức ấy thì dừng, gửi thư mục phiên ra máy tính xem; model chưa hợp Apple Watch.
-4. Một buổi 20 phút có quay, vỗ tay đầu, giữa, cuối. Xem chỗ đứng trên bản đồ có đúng không.
-5. Đạt thì thử thêm khoảng 8 người, ít nhất 2 người thuận trái. Sửa nhãn cú gọi sai, nhất là vô-lê và cú cắt, rồi dạy thêm theo `analysis/README.md`.
-6. Ghi kết quả từng cú thuận tay. Câu “tôi hỏng khi nào” cần 240 cú dùng được. Trừ cú không rõ kết quả, không rõ chỗ đứng, thực tế phải ghi chừng 600 cú. Buổi nào ghi chưa tới 80% số cú thì không được tính.
-
-## Nguồn dữ liệu
-
-- Số và hình trên trang: Silent Impact (CC BY 4.0), CalTennis (CC BY-NC 4.0), ML4SCS, đã đo khi làm trang.
-- Model: Silent Impact, Park và cộng sự, UIST 2024, [doi 10.1145/3654777.3676403](https://doi.org/10.1145/3654777.3676403), CC BY 4.0. Tín hiệu đã được cắt đoạn, đổi đơn vị, lấy mẫu lại. App ghi nguồn này ở màn Cài đặt.
-- Trong thư mục này không có dữ liệu của họ, chỉ có model.
+- Mỗi máy nghe được một cụm vỗ tay, nhưng là hai lần vỗ khác nhau, cùng nhịp: giờ lệch đúng bằng khoảng cách hai lần vỗ. Phiên được ghi `unverified`, câu trả lời có cảnh báo, nhưng máy không tự phát hiện được.
+- Cú bóng gần vạch cuối sân bên kia chỉ lệch khoảng 1 pixel, nên app không tự phân biệt trong hay ngoài; người chơi phải bấm.

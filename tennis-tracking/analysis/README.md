@@ -77,7 +77,7 @@ python -m tennis_tracking train-other-wrist --silent-impact Classification_Passi
 python -m tennis_tracking export --model out/other/model.pt --out ../app/Phone/Resources/StrokeClassifierOtherWrist.mlpackage
 ```
 
-Xong thì chạy `reference` với cả hai `model.pt`, để test trong app biết đáp án mới.
+Xong thì chạy `reference` với cả hai `model.pt`, để test trong app biết đáp án mới, rồi chạy `xcodegen` trong `../app/`.
 
 - Bước dạy mất khoảng 5 phút trên máy 4 nhân, không cần card đồ hoạ.
 - File `.pkl` có thể chứa code. Bộ đọc ở đây chỉ dựng mảng số, gặp thứ khác thì từ chối.
@@ -130,4 +130,4 @@ python -m tennis_tracking dataset --csv data/*.csv --mapping my-mapping.json --o
 python -m pytest
 ```
 
-Đổi thuật toán: chạy `fixtures`, rồi chạy test cả Python lẫn Swift.
+Kiểm cả hằng số và test Swift: `bash tennis-tracking/tools/check.sh` từ gốc repo.
