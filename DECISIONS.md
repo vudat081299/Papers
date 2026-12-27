@@ -43,3 +43,11 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Mất**: lỗi chỉ thấy khi chạy (tràn ngang, lỗi console) phụ thuộc vào việc có nhớ chạy `check.cjs`; commit ngoài Claude Code không qua hook;
   lỗi đã nằm trên `origin/main` không ai nhắc cho tới khi chạy lint không cờ.
 - **Xem lại khi**: lỗi hiển thị lọt lên trang nhiều lần.
+
+## 6. Hidden Curriculum dạy tư duy, không dạy luật
+
+- **Chọn**: mỗi mục là một nguyên lý kèm cơ chế, bằng chứng, giới hạn, nhãn độ tin và dòng “Usually learned after”.
+- **Phương án khác**: danh sách luật, điều cấm, thủ tục; bài kể chuyện.
+- **Được**: dùng lại được ở nhiều tình huống; không cũ theo từng nghị định.
+- **Mất**: người cần thủ tục cụ thể phải tra chỗ khác; điều hiển nhiên không có trên trang.
+- **Xem lại khi**: một quy định trái trực giác mà làm sai thì mất lớn; khi ấy viết thành một câu việc cần làm.
