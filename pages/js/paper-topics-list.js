@@ -15,11 +15,13 @@ window.KIT_NEEDS = (window.KIT_NEEDS || []).concat('search', 'dropdown', 'expand
   });
 
   function list(Kit, D, root) {
-    var h = Kit.h, L = D.labels, f = {}, sort = 'rank', q = '', all = false, rows = {};
+    var h = Kit.h, L = D.labels, f = {}, sort = 'rank', q = '', all = false, rows = {}, by = {};
+    D.topics.forEach(function (t) { by[t.id] = t; });
 
     /* ---------- một đề tài ---------- */
     function out(url, text) { return h('a', { href: url, target: '_blank', rel: 'noopener' }, text); }
     function part(title, kids) { return h('div', { class: 'pt-part' }, [h('p', { class: 'k-label' }, title)].concat(kids)); }
+    function level(t) { return [L.quick, L.deep, L.reviewed][t.deep]; }
     function text(title, s) { return s ? part(title, [h('p', null, s)]) : null; }
     function links(title, items, name, note) {
       if (!items || !items.length) return null;
@@ -30,12 +32,14 @@ window.KIT_NEEDS = (window.KIT_NEEDS || []).concat('search', 'dropdown', 'expand
     function body(t) {
       var views = L.views.filter(function (v) { return t.reviews && t.reviews[v[0]]; });
       return [
-        h('div', { class: 'pt-main' }, [text(L.question, t.question), text(L.why, t.why), text(L.gap, t.gap), text(L.risk, t.risk), text(L.first, t.first)]),
-        views.length ? part(L.reviews, [h('dl', { class: 'pt-views' }, views.map(function (v) {
+        h('div', { class: 'pt-main' }, [text(L.question, t.question), text(L.why, t.why), text(L.gap, t.gap), text(L.risk, t.risk),
+          t.first ? part(L.first, [h('ol', { class: 'pt-steps' }, t.first.map(function (x) { return h('li', null, x); }))]) : null, text(L.stop, t.stop)].filter(Boolean)),
+        views.length ? part(L.reviews, [t.revised ? h('p', { class: 'pt-note' }, L.revised) : null, h('dl', { class: 'pt-views' }, views.map(function (v) {
           var r = t.reviews[v[0]];
           return h('div', null, [h('dt', null, [v[1], r.s ? h('span', { class: 'pt-score' }, r.s + '/5') : null]), h('dd', null, r.t)]);
         }))]) : null,
         text(L.evidence, t.ev),
+        t.with ? part(L.combines, [h('ul', { class: 'pt-links' }, t.with.map(function (id) { return h('li', null, h('a', { href: '#' + id }, id + ' \u00b7 ' + by[id].title)); }))]) : null,
         links(L.data, t.data, 'n', function (x) { return [x.s, x.l].filter(Boolean).join(' · '); }),
         links(L.near, t.near, 'c', function (x) { return x.r; })
       ].filter(Boolean);
@@ -50,7 +54,7 @@ window.KIT_NEEDS = (window.KIT_NEEDS || []).concat('search', 'dropdown', 'expand
             h('span', { class: 'k-details__title' }, t.title),
             h('span', { class: 'pt-meta' }, [
               h('span', { class: 'k-chip k-chip--' + TONE[t.verdict] }, L.verdicts[t.verdict]),
-              h('span', null, [t.id, t.field, t.weeks + ' ' + L.weeks, t.deep ? L.deep : L.quick].join(' · '))
+              h('span', null, [t.id, t.field, t.weeks + ' ' + L.weeks, level(t)].join(' · '))
             ])
           ])
         ]), box]);
@@ -67,7 +71,7 @@ window.KIT_NEEDS = (window.KIT_NEEDS || []).concat('search', 'dropdown', 'expand
       ['field', 'Field', fields.map(function (x) { return [x, x]; }), function (t, v) { return t.field === v; }],
       ['verdict', 'Verdict', Object.keys(L.verdicts).map(function (k) { return [k, L.verdicts[k]]; }), function (t, v) { return t.verdict === v; }],
       ['skill', 'Uses', L.skills.filter(function (s) { return D.topics.some(function (t) { return (t.skills || []).indexOf(s[0]) >= 0; }); }), function (t, v) { return (t.skills || []).indexOf(v) >= 0; }],
-      ['deep', 'Checked', [['1', L.deep], ['0', L.quick]], function (t, v) { return String(+!!t.deep) === v; }]
+      ['deep', 'Checked', [['2', L.reviewed], ['1', L.deep], ['0', L.quick]], function (t, v) { return String(t.deep) === v; }]
     ];
     /* Gõ có dấu thì so có dấu; gõ không dấu thì so không dấu. Mỗi từ phải là đầu của một từ trong đề tài. */
     function match(t) {
@@ -108,7 +112,7 @@ window.KIT_NEEDS = (window.KIT_NEEDS || []).concat('search', 'dropdown', 'expand
 
     /* ---------- địa chỉ #<id>: mở đúng đề tài, kể cả khi đang bị lọc ---------- */
     function sync() {
-      var id = location.hash.slice(1), t = D.topics.filter(function (x) { return x.id === id; })[0];
+      var id = location.hash.slice(1), t = by[id];
       if (!t) return false;
       if (!row(t).isConnected) { all = true; clear(); all = true; draw(); }
       row(t).open = true; row(t).scrollIntoView({ block: 'start' });
