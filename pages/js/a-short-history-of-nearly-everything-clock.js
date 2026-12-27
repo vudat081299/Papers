@@ -3,7 +3,7 @@
   'use strict';
   var V = Kit.viz, fig = document.getElementById('lab-clock');
   if (!fig) return;
-  var AGE = 4.54e9, DAY = 86400, EV = [4.54e9, 4.404e9, 3.48e9, 2.4e9, 5.75e8, 5.388e8, 4.7e8, 3.75e8, 2.519e8, 2.33e8, 6.6e7, 2.8e6, 3.0e5, 1.17e4, 74.7].map(function (y, i) { return { y: y, n: V.ui.text(fig, 'ev' + (i + 1)).textContent }; });   // y: số năm cách nay; tên mốc: texts ev1…ev15
+  var AGE = 4.54e9, DAY = 86400, EV = [4.54e9, 4.404e9, 3.48e9, 2.4e9, 5.75e8, 5.388e8, 4.7e8, 3.75e8, 2.519e8, 2.33e8, 6.6e7, 2.8e6, 3.15e5, 1.17e4, 74.7].map(function (y, i) { return { y: y, n: V.ui.text(fig, 'ev' + (i + 1)).textContent }; });   // y: số năm cách nay; tên mốc: texts ev1…ev15
   function sec(y) { return DAY * (1 - y / AGE); }   // giây kể từ nửa đêm đầu ngày
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function clock(t) {
@@ -24,14 +24,14 @@
     return l >= 1 ? V.fmt(l, 1) + ' giây' : l >= 0.1 ? V.fmt(l, 2) + ' giây' : V.fmt(l * 1000, 1) + ' phần nghìn giây';
   }
   V.ui(fig, { ui: [
-    V.ui.controls([V.ui.range({ label: 'Mốc thời gian', min: 0, max: EV.length - 1, step: 1, value: 5, attrs: { 'data-i': '' } })]),
+    V.ui.controls([V.ui.range({ label: 'Mốc thời gian', min: 0, max: EV.length - 1, step: 1, value: 12, attrs: { 'data-i': '' } })]),
     V.ui.readouts([['t', 'Giờ trên đồng hồ'], ['ago', 'Cách nay'], ['left', 'Còn tới nửa đêm']])
   ] });
-  var stage = fig.querySelector('[data-stage]'), alt = fig.querySelector('.k-details__body').textContent.trim(), box = stage.appendChild(Kit.h('div')), at = 5;
+  var stage = fig.querySelector('[data-stage]'), alt = fig.querySelector('.k-details__body').textContent.trim(), box = stage.appendChild(Kit.h('div')), at = 12;
   function say(k) { return V.ui.text(fig, k).textContent; }
   function out(k, s) { fig.querySelector('[data-k=' + k + ']').textContent = s; }
   var Z = [[0, DAY, 'viz-grid'], [sec(3.48e9), DAY, 'viz-2'], [sec(5.75e8), DAY, 'viz-3'], [sec(2.33e8), sec(6.6e7), 'viz-5']];
-  V.legend(stage, [1, 2, 3].map(function (i) { return { label: say('z' + i), color: Z[i][2] }; }));
+  V.legend(stage, [1, 2].map(function (i) { return { label: say('z' + i), color: Z[i][2] }; }));
   function hms(t) { return t === DAY ? '24:00' : pad(Math.floor(t / 3600)) + ':' + pad(Math.floor(t % 3600 / 60)); }
   var BANDS = [
     { y: 34, t0: 0, name: 'Cả ngày', ticks: [0, 6, 12, 18, 24].map(function (h) { return [h * 3600, h + ' giờ']; }) },
@@ -60,6 +60,7 @@
         var s = sec(o.y);
         if (s >= b.t0 && j !== at) V.el('line', { x1: b.x(s), x2: b.x(s), y1: b.y, y2: b.y + BH, stroke: 'var(--viz-card)', 'stroke-width': 1.25 }, g);
       });
+      if (k === 1) V.text(svg, (b.x(Z[3][0]) + b.x(Z[3][1])) / 2, b.y + BH / 2 + 4.5, say('dino'), { 'text-anchor': 'middle', class: 'k-t-strong', style: { fill: 'var(--viz-card)' } });   // thời khủng long, ghi thẳng lên dải
       b.ticks.forEach(function (q) {
         var x = b.x(q[0]), n = V.text(svg, 0, b.y + BH + 17, q[1], { class: 'k-t-muted k-t-halo' }), w = n.getComputedTextLength(), l = Kit.clamp(x - w / 2, 2, W - 2 - w);
         if (l < last + 8) { n.remove(); return; }

@@ -7,7 +7,7 @@ trung bình và entropy của thang chấm, và hình học n chiều (thể tí
 đường chéo, nghịch lý bốn hình tròn). Script tính lại từng số và đòi JSON có đúng chuỗi ấy.
 
 Script cũng kiểm luật trong JS của các hình: hằng số người say (n = 400, p = 0.6), quy tắc nhóm
-kiểm `(i & k)`, từ mã gửi đi và từ nhận được, công thức thể tích và lớp vỏ, bán kính hình tròn giữa.
+kiểm `(i & k)`, từ mã gửi đi và từ nhận được, công thức lớp vỏ, bán kính quả cầu giữa và các cột của nó.
 
 Giới hạn đã biết: số trong lời văn được ghim bằng cách đòi một cụm chữ có mặt; cụm lặp lại hai
 nơi thì sửa lệch một nơi vẫn xanh.
@@ -60,6 +60,7 @@ def run_walk():
     need('walk · có hướng', f'0.2n = {round(drift)} bước', drift)
     claim('walk · hệ số 0.2', abs((2 * p - 1) - 0.2) < 1e-12)
     need('walk · gấp năm', 'gấp năm lần')
+    need('walk · lời dưới hình', f'({round(drift)} so với {round(e_free)} bước)')
     claim('walk · gấp năm đúng', round(drift / e_free) == 5, f'tỉ số {drift / e_free:.2f}')
     L = 17 * math.log2(10)
     need('17 năm · log₂10', 'log₂10 ≈ 17 × 3.32 ≈ 56 năm', L)
@@ -146,6 +147,8 @@ def run_ndim():
     need('nd · V20', f'{num(ball(20), 3)} ở hai mươi chiều', ball(20))
     need('nd · vỏ 10% n=3', f'{round(100 * shell(3, .1))}% ở ba chiều')
     need('nd · vỏ 10% n=10', f'{round(100 * shell(10, .1))}% ở mười chiều')
+    need('nd · vỏ quả cam n=3', f'quả cam ba chiều thì mất {round(100 * shell(3, .1))}% thể tích')
+    need('nd · vỏ quả cam n=10', f'Ở mười chiều thì mất {round(100 * shell(10, .1))}%.')
     need('nd · vỏ 10% n=100', f'{num(100 * shell(100, .1), 3)}% ở một trăm chiều', 100 * shell(100, .1))
     need('nd · hình vỏ 1% ở 100 chiều', f'{round(100 * shell(100, .01))} phần trăm ở 100 chiều')
     need('nd · góc 3', f'{num(math.degrees(math.acos(1 / math.sqrt(3))), 1)}° ở ba chiều')
@@ -161,9 +164,9 @@ def run_ndim():
     claim('nd · hình tròn giữa', 'r = Math.SQRT2 - 1' in JS)
     claim('nd · điểm có nhãn', '[3, 0.1, ' in JS and '[10, 0.1, ' in JS and '[100, 0.01, ' in JS)
     # Luật JS.
-    claim('nd · JS thể tích', 'v[k] = v[k - 2] * 2 * Math.PI / k' in JS)
     claim('nd · JS lớp vỏ', 'return 1 - Math.pow(1 - e, n);' in JS)
-    claim('nd · JS bán kính giữa', 'Math.sqrt(n) - 1' in JS)
+    claim('nd · JS bán kính giữa', 'function middle(n) { return Math.sqrt(n) - 1; }' in JS)
+    claim('nd · JS cột của hình', 'NS = [2, 3, 4, 9, 10], HALF = 2;' in JS)
 
 
 # ── Mục 6, đầu trang ──────────────────────────────────────────────────────────

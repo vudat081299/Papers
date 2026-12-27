@@ -11,7 +11,7 @@
       V.ui.controls([V.ui.range({ label: 'Mức chắc', min: 55, max: 95, step: 10, value: 75, attrs: { 'data-conf': '' } })]),
       V.ui.btns([{ label: 'Chốt câu này', act: 'go' }]),
       Kit.h('div', { class: 'k-viz__body' }, Kit.h('p', { 'data-k': 'fb', 'aria-live': 'polite' }))],
-    ui: B.result({ cap: 'cap1', out: true })
+    ui: B.result({ cap: 'cap1', out: 'Bảng điểm theo từng mức chắc' })
   });
   var bT = B.find('[data-act=true]'), bF = B.find('[data-act=false]'), go = B.find('[data-act=go]'), input = B.find('[data-conf]');
   var idx = 0, pick = null, locked = false, log = [], rows = [];
@@ -23,8 +23,9 @@
     V.line(svg, [[50, 50], [100, 100]], { x: x, y: y, color: 'viz-ink', dash: '4 3', width: 1.5 });
     var pts = rows.filter(function (r) { return r.n; }).map(function (r) { return { x: x(r.c), y: y(100 * r.k / r.n), r: 4 + 1.6 * Math.sqrt(r.n), text: r.k + '/' + r.n }; });
     pts.forEach(function (p) { V.marker(svg, 'dot', p.x, p.y, { r: p.r, color: 'c2', halo: true }); });
+    if (!pts.length) { V.marker(svg, 'ring', x(85), y(60), { r: 6, color: 'c2' }); V.text(svg, x(85) + 4, y(60) + 23, B.say('eg'), { class: 'k-t-muted', 'text-anchor': 'middle' }); }
     /* Tên hai vùng chỉ hiện khi không đụng điểm nào. */
-    [[90, 45, 'tự tin quá mức', '(dưới đường chéo)'], [61, 90, 'tự ti', '(trên đường chéo)']].forEach(function (q) {
+    [[pts.length ? 90 : 85, pts.length ? 45 : 30, 'tự tin quá mức', '(dưới đường chéo)'], [61, 90, 'tự ti', '(trên đường chéo)']].forEach(function (q) {
       var cx = x(q[0]), cy = y(q[1]);
       if (pts.some(function (p) { return Math.abs(p.x - cx) < 85 && Math.abs(p.y - cy) < 34; })) return;
       V.text(svg, cx, cy, q[2], { class: 'k-t-strong', 'text-anchor': 'middle' }); V.text(svg, cx, cy + 15, q[3], { class: 'k-t-muted', 'text-anchor': 'middle' });

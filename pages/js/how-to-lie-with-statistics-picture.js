@@ -15,7 +15,7 @@
     draw: function (o, w) {
       var V = o.V, k = o.v.k / 10, hs = mode === 'scale' ? k : (mode === 'area' ? Math.sqrt(k) : 1), area = mode === 'scale' ? k * k : k, vol = mode === 'scale' ? k * k * k : (mode === 'area' ? Math.pow(k, 1.5) : k);
       o.out('data', '×' + F(k, 1)); o.out('h', times(hs)); o.out('a', times(area)); o.out('v', times(vol));
-      var u = Math.min(74, (w - 60) / 4.4), hu = u * 1.18, s = o.svg(w, Math.ceil(3 * hu + 66)), base = s.H - 26, gap = 34, x0 = Math.max(8, (w - (u + gap + 3 * u + 12)) / 2), rx = x0 + u + gap, tone = V.tone(s, 'c1', 'y');
+      var u = Math.min(74, (w - 60) / 4.4), hu = u * 1.18, s = o.svg(w, Math.ceil(3 * hu + 46)), base = s.H - 26, gap = 34, x0 = Math.max(8, (w - (u + gap + 3 * u + 12)) / 2), rx = x0 + u + gap, tone = V.tone(s, 'c1', 'y');
       V.el('line', { x1: 4, x2: w - 4, y1: base, y2: base, stroke: V.css('viz-axis'), 'stroke-width': 1.25 }, s);
       house(V, s, x0, base, u, hu, V.tint('viz-mute', 60));
       V.text(s, x0 + u / 2, base + 17, 'mốc', { class: 'k-t-muted', 'text-anchor': 'middle' });
@@ -32,7 +32,6 @@
         house(V, s, rx, base, u * hs, hu * hs, tone);
         V.text(s, rx + Math.max(u * hs / 2, 62), base + 17, mode === 'scale' ? 'cao ×' + F(hs, 1) + ', rộng ×' + F(hs, 1) : 'cao ×' + F(hs, 2) + ' (= √' + F(k, 1) + ')', { class: 'k-t-muted', 'text-anchor': 'middle' });
       }
-      V.text(s, 4, 16, 'mắt so diện tích: ' + times(area), { class: 'k-t-strong' });
     }
   });
   if (!lab) return;

@@ -5,8 +5,8 @@
   if (!fig) return;
   var SOLAR = 4.568e9, NMAX = 10;   // tuổi Hệ Mặt Trời (năm); số chu kỳ trên trục
   var ISO = {
-    c14: { name: 'cacbon-14', T: 5730, unit: 'mỗi chu kỳ 5,730 năm', end: 50000, zone: 'young' },
-    u238: { name: 'urani-238', T: 4.463e9, unit: 'mỗi chu kỳ 4.46 tỉ năm', end: SOLAR, zone: 'old' }
+    c14: { T: 5730, unit: 'mỗi chu kỳ 5,730 năm', end: 50000, zone: 'young' },
+    u238: { T: 4.463e9, unit: 'mỗi chu kỳ 4.46 tỉ năm', end: SOLAR, zone: 'old' }
   };
   function years(y) {
     if (y < 1e4) return V.fmt(Math.round(y / 10) * 10, 0) + ' năm';
@@ -18,7 +18,7 @@
   V.ui(fig, { ui: [
     V.ui.controls([
       ['div.k-control', ['span.k-control__label', 'Đồng hồ'], V.ui.btns([{ label: 'Cacbon-14', pressed: false, attrs: { 'data-iso': 'c14' } }, { label: 'Urani-238', pressed: true, attrs: { 'data-iso': 'u238' } }])],
-      V.ui.range({ label: 'Chất mẹ còn lại', min: 0, max: 400, step: 0.01, value: 30.62, attrs: { 'data-f': '' } })
+      V.ui.range({ label: 'Chất phóng xạ còn lại', min: 0, max: 400, step: 0.01, value: 30.62, attrs: { 'data-f': '' } })
     ]),
     V.ui.readouts([['age', 'Tuổi của mẫu'], ['n', 'Số lần chia đôi'], ['ok', 'Đo được không?']])
   ] });
@@ -31,11 +31,10 @@
     else k = age > I.end ? 'far' : age < 1e6 ? 'new' : 'ok';
     return { f: f, I: I, n: n, age: age, verdict: (k === 'ok' ? 'Được' : k === 'new' && iso === 'c14' ? 'Khó' : 'Không') + ' · ' + say(iso + '-' + k) };
   }
-  function ageLine(age, I) { return years(age) + ' · đồng hồ ' + I.name + ', ' + I.unit; }
   function draw() {
     var s = state(), I = s.I;
-    out('age', ageLine(s.age, I));
-    out('n', V.fmt(s.n, s.n < 10 ? 2 : 1) + ' · chu kỳ bán rã đã qua');
+    out('age', years(s.age));
+    out('n', V.fmt(s.n, s.n < 10 ? 2 : 1));
     out('ok', s.verdict);
     fig.querySelectorAll('[data-iso]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-iso') === iso)); });
     V.clear(stage);
@@ -62,5 +61,5 @@
   V.bind(fig.querySelector('[data-f]'), function (v) { now = v; draw(); }, { fmt: function (v) { return pct(Math.pow(10, -v / 100)); } });
   fig.querySelectorAll('[data-iso]').forEach(function (b) { b.addEventListener('click', function () { iso = b.getAttribute('data-iso'); draw(); }); });
   V.onResize(stage, draw);
-  V.hold(fig.querySelector('.k-readouts'), { age: ageLine(9.999e8, ISO.u238), ok: 'Không · ' + say('u238-far') });
+  V.hold(fig.querySelector('.k-readouts'), { age: years(9.999e8), ok: 'Không · ' + say('u238-far') });
 });

@@ -10,12 +10,12 @@ window.BRIEF = function (Kit, id) {
   };
   B.find = function (sel) { return fig.querySelector(sel); };
   B.put = function (key, text) { fig.querySelector('[data-k=' + key + ']').textContent = text; };
-  /** Kết quả chính (nhãn dài nên cho xuống dòng), câu giải nghĩa, bảng tính từng dòng. */
+  /** Kết quả chính (nhãn dài nên cho xuống dòng), câu giải nghĩa, bảng tính từng dòng. out: true hay tên của khối gập chứa bảng ấy. */
   B.result = function (o) {
     o = o || {};
-    var cap = Kit.h('dt', { style: 'white-space: normal' }, B.say(o.cap || 'cap'));
+    var out = o.out ? Kit.h('pre', { 'data-k': 'out', style: 'white-space: pre-wrap' }) : null, cap = Kit.h('dt', { style: 'white-space: normal' }, B.say(o.cap || 'cap'));
     return [Kit.h('dl', { class: 'k-readouts' }, Kit.h('div', null, [cap, Kit.h('dd', { 'data-k': 'big', style: 'font-size: var(--fs-lg)' }, '—')])),
-      Kit.h('div', { class: 'k-viz__body' }, [Kit.h('p', { 'data-k': 'sub', 'aria-live': 'polite' }), o.run ? Kit.h('p', { 'data-k': 'run', 'aria-live': 'polite' }) : null, o.out ? Kit.h('pre', { 'data-k': 'out', style: 'white-space: pre-wrap' }) : null].filter(Boolean))];
+      Kit.h('div', { class: 'k-viz__body' }, [Kit.h('p', { 'data-k': 'sub', 'aria-live': 'polite' }), o.out ? Kit.h('details', { class: 'k-details' }, [Kit.h('summary', null, o.out === true ? 'Phép tính' : o.out), Kit.h('div', { class: 'k-details__body' }, out)]) : null].filter(Boolean))];
   };
   /** Giữ chỗ theo những câu dài nhất mà ô ấy có thể hiện. */
   B.hold = function (key, list) {

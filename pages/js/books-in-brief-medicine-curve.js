@@ -15,7 +15,7 @@
     V.text(svg, 4, 13, 'Sức khoẻ', { class: 'k-t-muted' });
     V.text(svg, f.x1, H - 6, 'Chi tiêu y tế →', { class: 'k-t-muted', 'text-anchor': 'end' });
     function two(px, py, a, b, c, anchor) { [a, b].forEach(function (s, i) { V.text(svg, px, py + i * 17, s, { class: 'k-t-strong', style: 'fill: ' + V.textColor(c), 'text-anchor': anchor }); }); }
-    two(x(.2), y(.3), 'Phần đầu: thêm ít,', 'sức khoẻ tăng nhiều', 'c1', 'start');
-    two(x(.72), y(.62), 'Phần biên: RAND, Oregon', 'thêm nhiều, tăng ít', 'c2', 'middle');
+    two(x(.2), y(.3), 'Lúc đầu: chi thêm ít,', 'khoẻ lên nhiều', 'c1', 'start');
+    two(x(.72), y(.62), 'Về sau: chi thêm nhiều,', 'khoẻ thêm ít', 'c2', 'middle');
   });
 });

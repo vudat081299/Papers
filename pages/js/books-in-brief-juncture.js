@@ -25,7 +25,7 @@
     if (!S) return;
     var a = S.a, end = Math.round(a[T]), svg = V.svg(box, { w: W, h: 280, label: B.say('aria', { a0: a[0], b0: 100 - a[0], a: end, b: 100 - end }), minFont: true });
     var f = V.frame(svg, { m: { l: 34, r: 52, t: 48, b: 42 } }), x = V.linear([0, T], [f.x0, f.x1]), y = V.linear([0, 100], [f.y0, f.y1]);
-    V.text(svg, 0, 13, 'quyền lực trải rộng tới đâu · 0–100', { class: 'k-t-muted' });
+    V.text(svg, 0, 13, 'quyền lực chia cho nhiều người tới đâu', { class: 'k-t-muted' });
     if (S.amp > 1) { V.region(svg, [J, J + 1], { x: x, frame: f, color: 'c2', opacity: .16 }); V.text(svg, x(J + .5), f.y1 - 9, 'bước ngoặt', { class: 'k-t-muted', 'text-anchor': 'middle' }); }
     V.axes(svg, { x: x, y: y, frame: f, xTicks: [0, 4, 8, 12, 16], yTicks: [0, 50, 100], xLabel: 'thế hệ' });
     V.refLine(svg, 50, { y: y, frame: f, color: 'viz-axis' });

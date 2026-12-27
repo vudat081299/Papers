@@ -22,6 +22,6 @@
   }
   stage.appendChild(Kit.h('div', { class: 'k-viz__panels', style: '--k-panel-min: 140px' }, [
     panel('Rừng tự nhiên', WILD, BUSH, 'l0', 'l1', []),
-    panel('Rừng tính toán', GRID, [], 'r0', 'r1', ['Vòng 1: lãi lớn', '2–3 thế hệ: mất 20–30%'])
+    panel('Rừng tính toán', GRID, [], 'r0', 'r1', ['Vòng 1: lãi lớn', '2–3 thế hệ sau: mất 20–30% gỗ'])
   ]));
 });

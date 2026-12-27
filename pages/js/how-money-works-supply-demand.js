@@ -25,6 +25,11 @@
     V.text(svg, x(o2 + top / k), y(top) - 9, S('supply-high'), { 'text-anchor': 'middle', class: 'k-t-strong' });
     V.vector(svg, x(o1 + .45 / k), y(.45), x(o2 + .45 / k), y(.45), { from: 6, to: 6, color: 'viz-ink' });
     V.text(svg, x((o1 + o2) / 2 + .2), f.y0 + 18, S('shift'), { 'text-anchor': 'middle', class: 'k-t-muted' });
+    // Màn hẹp: nhãn ① hai dòng nằm trên vạch ngang bên trái, nhãn ② hai dòng bên phải, để không đè đường nào.
+    [[e1, 'n1'], [e2, 'n2']].forEach(function (p, i) {
+      var lines = narrow ? S(p[1]).split(/(?<=,) /) : [S(p[1])], left = narrow && !i;
+      lines.forEach(function (t, j) { V.text(svg, left ? f.x0 + 5 : x(p[0][0]) + (narrow ? 20 : 34), y(p[0][1]) + (left ? -21 : narrow ? -6 : 2) + 15 * j, t, { class: 'k-t-strong' }); });
+    });
     V.chip(svg, x(e1[0]), y(e1[1]), '1', { color: 'viz-4', solid: true });
     V.chip(svg, x(e2[0]), y(e2[1]), '2', { color: 'c2', solid: true });
   });

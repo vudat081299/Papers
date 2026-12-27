@@ -1,5 +1,5 @@
 /* Mô hình 5 — biểu đồ Gee-Whiz: cùng doanh thu 200 → 220, đổi đáy trục dọc và bề rộng khung.
-   Hình gợi ra = (220 − đáy) / (200 − đáy) − 1; hệ số nói dối = mức ấy chia cho 10%; góc dốc đo trên đúng hình đang vẽ. */
+   Hình gợi ra = (220 − đáy) / (200 − đáy) − 1; hệ số nói dối = mức ấy chia cho 10%. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var F = window.LIE_FMT, D = [200, 202, 201, 204, 206, 205, 209, 211, 212, 215, 217, 220], TOP = 225;
@@ -9,7 +9,7 @@
   }
   window.LIE_LAB(Kit, 'lab-gee', {
     ranges: [['b', 'Trục dọc bắt đầu từ', 0, 195, 5, 180, function (v) { return F(v); }], ['w', 'Độ rộng khung', 30, 100, 5, 100, function (v) { return F(v) + '%'; }]],
-    reads: [['fact', 'Tăng thật', '+10%'], ['see', 'Hình gợi ra', '', 1], ['lie', 'Hệ số nói dối'], ['ang', 'Góc dốc']],
+    reads: [['fact', 'Tăng thật', '+10%'], ['see', 'Hình gợi ra', '', 1], ['lie', 'Hệ số nói dối']],
     draw: function (k, w) {
       var V = k.V, b = k.v.b, s = k.svg(w, 280), f = V.frame(s, { m: { t: 14, r: 14, b: 42, l: 46 } }), ticks = [], st = step(TOP - b);
       f.w *= k.v.w / 100; f.x1 = f.x0 + f.w;
@@ -23,7 +23,6 @@
       V.marker(s, 'dot', x(11), y(D[11]), { r: 5.5, color: 'c2', halo: true });
       var see = (D[11] - b) / (D[0] - b) - 1, lie = see / 0.10;
       k.out('see', '+' + F(see * 100) + '%'); k.out('lie', F(lie, lie < 10 ? 1 : 0));
-      k.out('ang', F(Math.atan2(y(D[0]) - y(D[11]), x(11) - x(0)) * 180 / Math.PI, 1) + '°');
     }
   });
 });

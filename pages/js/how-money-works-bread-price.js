@@ -1,4 +1,4 @@
-/* Giá một ổ bánh mì ở Đức trên thang log: 163 mark (1922) và 200 tỷ mark (11/1923), cạnh hai mệnh giá. */
+/* Giá một ổ bánh mì ở Đức trên thang log: 163 mark (1922) và 200 tỷ mark (11/1923), cạnh mệnh giá tờ 100,000 mark. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, fig = document.getElementById('viz-bread-price');
@@ -10,7 +10,7 @@
     var f = V.frame(svg, { m: { l: 66, r: 20, t: 34, b: 34 } }), x = V.linear([0, 1], [f.x0 + 10, f.x1 - 24]), y = V.log([20, 1e12], [f.y0, f.y1]);
     V.axes(svg, { x: null, y: y, frame: f, yTicks: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function (e) { return Math.pow(10, e); }), fmtY: function (v) { var e = Math.round(Math.log10(v)); return e % 2 ? '' : S('t' + e); } });
     V.el('line', { x1: f.x0, x2: f.x1, y1: f.y0, y2: f.y0, stroke: V.css('viz-axis') }, svg);
-    [[1e4, 'note-10k'], [1e5, 'note-100k']].forEach(function (n) {
+    [[1e5, 'note-100k']].forEach(function (n) {
       V.refLine(svg, n[0], { y: y, frame: f, color: 'viz-ink' });
       V.text(svg, f.x1, y(n[0]) - 6, S(n[1]), { 'text-anchor': 'end', class: 'k-t-muted' });
     });

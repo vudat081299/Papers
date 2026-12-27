@@ -17,8 +17,8 @@
   function draw() {
     V.clear(box);
     var s = V.svg(box, { w: V.innerW(box, 256, 900), h: 290, minFont: true, label: V.ui.text(fig, 'label').textContent });
-    var f = V.frame(s, { m: { t: 12, r: 14, b: 40, l: 40 } }), x = V.linear([0, WALK.n], [f.x0, f.x1]), y = V.linear([-50, 120], [f.y0, f.y1]);
-    V.axes(s, { x: x, y: y, frame: f, xTicks: [0, 100, 200, 300, 400], yTicks: [-50, 0, 50, 100], xLabel: 'bước' });
+    var f = V.frame(s, { m: { t: 12, r: 14, b: 40, l: 54 } }), x = V.linear([0, WALK.n], [f.x0, f.x1]), y = V.linear([-50, 120], [f.y0, f.y1]);
+    V.axes(s, { x: x, y: y, frame: f, xTicks: [0, 100, 200, 300, 400], yTicks: [-50, 0, 50, 100], xLabel: 'bước', yLabel: 'cách vạch xuất phát' });
     V.el('line', { x1: f.x0, x2: f.x1, y1: y(0), y2: y(0), stroke: V.css('viz-ink'), 'stroke-width': 1.25 }, s);
     paths.forEach(function (k) { V.el('path', { d: V.path(k.pts, x, y), fill: 'none', stroke: V.css(k.dir ? 'c1' : 'viz-mute'), 'stroke-width': 1.4, 'stroke-opacity': .75, 'stroke-linejoin': 'round' }, s); });
   }

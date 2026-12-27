@@ -5,7 +5,7 @@
   function per(p) { var v = p * 10000; return F(v, v < 1 ? 2 : (v < 10 ? 1 : 0)); }
   function dot(x, y, r) { return 'M' + (x - r).toFixed(1) + ' ' + y.toFixed(1) + 'a' + r.toFixed(2) + ' ' + r.toFixed(2) + ' 0 1 0 ' + (2 * r).toFixed(2) + ' 0a' + r.toFixed(2) + ' ' + r.toFixed(2) + ' 0 1 0 ' + (-2 * r).toFixed(2) + ' 0z'; }
   window.LIE_LAB(Kit, 'lab-base', {
-    ranges: [['p', 'Tỉ lệ ban đầu', 0, 7, 1, 2, function (v) { return NAME[v]; }], ['m', 'Nhân lên', 11, 50, 1, 20, function (v) { return '×' + F(v / 10, 1); }]],
+    ranges: [['p', 'Tỉ lệ ban đầu', 0, 7, 1, 5, function (v) { return NAME[v]; }], ['m', 'Nhân lên', 11, 50, 1, 20, function (v) { return '×' + F(v / 10, 1); }]],
     reads: [['rel', 'Tiêu đề sẽ viết', '', 1], ['abs', 'Thêm bao nhiêu người'], ['ba', 'Trước → sau']],
     notes: ['cap', 'cap-few'],
     draw: function (k, w) {

@@ -16,9 +16,11 @@
   }
   V.ui(fig, { ui: [V.ui.btns(SENT.map(function (b, i) { return { label: 'Bit ' + (i + 1), pressed: false, attrs: { 'data-bit': i, 'aria-label': 'Lật bit ở vị trí ' + (i + 1) + (CHECKS.indexOf(i + 1) >= 0 ? ', bit kiểm' : ', bit dữ liệu') } }; }))] });
   var stage = fig.querySelector('[data-stage]'), box = stage.appendChild(h('div')), out = stage.appendChild(h('p', { class: 'k-mb-0', 'aria-live': 'polite' })), bits = Kit.$$('[data-bit]', fig);
+  V.legend(stage, [{ label: 'bit 1', kind: 'dot', color: 'c1' }, { label: 'bit 0', kind: 'ring', color: 'c1' }, { label: 'bit kiểm', color: V.tint('c1', 20) }, { label: 'bit bị lật', kind: 'dot', color: 'c2' }]);
+  stage.appendChild(out);   // câu đọc kết quả đứng dưới chú giải
   function draw() {
     V.clear(box);
-    var w = V.innerW(box, 256, 620), s = V.svg(box, { w: w, h: 300, minFont: true, label: V.ui.text(fig, 'label').textContent }), left = w < 420 ? 66 : 96, step = (w - left - 34) / 7, syn = syndrome(recv);
+    var w = V.innerW(box, 256, 620), s = V.svg(box, { w: w, h: 246, minFont: true, label: V.ui.text(fig, 'label').textContent }), wide = w >= 420, left = wide ? 96 : 66, right = wide ? 76 : 34, step = (w - left - right) / 7, syn = syndrome(recv);
     function cx(i) { return left + (i + .5) * step; }
     function row(name, y) { V.text(s, 2, y + 4, name, { class: 'k-t-muted' }); }
     function rule(y) { V.el('line', { x1: 2, x2: w - 2, y1: y, y2: y, stroke: V.css('viz-axis'), 'stroke-width': 1 }, s); }
@@ -34,14 +36,13 @@
       tile(i, 70, b, false, CHECKS.indexOf(i + 1) >= 0);
       tile(i, 106, recv[i], recv[i] !== b, false);
     });
+    V.text(s, w - 4, 122, 'lẻ?', { class: 'k-t-muted', 'text-anchor': 'end' });
     CHECKS.forEach(function (k, j) {
       var y = 156 + j * 34, bad = !!(syn & k);
       row('Kiểm ' + k, y);
       for (var i = 0; i < 7; i++) if ((i + 1) & k) V.marker(s, recv[i] ? 'dot' : 'ring', cx(i), y, { r: 5, color: recv[i] !== SENT[i] ? 'c2' : 'c1' });
-      V.text(s, w - 4, y + 5, bad ? '1' : '0', { class: 'k-t-strong', 'text-anchor': 'end', style: bad ? 'fill: ' + V.textColor('c2') : null });
+      V.text(s, w - 4, y + 5, (wide ? (bad ? 'lẻ · ' : 'chẵn · ') : '') + (bad ? '1' : '0'), { class: 'k-t-strong', 'text-anchor': 'end', style: bad ? 'fill: ' + V.textColor('c2') : null });
     });
-    rule(250);
-    V.text(s, w / 2, 280, 'Đọc kiểm 4, 2, 1: ' + bin(syn) + ' = ' + syn + ' → ' + (syn ? 'lật bit ' + syn : 'không thấy lỗi'), { class: 'k-t-strong', 'text-anchor': 'middle' });
   }
   function bin(s) { return [4, 2, 1].map(function (k) { return s & k ? '1' : '0'; }).join(''); }
   function say() {

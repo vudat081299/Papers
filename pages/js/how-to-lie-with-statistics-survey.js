@@ -8,15 +8,14 @@
   window.LIE_LAB(Kit, 'lab-resp', {
     ranges: [['h', 'Lương cao hào hứng hơn', 50, 250, 5, 150, function (v) { return '×' + F(v / 100, 1); }],
       ['n', 'Số người được mời', 0, 6, 1, 1, function (v) { return F(INVITED[v]); }]],
-    reads: [['say', 'Khảo sát nói', '', 1], ['true', 'Sự thật'], ['bias', 'Lệch do ai trả lời'], ['moe', 'Sai số may rủi']],
+    reads: [['bias', 'Lệch do ai trả lời', '', 1], ['moe', 'Sai số may rủi']],
     legend: [{ label: 'cả ngành', kind: 'box', color: 'viz-mute' }, { label: 'người trả lời', kind: 'square', color: 'c1' }],
     draw: function (k, w) {
       var V = k.V, p = Math.log(k.v.h / 100) / Math.LN2, wt = X.map(function (x, i) { return S[i] * Math.pow(x / 20, p); }), all = sum(function (x, i) { return wt[i]; });
       var share = wt.map(function (v) { return v / all; }), real = sum(function (x, i) { return x * S[i] / 100; }), said = sum(function (x, i) { return x * share[i]; });
       var n = INVITED[k.v.n] / 10, spread = sum(function (x, i) { return share[i] * (x - said) * (x - said); }), moe = 1.96 * Math.sqrt(spread / n), bias = said - real;
       var err = '±' + F(moe, moe < 1 ? 2 : 1);
-      k.out('say', F(said, 1) + ' tr'); k.sub('say', err + ' · ' + F(n) + ' phiếu');
-      k.out('true', F(real, 1) + ' tr'); k.out('bias', (bias >= 0.05 ? '+' : '') + F(bias, 1) + ' tr'); k.out('moe', err + ' tr');
+      k.out('bias', (bias >= 0.05 ? '+' : '') + F(bias, 1) + ' tr'); k.out('moe', err + ' tr');
 
       var s = k.svg(w, 280), f = V.frame(s, { m: { t: 48, r: 8, b: 42, l: 40 } }), max = Math.max.apply(null, share.concat(S.map(function (v) { return v / 100; })));
       max = Math.max(0.2, Math.ceil(max * 20) / 20);

@@ -41,7 +41,8 @@
     });
     LINKS.forEach(function (l) { var lx = X(l[2] === .32 ? mid : l[2]); V.vector(svg, lx, top[NODES[l[0]].r] + h[NODES[l[0]].r], lx, top[NODES[l[1]].r], { color: 'viz-4', width: 1.75, from: 2, to: 3 }); });
     /* Lương thực dư (dân đông) nhập vào làn vi trùng. */
-    V.vector(svg, X(.64), top[2] + h[2] / 2, X(.86), top[2] + h[2] / 2, { color: 'viz-4', width: 1.75, from: 2, to: 2 });
+    V.vector(svg, X(.64), top[2] + h[2] / 2, X(.86), top[2] + h[2] / 2, { color: 'viz-4', width: 1.75, from: 2, to: 8 });
+    V.marker(svg, 'dot', X(.86), top[2] + h[2] / 2, { r: 5, color: 'viz-4' });
     V.text(svg, x0, top[0] - 9, 'nguyên nhân sâu', { class: 'k-t-muted' }); V.text(svg, x0, top[4] - 9, 'nguyên nhân gần', { class: 'k-t-muted' });
   });
 });
