@@ -20,7 +20,7 @@ struct TrialEditor: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(kind.title).foregroundStyle(Color.primary)
-                                Text(kind.detail).font(.footnote).foregroundStyle(.secondary)
+                                Text(kind.detail).font(.footnote).foregroundStyle(Color.secondary)
                             }
                             Spacer()
                             if change == kind { Image(systemName: "checkmark").foregroundStyle(Color.accentColor) }

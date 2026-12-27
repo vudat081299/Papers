@@ -84,7 +84,7 @@ struct ManualClockView: View {
                         Button { pick(item) } label: {
                             VStack(alignment: .leading, spacing: 0) {
                                 StrokeRow(item: item)
-                                Text(hint(item)).font(.footnote).foregroundStyle(.secondary)
+                                Text(hint(item)).font(.footnote).foregroundStyle(Color.secondary)
                             }
                         }
                         .buttonStyle(.plain)

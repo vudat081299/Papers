@@ -83,8 +83,9 @@ struct SessionRow: View {
                 Label(Format.bytes(card.bytes), systemImage: "internaldrive")
             }
             .font(.footnote)
+            .labelStyle(.tight)
             .foregroundStyle(.secondary)
-            if let line = status { Label(line.text, systemImage: line.symbol).font(.footnote.weight(.medium)).foregroundStyle(line.tint) }
+            if let line = status { Label(line.text, systemImage: line.symbol).labelStyle(.tight).font(.footnote.weight(.medium)).foregroundStyle(line.tint) }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)

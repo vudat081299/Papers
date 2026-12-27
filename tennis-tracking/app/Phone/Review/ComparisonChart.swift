@@ -19,7 +19,17 @@ struct ComparisonChart: View {
             }
         }
         .chartYScale(domain: .automatic(includesZero: false))
-        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: .dateTime.day().month(.defaultDigits)) } }
+        .chartXAxis { 
+            AxisMarks(values: .automatic(desiredCount: 4)) { value in
+                AxisValueLabel { if let date = value.as(Date.self) { Text(Format.shortDay(date)) } }
+            }
+        }
+        .chartYAxis {
+            AxisMarks { value in
+                AxisGridLine()
+                AxisValueLabel { if let number = value.as(Double.self) { Text(Format.number(number)) } }
+            }
+        }
         .frame(height: 120)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(comparison.metric.title) của \(comparison.earlier.count) buổi trước và buổi này. \(comparison.sentence)")

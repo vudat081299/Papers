@@ -12,6 +12,7 @@ struct StrokeRow: View {
                 Text(item.kind.title).font(.body.weight(.medium))
                 Text(facts)
                     .font(.footnote).foregroundStyle(.secondary)
+                if item.depth != nil { Text(item.zone.title).font(.footnote).foregroundStyle(.secondary) }
             }
             Spacer(minLength: 8)
             if item.isMarked { Image(systemName: "flag.fill").font(.footnote).foregroundStyle(.orange) }
@@ -34,7 +35,6 @@ struct StrokeRow: View {
     private var facts: String {
         var parts = [Format.clock(item.minute * 60)]
         if let peak = item.peakDPS { parts.append(Format.swing(peak)) }
-        if item.depth != nil { parts.append(item.zone.title) }
         return parts.joined(separator: " · ")
     }
 
@@ -104,6 +104,7 @@ struct StrokeListSection: View {
                         .disabled(shown.isEmpty && picked == nil)
                     Button { showsFilter = true } label: {
                         Label(filter.activeCount == 0 ? "Lọc" : "Lọc (\(filter.activeCount))", systemImage: "line.3.horizontal.decrease")
+                            .labelStyle(.tight)
                             .frame(minHeight: Theme.minTouch)
                     }
                     // On the button, not the section: a list applies section modifiers to every row.

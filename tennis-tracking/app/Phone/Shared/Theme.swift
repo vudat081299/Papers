@@ -133,3 +133,18 @@ extension View {
         }
     }
 }
+
+/// Icon close to its text. In a list the standard style leaves room for a column of icons.
+@MainActor
+struct TightLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            configuration.icon
+            configuration.title
+        }
+    }
+}
+
+extension LabelStyle where Self == TightLabelStyle {
+    @MainActor static var tight: TightLabelStyle { TightLabelStyle() }
+}
