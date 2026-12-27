@@ -13,7 +13,13 @@ else
 fi
 if command -v swift >/dev/null 2>&1; then
   out=$(cd app/TennisCore && swift test 2>&1) || { printf '%s\n' "$out" | tail -40; exit 1; }
-  printf 'TennisCore: %s\n' "$(printf '%s\n' "$out" | grep -E 'Executed|passed' | tail -1)"
+  printf 'TennisCore: %s\n' "$(printf '%s\n' "$out" | grep 'Executed' | tail -1)"
+  if [ "$(uname)" = Linux ]; then
+    out=$(bash app/PhoneTests/Linux/run.sh 2>&1) || { printf '%s\n' "$out" | tail -40; exit 1; }
+    printf 'Phone: %s\n' "$(printf '%s\n' "$out" | grep 'Executed' | tail -1)"
+  else
+    echo "Phone: chạy test trong Xcode (Cmd-U)"
+  fi
 else
   echo "tennis-tracking: BỎ QUA test Swift — máy này không có swift"
 fi

@@ -1,0 +1,33 @@
+#!/bin/bash
+# Checks app/Phone without Xcode: parses every file, then type-checks and tests the parts that do not draw or capture.
+# The Apple modules those parts mention are replaced by Stubs/. Usage: run.sh [build folder]
+set -eu
+[ "$(uname)" = Linux ] || { echo "Trên Mac hãy chạy test trong Xcode (Cmd-U)."; exit 1; }
+HERE=$(cd "$(dirname "$0")" && pwd)
+APP=$(cd "$HERE/../.." && pwd)
+OUT=${1:-${TMPDIR:-/tmp}/tennis-phone-tests}
+SOURCES="$OUT/Sources/PhoneLogic"
+rm -rf "$OUT/Sources" "$OUT/Tests"
+mkdir -p "$SOURCES" "$OUT/Tests/PhoneLogicTests"
+
+find "$APP/Phone" "$APP/PhoneTests" -name '*.swift' -print0 | xargs -0 swiftc -parse -swift-version 5
+echo "parse: ok"
+
+# Files without Apple frameworks, plus those whose frameworks have a stub.
+grep -rLE '^(@preconcurrency )?import (SwiftUI|UIKit|AVFoundation|Charts|Vision|CoreML|CoreImage)' --include='*.swift' "$APP/Phone" \
+  | while read -r file; do cp "$file" "$SOURCES/"; done
+cp "$APP/Phone/Analysis/PlayerLocator.swift" "$HERE/Stubs/Media/Media.swift" "$SOURCES/"
+for name in CoreImage CoreGraphics WatchConnectivity CShim; do cp -R "$HERE/Stubs/$name" "$OUT/Sources/$name"; done
+cp "$APP"/PhoneTests/*.swift "$HERE"/*.swift "$OUT/Tests/PhoneLogicTests/"
+
+cat > "$OUT/Package.swift" <<P
+// swift-tools-version: 5.9
+import PackageDescription
+let package = Package(name: "PhoneLogic", dependencies: [.package(path: "$APP/TennisCore")], targets: [
+    .target(name: "CShim"), .target(name: "CoreImage"), .target(name: "CoreGraphics"), .target(name: "WatchConnectivity"),
+    .target(name: "PhoneLogic", dependencies: ["TennisCore", "CShim", "CoreImage", "CoreGraphics", "WatchConnectivity"],
+            swiftSettings: [.enableExperimentalFeature("StrictConcurrency")]),
+    .testTarget(name: "PhoneLogicTests", dependencies: ["PhoneLogic", "TennisCore"])
+])
+P
+cd "$OUT" && swift test

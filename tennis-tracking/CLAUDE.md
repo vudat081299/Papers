@@ -11,4 +11,5 @@ Code của sản phẩm mô tả ở `pages/tennis-tracking.html`: app Watch, ap
 - Không bịa số đo. Số từ dữ liệu dựng sẵn phải ghi là dựng sẵn.
 - Không đưa video, bản ghi cảm biến, dữ liệu tải về vào repo.
 - Chữ trong app: tiếng Việt cho người chơi đọc, trừ Start, Stop, Mark. Comment trong code: tiếng Anh, chỉ khi cần nói vì sao.
+- `app/PhoneTests/` là test của app iPhone; file mới đụng thư viện Apple thì thêm bản giả ở `Linux/Stubs/`.
 - Kiểm: `bash tennis-tracking/tools/check.sh`.

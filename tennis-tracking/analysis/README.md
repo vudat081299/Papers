@@ -24,7 +24,7 @@ python -m tennis_tracking report sessions --out out/report
 python -m tennis_tracking eda sessions --out out/eda
 python -m tennis_tracking dataset sessions --out out/windows.npz
 python -m tennis_tracking train --data out/windows.npz --sessions sessions --personalise --out out/run
-python -m tennis_tracking export --model out/run/model.pt --out out/StrokeKind.mlpackage
+python -m tennis_tracking export --model out/run/model.pt --out out/StrokeClassifier.mlpackage
 ```
 
 **Mọi con số ra từ `synth` là dựng sẵn.** Các loại cú trong đó được vẽ cho khác nhau rõ, nên điểm model gần như tuyệt đối. Điểm đó chỉ chứng tỏ code chạy, không nói gì về cú thật.

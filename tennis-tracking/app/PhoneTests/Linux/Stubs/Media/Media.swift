@@ -1,0 +1,46 @@
+import CoreImage
+import Foundation
+import TennisCore
+
+/// Stand-ins for the files that read video, sound and models, so the pipeline runs on made-up sessions.
+enum FakeMedia {
+    /// Boxes of the people in the picture at one movie time.
+    nonisolated(unsafe) static var people: (Double) -> [CGRect] = { _ in [] }
+    nonisolated(unsafe) static var sounds = AudioTrackReader.Sounds()
+}
+
+struct VideoFrameReader {
+    enum Failure: Error { case noVideo }
+    struct Frame { var image: CIImage; var time: Double }
+
+    init(url: URL) async throws {}
+    func keyFrame(near time: Double) async throws -> Frame { frame((time * 2).rounded() / 2) }
+    func frames(at times: [Double], _ body: (Frame) throws -> Void) throws {
+        for time in times { try body(frame((time * 60).rounded() / 60)) }
+    }
+    private func frame(_ time: Double) -> Frame {
+        Frame(image: CIImage(extent: CGRect(x: 0, y: 0, width: 1920, height: 1080), time: time), time: time)
+    }
+}
+
+struct PersonDetector {
+    func detect(in image: CIImage, regions: [CGRect]) throws -> [CGRect] {
+        FakeMedia.people(image.time).filter { box in regions.contains { $0.contains(CGPoint(x: box.midX, y: box.midY)) } }
+    }
+    static func everywhere(_ size: CGSize) -> [CGRect] { [CGRect(origin: .zero, size: size)] }
+    static func around(_ box: CGRect, in size: CGSize) -> CGRect { box.insetBy(dx: -200, dy: -200) }
+}
+
+struct AudioTrackReader {
+    struct Sounds: Sendable { var claps: [[Double]] = []; var hits: [Double] = [] }
+    static func sounds(in url: URL, startTime: Double, progress: (Double) -> Void) async throws -> Sounds { FakeMedia.sounds }
+}
+
+enum CoreMLClassifier { static func bundled() async throws -> any StrokeClassifying { NoClassifier() } }
+
+@MainActor enum ScreenAwake { static func set(_ reason: String, _ active: Bool) {} }
+
+extension ProcessInfo {
+    enum ThermalState: Int { case nominal, fair, serious, critical }
+    var thermalState: ThermalState { .nominal }
+}

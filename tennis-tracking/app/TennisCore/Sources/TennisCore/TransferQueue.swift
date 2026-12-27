@@ -45,18 +45,22 @@ public actor TransferQueue {
     private let store: SessionStore
     private let sender: FileSender
     private var entries: [String: Entry] = [:]
+    private var recording: String?
 
     public init(store: SessionStore, sender: FileSender) {
         self.store = store
         self.sender = sender
     }
 
+    /// The session being recorded now. `refresh` leaves it alone, however late a queued call runs.
+    public func setRecording(_ id: String?) { recording = id }
+
     /// Reads the sessions on disk and closes those a crash left open. Returns the ids that had to be rescued.
     /// `active` is the session being recorded now, which must not be touched.
     @discardableResult
     public func refresh(active: String? = nil) throws -> [String] {
         var rescued: [String] = []
-        for session in try store.list() where session.sessionID != active {
+        for session in try store.list() where session.sessionID != active && session.sessionID != recording {
             let id = session.sessionID
             if entries[id]?.outbox != nil { continue }
             let wasClosed = FileManager.default.fileExists(atPath: store.url(SessionStore.File.manifest, session: id).path)

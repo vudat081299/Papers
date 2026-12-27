@@ -15,17 +15,27 @@ Tư duy, hình và EDA: [trang Tennis Tracking](https://vudat081299.github.io/Pa
 
 ## Cài app
 
-Cần Mac có Xcode 15 trở lên, iPhone iOS 17, Apple Watch watchOS 10.
+Cần Mac có Xcode 16 trở lên, iPhone iOS 17, Apple Watch watchOS 10.
 
 ```bash
 brew install xcodegen
 ```
 
+Đổi tên định danh app sang tên của bạn, chỉ làm một lần. Thay `ten-cua-ban` bằng chữ thường, không dấu:
+
 ```bash
-cd tennis-tracking/app && xcodegen && open TennisTracking.xcodeproj
+cd tennis-tracking/app && sed -i '' 's/com\.example\.tennistracking/com.ten-cua-ban.tennistracking/g' project.yml
 ```
 
-Trong Xcode: chọn target, mục Signing & Capabilities, chọn Team của bạn; cắm iPhone rồi Run. App Watch cài kèm.
+```bash
+xcodegen && open TennisTracking.xcodeproj
+```
+
+Trong Xcode:
+
+1. Chọn từng target, mục Signing & Capabilities, chọn Team của bạn. Để khỏi chọn lại sau mỗi lần `xcodegen`, điền mã Team vào `DEVELOPMENT_TEAM` trong `project.yml`.
+2. Bấm Cmd-U để chạy test.
+3. Cắm iPhone, chọn scheme TennisTracking, bấm Run. App Watch cài kèm; nếu chưa thấy, mở app Watch trên iPhone và bấm Install.
 
 ## Một buổi tập
 
@@ -37,7 +47,7 @@ Trong Xcode: chọn target, mục Signing & Capabilities, chọn Team của bạ
 
 ## Phân tích trên máy tính
 
-Xem `analysis/README.md`.
+Xem `analysis/README.md`. Dạy xong model thì chép `StrokeClassifier.mlpackage` vào `app/Phone/Resources/` rồi chạy lại `xcodegen`. Chưa có model, app vẫn tìm ra từng cú nhưng ghi “chưa rõ loại”.
 
 ## Kiểm
 

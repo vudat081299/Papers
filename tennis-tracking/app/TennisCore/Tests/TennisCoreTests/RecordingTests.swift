@@ -192,4 +192,20 @@ final class RecordingTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.directory(empty.sessionID).path))
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.url(SessionStore.File.manifest, session: active.sessionID).path))
     }
+
+    /// A refresh queued before Start may run after it; it must not touch the file being written.
+    func testLateRefreshLeavesTheRunningRecordingAlone() async throws {
+        let running = try session("2026-01-01T12:00:00Z")
+        try record(running, seconds: 3, close: false)
+        let queue = TransferQueue(store: store, sender: FakeSender())
+        await queue.setRecording(running.sessionID)
+        let rescued = try await queue.refresh(active: nil)
+        XCTAssertEqual(rescued, [])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.directory(running.sessionID).path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: store.url(SessionStore.File.manifest, session: running.sessionID).path))
+
+        await queue.setRecording(nil)
+        let later = try await queue.refresh(active: nil)
+        XCTAssertEqual(later, [running.sessionID])
+    }
 }

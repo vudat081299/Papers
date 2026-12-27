@@ -1,0 +1,36 @@
+import CoreML
+import Foundation
+import TennisCore
+
+/// `StrokeClassifier` trained on the Mac. Loaded by URL, so the app builds and runs without it.
+struct CoreMLClassifier: StrokeClassifying {
+    let version: String
+    private let model: MLModel
+
+    /// The bundled model, compiled by Xcode or not; `NoClassifier` when there is none.
+    static func bundled(in bundle: Bundle = .main) async throws -> any StrokeClassifying {
+        if let url = bundle.url(forResource: "StrokeClassifier", withExtension: "mlmodelc") { return try CoreMLClassifier(compiled: url) }
+        if let url = bundle.url(forResource: "StrokeClassifier", withExtension: "mlpackage") {
+            return try CoreMLClassifier(compiled: try await MLModel.compileModel(at: url))
+        }
+        return NoClassifier()
+    }
+
+    init(compiled url: URL) throws {
+        let configuration = MLModelConfiguration()
+        configuration.computeUnits = .all
+        model = try MLModel(contentsOf: url, configuration: configuration)
+        let stored = model.modelDescription.metadata[.versionString] as? String
+        version = stored.flatMap { $0.isEmpty ? nil : $0 } ?? "unversioned"
+    }
+
+    func probabilities(window: [Float]) throws -> [Double]? {
+        let shape = [1, TennisConfig.windowChannels, TennisConfig.windowSamples]
+        guard window.count == shape.reduce(1, *) else { return nil }
+        let input = try MLMultiArray(shape: shape.map { NSNumber(value: $0) }, dataType: .float32)
+        for (index, value) in window.enumerated() { input[index] = NSNumber(value: value) }
+        let result = try model.prediction(from: MLDictionaryFeatureProvider(dictionary: ["window": input]))
+        guard let output = result.featureValue(for: "probabilities")?.multiArrayValue else { return nil }
+        return (0..<output.count).map { output[$0].doubleValue }
+    }
+}
