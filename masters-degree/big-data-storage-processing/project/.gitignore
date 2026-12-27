@@ -1,0 +1,6 @@
+infra/.env
+infra/.profile
+infra/wheels/
+infra/wheels-dash/
+infra/jars/
+__pycache__/
