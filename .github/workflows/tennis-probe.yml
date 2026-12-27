@@ -12,11 +12,15 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 20
     steps:
-      - run: git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code && cd code && git sparse-checkout set tennis-tracking
+      - run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
+          cd code && git sparse-checkout set tennis-tracking
       - uses: actions/download-artifact@v4
         with:
           name: demo
           path: demo
           run-id: 52155502682
           github-token: ${{ github.token }}
-      - run: swiftc -O code/tennis-tracking/tools/demo-video/probe.swift -o probe 2>&1 | grep error: ; ./probe demo/video/*
+      - run: |
+          swiftc -O code/tennis-tracking/tools/demo-video/probe.swift -o probe
+          ./probe demo/video/*
