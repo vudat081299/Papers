@@ -27,13 +27,7 @@ window.HUB = {
     { id: 'tools', zone: 'beyond-class', title: 'Tools', desc: 'Công cụ chạy ngay trong trình duyệt.', keywords: 'công cụ app' },
     { id: 'books', zone: 'beyond-class', title: 'Book Summaries', shelf: true, desc: 'Đọc một trang thay một cuốn: giữ lập luận, ví dụ và chỗ sách bị phản biện.', keywords: 'sách tóm tắt book summary đọc sách kệ sách' }
   ],
-  hold: {
-    title: 'Reserved',
-    pages: [
-      { href: 'pages/epl-data-thinking.html', title: 'Inside a Data Scientist\'s Head', thumb: 'units',
-        hint: 'Mở file 85 cột, bôi đỏ cột sai, sửa, rồi mới tính' }
-    ]
-  },
+  hold: { title: 'Reserved', pages: [] },
   pages: [
     {
       section: 'master-courses',
@@ -85,6 +79,18 @@ window.HUB = {
       desc: 'Hướng dẫn làm đồ án: dựng lakehouse cho 26 mùa bóng đá Anh, rồi dùng thống kê tìm trận, trọng tài và phong độ bất thường.',
       tags: ['Lakehouse', 'CUSUM', 'SPRT'],
       keywords: 'ngoại lai thể thao bóng đá football outlier detection Mahalanobis MCD Benjamini-Hochberg analysis of means Wald sports analytics Zenodo Wikipedia Iceberg Polaris Dagster dbt DuckDB Superset write-audit-publish data lineage data quality Sports Monitoring ANOM Premier League lợi thế sân nhà bốn câu hỏi'
+    },
+    {
+      section: 'master-courses',
+      subject: 'Data Management and Visualization',
+      href: 'pages/epl-data-thinking.html',
+      key: 'h',
+      kind: 'Walkthrough',
+      title: 'Inside a Data Scientist\'s Head',
+      hint: 'Từ file thô ra số',
+      desc: 'Đi theo từng câu tự hỏi của người làm dữ liệu trên 26 mùa Ngoại hạng Anh: mở file 85 cột, bôi đỏ cột sai, sửa, rồi mới tính.',
+      tags: ['Data Quality', 'EDA', 'Premier League'],
+      keywords: 'tư duy dữ liệu làm sạch data cleaning cột sai bóng đá anh quarantine gold dashboard ds head'
     },
     {
       section: 'master-courses',
@@ -225,6 +231,7 @@ window.HUB = {
     {
       section: 'thinking',
       href: 'pages/structured-speaking.html',
+      key: '9',
       kind: 'Guide',
       title: 'Structured Speaking',
       hint: 'Chọn khung để nói',

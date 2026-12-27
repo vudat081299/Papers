@@ -2033,8 +2033,9 @@ window.HUB = {
 - `hint`: vài chữ cùng dòng với tên ở chế độ Simple, tối đa 22 ký tự, nói bên trong có gì. `key`: một chữ / số, không trùng, trừ `v`.
 - `short`: tên trên hàng, là một phần của `title`; đứng dưới tên mục, tên môn nên không cần lặp lại chúng. Tìm kiếm và khung mô tả dùng `title`.
 - `keywords` (page, section), `tags`: từ khoá ẩn cho ô tìm. `course`: file `window.COURSE` để tìm được từng chương. `ready: false`: không bấm được, không có phím.
-- `hold`: danh sách ẩn, `{ title: 'Reserved', pages: [{ href, title, hint, thumb }] }` (`hint` một câu, `thumb` tên hình trong `ui-thumbs.js` hoặc `gallery-thumbs.js`). Không vào danh mục, tìm kiếm, số đếm. Hiện ở đầu bảng phím tắt khi mở bằng phím `?`,
+- `hold`: danh sách ẩn, `{ title: 'Reserved', pages: [{ href, title, hint, thumb }] }` (`hint` một câu, `thumb` tên hình trong `ui-thumbs.js` hoặc `gallery-thumbs.js`). Không vào danh mục, tìm kiếm, số đếm. Hiện ở cuối bảng phím tắt khi mở bằng phím `?`,
   hoặc gõ đúng `?` vào ô tìm (điện thoại); mở bằng nút bàn phím thì không. Chỉ là giấu link: ai có URL vẫn mở được.
+- `wide: true` (section): mục chạy hết bề ngang khu, page xếp thành cột; hợp mục nhiều page ngắn đứng một mình ở hàng cuối.
 - `shelf: true` (section) bày thành kệ sách; page trong mục ấy có `cover: { by: 'Darrell Huff', tone: 'paper', art: 'bars' }`, giá trị như mục [Book cover](#cover).
 - `art`: hình dưới hàng, mỗi mục nhiều nhất một page có. `{ kind: 'attention', tokens: […], from: <chỉ số token đang hỏi>, weights: […], caption: '…' }`
   (`caption` hiện ở chế độ Detailed); loại khác thì thêm hàm vào `ART` của `hub.js`.

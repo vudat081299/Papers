@@ -4,10 +4,10 @@
    <div data-k-hub data-k-hub-keys="off"></div> → như trên, không bắt phím (bản mẫu ở kit.html).
    Hai chế độ xem, nhớ ở localStorage['papers-view']: simple (phím + tên + hint một dòng, mô tả hiện khi rê / focus) và detailed (mô tả nằm dưới tên).
    Mục có `subject`: hai cột, chia theo môn. Page có `art`: hình nằm dưới hàng của nó.
-   Mục có `shelf`: mỗi page một bìa sách đứng trên kệ (`cover`), chạy hết bề ngang khu.
+   Mục có `shelf`: mỗi page một bìa sách đứng trên kệ (`cover`), chạy hết bề ngang khu. Mục có `wide`: cũng chạy hết bề ngang, hàng xếp thành cột.
    Page có `course`: nạp file course.js đó; chương chỉ hiện trong kết quả tìm.
    Section lạ hoặc thiếu: page vào mục "Other" ở cuối và báo ở console. Phím trùng / sai: bỏ phím, báo ở console.
-   Danh sách ẩn (`hold`): không vào danh mục, tìm kiếm, ô đếm; chỉ hiện ở đầu bảng phím tắt khi mở bằng phím ? hoặc gõ đúng ? vào ô tìm.
+   Danh sách ẩn (`hold`): không vào danh mục, tìm kiếm, ô đếm; chỉ hiện ở cuối bảng phím tắt khi mở bằng phím ? hoặc gõ đúng ? vào ô tìm.
    Khuôn dữ liệu: common/ui/README.md, mục Hub data. */
 Kit.define('hub', function (Kit) {
   'use strict';
@@ -156,7 +156,7 @@ Kit.define('hub', function (Kit) {
     });
     s.panel = groups.some(function (g) { return g.name; });
     var titleId = m.id + '-title';
-    return s.el = Kit.h('section', { class: 'k-hub__sec' + (s.panel ? ' k-hub__sec--panel' : '') + (arts.length ? ' k-hub__sec--art' : '') + (m.shelf ? ' k-hub__sec--shelf' : ''), id: m.id, 'aria-labelledby': titleId }, [
+    return s.el = Kit.h('section', { class: 'k-hub__sec' + (s.panel ? ' k-hub__sec--panel' : '') + (arts.length ? ' k-hub__sec--art' : '') + (m.shelf ? ' k-hub__sec--shelf' : m.wide ? ' k-hub__sec--wide' : ''), id: m.id, 'aria-labelledby': titleId }, [
       Kit.h('div', { class: 'k-hub__head' }, [Kit.h('span', { class: 'k-hub__num', 'aria-hidden': 'true' }, s.num), Kit.h('h' + level, { class: 'k-hub__h', id: titleId, lang: 'en' }, m.title), count(s.pages.length)]),
       m.desc ? Kit.h('p', { class: 'k-hub__lead' }, m.desc) : null,
       m.shelf ? shelf(s.pages) : s.panel ? Kit.h('div', { class: 'k-hub__groups' }, groups.map(function (g) {
@@ -447,13 +447,13 @@ Kit.define('hub', function (Kit) {
               Kit.h('span', { class: 'k-hub__go', 'aria-hidden': 'true' }, '→')]));
           }));
           held.className = 'k-hub__hold';
-          body.insertBefore(held, body.firstChild);
         }
         body.appendChild(block('View', [item([VIEW_KEY.toUpperCase()], 'Simple or Detailed view')]));
         secs.forEach(function (s) {
           var own = entries.filter(function (e) { return e.sec === s && e.key; });
           if (own.length) body.appendChild(block(s.meta.title, own.map(function (e) { return item([e.key.toUpperCase()], Kit.h('a', { href: e.href }, e.title)); })));
         });
+        if (held) body.appendChild(held);
         help = Kit.modal.create({ title: 'Keyboard shortcuts', center: true, body: body });
         help.lang = 'en';
       }
