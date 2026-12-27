@@ -12,16 +12,19 @@ concurrency:
   cancel-in-progress: true
 defaults:
   run:
-    working-directory: tennis-tracking
+    working-directory: code/tennis-tracking
 
 jobs:
   apps:
     runs-on: macos-15
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: tennis-tracking
+      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
+      - name: Get the code
+        working-directory: .
+        run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
+          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
       - name: Tools
         run: |
           xcodebuild -version
@@ -52,19 +55,22 @@ jobs:
         with:
           name: xcode
           path: |
-            tennis-tracking/app/*.log
-            tennis-tracking/app/tests.xcresult
+            code/tennis-tracking/app/*.log
+            code/tennis-tracking/app/tests.xcresult
 
   model:
     runs-on: macos-15
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: tennis-tracking
+      # actions/checkout không lấy được commit của repo dùng SHA-256 như repo này.
+      - name: Get the code
+        working-directory: .
+        run: |
+          git clone -q --depth 1 --branch "$GITHUB_REF_NAME" --filter=blob:none --sparse "https://github.com/$GITHUB_REPOSITORY" code
+          cd code && git sparse-checkout set tennis-tracking && git log -1 --format=%H
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q -e 'analysis[train,test]'
+      - run: pip install -q -e './analysis[train,test]'
       - name: Python tests, Core ML against PyTorch included
         run: cd analysis && python -m pytest -q -rs
