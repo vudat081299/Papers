@@ -135,6 +135,17 @@ test('điều kiện dừng: 6 mặt full luôn dừng, kể cả khi ô giữa 
   eq(['all-faces', 'any-face'].map(s => at(s, dots)), ['all-faces', 'all-faces']); eq(['all-faces', 'any-face'].map(s => at(s, 'U')), [null, 'any-face']); eq(at('any-face', "U R F2 L D' B"), null); eq(new Experiment().stop(), 'all-faces');
 });
 test('không bước nào xoay ngược bước trước, qua mọi bộ luật', () => { for (const rules of [{}, { depth: 1 }, { depth: 2 }, { commit: 'path' }, { tie: 'first' }]) for (let i = 0; i < 6; i++) { const x = make('nr' + i, rules); run(x, 60); x.entries.forEach((e, j) => ok(j < 2 || e.move !== E.move(x.entries[j - 1].move).inverse)); } });
+test('A2 luôn khác A0: hai nước liền chỉ về chỗ cũ khi nước sau là nước ngược, và nước ấy bị cấm', () => {
+  for (const a of E.MOVES) for (const b of E.MOVES) eq(E.key(E.applyAll(ids(), [a.name, b.name])) === E.key(ids()), b.name === a.inverse, a.name + ' ' + b.name);
+  for (let i = 0; i < 30; i++) {
+    const x = make('two' + i, {}, [25, 5][i % 2]); run(x, 60);
+    x.entries.forEach((e, j) => {
+      ok(j < 2 || e.key !== x.entries[j - 2].key); if (!e.path) return;
+      const s = [x.entries[j - 1].state]; e.path.forEach(m => s.push(E.applyMove(s[s.length - 1], m)));
+      s.forEach((v, k) => ok(k < 2 || E.key(v) !== E.key(s[k - 2])));
+    });
+  }
+});
 test('đi hết đường: cứ ba nước lại chọn một lần, điểm cuối đường đúng như đã tính', () => { for (let i = 0; i < 12; i++) { const x = make('pa' + i, { commit: 'path' }); run(x, 45); x.entries.slice(1).forEach((e, j) => { eq(e.following, j % 3 !== 0); if (!e.following) { eq(x.entries.slice(j + 1, j + 4).map(v => v.move), e.path.slice(0, x.entries.length - 1 - j)); if (x.entries[j + 3]) eq(x.entries[j + 3].score, e.reach); } }); } });
 test('đổi luật chọn: chạy lại trên cùng khối; chỉ đổi điều kiện dừng: giữ lịch sử', () => { const x = make('rule'), k = x.current().key; run(x, 12); eq(x.setRules({ stop: 'any-face' }), false); eq(x.entries.length, 13); eq(x.setRules({ diagonal: true }), true); eq([x.entries.length, x.current().key, x.scorer.max], [1, k, 72]); run(x, 5); eq(x.setRules({ depth: 2 }), true); eq(x.entries.length, 1); });
 test('dò vòng lặp: luật xác định thì chu kỳ báo ra lặp lại mãi', () => {

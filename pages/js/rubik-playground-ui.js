@@ -31,13 +31,16 @@
   function dd(sel, cls) { return h('span', { class: 'rk-dd' + (cls || '') }, sel); }
   function gap() { return h('span', { class: 'rk-controls__gap' }); }
   var controls = h('div', { class: 'k-btns rk-controls', lang: 'en', role: 'group', 'aria-label': 'Experiment controls' }, [
-    button('shuffle', 'Shuffle'), button('next', 'Next step', null, 'k-btn--primary'), button('run20', 'Run 20 steps'), gap(),
+    button('next', 'Next step', null, 'k-btn--primary'), button('run20', 'Run 20 steps'), gap(),
     dd(preset, ' rk-dd-steps'), custom, button('run', 'Run'), button('pause', 'Pause'), button('stop', 'Stop'), gap(),
     button('undo', 'Undo'), button('redo', 'Redo'), gap(), button('restart', 'Restart'), button('reset', 'Reset'), gap(), dd(speed)
   ]);
+  /* Hàng xáo: nút, số bước (Enter cũng xáo), chuỗi vừa xáo. */
+  var steps = h('input', { class: 'k-input k-input--sm', type: 'number', min: 1, max: 1000, value: 25, 'aria-label': 'Shuffle steps' });
+  var mixer = h('div', { class: 'rk-shuffle', lang: 'en' }, [button('shuffle', 'Shuffle'), h('label', { class: 'rk-shuffle__steps' }, [steps, 'steps']), scramble]);
   $('[data-stage]', cube).appendChild(grid);
-  V.ui(cube, { head: h('div', { class: 'rk-head' }, [status, h('button', { class: 'k-btn k-btn--sm', type: 'button', lang: 'en', 'data-k-open': 'turns' }, 'Moves in 3D')]), ui: [note, controls, scramble] });
-  var act = {}; $$('[data-act]', controls).forEach(function (b) { act[b.dataset.act] = b; });
+  V.ui(cube, { head: h('div', { class: 'rk-head' }, [status, h('button', { class: 'k-btn k-btn--sm', type: 'button', lang: 'en', 'data-k-open': 'turns' }, 'Moves in 3D')]), ui: [note, mixer, controls] });
+  var act = {}; $$('[data-act]', cube).forEach(function (b) { act[b.dataset.act] = b; });
 
   var candFig = $('#candidates'), cands = {}, candBody = h('tbody'), candTitle = candFig.querySelector('.k-viz__title').lastChild;
   E.FACES.forEach(function (f, i) {
@@ -70,14 +73,14 @@
   function sw(checked) { return h('input', { type: 'checkbox', role: 'switch', checked: checked }); }
   function options(list) { return list.map(function (o) { return h('option', { value: o[0] }, o[1]); }); }
   var set = {
-    steps: h('input', { class: 'k-input', type: 'number', min: 1, max: 1000, value: 25 }), seed: h('input', { class: 'k-input', type: 'text', value: newSeed(), autocomplete: 'off', spellcheck: 'false' }), keep: sw(false), ties: sw(false),
+    seed: h('input', { class: 'k-input', type: 'text', value: newSeed(), autocomplete: 'off', spellcheck: 'false' }), keep: sw(false), ties: sw(false),
     tie: h('select', { class: 'k-select' }, options([['random', 'Random'], ['first', 'First in fixed order']])), stop: h('select', { class: 'k-select' }, options([['all-faces', 'All 6 faces full'], ['any-face', 'Any 1 face full']])),
     depth: h('select', { class: 'k-select' }, options([['3', '3 moves: A0 → A3'], ['2', '2 moves: A0 → A2'], ['1', '1 move: A0 → A1']])), commit: h('select', { class: 'k-select' }, options([['first', '1 move, then look again'], ['path', 'The whole path']]))
   };
   RULES.forEach(function (r) { set[r[0]] = sw(exp.rules[r[0]]); });
   var mode = $('#settings > summary .k-chip'), restore = button('defaults', 'Restore defaults');
   $('[data-lab=settings]').append(
-    h('div', { class: 'rk-settings' }, [field('shuffle-steps', set.steps), field('seed', set.seed), field('tie-breaking', set.tie), field('stop-condition', set.stop), field('lookahead-depth', set.depth), field('moves-per-look', set.commit), toggle('keep-seed', set.keep), toggle('new-ties', set.ties)]),
+    h('div', { class: 'rk-settings' }, [field('seed', set.seed), field('tie-breaking', set.tie), field('stop-condition', set.stop), field('lookahead-depth', set.depth), field('moves-per-look', set.commit), toggle('keep-seed', set.keep), toggle('new-ties', set.ties)]),
     h('div', { class: 'rk-settings' }, RULES.map(function (r) { return toggle(r[1], set[r[0]]); })), h('div', { class: 'k-btns' }, restore));
   function newSeed() { return String(100000 + Math.floor(Math.random() * 900000)); }
   function number(input) { var n = Math.round(Number(input.value)); n = Kit.clamp(n || 1, +input.min, +input.max); input.value = n; return n; }
@@ -91,10 +94,11 @@
   RULES.forEach(function (r) { set[r[0]].addEventListener('change', applyRules); });
   ['tie', 'stop', 'depth', 'commit'].forEach(function (k) { set[k].addEventListener('change', applyRules); });
   set.seed.addEventListener('input', function () { set.keep.checked = true; });
-  set.steps.addEventListener('change', function () { number(set.steps); });
+  steps.addEventListener('change', function () { number(steps); });
+  steps.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !act.shuffle.disabled) act.shuffle.click(); });
   restore.addEventListener('click', function () {
     var d = Lab.decision.DEFAULT_RULES;
-    ['tie', 'stop', 'depth', 'commit'].forEach(function (k) { set[k].value = d[k]; }); set.steps.value = 25; set.keep.checked = set.ties.checked = false;
+    ['tie', 'stop', 'depth', 'commit'].forEach(function (k) { set[k].value = d[k]; }); set.keep.checked = set.ties.checked = false;
     RULES.forEach(function (r) { set[r[0]].checked = d[r[0]]; });
     applyRules();
   });
@@ -124,7 +128,7 @@
     render(); if (delay) pulse(Math.min(300, delay * .8));
   }
   var DO = {
-    shuffle: function () { if (!set.keep.checked && exp.last) set.seed.value = newSeed(); if (!set.seed.value.trim()) set.seed.value = newSeed(); exp.shuffle(set.seed.value.trim(), number(set.steps)); flash = []; live(); },
+    shuffle: function () { if (!set.keep.checked && exp.last) set.seed.value = newSeed(); if (!set.seed.value.trim()) set.seed.value = newSeed(); exp.shuffle(set.seed.value.trim(), number(steps)); flash = []; live(); },
     next: function () { if (run && !run.paused) return; if (step() && run && (--run.left <= 0 || !exp.next())) halt(); render(); pulse(260); return true; },
     run20: function () { start(20); return true; },
     run: function () { start(preset.value === 'custom' ? number(custom) : +preset.value); return true; },
@@ -250,7 +254,7 @@
     act.pause.disabled = act.stop.disabled = !run; put(act.pause, run && run.paused ? 'Resume' : 'Pause');
     var fresh = !can && !run; act.shuffle.classList.toggle('k-btn--primary', fresh); act.next.classList.toggle('k-btn--primary', !fresh);
     status.setAttribute('role', on ? 'presentation' : 'status');
-    var L = exp.last; put(scramble, exp.origin === 'shuffle' ? 'Shuffle · seed ' + L.seed + (exp.tieRun ? ' · tie draw ' + (exp.tieRun + 1) : '') + ' · ' + L.moves.length + ' moves: ' + L.moves.join(' ') : 'Not shuffled. All 6 faces are full.');
+    var L = exp.last; put(scramble, exp.origin === 'shuffle' ? 'Shuffle · seed ' + L.seed + (exp.tieRun ? ' · tie draw ' + (exp.tieRun + 1) : '') + ' · ' + L.moves.length + (L.moves.length === 1 ? ' move: ' : ' moves: ') + L.moves.join(' ') : 'Not shuffled. All 6 faces are full.');
     var d = Lab.decision.DEFAULT_RULES, same = Object.keys(d).every(function (k) { return k === 'stop' || exp.rules[k] === d[k]; });
     put(mode, same ? 'Default algorithm' : 'Modified algorithm'); mode.classList.toggle('k-chip--warn', !same);
   }
