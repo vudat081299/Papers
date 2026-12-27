@@ -180,6 +180,17 @@ window.HUB = {
     },
     {
       section: 'master-thesis',
+      href: 'pages/paper-topics.html',
+      key: 'j',
+      kind: 'Topic list',
+      title: 'Paper Topics',
+      hint: 'Đề tài viết paper',
+      desc: 'Đề tài paper khoa học dữ liệu làm một mình được, dữ liệu tải thẳng. Mỗi đề tài có câu hỏi, dữ liệu, bài gần nhất, rủi ro và ý kiến phản biện; tìm và lọc được.',
+      tags: ['Papers', 'Ranking'],
+      keywords: 'chọn đề tài bài báo nghiên cứu paper topic dữ liệu công khai phản biện xếp hạng benchmark iOS toán thống kê machine learning'
+    },
+    {
+      section: 'master-thesis',
       href: 'masters-degree/research-proposal-project/research-proposal-project.html',
       key: 'r',
       kind: 'Guide',
