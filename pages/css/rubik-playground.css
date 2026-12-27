@@ -45,6 +45,12 @@
 .rk-note { height: 34px; padding: 0 var(--s4); overflow: auto hidden; border-top: 1px solid var(--line-2); color: var(--ink-2); font: 500 var(--fs-xs)/33px var(--mono); white-space: nowrap; }
 .rk-note b { color: var(--ink); }
 .rk-note.is-quiet { color: var(--ink-3); }
+/* Hàng xáo: chuỗi dài thì cuộn trong phần của nó */
+.rk-shuffle { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) 0 var(--s2) var(--s4); border-top: 1px solid var(--line-2); }
+.rk-shuffle > .k-btn { flex: none; }
+.rk-shuffle__steps { display: flex; flex: none; align-items: center; gap: var(--s2); color: var(--ink-2); font-size: var(--fs-sm); }
+.rk-shuffle__steps .k-input { width: 76px; }
+.rk-shuffle > .rk-note { flex: 1; min-width: 0; border-top: 0; padding-left: 0; }
 .rk-controls { gap: var(--s2); }
 .rk-controls__gap { flex: 0 0 var(--s1); }
 .rk-controls .k-input { width: 76px; }
@@ -126,6 +132,8 @@
 
 @media (max-width: 1000px) { .rk-pair { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
+  .rk-shuffle { flex-wrap: wrap; row-gap: 0; padding-bottom: 0; }
+  .rk-shuffle > .rk-note { flex-basis: 100%; }
   .rk-cube { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--s3); }
   .rk-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rk-batch .k-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }

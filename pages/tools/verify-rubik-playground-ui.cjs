@@ -14,8 +14,9 @@ const Lab = globalThis.RubikLab, E = Lab.engine, BASE = process.env.BASE || 'htt
   let passed = 0, failed = 0;
   const act = (a, o) => p.click(`#cube [data-act=${a}]`, Object.assign({ timeout: 5000 }, o)), off = a => p.$eval(`#cube [data-act=${a}]`, b => b.disabled);
   const setting = async (label, on) => { const box = p.locator('.rk-settings .k-choice', { hasText: label }).locator('input'); if (await box.isChecked() !== on) await box.click(); };
-  const select = (sel, v) => p.$eval(sel, (s, v) => { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); }, v), SPEED = '#cube .rk-dd:not(.rk-dd-steps) select', TIE = '.rk-settings .k-control:nth-child(3) select', STOP = '.rk-settings .k-control:nth-child(4) select', DEPTH = '.rk-settings .k-control:nth-child(5) select', COMMIT = '.rk-settings .k-control:nth-child(6) select';
+  const select = (sel, v) => p.$eval(sel, (s, v) => { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); }, v), SPEED = '#cube .rk-dd:not(.rk-dd-steps) select', TIE = '.rk-settings .k-control:nth-child(2) select', STOP = '.rk-settings .k-control:nth-child(3) select', DEPTH = '.rk-settings .k-control:nth-child(4) select', COMMIT = '.rk-settings .k-control:nth-child(5) select';
   const field = async (n, v) => { await p.fill(`.rk-settings .k-control:nth-child(${n}) input`, String(v)); await p.locator(`.rk-settings .k-control:nth-child(${n}) input`).blur(); };
+  const mix = v => p.fill('.rk-shuffle input', String(v));
   const idle = () => p.waitForFunction(() => !window.RubikLab.app.running(), null, { timeout: 30000 });
   const away = () => p.mouse.move(2, 2);
   /* Thứ đang hiện trên màn, đọc từ DOM. */
@@ -43,7 +44,7 @@ const Lab = globalThis.RubikLab, E = Lab.engine, BASE = process.env.BASE || 'htt
   await p.click('#settings > summary');
 
   await test('mở trang: khối hoàn chỉnh, đã full, không xoay tiếp được', async () => { const t = await synced(); eq(t.key, '123456'.split('').map(c => c.repeat(9)).join('')); ok(/All 6 faces full · 0 steps/.test((await screen()).status)); eq([await off('next'), await off('run20'), await off('run')], [true, true, true]); });
-  await test('Shuffle: đúng chuỗi của seed, 25 bước xáo, bước giải bằng 0', async () => { await field(2, 'ui-1'); await act('shuffle'); const t = await synced(), m = E.shuffle(25, Lab.random.seed('ui-1|shuffle')).moves; eq(t.key, E.key(E.applyAll(E.solved(), m))); eq(t.cursor, 0); ok((await p.textContent('.rk-note.is-quiet >> nth=-1')).includes(m.join(' '))); });
+  await test('Shuffle: đúng chuỗi của seed, 25 bước xáo, bước giải bằng 0', async () => { await field(1, 'ui-1'); await act('shuffle'); const t = await synced(), m = E.shuffle(25, Lab.random.seed('ui-1|shuffle')).moves; eq(t.key, E.key(E.applyAll(E.solved(), m))); eq(t.cursor, 0); ok((await p.textContent('.rk-shuffle .rk-note')).includes(m.join(' '))); });
   await test('Next step: đúng một bước, đúng phương án đang tô, mọi phần khớp nhau (25 lần)', async () => { for (let i = 1; i <= 25; i++) { const chosen = Object.entries((await screen()).cands).filter(([, v]) => v[2]).map(([m]) => m); eq(chosen.length, 1); await act('next'); const t = await synced(); eq(t.cursor, i); eq(t.entry.move, chosen[0]); } });
   await test('Run 20 steps: đúng 20 bước, từng bước hiện ra; bấm dồn không tạo lượt chạy thứ hai', async () => {
     await select(SPEED, '60'); const a = (await truth()).cursor;
@@ -77,11 +78,11 @@ const Lab = globalThis.RubikLab, E = Lab.engine, BASE = process.env.BASE || 'htt
   await test('đổi cách chấm: điểm tối đa, thống kê, biểu đồ đổi theo; Restore defaults trả về 48', async () => { await setting('Include diagonal', true); let t = await synced(); eq([t.max, t.cursor], [72, 0]); await act('run20'); await idle(); await synced(); ok((await p.$$eval('#score-chart .k-axis text', a => a.map(x => x.textContent))).includes('72')); ok(/Modified/.test(await p.textContent('#settings > summary'))); await p.click('[data-act=defaults]'); eq((await synced()).max, 48); ok(/Default algorithm/.test(await p.textContent('#settings > summary'))); });
   await test('6 mặt full giữa lúc chạy: dừng ngay, khoá nút, hiện số bước', async () => {
     let seed = 0, x; do { x = new Lab.Experiment(); x.shuffle('s' + ++seed, 3); for (let i = 0; i < 20 && x.step(); i++); } while (x.stop() !== 'all-faces' || x.cursor < 2);
-    await field(1, 3); await field(2, 's' + seed); await act('shuffle'); await select(SPEED, '60'); await act('run20'); await idle(); const t = await synced(), s = await screen(); eq(t.moves, x.entries.slice(1).map(e => e.move)); ok(s.status.includes(`All 6 faces full · ${x.cursor} steps`), s.status); eq([await off('next'), await off('run20'), await off('run'), await off('pause')], [true, true, true, true]);
+    await mix(3); await field(1, 's' + seed); await act('shuffle'); await select(SPEED, '60'); await act('run20'); await idle(); const t = await synced(), s = await screen(); eq(t.moves, x.entries.slice(1).map(e => e.move)); ok(s.status.includes(`All 6 faces full · ${x.cursor} steps`), s.status); eq([await off('next'), await off('run20'), await off('run'), await off('pause')], [true, true, true, true]);
     await act('undo'); await synced(); ok(!await off('next')); await act('next'); ok((await screen()).status.includes('All 6 faces full'));
   });
   await test('nhìn trước, đi hết đường: đổi cài đặt thì bảng, dòng Chosen path và lịch sử đổi theo; nước ngược luôn bị gạch', async () => {
-    await field(1, 25); await field(2, 'ui-3'); await act('shuffle'); await synced();
+    await mix(25); await field(1, 'ui-3'); await act('shuffle'); await synced();
     for (const [depth, commit] of [['1', 'first'], ['2', 'first'], ['3', 'path']]) { await select(DEPTH, depth); await select(COMMIT, commit); for (let i = 0; i < 4; i++) { await act('next'); const t = await synced(); eq(await p.$$eval('.rk-cand.is-blocked', b => b.map(x => x.dataset.move)), [E.move(t.entry.move).inverse]); } const x = new Lab.Experiment({ depth: +depth, commit }); x.shuffle('ui-3', 25); for (let i = 0; i < 4; i++) x.step(); eq((await truth()).moves, x.entries.slice(1).map(e => e.move)); eq((await screen()).rows[2][8].startsWith('↳'), commit === 'path'); }
     await p.click('[data-act=defaults]');
   });
@@ -96,9 +97,13 @@ const Lab = globalThis.RubikLab, E = Lab.engine, BASE = process.env.BASE || 'htt
       await q.close(); }));
     await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('#turns').open); eq(await truth(), before);
   });
-  await test('điều kiện dừng One face: dừng khi có một mặt xong; đổi lại thì đi tiếp được', async () => { await field(1, 1); await field(2, 'f'); await select(STOP, 'any-face'); await act('shuffle'); ok(/one face full/.test((await screen()).status)); ok(await off('next')); await select(STOP, 'all-faces'); ok(!await off('next')); });
+  await test('số bước shuffle nằm cạnh nút: đúng số bước đã nhập, Enter cũng xáo, ngoài khoảng thì kéo về', async () => {
+    for (const n of [1, 5, 12]) { await mix(n); await act('shuffle'); eq(await p.evaluate(() => window.RubikLab.app.exp.last.moves.length), n); eq((await synced()).cursor, 0); ok((await p.textContent('.rk-shuffle .rk-note')).includes(` · ${n} ${n === 1 ? 'move' : 'moves'}: `)); }
+    await mix(7); await p.press('.rk-shuffle input', 'Enter'); eq(await p.evaluate(() => window.RubikLab.app.exp.last.moves.length), 7); await mix(0); await act('shuffle'); eq(await p.inputValue('.rk-shuffle input'), '1');
+  });
+  await test('điều kiện dừng One face: dừng khi có một mặt xong; đổi lại thì đi tiếp được', async () => { await mix(1); await field(1, 'f'); await select(STOP, 'any-face'); await act('shuffle'); ok(/one face full/.test((await screen()).status)); ok(await off('next')); await select(STOP, 'all-faces'); ok(!await off('next')); });
   await test('Batch: chạy ở luồng riêng, thí nghiệm vẫn bấm được, kết quả trùng với tính lại, xuất CSV và JSON', async () => {
-    await field(1, 25); await field(2, 'ui-2'); await act('shuffle'); const t = await truth(); await p.fill('#batch .k-control:nth-child(1) input', '600'); await p.fill('#batch .k-control:nth-child(4) input', 'b');
+    await mix(25); await field(1, 'ui-2'); await act('shuffle'); const t = await truth(); await p.fill('#batch .k-control:nth-child(1) input', '600'); await p.fill('#batch .k-control:nth-child(4) input', 'b');
     await p.click('[data-act=batch-run]'); await p.waitForFunction(() => /^[1-9][\d,]* \/ 600$/.test(document.querySelector('#batch .rk-status__text').textContent)); await act('next'); const u = await synced(); eq(u.cursor, t.cursor + 1); await p.waitForFunction(() => /runs in/.test(document.querySelector('#batch .rk-status__text').textContent), null, { timeout: 60000 }); eq(await truth(), u);
     const cfg = { trials: 600, shuffleSteps: 25, maxSteps: 100, seed: 'b', rules: Lab.decision.DEFAULT_RULES }, all = Lab.batch.collector(cfg); for (let i = 1; i <= 600; i++) all.add(Lab.batch.runTrial(cfg, i)); const r = all.result();
     eq(await p.$eval('#batch [data-k=final]', e => e.textContent), r.summary.meanFinal.toFixed(2)); eq(await p.$eval('#batch [data-k=peak]', e => e.textContent), (100 * r.summary.localMaxRate).toFixed(1) + '%');

@@ -19,7 +19,6 @@ window.GLOSSARY = Object.assign(window.GLOSSARY || {}, {
   'no-gain-ahead': { en: 'No gain ahead', vi: 'Không thấy đường tăng', short: 'Nhìn hết số nước cho phép mà không đường nào kết thúc cao hơn điểm hiện tại.' },
   'confirmed-cycle': { en: 'Confirmed cycle', vi: 'Chu kỳ chắc chắn', short: 'Mọi thứ quyết định bước sau đều đã lặp lại, nên đoạn này sẽ lặp mãi.' },
   /* Cài đặt */
-  'shuffle-steps': { en: 'Shuffle steps', short: 'Số phép xoay ngẫu nhiên, không xoay hai lần liền một mặt.' },
   'seed': { en: 'Seed', short: 'Cùng seed, cùng cài đặt thì ra đúng khối và đúng đường đi cũ.' },
   'keep-seed': { en: 'Keep this seed', short: 'Tắt: mỗi lần Shuffle lấy một seed mới.' },
   'new-ties': { en: 'New tie draws on restart', short: 'Bật: Restart giữ khối cũ nhưng phá hoà theo một dãy khác. Tắt: đi lại đúng đường cũ.' },
