@@ -67,7 +67,7 @@ struct ReadyView: View {
 struct WristWarning: View {
     var body: some View {
         Label {
-            Text("Watch đang ở tay \(handName(DeviceStatus.wrist)), không phải tay cầm vợt. Vẫn ghi được, nhưng app sẽ không có tốc độ vung và dễ sót cú hơn. Muốn đủ thì đổi tay, rồi đổi cổ tay trong Cài đặt của Watch, mục Cài đặt chung, Hướng.")
+            Text("Không đeo ở tay cầm vợt: vẫn ghi được, nhưng dễ sót cú và không có tốc độ vung.")
                 .font(.footnote)
         } icon: {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
@@ -113,7 +113,7 @@ private struct ProfileView: View {
                     Text("Tay trái").tag(Hand.left)
                 }
             } footer: {
-                Text("Dùng khi bắt đầu từ Watch. Bắt đầu từ iPhone thì lấy theo iPhone. Đang đeo ở tay \(handName(DeviceStatus.wrist)), theo cài đặt của đồng hồ.")
+                Text("Dùng khi bắt đầu từ Watch. Bắt đầu từ iPhone thì lấy theo iPhone. Đang đeo ở tay \(handName(DeviceStatus.wrist)), theo cài đặt của đồng hồ. Đổi tay thì đổi cả trong Cài đặt của Watch, mục Cài đặt chung, Hướng.")
             }
         }
         .navigationTitle("Người đeo")

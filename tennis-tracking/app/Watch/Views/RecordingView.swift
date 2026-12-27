@@ -17,7 +17,6 @@ struct RecordingView: View {
                             .accessibilityLabel("Thời gian đã ghi")
                     }
                     if let warning = model.cameraWarning { camera(warning) }
-                    if model.isOnWrongWrist { WristWarning() }
                     if let notice = model.notice {
                         Banner(text: notice, symbol: "info.circle.fill", tint: .blue) { model.dismissNotice() }
                     }
@@ -37,6 +36,8 @@ struct RecordingView: View {
                     } label: {
                         Label("Stop", systemImage: "stop.fill").frame(maxWidth: .infinity)
                     }
+                    // Below the buttons: it cannot be changed during play and must not push them off the screen.
+                    if model.isOnWrongWrist { WristWarning() }
                 }
             }
             // The wrist bends during play and can press the screen.
