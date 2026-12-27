@@ -99,7 +99,7 @@ Luật chọn popup hay ngăn phải: CLAUDE.md §7. Phần cần mắt người
 
 ## 8 · Đừng đọc lại bảng thành câu
 
-Hỏi: đoạn này nói một ý, hay đọc lại một bảng số?
+Hỏi: đoạn này nói một ý, hay đọc lại một bảng số? (Số trong ví dụ là minh hoạ.)
 
 > ✗ "Số giờ mỗi ngày: ngày 1 5.8 giờ, ngày 2 5.3 giờ, ngày 3 5.9 giờ, … ngày 14 5.8 giờ. Tổng 75.8 giờ."
 >

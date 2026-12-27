@@ -22,7 +22,7 @@ và khoảng 8 GB đĩa. Không cần cài Python, dbt hay Dagster trên máy: t
 - Đã build image từ trước mà `requirements*.txt` hay một `Dockerfile` đổi: `make build` rồi `make up`. `make up` không tự
   build lại khi tag `epl-tools:dev`, `epl-superset:dev` đã có.
 - Bỏ `ZENODO=` thì asset `bronze_zenodo_matches` tự tải CSV từ Zenodo (4,5 MB, kiểm SHA-256).
-- Đầu ra mẫu của bước 2, 7 trên 17 dòng. `smoke.py` cắt chi tiết lỗi ở 140 ký tự; `…` là chỗ lược bớt ở đây:
+- Đầu ra mẫu của bước 2 (trích 7 trong 17 dòng). `smoke.py` cắt chi tiết lỗi ở 140 ký tự; `…` là chỗ lược bớt ở đây:
 
       PASS  svc_ingest can write bronze  -- bronze.smoke_canary 0 -> 1 rows
       PASS  svc_bi denied READ on bronze  -- HTTP Error: GetTableInformation endpoint returned response code Forbidden_403 with message "Principal 'svc_bi' with activated PrincipalRoles
@@ -77,6 +77,8 @@ Khi stack đầy đủ không lên kịp, nộp bằng đường này; nó cho c
    không chặn lượt chạy sau. Metadata của Superset lite nằm trong SQLite trên volume `superset_lite_home`.
 
 ## Khi nào lùi
+
+Stack đầy đủ đang chạy thì `make down` trước khi `make up-lite`: hai bản dùng chung cổng.
 
 | Dấu hiệu | Lùi về |
 |---|---|
@@ -358,8 +360,6 @@ Phương án khác và lúc nên chọn: `docs/adr/0001-stack.md`, mục Phase 2
 | `iceberg_expire_snapshots(…, retain_last := 2)` trả `deleted_snapshots` 0 | không truyền `older_than` thì chỉ snapshot đủ cũ mới được xét | thêm `older_than := now()::TIMESTAMP` |
 | `iceberg_rewrite_data_files(…)` trả 0 file được gộp dù bảng có 4 file dữ liệu và 3 file delete | ngưỡng mặc định (số file tối thiểu, cỡ file) | `rewrite_all := true`, chỉ gọi khi bảng có hơn một file sống |
 | Expire xong, file cũ vẫn trên MinIO | `iceberg_expire_snapshots` chỉ sửa metadata | `LakeStore.maintain` tự xoá file mồ côi |
-| `make smoke`: `svc_bi denied Iceberg maintenance on gold  -- statement succeeded` | hàm bảng của DuckDB chỉ commit khi kết quả được đọc hết; `con.execute(sql)` chưa đọc | `con.execute(sql).fetchall()` |
-| `make parity`: `gold.bq4_summary -- no run_local counterpart`; `gold.bq1_match_totals -- columns differ: only lake ['xg_usable']` | `sprt.main` chỉ ghi `results/bq4_summary.csv`; vế Python thiếu cột cờ của model dbt | `sprt.main` ghi thêm `gold/bq4_summary.parquet`; `parity.py` thêm `xg_usable` |
 | `make up-stream`: `kafka-init` thoát mã 1, `MultipleArgumentsForOptionException: Found multiple arguments for option topic` | `kafka-topics.sh --describe` chỉ nhận một `--topic` | một biểu thức: `--topic 'epl[.].*'` |
 | `docker pull spark:…`: `429 Too Many Requests` | Docker Hub giới hạn số lần tải | thử lại sau; hoặc `docker pull public.ecr.aws/docker/library/spark:<tag>` rồi `docker tag` về tên gốc |
 | Container `stream` ~1,5 GB RAM | heap G1 640 MB giữ nguyên, cộng metaspace, code cache, vùng malloc | `--driver-memory 512m`, `-XX:+UseSerialGC`, giới hạn ngoài heap, `MALLOC_ARENA_MAX=2`: ~950 MB |

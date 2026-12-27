@@ -199,7 +199,7 @@ Panel hẹp (300–640px), nên mọi thứ giành nhau bề rộng:
 
 - Chữ hướng dẫn: một câu ở phụ đề dock, một câu gợi ý mỗi khối, và chỉ nói thứ bố cục không tự nói.
 - Khối "Đưa vào repo" là hai bước; hai nút xếp theo thứ tự đã nói ra điều đó, đừng đánh số vào nhãn.
-- Số ghi chú trên nút thanh trên không phải badge: một con số sau nhãn, ngăn bằng vạch mảnh (`Notes · 3`).
+- Số ghi chú trên nút thanh trên không phải badge: một con số sau nhãn, ngăn bằng vạch mảnh (`Notes │ 3`).
 - Đừng tô màu con số theo "có chỗ tắc": nó là tổng ghi chú. Số chỗ tắc nói ở tiêu đề mục "Đã ghi" và tooltip.
 
 ### 0.6 Một thang khoảng cách, khai theo quan hệ
@@ -424,8 +424,6 @@ Cổng không thấy layout. Sửa giao diện thì mở trang; sửa chữ hay 
 
 - Cách mở: chạy `python3 -m http.server` ở gốc repo, rồi vào
   `http://localhost:8000/masters-degree/data-science-roadmap/data-science-roadmap.html`.
-- Lặp qua nhiều bài bằng `location.hash`: bỏ `await` nếu hash không đổi (`hashchange` không bắn). `location.hash`
-  không tải lại trang; thứ chỉ đọc `localStorage` lúc khởi động thì cần `location.reload()`.
 
 Chỉ khi xem bằng pane preview của Claude (công cụ `preview_start`):
 

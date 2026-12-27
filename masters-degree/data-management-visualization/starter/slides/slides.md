@@ -37,7 +37,7 @@ title: Premier League 2000-26 — four questions on a lakehouse
 MinIO + Iceberg + Polaris (PostgreSQL) → dbt-duckdb → Dagster → Superset, Docker Compose, one laptop
 
 - Versioned tables (snapshots), lineage, least privilege, a quality gate: what the course assesses
-- Three principals: `svc_ingest` appends bronze · `svc_transform` writes silver/gold · `svc_bi` reads gold only
+- Three principals: `svc_ingest` appends bronze · `svc_transform` writes silver/gold · `svc_bi` reads gold and ops only
 - Same graph without the stack: `make up-lite`, `python -m pipelines.run_local`
 
 <!-- make smoke proves every principal is refused everything else (svc_bi reading bronze → 403). -->

@@ -12,7 +12,7 @@ Cột cuối cho biết ai bắt; "mắt" là không cổng nào canh.
 
 | vừa đổi | phải đổi theo | ai bắt |
 |---|---|---|
-| thêm một bài | `TREE` · `<template>` đúng vị trí · `PAYOFF` của bài mới và của bài đứng ngay trước · `WEEKS[].ids` · `ACCEPT` nếu là bài bắt buộc · câu hỏi ở `data/quiz.json` · tóm tắt ở `tools/roadmap-summaries.json` | cổng, trừ `PAYOFF` bài trước (`G-NEXT` chỉ nhắc) |
+| thêm một bài | `TREE` · `<template>` đúng vị trí · `PAYOFF` của bài mới và của bài đứng ngay trước · `WEEKS[].ids` · `ACCEPT` khi cần (việc 1, bước 5) · câu hỏi ở `data/quiz.json` · tóm tắt ở `tools/roadmap-summaries.json` | cổng, trừ `PAYOFF` bài trước (`G-NEXT` chỉ nhắc) |
 | xoá một bài | như trên, cộng `DAYS` · `SCOPE` · `DELIV_MIN` · `READONLY_OK` · `COMPS[].lessons` và `.key` · `PORTFOLIO[].id` · `tools/concepts.json` · mục của bài ở `data/quiz.json` và `tools/roadmap-summaries.json` · mọi `data-goto="id"`, `href="#/id"` | cổng, phần tham chiếu |
 | dời bài trong chặng | vị trí trong `TREE` và vị trí `<template>` (phải khớp nhau) · `PAYOFF` các bài kề · `WEEKS`/`DAYS` nếu tuần, ngày đổi | `G-ORDER`, `G-NEXT` |
 | dời bài sang chặng khác | như trên; giữ nguyên `id` của bài | như trên |
@@ -52,18 +52,18 @@ Tìm bằng `grep -n "^const TREE" data-science-roadmap.html`; đừng tin số 
 | `PAYOFF` | `[kết quả, dẫn đi đâu]`, hiện ở đầu và cuối bài | bài | có |
 | `WEEKS` | lịch 8 tuần: `ids`, `out`, `needs`, `proof`, `next`, `mile` | bài | có, phải phủ hết bài |
 | `DAYS` | lịch 14 ngày: `ids`, `out`, `proof`, `note`, `mile` | bài | không, chỉ bài vào fast track |
-| `ACCEPT` | tiêu chí đạt | bài | không; bài bắt buộc gần như luôn cần |
+| `ACCEPT` | tiêu chí đạt | bài | không; khi nào cần: việc 1, bước 5 |
 | `QUIZ` | câu hỏi, nằm ở `data/quiz.json` (việc 7) | bài | nên có (`G-QUIZ-COV`) |
 | `SCOPE` | nhãn phạm vi (`aware`/`skeleton`/`weeks`) | bài | không |
 | `DELIV_MIN` | sàn phút cho cột deliverable | bài | không |
 | `READONLY_OK` | bài bắt buộc được phép chỉ đọc (bài tra cứu) | bài | không |
-| `COMPS` | 9 nhóm năng lực: `lessons`, `key`, `cap`, `evid` | bài | có, mọi bài thuộc ≥1 nhóm |
+| `COMPS` | 9 nhóm năng lực: `lessons`, `key`, `cap`, `evid` | bài | không, chỉ bài tiêu biểu; bài thuộc nhóm nào lấy theo chặng, ở `COMP_PHASE` |
 | `PORTFOLIO` | sản phẩm hiện trên trang chủ | bài | không |
 | `PHASE_OUTCOME` | một câu "xong chặng này làm được gì" | chặng | theo chặng |
 | `COMP_PHASE` | chặng → số hiệu nhóm năng lực | chặng | theo chặng |
 
-- `mile` (ở `WEEKS` và `DAYS`) phải đi kèm `proof`: `milestoneDone()` chỉ báo "đã đạt" khi mọi bài trong
-  `proof` ở mức cao nhất, nên mốc thiếu `proof` đứng ở "chưa đạt checklist" mãi mà không cổng nào bắt.
+- `mile` (ở `WEEKS` và `DAYS`) phải đi kèm `proof`, và mọi bài trong `proof` phải có `ACCEPT`; thiếu
+  thì mốc không bao giờ báo "đã đạt". `G-PLAN` chặn cả hai, trừ một chỗ phải tự soi: bài trong `proof` của `DAYS` thiếu `ACCEPT`.
 - Tiến độ của người học lưu trong trình duyệt theo `id` bài: đổi `id` là họ mất tiến độ bài ấy.
 - Bài mới: đặt `id` theo tiền tố của chặng ở bảng dưới. Bài đã dời giữ `id` cũ, như `d-framing` ở `p0`.
 - `id` chặng có thể khác số trên tiêu đề: `p3` hiện là "2 · Vòng đời dữ liệu".
@@ -90,8 +90,8 @@ Trước khi gõ, trả lời bốn câu ở CLAUDE.md §6. Rồi:
    ```
 4. `WEEKS`: thêm id vào `ids` của một tuần (`G-PLAN` chặn nếu bài không ở tuần nào); deliverable tuần nào
    cần bài này thì thêm vào `needs` của tuần đó.
-5. `ACCEPT` nếu là bài bắt buộc có deliverable. Bài `core` không có `x`, `d` lẫn `ACCEPT` thì `G-PLAN` báo
-   lỗi, trừ khi nằm trong `READONLY_OK` — chỗ đó chỉ cho bài tra cứu thật.
+5. `ACCEPT`: phải có khi bài nằm trong `proof` của một mốc, hoặc bài `core` không có cả `x` lẫn `d` (trừ bài tra cứu
+   thật, khai ở `READONLY_OK`). Bài khác: thêm khi nó ra một sản phẩm kiểm được.
    ```js
    'f-newthing':[
      {k:'file',   v:'<code>src/x.py</code> tồn tại'},
