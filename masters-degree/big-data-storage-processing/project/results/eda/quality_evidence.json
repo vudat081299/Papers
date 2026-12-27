@@ -1,0 +1,256 @@
+{
+ "Q01": [
+  {
+   "match_id": 3869685,
+   "idx": 3436,
+   "period": 2,
+   "ts_ms": 3215867,
+   "type": "Duel"
+  },
+  {
+   "match_id": 3869685,
+   "idx": 3437,
+   "period": 2,
+   "ts_ms": 3215867,
+   "type": "Pass"
+  },
+  {
+   "match_id": 3869685,
+   "idx": 3438,
+   "period": 2,
+   "ts_ms": 275,
+   "type": "Ball Receipt*"
+  },
+  {
+   "match_id": 3869685,
+   "idx": 3439,
+   "period": 2,
+   "ts_ms": 3217921,
+   "type": "Half End"
+  },
+  {
+   "match_id": 3869685,
+   "idx": 3440,
+   "period": 2,
+   "ts_ms": 3217921,
+   "type": "Half End"
+  },
+  {
+   "match_id": 3869685,
+   "idx": 3441,
+   "period": 3,
+   "ts_ms": 0,
+   "type": "Half Start"
+  }
+ ],
+ "Q05": [
+  {
+   "match_id": 3825848,
+   "idx": 2588,
+   "period": 2,
+   "ts_ms": 2814714,
+   "type": "Pass"
+  },
+  {
+   "match_id": 3825848,
+   "idx": 2589,
+   "period": 2,
+   "ts_ms": 2815269,
+   "type": "Block"
+  },
+  {
+   "match_id": 3825848,
+   "idx": 2590,
+   "period": 1,
+   "ts_ms": 2818878,
+   "type": "Ball Receipt*"
+  },
+  {
+   "match_id": 3825848,
+   "idx": 2591,
+   "period": 1,
+   "ts_ms": 2818878,
+   "type": "Carry"
+  },
+  {
+   "match_id": 3825848,
+   "idx": 2592,
+   "period": 2,
+   "ts_ms": 2835069,
+   "type": "Pass"
+  }
+ ],
+ "Q07": [
+  {
+   "match_id": 68315,
+   "idx": 724,
+   "type": "Dribble",
+   "x": 120.4000015258789,
+   "y": 16.600000381469727
+  },
+  {
+   "match_id": 68315,
+   "idx": 725,
+   "type": "Carry",
+   "x": 120.4000015258789,
+   "y": 16.600000381469727
+  },
+  {
+   "match_id": 68315,
+   "idx": 726,
+   "type": "Pass",
+   "x": 120.0999984741211,
+   "y": 25.5
+  },
+  {
+   "match_id": 68315,
+   "idx": 2660,
+   "type": "Foul Won",
+   "x": 13.300000190734863,
+   "y": 80.30000305175781
+  }
+ ],
+ "Q09": [
+  {
+   "match_id": 7457,
+   "hs": 3,
+   "aws": 4,
+   "hg": 3,
+   "ag": 3,
+   "ho": 0,
+   "ao": 1,
+   "hp": 0,
+   "ap": 0
+  },
+  {
+   "match_id": 7521,
+   "hs": 1,
+   "aws": 2,
+   "hg": 1,
+   "ag": 1,
+   "ho": 0,
+   "ao": 1,
+   "hp": 0,
+   "ap": 0
+  },
+  {
+   "match_id": 7529,
+   "hs": 2,
+   "aws": 0,
+   "hg": 1,
+   "ag": 0,
+   "ho": 1,
+   "ao": 0,
+   "hp": 0,
+   "ap": 0
+  }
+ ],
+ "Q10": [
+  {
+   "match_id": 7581,
+   "hs": 1,
+   "aws": 1,
+   "hg": 1,
+   "ag": 1,
+   "ho": 0,
+   "ao": 0,
+   "hp": 3,
+   "ap": 2
+  },
+  {
+   "match_id": 7582,
+   "hs": 1,
+   "aws": 1,
+   "hg": 0,
+   "ag": 1,
+   "ho": 1,
+   "ao": 0,
+   "hp": 3,
+   "ap": 4
+  },
+  {
+   "match_id": 7585,
+   "hs": 1,
+   "aws": 1,
+   "hg": 1,
+   "ag": 1,
+   "ho": 0,
+   "ao": 0,
+   "hp": 3,
+   "ap": 4
+  }
+ ],
+ "Q12": [
+  {
+   "match_id": 3825609,
+   "idx": 2985,
+   "type": "Shot",
+   "duration": 1746.5999755859375
+  },
+  {
+   "match_id": 7579,
+   "idx": 2127,
+   "type": "Tactical Shift",
+   "duration": 1471.9000244140625
+  },
+  {
+   "match_id": 7579,
+   "idx": 1585,
+   "type": "Tactical Shift",
+   "duration": 1172.300048828125
+  },
+  {
+   "match_id": 7567,
+   "idx": 2534,
+   "type": "Tactical Shift",
+   "duration": 895.9000244140625
+  }
+ ],
+ "Q22": [
+  {
+   "match_id": 3837706,
+   "frames": 3548,
+   "matched": 0
+  },
+  {
+   "match_id": 3877115,
+   "frames": 3808,
+   "matched": 0
+  },
+  {
+   "match_id": 3877170,
+   "frames": 3097,
+   "matched": 0
+  },
+  {
+   "match_id": 3877194,
+   "frames": 3174,
+   "matched": 0
+  },
+  {
+   "match_id": 3895158,
+   "frames": 3318,
+   "matched": 0
+  },
+  {
+   "match_id": 3895266,
+   "frames": 3615,
+   "matched": 0
+  },
+  {
+   "match_id": 3895309,
+   "frames": 3280,
+   "matched": 0
+  }
+ ],
+ "Q26": [
+  {
+   "match_id": 3845506,
+   "bytes": 6260494,
+   "error": "unexpected character, expected ',' or '}': line 92794 column 3 (char 2637824)",
+   "line": 92794,
+   "longest_blank_nul_run": 16387,
+   "event_uuid_seen": 2762
+  }
+ ]
+}

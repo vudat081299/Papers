@@ -1,0 +1,9 @@
+data,group,team_matches,share,hit_rate,entries_vs_expected
+dữ liệu thật,mọi trận,2633,1.0000,0.5313,1.1165
+dữ liệu thật,z<2: không lệch rõ,1867,0.7091,0.5046,1.0746
+dữ liệu thật,z>=2: lệch rõ,766,0.2909,0.5966,1.2158
+dữ liệu thật,z>=3,236,0.0896,0.6398,1.3305
+xáo trộn trận trong giải (20 lần),mọi trận,52646,1.0000,0.4669,1.0068
+xáo trộn trận trong giải (20 lần),z<2: không lệch rõ,44891,0.8527,0.4650,1.0043
+xáo trộn trận trong giải (20 lần),z>=2: lệch rõ,7755,0.1473,0.4776,1.0215
+xáo trộn trận trong giải (20 lần),z>=3,1102,0.0209,0.4837,1.0089

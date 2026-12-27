@@ -1,0 +1,27 @@
+candidate,metric,window,opponent,minute,z,lane,opp_goal_lead
+A,final_third_pass,15,Manchester City,29,3.32,cánh trái,-1.00
+A,final_third_pass,15,Manchester City,30,3.36,cánh trái,-1.00
+A,final_third_pass,15,Manchester City,31,3.44,cánh trái,-1.00
+A,final_third_pass,15,Manchester City,32,3.40,cánh trái,-1.00
+A,final_third_pass,15,Manchester City,33,3.40,cánh trái,-1.00
+A,final_third_pass,30,Manchester City,31,3.11,cánh trái,-1.00
+A,final_third_pass,30,Manchester City,32,3.11,cánh trái,-1.00
+A,final_third_pass,30,Manchester City,33,3.11,cánh trái,-1.00
+A,final_third_pass,30,Manchester City,47,3.19,cánh trái,-1.00
+A,final_third_entry,15,Manchester City,41,2.59,nách trái,-1.00
+A,final_third_entry,15,Leicester City,19,3.11,trung lộ,1.00
+A,final_third_entry,15,Leicester City,20,2.81,trung lộ,1.00
+A,final_third_entry,15,Leicester City,21,2.81,trung lộ,1.00
+A,final_third_entry,15,Leicester City,22,2.54,trung lộ,1.00
+A,final_third_entry,30,Leicester City,47,2.90,nách trái,1.00
+A,final_third_entry,30,Leicester City,48,2.90,nách trái,2.00
+A,final_third_entry,30,Leicester City,49,3.99,nách trái,2.00
+A,final_third_entry,30,Leicester City,50,3.28,nách trái,2.00
+A,final_third_entry,30,Leicester City,51,2.96,nách trái,2.00
+B,press,15,Manchester City,22,1.73,"",-1.00
+B,press,15,Manchester City,23,1.73,"",-1.00
+B,press,15,Manchester City,24,1.73,"",-1.00
+B,press,15,Manchester City,25,1.73,"",-1.00
+B,press,15,Manchester City,26,1.73,"",-1.00
+B,press,15,Manchester City,28,1.73,"",-1.00
+B,escape,30,Leicester City,75,2.52,"",3.00

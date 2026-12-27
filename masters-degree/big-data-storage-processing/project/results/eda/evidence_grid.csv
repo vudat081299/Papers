@@ -1,0 +1,385 @@
+bq,team,player,x0,y0,n,share,base_share
+BQ1,Leicester City,"",0,0,0,0.0000,0.0000
+BQ1,Leicester City,"",0,10,0,0.0000,0.0000
+BQ1,Leicester City,"",0,20,0,0.0000,0.0002
+BQ1,Leicester City,"",0,30,0,0.0000,0.0000
+BQ1,Leicester City,"",0,40,0,0.0000,0.0000
+BQ1,Leicester City,"",0,50,0,0.0000,0.0000
+BQ1,Leicester City,"",0,60,0,0.0000,0.0000
+BQ1,Leicester City,"",0,70,0,0.0000,0.0000
+BQ1,Leicester City,"",10,0,0,0.0000,0.0000
+BQ1,Leicester City,"",10,10,0,0.0000,0.0000
+BQ1,Leicester City,"",10,20,0,0.0000,0.0002
+BQ1,Leicester City,"",10,30,0,0.0000,0.0000
+BQ1,Leicester City,"",10,40,0,0.0000,0.0002
+BQ1,Leicester City,"",10,50,1,0.0038,0.0000
+BQ1,Leicester City,"",10,60,0,0.0000,0.0000
+BQ1,Leicester City,"",10,70,0,0.0000,0.0000
+BQ1,Leicester City,"",20,0,0,0.0000,0.0000
+BQ1,Leicester City,"",20,10,0,0.0000,0.0000
+BQ1,Leicester City,"",20,20,0,0.0000,0.0000
+BQ1,Leicester City,"",20,30,0,0.0000,0.0002
+BQ1,Leicester City,"",20,40,0,0.0000,0.0002
+BQ1,Leicester City,"",20,50,0,0.0000,0.0000
+BQ1,Leicester City,"",20,60,0,0.0000,0.0000
+BQ1,Leicester City,"",20,70,0,0.0000,0.0000
+BQ1,Leicester City,"",30,0,0,0.0000,0.0000
+BQ1,Leicester City,"",30,10,0,0.0000,0.0003
+BQ1,Leicester City,"",30,20,0,0.0000,0.0000
+BQ1,Leicester City,"",30,30,0,0.0000,0.0002
+BQ1,Leicester City,"",30,40,0,0.0000,0.0003
+BQ1,Leicester City,"",30,50,0,0.0000,0.0003
+BQ1,Leicester City,"",30,60,0,0.0000,0.0002
+BQ1,Leicester City,"",30,70,0,0.0000,0.0002
+BQ1,Leicester City,"",40,0,0,0.0000,0.0005
+BQ1,Leicester City,"",40,10,0,0.0000,0.0012
+BQ1,Leicester City,"",40,20,0,0.0000,0.0009
+BQ1,Leicester City,"",40,30,0,0.0000,0.0009
+BQ1,Leicester City,"",40,40,0,0.0000,0.0003
+BQ1,Leicester City,"",40,50,0,0.0000,0.0007
+BQ1,Leicester City,"",40,60,1,0.0038,0.0002
+BQ1,Leicester City,"",40,70,0,0.0000,0.0005
+BQ1,Leicester City,"",50,0,0,0.0000,0.0010
+BQ1,Leicester City,"",50,10,1,0.0038,0.0019
+BQ1,Leicester City,"",50,20,2,0.0076,0.0014
+BQ1,Leicester City,"",50,30,0,0.0000,0.0010
+BQ1,Leicester City,"",50,40,0,0.0000,0.0017
+BQ1,Leicester City,"",50,50,0,0.0000,0.0031
+BQ1,Leicester City,"",50,60,0,0.0000,0.0010
+BQ1,Leicester City,"",50,70,1,0.0038,0.0009
+BQ1,Leicester City,"",60,0,2,0.0076,0.0024
+BQ1,Leicester City,"",60,10,0,0.0000,0.0026
+BQ1,Leicester City,"",60,20,1,0.0038,0.0038
+BQ1,Leicester City,"",60,30,0,0.0000,0.0022
+BQ1,Leicester City,"",60,40,0,0.0000,0.0022
+BQ1,Leicester City,"",60,50,1,0.0038,0.0029
+BQ1,Leicester City,"",60,60,0,0.0000,0.0024
+BQ1,Leicester City,"",60,70,0,0.0000,0.0031
+BQ1,Leicester City,"",70,0,2,0.0076,0.0065
+BQ1,Leicester City,"",70,10,3,0.0114,0.0099
+BQ1,Leicester City,"",70,20,3,0.0114,0.0080
+BQ1,Leicester City,"",70,30,2,0.0076,0.0060
+BQ1,Leicester City,"",70,40,2,0.0076,0.0048
+BQ1,Leicester City,"",70,50,7,0.0266,0.0075
+BQ1,Leicester City,"",70,60,3,0.0114,0.0060
+BQ1,Leicester City,"",70,70,3,0.0114,0.0065
+BQ1,Leicester City,"",80,0,5,0.0190,0.0190
+BQ1,Leicester City,"",80,10,11,0.0418,0.0200
+BQ1,Leicester City,"",80,20,4,0.0152,0.0180
+BQ1,Leicester City,"",80,30,2,0.0076,0.0156
+BQ1,Leicester City,"",80,40,3,0.0114,0.0147
+BQ1,Leicester City,"",80,50,7,0.0266,0.0219
+BQ1,Leicester City,"",80,60,5,0.0190,0.0224
+BQ1,Leicester City,"",80,70,8,0.0304,0.0183
+BQ1,Leicester City,"",90,0,14,0.0532,0.0346
+BQ1,Leicester City,"",90,10,13,0.0494,0.0529
+BQ1,Leicester City,"",90,20,20,0.0760,0.0764
+BQ1,Leicester City,"",90,30,6,0.0228,0.0377
+BQ1,Leicester City,"",90,40,9,0.0342,0.0348
+BQ1,Leicester City,"",90,50,19,0.0722,0.0700
+BQ1,Leicester City,"",90,60,11,0.0418,0.0522
+BQ1,Leicester City,"",90,70,9,0.0342,0.0330
+BQ1,Leicester City,"",100,0,6,0.0228,0.0344
+BQ1,Leicester City,"",100,10,17,0.0646,0.0608
+BQ1,Leicester City,"",100,20,1,0.0038,0.0223
+BQ1,Leicester City,"",100,30,2,0.0076,0.0128
+BQ1,Leicester City,"",100,40,5,0.0190,0.0074
+BQ1,Leicester City,"",100,50,2,0.0076,0.0181
+BQ1,Leicester City,"",100,60,15,0.0570,0.0553
+BQ1,Leicester City,"",100,70,6,0.0228,0.0356
+BQ1,Leicester City,"",110,0,4,0.0152,0.0195
+BQ1,Leicester City,"",110,10,9,0.0342,0.0373
+BQ1,Leicester City,"",110,20,0,0.0000,0.0000
+BQ1,Leicester City,"",110,30,0,0.0000,0.0000
+BQ1,Leicester City,"",110,40,0,0.0000,0.0000
+BQ1,Leicester City,"",110,50,0,0.0000,0.0000
+BQ1,Leicester City,"",110,60,10,0.0380,0.0373
+BQ1,Leicester City,"",110,70,5,0.0190,0.0212
+BQ5,Leicester City,Danny Drinkwater,0,0,0,0.0000,0.0000
+BQ5,Leicester City,Danny Drinkwater,0,10,0,0.0000,0.0000
+BQ5,Leicester City,Danny Drinkwater,0,20,0,0.0000,0.0000
+BQ5,Leicester City,Danny Drinkwater,0,30,0,0.0000,0.0000
+BQ5,Leicester City,Danny Drinkwater,0,40,0,0.0000,0.0000
+BQ5,Leicester City,Danny Drinkwater,0,50,0,0.0000,0.0000
+BQ5,Leicester City,Danny Drinkwater,0,60,0,0.0000,0.0000
+BQ5,Leicester City,Danny Drinkwater,0,70,0,0.0000,0.0005
+BQ5,Leicester City,Danny Drinkwater,10,0,0,0.0000,0.0002
+BQ5,Leicester City,Danny Drinkwater,10,10,0,0.0000,0.0004
+BQ5,Leicester City,Danny Drinkwater,10,20,0,0.0000,0.0004
+BQ5,Leicester City,Danny Drinkwater,10,30,0,0.0000,0.0005
+BQ5,Leicester City,Danny Drinkwater,10,40,0,0.0000,0.0002
+BQ5,Leicester City,Danny Drinkwater,10,50,1,0.0096,0.0002
+BQ5,Leicester City,Danny Drinkwater,10,60,0,0.0000,0.0003
+BQ5,Leicester City,Danny Drinkwater,10,70,0,0.0000,0.0001
+BQ5,Leicester City,Danny Drinkwater,20,0,0,0.0000,0.0015
+BQ5,Leicester City,Danny Drinkwater,20,10,0,0.0000,0.0028
+BQ5,Leicester City,Danny Drinkwater,20,20,2,0.0192,0.0045
+BQ5,Leicester City,Danny Drinkwater,20,30,1,0.0096,0.0042
+BQ5,Leicester City,Danny Drinkwater,20,40,0,0.0000,0.0045
+BQ5,Leicester City,Danny Drinkwater,20,50,1,0.0096,0.0034
+BQ5,Leicester City,Danny Drinkwater,20,60,0,0.0000,0.0022
+BQ5,Leicester City,Danny Drinkwater,20,70,1,0.0096,0.0008
+BQ5,Leicester City,Danny Drinkwater,30,0,1,0.0096,0.0017
+BQ5,Leicester City,Danny Drinkwater,30,10,0,0.0000,0.0075
+BQ5,Leicester City,Danny Drinkwater,30,20,2,0.0192,0.0074
+BQ5,Leicester City,Danny Drinkwater,30,30,1,0.0096,0.0121
+BQ5,Leicester City,Danny Drinkwater,30,40,2,0.0192,0.0130
+BQ5,Leicester City,Danny Drinkwater,30,50,1,0.0096,0.0078
+BQ5,Leicester City,Danny Drinkwater,30,60,0,0.0000,0.0056
+BQ5,Leicester City,Danny Drinkwater,30,70,0,0.0000,0.0018
+BQ5,Leicester City,Danny Drinkwater,40,0,0,0.0000,0.0033
+BQ5,Leicester City,Danny Drinkwater,40,10,1,0.0096,0.0133
+BQ5,Leicester City,Danny Drinkwater,40,20,3,0.0288,0.0189
+BQ5,Leicester City,Danny Drinkwater,40,30,2,0.0192,0.0192
+BQ5,Leicester City,Danny Drinkwater,40,40,1,0.0096,0.0200
+BQ5,Leicester City,Danny Drinkwater,40,50,3,0.0288,0.0164
+BQ5,Leicester City,Danny Drinkwater,40,60,0,0.0000,0.0138
+BQ5,Leicester City,Danny Drinkwater,40,70,1,0.0096,0.0044
+BQ5,Leicester City,Danny Drinkwater,50,0,0,0.0000,0.0072
+BQ5,Leicester City,Danny Drinkwater,50,10,1,0.0096,0.0165
+BQ5,Leicester City,Danny Drinkwater,50,20,1,0.0096,0.0295
+BQ5,Leicester City,Danny Drinkwater,50,30,3,0.0288,0.0255
+BQ5,Leicester City,Danny Drinkwater,50,40,3,0.0288,0.0223
+BQ5,Leicester City,Danny Drinkwater,50,50,1,0.0096,0.0268
+BQ5,Leicester City,Danny Drinkwater,50,60,0,0.0000,0.0161
+BQ5,Leicester City,Danny Drinkwater,50,70,1,0.0096,0.0062
+BQ5,Leicester City,Danny Drinkwater,60,0,3,0.0288,0.0077
+BQ5,Leicester City,Danny Drinkwater,60,10,2,0.0192,0.0212
+BQ5,Leicester City,Danny Drinkwater,60,20,6,0.0577,0.0304
+BQ5,Leicester City,Danny Drinkwater,60,30,1,0.0096,0.0278
+BQ5,Leicester City,Danny Drinkwater,60,40,0,0.0000,0.0284
+BQ5,Leicester City,Danny Drinkwater,60,50,2,0.0192,0.0281
+BQ5,Leicester City,Danny Drinkwater,60,60,2,0.0192,0.0188
+BQ5,Leicester City,Danny Drinkwater,60,70,1,0.0096,0.0083
+BQ5,Leicester City,Danny Drinkwater,70,0,0,0.0000,0.0122
+BQ5,Leicester City,Danny Drinkwater,70,10,4,0.0385,0.0213
+BQ5,Leicester City,Danny Drinkwater,70,20,2,0.0192,0.0289
+BQ5,Leicester City,Danny Drinkwater,70,30,1,0.0096,0.0263
+BQ5,Leicester City,Danny Drinkwater,70,40,4,0.0385,0.0258
+BQ5,Leicester City,Danny Drinkwater,70,50,1,0.0096,0.0251
+BQ5,Leicester City,Danny Drinkwater,70,60,4,0.0385,0.0249
+BQ5,Leicester City,Danny Drinkwater,70,70,0,0.0000,0.0154
+BQ5,Leicester City,Danny Drinkwater,80,0,3,0.0288,0.0093
+BQ5,Leicester City,Danny Drinkwater,80,10,2,0.0192,0.0179
+BQ5,Leicester City,Danny Drinkwater,80,20,3,0.0288,0.0210
+BQ5,Leicester City,Danny Drinkwater,80,30,4,0.0385,0.0203
+BQ5,Leicester City,Danny Drinkwater,80,40,2,0.0192,0.0254
+BQ5,Leicester City,Danny Drinkwater,80,50,1,0.0096,0.0196
+BQ5,Leicester City,Danny Drinkwater,80,60,1,0.0096,0.0208
+BQ5,Leicester City,Danny Drinkwater,80,70,1,0.0096,0.0104
+BQ5,Leicester City,Danny Drinkwater,90,0,1,0.0096,0.0055
+BQ5,Leicester City,Danny Drinkwater,90,10,0,0.0000,0.0089
+BQ5,Leicester City,Danny Drinkwater,90,20,2,0.0192,0.0163
+BQ5,Leicester City,Danny Drinkwater,90,30,2,0.0192,0.0140
+BQ5,Leicester City,Danny Drinkwater,90,40,2,0.0192,0.0156
+BQ5,Leicester City,Danny Drinkwater,90,50,2,0.0192,0.0145
+BQ5,Leicester City,Danny Drinkwater,90,60,2,0.0192,0.0119
+BQ5,Leicester City,Danny Drinkwater,90,70,1,0.0096,0.0069
+BQ5,Leicester City,Danny Drinkwater,100,0,0,0.0000,0.0029
+BQ5,Leicester City,Danny Drinkwater,100,10,0,0.0000,0.0041
+BQ5,Leicester City,Danny Drinkwater,100,20,0,0.0000,0.0085
+BQ5,Leicester City,Danny Drinkwater,100,30,0,0.0000,0.0120
+BQ5,Leicester City,Danny Drinkwater,100,40,1,0.0096,0.0092
+BQ5,Leicester City,Danny Drinkwater,100,50,1,0.0096,0.0075
+BQ5,Leicester City,Danny Drinkwater,100,60,3,0.0288,0.0041
+BQ5,Leicester City,Danny Drinkwater,100,70,1,0.0096,0.0035
+BQ5,Leicester City,Danny Drinkwater,110,0,0,0.0000,0.0014
+BQ5,Leicester City,Danny Drinkwater,110,10,0,0.0000,0.0004
+BQ5,Leicester City,Danny Drinkwater,110,20,0,0.0000,0.0017
+BQ5,Leicester City,Danny Drinkwater,110,30,0,0.0000,0.0035
+BQ5,Leicester City,Danny Drinkwater,110,40,1,0.0096,0.0041
+BQ5,Leicester City,Danny Drinkwater,110,50,0,0.0000,0.0030
+BQ5,Leicester City,Danny Drinkwater,110,60,1,0.0096,0.0016
+BQ5,Leicester City,Danny Drinkwater,110,70,0,0.0000,0.0004
+BQ5,Leicester City,Riyad Mahrez,0,0,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,0,10,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,0,20,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,0,30,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,0,40,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,0,50,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,0,60,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,0,70,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,10,0,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,10,10,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,10,20,0,0.0000,0.0001
+BQ5,Leicester City,Riyad Mahrez,10,30,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,10,40,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,10,50,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,10,60,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,10,70,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,20,0,0,0.0000,0.0005
+BQ5,Leicester City,Riyad Mahrez,20,10,0,0.0000,0.0004
+BQ5,Leicester City,Riyad Mahrez,20,20,0,0.0000,0.0030
+BQ5,Leicester City,Riyad Mahrez,20,30,0,0.0000,0.0003
+BQ5,Leicester City,Riyad Mahrez,20,40,0,0.0000,0.0000
+BQ5,Leicester City,Riyad Mahrez,20,50,0,0.0000,0.0038
+BQ5,Leicester City,Riyad Mahrez,20,60,0,0.0000,0.0024
+BQ5,Leicester City,Riyad Mahrez,20,70,0,0.0000,0.0037
+BQ5,Leicester City,Riyad Mahrez,30,0,1,0.0087,0.0008
+BQ5,Leicester City,Riyad Mahrez,30,10,0,0.0000,0.0019
+BQ5,Leicester City,Riyad Mahrez,30,20,0,0.0000,0.0027
+BQ5,Leicester City,Riyad Mahrez,30,30,0,0.0000,0.0004
+BQ5,Leicester City,Riyad Mahrez,30,40,1,0.0087,0.0053
+BQ5,Leicester City,Riyad Mahrez,30,50,0,0.0000,0.0040
+BQ5,Leicester City,Riyad Mahrez,30,60,0,0.0000,0.0068
+BQ5,Leicester City,Riyad Mahrez,30,70,0,0.0000,0.0037
+BQ5,Leicester City,Riyad Mahrez,40,0,0,0.0000,0.0027
+BQ5,Leicester City,Riyad Mahrez,40,10,1,0.0087,0.0033
+BQ5,Leicester City,Riyad Mahrez,40,20,1,0.0087,0.0044
+BQ5,Leicester City,Riyad Mahrez,40,30,0,0.0000,0.0022
+BQ5,Leicester City,Riyad Mahrez,40,40,1,0.0087,0.0005
+BQ5,Leicester City,Riyad Mahrez,40,50,2,0.0174,0.0087
+BQ5,Leicester City,Riyad Mahrez,40,60,0,0.0000,0.0055
+BQ5,Leicester City,Riyad Mahrez,40,70,1,0.0087,0.0108
+BQ5,Leicester City,Riyad Mahrez,50,0,0,0.0000,0.0053
+BQ5,Leicester City,Riyad Mahrez,50,10,0,0.0000,0.0068
+BQ5,Leicester City,Riyad Mahrez,50,20,1,0.0087,0.0030
+BQ5,Leicester City,Riyad Mahrez,50,30,0,0.0000,0.0087
+BQ5,Leicester City,Riyad Mahrez,50,40,0,0.0000,0.0067
+BQ5,Leicester City,Riyad Mahrez,50,50,1,0.0087,0.0075
+BQ5,Leicester City,Riyad Mahrez,50,60,1,0.0087,0.0190
+BQ5,Leicester City,Riyad Mahrez,50,70,5,0.0435,0.0175
+BQ5,Leicester City,Riyad Mahrez,60,0,2,0.0174,0.0106
+BQ5,Leicester City,Riyad Mahrez,60,10,0,0.0000,0.0059
+BQ5,Leicester City,Riyad Mahrez,60,20,1,0.0087,0.0074
+BQ5,Leicester City,Riyad Mahrez,60,30,0,0.0000,0.0061
+BQ5,Leicester City,Riyad Mahrez,60,40,0,0.0000,0.0063
+BQ5,Leicester City,Riyad Mahrez,60,50,0,0.0000,0.0218
+BQ5,Leicester City,Riyad Mahrez,60,60,1,0.0087,0.0273
+BQ5,Leicester City,Riyad Mahrez,60,70,3,0.0261,0.0191
+BQ5,Leicester City,Riyad Mahrez,70,0,0,0.0000,0.0146
+BQ5,Leicester City,Riyad Mahrez,70,10,0,0.0000,0.0074
+BQ5,Leicester City,Riyad Mahrez,70,20,2,0.0174,0.0136
+BQ5,Leicester City,Riyad Mahrez,70,30,2,0.0174,0.0099
+BQ5,Leicester City,Riyad Mahrez,70,40,1,0.0087,0.0150
+BQ5,Leicester City,Riyad Mahrez,70,50,1,0.0087,0.0169
+BQ5,Leicester City,Riyad Mahrez,70,60,4,0.0348,0.0243
+BQ5,Leicester City,Riyad Mahrez,70,70,7,0.0609,0.0294
+BQ5,Leicester City,Riyad Mahrez,80,0,1,0.0087,0.0172
+BQ5,Leicester City,Riyad Mahrez,80,10,1,0.0087,0.0107
+BQ5,Leicester City,Riyad Mahrez,80,20,0,0.0000,0.0177
+BQ5,Leicester City,Riyad Mahrez,80,30,3,0.0261,0.0150
+BQ5,Leicester City,Riyad Mahrez,80,40,2,0.0174,0.0228
+BQ5,Leicester City,Riyad Mahrez,80,50,6,0.0522,0.0321
+BQ5,Leicester City,Riyad Mahrez,80,60,1,0.0087,0.0293
+BQ5,Leicester City,Riyad Mahrez,80,70,12,0.1043,0.0505
+BQ5,Leicester City,Riyad Mahrez,90,0,0,0.0000,0.0167
+BQ5,Leicester City,Riyad Mahrez,90,10,5,0.0435,0.0137
+BQ5,Leicester City,Riyad Mahrez,90,20,3,0.0261,0.0142
+BQ5,Leicester City,Riyad Mahrez,90,30,0,0.0000,0.0228
+BQ5,Leicester City,Riyad Mahrez,90,40,5,0.0435,0.0237
+BQ5,Leicester City,Riyad Mahrez,90,50,2,0.0174,0.0254
+BQ5,Leicester City,Riyad Mahrez,90,60,3,0.0261,0.0318
+BQ5,Leicester City,Riyad Mahrez,90,70,3,0.0261,0.0531
+BQ5,Leicester City,Riyad Mahrez,100,0,1,0.0087,0.0102
+BQ5,Leicester City,Riyad Mahrez,100,10,0,0.0000,0.0085
+BQ5,Leicester City,Riyad Mahrez,100,20,2,0.0174,0.0114
+BQ5,Leicester City,Riyad Mahrez,100,30,1,0.0087,0.0155
+BQ5,Leicester City,Riyad Mahrez,100,40,2,0.0174,0.0220
+BQ5,Leicester City,Riyad Mahrez,100,50,3,0.0261,0.0296
+BQ5,Leicester City,Riyad Mahrez,100,60,4,0.0348,0.0227
+BQ5,Leicester City,Riyad Mahrez,100,70,2,0.0174,0.0438
+BQ5,Leicester City,Riyad Mahrez,110,0,0,0.0000,0.0043
+BQ5,Leicester City,Riyad Mahrez,110,10,0,0.0000,0.0065
+BQ5,Leicester City,Riyad Mahrez,110,20,1,0.0087,0.0033
+BQ5,Leicester City,Riyad Mahrez,110,30,1,0.0087,0.0081
+BQ5,Leicester City,Riyad Mahrez,110,40,4,0.0348,0.0075
+BQ5,Leicester City,Riyad Mahrez,110,50,4,0.0348,0.0049
+BQ5,Leicester City,Riyad Mahrez,110,60,2,0.0174,0.0138
+BQ5,Leicester City,Riyad Mahrez,110,70,1,0.0087,0.0028
+BQ5,Leicester City,Jamie Vardy,0,0,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,0,10,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,0,20,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,0,30,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,0,40,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,0,50,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,0,60,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,0,70,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,10,0,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,10,10,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,10,20,0,0.0000,0.0002
+BQ5,Leicester City,Jamie Vardy,10,30,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,10,40,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,10,50,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,10,60,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,10,70,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,20,0,0,0.0000,0.0001
+BQ5,Leicester City,Jamie Vardy,20,10,0,0.0000,0.0002
+BQ5,Leicester City,Jamie Vardy,20,20,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,20,30,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,20,40,0,0.0000,0.0022
+BQ5,Leicester City,Jamie Vardy,20,50,0,0.0000,0.0002
+BQ5,Leicester City,Jamie Vardy,20,60,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,20,70,0,0.0000,0.0000
+BQ5,Leicester City,Jamie Vardy,30,0,0,0.0000,0.0045
+BQ5,Leicester City,Jamie Vardy,30,10,0,0.0000,0.0004
+BQ5,Leicester City,Jamie Vardy,30,20,0,0.0000,0.0046
+BQ5,Leicester City,Jamie Vardy,30,30,0,0.0000,0.0022
+BQ5,Leicester City,Jamie Vardy,30,40,0,0.0000,0.0001
+BQ5,Leicester City,Jamie Vardy,30,50,0,0.0000,0.0003
+BQ5,Leicester City,Jamie Vardy,30,60,0,0.0000,0.0025
+BQ5,Leicester City,Jamie Vardy,30,70,0,0.0000,0.0002
+BQ5,Leicester City,Jamie Vardy,40,0,0,0.0000,0.0013
+BQ5,Leicester City,Jamie Vardy,40,10,0,0.0000,0.0025
+BQ5,Leicester City,Jamie Vardy,40,20,0,0.0000,0.0030
+BQ5,Leicester City,Jamie Vardy,40,30,0,0.0000,0.0044
+BQ5,Leicester City,Jamie Vardy,40,40,1,0.0099,0.0028
+BQ5,Leicester City,Jamie Vardy,40,50,1,0.0099,0.0009
+BQ5,Leicester City,Jamie Vardy,40,60,0,0.0000,0.0008
+BQ5,Leicester City,Jamie Vardy,40,70,1,0.0099,0.0013
+BQ5,Leicester City,Jamie Vardy,50,0,0,0.0000,0.0056
+BQ5,Leicester City,Jamie Vardy,50,10,0,0.0000,0.0094
+BQ5,Leicester City,Jamie Vardy,50,20,1,0.0099,0.0121
+BQ5,Leicester City,Jamie Vardy,50,30,1,0.0099,0.0056
+BQ5,Leicester City,Jamie Vardy,50,40,1,0.0099,0.0054
+BQ5,Leicester City,Jamie Vardy,50,50,0,0.0000,0.0033
+BQ5,Leicester City,Jamie Vardy,50,60,0,0.0000,0.0013
+BQ5,Leicester City,Jamie Vardy,50,70,1,0.0099,0.0026
+BQ5,Leicester City,Jamie Vardy,60,0,0,0.0000,0.0139
+BQ5,Leicester City,Jamie Vardy,60,10,1,0.0099,0.0111
+BQ5,Leicester City,Jamie Vardy,60,20,2,0.0198,0.0027
+BQ5,Leicester City,Jamie Vardy,60,30,0,0.0000,0.0148
+BQ5,Leicester City,Jamie Vardy,60,40,1,0.0099,0.0144
+BQ5,Leicester City,Jamie Vardy,60,50,1,0.0099,0.0097
+BQ5,Leicester City,Jamie Vardy,60,60,0,0.0000,0.0127
+BQ5,Leicester City,Jamie Vardy,60,70,1,0.0099,0.0071
+BQ5,Leicester City,Jamie Vardy,70,0,2,0.0198,0.0133
+BQ5,Leicester City,Jamie Vardy,70,10,2,0.0198,0.0095
+BQ5,Leicester City,Jamie Vardy,70,20,2,0.0198,0.0186
+BQ5,Leicester City,Jamie Vardy,70,30,2,0.0198,0.0131
+BQ5,Leicester City,Jamie Vardy,70,40,1,0.0099,0.0185
+BQ5,Leicester City,Jamie Vardy,70,50,1,0.0099,0.0159
+BQ5,Leicester City,Jamie Vardy,70,60,0,0.0000,0.0114
+BQ5,Leicester City,Jamie Vardy,70,70,0,0.0000,0.0062
+BQ5,Leicester City,Jamie Vardy,80,0,2,0.0198,0.0257
+BQ5,Leicester City,Jamie Vardy,80,10,5,0.0495,0.0177
+BQ5,Leicester City,Jamie Vardy,80,20,2,0.0198,0.0419
+BQ5,Leicester City,Jamie Vardy,80,30,1,0.0099,0.0238
+BQ5,Leicester City,Jamie Vardy,80,40,1,0.0099,0.0240
+BQ5,Leicester City,Jamie Vardy,80,50,2,0.0198,0.0217
+BQ5,Leicester City,Jamie Vardy,80,60,0,0.0000,0.0136
+BQ5,Leicester City,Jamie Vardy,80,70,1,0.0099,0.0012
+BQ5,Leicester City,Jamie Vardy,90,0,3,0.0297,0.0139
+BQ5,Leicester City,Jamie Vardy,90,10,4,0.0396,0.0264
+BQ5,Leicester City,Jamie Vardy,90,20,4,0.0396,0.0565
+BQ5,Leicester City,Jamie Vardy,90,30,3,0.0297,0.0394
+BQ5,Leicester City,Jamie Vardy,90,40,1,0.0099,0.0495
+BQ5,Leicester City,Jamie Vardy,90,50,1,0.0099,0.0253
+BQ5,Leicester City,Jamie Vardy,90,60,1,0.0099,0.0183
+BQ5,Leicester City,Jamie Vardy,90,70,0,0.0000,0.0129
+BQ5,Leicester City,Jamie Vardy,100,0,0,0.0000,0.0039
+BQ5,Leicester City,Jamie Vardy,100,10,2,0.0198,0.0180
+BQ5,Leicester City,Jamie Vardy,100,20,7,0.0693,0.0501
+BQ5,Leicester City,Jamie Vardy,100,30,7,0.0693,0.0524
+BQ5,Leicester City,Jamie Vardy,100,40,8,0.0792,0.0470
+BQ5,Leicester City,Jamie Vardy,100,50,6,0.0594,0.0336
+BQ5,Leicester City,Jamie Vardy,100,60,0,0.0000,0.0077
+BQ5,Leicester City,Jamie Vardy,100,70,0,0.0000,0.0082
+BQ5,Leicester City,Jamie Vardy,110,0,0,0.0000,0.0009
+BQ5,Leicester City,Jamie Vardy,110,10,2,0.0198,0.0102
+BQ5,Leicester City,Jamie Vardy,110,20,3,0.0297,0.0087
+BQ5,Leicester City,Jamie Vardy,110,30,5,0.0495,0.0210
+BQ5,Leicester City,Jamie Vardy,110,40,3,0.0297,0.0429
+BQ5,Leicester City,Jamie Vardy,110,50,3,0.0297,0.0071
+BQ5,Leicester City,Jamie Vardy,110,60,1,0.0099,0.0032
+BQ5,Leicester City,Jamie Vardy,110,70,0,0.0000,0.0004

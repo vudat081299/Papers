@@ -1,0 +1,31 @@
+code,source,check,n_bad,n_total,pct
+Q01,events,"Ball Receipt* có timestamp quay về đầu hiệp (lùi hơn 10 giây)",576,3589099,0.0160
+Q02,events,"Timestamp lùi dưới 10 giây so với dòng trước (Half End, Pressure...)",85,13911986,0.0006
+Q03,events,"Trùng timestamp với dòng ngay trước: timestamp không đủ để xếp thứ tự",4390349,13911986,31.5580
+Q04,events,"possession nhỏ hơn dòng trước",63,13911986,0.0005
+Q05,events,"Dòng của hiệp trước nằm sau dòng của hiệp sau",1,13911986,0.0000
+Q06,events,"Trùng id",0,13911986,0.0000
+Q07,events,"location ngoài sân 120x80",368,13802554,0.0027
+Q08,events,"end_location ngoài sân 120x80",1294,7010733,0.0185
+Q09,events,"Trận sai tỷ số nếu bỏ Own Goal For",375,3961,9.4673
+Q10,events,"Trận sai tỷ số nếu tính cả luân lưu (period 5)",36,3961,0.9089
+Q11,events,"Trận sai tỷ số khi tính đúng: Goal + Own Goal For, period 1-4",0,3961,0.0000
+Q12,events,"duration âm hoặc quá 60 giây",32,10290256,0.0003
+Q13,events,"Pass có outcome null (null nghĩa là chuyền thành công)",2973962,3836550,77.5166
+Q14,matches,"Trận thiếu trọng tài",202,3961,5.0997
+Q15,matches,"Trận thiếu sân",10,3961,0.2525
+Q16,matches,"Trận thiếu giờ bắt đầu",5,3961,0.1262
+Q17,matches,"Trận thiếu shot_fidelity_version hoặc xy_fidelity_version",243,3961,6.1348
+Q18,matches,"Giải-mùa mà một đội có mặt ở mọi trận (mẫu theo đội, không phải theo mùa)",23,80,28.7500
+Q19,lineups,"Cầu thủ có tên trong đội hình nhưng không ra sân",38510,152133,25.3134
+Q20,lineups,"player_id có từ 2 cách viết tên",42,11794,0.3561
+Q21,360,"Khung có event_uuid không tồn tại trong events",23840,1381467,1.7257
+Q22,360,"Trận 360 mà toàn bộ khung không khớp events",7,425,1.6471
+Q23,360,"Vị trí cầu thủ ngoài sân",189128,21561945,0.8771
+Q24,360,"Khung không thấy đủ 22 người",1381079,1381467,99.9719
+Q25,360,"Duel, Dribble, Ball Receipt*: người giữ vai actor lệch vị trí sự kiện quá 1 đơn vị",57561,406041,14.1762
+Q26,360,"File JSON hỏng, không đọc được",1,426,0.2347
+Q27,tracking,"Khung ngoài giờ thi đấu (period null)",62570,1244814,5.0265
+Q28,tracking,"Khung trong hiệp nhưng player_data rỗng",303381,1244814,24.3716
+Q29,tracking,"Bóng không thấy, vị trí là ngoại suy",174018,1244814,13.9794
+Q30,tracking,"Khung không gán được đội cầm bóng",543196,1244814,43.6367

@@ -1,0 +1,21 @@
+period,minute,team,taker,kind,zone,technique,outcome,x,y,end_x,end_y,shots_15s,xg_15s,goals_15s
+1,3,Leicester City,Riyad Mahrez,bien,trước khung thành,,,108.600,64.400,111.600,39.100,1,0.137,1
+1,10,Manchester City,David Josué Jiménez Silva,goc,trước khung thành,Inswinging,Incomplete,120.000,80.000,113.100,41.400,0,0.000,0
+1,11,Leicester City,Christian Fuchs,goc,trước khung thành,Outswinging,,120.000,0.100,110.400,42.900,1,0.108,0
+1,15,Manchester City,David Josué Jiménez Silva,goc,ngoài vòng cấm,Outswinging,,120.000,0.100,83.000,73.100,0,0.000,0
+1,25,Manchester City,David Josué Jiménez Silva,goc,trước khung thành,Outswinging,Incomplete,120.000,0.100,112.500,37.600,0,0.000,0
+1,28,Manchester City,David Josué Jiménez Silva,goc,trước khung thành,Inswinging,Incomplete,120.000,80.000,112.700,36.200,0,0.000,0
+1,37,Manchester City,David Josué Jiménez Silva,bien,cột gần,,Incomplete,90.200,17.700,110.100,30.900,0,0.000,0
+1,41,Manchester City,David Josué Jiménez Silva,goc,trước khung thành,Outswinging,Incomplete,120.000,0.100,106.700,44.000,0,0.000,0
+1,45,Manchester City,David Josué Jiménez Silva,goc,trước khung thành,Outswinging,Incomplete,120.000,0.100,112.100,39.800,0,0.000,0
+1,48,Manchester City,Aleksandar Kolarov,goc,trước khung thành,Outswinging,,120.000,0.100,111.500,39.200,1,0.047,0
+2,47,Manchester City,Aleksandar Kolarov,bien,ngắn,,,85.200,4.600,85.300,7.700,0,0.000,0
+2,50,Manchester City,David Josué Jiménez Silva,goc,cột gần,Inswinging,,120.000,80.000,116.700,49.900,1,0.049,0
+2,54,Manchester City,David Josué Jiménez Silva,goc,trước khung thành,Inswinging,,120.000,80.000,116.100,41.200,2,0.258,0
+2,59,Leicester City,Marc Albrighton,bien,trước khung thành,,Incomplete,90.600,2.500,112.500,37.300,0,0.000,0
+2,60,Leicester City,Christian Fuchs,goc,trước khung thành,Outswinging,,120.000,0.100,112.500,43.700,1,0.050,1
+2,82,Manchester City,Raheem Sterling,bien,ngắn,,,83.800,6.200,78.300,9.700,0,0.000,0
+2,85,Leicester City,Marc Albrighton,goc,cột gần,Outswinging,Incomplete,120.000,80.000,113.500,46.000,1,0.008,0
+2,87,Manchester City,Bersant Celina,goc,cột gần,Outswinging,Incomplete,120.000,80.000,117.100,50.900,1,0.077,1
+2,90,Manchester City,Aleksandar Kolarov,bien,ngắn,,,92.700,7.900,88.000,14.300,0,0.000,0
+2,95,Manchester City,Bersant Celina,goc,trước khung thành,Outswinging,,120.000,80.000,108.300,37.800,1,0.034,0
