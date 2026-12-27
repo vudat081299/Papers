@@ -32,7 +32,9 @@ window.HUB = {
       { href: 'pages/epl-data-thinking.html', title: 'Inside a Data Scientist\'s Head', thumb: 'units',
         hint: 'Mở file 85 cột, bôi đỏ cột sai, sửa, rồi mới tính' },
       { href: 'pages/rubik-playground.html', title: 'Rubik Greedy Lab', thumb: 'heatmap',
-        hint: 'Thử thuật toán giải Rubik: mỗi bước đi nước điểm cao nhất trong 18' }
+        hint: 'Thử thuật toán giải Rubik: mỗi bước đi nước điểm cao nhất trong 18' },
+      { href: 'pages/thesis-compass.html', title: 'Thesis Compass', thumb: 'stepper',
+        hint: 'Kế hoạch luận văn 26 tuần cũ, đã thay bằng Decision Report' }
     ]
   },
   pages: [
@@ -212,17 +214,6 @@ window.HUB = {
       desc: 'Gần 200 đề tài luận văn Data Science, lọc theo lĩnh vực, tác động, độ khó và rủi ro dữ liệu. Hợp khi chưa có đề tài.',
       tags: ['Thesis', 'Ranking'],
       keywords: 'chọn đề tài impact difficulty risk Selector so sánh ứng viên bảng xếp hạng'
-    },
-    {
-      section: 'master-thesis',
-      href: 'pages/thesis-compass.html',
-      key: 'c',
-      kind: 'Plan',
-      title: 'Thesis Compass',
-      hint: 'Kế hoạch 26 tuần',
-      desc: 'Kế hoạch luận văn so sánh ARIMA, Prophet và LSTM: vì sao chọn hướng này, cổng quyết định sau hai tuần, lộ trình 26 tuần và lập luận khi phân vân.',
-      tags: ['Forecasting', 'Research design', 'Thesis plan'],
-      keywords: 'la bàn kế hoạch luận văn lộ trình chuỗi thời gian dự báo bán lẻ M5 seed pilot hội đồng rủi ro'
     },
     {
       section: 'master-thesis',

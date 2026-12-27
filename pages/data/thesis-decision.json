@@ -18,7 +18,7 @@
     "**Vì sao chọn:** giữ nguyên tên đã đăng ký, chỉ thêm một vế. Dữ liệu tải miễn phí; một người làm xong trong một năm nếu giữ được 12–15 giờ mỗi tuần. Tách được thành hai bài báo đứng riêng; bài này trượt thì còn bài kia để nộp.",
     "**Mô hình:** chỉ ARIMA, Prophet, LSTM thì chưa đủ. Thêm LightGBM (cây quyết định) và Chronos-2 (mô hình huấn luyện sẵn); Prophet vẫn chạy nhưng chỉ để so ([bảng so sánh](#models)).",
     "**Được mấy bài:** theo kịp lịch thì khả năng có ít nhất một bài được nhận trước khi bảo vệ khoảng 60–80%; viết chậm thì chỉ khoảng 37%. Hai bài là có thể, ba bài thì không. Đây là ước lượng ([cách tính](#odds)).",
-    "**Rủi ro lớn nhất:** bài A mới lật hẳn trên một bộ dữ liệu; bài B chỉ có đúng một bộ dữ liệu; hai bài gần bài A nhất chưa đọc trọn ([các chỗ chưa chắc](#limits)).",
+    "**Rủi ro lớn nhất:** bài A mới lật hẳn trên một bộ dữ liệu; bài B mới thử trên mẫu của một bộ dữ liệu, dài 90 ngày; hai bài gần bài A nhất chưa đọc trọn ([các chỗ chưa chắc](#limits)).",
     "**Việc đầu tiên:** hỏi người hướng dẫn và khoa, đọc hai bài ấy, rồi tải dữ liệu ([năm tuần đầu](#first-weeks))."
    ]
   },
@@ -52,7 +52,7 @@
         },
         "Khách muốn mua nhưng kệ trống, sổ ghi thấp hơn nhu cầu. Có người bỏ hẳn những ngày này khỏi dữ liệu học.",
         "**Hỏi:** nhập hàng theo mô hình học kiểu ấy thì tốn thêm bao nhiêu vì thừa hàng, thiếu hàng? Tốn vì còn ít ngày để học, hay vì bỏ trúng ngày bán chạy?",
-        "**Dữ liệu:** [[freshretailnet|FreshRetailNet-50K]][^frn], có ghi giờ hết hàng. Làm sau."
+        "**Dữ liệu:** [[freshretailnet|FreshRetailNet-50K]][^frn] và bản dài hơn hai năm, FreshRetailNet-LT[^frnlt]; cả hai có ghi giờ hết hàng. Làm sau."
        ]
       }
      ]
@@ -494,6 +494,16 @@
          "Đổi thước đo, chưa đổi cách tính của cùng một thước đo"
         ],
         [
+         "Corani và cộng sự, 6/2026[^corani]",
+         "Trên hàng bán thưa, có cả M5, đổi cách gộp điểm của các chuỗi thì có khi chọn mô hình khác. Kỳ chấm càng dài thì càng bớt lệch",
+         "Chưa đụng tới cách tính ngày bán 0, chưa so các thư viện"
+        ],
+        [
+         "Roque và cộng sự, 2024[^roque]",
+         "Chỉ cần chọn khéo bốn bộ dữ liệu, 46% số mô hình đã có thể được gọi là tốt nhất",
+         "Đổi bộ dữ liệu, chưa đổi cách tính. Bài A vì thế phải báo mọi bộ đã thử, kể cả bộ không lật"
+        ],
+        [
          "Islam và Mohammed, 2026[^islam]",
          "Đổi cấp chấm từ tổng thị trường xuống từng khách thì một mô hình tụt từ hạng 2 trong 19 xuống 23 trong 25",
          "Chưa so các thư viện"
@@ -581,7 +591,7 @@
      "type": "ul",
      "items": [
       "**Phần “ít ngày” là thật:** dương ở cả 48 phép đo, gồm 24 phép trong hình và 24 phép chấm bằng nhu cầu ước lượng.",
-      "**Lịch sử dài có thể xoá phần này, tuỳ mô hình.** Thử trên 307 chuỗi M5, bỏ ngẫu nhiên 43% số ngày. Nhập đủ bán cho 9 trên 10 ngày đã qua: lịch sử 28 ngày thì tốn thêm 4.6%, lịch sử 365 ngày thì gần như hết (0.3%). Nhưng dùng [[SES]] thì lịch sử 365 ngày vẫn tốn thêm 3.5%.",
+      "**Lịch sử dài có thể xoá phần này, tuỳ mô hình.** Thử trên 307 chuỗi M5, bỏ ngẫu nhiên 43% số ngày. Nhập đủ bán cho 9 trên 10 ngày đã qua: lịch sử 28 ngày thì tốn thêm 4.6%, lịch sử 365 ngày thì gần như hết (0.3%). Nhưng dùng [[SES]] thì lịch sử 365 ngày vẫn tốn thêm 3.5%. FreshRetailNet-LT[^frnlt] dài hơn hai năm và có cờ hết hàng thật, nên thử lại được câu này mà không phải giả lập.",
       "**Phần “bỏ trúng ngày” chưa rõ:** cùng là LSTM mà bản này +10.9%, bản kia −3.6%. Chấm riêng ngày còn hàng thì hai bản mã còn nói ngược nhau: một bên bảo bỏ tốn hơn, bên kia bảo ngang hoặc rẻ hơn. Đây là chỗ bài B phải trả lời cho chắc.",
       "**Phải so thêm với việc lấp số.** Thử trên 400 chuỗi: bỏ ngày hết hàng chỉ đổi mô hình đứng đầu ở 1 trong 9 cách chấm, lấp số thì đổi ở 8, dù chưa phải lần nào cũng rõ. Có nhánh này thì bài B mới trả lời được câu “mô hình nào tốt hơn”."
      ]
@@ -773,10 +783,22 @@
        "type": "ul",
        "items": [
         "**Viết luật chấm trước, lưu trên Git, rồi mới xem kết quả.** Luật gồm: thước đo nào, thế nào là lật, so những cặp nào, ngưỡng dừng.",
-        "**Chấm trên nhiều giai đoạn không chồng nhau.** M5: ít nhất 12 giai đoạn, mỗi giai đoạn 28 ngày, khoảng tin cậy tính trên các giai đoạn. Bộ ngắn hơn thì ghi rõ chấm được mấy giai đoạn; FreshRetailNet-50K chỉ có 90 ngày.",
+        "**Chấm trên nhiều giai đoạn không chồng nhau.** M5: ít nhất 12 giai đoạn, mỗi giai đoạn 28 ngày, khoảng tin cậy tính trên các giai đoạn. Bộ ngắn hơn thì ghi rõ chấm được mấy giai đoạn; FreshRetailNet-50K chỉ có 90 ngày, FreshRetailNet-LT[^frnlt] dài hơn hai năm.",
         "**Hai cách dựng LSTM, mỗi cách ít nhất ba seed.** Chạy thử cho thấy đổi cách dựng LSTM là đổi luôn bên thắng giữa nó và ARIMA.",
         "**Chừa một phần dữ liệu cho lần chạy cuối.** Vừa tải FreshRetailNet-50K về là chia ngay: 5,000 chuỗi cho cổng B, một phần khác khoá lại tới lần chạy cuối.",
-        "**Kiểm rò rỉ:** sửa số bán của tương lai rồi chạy lại; dự báo mà đổi theo là mô hình đã nhìn trộm."
+        "**Kiểm rò rỉ:** sửa số bán của tương lai rồi chạy lại; dự báo mà đổi theo là mô hình đã nhìn trộm. Rồi thử ngược: cố ý cho nhìn tương lai, sai số phải giảm hẳn; không giảm là phép kiểm hỏng."
+       ]
+      },
+      "**Lỗi dễ mắc khi chạy thí nghiệm.** Các con số dưới đây lấy từ lượt chạy thử trên M5 của [kế hoạch cũ](thesis-compass.html#traps).",
+      {
+       "type": "ul",
+       "items": [
+        "**Chọn mặt hàng bằng số của tương lai.** Lấy hàng “bán chạy nhất” theo dữ liệu sát kỳ chấm thì được những chuỗi bán tăng 6–10% trong kỳ chấm. Chỉ chọn bằng dữ liệu trước kỳ ấy, rồi rút ngẫu nhiên.",
+        "**Chọn seed theo điểm chấm.** Chỉ lấy seed tốt hơn trong hai seed của cùng một LSTM, tỉ lệ thắng đã tăng từ 38.4% lên 43.8%. Chốt seed từ đầu, seed nào cũng báo.",
+        "**Dò tham số trên kỳ chấm.** Dò trên giai đoạn khác, và cho mô hình nào cũng được thử số cấu hình như nhau.",
+        "**Đổi cách xử lý sau khi thấy số.** Chỉ sửa dự báo âm, chênh lệch giữa ARIMA và Prophet đã đổi từ −9.7% thành −5.1%. Ghi cách xử lý vào luật chấm trước.",
+        "**Tin kết quả của một giai đoạn.** Hai seed của cùng một LSTM vẫn bị báo “khác có ý nghĩa” ở 9 trên 16 giai đoạn. Khoảng tin cậy 95% tính theo chuỗi cũng chỉ phủ 70–78%, vì mọi chuỗi chung một kỳ chấm.",
+        "**Coi “chưa rõ ai hơn” là “ngang nhau”.** Muốn nói ngang nhau thì phải kiểm riêng, với mức chênh cho phép viết sẵn, ví dụ ±1%."
        ]
       }
      ]
@@ -864,7 +886,7 @@
      "rows": [
       [
        "28/12–3/1",
-       "Hỏi các câu dưới đây. Đọc trọn hai bài của Kolassa ([2023](https://ideas.repec.org/a/for/ijafaa/y2023i69p13-16.html), [2026](https://eprints.lancs.ac.uk/id/eprint/236302)), không mở được thì nhờ thư viện trường; tìm thêm ở Google Scholar và Scopus. Tải [M5](https://zenodo.org/records/12636070), [VN1](https://zenodo.org/records/23265413), [Car Parts](https://zenodo.org/records/4656021), [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) và [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K)",
+       "Hỏi các câu dưới đây. Đọc trọn hai bài của Kolassa ([2023](https://ideas.repec.org/a/for/ijafaa/y2023i69p13-16.html), [2026](https://eprints.lancs.ac.uk/id/eprint/236302)), không mở được thì nhờ thư viện trường; tìm thêm ở Google Scholar và Scopus. Tải [M5](https://zenodo.org/records/12636070), [VN1](https://zenodo.org/records/23265413), [Car Parts](https://zenodo.org/records/4656021), [UCI Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii), [FreshRetailNet-50K](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K) và [FreshRetailNet-LT](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-LT)",
        "Email đã gửi. Tìm rồi mà chưa thấy ai làm bài A. In ra được số dòng, tên cột, tỷ lệ giờ hết hàng"
       ],
       [
@@ -1108,13 +1130,58 @@
     {
      "type": "ul",
      "items": [
-      "**Mọi con số ở đây là chạy thử.** Phải chạy lại trên mẫu lớn hơn, với luật chấm viết sẵn, rồi mới đưa vào bài báo.",
+      "**Mọi con số ở đây là chạy thử.** Phải chạy lại trên mẫu lớn hơn, với luật chấm viết sẵn, rồi mới đưa vào bài báo. Khoảng tin cậy ở trang này tính theo chuỗi, trên ít giai đoạn, nên có thể hẹp hơn thực tế ([vì sao](#test-rules)).",
       "**Hai luật viết trước của bài A đều không đạt.** VN1 so với tuần trước không lật bản nào; theo luật cũ thì phải dừng bài A. Trên Car Parts, không bản nào hơn mốc theo WAPE gộp nên không xét được. Vì vậy câu hỏi đổi từ “có lật không” sang “lật khi nào”. Câu hỏi sửa sau khi xem số thì phải thử lại trên bộ chưa đụng tới: cổng A dùng UCI Online Retail II.",
       "**Tính mới chưa chắc tuyệt đối.** Đã tìm trên arXiv, Zenodo và web, chưa tìm ở Scopus, IEEE Xplore, Google Scholar. Theo kết quả tìm kiếm, hai dự án mã nguồn mở đã bàn chuyện các thư viện tính 0/0 khác nhau ([một](https://github.com/databricks-industry-solutions/many-model-forecasting/pull/237), [hai](https://github.com/xarray-contrib/xskillscore/pull/492)). Vì vậy làm bài A trước, và mỗi tháng tìm lại một lần.",
-      "**Ba bài phải đọc trọn trước khi chạy**, vì mới thấy qua tìm kiếm, chưa mở được bản gốc. Trước bài A: hai bài của Kolassa về số 0 trong MAPE ([2023](https://ideas.repec.org/a/for/ijafaa/y2023i69p13-16.html)) và sMAPE ([2026](https://eprints.lancs.ac.uk/id/eprint/236302)). Trước bài B: {en|Demand Hidden by Stockouts} (Sustainability, 7/2026), dùng cùng bộ dữ liệu.",
+      "**Bốn bài phải đọc trọn trước khi chạy**, vì mới thấy qua tìm kiếm, chưa mở được bản gốc. Trước bài A: hai bài của Kolassa về số 0 trong MAPE ([2023](https://ideas.repec.org/a/for/ijafaa/y2023i69p13-16.html)) và sMAPE ([2026](https://eprints.lancs.ac.uk/id/eprint/236302)). Trước bài B: {en|Demand Hidden by Stockouts} (Sustainability, 7/2026), dùng cùng bộ dữ liệu; và [một bài trên Scientific Reports](https://doi.org/10.1038/s41598-026-81756-8) (12/2026) về việc chấm trên tập nào thì ra kết luận nấy.",
       "**Chưa hỏi khoa** hai câu: thêm vế có phải làm thủ tục không, và bài báo tính từ lúc nào. Không cho thêm vế thì bài A vẫn nằm trong tên cũ; bài B phải hỏi khoa có được đưa vào luận văn không.",
-      "**Bài B mới có một bộ dữ liệu:** một công ty, khoảng ba tháng bán hàng. Bản gốc chưa mở thử, nên tải về là phải mở ngay; số ở đây lấy từ mẫu 2,500 chuỗi do người khác trích lại[^frn-sample]. Dữ liệu cuộc thi VN2[^vn2] cũng có cờ hết hàng và dài ba năm, nhưng chưa thấy chỗ tải công khai: nên viết thư hỏi xin từ tháng 1.",
+      "**Bài B mới thử trên một mẫu:** 2,500 chuỗi do người khác trích lại[^frn-sample], một công ty, 90 ngày. Hai bản gốc chưa mở thử, nên tải về là phải mở ngay. FreshRetailNet-LT[^frnlt] có hơn 20 nghìn chuỗi, từ 6/2023 tới 7/2025, nhưng vẫn của công ty ấy; phải đếm xem mỗi chuỗi dài bao nhiêu ngày. Muốn có công ty thứ hai thì dùng dữ liệu cuộc thi VN2[^vn2], có cờ hết hàng, dài ba năm, nhưng chưa thấy chỗ tải công khai: viết thư hỏi xin từ tháng 1.",
       "**12–15 giờ mỗi tuần là giả định.** Căng nhất là 15/2–14/3. Kịp hạn SMC 8/4 khoảng 60%; vướng ôn thi thì còn khoảng 40%. Thiếu giờ thì soát ít bài hơn; dưới 10 giờ mỗi tuần thì bỏ bài B."
+     ]
+    },
+    {
+     "type": "details",
+     "id": "committee",
+     "summary": "Questions the committee may ask",
+     "blocks": [
+      {
+       "type": "table",
+       "sheet": true,
+       "variants": [
+        "stack"
+       ],
+       "head": [
+        "Question",
+        "Short answer"
+       ],
+       "rows": [
+        [
+         "“Đề tài này nhiều người làm rồi”",
+         "Đúng, nên luận văn không so thêm một lần nữa. Nó đo xem kết luận của những lần so ấy đổi ra sao khi đổi cách tính ngày bán 0 và ngày hết hàng"
+        ],
+        [
+         "“Cái gì là mới?”",
+         "Không dùng chữ “đầu tiên”. Đưa hai bảng [bài A](#a-prior), [bài B](#b-prior): người ta đã đo gì, mình đo thêm gì, ra bao nhiêu"
+        ],
+        [
+         "“M5 là doanh số, không phải nhu cầu”",
+         "Đúng, M5 không ghi ngày nào hết hàng. Bài A chỉ kết luận về dự báo doanh số. Bài B dùng dữ liệu có cờ hết hàng để trả lời phần còn lại"
+        ],
+        [
+         "“LSTM kém vì bạn dựng kém?”",
+         "Dùng LSTM có sẵn của hai thư viện, mỗi bản ít nhất ba seed, học chung mọi chuỗi. Ghi rõ cấu hình và số lần dò tham số của từng mô hình"
+        ],
+        [
+         "“Sao ngưỡng cổng A là 3 trong 9?”",
+         "Ngưỡng tự chọn, viết ra trước khi chạy. Báo đủ số đếm ở mọi bộ, để kết luận không treo vào một ngưỡng"
+        ],
+        [
+         "“Phần nào là của bạn, phần nào của AI?”",
+         "Đưa luật chấm lưu trên Git trước khi chạy và sổ ghi việc giao cho AI. Tự viết phép kiểm rò rỉ, tự giải thích được từng con số chính"
+        ]
+       ]
+      },
+      "Cách chuẩn bị buổi bảo vệ nói chung nằm ở [Research & Thesis Guide](../masters-degree/research-proposal-project/research-proposal-project.html), bài R22."
      ]
     },
     {
@@ -1146,7 +1213,11 @@
       ],
       [
        "frn",
-       "Wang, Y., et al. (2025). {en|[FreshRetailNet-50K: A Stockout-Annotated Censored Demand Dataset for Latent Demand Recovery and Forecasting in Fresh Retail](https://arxiv.org/abs/2505.16319)}. Dữ liệu: [Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K), CC BY 4.0."
+       "Wang, Y., et al. (2025). {en|[FreshRetailNet-50K: A Stockout-Annotated Censored Demand Dataset for Latent Demand Recovery and Forecasting in Fresh Retail](https://arxiv.org/abs/2505.16319v1)}. Dữ liệu: [Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-50K), CC BY 4.0."
+      ],
+      [
+       "frnlt",
+       "Wang, Y., et al. (2026). {en|[FreshRetailNet-LT: A Stockout-Annotated Censored Demand Dataset for Latent Demand Recovery and Forecasting in Fresh Retail](https://arxiv.org/abs/2505.16319v3)}. Dữ liệu: [Hugging Face](https://huggingface.co/datasets/Dingdong-Inc/FreshRetailNet-LT), CC BY 4.0."
       ],
       [
        "islam",
@@ -1175,6 +1246,14 @@
       [
        "kohyar",
        "Kohyarnejadfard, I., Reavie, V. (2026). {en|[Cost-Aware Benchmarking of Local, Global, and Foundation Models for Time Series Forecasting](https://arxiv.org/abs/2612.08361)}."
+      ],
+      [
+       "corani",
+       "Corani, G., Damato, S., Azzimonti, D., Zambon, L. (2026). {en|[Model selection with proper scoring rules on data sets of time series: prefer the mean scaled score](https://arxiv.org/abs/2606.24715)}."
+      ],
+      [
+       "roque",
+       "Roque, L., Soares, C., Cerqueira, V., Torgo, L. (2024). {en|[Cherry-Picking in Time Series Forecasting: How to Select Datasets to Make Your Model Shine](https://arxiv.org/abs/2412.14435)}."
       ],
       [
        "pohle",
@@ -1246,7 +1325,7 @@
       ]
      ]
     },
-    "Đọc thêm trên trang này: [Thesis Topic Selector](../masters-degree/thesis-topic-selector/thesis-topic-selector.html), [Thesis Compass](thesis-compass.html)."
+    "Đọc thêm trên trang này: [Thesis Topic Selector](../masters-degree/thesis-topic-selector/thesis-topic-selector.html)."
    ]
   }
  ]
