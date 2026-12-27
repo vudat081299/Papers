@@ -10,7 +10,7 @@ Live: <https://vudat081299.github.io/Papers/llm-foundations/>
 | Đường dẫn | Việc |
 |---|---|
 | `index.html` | trang khoá: lộ trình chương (dựng từ `course.js`), dòng thời gian bài báo |
-| `chapters/NN-slug.html` | khung của một chương (chép từ `../common/ui/templates/chapter.html`); chữ nạp từ `data/NN-slug.json` |
+| `chapters/NN-slug.html` | khung của một chương (chương mới: chép từ một chương có sẵn); chữ nạp từ `data/NN-slug.json` |
 | `data/NN-slug.json` | **chữ** của chương: mọi đoạn, bảng, quiz, thẻ bài báo, lời của hình (định dạng `../common/ui/CONTENT-SCHEMA.md`) |
 | `data/home.json`, `data/glossary-page.json` | chữ của `index.html`, `glossary.html` |
 | `glossary.html` | bảng mọi thuật ngữ, dựng từ glossary (không viết tay) |

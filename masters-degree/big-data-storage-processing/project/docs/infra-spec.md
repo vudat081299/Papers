@@ -127,7 +127,7 @@ Mong đợi: `Hadoop 3.4.1`, Java `17`, `Python 3.10.12`, ba dòng `true`, `ok`.
 ### HDFS: chỗ của từng thứ
 
 - `/data/bronze/stream_events/`: master dataset của luồng, app `archive-events` ghi. Chưa phát trận nào thì chưa có thư mục; job lô tự bỏ qua.
-- `/data/tmp/silver_rf1`: bản sao RF 1 của `silver/events` cho phép đo S1, chỉ tạo khi đo: `hdfs dfs -D dfs.replication=1 -cp /data/silver/events /data/tmp/silver_rf1`. Tốn 0,6 GB. `make -C infra clean-tmp` xoá.
+- `/data/tmp/silver_rf1`: bản sao RF 1 của `silver/events` cho phép đo S1, chỉ tạo khi đo: `hdfs dfs -D dfs.replication=1 -cp /data/silver/events /data/tmp/silver_rf1`. Tốn 0,6 GB. Đo xong thì xoá riêng nó, trong `client`: `hdfs dfs -rm -r -skipTrash /data/tmp/silver_rf1`. `make -C infra clean-tmp` xoá cả log Spark, nên chỉ chạy khi đã trích số ra CSV.
 - `/data/spark-logs/`: event log của Spark. `/data/tmp/`: đồ tạm, lúc nào cũng xoá được.
 
 ## 7. Bật, tắt, đổi profile

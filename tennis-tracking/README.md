@@ -24,7 +24,7 @@ Cần Mac có Xcode 16 trở lên, iPhone iOS 17, Apple Watch watchOS 10. Tài k
 brew install xcodegen
 ```
 
-Đổi tên định danh app sang tên của bạn, chỉ làm một lần. Thay `ten-cua-ban` bằng chữ thường, không dấu:
+Đổi tên định danh app sang tên của bạn, chỉ làm một lần. Thay `ten-cua-ban` bằng chữ thường, không dấu. Đừng commit thay đổi ở `project.yml`: bản build trên GitHub dùng tên cũ.
 
 ```bash
 cd tennis-tracking/app && sed -i '' 's/com\.example\.tennistracking/com.ten-cua-ban.tennistracking/g' project.yml
