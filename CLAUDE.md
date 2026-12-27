@@ -2,7 +2,7 @@
 
 Site tĩnh trên GitHub Pages (`https://vudat081299.github.io/Papers/`): một trang chủ trỏ tới các page tự học và vài app nhỏ.
 
-Bốn luật gốc:
+Bốn luật gốc (luật 1–3 không áp cho trang cũ ở mục Phần độc lập):
 
 1. **Dựng hoặc sửa một trang: dùng skill `build-page` trước**, hoặc đọc thẳng `.claude/skills/build-page/SKILL.md`.
 2. Trang mới luôn gắn UI Kit, mọi UI lấy từ kit. Đọc `common/ui/CLAUDE.md` trước khi dựng hoặc sửa giao diện.

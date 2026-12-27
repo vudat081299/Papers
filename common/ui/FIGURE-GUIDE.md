@@ -4,18 +4,19 @@ Các bước làm. Luật: `CLAUDE.md`, mục Hình. Lệnh chạy từ gốc re
 
 ## Các bước
 
-1. Tìm hình gần giống: `grep -in '<từ khoá>' common/ui/CATALOG.md`. Chép file `demo/snippets/…` ghi ở cột cuối. Không có thì chép `templates/viz.js`.
+1. Tìm hình gần giống: `grep -in '<từ khoá>' common/ui/CATALOG.md`. Mở file `demo/snippets/…` ghi ở cột cuối, chỉ lấy phần JS trong `<script>`; lời của nó chuyển sang JSON (bước 2), nút và thanh trượt chuyển sang `V.ui` (bước 3). Không có hình gần giống thì chép `templates/viz.js`.
 2. Trong file JSON, thêm một khối `viz` có `id: "viz-<tên>"`, chứa mọi lời của hình. Các trường: `grep -n '#viz' common/ui/CONTENT-SCHEMA.md`.
 3. Viết JS trong `KIT_READY.push(function (Kit) {…})`:
    - Tìm figure theo `id`.
    - Gọi `V.ui(fig, {head: …, ui: …})` để dựng nút, thanh trượt, số đọc ra. Sau đó mới `fig.querySelector(...)`. Mẫu: `grep -n '#visualization' common/ui/README.md`.
    - Chỉ vẽ bằng `Kit.viz`. Màu lấy từ token.
    - Hình đi cùng một stepper thì nghe `Kit.on('step', …)`.
+   - Gắn file JS bằng một thẻ `<script src>` ở cuối trang.
 4. Số lúc mới mở hình phải khớp số tính tay trong bài.
 
 ## Cần gì, dùng gì
 
-Tra một hàm: `grep -n 'V.<tên>' common/ui/README.md`.
+Tra một hàm (tên không kèm `V.`): `grep -nE '\b<tên>\(' common/ui/README.md`.
 
 | Cần | Dùng |
 |---|---|

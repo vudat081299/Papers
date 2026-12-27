@@ -27,7 +27,7 @@ Dùng ở phần nào cũng được:
 - Tính tay nhiều bước: `tabs`, mỗi tab một bước. Bảng tĩnh đi kèm: `table`, `sheet: true`, `variants: ["compact"]`.
 - Thuật ngữ: `[[Term]]` ở lần đầu trong hero, TL;DR, mỗi section, mỗi `details`, mỗi caption của hình. Không đặt trong code, công thức, nút, tiêu đề.
 
-Tên chuẩn của các mục, giống nhau ở mọi trang (trong ngoặc là `toc`):
+Tên chuẩn của các mục, giống nhau ở mọi trang trừ trang tóm tắt sách (trong ngoặc là `toc`):
 
 - `Intuition: …` (`Intuition`)
 - `How it works, step by step` (`How it works`)

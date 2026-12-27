@@ -5,7 +5,7 @@
       "type": "hero",
       "title": "Neural Network",
       "eyebrow": ["Chapter 01", "How networks learn"],
-      "vi": "Mạng nơ-ron — TODO phụ đề",
+      "vi": "Mạng neuron — TODO phụ đề",
       "lead": "TODO: 1–2 câu dẫn. Chạm vào chữ gạch chấm như [[Neuron]] để xem nghĩa.",
       "meta": {"stars": 5, "readtime": true, "items": ["Paper: TODO"]}
     },

@@ -17,7 +17,7 @@ Lệnh chạy và đường dẫn tính từ gốc repo. Trang nằm trong thư 
 
 | Việc | Đọc thêm | Xong thì kiểm |
 |---|---|---|
-| Sửa chữ | chỗ cần sửa: `grep -rn '<đoạn chữ>' */data --include='*.json'` | `node common/ui/tools/lint.cjs` |
+| Sửa chữ | chỗ cần sửa: `grep -rn '<vài chữ liền nhau>' */data --include='*.json'`, tránh chữ đậm, thuật ngữ, công thức vì JSON có ký hiệu chen vào | `node common/ui/tools/lint.cjs` |
 | Thêm một khối: bảng, quiz, callout… | chọn khối: `grep -in '<từ khoá>' common/ui/CATALOG.md`; cách viết: `grep -n '#<type>' common/ui/CONTENT-SCHEMA.md` | `node tools/check.cjs <trang>` |
 | Sửa số, công thức | page một file: sửa trang, sửa cả `pages/tools/verify-<tên>.py` nếu có | `node tools/check.cjs --quick <trang>` |
 | Thêm thuật ngữ | cách viết một mục: `grep -n '#glossary' common/ui/README.md`; đặt ở đâu: mục Thuật ngữ | `node common/ui/tools/lint.cjs` |
@@ -38,7 +38,7 @@ Lệnh chạy và đường dẫn tính từ gốc repo. Trang nằm trong thư 
 | JS | hành vi: vẽ hình, tính số, nhãn của nút và thanh trượt, số đọc ra | lời giải thích |
 
 - Lời đổi theo trạng thái của hình: viết ở trường `texts` của khối `viz`, JS lấy bằng `Kit.viz.ui.text(fig, key)`.
-- Không có khối nào hợp thì dùng khối `el`. Cùng một mẫu lặp lại nhiều lần thì thêm loại khối vào kit.
+- Không có khối nào hợp, và chỉ trang này cần: dùng khối `el` với class của kit. Trang khác cũng dùng được thì thêm loại khối vào kit.
 
 ## Ngôn ngữ trên trang
 
@@ -77,7 +77,7 @@ Page một file:
 | `pages/<tên>.html` | khung |
 | `pages/data/<tên>.json` | nội dung |
 | `pages/js/<tên>-<hình>.js` | một hình một file, nếu có hình |
-| `pages/css/<tên>.css` | hiếm: chỉ khi kit không có |
+| `pages/css/<tên>.css` | hiếm: kiểu chỉ trang này cần, kit không có |
 
 - Page nhiều file (có chương, công cụ riêng): một thư mục ở gốc, mẫu là `llm-foundations/`. Phải có `README.md`, `CLAUDE.md`, `HANDOFF.md`, và một dòng ở mục Bản đồ của `CLAUDE.md` gốc.
 - Tên file, thư mục: tiếng Anh, chữ thường, nối bằng `-`.

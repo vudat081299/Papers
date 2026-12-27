@@ -21,7 +21,7 @@ Mỗi thư mục là một bộ component cho một ngành. Luật chung: `../CL
 - Số liệu thật, trích dẫn, hằng số: ghi nguồn. Số tự đặt: ghi "Số minh hoạ".
 - Dữ liệu sai hoặc ở biên (thiếu trường, số âm, 0, một mục, bốn mươi mục, nhãn dài) thì báo bằng `f.need`, không ngầm bỏ.
 - Đưa chữ từ dữ liệu vào trang bằng `Kit.h`.
-- Phần tính để ở file riêng không đụng DOM, có `tools/check.cjs` so với đáp án tính tay hoặc thư viện khác.
+- Phần tính để ở file riêng không đụng DOM, có `tools/check.cjs` hoặc `<tên>.test.cjs` so với đáp án tính tay hoặc thư viện khác.
 
 ## Đặt tên
 

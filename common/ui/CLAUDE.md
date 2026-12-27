@@ -17,8 +17,9 @@ Lệnh trong tài liệu của kit chạy từ gốc repo.
 
 ## Nguyên tắc
 
-- Tìm ở `CATALOG.md` trước khi viết UI. Có thì dùng. Gần đúng thì thêm tuỳ chọn cho component ấy. Không có thì thêm component mới vào kit.
-- Đừng viết component riêng trong một page.
+- Tìm ở `CATALOG.md` trước khi viết UI. Có thì dùng. Gần đúng thì thêm tuỳ chọn cho component ấy.
+- Không có, mà trang khác cũng dùng được: thêm component mới vào kit, đừng viết riêng trong trang.
+- Không có, và chỉ một trang cần: ghép từ class, token của kit; thiếu nữa mới viết CSS riêng của trang.
 
 ## Giao diện
 

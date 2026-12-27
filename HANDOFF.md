@@ -9,6 +9,7 @@
 ## NỢ
 
 - Repo chưa có file LICENSE. Vài hình ở `pages/tennis-tracking.html` dùng dữ liệu CalTennis, giấy phép phi thương mại.
+- Sáu trang của `masters-degree/` chưa có link về trang chủ của repo: `business-analytics.html`, `fraud-detection-project.html`, `mock-exam.html`, `roadmap.html`, `research-proposal-project.html`, `thesis-topic-selector.html`.
 
 ## CHỜ CHỦ TRANG
 
