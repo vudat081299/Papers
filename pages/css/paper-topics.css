@@ -1,0 +1,34 @@
+/* pages/css/paper-topics.css — bố cục danh sách đề tài của pages/paper-topics.html. Nút, ô, chip, khối gập: UI Kit. */
+#pt-find { min-height: 1700px; }
+.pt-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 190px); align-items: end; gap: var(--s2); }
+.pt-bar .k-search { max-width: none; }
+.pt-bar .k-dd__btn { min-height: var(--h-touch); }
+.pt-filters { --k-control-min: 150px; margin-top: var(--s3); }
+.pt-count { display: flex; align-items: center; justify-content: space-between; min-height: var(--h-touch); margin-top: var(--s2); }
+.pt-found { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.pt-list + .k-btn { margin-top: var(--s4); }
+.pt-list[hidden] { display: none; }
+.pt-row { margin: var(--s2) 0; scroll-margin-top: 80px; }
+.pt-rank { flex: none; min-width: 2.2ch; color: var(--ink-3); font: 650 var(--fs-body)/1.4 var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.pt-head { flex: 1; min-width: 0; }
+.pt-head .k-details__title { display: block; }
+.pt-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin-top: var(--s2); color: var(--ink-3); font-size: var(--fs-sm); font-weight: 400; }
+.pt-body > * + * { margin-top: var(--s4); }
+.pt-part { max-width: 74ch; }
+.pt-part > .k-label { margin: 0 0 var(--s1); }
+.pt-part > p:not(.k-label) { margin: 0; }
+.pt-main { display: grid; gap: var(--s4); }
+.pt-links { margin: 0; padding: 0; list-style: none; }
+.pt-links > li { margin: 0; padding: var(--s2) 0; border-top: 1px solid var(--line-2); overflow-wrap: anywhere; }
+.pt-links > li:first-child { border-top: 0; padding-top: 0; }
+.pt-note { display: block; color: var(--ink-3); font-size: var(--fs-sm); }
+.pt-views { margin: 0; }
+.pt-views > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 0 var(--s4); padding: var(--s2) 0; border-top: 1px solid var(--line-2); }
+.pt-views > div:first-child { border-top: 0; padding-top: 0; }
+.pt-views dt { font-weight: 650; }
+.pt-views dd { margin: 0; }
+.pt-score { margin-left: var(--s2); color: var(--ink-3); font: 500 var(--fs-xs)/1 var(--mono); }
+@media (max-width: 720px) {
+  .pt-bar { grid-template-columns: minmax(0, 1fr); }
+  .pt-views > div { display: block; }
+}

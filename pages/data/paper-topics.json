@@ -1,0 +1,140 @@
+{
+ "format": "kit-content/1",
+ "blocks": [
+  {
+   "type": "hero",
+   "eyebrow": [
+    "Master's Program",
+    "Papers"
+   ],
+   "title": "Paper Topics",
+   "vi": "120 đề tài paper khoa học dữ liệu",
+   "lead": "Mỗi đề tài là **một câu hỏi đo được trên dữ liệu công khai**: tải về là làm, một người và một laptop là đủ.",
+   "meta": {
+    "readtime": false,
+    "items": [
+     "120 đề tài, 18 lĩnh vực"
+    ]
+   }
+  },
+  {
+   "type": "tldr",
+   "big": "Dữ liệu có sẵn thì cái khó còn lại là đặt đúng câu hỏi.",
+   "items": [
+    "**6 đề tài làm được ngay,** 101 đề tài làm được nếu gỡ xong một vướng mắc đã ghi rõ.",
+    "**40 đề tài đã kiểm kỹ:** tải thử dữ liệu, đo thử, tra bài trùng. 80 đề tài còn lại mới sàng qua.",
+    "**Mỗi đề tài ghi bài gần nhất.** Đọc bài ấy trước khi bắt tay làm: trùng câu hỏi là phải đổi hướng."
+   ]
+  },
+  {
+   "type": "section",
+   "id": "topics",
+   "title": "Topics",
+   "blocks": [
+    "Bấm một đề tài để xem câu hỏi, dữ liệu, bài gần nhất và rủi ro.",
+    {
+     "type": "el",
+     "tag": "div",
+     "id": "pt-find"
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "verdicts",
+   "title": "What the verdicts mean",
+   "toc": "Verdicts",
+   "blocks": [
+    {
+     "type": "defs",
+     "items": [
+      [
+       "Ready",
+       "dữ liệu tải được, đã đo thử ra tín hiệu, chưa thấy ai làm đúng câu hỏi"
+      ],
+      [
+       "Conditional",
+       "làm được, nhưng còn một điểm phải kiểm trước, ghi ở Main risk"
+      ],
+      [
+       "Needs work",
+       "câu hỏi còn rộng hoặc gần trùng, phải thu hẹp mới làm"
+      ],
+      [
+       "Dropped",
+       "đã có người trả lời, hoặc không đo được bằng dữ liệu công khai"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "section",
+   "id": "sources",
+   "title": "Where paper topics come from",
+   "toc": "Topic sources",
+   "blocks": [
+    "Đề tài hiếm khi tự nghĩ ra từ số không. Hai chữ đầu của mã đề tài cho biết nó lấy từ nguồn nào trong sáu nguồn dưới đây.",
+    {
+     "type": "table",
+     "sheet": "flow",
+     "variants": [
+      "stack"
+     ],
+     "head": [
+      "Code",
+      "Source",
+      "Where to look",
+      "Example"
+     ],
+     "rows": [
+      [
+       "**FW**",
+       "Future work",
+       "Mục Limitations và Future work ở cuối bài mới: tác giả tự nói chỗ chưa làm được",
+       "[FW-03](#FW-03)"
+      ],
+      [
+       "**SV**",
+       "Survey",
+       "Mục Open problems của bài tổng quan: danh sách câu hỏi cả ngành còn nợ",
+       "[SV-02](#SV-02)"
+      ],
+      [
+       "**ND**",
+       "New dataset",
+       "Dữ liệu vừa công bố trên Zenodo, Hugging Face: còn ít người dùng",
+       "[ND-01](#ND-01)"
+      ],
+      [
+       "**MD**",
+       "Dataset flaw",
+       "Lỗi nằm sẵn trong dữ liệu ai cũng dùng: dòng trùng, mã báo thiếu, chia tập hở",
+       "[MD-02](#MD-02)"
+      ],
+      [
+       "**ST**",
+       "Shared task",
+       "Cuộc thi học thuật có bài nộp và điểm công khai: đo lại xem thứ hạng có chắc không",
+       "[ST-08](#ST-08)"
+      ],
+      [
+       "**RP**",
+       "Replication",
+       "Một kết quả nổi tiếng: làm lại với dữ liệu mới hoặc cách chấm chặt hơn",
+       "[RP-01](#RP-01)"
+      ]
+     ]
+    },
+    {
+     "type": "callout",
+     "kind": "tip",
+     "title": "Tip · Start with your own field",
+     "blocks": [
+      "Mở ba bài mới nhất của lĩnh vực mình rành, đọc riêng mục Limitations. Chỗ nào ba bài cùng than thì ở đó có đề tài."
+     ]
+    }
+   ]
+  }
+ ]
+}
