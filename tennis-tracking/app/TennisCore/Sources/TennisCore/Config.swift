@@ -22,7 +22,7 @@ public enum TennisConfig {
     // Model window
     public static let windowSamples = 90
     public static let windowRate = 60.0
-    public static let windowBefore = 0.75
+    public static let windowBefore = 1.0
     public static let windowChannels = 6
     public static let minConfidence = 0.6
     public static let modelClasses: [StrokeKind] = [.forehand, .backhand, .forehandVolley, .backhandVolley, .overhead, .none]

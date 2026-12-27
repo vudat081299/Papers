@@ -59,11 +59,15 @@ def export(net: model.StrokeNet, info: dict, path) -> dict:
     )
     package.short_description = "Tennis stroke kind from 1.5 s of wrist motion"
     package.version = info["version"]
-    package.input_description["window"] = "acc x y z (g), gyro x y z (rad/s); 90 samples at 60 Hz, peak at sample 45"
+    package.license = "; ".join(info.get("credits", []))  # shown in the app
+    package.input_description["window"] = (
+        "Specific force x y z (g), that is -(gravity + userAcceleration), then gyro x y z (rad/s); "
+        "90 samples at 60 Hz, peak at sample 60; a left racket hand mirrored to a right one"
+    )
     package.output_description["probabilities"] = "Softmax, in the order of the `classes` metadata"
     package.user_defined_metadata.update({
         "classes": ",".join(info["classes"]), "model_version": info["version"], "min_confidence": str(config.MIN_CONFIDENCE),
-        "trained_on_synthetic_data": str(info["synthetic"]).lower(),
+        "trained_on": "; ".join(info.get("credits", [])), "trained_on_synthetic_data": str(info["synthetic"]).lower(),
     })
     package.save(str(path))
     checked = {"path": str(path), "model_version": info["version"], "trace_difference": trace_error, "coreml_difference": None, "windows": len(x)}

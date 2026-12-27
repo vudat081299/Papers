@@ -6,7 +6,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from tennis_tracking import cli, config, datasets, evaluate, model, train  # noqa: E402
+from tennis_tracking import cli, config, datasets, evaluate, model, recordings, train  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -17,7 +17,7 @@ def data(small):
 @pytest.fixture(scope="module")
 def trained(small, data, tmp_path_factory):
     out = tmp_path_factory.mktemp("run")
-    return out, train.run(data, out, epochs=8, personalise=True, sessions=[s for s, _ in small])
+    return out, train.run(data, out, epochs=60, personalise=True, recordings=[recordings.from_session(s) for s, _ in small])
 
 
 def test_parameter_count_and_shapes():
@@ -36,8 +36,9 @@ def test_normalisation_is_inside_the_model():
     rng = np.random.default_rng(0)
     x = rng.normal(5, 3, (40, 6, 90)).astype(np.float32)
     net = train.train_cnn(x, np.arange(40) % 2, 2, epochs=1)
-    np.testing.assert_allclose(net.mean.numpy().ravel(), x.mean((0, 2)), rtol=1e-5)
-    np.testing.assert_allclose(net.std.numpy().ravel(), x.std((0, 2)), rtol=1e-5)
+    # The same scale on the three axes: anything else would depend on how the sensor is turned.
+    assert net.mean.abs().max() == 0
+    np.testing.assert_allclose(net.std.numpy().ravel(), np.repeat([np.sqrt((x[:, :3] ** 2).mean()), np.sqrt((x[:, 3:] ** 2).mean())], 3), rtol=1e-5)
 
 
 def test_folds_never_split_a_person():
@@ -56,9 +57,19 @@ def test_class_weights_and_augmentation():
     x = torch.arange(90.0).expand(50, 6, 90)
     y = train.augment(x, torch.Generator().manual_seed(0))
     assert y.shape == x.shape
-    ratio = y[:, 0, 89] / 89
-    assert ratio.min() > 0.9 * 86 / 89 and ratio.max() <= 1.1
-    assert torch.equal(y[:, 0], y[:, 5])
+    length = y[:, :3].norm(dim=1)  # a turn changes the channels, never the length
+    ratio = length[:, 89] / (89 * 3**0.5)
+    assert ratio.min() > 0.9 * (89 - 3 - train.MAX_HOLD) / 89 and ratio.max() <= 1.1001
+    torch.testing.assert_close(length, y[:, 3:].norm(dim=1))
+
+
+def test_turning_keeps_force_and_gyro_together():
+    same = torch.eye(3).repeat(200, 2, 1)
+    r = train.turn(same, torch.Generator().manual_seed(0))
+    torch.testing.assert_close(r[:, :3], r[:, 3:])
+    torch.testing.assert_close(torch.det(r[:, :3]), torch.ones(200))  # never a mirror: that would swap the hands
+    torch.testing.assert_close(r[:, :3] @ r[:, :3].transpose(1, 2), torch.eye(3).expand(200, 3, 3))
+    assert r[:, :3].mean(0).abs().max() < 0.15
 
 
 def test_training_is_repeatable(data):
@@ -73,7 +84,7 @@ def test_metrics_file(trained, small, data):
     assert m["synthetic"] and m["parameters"] == 45_222
     e = m["evaluation"]
     assert e["split"] == "leave-one-person-out" and e["groups"] == 2
-    for name in ("cnn", "extra_trees"):
+    for name in ("cnn", "cnn_turned", "extra_trees"):
         s = e[name]
         assert np.sum(s["confusion"]) == s["n"] == len(data) and set(s["per_person"]) == {"synthetic-1", "synthetic-2"}
         assert s["mean_f1"] > 0.7  # synthetic kinds are easy to tell apart by design
@@ -93,19 +104,19 @@ def test_window_scores_by_hand():
 def test_end_to_end_counts(small):
     s, truth = small[0]
     all_forehand = lambda x: np.tile([1.0, 0, 0, 0, 0, 0], (len(x), 1))  # noqa: E731
-    r = evaluate.end_to_end(s, all_forehand, config.MODEL_CLASSES)
+    r = evaluate.end_to_end(recordings.from_session(s), all_forehand, config.MODEL_CLASSES)
     n, twirls = len(truth["strokes"]), len(truth["twirls"])
     forehands = sum(k["kind"] == "forehand" for k in truth["strokes"])
     assert (r["labels"], r["reported"], r["matched"], r["named_right"], r["named_wrong"]) == (n, n + twirls, n, forehands, n - forehands)
     assert evaluate.total([r])["end_to_end_f1"] == pytest.approx(2 * forehands / (2 * n + twirls))
-    none = evaluate.total([evaluate.end_to_end(s, lambda x: np.tile([0, 0, 0, 0, 0, 1.0], (len(x), 1)), config.MODEL_CLASSES)])
+    none = evaluate.total([evaluate.end_to_end(recordings.from_session(s), lambda x: np.tile([0, 0, 0, 0, 0, 1.0], (len(x), 1)), config.MODEL_CLASSES)])
     assert none["detection_recall"] == 0 and none["detection_precision"] is None
 
 
 def test_recordings_of_unknown_people_are_named(small, data, capsys):
     others = data.take(np.arange(len(data)))
     others.person = np.char.add("x", others.person)
-    r = train.cross_validate(others, config.MODEL_CLASSES, 1, 0, sessions=[small[0][0]])
+    r = train.cross_validate(others, config.MODEL_CLASSES, 1, 0, recordings=[recordings.from_session(small[0][0])])
     assert "end_to_end" not in r and "not in the training data" in capsys.readouterr().out
 
 

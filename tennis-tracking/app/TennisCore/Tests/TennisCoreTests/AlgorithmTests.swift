@@ -21,20 +21,32 @@ final class AlgorithmTests: XCTestCase {
 
     func testWindowInterpolatesAndRefusesHoles() throws {
         let full = motion((0...300).map { Double($0) / 100 })
-        let window = try XCTUnwrap(MotionWindow.make(samples: full, center: 1.5))
+        func make(_ samples: [MotionSample], _ center: Double) -> [Float]? { MotionWindow.make(samples: samples, center: center, racketHand: .right) }
+        let window = try XCTUnwrap(make(full, 1.5))
         XCTAssertEqual(window.count, 540)
-        XCTAssertEqual(window[0], 0.75, accuracy: 1e-6)
-        XCTAssertEqual(window[89], Float(0.75 + 89.0 / 60), accuracy: 1e-6)
+        XCTAssertEqual(window[0], -0.5, accuracy: 1e-6)
+        XCTAssertEqual(window[89], -Float(0.5 + 89.0 / 60), accuracy: 1e-6)
         XCTAssertEqual(window[5 * 90], 1)
-        XCTAssertNil(MotionWindow.make(samples: full, center: 0.7), "starts before the data")
-        XCTAssertNil(MotionWindow.make(samples: full, center: 2.4), "ends after the data")
-        XCTAssertNil(MotionWindow.make(samples: [], center: 1))
+        XCTAssertNil(make(full, 0.95), "starts before the data")
+        XCTAssertNil(make(full, 2.6), "ends after the data")
+        XCTAssertNil(make([], 1))
         let holed = full.filter { $0.t < 1.5 || $0.t > 1.56 }
-        XCTAssertNil(MotionWindow.make(samples: holed, center: 1.5))
-        XCTAssertNil(MotionWindow.make(samples: holed, center: 0.80))
-        XCTAssertNotNil(MotionWindow.make(samples: holed, center: 0.75), "the hole is after the window")
-        XCTAssertNil(MotionWindow.make(samples: full.filter { $0.t < 1.501 || $0.t > 1.554 }, center: 1.5),
+        XCTAssertNil(make(holed, 1.5))
+        XCTAssertNil(make(holed, 1.05))
+        XCTAssertNotNil(make(holed, 1.0), "the hole is after the window")
+        XCTAssertNil(make(full.filter { $0.t < 1.501 || $0.t > 1.554 }, 1.5),
                      "a hole that no sample instant touches at its ends still counts")
+    }
+
+    func testWindowTurnsCoreMotionIntoSpecificForceAndMirrorsTheLeftHand() throws {
+        let still = (0...300).map {
+            MotionSample(t: Double($0) / 100, seq: UInt32($0), acc: Vec3(x: 0.5, y: 0.25, z: 0), gyro: Vec3(x: 1, y: 2, z: 3),
+                         gravity: Vec3(x: 0, y: 0, z: -1), quat: .zero)
+        }
+        let right = try XCTUnwrap(MotionWindow.make(samples: still, center: 1.5, racketHand: .right))
+        let left = try XCTUnwrap(MotionWindow.make(samples: still, center: 1.5, racketHand: .left))
+        XCTAssertEqual((0..<6).map { right[$0 * 90] }, [-0.5, -0.25, 1, 1, 2, 3])
+        XCTAssertEqual((0..<6).map { left[$0 * 90] }, [0.5, -0.25, 1, 1, -2, -3])
     }
 
     func testClassification() {

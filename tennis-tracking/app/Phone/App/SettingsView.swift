@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
+    @State private var model: CoreMLClassifier?
 
     var body: some View {
         NavigationStack {
@@ -17,6 +18,15 @@ struct SettingsView: View {
                 } footer: {
                     Text("Mọi thứ nằm trên iPhone và Watch. App không dùng mạng. Xoá từng buổi trong danh sách buổi chơi.")
                 }
+                if let model {
+                    Section {
+                        LabeledContent("Phiên bản", value: model.version)
+                    } header: {
+                        Text("Model nhận loại cú")
+                    } footer: {
+                        if let credit = model.credit { Text("Dạy từ dữ liệu: \(credit). Tín hiệu đã được cắt, đổi đơn vị và lấy mẫu lại.") }
+                    }
+                }
                 Section {
                     Button("Xem lại phần giới thiệu") {
                         dismiss()
@@ -26,6 +36,7 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Cài đặt")
+            .task { model = (try? await CoreMLClassifier.bundled()) as? CoreMLClassifier }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Xong") { dismiss() } } }
         }

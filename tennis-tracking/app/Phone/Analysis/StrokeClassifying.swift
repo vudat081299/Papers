@@ -16,8 +16,9 @@ struct NoClassifier: StrokeClassifying {
 }
 
 extension StrokeClassifying {
-    func classify(samples: [MotionSample], center: Double) throws -> (kind: StrokeKind, confidence: Double) {
-        guard let window = MotionWindow.make(samples: samples, center: center),
+    /// The model has only seen the racket arm, so a watch on the other wrist names nothing.
+    func classify(samples: [MotionSample], center: Double, info: SessionInfo) throws -> (kind: StrokeKind, confidence: Double) {
+        guard info.measuresSwing, let window = MotionWindow.make(samples: samples, center: center, racketHand: info.racketHand),
               let probabilities = try probabilities(window: window) else { return (.unknown, 0) }
         return Classification.kind(probabilities: probabilities)
     }

@@ -5,9 +5,8 @@ from __future__ import annotations
 import numpy as np
 from sklearn.metrics import confusion_matrix, f1_score
 
-from . import config, detect, shots, window
-from .datasets import label_peaks, labelled
-from .formats import Session
+from . import config, window
+from .recordings import OTHER, Recording, label_peaks
 
 
 def window_scores(y, predicted, person, classes, confidence=None) -> dict:
@@ -31,42 +30,53 @@ def window_scores(y, predicted, person, classes, confidence=None) -> dict:
     return out
 
 
-def end_to_end(session: Session, predict, classes) -> dict:
-    """Detect, classify, then match to labels within 0.5 s. `unknown` counts as not named."""
-    motion = session.motion()
-    t = motion["t"]
-    times = t[detect.stroke_peaks(t, detect.gyro_dps(motion["gyro"]))]
-    windows = [window.make_window(t, motion["acc"], motion["gyro"], c) for c in times]
+def end_to_end(r: Recording, predict, classes) -> dict:
+    """Detect, classify, then match to labels within 0.5 s. `unknown` counts as not named.
+    Strokes labelled OTHER have no right answer: they are counted on their own."""
+    times = r.peaks()
+    windows = [r.window(c) for c in times]
     ready = [i for i, w in enumerate(windows) if w is not None]
     kinds = ["unknown"] * len(times)
     if ready:
         for i, p in zip(ready, predict(np.stack([windows[i] for i in ready]))):
             kinds[i] = window.classify(p, classes)[0]
-    truth = [r for r in shots.latest(session.records("labels")).values() if not r["deleted"] and r["kind"] in config.STROKE_KINDS]
+    truth = [(t, k) for t, k in zip(r.label_times, r.label_kinds) if k in config.STROKE_KINDS or k == OTHER]
     kept = [i for i, k in enumerate(kinds) if k != "none"]
-    matched = label_peaks(times[kept], [r["t_watch"] for r in truth], [r["kind"] for r in truth])
+    matched = label_peaks(times[kept], [t for t, _ in truth], [k for _, k in truth])
+    pairs = [(kinds[i], m) for i, m in zip(kept, matched)]
+    named = [(k, m) for k, m in pairs if m != OTHER]
     return {
-        "labels": len(truth), "reported": len(kept), "matched": sum(m is not None for m in matched),
-        "named_right": sum(m is not None and m == kinds[i] for i, m in zip(kept, matched)),
-        "named_wrong": sum(m is not None and kinds[i] not in ("unknown", m) for i, m in zip(kept, matched)),
-        "unknown": sum(kinds[i] == "unknown" for i in kept),
+        "labels": sum(k != OTHER for _, k in truth), "reported": len(named), "matched": sum(m is not None for _, m in named),
+        "named_right": sum(m is not None and m == k for k, m in named),
+        "named_wrong": sum(m is not None and k not in ("unknown", m) for k, m in named),
+        "unknown": sum(k == "unknown" for k, _ in named),
+        "other_labels": sum(k == OTHER for _, k in truth), "other_reported": len(pairs) - len(named),
+        "peaks": len(times), "seconds": float(r.t[-1] - r.t[0]),
+        "kinds": {kind: {"labels": sum(k == kind for _, k in truth), "named": sum(k == kind for k, _ in named),
+                         "right": sum(k == m == kind for k, m in named), "named_other": sum(k == kind and m == OTHER for k, m in pairs)}
+                  for kind in config.STROKE_KINDS},
     }
 
 
-def recordings(sessions: list[Session], predict, classes) -> dict | None:
-    """End-to-end totals over the labelled sessions; None when there is none."""
-    parts = [end_to_end(s, predict, classes) for s in labelled(sessions, "end-to-end scoring")]
-    return total(parts) if parts else None
+def _ratio(a, b):
+    return a / b if b else None
+
+
+def _kind_scores(parts: list[dict], kind: str) -> dict:
+    """`precision_worst` counts every unclear stroke that got this name as a mistake."""
+    n = {k: sum(p["kinds"][kind][k] for p in parts) for k in ("labels", "named", "right", "named_other")}
+    return n | {"recall": _ratio(n["right"], n["labels"]), "precision": _ratio(n["right"], n["named"]),
+                "precision_worst": _ratio(n["right"], n["named"] + n["named_other"]), "f1": _ratio(2 * n["right"], n["labels"] + n["named"])}
 
 
 def total(parts: list[dict]) -> dict:
     """Add counts over sessions, then rates; a rate without a denominator is None."""
-    out = {k: sum(p[k] for p in parts) for k in ("labels", "reported", "matched", "named_right", "named_wrong", "unknown")}
-
-    def ratio(a, b):
-        return a / b if b else None
-
+    names = ("labels", "reported", "matched", "named_right", "named_wrong", "unknown", "other_labels", "other_reported", "peaks", "seconds")
+    out = {k: sum(p[k] for p in parts) for k in names}
+    kinds = {k: _kind_scores(parts, k) for k in config.STROKE_KINDS}
+    scored = [v["f1"] for v in kinds.values() if v["labels"]]
     return out | {
-        "detection_recall": ratio(out["matched"], out["labels"]), "detection_precision": ratio(out["matched"], out["reported"]),
-        "end_to_end_f1": ratio(2 * out["named_right"], out["labels"] + out["reported"]), "sessions": len(parts),
+        "detection_recall": _ratio(out["matched"], out["labels"]), "detection_precision": _ratio(out["matched"], out["reported"]),
+        "end_to_end_f1": _ratio(2 * out["named_right"], out["labels"] + out["reported"]),
+        "mean_kind_f1": float(np.mean(scored)) if scored else None, "kinds": kinds, "sessions": len(parts),
     }

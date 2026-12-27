@@ -61,13 +61,15 @@ final class FixtureTests: XCTestCase {
     }
 
     func testWindow() throws {
-        struct Fixture: Decodable { let samples: [MotionSample]; let center: Double; let expected: [Float] }
+        struct Fixture: Decodable { let samples: [MotionSample]; let center: Double; let expected, expected_left: [Float] }
         let fixture = try load(Fixture.self, "window.json")
-        let window = try XCTUnwrap(MotionWindow.make(samples: fixture.samples, center: fixture.center))
-        XCTAssertEqual(window.count, 540)
-        XCTAssertEqual(fixture.expected.count, 540)
-        for (index, pair) in zip(window, fixture.expected).enumerated() {
-            XCTAssertEqual(pair.0, pair.1, accuracy: 1e-4, "value \(index)")
+        for (hand, expected) in [(Hand.right, fixture.expected), (.left, fixture.expected_left)] {
+            let window = try XCTUnwrap(MotionWindow.make(samples: fixture.samples, center: fixture.center, racketHand: hand))
+            XCTAssertEqual(window.count, 540)
+            XCTAssertEqual(expected.count, 540)
+            for (index, pair) in zip(window, expected).enumerated() {
+                XCTAssertEqual(pair.0, pair.1, accuracy: 1e-4, "\(hand) value \(index)")
+            }
         }
     }
 

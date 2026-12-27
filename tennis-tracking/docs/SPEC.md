@@ -90,8 +90,8 @@ Mọi hằng số nằm ở một chỗ: `TennisCore/Config.swift` và `tennis_t
 |---|---|---|
 | Tốc độ vung | `‖gyro‖ × 180/π` (°/s); đỉnh trong ±0.25 s quanh cú | |
 | Tìm cú | cực đại địa phương ≥ ngưỡng; đỉnh cao giữ trước, bỏ đỉnh gần hơn khoảng cách tối thiểu; cao nguyên phẳng lấy mẫu giữa (như `scipy.signal.find_peaks`, `distance` tính theo giờ) | 400 °/s; 0.8 s |
-| Cửa sổ cho model | 90 mẫu, 60 mẫu/giây, từ −0.75 s tới trước +0.75 s quanh đỉnh; nội suy tuyến tính theo giờ; 6 kênh `acc x y z` (g), `gyro x y z` (rad/s). Thiếu dữ liệu hoặc có khoảng trống > 0.05 s trong cửa sổ: `unknown` | 1.5 s |
-| Loại cú | 1D CNN: ba lớp `Conv1d(k=7, pad=3) → BatchNorm → ReLU → MaxPool(2)`, 6→32→64→64 kênh; trung bình theo thời gian; `Linear(64, 6)`. Đầu vào chuẩn hoá theo trung bình, độ lệch chuẩn của tập dạy, nằm trong model. Thứ tự lớp: 5 loại cú rồi `none` | xác suất cao nhất < 0.6: `unknown` |
+| Cửa sổ cho model | 90 mẫu, 60 mẫu/giây, từ −1.0 s tới trước +0.5 s quanh đỉnh; nội suy tuyến tính theo giờ; 6 kênh: lực riêng `−(gravity + acc)` x y z (g), `gyro x y z` (rad/s). `racket_hand` là `left`: lật gương về tay phải, đổi dấu lực riêng x và gyro y, z. Thiếu dữ liệu, đồng hồ không đeo ở tay cầm vợt, hoặc có khoảng trống > 0.05 s trong cửa sổ: `unknown` | 1.5 s |
+| Loại cú | 1D CNN: ba lớp `Conv1d(k=7, pad=3) → BatchNorm → ReLU → MaxPool(2)`, 6→32→64→64 kênh; trung bình theo thời gian; `Linear(64, 6)`. Đầu vào chia cho độ lớn trung bình bình phương của tập dạy, một số cho ba kênh lực, một số cho ba kênh gyro; phép chia nằm trong model. Khi dạy, mỗi đoạn được xoay theo một hướng ngẫu nhiên trong không gian, để model không phụ thuộc cách đeo. Thứ tự lớp: 5 loại cú rồi `none` | xác suất cao nhất < 0.6: `unknown` |
 | Khi chưa có model | mọi đỉnh thành `unknown`, người dùng tự gán | |
 | Tìm vỗ tay | Watch: đỉnh của `‖acc‖`; video: đỉnh của năng lượng tiếng theo khung 5 ms. Ba đỉnh có khoảng cách khớp nhịp ngắn–dài (0.35–0.75 s rồi 0.85–1.6 s) thành một cụm | acc ≥ 2.5 g; tiếng ≥ 8 × trung vị |
 | Khớp giờ | `t_video = a·t_watch + b`. Ghép cụm trước, xem bên dưới. Các cụm trải dưới 600 s: `a = 1`, `b` là trung vị; từ 600 s: bình phương nhỏ nhất, `abs(a − 1)` ≤ 2e-4, quá thì `failed`. Từ ba cụm: cụm giữa để dành kiểm tra; lệch > 0.100 s: `failed`. Không có cụm để kiểm: `unverified` | |
@@ -168,7 +168,7 @@ public struct TransferLedger { mutating func receiveChunk(index: Int, data: Data
   mutating func receiveManifest(_: MotionManifest);  var isComplete: Bool;  var missing: [Int] }
 
 public enum StrokeDetector { static func peaks(t: [Double], dps: [Double]) -> [Int] }
-public enum MotionWindow { static func make(samples: [MotionSample], center: Double) -> [Float]? }   // 6 × 90, theo kênh trước
+public enum MotionWindow { static func make(samples: [MotionSample], center: Double, racketHand: Hand) -> [Float]? }   // 6 × 90, theo kênh trước
 public enum Classification { static func kind(probabilities: [Double]) -> (kind: StrokeKind, confidence: Double) }
 public enum ClapFinder { static func watch(samples: [MotionSample]) -> [[Double]]
   static func audio(samples: [Float], sampleRate: Double, startTime: Double) -> [[Double]] }
@@ -201,7 +201,7 @@ Python sinh vào `fixtures/`, Swift đọc và so. Sai số cho phép: 1e-6 (h�
 |---|---|
 | `motion.json` | `samples: [{t, seq, flags, acc, gyro, gravity, quat}]`, `file_base64`, `crc32` |
 | `peaks.json` | `cases: [{t, dps, expected}]` |
-| `window.json` | `samples` (như trên), `center`, `expected` (540 số) |
+| `window.json` | `samples` (như trên), `center`, `expected`, `expected_left` (540 số; tay phải, tay trái) |
 | `claps.json` | `watch: {samples: [{t, acc}], expected}`, `audio: {sample_rate, start_time, samples, expected}` |
 | `sync.json` | `cases: [{watch, video, expected: {a, b, status, holdout_error_s}}]`, `strokes: {watch, video, max_shift, expected: {offset, matches}}` |
 | `homography.json` | `image, court, expected_m` (chuẩn hoá cho số cuối bằng 1)`, probes: [{image, court}]` |

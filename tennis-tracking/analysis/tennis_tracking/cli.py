@@ -85,8 +85,15 @@ def cmd_dataset(a):
         data, dropped = datasets.from_csv(a.csv, datasets.load_mapping(a.mapping))
         print("dropped:", dropped)
         parts.append(data)
+    if a.silent_impact:
+        from . import silent_impact
+
+        cut, whole = (silent_impact.read_array(p) for p in a.silent_impact)
+        data, dropped = silent_impact.clips(cut)
+        print("dropped:", dropped)
+        parts += [data, datasets.from_recordings(silent_impact.sessions(whole, guess=True), credits=(silent_impact.CREDIT,))]
     if not parts:
-        raise ValueError("give session folders, or --csv with --mapping")
+        raise ValueError("give session folders, --csv with --mapping, or --silent-impact")
     data = datasets.join(parts)
     data.save(a.out)
     kinds = {k: int((data.y == k).sum()) for k in config.MODEL_CLASSES}
@@ -94,27 +101,41 @@ def cmd_dataset(a):
 
 
 def cmd_train(a):
-    from . import datasets, train
+    from . import datasets, recordings, train
 
     classes = config.MODEL_CLASSES if a.classes == 6 else config.STROKE_KINDS
-    sessions = formats.find_sessions(a.sessions) if a.sessions else []
-    m = train.run(datasets.Windows.load(a.data), a.out, classes, a.epochs, a.seed, a.personalise, sessions)
+    found = [recordings.from_session(s) for s in recordings.usable(formats.find_sessions(a.sessions), "end-to-end scoring")] if a.sessions else []
+    if a.silent_impact_sessions:
+        from . import silent_impact
+
+        found += silent_impact.sessions(silent_impact.read_array(a.silent_impact_sessions))
+    m = train.run(datasets.Windows.load(a.data), a.out, classes, a.epochs, a.seed, a.personalise, found)
     if m["synthetic"]:
         print("SYNTHETIC DATA: these scores say nothing about real strokes")
     e = m["evaluation"]
     if e is None:
         print("no evaluation: the data has one person and one session")
     else:
-        print(f"{e['split']}: CNN mean F1 {e['cnn']['mean_f1']:.3f}, Extra Trees {e['extra_trees']['mean_f1']:.3f} ({e['cnn']['n']} windows)")
+        print(f"{e['split']}: CNN mean F1 {e['cnn']['mean_f1']:.3f} (sensor turned at random {e['cnn_turned']['mean_f1']:.3f}), Extra Trees {e['extra_trees']['mean_f1']:.3f} ({e['cnn']['n']} windows)")
         if "end_to_end" in e:
-            print("end to end:", json.dumps(e["end_to_end"]))
+            _print_chain(e["end_to_end"])
     for name, r in (m.get("personalisation") or {}).items():
         print(f"{name}: mean F1 {r['mean_f1']:.3f} ({r['n']} windows)")
     print(f"{a.out}/model.pt  {m['model_version']}, {m['parameters']:,} parameters")
 
 
+def _print_chain(e: dict) -> None:
+    show = lambda v: "   -" if v is None else f"{v:.2f}"  # noqa: E731
+    print(f"whole recordings: {e['sessions']} sessions, {e['seconds'] / 60:.0f} minutes, {e['labels']} strokes; "
+          f"found {show(e['detection_recall'])}, real among reported {show(e['detection_precision'])}, mean F1 {show(e['mean_kind_f1'])}")
+    for kind, k in e["kinds"].items():
+        print(f"  {kind:16} {k['labels']:5} strokes  recall {show(k['recall'])}  precision {show(k['precision'])}  worst case {show(k['precision_worst'])}  F1 {show(k['f1'])}")
+    if e["other_labels"]:
+        print(f"  {e['other_labels']} more strokes have no clear kind; {e['other_reported']} of them were reported")
+
+
 def cmd_evaluate(a):
-    from . import evaluate
+    from . import evaluate, recordings
 
     predict, info = _load_model(a.model)
     if "none" not in info["classes"]:
@@ -123,10 +144,10 @@ def cmd_evaluate(a):
     seen = [s for s in sessions if s.id in info["sessions"] or s.info["player_id"] in info["persons"]]
     if seen:
         print(f"warning: {len(seen)} of {len(sessions)} sessions come from people the model was trained on; scores will be too high")
-    scores = evaluate.recordings(sessions, predict, info["classes"])
-    if scores is None:
-        raise ValueError("none of these sessions has labels")
-    print(json.dumps(scores | {"seen_in_training": len(seen)}, indent=1))
+    parts = [evaluate.end_to_end(recordings.from_session(s), predict, info["classes"]) for s in recordings.usable(sessions, "scoring")]
+    if not parts:
+        raise ValueError("none of these sessions can be scored")
+    print(json.dumps(evaluate.total(parts) | {"seen_in_training": len(seen)}, indent=1))
 
 
 def cmd_export(a):
@@ -175,16 +196,18 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("sessions", nargs="*")
     p.add_argument("--csv", nargs="+")
     p.add_argument("--mapping")
+    p.add_argument("--silent-impact", nargs=2, metavar=("CLIPS", "SESSIONS"), help="the two arrays of the racket arm, .pkl or .npy")
     p.add_argument("--unlabelled", choices=("none", "skip"), default="none", help="what a peak without a label becomes")
     p.add_argument("--out", required=True)
     p = add("train", cmd_train, "evaluate by person, then train the final model")
     p.add_argument("--data", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--classes", type=int, choices=(5, 6), default=6)
-    p.add_argument("--epochs", type=int, default=15)
+    p.add_argument("--epochs", type=int, default=25)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--personalise", action="store_true")
     p.add_argument("--sessions", nargs="+", help="continuous recordings for the end-to-end score")
+    p.add_argument("--silent-impact-sessions", metavar="SESSIONS", help="the same score on the Silent Impact sessions")
     p = add("evaluate", cmd_evaluate, "end-to-end score of a saved model on recordings")
     p.add_argument("--model", required=True)
     p.add_argument("sessions", nargs="+")

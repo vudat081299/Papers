@@ -5,6 +5,8 @@ import TennisCore
 /// `StrokeClassifier` trained on the Mac. Loaded by URL, so the app builds and runs without it.
 struct CoreMLClassifier: StrokeClassifying {
     let version: String
+    /// Whose recordings it was trained on; their licence asks for the name.
+    let credit: String?
     private let model: MLModel
 
     /// The bundled model, compiled by Xcode or not; `NoClassifier` when there is none.
@@ -22,6 +24,7 @@ struct CoreMLClassifier: StrokeClassifying {
         model = try MLModel(contentsOf: url, configuration: configuration)
         let stored = model.modelDescription.metadata[.versionString] as? String
         version = stored.flatMap { $0.isEmpty ? nil : $0 } ?? "unversioned"
+        credit = (model.modelDescription.metadata[.license] as? String).flatMap { $0.isEmpty ? nil : $0 }
     }
 
     func probabilities(window: [Float]) throws -> [Double]? {

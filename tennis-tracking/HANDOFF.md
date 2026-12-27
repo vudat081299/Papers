@@ -6,11 +6,12 @@ Làm xong mục nào thì xoá mục ấy.
 
 ## CHƯA LÀM
 
-- Dạy model loại cú trên cú thật, so Core ML với PyTorch trên macOS (`pytest` chạy ca bị bỏ qua).
-- Thử bộ nhập CSV với file thật của Silent Impact, ML4SCS.
+- So Core ML với PyTorch trên macOS (`pytest` chạy ca bị bỏ qua).
+- Thử model trên Apple Watch thật; dạy thêm bằng cú của chính người dùng, nhất là vô lê và cú cắt.
 
 ## NỢ
 
+- Model chưa gặp Apple Watch, chưa gặp người thuận trái trong buổi đánh thật.
 - Test Swift của `app/PhoneTests/Linux/` dùng bản giả của thư viện Apple: đạt không có nghĩa là chạy đúng trên máy.
 - Khoá máy hoặc rời app khi đang quay: iOS có thể dừng bộ nén, `finishWriting` có thể hỏng; đoạn 10 giây cuối là phần có thể mất. Phải thử trên máy.
 - Gửi từ Watch khi app iPhone đang đóng: file có thể chờ tới khi mở app.
