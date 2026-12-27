@@ -30,7 +30,12 @@ struct DemoRun {
     var truth: Truth
     var clockError: Double
     var found: Int
-    var seenShare: Double
+    var placed: Int
+    /// Longest stretch, from the first sight on, without a position. The tracker calls the player lost after 1 s.
+    var longestGap: Double
+    /// Middle error of the run speed at the strokes, and how many fall on the other side: running instead of set, or the reverse.
+    var runError: Double
+    var swapped: Int
     var median: Double
     var summary: String
 
@@ -41,7 +46,10 @@ struct DemoRun {
         if bundle.sync?.status != .ok { all.append("clock not matched") }
         if clockError >= 0.05 { all.append("clock off by \(clockError) s") }
         if Double(found) < 0.95 * Double(truth.strokes.count) { all.append("only \(found) of \(truth.strokes.count) strokes") }
-        if seenShare <= 0.8 { all.append("player seen in \(seenShare) of the frames") }
+        if placed < truth.strokes.count { all.append("only \(placed) strokes have a place") }
+        if longestGap > 1.5 { all.append("nobody seen for \(longestGap) s") }
+        if runError >= 0.5 { all.append("run speed off by \(runError) m/s") }
+        if swapped > 0 { all.append("\(swapped) strokes on the wrong side of running and set") }
         if median >= 0.4 { all.append("median error \(median) m") }
         return all
     }
@@ -83,12 +91,24 @@ struct DemoRun {
         let median = errors.isEmpty ? Double.infinity : errors[errors.count / 2]
         let worst = errors.isEmpty ? Double.infinity : errors[min(errors.count - 1, errors.count * 95 / 100)]
         let placed = bundle.rows.filter { $0.depthM != nil }.count
-        let summary = String(format: "DEMO state=%@ seconds=%.0f clock=%@ error=%.3fs strokes=%d/%d rows=%d placed=%d looked=%d seen=%d median=%.2fm p95=%.2fm questions=%d model=%@",
+        var longestGap = 0.0
+        for (one, next) in zip(seen, seen.dropFirst()) { longestGap = max(longestGap, next.tVideo - one.tVideo) }
+        let runs: [(app: Double, real: Double)] = bundle.rows.compactMap { row in
+            guard let speed = row.runMPS, let time = bundle.events.first(where: { $0.eventID == row.eventID })?.tVideo,
+                  let real = TrackSmoother.runSpeed(at: time, t: truth.path.map { $0[0] }, points: truth.path.map { Point2(x: $0[1], y: $0[2]) })
+            else { return nil }
+            return (speed, real)
+        }
+        let runErrors = runs.map { abs($0.app - $0.real) }.sorted()
+        let runError = runErrors.isEmpty ? Double.infinity : runErrors[runErrors.count / 2]
+        let sides = runs.map { (TrackSmoother.movement($0.app), TrackSmoother.movement($0.real)) }.filter { $0.0 != .between && $0.1 != .between }
+        let swapped = sides.filter { $0.0 != $0.1 }.count
+        let summary = String(format: "DEMO state=%@ seconds=%.0f clock=%@ error=%.3fs strokes=%d/%d rows=%d placed=%d looked=%d seen=%d median=%.2fm p95=%.2fm questions=%d gap=%.1fs run=%.2fm/s swapped=%d/%d model=%@",
                      "\(state)", took, "\(bundle.sync?.status.rawValue ?? "none")", clockError, found, truth.strokes.count, bundle.rows.count, placed,
-                     bundle.positions.count, seen.count, median, worst, questions, bundle.strokes?.modelVersion ?? "none")
+                     bundle.positions.count, seen.count, median, worst, questions, longestGap, runError, swapped, sides.count, bundle.strokes?.modelVersion ?? "none")
         print(summary)
         return DemoRun(state: state, bundle: bundle, truth: truth, clockError: clockError, found: found,
-                       seenShare: Double(seen.count) / Double(max(1, bundle.positions.count)), median: median, summary: summary)
+                       placed: placed, longestGap: longestGap, runError: runError, swapped: swapped, median: median, summary: summary)
     }
 
     /// A line every tenth of a step, so a slow machine shows how slow.
