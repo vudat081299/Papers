@@ -138,7 +138,14 @@
       term.setAttribute('aria-invalid', String(!!q.error));
       hits.textContent = !res.node || !q.active ? '' : q.error ? 'Bad regex' : n.toLocaleString('en-US') + (n === 1 ? ' match' : ' matches');
     }
-    function output() { if (right !== 'json' || !stale) return; stale = false; pre.textContent = res.node ? JA.stringify(res.node, true) : ''; none.hidden = !!res.node; pre.hidden = !res.node; }
+    function output() { if (right !== 'json' || !stale) return; stale = false; pour(res.node ? JA.stringify(res.node, true) : ''); none.hidden = !!res.node; pre.hidden = !res.node; }
+    /* Bài dài chia khối PART dòng, trình duyệt chỉ dàn khối đang thấy (content-visibility): bài 4 MB không làm trang đứng. */
+    function pour(text) {
+      var PART = 500, L, i, kids = [];
+      if (text.length < 200000) { pre.textContent = text; return; }
+      for (L = text.split('\n'), i = 0; i < L.length; i += PART) kids.push(h('div', { class: 'ja-part', style: '--n:' + Math.min(PART, L.length - i) }, L.slice(i, i + PART).join('\n')));
+      pre.replaceChildren.apply(pre, kids);
+    }
     function hint() { term.placeholder = { text: 'Search keys or values…', regex: '^user|price$', path: 'items.*.sku' }[how.value]; }
     Kit.on('search', function (e) { if (e.input === term) find(); });
 

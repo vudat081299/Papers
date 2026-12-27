@@ -118,7 +118,7 @@
         {"t": "Lọc cua", "m": 10, "d": "Hoà cua xay với 1.2 lít nước + ½ thìa cà phê muối, bóp kỹ rồi lọc qua rây 2 lần, bỏ bã.", "cue": "Nước lọc đục như nước gạo, không còn sạn khi miết tay dưới đáy."},
         {"t": "Đun cho gạch nổi", "m": 8, "heat": "Lửa vừa", "d": "Đun nước cua, khuấy nhẹ đúng một lần lúc chưa nóng rồi tuyệt đối không khuấy nữa.", "cue": "Thịt cua kết thành tảng nổi lên mặt. Khuấy lúc đang nóng là tảng vỡ vụn, hỏng."},
         {"t": "Vớt gạch ra", "m": 2, "heat": "Lửa nhỏ", "d": "Dùng muôi thủng vớt tảng gạch ra bát riêng.", "cue": "Nồi chỉ còn nước trong ngả vàng."},
-        {"t": "Nấu rau", "m": 6, "heat": "Lửa to", "d": "Thả mướp vào trước, sôi 2 phút rồi cho rau đay và mồng tơi, nêm muối.", "cue": "Rau chín mềm, nước hơi sánh nhớt. Đó là dấu hiệu đúng của canh rau đay."},
+        {"t": "Nấu rau", "m": 6, "heat": "Lửa to", "d": "Thả mướp vào trước, sôi 2 phút rồi cho rau đay và mồng tơi, nêm muối và mắm.", "cue": "Rau chín mềm, nước hơi sánh nhớt. Đó là dấu hiệu đúng của canh rau đay."},
         {"t": "Trả gạch, chưng hành", "m": 3, "heat": "Tắt bếp", "d": "Nhẹ nhàng thả tảng gạch trở lại, tắt bếp. Phi hành khô với chút mỡ rồi rưới lên trên.", "cue": "Tảng gạch nổi nguyên trên mặt canh, dậy mùi hành phi."}
       ],
       "tips": ["Ba điều cấm: khuấy khi đang nóng, đun lửa to, đậy vung. Cả ba đều làm vỡ gạch.", "Canh cua ăn nguội mới đúng vị; nấu xong để ra ngoài 15 phút rồi ăn, đừng để quá 2 giờ."],
@@ -142,7 +142,7 @@
         {"t": "Ninh măng với nước ngan", "m": 30, "heat": "Liu riu", "d": "Trút măng vào nồi nước luộc ngan, ninh cho măng mềm và nước ngọt.", "cue": "Sợi măng cắn thấy mềm nhưng còn dai nhẹ, nước dùng ngả vàng và thơm."},
         {"t": "Chặt ngan, chan canh", "m": 8, "heat": "Tắt bếp", "d": "Chặt ngan miếng vừa, xếp vào bát, chan măng và nước dùng, rắc mùi tàu thái nhỏ.", "cue": "Nước dùng trong, nổi lớp mỡ vàng mỏng, dậy mùi mùi tàu."}
       ],
-      "tips": ["Măng khô bắt buộc ngâm thay nước rồi luộc bỏ nước nhiều lần, và luộc phải mở vung để độc tố bay theo hơi nước. Đây là khâu an toàn, không phải khâu khẩu vị.", "Không có thời gian ngâm măng khô thì dùng 500 g măng tươi, vẫn phải luộc 2–3 lần, cũng mở vung.", "Nước luộc ngan là linh hồn của món. Đừng đổ đi."],
+      "tips": ["Măng khô bắt buộc ngâm thay nước rồi luộc bỏ nước nhiều lần, và luộc phải mở vung để độc tố bay theo hơi nước. Đây là khâu an toàn, không phải khâu khẩu vị.", "Không có thời gian ngâm măng khô thì dùng 500 g măng tươi: thái mỏng, luộc 2–3 lần, mỗi lần 20 phút, thay nước và mở vung. Đừng nếm thử măng sống.", "Nước luộc ngan là linh hồn của món. Đừng đổ đi."],
       "with": "Ăn kèm bún hoặc cơm, chấm ngan bằng mắm gừng.",
       "dips": [["mam-gung", "Chấm thịt ngan vớt từ chính nồi canh ra"]]},
     {"id": "canh-chua-ca", "name": "Canh chua cá", "cat": "canh", "region": "nam", "role": "canh", "level": 2, "serves": 4, "tags": ["cá", "cà chua", "củ quả"], "why": "Cần cho nguyên liệu đúng thứ tự để mỗi thứ chín tới, và cá không nát.",
@@ -157,7 +157,8 @@
         {"n": "Nước", "q": 1200, "u": "ml", "g": "main", "per": [250, "bát con"]},
         {"n": "Nước mắm", "q": 2, "u": "thìa canh", "g": "season"},
         {"n": "Đường", "q": 1.5, "u": "thìa canh", "g": "season"},
-        {"n": "Rau om + ngò gai + tỏi phi", "q": 1, "u": "phần", "g": "herb"}
+        {"n": "Rau om + ngò gai + tỏi phi", "q": 1, "u": "phần", "g": "herb"},
+        {"n": "Gừng", "q": 10, "u": "g", "g": "season", "per": [10, "đốt ngón cái"], "note": "Giã dập, chỉ để xát cá."}
       ],
       "steps": [
         {"t": "Sơ chế cá và dọc mùng", "m": 15, "d": "Cá xát muối gừng, rửa sạch, ướp 1 thìa canh mắm. Dọc mùng bóp muối, vắt kiệt, chần nước sôi rồi xả lạnh.", "cue": "Dọc mùng mềm và trong, vắt không còn ra nước. Làm ẩu sẽ bị ngứa."},
@@ -350,7 +351,7 @@
       ],
       "steps": [
         {"t": "Ướp bò", "m": 5, "r": 10, "d": "Ướp bò với ½ thìa canh dầu hào, 1 tép tỏi băm, tiêu và 1 thìa cà phê dầu ăn.", "cue": "Lát bò bóng dầu, không đọng nước dưới đáy bát. Lớp dầu giúp bò không bị dai khi xào."},
-        {"t": "Chần đậu", "m": 7, "heat": "Lửa to", "d": "Chần đậu cove 4 phút trong nước sôi có muối rồi xả nước lạnh.", "cue": "Đậu xanh mướt, cắn thấy chín và còn giòn, hết mùi sống. Đậu cove sống có độc tố lectin, phải chín hẳn."},
+        {"t": "Chần đậu", "m": 11, "heat": "Lửa to", "d": "Chần đậu cove 8 phút trong nước sôi có muối rồi xả nước lạnh.", "cue": "Đậu chuyển xanh sẫm, cắn mềm đều, hết sượng và hết mùi sống. Đậu cove chưa chín có độc tố lectin gây nôn, tiêu chảy: chần với xào cộng lại phải đủ 10 phút."},
         {"t": "Xào bò", "m": 2, "heat": "Lửa to", "d": "Chảo thật nóng, xào bò 60–90 giây rồi trút ra bát.", "cue": "Bò vừa đổi màu nâu bên ngoài, bên trong còn hồng. Xào tiếp trong chảo là dai."},
         {"t": "Xào đậu và trộn", "m": 3, "heat": "Lửa to", "d": "Phi tỏi, xào đậu 2 phút, nêm dầu hào và mắm, rồi trút bò vào đảo 20 giây.", "cue": "Tất cả bóng đều, đáy chảo khô không đọng nước."}
       ],
@@ -457,9 +458,10 @@
         {"t": "Sơ chế", "m": 15, "d": "Xát muối hạt + gừng khắp trong ngoài, rửa sạch. Buộc gọn chân và cánh cho dáng đẹp.", "cue": "Da gà sạch nhớt, không còn lông tơ."},
         {"t": "Đặt gà vào nước lạnh", "m": 3, "d": "Đặt gà vào nồi, đổ nước lạnh vừa ngập, thêm gừng đập dập và hành nướng.", "cue": "Nước ngập vừa đủ mặt gà. Thả gà vào nước đang sôi là da co và nứt ngay."},
         {"t": "Đun tới sôi rồi hạ lửa", "m": 12, "heat": "Lửa to → liu riu", "d": "Đun tới khi nước bắt đầu sôi thì hạ nhỏ ngay, hớt bọt.", "cue": "Mặt nước chỉ lăn tăn, không nổi bong bóng lớn. Sôi bùng làm nứt da và thịt bã."},
-        {"t": "Luộc và ủ", "m": 20, "r": 15, "heat": "Liu riu → tắt bếp", "d": "Luộc liu riu 20 phút, tắt bếp rồi đậy vung ủ tiếp 15 phút trong nồi.", "cue": "Xiên đũa vào đùi, nước chảy ra trong; nhiệt kế cắm chỗ dày nhất báo 74 °C. Phần ủ mới là phần làm chín tận xương mà không nát da."},
+        {"t": "Luộc liu riu", "m": 20, "heat": "Liu riu", "d": "Luộc liu riu 20 phút, tính từ lúc hạ lửa. Không mở vung nhiều lần.", "cue": "Mặt nước lăn tăn đều suốt 20 phút. Nước lặng hẳn là lửa quá nhỏ, gà sẽ còn đỏ ở xương."},
+        {"t": "Tắt bếp, đậy vung ủ", "m": 1, "r": 15, "heat": "Tắt bếp", "d": "Tắt bếp, đậy kín vung, ủ 15 phút trong nồi.", "cue": "Xiên đũa vào đùi, nước chảy ra trong; nhiệt kế cắm chỗ dày nhất báo 74 °C. Phần ủ mới là phần làm chín tận xương mà không nát da."},
         {"t": "Ngâm nước đá", "m": 6, "d": "Vớt gà thả vào chậu nước đun sôi để nguội có đá 5 phút, rồi để ráo.", "cue": "Da căng, giòn, vàng bóng và không nhăn."},
-        {"t": "Quét mỡ nghệ, chặt", "m": 10, "d": "Quét hỗn hợp mỡ gà + nghệ lên da, để nguội hẳn rồi mới chặt.", "cue": "Da vàng óng. Chặt lúc gà đã nguội thì miếng mới gọn, không bắn thịt."}
+        {"t": "Quét mỡ nghệ, chặt", "m": 10, "d": "Quét hỗn hợp mỡ gà + nghệ lên da, để nguội hẳn rồi mới chặt. Rắc lá chanh thái chỉ lên mặt.", "cue": "Da vàng óng. Chặt lúc gà đã nguội thì miếng mới gọn, không bắn thịt."}
       ],
       "tips": ["Ba mốc quyết định: nước lạnh lúc bắt đầu, liu riu lúc luộc, nước đá lúc vớt.", "Gà công nghiệp thịt mềm nên nhanh hơn: luộc 15–18 phút + ủ 15 phút. Dù con gà cỡ nào, vẫn phải xiên đũa vào chỗ dày nhất ở đùi và thấy nước chảy ra trong mới được vớt, còn hồng thì đun tiếp."],
       "with": "Chấm muối tiêu chanh hoặc muối lá chanh; nước luộc nấu canh miến hoặc canh rau.",
@@ -494,7 +496,7 @@
         {"t": "Trộn hỗn hợp", "m": 5, "d": "Đánh tan trứng, cho thịt băm, hành lá, hành khô băm, mắm, tiêu, khuấy cho thịt tơi hẳn.", "cue": "Hỗn hợp đồng nhất, không còn vón cục thịt. Vón cục thì chỗ sống chỗ chín."},
         {"t": "Đổ vào chảo", "m": 1, "heat": "Lửa vừa", "d": "Chảo nóng vừa, tráng dầu đều rồi đổ hỗn hợp vào, dàn phẳng.", "cue": "Mép trứng sủi nhẹ ngay khi chạm chảo, không xèo mạnh."},
         {"t": "Rán mặt một", "m": 6, "heat": "Lửa nhỏ", "d": "Hạ lửa nhỏ, đậy vung, rán chậm cho chín từ dưới lên.", "cue": "Mặt trên se lại, không còn ướt lỏng; mặt dưới vàng nhạt khi nhấc mép xem."},
-        {"t": "Lật và rán nốt", "m": 4, "heat": "Lửa nhỏ", "d": "Úp đĩa lên chảo, lật ngược, rồi trượt trở lại chảo để rán mặt kia.", "cue": "Hai mặt vàng đều, ấn ngón tay thấy đàn hồi, không có nước chảy ra."}
+        {"t": "Lật và rán nốt", "m": 4, "heat": "Lửa nhỏ", "d": "Úp đĩa lên chảo, lật ngược, rồi trượt trở lại chảo để rán mặt kia.", "cue": "Hai mặt vàng đều, ấn ngón tay thấy đàn hồi, không có nước chảy ra; nhiệt kế cắm giữa báo 71 °C."}
       ],
       "tips": ["Lửa nhỏ + đậy vung là công thức để trứng dày mà vẫn chín đều.", "Thêm 1 thìa canh nước vào hỗn hợp cho trứng mềm hơn."],
       "with": "Ăn với canh cà chua thịt băm hoặc rau luộc.",
@@ -512,7 +514,7 @@
         {"t": "Ướp nhân", "m": 10, "d": "Trộn thịt với hành khô băm, mắm, tiêu và vài lá lốt thái chỉ. Quật thịt vào bát 20 lần cho dẻo.", "cue": "Thịt kết dính thành khối, nắm lại không rời. Quật đủ thì chả mới chắc."},
         {"t": "Cuốn chả", "m": 12, "d": "Đặt lá lốt mặt xanh đậm xuống dưới, cho một thìa cà phê nhân, gấp hai mép rồi cuốn chặt, gài cuống lá.", "cue": "Cuốn chắc tay, không hở nhân ở hai đầu; cuốn lỏng thì rán sẽ bung."},
         {"t": "Rán mối gấp trước", "m": 4, "heat": "Lửa vừa", "d": "Chảo nóng vừa với chút dầu, xếp chả úp mối gấp xuống dưới.", "cue": "Mối gấp dính chặt lại nhờ nhiệt. Đây là bước khoá mép."},
-        {"t": "Rán chín", "m": 8, "heat": "Lửa vừa", "d": "Lật đều các mặt, rán tới khi lá sẫm và thơm.", "cue": "Lá lốt chuyển màu xanh đen, hơi quăn mép và dậy mùi rất rõ; ấn thấy chắc tay."}
+        {"t": "Rán chín", "m": 8, "heat": "Lửa vừa", "d": "Lật đều các mặt, rán tới khi lá sẫm và thơm.", "cue": "Lá lốt chuyển màu xanh đen, hơi quăn mép và dậy mùi rất rõ; ấn thấy chắc tay. Cắt thử một cái: nhân hết hồng (71 °C)."}
       ],
       "tips": ["Rán lửa vừa: lửa to thì lá cháy đen mà nhân còn sống.", "Chả ăn nóng mới ngon; nguội thì lá bị dai."],
       "with": "Chấm nước mắm chua ngọt, ăn kèm bún và rau sống.",
@@ -544,7 +546,7 @@
         {"n": "Cà rốt + su hào", "q": 150, "u": "g", "g": "veg", "per": [100, "củ"], "note": "Thái sợi nhỏ, bóp muối vắt khô."},
         {"n": "Giá đỗ", "q": 80, "u": "g", "g": "veg", "per": [45, "nắm tay"]},
         {"n": "Trứng gà", "q": 1, "u": "quả", "g": "main"},
-        {"n": "Bánh đa nem", "q": 25, "u": "lá", "g": "main"},
+        {"n": "Bánh đa nem", "q": 25, "u": "lá", "g": "main", "note": "Nhúng vào nước pha 1 thìa giấm hoặc chút bia cho vỏ giòn, vàng đều."},
         {"n": "Hành khô + hạt tiêu", "q": 3, "u": "củ", "g": "season"},
         {"n": "Nước mắm", "q": 1.5, "u": "thìa canh", "g": "season"},
         {"n": "Dầu ăn", "q": 400, "u": "ml", "g": "season", "per": [250, "bát con"], "note": "Rán ngập."}
@@ -553,7 +555,7 @@
         {"t": "Sơ chế và vắt khô rau củ", "m": 25, "d": "Ngâm mộc nhĩ, miến; thái sợi rau củ, bóp muối rồi vắt thật kiệt nước.", "cue": "Nắm rau củ trong tay không còn nhỏ giọt nước. Nhân ướt là nem bị mềm và nổ khi rán."},
         {"t": "Trộn nhân", "m": 6, "d": "Trộn tất cả với trứng, mắm, tiêu, hành khô băm. Trộn nhẹ tay theo một chiều.", "cue": "Nhân tơi, quyện nhưng không nhão. Nếu thấy ướt thì thêm chút miến khô."},
         {"t": "Cuốn nem", "m": 20, "d": "Nhúng nhanh bánh đa qua nước pha chút giấm/bia, đặt nhân, gấp hai mép và cuốn vừa tay.", "cue": "Cuốn chặt vừa phải. Chặt quá thì nứt khi rán, lỏng quá thì bung. Bánh đa còn hơi cứng khi cuốn là đúng, nó sẽ tự mềm."},
-        {"t": "Rán lửa một", "m": 12, "heat": "Lửa vừa", "d": "Rán ngập dầu ở lửa vừa cho nem chín và vàng nhạt, vớt ra để nguội.", "cue": "Vỏ vàng nhạt, nem nổi lên mặt dầu. Chưa cần giòn ở bước này."},
+        {"t": "Rán lửa một", "m": 12, "heat": "Lửa vừa", "d": "Rán ngập dầu ở lửa vừa cho nem chín và vàng nhạt, vớt ra để nguội.", "cue": "Vỏ vàng nhạt, nem nổi lên mặt dầu, cắt thử một cái thấy nhân hết hồng (71 °C). Chưa cần giòn ở bước này."},
         {"t": "Rán lửa hai", "m": 5, "heat": "Lửa to", "d": "Ngay trước khi ăn, đun dầu nóng già và rán lại 2 phút.", "cue": "Vỏ vàng sậm, nổi bong bóng nhỏ li ti và cứng giòn khi gõ đũa. Rán hai lửa thì giòn lâu hơn."}
       ],
       "tips": ["Nhúng bánh đa quá ướt là lỗi phổ biến. Nhúng lướt qua rồi để 30 giây cho tự ngấm.", "Xếp nem vào chảo cách nhau, chạm nhau là dính và rách vỏ.", "Có thể cuốn sẵn và cấp đông; rán thẳng từ đông lạnh ở lửa vừa, lâu hơn 4–5 phút, tới khi nhân chín hẳn (71 °C)."],
@@ -570,7 +572,8 @@
         {"n": "Mắm tôm", "q": 1, "u": "thìa cà phê", "g": "season"},
         {"n": "Nước mắm", "q": 1.5, "u": "thìa canh", "g": "season"},
         {"n": "Hành khô", "q": 3, "u": "củ", "g": "season"},
-        {"n": "Tía tô + lá lốt + hành lá", "q": 1, "u": "mớ", "g": "herb", "note": "Thái nhỏ, cho vào cuối."}
+        {"n": "Tía tô + lá lốt + hành lá", "q": 1, "u": "mớ", "g": "herb", "note": "Thái nhỏ, cho vào cuối."},
+        {"n": "Lá chanh", "q": 3, "u": "lá", "g": "herb", "note": "Cho vào nồi luộc ốc."}
       ],
       "steps": [
         {"t": "Ngâm và luộc ốc", "m": 25, "r": 120, "heat": "Lửa to", "d": "Ngâm ốc 2 tiếng cho sạch bùn. Luộc với vài lá chanh, tính từ lúc sôi lại ít nhất 5 phút, khều lấy ruột, bỏ phần đuôi đen.", "cue": "Ốc bung mày và ruột tách khỏi vỏ dễ dàng. Luộc quá 8 phút là ốc dai."},
@@ -616,7 +619,7 @@
       "steps": [
         {"t": "Trộn hỗn hợp", "m": 8, "d": "Trộn thịt, miến, mộc nhĩ, hành khô băm, trứng (giữ lại 1 lòng đỏ), mắm, tiêu.", "cue": "Hỗn hợp sánh, đổ từ muôi xuống thành dòng liền."},
         {"t": "Vào khuôn", "m": 2, "d": "Đổ vào bát tô hoặc khay, dàn phẳng mặt.", "cue": "Mặt phẳng, không có bọt khí lớn (gõ nhẹ khay xuống bàn cho vỡ bọt)."},
-        {"t": "Hấp", "m": 20, "heat": "Lửa vừa", "d": "Hấp cách thuỷ, phủ giấy bạc lên bát hoặc lót khăn dưới vung để hứng nước.", "cue": "Xiên tăm vào giữa rút ra khô, không dính hỗn hợp lỏng. Nước từ vung nhỏ xuống sẽ làm rỗ mặt."},
+        {"t": "Hấp", "m": 20, "heat": "Lửa vừa", "d": "Hấp cách thuỷ, phủ giấy bạc lên bát hoặc lót khăn dưới vung để hứng nước.", "cue": "Xiên tăm vào giữa rút ra khô, không dính hỗn hợp lỏng; nhiệt kế báo 71 °C. Nước từ vung nhỏ xuống sẽ làm rỗ mặt."},
         {"t": "Phết lòng đỏ", "m": 4, "heat": "Lửa vừa", "d": "Mở vung, phết lòng đỏ còn lại lên mặt, hấp thêm 3 phút.", "cue": "Mặt vàng bóng, mịn. Bước này chỉ để cho đẹp mắt."}
       ],
       "tips": ["Lót khăn dưới vung nồi hấp là mẹo giữ mặt trứng mịn không rỗ.", "Cắt miếng khi đã nguội bớt thì miếng mới gọn."],
@@ -636,7 +639,7 @@
         {"t": "Khử tanh", "m": 10, "d": "Xát muối + gừng + rượu lên cá, rửa sạch, thấm khô.", "cue": "Cá hết nhớt, không còn mùi tanh khi ngửi sát mang."},
         {"t": "Xếp đĩa hấp", "m": 5, "d": "Lót hành lá khúc và lát gừng xuống dưới để cá không dính đĩa, đặt cá lên, nhét gừng vào bụng và các đường khía.", "cue": "Cá nằm trên lớp đệm hành gừng, không chạm mặt đĩa. Hơi nước lưu thông được cả dưới bụng."},
         {"t": "Hấp", "m": 12, "heat": "Lửa to", "d": "Hấp trong nồi nước đã sôi sẵn, đậy kín.", "cue": "Xiên đũa vào phần dày nhất xuyên qua dễ và thịt tách trắng đục. Cá 800 g khoảng 10–12 phút; quá tay là bở nát."},
-        {"t": "Chan sốt và dội dầu nóng", "m": 4, "heat": "Lửa to", "d": "Chắt bỏ nước tanh dưới đĩa. Rắc gừng chỉ, hành chỉ lên mặt, rưới nước tương pha đường, rồi dội dầu đang bốc khói lên trên.", "cue": "Nghe tiếng xèo và mùi hành gừng bốc lên tức thì. Đó là dấu hiệu dầu đủ nóng."}
+        {"t": "Chan sốt và dội dầu nóng", "m": 4, "heat": "Lửa to", "d": "Chắt bỏ nước tanh dưới đĩa. Rắc gừng chỉ, hành chỉ, thì là và ớt lên mặt, rưới nước tương pha đường, rồi dội dầu đang bốc khói lên trên.", "cue": "Nghe tiếng xèo và mùi hành gừng bốc lên tức thì. Đó là dấu hiệu dầu đủ nóng."}
       ],
       "tips": ["Chắt bỏ nước đọng dưới đĩa sau khi hấp, đó là phần tanh nhất.", "Nước trong nồi phải sôi sẵn trước khi cho cá vào; hấp từ nước lạnh làm cá bở."],
       "with": "Chấm nước tương gừng, ăn với cơm và rau luộc.",
@@ -694,7 +697,7 @@
       ],
       "tips": ["Tỏi ớt chìm nghĩa là nước chấm loãng quá hoặc đường chưa tan.", "Muốn để tủ lạnh dùng dần: bỏ chanh, dùng giấm, và cho tỏi ớt khi ăn."],
       "with": "Nem rán, bún chả, chả lá lốt, cá rán, đậu rán."},
-    {"id": "mam-gung", "name": "Mắm gừng", "cat": "cham", "region": "chung", "role": "cham", "level": 1, "serves": 4, "tags": [], "why": "Ba nguyên liệu, giã và trộn.",
+    {"id": "mam-gung", "name": "Mắm gừng", "cat": "cham", "region": "chung", "role": "cham", "level": 1, "serves": 4, "tags": [], "why": "Giã gừng với đường, chế mắm và chanh vào là xong.",
       "ing": [
         {"n": "Gừng", "q": 30, "u": "g", "g": "main", "per": [10, "đốt ngón cái"], "note": "Gừng già, cạo vỏ."},
         {"n": "Nước mắm", "q": 3, "u": "thìa canh", "g": "main"},
@@ -848,9 +851,9 @@
       "steps": [
         {"t": "Rang lạc", "m": 8, "heat": "Lửa vừa", "d": "Rang lạc trên chảo khô, đảo liên tục.", "cue": "Nghe tiếng lách tách và vỏ lụa nứt bong ra; bẻ đôi một hạt thấy ruột vàng đều. Vàng sậm là đã quá."},
         {"t": "Rang vừng", "m": 3, "heat": "Lửa nhỏ", "d": "Đổ lạc ra, rang vừng riêng ở lửa nhỏ hơn.", "cue": "Vừng nở phồng và nhảy lách tách trên chảo, dậy mùi. Vừng cháy rất nhanh. Đứng cạnh chảo, đừng rời."},
-        {"t": "Xát vỏ và giã", "m": 4, "d": "Xát vỏ lạc bằng khăn khô, giã thô cùng muối rang, rồi trộn vừng vào sau.", "cue": "Lạc vỡ 3–4 mảnh chứ chưa thành bột; giã nhuyễn là ra dầu, để vài ngày sẽ ôi."}
+        {"t": "Xát vỏ và giã", "m": 4, "d": "Xát vỏ lạc bằng khăn khô, giã thô cùng muối rang và đường, rồi trộn vừng vào sau.", "cue": "Lạc vỡ 3–4 mảnh chứ chưa thành bột; giã nhuyễn là ra dầu, để vài ngày sẽ ôi."}
       ],
-      "tips": ["Phải để nguội hoàn toàn mới cho vào lọ, còn ấm là hấp hơi và mốc trong hai ngày.", "Trộn vừng sau cùng chứ đừng giã cùng lạc. Vừng nát thành bột thì mất hết mùi."],
+      "tips": ["Phải để nguội hoàn toàn mới cho vào lọ, còn ấm là hấp hơi và mốc trong hai ngày.", "Trộn vừng sau cùng chứ đừng giã cùng lạc. Vừng nát thành bột thì mất hết mùi.", "Bỏ hạt lạc mốc, teo hoặc đắng. Độc tố của nấm mốc (aflatoxin) không mất khi rang."],
       "with": "Rau luộc, cơm nắm, xôi trắng, cơm trắng ngày ốm."},
     {"id": "sot-me-hai-san", "name": "Sốt me chấm hải sản", "cat": "cham", "region": "bien", "role": "cham", "level": 2, "serves": 4, "tags": [], "why": "Chua đậm và sánh, bám vào vỏ tôm ghẹ. Một bát này cứu được cả mẻ hải sản luộc bị nhạt.",
       "ing": [
@@ -920,7 +923,7 @@
         {"t": "Luộc ngao lấy nước", "m": 8, "heat": "Lửa to", "d": "Cho ngao vào nồi với 1 lít nước, đun đến khi ngao há hết miệng thì vớt ngao ra.", "cue": "Toàn bộ ngao há miệng. Vớt ra ngay, để lại trong nồi là thịt teo và dai."},
         {"t": "Lọc cát khỏi nước luộc", "m": 1, "r": 2, "heat": "Tắt bếp", "d": "Để nồi nước đứng yên 2 phút, rồi chắt nhẹ phần trong sang nồi khác, bỏ khoảng một bát đáy.", "cue": "Nước chắt sang trong veo, không lợn cợn khi nghiêng bát. Đây là bước quyết định canh có sạn hay không."},
         {"t": "Xào cà chua và dứa", "m": 5, "heat": "Lửa vừa", "d": "Phi hành khô, cho cà chua và dứa vào xào cùng ¼ thìa cà phê muối, dằm nhẹ.", "cue": "Cà chua mềm nhũn và ra sốt đỏ cam, dứa trong lại ở mép."},
-        {"t": "Nấu và trả ngao về", "m": 4, "heat": "Lửa to → tắt", "d": "Đổ nước ngao đã lọc vào, sôi thì nêm mắm, thả thịt ngao và rau thơm rồi tắt bếp.", "cue": "Vị chua nhẹ trước, ngọt ngao sau và không cần mì chính. Ngao chỉ trả vào lúc cuối, đun lại là hỏng."}
+        {"t": "Nấu và trả ngao về", "m": 4, "heat": "Lửa to → tắt", "d": "Đổ nước ngao đã lọc vào, sôi thì nêm mắm, thả thịt ngao, ớt và rau thơm rồi tắt bếp.", "cue": "Vị chua nhẹ trước, ngọt ngao sau và không cần mì chính. Ngao chỉ trả vào lúc cuối, đun lại là hỏng."}
       ],
       "tips": ["Có thể để nguyên vỏ vài con cho đẹp bát canh, nhưng phần lớn nên tách ra để ăn cho dễ.", "Ngao đã mặn sẵn. Nêm mắm sau cùng và nếm trước khi thêm."],
       "with": "Ăn với thịt luộc, đậu rán hay bất kỳ món kho nào."},
@@ -983,7 +986,7 @@
         {"t": "Om cá", "m": 15, "heat": "Liu riu", "d": "Xếp cá lại vào chảo, đổ 200 ml nước, thêm cà chua bổ múi, mắm và đường. Đun liu riu, thỉnh thoảng múc sốt rưới lên mặt cá.", "cue": "Nước rút còn khoảng một phần ba và sánh lại, khoanh cá ngấm màu đỏ cam ở rìa."},
         {"t": "Rắc rau thơm", "m": 1, "heat": "Tắt bếp", "d": "Tắt bếp, rắc thì là và hành lá cắt khúc, đậy vung 1 phút.", "cue": "Mở vung thấy mùi thì là bốc lên rõ. Đó là mùi đặc trưng của món này."}
       ],
-      "tips": ["Không đảo cá bằng đũa khi om. Muốn trở thì lắc cả chảo hoặc dùng hai chiếc xẻng.", "Cá thu đông lạnh phải rã đông hẳn và thấm khô, nếu không nước đá sẽ làm chảo nguội và cá bị luộc chứ không rán."],
+      "tips": ["Không đảo cá bằng đũa khi om. Muốn trở thì lắc cả chảo hoặc dùng hai chiếc xẻng.", "Cá thu đông lạnh phải rã đông hẳn và thấm khô, nếu không nước đá sẽ làm chảo nguội và cá bị luộc chứ không rán.", "Cá thu, cá nục, cá ngừ để ấm sẽ sinh histamin gây ngộ độc, nấu chín không mất. Mua con được ướp đá, về tới nhà cho ngay vào ngăn mát, nấu trong ngày."],
       "with": "Cơm nóng và một bát canh rau nhạt để cân lại vị đậm."},
     {"id": "ca-nuc-kho-dua", "name": "Cá nục kho dứa", "cat": "kho", "region": "trung", "role": "man", "level": 2, "serves": 4, "tags": ["cá"], "why": "Dứa vừa khử tanh vừa làm mềm thịt cá. Công thức này kho vừa đủ để cá chắc và đậm. Muốn rục cả xương thì phải kho lâu hơn nhiều (xem mẹo cuối).",
       "ing": [
@@ -1004,7 +1007,7 @@
         {"t": "Kho cạn", "m": 18, "heat": "Lửa nhỏ", "d": "Mở vung, tiếp tục để lửa nhỏ cho nước rút. Nghiêng nồi rưới nước kho lên mặt cá vài lần.", "cue": "Nước còn sền sệt dưới đáy, kéo đũa thấy vệt, thân cá bóng màu nâu đỏ. Kho cạn hẳn là cá khô xác."},
         {"t": "Rắc tiêu, để nguội bớt", "m": 1, "r": 10, "heat": "Tắt bếp", "d": "Tắt bếp, rắc tiêu, để nồi nghỉ 10 phút trước khi ăn.", "cue": "Nếm nước kho: mặn đậm, ngọt hậu, thoảng chua của dứa. Cá nguội bớt thì thịt chắc lại, gắp không nát."}
       ],
-      "tips": ["Muốn xương mềm rục thật sự thì cần 2–2.5 tiếng lửa nhỏ liên tục, hoặc nồi áp suất khoảng 40 phút. Kho hơn 40 phút như trên chỉ đủ mềm thịt, xương sống vẫn còn.", "Kho hai lửa (để nguội, cất ngăn mát trong 2 giờ, hôm sau kho lại 30 phút) làm vị đậm hơn hẳn và xương mềm thêm một bậc.", "Không có dứa thì lót riềng hoặc mía chẻ. Cùng công dụng chống cháy đáy."],
+      "tips": ["Muốn xương mềm rục thật sự thì cần 2–2.5 tiếng lửa nhỏ liên tục, hoặc nồi áp suất khoảng 40 phút. Kho hơn 40 phút như trên chỉ đủ mềm thịt, xương sống vẫn còn.", "Kho hai lửa (để nguội, cất ngăn mát trong 2 giờ, hôm sau kho lại 30 phút) làm vị đậm hơn hẳn và xương mềm thêm một bậc.", "Không có dứa thì lót riềng hoặc mía chẻ. Cùng công dụng chống cháy đáy.", "Cá thu, cá nục, cá ngừ để ấm sẽ sinh histamin gây ngộ độc, nấu chín không mất. Mua con được ướp đá, về tới nhà cho ngay vào ngăn mát, nấu trong ngày."],
       "with": "Cơm trắng, rau luộc và một bát nước rau vắt chanh."},
     {"id": "ca-chien-sot-mam-toi", "name": "Cá chiên sốt mắm tỏi", "cat": "ran", "region": "bien", "role": "man", "level": 2, "serves": 4, "tags": ["cá"], "why": "Hai kỹ thuật gộp làm một: chiên cho giòn, rồi rưới sốt lúc cá còn nóng để sốt bám mà vỏ chưa kịp ỉu.",
       "ing": [
@@ -1020,7 +1023,7 @@
       "steps": [
         {"t": "Làm khô và áo bột", "m": 8, "d": "Thấm cá thật khô bằng giấy, xát chút muối vào các đường khứa, rồi áo một lớp bột mỏng, phủi bớt.", "cue": "Bột bám thành lớp mờ như phấn, không đóng cục trắng. Bột dày là vỏ bị bở chứ không giòn."},
         {"t": "Chiên vàng", "m": 12, "heat": "Lửa to → vừa", "d": "Dầu nóng già, thả cá vào, để yên 5 phút rồi mới lật. Lật đúng một lần.", "cue": "Nhúng đầu đũa vào dầu thấy sủi tăm quanh đũa ngay lập tức thì mới thả cá. Cá đạt khi hai mặt vàng nâu và đuôi cứng, dựng lên được."},
-        {"t": "Pha và đun sốt", "m": 4, "heat": "Lửa vừa", "d": "Đổ bớt dầu, chỉ để lại 1 thìa. Phi tỏi băm và ớt, đổ mắm + đường vào đun sôi.", "cue": "Sốt sủi bọt to và sánh lại, tỏi nổi vàng lên mặt. Tắt bếp rồi mới vắt chanh. Vắt lúc còn nóng trên bếp là sốt bị đắng."},
+        {"t": "Pha và đun sốt", "m": 4, "heat": "Lửa vừa", "d": "Đổ bớt dầu, chỉ để lại 1 thìa. Phi tỏi băm và ớt, đổ mắm + đường vào đun sôi. Tắt bếp rồi mới vắt chanh.", "cue": "Sốt sủi bọt to và sánh lại, tỏi nổi vàng lên mặt. Vắt chanh lúc còn đun là sốt bị đắng."},
         {"t": "Rưới lúc cá còn nóng", "m": 1, "heat": "Tắt bếp", "d": "Đặt cá ra đĩa, rưới sốt lên khắp mặt và vào các đường khứa.", "cue": "Nghe tiếng xèo nhẹ khi sốt chạm cá. Không nghe thấy gì là cá đã nguội, sốt sẽ chỉ nằm dưới đáy đĩa."}
       ],
       "tips": ["Không đậy vung khi chiên. Hơi nước đọng lại rơi xuống làm vỏ ỉu ngay.", "Cá phải khô tuyệt đối trước khi vào chảo, đây là lý do phổ biến nhất khiến dầu bắn."],
@@ -1045,7 +1048,7 @@
         {"t": "Trộn nhân", "m": 6, "d": "Trộn thịt xay + râu mực băm + mộc nhĩ + miến + hành khô băm + ½ thìa canh mắm + tiêu. Trộn một chiều.", "cue": "Nhân quyện dẻo, nắm lại thành khối không rời. Rời rạc là chưa trộn đủ."},
         {"t": "Nhồi hai phần ba", "m": 8, "d": "Nhồi nhân vào ống mực, chỉ đầy khoảng hai phần ba, dùng tăm ghim miệng lại rồi xăm vài lỗ trên thân.", "cue": "Bóp nhẹ thân mực vẫn còn lún. Căng cứng là chắc chắn sẽ nứt khi rán. Nhân nở ra còn mực co lại."},
         {"t": "Rán se vỏ", "m": 6, "heat": "Lửa vừa", "d": "Rán mực trong 2 thìa dầu, trở đều các mặt.", "cue": "Vỏ mực săn lại, ngả vàng nhạt và tiết ra ít nước trong. Gắp ra."},
-        {"t": "Làm sốt và om", "m": 12, "heat": "Lửa nhỏ", "d": "Phi hành, xào cà chua nhuyễn thành sốt, nêm mắm, thả mực vào om, thỉnh thoảng rưới sốt lên.", "cue": "Sốt sánh và bám áo quanh thân mực, xiên tăm vào thân thấy nhân chín và không còn nước hồng chảy ra."},
+        {"t": "Làm sốt và om", "m": 12, "heat": "Lửa nhỏ", "d": "Phi hành, xào cà chua nhuyễn thành sốt, nêm mắm, thả mực vào om, thỉnh thoảng rưới sốt lên.", "cue": "Sốt sánh và bám áo quanh thân mực, xiên tăm vào thân thấy nhân chín và không còn nước hồng chảy ra; nhiệt kế báo 71 °C."},
         {"t": "Thái khoanh", "m": 1, "r": 3, "heat": "Tắt bếp", "d": "Rút tăm, để nghỉ 3 phút rồi thái khoanh dày bằng đốt ngón tay, rắc thì là.", "cue": "Mặt cắt tròn đầy, nhân dính liền với thành mực, không có khoảng rỗng ở giữa."}
       ],
       "tips": ["Xăm lỗ trên thân mực là bước hay bị bỏ qua. Nó cho hơi thoát ra, giảm hẳn nguy cơ nứt.", "Để nghỉ trước khi thái, cắt ngay lúc nóng thì nhân rơi ra hết."],
@@ -1242,7 +1245,8 @@
         {"n": "Nước mắm", "q": 1.5, "u": "thìa canh", "g": "season"},
         {"n": "Dầu hào", "q": 1, "u": "thìa canh", "g": "season"},
         {"n": "Hạt tiêu", "q": 1, "u": "thìa cà phê", "g": "season"},
-        {"n": "Dầu ăn", "q": 3, "u": "thìa canh", "g": "season"}
+        {"n": "Dầu ăn", "q": 3, "u": "thìa canh", "g": "season"},
+        {"n": "Sả + gừng", "q": 2, "u": "cây", "g": "season", "note": "Đập dập, lót nồi hấp cua."}
       ],
       "steps": [
         {"t": "Hấp cua, gỡ thịt", "m": 18, "heat": "Lửa to", "d": "Hấp cua với sả gừng 15 phút, gỡ lấy thịt càng và thân, giữ riêng phần gạch.", "cue": "Thịt cua trắng đục, tách khỏi vỏ thành thớ. Gỡ lúc còn ấm thì dễ, để nguội hẳn thì thịt bám vỏ."},
@@ -1293,7 +1297,7 @@
         {"t": "Ninh nước dùng trong", "m": 40, "heat": "Liu riu", "d": "Chần xương qua nước sôi, rửa lại rồi ninh với nước lạnh, hé vung, hớt bọt liên tục.", "cue": "Nước trong nhìn thấy đáy nồi và mặt không còn váng bọt xám. Sôi bùng là nước đục, rất khó cứu."},
         {"t": "Trộn và nặn mọc", "m": 8, "d": "Trộn giò sống với mộc nhĩ băm, chút tiêu, nặn viên bằng quả quất bằng hai thìa ướt nước.", "cue": "Viên mọc giữ nguyên hình khi thả xuống đĩa, mặt bóng chứ không dính tay."},
         {"t": "Thả rau củ", "m": 8, "heat": "Lửa vừa", "d": "Vớt xương ra, thả su hào và cà rốt vào nồi nước dùng.", "cue": "Xiên đũa qua miếng su hào thấy vào ngọt nhưng còn nghe sựt."},
-        {"t": "Thả mọc và nấm", "m": 7, "heat": "Liu riu", "d": "Hạ lửa nhỏ, thả từng viên mọc và nấm hương vào, thêm nước ngâm nấm đã lắng.", "cue": "Viên mọc nổi hẳn lên mặt nước và phồng tròn lại. Nổi lên rồi đun thêm 2 phút cho chín tới lõi."},
+        {"t": "Thả mọc và nấm", "m": 7, "heat": "Liu riu", "d": "Hạ lửa nhỏ, thả từng viên mọc và nấm hương vào, thêm nước ngâm nấm đã lắng.", "cue": "Viên mọc nổi hẳn lên mặt nước và phồng tròn lại. Nổi lên rồi đun thêm 2 phút, cắt đôi một viên thấy lõi hết hồng."},
         {"t": "Nêm cuối", "m": 2, "heat": "Tắt bếp", "d": "Nêm mắm sau khi tắt bếp, rắc hành mùi thái nhỏ và tiêu.", "cue": "Nước vẫn trong sau khi nêm. Nếu đục lên nghĩa là bạn khuấy quá mạnh."}
       ],
       "tips": ["Muốn nước thật trong: ninh xương bằng nước lạnh từ đầu, hé vung, và tuyệt đối không để sôi bùng.", "Không có giò sống thì xay thịt nạc vai với chút nước đá và bột năng, nhưng viên sẽ bở hơn."],
@@ -1400,7 +1404,8 @@
         {"n": "Hành khô", "q": 4, "u": "củ", "g": "season"},
         {"n": "Nước mắm", "q": 2, "u": "thìa canh", "g": "season"},
         {"n": "Hạt tiêu", "q": 1, "u": "thìa cà phê", "g": "season", "note": "Tiêu xay thô, cho nhiều. Món này ăn lạnh nên cần tiêu."},
-        {"n": "Nước", "q": 600, "u": "ml", "g": "main", "per": [250, "bát con"]}
+        {"n": "Nước", "q": 600, "u": "ml", "g": "main", "per": [250, "bát con"]},
+        {"n": "Gừng", "q": 10, "u": "g", "g": "season", "per": [10, "đốt ngón cái"], "note": "Cho vào nước chần."}
       ],
       "steps": [
         {"t": "Chần và ướp", "m": 10, "r": 30, "d": "Chần thịt qua nước sôi có gừng, rửa lại, thái miếng vuông 3 cm rồi ướp mắm, tiêu, hành 30 phút.", "cue": "Miếng thịt ngấm mắm, mặt ráo. Chần kỹ là điều kiện để nồi thịt đông trong chứ không đục."},
@@ -1439,7 +1444,9 @@
         {"n": "Tỏi", "q": 4, "u": "tép", "g": "season"},
         {"n": "Nước mắm", "q": 1, "u": "thìa canh", "g": "season"},
         {"n": "Hạt tiêu", "q": 1, "u": "nhúm", "g": "season", "fix": true},
-        {"n": "Hành lá + rau răm", "q": 5, "u": "nhánh", "g": "herb"}
+        {"n": "Hành lá + rau răm", "q": 5, "u": "nhánh", "g": "herb"},
+        {"n": "Gừng", "q": 10, "u": "g", "g": "season", "per": [10, "đốt ngón cái"], "note": "Cho vào nồi luộc lòng cùng 1 thìa giấm."},
+        {"n": "Chanh + bột mì", "q": 1, "u": "phần", "g": "season", "note": "1 quả chanh và một nắm bột mì, chỉ để bóp sạch lòng."}
       ],
       "steps": [
         {"t": "Làm sạch lòng", "m": 12, "d": "Bóp lòng với muối hạt, nước cốt chanh và một nắm bột mì, tuốt kỹ, rửa lại 3 lần.", "cue": "Lòng hết nhớt, trắng hồng, ngửi không còn mùi hôi. Còn nhớt là còn mùi, bóp lại."},
@@ -1490,7 +1497,7 @@
       "steps": [
         {"t": "Ướp bò", "m": 8, "r": 60, "d": "Ướp bò với ngũ vị hương, mắm, gừng tỏi băm và một nửa chỗ rượu vang. Để ngăn mát ít nhất 1 tiếng.", "cue": "Thịt ngả nâu đỏ và hút gần hết nước ướp. Ướp qua đêm thì ngon hơn hẳn."},
         {"t": "Áp chảo cho xém mặt", "m": 8, "heat": "Lửa to", "d": "Chảo thật nóng, xếp thịt thành một lớp, không đảo trong 90 giây đầu.", "cue": "Mặt thịt xém nâu đậm. Đây là bước tạo vị sâu; bỏ qua thì nồi sốt vang nhạt và thiếu chiều."},
-        {"t": "Xào cà chua và hành tây", "m": 6, "heat": "Lửa vừa", "d": "Cho hành tây và cà chua vào chảo, dằm nát, đổ nốt rượu vang, đun bay hơi cồn.", "cue": "Không còn ngửi thấy mùi cồn gắt, chỉ còn mùi vang chín. Sốt đỏ sậm và sánh."},
+        {"t": "Xào cà chua và hành tây", "m": 6, "heat": "Lửa vừa", "d": "Cho hành tây và cà chua vào chảo, dằm nát, đổ nốt rượu vang, đun cho cạn bớt.", "cue": "Không còn ngửi thấy mùi cồn gắt, chỉ còn mùi vang chín. Sốt đỏ sậm và sánh."},
         {"t": "Hầm nhừ", "m": 100, "heat": "Liu riu", "d": "Trút tất cả vào nồi, đổ nước dừa xâm xấp, thả quế hồi, hầm liu riu và đậy vung.", "cue": "Xiên đũa qua miếng bò thấy vào ngọt mà miếng vẫn nguyên khối. Rời ra thành sợi là đã quá lửa."},
         {"t": "Thả cà rốt", "m": 25, "heat": "Liu riu", "d": "Thả cà rốt vào ở 25 phút cuối.", "cue": "Cà rốt mềm mà vẫn giữ cạnh. Thả từ đầu là cà rốt tan mất."},
         {"t": "Làm sánh nước sốt", "m": 4, "heat": "Lửa nhỏ", "d": "Hoà bột năng với nước lạnh, rưới từ từ vào nồi đang sôi nhẹ, khuấy đều.", "cue": "Nước sốt bám vào mặt thìa thành một lớp mỏng. Cho bột năng vào nước đang sôi bùng là vón cục ngay."}
@@ -1510,7 +1517,7 @@
       "steps": [
         {"t": "Trộn nhân", "m": 8, "d": "Trộn giò sống, thịt xay, 2/3 chỗ cốm, hành khô băm, mắm và tiêu. Quết theo một chiều cho quyện.", "cue": "Hỗn hợp dẻo, bám vào thìa thành khối và không rời ra. Trộn ẩu thì lúc rán chả vỡ."},
         {"t": "Nặn và áo cốm ngoài", "m": 6, "d": "Nặn miếng tròn dày 1.5 cm, lăn qua chỗ cốm còn lại rồi ấn nhẹ cho cốm bám mặt.", "cue": "Miếng chả phủ đều hạt cốm ở hai mặt. Lớp cốm ngoài này là thứ tạo độ giòn."},
-        {"t": "Hấp trước", "m": 12, "heat": "Lửa vừa", "d": "Hấp chả 10 phút cho chín tới rồi để nguội bớt.", "cue": "Miếng chả săn lại, ấn vào thấy đàn hồi. Hấp trước là mẹo để trong chín mà ngoài chưa cháy."},
+        {"t": "Hấp trước", "m": 12, "heat": "Lửa vừa", "d": "Hấp chả 10 phút cho chín tới rồi để nguội bớt.", "cue": "Miếng chả săn lại, ấn vào thấy đàn hồi, giữa miếng đạt 71 °C. Hấp trước là mẹo để trong chín mà ngoài chưa cháy."},
         {"t": "Rán vàng", "m": 7, "heat": "Lửa vừa", "d": "Rán trong dầu ngập nửa miếng, lửa vừa, mỗi mặt 3 phút.", "cue": "Mặt chả vàng ruộm và hạt cốm nở phồng lên. Lửa to là cốm cháy đen trước khi vàng."}
       ],
       "tips": ["Không hấp trước mà rán thẳng thì phải để lửa nhỏ 8 phút mỗi mặt, và rất dễ ngoài đen trong sống.", "Cốm khô ngâm quá lâu sẽ nát; 10 phút nước ấm rồi vắt là đủ."],
@@ -1536,7 +1543,7 @@
       ],
       "tips": ["Trộn ngay trước khi ăn. Đây là quy tắc chung cho mọi món nộm.", "Lạc rắc sau cùng, không trộn vào. Trộn là lạc ỉu ngay."],
       "with": "Ăn như món khai vị hoặc món rau trong mâm; rất hợp với món kho đậm."},
-    {"id": "dua-cai-muoi", "name": "Dưa cải muối chua", "cat": "nom", "region": "bac", "role": "cham", "level": 2, "serves": 6, "tags": ["dưa muối", "chay"], "why": "Lọ dưa là thứ giữ cho mâm cơm Bắc không ngán suốt mùa đông. Muối hỏng gần như luôn vì cùng một lý do: dụng cụ còn dính dầu.",
+    {"id": "dua-cai-muoi", "name": "Dưa cải muối chua", "cat": "nom", "region": "bac", "role": "cham", "level": 2, "serves": 6, "tags": ["dưa muối", "chay"], "why": "Lọ dưa là thứ giữ cho mâm cơm Bắc không ngán suốt mùa đông. Muối hỏng thường vì ba lý do: rau nổi khỏi mặt nước, nước quá nhạt, dụng cụ bẩn.",
       "ing": [
         {"n": "Cải bẹ (cải sen)", "q": 1000, "u": "g", "g": "veg", "per": [500, "mớ to"], "note": "Phơi héo nửa ngày cho hơi dai. Đây là điều kiện để dưa giòn."},
         {"n": "Muối hạt", "q": 3, "u": "thìa canh", "g": "main"},
@@ -1548,10 +1555,10 @@
       "steps": [
         {"t": "Phơi héo", "m": 15, "r": 480, "d": "Rửa cải, cắt khúc 4 cm, trải ra rổ phơi nắng nửa ngày hoặc để chỗ thoáng qua đêm.", "cue": "Cọng cải mềm oặt, bẻ không gãy. Cải còn căng nước thì muối xong sẽ mềm nhũn."},
         {"t": "Pha nước muối", "m": 5, "d": "Hoà muối và đường vào nước ấm, nếm thấy mặn như nước canh đậm.", "cue": "Tỉ lệ dễ nhớ: 1 thìa canh muối cho 500 ml nước. Nhạt quá thì dưa khú, mặn quá thì không chua nổi."},
-        {"t": "Nén ngập nước", "m": 8, "d": "Xếp cải và hành vào lọ thuỷ tinh, đổ nước muối, dùng vỉ tre hoặc túi nước nén cho ngập hẳn.", "cue": "Không cọng nào ló lên khỏi mặt nước. Cọng nào ló lên thì cọng đó thâm và mốc."},
+        {"t": "Nén ngập nước", "m": 8, "d": "Xếp cải và hành vào lọ thuỷ tinh, đổ nước muối và nước dưa cũ (nếu có), dùng vỉ tre hoặc túi nước nén cho ngập hẳn.", "cue": "Không cọng nào ló lên khỏi mặt nước. Cọng nào ló lên thì cọng đó thâm và mốc."},
         {"t": "Ủ và canh chua", "m": 5, "r": 4320, "d": "Đậy hờ, để chỗ ấm 2–3 ngày vào mùa hè, 4–5 ngày vào mùa đông.", "cue": "Dưa chuyển vàng ươm, nước hơi đục và có mùi chua dịu. Đạt rồi thì cất tủ lạnh ngay, không thì dưa chua tiếp và mềm."}
       ],
-      "tips": ["Lọ, đũa và tay phải khô và sạch dầu tuyệt đối. Một vệt dầu là cả lọ nổi váng trắng.", "Dưa đã quá chua thì đừng bỏ: đó chính là nguyên liệu tốt nhất cho canh dưa nấu sườn và cá om dưa.", "Váng trắng mỏng thì hớt bỏ được. Thấy mốc xanh, mốc đen hoặc mùi lạ thì đổ cả lọ."],
+      "tips": ["Lọ, đũa và tay phải sạch, không dính dầu mỡ. Rau hở khỏi mặt nước là chỗ nổi váng trắng đầu tiên.", "Dưa đã quá chua thì đừng bỏ: đó chính là nguyên liệu tốt nhất cho canh dưa nấu sườn và cá om dưa.", "Váng trắng mỏng thì hớt bỏ được. Thấy mốc xanh, mốc đen hoặc mùi lạ thì đổ cả lọ.", "Đợi dưa vàng và chua hẳn mới ăn. Dưa còn xanh, còn hăng ở mấy ngày đầu là lúc nhiều nitrit nhất."],
       "with": "Ăn kèm thịt kho, thịt luộc, cá kho. Là món \"chống ngán\" của mâm Bắc."},
     {"id": "ca-phao-muoi", "name": "Cà pháo muối xổi", "cat": "nom", "region": "bac", "role": "cham", "level": 1, "serves": 6, "tags": ["chay"], "why": "Ba ngày là ăn được, và là thứ đi cùng canh cua trong mâm cơm Bắc mùa hè. Giòn hay không quyết định ở bước phơi.",
       "ing": [
@@ -1582,7 +1589,7 @@
       "steps": [
         {"t": "Khử mùi", "m": 8, "d": "Xát ngan với muối hạt + gừng giã + rượu, kỳ kỹ cả trong bụng, rửa lại hai nước.", "cue": "Da ngan hết nhớt, ngửi sát không còn mùi hôi. Đây là bước không được làm qua loa."},
         {"t": "Thả nước lạnh", "m": 15, "heat": "Lửa vừa", "d": "Cho ngan vào nồi nước lạnh ngập mặt, thả gừng, hành nướng, sả. Đun tới sôi.", "cue": "Nước sôi lăn tăn thì hớt hết bọt nâu. Thả vào nước sôi thì da co và nứt ngay."},
-        {"t": "Luộc liu riu", "m": 28, "heat": "Liu riu", "d": "Hạ lửa thật nhỏ, giữ mặt nước chỉ lăn tăn, luộc 25–30 phút tuỳ con.", "cue": "Xiên đũa vào chỗ dày nhất ở đùi: nước chảy ra trong, không hồng; nhiệt kế báo 74 °C. Sôi bùng là thịt ngan dai và bã."},
+        {"t": "Luộc liu riu", "m": 40, "heat": "Liu riu", "d": "Hạ lửa thật nhỏ, giữ mặt nước chỉ lăn tăn, luộc 35–45 phút tuỳ con.", "cue": "Xiên đũa vào chỗ dày nhất ở đùi: nước chảy ra trong, không hồng; nhiệt kế báo 74 °C. Sôi bùng là thịt ngan dai và bã."},
         {"t": "Ngâm nước lạnh", "m": 6, "d": "Vớt ngan thả ngay vào chậu nước đun sôi để nguội có đá 5 phút.", "cue": "Da căng bóng, sờ vào thấy giòn. Bỏ bước này thì da nhũn và thâm."},
         {"t": "Để ráo rồi chặt", "m": 2, "r": 10, "d": "Treo hoặc để ráo 10 phút cho thịt săn rồi mới chặt.", "cue": "Miếng chặt không chảy nước đỏ ra thớt. Chặt lúc còn nóng là nát và bắn nước."}
       ],
@@ -1665,7 +1672,7 @@
         {"t": "Hấp", "m": 12, "heat": "Lửa vừa", "d": "Đậy vung, hấp lửa vừa. Không mở vung giữa chừng.", "cue": "Mắt cá trắng đục và lồi hẳn ra, thịt ở đường khứa tách khỏi xương. Đó là dấu hiệu chuẩn nhất của cá hấp chín."},
         {"t": "Bày mâm cuốn", "m": 6, "d": "Bày cá, bún, rau sống và bánh tráng ra mâm, dọn kèm bát mắm nêm.", "cue": "Cá còn bốc hơi khi bưng ra. Món này nguội mất một nửa cái ngon."}
       ],
-      "tips": ["Chuối chát và dứa không phải để trang trí: chuối cắt vị tanh, dứa cắt vị béo. Thiếu hai thứ này là cuốn mất cân.", "Cá nục nhỏ thì hấp 10 phút; con to bằng bàn tay thì 14 phút. Hấp quá thì thịt bã."],
+      "tips": ["Chuối chát và dứa không phải để trang trí: chuối cắt vị tanh, dứa cắt vị béo. Thiếu hai thứ này là cuốn mất cân.", "Cá nục nhỏ thì hấp 10 phút; con to bằng bàn tay thì 14 phút. Hấp quá thì thịt bã.", "Cá thu, cá nục, cá ngừ để ấm sẽ sinh histamin gây ngộ độc, nấu chín không mất. Mua con được ướp đá, về tới nhà cho ngay vào ngăn mát, nấu trong ngày."],
       "with": "Bắt buộc mắm nêm pha dứa. Thay bằng nước mắm chua ngọt cũng được nhưng mất chất miền Trung.",
       "dips": [["mam-nem", "Bắt buộc, đây là linh hồn của món cuốn miền Trung"], ["nuoc-mam-chua-ngot", "Phương án thay thế cho người không ăn được mắm nêm"]]}
   ],
@@ -1673,12 +1680,12 @@
     {"name": "Mâm cơm tối gọn nhẹ", "note": "Không món nào cần ninh. Nấu song song xong trong khoảng 50 phút. Bắt đầu bằng nồi cơm.", "items": [["thit-kho-tieu", "Bắt đầu ngay. Ướp rồi kho, để đó"], ["canh-thit-bam-ca-chua", "Nấu khi thịt đang kho"], ["rau-muong-xao-toi", "Xào cuối cùng, bưng ra ngay"]]},
     {"name": "Mâm cơm Bắc cổ điển", "note": "Cặp thịt luộc – mắm tôm – canh cua, ăn nguội.", "items": [["canh-cua-rau-day-muop", "Lọc cua và nấu trước, để nguội"], ["thit-ba-chi-luoc", "Luộc song song, ngâm nước đá"], ["mam-tom-chanh-ot", "Đánh lúc sắp ăn"], ["dua-gop", "Ngâm từ đầu, 30 phút là xong"]]},
     {"name": "Mâm cơm chủ nhật", "note": "Có một món cần thời gian (thịt kho tàu) nên khởi động sớm.", "items": [["thit-kho-tau", "Ướp và bắc lên bếp trước 90 phút"], ["canh-suon-khoai-tay-ca-rot", "Ninh sườn khi thịt đang kho"], ["nom-su-hao-ca-rot", "Bóp muối sớm, trộn lúc sắp ăn"]]},
-    {"name": "Mâm không thịt", "note": "Đủ đạm từ đậu, trứng và nấm.", "items": [["dau-sot-ca-chua", "Rán đậu trước, om sau"], ["cai-chip-xao-nam", "Chần rau khi đang om đậu"], ["canh-bi-dao-tom-kho", "Ngâm tôm khô từ đầu"]]},
+    {"name": "Mâm không thịt", "note": "Đạm lấy từ đậu phụ, vị ngọt lấy từ nấm và tôm khô. Ăn chay thì bỏ tôm khô, thay mắm bằng nước tương.", "items": [["dau-sot-ca-chua", "Rán đậu trước, om sau"], ["cai-chip-xao-nam", "Chần rau khi đang om đậu"], ["canh-bi-dao-tom-kho", "Ngâm tôm khô từ đầu"]]},
     {"name": "Mâm hải sản", "note": "Ngao ngâm trước nhất vì phải nhả cát 20 phút. Trong lúc đó làm hai món kia.", "items": [["canh-ngao-chua", "Ngâm ngao ngay, nấu canh trước"], ["ca-thu-sot-ca-chua", "Rán cá và om khi canh đã xong"], ["rau-muong-xao-toi", "Xào cuối, bưng ra ngay"]]},
     {"name": "Cuối tuần quanh bếp than", "note": "Không ăn với cơm. Ướp thịt từ sáng, chiều chỉ việc quạt than.", "items": [["ba-chi-nuong-rieng-me", "Ướp trước 3 tiếng"], ["ga-nuong-muoi-ot", "Ướp cùng lúc, nướng sau thịt"], ["hai-san-nuong-mo-hanh", "Làm mỡ hành trước, nướng sau cùng"], ["oc-luoc-sa-ot", "Ngâm ốc từ đầu, luộc lúc sắp ăn"]]},
     {"name": "Mâm Bắc mùa rét", "note": "Bốn vai đủ và tất cả đều là món mùa lạnh. Bắt đầu bằng nồi khoai sọ vì nó lâu nhất.", "items": [["canh-khoai-so-suon", "Ninh sườn trước, khoai thả sau"], ["thit-rang-chay-canh", "Rang khi nồi canh đang liu riu"], ["bap-cai-xao-ca-chua", "Xào cuối cùng, lửa to, bưng ra ngay"], ["dua-cai-muoi", "Có sẵn trong lọ. Muối trước đó 3 ngày"]]},
     {"name": "Mâm Bắc ngày thường, 40 phút", "note": "Rẻ nhất và nhanh nhất trong các mâm ở đây. Không món nào cần ninh.", "items": [["thit-rang-chay-canh", "Bắc chảo đầu tiên. Món này chờ được"], ["canh-cai-cuc-thit-bam", "Nấu khi thịt đang rang, thả rau lúc cuối"], ["rau-muong-luoc", "Luộc sau cùng, giữ nước luộc dầm sấu"], ["nuoc-mam-ot-toi", "Rót ra bát lúc bưng cơm"]]},
-    {"name": "Mâm cỗ Bắc (giỗ, Tết)", "note": "Mâm nhiều việc nhất trang này. Chia hai ngày: hôm trước làm thịt đông và nem, hôm sau luộc gà.", "items": [["thit-dong", "Nấu từ hôm trước, để đông qua đêm"], ["ga-luoc", "Luộc sáng hôm sau, ngâm nước có đá"], ["nem-ran", "Cuốn từ hôm trước, rán hai lửa lúc sắp ăn"], ["canh-moc-nam-huong", "Ninh nước dùng song song với lúc luộc gà"], ["muoi-tieu-chanh", "Pha lúc bưng gà ra, đừng pha sớm"]]},
+    {"name": "Mâm cỗ Bắc (giỗ, Tết)", "note": "Mâm nhiều việc nhất trang này. Chia hai ngày: hôm trước làm thịt đông và nem, hôm sau luộc gà.", "items": [["thit-dong", "Nấu từ hôm trước, để đông qua đêm"], ["ga-luoc", "Luộc sáng hôm sau, ngâm nước có đá"], ["nem-ran", "Cuốn từ hôm trước, bọc kín để ngăn mát, rán hai lửa lúc sắp ăn"], ["canh-moc-nam-huong", "Ninh nước dùng song song với lúc luộc gà"], ["muoi-tieu-chanh", "Pha lúc bưng gà ra, đừng pha sớm"]]},
     {"name": "Mâm vùng biển", "note": "Ăn theo con hải sản: mua được con nào tươi thì nấu con đó. Ngao phải ngâm trước 20 phút.", "items": [["ngao-hap-sa", "Ngâm nhả cát ngay khi về đến nhà"], ["canh-ngao-chua", "Dùng luôn nước ngao hấp làm nước canh"], ["muc-mot-nang-nuong", "Nướng cuối, 4 phút là xong"], ["muoi-ot-xanh", "Xay trước, để tủ lạnh"]]},
     {"name": "Mâm cuốn miền Trung", "note": "Một món chính, còn lại là rau và bánh tráng. Mắm nêm quyết định cả mâm.", "items": [["mam-nem", "Đun dứa trước, để nguội"], ["ca-nuc-hap-cuon-banh-trang", "Hấp lúc mọi người đã ngồi vào bàn"], ["thit-ba-chi-luoc", "Luộc song song, thái mỏng"]]}
   ]

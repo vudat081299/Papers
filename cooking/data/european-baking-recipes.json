@@ -195,8 +195,9 @@
         {"n": "Bơ lạt (cho nhân)", "q": 120, "u": "g", "g": "main", "note": "Cắt hạt lựu, để lạnh, cho vào cuối cùng."}
       ],
       "steps": [
-        {"t": "Làm bột đế", "m": 8, "d": "Xoa bơ lạnh vào bột và đường bột bằng đầu ngón tay đến khi thành vụn, cho lòng đỏ, vừa kết khối thì dừng.", "cue": "Bột vừa dính lại, còn thấy hạt bơ nhỏ. Hạt bơ chính là thứ tạo lớp giòn."},
-        {"t": "Nghỉ, cán, lót khuôn, nghỉ tiếp", "m": 10, "r": 60, "heat": "Ngăn mát", "d": "Bọc kín để lạnh 30 phút, cán mỏng 3 mm, lót vào khuôn tart 22 cm, ấn nhẹ chứ không kéo. Để lạnh thêm 30 phút.", "cue": "Đế cứng lại, ấn không lún. Bỏ lần nghỉ thứ hai là đế co lại tụt xuống khi nướng."},
+        {"t": "Làm bột đế", "m": 8, "d": "Xoa bơ lạnh vào bột và đường bột bằng đầu ngón tay đến khi thành vụn, cho lòng đỏ, vừa kết khối thì dừng. Khô quá, không kết được thì thêm 1–2 thìa cà phê nước lạnh.", "cue": "Bột vừa dính lại, còn thấy hạt bơ nhỏ. Hạt bơ chính là thứ tạo lớp giòn."},
+        {"t": "Nghỉ lạnh lần một", "m": 2, "r": 30, "heat": "Ngăn mát", "d": "Ép dẹt khối bột, bọc kín, để lạnh 30 phút.", "cue": "Bột mát và chắc, cán không dính tay."},
+        {"t": "Cán, lót khuôn, nghỉ lần hai", "m": 8, "r": 30, "heat": "Ngăn mát", "d": "Cán mỏng 3 mm, lót vào khuôn tart 22 cm, ấn nhẹ chứ không kéo. Để lạnh thêm 30 phút.", "cue": "Đế cứng lại, ấn không lún. Bỏ lần nghỉ thứ hai là đế co lại tụt xuống khi nướng."},
         {"t": "Nướng mù", "m": 25, "heat": "Lò 180 °C", "d": "Lót giấy nến, đổ đầy đậu khô hoặc gạo, nướng 15 phút rồi bỏ đậu nướng tiếp 8 phút.", "cue": "Đế vàng đều cả đáy, khô ráo và có mùi bơ nướng. Đáy còn nhạt màu là sau này sẽ ỉu khi đổ nhân."},
         {"t": "Nấu lemon curd", "m": 12, "heat": "Cách thuỷ", "d": "Đánh trứng với đường, cho nước cốt chanh và vỏ bào, đun cách thuỷ khuấy liên tục.", "cue": "Hỗn hợp đặc lại, kéo ngón tay qua mặt thìa để lại rãnh không khép, khoảng 82 °C. Quá 85 °C là lợn cợn."},
         {"t": "Cho bơ lạnh", "m": 6, "d": "Bắc khỏi bếp, cho bơ lạnh từng ít một, khuấy đến tan hết rồi lọc qua rây.", "cue": "Curd bóng như satin và mượt tuyệt đối. Cho bơ lúc còn trên bếp là curd tách dầu."},
@@ -281,7 +282,7 @@
       ],
       "steps": [
         {"t": "Rây và trộn bột hạnh nhân", "m": 10, "d": "Rây bột hạnh nhân với đường bột hai lần, trộn với 55 g lòng trắng thành khối nhão đặc.", "cue": "Khối bột đặc như kem đánh răng, nhấc lên thành khối. Còn khô là bột hạnh nhân bị ẩm. Sấy lò 50 °C 10 phút rồi làm lại."},
-        {"t": "Nấu siro và đánh meringue Ý", "m": 12, "heat": "Bếp + máy đánh", "d": "Nấu đường với nước đến 118 °C. Song song đánh 55 g lòng trắng đến bọt lớn, rồi rót siro nóng thành dòng nhỏ vào, đánh tiếp đến nguội.", "cue": "Meringue bóng như satin, chóp cứng đứng thẳng, âu chỉ còn hơi ấm. Cần nhiệt kế cho bước này, đoán là hỏng."},
+        {"t": "Nấu siro và đánh meringue Ý", "m": 12, "heat": "Bếp + máy đánh", "d": "Nấu đường với nước đến 118 °C. Song song đánh 55 g lòng trắng đến bọt lớn, rồi rót siro nóng thành dòng nhỏ vào, đánh tiếp đến nguội. Cho màu gel vào lúc này.", "cue": "Meringue bóng như satin, chóp cứng đứng thẳng, âu chỉ còn hơi ấm. Cần nhiệt kế cho bước này, đoán là hỏng."},
         {"t": "Macaronage: bước quyết định", "m": 6, "d": "Fold meringue vào khối hạnh nhân làm ba lần, miết bột vào thành âu để xả bớt khí.", "cue": "Nhấc spatula, bột chảy xuống thành dải liên tục và vệt để lại tự phẳng trong 15–20 giây. Tự phẳng nhanh hơn là đã quá tay; không phẳng là chưa đủ."},
         {"t": "Bắt và đập khay", "m": 8, "d": "Bắt các vòng tròn 3.5 cm, đập khay xuống mặt bàn vài lần để phá bọt khí.", "cue": "Mặt bánh phẳng, không còn chóp nhọn và không còn bọt khí lớn. Chọc bọt còn sót bằng tăm."},
         {"t": "Se mặt", "m": 0, "r": 30, "d": "Để ngoài không khí đến khi chạm ngón tay không dính.", "cue": "Chạm nhẹ vào mặt bánh, ngón tay không dính bột và mặt hơi lì. Trời nồm thì bước này có thể mất 90 phút. Không se được thì đừng nướng."},
@@ -328,7 +329,8 @@
         {"t": "Nhồi bột nền và ủ lạnh", "m": 15, "r": 480, "heat": "Ngăn mát", "d": "Nhồi tất cả (trừ 280 g bơ) đến khi vừa mịn, không cần nhồi kỹ. Bọc kín, để ngăn mát 8 tiếng.", "cue": "Bột nở nhẹ, mát lạnh và không dính tay. Nhồi kỹ quá là bột đàn hồi mạnh, sau này cán rất mệt."},
         {"t": "Dát khối bơ", "m": 5, "r": 20, "heat": "Ngăn mát", "d": "Đặt bơ giữa hai lớp giấy nến, đập và cán thành tấm vuông 18×18 cm. Để lạnh 20 phút.", "cue": "Tấm bơ dẻo như đất nặn: bẻ cong không gãy, ấn không lún. Đây là độ dẻo phải khớp với bột."},
         {"t": "Bọc bơ và cán lớp lần 1", "m": 15, "r": 40, "heat": "Ngăn mát", "d": "Cán bột thành 26×26 cm, đặt bơ xoay 45°, gói kín mép. Cán dài rồi gấp ba. Để lạnh 40 phút.", "cue": "Cán ra thấy bơ chạy đều trong bột, không vỡ thành mảng và không đùn ra ngoài. Thấy bơ lòi ra thì rắc bột và cho vào lạnh ngay."},
-        {"t": "Cán lớp lần 2 và 3", "m": 40, "r": 80, "heat": "Ngăn mát", "d": "Lặp lại gấp ba thêm hai lần, mỗi lần nghỉ lạnh 40 phút.", "cue": "Cắt thử mép bột thấy các lớp bơ – bột xen kẽ rõ như vân gỗ. Ba lần gấp ba cho 27 lớp bơ, vừa đủ."},
+        {"t": "Cán lớp lần 2", "m": 20, "r": 40, "heat": "Ngăn mát", "d": "Xoay bột 90°, cán dài rồi gấp ba lần nữa. Để lạnh 40 phút.", "cue": "Bột phẳng, mép vuông, không thấy bơ lòi ra. Bột co lại khi cán là chưa nghỉ đủ."},
+        {"t": "Cán lớp lần 3", "m": 20, "r": 40, "heat": "Ngăn mát", "d": "Lặp lại như lần 2. Để lạnh 40 phút.", "cue": "Cắt thử mép bột thấy các lớp bơ – bột xen kẽ rõ như vân gỗ. Ba lần gấp ba cho 27 lớp bơ, vừa đủ."},
         {"t": "Cắt và cuộn", "m": 20, "d": "Cán thành tấm dày 4 mm, cắt tam giác đáy 9 cm, rạch một nhát ở đáy rồi cuộn từ đáy lên.", "cue": "Cuộn xong chóp nhọn nằm dưới thân bánh. Chóp hở là lúc nướng bánh bung ra."},
         {"t": "Ủ: bước dễ hỏng nhất", "m": 0, "r": 120, "heat": "24–26 °C", "d": "Ủ ở 24–26 °C cho đến khi nở gấp rưỡi và lắc khay thấy rung.", "cue": "Bánh phồng, lắc khay thì rung như thạch, và nhìn nghiêng thấy các lớp tách nhau. Nếu thấy bơ chảy ra khay là đã quá ấm, cho vào ngăn mát 15 phút rồi nướng luôn."},
         {"t": "Nướng", "m": 20, "heat": "Lò 200 °C", "d": "Quét trứng nhẹ tay (đừng để chảy xuống mép cắt), nướng ở rãnh giữa.", "cue": "Bánh nâu vàng đậm, các lớp bung rõ ở hai đầu, đáy khô ráo. Vàng nhạt là ruột còn ẩm."}
@@ -422,12 +424,13 @@
         {"n": "Đường bột (cho nhân)", "q": 120, "u": "g", "g": "main"},
         {"n": "Chocolate vụn", "q": 60, "u": "g", "g": "main"},
         {"n": "Vỏ cam bào + quế", "q": 1, "u": "quả", "g": "season"},
-        {"n": "Dầu chiên", "q": 700, "u": "ml", "g": "season"}
+        {"n": "Dầu chiên", "q": 700, "u": "ml", "g": "season"},
+        {"n": "Lòng trắng trứng", "q": 1, "u": "quả", "g": "main", "note": "Để dán mép vỏ."}
       ],
       "steps": [
         {"t": "Để ráo ricotta", "m": 1, "r": 240, "heat": "Ngăn mát", "d": "Cho ricotta vào rây lót vải, đặt trên bát, để ngăn mát tối thiểu 4 tiếng.", "cue": "Bát dưới đọng nước trong, ricotta đặc lại và giữ nếp thìa. Đây là bước quyết định nhân có chảy hay không."},
         {"t": "Nhồi bột vỏ", "m": 10, "r": 60, "d": "Trộn bột, đường, mỡ, giấm và rượu, nhồi 10 phút đến khi thật mịn. Bọc kín, nghỉ 1 tiếng.", "cue": "Bột mịn như đất sét, không dính tay chút nào. Bột vỏ cannoli phải dai để cán được thật mỏng."},
-        {"t": "Cán mỏng và cuốn ống", "m": 15, "d": "Cán mỏng 1–2 mm, cắt tròn 10 cm, cuốn quanh ống kim loại, miết mép bằng lòng trắng trứng.", "cue": "Miếng bột mỏng đến mức nhìn thấy vân tay qua nó. Dày hơn là vỏ cứng chứ không rộp."},
+        {"t": "Cán mỏng và cuốn ống", "m": 15, "d": "Cán mỏng 1–2 mm, cắt tròn 10 cm, cuốn quanh ống kim loại, miết mép bằng lòng trắng trứng.", "cue": "Miếng bột mỏng cỡ 1 mm, giơ lên đèn thấy mờ bóng tay. Dày hơn là vỏ cứng chứ không rộp."},
         {"t": "Chiên ngập dầu", "m": 12, "heat": "Dầu 180 °C", "d": "Chiên ở 180 °C, mỗi mẻ vài cái, trở đều.", "cue": "Vỏ nổi bong bóng rộp khắp bề mặt và vàng nâu. Không rộp nghĩa là bột cán dày hoặc thiếu rượu."},
         {"t": "Trộn nhân", "m": 6, "d": "Trộn ricotta ráo với đường bột, vỏ cam, quế và chocolate vụn.", "cue": "Nhân mịn, đặc, múc lên không chảy."},
         {"t": "Bơm nhân: ngay trước khi ăn", "m": 8, "d": "Rút ống ra khỏi vỏ đã nguội, bơm nhân từ hai đầu.", "cue": "Nhân đầy tràn hai đầu vỏ. Bơm trước 30 phút là vỏ đã bắt đầu mềm."}
@@ -499,7 +502,7 @@
       ],
       "tips": ["Muốn bánh có vòng sóng đẹp: đập khay xuống bàn 2–3 lần trong lúc nướng, ở phút thứ 8 và 10.", "Bột viên sẵn để ngăn đá được 2 tháng. Nướng thẳng từ đông lạnh, cộng thêm 2 phút."],
       "with": "Sữa lạnh."},
-    {"id": "cheesecake-ny", "name": "New York cheesecake", "cat": "cake", "region": "anhmy", "role": "tiec", "level": 2, "serves": 12, "tags": ["cream cheese", "trứng"], "why": "Đặc, nặng, mịn như satin. Hai thứ quyết định: nướng cách thuỷ ở nhiệt thấp, và làm nguội thật chậm. Nứt mặt luôn là do sốc nhiệt.",
+    {"id": "cheesecake-ny", "name": "New York cheesecake", "cat": "cake", "region": "anhmy", "role": "tiec", "level": 2, "serves": 12, "tags": ["cream cheese", "trứng"], "why": "Đặc, nặng, mịn như satin. Ba thứ giữ mặt bánh không nứt: đánh ít khí, nướng cách thuỷ ở nhiệt thấp, làm nguội thật chậm.",
       "ing": [
         {"n": "Cream cheese", "q": 900, "u": "g", "g": "main", "note": "Để hẳn ra ngoài 1 tiếng cho mềm. Lạnh là vón cục, không cứu được."},
         {"n": "Đường", "q": 220, "u": "g", "g": "main"},
@@ -519,7 +522,7 @@
         {"t": "Làm nguội chậm trong lò", "m": 0, "r": 60, "heat": "Lò đã tắt", "d": "Tắt lò, hé cửa lò 10 cm, để bánh nguội trong lò 1 tiếng.", "cue": "Mặt bánh không nứt và hạ xuống từ từ. Mang ra ngoài ngay là chênh nhiệt và nứt toác."},
         {"t": "Ướp lạnh qua đêm", "m": 1, "r": 480, "heat": "Ngăn mát", "d": "Để nguội hẳn rồi ướp ngăn mát tối thiểu 8 tiếng.", "cue": "Cắt bằng dao nhúng nước nóng lau khô, mặt cắt mượt như satin."}
       ],
-      "tips": ["Nứt mặt gần như luôn là sốc nhiệt, không phải công thức. Nướng thấp, nguội chậm là xong.", "Cắt bằng dao nóng, lau sạch sau mỗi nhát. Đó là cách nhà hàng cắt."],
+      "tips": ["Nứt mặt là do nướng quá, nguội quá nhanh hoặc bột nhiều khí, hiếm khi do công thức.", "Cắt bằng dao nóng, lau sạch sau mỗi nhát. Đó là cách nhà hàng cắt."],
       "with": "Coulis quả mọng hoặc sốt caramel muối. Cheesecake béo nên rất cần một thứ chua.",
       "dips": [["coulis", "Bắt buộc nếu bạn thấy cheesecake ngấy. Chua cắt béo"], ["caramel-sauce", "Bản đậm, rưới mỏng thôi"]]},
     {"id": "cheesecake-basque", "name": "Basque burnt cheesecake", "cat": "cake", "region": "namau", "role": "trangmieng", "level": 1, "serves": 8, "tags": ["cream cheese", "kem tươi"], "why": "Cheesecake không đế, cố ý nướng đến cháy mặt, và không nướng cách thuỷ. Nghĩa là gần như mọi chỗ khó của cheesecake đều bị bỏ đi.",
@@ -576,13 +579,13 @@
         {"n": "Muối biển", "q": 1, "u": "nhúm", "g": "season", "fix": true}
       ],
       "steps": [
-        {"t": "Làm caramel từ sữa đặc", "m": 10, "r": 150, "heat": "Lửa nhỏ", "d": "Luộc nguyên lon sữa đặc chưa mở trong nồi nước ngập hoàn toàn, 2.5 tiếng, châm nước liên tục. Tắt bếp, để lon nguội hẳn rồi mới mở.", "cue": "Lon nguội hẳn, mở ra thấy màu caramel nâu vàng, đặc quánh. Nước phải luôn ngập lon. Cạn nước là lon có thể nổ."},
+        {"t": "Làm caramel từ sữa đặc", "m": 10, "r": 80, "heat": "Cách thuỷ", "d": "Mở lon, đổ sữa đặc ra âu chịu nhiệt, đặt âu trên nồi nước sôi lăn tăn, đậy hé. Đun 60–80 phút, 10 phút khuấy một lần, châm nước khi cạn. Khuấy mịn rồi để nguội hẳn.", "cue": "Sữa ngả màu caramel nâu vàng, đặc quánh, kéo thìa thấy đường rẽ khép rất chậm."},
         {"t": "Làm đế", "m": 5, "r": 30, "heat": "Ngăn mát", "d": "Nghiền vụn bánh quy, trộn bơ chảy, nén chặt xuống khuôn 22 cm, để lạnh 30 phút.", "cue": "Đế cứng lại, gõ nghe cạch."},
         {"t": "Phết caramel", "m": 2, "r": 20, "heat": "Ngăn mát", "d": "Phết caramel nguội lên đế thành lớp đều, để lạnh 20 phút cho se.", "cue": "Lớp caramel se mặt, chạm không dính tay. Se rồi mới xếp chuối lên được."},
         {"t": "Xếp chuối và phủ kem", "m": 10, "d": "Thái chuối lát dày 1 cm, xếp kín mặt caramel. Đánh kem tươi lạnh với đường bột đến chóp mềm, phủ lên.", "cue": "Kem giữ nếp khi múc, không chảy. Chóp cứng quá là kem sẽ bị \"hạt\" và tách bơ."},
         {"t": "Rắc và làm lạnh", "m": 2, "r": 60, "heat": "Ngăn mát", "d": "Bào chocolate và rắc muối biển lên mặt, để lạnh 1 tiếng trước khi cắt.", "cue": "Cắt ra thấy bốn tầng đứng rõ."}
       ],
-      "tips": ["Làm trong ngày ăn. Chuối sẽ thâm sau khoảng 12 tiếng dù có kem phủ.", "Không mở lon khi còn nóng: áp suất bên trong làm caramel bắn ra gây bỏng.", "Cách an toàn hơn: đổ sữa đặc ra khay sứ, bọc kín giấy bạc, đặt trong khay nước nóng, nướng 220 °C khoảng 60–75 phút."],
+      "tips": ["Làm trong ngày ăn. Chuối sẽ thâm sau khoảng 12 tiếng dù có kem phủ.", "Đừng luộc nguyên lon chưa mở, nhiều hãng in cảnh báo này trên vỏ: lon có thể nổ khi cạn nước, và caramel nóng bắn ra khi mở.", "Có lò thì đổ sữa đặc ra khay sứ, bọc kín giấy bạc, đặt trong khay nước nóng, nướng 220 °C khoảng 60–75 phút."],
       "with": "Tự nó đã đủ. Đã có kem, caramel và chuối."},
     {"id": "carrot-cake", "name": "Carrot cake phủ cream cheese", "cat": "cake", "region": "anhmy", "role": "tiec", "level": 1, "serves": 12, "tags": ["cà rốt", "cream cheese", "quế"], "why": "Bánh ẩm nhất trong nhóm bánh gato vì dùng dầu thay bơ. Không cần đánh bông gì cả. Trộn khô với ướt là xong.",
       "ing": [
@@ -706,7 +709,8 @@
         {"n": "Nước", "q": 90, "u": "ml", "g": "main", "note": "Nấu siro với đường và quế."},
         {"n": "Lòng đỏ trứng", "q": 6, "u": "quả", "g": "main"},
         {"n": "Bột mì số 8", "q": 30, "u": "g", "g": "main"},
-        {"n": "Quế thanh + vỏ chanh", "q": 1, "u": "thanh", "g": "season"}
+        {"n": "Quế thanh + vỏ chanh", "q": 1, "u": "thanh", "g": "season"},
+        {"n": "Đường bột + quế bột", "q": 1, "u": "thìa canh", "g": "season", "note": "Rắc mặt lúc ăn."}
       ],
       "steps": [
         {"t": "Cuộn và cắt vỏ", "m": 10, "d": "Cán mỏng puff pastry, cuộn chặt thành khúc tròn, cắt lát dày 1.5 cm.", "cue": "Mặt cắt thấy rõ vòng xoáy các lớp. Vòng xoáy đó là lớp bánh sau khi nướng."},
@@ -749,7 +753,7 @@
       ],
       "steps": [
         {"t": "Làm lạnh dụng cụ", "m": 1, "r": 15, "heat": "Ngăn đá", "d": "Cho âu inox và que đánh vào ngăn đá 15 phút. Kem để ngăn mát đến sát lúc dùng.", "cue": "Âu lạnh buốt, có hơi nước đọng mờ bên ngoài. Đây là bước quyết định kem có bông hay không, nhất là ở khí hậu nóng."},
-        {"t": "Đánh tốc độ vừa", "m": 3, "d": "Đánh ở tốc độ vừa (không cao nhất), cho đường bột khi kem bắt đầu đặc.", "cue": "Kem để lại vệt của que đánh trên mặt. Từ lúc này phải nhìn không rời mắt."},
+        {"t": "Đánh tốc độ vừa", "m": 3, "d": "Đánh ở tốc độ vừa (không cao nhất), cho đường bột, vani và muối khi kem bắt đầu đặc.", "cue": "Kem để lại vệt của que đánh trên mặt. Từ lúc này phải nhìn không rời mắt."},
         {"t": "Dừng ở chóp mềm", "m": 1, "d": "Nhấc que lên kiểm tra, đánh nốt bằng tay nếu cần.", "cue": "Chóp kem đứng lên rồi gục đầu xuống mềm mại. Thấy kem hơi sần và không còn bóng là đã tách, dừng ngay."}
       ],
       "tips": ["Đánh quá tay thì cứu được: cho thêm 2–3 thìa kem tươi lỏng và trộn tay nhẹ nhàng. Chỉ cứu được nếu chưa thành bơ hẳn.", "Muốn kem đứng lâu (phủ bánh, để tủ 1 ngày): thêm 1 thìa cà phê bột sữa hoặc 1 thìa canh mascarpone khi kem bắt đầu đặc."],
@@ -765,7 +769,7 @@
       ],
       "steps": [
         {"t": "Hâm sữa với vani", "m": 4, "r": 10, "heat": "Lửa nhỏ", "d": "Đun sữa, kem và hạt vani đến khi bốc hơi nhẹ, tắt bếp, ngâm 10 phút.", "cue": "Mép nồi lăn tăn bọt nhỏ. Không sôi."},
-        {"t": "Đánh lòng đỏ và tempering", "m": 4, "d": "Đánh lòng đỏ với đường, rót sữa nóng vào thành dòng nhỏ, khuấy liên tục.", "cue": "Hỗn hợp mượt, không có sợi trứng chín."},
+        {"t": "Đánh lòng đỏ và tempering", "m": 4, "d": "Đánh lòng đỏ với đường và muối, rót sữa nóng vào thành dòng nhỏ, khuấy liên tục.", "cue": "Hỗn hợp mượt, không có sợi trứng chín."},
         {"t": "Nấu đến 82 °C", "m": 6, "heat": "Lửa nhỏ", "d": "Đổ lại vào nồi, khuấy liên tục bằng spatula, vét cả đáy nồi.", "cue": "Kéo ngón tay qua mặt spatula để lại một rãnh rõ, hai mép không khép lại. Nếu có nhiệt kế: 82–84 °C. Quá 85 °C là lợn cợn."},
         {"t": "Lọc và làm nguội nhanh", "m": 4, "d": "Lọc ngay qua rây vào bát đặt trong chậu nước đá, khuấy cho nguội.", "cue": "Sốt mượt và bóng. Để nguyên trong nồi nóng là nhiệt dư nấu tiếp và hỏng."}
       ],
@@ -800,7 +804,7 @@
         {"t": "Đun kem", "m": 3, "heat": "Lửa nhỏ", "d": "Đun kem đến khi vừa sôi lăn tăn ở mép.", "cue": "Mép nồi sủi bọt nhỏ. Sôi bùng là kem quá nóng và ganache sẽ tách dầu."},
         {"t": "Đổ lên chocolate và đợi", "m": 3, "d": "Đổ kem nóng lên chocolate băm, đậy lại và đợi 2 phút, chưa khuấy.", "cue": "Sau 2 phút, chocolate đã mềm chảy dưới lớp kem. Khuấy ngay là chocolate chưa tan đều."},
         {"t": "Khuấy từ tâm ra", "m": 3, "d": "Dùng spatula khuấy vòng nhỏ ở chính giữa, mở rộng dần ra ngoài.", "cue": "Từ giữa lan ra một vùng bóng, đặc, mượt như satin. Khuấy loạn từ đầu là nhũ tương không hình thành."},
-        {"t": "Cho bơ", "m": 2, "d": "Khi ganache đã mượt và còn ấm, cho bơ và khuấy tan.", "cue": "Ganache bóng gương."}
+        {"t": "Cho bơ", "m": 2, "d": "Khi ganache đã mượt và còn ấm, cho bơ và muối, khuấy tan.", "cue": "Ganache bóng gương."}
       ],
       "tips": ["Tách dầu thì cứu bằng 1 thìa sữa ấm, khuấy mạnh từ tâm. Hoặc dùng máy xay cầm tay 10 giây.", "Ganache 1:1 để nguội và đánh bông lên thì thành kem phủ bánh rất ngon."],
       "with": "Profiterole, éclair, brownie, crêpe, churros, bánh gato chocolate."},
@@ -868,7 +872,7 @@
     {"name": "Bàn Ý", "note": "Tiramisù phải làm từ hôm trước. Hai món kia làm trong ngày.", "items": [["tiramisu", "Làm từ chiều hôm trước, ủ qua đêm"], ["panna-cotta", "Làm sáng hôm sau, 4 tiếng là đủ đông"], ["biscotti", "Nướng hai lần, làm được trước cả tuần"], ["coulis", "Nấu 10 phút, để nguội"]]},
     {"name": "Bữa sáng cuối tuần", "note": "Ba thứ bột: một cần ủ qua đêm, một trộn nhanh, một chảo. Chia việc theo đó.", "items": [["croissant", "Bột ủ và cán lớp từ hôm trước"], ["scone", "Trộn và nướng trong 30 phút sáng hôm sau"], ["pancake", "Rán cuối cùng, ăn nóng ngay"], ["caramel-sauce", "Nấu sẵn, để lọ trong tủ lạnh"]]},
     {"name": "Bàn chocolate", "note": "Ba mức chocolate khác nhau: đắng, ngọt và mặn, chứ không phải ba lần cùng một vị.", "items": [["mousse-chocolat", "Làm trước 4 tiếng"], ["brownie", "Nướng trong lúc mousse đang lạnh"], ["cookie-choc", "Bột ướp lạnh từ hôm trước, nướng lúc cuối"], ["coulis", "Vệt chua để cả bàn không bị ngán"]]},
-    {"name": "Bàn không cần lò", "note": "Cả bàn không bật lò một lần. Hợp mùa hè và hợp nhà không có lò.", "items": [["tiramisu", "Làm từ hôm trước"], ["panna-cotta", "Làm buổi sáng"], ["banoffee", "Làm caramel từ hôm trước để lon kịp nguội hẳn"], ["chantilly", "Đánh lúc cuối"]]},
+    {"name": "Bàn không cần lò", "note": "Cả bàn không bật lò một lần. Hợp mùa hè và hợp nhà không có lò.", "items": [["tiramisu", "Làm từ hôm trước"], ["panna-cotta", "Làm buổi sáng"], ["banoffee", "Làm caramel từ hôm trước, đựng hộp kín để ngăn mát"], ["chantilly", "Đánh lúc cuối"]]},
     {"name": "Bàn tập làm bánh: mẻ đầu tiên", "note": "Bốn thứ dễ nhất trang này, làm được hết trong một buổi chiều. Không có bước nào cần nhiệt kế.", "items": [["brownie", "Bắt đầu ngay. Nướng 25 phút"], ["madeleine", "Trộn bột rồi để lạnh trong lúc nướng brownie"], ["panna-cotta", "Đun và rót cốc, cho vào tủ lạnh"], ["coulis", "Nấu 10 phút, làm sốt cho cả ba món"]]}
   ]
 }

@@ -9,6 +9,7 @@
   JA.inspect = function (src, res, T) {
     var h = root.Kit.h, info = res.notes.filter(function (a) { return a.start == null; }), pos = res.notes.filter(function (a) { return a.start != null; });
     function msg(a) { return JA.say(T.repairs[a.key], a.args); }
+    function tipOf(a) { return (T.tones[a.cls] + ': ' + msg(a)).replace(/\$/g, '\uff04'); }      // tooltip của kit đọc $…$ là công thức toán; chữ trong JSON thì không phải
     if (!res.node) return h('p', { class: 'ja-note' }, src.trim() ? T[res.tooDeep ? 'tooDeep' : 'unreadable'] : T.inspectEmpty);
     if (!res.notes.length) return h('p', { class: 'ja-note' }, T.inspectClean);
 
@@ -22,7 +23,7 @@
       if (b < src.length) pre.append(src.slice(b - NEAR, b));
     }
     pos.forEach(function (a) {
-      var tip = T.tones[a.cls] + ': ' + msg(a);
+      var tip = tipOf(a);
       if (last && a.start < at) { last.dataset.tip += '\n' + tip; return; }
       if (a.start > at) plain(at, a.start);
       last = h('mark', { class: 'ja-fix ja-fix--' + a.cls, 'data-tip': tip, tabindex: '0' }, a.insert != null ? a.insert : src.slice(a.start, a.end));

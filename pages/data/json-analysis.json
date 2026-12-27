@@ -306,7 +306,7 @@
    "openString": "Chuỗi chưa đóng, thêm dấu nháy.",
    "quotes": "JSON chỉ dùng nháy kép thẳng (\"), không dùng {q}.",
    "control": "Xuống dòng hoặc Tab viết thẳng trong chuỗi; JSON phải viết \\n, \\t.",
-   "escape": "Ký tự sau dấu \\ không hợp lệ, giữ lại chữ.",
+   "escape": "Dấu \\ đứng trước ký tự không hợp lệ: trước chữ, số thì viết lại thành \\\\, trước dấu câu thì bỏ.",
    "number": "JSON không viết số kiểu này: {from} → {to}.",
    "bigNumber": "{n} số nguyên lớn hơn 2^53. Trang giữ đủ chữ số, nhưng JavaScript và nhiều công cụ sẽ làm tròn: {from} → {to}.",
    "case": "JSON viết chữ thường: {from} → {to}.",

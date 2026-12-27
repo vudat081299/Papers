@@ -581,6 +581,70 @@
         },
         {
           "type": "h3",
+          "id": "doc-san",
+          "text": "Foods that need extra care",
+          "toc": "Extra care"
+        },
+        "Vài thứ có sẵn độc tố, hoặc sinh độc tố khi cất sai. Với nhiều thứ, **nấu chín không cứu được**.",
+        {
+          "type": "table",
+          "head": [
+            "Food",
+            "Hazard",
+            "What to do"
+          ],
+          "rows": [
+            [
+              "**Măng tươi, sắn**",
+              "Chất sinh xyanua",
+              "Gọt vỏ, thái mỏng, luộc mở vung rồi đổ nước. Không ăn sống"
+            ],
+            [
+              "**Đậu tây, đậu thận, đậu cove**",
+              "Lectin",
+              "Đậu khô: ngâm, đổ nước ngâm, đun sôi mạnh ít nhất 10 phút rồi mới ninh. Đậu cove: chín mềm hẳn, tổng cộng 10 phút"
+            ],
+            [
+              "**Khoai tây xanh vỏ, mọc mầm**",
+              "Solanine",
+              "Bỏ củ xanh nhiều hoặc đắng. Nấu không làm mất"
+            ],
+            [
+              "**Cá thu, nục, ngừ để ấm**",
+              "Histamin",
+              "Giữ lạnh từ lúc mua. Nấu không làm mất"
+            ],
+            [
+              "**Ốc, cua, cá nước ngọt**",
+              "Ký sinh trùng",
+              "Nấu chín hẳn. Ốc: sôi ít nhất 5 phút"
+            ],
+            [
+              "**Tỏi, rau thơm ngâm dầu**",
+              "{en|Clostridium botulinum}",
+              "Ngăn mát, dùng trong 4 ngày. Không để lọ ngoài bếp"
+            ],
+            [
+              "**Mộc nhĩ, nấm khô ngâm lâu**",
+              "Vi khuẩn sinh độc tố",
+              "Ngâm vừa nở rồi nấu ngay. Ngâm lâu thì để ngăn mát"
+            ],
+            [
+              "**Nấm hái ngoài rừng**",
+              "Độc tố nấm",
+              "Không ăn nếu không có người chuyên môn định danh. Nấu không làm mất"
+            ],
+            [
+              "**Lạc, ngô mốc**",
+              "Aflatoxin",
+              "Bỏ. Rang không làm mất"
+            ]
+          ],
+          "caption": "Nguồn: FSANZ (măng, sắn), Centre for Food Safety Hong Kong (đậu), FDA (histamin), CDC (ngâm dầu).",
+          "sheet": true
+        },
+        {
+          "type": "h3",
           "id": "diem-khoi",
           "text": "Smoke points",
           "toc": "Smoke points"
