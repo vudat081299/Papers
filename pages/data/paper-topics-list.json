@@ -63,8 +63,95 @@
  },
  "topics": [
   {
-   "id": "NEW-06",
+   "id": "NEW-15",
    "rank": 1,
+   "title": "Biến số đo tốc độ thành trận đấu Elo để xếp hạng điện thoại: khoảng tin cậy hẹp sai mấy lần?",
+   "field": "Mobile and on-device",
+   "verdict": "go",
+   "deep": 2,
+   "weeks": 5,
+   "skills": [
+    "math",
+    "mobile"
+   ],
+   "question": "n máy cho n số đo nhưng sinh ra n(n−1)/2 trận đấu dính nhau. Coi các trận là độc lập thì khoảng tin cậy hẹp đi mấy lần, tuỳ số máy và độ chênh giữa chúng? Cần đo lại mấy lần để tách được hai máy? So thẳng tỉ số tốc độ có tốt hơn Elo không?",
+   "why": "Bảng xếp hạng điện thoại chạy AI đang dùng đúng cách này, và mã của họ gọi \"điểm trừ hai lần sai số\" là cận dưới 95%. Nếu mức 95% ấy sai xa thì nhiều cặp máy đang được xếp trên dưới mà không có căn cứ.",
+   "gap": "Bảng TabArena đã lấy mẫu lại theo bộ dữ liệu cho Elo. Một bài 2026 đã sửa cho các trận dùng chung một cặp hội thoại. Chưa thấy ai cho công thức mức hẹp theo số máy, cũng chưa thấy ai kiểm một bảng xếp hạng điện thoại đang chạy.",
+   "risk": "Người đọc sẽ hỏi: đã có tốc độ thật thì cần gì Elo; bài phải có mục trả lời. Số liệu gốc của bảng điện thoại không tải được, phải mượn số đo WhisperKit. Người làm thống kê có thể thấy công thức quen, nên giá trị nằm ở việc kiểm một bảng đang chạy.",
+   "first": [
+    "Chứng minh công thức cho máy ngang sức, rồi mở ra trường hợp máy chênh nhau",
+    "Chạy đúng mã MIT của bảng xếp hạng trên dữ liệu giả lập 10, 20, 40, 80 máy",
+    "Đo 30 lần liền trên một iPhone, ghi nhiệt độ máy, để lấy độ rung thật"
+   ],
+   "ev": "Khi n máy ngang sức, lý thuyết cho khoảng tin cậy hẹp căn bậc hai của (n+1)/3 lần; 40 máy là 3.7 lần. Chạy cách tính của bảng ấy trên 40 máy giả lập ngang sức: khoảng 95% của hiệu hai máy chỉ đúng 50% số lần. Trên số đo WhisperKit của 34 máy, số cặp tách được giảm từ 418 xuống 207 trên 561 khi lấy mẫu lại theo mô hình.",
+   "stop": "Nếu với độ chênh thật giữa các máy, khoảng 95% vẫn đúng trên 90% thì bỏ.",
+   "reviews": {
+    "critic": {
+     "s": 2,
+     "t": "Đã có số đo tốc độ thật thì đừng đổi sang Elo; người trong ngành sẽ nói một câu là xong. Số liệu gốc của bảng điện thoại lại không tải được, nên bài phải bàn về một bảng khác."
+    },
+    "math": {
+     "s": 4,
+     "t": "Số 124 so với 83 là lỗi tính: 124 gần như chỉ là phần phạt trên mức chung mà Elo không xác định được. Tính đúng thì cách ngây thơ cho 19, bootstrap cho 82, tức hẹp quá 4 lần. Bù lại có một công thức gọn đáng viết."
+    },
+    "ios": {
+     "s": 3,
+     "t": "Phần toán ai cũng làm được từ file tải về. Kỹ năng iOS chỉ thêm giá trị ở phép đo nhiễu: máy nóng lên thì tốc độ tụt, và chuyện đó làm các lần đo dính nhau. Bảng xếp hạng điện thoại gốc không cho tải số liệu nên phải mượn số của WhisperKit."
+    },
+    "overlap": {
+     "s": 3,
+     "t": "Chưa thấy ai xét bảng xếp hạng điện thoại, cũng chưa thấy ai chỉ ra lúc nào khoảng tin cậy ngây thơ rộng quá. Nhưng các trận chung số đo thì không độc lập là chuyện cũ, và TabArena đã lấy mẫu lại theo bộ dữ liệu cho Elo."
+    },
+    "trial": {
+     "s": 4,
+     "t": "Kết quả cũ sai hướng: khoảng ngây thơ hẹp quá, không phải rộng quá. Con số 124 điểm Elo gần như toàn bộ là mức chung của cả bảng, thứ không ảnh hưởng thứ hạng. So hai máy với nhau: sai số ngây thơ 27, bootstrap 124, hẹp khoảng 4.7 lần. Đo lặp càng nhiều thì càng hẹp sai."
+    }
+   },
+   "revised": 1,
+   "data": [
+    {
+     "n": "argmaxinc/whisperkit-evals-dataset",
+     "u": "https://huggingface.co/datasets/argmaxinc/whisperkit-evals-dataset",
+     "s": "đã tải 4,991 file; 40 máy, 22 mô hình, 17 đợt đo",
+     "l": "MIT"
+    }
+   ],
+   "near": [
+    {
+     "c": "TabArena, 2025",
+     "u": "https://arxiv.org/abs/2506.16791",
+     "r": "Elo từ điểm số, khoảng tin cậy bằng 200 lần lấy mẫu lại theo bộ dữ liệu. Không so với cách coi trận độc lập."
+    },
+    {
+     "c": "Composite Marginal Likelihood Methods for Random Utility Models, 2018",
+     "u": "https://arxiv.org/abs/1806.01426",
+     "r": "Tách thứ hạng thành các cặp rồi ước lượng, có phân phối tiệm cận đúng khi các cặp phụ thuộc nhau. Không xét số đo có nhiễu lặp lại."
+    },
+    {
+     "c": "Models for Paired Comparison Data: A Review with Emphasis on Dependent Data, 2012",
+     "u": "https://arxiv.org/abs/1210.1016",
+     "r": "Tổng quan các mô hình khi những cặp so sánh phụ thuộc nhau. Không bàn chiều rộng hay hẹp của khoảng ngây thơ."
+    },
+    {
+     "c": "Rank Intervals for Leaderboards: A Hierarchical Framework for Model Evaluation, 2026",
+     "u": "https://arxiv.org/abs/2606.08679",
+     "r": "Khoảng hạng cho bảng nhiều bài toán. Không xét việc đổi số đo thành trận đấu."
+    },
+    {
+     "c": "MELTing point: Mobile Evaluation of Language Transformers, 2024",
+     "u": "https://arxiv.org/abs/2403.12844",
+     "r": "Đo LLM trên nhiều điện thoại, có nhiệt và năng lượng. Không xét độ tin của thứ hạng."
+    },
+    {
+     "c": "AI Phone Leaderboard: tài liệu cách xếp hạng Glicko-2",
+     "u": "https://huggingface.co/spaces/a-ghorbani/ai-phone-leaderboard",
+     "r": "Mô tả cách biến tốc độ thành trận thắng thua. Mã giấy phép MIT, nhưng số liệu gốc nằm trong kho riêng, không tải được."
+    }
+   ]
+  },
+  {
+   "id": "NEW-06",
+   "rank": 2,
    "title": "Cùng mô hình giọng nói, đổi iPhone hay đổi iOS thì chữ ra khác bao nhiêu, và máy nào hỏng mà không báo?",
    "field": "Mobile and on-device",
    "verdict": "go",
@@ -136,7 +223,7 @@
   },
   {
    "id": "ST-08",
-   "rank": 2,
+   "rank": 3,
    "title": "Bảng xếp hạng cuộc thi dựa trên bao nhiêu mẫu thật sự độc lập, và đội đầu có còn hơn hẳn?",
    "field": "Evaluation",
    "verdict": "go",
@@ -224,180 +311,8 @@
    ]
   },
   {
-   "id": "NEW-15",
-   "rank": 3,
-   "title": "Biến số đo tốc độ thành trận đấu Elo để xếp hạng điện thoại: khoảng tin cậy hẹp sai mấy lần?",
-   "field": "Mobile and on-device",
-   "verdict": "go",
-   "deep": 2,
-   "weeks": 5,
-   "skills": [
-    "math",
-    "mobile"
-   ],
-   "question": "n máy cho n số đo nhưng sinh ra n(n−1)/2 trận đấu dính nhau. Coi các trận là độc lập thì khoảng tin cậy hẹp đi mấy lần, tuỳ số máy và độ chênh giữa chúng? Cần đo lại mấy lần để tách được hai máy? So thẳng tỉ số tốc độ có tốt hơn Elo không?",
-   "why": "Bảng xếp hạng điện thoại chạy AI đang dùng đúng cách này, và mã của họ gọi \"điểm trừ hai lần sai số\" là cận dưới 95%. Nếu mức 95% ấy sai xa thì nhiều cặp máy đang được xếp trên dưới mà không có căn cứ.",
-   "gap": "Bảng TabArena đã lấy mẫu lại theo bộ dữ liệu cho Elo. Một bài 2026 đã sửa cho các trận dùng chung một cặp hội thoại. Chưa thấy ai cho công thức mức hẹp theo số máy, cũng chưa thấy ai kiểm một bảng xếp hạng điện thoại đang chạy.",
-   "risk": "Người đọc sẽ hỏi: đã có tốc độ thật thì cần gì Elo; bài phải có mục trả lời. Số liệu gốc của bảng điện thoại không tải được, phải mượn số đo WhisperKit. Người làm thống kê có thể thấy công thức quen, nên giá trị nằm ở việc kiểm một bảng đang chạy.",
-   "first": [
-    "Chứng minh công thức cho máy ngang sức, rồi mở ra trường hợp máy chênh nhau",
-    "Chạy đúng mã MIT của bảng xếp hạng trên dữ liệu giả lập 10, 20, 40, 80 máy",
-    "Đo 30 lần liền trên một iPhone, ghi nhiệt độ máy, để lấy độ rung thật"
-   ],
-   "ev": "Khi n máy ngang sức, lý thuyết cho khoảng tin cậy hẹp căn bậc hai của (n+1)/3 lần; 40 máy là 3.7 lần. Chạy cách tính của bảng ấy trên 40 máy giả lập ngang sức: khoảng 95% của hiệu hai máy chỉ đúng 50% số lần. Trên số đo WhisperKit của 34 máy, số cặp tách được giảm từ 418 xuống 207 trên 561 khi lấy mẫu lại theo mô hình.",
-   "stop": "Nếu với độ chênh thật giữa các máy, khoảng 95% vẫn đúng trên 90% thì bỏ.",
-   "reviews": {
-    "critic": {
-     "s": 2,
-     "t": "Đã có số đo tốc độ thật thì đừng đổi sang Elo; người trong ngành sẽ nói một câu là xong. Số liệu gốc của bảng điện thoại lại không tải được, nên bài phải bàn về một bảng khác."
-    },
-    "math": {
-     "s": 4,
-     "t": "Số 124 so với 83 là lỗi tính: 124 gần như chỉ là phần phạt trên mức chung mà Elo không xác định được. Tính đúng thì cách ngây thơ cho 19, bootstrap cho 82, tức hẹp quá 4 lần. Bù lại có một công thức gọn đáng viết."
-    },
-    "ios": {
-     "s": 3,
-     "t": "Phần toán ai cũng làm được từ file tải về. Kỹ năng iOS chỉ thêm giá trị ở phép đo nhiễu: máy nóng lên thì tốc độ tụt, và chuyện đó làm các lần đo dính nhau. Bảng xếp hạng điện thoại gốc không cho tải số liệu nên phải mượn số của WhisperKit."
-    },
-    "overlap": {
-     "s": 3,
-     "t": "Chưa thấy ai xét bảng xếp hạng điện thoại, cũng chưa thấy ai chỉ ra lúc nào khoảng tin cậy ngây thơ rộng quá. Nhưng các trận chung số đo thì không độc lập là chuyện cũ, và TabArena đã lấy mẫu lại theo bộ dữ liệu cho Elo."
-    },
-    "trial": {
-     "s": 4,
-     "t": "Kết quả cũ sai hướng: khoảng ngây thơ hẹp quá, không phải rộng quá. Con số 124 điểm Elo gần như toàn bộ là mức chung của cả bảng, thứ không ảnh hưởng thứ hạng. So hai máy với nhau: sai số ngây thơ 27, bootstrap 124, hẹp khoảng 4.7 lần. Đo lặp càng nhiều thì càng hẹp sai."
-    }
-   },
-   "revised": 1,
-   "data": [
-    {
-     "n": "argmaxinc/whisperkit-evals-dataset",
-     "u": "https://huggingface.co/datasets/argmaxinc/whisperkit-evals-dataset",
-     "s": "đã tải 4,991 file; 40 máy, 22 mô hình, 17 đợt đo",
-     "l": "MIT"
-    }
-   ],
-   "near": [
-    {
-     "c": "TabArena, 2025",
-     "u": "https://arxiv.org/abs/2506.16791",
-     "r": "Elo từ điểm số, khoảng tin cậy bằng 200 lần lấy mẫu lại theo bộ dữ liệu. Không so với cách coi trận độc lập."
-    },
-    {
-     "c": "Composite Marginal Likelihood Methods for Random Utility Models, 2018",
-     "u": "https://arxiv.org/abs/1806.01426",
-     "r": "Tách thứ hạng thành các cặp rồi ước lượng, có phân phối tiệm cận đúng khi các cặp phụ thuộc nhau. Không xét số đo có nhiễu lặp lại."
-    },
-    {
-     "c": "Models for Paired Comparison Data: A Review with Emphasis on Dependent Data, 2012",
-     "u": "https://arxiv.org/abs/1210.1016",
-     "r": "Tổng quan các mô hình khi những cặp so sánh phụ thuộc nhau. Không bàn chiều rộng hay hẹp của khoảng ngây thơ."
-    },
-    {
-     "c": "Rank Intervals for Leaderboards: A Hierarchical Framework for Model Evaluation, 2026",
-     "u": "https://arxiv.org/abs/2606.08679",
-     "r": "Khoảng hạng cho bảng nhiều bài toán. Không xét việc đổi số đo thành trận đấu."
-    },
-    {
-     "c": "MELTing point: Mobile Evaluation of Language Transformers, 2024",
-     "u": "https://arxiv.org/abs/2403.12844",
-     "r": "Đo LLM trên nhiều điện thoại, có nhiệt và năng lượng. Không xét độ tin của thứ hạng."
-    },
-    {
-     "c": "AI Phone Leaderboard: tài liệu cách xếp hạng Glicko-2",
-     "u": "https://huggingface.co/spaces/a-ghorbani/ai-phone-leaderboard",
-     "r": "Mô tả cách biến tốc độ thành trận thắng thua. Mã giấy phép MIT, nhưng số liệu gốc nằm trong kho riêng, không tải được."
-    }
-   ]
-  },
-  {
-   "id": "MD-02",
-   "rank": 4,
-   "title": "Bộ dữ liệu chuẩn về dự báo chuỗi thời gian có bao nhiêu chỗ hỏng, và bảng điểm nào đã in bị sai theo?",
-   "field": "Climate and weather",
-   "verdict": "go",
-   "deep": 2,
-   "weeks": 5,
-   "skills": [
-    "ml"
-   ],
-   "question": "Soi từng file của bộ chuẩn (Weather, Exchange, ETT, Electricity, Solar): ô báo lỗi −9999, trục ngày đổi nghĩa, cảm biến đứng im, cột toàn số 0. Mỗi lỗi làm điểm đổi bao nhiêu, thứ hạng từng biến đổi thế nào, và bảng đã in nào không còn dùng được?",
-   "why": "Rất nhiều bài dự báo chấm trên cùng vài file này. Lỗi trong file làm con số trông đẹp hơn thật, hoặc làm cả một cột trong bảng không đo gì. Ai cũng tải file về kiểm lại được.",
-   "gap": "Bài soi bộ chuẩn kỹ nhất năm 2026 không nhắc −9999 và mô tả nhầm bộ Weather. OpenML đã ghi −9999 là lỗi đo. Chưa thấy ai đo hậu quả lên điểm, và chưa thấy ai nêu file Exchange trộn ngày giao dịch với ngày lịch.",
-   "risk": "Thứ hạng trung bình của các mô hình đơn giản không đổi sau khi sửa, chỉ đổi ở từng biến; phải nói về con số đã in, đừng hứa đảo hạng. Chưa xem được mục báo lỗi trên GitHub, có thể đã có người nêu. Không cần kỹ năng hiếm nên dễ bị làm trước.",
-   "first": [
-    "Viết bộ quét tự động cho mọi file: ô lạ, đoạn đứng im, cột toàn 0, trục ngày",
-    "Dựng lại ngày thật của Exchange bằng nguồn tỷ giá khác",
-    "Đọc bảng một biến của 5 bài hay được trích, ghi bài nào in cột Weather gần 0"
-   ],
-   "ev": "Weather: 50 ô −9999 làm phương sai cột OT phồng 446 lần, nên bảng một biến của FEDformer chỉ in 0.002–0.015. Ở cột ấy Informer đứng đầu 3 trong 4 tầm dự báo. Sửa file thì sai số trung bình tăng 22–33%. ETTm2: một cột đứng im 4,100 bước, gần 43 ngày. Electricity: một khách hàng toàn số 0 trong cả phần kiểm tra.",
-   "stop": "Nếu chỉ một bài in bảng ấy và sửa lỗi không đổi hạng ở biến nào thì bỏ.",
-   "reviews": {
-    "critic": {
-     "s": 5,
-     "t": "Ví dụ mạnh nhất của nhóm này. Bảng 3 bài FEDformer in cả cột Weather một biến chỉ 0.002–0.015, vì vài ô -9999 làm thang đo phồng lên. Người đọc sẽ bỏ cột đó. Nên là bài chính, kéo MD-01, MD-03, MD-20 vào thành một bài kiểm toán."
-    },
-    "math": {
-     "s": 3,
-     "t": "Hậu quả tính được bằng một công thức, khớp đúng 977 và 446 lần. Nó cho biết ngay biến nào bị bóp mất trọng số, không cần chạy mô hình. Nhưng chỉ là một dòng đại số, và thứ hạng không đổi thì bài mỏng."
-    },
-    "ios": {
-     "s": 1,
-     "t": "Thay vài chục ô -9999 rồi chạy lại mô hình dự báo. Làm trọn trong một notebook, không cần thiết bị."
-    },
-    "overlap": {
-     "s": 4,
-     "t": "Không thấy bài nào đo hậu quả của -9999 lên điểm và thứ hạng. OpenML đã ghi giá trị này là lỗi và thay bằng trống, nên lỗi có người biết. Phần chưa ai làm là cho thấy nó làm hai biến gần như biến mất khỏi MSE."
-    },
-    "trial": {
-     "s": 3,
-     "t": "Bỏ các ô -9999 thì MSE trung bình tăng 22–33%, nhưng thứ hạng trung bình của 5 mô hình đơn giản không đổi. Đảo hạng nằm ở từng biến: với wv và OT, hai mô hình tuyến tính đứng cuối trên file gốc, lên đầu hoặc gần đầu sau khi sửa."
-    }
-   },
-   "revised": 1,
-   "with": [
-    "MD-01",
-    "MD-20"
-   ],
-   "data": [
-    {
-     "n": "weather (Time-Series-Library)",
-     "u": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/main/weather/weather.csv",
-     "s": "7.2 MB",
-     "l": "cc-by-4.0 (theo trang HF)"
-    }
-   ],
-   "near": [
-    {
-     "c": "OpenML 46219: Weather measures from Beutenberg",
-     "u": "https://api.openml.org/d/46219",
-     "r": "Ghi -9999 là dấu hiệu đo lỗi và thay bằng NaN trong bản dữ liệu của mình. Không nói tới file benchmark hay thứ hạng."
-    },
-    {
-     "c": "Seeking SOTA, 2026",
-     "u": "https://arxiv.org/abs/2603.15506",
-     "r": "Soi từng bộ benchmark nhưng tả Weather nhầm sang bộ khí hậu Mỹ 1,600 điểm. Không nhắc -9999."
-    },
-    {
-     "c": "There are no Champions in Long-Term Time Series Forecasting, 2025",
-     "u": "https://arxiv.org/abs/2502.14045",
-     "r": "Dùng Weather làm ví dụ về dò tham số. Không nhắc giá trị lỗi."
-    },
-    {
-     "c": "OpenML weather (kiểu Jena) 46220",
-     "u": "https://api.openml.org/d/46220",
-     "r": "Đã ghi -9999 là giá trị lỗi và thay bằng NaN (đọc qua tóm tắt WebSearch); không đo hậu quả lên xếp hạng."
-    },
-    {
-     "c": "iTransformer: Inverted Transformers Are Effective for Time Series Forecasting (2024)",
-     "u": "https://doi.org/10.48550/arxiv.2310.06625",
-     "r": "Bài được trích nhiều có báo điểm trên Weather."
-    }
-   ]
-  },
-  {
    "id": "NEW-02",
-   "rank": 5,
+   "rank": 4,
    "title": "Chỉ có hai con số điểm in trong bài, khi nào chắc chắn được mô hình A hơn mô hình B?",
    "field": "Statistics and causality",
    "verdict": "maybe",
@@ -481,79 +396,164 @@
    ]
   },
   {
-   "id": "NEW-10",
-   "rank": 6,
-   "title": "Giao diện SwiftUI và Flutter do AI viết có vỡ khi người dùng tăng cỡ chữ không?",
-   "field": "Mobile and on-device",
+   "id": "NEW-12",
+   "rank": 5,
+   "title": "Gõ tiếng Việt không dấu, chỉ thêm dấu ở chữ máy không chắc: đỡ được bao nhiêu phím so với Telex?",
+   "field": "Vietnamese NLP",
    "verdict": "maybe",
    "deep": 2,
    "weeks": 6,
    "skills": [
+    "math",
     "mobile"
    ],
-   "question": "Cho 4 mô hình viết cùng 60 màn hình bằng SwiftUI và Flutter, vẽ mỗi màn ở nhiều cỡ chữ. Bao nhiêu màn ổn ở cỡ mặc định nhưng cắt chữ, đè chữ ở cỡ lớn? Tỉ lệ ấy cao hơn hay thấp hơn app mã mở do người viết? Thêm một câu nhắc có sửa được không?",
-   "why": "Giao diện do AI viết thường chỉ được xem ở cỡ chữ mặc định. Nếu lỗi chỉ lộ ở cỡ lớn thì bộ chấm phải vẽ thêm cỡ chữ, còn người làm app phải thêm một dòng vào câu nhắc.",
-   "gap": "Chưa thấy ai ghép hai mảnh ấy: đo giao diện do AI viết ở nhiều cỡ chữ. Cũng chưa thấy ai làm với SwiftUI hay Flutter.",
-   "risk": "Không so với app do người viết thì tỉ lệ vỡ không nói lên điều gì. Phép kiểm có sẵn của Apple hay báo nhầm, phải chấm tay khoảng 200 ảnh. Mã không biên dịch được làm mất mẫu, và mất nhiều hơn ở mô hình yếu. Vài mô hình phải trả tiền để gọi.",
+   "question": "Máy đoán dấu cho từng tiếng kèm độ chắc. Chỉ gõ dấu khi máy không chắc thì tốn bao nhiêu phím, so với gõ Telex đủ dấu và so với để máy tự thêm hết? Độ chắc sai lệch tới đâu thì mất lợi? Mô hình nào đủ nhỏ để chạy trong bàn phím iPhone?",
+   "why": "Các bài thêm dấu tiếng Việt chỉ báo độ chính xác. Câu hỏi thật của người làm bàn phím là lúc nào nên tin máy, lúc nào nên hỏi người gõ.",
+   "gap": "Bài năm 2019 đã tính tốc độ gõ theo độ đúng của bộ tự sửa lỗi, nhưng không xét dấu. Chưa thấy ai tính cho tiếng Việt hay xét cách chỉ gõ dấu ở chữ máy không chắc.",
+   "risk": "Số phím không phải thời gian gõ: không đo người thật thì không được nói nhanh hay chậm. Công liếc lại từng chữ mới là con số giả định. Giới hạn bộ nhớ của bàn phím iPhone không có số chính thức, phải tự đo.",
    "first": [
-    "Cho 2 mô hình viết 10 màn, vẽ ở 3 cỡ chữ, đếm màn vỡ",
-    "Làm y hệt với 10 màn lấy từ app mã mở",
-    "Chạy performAccessibilityAudit (phép kiểm trợ năng của Apple) và chấm tay để đo mức báo nhầm"
+    "Thêm công soát lại vào công thức, tính lại ba cách gõ",
+    "Đo độ chắc của mô hình có khớp tỉ lệ đúng thật không",
+    "Làm bàn phím iPhone tối giản, nạp 4 cỡ mô hình, xem cỡ nào bị hệ thống tắt"
    ],
-   "ev": "Chưa có số đo. Hai mảnh riêng đã có người làm: một bài 2026 đếm 702 lỗi trợ năng trong giao diện Android do AI viết, và công cụ AccessiText dò lỗi khi tăng cỡ chữ ở app Android thật.",
-   "stop": "Nếu màn do AI viết và do người viết vỡ ngang nhau, hoặc dưới 1 trên 10 màn vỡ, thì bỏ.",
+   "ev": "Trên câu tiếng Việt của bộ FLEURS, Telex tốn thêm 1.30 phím mỗi tiếng. Máy tự thêm dấu hết, mỗi lần sửa tốn 4 phím, thì tốn 0.76. Chỉ gõ dấu ở chữ máy không chắc thì còn 0.50, dù mô hình đếm cặp từ rất đơn giản, chỉ đúng 81%. Tính thêm công liếc lại bằng 0.25 phím cho mỗi chữ máy tự điền thì khoảng 0.72, vẫn thấp hơn Telex.",
+   "stop": "Nếu thêm công soát lại mà cách chọn lọc không còn ít phím hơn Telex thì bỏ.",
    "reviews": {
     "critic": {
-     "s": 4,
-     "t": "Kết quả đổi được cách làm: bộ chấm giao diện phải vẽ thêm cỡ chữ lớn, dev phải thêm một dòng vào câu nhắc. Còn thiếu mốc người viết. App do người viết cũng vỡ ở cỡ lớn thì chưa kết luận được gì về LLM."
+     "s": 2,
+     "t": "Công thức hoà vốn đẹp, nhưng nói chuyện 'nhanh hơn' mà không có người gõ thật thì phản biện ngành tương tác sẽ loại. Đếm phím bỏ qua thời gian đọc lại để tìm lỗi, phần tốn nhất khi máy thêm dấu sai."
     },
     "math": {
      "s": 3,
-     "t": "Cùng màn hình ở nhiều cỡ chữ là so cặp, 100 màn hình đủ thấy chênh 15–20 điểm phần trăm. Lực thật giảm theo tỉ lệ mã biên dịch được, và phần mất ấy không ngẫu nhiên: mô hình yếu chỉ còn lại màn dễ."
+     "t": "Công thức 1 − e/c đúng nhưng là một dòng, và c = 4–8 phím không hợp với Telex: dấu gõ được ở cuối tiếng, nên sửa trước khi bấm cách chỉ tốn đúng số phím dấu. Cái giá thật là công liếc lại từng tiếng."
     },
     "ios": {
-     "s": 4,
-     "t": "Phần dựng và vẽ hàng trăm màn SwiftUI là việc người không làm iOS khó tự xoay. Không cần iPhone thật: Simulator đủ. Từ iOS 17, XCTest có sẵn phép kiểm chữ bị cắt và cỡ chữ động nên đỡ phải tự viết, nhưng nó hay báo nhầm."
+     "s": 3,
+     "t": "Công thức hoà vốn không cần iOS. Phần khó chép là bàn phím thật: phần mở rộng bàn phím bị giới hạn bộ nhớ, Apple không công bố mức, các nguồn nói từ 30 đến 48 MB. Hồ sơ nói sẽ đo nhưng chưa đưa phép đo này vào câu hỏi."
     },
     "overlap": {
      "s": 3,
-     "t": "Hai mảnh đã có người làm riêng: đo trợ năng của giao diện Android do LLM viết, và dò lỗi khi người dùng tăng cỡ chữ ở app thật. Chưa thấy ai ghép hai mảnh, cũng chưa thấy ai làm với SwiftUI và Flutter."
+     "t": "Ý phải đúng bao nhiêu thì mới gõ nhanh hơn đã có mô hình máy tính cho bàn phím tự sửa lỗi từ 2019. Riêng tiếng Việt, Telex và bước thêm dấu thì chưa thấy ai tính. Góc còn lại hẹp nhưng rõ."
     }
    },
    "revised": 1,
    "data": [
     {
-     "n": "RICO-Screen2Words (mô tả màn hình làm đề bài)",
-     "u": "https://huggingface.co/datasets/rootsautomation/RICO-Screen2Words",
-     "s": "14 file parquet, 120–245 MB mỗi file; chỉ cần cột mô tả",
+     "n": "FLEURS vi_vn",
+     "u": "https://huggingface.co/datasets/google/fleurs",
+     "s": "file chữ 4,212 dòng; 347 câu test không trùng train; có âm thanh",
      "l": "CC-BY-4.0"
+    },
+    {
+     "n": "VIVOS (file lời)",
+     "u": "https://huggingface.co/datasets/AILAB-VNUHCM/vivos",
+     "s": "hai file lời khoảng 365 KB",
+     "l": "CC-BY-NC-SA-4.0"
     }
    ],
    "near": [
     {
-     "c": "AccessiText: automated detection of text accessibility issues in Android apps, 2022",
-     "u": "https://doi.org/10.1145/3540250.3549118",
-     "r": "Tự động tăng cỡ chữ rồi dò năm loại lỗi trong app Android thật. Không xét mã do LLM viết, không có iOS hay Flutter."
+     "c": "The Limits of Expert Text Entry Speed on Mobile Keyboards with Autocorrect, 2019",
+     "u": "https://doi.org/10.1145/3338286.3340126",
+     "r": "Mô hình tính tốc độ gõ theo độ đúng của bộ tự sửa lỗi. Không xét dấu, không có tiếng Việt."
     },
     {
-     "c": "Designing for all? Accessibility of native android interfaces from large language models, 2026",
-     "u": "https://doi.org/10.1007/s10209-026-01373-0",
-     "r": "702 lỗi trợ năng trong giao diện Android do LLM viết; nhắc thêm về trợ năng có khi tệ hơn. Tóm tắt không nói tới cỡ chữ."
+     "c": "Efficient Convolutional Neural Networks for Diacritic Restoration, 2019",
+     "u": "https://arxiv.org/abs/1912.06900",
+     "r": "Mạng nhẹ thêm dấu nhiều ngôn ngữ, chỉ báo độ đúng."
     },
     {
-     "c": "An Empirical Evaluation of RAG for Accessibility-Aware Android Code Generation, 2026",
-     "u": "https://doi.org/10.1145/3795077.3795113",
-     "r": "240 màn Compose của hai LLM, chấm bằng Google Accessibility Scanner. Tóm tắt không nói tới cỡ chữ lớn."
+     "c": "Dokey: A Vietnamese Input Method That Rebuilds the Whole Word on Every Keystroke, 2026",
+     "u": "https://doi.org/10.5281/zenodo.23888334",
+     "r": "Bộ gõ tiếng Việt dựng lại cả từ sau mỗi phím. Theo đoạn trích có số phím phải sửa; không tính ngưỡng hoà vốn."
     },
     {
-     "c": "UICoder: Finetuning LLMs to Generate User Interface Code through Automated Feedback, 2024",
-     "u": "https://arxiv.org/abs/2406.07739",
-     "r": "Sinh mã giao diện, dùng trình biên dịch và mô hình ảnh để lọc. Tóm tắt không nói tới cỡ chữ."
+     "c": "On the Use of Machine Translation-Based Approaches for Vietnamese Diacritic Restoration, 2017",
+     "u": "https://arxiv.org/abs/1709.07104",
+     "r": "Thêm dấu bằng dịch máy, chỉ đo độ chính xác."
+    }
+   ]
+  },
+  {
+   "id": "NEW-09",
+   "rank": 6,
+   "title": "App chạy AI trên iPhone có tách chữ tiếng Việt giống hệt bản gốc không, và lỗi ấy hại bao nhiêu?",
+   "field": "Mobile and on-device",
+   "verdict": "rework",
+   "deep": 2,
+   "weeks": 5,
+   "skills": [
+    "mobile"
+   ],
+   "question": "Mô hình ngôn ngữ đọc chữ theo mẩu nhỏ gọi là token. So cách tách token của swift-transformers và llama.cpp với bản Python gốc, qua nhiều phiên bản. Lỗi nào chạm tới tiếng Việt, tồn tại bao lâu, làm điểm bài tập giảm bao nhiêu?",
+   "why": "Tách sai token thì app không báo lỗi, chỉ trả lời kém hơn hoặc chạy chậm hơn. Người làm app dễ đổ cho việc nén mô hình.",
+   "gap": "Có bài 2026 nói các phần mềm chạy mô hình tách token khác nhau, nhìn từ phía bảo mật. Có bài đo tác hại khi dấu lưu không thống nhất. Chưa thấy ai so các thư viện trên điện thoại với bản gốc cho tiếng Việt.",
+   "risk": "Lỗi nặng nhất đã được sửa ở bản mới, nên bài dễ bị coi là báo cáo lỗi phần mềm. Chỉ câu nào tách khác thì điểm mới có thể đổi, nên tác hại trung bình có thể rất nhỏ. Mới tra trùng sơ bộ cho câu hỏi này.",
+   "first": [
+    "Dựng 6–8 phiên bản của hai thư viện, chạy trên câu tiếng Việt và 3 ngôn ngữ có dấu khác",
+    "Lập bảng lỗi nào có ở bản nào, bao lâu",
+    "Chạy một bài tập tiếng Việt với token đúng và token sai"
+   ],
+   "ev": "Thử 347 câu tiếng Việt. Bản swift-transformers 1.3.2 với Llama 3.2 tách khác bản gốc ở 171 câu, dù chữ gõ bình thường. Bản 1.4.0 khớp hết ở 8 trên 9 bộ tách. llama.cpp với Qwen2 lệch cả 347 câu khi dấu được lưu thành ký tự rời, tốn gấp 3.2 lần token; chữ lưu liền thì khớp hết.",
+   "stop": "Nếu token sai làm điểm giảm dưới 1 điểm phần trăm trên chính các câu bị sai thì bỏ.",
+   "reviews": {
+    "critic": {
+     "s": 1,
+     "t": "Lỗi trung tâm đã được sửa: swift-transformers hiện dùng kiểu khoá riêng phân biệt chuỗi theo từng byte, đúng để tránh chuyện hai chữ 'à' đè lên nhau. Phần còn lại, NFD tốn thêm token, thì đã có bài gần."
+    },
+    "math": {
+     "s": 3,
+     "t": "Đếm token bị đè là phép đếm lớp tương đương Unicode, chính xác và không cần thống kê. Phần 'giảm điểm bài tập' thì khó thấy: chỉ câu nào chứa token bị đè mới đổi, nên hiệu ứng trung bình rất nhỏ."
+    },
+    "ios": {
+     "s": 4,
+     "t": "Giả thuyết token đè nhau trong từ điển Swift không còn đúng: swift-transformers đã tránh từ 2024. Nhưng còn lỗi thật khác. Với chữ Việt NFD, llama.cpp lệch bản gốc ở 347/347 câu với Qwen2, tốn gấp 3.2 lần token. Bản swift-transformers cũ (1.3.2) lệch cả với chữ NFC."
+    },
+    "overlap": {
+     "s": 2,
+     "t": "Lỗi chính đã được sửa: mã hiện tại của swift-transformers dùng khoá BinaryDistinctString, có ghi chú rõ là để tránh hai chuỗi tương đương Unicode đè nhau. Con số 434 token bị đè chỉ đúng nếu ai đó tự viết bằng Dictionary thường."
+    }
+   },
+   "revised": 1,
+   "data": [
+    {
+     "n": "FLEURS vi_vn",
+     "u": "https://huggingface.co/datasets/google/fleurs",
+     "s": "file chữ 4,212 dòng; 347 câu test không trùng train; có âm thanh",
+     "l": "CC-BY-4.0"
     },
     {
-     "c": "Bridging Design and Development with Automated Declarative UI Code Generation, 2024",
-     "u": "https://arxiv.org/abs/2409.11667",
-     "r": "Sinh mã React Native từ thiết kế, đo tỉ lệ biên dịch và độ giống ảnh."
+     "n": "tokenizer.json của các mô hình mở",
+     "u": "https://huggingface.co/Qwen/Qwen3-0.6B",
+     "s": "vài MB đến vài chục MB mỗi mô hình",
+     "l": "Theo từng mô hình (có mô hình ràng buộc riêng như Gemma, Llama)"
+    }
+   ],
+   "near": [
+    {
+     "c": "swift-transformers, BinaryDistinct.swift",
+     "u": "https://raw.githubusercontent.com/huggingface/swift-transformers/main/Sources/Hub/BinaryDistinct.swift",
+     "r": "Kiểu khoá giữ nguyên từng đơn vị UTF-16, dùng cho từ vựng BPE và Unigram, viết ra đúng để tránh lỗi đè token."
+    },
+    {
+     "c": "Don't Touch My Diacritics, 2024",
+     "u": "https://arxiv.org/abs/2410.24140",
+     "r": "Cho thấy chuẩn hoá Unicode không nhất quán và bỏ dấu làm giảm chất lượng và tăng số token. Không so các bản cài đặt trên thiết bị."
+    },
+    {
+     "c": "TokSuite, 2025",
+     "u": "https://arxiv.org/abs/2512.20757",
+     "r": "Ảnh hưởng của việc chọn tokenizer khi huấn luyện, không so các bản cài đặt."
+    },
+    {
+     "c": "The Tokenization Tax: How Vietnamese Typology Exposes Vocabulary Design Failures in Open-Source LLMs, 2026",
+     "u": "https://neurips.cc/virtual/2026/164760",
+     "r": "Đo số token tiếng Việt trên 6 mô hình 7–9B."
+    },
+    {
+     "c": "The African Language Tax, 2026",
+     "u": "https://arxiv.org/abs/2606.24460",
+     "r": "Đo số token cho 20 ngôn ngữ châu Phi; theo đoạn trích có so NFC và NFD cho một số chữ viết."
     }
    ]
   },
@@ -634,8 +634,356 @@
    ]
   },
   {
-   "id": "NEW-01",
+   "id": "MD-02",
    "rank": 8,
+   "title": "Bộ dữ liệu chuẩn về dự báo chuỗi thời gian có bao nhiêu chỗ hỏng, và bảng điểm nào đã in bị sai theo?",
+   "field": "Climate and weather",
+   "verdict": "go",
+   "deep": 2,
+   "weeks": 5,
+   "skills": [
+    "ml"
+   ],
+   "question": "Soi từng file của bộ chuẩn (Weather, Exchange, ETT, Electricity, Solar): ô báo lỗi −9999, trục ngày đổi nghĩa, cảm biến đứng im, cột toàn số 0. Mỗi lỗi làm điểm đổi bao nhiêu, thứ hạng từng biến đổi thế nào, và bảng đã in nào không còn dùng được?",
+   "why": "Rất nhiều bài dự báo chấm trên cùng vài file này. Lỗi trong file làm con số trông đẹp hơn thật, hoặc làm cả một cột trong bảng không đo gì. Ai cũng tải file về kiểm lại được.",
+   "gap": "Bài soi bộ chuẩn kỹ nhất năm 2026 không nhắc −9999 và mô tả nhầm bộ Weather. OpenML đã ghi −9999 là lỗi đo. Chưa thấy ai đo hậu quả lên điểm, và chưa thấy ai nêu file Exchange trộn ngày giao dịch với ngày lịch.",
+   "risk": "Thứ hạng trung bình của các mô hình đơn giản không đổi sau khi sửa, chỉ đổi ở từng biến; phải nói về con số đã in, đừng hứa đảo hạng. Chưa xem được mục báo lỗi trên GitHub, có thể đã có người nêu. Không cần kỹ năng hiếm nên dễ bị làm trước.",
+   "first": [
+    "Viết bộ quét tự động cho mọi file: ô lạ, đoạn đứng im, cột toàn 0, trục ngày",
+    "Dựng lại ngày thật của Exchange bằng nguồn tỷ giá khác",
+    "Đọc bảng một biến của 5 bài hay được trích, ghi bài nào in cột Weather gần 0"
+   ],
+   "ev": "Weather: 50 ô −9999 làm phương sai cột OT phồng 446 lần, nên bảng một biến của FEDformer chỉ in 0.002–0.015. Ở cột ấy Informer đứng đầu 3 trong 4 tầm dự báo. Sửa file thì sai số trung bình tăng 22–33%. ETTm2: một cột đứng im 4,100 bước, gần 43 ngày. Electricity: một khách hàng toàn số 0 trong cả phần kiểm tra.",
+   "stop": "Nếu chỉ một bài in bảng ấy và sửa lỗi không đổi hạng ở biến nào thì bỏ.",
+   "reviews": {
+    "critic": {
+     "s": 5,
+     "t": "Ví dụ mạnh nhất của nhóm này. Bảng 3 bài FEDformer in cả cột Weather một biến chỉ 0.002–0.015, vì vài ô -9999 làm thang đo phồng lên. Người đọc sẽ bỏ cột đó. Nên là bài chính, kéo MD-01, MD-03, MD-20 vào thành một bài kiểm toán."
+    },
+    "math": {
+     "s": 3,
+     "t": "Hậu quả tính được bằng một công thức, khớp đúng 977 và 446 lần. Nó cho biết ngay biến nào bị bóp mất trọng số, không cần chạy mô hình. Nhưng chỉ là một dòng đại số, và thứ hạng không đổi thì bài mỏng."
+    },
+    "ios": {
+     "s": 1,
+     "t": "Thay vài chục ô -9999 rồi chạy lại mô hình dự báo. Làm trọn trong một notebook, không cần thiết bị."
+    },
+    "overlap": {
+     "s": 4,
+     "t": "Không thấy bài nào đo hậu quả của -9999 lên điểm và thứ hạng. OpenML đã ghi giá trị này là lỗi và thay bằng trống, nên lỗi có người biết. Phần chưa ai làm là cho thấy nó làm hai biến gần như biến mất khỏi MSE."
+    },
+    "trial": {
+     "s": 3,
+     "t": "Bỏ các ô -9999 thì MSE trung bình tăng 22–33%, nhưng thứ hạng trung bình của 5 mô hình đơn giản không đổi. Đảo hạng nằm ở từng biến: với wv và OT, hai mô hình tuyến tính đứng cuối trên file gốc, lên đầu hoặc gần đầu sau khi sửa."
+    }
+   },
+   "revised": 1,
+   "with": [
+    "MD-01",
+    "MD-20"
+   ],
+   "data": [
+    {
+     "n": "weather (Time-Series-Library)",
+     "u": "https://huggingface.co/datasets/thuml/Time-Series-Library/resolve/main/weather/weather.csv",
+     "s": "7.2 MB",
+     "l": "cc-by-4.0 (theo trang HF)"
+    }
+   ],
+   "near": [
+    {
+     "c": "OpenML 46219: Weather measures from Beutenberg",
+     "u": "https://api.openml.org/d/46219",
+     "r": "Ghi -9999 là dấu hiệu đo lỗi và thay bằng NaN trong bản dữ liệu của mình. Không nói tới file benchmark hay thứ hạng."
+    },
+    {
+     "c": "Seeking SOTA, 2026",
+     "u": "https://arxiv.org/abs/2603.15506",
+     "r": "Soi từng bộ benchmark nhưng tả Weather nhầm sang bộ khí hậu Mỹ 1,600 điểm. Không nhắc -9999."
+    },
+    {
+     "c": "There are no Champions in Long-Term Time Series Forecasting, 2025",
+     "u": "https://arxiv.org/abs/2502.14045",
+     "r": "Dùng Weather làm ví dụ về dò tham số. Không nhắc giá trị lỗi."
+    },
+    {
+     "c": "OpenML weather (kiểu Jena) 46220",
+     "u": "https://api.openml.org/d/46220",
+     "r": "Đã ghi -9999 là giá trị lỗi và thay bằng NaN (đọc qua tóm tắt WebSearch); không đo hậu quả lên xếp hạng."
+    },
+    {
+     "c": "iTransformer: Inverted Transformers Are Effective for Time Series Forecasting (2024)",
+     "u": "https://doi.org/10.48550/arxiv.2310.06625",
+     "r": "Bài được trích nhiều có báo điểm trên Weather."
+    }
+   ]
+  },
+  {
+   "id": "FW-10",
+   "rank": 9,
+   "title": "Thang điểm luỹ tiến của câu đúng/sai thi THPT 2025 đo năng lực kém thang chia đều bao nhiêu?",
+   "field": "Vietnamese NLP",
+   "verdict": "maybe",
+   "deep": 0,
+   "weeks": 4,
+   "skills": [
+    "math"
+   ],
+   "question": "Mỗi câu có 4 ý; đúng 1, 2, 3, 4 ý được 0.1, 0.25, 0.5, 1 điểm. So với cho đều 0.25 mỗi ý, thang này mất bao nhiêu độ chính xác? Có trường hợp nào nó đo tốt hơn không: ý khó dễ khác nhau, đoán mò, các ý dính nhau?",
+   "why": "Cách tính điểm này áp dụng cho mọi thí sinh, mà chưa thấy ai công bố nó đo chính xác tới đâu. Phần lớn câu trả lời chứng minh được trên giấy, không cần dữ liệu thí sinh.",
+   "gap": "Đo lường giáo dục đã so nhiều cách chấm. Riêng thang của Bộ thì chưa thấy bài nào đo độ tin cậy.",
+   "risk": "Hai bài 2017 và 2018 đã so các cách chấm câu đúng/sai nhiều ý; phải đọc kỹ trước khi nói là mới. Không có dữ liệu thí sinh thật thì chỉ nói được trong giả định. Thang này có thể nhằm chống đoán mò chứ không nhằm đo chính xác.",
+   "ev": "Nếu bốn ý độc lập và khó như nhau, thang luỹ tiến giữ lại 88.6–98.2% độ chính xác của thang đều, tức như bỏ bớt 2–11% số câu. Mất nhiều nhất khi thí sinh đúng khoảng nửa số ý. Mô phỏng 4 tình huống, thang luỹ tiến kém ở cả bốn.",
+   "reviews": {
+    "math": {
+     "s": 4,
+     "t": "Câu hỏi này trả lời được bằng chứng minh. Nếu bốn ý độc lập và khó như nhau, thang lồi luôn kém thang đều: mất 2–11% độ chính xác, như bỏ bớt chừng ấy câu hỏi. Nặng nhất khi thí sinh đúng khoảng nửa số ý."
+    }
+   },
+   "revised": 1,
+   "data": [
+    {
+     "n": "Vietnamese-Entrance-Exam",
+     "u": "https://huggingface.co/datasets/Intelligent-Internet/Vietnamese-Entrance-Exam",
+     "s": "54.2 MB",
+     "l": "không ghi trên thẻ"
+    }
+   ],
+   "near": [
+    {
+     "c": "Measuring the Partial-Credit Gap (2026)",
+     "u": "https://arxiv.org/abs/2608.18336",
+     "r": "Bài nguồn: chấm mô hình bằng thang lồi, 632 câu"
+    },
+    {
+     "c": "Influence of Different Scoring Algorithms for Multiple True-False Items (2018)",
+     "u": "https://openalex.org/W2904347704",
+     "r": "So các cách chấm câu đúng/sai nhiều ý"
+    }
+   ]
+  },
+  {
+   "id": "FW-15",
+   "rank": 10,
+   "title": "Chỉ số cảnh báo κ của Double ML trông đẹp có phải chỉ vì có nhiều người đối chứng?",
+   "field": "Statistics and causality",
+   "verdict": "rework",
+   "deep": 2,
+   "weeks": 5,
+   "skills": [
+    "math"
+   ],
+   "question": "Double ML dùng học máy để ước lượng tác động của một chính sách; κ là chỉ số báo ước lượng có mong manh không. Giữ nguyên mức giống nhau giữa hai nhóm, chỉ tăng số người đối chứng: κ có tự tiến về mức an toàn không? Chuẩn hoá thế nào để hết bị đánh lừa?",
+   "why": "Nhóm đối chứng lấy từ khảo sát lớn thường đông gấp nhiều lần nhóm được hỗ trợ. Nếu κ đẹp lên chỉ vì đông người, người dùng sẽ yên tâm nhầm.",
+   "gap": "Bài đề xuất κ giả định tỉ lệ can thiệp không quá nhỏ, nên không xét trường hợp này. Bài ấy có thử trên LaLonde nhưng không tách mức giống nhau giữa hai nhóm khỏi tỉ lệ can thiệp.",
+   "risk": "κ đo độ rung của ước lượng, không đo độ lệch; so nó với sai số thật là so nhầm. Khi rút bớt nhóm đối chứng, sai số cũng tăng, nên không được viết κ vô dụng. Mệnh đề ngắn, cần thêm phần mô phỏng để đủ một bài.",
+   "first": [
+    "Viết chứng minh đầy đủ và điều kiện",
+    "Mô phỏng dữ liệu biết trước đáp án, đổi riêng tỉ lệ can thiệp rồi đổi riêng mức giống nhau",
+    "So κ thường, κ chuẩn hoá và chỉ số chồng lấn đơn giản"
+   ],
+   "ev": "Khi tỉ lệ người được can thiệp nhỏ dần, κ tiến về 1 dù hai nhóm khác nhau y như cũ; kiểm bằng tính số thấy khớp. Trên dữ liệu việc làm LaLonde, rút bớt ngẫu nhiên nhóm đối chứng làm κ tăng từ 1.15 lên 3.9.",
+   "stop": "Nếu bản chuẩn hoá không báo đúng hơn chỉ số chồng lấn đơn giản thì bỏ.",
+   "reviews": {
+    "critic": {
+     "s": 2,
+     "t": "κ đo ước lượng có rung hay không, còn sai số ở LaLonde nhiều khả năng do thiếu biến. Lấy cái này chấm cái kia là chấm nhầm việc. Tác giả bài gốc sẽ trả lời bằng đúng một câu."
+    },
+    "math": {
+     "s": 4,
+     "t": "Có một mệnh đề đáng viết: nhóm chứng càng lớn thì κ càng về 1 dù mức chồng lấn không đổi, nên κ trông đẹp chỉ vì có nhiều người đối chứng. Trên LaLonde, rút bớt nhóm chứng ngẫu nhiên làm κ tăng từ 1.15 lên 3.9. Bài gốc giả định loại đúng trường hợp này."
+    },
+    "ios": {
+     "s": 1,
+     "t": "Hồi quy nhân quả trên dữ liệu việc làm LaLonde. Không dùng tới iOS."
+    },
+    "overlap": {
+     "s": 3,
+     "t": "Bài đề xuất κ đã tự thử trên LaLonde, gồm cả nhóm so sánh khó, và nói κ lớn thì ước lượng tản ra. Chưa thấy ai đo κ có đi cùng sai số thật qua nhiều nhóm so sánh. Góc còn lại nhỏ vì chỉ có một thí nghiệm gốc."
+    }
+   },
+   "revised": 1,
+   "data": [
+    {
+     "n": "NSW (Dehejia–Wahba)",
+     "u": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/causaldata/nsw_mixtape.csv",
+     "s": "29 KB"
+    },
+    {
+     "n": "CPS so sánh",
+     "u": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/causaldata/cps_mixtape.csv",
+     "s": "1.1 MB"
+    }
+   ],
+   "near": [
+    {
+     "c": "Ill-Conditioned Orthogonal Scores in Double Machine Learning, 2025",
+     "u": "https://arxiv.org/abs/2512.07083",
+     "r": "Định nghĩa κ, mô phỏng và ví dụ LaLonde. Không so κ với sai số thật qua nhiều nhóm."
+    },
+    {
+     "c": "When Sample-Splitting Choices Matter in TMLE and AIPW, 2026",
+     "u": "https://arxiv.org/abs/2610.16192",
+     "r": "So nhiều cách ước lượng trên CPS và PSID khi chồng lấn kém. Không dùng κ."
+    },
+    {
+     "c": "Comparing Experimental and Nonexperimental Methods, 2025",
+     "u": "https://doi.org/10.1257/jep.20251440",
+     "r": "Tổng kết bốn mươi năm LaLonde, nhấn vào chồng lấn. Không xét κ."
+    }
+   ]
+  },
+  {
+   "id": "ST-01",
+   "rank": 11,
+   "title": "Cuộc thi dự báo điện gió và mặt trời HEFTCom 2024: 91 ngày thi có đủ để xếp hạng 26 đội?",
+   "field": "Energy",
+   "verdict": "go",
+   "deep": 2,
+   "weeks": 4,
+   "skills": [
+    "math"
+   ],
+   "question": "Điểm của các đội dao động theo ngày và các ngày liền nhau thì giống nhau. Lấy mẫu lại theo tuần, mỗi đội thật ra có thể đứng từ hạng mấy đến hạng mấy? Cần thi bao nhiêu ngày để tách được đội 1 với đội 2?",
+   "why": "Trả lời được câu ban tổ chức cuộc thi nào cũng cần: thi bao lâu thì đủ. Đi kèm một công thức ngắn dùng lại được cho cuộc thi khác.",
+   "gap": "Bản đọc được của bài tổng kết không có khoảng tin cậy hay phép kiểm nào cho thứ hạng, chỉ nhận xét thứ hạng ít đổi. Không thấy bài nào khác làm.",
+   "risk": "Chỉ một cuộc thi nên bài mỏng; mạnh hơn khi đứng chung với các cuộc thi khác. Độ dao động ước lượng từ 13 tuần còn thô. Có ngày bị điền thay. Dữ liệu không ghi giấy phép, phải hỏi trước khi phát lại.",
+   "first": [
+    "Đọc bản in chính thức của bài tổng kết",
+    "Tách riêng những ngày bị điền thay, tính lại thứ hạng khi bỏ chúng",
+    "Tính số ngày cần thi kèm khoảng tin cậy"
+   ],
+   "ev": "Đội đầu giữ hạng nhất khoảng 77% số lần lấy mẫu lại. Hiệu điểm đội 1 và đội 2 trung bình 1.06 mỗi ngày, sai số chuẩn 1.27. Muốn chắc 80% là tách được hai đội này thì cần khoảng 1,000 ngày; đội 2 và đội 3 cần khoảng 300 ngày. Cuộc thi chỉ có 91 ngày.",
+   "stop": "Nếu bản in chính thức đã có khoảng tin cậy cho thứ hạng thì bỏ.",
+   "reviews": {
+    "critic": {
+     "s": 3,
+     "t": "Trả lời rõ một câu ban tổ chức chưa hỏi, và giới dự báo năng lượng sẽ đọc. Nhưng chỉ có một cuộc thi, đội đầu vẫn giữ hạng nhất 77% số lần, nên kết luận hiền. Dữ liệu chưa ghi giấy phép."
+    },
+    "math": {
+     "s": 4,
+     "t": "Câu 'cần bao nhiêu ngày' trả lời được và đáng nhớ: đội 1 hơn đội 2 có z = 0.84, muốn tách chắc cần khoảng 1,000 ngày thi thay vì 91. Đơn vị là tuần, và ghép cặp theo ngày nên khử được phần ngày khó."
+    },
+    "ios": {
+     "s": 1,
+     "t": "Lấy mẫu lại điểm của 26 đội từ một file CSV. Thuần thống kê."
+    },
+    "overlap": {
+     "s": 5,
+     "t": "Bài tổng kết của ban tổ chức không có bootstrap, kiểm định hay khoảng tin cậy cho thứ hạng, chỉ nhận xét hạng ít khi lệch quá hai bậc. Không thấy ai khác làm. Câu hỏi còn trống và dữ liệu do chính họ công bố."
+    }
+   },
+   "revised": 1,
+   "data": [
+    {
+     "n": "HEFTCom 2024: pinball.csv, forecasts.csv, overall_leaderboard.csv",
+     "u": "https://zenodo.org/api/records/24690901",
+     "s": "18.5 MB + 132 MB + 1.6 KB"
+    }
+   ],
+   "near": [
+    {
+     "c": "The Hybrid Renewable Energy Forecasting and Trading Competition 2024, 2025",
+     "u": "https://arxiv.org/abs/2507.01579",
+     "r": "Mô tả cuộc thi, bảng điểm, diễn biến hạng theo ngày. Không có khoảng tin cậy cho hạng."
+    },
+    {
+     "c": "A Hybrid Strategy for Aggregated Probabilistic Forecasting and Energy Trading in HEFTCom2024, 2025",
+     "u": "https://arxiv.org/abs/2505.10367",
+     "r": "Phương pháp của một đội, không soi bảng xếp hạng."
+    },
+    {
+     "c": "Bài đội thắng: stacked CatBoost (2026)",
+     "u": "https://doi.org/10.1016/j.ijforecast.2026.02.005",
+     "r": "Mô tả phương pháp, không soi bảng xếp hạng (theo tóm tắt)."
+    },
+    {
+     "c": "A hybrid strategy for probabilistic forecasting and trading (HEFTCom2024)",
+     "u": "https://doi.org/10.1016/j.ijforecast.2025.11.008",
+     "r": "Bài của một đội, mô tả phương pháp chứ không soi bảng xếp hạng."
+    }
+   ]
+  },
+  {
+   "id": "NEW-10",
+   "rank": 12,
+   "title": "Giao diện SwiftUI và Flutter do AI viết có vỡ khi người dùng tăng cỡ chữ không?",
+   "field": "Mobile and on-device",
+   "verdict": "maybe",
+   "deep": 2,
+   "weeks": 6,
+   "skills": [
+    "mobile"
+   ],
+   "question": "Cho 4 mô hình viết cùng 60 màn hình bằng SwiftUI và Flutter, vẽ mỗi màn ở nhiều cỡ chữ. Bao nhiêu màn ổn ở cỡ mặc định nhưng cắt chữ, đè chữ ở cỡ lớn? Tỉ lệ ấy cao hơn hay thấp hơn app mã mở do người viết? Thêm một câu nhắc có sửa được không?",
+   "why": "Giao diện do AI viết thường chỉ được xem ở cỡ chữ mặc định. Nếu lỗi chỉ lộ ở cỡ lớn thì bộ chấm phải vẽ thêm cỡ chữ, còn người làm app phải thêm một dòng vào câu nhắc.",
+   "gap": "Chưa thấy ai ghép hai mảnh ấy: đo giao diện do AI viết ở nhiều cỡ chữ. Cũng chưa thấy ai làm với SwiftUI hay Flutter.",
+   "risk": "Không so với app do người viết thì tỉ lệ vỡ không nói lên điều gì. Phép kiểm có sẵn của Apple hay báo nhầm, phải chấm tay khoảng 200 ảnh. Mã không biên dịch được làm mất mẫu, và mất nhiều hơn ở mô hình yếu. Vài mô hình phải trả tiền để gọi.",
+   "first": [
+    "Cho 2 mô hình viết 10 màn, vẽ ở 3 cỡ chữ, đếm màn vỡ",
+    "Làm y hệt với 10 màn lấy từ app mã mở",
+    "Chạy performAccessibilityAudit (phép kiểm trợ năng của Apple) và chấm tay để đo mức báo nhầm"
+   ],
+   "ev": "Chưa có số đo. Hai mảnh riêng đã có người làm: một bài 2026 đếm 702 lỗi trợ năng trong giao diện Android do AI viết, và công cụ AccessiText dò lỗi khi tăng cỡ chữ ở app Android thật.",
+   "stop": "Nếu màn do AI viết và do người viết vỡ ngang nhau, hoặc dưới 1 trên 10 màn vỡ, thì bỏ.",
+   "reviews": {
+    "critic": {
+     "s": 4,
+     "t": "Kết quả đổi được cách làm: bộ chấm giao diện phải vẽ thêm cỡ chữ lớn, dev phải thêm một dòng vào câu nhắc. Còn thiếu mốc người viết. App do người viết cũng vỡ ở cỡ lớn thì chưa kết luận được gì về LLM."
+    },
+    "math": {
+     "s": 3,
+     "t": "Cùng màn hình ở nhiều cỡ chữ là so cặp, 100 màn hình đủ thấy chênh 15–20 điểm phần trăm. Lực thật giảm theo tỉ lệ mã biên dịch được, và phần mất ấy không ngẫu nhiên: mô hình yếu chỉ còn lại màn dễ."
+    },
+    "ios": {
+     "s": 4,
+     "t": "Phần dựng và vẽ hàng trăm màn SwiftUI là việc người không làm iOS khó tự xoay. Không cần iPhone thật: Simulator đủ. Từ iOS 17, XCTest có sẵn phép kiểm chữ bị cắt và cỡ chữ động nên đỡ phải tự viết, nhưng nó hay báo nhầm."
+    },
+    "overlap": {
+     "s": 3,
+     "t": "Hai mảnh đã có người làm riêng: đo trợ năng của giao diện Android do LLM viết, và dò lỗi khi người dùng tăng cỡ chữ ở app thật. Chưa thấy ai ghép hai mảnh, cũng chưa thấy ai làm với SwiftUI và Flutter."
+    }
+   },
+   "revised": 1,
+   "data": [
+    {
+     "n": "RICO-Screen2Words (mô tả màn hình làm đề bài)",
+     "u": "https://huggingface.co/datasets/rootsautomation/RICO-Screen2Words",
+     "s": "14 file parquet, 120–245 MB mỗi file; chỉ cần cột mô tả",
+     "l": "CC-BY-4.0"
+    }
+   ],
+   "near": [
+    {
+     "c": "AccessiText: automated detection of text accessibility issues in Android apps, 2022",
+     "u": "https://doi.org/10.1145/3540250.3549118",
+     "r": "Tự động tăng cỡ chữ rồi dò năm loại lỗi trong app Android thật. Không xét mã do LLM viết, không có iOS hay Flutter."
+    },
+    {
+     "c": "Designing for all? Accessibility of native android interfaces from large language models, 2026",
+     "u": "https://doi.org/10.1007/s10209-026-01373-0",
+     "r": "702 lỗi trợ năng trong giao diện Android do LLM viết; nhắc thêm về trợ năng có khi tệ hơn. Tóm tắt không nói tới cỡ chữ."
+    },
+    {
+     "c": "An Empirical Evaluation of RAG for Accessibility-Aware Android Code Generation, 2026",
+     "u": "https://doi.org/10.1145/3795077.3795113",
+     "r": "240 màn Compose của hai LLM, chấm bằng Google Accessibility Scanner. Tóm tắt không nói tới cỡ chữ lớn."
+    },
+    {
+     "c": "UICoder: Finetuning LLMs to Generate User Interface Code through Automated Feedback, 2024",
+     "u": "https://arxiv.org/abs/2406.07739",
+     "r": "Sinh mã giao diện, dùng trình biên dịch và mô hình ảnh để lọc. Tóm tắt không nói tới cỡ chữ."
+    },
+    {
+     "c": "Bridging Design and Development with Automated Declarative UI Code Generation, 2024",
+     "u": "https://arxiv.org/abs/2409.11667",
+     "r": "Sinh mã React Native từ thiết kế, đo tỉ lệ biên dịch và độ giống ảnh."
+    }
+   ]
+  },
+  {
+   "id": "NEW-01",
+   "rank": 13,
    "title": "Con số \"độ phủ 90%\" sau nhiều lần chia ngẫu nhiên nói gì về dữ liệu, hay chỉ cho biết code chạy đúng?",
    "field": "Statistics and causality",
    "verdict": "maybe",
@@ -719,312 +1067,117 @@
    ]
   },
   {
-   "id": "ST-01",
-   "rank": 9,
-   "title": "Cuộc thi dự báo điện gió và mặt trời HEFTCom 2024: 91 ngày thi có đủ để xếp hạng 26 đội?",
-   "field": "Energy",
-   "verdict": "go",
+   "id": "NEW-08",
+   "rank": 14,
+   "title": "Tự sửa lỗi ngôn ngữ của máy đọc chữ trên iPhone giúp hay hại tên riêng tiếng Việt?",
+   "field": "Mobile and on-device",
+   "verdict": "maybe",
    "deep": 2,
+   "weeks": 5,
+   "skills": [
+    "mobile"
+   ],
+   "question": "Trên cùng ảnh chữ tiếng Việt, bật và tắt bước tự sửa ngôn ngữ của Apple Vision làm lỗi dấu đổi thế nào ở ba nhóm: câu thường, tên người và địa danh, chuỗi có số? Một bộ đọc chữ khác có cùng tật không? Đưa trước danh sách tên có cứu được không?",
+   "why": "Đây là một cờ mà app quét giấy tờ, hoá đơn nào cũng phải chọn. Sửa sai một dấu trong tên người là lỗi nặng mà người dùng khó thấy, vì chữ sửa ra vẫn là chữ có nghĩa.",
+   "gap": "Hai truy vấn arXiv, một OpenAlex, một web: không thấy đánh giá Vision OCR trên tiếng Việt, cũng không thấy ai đo tác hại của bước sửa ngôn ngữ lên tên riêng.",
+   "risk": "Chưa có số đo nào trên máy thật. Nếu bật hay tắt mà chữ ra y hệt thì đề tài hết, kiểm được trong một buổi. Kết quả gắn với một bản iOS, nên phải so thêm một bộ đọc chữ khác, ví dụ Tesseract hay ML Kit.",
+   "ev": "Tài liệu Apple nói rõ tiếng Trung không hỗ trợ sửa ngôn ngữ; đoạn đọc được không nói gì về tiếng Việt. Đo trên 347 câu FLEURS: 84.2% số tiếng có dấu, nên sai dấu là lỗi có rất nhiều chỗ để xảy ra. Chưa có số đo trên iPhone; phải làm ở tuần đầu.",
+   "reviews": {
+    "critic": {
+     "s": 2,
+     "t": "Đây là đo một cờ của một thư viện đóng trên một bản iOS. Apple cập nhật là kết quả hết hạn. Có ích cho bài viết kỹ thuật, chưa đủ cho paper, và chưa có con số nào trên máy thật."
+    },
+    "math": {
+     "s": 3,
+     "t": "Bật và tắt một cờ trên cùng ảnh là so cặp, thiết kế sạch, vài trăm tên riêng là đủ lực. Đơn vị phải là từ khác nhau, không phải ảnh, vì một tên vẽ nhiều phông vẫn chỉ là một tên. Không có phần toán đáng kể."
+    },
+    "ios": {
+     "s": 4,
+     "t": "Vision chỉ chạy trên máy Apple nên ít người đo được. Nhưng người có Mac gọi Vision từ Python cũng làm được gần hết, không cần app iPhone. Phải chắc hai điều trong ngày đầu: máy có nhận tiếng Việt, và cờ sửa ngôn ngữ có thật sự đổi kết quả với tiếng Việt."
+    },
+    "overlap": {
+     "s": 4,
+     "t": "Không thấy bài nào đo Vision OCR trên tiếng Việt, cũng không thấy ai đo cờ tự sửa ngôn ngữ làm hỏng tên riêng. Diễn đàn Apple chỉ có một lời kể lẻ về chữ Đức mất dấu khi bật cờ. Góc trống, nhưng kết quả gắn với một bản iOS."
+    }
+   },
+   "revised": 1,
+   "with": [
+    "SV-18"
+   ],
+   "data": [
+    {
+     "n": "FLEURS vi_vn",
+     "u": "https://huggingface.co/datasets/google/fleurs",
+     "s": "file chữ 4,212 dòng; 347 câu test không trùng train; có âm thanh",
+     "l": "CC-BY-4.0"
+    },
+    {
+     "n": "VinText (bộ nạp SEACrowd)",
+     "u": "https://huggingface.co/datasets/SEACrowd/vintext",
+     "s": "chưa tải ảnh",
+     "l": "AGPL-3.0 cho bộ nạp; giấy phép ảnh chưa kiểm"
+    }
+   ],
+   "near": [
+    {
+     "c": "Reference-Based Post-OCR Processing with LLM for Precise Diacritic Text, 2024",
+     "u": "https://arxiv.org/abs/2410.13305",
+     "r": "Sửa OCR sách cổ tiếng Việt bằng LLM trên máy chủ. Không xét Vision, không đo hại lên tên riêng."
+    },
+    {
+     "c": "Equal CER, Unequal Damage, 2026",
+     "u": "https://arxiv.org/abs/2610.20461",
+     "r": "Có ví dụ lỗi dấu làm đổi tên người Việt và cách tính lỗi nặng nhẹ. Không xét cờ sửa ngôn ngữ."
+    },
+    {
+     "c": "Apple Developer Forums 121048",
+     "u": "https://developer.apple.com/forums/thread/121048",
+     "r": "Lời kể: chữ Đức có dấu chỉ nhận đúng khi tắt sửa ngôn ngữ và dùng chế độ nhanh. Không có số đo."
+    }
+   ]
+  },
+  {
+   "id": "ND-09",
+   "rank": 15,
+   "title": "Bao nhiêu cặp hàng \"hay mua cùng\" chỉ là hệ quả của giỏ to và khách quen?",
+   "field": "Retail",
+   "verdict": "maybe",
+   "deep": 0,
    "weeks": 4,
    "skills": [
     "math"
    ],
-   "question": "Điểm của các đội dao động theo ngày và các ngày liền nhau thì giống nhau. Lấy mẫu lại theo tuần, mỗi đội thật ra có thể đứng từ hạng mấy đến hạng mấy? Cần thi bao nhiêu ngày để tách được đội 1 với đội 2?",
-   "why": "Trả lời được câu ban tổ chức cuộc thi nào cũng cần: thi bao lâu thì đủ. Đi kèm một công thức ngắn dùng lại được cho cuộc thi khác.",
-   "gap": "Bản đọc được của bài tổng kết không có khoảng tin cậy hay phép kiểm nào cho thứ hạng, chỉ nhận xét thứ hạng ít đổi. Không thấy bài nào khác làm.",
-   "risk": "Chỉ một cuộc thi nên bài mỏng; mạnh hơn khi đứng chung với các cuộc thi khác. Độ dao động ước lượng từ 13 tuần còn thô. Có ngày bị điền thay. Dữ liệu không ghi giấy phép, phải hỏi trước khi phát lại.",
-   "first": [
-    "Đọc bản in chính thức của bài tổng kết",
-    "Tách riêng những ngày bị điền thay, tính lại thứ hạng khi bỏ chúng",
-    "Tính số ngày cần thi kèm khoảng tin cậy"
-   ],
-   "ev": "Đội đầu giữ hạng nhất khoảng 77% số lần lấy mẫu lại. Hiệu điểm đội 1 và đội 2 trung bình 1.06 mỗi ngày, sai số chuẩn 1.27. Muốn chắc 80% là tách được hai đội này thì cần khoảng 1,000 ngày; đội 2 và đội 3 cần khoảng 300 ngày. Cuộc thi chỉ có 91 ngày.",
-   "stop": "Nếu bản in chính thức đã có khoảng tin cậy cho thứ hạng thì bỏ.",
+   "question": "Lift là tỉ lệ mua cùng chia cho mức mua ngẫu nhiên, thường lấy 1 làm mốc. Khi giỏ to nhỏ khác nhau, mốc đúng là bao nhiêu? Sau khi trừ phần do cỡ giỏ rồi phần do thói quen từng khách, còn bao nhiêu cặp hàng đáng tin?",
+   "why": "Trên 150,000 giỏ, 59% cặp hàng trông như 'hay mua cùng', nhưng chỉnh theo cỡ giỏ thì còn 7%: ai đang làm gợi ý mua kèm cho cửa hàng đều cần biết con số này.",
+   "gap": "Cách xáo dữ liệu giữ nguyên cỡ giỏ đã có từ 2006, và một bài 2007 đã chỉ ra lift lọc nhiễu kém. Phần có thể còn trống là công thức mốc cho lift và phần do khách quen, nhờ dữ liệu có mã khách.",
+   "risk": "Chỗ trống chưa tra kỹ, mà đây là mảng cũ nên dễ trùng. Dữ liệu chỉ có 46 nhóm hàng và một giỏ là một khách trong một ngày, nên không nói được về từng món. Máy chủ dữ liệu có lúc không trả lời.",
+   "ev": "Có công thức cho mốc đúng: khách chọn hàng độc lập mà lift vẫn khác 1, tuỳ cỡ giỏ. Mô phỏng 150,000 giỏ cho 0.77, 1.38, 1.62; công thức cho 0.77, 1.36, 1.57. Trên 150,000 giỏ thật, 59% trong 267 cặp phổ biến có lift trên 1.2, chỉnh theo cỡ giỏ thì còn 7%.",
    "reviews": {
-    "critic": {
-     "s": 3,
-     "t": "Trả lời rõ một câu ban tổ chức chưa hỏi, và giới dự báo năng lượng sẽ đọc. Nhưng chỉ có một cuộc thi, đội đầu vẫn giữ hạng nhất 77% số lần, nên kết luận hiền. Dữ liệu chưa ghi giấy phép."
-    },
     "math": {
      "s": 4,
-     "t": "Câu 'cần bao nhiêu ngày' trả lời được và đáng nhớ: đội 1 hơn đội 2 có z = 0.84, muốn tách chắc cần khoảng 1,000 ngày thi thay vì 91. Đơn vị là tuần, và ghép cặp theo ngày nên khử được phần ngày khó."
-    },
-    "ios": {
-     "s": 1,
-     "t": "Lấy mẫu lại điểm của 26 đội từ một file CSV. Thuần thống kê."
-    },
-    "overlap": {
-     "s": 5,
-     "t": "Bài tổng kết của ban tổ chức không có bootstrap, kiểm định hay khoảng tin cậy cho thứ hạng, chỉ nhận xét hạng ít khi lệch quá hai bậc. Không thấy ai khác làm. Câu hỏi còn trống và dữ liệu do chính họ công bố."
+     "t": "Có công thức gọn cho ý chính: khi khách chọn hàng độc lập, lift vẫn lớn hơn 1 chỉ vì giỏ to nhỏ khác nhau, và mức thừa tính được từ trung bình và phương sai cỡ giỏ. Dữ liệu lớn nên dư lực; đơn vị độc lập là khách."
     }
    },
    "revised": 1,
    "data": [
     {
-     "n": "HEFTCom 2024: pinball.csv, forecasts.csv, overall_leaderboard.csv",
-     "u": "https://zenodo.org/api/records/24690901",
-     "s": "18.5 MB + 132 MB + 1.6 KB"
+     "n": "ARHyMST anonymized retail transaction dataset",
+     "u": "https://zenodo.org/records/20788609",
+     "s": "71.4 MB nén",
+     "l": "CC BY 4.0"
     }
    ],
    "near": [
     {
-     "c": "The Hybrid Renewable Energy Forecasting and Trading Competition 2024, 2025",
-     "u": "https://arxiv.org/abs/2507.01579",
-     "r": "Mô tả cuộc thi, bảng điểm, diễn biến hạng theo ngày. Không có khoảng tin cậy cho hạng."
-    },
-    {
-     "c": "A Hybrid Strategy for Aggregated Probabilistic Forecasting and Energy Trading in HEFTCom2024, 2025",
-     "u": "https://arxiv.org/abs/2505.10367",
-     "r": "Phương pháp của một đội, không soi bảng xếp hạng."
-    },
-    {
-     "c": "Bài đội thắng: stacked CatBoost (2026)",
-     "u": "https://doi.org/10.1016/j.ijforecast.2026.02.005",
-     "r": "Mô tả phương pháp, không soi bảng xếp hạng (theo tóm tắt)."
-    },
-    {
-     "c": "A hybrid strategy for probabilistic forecasting and trading (HEFTCom2024)",
-     "u": "https://doi.org/10.1016/j.ijforecast.2025.11.008",
-     "r": "Bài của một đội, mô tả phương pháp chứ không soi bảng xếp hạng."
-    }
-   ]
-  },
-  {
-   "id": "NEW-12",
-   "rank": 10,
-   "title": "Gõ tiếng Việt không dấu, chỉ thêm dấu ở chữ máy không chắc: đỡ được bao nhiêu phím so với Telex?",
-   "field": "Vietnamese NLP",
-   "verdict": "rework",
-   "deep": 2,
-   "weeks": 6,
-   "skills": [
-    "math",
-    "mobile"
-   ],
-   "question": "Máy đoán dấu cho từng tiếng kèm độ chắc. Chỉ gõ dấu khi máy không chắc thì tốn bao nhiêu phím, so với gõ Telex đủ dấu và so với để máy tự thêm hết? Độ chắc sai lệch tới đâu thì mất lợi? Mô hình nào đủ nhỏ để chạy trong bàn phím iPhone?",
-   "why": "Các bài thêm dấu tiếng Việt chỉ báo độ chính xác. Câu hỏi thật của người làm bàn phím là lúc nào nên tin máy, lúc nào nên hỏi người gõ.",
-   "gap": "Bài năm 2019 đã tính tốc độ gõ theo độ đúng của bộ tự sửa lỗi, nhưng không xét dấu. Chưa thấy ai tính cho tiếng Việt hay xét cách chỉ gõ dấu ở chữ máy không chắc.",
-   "risk": "Số phím không phải thời gian gõ: không đo người thật thì không được nói nhanh hay chậm. Công liếc lại từng chữ chưa nằm trong công thức. Giới hạn bộ nhớ của bàn phím iPhone không có số chính thức, phải tự đo.",
-   "first": [
-    "Thêm công soát lại vào công thức, tính lại ba cách gõ",
-    "Đo độ chắc của mô hình có khớp tỉ lệ đúng thật không",
-    "Làm bàn phím iPhone tối giản, nạp 4 cỡ mô hình, xem cỡ nào bị hệ thống tắt"
-   ],
-   "ev": "Trên câu tiếng Việt của bộ FLEURS, Telex tốn thêm 1.30 phím mỗi tiếng. Máy tự thêm dấu hết, mỗi lần sửa tốn 4 phím, thì tốn 0.76. Chỉ gõ dấu ở chữ máy không chắc thì còn 0.50, dù mô hình đếm cặp từ rất đơn giản, chỉ đúng 81%.",
-   "stop": "Nếu thêm công soát lại mà cách chọn lọc không còn ít phím hơn Telex thì bỏ.",
-   "reviews": {
-    "critic": {
-     "s": 2,
-     "t": "Công thức hoà vốn đẹp, nhưng nói chuyện 'nhanh hơn' mà không có người gõ thật thì phản biện ngành tương tác sẽ loại. Đếm phím bỏ qua thời gian đọc lại để tìm lỗi, phần tốn nhất khi máy thêm dấu sai."
-    },
-    "math": {
-     "s": 3,
-     "t": "Công thức 1 − e/c đúng nhưng là một dòng, và c = 4–8 phím không hợp với Telex: dấu gõ được ở cuối tiếng, nên sửa trước khi bấm cách chỉ tốn đúng số phím dấu. Cái giá thật là công liếc lại từng tiếng."
-    },
-    "ios": {
-     "s": 3,
-     "t": "Công thức hoà vốn không cần iOS. Phần khó chép là bàn phím thật: phần mở rộng bàn phím bị giới hạn bộ nhớ, Apple không công bố mức, các nguồn nói từ 30 đến 48 MB. Hồ sơ nói sẽ đo nhưng chưa đưa phép đo này vào câu hỏi."
-    },
-    "overlap": {
-     "s": 3,
-     "t": "Ý phải đúng bao nhiêu thì mới gõ nhanh hơn đã có mô hình máy tính cho bàn phím tự sửa lỗi từ 2019. Riêng tiếng Việt, Telex và bước thêm dấu thì chưa thấy ai tính. Góc còn lại hẹp nhưng rõ."
-    }
-   },
-   "revised": 1,
-   "data": [
-    {
-     "n": "FLEURS vi_vn",
-     "u": "https://huggingface.co/datasets/google/fleurs",
-     "s": "file chữ 4,212 dòng; 347 câu test không trùng train; có âm thanh",
-     "l": "CC-BY-4.0"
-    },
-    {
-     "n": "VIVOS (file lời)",
-     "u": "https://huggingface.co/datasets/AILAB-VNUHCM/vivos",
-     "s": "hai file lời khoảng 365 KB",
-     "l": "CC-BY-NC-SA-4.0"
-    }
-   ],
-   "near": [
-    {
-     "c": "The Limits of Expert Text Entry Speed on Mobile Keyboards with Autocorrect, 2019",
-     "u": "https://doi.org/10.1145/3338286.3340126",
-     "r": "Mô hình tính tốc độ gõ theo độ đúng của bộ tự sửa lỗi. Không xét dấu, không có tiếng Việt."
-    },
-    {
-     "c": "Efficient Convolutional Neural Networks for Diacritic Restoration, 2019",
-     "u": "https://arxiv.org/abs/1912.06900",
-     "r": "Mạng nhẹ thêm dấu nhiều ngôn ngữ, chỉ báo độ đúng."
-    },
-    {
-     "c": "Dokey: A Vietnamese Input Method That Rebuilds the Whole Word on Every Keystroke, 2026",
-     "u": "https://doi.org/10.5281/zenodo.23888334",
-     "r": "Bộ gõ tiếng Việt dựng lại cả từ sau mỗi phím. Theo đoạn trích có số phím phải sửa; không tính ngưỡng hoà vốn."
-    },
-    {
-     "c": "On the Use of Machine Translation-Based Approaches for Vietnamese Diacritic Restoration, 2017",
-     "u": "https://arxiv.org/abs/1709.07104",
-     "r": "Thêm dấu bằng dịch máy, chỉ đo độ chính xác."
-    }
-   ]
-  },
-  {
-   "id": "NEW-09",
-   "rank": 11,
-   "title": "App chạy AI trên iPhone có tách chữ tiếng Việt giống hệt bản gốc không, và lỗi ấy hại bao nhiêu?",
-   "field": "Mobile and on-device",
-   "verdict": "rework",
-   "deep": 2,
-   "weeks": 5,
-   "skills": [
-    "mobile"
-   ],
-   "question": "Mô hình ngôn ngữ đọc chữ theo mẩu nhỏ gọi là token. So cách tách token của swift-transformers và llama.cpp với bản Python gốc, qua nhiều phiên bản. Lỗi nào chạm tới tiếng Việt, tồn tại bao lâu, làm điểm bài tập giảm bao nhiêu?",
-   "why": "Tách sai token thì app không báo lỗi, chỉ trả lời kém hơn hoặc chạy chậm hơn. Người làm app dễ đổ cho việc nén mô hình.",
-   "gap": "Có bài 2026 nói các phần mềm chạy mô hình tách token khác nhau, nhìn từ phía bảo mật. Có bài đo tác hại khi dấu lưu không thống nhất. Chưa thấy ai so các thư viện trên điện thoại với bản gốc cho tiếng Việt.",
-   "risk": "Lỗi nặng nhất đã được sửa ở bản mới, nên bài dễ bị coi là báo cáo lỗi phần mềm. Chỉ câu nào tách khác thì điểm mới có thể đổi, nên tác hại trung bình có thể rất nhỏ. Mới tra trùng sơ bộ cho câu hỏi này.",
-   "first": [
-    "Dựng 6–8 phiên bản của hai thư viện, chạy trên câu tiếng Việt và 3 ngôn ngữ có dấu khác",
-    "Lập bảng lỗi nào có ở bản nào, bao lâu",
-    "Chạy một bài tập tiếng Việt với token đúng và token sai"
-   ],
-   "ev": "Thử 347 câu tiếng Việt. Bản swift-transformers 1.3.2 với Llama 3.2 tách khác bản gốc ở 171 câu, dù chữ gõ bình thường. Bản 1.4.0 khớp hết ở 8 trên 9 bộ tách. llama.cpp với Qwen2 lệch cả 347 câu khi dấu được lưu thành ký tự rời, tốn gấp 3.2 lần token; chữ lưu liền thì khớp hết.",
-   "stop": "Nếu token sai làm điểm giảm dưới 1 điểm phần trăm trên chính các câu bị sai thì bỏ.",
-   "reviews": {
-    "critic": {
-     "s": 1,
-     "t": "Lỗi trung tâm đã được sửa: swift-transformers hiện dùng kiểu khoá riêng phân biệt chuỗi theo từng byte, đúng để tránh chuyện hai chữ 'à' đè lên nhau. Phần còn lại, NFD tốn thêm token, thì đã có bài gần."
-    },
-    "math": {
-     "s": 3,
-     "t": "Đếm token bị đè là phép đếm lớp tương đương Unicode, chính xác và không cần thống kê. Phần 'giảm điểm bài tập' thì khó thấy: chỉ câu nào chứa token bị đè mới đổi, nên hiệu ứng trung bình rất nhỏ."
-    },
-    "ios": {
-     "s": 4,
-     "t": "Giả thuyết token đè nhau trong từ điển Swift không còn đúng: swift-transformers đã tránh từ 2024. Nhưng còn lỗi thật khác. Với chữ Việt NFD, llama.cpp lệch bản gốc ở 347/347 câu với Qwen2, tốn gấp 3.2 lần token. Bản swift-transformers cũ (1.3.2) lệch cả với chữ NFC."
-    },
-    "overlap": {
-     "s": 2,
-     "t": "Lỗi chính đã được sửa: mã hiện tại của swift-transformers dùng khoá BinaryDistinctString, có ghi chú rõ là để tránh hai chuỗi tương đương Unicode đè nhau. Con số 434 token bị đè chỉ đúng nếu ai đó tự viết bằng Dictionary thường."
-    }
-   },
-   "revised": 1,
-   "data": [
-    {
-     "n": "FLEURS vi_vn",
-     "u": "https://huggingface.co/datasets/google/fleurs",
-     "s": "file chữ 4,212 dòng; 347 câu test không trùng train; có âm thanh",
-     "l": "CC-BY-4.0"
-    },
-    {
-     "n": "tokenizer.json của các mô hình mở",
-     "u": "https://huggingface.co/Qwen/Qwen3-0.6B",
-     "s": "vài MB đến vài chục MB mỗi mô hình",
-     "l": "Theo từng mô hình (có mô hình ràng buộc riêng như Gemma, Llama)"
-    }
-   ],
-   "near": [
-    {
-     "c": "swift-transformers, BinaryDistinct.swift",
-     "u": "https://raw.githubusercontent.com/huggingface/swift-transformers/main/Sources/Hub/BinaryDistinct.swift",
-     "r": "Kiểu khoá giữ nguyên từng đơn vị UTF-16, dùng cho từ vựng BPE và Unigram, viết ra đúng để tránh lỗi đè token."
-    },
-    {
-     "c": "Don't Touch My Diacritics, 2024",
-     "u": "https://arxiv.org/abs/2410.24140",
-     "r": "Cho thấy chuẩn hoá Unicode không nhất quán và bỏ dấu làm giảm chất lượng và tăng số token. Không so các bản cài đặt trên thiết bị."
-    },
-    {
-     "c": "TokSuite, 2025",
-     "u": "https://arxiv.org/abs/2512.20757",
-     "r": "Ảnh hưởng của việc chọn tokenizer khi huấn luyện, không so các bản cài đặt."
-    },
-    {
-     "c": "The Tokenization Tax: How Vietnamese Typology Exposes Vocabulary Design Failures in Open-Source LLMs, 2026",
-     "u": "https://neurips.cc/virtual/2026/164760",
-     "r": "Đo số token tiếng Việt trên 6 mô hình 7–9B."
-    },
-    {
-     "c": "The African Language Tax, 2026",
-     "u": "https://arxiv.org/abs/2606.24460",
-     "r": "Đo số token cho 20 ngôn ngữ châu Phi; theo đoạn trích có so NFC và NFD cho một số chữ viết."
-    }
-   ]
-  },
-  {
-   "id": "FW-15",
-   "rank": 12,
-   "title": "Chỉ số cảnh báo κ của Double ML trông đẹp có phải chỉ vì có nhiều người đối chứng?",
-   "field": "Statistics and causality",
-   "verdict": "rework",
-   "deep": 2,
-   "weeks": 5,
-   "skills": [
-    "math"
-   ],
-   "question": "Double ML dùng học máy để ước lượng tác động của một chính sách; κ là chỉ số báo ước lượng có mong manh không. Giữ nguyên mức giống nhau giữa hai nhóm, chỉ tăng số người đối chứng: κ có tự tiến về mức an toàn không? Chuẩn hoá thế nào để hết bị đánh lừa?",
-   "why": "Nhóm đối chứng lấy từ khảo sát lớn thường đông gấp nhiều lần nhóm được hỗ trợ. Nếu κ đẹp lên chỉ vì đông người, người dùng sẽ yên tâm nhầm.",
-   "gap": "Bài đề xuất κ giả định tỉ lệ can thiệp không quá nhỏ, nên không xét trường hợp này. Bài ấy có thử trên LaLonde nhưng không tách mức giống nhau giữa hai nhóm khỏi tỉ lệ can thiệp.",
-   "risk": "κ đo độ rung của ước lượng, không đo độ lệch; so nó với sai số thật là so nhầm. Khi rút bớt nhóm đối chứng, sai số cũng tăng, nên không được viết κ vô dụng. Mệnh đề ngắn, cần thêm phần mô phỏng để đủ một bài.",
-   "first": [
-    "Viết chứng minh đầy đủ và điều kiện",
-    "Mô phỏng dữ liệu biết trước đáp án, đổi riêng tỉ lệ can thiệp rồi đổi riêng mức giống nhau",
-    "So κ thường, κ chuẩn hoá và chỉ số chồng lấn đơn giản"
-   ],
-   "ev": "Khi tỉ lệ người được can thiệp nhỏ dần, κ tiến về 1 dù hai nhóm khác nhau y như cũ; kiểm bằng tính số thấy khớp. Trên dữ liệu việc làm LaLonde, rút bớt ngẫu nhiên nhóm đối chứng làm κ tăng từ 1.15 lên 3.9.",
-   "stop": "Nếu bản chuẩn hoá không báo đúng hơn chỉ số chồng lấn đơn giản thì bỏ.",
-   "reviews": {
-    "critic": {
-     "s": 2,
-     "t": "κ đo ước lượng có rung hay không, còn sai số ở LaLonde nhiều khả năng do thiếu biến. Lấy cái này chấm cái kia là chấm nhầm việc. Tác giả bài gốc sẽ trả lời bằng đúng một câu."
-    },
-    "math": {
-     "s": 4,
-     "t": "Có một mệnh đề đáng viết: nhóm chứng càng lớn thì κ càng về 1 dù mức chồng lấn không đổi, nên κ trông đẹp chỉ vì có nhiều người đối chứng. Trên LaLonde, rút bớt nhóm chứng ngẫu nhiên làm κ tăng từ 1.15 lên 3.9. Bài gốc giả định loại đúng trường hợp này."
-    },
-    "ios": {
-     "s": 1,
-     "t": "Hồi quy nhân quả trên dữ liệu việc làm LaLonde. Không dùng tới iOS."
-    },
-    "overlap": {
-     "s": 3,
-     "t": "Bài đề xuất κ đã tự thử trên LaLonde, gồm cả nhóm so sánh khó, và nói κ lớn thì ước lượng tản ra. Chưa thấy ai đo κ có đi cùng sai số thật qua nhiều nhóm so sánh. Góc còn lại nhỏ vì chỉ có một thí nghiệm gốc."
-    }
-   },
-   "revised": 1,
-   "data": [
-    {
-     "n": "NSW (Dehejia–Wahba)",
-     "u": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/causaldata/nsw_mixtape.csv",
-     "s": "29 KB"
-    },
-    {
-     "n": "CPS so sánh",
-     "u": "https://raw.githubusercontent.com/vincentarelbundock/Rdatasets/master/csv/causaldata/cps_mixtape.csv",
-     "s": "1.1 MB"
-    }
-   ],
-   "near": [
-    {
-     "c": "Ill-Conditioned Orthogonal Scores in Double Machine Learning, 2025",
-     "u": "https://arxiv.org/abs/2512.07083",
-     "r": "Định nghĩa κ, mô phỏng và ví dụ LaLonde. Không so κ với sai số thật qua nhiều nhóm."
-    },
-    {
-     "c": "When Sample-Splitting Choices Matter in TMLE and AIPW, 2026",
-     "u": "https://arxiv.org/abs/2610.16192",
-     "r": "So nhiều cách ước lượng trên CPS và PSID khi chồng lấn kém. Không dùng κ."
-    },
-    {
-     "c": "Comparing Experimental and Nonexperimental Methods, 2025",
-     "u": "https://doi.org/10.1257/jep.20251440",
-     "r": "Tổng kết bốn mươi năm LaLonde, nhấn vào chồng lấn. Không xét κ."
+     "c": "Beyond market baskets: generalizing association rules to correlations (1997)",
+     "u": "https://doi.org/10.1145/253260.253327",
+     "r": "Phê phán độ đo luật kết hợp, không xét cỡ giỏ và khách lặp lại"
     }
    ]
   },
   {
    "id": "MD-11",
-   "rank": 13,
+   "rank": 16,
    "title": "97% bình luận test của ViCTSD thuộc bài báo đã có trong train: mô hình học độc hại hay học chủ đề?",
    "field": "Vietnamese NLP",
    "verdict": "go",
@@ -1078,7 +1231,7 @@
   },
   {
    "id": "MD-01",
-   "rank": 14,
+   "rank": 17,
    "title": "Bộ Exchange đổi nghĩa 'một bước' giữa train và test: bảng xếp hạng có đổi khi sửa trục thời gian?",
    "field": "Economics and finance",
    "verdict": "maybe",
@@ -1148,47 +1301,8 @@
    ]
   },
   {
-   "id": "ND-09",
-   "rank": 15,
-   "title": "Bao nhiêu cặp hàng \"hay mua cùng\" chỉ là hệ quả của giỏ to và khách quen?",
-   "field": "Retail",
-   "verdict": "maybe",
-   "deep": 0,
-   "weeks": 4,
-   "skills": [
-    "math"
-   ],
-   "question": "Lift là tỉ lệ mua cùng chia cho mức mua ngẫu nhiên, thường lấy 1 làm mốc. Khi giỏ to nhỏ khác nhau, mốc đúng là bao nhiêu? Sau khi trừ phần do cỡ giỏ rồi phần do thói quen từng khách, còn bao nhiêu cặp hàng đáng tin?",
-   "why": "Trên 150,000 giỏ, 59% cặp hàng trông như 'hay mua cùng', nhưng chỉnh theo cỡ giỏ thì còn 7%: ai đang làm gợi ý mua kèm cho cửa hàng đều cần biết con số này.",
-   "gap": "Cách xáo dữ liệu giữ nguyên cỡ giỏ đã có từ 2006, và một bài 2007 đã chỉ ra lift lọc nhiễu kém. Phần có thể còn trống là công thức mốc cho lift và phần do khách quen, nhờ dữ liệu có mã khách.",
-   "risk": "Chỗ trống chưa tra kỹ, mà đây là mảng cũ nên dễ trùng. Dữ liệu chỉ có 46 nhóm hàng và một giỏ là một khách trong một ngày, nên không nói được về từng món. Máy chủ dữ liệu có lúc không trả lời.",
-   "ev": "Có công thức cho mốc đúng: khách chọn hàng độc lập mà lift vẫn khác 1, tuỳ cỡ giỏ. Mô phỏng 150,000 giỏ cho 0.77, 1.38, 1.62; công thức cho 0.77, 1.36, 1.57. Trên 150,000 giỏ thật, 59% trong 267 cặp phổ biến có lift trên 1.2, chỉnh theo cỡ giỏ thì còn 7%.",
-   "reviews": {
-    "math": {
-     "s": 4,
-     "t": "Có công thức gọn cho ý chính: khi khách chọn hàng độc lập, lift vẫn lớn hơn 1 chỉ vì giỏ to nhỏ khác nhau, và mức thừa tính được từ trung bình và phương sai cỡ giỏ. Dữ liệu lớn nên dư lực; đơn vị độc lập là khách."
-    }
-   },
-   "revised": 1,
-   "data": [
-    {
-     "n": "ARHyMST anonymized retail transaction dataset",
-     "u": "https://zenodo.org/records/20788609",
-     "s": "71.4 MB nén",
-     "l": "CC BY 4.0"
-    }
-   ],
-   "near": [
-    {
-     "c": "Beyond market baskets: generalizing association rules to correlations (1997)",
-     "u": "https://doi.org/10.1145/253260.253327",
-     "r": "Phê phán độ đo luật kết hợp, không xét cỡ giỏ và khách lặp lại"
-    }
-   ]
-  },
-  {
    "id": "SV-03",
-   "rank": 16,
+   "rank": 18,
    "title": "Từ khi có ChatGPT, các bài survey ngành máy tính có trùng danh mục tham khảo nhiều hơn không?",
    "field": "Science of science",
    "verdict": "maybe",
@@ -1228,122 +1342,90 @@
    ]
   },
   {
-   "id": "FW-10",
-   "rank": 17,
-   "title": "Thang điểm luỹ tiến của câu đúng/sai thi THPT 2025 đo năng lực kém thang chia đều bao nhiêu?",
-   "field": "Vietnamese NLP",
-   "verdict": "maybe",
-   "deep": 0,
-   "weeks": 4,
-   "skills": [
-    "math"
-   ],
-   "question": "Mỗi câu có 4 ý; đúng 1, 2, 3, 4 ý được 0.1, 0.25, 0.5, 1 điểm. So với cho đều 0.25 mỗi ý, thang này mất bao nhiêu độ chính xác? Có trường hợp nào nó đo tốt hơn không: ý khó dễ khác nhau, đoán mò, các ý dính nhau?",
-   "why": "Cách tính điểm này áp dụng cho mọi thí sinh, mà chưa thấy ai công bố nó đo chính xác tới đâu. Phần lớn câu trả lời chứng minh được trên giấy, không cần dữ liệu thí sinh.",
-   "gap": "Đo lường giáo dục đã so nhiều cách chấm. Riêng thang của Bộ thì chưa thấy bài nào đo độ tin cậy.",
-   "risk": "Hai bài 2017 và 2018 đã so các cách chấm câu đúng/sai nhiều ý; phải đọc kỹ trước khi nói là mới. Không có dữ liệu thí sinh thật thì chỉ nói được trong giả định. Thang này có thể nhằm chống đoán mò chứ không nhằm đo chính xác.",
-   "ev": "Nếu bốn ý độc lập và khó như nhau, thang luỹ tiến giữ lại 88.6–98.2% độ chính xác của thang đều, tức như bỏ bớt 2–11% số câu. Mất nhiều nhất khi thí sinh đúng khoảng nửa số ý. Mô phỏng 4 tình huống, thang luỹ tiến kém ở cả bốn.",
-   "reviews": {
-    "math": {
-     "s": 4,
-     "t": "Câu hỏi này trả lời được bằng chứng minh. Nếu bốn ý độc lập và khó như nhau, thang lồi luôn kém thang đều: mất 2–11% độ chính xác, như bỏ bớt chừng ấy câu hỏi. Nặng nhất khi thí sinh đúng khoảng nửa số ý."
-    }
-   },
-   "revised": 1,
-   "data": [
-    {
-     "n": "Vietnamese-Entrance-Exam",
-     "u": "https://huggingface.co/datasets/Intelligent-Internet/Vietnamese-Entrance-Exam",
-     "s": "54.2 MB",
-     "l": "không ghi trên thẻ"
-    }
-   ],
-   "near": [
-    {
-     "c": "Measuring the Partial-Credit Gap (2026)",
-     "u": "https://arxiv.org/abs/2608.18336",
-     "r": "Bài nguồn: chấm mô hình bằng thang lồi, 632 câu"
-    },
-    {
-     "c": "Influence of Different Scoring Algorithms for Multiple True-False Items (2018)",
-     "u": "https://openalex.org/W2904347704",
-     "r": "So các cách chấm câu đúng/sai nhiều ý"
-    }
-   ]
-  },
-  {
-   "id": "NEW-08",
-   "rank": 18,
-   "title": "Tự sửa lỗi ngôn ngữ của máy đọc chữ trên iPhone giúp hay hại tên riêng tiếng Việt?",
-   "field": "Mobile and on-device",
-   "verdict": "maybe",
+   "id": "NEW-04",
+   "rank": 19,
+   "title": "Điểm CRPS có nhìn thấy sai lệch ở đuôi dự báo không, dù dùng bao nhiêu mức phân vị?",
+   "field": "Time series",
+   "verdict": "rework",
    "deep": 2,
    "weeks": 5,
    "skills": [
-    "mobile"
+    "math",
+    "ml"
    ],
-   "question": "Trên cùng ảnh chữ tiếng Việt, bật và tắt bước tự sửa ngôn ngữ của Apple Vision làm lỗi dấu đổi thế nào ở ba nhóm: câu thường, tên người và địa danh, chuỗi có số? Một bộ đọc chữ khác có cùng tật không? Đưa trước danh sách tên có cứu được không?",
-   "why": "Đây là một cờ mà app quét giấy tờ, hoá đơn nào cũng phải chọn. Sửa sai một dấu trong tên người là lỗi nặng mà người dùng khó thấy, vì chữ sửa ra vẫn là chữ có nghĩa.",
-   "gap": "Hai truy vấn arXiv, một OpenAlex, một web: không thấy đánh giá Vision OCR trên tiếng Việt, cũng không thấy ai đo tác hại của bước sửa ngôn ngữ lên tên riêng.",
-   "risk": "Chưa có số đo nào trên máy thật. Nếu bật hay tắt mà chữ ra y hệt thì đề tài hết, kiểm được trong một buổi. Kết quả gắn với một bản iOS, nên phải so thêm một bộ đọc chữ khác, ví dụ Tesseract hay ML Kit.",
-   "ev": "Tài liệu Apple nói rõ tiếng Trung không hỗ trợ sửa ngôn ngữ; đoạn đọc được không nói gì về tiếng Việt. Đo trên 347 câu FLEURS: 84.2% số tiếng có dấu, nên sai dấu là lỗi có rất nhiều chỗ để xảy ra. Chưa có số đo trên iPhone; phải làm ở tuần đầu.",
+   "question": "CRPS là điểm chấm cả phân phối dự báo. Khi dự báo sai ở hai đuôi, CRPS tăng bao nhiêu so với điểm chấm riêng khoảng 95%? Trên bảng GIFT-Eval, loại mô hình nào có hạng lệch hẳn giữa hai cách chấm, vượt mức nhiễu do chọn bộ dữ liệu?",
+   "why": "Dự trữ hàng, công suất điện đều cần phân vị 95–99%. Nếu bảng xếp hạng không nhìn thấy đuôi thì chọn mô hình theo nó có thể sai đúng ở chỗ đắt nhất.",
+   "gap": "Một bài 2025 đã chỉ ra cách tính CRPS bằng 9 phân vị có sai lệch và có thể xếp hạng sai. Chưa thấy ai đếm trên cả bảng GIFT-Eval xem loại mô hình nào bị lệch hạng ở đuôi.",
+   "risk": "Nhiều mô hình chỉ xuất 9 mức, phần đuôi do thư viện tự kéo dài; hạng ở đuôi khi ấy chấm thư viện chứ không chấm mô hình. Đổi thước đo thì đổi hạng là chuyện ai cũng đoán được.",
+   "ev": "Với phân phối chuẩn, bóp đuôi để khoảng 95% chỉ còn chứa 85% thì CRPS chỉ tăng 0.4%, còn điểm khoảng 95% tăng 18%. Trên GIFT-Eval, 82 trên 209 mô hình lệch hạng rõ giữa hai cách chấm. Riêng trong nhóm 20 mô hình đầu chỉ có 2, phần còn lại là nhiễu.",
    "reviews": {
     "critic": {
-     "s": 2,
-     "t": "Đây là đo một cờ của một thư viện đóng trên một bản iOS. Apple cập nhật là kết quả hết hạn. Có ích cho bài viết kỹ thuật, chưa đủ cho paper, và chưa có con số nào trên máy thật."
+     "s": 3,
+     "t": "Kết luận 'điểm này mù ở đuôi' có ích cho người làm dự trữ. Nhưng đổi thước đo thì đổi hạng là chuyện ai cũng đoán được, và điểm khoảng 95% của mô hình chỉ xuất 9 mức là do thư viện tự kéo dài đuôi, không phải do mô hình."
     },
     "math": {
      "s": 3,
-     "t": "Bật và tắt một cờ trên cùng ảnh là so cặp, thiết kế sạch, vài trăm tên riêng là đủ lực. Đơn vị phải là từ khác nhau, không phải ảnh, vì một tên vẽ nhiều phông vẫn chỉ là một tên. Không có phần toán đáng kể."
+     "t": "Con số 0.57 trong top 20 phần lớn là nhiễu: chia đôi các bộ dữ liệu thì hạng CRPS so với chính nó cũng chỉ đạt 0.52. Thêm mức phân vị cũng không cứu được, vì hai đuôi chỉ góp 7% vào CRPS."
     },
     "ios": {
-     "s": 4,
-     "t": "Vision chỉ chạy trên máy Apple nên ít người đo được. Nhưng người có Mac gọi Vision từ Python cũng làm được gần hết, không cần app iPhone. Phải chắc hai điều trong ngày đầu: máy có nhận tiếng Việt, và cờ sửa ngôn ngữ có thật sự đổi kết quả với tiếng Việt."
+     "s": 1,
+     "t": "Dữ liệu bảng và vài mô hình dự báo nhỏ, làm trọn trên Colab. Đưa mô hình dự báo lên iPhone cũng không trả lời câu hỏi về đuôi phân phối."
     },
     "overlap": {
-     "s": 4,
-     "t": "Không thấy bài nào đo Vision OCR trên tiếng Việt, cũng không thấy ai đo cờ tự sửa ngôn ngữ làm hỏng tên riêng. Diễn đàn Apple chỉ có một lời kể lẻ về chữ Đức mất dấu khi bật cờ. Góc trống, nhưng kết quả gắn với một bản iOS."
+     "s": 2,
+     "t": "Bài 2503.06079 đã nói đúng lõi: ước lượng CRPS bằng 9 phân vị của GluonTS có sai lệch không mất đi và có thể xếp hạng sai. Bài t0 đã đo đuôi 1% và 99% trên GIFT-Eval. Chỉ còn phần đếm trên toàn bảng xếp hạng, khá mỏng."
+    },
+    "trial": {
+     "s": 3,
+     "t": "Kendall tau giữa hạng CRPS và hạng khoảng 95% là 0.85 toàn bảng, 0.57 trong top 20. Nhưng chỉ đổi nửa bộ dữ liệu, giữ nguyên CRPS, tau top 20 cũng chỉ 0.64. Trong top 20 chỉ 2 mô hình lệch hạng rõ hơn nhiễu; toàn bảng là 82/209."
     }
    },
    "revised": 1,
-   "with": [
-    "SV-18"
-   ],
    "data": [
     {
-     "n": "FLEURS vi_vn",
-     "u": "https://huggingface.co/datasets/google/fleurs",
-     "s": "file chữ 4,212 dòng; 347 câu test không trùng train; có âm thanh",
-     "l": "CC-BY-4.0"
+     "n": "Kết quả GIFT-Eval (Space Salesforce/GIFT-Eval)",
+     "u": "https://huggingface.co/spaces/Salesforce/GIFT-Eval",
+     "s": "211 mô hình × 97 cấu hình, khoảng 25 KB mỗi mô hình, có 11 thước đo",
+     "l": "Apache-2.0"
     },
     {
-     "n": "VinText (bộ nạp SEACrowd)",
-     "u": "https://huggingface.co/datasets/SEACrowd/vintext",
-     "s": "chưa tải ảnh",
-     "l": "AGPL-3.0 cho bộ nạp; giấy phép ảnh chưa kiểm"
+     "n": "GiftEval (chuỗi gốc)",
+     "u": "https://huggingface.co/datasets/Salesforce/GiftEval",
+     "s": "175 file; chỉ cần nếu tự dự báo lại",
+     "l": "Apache-2.0"
     }
    ],
    "near": [
     {
-     "c": "Reference-Based Post-OCR Processing with LLM for Precise Diacritic Text, 2024",
-     "u": "https://arxiv.org/abs/2410.13305",
-     "r": "Sửa OCR sách cổ tiếng Việt bằng LLM trên máy chủ. Không xét Vision, không đo hại lên tên riêng."
+     "c": "arXiv 2503.06079: ước lượng CRPS bằng kernel quadrature, 2025",
+     "u": "https://arxiv.org/abs/2503.06079",
+     "r": "Sai lệch của ước lượng 9 phân vị trong GluonTS không giảm khi thêm mẫu, cùng cỡ với chênh lệch giữa mô hình. Không tách đuôi, không rà GIFT-Eval."
     },
     {
-     "c": "Equal CER, Unequal Damage, 2026",
-     "u": "https://arxiv.org/abs/2610.20461",
-     "r": "Có ví dụ lỗi dấu làm đổi tên người Việt và cách tính lỗi nặng nhẹ. Không xét cờ sửa ngôn ngữ."
+     "c": "t0: A Time-Series Foundation Model for Forecasting with Context, 2026",
+     "u": "https://arxiv.org/abs/2609.24559",
+     "r": "Trên GIFT-Eval, phân vị 0.01 bị kẹp về 0.1 nên phủ 0.109; nêu cách nối đuôi. Chỉ xét mô hình của mình và vài mô hình, không xét thứ hạng."
     },
     {
-     "c": "Apple Developer Forums 121048",
-     "u": "https://developer.apple.com/forums/thread/121048",
-     "r": "Lời kể: chữ Đức có dấu chỉ nhận đúng khi tắt sửa ngôn ngữ và dùng chế độ nhanh. Không có số đo."
+     "c": "Beyond Accuracy: Are Time Series Foundation Models Well-Calibrated?, 2025",
+     "u": "https://arxiv.org/abs/2510.16060",
+     "r": "Phụ lục so WQL, MSIS, MASE và đo hiệu chuẩn ở 0.1 và 0.9; ghi rõ đuôi xa hơn là việc tương lai."
+    },
+    {
+     "c": "Random Noise vs State-of-the-Art Probabilistic Forecasting Methods, 2022",
+     "u": "https://arxiv.org/abs/2201.08671",
+     "r": "Chỉ ra CRPS-Sum phân biệt kém các dự báo nhiều chiều. Khác câu hỏi về đuôi và số mức phân vị."
+    },
+    {
+     "c": "Tail reliability in probabilistic electricity price forecasts, 2026",
+     "u": "https://arxiv.org/abs/2611.03661",
+     "r": "Xét độ tin cậy ở đuôi cho giá điện Anh. Một lĩnh vực, không xét bảng xếp hạng mô hình nền tảng."
     }
    ]
   },
   {
    "id": "ST-05",
-   "rank": 19,
+   "rank": 20,
    "title": "SAT Competition: xếp hạng solver có còn đứng vững khi coi mỗi họ bài là một đơn vị?",
    "field": "Optimization",
    "verdict": "maybe",
@@ -1408,81 +1490,6 @@
      "c": "SAT Competition 2020",
      "u": "https://doi.org/10.1016/j.artint.2021.103572",
      "r": "Bài của ban tổ chức, có thư mục phân tích độ ổn định trong kho dữ liệu."
-    }
-   ]
-  },
-  {
-   "id": "MD-15",
-   "rank": 20,
-   "title": "61% hàm test của bộ dịch Java sang C# có 'anh em sinh đôi' trong train: BLEU đang đo điều gì?",
-   "field": "Software engineering",
-   "verdict": "maybe",
-   "deep": 2,
-   "weeks": 4,
-   "skills": [
-    "ml"
-   ],
-   "question": "Trên bộ dịch mã Java sang C#, tính hiệu điểm giữa mô hình và cách \"tra hàm giống nhất rồi thay tên\", trong từng nhóm độ dài, riêng cho hàm có bản sao cấu trúc và hàm mới. Mô hình nào chỉ hơn cách tra ở nhóm có bản sao?",
-   "why": "Hơn 60% hàm Java trong tập test có bản cùng cấu trúc trong train. Chỉ tra hàm giống nhất rồi thay tên đã đạt BLEU 59.9, trong khi bảng của CodeXGLUE ghi Transformer huấn luyện đạt 55.84 và CodeBERT 79.92.",
-   "gap": "Tác hại của trùng mã đã biết. Chưa thấy bài đo riêng bộ dịch Java–C# này và tách điểm mô hình theo nhóm bản sao cấu trúc.",
-   "risk": "Hai bài 2023 đã nói phần kiểm tra của bộ này dễ tầm thường. Giới dịch mã đã chuyển sang chấm bằng chạy thử thay cho BLEU, nên có thể ít người quan tâm. Điểm 59.9 tính bằng BLEU tự viết, chưa so thẳng được với bảng đã đăng.",
-   "ev": "Đo trên CodeXGLUE code-to-code-trans (10,295 train, 1,000 test): sau khi thay mọi tên bằng một ký hiệu chung, 61.2–61.9% hàm Java trong test trùng cấu trúc với một hàm trong train (hai cách tách từ). Trùng y hệt chỉ 4.3%. Cách tra hàm gần nhất rồi thay tên, không huấn luyện mô hình, đạt BLEU 59.9 toàn tập và 80.0 trên nhóm có bản sao. BLEU tự viết, tách từ khác bản chính thức nên chưa so được với bảng đã đăng.",
-   "reviews": {
-    "critic": {
-     "s": 3,
-     "t": "Tra hàm giống nhất rồi đổi tên mà hơn mô hình Transformer đã đăng là một câu gây chú ý. Nhưng giới dịch mã đã chuyển sang chạy test thay cho BLEU, nên người đọc dễ nói bộ này không còn ai dùng."
-    },
-    "math": {
-     "s": 3,
-     "t": "So nhóm có bản sao với nhóm hàm mới là so hai nhóm khác nhau về độ dài và độ khó, nên chênh BLEU chưa phải do trùng. Phải so trong cùng độ dài, và so với mốc tra cứu trên cùng nhóm. Đây là bài đo, không có mệnh đề toán."
-    },
-    "ios": {
-     "s": 1,
-     "t": "Java và C#, chấm bằng script Python. Kinh nghiệm Swift không đổi được gì; thay sang cặp Swift–Kotlin thì mất bộ dữ liệu có sẵn và điểm đã đăng."
-    },
-    "overlap": {
-     "s": 3,
-     "t": "Chưa thấy ai đếm bản sao cấu trúc giữa train và test của bộ này. Nhưng hai bài năm 2023 đã nói test của nó dễ tầm thường và có cặp lệch nhau, còn tác hại của mã trùng thì biết từ 2019. Người đọc sẽ hỏi có gì mới."
-    }
-   },
-   "revised": 1,
-   "data": [
-    {
-     "n": "CodeXGLUE code-to-code-trans",
-     "u": "https://raw.githubusercontent.com/microsoft/CodeXGLUE/main/Code-Code/code-to-code-trans/data/test.java-cs.txt.java",
-     "s": "5 MB"
-    }
-   ],
-   "near": [
-    {
-     "c": "On the Evaluation of Neural Code Translation: Taxonomy and Benchmark, 2023",
-     "u": "https://arxiv.org/abs/2308.08961",
-     "r": "Benchmark cũ thiên về dịch tầm thường, chia bốn mức khó. Không đo trùng cấu trúc giữa train và test."
-    },
-    {
-     "c": "Exploring Data Augmentation for Code Generation Tasks, 2023",
-     "u": "https://arxiv.org/abs/2302.03499",
-     "r": "Chỉ ra vài cặp Java, C# lệch nhau trong tập test của CodeXGLUE, để phần soi kỹ cho sau. Không nói bản sao."
-    },
-    {
-     "c": "On Inter-Dataset Code Duplication and Data Leakage in LLMs, 2024",
-     "u": "https://arxiv.org/abs/2401.07930",
-     "r": "Trùng giữa dữ liệu huấn luyện trước và dữ liệu tinh chỉnh, có dùng bộ Java, C#. Không xét train với test của bộ ấy."
-    },
-    {
-     "c": "Allamanis, The adverse effects of code duplication, 2019",
-     "u": "https://doi.org/10.1145/3359591.3359735",
-     "r": "Tác hại trùng mã nói chung."
-    },
-    {
-     "c": "CodeXGLUE (2021)",
-     "u": "https://doi.org/10.48550/arxiv.2102.04664",
-     "r": "Bài gốc của benchmark."
-    },
-    {
-     "c": "Lexical statistical machine translation for language migration (2013)",
-     "u": "https://doi.org/10.1145/2491411.2494584",
-     "r": "Dịch Java sang C# bằng thống kê từ vựng."
     }
    ]
   },
@@ -1557,146 +1564,152 @@
    ]
   },
   {
-   "id": "NEW-05",
+   "id": "RP-01",
    "rank": 22,
-   "title": "Từ con số điểm in trong bài, có biết được tác giả chạy mấy lần, trên bao nhiêu câu không?",
-   "field": "Statistics and causality",
+   "title": "Mô hình dự báo tuyến tính giải bằng công thức hơn bản huấn luyện dần: do chưa tối ưu tới hay do dừng sớm?",
+   "field": "Time series",
    "verdict": "rework",
    "deep": 2,
-   "weeks": 3,
+   "weeks": 4,
    "skills": [
     "math"
    ],
-   "question": "Bộ kiểm tra n câu thì điểm phải có dạng k/n. Nếu cho phép trung bình tối đa 5 lần chạy, phép kiểm này còn bắt được bao nhiêu phần số sai? Cần in mấy chữ số lẻ để người đọc tự kiểm được?",
-   "why": "Người đọc kiểm được một con số trong vài giây mà không cần chạy lại mô hình. Bài cho ra khuyến nghị cụ thể: in mấy chữ số lẻ, khai số lần chạy thế nào.",
-   "gap": "Phép kiểm GRIM có sẵn trong tâm lý học, và mlscorecheck làm cho phân loại nhị phân. Chưa thấy ai áp dụng cho benchmark LLM, nơi n cố định và ai cũng biết. Một truy vấn web, 2 arXiv, 1 OpenAlex.",
-   "risk": "Lệch thường là do trung bình nhiều lần chạy, một việc nên làm chứ không phải lỗi. Mẫu hiện có chỉ 32 con số, trong đó 5 số không khớp. Đứng riêng thì mỏng, hợp làm bước kiểm đầu tiên của bài NEW-02.",
-   "ev": "Với bộ 164 câu, in một số lẻ: phép kiểm bắt được số bịa với xác suất 0.84 nếu chỉ chạy một lần, nhưng chỉ còn 0.07 nếu tác giả có thể đã trung bình tới 5 lần. In hai số lẻ thì trở lại 0.84.",
+   "question": "Cùng một mô hình tuyến tính, giải thẳng bằng công thức và huấn luyện từng bước cho điểm khác nhau. Khoảng cách đến từ khởi tạo, từ tối ưu chưa tới, hay từ dừng sớm (tương đương một mức phạt ngầm)? Chọn đúng mức phạt thì có tái tạo được điểm của bản huấn luyện dần không?",
+   "why": "Nhiều bài dự báo lấy mô hình tuyến tính huấn luyện dần làm mốc so sánh. Nếu mốc ấy yếu chỉ vì chưa tối ưu tới thì phần thắng của mô hình mới bị thổi lên.",
+   "gap": "Một bài 2026 đã dò kỹ mô hình tuyến tính có phạt giải bằng công thức, nhưng điểm của bản huấn luyện dần chép từ bài cũ. Chưa thấy ai chỉnh ngang sức cho cả hai phía rồi tách nguyên nhân.",
+   "risk": "Tám thiết lập chỉ là hai bộ dữ liệu, không phải tám bằng chứng độc lập. Khoảng cách nhỏ nên có thể ít người quan tâm. Mảng mô hình tuyến tính đang đông bài.",
+   "ev": "Trên 8 thiết lập của ETTh1 và ETTh2, giải bằng công thức thắng cả 8; bản huấn luyện dần có sai số cao hơn 0.9–6.5%. Ở vài chỗ, khởi tạo bằng 0 đã xoá phần lớn khoảng cách.",
    "reviews": {
     "critic": {
-     "s": 3,
-     "t": "Ngắn, dễ nhớ, người đọc tự kiểm được trong vài giây. Nhưng bằng chứng mới là 5 trên 32 con số của một bộ đề cũ, và phần lớn sẽ có lý do lành như lấy trung bình nhiều lần chạy. Hiện là một ghi chú."
+     "s": 2,
+     "t": "Kiểm lại một con số '72%' tính trên 32 thiết lập giữa hai cách giải cùng một mô hình tuyến tính. Giữ hay bác thì người làm dự báo vẫn làm như cũ. Đang được xếp cao hơn giá trị thật."
     },
     "math": {
      "s": 2,
-     "t": "Công thức lực kiểm đúng khi điểm lấy từ một lần chạy. Nhưng nếu tác giả trung bình tới 5 lần mà không nói, với HumanEval in một số lẻ thì xác suất bắt được số bịa tụt từ 0.84 xuống 0.07. Phép kiểm khi đó chỉ còn nói 'thiếu khai báo'."
+     "t": "32 thiết lập chỉ là 8 bộ dữ liệu, mỗi bộ 4 tầm dự báo dính nhau. Nếu tính theo bộ thì phải thắng cả 8/8 mới có ý nghĩa. Khoảng tin cậy gần như chắc chắn chứa 50%, nên quy tắc GIỮ hay KHÔNG GIỮ gần như định sẵn kết quả."
     },
     "ios": {
      "s": 1,
-     "t": "Phép kiểm số học trên số đã công bố. Làm bằng bảng tính cũng được, không dính tới thiết bị hay Swift."
+     "t": "So hai cách giải hồi quy tuyến tính trên laptop. Không có phép đo nào trên máy thật làm câu trả lời chắc hơn."
     },
     "overlap": {
+     "s": 3,
+     "t": "Tháng 6/2026 có bài dò kỹ hồi quy ridge nghiệm đóng trên tám bộ dữ liệu, có đặt cạnh DLinear và OLS. Phần nghiệm đóng đủ mạnh vậy là đã có người nhắc lại. Còn trống: chỉnh ngang sức cho cả hai phía và học lại theo cửa sổ trượt."
+    },
+    "trial": {
      "s": 4,
-     "t": "Phép kiểm này có sẵn cho phân loại nhị phân, kèm cả gói phần mềm, nhưng chưa thấy ai đem rà điểm benchmark LLM. Phần toán không mới; cái mới là con số bao nhiêu điểm không khớp và vì sao."
+     "t": "Nghiệm đóng thắng Adam ở cả 8 thiết lập thử (ETTh1, ETTh2, 4 horizon). Khi Adam được chọn cấu hình theo tập kiểm định, MSE của nó vẫn cao hơn 0.9–6.5%, và 7/8 khoảng tin cậy không chứa 0. Nhưng khởi tạo bằng 0 đã xoá phần lớn khoảng cách ở vài chỗ."
     }
    },
    "revised": 1,
    "data": [
     {
-     "n": "Trường model-index của thẻ mô hình Hugging Face",
-     "u": "https://huggingface.co/api/models?filter=model-index&expand[]=model-index",
-     "s": "thử 1,975 mô hình, được 279,813 dòng điểm",
-     "l": "Giấy phép theo từng mô hình; chỉ dùng con số"
+     "n": "Code gốc linear-forecasting",
+     "u": "https://raw.githubusercontent.com/sir-lab/linear-forecasting/main/README.md",
+     "s": "nhỏ"
     },
     {
-     "n": "Bảng kết quả trong bài arXiv",
-     "u": "https://export.arxiv.org/",
-     "s": "chưa trích",
-     "l": "Theo từng bài; chỉ trích con số"
+     "n": "ETTh1 (kèm ETTh2, ETTm1, ETTm2 cùng thư mục)",
+     "u": "https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh1.csv",
+     "s": "2.6 MB"
+    },
+    {
+     "n": "Giá điện 5 thị trường",
+     "u": "https://zenodo.org/api/records/4624805",
+     "s": "khoảng 11 MB",
+     "l": "other-open (theo Zenodo)"
     }
    ],
    "near": [
     {
-     "c": "Testing the Consistency of Performance Scores Reported for Binary Classification Problems, 2023",
-     "u": "https://arxiv.org/abs/2310.12527",
-     "r": "Kiểm bộ điểm accuracy, độ nhạy, độ đặc hiệu có thể cùng đúng với một bảng nhầm lẫn không. Chỉ nhị phân, không xét LLM."
+     "c": "How Good Can Linear Models Be for Time-Series Forecasting?, 2026",
+     "u": "https://arxiv.org/abs/2606.27282",
+     "r": "Ridge nghiệm đóng dò riêng từng chuỗi, có kiểm ý nghĩa so với DLinear. Điểm của phía SGD chép từ bài cũ, không dò ngang."
     },
     {
-     "c": "mlscorecheck, 2023",
-     "u": "https://arxiv.org/abs/2311.07541",
-     "r": "Gói Python cho phép kiểm trên, có nhiều kiểu chia và lấy trung bình. Phải dùng hoặc so với nó."
+     "c": "An Analysis of Linear Time Series Forecasting Models, 2024",
+     "u": "https://arxiv.org/abs/2403.14587",
+     "r": "Bài gốc của con số 72%. Không có học lại theo cửa sổ trượt."
     },
     {
-     "c": "The GRIM Test, 2016",
-     "u": "https://doi.org/10.1177/1948550616673876",
-     "r": "Nguồn gốc ý tưởng: trung bình của số nguyên phải là k/n. Áp dụng cho tâm lý học."
-    },
-    {
-     "c": "mlscorecheck: Testing the consistency of reported performance scores and experiments in machine learning, 2024",
-     "u": "https://doi.org/10.1016/j.neucom.2024.127556",
-     "r": "Gói phần mềm kiểm tính nhất quán của điểm số ML đã công bố. Đây là bài gần nhất, bắt buộc phải so."
+     "c": "How Many Parameters Does Forecasting Need?, 2026",
+     "u": "https://arxiv.org/abs/2611.30685",
+     "r": "Mở rộng phân tích nghiệm đóng cho các mô hình tuyến tính nhẹ, tám bộ dữ liệu. Không lặp lại phép so với SGD."
     }
    ]
   },
   {
-   "id": "RP-18",
+   "id": "MD-15",
    "rank": 23,
-   "title": "Sửa nhãn sai trong tập kiểm tra ImageNet có đảo thứ hạng mô hình vượt mức nhiễu không?",
-   "field": "Computer vision",
-   "verdict": "rework",
+   "title": "61% hàm test của bộ dịch Java sang C# có 'anh em sinh đôi' trong train: BLEU đang đo điều gì?",
+   "field": "Software engineering",
+   "verdict": "maybe",
    "deep": 2,
-   "weeks": 5,
+   "weeks": 4,
    "skills": [
-    "math"
+    "ml"
    ],
-   "question": "Dùng nhãn đã được người kiểm lại của ImageNet và CIFAR-100, tính lại thứ hạng hàng chục mô hình. Bao nhiêu cặp đổi chỗ vượt mức nhiễu? Tỉ lệ nhãn sai phải lên tới bao nhiêu thì thứ hạng mới đảo, kèm khoảng tin cậy?",
-   "why": "Bài gốc năm 2021 được trích hơn 1,200 lần nhưng không kèm khoảng tin cậy cho điểm đảo hạng. Biết con số ấy chắc tới đâu thì mới biết có cần sửa nhãn trước khi so mô hình không.",
-   "gap": "Chưa thấy bài gắn khoảng tin cậy cho điểm giao và đếm số cặp đảo hạng vượt nhiễu trên nhiều mô hình.",
-   "risk": "Bài gốc đã nói thứ hạng trên toàn tập hầu như không đổi, nên kết quả dễ đoán trước. Phải tự chạy hàng chục mô hình trên ảnh ImageNet để có dự đoán từng ảnh. Quyền tải ảnh chưa kiểm.",
-   "ev": "CIFAR-10 chỉ có 54 ảnh bị đa số người kiểm bác nhãn, nên hiệu hai mô hình trên nhóm ấy sai số khoảng 17 điểm phần trăm: không kết luận được. Cùng kho nhãn có 585 ảnh như vậy ở CIFAR-100 và 2,916 ảnh ở ImageNet.",
+   "question": "Trên bộ dịch mã Java sang C#, tính hiệu điểm giữa mô hình và cách \"tra hàm giống nhất rồi thay tên\", trong từng nhóm độ dài, riêng cho hàm có bản sao cấu trúc và hàm mới. Mô hình nào chỉ hơn cách tra ở nhóm có bản sao?",
+   "why": "Hơn 60% hàm Java trong tập test có bản cùng cấu trúc trong train. Chỉ tra hàm giống nhất rồi thay tên đã đạt BLEU 59.9, trong khi bảng của CodeXGLUE ghi Transformer huấn luyện đạt 55.84 và CodeBERT 79.92.",
+   "gap": "Tác hại của trùng mã đã biết. Chưa thấy bài đo riêng bộ dịch Java–C# này và tách điểm mô hình theo nhóm bản sao cấu trúc.",
+   "risk": "Hai bài 2023 đã nói phần kiểm tra của bộ này dễ tầm thường. Giới dịch mã đã chuyển sang chấm bằng chạy thử thay cho BLEU, nên có thể ít người quan tâm. Điểm 59.9 tính bằng BLEU tự viết, chưa so thẳng được với bảng đã đăng.",
+   "ev": "Đo trên CodeXGLUE code-to-code-trans (10,295 train, 1,000 test): sau khi thay mọi tên bằng một ký hiệu chung, 61.2–61.9% hàm Java trong test trùng cấu trúc với một hàm trong train (hai cách tách từ). Trùng y hệt chỉ 4.3%. Cách tra hàm gần nhất rồi thay tên, không huấn luyện mô hình, đạt BLEU 59.9 toàn tập và 80.0 trên nhóm có bản sao. BLEU tự viết, tách từ khác bản chính thức nên chưa so được với bảng đã đăng.",
    "reviews": {
     "critic": {
-     "s": 4,
-     "t": "Bài gốc có hơn 1,200 trích dẫn nên kiểm lại là đáng. Chỉ dùng CIFAR-10 với 54 ảnh sai thì biết trước là không kết luận được. Cùng kho nhãn đó có sẵn 585 ảnh sai của CIFAR-100 và 2,916 ảnh của ImageNet, đủ để có câu trả lời thật."
+     "s": 3,
+     "t": "Tra hàm giống nhất rồi đổi tên mà hơn mô hình Transformer đã đăng là một câu gây chú ý. Nhưng giới dịch mã đã chuyển sang chạy test thay cho BLEU, nên người đọc dễ nói bộ này không còn ai dùng."
     },
     "math": {
-     "s": 1,
-     "t": "Cả câu hỏi nằm trên 54 ảnh. Hiệu hai mô hình trên 54 ảnh có sai số cỡ 17 điểm phần trăm, nên điểm giao có khoảng tin cậy gần như vô hạn. Kết quả biết trước là 'không kết luận được'."
+     "s": 3,
+     "t": "So nhóm có bản sao với nhóm hàm mới là so hai nhóm khác nhau về độ dài và độ khó, nên chênh BLEU chưa phải do trùng. Phải so trong cùng độ dài, và so với mốc tra cứu trên cùng nhóm. Đây là bài đo, không có mệnh đề toán."
     },
     "ios": {
-     "s": 3,
-     "t": "Bản hiện tại không cần iOS. Nhưng có một phép đo trên máy thật nâng hẳn đề tài: chỉ 54 ảnh bị sửa nhãn, trong khi một bài gần đây báo riêng việc đổi CPU sang Neural Engine đã đổi 96 trong 9,943 dự đoán của một mô hình ảnh."
+     "s": 1,
+     "t": "Java và C#, chấm bằng script Python. Kinh nghiệm Swift không đổi được gì; thay sang cặp Swift–Kotlin thì mất bộ dữ liệu có sẵn và điểm đã đăng."
     },
     "overlap": {
      "s": 3,
-     "t": "Bài gốc 2021 vẫn là bài duy nhất hỏi đúng chuyện này và không gắn khoảng tin cậy cho điểm giao. Còn chỗ, nhưng chính bài ấy đã nói thứ hạng trên toàn tập test hầu như không đổi, nên kết quả dễ đoán trước."
+     "t": "Chưa thấy ai đếm bản sao cấu trúc giữa train và test của bộ này. Nhưng hai bài năm 2023 đã nói test của nó dễ tầm thường và có cặp lệch nhau, còn tác hại của mã trùng thì biết từ 2019. Người đọc sẽ hỏi có gì mới."
     }
    },
    "revised": 1,
    "data": [
     {
-     "n": "Nhãn CIFAR-10 do người kiểm lại",
-     "u": "https://raw.githubusercontent.com/cleanlab/label-errors/main/mturk/cifar10_mturk.json",
-     "s": "88 KB",
-     "l": "Apache-2.0 (file LICENSE của repo)"
-    },
-    {
-     "n": "Nhãn gốc CIFAR-10 test",
-     "u": "https://raw.githubusercontent.com/cleanlab/label-errors/main/original_test_labels/cifar10_test_set_original_labels.npy",
-     "s": "20 KB",
-     "l": "Apache-2.0"
-    },
-    {
-     "n": "Trọng số mô hình CIFAR (danh sách trong README; chưa tải thử)",
-     "u": "https://raw.githubusercontent.com/chenyaofo/pytorch-cifar-models/master/README.md",
-     "s": "chưa kiểm"
+     "n": "CodeXGLUE code-to-code-trans",
+     "u": "https://raw.githubusercontent.com/microsoft/CodeXGLUE/main/Code-Code/code-to-code-trans/data/test.java-cs.txt.java",
+     "s": "5 MB"
     }
    ],
    "near": [
     {
-     "c": "Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks, 2021",
-     "u": "https://arxiv.org/abs/2103.14749",
-     "r": "Bài gốc: hạng đổi trên nhóm sửa được nhãn, điểm giao 5% cho VGG-11 và VGG-19. Không thấy bootstrap hay khoảng tin cậy."
+     "c": "On the Evaluation of Neural Code Translation: Taxonomy and Benchmark, 2023",
+     "u": "https://arxiv.org/abs/2308.08961",
+     "r": "Benchmark cũ thiên về dịch tầm thường, chia bốn mức khó. Không đo trùng cấu trúc giữa train và test."
     },
     {
-     "c": "Which labels protect a benchmark winner?, 2026",
-     "u": "https://doi.org/10.5281/zenodo.25305702",
-     "r": "Cần kiểm lại ít nhất bao nhiêu nhãn để chắc người thắng. Bài toán tối ưu, không xét nhiễu lấy mẫu."
+     "c": "Exploring Data Augmentation for Code Generation Tasks, 2023",
+     "u": "https://arxiv.org/abs/2302.03499",
+     "r": "Chỉ ra vài cặp Java, C# lệch nhau trong tập test của CodeXGLUE, để phần soi kỹ cho sau. Không nói bản sao."
     },
     {
-     "c": "AQuA: A Benchmarking Tool for Label Quality Assessment 2023",
-     "u": "https://doi.org/10.52202/075280-3494",
-     "r": "So công cụ tìm nhãn sai, không hỏi về đảo hạng."
+     "c": "On Inter-Dataset Code Duplication and Data Leakage in LLMs, 2024",
+     "u": "https://arxiv.org/abs/2401.07930",
+     "r": "Trùng giữa dữ liệu huấn luyện trước và dữ liệu tinh chỉnh, có dùng bộ Java, C#. Không xét train với test của bộ ấy."
+    },
+    {
+     "c": "Allamanis, The adverse effects of code duplication, 2019",
+     "u": "https://doi.org/10.1145/3359591.3359735",
+     "r": "Tác hại trùng mã nói chung."
+    },
+    {
+     "c": "CodeXGLUE (2021)",
+     "u": "https://doi.org/10.48550/arxiv.2102.04664",
+     "r": "Bài gốc của benchmark."
+    },
+    {
+     "c": "Lexical statistical machine translation for language migration (2013)",
+     "u": "https://doi.org/10.1145/2491411.2494584",
+     "r": "Dịch Java sang C# bằng thống kê từ vựng."
     }
    ]
   },
@@ -1782,239 +1795,201 @@
    ]
   },
   {
-   "id": "NEW-04",
+   "id": "NEW-05",
    "rank": 25,
-   "title": "Điểm CRPS có nhìn thấy sai lệch ở đuôi dự báo không, dù dùng bao nhiêu mức phân vị?",
-   "field": "Time series",
+   "title": "Từ con số điểm in trong bài, có biết được tác giả chạy mấy lần, trên bao nhiêu câu không?",
+   "field": "Statistics and causality",
+   "verdict": "rework",
+   "deep": 2,
+   "weeks": 3,
+   "skills": [
+    "math"
+   ],
+   "question": "Bộ kiểm tra n câu thì điểm phải có dạng k/n. Nếu cho phép trung bình tối đa 5 lần chạy, phép kiểm này còn bắt được bao nhiêu phần số sai? Cần in mấy chữ số lẻ để người đọc tự kiểm được?",
+   "why": "Người đọc kiểm được một con số trong vài giây mà không cần chạy lại mô hình. Bài cho ra khuyến nghị cụ thể: in mấy chữ số lẻ, khai số lần chạy thế nào.",
+   "gap": "Phép kiểm GRIM có sẵn trong tâm lý học, và mlscorecheck làm cho phân loại nhị phân. Chưa thấy ai áp dụng cho benchmark LLM, nơi n cố định và ai cũng biết. Một truy vấn web, 2 arXiv, 1 OpenAlex.",
+   "risk": "Lệch thường là do trung bình nhiều lần chạy, một việc nên làm chứ không phải lỗi. Mẫu hiện có chỉ 32 con số, trong đó 5 số không khớp. Đứng riêng thì mỏng, hợp làm bước kiểm đầu tiên của bài NEW-02.",
+   "ev": "Với bộ 164 câu, in một số lẻ: phép kiểm bắt được số bịa với xác suất 0.84 nếu chỉ chạy một lần, nhưng chỉ còn 0.07 nếu tác giả có thể đã trung bình tới 5 lần. In hai số lẻ thì trở lại 0.84.",
+   "reviews": {
+    "critic": {
+     "s": 3,
+     "t": "Ngắn, dễ nhớ, người đọc tự kiểm được trong vài giây. Nhưng bằng chứng mới là 5 trên 32 con số của một bộ đề cũ, và phần lớn sẽ có lý do lành như lấy trung bình nhiều lần chạy. Hiện là một ghi chú."
+    },
+    "math": {
+     "s": 2,
+     "t": "Công thức lực kiểm đúng khi điểm lấy từ một lần chạy. Nhưng nếu tác giả trung bình tới 5 lần mà không nói, với HumanEval in một số lẻ thì xác suất bắt được số bịa tụt từ 0.84 xuống 0.07. Phép kiểm khi đó chỉ còn nói 'thiếu khai báo'."
+    },
+    "ios": {
+     "s": 1,
+     "t": "Phép kiểm số học trên số đã công bố. Làm bằng bảng tính cũng được, không dính tới thiết bị hay Swift."
+    },
+    "overlap": {
+     "s": 4,
+     "t": "Phép kiểm này có sẵn cho phân loại nhị phân, kèm cả gói phần mềm, nhưng chưa thấy ai đem rà điểm benchmark LLM. Phần toán không mới; cái mới là con số bao nhiêu điểm không khớp và vì sao."
+    }
+   },
+   "revised": 1,
+   "data": [
+    {
+     "n": "Trường model-index của thẻ mô hình Hugging Face",
+     "u": "https://huggingface.co/api/models?filter=model-index&expand[]=model-index",
+     "s": "thử 1,975 mô hình, được 279,813 dòng điểm",
+     "l": "Giấy phép theo từng mô hình; chỉ dùng con số"
+    },
+    {
+     "n": "Bảng kết quả trong bài arXiv",
+     "u": "https://export.arxiv.org/",
+     "s": "chưa trích",
+     "l": "Theo từng bài; chỉ trích con số"
+    }
+   ],
+   "near": [
+    {
+     "c": "Testing the Consistency of Performance Scores Reported for Binary Classification Problems, 2023",
+     "u": "https://arxiv.org/abs/2310.12527",
+     "r": "Kiểm bộ điểm accuracy, độ nhạy, độ đặc hiệu có thể cùng đúng với một bảng nhầm lẫn không. Chỉ nhị phân, không xét LLM."
+    },
+    {
+     "c": "mlscorecheck, 2023",
+     "u": "https://arxiv.org/abs/2311.07541",
+     "r": "Gói Python cho phép kiểm trên, có nhiều kiểu chia và lấy trung bình. Phải dùng hoặc so với nó."
+    },
+    {
+     "c": "The GRIM Test, 2016",
+     "u": "https://doi.org/10.1177/1948550616673876",
+     "r": "Nguồn gốc ý tưởng: trung bình của số nguyên phải là k/n. Áp dụng cho tâm lý học."
+    },
+    {
+     "c": "mlscorecheck: Testing the consistency of reported performance scores and experiments in machine learning, 2024",
+     "u": "https://doi.org/10.1016/j.neucom.2024.127556",
+     "r": "Gói phần mềm kiểm tính nhất quán của điểm số ML đã công bố. Đây là bài gần nhất, bắt buộc phải so."
+    }
+   ]
+  },
+  {
+   "id": "SV-18",
+   "rank": 26,
+   "title": "Cùng tỉ lệ lỗi OCR, sai dấu tiếng Việt hại tìm kiếm văn bản hơn hay sai chữ cái hại hơn?",
+   "field": "Vietnamese NLP",
+   "verdict": "rework",
+   "deep": 1,
+   "weeks": 4,
+   "skills": [],
+   "question": "Bài tổng quan nói dấu tiếng Việt ảnh hưởng mạnh tới nghĩa. Tạo lỗi có kiểm soát trên cùng văn bản: chỉ sai thanh điệu, chỉ sai dấu mũ và móc, chỉ sai chữ cái, giữ tỉ lệ lỗi ký tự bằng nhau. Đo mức tụt khi tìm đúng đoạn văn cho câu hỏi, với BM25 và vector câu. Thử thêm cách bỏ hết dấu trước khi tìm.",
+   "why": "Tỉ lệ lỗi ký tự coi sai dấu và sai chữ như nhau, trong khi với tiếng Việt hậu quả có thể rất khác. Thí nghiệm có kiểm soát, rẻ và dùng được ngay cho hệ thống tìm kiếm hoá đơn, văn bản quét.",
+   "gap": "Tỉ lệ lỗi ký tự coi mọi lỗi như nhau. Chưa thấy bài đo giá thật của từng loại lỗi với việc tìm kiếm tiếng Việt.",
+   "risk": "Lỗi tự tạo có thể không giống lỗi thật của máy đọc chữ. Bộ câu hỏi có ít đoạn văn nên việc tìm quá dễ, phải trộn thêm nhiều đoạn nhiễu. Chưa có số đo thử nào. Nên lấy bảng lỗi thật từ NEW-08 rồi mới làm.",
+   "ev": "\"Unlike Latin-based languages, Vietnamese words often contain multiple diacritics that significantly impact meaning and pronunciation, making accurate recognition more difficult.\" — A Survey on Vietnamese Document Analysis and Recognition: Challenges and Future Directions, arXiv 2506.05061",
+   "reviews": {
+    "ios": {
+     "s": 3,
+     "t": "Lỗi giả lập ai cũng tạo được. Lỗi thật của Vision OCR trên giấy tờ tiếng Việt thì ít người có, và nó cho biết sai dấu với sai chữ cái xảy ra theo tỷ lệ nào ngoài đời."
+    }
+   },
+   "data": [
+    {
+     "n": "XQuAD tiếng Việt (câu hỏi và đoạn văn)",
+     "u": "https://raw.githubusercontent.com/google-deepmind/xquad/master/xquad.vi.json",
+     "s": "911 KB, 1,190 câu hỏi"
+    },
+    {
+     "n": "UIT-ViQuAD 2.0 (bản trên HuggingFace)",
+     "u": "https://huggingface.co/datasets/taidng/UIT-ViQuAD2.0",
+     "s": "7 MB, chưa tải nội dung"
+    }
+   ],
+   "near": [
+    {
+     "c": "Bazzo và cộng sự, Assessing the Impact of OCR Errors in Information Retrieval, 2020",
+     "u": "https://doi.org/10.1007/978-3-030-45442-5_13",
+     "r": "Đo tác hại lỗi OCR tới tìm kiếm theo tỉ lệ lỗi, không phải tiếng Việt và không tách dấu thanh với chữ cái."
+    },
+    {
+     "c": "Effects of diacritics on Turkish information retrieval, 2012",
+     "u": "https://doi.org/10.3906/elk-1010-819",
+     "r": "Đo ảnh hưởng của dấu phụ tới tìm kiếm, ngôn ngữ khác."
+    },
+    {
+     "c": "Diacritic-Aware Post-OCR Correction for Vietnamese Scanned Documents (2026)",
+     "u": "https://doi.org/10.21203/rs.3.rs-10241038/v1",
+     "r": "Sửa lỗi dấu sau OCR, không đo hậu quả theo loại lỗi"
+    },
+    {
+     "c": "A Study on Diacritic Restoration Problem in Vietnamese Text using Deep Learning based Models (2021)",
+     "u": "https://doi.org/10.1109/comnetsat53002.2021.9530818",
+     "r": "Khôi phục dấu"
+    }
+   ]
+  },
+  {
+   "id": "RP-18",
+   "rank": 27,
+   "title": "Sửa nhãn sai trong tập kiểm tra ImageNet có đảo thứ hạng mô hình vượt mức nhiễu không?",
+   "field": "Computer vision",
    "verdict": "rework",
    "deep": 2,
    "weeks": 5,
    "skills": [
-    "math",
-    "ml"
-   ],
-   "question": "CRPS là điểm chấm cả phân phối dự báo. Khi dự báo sai ở hai đuôi, CRPS tăng bao nhiêu so với điểm chấm riêng khoảng 95%? Trên bảng GIFT-Eval, loại mô hình nào có hạng lệch hẳn giữa hai cách chấm, vượt mức nhiễu do chọn bộ dữ liệu?",
-   "why": "Dự trữ hàng, công suất điện đều cần phân vị 95–99%. Nếu bảng xếp hạng không nhìn thấy đuôi thì chọn mô hình theo nó có thể sai đúng ở chỗ đắt nhất.",
-   "gap": "Một bài 2025 đã chỉ ra cách tính CRPS bằng 9 phân vị có sai lệch và có thể xếp hạng sai. Chưa thấy ai đếm trên cả bảng GIFT-Eval xem loại mô hình nào bị lệch hạng ở đuôi.",
-   "risk": "Nhiều mô hình chỉ xuất 9 mức, phần đuôi do thư viện tự kéo dài; hạng ở đuôi khi ấy chấm thư viện chứ không chấm mô hình. Đổi thước đo thì đổi hạng là chuyện ai cũng đoán được.",
-   "ev": "Với phân phối chuẩn, bóp đuôi để khoảng 95% chỉ còn chứa 85% thì CRPS chỉ tăng 0.4%, còn điểm khoảng 95% tăng 18%. Trên GIFT-Eval, 82 trên 209 mô hình lệch hạng rõ giữa hai cách chấm. Riêng trong nhóm 20 mô hình đầu chỉ có 2, phần còn lại là nhiễu.",
-   "reviews": {
-    "critic": {
-     "s": 3,
-     "t": "Kết luận 'điểm này mù ở đuôi' có ích cho người làm dự trữ. Nhưng đổi thước đo thì đổi hạng là chuyện ai cũng đoán được, và điểm khoảng 95% của mô hình chỉ xuất 9 mức là do thư viện tự kéo dài đuôi, không phải do mô hình."
-    },
-    "math": {
-     "s": 3,
-     "t": "Con số 0.57 trong top 20 phần lớn là nhiễu: chia đôi các bộ dữ liệu thì hạng CRPS so với chính nó cũng chỉ đạt 0.52. Thêm mức phân vị cũng không cứu được, vì hai đuôi chỉ góp 7% vào CRPS."
-    },
-    "ios": {
-     "s": 1,
-     "t": "Dữ liệu bảng và vài mô hình dự báo nhỏ, làm trọn trên Colab. Đưa mô hình dự báo lên iPhone cũng không trả lời câu hỏi về đuôi phân phối."
-    },
-    "overlap": {
-     "s": 2,
-     "t": "Bài 2503.06079 đã nói đúng lõi: ước lượng CRPS bằng 9 phân vị của GluonTS có sai lệch không mất đi và có thể xếp hạng sai. Bài t0 đã đo đuôi 1% và 99% trên GIFT-Eval. Chỉ còn phần đếm trên toàn bảng xếp hạng, khá mỏng."
-    },
-    "trial": {
-     "s": 3,
-     "t": "Kendall tau giữa hạng CRPS và hạng khoảng 95% là 0.85 toàn bảng, 0.57 trong top 20. Nhưng chỉ đổi nửa bộ dữ liệu, giữ nguyên CRPS, tau top 20 cũng chỉ 0.64. Trong top 20 chỉ 2 mô hình lệch hạng rõ hơn nhiễu; toàn bảng là 82/209."
-    }
-   },
-   "revised": 1,
-   "data": [
-    {
-     "n": "Kết quả GIFT-Eval (Space Salesforce/GIFT-Eval)",
-     "u": "https://huggingface.co/spaces/Salesforce/GIFT-Eval",
-     "s": "211 mô hình × 97 cấu hình, khoảng 25 KB mỗi mô hình, có 11 thước đo",
-     "l": "Apache-2.0"
-    },
-    {
-     "n": "GiftEval (chuỗi gốc)",
-     "u": "https://huggingface.co/datasets/Salesforce/GiftEval",
-     "s": "175 file; chỉ cần nếu tự dự báo lại",
-     "l": "Apache-2.0"
-    }
-   ],
-   "near": [
-    {
-     "c": "arXiv 2503.06079: ước lượng CRPS bằng kernel quadrature, 2025",
-     "u": "https://arxiv.org/abs/2503.06079",
-     "r": "Sai lệch của ước lượng 9 phân vị trong GluonTS không giảm khi thêm mẫu, cùng cỡ với chênh lệch giữa mô hình. Không tách đuôi, không rà GIFT-Eval."
-    },
-    {
-     "c": "t0: A Time-Series Foundation Model for Forecasting with Context, 2026",
-     "u": "https://arxiv.org/abs/2609.24559",
-     "r": "Trên GIFT-Eval, phân vị 0.01 bị kẹp về 0.1 nên phủ 0.109; nêu cách nối đuôi. Chỉ xét mô hình của mình và vài mô hình, không xét thứ hạng."
-    },
-    {
-     "c": "Beyond Accuracy: Are Time Series Foundation Models Well-Calibrated?, 2025",
-     "u": "https://arxiv.org/abs/2510.16060",
-     "r": "Phụ lục so WQL, MSIS, MASE và đo hiệu chuẩn ở 0.1 và 0.9; ghi rõ đuôi xa hơn là việc tương lai."
-    },
-    {
-     "c": "Random Noise vs State-of-the-Art Probabilistic Forecasting Methods, 2022",
-     "u": "https://arxiv.org/abs/2201.08671",
-     "r": "Chỉ ra CRPS-Sum phân biệt kém các dự báo nhiều chiều. Khác câu hỏi về đuôi và số mức phân vị."
-    },
-    {
-     "c": "Tail reliability in probabilistic electricity price forecasts, 2026",
-     "u": "https://arxiv.org/abs/2611.03661",
-     "r": "Xét độ tin cậy ở đuôi cho giá điện Anh. Một lĩnh vực, không xét bảng xếp hạng mô hình nền tảng."
-    }
-   ]
-  },
-  {
-   "id": "RP-01",
-   "rank": 26,
-   "title": "Mô hình dự báo tuyến tính giải bằng công thức hơn bản huấn luyện dần: do chưa tối ưu tới hay do dừng sớm?",
-   "field": "Time series",
-   "verdict": "rework",
-   "deep": 2,
-   "weeks": 4,
-   "skills": [
     "math"
    ],
-   "question": "Cùng một mô hình tuyến tính, giải thẳng bằng công thức và huấn luyện từng bước cho điểm khác nhau. Khoảng cách đến từ khởi tạo, từ tối ưu chưa tới, hay từ dừng sớm (tương đương một mức phạt ngầm)? Chọn đúng mức phạt thì có tái tạo được điểm của bản huấn luyện dần không?",
-   "why": "Nhiều bài dự báo lấy mô hình tuyến tính huấn luyện dần làm mốc so sánh. Nếu mốc ấy yếu chỉ vì chưa tối ưu tới thì phần thắng của mô hình mới bị thổi lên.",
-   "gap": "Một bài 2026 đã dò kỹ mô hình tuyến tính có phạt giải bằng công thức, nhưng điểm của bản huấn luyện dần chép từ bài cũ. Chưa thấy ai chỉnh ngang sức cho cả hai phía rồi tách nguyên nhân.",
-   "risk": "Tám thiết lập chỉ là hai bộ dữ liệu, không phải tám bằng chứng độc lập. Khoảng cách nhỏ nên có thể ít người quan tâm. Mảng mô hình tuyến tính đang đông bài.",
-   "ev": "Trên 8 thiết lập của ETTh1 và ETTh2, giải bằng công thức thắng cả 8; bản huấn luyện dần có sai số cao hơn 0.9–6.5%. Ở vài chỗ, khởi tạo bằng 0 đã xoá phần lớn khoảng cách.",
+   "question": "Dùng nhãn đã được người kiểm lại của ImageNet và CIFAR-100, tính lại thứ hạng hàng chục mô hình. Bao nhiêu cặp đổi chỗ vượt mức nhiễu? Tỉ lệ nhãn sai phải lên tới bao nhiêu thì thứ hạng mới đảo, kèm khoảng tin cậy?",
+   "why": "Bài gốc năm 2021 được trích hơn 1,200 lần nhưng không kèm khoảng tin cậy cho điểm đảo hạng. Biết con số ấy chắc tới đâu thì mới biết có cần sửa nhãn trước khi so mô hình không.",
+   "gap": "Chưa thấy bài gắn khoảng tin cậy cho điểm giao và đếm số cặp đảo hạng vượt nhiễu trên nhiều mô hình.",
+   "risk": "Bài gốc đã nói thứ hạng trên toàn tập hầu như không đổi, nên kết quả dễ đoán trước. Phải tự chạy hàng chục mô hình trên ảnh ImageNet để có dự đoán từng ảnh. Quyền tải ảnh chưa kiểm.",
+   "ev": "CIFAR-10 chỉ có 54 ảnh bị đa số người kiểm bác nhãn, nên hiệu hai mô hình trên nhóm ấy sai số khoảng 17 điểm phần trăm: không kết luận được. Cùng kho nhãn có 585 ảnh như vậy ở CIFAR-100 và 2,916 ảnh ở ImageNet.",
    "reviews": {
     "critic": {
-     "s": 2,
-     "t": "Kiểm lại một con số '72%' tính trên 32 thiết lập giữa hai cách giải cùng một mô hình tuyến tính. Giữ hay bác thì người làm dự báo vẫn làm như cũ. Đang được xếp cao hơn giá trị thật."
-    },
-    "math": {
-     "s": 2,
-     "t": "32 thiết lập chỉ là 8 bộ dữ liệu, mỗi bộ 4 tầm dự báo dính nhau. Nếu tính theo bộ thì phải thắng cả 8/8 mới có ý nghĩa. Khoảng tin cậy gần như chắc chắn chứa 50%, nên quy tắc GIỮ hay KHÔNG GIỮ gần như định sẵn kết quả."
-    },
-    "ios": {
-     "s": 1,
-     "t": "So hai cách giải hồi quy tuyến tính trên laptop. Không có phép đo nào trên máy thật làm câu trả lời chắc hơn."
-    },
-    "overlap": {
-     "s": 3,
-     "t": "Tháng 6/2026 có bài dò kỹ hồi quy ridge nghiệm đóng trên tám bộ dữ liệu, có đặt cạnh DLinear và OLS. Phần nghiệm đóng đủ mạnh vậy là đã có người nhắc lại. Còn trống: chỉnh ngang sức cho cả hai phía và học lại theo cửa sổ trượt."
-    },
-    "trial": {
      "s": 4,
-     "t": "Nghiệm đóng thắng Adam ở cả 8 thiết lập thử (ETTh1, ETTh2, 4 horizon). Khi Adam được chọn cấu hình theo tập kiểm định, MSE của nó vẫn cao hơn 0.9–6.5%, và 7/8 khoảng tin cậy không chứa 0. Nhưng khởi tạo bằng 0 đã xoá phần lớn khoảng cách ở vài chỗ."
-    }
-   },
-   "revised": 1,
-   "data": [
-    {
-     "n": "Code gốc linear-forecasting",
-     "u": "https://raw.githubusercontent.com/sir-lab/linear-forecasting/main/README.md",
-     "s": "nhỏ"
-    },
-    {
-     "n": "ETTh1 (kèm ETTh2, ETTm1, ETTm2 cùng thư mục)",
-     "u": "https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh1.csv",
-     "s": "2.6 MB"
-    },
-    {
-     "n": "Giá điện 5 thị trường",
-     "u": "https://zenodo.org/api/records/4624805",
-     "s": "khoảng 11 MB",
-     "l": "other-open (theo Zenodo)"
-    }
-   ],
-   "near": [
-    {
-     "c": "How Good Can Linear Models Be for Time-Series Forecasting?, 2026",
-     "u": "https://arxiv.org/abs/2606.27282",
-     "r": "Ridge nghiệm đóng dò riêng từng chuỗi, có kiểm ý nghĩa so với DLinear. Điểm của phía SGD chép từ bài cũ, không dò ngang."
-    },
-    {
-     "c": "An Analysis of Linear Time Series Forecasting Models, 2024",
-     "u": "https://arxiv.org/abs/2403.14587",
-     "r": "Bài gốc của con số 72%. Không có học lại theo cửa sổ trượt."
-    },
-    {
-     "c": "How Many Parameters Does Forecasting Need?, 2026",
-     "u": "https://arxiv.org/abs/2611.30685",
-     "r": "Mở rộng phân tích nghiệm đóng cho các mô hình tuyến tính nhẹ, tám bộ dữ liệu. Không lặp lại phép so với SGD."
-    }
-   ]
-  },
-  {
-   "id": "RP-04",
-   "rank": 27,
-   "title": "Mục \"sản phẩm tương tự\" đổi bao nhiêu khi chỉ đổi cách phạt lúc học, chất lượng gợi ý giữ nguyên?",
-   "field": "Recommender systems",
-   "verdict": "rework",
-   "deep": 2,
-   "weeks": 4,
-   "skills": [
-    "math"
-   ],
-   "question": "Độ giống cosine giữa hai món có thể co giãn tuỳ ý với một kiểu phạt. Trên dữ liệu gợi ý thật, trong 10 món tương tự có bao nhiêu món đổi do kiểu phạt, bao nhiêu do mức phạt, bao nhiêu chỉ do hạt giống ngẫu nhiên?",
-   "why": "Kỹ sư hay dùng cosine giữa vector món hàng để làm mục 'sản phẩm tương tự'. Bài gốc nói con số này có thể tuỳ ý nhưng chỉ minh hoạ bằng dữ liệu mô phỏng.",
-   "gap": "Chưa thấy bài đo mức tuỳ ý trên dữ liệu gợi ý thật.",
-   "risk": "Phần \"tuỳ ý\" đã được chứng minh, và dao động do hạt giống đã đo năm 2021; phần mới chỉ là tách ba nguồn. Kết quả phụ thuộc cách định nghĩa \"ngang chất lượng\". Bộ MovieLens 100K nhỏ, cần thêm một bộ bán lẻ.",
-   "ev": "\"We derive analytically how cosine-similarity can yield arbitrary and therefore meaningless 'similarities.'\" (DOI 10.1145/3589335.3651526, tóm tắt). Trong bài: \"motivated us to conduct experiments on simulated data\" (arXiv 2403.05440).",
-   "reviews": {
-    "critic": {
-     "s": 3,
-     "t": "Câu hỏi nhiều kỹ sư quan tâm và bài gốc chỉ có dữ liệu mô phỏng. Nhưng phân rã ma trận trên MovieLens 100K không giống hệ thống đang chạy ngoài đời, nên người đọc khó áp dụng."
+     "t": "Bài gốc có hơn 1,200 trích dẫn nên kiểm lại là đáng. Chỉ dùng CIFAR-10 với 54 ảnh sai thì biết trước là không kết luận được. Cùng kho nhãn đó có sẵn 585 ảnh sai của CIFAR-100 và 2,916 ảnh của ImageNet, đủ để có câu trả lời thật."
     },
     "math": {
-     "s": 3,
-     "t": "Phần 'tuỳ ý' là định lý: một kiểu phạt cho phép co giãn từng chiều mà không đổi dự đoán, nên không cần dữ liệu để chứng minh. Dữ liệu chỉ trả lời thuật toán học thật rơi vào nghiệm nào. Ngưỡng 'ngang chất lượng' quyết định kết quả."
+     "s": 1,
+     "t": "Cả câu hỏi nằm trên 54 ảnh. Hiệu hai mô hình trên 54 ảnh có sai số cỡ 17 điểm phần trăm, nên điểm giao có khoảng tin cậy gần như vô hạn. Kết quả biết trước là 'không kết luận được'."
     },
     "ios": {
-     "s": 1,
-     "t": "Phân rã ma trận trên MovieLens. Đưa embedding lên điện thoại không trả lời câu hỏi cosine tuỳ ý đến đâu."
+     "s": 3,
+     "t": "Bản hiện tại không cần iOS. Nhưng có một phép đo trên máy thật nâng hẳn đề tài: chỉ 54 ảnh bị sửa nhãn, trong khi một bài gần đây báo riêng việc đổi CPU sang Neural Engine đã đổi 96 trong 9,943 dự đoán của một mô hình ảnh."
     },
     "overlap": {
      "s": 3,
-     "t": "Chưa thấy ai đo mức tuỳ ý của cosine trên dữ liệu gợi ý thật. Bài phản biện 2026 chỉ có lập luận, còn bài 2021 đã đo hàng xóm đổi theo hạt giống khởi tạo. Góc còn lại là tách phần do kiểu phạt khỏi phần do hạt giống."
+     "t": "Bài gốc 2021 vẫn là bài duy nhất hỏi đúng chuyện này và không gắn khoảng tin cậy cho điểm giao. Còn chỗ, nhưng chính bài ấy đã nói thứ hạng trên toàn tập test hầu như không đổi, nên kết quả dễ đoán trước."
     }
    },
    "revised": 1,
    "data": [
     {
-     "n": "MovieLens 100K, bản gương HuggingFace",
-     "u": "https://huggingface.co/datasets/includeno/movielens-100k/resolve/main/u.data",
-     "s": "2 MB"
+     "n": "Nhãn CIFAR-10 do người kiểm lại",
+     "u": "https://raw.githubusercontent.com/cleanlab/label-errors/main/mturk/cifar10_mturk.json",
+     "s": "88 KB",
+     "l": "Apache-2.0 (file LICENSE của repo)"
     },
     {
-     "n": "MovieLens 1M, bản gương HuggingFace",
-     "u": "https://huggingface.co/datasets/legotin/movielens-1m-ratings-standardized",
-     "s": "85 MB"
+     "n": "Nhãn gốc CIFAR-10 test",
+     "u": "https://raw.githubusercontent.com/cleanlab/label-errors/main/original_test_labels/cifar10_test_set_original_labels.npy",
+     "s": "20 KB",
+     "l": "Apache-2.0"
     },
     {
-     "n": "Code: công thức đóng nằm trong bài; không tìm thấy repo tác giả ở đường dẫn đã thử",
-     "u": "https://arxiv.org/html/2403.05440",
-     "s": "tự cài đặt"
+     "n": "Trọng số mô hình CIFAR (danh sách trong README; chưa tải thử)",
+     "u": "https://raw.githubusercontent.com/chenyaofo/pytorch-cifar-models/master/README.md",
+     "s": "chưa kiểm"
     }
    ],
    "near": [
     {
-     "c": "On the instability of embeddings for recommender systems: the case of Matrix Factorization, 2021",
-     "u": "https://arxiv.org/abs/2104.05796",
-     "r": "Đổi giá trị khởi tạo thì embedding và hàng xóm khác nhiều, nặng hơn ở món ít người biết. Không so các kiểu phạt."
+     "c": "Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks, 2021",
+     "u": "https://arxiv.org/abs/2103.14749",
+     "r": "Bài gốc: hạng đổi trên nhóm sửa được nhãn, điểm giao 5% cho VGG-11 và VGG-19. Không thấy bootstrap hay khoảng tin cậy."
     },
     {
-     "c": "In Defense of Cosine Similarity, 2026",
-     "u": "https://arxiv.org/abs/2602.19393",
-     "r": "Phản biện bằng lý thuyết: chuẩn hoá trong lúc học thì hết tuỳ ý. Không có thí nghiệm trên dữ liệu gợi ý."
+     "c": "Which labels protect a benchmark winner?, 2026",
+     "u": "https://doi.org/10.5281/zenodo.25305702",
+     "r": "Cần kiểm lại ít nhất bao nhiêu nhãn để chắc người thắng. Bài toán tối ưu, không xét nhiễu lấy mẫu."
     },
     {
-     "c": "Is Cosine-Similarity of Embeddings Really About Similarity?, 2024",
-     "u": "https://arxiv.org/abs/2403.05440",
-     "r": "Bài gốc, minh hoạ bằng dữ liệu mô phỏng."
-    },
-    {
-     "c": "Steck và cộng sự 2024, Is Cosine-Similarity of Embeddings Really About Similarity?",
-     "u": "https://doi.org/10.1145/3589335.3651526",
-     "r": "Bài gốc, phần thực nghiệm dùng dữ liệu mô phỏng."
-    },
-    {
-     "c": "Theoretical Grounds for Popularity Bias in Two-Tower Models Trained with Cosine-Based Loss 2026",
-     "u": "https://arxiv.org/abs/2612.08068",
-     "r": "Cũng bàn về cosine trong gợi ý, nhưng hỏi về thiên lệch phổ biến."
+     "c": "AQuA: A Benchmarking Tool for Label Quality Assessment 2023",
+     "u": "https://doi.org/10.52202/075280-3494",
+     "r": "So công cụ tìm nhãn sai, không hỏi về đảo hạng."
     }
    ]
   },
@@ -2151,57 +2126,82 @@
    ]
   },
   {
-   "id": "SV-18",
+   "id": "RP-04",
    "rank": 30,
-   "title": "Cùng tỉ lệ lỗi OCR, sai dấu tiếng Việt hại tìm kiếm văn bản hơn hay sai chữ cái hại hơn?",
-   "field": "Vietnamese NLP",
+   "title": "Mục \"sản phẩm tương tự\" đổi bao nhiêu khi chỉ đổi cách phạt lúc học, chất lượng gợi ý giữ nguyên?",
+   "field": "Recommender systems",
    "verdict": "rework",
-   "deep": 1,
+   "deep": 2,
    "weeks": 4,
-   "skills": [],
-   "question": "Bài tổng quan nói dấu tiếng Việt ảnh hưởng mạnh tới nghĩa. Tạo lỗi có kiểm soát trên cùng văn bản: chỉ sai thanh điệu, chỉ sai dấu mũ và móc, chỉ sai chữ cái, giữ tỉ lệ lỗi ký tự bằng nhau. Đo mức tụt khi tìm đúng đoạn văn cho câu hỏi, với BM25 và vector câu. Thử thêm cách bỏ hết dấu trước khi tìm.",
-   "why": "Tỉ lệ lỗi ký tự coi sai dấu và sai chữ như nhau, trong khi với tiếng Việt hậu quả có thể rất khác. Thí nghiệm có kiểm soát, rẻ và dùng được ngay cho hệ thống tìm kiếm hoá đơn, văn bản quét.",
-   "gap": "Tỉ lệ lỗi ký tự coi mọi lỗi như nhau. Chưa thấy bài đo giá thật của từng loại lỗi với việc tìm kiếm tiếng Việt.",
-   "risk": "Lỗi tự tạo có thể không giống lỗi thật của máy đọc chữ. Bộ câu hỏi có ít đoạn văn nên việc tìm quá dễ, phải trộn thêm nhiều đoạn nhiễu. Chưa có số đo thử nào. Nên lấy bảng lỗi thật từ NEW-08 rồi mới làm.",
-   "ev": "\"Unlike Latin-based languages, Vietnamese words often contain multiple diacritics that significantly impact meaning and pronunciation, making accurate recognition more difficult.\" — A Survey on Vietnamese Document Analysis and Recognition: Challenges and Future Directions, arXiv 2506.05061",
+   "skills": [
+    "math"
+   ],
+   "question": "Độ giống cosine giữa hai món có thể co giãn tuỳ ý với một kiểu phạt. Trên dữ liệu gợi ý thật, trong 10 món tương tự có bao nhiêu món đổi do kiểu phạt, bao nhiêu do mức phạt, bao nhiêu chỉ do hạt giống ngẫu nhiên?",
+   "why": "Kỹ sư hay dùng cosine giữa vector món hàng để làm mục 'sản phẩm tương tự'. Bài gốc nói con số này có thể tuỳ ý nhưng chỉ minh hoạ bằng dữ liệu mô phỏng.",
+   "gap": "Chưa thấy bài đo mức tuỳ ý trên dữ liệu gợi ý thật.",
+   "risk": "Phần \"tuỳ ý\" đã được chứng minh, và dao động do hạt giống đã đo năm 2021; phần mới chỉ là tách ba nguồn. Kết quả phụ thuộc cách định nghĩa \"ngang chất lượng\". Bộ MovieLens 100K nhỏ, cần thêm một bộ bán lẻ.",
+   "ev": "\"We derive analytically how cosine-similarity can yield arbitrary and therefore meaningless 'similarities.'\" (DOI 10.1145/3589335.3651526, tóm tắt). Trong bài: \"motivated us to conduct experiments on simulated data\" (arXiv 2403.05440).",
    "reviews": {
-    "ios": {
+    "critic": {
      "s": 3,
-     "t": "Lỗi giả lập ai cũng tạo được. Lỗi thật của Vision OCR trên giấy tờ tiếng Việt thì ít người có, và nó cho biết sai dấu với sai chữ cái xảy ra theo tỷ lệ nào ngoài đời."
+     "t": "Câu hỏi nhiều kỹ sư quan tâm và bài gốc chỉ có dữ liệu mô phỏng. Nhưng phân rã ma trận trên MovieLens 100K không giống hệ thống đang chạy ngoài đời, nên người đọc khó áp dụng."
+    },
+    "math": {
+     "s": 3,
+     "t": "Phần 'tuỳ ý' là định lý: một kiểu phạt cho phép co giãn từng chiều mà không đổi dự đoán, nên không cần dữ liệu để chứng minh. Dữ liệu chỉ trả lời thuật toán học thật rơi vào nghiệm nào. Ngưỡng 'ngang chất lượng' quyết định kết quả."
+    },
+    "ios": {
+     "s": 1,
+     "t": "Phân rã ma trận trên MovieLens. Đưa embedding lên điện thoại không trả lời câu hỏi cosine tuỳ ý đến đâu."
+    },
+    "overlap": {
+     "s": 3,
+     "t": "Chưa thấy ai đo mức tuỳ ý của cosine trên dữ liệu gợi ý thật. Bài phản biện 2026 chỉ có lập luận, còn bài 2021 đã đo hàng xóm đổi theo hạt giống khởi tạo. Góc còn lại là tách phần do kiểu phạt khỏi phần do hạt giống."
     }
    },
+   "revised": 1,
    "data": [
     {
-     "n": "XQuAD tiếng Việt (câu hỏi và đoạn văn)",
-     "u": "https://raw.githubusercontent.com/google-deepmind/xquad/master/xquad.vi.json",
-     "s": "911 KB, 1,190 câu hỏi"
+     "n": "MovieLens 100K, bản gương HuggingFace",
+     "u": "https://huggingface.co/datasets/includeno/movielens-100k/resolve/main/u.data",
+     "s": "2 MB"
     },
     {
-     "n": "UIT-ViQuAD 2.0 (bản trên HuggingFace)",
-     "u": "https://huggingface.co/datasets/taidng/UIT-ViQuAD2.0",
-     "s": "7 MB, chưa tải nội dung"
+     "n": "MovieLens 1M, bản gương HuggingFace",
+     "u": "https://huggingface.co/datasets/legotin/movielens-1m-ratings-standardized",
+     "s": "85 MB"
+    },
+    {
+     "n": "Code: công thức đóng nằm trong bài; không tìm thấy repo tác giả ở đường dẫn đã thử",
+     "u": "https://arxiv.org/html/2403.05440",
+     "s": "tự cài đặt"
     }
    ],
    "near": [
     {
-     "c": "Bazzo và cộng sự, Assessing the Impact of OCR Errors in Information Retrieval, 2020",
-     "u": "https://doi.org/10.1007/978-3-030-45442-5_13",
-     "r": "Đo tác hại lỗi OCR tới tìm kiếm theo tỉ lệ lỗi, không phải tiếng Việt và không tách dấu thanh với chữ cái."
+     "c": "On the instability of embeddings for recommender systems: the case of Matrix Factorization, 2021",
+     "u": "https://arxiv.org/abs/2104.05796",
+     "r": "Đổi giá trị khởi tạo thì embedding và hàng xóm khác nhiều, nặng hơn ở món ít người biết. Không so các kiểu phạt."
     },
     {
-     "c": "Effects of diacritics on Turkish information retrieval, 2012",
-     "u": "https://doi.org/10.3906/elk-1010-819",
-     "r": "Đo ảnh hưởng của dấu phụ tới tìm kiếm, ngôn ngữ khác."
+     "c": "In Defense of Cosine Similarity, 2026",
+     "u": "https://arxiv.org/abs/2602.19393",
+     "r": "Phản biện bằng lý thuyết: chuẩn hoá trong lúc học thì hết tuỳ ý. Không có thí nghiệm trên dữ liệu gợi ý."
     },
     {
-     "c": "Diacritic-Aware Post-OCR Correction for Vietnamese Scanned Documents (2026)",
-     "u": "https://doi.org/10.21203/rs.3.rs-10241038/v1",
-     "r": "Sửa lỗi dấu sau OCR, không đo hậu quả theo loại lỗi"
+     "c": "Is Cosine-Similarity of Embeddings Really About Similarity?, 2024",
+     "u": "https://arxiv.org/abs/2403.05440",
+     "r": "Bài gốc, minh hoạ bằng dữ liệu mô phỏng."
     },
     {
-     "c": "A Study on Diacritic Restoration Problem in Vietnamese Text using Deep Learning based Models (2021)",
-     "u": "https://doi.org/10.1109/comnetsat53002.2021.9530818",
-     "r": "Khôi phục dấu"
+     "c": "Steck và cộng sự 2024, Is Cosine-Similarity of Embeddings Really About Similarity?",
+     "u": "https://doi.org/10.1145/3589335.3651526",
+     "r": "Bài gốc, phần thực nghiệm dùng dữ liệu mô phỏng."
+    },
+    {
+     "c": "Theoretical Grounds for Popularity Bias in Two-Tower Models Trained with Cosine-Based Loss 2026",
+     "u": "https://arxiv.org/abs/2612.08068",
+     "r": "Cũng bàn về cosine trong gợi ý, nhưng hỏi về thiên lệch phổ biến."
     }
    ]
   },
