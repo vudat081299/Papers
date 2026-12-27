@@ -1,209 +1,414 @@
-bq,team,player,kind,match_id,match_date,opponent,n,with_shot,shot_xg,rank
-BQ1,Leicester City,"",sự kiện,3754058,2016-01-02,AFC Bournemouth,21,4,0.439,1
-BQ1,Leicester City,"",sự kiện,3754106,2015-09-13,Aston Villa,17,8,0.886,2
-BQ1,Leicester City,"",sự kiện,3754006,2015-10-31,West Bromwich Albion,17,10,1.575,3
-BQ1,Leicester City,"",sự kiện,3754174,2015-09-26,Arsenal,16,11,1.32,4
-BQ1,Leicester City,"",sự kiện,3754211,2015-11-21,Newcastle United,16,10,1.866,5
-BQ1,Leicester City,"",sự kiện,3754237,2015-08-08,Sunderland,14,11,1.176,6
-BQ1,Leicester City,"",sự kiện,3754335,2015-10-03,Norwich City,14,11,2.336,7
-BQ1,Leicester City,"",sự kiện,3754085,2015-12-05,Swansea City,14,9,1.598,8
-BQ1,Leicester City,"",sự kiện,3754203,2015-08-15,West Ham United,12,5,0.577,9
-BQ1,Leicester City,"",sự kiện,3753987,2015-08-22,Tottenham Hotspur,12,6,0.27,10
-BQ1,Leicester City,"",sự kiện,3754302,2015-10-17,Southampton,12,10,1.287,11
-BQ1,Leicester City,"",sự kiện,3754341,2016-01-23,Stoke City,10,6,0.621,12
-BQ1,Leicester City,"",sự kiện,3754146,2015-09-19,Stoke City,9,4,0.461,13
-BQ1,Leicester City,"",sự kiện,3754343,2015-12-26,Liverpool,9,4,0.552,14
-BQ1,Leicester City,"",sự kiện,3754023,2015-08-29,AFC Bournemouth,8,2,0.045,15
-BQ1,Leicester City,"",sự kiện,3754156,2015-11-07,Watford,8,6,0.551,16
-BQ1,Leicester City,"",sự kiện,3754045,2015-12-29,Manchester City,8,5,0.472,17
-BQ1,Leicester City,"",sự kiện,3754250,2016-01-16,Aston Villa,8,2,0.307,18
-BQ1,Leicester City,"",sự kiện,3754263,2015-10-24,Crystal Palace,7,2,0.856,19
-BQ1,Leicester City,"",sự kiện,3754186,2015-11-28,Manchester United,7,4,0.363,20
-BQ1,Leicester City,"",sự kiện,3754166,2015-12-19,Everton,7,4,0.322,21
-BQ1,Leicester City,"",sự kiện,3754013,2015-12-14,Chelsea,6,5,0.48,22
-BQ1,Leicester City,"",sự kiện,3754275,2016-02-02,Liverpool,6,1,0.356,23
-BQ1,Leicester City,"",sự kiện,3754065,2016-01-13,Tottenham Hotspur,5,4,0.619,24
-BQ2,Leicester City,"",sự kiện,3754341,2016-01-23,Stoke City,20,0,0.0,1
-BQ2,Leicester City,"",sự kiện,3754085,2015-12-05,Swansea City,18,0,0.0,2
-BQ2,Leicester City,"",sự kiện,3754250,2016-01-16,Aston Villa,18,1,0.04,3
-BQ2,Leicester City,"",sự kiện,3754211,2015-11-21,Newcastle United,15,0,0.0,4
-BQ2,Leicester City,"",sự kiện,3754237,2015-08-08,Sunderland,12,0,0.0,5
-BQ2,Leicester City,"",sự kiện,3754023,2015-08-29,AFC Bournemouth,12,1,0.209,6
-BQ2,Leicester City,"",sự kiện,3754302,2015-10-17,Southampton,12,0,0.0,7
-BQ2,Leicester City,"",sự kiện,3754343,2015-12-26,Liverpool,12,1,0.023,8
-BQ2,Leicester City,"",sự kiện,3754045,2015-12-29,Manchester City,12,1,0.036,9
-BQ2,Leicester City,"",sự kiện,3754006,2015-10-31,West Bromwich Albion,11,0,0.0,10
-BQ2,Leicester City,"",sự kiện,3754013,2015-12-14,Chelsea,11,1,0.355,11
-BQ2,Leicester City,"",sự kiện,3754065,2016-01-13,Tottenham Hotspur,10,4,0.148,12
-BQ2,Leicester City,"",sự kiện,3754146,2015-09-19,Stoke City,9,0,0.0,13
-BQ2,Leicester City,"",sự kiện,3754275,2016-02-02,Liverpool,9,1,0.023,14
-BQ2,Leicester City,"",sự kiện,3754174,2015-09-26,Arsenal,8,1,0.096,15
-BQ2,Leicester City,"",sự kiện,3754335,2015-10-03,Norwich City,8,0,0.0,16
-BQ2,Leicester City,"",sự kiện,3754263,2015-10-24,Crystal Palace,8,0,0.0,17
-BQ2,Leicester City,"",sự kiện,3754166,2015-12-19,Everton,8,0,0.0,18
-BQ2,Leicester City,"",sự kiện,3754203,2015-08-15,West Ham United,7,0,0.0,19
-BQ2,Leicester City,"",sự kiện,3754106,2015-09-13,Aston Villa,6,0,0.0,20
-BQ2,Leicester City,"",sự kiện,3754156,2015-11-07,Watford,6,0,0.0,21
-BQ2,Leicester City,"",sự kiện,3754058,2016-01-02,AFC Bournemouth,6,1,0.043,22
-BQ2,Leicester City,"",sự kiện,3753987,2015-08-22,Tottenham Hotspur,4,0,0.0,23
-BQ2,Leicester City,"",sự kiện,3754186,2015-11-28,Manchester United,3,0,0.0,24
-BQ3,Leicester City,"",sự kiện,3754290,2016-02-06,Manchester City,30,0,0.0,1
-BQ3,Manchester City,"",sự kiện,3754290,2016-02-06,Leicester City,15,0,0.0,1
-BQ4,Leicester City,"",sự kiện,3754211,2015-11-21,Newcastle United,9,5,0.839,1
-BQ4,Leicester City,"",sự kiện,3754335,2015-10-03,Norwich City,8,2,0.243,2
-BQ4,Leicester City,"",sự kiện,3754085,2015-12-05,Swansea City,8,2,0.302,3
-BQ4,Leicester City,"",sự kiện,3754065,2016-01-13,Tottenham Hotspur,8,4,0.194,4
-BQ4,Leicester City,"",sự kiện,3754341,2016-01-23,Stoke City,8,2,0.196,5
-BQ4,Leicester City,"",sự kiện,3754302,2015-10-17,Southampton,7,4,0.183,6
-BQ4,Leicester City,"",sự kiện,3754058,2016-01-02,AFC Bournemouth,7,4,0.699,7
-BQ4,Leicester City,"",sự kiện,3754237,2015-08-08,Sunderland,6,2,0.137,8
-BQ4,Leicester City,"",sự kiện,3754174,2015-09-26,Arsenal,6,2,0.183,9
-BQ4,Leicester City,"",sự kiện,3754343,2015-12-26,Liverpool,6,0,0.0,10
-BQ4,Leicester City,"",sự kiện,3754203,2015-08-15,West Ham United,4,2,0.097,11
-BQ4,Leicester City,"",sự kiện,3754023,2015-08-29,AFC Bournemouth,4,0,0.0,12
-BQ4,Leicester City,"",sự kiện,3754106,2015-09-13,Aston Villa,4,1,0.065,13
-BQ4,Leicester City,"",sự kiện,3754146,2015-09-19,Stoke City,4,2,0.192,14
-BQ4,Leicester City,"",sự kiện,3754006,2015-10-31,West Bromwich Albion,4,1,0.027,15
-BQ4,Leicester City,"",sự kiện,3754156,2015-11-07,Watford,4,2,0.236,16
-BQ4,Leicester City,"",sự kiện,3754250,2016-01-16,Aston Villa,4,2,0.063,17
-BQ4,Leicester City,"",sự kiện,3754263,2015-10-24,Crystal Palace,3,0,0.0,18
-BQ4,Leicester City,"",sự kiện,3754275,2016-02-02,Liverpool,3,1,0.075,19
-BQ4,Leicester City,"",sự kiện,3753987,2015-08-22,Tottenham Hotspur,2,2,0.096,20
-BQ4,Leicester City,"",sự kiện,3754166,2015-12-19,Everton,2,1,0.095,21
-BQ4,Leicester City,"",sự kiện,3754186,2015-11-28,Manchester United,1,0,0.0,22
-BQ4,Leicester City,"",sự kiện,3754013,2015-12-14,Chelsea,1,1,0.12,23
-BQ4,Leicester City,"",sự kiện,3754045,2015-12-29,Manchester City,1,0,0.0,24
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754237,2015-08-08,Sunderland,7,7,0.595,1
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754302,2015-10-17,Southampton,7,7,1.188,2
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754106,2015-09-13,Aston Villa,6,6,0.732,3
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754335,2015-10-03,Norwich City,6,6,0.938,4
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754045,2015-12-29,Manchester City,6,6,0.532,5
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754146,2015-09-19,Stoke City,5,5,0.431,6
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754174,2015-09-26,Arsenal,5,5,0.485,7
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754156,2015-11-07,Watford,5,5,0.445,8
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754341,2016-01-23,Stoke City,5,5,0.519,9
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754203,2015-08-15,West Ham United,4,4,0.353,10
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754006,2015-10-31,West Bromwich Albion,4,4,0.598,11
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754211,2015-11-21,Newcastle United,4,4,1.501,12
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754085,2015-12-05,Swansea City,4,4,0.526,13
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754058,2016-01-02,AFC Bournemouth,4,4,0.444,14
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754250,2016-01-16,Aston Villa,4,4,0.366,15
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754065,2016-01-13,Tottenham Hotspur,3,3,0.641,16
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754275,2016-02-02,Liverpool,3,3,0.094,17
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3753987,2015-08-22,Tottenham Hotspur,2,2,0.293,18
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754263,2015-10-24,Crystal Palace,2,2,0.219,19
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754023,2015-08-29,AFC Bournemouth,1,1,0.034,20
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754186,2015-11-28,Manchester United,1,1,0.028,21
-BQ5,Leicester City,Danny Drinkwater,chuỗi,3754013,2015-12-14,Chelsea,1,1,0.078,22
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754085,2015-12-05,Swansea City,12,12,0.526,1
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754146,2015-09-19,Stoke City,8,8,0.389,2
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754237,2015-08-08,Sunderland,7,7,0.344,3
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754106,2015-09-13,Aston Villa,7,7,0.732,4
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754174,2015-09-26,Arsenal,7,7,0.485,5
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754211,2015-11-21,Newcastle United,7,7,1.474,6
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754058,2016-01-02,AFC Bournemouth,7,7,0.444,7
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754302,2015-10-17,Southampton,6,6,0.681,8
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754156,2015-11-07,Watford,6,6,0.445,9
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754203,2015-08-15,West Ham United,5,5,0.353,10
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754335,2015-10-03,Norwich City,5,5,0.69,11
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754250,2016-01-16,Aston Villa,5,5,0.366,12
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754263,2015-10-24,Crystal Palace,4,4,0.219,13
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754006,2015-10-31,West Bromwich Albion,4,4,0.598,14
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754341,2016-01-23,Stoke City,4,4,0.457,15
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754045,2015-12-29,Manchester City,2,2,0.127,16
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754065,2016-01-13,Tottenham Hotspur,2,2,0.106,17
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754275,2016-02-02,Liverpool,2,2,0.079,18
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3753987,2015-08-22,Tottenham Hotspur,1,1,0.05,19
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754023,2015-08-29,AFC Bournemouth,1,1,0.034,20
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754186,2015-11-28,Manchester United,1,1,0.028,21
-BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754013,2015-12-14,Chelsea,1,1,0.078,22
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754302,2015-10-17,Southampton,11,11,1.449,1
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754237,2015-08-08,Sunderland,8,8,0.849,2
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754085,2015-12-05,Swansea City,8,8,1.619,3
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754006,2015-10-31,West Bromwich Albion,7,7,1.161,4
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754106,2015-09-13,Aston Villa,6,6,0.533,5
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754174,2015-09-26,Arsenal,6,6,1.307,6
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754335,2015-10-03,Norwich City,6,6,0.839,7
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754211,2015-11-21,Newcastle United,6,6,1.138,8
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754045,2015-12-29,Manchester City,6,6,0.449,9
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754156,2015-11-07,Watford,5,5,0.487,10
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754275,2016-02-02,Liverpool,5,5,0.928,11
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754263,2015-10-24,Crystal Palace,4,4,0.928,12
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754250,2016-01-16,Aston Villa,4,4,1.282,13
-BQ5,Leicester City,Jamie Vardy,chuỗi,3753987,2015-08-22,Tottenham Hotspur,3,3,0.096,14
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754146,2015-09-19,Stoke City,3,3,0.345,15
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754166,2015-12-19,Everton,3,3,0.227,16
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754058,2016-01-02,AFC Bournemouth,3,3,0.276,17
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754341,2016-01-23,Stoke City,3,3,0.449,18
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754203,2015-08-15,West Ham United,2,2,0.748,19
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754186,2015-11-28,Manchester United,2,2,0.177,20
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754065,2016-01-13,Tottenham Hotspur,2,2,0.312,21
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754023,2015-08-29,AFC Bournemouth,1,1,0.034,22
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754013,2015-12-14,Chelsea,1,1,0.014,23
-BQ5,Leicester City,Jamie Vardy,chuỗi,3754343,2015-12-26,Liverpool,1,1,0.106,24
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754302,2015-10-17,Southampton,9,9,1.271,1
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754085,2015-12-05,Swansea City,9,9,1.202,2
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754211,2015-11-21,Newcastle United,8,8,0.669,3
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754237,2015-08-08,Sunderland,7,7,0.753,4
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754174,2015-09-26,Arsenal,7,7,1.255,5
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754006,2015-10-31,West Bromwich Albion,7,7,1.148,6
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754045,2015-12-29,Manchester City,7,7,0.449,7
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754335,2015-10-03,Norwich City,6,6,0.839,8
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754106,2015-09-13,Aston Villa,5,5,0.49,9
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754275,2016-02-02,Liverpool,5,5,0.48,10
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754146,2015-09-19,Stoke City,4,4,0.345,11
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754156,2015-11-07,Watford,4,4,0.292,12
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754203,2015-08-15,West Ham United,3,3,0.748,13
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754263,2015-10-24,Crystal Palace,3,3,0.879,14
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754058,2016-01-02,AFC Bournemouth,3,3,0.207,15
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754250,2016-01-16,Aston Villa,3,3,1.133,16
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754341,2016-01-23,Stoke City,3,3,0.449,17
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3753987,2015-08-22,Tottenham Hotspur,2,2,0.078,18
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754065,2016-01-13,Tottenham Hotspur,2,2,0.312,19
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754023,2015-08-29,AFC Bournemouth,1,1,0.034,20
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754186,2015-11-28,Manchester United,1,1,0.142,21
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754166,2015-12-19,Everton,1,1,0.067,22
-BQ5,Leicester City,Jamie Vardy,nhận bóng,3754343,2015-12-26,Liverpool,1,1,0.106,23
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754085,2015-12-05,Swansea City,10,10,1.666,1
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754106,2015-09-13,Aston Villa,8,8,0.842,2
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754006,2015-10-31,West Bromwich Albion,8,8,1.14,3
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754237,2015-08-08,Sunderland,7,7,0.747,4
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754174,2015-09-26,Arsenal,6,6,0.983,5
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754211,2015-11-21,Newcastle United,6,6,1.164,6
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754045,2015-12-29,Manchester City,6,6,0.412,7
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754275,2016-02-02,Liverpool,6,6,0.203,8
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3753987,2015-08-22,Tottenham Hotspur,5,5,0.389,9
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754302,2015-10-17,Southampton,5,5,0.827,10
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754156,2015-11-07,Watford,5,5,0.481,11
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754341,2016-01-23,Stoke City,5,5,0.58,12
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754203,2015-08-15,West Ham United,4,4,0.429,13
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754058,2016-01-02,AFC Bournemouth,4,4,0.461,14
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754186,2015-11-28,Manchester United,3,3,0.221,15
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754013,2015-12-14,Chelsea,3,3,0.177,16
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754250,2016-01-16,Aston Villa,3,3,0.353,17
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754146,2015-09-19,Stoke City,2,2,0.246,18
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754263,2015-10-24,Crystal Palace,2,2,0.994,19
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754166,2015-12-19,Everton,2,2,0.039,20
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754343,2015-12-26,Liverpool,2,2,0.21,21
-BQ5,Leicester City,Riyad Mahrez,chuỗi,3754065,2016-01-13,Tottenham Hotspur,2,2,0.604,22
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754085,2015-12-05,Swansea City,13,13,1.486,1
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754237,2015-08-08,Sunderland,11,11,0.747,2
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754174,2015-09-26,Arsenal,11,11,0.983,3
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754106,2015-09-13,Aston Villa,9,9,0.736,4
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754006,2015-10-31,West Bromwich Albion,8,8,0.943,5
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754156,2015-11-07,Watford,6,6,0.398,6
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754186,2015-11-28,Manchester United,6,6,0.221,7
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754058,2016-01-02,AFC Bournemouth,6,6,0.461,8
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3753987,2015-08-22,Tottenham Hotspur,5,5,0.389,9
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754302,2015-10-17,Southampton,5,5,0.731,10
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754211,2015-11-21,Newcastle United,5,5,1.004,11
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754045,2015-12-29,Manchester City,5,5,0.389,12
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754275,2016-02-02,Liverpool,5,5,0.169,13
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754203,2015-08-15,West Ham United,4,4,0.429,14
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754146,2015-09-19,Stoke City,3,3,0.246,15
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754166,2015-12-19,Everton,3,3,0.02,16
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754250,2016-01-16,Aston Villa,3,3,0.353,17
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754341,2016-01-23,Stoke City,3,3,0.176,18
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754343,2015-12-26,Liverpool,2,2,0.21,19
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754013,2015-12-14,Chelsea,1,1,0.046,20
-BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754065,2016-01-13,Tottenham Hotspur,1,1,0.535,21
+as_of_match,bq,team,player,kind,match_id,match_date,opponent,n,with_shot,shot_xg,rank
+3754290,BQ1,Leicester City,"",sự kiện,3754058,2016-01-02,AFC Bournemouth,21,4,0.439,1
+3754290,BQ1,Leicester City,"",sự kiện,3754106,2015-09-13,Aston Villa,17,8,0.886,2
+3754290,BQ1,Leicester City,"",sự kiện,3754006,2015-10-31,West Bromwich Albion,17,10,1.575,3
+3754290,BQ1,Leicester City,"",sự kiện,3754174,2015-09-26,Arsenal,16,11,1.32,4
+3754290,BQ1,Leicester City,"",sự kiện,3754211,2015-11-21,Newcastle United,16,10,1.866,5
+3754290,BQ1,Leicester City,"",sự kiện,3754237,2015-08-08,Sunderland,14,11,1.176,6
+3754290,BQ1,Leicester City,"",sự kiện,3754335,2015-10-03,Norwich City,14,11,2.336,7
+3754290,BQ1,Leicester City,"",sự kiện,3754085,2015-12-05,Swansea City,14,9,1.598,8
+3754290,BQ1,Leicester City,"",sự kiện,3754203,2015-08-15,West Ham United,12,5,0.577,9
+3754290,BQ1,Leicester City,"",sự kiện,3753987,2015-08-22,Tottenham Hotspur,12,6,0.27,10
+3754290,BQ1,Leicester City,"",sự kiện,3754302,2015-10-17,Southampton,12,10,1.287,11
+3754290,BQ1,Leicester City,"",sự kiện,3754341,2016-01-23,Stoke City,10,6,0.621,12
+3754290,BQ1,Leicester City,"",sự kiện,3754146,2015-09-19,Stoke City,9,4,0.461,13
+3754290,BQ1,Leicester City,"",sự kiện,3754343,2015-12-26,Liverpool,9,4,0.552,14
+3754290,BQ1,Leicester City,"",sự kiện,3754023,2015-08-29,AFC Bournemouth,8,2,0.045,15
+3754290,BQ1,Leicester City,"",sự kiện,3754156,2015-11-07,Watford,8,6,0.551,16
+3754290,BQ1,Leicester City,"",sự kiện,3754045,2015-12-29,Manchester City,8,5,0.472,17
+3754290,BQ1,Leicester City,"",sự kiện,3754250,2016-01-16,Aston Villa,8,2,0.307,18
+3754290,BQ1,Leicester City,"",sự kiện,3754263,2015-10-24,Crystal Palace,7,2,0.856,19
+3754290,BQ1,Leicester City,"",sự kiện,3754186,2015-11-28,Manchester United,7,4,0.363,20
+3754290,BQ1,Leicester City,"",sự kiện,3754166,2015-12-19,Everton,7,4,0.322,21
+3754290,BQ1,Leicester City,"",sự kiện,3754013,2015-12-14,Chelsea,6,5,0.48,22
+3754290,BQ1,Leicester City,"",sự kiện,3754275,2016-02-02,Liverpool,6,1,0.356,23
+3754290,BQ1,Leicester City,"",sự kiện,3754065,2016-01-13,Tottenham Hotspur,5,4,0.619,24
+3754290,BQ2,Leicester City,"",sự kiện,3754341,2016-01-23,Stoke City,20,0,0.0,1
+3754290,BQ2,Leicester City,"",sự kiện,3754085,2015-12-05,Swansea City,18,0,0.0,2
+3754290,BQ2,Leicester City,"",sự kiện,3754250,2016-01-16,Aston Villa,18,1,0.04,3
+3754290,BQ2,Leicester City,"",sự kiện,3754211,2015-11-21,Newcastle United,15,0,0.0,4
+3754290,BQ2,Leicester City,"",sự kiện,3754237,2015-08-08,Sunderland,12,0,0.0,5
+3754290,BQ2,Leicester City,"",sự kiện,3754023,2015-08-29,AFC Bournemouth,12,1,0.209,6
+3754290,BQ2,Leicester City,"",sự kiện,3754302,2015-10-17,Southampton,12,0,0.0,7
+3754290,BQ2,Leicester City,"",sự kiện,3754343,2015-12-26,Liverpool,12,1,0.023,8
+3754290,BQ2,Leicester City,"",sự kiện,3754045,2015-12-29,Manchester City,12,1,0.036,9
+3754290,BQ2,Leicester City,"",sự kiện,3754006,2015-10-31,West Bromwich Albion,11,0,0.0,10
+3754290,BQ2,Leicester City,"",sự kiện,3754013,2015-12-14,Chelsea,11,1,0.355,11
+3754290,BQ2,Leicester City,"",sự kiện,3754065,2016-01-13,Tottenham Hotspur,10,4,0.148,12
+3754290,BQ2,Leicester City,"",sự kiện,3754146,2015-09-19,Stoke City,9,0,0.0,13
+3754290,BQ2,Leicester City,"",sự kiện,3754275,2016-02-02,Liverpool,9,1,0.023,14
+3754290,BQ2,Leicester City,"",sự kiện,3754174,2015-09-26,Arsenal,8,1,0.096,15
+3754290,BQ2,Leicester City,"",sự kiện,3754335,2015-10-03,Norwich City,8,0,0.0,16
+3754290,BQ2,Leicester City,"",sự kiện,3754263,2015-10-24,Crystal Palace,8,0,0.0,17
+3754290,BQ2,Leicester City,"",sự kiện,3754166,2015-12-19,Everton,8,0,0.0,18
+3754290,BQ2,Leicester City,"",sự kiện,3754203,2015-08-15,West Ham United,7,0,0.0,19
+3754290,BQ2,Leicester City,"",sự kiện,3754106,2015-09-13,Aston Villa,6,0,0.0,20
+3754290,BQ2,Leicester City,"",sự kiện,3754156,2015-11-07,Watford,6,0,0.0,21
+3754290,BQ2,Leicester City,"",sự kiện,3754058,2016-01-02,AFC Bournemouth,6,1,0.043,22
+3754290,BQ2,Leicester City,"",sự kiện,3753987,2015-08-22,Tottenham Hotspur,4,0,0.0,23
+3754290,BQ2,Leicester City,"",sự kiện,3754186,2015-11-28,Manchester United,3,0,0.0,24
+3754290,BQ3,Leicester City,"",sự kiện,3754290,2016-02-06,Manchester City,30,0,0.0,1
+3754290,BQ3,Manchester City,"",sự kiện,3754290,2016-02-06,Leicester City,15,0,0.0,1
+3754290,BQ4,Leicester City,"",sự kiện,3754211,2015-11-21,Newcastle United,9,5,0.839,1
+3754290,BQ4,Leicester City,"",sự kiện,3754335,2015-10-03,Norwich City,8,2,0.243,2
+3754290,BQ4,Leicester City,"",sự kiện,3754085,2015-12-05,Swansea City,8,2,0.302,3
+3754290,BQ4,Leicester City,"",sự kiện,3754065,2016-01-13,Tottenham Hotspur,8,4,0.194,4
+3754290,BQ4,Leicester City,"",sự kiện,3754341,2016-01-23,Stoke City,8,2,0.196,5
+3754290,BQ4,Leicester City,"",sự kiện,3754302,2015-10-17,Southampton,7,4,0.183,6
+3754290,BQ4,Leicester City,"",sự kiện,3754058,2016-01-02,AFC Bournemouth,7,4,0.699,7
+3754290,BQ4,Leicester City,"",sự kiện,3754237,2015-08-08,Sunderland,6,2,0.137,8
+3754290,BQ4,Leicester City,"",sự kiện,3754174,2015-09-26,Arsenal,6,2,0.183,9
+3754290,BQ4,Leicester City,"",sự kiện,3754343,2015-12-26,Liverpool,6,0,0.0,10
+3754290,BQ4,Leicester City,"",sự kiện,3754203,2015-08-15,West Ham United,4,2,0.097,11
+3754290,BQ4,Leicester City,"",sự kiện,3754023,2015-08-29,AFC Bournemouth,4,0,0.0,12
+3754290,BQ4,Leicester City,"",sự kiện,3754106,2015-09-13,Aston Villa,4,1,0.065,13
+3754290,BQ4,Leicester City,"",sự kiện,3754146,2015-09-19,Stoke City,4,2,0.192,14
+3754290,BQ4,Leicester City,"",sự kiện,3754006,2015-10-31,West Bromwich Albion,4,1,0.027,15
+3754290,BQ4,Leicester City,"",sự kiện,3754156,2015-11-07,Watford,4,2,0.236,16
+3754290,BQ4,Leicester City,"",sự kiện,3754250,2016-01-16,Aston Villa,4,2,0.063,17
+3754290,BQ4,Leicester City,"",sự kiện,3754263,2015-10-24,Crystal Palace,3,0,0.0,18
+3754290,BQ4,Leicester City,"",sự kiện,3754275,2016-02-02,Liverpool,3,1,0.075,19
+3754290,BQ4,Leicester City,"",sự kiện,3753987,2015-08-22,Tottenham Hotspur,2,2,0.096,20
+3754290,BQ4,Leicester City,"",sự kiện,3754166,2015-12-19,Everton,2,1,0.095,21
+3754290,BQ4,Leicester City,"",sự kiện,3754186,2015-11-28,Manchester United,1,0,0.0,22
+3754290,BQ4,Leicester City,"",sự kiện,3754013,2015-12-14,Chelsea,1,1,0.12,23
+3754290,BQ4,Leicester City,"",sự kiện,3754045,2015-12-29,Manchester City,1,0,0.0,24
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754085,2015-12-05,Swansea City,10,10,0.464,1
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754146,2015-09-19,Stoke City,8,8,0.389,2
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754106,2015-09-13,Aston Villa,7,7,0.732,3
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754058,2016-01-02,AFC Bournemouth,6,6,0.409,4
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754174,2015-09-26,Arsenal,5,5,0.397,5
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754302,2015-10-17,Southampton,5,5,0.592,6
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754250,2016-01-16,Aston Villa,5,5,0.366,7
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754237,2015-08-08,Sunderland,4,4,0.29,8
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754203,2015-08-15,West Ham United,4,4,0.215,9
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754335,2015-10-03,Norwich City,4,4,0.66,10
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754263,2015-10-24,Crystal Palace,4,4,0.219,11
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754211,2015-11-21,Newcastle United,4,4,1.314,12
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754156,2015-11-07,Watford,3,3,0.241,13
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754341,2016-01-23,Stoke City,3,3,0.399,14
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754006,2015-10-31,West Bromwich Albion,2,2,0.356,15
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754065,2016-01-13,Tottenham Hotspur,2,2,0.106,16
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754275,2016-02-02,Liverpool,2,2,0.079,17
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3753987,2015-08-22,Tottenham Hotspur,1,1,0.05,18
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754023,2015-08-29,AFC Bournemouth,1,1,0.034,19
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754186,2015-11-28,Manchester United,1,1,0.028,20
+3754290,BQ5,Leicester City,Danny Drinkwater,nhận bóng,3754045,2015-12-29,Manchester City,1,1,0.106,21
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754237,2015-08-08,Sunderland,6,6,0.541,1
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754106,2015-09-13,Aston Villa,6,6,0.732,2
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754302,2015-10-17,Southampton,6,6,1.01,3
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754146,2015-09-19,Stoke City,5,5,0.431,4
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754335,2015-10-03,Norwich City,5,5,0.908,5
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754045,2015-12-29,Manchester City,5,5,0.511,6
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754174,2015-09-26,Arsenal,4,4,0.397,7
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754250,2016-01-16,Aston Villa,4,4,0.366,8
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754341,2016-01-23,Stoke City,4,4,0.461,9
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754203,2015-08-15,West Ham United,3,3,0.215,10
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754211,2015-11-21,Newcastle United,3,3,1.341,11
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754085,2015-12-05,Swansea City,3,3,0.464,12
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754058,2016-01-02,AFC Bournemouth,3,3,0.409,13
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754065,2016-01-13,Tottenham Hotspur,3,3,0.641,14
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754275,2016-02-02,Liverpool,3,3,0.094,15
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754263,2015-10-24,Crystal Palace,2,2,0.219,16
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754006,2015-10-31,West Bromwich Albion,2,2,0.356,17
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754156,2015-11-07,Watford,2,2,0.241,18
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3753987,2015-08-22,Tottenham Hotspur,1,1,0.05,19
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754023,2015-08-29,AFC Bournemouth,1,1,0.034,20
+3754290,BQ5,Leicester City,Danny Drinkwater,đợt tấn công,3754186,2015-11-28,Manchester United,1,1,0.028,21
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754302,2015-10-17,Southampton,9,9,1.271,1
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754211,2015-11-21,Newcastle United,8,8,0.669,2
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754174,2015-09-26,Arsenal,7,7,1.255,3
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754237,2015-08-08,Sunderland,6,6,0.694,4
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754006,2015-10-31,West Bromwich Albion,6,6,0.75,5
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754085,2015-12-05,Swansea City,6,6,1.084,6
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754045,2015-12-29,Manchester City,6,6,0.428,7
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754106,2015-09-13,Aston Villa,5,5,0.49,8
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754335,2015-10-03,Norwich City,5,5,0.809,9
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754146,2015-09-19,Stoke City,4,4,0.345,10
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754275,2016-02-02,Liverpool,4,4,0.461,11
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754203,2015-08-15,West Ham United,3,3,0.748,12
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754263,2015-10-24,Crystal Palace,3,3,0.879,13
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754156,2015-11-07,Watford,3,3,0.26,14
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754058,2016-01-02,AFC Bournemouth,3,3,0.207,15
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754250,2016-01-16,Aston Villa,3,3,1.133,16
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754341,2016-01-23,Stoke City,3,3,0.449,17
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3753987,2015-08-22,Tottenham Hotspur,2,2,0.078,18
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754065,2016-01-13,Tottenham Hotspur,2,2,0.312,19
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754023,2015-08-29,AFC Bournemouth,1,1,0.034,20
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754186,2015-11-28,Manchester United,1,1,0.142,21
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754166,2015-12-19,Everton,1,1,0.067,22
+3754290,BQ5,Leicester City,Jamie Vardy,nhận bóng,3754343,2015-12-26,Liverpool,1,1,0.106,23
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754302,2015-10-17,Southampton,11,11,1.449,1
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754237,2015-08-08,Sunderland,7,7,0.79,2
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754106,2015-09-13,Aston Villa,6,6,0.533,3
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754211,2015-11-21,Newcastle United,6,6,1.138,4
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754085,2015-12-05,Swansea City,6,6,1.501,5
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754174,2015-09-26,Arsenal,5,5,1.255,6
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754335,2015-10-03,Norwich City,5,5,0.809,7
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754006,2015-10-31,West Bromwich Albion,5,5,0.75,8
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754045,2015-12-29,Manchester City,5,5,0.428,9
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754275,2016-02-02,Liverpool,5,5,0.928,10
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754263,2015-10-24,Crystal Palace,4,4,0.928,11
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754156,2015-11-07,Watford,4,4,0.455,12
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754250,2016-01-16,Aston Villa,4,4,1.282,13
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3753987,2015-08-22,Tottenham Hotspur,3,3,0.096,14
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754146,2015-09-19,Stoke City,3,3,0.345,15
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754166,2015-12-19,Everton,3,3,0.227,16
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754058,2016-01-02,AFC Bournemouth,3,3,0.276,17
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754341,2016-01-23,Stoke City,3,3,0.449,18
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754203,2015-08-15,West Ham United,2,2,0.748,19
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754186,2015-11-28,Manchester United,2,2,0.177,20
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754065,2016-01-13,Tottenham Hotspur,2,2,0.312,21
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754023,2015-08-29,AFC Bournemouth,1,1,0.034,22
+3754290,BQ5,Leicester City,Jamie Vardy,đợt tấn công,3754343,2015-12-26,Liverpool,1,1,0.106,23
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754237,2015-08-08,Sunderland,11,11,0.747,1
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754085,2015-12-05,Swansea City,11,11,1.139,2
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754106,2015-09-13,Aston Villa,9,9,0.736,3
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754174,2015-09-26,Arsenal,8,8,0.627,4
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754006,2015-10-31,West Bromwich Albion,8,8,0.943,5
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754186,2015-11-28,Manchester United,6,6,0.221,6
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3753987,2015-08-22,Tottenham Hotspur,5,5,0.389,7
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754302,2015-10-17,Southampton,5,5,0.731,8
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754211,2015-11-21,Newcastle United,5,5,1.004,9
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754275,2016-02-02,Liverpool,5,5,0.169,10
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754203,2015-08-15,West Ham United,4,4,0.429,11
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754156,2015-11-07,Watford,4,4,0.241,12
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754045,2015-12-29,Manchester City,4,4,0.364,13
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754058,2016-01-02,AFC Bournemouth,4,4,0.392,14
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754146,2015-09-19,Stoke City,3,3,0.246,15
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754166,2015-12-19,Everton,3,3,0.02,16
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754341,2016-01-23,Stoke City,3,3,0.176,17
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754343,2015-12-26,Liverpool,2,2,0.21,18
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754250,2016-01-16,Aston Villa,2,2,0.332,19
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754013,2015-12-14,Chelsea,1,1,0.046,20
+3754290,BQ5,Leicester City,Riyad Mahrez,nhận bóng,3754065,2016-01-13,Tottenham Hotspur,1,1,0.535,21
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754085,2015-12-05,Swansea City,9,9,1.319,1
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754106,2015-09-13,Aston Villa,8,8,0.842,2
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754237,2015-08-08,Sunderland,7,7,0.747,3
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754006,2015-10-31,West Bromwich Albion,7,7,0.97,4
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754211,2015-11-21,Newcastle United,6,6,1.164,5
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754275,2016-02-02,Liverpool,6,6,0.203,6
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3753987,2015-08-22,Tottenham Hotspur,5,5,0.389,7
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754302,2015-10-17,Southampton,5,5,0.827,8
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754045,2015-12-29,Manchester City,5,5,0.387,9
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754341,2016-01-23,Stoke City,5,5,0.58,10
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754203,2015-08-15,West Ham United,4,4,0.429,11
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754174,2015-09-26,Arsenal,4,4,0.627,12
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754156,2015-11-07,Watford,3,3,0.324,13
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754186,2015-11-28,Manchester United,3,3,0.221,14
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754013,2015-12-14,Chelsea,3,3,0.177,15
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754058,2016-01-02,AFC Bournemouth,3,3,0.392,16
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754146,2015-09-19,Stoke City,2,2,0.246,17
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754263,2015-10-24,Crystal Palace,2,2,0.994,18
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754166,2015-12-19,Everton,2,2,0.039,19
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754343,2015-12-26,Liverpool,2,2,0.21,20
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754065,2016-01-13,Tottenham Hotspur,2,2,0.604,21
+3754290,BQ5,Leicester City,Riyad Mahrez,đợt tấn công,3754250,2016-01-16,Aston Villa,2,2,0.332,22
+3754124,BQ1,Manchester United,"",sự kiện,3754008,2015-09-26,Sunderland,31,7,2.043,1
+3754124,BQ1,Manchester United,"",sự kiện,3754254,2015-08-22,Newcastle United,29,8,0.447,2
+3754124,BQ1,Manchester United,"",sự kiện,3754319,2016-01-02,Swansea City,26,14,1.165,3
+3754124,BQ1,Manchester United,"",sự kiện,3754171,2015-10-04,Arsenal,22,3,0.939,4
+3754124,BQ1,Manchester United,"",sự kiện,3754044,2015-12-19,Norwich City,22,4,0.626,5
+3754124,BQ1,Manchester United,"",sự kiện,3754094,2016-02-02,Stoke City,20,13,2.387,6
+3754124,BQ1,Manchester United,"",sự kiện,3754232,2016-03-02,Watford,19,6,0.388,7
+3754124,BQ1,Manchester United,"",sự kiện,3754031,2016-02-13,Sunderland,18,9,0.76,8
+3754124,BQ1,Manchester United,"",sự kiện,3754221,2015-08-30,Swansea City,17,8,0.731,9
+3754124,BQ1,Manchester United,"",sự kiện,3754297,2015-11-07,West Bromwich Albion,16,5,0.478,10
+3754124,BQ1,Manchester United,"",sự kiện,3754256,2015-10-17,Everton,15,7,1.244,11
+3754124,BQ1,Manchester United,"",sự kiện,3754347,2015-12-05,West Ham United,15,8,1.267,12
+3754124,BQ1,Manchester United,"",sự kiện,3754019,2015-12-28,Chelsea,15,8,1.114,13
+3754124,BQ1,Manchester United,"",sự kiện,3754185,2015-11-21,Watford,14,8,0.649,14
+3754124,BQ1,Manchester United,"",sự kiện,3754014,2015-12-26,Stoke City,14,4,0.772,15
+3754124,BQ1,Manchester United,"",sự kiện,3754281,2016-02-07,Chelsea,13,8,0.513,16
+3754124,BQ1,Manchester United,"",sự kiện,3754186,2015-11-28,Leicester City,12,5,0.359,17
+3754124,BQ1,Manchester United,"",sự kiện,3754162,2015-12-12,AFC Bournemouth,12,2,0.171,18
+3754124,BQ1,Manchester United,"",sự kiện,3754107,2015-08-14,Aston Villa,10,4,0.352,19
+3754124,BQ1,Manchester United,"",sự kiện,3754003,2015-09-12,Liverpool,10,1,0.418,20
+3754124,BQ1,Manchester United,"",sự kiện,3754223,2015-10-31,Crystal Palace,10,2,0.406,21
+3754124,BQ1,Manchester United,"",sự kiện,3754345,2016-01-17,Liverpool,10,3,0.213,22
+3754124,BQ1,Manchester United,"",sự kiện,3754088,2016-01-12,Newcastle United,9,4,0.773,23
+3754124,BQ1,Manchester United,"",sự kiện,3754200,2016-01-23,Southampton,9,1,0.028,24
+3754124,BQ1,Manchester United,"",sự kiện,3754011,2015-09-20,Southampton,8,4,1.085,25
+3754124,BQ1,Manchester United,"",sự kiện,3754239,2016-02-28,Arsenal,8,2,0.243,26
+3754124,BQ1,Manchester United,"",sự kiện,3754081,2016-03-06,West Bromwich Albion,8,4,0.256,27
+3754124,BQ1,Manchester United,"",sự kiện,3754015,2015-10-25,Manchester City,5,2,0.174,28
+3754124,BQ1,Manchester United,"",sự kiện,3754097,2015-08-08,Tottenham Hotspur,4,2,0.147,29
+3754124,BQ2,Manchester United,"",sự kiện,3754097,2015-08-08,Tottenham Hotspur,28,2,0.195,1
+3754124,BQ2,Manchester United,"",sự kiện,3754319,2016-01-02,Swansea City,25,0,0.0,2
+3754124,BQ2,Manchester United,"",sự kiện,3754200,2016-01-23,Southampton,25,0,0.0,3
+3754124,BQ2,Manchester United,"",sự kiện,3754094,2016-02-02,Stoke City,23,1,0.025,4
+3754124,BQ2,Manchester United,"",sự kiện,3754221,2015-08-30,Swansea City,20,2,0.026,5
+3754124,BQ2,Manchester United,"",sự kiện,3754011,2015-09-20,Southampton,20,0,0.0,6
+3754124,BQ2,Manchester United,"",sự kiện,3754223,2015-10-31,Crystal Palace,20,0,0.0,7
+3754124,BQ2,Manchester United,"",sự kiện,3754031,2016-02-13,Sunderland,19,0,0.0,8
+3754124,BQ2,Manchester United,"",sự kiện,3754239,2016-02-28,Arsenal,19,1,0.306,9
+3754124,BQ2,Manchester United,"",sự kiện,3754256,2015-10-17,Everton,18,1,0.027,10
+3754124,BQ2,Manchester United,"",sự kiện,3754107,2015-08-14,Aston Villa,17,0,0.0,11
+3754124,BQ2,Manchester United,"",sự kiện,3754081,2016-03-06,West Bromwich Albion,16,3,0.021,12
+3754124,BQ2,Manchester United,"",sự kiện,3754186,2015-11-28,Leicester City,15,2,0.035,13
+3754124,BQ2,Manchester United,"",sự kiện,3754345,2016-01-17,Liverpool,15,1,0.02,14
+3754124,BQ2,Manchester United,"",sự kiện,3754171,2015-10-04,Arsenal,14,0,0.0,15
+3754124,BQ2,Manchester United,"",sự kiện,3754297,2015-11-07,West Bromwich Albion,14,0,0.0,16
+3754124,BQ2,Manchester United,"",sự kiện,3754185,2015-11-21,Watford,14,0,0.0,17
+3754124,BQ2,Manchester United,"",sự kiện,3754281,2016-02-07,Chelsea,14,0,0.0,18
+3754124,BQ2,Manchester United,"",sự kiện,3754003,2015-09-12,Liverpool,12,0,0.0,19
+3754124,BQ2,Manchester United,"",sự kiện,3754347,2015-12-05,West Ham United,12,0,0.0,20
+3754124,BQ2,Manchester United,"",sự kiện,3754232,2016-03-02,Watford,11,1,0.049,21
+3754124,BQ2,Manchester United,"",sự kiện,3754015,2015-10-25,Manchester City,10,0,0.0,22
+3754124,BQ2,Manchester United,"",sự kiện,3754162,2015-12-12,AFC Bournemouth,10,0,0.0,23
+3754124,BQ2,Manchester United,"",sự kiện,3754019,2015-12-28,Chelsea,10,0,0.0,24
+3754124,BQ2,Manchester United,"",sự kiện,3754254,2015-08-22,Newcastle United,9,0,0.0,25
+3754124,BQ2,Manchester United,"",sự kiện,3754008,2015-09-26,Sunderland,9,0,0.0,26
+3754124,BQ2,Manchester United,"",sự kiện,3754014,2015-12-26,Stoke City,8,0,0.0,27
+3754124,BQ2,Manchester United,"",sự kiện,3754088,2016-01-12,Newcastle United,6,0,0.0,28
+3754124,BQ2,Manchester United,"",sự kiện,3754044,2015-12-19,Norwich City,4,0,0.0,29
+3754124,BQ4,Manchester United,"",sự kiện,3754014,2015-12-26,Stoke City,12,0,0.0,1
+3754124,BQ4,Manchester United,"",sự kiện,3754254,2015-08-22,Newcastle United,11,1,0.147,2
+3754124,BQ4,Manchester United,"",sự kiện,3754044,2015-12-19,Norwich City,11,1,0.07,3
+3754124,BQ4,Manchester United,"",sự kiện,3754281,2016-02-07,Chelsea,11,4,0.219,4
+3754124,BQ4,Manchester United,"",sự kiện,3754185,2015-11-21,Watford,10,2,0.156,5
+3754124,BQ4,Manchester United,"",sự kiện,3754232,2016-03-02,Watford,9,2,0.172,6
+3754124,BQ4,Manchester United,"",sự kiện,3754186,2015-11-28,Leicester City,8,4,0.404,7
+3754124,BQ4,Manchester United,"",sự kiện,3754031,2016-02-13,Sunderland,8,0,0.0,8
+3754124,BQ4,Manchester United,"",sự kiện,3754162,2015-12-12,AFC Bournemouth,7,2,0.226,9
+3754124,BQ4,Manchester United,"",sự kiện,3754171,2015-10-04,Arsenal,6,1,0.045,10
+3754124,BQ4,Manchester United,"",sự kiện,3754015,2015-10-25,Manchester City,6,2,0.058,11
+3754124,BQ4,Manchester United,"",sự kiện,3754347,2015-12-05,West Ham United,6,5,0.403,12
+3754124,BQ4,Manchester United,"",sự kiện,3754107,2015-08-14,Aston Villa,5,1,0.007,13
+3754124,BQ4,Manchester United,"",sự kiện,3754011,2015-09-20,Southampton,5,1,0.174,14
+3754124,BQ4,Manchester United,"",sự kiện,3754008,2015-09-26,Sunderland,5,0,0.0,15
+3754124,BQ4,Manchester United,"",sự kiện,3754297,2015-11-07,West Bromwich Albion,5,2,0.1,16
+3754124,BQ4,Manchester United,"",sự kiện,3754019,2015-12-28,Chelsea,5,0,0.0,17
+3754124,BQ4,Manchester United,"",sự kiện,3754081,2016-03-06,West Bromwich Albion,5,0,0.0,18
+3754124,BQ4,Manchester United,"",sự kiện,3754003,2015-09-12,Liverpool,4,0,0.0,19
+3754124,BQ4,Manchester United,"",sự kiện,3754319,2016-01-02,Swansea City,4,0,0.0,20
+3754124,BQ4,Manchester United,"",sự kiện,3754345,2016-01-17,Liverpool,4,2,0.114,21
+3754124,BQ4,Manchester United,"",sự kiện,3754200,2016-01-23,Southampton,4,0,0.0,22
+3754124,BQ4,Manchester United,"",sự kiện,3754256,2015-10-17,Everton,3,1,0.401,23
+3754124,BQ4,Manchester United,"",sự kiện,3754223,2015-10-31,Crystal Palace,3,0,0.0,24
+3754124,BQ4,Manchester United,"",sự kiện,3754088,2016-01-12,Newcastle United,3,3,0.124,25
+3754124,BQ4,Manchester United,"",sự kiện,3754094,2016-02-02,Stoke City,2,0,0.0,26
+3754124,BQ4,Manchester United,"",sự kiện,3754239,2016-02-28,Arsenal,2,0,0.0,27
+3754124,BQ4,Manchester United,"",sự kiện,3754097,2015-08-08,Tottenham Hotspur,1,0,0.0,28
+3754124,BQ4,Manchester United,"",sự kiện,3754221,2015-08-30,Swansea City,1,0,0.0,29
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754094,2016-02-02,Stoke City,16,16,1.33,1
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754319,2016-01-02,Swansea City,12,12,0.588,2
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754281,2016-02-07,Chelsea,11,11,0.272,3
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754297,2015-11-07,West Bromwich Albion,8,8,0.376,4
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754019,2015-12-28,Chelsea,7,7,0.818,5
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754081,2016-03-06,West Bromwich Albion,7,7,0.268,6
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754256,2015-10-17,Everton,6,6,0.276,7
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754347,2015-12-05,West Ham United,6,6,0.964,8
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754031,2016-02-13,Sunderland,6,6,0.197,9
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754008,2015-09-26,Sunderland,5,5,1.046,10
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754171,2015-10-04,Arsenal,4,4,0.422,11
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754186,2015-11-28,Leicester City,4,4,0.132,12
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754014,2015-12-26,Stoke City,4,4,0.206,13
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754088,2016-01-12,Newcastle United,4,4,0.566,14
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754003,2015-09-12,Liverpool,3,3,0.444,15
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754015,2015-10-25,Manchester City,3,3,0.04,16
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754345,2016-01-17,Liverpool,3,3,0.165,17
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754200,2016-01-23,Southampton,3,3,0.064,18
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754011,2015-09-20,Southampton,2,2,0.076,19
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754223,2015-10-31,Crystal Palace,2,2,0.406,20
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754232,2016-03-02,Watford,2,2,0.115,21
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754162,2015-12-12,AFC Bournemouth,1,1,0.041,22
+3754124,BQ5,Manchester United,Anthony Martial,nhận bóng,3754044,2015-12-19,Norwich City,1,1,0.215,23
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754094,2016-02-02,Stoke City,9,9,1.33,1
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754319,2016-01-02,Swansea City,6,6,0.588,2
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754281,2016-02-07,Chelsea,6,6,0.272,3
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754297,2015-11-07,West Bromwich Albion,5,5,0.376,4
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754347,2015-12-05,West Ham United,5,5,0.964,5
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754019,2015-12-28,Chelsea,5,5,0.855,6
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754256,2015-10-17,Everton,4,4,0.512,7
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754088,2016-01-12,Newcastle United,4,4,0.566,8
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754081,2016-03-06,West Bromwich Albion,4,4,0.268,9
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754011,2015-09-20,Southampton,3,3,0.801,10
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754008,2015-09-26,Sunderland,3,3,1.046,11
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754171,2015-10-04,Arsenal,3,3,0.422,12
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754014,2015-12-26,Stoke City,3,3,0.233,13
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754345,2016-01-17,Liverpool,3,3,0.207,14
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754031,2016-02-13,Sunderland,3,3,0.197,15
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754003,2015-09-12,Liverpool,2,2,0.444,16
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754223,2015-10-31,Crystal Palace,2,2,0.406,17
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754186,2015-11-28,Leicester City,2,2,0.132,18
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754044,2015-12-19,Norwich City,2,2,0.275,19
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754200,2016-01-23,Southampton,2,2,0.064,20
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754232,2016-03-02,Watford,2,2,0.115,21
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754015,2015-10-25,Manchester City,1,1,0.04,22
+3754124,BQ5,Manchester United,Anthony Martial,đợt tấn công,3754162,2015-12-12,AFC Bournemouth,1,1,0.041,23
+3754124,BQ5,Manchester United,Jesse Lingard,nhận bóng,3754281,2016-02-07,Chelsea,12,12,0.458,1
+3754124,BQ5,Manchester United,Jesse Lingard,nhận bóng,3754347,2015-12-05,West Ham United,9,9,0.81,2
+3754124,BQ5,Manchester United,Jesse Lingard,nhận bóng,3754185,2015-11-21,Watford,5,5,0.666,3
+3754124,BQ5,Manchester United,Jesse Lingard,nhận bóng,3754081,2016-03-06,West Bromwich Albion,5,5,0.179,4
+3754124,BQ5,Manchester United,Jesse Lingard,nhận bóng,3754297,2015-11-07,West Bromwich Albion,4,4,0.321,5
+3754124,BQ5,Manchester United,Jesse Lingard,nhận bóng,3754088,2016-01-12,Newcastle United,4,4,0.617,6
+3754124,BQ5,Manchester United,Jesse Lingard,nhận bóng,3754223,2015-10-31,Crystal Palace,3,3,0.165,7
+3754124,BQ5,Manchester United,Jesse Lingard,nhận bóng,3754345,2016-01-17,Liverpool,2,2,0.084,8
+3754124,BQ5,Manchester United,Jesse Lingard,nhận bóng,3754094,2016-02-02,Stoke City,2,2,0.42,9
+3754124,BQ5,Manchester United,Jesse Lingard,nhận bóng,3754239,2016-02-28,Arsenal,2,2,0.196,10
+3754124,BQ5,Manchester United,Jesse Lingard,nhận bóng,3754200,2016-01-23,Southampton,1,1,0.029,11
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754347,2015-12-05,West Ham United,8,8,1.074,1
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754281,2016-02-07,Chelsea,7,7,0.458,2
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754297,2015-11-07,West Bromwich Albion,4,4,0.321,3
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754185,2015-11-21,Watford,4,4,0.704,4
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754088,2016-01-12,Newcastle United,3,3,0.617,5
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754081,2016-03-06,West Bromwich Albion,3,3,0.179,6
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754200,2016-01-23,Southampton,2,2,0.057,7
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754094,2016-02-02,Stoke City,2,2,0.42,8
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754256,2015-10-17,Everton,1,1,0.075,9
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754223,2015-10-31,Crystal Palace,1,1,0.165,10
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754345,2016-01-17,Liverpool,1,1,0.084,11
+3754124,BQ5,Manchester United,Jesse Lingard,đợt tấn công,3754239,2016-02-28,Arsenal,1,1,0.196,12
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754094,2016-02-02,Stoke City,14,14,1.175,1
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754254,2015-08-22,Newcastle United,13,13,1.043,2
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754281,2016-02-07,Chelsea,12,12,0.449,3
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754011,2015-09-20,Southampton,9,9,0.655,4
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754171,2015-10-04,Arsenal,9,9,1.048,5
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754232,2016-03-02,Watford,9,9,0.292,6
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754186,2015-11-28,Leicester City,8,8,0.336,7
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754044,2015-12-19,Norwich City,8,8,0.549,8
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754031,2016-02-13,Sunderland,8,8,0.313,9
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754347,2015-12-05,West Ham United,7,7,0.369,10
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754319,2016-01-02,Swansea City,7,7,0.327,11
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754008,2015-09-26,Sunderland,6,6,1.315,12
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754097,2015-08-08,Tottenham Hotspur,5,5,0.274,13
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754221,2015-08-30,Swansea City,5,5,0.392,14
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754185,2015-11-21,Watford,4,4,0.115,15
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754014,2015-12-26,Stoke City,4,4,0.631,16
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754019,2015-12-28,Chelsea,4,4,0.088,17
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754239,2016-02-28,Arsenal,4,4,0.298,18
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754297,2015-11-07,West Bromwich Albion,3,3,0.099,19
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754081,2016-03-06,West Bromwich Albion,3,3,0.031,20
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754107,2015-08-14,Aston Villa,2,2,0.089,21
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754256,2015-10-17,Everton,2,2,0.043,22
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754015,2015-10-25,Manchester City,2,2,0.04,23
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754223,2015-10-31,Crystal Palace,1,1,0.241,24
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754162,2015-12-12,AFC Bournemouth,1,1,0.058,25
+3754124,BQ5,Manchester United,Juan Manuel Mata García,nhận bóng,3754200,2016-01-23,Southampton,1,1,0.023,26
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754254,2015-08-22,Newcastle United,9,9,1.043,1
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754281,2016-02-07,Chelsea,7,7,0.449,2
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754094,2016-02-02,Stoke City,6,6,1.175,3
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754221,2015-08-30,Swansea City,5,5,0.392,4
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754171,2015-10-04,Arsenal,5,5,1.048,5
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754186,2015-11-28,Leicester City,5,5,0.336,6
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754319,2016-01-02,Swansea City,5,5,0.342,7
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754232,2016-03-02,Watford,5,5,0.292,8
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754011,2015-09-20,Southampton,4,4,0.813,9
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754008,2015-09-26,Sunderland,4,4,1.497,10
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754044,2015-12-19,Norwich City,4,4,0.549,11
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754031,2016-02-13,Sunderland,4,4,0.313,12
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754097,2015-08-08,Tottenham Hotspur,3,3,0.274,13
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754256,2015-10-17,Everton,3,3,0.143,14
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754297,2015-11-07,West Bromwich Albion,3,3,0.126,15
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754185,2015-11-21,Watford,3,3,0.115,16
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754347,2015-12-05,West Ham United,3,3,0.369,17
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754014,2015-12-26,Stoke City,3,3,0.631,18
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754019,2015-12-28,Chelsea,3,3,0.088,19
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754239,2016-02-28,Arsenal,3,3,0.298,20
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754107,2015-08-14,Aston Villa,2,2,0.284,21
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754015,2015-10-25,Manchester City,1,1,0.04,22
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754223,2015-10-31,Crystal Palace,1,1,0.241,23
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754162,2015-12-12,AFC Bournemouth,1,1,0.058,24
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754200,2016-01-23,Southampton,1,1,0.023,25
+3754124,BQ5,Manchester United,Juan Manuel Mata García,đợt tấn công,3754081,2016-03-06,West Bromwich Albion,1,1,0.031,26

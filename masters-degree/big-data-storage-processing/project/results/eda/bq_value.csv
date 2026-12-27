@@ -1,0 +1,12 @@
+bq,what,value
+BQ1,"lượt vào vòng cấm thêm qua làn bị báo, khi có báo",0.5733
+BQ1,xG của số lượt ấy,0.0360
+BQ2,đường chuyền bị ép ở x<30 mỗi đội-trận,14.9423
+BQ2,cú sút ròng của số đường ấy,0.2225
+BQ2,xG ròng của số đường ấy,0.0228
+BQ3,đợt đỏ mỗi đội-trận,0.7077
+BQ3,điểm % bàn thua thêm trong 10 phút sau một phút đỏ,5.7300
+BQ4,"quả thêm tới vùng bị báo, khi có báo",0.3861
+BQ4,xG của số quả ấy,0.0121
+BQ5,"điểm % đợt tấn công có mặt, hơn người ngẫu nhiên",12.8900
+BQ5,đợt tấn công có cú sút mỗi đội-trận,7.1150

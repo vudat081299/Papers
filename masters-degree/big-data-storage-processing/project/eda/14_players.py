@@ -22,8 +22,12 @@ BQ6, ba biến thể, bóng ở x < 40: ep_vung (bị ép như BQ2, kỳ vọng 
 Sửa sau lần chạy đầu: phép xáo trộn của r nửa mùa. Bản đầu xáo tên trong cùng đội, cùng vị trí; nhiều vị trí chỉ có
 một người đá gần cả mùa nên xáo xong vẫn như cũ. Nay tráo dữ liệu giữa mọi cầu thủ-trận cùng vị trí trong giải, như BQ1.
 Ngưỡng của bản đầu vẫn ghi ở cột r_shuffled_team_p95.
+Thêm sau phản biện độc lập, không đổi luật chọn hay tiêu chuẩn: nơi nhận bóng chỉ tính các chuỗi mà cầu thủ có mặt
+trong 15 giây cuối (cùng thước với phần "ai"); ba mốc so (cú sút + kiến tạo sút, chỉ nhìn vị trí, chưa có đội hình);
+khoảng 95% của từng người; bảng ba đầu mối của mọi đối thủ còn lại của City.
 """
 import argparse
+import sys
 
 import duckdb
 import numpy as np
@@ -38,7 +42,8 @@ POS = {"Goalkeeper": "GK", "Left Back": "LB", "Left Wing Back": "LB", "Right Bac
        "Left Defensive Midfield": "LDM", "Right Defensive Midfield": "RDM", "Center Defensive Midfield": "CDM", "Center Midfield": "CDM", "Left Center Midfield": "LCM", "Right Center Midfield": "RCM",
        "Left Midfield": "LW", "Left Wing": "LW", "Right Midfield": "RW", "Right Wing": "RW", "Center Attacking Midfield": "AM", "Left Attacking Midfield": "AM", "Right Attacking Midfield": "AM",
        "Center Forward": "ST", "Left Center Forward": "LST", "Right Center Forward": "RST", "Secondary Striker": "ST"}
-WHO, SIMPLE = ["chuoi", "chuoi_xg", "cuoi"], ["passes", "goals"]
+WHO, SIMPLE = ["chuoi", "chuoi_xg", "cuoi"], ["passes", "goals", "shot_kp"]
+EXTRA = ["position_only", "no_lineup"]
 PRESS = ["ep_vung", "ep_vung_dai", "mat_bong"]
 PERMS = 200
 
@@ -52,7 +57,7 @@ def build(c, pq):
     c.sql("""CREATE TABLE inv AS SELECT s.match_id, s.team, s.player, s.possession, any_value(ch.xg) xg, max((ch.last_ms-s.ts_ms BETWEEN 0 AND 15000)::int) late
         FROM s JOIN ch ON ch.match_id=s.match_id AND ch.possession=s.possession AND ch.team=s.team WHERE type IN ('Pass','Carry','Dribble','Shot') AND s.player IS NOT NULL GROUP BY ALL""")
     c.sql(f"""CREATE TABLE rec AS SELECT s.match_id, s.team, s.player, s.date, s.idx, s.eid, s.period, s.ts_ms, s.x, s.y, s.possession, coalesce(p.g,'CDM') g, {ZONE} z
-        FROM s JOIN ch ON ch.match_id=s.match_id AND ch.possession=s.possession AND ch.team=s.team LEFT JOIN pos p USING(pos_raw) WHERE type='Ball Receipt*' AND outcome IS NULL AND s.player IS NOT NULL""")
+        FROM s JOIN inv i ON i.match_id=s.match_id AND i.possession=s.possession AND i.team=s.team AND i.player=s.player AND i.late=1 LEFT JOIN pos p USING(pos_raw) WHERE type='Ball Receipt*' AND outcome IS NULL AND s.player IS NOT NULL""")
     # phút trên sân: đá chính từ 0, vào thay từ lúc thay; ra khi bị thay, thẻ đỏ, hoặc hết phút 90
     c.sql(f"""CREATE TABLE mins AS WITH o AS (SELECT match_id, player, min({CLOCK}) t FROM s WHERE type='Substitution' OR card IN ('Red Card','Second Yellow') GROUP BY ALL),
         i AS (SELECT match_id, team::BIGINT team, player::BIGINT player, 0.0 t0, true starter FROM read_parquet('{pq}/starters.parquet') WHERE match_id IN (SELECT match_id FROM s)
@@ -79,7 +84,7 @@ def build(c, pq):
         r AS (SELECT match_id, team, player, """ + ",".join(f"count(*) FILTER (z={k}) z{k}" for k in range(15)) + """ FROM rec GROUP BY ALL),
         d AS (SELECT DISTINCT match_id, date, comp_id FROM s), k AS (SELECT match_id, team, count(*) team_chains FROM ch GROUP BY ALL)
         SELECT m.match_id, d.date, d.comp_id, m.team, m.player, m.starter, m.mins, coalesce(g.g,'?') g, coalesce(k.team_chains,0)::DOUBLE team_chains,
-          """ + ",".join(f"coalesce({v},0)::DOUBLE {v}" for v in WHO + SIMPLE + ["shot_kp"] + [f"z{k}" for k in range(15)]) + """
+          """ + ",".join(f"coalesce({v},0)::DOUBLE {v}" for v in WHO + SIMPLE + [f"z{k}" for k in range(15)]) + """
         FROM mins m JOIN d USING(match_id) LEFT JOIN a USING(match_id,team,player) LEFT JOIN b USING(match_id,team,player) LEFT JOIN g USING(match_id,team,player) LEFT JOIN r USING(match_id,team,player)
         LEFT JOIN k USING(match_id,team) ORDER BY date, match_id, team, player""").pl()
 
@@ -113,9 +118,10 @@ def lean(Z, L):
     return S, np.divide(S - L, se, out=np.zeros(len(S)), where=se > 0)
 
 
-def bq5(d, rng, match, names, tn):
+def bq5(d, rng, cases, names, tn):
     mid, team, player, comp, date, mins, start, grp = (d[k].to_numpy() for k in ("match_id", "team", "player", "comp_id", "date", "mins", "starter", "g"))
     met = WHO + SIMPLE
+    late = met.index("cuoi")
     X, Z = d.select(met).to_numpy(), d.select([f"z{k}" for k in range(15)]).to_numpy()
     tgt, tgt2 = d["chuoi"].to_numpy(), d["shot_kp"].to_numpy()
     groups = {g: i for i, g in enumerate(sorted(set(grp)))}
@@ -124,7 +130,9 @@ def bq5(d, rng, match, names, tn):
     odd = np.array([order[m] % 2 for m in mid]) == 1
     byteam = {t: np.where(team == t)[0] for t in np.unique(team)}
     bycomp = {k: np.where(comp == k)[0] for k in np.unique(comp)}
-    who, where, focus = [], [], []
+    who, where = [], []
+    tc = d["team_chains"].to_numpy()
+    keepers = {t: {p for p in np.unique(player[r]) if (grp[r][player[r] == p] == "GK").mean() > .5} for t, r in byteam.items()}
 
     def zone_answer(t, p, D, k):
         """Vùng nhận bóng của p vượt mức chung của người cùng vị trí ở các đội khác (trước ngày D)."""
@@ -142,6 +150,12 @@ def bq5(d, rng, match, names, tn):
         q = int((S - L).argmax())
         return S, L, z, q, int(np.bincount(gi[r]).argmax()), Z[r].sum()
 
+    # mức "chỉ nhìn vị trí": số chuỗi mỗi 90 phút của mọi người đá chính ở vị trí ấy, bốn giải, trước ngày đấu
+    posrate = {}
+    for D in np.unique(date):
+        q = (date < D) & start
+        posrate[D] = np.bincount(gi[q], X[q, late], len(groups)) / np.maximum(np.bincount(gi[q], mins[q], len(groups)), 1)
+
     for (m, t), rows in {(m, t): None for m, t in zip(mid, team)}.items():
         rt = byteam[t]
         now = rt[(mid[rt] == m) & start[rt] & (grp[rt] != "GK")]
@@ -152,12 +166,13 @@ def bq5(d, rng, match, names, tn):
             continue
         R = np.array([pre[player[i]][2] / pre[player[i]][1] * 90 for i in cand])
         lead = lambda v: (v[now] == v[now].max()) / (v[now] == v[now].max()).sum()
-        l1, l2 = dict(zip(now, lead(tgt))), dict(zip(now, lead(tgt2)))
+        l1, l2, l3 = (dict(zip(now, lead(v))) for v in (tgt, tgt2, X[:, late]))
         top3 = {i: (tgt[now] > tgt[i]).sum() < 3 for i in now}
-        base = (np.mean([l1[i] for i in cand]), np.mean([l2[i] for i in cand]), np.mean([top3[i] for i in cand]), np.mean([tgt[i] for i in cand]))
+        base = (np.mean([l1[i] for i in cand]), np.mean([l2[i] for i in cand]), np.mean([top3[i] for i in cand]), np.mean([tgt[i] for i in cand]), 3 * np.mean([l1[i] for i in cand]), np.mean([l3[i] for i in cand]))
         for j, v in enumerate(met):
-            i = cand[int(np.lexsort((-mins[cand], -R[:, j]))[0])]
-            who.append((m, odd[i], v, l1[i], l2[i], top3[i], tgt[i], d["team_chains"][int(i)], *base))
+            rank = [cand[int(q)] for q in np.lexsort((-mins[cand], -R[:, j]))]
+            i = rank[0]
+            who.append((m, odd[i], v, l1[i], l2[i], top3[i], tgt[i], tc[i], *base, sum(l1[q] for q in rank[:3]), l3[i]))
             if v in WHO:
                 a = zone_answer(t, player[i], D, k)
                 if a and a[2][a[3]] >= 2 and Z[i].sum() > 0:
@@ -167,21 +182,31 @@ def bq5(d, rng, match, names, tn):
                     where.append((m, odd[i], v, Z[i, q] / Z[i].sum() > L[q], (Z[o, q] / Z[o].sum(1) > L[q]).mean(), Z[i, q], L[q] * Z[i].sum(), 1))
                 elif a:
                     where.append((m, odd[i], v, 0, 0, 0, 0, 0))
-    W = pl.DataFrame(who, orient="row", schema=["match", "odd", "metric", "top1", "top1_shotkp", "top3", "chains", "team_chains", "rnd1", "rnd2", "rnd3", "rnd_chains"])
+        p_min = lambda i: pre[player[i]][1]
+        i = max(cand, key=lambda q: (posrate[D][gi[q]], p_min(q)))
+        names3 = sorted(cand, key=lambda q: (-posrate[D][gi[q]], -p_min(q)))[:3]
+        who.append((m, odd[i], "position_only", l1[i], l2[i], top3[i], tgt[i], tc[i], *base, sum(l1[q] for q in names3), l3[i]))
+        out_ = {p: v for p, v in pre.items() if v[0] >= 5 and v[1] >= 450 and p not in keepers[t]}
+        here = {player[q]: q for q in now}
+        three = sorted(out_, key=lambda p: (-out_[p][2][late] / out_[p][1], -out_[p][1]))[:3]
+        g_ = lambda dic, p: float(dic[here[p]]) if p in here else 0.0
+        who.append((m, odd[i], "no_lineup", g_(l1, three[0]), g_(l2, three[0]), g_(top3, three[0]), g_(tgt, three[0]), tc[i], *base, sum(g_(l1, p) for p in three), g_(l3, three[0])))
+    W = pl.DataFrame(who, orient="row", schema=["match", "odd", "metric", "top1", "top1_shotkp", "top3", "chains", "team_chains", "rnd1", "rnd2", "rnd3", "rnd_chains", "rnd_three", "rnd_late", "three", "top1_late"], infer_schema_length=None)
     best = W.filter(~pl.col("odd") & pl.col("metric").is_in(WHO)).group_by("metric").agg(pl.col("top1").mean()).sort("top1", descending=True)["metric"][0]
     out = []
     for h, hv in (("chọn", False), ("kiểm", True)):
         w = W.filter(pl.col("odd") == hv)
-        ref = {v: w.filter(pl.col("metric") == v)["top1"].to_numpy() for v in met}
+        ref = {v: w.filter(pl.col("metric") == v)["top1"].to_numpy() for v in met + EXTRA}
         ids = w.filter(pl.col("metric") == met[0])["match"].to_numpy()
-        for v in met:
+        for v in met + EXTRA:
             q = w.filter(pl.col("metric") == v)
             one, dif = np.ones(len(q)), lambda b: ci(by_match(ids, one, ref[v] - b), lambda s: s[1] / s[0], rng)
             c1, c2, c3 = dif(q["rnd1"].to_numpy()), dif(ref["passes"]), dif(ref["goals"])
             out.append((h, v, v == best, len(q), q["top1"].mean(), q["rnd1"].mean(), *c1, *c2, *c3, q["top3"].mean(), q["rnd3"].mean(), q["chains"].sum() / q["team_chains"].sum(), q["rnd_chains"].sum() / q["team_chains"].sum(),
-                        q["top1_shotkp"].mean(), q["rnd2"].mean(), bool(v in WHO and c1[0] > 0 and c2[0] > 0 and c3[0] > 0 and q["top3"].mean() >= .5)))
+                        q["top1_shotkp"].mean(), q["rnd2"].mean(), *dif(ref["shot_kp"]), *dif(ref["position_only"]), q["three"].mean(), q["rnd_three"].mean(), q["top1_late"].mean(), q["rnd_late"].mean(), bool(v in WHO and c1[0] > 0 and c2[0] > 0 and c3[0] > 0 and q["top3"].mean() >= .5)))
     who_v = pl.DataFrame(out, orient="row", schema=["half", "metric", "selected", "team_matches", "top1", "top1_random", "vs_random_lo", "vs_random_hi", "vs_passes_lo", "vs_passes_hi", "vs_goals_lo", "vs_goals_hi",
-                                                    "top3", "top3_random", "share_of_team_chains", "share_random", "top1_shot_or_keypass", "top1_shot_or_keypass_random", "passes_all"])
+                                                    "top3", "top3_random", "share_of_team_chains", "share_random", "top1_shot_or_keypass", "top1_shot_or_keypass_random", "vs_shotkp_lo", "vs_shotkp_hi", "vs_position_lo", "vs_position_hi",
+                                                    "leader_in_three_names", "leader_in_three_random", "top1_late_target", "top1_late_random", "passes_all"])
 
     # ổn định nửa mùa: tỉ lệ mỗi 90 phút trừ trung bình đội; và tỉ trọng vùng trừ mức chung cùng vị trí
     def halves(pl_lab, q=slice(None)):
@@ -234,27 +259,36 @@ def bq5(d, rng, match, names, tn):
             out.append((h, v, v == best, len(q), len(al) / len(q), al["hit"].mean(), al["ctrl"].mean(), *c1, al["n"].sum() / al["exp"].sum(), *c2, bool(c1[0] > 0 and c2[0] > 1 and r_true[-1] > p95[-1])))
     where_v = pl.DataFrame(out, orient="row", schema=["half", "metric", "selected", "team_matches", "share_alert", "hit", "hit_control", "diff_lo", "diff_hi", "receipts_vs_expected", "ratio_lo", "ratio_hi", "passes_all"])
 
-    # bảng trước trận tâm điểm, cả hai đội
+    # bảng trước trận: mọi người đủ điều kiện của hai đội ở từng trận được hỏi
     foc, zon = [], []
-    f = np.where(mid == match)[0]
-    for t in np.unique(team[f]):
-        rt = byteam[t]
-        D, k = date[f[0]], comp[f[0]]
-        pre = prior(rt[date[rt] < D], np.column_stack([X, d["team_chains"].to_numpy()]), mins, player)
-        gmode = lambda p: d["g"].to_numpy()[rt[(player[rt] == p) & (date[rt] < D)]]
-        for p, (n, mm, v) in pre.items():
-            now = f[(player[f] == p) & (team[f] == t)]
-            gs = gmode(p)
-            g = max(sorted(set(gs)), key=list(gs).count)
-            if n >= 5 and mm >= 450 and g != "GK":
-                foc.append((tn[t], names[p], int(p), g, n, mm, *(v[:5] / mm * 90), v[0], v[0] / v[5], bool(len(now) and start[now[0]]), tgt[now[0]] if len(now) else None, d["team_chains"][int(f[team[f] == t][0])]))
-                a = zone_answer(t, p, D, k)
+    for match in cases:
+        f = np.where(mid == match)[0]
+        for t in np.unique(team[f]):
+            rt = byteam[t]
+            D, k = date[f[0]], comp[f[0]]
+            pre = prior(rt[date[rt] < D], np.column_stack([X, tc]), mins, player)
+            for p, (n, mm, v) in pre.items():
+                if n < 5 or mm < 450:
+                    continue
+                now = f[(player[f] == p) & (team[f] == t)]
+                h = rt[(player[rt] == p) & (date[rt] < D) & (mins[rt] > 0)]
+                gs = list(grp[h])
+                g = max(sorted(set(gs)), key=gs.count)
+                if g == "GK":
+                    continue
+                c_, w_ = X[h, late], n / (n - 1)
+                rate, share = c_.sum() / mm, c_.sum() / tc[h].sum()
+                ci_r = 1.96 * 90 * np.sqrt(((c_ - rate * mins[h]) ** 2).sum() * w_) / mm
+                ci_s = 1.96 * np.sqrt(((c_ - share * tc[h]) ** 2).sum() * w_) / tc[h].sum()
+                on = len(now) > 0
+                foc.append((match, tn[t], names[p], int(p), g, n, mm, *(v[:-1] / mm * 90), ci_r, int(c_.sum()), share, ci_s, bool(on and start[now[0]]), X[now[0], late] if on else None, tc[f[team[f] == t][0]]))
+                a = zone_answer(t, p, D, k) if match in cases[:2] else None
                 if a:
                     S, L, z, q, _, N = a
-                    zon += [(tn[t], names[p], int(p), ZN[j], S[j] * N, S[j], L[j], S[j] - L[j], z[j], bool(j == q and z[j] >= 2), Z[now[0], j] if len(now) else None) for j in range(15)]
-    foc = pl.DataFrame(foc, orient="row", schema=["team", "player", "player_id", "position", "matches", "minutes", *[f"{v}_p90" for v in met], "chains", "share_of_team_chains", "started_focus", "chains_in_focus", "team_chains_in_focus"], infer_schema_length=None)
-    foc = foc.sort("team", f"{best}_p90", descending=[False, True])
-    zon = pl.DataFrame(zon, orient="row", schema=["team", "player", "player_id", "zone", "receipts", "share", "position_share", "excess", "z", "answer", "in_focus_match"], infer_schema_length=None)
+                    zon += [(match, tn[t], names[p], int(p), ZN[j], S[j] * N, S[j], L[j], S[j] - L[j], z[j], bool(j == q and z[j] >= 2), Z[now[0], j] if on else None) for j in range(15)]
+    foc = pl.DataFrame(foc, orient="row", schema=["as_of_match", "team", "player", "player_id", "position", "matches", "minutes", *[f"{v}_p90" for v in met], "cuoi_p90_ci", "attacks", "share_of_team_attacks", "share_ci", "started", "attacks_in_match", "team_attacks_in_match"], infer_schema_length=None)
+    foc = foc.sort("as_of_match", "team", f"{best}_p90", descending=[False, False, True])
+    zon = pl.DataFrame(zon, orient="row", schema=["as_of_match", "team", "player", "player_id", "zone", "receipts", "share", "position_share", "excess", "z", "answer", "in_match"], infer_schema_length=None)
     return best, who_v, where_v, stab, foc, zon
 
 
@@ -356,7 +390,8 @@ def bq6(c, d, rng, match, names, tn):
             w = T.filter((pl.col("odd") == hv) & (pl.col("variant") == v))
             al = w.filter("alert")
             M = by_match(al["match"].to_numpy(), al["f"], al["e"], al["of"], al["oe"])
-            c1, c2 = ci(M, ratio, rng), ci(M, lambda s: s[0] / s[1] - s[2] / s[3], rng)
+            # hiệu này nằm sát 0: lấy mẫu 50.000 lần để kết luận không phụ thuộc hạt giống
+            c1, c2 = ci(M, ratio, rng), ci(M, lambda s: s[0] / s[1] - s[2] / s[3], np.random.default_rng(1), 50000)
             out.append((h, v, v == pick, len(w), len(al) / len(w), al["n"].mean(), ratio(M.sum(0)), *c1, M.sum(0)[2] / M.sum(0)[3], *c2, w["f"].sum() / w["e"].sum(), 100 * al["su"].sum() / al["n"].sum(), 100 * al["osu"].sum() / al["on"].sum(), *S[v],
                         bool(c1[0] > 1 and c2[0] > 0 and S[v][0] > S[v][1] and len(al) / len(w) >= .1)))
     val = pl.DataFrame(out, orient="row", schema=["half", "variant", "selected", "team_matches", "share_alert", "pressed_per_match", "fail_vs_expected", "ratio_lo", "ratio_hi", "teammates_vs_expected", "diff_lo", "diff_hi", "top_any_z_vs_expected",
@@ -373,15 +408,23 @@ def main():
     ap.add_argument("--pq", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--match", type=int, default=3754290)
+    ap.add_argument("--second", type=int, default=0, help="trận minh hoạ thứ hai; 0 = City gặp Manchester United 2016-03-20")
+    ap.add_argument("--us", type=int, default=36)
     a = ap.parse_args()
     c, rng = duckdb.connect(), np.random.default_rng(0)
     d = build(c, a.pq)
     names = dict(c.sql(f"SELECT player, any_value(player_name) FROM (SELECT player, player_name FROM '{a.pq}/lineups.parquet' WHERE match_id IN (SELECT match_id FROM s) ORDER BY ALL) GROUP BY 1").fetchall())
     tn = dict(c.sql(f"SELECT DISTINCT home, home_name FROM '{a.pq}/matches.parquet' WHERE season_id=27 AND comp_id IN (2,7,11,12)").fetchall())
-    print("tổng phút mỗi đội-trận:", d.group_by("match_id", "team").agg(pl.col("mins").sum())["mins"].describe())
-    best, who, where, stab, foc, zon = bq5(d, rng, a.match, names, tn)
+    sys.stdout.reconfigure(line_buffering=True)
+    fx = [m for m, in c.sql(f"SELECT DISTINCT match_id, date FROM s WHERE {a.us} IN (home, away) AND date>=(SELECT any_value(date) FROM s WHERE match_id={a.match}) ORDER BY date").pl().select("match_id").rows()]
+    second = a.second or c.sql("SELECT any_value(match_id) FROM s WHERE home=36 AND away=39 AND date='2016-03-20'").fetchall()[0][0]
+    cases = [a.match, second] + [m for m in fx if m not in (a.match, second)]
+    best, who, where, stab, foc, zon = bq5(d, rng, cases, names, tn)
+    # ba đầu mối đá chính của mọi đối thủ còn lại của "ta", mỗi trận chỉ dùng dữ liệu trước ngày ấy
+    fix = foc.filter((pl.col("team") != tn[a.us]) & pl.col("started")).group_by("as_of_match", maintain_order=True).head(3)
+    foc = foc.filter(pl.col("as_of_match").is_in(cases[:2]))
     pick, val6, foc6, role = bq6(c, d, rng, a.match, names, tn)
-    for n, x in (("bq5_who", who), ("bq5_where", where), ("bq5_stability", stab), ("bq5_pre_match", foc), ("bq5_pre_match_zones", zon), ("bq6_validation", val6), ("bq6_pre_match", foc6), ("bq6_role", role)):
+    for n, x in (("bq5_who", who), ("bq5_where", where), ("bq5_stability", stab), ("bq5_pre_match", foc), ("bq5_city_fixtures", fix), ("bq5_pre_match_zones", zon.filter(pl.col("team") != tn[a.us])), ("bq6_validation", val6), ("bq6_pre_match", foc6), ("bq6_role", role)):
         x.write_csv(f"{a.out}/{n}.csv", float_precision=4)
     print("BQ5 chọn:", best, "| BQ6 chọn:", pick)
 
