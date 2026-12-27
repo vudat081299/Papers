@@ -87,7 +87,7 @@ Page một file:
 
 Cho page mới, chương mới:
 
-1. Chép khuôn từ `common/ui/templates/`, làm theo ghi chú đầu file: `page.html` cho page, `chapter.html` cho chương, `chapter.json` cho nội dung. Khoá đã có chương thì chép khung HTML của một chương trong khoá ấy, không dùng `chapter.html`.
+1. Chép khuôn từ `common/ui/templates/`, làm theo ghi chú đầu file: `page.html` cho page, `chapter.html` cho chương của `llm-foundations/`, `chapter.json` cho nội dung. Chương của khoá khác: chép khung HTML của một chương trong khoá ấy, đổi `title`, `description`, các `<script>`.
 2. Viết nội dung vào JSON theo `chapter-outline.md`; `chapter.json` chỉ là ví dụ rút gọn.
 3. Vẽ hình theo `common/ui/FIGURE-GUIDE.md`.
 4. Page mới: thêm mục vào `data/collection.js`. Chương mới: thêm vào `course.js` của khoá (`grep -n '#course-data' common/ui/README.md`), sửa Next ở khối `connections` của chương trước.
