@@ -320,6 +320,13 @@ for k, x in D['ear']['chords'].items():
     c = chord(k)
     ok(x['b'] % 12 == c['r'] and {y % 12 for y in x['t']} == c['pcs'], f'luyện tai: {k}')
 
+# ── Hình khớp lời ──
+emb = {x['k']: x['ev'] for x in D['demos']['viz-embellish']['o']}
+at = [sorted(e[0] for e in emb[k] if e[0] < 4 and e[-1] in ('m', 'x')) for k in ('o', 'p')]
+ok(at == [[0, 1, 2, 3], [0, 1.5, 2, 3.5]], f'tô điểm, ô 1: nốt 2 và 4 phải trễ nửa phách, dữ liệu là {at}')
+lick = next(x for x in D['demos']['viz-vocabulary']['o'] if x['k'] == 'l')
+ok([(e[2] - 67) % 12 for e in lick['ev'] if e[-1] == 'x'] == [3, 1], 'vốn câu, altered: nốt tô sáng phải là ♯9 rồi ♭9 của G7')
+
 # ── F. Liên kết ──
 ids = {x['id'] for x in walk(DOC) if isinstance(x, dict) and isinstance(x.get('id'), str)}
 for x in re.findall(r'\]\(#([^)]+)\)', RAW):

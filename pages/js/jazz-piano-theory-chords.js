@@ -13,10 +13,11 @@
     var inp = h('textarea', { class: 'k-input', rows: 2, spellcheck: 'false', autocapitalize: 'off' }), from = select(K, 0), to = select(K, 10), out = h('p', { class: 'k-mono', 'aria-live': 'polite' }), say = h('p', { class: 'k-muted' });
     inp.value = 'C G/B Am Em/G | F C/E Dm7 G7sus4 G7 | C';
     function shift() { return J.pc(+to.value - +from.value); }
+    function letter(s) { return J.LET.indexOf(J.name(+s.value, J.flatKey(+s.value))[0]); }
     function toks() { return inp.value.trim().split(/\s+/).filter(Boolean); }
     function run() {
-      var n = shift(), flat = J.flatKey(+to.value), bad = [];
-      out.replaceChildren.apply(out, [].concat.apply([], toks().map(function (t) { if (/^\|+$/.test(t)) return [h('span', { class: 'k-muted' }, t), ' ']; if (!J.chord(t)) { bad.push(t); return [h('s', null, t), ' ']; } return [h('b', null, J.transpose(t, n, flat)), ' ']; })));
+      var n = shift(), flat = J.flatKey(+to.value), ls = letter(to) - letter(from), bad = [];
+      out.replaceChildren.apply(out, [].concat.apply([], toks().map(function (t) { if (/^\|+$/.test(t)) return [h('span', { class: 'k-muted' }, t), ' ']; if (!J.chord(t)) { bad.push(t); return [h('s', null, t), ' ']; } return [h('b', null, J.transpose(t, n, flat, ls)), ' ']; })));
       var up = n <= 6 ? n : n - 12; say.textContent = (up ? (up > 0 ? 'Up ' : 'Down ') + Math.abs(up) + ' semitone' + (Math.abs(up) > 1 ? 's' : '') : 'Same key') + (bad.length ? '. ' + T('bad') + ' ' + bad.join(', ') : '');
     }
     function player(n) {

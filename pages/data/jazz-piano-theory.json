@@ -703,7 +703,7 @@
        "title": "Scales over a C7 chord",
        "goal": "So độ yên và độ gợn của từng gam trên cùng một nền.",
        "texts": {
-        "maj": "Không cặp nào cách nửa cung nên không nốt nào chỏi.",
+        "maj": "Trong gam không có hai nốt nào cách nửa cung, nên khó nghe chỏi.",
         "min": "Màu tối, chất rock và blues: E♭ cọ với E của hợp âm.",
         "blu": "Thêm ♭5 làm nốt lướt giữa F và G.",
         "mix": "Đủ bảy nốt, nhiều màu hơn, nhưng F cách E nửa cung nên hơi gợn."
@@ -713,7 +713,7 @@
         {
          "type": "ul",
          "items": [
-          "**Major pentatonic:** Không cặp nào cách nửa cung nên không nốt nào chỏi.",
+          "**Major pentatonic:** Trong gam không có hai nốt nào cách nửa cung, nên khó nghe chỏi.",
           "**Minor pentatonic:** Màu tối, chất rock và blues: E♭ cọ với E của hợp âm.",
           "**Blues:** Thêm ♭5 làm nốt lướt giữa F và G.",
           "**Mixolydian:** Đủ bảy nốt, nhiều màu hơn, nhưng F cách E nửa cung nên hơi gợn."
@@ -1894,7 +1894,7 @@
         "bossa": "Móc đơn thẳng, không swing. Bass gốc và bậc 5 ở phách 1 và 3, có nốt lấy đà trước phách. Hợp âm đảo phách.",
         "swing": "Ride: phách 1, 2, “và”, 3, 4, “và”, với “và” rơi ở 2/3 phách. Bass đi từng phách, hợp âm theo khuôn Charleston."
        },
-       "caption": "Hai tay chơi hàng Bass và Chords; ba hàng trên là trống. Vòng hợp âm: C – Am – F – G. **Để ý:** ở bossa và swing, hợp âm rơi lệch khỏi phách.",
+       "caption": "Hai tay chơi hàng Bass và Chords; ba hàng trên là trống. Vòng hợp âm: C – Am – F – G. **Để ý:** ở bossa và swing, có cú hợp âm rơi lệch khỏi phách.",
        "alt": [
         {
          "type": "ul",
@@ -2439,7 +2439,7 @@
         "verse": "Bass ngân cả ô, tay phải hai cú nhẹ: chừa chỗ cho lời.",
         "pre": "Móc đơn đều và to dần.",
         "chorus": "Bass có nhịp riêng, tay phải bốn nốt, đảo phách 3 + 3 + 2.",
-        "final": "Tay trái quãng tám, tay phải lên một quãng tám, to nhất."
+        "final": "Tay trái quãng tám, tay phải lên cao hơn, to nhất."
        },
        "caption": "Vòng C – G – Am – F không đổi. Khối đậm là to, khối nhạt là nhỏ. **Để ý:** quãng của tay phải chỉ lên ở mục cuối.",
        "alt": [
@@ -2449,7 +2449,7 @@
           "**Verse:** Bass ngân cả ô, tay phải hai cú nhẹ: chừa chỗ cho lời.",
           "**Pre-chorus:** Móc đơn đều và to dần.",
           "**Chorus:** Bass có nhịp riêng, tay phải bốn nốt, đảo phách 3 + 3 + 2.",
-          "**Last chorus:** Tay trái quãng tám, tay phải lên một quãng tám, to nhất."
+          "**Last chorus:** Tay trái quãng tám, tay phải lên cao hơn, to nhất."
          ]
         }
        ]
@@ -2871,7 +2871,7 @@
         "w-251": "ii dẫn vào V rồi về I.",
         "w-1645": "Kết ở V nên còn chờ quay lại.",
         "w-1451": "Ba hợp âm chính, về tới nhà.",
-        "w-167": "Vòng thứ, mọi hợp âm đi lên từng bước ở cuối."
+        "w-167": "Vòng thứ: ♭VI rồi ♭VII, bass đi lên từng bước để trở về i."
        },
        "caption": "Bấm New question, nghe hết vòng rồi chọn. **Để ý:** hợp âm cuối đã về nhà chưa, và nốt bass đi đâu.",
        "alt": "Năm vòng: I–V–I, ii–V–I, I–vi–IV–V, I–IV–V–I ở giọng Đô trưởng; i–♭VI–♭VII ở giọng La thứ."
@@ -4446,7 +4446,7 @@
        "goal": "Nghe từng nước trước khi đọc lý do.",
        "texts": {
         "tri": "D♭7 thay G7: cùng cặp F–B (C♭), bass trượt D–D♭–C.",
-        "sec": "Am7 thành A7, V7 của Dm. C♯ kéo lên D.",
+        "sec": "Am7 thành A7, V7 của Dm. C♯ trượt nửa cung xuống C, bậc 7 của Dm7.",
         "ins": "Chỗ Cmaj7 đứng yên được lấp bằng Dm7–G7 dẫn về chính nó.",
         "mod": "Fmaj7 thành Fm7, mượn từ Đô thứ: chùng xuống.",
         "back": "Fm7–B♭7 là iv–♭VII7 mượn từ Đô thứ (nhìn từ E♭ là ii–V). A♭ → G thay cho nốt dẫn B → C.",
@@ -4461,7 +4461,7 @@
          "type": "ul",
          "items": [
           "**Tritone sub:** D♭7 thay G7: cùng cặp F–B (C♭), bass trượt D–D♭–C.",
-          "**Secondary dominant:** Am7 thành A7, V7 của Dm. C♯ kéo lên D.",
+          "**Secondary dominant:** Am7 thành A7, V7 của Dm. C♯ trượt nửa cung xuống C, bậc 7 của Dm7.",
           "**Insert ii–V:** Chỗ Cmaj7 đứng yên được lấp bằng Dm7–G7 dẫn về chính nó.",
           "**Modal interchange:** Fmaj7 thành Fm7, mượn từ Đô thứ: chùng xuống.",
           "**Backdoor:** Fm7–B♭7 là iv–♭VII7 mượn từ Đô thứ (nhìn từ E♭ là ii–V). A♭ → G thay cho nốt dẫn B → C.",
@@ -4530,14 +4530,14 @@
       {
        "type": "callout",
        "kind": "tip",
-       "title": "Tip · Two tests for any move",
+       "title": "Tip · Three tests for any move",
        "blocks": [
         {
          "type": "ul",
          "items": [
           "Cặp [guide tones](#s-guide) có dẫn mượt sang hợp âm kế không?",
           "Bass có đi thành đường không: từng bước, vòng quãng 5, hoặc nửa cung?",
-          "Và nốt giai điệu đang hát có hợp với hợp âm mới không?"
+          "Nốt giai điệu đang hát có hợp với hợp âm mới không?"
          ]
         }
        ]
@@ -4569,7 +4569,7 @@
        "goal": "Theo dõi mình đang ở ô nào.",
        "texts": {
         "blues": "So với blues cơ bản: ô 4 có Gm7–C7 dẫn vào F7, ô 9 và 10 là ii–V.",
-        "rcA": "Đoạn A, 8 ô, hai hợp âm mỗi ô. Cả bài là A A B A.",
+        "rcA": "Đoạn A, 8 ô, phần lớn hai hợp âm mỗi ô. Cả bài là A A B A.",
         "rcB": "Đoạn B: mỗi hợp âm hai ô. Cái nào cũng là V7 của cái sau, và G7 đổ về đoạn A cuối."
        },
        "caption": "Ô sáng là ô đang phát, sau bốn tiếng đếm vào. **Để ý:** ở blues, ô 6 là hợp âm giảm nối và ô 8 là dominant dẫn tới Dm7.",
@@ -4822,7 +4822,7 @@
        "goal": "Jazz hoá một bài mà ai cũng còn nhận ra.",
        "texts": {
         "o": "Mười bốn nốt, nhịp đều.",
-        "p": "Ô 1: vào sớm nửa phách. Ô 2: A–B♭–A. Ô 3: E♭ lướt vào E. Ô 4: D và B bao vây C."
+        "p": "Ô 1: nốt thứ hai và nốt thứ tư vào trễ nửa phách. Ô 2: A–B♭–A. Ô 3: E♭ lướt vào E. Ô 4: D và B bao vây C."
        },
        "caption": "Khối tô màu là chỗ đã đổi. **Để ý:** các nốt khung của bài vẫn còn đủ.",
        "alt": [
@@ -4830,7 +4830,7 @@
          "type": "ul",
          "items": [
           "**Original:** Mười bốn nốt, nhịp đều.",
-          "**Embellished:** Ô 1: vào sớm nửa phách. Ô 2: A–B♭–A. Ô 3: E♭ lướt vào E. Ô 4: D và B bao vây C."
+          "**Embellished:** Ô 1: nốt thứ hai và nốt thứ tư vào trễ nửa phách. Ô 2: A–B♭–A. Ô 3: E♭ lướt vào E. Ô 4: D và B bao vây C."
          ]
         }
        ]
@@ -4954,7 +4954,7 @@
        ],
        "caption": "Nốt rơi đúng phách khi chạy C D E F G A B♭ lên liên tục; ✓ là nốt của C7."
       },
-      "**Lời giải:** thêm một nốt lướt để có 8 nốt. Khi đó nốt hợp âm luôn rơi vào phách, chạy bao nhiêu quãng tám cũng vậy.",
+      "**Lời giải:** thêm một nốt lướt để có 8 nốt. Câu bắt đầu bằng một nốt hợp âm ở đúng phách thì các nốt hợp âm sau cũng rơi đúng phách, chạy bao nhiêu quãng tám cũng vậy.",
       {
        "type": "table",
        "sheet": true,
@@ -5423,7 +5423,7 @@
        "kind": "tip",
        "title": "Tip · Left-hand shells",
        "blocks": [
-        "Bấm **gốc và bậc 7**: Cmaj7 là C2 và B2. Muốn rộng hơn thì **gốc và bậc 3** ở quãng 10: C2 và E3. Hai nốt đủ cho bass và một nửa hoà thanh."
+        "Bấm **gốc và bậc 7**: Cmaj7 là C2 và B2. Muốn rộng hơn thì **gốc và bậc 3** ở quãng 10: C2 và E3. Tay không với tới thì bấm C2 trước rồi E3 sau, giữ pedal; đừng cố căng tay. Hai nốt đủ cho bass và một nửa hoà thanh."
        ]
       },
       {

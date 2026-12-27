@@ -75,9 +75,10 @@
       var says = J.stack(Kit, R.map(function (r) { return h('p', null, V.ui.text(fig, r.id)); })), again = function () { var on = play.on(); if (on) J.stop(); draw(); if (on) play.go(); };
       stage.append(h('div', { style: 'display: grid; gap: var(--s3)' }, full ? [now] : [chart, now]));
       var kbBox = h('div'); if (full) { stage.lastChild.appendChild(kbBox); kb = J.keys(Kit, kbBox, { lo: V.innerW(stage, 240) < 480 ? 60 : 48, hi: V.innerW(stage, 240) < 480 ? 76 : 83, h: 112, label: 'Playable keyboard with safe notes lit' }); J.typing(kbBox, kb); stage.lastChild.appendChild(chart); }
-      var one, ui = [J.labelled(Kit, 'Progression', J.group(Kit, 'Progression', R.map(function (r) { return [r.id, r.name]; }), cur.id, function (k) { var on = play.on(); J.stop(); cur = R.filter(function (r) { return r.id === k; })[0]; bpm = cur.bpm; T.set(bpm); says.show(R.indexOf(cur)); if (one) { one.disabled = !cur.one; if (!cur.one && show === 'one') { show = 'ct'; views.set('ct'); } } draw(); if (on) play.go(); }))], views;
+      function tonics() { return keyList(cur.minor).map(function (k) { return [k[0], k[1].split(' ')[0]]; }); }
+      var ks, one, ui = [J.labelled(Kit, 'Progression', J.group(Kit, 'Progression', R.map(function (r) { return [r.id, r.name]; }), cur.id, function (k) { var on = play.on(); J.stop(); cur = R.filter(function (r) { return r.id === k; })[0]; bpm = cur.bpm; T.set(bpm); says.show(R.indexOf(cur)); if (ks) tonics().forEach(function (o, i) { ks.options[i].textContent = o[1]; }); if (one) { one.disabled = !cur.one; if (!cur.one && show === 'one') { show = 'ct'; views.set('ct'); } } draw(); if (on) play.go(); }))], views;
       if (full) {
-        var ks = select(keyList(false).map(function (k) { return [k[0], k[1].split(' ')[0]]; }), 0); ks.addEventListener('change', function () { key = +ks.value; again(); });
+        ks = select(tonics(), 0); ks.addEventListener('change', function () { key = +ks.value; again(); });
         views = J.group(Kit, 'Lit notes', [['ct', 'Chord tones'], ['sc', '+ Chord scale'], ['one', 'One scale']], 'ct', function (k) { show = k; paint(at); }); one = views.lastChild;
         ui.push(h('div', { class: 'k-controls' }, [ctl('Tonic', ks), T]), J.labelled(Kit, 'Lit notes', views), h('div', { class: 'k-btns' }, [play, J.group(Kit, 'Chords', [['1', 'Machine comps'], ['0', 'I comp']], '1', function (k) { comp = k === '1'; if (play.on()) play.go(); })]));
       } else ui.push(h('div', { class: 'k-btns' }, play), T);

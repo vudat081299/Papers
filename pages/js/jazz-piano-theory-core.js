@@ -148,10 +148,12 @@
     c.bass = m[4] ? pc(NAT[LET.indexOf(m[4])] + acc(m[5])) : c.pc;
     return c;
   };
-  J.transpose = function (sym, k, flat) {
-    var m = RE.exec(String(sym)); if (!m) return sym;
-    var s = J.name(NAT[LET.indexOf(m[1])] + acc(m[2]) + k, flat) + m[3].replace(/b(?=\d)/g, '♭').replace(/#(?=\d)/g, '♯');
-    return m[4] ? s + '/' + J.name(NAT[LET.indexOf(m[4])] + acc(m[5]) + k, flat) : s;
+  /* Dời k nửa cung và ls bậc chữ cái (mặc định: từ C tới giọng k), nên A♭ từ C sang D là B♭, G/B sang F♯ là C♯/E♯. Ra dấu hoá kép thì lấy tên thường. */
+  J.transpose = function (sym, k, flat, ls) {
+    var m = RE.exec(String(sym)); if (!m) return sym; if (ls == null) ls = LET.indexOf(J.name(k, flat)[0]);
+    function to(l, a) { var L = LET.indexOf(l), n = NAT[L] + acc(a) + k, N = (L + ls + 7) % 7, x = { 0: '', 1: '♯', 11: '♭' }[pc(n - NAT[N])]; return x == null ? J.name(n, flat) : LET[N] + x; }
+    var s = to(m[1], m[2]) + m[3].replace(/b(?=\d)/g, '♭').replace(/#(?=\d)/g, '♯');
+    return m[4] ? s + '/' + to(m[4], m[5]) : s;
   };
   var DL = ['1', '♭9', '9', '♯9', '3', '11', '♯11', '5', '♭13', '13', '♭7', '7'];
   J.degree = function (c, n) { var i = pc(n - c.pc), low = c.k === 'min' || c.k === 'hdim' || c.k === 'dim'; return c.lb[i] || (low && i === 3 ? '♭3' : (c.k === 'hdim' || c.k === 'dim') && i === 6 ? '♭5' : DL[i]); };
