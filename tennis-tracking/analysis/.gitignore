@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+out/
+runs/
+sessions/
+*.npz
+*.pt
+*.mlpackage/
+*.tmot
+*.tfrm
+*.wav
+.coverage

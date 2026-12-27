@@ -1,0 +1,364 @@
+"""Shared answers for the Swift tests (SPEC section 6). Deterministic: same code, same files.
+
+Keys beyond the spec (`note`, `extra_cases`, `plans`, ...) explain a choice or add a case.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import uuid
+import zlib
+from pathlib import Path
+
+import numpy as np
+
+from . import config, court, detect, formats, stats, sync, track, window
+from .shots import ShotRow
+
+
+def _f32(values) -> list[float]:
+    """Shortest decimals that read back as the same Float."""
+    return [float(str(np.float32(v))) for v in np.asarray(values).ravel()]
+
+
+def _samples_json(samples: np.ndarray) -> list[dict]:
+    return [
+        {"t": float(s["t"]), "seq": int(s["seq"]), "flags": int(s["flags"]),
+         **{k: _f32(s[k]) for k in ("acc", "gyro", "gravity", "quat")}}
+        for s in samples
+    ]
+
+
+def _random_samples(rng, t: np.ndarray) -> np.ndarray:
+    s = np.zeros(len(t), dtype=formats.SAMPLE)
+    s["t"], s["seq"] = t, np.arange(len(t)) + 100
+    phase = (t - t.mean())[:, None]
+    bump = np.exp(-((phase / 0.1) ** 2))
+    s["acc"] = np.round(rng.normal(0, 0.2, (len(t), 3)) + bump * [2.0, -1.0, 0.5], 4)
+    s["gyro"] = np.round(rng.normal(0, 0.5, (len(t), 3)) + bump * [18.0, 9.0, -6.0], 4)
+    g = rng.normal(size=(len(t), 3)) * 0.1 + [0, 0, -1]
+    s["gravity"] = np.round(g / np.linalg.norm(g, axis=1, keepdims=True), 5)
+    s["quat"] = np.round(rng.uniform(-0.5, 0.5, (len(t), 3)), 5)
+    return s
+
+
+def motion(rng) -> dict:
+    t = np.round(1234.5 + np.arange(12) * 0.01, 6)
+    t[7:] += 0.12
+    s = _random_samples(rng, t)
+    s["flags"][7] = config.FLAG_GAP
+    s["flags"][9] = config.FLAG_SATURATED
+    data = formats.encode_motion(s, 3)
+    return {"samples": _samples_json(s), "chunk_index": 3, "file_base64": base64.b64encode(data).decode(),
+            "crc32": zlib.crc32(data[32:]), "gaps": formats.find_gaps(s)}
+
+
+def peaks(rng) -> dict:
+    cases = []
+
+    def add(name, t, dps):
+        t, dps = np.round(np.asarray(t, float), 6), np.round(np.asarray(dps, float), 3)
+        cases.append({"name": name, "t": t.tolist(), "dps": dps.tolist(), "expected": detect.stroke_peaks(t, dps).tolist()})
+
+    step = np.arange(12) * 1.0
+    add("empty", [], [])
+    add("two samples", [0, 1], [500, 900])
+    add("no peak at either end", step[:5], [900, 500, 450, 500, 900])
+    add("threshold is inclusive", step[:7], [0, 400, 0, 399.999, 0, 400.001, 0])
+    add("flat top of 3 and of 4: middle, rounded down", step, [0, 700, 700, 700, 0, 0, 800, 800, 800, 800, 0, 0])
+    add("flat top that touches the end is not a peak", step[:6], [0, 500, 0, 600, 600, 600])
+    add("closer than 0.8 s: the higher stays", np.arange(9) * 0.3, [0, 500, 0, 900, 0, 600, 0, 700, 0])
+    add("a removed peak does not remove its neighbours", np.arange(7) * 0.35, [0, 600, 0, 700, 0, 800, 0])
+    add("equal heights: the later stays", np.arange(5) * 0.3, [0, 600, 0, 600, 0])
+    add("distance is in seconds, not samples", [0, 0.1, 0.2, 1.3, 1.4, 1.5], [0, 600, 0, 0, 650, 0])
+    t = np.arange(600) / 50 + np.round(rng.uniform(-0.004, 0.004, 600), 5)
+    dps = np.abs(rng.normal(60, 40, 600))
+    for c, h in ((1.5, 900), (2.0, 700), (4.1, 420), (6.0, 1500), (6.7, 1501), (9.5, 390), (11.0, 1100)):
+        dps += h * np.exp(-(((t - c) / 0.07) ** 2))
+    add("noisy trace", t, dps)
+    return {"cases": cases}
+
+
+def window_case(rng) -> dict:
+    t = np.round(500.0 + np.arange(165) * 0.01 + rng.uniform(-0.002, 0.002, 165), 5)
+    s = _random_samples(rng, t)
+    center = 500.82
+    values = window.make_window(s["t"], s["acc"], s["gyro"], center)
+    return {"samples": _samples_json(s), "center": center, "expected": _f32(values)}
+
+
+def _pulses(t, times, height, width):
+    return sum(h * np.exp(-(((t - c) / width) ** 2)) for c, h in zip(times, height))
+
+
+def claps(rng) -> dict:
+    t = np.round(np.arange(0, 14, 0.02) + 800.0, 4)
+    # One cluster, three evenly spaced hits that are not a cluster, then a second cluster.
+    hits = [801.2, 801.72, 802.9, 805.0, 805.5, 806.0, 808.5, 809.1, 810.42]
+    x = _pulses(t, hits, [4.2, 3.9, 4.6, 5, 5, 5, 3.1, 3.4, 3.0], 0.025) + _pulses(t, [812.0], [2.3], 0.03)
+    acc = np.round(np.c_[0.8 * x, 0.6 * x, np.zeros_like(x)] + rng.normal(0, 0.05, (len(t), 3)), 4)
+    acc = acc.astype(np.float32)
+    rate, start = 2000.0, 60.25
+    n = int(rate * 9)
+    at = np.arange(n) / rate
+    audio = rng.normal(0, 0.004, n)
+    for c, h in ((1.0, 0.8), (1.55, 0.6), (2.75, 0.7), (4.2, 0.5), (6.0, 0.4), (6.45, 0.9), (7.9, 0.5)):
+        after = at - c
+        audio += np.where(after >= 0, h * np.exp(-np.clip(after, 0, None) / 0.012), 0) * rng.uniform(-1, 1, n)
+    audio = np.round(np.clip(audio, -1, 1), 4).astype(np.float32)
+    return {
+        "note": "Peaks: same rule as strokes, at least 0.25 s apart. Consecutive triples only, each peak used once. "
+                "Audio: mean square of whole 5 ms frames, threshold 8 x median, time = middle of the frame.",
+        "watch": {"samples": [{"t": float(a), "acc": _f32(b)} for a, b in zip(t, acc)], "expected": sync.watch_claps(t, acc)},
+        "audio": {"sample_rate": rate, "start_time": start, "samples": _f32(audio),
+                  "onsets": sync.audio_onsets(audio, rate, start).tolist(),
+                  "expected": sync.audio_claps(audio, rate, start)},
+    }
+
+
+def clocks(rng) -> dict:
+    cases = []
+
+    def add(name, starts, a=1.0, b=37.5, jitter=0.004, shift_middle=0.0):
+        watch = [[round(s + d, 6) for d in (0, 0.5, 1.7)] for s in starts]
+        video = [[round(a * w + b + float(e), 6) for w, e in zip(c, rng.normal(0, jitter, 3))] for c in watch]
+        if shift_middle:
+            video[len(video) // 2] = [round(v + shift_middle, 6) for v in video[len(video) // 2]]
+        r = sync.fit(watch, video)
+        cases.append({"name": name, "watch": watch, "video": video,
+                      "expected": {k: r[k] for k in ("a", "b", "status", "holdout_error_s")}})
+        return r["status"]
+
+    assert add("no cluster", []) == "failed"
+    assert add("one cluster", [1000.0]) == "unverified"
+    assert add("two clusters", [1000.0, 2800.0], a=1 + 4e-5) == "unverified"
+    assert add("two clusters, drift over the limit", [1000.0, 2800.0], a=1 + 3e-4) == "failed"
+    assert add("three clusters", [1000.0, 1900.0, 4600.0], a=1 - 6e-5) == "ok"
+    assert add("three clusters, the middle one 0.2 s off", [1000.0, 1900.0, 4600.0], shift_middle=0.2) == "failed"
+    assert add("three clusters, drift over the limit", [1000.0, 1900.0, 4600.0], a=1 - 5e-4) == "failed"
+    assert add("two hours, drift 5e-5", [1000.0, 4600.0, 8200.0], a=1 + 5e-5) == "ok"
+    assert add("two hours, drift 2.2e-4: paired, then over the limit", [1000.0, 4600.0, 8200.0], a=1 + 2.2e-4) == "failed"
+    assert add("four clusters: index 2 is the check", [1000.0, 1900.0, 3000.0, 4600.0], a=1 + 2e-5) == "ok"
+    assert add("two clusters less than 600 s apart: no slope", [1000.0, 1599.0], a=1 + 1e-4) == "unverified"
+    assert add("three clusters in 145 s: no slope, still checked", [1000.0, 1035.0, 1145.0], a=1 + 1e-4) == "ok"
+    same = [0, 0.5, 1.7]
+
+    def both(name, watch, video, status):
+        r = sync.fit(watch, video)
+        assert r["status"] == status, (name, r)
+        cases.append({"name": name, "watch": watch, "video": video, "expected": {k: r[k] for k in ("a", "b", "status", "holdout_error_s")}})
+
+    def at(start, rhythm=same):
+        return [round(start + d, 6) for d in rhythm]
+
+    slow, quick = [0, 0.7, 2.1], [0, 0.4, 1.35]
+    both("tie: one watch cluster fits three video clusters", [at(1900)], [at(137.5), at(1937.5), at(3737.5)], "failed")
+    both("tie: two offsets with two pairs each", [at(1000), at(1300)], [at(1000), at(1300), at(5000), at(5300)], "failed")
+    both("one watch cluster, only one video cluster has its rhythm", [at(1900, slow)], [at(137.5), at(1937.5, slow), at(3737.5, quick)], "unverified")
+    both("rhythms that cannot be the same claps", [at(1000, quick)], [at(1037.5, slow)], "failed")
+    both("three each, but one is heard by one device only", [at(400), at(1900), at(3700)], [at(1937.5), at(3737.5), at(5437.5)], "unverified")
+    both("a missed cluster in the middle", [at(1000), at(1700, slow), at(3000), at(4600)], [at(1037.5), at(3037.51), at(4637.52)], "ok")
+    both("rhythm differs by 0.05 s: same claps", [at(1000)], [at(1037.5, [0, 0.55, 1.75])], "unverified")
+    both("rhythm differs by 0.07 s: other claps", [at(1000)], [at(1037.5, [0, 0.57, 1.77])], "failed")
+    gaps = rng.uniform(1.2, 6.0, 45)
+    watch = np.round(200 + np.cumsum(gaps), 4)
+    keep = rng.random(45) > 0.15
+    video = np.sort(np.round(np.r_[watch[keep] - 3.27 + rng.normal(0, 0.02, keep.sum()), rng.uniform(200, 340, 6)], 4))
+    return {
+        "note": "holdout_error_s: largest absolute error over the 3 claps of pair n // 2, which is not used in the fit. "
+                "The offset of a pair is the median of its three differences; the span is first clap to first clap on the watch.",
+        "cases": cases,
+        "strokes": {"watch": watch.tolist(), "video": video.tolist(), "max_shift": 10.0,
+                    "expected": sync.align_strokes(watch, video, 10.0)},
+    }
+
+
+def _camera() -> np.ndarray:
+    """Court -> image for a phone behind the near baseline, 1920 x 1080."""
+    focal, height, back, tilt = 1000.0, 3.0, 6.0, np.radians(9)
+    c, s = np.cos(tilt), np.sin(tilt)
+    # Camera axes in court coordinates: right = -y... kept as +y so left lines are on the left.
+    right, forward = np.array([0, 1.0, 0]), np.array([c, 0, -s])
+    down = np.array([-s, 0, -c])
+    rotation = np.stack([right, down, forward])
+    position = np.array([-back, 5.485, height])
+    k = np.array([[focal, 0, 960], [0, focal, 540], [0, 0, 1.0]])
+    return k @ np.c_[rotation[:, :2], -rotation @ position]
+
+
+def camera_points(names) -> np.ndarray:
+    return court.apply(_camera(), [court.POINTS[n] for n in names])
+
+
+def homography(rng) -> dict:
+    def case(names, noise):
+        image = np.round(camera_points(names) + rng.normal(0, noise, (len(names), 2)), 3)
+        target = np.array([court.POINTS[n] for n in names])
+        h = court.fit_homography(image, target)
+        pixels = np.round(camera_points(names)[:3].mean(axis=0) + np.array([[0, 0], [140, 35], [-210, 60], [55, 90]]), 2)
+        return {"image": image.tolist(), "court": target.tolist(), "expected_m": h.ravel().tolist(),
+                "probes": [{"image": p.tolist(), "court": q.tolist()} for p, q in zip(pixels, court.apply(h, pixels))]}
+
+    twelve = ["near_base_left_doubles", "near_base_left_singles", "near_base_right_singles", "near_base_right_doubles",
+              "near_service_left_singles", "near_service_center", "near_service_right_singles", "net_left_doubles",
+              "net_right_doubles", "far_service_center", "far_base_left_singles", "far_base_right_singles"]
+    four = ["near_base_left_singles", "near_base_right_singles", "far_service_left_singles", "far_service_right_singles"]
+    main = case(twelve, 1.5)
+    return {"note": "Top level: 12 points tapped with noise. extra_cases: 4 points without noise. "
+                    "Hartley: mean distance sqrt(2), on both planes.",
+            **main, "extra_cases": [case(four, 0.0)], "landmarks": [{"name": n, "x": x, "y": y} for n, (x, y) in court.POINTS.items()]}
+
+
+def tracks(rng) -> dict:
+    t = np.round(np.r_[np.arange(0, 6, 0.1), np.arange(6, 9, 0.5), np.arange(11, 14, 0.1)], 4)
+    x = np.where(t < 2, -1.5, np.where(t < 4, -1.5 + 3 * (t - 2), 4.5))
+    y = 5 + 2 * np.sin(t / 2)
+    z = np.round(np.c_[x, y] + rng.normal(0, config.TRACK_NOISE_M, (len(t), 2)), 4)
+    s = track.smooth(t, z)
+    speeds = [{"at": at, "expected": track.run_speed(at, t, s)} for at in (0.3, 0.5, 1.0, 2.45, 3.333, 5.0, 7.25, 10.0, 11.2, 12.5, 13.9, 15.0)]
+    return {
+        "note": "First point of a track: position = measurement, velocity 0, covariance diag(0.15^2, 3^2) per axis. "
+                "Process noise: piecewise constant acceleration, Q = 3^2 * [dt^4/4, dt^3/2; dt^3/2, dt^2]. "
+                "A break over 1 s starts a new track. Speed: linear interpolation of smoothed points; null outside the "
+                "track or inside such a break.",
+        "t": t.tolist(), "points": z.tolist(), "smoothed": s.tolist(), "speeds": speeds,
+    }
+
+
+def miss_rows(rng, n, *, sessions=1, run_share=0.35, base=-1.2, run_effect=0.0, unsure=0.02, prefix=0) -> list[ShotRow]:
+    ids = [str(uuid.UUID(int=(prefix + 1) * 1000 + 7 * k)) for k in range(sessions)]
+    rows = []
+    for i in range(n):
+        kind = "forehand" if rng.random() < 0.85 else "backhand"
+        running = rng.random() < run_share
+        speed = rng.uniform(2.0, 4.5) if running else rng.uniform(0.05, 0.99)
+        if rng.random() < 0.08:
+            speed = rng.uniform(1.0, 1.99)
+        depth = rng.normal(0.4 + 0.8 * running, 0.9)
+        minute = (i % (n // sessions + 1)) * 0.25
+        p = 1 / (1 + np.exp(-(base + run_effect * running + 0.35 * depth)))
+        outcome = "unsure" if rng.random() < unsure else ("net" if rng.random() < 0.5 else "out") if rng.random() < p else "in"
+        if rng.random() < 0.03:
+            outcome = None
+        lost = rng.random() < 0.04
+        rows.append(ShotRow(f"e{i}", ids[i * sessions // n], kind, round(rng.normal(1450, 220), 1),
+                            None if lost else round(speed, 3), None if lost else round(depth, 3), round(minute, 3), outcome))
+    return rows
+
+
+MISS_KEYS = ("verdict", "n", "coefficient", "ci_low", "ci_high", "running_rate", "standing_rate", "saved")
+
+
+def misses(rng) -> dict:
+    cases = []
+
+    def add(name, wanted, rows):
+        report = stats.miss_analysis(rows)
+        assert report["verdict"] == wanted, (name, report)
+        cases.append({"name": name, "rows": [{k: v for k, v in r.to_dict().items() if k != "t_video"} for r in rows],
+                      "expected": {k: report[k] for k in MISS_KEYS}, "fatigue": stats.fatigue(rows)})
+
+    add("run effect, three sessions", "more_misses", miss_rows(rng, 420, sessions=3, run_effect=1.6))
+    add("running helps", "fewer_misses", miss_rows(rng, 400, base=0.6, run_effect=-2.0, prefix=1))
+    add("no effect", "no_difference_seen", miss_rows(rng, 400, sessions=2, prefix=2))
+    add("too few strokes", "not_enough", miss_rows(rng, 60, run_effect=3.0, prefix=3))
+    add("too few running", "not_enough", miss_rows(rng, 380, run_share=0.03, prefix=4))
+    add("over 10% unsure comes before not_enough", "too_many_unsure", miss_rows(rng, 80, unsure=0.3, prefix=5))
+    all_in = miss_rows(rng, 370, unsure=0.0, prefix=6)
+    for r in all_in:
+        r.outcome = "in"
+    add("never missed", "not_enough", all_in)
+    add("no rows", "not_enough", [])
+    for name, wanted, out, p in (("every running stroke missed", "more_misses", "net", 0.25), ("no running stroke missed", "fewer_misses", "in", 0.45)):
+        rows = []
+        for i in range(280):
+            running = i % 7 == 0
+            missed = rng.random() < p
+            rows.append(ShotRow(f"q{i}", str(uuid.UUID(int=90_000)), "forehand", round(rng.normal(1450, 220), 1), 3.0 if running else 0.4,
+                                round(rng.normal(0.5, 0.8), 3), round(i * 0.2, 3), out if running else "out" if missed else "in"))
+        add(name, wanted, rows)
+    mixed = miss_rows(rng, 420, sessions=2, run_effect=1.6, prefix=8)
+    alone = miss_rows(rng, 150, base=2.5, run_share=0.0, prefix=9)
+    for r in alone:  # a bad day on which the player never ran
+        r.event_id = "x" + r.event_id
+        r.run_mps = r.run_mps and min(r.run_mps, 0.9)
+    add("a session with standing strokes only is left out", "more_misses", mixed + alone)
+    halves = miss_rows(rng, 700, sessions=2, run_share=0.5, prefix=10)
+    add("two sessions with one group each", "not_enough",
+        [r for r in halves if r.run_mps is None or (r.run_mps >= 1) == (r.session_id == halves[0].session_id)])
+    add("over 10% unsure in three sessions: BQ5 gives the same reason", "too_many_unsure", miss_rows(rng, 150, sessions=3, unsure=0.3, prefix=11))
+    late = miss_rows(rng, 420, sessions=3, prefix=12)
+    for r in late:  # misses become likelier with time
+        if r.outcome in stats.CLEAR:
+            r.outcome = "out" if rng.random() < 0.05 + 0.6 * r.minute / 35 else "in"
+    add("misses rise with time", "no_difference_seen", late)
+    assert cases[-1]["fatigue"]["verdict"] == "more_misses"
+    return {"note": "The likelihood in the interval includes the ridge term of every coefficient but the intercept, the fixed one too. "
+                    "An empty ci_low or ci_high with a coefficient means there is no crossing inside [-10, 10].", "cases": cases}
+
+
+def unusual_cases(rng) -> dict:
+    history = [0.62, 0.66, 0.70, 0.64, 0.68]
+    same = [0.70, 0.70, 0.70, 0.65, 0.75]
+    speeds = [1410.0, 1455.0, 1433.0, 1502.0, 1398.0, 1447.0]
+    noise = stats.rate_noise(history, 40, 260)
+    small = stats.rate_noise(same, 50, 250)
+    swing = stats.swing_noise(1320.0, 1560.0, 45, 300)
+    cases = [
+        {"name": name, "value": value, "noise": n, "history": h, "expected": stats.unusual(value, n, h)["verdict"]}
+        for name, value, n, h in (
+            ("four earlier sessions", 0.1, 0.05, history[:4]), ("same as before", 0.65, noise, history),
+            ("inside the noise band", 0.55, noise, history), ("below", 0.30, noise, history), ("above", 0.95, noise, history),
+            ("no spread in history: noise decides, inside", 0.72, small, same), ("no spread in history: noise decides, outside", 0.95, small, same),
+            ("wide history: 3 MAD decides, inside", 0.75, 0.01, [0.5, 0.6, 0.65, 0.7, 0.8]),
+            ("swing speed, usual", 1465.0, swing, speeds), ("swing speed, low", 1200.0, swing, speeds),
+        )
+    ]
+    assert {c["expected"] for c in cases} == {"not_enough", "usual", "low", "high"}
+    return {
+        "cases": cases,
+        "rate_noise": [{"history": history, "n": 40, "n_history": 260, "expected": noise},
+                       {"history": [1.0] * 5, "n": 30, "n_history": 150, "expected": stats.rate_noise([1.0] * 5, 30, 150)}],
+        "swing_noise": [{"q25": 1320.0, "q75": 1560.0, "n": 45, "n_history": 300, "expected": swing}],
+    }
+
+
+def trials(rng) -> dict:
+    cases = []
+
+    def add(name, wanted, per_arm, p_old, p_new, seed):
+        blocks = [{"arm": arm, "in": int(rng.binomial(10, p_new if arm == "new" else p_old)), "total": 10}
+                  for arm in stats.trial_plan(per_arm, seed)]
+        if wanted == "unclear":
+            blocks[0] |= {"in": min(blocks[0]["in"], 7), "total": 7}
+        r = stats.trial_analysis(blocks, seed)
+        assert r["verdict"] == wanted, (name, r)
+        cases.append({"name": name, "blocks": blocks, "seed": seed, "expected": {k: r[k] for k in ("verdict", "diff", "p")}})
+
+    add("better", "works", 15, 0.5, 0.85, 42)
+    add("worse", "worse", 13, 0.8, 0.45, 7)
+    add("same", "unclear", 14, 0.6, 0.62, 2024)
+    add("12 blocks each", "not_enough", 12, 0.3, 0.95, 1)
+    return {
+        "note": "The label array is shuffled in place: round k starts from the result of round k - 1. One SplitMix64 for all rounds.",
+        "cases": cases,
+        "plans": [{"blocks_per_arm": n, "seed": s, "expected": stats.trial_plan(n, s)} for n, s in ((3, 1), (13, 99))],
+    }
+
+
+BUILDERS = {"motion": motion, "peaks": peaks, "window": window_case, "claps": claps, "sync": clocks,
+            "homography": homography, "track": tracks, "miss": misses, "trial": trials, "unusual": unusual_cases}
+
+
+def write_all(directory: Path) -> list[Path]:
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for i, (name, build) in enumerate(BUILDERS.items()):
+        path = directory / f"{name}.json"
+        # Each file has its own stream, so changing one leaves the others alone.
+        value = build(np.random.default_rng([2026, i]))
+        path.write_text(json.dumps(value, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
+        paths.append(path)
+    return paths

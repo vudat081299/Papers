@@ -1,0 +1,12 @@
+# Dữ liệu và file dạy model không vào repo.
+data/
+sessions/
+runs/
+*.tmot
+*.tfrm
+*.mov
+__pycache__/
+.pytest_cache/
+.build/
+*.xcodeproj/
+.DS_Store

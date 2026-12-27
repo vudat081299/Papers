@@ -1,5 +1,5 @@
 /* pages/js/tennis-tracking-screens.js — hai bản bấm thử: viz-watch-app (Ready → Recording → Sync), viz-phone-app (danh sách, một cú, tổng kết, trả lời).
-   Chữ trong màn hình giống app thật (tennis-tracking/app). Cú, kết quả là ví dụ; chỗ đứng lấy từ TENNIS_MEASURED.court. */
+   Rút gọn từ màn hình thật (tennis-tracking/app). Cú, kết quả là ví dụ; chỗ đứng lấy từ TENNIS_MEASURED.court. */
 (window.KIT_READY = window.KIT_READY || []).push(function (Kit) {
   'use strict';
   var V = Kit.viz, h = Kit.h, T = window.TENNIS, M = window.TENNIS_MEASURED;
@@ -47,7 +47,7 @@
   /* ---------- iPhone ---------- */
   (function (fig) {
     if (!fig) return;
-    var KIND = { forehand: 'Thuận tay', backhand: 'Trái tay', overhead: 'Giao bóng', unknown: 'Chưa rõ' }, CURVE = { forehand: 'Forehand', backhand: 'Backhand', overhead: 'Serve', unknown: 'Backhand volley' };
+    var KIND = { forehand: 'Thuận tay', backhand: 'Trái tay', overhead: 'Giao bóng, đập', unknown: 'Chưa rõ' }, CURVE = { forehand: 'Forehand', backhand: 'Backhand', overhead: 'Serve', unknown: 'Backhand volley' };
     var OUT = [['in', 'Vào'], ['net', 'Lưới'], ['out', 'Ngoài'], ['unsure', 'Không rõ']];
     var r = T.rng(8), P = M.court.rows.filter(function (q) { return q.length > 1; }), S = [], sec = 40;
     for (var i = 0; i < 24; i++) {

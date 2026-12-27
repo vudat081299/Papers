@@ -1,0 +1,109 @@
+import Foundation
+
+public enum StrokeDetector {
+    /// Indices of the strokes, in time order.
+    public static func peaks(t: [Double], dps: [Double]) -> [Int] {
+        Peaks.find(t: t, values: dps, minHeight: TennisConfig.strokeThresholdDPS, minSeparation: TennisConfig.strokeMinDistance)
+    }
+}
+
+enum Peaks {
+    /// Same rule as `scipy.signal.find_peaks(height:distance:)`, with the distance measured in seconds.
+    static func find(t: [Double], values: [Double], minHeight: Double, minSeparation: Double) -> [Int] {
+        precondition(t.count == values.count, "t and values must have the same length")
+        let candidates = localMaxima(values).filter { values[$0] >= minHeight }
+        var keep = [Bool](repeating: true, count: candidates.count)
+        let byHeight = candidates.indices.sorted {
+            (values[candidates[$0]], $0) > (values[candidates[$1]], $1)
+        }
+        for position in byHeight where keep[position] {
+            let time = t[candidates[position]]
+            var other = position - 1
+            while other >= 0, time - t[candidates[other]] < minSeparation { keep[other] = false; other -= 1 }
+            other = position + 1
+            while other < candidates.count, t[candidates[other]] - time < minSeparation { keep[other] = false; other += 1 }
+        }
+        return candidates.indices.filter { keep[$0] }.map { candidates[$0] }
+    }
+
+    /// Strict local maxima; a flat top counts once, at its middle sample. The two ends never count.
+    static func localMaxima(_ values: [Double]) -> [Int] {
+        var result: [Int] = []
+        var i = 1
+        while i < values.count - 1 {
+            if values[i - 1] < values[i] {
+                var end = i + 1
+                while end < values.count - 1, values[end] == values[i] { end += 1 }
+                if values[end] < values[i] {
+                    result.append((i + end - 1) / 2)
+                    i = end
+                }
+            }
+            i += 1
+        }
+        return result
+    }
+}
+
+public enum MotionWindow {
+    /// 6 × 90 values, channel first (`acc x y z` in g, `gyro x y z` in rad/s), or `nil` when the data has a hole.
+    public static func make(samples: [MotionSample], center: Double) -> [Float]? {
+        let n = TennisConfig.windowSamples
+        let start = center - TennisConfig.windowBefore
+        let times = (0..<n).map { start + Double($0) / TennisConfig.windowRate }
+        guard let first = samples.first, let last = samples.last, first.t <= times[0], last.t >= times[n - 1] else {
+            return nil
+        }
+        // Index of the last sample at or before the first instant.
+        var low = 0
+        var high = samples.count - 1
+        while low < high {
+            let middle = (low + high + 1) / 2
+            if samples[middle].t <= times[0] { low = middle } else { high = middle - 1 }
+        }
+        var output = [Float](repeating: 0, count: TennisConfig.windowChannels * n)
+        var left = low
+        for (column, time) in times.enumerated() {
+            while left + 1 < samples.count - 1, samples[left + 1].t <= time {
+                left += 1
+                if samples[left].t - samples[left - 1].t > TennisConfig.gapSeconds { return nil }
+            }
+            let a = samples[left]
+            let b = samples[min(left + 1, samples.count - 1)]
+            let span = b.t - a.t
+            // Landing exactly on a sample needs nothing from the interval after it.
+            if span > TennisConfig.gapSeconds, time > a.t { return nil }
+            let weight = span > 0 ? (time - a.t) / span : 0
+            let pairs = [(a.acc.x, b.acc.x), (a.acc.y, b.acc.y), (a.acc.z, b.acc.z),
+                         (a.gyro.x, b.gyro.x), (a.gyro.y, b.gyro.y), (a.gyro.z, b.gyro.z)]
+            for (channel, pair) in pairs.enumerated() {
+                output[channel * n + column] = Float(Double(pair.0) + weight * (Double(pair.1) - Double(pair.0)))
+            }
+        }
+        return output
+    }
+}
+
+public enum Classification {
+    /// `probabilities` follow `TennisConfig.modelClasses`. Below the minimum confidence the kind is `unknown`.
+    public static func kind(probabilities: [Double]) -> (kind: StrokeKind, confidence: Double) {
+        guard probabilities.count == TennisConfig.modelClasses.count, probabilities.allSatisfy(\.isFinite),
+              let best = probabilities.indices.max(by: { probabilities[$0] < probabilities[$1] }) else {
+            return (.unknown, 0)
+        }
+        let confidence = probabilities[best]
+        return (confidence < TennisConfig.minConfidence ? .unknown : TennisConfig.modelClasses[best], confidence)
+    }
+}
+
+extension StrokeEvent {
+    /// A stroke the player added by hand (feature P13): `labels.json` holds only its time and kind,
+    /// the swing speed comes from the motion around that time.
+    public static func manual(_ label: StrokeLabel, samples: [MotionSample], sync: SyncRecord?) -> StrokeEvent {
+        let reach = TennisConfig.swingHalfWindow
+        let peak = samples.lazy.filter { abs($0.t - label.tWatch) <= reach }.map(\.gyroDPS).max() ?? 0
+        let usable = sync.flatMap { $0.status == .failed ? nil : $0 }
+        return StrokeEvent(eventID: label.eventID, tWatch: label.tWatch, tVideo: usable?.toVideo(label.tWatch),
+                           peakDPS: peak, kind: label.kind, confidence: 1)
+    }
+}

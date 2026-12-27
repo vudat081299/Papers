@@ -1,0 +1,102 @@
+import Foundation
+
+/// Every constant of SPEC section 4. `analysis/tennis_tracking/config.py` holds the same names in UPPER_SNAKE_CASE.
+public enum TennisConfig {
+    public static let schema = 1
+
+    // Recording
+    public static let sampleRate = 100.0
+    public static let chunkSeconds = 60.0
+    public static let gapSeconds = 0.050
+    public static let gyroLimitDPS = 2000.0
+    public static let statusIntervalSeconds = 3.0
+
+    // Stroke detection
+    public static let strokeThresholdDPS = 400.0
+    public static let strokeMinDistance = 0.8
+    public static let swingHalfWindow = 0.25
+
+    /// A stroke this close to one of an earlier analysis is the same stroke and keeps its `event_id`.
+    public static let eventMatchSeconds = 0.25
+
+    // Model window
+    public static let windowSamples = 90
+    public static let windowRate = 60.0
+    public static let windowBefore = 0.75
+    public static let windowChannels = 6
+    public static let minConfidence = 0.6
+    public static let modelClasses: [StrokeKind] = [.forehand, .backhand, .forehandVolley, .backhandVolley, .overhead, .none]
+
+    // Claps
+    public static let clapWatchG = 2.5
+    public static let clapAudioRatio = 8.0
+    public static let clapAudioFrame = 0.005
+    /// One clap rings for a while; peaks closer than this belong to the same clap.
+    public static let clapMinDistance = 0.25
+    public static let clapShort: ClosedRange<Double> = 0.35...0.75
+    public static let clapLong: ClosedRange<Double> = 0.85...1.6
+
+    /// The same three claps on both devices may differ by this much in each interval.
+    public static let clapGapTolerance = 0.06
+    /// Offsets of the groups kept together may differ by this much.
+    public static let clapOffsetTolerance = 0.25
+
+    // Clock sync
+    /// Over a shorter span the slope would be clap noise, not drift.
+    public static let syncMinSpan = 600.0
+    public static let syncMaxDrift = 2e-4
+    public static let syncMaxHoldout = 0.100
+    public static let alignStep = 0.05
+    public static let alignTolerance = 0.15
+    public static let alignMinStrokes = 20
+
+    // Court
+    public static let courtLength = 23.77
+    public static let courtWidth = 10.97
+    public static let homographyMinPoints = 4
+    public static let calibrationMinPoints = 8
+    /// Of those, on the near baseline: points bunched at the far end leave errors of metres near the camera.
+    public static let calibrationMinNearBaseline = 2
+
+    // Player tracking
+    public static let trackGateBase = 0.6
+    public static let trackGateSpeed = 3.6
+    public static let trackLostSeconds = 1.0
+    public static let trackNoiseM = 0.15
+    public static let trackAccel = 3.0
+    /// Standard deviation of the unknown speed at the start of a track, m/s.
+    public static let trackInitialSpeed = 3.0
+    public static let speedSpan = 0.5
+    public static let standingBelow = 1.0
+    public static let runningFrom = 2.0
+
+    // Frames to look at
+    public static let framesBaseFPS = 2.0
+    public static let framesStrokeFPS = 30.0
+    public static let framesStrokeHalf = 0.5
+    public static let framesLostFPS = 10.0
+    public static let framesLostSeconds = 1.0
+
+    // Statistics
+    public static let missMinTotal = 240
+    public static let missMinGroup = 30
+    public static let missMaxUnsure = 0.10
+    public static let missMaxIter = 50
+    public static let missTolerance = 1e-9
+    public static let missRidge = 1e-6
+    /// 95% point of chi-squared with one degree of freedom, for profile-likelihood intervals.
+    public static let missLRCutoff = 3.841459
+    public static let missBetaLimit = 10.0
+    public static let trialMinBlocks = 13
+    public static let trialPermutations = 10_000
+    public static let trialBlockStrokes = 10
+    public static let trialAlpha = 0.05
+    public static let fatigueMinSessions = 3
+    public static let positionMinStrokes = 30
+    public static let swingMinStrokes = 30
+    public static let unusualMinHistory = 5
+    public static let unusualMADs = 3.0
+    public static let unusualNoise = 2.0
+    public static let unusualMinStrokes = 30
+    public static let madScale = 1.4826
+}
