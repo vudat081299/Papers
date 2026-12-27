@@ -30,6 +30,7 @@ struct DemoRun {
     var truth: Truth
     var clockError: Double
     var found: Int
+    var seenShare: Double
     var placed: Int
     /// Longest stretch, from the first sight on, without a position. The tracker calls the player lost after 1 s.
     var longestGap: Double
@@ -46,6 +47,7 @@ struct DemoRun {
         if bundle.sync?.status != .ok { all.append("clock not matched") }
         if clockError >= 0.05 { all.append("clock off by \(clockError) s") }
         if Double(found) < 0.95 * Double(truth.strokes.count) { all.append("only \(found) of \(truth.strokes.count) strokes") }
+        if seenShare <= 0.8 { all.append("player seen in \(seenShare) of the frames") }
         if placed < truth.strokes.count { all.append("only \(placed) strokes have a place") }
         if longestGap > 1.5 { all.append("nobody seen for \(longestGap) s") }
         if runError >= 0.5 { all.append("run speed off by \(runError) m/s") }
@@ -108,7 +110,7 @@ struct DemoRun {
                      bundle.positions.count, seen.count, median, worst, questions, longestGap, runError, swapped, sides.count, bundle.strokes?.modelVersion ?? "none")
         print(summary)
         return DemoRun(state: state, bundle: bundle, truth: truth, clockError: clockError, found: found,
-                       placed: placed, longestGap: longestGap, runError: runError, swapped: swapped, median: median, summary: summary)
+                       seenShare: Double(seen.count) / Double(max(1, bundle.positions.count)), placed: placed, longestGap: longestGap, runError: runError, swapped: swapped, median: median, summary: summary)
     }
 
     /// A line every tenth of a step, so a slow machine shows how slow.
