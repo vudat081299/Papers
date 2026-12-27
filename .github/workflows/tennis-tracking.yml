@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tennis-tracking
+  group: tennis-tracking-ci
   cancel-in-progress: true
 defaults:
   run:
