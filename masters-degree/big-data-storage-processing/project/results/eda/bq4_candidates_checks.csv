@@ -1,0 +1,16 @@
+check,metric,group,n,value,lo,hi
+ép còn lời không (cú sút ròng /100 đường chuyền),press,đang báo,2960,-0.26,-1.90,1.38
+ép còn lời không (cú sút ròng /100 đường chuyền),press,không báo,29915,1.11,0.54,1.69
+"thêm gì so với BQ3: P(đối thủ sút 15 phút), cùng mức lấn sân (điểm %)",press,báo - không báo,11939,1.15,-0.60,2.77
+ép còn lời không (cú sút ròng /100 đường chuyền),escape,đang báo,2982,1.11,-0.82,3.04
+ép còn lời không (cú sút ròng /100 đường chuyền),escape,không báo,29883,0.94,0.38,1.51
+"thêm gì so với BQ3: P(đối thủ sút 15 phút), cùng mức lấn sân (điểm %)",escape,báo - không báo,11916,3.91,2.48,5.29
+xác nhận,escape,trận; đội-trận có mức nền,1124,1756.00,,
+xác nhận,escape,phút báo,10085,12.61,,
+xác nhận,escape,đợt báo mỗi đội-trận; % đội-trận có báo,950,0.54,44.02,
+xác nhận,escape,"còn lệch 15 phút sau, đang báo (%)",10085,64.81,,
+xác nhận,escape,"còn lệch, không báo (%)",69864,51.75,,
+xác nhận,escape,còn lệch: báo - xáo trộn (điểm %),10085,9.29,5.06,13.55
+xác nhận,escape,đối thủ có sút 15 phút: báo - không báo (điểm %),10085,3.41,1.28,5.70
+xác nhận: ép còn lời không (cú sút ròng /100 đường chuyền),escape,đang báo,3460,1.56,0.04,3.09
+xác nhận: ép còn lời không (cú sút ròng /100 đường chuyền),escape,không báo,27923,2.01,1.38,2.64

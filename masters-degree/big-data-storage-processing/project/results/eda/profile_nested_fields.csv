@@ -1,0 +1,323 @@
+type,path,n,pct_filled
+"50/50",50_50.outcome.name,14549,100.00
+"50/50",counterpress,2066,14.20
+"50/50",duration,14411,99.05
+"50/50",location,14549,100.00
+"50/50",off_camera,7,0.05
+"50/50",out,593,4.08
+"50/50",player.name,14549,100.00
+"50/50",position.name,14549,100.00
+"50/50",related_events,14549,100.00
+"50/50",under_pressure,14549,100.00
+"Bad Behaviour",bad_behaviour.card.name,2816,100.00
+"Bad Behaviour",duration,2778,98.65
+"Bad Behaviour",location,2,0.07
+"Bad Behaviour",off_camera,366,13.00
+"Bad Behaviour",player.name,2816,100.00
+"Bad Behaviour",position.name,2816,100.00
+"Bad Behaviour",related_events,1,0.04
+"Bad Behaviour",under_pressure,1,0.04
+"Ball Receipt*",ball_receipt.outcome.name,616617,17.18
+"Ball Receipt*",location,3589099,100.00
+"Ball Receipt*",player.name,3589099,100.00
+"Ball Receipt*",position.name,3589099,100.00
+"Ball Receipt*",related_events,3589099,100.00
+"Ball Receipt*",under_pressure,307954,8.58
+"Ball Recovery",ball_recovery.offensive,1318,0.30
+"Ball Recovery",ball_recovery.recovery_failure,34060,7.85
+"Ball Recovery",duration,427039,98.46
+"Ball Recovery",location,433698,100.00
+"Ball Recovery",off_camera,4486,1.03
+"Ball Recovery",out,4501,1.04
+"Ball Recovery",player.name,433698,100.00
+"Ball Recovery",position.name,433698,100.00
+"Ball Recovery",related_events,213512,49.23
+"Ball Recovery",under_pressure,62917,14.51
+"Block",block.deflection,4409,2.79
+"Block",block.offensive,2695,1.71
+"Block",block.save_block,631,0.40
+"Block",counterpress,22434,14.22
+"Block",duration,155332,98.45
+"Block",location,157782,100.00
+"Block",off_camera,377,0.24
+"Block",out,44172,28.00
+"Block",player.name,157782,100.00
+"Block",position.name,157782,100.00
+"Block",related_events,135487,85.87
+"Block",under_pressure,658,0.42
+"Camera On",duration,790,30.73
+"Camera On",player.name,2,0.08
+"Camera On",position.name,2,0.08
+"Camera On",related_events,112,4.36
+"Camera On",under_pressure,112,4.36
+"Camera off",duration,263,38.12
+"Camera off",related_events,7,1.01
+"Camera off",under_pressure,7,1.01
+"Carry",carry.end_location,3007953,100.00
+"Carry",duration,3007949,100.00
+"Carry",location,3007953,100.00
+"Carry",player.name,3007953,100.00
+"Carry",position.name,3007953,100.00
+"Carry",related_events,3007953,100.00
+"Carry",under_pressure,1059466,35.22
+"Clearance",clearance.aerial_won,34460,18.79
+"Clearance",clearance.body_part.name,176280,96.10
+"Clearance",clearance.head,88961,48.50
+"Clearance",clearance.left_foot,31821,17.35
+"Clearance",clearance.other,1330,0.73
+"Clearance",clearance.right_foot,54168,29.53
+"Clearance",duration,181141,98.75
+"Clearance",location,183434,100.00
+"Clearance",off_camera,2687,1.46
+"Clearance",out,41055,22.38
+"Clearance",player.name,183434,100.00
+"Clearance",position.name,183434,100.00
+"Clearance",related_events,147829,80.59
+"Clearance",under_pressure,183434,100.00
+"Dispossessed",duration,102356,98.74
+"Dispossessed",location,103657,100.00
+"Dispossessed",off_camera,189,0.18
+"Dispossessed",player.name,103657,100.00
+"Dispossessed",position.name,103657,100.00
+"Dispossessed",related_events,103657,100.00
+"Dispossessed",under_pressure,103657,100.00
+"Dribble",dribble.no_touch,633,0.46
+"Dribble",dribble.nutmeg,8051,5.80
+"Dribble",dribble.outcome.name,138745,100.00
+"Dribble",dribble.overrun,8926,6.43
+"Dribble",duration,136431,98.33
+"Dribble",location,138745,100.00
+"Dribble",off_camera,70,0.05
+"Dribble",out,999,0.72
+"Dribble",player.name,138745,100.00
+"Dribble",position.name,138745,100.00
+"Dribble",related_events,138727,99.99
+"Dribble",under_pressure,138745,100.00
+"Dribbled Past",counterpress,19807,23.07
+"Dribbled Past",duration,84301,98.18
+"Dribbled Past",location,85864,100.00
+"Dribbled Past",off_camera,20,0.02
+"Dribbled Past",player.name,85864,100.00
+"Dribbled Past",position.name,85864,100.00
+"Dribbled Past",related_events,85864,100.00
+"Dribbled Past",under_pressure,6,0.01
+"Duel",counterpress,79673,27.69
+"Duel",duel.outcome.name,156140,54.27
+"Duel",duel.type.name,287707,100.00
+"Duel",duration,284307,98.82
+"Duel",location,287707,100.00
+"Duel",off_camera,406,0.14
+"Duel",player.name,287707,100.00
+"Duel",position.name,287707,100.00
+"Duel",related_events,287707,100.00
+"Duel",under_pressure,287707,100.00
+"Error",duration,2123,98.38
+"Error",location,2158,100.00
+"Error",off_camera,16,0.74
+"Error",player.name,2158,100.00
+"Error",position.name,2158,100.00
+"Error",related_events,161,7.46
+"Error",under_pressure,161,7.46
+"Foul Committed",counterpress,26264,24.13
+"Foul Committed",duration,106889,98.20
+"Foul Committed",foul_committed.advantage,12173,11.18
+"Foul Committed",foul_committed.card.name,12454,11.44
+"Foul Committed",foul_committed.offensive,3539,3.25
+"Foul Committed",foul_committed.penalty,1104,1.01
+"Foul Committed",foul_committed.type.name,6417,5.90
+"Foul Committed",location,108845,100.00
+"Foul Committed",off_camera,1589,1.46
+"Foul Committed",player.name,108845,100.00
+"Foul Committed",position.name,108845,100.00
+"Foul Committed",related_events,104205,95.74
+"Foul Committed",under_pressure,563,0.52
+"Foul Won",duration,101904,98.60
+"Foul Won",foul_won.advantage,12069,11.68
+"Foul Won",foul_won.defensive,29510,28.55
+"Foul Won",foul_won.penalty,889,0.86
+"Foul Won",location,103354,100.00
+"Foul Won",off_camera,1417,1.37
+"Foul Won",player.name,103354,100.00
+"Foul Won",position.name,103354,100.00
+"Foul Won",related_events,103354,100.00
+"Foul Won",under_pressure,101260,97.97
+"Goal Keeper",duration,121749,98.25
+"Goal Keeper",goalkeeper.body_part.name,28588,23.07
+"Goal Keeper",goalkeeper.end_location,65003,52.46
+"Goal Keeper",goalkeeper.lost_in_play,78,0.06
+"Goal Keeper",goalkeeper.lost_out,28,0.02
+"Goal Keeper",goalkeeper.outcome.name,58783,47.44
+"Goal Keeper",goalkeeper.penalty_saved_to_post,10,0.01
+"Goal Keeper",goalkeeper.position.name,101394,81.82
+"Goal Keeper",goalkeeper.punched_out,714,0.58
+"Goal Keeper",goalkeeper.saved_to_post,4,0.00
+"Goal Keeper",goalkeeper.shot_saved_off_target,462,0.37
+"Goal Keeper",goalkeeper.shot_saved_to_post,358,0.29
+"Goal Keeper",goalkeeper.success_in_play,97,0.08
+"Goal Keeper",goalkeeper.success_out,17,0.01
+"Goal Keeper",goalkeeper.technique.name,36447,29.41
+"Goal Keeper",goalkeeper.type.name,123920,100.00
+"Goal Keeper",location,123780,99.89
+"Goal Keeper",off_camera,134,0.11
+"Goal Keeper",out,867,0.70
+"Goal Keeper",player.name,123920,100.00
+"Goal Keeper",position.name,123920,100.00
+"Goal Keeper",related_events,121920,98.39
+"Goal Keeper",under_pressure,1288,1.04
+"Half End",duration,15825,98.17
+"Half End",half_end.early_video_end,10,0.06
+"Half End",related_events,16120,100.00
+"Half End",under_pressure,79,0.49
+"Half Start",duration,15995,99.22
+"Half Start",half_start.late_video_start,92,0.57
+"Half Start",related_events,16120,100.00
+"Injury Stoppage",duration,16899,98.25
+"Injury Stoppage",injury_stoppage.in_chain,2265,13.17
+"Injury Stoppage",location,5,0.03
+"Injury Stoppage",off_camera,64,0.37
+"Injury Stoppage",player.name,16815,97.76
+"Injury Stoppage",position.name,16815,97.76
+"Injury Stoppage",related_events,59,0.34
+"Injury Stoppage",under_pressure,59,0.34
+"Interception",counterpress,25397,27.95
+"Interception",duration,89385,98.36
+"Interception",interception.outcome.name,90879,100.00
+"Interception",location,90879,100.00
+"Interception",off_camera,202,0.22
+"Interception",player.name,90879,100.00
+"Interception",position.name,90879,100.00
+"Interception",related_events,89237,98.19
+"Interception",under_pressure,6723,7.40
+"Miscontrol",duration,116530,98.53
+"Miscontrol",location,118271,100.00
+"Miscontrol",miscontrol.aerial_won,4508,3.81
+"Miscontrol",off_camera,2275,1.92
+"Miscontrol",out,22793,19.27
+"Miscontrol",player.name,118271,100.00
+"Miscontrol",position.name,118271,100.00
+"Miscontrol",related_events,32143,27.18
+"Miscontrol",under_pressure,32143,27.18
+"Offside",duration,1371,97.93
+"Offside",location,1400,100.00
+"Offside",off_camera,6,0.43
+"Offside",player.name,1400,100.00
+"Offside",position.name,1400,100.00
+"Offside",related_events,12,0.86
+"Offside",under_pressure,12,0.86
+"Own Goal Against",duration,375,96.90
+"Own Goal Against",location,387,100.00
+"Own Goal Against",player.name,387,100.00
+"Own Goal Against",position.name,387,100.00
+"Own Goal Against",related_events,387,100.00
+"Own Goal For",duration,375,96.90
+"Own Goal For",location,374,96.64
+"Own Goal For",player.name,69,17.83
+"Own Goal For",position.name,69,17.83
+"Own Goal For",related_events,387,100.00
+"Pass",counterpress,11683,0.30
+"Pass",duration,3836548,100.00
+"Pass",location,3836550,100.00
+"Pass",off_camera,159456,4.16
+"Pass",out,2440,0.06
+"Pass",pass.aerial_won,84100,2.19
+"Pass",pass.angle,3836550,100.00
+"Pass",pass.assisted_shot_id,70649,1.84
+"Pass",pass.backheel,717,0.02
+"Pass",pass.body_part.name,3568072,93.00
+"Pass",pass.cross,92220,2.40
+"Pass",pass.cut_back,7960,0.21
+"Pass",pass.deflected,4056,0.11
+"Pass",pass.end_location,3836550,100.00
+"Pass",pass.goal_assist,7304,0.19
+"Pass",pass.height.name,3836550,100.00
+"Pass",pass.inswinging,15742,0.41
+"Pass",pass.length,3836550,100.00
+"Pass",pass.miscommunication,2167,0.06
+"Pass",pass.no_touch,3430,0.09
+"Pass",pass.outcome.name,862588,22.48
+"Pass",pass.outswinging,11002,0.29
+"Pass",pass.recipient.name,3591314,93.61
+"Pass",pass.shot_assist,63345,1.65
+"Pass",pass.straight,3407,0.09
+"Pass",pass.switch,100191,2.61
+"Pass",pass.technique.name,48813,1.27
+"Pass",pass.through_ball,18662,0.49
+"Pass",pass.type.name,806404,21.02
+"Pass",player.name,3836550,100.00
+"Pass",position.name,3836550,100.00
+"Pass",related_events,3805529,99.19
+"Pass",under_pressure,598899,15.61
+"Player Off",duration,4206,98.48
+"Player Off",off_camera,159,3.72
+"Player Off",player.name,4271,100.00
+"Player Off",player_off.permanent,48,1.12
+"Player Off",position.name,4271,100.00
+"Player Off",related_events,4230,99.04
+"Player On",duration,4163,98.42
+"Player On",off_camera,517,12.22
+"Player On",player.name,4230,100.00
+"Player On",position.name,4230,100.00
+"Player On",related_events,4230,100.00
+"Player On",under_pressure,72,1.70
+"Pressure",counterpress,268334,20.62
+"Pressure",duration,1301277,100.00
+"Pressure",location,1301279,100.00
+"Pressure",off_camera,1114,0.09
+"Pressure",player.name,1301279,100.00
+"Pressure",position.name,1301279,100.00
+"Pressure",related_events,1174108,90.23
+"Pressure",under_pressure,4893,0.38
+"Referee Ball-Drop",duration,5922,99.08
+"Referee Ball-Drop",location,5977,100.00
+"Referee Ball-Drop",off_camera,1791,29.96
+"Referee Ball-Drop",related_events,1,0.02
+"Referee Ball-Drop",under_pressure,1,0.02
+"Shield",duration,5515,98.87
+"Shield",location,5578,100.00
+"Shield",off_camera,6,0.11
+"Shield",player.name,5578,100.00
+"Shield",position.name,5578,100.00
+"Shield",related_events,3065,54.95
+"Shield",under_pressure,3065,54.95
+"Shot",duration,101227,100.00
+"Shot",location,101227,100.00
+"Shot",off_camera,140,0.14
+"Shot",out,1710,1.69
+"Shot",player.name,101227,100.00
+"Shot",position.name,101227,100.00
+"Shot",related_events,101227,100.00
+"Shot",shot.aerial_won,8499,8.40
+"Shot",shot.body_part.name,101227,100.00
+"Shot",shot.deflected,1377,1.36
+"Shot",shot.end_location,101227,100.00
+"Shot",shot.first_time,31244,30.87
+"Shot",shot.follows_dribble,77,0.08
+"Shot",shot.freeze_frame,99924,98.71
+"Shot",shot.key_pass_id,70649,69.79
+"Shot",shot.kick_off,3,0.00
+"Shot",shot.one_on_one,5107,5.05
+"Shot",shot.open_goal,1052,1.04
+"Shot",shot.outcome.name,101227,100.00
+"Shot",shot.redirect,198,0.20
+"Shot",shot.saved_off_target,462,0.46
+"Shot",shot.saved_to_post,337,0.33
+"Shot",shot.statsbomb_xg,101227,100.00
+"Shot",shot.technique.name,101227,100.00
+"Shot",shot.type.name,101227,100.00
+"Shot",under_pressure,24969,24.67
+"Starting XI",duration,7922,100.00
+"Starting XI",tactics.formation,7922,100.00
+"Starting XI",tactics.lineup,7922,100.00
+"Substitution",duration,26094,98.54
+"Substitution",off_camera,594,2.24
+"Substitution",player.name,26481,100.00
+"Substitution",position.name,26481,100.00
+"Substitution",related_events,5,0.02
+"Substitution",substitution.outcome.name,26476,99.98
+"Substitution",substitution.replacement.name,26481,100.00
+"Substitution",under_pressure,5,0.02
+"Tactical Shift",duration,10864,99.99
+"Tactical Shift",related_events,33,0.30
+"Tactical Shift",tactics.formation,10865,100.00
+"Tactical Shift",tactics.lineup,10865,100.00
+"Tactical Shift",under_pressure,33,0.30

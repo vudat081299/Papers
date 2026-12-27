@@ -1,0 +1,26 @@
+variant,team,player,player_id,role,pressed,fail_rate,expected,excess,z,pressed_in_focus,failed_in_focus
+ep_vung,Leicester City,Kasper Schmeichel,3815,thủ môn,57,0.6842,0.4032,0.2810,5.5484,1,0.0000
+ep_vung,Leicester City,N''Golo Kanté,3961,khác,34,0.1765,0.1293,0.0472,0.6365,2,1.0000
+ep_vung,Leicester City,Christian Fuchs,3812,hậu vệ,57,0.2105,0.2160,-0.0055,-0.1068,2,0.0000
+ep_vung,Leicester City,Danny Drinkwater,3662,khác,44,0.1136,0.1245,-0.0108,-0.2792,1,0.0000
+ep_vung,Leicester City,Robert Huth,40123,hậu vệ,33,0.1212,0.1666,-0.0454,-0.7121,,
+ep_vung,Manchester City,Joe Hart,3291,thủ môn,40,0.5500,0.4061,0.1439,2.2191,,
+ep_vung,Manchester City,Aleksandar Kolarov,5596,hậu vệ,35,0.2857,0.2273,0.0584,0.6388,1,0.0000
+ep_vung,Manchester City,Bacary Sagna,7110,hậu vệ,41,0.2927,0.2458,0.0469,0.5974,,
+ep_vung,Manchester City,Fernando Luiz Rosa,3054,khác,37,0.1351,0.1314,0.0038,0.0659,4,0.0000
+ep_vung,Manchester City,Nicolás Hernán Otamendi,3090,hậu vệ,46,0.1739,0.1991,-0.0252,-0.3410,2,1.0000
+ep_vung,Manchester City,Eliaquim Mangala,3389,hậu vệ,32,0.1250,0.1811,-0.0561,-0.9988,,
+ep_vung,Manchester City,Martín Gastón Demichelis,19288,hậu vệ,30,0.1333,0.2006,-0.0672,-0.9031,3,0.0000
+ep_vung_dai,Leicester City,Kasper Schmeichel,3815,thủ môn,57,0.6842,0.5212,0.1630,3.0326,1,0.0000
+ep_vung_dai,Leicester City,N''Golo Kanté,3961,khác,34,0.1765,0.1423,0.0342,0.4802,2,1.0000
+ep_vung_dai,Leicester City,Christian Fuchs,3812,hậu vệ,57,0.2105,0.2174,-0.0069,-0.1305,2,0.0000
+ep_vung_dai,Leicester City,Robert Huth,40123,hậu vệ,33,0.1212,0.1479,-0.0267,-0.4620,,
+ep_vung_dai,Leicester City,Danny Drinkwater,3662,khác,44,0.1136,0.1414,-0.0278,-0.7624,1,0.0000
+ep_vung_dai,Manchester City,Joe Hart,3291,thủ môn,40,0.5500,0.3957,0.1543,3.1141,,
+ep_vung_dai,Manchester City,Bacary Sagna,7110,hậu vệ,41,0.2927,0.2133,0.0794,1.1866,,
+ep_vung_dai,Manchester City,Aleksandar Kolarov,5596,hậu vệ,35,0.2857,0.2210,0.0647,0.9269,1,0.0000
+ep_vung_dai,Manchester City,Martín Gastón Demichelis,19288,hậu vệ,30,0.1333,0.1277,0.0056,0.0761,3,0.0000
+ep_vung_dai,Manchester City,Nicolás Hernán Otamendi,3090,hậu vệ,46,0.1739,0.1703,0.0036,0.0570,2,1.0000
+ep_vung_dai,Manchester City,Fernando Luiz Rosa,3054,khác,37,0.1351,0.1412,-0.0060,-0.1053,4,0.0000
+ep_vung_dai,Manchester City,Eliaquim Mangala,3389,hậu vệ,32,0.1250,0.1632,-0.0382,-0.6665,,
+mat_bong,Leicester City,Christian Fuchs,3812,hậu vệ,31,0.2903,0.2990,-0.0087,-0.1146,2,1.0000

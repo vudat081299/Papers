@@ -1,0 +1,128 @@
+section,check,value,n
+eda 1.2,"nhiều trận nhất cùng giờ bóng lăn, bốn giải",12.0000,1517
+eda 1.2,sự kiện của bốn giải; mẫu = số trận,5321459.0000,1517
+eda 2.5,Own Goal For; mẫu = Own Goal Against,387.0000,387
+eda 2.8,giải-mùa từ 5 trận có một đội đá mọi trận,23.0000,80
+eda 2.8,số sự kiện của đội nhiều nhất / đội thứ hai,5.4100,1241590
+eda 2.2,chỗ hở của index,0.0000,13908025
+eda 2.4,toạ độ vượt biên nhiều nhất,0.9000,13911986
+eda 2.5,chuyền thành công có điểm nhận trùng end_location (tỉ lệ),0.9999,319732
+eda 2.5,Ball Receipt* Incomplete,616617.0000,3589099
+eda 2.8,giải-mùa có không quá 5 trận,32.0000,80
+eda 3.3,số người trung bình mỗi khung 360,15.6080,1381467
+eda 3.3,visible_area / diện tích sân,0.2891,1381467
+bq1,sút bóng sống không qua box entry: tỉ lệ ngoài vòng cấm,0.6462,18915
+eda 2.1,"timestamp lùi, Ball Receipt*, trên 10 giây: số dòng",576.0000,576
+eda 2.1,"timestamp lùi, Ball Receipt*, trên 10 giây: số trận",572.0000,576
+eda 2.1,"timestamp lùi, Ball Receipt*, trên 10 giây: xa cuối hiệp nhất (dòng)",7.0000,576
+eda 2.1,"timestamp lùi, Ball Receipt*, trên 10 giây: lùi ít nhất (giây)",906.0080,576
+eda 2.1,"timestamp lùi, Ball Receipt*, trên 10 giây: lùi nhiều nhất (giây)",3215.5920,576
+eda 2.1,"timestamp lùi, Half End, dưới 10 giây: số dòng",80.0000,80
+eda 2.1,"timestamp lùi, Half End, dưới 10 giây: số trận",40.0000,80
+eda 2.1,"timestamp lùi, Half End, dưới 10 giây: xa cuối hiệp nhất (dòng)",2.0000,80
+eda 2.1,"timestamp lùi, Half End, dưới 10 giây: lùi ít nhất (giây)",0.0060,80
+eda 2.1,"timestamp lùi, Half End, dưới 10 giây: lùi nhiều nhất (giây)",1.8840,80
+eda 2.1,"timestamp lùi, Pressure, dưới 10 giây: số dòng",3.0000,3
+eda 2.1,"timestamp lùi, Pressure, dưới 10 giây: số trận",3.0000,3
+eda 2.1,"timestamp lùi, Pressure, dưới 10 giây: xa cuối hiệp nhất (dòng)",3.0000,3
+eda 2.1,"timestamp lùi, Pressure, dưới 10 giây: lùi ít nhất (giây)",0.2090,3
+eda 2.1,"timestamp lùi, Pressure, dưới 10 giây: lùi nhiều nhất (giây)",2.4230,3
+eda 2.1,"timestamp lùi, Substitution, dưới 10 giây: số dòng",2.0000,2
+eda 2.1,"timestamp lùi, Substitution, dưới 10 giây: số trận",1.0000,2
+eda 2.1,"timestamp lùi, Substitution, dưới 10 giây: xa cuối hiệp nhất (dòng)",5.0000,2
+eda 2.1,"timestamp lùi, Substitution, dưới 10 giây: lùi ít nhất (giây)",3.3690,2
+eda 2.1,"timestamp lùi, Substitution, dưới 10 giây: lùi nhiều nhất (giây)",3.4120,2
+eda 2.2,"possession lùi, Ball Receipt*",63.0000,
+eda 2.3,"x trung bình của Shot, hiệp 1",103.5662,45986
+eda 2.3,"x trung bình của Shot, hiệp 2",103.8446,54403
+eda 2.3,"y trung bình của Pass, Left Back, bốn giải",9.6511,149656
+eda 2.3,"y trung bình của Pass, Right Back, bốn giải",70.5877,148349
+eda 2.3,Pressure khớp Carry khi lật toạ độ,0.9275,109830
+eda 2.3,Pressure khớp Carry khi giữ nguyên,0.0211,109830
+eda 2.3,Pressure khớp Pass khi lật toạ độ,0.9661,55726
+eda 2.3,Pressure khớp Pass khi giữ nguyên,0.0236,55726
+eda 2.3,Pressure khớp Ball Receipt* khi lật toạ độ,0.9774,33200
+eda 2.3,Pressure khớp Ball Receipt* khi giữ nguyên,0.0219,33200
+eda 2.3,Pressure khớp Ball Recovery khi lật toạ độ,0.9906,6686
+eda 2.3,Pressure khớp Ball Recovery khi giữ nguyên,0.0171,6686
+eda 2.3,Pressure khớp Dribble khi lật toạ độ,0.9795,3803
+eda 2.3,Pressure khớp Dribble khi giữ nguyên,0.0174,3803
+eda 2.3,Pressure khớp Miscontrol khi lật toạ độ,0.9614,3002
+eda 2.3,Pressure khớp Miscontrol khi giữ nguyên,0.0143,3002
+eda 2.3,Pressure khớp Foul Won khi lật toạ độ,0.9491,2576
+eda 2.3,Pressure khớp Foul Won khi giữ nguyên,0.0307,2576
+eda 2.3,Pressure khớp Dispossessed khi lật toạ độ,0.9552,2542
+eda 2.3,Pressure khớp Dispossessed khi giữ nguyên,0.0118,2542
+eda 2.10,"bàn / xG, FIFA World Cup 2018",0.8998,64
+eda 2.10,"bàn / xG, NWSL 2023",0.9104,137
+eda 2.10,"bàn / xG, Women's World Cup 2023",0.9384,64
+eda 2.10,"bàn / xG, Premier League 2015/2016",1.0155,380
+eda 2.10,"bàn / xG, FA Women's Super League 2018/2019",1.0358,107
+eda 2.10,"bàn / xG, Serie A 2015/2016",1.0388,380
+eda 2.10,"bàn / xG, La Liga 2015/2016",1.0456,380
+eda 2.10,"bàn / xG, FA Women's Super League 2020/2021",1.0476,131
+eda 2.10,"bàn / xG, Ligue 1 2015/2016",1.0602,377
+eda 2.10,"bàn / xG, Serie A Women 2023/2024",1.0647,130
+eda 2.10,"bàn / xG, FA Women's Super League 2023/2024",1.0717,132
+eda 2.10,"bàn / xG, FA Women's Super League 2019/2020",1.0734,87
+eda 2.10,"bàn / xG, FIFA World Cup 2022",1.1024,64
+eda 2.10,"bàn / xG, Frauen Bundesliga 2023/2024",1.1036,132
+eda 2.10,"bàn / xG, Liga F 2023/2024",1.1450,240
+eda 2.10,"bàn / xG, Indian Super league 2021/2022",1.1567,115
+eda 2.10,xG trung bình của phạt đền,0.7835,1118
+eda 3.3,"actor lệch vị trí sự kiện, Carry",0.0034,322954
+eda 3.3,"actor lệch vị trí sự kiện, Pass",0.0004,373640
+eda 3.3,"actor lệch vị trí sự kiện, Pressure",0.0000,118572
+eda 4,số người ít nhất trong khung có người,22.0000,878863
+eda 4,số người nhiều nhất trong khung có người,22.0000,878863
+eda 4,"số dòng trên 10 m/s khi đo qua 0,5 giây",1326.0000,19189771
+eda 4,"tốc độ lớn nhất đo qua một khung 0,1 giây (m/s)",243.3827,19305943
+eda 4,tỉ lệ vị trí ngoại suy,0.4322,19334986
+eda 5,"độ lệch làn của đường kiến tạo sút, r nửa mùa",0.3129,22885
+bq3,"R2 dự báo độ lấn sân 10 phút sau, có cửa sổ 5 phút",0.2295,110628
+bq3,"R2 dự báo độ lấn sân 10 phút sau, không có cửa sổ 5 phút",0.2283,110628
+bq3,"đỏ, ngưỡng theo ngày, không có tỷ số: còn lệch 10 phút sau",0.7500,5017
+bq3,ngưỡng 5 phút ở ngày cuối mùa,9.7875,
+bq3,ngưỡng 15 phút ở ngày cuối mùa,19.8233,
+bq3,"đỏ, ngưỡng theo ngày, có tỷ số: còn lệch 10 phút sau",0.7277,4940
+bq4,mọi hành động: r khối 60-75 với 75-90,0.1829,16059
+bq4,phòng ngự: r khối 60-75 với 75-90,0.1140,16059
+bq4,Pressure: r khối 60-75 với 75-90,0.1057,16059
+bq4,tỉ lệ chuyền đúng: r khối 60-75 với 75-90,0.1135,16059
+bq4,"BQ4 cũ, mốc 60: còn dưới mức thường 15 phút sau, bị báo",0.6784,1480
+bq4,"BQ4 cũ, mốc 60: còn dưới mức thường 15 phút sau, không báo",0.5074,16875
+bq4,có thẻ vàng trước phút 60: tỉ lệ nhận thẻ vàng thứ hai,0.0307,3188
+bq4,"như trên, đã phạm từ 2 lỗi sau thẻ vàng",0.0504,139
+eda 1.2,"dung lượng events của bốn giải (GB, 10^9 byte)",4.5687,1517
+trận tâm điểm,"xG, đội 22",1.6404,
+trận tâm điểm,"Pass ở x>=80, đội 22",83.0000,
+trận tâm điểm,"xG, đội 36",1.0942,
+trận tâm điểm,"Pass ở x>=80, đội 36",248.0000,
+trận tâm điểm,"bàn, đội 22, From Free Kick: phút",3.0000,
+trận tâm điểm,"bàn, đội 22, Regular Play: phút",48.0000,
+trận tâm điểm,"bàn, đội 22, From Corner: phút",60.0000,
+trận tâm điểm,"bàn, đội 36, From Corner: phút",87.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 0, x<40 0: đường chuyền",82.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 0, x<40 0: bên ép có sút",0.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 0, x<40 0: bên chuyền có sút",7.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 0, x<40 1: đường chuyền",32.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 0, x<40 1: bên ép có sút",0.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 0, x<40 1: bên chuyền có sút",3.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 1, x<40 0: đường chuyền",50.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 1, x<40 0: bên ép có sút",0.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 1, x<40 0: bên chuyền có sút",9.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 1, x<40 1: đường chuyền",15.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 1, x<40 1: bên ép có sút",3.0000,
+bq2 tính tay,"đội chuyền 22, bị ép 1, x<40 1: bên chuyền có sút",1.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 0, x<40 0: đường chuyền",178.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 0, x<40 0: bên ép có sút",2.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 0, x<40 0: bên chuyền có sút",23.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 0, x<40 1: đường chuyền",38.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 0, x<40 1: bên ép có sút",4.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 0, x<40 1: bên chuyền có sút",0.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 1, x<40 0: đường chuyền",68.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 1, x<40 0: bên ép có sút",1.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 1, x<40 0: bên chuyền có sút",16.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 1, x<40 1: đường chuyền",16.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 1, x<40 1: bên ép có sút",0.0000,
+bq2 tính tay,"đội chuyền 36, bị ép 1, x<40 1: bên chuyền có sút",1.0000,
