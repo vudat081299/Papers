@@ -5,15 +5,16 @@
   Số bài là số file slide (DMV-008); file 9 không có trong bộ đã đọc, bài 9 gồm cả phần của file 10.
 - `mock-exam.html` (trang thi thử): tự chứa, đọc `data/exam/*.json`; trang môn dẫn sang. Luật ở mục "Trang thi thử".
 - Đồ án có một trang, `sports-monitoring-build.html` (DMV-006, DMV-007): trang học, bốn câu hỏi trên 26 mùa
-  Premier League. Chữ lặp ở `data/sports-monitoring-build.json`. Tài liệu nhóm chép ở `project/premier-league-tracker/`.
+  Premier League. Chữ lặp ở `data/sports-monitoring-build.json`. Đáp án tham chiếu: `starter/`.
+- `project/premier-league-tracker/`: bản chép nguyên văn repo của nhóm, có `CLAUDE.md` riêng. Chỉ đọc; cần sửa thì báo nhóm.
 - `project/data-handoff/`: phần data giao cho BE ở môn làm theo nhóm, theo khuôn `02-data-layer` của tài liệu nhóm;
   số và luật lấy từ `starter/`. Trang đồ án không nhắc tới nó.
 - `sports-monitoring-project.html` chỉ còn là trang chuyển hướng sang trang đồ án: `http-equiv="refresh"`, JS đổi
   hash cũ sang id mới (bảng `MAP`), một link thường. Đừng thêm nội dung vào đó, đừng link tới nó.
-- Chỉ nạp font Google. Không build. Trang chủ có mục trang môn và mục đồ án (trỏ trang đồ án); hero trang môn có
-  nút sang trang đồ án.
-- Không có cổng riêng. Đo trang (server đang chạy ở gốc repo):
-  `node common/ui/tools/smoke.cjs masters-degree/data-management-visualization/<file>`.
+- Chỉ nạp font Google. Không build. Trang môn, trang thi thử, trang đồ án mỗi trang có một mục ở trang chủ; hero trang môn
+  có nút sang trang đồ án.
+- Không có cổng riêng. Kiểm, từ gốc repo: `node tools/check.cjs masters-degree/data-management-visualization/<file>`.
+- Đụng `starter/`: chạy `python -m pytest` trong `starter/`.
 - Đo hai chế độ đọc (chạy tay, không phải cổng):
   `python3 masters-degree/data-management-visualization/tools/measure-modes.py <file> -v`.
 
@@ -102,7 +103,7 @@
 - "Check answer" chỉ ở luyện theo chương và làm lại câu sai (`PRACTICE`); đề cố định, đề ngẫu nhiên chấm khi nộp, mới có đếm ngược.
 - Giải thích mỗi câu: đúng sai, `explain_vi` ngay dưới đáp án, `explain` gập, `src`, link `data-management-visualization.html#<lesson>`.
 
-## Nội dung
+## Nội dung trang môn
 
 - Văn ngắn, ý lõi trước. Khái niệm tiếng Anh ghi tiếng Anh; không ghi song song "Việt (English)" hay "English (Việt)".
 - Giải thích tiếng Việt của thuật ngữ: `<span class="term" data-vi="…">English</span>`, lần đầu trong mỗi `article.node`; lần sau
@@ -119,7 +120,7 @@
 - Thuật ngữ và nguồn gập chung trong `details#phu-luc`; link hay hash tới đích trong khối gập thì `openTo` mở khối.
 - Trang học, một người làm. Mẫu “Giám sát Premier League 2000–2026” (`epl-performance-monitoring`) của
   `step-planner/` là checklist và chỗ người làm ghi (PLAN-047): giải thích, lệnh, số đích chỉ ở trang này, mẫu trỏ
-  tới neo. `starter/` là đáp án tham chiếu.
+  tới neo.
 - Hai tầng: nền tảng (nguồn → Bronze → Silver → cổng DQ → Gold qua WAP → Dagster → Superset) và câu hỏi
   (mỗi BQ một phần cắm). Thêm BQ chỉ chạm tầng câu hỏi; nguồn mới thì thêm Bronze, model Silver và luật DQ của nguồn ấy.
 - Thứ tự theo các bước của mẫu, số bước tăng dần: `#khoi-dong` (có `#so-phai-ra`) → `#bai-toan` (có `#hoi-nhom`) →
@@ -138,12 +139,10 @@
   ba khối gập theo các mục cùng tên của `starter/infra/README.md`; README đổi thì sửa theo.
 - `#so-phai-ra` (bảng `targets`, luôn mở) là chỗ duy nhất ghi số test, số dòng `PASS` và số dbt phải in; chỗ khác trỏ tới.
 - Mỗi dữ kiện có một chỗ chính, chỗ khác một mệnh đề và link. Chuyện xG không khớp trận: `#lam-sach` (DQ-301).
-- Hạ tầng trên trang dạy đúng quyết định của `starter/infra/`: dbt build vào file DuckDB tạm rồi asset Python chép sang
-  Iceberg; thay bảng bằng `BEGIN; DELETE; INSERT; COMMIT`; cột `_row_order`; WAP `gold_staging` → `gold_audit` →
-  `promote_gold`; asset `iceberg_maintenance` sau cùng; RBAC ba principal và credential vending; metadata Dagster, Superset
-  trong Postgres; luồng dưới profile `streaming` với principal `svc_stream`. Đổi thì đổi ở starter trước, rồi trang và mẫu.
-- Bảng panel ở `#truc-quan` (`panels`) theo `CHARTS` của `starter/infra/superset/register.py`; thêm BQ thì theo luật
-  "một module + một dòng `BQ(...)` (+ model dbt `gold_staging/<id>_*.sql`)", `tests/infra/test_registry.py` giữ luật ấy.
+- Hạ tầng trên trang dạy đúng quyết định của `starter/` (`starter/docs/adr/0001-stack.md`, `starter/infra/README.md`).
+  Đổi thì đổi ở starter trước, rồi trang và mẫu.
+- Bảng panel ở `#truc-quan` (`panels`) theo `CHARTS` của `starter/infra/superset/register.py`; cách thêm một BQ vào code
+  theo `starter/README.md`.
 - Khái niệm (`learn[]`): `core_html` 1–3 câu luôn hiện; `more_html` là ví dụ số nhỏ trong khối gập.
 - Mỗi BQ (`bqs[]`): câu hỏi nghiệp vụ do thành viên product của nhóm đặt (Part 1), nguyên văn (`q`, `q_detail`,
   không sửa chữ), khái niệm, cách làm, kết quả (câu kết luận, hình; bảng số gập), “Xong khi”; gập: sửa so với tài liệu
@@ -153,21 +152,17 @@
   các thẻ của bước “Thêm một BQ” trong mẫu: mỗi thẻ gom vài bước liền nhau, cùng thứ tự; trường `card` ghi tên thẻ,
   tool kiểm khớp mẫu.
 - Mỗi chỗ phải chốt thì chốt một phương án và liệt kê phương án khác; không để “tuỳ”.
-- Số kết quả, code trích và số bước mẫu sinh bằng `tools/sync-build-data.py <results/>` từ một lần chạy `starter/`,
-  từ `starter/` và từ mẫu trong `step-planner/data/templates.json`; `--keep-res` thay `<results/>` khi chỉ đổi code hay mẫu.
-  Đừng sửa tay `res`, `src`, `template`, `tpl`, `tpl_titles`. Code trên trang chỉ qua `file` + `fn` (Python, YAML, Makefile,
-  SQL; cú pháp `fn` ở đầu tool), không chép tay vào `_html`. Chỉ trích code mà chữ trang giải thích; còn lại ghi `file`
-  (và `at`, tên hàm để tìm), không `fn`: trang vẽ link GitHub. Mục khai bước mẫu bằng tên tiếng Anh trong ngoặc của tiêu đề bước (`tpl_en`). Sửa `starter/` hay
-  mẫu đổi bước thì chạy lại tool. Không ghi tay số bước hay khoảng bước của mẫu vào HTML, JSON.
+- Số kết quả, code trích, số bước mẫu do `tools/sync-build-data.py` sinh (cách chạy, cú pháp `fn`, `tpl_en`: đầu file ấy).
+  Sửa `starter/` hay mẫu đổi bước thì chạy lại. Đừng sửa tay `res`, `src`, `template`, `tpl`, `tpl_titles`; không ghi tay số
+  bước của mẫu vào HTML, JSON.
+- Code trên trang chỉ qua `file` + `fn`, không chép tay vào `_html`. Chỉ trích code mà chữ trang giải thích; còn lại ghi
+  `file` (và `at`, tên hàm để tìm), không `fn`: trang vẽ link GitHub.
 - Hình kết quả ghi “Số thật”; hình giả lập ghi “minh hoạ, số giả lập”.
 - Không tên trọng tài, HLV: biểu đồ ANOM chỉ giữ số trận, E, O/E, giới hạn; trọng tài gọi bằng chữ cái.
 - Hình vẽ bằng SVG từ số tổng hợp trong JSON, không nhúng PNG. Sơ đồ mô tả bằng toạ độ trong `DG` của JS
   (`b` là nền vẽ trước nét); chữ tràn hộp thì console báo “Chữ tràn hộp”.
 - Phần cầu thủ FPL trong tài liệu nhóm là mở rộng tuỳ chọn, chỉ làm khi nhóm xác nhận (`#hoi-nhom`).
-- `starter/`: README (ánh xạ module → asset Dagster / model dbt, kế hoạch đã khoá), `pipelines/`, `tests/`,
-  `samples/` (chỉ dữ liệu tự bịa), `docs/`, `Makefile`, `infra/` (compose, Polaris, smoke, Superset; README tiếng Việt),
-  `orchestration/` (asset Dagster, đọc ghi Iceberg), `dbt/`, `report/`, `slides/` (báo cáo, slide mẫu). Không kèm `data/`, `results/`, `.venv`, `infra/.env`. Luật DQ: DQ-001…010 chặn,
-  DQ-101…108 và DQ-201, DQ-202 gắn cờ, DQ-301 cách ly cột (chạy tiếp, phân tích bỏ cột ở mùa trượt).
+- Cây thư mục, lệnh, dữ liệu không được commit của `starter/`: `starter/README.md`; luật DQ: `starter/docs/dq-rules.md`.
 
 ## Khung bước của trang đồ án
 

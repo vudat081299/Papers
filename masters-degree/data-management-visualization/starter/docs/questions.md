@@ -25,7 +25,7 @@ Scope and what is not answered: `docs/scope.md`.
 | BQ-3 | two-sided tabular CUSUM + permutation base rate | team-season x match x signal | `bq3_cusum_path`, `bq3_alarms`, `bq3_manager_vs_change`, `bq3_summary` |
 | BQ-4 | Wald SPRT on home wins among decisive matches | one SPRT run (a season or a window) | `bq4_sprt_runs`, `bq4_home_table`, `bq4_oc_asn`, `bq4_summary` |
 
-Parameters: `README.md`, "Locked analysis plan", and `results/run_meta.json`. Grain and keys of every table:
+Parameters: `docs/analysis-plan.md` and `results/run_meta.json`. Grain and keys of every table:
 `docs/data-model.md`.
 
 ## BQ-1 · Matches unusual on several dimensions at once

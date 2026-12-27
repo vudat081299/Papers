@@ -50,8 +50,7 @@ Lakehouse on Docker Compose, as in the team architecture:
 - The graded parts need what a folder lacks: a catalog with atomic table swaps, snapshots to audit and roll back,
   per-principal access checked by `make smoke`, lineage from `run_id` and `$snapshots`, a WAP gate in front of gold.
 - Open files (Parquet + Iceberg) keep the tables readable by any Iceberg engine, unlike a warehouse format.
-- The cost is setup time and RAM (measured: dagster ~550 MB, polaris ~350 MB, superset ~220 MB, minio ~200 MB,
-  postgres ~40 MB), not compute.
+- The cost is setup time and RAM (measured in `infra/README.md`, "Phiên bản đã chạy thật"), not compute.
 
 ## Alternatives
 

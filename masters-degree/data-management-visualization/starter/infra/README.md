@@ -55,8 +55,7 @@ và khoảng 8 GB đĩa. Không cần cài Python, dbt hay Dagster trên máy: t
       parity: 21/21 gold tables match run_local
 
 - Đo trên dữ liệu thật: 21/21 bảng bằng nhau (DQ-301 cách ly xG cả 7 mùa 2019-20..2025-26, BQ-1 biến thể B rỗng, BQ-3 chỉ
-  còn tín hiệu gd). Hai chỗ lệch lần đo đầu đã sửa: `run_local` không ghi `gold.bq4_summary` (chỉ ghi CSV), và vế Python của
-  `bq1_match_totals` thiếu cột `xg_usable` mà model dbt có. Sau `make parity`, `data/` có Parquet của `run_local`, nên
+  còn tín hiệu gd). Sau `make parity`, `data/` có Parquet của `run_local`, nên
   `make test` chạy cả 6 test dữ liệu thật.
 
 ## Đường tối thiểu để nộp
@@ -375,33 +374,3 @@ lại các trận của một mùa theo ngày, đọc file Zenodo mà `make run`
 | Log `stream`: `Inferring rest.auth.type=oauth2` | Iceberg 1.12 muốn khai rõ kiểu xác thực | `spark.sql.catalog.lake.rest.auth.type=oauth2` |
 | Thử sự cố bằng tay (xoá `commits/N` của checkpoint): `SparkConcurrentModificationException … .N.crc already exists` | còn file `.N.crc` đi kèm | xoá cả `commits/N` lẫn `commits/.N.crc` |
 | `make replay` lần đầu in `Failed to acquire idempotence PID … Coordinator load in progress: retrying` | Kafka vừa lên, coordinator chưa sẵn | không cần làm gì: producer tự thử lại |
-
-## Đoạn nên trích lên trang
-
-| Mục trang | File : chỗ | Nói gì |
-|---|---|---|
-| `#kien-truc` | `infra/docker-compose.yml`: service `polaris-bootstrap`, `polaris` | Polaris lưu trên Postgres, bootstrap một lần, healthcheck không cần curl |
-| `#kien-truc` | `infra/polaris/bootstrap.py`: `ACCESS`, `create_catalog` | ba principal và quyền tối thiểu; storage config cho MinIO (`kmsUnavailable`, `pathStyleAccess`) |
-| `#kien-truc` | `infra/smoke.py`: `denied`, `main` | thử khói: ghi bronze được, svc_bi bị chặn đọc bronze và ghi mọi nơi |
-| `#kien-truc` | `Makefile`: `up`, `smoke`, `run`, `parity`, `up-lite` | năm lệnh của người học |
-| `#thu-nap` | `orchestration/definitions.py`: `bronze_zenodo_matches` | bronze append-only, bỏ qua khi file không đổi, `_run_id` = run của Dagster |
-| `#lam-sach` | `dbt/models/staging/stg_zenodo_matches.sql` | sửa giờ `18:30:`, ép kiểu, lấy lần nạp mới nhất |
-| `#lam-sach` | `dbt/models/silver/fact_match.sql` | `timezone('Europe/London', …)` ra UTC, lịch khán giả theo ngày, `match_id` |
-| `#mo-hinh-du-lieu` | `dbt/models/silver/fact_team_match.sql` | UNION ALL nhà/khách, `team_match_no` bằng `row_number()` |
-| `#lam-sach` | `dbt/macros/test_dq_rule.sql` + `dbt/models/silver/schema.yml` dòng 16–117 | mỗi luật DQ một test, `error` chặn, `warn` gắn cờ |
-| `#lam-sach` | `dbt/models/gold_staging/dq_xg_seasons.sql` + `dbt/models/gold_staging/schema.yml` (test `dq_301_…`) | DQ-301 bằng SQL: `corr()` theo mùa, cách ly xG |
-| `#kien-truc` | `orchestration/definitions.py`: `run_dbt`, `silver_matches` | dbt build vào file tạm rồi chép sang Iceberg |
-| `#kien-truc` | `orchestration/lakehouse.py`: `connect`, `LakeStore._put` | ATTACH Polaris bằng một principal; thay bảng trong một commit |
-| `#kiem-chung` | `orchestration/definitions.py`: `dq_gate`, `gold_audit` | cổng DQ, DQ-301 cách ly, audit của WAP |
-| `#kiem-chung` | `orchestration/lakehouse.py`: `LakeStore.promote`; `definitions.py`: `promote_gold` | publish: gold cũ phục vụ tới khi commit mới xong |
-| `#them-bq` | `pipelines/analytics/__init__.py`: `BQ`, `BQS`; `orchestration/definitions.py`: `bq_asset` | thêm BQ = một module + một dòng; Dagster tự sinh asset |
-| `#truc-quan` | `infra/superset/superset_config.py`: `attach_polaris`; `infra/superset/register.py`: `register` | Superset đọc gold qua Polaris bằng svc_bi, chỉ đọc; mười một panel, hai dashboard |
-| `#tai-lap` | `orchestration/lakehouse.py`: `_reference_dtypes`, `conform`, cột `_row_order` | vì sao số trên Iceberg bằng số của `run_local` |
-| `#tai-lap` | `infra/parity.py`: `compare`, `sql_halves`; `Makefile`: `parity` | so từng bảng gold với `run_local` |
-| `#kien-truc` | `infra/postgres/init.sh`; `infra/dagster/dagster.yaml` | một database, một user mỗi service; Dagster trên Postgres |
-| `#mo-hinh-du-lieu` | `orchestration/lakehouse.py`: `LakeStore.maintain`, `_orphans`; `definitions.py`: `iceberg_maintenance` | gộp file, hết hạn snapshot, xoá file mồ côi; bronze giữ nguyên |
-| `#duong-toi-thieu` | `infra/docker-compose.yml`: `superset-lite`; `infra/superset/register.py`: `LITE` | Superset đọc `epl_local.duckdb` chỉ-đọc |
-| `#luong` | `infra/docker-compose.yml`: `kafka`, `stream-init`, `stream`; `Makefile`: `up-stream`, `replay`, `smoke-stream` | profile `streaming`, tắt thì lô y như cũ |
-| `#luong` | `infra/polaris/bootstrap.py`: `STREAM`, `create_stream_tables` | `svc_stream` chỉ có quyền trên hai bảng |
-| `#luong` | `pipelines/streaming/job.py`: `make_process` | DLQ, đúng một lần vào bronze, MERGE gold |
-| `#luong` | `pipelines/streaming/events.py`: `match_event`, `match_live_sql` | tin nhắn của một trận; bảng xếp hạng chạy dần, không đếm đôi |

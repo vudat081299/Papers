@@ -2,7 +2,7 @@
 
     python -m pipelines.analytics.outliers
 
-Method (parameters in Params, locked in README.md before looking at results):
+Method (parameters in Params, locked in docs/analysis-plan.md before looking at results):
 1. Per-match totals (both teams): goals, shots on target, fouls, cards (yellow + red); + xG total (variant B).
 2. Robust z within each season: z = (x - median) / (1.4826 * MAD). Season-wise because fouls and cards fall
    over the 26 seasons; median/MAD because counts are skewed and the outliers we hunt would inflate mean/SD.
