@@ -2,15 +2,13 @@
 
 ## ĐANG LÀM
 
-- (trống)
-
 ## CHƯA LÀM
 
 - `pages/finance-econ-rulebook.html`: số hiện hành cần làm mới định kỳ; `verify-finance-econ-rulebook.py` giữ chúng nhất quán. Thuế nhà đất và thuế quan Mỹ: xem lại đầu 2027.
 
 ## NỢ
 
-- (trống)
+- Repo chưa có file LICENSE. Vài hình ở `pages/tennis-tracking.html` dùng dữ liệu CalTennis, giấy phép phi thương mại.
 
 ## CHỜ CHỦ TRANG
 

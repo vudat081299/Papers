@@ -12,7 +12,7 @@ Component đặc thù cho trang dạy kinh tế, tài chính cơ bản. Trang g�
 - Biểu đồ cột, đường, tròn thường: [Chart from data](../../README.md#chart) của bộ chung.
 - Phần tính ở `js/calc.js`, so với số tính tay: `node common/ui/fields/economics/tools/check.cjs`. Sửa công thức thì chạy lại.
 - Số từ một triệu trong hình và bảng số viết gọn bốn chữ số: 12.5M, 4.2B, 1.3T; Financial statement thì luôn ghi đủ. Tiền đồng: `"currency": " ₫"` (có dấu cách ở đầu).
-- Số tự đặt thì ghi "Số minh hoạ" ở `figcaption`; số thật thì ghi nguồn. Nội dung chỉ để dạy, không phải lời khuyên đầu tư.
+- Nội dung chỉ để dạy, không phải lời khuyên đầu tư.
 - Đổi màu: [Recolouring figures](../../README.md#recolour).
 
 ## Components <!-- #components -->

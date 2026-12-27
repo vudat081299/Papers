@@ -84,3 +84,11 @@ Khuôn: **Chọn** · **Phương án khác** · **Được** · **Mất** · **X
 - **Được**: chừng 5–6% người chơi thấy một kết luận sai qua bốn mốc, thay vì khoảng 20% nếu xem lại sau từng buổi (mô phỏng).
 - **Mất**: phải chờ lâu hơn giữa hai lần trả lời; khác biệt nhỏ cần nhiều cú hơn mới thấy.
 - **Xem lại khi**: có vài chục người dùng thật để đo hiệu ứng thường lớn chừng nào.
+
+## 11. Luật dựng page nằm trong skill `build-page`
+
+- **Chọn**: luật và các bước dựng trang ở `.claude/skills/build-page/`; `CLAUDE.md` gốc chỉ giữ luật cốt lõi và lời nhắc dùng skill.
+- **Phương án khác**: ghi hết trong `CLAUDE.md` gốc; để trong tài liệu của UI Kit.
+- **Được**: chỉ nạp khi dựng trang, `CLAUDE.md` nhẹ; UI Kit chỉ còn là thư viện giao diện.
+- **Mất**: agent có thể quên gọi skill; bù bằng luật cốt lõi ở `CLAUDE.md` và lint chặn lúc commit.
+- **Xem lại khi**: trang mới nhiều lần sai luật mà lint không bắt được.

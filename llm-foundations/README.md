@@ -12,6 +12,7 @@ Live: <https://vudat081299.github.io/Papers/llm-foundations/>
 | `index.html` | trang khoá: lộ trình chương (dựng từ `course.js`), dòng thời gian bài báo |
 | `chapters/NN-slug.html` | khung của một chương (chép từ `../common/ui/templates/chapter.html`); chữ nạp từ `data/NN-slug.json` |
 | `data/NN-slug.json` | **chữ** của chương: mọi đoạn, bảng, quiz, thẻ bài báo, lời của hình (định dạng `../common/ui/CONTENT-SCHEMA.md`) |
+| `data/home.json`, `data/glossary-page.json` | chữ của `index.html`, `glossary.html` |
 | `glossary.html` | bảng mọi thuật ngữ, dựng từ glossary (không viết tay) |
 | `course.js` | danh sách chương (`window.COURSE`): một nguồn cho lộ trình, menu Chapters, Previous / Next |
 | `glossary.js` | thuật ngữ riêng của khoá (`window.GLOSSARY`), **sinh** từ `content/glossary.md` bằng `tools/build-glossary.cjs` |
@@ -29,9 +30,9 @@ python3 -m http.server 8000      # mở http://localhost:8000/llm-foundations/
 node tools/check.cjs llm-foundations/chapters/06-transformer.html
 node llm-foundations/tools/build-glossary.cjs   # sau khi sửa content/glossary.md
 python3 llm-foundations/tools/verify-numbers.py 06   # sau khi sửa số của chương 06; bỏ số chương: cả khoá
-node common/ui/tools/lint.cjs                   # mọi data-term có trong glossary, content tách khỏi code
+node common/ui/tools/lint.cjs                   # thuật ngữ có trong glossary, content tách khỏi code
 ```
 
 ## Thêm hoặc dựng một chương
 
-Làm theo [`PAGE-GUIDE.md`](../common/ui/PAGE-GUIDE.md) của kit và mục Khung một chương trong [CLAUDE.md](CLAUDE.md).
+Làm theo skill [`build-page`](../.claude/skills/build-page/SKILL.md) và mục Khung một chương trong [CLAUDE.md](CLAUDE.md).
