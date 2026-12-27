@@ -9,6 +9,7 @@ Live: <https://vudat081299.github.io/Papers/>
 
 - `index.html`, `data/collection.js`: trang chủ và danh mục page.
 - `llm-foundations/`, `english/`, `cooking/`, `pages/`: các page học và công cụ. `step-planner/`, `md-annotate/`, `masters-degree/`: app và trang độc lập.
+- `tennis-tracking/`: code app Watch, iPhone và phần phân tích của page Tennis Tracking.
 - `common/ui/`: UI Kit dùng chung, chép riêng ra dùng được ([README](common/ui/README.md), [trang mẫu](https://vudat081299.github.io/Papers/common/ui/kit.html)).
 
 Bản đồ, luật, cách thêm và sửa page, mỗi file md dùng để làm gì: [CLAUDE.md](CLAUDE.md).
